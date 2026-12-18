@@ -81,48 +81,49 @@ extern "C" void* fn_801286C0(void* p, s16 n) {
     return p;
 }
 
-extern "C" void fn_80128728(void* p, s32 x) {
-    switch (x) {
+// Run the cutscene's fade, music, dialogue, and actor changes on entry to the next state.
+extern "C" void fn_80128728(void* actor, s32 nextState) {
+    switch (nextState) {
     case 0: {
-        u8* obj = (u8*)getInstance__10ScreenFadeFv();
-        fn_80119998(obj, 0xb4, 0, 0, 0, 0, 0, 0);
-        obj = (u8*)getInstance__10ScreenFadeFv();
-        obj[1] = 1;
+        u8* screenFade = (u8*)getInstance__10ScreenFadeFv();
+        fn_80119998(screenFade, 0xb4, 0, 0, 0, 0, 0, 0);
+        screenFade = (u8*)getInstance__10ScreenFadeFv();
+        screenFade[1] = 1;
         break;
     }
     case 1: {
         fn_80458FF0(lbl_8053AF80, 0x100002c, 0, 0);
         fn_80118454(fn_8011921C());
-        u8* obj = (u8*)getInstance__10ScreenFadeFv();
-        obj[1] = 0;
+        u8* screenFade = (u8*)getInstance__10ScreenFadeFv();
+        screenFade[1] = 0;
         break;
     }
     case 3: {
-        u8* obj = (u8*)getInstance__10ScreenFadeFv();
-        fn_80119998(obj, 0xb4, 0, 1, 0, 0, 0, 0);
-        obj = (u8*)getInstance__10ScreenFadeFv();
-        obj[1] = 0;
+        u8* screenFade = (u8*)getInstance__10ScreenFadeFv();
+        fn_80119998(screenFade, 0xb4, 0, 1, 0, 0, 0, 0);
+        screenFade = (u8*)getInstance__10ScreenFadeFv();
+        screenFade[1] = 0;
         break;
     }
     case 4:
-        spawnCase4(p);
+        spawnCase4(actor);
         break;
     case 5: {
-        JGeometry::TVec3<f32> pos((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
-        fn_8022FE80(0, *(void**)((u8*)p + 4), *(void**)((u8*)p + 0x198), 1, 0);
-        if (requestMessage(0, 0x231, *(u32*)((u8*)p + 4), pos, 0x62)) {
+        JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
+        fn_8022FE80(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
+        if (requestMessage(0, 0x231, *(u32*)((u8*)actor + 4), messagePosition, 0x62)) {
             fn_80118454(fn_8011921C());
         }
         break;
     }
     case 6:
         fn_80458FF0(lbl_8053AF80, 0x100001d, 0, 0);
-        Actor_CreateByID(GetActorPool(), 0x53455632, *(s32*)((u8*)p + 4), (u8*)p + 0xc, 0x2000, -1, -1);
+        Actor_CreateByID(GetActorPool(), 'SEV2', *(s32*)((u8*)actor + 4), (u8*)actor + 0xc, 0x2000, -1, -1);
         break;
     case 7: {
-        JGeometry::TVec3<f32> pos((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
-        fn_8022FE80(0, *(void**)((u8*)p + 4), *(void**)((u8*)p + 0x198), 1, 0);
-        if (requestMessage(0, 0x23c, *(u32*)((u8*)p + 4), pos, 0x62)) {
+        JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
+        fn_8022FE80(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
+        if (requestMessage(0, 0x23c, *(u32*)((u8*)actor + 4), messagePosition, 0x62)) {
             fn_80118454(fn_8011921C());
         }
         break;
@@ -132,11 +133,11 @@ extern "C" void fn_80128728(void* p, s32 x) {
         fn_80458F9C(lbl_8053AF80, 0x96);
         break;
     case 9: {
-        s32 id = fn_801F7A08(GetActorPool(), 0x53455632);
-        if (id >= 0) {
-            void* a = ActorPool_GetByHandle(GetActorPool(), id);
-            if (a != 0) {
-                detach__5ActorFv(a);
+        s32 eventHandle = fn_801F7A08(GetActorPool(), 'SEV2');
+        if (eventHandle >= 0) {
+            void* eventActor = ActorPool_GetByHandle(GetActorPool(), eventHandle);
+            if (eventActor != 0) {
+                detach__5ActorFv(eventActor);
             }
         }
         break;
@@ -145,10 +146,11 @@ extern "C" void fn_80128728(void* p, s32 x) {
         fn_801184F0(fn_8011921C(), 0);
         fn_802D9FF4(fn_802D6A9C(), 2, 4);
         fn_802DA8DC(fn_802D6A9C());
+        // Fall through.
     case 2:
         break;
     }
-    *(s32*)((u8*)p + 0x230) = x;
+    *(s32*)((u8*)actor + 0x230) = nextState;
 }
 
 #pragma dont_inline on
