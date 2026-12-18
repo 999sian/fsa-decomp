@@ -60,34 +60,6 @@ static inline f32 pushDist(const f32* p, const JGeometry::TVec3<f32>* v) {
     return JMAFastSqrt(pushDistSq(v->x, p[0], v->y, p[1]));
 }
 
-#pragma gen_fsel on
-static inline f32 pushSelect(f32 test, f32 a, f32 b) {
-    if (test >= 0.0f) {
-        test = a;
-    } else {
-        test = b;
-    }
-    return test;
-}
-
-static inline f32 pushLimit(f32 a, f32 b) {
-    f32 r = a;
-    r -= b;
-    r = r >= 0.0f ? b : a;
-    return r;
-}
-
-static inline f32 pushLimitTo(f32 r, f32 b, f32 a) {
-    r -= b;
-    if (r >= 0.0f) {
-        r = b;
-    } else {
-        r = a;
-    }
-    return r;
-}
-#pragma gen_fsel off
-
 static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __restrict v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= *(f32*)(p + 0x14)) {
