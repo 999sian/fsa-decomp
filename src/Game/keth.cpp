@@ -90,6 +90,10 @@ struct KethVT {
 
 static inline f32 ksin(f32 x) { return sin(x); }
 static inline f32 kcos(f32 x) { return cos(x); }
+// Turns a 16-bit angle (0x10000 to the full turn) into radians, the other way round.
+#define KETH_ANGLE_TO_RADIANS(angle) ((f32)(angle) / -10430.228f)
+
+// Sets the rotation (by ax, ay and az radians) and the scale of a matrix, but not its translation.
 static inline void kethRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
     f32 cx;
     f32 sx = ksin(ax);
