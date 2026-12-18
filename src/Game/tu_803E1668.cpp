@@ -156,19 +156,6 @@ static inline void MenuSetPaneAlphas803E(u8* p, const u64* tags, const u8* alpha
         (*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void MenuHideRow803E(u8* p, const u64* tags, s32 first, f32 rate) {
-    for (s32 i = 0; i < 6; i++) {
-        f32 alpha = ((Tu803E1668Obj*)p)->rowAlpha[0][first + i];
-        (*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
-    }
-}
-static inline void MenuFadeRow803E(u8* p, const u64* tags, s32 row, f32 rate) {
-    Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
-    for (s32 i = 0; i < 6; i++) {
-        f32 alpha = menu->rowAlpha[row][i];
-        (*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
-    }
-}
 static inline void MenuSetRowAlphas803E(u8* p, s32 row, const u64* tags, const f32 rate) {
     Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
     s32 first = 0;
@@ -261,7 +248,7 @@ extern "C" void fn_803E1668(u8* self) {
     if (*(s32*)(p + 0x220) < 0x64) {
         f32 alpha = lbl_80543650 * ratio;
         s32 i;
-        const u64 (*tags)[4] = (const u64 (*)[4])(base + 0xf20);
+        u64 (*tags)[4] = (u64 (*)[4])(base + 0xf20);
         for (i = 0; i < 4; i++) {
             if (tags[*(s32*)(p + 0x1bc)][i] != 0) {
                 DrawRec rec;
@@ -279,14 +266,14 @@ extern "C" void fn_803E1668(u8* self) {
                         (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
                 pos.z = lbl_80543664;
                 rec.ids[7] = i + 12;
-                s32 id = ((s32*)(base + 0x40))[*(s32*)(p + 0x220) % 30] + 0x10;
-                void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+                const int id = ((s32*)(base + 0x40))[*(s32*)(p + 0x220) % 30] + 0x10;
+                void* const res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
                 ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
             }
         }
     } else if (*(s32*)(p + 0x220) < 0x70) {
         f32 alpha = lbl_80543650 * ratio;
-        const u64 (*tags)[4] = (const u64 (*)[4])(base + 0xf20);
+        u64 (*tags)[4] = (u64 (*)[4])(base + 0xf20);
         for (s32 i = 3; i >= 0; i--) {
             DrawRec rec;
             rec.b26 = 0;
@@ -346,12 +333,12 @@ case 1: {
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            void* const res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
         }
     } else if (*(s32*)(p + 0x220) < 0xd4) {
         f32 alpha = lbl_80543650 * ratio;
-        const u64 (*tags)[4] = (const u64 (*)[4])(base + 0xf20);
+        u64 (*tags)[4] = (u64 (*)[4])(base + 0xf20);
         s32* tbl = (s32*)(base + 0x40);
         for (s32 i = 0; i < 4; i++) {
             DrawRec rec;
@@ -373,13 +360,13 @@ case 1: {
             } else {
                 rec.ids[7] = i + 12;
             }
-            s32 id = tbl[*(s32*)(p + 0x220) % 30] + 0x10;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            const int id = tbl[*(s32*)(p + 0x220) % 30] + 0x10;
+            void* const res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
         }
     } else {
         f32 alpha = lbl_80543650 * ratio;
-        const u64 (*tags)[4] = (const u64 (*)[4])(base + 0xf20);
+        u64 (*tags)[4] = (u64 (*)[4])(base + 0xf20);
         for (s32 i = 3; i >= 0; i--) {
             DrawRec rec;
             rec.b26 = 0;
@@ -439,7 +426,7 @@ case 1: {
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            void* const res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
         }
     }
