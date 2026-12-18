@@ -33,7 +33,8 @@ struct GameContext {
     /* 0xa0 */ void* soundState;
     /* 0xa4 */ TuVtable7* uiArchive;
     /* 0xa8 */ TuVtable7* unk_0xa8;
-    u8 pad_0xac[0xc];
+    u8 pad_0xac[0x8];
+    /* 0xb4 */ u32 rngSeed;
     /* 0xb8 */ TuOwnedObject* unk_0xb8;
     /* 0xbc */ TuOwnedObject* unk_0xbc;
     /* 0xc0 */ TuOwnedObject* unk_0xc0;
