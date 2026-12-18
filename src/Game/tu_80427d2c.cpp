@@ -1910,28 +1910,21 @@ extern "C" f64 __ps_mul(f64, f64);
 extern "C" f64 __ps_add(f64, f64);
 extern "C" f64 __ps_sub(f64, f64);
 extern "C" f64 __ps_merge00(f64, f64);
-extern "C" void fn_8042B8DC(void* block, s32 off)
-{
-    u8* qtab = lbl_8053AE64;
-    u8* out = (u8*)lbl_8052A9A0 - 8;
-    u8* blk = (u8*)block;
-    f64 q = __psq_l(qtab, 0, 0, 0);
-    f64 v = __ps_mul(__psq_l(blk, 0, 0, 5), q);
-    u32 hi = *(u32*)(blk + 0xc) | *(u32*)(blk + 0x8);
-    s32 n = 8;
-    if (hi == 0 && *(u32*)(blk + 0x4) == 0) {
-        __psq_st(__ps_merge00(v, v), out + 8, 0, 0, 0);
-        __psq_st(__ps_merge00(v, v), out + 0x10, 0, 0, 0);
-        __psq_st(__ps_merge00(v, v), out + 0x18, 0, 0, 0);
-        __psq_st(__ps_merge00(v, v), out + 0x20, 0, 0, 0);
-    } else {
-        for (s32 i = 0; i < n; i++) {
-            f64 a = __ps_add(v, v);
-            f64 b = __ps_sub(v, v);
-            __psq_st(a, out + 8, 0, 0, 0);
-            __psq_st(b, out + 0x10, 0, 0, 0);
-            out += 8;
+extern "C" void fn_8042B8DC(void* block, s32 off) {
+    s16* in = (s16*)block;
+    __vec2x32float__* q = (__vec2x32float__*)lbl_8053AE64;
+    __vec2x32float__* out = (__vec2x32float__*)lbl_8052A9A0;
+    for (s32 i = 0; i < 8; i++) {
+        __vec2x32float__ v = q[0];
+        if ((*(u32*)(in + 6) | *(u32*)(in + 4)) == 0 && *(u32*)(in + 2) == 0 && (u16)in[1] == 0) {
+            out[0] = v;
+            out[1] = v;
+            out[2] = v;
+            out[3] = v;
         }
+        in += 8;
+        q += 4;
+        out += 4;
     }
 }
 
@@ -3053,122 +3046,123 @@ struct THPAudioRecordHeader {
     s16 rYn2;
 };
 #pragma dont_inline off
-extern "C" s32 fn_8042DD54(s16* audioBuffer, u8* audioFrame, s32 flag) {
+// Decodes a THP ADPCM frame into planar or interleaved PCM, duplicating mono into both channels.
+extern "C" s32 fn_8042DD54(s16* audioBuffer, u8* audioFrame, s32 planarOutput) {
     THPAudioRecordHeader* header;
     BitReader reader;
-    u8* left;
-    u8* right;
+    u8* leftAdpcm;
+    u8* rightAdpcm;
     s16* leftOut;
     s16* rightOut;
-    s16 yn1;
-    s16 yn2;
-    s32 i;
-    s32 step;
-    s32 sample;
-    s64 yn;
+    s16 previousSample;
+    s16 olderSample;
+    s32 sampleIndex;
+    s32 outputStride;
+    s32 adpcmSample;
+    s64 accumulator;
 
     if (audioBuffer == NULL || audioFrame == NULL) {
         return 0;
     }
 
     header = (THPAudioRecordHeader*)audioFrame;
-    left = audioFrame + sizeof(THPAudioRecordHeader);
-    right = left + header->offsetNextChannel;
+    leftAdpcm = audioFrame + sizeof(THPAudioRecordHeader);
+    rightAdpcm = leftAdpcm + header->offsetNextChannel;
 
-    if (flag == 1) {
+    if (planarOutput == 1) {
         rightOut = audioBuffer;
         leftOut = audioBuffer + header->sampleSize;
-        step = 1;
+        outputStride = 1;
     } else {
         rightOut = audioBuffer;
         leftOut = audioBuffer + 1;
-        step = 2;
+        outputStride = 2;
     }
 
     if (header->offsetNextChannel == 0) {
-        fn_8042DC88(&reader, left);
-        yn1 = header->lYn1;
-        yn2 = header->lYn2;
-        for (i = 0; i < header->sampleSize; i++) {
-            sample = fn_8042DCC4(&reader);
-            yn = header->lCoef[reader.b8][1] * yn2;
-            yn += header->lCoef[reader.b8][0] * yn1;
-            yn += (sample << reader.b9) << 11;
-            yn <<= 5;
-            if ((u16)(yn & 0xffff) > 0x8000) {
-                yn += 0x10000;
-            } else if ((u16)(yn & 0xffff) == 0x8000) {
-                if (yn & 0x10000) {
-                    yn += 0x10000;
+        fn_8042DC88(&reader, leftAdpcm);
+        previousSample = header->lYn1;
+        olderSample = header->lYn2;
+        for (sampleIndex = 0; sampleIndex < header->sampleSize; sampleIndex++) {
+            adpcmSample = fn_8042DCC4(&reader);
+            accumulator = header->lCoef[reader.b8][1] * olderSample;
+            accumulator += header->lCoef[reader.b8][0] * previousSample;
+            accumulator += (adpcmSample << reader.b9) << 11;
+            accumulator <<= 5;
+            if ((u16)(accumulator & 0xffff) > 0x8000) {
+                accumulator += 0x10000;
+            } else if ((u16)(accumulator & 0xffff) == 0x8000) {
+                if (accumulator & 0x10000) {
+                    accumulator += 0x10000;
                 }
             }
-            if (yn > 2147483647LL) {
-                yn = 2147483647LL;
+            if (accumulator > 2147483647LL) {
+                accumulator = 2147483647LL;
             }
-            if (yn < -2147483648LL) {
-                yn = -2147483648LL;
+            if (accumulator < -2147483648LL) {
+                accumulator = -2147483648LL;
             }
-            *leftOut = (s16)(yn >> 16);
-            leftOut += step;
-            *rightOut = (s16)(yn >> 16);
-            rightOut += step;
-            yn2 = yn1;
-            yn1 = (s16)(yn >> 16);
+            *leftOut = (s16)(accumulator >> 16);
+            leftOut += outputStride;
+            *rightOut = (s16)(accumulator >> 16);
+            rightOut += outputStride;
+            olderSample = previousSample;
+            previousSample = (s16)(accumulator >> 16);
         }
     } else {
-        fn_8042DC88(&reader, left);
-        yn1 = header->lYn1;
-        yn2 = header->lYn2;
-        for (i = 0; i < header->sampleSize; i++) {
-            sample = fn_8042DCC4(&reader);
-            yn = header->lCoef[reader.b8][1] * yn2;
-            yn += header->lCoef[reader.b8][0] * yn1;
-            yn += (sample << reader.b9) << 11;
-            yn <<= 5;
-            if ((u16)(yn & 0xffff) > 0x8000) {
-                yn += 0x10000;
-            } else if ((u16)(yn & 0xffff) == 0x8000) {
-                if (yn & 0x10000) {
-                    yn += 0x10000;
+        fn_8042DC88(&reader, leftAdpcm);
+        previousSample = header->lYn1;
+        olderSample = header->lYn2;
+        for (sampleIndex = 0; sampleIndex < header->sampleSize; sampleIndex++) {
+            adpcmSample = fn_8042DCC4(&reader);
+            accumulator = header->lCoef[reader.b8][1] * olderSample;
+            accumulator += header->lCoef[reader.b8][0] * previousSample;
+            accumulator += (adpcmSample << reader.b9) << 11;
+            accumulator <<= 5;
+            if ((u16)(accumulator & 0xffff) > 0x8000) {
+                accumulator += 0x10000;
+            } else if ((u16)(accumulator & 0xffff) == 0x8000) {
+                if (accumulator & 0x10000) {
+                    accumulator += 0x10000;
                 }
             }
-            if (yn > 2147483647LL) {
-                yn = 2147483647LL;
+            if (accumulator > 2147483647LL) {
+                accumulator = 2147483647LL;
             }
-            if (yn < -2147483648LL) {
-                yn = -2147483648LL;
+            if (accumulator < -2147483648LL) {
+                accumulator = -2147483648LL;
             }
-            *leftOut = (s16)(yn >> 16);
-            leftOut += step;
-            yn2 = yn1;
-            yn1 = (s16)(yn >> 16);
+            *leftOut = (s16)(accumulator >> 16);
+            leftOut += outputStride;
+            olderSample = previousSample;
+            previousSample = (s16)(accumulator >> 16);
         }
-        fn_8042DC88(&reader, right);
-        yn1 = header->rYn1;
-        yn2 = header->rYn2;
-        for (i = 0; i < header->sampleSize; i++) {
-            sample = fn_8042DCC4(&reader);
-            yn = header->rCoef[reader.b8][1] * yn2;
-            yn += header->rCoef[reader.b8][0] * yn1;
-            yn += (sample << reader.b9) << 11;
-            yn <<= 5;
-            if ((u16)(yn & 0xffff) > 0x8000) {
-                yn += 0x10000;
-            } else if ((u16)(yn & 0xffff) == 0x8000) {
-                if (yn & 0x10000) {
-                    yn += 0x10000;
+        fn_8042DC88(&reader, rightAdpcm);
+        previousSample = header->rYn1;
+        olderSample = header->rYn2;
+        for (sampleIndex = 0; sampleIndex < header->sampleSize; sampleIndex++) {
+            adpcmSample = fn_8042DCC4(&reader);
+            accumulator = header->rCoef[reader.b8][1] * olderSample;
+            accumulator += header->rCoef[reader.b8][0] * previousSample;
+            accumulator += (adpcmSample << reader.b9) << 11;
+            accumulator <<= 5;
+            if ((u16)(accumulator & 0xffff) > 0x8000) {
+                accumulator += 0x10000;
+            } else if ((u16)(accumulator & 0xffff) == 0x8000) {
+                if (accumulator & 0x10000) {
+                    accumulator += 0x10000;
                 }
             }
-            if (yn > 2147483647LL) {
-                yn = 2147483647LL;
+            if (accumulator > 2147483647LL) {
+                accumulator = 2147483647LL;
             }
-            if (yn < -2147483648LL) {
-                yn = -2147483648LL;
+            if (accumulator < -2147483648LL) {
+                accumulator = -2147483648LL;
             }
-            *rightOut = (s16)(yn >> 16);
-            rightOut += step;
-            yn2 = yn1;
-            yn1 = (s16)(yn >> 16);
+            *rightOut = (s16)(accumulator >> 16);
+            rightOut += outputStride;
+            olderSample = previousSample;
+            previousSample = (s16)(accumulator >> 16);
         }
     }
     return header->sampleSize;
