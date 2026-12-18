@@ -71,7 +71,20 @@ static inline f32 pushSelect(f32 test, f32 a, f32 b) {
 }
 
 static inline f32 pushLimit(f32 a, f32 b) {
-    return pushSelect(a - b, b, a);
+    f32 r = a;
+    r -= b;
+    r = r >= 0.0f ? b : a;
+    return r;
+}
+
+static inline f32 pushLimitTo(f32 r, f32 b, f32 a) {
+    r -= b;
+    if (r >= 0.0f) {
+        r = b;
+    } else {
+        r = a;
+    }
+    return r;
 }
 #pragma gen_fsel off
 
