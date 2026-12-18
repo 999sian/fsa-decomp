@@ -246,6 +246,10 @@ extern "C" void fn_80217DE8(const u8* p) {
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s32);
 extern u16 lbl_8046A5A0[];
 extern const f32 lbl_8053FC38;
+
+static inline u8* spawnAtOwner(u8* obj, u16 id) {
+    return (u8*)SpawnParticleEffect(*(u32*)(obj + 4), obj + 0xc, id, 1, lbl_8053FC38, 1, 0, 0, 1);
+}
 #pragma opt_loop_invariants on
 #pragma opt_common_subs off
 extern "C" void fn_80217ED4(u8* self) {
