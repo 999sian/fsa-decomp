@@ -984,8 +984,9 @@ inline BOOL isLinkOwnerOrdered(char* p) {
 
 inline BOOL isLinkOwnerCached(char*);
 inline s32 getModeCached(const char*);
-extern "C" u8 fn_8023FC5C(u8* __restrict self) {
-    char* p = (char*)self;
+inline s32 getModeConst(const s32* p);
+inline BOOL isLinkOwnerConst(const s32* p);
+extern "C" u8 fn_8023FC5C(const s32* p) {
     bool ok;
     if (U8(p, 0xc80) == 0) ok = false;
     else if (U8(p, 0xcee) != 0) ok = false;
@@ -994,8 +995,7 @@ extern "C" u8 fn_8023FC5C(u8* __restrict self) {
     else if (U8(p, 0xce9) == 0) ok = false;
     else ok = true;
     if (ok) {
-        if (getModeCached(p) == 4 && (u8)isLinkOwnerCached(p) &&
-            U8(p, 0xcfe) == 0 && U8(p, 0x454) == 0) {
+        if (getModeConst(p) == 4 && (u8)isLinkOwnerConst(p) && U8(p, 0xcfe) == 0 && U8(p, 0x454) == 0) {
             return (u32)U8(p, 0xca0) >> 1;
         }
         return U8(p, 0xca0);
