@@ -348,7 +348,10 @@ static inline void DdgoSpawnFlame(char* t, f32* pos) {
     *(s32*)(t+0x240)=120;
     *(s32*)(flame+0x98)=*(s32*)(t+0x98);
 }
-static inline s32 DdgoAngleQuadrant(f32 rad) { return ClassifyBamAngleToQuadrant((s32)(10430.378f*rad)); }
+static inline s32 DdgoAngleQuadrant(f32 angle) {
+    angle*=10430.378f;
+    return ClassifyBamAngleToQuadrant((s32)angle);
+}
 // Swallows a bomb that touches the open mouth.
 static inline void DdgoCatchBomb(char* t) {
     *(s32*)(t+0x264)=fn_801F2718(t,'HBMB');
