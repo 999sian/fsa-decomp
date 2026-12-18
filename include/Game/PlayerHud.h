@@ -5,6 +5,7 @@
 
 class J2DScreen;
 class J2DOrthoGraph;
+struct PaneState;
 
 enum {
     HUD_PLAYER_COUNT = 4,
