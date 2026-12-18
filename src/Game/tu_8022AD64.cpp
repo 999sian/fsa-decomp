@@ -419,21 +419,22 @@ static inline int p416C4(int i) {
     return fn_802416C4(lbl_8053AC90->players[i]);
 }
 
-int fn_8022B334(int index)
+// Check whether the player's action can update, including the state of any linked players.
+int fn_8022B334(int playerIndex)
 {
     if (lbl_8053AC90 == NULL) return 0;
-    if ((u8)p40AF0(index)) return 0;
-    if (p486A0(index) == 4) {
-        if (!(u8)fn_80257DB4(lbl_8053AC90->players[index])) return 0;
-    } else if (p486A0(index) == 5) {
-        if ((u8)pIsLinked(index)) {
-            if (p416C4(index) != 7 || !(u8)fn_8024B24C(lbl_8053AC90->players[index])) return 0;
+    if ((u8)p40AF0(playerIndex)) return 0;
+    if (p486A0(playerIndex) == 4) {
+        if (!(u8)fn_80257DB4(lbl_8053AC90->players[playerIndex])) return 0;
+    } else if (p486A0(playerIndex) == 5) {
+        if ((u8)pIsLinked(playerIndex)) {
+            if (p416C4(playerIndex) != 7 || !(u8)fn_8024B24C(lbl_8053AC90->players[playerIndex])) return 0;
         }
-        if (!(u8)fn_80257DB4(lbl_8053AC90->players[index])) return 0;
+        if (!(u8)fn_80257DB4(lbl_8053AC90->players[playerIndex])) return 0;
     } else {
-        for (int i = 0; i < 4; i++) {
-            if (isPlayerEnabled(i) && (index == i || fn_8022E438(index, i))) {
-                if (!(u8)p40AF0(i) && !(u8)fn_80257DB4(lbl_8053AC90->players[i])) return 0;
+        for (int linkedIndex = 0; linkedIndex < 4; linkedIndex++) {
+            if (isPlayerEnabled(linkedIndex) && (playerIndex == linkedIndex || fn_8022E438(playerIndex, linkedIndex))) {
+                if (!(u8)p40AF0(linkedIndex) && !(u8)fn_80257DB4(lbl_8053AC90->players[linkedIndex])) return 0;
             }
         }
     }
