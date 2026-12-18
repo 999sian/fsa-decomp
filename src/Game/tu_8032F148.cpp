@@ -858,7 +858,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 dist = lbl_80541EF8;
             }
         }
-        if (enemyOutside(*(s32*)(this_ + 4), this_ + 0xc, lbl_80541E9C)) {
+        if (enemyIsOutside(this_, lbl_80541E9C)) {
             if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c))) {
                 *(s32*)(this_ + 4) = fn_8023DE58(*(s32*)(this_ + 0x25c));
                 s32 q = fn_8023DE58(*(s32*)(this_ + 0x25c));
