@@ -553,126 +553,132 @@ extern "C" void fn_8020A384(u8* this_) {
 }
 
 #pragma opt_propagation off
+// Puts a FOSL slime in a new state: starts the state's animation and works out the velocity of its hop.
+// A hop rises at half of (frames in the air * gravity), so that it lands right when its time is up
+// (12 frames, or 22 for the long jump; lbl_8053EFB8 is the gravity, -0.2).
 extern "C" void fn_8020AA78(u8* this_, s32 state) {
-    if (*(u32*)(this_ + 0x230) & 0x2000) {
+    Fosl* slime = (Fosl*)this_;
+    if (slime->mFlags & FOSL_FLAG_DISMISSED) {
         switch (state) {
-        case 8: case 11: case 12: break;
+        case FOSL_STATE_FLEE: case FOSL_STATE_VANISH: case FOSL_STATE_SHRINK: break;
         default: return;
         }
     }
     switch (state) {
-    case 0:
-    case 3:
-    case 12:
+    case FOSL_STATE_APPEAR:
+    case FOSL_STATE_THROWN:
+    case FOSL_STATE_SHRINK:
         break;
-    case 1:
-        fn_801D22DC(this_ + 0x270, 1, 0, 0);
+    case FOSL_STATE_APPEAR_HOP:
+        fn_801D22DC(slime->mAnimation, 1, 0, 0);
         setFobrVelocity(this_, 0.0f, 0.0f, 0.0f);
         break;
-    case 2:
-        fn_801D22DC(this_ + 0x270, 4, 0, 0);
+    case FOSL_STATE_APPEAR_LAND:
+        fn_801D22DC(slime->mAnimation, 4, 0, 0);
         break;
-    case 4:
-        fn_801D22DC(this_ + 0x270, 8, 0, 0);
+    case FOSL_STATE_THROWN_LAND:
+        fn_801D22DC(slime->mAnimation, 8, 0, 0);
         break;
-    case 5: {
-        f32 x;
-        f32 y;
+    case FOSL_STATE_HOP_BACK: {
+        f32 velX;
+        f32 velY;
         f32 rate;
-        fn_801D22DC(this_ + 0x270, 1, 0, 0);
+        fn_801D22DC(slime->mAnimation, 1, 0, 0);
         rate = 1.0f / 12.0f;
-        x = *(f32*)(this_ + 0x2c0);
-        y = *(f32*)(this_ + 0x2c4);
-        x = rate * x;
-        y = rate * y;
-        f32 z = 0.5f * (12.0f * -lbl_8053EFB8);
-        *(f32*)(this_ + 0x2b4) = x;
-        *(f32*)(this_ + 0x2b8) = y;
-        *(f32*)(this_ + 0x2bc) = z;
+        velX = slime->mReturnOffsetX;
+        velY = slime->mReturnOffsetY;
+        velX = rate * velX;
+        velY = rate * velY;
+        f32 velZ = 0.5f * (12.0f * -lbl_8053EFB8);
+        slime->mHopVelX = velX;
+        slime->mHopVelY = velY;
+        slime->mHopVelZ = velZ;
         break;
     }
-    case 6:
-        fn_801D22A0(this_ + 0x270, 5, 2);
+    case FOSL_STATE_WAIT:
+        fn_801D22A0(slime->mAnimation, 5, 2);
         break;
-    case 7:
-        *(u32*)(this_ + 0x230) &= ~0x4000;
-        *(s32*)(this_ + 0x98) = *(s32*)(this_ + 0x2ac);
-        fn_801D22DC(this_ + 0x270, 1, 0, 0);
-        *(f32*)(this_ + 0x2b4) = 0.0f;
-        *(f32*)(this_ + 0x2b8) = 0.0f;
-        switch (*(s32*)(this_ + 0x98)) {
-        case 0:
-            *(f32*)(this_ + 0x2b4) = 1.4f;
-            *(f32*)(this_ + 0x2b8) = 0.0f;
+    case FOSL_STATE_HOP:
+        slime->mFlags &= ~FOSL_FLAG_HOP_ORDERED;
+        slime->mDirection = slime->mOrderedDirection;
+        fn_801D22DC(slime->mAnimation, 1, 0, 0);
+        slime->mHopVelX = 0.0f;
+        slime->mHopVelY = 0.0f;
+        switch (slime->mDirection) {
+        case FOSL_DIR_RIGHT:
+            slime->mHopVelX = 1.4f;
+            slime->mHopVelY = 0.0f;
             break;
-        case 1:
-            *(f32*)(this_ + 0x2b4) = -1.4f;
-            *(f32*)(this_ + 0x2b8) = 0.0f;
+        case FOSL_DIR_LEFT:
+            slime->mHopVelX = -1.4f;
+            slime->mHopVelY = 0.0f;
             break;
-        case 2:
-            *(f32*)(this_ + 0x2b4) = 0.0f;
-            *(f32*)(this_ + 0x2b8) = 1.4f;
+        case FOSL_DIR_DOWN:
+            slime->mHopVelX = 0.0f;
+            slime->mHopVelY = 1.4f;
             break;
-        case 3:
-            *(f32*)(this_ + 0x2b4) = 0.0f;
-            *(f32*)(this_ + 0x2b8) = -1.4f;
+        case FOSL_DIR_UP:
+            slime->mHopVelX = 0.0f;
+            slime->mHopVelY = -1.4f;
             break;
         }
-        *(f32*)(this_ + 0x2bc) = 0.5f * (12.0f * -lbl_8053EFB8);
-        *(u8*)(this_ + 0x2b1) = *(u8*)(this_ + 0x2b0);
-        if (*(u8*)(this_ + 0x2b1) < 1) {
-            *(u8*)(this_ + 0x2b1) = 1;
+        slime->mHopVelZ = 0.5f * (12.0f * -lbl_8053EFB8);
+        slime->mHopsLeft = slime->mOrderedHops;
+        if (slime->mHopsLeft < 1) {
+            slime->mHopsLeft = 1;
         }
         break;
-    case 8: {
-        s16 ang;
-        *(u32*)(this_ + 0x230) &= ~0x2000;
-        fn_801D22DC(this_ + 0x270, 1, 0, 0);
-        s32 target = fn_801D05F8(this_, this_ + 0xC, 0.0f);
-        if (target >= 0) {
-            ang = ((s16 (*)(u8*, s32))fn_801D0280)(this_, target) - 0x8000;
+    case FOSL_STATE_FLEE: {
+        s16 angle;
+        slime->mFlags &= ~FOSL_FLAG_DISMISSED;
+        fn_801D22DC(slime->mAnimation, 1, 0, 0);
+        // away from the nearest player, or any way when there's none
+        s32 player = fn_801D05F8(this_, this_ + 0xC, 0.0f);
+        if (player >= 0) {
+            angle = ((s16 (*)(u8*, s32))fn_801D0280)(this_, player) - 0x8000;
         } else {
-            ang = fn_801CD664(0x10000);
+            angle = fn_801CD664(0x10000);
         }
-        f32 y = JMath::sincosTable_.cosShort(ang);
-        f32 x = JMath::sincosTable_.sinShort(ang);
-        x *= 4.0f;
-        f32 z = 0.5f * (12.0f * -lbl_8053EFB8);
-        *(f32*)(this_ + 0x2b4) = x;
-        *(f32*)(this_ + 0x2b8) = fobrScale(y, 4.0f);
-        *(f32*)(this_ + 0x2bc) = z;
-        *(u8*)(this_ + 0x2b1) = 3;
+        f32 velY = JMath::sincosTable_.cosShort(angle);
+        f32 velX = JMath::sincosTable_.sinShort(angle);
+        velX *= 4.0f;
+        f32 velZ = 0.5f * (12.0f * -lbl_8053EFB8);
+        slime->mHopVelX = velX;
+        slime->mHopVelY = fobrScale(velY, 4.0f);
+        slime->mHopVelZ = velZ;
+        slime->mHopsLeft = 3;
         break;
     }
-    case 9: {
-        *(u32*)(this_ + 0x230) &= ~0x8000;
-        fn_801D22DC(this_ + 0x270, 1, 0, 0);
+    case FOSL_STATE_JUMP_TO: {
+        slime->mFlags &= ~FOSL_FLAG_JUMP_ORDERED;
+        fn_801D22DC(slime->mAnimation, 1, 0, 0);
         f32 rate = 1.0f / 22.0f;
-        f32 y = rate * (*(f32*)(this_ + 0x2cc) - *(f32*)(this_ + 0x10));
-        f32 x = rate;
-        x *= *(f32*)(this_ + 0x2c8) - *(f32*)(this_ + 0xC);
-        f32 z = 0.5f * (22.0f * -lbl_8053EFB8);
-        *(f32*)(this_ + 0x2b4) = x;
-        *(f32*)(this_ + 0x2b8) = y;
-        *(f32*)(this_ + 0x2bc) = z;
+        f32 velY = rate * (slime->mJumpTargetY - slime->mPos.y);
+        f32 velX = rate;
+        velX *= slime->mJumpTargetX - slime->mPos.x;
+        f32 velZ = 0.5f * (22.0f * -lbl_8053EFB8);
+        slime->mHopVelX = velX;
+        slime->mHopVelY = velY;
+        slime->mHopVelZ = velZ;
         break;
     }
-    case 10:
-        fn_801D22DC(this_ + 0x270, 4, 0, 0);
+    case FOSL_STATE_JUMP_LAND:
+        fn_801D22DC(slime->mAnimation, 4, 0, 0);
         break;
-    case 11:
-        fn_801D22DC(this_ + 0x270, 9, 0, 0);
+    case FOSL_STATE_VANISH:
+        fn_801D22DC(slime->mAnimation, 9, 0, 0);
         fn_801F0E34(this_, 0x50038, 0);
-        ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(1.0f, 1.0f);
-        ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(-1.0f, -1.0f);
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7C) = *(f32*)(this_ + 0x6C);
+        // an inside-out box: nothing can touch it anymore
+        slime->mBox60.i.set(1.0f, 1.0f);
+        slime->mBox60.f.set(-1.0f, -1.0f);
+        slime->mBox70.i.x = slime->mBox60.i.x;
+        slime->mBox70.i.y = slime->mBox60.i.y;
+        slime->mBox70.f.x = slime->mBox60.f.x;
+        slime->mBox70.f.y = slime->mBox60.f.y;
         break;
     }
-    *(s32*)(this_ + 0x24C) = 0;
-    *(s32*)(this_ + 0x248) = state;
+    slime->mStateTimer = 0;
+    slime->mState = state;
 }
 #pragma opt_propagation reset
 extern "C" void* fn_8020B0B8(char* this_) {
