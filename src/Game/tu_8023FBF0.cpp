@@ -362,12 +362,14 @@ struct PlayerSoundHandle {
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 
-#define DELETE_JPA(p, off) \
-    if (PTR(p, off) != NULL) { \
+// Deletes a particle emitter at once, with the particles it has out, and clears the pointer to it.
+#define DELETE_EMITTER(emitter) \
+    if ((emitter) != NULL) { \
         void* mgr = PTR((char*)GetParticleSystem(), 0xc); \
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, PTR(p, off)); \
-        PTR(p, off) = NULL; \
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, (emitter)); \
+        (emitter) = NULL; \
     }
+#define DELETE_JPA(p, off) DELETE_EMITTER(PTR(p, off))
 
 extern "C" s32 fn_8022CAF8(s32);
 
