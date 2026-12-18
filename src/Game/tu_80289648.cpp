@@ -110,40 +110,41 @@ extern "C" Actor* fn_80289648(Actor* p, s16 n)
 }
 
 extern "C" const f32 lbl_80540460, lbl_80540464, lbl_80540468;
-extern "C" void fn_802896A8(Actor* this_)
+extern "C" void fn_802896A8(Actor* lift)
 {
-    DrawRec rec;
-    f32 mtx[3][4];
+    // Build the lift texture transform and draw it in the TV view.
+    DrawRec draw;
+    f32 transform[3][4];
 
-    rec.b1d = -1;
-    switch ((*(u32*)((u8*)this_ + 0x90) >> 12) & 0x1f) {
+    draw.b1d = -1;
+    switch ((lift->field_90 >> 12) & 0x1f) {
     case 0:
-        PSMTXTrans(mtx, *(u16*)(*(u8**)((u8*)this_ + 0x240) + 2) * *(f32*)((u8*)this_ + 0x230) / 2.0f, 0.0f,
-                   -*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4) * *(f32*)((u8*)this_ + 0x234) / 2.0f);
+        PSMTXTrans(transform, *(u16*)(*(u8**)((u8*)lift + 0x240) + 2) * *(f32*)((u8*)lift + 0x230) / 2.0f, 0.0f,
+                   -*(u16*)(*(u8**)((u8*)lift + 0x240) + 4) * *(f32*)((u8*)lift + 0x234) / 2.0f);
         break;
     case 1:
-        PSMTXTrans(mtx, -*(u16*)(*(u8**)((u8*)this_ + 0x240) + 2) * *(f32*)((u8*)this_ + 0x230) / 2.0f, 0.0f,
-                   -*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4) * *(f32*)((u8*)this_ + 0x234) / 2.0f);
+        PSMTXTrans(transform, -*(u16*)(*(u8**)((u8*)lift + 0x240) + 2) * *(f32*)((u8*)lift + 0x230) / 2.0f, 0.0f,
+                   -*(u16*)(*(u8**)((u8*)lift + 0x240) + 4) * *(f32*)((u8*)lift + 0x234) / 2.0f);
         break;
     case 2:
-        PSMTXTrans(mtx, *(u16*)(*(u8**)((u8*)this_ + 0x240) + 2) * *(f32*)((u8*)this_ + 0x230) / 2.0f, 0.0f,
-                   -*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4) * *(f32*)((u8*)this_ + 0x234) / 2.0f);
+        PSMTXTrans(transform, *(u16*)(*(u8**)((u8*)lift + 0x240) + 2) * *(f32*)((u8*)lift + 0x230) / 2.0f, 0.0f,
+                   -*(u16*)(*(u8**)((u8*)lift + 0x240) + 4) * *(f32*)((u8*)lift + 0x234) / 2.0f);
         break;
     case 3:
-        PSMTXTrans(mtx, *(u16*)(*(u8**)((u8*)this_ + 0x240) + 2) * *(f32*)((u8*)this_ + 0x230) / 2.0f, 0.0f,
-                   *(u16*)(*(u8**)((u8*)this_ + 0x240) + 4) * *(f32*)((u8*)this_ + 0x234) / 2.0f);
+        PSMTXTrans(transform, *(u16*)(*(u8**)((u8*)lift + 0x240) + 2) * *(f32*)((u8*)lift + 0x230) / 2.0f, 0.0f,
+                   *(u16*)(*(u8**)((u8*)lift + 0x240) + 4) * *(f32*)((u8*)lift + 0x234) / 2.0f);
         break;
     default:
-        mtx[0][3] = 0.0f;
-        mtx[1][3] = 0.0f;
-        mtx[2][3] = 0.0f;
+        transform[0][3] = 0.0f;
+        transform[1][3] = 0.0f;
+        transform[2][3] = 0.0f;
         break;
     }
 
     {
-        f32 sx = *(f32*)((u8*)this_ + 0x230);
-        f32 sy = 1.0f;
-        f32 sz = *(f32*)((u8*)this_ + 0x234);
+        f32 scaleX = *(f32*)((u8*)lift + 0x230);
+        f32 scaleY = 1.0f;
+        f32 scaleZ = *(f32*)((u8*)lift + 0x234);
         f32 sinX = sincosTable___5JMath[0];
         f32 cosX = sincosTable___5JMath[1];
         f32 sinY = sinX;
@@ -160,24 +161,24 @@ extern "C" void fn_802896A8(Actor* this_)
         f32 m02 = m00 * sinY + sinX * sinZ;
         f32 m12 = m10 * sinY - sinX * cosZ;
         f32 m22 = cosX * cosY;
-        mtx[0][0] = sx * m00;
-        mtx[1][0] = sx * m10;
-        mtx[2][0] = sx * m20;
-        mtx[0][1] = sy * m01;
-        mtx[1][1] = sy * m11;
-        mtx[2][1] = sy * m21;
-        mtx[0][2] = sz * m02;
-        mtx[1][2] = sz * m12;
-        mtx[2][2] = sz * m22;
+        transform[0][0] = scaleX * m00;
+        transform[1][0] = scaleX * m10;
+        transform[2][0] = scaleX * m20;
+        transform[0][1] = scaleY * m01;
+        transform[1][1] = scaleY * m11;
+        transform[2][1] = scaleY * m21;
+        transform[0][2] = scaleZ * m02;
+        transform[1][2] = scaleZ * m12;
+        transform[2][2] = scaleZ * m22;
     }
 
-    rec.w18 = (void*)mtx;
-    rec.b21 = 1;
-    rec.b1d = -2;
-    void* name = lbl_8053A198;
-    if (*(s32*)((u8*)this_ + 4) < 8) {
-        void* tex = (*(ObjSlots**)((u8*)lbl_8053AAF8 + 0xa4))->v4(0x54494d47, name);
-        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), (u8*)this_ + 0xc, tex, &rec);
+    draw.w18 = (void*)transform;
+    draw.b21 = 1;
+    draw.b1d = -2;
+    void* textureName = lbl_8053A198;
+    if ((s32)lift->mRoom < 8) {
+        void* texture = (*(ObjSlots**)((u8*)lbl_8053AAF8 + 0xa4))->v4(0x54494d47, textureName);
+        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &lift->mPos, texture, &draw);
     }
 }
 
