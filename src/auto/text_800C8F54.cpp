@@ -1562,6 +1562,17 @@ extern "C" u8 fn_800CB5BC(u8* p, s32 idx) {
     return 0;
 }
 
+extern "C" void fn_800CB5E4(u32* out, const J3DMaterialFactory* self, s32 idx, s32 stage) {
+    u32 def = j3dDefaultIndTexOrderNull;
+    u32* defp = &def;
+    const u8* e = (const u8*)self->unk_0C[0] + idx * 0x138;
+    if (e[0] == 1) {
+        *out = *(const u32*)(e + stage * 4 + 4);
+        return;
+    }
+    *out = *defp;
+}
+
 extern "C" J3DIndTexMtx fn_800CB628(u8* p, s32 idx, s32 stage) {
     J3DIndTexMtx local;
     u8* data = *(u8**)(p + 0xc) + idx * 0x138;
