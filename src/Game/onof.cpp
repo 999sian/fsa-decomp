@@ -81,6 +81,12 @@ struct OnofShadowMgr {
     void draw(u32 room, void* pos, OnofColor color, s32 flag, f32 scale);
 };
 extern "C" void fn_80158B5C(void* mgr, u32 room, void* pos, OnofColor color, s32 flag, f32 scale);
+static inline void Onof_DrawMarker(char* actor, s32 flag) {
+    u32 room = *(u32*)(actor + 4);
+    char* pos = actor + 0xc;
+    OnofColor color(flag, flag, flag, 0x80);
+    fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), room, pos, color, flag, lbl_80540DA8);
+}
 #pragma peephole off
 extern "C" void fn_802CB1C4(char* p) {
     s32 st = *(s32*)(p + 0x238);
