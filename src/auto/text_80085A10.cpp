@@ -34,7 +34,9 @@ extern "C" char* fn_80085BBC(char* p, u32 a2, void* a3, u32 a4, u32 a5, u32 a6, 
 extern "C" char* alloc__7JKRHeapFUliP7JKRHeap(u32 size, int align, void* heap);
 extern "C" u32 getMaxAllocatableSize__7JKRHeapFi(void* heap, int align);
 extern "C" void* sRootHeap__7JKRHeap;
+#pragma opt_propagation off
 extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5) {
+    char* result;
     u32 mask;
     u32 unit;
     u32 n;
@@ -45,7 +47,6 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     void* mem;
     char* base;
     char* end;
-    char* result;
 
     if (align == 0) {
         align = 4;
@@ -65,8 +66,8 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     if (size < 0x88) {
         return 0;
     }
-    mem = alloc__7JKRHeapFUliP7JKRHeap(size, 0, heap);
-    if (!mem) {
+    void* block = alloc__7JKRHeapFUliP7JKRHeap(size, 0, heap);
+    if (!(mem = block)) {
         return 0;
     }
     base = (char*)mem + 0x88;
@@ -78,7 +79,7 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     }
     end = (char*)mem + size;
     pad = ((n >> 3) + 3) & ~3;
-    aligned = (align + (u32)(base + pad) - 1) & mask;
+    aligned = (((u32)base + pad) + (align - 1)) & mask;
     remain = (u32)end - aligned;
     count = remain / unit;
     result = (char*)mem;
@@ -90,7 +91,7 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     }
     return result;
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_80085B5C(char* p) {
     void* heap = *(void**)(*(char**)(p + 0x50) + 0xc);
     if (heap != 0) {
@@ -477,13 +478,14 @@ extern "C" void JUTWarningConsole_f(const char*, ...);
 extern "C" char lbl_8045E820[];
 extern "C" s32 fn_80086764(char* p) {
     extern u8 lbl_8053B770[8];
-    s32 sum = 0;
+    u32 sum = 0;
+    u8 bits;
     s32 n = (*(s32*)(p + 0x70) + 7) / 8;
     u8* data = *(u8**)(p + 0x78);
     s32 i;
 
     for (i = 0; i < n; i++, data++) {
-        u8 bits = *data;
+        bits = *data;
         if (bits != 0xff) {
             if (bits == 0) {
                 sum += *(s32*)(p + 0x6c) * 8;
@@ -496,8 +498,8 @@ extern "C" s32 fn_80086764(char* p) {
         }
     }
 
-    if (sum != *(s32*)(p + 0x80)) {
-        JUTWarningConsole_f(lbl_8045E820);
+    if (sum != *(u32*)(p + 0x80)) {
+        JUTWarningConsole_f(lbl_8045E820, *(u32*)(p + 0x80), sum);
     }
     return 1;
 }
