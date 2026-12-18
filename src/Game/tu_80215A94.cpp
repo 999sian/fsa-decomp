@@ -14,6 +14,7 @@
 #undef PSVECMag
 #undef Vec
 #include "Game/Actor.h"
+#include "Game/HrmnLineUp.h"
 
 // ---- fn_80216238.cpp ----
 extern "C" void* Hrmn_InitSlotStateType3(void* obj);
