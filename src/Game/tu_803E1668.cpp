@@ -2687,22 +2687,23 @@ extern "C" void fn_803EBAA8(u8* p) {
 #pragma opt_lifetimes reset
 #pragma opt_common_subs reset
 extern "C" void fn_80403680(void* p);
-extern "C" void fn_803EC804(u8* p) {
-    s32 j;
-    s32 i;
-    if (*(s16*)(p + 0x254) != 0) {
-        *(s16*)(p + 0x254) += 1;
-        if (*(s16*)(p + 0x254) > 10) {
-            *(s16*)(p + 0x254) = 0;
+// Handles player-count selection and configures the controller slots when confirmed.
+extern "C" void fn_803EC804(u8* menu) {
+    s32 slotModeShift;
+    s32 slot;
+    if (*(s16*)(menu + 0x254) != 0) {
+        *(s16*)(menu + 0x254) += 1;
+        if (*(s16*)(menu + 0x254) > 10) {
+            *(s16*)(menu + 0x254) = 0;
         }
     }
-    *(s32*)(p + 0x220) += 1;
-    if (*(s32*)(p + 0x220) >= 0x1e) {
-        *(s32*)(p + 0x220) = 0;
+    *(s32*)(menu + 0x220) += 1;
+    if (*(s32*)(menu + 0x220) >= 0x1e) {
+        *(s32*)(menu + 0x220) = 0;
     }
     if (fn_80309C4C(lbl_8053AD30, 0x1100, 1) != 0) {
-        if (*(s32*)(p + 0x1bc) == 0) {
-            *(s32*)(p + 0x1b8) = 1;
+        if (*(s32*)(menu + 0x1bc) == 0) {
+            *(s32*)(menu + 0x1b8) = 1;
             lbl_8053AAF8[0x7e] = 0;
             lbl_8053AAF8[0x82] |= 0x10;
             lbl_8053AAF8[0x82] &= ~0x20;
@@ -2713,47 +2714,47 @@ extern "C" void fn_803EC804(u8* p) {
             lbl_8053AAF8[0x82] &= ~0x4;
             lbl_8053AAF8[0x82] &= ~0x8;
             if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) != 0) {
-                u8* q = lbl_8053AAF8;
-                q[0x83] &= ~0x3;
-                q[0x83] |= 0x1;
+                u8* controllerConfig = lbl_8053AAF8;
+                controllerConfig[0x83] &= ~0x3;
+                controllerConfig[0x83] |= 0x1;
             } else {
-                u8* q = lbl_8053AAF8;
-                q[0x83] &= ~0x3;
-                q[0x83] |= 0x2;
+                u8* controllerConfig = lbl_8053AAF8;
+                controllerConfig[0x83] &= ~0x3;
+                controllerConfig[0x83] |= 0x2;
             }
             lbl_8053AAF8[0x83] &= ~0xc;
             lbl_8053AAF8[0x83] &= ~0x30;
             lbl_8053AAF8[0x83] &= 0x3f;
-            *(s32*)(p + 0x1dc) = 0xf;
-            *(s32*)(p + 0x220) = 0;
-            *(s16*)(p + 0x254) = 0;
-            *(s32*)(p + 0x1e0) = 5;
-            *(s32*)(p + 0x1d8) = *(s32*)(p + 0x1d4);
-            *(s32*)(p + 0x1d4) = 4;
+            *(s32*)(menu + 0x1dc) = 0xf;
+            *(s32*)(menu + 0x220) = 0;
+            *(s16*)(menu + 0x254) = 0;
+            *(s32*)(menu + 0x1e0) = 5;
+            *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);
+            *(s32*)(menu + 0x1d4) = 4;
         } else {
-            *(s32*)(p + 0x1b8) = j = 0;
+            *(s32*)(menu + 0x1b8) = slotModeShift = 0;
             lbl_8053AAF8[0x7e] = 1;
-            if (*(s32*)(p + 0x1d0) == *(s32*)(p + 0x1bc) + 1) {
-                for (i = 0; i < 4; i++) {
-                    if (i < *(s32*)(p + 0x1bc) + 1) {
-                        lbl_8053AAF8[0x82] |= (u8)(1 << i);
-                        u8* q = lbl_8053AAF8;
-                        q[0x83] &= ~(u8)(3 << j);
-                        q[0x83] |= (u8)(1 << j);
+            if (*(s32*)(menu + 0x1d0) == *(s32*)(menu + 0x1bc) + 1) {
+                for (slot = 0; slot < 4; slot++) {
+                    if (slot < *(s32*)(menu + 0x1bc) + 1) {
+                        lbl_8053AAF8[0x82] |= (u8)(1 << slot);
+                        u8* controllerConfig = lbl_8053AAF8;
+                        controllerConfig[0x83] &= ~(u8)(3 << slotModeShift);
+                        controllerConfig[0x83] |= (u8)(1 << slotModeShift);
                     } else {
-                        lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
-                        lbl_8053AAF8[0x83] &= ~(u8)(3 << j);
+                        lbl_8053AAF8[0x82] &= ~(u8)(1 << slot);
+                        lbl_8053AAF8[0x83] &= ~(u8)(3 << slotModeShift);
                     }
-                    j += 2;
+                    slotModeShift += 2;
                 }
-                *(s32*)(p + 0x1dc) = 0xf;
+                *(s32*)(menu + 0x1dc) = 0xf;
             }
-            *(s32*)(p + 0x220) = 0;
-            *(s16*)(p + 0x254) = 0;
-            *(s32*)(p + 0x1e0) = 5;
-            *(s32*)(p + 0x1d8) = *(s32*)(p + 0x1d4);
-            *(s32*)(p + 0x1d4) = 4;
-            if (*(s32*)(p + 0x1bc) != lbl_80529DEC[0x23c]) {
+            *(s32*)(menu + 0x220) = 0;
+            *(s16*)(menu + 0x254) = 0;
+            *(s32*)(menu + 0x1e0) = 5;
+            *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);
+            *(s32*)(menu + 0x1d4) = 4;
+            if (*(s32*)(menu + 0x1bc) != lbl_80529DEC[0x23c]) {
                 *(s32*)(lbl_80529DEC + 0x130) = 0;
                 *(s32*)(lbl_80529DEC + 0x134) = 0;
                 *(s32*)(lbl_80529DEC + 0x138) = 0;
@@ -2761,34 +2762,34 @@ extern "C" void fn_803EC804(u8* p) {
                 *(s32*)(lbl_80529DEC + 0x64) = -1;
             }
         }
-        if (*(s32*)(p + 0x1bc) != lbl_80529DEC[0x23c]) {
+        if (*(s32*)(menu + 0x1bc) != lbl_80529DEC[0x23c]) {
             fn_80403680(lbl_80529DEC);
         }
-        lbl_80529DEC[0x23c] = *(s32*)(p + 0x1bc);
+        lbl_80529DEC[0x23c] = *(s32*)(menu + 0x1bc);
         fn_80458880(lbl_8053AF80, 0xb, -1);
     } else if (fn_80309C4C(lbl_8053AD30, 0x200, 1) != 0) {
-        *(s32*)(p + 0x360) = 2;
+        *(s32*)(menu + 0x360) = 2;
         fn_80458880(lbl_8053AF80, 0xc, -1);
     } else if (fn_80309A9C(lbl_8053AD30, 4, 1) != 0) {
-        *(s32*)(p + 0x1bc) += 1;
-        if (*(s32*)(p + 0x1bc) >= 4) {
-            *(s32*)(p + 0x1bc) = 0;
+        *(s32*)(menu + 0x1bc) += 1;
+        if (*(s32*)(menu + 0x1bc) >= 4) {
+            *(s32*)(menu + 0x1bc) = 0;
         }
-        *(s16*)(p + 0x254) = 1;
-        *(s32*)(p + 0x1e0) = 0x1e;
+        *(s16*)(menu + 0x254) = 1;
+        *(s32*)(menu + 0x1e0) = 0x1e;
         fn_80458880(lbl_8053AF80, 0x26, -1);
     } else if (fn_80309A9C(lbl_8053AD30, 8, 1) != 0) {
-        *(s32*)(p + 0x1bc) -= 1;
-        if (*(s32*)(p + 0x1bc) < 0) {
-            *(s32*)(p + 0x1bc) = 3;
+        *(s32*)(menu + 0x1bc) -= 1;
+        if (*(s32*)(menu + 0x1bc) < 0) {
+            *(s32*)(menu + 0x1bc) = 3;
         }
-        *(s16*)(p + 0x254) = 1;
-        *(s32*)(p + 0x1e0) = 0x1e;
+        *(s16*)(menu + 0x254) = 1;
+        *(s32*)(menu + 0x1e0) = 0x1e;
         fn_80458880(lbl_8053AF80, 0x26, -1);
     }
-    *(s32*)(p + 0x1e0) += 1;
-    if (*(s32*)(p + 0x1e0) >= 0x3c) {
-        *(s32*)(p + 0x1e0) = 0;
+    *(s32*)(menu + 0x1e0) += 1;
+    if (*(s32*)(menu + 0x1e0) >= 0x3c) {
+        *(s32*)(menu + 0x1e0) = 0;
     }
 }
 
