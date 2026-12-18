@@ -8,7 +8,21 @@
 
 extern "C" char __vt__4NWOK[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" char lbl_804720E8[];
+/* Frame durations of the first kind's animation. */
+extern "C" const s32 lbl_804720E8[4] = { 10, 7, 10, 7 };
+/* Sprite offsets by direction and frame, one table per kind. */
+static const s32 sNwokFrames0[4][4] = {
+    { 1, 0, 2, 0 },
+    { 4, 3, 5, 3 },
+    { 7, 6, 8, 6 },
+    { 10, 9, 11, 9 },
+};
+static const s32 sNwokFrames1[4][2] = {
+    { 0, 1 },
+    { 2, 3 },
+    { 4, 5 },
+    { 6, 7 },
+};
 extern "C" f32 lbl_80542518;
 extern "C" f32 lbl_80542528;
 extern "C" f32 lbl_8054252C;
