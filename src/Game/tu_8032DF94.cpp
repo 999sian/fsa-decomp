@@ -40,83 +40,86 @@ extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_801F0E34(Actor* a, u32 code, u32 z);
 extern "C" void* lbl_804AB830[];
-extern "C" void fn_8032DF94(Actor* p) {
+// RY02 draw (v06). Falling or sinking it's drawn shrunk and spun about the vertical axis, on the TV only.
+// Held by the player who took it, it has no shadow; otherwise the four big kinds have a different one from
+// the small ones. Except when falling or sinking, the sprite goes to the GBA screens too.
+extern "C" void fn_8032DF94(Ry02* p) {
     DrawRec rec;
-    f32 m[3][4];
-    u8* self = (u8*)p;
-    s32 id;
-    f32 ss;
-    f32 cz;
-    f32 cs, a0, a1, a2, a3, a4, a5, a6, a7, a8;
-    f32 cc;
-    f32 sx;
-    f32 sy;
-    f32 sz;
-    f32 cx;
-    f32 cy;
+    f32 mtx[3][4];
+    s32 sprite;
+    f32 sinXsinY;
+    f32 cosZ;
+    f32 cosXsinZ, r00, r10, r20, r01, r11, r21, r02, r12, r22;
+    f32 cosXcosZ;
+    f32 sinX;
+    f32 sinY;
+    f32 sinZ;
+    f32 cosX;
+    f32 cosY;
     f32 angle;
     f32 scale;
     rec.b2d = 1;
-    rec.b1d = 1;
-    s32 state = *(s32*)(self + 0x230);
-    if (state == 5 || state == 6) {
-        m[0][3] = lbl_80541E40;
-        m[1][3] = lbl_80541E40;
-        m[2][3] = lbl_80541E40;
-        angle = *(f32*)(self + 0x23c);
-        scale = *(f32*)(self + 0x238);
-        sx = sin(lbl_80541E40);
-        sy = sin(angle);
-        sz = sin(lbl_80541E40);
-        cx = cos(lbl_80541E40);
-        cy = cos(angle);
-        cz = cos(lbl_80541E40);
-        rec.w18 = m;
-        cc = cx * cz;
-        ss = sx * sy;
-        cs = cx * sz;
-        a0 = cy * cz;
-        a1 = cy * sz;
-        a2 = -sy;
-        a3 = ss * cz - cs;
-        a4 = ss * sz + cc;
-        a5 = sx * cy;
-        a6 = cc * sy + sx * sz;
-        a7 = cs * sy - sx * cz;
-        a8 = cx * cy;
-        m[0][0] = scale * a0;
-        m[1][0] = scale * a1;
-        m[2][0] = scale * a2;
-        m[0][1] = scale * a3;
-        m[1][1] = scale * a4;
-        m[2][1] = scale * a5;
-        m[0][2] = scale * a6;
-        m[1][2] = scale * a7;
-        m[2][2] = scale * a8;
-        id = *(s32*)(self + 0x24c) + lbl_804AB810[*(s32*)(self + 0x264)];
-        if (*(s32*)(self + 4) < 8) {
-            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x534f4220, lbl_80471A50);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, res, id, &rec, lbl_80541E44, lbl_80541E44);
+    rec.mSubLayer = 1;
+    s32 state = p->mState;
+    if (state == RY02_FALLING || state == RY02_SINKING) {
+        // The rotation matrix for the angles (0, mSpinAngle, 0), times the scale.
+        mtx[0][3] = lbl_80541E40;
+        mtx[1][3] = lbl_80541E40;
+        mtx[2][3] = lbl_80541E40;
+        angle = p->mSpinAngle;
+        scale = p->mScale;
+        sinX = sin(lbl_80541E40);
+        sinY = sin(angle);
+        sinZ = sin(lbl_80541E40);
+        cosX = cos(lbl_80541E40);
+        cosY = cos(angle);
+        cosZ = cos(lbl_80541E40);
+        rec.mMatrix = mtx;
+        cosXcosZ = cosX * cosZ;
+        sinXsinY = sinX * sinY;
+        cosXsinZ = cosX * sinZ;
+        r00 = cosY * cosZ;
+        r10 = cosY * sinZ;
+        r20 = -sinY;
+        r01 = sinXsinY * cosZ - cosXsinZ;
+        r11 = sinXsinY * sinZ + cosXcosZ;
+        r21 = sinX * cosY;
+        r02 = cosXcosZ * sinY + sinX * sinZ;
+        r12 = cosXsinZ * sinY - sinX * cosZ;
+        r22 = cosX * cosY;
+        mtx[0][0] = scale * r00;
+        mtx[1][0] = scale * r10;
+        mtx[2][0] = scale * r20;
+        mtx[0][1] = scale * r01;
+        mtx[1][1] = scale * r11;
+        mtx[2][1] = scale * r21;
+        mtx[0][2] = scale * r02;
+        mtx[1][2] = scale * r12;
+        mtx[2][2] = scale * r22;
+        sprite = p->mFrame + lbl_804AB810[p->mKind];
+        if ((s32)p->mRoom < 8) {
+            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('SOB ', lbl_80471A50);
+            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
         }
         return;
     }
-    if (state != 2) {
-        s32 flags = 2;
-        if (*(s32*)(self + 0x264) >= 4) flags = 0;
-        rec.b1d = 1;
-        if (*(f32*)(self + 0x14) != lbl_80541E40) rec.b1c = 1;
-        id = *(s32*)(self + 0x24c) + lbl_804AB810[*(s32*)(self + 0x264)];
-        fn_801F06F0(p, lbl_80471A50, id, &rec, flags, lbl_80541E44, lbl_80541E44);
+    if (state != RY02_SHOWN) {
+        s32 shadow = 2;
+        if (p->mKind >= 4) shadow = 0;
+        rec.mSubLayer = 1;
+        if (p->mPos.z != lbl_80541E40) rec.mLayer = 1;
+        sprite = p->mFrame + lbl_804AB810[p->mKind];
+        fn_801F06F0(p, lbl_80471A50, sprite, &rec, shadow, lbl_80541E44, lbl_80541E44);
     } else {
         rec.b2d = 1;
-        id = *(s32*)(self + 0x24c) + lbl_804AB810[*(s32*)(self + 0x264)];
-        if (*(s32*)(self + 4) < 8) {
-            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x534f4220, lbl_80471A50);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, res, id, &rec, lbl_80541E44, lbl_80541E44);
+        sprite = p->mFrame + lbl_804AB810[p->mKind];
+        if ((s32)p->mRoom < 8) {
+            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('SOB ', lbl_80471A50);
+            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
         }
     }
-    fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc,
-        *(s32*)(self + 0x24c) + lbl_804AB810[*(s32*)(self + 0x264)], 0, 2, -1, 0, 0, 0);
+    fn_803075AC((void*)p->field_198, p->mRoom, &p->mPos,
+        p->mFrame + lbl_804AB810[p->mKind], 0, 2, -1, 0, 0, 0);
 }
 
 extern "C" f32 lbl_80541E54;
