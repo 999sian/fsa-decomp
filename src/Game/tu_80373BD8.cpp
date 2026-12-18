@@ -3,6 +3,7 @@
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/FourPlayerPlatform.h"
+#include "Game/ItemBase.h"
 #undef Vec
 
 
@@ -190,7 +191,8 @@ extern "C" const f32 lbl_80542ED0;
 extern "C" const f32 lbl_80542ED4;
 extern "C" const f32 lbl_80542E88;
 #pragma opt_strength_reduction off
-extern "C" void fn_803744C4(u8* p) {
+extern "C" void fn_803744C4(ItemBase* this_) {
+    u8* p = (u8*)this_;
     *(f32*)(p + 0x60) = lbl_80542ED0;
     *(f32*)(p + 0x64) = lbl_80542ED0;
     *(f32*)(p + 0x68) = lbl_80542ED4;
@@ -201,9 +203,7 @@ extern "C" void fn_803744C4(u8* p) {
     *(f32*)(p + 0x8c) = lbl_80542E88;
     *(s32*)(p + 0x108) = 0;
     *(s32*)(p + 0x23c) = 0;
-    int r = ((Actor*)p)->v11();
-    p[0x254] = r;
-    p[0x240] = r;
+    p[0x240] = p[0x254] = this_->v11();
     *(f32*)(p + 0x244) = lbl_80542E88;
     *(f32*)(p + 0x3c) = lbl_80542E88;
     *(f32*)(p + 0x40) = lbl_80542E88;
