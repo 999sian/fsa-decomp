@@ -272,6 +272,41 @@ static inline void cbDtor(u8* s) {
     }
 }
 
+// Particle callback that keeps its emitter's particles at mPos (vtable lbl_804A64A8).
+struct Slk2EffectCallback {
+    ~Slk2EffectCallback() {
+        mVtable = (void*)lbl_804A64A8;
+        __dt__19JPAParticleCallBackFv(this, 0);
+    }
+
+    void* mVtable;
+    f32 mPos[3];
+    u8 mDisabled;
+};
+
+// The effects SLK2 owns at +0x4ec.
+struct Slk2EffectGroup {
+    ~Slk2EffectGroup();
+
+    void releaseActor() {
+        s32 id = mActorId;
+        if (id >= 0) {
+            u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
+            if (actor != 0) {
+                actor[0x11c] = 0;
+            }
+            mActorId = -1;
+        }
+    }
+
+    /* 0x00 */ JPABaseEmitter* mEmitter0;
+    /* 0x04 */ Slk2EffectCallback mCallback0;
+    /* 0x18 */ JPABaseEmitter* mEmitter1;
+    /* 0x1C */ Slk2EffectCallback mCallback1;
+    /* 0x30 */ s32 mActorId;
+    /* 0x34 */ void* mOwner;
+};
+
 extern "C" {
 
 void fn_802144F0(u8* this_) {
