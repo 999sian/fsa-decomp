@@ -278,77 +278,69 @@ extern "C" void fn_801BB618(char* this_) {
     fn_801F02BC(this_, lbl_804693C4, *(s32*)(this_ + 0x280) + 0x8a, &param, 0x407, 0, 0, s, lbl_8053EC08);
 }
 
-struct FallRoute {
-    s32 kind;   // 0x0
-    s32 dir[3]; // 0x4
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1c;
-    s32 f20;
-    s32 f24;
-};
+#include "Game/Fall.h"
 
-extern "C" void fn_801BCD70(FallRoute* r, u32 flags) {
-    r->kind = (flags >> 5) & 7;
-    switch (r->kind) {
+// Picks the route from the spawn parameter: a short leg, a long one, and a short one back.
+extern "C" void fn_801BCD70(FallRoute* route, u32 spawnParam) {
+    route->mKind = (spawnParam >> 5) & 7;
+    switch (route->mKind) {
     case 0:
-        r->dir[0] = 3;
-        r->dir[1] = 0;
-        r->dir[2] = 2;
+        route->mLegDirections[0] = 3;
+        route->mLegDirections[1] = 0;
+        route->mLegDirections[2] = 2;
         break;
     case 1:
-        r->dir[0] = 3;
-        r->dir[1] = 1;
-        r->dir[2] = 2;
+        route->mLegDirections[0] = 3;
+        route->mLegDirections[1] = 1;
+        route->mLegDirections[2] = 2;
         break;
     case 2:
-        r->dir[0] = 1;
-        r->dir[1] = 3;
-        r->dir[2] = 0;
+        route->mLegDirections[0] = 1;
+        route->mLegDirections[1] = 3;
+        route->mLegDirections[2] = 0;
         break;
     case 3:
-        r->dir[0] = 1;
-        r->dir[1] = 2;
-        r->dir[2] = 0;
+        route->mLegDirections[0] = 1;
+        route->mLegDirections[1] = 2;
+        route->mLegDirections[2] = 0;
         break;
     case 4:
-        r->dir[0] = 2;
-        r->dir[1] = 0;
-        r->dir[2] = 3;
+        route->mLegDirections[0] = 2;
+        route->mLegDirections[1] = 0;
+        route->mLegDirections[2] = 3;
         break;
     case 5:
-        r->dir[0] = 2;
-        r->dir[1] = 1;
-        r->dir[2] = 3;
+        route->mLegDirections[0] = 2;
+        route->mLegDirections[1] = 1;
+        route->mLegDirections[2] = 3;
         break;
     case 6:
-        r->dir[0] = 0;
-        r->dir[1] = 3;
-        r->dir[2] = 1;
+        route->mLegDirections[0] = 0;
+        route->mLegDirections[1] = 3;
+        route->mLegDirections[2] = 1;
         break;
     case 7:
-        r->dir[0] = 0;
-        r->dir[1] = 2;
-        r->dir[2] = 1;
+        route->mLegDirections[0] = 0;
+        route->mLegDirections[1] = 2;
+        route->mLegDirections[2] = 1;
         break;
     }
-    switch (r->kind) {
+    switch (route->mKind) {
     case 0:
     case 1:
     case 4:
     case 5:
-        r->f14 = 0x1e0;
+        route->mLegFrames[1] = 480;
         break;
     default:
-        r->f14 = 0xf0;
+        route->mLegFrames[1] = 240;
         break;
     }
-    r->f18 = 0x28;
-    r->f10 = 0x28;
-    r->f1c = 0;
-    r->f20 = r->dir[r->f1c];
-    r->f24 = 0;
+    route->mLegFrames[2] = 40;
+    route->mLegFrames[0] = 40;
+    route->mLeg = 0;
+    route->mDirection = route->mLegDirections[route->mLeg];
+    route->mFrame = 0;
 }
 
 extern "C" void fn_801D0ED0(void* this_);
