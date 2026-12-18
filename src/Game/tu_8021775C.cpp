@@ -187,35 +187,46 @@ extern "C" void fn_80217BC8(u8* p) {
         }
     }
 }
-#pragma opt_lifetimes reset
+
 extern "C" void fn_80217CD8(void** p) {
-    if (p[0] == 0) {
-        u32* sub = (u32*)p[6];
-        p[0] = SpawnParticleEffect(sub[1], sub + 3, 0x228, 1, lbl_8053FC38, 1, 0, 0, 1);
-        u8* r = (u8*)p[0];
-        if (r != 0) {
-            *(f32*)(r + 0x98) = lbl_804CD838[0];
-            *(f32*)(r + 0x9c) = lbl_804CD838[1];
-            *(f32*)(r + 0xa0) = lbl_804CD838[2];
-            f32 y = lbl_804CD838[1];
-            *(f32*)(r + 0xb0) = lbl_804CD838[0];
-            *(f32*)(r + 0xb4) = y;
+    void* obj;
+    f32 y;
+    f32 x;
+
+    if (p[0] == NULL) {
+        u32* a = (u32*)p[6];
+        void* pos = &a[3];
+        a = (u32*)a[1];
+        p[0] = SpawnParticleEffect((u32)a, pos, 0x228, 1, lbl_8053FC38, 1, 0, 0, 1);
+        obj = p[0];
+        if (obj != NULL) {
+            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
+            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
+            y = lbl_804CD838[1];
+            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0xb0) = x;
+            *(f32*)((u8*)obj + 0xb4) = y;
         }
     }
-    if (p[1] == 0) {
-        u32* sub = (u32*)p[6];
-        p[1] = SpawnParticleEffect(sub[1], sub + 3, 0x229, 1, lbl_8053FC38, 1, 0, 0, 1);
-        u8* r = (u8*)p[1];
-        if (r != 0) {
-            *(f32*)(r + 0x98) = lbl_804CD838[0];
-            *(f32*)(r + 0x9c) = lbl_804CD838[1];
-            *(f32*)(r + 0xa0) = lbl_804CD838[2];
-            f32 y = lbl_804CD838[1];
-            *(f32*)(r + 0xb0) = lbl_804CD838[0];
-            *(f32*)(r + 0xb4) = y;
+    if (p[1] == NULL) {
+        u32* a = (u32*)p[6];
+        void* pos = &a[3];
+        a = (u32*)a[1];
+        p[1] = SpawnParticleEffect((u32)a, pos, 0x229, 1, lbl_8053FC38, 1, 0, 0, 1);
+        obj = p[1];
+        if (obj != NULL) {
+            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
+            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
+            y = lbl_804CD838[1];
+            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0xb0) = x;
+            *(f32*)((u8*)obj + 0xb4) = y;
         }
     }
 }
+#pragma opt_lifetimes reset
 
 #pragma opt_propagation off
 extern "C" void fn_80217DE8(const u8* p) {
