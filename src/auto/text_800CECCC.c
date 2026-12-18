@@ -54,7 +54,7 @@ extern "C" J3DAnmVtxColorFull* __ct__18J3DAnmVtxColorFullFv(J3DAnmVtxColorFull*)
 struct AnmKeyLoader {
     AnmKeyLoader() { fn_800CF370((void**)this); }
     ~AnmKeyLoader() { fn_800CF38C((void**)this, -1); }
-    void* load(unsigned char* data) { return fn_800CFB9C((void**)this, (AnmFileData*)data); }
+    void* load(unsigned char* data) { return fn_800CFB9C((void**)this, (const JUTDataFileHeader*)data); }
 
     void* mVtable;
     void* mAnm;
