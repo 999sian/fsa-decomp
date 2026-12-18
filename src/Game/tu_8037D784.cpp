@@ -56,12 +56,6 @@ extern "C" void fn_80237524(s32 x, s32 y);
 extern "C" void fn_8030C210(void* mgr, f32* vec);
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
-extern f32 lbl_80543098;
-extern f32 lbl_8054309C;
-extern f32 lbl_805430A0;
-extern f32 lbl_805430A4;
-extern f32 lbl_805430A8;
-extern f64 lbl_805430B0;
 
 // In side-view rooms, up is -y; elsewhere height is z.
 static inline u8 isSideViewRoom(s32 room) {
