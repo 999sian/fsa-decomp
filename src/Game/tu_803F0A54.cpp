@@ -2907,7 +2907,6 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     u8* base = (u8*)lbl_80478A60;
     void* resource;
     void* dataAnm;
-    int n;
     *(void**)self = lbl_804B0F10;
     *(s32*)(self + 0x1a4) = 0;
     *(s32*)(self + 0x1a8) = 0;
