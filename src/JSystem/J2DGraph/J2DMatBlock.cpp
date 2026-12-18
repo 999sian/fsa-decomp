@@ -1808,26 +1808,27 @@ bool J2DTevBlock16::prepareTexture(u8 count)
     return true;
 }
 
-bool J2DTevBlock16::insertTexture(u32 id, const ResTIMG* timg, JUTPalette* palette)
+// Insert a texture and shift the later slots, preserving their palettes and deletion flags.
+bool J2DTevBlock16::insertTexture(u32 slot, const ResTIMG* image, JUTPalette* palette)
 {
-    if (id >= 8 || !timg) {
+    if (slot >= 8 || !image) {
         return false;
     }
-    u8 idx;
-    for (idx = 0; idx < 8; idx++) {
-        if (!mTextures[idx] || !mTextures[idx]->getTexInfo()) {
+    u8 freeSlot;
+    for (freeSlot = 0; freeSlot < 8; freeSlot++) {
+        if (!mTextures[freeSlot] || !mTextures[freeSlot]->getTexInfo()) {
             break;
         }
     }
-    if (idx < id) {
+    if (freeSlot < slot) {
         return false;
     }
-    if (idx == 8) {
+    if (freeSlot == 8) {
         return false;
     }
-    u8 local_43 = 0;
-    if (timg->mPaletteFormat && !palette) {
-        u8 local_44 = 0;
+    u8 freeTlut = 0;
+    if (image->mPaletteFormat && !palette) {
+        u8 usedTluts = 0;
         for (int i = 0; i < 7; i++) {
             if (!mTextures[i]) {
                 continue;
@@ -1840,62 +1841,62 @@ bool J2DTevBlock16::insertTexture(u32 id, const ResTIMG* timg, JUTPalette* palet
                 continue;
             }
             GXTlut tlutName = mTextures[i]->getTlutName();
-            u8 bVar1 = tlutName - (tlutName >= GX_BIGTLUT0 ? GX_BIGTLUT0 : GX_TLUT0);
-            if (bVar1 < 8) {
-                local_44 |= 1 << bVar1;
+            u8 tlutIndex = tlutName - (tlutName >= GX_BIGTLUT0 ? GX_BIGTLUT0 : GX_TLUT0);
+            if (tlutIndex < 8) {
+                usedTluts |= 1 << tlutIndex;
             }
         }
         for (u8 i = 0; i < 8; i++) {
-            if ((local_44 & 1 << i) == 0) {
-                local_43 = i;
+            if ((usedTluts & 1 << i) == 0) {
+                freeTlut = i;
                 break;
             }
         }
     }
-    if (!mTextures[idx]) {
-        JUTTexture* texture = new JUTTexture(timg, local_43);
+    if (!mTextures[freeSlot]) {
+        JUTTexture* texture = new JUTTexture(image, freeTlut);
         if (!texture) {
             return false;
         }
         if (palette) {
-            texture->storeTIMG(timg, palette);
+            texture->storeTIMG(image, palette);
         }
-        for (u8 i = 7; i > id; i--) {
+        for (u8 i = 7; i > slot; i--) {
             mTextures[i]   = mTextures[i - 1];
             mPalettes[i]   = mPalettes[i - 1];
             mTexIndices[i] = mTexIndices[i - 1];
         }
-        mTextures[id] = texture;
-        shiftDeleteFlag(id, true);
-        mUndeleteFlag |= 1 << id;
+        mTextures[slot] = texture;
+        shiftDeleteFlag(slot, true);
+        mUndeleteFlag |= 1 << slot;
     } else {
-        JUTTexture* texture = mTextures[idx];
+        JUTTexture* texture = mTextures[freeSlot];
         if (!palette) {
-            texture->storeTIMG(timg, local_43);
+            texture->storeTIMG(image, freeTlut);
         } else {
-            texture->storeTIMG(timg, palette);
+            texture->storeTIMG(image, palette);
         }
-        bool local_38[8];
+        bool undeleteFlags[8];
         for (u8 i = 0; i < 8; i++) {
-            local_38[i] = (mUndeleteFlag & 1 << i) != 0;
+            undeleteFlags[i] = (mUndeleteFlag & 1 << i) != 0;
         }
-        for (u8 n = idx; n > id; n--) {
-            mTextures[n]   = mTextures[n - 1];
-            mPalettes[n]   = mPalettes[n - 1];
-            mTexIndices[n] = mTexIndices[n - 1];
-            local_38[n]    = local_38[n - 1];
+        for (u8 destination = freeSlot; destination > slot; destination--) {
+            mTextures[destination]   = mTextures[destination - 1];
+            mPalettes[destination]   = mPalettes[destination - 1];
+            mTexIndices[destination] = mTexIndices[destination - 1];
+            undeleteFlags[destination]    = undeleteFlags[destination - 1];
         }
-        mTextures[id] = texture;
+        mTextures[slot] = texture;
         mUndeleteFlag = 0;
         for (u8 i = 0; i < 8; i++) {
-            if (local_38[i]) {
+            if (undeleteFlags[i]) {
                 mUndeleteFlag |= 1 << i;
             }
         }
-        mUndeleteFlag |= 1 << id;
+        mUndeleteFlag |= 1 << slot;
     }
-    mPalettes[id]   = nullptr;
-    mTexIndices[id] = -1;
+    mPalettes[slot]   = nullptr;
+    mTexIndices[slot] = -1;
     return true;
 }
 
