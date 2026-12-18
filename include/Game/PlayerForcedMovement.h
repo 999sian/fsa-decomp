@@ -40,4 +40,21 @@ enum PlayerReboundTiming {
     REBOUND_INPUT_DELAY = 20,
 };
 
+enum PlayerActorPullOffset {
+    ACTOR_PULL_POSITION = 0x8,
+    ACTOR_PULL_POSITION_Z = 0x10,
+    ACTOR_PULL_FRAMES = 0x3fc,
+    ACTOR_PULL_ANIMATION_PHASE = 0x3fd,
+    ACTOR_PULL_FLAG_AFC = 0xafc,
+    ACTOR_PULL_TARGET_HANDLE = 0x11f8,
+    ACTOR_PULL_STATE_LOCKED = 0x124d,
+    ACTOR_PULL_TARGET_POSITION = 0xc,
+    ACTOR_PULL_TARGET_FIELD_230 = 0x230,
+};
+
+enum PlayerActorPullTiming {
+    ACTOR_PULL_FIRST_PHASE_END = 10,
+    ACTOR_PULL_SECOND_PHASE_END = 14,
+};
+
 #endif
