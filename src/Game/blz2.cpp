@@ -17,18 +17,19 @@ extern const f32 lbl_8046F148[4];
 extern const f32 lbl_8046F188[4];
 extern "C" u32 fn_80226850(Blz2Vec* pos, u32 room);
 extern "C" u8 fn_801EE3C0(u16 tile);
+static inline void blz2Probe(Blz2Vec& q, const Blz2Vec* pos, const f32& offsetX, const f32& offsetY);
 extern "C" u8 fn_802E4C74(char* p, Blz2Vec* pos) {
  u8 hit = 0;
+ const f32* offsetsX = lbl_8046F148;
  for (s32 i = 0; i < 4; i++) {
-  f32 z, y, x, dx, dy;
+  f32 z, y, x;
+  const f32* offsetX = offsetsX;
+  offsetX += i;
   x = pos->x;
-  dx = lbl_8046F148[i];
-  y = pos->y;
-  dy = lbl_8046F188[i];
-  x += dx;
+  y = pos->y + lbl_8046F188[i];
+  x += *offsetX;
   z = pos->z;
-  y += dy;
-  Blz2Vec q(x,y,z);
+  Blz2Vec q(x, y, z);
   if (fn_801EE3C0(fn_80226850(&q, *(u32*)(p + 4))) == 1) {
    hit = 1;
    break;
