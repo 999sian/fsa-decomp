@@ -1140,16 +1140,16 @@ static inline void tu80301_fillPacket(s32 i) {
 static inline void tu80301_checksum(s32 i) {
     u32 sum = 0;
     if (MSG_QUEUE_OF(i)[lbl_80504A18[i]].f118 == 0) {
-        int b;
-        u8* q;
         int limit;
+        u8* q;
+        int b;
         q = PACKET_OF(i) + 8;
         limit = lbl_80541618[lbl_8053AD08] * 4;
         for (b = 8; b < limit; b++) sum += *q++;
     } else {
-        int b;
-        u8* q;
         int limit;
+        u8* q;
+        int b;
         q = PACKET_OF(i) + 8;
         limit = lbl_80541618[lbl_8053AD08] * 4;
         for (b = 8; b < limit; b++) sum += *q++;
