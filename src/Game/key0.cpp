@@ -119,22 +119,6 @@ static inline void key0LinkPoints(const Key0Pt& key, const Key0Pt& pos, u32 pack
 extern "C" u8 fn_8022F478(s32 player);
 extern "C" s32 fn_8023EF50(s32 player);
 
-static inline u32 key0PackId(u32 player, u8 flag, u32 type, u16 tile, u32 room) {
-    u32 id = player << 30;
-    id |= flag << 29;
-    id |= (type & 0x1f) << 24;
-    id |= tile << 8;
-    id |= room & 0xff;
-    return id;
-}
-typedef BOOL (*Key0LinkFunc)(void* rec, const Key0Pt* pos, const Key0Pt* key, u32 packed, u32 id);
-static inline void key0LinkAt(const Key0Pt& pos, const Key0Pt& key, u32 packed, u32 id) {
-    Key0Pt to = pos;
-    Key0Pt from = key;
-    void* rec = fn_802D6A9C();
-    ((Key0LinkFunc)fn_802D6D70)(rec, &to, &from, packed, id);
-}
-
 static inline void key0RecordDropPoints(char* p, u16 tile, u32 player, const Key0Pt& key, const Key0Pt& pos) {
     u32 id = *(u32*)(p + 0x238);
     u32 packed = player | (*(u8*)(p + 0x2b5) << 29) |
