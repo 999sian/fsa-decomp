@@ -2061,58 +2061,63 @@ static inline u8 ee8f4_t(Actor* a, s32 i) {
 }
 
 #pragma opt_common_subs on
-extern "C" void fn_801EE558(Actor* a, Vec* b, f32* c, int d) {
-    JGeometry::TVec3<f32> best;
-    JGeometry::TVec3<f32> p;
-    p.x = a->field_0C.x;
-    p.y = a->field_0C.y;
-    p.z = a->field_0C.z;
-    best.x = 0.0f;
-    best.y = 1.0f;
-    best.z = 0.0f;
-    f32 min = best.squared();
-    p.y = a->field_0C.y - a->field_0C.z;
+extern "C" void fn_801EE558(Actor* actor, Vec* outDirection, f32* outDistance, int onlyPlayer) {
+    // Finds the player nearest to the actor, and gives the flat unit direction and the distance to them.
+    // onlyPlayer is a player number from 1 to 4 to look at just that one, or 0 for all.
+    // Either output may be null. If no player qualifies, the direction is +y and the distance 1.
+    JGeometry::TVec3<f32> nearest;
+    JGeometry::TVec3<f32> actorPos;
+    actorPos.x = actor->mPos.x;
+    actorPos.y = actor->mPos.y;
+    actorPos.z = actor->mPos.z;
+    nearest.x = 0.0f;
+    nearest.y = 1.0f;
+    nearest.z = 0.0f;
+    f32 nearestDistSq = nearest.squared();
+    actorPos.y = actor->mPos.y - actor->mPos.z; // height moves the actor up the screen
 
     bool first = true;
-    for (int slot = 0; slot < 4; slot++) {
-        if (d != 0) {
-            slot = d - 1;
+    for (int player = 0; player < 4; player++) {
+        if (onlyPlayer != 0) {
+            player = onlyPlayer - 1;
         }
-        if (fn_8023F264(slot)) {
-            bool ok = false;
-            if (ee8f4_eq(fn_8023DE58(slot), (s32)a->field_04) || ee8f4_t(a, slot)) {
-                ok = true;
+        if (fn_8023F264(player)) { // is playing
+            bool sameArea = false;
+            // An actor in room 8 also sees players in the rooms before it.
+            if (ee8f4_eq(fn_8023DE58(player), (s32)actor->mRoom) || ee8f4_t(actor, player)) {
+                sameArea = true;
             }
-            if (ok && !fn_8022F478(slot) && !fn_80236B50(slot) && !fn_8022D534(slot)) {
-                JGeometry::TVec3<f32> delta;
-                delta.sub(*(JGeometry::TVec3<f32>*)&a->field_1AC[slot], p);
+            // Skip players who are linked behind another, out of health, or in the middle of a leap.
+            if (sameArea && !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
+                JGeometry::TVec3<f32> toPlayer;
+                toPlayer.sub(*(JGeometry::TVec3<f32>*)&actor->field_1AC[player], actorPos);
                 if (first) {
                     first = false;
-                    min = delta.squared();
-                    best.set(delta);
+                    nearestDistSq = toPlayer.squared();
+                    nearest.set(toPlayer);
                 } else {
-                    f32 d2 = delta.squared();
-                    if (d2 < min) {
-                        min = d2;
-                        best.set(delta);
+                    f32 distSq = toPlayer.squared();
+                    if (distSq < nearestDistSq) {
+                        nearestDistSq = distSq;
+                        nearest.set(toPlayer);
                     }
                 }
             }
         }
-        if (d != 0) {
+        if (onlyPlayer != 0) {
             break;
         }
     }
 
-    if (b != 0) {
-        best.z = 0.0f;
-        if (c != 0) {
-            *c = ((JGeometry::TVec3<f32>*)b)->normalize(best);
+    if (outDirection != 0) {
+        nearest.z = 0.0f;
+        if (outDistance != 0) {
+            *outDistance = ((JGeometry::TVec3<f32>*)outDirection)->normalize(nearest);
         } else {
-            ((JGeometry::TVec3<f32>*)b)->normalize(best);
+            ((JGeometry::TVec3<f32>*)outDirection)->normalize(nearest);
         }
-    } else if (c != 0) {
-        *c = JGeometry::TUtilf::sqrt(min);
+    } else if (outDistance != 0) {
+        *outDistance = JGeometry::TUtilf::sqrt(nearestDistSq);
     }
 }
 /* --- 0x801F0E34: publish/refresh the four slot-sound entries ---------------
