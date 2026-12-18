@@ -233,22 +233,9 @@ extern "C" void fn_8030C85C(u8* self) {
     *(f32*)(self + 0x1bc) = 0.0f;
 }
 #pragma opt_propagation reset
-extern "C" void fn_8030C928(u8* self, f32* rect) {
-    f32 y;
-    f32 x0;
-    f32 bottom;
-    f32 right;
-    x0 = rect[0];
-    y = rect[1];
-    *(f32*)(self + 0x190) = x0;
-    *(f32*)(self + 0x194) = rect[1];
-    right = rect[2];
-    bottom = rect[3];
-    *(f32*)(self + 0x198) = right;
-    f32 x = rect[0];
-    *(f32*)(self + 0x19c) = bottom;
-    JGeometry::TVec3f v(x, y, lbl_805416C8);
-    JGeometry::TVec3f* pv = &v;
+extern "C" void fn_8030C928(u8* self, const f32* rect) {
+    ((JGeometry::TBox2f*)(self + 0x190))->set(((f32*)rect)[0], ((f32*)rect)[1], ((f32*)rect)[2], ((f32*)rect)[3]);
+    JGeometry::TVec3f v(rect[0], rect[1], 0.0f);
     u8* g;
     g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2360] = g[0x235c];
     g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2361] = g[0x235d];
@@ -258,7 +245,7 @@ extern "C" void fn_8030C928(u8* self, f32* rect) {
     JGeometry::TVec3f* dst = (JGeometry::TVec3f*)(g + 0x2374);
     JGeometry::TVec3f* src = (JGeometry::TVec3f*)(g + 0x2368);
     *dst = *src;
-    g = *(u8**)(lbl_8053AB10 + 0x20); *(JGeometry::TVec3f*)(g + 0x2368) = *pv;
+    g = *(u8**)(lbl_8053AB10 + 0x20); *(JGeometry::TVec3f*)(g + 0x2368) = v;
 }
 extern u8 lbl_804AA8E8[];
 extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b);
@@ -346,7 +333,8 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
     f32* old = (f32*)zero;
     f32* out = (f32*)a;
     f32* center = (f32*)b;
-    f32 left, right, bottom, top, minY, maxY;
+    f32 previousBottom, previousTop, previousRight, previousLeft;
+    f32 cosine, left, right, bottom, top, minY, maxY;
     const GXRenderModeObj* mode;
     u16 videoWidth, videoHeight;
     JUTVideo::getManager()->getBounds(videoWidth, videoHeight);
@@ -485,11 +473,11 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 const f32 phase = cameraBlendAngle(*(s32*)(p + 0x838), 1.0f / 70.0f);
                 f32 angle = phase;
                 if (angle < 0.0f) angle = -angle;
-                const f32 previousLeft = *(f32*)(p + 0x818);
-                const f32 previousTop = *(f32*)(p + 0x81c);
-                const f32 previousRight = *(f32*)(p + 0x820);
-                const f32 previousBottom = *(f32*)(p + 0x824);
-                f32 cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
+                previousLeft = *(f32*)(p + 0x818);
+                previousTop = *(f32*)(p + 0x81c);
+                previousRight = *(f32*)(p + 0x820);
+                previousBottom = *(f32*)(p + 0x824);
+                cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
                 f32 w = 0.5f * cosine + 0.5f;
                 blended = 1;
                 --*(s32*)(p + 0x838);
@@ -512,11 +500,11 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 const f32 phase = cameraBlendAngle(*(s32*)(p + 0x83c), 1.0f / 40.0f);
                 f32 angle = phase;
                 if (angle < 0.0f) angle = -angle;
-                const f32 previousLeft = *(f32*)(p + 0x828);
-                const f32 previousTop = *(f32*)(p + 0x82c);
-                const f32 previousRight = *(f32*)(p + 0x830);
-                const f32 previousBottom = *(f32*)(p + 0x834);
-                f32 cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
+                previousLeft = *(f32*)(p + 0x828);
+                previousTop = *(f32*)(p + 0x82c);
+                previousRight = *(f32*)(p + 0x830);
+                previousBottom = *(f32*)(p + 0x834);
+                cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
                 f32 w = 0.5f * cosine + 0.5f;
                 blended = 1;
                 --*(s32*)(p + 0x83c);
@@ -568,10 +556,10 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
     if (p[0x840]) {
         f32 inv = 1.0f - *(f32*)(p + 0x854);
         f32 w = *(f32*)(p + 0x854);
-        const f32 previousTop = *(f32*)(p + 0x848);
-        const f32 previousBottom = *(f32*)(p + 0x850);
-        const f32 previousLeft = *(f32*)(p + 0x844);
-        const f32 previousRight = *(f32*)(p + 0x84c);
+        previousTop = *(f32*)(p + 0x848);
+        previousBottom = *(f32*)(p + 0x850);
+        previousLeft = *(f32*)(p + 0x844);
+        previousRight = *(f32*)(p + 0x84c);
         f32 t = top * inv;
         f32 b = bottom * inv;
         f32 l = left * inv;
