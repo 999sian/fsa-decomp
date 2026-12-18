@@ -638,69 +638,70 @@ struct TtatWork {
     }
 };
 
-extern "C" void fn_801AA508(TtatWork* p) {
-    s32 id;
+extern "C" void fn_801AA508(TtatWork* actor) {
+    // Set up a child segment or spawn the four segments for a parent.
+    s32 childHandle;
 
-    p->hitBox.set(-7.0f, 7.0f);
-    p->moveBox.set(-8.0f, 8.0f);
-    p->frame = 0;
-    p->count = 0;
-    p->turnSpeed = 0;
-    p->timers[0] = 0;
-    p->timers[1] = 0;
-    p->timers[2] = 0;
-    for (int i = 0; i < 4; i++) {
-        p->handles[i] = -1;
-        p->childPos[i].x = p->pos.x;
-        p->childPos[i].y = p->pos.y;
-        p->childPos[i].z = p->pos.z;
+    actor->hitBox.set(-7.0f, 7.0f);
+    actor->moveBox.set(-8.0f, 8.0f);
+    actor->frame = 0;
+    actor->count = 0;
+    actor->turnSpeed = 0;
+    actor->timers[0] = 0;
+    actor->timers[1] = 0;
+    actor->timers[2] = 0;
+    for (int childIndex = 0; childIndex < TTAT_CHILD_COUNT; childIndex++) {
+        actor->handles[childIndex] = -1;
+        actor->childPos[childIndex].x = actor->pos.x;
+        actor->childPos[childIndex].y = actor->pos.y;
+        actor->childPos[childIndex].z = actor->pos.z;
     }
-    p->flags = 0x5040004;
-    p->drawPriority = 10000;
-    p->kind = p->param & 15;
-    p->parentId = -1;
-    p->baseTexture = 0;
-    p->mode = -1;
-    p->slot = 0;
-    p->intro = 0;
-    p->childAngle = 0.0f;
-    p->angle = 4.0f * ((TtatRandom*)lbl_8053AAF8)->get_ufloat_1();
-    p->angle &= 3;
-    p->angle <<= 14;
-    p->angle += 0x2000;
-    p->emitter = 0;
-    p->modeDone = 0;
-    p->texture = 0;
-    p->life = 1;
-    p->hit = 0;
-    if (p->kind != 0 && p->kind != 5) {
-        p->slot = p->param - 1;
-        p->setMode(0);
-        p->hitBox.set(-7.0f, 7.0f);
-        p->state = 5;
+    actor->flags = 0x5040004;
+    actor->drawPriority = 10000;
+    actor->kind = actor->param & 15;
+    actor->parentId = -1;
+    actor->baseTexture = 0;
+    actor->mode = -1;
+    actor->slot = 0;
+    actor->intro = 0;
+    actor->childAngle = 0.0f;
+    actor->angle = 4.0f * ((TtatRandom*)lbl_8053AAF8)->get_ufloat_1();
+    actor->angle &= 3;
+    actor->angle <<= 14;
+    actor->angle += 0x2000;
+    actor->emitter = 0;
+    actor->modeDone = 0;
+    actor->texture = 0;
+    actor->life = 1;
+    actor->hit = 0;
+    if (actor->kind != 0 && actor->kind != 5) {
+        actor->slot = actor->param - 1;
+        actor->setMode(0);
+        actor->hitBox.set(-7.0f, 7.0f);
+        actor->state = 5;
     } else {
-        p->life = 4;
-        p->frame = p->life;
-        p->moveBox.set(-16.0f, 16.0f);
-        p->emitter = SpawnParticleEffect(p->room, &p->pos, sTtatEffectIds[0], 0, 0, 0, 0, 1, 1.0f);
-        for (int i = 0; i < 4; i++) {
-            p->handles[i] = Actor_CreateByID(GetActorPool(), 'TTAT', p->room, &p->childPos[i], i + 1, -1, -1);
-            id = p->handles[i];
-            if (id >= 0) {
-                TtatWork* child = (TtatWork*)ActorPool_GetByHandle(GetActorPool(), id);
+        actor->life = 4;
+        actor->frame = actor->life;
+        actor->moveBox.set(-16.0f, 16.0f);
+        actor->emitter = SpawnParticleEffect(actor->room, &actor->pos, sTtatEffectIds[0], 0, 0, 0, 0, 1, 1.0f);
+        for (int childIndex = 0; childIndex < TTAT_CHILD_COUNT; childIndex++) {
+            actor->handles[childIndex] = Actor_CreateByID(GetActorPool(), 'TTAT', actor->room, &actor->childPos[childIndex], childIndex + 1, -1, -1);
+            childHandle = actor->handles[childIndex];
+            if (childHandle >= 0) {
+                TtatWork* child = (TtatWork*)ActorPool_GetByHandle(GetActorPool(), childHandle);
                 if (child != 0) {
-                    child->parentId = p->actorId;
+                    child->parentId = actor->actorId;
                 }
             }
         }
-        p->count = (s32)(2.0f * ((TtatRandom*)lbl_8053AAF8)->get_ufloat_1());
-        p->count &= 1;
-        p->turnSpeed = 0x100;
-        if (p->kind == 0 || lbl_8053ABD0 != 0) {
-            p->state = 1;
+        actor->count = (s32)(2.0f * ((TtatRandom*)lbl_8053AAF8)->get_ufloat_1());
+        actor->count &= 1;
+        actor->turnSpeed = 0x100;
+        if (actor->kind == 0 || lbl_8053ABD0 != 0) {
+            actor->state = TTAT_PICK_DIRECTION;
         } else if (lbl_8053ABD0 == 0) {
             fn_80458F9C(lbl_8053AF80, 60);
-            p->state = 0;
+            actor->state = TTAT_INIT;
             lbl_8053ABD0++;
         }
     }
