@@ -1209,17 +1209,15 @@ extern "C" void fn_80296A84(u8* this_) {
                     u16 idsA[4] = { 0x321, 0x322, 0x323, 0x324 };
                     u16 idsB[4] = { 0x31d, 0x31e, 0x31f, 0x320 };
                     u32 flag = houseAltSounds();
-                    s32 i;
-                    char* q;
-                    for (i = 0, q = self; i < 4; q += 4, i++) {
-                        if (*(void**)(q + 0x310) == 0) {
+                    for (s32 i = 0; i < 4; i++) {
+                        if (((void**)(self + 0x310))[i] == 0) {
                             s32 snd = idsA[i];
                             if ((u8)flag == 1) {
                                 snd = idsB[i];
                             }
-                            *(s32*)(q + 0x310) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
+                            ((s32*)(self + 0x310))[i] = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
                         } else {
-                            UpdateEmitterPosition(*(void**)(q + 0x310), self + 0xc, 0, 0, 1);
+                            UpdateEmitterPosition(((void**)(self + 0x310))[i], self + 0xc, 0, 0, 1);
                         }
                     }
                 }
