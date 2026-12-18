@@ -245,10 +245,7 @@ struct MenuPanes {
 	u8 pad34c[0x350 - 0x34c];
 	s32 state; // 0x350
 	u8 pad354[0x38c - 0x354];
-	union {
-		u32 buttons;
-		u32 availableStages; // 0x38c, bit world * 4 + stage
-	};
+	u32 availableStages; // 0x38c, bit world * 4 + stage
 	u8 pad390[0x394 - 0x390];
 	f32 cursorX; // 0x394
 	f32 cursorY; // 0x398
