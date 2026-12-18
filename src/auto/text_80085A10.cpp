@@ -231,23 +231,26 @@ extern "C" void fn_80085FF4(int param_1, s32 param_2, u32 param_3) {
 }
 
 #pragma optimize_for_size on
+#pragma optimize_for_size reset
+#pragma opt_strength_reduction off
 #pragma opt_loop_invariants off
 extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
-    s32 count;
-    u32* p;
-    u32* end;
-    u32* base;
-    s32 best;
-    s32 result;
-    s32 runStart;
-    u8 inRun;
     u32 word;
+    u32* base;
+    u8 inRun;
+    s32 runStart;
+    s32 count;
+    s32 result;
+    s32 best;
+    u32* end;
     s32 bit;
+    u32* p;
 
     inRun = 0;
     runStart = -1;
     result = -1;
-    best = 0xffff & ~(-(s32)(param_2 == 0));
+    count = 0xffff;
+    best = (param_2 == 0) ? 0 : count;
     base = *(u32**)(param_1 + 0x78);
     end = (u32*)((u8*)base + ((*(u32*)(param_1 + 0x70) + 0x1f) >> 3 & ~3));
 
@@ -269,29 +272,27 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
                         inRun = 1;
                     }
                     count++;
-                } else {
-                    if (inRun) {
-                        if (param_2 == 0) {
-                            if (count > best) {
+                } else if (inRun) {
+                    if (param_2 == 0) {
+                        if (count > best) {
+                            result = runStart;
+                            best = count;
+                        }
+                    } else {
+                        if (count == param_2) {
+                            return runStart;
+                        }
+                        if (count > param_2) {
+                            if (*(u8*)(param_1 + 0x84) == 1) {
+                                return runStart;
+                            }
+                            if (count < best) {
                                 result = runStart;
                                 best = count;
                             }
-                        } else {
-                            if (count == param_2) {
-                                return runStart;
-                            }
-                            if (count > param_2) {
-                                if (*(u8*)(param_1 + 0x84) == 1) {
-                                    return runStart;
-                                }
-                                if (count < best) {
-                                    result = runStart;
-                                    best = count;
-                                }
-                            }
                         }
-                        inRun = 0;
                     }
+                    inRun = 0;
                 }
             }
         }
@@ -302,7 +303,7 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
     return result;
 }
 #pragma opt_loop_invariants reset
-#pragma optimize_for_size reset
+#pragma opt_strength_reduction reset
 #pragma opt_strength_reduction off
 #pragma opt_loop_invariants off
 extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
