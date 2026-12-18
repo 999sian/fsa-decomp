@@ -87,6 +87,22 @@ extern "C" const f32 lbl_8053F9B8;
 extern "C" const f32 lbl_8053F9BC;
 extern "C" const f32 lbl_8053F9C0;
 extern "C" const f32 lbl_8053F9C4;
+static inline f32 fobrSin(s16 angle) { return sincosTable___5JMath[(u16)angle >> 5].first; }
+static inline f32 fobrCos(s16 angle) { return sincosTable___5JMath[(u16)angle >> 5].second; }
+
+static inline void fobrSetBox(f32* box, f32 left, f32 top, f32 right, f32 bottom) {
+    box[0] = left;
+    box[1] = top;
+    box[2] = right;
+    box[3] = bottom;
+}
+
+static inline void fobrSetVelocity(FobrVec* vel, s16 angle, f32 speed, f32 z) {
+    vel->x = fobrSin(angle) * speed;
+    vel->y = fobrCos(angle) * speed;
+    vel->z = z;
+}
+
 #pragma opt_propagation off
 extern "C" void fn_8020B434(u8* this_) {
     if (*(s32*)(this_ + 0x248) == 1) {
@@ -100,7 +116,6 @@ extern "C" void fn_8020B434(u8* this_) {
         const JMathSinCos* tbl;
         a = lbl_8053F9B8;
         tbl = sincosTable___5JMath;
-        s = lbl_8053F9C0;
         b = lbl_8053F9BC;
         *(f32*)(this_ + 0x60) = a;
         *(f32*)(this_ + 0x64) = a;
@@ -112,10 +127,12 @@ extern "C" void fn_8020B434(u8* this_) {
         *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
         idx = (((*(u16*)(this_ + 0x94) & 3) << 14) - 0x6000) >> 5 & 0x7ff;
         sn = tbl[idx].first;
-        sn *= s;
-        s = tbl[idx].second * s;
+        cs = tbl[idx].second;
+        s = lbl_8053F9C0;
+        sn = sn * s;
+        cs = s * cs;
         *(f32*)(this_ + 0x3c) = sn;
-        *(f32*)(this_ + 0x40) = s;
+        *(f32*)(this_ + 0x40) = cs;
         *(f32*)(this_ + 0x44) = lbl_8053F9C4;
         *(u32*)(this_ + 0x24c) = 0;
         *(u32*)(this_ + 0x248) = 2;
