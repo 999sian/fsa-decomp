@@ -21,16 +21,18 @@ RusaRegistry* fn_80212AC0() {
 }
 
 // NonMatching: only the prologue scheduling differs (retail copies i from found's zero).
-#pragma opt_common_subs off
+#pragma optimization_level 2
+#pragma opt_propagation off
 extern "C" void fn_80212AF0(const RusaRegistry* reg, JGeometry::TVec3<f32>* pos) {
     s32 n;
     s32 i;
     void* found;
+    void* actor;
     found = NULL;
     n = reg->mCount;
     i = (s32)found;
-    void* actor;
-    for (const s32* ids = reg->mIds; i < n; ids++, i++) {
+    const s32* ids = reg->mIds;
+    for (; i < n; ids++, i++) {
         actor = ActorPool_GetByHandle(GetActorPool(), *ids);
         if (actor != NULL && fn_80211000(actor, pos)) {
             found = actor;
@@ -43,7 +45,8 @@ extern "C" void fn_80212AF0(const RusaRegistry* reg, JGeometry::TVec3<f32>* pos)
         *pos += d;
     }
 }
-#pragma opt_common_subs reset
+#pragma opt_propagation reset
+#pragma optimization_level reset
 }
 
 // ---- RusaRegistry_Unregister_80212BA0.cpp ----
