@@ -10,6 +10,9 @@ enum {
     TILE_COLLISION_TOP_RIGHT = 0x19,
     TILE_COLLISION_BOTTOM_LEFT = 0x1a,
     TILE_COLLISION_BOTTOM_RIGHT = 0x1b,
+    TILE_COLLISION_SOLID_IF_FLAG_170 = 0x22,     /* solid while the area manager's byte 0x170 is 1 */
+    TILE_COLLISION_SOLID_IF_FLAG_171_OFF = 0x25, /* solid while the area manager's byte 0x171 is 0 */
+    TILE_COLLISION_SOLID_IF_FLAG_171_ON = 0x26,  /* solid while the area manager's byte 0x171 is 1 */
     TILE_COLLISION_CELL_SIZE = 16
 };
 
