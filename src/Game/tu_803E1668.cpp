@@ -65,6 +65,14 @@ static inline f32 MenuSlideExit803E(s32 elapsed, const f32 magnitude, const f32 
     return magnitude*(square*multiplier);
 }
 static inline f32 MenuSquare803E(s32 n) { return n * n; }
+
+// Fades the panes named by tags to their saved alphas times rate.
+static inline void MenuFadePanes803E(u8* p, u64* tags, u8* alphas, s32 n, f32 rate) {
+	for (s32 i = 0; i < n; i++) {
+		f32 alpha = alphas[i];
+		(*(J2DPane**)(p + 0xc))->search(tags[i])->setAlpha((u8)(alpha * rate));
+	}
+}
 static inline u64* MenuSpriteTags803E(u8* base, s32 row) { return (u64*)(base + 0xf20) + row * 4; }
 static inline int MenuFadeAlpha803E(u8 alpha, const f32 factor) { return (f32)alpha * factor; }
 static inline void MenuSetSlide803E(u8* entry, f32 value) { *(f32*)(entry + 0x120) = value; }
