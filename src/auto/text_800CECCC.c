@@ -262,7 +262,7 @@ extern "C" void fn_800CF510(void* param_1, unsigned char* param_2, unsigned char
             fn_800CF734(param_1, param_2, chunk);
             break;
         case 0x54505431:
-            fn_800CF828(param_1, param_2, chunk);
+            fn_800CF828(param_1, (TexPatternArg*)param_2, (TexPatternDataArg*)chunk);
             break;
         case 0x434c4631:
             fn_800CF998(param_1, param_2, chunk);
