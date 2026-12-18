@@ -3075,98 +3075,100 @@ u8 fn_8022AF5C(void);
 void fn_8043D67C(void*, s32, s32, s32);
 extern void* lbl_8053AED0;
 }
-void fn_8027439C(char* p) {
-    if (U8(p, 0x3fd) == 0) {
-        U8(p, 0x3fa)++;
-        if (U8(p, 0x3fa) <= 7) {
-            U8(p, 0x3fb) = 0;
-        } else if (U8(p, 0x3fa) <= 14) {
-            U8(p, 0x3fb) = 1;
-        } else if (U8(p, 0x3fa) <= 21) {
-            U8(p, 0x3fb) = 2;
-        } else if (U8(p, 0x3fa) <= 28) {
-            U8(p, 0x3fb) = 3;
-        } else if (U8(p, 0x3fa) <= 35) {
-            U8(p, 0x3fb) = 0;
-        } else if (U8(p, 0x3fa) <= 42) {
-            U8(p, 0x3fb) = 1;
-        } else if (U8(p, 0x3fa) <= 49) {
-            U8(p, 0x3fb) = 2;
-        } else if (U8(p, 0x3fa) <= 56) {
-            U8(p, 0x3fb) = 3;
+// Animates the player's gallop (state 0x0B) and sets its speed: each stride starts fast and slows down, and
+// being spurred on (B) makes it quicker. Then moves the player's boxes along with them.
+void fn_8027439C(char* player) {
+    if (U8(player, GALLOP_PHASE) == GALLOP_PHASE_START) {
+        U8(player, GALLOP_ANIM_TIMER)++;
+        if (U8(player, GALLOP_ANIM_TIMER) <= 1 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 0;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 2 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 1;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 3 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 2;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 4 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 3;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 5 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 0;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 6 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 1;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 7 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 2;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 8 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 3;
         } else {
-            U8(p, 0x3fd) = 1;
-            U8(p, 0x3fa) = 0;
-            U8(p, 0x3fb) = 0;
-            if (U8(p, 0x490) == 1) {
-                fn_8043D67C(lbl_8053AED0, 400, S32(p, 4), 0);
-                U8(p, 0x490) = 0;
+            U8(player, GALLOP_PHASE) = GALLOP_PHASE_RUN;
+            U8(player, GALLOP_ANIM_TIMER) = 0;
+            U8(player, GALLOP_ANIM_FRAME) = 0;
+            if (U8(player, GALLOP_SHOW_MESSAGE) == 1) {
+                fn_8043D67C(lbl_8053AED0, GALLOP_MESSAGE, S32(player, GALLOP_PLAYER_INDEX), 0);
+                U8(player, GALLOP_SHOW_MESSAGE) = 0;
             }
         }
-    } else if (U8(p, 0x3fd) == 2) {
-        U8(p, 0x3fa)++;
-        if (U8(p, 0x3fa) <= 7) {
-            U8(p, 0x3fb) = 0;
-        } else if (U8(p, 0x3fa) <= 14) {
-            U8(p, 0x3fb) = 1;
-        } else if (U8(p, 0x3fa) <= 21) {
-            U8(p, 0x3fb) = 2;
-        } else if (U8(p, 0x3fa) <= 28) {
-            U8(p, 0x3fb) = 3;
-        } else if (U8(p, 0x3fa) <= 35) {
-            U8(p, 0x3fb) = 0;
-        } else if (U8(p, 0x3fa) <= 42) {
-            U8(p, 0x3fb) = 1;
+    } else if (U8(player, GALLOP_PHASE) == GALLOP_PHASE_REBOUND) {
+        U8(player, GALLOP_ANIM_TIMER)++;
+        if (U8(player, GALLOP_ANIM_TIMER) <= 1 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 0;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 2 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 1;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 3 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 2;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 4 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 3;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 5 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 0;
+        } else if (U8(player, GALLOP_ANIM_TIMER) <= 6 * GALLOP_INTRO_FRAME_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 1;
         } else {
-            U8(p, 0x3fd) = 1;
-            U8(p, 0x3fa) = 0;
-            U8(p, 0x3fb) = 0;
+            U8(player, GALLOP_PHASE) = GALLOP_PHASE_RUN;
+            U8(player, GALLOP_ANIM_TIMER) = 0;
+            U8(player, GALLOP_ANIM_FRAME) = 0;
         }
     } else {
-        void* q;
-        if (S32(p, 0xbc0) > 0 || ((q = fn_80246D1C(p, 0x200)) != NULL && !fn_8022AF5C())) {
-            U8(p, 0xbba) = 1;
+        void* spurPressed;
+        if (S32(player, GALLOP_AUTO_SPUR_TIME) > 0 || ((spurPressed = fn_80246D1C(player, GALLOP_SPUR_BUTTON)) != NULL && !fn_8022AF5C())) {
+            U8(player, GALLOP_SPURRED) = 1;
         }
-        if (U8(p, 0xbba) == 1) {
-            U8(p, 0x3fa) += 2;
+        if (U8(player, GALLOP_SPURRED) == 1) {
+            U8(player, GALLOP_ANIM_TIMER) += 2;
         } else {
-            U8(p, 0x3fa)++;
+            U8(player, GALLOP_ANIM_TIMER)++;
         }
-        if (U8(p, 0x3fa) >= 19) {
-            U8(p, 0x3fb) = 0;
-            U8(p, 0x3fa) = 0;
-            if (U8(p, 0xbba) == 1) {
-                F32(p, 0xbbc) = 4.0f;
+        if (U8(player, GALLOP_ANIM_TIMER) >= GALLOP_STEP_LENGTH) {
+            U8(player, GALLOP_ANIM_FRAME) = 0;
+            U8(player, GALLOP_ANIM_TIMER) = 0;
+            if (U8(player, GALLOP_SPURRED) == 1) {
+                F32(player, GALLOP_SPEED) = 4.0f;
             } else {
-                F32(p, 0xbbc) = 3.0f;
+                F32(player, GALLOP_SPEED) = 3.0f;
             }
-            U8(p, 0xbba) = 0;
+            U8(player, GALLOP_SPURRED) = 0;
         }
-        if (U8(p, 0x3fa) < 7) {
-            U8(p, 0x3fb) = 0;
-        } else if (U8(p, 0x3fa) < 12) {
-            U8(p, 0x3fb) = 1;
+        if (U8(player, GALLOP_ANIM_TIMER) < 7) {
+            U8(player, GALLOP_ANIM_FRAME) = 0;
+        } else if (U8(player, GALLOP_ANIM_TIMER) < 12) {
+            U8(player, GALLOP_ANIM_FRAME) = 1;
         } else {
-            U8(p, 0x3fb) = 2;
+            U8(player, GALLOP_ANIM_FRAME) = 2;
         }
-        if (U8(p, 0x3fb) >= 1) {
-            F32(p, 0xbbc) -= 0.2f;
-            if (F32(p, 0xbbc) < 2.0f) {
-                F32(p, 0xbbc) = 2.0f;
+        if (U8(player, GALLOP_ANIM_FRAME) >= 1) {
+            F32(player, GALLOP_SPEED) -= 0.2f;
+            if (F32(player, GALLOP_SPEED) < 2.0f) {
+                F32(player, GALLOP_SPEED) = 2.0f;
             }
         }
-        if (F32(p, 0x10) > 0.0f) {
-            if (F32(p, 0x34c) > 1.0f) {
-                U8(p, 0x3fb) = 2;
+        if (F32(player, GALLOP_Z) > 0.0f) { // jumping
+            if (F32(player, GALLOP_VELOCITY_Z) > 1.0f) {
+                U8(player, GALLOP_ANIM_FRAME) = 2;
             } else {
-                U8(p, 0x3fb) = 0;
+                U8(player, GALLOP_ANIM_FRAME) = 0;
             }
         }
     }
-    setBox(p, 0x4b0, po_->pos.x - 20.0f, po_->pos.y - 20.0f, 20.0f + po_->pos.x, 20.0f + po_->pos.y);
-    setBox(p, 0x4a0, po_->pos.x - 12.0f, po_->pos.y - 12.0f, 12.0f + po_->pos.x, 12.0f + po_->pos.y);
-    setOfs30c(p, 0.0f, 0.0f);
-    S32(p, 0x3f0) = -1;
+    setBoxAround(player, 0x4b0, 20.0f);
+    setBoxAround(player, 0x4a0, 12.0f);
+    setOfs30c(player, 0.0f, 0.0f);
+    S32(player, 0x3f0) = -1;
 }
 extern "C" {
 u8 fn_80241230(char*);
