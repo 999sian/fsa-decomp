@@ -31,7 +31,51 @@ extern "C" u32 lbl_8053A91C;
 extern "C" u8 lbl_804BA1B0[];
 extern "C" OSMessageQueue lbl_80499390;
 extern "C" void fn_8008C308(s32 param_1);
+// The string literals of JUTException, pooled one after the other.
 extern char lbl_8045E878[];
+// Offsets of those strings from lbl_8045E878.
+enum ExceptionMessageOffset {
+    MSG_FLOAT_NAN = 0xd4,           // "F%02d: Nan      "
+    MSG_FLOAT_SIGNED_INF = 0xe8,    // "F%02d:+Inf     " (the original prints + for a set sign bit)
+    MSG_FLOAT_UNSIGNED_INF = 0xf8,  // "F%02d:-Inf     "
+    MSG_FLOAT_ZERO = 0x108,         // "F%02d: 0.0      "
+    MSG_FLOAT_VALUE = 0x11c,        // "F%02d:%+.3E"
+    MSG_FPR_HEADER = 0x128,         // "---- FPR\n"
+    MSG_TRACE_HEADER = 0x150,       // "---- TRACE\n"
+    MSG_TRACE_COLUMNS = 0x178,      // "Address:   BackChain   LR save\n"
+    MSG_TRACE_SUPPRESSED = 0x198,   // "Suppress trace.\n"
+    MSG_TRACE_ENTRY = 0x1ac,        // "%08X:  %08X    %08X\n"
+    MSG_CONTEXT_EXCEPTION = 0x1c4,  // "CONTEXT:%08XH  (%s EXCEPTION)\n"
+    MSG_CONTEXT = 0x1e4,            // "CONTEXT:%08XH\n"
+    MSG_FPE_INVALID_OP = 0x1f4,     // " FPE: Invalid operation\n"
+    MSG_FPE_INF_MINUS_INF = 0x210,  // " Infinity - Infinity\n"
+    MSG_FPE_INF_DIV_INF = 0x228,    // " Infinity / Infinity\n"
+    MSG_FPE_INF_TIMES_ZERO = 0x240, // " Infinity * 0\n"
+    MSG_FPE_INVALID_COMPARE = 0x250, // " Invalid compare\n"
+    MSG_FPE_SOFTWARE = 0x264,       // " Software request\n"
+    MSG_FPE_INVALID_SQRT = 0x278,   // " Invalid square root\n"
+    MSG_FPE_INVALID_CONVERT = 0x290, // " Invalid integer convert\n"
+    MSG_FPE_OVERFLOW = 0x2ac,       // " FPE: Overflow\n"
+    MSG_FPE_UNDERFLOW = 0x2bc,      // " FPE: Underflow\n"
+    MSG_FPE_ZERO_DIVIDE = 0x2d0,    // " FPE: Zero division\n"
+    MSG_FPE_INEXACT = 0x2e8,        // " FPE: Inexact result\n"
+    MSG_SRR = 0x300,                // "SRR0:   %08XH   SRR1:%08XH\n"
+    MSG_DSISR_DAR = 0x31c,          // "DSISR:  %08XH   DAR: %08XH\n"
+    MSG_GPR_HEADER = 0x338,         // "---- GPR\n"
+    MSG_GPR_THREE = 0x360,          // "R%02d:%08XH  R%02d:%08XH  R%02d:%08XH\n"
+    MSG_GPR_TWO = 0x388,            // "R%02d:%08XH  R%02d:%08XH\n"
+    MSG_MODULE_SECTION = 0x3a4,     // "%s %s:%x section:%d\n"
+    MSG_GPRMAP_HEADER = 0x3bc,      // "---- GPRMAP\n"
+    MSG_GPRMAP_REGISTER = 0x3e8,    // "R%02d: %08XH"
+    MSG_NO_INFORMATION = 0x3f8,     // "  no information\n"
+    MSG_GPRMAP_NONE = 0x40c,        // "  no register which seem to address.\n"
+    MSG_SRR0MAP_HEADER = 0x434,     // "---- SRR0MAP\n"
+    MSG_SRR0MAP_ADDRESS = 0x460,    // "SRR0: %08XH"
+    MSG_MSR_FPSCR = 0x46c,          // " MSR:%08XH\t FPSCR:%08XH\n"
+    MSG_EXCEPTION_OCCURRED = 0x488, // "******** EXCEPTION OCCURRED! ********\nFrameMemory:%XH\n"
+    MSG_USER_HALT = 0x4c0,          // "******** USER HALT ********\nFrameMemory:%XH\n"
+    MSG_SEPARATOR = 0x4f0           // "--------------------------------\n"
+};
 extern "C" char lbl_8053B868;
 static inline bool findModuleAddress(const u32 addr, u32* id, u32* index, u32* offset, char** name)
 {
