@@ -121,13 +121,13 @@ static inline f32 angleDistance(s16 a, s16 b) {
     return lbl_8053F01C * distance;
 }
 
-// Sets angle to whichever of the two candidates is closer to target.
-static inline void setNearerAngle(s16& angle, s16 target, s16 plus, s16 minus) {
-    if (angleDistance(target, plus) < angleDistance(target, minus)) {
-        angle = plus;
-    } else {
-        angle = minus;
-    }
+static inline f32 angleToDegree(f32 angle) { return lbl_8053F01C * angle; }
+
+// True if a is closer to target than b.
+static inline bool isNearerAngle(s16 target, s16 a, s16 b) {
+    f32 distA = __fabsf((f32)(s16)(target - a));
+    f32 distB = __fabsf((f32)(s16)(target - b));
+    return angleToDegree(distA) < angleToDegree(distB);
 }
 
 #pragma opt_propagation off
