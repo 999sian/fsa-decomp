@@ -52,89 +52,90 @@ extern const f32 lbl_8053DD30;
 extern "C" void* fn_804032E8(u32, const char*);
 extern "C" void fn_801EFD34(void*, void*, DrawRec*, s32, f32, f32, f32);
 #pragma opt_propagation off
-extern "C" void fn_8017C078(char* this_) {
-    const char* tbl = (const char*)lbl_804A1210;
-    DrawRec rec;
-    f32 sy = lbl_8053DD28;
-    f32 sx = sy;
-    JGeometry::TVec3<f32> pos(*(Vec*)(this_ + 0xc));
-    f32 mtx[3][4];
-    void* tex;
-    u8* tag = (u8*)&rec.w10;
-    mtx[0][3] = sy;
-    mtx[1][3] = sy;
-    mtx[2][3] = sy;
-    rec.b1f = 0;
-    rec.b2d = 1;
-    if (*(u32*)(this_ + 0x90) != 0 && *(u32*)(this_ + 0x90) != 1) {
+// Draws the FGAN sprite and, for spawn variant zero, its translucent shadow.
+extern "C" void fn_8017C078(char* actor) {
+    const char* resourceTableBase = (const char*)lbl_804A1210;
+    DrawRec draw;
+    f32 offsetY = lbl_8053DD28;
+    f32 offsetX = offsetY;
+    JGeometry::TVec3<f32> savedPosition(*(Vec*)(actor + 0xc));
+    f32 spriteMatrix[3][4];
+    void* texture;
+    u8* tint = (u8*)&draw.w10;
+    spriteMatrix[0][3] = offsetY;
+    spriteMatrix[1][3] = offsetY;
+    spriteMatrix[2][3] = offsetY;
+    draw.b1f = 0;
+    draw.b2d = 1;
+    if (*(u32*)(actor + 0x90) != 0 && *(u32*)(actor + 0x90) != 1) {
         return;
     }
-    *(f32*)(this_ + 0x14) = lbl_8053DD28;
-    switch (*(s32*)(this_ + 0x27c)) {
+    *(f32*)(actor + 0x14) = lbl_8053DD28;
+    switch (*(s32*)(actor + 0x27c)) {
     case 0: {
-        const char* const* p = (const char* const*)(tbl + 0x80);
-        tex = fn_804032E8('FGAN', p[*(s32*)(this_ + 0x268)]);
+        const char* const* textureNames = (const char* const*)(resourceTableBase + 0x80);
+        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x268)]);
         break;
     }
     case 1: {
-        const char* const* p = (const char* const*)(tbl + 0xc0);
-        tex = fn_804032E8('FGAN', p[*(s32*)(this_ + 0x268)]);
-        const f32 (*sc)[2] = (const f32 (*)[2])(tbl + 0x98);
-        sx = sc[*(s32*)(this_ + 0x268)][0];
-        sy = sc[*(s32*)(this_ + 0x268)][1];
+        const char* const* textureNames = (const char* const*)(resourceTableBase + 0xc0);
+        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x268)]);
+        const f32 (*spriteOffsets)[2] = (const f32 (*)[2])(resourceTableBase + 0x98);
+        offsetX = spriteOffsets[*(s32*)(actor + 0x268)][0];
+        offsetY = spriteOffsets[*(s32*)(actor + 0x268)][1];
         break;
     }
     case 2: {
-        const char* const* p = (const char* const*)(tbl + 0xd4);
-        tex = fn_804032E8('FGAN', p[*(s32*)(this_ + 0x268)]);
-        sy = lbl_8053DD2C;
+        const char* const* textureNames = (const char* const*)(resourceTableBase + 0xd4);
+        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x268)]);
+        offsetY = lbl_8053DD2C;
         break;
     }
     case 3: {
-        const char* const* p = (const char* const*)(tbl + 0xf4);
-        tex = fn_804032E8('FGAN', p[*(s32*)(this_ + 0x268)]);
+        const char* const* textureNames = (const char* const*)(resourceTableBase + 0xf4);
+        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x268)]);
         break;
     }
     }
-    if (*(u32*)(this_+0x90) == 0) {
-    rec.b1d = -2;
-    rec.b1c = 0;
-    tag[0] = 0;
-    tag[1] = 0;
-    tag[2] = 0;
-    tag[3] = 100;
-    f32 scale = lbl_8053DD30 * *(f32*)(this_ + 0x2b0);
-    mtx[0][0] = *(f32*)(this_ + 0x2ac);
-    mtx[0][1] = lbl_8053DD28;
-    mtx[0][2] = lbl_8053DD28;
-    mtx[1][0] = lbl_8053DD28;
-    mtx[1][1] = scale;
-    mtx[1][2] = lbl_8053DD28;
-    mtx[2][0] = lbl_8053DD28;
-    mtx[2][1] = lbl_8053DD28;
-    mtx[2][2] = mtx[1][1];
-    rec.w18 = mtx;
-    fn_801EFD34(this_, tex, &rec, -1, sx, sy, lbl_8053DD28);
+    if (*(u32*)(actor + 0x90) == 0) {
+        draw.mSubLayer = -2;
+        draw.mLayer = 0;
+        tint[0] = 0;
+        tint[1] = 0;
+        tint[2] = 0;
+        tint[3] = 100;
+        f32 shadowScaleY = lbl_8053DD30 * *(f32*)(actor + 0x2b0);
+        spriteMatrix[0][0] = *(f32*)(actor + 0x2ac);
+        spriteMatrix[0][1] = lbl_8053DD28;
+        spriteMatrix[0][2] = lbl_8053DD28;
+        spriteMatrix[1][0] = lbl_8053DD28;
+        spriteMatrix[1][1] = shadowScaleY;
+        spriteMatrix[1][2] = lbl_8053DD28;
+        spriteMatrix[2][0] = lbl_8053DD28;
+        spriteMatrix[2][1] = lbl_8053DD28;
+        spriteMatrix[2][2] = spriteMatrix[1][1];
+        draw.mMatrix = spriteMatrix;
+        fn_801EFD34(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DD28);
     }
-    *(Vec*)(this_ + 0xc) = pos;
-    rec.b1d = *(u8*)(this_ + 0x2ba);
-    rec.w30 = 14;
-    f32 sy2 = *(f32*)(this_ + 0x2b0);
-    mtx[0][0] = *(f32*)(this_ + 0x2ac);
-    mtx[0][1] = lbl_8053DD28;
-    mtx[0][2] = lbl_8053DD28;
-    mtx[1][0] = lbl_8053DD28;
-    mtx[1][1] = sy2;
-    mtx[1][2] = lbl_8053DD28;
-    mtx[2][0] = lbl_8053DD28;
-    mtx[2][1] = lbl_8053DD28;
-    mtx[2][2] = sy2;
-    rec.w18 = mtx;
-    tag[0] = 0xff;
-    tag[1] = 0xff;
-    tag[2] = 0xff;
-    tag[3] = (u8)*(f32*)(this_ + 0x290);
-    fn_801EFD34(this_, tex, &rec, -1, sx, sy, lbl_8053DD28);
+    *(Vec*)(actor + 0xc) = savedPosition;
+    draw.mSubLayer = *(u8*)(actor + 0x2ba);
+    draw.w30 = 14;
+    f32 spriteScaleY = *(f32*)(actor + 0x2b0);
+    spriteMatrix[0][0] = *(f32*)(actor + 0x2ac);
+    spriteMatrix[0][1] = lbl_8053DD28;
+    spriteMatrix[0][2] = lbl_8053DD28;
+    spriteMatrix[1][0] = lbl_8053DD28;
+    spriteMatrix[1][1] = spriteScaleY;
+    spriteMatrix[1][2] = lbl_8053DD28;
+    spriteMatrix[2][0] = lbl_8053DD28;
+    spriteMatrix[2][1] = lbl_8053DD28;
+    spriteMatrix[2][2] = spriteScaleY;
+    draw.mMatrix = spriteMatrix;
+    tint[0] = 0xff;
+    tint[1] = 0xff;
+    tint[2] = 0xff;
+    tint[3] = (u8)*(f32*)(actor + 0x290);
+    fn_801EFD34(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DD28);
 }
 
 #pragma opt_propagation reset
@@ -207,15 +208,18 @@ extern "C" void fn_8017C40C(char* this_) {
     f32 box[4];
     f32 v5c[3];
     f32 v50[3];
-    f32 saved[3];
-    f32 tmpBox[4];
     f32 v28[3];
+    f32 tmpBox[4];
     f32 v20[2];
     f32 dist;
+    f32 z;
+    s16 angle;
     s32 idx;
     u8 c14[4];
     u8 c10[4];
     u8 c0c[4];
+    s32 room;
+    s32 handle;
     u16 ang;
 
     fn_801546F4(box, this_ + 0x60);
@@ -279,8 +283,8 @@ extern "C" void fn_8017C40C(char* this_) {
         fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x294), lbl_8053DD40, lbl_8053DD38);
         fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x298), lbl_8053DD40, lbl_8053DD38);
         fn_801F71A4((f32*)(this_ + 0x14), *(f32*)(this_ + 0x288), lbl_8053DD40, *(f32*)(this_ + 0x280));
-        fn_801545F0(this_ + 0xc, this_ + 0x3c);
     }
+    fn_801545F0(this_ + 0xc, this_ + 0x3c);
     if (*(void**)(this_ + 0x2dc) != 0) {
         UpdateEmitterPosition(*(void**)(this_ + 0x2dc), this_ + 0xc, 0, 1, 1);
         fn_8017EACC(*(void**)(this_ + 0x2dc), 0x9f, 0x7f, 0xff);
@@ -447,8 +451,9 @@ extern "C" void fn_8017C40C(char* this_) {
             }
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;
-                *(f32*)(this_ + 0x294) = lbl_8053DD74 * fn_801544FC((s16)a);
-                *(f32*)(this_ + 0x298) = lbl_8053DD74 * fn_801544E4((s16)a);
+                angle = (s16)a;
+                *(f32*)(this_ + 0x294) = lbl_8053DD74 * fn_801544FC(angle);
+                *(f32*)(this_ + 0x298) = lbl_8053DD74 * fn_801544E4(angle);
                 r = fn_80154744();
                 *(s32*)(this_ + 0x23c) = lbl_8053DD34 * r + lbl_8053DD34;
             }
@@ -554,9 +559,9 @@ extern "C" void fn_8017C40C(char* this_) {
         break;
     }
     case 0xb: {
-        s32 a = lbl_8053DDA4 + (lbl_8053DDA8 - lbl_8053DD80 * fn_80154744());
-        *(f32*)(this_ + 0x294) = lbl_8053DDAC * fn_801544FC((s16)a);
-        *(f32*)(this_ + 0x298) = lbl_8053DDAC * fn_801544E4((s16)a);
+        s16 a = (s16)(s32)(lbl_8053DDA4 + (lbl_8053DDA8 - lbl_8053DD80 * fn_80154744()));
+        *(f32*)(this_ + 0x294) = lbl_8053DDAC * fn_801544FC(a);
+        *(f32*)(this_ + 0x298) = lbl_8053DDAC * fn_801544E4(a);
         *(s32*)(this_ + 0x230) = 0xc;
     }
     case 0xc:
@@ -598,15 +603,16 @@ extern "C" void fn_8017C40C(char* this_) {
         *(s32*)(this_ + 0x250) = 0;
         *(s32*)(this_ + 0x268) = 0;
         *(s32*)(this_ + 0x234) = lbl_804A1248[*(s32*)(this_ + 0x268)];
-        if (*(s32*)(this_ + 0x274) >= 0) {
-            char* o = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x274));
+        handle = *(s32*)(this_ + 0x274);
+        if (handle >= 0) {
+            char* o = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
             *(s32*)(this_ + 0x27c) = 1;
             fn_801F0E34(this_, 0x40043, 0);
             if (o != 0) {
-                JGeometry::setTVec3f((f32*)(this_ + 0xc), saved);
+                Vec saved = *(Vec*)(this_ + 0xc);
                 fn_8017EADC((f32*)(this_ + 0xc), (f32*)(o + 0xc));
                 fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 2);
-                fn_8017EADC((f32*)(this_ + 0xc), saved);
+                fn_8017EADC((f32*)(this_ + 0xc), &saved.x);
                 if (fn_80138A30(lbl_8053AAF8) <= 1) {
                     if (*(s32*)(this_ + 0x258) == 0) {
                         ang += *(u16*)(this_ + 0x2b8);
@@ -653,8 +659,9 @@ extern "C" void fn_8017C40C(char* this_) {
             *(s32*)(this_ + 0x230) = 8;
             break;
         }
-        if (*(s32*)(this_ + 0x274) >= 0) {
-            if (ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x274)) == 0) {
+        handle = *(s32*)(this_ + 0x274);
+        if (handle >= 0) {
+            if (ActorPool_GetByHandle(GetActorPool(), handle) == 0) {
                 *(s32*)(this_ + 0x274) = -1;
                 *(s32*)(this_ + 0x230) = 6;
                 break;
@@ -838,8 +845,9 @@ extern "C" void fn_8017C40C(char* this_) {
                 }
                 a += 0x1000;
             }
-            if (*(s32*)(this_ + 0x274) >= 0) {
-                char* b = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x274));
+            handle = *(s32*)(this_ + 0x274);
+            if (handle >= 0) {
+                char* b = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
                 if (b != 0) {
                     *(f32*)(b + 0x28c) = lbl_8053DD5C;
                     *(s32*)(b + 0x278) = 0;
@@ -865,8 +873,10 @@ extern "C" void fn_8017C40C(char* this_) {
                     fn_8023B6CC(hit);
                     fn_80230FD0(hit, 0x20038);
                     if (*(s32*)(this_ + 0x24c) >= fn_80138A30(lbl_8053AAF8)) {
-                        f32 dx = *(f32*)(b + 0xc) - *(f32*)(this_ + 0xc);
-                        f32 dy = *(f32*)(b + 0x10) - (lbl_8053DD20 + *(f32*)(b + 0x14)) - *(f32*)(this_ + 0x10);
+                        f32 dy;
+                        f32 dx;
+                        dx = *(f32*)(b + 0xc) - *(f32*)(this_ + 0xc);
+                        dy = *(f32*)(b + 0x10) - (lbl_8053DD20 + *(f32*)(b + 0x14)) - *(f32*)(this_ + 0x10);
                         *(s32*)(this_ + 0x24c) = fn_80138A30(lbl_8053AAF8) - 1;
                         ang = fn_8015465C(dx, dy);
                         *(f32*)(this_ + 0x3c) = *(f32*)(b + 0x28c) * fn_801544FC(ang);
@@ -881,7 +891,7 @@ extern "C" void fn_8017C40C(char* this_) {
                         *(s32*)(this_ + 0x23c) = 0x64;
                         break;
                     }
-                    if (fn_8023F264(*(s32*)(this_ + 0x24c)) && *(s32*)(this_ + 4) == fn_8023DE58(*(s32*)(this_ + 0x24c)) &&
+                    if (fn_8023F264(*(s32*)(this_ + 0x24c)) && ((room = *(s32*)(this_ + 4)), room == fn_8023DE58(*(s32*)(this_ + 0x24c))) &&
                         !fn_80230188(*(s32*)(this_ + 0x24c))) {
                         fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, 0, 0, 0, *(s32*)(this_ + 0x24c), 2);
                         *(u8*)(this_ + 0x2bb) = lbl_80539F88[*(s32*)(this_ + 0x24c)];
@@ -1010,7 +1020,7 @@ extern "C" void fn_8017C40C(char* this_) {
     if (*(s32*)(this_ + 0x230) == 0x10 || *(s32*)(this_ + 0x230) == 0x11 || *(s32*)(this_ + 0x230) == 9 ||
         *(s32*)(this_ + 0x230) == 0xa) {
         s32 hit;
-        f32 z = *(f32*)(this_ + 0x14);
+        z = *(f32*)(this_ + 0x14);
         *(f32*)(this_ + 0x10) -= z;
         *(f32*)(this_ + 0x14) = lbl_8053DD28;
         hit = fn_801F2718(this_, 'FGAN');
