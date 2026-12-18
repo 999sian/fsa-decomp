@@ -1060,7 +1060,8 @@ extern "C" void fn_80304D64(s32 unused = 0) {
 
 extern u8 lbl_804DB798[4][0xe0];
 extern f64 lbl_80541668;
-extern u8 lbl_8053AD04[4],lbl_8053AD24[4],lbl_8053AD28[4],lbl_8053AD34[4],lbl_8053AD1C[4];
+extern u8 lbl_8053AD04[4],lbl_8053AD28[4],lbl_8053AD34[4];
+extern volatile u8 lbl_8053AD24[4],lbl_8053AD1C[4];
 // The link transfer's read position and length.
 extern volatile u16 lbl_8053AD0C[4];
 extern volatile u16 lbl_8053AD14[4];
