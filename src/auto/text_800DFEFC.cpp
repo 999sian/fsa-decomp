@@ -348,7 +348,7 @@ J3DTevSwapModeTable J3DMaterialFactory_v21::newTevSwapModeTable(int idx, int sta
     return J3DTevSwapModeTable(j3dDefaultTevSwapModeTable);
 }
 
-#pragma use_lmw_stmw off
+#pragma opt_cse off
 extern "C" J3DFog fn_800E0F84(const J3DMaterialFactory_v21* self, const int idx)
 {
     J3DFog fog;
@@ -356,9 +356,9 @@ extern "C" J3DFog fn_800E0F84(const J3DMaterialFactory_v21* self, const int idx)
     if (initData->mFogInfoIndex != 0xffff) {
         fog.setFogInfo(self->mFogInfo[initData->mFogInfoIndex]);
     }
-    return fog;
+    return static_cast<J3DFog>(fog);
 }
-#pragma use_lmw_stmw reset
+#pragma opt_cse reset
 
 J3DAlphaComp J3DMaterialFactory_v21::newAlphaComp(int idx) const
 {
