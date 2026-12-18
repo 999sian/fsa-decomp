@@ -342,7 +342,8 @@ static inline f32 dmmdAngle(const f32 angle) {
  return angle*lbl_8053C63C;
 }
 #pragma opt_propagation off
-extern "C" void fn_80112FC8(u8* this_) {
+// Updates DMMD player interaction, animation, and movement toward its scripted destination.
+extern "C" void fn_80112FC8(u8* actor) {
     extern void fn_8010DF78(u8*);
     extern void fn_80239914(void*, s32, s32);
     extern void fn_8030C210(void*, void*);
@@ -365,59 +366,59 @@ extern "C" void fn_80112FC8(u8* this_) {
     extern const f32 lbl_8053C640;
     extern const f32 lbl_8053C658;
 
-    fn_8010DF78(this_);
-    f32 box[4];
-    box[0] = *(f32*)(this_ + 0x60);
-    box[1] = *(f32*)(this_ + 0x64);
-    box[2] = *(f32*)(this_ + 0x68);
-    box[3] = *(f32*)(this_ + 0x6c);
-    box[0] += *(f32*)(this_ + 0xc);
-    box[1] += *(f32*)(this_ + 0x10);
-    box[2] += *(f32*)(this_ + 0xc);
-    box[3] += *(f32*)(this_ + 0x10);
+    fn_8010DF78(actor);
+    f32 worldBounds[4];
+    worldBounds[0] = *(f32*)(actor + 0x60);
+    worldBounds[1] = *(f32*)(actor + 0x64);
+    worldBounds[2] = *(f32*)(actor + 0x68);
+    worldBounds[3] = *(f32*)(actor + 0x6c);
+    worldBounds[0] += *(f32*)(actor + 0xc);
+    worldBounds[1] += *(f32*)(actor + 0x10);
+    worldBounds[2] += *(f32*)(actor + 0xc);
+    worldBounds[3] += *(f32*)(actor + 0x10);
 
-    if (*(s32*)(this_ + 0x238) == 0 || *(s32*)(this_ + 0x238) == 1) {
-        fn_80239914(box, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198));
+    if (*(s32*)(actor + 0x238) == 0 || *(s32*)(actor + 0x238) == 1) {
+        fn_80239914(worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198));
     }
-    if (*(s32*)(this_ + 0x238) >= 2 && *(s32*)(this_ + 0x238) <= 5) {
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), this_ + 0xc);
+    if (*(s32*)(actor + 0x238) >= 2 && *(s32*)(actor + 0x238) <= 5) {
+        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), actor + 0xc);
     }
 
-    switch (*(s32*)(this_ + 0x238)) {
+    switch (*(s32*)(actor + 0x238)) {
     case 0: {
-        fn_8022FEB8(box, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198), 1, 0);
-        s32 r = fn_8022FD8C(*(s32*)(this_ + 0x198));
-        if (r >= 0 && r < 4 && (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << r))) {
-            JGeometry::TVec3f v = *(JGeometry::TVec3f*)(this_ + 0xc);
-            v.y += lbl_8053C658;
-            s32 h = *(s32*)(this_ + 0x198);
-            s32 room = *(s32*)(this_ + 0x4);
-            if (fn_8038AD24(r, 0x23e, h, room, v, 0x20)) {
-                *(s32*)(this_ + 0x240) = r;
-                fn_80112654(this_, 1);
+        fn_8022FEB8(worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198), 1, 0);
+        s32 playerIndex = fn_8022FD8C(*(s32*)(actor + 0x198));
+        if (playerIndex >= 0 && playerIndex < 4 && (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << playerIndex))) {
+            JGeometry::TVec3f effectPosition = *(JGeometry::TVec3f*)(actor + 0xc);
+            effectPosition.y += lbl_8053C658;
+            s32 actorHandle = *(s32*)(actor + 0x198);
+            s32 room = *(s32*)(actor + 0x4);
+            if (fn_8038AD24(playerIndex, 0x23e, actorHandle, room, effectPosition, 0x20)) {
+                *(s32*)(actor + 0x240) = playerIndex;
+                fn_80112654(actor, 1);
             }
         }
         break;
     }
     case 1:
-        fn_8022FF8C(*(s32*)(this_ + 0x240), box, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(this_ + 0x240), *(s32*)(this_ + 0x198))) {
-            *(s32*)(this_ + 0x240) = -1;
-            fn_80112654(this_, 0);
+        fn_8022FF8C(*(s32*)(actor + 0x240), worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198), 1, 0);
+        if (fn_80388CAC(*(s32*)(actor + 0x240), *(s32*)(actor + 0x198))) {
+            *(s32*)(actor + 0x240) = -1;
+            fn_80112654(actor, 0);
         }
         break;
     case 2:
         break;
     case 3:
-        if (fn_801D208C(this_ + 0x260) && *(s32*)(this_ + 0x268) == 0xa) {
-            fn_801D22DC(this_ + 0x260, 0, 2, 0);
-            fn_801D1F14(this_ + 0x260, lbl_8053C628);
+        if (fn_801D208C(actor + 0x260) && *(s32*)(actor + 0x268) == 0xa) {
+            fn_801D22DC(actor + 0x260, 0, 2, 0);
+            fn_801D1F14(actor + 0x260, lbl_8053C628);
         }
         break;
     case 4:
-        if (fn_801D208C(this_ + 0x260) && *(s32*)(this_ + 0x268) == 0xa) {
-            fn_801D22DC(this_ + 0x260, 0, 2, 0);
-            fn_801D1F14(this_ + 0x260, lbl_8053C628);
+        if (fn_801D208C(actor + 0x260) && *(s32*)(actor + 0x268) == 0xa) {
+            fn_801D22DC(actor + 0x260, 0, 2, 0);
+            fn_801D1F14(actor + 0x260, lbl_8053C628);
         }
         break;
     case 5:
@@ -429,41 +430,41 @@ extern "C" void fn_80112FC8(u8* this_) {
     case 11:
         break;
     case 12: {
-        *(f32*)(this_ + 0x248) += lbl_8053C630;
-        fn_801CD950((f32*)(this_ + 0x24c), lbl_8053C634, lbl_8053C638);
-        f32 rad = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x254) - *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x258) - *(f32*)(this_ + 0x10));
-        rad *= 10430.378f;
-        s32 ang = (s32)rad;
-        *(f32*)(this_ + 0x3c) = *(f32*)(this_ + 0x24c) * JMath::sincosTable_.sinShort(ang);
-        f32 speed = *(f32*)(this_ + 0x24c);
-        *(f32*)(this_ + 0x40) = speed * JMath::sincosTable_.cosShort(ang);
-        s32 r29 = fn_801CD950((f32*)(this_ + 0xc), *(f32*)(this_ + 0x254), *(f32*)(this_ + 0x3c));
-        s32 r30 = fn_801CD950((f32*)(this_ + 0x10), *(f32*)(this_ + 0x258), *(f32*)(this_ + 0x40));
-        fn_801CD950((f32*)(this_ + 0x250), lbl_8053C638, lbl_8053C640);
-        u8 done;
-        if (r29 == 0 && r30 == 0) {
-            done = 1;
+        *(f32*)(actor + 0x248) += lbl_8053C630;
+        fn_801CD950((f32*)(actor + 0x24c), lbl_8053C634, lbl_8053C638);
+        f32 headingRadians = JMath::atanTable_.atan2_(*(f32*)(actor + 0x254) - *(f32*)(actor + 0xc), *(f32*)(actor + 0x258) - *(f32*)(actor + 0x10));
+        headingRadians *= 10430.378f;
+        s32 heading = (s32)headingRadians;
+        *(f32*)(actor + 0x3c) = *(f32*)(actor + 0x24c) * JMath::sincosTable_.sinShort(heading);
+        f32 speed = *(f32*)(actor + 0x24c);
+        *(f32*)(actor + 0x40) = speed * JMath::sincosTable_.cosShort(heading);
+        s32 xRemaining = fn_801CD950((f32*)(actor + 0xc), *(f32*)(actor + 0x254), *(f32*)(actor + 0x3c));
+        s32 yRemaining = fn_801CD950((f32*)(actor + 0x10), *(f32*)(actor + 0x258), *(f32*)(actor + 0x40));
+        fn_801CD950((f32*)(actor + 0x250), lbl_8053C638, lbl_8053C640);
+        u8 reachedTarget;
+        if (xRemaining == 0 && yRemaining == 0) {
+            reachedTarget = 1;
         } else {
-            done = 0;
+            reachedTarget = 0;
         }
-        if (done) {
-            fn_80112654(this_, 0xd);
+        if (reachedTarget) {
+            fn_80112654(actor, 0xd);
         }
         break;
     }
     case 13:
-        fn_801CD950((f32*)(this_ + 0x250), lbl_8053C628, lbl_8053C62C);
+        fn_801CD950((f32*)(actor + 0x250), lbl_8053C628, lbl_8053C62C);
         break;
     case 14:
         break;
     case 15:
-        this_[0x11d] = 0;
+        actor[0x11d] = 0;
         break;
     }
 
-    fn_801D1C18(this_ + 0x260);
-    if (this_[0x230] != 0) {
-        fn_80112AE8(this_);
+    fn_801D1C18(actor + 0x260);
+    if (actor[0x230] != 0) {
+        fn_80112AE8(actor);
     }
 }
 #pragma opt_propagation reset
