@@ -422,112 +422,113 @@ extern "C" void fn_801F0D20(void* p, s32 a);
 extern "C" void fn_801EEC98(void* p, s32 a, s32 b, s32* out, f32* dist, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(void* target, u32 effectId, s32 flag);
 
-extern "C" void fn_8015EA2C(char* p) {
-    FlmeV* v = (FlmeV*)p;
-    f32 dist = lbl_8053D5EC;
-    s32 found;
-    switch (*(s32*)(p + 0x230)) {
+// Update the flame from its switch, nearby players, or timers, and retire its emitters when extinguished.
+extern "C" void fn_8015EA2C(char* actor) {
+    FlmeV* flame = (FlmeV*)actor;
+    f32 playerDistance = lbl_8053D5EC;
+    s32 playerQuadrant;
+    switch (*(s32*)(actor + 0x230)) {
     case 0:
-        if (v->v11()) {
-            if (*(s32*)(p + 0x240) != 0 && (*(u16*)(p + 0x94) == 4 || *(u16*)(p + 0x94) == 5)) {
-                fn_801F0D20(p, 3);
+        if (flame->v11()) {
+            if (*(s32*)(actor + 0x240) != 0 && (*(u16*)(actor + 0x94) == 4 || *(u16*)(actor + 0x94) == 5)) {
+                fn_801F0D20(actor, 3);
             }
-            *(s32*)(p + 0x240) = 0;
-            if (*(u16*)(p + 0x94) == 6) {
-                *(s32*)(p + 0x230) = 4;
+            *(s32*)(actor + 0x240) = 0;
+            if (*(u16*)(actor + 0x94) == 6) {
+                *(s32*)(actor + 0x230) = 4;
             }
         } else {
-            *(s32*)(p + 0x240) = 1;
+            *(s32*)(actor + 0x240) = 1;
         }
         break;
     case 1:
-        if (v->v11()) {
-            *(s32*)(p + 0x240) = 1;
+        if (flame->v11()) {
+            *(s32*)(actor + 0x240) = 1;
         } else {
-            *(s32*)(p + 0x240) = 0;
+            *(s32*)(actor + 0x240) = 0;
         }
         break;
     case 2:
-        if (v->v11()) {
-            *(s32*)(p + 0x240) = 0;
-            *(s32*)(p + 0x230) = 4;
+        if (flame->v11()) {
+            *(s32*)(actor + 0x240) = 0;
+            *(s32*)(actor + 0x230) = 4;
         } else {
-            fn_801EEC98(p, *(s32*)(p + 0x198), 0, &found, &dist, 0, 0, 0);
-            if (*(s32*)(p + 0x240) == 0) {
-                if (found >= 0 && dist <= lbl_8053D610) {
-                    *(s32*)(p + 0x240) = 1;
+            fn_801EEC98(actor, *(s32*)(actor + 0x198), 0, &playerQuadrant, &playerDistance, 0, 0, 0);
+            if (*(s32*)(actor + 0x240) == 0) {
+                if (playerQuadrant >= 0 && playerDistance <= lbl_8053D610) {
+                    *(s32*)(actor + 0x240) = 1;
                 }
             } else {
-                if (found >= 0 && dist >= lbl_8053D614) {
-                    *(s32*)(p + 0x234) = 8;
-                    *(s32*)(p + 0x240) = 0;
+                if (playerQuadrant >= 0 && playerDistance >= lbl_8053D614) {
+                    *(s32*)(actor + 0x234) = 8;
+                    *(s32*)(actor + 0x240) = 0;
                 }
             }
         }
         break;
     case 3:
-        if (v->v11()) {
-            *(s32*)(p + 0x240) = 0;
-            *(s32*)(p + 0x230) = 4;
+        if (flame->v11()) {
+            *(s32*)(actor + 0x240) = 0;
+            *(s32*)(actor + 0x230) = 4;
         } else {
-            if (*(s32*)(p + 0x238) != 0) {
-                if (*(s32*)(p + 0x238) == 1) {
-                    *(s32*)(p + 0x238) = 0;
-                    *(s32*)(p + 0x240) = 0;
-                    *(s32*)(p + 0x23c) = 0xb4;
+            if (*(s32*)(actor + 0x238) != 0) {
+                if (*(s32*)(actor + 0x238) == 1) {
+                    *(s32*)(actor + 0x238) = 0;
+                    *(s32*)(actor + 0x240) = 0;
+                    *(s32*)(actor + 0x23c) = 0xb4;
                 }
-            } else if (*(s32*)(p + 0x23c) == 0) {
-                *(s32*)(p + 0x238) = 0x78;
-                *(s32*)(p + 0x240) = 1;
+            } else if (*(s32*)(actor + 0x23c) == 0) {
+                *(s32*)(actor + 0x238) = 0x78;
+                *(s32*)(actor + 0x240) = 1;
             }
         }
         break;
     case 4:
-        *(s32*)(p + 0x240) = 0;
-        if (*(f32*)(p + 0x260) < lbl_8053D5A4) {
-            char* h;
-            u8 played = 0;
-            for (s32 i = 0; i < 4; i++) {
-                h = *(char**)(p + i * 4 + 0x264);
-                if (h != 0) {
-                    *(u32*)(h + 0xf4) |= 1;
-                    *(s32*)(h + 0x24) = 1;
-                    *(char**)(p + i * 4 + 0x264) = 0;
-                    if (!played) {
-                        fn_801F0E34(p, 0x30061, 0);
-                        played = 1;
+        *(s32*)(actor + 0x240) = 0;
+        if (*(f32*)(actor + 0x260) < lbl_8053D5A4) {
+            char* emitter;
+            u8 playedExtinguishSound = 0;
+            for (s32 emitterIndex = 0; emitterIndex < 4; emitterIndex++) {
+                emitter = *(char**)(actor + emitterIndex * 4 + 0x264);
+                if (emitter != 0) {
+                    *(u32*)(emitter + 0xf4) |= 1;
+                    *(s32*)(emitter + 0x24) = 1;
+                    *(char**)(actor + emitterIndex * 4 + 0x264) = 0;
+                    if (!playedExtinguishSound) {
+                        fn_801F0E34(actor, 0x30061, 0);
+                        playedExtinguishSound = 1;
                     }
                 }
             }
-            *(s32*)(p + 0x264) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_8053D59C, lbl_80539F70[*(s32*)(p + 0x98)], 1, 0, 0, 0, 1);
-            *(s32*)(p + 0x230) = 5;
+            *(s32*)(actor + 0x264) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053D59C, lbl_80539F70[*(s32*)(actor + 0x98)], 1, 0, 0, 0, 1);
+            *(s32*)(actor + 0x230) = 5;
         }
         break;
     case 6:
-        if (*(s32*)(p + 0x244) != 0) {
-            v->v10(0xff, 1);
-            *(u8*)(p + 0x11c) = 0;
+        if (*(s32*)(actor + 0x244) != 0) {
+            flame->v10(0xff, 1);
+            *(u8*)(actor + 0x11c) = 0;
         }
         break;
     case 7:
-        if (*(s32*)(p + 0x244) != 0) {
-            v->v10(0xff, 1);
-            *(u8*)(p + 0x11c) = 0;
+        if (*(s32*)(actor + 0x244) != 0) {
+            flame->v10(0xff, 1);
+            *(u8*)(actor + 0x11c) = 0;
         }
         break;
     case 8:
-        if (*(s32*)(p + 0x234) == 0) {
-            if (*(s32*)(p + 0x248) == 0) {
-                if (*(s32*)(p + 0x244) != 0) {
-                    v->v10(0xff, 1);
-                    *(s32*)(p + 0x234) = 8;
-                    *(s32*)(p + 0x248) = 1;
+        if (*(s32*)(actor + 0x234) == 0) {
+            if (*(s32*)(actor + 0x248) == 0) {
+                if (*(s32*)(actor + 0x244) != 0) {
+                    flame->v10(0xff, 1);
+                    *(s32*)(actor + 0x234) = 8;
+                    *(s32*)(actor + 0x248) = 1;
                 }
             } else {
-                if (*(s32*)(p + 0x244) == 0) {
-                    v->v10(0xff, 1);
-                    *(s32*)(p + 0x234) = 8;
-                    *(s32*)(p + 0x248) = 0;
+                if (*(s32*)(actor + 0x244) == 0) {
+                    flame->v10(0xff, 1);
+                    *(s32*)(actor + 0x234) = 8;
+                    *(s32*)(actor + 0x248) = 0;
                 }
             }
         }
