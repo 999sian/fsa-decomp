@@ -952,7 +952,7 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" s32 fn_80237810(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
 extern "C" u8 fn_8023F264(s32 i);
-typedef JGeometry::TVec3<f32> MessagePos;
+typedef const JGeometry::TVec3<f32> MessagePos;
 extern "C" void fn_804408F0(MessagePos* v);
 extern "C" u8 fn_8037E4BC(void);
 extern "C" void fn_804257E4(void* p);
