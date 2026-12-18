@@ -69,24 +69,6 @@ static inline u8 enemyIsOutside(char* this_, f32 margin) {
     return fn_801F6758(this_ + 0xc, *(s32*)(this_ + 4), margin);
 }
 
-// True for the kinds that go after a player once they are thrown.
-static inline bool enemyChasesWhenThrown(char* this_) {
-    switch (*(s32*)(this_ + 0x290)) {
-    case 2:
-    case 3:
-    case 8:
-        return true;
-    case 0:
-    case 1:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-        return false;
-    }
-    return false;
-}
-
 // True when the given player stands in `room`.
 static inline bool enemyPlayerInRoom(s32 room, s32 player) {
     return room == fn_8023DE58(player);
