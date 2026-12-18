@@ -26,110 +26,111 @@ extern "C" u8 IsPlayerLinked(s32 index);
 extern "C" s32 fn_8022F340(s32 index);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 value);
 extern "C" s32 lbl_8053AAF8;
-extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
-    f32 local[4];
-    f32* pf;
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 t;
+// Orders players along the formation axis and places linked players beside their targets.
+extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
+    f32 axisPositions[4];
+    f32* axisPosition;
+    s32 index;
+    s32 orderIndex;
+    s32 writeIndex;
+    s32 playerIndex;
 
-    pf = local;
-    for (i = 0; i < 4; i++, pf++) {
-        s32 kind = *(s32*)(param_1 + 0x90) & 0xf;
-        if (kind == 6 || kind == 7) {
-            *pf = GetPlayerPosition(i)[1];
+    axisPosition = axisPositions;
+    for (index = 0; index < 4; index++, axisPosition++) {
+        s32 formationKind = *(s32*)(formationActor + 0x90) & 0xf;
+        if (formationKind == 6 || formationKind == 7) {
+            *axisPosition = GetPlayerPosition(index)[1];
         } else {
-            *pf = GetPlayerPosition(i)[0];
+            *axisPosition = GetPlayerPosition(index)[0];
         }
     }
 
     switch (fn_80138A30(lbl_8053AAF8)) {
     case 2:
-        k = 1;
-        if (local[0] <= local[1]) {
-            param_2[0] = 0;
+        writeIndex = 1;
+        if (axisPositions[0] <= axisPositions[1]) {
+            playerOrder[0] = 0;
             if (fn_8022E970(0) > 1) {
-                for (i = 0; i < 4; i++) {
-                    if (IsPlayerLinked(i) && fn_8022F340(i) == 0) {
-                        param_2[k++] = i;
+                for (index = 0; index < 4; index++) {
+                    if (IsPlayerLinked(index) && fn_8022F340(index) == 0) {
+                        playerOrder[writeIndex++] = index;
                     }
                 }
             }
-            param_2[k++] = 1;
+            playerOrder[writeIndex++] = 1;
             if (fn_8022E970(1) > 1) {
-                for (i = 0; i < 4; i++) {
-                    if (IsPlayerLinked(i) && fn_8022F340(i) == 1) {
-                        param_2[k++] = i;
+                for (index = 0; index < 4; index++) {
+                    if (IsPlayerLinked(index) && fn_8022F340(index) == 1) {
+                        playerOrder[writeIndex++] = index;
                     }
                 }
             }
         } else {
-            param_2[0] = 1;
+            playerOrder[0] = 1;
             if (fn_8022E970(1) > 1) {
-                for (i = 0; i < 4; i++) {
-                    if (IsPlayerLinked(i) && fn_8022F340(i) == 1) {
-                        param_2[k++] = i;
+                for (index = 0; index < 4; index++) {
+                    if (IsPlayerLinked(index) && fn_8022F340(index) == 1) {
+                        playerOrder[writeIndex++] = index;
                     }
                 }
             }
-            param_2[k++] = 0;
+            playerOrder[writeIndex++] = 0;
             if (fn_8022E970(0) > 1) {
-                for (i = 0; i < 4; i++) {
-                    if (IsPlayerLinked(i) && fn_8022F340(i) == 0) {
-                        param_2[k++] = i;
+                for (index = 0; index < 4; index++) {
+                    if (IsPlayerLinked(index) && fn_8022F340(index) == 0) {
+                        playerOrder[writeIndex++] = index;
                     }
                 }
             }
         }
         break;
     case 3:
-        param_2[0] = 0;
-        param_2[1] = 1;
-        param_2[2] = 2;
-        param_2[3] = 3;
-        for (i = 0; i < 2; i++) {
-            if (local[param_2[i]] > local[param_2[i + 1]]) {
-                t = param_2[i];
-                param_2[i] = param_2[i + 1];
-                param_2[i + 1] = t;
-                i = -1;
+        playerOrder[0] = 0;
+        playerOrder[1] = 1;
+        playerOrder[2] = 2;
+        playerOrder[3] = 3;
+        for (index = 0; index < 2; index++) {
+            if (axisPositions[playerOrder[index]] > axisPositions[playerOrder[index + 1]]) {
+                playerIndex = playerOrder[index];
+                playerOrder[index] = playerOrder[index + 1];
+                playerOrder[index + 1] = playerIndex;
+                index = -1;
             }
         }
-        t = GetPlayerLinkTargetIndex(3);
-        for (j = 0; j < 3; j++) {
-            if (t == param_2[j]) {
-                if (j == 2) {
-                    param_2[3] = 3;
+        playerIndex = GetPlayerLinkTargetIndex(3);
+        for (orderIndex = 0; orderIndex < 3; orderIndex++) {
+            if (playerIndex == playerOrder[orderIndex]) {
+                if (orderIndex == 2) {
+                    playerOrder[3] = 3;
                 } else {
-                    for (k = 3; k > j + 1; k--) {
-                        param_2[k] = param_2[k - 1];
+                    for (writeIndex = 3; writeIndex > orderIndex + 1; writeIndex--) {
+                        playerOrder[writeIndex] = playerOrder[writeIndex - 1];
                     }
-                    param_2[j + 1] = 3;
+                    playerOrder[orderIndex + 1] = 3;
                 }
             }
         }
         break;
     case 4:
-        param_2[0] = 0;
-        param_2[1] = 1;
-        param_2[2] = 2;
-        param_2[3] = 3;
-        for (i = 0; i < 3; i++) {
-            if (local[param_2[i]] > local[param_2[i + 1]]) {
-                t = param_2[i];
-                param_2[i] = param_2[i + 1];
-                param_2[i + 1] = t;
-                i = -1;
+        playerOrder[0] = 0;
+        playerOrder[1] = 1;
+        playerOrder[2] = 2;
+        playerOrder[3] = 3;
+        for (index = 0; index < 3; index++) {
+            if (axisPositions[playerOrder[index]] > axisPositions[playerOrder[index + 1]]) {
+                playerIndex = playerOrder[index];
+                playerOrder[index] = playerOrder[index + 1];
+                playerOrder[index + 1] = playerIndex;
+                index = -1;
             }
         }
         break;
     case 1:
     default:
-        param_2[0] = 0;
-        param_2[1] = 1;
-        param_2[2] = 2;
-        param_2[3] = 3;
+        playerOrder[0] = 0;
+        playerOrder[1] = 1;
+        playerOrder[2] = 2;
+        playerOrder[3] = 3;
         break;
     }
 }
