@@ -62,6 +62,13 @@ extern f32 lbl_805430A0;
 extern f32 lbl_805430A4;
 extern f32 lbl_805430A8;
 extern f64 lbl_805430B0;
+
+// In side-view rooms, up is -y; elsewhere height is z.
+static inline u8 isSideViewRoom(s32 room) {
+    u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    return areaManager[1][room + 0x31df];
+}
+
 extern "C" void fn_8037D8F4(u8* this_) {
     JGeometry::TVec2<f32> pt;
     JGeometry::TBox2<f32> rect;
