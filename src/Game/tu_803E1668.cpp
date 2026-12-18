@@ -156,9 +156,12 @@ static inline void MenuSetPaneAlphas803E(u8* p, const u64* tags, const u8* alpha
         (*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void MenuSetRowPaneAlpha803E(Tu803E1668Obj* menu, const u64* tags, s32 row, s32 i, f32 rate) {
-    J2DPane* pane = (*(J2DPane**)((u8*)menu + 4))->search(tags[row * 6 + i]);
-    pane->setAlpha((u8)((f32)menu->rowAlpha[row][i] * rate));
+static inline void MenuFadeRow803E(u8* p, const u64* tags, s32 row, f32 rate) {
+    Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
+    for (s32 i = 0; i < 6; i++) {
+        f32 alpha = menu->rowAlpha[row][i];
+        (*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
+    }
 }
 static inline void MenuSetRowAlphas803E(u8* p, s32 row, const u64* tags, const f32 rate) {
     Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
@@ -1139,7 +1142,7 @@ extern "C" void fn_803E51C4(void* param_1) {
     const u64* d=(u64*)(base+0x880);
     s32 mask;
     s32 i;
-    for(i=0;i<4;i++,q+=4,d++,c++,b++,a++) {
+    for(i=0;i<4;i++,q+=4,a++,b++,c++,d++) {
         mask=1<<(i+4);
         if(MenuEnabled803E(i)&1) {
             s32 v=*(s32*)(q+0x220);
@@ -1176,11 +1179,11 @@ extern "C" void fn_803E51C4(void* param_1) {
     if(*(s32*)(p+0x1d4)!=5) {
         if(*(s32*)(p+0x230)==0&&*(s32*)(p+0x234)==0&&*(s32*)(p+0x238)==0&&*(s32*)(p+0x23c)==0) {
             *(s16*)(p+0x250)=MenuNext803E(*(s16*)(p+0x250),*(s32*)(p+0x1bc)+1);
-            if(*(s16*)(p+0x250)!=-1) {MenuFrame803E* row=(MenuFrame803E*)(p+4**(s16*)(p+0x250)); row->frame230[0].frame++;}
+            if(*(s16*)(p+0x250)!=-1) ((MenuFrame803E*)p)->frame230[*(s16*)(p+0x250)].frame++;
         }
         if(*(s32*)(p+0x240)==0&&*(s32*)(p+0x244)==0&&*(s32*)(p+0x248)==0&&*(s32*)(p+0x24c)==0) {
             *(s16*)(p+0x252)=MenuNext803E(*(s16*)(p+0x252),*(s32*)(p+0x1bc)+1);
-            if(*(s16*)(p+0x252)!=-1) {MenuFrame803E* row=(MenuFrame803E*)(p+4**(s16*)(p+0x252)); row->frame240[0].frame++;}
+            if(*(s16*)(p+0x252)!=-1) ((MenuFrame803E*)p)->frame240[*(s16*)(p+0x252)].frame++;
         }
     }
     {
@@ -2598,10 +2601,13 @@ extern "C" void fn_803EBAA8(u8* p) {
                 menu->slide[*other] = lbl_805436AC;
                 s32 row = *other;
                 f32 hidden = 0.0f;
+                s32 first = 0;
+                first += row * 6;
                 cursor = (s32)sRowTags[row];
                 for (s32 i = 0; i < 6; i++, cursor += 8) {
-                    f32 alpha = menu->rowAlpha[row][i];
-                    (*(J2DPane**)(p + 4))->search(*(u64*)cursor)->setAlpha((u8)(alpha * hidden));
+                    J2DPane* pane = (*(J2DPane**)(p + 4))->search(*(u64*)cursor);
+                    u8 alpha = menu->rowAlpha[0][first + i];
+                    pane->setAlpha((u8)(alpha * hidden));
                 }
             }
         }
@@ -2615,11 +2621,10 @@ extern "C" void fn_803EBAA8(u8* p) {
             rate = (f32)(8 - (menu->timer - 15)) / 8.0f;
             if (rate < 0.0f) rate = 0.0f;
             else if (rate > 1.0f) rate = 1.0f;
-            MenuSetPaneAlphas803E(p, sRowTags[row], menu->rowAlpha[row], 6, rate);
+            MenuSetRowAlphas803E(p, row, sRowTags[0], rate);
         } else {
             menu->slide[menu->selection] = lbl_805436AC;
-            s32 row = menu->selection;
-            MenuSetPaneAlphas803E(p, sRowTags[row], menu->rowAlpha[row], 6, 0.0f);
+            MenuSetRowAlphas803E(p, menu->selection, sRowTags[0], 0.0f);
         }
     }
 
