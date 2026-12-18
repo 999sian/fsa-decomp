@@ -164,6 +164,87 @@ static inline void rope_searchTarget(u8* this_) {
     }
 }
 
+// Moves off for 60 to 100 frames, in a new direction unless it was charging.
+static inline void rope_startMove(Rope* rope) {
+    rope->mStateDuration = fn_801CD664(41) + 60;
+    rope->mTargetSpeed = 0.4f;
+    if (rope->mState != ROPE_CHARGE) {
+        rope->mDirection = fn_801CF6B8(rope);
+    }
+    rope->mStateTimer = 0;
+    rope->mState = ROPE_MOVE;
+}
+
+// Stands still for 40 to 100 frames.
+static inline void rope_startWait(Rope* rope) {
+    rope->mStateDuration = fn_801CD664(61) + 40;
+    rope->mTargetSpeed = 0.0f;
+    rope->mStateTimer = 0;
+    rope->mState = ROPE_WAIT;
+}
+
+// Charges at the nearest player it's lined up with, 10 to 120 units away and with no wall between them.
+static inline void rope_searchTarget(Rope* rope) {
+    u8 found = 0;
+    if (rope->mStateTimer >= ROPE_SEARCH_DELAY) {
+        s32 direction = 0;
+        f32 nearest = *(f32*)__float_max;
+        for (s32 i = 0; i < 4; i++) {
+            if (!fn_801D0B44(rope, i)) {
+                continue;
+            }
+            f32 distSqY;
+            f32 distSqX;
+            f32 dy;
+            f32 dx;
+            dx = __fabsf(rope->mPos.x - GetPlayerPosition(i)[0]);
+            dy = __fabsf(rope->mPos.y - GetPlayerPosition(i)[1]);
+            if (dx <= 10.0f) {
+                distSqY = fn_801D0DA0(rope, i, &rope->mPos);
+                if (100.0f < distSqY && distSqY < 14400.0f && distSqY < nearest) {
+                    if (rope->mPos.y < GetPlayerPosition(i)[1]) {
+                        if (!fn_801CFD68(rope, ROPE_POSITIVE_Y, dy)) {
+                            nearest = distSqY;
+                            direction = ROPE_POSITIVE_Y;
+                            found = 1;
+                        }
+                    } else {
+                        if (!fn_801CFD68(rope, ROPE_NEGATIVE_Y, dy)) {
+                            nearest = distSqY;
+                            direction = ROPE_NEGATIVE_Y;
+                            found = 1;
+                        }
+                    }
+                }
+            } else if (dy <= 10.0f) {
+                distSqX = fn_801D0DA0(rope, i, &rope->mPos);
+                if (100.0f < distSqX && distSqX < 14400.0f && distSqX < nearest) {
+                    if (rope->mPos.x < GetPlayerPosition(i)[0]) {
+                        if (!fn_801CFD68(rope, ROPE_POSITIVE_X, dx)) {
+                            nearest = distSqX;
+                            direction = ROPE_POSITIVE_X;
+                            found = 1;
+                        }
+                    } else {
+                        if (!fn_801CFD68(rope, ROPE_NEGATIVE_X, dx)) {
+                            nearest = distSqX;
+                            direction = ROPE_NEGATIVE_X;
+                            found = 1;
+                        }
+                    }
+                }
+            }
+        }
+        if (found) {
+            rope->mStateDuration = fn_801CD664(41) + 60;
+            rope->mTargetSpeed = 1.5f;
+            rope->mStateTimer = 0;
+            rope->mState = ROPE_CHARGE;
+            rope->mDirection = direction;
+        }
+    }
+}
+
 extern "C" void fn_801B78DC(u8* this_, u8 blocked) {
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
