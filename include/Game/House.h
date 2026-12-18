@@ -3,7 +3,12 @@
 
 #include "types.h"
 
-enum { HOUSE_TILE_GRID_SIZE = 6 };
+enum {
+    HOUSE_TILE_GRID_SIZE = 6,
+    HOUSE_DESTINATION_MASK = 0x1f,
+    HOUSE_DESTINATION_SHIFT = 7,
+    HOUSE_DESTINATION_ROOM_BIAS = 7
+};
 
 struct HOUSLinks {
     u8 unk_000[0x25c];
