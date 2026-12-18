@@ -282,18 +282,15 @@ extern "C" void fn_800CF650(void** p, void* a) {
     fn_800CF678(p, (J3DAnmTransformFull*)p[1], (J3DAnmTransformFullData*)a);
 }
 
-extern "C" void fn_800CF678(void* param_1, TransformFullArg* param_2, TransformFullDataArg* param_3) {
-    unsigned char* anm = (unsigned char*)param_2;
-    unsigned char* data = (unsigned char*)param_3;
-
-    *(s16*)(anm + 6) = *(const s16*)(data + 0xa);
-    anm[4] = data[8];
-    *(float*)(anm + 8) = lbl_8053BC80;
-    *(u16*)(anm + 0x1e) = *(const u16*)(data + 0xc);
-    *(void**)(anm + 0x20) = JSUConvertOffsetToPtr<J3DAnmTransformFullTable>(data, (void*)*(const u32*)(data + 0x14));
-    *(void**)(anm + 0xc) = JSUConvertOffsetToPtr<f32>(data, (void*)*(const u32*)(data + 0x18));
-    *(void**)(anm + 0x10) = JSUConvertOffsetToPtr<s16>(data, (void*)*(const u32*)(data + 0x1c));
-    *(void**)(anm + 0x14) = JSUConvertOffsetToPtr<f32>(data, (void*)*(const u32*)(data + 0x20));
+extern "C" void fn_800CF678(void* loader, J3DAnmTransformFull* anm, const J3DAnmTransformFullData* data) {
+    anm->_1E = data->mExtraInfo1;
+    anm->mMaxFrame = data->mTotalFrameCount;
+    anm->mAttribute = data->mAttribute;
+    anm->mCurrentFrame = 0;
+    anm->mTable = JSUConvertOffsetToPtr<J3DAnmTransformFullTable>(data, (void*)data->mTableOffset);
+    anm->mScaleVals = JSUConvertOffsetToPtr<f32>(data, (void*)data->mScaleValOffset);
+    anm->mRotationVals = JSUConvertOffsetToPtr<s16>(data, (void*)data->mRotValOffset);
+    anm->mTranslationVals = JSUConvertOffsetToPtr<f32>(data, (void*)data->mTransValOffset);
 }
 
 extern "C" void fn_800CF70C(void** p, void* a) {
