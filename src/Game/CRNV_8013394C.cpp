@@ -68,7 +68,7 @@ extern "C" void fn_801EE434(void* p);
 extern "C" void detach__5ActorFv(void* actor);
 extern f32 lbl_8053CD34;
 
-struct CrnvActor { u8 pad[0x278]; void* effects[2]; };
+#include "Game/CrnvActor.h"
 static inline void releaseHandles(u8* self) {
     for (int i = 0; i < 2; i++) {
         fn_801EE434(((CrnvActor*)self)->effects[i]);
@@ -99,22 +99,27 @@ static inline bool changeState(u8* self, s32 state) {
 extern "C" s32 fn_80133B58(void) {
     struct Result {
         s32 ret;
-        Result() { ret = 1; }
-        void fail() { ret = 0; }
-        s32 get() { return ret; }
     } r;
-    s32 id = fn_801F7A08(GetActorPool(), 0x43524e56);
+    r.ret = 1;
+    void* pool = GetActorPool();
+    s32 first = fn_801F7A08(pool, 0x43524e56);
+    s32 id = first;
     while (id != -1) {
-        u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
+        void* actors = GetActorPool();
+        void* found = ActorPool_GetByHandle(actors, id);
+        u8* actor = (u8*)found;
         if (actor == NULL) {
             break;
         }
-        if (!changeState(actor, 2)) {
-            r.fail();
+        bool changed = changeState(actor, 2);
+        if (!changed) {
+            r.ret = 0;
         }
-        id = fn_801F78F4(GetActorPool(), 0x43524e56, id);
+        void* rest = GetActorPool();
+        s32 next = fn_801F78F4(rest, 0x43524e56, id);
+        id = next;
     }
-    return r.get();
+    return r.ret;
 }
 
 extern "C" void v06__5ActorFv(void* this_);
