@@ -124,6 +124,18 @@ static inline void key0LinkPoints(const Key0Pt& key, const Key0Pt& pos, u32 pack
 extern "C" u8 fn_8022F478(s32 player);
 extern "C" s32 fn_8023EF50(s32 player);
 
+static inline u32 key0PackId(u32 player, u8 flag, u32 type, u16 tile, u32 room) {
+    u32 id = player << 30;
+    id |= flag << 29;
+    id |= (type & 0x1f) << 24;
+    id |= tile << 8;
+    id |= room & 0xff;
+    return id;
+}
+static inline void key0LinkAt(const Key0Pt& pos, const Key0Pt& key, u32 packed, u32 id) {
+    fn_802D6D70(fn_802D6A9C(), pos, key, packed, id);
+}
+
 static inline void key0RecordDropPoints(char* p, u16 tile, u32 player, const Key0Pt& key, const Key0Pt& pos) {
     u32 id = *(u32*)(p + 0x238);
     u32 packed = player | (*(u8*)(p + 0x2b5) << 29) |
@@ -165,17 +177,19 @@ static inline void key0RecordDrop(char* p) {
 }
 
 extern "C" void fn_802C1674(char* p) {
-    if (*(s32*)(p + 0x240) == 4 && *(u8*)(p + 0xc4) == 0) {
-        if (*(u8*)(p + 0x2af) != 0) {
-            u16 tile = *(u16*)(p + 0x2a8);
-            if (tile != 0xffff) {
-                Key0Pt pos = key0Point(p + 0xc);
-                Key0Pt key = key0Point(p + 0x230);
-                key0RecordDropPoints(p, tile, pos, key, *(u32*)(p + 0x23c) << 30);
-                *(u16*)(p + 0x2a8) = 0xffff;
-                *(u8*)(p + 0x2af) = 0;
-            }
-        }
+    if (*(s32*)(p + 0x240) != 4 || *(u8*)(p + 0xc4) != 0 || *(u8*)(p + 0x2af) == 0) {
+        return;
+    }
+    u16 tile = *(u16*)(p + 0x2a8);
+    if (tile != 0xffff) {
+        Key0Pt pos;
+        Key0Pt key;
+        u32 player = *(volatile u32*)(p + 0x23c) << 30;
+        key.set(*(f32*)(p + 0x230), *(f32*)(p + 0x234));
+        pos.set(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
+        key0RecordDropPoints(p, tile, pos, key, player);
+        *(u16*)(p + 0x2a8) = 0xffff;
+        *(u8*)(p + 0x2af) = 0;
     }
 }
 
