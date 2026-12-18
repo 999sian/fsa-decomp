@@ -251,99 +251,100 @@ extern "C" u8 fn_802D7384(void* mgr, u32 v);
 extern "C" u16 fn_80226850(void* a, s32 b);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern void* lbl_8053AAF8;
-extern "C" void fn_802BD25C(u8* p) {
-    struct Box4 {
-        u32 v[4];
+// Initialize the actor's spawn settings, stage cell, collision bounds, and particles.
+extern "C" void fn_802BD25C(Actor* actor) {
+    struct BoundsWords {
+        u32 words[4];
     };
     s32 room;
-    u8* mgr;
-    Box4* src;
+    u8* stage;
+    BoundsWords* roomBounds;
 
-    *(u32*)(p + 0x250) = (*(u32*)(p + 0x90) >> 6) & 0xf;
-    *(u32*)(p + 0x98) = (*(u32*)(p + 0x90) >> 4) & 3;
-    *(s32*)(p + 0x258) = *(u32*)(p + 0x90) & 0xf;
-    if (*(s32*)(p + 0x258) == 0xf) {
-        *(s32*)(p + 0x258) = -1;
+    *(u32*)((u8*)actor + 0x250) = (actor->field_90 >> 6) & 0xf;
+    actor->field_98 = (actor->field_90 >> 4) & 3;
+    *(s32*)((u8*)actor + 0x258) = actor->field_90 & 0xf;
+    if (*(s32*)((u8*)actor + 0x258) == 0xf) {
+        *(s32*)((u8*)actor + 0x258) = -1;
     }
-    *(u8*)(p + 0x290) = 0;
-    *(s32*)(p + 0x294) = 0;
-    *(s32*)(p + 0x27c) = 0;
-    *(void**)(p + 0x230) = 0;
-    *(void**)(p + 0x234) = 0;
-    *(void**)(p + 0x238) = 0;
-    *(void**)(p + 0x23c) = 0;
+    *(u8*)((u8*)actor + 0x290) = 0;
+    *(s32*)((u8*)actor + 0x294) = 0;
+    *(s32*)((u8*)actor + 0x27c) = 0;
+    *(void**)((u8*)actor + 0x230) = 0;
+    *(void**)((u8*)actor + 0x234) = 0;
+    *(void**)((u8*)actor + 0x238) = 0;
+    *(void**)((u8*)actor + 0x23c) = 0;
 
-    room = *(s32*)(p + 4);
-    mgr = (u8*)fn_802D6A9C();
-    src = (Box4*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
-    *(Box4*)(p + 0x25c) = *src;
+    room = (s32)actor->mRoom;
+    stage = (u8*)fn_802D6A9C();
+    roomBounds = (BoundsWords*)(room < 8 ? stage + 0xcc : stage + 0xdc);
+    *(BoundsWords*)((u8*)actor + 0x25c) = *roomBounds;
 
-    *(s32*)(p + 0x270) = (s32)(*(f32*)(p + 0xc) - *(f32*)(p + 0x25c));
-    *(s32*)(p + 0x274) = (s32)(*(f32*)(p + 0x10) - *(f32*)(p + 0x260));
-    if (*(s32*)(p + 0x270) < 0) {
-        *(s32*)(p + 0x270) = 0;
-    } else if (*(s32*)(p + 0x270) >= 0x200) {
-        *(s32*)(p + 0x270) = 0x1ff;
+    *(s32*)((u8*)actor + 0x270) = (s32)(actor->mPos.x - *(f32*)((u8*)actor + 0x25c));
+    *(s32*)((u8*)actor + 0x274) = (s32)(actor->mPos.y - *(f32*)((u8*)actor + 0x260));
+    if (*(s32*)((u8*)actor + 0x270) < 0) {
+        *(s32*)((u8*)actor + 0x270) = 0;
+    } else if (*(s32*)((u8*)actor + 0x270) >= 0x200) {
+        *(s32*)((u8*)actor + 0x270) = 0x1ff;
     }
-    if (*(s32*)(p + 0x274) < 0) {
-        *(s32*)(p + 0x274) = 0;
-    } else if (*(s32*)(p + 0x274) >= 0x200) {
-        *(s32*)(p + 0x274) = 0x1ff;
+    if (*(s32*)((u8*)actor + 0x274) < 0) {
+        *(s32*)((u8*)actor + 0x274) = 0;
+    } else if (*(s32*)((u8*)actor + 0x274) >= 0x200) {
+        *(s32*)((u8*)actor + 0x274) = 0x1ff;
     }
-    *(u32*)(p + 0x26c) = ((*(u32*)(p + 0x274) & 0x100) << 1) | (*(u32*)(p + 0x270) & 0x100) | (*(u32*)(p + 0x274) & 0xf0) | ((*(u32*)(p + 0x270) >> 4) & 0xf);
+    *(u32*)((u8*)actor + 0x26c) = ((*(u32*)((u8*)actor + 0x274) & 0x100) << 1) | (*(u32*)((u8*)actor + 0x270) & 0x100) | (*(u32*)((u8*)actor + 0x274) & 0xf0) | ((*(u32*)((u8*)actor + 0x270) >> 4) & 0xf);
 
-    if (*(s32*)(p + 0x250) != 0 || (*(s32*)(p + 0x250) == 0 && !fn_802D7384(fn_802D6A9C(), *(u32*)(p + 0x26c)))) {
-        *(f32*)(p + 0x60) = -6.0f;
-        *(f32*)(p + 0x64) = -6.0f;
-        *(f32*)(p + 0x68) = 6.0f;
-        *(f32*)(p + 0x6c) = 6.0f;
-        *(f32*)(p + 0x80) = -8.0f;
-        *(f32*)(p + 0x84) = -8.0f;
-        *(f32*)(p + 0x88) = 8.0f;
-        *(f32*)(p + 0x8c) = 8.0f;
-        *(u16*)(p + 0x29c) = fn_80226850(p + 0xc, *(s32*)(p + 4));
+    if (*(s32*)((u8*)actor + 0x250) != 0 || (*(s32*)((u8*)actor + 0x250) == 0 && !fn_802D7384(fn_802D6A9C(), *(u32*)((u8*)actor + 0x26c)))) {
+        actor->field_60 = -6.0f;
+        actor->field_64 = -6.0f;
+        actor->field_68 = 6.0f;
+        actor->field_6C = 6.0f;
+        actor->field_7C.y = -8.0f;
+        actor->field_7C.z = -8.0f;
+        actor->field_88 = 8.0f;
+        actor->field_8C = 8.0f;
+        *(u16*)((u8*)actor + 0x29c) = fn_80226850(&actor->mPos, (s32)actor->mRoom);
 
-        if (*(s32*)(p + 4) < 8) {
-            *(s32*)(p + 0x240) = 0;
-            if (*(s32*)(p + 0x250) == 3) {
-                *(s32*)(p + 0x230) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x19f, 0, 0, 0, 0, 1);
-                *(s32*)(p + 0x234) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x1a0, 0, 0, 0, 0, 1);
-                *(s32*)(p + 0x238) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x1a1, 0, 0, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.5f, 0x54d, 1, 0, 0, 0, 1);
-            } else if (*(s32*)(p + 0x250) != 6) {
-                SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x349, 0, 0, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x34a, 0, 0, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x34b, 0, 0, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x54d, 1, 0, 0, 0, 1);
-                *(u8*)(p + 0x290) = 1;
-                *(s32*)(p + 0x294) = 10;
+        if ((s32)actor->mRoom < 8) {
+            *(s32*)((u8*)actor + 0x240) = 0;
+            if (*(s32*)((u8*)actor + 0x250) == 3) {
+                *(s32*)((u8*)actor + 0x230) = SpawnParticleEffect(actor->mRoom, &actor->mPos, 1.0f, 0x19f, 0, 0, 0, 0, 1);
+                *(s32*)((u8*)actor + 0x234) = SpawnParticleEffect(actor->mRoom, &actor->mPos, 1.0f, 0x1a0, 0, 0, 0, 0, 1);
+                *(s32*)((u8*)actor + 0x238) = SpawnParticleEffect(actor->mRoom, &actor->mPos, 1.0f, 0x1a1, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 1.5f, 0x54d, 1, 0, 0, 0, 1);
+            } else if (*(s32*)((u8*)actor + 0x250) != 6) {
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 1.0f, 0x349, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 1.0f, 0x34a, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 1.0f, 0x34b, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
+                *(u8*)((u8*)actor + 0x290) = 1;
+                *(s32*)((u8*)actor + 0x294) = 10;
             }
 
-            if ((*(u32*)(p + 0x90) >> 12 & 0xf) == 0) {
-                *(s32*)(p + 0x254) = 0x1e;
+            if ((actor->field_90 >> 12 & 0xf) == 0) {
+                *(s32*)((u8*)actor + 0x254) = 0x1e;
             } else {
-                *(u32*)(p + 0x254) = (*(u32*)(p + 0x90) >> 12 & 0xf) << 1;
-                if (*(s32*)(p + 0x254) < 0x15) {
-                    u32* s = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
-                    u32 bits;
-                    *s = *s * 0x19660du + 0x3c6ef35fu;
-                    bits = (*s >> 9) | 0x3f800000u;
-                    *(u32*)(p + 0x27c) = (s32)(1000.88f * (*(f32*)&bits - 1.0f)) & 7;
+                *(u32*)((u8*)actor + 0x254) = (actor->field_90 >> 12 & 0xf) << 1;
+                if (*(s32*)((u8*)actor + 0x254) < 0x15) {
+                    u32* randomState = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+                    u32 randomFloatBits;
+                    *randomState = *randomState * 0x19660du + 0x3c6ef35fu;
+                    randomFloatBits = (*randomState >> 9) | 0x3f800000u;
+                    *(u32*)((u8*)actor + 0x27c) = (s32)(1000.88f * (*(f32*)&randomFloatBits - 1.0f)) & 7;
                 }
             }
 
-            *(u8*)(p + 0x278) = 0;
-            room = *(s32*)(p + 4);
-            mgr = (u8*)fn_802D6A9C();
-            if (mgr[room + 0x131df] == 0 && fn_801EE3C0(*(u16*)(p + 0x29c)) == 1) {
-                fn_802D73CC(fn_802D6A9C(), *(u32*)(p + 0x26c), 1);
+            *(u8*)((u8*)actor + 0x278) = 0;
+            room = (s32)actor->mRoom;
+            stage = (u8*)fn_802D6A9C();
+            if (stage[room + 0x131df] == 0 && fn_801EE3C0(*(u16*)((u8*)actor + 0x29c)) == 1) {
+                fn_802D73CC(fn_802D6A9C(), *(u32*)((u8*)actor + 0x26c), 1);
             }
         } else {
-            *(s32*)(p + 0x240) = 3;
-            *(s32*)(p + 0x280) = 0;
+            *(s32*)((u8*)actor + 0x240) = 3;
+            *(s32*)((u8*)actor + 0x280) = 0;
         }
     } else {
-        *(u8*)(p + 0x11c) = 0;
+        actor->field_11C = 0;
     }
 }
 
