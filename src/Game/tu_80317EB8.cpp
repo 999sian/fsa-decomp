@@ -302,88 +302,92 @@ extern "C" void fn_803185A8(Actor* this_)
     }
 }
 
+// Update of SNPC behavior 4: a two-frame idle animation, and turning towards the nearest player within 80
+// units every SNPC_TURN_INTERVAL frames. It can be talked to unless it faces up, and turns to the player it
+// talks to; what it says depends on the room's flag 1. Once the message is over it faces down again.
 extern "C" void fn_803187F4(Actor* this_)
 {
-    u8* self = (u8*)this_;
-    JGeometry::TBox2f rect;
-    JGeometry::TVec3<f32> dir;
-    f32 len;
-    s32 handle;
-    s32 room, owner;
+    Snpc* npc = (Snpc*)this_;
+    JGeometry::TBox2f box;
+    JGeometry::TVec3<f32> toPlayer;
+    f32 distance;
+    s32 player;
+    s32 room, playerRoom;
 
-    rect.set(*(JGeometry::TBox2f*)(self + 0x60));
-    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
-    fn_80239914(&rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
-    rect = *(JGeometry::TBox2f*)(self + 0x248);
-    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
+    // Its body, then the area to talk to it from.
+    box.set(*(JGeometry::TBox2f*)&npc->field_60);
+    box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
+    fn_80239914(&box, npc->mRoom, npc->field_198);
+    box = *(JGeometry::TBox2f*)npc->mTalkBox;
+    box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
 
-    if (*(s32*)(self + 0x230) != 1)
+    if (npc->mTalkState != SNPC_TALKING)
     {
-        if (*(s32*)(self + 0x268) <= 0)
+        if (npc->mTurnTimer <= 0)
         {
-            *(s32*)(self + 0x268) = 0x14;
-            if (*(s32*)(self + 0x234) < 0 || (room = *(s32*)(self + 4), owner = fn_8023DE58(*(s32*)(self + 0x234)), owner != room))
+            npc->mTurnTimer = SNPC_TURN_INTERVAL;
+            if (npc->mTalkingPlayer < 0 || (room = npc->mRoom, playerRoom = fn_8023DE58(npc->mTalkingPlayer), playerRoom != room))
             {
-                fn_801EE558(this_, &dir, &len, 0);
+                fn_801EE558(this_, &toPlayer, &distance, 0); // the nearest of all players
             }
             else
             {
-                fn_801EE558(this_, &dir, &len, *(s32*)(self + 0x234) + 1);
+                fn_801EE558(this_, &toPlayer, &distance, npc->mTalkingPlayer + 1);
             }
-            if (len < lbl_805418F8) {
-                f32 angleFloat = JMath::atanTable_.atan2_(-dir.x, -dir.y);
-                angleFloat *= lbl_805418FC;
+            if (distance < lbl_805418F8) { // 80.0f
+                f32 angleFloat = JMath::atanTable_.atan2_(-toPlayer.x, -toPlayer.y);
+                angleFloat *= lbl_805418FC; // radians to s16 angle
                 u16 angle = (s32)angleFloat;
-                if (angle < 0x2000 || angle >= 0xe000) *(s32*)(self + 0x264) = 3;
-                else if (angle >= 0x2000 && angle < 0x6000) *(s32*)(self + 0x264) = 1;
-                else if (angle >= 0x6000 && angle <= 0xa000) *(s32*)(self + 0x264) = 2;
-                else *(s32*)(self + 0x264) = 0;
+                if (angle < 0x2000 || angle >= 0xe000) npc->mFacing = SNPC_FACE_UP;
+                else if (angle >= 0x2000 && angle < 0x6000) npc->mFacing = SNPC_FACE_LEFT;
+                else if (angle >= 0x6000 && angle <= 0xa000) npc->mFacing = SNPC_FACE_DOWN;
+                else npc->mFacing = SNPC_FACE_RIGHT;
             } else {
-                *(s32*)(self + 0x264) = 2;
+                npc->mFacing = SNPC_FACE_DOWN;
             }
         }
         else
         {
-            *(s32*)(self + 0x268) = *(s32*)(self + 0x268) - 1;
+            npc->mTurnTimer = npc->mTurnTimer - 1;
         }
-        if (*(s32*)(self + 0x264) != 3)
+        if (npc->mFacing != SNPC_FACE_UP)
         {
-            fn_8022FEB8(&rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198), 1, 0);
-            handle = fn_8022FD8C(*(s32*)(self + 0x198));
-            if (handle >= 0 && fn_802300EC()) {
-                if (fn_802D7F40(fn_802D6A9C(), 1) == 1) *(s32*)(self + 0x244) = 0x578;
-                else *(s32*)(self + 0x244) = 0x577;
-                if (activate80317F18(self, handle)) {
-                    *(u32*)(self + 0x25c) &= 1;
-                    *(u32*)(self + 0x25c) |= *(s32*)(self + 0x264) << 1;
+            fn_8022FEB8(&box, npc->mRoom, npc->field_198, 1, 0);
+            player = fn_8022FD8C(npc->field_198); // who is trying to talk to this actor
+            if (player >= 0 && fn_802300EC()) {
+                if (fn_802D7F40(fn_802D6A9C(), 1) == 1) npc->mMessageId = 0x578;
+                else npc->mMessageId = 0x577;
+                if (activate80317F18((u8*)npc, player)) {
+                    npc->mAnimFrame &= 1;
+                    npc->mAnimFrame |= npc->mFacing << 1;
                 }
             }
         }
-        if (*(s32*)(self + 0x230) == 0)
+        if (npc->mTalkState == SNPC_IDLE)
         {
-            *(s32*)(self + 0x264) = 2;
-            *(s32*)(self + 0x268) = 0;
+            npc->mFacing = SNPC_FACE_DOWN;
+            npc->mTurnTimer = 0;
         }
     }
     else
     {
-        fn_8022FF8C(*(s32*)(self + 0x234), &rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(self + 0x234), *(s32*)(self + 0x198)))
+        fn_8022FF8C(npc->mTalkingPlayer, &box, npc->mRoom, npc->field_198, 1, 0);
+        if (fn_80388CAC(npc->mTalkingPlayer, npc->field_198)) // the message is over
         {
-            *(s32*)(self + 0x234) = -1;
-            *(s32*)(self + 0x230) = 0;
-            *(s32*)(self + 0x264) = 2;
-            *(s32*)(self + 0x268) = 0;
-            *(u32*)(self + 0x25c) = *(u32*)(self + 0x25c) & 1;
-            *(u32*)(self + 0x25c) = *(u32*)(self + 0x25c) + 4;
+            npc->mTalkingPlayer = -1;
+            npc->mTalkState = SNPC_IDLE;
+            npc->mFacing = SNPC_FACE_DOWN;
+            npc->mTurnTimer = 0;
+            npc->mAnimFrame = npc->mAnimFrame & 1;
+            npc->mAnimFrame = npc->mAnimFrame + (SNPC_FACE_DOWN << 1);
         }
     }
 
-    *(s32*)(self + 0x260) = *(s32*)(self + 0x260) + 1;
-    if (*(s32*)(self + 0x260) >= 0x18)
+    npc->mAnimTimer = npc->mAnimTimer + 1;
+    if (npc->mAnimTimer >= 24)
     {
-        *(s32*)(self + 0x260) = 0;
-        *(u32*)(self + 0x25c) = *(u32*)(self + 0x25c) ^ 1;
+        npc->mAnimTimer = 0;
+        npc->mAnimFrame = npc->mAnimFrame ^ 1;
     }
 }
 
