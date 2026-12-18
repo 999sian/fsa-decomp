@@ -1711,100 +1711,101 @@ extern "C" s32 fn_80138A30(void* game);
 extern "C" void* fn_80403414(s32 idx);
 extern "C" s32 fn_80403070(void* p);
 
-extern "C" void fn_803ADE9C(Menu_Coin* p) {
-    s32 done = 0;
-    p->timer--;
-    if (p->timer == 0x78) {
-        s32 goal[4];
-        p->m4c8 = 0xff;
-        p->phase = 0;
-        p->m4c3 = 0;
-        p->m4c5 = 0;
-        for (s32 i = 0; i < p->count; i++) {
-            goal[i] = ((GameCoins*)lbl_80529DEC)->coins[i] * 100;
+extern "C" void fn_803ADE9C(Menu_Coin* coinMenu) {
+    /* Count each displayed coin total up to its target and animate the players still counting. */
+    s32 playersAtTarget = 0;
+    coinMenu->timer--;
+    if (coinMenu->timer == 0x78) {
+        s32 target[4];
+        coinMenu->m4c8 = 0xff;
+        coinMenu->phase = 0;
+        coinMenu->m4c3 = 0;
+        coinMenu->m4c5 = 0;
+        for (s32 i = 0; i < coinMenu->count; i++) {
+            target[i] = ((GameCoins*)lbl_80529DEC)->coins[i] * 100;
         }
-        for (s32 i = 0; i < p->count; i++) {
-            if (p->disp[i] < goal[i]) {
-                p->disp[i] += 100;
-                if (p->m4c8 == 0xff) {
-                    p->m4c8 = 0;
+        for (s32 i = 0; i < coinMenu->count; i++) {
+            if (coinMenu->disp[i] < target[i]) {
+                coinMenu->disp[i] += 100;
+                if (coinMenu->m4c8 == 0xff) {
+                    coinMenu->m4c8 = 0;
                 } else {
-                    p->m4c8++;
+                    coinMenu->m4c8++;
                 }
-                p->ids[p->m4c8] = i;
-                u32 msg = 0x10004;
-                p->sinks[i]->send(&msg);
+                coinMenu->ids[coinMenu->m4c8] = i;
+                u32 message = 0x10004;
+                coinMenu->sinks[i]->send(&message);
             } else {
-                p->disp[i] = goal[i];
-                done++;
+                coinMenu->disp[i] = target[i];
+                playersAtTarget++;
             }
         }
-        if (done >= p->count) {
-            p->doneCount++;
-            p->timer = 1;
+        if (playersAtTarget >= coinMenu->count) {
+            coinMenu->doneCount++;
+            coinMenu->timer = 1;
         } else {
             fn_80458880(lbl_8053AF80, 0x22, -1);
         }
-    } else if (p->timer == 0) {
-        for (s32 i = 0; i < p->count; i++) {
-            p->state[i] = 0x3e;
+    } else if (coinMenu->timer == 0) {
+        for (s32 i = 0; i < coinMenu->count; i++) {
+            coinMenu->state[i] = 0x3e;
         }
-        if (p->doneCount != 0) {
-            p->m4c8 = 0xff;
-            p->doneCount = 0;
-            p->timer = 0x96;
-            u8 any = 0;
+        if (coinMenu->doneCount != 0) {
+            coinMenu->m4c8 = 0xff;
+            coinMenu->doneCount = 0;
+            coinMenu->timer = 0x96;
+            u8 hasBonus = 0;
             for (s32 i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
                 if (fn_80403070(fn_80403414(i)) > 0) {
-                    any = 1;
+                    hasBonus = 1;
                 }
             }
-            if (any) {
-                p->m4c1 = 0x14;
-            } else if (p->cur < 2) {
-                p->m4c1 = 0x16;
+            if (hasBonus) {
+                coinMenu->m4c1 = 0x14;
+            } else if (coinMenu->cur < 2) {
+                coinMenu->m4c1 = 0x16;
             } else {
-                p->m4c1 = 0x1c;
+                coinMenu->m4c1 = 0x1c;
             }
-            u8 zero = 1;
-            for (s32 i = 0; i < p->count; i++) {
-                if (p->disp[i] != 0) {
-                    zero = 0;
+            u8 allCountsZero = 1;
+            for (s32 i = 0; i < coinMenu->count; i++) {
+                if (coinMenu->disp[i] != 0) {
+                    allCountsZero = 0;
                     break;
                 }
             }
-            if (zero) {
+            if (allCountsZero) {
                 fn_80458880(lbl_8053AF80, 0x2a, -1);
             }
         } else {
-            p->timer = 0x96;
+            coinMenu->timer = 0x96;
             fn_80458880(lbl_8053AF80, 0x2d, -1);
         }
     }
-    if (p->m4c8 != 0xff) {
-        if (p->phase == 0) {
-            p->m4c5++;
-            if (p->m4c5 <= 10) {
-                for (s32 i = 0; i < p->m4c8 + 1; i++) {
-                    p->state[p->ids[i]] = 0xaf;
+    if (coinMenu->m4c8 != 0xff) {
+        if (coinMenu->phase == 0) {
+            coinMenu->m4c5++;
+            if (coinMenu->m4c5 <= 10) {
+                for (s32 i = 0; i < coinMenu->m4c8 + 1; i++) {
+                    coinMenu->state[coinMenu->ids[i]] = 0xaf;
                 }
             } else {
-                p->phase = 1;
-                p->m4c5 = 0;
+                coinMenu->phase = 1;
+                coinMenu->m4c5 = 0;
             }
-        } else if (p->phase == 1) {
-            s32 lim = lbl_804AF948[p->m4c3];
-            if (lim != -1) {
-                if (p->m4c5 >= lim) {
-                    p->m4c3++;
+        } else if (coinMenu->phase == 1) {
+            s32 frameEnd = lbl_804AF948[coinMenu->m4c3];
+            if (frameEnd != -1) {
+                if (coinMenu->m4c5 >= frameEnd) {
+                    coinMenu->m4c3++;
                 }
-                p->m4c5++;
+                coinMenu->m4c5++;
             }
-            for (s32 i = 0; i < p->m4c8 + 1; i++) {
-                p->state[p->ids[i]] = lbl_804AF910[p->m4c3] + 0xbd;
+            for (s32 i = 0; i < coinMenu->m4c8 + 1; i++) {
+                coinMenu->state[coinMenu->ids[i]] = lbl_804AF910[coinMenu->m4c3] + 0xbd;
             }
-            if (lbl_804AF948[p->m4c3] == -1) {
-                p->phase = 2;
+            if (lbl_804AF948[coinMenu->m4c3] == -1) {
+                coinMenu->phase = 2;
             }
         }
     }
