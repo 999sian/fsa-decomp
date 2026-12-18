@@ -2996,8 +2996,9 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     }
     MenuFadePanes803F(self, 4, panelNames, 20, 0x25f, lbl_8054372C);
     for (int i = 0; i < 4; i++, rowNames++) {
+        u8* row = self + i * 6;
         const u64* names = *rowNames;
-        MenuFadePanes803F(self, 4, names, 6, 0x273 + i * 6, lbl_8054372C);
+        MenuFadeRow803F(self, 4, names, 6, row, 0x273, lbl_8054372C);
     }
     MenuFadePanes803F(self, 4, itemNames, 24, 0x285, lbl_8054372C);
     MenuFadePanes803F(self, 4, miscNames, 18, 0x29d, lbl_8054372C);
