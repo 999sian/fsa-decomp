@@ -244,22 +244,19 @@ extern "C" void fn_8030C928(u8* self, const f32* rect) {
     g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2361] = g[0x235d];
     g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2362] = g[0x235e];
     g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2363] = g[0x235f];
-    g = *(u8**)(lbl_8053AB10 + 0x20);
-    JGeometry::TVec3f* dst = (JGeometry::TVec3f*)(g + 0x2374);
-    JGeometry::TVec3f* src = (JGeometry::TVec3f*)(g + 0x2368);
-    *dst = *src;
+    *(JGeometry::TVec3f*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2374) = *(JGeometry::TVec3f*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2368);
     g = *(u8**)(lbl_8053AB10 + 0x20); *(JGeometry::TVec3f*)(g + 0x2368) = v;
 }
 extern u8 lbl_804AA8E8[];
 extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b);
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
-extern "C" void fn_8030C9E4(u8* self, f32* rect) {
+extern "C" void fn_8030C9E4(u8* self, const f32* rect) {
     self[0x1e8] = 1;
     *(s32*)(self + 0x1ec) = 0x1e;
     self[0x7f5] = 0;
     *(f32*)(self + 0x1d8) = *(f32*)(self + 0x1d4) = lbl_805416EC;
-    fn_8030CD18(self, rect, lbl_804AA8E8 + *(s32*)(self + 0x174) * 0x24, 0, self + 0x1a0, self + 0x1b0);
+    fn_8030CD18(self, (f32*)rect, lbl_804AA8E8 + *(s32*)(self + 0x174) * 0x24, 0, self + 0x1a0, self + 0x1b0);
     fn_8030C928(self, rect);
 }
 
