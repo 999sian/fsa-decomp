@@ -481,6 +481,13 @@ static inline void cutsceneBurst(char* self, const JGeometry::TVec3f* at, const 
     SpawnParticleEffect(*(u32*)(self + 4), &pos, lbl_80542C58, *idB, 0, 0, 0, 0, 1);
 }
 
+static inline void cutsceneMessage(char* self, const JGeometry::TVec3f& pos, const u32* messages) {
+    s32 room = *(s32*)(self + 4);
+    JGeometry::TVec3f spawnPos(pos);
+    u32 id = messages ? messages[*(s32*)(self + 0x268)] : 0x848;
+    fn_8038BD08(0, id, room, &spawnPos, 0x62);
+}
+
 void Unk8036C300::state1() {
     typedef void* (*EmitFn)(s32, const JGeometry::TVec3f&, f32, s32, s32, s32, s32, s32, s32);
     Vec3f v;
@@ -820,7 +827,10 @@ void Unk8036C300::state1() {
             break;
         }
     }
-    if (*(u8*)(self + 0x270) == 1) fn_80368198((Sub8036C0EC*)this);
+    if (*(u8*)(self + 0x270) == 1) {
+        void (*update)(Sub8036C0EC*) = fn_80368198;
+        update((Sub8036C0EC*)this);
+    }
     if (*((u8*)self + 0x237)) {
         *(f32*)(self + 0x280) += *(f32*)(self + 0x284);
     }
