@@ -849,12 +849,12 @@ extern "C" void fn_80315460(TwtgStateData* actor) {
                 }
             }
             if (rewardPlayer < playerCount) {
-                actor->messageId = 0x4d0;
+                actor->messageId = TWTG_REWARD_ELIGIBLE_PLAYER;
                 fn_803894BC(actor->talkingPlayer, rewardPlayer + 1);
             } else {
-                actor->messageId = 0x4d1;
+                actor->messageId = TWTG_REWARD_NO_ELIGIBLE_PLAYER;
             }
-            if (twtgAsk((char*)actor, actor->messageId) && (u32)actor->messageId == 0x4d0) {
+            if (twtgAsk((char*)actor, actor->messageId) && (u32)actor->messageId == TWTG_REWARD_ELIGIBLE_PLAYER) {
                 fn_8043D874(lbl_8053AED0, rewardPlayer, 500, 0);
             }
             break;
