@@ -155,8 +155,9 @@ struct HrmnTable {
         int result = 0;
         if (mEntry[idx].mSub2[0] != 0 && !fn_801ED7B0((void*)mEntry[idx].mSub2)) {
             u8* rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+            u8 lo;
             u8 hi = rec[0x79];
-            u8 lo = rec[0x78];
+            lo = rec[0x78];
             if (hi == 0 && lo == 0) {
                 result = 1;
             } else {
