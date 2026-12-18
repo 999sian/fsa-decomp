@@ -452,55 +452,56 @@ extern "C" void fn_803A71F0(char* p) {
     fn_80440EE8(lbl_8053AED8);
 }
 
-extern "C" void fn_803A7280(char* p) {
-    *(u32*)(p + 0x64) = 0;
-    *(u16*)(p + 0x68) = 0;
-    *(u8*)(p + 0x76) = 0;
-    PaneState_MoveFromCenter(*(void**)(p + 0x8), 0.0f, -448.0f);
-    *(u16*)(*(char**)(p + 0x8) + 0x22) = 0;
+// Prepares the options menu to slide in with the saved sound and rumble settings.
+extern "C" void fn_803A7280(OptionMenu* menu) {
+    menu->mSelectedRow = OPTION_ROW_SOUND;
+    menu->mOpenTimer = 0;
+    menu->mIsOpen = 0;
+    PaneState_MoveFromCenter(menu->mBackground, 0.0f, -448.0f);
+    menu->mBackground->field22 = 0;
     for (s32 i = 0; i < 6; i++) {
-        PaneState_MoveFromCenter(*(void**)(p + 0xc + i * 4), 0.0f, -448.0f);
-        *(u16*)(*(char**)(p + 0xc + i * 4) + 0x22) = 0;
+        PaneState_MoveFromCenter(menu->mCursors[i], 0.0f, -448.0f);
+        menu->mCursors[i]->field22 = 0;
     }
     for (s32 i = 0; i < 2; i++) {
-        PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), 0.0f, -448.0f);
-        *(u16*)(*(char**)(p + 0x24 + i * 4) + 0x22) = 0;
+        PaneState_MoveFromCenter(*(void**)((char*)menu + 0x24 + i * 4), 0.0f, -448.0f);
+        *(u16*)(*(char**)((char*)menu + 0x24 + i * 4) + 0x22) = 0;
     }
-    PaneState_MoveFromCenter(*(void**)(p + 0x2c), 0.0f, -448.0f);
-    *(u16*)(*(char**)(p + 0x2c) + 0x22) = 0;
-    PaneState_MoveFromCenter(*(void**)(p + 0x30), 0.0f, -448.0f);
-    *(u16*)(*(char**)(p + 0x30) + 0x22) = 0;
-    PaneState_MoveFromCenter(*(void**)(p + 0x34), 0.0f, -448.0f);
-    *(u16*)(*(char**)(p + 0x34) + 0x22) = 0;
+    PaneState_MoveFromCenter(menu->mData, 0.0f, -448.0f);
+    menu->mData->field22 = 0;
+    PaneState_MoveFromCenter(menu->mTop, 0.0f, -448.0f);
+    menu->mTop->field22 = 0;
+    PaneState_MoveFromCenter(menu->mButtonGuide, 0.0f, -448.0f);
+    menu->mButtonGuide->field22 = 0;
 
-    *(u8*)(p + 0x77) = lbl_80529DEC[0x245];
-    *(u8*)(p + 0x78) = lbl_80529DEC[0x246];
-    if (*(u8*)(p + 0x77) == 1) {
-        FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x54736f3032ULL))->getStringPtr(), 0x98, 0, 0, 0);
+    menu->mSoundMode = lbl_80529DEC[0x245];
+    menu->mRumble = lbl_80529DEC[0x246];
+    if (menu->mSoundMode == 1) {
+        FormatMessageAndMeasure(((J2DTextBox*)menu->mScreen->search(0x54736f3032ULL))->getStringPtr(), 0x98, 0, 0, 0);
     } else {
-        FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x54736f3032ULL))->getStringPtr(), 0x99, 0, 0, 0);
+        FormatMessageAndMeasure(((J2DTextBox*)menu->mScreen->search(0x54736f3032ULL))->getStringPtr(), 0x99, 0, 0, 0);
     }
-    if (*(u8*)(p + 0x78) == 1) {
-        FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x5473693032ULL))->getStringPtr(), 0x38, 0, 0, 0);
+    if (menu->mRumble == 1) {
+        FormatMessageAndMeasure(((J2DTextBox*)menu->mScreen->search(0x5473693032ULL))->getStringPtr(), 0x38, 0, 0, 0);
     } else {
-        FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x5473693032ULL))->getStringPtr(), 0x39, 0, 0, 0);
+        FormatMessageAndMeasure(((J2DTextBox*)menu->mScreen->search(0x5473693032ULL))->getStringPtr(), 0x39, 0, 0, 0);
     }
 
-    f32 h = (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL)->getHeight();
-    J2DPane* w = (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL);
-    (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL)->rotate(0.5f * w->getWidth(), 0.5f * h, J2DROTATE_Z, *(s16*)(p + 0x70) + *(s16*)(p + 0x74));
-    h = (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL)->getHeight();
-    w = (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL);
-    (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL)->rotate(0.5f * w->getWidth(), 0.5f * h, J2DROTATE_Z, *(s16*)(p + 0x72) + *(s16*)(p + 0x74));
+    f32 arrowHeight = menu->mScreen->search(OPTION_PANE_ARROW_LEFT)->getHeight();
+    J2DPane* arrowForWidth = menu->mScreen->search(OPTION_PANE_ARROW_LEFT);
+    menu->mScreen->search(OPTION_PANE_ARROW_LEFT)->rotate(0.5f * arrowForWidth->getWidth(), 0.5f * arrowHeight, J2DROTATE_Z, menu->mArrowLeftAngle + menu->mArrowTilt);
+    arrowHeight = menu->mScreen->search(OPTION_PANE_ARROW_RIGHT)->getHeight();
+    arrowForWidth = menu->mScreen->search(OPTION_PANE_ARROW_RIGHT);
+    menu->mScreen->search(OPTION_PANE_ARROW_RIGHT)->rotate(0.5f * arrowForWidth->getWidth(), 0.5f * arrowHeight, J2DROTATE_Z, menu->mArrowRightAngle + menu->mArrowTilt);
 
-    *(s16*)(p + 0x6a) = (s32)(11.0f * tuRandFloat()) + 10;
-    *(s16*)(p + 0x6c) = (s32)(11.0f * tuRandFloat()) + 10;
-    *(s16*)(p + 0x6e) = 0;
-    *(u8*)(p + 0x79) = 0;
-    *(u8*)(p + 0x7a) = 10;
-    *(u8*)(p + 0x7b) = 0xff;
-    *(u8*)(p + 0x7c) = 0xc0;
-    *(s32*)(p + 0x80) = 5;
+    menu->mCursorTimer = (s32)(11.0f * tuRandFloat()) + 10;
+    menu->mArrowTimer = (s32)(11.0f * tuRandFloat()) + 10;
+    menu->mArrowNudge = 0;
+    *(u8*)((char*)menu + 0x79) = 0;
+    *(u8*)((char*)menu + 0x7a) = 10;
+    *(u8*)((char*)menu + 0x7b) = 0xff;
+    *(u8*)((char*)menu + 0x7c) = 0xc0;
+    menu->mResult = 5;
 }
 
 extern void* lbl_804AF86C[];
