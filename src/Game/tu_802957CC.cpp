@@ -308,17 +308,7 @@ struct HousRodata {
     char house31[0x10];                // 0x150: house31_smp.bin
 };
 
-struct HOUSLinks {
-    u8 unk_000[0x25c];
-    s32 outgoing[4];
-    s32 incoming[4];
-    s32 flames[4];
-    s32 doors[4];
-    s32 outgoingCount;
-    s32 incomingCount;
-    s32 flameCount;
-    s32 doorCount;
-};
+#include "Game/House.h"
 
 
 static inline s32 WarpDestination(const char* actor) {
