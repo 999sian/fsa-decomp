@@ -638,7 +638,7 @@ static inline void setRoomTile(s32 room, s32 i, u16 tile) {
 }
 extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value);
 extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6);
-extern "C" void fn_8029DEBC(void* p, s32 a, s32 room, s32 flag, s32 c, s32 value);
+extern "C" void fn_8029DEBC(void* p, u32 a, s32 room, s32 flag, s32 c, s32 value);
 extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_8029DD50(void* p, s32 a, s32 room, s32 flag, s32 c, s32 v1, s32 v2, s32 v3);
 extern "C" void fn_8029DB2C(void* p, u32 a, u32 room, s32 flag, u32 v1, u32 v2, u32 v3, u32 v4, u16 v5, u16 v6);
