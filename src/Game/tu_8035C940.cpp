@@ -200,17 +200,20 @@ extern "C" JGeometry::TVec3<f32> fn_8035CDC0(char* p) {
 extern "C" JGeometry::TVec3<f32> fn_8035CE78(Unk8035CD00* p) {
     f32 sine;
     f32 radius;
+    f32 z;
     if (p->m25C > lbl_80542940) p->m25C -= lbl_80542944;
     s16 old = p->m260;
     p->m260 += 0x140;
     JGeometry::TVec3<f32> ret;
     JGeometry::TVec3<f32> pos;
-    pos.z = p->m14;
+    z = p->m14;
     u16 idx = (u16)p->m260 >> 5;
     sine = JMath::sincosTable_.mTable[idx].first;
     radius = p->m25C;
-    pos.y = sine * radius + p->m268;
+    sine = radius * sine + p->m268;
+    pos.y = sine;
     pos.x = p->m258 * JMath::sincosTable_.mTable[idx].second + p->m264;
+    pos.z = z;
     ret = pos;
     if (p->m260 >= 0x4000 && old < 0x4000) p->m270 |= 1;
     else if ((u16)p->m260 >= 0xC000 && (u16)old < 0xC000) p->m270 |= 2;
