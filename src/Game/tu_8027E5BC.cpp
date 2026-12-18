@@ -13,6 +13,7 @@ static inline bool playerBoxContains(const JGeometry::TBox2f& b, const JGeometry
 #include "JSystem/JGeometry/Box.h"
 #include "string.h"
 #include "Game/PlayerSwim.h"
+#include "Game/PlayerWarp.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 extern "C" JGeometry::TVec3<f32> lbl_8046BF38[];
 
