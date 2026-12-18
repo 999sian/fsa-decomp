@@ -116,26 +116,27 @@ static inline void kethRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
     m[2][2] = s * (cx * cy);
 }
 
-// KETH draw (vtable slot 6)
-extern "C" void fn_8015C8B0(char* this_) {
-    if ((*(u32*)(this_ + 0x90) >> 27) && !((KethVT*)this_)->isVisible()) return;
+// Keth_Draw (vtable slot 6): draws the Keese, rolled by its angle. A big one is drawn at twice the size; on a
+// Game Boy Advance room it takes an image of its own there.
+extern "C" void fn_8015C8B0(Keth* keth) {
+    if ((keth->mSpawnParam >> 27) && !((KethVT*)keth)->isVisible()) return;
     DrawRec rec;
     f32 mtx[3][4];
     f32 zero = 0.0f;
     mtx[0][3] = zero; mtx[1][3] = zero; mtx[2][3] = zero;
-    if (*(s32*)(this_ + 0x264) == 1) return;
-    rec.w30 = *(s32*)(this_ + 0x150);
-    kethRotMtx(mtx, zero, (f32)*(u16*)(this_ + 0x25c) / -10430.228f, zero, 1.0f);
-    rec.w18 = mtx;
+    if (keth->mKind == KETH_KIND_HIDDEN) return;
+    rec.w30 = keth->field_150;
+    kethRotMtx(mtx, zero, KETH_ANGLE_TO_RADIANS(keth->mRoll), zero, 1.0f);
+    rec.mMatrix = mtx;
     s32 big = 0;
-    if (*(s32*)(this_ + 0x260) != 0) big = 1;
-    if (*(s32*)(this_ + 4) == 8 && *(s32*)(this_ + 0x260) != 0) {
-        kethRotMtx(mtx, zero, (f32)*(u16*)(this_ + 0x25c) / -10430.228f, zero, 2.0f);
-        rec.w18 = mtx;
-        fn_801F06F0(this_, lbl_804660F8, *(s32*)(this_ + 0x258) + 0x155, &rec, -1, 1.0f, 1.0f);
-        fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0x176, 0, 2, -1, 0, 0, 0);
+    if (keth->mBig != 0) big = 1;
+    if (keth->mRoom == KETH_GBA_ROOM && keth->mBig != 0) {
+        kethRotMtx(mtx, zero, KETH_ANGLE_TO_RADIANS(keth->mRoll), zero, 2.0f);
+        rec.mMatrix = mtx;
+        fn_801F06F0(keth, lbl_804660F8, keth->mWingFrame + KETH_FIRST_IMAGE, &rec, -1, 1.0f, 1.0f);
+        fn_803075AC(keth->mGbaHandle, keth->mRoom, &keth->mPos, KETH_BIG_GBA_IMAGE, 0, 2, -1, 0, 0, 0);
     } else {
-        fn_801F02BC(this_, lbl_804660F8, *(s32*)(this_ + 0x258) + 0x155, &rec, -1, big, 0, 1.0f, 1.0f);
+        fn_801F02BC(keth, lbl_804660F8, keth->mWingFrame + KETH_FIRST_IMAGE, &rec, -1, big, 0, 1.0f, 1.0f);
     }
 }
 
