@@ -113,12 +113,12 @@ extern "C" bool fn_8010B284(char* p) {
         if (*(s32*)(p + 4) == 8 && fn_8023DE58(i) == 0) {
             fn_801CD150(&pl, &pl);
         }
-        if (!(*(f32*)(p + 0x10) > pl.y) && !(*(f32*)(p + 0xc) - lbl_8053C45C > pl.x) &&
-            !(pl.x > *(f32*)(p + 0xc) + lbl_8053C45C)) {
+        if (!(*(f32*)(p + 0x10) > pl.y) && !(*(f32*)(p + 0xc) - 40.0f > pl.x) &&
+            !(pl.x > 40.0f + *(f32*)(p + 0xc))) {
             s32 j;
             bool hit = false;
             for (j = 1; j <= 0x18; j++) {
-                pos.y = lbl_8053C460 * j + *(f32*)(p + 0x10);
+                pos.y = 16.0f * j + *(f32*)(p + 0x10);
                 if (pos.y >= pl.y) {
                     break;
                 }
