@@ -270,14 +270,6 @@ struct EffectRing {
     s16 angle;
 };
 
-static inline u8 toAlpha(f32 value) {
-    return (u8)(s32)value;
-}
-
-static inline void setGlobalAlpha(JPABaseEmitter* emitter, u8 alpha) {
-    *((u8*)emitter + 0xbb) = alpha;
-}
-
 // Starts one of the ring's emitters unless it's already running.
 static inline void startEmitter(EffectRing* ring, JPABaseEmitter*& emitter, void* mgr, const JGeometry::TVec3<f32>& pos, u16 id, f32 alpha) {
     if (emitter == 0) {
