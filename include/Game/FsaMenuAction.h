@@ -10,26 +10,83 @@ struct FsaMenuAction : FsaMenuActionBase {
 };
 struct J2DPane;
 
-// Fields accessed by the player join prompt.
+// Fields of the menu that picks one to four players, waits for them to join, and then offers to start,
+// set handicaps or change the rules.
 struct FsaPlayerJoinMenu {
-    u8 unk_000[0x08];
-    J2DPane* mScreen;
-    u8 unk_00C[0x70];
-    FsaMenuAction* mPlayerActions[4];
-    f32 mJoinEffectPos[3];
-    u8 unk_098[0x124];
-    s32 mRequestedPlayersMinusOne;
-    u8 unk_1C0[0x10];
-    s32 mJoinedPlayers;
-    s32 mState;
-    s32 mPreviousState;
-    u8 unk_1DC[0x44];
-    s32 mPlayerEntryFrames[4];
-    u8 unk_230[0x2C];
-    s16 mCycleFrame25C;
-    s16 mCycleFrame25E;
-    u8 unk_260[0x0C];
-    u8 mJoinPromptPhase;
+    /* 0x000 */ u8 unk_000[0x04];
+    /* 0x004 */ J2DPane* mCountScreen;         // how many players
+    /* 0x008 */ J2DPane* mScreen;
+    /* 0x00C */ J2DPane* mOptionScreen;        // start, handicap and rules
+    /* 0x010 */ u8 unk_010[0x68];
+    /* 0x078 */ void* mHeaderPane;             // PaneState
+    /* 0x07C */ FsaMenuAction* mPlayerActions[4];
+    /* 0x08C */ f32 mJoinEffectPos[3];
+    /* 0x098 */ u8 unk_098[0x58];
+    // Where the parts of the player count screen rest, and how far each still is from there.
+    /* 0x0F0 */ f32 mCountTitleX;
+    /* 0x0F4 */ f32 mCountTitleY;
+    /* 0x0F8 */ f32 mCountTitleOffsetY;
+    /* 0x0FC */ f32 mCountHeaderOffsetY;
+    /* 0x100 */ f32 mCountX[4];
+    /* 0x110 */ f32 mCountY[4];
+    /* 0x120 */ f32 mCountOffsetX[4];
+    /* 0x130 */ f32 mCountData2X;              // pane Ndata02
+    /* 0x134 */ f32 mCountData2Y;
+    /* 0x138 */ f32 mCountData2OffsetX;
+    /* 0x13C */ f32 mCountData5X;              // pane Ndata05
+    /* 0x140 */ f32 mCountData5Y;
+    /* 0x144 */ f32 mCountData7X;              // pane Ndata07
+    /* 0x148 */ f32 mCountData7Y;
+    /* 0x14C */ f32 mCountData57OffsetX;       // shared by Ndata05 and Ndata07
+    /* 0x150 */ u8 unk_150[0x0C];
+    // The same for the option screen.
+    /* 0x15C */ f32 mTitleX;
+    /* 0x160 */ f32 mTitleY;
+    /* 0x164 */ f32 mTitleOffsetY;
+    /* 0x168 */ f32 mHeaderOffsetY;
+    /* 0x16C */ f32 mOptionX[3];
+    /* 0x178 */ f32 mOptionY[3];
+    /* 0x184 */ f32 mOptionOffsetX[3];
+    /* 0x190 */ f32 mPlayerCountX;
+    /* 0x194 */ f32 mPlayerCountY;
+    /* 0x198 */ f32 mPlayerCountOffsetX;
+    /* 0x19C */ u8 unk_19C[0x20];
+    /* 0x1BC */ s32 mRequestedPlayersMinusOne;
+    /* 0x1C0 */ u8 unk_1C0[0x10];
+    /* 0x1D0 */ s32 mJoinedPlayers;
+    /* 0x1D4 */ s32 mState;                    // FsaPlayerJoinMenuState
+    /* 0x1D8 */ s32 mPreviousState;
+    /* 0x1DC */ s32 mNextState;                // entered once the screen has faded out
+    /* 0x1E0 */ s32 mBlinkFrames[4];
+    /* 0x1F0 */ u8 unk_1F0[0x30];
+    /* 0x220 */ s32 mPlayerEntryFrames[4];
+    /* 0x230 */ u8 unk_230[0x24];
+    /* 0x254 */ s16 mMoveFrames[4];
+    /* 0x25C */ s16 mCycleFrame25C;
+    /* 0x25E */ s16 mCycleFrame25E;
+    /* 0x260 */ u8 unk_260[0x0C];
+    /* 0x26C */ u8 mJoinPromptPhase;
+    /* 0x26D */ u8 mFadeAlpha;
+    /* 0x26E */ u8 mFadePhase;                 // 0 none, 1 fading out, 2 fading in
+    /* 0x26F */ u8 unk_26F[0xF1];
+    /* 0x360 */ s32 mResult;
+};
+
+enum FsaPlayerJoinMenuState {
+    FSA_JOIN_MENU_STATE_COUNT_ENTERING = 2,
+    FSA_JOIN_MENU_STATE_OPTIONS_ENTERING = 9,
+    FSA_JOIN_MENU_STATE_OPTIONS = 10
+};
+
+// Where fn_803EDBF0 opens the join menu; any other value starts at the player count.
+enum FsaPlayerJoinMenuEntry {
+    FSA_JOIN_MENU_ENTRY_COUNT = 0,
+    FSA_JOIN_MENU_ENTRY_OPTIONS = 1,
+    FSA_JOIN_MENU_ENTRY_OPTIONS_ENTERING = 2
+};
+
+enum {
+    FSA_JOIN_MENU_RESULT_NONE = 4
 };
 
 // Fields of the menu that picks the number of players, waits for their Game Boy Advances, and then offers
