@@ -93,10 +93,10 @@ struct JUTFont
     bool mValid;            // _04
     bool mFixed;            // _05
     int mFixedWidth;          // _08
-    JUtility::TColor mColor1; // _0C, bottom left
-    JUtility::TColor mColor2; // _10, bottom right
-    JUtility::TColor mColor3; // _14, top left
-    JUtility::TColor mColor4; // _18, top right
+    JUtility::TColor mColor1; // _0C, top left (y goes down)
+    JUtility::TColor mColor2; // _10, top right
+    JUtility::TColor mColor3; // _14, bottom left
+    JUtility::TColor mColor4; // _18, bottom right
 };
 
 struct JUTRomFont : public JUTFont
