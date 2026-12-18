@@ -576,7 +576,7 @@ extern "C" void fn_800D0270(void** self, void* data)
 }
 
 #pragma opt_propagation off
-extern "C" void fn_800D0298(void* param_1, void* param_2, void* param_3) {
+extern "C" void fn_800D0298(void* param_1, TevRegArg* param_2, TevRegDataArg* param_3) {
     J3DAnmTevRegKey* anm = (J3DAnmTevRegKey*)param_2;
     const J3DAnmTevRegKeyData* data = (const J3DAnmTevRegKeyData*)param_3;
     u16 a;
