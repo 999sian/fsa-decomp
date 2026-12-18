@@ -82,21 +82,6 @@ static inline void DdgoChangeState(char* t, s32 state) {
         }
     }
 }
-static inline void DdgoSetVelocity(char* t, const f32& a, const f32& b) {
-    f32 zero=lbl_8053E7D8;
-    *(f32*)(t+0x44)=zero; *(f32*)(t+0x40)=zero; *(f32*)(t+0x3c)=zero;
-    switch (*(s32*)(t+0x98)) {
-    case 0: *(f32*)(t+0x268)=a; *(f32*)(t+0x26c)=zero; *(f32*)(t+0x270)=zero; break;
-    case 1: *(f32*)(t+0x268)=b; *(f32*)(t+0x26c)=zero; *(f32*)(t+0x270)=zero; break;
-    case 2: *(f32*)(t+0x268)=zero; *(f32*)(t+0x26c)=a; *(f32*)(t+0x270)=zero; break;
-    case 3: *(f32*)(t+0x268)=zero; *(f32*)(t+0x26c)=b; *(f32*)(t+0x270)=zero; break;
-    }
-}
-static inline void DdgoStop(char* t) {
-    f32 zero=lbl_8053E7D8;
-    *(f32*)(t+0x270)=zero; *(f32*)(t+0x26c)=zero; *(f32*)(t+0x268)=zero;
-    *(f32*)(t+0x44)=zero; *(f32*)(t+0x40)=zero; *(f32*)(t+0x3c)=zero;
-}
 static inline s32 DdgoOldDirection(char* t) {
     s32 dir=3;
     s32 frame=*(s32*)(t+0x258);
