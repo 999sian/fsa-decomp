@@ -1175,29 +1175,21 @@ extern "C" void fn_8030801C(s32 param_1, s32 i);
 extern "C" void fn_80306A94(void* ctx, int player);
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
-    MsgEntry_80301CD0* entries;
-    u32* buffer;
-    u16* data;
-    u8* p;
+    MsgEntry_80301CD0* entry;
     u8* received;
-    s32 owner;
     received = lbl_804DB798[0];
     lbl_8053AD08 = 0;
     for (s32 k = 0; k < 4; k++) {
-        if (received[k * 0xe0 + 0xd8] || received[k * 0xe0 + 0xd9]) lbl_8053AD08++;
+        if (lbl_804DB798[k][0xd8] || lbl_804DB798[k][0xd9]) lbl_8053AD08++;
     }
     if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
     for (s32 i = 0; i < 4; i++, received += 0xe0) {
-        owner = fn_8022EA0C(i);
-        p = lbl_80506DE8 + i * 0x68;
-        buffer = (u32*)(lbl_804DBC18 + i * 0x8000);
-        data = (u16*)(lbl_805071E8 + i * 0x100);
-        entries = (MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380);
-        MsgEntry_80301CD0* entry;
+        s32 owner = fn_8022EA0C(i);
+        s32 player = i;
         if ((u8)AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
             if (lbl_8053ACD0 && tu80301_isPlayerOn(i)) {
                 fn_80306A94((void*)param_1, i);
-                fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, p);
+                fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, PACKET_OF(i));
                 lbl_80506D78[i] += lbl_80541668;
                 tu80301_fadeStep(i, owner, false);
                 tu80301_fadeCounter(owner);
@@ -1208,7 +1200,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             continue;
         }
         if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
-            entry = &entries[lbl_80504A18[i]];
+            entry = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
             if (entry->f118 == 1) {
                 entry->f119 = 0;
                 entry->f104 = 0;
@@ -1220,7 +1212,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     lbl_8053AD1C[i] = 60;
                 } else {
                     do {
-                        data[lbl_8053AD0C[i]++] = fn_8037F0CC(i);
+                        LINK_DATA_OF(i)[lbl_8053AD0C[i]++] = fn_8037F0CC(i);
                     } while (fn_8037F1E4(i) == 3);
                     lbl_8053AD24[i] = 1;
                     lbl_8053AD1C[i] = 60;
@@ -1251,7 +1243,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             ((s32*)lbl_80506D58)[i]--;
             continue;
         }
-        entry = &entries[lbl_80504A18[i]];
+        entry = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
         s32 wrong;
         if (entry->f118 == 1 && entry->f104 == 0 && (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) && entry->f110 != fn_8023DE58(owner)) wrong = 1;
         else wrong = 0;
@@ -1266,24 +1258,20 @@ extern "C" void fn_80304FB0(s32 param_1) {
                             lbl_8053AD14[i] = lbl_8053AD0C[i];
                             lbl_8053AD0C[i] = 0;
                             lbl_8053AD24[i] = 0;
-                            ((Packet_80301CD0*)p)->code = 10;
                             lbl_8053AD28[i] = 1;
+                            ((Packet_80301CD0*)PACKET_OF(i))->code = 10;
                             fn_803085A4(param_1, i);
-                            s32 limit = lbl_80541618[lbl_8053AD08] - 2;
-                            s32 n = tu80301_packetWords(p, data, i, limit);
-                            for (; n < limit; n++) ((u32*)p)[n + 2] = 0;
-                            tu80301_packetChecksum(p, entries, lbl_80504A18[i]);
+                            tu80301_fillPacket(i);
+                            tu80301_checksum(i);
                         } else {
                             fn_8030801C(param_1, i);
                         }
                     }
                 } else if (lbl_8053AD28[i] == 1) {
-                    ((Packet_80301CD0*)p)->code = 11;
+                    ((Packet_80301CD0*)PACKET_OF(i))->code = 11;
                     fn_803085A4(param_1, i);
-                    s32 limit = lbl_80541618[lbl_8053AD08] - 2;
-                    s32 n = tu80301_packetWords(p, data, i, limit);
-                    for (; n < limit; n++) ((u32*)p)[n + 2] = 0;
-                    tu80301_packetChecksum(p, entries, lbl_80504A18[i]);
+                    tu80301_fillPacket(i);
+                    tu80301_checksum(i);
                 } else {
                     fn_80307B58(param_1, i, 0);
                 }
@@ -1301,7 +1289,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 if (lbl_8053ACD0 && tu80301_isPlayerOn(i)) fn_80306A94((void*)param_1, i);
                 else fn_8030801C(param_1, i);
             }
-            if (tu80301_isPlayerOn(i)) fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, p);
+            if (tu80301_isPlayerOn(i)) fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, PACKET_OF(i));
         } else if (entry->f10c) {
             fn_8030801C(param_1, i);
             if ((*(u32*)(received + 0x60) >> 24) == 2) {
@@ -1311,12 +1299,11 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 entry->f119 = 0;
                 entry->f104 = 0;
                 entry->text[0] = 0;
-                s32 tail = lbl_80504A28[i];
                 do {
                     lbl_80504A18[i]++;
                     if (lbl_80504A18[i] >= 32) lbl_80504A18[i] = 0;
-                    if (lbl_80504A18[i] == tail) break;
-                } while (!entries[lbl_80504A18[i]].f118);
+                    if (lbl_80504A18[i] == lbl_80504A28[i]) break;
+                } while (!MSG_QUEUE_OF(i)[lbl_80504A18[i]].f118);
             } else {
                 entry->f10c--;
                 if (entry->f10c == 0) {
@@ -1325,38 +1312,34 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 }
             }
         } else if (entry->f119 == 1) {
-            ((Packet_80301CD0*)p)->code = 7;
+            ((Packet_80301CD0*)PACKET_OF(i))->code = 7;
             fn_803085A4(param_1, i);
-            s32 n = 0;
-            u8* dst = p;
-            while (n < lbl_80541618[lbl_8053AD08] - 2) {
-                *(u32*)(dst + 8) = buffer[entry->f104++];
+            for (s32 n = 0; n < lbl_80541618[lbl_8053AD08] - 2; n++) {
+                ((u32*)PACKET_OF(i))[n + 2] = MSG_WORDS_OF(i)[entry->f104++];
                 if (entry->f104 >= entry->f100) {
-                    ((Packet_80301CD0*)p)->code = 8;
+                    ((Packet_80301CD0*)PACKET_OF(i))->code = 8;
                     entry->f10c = 60;
                     break;
                 }
-                dst += 4;
-                n++;
             }
-            tu80301_packetChecksum(p, entries, lbl_80504A18[i]);
+            tu80301_checksum(i);
         } else {
-            ((Packet_80301CD0*)p)->code = 6;
+            ((Packet_80301CD0*)PACKET_OF(i))->code = 6;
             fn_803085A4(param_1, i);
-            u8* text;
-            if (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) text = fn_80403328(entry->text);
-            else text = (u8*)lbl_8053AAF8->text->convert(0x3f3f3f3f, entry->text);
+            u16* text;
+            if (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) text = (u16*)fn_80403328(entry->text);
+            else text = (u16*)lbl_8053AAF8->text->convert('????', entry->text);
             for (s32 n = 0; n < entry->f100; n++) {
-                buffer[n] = ((u16*)text)[n * 2 + 1] | ((u32)((u16*)text)[n * 2] << 16);
+                MSG_WORDS_OF(i)[n] = (text[n * 2] << 16) | text[n * 2 + 1];
             }
-            *(u32*)(p + 8) = tu80301_swapWord(entry->f11a);
-            *(u32*)(p + 12) = tu80301_swapWord(entry->f114);
-            tu80301_packetChecksum(p, entries, lbl_80504A18[i]);
+            ((u32*)PACKET_OF(i))[2] = tu80301_swapWord(entry->f11a);
+            ((u32*)PACKET_OF(i))[3] = tu80301_swapWord(entry->f114);
+            tu80301_checksum(i);
             entry->f104 = 0;
             entry->f119 = 1;
         }
         ((u32*)lbl_80506D48)[i] = (((u32*)lbl_80506D48)[i] + 1) & 3;
-        if (lbl_8053AD20[i] == 0) lbl_8053AD04[i] = fn_80309A38(lbl_8053AD30, fn_8030AAF4(i));
+        if (lbl_8053AD20[i] == 0) lbl_8053AD04[i] = fn_80309A38(lbl_8053AD30, fn_8030AAF4(player));
     }
     fn_80304D64(param_1);
 }
@@ -1872,7 +1855,6 @@ extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 
     return fn_803075AC(caller, room, pos, id + 0x400, on ? 1 : 0, 2, target, 0, b ? 1 : 0, 0);
 }
 
-extern u16 lbl_8053AD0C[4];
 extern u8 lbl_8053AD24[4];
 extern u8 lbl_8053AD1C[4];
 extern "C" u16 fn_8037F0CC(s32);
