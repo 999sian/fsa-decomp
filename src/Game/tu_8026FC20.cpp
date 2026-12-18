@@ -3067,6 +3067,8 @@ inline void setOfs30c(char* p, f32 x, f32 y) {
     *v += po->pos;
 }
 #define setBox(p, off, a, b, c, d_) { PlayerOfs* po_ = (PlayerOfs*)(p); ((JGeometry::TBox2<f32>*)((p) + (off)))->set(a, b, c, d_); }
+// Sets the box at `off` to the square that reaches `r` from the player to each side.
+#define setBoxAround(p, off, r) setBox(p, off, po_->pos.x - (r), po_->pos.y - (r), (r) + po_->pos.x, (r) + po_->pos.y)
 extern "C" {
 void* fn_80246D1C(char*, s32);
 u8 fn_8022AF5C(void);
