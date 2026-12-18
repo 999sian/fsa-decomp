@@ -562,17 +562,17 @@ extern "C" s32 fn_8032B3F8(void* this_) {
 }
 
 #pragma opt_propagation reset
-extern "C" u8 fn_8023A51C(s32 idx);
-extern "C" s32 fn_8023DE58(s32 idx);
-extern "C" void* fn_8023A478(s32 idx);
-extern "C" u8 fn_8030C2A8(void* a, void* b);
-extern "C" s32 fn_8023A240(void);
+extern "C" u8 fn_8023A51C(s32 player);       // is the player making an impact (dash into something, heavy blow)?
+extern "C" s32 fn_8023DE58(s32 player);      // the player's room
+extern "C" void* fn_8023A478(s32 player);    // where the player's impact is
+extern "C" u8 fn_8030C2A8(void* camera, void* pos);   // is pos on screen, 14 pixels or more from the edge?
+extern "C" s32 fn_8023A240(void);            // facing of the first player dashing into something, or -1
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F8544(void* table, s32 kind, s32 room, void* pos, s32 flags);
-extern "C" void* ActorPool_GetByHandle(void* table, s32 idx);
+extern "C" s32 fn_801F8544(void* pool, s32 actorId, s32 room, void* pos, s32 spawnParam);   // creates an actor, returns its handle
+extern "C" void* ActorPool_GetByHandle(void* pool, s32 handle);
 extern "C" void detach__5ActorFv(void* this_);
-extern const f32 lbl_80541DB8;
-extern const f32 lbl_80541DBC;
+extern const f32 lbl_80541DB8;   // 6400 (80 units, squared)
+extern const f32 lbl_80541DBC;   // 5
 extern const f32 lbl_80541DC0;
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
 extern void* lbl_8053AB10;
