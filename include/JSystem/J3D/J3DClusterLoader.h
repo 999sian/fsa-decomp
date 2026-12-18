@@ -14,8 +14,6 @@ struct JUTDataBlockHeader {
 };
 
 struct JUTDataFileHeader {  // actual struct name unknown
-    u32 getBlockNum() const { return mBlockNum; }  // fake inline
-
     u32 mMagic;                     // 00
     u32 mType;                      // 04
     u32 mFileSize;                  // 08
