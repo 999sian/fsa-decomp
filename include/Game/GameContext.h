@@ -25,7 +25,9 @@ struct GameContext {
     /* 0x38 */ TuOwnedObject* unk_0x38;
     /* 0x3c */ TuOwnedObject* unk_0x3c;
     /* 0x40 */ TuOwnedObject* unk_0x40;
-    u8 pad_0x44[0x54];
+    u8 pad_0x44[0x3e];
+    /* 0x82 */ u8 activePlayerMask;
+    u8 pad_0x83[0x15];
     /* 0x98 */ JKRHeap* gameHeap;
     /* 0x9c */ JKRHeap* resourceHeap;
     /* 0xa0 */ void* soundState;
