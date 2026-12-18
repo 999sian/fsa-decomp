@@ -873,129 +873,130 @@ extern u8 lbl_8053A188[1];
 extern const f32 lbl_8053FDC8;
 struct NaviRGB { u8 r, g, b; };
 
-extern "C" void fn_8021E8D0(char* p) {
-    s32 idx;
-    s32 x;
-    s32 y;
-    s32 bit;
-    void* e;
+// Initialize the actor from spawn parameters and saved progress, then create its particle emitters.
+extern "C" void fn_8021E8D0(char* actor) {
+    s32 colorIndex;
+    s32 worldIndex;
+    s32 stageIndex;
+    s32 alreadyCollected;
+    void* emitter;
 
-    fn_801D0ED0(p);
-    *(u32*)(p + 0x2a8) = (*(u32*)(p + 0x90) & 0xffff) + 0x12b;
-    idx = (*(u32*)(p + 0x90) >> 0x10) & 7;
-    if (idx > 5) {
-        idx = 5;
-    } else if (idx < 0) {
-        idx = 0;
+    fn_801D0ED0(actor);
+    *(u32*)(actor + 0x2a8) = (*(u32*)(actor + 0x90) & 0xffff) + 0x12b;
+    colorIndex = (*(u32*)(actor + 0x90) >> 0x10) & 7;
+    if (colorIndex > 5) {
+        colorIndex = 5;
+    } else if (colorIndex < 0) {
+        colorIndex = 0;
     }
-    *(u8*)(p + 0x2ac) = idx;
-    if (!((*(u32*)(p + 0x90) >> 0x13) & 1)) {
-        *(u32*)(p + 0x230) |= 0x10000;
+    *(u8*)(actor + 0x2ac) = colorIndex;
+    if (!((*(u32*)(actor + 0x90) >> 0x13) & 1)) {
+        *(u32*)(actor + 0x230) |= 0x10000;
     }
-    *(u8*)(p + 0x2ad) = (*(u32*)(p + 0x90) >> 0x14) & 0x3f;
-    if (*(u8*)(p + 0x2ad) < 1) {
-        *(u8*)(p + 0x2ad) = 1;
+    *(u8*)(actor + 0x2ad) = (*(u32*)(actor + 0x90) >> 0x14) & 0x3f;
+    if (*(u8*)(actor + 0x2ad) < 1) {
+        *(u8*)(actor + 0x2ad) = 1;
     }
-    *(u32*)(p + 0x2b0) = (*(u32*)(p + 0x90) >> 0x1a) & 0x1f;
-    u8* tbl = lbl_80529DEC;
-    s32 st = *(s32*)(tbl + 0x118);
-    if (st == 6 && *(s32*)(tbl + 0x11c) == 0 && (*(u32*)(p + 0x90) >> 31) != 0) {
-        *(u32*)(p + 0x230) |= 0x4000;
-        if (*(u8*)(p + 0x2ac) == 0) {
-            *(u32*)(p + 0x230) |= 0x2000;
+    *(u32*)(actor + 0x2b0) = (*(u32*)(actor + 0x90) >> 0x1a) & 0x1f;
+    u8* hudState = lbl_80529DEC;
+    s32 world = *(s32*)(hudState + 0x118);
+    if (world == 6 && *(s32*)(hudState + 0x11c) == 0 && (*(u32*)(actor + 0x90) >> 31) != 0) {
+        *(u32*)(actor + 0x230) |= 0x4000;
+        if (*(u8*)(actor + 0x2ac) == 0) {
+            *(u32*)(actor + 0x230) |= 0x2000;
         }
-    } else if (st == 6 && *(s32*)(lbl_80529DEC + 0x11c) == 1 && (*(u32*)(p + 0x90) >> 31) != 0) {
-        *(u32*)(p + 0x230) |= 0xa000;
-        *(u32*)(p + 0x230) &= 0xfffeffff;
+    } else if (world == 6 && *(s32*)(lbl_80529DEC + 0x11c) == 1 && (*(u32*)(actor + 0x90) >> 31) != 0) {
+        *(u32*)(actor + 0x230) |= 0xa000;
+        *(u32*)(actor + 0x230) &= 0xfffeffff;
     } else {
-        *(u32*)(p + 0x230) |= 0x2000;
+        *(u32*)(actor + 0x230) |= 0x2000;
     }
-    if ((*(u32*)(p + 0x90) >> 31) != 0 && *(s32*)(lbl_80529DEC + 0x11c) == 0) {
-        switch (*(s32*)(tbl + 0x118)) {
+    if ((*(u32*)(actor + 0x90) >> 31) != 0 && *(s32*)(lbl_80529DEC + 0x11c) == 0) {
+        switch (*(s32*)(hudState + 0x118)) {
         case 1: case 2: case 3: case 4: case 5: case 6:
-            *(u32*)(p + 0x230) |= 0x20000;
-            *(u32*)(p + 0x230) &= 0xfffeffff;
+            *(u32*)(actor + 0x230) |= 0x20000;
+            *(u32*)(actor + 0x230) &= 0xfffeffff;
             break;
         default: break;
         }
     }
-    *(f32*)(p + 0x60) = lbl_8053FD5C;
-    *(f32*)(p + 0x64) = lbl_8053FD5C;
-    *(f32*)(p + 0x68) = lbl_8053FDC8;
-    *(f32*)(p + 0x6c) = lbl_8053FDC8;
-    *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-    *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-    *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-    *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-    *(f32*)(p + 0x80) = lbl_8053FD5C;
-    *(f32*)(p + 0x84) = lbl_8053FD5C;
-    *(f32*)(p + 0x88) = lbl_8053FDC8;
-    *(f32*)(p + 0x8c) = lbl_8053FDC8;
-    *(u32*)(p + 0xb0) = 0;
-    *(u32*)(p + 0x98) = 2;
-    *(u32*)(p + 0x230) |= 0x380;
-    *(u32*)(p + 0x108) = 1000;
-    *(u32*)(p + 0x244) = *(u32*)(p + 0x108);
-    *(u8*)(p + 0x194) = 1;
-    if (*(u32*)(p + 0x230) & 0x20000) {
-        *(f32*)(p + 0x14) = lbl_8053FDA0;
+    *(f32*)(actor + 0x60) = lbl_8053FD5C;
+    *(f32*)(actor + 0x64) = lbl_8053FD5C;
+    *(f32*)(actor + 0x68) = lbl_8053FDC8;
+    *(f32*)(actor + 0x6c) = lbl_8053FDC8;
+    *(f32*)(actor + 0x70) = *(f32*)(actor + 0x60);
+    *(f32*)(actor + 0x74) = *(f32*)(actor + 0x64);
+    *(f32*)(actor + 0x78) = *(f32*)(actor + 0x68);
+    *(f32*)(actor + 0x7c) = *(f32*)(actor + 0x6c);
+    *(f32*)(actor + 0x80) = lbl_8053FD5C;
+    *(f32*)(actor + 0x84) = lbl_8053FD5C;
+    *(f32*)(actor + 0x88) = lbl_8053FDC8;
+    *(f32*)(actor + 0x8c) = lbl_8053FDC8;
+    *(u32*)(actor + 0xb0) = 0;
+    *(u32*)(actor + 0x98) = 2;
+    *(u32*)(actor + 0x230) |= 0x380;
+    *(u32*)(actor + 0x108) = 1000;
+    *(u32*)(actor + 0x244) = *(u32*)(actor + 0x108);
+    *(u8*)(actor + 0x194) = 1;
+    if (*(u32*)(actor + 0x230) & 0x20000) {
+        *(f32*)(actor + 0x14) = lbl_8053FDA0;
     }
-    *(f32*)(p + 0x2c8) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x2cc) = *(f32*)(p + 0x10);
-    if (*(u32*)(p + 0x230) & 0x20000) {
-        *(u32*)(p + 0x248) = 0;
+    *(f32*)(actor + 0x2c8) = *(f32*)(actor + 0xc);
+    *(f32*)(actor + 0x2cc) = *(f32*)(actor + 0x10);
+    if (*(u32*)(actor + 0x230) & 0x20000) {
+        *(u32*)(actor + 0x248) = 0;
     } else {
-        *(u32*)(p + 0x248) = 3;
+        *(u32*)(actor + 0x248) = 3;
     }
-    *(void**)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = -1;
-    *(f32*)(p + 0x254) = lbl_8053FD58;
-    *(f32*)(p + 0x258) = lbl_8053FD58;
-    fn_801D2608(p + 0x270, lbl_8053A188, 1);
-    fn_801D22DC(p + 0x270, 0, 2, 0);
-    fn_801D1D60(p + 0x270);
-    if (*(u32*)(p + 0x230) & 0x4000) {
-        GrowableArray_PushBack(fn_8021F064(), *(void**)(p + 0x198));
+    *(void**)(actor + 0x24c) = 0;
+    *(s32*)(actor + 0x250) = -1;
+    *(f32*)(actor + 0x254) = lbl_8053FD58;
+    *(f32*)(actor + 0x258) = lbl_8053FD58;
+    fn_801D2608(actor + 0x270, lbl_8053A188, 1);
+    fn_801D22DC(actor + 0x270, 0, 2, 0);
+    fn_801D1D60(actor + 0x270);
+    if (*(u32*)(actor + 0x230) & 0x4000) {
+        GrowableArray_PushBack(fn_8021F064(), *(void**)(actor + 0x198));
     }
     if (((u8*)fn_802D6A9C())[0x131f9] == 2) {
-        detach__5ActorFv(p);
-    } else if (*(u32*)(p + 0x230) & 0x20000) {
-        x = *(s32*)(tbl + 0x118);
-        y = *(s32*)(lbl_80529DEC + 0x11c);
-        if (x < 0 || x > 7) {
-            bit = 0;
-        } else if (y < 0 || y > 3) {
-            bit = 0;
+        detach__5ActorFv(actor);
+    } else if (*(u32*)(actor + 0x230) & 0x20000) {
+        worldIndex = *(s32*)(hudState + 0x118);
+        stageIndex = *(s32*)(lbl_80529DEC + 0x11c);
+        if (worldIndex < 0 || worldIndex > 7) {
+            alreadyCollected = 0;
+        } else if (stageIndex < 0 || stageIndex > 3) {
+            alreadyCollected = 0;
         } else {
-            u8* saves = lbl_8050EC80;
-            u32 mask = 1u << (y + x * 4);
-            s32 slot = *(s32*)(saves + 0x10);
-            bit = mask & *(u32*)(saves + 0x28 + 0xc8 * slot);
-            bit = bit != 0;
+            u8* saveData = lbl_8050EC80;
+            u32 mask = 1u << (stageIndex + worldIndex * 4);
+            s32 saveSlot = *(s32*)(saveData + 0x10);
+            alreadyCollected = mask & *(u32*)(saveData + 0x28 + 0xc8 * saveSlot);
+            alreadyCollected = alreadyCollected != 0;
         }
-        if (bit != 0) {
-            detach__5ActorFv(p);
+        if (alreadyCollected != 0) {
+            detach__5ActorFv(actor);
         } else {
-            s32 state = *(s32*)(p + 0x248);
-            s32 f = 0;
-            s32 room = *(s32*)(p + 4);
+            s32 state = *(s32*)(actor + 0x248);
+            s32 snapToGround = 0;
+            s32 room = *(s32*)(actor + 4);
             switch (state) {
-            case 9: f = 1; break;
+            case 9: snapToGround = 1; break;
             }
-            e = SpawnParticleEffect(room, p + 0xc, 0x32c, 0, -1, 0, 0, f, lbl_8053FD5C);
-            *(void**)(p + 0x2d0) = e;
-            f = 0;
-            state = *(s32*)(p + 0x248);
-            room = *(s32*)(p + 4);
+            emitter = SpawnParticleEffect(room, actor + 0xc, 0x32c, 0, -1, 0, 0, snapToGround, lbl_8053FD5C);
+            *(void**)(actor + 0x2d0) = emitter;
+            snapToGround = 0;
+            state = *(s32*)(actor + 0x248);
+            room = *(s32*)(actor + 4);
             switch (state) {
-            case 9: f = 1; break;
+            case 9: snapToGround = 1; break;
             }
-            e = SpawnParticleEffect(room, p + 0xc, 0x184, 0, -1, 0, 0, f, lbl_8053FD5C);
-            *(void**)(p + 0x2d4) = e;
-            e = *(void**)(p + 0x2d0);
-            if (e != 0) {
-                int i = *(u8*)(p + 0x2ac) * 3;
-                ((JPABaseEmitter*)e)->setGlobalEnvColor(lbl_8046A7AC[i], lbl_8046A7AC[i + 1], lbl_8046A7AC[i + 2]);
+            emitter = SpawnParticleEffect(room, actor + 0xc, 0x184, 0, -1, 0, 0, snapToGround, lbl_8053FD5C);
+            *(void**)(actor + 0x2d4) = emitter;
+            emitter = *(void**)(actor + 0x2d0);
+            if (emitter != 0) {
+                int colorOffset = *(u8*)(actor + 0x2ac) * 3;
+                ((JPABaseEmitter*)emitter)->setGlobalEnvColor(lbl_8046A7AC[colorOffset], lbl_8046A7AC[colorOffset + 1], lbl_8046A7AC[colorOffset + 2]);
             }
         }
     }
