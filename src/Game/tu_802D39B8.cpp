@@ -121,6 +121,9 @@ struct RoomTileState {
     u8 pad31D8[7];
     u8 values31DF[16];
 };
+static inline RoomTileState* roomTileState(char* p) {
+    return (RoomTileState*)(p + 0x10000);
+}
 static inline int roomTileUp(s32 i) {
     return (i & 0x100) != ((i - 0x10) & 0x100) ? i - 0x110 : i - 0x10;
 }
@@ -653,19 +656,16 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     s32 m;
     s32 n;
     s32 skip;
-    u64 flags;
-    Vec pos;
+    RoomTileState* state;
     RoomArrays* ra = roomArrays();
-    if (room < 8) {
-        flags = ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][0];
-    } else {
-        flags = ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][room - 7];
-    }
+    u64 flags = room < 8 ? ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][0]
+                         : ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][room - 7];
     bit = 1;
-    *(u16*)((char*)((u32)(p + 0x10000) + room * 2) + 0x31B8) = 0;
+    state = (RoomTileState*)(p + 0x10000);
+    state->flags31B8[room] = 0;
     m = 0;
     n = 0;
-    *(u8*)((char*)((u32)(p + 0x10000) + room) + 0x31DF) = 0;
+    state->values31DF[room] = 0;
     if (room < 8) {
         for (i = 0; i < 0x800; i++) {
             t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
@@ -792,18 +792,16 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 s32 other;
                 roomValueColumn(m)[(room - 7) * 64] = i;
                 if (t == 0x26) {
-                    s32 nb = i - 0x10;
-                    if ((i & 0x100) != (nb & 0x100)) {
+                    if ((i & 0x100) != ((i - 0x10) & 0x100)) {
                         other = i - 0x110;
                     } else {
-                        other = nb;
+                        other = i - 0x10;
                     }
                 } else if (t == 0x27) {
-                    s32 nb = i + 0x10;
-                    if ((i & 0x100) != (nb & 0x100)) {
+                    if ((i & 0x100) != ((i + 0x10) & 0x100)) {
                         other = i + 0x110;
                     } else {
-                        other = nb;
+                        other = i + 0x10;
                     }
                 } else if (t == 0x36) {
                     if ((i & 0xf) == 0) {
@@ -812,11 +810,10 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                         other = i - 1;
                     }
                 } else {
-                    s32 nb = i + 1;
-                    if ((nb & 0xf) == 0) {
+                    if (((i + 1) & 0xf) == 0) {
                         other = i + 0xf1;
                     } else {
-                        other = nb;
+                        other = i + 1;
                     }
                 }
                 (roomValueColumn(m) + 1)[(room - 7) * 64] = other;
