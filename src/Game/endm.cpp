@@ -51,91 +51,92 @@ extern "C" u8 fn_802E948C(char* p, f32 target, s32 frames) {
     return 1;
 }
 
-extern "C" void fn_802E94F4(char* p) {
-    JGeometry::TVec3<f32> vel;
-    JGeometry::TBox2<f32> bounds;
-    JGeometry::TVec2<f32> pos;
-    JGeometry::TVec2<f32> tmp;
-    f32 tx;
-    f32 ty;
-    ty = *(f32*)(p + 0x248);
-    tx = *(f32*)(p + 0x244);
-    if (*(u8*)(p + 0x298)) {
-        *(f32*)(p + 0x250) = tx;
-        *(f32*)(p + 0x254) = ty;
+// Follows the target, clamps the camera to its bounds, and advances the zoom.
+extern "C" void fn_802E94F4(char* camera) {
+    JGeometry::TVec3<f32> followVelocity;
+    JGeometry::TBox2<f32> viewBounds;
+    JGeometry::TVec2<f32> viewCenter;
+    JGeometry::TVec2<f32> centerCopy;
+    f32 targetX;
+    f32 targetY;
+    targetY = *(f32*)(camera + 0x248);
+    targetX = *(f32*)(camera + 0x244);
+    if (*(u8*)(camera + 0x298)) {
+        *(f32*)(camera + 0x250) = targetX;
+        *(f32*)(camera + 0x254) = targetY;
     } else {
-        vel = *(JGeometry::TVec3<f32>*)(*(char**)(p + 0x240) + 0x3c);
-        f32 dx = *(f32*)(p + 0x250) - tx;
-        f32 dy = *(f32*)(p + 0x254) - ty;
-        f32 dx2 = dx * dx;
-        f32 dy2 = dy * dy;
-        f32 dist = JGeometry::TUtil<f32>::sqrt(dx2 + dy2);
-        f32 speed = PSVECMag((Vec*)&vel);
-        if (dist <= 1.5f * speed) {
-            *(f32*)(p + 0x250) = tx;
-            *(f32*)(p + 0x254) = ty;
-            *(u8*)(p + 0x298) = 1;
-        } else if (dist <= 2.0f * speed) {
-            *(f32*)(p + 0x250) += (*(f32*)(p + 0x244) - *(f32*)(p + 0x250)) * 0.5f;
-            *(f32*)(p + 0x254) += (*(f32*)(p + 0x248) - *(f32*)(p + 0x254)) * 0.5f;
-        } else if (0.1f * dist < 2.5f) {
-            f32 cx, cy;
-            *(f32*)(p + 0x250) = (*(f32*)(p + 0x244) - (cx = *(f32*)(p + 0x250))) * 0.1f + cx;
-            *(f32*)(p + 0x254) = (*(f32*)(p + 0x248) - (cy = *(f32*)(p + 0x254))) * 0.1f + cy;
+        followVelocity = *(JGeometry::TVec3<f32>*)(*(char**)(camera + 0x240) + 0x3c);
+        f32 deltaX = *(f32*)(camera + 0x250) - targetX;
+        f32 deltaY = *(f32*)(camera + 0x254) - targetY;
+        f32 deltaXSquared = deltaX * deltaX;
+        f32 deltaYSquared = deltaY * deltaY;
+        f32 distance = JGeometry::TUtil<f32>::sqrt(deltaXSquared + deltaYSquared);
+        f32 speed = PSVECMag((Vec*)&followVelocity);
+        if (distance <= 1.5f * speed) {
+            *(f32*)(camera + 0x250) = targetX;
+            *(f32*)(camera + 0x254) = targetY;
+            *(u8*)(camera + 0x298) = 1;
+        } else if (distance <= 2.0f * speed) {
+            *(f32*)(camera + 0x250) += (*(f32*)(camera + 0x244) - *(f32*)(camera + 0x250)) * 0.5f;
+            *(f32*)(camera + 0x254) += (*(f32*)(camera + 0x248) - *(f32*)(camera + 0x254)) * 0.5f;
+        } else if (0.1f * distance < 2.5f) {
+            f32 previousX, previousY;
+            *(f32*)(camera + 0x250) = (*(f32*)(camera + 0x244) - (previousX = *(f32*)(camera + 0x250))) * 0.1f + previousX;
+            *(f32*)(camera + 0x254) = (*(f32*)(camera + 0x248) - (previousY = *(f32*)(camera + 0x254))) * 0.1f + previousY;
         } else {
-            f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x248) - *(f32*)(p + 0x254), *(f32*)(p + 0x244) - *(f32*)(p + 0x250));
-            f32 scale = 10430.4f;
-            s16 idx = (s16)(ang * scale);
-            *(f32*)(p + 0x250) = 2.5f * JMACosShort(idx) + *(f32*)(p + 0x250);
-            *(f32*)(p + 0x254) = 2.5f * JMASinShort(idx) + *(f32*)(p + 0x254);
+            f32 angleRadians = JMath::atanTable_.atan2_(*(f32*)(camera + 0x248) - *(f32*)(camera + 0x254), *(f32*)(camera + 0x244) - *(f32*)(camera + 0x250));
+            f32 angleScale = 10430.4f;
+            s16 heading = (s16)(angleRadians * angleScale);
+            *(f32*)(camera + 0x250) = 2.5f * JMACosShort(heading) + *(f32*)(camera + 0x250);
+            *(f32*)(camera + 0x254) = 2.5f * JMASinShort(heading) + *(f32*)(camera + 0x254);
         }
     }
     {
-        f32* dummy = &tmp.x;
-        f32 y0;
-        f32 x0;
-        x0 = *(f32*)(p + 0x250);
-        y0 = *(f32*)(p + 0x254);
-        JGeometry::TVec2<f32> off(0.0f, -30.0f);
-        tmp.x = x0;
-        tmp.y = y0;
-        pos.x = x0 + off.x;
-        f64 d = pos.x;
-        f32 px = (f32)d;
-        pos.y = y0 + off.y;
-        bounds = *(JGeometry::TBox2<f32>*)(*(char**)(lbl_8053AB10 + 0x24) + 0x164);
-        tmp.x = pos.x;
-        tmp.y = pos.y;
+        f32* centerCopyX = &centerCopy.x;
+        f32 followY;
+        f32 followX;
+        followX = *(f32*)(camera + 0x250);
+        followY = *(f32*)(camera + 0x254);
+        JGeometry::TVec2<f32> centerOffset(0.0f, -30.0f);
+        centerCopy.x = followX;
+        centerCopy.y = followY;
+        viewCenter.x = followX + centerOffset.x;
+        f64 centerXDouble = viewCenter.x;
+        f32 centerX = (f32)centerXDouble;
+        viewCenter.y = followY + centerOffset.y;
+        viewBounds = *(JGeometry::TBox2<f32>*)(*(char**)(lbl_8053AB10 + 0x24) + 0x164);
+        centerCopy.x = viewCenter.x;
+        centerCopy.y = viewCenter.y;
         f32 half = 0.5f;
-        f32 w = bounds.f.x - bounds.i.x;
-        f32 hw = w * half;
-        f32 h = bounds.f.y - bounds.i.y;
-        f32 hh = h * half;
-        f32 hh2 = h * half;
-        if (px + hw >= *(f32*)(p + 0x268)) {
-            pos.x = *(f32*)(p + 0x268) - hw;
-        } else if (px - hw <= *(f32*)(p + 0x260)) {
-            pos.x = *(f32*)(p + 0x260) + hw;
+        f32 viewWidth = viewBounds.f.x - viewBounds.i.x;
+        f32 halfWidth = viewWidth * half;
+        f32 viewHeight = viewBounds.f.y - viewBounds.i.y;
+        f32 halfHeight = viewHeight * half;
+        f32 maxYHalfHeight = viewHeight * half;
+        if (centerX + halfWidth >= *(f32*)(camera + 0x268)) {
+            viewCenter.x = *(f32*)(camera + 0x268) - halfWidth;
+        } else if (centerX - halfWidth <= *(f32*)(camera + 0x260)) {
+            viewCenter.x = *(f32*)(camera + 0x260) + halfWidth;
         }
-        if (pos.y + hh >= *(f32*)(p + 0x26c)) {
-            pos.y = *(f32*)(p + 0x26c) - hh2;
-        } else if (pos.y - h * half <= *(f32*)(p + 0x264)) {
-            pos.y = *(f32*)(p + 0x264) + h * half;
+        if (viewCenter.y + halfHeight >= *(f32*)(camera + 0x26c)) {
+            viewCenter.y = *(f32*)(camera + 0x26c) - maxYHalfHeight;
+        } else if (viewCenter.y - viewHeight * half <= *(f32*)(camera + 0x264)) {
+            viewCenter.y = *(f32*)(camera + 0x264) + viewHeight * half;
         }
     }
-    if (*(f32*)(p + 0x270) != *(f32*)(p + 0x274)) {
-        *(f32*)(p + 0x270) = *(f32*)(p + 0x270) + *(f32*)(p + 0x278);
-        if (*(f32*)(p + 0x278) < 0.0f) {
-            if (*(f32*)(p + 0x270) < *(f32*)(p + 0x274)) {
-                *(f32*)(p + 0x270) = *(f32*)(p + 0x274);
+    if (*(f32*)(camera + 0x270) != *(f32*)(camera + 0x274)) {
+        *(f32*)(camera + 0x270) = *(f32*)(camera + 0x270) + *(f32*)(camera + 0x278);
+        if (*(f32*)(camera + 0x278) < 0.0f) {
+            if (*(f32*)(camera + 0x270) < *(f32*)(camera + 0x274)) {
+                *(f32*)(camera + 0x270) = *(f32*)(camera + 0x274);
             }
         } else {
-            if (*(f32*)(p + 0x270) > *(f32*)(p + 0x274)) {
-                *(f32*)(p + 0x270) = *(f32*)(p + 0x274);
+            if (*(f32*)(camera + 0x270) > *(f32*)(camera + 0x274)) {
+                *(f32*)(camera + 0x270) = *(f32*)(camera + 0x274);
             }
         }
     }
-    fn_8030C7C4(*(void**)(lbl_8053AB10 + 0x24), &pos.x, (f32)(s32)*(f32*)(p + 0x270));
+    fn_8030C7C4(*(void**)(lbl_8053AB10 + 0x24), &viewCenter.x, (f32)(s32)*(f32*)(camera + 0x270));
 }
 
 extern "C" void* fn_802D6A9C(void);
@@ -393,9 +394,9 @@ extern "C" void fn_802E9B6C(char* p) {
             oldA=*(u32*)(p+0x280); oldB=*(u32*)(p+0x284);
             rec=(char*)fn_802D6A9C();
             *(u32*)(rec+4)=oldB; *(u32*)(rec+8)=oldA;
+            s32 count;
             s32 offset;
             s32 i;
-            s32 count;
             count=*(s32*)(GetActorPool()+0x1008);
             for (i=0,offset=0;i<count;offset+=4,++i) {
                 *(char**)(p+0x240)=*(char**)(GetActorPool()+8+offset);
