@@ -245,7 +245,10 @@ struct MenuPanes {
 	u8 pad34c[0x350 - 0x34c];
 	s32 state; // 0x350
 	u8 pad354[0x38c - 0x354];
-	u32 buttons; // 0x38c
+	union {
+		u32 buttons;
+		u32 availableStages; // 0x38c, bit world * 4 + stage
+	};
 	u8 pad390[0x394 - 0x390];
 	f32 cursorX; // 0x394
 	f32 cursorY; // 0x398
@@ -2835,6 +2838,7 @@ static inline void menuCopyColor(u8* dst, const JUtility::TColor& color) {
 static inline J2DPane* menuSearch(J2DPane* screen, u64 tag) { return screen->search(tag); }
 static inline f32 menuBoundsX(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 0); }
 static inline f32 menuBoundsY(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 4); }
+#pragma opt_lifetimes off
 extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	const char* base = (const char*)&lbl_8048C1F8;
 	u8* g;
@@ -2847,7 +2851,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	const u64* tags;
 	const u64* pairs;
 	s32 n;
-	s32 k;
+	int k;
 	s32 prev;
 	f32 y;
 
@@ -2950,7 +2954,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	{
 		const s32* ids;
 		u8* p = self;
-		ids = (const s32*)base;
+		ids = (const s32*)&lbl_8048C1F8;
 		for (s32 i = 0; i < 8; i++, ids++, p += 0x1e) {
 			FormatMessageAndMeasure(p + 0x474, *ids, 0, 0, 0);
 		}
@@ -2987,9 +2991,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 
 	{
-		u8* q;
-		const u64* row;
 		u8* p = self;
+		const u64* row;
+		u8* q;
 		for (n = 0; n < 8; n++, p += 0x14, rows += 3) {
 			q = p;
 			row = rows;
@@ -3000,8 +3004,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		}
 	}
 	{
-		u8* p = self;
 		const u64* row = (const u64*)(base + 0x520);
+		u8* p = self;
 		for (s32 i = 0; i < 0xf; i++, p += 4, row++) {
 			*(PaneRef**)(p + 0x278) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0x278), menuSearch(*(J2DPane**)(self + 0x10), *row));
@@ -3037,7 +3041,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	{
 		u8* p = self;
 		const u64* row = pairs;
-		for (s32 i = 0; i < 0x20; i++, p += 4, row += 2) {
+		for (s32 i = 0; i < 0x20; i++, row += 2, p += 4) {
 			*(PaneRef**)(p + 0x128) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0x128), menuSearch(*(J2DPane**)(self + 0x10), row[0]));
 			if (i != 2 && i != 6 && i != 0xa && i != 0xe && i != 0x12 && i != 0x16 && i != 0x1a && i != 0x1d) {
@@ -3287,10 +3291,10 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	self[0x658] = k;
 
 	if (g[0x23f] == 0) {
-		s32 j;
-		s32 i;
-		u8 found = 0;
 		s32 bit;
+		u8 found = 0;
+		s32 i;
+		s32 j;
 		for (i = 0; i < 8; i++, k += 4) {
 			bit = k;
 			for (j = 0; j < 4; j++, bit++) {
@@ -3452,7 +3456,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(s32*)(g2 + 0x1c0) = (*(JKRHeap**)(g + 8))->getTotalFreeSize();
 	return self;
 }
-
+#pragma opt_lifetimes reset
 
 struct T5B10 {
 	u8 pad[0x10];
