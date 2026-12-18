@@ -742,7 +742,9 @@ extern "C" void fn_8021DFAC(char* this_, s32 state) {
 }
 
 #pragma opt_deadcode off
-extern "C" void fn_8021E4F8(char* p) {
+// Update the fairy's spiral around her home position or the selected player.
+extern "C" void fn_8021E4F8(char* actor) {
+    NaviActor* navi = (NaviActor*)actor;
     struct Local {
         static inline void approach(f32& value, f32 target, f32 frames) {
             if (frames < *(f32*)__float_epsilon) {
@@ -751,10 +753,10 @@ extern "C" void fn_8021E4F8(char* p) {
                 value += (1.0f / frames) * (target - value);
             }
         }
-        static inline s16 orbitAngle(char* p, f32 len) {
+        static inline s16 orbitAngle(NaviActor* navi, f32 len) {
             s16 ang = 0x622;
             if (len > lbl_8053FDB8) {
-                s16 v = (lbl_8053FD5C / len) * (lbl_8053FDBC * *(f32*)(p + 0x2bc));
+                s16 v = (lbl_8053FD5C / len) * (lbl_8053FDBC * navi->mOrbitRadius);
                 if (v > 0x622) {
                     v = 0x622;
                 } else if (v < 0x200) {
@@ -762,102 +764,102 @@ extern "C" void fn_8021E4F8(char* p) {
                 }
                 ang = v;
             }
-            if (*(s32*)(p + 0x248) == 7) {
+            if (navi->mState == NAVI_STATE_DISAPPEAR) {
                 ang = -ang;
             }
             return ang;
         }
     };
 
-    switch (*(s32*)(p + 0x248)) {
-    case 4:
-        Local::approach(*(f32*)(p + 0x2bc), lbl_8053FDA0, (f32)(0x78 - *(s32*)(p + 0x24c)));
+    switch (navi->mState) {
+    case NAVI_STATE_APPEAR:
+        Local::approach(navi->mOrbitRadius, lbl_8053FDA0, (f32)(0x78 - navi->mStateTimer));
         break;
-    case 7:
-        Local::approach(*(f32*)(p + 0x2bc), 1.0f, (f32)(0x78 - *(s32*)(p + 0x24c)));
+    case NAVI_STATE_DISAPPEAR:
+        Local::approach(navi->mOrbitRadius, 1.0f, (f32)(0x78 - navi->mStateTimer));
         break;
     }
 
-    f32 tgt[2];
+    f32 target[2];
     f32 d[2];
     f32* dp = d;
-    dp[0] = *(f32*)(p + 0x2c0);
-    dp[1] = *(f32*)(p + 0x2c4);
-    f32 dx = dp[0] - *(f32*)(p + 0x2c8);
-    f32 dz = dp[1] - *(f32*)(p + 0x2cc);
+    dp[0] = navi->mOrbitX;
+    dp[1] = navi->mOrbitY;
+    f32 dx = dp[0] - navi->mCenterX;
+    f32 dy = dp[1] - navi->mCenterY;
     dp[0] = dx;
-    dp[1] = dz;
-    if (!(dx * dx + dz * dz <= lbl_8053FDA4 * *(f32*)__float_epsilon)) {
-        f32 inv = navi_invsqrt(dx * dx + dz * dz);
+    dp[1] = dy;
+    if (!(dx * dx + dy * dy <= lbl_8053FDA4 * *(f32*)__float_epsilon)) {
+        f32 inv = navi_invsqrt(dx * dx + dy * dy);
         dx *= inv;
-        dz *= inv;
+        dy *= inv;
     }
-    dx *= *(f32*)(p + 0x2bc);
-    dz *= *(f32*)(p + 0x2bc);
+    dx *= navi->mOrbitRadius;
+    dy *= navi->mOrbitRadius;
 
-    s32 idx = *(s32*)(p + 0x2b4);
-    u8 flag = 0;
-    if (idx >= 0 && (*(u32*)(p + 0x230) & 0x30000)) {
-        flag = 1;
+    s32 playerIndex = navi->mPlayer;
+    u8 orbitPlayer = 0;
+    if (playerIndex >= 0 && (navi->mFlags & (NAVI_FLAG_NEAR_PLAYER | NAVI_FLAG_OPENING))) {
+        orbitPlayer = 1;
     }
-    f32 tx;
-    f32 tz;
-    if (flag) {
-        f32* q = (f32*)GetPlayerPosition(idx);
-        tx = q[0];
-        tz = q[1];
+    f32 centerX;
+    f32 centerY;
+    if (orbitPlayer) {
+        f32* playerPosition = (f32*)GetPlayerPosition(playerIndex);
+        centerX = playerPosition[0];
+        centerY = playerPosition[1];
     } else {
-        tx = *(f32*)(p + 0x24);
-        tz = *(f32*)(p + 0x28);
+        centerX = navi->mHomePos.x;
+        centerY = navi->mHomePos.y;
     }
-    fn_801CD8E4(p + 0x2c8, tx, lbl_8053FD5C, lbl_8053FD58);
-    fn_801CD8E4(p + 0x2cc, tz, lbl_8053FD5C, lbl_8053FD58);
+    fn_801CD8E4(&navi->mCenterX, centerX, lbl_8053FD5C, lbl_8053FD58);
+    fn_801CD8E4(&navi->mCenterY, centerY, lbl_8053FD5C, lbl_8053FD58);
 
     f32 next[2];
     f32* np = next;
-    np[0] = *(f32*)(p + 0x2c8);
-    np[1] = *(f32*)(p + 0x2cc);
+    np[0] = navi->mCenterX;
+    np[1] = navi->mCenterY;
     np[0] += dx;
-    np[1] += dz;
-    tgt[0] = np[0];
-    tgt[1] = np[1];
+    np[1] += dy;
+    target[0] = np[0];
+    target[1] = np[1];
 
-    if (*(s32*)(p + 0x248) == 7) {
-        u8 flag2 = 0;
-        if (*(s32*)(p + 0x2b4) >= 0 && (*(u32*)(p + 0x230) & 0x30000)) {
-            flag2 = 1;
+    if (navi->mState == NAVI_STATE_DISAPPEAR) {
+        u8 orbitPlayer = 0;
+        if (navi->mPlayer >= 0 && (navi->mFlags & (NAVI_FLAG_NEAR_PLAYER | NAVI_FLAG_OPENING))) {
+            orbitPlayer = 1;
         }
-        if (flag2) {
-            fn_801CD754(p + 0x2c0, lbl_8053FDB0, lbl_8053FD5C, tgt, lbl_8053FDB4);
+        if (orbitPlayer) {
+            fn_801CD754(&navi->mOrbitX, lbl_8053FDB0, lbl_8053FD5C, target, lbl_8053FDB4);
             goto moved;
         }
     }
-    *(f32*)(p + 0x2c0) = tgt[0];
-    *(f32*)(p + 0x2c4) = tgt[1];
+    navi->mOrbitX = target[0];
+    navi->mOrbitY = target[1];
 
 moved:
     f32 diff[2];
     f32* fp = diff;
-    fp[0] = *(f32*)(p + 0x2c0);
-    fp[1] = *(f32*)(p + 0x2c4);
-    fp[0] -= *(f32*)(p + 0x2c8);
-    fp[1] -= *(f32*)(p + 0x2cc);
-    f32 yy = fp[1];
-    s16 ang = Local::orbitAngle(p, navi_sqrt(yy * yy + fp[0] * fp[0]));
-    f32 cs;
-    f32 sn;
-    sn = JMath::sincosTable_.mTable[(u16)-ang >> 5].first;
-    cs = JMath::sincosTable_.mTable[(u16)-ang >> 5].second;
+    fp[0] = navi->mOrbitX;
+    fp[1] = navi->mOrbitY;
+    fp[0] -= navi->mCenterX;
+    fp[1] -= navi->mCenterY;
+    f32 offsetY = fp[1];
+    s16 ang = Local::orbitAngle(navi, navi_sqrt(offsetY * offsetY + fp[0] * fp[0]));
+    f32 cosAngle;
+    f32 sinAngle;
+    sinAngle = JMath::sincosTable_.mTable[(u16)-ang >> 5].first;
+    cosAngle = JMath::sincosTable_.mTable[(u16)-ang >> 5].second;
     f32 out[2];
     f32* op = out;
-    f32 rx = fp[0] * cs - yy * sn;
-    f32 ry = fp[0] * sn + yy * cs;
-    op[0] = *(f32*)(p + 0x2c8);
-    op[1] = *(f32*)(p + 0x2cc);
-    op[0] += rx;
-    op[1] += ry;
-    *(f32*)(p + 0x2c0) = op[0];
-    *(f32*)(p + 0x2c4) = op[1];
+    f32 rotatedX = fp[0] * cosAngle - offsetY * sinAngle;
+    f32 rotatedY = fp[0] * sinAngle + offsetY * cosAngle;
+    op[0] = navi->mCenterX;
+    op[1] = navi->mCenterY;
+    op[0] += rotatedX;
+    op[1] += rotatedY;
+    navi->mOrbitX = op[0];
+    navi->mOrbitY = op[1];
 }
 #pragma opt_deadcode reset
 extern "C" void fn_801D0ED0(char* p);
