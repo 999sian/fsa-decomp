@@ -959,7 +959,15 @@ static inline u8 houseIsClearBox(char* self) {
     x1 += *(f32*)(self + 0xc);
     y0 += *(f32*)(self + 0x10);
     y1 += *(f32*)(self + 0x10);
-    return houseIsClearIn(self, x0, y0, x1, y1);
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8022D75C(i) == 1) {
+            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
+                fn_8023DE58(i) == HouseRoom(self)) {
+                return 0;
+            }
+        }
+    }
+    return 1;
 }
 
 static inline void houseStopEmitter(char* slot) {
