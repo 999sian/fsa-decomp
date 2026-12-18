@@ -118,45 +118,45 @@ extern "C" void* fn_802EFB9C(Foev* this_, short how) {
     return this_;
 }
 
-// LTEV update (vtable slot 3)
-extern "C" void fn_802EF80C(Foev* f) {
-    switch (f->state) {
-    case 0:
-        f->level -= 4;
-        f->stepColor();
-        if (f->level <= f->target) {
-            f->finish();
+// Advances the light and fog transition and applies the current level and color.
+extern "C" void fn_802EF80C(Foev* controller) {
+    switch (controller->state) {
+    case LTEV_LOWER_LEVEL:
+        controller->level -= 4;
+        controller->stepColor();
+        if (controller->level <= controller->target) {
+            controller->finish();
         }
-        f->apply();
+        controller->apply();
         return;
-    case 1:
-        f->level += 4;
-        f->stepColor();
-        if (f->level >= f->target) {
-            f->finish();
+    case LTEV_RAISE_LEVEL:
+        controller->level += 4;
+        controller->stepColor();
+        if (controller->level >= controller->target) {
+            controller->finish();
         }
-        f->apply();
+        controller->apply();
         return;
-    case 2:
-        f->level += 4;
-        if (f->level >= f->target) {
-            f->level = f->target;
-            f->state = 4;
-            if (f->m244 == 0x10 && !fn_802D800C(fn_802D6A9C(), f->m240)) {
+    case LTEV_RAISE_LEVEL_ONLY:
+        controller->level += 4;
+        if (controller->level >= controller->target) {
+            controller->level = controller->target;
+            controller->state = LTEV_HOLD_LIGHT;
+            if (controller->m244 == LTEV_VISIBILITY_PRESET && !fn_802D800C(fn_802D6A9C(), controller->m240)) {
                 fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
             }
         }
-        f->apply();
+        controller->apply();
         return;
     case 3:
     default:
-        f->apply();
+        controller->apply();
         return;
-    case 5:
-        if ((f->m90 >> 27) == 0 || ((FoevVis*)f)->isVisible()) {
-            f->state = 2;
+    case LTEV_WAIT_FOR_VISIBILITY:
+        if ((controller->m90 >> 27) == 0 || ((FoevVis*)controller)->isVisible()) {
+            controller->state = LTEV_RAISE_LEVEL_ONLY;
         }
-        f->apply();
+        controller->apply();
         return;
     }
 }
