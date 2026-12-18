@@ -258,63 +258,59 @@ static inline int Tu802F93F4_c5(int v) {
     return r;
 }
 
-extern "C" void fn_802F5040(f32* __restrict pos, u8* ent, f32* out) {
-    f32 t;
-    s32 a;
-    s32 b;
-    s32 i;
-    s32 small;
-    bool zpos;
-    Mtx m;
-    f32 s;
-    u32 c;
+// Set up the sprite transform and GX draw state, and return the drawing origin.
+extern "C" void fn_802F5040(f32* __restrict position, u8* drawParams, f32* origin) {
+    SpriteDrawParam* params = (SpriteDrawParam*)drawParams;
+    f32 depthOffset;
+    Mtx modelMatrix;
+    f32 depthScale;
 
-    if(ent) t = SpriteDepthOffset802F(pos, ent);
-    else t = lbl_805414F8;
+    if(drawParams) depthOffset = SpriteDepthOffset802F(position, drawParams);
+    else depthOffset = lbl_805414F8;
 
-    if (!(ent && *(void**)(ent+0x18) && ent[0x25]) &&
-        ((ent && *(void**)(ent+0x18)) || (lbl_805414F8 != pos[2] && (!ent || ent[0x1f])))) {
-        if (ent != NULL && *(void**)(ent + 0x18) != NULL) {
-            JMath::gekko_ps_copy12(m, *(void**)(ent + 0x18));
+    if (!(drawParams && (void*)params->mMatrix && params->field_25) &&
+        ((drawParams && (void*)params->mMatrix) || (lbl_805414F8 != position[2] && (!drawParams || params->field_1F)))) {
+        if (drawParams != NULL && (void*)params->mMatrix != NULL) {
+            JMath::gekko_ps_copy12(modelMatrix, (void*)params->mMatrix);
         } else {
-            PSMTXIdentity(m);
+            PSMTXIdentity(modelMatrix);
         }
-        if (lbl_805414F8 != pos[2] && (ent == NULL || ent[0x1f] != 0)) {
-            s = SpriteDepthScale802F(pos[2]);
-            m[0][0] *= s; m[1][0] *= s; m[2][0] *= s;
-            m[0][1] *= s; m[1][1] *= s; m[2][1] *= s;
-            m[0][2] *= s; m[1][2] *= s; m[2][2] *= s;
-            m[0][3] *= s; m[1][3] *= s; m[2][3] *= s;
+        if (lbl_805414F8 != position[2] && (drawParams == NULL || params->field_1F != 0)) {
+            depthScale = SpriteDepthScale802F(position[2]);
+            modelMatrix[0][0] *= depthScale; modelMatrix[1][0] *= depthScale; modelMatrix[2][0] *= depthScale;
+            modelMatrix[0][1] *= depthScale; modelMatrix[1][1] *= depthScale; modelMatrix[2][1] *= depthScale;
+            modelMatrix[0][2] *= depthScale; modelMatrix[1][2] *= depthScale; modelMatrix[2][2] *= depthScale;
+            modelMatrix[0][3] *= depthScale; modelMatrix[1][3] *= depthScale; modelMatrix[2][3] *= depthScale;
         }
-        m[0][3] += pos[0];
-        m[1][3] += pos[1] + t;
-        m[2][3] += pos[2] + t;
-        fn_8013B3CC(lbl_8053AB10, m);
-        out[0] = out[1] = out[2] = lbl_805414F8;
+        modelMatrix[0][3] += position[0];
+        modelMatrix[1][3] += position[1] + depthOffset;
+        modelMatrix[2][3] += position[2] + depthOffset;
+        fn_8013B3CC(lbl_8053AB10, modelMatrix);
+        origin[0] = origin[1] = origin[2] = lbl_805414F8;
     } else {
         fn_8013B3F0(lbl_8053AB10);
-        f32 x=pos[0];
-        f32 y=pos[1];
-        f32 z=pos[2];
-        out[0]=x;
-        out[1]=y+t;
-        out[2]=z+t;
+        f32 x=position[0];
+        f32 y=position[1];
+        f32 z=position[2];
+        origin[0]=x;
+        origin[1]=y+depthOffset;
+        origin[2]=z+depthOffset;
     }
     fn_8013B1E8(lbl_8053AB10);
 
-    if (ent != NULL && *(s32*)(ent + 0x34) == 1) {
+    if (drawParams != NULL && (s32)params->mBlendMode == 1) {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
-    } else if (ent != NULL && *(s32*)(ent + 0x34) == 2) {
+    } else if (drawParams != NULL && (s32)params->mBlendMode == 2) {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTALPHA, GX_BL_INVDSTALPHA, GX_LO_NOOP);
     } else {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     }
-    if (ent != NULL) {
-        GXSetTevColor(GX_TEVREG0, *(GXColor*)(ent+0x10));
-        GXSetTevColor(GX_TEVREG1, *(GXColor*)(ent+0x14));
-        GXSetZMode(ent[0x26], GX_LEQUAL, ent[0x2c]);
+    if (drawParams != NULL) {
+        GXSetTevColor(GX_TEVREG0, *(GXColor*)&params->mColor0);
+        GXSetTevColor(GX_TEVREG1, *(GXColor*)&params->mColor1);
+        GXSetZMode(params->mZCompare, GX_LEQUAL, params->mZUpdate);
     }
-    if (ent != NULL && ent[0x2d] != 0) {
+    if (drawParams != NULL && params->mAlphaUpdate != 0) {
         GXSetAlphaUpdate(GX_TRUE);
     }
 }
