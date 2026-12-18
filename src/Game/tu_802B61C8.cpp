@@ -2,6 +2,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/ItemBase.h"
+#include "Game/SSTN.h"
 
 class Actor;
 
