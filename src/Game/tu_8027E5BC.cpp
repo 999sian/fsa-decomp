@@ -2475,104 +2475,105 @@ extern "C" s32 fn_8024FF6C(char*);
 extern "C" bool fn_802456FC(char*);
 extern "C" bool fn_8024FEFC(char*);
 extern "C" s32 fn_80246D1C(char*, s32);
-void fn_80284978(char* p) {
-    JGeometry::TVec3<f32> tmp;
-    JGeometry::TVec3<f32> tmp2;
-    JGeometry::TVec3<f32> d;
-    JGeometry::TVec3<f32> d2;
-    JGeometry::TVec3<f32> a;
-    JGeometry::TVec3<f32> a2;
-    u32 kind;
-    bool moved;
-    PlayerModeTbl* tbl = (PlayerModeTbl*)lbl_8046BDA8;
-    JGeometry::TVec3<f32>* arrA = tbl->ofsA;
-    JGeometry::TVec3<f32>* arrB = tbl->ofsB;
-    s32 mode = S32(p, 0x3dc);
-    arrA += mode;
-    arrB += mode;
-    tmp.set(*arrA);
-    tmp.add(VEC(p, 0x8));
-    tmp2.set(*arrB);
-    tmp2.add(VEC(p, 0x8));
-    kind = fn_8022461C((char*)&tmp, S32(p, 0x3b4));
-    if (!fn_802265DC((f32*)&tmp, S32(p, 0x3b4), 1) || (u16)kind == 0xe || (u16)kind == 0x39 || (u16)kind == 0xd) {
-        if (!(u8)fn_802684A4(p, (f32*)&tmp, S32(p, 0x3b4)) && !fn_8024F63C(p)) {
-            fn_80251AEC(p, 0);
-            goto tail;
+// Check both sides of the player, follow the grabbed actor, and advance the movement animation.
+void fn_80284978(char* player) {
+    JGeometry::TVec3<f32> frontProbe;
+    JGeometry::TVec3<f32> rearProbe;
+    JGeometry::TVec3<f32> frontActorDelta;
+    JGeometry::TVec3<f32> rearActorDelta;
+    JGeometry::TVec3<f32> frontDisplacement;
+    JGeometry::TVec3<f32> rearDisplacement;
+    u32 tileKind;
+    bool movedWithActor;
+    PlayerModeTbl* modeTable = (PlayerModeTbl*)lbl_8046BDA8;
+    JGeometry::TVec3<f32>* frontOffsets = modeTable->ofsA;
+    JGeometry::TVec3<f32>* rearOffsets = modeTable->ofsB;
+    s32 direction = S32(player, 0x3dc);
+    frontOffsets += direction;
+    rearOffsets += direction;
+    frontProbe.set(*frontOffsets);
+    frontProbe.add(VEC(player, 0x8));
+    rearProbe.set(*rearOffsets);
+    rearProbe.add(VEC(player, 0x8));
+    tileKind = fn_8022461C((char*)&frontProbe, S32(player, 0x3b4));
+    if (!fn_802265DC((f32*)&frontProbe, S32(player, 0x3b4), 1) || (u16)tileKind == 0xe || (u16)tileKind == 0x39 || (u16)tileKind == 0xd) {
+        if (!(u8)fn_802684A4(player, (f32*)&frontProbe, S32(player, 0x3b4)) && !fn_8024F63C(player)) {
+            fn_80251AEC(player, 0);
+            goto updateCollision;
         }
     }
-    if (fn_802265DC((f32*)&tmp2, S32(p, 0x3b4), 1) || (u8)fn_802684A4(p, (f32*)&tmp2, S32(p, 0x3b4))) {
-        fn_80251AEC(p, 0);
-        goto tail;
+    if (fn_802265DC((f32*)&rearProbe, S32(player, 0x3b4), 1) || (u8)fn_802684A4(player, (f32*)&rearProbe, S32(player, 0x3b4))) {
+        fn_80251AEC(player, 0);
+        goto updateCollision;
     }
-    if (fn_8024FF84(p) >= 0) {
-        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), fn_8024FF84(p));
+    if (fn_8024FF84(player) >= 0) {
+        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), fn_8024FF84(player));
         if (actor != 0) {
-            a = VEC(actor, 0xc);
-            a.sub(VEC(actor, 0x18));
-            d = a;
-            if (PSVECMag(&d) >= lbl_805403B8) {
-                fn_80251AEC(p, 0xe);
+            frontDisplacement = VEC(actor, 0xc);
+            frontDisplacement.sub(VEC(actor, 0x18));
+            frontActorDelta = frontDisplacement;
+            if (PSVECMag(&frontActorDelta) >= lbl_805403B8) {
+                fn_80251AEC(player, 0xe);
                 return;
             }
         }
     }
-    moved = false;
-    if (S32(p, 0xda4) >= 0) {
-        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), fn_8024FF6C(p));
+    movedWithActor = false;
+    if (S32(player, 0xda4) >= 0) {
+        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), fn_8024FF6C(player));
         if (actor != 0) {
-            a2 = VEC(actor, 0xc);
-            a2.sub(VEC(actor, 0x18));
-            d2 = a2;
-            if (PSVECMag(&d2) >= lbl_805403B8) {
-                moved = true;
-                VEC(p, 0x8).add(VEC(actor, 0x3c));
-            } else if (!fn_802456FC(p)) {
-                fn_80251AEC(p, 0);
-            } else if (fn_802456FC(p)) {
-                s32* ids = tbl->ids;
-                ids += S32(p, 0x3dc);
-                if ((u32)fn_80246D1C(p, *ids) != 0) {
-                    fn_80251AEC(p, 0xd);
+            rearDisplacement = VEC(actor, 0xc);
+            rearDisplacement.sub(VEC(actor, 0x18));
+            rearActorDelta = rearDisplacement;
+            if (PSVECMag(&rearActorDelta) >= lbl_805403B8) {
+                movedWithActor = true;
+                VEC(player, 0x8).add(VEC(actor, 0x3c));
+            } else if (!fn_802456FC(player)) {
+                fn_80251AEC(player, 0);
+            } else if (fn_802456FC(player)) {
+                s32* directionMasks = modeTable->ids;
+                directionMasks += S32(player, 0x3dc);
+                if ((u32)fn_80246D1C(player, *directionMasks) != 0) {
+                    fn_80251AEC(player, 0xd);
                 }
             }
         } else {
-            S32(p, 0xda4) = -1;
-            if (fn_802456FC(p)) {
-                s32* ids = tbl->ids;
-                ids += S32(p, 0x3dc);
-                if ((u32)fn_80246D1C(p, *ids) != 0) {
-                    fn_80251AEC(p, 0xd);
+            S32(player, 0xda4) = -1;
+            if (fn_802456FC(player)) {
+                s32* directionMasks = modeTable->ids;
+                directionMasks += S32(player, 0x3dc);
+                if ((u32)fn_80246D1C(player, *directionMasks) != 0) {
+                    fn_80251AEC(player, 0xd);
                 }
             }
         }
-    } else if (!fn_802456FC(p)) {
-        fn_80251AEC(p, 0);
-    } else if (fn_802456FC(p)) {
-        s32* ids = tbl->ids;
-        ids += S32(p, 0x3dc);
-        if ((u32)fn_80246D1C(p, *ids) != 0) {
-            fn_80251AEC(p, 0xd);
+    } else if (!fn_802456FC(player)) {
+        fn_80251AEC(player, 0);
+    } else if (fn_802456FC(player)) {
+        s32* directionMasks = modeTable->ids;
+        directionMasks += S32(player, 0x3dc);
+        if ((u32)fn_80246D1C(player, *directionMasks) != 0) {
+            fn_80251AEC(player, 0xd);
         }
     }
-    if (fn_8024FEFC(p) || moved) {
-        U8(p, 0x3f8) += 1;
-        if (U8(p, 0x3f8) == 0x10) {
-            fn_8024F0E8(p, 0x10012);
-        } else if (U8(p, 0x3f8) >= 0x40) {
-            U8(p, 0x3f8) = 0;
+    if (fn_8024FEFC(player) || movedWithActor) {
+        U8(player, 0x3f8) += 1;
+        if (U8(player, 0x3f8) == 0x10) {
+            fn_8024F0E8(player, 0x10012);
+        } else if (U8(player, 0x3f8) >= 0x40) {
+            U8(player, 0x3f8) = 0;
         }
-        if (U8(p, 0x3f8) >= 0x20) {
-            U8(p, 0x3f9) = (U8(p, 0x3f8) - 0x20) / 8;
+        if (U8(player, 0x3f8) >= 0x20) {
+            U8(player, 0x3f9) = (U8(player, 0x3f8) - 0x20) / 8;
         } else {
-            U8(p, 0x3f9) = (U8(p, 0x3f8) >> 3) & 0x1f;
+            U8(player, 0x3f9) = (U8(player, 0x3f8) >> 3) & 0x1f;
         }
     } else {
-        U8(p, 0x3f8) = 0;
-        U8(p, 0x3f9) = 0;
+        U8(player, 0x3f8) = 0;
+        U8(player, 0x3f9) = 0;
     }
-tail:
-    fn_80268B3C(p);
+updateCollision:
+    fn_80268B3C(player);
 }
 
 void fn_80284DD0(char* p) {
