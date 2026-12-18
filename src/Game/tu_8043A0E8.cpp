@@ -1272,24 +1272,25 @@ static inline bool fn_8043DF8C_hit(f32 x, f32 y, f32 px, f32 py, f32 r) {
     return true;
 }
 
-extern "C" void fn_8043DF8C(void* p, f32 x, f32 y) {
-    JGeometry::TVec3<f32> out1;
-    JGeometry::TVec3<f32> out2;
-    JGeometry::TVec3<f32> in1(0.0f, 0.0f, 0.0f);
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &in1, 0, 0, &out1);
-    JGeometry::TVec3<f32> in2(lbl_80543CC0, 0.0f, 0.0f);
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &in2, 0, 0, &out2);
-    f32 r = out2.x - out1.x;
-    if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), x, y, r)) {
+extern "C" void fn_8043DF8C(void* hud, f32 screenX, f32 screenY) {
+    // Flag HUD panels that overlap the point after allowing for a one-tile margin.
+    JGeometry::TVec3<f32> screenOrigin;
+    JGeometry::TVec3<f32> screenOffset;
+    JGeometry::TVec3<f32> worldOrigin(0.0f, 0.0f, 0.0f);
+    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOrigin, 0, 0, &screenOrigin);
+    JGeometry::TVec3<f32> worldOffset(lbl_80543CC0, 0.0f, 0.0f);
+    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOffset, 0, 0, &screenOffset);
+    f32 screenRadius = screenOffset.x - screenOrigin.x;
+    if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 1;
     }
-    if (!fn_8043DF8C_hit(514.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), x, y, r)) {
+    if (!fn_8043DF8C_hit(514.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 2;
     }
-    if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), x, y, r)) {
+    if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 4;
     }
-    if (!fn_8043DF8C_hit(514.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), x, y, r)) {
+    if (!fn_8043DF8C_hit(514.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 8;
     }
 }
