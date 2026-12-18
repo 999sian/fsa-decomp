@@ -147,8 +147,8 @@ extern "C" u8 fn_800FDEA0(RailRing* ring, const RailVec* pos, f32* vel, s32* id,
         if (diff >= 0) {
             if (diff > (s16)maxTurn) {
                 ang = cur + maxTurn;
-            } else if (diff < -(s16)maxTurn) {
-                ang = ang;
+            } else {
+                ang = (int)ang;
             }
         } else if (diff < -(s16)maxTurn) {
             ang = cur - maxTurn;
