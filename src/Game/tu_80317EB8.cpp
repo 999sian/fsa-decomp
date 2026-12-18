@@ -68,6 +68,7 @@ struct Tu80317WordPair {
         first = a;
     }
 };
+// Opens the SNPC's message for player idx; if it opened, the SNPC is now talking to them.
 static inline u8 activate80317F18(u8* self, s32 idx) {
     s32 slot = *(s32*)(self + 0x244);
     s32 room = *(s32*)(self + 0x198);
