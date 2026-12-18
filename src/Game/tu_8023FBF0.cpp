@@ -4,6 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/PlayerEffects.h"
+#include "Game/PlayerWarp.h"
 inline bool padActive6(char* p);
 extern const f32 lbl_80540034;
 
@@ -1352,8 +1353,7 @@ BOOL fn_80240F14(char* p) { return S32(p, 0x1240) == 0x41 ? 1 : 0; }
 
 s32 fn_8023513C(s32);
 s32 fn_80240F28(const s32* p) {
-    s32 mode = getModeConst(p);
-    if (mode == 5 && (u8)isLinkOwnerConst(p)) {
+    if (getModeConst(p) == 5 && (u8)isLinkOwnerConst(p)) {
         return fn_8023513C(fn_8022EA0C(p[1]));
     }
     return p[0x1240 / 4] == 0x39 ? 1 : 0;
