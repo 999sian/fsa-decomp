@@ -1757,60 +1757,65 @@ extern "C" void fn_802F9BE8(u8* this_, const u8* src, s32 a, u32 start, u32 size
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
-    u8* base;
+// Loads background palette `index` from a GBA palette resource (which may be compressed), and makes the
+// brightened copy of it. A size of 0 means the whole resource. Color 0 is kept aside as the backdrop color, and
+// colors 0xd8-0xda are made half transparent.
+extern "C" void fn_802F9DA8(u8* renderer, u8* resource, u32 srcOffset, s32 index, u32 dstOffset, u32 size, u8 rotateChannels) {
+    u8* data;
     s32 len;
     if (size == 0) {
-        s32 r;
-        if (JKRDecomp::checkCompressed(src)) {
-            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+        s32 resourceSize;
+        if (JKRDecomp::checkCompressed(resource)) {
+            // the unpacked size, from the compressed file's header
+            resourceSize = (resource[4] << 24) | (resource[5] << 16) | (resource[6] << 8) | resource[7];
         } else {
-            r = (*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResSize(src);
+            resourceSize = (*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResSize(resource);
         }
-        if (r < 0) {
-            len = 0x200;
+        if (resourceSize < 0) {
+            len = SPRITE_PALETTE_SIZE;
         } else {
-            len = r;
+            len = resourceSize;
         }
     } else {
         len = size;
     }
-    if (JKRDecomp::checkCompressed(src)) {
-        JKRDecomp::decode(src, *(u8**)(this_ + 0xf8), 0x8000, 0);
-        base = *(u8**)(this_ + 0xf8);
+    if (JKRDecomp::checkCompressed(resource)) {
+        JKRDecomp::decode(resource, *(u8**)(renderer + SPRITE_UNPACK_BUFFER), SPRITE_UNPACK_BUFFER_SIZE, 0);
+        data = *(u8**)(renderer + SPRITE_UNPACK_BUFFER);
     } else {
-        base = src;
+        data = resource;
     }
-    s32 offset = idx * 4;
-    u8* table = this_ + offset;
+    s32 pointerOffset = index * 4;
+    u8* paletteSlot = renderer + pointerOffset;
     u32 length = len;
-    u16 keep = ConvertPalette802F(*(u8**)(table + 0xc) + dstOff, (u8*)(srcOff + (u32)base), length);
-    u8* timer = this_ + idx * 2;
-    *(u16*)(timer + 0x114) = keep;
+    u16 backdrop = ConvertPalette802F(*(u8**)(paletteSlot + SPRITE_BG_PALETTES) + dstOffset, (u8*)(srcOffset + (u32)data), length);
+    u8* backdropSlot = renderer + index * 2;
+    *(u16*)(backdropSlot + SPRITE_BG_BACKDROP_COLORS) = backdrop;
+    // Three colors go from RGB555 to RGB4A3 with an alpha of 4/7 (0x4000).
     {
-        u8* t = *(u8**)(table + 0xc);
-        u16 w = (t[0x1b0] << 8) | t[0x1b1];
-        s32 x = (u16)(((w >> 3) & 0xf00) | 0x4000 | ((w >> 2) & 0xf0) | ((w >> 1) & 0xf));
-        t[0x1b0] = (s32)x >> 8;
-        t[0x1b1] = x;
+        u8* palette = *(u8**)(paletteSlot + SPRITE_BG_PALETTES);
+        u16 color = (palette[0x1b0] << 8) | palette[0x1b1];
+        s32 translucent = (u16)(((color >> 3) & 0xf00) | 0x4000 | ((color >> 2) & 0xf0) | ((color >> 1) & 0xf));
+        palette[0x1b0] = (s32)translucent >> 8;
+        palette[0x1b1] = translucent;
     }
     {
-        u8* t = *(u8**)(table + 0xc);
-        u16 w = (t[0x1b2] << 8) | t[0x1b3];
-        s32 x = (u16)(((w >> 3) & 0xf00) | 0x4000 | ((w >> 2) & 0xf0) | ((w >> 1) & 0xf));
-        t[0x1b2] = x >> 8;
-        t[0x1b3] = x;
+        u8* palette = *(u8**)(paletteSlot + SPRITE_BG_PALETTES);
+        u16 color = (palette[0x1b2] << 8) | palette[0x1b3];
+        s32 translucent = (u16)(((color >> 3) & 0xf00) | 0x4000 | ((color >> 2) & 0xf0) | ((color >> 1) & 0xf));
+        palette[0x1b2] = translucent >> 8;
+        palette[0x1b3] = translucent;
     }
     {
-        u8* t = *(u8**)(table + 0xc);
-        u16 w = (t[0x1b4] << 8) | t[0x1b5];
-        s32 x = (u16)(((w >> 3) & 0xf00) | 0x4000 | ((w >> 2) & 0xf0) | ((w >> 1) & 0xf));
-        t[0x1b4] = x >> 8;
-        t[0x1b5] = x;
+        u8* palette = *(u8**)(paletteSlot + SPRITE_BG_PALETTES);
+        u16 color = (palette[0x1b4] << 8) | palette[0x1b5];
+        s32 translucent = (u16)(((color >> 3) & 0xf00) | 0x4000 | ((color >> 2) & 0xf0) | ((color >> 1) & 0xf));
+        palette[0x1b4] = translucent >> 8;
+        palette[0x1b5] = translucent;
     }
-    u8* output = ((u8**)(this_ + 0x18))[idx] + dstOff;
-    u8* colors = *(u8**)(table + 0xc) + dstOff;
-    BrightenPalette802F(output, colors, length, flag);
+    u8* brightPalette = ((u8**)(renderer + SPRITE_BG_BRIGHT_PALETTES))[index] + dstOffset;
+    u8* colors = *(u8**)(paletteSlot + SPRITE_BG_PALETTES) + dstOffset;
+    BrightenPalette802F(brightPalette, colors, length, rotateChannels);
 }
 #pragma opt_propagation reset
 extern "C" void fn_802FA160(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
