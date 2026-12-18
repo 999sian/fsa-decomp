@@ -13,6 +13,7 @@
 #include "JSystem/JAudio/System/JASDsp.h"
 #include "JSystem/JAudio/System/JASAudioReseter.h"
 #include "JSystem/JAudio/JAUSoundObject.h"
+#include "Game/FsaAudio.h"
 
 extern "C" void* __vt__11FsaAudience[];
 extern "C" void* __vt__12FsaAudience1[];
