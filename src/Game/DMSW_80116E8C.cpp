@@ -203,41 +203,42 @@ static inline void dmswKillEmitters(char* p) {
     }
 }
 
-extern "C" void fn_80117074(char* p, s32 n) {
-    JGeometry::TVec3<f32>* out7;
-    int k;
-    JGeometry::TVec3<f32>* out;
-    int i;
-    const u16* ids;
-    void** fx;
-    int j;
-    JGeometry::TVec3<f32> pos5;
-    JGeometry::TVec3<f32> pos7;
-    f32 dy7;
-    f32 dx7;
-    JGeometry::TVec3<f32> pos11;
-    switch (n) {
+extern "C" void fn_80117074(char* actor, s32 nextState) {
+    // Run the fade, particle, and player cues for the new state before storing it.
+    JGeometry::TVec3<f32>* burstOrigin;
+    int burstPlayer;
+    JGeometry::TVec3<f32>* emitterOrigin;
+    int player;
+    const u16* effectIds;
+    void** emitterSlots;
+    int cuePlayer;
+    JGeometry::TVec3<f32> emitterPosition;
+    JGeometry::TVec3<f32> burstPosition;
+    f32 verticalOffset;
+    f32 horizontalOffset;
+    JGeometry::TVec3<f32> finalEffectPosition;
+    switch (nextState) {
     case 2:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 1, 0, 0);
         fn_80234810();
         fn_802382D0(0, 0);
         fn_80458FF0(lbl_8053AF80, 0x1000020, 1, 0);
-        dmswKillEmitter(*(u8**)(p + 0x2a8));
+        dmswKillEmitter(*(u8**)(actor + 0x2a8));
         break;
     case 4:
-        *(f32*)(p + 0x280) = lbl_8053C754;
+        *(f32*)(actor + 0x280) = lbl_8053C754;
         break;
     case 5: {
-        out = &pos5;
-        for (i = 0, ids = lbl_8053C740, fx = (void**)p; i < 4; i++, ids++, fx++) {
-            *out = *GetPlayerPosition(i);
-            fx[0x288 / 4] = SpawnParticleEffect(*(s32*)(p + 4), out, *ids, 0, -1, 0, 0, 1, 1.0f);
-            fx[0x298 / 4] = SpawnParticleEffect(*(s32*)(p + 4), &pos5, 0x475, 0, -1, 0, 0, 1, 1.0f);
+        emitterOrigin = &emitterPosition;
+        for (player = 0, effectIds = lbl_8053C740, emitterSlots = (void**)actor; player < 4; player++, effectIds++, emitterSlots++) {
+            *emitterOrigin = *GetPlayerPosition(player);
+            emitterSlots[0x288 / 4] = SpawnParticleEffect(*(s32*)(actor + 4), emitterOrigin, *effectIds, 0, -1, 0, 0, 1, 1.0f);
+            emitterSlots[0x298 / 4] = SpawnParticleEffect(*(s32*)(actor + 4), &emitterPosition, 0x475, 0, -1, 0, 0, 1, 1.0f);
         }
-        for (j = 0; j < 4; j++) {
-            fn_80230FD0(j, 0x20048);
+        for (cuePlayer = 0; cuePlayer < 4; cuePlayer++) {
+            fn_80230FD0(cuePlayer, 0x20048);
         }
-        *(f32*)(p + 0x23c) = lbl_8053C75C;
+        *(f32*)(actor + 0x23c) = lbl_8053C75C;
         fn_80118454(fn_8011921C());
         break;
     }
@@ -245,49 +246,49 @@ extern "C" void fn_80117074(char* p, s32 n) {
         fn_801183BC(fn_8011921C());
         break;
     case 7: {
-        out7 = &pos7;
-        dx7 = lbl_8053C78C;
-        dy7 = lbl_8053C790;
-        for (k = 0; k < 4; k++) {
-            *out7 = *GetPlayerPosition(k);
-            pos7.x += dx7;
-            pos7.y += dy7;
-            SpawnParticleEffect(*(s32*)(p + 4), out7, 0xcb, 0, 0, 0, 0, 1, 1.0f);
-            SpawnParticleEffect(*(s32*)(p + 4), &pos7, 0xcc, 0, 0, 0, 0, 1, 1.0f);
+        burstOrigin = &burstPosition;
+        horizontalOffset = lbl_8053C78C;
+        verticalOffset = lbl_8053C790;
+        for (burstPlayer = 0; burstPlayer < 4; burstPlayer++) {
+            *burstOrigin = *GetPlayerPosition(burstPlayer);
+            burstPosition.x += horizontalOffset;
+            burstPosition.y += verticalOffset;
+            SpawnParticleEffect(*(s32*)(actor + 4), burstOrigin, 0xcb, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(s32*)(actor + 4), &burstPosition, 0xcc, 0, 0, 0, 0, 1, 1.0f);
         }
-        dmswKillEmitters(p);
+        dmswKillEmitters(actor);
         break;
     }
     case 8:
-        fn_801D22DC(p + 0x250, 2, 0, 0);
-        fn_801D1F14(p + 0x250, lbl_8053C75C);
-        *(f32*)(p + 0x280) = lbl_8053C754;
-        for (i = 0; i < 4; i++) {
-            fn_80230FD0(i, 0x20047);
+        fn_801D22DC(actor + 0x250, 2, 0, 0);
+        fn_801D1F14(actor + 0x250, lbl_8053C75C);
+        *(f32*)(actor + 0x280) = lbl_8053C754;
+        for (player = 0; player < 4; player++) {
+            fn_80230FD0(player, 0x20047);
         }
         break;
     case 11: {
-        pos11 = *(JGeometry::TVec3<f32>*)(p + 0xc);
-        dy7 = lbl_8053C788;
-        for (i = 0; i < 4; i++) {
-            JGeometry::TVec3<f32>* v = GetPlayerPosition(i);
-            pos11.x = v->x;
-            pos11.y = v->y;
-            pos11.z = v->z;
-            pos11.y += dy7;
-            SpawnParticleEffect(*(s32*)(p + 4), &pos11, 0x33a, 0, 0, 0, 0, 1, 1.0f);
+        finalEffectPosition = *(JGeometry::TVec3<f32>*)(actor + 0xc);
+        verticalOffset = lbl_8053C788;
+        for (player = 0; player < 4; player++) {
+            JGeometry::TVec3<f32>* playerPosition = GetPlayerPosition(player);
+            finalEffectPosition.x = playerPosition->x;
+            finalEffectPosition.y = playerPosition->y;
+            finalEffectPosition.z = playerPosition->z;
+            finalEffectPosition.y += verticalOffset;
+            SpawnParticleEffect(*(s32*)(actor + 4), &finalEffectPosition, 0x33a, 0, 0, 0, 0, 1, 1.0f);
         }
-        for (i = 0; i < 4; i++) {
-            fn_80230BF4(i, 3);
-            fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
-            fn_80230FD0(i, 0x10015);
+        for (player = 0; player < 4; player++) {
+            fn_80230BF4(player, 3);
+            fn_80230498(player, GetPlayerPosition(player), 0x3f, 0xff, -0x80, -0x80, 1);
+            fn_80230FD0(player, 0x10015);
         }
         break;
     }
     case 12:
         break;
     }
-    *(s32*)(p + 0x234) = n;
+    *(s32*)(actor + 0x234) = nextState;
 }
 
 extern "C" s32 fn_80117498(char* p) {
