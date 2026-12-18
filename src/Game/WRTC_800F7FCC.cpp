@@ -1426,94 +1426,96 @@ extern "C" void fn_800FBA14(char* this_) {
 }
 
 extern const f32 lbl_8053C07C;
-extern "C" void fn_800FBD90(void* this_) {
-    char* p = (char*)this_;
-    if (*(u8*)(p + 0x256) != 0) --*(u8*)(p + 0x256);
-    if (*(u8*)(p + 0x278) == 3 || *(u8*)(p + 0x278) == 6) {
-        *(s32*)(p + 0xb0) = 0x10;
+// Updates Wart's bounce, reflecting its velocity off walls and advancing to the next phase after a hit or timeout.
+extern "C" void fn_800FBD90(void* actor) {
+    BossWart* boss = (BossWart*)actor;
+    char* bossBytes = (char*)actor;
+    if (*(u8*)(bossBytes + 0x256) != 0) --*(u8*)(bossBytes + 0x256);
+    if (*(u8*)(bossBytes + 0x278) == 3 || *(u8*)(bossBytes + 0x278) == 6) {
+        *(s32*)(bossBytes + 0xb0) = 0x10;
     } else {
-        *(s32*)(p + 0xb0) = 4;
+        *(s32*)(bossBytes + 0xb0) = 4;
     }
-    fn_800FA1A4(p);
-    --*(s32*)(p + 0x234);
-    if (*(s32*)(p + 0x234) >= 0) {
-        f32 scale = lbl_8053C08C * *(f32*)(p + 0x26c);
-        *(f32*)(p + 0x60) = lbl_8053C054 * scale;
-        *(f32*)(p + 0x64) = lbl_8053C058 * scale;
-        *(f32*)(p + 0x68) = lbl_8053C05C * scale;
-        *(f32*)(p + 0x6c) = lbl_8053BFAC;
+    fn_800FA1A4(bossBytes);
+    --boss->mTimer;
+    if (boss->mTimer >= 0) {
+        f32 scale = lbl_8053C08C * *(f32*)(bossBytes + 0x26c);
+        *(f32*)(bossBytes + 0x60) = lbl_8053C054 * scale;
+        *(f32*)(bossBytes + 0x64) = lbl_8053C058 * scale;
+        *(f32*)(bossBytes + 0x68) = lbl_8053C05C * scale;
+        *(f32*)(bossBytes + 0x6c) = lbl_8053BFAC;
         return;
     }
-    *(u32*)(p + 0x238) &= ~0x10;
-    f32 scale = *(f32*)(p + 0x26c);
-    f32 a = lbl_8053C054 * scale;
-    f32 b = lbl_8053C058 * scale;
-    f32 c = lbl_8053C05C * scale;
-    *(f32*)(p + 0x60) = a;
-    *(f32*)(p + 0x64) = b;
-    *(f32*)(p + 0x68) = c;
-    *(f32*)(p + 0x6c) = lbl_8053BFAC;
-    *(f32*)(p + 0x80) = a;
-    *(f32*)(p + 0x84) = b;
-    *(f32*)(p + 0x88) = c;
-    *(f32*)(p + 0x8c) = lbl_8053BFAC;
-    if (fn_801F2FAC(p)) {
-        *(s32*)(p + 0xd8) = 10;
-        *(s32*)(p + 0xdc) = 10;
-        *(s32*)(p + 0x230) = 9;
-        *(u32*)(p + 0x238) |= 1;
-        *(u32*)(p + 0x238) &= ~4;
-        *(f32*)(p + 0x3c) = lbl_8053BFAC;
-        *(f32*)(p + 0x40) = lbl_8053BFAC;
-        *(f32*)(p + 0x44) = lbl_8053BFF4;
-        *(s32*)(p + 0x268) = 0;
-        *(s32*)(p + 0x264) = 0;
-        f32 scale = *(f32*)(p + 0x26c);
-        *(f32*)(p + 0x60) = lbl_8053C054 * scale;
-        *(f32*)(p + 0x64) = lbl_8053C058 * scale;
-        *(f32*)(p + 0x68) = lbl_8053C05C * scale;
-        *(f32*)(p + 0x6c) = lbl_8053BFAC;
-        fn_801F0E34(p, 0x40005, 0);
-        if (*(s32*)(p + 0x108) <= 10) ((ActorVT*)p)->slot9();
+    boss->mFlags &= ~0x10;
+    f32 scale = *(f32*)(bossBytes + 0x26c);
+    f32 boxLeft = lbl_8053C054 * scale;
+    f32 boxTop = lbl_8053C058 * scale;
+    f32 boxRight = lbl_8053C05C * scale;
+    *(f32*)(bossBytes + 0x60) = boxLeft;
+    *(f32*)(bossBytes + 0x64) = boxTop;
+    *(f32*)(bossBytes + 0x68) = boxRight;
+    *(f32*)(bossBytes + 0x6c) = lbl_8053BFAC;
+    *(f32*)(bossBytes + 0x80) = boxLeft;
+    *(f32*)(bossBytes + 0x84) = boxTop;
+    *(f32*)(bossBytes + 0x88) = boxRight;
+    *(f32*)(bossBytes + 0x8c) = lbl_8053BFAC;
+    if (fn_801F2FAC(bossBytes)) {
+        *(s32*)(bossBytes + 0xd8) = 10;
+        *(s32*)(bossBytes + 0xdc) = 10;
+        boss->mState = 9;
+        boss->mFlags |= 1;
+        boss->mFlags &= ~4;
+        boss->mVelocity.x = lbl_8053BFAC;
+        boss->mVelocity.y = lbl_8053BFAC;
+        boss->mVelocity.z = lbl_8053BFF4;
+        *(s32*)(bossBytes + 0x268) = 0;
+        *(s32*)(bossBytes + 0x264) = 0;
+        f32 scale = *(f32*)(bossBytes + 0x26c);
+        *(f32*)(bossBytes + 0x60) = lbl_8053C054 * scale;
+        *(f32*)(bossBytes + 0x64) = lbl_8053C058 * scale;
+        *(f32*)(bossBytes + 0x68) = lbl_8053C05C * scale;
+        *(f32*)(bossBytes + 0x6c) = lbl_8053BFAC;
+        fn_801F0E34(bossBytes, 0x40005, 0);
+        if (*(s32*)(bossBytes + 0x108) <= 10) ((ActorVT*)bossBytes)->slot9();
         return;
     }
-    fn_801F3D94(p, 1);
-    if (*(s32*)(p + 0x264) != 0) {
-        if (*(u32*)(p + 0x268) != 0) {
-            *(u32*)(p + 0x268) += 0x2000;
-            if (*(u32*)(p + 0x268) > 0x10000) *(u32*)(p + 0x268) = 0;
+    fn_801F3D94(bossBytes, 1);
+    if (*(s32*)(bossBytes + 0x264) != 0) {
+        if (*(u32*)(bossBytes + 0x268) != 0) {
+            *(u32*)(bossBytes + 0x268) += 0x2000;
+            if (*(u32*)(bossBytes + 0x268) > 0x10000) *(u32*)(bossBytes + 0x268) = 0;
         }
-        ++*(s32*)(p + 0x264);
-        if (*(s32*)(p + 0x264) == 0x118) {
-            *(s32*)(p + 0x264) = 0;
-            *(u32*)(p + 0x238) |= 1;
-            *(u32*)(p + 0x238) |= 4;
-            *(s32*)(p + 0xb0) = 4;
-            *(f32*)(p + 0x3c) = lbl_8053BFAC;
-            *(f32*)(p + 0x40) = lbl_8053BFAC;
-            *(f32*)(p + 0x44) = 10.0f;
-            *(s32*)(p + 0x230) = 6;
-            *(s32*)(p + 0x268) = 1;
-            *(s32*)(p + 0x264) = 0;
-            if (!(*(u32*)(p + 0x238) & 8)) {
-                f32 r = (f32)*(s32*)(p + 0x108) / lbl_8053C07C;
-                if (r < lbl_8053BFC4) *(u8*)(p + 0x257) = 3;
-                else *(u8*)(p + 0x257) = 2;
+        ++*(s32*)(bossBytes + 0x264);
+        if (*(s32*)(bossBytes + 0x264) == 0x118) {
+            *(s32*)(bossBytes + 0x264) = 0;
+            boss->mFlags |= 1;
+            boss->mFlags |= 4;
+            *(s32*)(bossBytes + 0xb0) = 4;
+            boss->mVelocity.x = lbl_8053BFAC;
+            boss->mVelocity.y = lbl_8053BFAC;
+            boss->mVelocity.z = 10.0f;
+            boss->mState = 6;
+            *(s32*)(bossBytes + 0x268) = 1;
+            *(s32*)(bossBytes + 0x264) = 0;
+            if (!(boss->mFlags & BOSS_WART_HAS_ARMS)) {
+                f32 healthFraction = (f32)*(s32*)(bossBytes + 0x108) / lbl_8053C07C;
+                if (healthFraction < lbl_8053BFC4) *(u8*)(bossBytes + 0x257) = 3;
+                else *(u8*)(bossBytes + 0x257) = 2;
             }
-            fn_801F0E34(p, 0x4002b, 0);
+            fn_801F0E34(bossBytes, 0x4002b, 0);
         }
     } else {
-        *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
-        fn_801F0E34(p, 0x4002e, 0);
-        JGeometry::TVec3<f32> n;
-        if (fn_801F2618(p, &n, 0)) {
-            WrtcVec* vel = (WrtcVec*)(p + 0x3c);
-            f32 dot = WRTC_velocityDot(vel, n);
-            f32 k = lbl_8053BFF0 * dot;
-            vel->x -= k * n.x;
-            vel->y -= k * n.y;
-            vel->z -= k * n.z;
-            fn_801F0E34(p, 0x4002d, 0);
+        *(JGeometry::TVec3<f32>*)(bossBytes + 0xc) += *(JGeometry::TVec3<f32>*)(bossBytes + 0x3c);
+        fn_801F0E34(bossBytes, 0x4002e, 0);
+        JGeometry::TVec3<f32> normal;
+        if (fn_801F2618(bossBytes, &normal, 0)) {
+            WrtcVec* vel = (WrtcVec*)(bossBytes + 0x3c);
+            f32 dot = WRTC_velocityDot(vel, normal);
+            f32 reflectionScale = lbl_8053BFF0 * dot;
+            vel->x -= reflectionScale * normal.x;
+            vel->y -= reflectionScale * normal.y;
+            vel->z -= reflectionScale * normal.z;
+            fn_801F0E34(bossBytes, 0x4002d, 0);
         }
     }
 }
