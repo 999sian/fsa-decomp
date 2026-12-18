@@ -1154,6 +1154,8 @@ static inline void tu80301_countPadStates(u8* pad) {
     }
     if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
 }
+// The states of the four pads.
+static inline u8 (*tu80301_padStates())[0xe0] { return lbl_804DB798; }
 // Joins two halfwords, the first one high.
 static inline u32 tu80301_joinHalves(u32 high, u32 low) {
     return (high << 16) | low;
