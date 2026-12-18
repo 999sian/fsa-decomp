@@ -279,7 +279,7 @@ extern "C" void fn_800CF510(void* param_1, unsigned char* param_2, unsigned char
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_800CF650(void** p, void* a) {
-    fn_800CF678(p, p[1], a);
+    fn_800CF678(p, (J3DAnmTransformFull*)p[1], (J3DAnmTransformFullData*)a);
 }
 
 extern "C" void fn_800CF678(void* param_1, void* param_2, void* param_3) {
