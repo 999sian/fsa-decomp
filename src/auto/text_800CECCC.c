@@ -256,7 +256,7 @@ extern "C" void fn_800CF510(void* param_1, unsigned char* param_2, unsigned char
     for (i = 0; i < count; i++) {
         switch (*(s32*)chunk) {
         case 0x414e4631:
-            fn_800CF678(param_1, param_2, chunk);
+            fn_800CF678(param_1, (J3DAnmTransformFull*)param_2, (J3DAnmTransformFullData*)chunk);
             break;
         case 0x50414631:
             fn_800CF734(param_1, param_2, chunk);
