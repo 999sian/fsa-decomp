@@ -112,6 +112,7 @@ static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __r
 }
 
 #pragma gen_fsel on
+#pragma optimization_level 3
 extern "C" void fn_801EB00C(const f32* p, const JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
@@ -125,15 +126,20 @@ extern "C" void fn_801EB00C(const f32* p, const JGeometry::TVec3<f32>* a, JGeome
             dir.sub(*(const JGeometry::TVec3<f32>*)p, *a);
             dir.z = 0.0f;
             dir.normalize();
-            f32 s = d;
-            s -= t;
-            dir.scale(pushSelect(s, t, d));
+            f32 s = d - t;
+            if (s >= 0.0f) {
+                s = t;
+            } else {
+                s = d;
+            }
+            dir.scale(s);
         }
     }
     fn_801EB1F4((char*)p, (JGeometry::TVec3<f32>*)a, &b);
     out->set(dir);
     *out += b;
 }
+#pragma optimization_level reset
 #pragma gen_fsel off
 extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
