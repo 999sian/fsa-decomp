@@ -1396,6 +1396,7 @@ extern "C" void fn_804034D4(s32, s32);
 extern "C" void fn_80403494(s32, s32);
 extern "C" void fn_80403454(s32, s32);
 
+#ifndef MENU_CURSOR_803E
 static inline void MenuCursorAt803E(u8* p, s32 i, u8* q, const u64* a, const u64* b, const u64* c) {
     if (i <= *(s32*)(p + 0x1bc)) {
         if (*(s32*)(q + 0x1c0) < 3) {
@@ -1427,6 +1428,7 @@ static inline void MenuDigitPair803E(u8* p, const u64* a, const u64* b, ResTIMG*
     ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*a))->changeTexture(img, 0);
     ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*b))->changeTexture(img, 0);
 }
+#endif
 
 #define MENU_ALL_READY_803E(p) \
     (*(s32*)((p) + 0x1c0) == 4 && *(s32*)((p) + 0x1c4) == 4 && *(s32*)((p) + 0x1c8) == 4 && \
