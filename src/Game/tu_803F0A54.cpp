@@ -281,7 +281,7 @@ extern "C" void fn_803F0A54(u8* p) {
     } else if (*(s32*)(p + 0x210) < 0xd4) {
         f32 alpha = lbl_80543718 * ratio;
         u64 (*tags)[4] = (u64 (*)[4])(base + 0xec0);
-        s32* tbl = (s32*)(base + 0x40);
+        const s32* tbl = (const s32*)(base + 0x40);
         for (s32 i = 0; i < 4; i++) {
             DrawRec rec;
             rec.b26 = 0;
@@ -2304,42 +2304,26 @@ static const u64 sData5Tags803F[18] = {
     0x005034706C693033ULL, 0x005034706C693034ULL, 0x005034706C693035ULL, 0x005034706C693036ULL,
     0x005034706C693037ULL, 0x005034706C693038ULL,
 };
-static inline void tu803F_rowE(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
-    u64* tags = (u64*)(base + 0x158);
-    s32 first = 0;
-    first += row * 6;
-    tags += row * 6;
-    for (s32 i = 0; i < 6; i++, tags++) {
-        J2DPane* pane = menu->screen->search(*tags);
-        u8 value = (u8)(menu->rowAlpha[0][first + i] * rate);
-        pane->setAlpha(value);
+static inline void tu803F_setTitleAlpha(T803FC46C* menu, f32 rate) {
+    for (s32 i = 0; i < 20; i++) {
+        f32 alpha = menu->titleAlpha[i];
+        menu->screen->search(sTitleTags803F[i])->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void tu803F_rowK(T803FC46C* menu, int row, u8* base, const f32 rate) {
-    u64* tags = (u64*)(base + 0x158);
-    int first = 0;
-    first += row * 6;
-    tags += row * 6;
-    for (int i = 0; i < 6; i++, tags++) {
-        f32 alpha = menu->rowAlpha[0][first + i];
-        menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
-    }
-}
-static inline void tu803F_rowI(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
-    u64* tags = (u64*)(base + 0x158);
+static inline void tu803F_setRowAlpha(T803FC46C* menu, s32 row, f32 rate) {
     for (s32 i = 0; i < 6; i++) {
-        f32 alpha = menu->rowAlpha[0][row * 6 + i];
-        menu->screen->search(tags[row * 6 + i])->setAlpha((u8)(alpha * rate));
+        f32 alpha = menu->rowAlpha[row][i];
+        menu->screen->search(sRowTags803F[row][i])->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void tu803F_rowJ(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
-    u64* tags = (u64*)(base + 0x158);
-    s32 first = 0;
-    tags += row * 6;
-    first += row * 6;
-    for (s32 i = 0; i < 6; i++) {
-        f32 alpha = menu->rowAlpha[0][first + i];
-        menu->screen->search(tags[i])->setAlpha((u8)(alpha * rate));
+static inline void tu803F_setDataAlpha(T803FC46C* menu, f32 rate) {
+    for (s32 i = 0; i < 24; i++) {
+        f32 alpha = menu->data2Alpha[i];
+        menu->screen->search(sData2Tags803F[i])->setAlpha((u8)(alpha * rate));
+    }
+    for (s32 i = 0; i < 18; i++) {
+        f32 alpha = menu->data5Alpha[i];
+        menu->screen->search(sData5Tags803F[i])->setAlpha((u8)(alpha * rate));
     }
 }
 #pragma opt_common_subs on
