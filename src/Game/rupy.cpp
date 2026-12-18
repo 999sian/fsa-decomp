@@ -667,72 +667,116 @@ extern "C" void fn_8032B7C0(void* this_) {
         }
     }
 }
-extern "C" void fn_8032BB90(char* this_) {
-s32 room;
-u32 kind;
-s32 dir;
-s32 i = 0;
-do {
-    if (fn_8023A51C(i) != 1) continue;
-    room = *(s32*)(this_ + 4);
-    if (room != fn_8023DE58(i)) continue;
-    f32* pos = (f32*)fn_8023A478(i);
-    JGeometry::TVec2f* actorPos = (JGeometry::TVec2f*)(this_ + 0xc);
-    f32 dx = pos[0] - actorPos->x;
-    f32 dy = pos[1] - actorPos->y;
-    f32 dx2 = dx * dx;
-    f32 dy2 = dy * dy;
-    if (dx2 + dy2 > lbl_80541DB8) continue;
-    if (fn_8030C2A8(*(void**)((char*)lbl_8053AB10 + 0x24), actorPos) != 1) continue;
-    *(f32*)(this_ + 0x14) = lbl_80541DBC;
-    if (*(s32*)(this_ + 0x230) == 7 || *(s32*)(this_ + 0x248) != 0) {
-        kind = 'RUPY';
-        if (*(s32*)(this_ + 0x248) != 0) {
-            kind = 'ESRY';
-            *(u32*)(this_ + 0x268) |= *(u32*)(this_ + 0x90) & 0xf8000000;
-            *(u32*)(this_ + 0x268) |= 0x10000;
-            u16 subtype = *(u16*)(this_ + 0x94);
-            if (subtype == 0x20 || subtype == 0x21) dir = fn_8023A240();
-            else if (*(s32*)(this_ + 0x248) == 1) dir = subtype - 0x11;
-            else dir = subtype - 0x15;
+// Update of a hidden rupee (RUPY_HIDDEN_DROP, RUPY_HIDDEN): it waits until a player in the same
+// room makes an impact (a dash into something, a heavy blow) within 80 units while the spot is
+// on screen, then flies out. RUPY_HIDDEN comes out itself; RUPY_HIDDEN_DROP, or one that hides
+// an 'ESRY', creates the new actor and goes away. The SAVED spawn types turn on their switch.
+extern "C" void fn_8032BB90(void* this_) {
+    Rupy* rupee = (Rupy*)this_;
+    s32 room;
+    u32 actorId;
+    s32 direction;
+    s32 player = 0;
+    do {
+        if (fn_8023A51C(player) != 1) continue;
+        room = rupee->mRoom;
+        if (room != fn_8023DE58(player)) continue;
+        f32* impactPos = (f32*)fn_8023A478(player);
+        JGeometry::TVec2f* rupeePos = (JGeometry::TVec2f*)&rupee->mPos;
+        f32 dx = impactPos[0] - rupeePos->x;
+        f32 dy = impactPos[1] - rupeePos->y;
+        f32 dx2 = dx * dx;
+        f32 dy2 = dy * dy;
+        if (dx2 + dy2 > lbl_80541DB8) continue;
+        // Is it in the camera's view?
+        if (fn_8030C2A8(*(void**)((char*)lbl_8053AB10 + 0x24), rupeePos) != 1) continue;
+
+        rupee->mPos.z = lbl_80541DBC;
+        if (rupee->mState == RUPY_HIDDEN_DROP || rupee->mEsryVariant != RUPY_ESRY_NONE) {
+            // mKind becomes the spawn parameter of the new actor.
+            actorId = 'RUPY';
+            if (rupee->mEsryVariant != RUPY_ESRY_NONE) {
+                actorId = 'ESRY';
+                rupee->mKind |= rupee->field_90 & RUPY_PARAM_SWITCH_MASK;
+                rupee->mKind |= ESRY_PARAM_FROM_RUPY;
+                u16 spawnType = rupee->field_94;
+                if (spawnType == RUPY_SPAWN_ESRY_A_SHAKEN || spawnType == RUPY_SPAWN_ESRY_B_SHAKEN) {
+                    direction = fn_8023A240();
+                } else if (rupee->mEsryVariant == RUPY_ESRY_A) {
+                    direction = spawnType - RUPY_SPAWN_ESRY_A_FIRST;
+                } else {
+                    direction = spawnType - RUPY_SPAWN_ESRY_B_FIRST;
+                }
+            } else {
+                rupee->mKind |= RUPY_PARAM_LANDING_SOUND;
+                u16 spawnType = rupee->field_94;
+                if (spawnType == RUPY_SPAWN_DROP_SAVED_SHAKEN || spawnType == RUPY_SPAWN_DROP_SHAKEN) {
+                    direction = fn_8023A240();
+                } else if (spawnType >= RUPY_SPAWN_DROP_SAVED_FIRST && spawnType <= RUPY_SPAWN_DROP_SAVED_LAST) {
+                    direction = spawnType - RUPY_SPAWN_DROP_SAVED_FIRST;
+                } else {
+                    direction = spawnType - RUPY_SPAWN_DROP_FIRST;
+                }
+            }
+            s32 handle = fn_801F8544(GetActorPool(), actorId, rupee->mRoom, &rupee->mPos, rupee->mKind);
+            if (handle >= 0) {
+                Actor* spawned = (Actor*)ActorPool_GetByHandle(GetActorPool(), handle);
+                switch (direction) {
+                case RUPY_FLY_LEFT:
+                    *(JGeometry::TVec3f*)&spawned->mVel = JGeometry::TVec3f(lbl_80541DB0, lbl_80541D88, lbl_80541DBC);
+                    break;
+                case RUPY_FLY_RIGHT:
+                    *(JGeometry::TVec3f*)&spawned->mVel = JGeometry::TVec3f(lbl_80541DA0, lbl_80541D88, lbl_80541DBC);
+                    break;
+                case RUPY_FLY_UP:
+                    *(JGeometry::TVec3f*)&spawned->mVel = JGeometry::TVec3f(lbl_80541D88, -lbl_80541DA0, lbl_80541DBC);
+                    break;
+                case RUPY_FLY_DOWN:
+                    *(JGeometry::TVec3f*)&spawned->mVel = JGeometry::TVec3f(lbl_80541D88, lbl_80541DA0, lbl_80541DBC);
+                    break;
+                }
+            }
+            detach__5ActorFv(rupee);
         } else {
-            *(u32*)(this_ + 0x268) |= 0x2000000;
-            u16 subtype = *(u16*)(this_ + 0x94);
-            if (subtype == 0x1d || subtype == 0x1e) dir = fn_8023A240();
-            else if (subtype >= 4 && subtype <= 7) dir = subtype - 4;
-            else dir = subtype - 8;
+            if (rupee->field_94 == RUPY_SPAWN_HIDDEN_SAVED_SHAKEN) {
+                direction = fn_8023A240();
+            } else {
+                direction = rupee->field_94 - RUPY_SPAWN_HIDDEN_SAVED_FIRST;
+            }
+            switch (direction) {
+            case RUPY_FLY_LEFT:
+                *(JGeometry::TVec3f*)&rupee->mVel = JGeometry::TVec3f(lbl_80541DB0, lbl_80541D88, lbl_80541DBC);
+                break;
+            case RUPY_FLY_RIGHT:
+                *(JGeometry::TVec3f*)&rupee->mVel = JGeometry::TVec3f(lbl_80541DA0, lbl_80541D88, lbl_80541DBC);
+                break;
+            case RUPY_FLY_UP:
+                *(JGeometry::TVec3f*)&rupee->mVel = JGeometry::TVec3f(lbl_80541D88, -lbl_80541DA0, lbl_80541DBC);
+                break;
+            case RUPY_FLY_DOWN:
+                *(JGeometry::TVec3f*)&rupee->mVel = JGeometry::TVec3f(lbl_80541D88, lbl_80541DA0, lbl_80541DBC);
+                break;
+            }
+            if (*((u8*)lbl_8053AAF8 + 0x7e) == 1) {
+                rupee->mLifetime = RUPY_SHAKEN_LIFETIME_ALT;
+            } else {
+                rupee->mLifetime = RUPY_SHAKEN_LIFETIME;
+            }
+            rupee->mFlagsB0 = RUPY_ACTOR_FLAGS;
+            if (rupee->mKind >= RUPY_FIRST_BIG_KIND) {
+                rupee->mFlagsB0 = RUPY_ACTOR_FLAGS_BIG;
+            }
+            rupee->mState = RUPY_FALL;
         }
-        s32 index = fn_801F8544(GetActorPool(), kind, *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x268));
-        if (index >= 0) {
-            char* spawned = (char*)ActorPool_GetByHandle(GetActorPool(), index);
-            switch (dir) {
-case 0: *(JGeometry::TVec3f*)(spawned + 0x3c) = JGeometry::TVec3f(lbl_80541DB0, lbl_80541D88, lbl_80541DBC); break;
-case 1: *(JGeometry::TVec3f*)(spawned + 0x3c) = JGeometry::TVec3f(lbl_80541DA0, lbl_80541D88, lbl_80541DBC); break;
-case 2: *(JGeometry::TVec3f*)(spawned + 0x3c) = JGeometry::TVec3f(lbl_80541D88, -lbl_80541DA0, lbl_80541DBC); break;
-case 3: *(JGeometry::TVec3f*)(spawned + 0x3c) = JGeometry::TVec3f(lbl_80541D88, lbl_80541DA0, lbl_80541DBC); break;
-}
+
+        u16 spawnType = rupee->field_94;
+        if ((spawnType >= RUPY_SPAWN_DROP_SAVED_FIRST && spawnType <= RUPY_SPAWN_DROP_SAVED_LAST) ||
+            (spawnType >= RUPY_SPAWN_HIDDEN_SAVED_FIRST && spawnType <= RUPY_SPAWN_HIDDEN_SAVED_LAST) ||
+            spawnType == RUPY_SPAWN_DROP_SAVED_SHAKEN || spawnType == RUPY_SPAWN_HIDDEN_SAVED_SHAKEN) {
+            rupee->v10(0xff, 1);
         }
-        detach__5ActorFv(this_);
-    } else {
-        if (*(u16*)(this_ + 0x94) == 0x1f) dir = fn_8023A240();
-        else dir = *(u16*)(this_ + 0x94) - 0xc;
-        switch (dir) {
-case 0: *(JGeometry::TVec3f*)(this_ + 0x3c) = JGeometry::TVec3f(lbl_80541DB0, lbl_80541D88, lbl_80541DBC); break;
-case 1: *(JGeometry::TVec3f*)(this_ + 0x3c) = JGeometry::TVec3f(lbl_80541DA0, lbl_80541D88, lbl_80541DBC); break;
-case 2: *(JGeometry::TVec3f*)(this_ + 0x3c) = JGeometry::TVec3f(lbl_80541D88, -lbl_80541DA0, lbl_80541DBC); break;
-case 3: *(JGeometry::TVec3f*)(this_ + 0x3c) = JGeometry::TVec3f(lbl_80541D88, lbl_80541DA0, lbl_80541DBC); break;
-}
-        if (*((u8*)lbl_8053AAF8 + 0x7e) == 1) *(s32*)(this_ + 0x24c) = 0x3d9;
-        else *(s32*)(this_ + 0x24c) = 0x325;
-        *(s32*)(this_ + 0xb0) = 0x20000;
-        if (*(s32*)(this_ + 0x268) >= 4) *(s32*)(this_ + 0xb0) = 0x2000a;
-        *(s32*)(this_ + 0x230) = 0;
-    }
-    u16 subtype = *(u16*)(this_ + 0x94);
-    if ((subtype >= 4 && subtype <= 7) || (subtype >= 0xc && subtype <= 0xf) || subtype == 0x1d || subtype == 0x1f)
-        ((Actor*)this_)->v10(0xff, 1);
-    return;
-} while (++i < 4);
+        return;
+    } while (++player < 4);
 }
 
 extern "C" void fn_802F86CC(void* a, void* pos, void* obj, s32 id, DrawRec* rec, f32 sx, f32 sy);
