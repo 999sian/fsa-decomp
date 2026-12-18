@@ -76,61 +76,62 @@ extern "C" void fn_80432638(char* this_) {
 
 extern "C" void fn_80402CE0(void* p, f32 x, f32 y);
 extern "C" const f32 lbl_80543BB8;
-extern "C" void fn_80432750(char* this_, u8 flag, f32 a, f32 b, f32 c, f32 d) {
-    fn_8013B490(lbl_8053AB10);
-    if (*(u8*)(this_ + 0xa4) == 0) {
-        f32 t;
-        f32 sx;
-        f32 sy;
-        sx = c / *(f32*)(*(char**)(this_ + 0x20) + 0x18);
-        sy = d / *(f32*)(*(char**)(this_ + 0x20) + 0x1c);
-        t = *(f32*)(*(char**)(this_ + 0x20) + 0x10);
-        a = (a + c * lbl_80543BB8) - (t + ((J2DScreen*)*(void**)(this_ + 4))->search(0x004E646174613031ULL)->getBounds()->i.x);
-        f32 y = *(f32*)(*(char**)(this_ + 0x20) + 0x14);
+extern "C" void fn_80432750(GbaWindow* window, u8 showData, f32 left, f32 top, f32 width, f32 height) {
+    // Draws the GBA window stretched over the given screen rectangle. The data pane only shows at full width.
+    fn_8013B490(lbl_8053AB10); // sets up the 2D port
+    if (window->mIsSmall == 0) {
+        f32 centerX;
+        f32 scaleX;
+        f32 scaleY;
+        scaleX = width / window->mPanes[2]->width;
+        scaleY = height / window->mPanes[2]->height;
+        centerX = window->mPanes[2]->centerX;
+        // From here on, left is the horizontal offset of the panes from their rest position.
+        left = (left + width * lbl_80543BB8) - (centerX + window->mScreen->search(PANE_TAG_WINDOW_ORIGIN)->getBounds()->i.x);
+        f32 centerY = window->mPanes[2]->centerY;
 
-        f32 resultY = (b + d * lbl_80543BB8) - (y + ((J2DScreen*)*(void**)(this_ + 4))->search(0x004E646174613031ULL)->getBounds()->i.y);
-        char* p = this_;
-        for (s32 i = 0; i < 4; ++i, p += 4) {
-            PaneState_MoveFromCenter(*(void**)(p + 0x18), a, resultY);
-            fn_80402CE0(*(void**)(p + 0x18), sx, sy);
+        f32 offsetY = (top + height * lbl_80543BB8) - (centerY + window->mScreen->search(PANE_TAG_WINDOW_ORIGIN)->getBounds()->i.y);
+        for (s32 i = 0; i < 4; ++i) {
+            PaneState_MoveFromCenter(window->mPanes[i], left, offsetY);
+            fn_80402CE0(window->mPanes[i], scaleX, scaleY);
         }
-        if (flag != 0 && sx == 1.0f) {
-            if (*(u16*)(this_+0x9e) == 1 || *(u16*)(this_+0x9e) == 2 || *(u16*)(this_+0x9e) == 3) this_[0xa2] = 1;
-            else this_[0xa2] = 0;
-            if (*(u8*)(this_ + 0xa2) == *(u8*)(this_ + 0xa3)) {
-                J2DPane* pane = *(J2DPane**)(*(char**)(this_ + 0x34) + 4);
-                if (!((u8*)pane)[0xb0]) pane->show();
-                if (*(u8*)(this_ + 0xa2) == 1) resultY += 290.0f;
-                PaneState_MoveFromCenter(*(void**)(this_ + 0x34), a, resultY);
+        if (showData != 0 && scaleX == 1.0f) {
+            if (window->mMode == 1 || window->mMode == 2 || window->mMode == 3) window->mDataPaneLow = 1;
+            else window->mDataPaneLow = 0;
+            if (window->mDataPaneLow == window->mDataPaneWasLow) {
+                J2DPane* pane = window->mDataPane->pane;
+                if (!pane->mIsVisible) pane->show();
+                if (window->mDataPaneLow == 1) offsetY += 290.0f;
+                PaneState_MoveFromCenter(window->mDataPane, left, offsetY);
             } else {
-                J2DPane* pane = *(J2DPane**)(*(char**)(this_ + 0x34) + 4);
-                if (((u8*)pane)[0xb0]) pane->hide();
-                this_[0xa3] = this_[0xa2];
+                // Hide it for one frame while it changes place.
+                J2DPane* pane = window->mDataPane->pane;
+                if (pane->mIsVisible) pane->hide();
+                window->mDataPaneWasLow = window->mDataPaneLow;
             }
         } else {
-            J2DPane* pane = *(J2DPane**)(*(char**)(this_ + 0x34) + 4);
-            if (((u8*)pane)[0xb0]) pane->hide();
-            if (sx != 1.0f && *(u8*)(this_ + 0xac) == 1) this_[0xac] = 0;
+            J2DPane* pane = window->mDataPane->pane;
+            if (pane->mIsVisible) pane->hide();
+            if (scaleX != 1.0f && window->mShowDiving == 1) window->mShowDiving = 0;
         }
-        ((J2DScreen*)*(void**)(this_ + 4))->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+        window->mScreen->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
     } else {
-        f32 sx;
-        f32 sy;
-        f32 t;
-        sx = c / *(f32*)(*(char**)(this_ + 0x2c) + 0x18);
-        sy = d / *(f32*)(*(char**)(this_ + 0x2c) + 0x1c);
-        t = *(f32*)(*(char**)(this_ + 0x2c) + 0x10);
-        a = (a + c * lbl_80543BB8) - (t + ((J2DScreen*)*(void**)(this_ + 8))->search(0x004E646174613031ULL)->getBounds()->i.x);
-        f32 y = *(f32*)(*(char**)(this_ + 0x2c) + 0x14);
+        f32 scaleX;
+        f32 scaleY;
+        f32 centerX;
+        scaleX = width / window->mSmallPanes[1]->width;
+        scaleY = height / window->mSmallPanes[1]->height;
+        centerX = window->mSmallPanes[1]->centerX;
+        left = (left + width * lbl_80543BB8) - (centerX + window->mSmallScreen->search(PANE_TAG_WINDOW_ORIGIN)->getBounds()->i.x);
+        f32 centerY = window->mSmallPanes[1]->centerY;
 
-        f32 resultY = (b + d * lbl_80543BB8) - (y + ((J2DScreen*)*(void**)(this_ + 8))->search(0x004E646174613031ULL)->getBounds()->i.y);
+        f32 offsetY = (top + height * lbl_80543BB8) - (centerY + window->mSmallScreen->search(PANE_TAG_WINDOW_ORIGIN)->getBounds()->i.y);
         s32 i;
-        char* p = this_;
-        for (i = 0; i < 3; ++i, p += 4) {
-            PaneState_MoveFromCenter(*(void**)(p + 0x28), a, resultY);
-            fn_80402CE0(*(void**)(p + 0x28), sx, sy);
+        for (i = 0; i < 3; ++i) {
+            PaneState_MoveFromCenter(window->mSmallPanes[i], left, offsetY);
+            fn_80402CE0(window->mSmallPanes[i], scaleX, scaleY);
         }
-        ((J2DScreen*)*(void**)(this_ + 8))->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+        window->mSmallScreen->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
     }
 }
 
