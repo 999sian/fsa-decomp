@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+class Actor;
+
 enum {
     TERRAIN_SPRITE_IDLE = 0,
     TERRAIN_SPRITE_BREAK_DELAY = 1,
