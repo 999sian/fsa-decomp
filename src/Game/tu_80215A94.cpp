@@ -220,23 +220,7 @@ extern "C" void fn_80215BCC(const HrmnTable* t, int idx) {
 #pragma opt_propagation reset
 #pragma opt_propagation off
 extern "C" int fn_80215C6C(const HrmnTable* t, int idx) {
-    int result = 0;
-    unsigned off = (unsigned)idx * sizeof(HrmnEntry);
-    if (*(off + (const u8*)t + 0x1c) != 0 && !fn_801ED7B0((u8*)t + off + 0x1c)) {
-        u8* rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
-        u8 hi = rec[0x79];
-        u8 lo = rec[0x78];
-        if (hi == 0 && lo == 0) {
-            result = 1;
-        } else {
-            u8 a = *(off + (const u8*)t + 0x24);
-            u8 b = *(off + (const u8*)t + 0x25);
-            if (a < hi || ((u8)a == hi && (u8)b < lo)) {
-                result = 1;
-            }
-        }
-    }
-    return result;
+    return t->isNewRecord(idx);
 }
 #pragma opt_propagation reset
 extern "C" int fn_80215D38(HrmnTable* t) {
