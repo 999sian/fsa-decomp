@@ -2,6 +2,8 @@
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
 #include "Game/ItemBase.h"
+#include "Game/Key0.h"
+#include "Game/TileCollision.h"
 
 #undef ALIGN_NEXT
 #undef ALIGN_PREV
@@ -204,7 +206,7 @@ extern "C" void fn_802C1778(char* p) {
     } else {
         return;
     }
-    key0RecordDropTile(p, *(s16*)(p + 0x2a8), Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)),
+    key0RecordDropTile(p, *(u16*)(p + 0x2a8), Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)),
                        Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)), *(u32*)(p + 0x23c));
     *(u16*)(p + 0x2a8) = 0xffff;
 }
