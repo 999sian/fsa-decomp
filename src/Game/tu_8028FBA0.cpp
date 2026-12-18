@@ -16,6 +16,26 @@
 
 class Actor;
 
+// The area manager (fn_802D6A9C), as far as it says where in the game the players are.
+struct AreaLocation {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ s32 mLevel; // 0-7
+    /* 0x08 */ s32 mStage; // of the level
+    /* 0x0C */ u8 padC[0x8];
+    /* 0x14 */ s32 mMapX; // cell of the stage's 10 by 10 map shown on the TV
+    /* 0x18 */ s32 mMapY;
+};
+
+// One column of the map's room numbers: they're at 0x60 of the area manager, a row of 10 bytes after the
+// other, and a pointer to this is the area manager's plus the column.
+struct AreaMapColumn {
+    /* 0x00 */ u8 pad0[0x60];
+    struct {
+        u8 roomNumber;
+        u8 otherColumns[9];
+    } rows[1];
+};
+
 struct StageRec {
     u8 type;
     u8 pad1[9];
