@@ -78,7 +78,7 @@ void operator delete(void *p);
 #include "JSystem/JUtility/JUTGamePad.h"
 
 #pragma opt_propagation off
-static inline void* JUTGamePad_construct(s32 port, u8* pad) {
+extern "C" void* fn_8008CF54(u8* pad, s32 port) {
     u8* self;
     __ct__11JKRDisposerFv(pad);
     *(u32*)pad = (u32)lbl_80499490;
