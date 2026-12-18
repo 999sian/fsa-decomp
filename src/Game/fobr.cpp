@@ -87,22 +87,6 @@ extern "C" const f32 lbl_8053F9B8;
 extern "C" const f32 lbl_8053F9BC;
 extern "C" const f32 lbl_8053F9C0;
 extern "C" const f32 lbl_8053F9C4;
-static inline f32 fobrSin(s16 angle) { return sincosTable___5JMath[(u16)angle >> 5].first; }
-static inline f32 fobrCos(s16 angle) { return sincosTable___5JMath[(u16)angle >> 5].second; }
-
-static inline void fobrSetBox(f32* box, f32 left, f32 top, f32 right, f32 bottom) {
-    box[0] = left;
-    box[1] = top;
-    box[2] = right;
-    box[3] = bottom;
-}
-
-static inline void fobrSetVelocity(FobrVec* vel, s16 angle, f32 speed, f32 z) {
-    vel->x = fobrSin(angle) * speed;
-    vel->y = fobrCos(angle) * speed;
-    vel->z = z;
-}
-
 #pragma opt_propagation off
 extern "C" void fn_8020B434(u8* this_) {
     if (*(s32*)(this_ + 0x248) == 1) {
