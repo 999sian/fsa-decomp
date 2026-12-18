@@ -186,6 +186,7 @@ static inline f32 DMGF_Lerp(f32 t, f32 lo, f32 hi) {
     return t * (hi - lo) + lo;
 }
 
+#pragma optimization_level 3
 #pragma gen_fsel on
 extern "C" void fn_80115BC4(const char* p, const JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
@@ -200,10 +201,8 @@ extern "C" void fn_80115BC4(const char* p, const JGeometry::TVec3<f32>* a, JGeom
             dir.sub(*(const JGeometry::TVec3<f32>*)(p + 0xc), *a);
             dir.z = 0.0f;
             dir.normalize();
-            f32 w = d;
-            w -= t;
-            f32 s;
-            if (w >= 0.0f) {
+            f32 s = d - t;
+            if (s >= 0.0f) {
                 s = t;
             } else {
                 s = d;
@@ -216,6 +215,7 @@ extern "C" void fn_80115BC4(const char* p, const JGeometry::TVec3<f32>* a, JGeom
     *out += b;
 }
 #pragma gen_fsel off
+#pragma optimization_level reset
 extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= 100.0f) {
