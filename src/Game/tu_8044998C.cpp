@@ -1,5 +1,6 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
+#include "Game/ResultsDigits.h"
 struct J2DScreen {
     J2DScreen();
     u8 pad[0x118];
