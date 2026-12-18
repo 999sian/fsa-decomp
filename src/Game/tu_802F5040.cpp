@@ -3143,90 +3143,91 @@ extern "C" f32 lbl_80541538;
 extern "C" f32 lbl_8054153C;
 extern "C" f32 lbl_80541610;
 extern "C" f32 lbl_80541614;
-extern "C" void fn_802FF798(void* mgr) {
-    s32 v;
+// Resets sprite state and initializes tile UVs, viewport rectangles, and palette textures.
+extern "C" void fn_802FF798(void* manager) {
+    s32 corner;
     s32 layer;
-    s32 bank;
-    s32 pal;
-    s32 i;
-    s32 j;
-    s32 n;
-    u8* p;
-    u8* this_ = (u8*)mgr;
+    s32 textureBank;
+    s32 palette;
+    s32 groupIndex;
+    s32 slot;
+    s32 tileIndex;
+    u8* group;
+    u8* spriteManager = (u8*)manager;
 
-    for (i = 0; i < 4; i++) {
-        this_[0x235c + i] = 0;
-        this_[0x2360 + i] = 0;
+    for (groupIndex = 0; groupIndex < 4; groupIndex++) {
+        spriteManager[0x235c + groupIndex] = 0;
+        spriteManager[0x2360 + groupIndex] = 0;
     }
-    this_[0x2364] = 0;
-    this_[0x2365] = 1;
-    *(f32*)(this_ + 0x2368) = *(f32*)(this_ + 0x236c) = *(f32*)(this_ + 0x2370) = 0.0f;
-    *(f32*)(this_ + 0x2374) = *(f32*)(this_ + 0x2378) = *(f32*)(this_ + 0x237c) = 0.0f;
-    *(s32*)(this_ + 0x2380) = 0x40;
-    *(s32*)(this_ + 0x2384) = 0x40;
-    p = this_;
-    for (i = 0; i < 0x20; i++) {
-        for (j = 0; j < 8; j++) {
-            *(s32*)(p + 0x2398 + j * 0x9c) = 0;
+    spriteManager[0x2364] = 0;
+    spriteManager[0x2365] = 1;
+    *(f32*)(spriteManager + 0x2368) = *(f32*)(spriteManager + 0x236c) = *(f32*)(spriteManager + 0x2370) = 0.0f;
+    *(f32*)(spriteManager + 0x2374) = *(f32*)(spriteManager + 0x2378) = *(f32*)(spriteManager + 0x237c) = 0.0f;
+    *(s32*)(spriteManager + 0x2380) = 0x40;
+    *(s32*)(spriteManager + 0x2384) = 0x40;
+    group = spriteManager;
+    for (groupIndex = 0; groupIndex < 0x20; groupIndex++) {
+        for (slot = 0; slot < 8; slot++) {
+            *(s32*)(group + 0x2398 + slot * 0x9c) = 0;
         }
-        p += 0x4e0;
+        group += 0x4e0;
     }
-    this_[0xbf98] = 0;
-    *(s32*)(this_ + 0x2388) = 0;
-    for (int k = 0; k < 0x10; k++) {
-        *(s32*)(this_ + 0xbf9c + k * 0x28) = 0;
+    spriteManager[0xbf98] = 0;
+    *(s32*)(spriteManager + 0x2388) = 0;
+    for (int effectIndex = 0; effectIndex < 0x10; effectIndex++) {
+        *(s32*)(spriteManager + 0xbf9c + effectIndex * 0x28) = 0;
     }
     for (int row = 0; row < 0x40; row++) {
         for (int col = 0; col < 0x10; col++) {
-            n = row * 0x10 + col;
-            ((f32*)*(u8**)(this_ + 0x110))[n * 2] = 0.0078125f * (8.0f * (f32)col + 0.501f);
-            ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 1] = 0.001953125f * (8.0f * (f32)row + 0.501f);
-            ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 0x800] = 6.98f / 128.0f + ((f32*)*(u8**)(this_ + 0x110))[n * 2];
-            ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 0x801] = ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 1];
-            ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 0x1000] = ((f32*)*(u8**)(this_ + 0x110))[n * 2];
-            ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 0x1001] = 6.98f / 512.0f + ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 1];
-            ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 0x1800] = 6.98f / 128.0f + ((f32*)*(u8**)(this_ + 0x110))[n * 2];
-            ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 0x1801] = 6.98f / 512.0f + ((f32*)*(u8**)(this_ + 0x110))[n * 2 + 1];
+            tileIndex = row * 0x10 + col;
+            ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2] = 0.0078125f * (8.0f * (f32)col + 0.501f);
+            ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 1] = 0.001953125f * (8.0f * (f32)row + 0.501f);
+            ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 0x800] = 6.98f / 128.0f + ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2];
+            ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 0x801] = ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 1];
+            ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 0x1000] = ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2];
+            ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 0x1001] = 6.98f / 512.0f + ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 1];
+            ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 0x1800] = 6.98f / 128.0f + ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2];
+            ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 0x1801] = 6.98f / 512.0f + ((f32*)*(u8**)(spriteManager + 0x110))[tileIndex * 2 + 1];
         }
     }
-    *(s32*)(this_ + 0xc21c) = 0;
-    *(s32*)(this_ + 0xd320) = 0;
-    *(s32*)(this_ + 0xe424) = 0;
-    fn_802FDDD4(this_);
-    for (v = 0; v < 4; v++) {
-        this_[0x12c + v] = 0;
-        *(s32*)(this_ + v * 4 + 0x138) = 0;
-        this_[0x148 + v] = 0;
-        this_[0x14c + v] = 0;
-        this_[0x210 + v] = 0;
-        SetRect802F((s32*)(this_ + v * 0x10 + 0x1d0),
-                    (v & 1) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4) - 0x60 : 0x18,
-                    (v & 2) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - 0x90 : 0x48,
+    *(s32*)(spriteManager + 0xc21c) = 0;
+    *(s32*)(spriteManager + 0xd320) = 0;
+    *(s32*)(spriteManager + 0xe424) = 0;
+    fn_802FDDD4(spriteManager);
+    for (corner = 0; corner < 4; corner++) {
+        spriteManager[0x12c + corner] = 0;
+        *(s32*)(spriteManager + corner * 4 + 0x138) = 0;
+        spriteManager[0x148 + corner] = 0;
+        spriteManager[0x14c + corner] = 0;
+        spriteManager[0x210 + corner] = 0;
+        SetRect802F((s32*)(spriteManager + corner * 0x10 + 0x1d0),
+                    (corner & 1) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4) - 0x60 : 0x18,
+                    (corner & 2) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - 0x90 : 0x48,
                     0x48, 0x48);
-        this_[0x217 + v] = 0;
+        spriteManager[0x217 + corner] = 0;
     }
-    this_[0x216] = 0;
-    this_[0x214] = 0;
-    this_[0x215] = 0;
-    *(s32*)(this_ + 0x22c) = -1;
-    *(s32*)(this_ + 0x230) = -1;
-    *(s32*)(this_ + 0x234) = 0;
-    this_[0x248] = 0;
-    this_[0xe450] = 1;
-    this_[0xe451] = 1;
-    *(f32*)(this_ + 0xe458) = 1.8f;
-    *(f32*)(this_ + 0xe45c) = -0.25f;
-    *(s32*)(this_ + 0x2390) = 0;
-    *(s32*)(this_ + 0x2394) = 0;
-    this_[0xe461] = 1;
+    spriteManager[0x216] = 0;
+    spriteManager[0x214] = 0;
+    spriteManager[0x215] = 0;
+    *(s32*)(spriteManager + 0x22c) = -1;
+    *(s32*)(spriteManager + 0x230) = -1;
+    *(s32*)(spriteManager + 0x234) = 0;
+    spriteManager[0x248] = 0;
+    spriteManager[0xe450] = 1;
+    spriteManager[0xe451] = 1;
+    *(f32*)(spriteManager + 0xe458) = 1.8f;
+    *(f32*)(spriteManager + 0xe45c) = -0.25f;
+    *(s32*)(spriteManager + 0x2390) = 0;
+    *(s32*)(spriteManager + 0x2394) = 0;
+    spriteManager[0xe461] = 1;
     for (layer = 0; layer < 3; layer++) {
-        for (bank = 0; bank < 4; bank++) {
-            for (pal = 0; pal < 0x10; pal++) {
-                GXInitTlutObj((GXTlutObj*)(this_ + 0x25c + layer * 0x300 + bank * 0xc0 + pal * 0xc),
-                              *(u8**)(this_ + 0xc8 + (layer * 4 + bank) * 4) + pal * 0x20, (GXTlutFmt)2, 0x10);
-                GXInitTexObjCI((GXTexObj*)(this_ + 0xb5c + layer * 0x800 + bank * 0x200 + pal * 0x20),
-                               *(void**)(this_ + 0x88 + bank * 4), 0x100, 0x100, (GXCITexFmt)8, (GXTexWrapMode)0,
-                               (GXTexWrapMode)0, 0, ((u32*)lbl_8046F940)[pal]);
+        for (textureBank = 0; textureBank < 4; textureBank++) {
+            for (palette = 0; palette < 0x10; palette++) {
+                GXInitTlutObj((GXTlutObj*)(spriteManager + 0x25c + layer * 0x300 + textureBank * 0xc0 + palette * 0xc),
+                              *(u8**)(spriteManager + 0xc8 + (layer * 4 + textureBank) * 4) + palette * 0x20, GX_TL_RGB5A3, 0x10);
+                GXInitTexObjCI((GXTexObj*)(spriteManager + 0xb5c + layer * 0x800 + textureBank * 0x200 + palette * 0x20),
+                               *(void**)(spriteManager + 0x88 + textureBank * 4), 0x100, 0x100, GX_TF_C4, GX_CLAMP,
+                               GX_CLAMP, 0, ((u32*)lbl_8046F940)[palette]);
             }
         }
     }
