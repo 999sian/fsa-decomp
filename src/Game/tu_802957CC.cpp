@@ -833,16 +833,19 @@ static inline void saveHouseGrid(char* self) {
     gridBase.y += 8.0f;
     gridBase.z = 0.0f;
     JGeometry::TVec3f grid(gridBase);
-    for (s32 i = 0; i < 6; i++) {
+    char* row;
+    s32 i, j;
+    char* col;
+    for (i = 0, row = self; i < 6; i++, row += 0xc) {
         grid.y = gridBase.y;
-        for (s32 j = 0; j < 6; j++) {
-            *(u16*)(self + i * 0xc + j * 2 + 0x320) = fn_80226850(&grid, 1);
-            *(u16*)(self + i * 0xc + j * 2 + 0x368) = fn_80226850(&grid, 0);
+        for (j = 0, col = row; j < 6; j++, col += 2) {
+            *(u16*)(col + 0x320) = fn_80226850(&grid, 1);
+            *(u16*)(col + 0x368) = fn_80226850(&grid, 0);
             if (*(u8*)(self + 0x2b5) == 0) {
                 if (*(s32*)(self + 0x244) == 0 || *(s32*)(self + 0x244) == 2)
-                    *(u16*)(self + i * 0xc + j * 2 + 0x3b0) = 0x78;
+                    *(u16*)(col + 0x3b0) = 0x78;
                 else
-                    *(u16*)(self + i * 0xc + j * 2 + 0x3b0) = 0x360;
+                    *(u16*)(col + 0x3b0) = 0x360;
             }
             grid.y += 16.0f;
         }
