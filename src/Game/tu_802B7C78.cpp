@@ -155,84 +155,85 @@ extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
 #pragma opt_lifetimes on
 #pragma opt_propagation on
 #pragma opt_dead_code reset
-extern "C" void fn_802B8078(char* this_) {
-    s32 oldRoom;
-    s32 nextRoom;
-    *(s32*)(this_ + 0x29c) = fn_8023DE58(*(s32*)(this_ + 0x298));
-    nextRoom = *(s32*)(this_ + 0x29c);
-    if (nextRoom < 8) {
-        if (*(volatile s32*)(this_ + 4) >= 8) {
-            *(JGeometry::TVec3f*)(this_ + 0xc) = *(JGeometry::TVec3f*)(this_ + 0x28c);
-            *(s32*)(this_ + 4) = *(s32*)(this_ + 0x29c);
-            JGeometry::TVec3f v;
-            v.x = *(f32*)(this_+0xc);
-            v.y = *(f32*)(this_+0x10);
-            v.z = *(f32*)(this_+0x14);
-            v.y += 32.0f;
-            v.z += 16.0f;
-            SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
-            fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(this_ + 4), this_ + 0xc, 3);
-            *(s32*)(this_ + 0x244) = 0x32;
-            *(s32*)(this_ + 0x24c) = 0;
-            *(s32*)(this_ + 0x230) = 4;
+// Selects the actor's transition based on the target player's room and spawns effects on room changes.
+extern "C" void fn_802B8078(char* actor) {
+    s32 currentRoom;
+    s32 playerRoom;
+    *(s32*)(actor + 0x29c) = fn_8023DE58(*(s32*)(actor + 0x298));
+    playerRoom = *(s32*)(actor + 0x29c);
+    if (playerRoom < 8) {
+        if (*(volatile s32*)(actor + 4) >= 8) {
+            *(JGeometry::TVec3f*)(actor + 0xc) = *(JGeometry::TVec3f*)(actor + 0x28c);
+            *(s32*)(actor + 4) = *(s32*)(actor + 0x29c);
+            JGeometry::TVec3f effectPos;
+            effectPos.x = *(f32*)(actor+0xc);
+            effectPos.y = *(f32*)(actor+0x10);
+            effectPos.z = *(f32*)(actor+0x14);
+            effectPos.y += 32.0f;
+            effectPos.z += 16.0f;
+            SpawnParticleEffect(*(s32*)(actor + 4), &effectPos, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
+            fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
+            *(s32*)(actor + 0x244) = 0x32;
+            *(s32*)(actor + 0x24c) = 0;
+            *(s32*)(actor + 0x230) = 4;
         } else {
-            *(s32*)(this_ + 0x230) = 2;
-            *(s32*)(this_ + 0x244) = 300;
+            *(s32*)(actor + 0x230) = 2;
+            *(s32*)(actor + 0x244) = 300;
         }
     } else {
-        oldRoom = *(volatile s32*)(this_ + 4);
-        if (oldRoom >= 8) {
-            if (nextRoom == oldRoom) {
-                *(s32*)(this_ + 0x230) = 7;
-                *(s32*)(this_ + 0x244) = 300;
+        currentRoom = *(volatile s32*)(actor + 4);
+        if (currentRoom >= 8) {
+            if (playerRoom == currentRoom) {
+                *(s32*)(actor + 0x230) = 7;
+                *(s32*)(actor + 0x244) = 300;
             } else {
-                *(JGeometry::TVec3f*)(this_ + 0xc) = *(JGeometry::TVec3f*)(this_ + 0x28c);
-                *(s32*)(this_ + 4) = *(s32*)(this_ + 0x29c);
-                JGeometry::TVec3f v;
-            v.x = *(f32*)(this_+0xc);
-            v.y = *(f32*)(this_+0x10);
-            v.z = *(f32*)(this_+0x14);
-                v.y += 32.0f;
-                v.z += 16.0f;
-                SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
-                fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(this_ + 4), this_ + 0xc, 3);
-                *(s32*)(this_ + 0x244) = 0x32;
-                *(s32*)(this_ + 0x24c) = 0;
-                *(s32*)(this_ + 0x230) = 4;
+                *(JGeometry::TVec3f*)(actor + 0xc) = *(JGeometry::TVec3f*)(actor + 0x28c);
+                *(s32*)(actor + 4) = *(s32*)(actor + 0x29c);
+                JGeometry::TVec3f effectPos;
+                effectPos.x = *(f32*)(actor+0xc);
+                effectPos.y = *(f32*)(actor+0x10);
+                effectPos.z = *(f32*)(actor+0x14);
+                effectPos.y += 32.0f;
+                effectPos.z += 16.0f;
+                SpawnParticleEffect(*(s32*)(actor + 4), &effectPos, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
+                fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
+                *(s32*)(actor + 0x244) = 0x32;
+                *(s32*)(actor + 0x24c) = 0;
+                *(s32*)(actor + 0x230) = 4;
             }
         } else {
-            JGeometry::TVec3f v;
-            v.x = *(f32*)(this_+0xc);
-            v.y = *(f32*)(this_+0x10);
-            v.z = *(f32*)(this_+0x14);
-            v.y += 32.0f;
-            v.z += 16.0f;
-            SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
-            fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(this_ + 4), this_ + 0xc, 3);
-            *(JGeometry::TVec3f*)(this_ + 0x28c) = *(JGeometry::TVec3f*)(this_ + 0xc);
-            JGeometry::TVec3f* src = (JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x298));
-            *(JGeometry::TVec3f*)(this_ + 0xc) = *src;
-            *(s32*)(this_ + 4) = *(s32*)(this_ + 0x29c);
-            *(s32*)(this_ + 0x244) = 0xb4;
-            *(s32*)(this_ + 0x24c) = 0;
-            *(s32*)(this_ + 0x230) = 5;
-            Vec t;
-            t.x = *(f32*)(this_ + 0xc) - 16.0f;
-            t.y = *(f32*)(this_ + 0x10) - 16.0f;
-            t.z = *(f32*)(this_ + 0x14);
-            Actor_CreateByID(GetActorPool(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
-            t.x = 16.0f + *(f32*)(this_ + 0xc);
-            t.y = *(f32*)(this_ + 0x10) - 16.0f;
-            t.z = *(f32*)(this_ + 0x14);
-            Actor_CreateByID(GetActorPool(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
-            t.x = *(f32*)(this_ + 0xc) - 16.0f;
-            t.y = 16.0f + *(f32*)(this_ + 0x10);
-            t.z = *(f32*)(this_ + 0x14);
-            Actor_CreateByID(GetActorPool(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
-            t.x = 16.0f + *(f32*)(this_ + 0xc);
-            t.y = 16.0f + *(f32*)(this_ + 0x10);
-            t.z = *(f32*)(this_ + 0x14);
-            Actor_CreateByID(GetActorPool(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
+            JGeometry::TVec3f effectPos;
+            effectPos.x = *(f32*)(actor+0xc);
+            effectPos.y = *(f32*)(actor+0x10);
+            effectPos.z = *(f32*)(actor+0x14);
+            effectPos.y += 32.0f;
+            effectPos.z += 16.0f;
+            SpawnParticleEffect(*(s32*)(actor + 4), &effectPos, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
+            fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
+            *(JGeometry::TVec3f*)(actor + 0x28c) = *(JGeometry::TVec3f*)(actor + 0xc);
+            JGeometry::TVec3f* playerPos = (JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(actor + 0x298));
+            *(JGeometry::TVec3f*)(actor + 0xc) = *playerPos;
+            *(s32*)(actor + 4) = *(s32*)(actor + 0x29c);
+            *(s32*)(actor + 0x244) = 0xb4;
+            *(s32*)(actor + 0x24c) = 0;
+            *(s32*)(actor + 0x230) = 5;
+            Vec spawnPos;
+            spawnPos.x = *(f32*)(actor + 0xc) - 16.0f;
+            spawnPos.y = *(f32*)(actor + 0x10) - 16.0f;
+            spawnPos.z = *(f32*)(actor + 0x14);
+            Actor_CreateByID(GetActorPool(), 'KMRI', *(s32*)(actor + 4), &spawnPos, 0x81, -1, -1);
+            spawnPos.x = 16.0f + *(f32*)(actor + 0xc);
+            spawnPos.y = *(f32*)(actor + 0x10) - 16.0f;
+            spawnPos.z = *(f32*)(actor + 0x14);
+            Actor_CreateByID(GetActorPool(), 'KMRI', *(s32*)(actor + 4), &spawnPos, 0x81, -1, -1);
+            spawnPos.x = *(f32*)(actor + 0xc) - 16.0f;
+            spawnPos.y = 16.0f + *(f32*)(actor + 0x10);
+            spawnPos.z = *(f32*)(actor + 0x14);
+            Actor_CreateByID(GetActorPool(), 'KMRI', *(s32*)(actor + 4), &spawnPos, 0x81, -1, -1);
+            spawnPos.x = 16.0f + *(f32*)(actor + 0xc);
+            spawnPos.y = 16.0f + *(f32*)(actor + 0x10);
+            spawnPos.z = *(f32*)(actor + 0x14);
+            Actor_CreateByID(GetActorPool(), 'KMRI', *(s32*)(actor + 4), &spawnPos, 0x81, -1, -1);
         }
     }
 }
