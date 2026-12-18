@@ -474,26 +474,16 @@ extern "C" void fn_800CFE04(void** self, void* data)
 }
 
 #pragma optimization_level 4
-extern "C" void fn_800CFE2C(void* self, TransformKeyArg* anm, TransformKeyDataArg* src) {
-    f32 f = lbl_8053BC80;
-    int h;
-    int w;
-    h = *(const s16*)((const u8*)src + 10);
-    u8* a = (u8*)anm;
-    const u8* s = (const u8*)src;
-    w = *(const u16*)(s + 0xc);
-    *(u16*)(a + 0x1e) = w;
-    w = s[8];
-    *(s16*)(a + 6) = h;
-    h = s[9];
-    a[4] = w;
-    void* p = *(void**)(s + 0x14);
-    *(u32*)(a + 0x20) = h;
-    *(f32*)(a + 8) = f;
-    *(void**)(a + 0x24) = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(s, p);
-    *(void**)(a + 0xc) = JSUConvertOffsetToPtr<f32>(s, *(void**)(s + 0x18));
-    *(void**)(a + 0x10) = JSUConvertOffsetToPtr<s16>(s, *(void**)(s + 0x1c));
-    *(void**)(a + 0x14) = JSUConvertOffsetToPtr<f32>(s, *(void**)(s + 0x20));
+extern "C" void fn_800CFE2C(void* loader, J3DAnmTransformKey* anm, const J3DAnmTransformKeyData* data) {
+    anm->_1E = data->mExtraInfo1;
+    anm->mMaxFrame = data->mTotalFrameCount;
+    anm->mAttribute = data->mAttribute;
+    anm->_20 = data->mRotationScale;
+    anm->mCurrentFrame = 0;
+    anm->mTable = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)data->mTableOffset);
+    anm->mScaleVals = JSUConvertOffsetToPtr<f32>(data, (void*)data->mScaleOffset);
+    anm->mRotationVals = JSUConvertOffsetToPtr<s16>(data, (void*)data->mRotationOffset);
+    anm->mTranslationVals = JSUConvertOffsetToPtr<f32>(data, (void*)data->mTranslateOffset);
 }
 #pragma optimization_level 4
 extern "C" void fn_800CFEC8(void** self, void* data)
