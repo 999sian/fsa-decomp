@@ -2,6 +2,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
 #include "JSystem/JKernel/JKRHeap.h"
+#include "Game/GameContext.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/J3D/J3DSys.h"
 #include "JSystem/JFramework/JFWDisplay.h"
