@@ -354,78 +354,79 @@ extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void fn_802F601C(void* h, JGeometry::TVec3<f32>* pos, f32 a, f32 b, s32 c, JGeometry::TVec3<f32>* dir);
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
-extern "C" void fn_80223AD8(void* this_, s32 state) {
-    char* p = (char*)this_;
-    JGeometry::TVec3<f32> d;
-    JGeometry::TVec3<f32> n;
-    JGeometry::TVec3<f32> q;
-    JGeometry::TVec3<f32> pos6;
-    JGeometry::TVec3<f32> pos7;
-    JGeometry::TVec3<f32> tmp;
-    switch (state) {
+// Set up the actor's animation, movement, and effects when entering states 5 through 8.
+extern "C" void fn_80223AD8(void* actor, s32 nextState) {
+    char* actorBytes = (char*)actor;
+    JGeometry::TVec3<f32> effectOffset;
+    JGeometry::TVec3<f32> effectDirection;
+    JGeometry::TVec3<f32> effectPosition;
+    JGeometry::TVec3<f32> landingPosition;
+    JGeometry::TVec3<f32> particlePosition;
+    JGeometry::TVec3<f32> offsetPosition;
+    switch (nextState) {
     case 5:
-        *(f32*)(p + 0x258) = 2.5f;
-        fn_801D22A0(p + 0x270, *(s32*)(p + 0x98) + 0x14, 2);
-        *(s32*)(p + 0x2bc) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x116, 0, 0, 0, 0, 1, 1.0f);
-        *(s32*)(p + 0x2c0) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x115, 0, 0, 0, 0, 1, 1.0f);
+        *(f32*)(actorBytes + 0x258) = 2.5f;
+        fn_801D22A0(actorBytes + 0x270, *(s32*)(actorBytes + 0x98) + 0x14, 2);
+        *(s32*)(actorBytes + 0x2bc) = SpawnParticleEffect(*(s32*)(actorBytes + 0x4), actorBytes + 0xc, 0x116, 0, 0, 0, 0, 1, 1.0f);
+        *(s32*)(actorBytes + 0x2c0) = SpawnParticleEffect(*(s32*)(actorBytes + 0x4), actorBytes + 0xc, 0x115, 0, 0, 0, 0, 1, 1.0f);
         break;
     case 6: {
-        *(f32*)(p + 0x258) = 0.0f;
-        JGeometry::TVec3<f32>* vel = (JGeometry::TVec3<f32>*)(p + 0x3c);
-        vel->set(-vel->x, -vel->y, 0.0f);
-        vel->normalize();
-        vel->scale(1.2f);
-        *(f32*)(p + 0x44) = 4.0f;
-        fn_801D22DC(p + 0x270, *(s32*)(p + 0x98) + 0xc, 0, 0);
-        if (!fn_801CD2F8(*(s32*)(p + 0x4))) {
-            s32 id = fn_801F7884(GetActorPool(), 'LFGN', *(s32*)(p + 0x4));
-            if (id >= 0) {
-                void* a = ActorPool_GetByHandle(GetActorPool(), id);
-                if (a != 0) {
-                    pos6 = *(JGeometry::TVec3<f32>*)(p + 0xc);
-                    fn_8036D858(a, &pos6);
+        *(f32*)(actorBytes + 0x258) = 0.0f;
+        JGeometry::TVec3<f32>* velocity = (JGeometry::TVec3<f32>*)(actorBytes + 0x3c);
+        velocity->set(-velocity->x, -velocity->y, 0.0f);
+        velocity->normalize();
+        velocity->scale(1.2f);
+        *(f32*)(actorBytes + 0x44) = 4.0f;
+        fn_801D22DC(actorBytes + 0x270, *(s32*)(actorBytes + 0x98) + 0xc, 0, 0);
+        if (!fn_801CD2F8(*(s32*)(actorBytes + 0x4))) {
+            s32 leafHandle = fn_801F7884(GetActorPool(), 'LFGN', *(s32*)(actorBytes + 0x4));
+            if (leafHandle >= 0) {
+                void* leafActor = ActorPool_GetByHandle(GetActorPool(), leafHandle);
+                if (leafActor != 0) {
+                    landingPosition = *(JGeometry::TVec3<f32>*)(actorBytes + 0xc);
+                    fn_8036D858(leafActor, &landingPosition);
                 }
             }
         }
-        fn_801F0E34(this_, 0x400eb, 0);
-        d.set(0.0f, 0.0f, 0.0f);
-        switch (*(s32*)(p + 0x98)) {
+        fn_801F0E34(actor, 0x400eb, 0);
+        effectOffset.set(0.0f, 0.0f, 0.0f);
+        switch (*(s32*)(actorBytes + 0x98)) {
         case 0:
         case 1:
-            d.set(0.0f, -8.0f, 0.0f);
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 0x4), 0, 0.0f, 4.0f);
+            effectOffset.set(0.0f, -8.0f, 0.0f);
+            fn_802D79E8(fn_802D6A9C(), *(s32*)(actorBytes + 0x4), 0, 0.0f, 4.0f);
             break;
         default:
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 0x4), 0, 4.0f, 0.0f);
+            fn_802D79E8(fn_802D6A9C(), *(s32*)(actorBytes + 0x4), 0, 4.0f, 0.0f);
             break;
         }
         fn_80134DE4(lbl_8053AAF8, 1, 0);
-        n.set(-vel->x, -vel->y, 0.0f);
-        n.normalize();
-        tmp = *(JGeometry::TVec3<f32>*)(p + 0xc);
-        tmp += d;
-        q = tmp;
-        if (*(s32*)(p + 0x4) < 8) {
-            fn_802F601C(*(void**)((u8*)lbl_8053AB10 + 0x20), &q, 1.0f, 1.0f, 3, &n);
+        effectDirection.set(-velocity->x, -velocity->y, 0.0f);
+        effectDirection.normalize();
+        offsetPosition = *(JGeometry::TVec3<f32>*)(actorBytes + 0xc);
+        offsetPosition += effectOffset;
+        effectPosition = offsetPosition;
+        if (*(s32*)(actorBytes + 0x4) < 8) {
+            fn_802F601C(*(void**)((u8*)lbl_8053AB10 + 0x20), &effectPosition, 1.0f, 1.0f, 3, &effectDirection);
         }
         break;
     }
     case 7:
     case 8:
-        *(f32*)(p + 0x254) = 0.0f;
-        *(f32*)(p + 0x258) = 0.0f;
-        *(f32*)(p + 0x3c) = 0.0f;
-        *(f32*)(p + 0x40) = 0.0f;
-        fn_801D22A0(p + 0x270, *(s32*)(p + 0x98), 0);
-        if (state == 7) {
-            pos7 = *(JGeometry::TVec3<f32>*)(p + 0xc);
-            *(s32*)(p + 0x2b8) = SpawnParticleEffect(*(s32*)(p + 0x4), &pos7, 0x565, 0, 1, 0, 0, 1, 0.5f);
-            fn_801F0E34(this_, 0x4000e, 0);
+        *(f32*)(actorBytes + 0x254) = 0.0f;
+        *(f32*)(actorBytes + 0x258) = 0.0f;
+        *(f32*)(actorBytes + 0x3c) = 0.0f;
+        *(f32*)(actorBytes + 0x40) = 0.0f;
+        fn_801D22A0(actorBytes + 0x270, *(s32*)(actorBytes + 0x98), 0);
+        if (nextState == 7) {
+            particlePosition = *(JGeometry::TVec3<f32>*)(actorBytes + 0xc);
+            *(s32*)(actorBytes + 0x2b8) = SpawnParticleEffect(*(s32*)(actorBytes + 0x4), &particlePosition, 0x565, 0, 1, 0, 0, 1, 0.5f);
+            fn_801F0E34(actor, 0x4000e, 0);
         }
         break;
     }
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x248) = state;
+    *(s32*)(actorBytes + 0x24c) = 0;
+    *(s32*)(actorBytes + 0x248) = nextState;
 }
 
 }
