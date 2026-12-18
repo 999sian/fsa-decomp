@@ -461,6 +461,7 @@ extern "C" int fn_8008668C(int param_1, u32 param_2) {
 }
 
 extern "C" u8 fn_800866D4(int param_1, u32 param_2) {
+    extern u8 lbl_8053B770[8];
     if ((s32)param_2 < 0 || param_2 >= *(u32*)(param_1 + 0x70)) return 0;
     u8 res = lbl_8053B770[param_2 & 7] & (*(u8**)(param_1 + 0x78))[(s32)param_2 / 8];
     return (u8)((u32)(-(s32)res | res) >> 31);
@@ -470,7 +471,10 @@ extern "C" u8 fn_800866D4(int param_1, u32 param_2) {
 extern "C" void fn_80086724(char* p, s32 index) {
     extern u8 lbl_8053B770[8];
     if (index < 0 || (u32)index >= *(u32*)(p + 0x70)) return;
-    (*(u8**)(p + 0x78))[index / 8] |= lbl_8053B770[index & 7];
+    u8* data = *(u8**)(p + 0x78);
+    int byte = index / 8;
+    u8* masks = lbl_8053B770;
+    data[byte] |= masks[(unsigned int)index % 8];
 }
 #pragma peephole reset
 extern "C" void JUTWarningConsole_f(const char*, ...);
