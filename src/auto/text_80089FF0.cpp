@@ -13,7 +13,8 @@
 
 extern "C" JUTConsole* lbl_8053A914;
 extern "C" char lbl_8045E934[];
-extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, u32 param_4, u32 param_5, u32 param_6, u32 param_7, u32 param_8, u8 param_9);
+typedef u8 NewLineFlag;
+extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, u32 param_4, u32 param_5, u32 param_6, u32 param_7, u32 param_8, NewLineFlag param_9);
 extern JSUPtrList lbl_8052E894;
 extern "C" u8 lbl_804BA1D0[];
 extern "C" void fn_8008A220(u16 param_1, OSContext* param_2, u32 param_3, u32 param_4);
@@ -540,13 +541,13 @@ extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, bool param_2)
     char buf[0x24];
     char work[0x100];
     const char* prefix = (const char*)&lbl_8053B868;
-    if (!param_2) prefix = (const char*)&lbl_8053B87C;
+    if (param_2 == false) prefix = (const char*)&lbl_8053B87C;
     bool found = searchPartialModule(param_1, &id, &index, &offset, &name);
     if (found == true) {
         searchNamePart((u8*)name, (u8*)buf, 32);
         lbl_8053A914->print_f(lbl_8045EC1C, prefix, buf, offset, index);
+        param_2 = false;
     }
-    param_2 = false;
     if (lbl_8052E894.getFirstLink() != nullptr) {
         u32 ret;
         if (found == true) {
