@@ -412,10 +412,10 @@ extern "C" void fn_80404648(MenuPanes* menu) {
 		}
 
 		menu->screen->search(0x004E646174613130ULL)->hide();
-		menu->state = 0x13;
+		menu->state = MENU_STATE_LEAVE_WORLD;
 	} else {
-		menu->f668 = 4;
-		fn_80458880(lbl_8053AF80, 0xb, -1);
+		menu->result = MENU_RESULT_LEAVE;
+		fn_80458880(lbl_8053AF80, MENU_SOUND_CONFIRM, -1);
 	}
 }
 #pragma opt_common_subs on
