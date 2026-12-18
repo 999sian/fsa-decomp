@@ -1631,13 +1631,8 @@ extern "C" void fn_802D7EB0(char*, u8 index, s32 bit, u8 set) {
     }
 }
 
-static inline u32 roomFlags348(u32 row, u32 column) {
-    return roomArrays()->flags348[row][column];
-}
-
-extern "C" bool fn_802D7F40(const s32* p, s32 bit) {
-    const RoomArrays* rooms = roomArrays();
-    return ((1U << bit) & rooms->flags348[(u32)p[1]][(u32)p[2]]) != 0;
+extern "C" bool fn_802D7F40(const char* p, s32 bit) {
+    return ((1U << bit) & roomArrays()->flags348[*(const u32*)(p + 4)][*(const u32*)(p + 8)]) != 0;
 }
 
 extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
