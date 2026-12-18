@@ -10,6 +10,7 @@ extern "C" u32 fn_801F37AC(void*, u32, void*, u32, u32, u32);
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/SinitPoolChain.h"
+#include "Game/Fosl.h"
 static inline void setFobrVelocity(u8* p, const f32 x, const f32 y, const f32 z) {
     *(f32*)(p + 0x2b4) = x;
     *(f32*)(p + 0x2b8) = y;
