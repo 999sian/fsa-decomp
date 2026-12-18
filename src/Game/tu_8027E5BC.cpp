@@ -740,99 +740,103 @@ void fn_8027FA08(char* p, f32* outp) {
 }
 
 #pragma opt_propagation on
-extern "C" void fn_80280074(char* p) {
-    JGeometry::TVec3<f32> a;
+// Moves a player swimming in the side view. A linked player follows its place in the formation;
+// otherwise A or R starts a stroke that pushes the player the way they face, and they slow down
+// between strokes.
+extern "C" void fn_80280074(char* player) {
+    JGeometry::TVec3<f32> target;
     JGeometry::TVec3<f32> step;
-    bool linked = Player_IsLinked(p);
-    if (fn_802486A0(p) == 4 && fn_80240888(p) == fn_80248778(p)) {
+    bool linked = Player_IsLinked(player);
+    if (fn_802486A0(player) == SWIM_FORMATION_SINGLE && fn_80240888(player) == fn_80248778(player)) {
         linked = false;
     }
     if (linked) {
-        fn_8027FA08(p, (f32*)&a);
-        step = a - VEC(p, 0x8);
+        fn_8027FA08(player, (f32*)&target);
+        step = target - VEC(player, SWIM_POSITION);
         step.z = lbl_80540360;
         f32 length = step.length();
         if (length >= lbl_80540388) {
             step.normalize();
             step.scale(lbl_80540388);
-            VEC(p, 0x8) += step;
+            VEC(player, SWIM_POSITION) += step;
         } else {
-            F32(p, 0x8) = a.x;
-            F32(p, 0xc) = a.y;
-            F32(p, 0x10) = a.z;
+            F32(player, SWIM_X) = target.x;
+            F32(player, SWIM_Y) = target.y;
+            F32(player, SWIM_Z) = target.z;
         }
-        if (U8(p, 0x3ff) == 0) {
-            if (fn_80245238(p)) {
-                U8(p, 0x3ff) = 1;
-                fn_8024F0E8(p, 0x20039);
+        if (U8(player, SWIM_STROKE_FRAME) == 0) {
+            if (fn_80245238(player)) {
+                U8(player, SWIM_STROKE_FRAME) = 1;
+                fn_8024F0E8(player, SWIM_STROKE_SOUND);
             }
         } else {
-            U8(p, 0x3ff)++;
-            if (U8(p, 0x3ff) >= 0x21) {
-                U8(p, 0x3ff) = 0;
+            U8(player, SWIM_STROKE_FRAME)++;
+            if (U8(player, SWIM_STROKE_FRAME) >= SWIM_STROKE_LAST_FRAME) {
+                U8(player, SWIM_STROKE_FRAME) = 0;
             }
         }
         return;
     }
-    if (fn_80246B10(p, 0x40)) {
+    if (fn_80246B10(player, SWIM_HOLD_STILL_BUTTON)) {
         return;
     }
     f32 speed;
-    if (U8(p, 0x3ff) == 0) {
-        if (fn_80245238(p)) {
-            U8(p, 0x3ff) = 1;
-            fn_8024F0E8(p, 0x20039);
+    if (U8(player, SWIM_STROKE_FRAME) == 0) {
+        if (fn_80245238(player)) {
+            U8(player, SWIM_STROKE_FRAME) = 1;
+            fn_8024F0E8(player, SWIM_STROKE_SOUND);
             return;
         }
-        speed = PSVECMag((Vec*)(p + 0x344));
-        if (fn_80244FFC(p)) {
+        // Slow down to a speed that depends on the stroke button and the stick
+        speed = PSVECMag((Vec*)(player + SWIM_VELOCITY));
+        if (fn_80244FFC(player)) {
             speed -= lbl_8054038C;
             if (speed < 1.2f) speed = 1.2f;
-        } else if (fn_80246F28(p) > lbl_80540360) {
+        } else if (fn_80246F28(player) > lbl_80540360) {
             speed -= lbl_8054038C;
             if (speed < 1.0f) speed = 1.0f;
         } else {
             speed -= lbl_8054038C;
             if (speed < lbl_80540360) speed = lbl_80540360;
         }
-        const JGeometry::TVec3<f32>& direction = lbl_8046BF38[S32(p, 0x3e8)];
+        const JGeometry::TVec3<f32>& direction = lbl_8046BF38[S32(player, SWIM_FACING)];
         const f32* src = &direction.x;
         f32 x = *src++;
         f32 y = *src++;
-        F32(p, 0x344) = x;
+        F32(player, SWIM_VELOCITY_X) = x;
         f32 z = *src;
-        F32(p, 0x348) = y;
-        F32(p, 0x34c) = z;
-        VEC(p, 0x344).scale(speed);
-        VEC(p, 0x8) += VEC(p, 0x344);
+        F32(player, SWIM_VELOCITY_Y) = y;
+        F32(player, SWIM_VELOCITY_Z) = z;
+        VEC(player, SWIM_VELOCITY).scale(speed);
+        VEC(player, SWIM_POSITION) += VEC(player, SWIM_VELOCITY);
         return;
     }
-    u8 st = U8(p, 0x3ff);
-    if (st < 10) {
-        speed = PSVECMag((Vec*)(p + 0x344));
-    } else if (st == 10) {
-        F32(p, 0x410) = lbl_80540394;
+    u8 strokeFrame = U8(player, SWIM_STROKE_FRAME);
+    if (strokeFrame < SWIM_STROKE_PUSH_FRAME) {
+        speed = PSVECMag((Vec*)(player + SWIM_VELOCITY));
+    } else if (strokeFrame == SWIM_STROKE_PUSH_FRAME) {
+        F32(player, SWIM_SINK_SPEED) = lbl_80540394;
         speed = 1.0f;
-    } else if (st < 16) {
-        speed = PSVECMag((Vec*)(p + 0x344));
+    } else if (strokeFrame < SWIM_STROKE_GLIDE_FRAME) {
+        speed = PSVECMag((Vec*)(player + SWIM_VELOCITY));
         speed += lbl_80540398;
     } else {
-        speed = PSVECMag((Vec*)(p + 0x344));
+        speed = PSVECMag((Vec*)(player + SWIM_VELOCITY));
         speed -= lbl_8054038C;
         if (speed < 1.2f) speed = 1.2f;
     }
-    const JGeometry::TVec3<f32>& direction = lbl_8046BF38[S32(p, 0x3e8)];
+    const JGeometry::TVec3<f32>& direction = lbl_8046BF38[S32(player, SWIM_FACING)];
     const f32* src = &direction.x;
     f32 x = *src++;
     f32 y = *src++;
-    F32(p, 0x344) = x;
+    F32(player, SWIM_VELOCITY_X) = x;
     f32 z = *src;
-    F32(p, 0x348) = y;
-    F32(p, 0x34c) = z;
-    VEC(p, 0x344).scale(speed);
-    VEC(p, 0x8) += VEC(p, 0x344);
-    if (U8(p, 0x3ff) >= 0x21) U8(p, 0x3ff) = 0;
-    else U8(p, 0x3ff)++;
+    F32(player, SWIM_VELOCITY_Y) = y;
+    F32(player, SWIM_VELOCITY_Z) = z;
+    VEC(player, SWIM_VELOCITY).scale(speed);
+    VEC(player, SWIM_POSITION) += VEC(player, SWIM_VELOCITY);
+    if (U8(player, SWIM_STROKE_FRAME) >= SWIM_STROKE_LAST_FRAME) U8(player, SWIM_STROKE_FRAME) = 0;
+    else U8(player, SWIM_STROKE_FRAME)++;
 }
 #pragma opt_propagation reset
 void fn_802804E0(char* p) {
