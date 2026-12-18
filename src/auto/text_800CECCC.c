@@ -35,7 +35,9 @@ extern "C" void fn_800CF828(void*, J3DAnmTexPattern*, const J3DAnmTexPatternFull
 extern "C" void fn_800D0204(void*, unsigned char*, const unsigned char*);
 extern "C" void fn_800D00F0(void*, J3DAnmColorKey*, const J3DAnmColorKeyData*);
 extern "C" void fn_800CFEF0(void*, void*, void*);
-extern "C" void fn_800CF678(void*, void*, void*);
+typedef void TransformFullArg;
+typedef void TransformFullDataArg;
+extern "C" void fn_800CF678(void*, TransformFullArg*, TransformFullDataArg*);
 extern "C" void fn_800CF734(void*, unsigned char*, const unsigned char*);
 extern "C" void fn_800CF998(void*, unsigned char*, const unsigned char*);
 extern "C" void fn_800CFA2C(void**, void*, const void*);
