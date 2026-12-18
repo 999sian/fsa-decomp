@@ -87,135 +87,136 @@ extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" s32 fn_8010C294(u8* this_, s32 mode) {
-    switch (mode) {
-    case 1:
-        *(s32*)(this_ + 0x24c) = 0;
-        *(s32*)(this_ + 0x254) = 5;
+// Enter the next SHBL state, applying its movement, particle, animation, and reward changes.
+extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
+    switch (nextState) {
+    case SHBL::Alert:
+        *(s32*)(actor + 0x24c) = 0;
+        *(s32*)(actor + 0x254) = 5;
         break;
-    case 2: {
-        *(s32*)(this_ + 0x248) = 0;
-        *(s32*)(this_ + 0x24c) = 0;
-        u16 a;
-        f32 d;
-        s32 c;
-        s32 b;
-        a = 0;
-        b = 0;
-        c = 0;
-        d = 0.0f;
-        fn_801EEC98(this_, *(void**)(this_ + 0x198), &a, &b, &d, &c, *(s32*)(this_ + 0x23c), 2);
-        *(u16*)(this_ + 0x230) = a;
+    case SHBL::Chasing: {
+        *(s32*)(actor + 0x248) = 0;
+        *(s32*)(actor + 0x24c) = 0;
+        u16 targetAngle;
+        f32 targetDistance;
+        s32 targetPlayer;
+        s32 targetQuadrant;
+        targetAngle = 0;
+        targetQuadrant = 0;
+        targetPlayer = 0;
+        targetDistance = 0.0f;
+        fn_801EEC98(actor, *(void**)(actor + 0x198), &targetAngle, &targetQuadrant, &targetDistance, &targetPlayer, *(s32*)(actor + 0x23c), 2);
+        *(u16*)(actor + 0x230) = targetAngle;
         break;
     }
-    case 3:
-        *(u8*)(this_ + 0x2ae) = 0;
-        *(u8*)(this_ + 0x2af) = 0;
-        *(u8*)(this_ + 0x2ad) = 0;
+    case SHBL::InitPath:
+        *(u8*)(actor + 0x2ae) = 0;
+        *(u8*)(actor + 0x2af) = 0;
+        *(u8*)(actor + 0x2ad) = 0;
         break;
-    case 4:
-        *(f32*)(this_ + 0x264) = 1.5f;
-        if (*(s32*)(this_ + 0x258) > 0 && *(s32*)(this_ + 0x25c) > 0) {
-            u8 n = *(s32*)(this_ + 0x25c);
-            if (n < *(u8*)(this_ + 0x2ae)) {
-                *(u8*)(this_ + 0x2af) = n;
+    case SHBL::FollowingPath:
+        *(f32*)(actor + 0x264) = 1.5f;
+        if (*(s32*)(actor + 0x258) > 0 && *(s32*)(actor + 0x25c) > 0) {
+            u8 pathLimit = *(s32*)(actor + 0x25c);
+            if (pathLimit < *(u8*)(actor + 0x2ae)) {
+                *(u8*)(actor + 0x2af) = pathLimit;
             }
         }
         break;
-    case 5: {
-        JGeometry::TVec3<f32> w;
-        SHBL_neg2(w, *(JGeometry::TVec3<f32>*)(this_ + 0x3c));
-        *(JGeometry::TVec3<f32>*)(this_ + 0x3c) = w;
-        *(f32*)(this_ + 0x44) = 1.0f;
-        fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 4), 0, 4.0f, 0.0f);
-        u8* e = *(u8**)(this_ + 0x374);
-        if (e != 0) {
-            *(u32*)(e + 0xf4) |= 1;
+    case SHBL::Bouncing: {
+        JGeometry::TVec3<f32> bounceVelocity;
+        SHBL_neg2(bounceVelocity, *(JGeometry::TVec3<f32>*)(actor + 0x3c));
+        *(JGeometry::TVec3<f32>*)(actor + 0x3c) = bounceVelocity;
+        *(f32*)(actor + 0x44) = 1.0f;
+        fn_802D79E8(fn_802D6A9C(), *(s32*)(actor + 4), 0, 4.0f, 0.0f);
+        u8* trailEmitter = *(u8**)(actor + 0x374);
+        if (trailEmitter != 0) {
+            *(u32*)(trailEmitter + 0xf4) |= 1;
         }
         break;
     }
-    case 6:
-        *(f32*)(this_ + 0x264) = 0.0f;
-        *(s32*)(this_ + 0x244) = 0;
+    case SHBL::Recovering:
+        *(f32*)(actor + 0x264) = 0.0f;
+        *(s32*)(actor + 0x244) = 0;
         break;
-    case 7:
-        *(s32*)(this_ + 0x248) = 0;
+    case SHBL::Slowing:
+        *(s32*)(actor + 0x248) = 0;
         break;
-    case 8:
-        *(s32*)(this_ + 0x23c) = *(s32*)(this_ + 0xc8);
-        *(f32*)(this_ + 0x264) = 0.0f;
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
+    case SHBL::Carried:
+        *(s32*)(actor + 0x23c) = *(s32*)(actor + 0xc8);
+        *(f32*)(actor + 0x264) = 0.0f;
+        *(f32*)(actor + 0x3c) = 0.0f;
+        *(f32*)(actor + 0x40) = 0.0f;
+        *(f32*)(actor + 0x44) = 0.0f;
         break;
-    case 10:
-        *(f32*)(this_ + 0x3c) *= -0.1f;
-        *(f32*)(this_ + 0x40) *= -0.1f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        *(s32*)(this_ + 0xd8) = 0;
-        fn_801D22DC(this_ + 0x274, 1, 0, 0);
-        if (*(s32*)(this_ + 4) == 0) {
-            *(void**)(this_ + 0x378) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x93, 0, -1, 0, 0, 1, *(f32*)(this_ + 0x260));
-            *(void**)(this_ + 0x37c) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x94, 1, 0, 0, 0, 1, *(f32*)(this_ + 0x260));
+    case SHBL::Landing:
+        *(f32*)(actor + 0x3c) *= -0.1f;
+        *(f32*)(actor + 0x40) *= -0.1f;
+        *(f32*)(actor + 0x44) = 0.0f;
+        *(s32*)(actor + 0xd8) = 0;
+        fn_801D22DC(actor + 0x274, 1, 0, 0);
+        if (*(s32*)(actor + 4) == 0) {
+            *(void**)(actor + 0x378) = SpawnParticleEffect(*(s32*)(actor + 4), actor + 0xc, 0x93, 0, -1, 0, 0, 1, *(f32*)(actor + 0x260));
+            *(void**)(actor + 0x37c) = SpawnParticleEffect(*(s32*)(actor + 4), actor + 0xc, 0x94, 1, 0, 0, 0, 1, *(f32*)(actor + 0x260));
         }
         break;
-    case 12: {
-        if (*(void* volatile*)(this_ + 0x100) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void* volatile*)(this_ + 0x100));
-            *(void**)(this_ + 0x100) = 0;
+    case SHBL::Defeated: {
+        if (*(void* volatile*)(actor + 0x100) != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void* volatile*)(actor + 0x100));
+            *(void**)(actor + 0x100) = 0;
         }
-        if (*(void* volatile*)(this_ + 0x104) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void* volatile*)(this_ + 0x104));
-            *(void**)(this_ + 0x104) = 0;
+        if (*(void* volatile*)(actor + 0x104) != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void* volatile*)(actor + 0x104));
+            *(void**)(actor + 0x104) = 0;
         }
-        u8* e = *(u8**)(this_ + 0x374);
-        if (e != 0) {
-            *(u32*)(e + 0xf4) |= 1;
+        u8* trailEmitter = *(u8**)(actor + 0x374);
+        if (trailEmitter != 0) {
+            *(u32*)(trailEmitter + 0xf4) |= 1;
         }
-        JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
-        p.y -= 16.0f * *(f32*)(this_ + 0x260);
-        SpawnParticleEffect(*(s32*)(this_ + 4), &p, 0x44a, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
-        SpawnParticleEffect(*(s32*)(this_ + 4), &p, 0x44b, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
-        SpawnParticleEffect(*(s32*)(this_ + 4), &p, 0x44c, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
-        fn_801F0E34(this_, 0x50077, 0);
-        *(f32*)(this_ + 0x270) = *(f32*)(this_ + 0x260);
+        JGeometry::TVec3<f32> effectPosition(*(JGeometry::TVec3<f32>*)(actor + 0xc));
+        effectPosition.y -= 16.0f * *(f32*)(actor + 0x260);
+        SpawnParticleEffect(*(s32*)(actor + 4), &effectPosition, 0x44a, 0, 1, 0, 0, 1, *(f32*)(actor + 0x260));
+        SpawnParticleEffect(*(s32*)(actor + 4), &effectPosition, 0x44b, 0, 1, 0, 0, 1, *(f32*)(actor + 0x260));
+        SpawnParticleEffect(*(s32*)(actor + 4), &effectPosition, 0x44c, 0, 1, 0, 0, 1, *(f32*)(actor + 0x260));
+        fn_801F0E34(actor, 0x50077, 0);
+        *(f32*)(actor + 0x270) = *(f32*)(actor + 0x260);
         break;
     }
-    case 13:
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        *(f32*)(this_ + 0x14) = 0.0f;
-        switch (*(s32*)(this_ + 0x234)) {
+    case SHBL::DropReward:
+        *(f32*)(actor + 0x3c) = 0.0f;
+        *(f32*)(actor + 0x40) = 0.0f;
+        *(f32*)(actor + 0x44) = 0.0f;
+        *(f32*)(actor + 0x14) = 0.0f;
+        switch (*(s32*)(actor + 0x234)) {
         case 1:
-            fn_801F0D20(this_, 3);
-            Actor_CreateByID(GetActorPool(), 0x4b455930, *(s32*)(this_ + 4), this_ + 0xc, 0x60000000, -1, -1);
+            fn_801F0D20(actor, 3);
+            Actor_CreateByID(GetActorPool(), 'KEY0', *(s32*)(actor + 4), actor + 0xc, 0x60000000, -1, -1);
             break;
         case 0:
         default: {
-            s32 idx = 0;
-            if (*(f32*)(this_ + 0x270) >= 2.0f) {
-                idx = 2;
-            } else if (*(f32*)(this_ + 0x270) >= 1.4f) {
-                idx = 1;
+            s32 rewardIndex = 0;
+            if (*(f32*)(actor + 0x270) >= 2.0f) {
+                rewardIndex = 2;
+            } else if (*(f32*)(actor + 0x270) >= 1.4f) {
+                rewardIndex = 1;
             }
-            if (*(s32*)(this_ + 0x258) >= 1) {
-                idx = 1;
+            if (*(s32*)(actor + 0x258) >= 1) {
+                rewardIndex = 1;
             }
             for (s32 i = 0; i < 1; i++) {
-                s32 id = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, lbl_80464328[idx]);
-                if (id >= 0) {
-                    ActorPool_GetByHandle(GetActorPool(), id);
+                s32 rewardHandle = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(actor + 4), actor + 0xc, lbl_80464328[rewardIndex]);
+                if (rewardHandle >= 0) {
+                    ActorPool_GetByHandle(GetActorPool(), rewardHandle);
                 }
             }
             break;
         }
         }
-        detach__5ActorFv(this_);
+        detach__5ActorFv(actor);
         break;
     }
-    *(s32*)(this_ + 0x238) = mode;
-    fn_801D1F14(this_ + 0x274, 0.0f);
+    *(s32*)(actor + 0x238) = nextState;
+    fn_801D1F14(actor + 0x274, 0.0f);
     return 1;
 }
 
