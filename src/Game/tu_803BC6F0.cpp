@@ -1451,81 +1451,83 @@ extern "C" void fn_803C02CC(u8* p) {
     p[0x110] = 0x1c;
 }
 
-extern "C" void fn_803C05D8(u8* p) {
-    s32 i;
-    s32 j;
-    u32* q;
+// Prepares the selected file's panels and button prompts for the next menu state.
+extern "C" void fn_803C05D8(u8* work) {
+    FileSelectMenu* menu = (FileSelectMenu*)work;
+    s32 paneIndex;
+    s32 progressIndex;
+    u32* entry;
 
-    for (i = 0; i < 8; i++) {
-        if (fn_803B90E4(*(u32*)(p + 0xa0), i)) {
-            ((J2DPane*)*(void**)(p + 4))->search(((u64*)lbl_80476980)[i + 2])->hide();
+    for (paneIndex = 0; paneIndex < 8; paneIndex++) {
+        if (fn_803B90E4((u32)menu->mCursorFile, paneIndex)) {
+            menu->mPanelScreen->search(((u64*)lbl_80476980)[paneIndex + 2])->hide();
         } else {
-            ((J2DPane*)*(void**)(p + 4))->search(((u64*)lbl_80476980)[i + 2])->show();
+            menu->mPanelScreen->search(((u64*)lbl_80476980)[paneIndex + 2])->show();
         }
     }
 
-    *(u32*)(p + 0xa8) = *(u32*)(p + 0xa0);
-    q = (u32*)p;
-    for (j = 0; j < 8; j++) {
-        q[0x2e] = fn_803B8CAC(*(u32*)(p + 0xa0), j);
-        q++;
+    *(u32*)(work + 0xa8) = (u32)menu->mCursorFile;
+    entry = (u32*)work;
+    for (progressIndex = 0; progressIndex < 8; progressIndex++) {
+        entry[0x2e] = fn_803B8CAC((u32)menu->mCursorFile, progressIndex);
+        entry++;
     }
 
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723034ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    *(s16*)(*(u8**)(p + 0x38) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x38) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x38) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x44) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x44) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x44) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x3c) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x3c) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x3c) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x48) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x48) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x48) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x40) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x40) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x40) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x4c) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x4c) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x4c) + 0x26) = 0;
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x34) + 4))->setAlpha(0);
-    fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), *(u8*)(*(u8**)(p + 0x34) + 0x28));
-    *(s16*)(*(u8**)(p + 0x34) + 0x26) = 0;
-    if (p[0x115] & (u8)(1 << *(s32*)(p + 0xa0))) {
-        ((J2DPane*)*(void**)(*(u8**)(p + 0x20) + 4))->show();
-        PaneState_MoveFromCenter(*(void**)(p + 0x20), 600.0f, 0.0f);
-        *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
-        ((J2DPane*)*(void**)(*(u8**)(p + 0x20) + 4))->setAlpha(0);
-        q = (u32*)lbl_80476938;
-        for (i = 0; i < 9; i++) {
-            fn_804023D0(*(void**)(p + 0x20), ((J2DPane*)*(void**)(p + 4))->search(*(u64*)q), p[0x196 + i]);
-            q += 2;
+    menu->mFileCursorPane->pane->setAlpha(0);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723031ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723032ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723033ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723034ULL), menu->mFileCursorPane->alpha);
+    menu->mFilePanes[0]->field20 = 0;
+    menu->mFilePanes[0]->field22 = 0;
+    menu->mFilePanes[0]->alphaFrame = 0;
+    menu->mFileTitlePanes[0]->field20 = 0;
+    menu->mFileTitlePanes[0]->field22 = 0;
+    menu->mFileTitlePanes[0]->alphaFrame = 0;
+    menu->mFilePanes[1]->field20 = 0;
+    menu->mFilePanes[1]->field22 = 0;
+    menu->mFilePanes[1]->alphaFrame = 0;
+    menu->mFileTitlePanes[1]->field20 = 0;
+    menu->mFileTitlePanes[1]->field22 = 0;
+    menu->mFileTitlePanes[1]->alphaFrame = 0;
+    menu->mFilePanes[2]->field20 = 0;
+    menu->mFilePanes[2]->field22 = 0;
+    menu->mFilePanes[2]->alphaFrame = 0;
+    menu->mFileTitlePanes[2]->field20 = 0;
+    menu->mFileTitlePanes[2]->field22 = 0;
+    menu->mFileTitlePanes[2]->alphaFrame = 0;
+    menu->mCursorPane->pane->setAlpha(0);
+    fn_804023D0(menu->mCursorPane, menu->mMainScreen->search(0x5061636375723031ULL), menu->mCursorPane->alpha);
+    menu->mCursorPane->alphaFrame = 0;
+    if (menu->mMessageFiles & (u8)(1 << menu->mCursorFile)) {
+        menu->mMessageBoxPane->pane->show();
+        PaneState_MoveFromCenter(menu->mMessageBoxPane, 600.0f, 0.0f);
+        menu->mMessageBoxPane->field20 = 0;
+        menu->mMessageBoxPane->pane->setAlpha(0);
+        entry = (u32*)lbl_80476938;
+        for (paneIndex = 0; paneIndex < 9; paneIndex++) {
+            fn_804023D0(menu->mMessageBoxPane, menu->mPanelScreen->search(*(u64*)entry), menu->mMessageBoxAlphas[paneIndex]);
+            entry += 2;
         }
-        *(s16*)(*(u8**)(p + 0x20) + 0x26) = 0;
+        menu->mMessageBoxPane->alphaFrame = 0;
     } else {
-        *(s16*)(*(u8**)(p + 0x14) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x14) + 0x26) = 0;
-        *(s16*)(*(u8**)(p + 0x18) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x18) + 0x26) = 0;
-        *(s16*)(*(u8**)(p + 0x1c) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x1c) + 0x26) = 0;
+        menu->mInfoPanes[0]->field20 = 0;
+        menu->mInfoPanes[0]->alphaFrame = 0;
+        menu->mInfoPanes[1]->field20 = 0;
+        menu->mInfoPanes[1]->alphaFrame = 0;
+        menu->mInfoPanes[2]->field20 = 0;
+        menu->mInfoPanes[2]->alphaFrame = 0;
     }
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
-    *(s16*)(*(u8**)(p + 0x24) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x24) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x28) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x28) + 0x26) = 0;
-    *(s16*)(p + 0xd8) = 0;
-    *(s16*)(p + 0xda) = 0;
-    p[0x112] = p[0x110];
-    p[0x110] = 0x1a;
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mMainScreen->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mMainScreen->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
+    menu->mButtonPanes[0]->field22 = 0;
+    menu->mButtonPanes[0]->alphaFrame = 0;
+    menu->mButtonPanes[1]->field22 = 0;
+    menu->mButtonPanes[1]->alphaFrame = 0;
+    menu->mFrame = 0;
+    menu->mCursorFrame = 0;
+    menu->mPreviousState = menu->mState;
+    menu->mState = 0x1a;
 }
 
 #pragma opt_propagation off
