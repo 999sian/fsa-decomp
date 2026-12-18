@@ -598,6 +598,86 @@ static inline bool showMapInfo(u32 addr, char* const base)
     return false;
 }
 
+static inline bool showMapInfo1(u32 addr, char* const base, NewLineFlag flag)
+{
+    if (addr < 0x80000000 || addr > 0x82ffffff) {
+        return false;
+    }
+    char* mapName;
+    u32 sectionBase;
+    u32 sectionIndex;
+    u32 sectionOffset;
+    u32 outA, outB;
+    char name[0x24];
+    char buf[0x100];
+    char* prefix = &lbl_8053B868;
+    if (flag == false) prefix = &lbl_8053B87C;
+    bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
+    if (mapped == true) {
+        searchNamePart((u8*)mapName, (u8*)name, 0x20);
+        lbl_8053A914->print_f(base + 0x3a4, prefix, name, sectionOffset, sectionIndex);
+        flag = false;
+    }
+    if (lbl_8052E894.getFirstLink() != nullptr) {
+        BOOL result;
+        if (mapped == true) {
+            result = fn_8008C528(name, sectionOffset, sectionIndex, &outA, &outB, buf, 0x100, 1, flag);
+        } else {
+            result = fn_8008C528(nullptr, addr, -1, &outA, &outB, buf, 0x100, 1, flag);
+        }
+        if ((u8)result == true) {
+            return true;
+        }
+    }
+    return false;
+}
+static inline bool showMapInfo2(u32 addr, char* const base)
+{
+    NewLineFlag flag = true;
+    if (addr < 0x80000000 || addr > 0x82ffffff) {
+        return false;
+    }
+    char* mapName;
+    u32 sectionBase;
+    u32 sectionIndex;
+    u32 sectionOffset;
+    u32 outA, outB;
+    char name[0x24];
+    char buf[0x100];
+    char* prefix = &lbl_8053B868;
+    bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
+    if (mapped == true) {
+        int n;
+        u8* p;
+        u8* dst = (u8*)name;
+        u8* src = (u8*)mapName;
+        for (p = src; *p; p++) {
+            if (*p == '\\') src = p;
+        }
+        if (*src == '\\') src++;
+        for (n = 0; *src != 0 && n < 0x20;) {
+            if (*src == '.') break;
+            *dst++ = *src++;
+            n++;
+        }
+        *dst = '\0';
+        lbl_8053A914->print_f(base + 0x3a4, prefix, name, sectionOffset, sectionIndex);
+        flag = false;
+    }
+    if (lbl_8052E894.getFirstLink() != nullptr) {
+        BOOL result;
+        if (mapped == true) {
+            result = fn_8008C528(name, sectionOffset, sectionIndex, &outA, &outB, buf, 0x100, 1, flag);
+        } else {
+            result = fn_8008C528(nullptr, addr, -1, &outA, &outB, buf, 0x100, 1, flag);
+        }
+        if ((u8)result == true) {
+            return true;
+        }
+    }
+    return false;
+}
+
 #pragma opt_loop_invariants off
 extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
 {
@@ -607,13 +687,13 @@ extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
         lbl_8053A914->print(base + 0x3bc);
         for (int i = 0; i < 0x1f; i++) {
             u32 addr = param_2[i];
-            if (addr < 0x80000000) continue;
-            if (addr > 0x82ffffff) continue;
-            found = true;
-            lbl_8053A914->print_f(base + 0x3e8, i, addr);
-            if (!showExceptionAddress(addr, base)) lbl_8053A914->print(base + 0x3f8);
-            JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(this_->mPrintWaitTime1);
+            if (addr >= 0x80000000 && addr <= 0x82ffffff) {
+                found = true;
+                lbl_8053A914->print_f(base + 0x3e8, i, addr);
+                if (!showMapInfo(addr, base)) lbl_8053A914->print(base + 0x3f8);
+                JUTConsoleManager::sManager->drawDirect(true);
+                fn_8008C308(this_->mPrintWaitTime1);
+            }
         }
         if (!found) lbl_8053A914->print(base + 0x40c);
     }
