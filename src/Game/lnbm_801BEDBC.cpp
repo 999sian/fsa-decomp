@@ -72,20 +72,27 @@ inline void* lnbmMgr() { u8* m = fn_8020D58C(); return m + m[1] * 0x784 + 4; }
 
 
 
-#pragma opt_lifetimes off
-extern "C" BOOL fn_801BEE6C(void* raw, int a, f32* b) {
-    ItemBase* this_=(ItemBase*)raw;
+#pragma opt_lifetimes reset
+#pragma opt_propagation off
+extern "C" BOOL fn_801BEE6C(void* raw, int id, f32* pos) {
+    u32 room;
+    ItemBase* this_ = (ItemBase*)raw;
+    BOOL result;
+    void* a = (void*)id;
+    f32* b = pos;
     switch ((u16)fn_8022461C(b)) {
     case 3: case 13: case 14: return FALSE;
     }
-    BOOL result = TRUE;
-    if (!fn_802265DC(b, (void*)a, 0)) {
-        this_ = *(ItemBase**)((u8*)this_ + 0x90);
-        if (!fn_8020D6AC(lnbmMgr(), (void*)a, b, (u32)this_, 0)) result = FALSE;
+    result = TRUE;
+    if (!fn_802265DC(b, a, 0)) {
+        room = *(u32*)((u8*)this_ + 0x90);
+        u8* mgr = fn_8020D58C();
+        if (!fn_8020D6AC(mgr + mgr[1] * 0x784 + 4, a, b, room, 0)) result = FALSE;
     }
     return result;
 }
-#pragma opt_propagation off
+#pragma opt_propagation reset
+#pragma opt_lifetimes off
 extern "C" void fn_801BEF40(u8* this_) {
     if (*(u32*)(this_ + 0x230) & 0x2000) {
         fn_801EE434(*(void**)(this_ + 0x2a8));
