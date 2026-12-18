@@ -278,97 +278,98 @@ extern "C" TlwpVec* GetPlayerPosition(s32 id);
 extern "C" void fn_80230498(s32 player, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F0E34(void* target, u32 effectId, s32 flag);
 
-extern "C" void fn_801B5228(char* p) {
-    char* q9;
-    char* q10;
-    char* q;
-    s32 room;
-    fn_801F71A4((f32*)(p + 0x14), *(f32*)(p + 0x258), lbl_8053EA28, *(f32*)(p + 0x25c));
-    switch (*(s32*)(p + 0x230)) {
+// Moves the warp actors into position, then carries the players in the same room through the transition.
+extern "C" void fn_801B5228(char* warpActor) {
+    char* arrivalCursor;
+    char* exitCursor;
+    char* captureCursor;
+    s32 actorRoom;
+    fn_801F71A4((f32*)(warpActor + 0x14), *(f32*)(warpActor + 0x258), lbl_8053EA28, *(f32*)(warpActor + 0x25c));
+    switch (*(s32*)(warpActor + 0x230)) {
     case 8: {
-        *(s32*)(p + 0x98) = sTlwpDirs[*(s32*)(p + 0x250) - 1];
-        q = p;
-        for (s32 i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
-                room = *(s32*)(p + 0x4);
-                if (room == fn_8023DE58(i)) {
-                    *(TlwpVec*)(q + 0x264) = *GetPlayerPosition(i);
-                    if (i == 0) {
-                        *(f32*)(q + 0x268) += lbl_8053EA2C;
+        *(s32*)(warpActor + 0x98) = sTlwpDirs[*(s32*)(warpActor + 0x250) - 1];
+        captureCursor = warpActor;
+        for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+            if (fn_8023F264(playerIndex)) {
+                actorRoom = *(s32*)(warpActor + 0x4);
+                if (actorRoom == fn_8023DE58(playerIndex)) {
+                    *(TlwpVec*)(captureCursor + 0x264) = *GetPlayerPosition(playerIndex);
+                    if (playerIndex == 0) {
+                        *(f32*)(captureCursor + 0x268) += lbl_8053EA2C;
                     }
                 }
             }
-            q += 0xc;
+            captureCursor += 0xc;
         }
-        *(f32*)(p + 0x25c) = lbl_8053EA30;
-        *(s32*)(p + 0x230) = 9;
+        *(f32*)(warpActor + 0x25c) = lbl_8053EA30;
+        *(s32*)(warpActor + 0x230) = 9;
     }
     case 9: {
-        TlwpVec* pos = GetPlayerPosition(0);
-        f32 x = pos->x;
-        f32 y = pos->y;
-        *(f32*)(p + 0x258) = lbl_8053EA34;
-        if (*(s32*)(p + 0x250) == 1) {
-            *(u16*)(p + 0x260) = 3000;
-            x -= lbl_8053EA38;
-            *(f32*)(p + 0x258) = lbl_8053EA3C;
+        TlwpVec* leaderPosition = GetPlayerPosition(0);
+        f32 targetX = leaderPosition->x;
+        f32 leaderY = leaderPosition->y;
+        *(f32*)(warpActor + 0x258) = lbl_8053EA34;
+        if (*(s32*)(warpActor + 0x250) == 1) {
+            *(u16*)(warpActor + 0x260) = 3000;
+            targetX -= lbl_8053EA38;
+            *(f32*)(warpActor + 0x258) = lbl_8053EA3C;
         }
-        if (*(s32*)(p + 0x250) == 3) {
-            *(u16*)(p + 0x260) = 0x10000 - 3000;
-            x += lbl_8053EA38;
-            *(f32*)(p + 0x258) = lbl_8053EA3C;
+        if (*(s32*)(warpActor + 0x250) == 3) {
+            *(u16*)(warpActor + 0x260) = 0x10000 - 3000;
+            targetX += lbl_8053EA38;
+            *(f32*)(warpActor + 0x258) = lbl_8053EA3C;
         }
-        fn_801F71A4((f32*)(p + 0xc), x, lbl_8053EA28, *(f32*)(p + 0x25c));
-        *(f32*)(p + 0x10) = y;
-        f32 dx = fabs(*(f32*)(p + 0xc) - x);
-        f32 dz = fabs(*(f32*)(p + 0x14) - *(f32*)(p + 0x258));
-        if (std::sqrtf(dx * dx + dz * dz) < lbl_8053EA10) {
+        fn_801F71A4((f32*)(warpActor + 0xc), targetX, lbl_8053EA28, *(f32*)(warpActor + 0x25c));
+        *(f32*)(warpActor + 0x10) = leaderY;
+        f32 remainingX = fabs(*(f32*)(warpActor + 0xc) - targetX);
+        f32 remainingZ = fabs(*(f32*)(warpActor + 0x14) - *(f32*)(warpActor + 0x258));
+        if (std::sqrtf(remainingX * remainingX + remainingZ * remainingZ) < lbl_8053EA10) {
             if (--lbl_8053A118 == 0) {
-                s32 i = 0;
-                q9 = p;
-                for (; i < 4; i++, q9 += 0xc) {
-                    if (fn_8023F264(i)) {
-                        room = *(s32*)(p + 0x4);
-                        if (room == fn_8023DE58(i)) {
-                            fn_80230498(i, (TlwpVec*)(q9 + 0x264), 0x3e, 0xff, -0x80, -0x80, 1);
+                s32 playerIndex = 0;
+                arrivalCursor = warpActor;
+                for (; playerIndex < 4; playerIndex++, arrivalCursor += 0xc) {
+                    if (fn_8023F264(playerIndex)) {
+                        actorRoom = *(s32*)(warpActor + 0x4);
+                        if (actorRoom == fn_8023DE58(playerIndex)) {
+                            fn_80230498(playerIndex, (TlwpVec*)(arrivalCursor + 0x264), 0x3e, 0xff, -0x80, -0x80, 1);
                         }
                     }
                 }
-                fn_801F0E34(p, 0x50052, 0);
+                fn_801F0E34(warpActor, 0x50052, 0);
             }
-            *(s32*)(p + 0x230) = 10;
+            *(s32*)(warpActor + 0x230) = 10;
         }
         break;
     }
     case 10:
         if (lbl_8053A118 <= 0) {
-            if (lbl_8053EA58 != *(f32*)(p + 0x258)) {
-                *(f32*)(p + 0x258) = lbl_8053EA58;
-                *(f32*)(p + 0x25c) = lbl_8053EA5C;
-            } else if (*(s32*)(p + 0x250) == 2) {
-                f32 z = *(f32*)(p + 0x14);
-                q10 = p;
-                for (s32 i = 0; i < 4; i++, q10 += 0xc) {
-                    if (fn_8023F264(i)) {
-                        room = *(s32*)(p + 0x4);
-                        if (room == fn_8023DE58(i)) {
-                            fn_801F71A4((f32*)(q10 + 0x26c), z, lbl_8053EA28, *(f32*)(p + 0x25c));
-                            fn_80230498(i, (TlwpVec*)(q10 + 0x264), 0xb0, 0xff, -0x80, -0x80, 1);
+            if (lbl_8053EA58 != *(f32*)(warpActor + 0x258)) {
+                *(f32*)(warpActor + 0x258) = lbl_8053EA58;
+                *(f32*)(warpActor + 0x25c) = lbl_8053EA5C;
+            } else if (*(s32*)(warpActor + 0x250) == 2) {
+                f32 warpZ = *(f32*)(warpActor + 0x14);
+                exitCursor = warpActor;
+                for (s32 playerIndex = 0; playerIndex < 4; playerIndex++, exitCursor += 0xc) {
+                    if (fn_8023F264(playerIndex)) {
+                        actorRoom = *(s32*)(warpActor + 0x4);
+                        if (actorRoom == fn_8023DE58(playerIndex)) {
+                            fn_801F71A4((f32*)(exitCursor + 0x26c), warpZ, lbl_8053EA28, *(f32*)(warpActor + 0x25c));
+                            fn_80230498(playerIndex, (TlwpVec*)(exitCursor + 0x264), 0xb0, 0xff, -0x80, -0x80, 1);
                         }
                     }
                 }
-                if ((f32)fabs(*(f32*)(p + 0x14) - *(f32*)(p + 0x258)) < lbl_8053EA60) {
+                if ((f32)fabs(*(f32*)(warpActor + 0x14) - *(f32*)(warpActor + 0x258)) < lbl_8053EA60) {
                     lbl_8053A118 = 0x309;
                 }
             }
         }
         break;
     }
-    if (*(s32*)(p + 0x234) == 0) {
-        *(s32*)(p + 0x24c) = sTlwpAnimFrames[0][tlwpAnimIndex(p)];
-        *(s32*)(p + 0x234) = sTlwpAnimTimes[0][tlwpAnimIndex(p)];
-        (*(s32*)(p + 0x240))++;
-        *(s32*)(p + 0x240) &= 3;
+    if (*(s32*)(warpActor + 0x234) == 0) {
+        *(s32*)(warpActor + 0x24c) = sTlwpAnimFrames[0][tlwpAnimIndex(warpActor)];
+        *(s32*)(warpActor + 0x234) = sTlwpAnimTimes[0][tlwpAnimIndex(warpActor)];
+        (*(s32*)(warpActor + 0x240))++;
+        *(s32*)(warpActor + 0x240) &= 3;
     }
 }
 
