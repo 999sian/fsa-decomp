@@ -89,28 +89,23 @@ static inline void JAIAudienceSub_ct(char* p) {
     fn_8003C8D8(p);
 }
 
-extern "C" void __ct__18FsaAudienceSettingFv(char* p) {
-    *(void**)p = __vt__11JAIAudience;
-    *(void**)p = lbl_80495450;
-    *(f32*)(p + 0x4) = lbl_8053B2B0;
-    *(f32*)(p + 0x8) = lbl_8053B2B4;
-    *(f32*)(p + 0xc) = lbl_8053B2B8;
-    *(f32*)(p + 0x14) = lbl_8053B2BC;
-    *(f32*)(p + 0x10) = lbl_8053B2C0;
-    *(f32*)(p + 0x28) = lbl_8053B2C4;
-    *(f32*)(p + 0x24) = lbl_8053B2C8;
-    *(f32*)(p + 0x18) = lbl_8053B2CC;
-    *(f32*)(p + 0x1c) = lbl_8053B2D0;
-    *(f32*)(p + 0x20) = lbl_8053B2C8;
-    *(f32*)(p + 0x2c) = lbl_8053B2D4;
-    *(u32*)(p + 0x38) = 0xff;
-    *(f32*)(p + 0x30) = lbl_8053B2D8;
-    *(f32*)(p + 0x34) = lbl_8053B2DC;
-    *(f32*)(p + 0x3c) = (*(f32*)(p + 0x20) - *(f32*)(p + 0x1c)) / *(f32*)(p + 0x10);
-    *(f32*)(p + 0x40) = (*(f32*)(p + 0x18) - *(f32*)(p + 0x1c)) / *(f32*)(p + 0x14);
-    *(f32*)((unsigned short)p + 0x44) = (*(f32*)(p + 0xc) - lbl_8053B2CC) / (*(f32*)(p + 0x4) - *(f32*)(p + 0x8));
-    *(f32*)(p + 0x48) = (f32)*(u32*)(p + 0x38) / (*(f32*)(p + 0x4) - *(f32*)(p + 0x8));
-    *(f32*)(p + 0x4c) = (*(f32*)(p + 0x28) - *(f32*)(p + 0x24)) / (*(f32*)(p + 0x4) - *(f32*)(p + 0x8));
+FsaAudienceSetting::FsaAudienceSetting() {
+    *(void**)this = lbl_80495450;
+    mMaxDistance = lbl_8053B2B0;
+    mMinDistance = lbl_8053B2B4;
+    mMinVolume = lbl_8053B2B8;
+    field_0x14 = lbl_8053B2BC;
+    field_0x10 = lbl_8053B2C0;
+    mMaxFxMix = lbl_8053B2C4;
+    mMinFxMix = lbl_8053B2C8;
+    field_0x18 = lbl_8053B2CC;
+    mCenterDolby = lbl_8053B2D0;
+    field_0x20 = lbl_8053B2C8;
+    field_0x2C = lbl_8053B2D4;
+    mMaxPriority = 0xff;
+    field_0x30 = lbl_8053B2D8;
+    field_0x34 = lbl_8053B2DC;
+    fn_8003C8D8((char*)this);
 }
 
 extern "C" void** fn_8003CAB0(void** p, short del) {
