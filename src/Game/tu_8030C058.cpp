@@ -91,12 +91,8 @@ extern "C" u8 fn_8030C210(u8* p, f32* v) {
 extern "C" bool fn_8030C2A8(u8* p, s32 r4) {
     f32 pos[3];
     fn_8030C5F0(p, r4, 1, 0, pos);
-    bool ret = false;
-    if (pos[0] >= (f32)(u32)(*(u32*)(p + 0x144) + 0xe) && pos[0] < (f32)(u32)(*(u32*)(p + 0x14c) - 0xe) &&
-        pos[1] >= (f32)(u32)(*(u32*)(p + 0x148) + 0xe) && pos[1] < (f32)(u32)(*(u32*)(p + 0x150) - 0xe)) {
-        ret = true;
-    }
-    return ret;
+    return pos[0] >= (f32)(u32)(*(u32*)(p + 0x144) + 0xe) && pos[0] < (f32)(u32)(*(u32*)(p + 0x14c) - 0xe) &&
+           pos[1] >= (f32)(u32)(*(u32*)(p + 0x148) + 0xe) && pos[1] < (f32)(u32)(*(u32*)(p + 0x150) - 0xe);
 }
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
