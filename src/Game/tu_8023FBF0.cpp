@@ -1177,6 +1177,27 @@ inline BOOL isLinkOwnerTransition(char* p) {
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
+// Starts an animation; a linked player out of turn gets the waiting one instead.
+inline BOOL startAnim(char* p, s32 anim, u8 flag) {
+    s32 me;
+    if (S32(p, 0x1240) != 0) {
+        return 0;
+    }
+    if (anim == 0xe8 && getModeLO(p, me) == 4) {
+        s32 v = linkIdx(p);
+        if (v != linkRank2(p)) {
+            S16(p, 0x450) = 0x1c5;
+            goto done;
+        }
+    }
+    if (anim >= 0) {
+        S16(p, 0x450) = anim;
+    }
+done:
+    U8(p, 0xca2) = flag;
+    U8(p, 0x456) = 1;
+    return 1;
+}
 s32 fn_80236630(s32);
 s32 fn_802366CC(s32);
 s32 fn_80236768(s32);
@@ -3024,10 +3045,11 @@ inline s32 getMode2R(char* p, s32& me) {
 }
 #pragma opt_lifetimes off
 BOOL fn_8024DA64(char* p, s32 anim, u8 flag) {
+    s32 me;
     if (S32(p, 0x1240) != 0) {
         return 0;
     }
-    if (anim == 0xe8 && getMode2(p) == 4) {
+    if (anim == 0xe8 && getModeLO(p, me) == 4) {
         s32 v = linkIdx(p);
         if (v != linkRank2(p)) {
             S16(p, 0x450) = 0x1c5;
