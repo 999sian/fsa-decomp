@@ -129,7 +129,7 @@ extern const f32 lbl_805437AC;
 extern const f32 lbl_80543764;
 extern const f32 lbl_8054376C;
 extern "C" void fn_80440EE8(void* p);
-extern const u8 lbl_80478A60[];
+extern "C" const f32 lbl_80478A60[];
 extern void* lbl_8053AED8;
 extern void* lbl_8053AB10;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void*, f32, f32, void*);
