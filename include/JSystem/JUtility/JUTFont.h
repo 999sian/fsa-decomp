@@ -20,8 +20,8 @@ struct JUTFont
 
     struct TWidth
     {
-        u8 w0;
-        u8 w1;
+        u8 w0; // blank space left of the character
+        u8 w1; // the character's own width
 
         const TWidth &operator=(const TWidth &other)
         {
