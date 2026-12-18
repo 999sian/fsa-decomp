@@ -218,9 +218,9 @@ extern "C" void fn_800CF8CC(void** self, void* data);
 extern "C" void fn_800CF970(void** self, const unsigned char* data);
 extern "C" void fn_800CFA04(void** self, const void* data);
 #pragma opt_lifetimes on
-extern "C" void* fn_800CF3E8(void** self, unsigned char* data) {
-    u32 count = *(u32*)(data + 0xc);
-    unsigned char* entry = data + 0x20;
+extern "C" void* fn_800CF3E8(void** self, AnmFileData* data) {
+    u32 count = ((JUTDataFileHeader*)data)->mBlockNum;
+    unsigned char* entry = (unsigned char*)data + 0x20;
     u32 i;
     for (i = 0; i < count; i++) {
         s32 tag = *(s32*)entry;
