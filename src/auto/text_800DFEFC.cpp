@@ -248,20 +248,25 @@ extern "C" J3DTexCoord fn_800E0BBC(const J3DMaterialFactory_v21* self, int idx, 
 	return J3DTexCoord();
 }
 
+#pragma opt_propagation off
 extern "C" J3DTexMtx* fn_800E0C1C(const J3DMaterialFactory_v21* self, int idx, int no)
 {
+	u16* remapTable = self->mMatRemapTable;
+	u8* initData = (u8*)self->mInitData;
+	J3DTexMtx* newMtx;
+	u32 materialOffset = remapTable[idx] * sizeof(J3DMaterialInitData_v21) + 0x34;
+	u32 offset = materialOffset + no * 2;
 	J3DTexMtx* texMtx = NULL;
-	J3DMaterialInitData_v21& initData = self->mInitData[self->mMatRemapTable[idx]];
-	if (initData.mTexMatrixIndex[no] != 0xffff) {
-		J3DTexMtx* newMtx = (J3DTexMtx*)operator new(sizeof(J3DTexMtx));
+	if (*(u16*)(initData + offset) != 0xffff) {
+		newMtx = (J3DTexMtx*)operator new(sizeof(J3DTexMtx));
 		if (newMtx != NULL) {
-			newMtx->mTexMtxInfo = self->mTexMtxInfo[initData.mTexMatrixIndex[no]];
+			newMtx->mTexMtxInfo = self->mTexMtxInfo[*(u16*)(initData + offset)];
 		}
 		texMtx = newMtx;
 	}
 	return texMtx;
 }
-
+#pragma opt_propagation reset
 u8 J3DMaterialFactory_v21::newCullMode(int idx) const
 {
     u8 bVar1 = ((u8*)&mInitData[mMatRemapTable[idx]])[1];
