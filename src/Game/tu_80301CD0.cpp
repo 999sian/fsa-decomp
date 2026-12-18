@@ -1128,15 +1128,6 @@ static inline void tu80301_fillPacket(s32 i) {
     for (; n < limit; n++) ((u32*)PACKET_OF(i))[n + 2] = 0;
 }
 
-// Counts the connected pads and turns the count into an index.
-static inline void tu80301_countPadStates(u8 (*pads)[0xe0]) {
-    lbl_8053AD08 = 0;
-    for (s32 k = 0; k < 4; k++) {
-        u8* pad = pads[k];
-        if (pad[0xd8] || pad[0xd9]) lbl_8053AD08++;
-    }
-    if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
-}
 // The message at the head of a player's queue.
 static inline MsgEntry_80301CD0* tu80301_currentMessage(s32 player) {
     return &MSG_QUEUE_OF(player)[lbl_80504A18[player]];
@@ -1180,8 +1171,12 @@ extern "C" void fn_8030801C(s32 param_1, s32 i);
 extern "C" void fn_80306A94(void* ctx, int player);
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
-    u8(*states)[0xe0] = lbl_804DB798;
-    tu80301_countPadStates(states);
+    u8* states = lbl_804DB798[0];
+    lbl_8053AD08 = 0;
+    for (s32 k = 0; k < 4; k++) {
+        if ((states + k * 0xe0)[0xd8] || (states + k * 0xe0)[0xd9]) lbl_8053AD08++;
+    }
+    if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
     for (s32 i = 0; i < 4; i++) {
         s32 owner = fn_8022EA0C(i);
         volatile s32 port = i;
@@ -1229,10 +1224,9 @@ extern "C" void fn_80304FB0(s32 param_1) {
             fn_8030801C(param_1, i);
             continue;
         }
-        u8* state = states[i];
-        if (state[0xdc]) {
+        if ((states + i * 0xe0)[0xdc]) {
             fn_80303CE4(i);
-            state[0xdc] = 0;
+            (states + i * 0xe0)[0xdc] = 0;
         }
         lbl_80506D78[i] += lbl_80541668;
         tu80301_fadeStep(i, owner, true);
@@ -1248,7 +1242,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
         if (entry->f118 == 0 || elsewhere == 1) {
             if (lbl_8053AD20[i] == 1) {
                 if (lbl_8053AD24[i] == 1) {
-                    if ((*(u32*)&state[0x60] >> 24) == 3) {
+                    if ((*(u32*)(states + i * 0xe0 + 0x60) >> 24) == 3) {
                         lbl_8053AD20[i] = 0;
                     } else {
                         lbl_8053AD1C[i]++;
@@ -1290,7 +1284,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             if (tu80301_isPlayerOn(i)) fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, PACKET_OF(i));
         } else if (entry->f10c) {
             fn_8030801C(param_1, i);
-            if ((*(u32*)&state[0x60] >> 24) == 2) {
+            if ((*(u32*)(states + i * 0xe0 + 0x60) >> 24) == 2) {
                 if ((u32)entry->f114 == 0xffffffff) lbl_8053ACD4[i] = 0;
                 else if (entry->f114 == 0x2033000) lbl_8053ACE0[i] = 1;
                 entry->f118 = 0;
@@ -1312,9 +1306,11 @@ extern "C" void fn_80304FB0(s32 param_1) {
         } else if (entry->f119 == 1) {
             ((Packet_80301CD0*)PACKET_OF(i))->code = 7;
             fn_803085A4(param_1, i);
-            for (s32 n = 0; n < lbl_80541618[lbl_8053AD08] - 2; n++) {
-                u32 next = entry->f104++;
-                ((u32*)PACKET_OF(i))[n + 2] = MSG_WORDS_OF(i)[next];
+            s32 n;
+            for (n = 0; n < lbl_80541618[lbl_8053AD08] - 2; n++) {
+                u32 word = MSG_WORDS_OF(i)[entry->f104];
+                entry->f104++;
+                ((u32*)PACKET_OF(i))[n + 2] = word;
                 if (entry->f104 >= entry->f100) {
                     ((Packet_80301CD0*)PACKET_OF(i))->code = 8;
                     entry->f10c = 60;
@@ -1328,10 +1324,12 @@ extern "C" void fn_80304FB0(s32 param_1) {
             u16* text;
             if (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) text = (u16*)fn_80403328(entry->text);
             else text = (u16*)lbl_8053AAF8->text->convert('????', entry->text);
-            for (s32 n = 0; n < entry->f100; n++) {
-                u16* pair = &text[n * 2];
-                u32* word = &MSG_WORDS_OF(i)[n];
-                *word = (pair[0] << 16) | pair[1];
+            s32 n;
+            for (n = 0; n < entry->f100; n++) {
+                u32 high = text[n * 2];
+                u32 low = text[n * 2 + 1];
+                u32 word = (high << 16) | low;
+                MSG_WORDS_OF(i)[n] = word;
             }
             ((u32*)PACKET_OF(i))[2] = tu80301_swapWord(entry->f11a);
             ((u32*)PACKET_OF(i))[3] = tu80301_swapWord(entry->f114);
