@@ -1891,17 +1891,24 @@ struct Menu_Rank {
     u8 pad43c[0x440 - 0x43c];
     s32 timer;                  // 0x440
     u8 pad444[0x450 - 0x444];
-    s32 cur;                    // 0x450
-    s32 count;                  // 0x454
+    s32 cur;                    // 0x450, selects the table of points per rank
+    s32 count;                  // 0x454, number of players
     u8 pad458[0x4ac - 0x458];
-    u8 ids[4];                  // 0x4ac
+    u8 ids[4];                  // 0x4ac, the players tied for first place
     u8 pad4b0[0x4c1 - 0x4b0];
-    u8 m4c1;
+    u8 m4c1;                    // step of the results sequence, see fn_803AA8F8
     u8 pad4c2[0x4c8 - 0x4c2];
-    u8 m4c8;
+    u8 m4c8;                    // index of the last entry in ids, or MENU_RANK_NO_WINNER
 };
 
-// NONMATCHING (99.8%): r6/r7 swap in the ranking loop.
+enum {
+    MENU_RANK_NO_WINNER = 0xff,
+    MENU_RANK_WINNER_STATE = 0x3e,
+    MENU_RANK_POINTS_PER_FRAME = 2,
+    MENU_RANK_STEP_0x160_WINNERS = 0x11, // the step after fn_803AE810
+};
+
+// Points for first place, second place and so on
 static const s32 lbl_804763C0[4] = {300, 150, 50, 0};
 static const s32 lbl_804763D0[3] = {300, 150, 0};
 static const s32 lbl_80543388[2] = {150, 0};
