@@ -68,7 +68,7 @@ struct FsaAudio {
     /* 0x88 */ u8 unk_0x88;
     /* 0x89 */ u8 mObjectSoundsBlocked; // until the music ends
     /* 0x8A */ u8 mObjectSoundsPaused;
-    /* 0x8B */ u8 mMusicEffect; // slower, quieter music with more reverb
+    /* 0x8B */ u8 mMusicEffect; // slower, lower and quieter music with full reverb
     /* 0x8C */ u8 unk_0x8C;
     /* 0x8D */ u8 mMusicPortValue; // nonzero: write 1 to port 0 of the music's track at its start
     /* 0x8E */ u8 mPaused;
