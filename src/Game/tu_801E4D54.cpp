@@ -2,6 +2,7 @@
 #include "sdk/stl/float.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/BogfVortex.h"
 
 extern "C" void fn_801E4D54(u8* this_) {
     *(u32*)(this_ + 0x230) &= ~0x4000;
@@ -43,14 +44,14 @@ static inline u8 hasBombSlot(u8* self, u8* actor, int flag) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_801E4D88(u8* this_) {
-    int cleanupIndex;
     u8* e;
     u8** actors;
     s32 i;
     u8* p;
-    int id;
+    s32 id;
     s32 count;
     u8* list[0x400];
+    int cleanupIndex;
     JGeometry::TVec3<f32> pv;
     JGeometry::TVec3<f32> sum;
     JGeometry::TVec3<f32> out;
