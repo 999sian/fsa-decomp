@@ -1294,26 +1294,27 @@ extern "C" void fn_8043DF8C(void* p, f32 x, f32 y) {
     }
 }
 
-extern "C" void fn_8043E398(void* self, void* a, void* b)
+// Project the world bounds and flag the screen quadrants whose HUD panels they overlap.
+extern "C" void fn_8043E398(void* hud, void* worldMin, void* worldMax)
 {
-    Vec pa, pb;
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), a, 0, 0, &pa);
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), b, 0, 0, &pb);
-    f64 height = __fabs(pb.y - pa.y);
-    f64 width = __fabs(pb.x - pa.x);
-    f32 r = (f32)width >= (f32)height ? (f32)width : (f32)height;
-    f32 x = (pa.x + pb.x) / 2.0f;
-    f32 y = (pa.y + pb.y) / 2.0f;
-    if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), x, y, r)) {
+    Vec screenMin, screenMax;
+    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), worldMin, 0, 0, &screenMin);
+    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), worldMax, 0, 0, &screenMax);
+    f64 height = __fabs(screenMax.y - screenMin.y);
+    f64 width = __fabs(screenMax.x - screenMin.x);
+    f32 radius = (f32)width >= (f32)height ? (f32)width : (f32)height;
+    f32 centerX = (screenMin.x + screenMax.x) / 2.0f;
+    f32 centerY = (screenMin.y + screenMax.y) / 2.0f;
+    if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 1;
     }
-    if (!fn_8043DF8C_hit(514.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), x, y, r)) {
+    if (!fn_8043DF8C_hit(514.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 2;
     }
-    if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), x, y, r)) {
+    if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 4;
     }
-    if (!fn_8043DF8C_hit(514.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), x, y, r)) {
+    if (!fn_8043DF8C_hit(514.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 8;
     }
 }
