@@ -1152,103 +1152,105 @@ static inline f32 WRTC_velocityDot(WrtcVec* v, const JGeometry::TVec3<f32>& n) {
     return d + v->z * n.z;
 }
 
-extern "C" void fn_800FB32C(void* this_) {
-    u8* p = (u8*)this_;
-    JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(p + 0xc);
-    JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(p + 0x3c);
-    JGeometry::TVec3f n;
+// Apply gravity to the Wart part, trigger landing effects, and reflect its velocity off walls.
+extern "C" void fn_800FB32C(void* part) {
+    u8* partBytes = (u8*)part;
+    BossWartPart* wartPart = (BossWartPart*)part;
+    JGeometry::TVec3f* position = (JGeometry::TVec3f*)&wartPart->mPosition;
+    JGeometry::TVec3f* velocity = (JGeometry::TVec3f*)&wartPart->mVelocity;
+    JGeometry::TVec3f wallNormal;
 
-    fn_800FA1A4(this_);
-    if (p[0x256] != 0) {
-        p[0x256] = p[0x256] - 1;
+    fn_800FA1A4(part);
+    if (partBytes[0x256] != 0) {
+        partBytes[0x256] = partBytes[0x256] - 1;
     }
-    if (p[0x278] == 3 || p[0x278] == 6) {
-        *(s32*)(p + 0xb0) = 0x10;
+    if (partBytes[0x278] == 3 || partBytes[0x278] == 6) {
+        *(s32*)(partBytes + 0xb0) = 0x10;
     } else {
-        *(s32*)(p + 0xb0) = 4;
+        *(s32*)(partBytes + 0xb0) = 4;
     }
-    if (fn_801F3D94(this_, 1) == 1) {
+    if (fn_801F3D94(part, 1) == 1) {
         return;
     }
-    if (*(u32*)(p + 0x268) != 0) {
-        *(u32*)(p + 0x268) += 0x800;
-        if (*(u32*)(p + 0x268) < 0x8000) {
+    if (*(u32*)(partBytes + 0x268) != 0) {
+        *(u32*)(partBytes + 0x268) += 0x800;
+        if (*(u32*)(partBytes + 0x268) < 0x8000) {
             return;
         }
-        if (*(u32*)(p + 0x268) > 0x10000) {
-            *(u32*)(p + 0x268) = 0;
+        if (*(u32*)(partBytes + 0x268) > 0x10000) {
+            *(u32*)(partBytes + 0x268) = 0;
         }
     }
 
-    vel->z = vel->z - lbl_8053C080;
-    pos->add(*(JGeometry::TVec3f*)vel);
+    velocity->z = velocity->z - lbl_8053C080;
+    position->add(*(JGeometry::TVec3f*)velocity);
 
-    if (pos->z <= lbl_8053BFAC) {
-        if (p[0x257] == 0) {
-            fn_800FB6E0(this_, 0);
-            fn_801F0E34(this_, 0x4002C, 0);
-            JGeometry::TVec3f tmp;
-            tmp = *pos;
-            s32 room = *(s32*)(p + 4);
-            *(f32*)(p + 0x290) = tmp.x;
-            *(f32*)(p + 0x294) = tmp.y;
-            *(f32*)(p + 0x298) = tmp.z;
-            *(u8*)(p + 0x29c) = 1;
-            *(f32*)(p + 0x2a0) = lbl_8053BFAC;
-            *(s16*)(p + 0x2a4) = 0;
-            p[0x2a6] = 0;
-            p[0x29d] = 0;
+    if (position->z <= lbl_8053BFAC) {
+        if (partBytes[0x257] == 0) {
+            fn_800FB6E0(part, 0);
+            fn_801F0E34(part, 0x4002C, 0);
+            JGeometry::TVec3f impactPosition;
+            impactPosition = *position;
+            s32 roomIndex = *(s32*)(partBytes + 4);
+            *(f32*)(partBytes + 0x290) = impactPosition.x;
+            *(f32*)(partBytes + 0x294) = impactPosition.y;
+            *(f32*)(partBytes + 0x298) = impactPosition.z;
+            *(u8*)(partBytes + 0x29c) = 1;
+            *(f32*)(partBytes + 0x2a0) = lbl_8053BFAC;
+            *(s16*)(partBytes + 0x2a4) = 0;
+            partBytes[0x2a6] = 0;
+            partBytes[0x29d] = 0;
 
-            f32 scale;
-            switch (p[0x29d]) {
+            f32 impactScale;
+            switch (partBytes[0x29d]) {
             case 0:
-                scale = lbl_8053BFC0;
+                impactScale = lbl_8053BFC0;
                 break;
             case 1:
-                scale = lbl_8053BFC4;
+                impactScale = lbl_8053BFC4;
                 break;
             case 2:
-                scale = lbl_8053BFC8;
+                impactScale = lbl_8053BFC8;
                 break;
             default:
-                scale = lbl_8053BFC0;
+                impactScale = lbl_8053BFC0;
                 break;
             }
-            if (room < 8) {
-                fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), p + 0x290, 2, 0, scale, lbl_8053BFCC);
+            if (roomIndex < 8) {
+                fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), partBytes + 0x290, 2, 0, impactScale, lbl_8053BFCC);
             }
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 4), 0, lbl_8053BFF4, lbl_8053BFAC);
+            fn_802D79E8(fn_802D6A9C(), *(s32*)(partBytes + 4), 0, lbl_8053BFF4, lbl_8053BFAC);
             fn_80134DE4(lbl_8053AAF8, 2, 0);
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e7, 0, 0, 0, 0, 1);
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e8, 0, 0, 0, 0, 1);
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e9, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e7, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e8, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e9, 0, 0, 0, 0, 1);
         } else {
-            if (p[0x257] == 4) {
-                fn_800FB6E0(this_, 1);
+            if (partBytes[0x257] == 4) {
+                fn_800FB6E0(part, 1);
             } else {
-                fn_800FB6E0(this_, 0);
+                fn_800FB6E0(part, 0);
             }
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4ed, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4ed, 0, 0, 0, 0, 1);
         }
-        pos->z = lbl_8053BFAC;
+        position->z = lbl_8053BFAC;
     }
 
-    if (fn_801F2618(this_, &n, 0)) {
-        WrtcVec* reflected = (WrtcVec*)(p + 0x3c);
-        f32 dot = WRTC_velocityDot(reflected, n);
-        f32 k = lbl_8053BFF0 * dot;
-        reflected->x -= k * n.x;
-        reflected->y -= k * n.y;
-        reflected->z -= k * n.z;
-        f32 angle = JMath::atanTable_.atan2_(reflected->x, reflected->y);
-        angle *= lbl_8053C050;
-        *(s16*)(p + 0x262) = (s16)angle;
+    if (fn_801F2618(part, &wallNormal, 0)) {
+        WrtcVec* reflected = (WrtcVec*)(partBytes + 0x3c);
+        f32 normalSpeed = WRTC_velocityDot(reflected, wallNormal);
+        f32 reflectionScale = lbl_8053BFF0 * normalSpeed;
+        reflected->x -= reflectionScale * wallNormal.x;
+        reflected->y -= reflectionScale * wallNormal.y;
+        reflected->z -= reflectionScale * wallNormal.z;
+        f32 heading = JMath::atanTable_.atan2_(reflected->x, reflected->y);
+        heading *= lbl_8053C050;
+        *(s16*)(partBytes + 0x262) = (s16)heading;
     }
-    if (vel->z > lbl_8053BFAC) {
-        *(u32*)(p + (s32)0x238) |= 1;
+    if (velocity->z > lbl_8053BFAC) {
+        *(u32*)(partBytes + (s32)0x238) |= 1;
     } else {
-        *(u32*)(p + 0x238) &= ~1;
+        *(u32*)(partBytes + 0x238) &= ~1;
     }
 }
 
