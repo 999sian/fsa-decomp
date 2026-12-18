@@ -3037,7 +3037,8 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     const u64 (*slotParts)[4] = (const u64 (*)[4])(base + 0x898);
     for (int i = 0; i < 4; i++) {
         MENU_PANE_803FC(8, slotNames[i])->hide();
-        MenuHidePanes803F(self, 8, slotParts[i], 2);
+        const u64* parts = slotParts[i];
+        MenuHidePanes803F(self, 8, parts, 2);
     }
     const u64* frameNames = (u64*)(base + 0x338);
     for (int i = 0; i < 11; i++) {
