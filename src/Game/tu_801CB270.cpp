@@ -936,10 +936,11 @@ extern "C" s32 fn_801CC538(s32 player, const f32* in, JGeometry::TVec3<f32>* out
             }
             *(s32*)(a + 0x254) = 1;
             if (out != 0) {
+                JGeometry::TVec3<f32> pos;
                 JGeometry::TVec3<f32> scaled;
                 scaled = *(JGeometry::TVec3<f32>*)(a + 0x3c);
                 scaled.scale(3.0f);
-                out->sub(JGeometry::TVec3<f32>(in[0], in[1], 0.0f), scaled);
+                out->sub((pos.set(in[0], in[1], 0.0f), pos), scaled);
             }
         }
     }
