@@ -3054,18 +3054,9 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     self[0x253] = *((u8*)MENU_PANE_803FC(8, ((const u64 (*)[4])(base + 0x7f8))[0][0]) + 0xb2);
     self[0x254] = *((u8*)MENU_PANE_803FC(8, ((const u64 (*)[4])(base + 0x7f8))[1][0]) + 0xb2);
     self[0x255] = *((u8*)MENU_PANE_803FC(8, ((const u64 (*)[4])(base + 0x7f8))[2][0]) + 0xb2);
-    for (n = 0; n < 11; n++, frameNames++) {
-        J2DPane* pane = MENU_PANE_803FC(8, *frameNames);
-        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2af + n], lbl_8054372C));
-    }
-    for (n = 0; n < 6; n++, headNames++) {
-        J2DPane* pane = MENU_PANE_803FC(8, *headNames);
-        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2ba + n], lbl_8054372C));
-    }
-    for (n = 0; n < 34; n++, bodyNames++) {
-        J2DPane* pane = MENU_PANE_803FC(8, *bodyNames);
-        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2c4 + n], lbl_8054372C));
-    }
+    MenuFadePanes803F(self, 8, frameNames, 11, 0x2af, lbl_8054372C);
+    MenuFadePanes803F(self, 8, headNames, 6, 0x2ba, lbl_8054372C);
+    MenuFadePanes803F(self, 8, bodyNames, 34, 0x2c4, lbl_8054372C);
     for (int i = 0; i < 4; i++, playerRows++) {
         u8* alpha = self + i * 9;
         const u64* names = *playerRows;
