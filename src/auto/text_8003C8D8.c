@@ -30,7 +30,30 @@ extern "C" void __dt__11JAIAudienceFv(void*, short);
 
 class JAIAudience {
 public:
-    ~JAIAudience();
+    JAIAudience() {}
+    virtual ~JAIAudience();
+};
+
+// Distance, pan and effect ranges of an audience, and the slopes worked out from them.
+struct FsaAudienceSetting {
+    FsaAudienceSetting();
+
+    /* 0x00 */ JAIAudience mAudience; // its vtable is replaced by lbl_80495450
+    /* 0x04 */ f32 mMaxDistance;
+    /* 0x08 */ f32 mMinDistance;
+    /* 0x0C */ f32 mMinVolume;
+    /* 0x10 */ f32 field_0x10;
+    /* 0x14 */ f32 field_0x14;
+    /* 0x18 */ f32 field_0x18;
+    /* 0x1C */ f32 mCenterDolby;
+    /* 0x20 */ f32 field_0x20;
+    /* 0x24 */ f32 mMinFxMix;
+    /* 0x28 */ f32 mMaxFxMix;
+    /* 0x2C */ f32 field_0x2C;
+    /* 0x30 */ f32 field_0x30;
+    /* 0x34 */ f32 field_0x34;
+    /* 0x38 */ u32 mMaxPriority;
+    /* 0x3C */ f32 mSlopes[5];
 };
 
 extern "C" void fn_8003C8D8(char* p) {
