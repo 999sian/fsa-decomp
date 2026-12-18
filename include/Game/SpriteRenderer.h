@@ -9,6 +9,7 @@ enum SpriteRendererOffset {
     SPRITE_POSITION_BUFFERS = 0x100,
     SPRITE_COLOR_BUFFERS = 0x108,
     SPRITE_TEXCOORD_BUFFER = 0x110,
+    SPRITE_BG_BACKDROP_COLORS = 0x114, /* u16[3]: color 0 of each background palette, which is drawn as transparent */
     SPRITE_FILTER_TEXTURES = 0xe428,
     SPRITE_CIRCLE_TEXTURE = 0xe454,
 };
