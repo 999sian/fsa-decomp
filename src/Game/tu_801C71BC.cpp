@@ -625,88 +625,100 @@ static inline f32 tndrRandom() {
     return ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1();
 }
 
-extern "C" void fn_801C844C(char* p) {
-    JGeometry::TVec3<f32> nextA;
-    JGeometry::TVec3<f32> nextB;
-    JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
-    u8 pairB1;
-    u8 pairB0;
-    u8 pairA1;
-    u8 pairA0;
-    u8 a1;
-    u8 b1;
-    u8 c1;
-    u8 a2;
-    u8 b2;
-    u8 c2;
-    u8* slot;
-    fn_800FE2E4(GetCurrentSlotPtr(p + 0x358), &pos, *(s32*)(p + 4));
-    if (*(u32*)(p + 0x230) & 0x2000000) return;
-    if ((*(u32*)(p + 0x524) & 0x100) != 0) {
-        slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-        if (fn_800FD5E8(GetCurrentSlotPtr(p + 0x358), slot[3])) {
-            a1 = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-            fn_800FD818(GetCurrentSlotPtr(p + 0x358), 1);
-            b1 = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-            slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-            if (a1 < slot[2]) slot[3] = a1;
-            fn_800FD818(GetCurrentSlotPtr(p + 0x358), -1);
-            c1 = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-            slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-            if ((u8)(s8)a1 < slot[2]) slot[3] = a1;
-            if (&pairA0 != 0) pairA0 = c1;
-            if (&pairA1 != 0) pairA1 = b1;
+// Picks the rail node the tender goes on from: the nearest one in its room, then possibly a neighbour of it.
+// - At a room boundary (option 0x100), one of the two neighbours at random, preferring one in the tender's room.
+// - In a room seen from the side, fn_801C887C moves off a node that can't be stood on.
+// - Elsewhere, 4 times in 10, a random neighbour if it's in this room and the way to it is clear.
+// Looking up a neighbour steps the rail's current node and then puts it back.
+extern "C" void fn_801C844C(char* tender) {
+    JGeometry::TVec3<f32> backwardPosition;
+    JGeometry::TVec3<f32> forwardPosition;
+    JGeometry::TVec3<f32> position = *(JGeometry::TVec3<f32>*)(tender + TENDER_RAIL_POSITION);
+    u8 backwardNode;
+    u8 forwardNode;
+    u8 forwardCandidate;
+    u8 backwardCandidate;
+    u8 chosenNode;
+    u8 forwardIndex;
+    u8 backwardIndex;
+    u8 originalNode;
+    u8 nextIndex;
+    u8 node;
+    u8* railSlot;
+
+    fn_800FE2E4(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), &position, *(s32*)(tender + TENDER_RAIL_ROOM));
+    if (*(u32*)(tender + TENDER_RAIL_FLAGS) & 0x2000000) return;
+
+    if ((*(u32*)(tender + 0x524) & 0x100) != 0) {
+        railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
+        if (fn_800FD5E8(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), railSlot[TENDER_RAIL_CURRENT_NODE])) {
+            chosenNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
+            fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
+            forwardIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
+            railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
+            if (chosenNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = chosenNode;
+            fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
+            backwardIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
+            railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
+            if ((u8)(s8)chosenNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = chosenNode;
+            if (&backwardCandidate != 0) backwardCandidate = backwardIndex;
+            if (&forwardCandidate != 0) forwardCandidate = forwardIndex;
+
             if (tndrRandom() < 0.5f) {
-                a1 = pairA1;
-                s32 room = *(s32*)(p + 4);
-                if (room != fn_800FE25C(GetCurrentSlotPtr(p + 0x358), a1)) a1 = pairA0;
+                chosenNode = forwardCandidate;
+                s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
+                if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), chosenNode)) chosenNode = backwardCandidate;
             } else {
-                a1 = pairA0;
-                s32 room = *(s32*)(p + 4);
-                if (room != fn_800FE25C(GetCurrentSlotPtr(p + 0x358), a1)) a1 = pairA1;
+                chosenNode = backwardCandidate;
+                s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
+                if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), chosenNode)) chosenNode = forwardCandidate;
             }
-            slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-            if ((u8)(s8)a1 < slot[2]) slot[3] = a1;
+            railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
+            if ((u8)(s8)chosenNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = chosenNode;
         }
     }
-    if (*(u32*)(p + 0x230) & 0x200000) return;
-    s32 room = *(s32*)(p + 4);
-    u8 (*manager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
-    if (manager[1][room + 0x31df]) {
-        fn_801C887C(p);
+
+    if (*(u32*)(tender + TENDER_RAIL_FLAGS) & 0x200000) return;
+    s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
+    // Byte 0x131df + room: the room is seen from the side.
+    u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    if (roomManager[1][room + 0x31df]) {
+        fn_801C887C(tender);
         return;
     }
     JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
     if (!(rnd->get_ufloat_1() < 0.4f)) return;
-    a2 = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-    fn_800FD818(GetCurrentSlotPtr(p + 0x358), 1);
-    b2 = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-    slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-    if (a2 < slot[2]) slot[3] = a2;
-    fn_800FD818(GetCurrentSlotPtr(p + 0x358), -1);
-    c2 = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-    slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-    if ((u8)(s8)a2 < slot[2]) slot[3] = a2;
-    if (&pairB1 != 0) pairB1 = c2;
-    if (&pairB0 != 0) pairB0 = b2;
+
+    originalNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
+    fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
+    nextIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
+    railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
+    if (originalNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = originalNode;
+    fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
+    node = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
+    railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
+    if ((u8)(s8)originalNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = originalNode;
+    if (&backwardNode != 0) backwardNode = node;
+    if (&forwardNode != 0) forwardNode = nextIndex;
+
     if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < 0.5f) {
-        s32 curRoom = *(s32*)(p + 4);
-        if (curRoom == fn_800FE25C(GetCurrentSlotPtr(p + 0x358), pairB1)) {
-            nextA = fn_800FE294(GetCurrentSlotPtr(p + 0x358), pairB1);
-            if (!fn_801CF888(p, p + 0xc, &nextA, *(s32*)(p + 4))) {
-                c2 = pairB1;
-                slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-                if (c2 < slot[2]) slot[3] = c2;
+        s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
+        if (curRoom == fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
+            backwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
+            if (!fn_801CF888(tender, tender + TENDER_RAIL_POSITION, &backwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
+                node = backwardNode;
+                railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
+                if (node < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = node;
             }
         }
     } else {
-        s32 curRoom = *(s32*)(p + 4);
-        if (curRoom == fn_800FE25C(GetCurrentSlotPtr(p + 0x358), pairB0)) {
-            nextB = fn_800FE294(GetCurrentSlotPtr(p + 0x358), pairB0);
-            if (!fn_801CF888(p, p + 0xc, &nextB, *(s32*)(p + 4))) {
-                c2 = pairB0;
-                slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-                if (c2 < slot[2]) slot[3] = c2;
+        s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
+        if (curRoom == fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
+            forwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode);
+            if (!fn_801CF888(tender, tender + TENDER_RAIL_POSITION, &forwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
+                node = forwardNode;
+                railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
+                if (node < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = node;
             }
         }
     }
