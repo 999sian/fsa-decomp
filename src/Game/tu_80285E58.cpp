@@ -208,56 +208,71 @@ static inline f32 linkedDistanceXY(const JGeometry::TVec3f& v) {
     return JGeometry::TUtilf::sqrt(v.x * v.x + v.y * v.y);
 }
 
+// Makes sure a player gets to its place in the formation. One that is linked but farther from its
+// place than the player it follows is put on that player when a wall stops it or after 180
+// frames. One that isn't linked but on its way back to a place of its own is put there likewise.
 extern "C" void fn_8028676C(char* p) {
-    JGeometry::TVec3f saved;
-    fn_8027FA08(p, &saved);
+    PlayerFollow* player = (PlayerFollow*)p;
+    JGeometry::TVec3f target;
+    fn_8027FA08(p, &target);
     if (!Player_IsLinked(p)) {
-        if (*(u8*)(p + 0x1216)) {
-            ++*(s32*)(p + 0x1228);
-            if (fn_8025197C(p, 1) || *(s32*)(p + 0x1228) > 180) {
-                *(f32*)(p + 8) = *(f32*)(p + 0x38);
-                *(f32*)(p + 0xc) = *(f32*)(p + 0x3c);
-                *(f32*)(p + 0x10) = *(f32*)(p + 0x40);
-                *(f32*)(p + 0x2c) = *(f32*)(p + 8);
-                *(f32*)(p + 0x30) = *(f32*)(p + 0xc);
-                *(f32*)(p + 0x34) = *(f32*)(p + 0x10);
-                *(s32*)(p + 0x1228) = 0;
+        if (player->mReturning) {
+            ++player->mCatchUpFrames;
+            if (fn_8025197C(p, 1) || player->mCatchUpFrames > PLAYER_CATCH_UP_LIMIT) {
+                player->mPos.x = player->mReturnPos.x;
+                player->mPos.y = player->mReturnPos.y;
+                player->mPos.z = player->mReturnPos.z;
+                player->mPrevPos.x = player->mPos.x;
+                player->mPrevPos.y = player->mPos.y;
+                player->mPrevPos.z = player->mPos.z;
+                player->mCatchUpFrames = 0;
             }
-        } else *(s32*)(p + 0x1228) = 0;
+        } else {
+            player->mCatchUpFrames = 0;
+        }
         return;
     }
+
+    // On the ground, free to move, and inside the part of the room the leader sees
     if (!Player_GetField_0x454(p) && !fn_80270A8C(p) && !fn_80250D30(p) && !fn_8024FEFC(p) &&
-        *(f32*)(p + 0x10) <= lbl_80540410 &&
-        fn_8022BC38(Player_GetLinkTargetIndex(p), *(s32*)(p + 0x3b4), p + 8)) {
+        player->mPos.z <= lbl_80540410 &&
+        fn_8022BC38(Player_GetLinkTargetIndex(p), player->mRoom, &player->mPos)) {
         if (!fn_80234ECC(Player_GetLinkTargetIndex(p))) {
-            const JGeometry::TVec3f& a = *(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p)) - saved;
-            f32 alen = ((const JGeometry::TVec2f&)a).length();
-            const JGeometry::TVec3f& b = *(JGeometry::TVec3f*)(p + 8) - saved;
-            f32 blen = ((const JGeometry::TVec2f&)b).length();
-            if (alen <= blen) {
-                ++*(s32*)(p + 0x1228);
-                if (*(s32*)(p + 0x1238) > 0) --*(s32*)(p + 0x1238);
-                if ((!fn_80240DAC(p) && !fn_80240D8C(p) && !*(u8*)(p + 0x43e) &&
-                    fn_8025197C(p, 1)) || (fn_802486A0(p) == 5 && fn_80240B84(p)) ||
-                    *(s32*)(p + 0x1228) > 180) {
-                    f32* pos = (f32*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
-                    *(f32*)(p + 8) = pos[0];
-                    *(f32*)(p + 0xc) = pos[1];
-                    *(f32*)(p + 0x10) = pos[2];
-                    *(s32*)(p + 0x1228) = 0;
-                    *(s32*)(p + 0x1238) = 0;
+            const JGeometry::TVec3f& leaderToTarget =
+                *(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p)) - target;
+            f32 leaderDistance = ((const JGeometry::TVec2f&)leaderToTarget).length();
+            const JGeometry::TVec3f& playerToTarget = player->mPos - target;
+            f32 playerDistance = ((const JGeometry::TVec2f&)playerToTarget).length();
+            if (leaderDistance <= playerDistance) {
+                ++player->mCatchUpFrames;
+                if (player->mFollowTimer > 0) --player->mFollowTimer;
+                if ((!fn_80240DAC(p) && !fn_80240D8C(p) && !player->mFormationChanged &&
+                     fn_8025197C(p, 1)) ||
+                    (fn_802486A0(p) == PLAYER_FORMATION_TRAIL && fn_80240B84(p)) ||
+                    player->mCatchUpFrames > PLAYER_CATCH_UP_LIMIT) {
+                    f32* leaderPos = (f32*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
+                    player->mPos.x = leaderPos[0];
+                    player->mPos.y = leaderPos[1];
+                    player->mPos.z = leaderPos[2];
+                    player->mCatchUpFrames = 0;
+                    player->mFollowTimer = 0;
                 }
-                goto afterRecovery;
+                goto checkArrival;
             }
         }
-        *(s32*)(p + 0x1228) = 0;
-    } else *(s32*)(p + 0x1228) = 0;
-afterRecovery:
-    if (fn_80234E30(Player_GetLinkTargetIndex(p))) *(s32*)(p + 0x1228) = 0;
-    if (fn_802486A0(p) == 4) *(s32*)(p + 0x1238) = 0;
-    else {
-        const JGeometry::TVec3f& delta = saved - *(JGeometry::TVec3f*)(p + 8);
-        if (JGeometry::TUtilf::sqrt(delta.x * delta.x + delta.y * delta.y) < lbl_80540428) *(s32*)(p + 0x1238) = 0;
+        player->mCatchUpFrames = 0;
+    } else {
+        player->mCatchUpFrames = 0;
+    }
+
+checkArrival:
+    if (fn_80234E30(Player_GetLinkTargetIndex(p))) player->mCatchUpFrames = 0;
+    if (fn_802486A0(p) == PLAYER_FORMATION_SINGLE) {
+        player->mFollowTimer = 0;
+    } else {
+        // Within 8 units, it's there.
+        const JGeometry::TVec3f& delta = target - player->mPos;
+        if (JGeometry::TUtilf::sqrt(delta.x * delta.x + delta.y * delta.y) < lbl_80540428) player->mFollowTimer = 0;
     }
 }
 
