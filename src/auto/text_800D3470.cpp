@@ -1084,13 +1084,14 @@ extern "C" void fn_800D5E14(void* param) {
     __GDWrite((u8)val2);
 }
 
-extern "C" void fn_800D5F90(u8* p) {
+extern "C" void fn_800D5F90(J3DColorBlockLightOff* colorBlock) {
+    // Write the two color and two alpha channel controls to the display list.
     GDOverflowCheck(lbl_80539E18);
-    J3DGDWriteXFCmdHdr(0x100e, 4);
-    ((J3DColorChan*)(p + 0x0e))->load();
-    ((J3DColorChan*)(p + 0x12))->load();
-    ((J3DColorChan*)(p + 0x10))->load();
-    ((J3DColorChan*)(p + 0x14))->load();
+    J3DGDWriteXFCmdHdr(GX_XF_REG_COLOR0CNTRL, 4);
+    colorBlock->mColorChannels[0].load();
+    colorBlock->mColorChannels[2].load();
+    colorBlock->mColorChannels[1].load();
+    colorBlock->mColorChannels[3].load();
 }
 
 extern "C" void fn_800D6394(Vtable800D8248* param_1, u32 param_2)
