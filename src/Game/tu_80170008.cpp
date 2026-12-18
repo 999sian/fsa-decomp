@@ -4,6 +4,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
+#include "Game/SLR3.h"
 
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
@@ -55,95 +56,96 @@ extern "C" double sin(double);
 extern "C" double cos(double);
 extern const char lbl_804667D8[];
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_80170008(char* self) {
-    f32 sasb, casc, cacc;
-    f32 sa, sb, sc, ca, cb, cc;
-    f32 rx, rz;
-    DrawRec rec;
-    f32 mtx[3][4];
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    f32 x = *(f32*)(self + 0xc);
-    f32 y = *(f32*)(self + 0x10);
-    f32 z = *(f32*)(self + 0x14);
-    if (*(u16*)(self + 0x94) == 5) {
+// Draw the SLR3 body, connecting segments, and spinning tip.
+extern "C" void fn_80170008(SLR3DrawState* actor) {
+    f32 sinXSinY, cosXSinZ, cosXCosZ;
+    f32 sinX, sinY, sinZ, cosX, cosY, cosZ;
+    f32 angleX, angleZ;
+    DrawRec draw;
+    Mtx transform;
+    transform[0][3] = 0.0f;
+    transform[1][3] = 0.0f;
+    transform[2][3] = 0.0f;
+    f32 bodyX = actor->mPos.x;
+    f32 bodyY = actor->mPos.y;
+    f32 bodyZ = actor->mPos.z;
+    if (actor->mVariant == SLR3_COMPANION_VARIANT) {
         return;
     }
-    if ((*(u32*)(self + 0x90) >> 27) != 0) {
-        if (!((Slr3VT*)self)->check()) {
+    if ((actor->mSpawnParam >> 27) != 0) {
+        if (!((Slr3VT*)actor)->check()) {
             return;
         }
     }
-    rec.ids[8] = *(u8*)(self + 0x274);
-    fn_801F06F0(self, lbl_804667D8, *(s32*)(self + 0x258) + 0x7f, &rec, 7, 1.0f, 1.0f);
-    if (*(s32*)(self + 0x244) == 0) {
-        rec.b1d = 1;
+    draw.ids[8] = actor->mPalette;
+    fn_801F06F0(actor, lbl_804667D8, actor->mBodyFrame + SLR3_BODY_FRAME_BASE, &draw, 7, 1.0f, 1.0f);
+    if (actor->unk_244 == 0) {
+        draw.mSubLayer = 1;
     } else {
-        rec.b20 = 0;
+        draw.b20 = 0;
     }
-    rec.ids[6] = 6;
-    char* p = self;
-    for (s32 i = 0; i < 10; i++) {
-        mtx[0][0] = 0.5f;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = 0.5f;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = 0.5f;
-        rec.w18 = mtx;
-        *(f32*)(self + 0xc) = *(f32*)(p + 0x29c);
-        *(f32*)(self + 0x10) = *(f32*)(p + 0x2a0);
-        *(f32*)(self + 0x14) = *(f32*)(p + 0x2a4);
-        fn_801F06F0(self, lbl_804667D8, 0x83, &rec, 7, 1.0f, 1.0f);
-        p += 0xc;
+    draw.ids[6] = 6;
+    char* segmentCursor = (char*)actor;
+    for (s32 segmentIndex = 0; segmentIndex < SLR3_SEGMENT_COUNT; segmentIndex++) {
+        transform[0][0] = 0.5f;
+        transform[0][1] = 0.0f;
+        transform[0][2] = 0.0f;
+        transform[1][0] = 0.0f;
+        transform[1][1] = 0.5f;
+        transform[1][2] = 0.0f;
+        transform[2][0] = 0.0f;
+        transform[2][1] = 0.0f;
+        transform[2][2] = 0.5f;
+        draw.mMatrix = transform;
+        actor->mPos.x = ((SLR3DrawState*)segmentCursor)->mSegmentPositions[0].x;
+        actor->mPos.y = ((SLR3DrawState*)segmentCursor)->mSegmentPositions[0].y;
+        actor->mPos.z = ((SLR3DrawState*)segmentCursor)->mSegmentPositions[0].z;
+        fn_801F06F0(actor, lbl_804667D8, SLR3_SEGMENT_FRAME, &draw, 7, 1.0f, 1.0f);
+        segmentCursor += sizeof(Vec);
     }
-    *(f32*)(self + 0xc) = x;
-    *(f32*)(self + 0x10) = y;
-    *(f32*)(self + 0x14) = z;
-    if (*(s32*)(self + 0x244) == 0) {
-        rec.b1d = 2;
+    actor->mPos.x = bodyX;
+    actor->mPos.y = bodyY;
+    actor->mPos.z = bodyZ;
+    if (actor->unk_244 == 0) {
+        draw.mSubLayer = 2;
     } else {
-        rec.b20 = 0;
+        draw.b20 = 0;
     }
-    f32 ang = *(f32*)(self + 0x278);
-    f32 s = *(f32*)(self + 0x27c);
-    rx = 0.0f;
-    rz = 0.0f;
-    sa = sin(rx);
-    sb = sin(ang);
-    sc = sin(rz);
-    ca = cos(rx);
-    cb = cos(ang);
-    cc = cos(rz);
-    cacc = ca * cc;
-    sasb = sa * sb;
-    casc = ca * sc;
-    mtx[0][0] = s * (cb * cc);
-    mtx[1][0] = s * (cb * sc);
-    mtx[2][0] = s * -sb;
-    mtx[0][1] = s * (sasb * cc - casc);
-    mtx[1][1] = s * (sasb * sc + cacc);
-    mtx[2][1] = s * (sa * cb);
-    mtx[0][2] = s * (cacc * sb + sa * sc);
-    mtx[1][2] = s * (casc * sb - sa * cc);
-    mtx[2][2] = s * (ca * cb);
-    rec.w30 = 0x11;
-    rec.w18 = mtx;
-    if (*(u16*)(self + 0x94) == 4) {
-        rec.ids[6] = *(u8*)(self + 0x274);
-        rec.b1d = 0;
+    f32 angleY = actor->mTipAngle;
+    f32 tipScale = actor->mTipScale;
+    angleX = 0.0f;
+    angleZ = 0.0f;
+    sinX = sin(angleX);
+    sinY = sin(angleY);
+    sinZ = sin(angleZ);
+    cosX = cos(angleX);
+    cosY = cos(angleY);
+    cosZ = cos(angleZ);
+    cosXCosZ = cosX * cosZ;
+    sinXSinY = sinX * sinY;
+    cosXSinZ = cosX * sinZ;
+    transform[0][0] = tipScale * (cosY * cosZ);
+    transform[1][0] = tipScale * (cosY * sinZ);
+    transform[2][0] = tipScale * -sinY;
+    transform[0][1] = tipScale * (sinXSinY * cosZ - cosXSinZ);
+    transform[1][1] = tipScale * (sinXSinY * sinZ + cosXCosZ);
+    transform[2][1] = tipScale * (sinX * cosY);
+    transform[0][2] = tipScale * (cosXCosZ * sinY + sinX * sinZ);
+    transform[1][2] = tipScale * (cosXSinZ * sinY - sinX * cosZ);
+    transform[2][2] = tipScale * (cosX * cosY);
+    draw.w30 = 0x11;
+    draw.mMatrix = transform;
+    if (actor->mVariant == SLR3_VARIANT_4) {
+        draw.ids[6] = actor->mPalette;
+        draw.mSubLayer = 0;
     }
-    *(f32*)(self + 0xc) = *(f32*)(self + 0x314);
-    *(f32*)(self + 0x10) = *(f32*)(self + 0x318);
-    *(f32*)(self + 0x14) = *(f32*)(self + 0x31c);
-    fn_801F06F0(self, lbl_804667D8, 0x82, &rec, 7, 1.0f, 1.0f);
-    *(f32*)(self + 0xc) = x;
-    *(f32*)(self + 0x10) = y;
-    *(f32*)(self + 0x14) = z;
+    actor->mPos.x = actor->mTipPos.x;
+    actor->mPos.y = actor->mTipPos.y;
+    actor->mPos.z = actor->mTipPos.z;
+    fn_801F06F0(actor, lbl_804667D8, SLR3_TIP_FRAME, &draw, 7, 1.0f, 1.0f);
+    actor->mPos.x = bodyX;
+    actor->mPos.y = bodyY;
+    actor->mPos.z = bodyZ;
 }
 
 extern "C" s32 lbl_804A07D8[];
