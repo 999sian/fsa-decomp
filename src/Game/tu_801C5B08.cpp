@@ -89,82 +89,83 @@ static inline f32 tuRand01() {
 extern "C" s32 fn_800FE2E4(void* slot, const JGeometry::TVec3f& pos, s32 room);
 #pragma opt_lifetimes off
 #pragma opt_propagation off
-extern "C" void fn_801C5B08(Unk801C5B08* self, u8 param_2) {
+// Choose Shadow Link's next combat action from the nearest player, room, and rail position.
+extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
     if (fn_801C5340() != 0) {
-        self->field_230 |= 0x2000000;
-        fn_801C3B7C(self, 0x1e);
+        shadowLink->mFlags |= 0x2000000;
+        fn_801C3B7C(shadowLink, 0x1e);
     } else {
-        u8 flag;
-        s32 d;
-        s32 r = fn_801D05F8(self, &self->field_0C, self->field_5AC);
-        if (r < 0) {
+        u8 takeRailAction;
+        s32 targetPlayer;
+        s32 nearestPlayer = fn_801D05F8(shadowLink, &shadowLink->mPosX, shadowLink->mSightRadius);
+        if (nearestPlayer < 0) {
             if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE6C) {
-                fn_801C3B7C(self, 0xf);
+                fn_801C3B7C(shadowLink, 0xf);
             } else {
-                fn_801C3B7C(self, 0x11);
+                fn_801C3B7C(shadowLink, 0x11);
             }
         } else {
-            d = r;
-            self->field_338 = d;
-            fn_801C6260(self);
-            if (self->field_248 == 0x1b) {
+            targetPlayer = nearestPlayer;
+            shadowLink->mTargetPlayer = targetPlayer;
+            fn_801C6260(shadowLink);
+            if (shadowLink->mState == 0x1b) {
                 u8 railIndex;
-                s32 off;
-                if (self->field_59A == 0 && self->field_24C >= 0xf0 && fn_801D0DD4(self) != 0 &&
-                    (self->field_524 & 0x40) == 0) {
-                    off = self->field_04;
-                    u8* base = fn_802D6A9C();
-                    if (base[0x10000 + off + 0x31df] != 0 && fn_801CC9F8(&self->field_0C, self->field_04) == 0) {
+                s32 roomIndex;
+                if (shadowLink->mEvadeCooldown == 0 && shadowLink->mStateTimer >= 0xf0 && fn_801D0DD4(shadowLink) != 0 &&
+                    (shadowLink->mAbilities & SLK2_NO_EVADE) == 0) {
+                    roomIndex = shadowLink->mRoom;
+                    u8* roomData = fn_802D6A9C();
+                    if (roomData[0x10000 + roomIndex + 0x31df] != 0 && fn_801CC9F8(&shadowLink->mPosX, shadowLink->mRoom) == 0) {
                         if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE70) {
-                            self->field_33C = 0x4000;
+                            shadowLink->mMoveAngle = SLK2_ANGLE_RIGHT;
                         } else {
-                            self->field_33C = -0x4000;
+                            shadowLink->mMoveAngle = SLK2_ANGLE_LEFT;
                         }
                     } else {
-                        self->field_33C = fn_801D0280(self, d);
-                        s32 rnd = fn_801CD664(0x4001) - 0x2000;
-                        self->field_33C += rnd;
+                        shadowLink->mMoveAngle = fn_801D0280(shadowLink, targetPlayer);
+                        s32 angleJitter = fn_801CD664(0x4001) - 0x2000;
+                        shadowLink->mMoveAngle += angleJitter;
                     }
-                    fn_801C3B7C(self, 0x1c);
-                    self->field_59A = 0xb4;
+                    fn_801C3B7C(shadowLink, SLK2_STATE_EVADE_HOP);
+                    shadowLink->mEvadeCooldown = 0xb4;
                 } else {
-                    flag = 0;
-                    if (self->field_599 == 0) {
-                        u8 r26 = ((u8*)GetCurrentSlotPtr(self->field_358))[3];
-                        JGeometry::TVec3f rail;
-                        JGeometry::TVec3f pos(*(JGeometry::TVec3f*)&self->field_0C);
-                        railIndex = fn_800FE2E4(GetCurrentSlotPtr(self->field_358), pos, self->field_04);
-                        u8* slot = (u8*)GetCurrentSlotPtr(self->field_358);
-                        if (r26 < slot[2]) {
-                            slot[3] = r26;
+                    takeRailAction = 0;
+                    if (shadowLink->field_599 == 0) {
+                        u8 savedRailCursor = ((u8*)GetCurrentSlotPtr(shadowLink->mRail))[3];
+                        JGeometry::TVec3f railPosition;
+                        JGeometry::TVec3f position(*(JGeometry::TVec3f*)&shadowLink->mPosX);
+                        railIndex = fn_800FE2E4(GetCurrentSlotPtr(shadowLink->mRail), position, shadowLink->mRoom);
+                        u8* slot = (u8*)GetCurrentSlotPtr(shadowLink->mRail);
+                        if (savedRailCursor < slot[2]) {
+                            slot[3] = savedRailCursor;
                         }
-                        fn_800FE294(&rail, GetCurrentSlotPtr(self->field_358), railIndex);
-                        JGeometry::TVec3f v(rail);
-                        f32 dx = v.x - self->field_0C;
-                        f32 dy = v.y - self->field_10;
+                        fn_800FE294(&railPosition, GetCurrentSlotPtr(shadowLink->mRail), railIndex);
+                        JGeometry::TVec3f railPoint(railPosition);
+                        f32 dx = railPoint.x - shadowLink->mPosX;
+                        f32 dy = railPoint.y - shadowLink->mPosY;
                         f32 dx2 = dx * dx;
                         f32 dy2 = dy * dy;
                         if (dx2 + dy2 <= lbl_8053EE74) {
-                            if (fn_800FD5E8(GetCurrentSlotPtr(self->field_358), railIndex)) {
-                                flag = 1;
+                            if (fn_800FD5E8(GetCurrentSlotPtr(shadowLink->mRail), railIndex)) {
+                                takeRailAction = 1;
                             } else {
-                                s16 ang;
-                                ang = fn_801D02E0(self, &v);
-                                if (lbl_8053EE78 * JMAAbs((f32)(s16)(self->field_33C - ang)) <= lbl_8053EE7C) {
+                                s16 railAngle;
+                                railAngle = fn_801D02E0(shadowLink, &railPoint);
+                                if (lbl_8053EE78 * JMAAbs((f32)(s16)(shadowLink->mMoveAngle - railAngle)) <= lbl_8053EE7C) {
                                     if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE80) {
-                                        flag = 1;
+                                        takeRailAction = 1;
                                     }
                                 }
                             }
                         }
                     }
-                    if (flag) {
-                        self->field_230 |= 0x200000;
-                        fn_801C3B7C(self, 0x11);
-                        self->field_230 &= ~0x200000;
-                        self->field_598 = 0x78;
+                    if (takeRailAction) {
+                        shadowLink->mFlags |= 0x200000;
+                        fn_801C3B7C(shadowLink, 0x11);
+                        shadowLink->mFlags &= ~0x200000;
+                        shadowLink->field_598 = 0x78;
                     } else {
-                        fn_801C5EBC((u8*)self, d, param_2);
+                        fn_801C5EBC((u8*)shadowLink, targetPlayer, updateFlag);
                     }
                 }
             }
