@@ -1178,11 +1178,8 @@ inline BOOL isLinkOwnerTransition(char* p) {
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
 // Starts an animation; a linked player out of turn gets the waiting one instead.
-inline BOOL startAnim(char* p, s32 anim, u8 flag) {
+inline void startAnim(char* p, s32 anim, u8 flag) {
     s32 me;
-    if (S32(p, 0x1240) != 0) {
-        return 0;
-    }
     if (anim == 0xe8 && getModeLO(p, me) == 4) {
         s32 v = linkIdx(p);
         if (v != linkRank2(p)) {
