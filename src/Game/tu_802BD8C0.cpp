@@ -18,9 +18,8 @@ extern const f32 lbl_80540BE0;
 extern const f32 lbl_80540BE4;
 extern const f32 lbl_80540BE8;
 
-struct Rect4 {
-    f32 x0, y0, x1, y1;
-};
+#include "Game/RoomTrigger.h"
+#include "Game/FsaAudio.h"
 
 static inline u8 rectContains(Rect4* rect, f32* p) {
     return p[0] >= rect->x0 && p[1] >= rect->y0 && p[0] < rect->x1 && p[1] < rect->y1;
