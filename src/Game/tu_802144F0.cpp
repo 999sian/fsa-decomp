@@ -143,14 +143,7 @@ extern "C" void fn_80214CE4(u8* this_) {
     if (*(u8**)(this_ + 0) != 0) {
         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(*(u8**)(this_ + 0x34) + 0xc));
         pos.y += -24.0f;
-        s32 lo;
-        s32 hi = 0;
-        lo = 1;
-        if (pos.z > 0.0f) {
-            hi = lo;
-            lo = 0;
-        }
-        f32 off = (hi << 10) + (lo << 7);
+        f32 off = calcLayerOffset(pos.z, 1, 0);
         f32 x = pos.x;
         f32 y = pos.y + off;
         f32 z = pos.z + off;
