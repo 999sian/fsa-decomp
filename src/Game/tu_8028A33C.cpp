@@ -94,125 +94,132 @@ extern "C" void fn_80230AD4(s32 idx);
 extern "C" void fn_80230498(s32 idx, Vec* pos, s32 frame, s32 a, s32 b, s32 c, s32 d);
 /* Plays a sound effect at an actor. */
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
-extern "C" void fn_8028A460(Actor* this_) {
+// PESW update (v03): sinks while a player stands on the switch and rises again when they step off, until it
+// reaches the bottom. Then it stays down, activates (v10), and holds the player in a pose for 30 frames.
+extern "C" void fn_8028A460(PeswActor* this_) {
     f32 box[4];
-    JGeometry::TVec3f sfx;
-    JGeometry::TVec3f other;
-    JGeometry::TVec3f vec;
+    JGeometry::TVec3f posePos;
+    JGeometry::TVec3f playerPos;
+    JGeometry::TVec3f push;
     Vec* pos;
-    s32 idx;
-    f32 t;
-    f32 d;
-    Actor* p=this_;
+    s32 player;
+    f32 depth;
+    f32 offsetX;
+    PeswActor* p = this_;
 
     box[0] = p->field_60;
     box[1] = p->field_64;
     box[2] = p->field_68;
     box[3] = p->field_6C;
-    box[0] += p->field_0C.x;
-    box[1] += p->field_0C.y;
-    box[2] += p->field_0C.x;
-    box[3] += p->field_0C.y;
-    p->field_3C.x = 0.0f;
-    p->field_3C.y = 0.0f;
-    p->field_3C.z = 0.0f;
-    if (*(s32*)((u8*)p + 0x248) > 0) {
-        *(s32*)((u8*)p + 0x248) -= 1;
+    box[0] += p->mPos.x;
+    box[1] += p->mPos.y;
+    box[2] += p->mPos.x;
+    box[3] += p->mPos.y;
+    p->mVel.x = 0.0f;
+    p->mVel.y = 0.0f;
+    p->mVel.z = 0.0f;
+
+    if (p->mHoldTimer > 0) {
+        p->mHoldTimer -= 1;
     }
-    if (*(s32*)((u8*)p + 0x24c) >= 0) {
-        if (*(s32*)((u8*)p + 0x248) == 0) {
-            if (fn_80230224(*(s32*)((u8*)p + 0x24c), 0)) {
-                *(s32*)((u8*)p + 0x24c) = -1;
+    if (p->mHeldPlayer >= 0) {
+        if (p->mHoldTimer == 0) {
+            if (fn_80230224(p->mHeldPlayer, 0)) {
+                p->mHeldPlayer = -1;
             }
         } else {
-            sfx = *(JGeometry::TVec3f*)((u8*)p + 0x230);
-            sfx.y += 8.0f;
-            if (*(s32*)((u8*)p + 0x248) >= 0x70) {
-                fn_80230498(*(s32*)((u8*)p + 0x24c), (Vec*)&sfx, 0x2e2, 0xff, -0x80, -0x80, 1);
-            } else if (*(s32*)((u8*)p + 0x248) >= 0x68) {
-                fn_80230498(*(s32*)((u8*)p + 0x24c), (Vec*)&sfx, 0x2e3, 0xff, -0x80, -0x80, 1);
+            posePos = p->mStandPos;
+            posePos.y += 8.0f;
+            // The timer starts at 30, so only the last pose is ever shown.
+            if (p->mHoldTimer >= 0x70) {
+                fn_80230498(p->mHeldPlayer, (Vec*)&posePos, 0x2e2, 0xff, -0x80, -0x80, 1);
+            } else if (p->mHoldTimer >= 0x68) {
+                fn_80230498(p->mHeldPlayer, (Vec*)&posePos, 0x2e3, 0xff, -0x80, -0x80, 1);
             } else {
-                fn_80230498(*(s32*)((u8*)p + 0x24c), (Vec*)&sfx, 0x2e4, 0xff, -0x80, -0x80, 1);
+                fn_80230498(p->mHeldPlayer, (Vec*)&posePos, 0x2e4, 0xff, -0x80, -0x80, 1);
             }
         }
     }
-    idx = fn_80239470(box, *(s32*)((u8*)p + 4), *(s32*)((u8*)p + 0x198));
-    if (idx >= 0) {
-        fn_80239914(box, *(s32*)((u8*)p + 4), *(s32*)((u8*)p + 0x198));
-        pos = GetPlayerPosition(idx);
-        d = pos->x;
-        d = p->field_0C.x - d;
-        if (__fabsf(d) >= 2.0f) {
-            vec.x = d;
-            vec.y = 0.0f;
-            vec.z = 0.0f;
-            fn_8023DFF4(idx, (Vec*)&vec);
+
+    player = fn_80239470(box, p->mRoom, p->field_198);
+    if (player >= 0) {
+        fn_80239914(box, p->mRoom, p->field_198);
+        // Keep the player centered on the switch.
+        pos = GetPlayerPosition(player);
+        offsetX = pos->x;
+        offsetX = p->mPos.x - offsetX;
+        if (__fabsf(offsetX) >= 2.0f) {
+            push.x = offsetX;
+            push.y = 0.0f;
+            push.z = 0.0f;
+            fn_8023DFF4(player, (Vec*)&push);
         }
-        if (*(u8*)((u8*)p + 0x240) != 0) {
-            *(f32*)((u8*)p + 0x244) = 8.0f;
-            p->field_0C.y = p->field_24.y + *(f32*)((u8*)p + 0x244);
+        if (p->mPressed != 0) {
+            p->mDepth = 8.0f;
+            p->mPos.y = p->field_24.y + p->mDepth;
         } else {
-            t = *(f32*)((u8*)p + 0x244);
-            if (t >= 4.0f) {
-                f32 increment = 0.1f;
-                increment = t + increment;
-                *(f32*)((u8*)p + 0x244) = increment;
-                if (*(f32*)((u8*)p + 0x244) >= 8.0f) {
-                    *(f32*)((u8*)p + 0x244) = 8.0f;
-                    *(u8*)((u8*)p + 0x240) = 1;
+            depth = p->mDepth;
+            if (depth >= 4.0f) {
+                // Halfway down it resists: the depth builds up slowly, then it drops to the bottom at once.
+                f32 newDepth = 0.1f;
+                newDepth = depth + newDepth;
+                p->mDepth = newDepth;
+                if (p->mDepth >= 8.0f) {
+                    p->mDepth = 8.0f;
+                    p->mPressed = 1;
                     fn_801F0E34(p, 0x3004b, 0);
-                    p->v10(0xff,1);
-                    p->field_0C.y = p->field_24.y + *(f32*)((u8*)p + 0x244);
-                    p->field_3C.x = 0.0f;
-                    p->field_3C.y = 4.0f;
-                    p->field_3C.z = 0.0f;
-                    if (fn_802300EC(idx)) {
-                        fn_80230AD4(idx);
-                        *(s32*)((u8*)p + 0x248) = 0x1e;
-                        *(s32*)((u8*)p + 0x24c) = idx;
+                    p->v10(0xff, 1);
+                    p->mPos.y = p->field_24.y + p->mDepth;
+                    p->mVel.x = 0.0f;
+                    p->mVel.y = 4.0f;
+                    p->mVel.z = 0.0f;
+                    if (fn_802300EC(player)) {
+                        fn_80230AD4(player);
+                        p->mHoldTimer = 30;
+                        p->mHeldPlayer = player;
                     }
                 } else {
-                    p->field_0C.y = 4.0f + p->field_24.y;
+                    p->mPos.y = 4.0f + p->field_24.y;
                 }
             } else {
-                if (t <= 0.0f) {
-                *(JGeometry::TVec3f*)((u8*)p + 0x230) = *(JGeometry::TVec3f*)&p->field_0C;
-                *(f32*)((u8*)p + 0x234) += 16.0f;
-                other = *(JGeometry::TVec3f*)GetPlayerPosition(idx);
-                fn_8023DFF4(idx, (Vec*)&(*(JGeometry::TVec3f*)((u8*)p+0x230) - other));
+                if (depth <= 0.0f) {
+                    p->mStandPos = *(JGeometry::TVec3f*)&p->mPos;
+                    p->mStandPos.y += 16.0f;
+                    playerPos = *(JGeometry::TVec3f*)GetPlayerPosition(player);
+                    fn_8023DFF4(player, (Vec*)&(p->mStandPos - playerPos));
                 }
-                *(f32*)((u8*)p + 0x244) += 0.25f;
-                p->field_3C.x = 0.0f;
-                p->field_3C.y = 0.25f;
-                p->field_3C.z = 0.0f;
-                p->field_0C.y = p->field_24.y + *(f32*)((u8*)p + 0x244);
+                p->mDepth += 0.25f;
+                p->mVel.x = 0.0f;
+                p->mVel.y = 0.25f;
+                p->mVel.z = 0.0f;
+                p->mPos.y = p->field_24.y + p->mDepth;
             }
-
         }
     } else {
-        if (*(u8*)((u8*)p + 0x240) != 0) {
-                *(f32*)((u8*)p + 0x244) = 8.0f;
-                p->field_0C.y = p->field_24.y + *(f32*)((u8*)p + 0x244);
-            } else {
-                *(f32*)((u8*)p + 0x244) -= 0.25f;
-                if (*(f32*)((u8*)p + 0x244) < 0.0f) {
-                    *(f32*)((u8*)p + 0x244) = 0.0f;
-                }
-                p->field_3C.x = 0.0f;
-                p->field_3C.y = -0.25f;
-                p->field_3C.z = 0.0f;
-                p->field_0C.y = p->field_24.y + *(f32*)((u8*)p + 0x244);
+        if (p->mPressed != 0) {
+            p->mDepth = 8.0f;
+            p->mPos.y = p->field_24.y + p->mDepth;
+        } else {
+            p->mDepth -= 0.25f;
+            if (p->mDepth < 0.0f) {
+                p->mDepth = 0.0f;
             }
+            p->mVel.x = 0.0f;
+            p->mVel.y = -0.25f;
+            p->mVel.z = 0.0f;
+            p->mPos.y = p->field_24.y + p->mDepth;
+        }
     }
-    t = *(f32*)((u8*)p + 0x244);
-    if (t < 1.0f) {
-        *(s32*)((u8*)p + 0x23c) = 0;
-    } else if (t < 3.0f) {
-        *(s32*)((u8*)p + 0x23c) = 1;
-    } else if (t < 8.0f) {
-        *(s32*)((u8*)p + 0x23c) = 2;
+
+    depth = p->mDepth;
+    if (depth < 1.0f) {
+        p->mFrame = 0;
+    } else if (depth < 3.0f) {
+        p->mFrame = 1;
+    } else if (depth < 8.0f) {
+        p->mFrame = 2;
     } else {
-        *(s32*)((u8*)p + 0x23c) = 4;
+        p->mFrame = 4;
     }
 }
 
