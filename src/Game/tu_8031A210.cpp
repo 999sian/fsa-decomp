@@ -34,49 +34,76 @@ extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32
 extern "C" s32 lbl_804AB038[];
 extern "C" char lbl_804716C8[];
 extern "C" const f32 lbl_80541948, lbl_80541934, lbl_80541930, lbl_80541920;
-extern "C" void fn_8031A270(Actor* p) {
-    char* self = (char*)p;
-    if (*(u8*)(self+0x281)==1) return;
-    if (*(s32*)(self+0x230)==1 || *(s32*)(self+0x230)==2) return;
-    DrawRec rec;
-    s32 index;
-    if (*(s32*)(self+0x270)==4) {
-        if (*(s32*)(self+0x278)<3) index=0; else index=3;
-    } else index=*(s32*)(self+0x270);
-    rec.b20=0;
-    rec.b2d=1;
-    if (*(u8*)(self+0x284)==0) {rec.b1c=1;rec.b1d=1;}
-    else {rec.b1c=0;rec.b1d=3;}
-    if (*(s32*)(self+0x230)==5 || *(s32*)(self+0x230)==6) {
-        rec.b2d=1; rec.b1f=0;
-        index += 8;
-        if (*(s32*)(self+0x26c)>=0 && *(s32*)(self+0x26c)<=3) {
-            rec.b1d=fn_8023CB24(*(s32*)(self+0x26c))+1;
-            rec.b1c=fn_8023CA88(*(s32*)(self+0x26c));
-        }
-        fn_801F06F0(p,lbl_804716C8,*(s32*)(self+0x25c)+lbl_804AB038[index],&rec,-1,1.0f,1.0f);
-        fn_803075AC(*(void**)(self+0x198),*(s32*)(self+4),self+0xc,*(s32*)(self+0x25c)+lbl_804AB038[index],0,2,-1,1,0,0);
-    } else {
-        JGeometry::TVec3<f32> save=*(JGeometry::TVec3<f32>*)(self+0xc);
-        *(JGeometry::TVec3<f32>*)(self+0xc)+=*(JGeometry::TVec3<f32>*)(self+0x2b0);
-        *(f32*)(self+0x14)+=*(f32*)(self+0x248);
-        f32 scale=lbl_80541948+lbl_80541934 * *(f32*)(self+0x248)/lbl_80541930;
-        f32 m[3][4];
-        PSMTXIdentity(m);
-        m[0][0]=scale;m[0][1]=lbl_80541920;m[0][2]=lbl_80541920;
-        m[1][0]=lbl_80541920;m[1][1]=scale;m[1][2]=lbl_80541920;
-        m[2][0]=lbl_80541920;m[2][1]=lbl_80541920;m[2][2]=scale;
-        rec.w18=m;
-        if (*(s32*)(self+0x274)==1) {
-            fn_801F06F0(p,lbl_804716C8,*(s32*)(self+0x25c)+lbl_804AB038[index],&rec,-1,1.0f,1.0f);
-            rec.b1d=-1;rec.b1c=0;
-            s32 id=*(s32*)(self+0x25c)+lbl_804AB038[index];
-            if (*(u32*)(self+0x138)==0) fn_801EF830(*(s32*)(self+4),self+0xc,&rec,7,lbl_804716C8,id,0);
+// Draws HNRY's current sprite and queues the matching GBA sprite.
+extern "C" void fn_8031A270(Actor* actor) {
+    Hnry* self = static_cast<Hnry*>(actor);
+    if (self->mHideUntilSpawn == 1) {
+        return;
+    }
+    if (self->mState == Hnry::STATE_SPAWN_EFFECT || self->mState == Hnry::STATE_SPAWN_DELAY) {
+        return;
+    }
+
+    DrawRec draw;
+    s32 spriteVariant;
+    if (self->mVariant == Hnry::VARIANT_CYCLING) {
+        if (self->mVariantCycle < 3) {
+            spriteVariant = 0;
         } else {
-            fn_801F06F0(p,lbl_804716C8,*(s32*)(self+0x25c)+lbl_804AB038[index],&rec,7,1.0f,1.0f);
+            spriteVariant = 3;
         }
-        fn_803075AC(*(void**)(self+0x198),*(s32*)(self+4),self+0xc,*(s32*)(self+0x25c)+lbl_804AB038[index],0,2,-1,0,0,0);
-        *(JGeometry::TVec3<f32>*)(self+0xc)=save;
+    } else {
+        spriteVariant = self->mVariant;
+    }
+    draw.b20 = 0;
+    draw.b2d = 1;
+    if (self->unk_0x284 == 0) {
+        draw.b1c = 1;
+        draw.b1d = 1;
+    } else {
+        draw.b1c = 0;
+        draw.b1d = 3;
+    }
+    if (self->mState == Hnry::STATE_COLLECTED || self->mState == Hnry::STATE_PICKUP_ANIMATION) {
+        draw.b2d = 1;
+        draw.b1f = 0;
+        spriteVariant += Hnry::PICKUP_SPRITE_OFFSET;
+        if (self->mCollectingPlayer >= 0 && self->mCollectingPlayer <= 3) {
+            draw.b1d = fn_8023CB24(self->mCollectingPlayer) + 1;
+            draw.b1c = fn_8023CA88(self->mCollectingPlayer);
+        }
+        fn_801F06F0(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, -1, 1.0f, 1.0f);
+        fn_803075AC((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 1, 0, 0);
+    } else {
+        JGeometry::TVec3<f32> originalPosition = *(JGeometry::TVec3f*)&actor->mPos;
+        *(JGeometry::TVec3f*)&actor->mPos += self->mDrawOffset;
+        actor->mPos.z += self->mHeightOffset;
+        f32 scale = lbl_80541948 + lbl_80541934 * self->mHeightOffset / lbl_80541930;
+        f32 scaleMatrix[3][4];
+        PSMTXIdentity(scaleMatrix);
+        scaleMatrix[0][0] = scale;
+        scaleMatrix[0][1] = lbl_80541920;
+        scaleMatrix[0][2] = lbl_80541920;
+        scaleMatrix[1][0] = lbl_80541920;
+        scaleMatrix[1][1] = scale;
+        scaleMatrix[1][2] = lbl_80541920;
+        scaleMatrix[2][0] = lbl_80541920;
+        scaleMatrix[2][1] = lbl_80541920;
+        scaleMatrix[2][2] = scale;
+        draw.w18 = scaleMatrix;
+        if (self->unk_0x274 == 1) {
+            fn_801F06F0(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, -1, 1.0f, 1.0f);
+            draw.b1d = -1;
+            draw.b1c = 0;
+            s32 spriteId = self->mSpriteFrame + lbl_804AB038[spriteVariant];
+            if (actor->field_138 == 0) {
+                fn_801EF830((s32)actor->mRoom, &actor->mPos, &draw, 7, lbl_804716C8, spriteId, 0);
+            }
+        } else {
+            fn_801F06F0(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, 7, 1.0f, 1.0f);
+        }
+        fn_803075AC((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 0, 0, 0);
+        *(JGeometry::TVec3f*)&actor->mPos = originalPosition;
     }
 }
 
