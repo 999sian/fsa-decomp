@@ -90,26 +90,6 @@ static inline s32 DdgoOldDirection(char* t) {
     if (frame>=6 && frame<=8) dir=2;
     return dir;
 }
-static inline f32 DdgoRandom() {
-    const f32 one = lbl_8053E7D0;
-    u32* seed=(u32*)((char*)lbl_8053AAF8+0xb4);
-    *seed=*seed*0x19660d+0x3c6ef35f;
-    u32 bits=(*seed>>9)|0x3f800000;
-    return *(f32*)&bits-one;
-}
-static inline void DdgoIndexedBox(char* t, f32* boxes, s32 index, f32 scale) {
-    f32* box=boxes+index*4;
-    f32 l=box[0], top=box[1], b=box[3], r=box[2];
-    l=scale*l; top=scale*top; b=scale*b;
-    *(f32*)(t+0x60)=l; *(f32*)(t+0x64)=top;
-    *(f32*)(t+0x68)=scale*r; *(f32*)(t+0x6c)=b;
-}
-static inline void DdgoBox(char* t, f32* box, f32 scale) {
-    f32 l=box[0], top=box[1], b=box[3], r=box[2];
-    l=scale*l; top=scale*top; b=scale*b;
-    *(f32*)(t+0x60)=l; *(f32*)(t+0x64)=top;
-    *(f32*)(t+0x68)=scale*r; *(f32*)(t+0x6c)=b;
-}
 
 // from src/Game/Ddgo_ApplyState_801AE5AC.cpp
 // DDGO cluster, part 8/8. Private helper shared by update() state
