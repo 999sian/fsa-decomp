@@ -1,6 +1,6 @@
 #include "types.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
-#include "Game/Actor.h"
+#include "Game/Spbg.h"
 extern "C" char* fn_802D6A9C();
 extern "C" bool fn_802D800C(char*,s32);
 
