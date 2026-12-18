@@ -478,81 +478,85 @@ extern "C" s32 fn_8032B0A4(void* this_) {
     return 0;
 }
 
+// Makes a falling rupee speed up, bounce once in a random direction, then come to rest. Rooms seen
+// from the side (room manager's byte 0x131df + room) have no height: there it falls along y.
+// Returns 0 if it landed in water or a pit, where fn_8032B0A4 takes over.
 extern "C" s32 fn_8032B3F8(void* this_) {
-    u8* p = (u8*)this_;
-    u32 room = *(u32*)(p + 4);
-    u8* mgr = (u8*)fn_802D6A9C();
-    if (mgr[room + 0x131df] == 0) {
-        if (*(f32*)(p + 0x14) > lbl_80541D88 || *(f32*)(p + 0x44) > lbl_80541D88) {
-            *(f32*)(p + 0x44) = *(f32*)(p + 0x44) - lbl_80541DA8;
-        } else if (*(f32*)(p + 0x14) <= lbl_80541D88) {
-            *(f32*)(p + 0x14) = lbl_80541D88;
-            if (p[0x280] == 1) {
-                fn_801F0D20(this_, 0x42);
-                p[0x280] = 0;
+    Rupy* rupee = (Rupy*)this_;
+    u32 room = rupee->mRoom;
+    u8* roomManager = (u8*)fn_802D6A9C();
+    if (roomManager[room + 0x131df] == 0) {
+        if (rupee->mPos.z > lbl_80541D88 || rupee->mVel.z > lbl_80541D88) {
+            rupee->mVel.z = rupee->mVel.z - lbl_80541DA8;
+        } else if (rupee->mPos.z <= lbl_80541D88) {
+            rupee->mPos.z = lbl_80541D88;
+            if (rupee->mHasLandingSound == 1) {
+                fn_801F0D20(this_, RUPY_LANDING_SOUND);
+                rupee->mHasLandingSound = 0;
             }
             if ((u8)fn_8032B0A4(this_) != 0) {
                 return 0;
             }
-            if (*(s32*)(p + 0x260) == 0) {
+            if (rupee->mHasBounced == 0) {
                 if (fn_802DEBA0() == 0) {
-                    fn_801F0E34(this_, 0x3000a, 0);
+                    fn_801F0E34(this_, RUPY_BOUNCE_SOUND, 0);
                 }
-                *(s32*)(p + 0x260) = 1;
-                if (p[0x27f] == 0) {
-                    *(f32*)(p + 0x44) = 2.0f + (1.0f - 2.0f * rupyRand01());
-                    *(f32*)(p + 0x3c) = 0.5f - rupyRand01();
-                    *(f32*)(p + 0x40) = 0.5f - rupyRand01();
+                rupee->mHasBounced = 1;
+                if (rupee->mBouncesStraight == 0) {
+                    rupee->mVel.z = 2.0f + (1.0f - 2.0f * rupyRand01());
+                    rupee->mVel.x = 0.5f - rupyRand01();
+                    rupee->mVel.y = 0.5f - rupyRand01();
                 } else {
-                    *(f32*)(p + 0x44) = 2.0f;
-                    p[0x27f] = 0;
+                    rupee->mVel.z = 2.0f;
+                    rupee->mBouncesStraight = 0;
                 }
             } else {
-                *(f32*)(p + 0x44) = lbl_80541D88;
-                *(f32*)(p + 0x40) = lbl_80541D88;
-                *(f32*)(p + 0x3c) = lbl_80541D88;
-                if (p[0x27d] != 0) {
-                    *(s32*)(p + 0x230) = 9;
+                rupee->mVel.z = lbl_80541D88;
+                rupee->mVel.y = lbl_80541D88;
+                rupee->mVel.x = lbl_80541D88;
+                if (rupee->mStaysPlaced != 0) {
+                    rupee->mState = RUPY_PLACED;
                 } else {
-                    *(s32*)(p + 0x230) = 1;
+                    rupee->mState = RUPY_REST;
                 }
             }
         }
     } else {
-        if (lbl_80541D88 != *(f32*)(p + 0x44)) {
-            *(f32*)(p + 0x40) = *(f32*)(p + 0x40) - *(f32*)(p + 0x44);
-            *(f32*)(p + 0x44) = lbl_80541D88;
+        // turn height into y
+        if (lbl_80541D88 != rupee->mVel.z) {
+            rupee->mVel.y = rupee->mVel.y - rupee->mVel.z;
+            rupee->mVel.z = lbl_80541D88;
         }
-        if (*(f32*)(p + 0x14) > lbl_80541D88) {
-            *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-            *(f32*)(p + 0x14) = lbl_80541D88;
+        if (rupee->mPos.z > lbl_80541D88) {
+            rupee->mPos.y = rupee->mPos.y - rupee->mPos.z;
+            rupee->mPos.z = lbl_80541D88;
         }
-        *(f32*)(p + 0x40) = *(f32*)(p + 0x40) + lbl_80541DA8;
-        if (p[0x27e] == 1 && *(f32*)(p + 0x40) > lbl_80541D88) {
-            if (lbl_80541D88 != *(f32*)(p + 0x284)) {
-                *(f32*)(p + 0x3c) = *(f32*)(p + 0x3c) - *(f32*)(p + 0x3c);
+        rupee->mVel.y = rupee->mVel.y + lbl_80541DA8;
+        if (rupee->mHitMap == 1 && rupee->mVel.y > lbl_80541D88) {
+            if (lbl_80541D88 != rupee->mHitX) {
+                rupee->mVel.x = rupee->mVel.x - rupee->mVel.x;
             }
-            if (lbl_80541D88 != *(f32*)(p + 0x288)) {
-                if (p[0x280] == 1) {
-                    fn_801F0D20(this_, 0x42);
-                    p[0x280] = 0;
+            if (lbl_80541D88 != rupee->mHitY) {
+                if (rupee->mHasLandingSound == 1) {
+                    fn_801F0D20(this_, RUPY_LANDING_SOUND);
+                    rupee->mHasLandingSound = 0;
                 }
-                if (*(s32*)(p + 0x260) == 0) {
+                if (rupee->mHasBounced == 0) {
                     if (fn_802DEBA0() == 0) {
-                        fn_801F0E34(this_, 0x3000a, 0);
+                        fn_801F0E34(this_, RUPY_BOUNCE_SOUND, 0);
                     }
-                    *(s32*)(p + 0x260) = 1;
-                    *(f32*)(p + 0x44) = lbl_80541D88;
-                    *(f32*)(p + 0x3c) = 0.5f - rupyRand01();
-                    *(f32*)(p + 0x40) = -2.0f + (1.0f - 2.0f * rupyRand01());
+                    rupee->mHasBounced = 1;
+                    rupee->mVel.z = lbl_80541D88;
+                    rupee->mVel.x = 0.5f - rupyRand01();
+                    rupee->mVel.y = -2.0f + (1.0f - 2.0f * rupyRand01());
                 } else {
-                    *(f32*)(p + 0x3c) = lbl_80541D88;
-                    *(f32*)(p + 0x44) = lbl_80541D88;
-                    *(f32*)(p + 0x40) = lbl_80541DB4;
-                    if (p[0x27d] != 0) {
-                        *(s32*)(p + 0x230) = 9;
+                    rupee->mVel.x = lbl_80541D88;
+                    rupee->mVel.z = lbl_80541D88;
+                    rupee->mVel.y = lbl_80541DB4; // keeps it pressed to the ground
+                    if (rupee->mStaysPlaced != 0) {
+                        rupee->mState = RUPY_PLACED;
                     } else {
-                        *(s32*)(p + 0x230) = 1;
+                        rupee->mState = RUPY_REST;
                     }
                 }
             }
