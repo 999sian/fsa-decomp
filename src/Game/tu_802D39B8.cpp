@@ -1318,13 +1318,15 @@ extern "C" void fn_802D7310(char* p, s32 bit, u8 set) {
         ((u32*)(p + 0x12FE8))[word] &= (1U << shift) ^ 0xFFFFFFFF;
 }
 
+#pragma opt_propagation off
 extern "C" bool fn_802D7384(char* p, s32 bit) {
-    int word = bit / 32;
-    int shift = bit % 32;
-    u32 flags = ((u32*)(p + 0x12F68))[word];
-    return (flags & (1 << shift)) != 0;
+    u32* w = &((u32*)(p + 0x12F68))[bit / 32];
+    if (*w & (1 << (bit % 32))) {
+        return true;
+    }
+    return false;
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_802D73CC(char* p, s32 bit, u8 set) {
     s32 word = bit / 32;
     s32 shift = bit % 32;
@@ -1631,8 +1633,9 @@ extern "C" void fn_802D7EB0(char*, u8 index, s32 bit, u8 set) {
     }
 }
 
-extern "C" bool fn_802D7F40(const char* p, s32 bit) {
-    return ((1U << bit) & roomArrays()->flags348[*(const u32*)(p + 4)][*(const u32*)(p + 8)]) != 0;
+extern "C" bool fn_802D7F40(char* p, s32 bit) {
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    return ((1U << bit) & rooms->flags348[*(u32*)(p + 4)][*(u32*)(p + 8)]) != 0;
 }
 
 extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
@@ -3421,7 +3424,7 @@ extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value) {
     idx = index < 8 ? 0 : index - 7;
     root = *(char**)(lbl_8053AAF8 + 4);
     p = *(u8**)(root + 0x0C);
-    shift = 60 - digit * 4;
+    shift = 60 - (digit << 2);
     u64 mask = (u64)15 << shift;
     RoomArrays* base = (RoomArrays*)*(u32*)(root + 0x0C);
     base->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] &= mask ^ 0xFFFFFFFFFFFFFFFFULL;
@@ -3435,9 +3438,9 @@ extern "C" u32 fn_802DED40(s32 index, s32 digit) {
     s32 idx;
     char* p;
     char* root;
-    s32 shift;
-    idx = index < 8 ? 0 : index - 7;
-    shift = 60 - digit * 4;
+    int shift;
+    idx = index >= 8 ? index - 7 : 0;
+    shift = 60 - (digit << 2);
     root = *(char* volatile*)(lbl_8053AAF8 + 4);
     p = *(char* volatile*)(root + 0x0C);
     u64 mask = (u64)15 << shift;
