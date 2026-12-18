@@ -2892,7 +2892,7 @@ void fn_80248604(char* p) {
         if (U8(p, 0x454) != 0) {
             fn_8024B2E0(p);
         } else {
-            resetTrail(p);
+            resetTrailFrom486(p, 0);
         }
     }
 }
