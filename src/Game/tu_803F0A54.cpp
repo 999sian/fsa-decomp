@@ -2264,18 +2264,6 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
         menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void tu803F_setRowPtrAlphas(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
-    u64* tags = (u64*)(base + 0x158);
-    s32 first = 0;
-    first += row * 6;
-    tags += row * 6;
-    for (s32 i = 0; i < 6; i++, tags++) {
-        s32 index = first;
-        index += i;
-        f32 alpha = menu->rowAlpha[0][index];
-        menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
-    }
-}
 
 // The start of this file's constant tables (lbl_80478A60), as the menu animation code indexes them.
 static const f32 sPanePositions803F[16] = {
