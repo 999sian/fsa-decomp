@@ -760,7 +760,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
                 if (found >= 0) {
                     if (lbl_8053AAF8[0x7f] == 1) {
-                        s32 n = fn_80236228(found);
+                        n = fn_80236228(found);
                         if (n > *(s32*)(this_ + 0x298)) {
                             fn_802362C4(found, -*(s32*)(this_ + 0x298));
                         } else {
