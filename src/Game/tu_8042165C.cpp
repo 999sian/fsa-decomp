@@ -1358,18 +1358,18 @@ extern const f32 lbl_80543A80;
 extern const f32 lbl_80543A84;
 
 extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
-    // Animate the displayed counters toward the actual totals and pace queued sounds.
-    s16* soundTimers;
-    s32 j1, j2;
-    u8 *table1, *table2;
+    // Animate the displayed counters toward the actual totals and pace the queued sounds.
+    s16* soundTimerSlot;
+    s32 increaseLinkIndex, decreaseLinkIndex;
+    u8 *countsOnIncrease, *countsOnDecrease;
     if (ShownCount1(playerIndex) < (s32)fn_80237774(playerIndex)) {
         ((s32*)(hud + 0x168))[playerIndex] = ((s32*)(hud + 0x168))[playerIndex] + 1;
         if (((s32*)(hud + 0x168))[playerIndex] >= 10) {
             ((s32*)(lbl_80529DEC + 0xd8))[playerIndex] = ((s32*)(lbl_80529DEC + 0xd8))[playerIndex] + 1;
-            table1 = lbl_80529DEC;
-            for (j1 = 0; j1 < 4; j1++) {
-                if (j1 != playerIndex && IsPlayerLinked(j1) && GetPlayerLinkTargetIndex(j1) == playerIndex) {
-                    *(s32*)(table1 + j1 * 4 + 0xd8) = *(s32*)(table1 + playerIndex * 4 + 0xd8);
+            countsOnIncrease = lbl_80529DEC;
+            for (increaseLinkIndex = 0; increaseLinkIndex < 4; increaseLinkIndex++) {
+                if (increaseLinkIndex != playerIndex && IsPlayerLinked(increaseLinkIndex) && GetPlayerLinkTargetIndex(increaseLinkIndex) == playerIndex) {
+                    *(s32*)(countsOnIncrease + increaseLinkIndex * 4 + 0xd8) = *(s32*)(countsOnIncrease + playerIndex * 4 + 0xd8);
                 }
             }
             hud[0x256] |= (u8)(1 << playerIndex);
@@ -1381,18 +1381,18 @@ extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
             ((s32*)(hud + 0x1c8))[playerIndex] = fn_80237810(playerIndex);
         }
     } else if (ShownCount1(playerIndex) > (s32)fn_80237774(playerIndex)) {
-        s32 bit = 1 << playerIndex;
-        lbl_80529DEC[0x24a] |= (u8)bit;
+        s32 playerBit = 1 << playerIndex;
+        lbl_80529DEC[0x24a] |= (u8)playerBit;
         ((s32*)(hud + 0x168))[playerIndex] = ((s32*)(hud + 0x168))[playerIndex] + 1;
         if (((s32*)(hud + 0x168))[playerIndex] >= 10) {
             ((s32*)(lbl_80529DEC + 0xd8))[playerIndex] = ((s32*)(lbl_80529DEC + 0xd8))[playerIndex] - 1;
-            table2 = lbl_80529DEC;
-            for (j2 = 0; j2 < 4; j2++) {
-                if (j2 != playerIndex && IsPlayerLinked(j2) && GetPlayerLinkTargetIndex(j2) == playerIndex) {
-                    *(s32*)(table2 + j2 * 4 + 0xd8) = *(s32*)(table2 + playerIndex * 4 + 0xd8);
+            countsOnDecrease = lbl_80529DEC;
+            for (decreaseLinkIndex = 0; decreaseLinkIndex < 4; decreaseLinkIndex++) {
+                if (decreaseLinkIndex != playerIndex && IsPlayerLinked(decreaseLinkIndex) && GetPlayerLinkTargetIndex(decreaseLinkIndex) == playerIndex) {
+                    *(s32*)(countsOnDecrease + decreaseLinkIndex * 4 + 0xd8) = *(s32*)(countsOnDecrease + playerIndex * 4 + 0xd8);
                 }
             }
-            hud[0x256] |= (u8)bit;
+            hud[0x256] |= (u8)playerBit;
             ((s32*)(hud + 0x168))[playerIndex] = 0;
         }
         ((s16*)(hud + 0x1e8))[playerIndex] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
@@ -1405,16 +1405,16 @@ extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
 
     StepCount2(hud, playerIndex);
 
-    soundTimers = (s16*)(hud + playerIndex * 2);
-    if (soundTimers[0x1f8 / 2] > 0) {
-        if (soundTimers[0x200 / 2] == 0) {
-            soundTimers[0x1f8 / 2]--;
+    soundTimerSlot = (s16*)(hud + playerIndex * 2);
+    if (soundTimerSlot[0x1f8 / 2] > 0) {
+        if (soundTimerSlot[0x200 / 2] == 0) {
+            soundTimerSlot[0x1f8 / 2]--;
             fn_80230FD0(playerIndex, 0x20034);
-            if (soundTimers[0x1f8 / 2] != 0) {
-                soundTimers[0x200 / 2] = 12;
+            if (soundTimerSlot[0x1f8 / 2] != 0) {
+                soundTimerSlot[0x200 / 2] = 12;
             }
         } else {
-            soundTimers[0x200 / 2]--;
+            soundTimerSlot[0x200 / 2]--;
         }
     }
 }
