@@ -2,6 +2,7 @@
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
+#include "Game/Ry02.h"
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" f32 lbl_80541E44;
