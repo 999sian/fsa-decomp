@@ -1334,13 +1334,14 @@ extern "C" u32 calcSizeIndBlock__11J3DMaterialFi(int);
 extern "C" u32 calcSizePEBlock__11J3DMaterialFUlUl(u32, u32);
 #pragma opt_propagation off
 extern "C" u32 fn_800CAD8C(u8* p, void* mat, int idx, u32 flags) {
-    u32 size = 0;
+    u32 baseSize = 0;
     if (mat == NULL) {
-        size = 0x4c;
+        baseSize = 0x4c;
     }
     int ind = (flags & 0x03000000) ? 1 : 0;
-    size += calcSizeColorBlock__11J3DMaterialFUl(0x40000000);
-    size += 0x134;
+    baseSize += calcSizeColorBlock__11J3DMaterialFUl(0x40000000);
+    baseSize += 0x134;
+    u32 size = baseSize;
     size += calcSizeIndBlock__11J3DMaterialFi(ind);
     size += calcSizePEBlock__11J3DMaterialFUlUl(0x10000000, *(u8*)(*(u8**)(p + 4) + ((u16*)*(u8**)(p + 8))[idx] * 0x14c));
     u8* cur = *(u8**)(p + 4) + ((u16*)*(u8**)(p + 8))[idx] * 0x14c;
