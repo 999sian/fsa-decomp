@@ -529,7 +529,7 @@ extern "C" void fn_8008AD78(u32 param_1, u16 error, OSContext* context, u32 dsis
     }
 }
 
-extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, bool param_2)
+extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, NewLineFlag param_2)
 {
     if (param_1 < 0x80000000 || param_1 > 0x82FFFFFF) {
         return 0;
