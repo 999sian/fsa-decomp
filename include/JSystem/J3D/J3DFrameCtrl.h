@@ -17,11 +17,6 @@ struct J3DFrameCtrl
         MirrorRepeat
     };
 
-    enum State {
-        Stopped = 1,
-        Looped = 2
-    };
-
     J3DFrameCtrl() { init(0); }
 
     virtual ~J3DFrameCtrl() {} // _08 (weak)
