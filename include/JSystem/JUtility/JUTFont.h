@@ -268,7 +268,7 @@ struct JUTResFont : public JUTFont
     u16 mWidthBlockCount;               // _60
     u16 mGlyphBlockCount;               // _62
     u16 mMapBlockCount;                 // _64
-    u16 _66;                            // _66
+    union { u16 mCurrentGlyphBlock; u16 _66; }; // _66, index of the block _24 was loaded from
     u16 mMaxCode;                       // _68
     IsLeadByte *mIsLeadByte;            // _6C
 };
