@@ -470,11 +470,11 @@ extern "C" void fn_800CFCC4(void* param_1, void* param_2, unsigned char* param_3
 
 extern "C" void fn_800CFE04(void** self, void* data)
 {
-    fn_800CFE2C(self, self[1], data);
+    fn_800CFE2C(self, (J3DAnmTransformKey*)self[1], (J3DAnmTransformKeyData*)data);
 }
 
-#pragma optimization_level 3
-extern "C" void fn_800CFE2C(void* self, void* anm, void* src) {
+#pragma optimization_level 4
+extern "C" void fn_800CFE2C(void* self, TransformKeyArg* anm, TransformKeyDataArg* src) {
     f32 f = lbl_8053BC80;
     int h;
     int w;
