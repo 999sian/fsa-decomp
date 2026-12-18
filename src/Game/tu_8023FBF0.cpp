@@ -974,13 +974,14 @@ inline BOOL isOutOfOrder(const char* p, s32& order, s32& linked, s32& n) {
     return order != rank;
 }
 inline BOOL isLinkOwnerOrdered(char* p) {
-    s32 order;
-    s32 linked;
     s32 n;
+    s32 linked;
+    s32 order;
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
-    if (getModeInto(p, linked, n) == 4) {
-        return isOutOfOrder(p, order, linked, n);
+    if (getModeInto(p, linked, order) == 4) {
+        order = linkOrder(p);
+        return order != linkRankInto(p, linked, n);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
