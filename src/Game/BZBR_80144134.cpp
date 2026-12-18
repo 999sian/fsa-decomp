@@ -1,5 +1,7 @@
 // BZBR_80144134: .text 0x80144134-0x8014529C (actor BZBR)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#define GAME_ACTOR_USE_SDK_VEC
+#include "Game/Bzbr.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "Game/TlwpDrawParam.h"
@@ -154,6 +156,7 @@ extern "C" void fn_80144194(u8* this_) {
 
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 void detach__5ActorFv(void* this_);
+#pragma opt_lifetimes off
 extern "C" void fn_8014462C(u8* this_) {
     f32 box[4];
     JGeometry::TVec3<f32> v;
@@ -164,6 +167,7 @@ extern "C" void fn_8014462C(u8* this_) {
     s32 quad;
     u16 ang;
     s32 r;
+    u8 hit;
 
     if (fn_801F3D94(this_, 1) != 0) {
         *(f32*)(this_ + 0x258) = lbl_8053CFDC;
@@ -177,7 +181,7 @@ extern "C" void fn_8014462C(u8* this_) {
     if (*(s32*)(this_ + 0x23c) > 0) *(s32*)(this_ + 0x23c) -= 1;
     if (*(s32*)(this_ + 0x240) > 0) *(s32*)(this_ + 0x240) -= 1;
     JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(this_ + 0xc);
-    r = 0;
+    hit = 0;
     *pos += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
 
     if (*(s32*)(this_ + 0x230) != 4) {
@@ -249,10 +253,10 @@ extern "C" void fn_8014462C(u8* this_) {
         }
     }
     fn_801F2DB4(this_, 'NULL', 'NULL', 0);
-    r = fn_801F2618(this_, 0, 0);
+    hit = fn_801F2618(this_, 0, 0);
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        if ((u8)r != 0 || *(s32*)(this_ + 0x238) == 0) {
+        if (hit != 0 || *(s32*)(this_ + 0x238) == 0) {
             *(s32*)(this_ + 0x238) = (s32)(lbl_8053CFE4 * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x32;
             fn_801EE8F4(this_, &v, 0, 0);
             v.scale(lbl_8053CFE8);
@@ -330,8 +334,9 @@ extern "C" void fn_8014462C(u8* this_) {
         } else {
             fn_801F71A4((f32*)(this_ + 0x258), lbl_8053CFDC, lbl_8053CFF8, lbl_8053CFFC);
             fn_801F71A4((f32*)(this_ + 0x25c), lbl_8053CFDC, lbl_8053CFF8, lbl_8053CFFC);
-            f32 h = *(f32*)(this_ + 0x14);
-            if (h > lbl_8053CFD8) {
+            f32 zero = lbl_8053CFD8;
+        f32 h = *(f32*)(this_ + 0x14);
+            if (h > zero) {
                 *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - lbl_8053CFE0;
             } else {
                 *(f32*)(this_ + 0x14) = lbl_8053CFD8;
@@ -347,8 +352,9 @@ extern "C" void fn_8014462C(u8* this_) {
         }
         break;
     case 3: {
+        f32 zero = lbl_8053CFD8;
         f32 h = *(f32*)(this_ + 0x14);
-        if (h > lbl_8053CFD8) {
+        if (h > zero) {
             *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - lbl_8053CFE0;
         } else {
             *(f32*)(this_ + 0x14) = lbl_8053CFD8;
@@ -382,7 +388,7 @@ extern "C" void fn_8014462C(u8* this_) {
         *(s32*)(this_ + 0x244) &= 3;
     }
 }
-
+#pragma opt_lifetimes reset
 extern const f32 lbl_8053CFD8;
 extern const f32 lbl_8053CFDC;
 extern const f32 lbl_8053D010;
