@@ -64,31 +64,6 @@ extern "C" void fn_8003C8D8(char* p) {
     *(f32*)(p + 0x4c) = (*(f32*)(p + 0x28) - *(f32*)(p + 0x24)) / (*(f32*)(p + 0x4) - *(f32*)(p + 0x8));
 }
 
-static inline char* JAIAudience_ct(char* p) {
-    *(void**)p = __vt__11JAIAudience;
-    return p;
-}
-
-static inline void JAIAudienceSub_ct(char* p) {
-    JAIAudience_ct(p);
-    *(void**)p = lbl_80495450;
-    *(f32*)(p + 0x4) = lbl_8053B2B0;
-    *(f32*)(p + 0x8) = lbl_8053B2B4;
-    *(f32*)(p + 0xc) = lbl_8053B2B8;
-    *(f32*)(p + 0x14) = lbl_8053B2BC;
-    *(f32*)(p + 0x10) = lbl_8053B2C0;
-    *(f32*)(p + 0x28) = lbl_8053B2C4;
-    *(f32*)(p + 0x24) = lbl_8053B2C8;
-    *(f32*)(p + 0x18) = lbl_8053B2CC;
-    *(f32*)(p + 0x1c) = lbl_8053B2D0;
-    *(f32*)(p + 0x20) = lbl_8053B2C8;
-    *(f32*)(p + 0x2c) = lbl_8053B2D4;
-    *(u32*)(p + 0x38) = 0xff;
-    *(f32*)(p + 0x30) = lbl_8053B2D8;
-    *(f32*)(p + 0x34) = lbl_8053B2DC;
-    fn_8003C8D8(p);
-}
-
 FsaAudienceSetting::FsaAudienceSetting() {
     *(void**)this = lbl_80495450;
     mMaxDistance = lbl_8053B2B0;
