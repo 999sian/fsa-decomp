@@ -302,9 +302,9 @@ extern "C" void fn_803185A8(Actor* this_)
     }
 }
 
-// Update of SNPC behavior 4: a two-frame idle animation, and turning towards the nearest player within 80
-// units every SNPC_TURN_INTERVAL frames. It can be talked to unless it faces up, and turns to the player it
-// talks to; what it says depends on the room's flag 1. Once the message is over it faces down again.
+// Update of SNPC behavior 4: faces down with a two-frame animation, and turns to the nearest player when
+// talked to. It can't be talked to from above; what it says depends on the room's flag 1. Once the message
+// is over it faces down again.
 extern "C" void fn_803187F4(Actor* this_)
 {
     Snpc* npc = (Snpc*)this_;
