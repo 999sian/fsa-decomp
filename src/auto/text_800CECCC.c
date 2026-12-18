@@ -160,9 +160,13 @@ extern "C" void* fn_800CECCC(unsigned char* resource, u32 flags) {
 }
 #pragma opt_propagation off
 extern "C" void** fn_800CF2B0(void** p) {
-    *p = lbl_8049AE38;
-    *p = lbl_8049AE24;
-    return p;
+    void** full = p;
+    void** base = full;
+    void* baseTable = lbl_8049AE38;
+    void* fullTable = lbl_8049AE24;
+    *base = baseTable;
+    *full = fullTable;
+    return full;
 }
 #pragma opt_propagation reset
 extern "C" void** fn_800CF2CC(void** p, short del) {
