@@ -434,7 +434,7 @@ static inline void searchNamePart(u8* src, u8* dst, int length)
     *dst = '\0';
 }
 
-extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, bool param_2);
+extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, NewLineFlag param_2);
 extern "C" JUTConsole* lbl_8053A914;
 extern "C" void fn_8008AC7C(JUTException* this_, OSContext* context)
 {
