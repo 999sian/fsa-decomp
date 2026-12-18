@@ -554,111 +554,72 @@ extern "C" const u8 lbl_80478A60[];
 extern const f32 lbl_80543754;
 extern const f32 lbl_8054375C;
 extern const f32 lbl_80543760;
-extern "C" void fn_803F267C(u8* p) {
+// Enters the state that slides in the start, handicap and rules options: fills in their texts and the
+// number of players, and puts every part off screen where its movement begins.
+extern "C" void fn_803F267C(u8* self) {
+    FsaPlayerLinkMenu* menu = (FsaPlayerLinkMenu*)self;
     u8* base;
-    void* s1;
-    void* s2;
-    void* s3;
-    J2DPane* piVar4;
+    void* handicapText;
+    void* startText;
+    void* rulesText;
+    J2DPane* pane;
 
     base = (u8*)lbl_80478A60;
-    {
-        void* o = *(void**)(p + 0xc);
-        s1 = getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + 0xc))->search(0x5468616e3031ULL));
-    }
-    {
-        void* o = *(void**)(p + 0xc);
-        s2 = getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + 0xc))->search(0x547374613031ULL));
-    }
-    {
-        void* o = *(void**)(p + 0xc);
-        s3 = getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + 0xc))->search(0x5472756c653031ULL));
-    }
-    FormatMessageAndMeasure(s2, 0x11b, 0, 0, 0);
-    FormatMessageAndMeasure(s1, 0xac, 0, 0, 0);
-    FormatMessageAndMeasure(s3, 0xf7, 0, 0, 0);
+    handicapText = getStringPtr__10J2DTextBoxCFv(menu->mOptionScreen->search('Than01'));
+    startText = getStringPtr__10J2DTextBoxCFv(menu->mOptionScreen->search('Tsta01'));
+    rulesText = getStringPtr__10J2DTextBoxCFv(menu->mOptionScreen->search('Trule01'));
+    FormatMessageAndMeasure(startText, FSA_MESSAGE_START, 0, 0, 0);
+    FormatMessageAndMeasure(handicapText, FSA_MESSAGE_HANDICAP, 0, 0, 0);
+    FormatMessageAndMeasure(rulesText, FSA_MESSAGE_RULES, 0, 0, 0);
 
-    if (*(s32*)(p + 0x1ac) == 0) {
-        const ResTIMG* image = (const ResTIMG*)fn_804031C4(0x54494d47, base + 0xf30);
-        {
-            void* o = *(void**)(p + 0xc);
-            piVar4 = (*(J2DPane**)(p + 0xc))->search(0x506e6f703032ULL);
-        }
-        ((J2DPicture*)piVar4)->changeTexture(image, 0);
-        {
-            void* o = *(void**)(p + 0xc);
-            piVar4 = (*(J2DPane**)(p + 0xc))->search(0x506e6f703031ULL);
-        }
-        ((J2DPicture*)piVar4)->changeTexture(image, 0);
-    } else if (*(s32*)(p + 0x1ac) == 1) {
-        const ResTIMG* image = (const ResTIMG*)fn_804031C4(0x54494d47, base + 0xf44);
-        {
-            void* o = *(void**)(p + 0xc);
-            piVar4 = (*(J2DPane**)(p + 0xc))->search(0x506e6f703032ULL);
-        }
-        ((J2DPicture*)piVar4)->changeTexture(image, 0);
-        {
-            void* o = *(void**)(p + 0xc);
-            piVar4 = (*(J2DPane**)(p + 0xc))->search(0x506e6f703031ULL);
-        }
-        ((J2DPicture*)piVar4)->changeTexture(image, 0);
+    if (menu->mPlayerCountChoice == 0) {
+        const ResTIMG* image = (const ResTIMG*)fn_804031C4('TIMG', base + FSA_PLAYER_COUNT_IMAGE_2);
+        pane = menu->mOptionScreen->search('Pnop02');
+        ((J2DPicture*)pane)->changeTexture(image, 0);
+        pane = menu->mOptionScreen->search('Pnop01');
+        ((J2DPicture*)pane)->changeTexture(image, 0);
+    } else if (menu->mPlayerCountChoice == 1) {
+        const ResTIMG* image = (const ResTIMG*)fn_804031C4('TIMG', base + FSA_PLAYER_COUNT_IMAGE_3);
+        pane = menu->mOptionScreen->search('Pnop02');
+        ((J2DPicture*)pane)->changeTexture(image, 0);
+        pane = menu->mOptionScreen->search('Pnop01');
+        ((J2DPicture*)pane)->changeTexture(image, 0);
     } else {
-        const ResTIMG* image = (const ResTIMG*)fn_804031C4(0x54494d47, base + 0xf58);
-        {
-            void* o = *(void**)(p + 0xc);
-            piVar4 = (*(J2DPane**)(p + 0xc))->search(0x506e6f703032ULL);
-        }
-        ((J2DPicture*)piVar4)->changeTexture(image, 0);
-        {
-            void* o = *(void**)(p + 0xc);
-            piVar4 = (*(J2DPane**)(p + 0xc))->search(0x506e6f703031ULL);
-        }
-        ((J2DPicture*)piVar4)->changeTexture(image, 0);
+        const ResTIMG* image = (const ResTIMG*)fn_804031C4('TIMG', base + FSA_PLAYER_COUNT_IMAGE_4);
+        pane = menu->mOptionScreen->search('Pnop02');
+        ((J2DPicture*)pane)->changeTexture(image, 0);
+        pane = menu->mOptionScreen->search('Pnop01');
+        ((J2DPicture*)pane)->changeTexture(image, 0);
     }
 
-    *(f32*)(p + 0x164) = lbl_80543754;
-    *(f32*)(p + 0x168) = lbl_80543754;
-    *(f32*)(p + 0x184) = lbl_8054375C;
-    *(f32*)(p + 0x188) = lbl_8054375C;
-    *(f32*)(p + 0x18c) = lbl_8054375C;
-    *(f32*)(p + 0x198) = lbl_80543760;
+    menu->mTitleOffsetY = lbl_80543754;
+    menu->mHeaderOffsetY = lbl_80543754;
+    menu->mOptionOffsetX[0] = lbl_8054375C;
+    menu->mOptionOffsetX[1] = lbl_8054375C;
+    menu->mOptionOffsetX[2] = lbl_8054375C;
+    menu->mPlayerCountOffsetX = lbl_80543760;
 
-    {
-        void* o = *(void**)(p + 0xc);
-        piVar4 = (*(J2DPane**)(p + 0xc))->search(0x506d626162623037ULL);
-    }
-    piVar4->move(*(f32*)(p + 0x15c), *(f32*)(p + 0x160) + *(f32*)(p + 0x164));
-    PaneState_MoveFromCenter(*(void**)(p + 0x74), lbl_8054372C, *(f32*)(p + 0x168));
+    pane = menu->mOptionScreen->search('Pmbabb07');
+    pane->move(menu->mTitleX, menu->mTitleY + menu->mTitleOffsetY);
+    PaneState_MoveFromCenter(menu->mHeaderPane, lbl_8054372C, menu->mHeaderOffsetY);
 
-    {
-        void* o = *(void**)(p + 0xc);
-        piVar4 = (*(J2DPane**)(p + 0xc))->search(0x50737461623034ULL);
-    }
-    piVar4->move(*(f32*)(p + 0x16c) + *(f32*)(p + 0x184), *(f32*)(p + 0x178));
+    pane = menu->mOptionScreen->search('Pstab04');
+    pane->move(menu->mOptionX[0] + menu->mOptionOffsetX[0], menu->mOptionY[0]);
 
-    {
-        void* o = *(void**)(p + 0xc);
-        piVar4 = (*(J2DPane**)(p + 0xc))->search(0x5068616e623034ULL);
-    }
-    piVar4->move(*(f32*)(p + 0x170) + *(f32*)(p + 0x188), *(f32*)(p + 0x17c));
+    pane = menu->mOptionScreen->search('Phanb04');
+    pane->move(menu->mOptionX[1] + menu->mOptionOffsetX[1], menu->mOptionY[1]);
 
-    {
-        void* o = *(void**)(p + 0xc);
-        piVar4 = (*(J2DPane**)(p + 0xc))->search(0x507275623034ULL);
-    }
-    piVar4->move(*(f32*)(p + 0x174) + *(f32*)(p + 0x18c), *(f32*)(p + 0x180));
+    pane = menu->mOptionScreen->search('Prub04');
+    pane->move(menu->mOptionX[2] + menu->mOptionOffsetX[2], menu->mOptionY[2]);
 
-    {
-        void* o = *(void**)(p + 0xc);
-        piVar4 = (*(J2DPane**)(p + 0xc))->search(0x506c69626b6b3033ULL);
-    }
-    piVar4->move(*(f32*)(p + 0x190) + *(f32*)(p + 0x198), *(f32*)(p + 0x194));
+    pane = menu->mOptionScreen->search('Plibkk03');
+    pane->move(menu->mPlayerCountX + menu->mPlayerCountOffsetX, menu->mPlayerCountY);
 
-    *(s32*)(p + 0x1d0) = 0;
-    *(s16*)(p + 0x240) = 0;
-    *(s32*)(p + 0x210) = 0;
-    *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
-    *(s32*)(p + 0x1c4) = 7;
+    menu->mBlinkFrames[0] = 0;
+    menu->mMoveFrames[0] = 0;
+    menu->mPlayerLinkFrames[0] = 0;
+    menu->mPreviousState = menu->mState;
+    menu->mState = FSA_LINK_MENU_STATE_OPTIONS_ENTERING;
 }
 
 extern "C" void fn_803F2AEC(u8* p) {
