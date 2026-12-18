@@ -26,7 +26,22 @@ struct Rupy : Actor {
     /* 0x270 */ s32 mBobAngle;
     /* 0x274 */ s32 mAppearTimer;
     /* 0x278 */ s32 mDelayTimer;
-    /* 0x27C */ u8 field_27C[0x2A8 - 0x27C];
+    /* 0x27C */ u8 field_27C;
+    /* 0x27D */ u8 mStaysPlaced;      // comes to rest as RUPY_PLACED, not RUPY_REST
+    /* 0x27E */ u8 mHitMap;           // rooms seen from the side: the map stopped it this frame
+    /* 0x27F */ u8 mBouncesStraight;  // the first bounce goes straight up (RUPY_PARAM_BOUNCE_STRAIGHT)
+    /* 0x280 */ u8 mHasLandingSound;  // still has to play RUPY_LANDING_SOUND
+    /* 0x281 */ u8 field_281[0x3];
+    /* 0x284 */ f32 mHitX;            // what fn_801F2618 says about the hit; 0 on an axis without one
+    /* 0x288 */ f32 mHitY;
+    /* 0x28C */ f32 mHitZ;
+    /* 0x290 */ u8 field_290[0x2A8 - 0x290];
+};
+
+enum {
+    RUPY_LANDING_SOUND = 0x42,
+    RUPY_BOUNCE_SOUND = 0x3000a,
+    RUPY_PARAM_BOUNCE_STRAIGHT = 0x1000000, // spawn parameter: see mBouncesStraight
 };
 
 // Which way a hidden rupee flies out. Same order as the facing of the player whose
