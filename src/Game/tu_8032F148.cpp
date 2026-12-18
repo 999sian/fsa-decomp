@@ -872,7 +872,7 @@ extern "C" void fn_8032F96C(char* this_) {
         }
         if (quad >= 0 && dist <= lbl_80541EEC) {
             if (lbl_8053AAF8[0x7f] == 1) {
-                s32 n = *(s32*)(this_ + 0x298);
+                n = *(s32*)(this_ + 0x298);
                 if (n < 100) {
                     fn_802362C4(fn_8022F340(*(s32*)(this_ + 0x25c)), n);
                 } else {
