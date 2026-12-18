@@ -248,32 +248,30 @@ extern "C" void* fn_800CF3E8(void** self, unsigned char* data) {
     return self[1];
 }
 #pragma opt_lifetimes off
-extern "C" void fn_800CF510(void* param_1, unsigned char* param_2, unsigned char* param_3) {
-    register u32 count = *(u32*)(param_3 + 0xc);
-    unsigned char* chunk = param_3 + 0x20;
-    u32 i;
-    for (i = 0; i < count; i++) {
-        switch (*(s32*)chunk) {
+extern "C" void fn_800CF510(void* loader, void* anm, const JUTDataFileHeader* header) {
+    const JUTDataBlockHeader* block = &header->mFirstBlock;
+    for (u32 i = 0; i < header->mBlockNum; i++) {
+        switch (block->mType) {
         case 0x414e4631:
-            fn_800CF678(param_1, (J3DAnmTransformFull*)param_2, (J3DAnmTransformFullData*)chunk);
+            fn_800CF678(loader, (J3DAnmTransformFull*)anm, (const J3DAnmTransformFullData*)block);
             break;
         case 0x50414631:
-            fn_800CF734(param_1, param_2, chunk);
+            fn_800CF734(loader, (unsigned char*)anm, (const unsigned char*)block);
             break;
         case 0x54505431:
-            fn_800CF828(param_1, (J3DAnmTexPattern*)param_2, (const J3DAnmTexPatternFullData*)chunk);
+            fn_800CF828(loader, (J3DAnmTexPattern*)anm, (const J3DAnmTexPatternFullData*)block);
             break;
         case 0x434c4631:
-            fn_800CF998(param_1, param_2, chunk);
+            fn_800CF998(loader, (unsigned char*)anm, (const unsigned char*)block);
             break;
         case 0x56414631:
-            fn_800CF8F4(param_1, (J3DAnmVisibilityFull*)param_2, (const J3DAnmVisibilityFullData*)chunk);
+            fn_800CF8F4(loader, (J3DAnmVisibilityFull*)anm, (const J3DAnmVisibilityFullData*)block);
             break;
         case 0x56434631:
-            fn_800CFA2C((void**)param_1, param_2, chunk);
+            fn_800CFA2C((void**)loader, anm, block);
             break;
         }
-        chunk += *(u32*)(chunk + 4);
+        block = block->getNext();
     }
 }
 #pragma opt_lifetimes reset
