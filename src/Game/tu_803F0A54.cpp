@@ -799,9 +799,9 @@ extern "C" void* getBounds__7J2DPaneFv(void* p);
 #pragma opt_propagation off
 extern "C" void fn_803F35B0(u8* p) {
     u8* q;
-    u64* tA = (u64*)(lbl_80478A60 + 0x978);
-    u64* tB = (u64*)(lbl_80478A60 + 0x998);
-    u64* tC = (u64*)(lbl_80478A60 + 0x9b8);
+    u64* tA = (u64*)((u8*)lbl_80478A60 + 0x978);
+    u64* tB = (u64*)((u8*)lbl_80478A60 + 0x998);
+    u64* tC = (u64*)((u8*)lbl_80478A60 + 0x9b8);
     u8* sp;
     s32 i;
     s32 k;
