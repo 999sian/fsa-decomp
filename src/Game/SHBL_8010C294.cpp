@@ -1,6 +1,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Matrix.h"
 #include "types.h"
+#include "Game/SHBL.h"
 #include "JSystem/JGeometry/Vec.h"
 
 static inline JGeometry::TVec3<f32> SHBL_neg(const JGeometry::TVec3<f32>& v) {
