@@ -302,76 +302,77 @@ static inline u8 canHitFire(u8* p, u8* other) {
     return result;
 }
 
-extern "C" u8 fn_801DDBE4(u8* p) {
-    u8 hit = 0;
-    bool check = false;
-    switch (*(s32*)(p + 0x248)) {
-    case 4: case 6: case 7: check = true; break;
+// Check overlapping actors and handle damage or blocked-hit effects for the boss.
+extern "C" u8 fn_801DDBE4(u8* boss) {
+    u8 tookDamage = 0;
+    bool checkExpandedBounds = false;
+    switch (*(s32*)(boss + 0x248)) {
+    case 4: case 6: case 7: checkExpandedBounds = true; break;
     case 5: default: break;
     }
-    if (check) {
-        f32 x0 = *(f32*)(p + 0x60);
-        f32 y0 = *(f32*)(p + 0x64);
-        f32 x1 = *(f32*)(p + 0x68);
-        f32 y1 = *(f32*)(p + 0x6c);
-        *(f32*)(p + 0x60) = -40.0f;
-        *(f32*)(p + 0x64) = -16.0f;
-        *(f32*)(p + 0x68) = 40.0f;
-        *(f32*)(p + 0x6c) = 50.0f;
-        s32 found = fn_801F82CC(GetActorPool(), p, p[0x195], lbl_8053F3CC);
-        if (found >= 0 && found != *(s32*)(p + 0x198)) fn_801D9C58(p, 5);
-        *(f32*)(p + 0x60) = x0;
-        *(f32*)(p + 0x64) = y0;
-        *(f32*)(p + 0x68) = x1;
-        *(f32*)(p + 0x6c) = y1;
+    if (checkExpandedBounds) {
+        f32 savedMinX = *(f32*)(boss + 0x60);
+        f32 savedMinY = *(f32*)(boss + 0x64);
+        f32 savedMaxX = *(f32*)(boss + 0x68);
+        f32 savedMaxY = *(f32*)(boss + 0x6c);
+        *(f32*)(boss + 0x60) = -40.0f;
+        *(f32*)(boss + 0x64) = -16.0f;
+        *(f32*)(boss + 0x68) = 40.0f;
+        *(f32*)(boss + 0x6c) = 50.0f;
+        s32 overlapHandle = fn_801F82CC(GetActorPool(), boss, boss[0x195], lbl_8053F3CC);
+        if (overlapHandle >= 0 && overlapHandle != *(s32*)(boss + 0x198)) fn_801D9C58(boss, 5);
+        *(f32*)(boss + 0x60) = savedMinX;
+        *(f32*)(boss + 0x64) = savedMinY;
+        *(f32*)(boss + 0x68) = savedMaxX;
+        *(f32*)(boss + 0x6c) = savedMaxY;
     }
-    if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F38C &&
-        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F38C) {
-        s32 found = fn_801F82CC(GetActorPool(), p, p[0x195], lbl_8053F3CC);
-        if (found >= 0 && found != *(s32*)(p + 0x198)) {
-            u8* other = (u8*)ActorPool_GetByHandle(GetActorPool(), found);
-            if ((u8)canHitFire(p, other)) {
-                s32 oldPriority = *(s32*)(p + 0x108);
-                JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(p + 0xc);
-                pos -= *(JGeometry::TVec3f*)(other + 0x3c);
-                if (fn_801F37AC(p, *(s32*)(other + 0x118), &pos, 0, *(s32*)(other + 0x168), *(s32*)(other + 0x110)) &&
-                    oldPriority != *(s32*)(p + 0x108)) {
-                    hit = 1;
-                    if (*(s32*)(p + 0x248) != 0x11) *(s32*)(p + 0x108) = oldPriority;
+    if (*(f32*)(boss + 0x68) - *(f32*)(boss + 0x60) > lbl_8053F38C &&
+        *(f32*)(boss + 0x6c) - *(f32*)(boss + 0x64) > lbl_8053F38C) {
+        s32 overlapHandle = fn_801F82CC(GetActorPool(), boss, boss[0x195], lbl_8053F3CC);
+        if (overlapHandle >= 0 && overlapHandle != *(s32*)(boss + 0x198)) {
+            u8* overlappingActor = (u8*)ActorPool_GetByHandle(GetActorPool(), overlapHandle);
+            if ((u8)canHitFire(boss, overlappingActor)) {
+                s32 previousHealth = *(s32*)(boss + 0x108);
+                JGeometry::TVec3f hitSource = *(JGeometry::TVec3f*)(boss + 0xc);
+                hitSource -= *(JGeometry::TVec3f*)(overlappingActor + 0x3c);
+                if (fn_801F37AC(boss, *(s32*)(overlappingActor + 0x118), &hitSource, 0, *(s32*)(overlappingActor + 0x168), *(s32*)(overlappingActor + 0x110)) &&
+                    previousHealth != *(s32*)(boss + 0x108)) {
+                    tookDamage = 1;
+                    if (*(s32*)(boss + 0x248) != 0x11) *(s32*)(boss + 0x108) = previousHealth;
                 }
             }
-            if (hit) {
-                *(s32*)(p + 0xf8) = 0;
+            if (tookDamage) {
+                *(s32*)(boss + 0xf8) = 0;
                 f32 zero = 0.0f;
-                *(f32*)(p + 0x44) = zero;
-                *(f32*)(p + 0x14) = zero;
-                fn_801F0E34(p, 0x40005, 0);
-                fn_801E62D4(p);
-                if (*(s32*)(p + 0x248) != 0x11) {
-                    ++p[0x33f];
-                    if (p[0x33f] >= lbl_8053F1C8) {
-                        f32 vx = *(f32*)(p + 0x3c);
+                *(f32*)(boss + 0x44) = zero;
+                *(f32*)(boss + 0x14) = zero;
+                fn_801F0E34(boss, 0x40005, 0);
+                fn_801E62D4(boss);
+                if (*(s32*)(boss + 0x248) != 0x11) {
+                    ++boss[0x33f];
+                    if (boss[0x33f] >= lbl_8053F1C8) {
+                        f32 horizontalVelocity = *(f32*)(boss + 0x3c);
                         f32 scale = 2.0f;
-                        *(f32*)(p + 0x3c) = vx * scale;
-                        *(f32*)(p + 0x40) *= scale;
-                        fn_801D9C58(p, 15);
+                        *(f32*)(boss + 0x3c) = horizontalVelocity * scale;
+                        *(f32*)(boss + 0x40) *= scale;
+                        fn_801D9C58(boss, 15);
                     }
                 }
-                if (*(s32*)(p + 0x108) <= 0) fn_801D9C58(p, 19);
-            } else if (fn_801EAC54(p + 0x1dc, *(s32*)(other + 0x198))) {
-                fn_801F0E34(p, 0x400d1, 0);
-                switch (*(u32*)(other + 0x1a0)) {
-                case 'SWBM': fn_801CB538(*(s32*)(p + 4), other + 0xc, 0, 0); break;
+                if (*(s32*)(boss + 0x108) <= 0) fn_801D9C58(boss, 19);
+            } else if (fn_801EAC54(boss + 0x1dc, *(s32*)(overlappingActor + 0x198))) {
+                fn_801F0E34(boss, 0x400d1, 0);
+                switch (*(u32*)(overlappingActor + 0x1a0)) {
+                case 'SWBM': fn_801CB538(*(s32*)(boss + 4), overlappingActor + 0xc, 0, 0); break;
                 case 'FIRE':
-                    fn_801CB538(*(s32*)(p + 4), other + 0xc, 0, 0);
-                    SpawnParticleEffect(*(s32*)(p + 4), other + 0xc, lbl_8053F388, 0x19d, 0, 0, 0, 0, 1);
+                    fn_801CB538(*(s32*)(boss + 4), overlappingActor + 0xc, 0, 0);
+                    SpawnParticleEffect(*(s32*)(boss + 4), overlappingActor + 0xc, lbl_8053F388, 0x19d, 0, 0, 0, 0, 1);
                     break;
                 }
             }
-            other[0x164] = 1;
+            overlappingActor[0x164] = 1;
         }
     }
-    return hit;
+    return tookDamage;
 }
 
 extern "C" s32 fn_8023AE34(f32* pos, s32 arg, f32* out);
