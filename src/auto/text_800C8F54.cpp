@@ -1534,7 +1534,7 @@ struct J3DTevSwapModeInfo {
 #include "JSystem/J3D/J3DTevSwapModeTable.h"
 extern J3DTevSwapModeInfo j3dDefaultTevSwapMode;
 extern const J3DTevSwapModeTableInfo j3dDefaultTevSwapModeTable;
-extern u32 j3dDefaultIndTexOrderNull;
+extern const u32 j3dDefaultIndTexOrderNull;
 extern "C" void setTevStageInfo__11J3DTevStageFRC15J3DTevStageInfo(void* self, const void* info);
 extern "C" void* fn_800CB4C0(void* out, u8* e) {
     u8* p = (u8*)out;
@@ -1619,7 +1619,7 @@ struct J3DIndInitData {
 extern "C" J3DIndTexCoordScale fn_800CB884(u8* p, s32 idx, s32 no) {
     J3DIndTexCoordScale dflt;
     J3DIndInitData* data = *(J3DIndInitData**)(p + 0xc);
-    if (data[idx].mEnabled == 1) {
+    if (data[idx].mEnabled == true) {
         return J3DIndTexCoordScale(data[idx].mIndTexCoordScaleInfo[no]);
     }
     return dflt;
