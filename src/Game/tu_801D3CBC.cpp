@@ -61,66 +61,67 @@ extern f32 lbl_8053F0A4;
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
 
-extern "C" void fn_801D3DAC(void* __restrict this_, void* p2) {
-    DrawRec rec;
-    u8 buf[12];
+// Draws the player sprite, crossfades sprite variants during transitions, and updates the GBA representation.
+extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
+    DrawRec draw;
+    u8 gbaPosition[12];
     s32 room;
-    u8* mgr;
+    u8* roomManager;
 
-    rec.w30 = 0xe;
-    rec.b2e = 0x40;
-    room = *(s32*)((u8*)this_ + 4);
-    mgr = (u8*)fn_802D6A9C();
-    if (mgr[room + 0x131df] != 0) {
-        rec.b1f = 0;
+    draw.w30 = 0xe;
+    draw.b2e = 0x40;
+    room = *(s32*)((u8*)player + 4);
+    roomManager = (u8*)fn_802D6A9C();
+    if (roomManager[room + 0x131df] != 0) {
+        draw.b1f = 0;
     }
-    s32 type = *(s32*)((u8*)this_ + 0x560);
-    if (type != 4 && (*(s32*)((u8*)this_ + 0x248) == 8 || *(s32*)((u8*)this_ + 0x248) == 9)) {
-        if (*(s32*)((u8*)this_ + 0x248) == 8) {
-            ((u8*)&rec.w10)[3] = 0xff;
+    s32 playerType = *(s32*)((u8*)player + 0x560);
+    if (playerType != 4 && (*(s32*)((u8*)player + 0x248) == 8 || *(s32*)((u8*)player + 0x248) == 9)) {
+        if (*(s32*)((u8*)player + 0x248) == 8) {
+            ((u8*)&draw.w10)[3] = 0xff;
         } else {
-            ((u8*)&rec.w10)[3] = (u8)(s32)(lbl_8053F0A0 - (lbl_8053F0A0 * (f32)*(s32*)((u8*)this_ + 0x24c)) / (f32)lbl_8053EDF8);
+            ((u8*)&draw.w10)[3] = (u8)(s32)(lbl_8053F0A0 - (lbl_8053F0A0 * (f32)*(s32*)((u8*)player + 0x24c)) / (f32)lbl_8053EDF8);
         }
-        if (((u8*)&rec.w10)[3] != 0) {
-            fn_801F06F0(this_, lbl_80469488, p2, &rec, 7, lbl_8053F0A4, lbl_8053F0A4);
+        if (((u8*)&draw.w10)[3] != 0) {
+            fn_801F06F0(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
         }
-        s32 kind = *(s32*)((u8*)this_ + 0x560);
-        kind += 0xc;
-        rec.ids[7] = kind;
-        if (*(s32*)((u8*)this_ + 0x248) == 8) {
-            ((u8*)&rec.w10)[3] = (u8)(s32)((lbl_8053F0A0 * (f32)*(s32*)((u8*)this_ + 0x24c)) / (f32)lbl_8053EDFC);
+        s32 spriteVariant = *(s32*)((u8*)player + 0x560);
+        spriteVariant += 0xc;
+        draw.ids[7] = spriteVariant;
+        if (*(s32*)((u8*)player + 0x248) == 8) {
+            ((u8*)&draw.w10)[3] = (u8)(s32)((lbl_8053F0A0 * (f32)*(s32*)((u8*)player + 0x24c)) / (f32)lbl_8053EDFC);
         } else {
-            ((u8*)&rec.w10)[3] = 0xff;
+            ((u8*)&draw.w10)[3] = 0xff;
         }
-        if (((u8*)&rec.w10)[3] != 0) {
-            fn_801F06F0(this_, lbl_80469488, p2, &rec, 7, lbl_8053F0A4, lbl_8053F0A4);
+        if (((u8*)&draw.w10)[3] != 0) {
+            fn_801F06F0(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
         }
     } else {
-        if (type != 4 && *(s32*)((u8*)this_ + 0x248) > 8 && *(s32*)((u8*)this_ + 0x248) != 0x29) {
-            rec.ids[7] = type + 0xc;
+        if (playerType != 4 && *(s32*)((u8*)player + 0x248) > 8 && *(s32*)((u8*)player + 0x248) != 0x29) {
+            draw.ids[7] = playerType + 0xc;
         }
-        if (*(s32*)((u8*)this_ + 0x248) == 0x10) {
-            if (*(u32*)((u8*)this_ + 0x138) == 0) {
-                fn_801EF830(*(s32*)((u8*)this_ + 4), (f32*)((u8*)this_ + 0xc), rec.ids, 7, lbl_80469488, (u32)p2, NULL);
+        if (*(s32*)((u8*)player + 0x248) == 0x10) {
+            if (*(u32*)((u8*)player + 0x138) == 0) {
+                fn_801EF830(*(s32*)((u8*)player + 4), (f32*)((u8*)player + 0xc), draw.ids, 7, lbl_80469488, (u32)spriteFrame, NULL);
             }
-            if (*(s32*)((u8*)this_ + 4) < 8) {
-                JKRFileLoader* res = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
-                void* name = res->getResource(0x534f4220, (const char*)lbl_80469488);
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (u8*)this_ + 0xc, name, p2, &rec, lbl_8053F0A4, lbl_8053F0A4);
+            if (*(s32*)((u8*)player + 4) < 8) {
+                JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
+                void* spriteResource = resourceLoader->getResource('SOB ', (const char*)lbl_80469488);
+                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (u8*)player + 0xc, spriteResource, spriteFrame, &draw, lbl_8053F0A4, lbl_8053F0A4);
             }
-            if (*(s32*)((u8*)this_ + 4) == 8) {
-                fn_801CD0D0((u8*)this_ + 0xc, buf);
-                fn_801EF574(lbl_80469488, p2, buf, rec.ids);
+            if (*(s32*)((u8*)player + 4) == 8) {
+                fn_801CD0D0((u8*)player + 0xc, gbaPosition);
+                fn_801EF574(lbl_80469488, spriteFrame, gbaPosition, draw.ids);
             }
         } else {
-            fn_801F06F0(this_, lbl_80469488, p2, &rec, 7, lbl_8053F0A4, lbl_8053F0A4);
+            fn_801F06F0(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
         }
     }
-    u32 k = *(u32*)((u8*)this_ + 0x560) & 0xff;
-    if (*(s32*)((u8*)this_ + 0x248) == 0x29) {
-        k = 4;
+    u32 gbaPlayerType = *(u32*)((u8*)player + 0x560) & 0xff;
+    if (*(s32*)((u8*)player + 0x248) == 0x29) {
+        gbaPlayerType = 4;
     }
-    fn_80307830(*(void**)((u8*)this_ + 0x198), *(s32*)((u8*)this_ + 4), (u8*)this_ + 0xc, p2, 0, 1, 0, k);
+    fn_80307830(*(void**)((u8*)player + 0x198), *(s32*)((u8*)player + 4), (u8*)player + 0xc, spriteFrame, 0, 1, 0, gbaPlayerType);
 }
 
 extern s32 lbl_8053EE00;
