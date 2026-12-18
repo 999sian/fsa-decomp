@@ -79,7 +79,7 @@ extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s
 extern "C" s32 fn_801F26CC(void*, void*);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-extern "C" u8 fn_801F2618(void*, void*, u32);
+extern "C" s32 fn_801F2618(void*, void*, u32);
 extern "C" u8 fn_801F2A10(void*, u32, u32, u32, u32);
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, void*, s32, s32);
 extern "C" void fn_801F0E34(void*, u32, void*);
