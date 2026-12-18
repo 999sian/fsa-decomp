@@ -819,12 +819,15 @@ inline s32 linkRankConst(const s32* p) {
     return c + 1;
 }
 inline s32 countSharingConst(const s32* p) {
-    s32 c = 0;
-    for (s32 i = 0; i < 4; i++) {
+    s32 linked;
+    s32 c;
+    s32 i;
+    c = 0;
+    for (i = 0; i < 4; i++) {
         if (i == p[1]) {
             c++;
         } else if (IsPlayerLinked(i)) {
-            s32 linked = p[0xd60 / 4];
+            linked = p[0xd60 / 4];
             if (linked >= 0) {
                 if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
