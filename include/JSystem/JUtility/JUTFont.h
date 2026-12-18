@@ -255,8 +255,8 @@ struct JUTResFont : public JUTFont
 
     // _00     = VTBL
     // _00-_1C = JUTFont
-    int mWidth;                         // _1C
-    int mHeight;                        // _20
+    int mWidth;                         // _1C, x of the current character's cell in the texture
+    int mHeight;                        // _20, y of it
     GXTexObj _24;                       // _24
     int _44;                            // _44
     const ResFONT *mResource;           // _48
