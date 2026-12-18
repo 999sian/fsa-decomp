@@ -573,88 +573,90 @@ static inline void fallSetBoxHold(char* this_) {
     *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
 }
 
+// Enters a state: sets the hit boxes, animation and timers it needs, and how the hand collides.
 extern "C" void fn_801BC554(char* this_, s32 state) {
+    Fall* fall = (Fall*)this_;
     switch (state) {
-    case 0:
-        *(u32*)(this_ + 0x230) &= ~0x2000;
-        *(s32*)(this_ + 0x2b8) = -1;
-        *(s32*)(this_ + 0x2bc) = 0;
+    case FALL_WAIT_ABOVE:
+        fall->mBehaviorFlags &= ~FALL_FLAG_HOLDING_PLAYER;
+        fall->mTargetPlayer = -1;
+        fall->mTargetFrames = 0;
         fallSetBoxIdle(this_);
-        *(s32*)(this_ + 0x98) = 2;
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x79) + 0x3c;
-        fallSetPos(this_, *(f32*)(this_ + 0x24), *(f32*)(this_ + 0x28), lbl_8053EC00);
-        *(s32*)(this_ + 0x4) = *(s32*)(this_ + 0x8);
+        fall->mFacing = 2;
+        fall->mStateDuration = fn_801CD664(121) + 60;
+        fallSetPos(this_, fall->mHomeX, fall->mHomeY, lbl_8053EC00);
+        fall->mRoom = fall->mHomeRoom;
         break;
-    case 1:
-        *(s32*)(this_ + 0x2bc) = 0;
+    case FALL_DROP:
+        fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        fn_801D22DC(this_ + 0x270, 0, 0, 0);
-        if (*(s32*)(this_ + 0x248) != 5) {
-            fallSetPos(this_, *(f32*)(this_ + 0x24), *(f32*)(this_ + 0x28), lbl_8053EC00);
-            *(s32*)(this_ + 0x4) = *(s32*)(this_ + 0x8);
+        fn_801D22DC(fall->mAnimation, FALL_SEQ_OPEN, 0, 0);
+        if (fall->mState != FALL_RETREAT) {
+            fallSetPos(this_, fall->mHomeX, fall->mHomeY, lbl_8053EC00);
+            fall->mRoom = fall->mHomeRoom;
         }
         break;
-    case 3:
-        *(s32*)(this_ + 0x2bc) = 0;
+    case FALL_GRAB:
+        fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        fn_801D22DC(this_ + 0x270, 2, 0, 0);
+        fn_801D22DC(fall->mAnimation, FALL_SEQ_GRAB, 0, 0);
         break;
-    case 4:
-    case 6:
-    case 7:
-    case 8:
-        *(u32*)(this_ + 0x230) |= 0x2000;
-        *(s32*)(this_ + 0x2bc) = 0;
+    case FALL_LIFT:
+    case FALL_CARRY:
+    case FALL_LEAVE_ROOM:
+    case FALL_ENTER_ROOM:
+        fall->mBehaviorFlags |= FALL_FLAG_HOLDING_PLAYER;
+        fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        fn_801D22DC(this_ + 0x270, 1, 0, 0);
-        if (state == 4 && (*(u32*)(this_ + 0x230) & 0x4000)) {
-            f32* p = fn_8023E604(*(s32*)(this_ + 0x2b8));
-            *(f32*)(this_ + 0x2b0) = p[0];
-            *(f32*)(this_ + 0x2b4) = p[1];
+        fn_801D22DC(fall->mAnimation, FALL_SEQ_HOLD, 0, 0);
+        if (state == FALL_LIFT && (fall->mBehaviorFlags & FALL_FLAG_RELEASE_AT_ENTRY)) {
+            f32* entryPosition = fn_8023E604(fall->mTargetPlayer);
+            fall->mReleaseX = entryPosition[0];
+            fall->mReleaseY = entryPosition[1];
         }
         break;
-    case 5:
-        *(s32*)(this_ + 0x2b8) = -1;
-        *(s32*)(this_ + 0x2bc) = 0;
+    case FALL_RETREAT:
+        fall->mTargetPlayer = -1;
+        fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        fn_801D22DC(this_ + 0x270, 0, 0, 0);
+        fn_801D22DC(fall->mAnimation, FALL_SEQ_OPEN, 0, 0);
         break;
-    case 9:
-        *(u32*)(this_ + 0x230) &= ~0x2000;
-        *(s32*)(this_ + 0x2b8) = -1;
-        *(s32*)(this_ + 0x2bc) = 0;
+    case FALL_WAIT_ROUTE:
+        fall->mBehaviorFlags &= ~FALL_FLAG_HOLDING_PLAYER;
+        fall->mTargetPlayer = -1;
+        fall->mTargetFrames = 0;
         fallSetBoxIdle(this_);
-        *(s32*)(this_ + 0x98) = 2;
-        *(s32*)(this_ + 0x250) = fn_801CD664(0xb5) + 0xb4;
-        *(f32*)(this_ + 0x254) = lbl_8053EC0C;
-        *(f32*)(this_ + 0x258) = lbl_8053EC0C;
-        *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x24);
-        *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x28);
-        *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x2c);
-        *(s32*)(this_ + 0x4) = *(s32*)(this_ + 0x8);
+        fall->mFacing = 2;
+        fall->mStateDuration = fn_801CD664(181) + 180;
+        fall->mSpeed = lbl_8053EC0C;
+        fall->mTargetSpeed = lbl_8053EC0C;
+        fall->mPosX = fall->mHomeX;
+        fall->mPosY = fall->mHomeY;
+        fall->mPosZ = fall->mHomeZ;
+        fall->mRoom = fall->mHomeRoom;
         break;
-    case 10:
-        *(u32*)(this_ + 0x230) &= ~0x2000;
-        *(s32*)(this_ + 0x2b8) = -1;
-        *(s32*)(this_ + 0x2bc) = 0;
+    case FALL_WALK_ROUTE:
+        fall->mBehaviorFlags &= ~FALL_FLAG_HOLDING_PLAYER;
+        fall->mTargetPlayer = -1;
+        fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        *(f32*)(this_ + 0x254) = lbl_8053EC6C;
-        *(f32*)(this_ + 0x258) = lbl_8053EC6C;
-        *(s32*)(this_ + 0x2e4) = 0;
-        *(s32*)(this_ + 0x2e8) = ((FallRoute*)(this_ + 0x2c8))->dir[*(s32*)(this_ + 0x2e4)];
-        *(s32*)(this_ + 0x2ec) = 0;
-        fn_801D22A0(this_ + 0x270, 4, 2);
+        fall->mSpeed = lbl_8053EC6C;
+        fall->mTargetSpeed = lbl_8053EC6C;
+        fall->mRoute.mLeg = 0;
+        fall->mRoute.mDirection = fall->mRoute.mLegDirections[fall->mRoute.mLeg];
+        fall->mRoute.mFrame = 0;
+        fn_801D22A0(fall->mAnimation, FALL_SEQ_WALK, 2);
         break;
     }
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x248) = state;
+    fall->mStateTimer = 0;
+    fall->mState = state;
     if (!fallIsFalling(this_)) {
-        *(s32*)(this_ + 0x2c0) = 0;
+        fall->mHoldFrames = 0;
     }
     if (fallIsMoving(this_)) {
-        *(u32*)(this_ + 0xb0) = 0x40004;
+        fall->mCollisionFlags = FALL_COLLISION_HOLDING;
     } else {
-        *(u32*)(this_ + 0xb0) = 0x41101;
+        fall->mCollisionFlags = FALL_COLLISION_NORMAL;
     }
 }
 
