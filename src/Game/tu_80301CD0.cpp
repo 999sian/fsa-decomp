@@ -1148,38 +1148,6 @@ static inline void tu80301_countPadStates(u8 (*pads)[0xe0]) {
     }
     if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
 }
-// The states of the four pads.
-static inline u8 (*tu80301_padStates())[0xe0] { return lbl_804DB798; }
-// Joins two halfwords, the first one high.
-static inline u32 tu80301_joinHalves(u32 high, u32 low) {
-    return (high << 16) | low;
-}
-// Fills the packet's payload with the message's next words.
-static inline void tu80301_fillMessage(s32 i, MsgEntry_80301CD0* entry) {
-    for (s32 n = 0; n < lbl_80541618[lbl_8053AD08] - 2; n++) {
-        s32 next = entry->f104;
-        entry->f104 = next + 1;
-        ((u32*)PACKET_OF(i))[n + 2] = MSG_WORDS_OF(i)[next];
-        if (entry->f104 >= entry->f100) {
-            ((Packet_80301CD0*)PACKET_OF(i))->code = 8;
-            entry->f10c = 60;
-            break;
-        }
-    }
-}
-// Packs a message's text into the player's message words.
-static inline void tu80301_packText(s32 i, u16* text, MsgEntry_80301CD0* entry) {
-    for (s32 n = 0; n < entry->f100; n++) {
-        u32 high = text[n * 2];
-        u32 low = text[n * 2 + 1];
-        MSG_WORDS_OF(i)[n] = (high << 16) | low;
-    }
-}
-// A player's pad port.
-struct PadPort_80301CD0 {
-    s32 index;
-    PadPort_80301CD0(s32 player) { index = player; }
-};
 // The message at the head of a player's queue.
 static inline MsgEntry_80301CD0* tu80301_currentMessage(s32 player) {
     return &MSG_QUEUE_OF(player)[lbl_80504A18[player]];
