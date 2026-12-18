@@ -78,29 +78,33 @@ void operator delete(void *p);
 #include "JSystem/JUtility/JUTGamePad.h"
 
 #pragma opt_propagation off
-extern "C" void* fn_8008CF54(u8* pad, s32 port) {
+#pragma opt_lifetimes off
+#pragma opt_common_subs off
+extern "C" void* fn_8008CF54(void* pad, s32 port) {
     u8* self;
     __ct__11JKRDisposerFv(pad);
     *(u32*)pad = (u32)lbl_80499490;
-    fn_8008D910(pad + 0x18);
-    fn_8008DADC((u32*)(pad + 0x48));
-    fn_8008DADC((u32*)(pad + 0x58));
-    fn_8008DE64((u32*)(pad + 0x68), (int)pad);
-    __ct__10JSUPtrLinkFPv(pad + 0x80, pad);
-    self = pad;
-    pad[0x98] = 0;
-    *(s16*)(pad + 0x7c) = port;
-    if (*(s16*)(pad + 0x7c) >= 0) {
+    fn_8008D910((u8*)pad + 0x18);
+    fn_8008DADC((u32*)((u8*)pad + 0x48));
+    fn_8008DADC((u32*)((u8*)pad + 0x58));
+    fn_8008DE64((u32*)((u8*)pad + 0x68), (int)pad);
+    __ct__10JSUPtrLinkFPv((u8*)pad + 0x80, pad);
+    self = (u8*)pad;
+    ((u8*)pad)[0x98] = 0;
+    *(s16*)((u8*)pad + 0x7c) = port;
+    if (*(s16*)((u8*)pad + 0x7c) >= 0) {
         lbl_8053A924[port]++;
     }
     fn_8008D0D4(self);
-    append__10JSUPtrListFP10JSUPtrLink((void*)lbl_8052E8A0, pad + 0x80);
+    append__10JSUPtrListFP10JSUPtrLink((void*)lbl_8052E8A0, (u8*)pad + 0x80);
     fn_8008D538(pad);
-    *(u32*)(pad + 0x90) = 0;
-    *(u32*)(pad + 0x94) = 0;
+    *(u32*)((u8*)pad + 0x90) = 0;
+    *(u32*)((u8*)pad + 0x94) = 0;
     fn_8008D148((int)pad);
     return pad;
 }
+#pragma opt_common_subs reset
+#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 
 extern "C" void* dtor_8008D028(void* this_, s16 freeFlag) {
