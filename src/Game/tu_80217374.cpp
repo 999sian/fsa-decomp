@@ -26,12 +26,6 @@ struct TurnTimer {
     s32 limit;
 };
 
-// A quarter turn back.
-static inline s16 TurnBack(s16 angle) {
-    angle -= 0x4000;
-    return angle;
-}
-
 extern "C" s16 fn_80217374(TurnTimer* t, s16 angle) {
     s16 ret = angle;
     t->tick++;
