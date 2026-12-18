@@ -4,6 +4,7 @@
 #undef Vec
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
+#include "Game/NearbyPlayerTarget.h"
 extern const f32 lbl_805423A0;
 extern const f32 lbl_805423A4;
 extern const f32 lbl_805423A8;
@@ -107,10 +108,10 @@ extern "C" void fn_80345744(Actor* this_) {
     u8 hit = fn_801F2618((Actor*)self, &push, 0);
     switch (*(s32*)(self + 0x230)) {
     case 0: {
+        f32 base = lbl_805423C8;
         *(f32*)(self + 0x260) = lbl_805423BC;
         f32 spread = lbl_805423C4;
         *(u16*)(self + 0x250) += (s32)(lbl_805423C0 - spread * tuRandUnit());
-        f32 base = lbl_805423C8;
         f32 speed = base * tuRandUnit() + base;
         *(f32*)(self + 0x3c) = speed * JMASinShort(*(u16*)(self + 0x250));
         *(f32*)(self + 0x40) = speed * JMACosShort(*(u16*)(self + 0x250));
