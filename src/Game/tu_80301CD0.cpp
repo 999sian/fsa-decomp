@@ -1855,8 +1855,6 @@ extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 
     return fn_803075AC(caller, room, pos, id + 0x400, on ? 1 : 0, 2, target, 0, b ? 1 : 0, 0);
 }
 
-extern u8 lbl_8053AD24[4];
-extern u8 lbl_8053AD1C[4];
 extern "C" u16 fn_8037F0CC(s32);
 extern "C" void fn_803085A4(s32, s32);
 #pragma opt_common_subs off
