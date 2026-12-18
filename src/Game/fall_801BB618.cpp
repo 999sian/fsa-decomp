@@ -710,18 +710,19 @@ static inline void fallRelease(char* this_) {
 }
 
 static inline u8 fallAdvanceRoute(char* this_) {
+    Fall* fall = (Fall*)this_;
     u8 done = FALSE;
-    if (*(s32*)(this_ + 0x2e4) > 2) {
+    if (fall->mRoute.mLeg > 2) {
         done = TRUE;
     } else {
-        (*(s32*)(this_ + 0x2ec))++;
-        if (*(s32*)(this_ + 0x2ec) >= ((s32*)(this_ + 0x2d8))[*(s32*)(this_ + 0x2e4)]) {
-            (*(s32*)(this_ + 0x2e4))++;
-            if (*(s32*)(this_ + 0x2e4) > 2) {
+        fall->mRoute.mFrame++;
+        if (fall->mRoute.mFrame >= fall->mRoute.mLegFrames[fall->mRoute.mLeg]) {
+            fall->mRoute.mLeg++;
+            if (fall->mRoute.mLeg > 2) {
                 done = TRUE;
             } else {
-                *(s32*)(this_ + 0x2e8) = ((FallRoute*)(this_ + 0x2c8))->dir[*(s32*)(this_ + 0x2e4)];
-                *(s32*)(this_ + 0x2ec) = done;
+                fall->mRoute.mDirection = fall->mRoute.mLegDirections[fall->mRoute.mLeg];
+                fall->mRoute.mFrame = done;
             }
         }
     }
