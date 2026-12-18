@@ -3,6 +3,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
+#include "Game/Keth.h"
 
 // from src/Game/fn_8015C828_dtor.cpp
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -311,8 +312,9 @@ extern "C" void fn_8015CCF8(char* this_) {
         fn_801F71A4((f32*)(this_ + 0x26c), *(f32*)(this_ + 0x270), 0.3f, 0.5f);
         u32 a = (u16)(*(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244));
         const f32* table = sincosTable___5JMath;
-        f32 sx = *(f32*)(this_ + 0x26c) * table[(a>>5)*2];
-        f32 cy = *(f32*)(this_ + 0x26c) * table[(a>>5)*2+1];
+        f32 radius = *(f32*)(this_ + 0x26c);
+        f32 sx = radius * table[(a>>5)*2];
+        f32 cy = radius * table[(a>>5)*2+1];
         *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x280) + sx;
         *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x284) + cy;
         *(s32*)(this_ + 0x244) += 0x200;
