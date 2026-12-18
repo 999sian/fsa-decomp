@@ -11,6 +11,51 @@ extern "C" void fn_801CEBD0(void);
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 
+// Draw parameters passed to fn_802F745C (same struct as in limt.cpp).
+struct LimtDrawParam {
+	LimtDrawParam() : m40(-1), m44(-1) {
+		for (u8 i = 0; i < 16; i++) {
+			mIdx[i] = i;
+		}
+	}
+	void reset() {
+		m40 = -1;
+		m44 = 0;
+		mMtx = 0;
+		m4C = 0;
+		m4D = 0;
+		m4E = 0;
+		m4F = 1;
+		m50 = 1;
+		m51 = 0;
+		m52 = 0;
+		m53 = 0;
+		m54 = 0;
+		m55 = 0;
+		m56 = 1;
+		m58 = 3;
+		m5C = 1;
+		m5D = 0;
+		m5E = 0;
+		m60 = -1;
+		m64 = 0;
+		m68 = 2;
+	}
+	u8 mIdx[16];
+	s32 m40;
+	union {
+		s32 m44;
+		u8 mAlpha;
+	};
+	f32 (*mMtx)[4];
+	u8 m4C, m4D, m4E, m4F, m50, m51, m52, m53, m54, m55, m56;
+	s32 m58;
+	u8 m5C, m5D, m5E;
+	s32 m60;
+	s32 m64;
+	s32 m68;
+};
+
 extern "C" void* fn_804032E8(unsigned int tag, void* id);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, void* rec);
 extern "C" void* lbl_804A61A8[];
@@ -22,7 +67,7 @@ extern "C" const float lbl_8053FAC8;
 extern "C" const double lbl_8053FAD0;
 extern "C" char* lbl_8053AB10;
 
-extern "C" void fn_80210630(Actor* p, unsigned char flag, unsigned char a, unsigned char b, unsigned char c)
+extern "C" void fn_80210630(Actor* p, bool flag, unsigned char a, unsigned char b, unsigned char c)
 {
 	struct Rec {
 		u8 ids[0x10];
@@ -36,6 +81,7 @@ extern "C" void fn_80210630(Actor* p, unsigned char flag, unsigned char a, unsig
 		s32 w34;
 		s32 w38;
 	};
+	float sx, sy, sz;
 	void* tex = fn_804032E8(0x54494D47, lbl_804A61A8[p->field_98 + (flag ? 4 : 0)]);
 	Rec rec;
 	float mat[3][4];
@@ -51,18 +97,14 @@ extern "C" void fn_80210630(Actor* p, unsigned char flag, unsigned char a, unsig
 		rec.ids[(u8)(i + 6)] = i + 6;
 		rec.ids[(u8)(i + 7)] = i + 7;
 	}
-	float sz = lbl_8053FAC4 * p->field_54.z;
-	float sy = lbl_8053FAC4 * p->field_54.y;
-	float sx = lbl_8053FAC4 * p->field_54.x;
+	sz = lbl_8053FAC4 * p->field_54.z;
+	sy = lbl_8053FAC4 * p->field_54.y;
+	sx = lbl_8053FAC4 * p->field_54.x;
 	rec.w14 = 0;
 	rec.b1c = 0;
 	float pz = p->field_0C.z;
 	rec.b1d = 0;
 	JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)&p->field_0C);
-	float ox = lbl_8046A470[p->field_98];
-	float oy = lbl_8046A480[p->field_98];
-	float vx = v.x;
-	float vy = v.y;
 	s32 room = p->field_04;
 	rec.w18 = 0;
 	rec.w10 = -1;
@@ -99,8 +141,8 @@ extern "C" void fn_80210630(Actor* p, unsigned char flag, unsigned char a, unsig
 	mat[2][2] = sz;
 	rec.w18 = mat;
 	v.z = pz;
-	v.x = vx + sx * (lbl_8053FAC8 * (float)*(unsigned short*)((char*)tex + 2) - ox);
-	v.y = vy + sy * (lbl_8053FAC8 * (float)*(unsigned short*)((char*)tex + 4) - oy);
+	v.x = v.x + sx * (lbl_8053FAC8 * (float)*(unsigned short*)((char*)tex + 2) - lbl_8046A470[p->field_98]);
+	v.y = v.y + sy * (lbl_8053FAC8 * (float)*(unsigned short*)((char*)tex + 4) - lbl_8046A480[p->field_98]);
 	if (room < 8) {
 		fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &v, tex, &rec);
 	}
