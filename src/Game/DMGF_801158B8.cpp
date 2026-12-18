@@ -186,30 +186,6 @@ static inline f32 DMGF_Lerp(f32 t, f32 lo, f32 hi) {
     return t * (hi - lo) + lo;
 }
 
-static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
-    out->set(0.0f, 0.0f, 0.0f);
-    if (v->z <= lbl_8053C6E4) {
-        f32 dx = v->x - *(f32*)(p + 0xc);
-        f32 dy = v->y - *(f32*)(p + 0x10);
-        f32 dx2 = dx * dx;
-        f32 dy2 = dy * dy;
-        f32 d = JMAFastSqrt(dx2 + dy2);
-        if (d <= lbl_8053C6DC) {
-            f32 t = (d - lbl_8053C6DC) * lbl_8053C6E8;
-            if (t > lbl_8053C6D8) {
-                t = lbl_8053C6D8;
-            } else if (t < 0.0f) {
-                t = 0.0f;
-            }
-            f32 m = t * lbl_8053C6F0 + lbl_8053C6EC;
-            out->sub(*(JGeometry::TVec3<f32>*)(p + 0xc), *v);
-            out->z = 0.0f;
-            out->normalize();
-            out->scale((f32)__fsel(d - m, m, d));
-        }
-    }
-}
-
 #pragma gen_fsel on
 extern "C" void fn_80115BC4(const char* p, const JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
