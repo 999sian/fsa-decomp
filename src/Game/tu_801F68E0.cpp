@@ -240,22 +240,27 @@ extern "C" s32 fn_801F7A6C(ActorPool* pool) {
     return n;
 }
 
-#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" s32 fn_801F7AB8(ActorPool* pool, u32 type, s32 exceptId) {
-    s32 n = 0;
-    u8 inactive = 0;
-    s32 count = pool->getNum();
+    u8 inactive;
+    PoolActor* actor;
+    s32 n;
+    PoolActor** cur;
+    n = 0;
+    inactive = 0;
+    cur = (PoolActor**)pool;
+    s32 count = pool->mCount;
     for (s32 i = 0; i < count; i++) {
-        if (pool->get(i) != NULL && pool->get(i)->mActive && type == pool->get(i)->mType &&
-            exceptId != pool->get(i)->mId)
-        {
-            pool->get(i)->mActive = inactive;
+        actor = cur[2];
+        if (actor != NULL && actor->mActive && type == actor->mType && exceptId != actor->mId) {
+            actor->mActive = inactive;
             n++;
         }
+        cur++;
     }
     return n;
 }
-#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 static inline void syncPlayerHandles() {
     fn_802D6A9C();
     for (s32 i = 0; i < 4; i++) {
