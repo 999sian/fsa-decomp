@@ -1109,6 +1109,22 @@ static inline void tu80301_packetChecksum(u8* p,MsgEntry_80301CD0* entries,s32 h
     p[0]=sum;
 }
 
+// Copies the player's next link words into the packet's payload; returns how many it wrote.
+static inline s32 tu80301_packetWords(u8* p,u16* data,s32 i,s32 limit) {
+    s32 n;
+    for(n=0;n<limit;n++) {
+        ((u32*)p)[n+2]=tu80301_swapWord(data[lbl_8053AD0C[i]]|(data[lbl_8053AD0C[i]+1]<<16));
+        lbl_8053AD0C[i]+=2;
+        if(lbl_8053AD0C[i]>=lbl_8053AD14[i]) {
+            lbl_8053AD24[i]=1;
+            lbl_8053AD1C[i]=0;
+            ((Packet_80301CD0*)p)->code=12;
+            n++;
+            break;
+        }
+    }
+    return n;
+}
 extern "C" void fn_8030801C(s32 param_1, s32 i);
 extern "C" void fn_80306A94(void* ctx, int player);
 #pragma opt_common_subs off
