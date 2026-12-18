@@ -2957,88 +2957,89 @@ extern "C" void fn_801EFD34(Actor* __restrict actor, void* texture, const void* 
  * one word, 3 bytes, 3 words. */
 
 #pragma opt_propagation off
-extern "C" void fn_801F02BC(const Actor* a, char* p2, void* p3, const Rec* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7) {
-    if (p4 != 0 && ((u8*)p4)[0x13] == 0) {
+// Draw the actor sprite on the TV and update its GBA sprite with hit-stun flicker and offset.
+extern "C" void fn_801F02BC(const Actor* actor, char* spriteKey, void* frame, const Rec* drawOptions, void* shadowOptions, s32 transformMode, u8 spriteKind, f32 scaleX, f32 scaleY) {
+    if (drawOptions != 0 && ((u8*)drawOptions)[0x13] == 0) {
         return;
     }
-    if ((s32)a->field_04 <= 8) {
-        if (p6 != 0) {
-            f32 v98[3][4];
-            switch (p6) {
+    if ((s32)actor->mRoom <= 8) {
+        if (transformMode != 0) {
+            f32 scaleMatrix[3][4];
+            switch (transformMode) {
             case 2:
-                PSMTXScale(v98, lbl_8053F774, lbl_8053F774, lbl_8053F74C);
+                PSMTXScale(scaleMatrix, lbl_8053F774, lbl_8053F774, lbl_8053F74C);
                 break;
             case 1:
             default:
-                PSMTXScale(v98, lbl_8053F7A0, lbl_8053F7A0, lbl_8053F7A0);
+                PSMTXScale(scaleMatrix, lbl_8053F7A0, lbl_8053F7A0, lbl_8053F7A0);
                 break;
             }
-            if (p4 != 0) {
-                Rec rec;
-                rec.w00 = p4->w00;
-                rec.w04 = p4->w04;
-                rec.w08 = p4->w08;
-                rec.w0c = p4->w0c;
-                rec.w10 = p4->w10;
-                rec.w14 = p4->w14;
-                rec.w18 = *(volatile u32*)&p4->w18;
-                rec.b1c = p4->b1c;
-                rec.b1d = p4->b1d;
-                rec.b1e = p4->b1e;
-                rec.b1f = p4->b1f;
-                rec.b20 = p4->b20;
-                rec.b21 = p4->b21;
-                rec.b22 = p4->b22;
-                rec.b23 = p4->b23;
-                rec.b24 = p4->b24;
-                rec.b25 = p4->b25;
-                rec.b26 = p4->b26;
-                rec.w28 = p4->w28;
-                rec.b2c = p4->b2c;
-                rec.b2d = p4->b2d;
-                rec.b2e = p4->b2e;
-                rec.w30 = p4->w30;
-                rec.w34 = p4->w34;
-                rec.w38 = p4->w38;
-                if (p4->w18 != 0) {
-                    PSMTXConcat((void*)p4->w18, v98, v98);
+            if (drawOptions != 0) {
+                Rec scaledOptions;
+                scaledOptions.w00 = drawOptions->w00;
+                scaledOptions.w04 = drawOptions->w04;
+                scaledOptions.w08 = drawOptions->w08;
+                scaledOptions.w0c = drawOptions->w0c;
+                scaledOptions.w10 = drawOptions->w10;
+                scaledOptions.w14 = drawOptions->w14;
+                scaledOptions.w18 = *(volatile u32*)&drawOptions->w18;
+                scaledOptions.b1c = drawOptions->b1c;
+                scaledOptions.b1d = drawOptions->b1d;
+                scaledOptions.b1e = drawOptions->b1e;
+                scaledOptions.b1f = drawOptions->b1f;
+                scaledOptions.b20 = drawOptions->b20;
+                scaledOptions.b21 = drawOptions->b21;
+                scaledOptions.b22 = drawOptions->b22;
+                scaledOptions.b23 = drawOptions->b23;
+                scaledOptions.b24 = drawOptions->b24;
+                scaledOptions.b25 = drawOptions->b25;
+                scaledOptions.b26 = drawOptions->b26;
+                scaledOptions.w28 = drawOptions->w28;
+                scaledOptions.b2c = drawOptions->b2c;
+                scaledOptions.b2d = drawOptions->b2d;
+                scaledOptions.b2e = drawOptions->b2e;
+                scaledOptions.w30 = drawOptions->w30;
+                scaledOptions.w34 = drawOptions->w34;
+                scaledOptions.w38 = drawOptions->w38;
+                if (drawOptions->w18 != 0) {
+                    PSMTXConcat((void*)drawOptions->w18, scaleMatrix, scaleMatrix);
                 }
-                rec.w18 = (u32)v98;
-                fn_801F06F0((Actor*)a, p2, p3, &rec, p5, f6, f7);
+                scaledOptions.w18 = (u32)scaleMatrix;
+                fn_801F06F0((Actor*)actor, spriteKey, frame, &scaledOptions, shadowOptions, scaleX, scaleY);
             } else {
-                DrawRec rec2;
-                rec2.w18 = v98;
-                fn_801F06F0((Actor*)a, p2, p3, &rec2, p5, f6, f7);
+                DrawRec defaultOptions;
+                defaultOptions.w18 = scaleMatrix;
+                fn_801F06F0((Actor*)actor, spriteKey, frame, &defaultOptions, shadowOptions, scaleX, scaleY);
             }
         } else {
-            fn_801F06F0((Actor*)a, p2, p3, p4, p5, f6, f7);
+            fn_801F06F0((Actor*)actor, spriteKey, frame, drawOptions, shadowOptions, scaleX, scaleY);
         }
     }
-    if ((s32)a->field_04 >= 8) {
-        s32 n = a->field_D8;
-        s32 m;
-        u8 flag = 1;
-        u8 mode = 0;
-        JGeometry::TVec3f v14 = *(JGeometry::TVec3f*)&a->field_0C;
-        if (n > 0) {
-            m = a->field_DC;
-            if (n > m - 0x19 || m < 0x19) {
-                if (n & 2) {
-                    flag = 0;
-                } else if (n & 4) {
-                    v14.x = v14.x + lbl_8053F774;
+    if ((s32)actor->mRoom >= 8) {
+        s32 hitTimer = actor->mHitTimer;
+        s32 hitDuration;
+        u8 visible = 1;
+        u8 gbaMode = 0;
+        JGeometry::TVec3f spritePosition = *(JGeometry::TVec3f*)&actor->mPos;
+        if (hitTimer > 0) {
+            hitDuration = actor->mHitDuration;
+            if (hitTimer > hitDuration - 0x19 || hitDuration < 0x19) {
+                if (hitTimer & 2) {
+                    visible = 0;
+                } else if (hitTimer & 4) {
+                    spritePosition.x = spritePosition.x + lbl_8053F774;
                 } else {
-                    v14.x = v14.x - lbl_8053F774;
+                    spritePosition.x = spritePosition.x - lbl_8053F774;
                 }
             }
-        } else if ((s32)a->field_E0 > 0) {
-            mode = 1;
+        } else if ((s32)actor->field_E0 > 0) {
+            gbaMode = 1;
         }
-        if (flag) {
-            if (p2[0xa] == 0x32) {
-                fn_803075AC(a->field_198, a->field_04, &v14, p3, p6 != 0, 2, -1, p7, mode, 0);
+        if (visible) {
+            if (spriteKey[0xa] == 0x32) {
+                fn_803075AC(actor->field_198, actor->mRoom, &spritePosition, frame, transformMode != 0, 2, -1, spriteKind, gbaMode, 0);
             } else {
-                fn_80307AC8(a->field_198, a->field_04, &v14, p3, p6, mode, -1);
+                fn_80307AC8(actor->field_198, actor->mRoom, &spritePosition, frame, transformMode, gbaMode, -1);
             }
         }
     }
