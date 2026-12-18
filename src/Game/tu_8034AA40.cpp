@@ -14,7 +14,7 @@ extern "C" f32 lbl_80542528;
 extern "C" f32 lbl_8054252C;
 extern "C" f32 lbl_80542530;
 extern "C" f32 lbl_80542534;
-extern "C" s32 lbl_80472158[];
+extern "C" const s32 lbl_80472158[3] = { 10, 5, 1 };
 extern "C" void* lbl_8053AED0;
 extern "C" void* lbl_8053AF80;
 extern "C" void fn_8043D67C(void* snd, s32 a, s32 b, s32 c = 0);
@@ -175,9 +175,9 @@ extern "C" void fn_8034ACF4(u8* self) {
 
 #pragma opt_propagation off
 extern "C" void fn_8034AFE8(u8* p) {
-    char* tbl = lbl_804720E8;
     const char* str;
     s32 id;
+    char* tbl = lbl_804720E8;
     switch (*(s32*)(p + 0x244)) {
     case 0: {
         char* base;
