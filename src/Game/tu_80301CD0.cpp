@@ -1139,6 +1139,19 @@ static inline void tu80301_fillPacket(s32 i) {
     for (; n < limit; n++) ((u32*)PACKET_OF(i))[n + 2] = 0;
 }
 
+// Counts the connected pads and turns the count into an index.
+static inline void tu80301_countPads(u8 (*pads)[0xe0]) {
+    lbl_8053AD08 = 0;
+    for (s32 k = 0; k < 4; k++) {
+        if (pads[k][0xd8] || pads[k][0xd9]) lbl_8053AD08++;
+    }
+    if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
+}
+// A player's pad port.
+struct PadPort_80301CD0 {
+    s32 index;
+    PadPort_80301CD0(s32 player) { index = player; }
+};
 // The message at the head of a player's queue.
 static inline MsgEntry_80301CD0* tu80301_currentMessage(s32 player) {
     return &MSG_QUEUE_OF(player)[lbl_80504A18[player]];
