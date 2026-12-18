@@ -2546,7 +2546,7 @@ PaneState_MoveFromCenter(*(void**)(p+0x78),lbl_80543664,*(f32*)(p+0xbc));
 #pragma opt_common_subs reset
 extern "C" void fn_80402E08(void*, f32, f32);
 #pragma opt_common_subs on
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" void fn_803EBAA8(u8* p) {
     Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
     u8* base = (u8*)lbl_80477970;
