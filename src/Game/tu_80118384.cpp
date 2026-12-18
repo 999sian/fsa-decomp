@@ -78,52 +78,7 @@ extern "C" void fn_80118384(u8* self)
     self[0] = 0;
 }
 
-// Full-screen fade, drawn with mPicture (fn_801194C4) and stepped by fn_80119628.
-class ScreenFade {
-public:
-    ScreenFade()
-        : m_00(0), m_01(0), m_02(0), m_08(0), m_0c(0), m_10(0), mAlpha(0.0f), mAlphaStep(0.0f), m_1c(0), m_20(0),
-          m_24(0), m_28(0), mPicture(0) {}
-    ~ScreenFade() {
-        if (mPicture != 0) {
-            delete mPicture;
-        }
-        mPicture = 0;
-    }
-
-    static ScreenFade* getInstance();
-
-    void reset() {
-        m_00 = 0;
-        m_01 = 0;
-        m_02 = 0;
-        m_04 = 0;
-        m_08 = 0;
-        m_0c = 0;
-        mAlpha = 0.0f;
-        mAlphaStep = 0.0f;
-        m_1c = 0;
-        m_20 = 0;
-        m_24 = 0;
-        m_28 = 0;
-        m_10 = 0;
-    }
-
-    /* 0x00 */ u8 m_00;
-    /* 0x01 */ u8 m_01;
-    /* 0x02 */ u8 m_02;
-    /* 0x04 */ s32 m_04;
-    /* 0x08 */ s32 m_08;
-    /* 0x0c */ s32 m_0c;
-    /* 0x10 */ s32 m_10;
-    /* 0x14 */ f32 mAlpha;
-    /* 0x18 */ f32 mAlphaStep;
-    /* 0x1c */ s32 m_1c;
-    /* 0x20 */ s32 m_20;
-    /* 0x24 */ s32 m_24;
-    /* 0x28 */ s32 m_28;
-    /* 0x2c */ J2DPicture* mPicture;
-};
+#include "Game/ScreenFade.h"
 
 ScreenFade* ScreenFade::getInstance() {
     static ScreenFade sInstance;
@@ -133,13 +88,13 @@ ScreenFade* ScreenFade::getInstance() {
 extern "C" void fn_801183BC(u8* self)
 {
     self[1] = 0;
-    ScreenFade::getInstance()->m_01 = 0;
+    ScreenFade::getInstance()->mPaused = 0;
 }
 
 extern "C" void fn_80118454(u8* self)
 {
     self[1] = 1;
-    ScreenFade::getInstance()->m_01 = 1;
+    ScreenFade::getInstance()->mPaused = 1;
 }
 
 extern "C" BOOL fn_801184F0(u8* self, u8 arg)
