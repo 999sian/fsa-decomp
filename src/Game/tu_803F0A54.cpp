@@ -382,7 +382,6 @@ extern const char* lbl_804B0EE8[];
 extern const s16 lbl_80543710[4];
 extern const f32 lbl_80543754;
 extern const f32 lbl_80543758;
-#define MENU_CURSOR_803F
 static inline void MenuCursorAt803F(u8* p, s32 i, u8* q, const u64* a, const u64* b, const u64* c) {
     if (i <= *(s32*)(p + 0x1ac) + 1) {
         if (*(s32*)(q + 0x1b0) < 3) {
