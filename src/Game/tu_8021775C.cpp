@@ -218,7 +218,7 @@ static inline u8* spawnAtOwner(const u8* p, u16 id) {
     return (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), pos, id, 1, lbl_8053FC38, 1, 0, 0, 1);
 }
 
-#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" void fn_80217DE8(const u8* p) {
     u8* sub = *(u8* const*)(p + 0x18) + 0xc;
     u8* r = (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), sub, 0x231, 1, lbl_8053FC38, 1, 0, 0, 1);
@@ -241,7 +241,7 @@ extern "C" void fn_80217DE8(const u8* p) {
         *(f32*)(r2 + 0xb4) = y;
     }
 }
-#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s32);
 extern u16 lbl_8046A5A0[];
 extern const f32 lbl_8053FC38;
