@@ -2820,10 +2820,14 @@ static const f64 __THPAANScaleFactor[8] = {
     1.0f, 1.387039845f, 1.306562965f, 1.175875602f, 1.0f, 0.785694958f, 0.541196100f, 0.275899379f,
 };
 
+// __THPReadQuantizationTable in the Dolphin SDK: reads a JPEG DQT segment. Its tables are stored in
+// zigzag order with 8-bit entries; each is put in natural order and multiplied by the scale factors of
+// the AAN inverse DCT, so that the decoder dequantizes and prescales at once. Always returns 0 (no error).
 extern "C" u8 fn_8042D3E4() {
     u16 length, id, i, row, col;
     f32 q_temp[64];
 
+    // big-endian segment length, which counts its own two bytes
     length = (u16)((__THPInfo->file)[0] << 8 | (__THPInfo->file)[1]);
     __THPInfo->file += 2;
     length -= 2;
@@ -2843,7 +2847,7 @@ extern "C" u8 fn_8042D3E4() {
             }
         }
 
-        length -= 65;
+        length -= 65; // the table's id and its 64 entries
         if (!length) {
             break;
         }
