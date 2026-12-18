@@ -423,21 +423,16 @@ extern "C" void fn_803DD764(void* self_) {
 extern "C" void fn_803DD8E8(void* self_)
 {
     u8* self = (u8*)self_;
-    f32 field;
-    f32 inc;
-    f32 threshold;
-    f32 t;
-    threshold = *(volatile const f32*)&lbl_80543610;
-    field = *(f32*)(self + 0x78);
-    inc = lbl_8054360C;
-    t = field + inc;
-    *(f32*)(self + 0x78) = t;
-    if (!(*(f32*)(self + 0x78) >= threshold)) return;
-    *(f32*)(self + 0x78) = threshold;
-    *(f32*)(self + 0x7c) = lbl_80543604;
-    s32 v = *(s16*)(self + 0x9a) + 1;
-    *(s16*)(self + 0x9a) = v;
-    if ((s16)v > 100) *(int*)(self + 0x84) = 7;
+    *(f32*)(self + 0x78) += 10.0f;
+    if (*(f32*)(self + 0x78) >= 255.0f) {
+        *(f32*)(self + 0x78) = 255.0f;
+        *(f32*)(self + 0x7c) = 0.0f;
+        s32 v = *(s16*)(self + 0x9a) + 1;
+        *(s16*)(self + 0x9a) = v;
+        if ((s16)v > 100) {
+            *(int*)(self + 0x84) = 7;
+        }
+    }
 }
 
 #pragma opt_propagation off
