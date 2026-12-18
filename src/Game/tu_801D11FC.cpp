@@ -121,13 +121,11 @@ static inline f32 angleDistance(s16 a, s16 b) {
     return lbl_8053F01C * distance;
 }
 
-static inline f32 angleToDegree(f32 angle) { return lbl_8053F01C * angle; }
-
-// True if a is closer to target than b.
-static inline bool isNearerAngle(s16 target, s16 a, s16 b) {
-    f32 distA = __fabsf((f32)(s16)(target - a));
-    f32 distB = __fabsf((f32)(s16)(target - b));
-    return angleToDegree(distA) < angleToDegree(distB);
+// Unsigned difference between two angles, as a fraction of half a turn.
+static inline f32 angleGap(s16 a, s16 b) {
+    s16 diff = a - b;
+    f32 gap = __fabsf((f32)diff);
+    return 0.000030517578125f * gap;
 }
 
 #pragma opt_propagation off
@@ -138,9 +136,10 @@ extern "C" void fn_801D11FC(u8* this_)
     s16 target = dirToAngle(*(JGeometry::TVec2<f32>*)(this_ + 0x264));
     s16 cur = *(s16*)(this_ + 0x33c);
     plus = cur + 0x5b0;
-    f32 plusDist = angleDistance(target, plus);
+    f32 plusDist = __fabsf((f32)(s16)(target - plus));
     minus = cur - 0x5b0;
-    if (plusDist < angleDistance(target, minus)) {
+    f32 minusDist = __fabsf((f32)(s16)(target - minus));
+    if (0.000030517578125f * plusDist < 0.000030517578125f * minusDist) {
         *(s16*)(this_ + 0x33c) = plus;
     } else {
         *(s16*)(this_ + 0x33c) = minus;
