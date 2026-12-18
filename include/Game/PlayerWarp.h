@@ -8,9 +8,9 @@ enum PlayerWarpOffset {
     WARP_POSITION_X = 0x8,
     WARP_POSITION_Y = 0xc,
     WARP_POSITION_Z = 0x10,
-    WARP_FOCUS_X = 0x2f4,
-    WARP_FOCUS_Y = 0x2f8,
-    WARP_FOCUS_Z = 0x2fc,
+    WARP_CARRY_POSITION_X = 0x2f4, // where a carried actor is held
+    WARP_CARRY_POSITION_Y = 0x2f8,
+    WARP_CARRY_POSITION_Z = 0x2fc,
     WARP_ROOM = 0x3b4,
     WARP_FRAMES = 0x3fc,
     WARP_ANIMATION_PHASE = 0x3fd,
