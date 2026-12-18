@@ -436,56 +436,57 @@ extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3) {
 }
 
 #pragma optimization_level 3
-extern "C" void fn_80162208(char* p) {
-    TlwpDrawParam param;
-    f32 m[3][4];
-    m[0][3] = lbl_8053D6C0;
-    m[1][3] = lbl_8053D6C0;
-    m[2][3] = lbl_8053D6C0;
-    if (*(s32*)(p + 0x268) != 1) {
-        if (*(s32*)(p + 0x268) == 2) {
-            param.color = 3;
-            param.palette = 1;
-            fn_801F02BC(p, lbl_80466274, *(s32*)(p + 0x258) + 0x1b1, &param, 0, 0, 0, lbl_8053D6C4, lbl_8053D6C4);
+// Draws the Poe sprite or its textured ghost with the current flash and rotation.
+extern "C" void fn_80162208(BpohActor* ghost) {
+    TlwpDrawParam drawParam;
+    f32 rotationMtx[3][4];
+    rotationMtx[0][3] = lbl_8053D6C0;
+    rotationMtx[1][3] = lbl_8053D6C0;
+    rotationMtx[2][3] = lbl_8053D6C0;
+    if (ghost->mType != 1) {
+        if (ghost->mType == 2) {
+            drawParam.color = 3;
+            drawParam.palette = 1;
+            fn_801F02BC(ghost, lbl_80466274, ghost->mColorIdx + 0x1b1, &drawParam, 0, 0, 0, lbl_8053D6C4, lbl_8053D6C4);
         } else {
-            param.palette = 1;
-            if (*(s32*)(p + 0x258) >= 3) param.color = 2;
-            else *(s8*)&param.color = -1;
-            if (*(s32*)(p + 0x188) == 0) {
-                s32 remaining = *(s32*)(p + 0xd8);
+            drawParam.palette = 1;
+            if (ghost->mColorIdx >= 3) drawParam.color = 2;
+            else *(s8*)&drawParam.color = -1;
+            if (ghost->mField188 == 0) {
+                s32 remaining = *(s32*)((char*)ghost + 0xd8);
                 if (remaining > 0) {
-                    s32 total = *(s32*)(p + 0xdc);
-                    s32 start = total - 25;
-                    if (remaining > start || total < 25) {
-                        s32 alpha;
-                        if (total < 25) alpha = remaining * 255 / total;
-                        else alpha = (remaining - start) * 255 / 25;
-                        if (*(s32*)(p + 0xf8) == 2) {
-                            alpha = (s32)((f32)alpha - lbl_8053D6E0 * *(f32*)(p + 0x14));
-                            alpha = alpha <= 0 ? 0 : alpha;
+                    s32 total = *(s32*)((char*)ghost + 0xdc);
+                    s32 flashStart = total - 25;
+                    if (remaining > flashStart || total < 25) {
+                        s32 flashIntensity;
+                        if (total < 25) flashIntensity = remaining * 255 / total;
+                        else flashIntensity = (remaining - flashStart) * 255 / 25;
+                        if (*(s32*)((char*)ghost + 0xf8) == 2) {
+                            flashIntensity = (s32)((f32)flashIntensity - lbl_8053D6E0 * *(f32*)((char*)ghost + 0x14));
+                            flashIntensity = flashIntensity <= 0 ? 0 : flashIntensity;
                         }
-                        u8* color = (u8*)&param.key.b;
-                        if (*(s32*)(p + 0xfc) == 5) {
-                            color[0] += alpha;
-                            color[1] += alpha >> 1;
+                        u8* color = (u8*)&drawParam.key.b;
+                        if (*(s32*)((char*)ghost + 0xfc) == 5) {
+                            color[0] += flashIntensity;
+                            color[1] += flashIntensity >> 1;
                         } else {
-                            color[0] += alpha;
-                            color[1] += alpha;
-                            color[2] += alpha;
+                            color[0] += flashIntensity;
+                            color[1] += flashIntensity;
+                            color[2] += flashIntensity;
                         }
                     }
                 }
             }
-            if (*(s32*)(p + 0x188) > 0) {
-                ((u8*)&param.key.b)[0] = 200;
-                ((u8*)&param.key.b)[1] = 65;
+            if (ghost->mField188 > 0) {
+                ((u8*)&drawParam.key.b)[0] = 200;
+                ((u8*)&drawParam.key.b)[1] = 65;
             }
-            f32 angle = (f32)*(u16*)(p + 0x290) / lbl_8053D6E4;
-            f32 scale = *(f32*)(p + 0x27c);
-            bpohRotMtx(m, lbl_8053D6C0, angle, lbl_8053D6C0, scale);
-            param.f2d = 1;
-            param.c = m;
-            fn_801618D0(p, (f32*)(p + 0xc), (u8*)&param);
+            f32 angle = (f32)ghost->mAngle / lbl_8053D6E4;
+            f32 scale = ghost->mScale;
+            bpohRotMtx(rotationMtx, lbl_8053D6C0, angle, lbl_8053D6C0, scale);
+            drawParam.f2d = 1;
+            drawParam.c = rotationMtx;
+            fn_801618D0((char*)ghost, (f32*)&ghost->mPos, (u8*)&drawParam);
         }
     }
 }
