@@ -97,10 +97,28 @@ extern "C" void fn_80373434(u8* this_) {
     }
 }
 
+/* 'PSWB': a wide switch that all four players have to pull at once ("4hippari_switch" in its textures). They
+ * grab it, or each other in a chain, and pull the same way. */
+struct PswbActor : Actor {
+    /* 0x230 */ JGeometry::TVec3<f32> mStandPos; /* 16 below the switch, where it was when the pull began */
+    /* 0x23C */ s32 mFrame;                      /* 0-4, the further it's pulled; picks the texture */
+    /* 0x240 */ u8 mPulledOut;                   /* 1 once pulled all the way; it never slides back */
+    /* 0x244 */ f32 mPull;                       /* how far it's pulled, 0 to 14 */
+    /* 0x248 */ s32 mPoseTimer;                  /* frames left of this step of the players' poses */
+    /* 0x24C */ s32 mPoseState;                  /* -1 none, 0 waiting to take the players' control, 4 posing them */
+    /* 0x250 */ s32 mPoseStep;                   /* 0-13, see fn_80373198 */
+    /* 0x254 */ u8 mActivated;                   /* 1 once the poses have been started */
+};
+
+/* First player grabbing the actor `handle`, with the point 16 units in front of them in the box; -1 none. */
 extern "C" s32 fn_80239470(f32* box, s32 room, s32 handle);
+/* How many players are pulling the actor `handle`, or 0 if they don't all face the same way. */
 extern "C" s32 fn_80238A68(s32 handle);
+/* Gives every player the box as one of the areas actor `handle` takes up. */
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
+/* Plays a sound effect at an actor. */
 extern "C" void fn_801F0E34(Actor* this_, s32 id, s32 arg);
+/* How far down the box is moved for each mFrame: 0, 0, 5, 8, 11. */
 extern "C" f32 lbl_80474F98[];
 #pragma opt_lifetimes off
 extern "C" void fn_803734B4(Actor* this_) {
