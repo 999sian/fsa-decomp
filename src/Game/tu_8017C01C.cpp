@@ -1261,19 +1261,40 @@ extern "C" u32 fn_8017EB1C(f32 value) {
 }
 
 #pragma opt_propagation off
-extern "C" u8 fn_8017EB44(const f32* pos) {
-    s32 ret = 0;
-    char* p = *(char**)((char*)lbl_8053AB10 + 0x24);
+static inline u8 requestPosition(char* p, const f32* pos) {
+    u8 done = 0;
     if (*(u8*)(p + 0x7f5) == 0) {
-        *(u8*)(p + 0x7f4) = ret + 1;
+        *(u8*)(p + 0x7f4) = 1;
         *(u32*)(p + 0x7f8) = 4;
         *(f32*)(p + 0x7fc) = pos[0];
         *(f32*)(p + 0x800) = pos[1];
         *(f32*)(p + 0x804) = pos[2];
-        *(u8*)(p + 0x7f6) = ret;
-        ret = ret + 1;
+        *(u8*)(p + 0x7f6) = 0;
+        done = 1;
     }
-    return ret;
+    return done;
+}
+
+extern "C" u8 fn_8017EB44(const f32* pos) {
+    char* base;
+    s32 done;
+    s32 one;
+    char* p;
+    base = (char*)lbl_8053AB10;
+    done = 0;
+    p = *(char**)(base + 0x24);
+    if (*(u8*)(p + 0x7f5) == 0) {
+        one = 1;
+        *(u8*)(p + 0x7f4) = one;
+        *(u32*)(p + 0x7f8) = 4;
+        *(f32*)(p + 0x7fc) = pos[0];
+        *(f32*)(p + 0x800) = pos[1];
+        *(f32*)(p + 0x804) = pos[2];
+        *(u8*)(p + 0x7f6) = done;
+        do {} while (0);
+        done = one;
+    }
+    return done;
 }
 extern "C" u32 fn_8017EB94(f32* param_1) {
     JGeometry::TVec3<f32> v1;
