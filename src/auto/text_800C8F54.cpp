@@ -701,10 +701,10 @@ extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial*
     nTexNo=nTev>8?8:nTev;
     if (init[3]!=0xff) nTex=((u8*)self->unk_0C[6])[init[3]];
     else nTex=0;
-    indFlag=(flags>>24)&1;
     peFlag=flags&0x30000000;
     colorFlag=flags&0xc0000000;
     texFlag=nTex>4?0:flags&0x0c000000;
+    indFlag=(flags & 0x01000000)>>24;
     if (!material) {
         material=(J3DMaterial*)operator new(0x4c);
         if (material) {
@@ -758,7 +758,7 @@ extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial*
     for(stageIndex=0;(u8)stageIndex<nTev;stageIndex++) {
         entry=data+idx[remap]*0x14c;
         ((void (*)(void*, const J3DMaterialFactory*, int, int))fn_800CB460)(stage,self,idx,(u8)stageIndex);
-        no=(u8)stageIndex;
+        no=stageIndex & 0xff;
         stageCopy[0]=stage[0];stageCopy[1]=stage[1];
         ((J3DTevBlock*)*(void**)((u8*)material + 0x2c))->v40(no, stageCopy);
         swap=(u16*)(entry+0x104+no*2);
@@ -1119,38 +1119,46 @@ extern "C" J3DMaterial* fn_800CA7F0(const J3DMaterialFactory* self, J3DMaterial*
     u8* data;
     int idx = index;
     if (material == NULL) {
-        material = new J3DLockedMaterial;
+        material = (J3DMaterial*)operator new(0x4c);
+        if (material != NULL) {
+            *(void**)material = __vt__11J3DMaterial;
+            *(volatile u32*)((u8*)material + 0x40) = 0x3CF3CF00;
+            *(volatile u32*)((u8*)material + 0x44) = 0x00F3CF3C;
+            material->initialize();
+            *(void**)material = __vt__17J3DLockedMaterial;
+            ((J3DLockedMaterial*)material)->initialize();
+        }
         void** blk = (void**)operator new(4);
         if (blk != NULL) {
             *blk = __vt__13J3DColorBlock;
             *blk = lbl_8049ABFC;
         }
-        *(void***)((u8*)material + 0x24) = blk;
+            *(void***)((u8*)material + 0x24) = blk;
         void** tex = (void**)operator new(4);
         if (tex != NULL) {
             *tex = __vt__14J3DTexGenBlock;
             *tex = lbl_8049AB90;
         }
-        *(void***)((u8*)material + 0x28) = tex;
+            *(void***)((u8*)material + 0x28) = tex;
         void** tev = (void**)operator new(8);
         if (tev != NULL) {
             *tev = __vt__11J3DTevBlock;
             *tev = lbl_8049AAB4;
             fn_800D36E0(tev);
         }
-        *(void***)((u8*)material + 0x2c) = tev;
+            *(void***)((u8*)material + 0x2c) = tev;
         void** ind = (void**)operator new(4);
         if (ind != NULL) {
             *ind = __vt__11J3DIndBlock;
             *ind = __vt__15J3DIndBlockNull;
         }
-        *(void***)((u8*)material + 0x30) = ind;
+            *(void***)((u8*)material + 0x30) = ind;
         void** pe = (void**)operator new(4);
         if (pe != NULL) {
             *pe = __vt__10J3DPEBlock;
             *pe = lbl_8049AA38;
         }
-        *(void***)((u8*)material + 0x34) = pe;
+            *(void***)((u8*)material + 0x34) = pe;
         const u8* __restrict modes = self->mPEModes;
         *(u16*)((u8*)material + 0x14) = idx;
         *(u32*)((u8*)material + 0x10) = modes[idx];
@@ -1502,8 +1510,9 @@ extern "C" u8 fn_800CB428(u8* p, s32 idx) {
 }
 
 extern "C" void fn_800CB460(void* out, u8* p, s32 idx, s32 b) {
-    u8* data = (u8*)&((J3DMaterialInitData*)*(void**)(p + 4))[(*(u16**)(p + 8))[idx]] + 0xe4;
-    u16 v = *(u16*)(data + b * 2);
+    int index = (int)(unsigned short) (*(u16**)(p + 8))[idx];
+    u8* data = (u8*)&(*(J3DMaterialInitData**)(p + 4))[index] + 0xe4;
+    u16 v = *(u16*)(data + ((u32)b << 1));
     if (v != 0xffff) {
         fn_800CB4C0(out, *(u8**)(p + 0x50) + v * 0x14);
         return;
@@ -1591,10 +1600,19 @@ struct J3DIndTexCoordScale : J3DIndTexCoordScaleInfo {
     J3DIndTexCoordScale(const J3DIndTexCoordScaleInfo& info) { *(J3DIndTexCoordScaleInfo*)this = info; }
     ~J3DIndTexCoordScale() {}
 };
+struct J3DIndInitData {
+    u8 mEnabled;                                     // _00
+    u8 mIndTexStageNum;                              // _01
+    u32 mIndTexOrderInfo[4];                         // _04
+    J3DIndTexMtxInfo mIndTexMtxInfo[3];              // _14
+    J3DIndTexCoordScaleInfo mIndTexCoordScaleInfo[4]; // _68
+    u8 mIndTevStageInfo[16][0xc];                    // _78
+};
 #pragma opt_lifetimes on
 extern "C" J3DIndTexCoordScale fn_800CB884(u8* p, s32 idx, s32 no) {
+    s32 offset = idx * 0x138;
     J3DIndTexCoordScale dflt;
-    u8* data = *(u8**)(p + 0xc) + idx * 0x138;
+    u8* data = *(u8**)(p + 0xc) + offset;
     if (data[0] == 1) {
         return J3DIndTexCoordScale(*(J3DIndTexCoordScaleInfo*)(data + no * 4 + 0x68));
     }
