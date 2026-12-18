@@ -594,63 +594,64 @@ static inline s32 FindActivePlayerSlot(s32 slot) {
     return -1;
 }
 
-extern "C" void fn_80122148(u8* self) {
-    if (CompanionPlayerIndex(self) < 0) {
+// Follow the assigned player and refresh the companion's facing animation.
+extern "C" void fn_80122148(u8* companion) {
+    if (CompanionPlayerIndex(companion) < 0) {
         return;
     }
-    if (PlayerIsHidden(CompanionPlayerIndex(self)) || !fn_8023BCD4(CompanionPlayerIndex(self))) {
-        self[0x11d] = 0;
+    if (PlayerIsHidden(CompanionPlayerIndex(companion)) || !fn_8023BCD4(CompanionPlayerIndex(companion))) {
+        companion[0x11d] = 0;
     } else {
-        self[0x11d] = 1;
+        companion[0x11d] = 1;
     }
-    self[0x331] = 0;
-    GameLowVec pos = *GetPlayerPosition(CompanionPlayerIndex(self));
-    s32 k = FindActivePlayerSlot(CompanionPlayerIndex(self));
-    if (k >= 0 && k != CompanionPlayerIndex(self)) {
-        pos.z = GetPlayerPosition(k)->z;
+    companion[0x331] = 0;
+    GameLowVec targetPosition = *GetPlayerPosition(CompanionPlayerIndex(companion));
+    s32 activeSlot = FindActivePlayerSlot(CompanionPlayerIndex(companion));
+    if (activeSlot >= 0 && activeSlot != CompanionPlayerIndex(companion)) {
+        targetPosition.z = GetPlayerPosition(activeSlot)->z;
     }
-    *(s32*)(self + 0x98) = fn_80230CFC(CompanionPlayerIndex(self));
-    switch (*(s32*)(self + 0x98)) {
+    *(s32*)(companion + 0x98) = fn_80230CFC(CompanionPlayerIndex(companion));
+    switch (*(s32*)(companion + 0x98)) {
     case 0:
-        pos.x -= lbl_8053C9BC;
+        targetPosition.x -= lbl_8053C9BC;
         break;
     case 1:
-        pos.x += lbl_8053C9BC;
+        targetPosition.x += lbl_8053C9BC;
         break;
     case 2:
-        pos.y -= lbl_8053C9BC;
+        targetPosition.y -= lbl_8053C9BC;
         break;
     case 3:
-        pos.y += lbl_8053C9BC;
+        targetPosition.y += lbl_8053C9BC;
         break;
     }
-    *(f32*)(self + 0x37c) = lbl_8053C9C4;
-    if (fn_8023DE58(CompanionPlayerIndex(self)) == fn_8023E10C(CompanionPlayerIndex(self))) {
-        *(f32*)(self + 0xc) = pos.x;
-        *(f32*)(self + 0x10) = pos.y;
-        *(f32*)(self + 0x14) = pos.z;
+    *(f32*)(companion + 0x37c) = lbl_8053C9C4;
+    if (fn_8023DE58(CompanionPlayerIndex(companion)) == fn_8023E10C(CompanionPlayerIndex(companion))) {
+        *(f32*)(companion + 0xc) = targetPosition.x;
+        *(f32*)(companion + 0x10) = targetPosition.y;
+        *(f32*)(companion + 0x14) = targetPosition.z;
     } else {
-        fn_801CD950((f32*)(self + 0xc), pos.x, 2.0f);
-        fn_801CD950((f32*)(self + 0x10), pos.y, 2.0f);
+        fn_801CD950((f32*)(companion + 0xc), targetPosition.x, 2.0f);
+        fn_801CD950((f32*)(companion + 0x10), targetPosition.y, 2.0f);
     }
-    s32 n = fn_80230CFC(CompanionPlayerIndex(self));
-    if (n < 0) {
+    s32 facing = fn_80230CFC(CompanionPlayerIndex(companion));
+    if (facing < 0) {
         return;
     }
-    *(s32*)(self + 0x374) += 1;
-    if (*(s32*)(self + 0x374) >= 10) {
-        *(s32*)(self + 0x374) = 10;
+    *(s32*)(companion + 0x374) += 1;
+    if (*(s32*)(companion + 0x374) >= 10) {
+        *(s32*)(companion + 0x374) = 10;
     }
-    if (*(s32*)(self + 0x374) < 10) {
+    if (*(s32*)(companion + 0x374) < 10) {
         return;
     }
-    *(s32*)(self + 0x374) = 0;
-    *(s32*)(self + 0x98) = n;
-    if (n == *(s32*)(self + 0x238)) {
+    *(s32*)(companion + 0x374) = 0;
+    *(s32*)(companion + 0x98) = facing;
+    if (facing == *(s32*)(companion + 0x238)) {
         return;
     }
-    fn_801D22DC(self + 0x230, n, 2, 0);
-    fn_801D1F14(self + 0x230, lbl_8053C9B4);
+    fn_801D22DC(companion + 0x230, facing, 2, 0);
+    fn_801D1F14(companion + 0x230, lbl_8053C9B4);
 }
 
 extern "C" void fn_80122548(u8* self) {
