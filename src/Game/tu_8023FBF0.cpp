@@ -2874,19 +2874,17 @@ static inline void resetGuardedTrail486(char* p) {
         else resetTrail(p);
     }
 }
-static inline void resetTrailThreshold486(char* const p,f32 zero) {
-    PlayerTrail* t=(PlayerTrail*)p;
-    for(int i=0;i<0x31;i++) {
-        t->pos[i].x=t->x;t->pos[i].y=t->y;t->pos[i].z=t->z;
-        if(t->z>zero)t->onGround[i]=1;
-        else t->onGround[i]=0;
-    }
-}
-static inline void resetPlayerTrail486(PlayerTrail* t) {
-    for(int i=0;i<0x31;i++) {
-        t->pos[i].x=t->x;t->pos[i].y=t->y;t->pos[i].z=t->z;
-        if(t->z>lbl_80540034)t->onGround[i]=1;
-        else t->onGround[i]=0;
+static inline void resetWholeTrail(char* p) {
+    PlayerTrail* t = (PlayerTrail*)p;
+    for (int i = 0; i < 0x31; i++) {
+        t->pos[i].x = t->x;
+        t->pos[i].y = t->y;
+        t->pos[i].z = t->z;
+        if (t->z > 0.0f) {
+            t->onGround[i] = 1;
+        } else {
+            t->onGround[i] = 0;
+        }
     }
 }
 void fn_80248604(char* p) {
