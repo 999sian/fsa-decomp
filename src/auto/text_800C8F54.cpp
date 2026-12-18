@@ -563,7 +563,17 @@ struct TevColorWords {
     u32 mWords[2];
 };
 extern "C" TevColorWords fn_800CB360(const J3DMaterialFactory* self, int idx, int no);
-extern "C" void fn_800CB460(void* out, u8* p, s32 idx, s32 b);
+struct J3DTevStageInfo {
+    u8 _00[0x14];
+};
+extern "C" void* fn_800CB4C0(void* out, u8* e);
+struct J3DTevStage {
+    J3DTevStage();
+    J3DTevStage(const J3DTevStageInfo& info) { fn_800CB4C0(this, (u8*)&info); }
+
+    u8 _00[8];
+};
+extern "C" J3DTevStage fn_800CB460(const J3DMaterialFactory* self, int idx, int stage);
 extern "C" u8 fn_800CB5BC(u8* p, s32 idx);
 extern "C" J3DIndTexMtx fn_800CB628(u8* p, s32 idx, s32 b);
 extern "C" void fn_800CB5E4(u32* out, u8* p, s32 idx, s32 stage);
