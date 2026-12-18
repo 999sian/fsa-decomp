@@ -66,10 +66,10 @@ struct RnbwActor : public Actor {
 inline void releaseHandle(void*& h) { fn_801EE434(h); h = 0; }
 
 static inline void rnbwReleaseEffects(RnbwActor* actor) {
-    s32 i = 0;
-    void** p = (void**)actor;
-    void* none = 0;
-    for (; i < RNBW_EFFECT_COUNT; i++, p++) {
+    void** p;
+    s32 i;
+    void* none;
+    for (i = 0, p = (void**)actor, none = 0; i < RNBW_EFFECT_COUNT; i++, p++) {
         fn_801EE434(p[0x8f]);
         p[0x8f] = none;
     }
@@ -281,23 +281,16 @@ extern "C" void fn_8012A008(void* this_) {
     *(f32*)((char*)this_ + 0x88) = *(f32*)((char*)this_ + 0x68);
     *(f32*)((char*)this_ + 0x8c) = *(f32*)((char*)this_ + 0x6c);
 }
-#pragma optimization_level 3
-extern "C" void* fn_8012A2E0(void* this_, s16 freeFlag) {
-    void* self = this_;
-    s16 flag = freeFlag;
-    if (self != 0) {
-        *(void**)self = lbl_8049E610;
-        int index = 0;
-        void** p = (void**)this_;
-        do {
-            releaseHandle(p[0x8f]);
-            index++;
-            p++;
-        } while (index < 5);
-        __dt__5ActorFv(self, 0);
-        if (flag > 0) __dl__FPv(self);
-    }
-    return self;
-}
 #pragma optimization_level 4
+extern "C" void* fn_8012A2E0(RnbwActor* p, s16 flag) {
+    if (p != 0) {
+        *(void**)p = lbl_8049E610;
+        rnbwReleaseEffects(p);
+        __dt__5ActorFv(p, 0);
+        if (flag > 0) {
+            __dl__FPv(p);
+        }
+    }
+    return p;
+}
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
