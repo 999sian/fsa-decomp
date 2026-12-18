@@ -818,147 +818,148 @@ extern const f32 lbl_80541914;
 extern const f32 lbl_80541918;
 extern const f32 lbl_8054191C;
 #pragma opt_propagation off
-extern "C" void fn_80319B4C(Actor* this_)
+// Configures the actor from its spawn parameters, including its bounds and optional companion NPC.
+extern "C" void fn_80319B4C(Actor* actor)
 {
-    u8* self = (u8*)this_;
-    JGeometry::TVec3f vec;
-    s32 idx;
-    u8* p;
-    int c;
-    u32 state;
+    u8* actorBytes = (u8*)actor;
+    JGeometry::TVec3f npcSpawnPos;
+    s32 npcHandle;
+    u8* npcBytes;
+    int actorCondition;
+    u32 requiredCondition;
 
-    *(s32*)(self + 0x230) = 0;
-    *(s32*)(self + 0x234) = -1;
-    *(s32*)(self + 0x244) = (*(u32*)(self + 0x90) & 0xfff) + 299;
-    *(s32*)(self + 0x258) = -1;
-    *(s32*)(self + 0x25c) = 0;
-    *(s32*)(self + 0x260) = 0;
-    *(s32*)(self + 0x264) = 2;
-    *(s32*)(self + 0x268) = 0;
+    *(s32*)(actorBytes + 0x230) = 0;
+    *(s32*)(actorBytes + 0x234) = -1;
+    *(s32*)(actorBytes + 0x244) = (*(u32*)(actorBytes + 0x90) & 0xfff) + 299;
+    *(s32*)(actorBytes + 0x258) = -1;
+    *(s32*)(actorBytes + 0x25c) = 0;
+    *(s32*)(actorBytes + 0x260) = 0;
+    *(s32*)(actorBytes + 0x264) = 2;
+    *(s32*)(actorBytes + 0x268) = 0;
 
-    switch ((*(u32*)(self + 0x90) >> 16) & 0xf) {
+    switch ((*(u32*)(actorBytes + 0x90) >> 16) & 0xf) {
     case 0:
-        *(s32*)(self + 0x238) = 0;
-        *(s32*)(self + 0x23c) = 0;
-        *(s32*)(self + 0x26c) = 0;
+        *(s32*)(actorBytes + 0x238) = 0;
+        *(s32*)(actorBytes + 0x23c) = 0;
+        *(s32*)(actorBytes + 0x26c) = 0;
         break;
     case 1:
-        *(s32*)(self + 0x238) = 1;
-        *(s32*)(self + 0x23c) = 2;
-        *(s32*)(self + 0x26c) = 0x2f;
+        *(s32*)(actorBytes + 0x238) = 1;
+        *(s32*)(actorBytes + 0x23c) = 2;
+        *(s32*)(actorBytes + 0x26c) = 0x2f;
         break;
     case 2:
-        *(s32*)(self + 0x238) = 1;
-        *(s32*)(self + 0x23c) = 1;
-        *(s32*)(self + 0x26c) = 0xc3;
+        *(s32*)(actorBytes + 0x238) = 1;
+        *(s32*)(actorBytes + 0x23c) = 1;
+        *(s32*)(actorBytes + 0x26c) = 0xc3;
         break;
     case 3:
-        *(s32*)(self + 0x238) = 2;
-        *(s32*)(self + 0x23c) = 1;
-        *(s32*)(self + 0x26c) = 0x12e;
+        *(s32*)(actorBytes + 0x238) = 2;
+        *(s32*)(actorBytes + 0x23c) = 1;
+        *(s32*)(actorBytes + 0x26c) = 0x12e;
         if (fn_802D7F40(fn_802D6A9C(), 2) == 1) {
-            *(u8*)(self + 0x11c) = 0;
+            *(u8*)(actorBytes + 0x11c) = 0;
         }
         break;
     case 4:
-        *(s32*)(self + 0x238) = 3;
-        *(s32*)(self + 0x23c) = 1;
-        *(s32*)(self + 0x26c) = 0x130;
+        *(s32*)(actorBytes + 0x238) = 3;
+        *(s32*)(actorBytes + 0x23c) = 1;
+        *(s32*)(actorBytes + 0x26c) = 0x130;
         break;
     case 5:
-        *(s32*)(self + 0x238) = 4;
-        *(s32*)(self + 0x23c) = 3;
-        *(s32*)(self + 0x26c) = 0x530;
-        *(s32*)(self + 0x25c) = *(s32*)(self + 0x25c) | (*(s32*)(self + 0x264) << 1);
+        *(s32*)(actorBytes + 0x238) = 4;
+        *(s32*)(actorBytes + 0x23c) = 3;
+        *(s32*)(actorBytes + 0x26c) = 0x530;
+        *(s32*)(actorBytes + 0x25c) = *(s32*)(actorBytes + 0x25c) | (*(s32*)(actorBytes + 0x264) << 1);
         break;
     case 6:
-        *(s32*)(self + 0x238) = 5;
-        *(s32*)(self + 0x23c) = 1;
-        *(s32*)(self + 0x26c) = 0x132;
-        *(s32*)(self + 0x244) = 0x580;
-        *(s32*)(self + 0x264) = 0;
+        *(s32*)(actorBytes + 0x238) = 5;
+        *(s32*)(actorBytes + 0x23c) = 1;
+        *(s32*)(actorBytes + 0x26c) = 0x132;
+        *(s32*)(actorBytes + 0x244) = 0x580;
+        *(s32*)(actorBytes + 0x264) = 0;
         break;
     case 7:
-        vec = *(JGeometry::TVec3f*)(self + 0xc);
-        vec.x += lbl_80541904;
-        *(s32*)(self + 0x258) = Actor_CreateByID(GetActorPool(), 0x534e5043, *(s32*)(self + 4), (char*)&vec, 0x80000, -1, -1);
-        idx = *(s32*)(self + 0x258);
-        if (idx >= 0) {
-            p = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
-            *(s32*)(p + 0x258) = *(s32*)(self + 0x198);
+        npcSpawnPos = *(JGeometry::TVec3f*)(actorBytes + 0xc);
+        npcSpawnPos.x += lbl_80541904;
+        *(s32*)(actorBytes + 0x258) = Actor_CreateByID(GetActorPool(), 'SNPC', *(s32*)(actorBytes + 4), (char*)&npcSpawnPos, 0x80000, -1, -1);
+        npcHandle = *(s32*)(actorBytes + 0x258);
+        if (npcHandle >= 0) {
+            npcBytes = (u8*)ActorPool_GetByHandle(GetActorPool(), npcHandle);
+            *(s32*)(npcBytes + 0x258) = *(s32*)(actorBytes + 0x198);
         }
-        *(s32*)(self + 0x238) = 6;
-        *(s32*)(self + 0x23c) = 1;
-        *(s32*)(self + 0x26c) = 0x126;
-        *(s32*)(self + 0x244) = 0x591;
-        *(s32*)(self + 0x260) = 10;
+        *(s32*)(actorBytes + 0x238) = 6;
+        *(s32*)(actorBytes + 0x23c) = 1;
+        *(s32*)(actorBytes + 0x26c) = 0x126;
+        *(s32*)(actorBytes + 0x244) = 0x591;
+        *(s32*)(actorBytes + 0x260) = 10;
         if (fn_802D800C(fn_802D6A9C(), 0x1f) == 1) {
-            *(s32*)(self + 0x264) = 3;
+            *(s32*)(actorBytes + 0x264) = 3;
         }
         break;
     case 8:
-        *(s32*)(self + 0x238) = 7;
-        *(s32*)(self + 0x23c) = 1;
-        *(s32*)(self + 0x26c) = 0x120;
-        *(s32*)(self + 0x244) = 0x58e;
-        *(s32*)(self + 0x260) = 20;
+        *(s32*)(actorBytes + 0x238) = 7;
+        *(s32*)(actorBytes + 0x23c) = 1;
+        *(s32*)(actorBytes + 0x26c) = 0x120;
+        *(s32*)(actorBytes + 0x244) = 0x58e;
+        *(s32*)(actorBytes + 0x260) = 20;
         if (fn_802D800C(fn_802D6A9C(), 0x1e) == 1) {
-            *(s32*)(self + 0x264) = 3;
+            *(s32*)(actorBytes + 0x264) = 3;
         }
         break;
     case 10:
-        *(s32*)(self + 0x238) = 8;
-        *(s32*)(self + 0x23c) = 2;
-        *(s32*)(self + 0x26c) = 0x315;
+        *(s32*)(actorBytes + 0x238) = 8;
+        *(s32*)(actorBytes + 0x23c) = 2;
+        *(s32*)(actorBytes + 0x26c) = 0x315;
         break;
     case 9:
-        *(s32*)(self + 0x238) = 2;
-        *(s32*)(self + 0x23c) = 2;
-        *(s32*)(self + 0x26c) = 0x37e;
-        *(s32*)(self + 0x260) = 0x3c;
+        *(s32*)(actorBytes + 0x238) = 2;
+        *(s32*)(actorBytes + 0x23c) = 2;
+        *(s32*)(actorBytes + 0x26c) = 0x37e;
+        *(s32*)(actorBytes + 0x260) = 0x3c;
         if (fn_802D7F40(fn_802D6A9C(), 2) == 1) {
-            *(u8*)(self + 0x11c) = 0;
+            *(u8*)(actorBytes + 0x11c) = 0;
         }
         break;
     }
 
-    if (*(u32*)(self + 0x238) == 0) {
-        *(f32*)(self + 0x248) = lbl_80541908;
-        *(f32*)(self + 0x24c) = lbl_8054190C;
-        *(f32*)(self + 0x250) = lbl_80541910;
-        *(f32*)(self + 0x254) = lbl_80541914;
+    if (*(u32*)(actorBytes + 0x238) == 0) {
+        *(f32*)(actorBytes + 0x248) = lbl_80541908;
+        *(f32*)(actorBytes + 0x24c) = lbl_8054190C;
+        *(f32*)(actorBytes + 0x250) = lbl_80541910;
+        *(f32*)(actorBytes + 0x254) = lbl_80541914;
     } else {
-        *(f32*)(self + 0x248) = lbl_80541918;
-        *(f32*)(self + 0x24c) = lbl_80541918;
-        *(f32*)(self + 0x250) = lbl_8054191C;
-        *(f32*)(self + 0x254) = lbl_8054191C;
-        const Tu80317WordPair* __restrict box=(Tu80317WordPair*)(self+0x248);
-        u32 second;
-        u32 first;
-        first=box[0].first;
-        second=box[0].second;
-        *(u32*)(self+0x60)=first;
-        *(u32*)(self+0x64)=second;
-        u32 second2;
-        u32 first2;
-        first2=box[1].first;
-        second2=box[1].second;
-        *(u32*)(self+0x68)=first2;
-        *(u32*)(self+0x6c)=second2;
+        *(f32*)(actorBytes + 0x248) = lbl_80541918;
+        *(f32*)(actorBytes + 0x24c) = lbl_80541918;
+        *(f32*)(actorBytes + 0x250) = lbl_8054191C;
+        *(f32*)(actorBytes + 0x254) = lbl_8054191C;
+        const Tu80317WordPair* __restrict bounds=(Tu80317WordPair*)(actorBytes+0x248);
+        u32 minYBits;
+        u32 minXBits;
+        minXBits=bounds[0].first;
+        minYBits=bounds[0].second;
+        *(u32*)(actorBytes+0x60)=minXBits;
+        *(u32*)(actorBytes+0x64)=minYBits;
+        u32 maxYBits;
+        u32 maxXBits;
+        maxXBits=bounds[1].first;
+        maxYBits=bounds[1].second;
+        *(u32*)(actorBytes+0x68)=maxXBits;
+        *(u32*)(actorBytes+0x6c)=maxYBits;
     }
 
-    if ((*(u32*)(self + 0x90) >> 27) != 0) {
-        *(u32*)(self + 0x240) = (*(u32*)(self + 0x90) >> 24) & 3;
-        c = this_->v11();
-        state=*(u32*)(self+0x240);
-        if ((state == 1 && (u8)c == 1) || (state == 2 && (u8)c == 0)) {
-            *(u8*)(self + 0x270) = 0;
+    if ((*(u32*)(actorBytes + 0x90) >> 27) != 0) {
+        *(u32*)(actorBytes + 0x240) = (*(u32*)(actorBytes + 0x90) >> 24) & 3;
+        actorCondition = actor->v11();
+        requiredCondition=*(u32*)(actorBytes+0x240);
+        if ((requiredCondition == 1 && (u8)actorCondition == 1) || (requiredCondition == 2 && (u8)actorCondition == 0)) {
+            *(u8*)(actorBytes + 0x270) = 0;
         } else {
-            *(u8*)(self + 0x270) = 1;
+            *(u8*)(actorBytes + 0x270) = 1;
         }
     } else {
-        *(u32*)(self + 0x240) = 0;
-        *(u8*)(self + 0x270) = 1;
+        *(u32*)(actorBytes + 0x240) = 0;
+        *(u8*)(actorBytes + 0x270) = 1;
     }
 }
 #pragma opt_propagation reset
