@@ -127,29 +127,32 @@ extern "C" void fn_8011EEEC(Bari* p);
 extern "C" void fn_8011F314(Bari* p);
 extern "C" void fn_8011F5C0(Bari* p, s32 state);
 
+// Plays the particle effects of the barrier going out, when it's switched off or broken: one on each post, and
+// on the strong variant one on each beam too. A vertical barrier has its post effects turned 90 degrees, and
+// uses the normal ones even when it's strong.
 extern "C" void fn_8011EEEC(Bari* p) {
     switch (p->mOrientation) {
-    case 1: {
-        JPABaseEmitter* e1 = createA(p, 0xca);
-        JPABaseEmitter* e2 = createB(p, 0xca);
-        if (e1 != 0) {
-            fn_8013CAA4(e1, 1.5707964f);
+    case BARI_VERTICAL: {
+        JPABaseEmitter* postEffectA = createA(p, BARI_EFFECT_POST_OFF);
+        JPABaseEmitter* postEffectB = createB(p, BARI_EFFECT_POST_OFF);
+        if (postEffectA != 0) {
+            fn_8013CAA4(postEffectA, 1.5707964f);
         }
-        if (e2 != 0) {
-            fn_8013CAA4(e2, 1.5707964f);
+        if (postEffectB != 0) {
+            fn_8013CAA4(postEffectB, 1.5707964f);
         }
         break;
     }
     default:
         if (p->mStrongVariant) {
-            for (s32 i = 0; i < 3; i++) {
-                createRow(p, i);
+            for (s32 beam = 0; beam < 3; beam++) {
+                createRow(p, beam);
             }
-            createA(p, 0x126);
-            createB(p, 0x126);
+            createA(p, BARI_EFFECT_STRONG_POST_OFF);
+            createB(p, BARI_EFFECT_STRONG_POST_OFF);
         } else {
-            createA(p, 0xca);
-            createB(p, 0xca);
+            createA(p, BARI_EFFECT_POST_OFF);
+            createB(p, BARI_EFFECT_POST_OFF);
         }
         break;
     }
