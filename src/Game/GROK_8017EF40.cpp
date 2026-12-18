@@ -78,7 +78,7 @@ extern "C" void fn_8017EF98(u8* p) {
     JGeometry::TVec3<f32> pos=*(JGeometry::TVec3<f32>*)(p+0xc);
     m[0][3]=0.0f;m[1][3]=0.0f;m[2][3]=0.0f;
     if(*(s32*)(p+0x230)!=0 && *(s32*)(p+0x230)!=1 && *(s32*)(p+0x230)!=23) {
-    if(*(u32*)(p+0x90)==1) {goto done;} else {
+    if(*(u32*)(p+0x90)==1) {return;} else {
     
     f32 offset;
     if(*(u32*)(p+0x90)==2 || *(u32*)(p+0x90)==3) {
@@ -183,7 +183,6 @@ extern "C" void fn_8017EF98(u8* p) {
     if(lbl_80539F98<=0) rec.w30=17;
     fn_801EFD34(p,texture,&rec,-1,0.0f,-8.0f+offset,0.0f);
 }}
-done: return;
 }
 #pragma opt_strength_reduction reset
 #pragma opt_propagation reset
@@ -1193,19 +1192,31 @@ extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 lbl_804A1440[];
 
-// The four player markers GROK draws.
+// GROK, seen as the part that poses the four players while it swoops past them in its intro.
 struct GrokMarkers {
     u8 pad00[0x4];
     s32 room;                          // 0x4
     u8 pad08[0x4];
     f32 x;                             // 0xc
     u8 pad10[0x27c];
-    f32 targetY;                       // 0x28c
+    f32 targetY;                       // 0x28c, the y GROK was placed at
     u8 pad290[0x4];
-    JGeometry::TVec3<f32> pos[4];      // 0x294
-    JGeometry::TVec3<f32> dest[4];     // 0x2c4
-    s32 timer[4];                      // 0x2f4
-    u8 active[4];                      // 0x304
+    JGeometry::TVec3<f32> pos[4];      // 0x294, where each player is shown
+    JGeometry::TVec3<f32> dest[4];     // 0x2c4, where a knocked back player slides to (only y is used)
+    s32 timer[4];                      // 0x2f4, frames since the player was knocked back
+    u8 active[4];                      // 0x304, 1 once the player was knocked back
+};
+enum GrokPlayerPoseMode {
+    GROK_POSE_WATCH = 0,      // stand and look at GROK
+    GROK_POSE_KNOCK_BACK = 1  // get knocked back when GROK comes near
+};
+// Rows of lbl_804A1440, the first player frame of each pose: standing, then knocked back (6 frames each).
+enum GrokPlayerPose {
+    GROK_PLAYER_RIGHT,
+    GROK_PLAYER_LEFT,
+    GROK_PLAYER_DOWN,
+    GROK_PLAYER_UP,
+    GROK_PLAYER_KNOCKED_BACK  // + direction
 };
 extern const f32 lbl_8053DEAC;
 extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode) {
