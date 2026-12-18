@@ -1609,77 +1609,78 @@ static inline void msgAppendChar(MsgProc* p, char* buf) {
 }
 
 #pragma opt_common_subs on
-extern "C" void fn_8039C9A0(MsgProc& object, s32 n) {
-    MsgProc* p = &object;
-    bool lead = false;
-    bool neg = false;
-    if (n < 0) {
-        n *= -1;
-        neg = true;
+// Applies pending horizontal spacing and appends a signed decimal number to both message buffers.
+extern "C" void fn_8039C9A0(MsgProc& message, s32 number) {
+    MsgProc* processor = &message;
+    bool hasLeadingDigit = false;
+    bool isNegative = false;
+    if (number < 0) {
+        number *= -1;
+        isNegative = true;
     }
-    if (p->m2d6) {
-        if (!p->testBit(p->getCur())) {
-            MsgLayout* l = p->getLayout();
-            if (l->m16c == 0 || !p->testBit(p->getCur())) {
-                f32 base;
-                f32 pos;
-                if (!(l->font->flags & 0x40)) {
-                    base = l->baseE8;
-                    pos = p->posA[p->getCur()];
+    if (processor->m2d6) {
+        if (!processor->testBit(processor->getCur())) {
+            MsgLayout* layout = processor->getLayout();
+            if (layout->m16c == 0 || !processor->testBit(processor->getCur())) {
+                f32 targetX;
+                f32 cursorX;
+                if (!(layout->font->flags & 0x40)) {
+                    targetX = layout->baseE8;
+                    cursorX = processor->posA[processor->getCur()];
                 } else {
-                    base = l->baseF0;
-                    pos = p->getPosA(p->getCur()) + p->getExtraWidth(p->getCur());
+                    targetX = layout->baseF0;
+                    cursorX = processor->getPosA(processor->getCur()) + processor->getExtraWidth(processor->getCur());
                 }
-                f32 delta = base - pos;
+                f32 distance = targetX - cursorX;
                 f32 half = 0.5f;
-                s32 x = delta * half + half;
-                if (x > 0) {
-                    snprintf(lbl_8050E528, 0xf, "\x1b" "CR[%d]", x);
-                    strcat(p->str2c0, lbl_8050E528);
-                    strcat(p->str2c4, lbl_8050E528);
-                    p->m2d0 += strlen(lbl_8050E528);
+                s32 advance = distance * half + half;
+                if (advance > 0) {
+                    snprintf(lbl_8050E528, 0xf, "\x1b" "CR[%d]", advance);
+                    strcat(processor->str2c0, lbl_8050E528);
+                    strcat(processor->str2c4, lbl_8050E528);
+                    processor->m2d0 += strlen(lbl_8050E528);
                 }
             }
-            p->m2d6 = 0;
+            processor->m2d6 = 0;
         }
     }
-    char buf[3];
-    buf[2] = 0;
-    buf[1] = 0;
-    buf[0] = 0;
-    if (neg) {
-        buf[0] = '-';
-        msgAppendChar(p, buf);
+    char digitText[3];
+    digitText[2] = 0;
+    digitText[1] = 0;
+    digitText[0] = 0;
+    if (isNegative) {
+        digitText[0] = '-';
+        msgAppendChar(processor, digitText);
     }
-    s32 d = n / 10000;
-    s32 remainder = n % 10000;
-    if (d != 0) {
-        buf[0] = d + '0';
-        lead = true;
-        msgAppendChar(p, buf);
+    s32 digit = number / 10000;
+    s32 remainder = number % 10000;
+    if (digit != 0) {
+        digitText[0] = digit + '0';
+        hasLeadingDigit = true;
+        msgAppendChar(processor, digitText);
     }
-    d = remainder / 1000;
+    digit = remainder / 1000;
     remainder %= 1000;
-    if (d != 0 || lead) {
-        buf[0] = d + '0';
-        lead = true;
-        msgAppendChar(p, buf);
+    if (digit != 0 || hasLeadingDigit) {
+        digitText[0] = digit + '0';
+        hasLeadingDigit = true;
+        msgAppendChar(processor, digitText);
     }
-    d = remainder / 100;
+    digit = remainder / 100;
     remainder %= 100;
-    if (d != 0 || lead) {
-        buf[0] = d + '0';
-        lead = true;
-        msgAppendChar(p, buf);
+    if (digit != 0 || hasLeadingDigit) {
+        digitText[0] = digit + '0';
+        hasLeadingDigit = true;
+        msgAppendChar(processor, digitText);
     }
-    d = remainder / 10;
+    digit = remainder / 10;
     remainder %= 10;
-    if (d != 0 || lead) {
-        buf[0] = d + '0';
-        msgAppendChar(p, buf);
+    if (digit != 0 || hasLeadingDigit) {
+        digitText[0] = digit + '0';
+        msgAppendChar(processor, digitText);
     }
-    buf[0] = remainder + '0';
-    msgAppendChar(p, buf);
+    digitText[0] = remainder + '0';
+    msgAppendChar(processor, digitText);
 }
 #pragma opt_common_subs reset
 static inline void msgMeasureChar(MsgMeasure* m, int c, f32 ratio, f32 add) {
