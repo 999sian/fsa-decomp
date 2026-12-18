@@ -360,83 +360,84 @@ static inline u8 gbaCrc(u32 data) {
     return crc;
 }
 
-extern "C" void fn_80300A8C(GbaChan* c) {
-    BOOL b28 = 1;
-    u8 saved_f02;
-    u32 saved_f0c;
-    u32 v25;
-    BOOL b24 = 0;
+extern "C" void fn_80300A8C(GbaChan* channel) {
+    // Validate the incoming GBA packet and resynchronize the link by exchanging a tick when needed.
+    BOOL packetRejected = 1;
+    u8 receivedByte02;
+    u32 receivedWord0c;
+    u32 receivedTick;
+    BOOL echoReceivedTick = 0;
 
-    c->f_d8 = 0;
-    c->f_d9 = 1;
-    c->f_d3 = 3;
+    channel->f_d8 = 0;
+    channel->f_d9 = 1;
+    channel->f_d3 = 3;
 
-    v25 = c->pkt.f08;
-    c->pkt.f08 = lbl_804D6AB8[c->chan].f08;
+    receivedTick = channel->pkt.f08;
+    channel->pkt.f08 = lbl_804D6AB8[channel->chan].f08;
 
-    if (c->pkt.f00 == 0) {
-        if (c->pkt.f03 == 0) {
-            GbaPkt* entry = &lbl_804D6AB8[c->chan];
-            memset(entry, 0, sizeof(GbaPkt));
-            entry->f01 = c->chan;
-            entry->f03 = 1;
-            entry->f04 = lbl_8053ACC8;
-            lbl_804D6AB8[c->chan].f02 = c->pkt.f02;
-            lbl_804D6AB8[c->chan].f0c = c->pkt.f0c;
-            c->tick = OSGetTick();
-            lbl_804D6AB8[c->chan].f08 = c->tick;
-            OSSendMessage(c, (void*)5, 1);
+    if (channel->pkt.f00 == 0) {
+        if (channel->pkt.f03 == 0) {
+            GbaPkt* expectedPacket = &lbl_804D6AB8[channel->chan];
+            memset(expectedPacket, 0, sizeof(GbaPkt));
+            expectedPacket->f01 = channel->chan;
+            expectedPacket->f03 = 1;
+            expectedPacket->f04 = lbl_8053ACC8;
+            lbl_804D6AB8[channel->chan].f02 = channel->pkt.f02;
+            lbl_804D6AB8[channel->chan].f0c = channel->pkt.f0c;
+            channel->tick = OSGetTick();
+            lbl_804D6AB8[channel->chan].f08 = channel->tick;
+            OSSendMessage(channel, (void*)5, 1);
         } else {
-            if (memcmp(&c->pkt, &lbl_804D6AB8[c->chan], sizeof(GbaPkt)) == 0 && c->f_dd == 0 &&
-                (v25 == lbl_804D6AB8[c->chan].f08 || v25 == c->tick)) {
-                lbl_804D6AB8[c->chan].f08 = v25;
-                c->tick = v25;
-                b28 = 0;
+            if (memcmp(&channel->pkt, &lbl_804D6AB8[channel->chan], sizeof(GbaPkt)) == 0 && channel->f_dd == 0 &&
+                (receivedTick == lbl_804D6AB8[channel->chan].f08 || receivedTick == channel->tick)) {
+                lbl_804D6AB8[channel->chan].f08 = receivedTick;
+                channel->tick = receivedTick;
+                packetRejected = 0;
             }
-            if (b28) {
-                b24 = 1;
-                OSSendMessage(c, (void*)4, 1);
-                c->f_dd = 0;
+            if (packetRejected) {
+                echoReceivedTick = 1;
+                OSSendMessage(channel, (void*)4, 1);
+                channel->f_dd = 0;
             }
         }
     } else {
-        saved_f02 = c->pkt.f02;
-        c->pkt.f02 = lbl_804D6AB8[c->chan].f02;
-        saved_f0c = c->pkt.f0c;
-        c->pkt.f0c = lbl_804D6AB8[c->chan].f0c;
-        if (memcmp(&c->pkt, &lbl_804D6AB8[c->chan], sizeof(GbaPkt)) == 0 && c->f_dd == 0 &&
-            (v25 == lbl_804D6AB8[c->chan].f08 || v25 == c->tick)) {
-            lbl_804D6AB8[c->chan].f08 = v25;
-            c->tick = v25;
-            lbl_804D6AB8[c->chan].f02 = saved_f02;
-            lbl_804D6AB8[c->chan].f0c = saved_f0c;
-            b28 = 0;
+        receivedByte02 = channel->pkt.f02;
+        channel->pkt.f02 = lbl_804D6AB8[channel->chan].f02;
+        receivedWord0c = channel->pkt.f0c;
+        channel->pkt.f0c = lbl_804D6AB8[channel->chan].f0c;
+        if (memcmp(&channel->pkt, &lbl_804D6AB8[channel->chan], sizeof(GbaPkt)) == 0 && channel->f_dd == 0 &&
+            (receivedTick == lbl_804D6AB8[channel->chan].f08 || receivedTick == channel->tick)) {
+            lbl_804D6AB8[channel->chan].f08 = receivedTick;
+            channel->tick = receivedTick;
+            lbl_804D6AB8[channel->chan].f02 = receivedByte02;
+            lbl_804D6AB8[channel->chan].f0c = receivedWord0c;
+            packetRejected = 0;
         }
-        if (b28) {
-            OSSendMessage(c, (void*)3, 1);
-            c->f_dd = 0;
+        if (packetRejected) {
+            OSSendMessage(channel, (void*)3, 1);
+            channel->f_dd = 0;
         }
     }
 
-    if (!b28 || b24) {
-        if (GBAGetStatus(c->chan, c->status) == 0 && c->status[0] == 0x30) {
-            u32 writeVal;
-            u32 readVal;
-            if (b24) {
-                writeVal = v25;
+    if (!packetRejected || echoReceivedTick) {
+        if (GBAGetStatus(channel->chan, channel->status) == 0 && channel->status[0] == 0x30) {
+            u32 outgoingTick;
+            u32 echoedTick;
+            if (echoReceivedTick) {
+                outgoingTick = receivedTick;
             } else {
-                writeVal = OSGetTick();
-                lbl_804D6AB8[c->chan].f08 = writeVal;
+                outgoingTick = OSGetTick();
+                lbl_804D6AB8[channel->chan].f08 = outgoingTick;
             }
-            if (GBAWrite(c->chan, (u8*)&writeVal, c->status) == 0 && (c->status[0] & 0x30) == 0x30) {
-                if (GBAGetStatus(c->chan, c->status) == 0 && c->status[0] == 0x38) {
-                    int err = GBARead(c->chan, (u8*)&readVal, c->status);
-                    if (!b24 && err == 0 && writeVal == readVal && (c->status[0] & 0x30) == 0x30) {
-                        c->tick = writeVal;
-                        c->f_d8 = 1;
-                        c->f_d9 = 0;
-                        c->f_d3 = 0;
-                        c->f_de = 1;
+            if (GBAWrite(channel->chan, (u8*)&outgoingTick, channel->status) == 0 && (channel->status[0] & 0x30) == 0x30) {
+                if (GBAGetStatus(channel->chan, channel->status) == 0 && channel->status[0] == 0x38) {
+                    int readResult = GBARead(channel->chan, (u8*)&echoedTick, channel->status);
+                    if (!echoReceivedTick && readResult == 0 && outgoingTick == echoedTick && (channel->status[0] & 0x30) == 0x30) {
+                        channel->tick = outgoingTick;
+                        channel->f_d8 = 1;
+                        channel->f_d9 = 0;
+                        channel->f_d3 = 0;
+                        channel->f_de = 1;
                     }
                 }
             }
