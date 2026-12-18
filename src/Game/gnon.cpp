@@ -586,105 +586,115 @@ struct GnonRandom {
 extern u8 lbl_8053AB91;
 extern u8 lbl_8053AB90;
 extern u32 lbl_80539FE8;
-extern "C" void fn_801968C8(char* p) {
-    for (int i = 0; i < 10; i++) *(s32*)(p + 0x25c + i * 4) = 0;
-    for (int j = 0; j < 10; j++) *(s32*)(p + 0x234 + j * 4) = 0;
-    for (int i = 0; i < 4; i++) *(s32*)(p + 0x318 + i * 4) = -1;
-    *(u16*)(p + 0x94) = 0;
-    p[0x196] = 1;
-    for (int i = 0; i < 4; i++) *(s32*)(p + 0x308 + i * 4) = -1;
-    *(s32*)(p + 0x284) = 0;
-    *(s32*)(p + 0x288) = 0;
-    *(u16*)(p + 0x2b4) = 0;
-    *(s32*)(p + 0x29c) = 0;
-    *(s32*)(p + 0x28c) = 0;
-    *(s32*)(p + 0x290) = 0;
-    ((JGeometry::TVec3<f32>*)(p + 0x2b8))->zero();
-    ((JGeometry::TVec3<f32>*)(p + 0x3c))->zero();
-    *(s32*)(p + 0x298) = 480;
-    *(s32*)(p + 0x2a0) = 0;
-    *(f32*)(p + 0x2a8) = 0.0f;
-    *(s32*)(p + 0x294) = -1;
-    *(s32*)(p + 0x2f8) = -1;
-    *(f32*)(p + 0x2b0) = *(f32*)(p + 0x2ac) = 255.0f;
-    p[0x2a5] = 0;
-    *(s16*)(p + 0x2b6) = (s32)(65536.0f * gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4)));
-    fn_80196D70((f32*)(p + 0x2dc), (f32*)(p + 0xc));
-    fn_80196D70((f32*)(p + 0x2e8), (f32*)(p + 0xc));
-    fn_80196D60((f32*)(p + 0x54), 1.0f, 1.0f, 1.0f);
-    fn_80196D60((f32*)(p + 0x2d0), 1.0f, 1.0f, 1.0f);
-    *(f32*)(p + 0x2f4) = 0.0f;
-    *(s32*)(p + 0x300) = 0;
-    *(s32*)(p + 0x2fc) = -1;
-    *(u16*)(p + 0x304) = 0;
-    for (int i = 0; i < 5; i++) {
-        ((Handles_gnon*)p)->h[i] = 0;
+// Initializes GNON and sets the starting state and collision bounds for its spawn variant.
+extern "C" void fn_801968C8(char* actor) {
+    Gnon* self = (Gnon*)actor;
+    for (int i = 0; i < 10; i++) {
+        *(s32*)(actor + 0x25c + i * 4) = 0;
     }
-    p[0x2a4] = 0;
-    p[0x2a6] = 1;
-    *(s32*)(p + 0x118) = 2;
-    if (*(u32*)(p + 0x90) == 0) {
-        *(u32*)(p + 0xb0) = 0xa040004;
+    for (int j = 0; j < 10; j++) {
+        *(s32*)(actor + 0x234 + j * 4) = 0;
+    }
+    for (int i = 0; i < 4; i++) {
+        *(s32*)(actor + 0x318 + i * 4) = -1;
+    }
+    *(u16*)(actor + 0x94) = 0;
+    actor[0x196] = 1;
+    for (int i = 0; i < 4; i++) {
+        *(s32*)(actor + 0x308 + i * 4) = -1;
+    }
+    *(s32*)(actor + 0x284) = 0;
+    *(s32*)(actor + 0x288) = 0;
+    *(u16*)(actor + 0x2b4) = 0;
+    *(s32*)(actor + 0x29c) = 0;
+    *(s32*)(actor + 0x28c) = 0;
+    *(s32*)(actor + 0x290) = 0;
+    ((JGeometry::TVec3<f32>*)(actor + 0x2b8))->zero();
+    ((JGeometry::TVec3<f32>*)(actor + 0x3c))->zero();
+    self->mHealthRemaining = 480;
+    *(s32*)(actor + 0x2a0) = 0;
+    *(f32*)(actor + 0x2a8) = 0.0f;
+    *(s32*)(actor + 0x294) = -1;
+    *(s32*)(actor + 0x2f8) = -1;
+    *(f32*)(actor + 0x2b0) = *(f32*)(actor + 0x2ac) = 255.0f;
+    actor[0x2a5] = 0;
+    self->mMoveAngle = (s32)(65536.0f * gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4)));
+    fn_80196D70((f32*)(actor + 0x2dc), (f32*)(actor + 0xc));
+    fn_80196D70((f32*)(actor + 0x2e8), (f32*)(actor + 0xc));
+    fn_80196D60((f32*)(actor + 0x54), 1.0f, 1.0f, 1.0f);
+    fn_80196D60((f32*)(actor + 0x2d0), 1.0f, 1.0f, 1.0f);
+    *(f32*)(actor + 0x2f4) = 0.0f;
+    *(s32*)(actor + 0x300) = 0;
+    *(s32*)(actor + 0x2fc) = -1;
+    *(u16*)(actor + 0x304) = 0;
+    for (int i = 0; i < 5; i++) {
+        ((Handles_gnon*)actor)->h[i] = 0;
+    }
+    actor[0x2a4] = 0;
+    actor[0x2a6] = 1;
+    *(s32*)(actor + 0x118) = 2;
+    if (*(u32*)(actor + 0x90) == 0) {
+        *(u32*)(actor + 0xb0) = 0xa040004;
         lbl_8053AB91 = 0;
-        lbl_80539FE8 = *(u32*)(p + 4);
+        lbl_80539FE8 = *(u32*)(actor + 4);
         for (s32 i = 0; i < 4; i++) {
             if (fn_8023F264(i)) {
                 fn_80196D70(&sPlayerPositions[i].x, (f32*)GetPlayerPosition(i));
             }
         }
         lbl_8053AB90 = 0;
-        *(f32*)(p + 0x60) = -48.0f;
-        *(f32*)(p + 0x64) = -48.0f;
-        *(f32*)(p + 0x68) = 48.0f;
-        *(f32*)(p + 0x6c) = 48.0f;
-        *(f32*)(p + 0x80) = -48.0f;
-        *(f32*)(p + 0x84) = -48.0f;
-        *(f32*)(p + 0x88) = 48.0f;
-        *(f32*)(p + 0x8c) = 50.0f;
-        *(s32*)(p + 0x230) = 0;
+        *(f32*)(actor + 0x60) = -48.0f;
+        *(f32*)(actor + 0x64) = -48.0f;
+        *(f32*)(actor + 0x68) = 48.0f;
+        *(f32*)(actor + 0x6c) = 48.0f;
+        *(f32*)(actor + 0x80) = -48.0f;
+        *(f32*)(actor + 0x84) = -48.0f;
+        *(f32*)(actor + 0x88) = 48.0f;
+        *(f32*)(actor + 0x8c) = 50.0f;
+        self->mState = 0;
     }
-    if (*(u32*)(p + 0x90) == 10 || (u32)(*(u32*)(p + 0x90) - 11) <= 1 || *(u32*)(p + 0x90) == 13) {
-        *(f32*)(p + 0x60) = -12.0f;
-        *(f32*)(p + 0x64) = -12.0f;
-        *(f32*)(p + 0x68) = 12.0f;
-        *(f32*)(p + 0x6c) = 12.0f;
-        *(f32*)(p + 0x80) = -12.0f;
-        *(f32*)(p + 0x84) = -12.0f;
-        *(f32*)(p + 0x88) = 12.0f;
-        *(f32*)(p + 0x8c) = 12.0f;
-        *(s32*)(p + 0x230) = 31;
+    if (*(u32*)(actor + 0x90) == 10 || (u32)(*(u32*)(actor + 0x90) - 11) <= 1 || *(u32*)(actor + 0x90) == 13) {
+        *(f32*)(actor + 0x60) = -12.0f;
+        *(f32*)(actor + 0x64) = -12.0f;
+        *(f32*)(actor + 0x68) = 12.0f;
+        *(f32*)(actor + 0x6c) = 12.0f;
+        *(f32*)(actor + 0x80) = -12.0f;
+        *(f32*)(actor + 0x84) = -12.0f;
+        *(f32*)(actor + 0x88) = 12.0f;
+        *(f32*)(actor + 0x8c) = 12.0f;
+        self->mState = 31;
     }
-    if (*(u32*)(p + 0x90) == 20 || (u32)(*(u32*)(p + 0x90) - 21) <= 1 || *(u32*)(p + 0x90) == 23) {
-        *(f32*)(p + 0x60) = -8.0f;
-        *(f32*)(p + 0x64) = -8.0f;
-        *(f32*)(p + 0x68) = 8.0f;
-        *(f32*)(p + 0x6c) = 8.0f;
-        *(f32*)(p + 0x80) = -8.0f;
-        *(f32*)(p + 0x84) = -8.0f;
-        *(f32*)(p + 0x88) = 8.0f;
-        *(f32*)(p + 0x8c) = 8.0f;
-        *(s32*)(p + 0x114) = 2;
-        *(s32*)(p + 0x230) = 35;
+    if (*(u32*)(actor + 0x90) == 20 || (u32)(*(u32*)(actor + 0x90) - 21) <= 1 || *(u32*)(actor + 0x90) == 23) {
+        *(f32*)(actor + 0x60) = -8.0f;
+        *(f32*)(actor + 0x64) = -8.0f;
+        *(f32*)(actor + 0x68) = 8.0f;
+        *(f32*)(actor + 0x6c) = 8.0f;
+        *(f32*)(actor + 0x80) = -8.0f;
+        *(f32*)(actor + 0x84) = -8.0f;
+        *(f32*)(actor + 0x88) = 8.0f;
+        *(f32*)(actor + 0x8c) = 8.0f;
+        *(s32*)(actor + 0x114) = 2;
+        self->mState = 35;
     }
-    if (*(u32*)(p + 0x90) == 1 || (u32)(*(u32*)(p + 0x90) - 2) <= 1 || *(u32*)(p + 0x90) == 4) {
-        *(s32*)(p + 0x25c) = *(u32*)(p + 0x90) - 1;
-        sPlayerRooms[*(s32*)(p + 0x25c)] = *(u32*)(p + 4);
-        fn_80196D70(&sPlayerTargets[*(s32*)(p + 0x25c)].x, (f32*)(p + 0xc));
-        sPlayerTargets[*(s32*)(p + 0x25c)].y += 48.0f;
-        *(s32*)(p + 0x230) = 40;
+    if (*(u32*)(actor + 0x90) == 1 || (u32)(*(u32*)(actor + 0x90) - 2) <= 1 || *(u32*)(actor + 0x90) == 4) {
+        *(s32*)(actor + 0x25c) = *(u32*)(actor + 0x90) - 1;
+        sPlayerRooms[*(s32*)(actor + 0x25c)] = *(u32*)(actor + 4);
+        fn_80196D70(&sPlayerTargets[*(s32*)(actor + 0x25c)].x, (f32*)(actor + 0xc));
+        sPlayerTargets[*(s32*)(actor + 0x25c)].y += 48.0f;
+        self->mState = 40;
     }
-    if (*(u32*)(p + 0x90) == 31) {
-        *(u32*)(p + 0xb0) = 0x5000000;
-        *(s32*)(p + 0x230) = 44;
+    if (*(u32*)(actor + 0x90) == 31) {
+        *(u32*)(actor + 0xb0) = 0x5000000;
+        self->mState = 44;
     }
-    if (*(u32*)(p + 0x90) == 30) {
-        *(u32*)(p + 0xb0) = 0xa040004;
-        *(s32*)(p + 0x114) = 4;
-        *(f32*)(p + 0x60) = -64.0f;
-        *(f32*)(p + 0x64) = -64.0f;
-        *(f32*)(p + 0x68) = 64.0f;
-        *(f32*)(p + 0x6c) = 64.0f;
-        *(s32*)(p + 0x230) = 42;
+    if (*(u32*)(actor + 0x90) == 30) {
+        *(u32*)(actor + 0xb0) = 0xa040004;
+        *(s32*)(actor + 0x114) = 4;
+        *(f32*)(actor + 0x60) = -64.0f;
+        *(f32*)(actor + 0x64) = -64.0f;
+        *(f32*)(actor + 0x68) = 64.0f;
+        *(f32*)(actor + 0x6c) = 64.0f;
+        self->mState = 42;
     }
 }
 
