@@ -170,17 +170,22 @@ extern "C" void fn_801CE010(u8* this_, f32* out) {
     out[1] = lim >= y ? lim : y;
 }
 #pragma gen_fsel off
+#pragma push
 #pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_801CE0A4(ItemBase* this_) {
     if ((this_->m230 & 7) == 0) {
         this_->m24C++;
-        if (this_->m24C < 0) this_->m24C = 0;
-        void (**vtable)(ItemBase*) = *(void (***)(ItemBase*))this_;
-        vtable[36](this_);
+        if (this_->m24C < 0) {
+            this_->m24C = 0;
+        }
+        void** slot = *(void***)this_;
+        slot = (void**)slot[0x90 / 4];
+        ((void (*)(ItemBase*))slot)(this_);
         this_->v35();
     }
 }
-#pragma opt_propagation reset
+#pragma pop
 extern "C" void fn_801CE120(ItemBase* this_) {
     if ((*(u32*)((u8*)this_ + 0x230) & 7) == 0) {
         if (this_->m254 != this_->m258) {
