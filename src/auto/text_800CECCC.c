@@ -62,7 +62,7 @@ struct AnmKeyLoader {
 struct AnmFullLoader {
     AnmFullLoader() { fn_800CF2B0((void**)this); }
     ~AnmFullLoader() { fn_800CF314((void**)this, -1); }
-    void* load(unsigned char* data) { return fn_800CF3E8((void**)this, (AnmFileData*)data); }
+    void* load(unsigned char* data) { return fn_800CF3E8((void**)this, (const JUTDataFileHeader*)data); }
 
     void* mVtable;
     void* mAnm;
