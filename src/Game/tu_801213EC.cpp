@@ -500,12 +500,7 @@ extern "C" f32 fn_80121DC8(u8* self, s32 player) {
     pos = *GetPlayerPosition(player);
     f32 x = pos.x - *(f32*)(self + 0xC);
     f32 y = pos.y - *(f32*)(self + 0x10);
-    f32 distance = x * x + y * y;
-    if (distance > lbl_8053C9B4) {
-        f32 inv = __frsqrte(distance);
-        distance = inv * distance;
-    }
-    return distance;
+    return JMAFastSqrt(x * x + y * y);
 }
 #pragma fp_reorder reset
 #pragma fp_contract reset
