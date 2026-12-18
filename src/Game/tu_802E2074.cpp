@@ -63,106 +63,107 @@ void EmptyHook_802E20D4(void) {}
 
 #pragma peephole off
 extern const f32 lbl_805411BC, lbl_805411B8;
-void fn_802E20D8(u8* this_)
+void fn_802E20D8(u8* generator)
 {
-    s32 room = *(s32*)(this_ + 4);
-    u8* game = (u8*)fn_802D6A9C();
+    /* Wait for spawned actors to clear, then spawn the next batch of stage records. */
+    s32 room = *(s32*)(generator + 4);
+    u8* stageData = (u8*)fn_802D6A9C();
     Box4* bounds;
-    if (room < 8) bounds=(Box4*)(game+0xcc); else bounds=(Box4*)(game+0xdc);
-    Box4 box = *bounds;
-    s32 offset = 0;
-    u8 finished = 0;
-    switch (*(s32*)(this_ + 0x230)) {
+    if (room < 8) bounds=(Box4*)(stageData+0xcc); else bounds=(Box4*)(stageData+0xdc);
+    Box4 spawnBounds = *bounds;
+    s32 recordOffset = 0;
+    u8 batchComplete = 0;
+    switch (*(s32*)(generator + 0x230)) {
     case 0:
         if ((s32)lbl_8053ACB0 != 0) {
             s32* entry;
-            s32 id;
+            s32 handle;
             for (s32 i = 0; i < 80; i++) {
                 entry = &((s32*)lbl_804D4768)[i];
-                id = *entry;
-                if (id >= 0 && ActorPool_GetByHandle(GetActorPool(), id) == 0) {
+                handle = *entry;
+                if (handle >= 0 && ActorPool_GetByHandle(GetActorPool(), handle) == 0) {
                     *entry = -1;
                     if (--lbl_8053ACB0 == 0) {
-                        u8* list[1024];
-                        s32 count = fn_801F7818(GetActorPool(), 0x47454e32, *(u32*)(this_ + 4), list, -1);
+                        u8* generators[1024];
+                        s32 count = fn_801F7818(GetActorPool(), 0x47454e32, *(u32*)(generator + 4), generators, -1);
                         for (s32 j = 0; j < count; j++) {
-                            u8* actor = list[j];
+                            u8* actor = generators[j];
                             if (actor != 0) {
                                 if (actor != 0) *(s32*)(actor + 0x230) = 1;
                             }
                         }
-                        *(s32*)(this_ + 0x230) = 1;
+                        *(s32*)(generator + 0x230) = 1;
                         return;
                     }
                 }
             }
             return;
         }
-        *(s32*)(this_ + 0x230) = 1;
+        *(s32*)(generator + 0x230) = 1;
     case 1:
-        *(s32*)(this_ + 0x240) = 0;
+        *(s32*)(generator + 0x240) = 0;
         do {
             u8 found;
-            u32 name;
+            u32 actorType;
             for (;;) {
-                u8* data = *(u8**)(this_ + 0x244) + offset;
+                u8* data = *(u8**)(generator + 0x244) + recordOffset;
                 found = 1;
-                name = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
-                if (name == 0x20202020) {
-                    *(u16*)(this_ + 0x24c) += 2;
-                    offset = 0;
+                actorType = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+                if (actorType == 0x20202020) {
+                    *(u16*)(generator + 0x24c) += 2;
+                    recordOffset = 0;
                     found = 0;
-                    ++*(s32*)(this_ + 0x240);
-                    if (*(u16*)(this_ + 0x24c) != *(u16*)(this_ + 0x24e)) continue;
-                    finished = 1;
-                    if (*(u16*)(this_ + 0x24c) == 64) detach__5ActorFv(this_);
-                    else *(u16*)(this_ + 0x24e) += 8;
+                    ++*(s32*)(generator + 0x240);
+                    if (*(u16*)(generator + 0x24c) != *(u16*)(generator + 0x24e)) continue;
+                    batchComplete = 1;
+                    if (*(u16*)(generator + 0x24c) == 64) detach__5ActorFv(generator);
+                    else *(u16*)(generator + 0x24e) += 8;
                     break;
                 }
-                if (*(s32*)(this_ + 0x23c) < 2) {
-                    if (*(u16*)(this_ + 0x24c) == data[6]) break;
+                if (*(s32*)(generator + 0x23c) < 2) {
+                    if (*(u16*)(generator + 0x24c) == data[6]) break;
                 } else {
-                    if (*(u16*)(this_ + 0x24c) == data[5]) break;
+                    if (*(u16*)(generator + 0x24c) == data[5]) break;
                 }
-                offset += 11;
+                recordOffset += 11;
             }
             if (found != 1) break;
             {
                 u32 destination;
                 u16 x, y;
-                u8* data = *(u8**)(this_ + 0x244) + offset;
-                offset += 11;
+                u8* data = *(u8**)(generator + 0x244) + recordOffset;
+                recordOffset += 11;
                 s32 room;
                 GenRecordReader reader(data+4);
                 destination=reader.read8();
                 x=reader.readCoord();
                 y=reader.readCoord();
-                u32 param=(data[7]<<24)|(data[8]<<16)|(data[9]<<8)|data[10];
+                u32 spawnParam=(data[7]<<24)|(data[8]<<16)|(data[9]<<8)|data[10];
                 f32 baseX, baseY;
                 if (destination == 0) {
-                    baseX = box.x0; baseY = box.y0; room = 0;
+                    baseX = spawnBounds.x0; baseY = spawnBounds.y0; room = 0;
                 } else {
                     baseX = baseY = lbl_805411B8; room = genDestinationRoom(destination);
                 }
-                s32 direction = *(s32*)(this_ + 0x23c);
+                s32 direction = *(s32*)(generator + 0x23c);
                 if (direction < 2) {
                     JGeometry::TVec3<f32> pos;
-                    pos.set(lbl_805411BC*(u16)x+baseX, lbl_805411BC*lbl_8046E9D8[direction][*(s32*)(this_+0x240)]+baseY, lbl_805411B8);
-                    ((s32*)lbl_804D4768)[lbl_8053ACB0] = Actor_CreateByID(GetActorPool(), name, room, (f32*)&pos, param, 0, -1);
+                    pos.set(lbl_805411BC*(u16)x+baseX, lbl_805411BC*lbl_8046E9D8[direction][*(s32*)(generator+0x240)]+baseY, lbl_805411B8);
+                    ((s32*)lbl_804D4768)[lbl_8053ACB0] = Actor_CreateByID(GetActorPool(), actorType, room, (f32*)&pos, spawnParam, 0, -1);
                 } else {
                     JGeometry::TVec3<f32> pos;
-                    pos.set(lbl_805411BC*lbl_8046E9D8[direction][*(s32*)(this_+0x240)]+baseX, lbl_805411BC*(u16)y+baseY, lbl_805411B8);
-                    ((s32*)lbl_804D4768)[lbl_8053ACB0] = Actor_CreateByID(GetActorPool(), name, room, (f32*)&pos, param, 0, -1);
+                    pos.set(lbl_805411BC*lbl_8046E9D8[direction][*(s32*)(generator+0x240)]+baseX, lbl_805411BC*(u16)y+baseY, lbl_805411B8);
+                    ((s32*)lbl_804D4768)[lbl_8053ACB0] = Actor_CreateByID(GetActorPool(), actorType, room, (f32*)&pos, spawnParam, 0, -1);
                 }
                 if (((s32*)lbl_804D4768)[lbl_8053ACB0] >= 0) {
-                    if ((s32)++lbl_8053ACB0 >= 80) { detach__5ActorFv(this_); break; }
+                    if ((s32)++lbl_8053ACB0 >= 80) { detach__5ActorFv(generator); break; }
                 }
             }
-        } while (finished != 1);
-        *(s32*)(this_ + 0x230) = 0;
+        } while (batchComplete != 1);
+        *(s32*)(generator + 0x230) = 0;
         break;
     case 2:
-        if ((*(u32*)(this_ + 0x90) >> 27) == 0 || (u8)((Actor*)this_)->v11() == 1) *(s32*)(this_ + 0x230) = 1;
+        if ((*(u32*)(generator + 0x90) >> 27) == 0 || (u8)((Actor*)generator)->v11() == 1) *(s32*)(generator + 0x230) = 1;
         break;
     }
 }
