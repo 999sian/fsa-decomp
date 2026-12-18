@@ -973,7 +973,7 @@ extern "C" void fn_803F4120(void* param_1) {
     f32 x,y,size;
     JGeometry::TVec3f pos;
     JGeometry::TBox2f box;
-    const u8* base=lbl_80478A60;
+    const u8* base=(const u8*)lbl_80478A60;
     {
     u8* q=p;
     const u64* a=(u64*)(base+0x858);
