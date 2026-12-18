@@ -13,7 +13,7 @@
 
 extern "C" JUTConsole* lbl_8053A914;
 extern "C" char lbl_8045E934[];
-typedef bool NewLineFlag;
+typedef u8 NewLineFlag;
 typedef u32* MapOut;
 typedef char* MapLine;
 extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, MapOut param_4, MapOut param_5, MapLine param_6, u32 param_7, u32 param_8, NewLineFlag param_9);
