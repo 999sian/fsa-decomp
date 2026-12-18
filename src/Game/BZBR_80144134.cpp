@@ -109,48 +109,49 @@ static inline void bzbrRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
     m[2][2] = s * (cx * cy);
 }
 
-extern "C" void fn_80144194(u8* this_) {
-    DrawRec rec;
-    f32 mtx[3][4];
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    if (*(s32*)(this_ + 0x230) == 4) {
-        DrawRec rec2;
-        f32 m2[3][4];
+// Draws the BZBR sprite for its normal, recovery, and spinning states.
+extern "C" void fn_80144194(BzbrActor* actor) {
+    DrawRec draw;
+    f32 scaleMatrix[3][4];
+    scaleMatrix[0][3] = 0.0f;
+    scaleMatrix[1][3] = 0.0f;
+    scaleMatrix[2][3] = 0.0f;
+    if (actor->mState == BzbrActor::SPINNING_AWAY) {
+        DrawRec spinDraw;
+        f32 spinMatrix[3][4];
         f32 zero = 0.0f;
-        m2[0][3] = zero;
-        m2[1][3] = zero;
-        m2[2][3] = zero;
-        f32 angle = *(f32*)(this_ + 0x254);
-        f32 scale = *(f32*)(this_ + 0x250);
-        bzbrRotMtx(m2, zero, angle, zero, scale);
-        rec2.w18 = m2;
-        s32 id = lbl_8049F408[*(s32*)(this_ + 0x244)] + 0x10;
-        if (*(s32*)(this_ + 4) < 8) {
-            void* res = (*(BzbrResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->get(0x534f4220, lbl_80465B80);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, &rec2, 1.0f, 1.0f);
+        spinMatrix[0][3] = zero;
+        spinMatrix[1][3] = zero;
+        spinMatrix[2][3] = zero;
+        f32 angle = actor->mSpinAngle;
+        f32 scale = actor->mSpinScale;
+        bzbrRotMtx(spinMatrix, zero, angle, zero, scale);
+        spinDraw.w18 = spinMatrix;
+        s32 spriteFrame = lbl_8049F408[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME;
+        if ((s32)actor->mActor.mRoom < BzbrActor::HANDHELD_ROOM_START) {
+            void* spriteResource = (*(BzbrResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->get(BzbrActor::SPRITE_RESOURCE_TYPE, lbl_80465B80);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mActor.mPos, spriteResource, spriteFrame, &spinDraw, 1.0f, 1.0f);
         }
-    } else if (*(s32*)(this_ + 0x230) != 3) {
-        f32 ys = *(f32*)(this_ + 0x25c);
-        f32 xs = *(f32*)(this_ + 0x258);
-        mtx[0][0] = xs;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = ys;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = ys;
-        rec.w18 = mtx;
-        f32 zero = mtx[0][1];
-        if (*(f32*)(this_ + 0x14) != zero) {
-            rec.w30 = 0x11;
+    } else if (actor->mState != BzbrActor::RECOVERING) {
+        f32 scaleY = actor->mScaleY;
+        f32 scaleX = actor->mScaleX;
+        scaleMatrix[0][0] = scaleX;
+        scaleMatrix[0][1] = 0.0f;
+        scaleMatrix[0][2] = 0.0f;
+        scaleMatrix[1][0] = 0.0f;
+        scaleMatrix[1][1] = scaleY;
+        scaleMatrix[1][2] = 0.0f;
+        scaleMatrix[2][0] = 0.0f;
+        scaleMatrix[2][1] = 0.0f;
+        scaleMatrix[2][2] = scaleY;
+        draw.w18 = scaleMatrix;
+        f32 zero = scaleMatrix[0][1];
+        if (actor->mActor.mPos.z != zero) {
+            draw.w30 = 0x11;
         }
-        fn_801F06F0(this_, lbl_80465B80, lbl_8049F408[*(s32*)(this_ + 0x244)] + 0x10, &rec, 0, 1.0f, 1.0f);
+        fn_801F06F0(actor, lbl_80465B80, lbl_8049F408[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME, &draw, 0, 1.0f, 1.0f);
     } else {
-        fn_801F06F0(this_, lbl_80465B80, lbl_8049F418[*(s32*)(this_ + 0x244)] + 0x10, 0, 0, 1.0f, 1.0f);
+        fn_801F06F0(actor, lbl_80465B80, lbl_8049F418[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME, 0, 0, 1.0f, 1.0f);
     }
 }
 
