@@ -144,98 +144,99 @@ extern "C" void fn_80139D70(void) {
     fn_8043D8B4(lbl_8053AED0);
 }
 
-extern "C" void fn_80139D9C(unsigned char* p) {
-    bool bVar1;
-    s32 iVar3 = *(s32*)(lbl_8053AAF8 + 0x4c);
-    if (iVar3 != 7 || *(s32*)(lbl_8053AAF8 + 0x60) < 4) {
+extern "C" void fn_80139D9C(u8* scene) {
+    // Tick the scene and refresh the shared player state unless writes are locked.
+    bool locked;
+    s32 sceneMode = *(s32*)(lbl_8053AAF8 + 0x4c);
+    if (sceneMode != 7 || *(s32*)(lbl_8053AAF8 + 0x60) < 4) {
         if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) {
-            bVar1 = true;
+            locked = true;
         } else {
-            bVar1 = lbl_8053AAF8[0x88] == 2;
+            locked = lbl_8053AAF8[0x88] == 2;
         }
-        if (!bVar1 && (lbl_8053AAF8[0x7f] != 0 || (iVar3 != 0xa && iVar3 != 0xc))) {
-            goto SKIP;
+        if (!locked && (lbl_8053AAF8[0x7f] != 0 || (sceneMode != 0xa && sceneMode != 0xc))) {
+            goto UPDATE_CORE_ONLY;
         }
     }
     fn_80136500(lbl_8053AAF8);
-    ((VObj2*)*(void**)(p + 0xc))->v08();
+    ((VObj2*)*(void**)(scene + 0xc))->v08();
     fn_8023F390();
-    fn_801914C4(*(void**)(p + 0x20));
-    fn_8016DE30(*(void**)(p + 0x24));
-    fn_801F871C(*(void**)(p + 8));
-    fn_80190DC8(*(void**)(p + 0x20));
-    fn_8016DCEC(*(void**)(p + 0x24));
+    fn_801914C4(*(void**)(scene + 0x20));
+    fn_8016DE30(*(void**)(scene + 0x24));
+    fn_801F871C(*(void**)(scene + 8));
+    fn_80190DC8(*(void**)(scene + 0x20));
+    fn_8016DCEC(*(void**)(scene + 0x24));
     fn_802A3A0C(lbl_8053AC98);
     fn_8038D570();
     fn_80136364(lbl_8053AAF8);
-    if (*(void**)(p + 0x2c) != 0) {
-        fn_8044B960(*(void**)(p + 0x2c));
+    if (*(void**)(scene + 0x2c) != 0) {
+        fn_8044B960(*(void**)(scene + 0x2c));
     }
-    goto END;
-SKIP:
+    goto UPDATE_PLAYER_STATE;
+UPDATE_CORE_ONLY:
     fn_8023F390();
     fn_802A3A0C(lbl_8053AC98);
-END:
+UPDATE_PLAYER_STATE:
     fn_8011921C();
     fn_80118E20();
-    *(s32*)(p + 0x34) += 1;
-    unsigned char* base = lbl_80529DEC;
-    unsigned char* q = lbl_80529DEC;
-    for (s32 i = 0; i < 4; i++) {
-        void* r = fn_80236100(i);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(base + 0x118) == 9 && *(s32*)(base + 0x11c) == 3) {
-            bVar1 = true;
+    *(s32*)(scene + 0x34) += 1;
+    u8* stateBase = lbl_80529DEC;
+    u8* playerStateSlot = lbl_80529DEC;
+    for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+        void* playerValue = fn_80236100(playerIndex);
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+            locked = true;
         } else {
-            bVar1 = false;
+            locked = false;
         }
-        if (!bVar1) {
-            *(void**)(q + 0x150) = r;
+        if (!locked) {
+            *(void**)(playerStateSlot + 0x150) = playerValue;
         }
-        r = fn_80237774(i);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(base + 0x118) == 9 && *(s32*)(base + 0x11c) == 3) {
-            bVar1 = true;
+        playerValue = fn_80237774(playerIndex);
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+            locked = true;
         } else {
-            bVar1 = false;
+            locked = false;
         }
-        if (!bVar1) {
-            *(void**)(q + 0x160) = r;
+        if (!locked) {
+            *(void**)(playerStateSlot + 0x160) = playerValue;
         }
-        r = fn_80235A30(i);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(base + 0x118) == 9 && *(s32*)(base + 0x11c) == 3) {
-            bVar1 = true;
+        playerValue = fn_80235A30(playerIndex);
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+            locked = true;
         } else {
-            bVar1 = false;
+            locked = false;
         }
-        if (!bVar1) {
-            *(void**)(q + 0x170) = r;
+        if (!locked) {
+            *(void**)(playerStateSlot + 0x170) = playerValue;
         }
-        r = fn_8023587C(i);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(base + 0x118) == 9 && *(s32*)(base + 0x11c) == 3) {
-            bVar1 = true;
+        playerValue = fn_8023587C(playerIndex);
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+            locked = true;
         } else {
-            bVar1 = false;
+            locked = false;
         }
-        if (!bVar1) {
-            *(void**)(q + 0x180) = r;
+        if (!locked) {
+            *(void**)(playerStateSlot + 0x180) = playerValue;
         }
-        r = fn_80235ACC(i);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(base + 0x118) == 9 && *(s32*)(base + 0x11c) == 3) {
-            bVar1 = true;
+        playerValue = fn_80235ACC(playerIndex);
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+            locked = true;
         } else {
-            bVar1 = false;
+            locked = false;
         }
-        if (!bVar1) {
-            *(void**)(q + 0x190) = r;
+        if (!locked) {
+            *(void**)(playerStateSlot + 0x190) = playerValue;
         }
-        q += 4;
+        playerStateSlot += 4;
     }
-    unsigned char* pl = lbl_8053AAF8;
-    setUpdateWord(0x1b0, *(void**)(pl + 0xf8), pl, base);
-    setUpdateByte(0x214, pl[0xfc], pl, base);
+    u8* gameState = lbl_8053AAF8;
+    setUpdateWord(0x1b0, *(void**)(gameState + 0xf8), gameState, stateBase);
+    setUpdateByte(0x214, gameState[0xfc], gameState, stateBase);
     if ((lbl_80529DEC[0x24a] & 1) == 0 && (lbl_80529DEC[0x24a] & 2) == 0 && (lbl_80529DEC[0x24a] & 4) == 0 && (lbl_80529DEC[0x24a] & 8) == 0) {
-        setUpdateByte(0x215, 1, pl, base);
+        setUpdateByte(0x215, 1, gameState, stateBase);
     } else {
-        setUpdateByte(0x215, 0, pl, base);
+        setUpdateByte(0x215, 0, gameState, stateBase);
     }
 }
 
