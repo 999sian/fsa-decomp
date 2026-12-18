@@ -1389,94 +1389,95 @@ extern "C" u16 fn_80226998(Vec2f*, s32);
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8 lbl_80529DEC[];
 extern Vec2f lbl_8046B9C8[];
-extern "C" void fn_8026E68C(u8* p, u16 key) {
-    u8* pl;
-    fn_802381B8(*(void**)(*(u8**)(p + 4) + 4));
-    if (fn_80241230(*(void**)(p + 4))) {
-        p[*(s32*)(p + 0x1c) + 0x38] = 1;
+// Searches for a valid landing tile in the requested direction and queues the player's move.
+extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
+    u8* player;
+    fn_802381B8(*(void**)(*(u8**)(moveContext + 4) + 4));
+    if (fn_80241230(*(void**)(moveContext + 4))) {
+        moveContext[*(s32*)(moveContext + 0x1c) + 0x38] = 1;
         return;
     }
-    if (fn_80240F28(*(void**)(p + 4)) && fn_802415CC(*(void**)(p + 4)) >= 2) {
-        p[*(s32*)(p + 0x1c) + 0x38] = 1;
+    if (fn_80240F28(*(void**)(moveContext + 4)) && fn_802415CC(*(void**)(moveContext + 4)) >= 2) {
+        moveContext[*(s32*)(moveContext + 0x1c) + 0x38] = 1;
         return;
     }
-    if (!fn_80240670(*(void**)(p + 4)) &&
-        (fn_8026EB1C(p, key) || fn_8024F5E4(*(void**)(p + 4)) || fn_80240F28(*(void**)(p + 4)) ||
+    if (!fn_80240670(*(void**)(moveContext + 4)) &&
+        (fn_8026EB1C(moveContext, direction) || fn_8024F5E4(*(void**)(moveContext + 4)) || fn_80240F28(*(void**)(moveContext + 4)) ||
          (lbl_8053AAF8[0x7f] && *(s32*)(lbl_80529DEC + 0x118) == 2 && *(s32*)(lbl_80529DEC + 0x11c) == 1))) {
-        Vec2f pos;
-        pos.x = *(f32*)(p + 8);
-        pos.y = *(f32*)(p + 0xc);
-        if (key == 0x12 || key == 0x13) {
-            pos.y += 16.0f;
+        Vec2f landingPos;
+        landingPos.x = *(f32*)(moveContext + 8);
+        landingPos.y = *(f32*)(moveContext + 0xc);
+        if (direction == 0x12 || direction == 0x13) {
+            landingPos.y += 16.0f;
         }
-        bool found = false;
+        bool foundLanding = false;
         do {
-            pos.x += lbl_8046B9C8[key - 0x10].x;
-            pos.y += lbl_8046B9C8[key - 0x10].y;
-            s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
-            u8* base = fn_802D6A9C();
-            HitRect* r = (room < 8) ? (HitRect*)(base + 0xcc) : (HitRect*)(base + 0xdc);
-            if (!rectContains(*r, &pos)) {
+            landingPos.x += lbl_8046B9C8[direction - 0x10].x;
+            landingPos.y += lbl_8046B9C8[direction - 0x10].y;
+            s32 room = *(s32*)(*(u8**)(moveContext + 4) + 0x3b4);
+            u8* area = fn_802D6A9C();
+            HitRect* bounds = (room < 8) ? (HitRect*)(area + 0xcc) : (HitRect*)(area + 0xdc);
+            if (!rectContains(*bounds, &landingPos)) {
                 break;
             }
-            u16 t = fn_802265FC(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4));
-            if (t == 0 || t == 3 || t == 0xd || t == 0x39 || t == 0x3a) {
-                found = true;
+            u16 tileKind = fn_802265FC(&landingPos, *(s32*)(*(u8**)(moveContext + 4) + 0x3b4));
+            if (tileKind == 0 || tileKind == 3 || tileKind == 0xd || tileKind == 0x39 || tileKind == 0x3a) {
+                foundLanding = true;
             }
-        } while (!found);
-        if (!found) {
-            if (key == 0x12 || key == 0x13) {
-                pos.x = *(f32*)(p + 8);
-                pos.y = *(f32*)(p + 0xc);
+        } while (!foundLanding);
+        if (!foundLanding) {
+            if (direction == 0x12 || direction == 0x13) {
+                landingPos.x = *(f32*)(moveContext + 8);
+                landingPos.y = *(f32*)(moveContext + 0xc);
                 do {
-                    pos.x += lbl_8046B9C8[key - 0x10].x;
-                    pos.y += lbl_8046B9C8[key - 0x10].y;
-                    s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
-                    u8* base = fn_802D6A9C();
-                    HitRect* r = (room < 8) ? (HitRect*)(base + 0xcc) : (HitRect*)(base + 0xdc);
-                    if (!rectContains(*r, &pos)) {
+                    landingPos.x += lbl_8046B9C8[direction - 0x10].x;
+                    landingPos.y += lbl_8046B9C8[direction - 0x10].y;
+                    s32 room = *(s32*)(*(u8**)(moveContext + 4) + 0x3b4);
+                    u8* area = fn_802D6A9C();
+                    HitRect* bounds = (room < 8) ? (HitRect*)(area + 0xcc) : (HitRect*)(area + 0xdc);
+                    if (!rectContains(*bounds, &landingPos)) {
                         return;
                     }
-                    u16 t = fn_802265FC(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4));
-                    if (t == 0 || t == 3 || t == 0xd || t == 0x39 || t == 0x3a) {
-                        found = true;
+                    u16 tileKind = fn_802265FC(&landingPos, *(s32*)(*(u8**)(moveContext + 4) + 0x3b4));
+                    if (tileKind == 0 || tileKind == 3 || tileKind == 0xd || tileKind == 0x39 || tileKind == 0x3a) {
+                        foundLanding = true;
                     }
-                } while (!found);
+                } while (!foundLanding);
             } else {
                 return;
             }
         }
-        pos.x = 8.0f + (f32)((u32)(s32)pos.x & ~0xf);
-        pos.y = 8.0f + (f32)((u32)(s32)pos.y & ~0xf);
-        if (fn_80226998(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) == 0x17e) {
-            pos.x += 8.0f;
-        } else if (fn_80226998(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) == 0x17f) {
-            pos.x -= 8.0f;
+        landingPos.x = 8.0f + (f32)((u32)(s32)landingPos.x & ~0xf);
+        landingPos.y = 8.0f + (f32)((u32)(s32)landingPos.y & ~0xf);
+        if (fn_80226998(&landingPos, *(s32*)(*(u8**)(moveContext + 4) + 0x3b4)) == 0x17e) {
+            landingPos.x += 8.0f;
+        } else if (fn_80226998(&landingPos, *(s32*)(*(u8**)(moveContext + 4) + 0x3b4)) == 0x17f) {
+            landingPos.x -= 8.0f;
         }
-        pl = *(u8**)(p + 4);
-        bool ok;
-        if (!pl[0xd64]) {
-            if (fn_80251AEC(pl, 0x38)) {
-                *(f32*)(pl + 0x324) = pos.x;
-                *(f32*)(pl + 0x328) = pos.y;
-                ok = true;
-                goto done;
+        player = *(u8**)(moveContext + 4);
+        bool queuedMove;
+        if (!player[0xd64]) {
+            if (fn_80251AEC(player, 0x38)) {
+                *(f32*)(player + 0x324) = landingPos.x;
+                *(f32*)(player + 0x328) = landingPos.y;
+                queuedMove = true;
+                goto moveResult;
             }
         } else {
-            if (fn_80251AEC(pl, 0x13)) {
-                *(f32*)(pl + 0x324) = pos.x;
-                *(f32*)(pl + 0x328) = pos.y;
-                ok = true;
-                goto done;
+            if (fn_80251AEC(player, 0x13)) {
+                *(f32*)(player + 0x324) = landingPos.x;
+                *(f32*)(player + 0x328) = landingPos.y;
+                queuedMove = true;
+                goto moveResult;
             }
         }
-        ok = false;
-    done:
-        if (ok && key == 0x11) {
-            (*(u8**)(p + 4))[0x441] = 1;
+        queuedMove = false;
+    moveResult:
+        if (queuedMove && direction == 0x11) {
+            (*(u8**)(moveContext + 4))[0x441] = 1;
         }
     } else {
-        p[*(s32*)(p + 0x1c) + 0x38] = 1;
+        moveContext[*(s32*)(moveContext + 0x1c) + 0x38] = 1;
     }
 }
 
