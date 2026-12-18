@@ -1893,8 +1893,7 @@ extern "C" void* fn_8043F504(u8* self) {
 }
 #pragma opt_strength_reduction reset
 extern "C" void fn_804408F0(const JGeometry::TVec3<f32>* self) {
-    JGeometry::TVec3<f32> v = *self;
-    fn_8043E7CC(lbl_8053AED0, &v);
+    ((void (*)(void*, JGeometry::TVec3<f32>))fn_8043E7CC)(lbl_8053AED0, *self);
 }
 #pragma inline_depth(8)
 extern "C" void* fn_80440928(f32 a, f32 b) { return ((void* (*)(void*, f32, f32))fn_8043DF8C)(lbl_8053AED0, a, b); }
