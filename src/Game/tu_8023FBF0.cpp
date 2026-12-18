@@ -2898,47 +2898,48 @@ void fn_8025250C(char* p) {
     }
 }
 
-s32 fn_802527B0(char* p, s32* out) {
-    out[0] = 0; out[1] = 0;
-    if (!fn_80251BFC(p, 0x1b)) return 0;
-    if (S32(p, 0x1240) == 0x1b) return 0;
-    if (U8(p, 0x454) != 0) return 0;
-    if (S32(p, 0x3b4) >= 8) return 0;
-    if (U8(p, 0x1216) == 1) return 0;
-    JGeometry::TVec3<f32> v = V3(p, 0x8);
-    if (!fn_8025F448(p) && v.z > lbl_80540070) return 0;
-    JGeometry::TBox2<f32> box;
-    box = *(JGeometry::TBox2<f32>*)(fn_802D6A9C() + 0xcc);
-    if (v.x <= lbl_80540078 + box.i.x) {
-        if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C82C(S32(p, 0x4)) < lbl_80540034 || (u8)fn_80225EF4(&v, 0)) {
-            JGeometry::TVec2<f32> pos(lbl_80540050 + box.i.x, v.y);
-            u16 kind = fn_802265FC(&pos, S32(p, 0x3b4));
-            if (kind == 1 || (kind == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
-            out[0] = -1; out[1] = 0; return 1;
+// Find the direction of a passable room edge the player can exit through.
+s32 fn_802527B0(char* player, s32* exitDirection) {
+    exitDirection[0] = 0; exitDirection[1] = 0;
+    if (!fn_80251BFC(player, 0x1b)) return 0;
+    if (S32(player, 0x1240) == 0x1b) return 0;
+    if (U8(player, 0x454) != 0) return 0;
+    if (S32(player, 0x3b4) >= 8) return 0;
+    if (U8(player, 0x1216) == 1) return 0;
+    JGeometry::TVec3<f32> position = V3(player, 0x8);
+    if (!fn_8025F448(player) && position.z > lbl_80540070) return 0;
+    JGeometry::TBox2<f32> roomBounds;
+    roomBounds = *(JGeometry::TBox2<f32>*)(fn_802D6A9C() + 0xcc);
+    if (position.x <= lbl_80540078 + roomBounds.i.x) {
+        if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C82C(S32(player, 0x4)) < lbl_80540034 || (u8)fn_80225EF4(&position, 0)) {
+            JGeometry::TVec2<f32> tilePosition(lbl_80540050 + roomBounds.i.x, position.y);
+            u16 tileType = fn_802265FC(&tilePosition, S32(player, 0x3b4));
+            if (tileType == 1 || (tileType == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
+            exitDirection[0] = -1; exitDirection[1] = 0; return 1;
         }
     }
-    if (v.x >= box.f.x - lbl_80540078) {
-        if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C82C(S32(p, 0x4)) > lbl_80540034 || (u8)fn_80225EF4(&v, 0)) {
-            JGeometry::TVec2<f32> pos(box.f.x - lbl_80540050, v.y);
-            u16 kind = fn_802265FC(&pos, S32(p, 0x3b4));
-            if (kind == 1 || (kind == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
-            out[0] = 1; out[1] = 0; return 1;
+    if (position.x >= roomBounds.f.x - lbl_80540078) {
+        if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C82C(S32(player, 0x4)) > lbl_80540034 || (u8)fn_80225EF4(&position, 0)) {
+            JGeometry::TVec2<f32> tilePosition(roomBounds.f.x - lbl_80540050, position.y);
+            u16 tileType = fn_802265FC(&tilePosition, S32(player, 0x3b4));
+            if (tileType == 1 || (tileType == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
+            exitDirection[0] = 1; exitDirection[1] = 0; return 1;
         }
     }
-    if (v.y <= lbl_80540078 + box.i.y) {
-        if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C76C(S32(p, 0x4)) > lbl_80540034 || (u8)fn_80225EF4(&v, 0)) {
-            JGeometry::TVec2<f32> pos(v.x, lbl_80540050 + box.i.y);
-            u16 kind = fn_802265FC(&pos, S32(p, 0x3b4));
-            if (kind == 1 || (kind == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
-            out[0] = 0; out[1] = -1; return 1;
+    if (position.y <= lbl_80540078 + roomBounds.i.y) {
+        if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C76C(S32(player, 0x4)) > lbl_80540034 || (u8)fn_80225EF4(&position, 0)) {
+            JGeometry::TVec2<f32> tilePosition(position.x, lbl_80540050 + roomBounds.i.y);
+            u16 tileType = fn_802265FC(&tilePosition, S32(player, 0x3b4));
+            if (tileType == 1 || (tileType == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
+            exitDirection[0] = 0; exitDirection[1] = -1; return 1;
         }
     }
-    if (v.y >= box.f.y - lbl_80540078) {
-        if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C76C(S32(p, 0x4)) < lbl_80540034 || (u8)fn_80225EF4(&v, 0)) {
-            JGeometry::TVec2<f32> pos(v.x, box.f.y - lbl_80540050);
-            u16 kind = fn_802265FC(&pos, S32(p, 0x3b4));
-            if (kind == 1 || (kind == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
-            out[0] = 0; out[1] = 1; return 1;
+    if (position.y >= roomBounds.f.y - lbl_80540078) {
+        if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C76C(S32(player, 0x4)) < lbl_80540034 || (u8)fn_80225EF4(&position, 0)) {
+            JGeometry::TVec2<f32> tilePosition(position.x, roomBounds.f.y - lbl_80540050);
+            u16 tileType = fn_802265FC(&tilePosition, S32(player, 0x3b4));
+            if (tileType == 1 || (tileType == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
+            exitDirection[0] = 0; exitDirection[1] = 1; return 1;
         }
     }
     return 0;
