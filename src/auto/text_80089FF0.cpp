@@ -96,9 +96,9 @@ static inline bool showExceptionAddress(u32 addr, char* const base = lbl_8045E87
         if (lbl_8052E894.getFirstLink()) {
             BOOL result;
             if (mapped == true)
-                result = fn_8008C528(name, sectionOffset, sectionIndex, (u32)&outA, (u32)&outB, (u32)buf, 0x100, 1, flag);
+                result = fn_8008C528(name, sectionOffset, sectionIndex, (MapOut)&outA, (MapOut)&outB, (MapLine)buf, 0x100, 1, flag);
             else
-                result = fn_8008C528(0, addr, -1, (u32)&outA, (u32)&outB, (u32)buf, 0x100, 1, flag);
+                result = fn_8008C528(0, addr, -1, (MapOut)&outA, (MapOut)&outB, (MapLine)buf, 0x100, 1, flag);
             if ((u8)result == 1) return true;
         }
         ok = false;
