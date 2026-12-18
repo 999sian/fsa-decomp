@@ -197,14 +197,6 @@ static const u64 sPlayerItemTags[22] = {
     'P3pli01', 'P3pli02', 'P3pli03', 'P3pli04', 'P3pli05', 'P3pli06',
     'P4pli01', 'P4pli02', 'P4pli03', 'P4pli04', 'P4pli05', 'P4pli06', 'P4pli07', 'P4pli08',
 };
-static inline void MenuFadeRow803E(Tu803E1668Obj* menu, s32 row, f32 rate) {
-    const u8* alphas = (u8*)menu + row * 6;
-    const u64* tags = sRowTags[row];
-    for (s32 i = 0; i < 6; i++) {
-        f32 alpha = alphas[i + 0x280];
-        (*(J2DPane**)((u8*)menu + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
-    }
-}
 typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
