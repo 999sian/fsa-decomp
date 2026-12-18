@@ -177,7 +177,7 @@ extern "C" void fn_8034ACF4(u8* self) {
 extern "C" void fn_8034AFE8(u8* p) {
     const char* str;
     s32 id;
-    char* tbl = lbl_804720E8;
+    char* tbl = (char*)lbl_804720E8;
     switch (*(s32*)(p + 0x244)) {
     case 0: {
         char* base;
