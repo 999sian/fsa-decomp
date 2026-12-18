@@ -819,8 +819,20 @@ inline s32 linkRankConst(const s32* p) {
     }
     return c + 1;
 }
+inline void countIfLinkedConst(const s32* p, s32 i, s32& c) {
+    s32 linked = p[0xd60 / 4];
+    if (linked >= 0) {
+        if (linked == GetPlayerLinkTargetIndex(i)) {
+            c++;
+        }
+    } else {
+        linked = p[1];
+        if (linked == GetPlayerLinkTargetIndex(i)) {
+            c++;
+        }
+    }
+}
 inline s32 countSharingConst(const s32* p) {
-    s32 linked = -1;
     s32 c;
     s32 i;
     c = 0;
@@ -828,17 +840,7 @@ inline s32 countSharingConst(const s32* p) {
         if (i == p[1]) {
             c++;
         } else if (IsPlayerLinked(i)) {
-            linked = p[0xd60 / 4];
-            if (linked >= 0) {
-                if (linked == GetPlayerLinkTargetIndex(i)) {
-                    c++;
-                }
-            } else {
-                linked = p[1];
-                if (linked == GetPlayerLinkTargetIndex(i)) {
-                    c++;
-                }
-            }
+            countIfLinkedConst(p, i, c);
         } else if (i == p[0xd60 / 4]) {
             c++;
         }
