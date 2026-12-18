@@ -770,9 +770,6 @@ extern "C" void fn_8029A974(char* self);
 
 // Puts the block's own tiles into the room map (once).
 static inline void stampHouseGrid(char* self) {
-    char* row;
-    s32 i, j;
-    char* col;
     JGeometry::TVec3f gridBase;
     if (*(u8*)(self + 0x24c) == 0) {
         *(u8*)(self + 0x24c) = 1;
@@ -783,10 +780,10 @@ static inline void stampHouseGrid(char* self) {
         gridBase.y += 8.0f;
         gridBase.z = 0.0f;
         JGeometry::TVec3f grid(gridBase);
-        for (i = 0, row = self; i < 6; i++, row += 0xc) {
+        for (s32 i = 0; i < 6; i++) {
             grid.y = gridBase.y;
-            for (j = 0, col = row; j < 6; j++, col += 2) {
-                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(col + 0x3b0));
+            for (s32 j = 0; j < 6; j++) {
+                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(self + i * 0xc + j * 2 + 0x3b0));
                 fn_802A381C(lbl_8053AC98, &grid, 1, 0);
                 grid.y += 16.0f;
             }
