@@ -15,6 +15,8 @@ enum SpriteRendererOffset {
 };
 
 enum SpriteRendererCapacity {
+    SPRITE_PALETTE_SIZE = 0x200, /* 256 colors of 2 bytes */
+    SPRITE_UNPACK_BUFFER_SIZE = 0x8000,
     SPRITE_VERTEX_BUFFER_COUNT = 2,
     SPRITE_POSITION_COLOR_CAPACITY = 0x1081,
     SPRITE_TEXCOORD_CAPACITY = 0x1000,
