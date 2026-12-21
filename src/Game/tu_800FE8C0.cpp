@@ -124,14 +124,7 @@ inline void advance(AnimSeq* a, const u8* seq) {
 
 #pragma opt_propagation on
 extern "C" void fn_800FE8C0(AnimSeq* a) {
-    s32& op = a->op;
-    s32& prevOp = a->prevOp;
-    if (op != prevOp) {
-        prevOp = op;
-        a->timer = 0;
-        a->idx = 0;
-        a->flags &= ~0x20;
-    }
+    restartIfChanged(a);
     advance(a, selectFrame(a));
 }
 // ---- from Game/fn_800FEB78.cpp

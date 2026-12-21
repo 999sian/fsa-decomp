@@ -321,7 +321,7 @@ count=fn_8034AAA0(self);
 }
 box.i.x=*(f32*)(self+0x60);box.i.y=*(f32*)(self+0x64);box.f.x=*(f32*)(self+0x68);box.f.y=*(f32*)(self+0x6c);box.addPos(*(JGeometry::TVec2<f32>*)(self+0xc));
 fn_80239914(&box,*(s32*)(self+0x4),*(s32*)(self+0x198));
-s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4);u8* collisions=fn_8020D58C();fn_8020D8C0(collisions+collisions[0]*0x784+4,&box,room,roomHandle);
+s32 room; s32 roomHandle; roomHandle=*(s32*)(self+0x198);room=*(s32*)(self+0x4);u8* collisions=fn_8020D58C();fn_8020D8C0(collisions+collisions[0]*0x784+4,&box,room,roomHandle);
 fn_8034ACF4(self);
 s32 state=*(s32*)(self+0x230);switch(state){
 case 0:

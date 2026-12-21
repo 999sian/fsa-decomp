@@ -108,12 +108,11 @@ static inline s32 cardBlockValid(const u8* const data) {
 }
 extern "C" s32 fn_803B933C(void* unused, void* slots, s32 idx);
 extern "C" u8 lbl_8050EC80[];
-#pragma optimization_level 3
-#pragma opt_loop_invariants off
+#pragma opt_lifetimes off
 extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 size) {
     u8* base = lbl_8051E2C0;
-    u8* blkA = base + 0;
-    u8* blkB = base + 0x2000;
+    u8* blkA = saveBlock0;
+    u8* blkB = saveBlock1;
     s32 changed = 0;
     s32 result;
     s32 vA0, vA1, vA2, vB0, vB1, vB2;
@@ -127,16 +126,82 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
     if (result != 0) {
         return result;
     }
-    vA0 = cardBlockValid(blkA + 0xa);
-    vA1 = cardBlockValid(blkA + 0xd2);
-    vA2 = cardBlockValid(blkA + 0x19a);
+    {
+        u8* data = blkA + 0xa;
+        u8* p = data;
+        u32 inv = 0;
+        u32 sum = 0;
+        for (s32 remaining = 192; remaining != 0; --remaining) {
+            const u8 value = *p++;
+            sum += value;
+            inv += ~value;
+        }
+        vA0 = (((u64)sum << 32) | inv) == *(const u64*)(data + 0xc0);
+    }
+    {
+        u8* data = blkA + 0xd2;
+        u8* p = data;
+        u32 inv = 0;
+        u32 sum = 0;
+        for (s32 remaining = 192; remaining != 0; --remaining) {
+            const u8 value = *p++;
+            sum += value;
+            inv += ~value;
+        }
+        vA1 = (((u64)sum << 32) | inv) == *(const u64*)(data + 0xc0);
+    }
+    {
+        u8* data = blkA + 0x19a;
+        u8* p = data;
+        u32 inv = 0;
+        u32 sum = 0;
+        for (s32 remaining = 192; remaining != 0; --remaining) {
+            const u8 value = *p++;
+            sum += value;
+            inv += ~value;
+        }
+        vA2 = (((u64)sum << 32) | inv) == *(const u64*)(data + 0xc0);
+    }
     result = CARDRead(fileInfo, blkB, 0x2000, 0x4000);
     if (result != 0) {
         return result;
     }
-    vB0 = cardBlockValid(blkB + 0xa);
-    vB1 = cardBlockValid(blkB + 0xd2);
-    vB2 = cardBlockValid(blkB + 0x19a);
+    {
+        u8* data = blkB + 0xa;
+        u8* p = data;
+        u32 inv = 0;
+        u32 sum = 0;
+        for (s32 remaining = 192; remaining != 0; --remaining) {
+            const u8 value = *p++;
+            sum += value;
+            inv += ~value;
+        }
+        vB0 = (((u64)sum << 32) | inv) == *(const u64*)(data + 0xc0);
+    }
+    {
+        u8* data = blkB + 0xd2;
+        u8* p = data;
+        u32 inv = 0;
+        u32 sum = 0;
+        for (s32 remaining = 192; remaining != 0; --remaining) {
+            const u8 value = *p++;
+            sum += value;
+            inv += ~value;
+        }
+        vB1 = (((u64)sum << 32) | inv) == *(const u64*)(data + 0xc0);
+    }
+    {
+        u8* data = blkB + 0x19a;
+        u8* p = data;
+        u32 inv = 0;
+        u32 sum = 0;
+        for (s32 remaining = 192; remaining != 0; --remaining) {
+            const u8 value = *p++;
+            sum += value;
+            inv += ~value;
+        }
+        vB2 = (((u64)sum << 32) | inv) == *(const u64*)(data + 0xc0);
+    }
 
     if (!vA0) {
         s = 0;
@@ -144,7 +209,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
         if (s == 0) {
             fn_803B933C(lbl_8050EC80, blkA + 0xa, 0);
             fn_803BACF8(blkA + 0xa, 0);
-            cardBlockValid(blkA + 0xa);
+            fn_803BADAC(blkA + 0xa);
         } else if (vB0) {
             memcpy(blkA + 0xa, blkB + 0xa, 200);
             changed = 1;
@@ -158,7 +223,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
         if (s == 0) {
             fn_803B933C(lbl_8050EC80, blkA + 0xa, 1);
             fn_803BACF8(blkA + 0xa, 1);
-            cardBlockValid(blkA + 0xd2);
+            fn_803BADAC(blkA + 0xd2);
         } else if (vB1) {
             memcpy(blkA + 0xd2, blkB + 0xd2, 200);
             changed = 1;
@@ -172,7 +237,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
         if (s == 0) {
             fn_803B933C(lbl_8050EC80, blkA + 0xa, 2);
             fn_803BACF8(blkA + 0xa, 2);
-            cardBlockValid(blkA + 0x19a);
+            fn_803BADAC(blkA + 0x19a);
         } else if (vB2) {
             memcpy(blkA + 0x19a, blkB + 0x19a, 200);
             changed = 1;
@@ -210,8 +275,10 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
         }
     }
 
-    for (i = 0; i < 3; i++) {
-        u8* rec = blkA + 0xa + i * 0xc8;
+    s32 limit = 99999;
+    s32 slot = 0;
+    for (i = 0; i < 3; i++, slot += 0xc8) {
+        u8* rec = blkA + (slot + 0xa);
         u8 gap = 0;
         u8 dirty = 0;
         u8 v = rec[0x65];
@@ -271,11 +338,11 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
                 dirty = 1;
             }
         }
-        if (*(s32*)(rec + 0xc) > 99999) {
+        if (*(s32*)(rec + 0xc) > limit) {
             *(s32*)(rec + 0xc) = 0;
             dirty = 1;
         }
-        if (*(s32*)(rec + 0x10) > 99999) {
+        if (*(s32*)(rec + 0x10) > limit) {
             *(s32*)(rec + 0x10) = 99999;
             dirty = 1;
         }
@@ -321,16 +388,17 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
                 dirty = 1;
             }
         }
+        u8* scores = rec;
         for (q = 0; q < 4; q++) {
-            for (k = 0; k < 7; k++) {
-                if (((u16*)(rec + 0x18))[q * 7 + k] > 99999) {
-                    ((u16*)(rec + 0x18))[q * 7 + k] = 0;
+            for (k = 0; k < 8; k++, scores += 2) {
+                if (*(u16*)(scores + 0x18) > limit) {
+                    *(u16*)(scores + 0x18) = 0;
                     dirty = 1;
                 }
             }
         }
         if (dirty) {
-            cardBlockValid(rec);
+            fn_803BADAC(rec);
         }
     }
 
@@ -338,16 +406,13 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
     *(u16*)(lbl_8051C1A0 + 0x2000) = *(u16*)blkA;
     CARDGetSerialNo(lbl_8051C1A0[0x1ff4], &serial);
     if (serial != *(u64*)(lbl_8051C1A0 + 0x1ff8)) {
-        memcpy(base + 0x6000, blkA + 0x262, 0x1d4c);
-        memcpy(base + 0x7d60, blkB + 0x262, 0x1d4c);
+        memcpy(saveData0, blkA + 0x262, 0x1d4c);
+        memcpy(saveData1, blkB + 0x262, 0x1d4c);
     }
     *(u64*)(lbl_8051C1A0 + 0x1ff8) = serial;
     return 0;
 }
-#pragma opt_loop_invariants reset
-#pragma optimization_level 4
-#pragma opt_lifetimes off
-#pragma opt_propagation off
+#pragma opt_lifetimes reset
 extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 size) {
     OSCalendarTime cal;
     CARDStat stat;

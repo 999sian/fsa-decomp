@@ -748,6 +748,35 @@ extern "C" void fn_80192BD8(char* this_) {
 }
 
 #pragma dont_inline on
+extern "C" s16 fn_8015465C(f32, f32);
+extern const f32 lbl_8053E2D8;
+extern const f32 lbl_8053E2DC;
+extern const f32 lbl_8053E2EC;
+extern const f32 lbl_8053E2F0;
+extern "C" void fn_8017EB44(f32*);
+extern "C" void fn_8017EB1C(f32);
+extern "C" void fn_8022ADE4();
+extern "C" s32 fn_801545E8(void*);
+extern "C" s32 fn_8015461C(void*);
+extern "C" void* fn_801546D0(void*, void*);
+extern "C" s32 fn_8022EA0C(s32);
+extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
+extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
+extern "C" u8 fn_80388CAC(s32, s32);
+extern "C" void* fn_8018A63C();
+extern "C" void* fn_8018A6AC();
+extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern const f32 lbl_8053E2F4;
+extern const f32 lbl_8053E2F8;
+extern "C" u8 fn_8022D75C(s32);
+extern "C" f32 fn_80154378(f32);
+extern "C" void fn_8018A598(void*, s32);
+extern "C" s32 fn_8018A660();
+extern "C" void fn_80230C6C(s32);
+extern "C" void fn_8017EAB4(void*);
+extern "C" void fn_8017EC70(f32*, f32);
+extern "C" void* getInstance__10ScreenFadeFv();
+extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80192D98(void* this_){u8* self=(u8*)this_;
 JGeometry::TVec3f saved,pos;
 u8 box[16];fn_8018E890(box);u8 hit=0;fn_801546BC(&pos);
@@ -812,6 +841,49 @@ if(*(u16*)(self+0x94)>=1&&*(s32*)(self+0x26c)==0&&*(f32*)(self+0x14)<lbl_8053E2D
 }
 
 switch(*(s32*)(self+0x230)){
+case 0:
+    fn_80196D70(&saved.x, (f32*)(self + 0xc));
+    saved.y += lbl_8053E29C;
+    *(s32*)(self + 0x26c) = 1;
+    fn_8017EB44(&saved.x);
+    fn_8017EB1C(lbl_8053E2D8);
+    *(s32*)(self + 0x28c) = 1;
+    if (++*(s32*)(self + 0x264) < 150) break;
+    fn_8022ADE4();
+    *(s32*)(self + 0x264) = 0;
+    *(s32*)(self + 0x230) = 1;
+case 1: {
+    fn_80196D70(&saved.x, (f32*)(self + 0xc));
+    saved.y += lbl_8053E29C;
+    fn_8017EB44(&saved.x);
+    fn_8017EB1C(lbl_8053E2D8);
+    *(s32*)(self + 0x28c) = 6;
+    s32 handle = fn_801545E8(self);
+    s32 room = fn_8015461C(self);
+    fn_8022FE80(fn_8022EA0C(0), room, handle, 0, 0);
+    fn_801546BC(&saved);
+    saved.y = lbl_8053E2DC;
+    JGeometry::TVec3f offset;
+    void* point = fn_801546D0(&offset, &saved);
+    room = fn_8015461C(self);
+    handle = fn_801545E8(self);
+    if (!fn_8038AD24(fn_8022EA0C(0), 0x34e, handle, room, point, 0x4102)) break;
+    *(s32*)(self + 0x230) = 2;
+}
+case 2: {
+    fn_80196D70(&saved.x, (f32*)(self + 0xc));
+    saved.y += lbl_8053E29C;
+    fn_8017EB44(&saved.x);
+    fn_8017EB1C(lbl_8053E2D8);
+    s32 handle = fn_801545E8(self);
+    s32 room = fn_8015461C(self);
+    fn_8022FE80(fn_8022EA0C(0), room, handle, 0, 0);
+    handle = fn_801545E8(self);
+    if (!fn_80388CAC(fn_8022EA0C(0), handle)) break;
+    fn_8018A63C();
+    *(u16*)(self + 0x94) = 1;
+    fn_80458FF0(fn_8018A6AC(), 0x10000c, 0, 0);
+}
 case 3:
 *(s32*)(self+0x264)=0;*(s32*)(self+0x23c)=lbl_8053E2E0*fn_80154744()+lbl_8053E2A0;lbl_8053AB90=0;
 if(*(s32*)(self+0x240)==0){*(s32*)(self+0x240)=lbl_8053E2E4*fn_80154744()+lbl_8053E2E0;if(*(s32*)(self+0x2a0)==3)*(s32*)(self+0x240)=lbl_8053E2E8*fn_80154744()+lbl_8053E2E8;}
@@ -828,7 +900,137 @@ if(*(s32*)(self+0x2a0)==0&&*(f32*)(self+0x10)<*(f32*)(self+0x2e0))*(s32*)(self+0
 if(*(s32*)(self+0x2a0)==1)*(s32*)(self+0x230)=25;
 if(*(s32*)(self+0x2a0)==3&&*(f32*)(self+0x10)<*(f32*)(self+0x2e0))*(s32*)(self+0x230)=22;}break;
 case 5:
-*(s32*)(self+0x264)=*(s32*)(self+0x240);*(s32*)(self+0x28c)=1;*(s32*)(self+0x23c)=50;fn_801546BC(self+0x2b8);fn_801546BC(self+0x3c);*(s32*)(self+0x268)=0;*(s32*)(self+0x26c)=0;*(s32*)(self+0x230)=6;break;
+*(s32*)(self+0x264)=*(s32*)(self+0x240);*(s32*)(self+0x28c)=1;*(s32*)(self+0x23c)=50;fn_801546BC(self+0x2b8);fn_801546BC(self+0x3c);*(s32*)(self+0x268)=0;*(s32*)(self+0x26c)=0;*(s32*)(self+0x230)=6;
+case 6: {
+    if (*(s32*)(self + 0x23c) != 0 || self[0x2a5] != 0) break;
+    *(s32*)(self + 0x240) = *(s32*)(self + 0x264);
+    *(s32*)(self + 0x230) = 3;
+    fn_80196D70(&saved.x, (f32*)(self + 0xc));
+    if (fn_80154744() < lbl_8053E2AC && *(s32*)(self + 0x2fc) >= 0) {
+        *(f32*)(self + 0xc) += lbl_8053E29C * fn_801544FC(*(s16*)(self + 0x304));
+        *(f32*)(self + 0x10) += lbl_8053E29C * fn_801544E4(*(s16*)(self + 0x304));
+        *(f32*)(self + 0x14) = lbl_8053E2C8;
+        if (!fn_801545C0(self, 0, 0)) {
+            *(u16*)(self + 0x2b6) = *(u16*)(self + 0x304);
+            if (*(s32*)(self + 0x274)) {
+                *(s32*)(self + 0x274) = 0;
+                *(s32*)(self + 0x24c) = 30;
+                *(u16*)(self + 0x2b6) = 0x9000 - (s32)(lbl_8053E2EC * fn_80154744());
+            }
+            fn_80196D70((f32*)(self + 0xc), &saved.x);
+            break;
+        }
+    }
+    f32 dx = *(f32*)(self + 0x2dc) - *(f32*)(self + 0xc);
+    f32 dy = *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10);
+    *(u16*)(self + 0x2b6) = fn_8015465C(dx, dy);
+    f32 random = fn_80154744();
+    *(u16*)(self + 0x2b6) += (s32)(lbl_8053E2EC - lbl_8053E2F0 * random);
+    *(s32*)(self + 0x274) = 0;
+    fn_80196D70(&saved.x, (f32*)(self + 0xc));
+    *(f32*)(self + 0xc) += lbl_8053E29C * fn_801544FC(*(s16*)(self + 0x2b6));
+    *(f32*)(self + 0x10) += lbl_8053E29C * fn_801544E4(*(s16*)(self + 0x2b6));
+    *(f32*)(self + 0x14) = lbl_8053E2C8;
+    if (fn_801545C0(self, 0, 0)) *(u16*)(self + 0x2b6) = fn_8015465C(dx, dy);
+    fn_80196D70((f32*)(self + 0xc), &saved.x);
+    break;
+}
+case 7:
+    *(s32*)(self + 0x28c) = 5;
+    *(u16*)(self + 0x2b4) = 0;
+    *(s32*)(self + 0x230) = 8;
+case 8: {
+    s32 handle = *(s32*)(self + 0x2fc);
+    if (handle >= 0 && !fn_8022D75C(handle)) {
+        *(s32*)(self + 0x230) = 3;
+        break;
+    }
+    f32 dy = *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10);
+    f32 dx = *(f32*)(self + 0x2dc) - *(f32*)(self + 0xc);
+    if (fn_80154378(dx * dx + dy * dy) > lbl_8053E2F4) {
+        *(u16*)(self + 0x2b4) += 0x1000;
+        fn_801F0E34(self, 0x400b2, 0);
+        *(s16*)(self + 0x2b6) = fn_8015465C(dx, dy);
+        *(f32*)(self + 0x2b8) = lbl_8053E2F8 * fn_801544FC(*(s16*)(self + 0x2b6));
+        *(f32*)(self + 0x2bc) = lbl_8053E2F8 * fn_801544E4(*(s16*)(self + 0x2b6));
+    } else {
+        *(s32*)(self + 0x28c) = 1;
+        fn_801546BC(self + 0x2b8);
+        fn_801546BC(self + 0x3c);
+    }
+    break;
+}
+case 9:
+    if (self[0x2a5] == 1) {
+        if (*(s32*)(self + 0x294) > 0) {
+            void* actor = fn_8015445C(*(s32*)(self + 0x294));
+            if (actor != 0) fn_8018A598(actor, 0);
+        }
+        f32 scale[3];
+        fn_80196D60(scale, lbl_8053E298, lbl_8053E298, lbl_8053E298);
+        fn_80196D70((f32*)(self + 0x2d0), scale);
+        *(s32*)(self + 0x294) = -1;
+        self[0x2a5] = 0;
+    }
+    if (*(s32*)(self + 0x2a0) == 1) {
+        if (fn_8018A660() == 0) break;
+        for (s32 player = 0; player < 4; ++player) fn_80230C6C(player);
+        fn_801F0E34(self, 0x50005, 0);
+        fn_80196D8C((void*)*(u32*)(self + 4), 0, lbl_8053E2F8, lbl_8053E278);
+    }
+    *(s32*)(self + 0x298) = 320;
+    for (void** emitter = (void**)(self + 0x328); emitter != (void**)(self + 0x33c); ++emitter) {
+        if (*emitter) {
+            fn_8017EAB4(*emitter);
+            *emitter = 0;
+        }
+    }
+    fn_801546BC(self + 0x2b8);
+    fn_801546BC(self + 0x3c);
+    *(s32*)(self + 0x28c) = 14;
+    self[0x2a6] = 1;
+    if (*(s32*)(self + 0x2a0) == 3) {
+        *(s32*)(self + 0x28c) = 13;
+        if (++*(s32*)(self + 0x29c) > 3) *(s32*)(self + 0x29c) = 3;
+        lbl_8053AB90 = 1;
+        *(s32*)(self + 0x298) = 320;
+        *(s32*)(self + 0x244) = 500 + 100 * *(s32*)(self + 0x29c);
+        fn_80154590(self + 0x70, lbl_8053E2BC, lbl_8053E2BC, lbl_8053E2C0, lbl_8053E2C0);
+        *(s32*)(self + 0xb0) = 14;
+    }
+    *(s32*)(self + 0x230) = 10;
+case 10:
+    if (*(u16*)(self + 0x94) == 5) {
+        *(s32*)(self + 0x28c) = 12;
+        fn_801F0E34(self, 0x50007, 0);
+        fn_801F0E34(self, 0x50008, 0);
+        SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x536, 0, 3, 0, 0, 1, lbl_8053E298);
+        SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x537, 0, 3, 0, 0, 1, lbl_8053E298);
+        SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x538, 0, 3, 0, 0, 1, lbl_8053E298);
+        if (!*(s32*)(self + 0x328)) *(s32*)(self + 0x328) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x539, 0, 3, 0, 0, 1, lbl_8053E298);
+        fn_80196D30((void*)2, 0);
+        *(s32*)(self + 0x230) = 13;
+        break;
+    }
+    if (*(s32*)(self + 0x2a0) == 1) {
+        fn_80196D70(&saved.x, (f32*)(self + 0xc));
+        fn_8017EC70(&saved.x, lbl_8053E298);
+        fn_8017EB1C(lbl_8053E2D8);
+        if (self[0x2a4] == 1) {
+            fn_80119998(getInstance__10ScreenFadeFv(), 50, 0, 2, 0, 1, 50, 0);
+            *(s32*)(self + 0x23c) = 70;
+            *(f32*)(self + 0x2b0) = lbl_8053E278;
+            self[0x2a6] = 1;
+            *(s32*)(self + 0x230) = 11;
+        }
+    } else if (*(s32*)(self + 0x244) <= 1) {
+        fn_80154590(self + 0x70, lbl_8053E2BC, lbl_8053E2BC, lbl_8053E2C0, lbl_8053E2C0);
+        *(s32*)(self + 0xb0) = 0xa040004;
+        self[0x2a6] = 1;
+        *(s32*)(self + 0x28c) = 11;
+        *(s32*)(self + 0x230) = 12;
+    }
+    break;
 }
 }
 

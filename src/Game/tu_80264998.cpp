@@ -75,7 +75,7 @@ extern "C" void fn_80264998(char* p) {
     if(self[0xcee]==1)return;
     if(self[0x1215] && !((u8)lbl_8053AAF8[0x82] & (u8)(1<<*(s32*)(self+4))))return;
     u32 alpha=fn_8023FC5C(self);
-    u32 player=GetPtrField_0x4(self);
+    s32 player=GetPtrField_0x4(self);
     if(*(u16*)(self+0x3c4)>=0x3d5)*(u16*)(self+0x3c4)=0x3d4;
     if(*(f32*)(self+0xb90)>lbl_805401F0) {
         u8 c[4];c[0]=0;c[1]=0;c[2]=0;c[3]=255;u32 color=*(u32*)c;
@@ -139,12 +139,16 @@ extern "C" void fn_80264998(char* p) {
     if(self[0x11e9])rec.w30=player+4;
     ((u8*)&rec.w10)[3]=alpha;
     Mtx scale;
+    scale[0][3]=lbl_805401F0;
+    scale[1][3]=lbl_805401F0;
+    scale[2][3]=lbl_805401F0;
     f32 zScale=*(f32*)(self+0xc8c)**(f32*)(self+0xc98);
     f32 yScale=*(f32*)(self+0xc88)**(f32*)(self+0xc94);
     f32 xScale=*(f32*)(self+0xc84)**(f32*)(self+0xc90);
-    scale[0][3]=scale[1][3]=scale[2][3]=lbl_805401F0;
+    
+    scale[0][1]=lbl_805401F0;
+    scale[0][2]=lbl_805401F0;
     scale[0][0]=xScale;
-    scale[0][1]=scale[0][2]=lbl_805401F0;
     scale[1][0]=lbl_805401F0;scale[1][1]=yScale;scale[1][2]=lbl_805401F0;
     scale[2][0]=scale[2][1]=lbl_805401F0;scale[2][2]=zScale;
     rec.w18=scale;rec.b20=0;
@@ -177,11 +181,11 @@ extern "C" void fn_80264998(char* p) {
     self[0x3d8]=rec.b1c;self[0x3d9]=rec.b1d;
     if(fn_802413F0(p) && (u8)alpha>=32) {
     if(Player_IsLinked(p)&&fn_802486A0(p)!=4&&!fn_8023188C(Player_GetLinkTargetIndex(p)))return;
-    u32 sprite=*(u16*)(self+0x3c4);
+    u16 sprite=*(u16*)(self+0x3c4);
     if(sprite==0x121)return;
     JGeometry::TVec3<f32> draw=*(JGeometry::TVec3<f32>*)(self+8)+*(JGeometry::TVec3<f32>*)(self+0x2b8);
     draw.x=(s32)draw.x;draw.y=(s32)draw.y;draw.z=(s32)draw.z;
-    if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),(void*)&draw,table+0x14,sprite,&rec);
+    playerSprite64998(*(s32*)(self+0x3b4),(void*)&draw,table+0x14,sprite,&rec);
     DrawRec water;
     if(self[0x458]==1&&*(s32*)(self+0x3dc)==2)((u8*)&water.w10)[3]=128;
     u16 tile=fn_8022461C(self+8,*(s32*)(self+0x3b4));

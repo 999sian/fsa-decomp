@@ -10,25 +10,30 @@ extern "C" unsigned char lbl_804B20F8[];
 #pragma mark fn_8045B010
 extern "C" void fn_8045AD64(void* p);
 #pragma exceptions off
+#pragma optimize_for_size on
 extern "C" void fn_8045B010(void* p) {
-    void (*call)(void*) = fn_8045AD64;
-    p = (u8*)p - 4;
-    call(p);
+    u8* base = (u8*)p;
+    base -= 4;
+    fn_8045AD64(base);
 }
+#pragma optimize_for_size reset
 #pragma exceptions reset
 extern "C" u16 fn_8045B018(void* p, u8* q) {
-    u16 (*call)(void*, u8*) = fn_8045ABC8;
-    p = (char*)p - 4;
-    return call(p, q);
+    u8* base = (u8*)p;
+    base -= 4;
+    return fn_8045ABC8(base, q);
 }
+#pragma optimize_for_size reset
 #pragma exceptions reset
 extern "C" void* fn_8045A640(void* p);
 void* fn_8045A640(void* p);
-#pragma optimization_level 4
+#pragma exceptions off
+#pragma optimize_for_size on
 extern "C" void* fn_8045B020(void* p) {
-    return fn_8045A640((void*)((u32)p - 8));
+    return fn_8045A640((char*)p - 8);
 }
-#pragma optimization_level reset
+#pragma optimize_for_size reset
+#pragma exceptions reset
 extern "C" s32 fn_8045A6F4(void* p);
 #pragma exceptions off
 extern "C" s32 fn_8045B028(void* p) {

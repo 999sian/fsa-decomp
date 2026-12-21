@@ -297,7 +297,21 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         self->m250--;
         if (self->m250 <= 0) {
             GetActorPool(); fn_801F6884();
-            gnefSetLink(self->m260, 0); gnefSetLink(self->m264, 0);
+            {
+                s32 link = self->m260;
+                if (link >= 0) {
+                    GnefActor** actors = (GnefActor**)GetActorPool();
+                    GnefActor* actor = (actors + link)[2];
+                    if (actor && actor->mName == 'SLR4') fn_802EEA24(0);
+                }
+            } {
+                s32 link = self->m264;
+                if (link >= 0) {
+                    GnefActor** actors = (GnefActor**)GetActorPool();
+                    GnefActor* actor = (actors + link)[2];
+                    if (actor && actor->mName == 'SLR4') fn_802EEA24(0);
+                }
+            }
             self->m24C++;
         }
         break;
@@ -305,7 +319,21 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         if (fn_802D800C(fn_802D6A9C(), self->m258)) {
             GetActorPool();
             if (fn_801F68E0()) {
-                gnefSetLink(self->m260, 1); gnefSetLink(self->m264, 1);
+                {
+                s32 link = self->m260;
+                if (link >= 0) {
+                    GnefActor** actors = (GnefActor**)GetActorPool();
+                    GnefActor* actor = (actors + link)[2];
+                    if (actor && actor->mName == 'SLR4') fn_802EEA24(1);
+                }
+            } {
+                s32 link = self->m264;
+                if (link >= 0) {
+                    GnefActor** actors = (GnefActor**)GetActorPool();
+                    GnefActor* actor = (actors + link)[2];
+                    if (actor && actor->mName == 'SLR4') fn_802EEA24(1);
+                }
+            }
                 self->m250 = 60; self->m24C = 5;
             }
         }
@@ -316,10 +344,10 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         if (self->m250 <= 0) {
             gnefStop(self->mHandles[0]);
             u32 index = self->m254 * 4;
-self->mHandles[0] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+0],0,-1,0,0,1,lbl_80541418);
-self->mHandles[1] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+1],0,-1,0,0,1,lbl_80541418);
-self->mHandles[2] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+2],0,-1,0,0,1,lbl_80541418);
-self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+3],0,-1,0,0,1,lbl_80541418);
+self->mHandles[0] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 0)[index],0,-1,0,0,1,lbl_80541418);
+self->mHandles[1] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 1)[index],0,-1,0,0,1,lbl_80541418);
+self->mHandles[2] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 2)[index],0,-1,0,0,1,lbl_80541418);
+self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 3)[index],0,-1,0,0,1,lbl_80541418);
             self->m250 = 180; self->m24C++;
             fn_801F0E34(self, 0x5005a, 0);
         }
@@ -331,7 +359,21 @@ self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+3],0
             fn_802D8050(fn_802D6A9C(), self->m25C, 1, 255);
             GetActorPool(); fn_801F6884();
             for (s32 i=0;i<4;i++) fn_8022CA6C(i,5,0);
-            gnefSetLink(self->m260, 0); gnefSetLink(self->m264, 0);
+            {
+                s32 link = self->m260;
+                if (link >= 0) {
+                    GnefActor** actors = (GnefActor**)GetActorPool();
+                    GnefActor* actor = (actors + link)[2];
+                    if (actor && actor->mName == 'SLR4') fn_802EEA24(0);
+                }
+            } {
+                s32 link = self->m264;
+                if (link >= 0) {
+                    GnefActor** actors = (GnefActor**)GetActorPool();
+                    GnefActor* actor = (actors + link)[2];
+                    if (actor && actor->mName == 'SLR4') fn_802EEA24(0);
+                }
+            }
             self->m24C++;
         }
         fn_801F0E34(self, 0x5005b, 0);
@@ -364,9 +406,9 @@ self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+3],0
     case 9:
         if(self->m277) {
             u32 index=self->m254 * 3;
-            SpawnParticleEffect(self->m04,&self->x,data->burst[index+0],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,data->burst[index+1],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,data->burst[index+2],0,0,0,0,1,lbl_80541418);
+            SpawnParticleEffect(self->m04,&self->x,(data->burst + 0)[index],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,(data->burst + 1)[index],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,(data->burst + 2)[index],0,0,0,0,1,lbl_80541418);
             fn_801F0E34(self,0x50058,0);
             self->m250=120; self->m24C=10;
         }
@@ -375,8 +417,8 @@ SpawnParticleEffect(self->m04,&self->x,data->burst[index+2],0,0,0,0,1,lbl_805414
         self->m250--;
         if(self->m250<=0) {
             u32 index=self->m254 * 3;
-            self->mHandles[4] = SpawnParticleEffect(self->m04,&self->m268,data->travel[index+0],0,0,0,0,1,lbl_80541418);
-self->mHandles[5] = SpawnParticleEffect(self->m04,&self->m268,data->travel[index+1],0,0,0,0,1,lbl_80541418);
+            self->mHandles[4] = SpawnParticleEffect(self->m04,&self->m268,(data->travel + 0)[index],0,0,0,0,1,lbl_80541418);
+self->mHandles[5] = SpawnParticleEffect(self->m04,&self->m268,(data->travel + 1)[index],0,0,0,0,1,lbl_80541418);
             self->m2CC=fn_804032E8('TIMG',lbl_804AA340[self->m254]);
             *(f32*)((u8*)self+0x44)=lbl_80541420;
             self->m24C++;
@@ -395,11 +437,11 @@ self->mHandles[5] = SpawnParticleEffect(self->m04,&self->m268,data->travel[index
     case 12:
         if(self->m278) {
             u32 index=self->m254 * 5;
-            SpawnParticleEffect(self->m04,&self->x,data->finish[index+0],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,data->finish[index+1],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,data->finish[index+2],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,data->finish[index+3],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,data->finish[index+4],0,0,0,0,1,lbl_80541418);
+            SpawnParticleEffect(self->m04,&self->x,(data->finish + 0)[index],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,(data->finish + 1)[index],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,(data->finish + 2)[index],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,(data->finish + 3)[index],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,(data->finish + 4)[index],0,0,0,0,1,lbl_80541418);
             fn_801F0E34(self,0x5006f,0);
             self->m24C=13; self->m250=180;
         }

@@ -122,6 +122,7 @@ extern "C" void fn_803771AC(u8* this_) {
             fn_8020D7D0((u8*)&manager->lists[manager->cur], i);
         }
         if (this_[0x264] == 0) {
+            f32 x,z,y;
             f32 dist = PSVECDistance(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x24)));
             f32 speed;
             if (dist < 12.0f) speed = 11.9f;
@@ -151,19 +152,20 @@ extern "C" void fn_803771AC(u8* this_) {
             JGeometry::setTVec3f((f32*)((Vec*)(this_ + 0xc)), (f32*)(this_ + 0x18));
             if (PSVECDistance(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x24))) >= 63.9) {
                 ((Actor*)this_)->v10(0xff, 1);
-                Vec origin;
-                origin.x = ((Vec*)(this_ + 0xc))->x;
-                origin.y = ((Vec*)(this_ + 0xc))->y;
-                origin.z = ((Vec*)(this_ + 0xc))->z;
-                origin.x -= 24.0f;
+                x = ((Vec*)(this_ + 0xc))->x;
+                y = ((Vec*)(this_ + 0xc))->y;
+                z = ((Vec*)(this_ + 0xc))->z;
+                x -= 24.0f;
                 for (i = 0; i < 4; i++) {
-                    tmp = origin;
+                    tmp.x = x;
+                    tmp.y = y;
+                    tmp.z = z;
                     const f32* offset = lbl_80475178;
                     for (j = 0; j < 4; j++, offset++) {
-                        tmp.y = origin.y + *offset;
+                        tmp.y = y + *offset;
                         fn_802A3948(lbl_8053AC98, &tmp, 0, *(u32*)(this_ + 4), 0);
                     }
-                    origin.x += 16.0f;
+                    x += 16.0f;
                 }
                 *(s32*)(this_ + 0x244) = 1;
                 *(s32*)(this_ + 0x25c) = 50;
@@ -226,9 +228,7 @@ extern "C" void fn_803771AC(u8* this_) {
                     break;
                 }
                 fn_80238E08(*(u32*)(this_ + 0x198));
-                ((Vec*)(this_ + 0x3c))->x = lbl_80475148[idx].x;
-                ((Vec*)(this_ + 0x3c))->y = lbl_80475148[idx].y;
-                ((Vec*)(this_ + 0x3c))->z = lbl_80475148[idx].z;
+                *(Vec*)(this_ + 0x3c) = lbl_80475148[idx];
                 ((Vec*)(this_ + 0x248))->x = ((Vec*)(this_ + 0xc))->x;
                 ((Vec*)(this_ + 0x248))->y = ((Vec*)(this_ + 0xc))->y;
                 ((Vec*)(this_ + 0x248))->z = ((Vec*)(this_ + 0xc))->z;

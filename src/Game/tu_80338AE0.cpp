@@ -68,7 +68,9 @@ inline void sortWarpPlayers(s32* order) {
     }
 }
 
+#pragma opt_lifetimes off
 extern "C" void fn_80338AE4(WarpActor* p) {
+    s32 i;
     s32 order[5];
     JGeometry::TVec3<f32> firstPos, activatePos, movePos, otherPos, emitterPos;
     WarpActor* actor = p;
@@ -107,7 +109,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
     S32(actor,0x234)=0;
     switch(S32(actor,0x230)) {
     case 0:
-        for(s32 i=0;i<4;i++) {
+        for(i=0;i<4;i++) {
             if(fn_8023F264(i) && !fn_8023EA28(i) && fn_8023561C(i) && !fn_80236B50(i)) {
                 JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 actor->inside[i] = pos->x >= left && pos->y >= bottom && pos->x < right && pos->y < top;
@@ -192,7 +194,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         break;
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" u32 SpawnParticleEffect(u32 a, void* pos, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, f32 h);
 extern "C" u32 SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void fn_80339374(u8* p) {

@@ -119,7 +119,7 @@ extern "C" void fn_80179388(Actor* this_) {
   }
   break;
  case 4:
-  (*(s32*)(p+0x2f8))=5; ((void (*)(Actor*,s32,void*,void*,f32*,s32*,s32,s32))fn_801EEC98)(this_,(*(s32*)(p+0x198)),0,0,&distance,&player,0,0);break;
+  ((void (*)(Actor*,s32,void*,void*,f32*,s32*,s32,s32))fn_801EEC98)(this_,((*(s32*)(p+0x2f8))=5, (*(s32*)(p+0x198))),0,0,&distance,&player,0,0);break;
  case 5: break;
  case 6:
   if((*(s32*)(p+0x328))!=0)fn_80458880(lbl_8053AF80,0x36,-1);
@@ -129,8 +129,10 @@ extern "C" void fn_80179388(Actor* this_) {
    f32 dx=GetPlayerPosition(lbl_80539F80)->x-(*(f32*)(p+0xc));
    f32 dy=GetPlayerPosition(lbl_80539F80)->y-(*(f32*)(p+0x10));
    if(std::sqrtf(dx*dx+dy*dy)>lbl_8053DC50) {
-    (*(f32*)(p+0x370))=JMath::sincosTable_.sinShort((s16)(lbl_8053DC54*JMath::atanTable_.atan2_(dx,dy)))*lbl_8053DC50;
-    (*(f32*)(p+0x374))=JMath::sincosTable_.cosShort((s16)(lbl_8053DC54*JMath::atanTable_.atan2_(dx,dy)))*lbl_8053DC50;
+    f32 yawX = JMath::atanTable_.atan2_(dx,dy);
+    (*(f32*)(p+0x370))=JMath::sincosTable_.sinShort((s16)(yawX * lbl_8053DC54))*lbl_8053DC50;
+    f32 yawY = JMath::atanTable_.atan2_(dx,dy);
+    (*(f32*)(p+0x374))=JMath::sincosTable_.cosShort((s16)(yawY * lbl_8053DC54))*lbl_8053DC50;
    } else {
     Vec* v=GetPlayerPosition(lbl_80539F80);
     (*(f32*)(p+0xc))=v->x;(*(f32*)(p+0x10))=v->y;(*(f32*)(p+0x14))=v->z;

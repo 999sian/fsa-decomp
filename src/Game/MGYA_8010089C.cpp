@@ -286,7 +286,7 @@ extern const s32 lbl_8049C8D8[];
 extern void* lbl_8053AED0;
 extern u8* lbl_8053AF80;
 extern "C" u8* sManager__8JUTVideo;
-#pragma opt_lifetimes on
+#pragma opt_strength_reduction on
 extern "C" void fn_80100D28(MGYA* this_) {
     JGeometry::TVec3f pos(this_->mPos);
     pos.y -= lbl_8053C160;
@@ -578,7 +578,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         break;
     }
 }
-#pragma opt_lifetimes off
+#pragma opt_strength_reduction reset
 extern "C" void fn_80101B48(MGYA* this_) {
     s32 i;
     MGYA* p;

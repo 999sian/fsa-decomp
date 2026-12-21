@@ -432,7 +432,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             if (fn_80138A30(lbl_8053AAF8) > 1 && this_->mRoom >= 8) {
                 for (i = 0; i < 4; i++) {
                     n = this_->mRoom;
-                    if ((s32)fn_8023DE58(i) == n && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
+                    if (n == (s32)fn_8023DE58(i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
                         fn_803037D4(fn_8022F340(i), 0x11);
                         (&this_->m24C)[fn_8022F340(i)] = 1;
                     }
@@ -462,8 +462,9 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             this_->mPlayer = fn_8022FD8C(this_->m198);
             if (this_->mPlayer >= 0 && lbl_80543114 == GetPlayerPosition(this_->mPlayer)->z) {
-                switch (this_->mParam) {
+                switch ((s32)this_->mParam) {
                 case 0: this_->mMsg = 0x25e; break;
+                case -1:
                 default: this_->mMsg = 0x25f; break;
                 }
                 void* handle = this_->m198;
@@ -694,10 +695,12 @@ state_done:
         present[0] = 0; present[1] = 0; present[2] = 0; present[3] = 0;
         for (i = 0; i < 4; i++) {
             s32 room = this_->mRoom;
-            if (fn_8023DE58(i) == room && !fn_8022F478(i) && !fn_80236B50(i)) present[fn_8022F340(i)] = 1;
+            if (room == fn_8023DE58(i) && !fn_8022F478(i) && !fn_80236B50(i)) present[fn_8022F340(i)] = 1;
         }
-        for (i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
-            if (!present[i] && (&this_->m24C)[i] == 1) { fn_803037D4(i, 0x12); (&this_->m24C)[i] = 0; }
+        s32* notified = &this_->m24C;
+        u8* active = present;
+        for (i = 0; i < fn_80138A30(lbl_8053AAF8); i++, notified++, active++) {
+            if (!*active && *notified == 1) { fn_803037D4(i, 0x12); *notified = 0; }
         }
     }
 }

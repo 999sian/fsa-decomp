@@ -159,7 +159,7 @@ int J3DMtxBuffer::createBumpMtxArray(J3DModelData* data, u32 viewNum)
 {
 	if (data->getModelDataType() == J3DMLF_None) {
 		u32 bumpMtxCount  = 0;
-		u16 materialCount = data->getMaterialNum();
+		u32 materialCount = data->getMaterialNum();
 		u16 v1            = 0;
 		for (u16 i = 0; i < materialCount; i++) {
 			J3DMaterial* material = data->getMaterialNodePointer(i);
@@ -185,18 +185,17 @@ int J3DMtxBuffer::createBumpMtxArray(J3DModelData* data, u32 viewNum)
 				}
 			}
 		}
+		u16 j;
 		for (int i = 0; i < 2; i++) {
-			u16 j;
 			u32 offset      = 0;
-			u16 materialNum = data->getMaterialNum();
+			u32 materialNum = data->getMaterialNum();
 			for (j = 0; j < materialNum; j++) {
-				if (data->getMaterialNodePointer(j)->getNBTScale()->mHasScale != 1) {
-					continue;
+				if (data->getMaterialNodePointer(j)->getNBTScale()->mHasScale == 1) {
+					for (int k = 0; k < viewNum; k++) {
+						mBumpMatrices[i][offset][k] = new (0x20) Mtx33[data->getDrawMtxNum()];
+					}
+					offset++;
 				}
-				for (int k = 0; k < viewNum; k++) {
-					mBumpMatrices[i][offset][k] = new (0x20) Mtx33[data->getDrawMtxNum()];
-				}
-				offset++;
 			}
 		}
 		if (v1) {
@@ -346,8 +345,9 @@ void J3DMtxBuffer::calcDrawMtx(u32 p1, const Vec& vec, const Mtx& mtx)
 {
 	switch (p1) {
 	case 0: {
+		unsigned int mtxNum;
 		Mtx* viewMtx = j3dSys.getViewMtx();
-		unsigned int mtxNum = mJointTree->getDrawFullWgtMtxNum();
+		mtxNum = mJointTree->getDrawFullWgtMtxNum();
 		for (u16 i = 0; i < mtxNum; i++) {
 			PSMTXConcat(*viewMtx, *(Mtx*)getAnmMtx(mJointTree->getDrawMtxIndex(i)), *getDrawMtx(i));
 		}
@@ -365,7 +365,8 @@ void J3DMtxBuffer::calcDrawMtx(u32 p1, const Vec& vec, const Mtx& mtx)
 
 		mtxNum = mJointTree->getDrawFullWgtMtxNum();
 		for (u16 i = 0; i < mtxNum; i++) {
-			PSMTXCopy(mWeightEnvelopeMatrices[i], mDrawMatrices[1][mCurrentViewNumber][i + mJointTree->getDrawFullWgtMtxNum()]);
+			const u16 idx = i;
+			PSMTXCopy(mWeightEnvelopeMatrices[idx], mDrawMatrices[1][mCurrentViewNumber][idx + mJointTree->getDrawFullWgtMtxNum()]);
 		}
 	} break;
 

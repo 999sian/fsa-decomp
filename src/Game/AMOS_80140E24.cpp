@@ -336,10 +336,14 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
                 }
             }
             if (dir >= 0 && dir < 4) {
-                const JGeometry::TVec3f& direction = lbl_80465A98[dir];
-                (*(s32*)(this_+0x30c)) = 0;
-                (*(f32*)(this_+0x3c)) = lbl_80465A98[dir].x;
-                (*(JGeometry::TVec2f*)(this_+0x40)).set(direction.y, direction.z);
+const JGeometry::TVec3f& direction = lbl_80465A98[dir];
+f32 x = ((const f32*)lbl_80465A98)[3 * dir];
+*(s32*)(this_+0x30c) = 0;
+*(f32*)(this_+0x3c) = x;
+f32 z = direction.z;
+f32 y = direction.y;
+*(f32*)(this_+0x44) = z;
+*(f32*)(this_+0x40) = y;
                 (*(JGeometry::TVec3f*)(this_+0x320)).set((*(JGeometry::TVec3f*)(this_+0xc)));
             }
         }

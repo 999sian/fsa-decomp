@@ -178,7 +178,14 @@ extern "C" void fn_8016088C(char* p) {
             return;
         }
         *(u8*)(p + 0x268) = 1;
-        ezryFirstSighting();
+        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+            u8* rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+            if (!(rec[0x87] & 1)) {
+                rec[0x87] ^= 1;
+                u8* g = lbl_80529DEC;
+                fn_8043D67C(lbl_8053AED0, 0x339, 0, *(volatile u8*)(g + 0x24f));
+            }
+        }
         *(u32*)(p + 0xb0) = 0x20000;
         if (*(void**)(p + 0x290) == 0) {
             *(void**)(p + 0x290) = SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x183, 0, 0, 0, 0, 1, lbl_8053D670);

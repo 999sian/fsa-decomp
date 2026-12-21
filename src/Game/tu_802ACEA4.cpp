@@ -128,7 +128,7 @@ static inline f32 platformCos(f32 angle) {
     return sincosTable___5JMath[((u16)(s32)(angle * 325.9493f)&0x7ff)*2+1];
 }
 
-#pragma opt_propagation on
+#pragma optimization_level 3
 extern "C" void fn_802ACF04(Actor* a) {
 Actor* self=a;
 DrawRec rec;
@@ -142,9 +142,10 @@ void* texture=(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('TIMG',p
 platformSetVec(&pos,self->field_0C.x+platformCenterX[*(s32*)((u8*)self+0x234)],self->field_0C.y+platformCenterY[*(s32*)((u8*)self+0x234)],self->field_0C.z);
 if((s32)self->field_04<8)fn_802F745C(*(void**)((u8*)lbl_8053AB10+0x20),&pos,texture,&rec);
 m[0][3]=0.0f;m[1][3]=0.0f;m[2][3]=0.0f;
-f32 rotation=*(f32*)((u8*)self+0x248);
+
 {
     f32 sz, sx, cz, cy, cx, sy;
+    f32 rotation=*(f32*)((u8*)self+0x248);
     cx=cos(0.0);cy=cos(rotation);cz=cos(0.0);
     sx=sin(0.0);sy=sin(rotation);sz=sin(0.0);
     m[0][0]=cy*cx;m[1][0]=cy*sx;m[2][0]=-sy;
@@ -223,7 +224,7 @@ if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v7,(*(J
 }break;
 }
 }
-#pragma opt_propagation reset
+#pragma optimization_level reset
 extern "C" {
 void fn_80239914(void* box, s32 room, void* obj);
 Vec* GetPlayerPosition(s32 idx);
@@ -273,8 +274,6 @@ extern "C" void fn_802ADC18(Actor* a) {
     s32 count;
     s32 sbal;
     s32 hit;
-    s32 i;
-    s32 j;
 
     switch (*(s32*)(p + 0x234)) {
     case 6:
@@ -315,7 +314,7 @@ extern "C" void fn_802ADC18(Actor* a) {
     pt = JGeometry::TVec2<f32>(a->field_0C.x, a->field_0C.y);
     box.set(*(JGeometry::TBox2f*)&a->field_60);
     box.addPos(pt);
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         JGeometry::TVec3<f32> v(*GetPlayerPosition(i));
         u8 inside = 0;
         if (v.x >= box.i.x && v.y >= box.i.y && v.x < box.f.x && v.y < box.f.y) inside = 1;
@@ -329,7 +328,7 @@ extern "C" void fn_802ADC18(Actor* a) {
     sbal = fn_801F2718(a, 'SBAL');
     fn_8023A89C(&box, a->field_04, &pt);
     count = 0;
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (fn_8023A97C(i, &box, a->field_04, &pt)) count++;
     }
     *(JGeometry::TVec3<f32>*)&a->field_0C = pos;
@@ -337,8 +336,8 @@ extern "C" void fn_802ADC18(Actor* a) {
 
     switch (*(s32*)(p + 0x230)) {
     case 0: {
-        f32 px = a->field_0C.x;
         f32 py = a->field_0C.y;
+        f32 px = a->field_0C.x;
         b = platformRoomTBox(a->field_04);
         s32 xi = (s32)(px - b.i.x);
         s32 yi = (s32)(py - b.i.y);
@@ -393,12 +392,12 @@ extern "C" void fn_802ADC18(Actor* a) {
                 f32 px = a->field_0C.x;
                 b = platformRoomTBox(a->field_04);
                 f32 by = b.i.y;
-                f32 one = lbl_8054090C;
+                const f32 one = 16.0f;
                 f32 bx = b.i.x;
-                for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+                for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                     s32 xi = (s32)(px - bx);
                     f32 py = a->field_0C.y;
-                    for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                    for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                         s32 yi = (s32)(py - by);
                         s32 x = clampTileCoordinate(xi);
                         s32 y = clampTileCoordinate(yi);
@@ -421,12 +420,12 @@ extern "C" void fn_802ADC18(Actor* a) {
                 f32 px = a->field_0C.x;
                 b = platformRoomTBox(a->field_04);
                 f32 by = b.i.y;
-                f32 one = lbl_8054090C;
+                const f32 one = 16.0f;
                 f32 bx = b.i.x;
-                for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+                for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                     s32 xi = (s32)(px - bx);
                     f32 py = a->field_0C.y;
-                    for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                    for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                         s32 yi = (s32)(py - by);
                         s32 x = clampTileCoordinate(xi);
                         s32 y = clampTileCoordinate(yi);
@@ -450,12 +449,12 @@ extern "C" void fn_802ADC18(Actor* a) {
             f32 px = a->field_0C.x;
             b = platformRoomTBox(a->field_04);
             f32 by = b.i.y;
-            f32 one = lbl_8054090C;
+            const f32 one = 16.0f;
             f32 bx = b.i.x;
-            for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+            for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                 s32 xi = (s32)(px - bx);
                 f32 py = a->field_0C.y;
-                for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                     s32 yi = (s32)(py - by);
                     s32 x = clampTileCoordinate(xi);
                     s32 y = clampTileCoordinate(yi);
@@ -485,20 +484,20 @@ extern "C" void fn_802ADC18(Actor* a) {
         }
         break;
     case 5:
-        *(f32*)(p + 0x248) -= lbl_80540920;
+        *(f32*)(p + 0x248) -= 0.04f;
         if (*(f32*)(p + 0x248) < lbl_805408C8) {
             *(f32*)(p + 0x248) = lbl_805408C8;
             f32 px = a->field_0C.x;
             b = platformRoomTBox(a->field_04);
             const u16* tiles = platformTiles;
             f32 by = b.i.y;
-            f32 one = lbl_8054090C;
+            const f32 one = 16.0f;
             f32 bx = b.i.x;
-            for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+            for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                 s32 xi = (s32)(px - bx);
                 f32 py = a->field_0C.y;
                 const u16* row = tiles;
-                for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                     s32 yi = (s32)(py - by);
                     s32 x = clampTileCoordinate(xi);
                     s32 y = clampTileCoordinate(yi);
@@ -527,9 +526,9 @@ extern "C" void fn_802ADC18(Actor* a) {
         break;
     case 6: {
         *(f32*)(p + 0x248) -= *(f32*)(p + 0x24c);
-        *(f32*)(p + 0x24c) = *(f32*)(p + 0x24c) - lbl_80540928;
-        if (*(f32*)(p + 0x248) <= lbl_80540930) {
-            *(f32*)(p + 0x248) = lbl_80540930;
+        *(f32*)(p + 0x24c) = *(f32*)(p + 0x24c) - 0.001;
+        if (*(f32*)(p + 0x248) <= (-1.6f)) {
+            *(f32*)(p + 0x248) = (-1.6f);
             *(s32*)(p + 0x244) = 4;
             *(s32*)(p + 0x230) = 7;
         }
@@ -540,9 +539,9 @@ extern "C" void fn_802ADC18(Actor* a) {
     case 7: {
         if (*(s32*)(p + 0x244) == 0) {
             *(f32*)(p + 0x248) -= *(f32*)(p + 0x24c);
-            *(f32*)(p + 0x24c) = *(f32*)(p + 0x24c) + lbl_80540938;
-            if (*(f32*)(p + 0x248) <= lbl_80540940) {
-                *(f32*)(p + 0x248) = lbl_80540940;
+            *(f32*)(p + 0x24c) = *(f32*)(p + 0x24c) + 0.0012;
+            if (*(f32*)(p + 0x248) <= (-3.2f)) {
+                *(f32*)(p + 0x248) = (-3.2f);
                 *(s32*)(p + 0x230) = 8;
                 fn_802D79E8(fn_802D6A9C(), a->field_04, 1, lbl_80540944, lbl_805408C8);
                 v4.x = lbl_805408EC + (lbl_805408F0 + a->field_0C.x);
@@ -564,12 +563,12 @@ extern "C" void fn_802ADC18(Actor* a) {
                     f32 px = lbl_805408F0 + a->field_0C.x;
                     b = platformRoomTBox(a->field_04);
                     f32 by = b.i.y;
-                    f32 one = lbl_8054090C;
+                    const f32 one = 16.0f;
                     f32 bx = b.i.x;
-                    for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+                    for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                         s32 xi = (s32)(px - bx);
                         f32 py = a->field_0C.y;
-                        for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                        for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                             s32 yi = (s32)(py - by);
                             s32 x = clampTileCoordinate(xi);
                             s32 y = clampTileCoordinate(yi);

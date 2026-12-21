@@ -207,7 +207,7 @@ static inline void SmriPlayerBox(SmriActor* p, JGeometry::TBox2f& box) {
 }
 
 extern "C" void fn_8030EDBC(SmriActor* p) {
- s32 i,n;
+ s32 i; u8* object; s32 n,index;
  JGeometry::TBox2f pb;
  pb.set(*(JGeometry::TBox2f*)&p->field_60); pb.addPos(*(JGeometry::TVec2<f32>*)&p->field_0C);
  if(p->state<=6 && p->field_C4==0 && p->field_0C.z<=lbl_8054173C){
@@ -217,11 +217,11 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if(other && other->field_11C && (s32)other->field_04==(s32)p->field_04 && other->field_1A0=='OBLF'){
  JGeometry::TBox2f box;
  fn_801F31C4(other,(f32*)&box);
- u8* object=(u8*)other;
+ object=(u8*)other;
  if(*(s32*)(object+0x258)==11){
  JGeometry::TBox2f overlap(pb);
  if(overlap.intersect(box)){
- s32 index=-1;
+ index=-1;
  for(;;){
  s32 found=fn_801F78F4(GetActorPool(),'SMRI',index); index=found; if(found<0)break;
  SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);

@@ -93,8 +93,8 @@ extern const f32 lbl_80540800;
 extern "C" void fn_802A6BC4(Tu2A6A4CActor* self) {
     u32 flags;
     s32 actor;
-    s32 i;
     bool found;
+    s32 i;
     s32 player;
     s32 kind;
     u8* p = (u8*)self;
@@ -162,16 +162,16 @@ self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4
                     }
                     if (found) break;
                     if (fn_8022E39C(player, 10) != 1) break;
-                    self->v10((u8)player, 1); fn_801F0E34(p, 0x30009, 0); self->v19(player);
+                    { u8 id = player; self->v10(id, 1); } fn_801F0E34(p, 0x30009, 0); self->v19(player);
                     self->field_230 = 3; self->field_248 = 5; self->field_250 = player; break;
                 }
                 if (player == 0) {
-                    if (fn_8022E39C(player, 5) == 1) { self->v10((u8)player, 1); fn_801F0E34(p, 0x30009, 0); self->v19(player); self->field_248 = 5; }
-                } else { self->v10((u8)player, 1); fn_801F0E34(p, 0x30009, 0); self->v19(player); self->field_248 = 0; }
+                    if (fn_8022E39C(player, 5) == 1) { { u8 id = player; self->v10(id, 1); } fn_801F0E34(p, 0x30009, 0); self->v19(player); self->field_248 = 5; }
+                } else { { u8 id = player; self->v10(id, 1); } fn_801F0E34(p, 0x30009, 0); self->v19(player); self->field_248 = 0; }
                 self->field_230 = 3; self->field_250 = player; break;
             }
             self->v19(player); self->field_250 = player; self->field_230 = 4;
-            } else { self->v10((u8)player, 1); self->field_230 = 6; }
+            } else { { u8 id = player; self->v10(id, 1); } self->field_230 = 6; }
         } else {
             if (actor < 0) break;
             u8* other = (u8*)ActorPool_GetByHandle(GetActorPool(), actor);

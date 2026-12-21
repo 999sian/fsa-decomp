@@ -243,7 +243,8 @@ extern "C" void fn_8014292C(Actor* p) {
         if(result<0 || p->field_94==3 || p->field_94==7) {
             p->field_3C.y=0.0f;
             f32 distance = p->field_0C.x - POOH_F32(p,0x260);
-            if(std::sqrtf(distance*distance)>lbl_8053CF80) {
+            const f32 radius = std::sqrtf(distance*distance);
+            if(radius>lbl_8053CF80) {
                 if(p->field_0C.x>POOH_F32(p,0x260)) POOH_S32(p,0x250)=1;
                 else POOH_S32(p,0x250)=0;
             }
@@ -283,7 +284,7 @@ extern "C" void fn_8014292C(Actor* p) {
         result=0;
         if(p->field_3C.x<0.0f) result=1;
         POOH_S32(p,0x244)=lbl_8049F2F8[POOH_S32(p,0x258)];
-        POOH_S32(p,0x25c)=lbl_8049F2B8[result*8+POOH_S32(p,0x258)];
+        POOH_S32(p,0x25c)=lbl_8049F2B8[(result<<3)+POOH_S32(p,0x258)];
         POOH_S32(p,0x258)++;
         POOH_S32(p,0x258)&=7;
     }

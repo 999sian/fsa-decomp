@@ -237,21 +237,24 @@ extern "C" void fn_80329640(u8* this_) {
  switch((*(s32*)(p+0x230))){
  case 0:{
    heading=fn_801F6874((void*)(*(s32*)(p+0x98)));
-   motion.setAll(lbl_80541D10);
-   s32 remaining;
+   motion.x=motion.y=motion.z=lbl_80541D10;
+   s32 count, remaining;
+   const s32* costs = lbl_804AB630;
    for(n=0;n<100 && (remaining=*(s32*)(p+0x238))>0;n++){
-     s32 count=(*(s32*)(p+0x240));
+     count=(*(s32*)(p+0x240));
      while(count>0){
-       if(remaining>=lbl_804AB630[count])break;
+       if(remaining>=costs[count])goto found;
        --count;
      }
+     count=0;
+   found:
      (*(s32*)(p+0x240))=count;
      kind=(u32)((f32)((*(s32*)(p+0x240))+1)*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1());
      if((*(s32*)(p+0x238))<20){
        if((*(s32*)(p+0x238))>5 && kind==2)kind=1;
        else kind=0;
      }
-     s32 cost=lbl_804AB630[kind];
+     s32 cost=costs[kind];
      if(*(s32*)(p+0x238)<cost)continue;
      *(s32*)(p+0x238)-=cost;
      id=fn_801F8544(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,kind);

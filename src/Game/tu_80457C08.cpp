@@ -1,13 +1,13 @@
 
 extern "C" void fn_8045787C(void*, int);
 
-#pragma exceptions off
+#pragma optimization_level 4
+#pragma optimize_for_size on
 extern "C" void fn_80457C08(char* p, int v) {
-    void (*call)(void*, int) = fn_8045787C;
-    p -= 0x18;
-    call(p, v);
+    return fn_8045787C(p - 0x18, v);
 }
-
+#pragma optimize_for_size reset
+#pragma optimization_level reset
 static void __sinit_tu_80457C08_cpp(void) {}
 
 #pragma exceptions reset

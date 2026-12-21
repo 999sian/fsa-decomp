@@ -225,6 +225,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
     const f32 (*tbl)[2] = lbl_8046ACC8;
     s32 i;
     const f32* t;
+    unsigned idx;
     *(u32*)(p + 0x230) = *(u32*)(p + 0x230) + 1;
     u32 flags = *(u32*)(p + 0x90);
     switch ((flags >> 2) & 0x3f) {
@@ -244,7 +245,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
     case 1: {
         JGeometry::setTVec3f(GetPlayerPosition(flags & 3), (f32*)(p + 0xc));
         *(s32*)(p + 0x234) = ((*(u32*)(p + 0x230) >> 1) & 7) + 0x7d;
-        u32 idx = *(u32*)(p + 0x90) & 3;
+        idx = *(u32*)(p + 0x90) & 3;
         s32 r = fn_80237774(idx);
         if (r == lbl_80529DEC[idx + 0x36]) {
             *(u8*)(p + 0x11c) = 0;
@@ -301,7 +302,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
         break;
     case 5:
         if (*(u32*)(p + 0x230) == 1) {
-            t = tbl[0];
+            t = &tbl[0][0];
             for (i = 0; i < 9; i++, t += 2) {
                 JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(p + 0xc));
                 pos.x = pos.x + t[0];

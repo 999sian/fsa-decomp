@@ -197,17 +197,52 @@ extern "C" void fn_801546D0(JGeometry::TVec3<f32>* vector, const JGeometry::TVec
 extern "C" u8 fn_80154698();
 extern "C" u32 fn_8015461C(const Actor* actor);
 extern "C" void fn_80154614(Actor* actor, u32 value);
+extern const f32 lbl_8053D260, lbl_8053D264, lbl_8053D26C;
+extern "C" void fn_801546BC(JGeometry::TVec3<f32>*);
+extern "C" Actor* fn_8015445C(s32);
+extern "C" s32 fn_801544C0(const Actor*);
+extern "C" void fn_801545F0(JGeometry::TVec3<f32>*, const JGeometry::TVec3<f32>*);
+extern "C" s32 fn_801545E8(const Actor*);
+extern "C" f32 fn_80154744();
+extern "C" u8 fn_80154718(const Vec*);
+extern "C" s32 fn_801F3D94(Actor*, u8);
+extern "C" u32 fn_801545E0(const Actor*);
+extern "C" void fn_801F0E34(Actor*, u32, u32);
+extern "C" u8 fn_801545C0(Actor*, f32*, u32);
+extern "C" u8 fn_801F305C(Actor*);
+#pragma opt_propagation off
+extern const u8 lbl_8049FA30[];
+extern const f32 lbl_8053D270, lbl_8053D274, lbl_8053D278, lbl_8053D27C, lbl_8053D280, lbl_8053D284, lbl_8053D28C;
+extern "C" void fn_801545A4(JGeometry::TVec3<f32>*, const JGeometry::TVec3<f32>*);
+extern "C" void fn_80154590(JGeometry::TBox2<f32>*, f32, f32, f32, f32);
+extern "C" s32 fn_801F285C(Actor*, s32, s32, s32, s32);
+extern "C" u8 fn_80237948(s32, JGeometry::TVec2<f32>*);
+extern "C" void fn_80230FD0(s32, u32);
+extern "C" u8 fn_801F2B7C(Actor*, s32, s32, s32);
+extern "C" u32 fn_80154510(const Actor*);
+extern "C" void fn_80154518(JGeometry::TVec3<f32>*, f32, f32, f32);
+extern "C" void fn_8015457C(JGeometry::TVec2<f32>*, const JGeometry::TVec2<f32>*);
+extern "C" void fn_80154558(JGeometry::TVec2<f32>*, const JGeometry::TVec2<f32>*);
+extern "C" void fn_80154528(const JGeometry::TBox2<f32>*, JGeometry::TVec2<f32>*);
 extern "C" void fn_80150284(Actor* actor)
 {
     u8* base = (u8*)actor;
+    const u8* table = lbl_8049FA30;
     JGeometry::TBox2<f32> box;
     JGeometry::TVec2<f32> pos2;
     JGeometry::TVec2<f32> v68;
     JGeometry::TVec3<f32> start;
+    JGeometry::TVec3<f32> velocity;
+    u16 angle = 0;
+    s32 player = -1;
+    s32 hit = 0;
+    f32 height = lbl_8053D258;
 
     fn_801546F4(&box, (const JGeometry::TBox2<f32>*)(base + 0x80));
     fn_801546E8(&pos2, *(f32*)(base + 0xc), *(f32*)(base + 0x10));
     fn_801546D0(&start, (const JGeometry::TVec3<f32>*)(base + 0xc));
+
+    fn_801546BC(&velocity);
 
     if (*(u16*)(base + 0x94) == 2) {
         if (*(u16*)(base + 0x29c) == 0xffff) {
@@ -219,6 +254,7 @@ extern "C" void fn_80150284(Actor* actor)
             room = fn_8015461C(actor);
             fn_801546E8(&p, *(f32*)(base + 0xc), *(f32*)(base + 0x10));
             *(u16*)(base + 0x29c) = fn_80226998(&p, room);
+            return;
         } else {
             JGeometry::TVec2<f32> p;
             u32 room = fn_8015461C(actor);
@@ -227,12 +263,161 @@ extern "C" void fn_80150284(Actor* actor)
                 *(s32*)(base + 0x250) = 0x28;
                 fn_80154614(actor, 1);
                 *(u16*)(base + 0x94) = 0;
+            } else {
+                return;
             }
         }
-        return;
+    }
+    if (*(s32*)(base + 0x230) != 15 && *(s32*)(base + 0x2a4) >= 0) {
+        Actor* linked = fn_8015445C(*(s32*)(base + 0x2a4));
+        if (linked != 0) {
+            *(s32*)(base + 0x27c) = fn_801544C0(linked);
+        } else {
+            *(s32*)(base + 0x2a4) = -2;
+            if (*(s32*)(base + 0x2a8) == 1) {
+                ((void (*)(Actor*))(*(void***)actor)[9])(actor);
+                return;
+            }
+        }
+    }
+
+    if (*(u16*)(base + 0x94) == 5 || *(u16*)(base + 0x94) == 3) {
+        if (*(f32*)(base + 0x14) > lbl_8053D258) {
+            if (*(u16*)(base + 0x94) == 5) {
+                if (*(f32*)(base + 0x44) != lbl_8053D258) {
+                    *(f32*)(base + 0x44) -= lbl_8053D25C;
+                    if (*(f32*)(base + 0x44) < lbl_8053D260) *(f32*)(base + 0x44) = lbl_8053D260;
+                }
+            } else if (*(f32*)(base + 0x44) != lbl_8053D258) {
+                *(f32*)(base + 0x44) -= lbl_8053D25C;
+                if (*(f32*)(base + 0x44) < lbl_8053D264) *(f32*)(base + 0x44) = lbl_8053D264;
+            }
+            fn_801545F0((JGeometry::TVec3<f32>*)(base + 0xc), (JGeometry::TVec3<f32>*)(base + 0x3c));
+            return;
+        }
+        *(s32*)(base + 0xb0) = 0x12205;
+        *(f32*)(base + 0x14) = lbl_8053D258;
+        fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x3c));
+        *(u16*)(base + 0x94) = 0;
+    }
+
+    if (*(s32*)(base + 0x2a4) == -2 && *(s32*)(base + 0x230) != 8 && *(s32*)(base + 0x230) != 9 && *(s32*)(base + 0x230) != 10
+        && *(s32*)(base + 0x230) != 17 && *(s32*)(base + 0x230) != 18 && *(s32*)(base + 0x230) != 19 && *(s32*)(base + 0x230) != 20) {
+        s32* slot = lbl_804BF850;
+        for (s32 i = 0; i < 4; ++i, ++slot) {
+            if (*slot == fn_801545E8(actor)) {
+                *slot = -1;
+                *(s32*)(base + 0xbc) = 2;
+            }
+        }
+        *(f32*)(base + 0x28c) = lbl_8053D268 * *(f32*)(base + 0x290) + lbl_8053D26C * fn_80154744();
+        *(s32*)(base + 0x230) = 7;
+    }
+
+    if (*(u32*)(base + 0x90) == 6 && *(s32*)(base + 0x108) > 0) {
+        fn_80154718((const Vec*)(base + 0xc));
+    }
+    u8 active = 0;
+    if (fn_801F3D94(actor, active)) {
+        fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+        if (*(s32*)(base + 0x230) != 12 && *(s32*)(base + 0x288) != 1 && *(s32*)(base + 0x288) != 3 && (s32)fn_801545E0(actor) >= 0) {
+            fn_801F0E34(actor, 0x40010, 0);
+        }
+        if (!((s32 (*)(Actor*))(*(void***)actor)[21])(actor)) {
+            fn_801545C0(actor, 0, 0);
+        }
+        if (*(u32*)(base + 0x90) != 6) *(s32*)(base + 0xbc) = 2;
+        if (*(u32*)(base + 0x90) != 6 || *(s32*)(base + 0x108) <= 0) return;
+    }
+
+    if (*(s32*)(base + 0x230) != 16 && *(s32*)(base + 0x230) != 9 && *(s32*)(base + 0x230) != 10 && *(s32*)(base + 0x230) != 17
+        && *(s32*)(base + 0x230) != 18 && *(s32*)(base + 0x230) != 19 && *(s32*)(base + 0x230) != 20) {
+        if (*(s32*)(base + 0x250) == 0 && fn_801F305C(actor)) {
+            if (*(u32*)(base + 0x90) == 6) {
+                if (*(s32*)(base + 0x108) > 0) fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x3c));
+            } else if (*(s32*)(base + 0x230) != 4 && *(s32*)(base + 0x230) != 5 && *(s32*)(base + 0x230) != 6 && *(s32*)(base + 0x230) != 16) {
+                *(s32*)(base + 0x230) = 4;
+            }
+            fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+            s32* slot = lbl_804BF850;
+            for (s32 i = 0; i < 4; ++i, ++slot) {
+                if (*slot == fn_801545E8(actor)) {
+                    *slot = -1;
+                    *(s32*)(base + 0xbc) = 2;
+                }
+            }
+            if (*(s32*)(base + 0x284) != 0) {
+                if (lbl_8053AB48 == 0) lbl_80539F68 = 0;
+                lbl_8053AB48 += 2;
+                if (lbl_8053AB48 > 200) lbl_8053AB48 = 200;
+            }
+            fn_801545C0(actor, 0, 0);
+            if (*(u32*)(base + 0x90) != 6 || *(s32*)(base + 0x108) <= 0) return;
+        }
+        if (*(s32*)(base + 0xd8) == 0 && *(u32*)(base + 0x90) != 2 && *(u32*)(base + 0x90) != 3 && *(u32*)(base + 0x90) != 1 && *(s32*)(base + 0x254) == 0) {
+            s32 direction = *(s32*)(base + 0x98);
+            s32 pattern = (*(u32*)(base + 0x98) >> 1) & 1;
+            if (*(s32*)(base + 0x288) != 1 && *(s32*)(base + 0x288) != 3) {
+                if (*(u32*)(base + 0x90) == 5) pattern += 2;
+                if (*(u32*)(base + 0x90) == 6) {
+                    pattern += 4;
+                    direction += 4;
+                }
+            }
+            const f32 (*offsets)[2] = (const f32 (*)[2])(table + 0x188);
+            const f32 (*bounds)[4] = (const f32 (*)[4])(table + 0x1c8);
+            fn_801545A4(&start, (JGeometry::TVec3<f32>*)(base + 0xc));
+            *(f32*)(base + 0xc) += offsets[direction][0];
+            *(f32*)(base + 0x10) += offsets[direction][1];
+            fn_80154590((JGeometry::TBox2<f32>*)(base + 0x60), bounds[pattern][0], bounds[pattern][1],
+                         bounds[pattern][2], bounds[pattern][3]);
+            for (s32 i = 0; i < 4; ++i) {
+                player = fn_801F285C(actor, 0, 0, 1, i);
+                if (player < 0) continue;
+                f32 pos[2];
+                JGeometry::TVec2<f32> contact;
+                f32 nearest[2];
+                f32 bounds[4];
+                fn_801546E8((JGeometry::TVec2<f32>*)&pos, *(f32*)(base + 0xc), *(f32*)(base + 0x10));
+                fn_8015457C((JGeometry::TVec2<f32>*)nearest, (const JGeometry::TVec2<f32>*)pos);
+                fn_801546F4((JGeometry::TBox2<f32>*)bounds, (const JGeometry::TBox2<f32>*)(base + 0x60));
+                fn_80154558((JGeometry::TVec2<f32>*)(bounds), (const JGeometry::TVec2<f32>*)nearest);
+                fn_80154558((JGeometry::TVec2<f32>*)(bounds + 2), (const JGeometry::TVec2<f32>*)nearest);
+                fn_80154528((const JGeometry::TBox2<f32>*)bounds, &contact);
+                if (fn_80237948(player, &contact)) {
+                    fn_80230FD0(player, 0x20002);
+                } else if (*(u32*)(base + 0x90) != 6 && (*(u16*)(base + 0x94) < 6 || *(u16*)(base + 0x94) > 9)) {
+                    switch (*(s32*)(base + 0x98)) {
+                    case 0: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x3c), lbl_8053D270, lbl_8053D258, lbl_8053D258); break;
+                    case 1: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x3c), -lbl_8053D270, lbl_8053D258, lbl_8053D258); break;
+                    case 2: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x3c), lbl_8053D258, lbl_8053D270, lbl_8053D258); break;
+                    case 3: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x3c), lbl_8053D258, -lbl_8053D270, lbl_8053D258); break;
+                    }
+                    fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+                    *(s32*)(base + 0x254) = 40;
+                }
+                SpawnParticleEffect(*(u32*)(base + 0x4), (const Vec*)(base + 0xc), 0x473, 0, 1, 0, 0, 1, lbl_8053D25C);
+                SpawnParticleEffect(*(u32*)(base + 0x4), (const Vec*)(base + 0xc), 0x474, 0, 1, 0, 0, 1, lbl_8053D25C);
+                break;
+            }
+            if (*(u32*)(base + 0x90) == 6) {
+                fn_801F2B7C(actor, fn_80154510(actor), -1, 3);
+            } else {
+                fn_801F2B7C(actor, -100, -1, 1);
+            }
+            fn_801545A4((JGeometry::TVec3<f32>*)(base + 0xc), &start);
+        }
+    }
+    JGeometry::TBox2<f32>* collision = (JGeometry::TBox2<f32>*)(base + 0x60);
+    if (*(u32*)(base + 0x90) == 6 || *(s32*)(base + 0x288) == 3) {
+        fn_80154590(collision, lbl_8053D274, lbl_8053D278, lbl_8053D27C, lbl_8053D280);
+    } else if (*(s32*)(base + 0x230) != 16) {
+        fn_80154590(collision, lbl_8053D284, lbl_8053D274, lbl_8053D280, lbl_8053D288);
+    } else {
+        fn_80154590(collision, lbl_8053D264, lbl_8053D264, lbl_8053D28C, lbl_8053D28C);
     }
 }
-
+#pragma opt_propagation reset
 extern "C" s32 fn_801535B4(Actor* actor)
 {
     char* self = (char*)actor;

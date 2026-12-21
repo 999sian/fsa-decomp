@@ -386,7 +386,8 @@ extern "C" void fn_80184FC0(char* this_) {
     case 0:
         WN_S32(0x234) = 0;
         WN_S32(0x24c) = 0;
-        WN_S32(0x238) = (s32)(lbl_8053DF5C * wnwnRandom()) + 30;
+const f32 rand = wnwnRandom();
+        WN_S32(0x238) = (s32)(lbl_8053DF5C * rand) + 30;
         WN_F32(0x26c) = lbl_8053DF60;
         WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
         WN_S32(0x230) = 1;

@@ -276,9 +276,9 @@ extern "C" void fn_8014DD14(HinoActor* self) {
     if (self->mSpawnParam == 1) {
         if (self->mPos.z > 0.0f) {
             if (0.0f != self->mVel.z) {
-                self->mVel.z -= lbl_8053D1D0;
-                if (self->mVel.z < lbl_8053D1D8) {
-                    self->mVel.z = lbl_8053D1D8;
+                self->mVel.z -= 1.0f;
+                if (self->mVel.z < -10.0f) {
+                    self->mVel.z = -10.0f;
                 }
                 self->mPos.add(self->mVel);
             }
@@ -426,12 +426,12 @@ extern "C" void fn_8014DD14(HinoActor* self) {
             self->mMove.y = lbl_8053D1D4;
             self->mMove.x = lbl_8053D1D4;
             if ((self->mStep & 1) == 0) {
-                s32 ang = (s16)((self->mDir & 1) << 15);
+                s16 ang = (s16)((self->mDir & 1) << 15);
                 self->mMove.x = lbl_8053D1F8 * JMath::sincosTable_.sinShort(ang);
                 if (self->mStep == 0) {
                     self->mCount++;
                     if (self->mCount > 2) {
-                        ang += (s32)(lbl_8053D1FC - lbl_8053D200 * lbl_8053AAF8->rnd.get_ufloat_1());
+                        ang += (s16)(lbl_8053D1FC - lbl_8053D200 * lbl_8053AAF8->rnd.get_ufloat_1());
                         self->mCount = 0;
                     }
                 }
@@ -444,7 +444,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         if (self->mAnim != 0x1c && self->mAnim != 0x1d) {
             if ((self->mTimer3 == 0 && dir == self->mDir && dist < lbl_8053D204) || self->mField258 != 0) {
                 self->mField258 = 0;
-                if (dist > lbl_8053D208 && hinoRandom() < lbl_8053D1DC) {
+                if (dist > lbl_8053D208 && lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D1DC) {
                     self->mCount = 0;
                     self->mState = 6;
                 } else {
@@ -565,8 +565,8 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                 if (rock != 0) {
                     s32 ang = fn_801F6874(self->mDir);
                     f32 speed;
-                    speed = lbl_8053D20C + lbl_8053D20C * hinoRandom();
-                    ang += (s32)(lbl_8053D224 - lbl_8053D228 * hinoRandom());
+                    speed = lbl_8053D20C + lbl_8053D20C * lbl_8053AAF8->rnd.get_ufloat_1();
+                    ang += (s32)(lbl_8053D224 - lbl_8053D228 * lbl_8053AAF8->rnd.get_ufloat_1());
                     vel.x = speed * JMath::sincosTable_.sinShort(ang);
                     vel.y = speed * JMath::sincosTable_.cosShort(ang);
                     vel.z = 3.0f;

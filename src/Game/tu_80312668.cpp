@@ -156,7 +156,7 @@ extern "C" void fn_801F35AC(Actor*);
 #pragma opt_propagation off
 extern "C" void fn_803129AC(Actor* p) {
     u8* self = (u8*)p;
-    s32 j;
+    
     s32 idx;
     u8 flag;
     s32 i;
@@ -232,11 +232,13 @@ extern "C" void fn_803129AC(Actor* p) {
         vec[2] = *(f32*)(self + 0x264);
         *(s32*)(self + 0x244) = lbl_804AAB98[*(s32*)(self + 0x234)];
         *(s32*)(self + 0x248) = fn_8022EA0C(*(s32*)(self + 0x244));
-        vec[0] += lbl_80541800;
+        f32 dx = lbl_80541800;
+        f32 x = vec[0];
+        vec[0] = x + dx;
         vec[1] -= lbl_80541804;
         fn_80230498(*(s32*)(self + 0x244), vec, 0x3f, 0xff, -0x80, -0x80, 1);
         fn_80230BF4(*(s32*)(self + 0x244), 3);
-        for (j = 0; j < 4; j++) {
+        for (s32 j = 0; j < 4; j++) {
             if (j != *(s32*)(self + 0x244) && fn_8022E438(j)) {
                 f32* pos = (f32*)GetPlayerPosition(j);
                 vec[0] = pos[0];
@@ -507,7 +509,7 @@ extern "C" void fn_803129AC(Actor* p) {
         if (fn_80388CAC(*(s32*)(self + 0x248), *(u32*)(self + 0x198))) {
             fn_8037AD70(lbl_8053AD70, *(s32*)(self + 0x234));
             *(s32*)(self + 0x230) = 0x16;
-            for (j = 0; j < 4; j++) {
+            for (s32 j = 0; j < 4; j++) {
                 if (j != *(s32*)(self + 0x244) && fn_8022E438(j)) {
                     fn_80230498(j, GetPlayerPosition(*(s32*)(self + 0x244)), 0x3f, 0xff, -0x80, -0x80, 1);
                 }
@@ -518,7 +520,7 @@ extern "C" void fn_803129AC(Actor* p) {
         fn_80230534(0);
         fn_8022CC20(*(s32*)(self + 0x248));
         fn_802D8050(fn_802D6A9C(), (*(u32*)(self + 0x90) >> 20) & 0x1f, 1, 0xff);
-        for (j = 0; j < 4; j++) {
+        for (s32 j = 0; j < 4; j++) {
             fn_8022CA6C(j, 5, 1);
         }
         fn_8022ADCC();

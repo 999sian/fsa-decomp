@@ -174,7 +174,7 @@ extern const f64 lbl_8053CE68;
 extern s32 lbl_8049F1F8[];
 extern f32 lbl_8049F1A0[];
 extern "C" double fabs(double);
-#pragma opt_strength_reduction off
+#pragma opt_lifetimes off
 extern "C" void fn_8013FD50(u8* p) {
     f32 negSize;
     f32 size;
@@ -303,8 +303,9 @@ case 1: (*(f32*)(p+0x27c))=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x280))=lbl_8053CE28;
 case 2: { f32 speed=(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32*)(p+0x280))=speed; (*(f32*)(p+0x284))=lbl_8053CE28; } break;
 case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32*)(p+0x280))=speed; (*(f32*)(p+0x284))=lbl_8053CE28; } break;
 }
-                    (*(s32*)(p+0x234))=(s32)(lbl_8053CE54*lbl_8053AAF8->rnd.get_ufloat_1())+50;
-                    (*(s32*)(p+0x238))=(s32)(lbl_8053CE54*lbl_8053AAF8->rnd.get_ufloat_1())+100;
+                    f32 scale = lbl_8053CE54;
+                    (*(s32*)(p+0x234))=(s32)(scale*lbl_8053AAF8->rnd.get_ufloat_1())+50;
+                    (*(s32*)(p+0x238))=(s32)(scale*lbl_8053AAF8->rnd.get_ufloat_1())+100;
                     (*(s32*)(p+0x23c))=(s32)(lbl_8053CE68*(*(s32*)(p+0x238)));
                     if((*(u32*)(p+0x90))==2) (*(s32*)(p+0x238))=10000;
                     (*(s32*)(p+0x230))=0;
@@ -340,7 +341,7 @@ case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32
         break;
     }
 }
-#pragma opt_strength_reduction reset
+#pragma opt_lifetimes reset
 extern "C" void fn_80140920(u8* this_) {
     *(f32*)(this_ + 0x60) = lbl_8053CE80;
     *(f32*)(this_ + 0x64) = lbl_8053CE80;

@@ -108,7 +108,7 @@ extern "C" void fn_8030FEB8(u8* self) {
             if (cur >= 0) {
                 player = fn_8022EA0C(cur);
             }
-            if (player < 0 || (room = *(s32*)(self + 4), room != fn_8023DE58(player))) {
+            if (player < 0 || (room = *(s32*)(self + 4), fn_8023DE58(player) != room)) {
                 fn_801EE558(self, ang, &len, 0);
             } else {
                 fn_801EE558(self, ang, &len, player + 1);
@@ -245,7 +245,7 @@ extern "C" void fn_8030FEB8(u8* self) {
                 fn_80310F50(a, *(s32*)(self + 0x248), *tb, *(s32*)(self + 0x198));
             }
         }
-        ((Tu8030FEB8Counts*)self)->cnt[*(s32*)(self + 0x248)]++;
+        ((u32*)self + *(s32*)(self + 0x248))[0x278 / 4]++;
         *(s32*)(self + 0x230) = 4;
         break;
     }
@@ -256,7 +256,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         s32 id;
         player = fn_8022EA0C(*(s32*)(self + 0x248));
         room = *(s32*)(self + 4);
-        if (room != fn_8023DE58(player)) {
+        if (fn_8023DE58(player) != room) {
             q = self;
             for (k = 0; k < *(s32*)(self + 0x24c); q += 4, k++) {
                 n = *(s32*)(q + 0x250);

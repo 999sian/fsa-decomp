@@ -456,7 +456,7 @@ extern "C" void fn_8021923C(u8* self) {
         b2 = k+xOrigin;
         b1 = yOrigin-k;
         b0 = xOrigin-k;
-        i = found;
+        i = 0;
         do {
             if (!fn_801D0B44(self, i)) continue;
             int room;

@@ -1619,7 +1619,7 @@ static inline void menuInitCorner(J2DPicture* picture, const u32 corner, const J
 }
 #pragma opt_strength_reduction off
 extern "C" void* fn_8043F504(u8* self) {
-    const char* names = (const char*)lbl_8048F710;
+    const char* const names = (const char*)lbl_8048F710;
     const ResTIMG* image;
     s32 i;
     u8* p;
@@ -1647,76 +1647,76 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0x2bc) = 0;
     if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
         p = (u8*)__nw__FUl(0x29c);
-        if (p != NULL) {
+        if (p) {
             fn_80420574(p);
         }
         *(u8**)(self + 0x290) = p;
         if (*(s32*)(lbl_80529DEC + 0x118) == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
             p = (u8*)__nw__FUl(0x18);
-            if (p != NULL) {
+            if (p) {
                 fn_80443760(p);
             }
             *(u8**)(self + 0x298) = p;
         }
         if (*(s32*)(lbl_80529DEC + 0x118) == 8 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
             p = (u8*)__nw__FUl(0x1c);
-            if (p != NULL) {
+            if (p) {
                 fn_8044C260(p);
             }
             *(u8**)(self + 0x2b8) = p;
         }
         if (*(s32*)(lbl_80529DEC + 0x118) == 4 && *(s32*)(lbl_80529DEC + 0x11c) == 1) {
             p = (u8*)__nw__FUl(0x14);
-            if (p != NULL) {
+            if (p) {
                 fn_8044A4D4(p);
             }
             *(u8**)(self + 0x2b0) = p;
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
             p = (u8*)__nw__FUl(0x48);
-            if (p != NULL) {
+            if (p) {
                 fn_804461D0(p);
             }
             *(u8**)(self + 0x29c) = p;
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 1) {
             p = (u8*)__nw__FUl(0x30);
-            if (p != NULL) {
+            if (p) {
                 fn_804485C4(p);
             }
             *(u8**)(self + 0x2a8) = p;
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
             p = (u8*)__nw__FUl(0x30);
-            if (p != NULL) {
+            if (p) {
                 fn_80447C30(p);
             }
             *(u8**)(self + 0x2a4) = p;
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 2 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
             p = (u8*)__nw__FUl(0x34);
-            if (p != NULL) {
+            if (p) {
                 fn_8044728C(p);
             }
             *(u8**)(self + 0x2a0) = p;
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 4 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
             p = (u8*)__nw__FUl(0x18);
-            if (p != NULL) {
+            if (p) {
                 fn_8044B4B8(p);
             }
             *(u8**)(self + 0x2b4) = p;
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
             p = (u8*)__nw__FUl(0x34);
-            if (p != NULL) {
+            if (p) {
                 fn_804495B8(p);
             }
             *(u8**)(self + 0x2ac) = p;
         }
     } else {
         p = (u8*)__nw__FUl(0x264);
-        if (p != NULL) {
+        if (p) {
             fn_80426DEC(p);
         }
         *(u8**)(self + 0x294) = p;
     }
     p = (u8*)__nw__FUl(0xa30);
-    if (p != NULL) {
+    if (p) {
         __ct__7RupyNumFv(p);
     }
     *(u8**)(self + 0x2bc) = p;
@@ -1725,19 +1725,19 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0xe8) = 0;
     *(u32*)(self + 0x100) = 0;
     p = (u8*)__nw__FUl(0x118);
-    if (p != NULL) {
+    if (p) {
         __ct__9J2DScreenFv(p);
     }
     *(u8**)(self + 0x4) = p;
     setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x4), (names + 0x230), 0x1100000, *(void**)(lbl_80529DEC + 0x20));
     p = (u8*)__nw__FUl(0x118);
-    if (p != NULL) {
+    if (p) {
         __ct__9J2DScreenFv(p);
     }
     *(u8**)(self + 0x8) = p;
     setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x8), (names + 0x248), 0x1100000, *(void**)(lbl_80529DEC + 0x20));
     p = (u8*)__nw__FUl(0x118);
-    if (p != NULL) {
+    if (p) {
         __ct__9J2DScreenFv(p);
     }
     *(u8**)(self + 0xc) = p;

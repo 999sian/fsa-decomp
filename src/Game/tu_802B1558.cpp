@@ -259,13 +259,13 @@ struct ResetGameInfo {
 #pragma opt_dead_code off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1DE8(u8* p) {
-    int i;
+    u32 i;
     lbl_80529DEC[0x21f] = 0;
     lbl_80529DEC[0x220] = 0;
     p[4] = 0;
     p[5] = 0;
-    for (i = 0; i < 32; ++i) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+    for (i = 0; i <= 31; ++i) {
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[i - (u32)-0x216];
     }
 }
 #pragma opt_lifetimes reset

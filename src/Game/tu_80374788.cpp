@@ -53,7 +53,7 @@ extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_80238CB4(s32);
 #pragma opt_lifetimes off
 extern "C" u8 fn_80374964(Actor* p, u8 dir) {
-    int i;
+    register int i;
     u8 ok = 0;
     JGeometry::TVec3f& pos = *(JGeometry::TVec3f*)&p->field_0C;
     JGeometry::TVec3f saved;

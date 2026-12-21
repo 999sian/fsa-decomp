@@ -83,6 +83,56 @@ extern f32 lbl_80543DA0;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 
+extern "C" u8* lbl_8053AED0;
+extern "C" f32 fn_8043D514(u8*);
+extern "C" f32 fn_8043D57C(u8*);
+extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
+#pragma opt_propagation off
+extern "C" void fn_80447FAC(Obj80447C30* self)
+{
+    void* res;
+    u8* cursor = (u8*)self;
+    const TagEntry* tag;
+    int i;
+    tag = lbl_804906A8;
+    i = 0;
+    for (; i < 4; i++, cursor += 4, tag++) {
+        if (i < 2) {
+            PaneState_MoveFromCenter(((Obj80447C30*)cursor)->a[0], lbl_80543DA0, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(((Obj80447C30*)cursor)->b[0], lbl_80543DA0, fn_8043D514(lbl_8053AED0));
+        } else {
+            PaneState_MoveFromCenter(((Obj80447C30*)cursor)->a[0], lbl_80543DA0, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(((Obj80447C30*)cursor)->b[0], lbl_80543DA0, fn_8043D57C(lbl_8053AED0));
+        }
+        if (self->f2c & (u8)(1 << i)) {
+            if (!self->screen->search(tag->tag0)->isVisible()) {
+                self->screen->search(tag->tag0)->show();
+                self->screen->search(tag->tag1)->show();
+            }
+        } else {
+            if (self->screen->search(tag->tag0)->isVisible()) {
+                self->screen->search(tag->tag0)->hide();
+                self->screen->search(tag->tag1)->hide();
+            }
+        }
+        if (self->screen->search(tag->tag0)->isVisible()) {
+            if ((&self->f28)[i] >= 100) {
+                (&self->f28)[i] = 99;
+            }
+            int num = (&self->f28)[i];
+            int units = num % 10;
+            int tens = num / 10;
+            res = GetSharedArchiveResource('TIMG', lbl_804B1C30[tens]);
+            self->screen->search(*(u64*)(tag->pad2 + 0x10))->changeTexture(res, 0);
+            self->screen->search(*(u64*)(tag->pad2 + 0x18))->changeTexture(res, 0);
+            res = GetSharedArchiveResource('TIMG', lbl_804B1C30[units]);
+            self->screen->search(*(u64*)(tag->pad2 + 0x20))->changeTexture(res, 0);
+            self->screen->search(*(u64*)(tag->pad2 + 0x28))->changeTexture(res, 0);
+        }
+    }
+    self->f2c = 0;
+}
+#pragma opt_propagation reset
 extern "C" void fn_804482EC(void* self_) {
     u8* self = (u8*)self_;
     fn_8013B490(lbl_8053AB10);

@@ -343,15 +343,17 @@ static inline u8 mrtaInside(const JGeometry::TBox2f& box, f32 x, f32 y) {
 }
 
 #pragma opt_common_subs on
-extern "C" void fn_803558A4(void* this_) {
-    s32 scanIndex;
+extern "C" void fn_803558A4(u8* p) {
+    s32 handle;
+    s32 room;
+    int scanIndex;
     s32 hitIndex;
     s32 filterIndex;
     s32 accepted;
     u8* player;
     u8* record;
     u8* order;
-    s32 loopIndex;
+    int loopIndex;
     JGeometry::TVec3f* next;
     JGeometry::TVec3f positions[4];
     JGeometry::TBox2f box;
@@ -359,14 +361,14 @@ extern "C" void fn_803558A4(void* this_) {
     JGeometry::TVec3f saved;
     JGeometry::TVec3f delta;
     JGeometry::TVec3f temp;
-    u8* p=(u8*)this_;
+
     box.set(*(JGeometry::TBox2f*)(p+0x80));
     box.addPos(*(JGeometry::TVec2f*)(p+0xc));
     switch(*(s32*)(p+0x230)) {
     case 0: {
         fn_80239914((f32*)&box,*(s32*)(p+4),*(s32*)(p+0x198));
-        s32 handle=*(s32*)(p+0x198);
-        s32 room=*(s32*)(p+4);
+        handle=*(s32*)(p+0x198);
+        room=*(s32*)(p+4);
         u8* map=(u8*)fn_8020D58C();
         fn_8020D8C0(map+4+map[0]*0x784,&box,room,handle);
         fn_80354FE8((Mrta*)p);
@@ -413,7 +415,7 @@ extern "C" void fn_803558A4(void* this_) {
                         if(*(s32*)(player+0x234)==2 || *(s32*)(player+0x234)==3) break;
                     }
                     s32 d=*(s32*)(player+0x234);
-                    if(*(s32*)(p+0x244+d*4)>=4) *(s32*)(p+0x2d0)=d;
+                    if(*(s32*)(p+d*4+0x244)>=4) *(s32*)(p+0x2d0)=d;
                 }
             }
         }
@@ -424,11 +426,11 @@ extern "C" void fn_803558A4(void* this_) {
             for(filterIndex=0;filterIndex<4;filterIndex++,player+=4) {
                 if(*(s32*)(player+0x234)==*(s32*)(p+0x2d0) && !fn_8023E8F0(filterIndex)) {
                     *(s32*)(player+0x234)=-1;
-                    --*(s32*)(p+0x244+*(s32*)(p+0x2d0)*4);
+                    --*(s32*)(p+*(s32*)(p+0x2d0)*4+0x244);
                 }
             }
         }
-        if(*(s32*)(p+0x244+*(s32*)(p+0x2d0)*4)>=4) {
+        if(*(s32*)(p+*(s32*)(p+0x2d0)*4+0x244)>=4) {
             record=p;
             player=p;
             order=p;

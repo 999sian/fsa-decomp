@@ -270,22 +270,21 @@ extern "C" void fn_80167C94(char* this_) {
                 r29 = fn_801F285C(this_, 0, 0, 1, i);
                 if (r29 >= 0) {
                     JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));
-                    f32 x0, x1, y0, y1;
+                    f32 x0, y0, x1, y1;
                     const f32 half = 0.5f;
                     x0 = *(f32*)(this_ + 0x60);
                     x1 = *(f32*)(this_ + 0x68);
                     y0 = *(f32*)(this_ + 0x64);
                     y1 = *(f32*)(this_ + 0x6c);
-                    x0 += pos.x;
-                    x1 += pos.x;
-                    y0 += pos.y;
-                    y1 += pos.y;
+                    f32 px = pos.x, py = pos.y;
+                    x0 += px;
+                    x1 += px;
+                    y0 += py;
+                    y1 += py;
                     JGeometry::TVec2f center;
-                    x0 -= x1;
-                    y0 -= y1;
-                    x0 = half * x0 + x1;
-                    y0 = half * y0 + y1;
-                    center.set(x0, y0);
+                    f32 dx = x0 - x1;
+                    f32 dy = y0 - y1;
+                    center.set(half * dx + x1, half * dy + y1);
                     if (fn_80237948(r29, &center) && *(s32*)(this_ + 0x240) == 0) {
                         ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x117, 0, 1, 0, 0, 1, 1.0f);
                         ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x118, 0, 1, 0, 0, 1, 1.0f);

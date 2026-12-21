@@ -112,9 +112,10 @@ extern "C" s32 fn_80133B58(void) {
         if (!changeState(actor, 2)) {
             r.ret = 0;
         }
+        r.ret = (int)r.ret;
         id = fn_801F78F4(GetActorPool(), 0x43524e56, id);
     }
-    return r.ret;
+    return (int)r.ret;
 }
 #pragma pop
 extern "C" void v06__5ActorFv(void* this_);

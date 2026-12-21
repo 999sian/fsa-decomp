@@ -998,9 +998,11 @@ struct fn_80115590_Arrays {
 };
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_80458F9C(s32, s32);
+#pragma push
 #pragma opt_strength_reduction off
 extern "C" void* fn_80115590(char* self) {
-    u32 i;
+    s32 i;
+    s32 j;
     f32 zero;
 
     fn_8010E074(self);
@@ -1026,23 +1028,23 @@ extern "C" void* fn_80115590(char* self) {
     *(s32*)(self + 0x29c) = 0;
     *(s32*)(self + 0x2a0) = 0;
     *(s32*)(self + 0x2a4) = 0;
-    ((fn_80115590_Arrays*)self)->m2e4 = 0;
-    for (s32 j = 0; j < 7; j++) {
-        ((fn_80115590_Arrays*)self)->a2a8[j] = 0;
-        if (j < 2) {
-            ((fn_80115590_Arrays*)self)->a2e8[j] = 0;
+    *(s32*)(self + 0x2e4) = 0;
+    for (i = 0, j = 0; i < 7; j++, i++) {
+        ((s32*)self)[j + 0xaa] = 0;
+        if (i < 2) {
+            ((s32*)self)[j + 0xba] = 0;
         }
-        if (j < 3) {
-            ((fn_80115590_Arrays*)self)->a2c4[j] = 0;
+        if (i < 3) {
+            ((s32*)self)[j + 0xb1] = 0;
         }
-        if (j < 5) {
-            ((fn_80115590_Arrays*)self)->a2d0[j] = 0;
+        if (i < 5) {
+            ((s32*)self)[j + 0xb4] = 0;
         }
     }
     fn_80458F9C(lbl_8053AF80, 0x3c);
     return self;
 }
-#pragma opt_strength_reduction reset
+#pragma pop
 void __sinit_tu_80113788_cpp(void) {}
 
 #endif

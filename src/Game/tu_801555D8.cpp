@@ -229,9 +229,9 @@ extern f32 lbl_8053D398, lbl_8053D3A0, lbl_8053D3A8, lbl_8053D3AC, lbl_8053D3B0,
 extern f32 lbl_8053D3B8, lbl_8053D3BC, lbl_8053D3C8, lbl_8053D3CC, lbl_8053D3D0, lbl_8053D3D4;
 extern f32 lbl_8053D3DC, lbl_8053D3E0, lbl_8053D3E4, lbl_8053D3E8, lbl_8053D3EC, lbl_8053D3F0;
 extern f32 lbl_8053D3F8, lbl_8053D400, lbl_8053D404;
-extern "C" void fn_80155B44(char* self) {
+extern "C" void fn_80155B44(char* actor) {
     char* list[1024];
-    JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(self + 0xc);
+    JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
     JGeometry::TVec3<f32> shotVel;
     JGeometry::TVec3<f32> bombVel;
     JGeometry::TVec3<f32> zeroVel;
@@ -249,6 +249,7 @@ extern "C" void fn_80155B44(char* self) {
     s32 idx;
     s32 i;
     s32 n;
+    char* self = actor;
 
     if (*(u16*)(self + 0x94) == 2) {
         if (*(u16*)(self + 0x2aa) == 0xffff) {

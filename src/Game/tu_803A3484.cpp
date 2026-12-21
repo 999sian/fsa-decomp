@@ -281,8 +281,9 @@ static inline void drawTitleScreen(u8* self, f32 scale, BOOL showLogo) {
     (*(J2DScreen**)(self + 0x4))->search(0x7072737374727432ULL)->setAlpha((u8)(self[0x14f] * scale));
     (*(J2DScreen**)(self + 0x4))->draw(0.0f, 0.0f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
-#pragma opt_lifetimes on
+#pragma opt_strength_reduction on
 extern "C" void fn_803A44D8(u8* this_) {
+    MtxPtr projection;
     f32 scale = 0.0f;
     JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
     if (*(s32*)(lbl_80529DEC + 0x1a0) > 0) {
@@ -311,11 +312,12 @@ extern "C" void fn_803A44D8(u8* this_) {
                 scl.x=7.0f; scl.y=7.0f; scl.z=7.0f;
                 void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
                 PSMTXIdentity(info[0]);
-                PSMTXIdentity(info[1]);
+                projection = info[1];
+                PSMTXIdentity(projection);
                 PSMTXIdentity(m);
                 fn_8013AC54(m);
                 PSMTXCopy(m, info[0]);
-                C_MTXLightOrtho(info[1], 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
+                C_MTXLightOrtho(projection, 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
                 fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, this_ + 0x90, this_ + 0x84, this_ + 0x88, this_ + 0x8c, this_ + 0x11c, this_ + 0x134, 7.0f);
                 u8* p = this_;
                 for (s32 i = 0; i < 6; i++) {
@@ -413,7 +415,7 @@ extern "C" void fn_803A44D8(u8* this_) {
         }
     }
 }
-#pragma opt_lifetimes reset
+#pragma opt_strength_reduction reset
 extern "C" void fn_803A5380(u8* this_) {
     char* base = lbl_80475F58;
     if (lbl_80529DEC[0x242] == 0) {

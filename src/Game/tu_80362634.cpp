@@ -1452,8 +1452,16 @@ extern "C" f32 lbl_80542BE0;
 #pragma opt_common_subs off
 extern "C" void fn_80365B5C(Actor* actor){
 char* self=(char*)actor;
-s32 i;
+int i;
+const u32* effects=lbl_804ADB60+0xea;
 const char* tables=(const char*)lbl_80474320;
+const s8* table_0x548=(const s8*)(tables+0x548);
+const s8* table_0x5f4=(const s8*)(tables+0x5f4);
+const s8* table_0x690=(const s8*)(tables+0x690);
+const s8* table_0x5c8=(const s8*)(tables+0x5c8);
+const s8* table_0x674=(const s8*)(tables+0x674);
+const s8* table_0x710=(const s8*)(tables+0x710);
+
 *(s32*)(self+0x234)=((Actor*)self)->field_90&0x1f;
 *(s32*)(self+0x238)=(((Actor*)self)->field_90>>5)&0x7f;
 *(s32*)(self+0x23c)=(((Actor*)self)->field_90>>12)&3;
@@ -1489,23 +1497,23 @@ case 3:*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=3;*(s32*)(self+0x26c)=0xd5;*(s3
 case 4:case 17:
 if(*(s32*)(self+0x234)==4){
 *(s32*)(self+0x26c)=((const s32*)(tables+0x298))[*(s32*)(self+0x238)];
-*(char**)(self+0x270)=(char*)lbl_804ADB60[0xdc+((const s8*)(tables+0x548))[*(s32*)(self+0x238)]];
-*(char**)(self+0x274)=(char*)lbl_804ADB60[0xea+((const s8*)(tables+0x5f4))[*(s32*)(self+0x238)]];
+*(char**)(self+0x270)=(char*)lbl_804ADB60[0xdc+table_0x548[*(s32*)(self+0x238)]];
+*(char**)(self+0x274)=(char*)effects[table_0x5f4[*(s32*)(self+0x238)]];
 if(*(s32*)(self+0x238)==29||*(s32*)(self+0x238)==30){*(s32*)(self+0x25c)=**(s8**)(self+0x270);*(s32*)(self+0x264)=**(s8**)(self+0x274);}
-else{*(s32*)(self+0x268)=fn_801CD664(lbl_80542AE0[((const s8*)(tables+0x5f4))[*(s32*)(self+0x238)]]);
+else{*(s32*)(self+0x268)=fn_801CD664(lbl_80542AE0[table_0x5f4[*(s32*)(self+0x238)]]);
 *(s32*)(self+0x25c)=fn_801CD664((*(s8**)(self+0x270))[*(s32*)(self+0x268)]+1);
 *(s32*)(self+0x264)=(*(s8**)(self+0x274))[*(s32*)(self+0x268)];}
-if(((Actor*)self)->field_90&0x80000000) *(s32*)(self+0x258)=3;else *(s32*)(self+0x258)=((const s8*)(tables+0x690))[*(s32*)(self+0x238)];
+if(((Actor*)self)->field_90&0x80000000) *(s32*)(self+0x258)=3;else *(s32*)(self+0x258)=table_0x690[*(s32*)(self+0x238)];
 if(*(s32*)(self+0x238)>=4 && *(s32*)(self+0x238)<=7) *(s32*)(self+0x25c)=fn_801CD664(50);
 if(*(s32*)(self+0x238)==4) *(bool*)(self+0x278)=fn_801CD664(2)!=0;
 }else{
 *(s32*)(self+0x26c)=((const s32*)(tables+0x48c))[*(s32*)(self+0x238)];
-*(char**)(self+0x270)=(char*)lbl_804ADB60[0xdc+((const s8*)(tables+0x5c8))[*(s32*)(self+0x238)]];
-*(char**)(self+0x274)=(char*)lbl_804ADB60[0xea+((const s8*)(tables+0x674))[*(s32*)(self+0x238)]];
-*(s32*)(self+0x268)=fn_801CD664(lbl_80542AE0[((const s8*)(tables+0x674))[*(s32*)(self+0x238)]]);
+*(char**)(self+0x270)=(char*)lbl_804ADB60[0xdc+table_0x5c8[*(s32*)(self+0x238)]];
+*(char**)(self+0x274)=(char*)effects[table_0x674[*(s32*)(self+0x238)]];
+*(s32*)(self+0x268)=fn_801CD664(lbl_80542AE0[table_0x674[*(s32*)(self+0x238)]]);
 *(s32*)(self+0x25c)=fn_801CD664((*(s8**)(self+0x270))[*(s32*)(self+0x268)]+1);
 *(s32*)(self+0x264)=(*(s8**)(self+0x274))[*(s32*)(self+0x268)];
-if(((Actor*)self)->field_90&0x80000000) *(s32*)(self+0x258)=3;else *(s32*)(self+0x258)=((const s8*)(tables+0x710))[*(s32*)(self+0x238)];
+if(((Actor*)self)->field_90&0x80000000) *(s32*)(self+0x258)=3;else *(s32*)(self+0x258)=table_0x710[*(s32*)(self+0x238)];
 }break;
 case 5:{
 *(s32*)(self+0x24c)=-1;s32 count=((ActorList80362634*)GetActorPool())->count;*(s32*)(self+0x23c)=0;

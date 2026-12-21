@@ -402,9 +402,11 @@ extern "C" void fn_8028AE2C(u8* this_) {
                 sp = *(u32*)(this_ + 0x90);
                 ax = (sp >> 5) & 0x1f8;
                 az = (sp >> 13) & 0x1f8;
-                publishPlatformPos(tgt, platformRoom(sp),
-                    JGeometry::TVec3<f32>(lbl_805404D8 + ((f32)az + f2),
-                        lbl_805404D8 + ((f32)ax + f3),0.0f));
+                JGeometry::TVec3<f32> pos;
+                pos.y = lbl_805404D8 + ((f32)ax + f3);
+                pos.x = lbl_805404D8 + ((f32)az + f2);
+                pos.z = 0.0f;
+                publishPlatformPos(tgt, platformRoom(sp), pos);
             }
         }
     }

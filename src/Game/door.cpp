@@ -214,6 +214,7 @@ extern "C" void fn_802C59D8(char* p) {
     Door* d = (Door*)p;
     JGeometry::TVec2<f32> at;
     JGeometry::TVec2<f32> pos(d->base.x, d->base.y);
+    s32 idx;
     s32 tile = fn_80226BC4(&pos, d->room);
     s32 state = d->state;
 
@@ -222,7 +223,7 @@ extern "C" void fn_802C59D8(char* p) {
     case 3:
         if (d->type != 5 && (u32)(d->type - 6) > 1) {
             if (state == 3) {
-                s32 idx = fn_802D4C10(fn_802D6A9C(), d->room, d->tile);
+                idx = fn_802D4C10(fn_802D6A9C(), d->room, d->tile);
                 if (idx != -1) {
                     fn_802D7D00(fn_802D6A9C(), d->room, idx, 1);
                 }
@@ -397,11 +398,13 @@ extern "C" void fn_802C59D8(char* p) {
                         }
                     }
                 } else {
+                    s32 handle;
+                    char* key;
                     for (s32 i = 0; i < 4; i++) {
                         if (i == d->player || (IsPlayerLinked(i) == 1 && d->player == GetPlayerLinkTargetIndex(i))) {
                             if (fn_8023EEB4(i) == 'KEY0') {
-                                s32 handle = fn_8023EF50(i);
-                                char* key = ActorPool_GetByHandle(GetActorPool(), handle);
+                                handle = fn_8023EF50(i);
+                                key = ActorPool_GetByHandle(GetActorPool(), handle);
                                 if (key != 0 && (*(u32*)(key + 0x90) & 0x1f) == 0) {
                                     fn_8023EE28(i);
                                     fn_802C1D90(key);
@@ -445,8 +448,10 @@ extern "C" void fn_802C59D8(char* p) {
                                 char* warp = ActorPool_GetByHandle(GetActorPool(), warpHandle);
                                 if (warp != 0) {
                                     s32 n = (*(u32*)(warp + 0x90) >> 24) & 7;
-                                    char* warpPos = warp + 0x238;
-                                    s32 room = n + 7;
+                                    s32 room;
+                                    char* warpPos;
+                                    warpPos = warp + 0x238;
+                                    room = n + 7;
                                     if (n == 0) {
                                         room = n;
                                     }

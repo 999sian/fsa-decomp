@@ -275,4 +275,52 @@ JAITempoMgr *JAISe::getTempoMgr()
     return &inner_.mTempoMgr;
 }
 
+#pragma tail_call on
+extern "C" bool fn_800228B4(JAISound* sound) {
+    JAISe* se = reinterpret_cast<JAISe*>((char*)sound - 0x10);
+    return se->JAISe::JAISound_tryDie_();
+}
+#pragma tail_call reset
+extern "C" JAITempoMgr* fn_800228BC(JAISound* sound) {
+    return reinterpret_cast<JAISe*>((char*)sound - 16)->JAISe::getTempoMgr();
+}
+
+#pragma inline off
+extern "C" JASTrack* getChildTrack__5JAISeFi(JAISe* se, int index);
+extern "C" JASTrack* fn_800228C4(JAISound* sound, int index) {
+    JAISe* se = reinterpret_cast<JAISe*>((char*)sound - 16);
+    return se->JAISe::getChildTrack(index);
+}
+#pragma inline reset
+extern "C" bool JAISound_tryDie___5JAISeFv(JAISe*);
+extern "C" JAITempoMgr* getTempoMgr__5JAISeFv(JAISe*);
+extern "C" JASTrack* getChildTrack__5JAISeFi(JAISe*, int);
+extern "C" JASTrack* getTrack__5JAISeFv(JAISe*);
+#pragma push
+#pragma inline off
+#pragma optimization_level 4
+#pragma optimize_for_size on
+extern "C" JASTrack* fn_800228CC(JAISound* sound) {
+    return reinterpret_cast<JAISe*>(reinterpret_cast<u8*>(sound) - 0x10)->JAISe::getTrack();
+}
+#pragma pop
+extern "C" JAISe* fn_800228D4(JAISound* sound) {
+    return reinterpret_cast<JAISe*>((char*)sound - 16)->JAISe::asSe();
+}
+#pragma push
+#pragma inline off
+#pragma optimize_for_size on
+extern "C" void fn_800228DC(JAISound* sound, int index) {
+    reinterpret_cast<JAISe*>(reinterpret_cast<u8*>(sound) - 0x10)->JAISe::releaseChild(index);
+}
+#pragma pop
+extern "C" JAISoundChild* fn_800228E4(JAISound* sound, int index) {
+    return reinterpret_cast<JAISe*>(reinterpret_cast<u8*>(sound) - 0x10)->JAISe::getChild(index);
+}
+#pragma peephole off
+extern "C" s32 fn_800228EC(JAISound* sound) {
+    return reinterpret_cast<JAISe*>((char*)sound - 16)->JAISe::getNumChild();
+}
+#pragma peephole reset
+
 #include "JSystem/JAudio/JASFakeMatch2.h"

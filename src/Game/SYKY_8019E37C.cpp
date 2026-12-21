@@ -467,7 +467,7 @@ extern "C" void fn_8019F3AC(u8* p) {
  f32 dist0,dist1,dist2,dist6;
  int direction,id,count;
  marker=(*(JGeometry::TVec3<f32>*)(p+0xc));
- spawn.x=*(f32*)(p+0xc);spawn.y=*(f32*)(p+0x10);spawn.z=*(f32*)(p+0x14);
+ spawn.set(*(JGeometry::TVec3<f32>*)(p+0xc));
  saved=(*(JGeometry::TVec3<f32>*)(p+0xc));
  marker.y-=lbl_8053E4BC;
  box.set(*(JGeometry::TBox2<f32>*)(p+0x60));
@@ -537,7 +537,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      (*(u8*)(p+0x28c))=1;(*(s32*)(p+0x230))=3;
    }break;
  case 3:{
-   spawn.x=*(f32*)(p+0xc);spawn.y=*(f32*)(p+0x10);spawn.z=*(f32*)(p+0x14);
+   spawn.set(*(JGeometry::TVec3<f32>*)(p+0xc));
    (*(f32*)(p+0xc))=lbl_8053E4C8;(*(f32*)(p+0x10))=lbl_8053E4CC;
    box=*(JGeometry::TBox2<f32>*)(p+0x70);box.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
    fn_80239914(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)));

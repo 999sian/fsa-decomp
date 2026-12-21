@@ -381,7 +381,7 @@ bool JASAramStream::load() {
         return false;
     }
 
-    register int i;
+    int i;
     u32 uvar2 = _148 + mAramBlock * sBlockSize;
     for (i = 0; i < mChannelNum; i++) {
         if (!JKRMainRamToAram(sReadBuffer + bhead->_4 * i + sizeof(BlockHeader),
@@ -410,9 +410,9 @@ bool JASAramStream::load() {
         } else {
             mAramBlockCount = mBlockCount - 1;
         }
-        for (int j = 0; j < mChannelNum; j++) {
-            _130[j] = bhead->_8[j]._0;
-            _13c[j] = bhead->_8[j]._2;
+        for (i = 0; i < mChannelNum; i++) {
+            _130[i] = bhead->_8[i]._0;
+            _13c[i] = bhead->_8[i]._2;
         }
         mAramBlock = 0;
     }

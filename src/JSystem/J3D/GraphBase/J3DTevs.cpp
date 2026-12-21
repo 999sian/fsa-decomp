@@ -517,16 +517,17 @@ void makeZModeTable()
 {
 	int i = 0;
 	u32 j;
-	u8 (*table)[3] = (u8 (*)[3])j3dZModeTable;
+	u32 iOffset;
 	for (; i < 2; i++) {
+		iOffset = i * 16;
 		j = 0;
 		for (; j < 8; j++) {
-			u32 jOffset = j * 2;
+			u32 jOffset = j << 1;
 			for (u32 k = 0; k < 2; k++) {
-				u32 idx = jOffset + i * 16 + k;
-				table[idx][0]     = i;
-				table[idx][1] = j;
-				table[idx][2] = k;
+				int idx = iOffset + jOffset + k;
+				((u8 (*)[3])j3dZModeTable)[idx][0]     = i;
+				((u8 (*)[3])j3dZModeTable)[idx][1] = j;
+				((u8 (*)[3])j3dZModeTable)[idx][2] = k;
 			}
 		}
 	}

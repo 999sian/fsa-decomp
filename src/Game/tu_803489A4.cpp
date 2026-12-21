@@ -82,8 +82,7 @@ extern "C" void fn_80348B40(u8* p) {
         }
     }
     if (B(p,0x265)==1) {
-        const JGeometry::TVec3<f32>* pos=static_cast<const JGeometry::TVec3<f32>*>(GetPlayerPosition(I(p,0x24c)));
-        fn_801F37AC(p,fn_8023B6CC(I(p,0x24c)),pos,0,1,-1);
+        fn_801F37AC(p,fn_8023B6CC(I(p,0x24c)),GetPlayerPosition(I(p,0x24c)),0,1,-1);
         s32 idx=I(p,0x250);
         if (idx>=0) {
             u8* actor=ActorPool_GetByHandle(GetActorPool(),idx);
@@ -139,7 +138,7 @@ extern "C" void fn_80348B40(u8* p) {
     s16 steps=14;
     if (owner) steps=14;
     V(p,0x28c)=V(p,0x280);
-    s16 angle=*(s16*)(p+0x260)+(s32)((f32)(I(p,0x254)<<16)/(f32)steps);
+    u16 angle=*(s16*)(p+0x260)+(s32)((f32)(I(p,0x254)<<16)/(f32)steps);
     F(p,0x280)=F(p,0x25c)*JMath::sincosTable_.sinShort(angle)+F(p,0x268);
     F(p,0x284)=F(p,0x25c)*JMath::sincosTable_.cosShort(angle)+F(p,0x26c);
     if (I(p,0x230)==2 || I(p,0x230)==3) {

@@ -213,6 +213,9 @@ extern "C" void fn_801F0D20(Actor*,s32);
 
 #pragma fp_contract on
 extern "C" void fn_8034CEB0(Actor* a) {
+    s32 handle;
+    u8* mgr;
+    u8* chosen;
     s32 count;
     Rck2State* p = static_cast<Rck2State*>(a);
     JGeometry::TBox2<f32> box;
@@ -223,9 +226,9 @@ extern "C" void fn_8034CEB0(Actor* a) {
     switch(p->state) {
     case 0: {
         fn_80239914((f32*)&box,a->field_04,a->field_198);
-        s32 handle=a->field_198;
+        handle=a->field_198;
         s32 room=a->field_04;
-        u8* mgr=(u8*)fn_8020D58C();
+        mgr=(u8*)fn_8020D58C();
         fn_8020D8C0(mgr+mgr[0]*0x784+4,(f32*)&box,room,handle);
         p->directions[0]=-1;p->directions[1]=-1;p->directions[2]=-1;p->directions[3]=-1;
         p->counts[0]=0;p->counts[1]=0;p->counts[2]=0;p->counts[3]=0;
@@ -275,7 +278,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
             }
         }
         if(p->counts[p->direction]>=2) {
-            u8* chosen=(u8*)p;
+            chosen=(u8*)p;
             for(s32 i=0;i<4;i++) {
                 p->playerStates[i].position=*(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 p->playerStates[i].mode=fn_8022CAF8(i);
@@ -334,8 +337,8 @@ extern "C" void fn_8034CEB0(Actor* a) {
                 a->field_04=fn_8023DE58(a->field_C8);
             }
             if(a->field_0C.z<=0.0f) {
-                s32 handle=a->field_198;
-                u8* mgr=(u8*)fn_8020D58C();
+                handle=a->field_198;
+                mgr=(u8*)fn_8020D58C();
                 fn_8020D7D0(mgr+mgr[0]*0x784+4,handle);
             } else if(p->field_382==0) {
                 fn_801F0E34(a,0x3008c,0);p->field_382=1;

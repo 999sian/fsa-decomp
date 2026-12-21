@@ -5539,6 +5539,8 @@ extern "C" void fn_80440D78(void* a, void* b);
 extern "C" void fn_80440CE4(void* a, void* b);
 extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void fn_80458408(void* mgr, u32 id, s32 a);
+#pragma push
+#pragma opt_common_subs off
 extern "C" u8* fn_803D0264(u8* p) {
     const u8* base = lbl_804765D0;
 
@@ -5595,9 +5597,10 @@ extern "C" u8* fn_803D0264(u8* p) {
     }
 
     *(J2DScreen**)(p + 4) = new J2DScreen();
-    (*(J2DScreen**)(p + 4))->setPriority((const char*)base + 0x8f0, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x30));
+    u8* archive = (u8*)(lbl_80529DEC);
+    (*(J2DScreen**)(p + 4))->setPriority((const char*)base + 0x8f0, 0x1100000, *(JKRArchive**)((u8*)archive + 0x30));
     *(J2DScreen**)(p + 8) = new J2DScreen();
-    (*(J2DScreen**)(p + 8))->setPriority((const char*)base + 0x900, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x30));
+    (*(J2DScreen**)(p + 8))->setPriority((const char*)base + 0x900, 0x1100000, *(JKRArchive**)((u8*)archive + 0x30));
     ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723032ULL)->setAlpha(0x9c);
     ((J2DPane*)*(void**)(p + 8))->search(0x0050666375723035ULL)->setAlpha(0x9c);
     {
@@ -5751,7 +5754,8 @@ extern "C" u8* fn_803D0264(u8* p) {
 
     ((J2DPane*)*(void**)(p + 4))->search(0x004e646174613036ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(base + 0x3b0))[0])->hide();
-    ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(base + 0x3b0))[1])->hide();
+    const u64* tags = &((const u64*)base)[118];
+    ((J2DPane*)*(void**)(p + 4))->search(tags[1])->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773130ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773131ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773132ULL)->hide();
@@ -5807,13 +5811,14 @@ extern "C" u8* fn_803D0264(u8* p) {
         fn_80458FF0(lbl_8053AF80, 0x100001a, 0, 0);
         fn_80458408(lbl_8053AF80, 0x100001a, 0);
         lbl_80529DEC[0x248] = 0;
-    } else if ((u8)lbl_80529DEC[0x248] != 0) {
-        fn_80458408(lbl_8053AF80, 0x100001a, 0);
-        lbl_80529DEC[0x248] = 0;
+    } else {
+        u8* state = (u8*)lbl_80529DEC;
+        if (state[0x248] != 0) {
+            fn_80458408(lbl_8053AF80, 0x100001a, 0);
+            state[0x248] = 0;
+        }
     }
     return p;
 }
-
-#pragma opt_common_subs on
-#pragma opt_propagation on
+#pragma pop
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

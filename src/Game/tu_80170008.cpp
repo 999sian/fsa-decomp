@@ -496,8 +496,8 @@ extern "C" void fn_80170450(char* self)
             }
             break;
         case 1: {
-            f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
             f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+            f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
             dx = std::fabsf(dx);
             dy = std::fabsf(dy);
             dx = 0.1f * dx;
@@ -520,8 +520,8 @@ extern "C" void fn_80170450(char* self)
         }
         case 2:
             if (*(s32*)(self + 0x23c) == 0) {
-                f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
                 f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+            f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
                 dx = std::fabsf(dx);
                 dy = std::fabsf(dy);
                 dx = 0.1f * dx;

@@ -200,15 +200,14 @@ static inline u32 GetLockSwitchNo(u32 param, s32 index) {
 extern "C" void fn_80375E38(char* param_1) {
     s32 i;
     u32 bits;
-    u32 kind;
-    s32 j;
     s32 count = ((SwtcActorPool*)GetActorPool())->getCount();
     for (i = 0; i < count; i++) {
         u8* actor = ((SwtcActorPool*)GetActorPool())->getActor(i);
         if (actor != 0 && (*(u32*)(actor + 0x1a0) == 'SWT4' || *(u32*)(actor + 0x1a0) == 'LOSW')
             && *(s32*)(param_1 + 0x170) == *(s32*)(actor + 0x170)) {
-            kind = (bits = *(u32*)(actor + 0x90)) >> 27;
-            for (j = 0; j < 4; j++) {
+            bits = *(u32*)(actor + 0x90);
+            u32 kind = bits >> 27;
+            for (s32 j = 0; j < 4; j++) {
                 if (*(u32*)(param_1 + 0x248) == GetLockSwitchNo(bits, j)) {
                     *(u32*)(param_1 + 0x254) = kind;
                     if (fn_802D800C(fn_802D6A9C(), *(u32*)(param_1 + 0x254))) {

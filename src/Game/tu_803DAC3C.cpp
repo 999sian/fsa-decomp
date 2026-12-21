@@ -1538,8 +1538,8 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(s16*)(self + 0x98) = 0x3c;
     self[0xa0] = 0;
     self[0xa1] = 0;
-    p = (u64*)(names + 0x0);
-    for (i = 0; i < 50; i++) {
+    p = (u64*)(names + (i = 0));
+    for (; i < 50; i++) {
         if (i == 0) {
             self[0xa3 + i] = (*(J2DScreen**)(self + 0x8))->search(p[i])->getAlpha();
         } else {

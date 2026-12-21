@@ -162,7 +162,8 @@ extern "C" void fn_8036E5E8(void* this_) {
     *(JGeometry::TVec3f*)(*(char**)(p + 0x250) + 0xc) = *(JGeometry::TVec3f*)(p + 0xc);
     u16* rm = *(u16**)(sManager__8JUTVideo + 4);
     JGeometry::TVec3f center;
-    center.x = (f32)(s32)rm[2] * lbl_80542D5C;
+    int width = rm[2];
+    center.x = (f32)width * lbl_80542D5C;
     center.y = (f32)(s32)rm[3] * lbl_80542D5C;
     center.z = lbl_80542D60;
     count = 0;

@@ -266,7 +266,7 @@ extern "C" void fn_8031A6A4(u8* self) {
     case 0:
         if((*(u8*)(self+0x286))==1) {
             s32 id=-1;
-            bool near=false;
+            u8 near=0;
             for(;;) {
                 id=fn_801F78F4(GetActorPool(),0x424f4d45,id);
                 if(id<0) break;
@@ -276,7 +276,7 @@ extern "C" void fn_8031A6A4(u8* self) {
                 f32 dx=(*(f32*)(self+0xc))-*(f32*)(other+0xc);
                 f32 xx=dx*dx;
                 f32 yy=dy*dy;
-                f32 len=JGeometry::TUtilf::sqrt(xx+yy);
+                f32 len=JGeometry::TUtilf::sqrt(yy+xx);
                 if(len<lbl_8054192C) { near=true;break; }
             }
             JGeometry::TVec3f toPlayer;

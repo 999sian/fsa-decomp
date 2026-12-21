@@ -221,6 +221,7 @@ activate:
             c[0x284] = 1;
             *(f32*)(c + 0x28c) = lbl_8053E9F8;
         }
+        f32 lowx, highx, x, y;
         f32 height=lbl_8053E9FC;
         box[0] = lbl_8053EA00;
         box[1] = lbl_8053EA00;
@@ -229,11 +230,11 @@ activate:
         v.y = lbl_8053E9C0;
         v.z = lbl_8053E9C0;
         v.x = lbl_8053E9C0;
-        f32 x = *(f32*)(p+0x26c);
-        f32 lowx = box[0]+x;
-        f32 highx = box[2]+x;
+        x = *(f32*)(p+0x26c);
+        lowx = box[0]+x;
+        highx = box[2]+x;
         box[0]=lowx;
-        f32 y = *(f32*)(p+0x270);
+        y = *(f32*)(p+0x270);
         f32 lowy=box[1]+y;
         f32 highy=box[3]+y;
         box[2]=highx;

@@ -72,11 +72,12 @@ extern "C" void fn_802A96B0(Swt4* p) {
     s32 i;
     s32 j;
     s32 slots[4];
+    s32 empty = 0xff;
     switch (p->state) {
     case 0: {
         valid = 1;
         for (i = 0; i < 4; i++) {
-            slots[i] = 0xff;
+            slots[i] = empty;
             if (fn_802D800C(fn_802D6A9C(), p->switchId[i])) {
                 slots[i] = fn_802D7E1C(fn_802D6A9C(), p->switchId[i]);
                 n++;
@@ -207,7 +208,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
         break;
     case 7:
         for(i=0;i<4;i++) {
-            slots[i]=0xff;
+            slots[i]=empty;
             if(fn_802D800C(fn_802D6A9C(),p->switchId[i])) {
                 slots[i]=fn_802D7E1C(fn_802D6A9C(),p->switchId[i]); n++;
                 if(slots[i]==0xff) slots[i]=i+4;

@@ -1642,6 +1642,8 @@ static inline s32 ResourceSize802F(const u8* src) {
     }
     return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
 }
+#pragma push
+#pragma opt_lifetimes off
 extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
     int len;
     if (size == 0) {
@@ -1666,7 +1668,7 @@ extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u
     }
     LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + (u32)dst, src, a, len);
 }
-
+#pragma pop
 extern f32 lbl_80541518;
 extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 b, void* ptr, f32 f1, f32 f2);
 extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);

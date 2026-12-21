@@ -89,67 +89,105 @@ static inline void MenuLayout8045(T80454DEC* self, f32 off) {
         }
     }
 }
-extern "C" s32 fn_80453B14(u8* this_) {
-    T80454DEC* self = (T80454DEC*)this_;
+#pragma opt_lifetimes off
+extern "C" s32 fn_80453B14(T80454DEC* self) {
     s32 v;
     f32 off;
-    *(s32*)(this_ + 0x58) = 9;
-    switch (*(s16*)(this_ + 0x1e)) {
+    *(s32*)(((u8*)self) + 0x58) = 9;
+    switch (self->state) {
     case 2:
-        fn_80402628(*(void**)(this_ + 8), *(s16*)(lbl_8050DB0C + 0x8c), 0, *(u8*)(*(u8**)(this_ + 8) + 0x28));
-        if (fn_80402940(*(void**)(this_ + 0xc), *(s16*)(lbl_8050DB0C + 0x8c), 0, lbl_80543E40, (f32)*(s16*)(lbl_8050DB0C + 0x90))) {
-            *(s16*)(*(u8**)(this_ + 0xc) + 0x22) = 0;
-            *(s16*)(this_ + 0x1e) = 3;
+        fn_80402628(self->backdrop, *(s16*)(lbl_8050DB0C + 0x8c), 0, *(u8*)((u8*)self->backdrop + 0x28));
+        if (fn_80402940(self->panel, *(s16*)(lbl_8050DB0C + 0x8c), 0, lbl_80543E40, (f32)*(s16*)(lbl_8050DB0C + 0x90))) {
+            *(s16*)((u8*)self->panel + 0x22) = 0;
+            self->state = 3;
         }
         break;
     case 3:
-        if (fn_80402940(*(void**)(this_ + 0xc), *(s16*)(lbl_8050DB0C + 0x8e), 2, (f32)*(s16*)(lbl_8050DB0C + 0x90), lbl_80543E44)) {
-            *(s16*)(this_ + 0x1e) = 5;
+        if (fn_80402940(self->panel, *(s16*)(lbl_8050DB0C + 0x8e), 2, (f32)*(s16*)(lbl_8050DB0C + 0x90), lbl_80543E44)) {
+            self->state = 5;
         }
         break;
     case 5:
-        if (*(s16*)(this_ + 0x20) != 0) {
-            (*(s16*)(this_ + 0x20))++;
-            if (*(s16*)(this_ + 0x20) > 10) {
-                *(s16*)(this_ + 0x20) = 0;
+        if (self->field20 != 0) {
+            (self->field20)++;
+            if (self->field20 > 10) {
+                self->field20 = 0;
             }
         }
-        if (*(s16*)(this_ + 0x1c) > 0 && fn_80309A9C(lbl_8053AD30, 8, -1)) {
-            (*(s16*)(this_ + 0x1c))--;
-            *(s16*)(this_ + 0x20) = 1;
-            MenuUpdateColors8045(self);
+        if (self->selected > 0 && fn_80309A9C(lbl_8053AD30, 8, -1)) {
+            (self->selected)--;
+            self->field20 = 1;
+            {
+    for (int i = 0; i < 3; i++) {
+        if (i == self->selected) {
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setWhite(JUtility::TColor(255, 237, 160, 255));
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setBlack(JUtility::TColor(39, 16, 0, 0));
+        } else {
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setWhite(JUtility::TColor(167, 76, 42, 255));
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setBlack(JUtility::TColor(0, 0, 0, 0));
+        }
+    }
+}
             fn_80458880(lbl_8053AF80, 0, -1);
-        } else if (*(s16*)(this_ + 0x1c) < 2 && fn_80309A9C(lbl_8053AD30, 4, -1)) {
-            (*(s16*)(this_ + 0x1c))++;
-            *(s16*)(this_ + 0x20) = 1;
-            MenuUpdateColors8045(self);
+        } else if (self->selected < 2 && fn_80309A9C(lbl_8053AD30, 4, -1)) {
+            (self->selected)++;
+            self->field20 = 1;
+            {
+    for (int i = 0; i < 3; i++) {
+        if (i == self->selected) {
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setWhite(JUtility::TColor(255, 237, 160, 255));
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setBlack(JUtility::TColor(39, 16, 0, 0));
+        } else {
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setWhite(JUtility::TColor(167, 76, 42, 255));
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setBlack(JUtility::TColor(0, 0, 0, 0));
+        }
+    }
+}
             fn_80458880(lbl_8053AF80, 0, -1);
         } else if (fn_80309C4C(lbl_8053AD30, 0x1100, -1)) {
-            if (*(s16*)(this_ + 0x1c) == 0) {
-                *(s16*)(this_ + 0x1e) = 0xa;
+            if (self->selected == 0) {
+                self->state = 0xa;
             } else {
-                *(s16*)(this_ + 0x1e) = 0xa;
+                self->state = 0xa;
             }
-            *(s16*)(this_ + 0x20) = 1;
+            self->field20 = 1;
             fn_80458880(lbl_8053AF80, 0xb, -1);
         } else if (fn_80309C4C(lbl_8053AD30, 0x200, -1)) {
-            *(s16*)(this_ + 0x1c) = 0;
-            MenuUpdateColors8045(self);
-            *(s16*)(this_ + 0x1e) = 0xa;
-            *(s16*)(this_ + 0x20) = 1;
+            self->selected = 0;
+            {
+    for (int i = 0; i < 3; i++) {
+        if (i == self->selected) {
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setWhite(JUtility::TColor(255, 237, 160, 255));
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setBlack(JUtility::TColor(39, 16, 0, 0));
+        } else {
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setWhite(JUtility::TColor(167, 76, 42, 255));
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setBlack(JUtility::TColor(0, 0, 0, 0));
+        }
+    }
+}
+            self->state = 0xa;
+            self->field20 = 1;
             fn_80458880(lbl_8053AF80, 0xb, -1);
         }
         {
-            s16 t = *(s16*)(this_ + 0x20);
+            s16 t = self->field20;
             v = t >= 5 ? 10 - t : t;
         }
         off = lbl_80543E48 * (f32)(v * v) / lbl_80543E4C;
-        MenuLayout8045(self, off);
+        self->screen->search(0x506b656e633031ULL)->move(self->left[self->selected], self->top[self->selected] + off);
+        self->screen->search(0x506b656e633032ULL)->move(self->right[self->selected], self->bottom[self->selected] + off);
+        for (int i = 0; i < 3; i++) {
+            if (i == self->selected) {
+                PaneState_MoveFromCenter(self->entries[i], 0.0f, off);
+            } else {
+                PaneState_MoveFromCenter(self->entries[i], 0.0f, 0.0f);
+            }
+        }
         break;
     case 0xa:
-        (*(s16*)(this_ + 0x20))++;
+        (self->field20)++;
         {
-            s16 t = *(s16*)(this_ + 0x20);
+            s16 t = self->field20;
             if (t < 5) {
                 v = t;
             } else if (t < 10) {
@@ -159,94 +197,112 @@ extern "C" s32 fn_80453B14(u8* this_) {
             }
         }
         off = lbl_80543E48 * (f32)(v * v) / lbl_80543E4C;
-        MenuLayout8045(self, off);
-        if (*(s16*)(this_ + 0x20) >= 0xf) {
-            if (*(s16*)(this_ + 0x1c) == 0) {
-                *(s16*)(this_ + 0x1e) = 0xb;
-                *(s16*)(*(u8**)(this_ + 8) + 0x26) = 0;
+        self->screen->search(0x506b656e633031ULL)->move(self->left[self->selected], self->top[self->selected] + off);
+        self->screen->search(0x506b656e633032ULL)->move(self->right[self->selected], self->bottom[self->selected] + off);
+        for (int i = 0; i < 3; i++) {
+            if (i == self->selected) {
+                PaneState_MoveFromCenter(self->entries[i], 0.0f, off);
             } else {
-                *(s16*)(this_ + 0x1e) = 0xd;
+                PaneState_MoveFromCenter(self->entries[i], 0.0f, 0.0f);
             }
-            *(s16*)(this_ + 0x20) = 0;
-            *(s16*)(*(u8**)(this_ + 0xc) + 0x22) = 0;
+        }
+        if (self->field20 >= 0xf) {
+            if (self->selected == 0) {
+                self->state = 0xb;
+                *(s16*)((u8*)self->backdrop + 0x26) = 0;
+            } else {
+                self->state = 0xd;
+            }
+            self->field20 = 0;
+            *(s16*)((u8*)self->panel + 0x22) = 0;
         }
         break;
     case 0xb:
-        if (fn_80402940(*(void**)(this_ + 0xc), *(s16*)(lbl_8050DB0C + 0x92), 2, lbl_80543E44, (f32)*(s16*)(lbl_8050DB0C + 0x90))) {
-            *(s16*)(*(u8**)(this_ + 0xc) + 0x22) = 0;
-            *(s16*)(this_ + 0x1e) = 0xc;
+        if (fn_80402940(self->panel, *(s16*)(lbl_8050DB0C + 0x92), 2, lbl_80543E44, (f32)*(s16*)(lbl_8050DB0C + 0x90))) {
+            *(s16*)((u8*)self->panel + 0x22) = 0;
+            self->state = 0xc;
         }
         break;
     case 0xc:
-        fn_80402628(*(void**)(this_ + 8), *(s16*)(lbl_8050DB0C + 0x94), *(u8*)(*(u8**)(this_ + 8) + 0x28), 0);
-        if (fn_80402940(*(void**)(this_ + 0xc), *(s16*)(lbl_8050DB0C + 0x94), 0, (f32)*(s16*)(lbl_8050DB0C + 0x90), lbl_80543E40)) {
-            *(s16*)(this_ + 0x1e) = 2;
-            PaneState_MoveFromCenter(*(void**)(this_ + 0xc), lbl_80543E44, lbl_80543E40);
-            *(s16*)(*(u8**)(this_ + 0xc) + 0x22) = 0;
-            *(s32*)(this_ + 0x58) = 7;
+        fn_80402628(self->backdrop, *(s16*)(lbl_8050DB0C + 0x94), *(u8*)((u8*)self->backdrop + 0x28), 0);
+        if (fn_80402940(self->panel, *(s16*)(lbl_8050DB0C + 0x94), 0, (f32)*(s16*)(lbl_8050DB0C + 0x90), lbl_80543E40)) {
+            self->state = 2;
+            PaneState_MoveFromCenter(self->panel, lbl_80543E44, lbl_80543E40);
+            *(s16*)((u8*)self->panel + 0x22) = 0;
+            *(s32*)(((u8*)self) + 0x58) = 7;
             fn_80458880(lbl_8053AF80, 2, -1);
             fn_80459274(lbl_8053AF80);
         }
         break;
     case 0xd:
-        if (fn_80402940(*(void**)(this_ + 0xc), 0xa, 0, lbl_80543E44, lbl_80543E50)) {
-            *(s16*)(this_ + 0x1e) = 7;
-            fn_80431A9C(lbl_8053AEC0, 0x10a, 0, this_ + 0x55);
+        if (fn_80402940(self->panel, 0xa, 0, lbl_80543E44, lbl_80543E50)) {
+            self->state = 7;
+            fn_80431A9C(lbl_8053AEC0, 0x10a, 0, ((u8*)self) + 0x55);
         }
         break;
     case 7:
         if (fn_804317AC(lbl_8053AEC0) != 0) {
-            *(s16*)(this_ + 0x1e) = 8;
+            self->state = 8;
         }
         break;
     case 8:
         if (fn_80309A9C(lbl_8053AD30, 2, -1)) {
-            if (this_[0x55] == 0) {
-                this_[0x55] = 1;
+            if (((u8*)self)[0x55] == 0) {
+                ((u8*)self)[0x55] = 1;
                 fn_80458880(lbl_8053AF80, 0, -1);
             }
         } else if (fn_80309A9C(lbl_8053AD30, 1, -1)) {
-            if (this_[0x55] == 1) {
-                this_[0x55] = 0;
+            if (((u8*)self)[0x55] == 1) {
+                ((u8*)self)[0x55] = 0;
                 fn_80458880(lbl_8053AF80, 0, -1);
             }
         } else if (fn_80309C4C(lbl_8053AD30, 0x1100, -1)) {
-            *(s16*)(this_ + 0x1e) = 9;
-            if (this_[0x55] == 1) {
+            self->state = 9;
+            if (((u8*)self)[0x55] == 1) {
                 fn_80458880(lbl_8053AF80, 0xb, -1);
             }
         } else if (fn_80309C4C(lbl_8053AD30, 0x200, -1)) {
-            this_[0x55] = 1;
-            *(s16*)(this_ + 0x1e) = 9;
-            if (this_[0x55] == 1) {
+            ((u8*)self)[0x55] = 1;
+            self->state = 9;
+            if (((u8*)self)[0x55] == 1) {
                 fn_80458880(lbl_8053AF80, 0xb, -1);
             }
         }
-        fn_80431174(lbl_8053AEC0, this_[0x55]);
+        fn_80431174(lbl_8053AEC0, ((u8*)self)[0x55]);
         break;
     case 9:
         if (fn_80431740(lbl_8053AEC0) == 0) {
             break;
         }
-        if (this_[0x55] == 0) {
-            if (*(s16*)(this_ + 0x1c) == 1) {
+        if (((u8*)self)[0x55] == 0) {
+            if (self->selected == 1) {
                 fn_80458880(lbl_8053AF80, 0xc, -1);
                 fn_80458F9C(lbl_8053AF80, 0);
                 fn_80459274(lbl_8053AF80);
-                *(s32*)(this_ + 0x58) = 6;
+                *(s32*)(((u8*)self) + 0x58) = 6;
             } else {
-                *(s32*)(this_ + 0x58) = 2;
+                *(s32*)(((u8*)self) + 0x58) = 2;
                 fn_80458880(lbl_8053AF80, 0xc, -1);
                 fn_80458F9C(lbl_8053AF80, 0);
                 fn_80459274(lbl_8053AF80);
             }
         } else {
-            *(s16*)(this_ + 0x1e) = 2;
-            *(s16*)(this_ + 0x20) = 0;
-            PaneState_MoveFromCenter(*(void**)(this_ + 0xc), lbl_80543E44, lbl_80543E40);
-            *(s16*)(*(u8**)(this_ + 0xc) + 0x22) = 0;
-            *(s16*)(this_ + 0x1c) = 0;
-            MenuUpdateColors8045(self);
+            self->state = 2;
+            self->field20 = 0;
+            PaneState_MoveFromCenter(self->panel, lbl_80543E44, lbl_80543E40);
+            *(s16*)((u8*)self->panel + 0x22) = 0;
+            self->selected = 0;
+            {
+    for (int i = 0; i < 3; i++) {
+        if (i == self->selected) {
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setWhite(JUtility::TColor(255, 237, 160, 255));
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setBlack(JUtility::TColor(39, 16, 0, 0));
+        } else {
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setWhite(JUtility::TColor(167, 76, 42, 255));
+            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[i]))->setBlack(JUtility::TColor(0, 0, 0, 0));
+        }
+    }
+}
             self->screen->search(0x506b656e633031ULL)->move(self->left[self->selected], self->top[self->selected]);
             self->screen->search(0x506b656e633032ULL)->move(self->right[self->selected], self->bottom[self->selected]);
         }
@@ -255,7 +311,7 @@ extern "C" s32 fn_80453B14(u8* this_) {
     }
     return 0;
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_80454A00(u8* p) {
     fn_8013B490(lbl_8053AB10);
     draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 4), 1.0f, 1.0f, *(void**)((u8*)lbl_8053AB10 + 0x10));

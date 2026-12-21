@@ -3020,1286 +3020,850 @@ extern "C" const u8 lbl_80475D24[];
 extern "C" const u8 lbl_80475D44[];
 extern "C" const u32 lbl_805431D0[2];
 #pragma optimization_level 4
-extern "C" s32 fn_8039FE78(MsgCounter& object,s32 event,u8* payload){
-u8* data=payload;
-MsgCounter* p = &object;
-u32 byte0;
-u32 byte2;
-u32 byte1;
-u32 byte3;
-u32 byte4;
-u32 byte5;
-u32 byte6;
-u32 byte9;
-s32 args[5];
-if(!fn_803A313C(p->m60)){
-switch((int)event){
-case 0x0:
-{
-
-p->m58 = 1;
-return 1;
-}
-case 0x10000:
-case 0x10001:
-case 0x10002:
-case 0x10003:
-case 0x10004:
-case 0x10005:
-case 0x10006:
-case 0x10007:
-case 0x10008:
-case 0x10009:
-case 0x1000a:
-{
-
-return 1;
-}
-case 0x1000b:
-case 0x1000c:
-{
-
-return 1;
-}
-case 0x10010:
-case 0x10011:
-case 0x10012:
-case 0x10013:
-{
-
-return 1;
-}
-case 0x20000:
-case 0x20019:
-{
-
-fn_803A3114(p->m60);
-return 1;
-}
-case 0x2000a:
-case 0x20012:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A3114(p->m60);
-return 1;
-}
-case 0x20001:
-{
-
-fn_803A3114(p->m60);
-fn_803A30F0(p->m60);
-fn_803A30E4(p->m60);
-return 1;
-}
-case 0x20011:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A30DC(p->m60, *(s32*)data);
-fn_803A3114(p->m60);
-fn_803A30F0(p->m60);
-fn_803A30E4(p->m60);
-return 1;
-}
-case 0x20009:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A30DC(p->m60, *(s32*)data);
-fn_803A3114(p->m60);
-fn_803A30F0(p->m60);
-fn_803A30D0(p->m60);
-return 1;
-}
-case 0x2001a:
-{
-
-fn_803A3114(p->m60);
-fn_803A30F0(p->m60);
-fn_803A30D0(p->m60);
-return 1;
-}
-case 0x20002:
-case 0x2001b:
-{
-
-fn_803A3114(p->m60);
-return 1;
-}
-case 0x2000c:
-case 0x20014:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A3114(p->m60);
-return 1;
-}
-case 0x20003:
-{
-
-fn_803A3114(p->m60);
-fn_803A30C4(p->m60);
-fn_803A30E4(p->m60);
-return 1;
-}
-case 0x20013:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A30DC(p->m60, *(s32*)data);
-fn_803A3114(p->m60);
-fn_803A30C4(p->m60);
-fn_803A30E4(p->m60);
-return 1;
-}
-case 0x2000b:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A30DC(p->m60, *(s32*)data);
-fn_803A3114(p->m60);
-fn_803A30C4(p->m60);
-fn_803A30D0(p->m60);
-return 1;
-}
-case 0x2001c:
-{
-
-fn_803A3114(p->m60);
-fn_803A30C4(p->m60);
-fn_803A30D0(p->m60);
-return 1;
-}
-case 0x20004:
-{
-
-p->m4c = *(u16*)data;
-return 1;
-}
-case 0x20005:
-{
-
-return 1;
-}
-case 0x20006:
-{
-byte1 = data[1];
-byte0 = data[0];
-if (byte1 != 0) fn_8018E8DC(byte0,1,255);
-else fn_8018E8DC(byte0,0,255);
-return 1;
-}
-case 0x20007:
-{
-
-u8 id=readMessagePair(args,data);
-if (fn_8018E930(id)) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20008:
-{
-int a;
-a = data[0];
-byte1 = data[1];
-byte2 = data[2];
-byte3 = data[3];
-if (fn_8018E930(a != 0 && byte1 == 1) || !fn_8018E930(a != 0 && byte1 == 0)) {
-    if (byte3 != 0) fn_8018E8DC(byte2,1,255);
-    else fn_8018E8DC(byte2,0,255);
-}
-return 1;
-}
-case 0x2000d:
-{
-s32 i;
-byte5 = data[5];
-args[0] = *(s32*)data;
-byte4 = data[4];
-byte6 = data[6];
-if (byte5 == 5) {
-    for (i =0;i<4;i++) {
-        if (fn_8018A614(i)) {
-if (byte4 == 0) {
-    if (args[0] >= 100) fn_803A3228(i,args[0],0);
-    else fn_802362C4(i,args[0]);
-} else if (byte6 == 0) {
-    if (args[0] >= 100) fn_803A3228(i,-args[0],0);
-    else fn_802362C4(i,-args[0]);
-} else {
-    if (args[0] >= 100) fn_803A3228(i,-args[0],0);
-    else fn_8023619C(i,-args[0]);
-}
+extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
+    u8* data = payload;
+    MsgCounter* p = &object;
+    u32 byte0;
+    u32 byte2;
+    u32 byte1;
+    u32 byte3;
+    u32 byte4;
+    u32 byte5;
+    u32 byte6;
+    u32 byte9;
+    s32 args[5];
+    if (!fn_803A313C(p->m60)) {
+        switch ((int)event) {
+        case 0x0: { p->m58 = 1; return 1; }
+        case 0x10000: case 0x10001: case 0x10002: case 0x10003: case 0x10004: case 0x10005:
+        case 0x10006: case 0x10007: case 0x10008: case 0x10009: case 0x1000a: { return 1; }
+        case 0x1000b: case 0x1000c: { return 1; }
+        case 0x10010: case 0x10011: case 0x10012: case 0x10013: { return 1; }
+        case 0x20000: case 0x20019: { fn_803A3114(p->m60); return 1; }
+        case 0x2000a: case 0x20012: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A3114(p->m60);
+            return 1;
         }
-    }
-} else {
-    switch ((int)byte5) {
-    case 1: args[1]=0; break;
-    case 2: args[1]=1; break;
-    case 3: args[1]=2; break;
-    case 4: args[1]=3; break;
-    default: args[1]=fn_803A30BC(p->m60); break;
-    }
-if (byte4 == 0) {
-    if (args[0] >= 100) fn_803A3228(args[1],args[0],0);
-    else fn_802362C4(args[1],args[0]);
-} else if (byte6 == 0) {
-    if (args[0] >= 100) fn_803A3228(args[1],-args[0],0);
-    else fn_802362C4(args[1],-args[0]);
-} else {
-    if (args[0] >= 100) fn_803A3228(args[1],-args[0],0);
-    else fn_8023619C(args[1],-args[0]);
-}
-}
-return 1;
-}
-case 0x2000e:
-{
-u32 n;
-n = data[0];
-if (n == 0) {
-    n = fn_80237810(fn_803A30BC(p->m60));
-    fn_80236554(fn_803A30BC(p->m60), (s32)n,0);
-} else fn_80236554(fn_803A30BC(p->m60), (u8)n << 2,0);
-return 1;
-}
-case 0x2000f:
-{
-u8 n;
-n = data[0];
-if (n == 0) fn_80237524(fn_803A30BC(p->m60),0x180);
-else fn_80237524(fn_803A30BC(p->m60),(u8)(s8)n);
-return 1;
-}
-case 0x20010:
-{
-void* obj;
-byte0 = data[0];
-s32 second = *(s32*)(data+5);
-s32 first = *(s32*)(data+1);
-byte9 = data[9];
-args[1] = second;
-args[0] = first;
-args[2] = second;
-switch (byte0) {
-case 0: case 1: case 2: case 16:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
-        obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
-        if ((fn_803A3220(obj)==0 && byte0==0) || (fn_803A3220(obj)==1 && byte0==1) || (fn_803A3220(obj)==2 && byte0==2) || (fn_803A3220(obj)==9 && byte0==16)) {
-            args[2] = args[0];
-            if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+        case 0x20001: { fn_803A3114(p->m60); fn_803A30F0(p->m60); fn_803A30E4(p->m60); return 1; }
+        case 0x20011: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A30DC(p->m60, *(s32*)data);
+            fn_803A3114(p->m60);
+            fn_803A30F0(p->m60);
+            fn_803A30E4(p->m60);
+            return 1;
         }
-    }
-    break;
-case 3:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 4:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 5:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 6:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 7:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 8: case 9: case 10:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
-        obj = fn_8015445C(fn_8022EA0C(fn_8023EF50(fn_803A30BC(p->m60))));
-        if ((((fn_801544C8(obj)>>7)&31)==0 && byte0==10) || (((fn_801544C8(obj)>>7)&31)==1 && byte0==8) || (((fn_801544C8(obj)>>7)&31)==2 && byte0==9)) {
-            args[2] = args[0];
-            if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+        case 0x20009: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A30DC(p->m60, *(s32*)data);
+            fn_803A3114(p->m60);
+            fn_803A30F0(p->m60);
+            fn_803A30D0(p->m60);
+            return 1;
         }
-    }
-    break;
-case 11: case 12: case 13: case 14:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
-        if ((fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60)))==0 && byte0==11) || (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60)))==1 && byte0==12) || (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60)))==2 && byte0==13) || (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60)))==3 && byte0==14)) args[2]=args[0];
-    }
-    break;
-case 15:
-    if (!fn_8023EFEC(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2]=args[0];
-    break;
-}
-fn_803A30DC(p->m60,args[2]);
-return 1;
-}
-case 0x20015:
-{
-byte4 = data[4];
-args[0] = *(s32*)data;
-if (byte4==0) fn_803A30B0(p->m60);
-fn_803A30A4(p->m60,byte4,args[0]);
-return 1;
-}
-case 0x20016:
-{
-
-fn_8045B030(fn_803A309C(p->m60),data[0],0);
-return 1;
-}
-case 0x20017:
-{
-u8 count;
-f32 random;
-s32 total;
-s32 n;
-count = data[0];
-random = fn_80154744();
-total = (u8)(s8)count;
-n = (s32)((f32)(u32)total*random)+1;
-if (n > total) n=total;
-args[0] = fn_803846A4(fn_803A3094(p->m60));
-args[0] += n;
-args[1] = fn_803846BC(args[0]);
-fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20018:
-{
-
-args[0]=*(s32*)(data+0);
-args[1]=*(s32*)(data+4);
-args[2]=*(s32*)(data+8);
-args[3]=*(s32*)(data+12);
-fn_803A30DC(p->m60,args[fn_8018E89C()-1]);
-return 1;
-}
-case 0x2001d:
-{
-
-args[0]=*(s32*)(data+0);
-args[1]=*(s32*)(data+4);
-args[2]=*(s32*)(data+8);
-if (fn_80236100(fn_803A30BC(p->m60)) >= args[0]) fn_803A30DC(p->m60,args[1]);
-else fn_803A30DC(p->m60,args[2]);
-return 1;
-}
-case 0x2001e:
-{
-
-return 1;
-}
-case 0x2001f:
-{
-
-return 1;
-}
-case 0x20020:
-{
-
-args[0]=((s32*)data)[fn_803A30BC(p->m60)];
-fn_803A30DC(p->m60,args[0]);
-return 1;
-}
-case 0x20021:
-{
-s32 b;
-s32 a;
-args[0]=*(s32*)data;
-args[1]=args[0];
-b =fn_803A3200();
-a =fn_803A3210();
-if (fn_8019CE40(a,b)) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20022:
-{
-s32 flag;
-byte0 =data[0];
-flag =*(u16*)(data+1);
-byte3 =data[3];
-if(byte0==5){
-    if(byte3!=0){
-        fn_803A31AC(0,flag,1);
-        fn_803A31AC(1,flag,1);
-        fn_803A31AC(2,flag,1);
-        fn_803A31AC(3,flag,1);
+        case 0x2001a: { fn_803A3114(p->m60); fn_803A30F0(p->m60); fn_803A30D0(p->m60); return 1; }
+        case 0x20002: case 0x2001b: { fn_803A3114(p->m60); return 1; }
+        case 0x2000c: case 0x20014: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A3114(p->m60);
+            return 1;
+        }
+        case 0x20003: { fn_803A3114(p->m60); fn_803A30C4(p->m60); fn_803A30E4(p->m60); return 1; }
+        case 0x20013: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A30DC(p->m60, *(s32*)data);
+            fn_803A3114(p->m60);
+            fn_803A30C4(p->m60);
+            fn_803A30E4(p->m60);
+            return 1;
+        }
+        case 0x2000b: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A30DC(p->m60, *(s32*)data);
+            fn_803A3114(p->m60);
+            fn_803A30C4(p->m60);
+            fn_803A30D0(p->m60);
+            return 1;
+        }
+        case 0x2001c: { fn_803A3114(p->m60); fn_803A30C4(p->m60); fn_803A30D0(p->m60); return 1; }
+        case 0x20004: { p->m4c = *(u16*)data; return 1; }
+        case 0x20005: { return 1; }
+        case 0x20006: {
+            byte1 = data[1];
+            byte0 = data[0];
+            if (byte1 != 0) fn_8018E8DC(byte0, 1, 255);
+            else fn_8018E8DC(byte0, 0, 255);
+            return 1;
+        }
+        case 0x20007: {
+            u8 id = readMessagePair(args, data);
+            if (fn_8018E930(id)) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20008: {
+            int a;
+            a = data[0];
+            byte1 = data[1];
+            byte2 = data[2];
+            byte3 = data[3];
+            if (fn_8018E930(a != 0 && byte1 == 1) || !fn_8018E930(a != 0 && byte1 == 0)) {
+                if (byte3 != 0) fn_8018E8DC(byte2, 1, 255);
+                else fn_8018E8DC(byte2, 0, 255);
+            }
+            return 1;
+        }
+        case 0x2000d: {
+            s32 i;
+            byte5 = data[5];
+            args[0] = *(s32*)data;
+            byte4 = data[4];
+            byte6 = data[6];
+            if (byte5 == 5) {
+                for (i = 0; i < 4; i++) {
+                    if (fn_8018A614(i)) {
+                        if (byte4 == 0) {
+                            if (args[0] >= 100) fn_803A3228(i, args[0], 0);
+                            else fn_802362C4(i, args[0]);
+                        } else if (byte6 == 0) {
+                            if (args[0] >= 100) fn_803A3228(i, -args[0], 0);
+                            else fn_802362C4(i, -args[0]);
+                        } else {
+                            if (args[0] >= 100) fn_803A3228(i, -args[0], 0);
+                            else fn_8023619C(i, -args[0]);
+                        }
+                    }
+                }
+            } else {
+                switch ((int)byte5) {
+                case 1: args[1] = 0; break;
+                case 2: args[1] = 1; break;
+                case 3: args[1] = 2; break;
+                case 4: args[1] = 3; break;
+                default: args[1] = fn_803A30BC(p->m60); break;
+                }
+                if (byte4 == 0) {
+                    if (args[0] >= 100) fn_803A3228(args[1], args[0], 0);
+                    else fn_802362C4(args[1], args[0]);
+                } else if (byte6 == 0) {
+                    if (args[0] >= 100) fn_803A3228(args[1], -args[0], 0);
+                    else fn_802362C4(args[1], -args[0]);
+                } else {
+                    if (args[0] >= 100) fn_803A3228(args[1], -args[0], 0);
+                    else fn_8023619C(args[1], -args[0]);
+                }
+            }
+            return 1;
+        }
+        case 0x2000e: {
+            u32 n;
+            n = data[0];
+            if (n == 0) {
+                n = fn_80237810(fn_803A30BC(p->m60));
+                fn_80236554(fn_803A30BC(p->m60), (s32)n, 0);
+            } else fn_80236554(fn_803A30BC(p->m60), (u8)n << 2, 0);
+            return 1;
+        }
+        case 0x2000f: {
+            u8 n;
+            n = data[0];
+            if (n == 0) fn_80237524(fn_803A30BC(p->m60), 0x180);
+            else fn_80237524(fn_803A30BC(p->m60), (u8)(s8)n);
+            return 1;
+        }
+        case 0x20010: {
+            void* obj;
+            byte0 = data[0];
+            s32 second = *(s32*)(data + 5);
+            s32 first = *(s32*)(data + 1);
+            byte9 = data[9];
+            args[1] = second;
+            args[0] = first;
+            args[2] = second;
+            switch (byte0) {
+            case 0: case 1: case 2: case 16:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
+                    obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
+                    if ((fn_803A3220(obj) == 0 && byte0 == 0) || (fn_803A3220(obj) == 1 && byte0 == 1) ||
+                        (fn_803A3220(obj) == 2 && byte0 == 2) || (fn_803A3220(obj) == 9 && byte0 == 16)) {
+                        args[2] = args[0];
+                        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    }
+                }
+                break;
+            case 3:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 4:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 5:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 6:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 7:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 8: case 9: case 10:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
+                    obj = fn_8015445C(fn_8022EA0C(fn_8023EF50(fn_803A30BC(p->m60))));
+                    if ((((fn_801544C8(obj) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(obj) >> 7) & 31) == 1 && byte0 == 8) ||
+                        (((fn_801544C8(obj) >> 7) & 31) == 2 && byte0 == 9)) {
+                        args[2] = args[0];
+                        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    }
+                }
+                break;
+            case 11: case 12: case 13: case 14:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
+                    if ((fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 0 && byte0 == 11) ||
+                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 1 && byte0 == 12) ||
+                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 2 && byte0 == 13) ||
+                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 3 && byte0 == 14)) args[2] = args[0];
+                }
+                break;
+            case 15:
+                if (!fn_8023EFEC(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2] = args[0];
+                break;
+            }
+            fn_803A30DC(p->m60, args[2]);
+            return 1;
+        }
+        case 0x20015: {
+            byte4 = data[4];
+            args[0] = *(s32*)data;
+            if (byte4 == 0) fn_803A30B0(p->m60);
+            fn_803A30A4(p->m60, byte4, args[0]);
+            return 1;
+        }
+        case 0x20016: { fn_8045B030(fn_803A309C(p->m60), data[0], 0); return 1; }
+        case 0x20017: {
+            u8 count;
+            f32 random;
+            s32 total;
+            s32 n;
+            count = data[0];
+            random = fn_80154744();
+            total = (u8)(s8)count;
+            n = (s32)((f32)(u32)total * random) + 1;
+            if (n > total) n = total;
+            args[0] = fn_803846A4(fn_803A3094(p->m60));
+            args[0] += n;
+            args[1] = fn_803846BC(args[0]);
+            fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20018: {
+            args[0] = *(s32*)(data + 0);
+            args[1] = *(s32*)(data + 4);
+            args[2] = *(s32*)(data + 8);
+            args[3] = *(s32*)(data + 12);
+            fn_803A30DC(p->m60, args[fn_8018E89C() - 1]);
+            return 1;
+        }
+        case 0x2001d: {
+            args[0] = *(s32*)(data + 0);
+            args[1] = *(s32*)(data + 4);
+            args[2] = *(s32*)(data + 8);
+            if (fn_80236100(fn_803A30BC(p->m60)) >= args[0]) fn_803A30DC(p->m60, args[1]);
+            else fn_803A30DC(p->m60, args[2]);
+            return 1;
+        }
+        case 0x2001e: { return 1; }
+        case 0x2001f: { return 1; }
+        case 0x20020: {
+            args[0] = ((s32*)data)[fn_803A30BC(p->m60)];
+            fn_803A30DC(p->m60, args[0]);
+            return 1;
+        }
+        case 0x20021: {
+            s32 b;
+            s32 a;
+            args[0] = *(s32*)data;
+            args[1] = args[0];
+            b = fn_803A3200();
+            a = fn_803A3210();
+            if (fn_8019CE40(a, b)) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20022: {
+            s32 flag;
+            byte0 = data[0];
+            flag = *(u16*)(data + 1);
+            byte3 = data[3];
+            if (byte0 == 5) {
+                if (byte3 != 0) {
+                    fn_803A31AC(0, flag, 1);
+                    fn_803A31AC(1, flag, 1);
+                    fn_803A31AC(2, flag, 1);
+                    fn_803A31AC(3, flag, 1);
+                } else {
+                    fn_803A31AC(0, flag, 0);
+                    fn_803A31AC(1, flag, 0);
+                    fn_803A31AC(2, flag, 0);
+                    fn_803A31AC(3, flag, 0);
+                }
+            } else if (byte0 >= 1 && byte0 <= 4) {
+                if (byte3 != 0) fn_803A31AC((u8)(byte0 - 1), flag, 1);
+                else fn_803A31AC((u8)(byte0 - 1), flag, 0);
+            } else {
+                if (byte3 != 0) fn_803A31AC((u8)fn_803A30BC(p->m60), flag, 1);
+                else fn_803A31AC((u8)fn_803A30BC(p->m60), flag, 0);
+            }
+            return 1;
+        }
+        case 0x20023: {
+            s32 flag;
+            u32 who;
+            byte0 = data[0];
+            args[0] = *(s32*)(data + 3);
+            args[1] = *(s32*)(data + 7);
+            flag = *(u16*)(data + 1);
+            if (byte0 >= 1 && byte0 <= 4) who = byte0 - 1;
+            else who = (u8)fn_803A30BC(p->m60);
+            if (fn_803A3168(who, flag)) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20024: {
+            u8 kind;
+            s32 i;
+            u32 param;
+            s32 room;
+            s32 obj;
+            byte0 = data[0];
+            byte1 = data[1];
+            byte2 = data[2];
+            switch ((int)byte0) {
+            case 1: case 2: case 3: case 4: args[0] = byte0 - 1; break;
+            case 5: args[0] = 5; break;
+            default: args[0] = fn_803A30BC(p->m60); break;
+            }
+            if (byte2 == 1) kind = lbl_80475D24[byte1]; else kind = lbl_80475D44[byte1];
+            for (i = 0; i < 4; i++) {
+                if (fn_8018A614(i)) {
+                    if ((u32)i == (u32)args[0] || byte0 == 5) {
+                        param = (fn_8022EA0C(i) << 12) | 0x100 | kind;
+                        Vec& pos = *GetPlayerPosition(fn_8022EA0C(i));
+                        room = fn_8023DE58(fn_8022EA0C(i));
+                        obj = fn_80154310('TKRA', room, &pos, param, -1, -1);
+                        fn_803A3084(p->m60, i, obj);
+                    }
+                }
+            }
+            return 1;
+        }
+        case 0x20025: {
+            args[0] = *(s32*)data;
+            fn_803A30A4(p->m60, 0, args[0]);
+            fn_803A30B0(p->m60);
+            return 1;
+        }
+        case 0x20026: {
+            args[0] = *(s32*)data;
+            byte4 = data[4];
+            byte5 = data[5];
+            if (!fn_803A300C()) fn_803944C8(p->m60, args[0], byte4, byte5);
+            return 1;
+        }
+        case 0x20027: { fn_803A3078(p->m60); fn_803A2FFC(); return 1; }
+        case 0x20028: { fn_803A2FEC(); return 1; }
+        case 0x20029: case 0x2002a: { return 1; }
+        case 0x2002b: { fn_803A3070(p->m60, data[0]); return 1; }
+        case 0x2002c: {
+            args[0] = *(s32*)data;
+            args[1] = *(s32*)(data + 4);
+            if (fn_8013997C(fn_803A30BC(p->m60)) == 2) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x2002d: { fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60))); return 1; }
+        case 0x2002e: {
+            if (fn_803A30BC(p->m60) >= 0 && fn_803A30BC(p->m60) < 4 && fn_8018A614(fn_803A30BC(p->m60)) &&
+                fn_8013997C(fn_803A30BC(p->m60)) == 1 && fn_8023DE58(fn_803A30BC(p->m60)) >= 8) fn_80230E1C(fn_803A30BC(p->m60), 0);
+            return 1;
+        }
+        case 0x2002f: { return 1; }
+        case 0x20030: {
+            args[0] = *(s32*)data;
+            args[1] = *(s32*)(data + 4);
+            if (fn_8022CAF8(fn_803A30BC(p->m60)) != 4) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20031: {
+            if (data[0] == 0) fn_803A3144();
+            else fn_80458FF0(lbl_8053AF80, lbl_805431D0[data[0]], 1, 0);
+            return 1;
+        }
+        case 0x20032: {
+            s32 a;
+            u32 param;
+            s32 room;
+            if (fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60))) != 0) {
+                a = fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
+                param = (fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60))) << 22) | a;
+                Vec& pos = *GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60)));
+                room = fn_8023DE58(fn_8022EA0C(fn_803A30BC(p->m60)));
+                fn_80154310('LSTI', room, &pos, param, -1, -1);
+                fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)), 0, 1);
+            }
+            return 1;
+        }
+        case 0x20033: {
+            args[0] = *(s32*)data;
+            args[1] = *(s32*)(data + 4);
+            if (fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60))) == 1) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x30000: { fn_803A2E48(p, fn_803A3068(p->m60)); fn_803A2CB0(p, data[0], fn_803A3068(p->m60)); return 1; }
+        case 0x30001: { return 1; }
+        case 0x30002: { fn_803A2E48(p, fn_803A3060(p->m60)); fn_803A2CB0(p, data[0], fn_803A3060(p->m60)); return 1; }
+        case 0x30003: { fn_803A2E48(p, fn_803A3058(p->m60)); fn_803A2CB0(p, data[0], fn_803A3058(p->m60)); return 1; }
+        case 0x30004: { fn_803A2E48(p, fn_803A3050(p->m60)); fn_803A2CB0(p, data[0], fn_803A3050(p->m60)); return 1; }
+        case 0x30005: { return 1; }
+        case 0x30006: { fn_803A2E48(p, fn_803A3034()); fn_803A2CB0(p, 4, fn_803A3034()); return 1; }
+        case 0x30007: { fn_803A2E48(p, fn_803A3018()); fn_803A2CB0(p, 4, fn_803A3018()); return 1; }
+        case 0x30008: { fn_803A2E48(p, fn_803A2FE0()); fn_803A2CB0(p, 6, fn_803A2FE0()); return 1; }
+        }
     } else {
-        fn_803A31AC(0,flag,0);
-        fn_803A31AC(1,flag,0);
-        fn_803A31AC(2,flag,0);
-        fn_803A31AC(3,flag,0);
-    }
-} else if(byte0>=1 && byte0<=4){
-    if(byte3!=0) fn_803A31AC((u8)(byte0-1),flag,1);
-    else fn_803A31AC((u8)(byte0-1),flag,0);
-} else {
-    if(byte3!=0) fn_803A31AC((u8)fn_803A30BC(p->m60),flag,1);
-    else fn_803A31AC((u8)fn_803A30BC(p->m60),flag,0);
-}
-return 1;
-}
-case 0x20023:
-{
-s32 flag;
-u32 who;
-byte0 =data[0];
-args[0]=*(s32*)(data+3);
-args[1]=*(s32*)(data+7);
-flag =*(u16*)(data+1);
-
-if (byte0>=1 && byte0<=4) who=byte0-1;
-else who=(u8)fn_803A30BC(p->m60);
-if (fn_803A3168(who,flag)) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20024:
-{
-u8 kind;
-s32 i;
-u32 param;
-s32 room;
-s32 obj;
-byte0 =data[0];
-byte1 =data[1];
-byte2 =data[2];
-switch ((int)byte0) {
-case 1: case 2: case 3: case 4: args[0]=byte0-1; break;
-case 5: args[0]=5; break;
-default: args[0]=fn_803A30BC(p->m60); break;
-}
-
-if(byte2==1) kind=lbl_80475D24[byte1]; else kind=lbl_80475D44[byte1];
-for(i =0;i<4;i++){
-    if(fn_8018A614(i)){
-        if((u32)i==(u32)args[0] || byte0==5){
-            param =(fn_8022EA0C(i)<<12)|0x100|kind;
-            Vec& pos = *GetPlayerPosition(fn_8022EA0C(i));
-            room =fn_8023DE58(fn_8022EA0C(i));
-            obj =fn_80154310('TKRA',room,&pos,param,-1,-1);
-            fn_803A3084(p->m60,i,obj);
+        switch ((int)event) {
+        case 0x0: { p->m58 = 1; return 1; }
+        case 0x10000: case 0x10001: case 0x10002: case 0x10003: { p->m50 += 4; return 1; }
+        case 0x10007: case 0x10008: case 0x10009: case 0x1000a: { p->m50 += 4; return 1; }
+        case 0x10004: case 0x10005: case 0x10006: case 0x1000b: case 0x1000c: { p->m50 += 2; return 1; }
+        case 0x10010: case 0x10011: case 0x10012: case 0x10013: { return 1; }
+        case 0x20000: case 0x20019: { fn_803A3114(p->m60); return 1; }
+        case 0x2000a: case 0x20012: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A3114(p->m60);
+            return 1;
+        }
+        case 0x20001: { fn_803A3114(p->m60); fn_803A30F0(p->m60); fn_803A30E4(p->m60); return 1; }
+        case 0x20011: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A30DC(p->m60, *(s32*)data);
+            fn_803A3114(p->m60);
+            fn_803A30F0(p->m60);
+            fn_803A30E4(p->m60);
+            return 1;
+        }
+        case 0x2001a: { fn_803A3114(p->m60); fn_803A30F0(p->m60); fn_803A30D0(p->m60); return 1; }
+        case 0x20009: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A30DC(p->m60, *(s32*)data);
+            fn_803A3114(p->m60);
+            fn_803A30F0(p->m60);
+            fn_803A30D0(p->m60);
+            return 1;
+        }
+        case 0x20002: case 0x2001b: { fn_803A3114(p->m60); return 1; }
+        case 0x2000c: case 0x20014: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A3114(p->m60);
+            return 1;
+        }
+        case 0x20003: { fn_803A3114(p->m60); fn_803A30C4(p->m60); fn_803A30E4(p->m60); return 1; }
+        case 0x20013: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A30DC(p->m60, *(s32*)data);
+            fn_803A3114(p->m60);
+            fn_803A30C4(p->m60);
+            fn_803A30E4(p->m60);
+            return 1;
+        }
+        case 0x2001c: { fn_803A3114(p->m60); fn_803A30C4(p->m60); fn_803A30D0(p->m60); return 1; }
+        case 0x2000b: {
+            fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
+            fn_803A30DC(p->m60, *(s32*)data);
+            fn_803A3114(p->m60);
+            fn_803A30C4(p->m60);
+            fn_803A30D0(p->m60);
+            return 1;
+        }
+        case 0x20004: { p->m4c = *(u16*)data; return 1; }
+        case 0x20005: { return 1; }
+        case 0x20006: {
+            byte1 = data[1];
+            byte0 = data[0];
+            if (byte1 != 0) fn_8018E8DC(byte0, 1, 255);
+            else fn_8018E8DC(byte0, 0, 255);
+            return 1;
+        }
+        case 0x20007: {
+            u8 id = readMessagePair(args, data);
+            if (fn_8018E930(id)) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20008: {
+            int a;
+            a = data[0];
+            byte1 = data[1];
+            byte2 = data[2];
+            byte3 = data[3];
+            if (fn_8018E930(a != 0 && byte1 == 1) || !fn_8018E930(a != 0 && byte1 == 0)) {
+                if (byte3 != 0) fn_8018E8DC(byte2, 1, 255);
+                else fn_8018E8DC(byte2, 0, 255);
+            }
+            return 1;
+        }
+        case 0x2000d: {
+            s32 i;
+            byte5 = data[5];
+            args[0] = *(s32*)data;
+            byte4 = data[4];
+            byte6 = data[6];
+            if (byte5 == 5) {
+                for (i = 0; i < 4; i++) {
+                    if (fn_8018A614(i)) {
+                        if (byte4 == 0) {
+                            if (args[0] >= 100) fn_803A3228(i, args[0], 0);
+                            else fn_802362C4(i, args[0]);
+                        } else if (byte6 == 0) {
+                            if (args[0] >= 100) fn_803A3228(i, -args[0], 0);
+                            else fn_802362C4(i, -args[0]);
+                        } else {
+                            if (args[0] >= 100) fn_803A3228(i, -args[0], 0);
+                            else fn_8023619C(i, -args[0]);
+                        }
+                    }
+                }
+            } else {
+                switch ((int)byte5) {
+                case 1: args[1] = 0; break;
+                case 2: args[1] = 1; break;
+                case 3: args[1] = 2; break;
+                case 4: args[1] = 3; break;
+                default: args[1] = fn_803A30BC(p->m60); break;
+                }
+                if (byte4 == 0) {
+                    if (args[0] >= 100) fn_803A3228(args[1], args[0], 0);
+                    else fn_802362C4(args[1], args[0]);
+                } else if (byte6 == 0) {
+                    if (args[0] >= 100) fn_803A3228(args[1], -args[0], 0);
+                    else fn_802362C4(args[1], -args[0]);
+                } else {
+                    if (args[0] >= 100) fn_803A3228(args[1], -args[0], 0);
+                    else fn_8023619C(args[1], -args[0]);
+                }
+            }
+            return 1;
+        }
+        case 0x2000e: {
+            u32 n;
+            n = data[0];
+            if (n == 0) {
+                n = fn_80237810(fn_803A30BC(p->m60));
+                fn_80236554(fn_803A30BC(p->m60), (s32)n, 0);
+            } else fn_80236554(fn_803A30BC(p->m60), (u8)n << 2, 0);
+            return 1;
+        }
+        case 0x2000f: {
+            u8 n;
+            n = data[0];
+            if (n == 0) fn_80237524(fn_803A30BC(p->m60), 0x180);
+            else fn_80237524(fn_803A30BC(p->m60), (u8)(s8)n);
+            return 1;
+        }
+        case 0x20010: {
+            void* obj;
+            byte0 = data[0];
+            s32 second = *(s32*)(data + 5);
+            s32 first = *(s32*)(data + 1);
+            byte9 = data[9];
+            args[1] = second;
+            args[0] = first;
+            args[2] = second;
+            switch (byte0) {
+            case 0: case 1: case 2: case 16:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
+                    obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
+                    if ((fn_803A3220(obj) == 0 && byte0 == 0) || (fn_803A3220(obj) == 1 && byte0 == 1) ||
+                        (fn_803A3220(obj) == 2 && byte0 == 2) || (fn_803A3220(obj) == 9 && byte0 == 16)) {
+                        args[2] = args[0];
+                        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    }
+                }
+                break;
+            case 3:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 4:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 5:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 6:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 7:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
+                    args[2] = args[0];
+                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                }
+                break;
+            case 8: case 9: case 10:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
+                    obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
+                    if ((((fn_801544C8(obj) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(obj) >> 7) & 31) == 1 && byte0 == 8) ||
+                        (((fn_801544C8(obj) >> 7) & 31) == 2 && byte0 == 9)) {
+                        args[2] = args[0];
+                        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    }
+                }
+                break;
+            case 11: case 12: case 13: case 14:
+                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
+                    if ((fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 0 && byte0 == 11) ||
+                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 1 && byte0 == 12) ||
+                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 2 && byte0 == 13) ||
+                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 3 && byte0 == 14)) args[2] = args[0];
+                }
+                break;
+            case 15:
+                if (!fn_8023EFEC(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2] = args[0];
+                break;
+            }
+            fn_803A30DC(p->m60, args[2]);
+            return 1;
+        }
+        case 0x20015: {
+            args[0] = *(s32*)data;
+            fn_803A30A4(p->m60, data[4], args[0]);
+            return 1;
+        }
+        case 0x20016: {
+            byte0 = data[0];
+            if (byte0 > 5 && (u8)(s8)byte0 != 11) fn_8045B030(fn_803A309C(p->m60), byte0, 0);
+            return 1;
+        }
+        case 0x20017: {
+            u8 count;
+            f32 random;
+            s32 total;
+            s32 n;
+            count = data[0];
+            random = fn_80154744();
+            total = (u8)(s8)count;
+            n = (s32)((f32)(u32)total * random) + 1;
+            if (n > total) n = total;
+            args[0] = fn_803846A4(fn_803A3094(p->m60));
+            args[0] += n;
+            args[1] = fn_803846BC(args[0]);
+            fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20018: {
+            args[0] = *(s32*)(data + 0);
+            args[1] = *(s32*)(data + 4);
+            args[2] = *(s32*)(data + 8);
+            args[3] = *(s32*)(data + 12);
+            fn_803A30DC(p->m60, args[fn_8018E89C() - 1]);
+            return 1;
+        }
+        case 0x2001d: {
+            args[0] = *(s32*)(data + 0);
+            args[1] = *(s32*)(data + 4);
+            args[2] = *(s32*)(data + 8);
+            if (fn_80236100(fn_803A30BC(p->m60)) >= args[0]) fn_803A30DC(p->m60, args[1]);
+            else fn_803A30DC(p->m60, args[2]);
+            return 1;
+        }
+        case 0x2001e: { return 1; }
+        case 0x2001f: { return 1; }
+        case 0x20020: {
+            args[0] = ((s32*)data)[fn_803A30BC(p->m60)];
+            fn_803A30DC(p->m60, args[0]);
+            return 1;
+        }
+        case 0x20021: {
+            s32 b;
+            s32 a;
+            args[0] = *(s32*)data;
+            args[1] = args[0];
+            b = fn_803A3200();
+            a = fn_803A3210();
+            if (fn_8019CE40(a, b)) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20022: {
+            s32 flag;
+            byte0 = data[0];
+            flag = *(u16*)(data + 1);
+            byte3 = data[3];
+            if (byte0 == 5) {
+                if (byte3 != 0) {
+                    fn_803A31AC(0, flag, 1);
+                    fn_803A31AC(1, flag, 1);
+                    fn_803A31AC(2, flag, 1);
+                    fn_803A31AC(3, flag, 1);
+                } else {
+                    fn_803A31AC(0, flag, 0);
+                    fn_803A31AC(1, flag, 0);
+                    fn_803A31AC(2, flag, 0);
+                    fn_803A31AC(3, flag, 0);
+                }
+            } else if (byte0 >= 1 && byte0 <= 4) {
+                if (byte3 != 0) fn_803A31AC((u8)(byte0 - 1), flag, 1);
+                else fn_803A31AC((u8)(byte0 - 1), flag, 0);
+            } else {
+                if (byte3 != 0) fn_803A31AC((u8)fn_803A30BC(p->m60), flag, 1);
+                else fn_803A31AC((u8)fn_803A30BC(p->m60), flag, 0);
+            }
+            return 1;
+        }
+        case 0x20023: {
+            s32 flag;
+            u32 who;
+            byte0 = data[0];
+            args[0] = *(s32*)(data + 3);
+            args[1] = *(s32*)(data + 7);
+            flag = *(u16*)(data + 1);
+            if (byte0 >= 1 && byte0 <= 4) who = byte0 - 1;
+            else who = (u8)fn_803A30BC(p->m60);
+            if (fn_803A3168(who, flag)) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20024: {
+            u8 kind;
+            s32 i;
+            u32 param;
+            s32 room;
+            s32 obj;
+            byte0 = data[0];
+            byte1 = data[1];
+            byte2 = data[2];
+            switch ((int)byte0) {
+            case 1: case 2: case 3: case 4: args[0] = byte0 - 1; break;
+            case 5: args[0] = 5; break;
+            default: args[0] = fn_803A30BC(p->m60); break;
+            }
+            if (byte2 == 1) kind = lbl_80475D24[byte1]; else kind = lbl_80475D44[byte1];
+            for (i = 0; i < 4; i++) {
+                if (fn_8018A614(i)) {
+                    if ((u32)i == (u32)args[0] || byte0 == 5) {
+                        param = (fn_8022EA0C(i) << 12) | 0x100 | kind;
+                        Vec& pos = *GetPlayerPosition(fn_8022EA0C(i));
+                        room = fn_8023DE58(fn_8022EA0C(i));
+                        obj = fn_80154310('TKRA', room, &pos, param, -1, -1);
+                        fn_803A3084(p->m60, i, obj);
+                    }
+                }
+            }
+            return 1;
+        }
+        case 0x20025: {
+            args[0] = *(s32*)data;
+            fn_803A30A4(p->m60, 0, args[0]);
+            fn_803A30B0(p->m60);
+            return 1;
+        }
+        case 0x20026: {
+            args[0] = *(s32*)data;
+            byte4 = data[4];
+            byte5 = data[5];
+            if (!fn_803A300C()) fn_803944C8(p->m60, args[0], byte4, byte5);
+            return 1;
+        }
+        case 0x20027: { fn_803A3078(p->m60); fn_803A2FFC(); return 1; }
+        case 0x20028: { fn_803A2FEC(); return 1; }
+        case 0x20029: case 0x2002a: { return 1; }
+        case 0x2002b: { fn_803A3070(p->m60, data[0]); return 1; }
+        case 0x2002c: {
+            args[0] = *(s32*)data;
+            args[1] = *(s32*)(data + 4);
+            if (fn_8013997C(fn_803A30BC(p->m60)) == 2) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x2002d: { fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60))); return 1; }
+        case 0x2002e: {
+            if (fn_803A30BC(p->m60) >= 0 && fn_803A30BC(p->m60) < 4 && fn_8018A614(fn_803A30BC(p->m60)) &&
+                fn_8013997C(fn_803A30BC(p->m60)) == 1 && fn_8023DE58(fn_803A30BC(p->m60)) >= 8) fn_80230E1C(fn_803A30BC(p->m60), 0);
+            return 1;
+        }
+        case 0x2002f: { return 1; }
+        case 0x20030: {
+            args[0] = *(s32*)data;
+            args[1] = *(s32*)(data + 4);
+            if (fn_8022CAF8(fn_803A30BC(p->m60)) != 4) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x20031: {
+            if (data[0] == 0) fn_803A3144();
+            else fn_80458FF0(lbl_8053AF80, lbl_805431D0[data[0]], 1, 0);
+            return 1;
+        }
+        case 0x20032: {
+            s32 a;
+            u32 param;
+            s32 room;
+            if (fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60))) != 0) {
+                a = fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
+                param = (fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60))) << 22) | a;
+                Vec& pos = *GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60)));
+                room = fn_8023DE58(fn_8022EA0C(fn_803A30BC(p->m60)));
+                fn_80154310('LSTI', room, &pos, param, -1, -1);
+                fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)), 0, 1);
+            }
+            return 1;
+        }
+        case 0x20033: {
+            args[0] = *(s32*)data;
+            args[1] = *(s32*)(data + 4);
+            if (fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60))) == 1) fn_803A30DC(p->m60, args[0]);
+            else fn_803A30DC(p->m60, args[1]);
+            return 1;
+        }
+        case 0x30000: { fn_803A2E48(p, fn_803A3068(p->m60)); fn_803A2CB0(p, data[0], fn_803A3068(p->m60)); return 1; }
+        case 0x30001: { return 1; }
+        case 0x30002: { fn_803A2E48(p, fn_803A3060(p->m60)); fn_803A2CB0(p, data[0], fn_803A3060(p->m60)); return 1; }
+        case 0x30003: { fn_803A2E48(p, fn_803A3058(p->m60)); fn_803A2CB0(p, data[0], fn_803A3058(p->m60)); return 1; }
+        case 0x30004: { fn_803A2E48(p, fn_803A3050(p->m60)); fn_803A2CB0(p, data[0], fn_803A3050(p->m60)); return 1; }
+        case 0x30005: { return 1; }
+        case 0x30006: { fn_803A2E48(p, fn_803A3034()); fn_803A2CB0(p, 4, fn_803A3034()); return 1; }
+        case 0x30007: { fn_803A2E48(p, fn_803A3018()); fn_803A2CB0(p, 4, fn_803A3018()); return 1; }
+        case 0x30008: { fn_803A2E48(p, fn_803A2FE0()); fn_803A2CB0(p, 6, fn_803A2FE0()); return 1; }
         }
     }
-}
-return 1;
-}
-case 0x20025:
-{
-
-args[0]=*(s32*)data;
-fn_803A30A4(p->m60,0,args[0]);
-fn_803A30B0(p->m60);
-return 1;
-}
-case 0x20026:
-{
-args[0]=*(s32*)data;
-byte4 =data[4];
-byte5 =data[5];
-if(!fn_803A300C()) fn_803944C8(p->m60,args[0],byte4,byte5);
-return 1;
-}
-case 0x20027:
-{
-
-fn_803A3078(p->m60);
-fn_803A2FFC();
-return 1;
-}
-case 0x20028:
-{
-
-fn_803A2FEC();
-return 1;
-}
-case 0x20029:
-case 0x2002a:
-{
-
-return 1;
-}
-case 0x2002b:
-{
-
-fn_803A3070(p->m60,data[0]);
-return 1;
-}
-case 0x2002c:
-{
-
-args[0]=*(s32*)data;
-args[1]=*(s32*)(data+4);
-if(fn_8013997C(fn_803A30BC(p->m60))==2) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x2002d:
-{
-
-fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-return 1;
-}
-case 0x2002e:
-{
-
-if(fn_803A30BC(p->m60)>=0 && fn_803A30BC(p->m60)<4 && fn_8018A614(fn_803A30BC(p->m60)) && fn_8013997C(fn_803A30BC(p->m60))==1 && fn_8023DE58(fn_803A30BC(p->m60))>=8) fn_80230E1C(fn_803A30BC(p->m60),0);
-return 1;
-}
-case 0x2002f:
-{
-
-return 1;
-}
-case 0x20030:
-{
-
-args[0]=*(s32*)data;
-args[1]=*(s32*)(data+4);
-if(fn_8022CAF8(fn_803A30BC(p->m60))!=4) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20031:
-{
-
-if(data[0]==0) fn_803A3144();
-else fn_80458FF0(lbl_8053AF80,lbl_805431D0[data[0]],1,0);
-return 1;
-}
-case 0x20032:
-{
-s32 a;
-u32 param;
-s32 room;
-if(fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)))!=0){
-    a =fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
-    param =(fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60)))<<22)|a;
-    Vec& pos = *GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60)));
-    room =fn_8023DE58(fn_8022EA0C(fn_803A30BC(p->m60)));
-    fn_80154310('LSTI',room,&pos,param,-1,-1);
-    fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)),0,1);
-}
-return 1;
-}
-case 0x20033:
-{
-
-args[0]=*(s32*)data;
-args[1]=*(s32*)(data+4);
-if(fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)))==1) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x30000:
-{
-
-fn_803A2E48(p,fn_803A3068(p->m60));
-fn_803A2CB0(p,data[0],fn_803A3068(p->m60));
-return 1;
-}
-case 0x30001:
-{
-
-return 1;
-}
-case 0x30002:
-{
-
-fn_803A2E48(p,fn_803A3060(p->m60));
-fn_803A2CB0(p,data[0],fn_803A3060(p->m60));
-return 1;
-}
-case 0x30003:
-{
-
-fn_803A2E48(p,fn_803A3058(p->m60));
-fn_803A2CB0(p,data[0],fn_803A3058(p->m60));
-return 1;
-}
-case 0x30004:
-{
-
-fn_803A2E48(p,fn_803A3050(p->m60));
-fn_803A2CB0(p,data[0],fn_803A3050(p->m60));
-return 1;
-}
-case 0x30005:
-{
-
-return 1;
-}
-case 0x30006:
-{
-
-fn_803A2E48(p,fn_803A3034());
-fn_803A2CB0(p,4,fn_803A3034());
-return 1;
-}
-case 0x30007:
-{
-
-fn_803A2E48(p,fn_803A3018());
-fn_803A2CB0(p,4,fn_803A3018());
-return 1;
-}
-case 0x30008:
-{
-
-fn_803A2E48(p,fn_803A2FE0());
-fn_803A2CB0(p,6,fn_803A2FE0());
-return 1;
-}
-}
-}else{
-switch((int)event){
-case 0x0:
-{
-
-p->m58 = 1;
-return 1;
-}
-case 0x10000:
-case 0x10001:
-case 0x10002:
-case 0x10003:
-{
-
-p->m50 +=4;
-return 1;
-}
-case 0x10007:
-case 0x10008:
-case 0x10009:
-case 0x1000a:
-{
-
-p->m50 +=4;
-return 1;
-}
-case 0x10004:
-case 0x10005:
-case 0x10006:
-case 0x1000b:
-case 0x1000c:
-{
-
-p->m50 +=2;
-return 1;
-}
-case 0x10010:
-case 0x10011:
-case 0x10012:
-case 0x10013:
-{
-
-return 1;
-}
-case 0x20000:
-case 0x20019:
-{
-
-fn_803A3114(p->m60);
-return 1;
-}
-case 0x2000a:
-case 0x20012:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A3114(p->m60);
-return 1;
-}
-case 0x20001:
-{
-
-fn_803A3114(p->m60);
-fn_803A30F0(p->m60);
-fn_803A30E4(p->m60);
-return 1;
-}
-case 0x20011:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A30DC(p->m60, *(s32*)data);
-fn_803A3114(p->m60);
-fn_803A30F0(p->m60);
-fn_803A30E4(p->m60);
-return 1;
-}
-case 0x2001a:
-{
-
-fn_803A3114(p->m60);
-fn_803A30F0(p->m60);
-fn_803A30D0(p->m60);
-return 1;
-}
-case 0x20009:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A30DC(p->m60, *(s32*)data);
-fn_803A3114(p->m60);
-fn_803A30F0(p->m60);
-fn_803A30D0(p->m60);
-return 1;
-}
-case 0x20002:
-case 0x2001b:
-{
-
-fn_803A3114(p->m60);
-return 1;
-}
-case 0x2000c:
-case 0x20014:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A3114(p->m60);
-return 1;
-}
-case 0x20003:
-{
-
-fn_803A3114(p->m60);
-fn_803A30C4(p->m60);
-fn_803A30E4(p->m60);
-return 1;
-}
-case 0x20013:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A30DC(p->m60, *(s32*)data);
-fn_803A3114(p->m60);
-fn_803A30C4(p->m60);
-fn_803A30E4(p->m60);
-return 1;
-}
-case 0x2001c:
-{
-
-fn_803A3114(p->m60);
-fn_803A30C4(p->m60);
-fn_803A30D0(p->m60);
-return 1;
-}
-case 0x2000b:
-{
-
-fn_803A30FC(p->m60, fn_803A310C(p->m60), *(s32*)data);
-fn_803A30DC(p->m60, *(s32*)data);
-fn_803A3114(p->m60);
-fn_803A30C4(p->m60);
-fn_803A30D0(p->m60);
-return 1;
-}
-case 0x20004:
-{
-
-p->m4c = *(u16*)data;
-return 1;
-}
-case 0x20005:
-{
-
-return 1;
-}
-case 0x20006:
-{
-byte1 = data[1];
-byte0 = data[0];
-if (byte1 != 0) fn_8018E8DC(byte0,1,255);
-else fn_8018E8DC(byte0,0,255);
-return 1;
-}
-case 0x20007:
-{
-
-u8 id=readMessagePair(args,data);
-if (fn_8018E930(id)) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20008:
-{
-int a;
-a = data[0];
-byte1 = data[1];
-byte2 = data[2];
-byte3 = data[3];
-if (fn_8018E930(a != 0 && byte1 == 1) || !fn_8018E930(a != 0 && byte1 == 0)) {
-    if (byte3 != 0) fn_8018E8DC(byte2,1,255);
-    else fn_8018E8DC(byte2,0,255);
-}
-return 1;
-}
-case 0x2000d:
-{
-s32 i;
-byte5 = data[5];
-args[0] = *(s32*)data;
-byte4 = data[4];
-byte6 = data[6];
-if (byte5 == 5) {
-    for (i =0;i<4;i++) {
-        if (fn_8018A614(i)) {
-if (byte4 == 0) {
-    if (args[0] >= 100) fn_803A3228(i,args[0],0);
-    else fn_802362C4(i,args[0]);
-} else if (byte6 == 0) {
-    if (args[0] >= 100) fn_803A3228(i,-args[0],0);
-    else fn_802362C4(i,-args[0]);
-} else {
-    if (args[0] >= 100) fn_803A3228(i,-args[0],0);
-    else fn_8023619C(i,-args[0]);
-}
-        }
-    }
-} else {
-    switch ((int)byte5) {
-    case 1: args[1]=0; break;
-    case 2: args[1]=1; break;
-    case 3: args[1]=2; break;
-    case 4: args[1]=3; break;
-    default: args[1]=fn_803A30BC(p->m60); break;
-    }
-if (byte4 == 0) {
-    if (args[0] >= 100) fn_803A3228(args[1],args[0],0);
-    else fn_802362C4(args[1],args[0]);
-} else if (byte6 == 0) {
-    if (args[0] >= 100) fn_803A3228(args[1],-args[0],0);
-    else fn_802362C4(args[1],-args[0]);
-} else {
-    if (args[0] >= 100) fn_803A3228(args[1],-args[0],0);
-    else fn_8023619C(args[1],-args[0]);
-}
-}
-return 1;
-}
-case 0x2000e:
-{
-u32 n;
-n = data[0];
-if (n == 0) {
-    n = fn_80237810(fn_803A30BC(p->m60));
-    fn_80236554(fn_803A30BC(p->m60), (s32)n,0);
-} else fn_80236554(fn_803A30BC(p->m60), (u8)n << 2,0);
-return 1;
-}
-case 0x2000f:
-{
-u8 n;
-n = data[0];
-if (n == 0) fn_80237524(fn_803A30BC(p->m60),0x180);
-else fn_80237524(fn_803A30BC(p->m60),(u8)(s8)n);
-return 1;
-}
-case 0x20010:
-{
-void* obj;
-byte0 = data[0];
-s32 second = *(s32*)(data+5);
-s32 first = *(s32*)(data+1);
-byte9 = data[9];
-args[1] = second;
-args[0] = first;
-args[2] = second;
-switch (byte0) {
-case 0: case 1: case 2: case 16:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
-        obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
-        if ((fn_803A3220(obj)==0 && byte0==0) || (fn_803A3220(obj)==1 && byte0==1) || (fn_803A3220(obj)==2 && byte0==2) || (fn_803A3220(obj)==9 && byte0==16)) {
-            args[2] = args[0];
-            if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-        }
-    }
-    break;
-case 3:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 4:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 5:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 6:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 7:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
-        args[2] = args[0];
-        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-    }
-    break;
-case 8: case 9: case 10:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
-        obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
-        if ((((fn_801544C8(obj)>>7)&31)==0 && byte0==10) || (((fn_801544C8(obj)>>7)&31)==1 && byte0==8) || (((fn_801544C8(obj)>>7)&31)==2 && byte0==9)) {
-            args[2] = args[0];
-            if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-        }
-    }
-    break;
-case 11: case 12: case 13: case 14:
-    if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
-        if ((fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60)))==0 && byte0==11) || (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60)))==1 && byte0==12) || (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60)))==2 && byte0==13) || (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60)))==3 && byte0==14)) args[2]=args[0];
-    }
-    break;
-case 15:
-    if (!fn_8023EFEC(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2]=args[0];
-    break;
-}
-fn_803A30DC(p->m60,args[2]);
-return 1;
-}
-case 0x20015:
-{
-
-args[0]=*(s32*)data;
-fn_803A30A4(p->m60,data[4],args[0]);
-return 1;
-}
-case 0x20016:
-{
-byte0 =data[0];
-if(byte0>5 && (u8)(s8)byte0!=11) fn_8045B030(fn_803A309C(p->m60),byte0,0);
-return 1;
-}
-case 0x20017:
-{
-u8 count;
-f32 random;
-s32 total;
-s32 n;
-count = data[0];
-random = fn_80154744();
-total = (u8)(s8)count;
-n = (s32)((f32)(u32)total*random)+1;
-if (n > total) n=total;
-args[0] = fn_803846A4(fn_803A3094(p->m60));
-args[0] += n;
-args[1] = fn_803846BC(args[0]);
-fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20018:
-{
-
-args[0]=*(s32*)(data+0);
-args[1]=*(s32*)(data+4);
-args[2]=*(s32*)(data+8);
-args[3]=*(s32*)(data+12);
-fn_803A30DC(p->m60,args[fn_8018E89C()-1]);
-return 1;
-}
-case 0x2001d:
-{
-
-args[0]=*(s32*)(data+0);
-args[1]=*(s32*)(data+4);
-args[2]=*(s32*)(data+8);
-if (fn_80236100(fn_803A30BC(p->m60)) >= args[0]) fn_803A30DC(p->m60,args[1]);
-else fn_803A30DC(p->m60,args[2]);
-return 1;
-}
-case 0x2001e:
-{
-
-return 1;
-}
-case 0x2001f:
-{
-
-return 1;
-}
-case 0x20020:
-{
-
-args[0]=((s32*)data)[fn_803A30BC(p->m60)];
-fn_803A30DC(p->m60,args[0]);
-return 1;
-}
-case 0x20021:
-{
-s32 b;
-s32 a;
-args[0]=*(s32*)data;
-args[1]=args[0];
-b =fn_803A3200();
-a =fn_803A3210();
-if (fn_8019CE40(a,b)) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20022:
-{
-s32 flag;
-byte0 =data[0];
-flag =*(u16*)(data+1);
-byte3 =data[3];
-if(byte0==5){
-    if(byte3!=0){
-        fn_803A31AC(0,flag,1);
-        fn_803A31AC(1,flag,1);
-        fn_803A31AC(2,flag,1);
-        fn_803A31AC(3,flag,1);
-    } else {
-        fn_803A31AC(0,flag,0);
-        fn_803A31AC(1,flag,0);
-        fn_803A31AC(2,flag,0);
-        fn_803A31AC(3,flag,0);
-    }
-} else if(byte0>=1 && byte0<=4){
-    if(byte3!=0) fn_803A31AC((u8)(byte0-1),flag,1);
-    else fn_803A31AC((u8)(byte0-1),flag,0);
-} else {
-    if(byte3!=0) fn_803A31AC((u8)fn_803A30BC(p->m60),flag,1);
-    else fn_803A31AC((u8)fn_803A30BC(p->m60),flag,0);
-}
-return 1;
-}
-case 0x20023:
-{
-s32 flag;
-u32 who;
-byte0 =data[0];
-args[0]=*(s32*)(data+3);
-args[1]=*(s32*)(data+7);
-flag =*(u16*)(data+1);
-
-if (byte0>=1 && byte0<=4) who=byte0-1;
-else who=(u8)fn_803A30BC(p->m60);
-if (fn_803A3168(who,flag)) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20024:
-{
-u8 kind;
-s32 i;
-u32 param;
-s32 room;
-s32 obj;
-byte0 =data[0];
-byte1 =data[1];
-byte2 =data[2];
-switch ((int)byte0) {
-case 1: case 2: case 3: case 4: args[0]=byte0-1; break;
-case 5: args[0]=5; break;
-default: args[0]=fn_803A30BC(p->m60); break;
-}
-
-if(byte2==1) kind=lbl_80475D24[byte1]; else kind=lbl_80475D44[byte1];
-for(i =0;i<4;i++){
-    if(fn_8018A614(i)){
-        if((u32)i==(u32)args[0] || byte0==5){
-            param =(fn_8022EA0C(i)<<12)|0x100|kind;
-            Vec& pos = *GetPlayerPosition(fn_8022EA0C(i));
-            room =fn_8023DE58(fn_8022EA0C(i));
-            obj =fn_80154310('TKRA',room,&pos,param,-1,-1);
-            fn_803A3084(p->m60,i,obj);
-        }
-    }
-}
-return 1;
-}
-case 0x20025:
-{
-
-args[0]=*(s32*)data;
-fn_803A30A4(p->m60,0,args[0]);
-fn_803A30B0(p->m60);
-return 1;
-}
-case 0x20026:
-{
-args[0]=*(s32*)data;
-byte4 =data[4];
-byte5 =data[5];
-if(!fn_803A300C()) fn_803944C8(p->m60,args[0],byte4,byte5);
-return 1;
-}
-case 0x20027:
-{
-
-fn_803A3078(p->m60);
-fn_803A2FFC();
-return 1;
-}
-case 0x20028:
-{
-
-fn_803A2FEC();
-return 1;
-}
-case 0x20029:
-case 0x2002a:
-{
-
-return 1;
-}
-case 0x2002b:
-{
-
-fn_803A3070(p->m60,data[0]);
-return 1;
-}
-case 0x2002c:
-{
-
-args[0]=*(s32*)data;
-args[1]=*(s32*)(data+4);
-if(fn_8013997C(fn_803A30BC(p->m60))==2) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x2002d:
-{
-
-fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
-return 1;
-}
-case 0x2002e:
-{
-
-if(fn_803A30BC(p->m60)>=0 && fn_803A30BC(p->m60)<4 && fn_8018A614(fn_803A30BC(p->m60)) && fn_8013997C(fn_803A30BC(p->m60))==1 && fn_8023DE58(fn_803A30BC(p->m60))>=8) fn_80230E1C(fn_803A30BC(p->m60),0);
-return 1;
-}
-case 0x2002f:
-{
-
-return 1;
-}
-case 0x20030:
-{
-
-args[0]=*(s32*)data;
-args[1]=*(s32*)(data+4);
-if(fn_8022CAF8(fn_803A30BC(p->m60))!=4) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x20031:
-{
-
-if(data[0]==0) fn_803A3144();
-else fn_80458FF0(lbl_8053AF80,lbl_805431D0[data[0]],1,0);
-return 1;
-}
-case 0x20032:
-{
-s32 a;
-u32 param;
-s32 room;
-if(fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)))!=0){
-    a =fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
-    param =(fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60)))<<22)|a;
-    Vec& pos = *GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60)));
-    room =fn_8023DE58(fn_8022EA0C(fn_803A30BC(p->m60)));
-    fn_80154310('LSTI',room,&pos,param,-1,-1);
-    fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)),0,1);
-}
-return 1;
-}
-case 0x20033:
-{
-
-args[0]=*(s32*)data;
-args[1]=*(s32*)(data+4);
-if(fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)))==1) fn_803A30DC(p->m60,args[0]);
-else fn_803A30DC(p->m60,args[1]);
-return 1;
-}
-case 0x30000:
-{
-
-fn_803A2E48(p,fn_803A3068(p->m60));
-fn_803A2CB0(p,data[0],fn_803A3068(p->m60));
-return 1;
-}
-case 0x30001:
-{
-
-return 1;
-}
-case 0x30002:
-{
-
-fn_803A2E48(p,fn_803A3060(p->m60));
-fn_803A2CB0(p,data[0],fn_803A3060(p->m60));
-return 1;
-}
-case 0x30003:
-{
-
-fn_803A2E48(p,fn_803A3058(p->m60));
-fn_803A2CB0(p,data[0],fn_803A3058(p->m60));
-return 1;
-}
-case 0x30004:
-{
-
-fn_803A2E48(p,fn_803A3050(p->m60));
-fn_803A2CB0(p,data[0],fn_803A3050(p->m60));
-return 1;
-}
-case 0x30005:
-{
-
-return 1;
-}
-case 0x30006:
-{
-
-fn_803A2E48(p,fn_803A3034());
-fn_803A2CB0(p,4,fn_803A3034());
-return 1;
-}
-case 0x30007:
-{
-
-fn_803A2E48(p,fn_803A3018());
-fn_803A2CB0(p,4,fn_803A3018());
-return 1;
-}
-case 0x30008:
-{
-
-fn_803A2E48(p,fn_803A2FE0());
-fn_803A2CB0(p,6,fn_803A2FE0());
-return 1;
-}
-}
-}
-return 0;
+    return 0;
 }
 }
 

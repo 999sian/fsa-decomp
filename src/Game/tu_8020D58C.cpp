@@ -33,13 +33,14 @@ static inline bool hitContains(const HitBox& b, const JGeometry::TVec2<f32>& p) 
 }
 
 // NONMATCHING: register allocation (retail gives the params r28-r31).
-#pragma opt_propagation off
+#pragma push
+#pragma opt_lifetimes off
 extern "C" bool fn_8020D6AC(const HitRectList* l, s32 kind, const JGeometry::TVec2<f32>& pos, s32 exclude, const u32* names) {
-    s32 i;
-    bool hit;
-    s32 id;
-    const HitRectList* cur;
-    s32 n;
+    register s32 i;
+    register bool hit;
+    register s32 id;
+    register const HitRectList* cur;
+    register s32 n;
     n = l->count;
     cur = l;
     hit = false;
@@ -70,7 +71,7 @@ extern "C" bool fn_8020D6AC(const HitRectList* l, s32 kind, const JGeometry::TVe
     }
     return hit;
 }
-#pragma opt_propagation reset
+#pragma pop
 extern "C" void fn_8020D7D0(HitRectList* l, s32 actorId) {
     u8* a = ActorPool_GetByHandle(GetActorPool(), actorId);
     if (a != 0 && a[0x11c] != 0) {

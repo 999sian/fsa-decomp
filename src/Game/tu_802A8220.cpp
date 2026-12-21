@@ -73,7 +73,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
     s32 room=a->field_04;
     u8* manager=fn_802D6A9C();
     f32* box=room<8?(f32*)(manager+0xcc):(f32*)(manager+0xdc);
-    Vec pos;
+    Vec pos; f32 z,x,y;
     switch((s32)a->m230) {
     case 0: {
         if(a->m244==3||a->m244==12){fn_801F0D20(a,3);a->m230=1;break;}
@@ -103,20 +103,20 @@ extern "C" void fn_802A8284(ActorExt* a) {
             for(s32 i=0;i<a->m240;i++) {
                 if(a->m244==8) {
                     if(i==0) {
-f32 y=lbl_80540840*sincosTable___5JMath[0x401]+a->field_0C.y;
-f32 x=lbl_80540840*sincosTable___5JMath[0x400]+a->field_0C.x;
+y=lbl_80540840*sincosTable___5JMath[0x401]+a->field_0C.y;
+x=lbl_80540840*sincosTable___5JMath[0x400]+a->field_0C.x;
 pos.y=y;pos.x=x;pos.z=lbl_80540844;
 } else {
-f32 y=lbl_80540840*sincosTable___5JMath[0xc01]+a->field_0C.y;
-f32 x=lbl_80540840*sincosTable___5JMath[0xc00]+a->field_0C.x;
+y=lbl_80540840*sincosTable___5JMath[0xc01]+a->field_0C.y;
+x=lbl_80540840*sincosTable___5JMath[0xc00]+a->field_0C.x;
 pos.y=y;pos.x=x;pos.z=lbl_80540844;
 }
                 } else if(a->m244==10) {pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;pos.z=lbl_80540848;}
                 else if(a->m244==11||a->m244==13) {f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
 if(SpawnRadiusZero(radius))radius=lbl_80540850;
-f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
-f32 y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
-f32 x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
+z=lbl_80540864*SpawnRandom()+lbl_80540860;
+y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
+x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
 pos.y=y;pos.z=z;pos.x=x;}
                 else {
                     s32 idx=((u16)(i*0x2000)>>5);
@@ -167,13 +167,13 @@ if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540
                 pos.z=lbl_80540854;
             } else if(a->m244==6||a->m244==7||a->m244==12) {f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
 if(SpawnRadiusZero(radius))radius=lbl_80540850;
-f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
-f32 y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
-f32 x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
+z=lbl_80540864*SpawnRandom()+lbl_80540860;
+y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
+x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
 pos.y=y;pos.z=z;pos.x=x;}
-            else {f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
-f32 y=box[1]+(box[3]-box[1])*SpawnRandom();
-f32 x=box[0]+(box[2]-box[0])*SpawnRandom();
+            else {z=lbl_80540864*SpawnRandom()+lbl_80540860;
+y=box[1]+(box[3]-box[1])*SpawnRandom();
+x=box[0]+(box[2]-box[0])*SpawnRandom();
 pos.y=y;pos.z=z;pos.x=x;}
             s32 pick=lbl_80540870*SpawnRandom();
             s32 type;
@@ -189,13 +189,13 @@ pos.y=y;pos.z=z;pos.x=x;}
                 if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
                 else if(a->m244==6||a->m244==7||a->m244==12) {f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
 if(SpawnRadiusZero(radius))radius=lbl_80540850;
-f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
-f32 y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
-f32 x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
+z=lbl_80540864*SpawnRandom()+lbl_80540860;
+y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
+x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
 pos.y=y;pos.z=z;pos.x=x;}
-                else {f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
-f32 y=box[1]+(box[3]-box[1])*SpawnRandom();
-f32 x=box[0]+(box[2]-box[0])*SpawnRandom();
+                else {z=lbl_80540864*SpawnRandom()+lbl_80540860;
+y=box[1]+(box[3]-box[1])*SpawnRandom();
+x=box[0]+(box[2]-box[0])*SpawnRandom();
 pos.y=y;pos.z=z;pos.x=x;}
                 if(a->m244==7){Actor_CreateByID(GetActorPool(),0x4c504c4b,a->field_04,&a->field_0C,0x400,-1,-1);break;}
                 fn_801F8544(GetActorPool(),0x52555059,a->field_04,&pos,4);
@@ -205,9 +205,9 @@ pos.y=y;pos.z=z;pos.x=x;}
     }
     case 3: {
         if(a->m244==1){ u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
-        f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
-f32 y=box[1]+(box[3]-box[1])*SpawnRandom();
-f32 x=box[0]+(box[2]-box[0])*SpawnRandom();
+        z=lbl_80540864*SpawnRandom()+lbl_80540860;
+y=box[1]+(box[3]-box[1])*SpawnRandom();
+x=box[0]+(box[2]-box[0])*SpawnRandom();
 pos.y=y;pos.z=z;pos.x=x;
         s32 room=a->field_04;
 if(*(u8*)((u32)fn_802D6A9C()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}

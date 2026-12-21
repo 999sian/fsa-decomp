@@ -193,8 +193,8 @@ states:
             for(s32 i=0;i<4;i++) {
                 if(fn_8023A51C(i)) {
                     delta.x=F7(GetPlayerPosition(i),0)-F7(p,0xc);
-                    delta.y=F7(GetPlayerPosition(i),4)-F7(p,0x10);
-                    f32 xx=delta.x*delta.x,yy=delta.y*delta.y;
+                    f32 dy=delta.y=F7(GetPlayerPosition(i),4)-F7(p,0x10);
+                    f32 xx=delta.x*delta.x;f32 yy=dy*dy;
                     if(!(xx+yy>lbl_8054236C)) {
                         I7(p,0x238)=60;
                         {
@@ -215,8 +215,8 @@ states:
         case 1:
             for(s32 i=0;i<4;i++) {
                 delta.x=F7(GetPlayerPosition(i),0)-F7(p,0xc);
-                delta.y=F7(GetPlayerPosition(i),4)-F7(p,0x10);
-                f32 xx=delta.x*delta.x,yy=delta.y*delta.y;
+                f32 dy=delta.y=F7(GetPlayerPosition(i),4)-F7(p,0x10);
+                    f32 xx=delta.x*delta.x;f32 yy=dy*dy;
                 if(!(xx+yy>lbl_80542374)) {
                     I7(p,0x238)=120;
                     {

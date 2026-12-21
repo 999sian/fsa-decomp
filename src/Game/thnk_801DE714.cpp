@@ -295,9 +295,10 @@ extern "C" void fn_801DEA70(void* this_) {
     u8 valid;
     s32 player;
     s32 state;
+    s32 pause;
     void* found;
     if (*(u16*)(p+0x2cc)==0) fn_801E0CF4(p);
-    const s32 pause=fn_801CCF7C();
+    pause=fn_801CCF7C();
     s32 idx=*(s32*)(p+0x2ac); found=0;
     if(idx>=0)found=ActorPool_GetByHandle(GetActorPool(),idx);
     if(!found){idx=*(s32*)(p+0x2b0);if(idx>=0)found=ActorPool_GetByHandle(GetActorPool(),idx);}
