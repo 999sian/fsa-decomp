@@ -51,7 +51,7 @@ extern "C" void fn_802BF470(void) {
 
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-extern "C" void fn_802BF474(Actor* this_) {
+extern "C" void TileSetter_Trigger(Actor* this_) {
     u32 k;
     s32 y;
     u8* self = (u8*)this_;
