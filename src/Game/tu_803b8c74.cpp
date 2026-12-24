@@ -161,8 +161,7 @@ extern "C" u8 fn_803B9120(s32 n) {
     }
 }
 
-extern u32 lbl_80476548[];
-#pragma opt_strength_reduction off
+extern const u32 lbl_80476548[8];
 extern "C" void* __ct__11Unk80510C6CFv(void* this_) {
 	struct Half {
 		u8 grid[4][8];
