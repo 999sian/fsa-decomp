@@ -191,8 +191,6 @@ extern "C" void* __ct__11Unk80510C6CFv(void* this_) {
 			s->half[1].grid[i][j] = 0;
 		}
 	}
-	const u32* t = lbl_80476548;
-	u32* d = s->half[0].w1;
 	for (i = 0; i < 8; i++) {
 		s->half[0].a[i] = 0;
 		s->half[1].a[i] = 0;
@@ -202,9 +200,7 @@ extern "C" void* __ct__11Unk80510C6CFv(void* this_) {
 		s->half[1].c[i] = 0;
 		s->half[0].d[i] = 0;
 		s->half[1].d[i] = 0;
-		d[0] = d[8] = *t;
-		d++;
-		t++;
+		s->half[0].w2[i] = s->half[0].w1[i] = lbl_80476548[i];
 	}
 	s->half[0].e = 0;
 	s->half[1].e = 0;
@@ -334,6 +330,7 @@ public:
 	/* 0x0280 */ SaveBig mBigs[3] __attribute__((aligned(32)));
 };
 
+#ifndef UNK80510C6C_DEFINED
 class Unk80510C6C {
 public:
 	Unk80510C6C();
@@ -342,6 +339,7 @@ public:
 	/* 0x00 */ void* mVtable;
 	/* 0x04 */ u8 m04[0xd8];
 };
+#endif
 
 static SaveDataMgr gSaveSlots;
 static Unk80510C6C lbl_80510C6C;
