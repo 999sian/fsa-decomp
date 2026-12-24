@@ -4,6 +4,7 @@
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JKernel/JKRArchive.h"
+#include "Game/ItemBase.h"
 
 extern "C" f32 lbl_8053C67C;
 extern "C" const f32 lbl_8053C684;
@@ -297,88 +298,24 @@ static inline void drawSprite_80113B54(char* self, int arg, char* name, void* re
         fn_802F86CC(*(void**)((char*)lbl_8053AB10+0x20), pos, spr, idx, record, lbl_8053C690, lbl_8053C690);
     }
 }
-extern "C" void Enemy_DrawSpriteFrame(char* self, int arg) {
-    JGeometry::TVec3<f32> vec;
-    u8 buf50[0x3c];
-    u8 buf14[0x3c];
-    int i;
+// Draw sprite frame `frame` (plus the actor's frame offset at 0x274) at the actor's ground position:
+// on the GBA, and on the TV when the actor is in a TV room. Frame 0x1d6 comes from
+// enemy_both2_sob.bin, all others from enemy_gc_sob.bin.
+extern "C" void Enemy_DrawSpriteFrame(char* self, int frame) {
+    JGeometry::TVec3<f32> drawPos;
+    DrawRec tvRec;
+    DrawRec gbaRec;
 
-    *(s32*)(buf50 + 0x10) = -1;
-    *(s32*)(buf50 + 0x14) = -1;
-    for (i = 0; (u8)i < 0x10; i += 8) {
-        buf50[(u8)i] = i;
-        buf50[(u8)(i + 1)] = i + 1;
-        buf50[(u8)(i + 2)] = i + 2;
-        buf50[(u8)(i + 3)] = i + 3;
-        buf50[(u8)(i + 4)] = i + 4;
-        buf50[(u8)(i + 5)] = i + 5;
-        buf50[(u8)(i + 6)] = i + 6;
-        buf50[(u8)(i + 7)] = i + 7;
+    drawPos = *(JGeometry::TVec3<f32>*)(self + 0xc);
+    drawPos.y = *(f32*)(self + 0x28);
+
+    if (frame == 0x1d6) {
+        fn_801EF830(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyBoth2SobName, frame + *(s32*)(self + 0x274), 0);
+        drawSprite_80113B54(self, frame, gEnemyBoth2SobName, &tvRec);
+    } else {
+        fn_801EF830(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyGcSobName, frame + *(s32*)(self + 0x274), 0);
+        drawSprite_80113B54(self, frame, gEnemyGcSobName, &tvRec);
     }
-    *(s32*)(buf50 + 0x10) = -1;
-    *(s32*)(buf50 + 0x14) = 0;
-    *(s32*)(buf50 + 0x18) = 0;
-    buf50[0x1c] = 0;
-    buf50[0x1d] = 0;
-    buf50[0x1e] = 0;
-    buf50[0x1f] = 1;
-    buf50[0x20] = 1;
-    buf50[0x21] = 0;
-    buf50[0x22] = 0;
-    buf50[0x23] = 0;
-    buf50[0x24] = 0;
-    buf50[0x25] = 0;
-    buf50[0x26] = 1;
-    *(s32*)(buf50 + 0x28) = 3;
-    buf50[0x2c] = 1;
-    buf50[0x2d] = 0;
-    buf50[0x2e] = 0;
-    *(s32*)(buf50 + 0x30) = -1;
-    *(s32*)(buf50 + 0x34) = 0;
-    *(s32*)(buf50 + 0x38) = 2;
-    *(s32*)(buf14 + 0x10) = -1;
-    *(s32*)(buf14 + 0x14) = -1;
-
-    for (i = 0; (u8)i < 0x10; i += 8) {
-        buf14[(u8)i] = i;
-        buf14[(u8)(i + 1)] = i + 1;
-        buf14[(u8)(i + 2)] = i + 2;
-        buf14[(u8)(i + 3)] = i + 3;
-        buf14[(u8)(i + 4)] = i + 4;
-        buf14[(u8)(i + 5)] = i + 5;
-        buf14[(u8)(i + 6)] = i + 6;
-        buf14[(u8)(i + 7)] = i + 7;
-    }
-    *(s32*)(buf14 + 0x10) = -1;
-    *(s32*)(buf14 + 0x14) = 0;
-    *(s32*)(buf14 + 0x18) = 0;
-    buf14[0x1c] = 0;
-    buf14[0x1d] = 0;
-    buf14[0x1e] = 0;
-    buf14[0x1f] = 1;
-    buf14[0x20] = 1;
-    buf14[0x21] = 0;
-    buf14[0x22] = 0;
-    buf14[0x23] = 0;
-    buf14[0x24] = 0;
-    buf14[0x25] = 0;
-    buf14[0x26] = 1;
-    *(s32*)(buf14 + 0x28) = 3;
-    buf14[0x2c] = 1;
-    buf14[0x2d] = 0;
-    buf14[0x2e] = 0;
-    *(s32*)(buf14 + 0x30) = -1;
-    *(s32*)(buf14 + 0x34) = 0;
-    *(s32*)(buf14 + 0x38) = 2;
-
-    vec = *(JGeometry::TVec3<f32>*)(self + 0xc);
-    vec.y = *(f32*)(self + 0x28);
-
-    if (arg == 0x1d6) {
-        fn_801EF830(*(s32*)(self + 4), &vec, buf14, 7, gEnemyBoth2SobName, arg + *(s32*)(self + 0x274), 0);
-        drawSprite_80113B54(self, arg, gEnemyBoth2SobName, buf50);    } else {
-        fn_801EF830(*(s32*)(self + 4), &vec, buf14, 7, gEnemyGcSobName, arg + *(s32*)(self + 0x274), 0);
-        drawSprite_80113B54(self, arg, gEnemyGcSobName, buf50);    }
 }
 #pragma opt_propagation on
 #if defined(VERSION_G4SE01)
