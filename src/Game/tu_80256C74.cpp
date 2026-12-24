@@ -304,32 +304,35 @@ extern "C" bool fn_80256F44(u8* p, const JGeometry::TBox2<f32>* bounds, s32 id, 
     return false;
 }
 
-extern "C" bool Player_FindAttackBoxOverlap(u8* p, const JGeometry::TBox2<f32>* bounds,
-                             s32 id, JGeometry::TVec2<f32>* center) {
-    if (GetBusyLocked(p)) {
+/* Tests the player's active attack boxes (three slots at +0x550, then +0x580 and +0x5a0)
+ * in room `room` against `bounds`; on the first overlap, writes the box's centre to
+ * `center` and returns true. Busy or locked players never hit. */
+extern "C" bool Player_FindAttackBoxOverlap(u8* player, const JGeometry::TBox2<f32>* bounds,
+                             s32 room, JGeometry::TVec2<f32>* center) {
+    if (GetBusyLocked(player)) {
         return false;
     }
-    if (Player_GetField_0x454(p)) {
+    if (Player_GetField_0x454(player)) {
         return false;
     }
-    u8* ids = p;
-    u8* boxes = p;
-    for (s32 i = 0; i < 3; ids += 4, boxes += 0x10, i++) {
-        if (S32(ids, 0xb1c) >= 0 && S32(ids, 0xb5c) == id) {
-            JGeometry::TBox2<f32> overlap = BOX(boxes, 0x550);
+    u8* slotIds = player;
+    u8* slotBoxes = player;
+    for (s32 i = 0; i < 3; slotIds += 4, slotBoxes += 0x10, i++) {
+        if (S32(slotIds, 0xb1c) >= 0 && S32(slotIds, 0xb5c) == room) {
+            JGeometry::TBox2<f32> overlap = BOX(slotBoxes, 0x550);
             if (overlap.intersect(*bounds)) {
                 u32 offset = i * 0x10;
-                u8* selected = p;
-                selected += offset;
-                JGeometry::TBox2<f32>& box = BOX(selected, 0x550);
+                u8* slot = player;
+                slot += offset;
+                JGeometry::TBox2<f32>& box = BOX(slot, 0x550);
                 center->x = lbl_805400C0 * (box.i.x - box.f.x) + box.f.x;
                 center->y = lbl_805400C0 * (box.i.y - box.f.y) + box.f.y;
                 return true;
             }
         }
     }
-    if (S32(p, 0xb28) >= 0 && id == S32(p, 0x3b4)) {
-        JGeometry::TBox2<f32>& box = BOX(p, 0x580);
+    if (S32(player, 0xb28) >= 0 && room == S32(player, 0x3b4)) {
+        JGeometry::TBox2<f32>& box = BOX(player, 0x580);
         JGeometry::TBox2<f32> overlap = box;
         if (overlap.intersect(*bounds)) {
             center->x = lbl_805400C0 * (box.i.x - box.f.x) + box.f.x;
@@ -337,8 +340,8 @@ extern "C" bool Player_FindAttackBoxOverlap(u8* p, const JGeometry::TBox2<f32>* 
             return true;
         }
     }
-    if (S32(p, 0xb3c) >= 0 && S32(p, 0xb70) == id) {
-        JGeometry::TBox2<f32>& box = BOX(p, 0x5a0);
+    if (S32(player, 0xb3c) >= 0 && S32(player, 0xb70) == room) {
+        JGeometry::TBox2<f32>& box = BOX(player, 0x5a0);
         JGeometry::TBox2<f32> overlap = box;
         if (overlap.intersect(*bounds)) {
             center->x = lbl_805400C0 * (box.i.x - box.f.x) + box.f.x;
