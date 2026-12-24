@@ -93,10 +93,65 @@ extern "C" void fn_8035680C(u8* this_) {
     }
 }
 
-extern "C" char lbl_80472390[];
+extern "C" s32 lbl_804ABB40[];
+extern "C" s32 lbl_804ABB50[];
+extern "C" s32 lbl_804ACDC8[][4];
+extern "C" s32 lbl_804ACE08[][4];
+extern "C" s32 lbl_804ACE48[][4];
+extern "C" s32 lbl_804ACE88[];
+extern "C" s32 lbl_804ACE98[];
+extern "C" s32 lbl_804ACEA8[];
+extern "C" s32 lbl_804ACEB8[];
+extern "C" s32 lbl_804ACEC8[];
+extern "C" s32 lbl_804ACED8[];
+extern "C" s32 lbl_804ACEE8[][4];
+extern "C" s32 lbl_804ACF28[][4];
+extern "C" s32 lbl_804ACF68[];
+extern "C" s32 lbl_804ACF78[];
+extern "C" s32 lbl_804ACF88[][4];
+extern "C" s32 lbl_804ACFC8[][4];
+extern "C" s32 lbl_804AD008[];
+extern "C" s32 lbl_804AD018[];
+extern "C" s32 lbl_804AD028[][4];
+extern "C" s32 lbl_804AD068[][4];
+extern "C" s32 lbl_804AD0A8[];
+extern "C" s32 lbl_804AD0B8[];
+extern "C" s32 lbl_804AD0C8[][4];
+extern "C" s32 lbl_804AD108[][4];
+extern "C" s32 lbl_804AD148[][4];
+extern "C" s32 lbl_804AD188[][4];
+
+/* Frame durations, then sprite offsets by facing and frame, for each kind. */
+struct MovingAnimEntry {
+    s32* idle;
+    s32* moving;
+    s32 (*idleSprites)[4];
+    s32 (*movingSprites)[4];
+};
+/* Which sprite file each kind is in, and its first sprite there. */
+struct MovingSpriteEntry {
+    s32 bothFile;
+    s32 base;
+};
+extern "C" const MovingAnimEntry lbl_80472390[11] = {
+    { lbl_804ACE88, lbl_804ACE98, lbl_804ACDC8, lbl_804ACE48 },
+    { lbl_804ABB40, lbl_804ABB50, lbl_804ACDC8, lbl_804ACE48 },
+    { lbl_804ABB40, lbl_804ABB50, lbl_804ACDC8, lbl_804ACE48 },
+    { lbl_804ACEB8, lbl_804ACEB8, lbl_804ACDC8, lbl_804ACE08 },
+    { lbl_804ACEA8, lbl_804ACEB8, lbl_804ACDC8, lbl_804ACE08 },
+    { lbl_804ACEC8, lbl_804ACED8, lbl_804ACEE8, lbl_804ACF28 },
+    { lbl_804ABB40, lbl_804ABB50, lbl_804ACF88, lbl_804ACFC8 },
+    { lbl_804ACF68, lbl_804ACF78, lbl_804ACF88, lbl_804ACFC8 },
+    { lbl_804AD008, lbl_804AD018, lbl_804AD028, lbl_804AD068 },
+    { lbl_804AD0A8, lbl_804AD0B8, lbl_804AD0C8, lbl_804AD108 },
+    { lbl_804ACEA8, lbl_804ACEB8, lbl_804AD148, lbl_804AD188 },
+};
+static const MovingSpriteEntry sMovingSprites[11] = {
+    { 0, 0x516 }, { 0, 0x4e2 }, { 0, 0x4f0 }, { 0, 0x4fe }, { 0, 0x50a }, { 1, 0x13a },
+    { 0, 0x540 }, { 0, 0x537 }, { 0, 0x53b }, { 1, 0x14c }, { 0, 0x530 },
+};
 extern "C" float lbl_805427E4;
-extern "C" void fn_801F06F0(void* this_, void* p2, int p3, int p4, int p5, float f6, float f7);
-extern "C" void fn_80307AC8(void* obj, unsigned int id, void* pos, int kind, unsigned int a, unsigned int b, int c);
+extern "C" void fn_801F06F0(void* this_, const char* file, int sprite, int p4, int p5, float f6, float f7);
 extern "C" void fn_80307AC8(void* obj, unsigned int id, void* pos, int kind, unsigned int a, unsigned int b, int c);
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8 fn_801F6758(void* pos, u32 room, f32 r);
@@ -110,32 +165,19 @@ static f32 tu803567AC_rnd() {
 }
 
 extern "C" void fn_80356A24(char* this_) {
-    char* base = lbl_80472390;
     int mode = *(int*)(this_ + 0x230);
     if (mode != 2) {
-        int idx = *(int*)(this_ + 0x250);
-        int* pool = (int*)(base + 0xb0);
-        char* res = base + 0x11c;
-        int val;
-        if (pool[idx * 2] == 1) {
-            res = base + 0x108;
-        }
-        if (mode == 0 || (unsigned int)(mode - 3) <= 1 || mode == 1) {
-            int a248 = *(int*)(this_ + 0x248);
-            int a238 = *(int*)(this_ + 0x238);
-            char** tb = (char**)lbl_80472390;
-            char* tbl = tb[idx * 4 + 2];
-            val = pool[idx * 2 + 1] + *(int*)(tbl + a248 * 16 + a238 * 4);
+        int kind = *(int*)(this_ + 0x250);
+        const char* file = sMovingSprites[kind].bothFile == 1 ? "enemy_both_sob.bin" : "enemy_gc_sob.bin";
+        int sprite;
+        if (mode == 0 || mode == 3 || mode == 4 || mode == 1) {
+            sprite = sMovingSprites[kind].base + lbl_80472390[kind].idleSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
         } else {
-            int a248 = *(int*)(this_ + 0x248);
-            int a238 = *(int*)(this_ + 0x238);
-            char** tb = (char**)lbl_80472390;
-            char* tbl = tb[idx * 4 + 3];
-            val = pool[idx * 2 + 1] + *(int*)(tbl + a248 * 16 + a238 * 4);
+            sprite = sMovingSprites[kind].base + lbl_80472390[kind].movingSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
         }
-        fn_801F06F0(this_, res, val, 0, 0, lbl_805427E4, lbl_805427E4);
+        fn_801F06F0(this_, file, sprite, 0, 0, lbl_805427E4, lbl_805427E4);
         if (*(int*)(this_ + 0x250) == 5) {
-            fn_80307AC8(*(void**)(this_ + 0x198), *(unsigned int*)(this_ + 4), this_ + 0xc, val, 0, 0, -1);
+            fn_80307AC8(*(void**)(this_ + 0x198), *(unsigned int*)(this_ + 4), this_ + 0xc, sprite, 0, 0, -1);
         }
     }
 }
@@ -155,7 +197,6 @@ extern "C" u8 fn_8038C678(s32 id, s32 kind, u32 h, u32 room, void* pos, s32 c);
 extern "C" int fn_802DCD0C(void);
 extern "C" u8 fn_80388CAC(s32 id, u32 h);
 extern "C" float lbl_805427E0;
-struct MovingAnimEntry { s32* idle; s32* moving; u32 a, b; };
 struct MovingActor : Actor {
     s32 state, timer, frame, duration, remaining, hintTimer, facing, player, kind;
     s32* frames() { MovingAnimEntry* table = (MovingAnimEntry*)lbl_80472390; return table[kind].moving; }
