@@ -352,18 +352,43 @@ static inline void deactivateRoomActors(ActorPool* pool) {
 }
 
 extern "C" void fn_801F7B18(ActorPool* pool) {
+    struct Local {
+        static inline void deactivate(ActorPool* pool) {
+            s32 count;
+            s32 i;
+            PoolActor** cur;
+            count = pool->mCount;
+            cur = (PoolActor**)pool;
+            for (i = 0; i < count; cur++, i++) {
+                if (cur[2] != NULL && cur[2]->mActive && cur[2]->mType != 'TZOK') {
+                    s32 id = cur[2]->mId;
+                    if (id != *(s32*)(fn_802D6A9C() + 0x131a8) && id != *(s32*)(fn_802D6A9C() + 0x131ac) &&
+                        id != *(s32*)(fn_802D6A9C() + 0x131b0) && id != *(s32*)(fn_802D6A9C() + 0x131b4))
+                    {
+                        u32 type = cur[2]->mType;
+                        if (type != 'RANK' && type != 'GBAO' && type != 'ENDM' && type != 'DMGA') {
+                            if (type == 'RASN') {
+                                if (*(s32*)((u8*)cur[2] + 0x230) == 0) {
+                                    cur[2]->mActive = 0;
+                                }
+                            } else {
+                                cur[2]->mActive = 0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
     fn_802D6A9C();
-    for (s32 c = 0; c < 4; c++) {
-        fn_802D39B8(fn_802D6A9C(), c, -1);
-        if (fn_8023EBB8(c)) {
-            s32 v = fn_8023EF50(c);
-            fn_802D39B8(fn_802D6A9C(), c, v);
+    for (s32 i = 0; i < 4; i++) {
+        fn_802D39B8(fn_802D6A9C(), i, -1);
+        if (fn_8023EBB8(i)) {
+            s32 v = fn_8023EF50(i);
+            fn_802D39B8(fn_802D6A9C(), i, v);
         }
     }
-    {
-        ActorPool* p = pool;
-        deactivateRoomActors(p);
-    }
+    Local::deactivate(pool);
     fn_80204638();
     fn_802048F4();
 }
@@ -955,8 +980,10 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
     s32 result = -1;
     s32 i;
     PoolActor* p;
-    u8 kind = getAreaKind(a->mParam);
-    s32 count = pool->mCount;
+    u8 kind;
+    s32 count;
+    kind = getAreaKind(a->mParam);
+    count = pool->mCount;
     for (i = 0; i < count; i++) {
         p = pool->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
@@ -1363,9 +1390,9 @@ struct PoolSlots {
 #pragma opt_propagation off
 extern "C" void fn_801F8E4C(u8* pool) {
     PoolSlots* p = (PoolSlots*)pool;
-    u32 off;
     u32 i;
-    for (i = 0, off = i * 4; i < 0x400; i++, off += 4) {
+    for (i = 0; i < 0x400; i++) {
+        u32 off = i * 4;
         PoolSlots* s = (PoolSlots*)(pool + off);
         if (s->mActors[0] != 0) {
             fn_80456120(s->mLocks[0]);
