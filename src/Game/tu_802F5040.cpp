@@ -2369,7 +2369,11 @@ static inline void bgEmitQuad(JGeometry::TVec3<f32>* pos, int px, int py, u16 ti
     GXWGFifo.u16=d; GXWGFifo.u16=d; GXWGFifo.u16=flags^0x800;
     GXWGFifo.f32=tx; GXWGFifo.f32=0.0625f+ty;
 }
-static inline void bgEmitQuadV(u16 vertex, u16 flags, f32 tx, f32 ty) {
+static inline void bgEmitQuad2(u16 tile, int px, int py, JGeometry::TVec3<f32>* pos) {
+    f32 tx=(pos->x+(f32)(px*8))*0.0078125f;
+    f32 ty=(pos->y+(f32)(py*8))*0.0078125f;
+    u16 flags=tile&0xfff;
+    u16 vertex=py*65+px;
     u16 b=vertex+1;
     u16 c=b+65;
     u16 d=c-1;
