@@ -88,6 +88,21 @@ static inline s32 findActorNear(const Actor* actor, JGeometry::TVec3f* pos) {
     return findActorAt(actor->field_04, pos);
 }
 
+static inline void pushTowardPlayer(Layout_80207548* this_, s32 id, s32 kind, JGeometry::TVec3f& v, JGeometry::TVec3f& vel) {
+    if (kind >= 0 && kind < 4) {
+        if (isPlayerInActorArea(this_, kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
+            Actor* a = getActor(id);
+            if (a != 0) {
+                JGeometry::TVec2f dir(GetPlayerPosition(kind)[0] - v.x, GetPlayerPosition(kind)[1] - v.y);
+                dir.normalize();
+                dir.scale(2.0f);
+                vel.set(dir.x, dir.y, a->field_3C.z);
+                *(JGeometry::TVec3f*)&a->field_3C = vel;
+            }
+        }
+    }
+}
+
 extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
     bool allSet = true;
 
@@ -106,10 +121,10 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
             v.y = obj->field_0C.y;
             v.z = obj->field_0C.z;
         }
-        s32 id = findActorAt(this_->field_04, &v);
+        s32 id = findActorNear(this_, &v);
         s32 kind = this_->entries[idx].m08;
         if (kind >= 0 && kind < 4) {
-            if (isPlayerInArea(this_->field_04, kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
+            if (isPlayerInActorArea(this_, kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
                 Actor* a = getActor(id);
                 if (a != 0) {
                     JGeometry::TVec2f dir(GetPlayerPosition(kind)[0] - v.x, GetPlayerPosition(kind)[1] - v.y);
