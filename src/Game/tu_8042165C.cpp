@@ -257,8 +257,39 @@ static inline bool HudHasFlag(u8* self, u32 mask) {
 // tables are separate arrays of this file, which the compiler pools behind one base.
 // TODO: only the layout is right so far. hudMarkTags has its real values; every table initialised
 // with a lone 1 is a PLACEHOLDER whose contents still have to be copied from the original.
-extern const u8 hudTagsHead[0x228] = {1};         // 0x000 PLACEHOLDER (texture names, meter tags)
-extern const u64 hudHeartTagsA[4][8] = {{1}};     // 0x228 PLACEHOLDER
+// Texture names (the strings are 0x000-0x147) and the HUD's vtable, in .data.
+extern "C" void* fn_80426AD4(void* this_, s16 how);
+static const char* hudHeartTextures[3] = { "kk_heart_01.bti", "kk_heart_02.bti", "kk_heart_03.bti" };
+static const char* hudRupyTextures[10] = {
+    "kk_rupyNum_00.bti", "kk_rupyNum_01.bti", "kk_rupyNum_02.bti", "kk_rupyNum_03.bti", "kk_rupyNum_04.bti",
+    "kk_rupyNum_05.bti", "kk_rupyNum_06.bti", "kk_rupyNum_07.bti", "kk_rupyNum_08.bti", "kk_rupyNum_09.bti",
+};
+static const char* hudRankTextures[4] = {
+    "kk_mainRank_01.bti", "kk_mainRank_02.bti", "kk_mainRank_03.bti", "kk_mainRank_04.bti",
+};
+static void* hudVtable[3] = { 0, 0, (void*)fn_80426AD4 };
+extern const u64 hudMeterTags[4][4] = {           // 0x148
+    { 0x00005070316d3031ULL, 0x00005070316d3032ULL, 0x00005070316d3033ULL, 0x00005070316d3034ULL }, // Pp1m01...
+    { 0x00005070326d3031ULL, 0x00005070326d3032ULL, 0x00005070326d3033ULL, 0x00005070326d3034ULL }, // Pp2m01...
+    { 0x00005070336d3031ULL, 0x00005070336d3032ULL, 0x00005070336d3033ULL, 0x00005070336d3034ULL }, // Pp3m01...
+    { 0x00005070346d3031ULL, 0x00005070346d3032ULL, 0x00005070346d3033ULL, 0x00005070346d3034ULL }, // Pp4m01...
+};
+extern const u64 hudBadgeTags[4][3] = {           // 0x1c8
+    { 0x005070316d623031ULL, 0x005070316d623032ULL, 0x005070316d623033ULL }, // Pp1mb01...
+    { 0x005070326d623031ULL, 0x005070326d623032ULL, 0x005070326d623033ULL }, // Pp2mb01...
+    { 0x005070336d623031ULL, 0x005070336d623032ULL, 0x005070336d623033ULL }, // Pp3mb01...
+    { 0x005070346d623031ULL, 0x005070346d623032ULL, 0x005070346d623033ULL }, // Pp4mb01...
+};
+extern const u64 hudHeartTagsA[4][8] = {          // 0x228
+    { 0x005070316c663031ULL, 0x005070316c663032ULL, 0x005070316c663033ULL, 0x005070316c663034ULL,
+      0x005070316c663035ULL, 0x005070316c663036ULL, 0x005070316c663037ULL, 0x005070316c663038ULL }, // Pp1lf01...
+    { 0x005070326c663031ULL, 0x005070326c663032ULL, 0x005070326c663033ULL, 0x005070326c663034ULL,
+      0x005070326c663035ULL, 0x005070326c663036ULL, 0x005070326c663037ULL, 0x005070326c663038ULL }, // Pp2lf01...
+    { 0x005070336c663031ULL, 0x005070336c663032ULL, 0x005070336c663033ULL, 0x005070336c663034ULL,
+      0x005070336c663035ULL, 0x005070336c663036ULL, 0x005070336c663037ULL, 0x005070336c663038ULL }, // Pp3lf01...
+    { 0x005070346c663031ULL, 0x005070346c663032ULL, 0x005070346c663033ULL, 0x005070346c663034ULL,
+      0x005070346c663035ULL, 0x005070346c663036ULL, 0x005070346c663037ULL, 0x005070346c663038ULL }, // Pp4lf01...
+};
 extern const u64 hudHeartTagsB[4][8] = {{1}};     // 0x328 PLACEHOLDER
 extern const u64 hudHeartTagsC[4][8] = {{1}};     // 0x428 PLACEHOLDER
 extern const u64 hudHeartTagsD[4][8] = {{1}};     // 0x528 PLACEHOLDER
