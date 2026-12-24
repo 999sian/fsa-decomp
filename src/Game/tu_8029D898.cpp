@@ -340,6 +340,55 @@ static inline s32 NextTileRow(s32 tile) {
     return next;
 }
 
+#define TILE_BLOCK_BODY(ROOM)                                                        \
+    rowTile = tile + 0x10;                                                           \
+    if ((tile & 0x100) != (rowTile & 0x100)) {                                       \
+        rowTile = tile + 0x110;                                                      \
+    }                                                                                \
+    row = (const u16*)((const u8*)lbl_8046C528 + offset);                            \
+    for (i = 0; i < 4; i++) {                                                        \
+        column = rowTile;                                                            \
+        cursor = row;                                                                \
+        for (j = 0; j < 4; j++) {                                                    \
+            value = *cursor;                                                         \
+            fn_802D782C(fn_802D6A9C(), 1);                                           \
+            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), ROOM, column, value);        \
+            column++;                                                                \
+            if ((column & 0xf) == 0) {                                               \
+                column += 0xf0;                                                      \
+            }                                                                        \
+            cursor++;                                                                \
+        }                                                                            \
+        rowTile = NextTileRow(rowTile);                                              \
+        row += 4;                                                                    \
+    }
+static inline void PutTileBlockA(s32 room, s32 tile, s32 offset) {
+    s32 i; const u16* cursor; u16 value; const u16* row; s32 column; s32 j; s32 rowTile;
+    TILE_BLOCK_BODY(room)
+}
+static inline void PutTileBlockB(s32 room, s32 tile, s32 offset) {
+    s32 rowTile; s32 j; s32 column; const u16* row; u16 value; const u16* cursor; s32 i;
+    TILE_BLOCK_BODY(room)
+}
+static inline void PutTileBlockC(u32 room, s32 tile, s32 offset) {
+    s32 rowTile; s32 j; s32 column; const u16* row; u16 value; const u16* cursor; s32 i;
+    TILE_BLOCK_BODY(room)
+}
+static inline void PutTileBlockD(s32 baseRoom, s32 tile, s32 offset) {
+    s32 column; s32 i; const u16* cursor; s32 room; u16 value; const u16* row; s32 j; s32 rowTile;
+    room = baseRoom;
+    TILE_BLOCK_BODY(room)
+}
+static inline void PutTileBlockE(s32 baseRoom, s32 tile, s32 offset) {
+    s32 i; const u16* cursor; u32 room; u16 value; const u16* row; s32 column; s32 j; s32 rowTile;
+    room = baseRoom;
+    TILE_BLOCK_BODY(room)
+}
+static inline void PutTileBlockF(s32 baseRoom, s32 tile, s32 offset) {
+    s32 rowTile; s32 j; s32 column; const u16* row; u16 value; u32 room; const u16* cursor; s32 i;
+    room = baseRoom;
+    TILE_BLOCK_BODY(room)
+}
 // Puts the lower layer's 4x4 block of tiles, one row below `tile`.
 static inline void PutTileBlockBelow(s32 baseRoom, s32 tile, s32 offset) {
     s32 i;
