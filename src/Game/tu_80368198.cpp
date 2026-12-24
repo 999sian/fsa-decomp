@@ -1572,8 +1572,9 @@ struct GoalTable8036 {
     s32 delays[5];
 };
 static inline void findGoalActor(void** slot) {
+    s32 i = 0;
     s32 n = *(s32*)((char*)GetActorPool() + 0x1008);
-    for (s32 i = 0; i < n; i++) {
+    for (; i < n; i++) {
         char* a = *(char**)((char*)GetActorPool() + i * 4 + 8);
         if (a && *(s32*)(a + 0x1a0) == 'GOL2') {
             *slot = a;
@@ -1595,8 +1596,8 @@ extern "C" void fn_8036C3AC(void* this_) {
 
     char* self = (char*)this_;
     char* tbl = (char*)lbl_80474C38;
-    s32 i;
     const s32* __restrict delays;
+    s32 i;
     const u16* __restrict ids;
     JGeometry::TVec3<f32>* pt;
     char* dst;
