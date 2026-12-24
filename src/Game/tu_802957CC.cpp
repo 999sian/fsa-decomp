@@ -354,7 +354,7 @@ struct ScreenScroll {
     u8 unk0[0xcc];
     JGeometry::TBox2f tv;
     JGeometry::TBox2f gba;
-    JGeometry::TBox2f* bounds(s32 room) { return room < 8 ? &tv : &gba; }
+    JGeometry::TBox2f* bounds(int room) { return room < 8 ? &tv : &gba; }
 };
 
 // The scroll bounds of the screen the object at self is on
