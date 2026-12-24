@@ -101,7 +101,7 @@ extern u32 lbl_8046D808[];
 extern const f32 lbl_80540D5C;
 extern const f32 lbl_80540D60;
 extern const f32 lbl_80540D64;
-extern "C" void fn_802C86A8(u8* p, u8 flag) {
+extern "C" void TileSwitch_PlayActivateEffect(u8* p, u8 flag) {
     if (*(u8*)(p + 0x24c) != 0) {
         if (*(s32*)(p + 0x4) >= 8) {
             f32 pos[3];
