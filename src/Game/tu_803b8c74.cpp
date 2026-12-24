@@ -87,7 +87,6 @@ struct EC80Row {
 	u8 pad2[0xc8 - 0x87];
 };
 
-#define UNK80510C6C_DEFINED
 class Unk80510C6C {
 public:
 	Unk80510C6C();
