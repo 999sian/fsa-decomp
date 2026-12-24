@@ -132,63 +132,70 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
     }
 }
 
-extern "C" void RoomTrigger_FitBoundsToRoom(u8* this_) {
+// Set the trigger's bounds to the area it stands in: the whole TV screen rect on the TV, or on the
+// GBA the span between the nearest wall tiles (odd ids 8..15) left/right and above/below its position.
+extern "C" void RoomTrigger_FitBoundsToRoom(u8* self) {
     s32 room;
-    u32 ux;
-    u32 uy;
-    u16 ret;
-    f32* o = (f32*)(this_ + 0x23c);
-    room = *(s32*)(this_ + 4);
+    u32 tileX;
+    u32 tileY;
+    u16 tile;
+    RoomTrigger* trigger = (RoomTrigger*)self;
+    f32* bounds = &trigger->mBounds.x0;
+    room = (s32)trigger->mRoom;
     if (room < 8) {
         u8* mgr = (u8*)fn_802D6A9C();
-        f32* box;
-        if (room < 8) box = (f32*)(mgr + 0xcc);
-        else box = (f32*)(mgr + 0xdc);
-        *(JGeometry::TBox2f*)o = *(JGeometry::TBox2f*)box;
+        f32* screenRect;
+        if (room < 8) screenRect = (f32*)(mgr + 0xcc);
+        else screenRect = (f32*)(mgr + 0xdc);
+        *(JGeometry::TBox2f*)bounds = *(JGeometry::TBox2f*)screenRect;
     } else {
-        JGeometry::TVec3<f32> p(*(Vec*)(this_ + 0xc));
-        ux = (u32)p.x & ~7;
-        uy = (u32)p.y & ~7;
-        p.set((f32)ux, (f32)uy, 0.0f);
+        JGeometry::TVec3<f32> probe(trigger->mPos);
+        tileX = (u32)probe.x & ~7;
+        tileY = (u32)probe.y & ~7;
+        probe.set((f32)tileX, (f32)tileY, 0.0f);
         {
+            // Right edge: step right until a wall tile or the map edge.
             for (s32 i = 0; i < 0x40; i++) {
-                if (p.x >= 512.0f) { p.x = 512.0f; break; }
-                ret = getMapTileId(&p, *(s32*)(this_ + 4));
-                if (ret >= 8 && ret < 0x10 && (ret & 1)) break;
-                p.x += 8.0f;
+                if (probe.x >= 512.0f) { probe.x = 512.0f; break; }
+                tile = getMapTileId(&probe, (s32)trigger->mRoom);
+                if (tile >= 8 && tile < 0x10 && (tile & 1)) break;
+                probe.x += 8.0f;
             }
         }
-        o[2] = p.x;
-        p.x = (f32)ux;
+        bounds[2] = probe.x;
+        probe.x = (f32)tileX;
         {
+            // Left edge: step left; the bound is just right of the wall tile.
             for (s32 i = 0; i < 0x40; i++) {
-                if (p.x < 8.0f) { p.x = 0.0f; break; }
-                ret = getMapTileId(&p, *(s32*)(this_ + 4));
-                if (ret >= 8 && ret < 0x10 && (ret & 1)) { p.x += 8.0f; break; }
-                p.x -= 8.0f;
+                if (probe.x < 8.0f) { probe.x = 0.0f; break; }
+                tile = getMapTileId(&probe, (s32)trigger->mRoom);
+                if (tile >= 8 && tile < 0x10 && (tile & 1)) { probe.x += 8.0f; break; }
+                probe.x -= 8.0f;
             }
         }
-        o[0] = p.x;
-        p.set((f32)ux, (f32)uy, 0.0f);
+        bounds[0] = probe.x;
+        probe.set((f32)tileX, (f32)tileY, 0.0f);
         {
+            // Bottom edge.
             for (s32 i = 0; i < 0x40; i++) {
-                if (p.y >= 512.0f) { p.y = 512.0f; break; }
-                ret = getMapTileId(&p, *(s32*)(this_ + 4));
-                if (ret >= 8 && ret < 0x10 && (ret & 1)) break;
-                p.y += 8.0f;
+                if (probe.y >= 512.0f) { probe.y = 512.0f; break; }
+                tile = getMapTileId(&probe, (s32)trigger->mRoom);
+                if (tile >= 8 && tile < 0x10 && (tile & 1)) break;
+                probe.y += 8.0f;
             }
         }
-        o[3] = p.y;
-        p.y = (f32)uy;
+        bounds[3] = probe.y;
+        probe.y = (f32)tileY;
         {
+            // Top edge.
             for (s32 i = 0; i < 0x40; i++) {
-                if (p.y < 8.0f) { p.y = 0.0f; break; }
-                ret = getMapTileId(&p, *(s32*)(this_ + 4));
-                if (ret >= 8 && ret < 0x10 && (ret & 1)) { p.y += 8.0f; break; }
-                p.y -= 8.0f;
+                if (probe.y < 8.0f) { probe.y = 0.0f; break; }
+                tile = getMapTileId(&probe, (s32)trigger->mRoom);
+                if (tile >= 8 && tile < 0x10 && (tile & 1)) { probe.y += 8.0f; break; }
+                probe.y -= 8.0f;
             }
         }
-        o[1] = p.y;
+        bounds[1] = probe.y;
     }
 }
 
