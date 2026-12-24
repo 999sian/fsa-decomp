@@ -715,6 +715,7 @@ inline u32 J3DMaterialFactory::countStages(int idx) const
 }
 
 extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags) {
+    u32 nTev, colorFlag, nTex, peFlag, texFlag, indFlag, nTexNo;
     u8 nInd;
     u8 swapAlpha;
     u8 swapColor;
@@ -731,17 +732,22 @@ extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial*
     u8 kselCopy[4], ksel[4];
     if (self->mDisplayLists != 0) return fn_800CA7F0(self,material,idx,flags);
     u32 stages=self->countStages(idx);
-    u32 nTev=(flags>>16)&0x1f;
+    nTev=(flags>>16)&0x1f;
     if (stages>nTev) nTev=stages;
-    u32 texFlag;
-    u32 nTexNo=nTev>8?8:nTev;
-    u32 nTex=self->countTexGens(idx);
-    u32 colorFlag=flags&0xc0000000;
+    nTexNo=nTev<=8?nTev:8;
+    nTex=self->countTexGens(idx);
+    colorFlag=flags&0xc0000000;
     texFlag=nTex>4?0:flags&0x0c000000;
-    u32 peFlag=flags&0x30000000;
-    u32 indFlag=(flags & 0x01000000)>>24;
+    peFlag=flags&0x30000000;
+    indFlag=(flags & 0x01000000)>>24;
     if (!material) {
-        material=new J3DMaterial();
+        material=(J3DMaterial*)operator new(0x4c);
+        if (material) {
+            *(void**)material=__vt__11J3DMaterial;
+            material->mCurrentMtx.mMtxIdxRegA=0x3cf3cf00;
+            material->mCurrentMtx.mMtxIdxRegB=0x00f3cf3c;
+            material->initialize();
+        }
     }
     *(void**)((u8*)material + 0x24)=createColorBlock__11J3DMaterialFUl(colorFlag);
     *(void**)((u8*)material + 0x28)=createTexGenBlock__11J3DMaterialFUl(texFlag);
