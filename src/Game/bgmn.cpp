@@ -76,6 +76,18 @@ static inline f32 bgmnY(const JGeometry::TVec3<f32>& v) {
     return v.y;
 }
 
+static inline const JGeometry::TVec3<f32>& bgmnPos(char* o) {
+    return *(JGeometry::TVec3<f32>*)(o + 0xc);
+}
+
+static inline JGeometry::TVec3<f32> bgmnPosCopy(char* o) {
+    return *(JGeometry::TVec3<f32>*)(o + 0xc);
+}
+
+static inline void bgmnGetPos(char* o, JGeometry::TVec3<f32>* out) {
+    *out = *(JGeometry::TVec3<f32>*)(o + 0xc);
+}
+
 static inline f32 bgmnSize(u32 v, s32 shift) {
     return lbl_80541228 * (f32)(s32)(((v >> shift) & 0x1f) + 1);
 }
@@ -199,10 +211,10 @@ extern "C" void fn_802E5CA8(char* p) {
                             f32 y0 = *(f32*)(p + 0x64);
                             f32 x1 = *(f32*)(p + 0x68);
                             f32 y1 = *(f32*)(p + 0x6c);
-                            y0 += opos.y;
-                            x0 += opos.x;
-                            x1 += opos.x;
-                            y1 += opos.y;
+                            y0 += bgmnY(opos);
+                            x0 += bgmnX(opos);
+                            x1 += bgmnX(opos);
+                            y1 += bgmnY(opos);
                             for (s32 k = 0; k < 4; k++) {
                                 if (room == fn_8023DE58(k)) {
                                     if (mode == 2) {
@@ -228,12 +240,12 @@ extern "C" void fn_802E5CA8(char* p) {
     } else if (*(s32*)(p + 0x254) != *(s32*)(p + 4)) {
         s32 free = 1;
         n = ((BgmnActorList*)GetActorPool())->getCount();
-        for (j = 0; j < n; j++) {
-            char* o = ((BgmnActorList*)GetActorPool())->getActor(j);
-            if (o != 0 && j != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == *(s32*)(o + 4)) {
+        for (i = 0; i < n; i++) {
+            char* o = *(char**)((char*)GetActorPool() + i * 4 + 8);
+            if (o != 0 && i != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
                 if (*(u16*)(o + 0x94) != 0xffff) {
                     free = 0;
-                } else if (*(u32*)(p + 0x234) == (*(u32*)(o + 0x90) & 0x7f)) {
+                } else if (*(u32*)(p + 0x234) == (bgmnParam(o) & 0x7f)) {
                     free = 0;
                 }
             }
@@ -246,20 +258,19 @@ extern "C" void fn_802E5CA8(char* p) {
             *(s32*)(p + 0x258) = *(s32*)(p + 0x24c);
         } else {
             JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x25c)));
-            n = *(s32*)((char*)GetActorPool() + 0x1008);
+            n = ((BgmnActorList*)GetActorPool())->getCount();
             for (j = 0; j < n; j++) {
-                char* o = *(char**)((char*)GetActorPool() + j * 4 + 8);
-                if (o != 0 && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == *(s32*)(o + 4)) {
-                    u32 v = *(u32*)(o + 0x90);
+                char* o = ((BgmnActorList*)GetActorPool())->getActor(j);
+                if (o != 0 && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
+                    u32 v = bgmnParam(o);
                     if (((v >> 12) & 0x1f) == 2) {
                         return;
                     }
                     if ((v & 0x7f) == *(u32*)(p + 0x234)) {
                         f32 w = bgmnSize(v, 22);
-                        JGeometry::TVec3<f32> opos;
-                        opos = *(JGeometry::TVec3<f32>*)(o + 0xc);
-                        *(f32*)(p + 0x60) = -w;
                         f32 h = bgmnSize(v, 17);
+                        JGeometry::TVec3<f32> opos(*(JGeometry::TVec3<f32>*)(o + 0xc));
+                        *(f32*)(p + 0x60) = -w;
                         *(f32*)(p + 0x64) = -h;
                         *(f32*)(p + 0x68) = w;
                         *(f32*)(p + 0x6c) = h;
@@ -267,10 +278,10 @@ extern "C" void fn_802E5CA8(char* p) {
                         f32 y0 = *(f32*)(p + 0x64);
                         f32 x1 = *(f32*)(p + 0x68);
                         f32 y1 = *(f32*)(p + 0x6c);
-                        x0 += opos.x;
-                        y0 += opos.y;
-                        x1 += opos.x;
-                        y1 += opos.y;
+                        x0 += bgmnX(opos);
+                        y0 += bgmnY(opos);
+                        x1 += bgmnX(opos);
+                        y1 += bgmnY(opos);
                         if (bgmnIsInside(pt, x0, y0, x1, y1)) {
                             return;
                         }
