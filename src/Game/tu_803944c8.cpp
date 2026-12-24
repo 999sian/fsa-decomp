@@ -1250,7 +1250,7 @@ extern "C" const char lbl_80543244[7];  // " cocco"
 extern "C" const char lbl_8054324C[8];  // " coccos"
 extern "C" const char msgWord_Cucco[7];  // " Cucco"
 extern "C" const char msgWord_Cuccos[8];  // " Cuccos"
-extern "C" const char lbl_80543254[7];  // " baddy"
+extern "C" const char msgWord_baddy[7];  // " baddy"
 extern "C" const char lbl_8054325C[6];  // " time"
 extern "C" const char lbl_80543264[7];  // " times"
 extern "C" const char lbl_8054326C[8];  // " system"
@@ -1284,7 +1284,7 @@ extern "C" void fn_8039C630(MsgProc* p, u8 kind, s32 count) {
         break;
     case 3:
         if (count == 1) {
-            msgAppendWord(p, lbl_80543254, 6);
+            msgAppendWord(p, msgWord_baddy, 6);
         } else {
             msgAppendWord(p, r->baddies, 8);
         }
@@ -1390,7 +1390,7 @@ extern "C" void fn_80398700(MsgMeasure* m, u8 kind, s32 count) {
         break;
     case 3:
         if (count == 1) {
-            strcat(s, lbl_80543254);
+            strcat(s, msgWord_baddy);
         } else {
             strcat(s, r->baddies);
         }
