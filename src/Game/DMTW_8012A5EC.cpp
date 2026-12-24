@@ -907,7 +907,7 @@ extern "C" void fn_8012C914(char* this_) {
     if (bgm != 0x100001c) {
         fn_80458F9C(gSoundMgr, 0x3c);
     }
-    *(s32*)(this_ + 0x258) = this_ ? 0x3c : 0x3c;
+    *(s32*)(this_ + 0x258) = 0x3c;
     clearDmtwEffects(this_);
     fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x6e, 0);
     *(s32*)(this_ + 0x250) = 0x3c;
