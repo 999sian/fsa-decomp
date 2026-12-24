@@ -1339,6 +1339,8 @@ finished:
 if(ent&&*(s32*)(ent+0x30)!=-1)fn_802F6800(this_,pos,0,0,(s32)timg,0,ent);
 }
 
+#pragma push
+#pragma opt_propagation off
 extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, void* ptr, f32 scaleX, f32 scaleY) {
     Mtx matrix;
     f32 origin[3];
@@ -1361,8 +1363,8 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     fn_802F5570(((u8*)base),((f32*)elem),((u8*)ptr),origin,&resolved,matrix,(u8*)&record);
     f32 depth;
     if (resolved) {
-        u8 adjust;
-        if (!(*(u8**)((u8*)lbl_8053AB10+0x20))[0xe461] || (adjust = resolved[0x20]) != 0) adjust=origin[2]>0.0f;
+        u8 adjust=(*(u8**)((u8*)lbl_8053AB10+0x20))[0xe461];
+        if (!adjust || (adjust = resolved[0x20]) != 0) adjust=origin[2]>0.0f;
         s32 layer=(s8)resolved[0x1c];
         s32 sub=(s8)resolved[0x1d];
         if (adjust && layer<1) { layer++; sub--; }
@@ -1370,10 +1372,11 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     } else depth=0.0f;
     fn_802F91AC(((u8*)base),origin,resolved,&transformed,depth);
     fn_802F8F0C(((u8*)base),resolved);
-    u8* source = ((u8*)a) + (start + (count-1)*6);
+    s32 index = count-1;
+    u8* source = ((u8*)a) + (start + index*6);
     s32 offsetY=4.0f*(1.0f-scaleY);
     s32 offsetX=4.0f*(1.0f-scaleX);
-    for (s32 index=count-1;index>=0;index--,source-=6) {
+    for (;index>=0;index--,source-=6) {
         object.y=source[0];
         object.affine=source[1]&3;
         object.mode=(source[1]>>2)&3;
@@ -1409,7 +1412,7 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
         width=spriteSizes802F[object.shape][object.size][0]*8;
         height=spriteSizes802F[object.shape][object.size][1]*8;
         if (object.x&0x100) x=(s16)(object.x|0xfe00);
-        else x=(u32)(object.x&0xff);
+        else x=(u8)object.x;
         z=0.0f;
         y=-(f32)(s8)(*(u8*)&object);
         if (!transformed) {
@@ -1431,7 +1434,7 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     }
     if (((u8*)ptr) && *(s32*)(((u8*)ptr)+0x30)!=-1) fn_802F6800(((u8*)base),((f32*)elem),(s32)((u8*)a),frame,0,0,((u8*)ptr));
 }
-
+#pragma pop
 extern GXColor lbl_805414F4;
 extern GXColor lbl_80543F60;
 #pragma opt_propagation off
@@ -1989,13 +1992,11 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                 }
                                 switch (*(s32*)(ent + 0x14)) {
                                 case 0: {
-                                    GXColor color = lbl_80543F54;
-                                    color.a = alpha;
                                     f32 ux = *(f32*)(ent + 0x18) * lbl_80541500;
                                     f32 uy = *(f32*)(ent + 0x1c) * lbl_80541500;
                                     f32 vx = *(f32*)(ent + 0x20) * lbl_80541500;
                                     f32 vy = *(f32*)(ent + 0x24) * lbl_80541500;
-                                    GXSetTevColor(GX_TEVREG0, color);
+                                    DecalTevColor802F(lbl_80543F54, alpha);
                                     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                                     GXWGFifo.f32 = ex; GXWGFifo.f32 = ey; GXWGFifo.f32 = 614.4f;
                                     GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 0.0f;
@@ -2008,13 +2009,11 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                     break;
                                 }
                                 case 1: {
-                                    GXColor color = lbl_80543F58;
-                                    color.a = alpha;
                                     f32 ux = *(f32*)(ent + 0x18) * lbl_8054156C;
                                     f32 uy = *(f32*)(ent + 0x1c) * lbl_8054156C;
                                     f32 hx = *(f32*)(ent + 0x20) * lbl_80541570;
                                     f32 hy = *(f32*)(ent + 0x24) * lbl_80541570;
-                                    GXSetTevColor(GX_TEVREG0, color);
+                                    DecalTevColor802F(lbl_80543F58, alpha);
                                     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                                     f32 x0 = ex - hx;
                                     f32 y0 = ey - hy;
@@ -2031,19 +2030,17 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                     break;
                                 }
                                 case 2: {
-                                    GXColor color = lbl_80543F5C;
                                     f32 ux = *(f32*)(ent + 0x18);
                                     f32 uy = *(f32*)(ent + 0x1c);
                                     f32 wx = ux;
                                     f32 wy = uy;
-                                    color.a = alpha;
                                     ux *= lbl_8054156C;
                                     uy *= lbl_8054156C;
                                     f32 hx = *(f32*)(ent + 0x20) * lbl_80541570;
                                     f32 hy = *(f32*)(ent + 0x24) * lbl_80541570;
                                     wx *= lbl_80541578;
                                     wy *= lbl_80541578;
-                                    GXSetTevColor(GX_TEVREG0, color);
+                                    DecalTevColor802F(lbl_80543F5C, alpha);
                                     GXBegin(GX_QUADS, GX_VTXFMT0, 8);
                                     f32 x0 = ex - hx;
                                     f32 y0 = ey - hy;
