@@ -288,6 +288,13 @@ static inline void tu80301_clearCtl(u8* q, int count) {
     }
 }
 
+// Packet codes for a link transfer received from the GBA (Packet_80301CD0::code).
+enum {
+    GBA_PACKET_DATA_FIRST = 10, // first packet of a transfer
+    GBA_PACKET_DATA_NEXT = 11,  // a following packet
+    GBA_PACKET_DATA_LAST = 12   // the transfer ended in this packet
+};
+
 struct Packet_80301CD0 {
     u8 checksum, f1, f2;
     u8 code : 4;
