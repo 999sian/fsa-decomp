@@ -2126,102 +2126,106 @@ extern "C" void fn_80264410(char* p) {
 
 extern JGeometry::TVec3<f32> sPlayerLiftHoldOffsets[];
 #pragma opt_propagation off
-extern "C" void Player_UpdateLift(char* p) {
-    s32 iVar6 = 0;
-    U8(p, 0x3fc)++;
-    char* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-    u8 held = isCarriedByPlayer(p);
-    if (held) {
-        if (U8(p, 0x3fc) < 8) {
-            iVar6 = 0;
-            U8(p, 0x3fd) = 0;
-        } else if (U8(p, 0x3fc) < 0x10) {
-            iVar6 = 0;
-            U8(p, 0x3fd) = 1;
-        } else if (U8(p, 0x3fc) < 0x18) {
-            iVar6 = 1;
-            U8(p, 0x3fd) = 2;
+// Player state 17: lifting something overhead. Advances the lift timer (+0x3fc) and picks the
+// animation frame (+0x3fd) and hold-offset phase from it (slower for heavy actors, +0x1a4), then
+// switches to the carry state (0x12) when done; drops back to state 0 if the lifted actor is gone.
+extern "C" void Player_UpdateLift(char* player) {
+    s32 phase = 0;
+    U8(player, 0x3fc)++;
+    char* lifted = ActorPool_GetByHandle(GetActorPool(), S32(player, 0xd68));
+    u8 liftingPlayer = isCarriedByPlayer(player);
+    if (liftingPlayer) {
+        if (U8(player, 0x3fc) < 8) {
+            phase = 0;
+            U8(player, 0x3fd) = 0;
+        } else if (U8(player, 0x3fc) < 0x10) {
+            phase = 0;
+            U8(player, 0x3fd) = 1;
+        } else if (U8(player, 0x3fc) < 0x18) {
+            phase = 1;
+            U8(player, 0x3fd) = 2;
         } else {
-            U8(p, 0x3fd) = 3;
-            iVar6 = 2;
-            Player_RequestState(p, 0x12);
+            U8(player, 0x3fd) = 3;
+            phase = 2;
+            Player_RequestState(player, 0x12);
         }
-    } else if (S32(p, 0xd68) < 0) {
-        iVar6=0;
-        if (U8(p, 0x3fc) >= 0x16) {
-            U8(p, 0x3fd) = 1;
-            Player_RequestState(p, 0);
-        } else if (U8(p, 0x3fc) <= 8) {
-            U8(p, 0x3fd) = 0;
+    } else if (S32(player, 0xd68) < 0) {
+        phase=0;
+        if (U8(player, 0x3fc) >= 0x16) {
+            U8(player, 0x3fd) = 1;
+            Player_RequestState(player, 0);
+        } else if (U8(player, 0x3fc) <= 8) {
+            U8(player, 0x3fd) = 0;
         } else {
-            U8(p, 0x3fd) = 1;
+            U8(player, 0x3fd) = 1;
         }
-    } else if (actor == 0) {
-        Player_RequestState(p, 0);
-        U8(p, 0xd64) = 0;
-        U32(p, 0xd6c) = 0x4e554c4c;
-        S32(p, 0xd68) = -1;
-    } else if (S32(actor, 0x1a4) != 0) {
-        if (U8(p, 0x3fc) <= 8) {
-            iVar6 = 3;
-            U8(p, 0x3fd) = 0;
-        } else if (U8(p, 0x3fc) <= 0x18) {
-            iVar6 = 3;
-            U8(p, 0x3fd) = 1;
-        } else if (U8(p, 0x3fc) <= 0x20) {
-            iVar6 = 3;
-            U8(p, 0x3fd) = 0;
-        } else if (U8(p, 0x3fc) < 0x30) {
-            iVar6 = 3;
-            U8(p, 0x3fd) = 1;
-        } else if (U8(p, 0x3fc) == 0x30) {
-            iVar6 = 0;
-            U8(p, 0x3fd) = 0;
-        } else if (U8(p, 0x3fc) <= 0x38) {
-            iVar6 = 0;
-            U8(p, 0x3fd) = 0;
-        } else if (U8(p, 0x3fc) <= 0x40) {
-            iVar6 = 0;
-            U8(p, 0x3fd) = 1;
-        } else if (U8(p, 0x3fc) <= 0x48) {
-            iVar6 = 1;
-            U8(p, 0x3fd) = 2;
-        } else if (U8(p, 0x3fc) <= 0x50) {
-            iVar6 = 2;
-            U8(p, 0x3fd) = 3;
+    } else if (lifted == 0) {
+        Player_RequestState(player, 0);
+        U8(player, 0xd64) = 0;
+        U32(player, 0xd6c) = 0x4e554c4c; // 'NULL'
+        S32(player, 0xd68) = -1;
+    } else if (S32(lifted, 0x1a4) != 0) {
+        if (U8(player, 0x3fc) <= 8) {
+            phase = 3;
+            U8(player, 0x3fd) = 0;
+        } else if (U8(player, 0x3fc) <= 0x18) {
+            phase = 3;
+            U8(player, 0x3fd) = 1;
+        } else if (U8(player, 0x3fc) <= 0x20) {
+            phase = 3;
+            U8(player, 0x3fd) = 0;
+        } else if (U8(player, 0x3fc) < 0x30) {
+            phase = 3;
+            U8(player, 0x3fd) = 1;
+        } else if (U8(player, 0x3fc) == 0x30) {
+            phase = 0;
+            U8(player, 0x3fd) = 0;
+        } else if (U8(player, 0x3fc) <= 0x38) {
+            phase = 0;
+            U8(player, 0x3fd) = 0;
+        } else if (U8(player, 0x3fc) <= 0x40) {
+            phase = 0;
+            U8(player, 0x3fd) = 1;
+        } else if (U8(player, 0x3fc) <= 0x48) {
+            phase = 1;
+            U8(player, 0x3fd) = 2;
+        } else if (U8(player, 0x3fc) <= 0x50) {
+            phase = 2;
+            U8(player, 0x3fd) = 3;
         } else {
-            U8(p, 0x3fd) = 3;
-            iVar6 = 2;
-            Player_RequestState(p, 0x12);
+            U8(player, 0x3fd) = 3;
+            phase = 2;
+            Player_RequestState(player, 0x12);
         }
     } else {
-        if (U8(p, 0x3fc) < 8) {
-            iVar6 = 0;
-            U8(p, 0x3fd) = 0;
-        } else if (U8(p, 0x3fc) < 0x10) {
-            iVar6 = 0;
-            U8(p, 0x3fd) = 1;
-        } else if (U8(p, 0x3fc) < 0x18) {
-            iVar6 = 1;
-            U8(p, 0x3fd) = 2;
+        if (U8(player, 0x3fc) < 8) {
+            phase = 0;
+            U8(player, 0x3fd) = 0;
+        } else if (U8(player, 0x3fc) < 0x10) {
+            phase = 0;
+            U8(player, 0x3fd) = 1;
+        } else if (U8(player, 0x3fc) < 0x18) {
+            phase = 1;
+            U8(player, 0x3fd) = 2;
         } else {
-            U8(p, 0x3fd) = 3;
-            iVar6 = 2;
-            Player_RequestState(p, 0x12);
+            U8(player, 0x3fd) = 3;
+            phase = 2;
+            Player_RequestState(player, 0x12);
         }
     }
-    if (iVar6 >= 0) {
-        JGeometry::TVec3<f32>* v = &sPlayerLiftHoldOffsets[iVar6 + S32(p, 0x3dc) * 4];
-        f32 x=v->x;
-        f32 y=v->y;
-        F32(p,0x2f4)=x;
-        f32 z=v->z;
-        F32(p,0x2f8)=y;
-        F32(p,0x2fc)=z;
-        VEC(p, 0x2f4) += VEC(p, 0x8);
+    if (phase >= 0) {
+        // one row of 4 phases per facing direction (+0x3dc)
+        JGeometry::TVec3<f32>* offset = &sPlayerLiftHoldOffsets[phase + S32(player, 0x3dc) * 4];
+        f32 x=offset->x;
+        f32 y=offset->y;
+        F32(player,0x2f4)=x;
+        f32 z=offset->z;
+        F32(player,0x2f8)=y;
+        F32(player,0x2fc)=z;
+        VEC(player, 0x2f4) += VEC(player, 0x8);
     }
-    fn_8025EB18(p);
-    fn_80268B3C(p);
+    fn_8025EB18(player);
+    fn_80268B3C(player);
 }
 #pragma opt_propagation reset
 extern "C" void fn_80264768(char* p) {
