@@ -757,7 +757,7 @@ extern "C" void fn_8013DA10(u8* this_) {
 
 extern "C" f32 fn_802F5E9C(void*, const f32*);
 
-extern "C" u8 UpdateEmitterPosition(u8* this_, f32* pos, s32 a, s32 b, u8 flag) {
+extern "C" u8 UpdateEmitterPosition(u8* this_, const f32* pos, s32 a, s32 b, u8 flag) {
     s32 ret = 0;
     if (this_ != 0) {
         if (flag) {
