@@ -84,7 +84,7 @@ extern "C" void fn_804316EC(void*);
 extern void* lbl_8053AEC0;
 extern void* gCollectMenu;
 extern void* lbl_8053AF80;
-extern void* lbl_804B1D58[];
+extern void* sCollectMenuVtbl[];
 extern "C" void fn_80459274(void* a);
 extern "C" void __dl__FPv(void* p);
 extern f32 lbl_80543DF8;
@@ -1591,7 +1591,7 @@ extern "C" void fn_80452350(u8* menu) {
 #pragma auto_inline reset
 extern "C" void* CollectMenu_Destroy(u8* self, s16 deleting) {
     if (self != NULL) {
-        *(void***)(self) = lbl_804B1D58;
+        *(void***)(self) = sCollectMenuVtbl;
         fn_80459274(lbl_8053AF80);
         MenuClearEmitters8044(self);
         if (*(Deletable**)(self + 0x4) != NULL) {
@@ -1668,7 +1668,7 @@ extern "C" void PaneState_Init(void*, void*);
 extern "C" MenuAnm8044* load__20J2DAnmLoaderDataBaseFPCv(const void* p);
 #pragma opt_loop_invariants off
 extern "C" u8* CollectMenu_Create(u8* self) {
-    *(void**)self = lbl_804B1D58;
+    *(void**)self = sCollectMenuVtbl;
     __construct_array(self + 0x144, __ct__Q28JUtility6TColorFv, 0, 4, 2);
     __construct_array(self + 0x14c, __ct__Q28JUtility6TColorFv, 0, 4, 2);
     __construct_array(self + 0x154, __ct__Q28JUtility6TColorFv, 0, 4, 2);
