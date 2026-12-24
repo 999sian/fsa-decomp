@@ -2296,13 +2296,13 @@ extern "C" void fn_802636D4(char* p) {
             }
         }
     }
-    const JGeometry::TVec3<f32>& pos = lbl_8046B400[U8(p, 0x3fd) + S32(p, 0x3dc) * 3];
-    f32 x = pos.x;
-    f32 y = pos.y;
-    VEC(p, 0x2f4).x = x;
-    f32 z = pos.z;
-    VEC(p, 0x2f4).y = y;
-    VEC(p, 0x2f4).z = z;
+    const f32* src = &lbl_8046B400[U8(p, 0x3fd) + S32(p, 0x3dc) * 3].x;
+    f32 x = *src++;
+    f32 y = *src++;
+    F32(p, 0x2f4) = x;
+    f32 z = *src;
+    F32(p, 0x2f8) = y;
+    F32(p, 0x2fc) = z;
     VEC(p, 0x2f4).add(VEC(p, 8));
     fn_8025EB18(p);
     fn_80268B3C(p);
