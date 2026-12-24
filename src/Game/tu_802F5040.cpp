@@ -3059,10 +3059,6 @@ extern "C" void fn_802FF3B0(u8* this_) {
     }
 }
 
-struct Rect802FF3F0 { s32 v[4]; };
-static inline void setScreenRect802FF3F0(Rect802FF3F0 r) {
-    *(Rect802FF3F0*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = r;
-}
 extern "C" void fn_802FF3F0(u8* this_) {
     struct R { s32 v[4]; };
     s32 i;
