@@ -25,6 +25,14 @@ struct BogfCaughtPlayer {
     /* 0x14 */ s32 mSpinTick;
 };
 
+// What the vortex does to one bomb.
+struct BogfCaughtBomb {
+    /* 0x00 */ s32 mActorId;
+    /* 0x04 */ u8 mCaught;
+    /* 0x05 */ u8 mThrown;
+    /* 0x08 */ JGeometry::TVec3<f32> mVelocity;
+};
+
 // The boss 'BOGF', as far as its vortex is concerned.
 struct Bogf {
     /* 0x000 */ u8 pad000[0x4];
