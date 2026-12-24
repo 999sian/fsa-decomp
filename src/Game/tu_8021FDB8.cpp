@@ -13,11 +13,16 @@ extern "C" bool fn_801E1D9C(void* this_);
 
 // NonMatching: retail schedules "lwz r31, 0x2bc(r3)" before the r30 save.
 #pragma opt_propagation off
-extern "C" void fn_8021FDB8(Vec3f* obj) {
-    u8* this_ = (u8*)obj;
-    s32 handle = *(s32*)(this_ + 0x2bc);
-    u8* child;
-    if (handle >= 0 && (child = ActorPool_GetByHandle(GetActorPool(), handle)) != NULL) {
+extern "C" void fn_8021FDB8(const u8* self) {
+    u8* this_ = (u8*)self;
+    s32 handle = *(s32*)(self + 0x2bc);
+    if (handle < 0) {
+        return;
+    }
+    u8* child = ActorPool_GetByHandle(GetActorPool(), handle);
+    if (child == NULL) {
+        return;
+    }
     f32 dz = 0.0f;
     switch (*(u32*)(this_ + 0x280)) {
     case 0:
@@ -30,8 +35,8 @@ extern "C" void fn_8021FDB8(Vec3f* obj) {
         dz = -1.0f;
         break;
     }
-    f32 z = *(f32*)(this_ + 0x14) + dz;
     Vec3f pos;
+    f32 z = *(f32*)(this_ + 0x14) + dz;
     pos.y = *(f32*)(this_ + 0x10);
     pos.x = *(f32*)(this_ + 0xc);
     pos.z = z;
@@ -82,7 +87,6 @@ extern "C" void fn_8021FDB8(Vec3f* obj) {
         break;
     }
     *(Vec3f*)(child + 0xc) = pos;
-    }
 }
 #pragma opt_propagation reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
