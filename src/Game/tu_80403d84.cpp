@@ -1414,33 +1414,6 @@ u8 fn_804149C0(void) {
 
 }
 
-#ifndef TU80403_STATE_TABLES_DEFINED
-// The state handlers are member functions of the menu object in the original: tables of
-// member-function pointers, which MWCC initializes by copying from a .data image in __sinit.
-// TODO: the handlers are still written as extern "C" free functions above; once they become
-// these members (and their symbols are renamed), the table relocations will match too.
-struct StateMenu {
-	void fn_8040F3AC(); void fn_8040F35C(); void fn_8040F288(); void fn_8040F16C();
-	void fn_8040ED20(); void fn_8040E838(); void fn_8040E720(); void fn_8040E700();
-	void fn_8040E3A0(); void fn_8040E298(); void fn_8040E278(); void fn_8040D3D0();
-	void fn_8040CE90(); void fn_8040C950(); void fn_8040BC1C(); void fn_80409FDC();
-	void fn_8040B93C(); void StateMenu_AnimateUnlock(); void fn_8040B388(); void fn_804096E8();
-	void fn_80409450(); void fn_80409330();
-	void fn_80403F50(); void fn_80403EAC(); void fn_80403E24(); void fn_80403D84();
-};
-typedef void (StateMenu::*StateMenuFn)();
-static StateMenuFn sStateFns[22] = {
-	&StateMenu::fn_8040F3AC, &StateMenu::fn_8040F35C, &StateMenu::fn_8040F288, &StateMenu::fn_8040F16C,
-	&StateMenu::fn_8040ED20, &StateMenu::fn_8040E838, &StateMenu::fn_8040E720, &StateMenu::fn_8040E700,
-	&StateMenu::fn_8040E3A0, &StateMenu::fn_8040E298, &StateMenu::fn_8040E278, &StateMenu::fn_8040D3D0,
-	&StateMenu::fn_8040CE90, &StateMenu::fn_8040C950, &StateMenu::fn_8040BC1C, &StateMenu::fn_80409FDC,
-	&StateMenu::fn_8040B93C, &StateMenu::StateMenu_AnimateUnlock, &StateMenu::fn_8040B388, &StateMenu::fn_804096E8,
-	&StateMenu::fn_80409450, &StateMenu::fn_80409330,
-};
-static StateMenuFn sIntroFns[4] = {
-	&StateMenu::fn_80403F50, &StateMenu::fn_80403EAC, &StateMenu::fn_80403E24, &StateMenu::fn_80403D84,
-};
-#endif
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/ItemBase.h"
