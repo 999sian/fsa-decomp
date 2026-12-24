@@ -60,13 +60,12 @@ struct BgmnActorList {
     char* getActor(s32 i) { return mActors[i]; }
 };
 
-static inline void bgmnSetArea(char* p, u32 v) {
-    f32 w = lbl_80541228 * (f32)(s32)(((v >> 22) & 0x1f) + 1);
-    f32 h = lbl_80541228 * (f32)(s32)(((v >> 17) & 0x1f) + 1);
-    *(f32*)(p + 0x60) = -w;
-    *(f32*)(p + 0x64) = -h;
-    *(f32*)(p + 0x68) = w;
-    *(f32*)(p + 0x6c) = h;
+static inline s32 bgmnRoom(char* o) {
+    return *(s32*)(o + 4);
+}
+
+static inline u32 bgmnParam(char* o) {
+    return *(u32*)(o + 0x90);
 }
 
 static inline f32 bgmnSize(u32 v, s32 shift) {
