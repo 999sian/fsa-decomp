@@ -808,6 +808,7 @@ extern "C" void* lbl_8053AAF8;
 // written yet.
 extern const u8 scrollTables802F[0x1620] = {1};   // 0x0000 PLACEHOLDER
 // Sprites: the texture map by palette parity and priority, the TLUT by palette, the size in tiles by shape and size.
+// TODO: these values are worked out from how they are used, not checked against the original's bytes.
 extern const u32 spriteTexMaps802F[8] = {         // 0x1620
     0, 1, 2, 3, 4, 5, 6, 7,
 };
