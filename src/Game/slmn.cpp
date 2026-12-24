@@ -299,7 +299,7 @@ static inline u8 slmnCheck(char* this_, u8 go) {
 // changing), then spawns its four parts and goes to state 1; state 2 waits until its timer
 // (+0x24C) reaches the random delay (+0x250), then gathers the parts (4) once it has moved at
 // least 5 steps and hasn't gathered yet, else moves them (3).
-extern "C" void fn_80207F14(char* this_) {
+extern "C" void Slmn_Update(char* this_) {
     fn_80207A60(this_);
     switch (*(s32*)(this_ + 0x248)) {
     case 1:
