@@ -49,7 +49,7 @@ extern "C" u8 fn_802D7544(void* mgr, void* arg);
 extern "C" void fn_8029D8F0(void* mgr, const Vec3f& pos, s32 room, s32 n, s32 flag);
 extern "C" void* lbl_8053AC98;
 #pragma opt_lifetimes off
-extern "C" void fn_802B6A70(Actor* p) {
+extern "C" void WoodBlock_Break(Actor* p) {
     s32 i;
     s32 c = **(char**)((char*)p + 0x248);
 
