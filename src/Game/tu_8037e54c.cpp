@@ -2921,6 +2921,14 @@ static inline u8 showMessageAt(s32 p, s32 a, u32 id, s32 p3, const JGeometry::TV
     return fn_8038A42C((s32)lbl_8053AD78, p, a, id, p3, &v, flags);
 }
 
+static inline u32 linkedMessageId(s32 p, u32 id) {
+    s32 q = resolvePlayer(p);
+    Inf1* inf = &lbl_8053AD78->p8->inf;
+    char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 5) id = *(s32*)(e + 5);
+    return fn_80383EB0(q, id);
+}
+
 static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     s32 q = resolvePlayer(a);
     s32 f4 = flags & 4;
@@ -2937,6 +2945,7 @@ static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
 #pragma opt_lifetimes on
 extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec3<f32>* pos, u16 flags) {
     f32 out[3];
+    u16 flags16 = flags;
     s32 p = resolvePlayer(a);
     if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) return 0;
     id = fn_80383EB0(p, id);
@@ -2961,7 +2970,6 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
         if (canShowMessage(p)) return showMessageAt(p,a,id,p3,pos,flags);
         return fn_8038A984((s32)lbl_8053AD78,p,a,id,p3,flags);
     } else {
-        u16 flags16=flags;
         if(isPartyMessage(p,id)) {
             if(fn_80389964((s32)lbl_8053AD78,p,id,flags)) {
                 if(showMessageAt(p,a,id,p3,pos,flags)) {
