@@ -255,8 +255,9 @@ extern "C" void fn_80102398(char* p) {
             ((Actor*)p)->v10(255,1);
             *(s32*)(p + 0x230)=7; *(s32*)(p + 0x244)=0; fn_80230534(0);
             deltaBase = diffs;
-            for (iB=iC=0,delta=deltaBase,scoreActor=p,best=-10000;iC<4;iC++,delta++,scoreActor+=4) {
-                *delta=iB;
+            best=-10000;
+            for (iC=0,delta=deltaBase,scoreActor=p;iC<4;iC++,delta++,scoreActor+=4) {
+                *delta=0;
                 if (!IsPlayerLinked(iC)) {
                     *delta=fn_80236100(iC)-*(s32*)(scoreActor+0x274);
                     if (*delta>best) best=*delta;
