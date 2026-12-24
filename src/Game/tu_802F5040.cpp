@@ -361,10 +361,11 @@ extern "C" void fn_802F53F4(u8* this_, s32 idx, u8* data) {
             }
             if (h->mode & 1) {
                 for (s32 i = 0; i < 4; i++) {
-                    u8 a = (h->b6 >> (i * 2)) & 3;
+                    u8 a = h->b6;
+                    a = (a >> (i * 2)) & 3;
                     u8 b = (h->hi >> i) & 1;
                     u8 c = (h->lo >> i) & 1;
-                    (lbl_80506DA8 + ((s32)n << 2))[i] = a;
+                    (lbl_80506DA8 + ((s32)n << 2))[i] = (u8)a;
                     (lbl_80506DB8 + ((s32)n << 2))[i] = b;
                     (lbl_80506DC8 + ((s32)n << 2))[i] = c;
                     *(s32*)(lbl_80506DD8 + ((s32)n << 2)) = fn_8022EA0C(n);
@@ -3067,12 +3068,13 @@ extern "C" void fn_802FF3F0(u8* this_) {
     if (this_[0x248] != 0 && *(u32*)(this_ + 0x254) != 0) {
         *(R*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = *(R*)(this_ + 0x24c);
     } else {
-        u8* video = *(u8**)((u8*)sManager__8JUTVideo + 4);
+        struct RO { u8 pad[4]; u16 w; u16 h; };
+        struct VM { u8 pad[4]; RO* ro; };
         R rect;
         rect.v[0] = 0;
         rect.v[1] = 0;
-        rect.v[2] = *(u16*)(video + 4);
-        rect.v[3] = *(u16*)(video + 6);
+        rect.v[2] = ((VM*)sManager__8JUTVideo)->ro->w;
+        rect.v[3] = ((VM*)sManager__8JUTVideo)->ro->h;
         *(R*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = rect;
     }
     fn_802FC80C(this_);
