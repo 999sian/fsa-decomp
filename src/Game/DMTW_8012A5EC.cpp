@@ -843,6 +843,21 @@ extern "C" void fn_8037AE00(s32);
 extern "C" s32 fn_80458F9C(s32 mgr, s32 handle);
 extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 
+static inline s32 dmtwStopBgm() {
+    if (*(u32*)(gSoundMgr + 0x58) == 0x100001c) {
+        return 0x3c;
+    }
+    fn_80458F9C(gSoundMgr, 0x3c);
+    return 0x3c;
+}
+
+static inline s32 dmtwFadeBgm(s32 time) {
+    if (*(u32*)(gSoundMgr + 0x58) != 0x100001c) {
+        fn_80458F9C(gSoundMgr, time);
+    }
+    return time;
+}
+
 static inline void clearDmtwEffects(char* p) {
     *(u8*)(p + 0x404) = 0;
     for (s32 i = 0; i < 4; i++) {
