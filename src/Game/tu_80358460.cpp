@@ -319,6 +319,10 @@ extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
 extern "C" const f32 lbl_80542888;
+// The arrow player `i` last shot, while it's in flight.
+static inline Actor* shotArrow(u8* self, s32 i) {
+    return *(Actor**)(self + 0x25c + i * 4);
+}
 static inline bool isActorLanding(Actor* actor) {
     if (((JGeometry::TVec3f*)&actor->field_3C)->isZero()) {
         return false;
@@ -385,9 +389,11 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     Vec8035A860 cv;
     f32 box[4];
     f32 v8[2];
+    s16 old;
+    s32 i;
+    s32 j;
     f32 d;
     f32 py;
-    s32 k;
     s8 r;
 
     if (*(s32*)(self + 0x250) > 0) {
@@ -409,7 +415,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         }
     }
     *(f32*)(self + 0x240) = lbl_8054286C;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         self[0x246 + i] = 0;
         self[0x24a + i] = 0;
         if (!fn_8023F264(i)) continue;
@@ -446,7 +452,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         } else if (h->field_11C == 0) {
             *(Actor**)(self + 0x25c + i * 4) = 0;
         } else if (*(s16*)(self + 0x230) == 0) {
-            if (((JGeometry::TVec3f*)&h->field_3C)->isZero() == false && h->field_0C.z + h->field_3C.z < lbl_80542878) {
+            if (isActorLanding(h)) {
                 dv1 = *(JGeometry::TVec3f*)&h->field_0C;
                 dv1 -= *(JGeometry::TVec3f*)(self + 0xc);
                 f32 x0 = *(f32*)(self + 0x60);
@@ -471,10 +477,10 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         }
     }
     if (*(s32*)(self + 0x250) == -1) {
-        for (s32 i = 0; i < 4; i++) {
-            if ((s8)self[0x246 + i] != 0) {
-                for (s32 j = 0; j < 4; j++) {
-                    if ((s8)self[0x246 + j] == 0) {
+        for (s32 a = 0; a < 4; a++) {
+            if ((s8)self[0x246 + a] != 0) {
+                for (s32 b = 0; b < 4; b++) {
+                    if ((s8)self[0x246 + b] == 0) {
                         *(s32*)(self + 0x250) = 6;
                         break;
                     }
@@ -486,24 +492,24 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         lbl_8054286C != *(f32*)(self + 0x240)) {
         fn_801F0D20(self, 3);
     }
-    applyRotationCounter803597EC(self, k);
-    for (s32 a = 0; a < 4; a++) {
-        if ((s8)self[0x24a + a] != 0) {
-            for (s32 b = 0; b < 4; b++) {
+    applyRotationCounter803597EC(self, i);
+    for (j = 0; j < 4; j++) {
+        if ((s8)self[0x24a + j] != 0) {
+            for (i = 0; i < 4; i++) {
                 u8 t;
-                if (!IsPlayerLinked((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
-                    areOpposed(self[0x24a + a], t)) {
+                if (!IsPlayerLinked((void*)i) && (s8)self[0x24a + i] == 0 && (s8)(t = self[0x246 + i]) != 0 &&
+                    areOpposed(self[0x24a + j], t)) {
                     cv.x = lbl_8054286C;
                     cv.y = lbl_8054286C;
                     cv.z = lbl_80542898;
-                    fn_802314D8(b, (f32*)&cv);
+                    fn_802314D8(i, (f32*)&cv);
                 }
             }
         }
     }
     fn_8035AA54(self);
-    s16 old = *(s16*)(self + 0x230);
-    if (!canPanelTurn(self, old)) {
+    old = *(s16*)(self + 0x230);
+    if (!canPanelTurn(self, old, i, j)) {
         *(s16*)(self + 0x238) = 0;
     }
     *(s16*)(self + 0x230) += *(s16*)(self + 0x238);
