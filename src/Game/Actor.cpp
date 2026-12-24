@@ -3053,7 +3053,7 @@ extern "C" void fn_801F02BC(const Actor* actor, char* spriteKey, void* frame, co
  * rand calls right-to-left while still colouring the FPRs as retail does. */
 extern "C" void fn_802F601C(void* handle, f32* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" void fn_801F6884();
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void fn_80458F9C(void* a, u32 b);
 
@@ -3108,7 +3108,7 @@ extern "C" u32 v09__5ActorFv(Actor* actor, f32 offsetX, f32 offsetY, f32 spread)
             pos.y = actor->mPos.y;
             pos.z = actor->mPos.z;
             s32 dropParam = (i < 1) ? 7 : 4;
-            s32 handle = fn_801F8544(GetActorPool(), 'RUPY', actor->mRoom, (f32*)&pos, dropParam);
+            s32 handle = Actor_Spawn(GetActorPool(), 'RUPY', actor->mRoom, (f32*)&pos, dropParam);
             if (handle >= 0) {
                 Actor* drop = (Actor*)ActorPool_GetByHandle(GetActorPool(), handle);
                 if (actor->mActorId == 'FGAN') {

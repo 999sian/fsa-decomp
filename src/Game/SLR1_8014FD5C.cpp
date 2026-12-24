@@ -12,7 +12,7 @@ class Actor;
 
 extern "C" {
 void* GetActorPool();
-s32 fn_801F8544(void* pool, u32 type, u32 owner, const Vec* position, u32 parameter);
+s32 Actor_Spawn(void* pool, u32 type, u32 owner, const Vec* position, u32 parameter);
 s32 fn_801F7818(void* pool, u32 type, s32 owner, Actor** output, s32 excludedID);
 s32 Actor_CreateByID(void* pool, u32 type, u32 owner, const Vec* position,
                      u32 parameter, s32 arg6, s32 arg7);
@@ -475,10 +475,10 @@ extern "C" Actor* fn_801537A0(Actor* actor, s16 del)
             s32 mode = *(s32*)((u8*)actor + 0x288);
             if (mode == 1 || mode == 3) {
                 if (mode == 1) {
-                    fn_801F8544(GetActorPool(), 0x52555059, *(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x30004);
+                    Actor_Spawn(GetActorPool(), 0x52555059, *(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x30004);
                     SpawnParticleEffect(*(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x3D9, 0, 1, 0, 0, 1, lbl_8053D25C);
                 } else {
-                    fn_801F8544(GetActorPool(), 0x52555059, *(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x30008);
+                    Actor_Spawn(GetActorPool(), 0x52555059, *(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x30008);
                     SpawnParticleEffect(*(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x3D9, 0, 1, 0, 0, 1, lbl_8053D268);
                 }
             }
@@ -862,7 +862,7 @@ lab_1449c:
 
 extern "C" s32 fn_80154248(u32 type, u32 owner, const Vec* position, u32 parameter)
 {
-    return fn_801F8544(GetActorPool(), type, owner, position, parameter);
+    return Actor_Spawn(GetActorPool(), type, owner, position, parameter);
 }
 
 extern "C" s32 fn_801542AC(u32 type, s32 owner, Actor** output, s32 excludedID)

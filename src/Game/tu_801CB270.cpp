@@ -10,7 +10,7 @@ extern "C" u32 fn_80226998(void* p, s32 layer);
 extern "C" s32 fn_80138A30(void* p);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" void* GetActorPool(void);
-extern "C" void fn_801F8544(void* mgr, u32 tag, u32 a, u32 b, u32 flags);
+extern "C" void Actor_Spawn(void* mgr, u32 tag, u32 a, u32 b, u32 flags);
 extern u8* lbl_8053AAF8;
 extern const f32 lbl_8053EF60;
 extern const f64 lbl_8053EF68;
@@ -34,7 +34,7 @@ extern "C" void C_VECReflect(const JGeometry::TVec3f* src, const JGeometry::TVec
 extern "C" void fn_801CB434(u32 a, u32 b, u8 flag) {
     s32 kind = 4;
     kind += (flag != 0);
-    fn_801F8544(GetActorPool(), 'RUPY', a, b, kind | 0x261e00);
+    Actor_Spawn(GetActorPool(), 'RUPY', a, b, kind | 0x261e00);
 }
 
 extern "C" void fn_801CB7A0(u8* obj) {

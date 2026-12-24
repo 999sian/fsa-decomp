@@ -36,7 +36,7 @@ struct Tu80343Vec3 {
 extern "C" char __vt__4BEEE[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 extern "C" void v07__5ActorFv(void* this_);
 extern "C" Actor* fn_80343A70(Actor* p, s16 n) {
     if (p) {
@@ -55,7 +55,7 @@ extern "C" void fn_80343AD0(char* this_) {
     } else if (t == 2) {
         n = 1;
     }
-    fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, n | 0x261e00);
+    Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, n | 0x261e00);
     v07__5ActorFv(this_);
 }
 

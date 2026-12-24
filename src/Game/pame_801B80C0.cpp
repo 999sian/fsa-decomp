@@ -134,7 +134,7 @@ extern "C" void fn_801B8C08(u8* this_) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F8544(void* base, u32 fourCC, u32 owner, void* posPtr, s32 flag);
+extern "C" s32 Actor_Spawn(void* base, u32 fourCC, u32 owner, void* posPtr, s32 flag);
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void v07__5ActorFv(void* this_);
 extern "C" void fn_801F31C4(void* this_, void* out);
@@ -145,7 +145,7 @@ extern "C" void fn_80236074(s32 player, s32 amount, s32 c);
 static inline void pameDropRupees(u8* this_) {
     s32 id;
     for (s32 i = 0; i < 2; i++) {
-        id = fn_801F8544(GetActorPool(), 'RUPY', *(u32*)(this_ + 4), this_ + 0xc, 2);
+        id = Actor_Spawn(GetActorPool(), 'RUPY', *(u32*)(this_ + 4), this_ + 0xc, 2);
         if (id >= 0) {
             u8* r = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
             if (r != 0) {

@@ -393,7 +393,7 @@ extern "C" u8* ActorPool_GetByHandle(void*,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
-extern "C" s32 fn_801F8544(void*,u32,s32,void*,s32);
+extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void fn_8030C210(void*,void*);
@@ -520,7 +520,7 @@ case 5:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xab, 1, 0, 0, 0, 1, l
 case 6:case 9:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x99, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x9a, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30003, 0);break;
 case 7:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x78, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x79, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30018, 0);break;
 }
-if(*(s32*)(self + 0x254)==1){s32 idx=fn_801F8544(GetActorPool(),0x52555059,*(s32*)(self + 0x4),self+0xc,4);if(idx>=0){
+if(*(s32*)(self + 0x254)==1){s32 idx=Actor_Spawn(GetActorPool(),0x52555059,*(s32*)(self + 0x4),self+0xc,4);if(idx>=0){
 u8* obj=ActorPool_GetByHandle(GetActorPool(),idx);
 if(obj){JGeometry::TVec3f vel(lbl_805420E8,lbl_805420E8,lbl_8054212C);*(JGeometry::TVec3f*)(obj+0x3c)=vel;}
 }}

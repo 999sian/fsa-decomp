@@ -301,7 +301,7 @@ extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022DCD8(s32);
 extern "C" s32 fn_801A4F5C(s32, f32*, f32*);
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" u8* lbl_8053AB10;
 extern "C" void* gSoundMgr;
 extern "C" s32 lbl_8049F678[];
@@ -761,7 +761,7 @@ extern "C" void fn_8014821C(char* this_) {
             if (lbl_8053AB30 != 0 && kind == 4) {
                 kind = 3;
             }
-            fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), &obj->joints[idx].x, kind);
+            Actor_Spawn(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), &obj->joints[idx].x, kind);
         }
         obj->joints[*(s32*)(this_ + 0x260)] = *(Vec*)(this_ + 0xc);
         break;

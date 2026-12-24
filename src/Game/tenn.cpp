@@ -530,7 +530,7 @@ void fn_80230C6C(s32);
 void fn_8038938C(s32, s32);
 u8 fn_80384C58(s32, s32);
 void fn_801F6884(void*);
-s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
+s32 Actor_Spawn(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 }
 extern void* lbl_8053AD30;
 extern void* gSoundMgr;
@@ -1125,7 +1125,7 @@ extern "C" void fn_801A17B8(void* this_) {
             id = (s32)(lbl_8053E590 * tennRandom());
             if (i >= lbl_804A2BD0[id]) {
                 i -= lbl_804A2BD0[id];
-                rupy = fn_801F8544(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), id | 0x220000);
+                rupy = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), id | 0x220000);
                 if (rupy >= 0) {
                     char* o = (char*)ActorPool_GetByHandle(GetActorPool(), rupy);
                     if (o != 0) {

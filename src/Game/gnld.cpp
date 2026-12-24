@@ -197,7 +197,7 @@ struct GnldRandom {
 
 extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void*,s32);
-extern "C" s32 fn_801F8544(void*,u32,s32,void*,u32);
+extern "C" s32 Actor_Spawn(void*,u32,s32,void*,u32);
 extern "C" void fn_8032A4FC(s32,s32,u8);
 extern "C" void* fn_802D6A9C();
 extern "C" void PlayMenuSound(void*,s32,s32);
@@ -257,7 +257,7 @@ extern "C" void fn_80329640(u8* this_) {
      s32 cost=costs[kind];
      if(*(s32*)(p+0x238)<cost)continue;
      *(s32*)(p+0x238)-=cost;
-     id=fn_801F8544(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,kind);
+     id=Actor_Spawn(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,kind);
      if(id<0)continue;
      obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
      if(!obj)continue;
@@ -362,7 +362,7 @@ extern "C" void fn_80329640(u8* this_) {
    break;
  case 5:
    (*(s32*)(p+0x238))%=12;
-   id=fn_801F8544(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,(*(s32*)(p+0x238)));
+   id=Actor_Spawn(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,(*(s32*)(p+0x238)));
    if(id>=0){
      obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
      if(obj){
@@ -376,7 +376,7 @@ extern "C" void fn_80329640(u8* this_) {
 
 extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" s32 fn_801F8544(void* mgr, u32 type, s32 room, void* pos, u32 param);
+extern "C" s32 Actor_Spawn(void* mgr, u32 type, s32 room, void* pos, u32 param);
 extern const f32 lbl_80541D20;
 extern const f32 lbl_80541D3C;
 extern const f32 lbl_80541D44;
@@ -498,7 +498,7 @@ extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
         pos.z = lbl_80541D10;
         pos.x += lbl_80541D14;
         pos.y += lbl_80541D44;
-        id = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(a + 0x4), &pos, (u32)(lbl_80541D68 * r));
+        id = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(a + 0x4), &pos, (u32)(lbl_80541D68 * r));
         if (id >= 0) {
             b = ActorPool_GetByHandle(GetActorPool(), id);
             if (b != 0) {

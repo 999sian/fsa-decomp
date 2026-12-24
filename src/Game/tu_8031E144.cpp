@@ -130,7 +130,7 @@ extern "C" s32 fn_8023AB94(void* box, s32 room, void* pos);
 extern "C" s32 fn_801F26CC(Actor* a, const char* name);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D8050(void* mgr, u32 kind, u32 a, u32 b);
@@ -175,7 +175,7 @@ extern "C" void fn_8031E640(Actor* actor) {
             } else {
                 rupeeVariant = spawnVariant + 4;
             }
-            s32 rupeeHandle = fn_801F8544(GetActorPool(), 'RUPY', *(u32*)(actorBytes + 4), (f32*)(actorBytes + 0xc), rupeeVariant);
+            s32 rupeeHandle = Actor_Spawn(GetActorPool(), 'RUPY', *(u32*)(actorBytes + 4), (f32*)(actorBytes + 0xc), rupeeVariant);
             s32 breakFlag = sprite->mBreakFlag;
             if (breakFlag > 0) {
                 fn_802D8050(fn_802D6A9C(), breakFlag, 1, 0xff);

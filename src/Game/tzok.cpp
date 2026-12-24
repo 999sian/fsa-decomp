@@ -17,7 +17,7 @@ extern "C" u8 lbl_8053EFC0;
 extern "C" u32 RandomInt(s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
-extern "C" s32 fn_801F8544(void* reg, u32 id, s32 room, void* pos, s32 kind);
+extern "C" s32 Actor_Spawn(void* reg, u32 id, s32 room, void* pos, s32 kind);
 extern "C" s16 fn_801F6874(void* a);
 extern "C" void* fn_80204638(void);
 extern "C" u8 fn_802D7F40(void* record, s32 roomIdx);
@@ -541,7 +541,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     u32 replace;
     if (flag) fn_801F11B4();
     else switch (*(s32*)(p+0x248)) { case 1:case 2:
-        if ((*(u8 (**)(u8*,s32,void*))(*(u8**)p+0x4c))(p,*(s32*)(p+4),p+0xc)) {
+        if (((TzokActorV*)p)->checkLanding(*(s32*)(p+4),p+0xc)) {
             *(f32*)(p+0xc)=*(f32*)(p+0x18);
             *(f32*)(p+0x10)=*(f32*)(p+0x1c);
             fn_80205E0C(p,0);
@@ -631,18 +631,19 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
                 JGeometry::TVec3f v;
                 JGeometry::TVec3f pos;
                 s32 kind;
-                for(s32 i=11;i>=0;i--) {
+                s32 i;
+                for(i=11;i>=0;i--) {
                     if(*(u32*)(p+0x344)>=lbl_8046A288[i*2+1]) {
                         kind=lbl_8046A288[i*2];
                         *(u32*)(p+0x344)-=lbl_8046A288[i*2+1];break;
                     }
                 }
                 pos.set(*(f32*)(p+0xc),*(f32*)(p+0x10),24.0f+*(f32*)(p+0x14));
-                s32 id=fn_801F8544(GetActorPool(),0x52555059,*(s32*)(p+4),&pos,kind);
+                s32 id=Actor_Spawn(GetActorPool(),0x52555059,*(s32*)(p+4),&pos,kind);
                 if(id>=0) {
                     obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
                     if(obj) {
-                        f32 two=2.0f; f32 scale=1.2f; f32 one=1.0f; f32 six=6.0f; f32 three=3.0f;
+                        f32 one=1.0f; f32 two=2.0f; f32 scale=1.2f; f32 six=6.0f; f32 three=3.0f;
                         v.set(scale*(two*tzokRand01()-one),scale*(two*tzokRand01()-one),three*tzokRand01()+six);
                         *(JGeometry::TVec3f*)(obj+0x3c)=v;
                     }
@@ -959,7 +960,7 @@ extern "C" void fn_80206168(char* p) {
                 kind = 0;
                 n -= 1;
             }
-            s32 r = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(p + 4), p + 0xc, kind);
+            s32 r = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 4), p + 0xc, kind);
             if (r < 0) {
                 continue;
             }

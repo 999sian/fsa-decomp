@@ -10,7 +10,7 @@ extern "C" u8 fn_8023AAF8(s32,void*,s32,void*);
 extern "C" u8 fn_8023A5B8(s32);
 extern "C" u8 fn_8023A51C(s32);
 extern "C" JGeometry::TVec3f* fn_8023A478(s32);
-extern "C" s32 fn_801F8544(void*,u32,s32,void*,s32);
+extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" void SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" char* lbl_8053AAF8;
@@ -125,7 +125,7 @@ extern "C" void fn_802B8FE0(Actor* self) {
                                 if (kind<5 || kind==8) {
                                     s32 value=3;
                                     if (kind<5) value=kind+3;
-                                    id=fn_801F8544(GetActorPool(),'RUPY',*(s32*)(p+4),&spawn,value);
+                                    id=Actor_Spawn(GetActorPool(),'RUPY',*(s32*)(p+4),&spawn,value);
                                 } else if (kind==5 || kind==6) {
                                     id=Actor_CreateByID(GetActorPool(),'KEY0',*(s32*)(p+4),&spawn,((kind-5)*6)|0x300,-1,-1);
                                 } else {

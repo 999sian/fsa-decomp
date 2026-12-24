@@ -717,12 +717,12 @@ struct BogfRupy {
 };
 
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 
 extern "C" void fn_801D63D0(u8* this_) {
     for (s32 i = 0; i < 5; i++) {
-        s32 id = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(this_ + 0x4), this_ + 0xc, 2);
+        s32 id = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(this_ + 0x4), this_ + 0xc, 2);
         if (id >= 0) {
             BogfRupy* rupy = (BogfRupy*)ActorPool_GetByHandle(GetActorPool(), id);
             if (rupy != NULL) {

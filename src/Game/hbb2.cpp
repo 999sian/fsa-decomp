@@ -182,7 +182,7 @@ extern "C" s32 fn_8022CAF8(s32 player);
 extern "C" u8 fn_801F2FAC(void* self);
 extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
 extern "C" void* GetActorPool(void);
-extern "C" void fn_801F8544(void* mgr, u32 tag, s32 room, Hbb2Vec* pos, s32 flags);
+extern "C" void Actor_Spawn(void* mgr, u32 tag, s32 room, Hbb2Vec* pos, s32 flags);
 extern void* lbl_8053AAF8;
 
 struct Hbb2VT2 {
@@ -324,7 +324,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
     case 2:
         if (this_->mTrailAlpha < 1.0f) {
             for (i = 0; i < 40; i++) {
-                fn_801F8544(GetActorPool(), 'RUPY', this_->mRoomId, &h->trail[i], 0);
+                Actor_Spawn(GetActorPool(), 'RUPY', this_->mRoomId, &h->trail[i], 0);
             }
             ((Hbb2VT2*)this_)->kill();
         }

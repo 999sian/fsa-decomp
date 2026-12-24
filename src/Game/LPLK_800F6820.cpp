@@ -112,7 +112,7 @@ extern const f32 lbl_8053BF38;
 extern const u16 lbl_80539E70[4];
 extern "C" void fn_801CD150(void* src, void* dst);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F8544(void* base, u32 fourCC, s32 room, void* pos, s32 kind);
+extern "C" s32 Actor_Spawn(void* base, u32 fourCC, s32 room, void* pos, s32 kind);
 extern "C" char* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void v07__5ActorFv(void* this_);
@@ -209,7 +209,7 @@ extern "C" void fn_800F6820(char* this_) {
                 *(s32*)(this_ + 0x244) -= 20;
             }
         }
-        s32 id = fn_801F8544(GetActorPool(), 'RUPY', room, &pos, kind);
+        s32 id = Actor_Spawn(GetActorPool(), 'RUPY', room, &pos, kind);
         if (id >= 0) {
             char* a = ActorPool_GetByHandle(GetActorPool(), id);
             if (a != 0) {

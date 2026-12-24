@@ -133,7 +133,7 @@ extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F6758(void*, f32, s32);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* fn_8022C5EC(s32 i, s32 a);
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void fn_802362C4(s32 i, s32 n);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_80230188(s32 i);
@@ -665,7 +665,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                 vel.z = lbl_8053D20C;
                 for (; i < 8; i++) {
                     if (self->mGrabId >= 0 && fn_80236228(self->mGrabId) >= sRupeeValues[n]) {
-                        id = fn_801F8544(GetActorPool(), 'RUPY', self->mRoom, &pos, n);
+                        id = Actor_Spawn(GetActorPool(), 'RUPY', self->mRoom, &pos, n);
                         if (id >= 0) {
                             u8* rupee = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
                             if (rupee != 0) {

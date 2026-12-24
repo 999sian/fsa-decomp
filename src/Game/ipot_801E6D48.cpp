@@ -184,7 +184,7 @@ extern "C" void fn_801F3128(void* this_, JGeometry::TVec2<f32>* out);
 extern "C" u16 fn_80226998(JGeometry::TVec2<f32>* pos, s32 room);
 extern "C" u8 fn_801EE3C0(u16 tile);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
-extern "C" s32 fn_801F8544(void* mgr, u32 id, s32 owner, void* pos, u32 param);
+extern "C" s32 Actor_Spawn(void* mgr, u32 id, s32 owner, void* pos, u32 param);
 extern "C" void fn_802D79E8(void* cfg, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" u32 SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
@@ -254,7 +254,7 @@ extern "C" void fn_801E728C(char* p, s32 type) {
             for (i = 0; i < 4; i++) {
                 n = drop->count;
                 for (j = 0; j < n; j++) {
-                    s32 idx = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, drop->param);
+                    s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, drop->param);
                     if (idx >= 0) {
                         char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
                         if (rupy != 0) {

@@ -150,7 +150,7 @@ extern "C" u8 fn_801F2DB4(char* a, u32 b, u32 c, void* buf);
 extern "C" u8 fn_801F2FAC(char* a);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 b, s32 c);
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, u32 param);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, u32 param);
 extern "C" f32 fn_80154744(void);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" u8 fn_801F2B7C(char* a, s32 b, s32 c, s32 d);
@@ -287,7 +287,7 @@ extern "C" void fn_80176B88(char* this_) {
                 while ((left = *(s32*)(this_ + 0x2c4)) > 0 && n < 100 && type >= 0) {
                     if (left >= wizrRupeeValues[type]) {
                         *(s32*)(this_ + 0x2c4) -= wizrRupeeValues[type];
-                        newId = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, type | 0x220000);
+                        newId = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, type | 0x220000);
                         if (newId >= 0) {
                             char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                             if (other != 0) {

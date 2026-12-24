@@ -214,7 +214,7 @@ struct Goal {
 extern "C" u8* GetActorPool(void);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 RandomInt(s32);
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 param);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 param);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_802D7970(void* mgr, s32 a);
@@ -320,7 +320,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 }
                 JGeometry::TVec3f dropPos(this_->mPos.x + sGoalDropX[this_->mType],
                                           this_->mPos.y + sGoalDropY[this_->mType], 300.0f + this_->mPos.z);
-                s32 id = fn_801F8544(GetActorPool(), tag, this_->mRoom, &dropPos, param);
+                s32 id = Actor_Spawn(GetActorPool(), tag, this_->mRoom, &dropPos, param);
                 if (tag == 'HBMB') {
                     u8* bomb = ActorPool_GetByHandle(GetActorPool(), id);
                     if (bomb != NULL) {
@@ -623,7 +623,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         if (this_->mFairyTimer == 0) {
             JGeometry::TVec3f fairyPos(this_->mPos.x + (f32)sGoalOffsX[this_->mType][this_->mFairySlot],
                                        this_->mPos.y + (f32)sGoalOffsY[this_->mType][this_->mFairySlot], 0.0f);
-            fn_801F8544(GetActorPool(), 'FARY', this_->mRoom, &fairyPos, 0x30);
+            Actor_Spawn(GetActorPool(), 'FARY', this_->mRoom, &fairyPos, 0x30);
             this_->mFairyCount--;
             if (this_->mFairyCount == 0) {
                 fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[0x24f]);

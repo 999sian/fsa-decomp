@@ -11,11 +11,11 @@ static inline JGeometry::TVec3<f32> SHBL_neg(const JGeometry::TVec3<f32>& v) {
 }
 
 extern "C" void* GetActorPool();
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 
 static inline void SHBL_spawn(u8* this_, u32 tag, const s32& n) {
-    s32 id = fn_801F8544(GetActorPool(), tag, *(s32*)(this_ + 4), this_ + 0xc, n);
+    s32 id = Actor_Spawn(GetActorPool(), tag, *(s32*)(this_ + 4), this_ + 0xc, n);
     if (id >= 0) {
         ActorPool_GetByHandle(GetActorPool(), id);
     }
@@ -84,7 +84,7 @@ extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void fn_801F0D20(void* this_, s32 a);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void detach__5ActorFv(void* this_);
 // Enter the next SHBL state, applying its movement, particle, animation, and reward changes.
@@ -204,7 +204,7 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
                 rewardIndex = 1;
             }
             for (s32 i = 0; i < 1; i++) {
-                s32 rewardHandle = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(actor + 4), actor + 0xc, lbl_80464328[rewardIndex]);
+                s32 rewardHandle = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(actor + 4), actor + 0xc, lbl_80464328[rewardIndex]);
                 if (rewardHandle >= 0) {
                     ActorPool_GetByHandle(GetActorPool(), rewardHandle);
                 }

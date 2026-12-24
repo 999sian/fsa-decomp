@@ -27,7 +27,7 @@ static inline void screAdd(int n, const JGeometry::TVec3f pos, const JUtility::T
 extern "C" void SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void PlayMenuSound(void* mgr, u32 p, s32 v);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
+extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 a5, s32 a6, s32 a7);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
@@ -208,10 +208,12 @@ extern "C" void fn_80393228(void* this_) {
         }
     } else if (*(s32*)(p + 0x23c) < 100) {
         if (*(s32*)(p + 4) < 8) {
-            u8 b = lbl_80543178[*(s32*)(p + 0x238)];
-            u8 g = lbl_80543174[*(s32*)(p + 0x238)];
-            u8 r = lbl_80543170[*(s32*)(p + 0x238)];
-            screScore(*(s32*)(p + 0x23c) / 10, JGeometry::TVec3f(*(f32*)(p + 0xc) - lbl_805431B4, *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
+            s32 t = *(s32*)(p + 0x238);
+            u8 r = lbl_80543170[t];
+            u8 b = lbl_80543178[t];
+            u8 g = lbl_80543174[t];
+            s32 d = *(s32*)(p + 0x23c) / 10;
+            screScore(d, JGeometry::TVec3f(*(f32*)(p + 0xc) - lbl_805431B4, *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
                       JUtility::TColor(r, g, b, (u8)alpha));
         }
         alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
@@ -223,9 +225,10 @@ extern "C" void fn_80393228(void* this_) {
                       JUtility::TColor(r, g, b, (u8)alpha));
         }
     } else if (*(s32*)(p + 4) < 8) {
-        u8 r = lbl_80543170[*(s32*)(p + 0x238)];
-        u8 b = lbl_80543178[*(s32*)(p + 0x238)];
-        u8 g = lbl_80543174[*(s32*)(p + 0x238)];
+        s32 t = *(s32*)(p + 0x238);
+        u8 r = lbl_80543170[t];
+        u8 b = lbl_80543178[t];
+        u8 g = lbl_80543174[t];
         screScore(10, *(JGeometry::TVec3f*)(p + 0xc), JUtility::TColor(r, g, b, (u8)alpha));
     }
 }
@@ -275,7 +278,7 @@ extern "C" void fn_80393514(void* scoreActor) {
                     f32 x = GetPlayerPosition(*(s32*)(actor + 0x238))->x;
                     JGeometry::TVec3f position;
                     position.set(x, y, lbl_805431B8);
-                    rewardHandle = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 2);
+                    rewardHandle = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 2);
                     break;
                 }
                 case 3:
@@ -285,7 +288,7 @@ extern "C" void fn_80393514(void* scoreActor) {
                     f32 x = GetPlayerPosition(*(s32*)(actor + 0x238))->x;
                     JGeometry::TVec3f position;
                     position.set(x, y, lbl_805431B8);
-                    rewardHandle = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 3);
+                    rewardHandle = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 3);
                     break;
                 }
                 default: {
@@ -309,7 +312,7 @@ extern "C" void fn_80393514(void* scoreActor) {
             f32 x = GetPlayerPosition(*(s32*)(actor + 0x238))->x;
             JGeometry::TVec3f position;
             position.set(x, y, lbl_805431B8);
-            rewardHandle = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 2);
+            rewardHandle = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 2);
             if (rewardHandle >= 0) {
                 u8* rewardActor = (u8*)ActorPool_GetByHandle(GetActorPool(), rewardHandle);
                 if (rewardActor != 0) {

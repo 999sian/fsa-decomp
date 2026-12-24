@@ -70,10 +70,10 @@ extern "C" void fn_801F714C(void* shortPtr, s32 target, s32 divisor, s32 maxStep
 	*(u16*)shortPtr = current + (u16)clampedDelta;
 }
 
-// ---- fn_801F8544.cpp ----
+// ---- Actor_Spawn.cpp ----
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 
-// fn_801F8544(slotTable, code4, ownerID, posPtr, flags) - NOT a separate
+// Actor_Spawn(slotTable, code4, ownerID, posPtr, flags) - NOT a separate
 // "spawn by code" primitive after all: it's a thin trampoline around the
 // CONFIRMED universal actor dispatcher `Actor_CreateByID` itself (see
 // project_fsa_actor_system_discovery.md), appending 2 fixed trailing
@@ -83,7 +83,7 @@ extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr,
 // extra args this wrapper defaults are still unconfirmed in meaning.
 // Confirmed used by WIZR's rupee-drop-on-defeat mechanic (see
 // project_fsa_stal_wizr_full_depth.md) with code4='RUPY'.
-extern "C" s32 fn_801F8544(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param) {
+extern "C" s32 Actor_Spawn(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param) {
     return Actor_CreateByID(base, fourCC, owner, posPtr, param, -1, -1);
 }
 

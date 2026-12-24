@@ -134,7 +134,7 @@ extern "C" const JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" void fn_8023A654(s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" void* GetActorPool();
-extern "C" s32 fn_801F8544(void*, u32, u32, const void*, s32);
+extern "C" s32 Actor_Spawn(void*, u32, u32, const void*, s32);
 extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void Actor_PlaySound(Actor*, u32, s32);
@@ -181,9 +181,9 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             vel.set(0.0f, -1.0f, 3.0f);
         }
         if ((s32)this_->mSwitchId == 0) {
-            handle = fn_801F8544(GetActorPool(), 'RUPY', this_->field_04, &pos, this_->mVariant + 4);
+            handle = Actor_Spawn(GetActorPool(), 'RUPY', this_->field_04, &pos, this_->mVariant + 4);
         } else if ((s32)this_->mSwitchId == 1) {
-            handle = fn_801F8544(GetActorPool(), 'ESRY', this_->field_04, &pos, this_->mVariant + 0x10000);
+            handle = Actor_Spawn(GetActorPool(), 'ESRY', this_->field_04, &pos, this_->mVariant + 0x10000);
         }
         if (handle >= 0) {
             Actor* item = ActorPool_GetByHandle(GetActorPool(), handle);

@@ -168,7 +168,7 @@ extern "C" u8 fn_801F305C(void*);
 extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" void* GetActorPool();
-extern "C" s32 fn_801F8544(void*,u32,s32,void*,u32);
+extern "C" s32 Actor_Spawn(void*,u32,s32,void*,u32);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" float __fabsf(float);
@@ -328,7 +328,7 @@ case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32
                 Actor_PlaySound(p,0x4000a,0);
                 s32 id;
                 switch((s32)(lbl_8053CE54*lbl_8053AAF8->rnd.get_ufloat_1())) {
-                case 0:id=fn_801F8544(GetActorPool(),0x52555059,(*(s32*)(p+0x4)),&pos,0x20002);break;
+                case 0:id=Actor_Spawn(GetActorPool(),0x52555059,(*(s32*)(p+0x4)),&pos,0x20002);break;
                 default:id=Actor_CreateByID(GetActorPool(),0x4f4b544d,(*(s32*)(p+0x4)),&pos,0,-1,-1);break;
                 }
                 if(id>=0) {

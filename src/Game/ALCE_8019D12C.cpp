@@ -37,7 +37,7 @@ extern "C" void* GetParticleSystem(void);
 extern "C" void fn_8013C830(void*, s32, void*);
 extern "C" void fn_801F4694(void*);
 extern "C" void detach__5ActorFv(void*);
-extern "C" void fn_801F8544(void*, u32, void*, void*, s32);
+extern "C" void Actor_Spawn(void*, u32, void*, void*, s32);
 extern "C" void Actor_CreateByID(void*, u32, void*, void*, s32, s32, s32);
 
 extern "C" void fn_801EE434(void*);
@@ -379,7 +379,7 @@ extern "C" void fn_8019DC5C(char* this_) {
         if (sFlags[j] == 1) {
             switch (*(s32*)(this_ + 0x238)) {
             case 0:
-                fn_801F8544(GetActorPool(), 0x52555059, *(void**)(this_ + 4), &sPositions[j], 2);
+                Actor_Spawn(GetActorPool(), 0x52555059, *(void**)(this_ + 4), &sPositions[j], 2);
                 break;
             case 1:
                 Actor_CreateByID(GetActorPool(), 0x5a41534c, *(void**)(this_ + 4), &sPositions[j], 0, sWords[j], -1);

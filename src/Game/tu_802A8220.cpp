@@ -46,7 +46,7 @@ extern "C" s32 fn_80138A30(void*);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
-extern "C" s32 fn_801F8544(void*,u32,u32,void*,u32);
+extern "C" s32 Actor_Spawn(void*,u32,u32,void*,u32);
 extern "C" void fn_802D8050(void*,u32,u8,u8);
 extern "C" const f32 sincosTable___5JMath[];
 extern "C" const f32 lbl_80540840,lbl_80540844,lbl_80540848,lbl_8054084C,lbl_80540850,lbl_80540854,lbl_80540858,lbl_8054085C,lbl_80540860,lbl_80540864,lbl_80540868,lbl_8054086C,lbl_80540870;
@@ -178,7 +178,7 @@ pos.y=y;pos.z=z;pos.x=x;}
             s32 pick=lbl_80540870*SpawnRandom();
             s32 type;
             if(pick<5)type=2;else if(pick<20)type=1;else type=0;
-            fn_801F8544(GetActorPool(),0x52555059,a->field_04,&pos,type);
+            Actor_Spawn(GetActorPool(),0x52555059,a->field_04,&pos,type);
             ++a->m23C;
             if((s32)a->m23C>=a->m240)break;
         }
@@ -198,7 +198,7 @@ y=box[1]+(box[3]-box[1])*SpawnRandom();
 x=box[0]+(box[2]-box[0])*SpawnRandom();
 pos.y=y;pos.z=z;pos.x=x;}
                 if(a->m244==7){Actor_CreateByID(GetActorPool(),0x4c504c4b,a->field_04,&a->field_0C,0x400,-1,-1);break;}
-                fn_801F8544(GetActorPool(),0x52555059,a->field_04,&pos,4);
+                Actor_Spawn(GetActorPool(),0x52555059,a->field_04,&pos,4);
             }
         }
         break;

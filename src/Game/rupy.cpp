@@ -576,7 +576,7 @@ extern "C" void* fn_8023A478(s32 player);    // where the player's impact is
 extern "C" u8 fn_8030C2A8(void* camera, void* pos);   // is pos on screen, 14 pixels or more from the edge?
 extern "C" s32 fn_8023A240(void);            // facing of the first player dashing into something, or -1
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F8544(void* pool, s32 actorId, s32 room, void* pos, s32 spawnParam);   // creates an actor, returns its handle
+extern "C" s32 Actor_Spawn(void* pool, s32 actorId, s32 room, void* pos, s32 spawnParam);   // creates an actor, returns its handle
 extern "C" void* ActorPool_GetByHandle(void* pool, s32 handle);
 extern "C" void detach__5ActorFv(void* this_);
 extern const f32 lbl_80541DB8;   // 6400 (80 units, squared)
@@ -727,7 +727,7 @@ extern "C" void fn_8032BB90(void* this_) {
                     direction = spawnType - RUPY_SPAWN_DROP_FIRST;
                 }
             }
-            s32 handle = fn_801F8544(GetActorPool(), actorId, rupee->mRoom, &rupee->mPos, rupee->mKind);
+            s32 handle = Actor_Spawn(GetActorPool(), actorId, rupee->mRoom, &rupee->mPos, rupee->mKind);
             if (handle >= 0) {
                 Actor* spawned = (Actor*)ActorPool_GetByHandle(GetActorPool(), handle);
                 switch (direction) {

@@ -2054,7 +2054,7 @@ extern "C" void fn_800F8548(void* this_) {
     }
 }
 
-extern "C" s32 fn_801F8544(void*, u32, u32, f32*, u32);
+extern "C" s32 Actor_Spawn(void*, u32, u32, f32*, u32);
 extern "C" void v07__5ActorFv(void*);
 extern const f32 lbl_8053BFEC;
 #pragma opt_propagation off
@@ -2076,7 +2076,7 @@ extern "C" void fn_800F87E4(void* this_) {
         one = random - one;
         id = (u32)(scale * one) + 1;
     }
-    id = fn_801F8544(GetActorPool(), 0x52555059, *(u32*)(self + 4), (f32*)(self + 0xc), id);
+    id = Actor_Spawn(GetActorPool(), 0x52555059, *(u32*)(self + 4), (f32*)(self + 0xc), id);
     union { u32 u; f32 f; } last;
     if (id >= 0) {
         u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);

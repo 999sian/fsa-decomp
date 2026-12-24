@@ -39,7 +39,7 @@ extern "C" void fn_8022FE80(int,int,int,int,int);
 extern "C" s32 Actor_CreateByID(void*,u32,u32,f32*,u32,s32,s32);
 extern "C" u8 fn_80384C58(s32,s32);
 extern "C" void fn_801F6884(void*);
-extern "C" s32 fn_801F8544(void*,u32,s32,void*,s32);
+extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
 extern const f32 lbl_8053E640;
 extern const f32 lbl_8053E644;
 extern const f32 lbl_8053E648;
@@ -256,7 +256,7 @@ if(!fn_80384C58(fn_8022EA0C(0),*(s32*)(p+0x198)))break;
 fn_801F6884(GetActorPool());
 ((Actor*)p)->v10(255,1);fn_8022B1C8();
 if(*(s32*)(p+0x250)!=3&&*(s32*)(p+0x250)!=1){*(s32*)(p+0x250)=3;*(s32*)(p+0x234)=0;*(s32*)(p+0x240)=0;}
-if(*(s32*)(p+0x270)==0)fn_801F8544(GetActorPool(),0x52555059,*(s32*)(p+0x4),p+0xc,0x230007);
+if(*(s32*)(p+0x270)==0)Actor_Spawn(GetActorPool(),0x52555059,*(s32*)(p+0x4),p+0xc,0x230007);
 *(s32*)(p+0x258)=-1;*(s32*)(p+0x230)=10;break;}
 case 10:
 if(*(s32*)(p+0x250)==3||*(s32*)(p+0x250)==1)break;
