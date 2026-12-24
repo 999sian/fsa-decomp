@@ -227,9 +227,12 @@ static inline void initPath(char* path, s32 direction) {
     *(f32*)(path + 0x20) = center.y;
 }
 #pragma opt_lifetimes off
+// Sets up BRMN, a group of four birds (FOBR) that fly in a row across the view along a GroupPath.
+// Spawn parameter: bits 0-1 row axis (0 horizontal, 1 vertical), bits 4-5 side it enters from
+// (0 left, 1 right), bit 8 keep the spawn height, bits 27-31 a flag read by the update.
 extern "C" void Brmn_Init(char* this_) {
     s32 i;
-    char* e;
+    char* bird;
     ItemBase_Init(this_);
     *(s32*)(this_ + 0x2ac) = *(u32*)(this_ + 0x90) & 3;
     if (*(s32*)(this_ + 0x2ac) >= 2 || *(s32*)(this_ + 0x2ac) < 0) {
@@ -239,11 +242,12 @@ extern "C" void Brmn_Init(char* this_) {
     if (*(s32*)(this_ + 0x340) >= 2 || *(s32*)(this_ + 0x340) < 0) {
         *(s32*)(this_ + 0x340) = RandomInt(2);
     }
-    f32 lo=1.0f;
-    f32 hi=-1.0f;
+    f32 lo = 1.0f;
+    f32 hi = -1.0f;
     *(s32*)(this_ + 0x344) = (*(u32*)(this_ + 0x90) >> 8) & 1;
     *(s32*)(this_ + 0x348) = *(u32*)(this_ + 0x90) >> 27;
-    ((JGeometry::TBox2f*)(this_+0x60))->set(lo,lo,hi,hi);
+    // empty hit boxes
+    ((JGeometry::TBox2f*)(this_ + 0x60))->set(lo, lo, hi, hi);
     *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
     *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
     *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
@@ -258,9 +262,9 @@ extern "C" void Brmn_Init(char* this_) {
     *(s32*)(this_ + 0x108) = 1000;
     *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x108);
     *(u8*)(this_ + 0x194) = 1;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = RandomInt(0x4b1) + 0x258;
+    *(s32*)(this_ + 0x248) = 0;                        // state: waiting
+    *(s32*)(this_ + 0x24c) = 0;                        // state timer
+    *(s32*)(this_ + 0x250) = RandomInt(0x4b1) + 0x258; // wait 600..1800 frames
     *(f32*)(this_ + 0x254) = lbl_8053F918;
     *(f32*)(this_ + 0x258) = lbl_8053F918;
 
@@ -268,14 +272,14 @@ extern "C" void Brmn_Init(char* this_) {
     initPath(this_ + 0x34c, i);
 
     JGeometry::TVec3f pos;
-    JGeometry::TVec2f vec;
-    if(new (&vec) JGeometry::TVec2f) vec.set(*(JGeometry::TVec2f*)(this_+0x350));
-    *(f32*)(this_ + 0x24) = vec.x;
+    JGeometry::TVec2f start;
+    if (new (&start) JGeometry::TVec2f) start.set(*(JGeometry::TVec2f*)(this_ + 0x350));
+    *(f32*)(this_ + 0x24) = start.x;
     if (*(s32*)(this_ + 0x344) == 0) {
-        *(f32*)(this_ + 0x28) = vec.y;
+        *(f32*)(this_ + 0x28) = start.y;
     }
-    const f32 height=24.0f;
-    *(f32*)(this_ + 0x2c) = height;
+    const f32 spacing = 24.0f;
+    *(f32*)(this_ + 0x2c) = spacing;
     pos = *(JGeometry::TVec3f*)(this_ + 0x24);
     f32 dx;
     f32 dy;
@@ -283,25 +287,26 @@ extern "C" void Brmn_Init(char* this_) {
     dy = dx;
     switch (*(s32*)(this_ + 0x2ac)) {
     case 0:
-        pos.x -= height;
+        pos.x -= spacing;
         dx = lbl_8053F944;
         break;
     case 1:
-        pos.y -= height;
+        pos.y -= spacing;
         dy = lbl_8053F944;
         break;
     }
 
-    e = this_;
+    // spawn the four birds in a row, each told its place in it
+    bird = this_;
     for (i = 0; i < 4; i++) {
-        *(s32*)(e + 0x2b0) = Actor_CreateByID(GetActorPool(), 'FOBR', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1);
-        void* a = ActorPool_GetByHandle(GetActorPool(), *(s32*)(e + 0x2b0));
-        if (a != 0) {
-            *(s16*)((char*)a + 0x94) = i;
+        *(s32*)(bird + 0x2b0) = Actor_CreateByID(GetActorPool(), 'FOBR', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1);
+        void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(bird + 0x2b0));
+        if (actor != 0) {
+            *(s16*)((char*)actor + 0x94) = i;
         }
         pos.x += dx;
         pos.y += dy;
-        e += 0x24;
+        bird += 0x24;
     }
 }
 extern "C" void* fn_802095C4(char* this_) {
