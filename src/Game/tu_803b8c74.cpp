@@ -87,6 +87,37 @@ struct EC80Row {
 	u8 pad2[0xc8 - 0x87];
 };
 
+#define UNK80510C6C_DEFINED
+class Unk80510C6C {
+public:
+	Unk80510C6C();
+	~Unk80510C6C();
+
+	/* 0x00 */ void* mVtable;
+	/* 0x04 */ u8 m04[4 * 8];
+	/* 0x24 */ u8 m24[9];
+	/* 0x2D */ u8 m2D[8];
+	/* 0x35 */ u8 m35[8];
+	/* 0x3D */ u8 m3D[8];
+	/* 0x45 */ u8 m45;
+	/* 0x46 */ u8 m46;
+	/* 0x47 */ u8 m47;
+	/* 0x48 */ u8 m48;
+	/* 0x4C */ u32 m4C[8];
+	/* 0x6C */ u32 m6C[8];
+	/* 0x8C */ u32 m8C;
+	/* 0x90 */ u32 m90;
+	/* 0x94 */ u8 m94[4 * 8];
+	/* 0xB4 */ u8 mB4[9];
+	/* 0xBD */ u8 mBD[8];
+	/* 0xC5 */ u8 mC5[8];
+	/* 0xCD */ u8 mCD[8];
+	/* 0xD5 */ u8 mD5;
+	/* 0xD6 */ u8 mD6;
+	/* 0xD7 */ u8 mD7;
+	/* 0xD8 */ u8 mD8;
+};
+
 class SaveDataMgr;
 extern SaveDataMgr gSaveSlots;
 // The save object's slots, seen as rows that start at the object itself.
