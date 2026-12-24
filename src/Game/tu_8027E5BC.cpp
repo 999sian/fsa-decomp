@@ -8,7 +8,6 @@ static inline void boundPlayerVelocity(f32& value, const f32 lower, const f32 up
     if (value < lower) value = lower;
     else if (value > upper) value = upper;
 }
-static inline void rotatePlayerFall(f32* v, f32 y, f32 z) { f32 oldY = y; v[0] = -z; v[1] = -oldY; }
 static inline bool playerBoxContains(const JGeometry::TBox2f& b, const JGeometry::TVec3<f32>& p) { return p.x >= b.i.x && p.y >= b.i.y && p.x < b.f.x && p.y < b.f.y; }
 #include "JSystem/JGeometry/Box.h"
 #include "string.h"
@@ -1537,19 +1536,7 @@ if(*(u8*)((u32)fn_802D6A9C() + 0x10000 + area + 0x31df)) {
 if(F32(p,0x348)>-7.0f) F32(p,0x348)=-7.0f;
 else if(F32(p,0x348)<-10.0f) F32(p,0x348)=-10.0f;
 } else {
-f32 y;
-f32 z;
-struct { f32 ny; } v;
-f32 limit;
-y=F32(p,0x34c);
-z=F32(p,0x348);
-v.ny=-y;
-z=-z;
-limit=7.0f;
-F32(p,0x348)=v.ny;
-F32(p,0x34c)=z;
-if(F32(p,0x34c)<limit) F32(p,0x34c)=limit;
-else if(F32(p,0x34c)>lbl_80540354) F32(p,0x34c)=lbl_80540354;
+turnPlayerFall(p);
 }
 ResetPlayerFade(S32(p,4));
 U8(p,0xcea)=0;
