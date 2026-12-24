@@ -314,12 +314,37 @@ struct AnimData {
     char name180[0x14];
     char name194[0x14];
 };
-static inline s32 AnimFrame08(const AnimKindTbl* k, const AnimSub* s, s32 idx, s32 row, s32 col) {
-    return s[idx].ofs + ((s32(*)[4])k[idx].a08)[row][col];
-}
-static inline s32 AnimFrame0C(const AnimKindTbl* k, const AnimSub* s, s32 idx, s32 row, s32 col) {
-    return s[idx].ofs + ((s32(*)[4])k[idx].a0c)[row][col];
-}
+extern s32 lbl_804ABB40[], lbl_804ABB50[], lbl_804ABB60[], lbl_804ABBA0[];
+extern s32 lbl_804ABBE0[], lbl_804ABBF0[], lbl_804ABC00[], lbl_804ABC40[];
+extern s32 lbl_804ABC80[], lbl_804ABC90[], lbl_804ABCA0[], lbl_804ABCE0[];
+extern s32 lbl_804ABD20[], lbl_804ABD30[], lbl_804ABD40[], lbl_804ABD80[];
+extern s32 lbl_804ABDC0[], lbl_804ABDD0[];
+extern s32 lbl_804ABE10[], lbl_804ABE20[], lbl_804ABE30[], lbl_804ABE70[];
+extern s32 lbl_804ABEB0[], lbl_804ABEC0[], lbl_804ABED0[], lbl_804ABF10[];
+extern s32 lbl_804ABF50[], lbl_804ABF60[];
+extern s32 lbl_804ABF70[], lbl_804ABF80[], lbl_804ABF90[], lbl_804ABFD0[];
+static const AnimKindTbl sAnimKinds[16] = {
+    {lbl_804ABB40, lbl_804ABB50, lbl_804ABB60, lbl_804ABBA0},
+    {lbl_804ABBE0, lbl_804ABBF0, lbl_804ABC00, lbl_804ABC40},
+    {lbl_804ABC80, lbl_804ABC90, lbl_804ABCA0, lbl_804ABCE0},
+    {lbl_804ABDC0, lbl_804ABDC0, lbl_804ABDD0, lbl_804ABDD0},
+    {lbl_804ABD20, lbl_804ABD30, lbl_804ABD40, lbl_804ABD80},
+    {lbl_804ABF70, lbl_804ABF80, lbl_804ABF90, lbl_804ABFD0},
+    {lbl_804ABF70, lbl_804ABF80, lbl_804ABF90, lbl_804ABFD0},
+    {lbl_804ABE10, lbl_804ABE20, lbl_804ABE30, lbl_804ABE70},
+    {lbl_804ABEB0, lbl_804ABEC0, lbl_804ABED0, lbl_804ABF10},
+    {lbl_804ABEB0, lbl_804ABEC0, lbl_804ABED0, lbl_804ABF10},
+    {lbl_804ABEB0, lbl_804ABEC0, lbl_804ABED0, lbl_804ABE70},
+    {lbl_804ABEB0, lbl_804ABEC0, lbl_804ABED0, lbl_804ABE70},
+    {lbl_804ABEB0, lbl_804ABEC0, lbl_804ABED0, lbl_804ABE70},
+    {lbl_804ABEB0, lbl_804ABE20, lbl_804ABED0, lbl_804ABE70},
+    {lbl_804ABF70, lbl_804ABF80, lbl_804ABF90, lbl_804ABFD0},
+    {lbl_804ABF50, lbl_804ABF60, lbl_804ABED0, lbl_804ABF10},
+};
+static const AnimSub sAnimSubs[16] = {
+    {2, 0x3a4}, {2, 0x394}, {2, 0x3b4}, {2, 0x388}, {0, 0x432}, {0, 0x478}, {0, 0x47c}, {0, 0x4a6},
+    {0, 0x480}, {0, 0x48c}, {0, 0x498}, {0, 0x4b8}, {0, 0x4c6}, {0, 0x4d4}, {0, 0x4b4}, {0, 0x524},
+};
 extern "C" void fn_801F06F0(void* this_, void* p, s32 id, u32 p4, s32 p5, f32 a, f32 b);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80337C88(char* this_) {
