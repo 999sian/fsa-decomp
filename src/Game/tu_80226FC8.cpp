@@ -33,6 +33,8 @@ static inline bool gateVelocitySame(u8* actor) {
     return equal;
 }
 struct GateBox {
+    GateBox() {}
+    GateBox(f32 a, f32 b, f32 c, f32 d) { x0 = a; y0 = b; x1 = c; y1 = d; }
     f32 x0, y0, x1, y1;
     void translate(f32 x, f32 y) { x0 += x; y0 += y; x1 += x; y1 += y; }
     void expand(f32 v) { f32 a=x0-v, b=y0-v, c=x1+v, d=y1+v; x0=a; y0=b; x1=c; y1=d; }
