@@ -49,41 +49,44 @@ extern "C" u8 fn_802D7544(void* mgr, void* arg);
 extern "C" void fn_8029D8F0(void* mgr, const Vec3f& pos, s32 room, s32 n, s32 flag);
 extern "C" void* lbl_8053AC98;
 #pragma opt_lifetimes off
-extern "C" void WoodBlock_Break(Actor* p) {
+// Breaks the wooden block: plays the splinter effects for its stage variant and the break
+// sound, then drops either four rupees flung in random directions (drop type 0) or a fairy
+// (drop type 2), and deactivates the actor.
+extern "C" void WoodBlock_Break(Actor* block) {
     s32 i;
-    s32 c = **(char**)((char*)p + 0x248);
+    s32 variant = **(char**)((char*)block + 0x248);
 
-    if ((s16)c == 'r' || c == 's' || c == 'y') {
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xad, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb1, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb2, 1, 0, 0, 0, 1);
-    } else if (c == 'u') {
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xae, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb3, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb4, 1, 0, 0, 0, 1);
+    if ((s16)variant == 'r' || variant == 's' || variant == 'y') {
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xad, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xb1, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xb2, 1, 0, 0, 0, 1);
+    } else if (variant == 'u') {
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xae, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xb3, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xb4, 1, 0, 0, 0, 1);
     } else {
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xad, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xaf, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb0, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xad, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xaf, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(block->field_04, &block->field_0C, 1.0f, 0xb0, 1, 0, 0, 0, 1);
     }
-    Actor_PlaySound(p, 0x30003, 0);
-    if (*(s32*)((char*)p + 0x238) == 0) {
+    Actor_PlaySound(block, 0x30003, 0);
+    if (*(s32*)((char*)block + 0x238) == 0) {
         i = 0;
         do {
-            s32 slot = Actor_Spawn(GetActorPool(), 0x52555059, p->field_04, (f32*)&p->field_0C, sWoodBlockRupeeDrops[i]);
-            if (slot >= 0) {
-                Actor* e = ActorPool_GetByHandle(GetActorPool(), slot);
-                if (e) {
-                    JGeometry::TVec3f v(2.0f - 4.0f * rand01(), 2.0f - 4.0f * rand01(), 3.0f * rand01() + 3.0f);
-                    *(JGeometry::TVec3f*)&e->field_3C = v;
+            s32 handle = Actor_Spawn(GetActorPool(), 'RUPY', block->field_04, (f32*)&block->field_0C, sWoodBlockRupeeDrops[i]);
+            if (handle >= 0) {
+                Actor* rupee = ActorPool_GetByHandle(GetActorPool(), handle);
+                if (rupee) {
+                    JGeometry::TVec3f vel(2.0f - 4.0f * rand01(), 2.0f - 4.0f * rand01(), 3.0f * rand01() + 3.0f);
+                    *(JGeometry::TVec3f*)&rupee->field_3C = vel;
                 }
             }
             i++;
         } while (i < 4);
-    } else if (*(s32*)((char*)p + 0x238) == 2) {
-        Actor_CreateByID(GetActorPool(), 0x46415259, p->field_04, &p->field_0C, 0, -1, -1);
+    } else if (*(s32*)((char*)block + 0x238) == 2) {
+        Actor_CreateByID(GetActorPool(), 'FARY', block->field_04, &block->field_0C, 0, -1, -1);
     }
-    p->field_11C = 0;
+    block->field_11C = 0;
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_802B6DAC(Actor* p) {
