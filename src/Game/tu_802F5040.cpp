@@ -1339,8 +1339,26 @@ finished:
 if(ent&&*(s32*)(ent+0x30)!=-1)fn_802F6800(this_,pos,0,0,(s32)timg,0,ent);
 }
 
+static inline u8 SpriteInFront802F(const u8* param, f32 height) {
+    u8 front = (*(u8**)((u8*)lbl_8053AB10 + 0x20))[0xe461];
+    if (!front || (front = param[0x20]) != 0) {
+        front = height > 0.0f;
+    }
+    return front;
+}
+// How deep a sprite is drawn: 1024 units a layer, 128 a sublayer.
+static inline f32 SpriteDepth802F(const u8* param, f32 height) {
+    u8 front = SpriteInFront802F(param, height);
+    s32 layer = (s8)param[0x1c];
+    s32 sub = (s8)param[0x1d];
+    if (front && layer < 1) {
+        layer++;
+        sub--;
+    }
+    return (layer << 10) + (sub << 7);
+}
 #pragma push
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, void* ptr, f32 scaleX, f32 scaleY) {
     Mtx matrix;
     f32 origin[3];
