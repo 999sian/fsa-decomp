@@ -165,23 +165,25 @@ static inline s32 thnkTargetState(ThnkWork* target) { return target->mFlags; }
 static inline bool thnkTargetIsHeld(ThnkWork* target) { return thnkTargetState(target) == 0xf || thnkTargetState(target) == 0x10; }
 static inline bool thnkTargetIsMoving(ThnkWork* target) { return thnkTargetState(target) == 1 || thnkTargetState(target) == 2; }
 static inline bool thnkIsPaused() { return ((bool (*)(void))fn_801CCF7C)(); }
-static inline void* thnkFindTarget(void* this_) {
-    char* p = (char*)this_;
+static inline s32 thnkGetTargetId(ThnkWork* self, s32 i) { return self->mTargetIds[i]; }
+static inline void* thnkGetActor(s32 id) { return ActorPool_GetByHandle(GetActorPool(), id); }
+// The first of the three targets that still exists.
+static inline void* thnkFindTarget(ThnkWork* self) {
     void* found = 0;
-    s32 idx = *(s32*)(p + 0x2ac);
-    if (idx >= 0) {
-        found = ActorPool_GetByHandle(GetActorPool(), idx);
+    s32 id = thnkGetTargetId(self, 0);
+    if (id >= 0) {
+        found = thnkGetActor(id);
     }
     if (found == 0) {
-        idx = *(s32*)(p + 0x2b0);
-        if (idx >= 0) {
-            found = ActorPool_GetByHandle(GetActorPool(), idx);
+        id = thnkGetTargetId(self, 1);
+        if (id >= 0) {
+            found = thnkGetActor(id);
         }
     }
     if (found == 0) {
-        idx = *(s32*)(p + 0x2b4);
-        if (idx >= 0) {
-            found = ActorPool_GetByHandle(GetActorPool(), idx);
+        id = thnkGetTargetId(self, 2);
+        if (id >= 0) {
+            found = thnkGetActor(id);
         }
     }
     return found;
