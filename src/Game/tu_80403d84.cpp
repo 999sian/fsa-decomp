@@ -202,7 +202,7 @@ struct Obj240 {
 };
 extern "C" f32 lbl_805438C8;
 extern "C" void fn_8042EB24(void*);
-extern "C" void fn_804083D8(u8*);
+extern "C" void HighlightSelectedEntry(u8*);
 extern "C" void fn_8037AA58();
 extern void* lbl_8053AEC4;
 extern "C" void fn_8040873C(u8*);
@@ -702,7 +702,7 @@ FormatMessageAndMeasure(self+0x582,menuBootText(tbl->text[1],*(s32*)(self+0x340)
 FormatMessageAndMeasure(self+0x5a0,menuBootText(tbl->text[2],*(s32*)(self+0x340)),0,0,0);
 FormatMessageAndMeasure(self+0x5be,menuBootText(tbl->text[3],*(s32*)(self+0x340)),0,0,0);
 }
-*(s32*)(self+0x344)=*(s32*)(self+0x340);fn_804083D8(self);
+*(s32*)(self+0x344)=*(s32*)(self+0x340);HighlightSelectedEntry(self);
 for(s32 i=0;i<8;i++){
 if(*(s32*)(self+0x370)<i){(*(PaneRef**)(self+0x28+i*20))->pane->hide();(*(PaneRef**)(self+0x208+i*4))->pane->hide();}
 else {BOOL done;if(lbl_8053AAF8[0x7e])done=((u8)(1<<i)&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;else done=0;
@@ -2252,7 +2252,7 @@ extern "C" void fn_8040CE90(StageSelectTitleContext* menu) {
 	}
 }
 
-extern "C" void fn_804083D8(u8*);
+extern "C" void HighlightSelectedEntry(u8*);
 extern "C" u32 fn_80309B74(void*,s32,s32);
 static inline void resetMenuFrames(PaneRef* const* slot) {
     (*slot)->frame20=0; (*slot)->frame22=0; (*slot)->frame24=0; (*slot)->frame26=0;
@@ -2304,7 +2304,7 @@ FormatMessageAndMeasure(self+0x5a0,menuInputText(tbl->text[2],*(s32*)(self+0x340
 FormatMessageAndMeasure(self+0x5be,menuInputText(tbl->text[3],*(s32*)(self+0x340)),0,0,0);
 }
 if(!self[0x657])PlayMenuSound(lbl_8053AF80,11,-1);
-else{fn_804083D8(self);{s32 st=*(s32*)(self+0x340);if(st<8)FormatMessageAndMeasure(self+0x438,menuInputText((u32*)tbl,st),0,0,0);else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);else self[0x438]=0;}
+else{HighlightSelectedEntry(self);{s32 st=*(s32*)(self+0x340);if(st<8)FormatMessageAndMeasure(self+0x438,menuInputText((u32*)tbl,st),0,0,0);else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);else self[0x438]=0;}
 strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x54746c763133ULL)),(char*)(self+0x438));
 strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x54746c763134ULL)),(char*)(self+0x438));
 (*(Screen408**)(self+0x10))->search(0x54746c763131ULL)->setAlpha((s32)((f32)self[0x64b]*lbl_805438BC));
@@ -2325,7 +2325,7 @@ lbl_80529DEC[0x237]=3;*(s32*)(self+0x668)=4;*(s32*)(lbl_80529DEC+0x118)=*(s32*)(
 *(s32*)(self+0x668)=4;PlayMenuSound(lbl_8053AF80,11,-1);
 }else if(fn_80309B74(lbl_8053AD30,4,-1)||fn_80309B74(lbl_8053AD30,1,-1)){
 *(s32*)(self+0x344)=*(s32*)(self+0x340);--*(s32*)(self+0x340);if(*(s32*)(self+0x340)<0)*(s32*)(self+0x340)=*(s32*)(self+0x370);
-fn_804083D8(self);if(*(s32*)(self+0x370)>0){{s32 st=*(s32*)(self+0x340);if(st<8)FormatMessageAndMeasure(self+0x438,menuInputText((u32*)tbl,st),0,0,0);else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);else self[0x438]=0;}
+HighlightSelectedEntry(self);if(*(s32*)(self+0x370)>0){{s32 st=*(s32*)(self+0x340);if(st<8)FormatMessageAndMeasure(self+0x438,menuInputText((u32*)tbl,st),0,0,0);else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);else self[0x438]=0;}
 strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x54746c763133ULL)),(char*)(self+0x438));
 strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x54746c763134ULL)),(char*)(self+0x438));
 (*(Screen408**)(self+0x10))->search(0x54746c763131ULL)->setAlpha((s32)((f32)self[0x64b]*lbl_805438BC));
@@ -2335,7 +2335,7 @@ strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x54746
 *(s16*)(self+0x426)=0;*(s32*)(self+0x350)=12;PlayMenuSound(lbl_8053AF80,38,-1);}
 }else if(fn_80309B74(lbl_8053AD30,8,-1)||fn_80309B74(lbl_8053AD30,2,-1)){
 *(s32*)(self+0x344)=*(s32*)(self+0x340);++*(s32*)(self+0x340);if(*(s32*)(self+0x340)>=*(s32*)(self+0x370)+1)*(s32*)(self+0x340)=0;
-fn_804083D8(self);if(*(s32*)(self+0x370)>0){{s32 st=*(s32*)(self+0x340);if(st<8)FormatMessageAndMeasure(self+0x438,menuInputText((u32*)tbl,st),0,0,0);else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);else self[0x438]=0;}
+HighlightSelectedEntry(self);if(*(s32*)(self+0x370)>0){{s32 st=*(s32*)(self+0x340);if(st<8)FormatMessageAndMeasure(self+0x438,menuInputText((u32*)tbl,st),0,0,0);else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);else self[0x438]=0;}
 strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x54746c763133ULL)),(char*)(self+0x438));
 strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x54746c763134ULL)),(char*)(self+0x438));
 (*(Screen408**)(self+0x10))->search(0x54746c763131ULL)->setAlpha((s32)((f32)self[0x64b]*lbl_805438BC));
@@ -4277,7 +4277,7 @@ extern "C" void fn_80408114(u8* __restrict self) {
     }
 }
 #pragma opt_common_subs off
-extern "C" void fn_804083D8(u8* self) {
+extern "C" void HighlightSelectedEntry(u8* self) {
 	u8* p = self;
 	f32 t;
 	f32 yX;
