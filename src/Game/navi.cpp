@@ -448,134 +448,140 @@ extern "C" s32 fn_8022FD8C(void* a);
 extern "C" u8 fn_8038C678(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" u8 fn_80384C58(s32 a, void* b);
+// The fairy's per-frame state machine: the opening sequence, waiting hidden until a player comes
+// in range, appearing, talking (the leader; group members report to the companion registry),
+// then disappearing, rising away or flying off.
 extern "C" void Navi_UpdateState(char* p) {
-    switch (*(s32*)(p + 0x248)) {
-    case 0:
-        if (*(s32*)(p + 0x24c) >= 5) {
-            Navi_SetState(p, 1);
+    NaviActor* navi = (NaviActor*)p;
+    switch (navi->mState) {
+    case NAVI_STATE_OPENING_WAIT:
+        if (navi->mStateTimer >= 5) {
+            Navi_SetState(p, NAVI_STATE_OPENING_FLASH);
         }
         break;
-    case 1:
-        if (*(s32*)(p + 0x24c) >= 0x2d) {
-            Navi_SetState(p, 2);
+    case NAVI_STATE_OPENING_FLASH:
+        if (navi->mStateTimer >= 45) {
+            Navi_SetState(p, NAVI_STATE_OPENING_PLAYERS);
         }
         break;
-    case 2:
-        if (*(s32*)(p + 0x24c) < 0x2d) {
+    case NAVI_STATE_OPENING_PLAYERS:
+        if (navi->mStateTimer < 45) {
             break;
         }
-        *(s32*)(p + 0x2b4) = fn_801CCE3C(p + 0xc, *(void**)(p + 0x4));
-        if (*(s32*)(p + 0x2b4) < 0) {
-            *(s32*)(p + 0x2b4) = 0;
+        navi->mPlayer = fn_801CCE3C(&navi->mPos, (void*)navi->mRoomId);
+        if (navi->mPlayer < 0) {
+            navi->mPlayer = 0;
         }
-        Navi_SetState(p, 5);
+        Navi_SetState(p, NAVI_STATE_WAIT_TALK);
         break;
-    case 3: {
-        *(s32*)(p + 0x2b4) = fn_801D05F8(p, p + 0xc, lbl_8053FD8C * (f32)*(u8*)(p + 0x2ad));
-        if (*(s32*)(p + 0x2b4) < 0) {
+    case NAVI_STATE_HIDDEN: {
+        // A player within mRange (in units of lbl_8053FD8C) ...
+        navi->mPlayer = fn_801D05F8(p, &navi->mPos, lbl_8053FD8C * (f32)navi->mRange);
+        if (navi->mPlayer < 0) {
             break;
         }
-        u8 flag = 0;
-        s32 r29 = *(s32*)(p + 0x2b0);
-        if (r29 != 0) {
-            if (fn_802D800C(fn_802D6A9C(), r29)) {
-                flag = 1;
+        // ... and her switch, if any, is set.
+        u8 canAppear = 0;
+        s32 appearSwitch = navi->mAppearSwitch;
+        if (appearSwitch != 0) {
+            if (fn_802D800C(fn_802D6A9C(), appearSwitch)) {
+                canAppear = 1;
             }
         } else {
-            flag = 1;
+            canAppear = 1;
         }
-        if (flag && fn_8023077C()) {
-            Navi_SetState(p, 4);
+        if (canAppear && fn_8023077C()) {
+            Navi_SetState(p, NAVI_STATE_APPEAR);
         }
         break;
     }
-    case 4:
-        if (*(s32*)(p + 0x24c) >= 0x78) {
-            Navi_SetState(p, 5);
+    case NAVI_STATE_APPEAR:
+        if (navi->mStateTimer >= 120) {
+            Navi_SetState(p, NAVI_STATE_WAIT_TALK);
         } else {
             Navi_UpdateSpiral(p);
         }
         break;
-    case 5: {
-        f32 v[3];
-        if (!(*(u32*)(p + 0x230) & 0x2000)) {
+    case NAVI_STATE_WAIT_TALK: {
+        f32 talkOffset[3];
+        if (!(navi->mFlags & NAVI_FLAG_LEADER)) {
             break;
         }
-        if (*(u32*)(p + 0x230) & 0x4000) {
+        if (navi->mFlags & NAVI_FLAG_GROUP) {
             fn_8021F064();
             if (!fn_8021F094()) {
                 break;
             }
         }
-        fn_8022FE80(*(s32*)(p + 0x2b4), *(void**)(p + 0x4), *(void**)(p + 0x198), 0, 0);
-        if (*(s32*)(p + 0x2b4) != fn_8022FD8C(*(void**)(p + 0x198))) {
+        fn_8022FE80(navi->mPlayer, (void*)navi->mRoomId, *(void**)(p + 0x198), 0, 0);
+        if (navi->mPlayer != fn_8022FD8C(*(void**)(p + 0x198))) {
             break;
         }
-        v[0] = lbl_8053FD58;
-        v[1] = lbl_8053FD90;
-        v[2] = lbl_8053FD58;
-        if (!fn_8038C678(*(s32*)(p + 0x2b4), *(s32*)(p + 0x2a8), *(s32*)(p + 0x198), *(s32*)(p + 0x4), v, 0x4002)) {
+        talkOffset[0] = lbl_8053FD58;
+        talkOffset[1] = lbl_8053FD90;
+        talkOffset[2] = lbl_8053FD58;
+        if (!fn_8038C678(navi->mPlayer, navi->mMessageId, *(s32*)(p + 0x198), navi->mRoomId, talkOffset, 0x4002)) {
             break;
         }
-        if (*(u32*)(p + 0x230) & 0x4000) {
-            u16* q = fn_8021F064();
-            *q |= 1;
+        if (navi->mFlags & NAVI_FLAG_GROUP) {
+            u16* groupFlags = fn_8021F064();
+            *groupFlags |= 1;
         } else {
-            Navi_SetState(p, 6);
+            Navi_SetState(p, NAVI_STATE_TALK);
         }
         break;
     }
-    case 6:
-        if (!(*(u32*)(p + 0x230) & 0x2000)) {
+    case NAVI_STATE_TALK:
+        if (!(navi->mFlags & NAVI_FLAG_LEADER)) {
             break;
         }
-        fn_8022FE80(*(s32*)(p + 0x2b4), *(void**)(p + 0x4), *(void**)(p + 0x198), 0, 0);
-        if (!fn_803865B8(*(s32*)(p + 0x2b4))) {
+        fn_8022FE80(navi->mPlayer, (void*)navi->mRoomId, *(void**)(p + 0x198), 0, 0);
+        if (!fn_803865B8(navi->mPlayer)) {
             break;
         }
-        if (!fn_80384C58(*(s32*)(p + 0x2b4), *(void**)(p + 0x198))) {
+        if (!fn_80384C58(navi->mPlayer, *(void**)(p + 0x198))) {
             break;
         }
-        if (*(u32*)(p + 0x230) & 0x4000) {
-            u16* q = fn_8021F064();
-            *q |= 2;
-        } else if (*(u32*)(p + 0x230) & 0x8000) {
-            Navi_SetState(p, 10);
+        if (navi->mFlags & NAVI_FLAG_GROUP) {
+            u16* groupFlags = fn_8021F064();
+            *groupFlags |= 2;
+        } else if (navi->mFlags & NAVI_FLAG_FLY_AWAY) {
+            Navi_SetState(p, NAVI_STATE_FLY_AWAY);
         } else {
-            Navi_SetState(p, 7);
+            Navi_SetState(p, NAVI_STATE_DISAPPEAR);
         }
         break;
-    case 7:
-        if (*(s32*)(p + 0x24c) >= 0x78) {
-            Navi_SetState(p, 3);
+    case NAVI_STATE_DISAPPEAR:
+        if (navi->mStateTimer >= 120) {
+            Navi_SetState(p, NAVI_STATE_HIDDEN);
         } else {
             Navi_UpdateSpiral(p);
         }
         break;
-    case 10:
-        if (*(s32*)(p + 0x24c) >= 0xf0) {
-            Navi_SetState(p, 3);
+    case NAVI_STATE_FLY_AWAY:
+        if (navi->mStateTimer >= 240) {
+            Navi_SetState(p, NAVI_STATE_HIDDEN);
             break;
         }
-        if (*(s32*)(p + 0x24c) != 0x78) {
+        if (navi->mStateTimer != 120) {
             break;
         }
-        if (*(u32*)(p + 0x230) & 0x40000) {
+        if (navi->mFlags & NAVI_FLAG_PLAYERS_RELEASED) {
             break;
         }
-        if (*(u32*)(p + 0x230) & 0x2000) {
+        if (navi->mFlags & NAVI_FLAG_LEADER) {
             fn_80230534(0);
-            *(u32*)(p + 0x230) |= 0x40000;
+            navi->mFlags |= NAVI_FLAG_PLAYERS_RELEASED;
         }
         break;
-    case 8:
-        if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250)) {
-            Navi_SetState(p, 9);
+    case NAVI_STATE_RISE_WAIT:
+        if (navi->mStateTimer >= navi->mRiseDelay) {
+            Navi_SetState(p, NAVI_STATE_RISE);
         }
         break;
-    case 9:
-        if (*(f32*)(p + 0x14) >= lbl_8053FD64) {
-            Navi_SetState(p, 3);
+    case NAVI_STATE_RISE:
+        if (navi->mPos.z >= lbl_8053FD64) {  // height
+            Navi_SetState(p, NAVI_STATE_HIDDEN);
         }
         break;
     }
