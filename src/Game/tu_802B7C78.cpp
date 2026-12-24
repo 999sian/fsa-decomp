@@ -91,6 +91,7 @@ extern "C" void fn_802B7CD8(void* this_) {
 
 #pragma opt_dead_code off
 #pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
     JGeometry::TVec3f tgt=*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_+0x298));
     s32 dxi=(s32)(f32)fabs(*(f32*)(this_+0xc)-tgt.x);
