@@ -156,7 +156,7 @@ static inline void enbzClear(s32* h) {
     }
 }
 
-extern "C" void fn_801A3944(ENBZ* this_) {
+extern "C" void Enbz_Init(ENBZ* this_) {
     this_->m_28c = 0;
     this_->m_290 = 0;
     this_->m_294 = 0;
