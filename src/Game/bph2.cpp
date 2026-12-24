@@ -189,7 +189,7 @@ extern "C" void fn_8018A930(char* this_) {
         void* res = fn_804032E8(0x42494750, lbl_804674C8);
         a = *(f32*)(this_ + 0x28c);
         bph2_drawMtx(mtx, rec, a, 1.0f);
-        ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x288);
+        ((JUtility::TColor*)&rec.w10)->a = *(f32*)(this_ + 0x288);
         rec.w18 = mtx;
         fn_801EFD34(this_, res, &rec, -1, lbl_8053E0D4, lbl_8053E0D8, lbl_8053E0C8);
         GXColor col2;
