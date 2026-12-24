@@ -16,35 +16,6 @@ extern "C" u32 lbl_8053A1B8[2];
 extern "C" char lbl_804724E0[];
 extern "C" void fn_802F745C(void*, const void*, void*, DrawRec*);
 #include "JSystem/JMath/JMath.h"
-extern "C" const f32 lbl_80542878;
-static inline void rotationEulerCos80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz)
-{
-    f32 cz;
-    f32 cy;
-    f32 sz;
-    f32 sy;
-    f32 sx;
-    f32 cx;
-    sy = JMath::sincosTable_.sinShort(ry);
-    sz = JMath::sincosTable_.sinShort(rz);
-    cx = JMath::sincosTable_.cosShort(rx);
-    sx = JMath::sincosTable_.sinShort(rx);
-    cy = JMath::sincosTable_.cosShort(ry);
-    cz = JMath::sincosTable_.cosShort(rz);
-    f32 sxsy = sx * sy;
-    f32 cxcz = cx * cz;
-    f32 cxsz = cx * sz;
-    f32 sxcz = sx * cz;
-    m[0][0] = lbl_80542878 * (cy * cz);
-    m[1][0] = lbl_80542878 * (cy * sz);
-    m[2][0] = lbl_80542878 * -sy;
-    m[0][1] = lbl_80542878 * (sxsy * cz - cxsz);
-    m[1][1] = lbl_80542878 * (sxsy * sz + cxcz);
-    m[2][1] = lbl_80542878 * (sx * cy);
-    m[0][2] = lbl_80542878 * (cxcz * sy + sx * sz);
-    m[1][2] = lbl_80542878 * (cxsz * sy - sxcz);
-    m[2][2] = lbl_80542878 * (cx * cy);
-}
 static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
 {
     f32 cz;
