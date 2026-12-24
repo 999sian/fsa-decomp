@@ -2229,41 +2229,12 @@ extern "C" void fn_802FAC10(u8*, s32, s32, s32, s32, u8, u8, s32*);
 #pragma opt_common_subs on
 extern "C" const f32 lbl_80541588,lbl_8054158C,lbl_80541590,lbl_80541594;
 extern "C" void fn_8030DFE8(void*,s32);
-// Redraw the viewport as square points of `step` pixels, sampled from the frame buffer.
-static inline void DrawMosaic802F(const s32* viewport, s32 step) {
-    fn_8013B3F0(lbl_8053AB10);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
-    GXSetVtxDesc(GX_VA_CLR0,GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_POS,GX_POS_XYZ,GX_F32,0);
-    GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_CLR0,(GXCompCnt)0,(GXCompType)5,0);
-    GXSetChanCtrl((GXChannelID)4,GX_FALSE,GX_SRC_REG,GX_SRC_VTX,0,GX_DF_NONE,GX_AF_NONE);
-    GXSetNumChans(1);
-    GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD_NULL,GX_TEXMAP_NULL,(GXChannelID)4);
-    GXSetTevColorIn(GX_TEVSTAGE0,GX_CC_ZERO,GX_CC_ZERO,GX_CC_ZERO,(GXTevColorArg)10);
-    GXSetTevAlphaIn(GX_TEVSTAGE0,GX_CA_ZERO,GX_CA_ZERO,GX_CA_ZERO,(GXTevAlphaArg)6);
-    GXSetNumTevStages(1);
-    GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_ZERO,(GXLogicOp)5);
-    GXSetZMode(GX_FALSE,GX_LEQUAL,GX_FALSE);
-    GXSetZCompLoc(GX_FALSE);
-    GXSetAlphaCompare(GX_ALWAYS,0,GX_AOP_AND,GX_ALWAYS,0);
-    GXSetColorUpdate(GX_TRUE);GXSetAlphaUpdate(GX_FALSE);GXSetCullMode(GX_CULL_NONE);
-    ((void(*)(s32,s32))GXSetPointSize)((s32)((f32)(viewport[2]*step*6)/lbl_80541584),(GXTexOffset)0);
-    GXDrawDone();
-    GXBegin((GXPrimitive)0xb8,GX_VTXFMT0,
-        (s32)(lbl_80541588+lbl_8054158C/(f32)step)*(s32)(lbl_80541588+lbl_80541584/(f32)step));
-    s32 half=step>>1;
-    s32 left=viewport[0],top=viewport[1],width=viewport[2],height=viewport[3];
-    for (s32 y=half;y<half+160;y+=step) {
-        s32 sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
-        for (s32 x=half;x<half+240;x+=step) {
-            u8 color[4];
-            s32 sampleX=(s32)(lbl_80541594*(f32)(width*x)+(f32)left);
-            ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)color);
-            GXPosition3f32((f32)x,(f32)y,0.0f);
-            GXWGFifo.u8=color[1];GXWGFifo.u8=color[2];GXWGFifo.u8=color[3];GXWGFifo.u8=color[0];
-        }
-    }
+static inline void FillRect802F(f32 left, f32 top, f32 right, f32 bottom, u8 r, u8 g, u8 b, u8 a) {
+    fn_8013B004(&JGeometry::TBox2<f32>(left,top,right,bottom),&JUtility::TColor(r,g,b,a));
+}
+static inline void MaskVertex802F(f32 x, f32 y, f32 u, f32 v) {
+    GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;
+    GXWGFifo.f32=u;GXWGFifo.f32=v;
 }
 #pragma opt_common_subs on
 #pragma opt_strength_reduction off
