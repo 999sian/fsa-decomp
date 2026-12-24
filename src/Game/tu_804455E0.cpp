@@ -26,6 +26,27 @@ static inline void* NewPaneState() {
     }
     return obj;
 }
+inline void* operator new(size_t, fn_804461D0_Self* p) { return p; }
+struct fn_804461D0_Ctor : fn_804461D0_Self {
+    fn_804461D0_Ctor() {
+        screen = new J2DScreen();
+        screen->setPriority(lbl_80490020, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
+        for (int i = 0; i < 4; i++) {
+            a[i] = NewPaneState();
+            PaneState_Init(a[i], screen->search(lbl_8048FC08[i * 24 + 1]));
+            b[i] = NewPaneState();
+            PaneState_Init(b[i], screen->search(lbl_8048FC08[i * 24 + 8]));
+            c[i] = NewPaneState();
+            PaneState_Init(c[i], screen->search(lbl_8048FC08[i * 24 + 23]));
+        }
+        for (int i = 0; i < 4; i++) {
+            d[i] = 0;
+            e[i] = 0;
+            f[i] = 1;
+        }
+        g = 0;
+    }
+};
 
 
 extern "C" void fn_8013B490(void*);
