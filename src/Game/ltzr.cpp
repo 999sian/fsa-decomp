@@ -423,9 +423,7 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         s32 a = (s32)(ang * lbl_8054228C);
         f32 len = ltzrSqrt(pt.x * pt.x + pt.y * pt.y);
         pt.z = lbl_80542268;
-        const std::pair<f32, f32>& sc = JMath::sincosTable_.mTable[(u16)a >> 5];
-        pt.y = len * sc.first;
-        pt.x = len * sc.second;
+        ltzrPolar(pt, len, a);
         minx = *(f32*)(p + 0x60);
         miny = *(f32*)(p + 0x64);
         maxx = *(f32*)(p + 0x68);
