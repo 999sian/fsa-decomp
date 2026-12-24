@@ -4538,6 +4538,11 @@ inline bool wallAt(char* p, f32 x, f32 y) {
     void* obj = PTR(p, 0x3b4);
     return fn_802265DC(JGeometry::TVec3<f32>(x, y, F32(p, 0x11bc)), obj, 1);
 }
+inline bool wallAtX(char* p, f32 x) {
+    void* obj = PTR(p, 0x3b4);
+    f32 z = F32(p, 0x11bc);
+    return fn_802265DC(JGeometry::TVec3<f32>(x, F32(p, 0x11b8), z), obj, 1);
+}
 inline void addPos(char* p, const JGeometry::TVec3<f32>& a) {
     JGeometry::TVec3<f32> v;
     v.set(a);
@@ -4628,9 +4633,9 @@ void fn_8027AAD0(char* p) {
     }
     if (PTR(p, 0x12bc) != NULL) {
         JGeometry::TVec3<f32> w(*(JGeometry::TVec3<f32>*)(p + 8));
-        f32 r = 20.0f;
-        w.x += r * JMASCos(S16(p, 0x11c0));
-        w.y += r * JMASSin(S16(p, 0x11c0));
+        s16 ang = S16(p, 0x11c0);
+        w.x += 20.0f * JMASCos(ang);
+        w.y += 20.0f * JMASSin(ang);
         a = fn_8024EE0C(p);
         UpdateEmitterPosition(PTR(p, 0x12bc), &w, fn_8024EE14(p), a + 1, 0);
     }
