@@ -234,9 +234,7 @@ static inline u8 playerLinkState(u32 idx) {
 
 extern "C" void fn_80229F1C(Actor* this_) {
     u8* p = (u8*)this_;
-    s32 i;
-    const f32* t;
-    unsigned idx;
+    u32 idx;
     *(u32*)(p + 0x230) = *(u32*)(p + 0x230) + 1;
     u32 flags = *(u32*)(p + 0x90);
     switch ((flags >> 2) & 0x3f) {
