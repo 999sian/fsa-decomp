@@ -236,58 +236,62 @@ extern "C" void fn_8043EDE8(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern void* lbl_8053AED0;
 #pragma opt_propagation off
+// Stage time limit: while the stage is running and nothing has paused it (game flags,
+// a GBA link in progress), counts the timer at +0xC4 down one frame. Announces 30 and 11
+// seconds left, counts the last 5 seconds aloud, and at zero spawns the time-up actor at the
+// screen centre ('TUTM', which restarts the timer at 10 minutes, or 'TUGF').
 extern "C" void fn_802D3A18(char* p) {
-    u8 flag = *(u8*)(lbl_8053AAF8 + 0x94);
+    u8 paused = *(u8*)(lbl_8053AAF8 + 0x94);
     if (*(u8*)(lbl_8053AAF8 + 0x96) != 0) {
-        flag = 1;
+        paused = 1;
     }
     if (*(u8*)(lbl_8053AAF8 + 0x7e) == 0 && GbaLink_GetState(0)) {
-        flag = 1;
+        paused = 1;
     }
     if (*(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0xc) + 0x131f0) == 1) {
-        if (*(s32*)(p + 0xc4) != 0 && flag == 0) {
+        if (*(s32*)(p + 0xc4) != 0 && paused == 0) {
             *(s32*)(p + 0xc4) -= 1;
-            s32 t = *(s32*)(p + 0xc4);
-            if (t == 0x708) {
+            s32 framesLeft = *(s32*)(p + 0xc4);
+            if (framesLeft == 30 * 60) {
                 if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
                     fn_8043D67C(lbl_8053AED0, 0x146, 0, 0);
                 } else {
                     fn_8043D67C(lbl_8053AED0, 0x195, 0, 0);
                 }
                 PlayMenuSound(gSoundMgr, 0x30, -1);
-            } else if (t == 0x294) {
+            } else if (framesLeft == 11 * 60) {
                 if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
                     fn_8043D67C(lbl_8053AED0, 0x147, 0, 0);
                 } else {
                     fn_8043D67C(lbl_8053AED0, 0x196, 0, 0);
                 }
                 PlayMenuSound(gSoundMgr, 0x30, -1);
-            } else if (t == 0x12c) {
-                fn_8043EDE8(lbl_8053AED0, t / 60);
+            } else if (framesLeft == 5 * 60) {
+                fn_8043EDE8(lbl_8053AED0, framesLeft / 60);
                 PlayMenuSound(gSoundMgr, 0x31, -1);
-            } else if (t == 0xf0) {
-                fn_8043EDE8(lbl_8053AED0, t / 60);
+            } else if (framesLeft == 4 * 60) {
+                fn_8043EDE8(lbl_8053AED0, framesLeft / 60);
                 PlayMenuSound(gSoundMgr, 0x32, -1);
-            } else if (t == 0xb4) {
-                fn_8043EDE8(lbl_8053AED0, t / 60);
+            } else if (framesLeft == 3 * 60) {
+                fn_8043EDE8(lbl_8053AED0, framesLeft / 60);
                 PlayMenuSound(gSoundMgr, 0x33, -1);
-            } else if (t == 0x78) {
-                fn_8043EDE8(lbl_8053AED0, t / 60);
+            } else if (framesLeft == 2 * 60) {
+                fn_8043EDE8(lbl_8053AED0, framesLeft / 60);
                 PlayMenuSound(gSoundMgr, 0x34, -1);
-            } else if (t == 0x3c) {
-                fn_8043EDE8(lbl_8053AED0, t / 60);
+            } else if (framesLeft == 1 * 60) {
+                fn_8043EDE8(lbl_8053AED0, framesLeft / 60);
                 PlayMenuSound(gSoundMgr, 0x35, -1);
-            } else if (t == 0) {
+            } else if (framesLeft == 0) {
                 f32 pos[3];
                 pos[0] = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x10);
                 pos[1] = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x20);
                 pos[2] = 0.0f;
                 pos[2] = 0.0f;
                 if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-                    Actor_CreateByID(GetActorPool(), 0x5455544d, 0, pos, 0, -1, -1);
-                    *(s32*)(p + 0xc4) = 36000;
+                    Actor_CreateByID(GetActorPool(), 'TUTM', 0, pos, 0, -1, -1);
+                    *(s32*)(p + 0xc4) = 10 * 60 * 60;
                 } else {
-                    Actor_CreateByID(GetActorPool(), 0x54554746, 0, pos, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'TUGF', 0, pos, 0, -1, -1);
                 }
             }
         }
