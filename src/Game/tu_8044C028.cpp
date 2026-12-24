@@ -68,6 +68,10 @@ extern "C" f32 lbl_80543DCC;
 extern "C" f32 lbl_80543DD0;
 extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
+// Constructor of the opening prologue's scrolling text: loads op_prologue.blo (+4) and the
+// masked text screen op_prologue_m.blo (+8), gives the two text boxes 'Tp01'/'Tp02' the game font
+// and their formatted message, remembers their start Y (+0xc, +0x10), stretches them vertically,
+// and blacks out the 'Pblk01' picture.
 extern "C" void* PrologueText_Create(u8* this_) {
     *(void**)this_ = PrologueText_vtable;
     gPrologueText = (s32)this_;
@@ -76,21 +80,21 @@ extern "C" void* PrologueText_Create(u8* this_) {
     *(J2DScreen**)(this_ + 8) = new J2DScreen();
     (*(J2DScreen**)(this_ + 8))->setPriority(sPrologueMaskBloName, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
     JUTFont* font = *(JUTFont**)(lbl_8053AD78 + 0x154);
-    ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703031ULL))->setFont(font);
+    ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp01'))->setFont(font);
     font = *(JUTFont**)(lbl_8053AD78 + 0x154);
-    ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703032ULL))->setFont(font);
-    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703031ULL))->getStringPtr(), 0x14a, 0, 0, 0);
-    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703032ULL))->getStringPtr(), 0x14a, 0, 0, 0);
-    *(f32*)(this_ + 0xc) = lbl_80543DCC + (*(J2DScreen**)(this_ + 8))->search(0x54703031ULL)->getBounds()->i.y;
-    *(f32*)(this_ + 0x10) = lbl_80543DCC + (*(J2DScreen**)(this_ + 8))->search(0x54703032ULL)->getBounds()->i.y;
-    f32 h = (*(J2DScreen**)(this_ + 8))->search(0x54703031ULL)->getHeight();
-    J2DPane* p7 = (*(J2DScreen**)(this_ + 8))->search(0x54703031ULL);
-    (*(J2DScreen**)(this_ + 8))->search(0x54703031ULL)->resize(p7->getWidth(), h = lbl_80543DD0 * h);
-    J2DPane* p9 = (*(J2DScreen**)(this_ + 8))->search(0x54703032ULL);
-    (*(J2DScreen**)(this_ + 8))->search(0x54703032ULL)->resize(p9->getWidth(), h);
-    ((J2DPicture*)(*(J2DScreen**)(this_ + 8))->search(0x000050626C6B3031ULL))->setBlackWhite(JUtility::TColor(0), JUtility::TColor(0));
-    *(u8*)(this_ + 0x18) = 0;
-    *(f32*)(this_ + 0x14) = lbl_80543DC8;
+    ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp02'))->setFont(font);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp01'))->getStringPtr(), 0x14a, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp02'))->getStringPtr(), 0x14a, 0, 0, 0);
+    *(f32*)(this_ + 0xc) = lbl_80543DCC + (*(J2DScreen**)(this_ + 8))->search('Tp01')->getBounds()->i.y;
+    *(f32*)(this_ + 0x10) = lbl_80543DCC + (*(J2DScreen**)(this_ + 8))->search('Tp02')->getBounds()->i.y;
+    f32 height = (*(J2DScreen**)(this_ + 8))->search('Tp01')->getHeight();
+    J2DPane* text1 = (*(J2DScreen**)(this_ + 8))->search('Tp01');
+    (*(J2DScreen**)(this_ + 8))->search('Tp01')->resize(text1->getWidth(), height = lbl_80543DD0 * height);
+    J2DPane* text2 = (*(J2DScreen**)(this_ + 8))->search('Tp02');
+    (*(J2DScreen**)(this_ + 8))->search('Tp02')->resize(text2->getWidth(), height);
+    ((J2DPicture*)(*(J2DScreen**)(this_ + 8))->search(0x000050626C6B3031ULL /* 'Pblk01' */))->setBlackWhite(JUtility::TColor(0), JUtility::TColor(0));
+    *(u8*)(this_ + 0x18) = 0;              // visible
+    *(f32*)(this_ + 0x14) = lbl_80543DC8;  // scroll
     return this_;
 }
 
