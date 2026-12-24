@@ -193,7 +193,7 @@ extern "C" u8 fn_803B9120(s32 n) {
 
 extern const u32 lbl_80476548[8];
 Unk80510C6C::Unk80510C6C() {
-	mVtable = __vt__11Unk80510C6C;
+	*(void**)this = __vt__11Unk80510C6C;
 	for (s32 i = 0; i < 4; i++) {
 		for (s32 j = 0; j < 8; j++) {
 			m04[i * 8 + j] = 0;
