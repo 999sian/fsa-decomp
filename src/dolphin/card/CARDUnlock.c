@@ -348,8 +348,9 @@ void InitCallback(void* dspTask)
 }
 
 /**
- * @note Address: 0x800D685C
- * @note Size: 0x324
+ * DSP task callback that finishes the memory card unlock handshake: finds the
+ * channel that owns the task, sends the two scrambled DSP answers back to the
+ * card, checks the card's unlock status bit and reports the mount result.
  */
 void DoneCallback(void* dspTask)
 {
@@ -359,9 +360,9 @@ void DoneCallback(void* dspTask)
 	s32 rlen;
 	u32 rshift;
 
-	u8 unk;
+	u8 status;
 	u32 wk, wk1;
-	u32 Ans2;
+	u32 answer;
 
 	s32 chan;
 	CARDControl* card;
@@ -384,16 +385,17 @@ void DoneCallback(void* dspTask)
 	input  = (u8*)OSRoundUp32B(input);
 	output = input + 32;
 
-	Ans2  = *(u32*)output;
-	dummy = DummyLen();
-	rlen  = dummy;
-	data  = ((Ans2 ^ card->scramble) & 0xffff0000);
+	answer = *(u32*)output;
+	dummy  = DummyLen();
+	rlen   = dummy;
+	data   = ((answer ^ card->scramble) & 0xffff0000);
 	if (ReadArrayUnlock(chan, data, rbuf, rlen, 1) < 0) {
 		EXIUnlock(chan);
 		__CARDMountCallback(chan, CARD_RESULT_NOCARD);
 		return;
 	}
 
+	/* advance the scramble LFSR past the bits just sent */
 	rshift         = (u32)((dummy + 4 + card->latency) * 8 + 1);
 	wk             = exnor(card->scramble, rshift);
 	wk1            = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
@@ -401,19 +403,20 @@ void DoneCallback(void* dspTask)
 
 	dummy = DummyLen();
 	rlen  = dummy;
-	data  = (((Ans2 << 16) ^ card->scramble) & 0xffff0000);
+	data  = (((answer << 16) ^ card->scramble) & 0xffff0000);
 	if (ReadArrayUnlock(chan, data, rbuf, rlen, 1) < 0) {
 		EXIUnlock(chan);
 		__CARDMountCallback(chan, CARD_RESULT_NOCARD);
 		return;
 	}
-	result = __CARDReadStatus(chan, &unk);
+	result = __CARDReadStatus(chan, &status);
 	if (!EXIProbe(chan)) {
 		EXIUnlock(chan);
 		__CARDMountCallback(chan, CARD_RESULT_NOCARD);
 		return;
 	}
-	if (result == CARD_RESULT_READY && !(unk & 0x40)) {
+	/* status bit 0x40: card unlocked */
+	if (result == CARD_RESULT_READY && !(status & 0x40)) {
 		EXIUnlock(chan);
 		result = CARD_RESULT_IOERROR;
 	}
