@@ -91,7 +91,7 @@ extern u8* lbl_8053AB10;
 // OKTM draw: draws the projectile's sprite for its kind (spawn param at +0x90), faded by the
 // alpha at +0x248 and animated by the frame at +0x24C. Kind 0 on the GBA screens (room 8) also
 // draws a shadow offset by the camera scroll; kinds 1/5 draw a 'SOB ' sprite on the TV only.
-extern "C" void fn_80146C28(char* this_) {
+extern "C" void Oktm_Draw(char* this_) {
     DrawRec rec;
     Tmp16 scroll;
     Vec pos;
