@@ -1799,57 +1799,32 @@ extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 fn_8032D564(void* obj, u32 arg);
 extern "C" void fn_8021FDB8(void* this_);
-// Takes hold of a spawned rupee; `reset` also gives it a unit hit box.
-static inline void thnkHoldRupeeA(ThnkWork* self, ThnkWork* obj, u8 reset) {
-    if (obj != 0) {
-        obj->field_194 = 1;
-        self->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
-        if (reset) {
-            fn_8021FDB8(self);
-            obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
-            obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
-        }
-    }
+static inline bool thnkStateIsLoose(s32 state) {
+    return state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xd;
 }
-static inline void thnkHoldRupeeB(ThnkWork* self, u8 reset) {
-    ThnkWork* obj = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), self->mRupeeId);
-    if (obj != 0) {
-        obj->field_194 = 1;
-        self->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
-        if (reset) {
-            fn_8021FDB8(self);
-            obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
-            obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
-        }
+static inline bool thnkStateIsLooseIf(s32 state) {
+    if (state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xd) {
+        return true;
     }
+    return false;
 }
-static inline void thnkResetBoxes(ThnkWork* obj) {
-    obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
-    obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
-}
-static inline u8 thnkPickSpot(ThnkWork* self, f32* pos, u32& param, u8 flag) {
-    u8 create = 0;
-    if (flag) {
-        pos[0] = self->mPosX;
-        pos[1] = self->mPosY;
-        pos[2] = self->mPosZ;
-        param = 2;
-        create = 1;
-    } else {
-        ThnkWork* target = (ThnkWork*)thnkFindTarget(self);
-        pos[0] = target->mPosX;
-        pos[1] = target->mPosY;
-        pos[2] = target->mPosZ;
-        s32 state = target->mFlags;
-        param = target->mSpawnParam;
-        if (state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xd) {
-            detach__5ActorFv(target);
-        }
-        if (target->mActive == 0) {
-            create = 1;
-        }
+static inline ThnkWork* thnkFindActor(s32 id) { return (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), id); }
+static inline ThnkWork* thnkFindActorOrNull(s32 id) {
+    ThnkWork* found = 0;
+    if (id >= 0) {
+        found = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), id);
     }
-    return create;
+    return found;
+}
+static inline ThnkWork* thnkFindTargetById(ThnkWork* self) {
+    ThnkWork* found = thnkFindActorOrNull(self->mTargetIds[0]);
+    if (found == 0) {
+        found = thnkFindActorOrNull(self->mTargetIds[1]);
+    }
+    if (found == 0) {
+        found = thnkFindActorOrNull(self->mTargetIds[2]);
+    }
+    return found;
 }
 #pragma opt_lifetimes off
 extern "C" void fn_801E1AB4(void* this_, u8 flag) {
