@@ -258,7 +258,7 @@ extern f32 lbl_80543370;
 extern f32 lbl_80543374;
 extern "C" bool fn_80402940(void* a, s32 b, s32 c, f32 d, f32 e);
 extern "C" u32 Pad_IsTriggered(void* pad, u32 mask, s32 b);
-extern "C" u32 fn_80309A9C(void* pad, u32 mask, s32 b);
+extern "C" u32 Pad_IsRepeated(void* pad, u32 mask, s32 b);
 extern "C" void fn_80458880(void* snd, s32 id, s32 b);
 extern "C" void fn_804594E4(void* snd, s32 mode);
 extern "C" void OSSetSoundMode(u32 mode);
@@ -320,21 +320,21 @@ extern "C" void fn_803A6608(char* p) {
         }
         *(s32*)(p + 0x80) = 2;
         fn_80458880(lbl_8053AF80, 0xc, -1);
-    } else if (fn_80309A9C(lbl_8053AD30, 4, 1)) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 4, 1)) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         *(s32*)(p + 0x64) = *(s32*)(p + 0x64) + 1;
         if (*(s32*)(p + 0x64) > 1) {
             *(s32*)(p + 0x64) = 0;
         }
         optionMoveCursors(p);
-    } else if (fn_80309A9C(lbl_8053AD30, 8, 1)) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 8, 1)) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         *(s32*)(p + 0x64) = *(s32*)(p + 0x64) - 1;
         if (*(s32*)(p + 0x64) < 0) {
             *(s32*)(p + 0x64) = 1;
         }
         optionMoveCursors(p);
-    } else if (fn_80309A9C(lbl_8053AD30, 1, 1)) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 1, 1)) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         *(s16*)(p + 0x6e) = -1;
         if (*(s32*)(p + 0x64) == 0) {
@@ -366,7 +366,7 @@ extern "C" void fn_803A6608(char* p) {
                 }
             }
         }
-    } else if (fn_80309A9C(lbl_8053AD30, 2, 1)) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 2, 1)) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         *(s16*)(p + 0x6e) = 1;
         if (*(s32*)(p + 0x64) == 0) {

@@ -156,7 +156,7 @@ extern "C" void fn_803C0018(char* p);
 
 
 extern "C" void OSResetSystem(int reset, unsigned long resetCode, int forceMenu);
-extern "C" u32 fn_80309A9C(void* a, u32 b, int c);
+extern "C" u32 Pad_IsRepeated(void* a, u32 b, int c);
 extern "C" void fn_803C05D8(u8* p);
 extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
 extern "C" f32 lbl_80543458;
@@ -3409,7 +3409,7 @@ extern "C" void fn_803C8B80(u8* p) {
     s32 i;
     s32 state;
 
-    if (fn_80309A9C(lbl_8053AD30, 8, 1) != 0) {
+    if (Pad_IsRepeated(lbl_8053AD30, 8, 1) != 0) {
         *(s32*)(p + 0xa0) = *(s32*)(p + 0xa0) - 1;
         if (*(s32*)(p + 0xa0) < 0) {
             *(s32*)(p + 0xa0) = 2;
@@ -3429,7 +3429,7 @@ extern "C" void fn_803C8B80(u8* p) {
         *(s16*)(p + 0xda) = 1;
         *(s16*)(*(u8**)(p + 0x50) + 0x26) = 0x1e;
         fn_80458880(lbl_8053AF80, 0x26, -1);
-    } else if (fn_80309A9C(lbl_8053AD30, 4, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 4, 1) != 0) {
         *(s32*)(p + 0xa0) = *(s32*)(p + 0xa0) + 1;
         if (*(s32*)(p + 0xa0) > 2) {
             *(s32*)(p + 0xa0) = 0;
@@ -4127,7 +4127,7 @@ extern "C" void fn_803CABAC(u8* p) {
     } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
         fn_803C21A8(p);
         fn_80458880(lbl_8053AF80, 0xc, -1);
-    } else if (fn_80309A9C(lbl_8053AD30, 2, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 2, 1) != 0) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         if (*(u64*)(lbl_8050EC80 + *(s32*)(p + 0xa4) * 200 + 0x20) == 0) {
             if (*(s32*)(p + 0xa0) == 0) {
@@ -4143,7 +4143,7 @@ extern "C" void fn_803CABAC(u8* p) {
         }
         *(s16*)(p + 0xda) = 1;
         *(s16*)(*(u8**)(p + 0x34) + 0x26) = 0x1e;
-    } else if (fn_80309A9C(lbl_8053AD30, 1, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 1, 1) != 0) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         if (*(u64*)(lbl_8050EC80 + *(s32*)(p + 0xa4) * 200 + 0x20) == 0) {
             if (*(s32*)(p + 0xa0) == 0) {
@@ -4667,7 +4667,7 @@ extern "C" void* lbl_8053AEC0;
 extern "C" void fn_803C1734(u8* p);
 extern "C" void fn_803BF9C4(u8* p);
 extern "C" void fn_804310BC(void* a);
-extern "C" u32 fn_80309A9C(void* a, u32 b, int c);
+extern "C" u32 Pad_IsRepeated(void* a, u32 b, int c);
 extern "C" u32 fn_80309A9A(void* a, u32 b, int c);
 // Handles file selection input and animates the selected slot and cursor.
 extern "C" void fn_803CD2DC(u8* menu) {
@@ -4698,7 +4698,7 @@ extern "C" void fn_803CD2DC(u8* menu) {
         }
         *(s32*)(menu + 0x1a8) = 2;
         fn_80458880(lbl_8053AF80, 0xc, -1);
-    } else if (fn_80309A9C(lbl_8053AD30, 4, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 4, 1) != 0) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         *(s32*)(menu + 0xa4) = *(s32*)(menu + 0xa4) + 1;
         if (*(s32*)(menu + 0xa4) >= 3) {
@@ -4706,7 +4706,7 @@ extern "C" void fn_803CD2DC(u8* menu) {
         }
         *(s16*)(menu + 0xda) = 1;
         *(s16*)(*(u8**)(menu + 0x50) + 0x26) = 0x1e;
-    } else if (fn_80309A9C(lbl_8053AD30, 8, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 8, 1) != 0) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         *(s32*)(menu + 0xa4) = *(s32*)(menu + 0xa4) - 1;
         if (*(s32*)(menu + 0xa4) < 0) {

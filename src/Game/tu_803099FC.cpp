@@ -120,7 +120,7 @@ extern "C" s32 fn_80138A30(void* game);
         return 0;                                                    \
     }
 
-PAD_ANY(fn_80309A9C, f34)
+PAD_ANY(Pad_IsRepeated, f34)
 PAD_ANY(fn_80309B74, hold)
 PAD_ANY(Pad_IsTriggered, f24)
 

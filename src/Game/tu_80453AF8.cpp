@@ -58,7 +58,7 @@ extern "C" const f32 lbl_80543E4C;
 extern "C" const f32 lbl_80543E50;
 extern "C" void fn_80402628(void*, s32, s32, s32);
 extern "C" u8 fn_80402940(void*, s32, s32, f32, f32);
-extern "C" u32 fn_80309A9C(void*, s32, s32);
+extern "C" u32 Pad_IsRepeated(void*, s32, s32);
 extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" void fn_80458880(void*, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
@@ -114,7 +114,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
                 self->field20 = 0;
             }
         }
-        if (self->selected > 0 && fn_80309A9C(lbl_8053AD30, 8, -1)) {
+        if (self->selected > 0 && Pad_IsRepeated(lbl_8053AD30, 8, -1)) {
             (self->selected)--;
             self->field20 = 1;
             {
@@ -129,7 +129,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
     }
 }
             fn_80458880(lbl_8053AF80, 0, -1);
-        } else if (self->selected < 2 && fn_80309A9C(lbl_8053AD30, 4, -1)) {
+        } else if (self->selected < 2 && Pad_IsRepeated(lbl_8053AD30, 4, -1)) {
             (self->selected)++;
             self->field20 = 1;
             {
@@ -246,12 +246,12 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         }
         break;
     case 8:
-        if (fn_80309A9C(lbl_8053AD30, 2, -1)) {
+        if (Pad_IsRepeated(lbl_8053AD30, 2, -1)) {
             if (((u8*)self)[0x55] == 0) {
                 ((u8*)self)[0x55] = 1;
                 fn_80458880(lbl_8053AF80, 0, -1);
             }
-        } else if (fn_80309A9C(lbl_8053AD30, 1, -1)) {
+        } else if (Pad_IsRepeated(lbl_8053AD30, 1, -1)) {
             if (((u8*)self)[0x55] == 1) {
                 ((u8*)self)[0x55] = 0;
                 fn_80458880(lbl_8053AF80, 0, -1);

@@ -56,7 +56,7 @@ extern "C" JGeometry::TBox2f* getBounds__7J2DPaneFv(void*);
 extern "C" char* strcpy(char*,const char*);
 extern "C" void fn_80458880(void*,s32,s32);
 extern "C" void fn_80458F9C(void*,s32);
-extern "C" void* fn_80309A9C(void*,s32,s32);
+extern "C" void* Pad_IsRepeated(void*,s32,s32);
 extern "C" void fn_8042EDAC(void*,s32,s32);
 
 
@@ -336,7 +336,7 @@ lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=0;
         return;
     }
     if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){*(s32*)(p+0xe0)=4;fn_80458880(lbl_8053AF80,11,-1);return;}
-    if(fn_80309A9C(lbl_8053AD30,1,-1)){
+    if(Pad_IsRepeated(lbl_8053AD30,1,-1)){
         --*(s32*)(p+0x10);if(*(s32*)(p+0x10)<0)*(s32*)(p+0x10)=4;
         if(*(s32*)(p+0x10)==oldCol)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
@@ -359,7 +359,7 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
 (*(J2DScreen**)(p+0x24))->search(0x4e646174613034ULL)->move(x,y);
 }
 fn_80458880(lbl_8053AF80,38,-1);return;
-    }else if(fn_80309A9C(lbl_8053AD30,2,-1)){
+    }else if(Pad_IsRepeated(lbl_8053AD30,2,-1)){
         ++*(s32*)(p+0x10);if(*(s32*)(p+0xc)<2 && *(s32*)(p+0x10)>4)*(s32*)(p+0x10)=0;
         if(*(s32*)(p+0x10)==oldCol)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
@@ -382,7 +382,7 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
 (*(J2DScreen**)(p+0x24))->search(0x4e646174613034ULL)->move(x,y);
 }
 fn_80458880(lbl_8053AF80,38,-1);return;
-    }else if(fn_80309A9C(lbl_8053AD30,8,-1)){
+    }else if(Pad_IsRepeated(lbl_8053AD30,8,-1)){
         --*(s32*)(p+0xc);if(*(s32*)(p+0xc)<0)*(s32*)(p+0xc)=2;
         if(*(s32*)(p+0xc)==oldRow)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
@@ -404,7 +404,7 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
 (*(J2DScreen**)(p+0x24))->search(0x4e646174613034ULL)->move(x,y);
 }
 fn_80458880(lbl_8053AF80,38,-1);return;
-    }else if(fn_80309A9C(lbl_8053AD30,4,-1)){
+    }else if(Pad_IsRepeated(lbl_8053AD30,4,-1)){
         ++*(s32*)(p+0xc);if(*(s32*)(p+0xc)>2)*(s32*)(p+0xc)=0;
         if(*(s32*)(p+0xc)==oldRow)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;

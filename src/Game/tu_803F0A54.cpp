@@ -83,7 +83,7 @@ extern const f32 lbl_80543734;
 
 extern "C" void* lbl_8053AD30;
 extern "C" void* Pad_IsTriggered(void* a, s32 b, s32 c);
-extern "C" void* fn_80309A9C(void* a, s32 b, s32 c);
+extern "C" void* Pad_IsRepeated(void* a, s32 b, s32 c);
 extern "C" void fn_80403680(void* p);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" const u64 lbl_80479238[];
@@ -1653,7 +1653,7 @@ extern "C" void fn_803F8050(u8* p) {
             *(s32*)(p + 0x1cc) = 0;
             (((T803FC46C*)p)->*lbl_804B0BDC[9])();
             fn_80458880(lbl_8053AF80, 0xc, -1);
-        } else if (fn_80309A9C(lbl_8053AD30, 4, q[0x23d] + 2) != 0) {
+        } else if (Pad_IsRepeated(lbl_8053AD30, 4, q[0x23d] + 2) != 0) {
             *(s32*)(p + 0x1a8) = *(s32*)(p + 0x1a8) + 1;
             if (*(s32*)(p + 0x1a8) >= 3) {
                 *(s32*)(p + 0x1a8) = 0;
@@ -1661,7 +1661,7 @@ extern "C" void fn_803F8050(u8* p) {
             *(s16*)(p + 0x240) = 1;
             *(s32*)(p + 0x1d0) = 0x1e;
             fn_80458880(lbl_8053AF80, 0x26, -1);
-        } else if (fn_80309A9C(lbl_8053AD30, 8, q[0x23d] + 2) != 0) {
+        } else if (Pad_IsRepeated(lbl_8053AD30, 8, q[0x23d] + 2) != 0) {
             *(s32*)(p + 0x1a8) = *(s32*)(p + 0x1a8) - 1;
             if (*(s32*)(p + 0x1a8) < 0) {
                 *(s32*)(p + 0x1a8) = 2;
@@ -2525,7 +2525,7 @@ extern "C" void fn_803FB6F4(u8* p) {
     } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
         *(s32*)(p + 0x350) = 2;
         fn_80458880(lbl_8053AF80, 0xc, -1);
-    } else if (fn_80309A9C(lbl_8053AD30, 4, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 4, 1) != 0) {
         *(s32*)(p + 0x1ac) += 1;
         if (*(s32*)(p + 0x1ac) >= 3) {
             *(s32*)(p + 0x1ac) = 0;
@@ -2533,7 +2533,7 @@ extern "C" void fn_803FB6F4(u8* p) {
         *(s16*)(p + 0x240) = 1;
         *(s32*)(p + 0x1d0) = 0x1e;
         fn_80458880(lbl_8053AF80, 0x26, -1);
-    } else if (fn_80309A9C(lbl_8053AD30, 8, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, 8, 1) != 0) {
         *(s32*)(p + 0x1ac) -= 1;
         if (*(s32*)(p + 0x1ac) < 0) {
             *(s32*)(p + 0x1ac) = 2;

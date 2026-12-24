@@ -329,7 +329,7 @@ extern "C" void fn_803D7098(u8* screen) {
 }
 
 
-extern "C" u32 fn_80309A9C(void*, s32, s32);
+extern "C" u32 Pad_IsRepeated(void*, s32, s32);
 extern "C" void fn_80431A9C(void*, s32, s32, void*);
 extern "C" s32 fn_804317AC(void*);
 extern "C" s32 fn_80431740(void*);
@@ -368,9 +368,9 @@ extern "C" void fn_803D75B0(u8* self) {
    if(fn_804317AC(lbl_8053AEC0)!=0) {self[0x81]=80;self[0x7f]=3;}break;
   case 3:
    fn_80431174(lbl_8053AEC0,self[0x78]);
-   if(fn_80309A9C(lbl_8053AD30,2,-1)!=0) {
+   if(Pad_IsRepeated(lbl_8053AD30,2,-1)!=0) {
     if(self[0x78]==0) {self[0x78]=1;fn_80458880(lbl_8053AF80,0,-1);}
-   } else if(fn_80309A9C(lbl_8053AD30,1,-1)!=0) {
+   } else if(Pad_IsRepeated(lbl_8053AD30,1,-1)!=0) {
     if(self[0x78]==1) {self[0x78]=0;fn_80458880(lbl_8053AF80,0,-1);}
    } else if(Pad_IsTriggered(lbl_8053AD30,0x1100,-1)!=0) {self[0x7f]=4;fn_80458880(lbl_8053AF80,11,-1);}break;
   case 4:

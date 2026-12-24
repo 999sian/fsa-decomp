@@ -123,7 +123,7 @@ extern "C" const char lbl_805432A0[];
 extern "C" const char lbl_805432A4[];
 extern void* lbl_8053AD30;
 extern void* lbl_8053AF80;
-extern "C" u32 fn_80309A9C(void* p, s32 a, s32 b);
+extern "C" u32 Pad_IsRepeated(void* p, s32 a, s32 b);
 extern "C" u32 fn_80309D48(void* p, s32 a, s32 b);
 extern "C" s32 fn_8030AAF4(s32 a);
 extern "C" void fn_803037D4(s32 i, s32 v);
@@ -625,7 +625,7 @@ extern "C" void fn_80396884(void* this_) {
     }
     if ((*(u16*)(*(u8**)(self + 0x3b8) + 0x28) & 0x100) != 0) {
         if (self[0x1a1] == 0) {
-            if (fn_80309A9C(lbl_8053AD30, 4, -1) != 0) {
+            if (Pad_IsRepeated(lbl_8053AD30, 4, -1) != 0) {
                 if (self[0x1a0] == 2) {
                     if (*(s32*)(self + 0x168) < 1) {
                         *(s32*)(self + 0x168) = *(s32*)(self + 0x168) + 1;
@@ -653,7 +653,7 @@ extern "C" void fn_80396884(void* this_) {
                         fn_80458880(lbl_8053AF80, 0x26, -1);
                     }
                 }
-            } else if (fn_80309A9C(lbl_8053AD30, 8, -1) != 0 && *(s32*)(self + 0x168) > 0) {
+            } else if (Pad_IsRepeated(lbl_8053AD30, 8, -1) != 0 && *(s32*)(self + 0x168) > 0) {
                 *(s32*)(self + 0x168) = *(s32*)(self + 0x168) - 1;
                 *(s16*)(self + 0x19c) = 1;
                 if ((u32)(*(s32*)(self + 0x148) + 0x10000) != 0xffff) {
@@ -667,7 +667,7 @@ extern "C" void fn_80396884(void* this_) {
                 }
             }
         } else {
-            if (fn_80309A9C(lbl_8053AD30, 2, -1) != 0) {
+            if (Pad_IsRepeated(lbl_8053AD30, 2, -1) != 0) {
                 if (self[0x1a0] == 2) {
                     if (*(s32*)(self + 0x168) < 1) {
                         *(s32*)(self + 0x168) = *(s32*)(self + 0x168) + 1;
@@ -695,7 +695,7 @@ extern "C" void fn_80396884(void* this_) {
                         fn_80458880(lbl_8053AF80, 0x26, -1);
                     }
                 }
-            } else if (fn_80309A9C(lbl_8053AD30, 1, -1) != 0 && *(s32*)(self + 0x168) > 0) {
+            } else if (Pad_IsRepeated(lbl_8053AD30, 1, -1) != 0 && *(s32*)(self + 0x168) > 0) {
                 *(s32*)(self + 0x168) = *(s32*)(self + 0x168) - 1;
                 *(s16*)(self + 0x19c) = -1;
                 if ((u32)(*(s32*)(self + 0x148) + 0x10000) != 0xffff) {

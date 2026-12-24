@@ -758,7 +758,7 @@ extern "C" void fn_8044D894(u8* self) {
 extern "C" u8 fn_80402940(void*, s16, u8, f32, f32);
 extern "C" u8 fn_80402B10(void*, s16, u8, f32, f32);
 extern "C" void fn_80402628(void*, s16, u8, u8);
-extern "C" u32 fn_80309A9C(void*, s32, s32);
+extern "C" u32 Pad_IsRepeated(void*, s32, s32);
 extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" void fn_80458880(void*, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
@@ -967,7 +967,7 @@ extern "C" u32 fn_8044F680(u8* self)
                 *(s16*)(self + 0xfc) = 0;
             }
         }
-        if (*(s16*)(self + 0xf8) > 0 && fn_80309A9C(lbl_8053AD30, 8, -1)) {
+        if (*(s16*)(self + 0xf8) > 0 && Pad_IsRepeated(lbl_8053AD30, 8, -1)) {
             (*(s16*)(self + 0xf8))--;
             *(s16*)(self + 0xfc) = 1;
             *(s16*)(self + 0x132) = 30;
@@ -985,7 +985,7 @@ extern "C" u32 fn_8044F680(u8* self)
                 }
             }
             fn_80458880(lbl_8053AF80, 0, -1);
-        } else if (*(s16*)(self + 0xf8) < 2 && fn_80309A9C(lbl_8053AD30, 4, -1)) {
+        } else if (*(s16*)(self + 0xf8) < 2 && Pad_IsRepeated(lbl_8053AD30, 4, -1)) {
             (*(s16*)(self + 0xf8))++;
             *(s16*)(self + 0xfc) = 1;
             *(s16*)(self + 0x132) = 30;
@@ -1264,12 +1264,12 @@ extern "C" u32 fn_8044F680(u8* self)
         }
         break;
     case 8:
-        if (fn_80309A9C(lbl_8053AD30, 2, -1)) {
+        if (Pad_IsRepeated(lbl_8053AD30, 2, -1)) {
             if (self[0x136] == 0) {
                 self[0x136] = 1;
                 fn_80458880(lbl_8053AF80, 0, -1);
             }
-        } else if (fn_80309A9C(lbl_8053AD30, 1, -1)) {
+        } else if (Pad_IsRepeated(lbl_8053AD30, 1, -1)) {
             if (self[0x136] == 1) {
                 self[0x136] = 0;
                 fn_80458880(lbl_8053AF80, 0, -1);
