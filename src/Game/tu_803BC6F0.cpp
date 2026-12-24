@@ -4188,6 +4188,24 @@ extern "C" void fn_803CABAC(u8* p) {
     }
 }
 
+#define TU803C_KEYCELL(o, fl) { const u64* key = (const u64*)(base + o); fn_804023D0(*(void**)(p+cell),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[fl]); }
+// Binds the panes of file `idx`'s panel, by the key tables in `base`
+static inline void bindFileKeys(u8* p, const u8* base, s32 idx) {
+    s32 cell;
+    { const u64* key = (const u64*)(base + 0x780); fn_804023D0(*(void**)(p+(cell=idx*4+0x38)),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[0x125]); }
+    TU803C_KEYCELL(0x768,0x126) TU803C_KEYCELL(0x750,0x127) TU803C_KEYCELL(0x6c8,0x128) TU803C_KEYCELL(0x6b0,0x129)
+    TU803C_KEYCELL(0x698,0x12a) TU803C_KEYCELL(0x680,0x12b) TU803C_KEYCELL(0x668,0x12c) TU803C_KEYCELL(0x650,0x12d)
+    TU803C_KEYCELL(0x638,0x12e) TU803C_KEYCELL(0x620,0x12f) TU803C_KEYCELL(0x608,0x130) TU803C_KEYCELL(0x5f0,0x131)
+}
+// Binds the panes of file `idx`'s title, by the key tables in `base`
+static inline void bindTitleKeys(u8* p, const u8* base, s32 idx) {
+    s32 cell;
+    { const u64* key = (const u64*)(base + 0x5d8); fn_804023D0(*(void**)(p+(cell=idx*4+0x44)),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[0x118]); }
+    TU803C_KEYCELL(0x5c0,0x119) TU803C_KEYCELL(0x5a8,0x11a) TU803C_KEYCELL(0x590,0x11b) TU803C_KEYCELL(0x578,0x11c)
+    TU803C_KEYCELL(0x560,0x11d) TU803C_KEYCELL(0x548,0x11e) TU803C_KEYCELL(0x530,0x11f) TU803C_KEYCELL(0x518,0x120)
+    TU803C_KEYCELL(0x500,0x121) TU803C_KEYCELL(0x4e8,0x122) TU803C_KEYCELL(0x4d0,0x123) TU803C_KEYCELL(0x4b8,0x124)
+}
+#undef TU803C_KEYCELL
 #pragma opt_propagation off
 #pragma opt_lifetimes on
 extern "C" void fn_803CB3DC(u8* p) {
