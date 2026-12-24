@@ -313,6 +313,13 @@ static inline void SetCounterDigit8041(u8* self, const u64* a, const u64* b, u32
     GetPicture(self, b[pos])->changeTexture((ResTIMG*)tex, 0);
 }
 
+static inline void SetCounterDigitAt8041(u8* self, u32 pos, u32 tex) {
+    const u64* a = hudCounterTagsA8041;
+    const u64* b = hudCounterTagsB8041;
+    GetPicture(self, a[pos])->changeTexture((ResTIMG*)tex, 0);
+    GetPicture(self, b[pos])->changeTexture((ResTIMG*)tex, 0);
+}
+
 // One player's row of hudTimerTagsA8041 / hudTimerTagsB8041.
 struct HudTimerRow8041 {
     u64 tags[5];
@@ -1244,6 +1251,7 @@ extern "C" void fn_8041CC04(u8* self) {
         s32 which;
         s32 i;
         s32 digit;
+        const u64* tags;
         which = 0;
         s32 v = *(s32*)(lbl_80529DEC + 0xe8);
         n = v;
@@ -1251,7 +1259,7 @@ extern "C" void fn_8041CC04(u8* self) {
             n = 9999;
         }
         if (n < 0) {
-            const u64* tags = hudCounterTagsA8041;
+            tags = hudCounterTagsA8041;
             for (i = 0; i < 5; i++) {
                 GetPicture(self, tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
