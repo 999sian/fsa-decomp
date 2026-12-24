@@ -748,15 +748,18 @@ void Fn8043D644_Obj::fn_8043CF40() {
 }
 
 #pragma opt_lifetimes off
+// While the timer display is shown: writes the current time into both text boxes, then moves the
+// 12 panes out of the way of the players: to the top normally, elsewhere (self[0x10c] = 1) when a player
+// stands in the band they would cover and none in the opposite band.
 extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
-	u8 flags[4];
-	JGeometry::TVec3<f32> outA;
-	JGeometry::TVec3<f32> outB;
-	JGeometry::TVec3<f32> outLoop;
-	JGeometry::TVec3<f32> vecA;
-	JGeometry::TVec3<f32> vecB;
-	f32 f30;
-	s32 j;
+	u8 playerBand[4];
+	JGeometry::TVec3<f32> screenOrigin;
+	JGeometry::TVec3<f32> screenUp;
+	JGeometry::TVec3<f32> screenPlayer;
+	JGeometry::TVec3<f32> worldOrigin;
+	JGeometry::TVec3<f32> worldUp;
+	f32 band;
+	s32 player;
 	int i;
 
 	if (((u8*)lbl_8053AED0)[0x10a] != 0) {
@@ -776,40 +779,41 @@ extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 		for (i = 0; i < 2; i++) {
 			strcpy(getStringPtr__10J2DTextBoxCFv(*(void**)((u8*)*(void**)(self + 0x70 + i * 4) + 4)), (char*)(self + 0x78));
 		}
-		vecA.x = lbl_80543C88;
-		vecA.y = lbl_80543C88;
-		vecA.z = lbl_80543C88;
-		fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &vecA, 0, 0, &outA);
-		vecB.x = lbl_80543C88;
-		vecB.y = lbl_80543CC0;
-		vecB.z = lbl_80543C88;
-		fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &vecB, 0, 0, &outB);
-		f30 = (outB.y - outA.y) + ((f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - *(f32*)(*(u8**)(self + 0x64) + 0xc));
+		// Height of the band the panes cover, in screen pixels.
+		worldOrigin.x = lbl_80543C88;
+		worldOrigin.y = lbl_80543C88;
+		worldOrigin.z = lbl_80543C88;
+		fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOrigin, 0, 0, &screenOrigin);
+		worldUp.x = lbl_80543C88;
+		worldUp.y = lbl_80543CC0;
+		worldUp.z = lbl_80543C88;
+		fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldUp, 0, 0, &screenUp);
+		band = (screenUp.y - screenOrigin.y) + ((f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - *(f32*)(*(u8**)(self + 0x64) + 0xc));
 		self[0x10c] = 0;
-		for (j = 0; j < 4; j++) {
-			fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), GetPlayerPosition(j), 0, 0, &outLoop);
-			flags[j] = 0;
-			if (outLoop.x > lbl_80543C88 && outLoop.x < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4)) {
-				if (outLoop.y > lbl_80543C88 && outLoop.y < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
-					if (outLoop.y > (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - f30) {
-						flags[j] = 1;
+		for (player = 0; player < 4; player++) {
+			fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), GetPlayerPosition(player), 0, 0, &screenPlayer);
+			playerBand[player] = 0;
+			if (screenPlayer.x > lbl_80543C88 && screenPlayer.x < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4)) {
+				if (screenPlayer.y > lbl_80543C88 && screenPlayer.y < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
+					if (screenPlayer.y > (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - band) {
+						playerBand[player] = 1;
 						self[0x10c] = 1;
-					} else if (outLoop.y < f30) {
-						flags[j] = 2;
+					} else if (screenPlayer.y < band) {
+						playerBand[player] = 2;
 					}
 				}
 			}
 		}
 		if (self[0x10c] == 1) {
-			for (j=0; j<4; j++) { if(flags[j]==2) self[0x10c]=0; }
+			for (player = 0; player < 4; player++) { if (playerBand[player] == 2) self[0x10c] = 0; }
 		}
 		if (self[0x10c] == 0) {
-			f30 = lbl_80543CC4;
+			band = lbl_80543CC4;
 		} else {
-			f30 = lbl_80543CC8 - *(f32*)(*(u8**)(self + 0x64) + 0xc) - lbl_80543CC4;
+			band = lbl_80543CC8 - *(f32*)(*(u8**)(self + 0x64) + 0xc) - lbl_80543CC4;
 		}
 		for (i = 0; i < 12; i++) {
-			PaneState_MoveFromCenter(*(void**)(self + 0x40 + i * 4), lbl_80543C88, f30);
+			PaneState_MoveFromCenter(*(void**)(self + 0x40 + i * 4), lbl_80543C88, band);
 		}
 		self[0x10b] = 1;
 	}
