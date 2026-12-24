@@ -305,7 +305,7 @@ extern "C" f32 lbl_8053F590;
 extern "C" f32 lbl_8053F594;
 extern "C" f32 lbl_8053F598;
 extern "C" s32 fn_801D05F8(u8* this_, u8* pos, f32 range);
-extern "C" u32 fn_801D0280(u8* this_);
+extern "C" s16 fn_801D0280(const u8* this_, s32 idx = -1);
 extern "C" f32 sincosTable___5JMath[];
 extern "C" void fn_801E5BA8(u8* this_, u8* actor, f32* dir, u8 flag) {
     u8* p;
