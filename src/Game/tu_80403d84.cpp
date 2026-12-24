@@ -116,6 +116,7 @@ struct Tbl8048C1F8 {
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
 };
 extern Tbl8048C1F8 lbl_8048C1F8;
+static inline s32 menuFadeOut(f32 t, f32 max, f32 one) { return (s32)(max * (one - t * t)); }
 static inline u32 menuBootText(u32* table, const int index) { return table[index]; }
 extern "C" void fn_804446F0(void*, s32);
 extern "C" void fn_80402E70(void*);
@@ -2577,8 +2578,10 @@ extern "C" void fn_8040ED20(u8* self) {
         s32 delta = *(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2ce);
         if (delta < *(s16*)(lbl_8050DB0C + 0x2d0)) {
             f32 t = (f32)delta / *(s16*)(lbl_8050DB0C + 0x2d0);
-            t *= t;
-            self[0x665] = (s32)(lbl_805438DC * (lbl_805438BC - t));
+            f32 a = t * t;
+            f32 b = 1.0f - a;
+            f32 c = 255.0f * b;
+            self[0x665] = (s32)c;
         } else self[0x665] = 0;
     }
     if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2c6)) {
