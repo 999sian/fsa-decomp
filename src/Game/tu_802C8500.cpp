@@ -287,7 +287,7 @@ extern "C" u8 fn_80138A30(void* p);
 extern "C" u8 fn_802D4ADC(void* mgr, s32 room, u16 id);
 extern "C" void fn_802D4874(void* mgr, s32 room, u16 id, void* a, void* b);
 extern "C" u8 fn_802D49A8(void* mgr, s32 room, u16 id);
-extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 id);
+extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 id);
 extern "C" void fn_802F9974(void* mgr, s32 room, s32 id, u16 frame);
 extern u8* lbl_8053AAF8;
 extern u8* lbl_8053AB10;
@@ -345,7 +345,7 @@ extern "C" void TileSwitch_Init(char* tileSwitch) {
         } else {
             *(u8*)(tileSwitch + 0x24c) = 0;
         }
-        *(u16*)(tileSwitch + 0x254) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4), *(s32*)(tileSwitch + 0x250));
+        *(u16*)(tileSwitch + 0x254) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4), *(s32*)(tileSwitch + 0x250));
         *(s32*)(tileSwitch + 0x230) = 0;
         if (*(s32*)(tileSwitch + 0x234) == 0x30) {
             *(s32*)(tileSwitch + 0x240) = 2;

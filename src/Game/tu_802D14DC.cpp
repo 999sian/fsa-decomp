@@ -104,7 +104,7 @@ extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
 extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" s32 fn_80226AE0(void*,s32);
-extern "C" void fn_802F9908(void*,s32,s32);
+extern "C" void MapData_GetTile(void*,s32,s32);
 extern "C" void fn_80226CA8(s32,s32,void*);
 struct YasiBreakOffsets {
     f32 smallX[5], smallY[5];
@@ -199,7 +199,7 @@ extern "C" void fn_802D152C(char* p) {
                 pos.y=F32(p,0x10)+*y1;
                 pos.z=0.0f;
                 tile1=fn_80226AE0(&pos,S32(p,4));
-                fn_802F9908(*(void**)(lbl_8053AB10+0x20),S32(p,4),tile1);
+                MapData_GetTile(*(void**)(lbl_8053AB10+0x20),S32(p,4),tile1);
                 fn_80226CA8(tile1,S32(p,4),&tilePos);
                 tilePos.x+=8.0f;
                 tilePos.y+=8.0f;
@@ -220,7 +220,7 @@ extern "C" void fn_802D152C(char* p) {
                 pos.y=F32(p,0x10)+*y;
                 pos.z=0.0f;
                 tile=fn_80226AE0(&pos,S32(p,4));
-                fn_802F9908(*(void**)(lbl_8053AB10+0x20),S32(p,4),tile);
+                MapData_GetTile(*(void**)(lbl_8053AB10+0x20),S32(p,4),tile);
                 fn_80226CA8(tile,S32(p,4),&tilePos);
                 tilePos.x+=8.0f;
                 tilePos.y+=8.0f;

@@ -270,7 +270,7 @@ extern "C" void fn_8023A89C(void*,s32,void*);
 extern "C" u8 fn_8023A97C(s32,void*,s32,void*);
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" u8 fn_80234F68(s32);
-extern "C" u16 fn_802F9908(void*,u32,u32);
+extern "C" u16 MapData_GetTile(void*,u32,u32);
 extern "C" void SpawnParticleEffect(u32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void Actor_PlaySound(void*,u32,u32);
 extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
@@ -361,7 +361,7 @@ Tfl2RoomCfg* cfg=fn_802D6A9C();Tfl2Rect* source=room<8?&cfg->rectA:&cfg->rectB;
 region=*(JGeometry::TBox2f*)source;
 s32 tx=(s32)(x-region.i.x);s32 ty=(s32)(y-region.i.y);
 if(tx<0)tx=0;else if(tx>=512)tx=511;if(ty<0)ty=0;else if(ty>=512)ty=511;
-*(u16*)(p+0x250)=fn_802F9908(lbl_8053AB10->x20,*(u32*)(p+4),((ty<<1)&0x200)|(tx&0x100)|(ty&0xf0)|((tx>>4)&15));
+*(u16*)(p+0x250)=MapData_GetTile(lbl_8053AB10->x20,*(u32*)(p+4),((ty<<1)&0x200)|(tx&0x100)|(ty&0xf0)|((tx>>4)&15));
 *(s32*)(p+0x230)=2;break;
 }
 case 2:

@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Vec.h"
 
 extern "C" u8* fn_802D6A9C(void);
-extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
+extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern char* lbl_8053AB10;
 extern char* lbl_8053AAF8;
 extern const u16 lbl_8046CB88[];
@@ -57,7 +57,7 @@ extern "C" BOOL fn_80225614(f32* pos, s32 room) {
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
@@ -115,7 +115,7 @@ extern "C" BOOL fn_802258D4(f32* pos, s32 room) {
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
@@ -173,7 +173,7 @@ extern "C" BOOL fn_80225BE4(f32* pos, s32 room) {
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
@@ -235,7 +235,7 @@ extern "C" u32 fn_802265FC(f32* pos, s32 room) {
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
@@ -269,7 +269,7 @@ extern "C" u32 fn_802265FC(f32* pos, s32 room) {
 
 struct TileRect { f32 x0, y0, x1, y1; };
 extern "C" u8* fn_802D6A9C(void);
-extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
+extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern char* lbl_8053AB10;
 extern char* lbl_8053AAF8;
 extern const u16 lbl_8046CB88[];
@@ -301,7 +301,7 @@ static inline s32 tileClampI(s32 v) {
 }
 
 static inline u16 tileRead(s32 room, s32 x, s32 y) {
-    return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+    return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
                        (x & 0x100) | ((y << 1) & 0x200) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
 }
 
@@ -319,7 +319,7 @@ static inline u16 tileAtOrdered(const f32* pos, u32 room) {
     else if (x >= 0x200) x = 0x1ff;
     if (y < 0) y = 0;
     else if (y >= 0x200) y = 0x1ff;
-    return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+    return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
         ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
 }
 
@@ -352,7 +352,7 @@ extern "C" BOOL fn_80224A04(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -382,7 +382,7 @@ extern "C" BOOL fn_80224B88(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -415,7 +415,7 @@ extern "C" BOOL fn_80224D0C(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -448,7 +448,7 @@ extern "C" BOOL fn_80224E88(f32* pos, s32 room) {
                 else if (x >= 0x200) x = 0x1ff;
                 if (y < 0) y = 0;
                 else if (y >= 0x200) y = 0x1ff;
-                tile = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+                tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
                     ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
             }
             return tile;
@@ -483,7 +483,7 @@ extern "C" BOOL fn_80225000(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -516,7 +516,7 @@ extern "C" BOOL fn_8022517C(f32* pos, s32 room) {
                 else if (x >= 0x200) x = 0x1ff;
                 if (y < 0) y = 0;
                 else if (y >= 0x200) y = 0x1ff;
-                tile = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+                tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
                     ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
             }
             return tile;
@@ -590,7 +590,7 @@ extern "C" BOOL fn_8022486C(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -659,7 +659,7 @@ extern "C" u16 getMapTileId(f32* pos, u32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -685,7 +685,7 @@ extern "C" u16 fn_80226998(f32* pos, u32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -729,7 +729,7 @@ extern "C" BOOL fn_80225EF4(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -832,7 +832,7 @@ extern "C" u32 getMapCellType(f32* pos, s32 room) {
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {

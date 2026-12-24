@@ -249,7 +249,7 @@ extern const f32 lbl_805413E8;
 #include "JSystem/JGeometry/Box.h"
 #include "Game/ItemBase.h"
 extern "C" s32 fn_8023AF14(void*, s32, s32, f32);
-extern "C" u16 fn_802F9908(void*, s32, u32);
+extern "C" u16 MapData_GetTile(void*, s32, u32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
 extern "C" bool IsPlayerLinked(s32);
@@ -331,7 +331,7 @@ extern "C" void fn_802EB90C(TkraChest* this_) {
     chest->openingPlayer = fn_8023AF14(&box, chest->room, 0, 0.0f);
     switch (chest->state) {
     case TKRA_WAIT_FOR_CHEST:
-        if ((u16)fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), chest->room, chest->tile) == TKRA_CHEST_TILE) {
+        if ((u16)MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), chest->room, chest->tile) == TKRA_CHEST_TILE) {
             chest->state = TKRA_CLOSED;
         }
         break;

@@ -45,7 +45,7 @@ void Mjgr_EmptyHook(void) {}
 
 extern char* lbl_8053AB10;
 extern f32 lbl_80541258;
-extern "C" u16 fn_802F9908(void* mgr, u32 room, s32 idx);
+extern "C" u16 MapData_GetTile(void* mgr, u32 room, s32 idx);
 extern "C" void fn_802F9974(void* mgr, u32 room, s32 idx, u16 value);
 extern "C" void fn_80226CA8(s32 idx, u32 room, Pnp2Vec* out);
 extern "C" void* GetActorPool();
@@ -61,7 +61,7 @@ extern "C" void fn_802E79B0(Pnp2Actor* this_) {
     s32 i;
     if (((Pnp2VT*)this_)->check() == 1) {
         for (i = 0; i < 0x400; i++) {
-            u16 v = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), this_->mRoomId, i);
+            u16 v = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), this_->mRoomId, i);
             if (this_->mSourceTileId == v) {
                 fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), this_->mRoomId, i, this_->mDestTileId);
                 if (this_->mSpawnSmoke != 0) {

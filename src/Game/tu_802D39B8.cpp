@@ -193,7 +193,7 @@ s32 fn_80230498(s32, const void*, s32, s32, s32, s32, s32);
   void fn_8023F78C(void);
   void fn_8023F728(void);
       void fn_8043D834(void*);
-    u32 fn_802F9908(void*, s32, s32);
+    u32 MapData_GetTile(void*, s32, s32);
     u32 fn_802DED40(s32, s32);
     void LoadBgCharData(void*, void*, int, int, int, int);
   }
@@ -665,12 +665,12 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     state->values31DF[room] = 0;
     if (room < 8) {
         for (i = 0; i < 0x800; i++) {
-            t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
+            t = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, i);
             if (t == 0x17 || t == 0x16) {
                 u32 d = fn_802DED40(room + 1, n);
                 roomArrays()->values2948[0][0x3c - n * 4] = i;
                 if ((u16)d == 0) {
-                    s32 v = (u16)fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room + 1, i);
+                    s32 v = (u16)MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room + 1, i);
                     switch (v) {
                     case 0x28: case 0x29: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2e: case 0x2f:
                         fn_802DEC40(room, n, v - 0x26);
@@ -761,12 +761,12 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
         }
     } else {
         for (i = 0; i < 0x800; i++) {
-            t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
+            t = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, i);
             if (t == 0x17 || t == 0x16) {
                 u32 d = fn_802DED40(room, n);
                 roomValueColumn(0x3c - n * 4)[(room - 7) * 64] = i;
                 if ((u16)d == 0) {
-                    s32 v = (u16)fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room + 8, i);
+                    s32 v = (u16)MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room + 8, i);
                     switch (v) {
                     case 0x28: case 0x29: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2e: case 0x2f:
                         fn_802DEC40(room, n, v - 0x26);
@@ -815,7 +815,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 }
                 (roomValueColumn(m) + 1)[(room - 7) * 64] = other;
                 if ((flags & bit) != 0) {
-                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, other));
+                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, other));
                     fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, other, 0x20);
                 }
                 bit <<= 2;
@@ -848,12 +848,12 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 down2 = roomTileDown(down);
                 right = roomTileRight(i);
                 right2 = roomTileRight(right);
-                tu = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, up);
-                td = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, down);
-                tl = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, left);
-                tr = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, right);
-                td2 = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, down2);
-                tr2 = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, right2);
+                tu = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, up);
+                td = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, down);
+                tl = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, left);
+                tr = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, right);
+                td2 = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, down2);
+                tr2 = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, right2);
                 if (t == 0x300) {
                     if (tl != 0x30a) skip = 1;
                 } else if (t == 0x310) {

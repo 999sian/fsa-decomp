@@ -23,7 +23,7 @@
 extern "C" char* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(char* a, s32 b, void* c, void* d, u32* e);
 extern "C" s32 fn_80226AE0(void* a, s32 b);
-extern "C" s32 fn_802F9908(void* a, s32 b, s32 c);
+extern "C" s32 MapData_GetTile(void* a, s32 b, s32 c);
 extern "C" u8 fn_801EE3C0(u16 a);
 extern "C" void fn_80226CA8(s32 a, s32 b, f32* c);
 extern "C" u16 getMapCellType(void* a, s32 b);
@@ -72,7 +72,7 @@ extern "C" u8 fn_802BA558(FireSpreadState* fire, int roomOrCell, JGeometry::TVec
         if (fire->spreadCooldown == 0) {
             roomOrCell = fn_80226AE0(&targetPosition, fire->mRoom);
             cellIndex = roomOrCell;
-            fire->tileId = fn_802F9908(*(void**)((char*)lbl_8053AB10 + 0x20), fire->mRoom, cellIndex);
+            fire->tileId = MapData_GetTile(*(void**)((char*)lbl_8053AB10 + 0x20), fire->mRoom, cellIndex);
             if (fn_801EE3C0(fire->tileId) == 1) {
                 fn_80226CA8(cellIndex, fire->mRoom, &tileCenter.x);
                 tileCenter.x += 8.0f;

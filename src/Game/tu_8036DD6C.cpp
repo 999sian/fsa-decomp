@@ -20,7 +20,7 @@ extern "C" void* fn_8036DD6C(void* this_, s16 param_2) {
 extern "C" void fn_8036DDCC(void) {}
 
 extern "C" u32 fn_80226BC4(f32* pos, s32 room);
-extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
+extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
@@ -34,7 +34,7 @@ extern const f32 lbl_80542D48;
 #pragma opt_propagation off
 extern "C" void fn_8036DDD0(u8* this_) {
     u32 tile = fn_80226BC4((f32*)(this_ + 0x244), *(s32*)(this_ + 4));
-    u16 kind = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
+    u16 kind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
     s32 i;
     if (kind != *(u16*)(this_ + 0x240)) {
         this_[0x250] = 1;
@@ -100,7 +100,7 @@ extern "C" void fn_8036DFF8(u8* this_) {
         JGeometry::TVec2<f32> probe0;
         probe0.set(*(f32*)(this_ + 0xc) - lbl_80542D4C, *(f32*)(this_ + 0x10));
         tile = fn_80226BC4((f32*)&probe0, *(s32*)(this_ + 4));
-        pk = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
+        pk = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
         if (pk == 0x1e1) {
             this_[0x11c] = 0;
             return;
@@ -113,7 +113,7 @@ extern "C" void fn_8036DFF8(u8* this_) {
         JGeometry::TVec2<f32> probe1;
         probe1.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - lbl_80542D4C);
         tile = fn_80226BC4((f32*)&probe1, *(s32*)(this_ + 4));
-        pk = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
+        pk = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
         if (pk == 0x1e1) {
             this_[0x11c] = 0;
             return;
@@ -127,7 +127,7 @@ extern "C" void fn_8036DFF8(u8* this_) {
         JGeometry::TVec2<f32> probe2;
         probe2.set(*(f32*)(this_ + 0xc) - lbl_80542D4C, *(f32*)(this_ + 0x10));
         tile = fn_80226BC4((f32*)&probe2, *(s32*)(this_ + 4));
-        pk = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
+        pk = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
         if (pk == 0x1f1) {
             this_[0x11c] = 0;
             return;
@@ -135,7 +135,7 @@ extern "C" void fn_8036DFF8(u8* this_) {
         JGeometry::TVec2<f32> probe3;
         probe3.set(*(f32*)(this_ + 0xc) - 16.0f, *(f32*)(this_ + 0x10) - 16.0f);
         tile = fn_80226BC4((f32*)&probe3, *(s32*)(this_ + 4));
-        pk = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
+        pk = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
         if (pk == 0x1e2) {
             this_[0x11c] = 0;
             return;

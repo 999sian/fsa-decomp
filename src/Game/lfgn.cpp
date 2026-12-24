@@ -59,7 +59,7 @@ extern "C" void fn_8036D920(void) {}
 extern "C" u8 fn_802DEBA0(void* actor);
 struct LfgnVec2 { f32 x, y; };
 extern "C" u32 fn_80226BC4(LfgnVec2* pos, u32 id);
-extern "C" u32 fn_802F9908(void* map, u32 id, u32 tile);
+extern "C" u32 MapData_GetTile(void* map, u32 id, u32 tile);
 extern "C" void Actor_CreateByID(void* mgr, u32 type, u32 id, Vec* pos, u32 p5, s32 a, s32 b);
 extern "C" char* lbl_8053AB10;
 
@@ -81,7 +81,7 @@ extern "C" void fn_8036D924(LeafActor* p) {
             q.x = x;
             q.y = y;
             u32 tile = fn_80226BC4(&q, p->mRoomId);
-            kind = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), p->mRoomId, tile) & 0x3FF;
+            kind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), p->mRoomId, tile) & 0x3FF;
             if ((u16)(kind - 0x1e1) <= 1 || kind == 0x1f1 || kind == 0x1f2) {
                 Vec pos;
                 pos.x = x;

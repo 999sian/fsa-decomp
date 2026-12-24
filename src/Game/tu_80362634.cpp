@@ -746,7 +746,7 @@ extern "C" void fn_80363F7C(char* self) {
     ((JGeometry::TVec3<f32>*)(self + 0xc))->add(*(JGeometry::TVec3<f32>*)(self + 0x3c));
 }
 
-extern "C" u32 fn_802F9908(void* obj, u32 room, u32 flags);
+extern "C" u32 MapData_GetTile(void* obj, u32 room, u32 flags);
 extern "C" const s32 lbl_80474598[];
 extern "C" const f32 lbl_8050C028[];
 extern "C" f32 lbl_80542B94;
@@ -782,7 +782,7 @@ extern "C" void fn_80363FFC(char* self) {
     }
 
     if (0.0f == *(volatile f32*)(self + 0x44) && 0.0f == *(f32*)(self + 0x14)) {
-        *(u16*)(self + 0x27a) = fn_802F9908(*(void**)((char*)lbl_8053AB10 + 0x20), *(u32*)(self + 4), ((((u32)ry & 0x100) << 1) | ((u32)rx & 0x100) | ((u32)ry & 0xf0) | ((u32)rx >> 4 & 0xf))) & 0x3ff;
+        *(u16*)(self + 0x27a) = MapData_GetTile(*(void**)((char*)lbl_8053AB10 + 0x20), *(u32*)(self + 4), ((((u32)ry & 0x100) << 1) | ((u32)rx & 0x100) | ((u32)ry & 0xf0) | ((u32)rx >> 4 & 0xf))) & 0x3ff;
         if (*(u16*)(self + 0x27a) == 0x1a8) {
             *(s32*)(self + 0x264) = 0;
             *(f32*)(self + 0x44) = 3.0f;

@@ -103,7 +103,7 @@ extern "C" void* ActorPool_GetByHandle(void*, void*);
 extern "C" void fn_802D782C(void* mgr, s32 v);
 extern "C" s32 fn_802D4C10(void* mgr, u32 room, u16 v);
 extern "C" void fn_802D7D00(void* mgr, u32 room, s32 idx, s32 v);
-extern "C" u16 fn_802F9908(void* mgr, u32 room, s32 idx);
+extern "C" u16 MapData_GetTile(void* mgr, u32 room, s32 idx);
 extern "C" void fn_802D7970(void* p, s32 v);
 extern "C" void fn_80226CA8(s32, u32, JGeometry::TVec3<f32>*);
 extern "C" u8 fn_802D6AC4(void*, s32);
@@ -624,7 +624,7 @@ extern "C" u32 fn_8029E248(char* self, const JGeometry::TVec2<f32>* __restrict p
     p.y = pos->y;
     p.x = pos->x;
     *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
+    *(u16*)(self + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
     u16 kind = *(u16*)(self + 0x24);
     if (kind == 0x19c || kind == 0x19d) {
         if (kind == 0x19d) {
@@ -651,7 +651,7 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
     p.y = pos->y;
     p.x = pos->x;
     *(s32*)(self + 0x20) = fn_80226BC4(&p, area);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), area, *(s32*)(self + 0x20));
+    *(u16*)(self + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), area, *(s32*)(self + 0x20));
     JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)GetPlayerPosition(p3);
     if (*(u16*)(self + 0x24) == 0x19c || *(u16*)(self + 0x24) == 0x19d) {
         found = FALSE;
@@ -723,7 +723,7 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
     return FALSE;
 }
 
-extern "C" u16 fn_802F9908(void* mgr, u32 room, s32 idx);
+extern "C" u16 MapData_GetTile(void* mgr, u32 room, s32 idx);
 #pragma opt_propagation off
 extern "C" u32 fn_8029E888(char* self, const volatile JGeometry::TVec2<f32>* pos, void* p3, u32 room) {
     f32 x;
@@ -734,7 +734,7 @@ extern "C" u32 fn_8029E888(char* self, const volatile JGeometry::TVec2<f32>* pos
     p.y = y;
     p.x = x;
     *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
+    *(u16*)(self + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
     JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)GetPlayerPosition(p3);
     return *(u16*)(self + 0x24) == 0x30;
 }
@@ -762,7 +762,7 @@ extern "C" void fn_8029E9EC(void* p, const JGeometry::TVec2<f32>* __restrict pos
     v0.y=pos->y;
     v0.x=pos->x;
     *(s32*)((u8*)object + 0x20) = fn_80226BC4(&v0, room);
-    *(u16*)((u8*)object + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)object + 0x20));
+    *(u16*)((u8*)object + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)object + 0x20));
     if (param_5 == 0) {
         if (!(((u16)param_4 < 0x21 || (u16)param_4 > 0x25) && (u16)(param_4 - 0x26) > 1 && (u16)param_4 != 0x36 && (u16)param_4 != 0x37)) {
             JGeometry::TVec2<f32> v2;
@@ -771,7 +771,7 @@ extern "C" void fn_8029E9EC(void* p, const JGeometry::TVec2<f32>* __restrict pos
             v2.y=pos->y+table[off/4+1];
             v2.x=pos->x+table[off/4];
             *(s32*)((u8*)object + 0x20) = fn_80226BC4(&v2, room);
-            *(u16*)((u8*)object + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)object + 0x20));
+            *(u16*)((u8*)object + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)object + 0x20));
             param_4 = *(u16*)((u8*)object + 0x24);
             WaveSetTile2(pos, room, param_4);
         } else {
@@ -834,7 +834,7 @@ if(x<0)x=0;else if(x>=512)x=511;
 if(y<0)y=0;else if(y>=512)y=511;
 s32 cell=((y&0x100)<<1)|(x&0x100)|(y&0xf0)|((x>>4)&0xf);
 u32 cellCopy=cell;
-u32 tile=fn_802F9908(*(void**)(lbl_8053AB10+0x20),room,cell);
+u32 tile=MapData_GetTile(*(void**)(lbl_8053AB10+0x20),room,cell);
 JGeometry::TVec3<f32> center;
 JGeometry::TVec3<f32> actorPos;
 JGeometry::TVec3<f32> lifted;
@@ -933,7 +933,7 @@ extern "C" u32 fn_802A01F0(char* self, const volatile JGeometry::TVec2<f32>* pos
     p.y = y;
     p.x = x;
     *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
+    *(u16*)(self + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
     u32 ret = 0;
     switch (*(u16*)(self + 0x24)) {
     case 0x16:
@@ -960,7 +960,7 @@ extern "C" s32 fn_802A02A8(char* waveController, const volatile JGeometry::TVec2
     tilePosition.y = y;
     tilePosition.x = x;
     *(s32*)(waveController + 0x20) = fn_80226BC4(&tilePosition, room);
-    *(u16*)(waveController + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(waveController + 0x20));
+    *(u16*)(waveController + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(waveController + 0x20));
     s32 pickupKind = -1;
     s32 replacementTile = 0x79;
     switch (*(u16*)(waveController + 0x24)) {
@@ -1158,7 +1158,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     layer=8;
     if(roomIndex<8)layer=1;
     s32 kind=fn_802373EC(root);
-    tile=fn_802F9908(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,*(s32*)(self+0x20));
+    tile=MapData_GetTile(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,*(s32*)(self+0x20));
     if(tile==14)return 0;
     if(player!=fn_8022EA0C((void*)linkedPlayer))return 0;
     if(tile!=0 || kind!=0) {
@@ -1295,7 +1295,7 @@ extern "C" void fn_802A1050(WaveTileState* tileState, const JGeometry::TVec2<f32
     JGeometry::TVec2<f32> samplePosition;
     WaveCopyPos(samplePosition, worldPosition->x, worldPosition->y);
     tileState->mTileIndex = fn_80226BC4(&samplePosition, 0);
-    tileState->mTileId = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), 0, tileState->mTileIndex);
+    tileState->mTileId = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), 0, tileState->mTileIndex);
     if (tileState->mTileId == 0x69 || tileState->mTileId == 0x68 || tileState->mTileId == 0x75 ||
         (u16)(tileState->mTileId - 0x6a) <= 1 || tileState->mTileId == 0x82 || tileState->mTileId == 0x5f ||
         (u16)(tileState->mTileId - 0x70) <= 3 || (u16)(tileState->mTileId - 0x40) <= 4 ||
@@ -1348,7 +1348,7 @@ extern "C" BOOL fn_802A1490(void* this_, const volatile JGeometry::TVec2<f32>* p
     tmp.y = y;
     tmp.x = x;
     *(u32*)((u8*)this_ + 0x20) = fn_80226BC4(&tmp, 0);
-    *(u16*)((u8*)this_ + 0x24) = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), 0, *(u32*)((u8*)this_ + 0x20));
+    *(u16*)((u8*)this_ + 0x24) = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), 0, *(u32*)((u8*)this_ + 0x20));
     if (lbl_8046CB88[*(u16*)((u8*)this_ + 0x24)] == 0) {
         return TRUE;
     }
@@ -1368,7 +1368,7 @@ extern "C" u32 fn_802A1554(char* self, const volatile JGeometry::TVec2<f32>* pos
     p.y = y;
     p.x = x;
     *(s32*)(self + 0x20) = fn_80226BC4(&p, 0);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), 0, *(s32*)(self + 0x20));
+    *(u16*)(self + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), 0, *(s32*)(self + 0x20));
     u16 kind = *(u16*)(self + 0x24);
     if (lbl_8046CB88[kind] == 0) {
         return 1;
@@ -1397,7 +1397,7 @@ extern "C" void fn_802A1688(char* self, const JGeometry::TVec2<f32>* pos, u32 ro
     JGeometry::TVec2<f32> p;
     WaveCopyPos(p, pos->x, pos->y);
     *(s32*)(obj + 0x20) = fn_80226BC4(&p, r);
-    *(u16*)(obj + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), r, *(s32*)(obj + 0x20));
+    *(u16*)(obj + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), r, *(s32*)(obj + 0x20));
     if (*(u16*)(obj + 0x24) == 0x81) {
         if (kind != 0x5342414c) {
             WaveRetileAt(at, r, 0x9d);
@@ -1423,7 +1423,7 @@ extern "C" s32 fn_802A1844(WaveTileState* tileState, const JGeometry::TVec2<f32>
     WaveCopyPos(samplePosition, worldPosition->x, worldPosition->y);
     tileState->mTileIndex = fn_80226BC4(&samplePosition, room);
     u32 roomId = room;
-    tileState->mTileId = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, tileState->mTileIndex);
+    tileState->mTileId = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileState->mTileIndex);
     if ((room == 0 && tileState->mTileId >= 0x1b0 && tileState->mTileId <= 0x1cf) || tileState->mTileId == 0x231 || tileState->mTileId == 0x8a || tileState->mTileId == 0x79 || tileState->mTileId == 0x7b || tileState->mTileId == 0x7d) {
         if (tileState->mTileId == 0x231) {
             JGeometry::TVec2<f32> replacementPosition;
@@ -1521,7 +1521,7 @@ extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::T
     samplePosition.y=y;
     samplePosition.x=x;
     tileState->mTileIndex = fn_80226BC4(&samplePosition, room);
-    tileState->mTileId = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, tileState->mTileIndex);
+    tileState->mTileId = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileState->mTileIndex);
     s32 changed = 1;
     u16 tileId = tileState->mTileId;
     if (tileId == 0x76) {
@@ -1655,7 +1655,7 @@ extern "C" void fn_802A20F0(char* self, const JGeometry::TVec2<f32>* pos_, int w
     JGeometry::TVec2<f32> p;
     p.y=y;p.x=x;
     *(s32*)(self+0x20)=fn_80226BC4(&p,r);
-    *(u16*)(self+0x24)=fn_802F9908(*(void**)(lbl_8053AB10+0x20),r,*(s32*)(self+0x20));
+    *(u16*)(self+0x24)=MapData_GetTile(*(void**)(lbl_8053AB10+0x20),r,*(s32*)(self+0x20));
     s32 handle=fn_80226AE0(pos,r);
 if(*(u16*)(self+0x24)==105){void* id;WaveCutTile(pos,r,122);
 id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
@@ -1786,7 +1786,7 @@ extern "C" u8 fn_802A3164(char* this_, const volatile JGeometry::TVec2<f32>* pos
     p.y = y;
     p.x = x;
     *(s32*)(this_ + 0x20) = fn_80226BC4(&p, room);
-    *(u16*)(this_ + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(this_ + 0x20));
+    *(u16*)(this_ + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(this_ + 0x20));
     u8 ret = 1;
     if (*(u16*)(this_ + 0x24) >= 0x40 && *(u16*)(this_ + 0x24) <= 0x44) {
         if (*(u16*)(this_ + 0x24) == 0x41) {

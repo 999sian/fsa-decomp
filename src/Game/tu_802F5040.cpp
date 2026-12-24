@@ -1675,7 +1675,7 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 b, void*
 extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
 extern "C" void fn_802F6CF4(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
 extern "C" void fn_802FEE68(Tu802F5040Tbl* base);
-extern "C" u16 fn_802F9908(Tu802F5040Tbl* base, s32 idx, s32 off) {
+extern "C" u16 MapData_GetTile(Tu802F5040Tbl* base, s32 idx, s32 off) {
     s32 v;
     if (idx >= 0 && idx < 4) {
         v = *(u16*)(base->m_tbl[idx] + off * 2);
@@ -2415,9 +2415,8 @@ extern "C" void fn_802FC268(u8* self, JGeometry::TVec3<f32>* pos, s32 a, u16* id
             GXBegin(GX_QUADS,GX_VTXFMT0,cnt[pal]*4);
             for(int by=0;by<2;by++) {
                 for(int bx=0;bx<2;bx++) {
-                    s32 y,x;
-                    for(y=0;y<16 && by*16+y<*(s32*)(self+0x2384)/2;y++) {
-                        for(x=0;x<16 && bx*16+x<*(s32*)(self+0x2380)/2;x++) {
+                    for(int y=0;y<16 && by*16+y<*(s32*)(self+0x2384)/2;y++) {
+                        for(int x=0;x<16 && bx*16+x<*(s32*)(self+0x2380)/2;x++) {
                             u16 id=idx[((by*2+bx)*16+y)*16+x];
                             if(id) {
                                 bgDrawTile(self, pos, id, pal, bx*32+x*2, by*32+y*2);

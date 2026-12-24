@@ -234,7 +234,7 @@ s32 fn_801F2718(Actor* a, u32 fourcc);
 void fn_8023A89C(void* box, s32 room, void* out);
 u8 fn_8023A97C(s32 idx, void* box, s32 room, void* out);
 u8 isRoomSwitchSet(void* mgr, s32 idx);
-u16 fn_802F9908(void* mgr, s32 room, u32 key);
+u16 MapData_GetTile(void* mgr, s32 room, u32 key);
 void SpawnParticleEffect(s32 room, Vec* vec, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 void Actor_PlaySound(Actor* a, u32 id, s32 n);
 void fn_802D79E8(void* mgr, s32 room, s32 n, f32 a, f32 b);
@@ -343,7 +343,7 @@ extern "C" void fn_802ADC18(Actor* a) {
         s32 yi = (s32)(py - b.i.y);
         s32 x = clampTileCoordinate(xi);
         s32 y = clampTileCoordinate(yi);
-        *(u16*)(p + 0x250) = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04,
+        *(u16*)(p + 0x250) = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04,
             ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf));
         *(s32*)(p + 0x230) = 1;
         break;

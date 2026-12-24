@@ -46,7 +46,7 @@ extern "C" void fn_802AB234(void) {}
 
 extern "C" s32 fn_8023AF14(f32* rect, s32 room, s32 zero, f32 z = 0.0f);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
+extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern "C" void fn_802F9974(void* mgr, s32 room, s32 word, u16 val);
 extern "C" u8 fn_80234F68(void);
 extern "C" void fn_802A3884(void* a, f32* pos, s32 zero, s32 room, s32 id);
@@ -87,12 +87,12 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         if (x < 0) x = 0; else if (x >= 512) x = 511;
         if (y < 0) y = 0; else if (y >= 512) y = 511;
         actor->index = ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
-        actor->tile = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), actor->field_04, actor->index) & 0x3ff;
+        actor->tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), actor->field_04, actor->index) & 0x3ff;
         actor->state = 1;
         break;
     }
     case 1: {
-        u32 current = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), actor->field_04, actor->index);
+        u32 current = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), actor->field_04, actor->index);
         u32 old = actor->tile;
         if (old == (current & 0x3ff)) break;
         switch (actor->kind) {
@@ -193,7 +193,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
                     } else {
                         JGeometry::TVec3<f32> pos;
                         pos.set(8.0f + actor->field_0C.x, 8.0f + actor->field_0C.y, 0.0f);
-                        SpawnParticleEffect(*(u32*)(self + 4), &pos, 0x503, 1, 0, 0, 0, 1, 1.0f);
+                        SpawnParticleEffect(*(volatile u32*)(self + 4), &pos, 0x503, 1, 0, 0, 0, 1, 1.0f);
                     }
                     if (actor->kind == 4)
                         fn_802A3884(lbl_8053AC98, (f32*)(self + 0xc), 0, actor->field_04, 0x4f);

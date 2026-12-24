@@ -166,7 +166,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
 }
 
 extern "C" int fn_80226AE0(void* a, int b);
-extern "C" unsigned short fn_802F9908(void* a, int b, int c);
+extern "C" unsigned short MapData_GetTile(void* a, int b, int c);
 extern "C" void fn_802AA868(void* self) {
     int* p = (int*)self;
     float* f = (float*)self;
@@ -180,7 +180,7 @@ extern "C" void fn_802AA868(void* self) {
     p[0x8f] = ((unsigned int)p[0x24] >> 17) & 0x1f;
     p[0x8c] = 0;
     room = fn_80226AE0(f + 3, p[1]);
-    *(unsigned short*)((unsigned char*)self + 0x244) = fn_802F9908(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), p[1], room);
+    *(unsigned short*)((unsigned char*)self + 0x244) = MapData_GetTile(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), p[1], room);
     cVar = isRoomSwitchSet(fn_802D6A9C(), p[0x8d]);
     if (cVar != 0) {
         float x;

@@ -32,7 +32,7 @@ void Tbgn_EmptyHook2(void) {}
 }
 
 extern char* lbl_8053AB10;
-extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
+extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern "C" void fn_802F9974(void* mgr, s32 room, s32 idx, u16 value);
 extern "C" void fn_80226CA8(s32 idx, s32 room, TbgnVec* out);
 extern "C" void* GetActorPool();
@@ -50,7 +50,7 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
     p->mTileScanIndex = 0;
     for (y = 0; y < 32; y++) {
         for (x = 0; x < 32; x++) {
-            tile = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), 0, p->mTileScanIndex) & 0x3FF;
+            tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), 0, p->mTileScanIndex) & 0x3FF;
             if (tile == 0x41) {
                 if (!fn_802D76A8(fn_802D6A9C(), sw)) {
                     fn_80226CA8(p->mTileScanIndex, 0, &pos);
@@ -68,7 +68,7 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
         p->mTileScanIndex = 0;
         for (y2 = 0; y2 < 32; y2++) {
             for (x2 = 0; x2 < 32; x2++) {
-                tile = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, p->mTileScanIndex) & 0x3FF;
+                tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, p->mTileScanIndex) & 0x3FF;
                 if (tile == 0x41) {
                     if (!fn_802D76A8(fn_802D6A9C(), sw)) {
                         fn_80226CA8(p->mTileScanIndex, room, &pos);
