@@ -158,6 +158,15 @@ static inline f32 poonSqrt(f32 x) {
     return x;
 }
 
+static inline void poonTickPair(char* p) {
+    if (*(s32*)(p + 0x234) > 0) {
+        --*(s32*)(p + 0x234);
+    }
+    if (*(s32*)(p + 0x238) > 0) {
+        --*(s32*)(p + 0x238);
+    }
+}
+
 static inline void poonTickTimers(char* p) {
     for (int i = 0; i < 4; i++, p += 4) {
         if (*(s32*)(p + 0x234) > 0) {
@@ -231,9 +240,13 @@ extern "C" void fn_80167C94(char* this_) {
             fn_801F2618(this_, 0, 0);
         }
     }
-    for (int timer = 0; timer < 4; timer++) {
-        if (((s32*)(this_ + 0x234))[timer] > 0) {
-            ((s32*)(this_ + 0x234))[timer]--;
+    for (int timer = 0; timer < 2; timer++) {
+        char* t = this_ + timer * 8;
+        if (*(s32*)(t + 0x234) > 0) {
+            *(s32*)(t + 0x234) -= 1;
+        }
+        if (*(s32*)(t + 0x238) > 0) {
+            *(s32*)(t + 0x238) -= 1;
         }
     }
     switch (*(s32*)(this_ + 0x230)) {
