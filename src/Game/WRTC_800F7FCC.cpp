@@ -589,64 +589,67 @@ extern "C" void fn_800F953C(void* this_) {
     WRTC_moveTowards(self,*(const JGeometry::TVec3f*)&out,k);
 }
 #pragma opt_lifetimes reset
+// Sets up a WRTC part of the Wart boss from its spawn parameter: an arm sits at its
+// gWartArmOffsets slot; a small part takes its formation slot, a start delay that grows
+// with the index, and (half the time) a random player's colour.
 extern "C" void WartPart_Init(void* this_) {
-    char* rng;
+    char* game;
     unsigned int multiplier;
-    char* p = (char*)this_;
-    ((JGeometry::TBox2<f32>*)(p+0x70))->set(-13.0f,-14.0f,13.0f,8.0f);
-    *(s32*)(p + 0x108) = 4;
-    *(s32*)(p + 0x230) = 0;
-    *(s32*)(p + 0x234) = 0;
-    *(u8*)(p + 0x246) = 0;
-    *(u16*)(p + 0x244) = 0;
-    *(u8*)(p + 0x249) = 0;
-    *(u8*)(p + 0x247) = (*(u32*)(p + 0x90) >> 16) & 0xff;
-    *(u8*)(p + 0x248) = *(u32*)(p + 0x90) >> 24;
-    if (*(u8*)(p + 0x248) == 2) {
-        ((JGeometry::TBox2<f32>*)(p+0x80))->set(-13.0f,-14.0f,13.0f,8.0f);
-        ((JGeometry::TBox2<f32>*)(p+0x60))->set(-13.0f,-14.0f,13.0f,8.0f);
-        *(f32*)(p + 0xc) += (f32)gWartArmOffsets[*(u8*)(p + 0x247) * 2];
-        *(f32*)(p + 0x10) += (f32)gWartArmOffsets[*(u8*)(p + 0x247) * 2 + 1];
-        *(u32*)(p + 0xb0) = 0x40004;
+    BossWartPart* part = (BossWartPart*)this_;
+    ((JGeometry::TBox2<f32>*)part->mBox70)->set(-13.0f, -14.0f, 13.0f, 8.0f);
+    part->mPriority = 4;
+    part->mFrame = 0;
+    part->mPhase = 0;
+    part->mWaitStage = 0;
+    part->mBounceAngle = 0;
+    part->mDrawDepthOverride = 0;
+    part->mIndex = (part->mSpawnParam >> 16) & 0xff;
+    part->mKind = part->mSpawnParam >> 24;
+    if (part->mKind == WART_PART_ARM) {
+        ((JGeometry::TBox2<f32>*)part->mBox80)->set(-13.0f, -14.0f, 13.0f, 8.0f);
+        ((JGeometry::TBox2<f32>*)part->mBox60)->set(-13.0f, -14.0f, 13.0f, 8.0f);
+        part->mPosition.x += (f32)gWartArmOffsets[part->mIndex * 2];
+        part->mPosition.y += (f32)gWartArmOffsets[part->mIndex * 2 + 1];
+        part->field_B0 = 0x40004;
     } else {
-        if (*(u8*)(p + 0x247) < 0x30) {
-            *(f32*)(p + 0xc) += (f32)gWartPartFormationOffsets[*(u8*)(p + 0x247) * 2];
-            *(f32*)(p + 0x10) += (f32)gWartPartFormationOffsets[*(u8*)(p + 0x247) * 2 + 1];
+        if (part->mIndex < WART_PART_FORMATION_SIZE) {
+            part->mPosition.x += (f32)gWartPartFormationOffsets[part->mIndex * 2];
+            part->mPosition.y += (f32)gWartPartFormationOffsets[part->mIndex * 2 + 1];
         } else {
-            *(f32*)(p + 0xc) += (f32)gWartPartFormationOffsets[0];
-            *(f32*)(p + 0x10) += (f32)gWartPartFormationOffsets[1];
+            part->mPosition.x += (f32)gWartPartFormationOffsets[0];
+            part->mPosition.y += (f32)gWartPartFormationOffsets[1];
         }
-        *(f32*)(p + 0x14) = lbl_8053BFAC;
-        *(u16*)(p + 0x24c) = 0;
+        part->mPosition.z = lbl_8053BFAC;
+        part->mStartDelay = 0;
         s32 step;
         int i;
-        for (i = 0; i < *(u8*)(p + 0x247); i++) {
+        for (i = 0; i < part->mIndex; i++) {
             step = 10;
-            if (*(u8*)(p + 0x247) < 0x1e) {
-                step = 0x28 - *(u8*)(p + 0x247);
+            if (part->mIndex < 30) {
+                step = 40 - part->mIndex;
             }
-            *(u16*)(p + 0x24c) = *(u16*)(p + 0x24c) + step;
+            part->mStartDelay = part->mStartDelay + step;
         }
-        f32 cnt = Game_CountActivePlayers(lbl_8053AAF8);
-        if (lbl_8053BFCC == cnt) {
-            *(s32*)(p + 0x23c) = -1;
-            *(u16*)(p + 0x94) = 0;
+        f32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
+        if (lbl_8053BFCC == playerCount) {
+            part->mPlayer = -1;
+            part->mPlayerTag = 0;
         } else {
-            multiplier=0x19660d;
-            union {u32 u; f32 f;} first;
-            f32 one=lbl_8053BFCC;
-            rng=(char*)lbl_8053AAF8;
-            *(u32*)(rng+0xb4)=*(u32*)(rng+0xb4)*multiplier+0x3c6ef35f;
-            first.u=(*(u32*)(rng+0xb4)>>9)|0x3f800000;
-            *(s32*)(p + 0x23c) = (s32)(cnt * (first.f-one));
-            *(u16*)(p + 0x94) = *(s32*)(p + 0x23c) + 1;
-            union {u32 u; f32 f;} second;
-            rng=(char*)lbl_8053AAF8;
-            *(u32*)(rng+0xb4)=*(u32*)(rng+0xb4)*multiplier+0x3c6ef35f;
-            second.u=(*(u32*)(rng+0xb4)>>9)|0x3f800000;
-            if ((s32)(lbl_8053BFA0 * (second.f-one)) < 1) {
-                *(s32*)(p + 0x23c) = -1;
-                *(u16*)(p + 0x94) = 0;
+            multiplier = 0x19660d;
+            union { u32 u; f32 f; } first;
+            f32 one = lbl_8053BFCC;
+            game = (char*)lbl_8053AAF8;
+            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
+            first.u = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            part->mPlayer = (s32)(playerCount * (first.f - one));
+            part->mPlayerTag = part->mPlayer + 1;
+            union { u32 u; f32 f; } second;
+            game = (char*)lbl_8053AAF8;
+            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
+            second.u = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            if ((s32)(lbl_8053BFA0 * (second.f - one)) < 1) {
+                part->mPlayer = -1;
+                part->mPlayerTag = 0;
             }
         }
     }
