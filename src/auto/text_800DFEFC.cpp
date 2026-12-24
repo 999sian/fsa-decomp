@@ -102,6 +102,21 @@ inline u32 J3DMaterialFactory_v21::countStages(int idx) const
 	return numTevStages;
 }
 
+// A material has at most eight textures, whatever its number of TEV stages.
+static inline u32 calcTexNoNum(u32 tevStageNum)
+{
+	return tevStageNum > 8 ? 8 : tevStageNum;
+}
+
+// Selects the swap tables of one TEV stage.
+static inline void setTevStageSwapMode(const J3DMaterialFactory_v21* factory, J3DMaterial* material, J3DMaterialInitData_v21* initData, u32 stage)
+{
+	if (initData->mTevSwapModeInfoIndex[stage] != 0xffff) {
+		material->mTevBlock->getTevStage(stage)->setTexSel(factory->mTevSwapModeInfo[initData->mTevSwapModeInfoIndex[stage]].mTexSel);
+		material->mTevBlock->getTevStage(stage)->setRasSel(factory->mTevSwapModeInfo[initData->mTevSwapModeInfoIndex[stage]].mRasSel);
+	}
+}
+
 J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* pMaterial, int idx, u32 flags) const
 {
 	J3DMaterial* material = pMaterial;
