@@ -1294,7 +1294,6 @@ extern "C" void Hud8041_UpdateForceGemCounter(u8* self) {
         SetCounterDigitAt8041(self, slot + 3, GetSharedArchiveResource('TIMG', hudDigitTextureNames8041[count]));
     }
 }
-#pragma opt_lifetimes off
 extern u8* lbl_8053AD30;
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8023BE0C(void);
