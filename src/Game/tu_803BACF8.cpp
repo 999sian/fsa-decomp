@@ -463,17 +463,6 @@ static inline void saveSetStatus(CARDFileInfo* fileInfo) {
     CARDSetIconSpeed(&stat, 7, 0);
     CARDSetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &stat);
 }
-static inline u32 saveBlockChecksum(const u16* p) {
-    u32 check = 0;
-    s32 sum = 0;
-    for (s32 i = 0xffe; i > 0; i--) {
-        u16 value = *p++;
-        sum += value;
-        check = (check + ~value) & 0xffff;
-    }
-    check = (sum << 16) | (check & 0xffff);
-    return check;
-}
 extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) {
     OSCalendarTime cal;
     s32 result;
