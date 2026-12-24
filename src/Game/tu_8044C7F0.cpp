@@ -82,7 +82,7 @@ static const u16 sSelectParticlesC[7] = { 0x1ea, 0x1f9, 0x1f0, 0x1ed, 0x1f6, 0x1
 
 extern "C" void fn_804316EC(void*);
 extern void* lbl_8053AEC0;
-extern void* lbl_8053AF40;
+extern void* gCollectMenu;
 extern void* lbl_8053AF80;
 extern void* lbl_804B1D58[];
 extern "C" void fn_80459274(void* a);
@@ -785,8 +785,8 @@ extern f32 lbl_80543E34;
 extern f32 lbl_80543E38;
 extern f32 lbl_80543E3C;
 extern "C" void* fn_8044F664(void) {
-    if (lbl_8053AF40 != 0) {
-        return *(void**)((char*)lbl_8053AF40 + 0x184);
+    if (gCollectMenu != 0) {
+        return *(void**)((char*)gCollectMenu + 0x184);
     }
     return (void*)9;
 }
@@ -1640,7 +1640,7 @@ extern "C" void* CollectMenu_Destroy(u8* self, s16 deleting) {
             }
             *(void**)(self + 0x60 + i * 4) = NULL;
         }
-        lbl_8053AF40 = NULL;
+        gCollectMenu = NULL;
         if (deleting > 0) {
             __dl__FPv(self);
         }
@@ -1674,7 +1674,7 @@ extern "C" u8* CollectMenu_Create(u8* self) {
     __construct_array(self + 0x154, __ct__Q28JUtility6TColorFv, 0, 4, 2);
     __construct_array(self + 0x15c, __ct__Q28JUtility6TColorFv, 0, 4, 2);
     __construct_array(self + 0x164, fn_80453830, 0, 0x10, 2);
-    lbl_8053AF40 = self;
+    gCollectMenu = self;
     *(J2DScreen**)(self + 4) = new J2DScreen;
     (*(J2DScreen**)(self + 4))->setPriority("collect.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x4c));
     OSInitFastCast();

@@ -7,7 +7,7 @@ extern void* lbl_80558268;
 extern void* lbl_80558098;
 extern void* lbl_804CA240[];
 extern void* lbl_8053AAF8[2];
-extern void* lbl_8053AF40;
+extern void* gCollectMenu;
 extern void* lbl_8053AF48;
 extern void* lbl_8053AD70;
 extern "C" void fn_8044AA04(void*);
@@ -129,7 +129,7 @@ extern "C" void* lbl_8053AAF8[2];
 extern "C" int fn_8037AEAC(void* self_) {
     u8* self = (u8*)self_;
     int ret;
-    if (*((u8*)lbl_8053AAF8[0] + 0x7f)) ret = fn_8044F680(lbl_8053AF40);
+    if (*((u8*)lbl_8053AAF8[0] + 0x7f)) ret = fn_8044F680(gCollectMenu);
     else ret = fn_80453B14(lbl_8053AF48);
     int state;
     if (lbl_8053AD70 != 0) {
