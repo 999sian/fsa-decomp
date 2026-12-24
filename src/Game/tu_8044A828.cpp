@@ -208,10 +208,7 @@ extern "C" u8 lbl_80529DEC[];
 extern "C" void* fn_8044B4B8(VObj** param_1) {
     *(void**)param_1 = lbl_804B1D00;
     lbl_8053AF28 = (int)param_1;
-    J2DScreen* screen = (J2DScreen*)__nw__FUl(0x118);
-    if (screen != 0) {
-        __ct__9J2DScreenFv(screen);
-    }
+    J2DScreen* screen = new J2DScreen();
     param_1[1] = (VObj*)screen;
     setPriority__9J2DScreenFPCcUlP10JKRArchive((J2DScreen*)param_1[1], lbl_80490F30, 0x1100000, *(void**)(lbl_80529DEC + 0x10));
     VObj* a = (VObj*)__nw__FUl(0x2c);
