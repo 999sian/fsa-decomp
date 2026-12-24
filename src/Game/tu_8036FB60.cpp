@@ -1023,26 +1023,20 @@ extern "C" const s32 lbl_80474ED0[];
 extern "C" const f32 lbl_80542E38;
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_80372400(char* self) {
-    struct Tbl {
-        s32 ids[0x27];
-        char name0[0x14];
-        char name1[1];
-    };
     Vec saved;
     s32 i;
-    const Tbl* tbl = (const Tbl*)lbl_80474ED0;
 
     if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) == 0) {
         JGeometry::setTVec3f((f32*)(self + 0xc), (f32*)&saved);
         for (i = 0; i < 4; i++) {
             JGeometry::setTVec3f((f32*)(self + 0x294 + i * 0xc), (f32*)(self + 0xc));
-            fn_801F06F0(self, tbl->name0, *(s32*)(self + 0x350 + i * 4) + tbl->ids[*(s32*)(self + 0x364)], 0, 7, 1.0f, 1.0f);
+            fn_801F06F0(self, "enemy_both2_sob.bin", *(s32*)(self + 0x350 + i * 4) + lbl_80474ED0[*(s32*)(self + 0x364)], 0, 7, 1.0f, 1.0f);
         }
         if (*(u8*)(self + 0x399) == 0) {
             JGeometry::setTVec3f((f32*)&saved, (f32*)(self + 0xc));
         } else {
             JGeometry::setTVec3f((f32*)(self + 0x324), (f32*)(self + 0xc));
-            fn_801F06F0(self, tbl->name1, *(s32*)(self + 0x368) + *(s32*)(self + 0x370), 0, 7, 1.0f, 1.0f);
+            fn_801F06F0(self, "enemy_both_sob.bin", *(s32*)(self + 0x368) + *(s32*)(self + 0x370), 0, 7, 1.0f, 1.0f);
             JGeometry::setTVec3f((f32*)&saved, (f32*)(self + 0xc));
         }
     }
