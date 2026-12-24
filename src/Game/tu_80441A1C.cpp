@@ -224,6 +224,14 @@ struct Unk80442254Vt2 {
     virtual void m12() = 0;
     virtual void* m13(s32, u64, void*) = 0;
 };
+static inline const char* openMenuText(Menu80441A1C* menu, s32 result, s32 idx, s32 zero) {
+    menu->movePane->field22 = zero;
+    menu->result = result;
+    menu->player = idx;
+    menu->state = 1;
+    menu->timer = zero;
+    return ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(idx, 0x5477743031LL, (void*)zero))->getStringPtr();
+}
 
 extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (menu->player << 1)) & 3;
