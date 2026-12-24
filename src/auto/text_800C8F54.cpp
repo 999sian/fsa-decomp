@@ -987,7 +987,6 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
     u32 indOrderCopy, indOrder, indScale, indStageCopy, indStage;
     u16 chanCopy[2], zCopy[2], z[2], chan[2];
     u8 nTev;
-    u32 nTex;
     u8 nInd;
     u8 swapAlpha;
     u8 swapColor;
@@ -1035,14 +1034,10 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
     }
     u32 no;
     u16* swap;
-    u32 stageIndex;
-    u8* data = (u8*)self->mInitData;
-    u16* remap = self->mMatRemapTable;
-    u8* entry;
-    for (stageIndex = 0; (u8)stageIndex < nTev; stageIndex++) {
-        entry = data + idx[remap] * 0x14c;
-        ((void (*)(void*, const J3DMaterialFactory*, int, int))fn_800CB460)(stage, self, idx, (u8)stageIndex);
-        no = stageIndex & 0xff;
+    for (u8 i = 0; i < nTev; i++) {
+        u8* entry = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
+        ((void (*)(void*, const J3DMaterialFactory*, int, int))fn_800CB460)(stage, self, idx, i);
+        no = i;
         stageCopy[0] = stage[0];
         stageCopy[1] = stage[1];
         ((J3DTevBlock*)*(void**)((u8*)material + 0x2c))->v40(no, stageCopy);
@@ -1074,6 +1069,7 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
         ((J3DColorBlock*)*(void**)((u8*)material + 0x24))->v21(i, chanCopy);
     }
     u8* init = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
+    u32 nTex;
     if (init[3] != 0xff) nTex = ((u8*)self->unk_0C[6])[init[3]];
     else nTex = 0;
     ((J3DTexGenBlock*)*(void**)((u8*)material + 0x28))->v15(((u8 (*)(const J3DMaterialFactory*, int))fn_800CB15C)(self, idx));
