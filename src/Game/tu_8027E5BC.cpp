@@ -207,66 +207,70 @@ void fn_8027E5BC(char* p, f32 f) {
     }
 }
 #pragma opt_propagation reset
-void Player_FaceNearestPlayer(char* p) {
-    s32 area;
+/* Keeps a target player at +0x11fc (dropped when it leaves the room or gets too far),
+ * switches to any clearly closer player, then turns the player (facing +0x3dc/+0x3e8)
+ * towards the target in one of four directions; with no target it faces 2. */
+void Player_FaceNearestPlayer(char* player) {
+    s32 myRoom;
     s32 i;
     f32 minDist;
-    if (S32(p, 0x11fc) >= 0) {
-        if (!fn_80235580(S32(p, 0x11fc))) {
-            area = S32(p, 0x3b4);
-            s32 room = fn_8023DE58(S32(p, 0x11fc));
-            if (room == area) {
-                if (!((*GetPlayerPosition(S32(p, 0x11fc)) - VEC(p, 0x8)).length() > lbl_80540350)) {
-                    goto join;
+    if (S32(player, 0x11fc) >= 0) {
+        if (!fn_80235580(S32(player, 0x11fc))) {
+            myRoom = S32(player, 0x3b4);
+            s32 targetRoom = fn_8023DE58(S32(player, 0x11fc));
+            if (targetRoom == myRoom) {
+                if (!((*GetPlayerPosition(S32(player, 0x11fc)) - VEC(player, 0x8)).length() > lbl_80540350)) {
+                    goto keepTarget;
                 }
             }
         }
-        S32(p, 0x11fc) = -1;
+        S32(player, 0x11fc) = -1;
     }
-join:
-    if (S32(p, 0x11fc) >= 0) {
-        minDist = (*GetPlayerPosition(S32(p, 0x11fc)) - VEC(p, 0x8)).length();
+keepTarget:
+    if (S32(player, 0x11fc) >= 0) {
+        minDist = (*GetPlayerPosition(S32(player, 0x11fc)) - VEC(player, 0x8)).length();
     } else {
         minDist = lbl_80540350;
     }
     for (i = 0; i < 4; i++) {
-        if (i == S32(p, 0x4)) {
+        if (i == S32(player, 0x4)) {
             continue;
         }
-        if (fn_802486A0(p) == 4) {
-            s32 state = fn_80248778(p);
-            s32 current = fn_80240888(p);
+        if (fn_802486A0(player) == 4) {
+            s32 state = fn_80248778(player);
+            s32 current = fn_80240888(player);
             if (current != state) continue;
         }
-        if ((*GetPlayerPosition(i) - VEC(p, 0x8)).length() < minDist - lbl_80540354) {
-            S32(p, 0x11fc) = i;
-            minDist = (*GetPlayerPosition(i) - VEC(p, 0x8)).length();
+        /* only switch when the other player is closer by a margin */
+        if ((*GetPlayerPosition(i) - VEC(player, 0x8)).length() < minDist - lbl_80540354) {
+            S32(player, 0x11fc) = i;
+            minDist = (*GetPlayerPosition(i) - VEC(player, 0x8)).length();
         }
     }
-    if (S32(p, 0x11fc) < 0) {
-        S32(p, 0x3dc) = 2;
-        S32(p, 0x3e8) = 2;
+    if (S32(player, 0x11fc) < 0) {
+        S32(player, 0x3dc) = 2;
+        S32(player, 0x3e8) = 2;
         return;
     }
-    JGeometry::TVec3<f32> d(*GetPlayerPosition(S32(p, 0x11fc)) - VEC(p, 0x8));
-    f32 angle = JMath::atanTable_.atan2_(d.y, d.x);
+    JGeometry::TVec3<f32> toTarget(*GetPlayerPosition(S32(player, 0x11fc)) - VEC(player, 0x8));
+    f32 angle = JMath::atanTable_.atan2_(toTarget.y, toTarget.x);
     angle *= lbl_80540358;
     s16 ang = (s16)angle;
     if (ang < -0x6000) {
-        S32(p, 0x3dc) = 1;
-        S32(p, 0x3e8) = 1;
+        S32(player, 0x3dc) = 1;
+        S32(player, 0x3e8) = 1;
     } else if (ang < -0x2000) {
-        S32(p, 0x3dc) = 3;
-        S32(p, 0x3e8) = 3;
+        S32(player, 0x3dc) = 3;
+        S32(player, 0x3e8) = 3;
     } else if (ang < 0x2000) {
-        S32(p, 0x3dc) = 0;
-        S32(p, 0x3e8) = 0;
+        S32(player, 0x3dc) = 0;
+        S32(player, 0x3e8) = 0;
     } else if (ang < 0x6000) {
-        S32(p, 0x3dc) = 2;
-        S32(p, 0x3e8) = 2;
+        S32(player, 0x3dc) = 2;
+        S32(player, 0x3e8) = 2;
     } else {
-        S32(p, 0x3dc) = 1;
-        S32(p, 0x3e8) = 1;
+        S32(player, 0x3dc) = 1;
+        S32(player, 0x3e8) = 1;
     }
 }
 
