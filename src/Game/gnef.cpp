@@ -446,8 +446,8 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         UpdateEmitterPosition(self->mHandles[5], &self->m268, 0, -1, 0);
         if (self->m275 > 2) self->m275 -= 2; else self->m275 = 0;
         *(u8*)(self->mHandles[0] + 0xbb) = self->m275;
-        if (self->m270 >= lbl_80541424) {
-            self->m270 = lbl_80541424;
+        if (self->m270 >= 40.0f) {
+            self->m270 = 40.0f;
             gnefDelete(self->mHandles[0]);
             self->m24C = 12;
         }
