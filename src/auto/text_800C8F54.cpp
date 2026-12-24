@@ -283,7 +283,7 @@ public:
     virtual void v35();
     virtual void v36();
     virtual void v37(u8);
-    virtual void v38();
+    virtual u8 v38();
     virtual void v39();
     virtual void v40(u32, void*);
     virtual u8* v41(u32);
@@ -989,21 +989,12 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
     u8 swapAlpha;
     u8 swapColor;
     if (!material) {
-        J3DMaterial* newMat = (J3DMaterial*)operator new(0x4c);
-        if (newMat) {
-            *(void**)newMat = __vt__11J3DMaterial;
-            *(u32*)((u8*)newMat + 0x40) = 0x3cf3cf00;
-            *(u32*)((u8*)newMat + 0x44) = 0x00f3cf3c;
-            newMat->initialize();
-            *(void**)newMat = __vt__18J3DPatchedMaterial;
-            ((J3DPatchedMaterial*)newMat)->initialize();
-        }
-        material = newMat;
+        material = new J3DPatchedMaterial;
     }
     bool indFlag = (flags & 0x03000000) != 0;
     *(void**)((u8*)material + 0x24) = createColorBlock__11J3DMaterialFUl(0x40000000);
-    *(void**)((u8*)material + 0x28) = new PatchedTexGenBlockMem;
-    *(void**)((u8*)material + 0x2c) = new PatchedTevBlockMem;
+    *(void**)((u8*)material + 0x28) = new J3DTexGenBlockPatched;
+    *(void**)((u8*)material + 0x2c) = new J3DTevBlockPatched;
     *(void**)((u8*)material + 0x30) = createIndBlock__11J3DMaterialFi(indFlag);
     *(void**)((u8*)material + 0x34) = createPEBlock__11J3DMaterialFUlUl(0x10000000, ((u8*)self->mInitData)[self->mMatRemapTable[idx] * 0x14c]);
     *(u16*)((u8*)material + 0x14) = idx;
