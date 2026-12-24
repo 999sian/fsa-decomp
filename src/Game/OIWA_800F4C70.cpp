@@ -359,8 +359,9 @@ static inline void oiwaUpdate(char* this_) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void Oiwa_UpdateBouncing(char* this_) {
-    oiwaUpdate(this_);
+// Update for the bouncing boulder variants (0 and 4); the logic is in oiwaUpdate.
+extern "C" void Oiwa_UpdateBouncing(char* rock) {
+    oiwaUpdate(rock);
 }
 #pragma opt_lifetimes reset
 extern "C" double sin(double);
