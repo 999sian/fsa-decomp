@@ -213,7 +213,6 @@ extern "C" f32 lbl_8053F7E0;
 extern "C" f32 lbl_8053F7E4;
 extern "C" f64 lbl_8053F788;
 extern "C" f64 lbl_8053F798;
-extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c);
 s32 fn_802265FC(void* a, s32 b);
 u8 fn_802DEB58();
 void fn_802F745C(void* a, void* b, void* c, void* d);
