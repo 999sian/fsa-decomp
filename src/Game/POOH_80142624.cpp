@@ -77,7 +77,7 @@ struct PoohSinCos {
 };
 
 /* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
-static inline f32 poohRand01() {
+static f32 poohRand01() {
     PoohGame* g = (PoohGame*)lbl_8053AAF8;
     return g->rnd.get_ufloat_1();
 }
@@ -178,7 +178,7 @@ extern "C" void fn_8014292C(Actor* p) {
         if((s32)p->field_E0==0x1d) {
             SpawnParticleEffect(p->field_04,&p->field_0C,0x1ff,1,1,0,0,1,lbl_8053CF30);
             if(p->field_94==9) {
-                if(poohRand01()<lbl_8053CF3C) Actor_CreateByID(GetActorPool(),0x4d54424f,p->field_04,&p->field_0C,1,-1,-1);
+                if(((PoohGame*)lbl_8053AAF8)->rnd.get_ufloat_1()<lbl_8053CF3C) Actor_CreateByID(GetActorPool(),0x4d54424f,p->field_04,&p->field_0C,1,-1,-1);
                 else Actor_CreateByID(GetActorPool(),0x48415254,p->field_04,&p->field_0C,0,-1,-1);
             }
         }
@@ -195,9 +195,9 @@ extern "C" void fn_8014292C(Actor* p) {
         POOH_S32(p,0x230)=1;
     case 1:
         fn_801F71A4(&p->field_0C.z,lbl_8053CF50*((const PoohSinCos*)sincosTable___5JMath)[(u16)POOH_S32(p,0x24c)>>5].s+lbl_8053CF4C,lbl_8053CF44,lbl_8053CF30);
-        POOH_S32(p,0x24c) += (s32)(lbl_8053CF54*poohRand01())+0x200;
+        POOH_S32(p,0x24c) += (s32)(lbl_8053CF54*((PoohGame*)lbl_8053AAF8)->rnd.get_ufloat_1())+0x200;
         if((p->field_94==2 || p->field_94==6) && POOH_S32(p,0x238)==0) {
-            POOH_S32(p,0x238)=(s32)(lbl_8053CF58*poohRand01())+150;
+            POOH_S32(p,0x238)=(s32)(lbl_8053CF58*((PoohGame*)lbl_8053AAF8)->rnd.get_ufloat_1())+150;
             POOH_S32(p,0x248)++;
             POOH_S32(p,0x248)&=1;
             if(POOH_S32(p,0x248)==0) Actor_PlaySound(p,0x4001d,0);
@@ -236,7 +236,7 @@ extern "C" void fn_8014292C(Actor* p) {
             }
         } else p->field_B0=0;
         if(POOH_S32(p,0x23c)==0) {
-            POOH_S32(p,0x23c)=(s32)(lbl_8053CF60*poohRand01())+60;
+            POOH_S32(p,0x23c)=(s32)(lbl_8053CF60*((PoohGame*)lbl_8053AAF8)->rnd.get_ufloat_1())+60;
             POOH_S32(p,0x250)^=1;
         }
         Actor_FindNearestPlayer(p,p->field_198,&hit,&result,0,0,0,0);
