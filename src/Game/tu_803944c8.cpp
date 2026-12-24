@@ -1183,7 +1183,6 @@ struct MsgProc {
         m218 = a;
         m21c = b;
     }
-    u8 slotLineAt(int i) const { return slotLine[i]; }
     // Row of a slot's line, counted from the first line shown.
     s32 slotRow(u8 i) {
         s32 top = lineTab[layout->m15c];
