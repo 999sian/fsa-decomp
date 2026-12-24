@@ -159,7 +159,7 @@ extern "C" void fn_8008D94C(u32* self, u16* padStatus, u32 stickStatus);
 extern "C" void fn_8008D424(int);
 extern "C" void JUTGamePad_update(void*);
 extern "C" void fn_8008D864(void);
-extern "C" u32 lbl_8052EB18[];
+extern "C" u32 JUTGamePad_mPadMStick[];
 extern "C" u32 lbl_8052EB58[];
 extern "C" u32 lbl_8053A930;
 extern "C" s32 lbl_80539D9C;
@@ -186,11 +186,11 @@ extern "C" u32 fn_8008D15C(void)
     for (i = 0; i < 4; i++) {
         mask = 0x80000000 >> i;
         if (((PADStatus*)lbl_8052EA28)[i].err == 0) {
-            u32 packed = fn_8008DAF8((f32*)&lbl_8052EB18[i * 4], ((PADStatus*)lbl_8052EA28)[i].stickX, ((PADStatus*)lbl_8052EA28)[i].stickY, lbl_80539D98, 0, JUTGamePad_mPadButton[i * 12]) << 24;
+            u32 packed = fn_8008DAF8((f32*)&JUTGamePad_mPadMStick[i * 4], ((PADStatus*)lbl_8052EA28)[i].stickX, ((PADStatus*)lbl_8052EA28)[i].stickY, lbl_80539D98, 0, JUTGamePad_mPadButton[i * 12]) << 24;
             packed |= fn_8008DAF8((f32*)&lbl_8052EB58[i * 4], ((PADStatus*)lbl_8052EA28)[i].substickX, ((PADStatus*)lbl_8052EA28)[i].substickY, lbl_80539D98, 1, JUTGamePad_mPadButton[i * 12]) << 16;
             fn_8008D94C(&JUTGamePad_mPadButton[i * 12], (u16*)&((PADStatus*)lbl_8052EA28)[i], packed);
         } else if (((PADStatus*)lbl_8052EA28)[i].err == -1) {
-            fn_8008DAF8((f32*)&lbl_8052EB18[i * 4], 0, 0, lbl_80539D98, 0, 0);
+            fn_8008DAF8((f32*)&JUTGamePad_mPadMStick[i * 4], 0, 0, lbl_80539D98, 0, 0);
             fn_8008DAF8((f32*)&lbl_8052EB58[i * 4], 0, 0, lbl_80539D98, 1, 0);
             fn_8008D94C(&JUTGamePad_mPadButton[i * 12], 0, 0);
             if ((lbl_8053A928 & mask) == 0) {
@@ -274,7 +274,7 @@ extern "C" void JUTGamePad_update(void* this_) {
     if (p->mPortNum != -1) {
         if (p->mPortNum >= 0 && p->mPortNum < 4) {
             p->mButtons = ((JUTGamePad::CButton*)JUTGamePad_mPadButton)[p->mPortNum];
-            p->mMainStick = ((JUTGamePad::CStick*)lbl_8052EB18)[p->mPortNum];
+            p->mMainStick = ((JUTGamePad::CStick*)JUTGamePad_mPadMStick)[p->mPortNum];
             p->mSubStick = ((JUTGamePad::CStick*)lbl_8052EB58)[p->mPortNum];
             p->mErrorStatus = getPadError((PADStatus*)lbl_8052EA28, p->mPortNum);
         }
