@@ -5,10 +5,10 @@
 
 // ---- from src/Game/fn_803A8600.cpp ----
 extern void* lbl_8053AAF8[2];
-extern void* lbl_8053AD98;
+extern void* gCurrentMenu;
 extern "C" void* fn_803A85E4(void) {
-    if (lbl_8053AD98 != 0) {
-        return *(void**)((char*)lbl_8053AD98 + 0xc);
+    if (gCurrentMenu != 0) {
+        return *(void**)((char*)gCurrentMenu + 0xc);
     }
     return (void*)4;
 }
@@ -90,7 +90,7 @@ extern "C" void fn_803A86A4(void* this_) {
 // (lbl_80529DEC->0x8), calls own virtual slot 0 (byte offset 0x8) on
 // this->0x4/0x8 if set (clearing each afterward), calls a real
 // virtual slot 1 (byte offset 0xc) on another manager sub-object
-// (lbl_80529DEC->0x28), zeroes the global lbl_8053AD98, then
+// (lbl_80529DEC->0x28), zeroes the global gCurrentMenu, then
 // conditionally forwards to __dl__FPv. See
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why the calls
 // go through real `virtual` members rather than manual casts.
@@ -124,7 +124,7 @@ extern "C" void* fn_803A87A8(void* this_, s16 flag) {
         *(void**)((char*)this_ + 0x8) = 0;
         void* obj2 = *(void**)((u8*)lbl_80529DEC + 0x28);
         ((SlotB*)obj2)->slot1();
-        lbl_8053AD98 = NULL;
+        gCurrentMenu = NULL;
         if (flag > 0) {
             __dl__FPv(this_);
         }
@@ -203,6 +203,6 @@ Menu_803A8884::Menu_803A8884() {
     if (!Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC + 0xc), 3)) {
         Sound_LoadMenuWaveArcs(lbl_8053AF80);
     }
-    lbl_8053AD98 = this;
+    gCurrentMenu = this;
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

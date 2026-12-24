@@ -726,7 +726,7 @@ extern "C" void fn_80390108(void*);
 extern void* lbl_8053AD88;
 extern void* lbl_8053ADD0;
 extern void* lbl_8053ADB0;
-extern void* lbl_8053AD98;
+extern void* gCurrentMenu;
 extern void* lbl_8053AD90;
 extern "C" void fn_80139D3C(void*);
 extern "C" void fn_80139CC4(void*);
@@ -794,7 +794,7 @@ extern "C" void fn_80136828(void* this_) {
         case 4:
             fn_8013BB64(lbl_8053AB10);
             fn_8013BB18(lbl_8053AB10);
-            fn_803A8664(lbl_8053AD98);
+            fn_803A8664(gCurrentMenu);
             fn_8013B71C(lbl_8053AB10);
             fn_8013B618(lbl_8053AB10);
             break;
@@ -1140,7 +1140,7 @@ extern void* lbl_8053AD80;
 extern void* lbl_8053AD88;
 extern void* lbl_8053ADD0;
 extern void* lbl_8053ADB0;
-extern void* lbl_8053AD98;
+extern void* gCurrentMenu;
 extern void* lbl_8053AD90;
 extern void* lbl_8053AD70;
 extern void* lbl_8053AED0;
@@ -1291,9 +1291,9 @@ extern "C" void fn_80137300(char* this_) {
         case 4:
             if (*(s32*)(this_ + 0x60) == 0) {
                 *(s32*)(this_ + 0x60) = 1;
-                fn_803A86A4(lbl_8053AD98);
+                fn_803A86A4(gCurrentMenu);
             }
-            fn_803A8600(lbl_8053AD98);
+            fn_803A8600(gCurrentMenu);
             fn_8013BBE0(lbl_8053AB10);
             if (fn_803A85E4() != 4) {
                 if (fn_803A85E4() == 1 || fn_803A85E4() == 6) {
