@@ -399,12 +399,16 @@ extern "C" void fn_8032ABE0(void* this_) {
     }
 }
 
+/* Ground check for a falling object: once it is on the ground, a pit cell (3)
+ * makes it fall in (state 5), a deep liquid cell (0xe) sinks it with a splash
+ * sized by 0x268, and a shallow cell (0xd) makes it float (state 6). Returns
+ * 1 if the object was taken by the cell. */
 extern "C" s32 fn_8032B0A4(void* this_) {
     u8* p = (u8*)this_;
     u16 subtype = *(u16*)(p + 0x94);
-    s32 sVar;
-    u32 id1;
-    u32 id2;
+    s32 cellType;
+    u32 splashId;
+    u32 rippleId;
 
     if (subtype == 0x23 || subtype == 0x24) {
         return 0;
@@ -412,8 +416,8 @@ extern "C" s32 fn_8032B0A4(void* this_) {
     if (*(f32*)(p + 0x14) > lbl_80541D98) {
         return 0;
     }
-    sVar = (u16)getMapCellType(p + 0xc, *(s32*)(p + 0x4));
-    if (sVar == 3) {
+    cellType = (u16)getMapCellType(p + 0xc, *(s32*)(p + 0x4));
+    if (cellType == 3) {
         *(s32*)(p + 0x24c) = 0x3ff;
         *(f32*)(p + 0x44) = lbl_80541D88;
         *(f32*)(p + 0x40) = lbl_80541D88;
@@ -421,7 +425,7 @@ extern "C" s32 fn_8032B0A4(void* this_) {
         *(s32*)(p + 0x230) = 5;
         return 1;
     }
-    if (sVar == 0xe) {
+    if (cellType == 0xe) {
         *(s32*)(p + 0x24c) = 0x3ff;
         *(f32*)(p + 0x44) = lbl_80541D88;
         *(f32*)(p + 0x40) = lbl_80541D88;
@@ -430,32 +434,32 @@ extern "C" s32 fn_8032B0A4(void* this_) {
         if (*(s32*)(p + 0x230) != 5) {
             *(s32*)(p + 0x230) = 5;
             if (fn_802DE9A0() == 1) {
-                id1 = 0x2a9;
-                id2 = 0x2aa;
+                splashId = 0x2a9;
+                rippleId = 0x2aa;
                 fn_801F0E34(this_, 0x50040, 0);
             } else {
                 if (fn_802DEB58() == 1) {
-                    id1 = 0x45e;
-                    id2 = 0x45f;
+                    splashId = 0x45e;
+                    rippleId = 0x45f;
                     fn_801F0E34(this_, 0x5003f, 0);
                 } else {
                     return 1;
                 }
             }
             if (*(s32*)(p + 0x268) < 4) {
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, id1, -1, 1, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, id2, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, splashId, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, rippleId, 0, 0, 0, 0, 1);
             } else if (*(s32*)(p + 0x268) < 8) {
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, id1, -1, 1, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, id2, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, splashId, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, rippleId, 0, 0, 0, 0, 1);
             } else {
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, id1, -1, 1, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, id2, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, splashId, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, rippleId, 0, 0, 0, 0, 1);
             }
         }
         return 1;
     }
-    if (sVar == 0xd) {
+    if (cellType == 0xd) {
         *(f32*)(p + 0x44) = lbl_80541D88;
         *(f32*)(p + 0x40) = lbl_80541D88;
         *(f32*)(p + 0x3c) = lbl_80541D88;
