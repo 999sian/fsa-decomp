@@ -7,7 +7,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern void* lbl_8053AAF8;
-extern const f32 lbl_8053CB24;
+extern const f32 kCrgnTen;
 extern const f32 lbl_8053CB28;
 #include "Game/SinitPoolChain.h"
 
@@ -61,7 +61,7 @@ extern "C" s32 Crgn_Spawn(Actor* self)
     s32 room = self->field_04;
     u8* __restrict flags = (u8*)fn_802D6A9C() + 0x10000;
     if (flags[room + 0x31df] == 0) {
-        pos.z = lbl_8053CB24;
+        pos.z = kCrgnTen;
     }
     s32 index = p->field234;
     if (index == 15) {
@@ -80,7 +80,7 @@ extern "C" s32 Crgn_Spawn(Actor* self)
         s32 count = p->count240;
         s32 item = p->list248[(s32)((f32)count * random)];
         if (count == 0) {
-            item = p->list248[(s32)(lbl_8053CB24 * crgnRandomFrom(lbl_8053AAF8, 0x19660d))];
+            item = p->list248[(s32)(kCrgnTen * crgnRandomFrom(lbl_8053AAF8, 0x19660d))];
         }
         u32 param;
         if ((crgnRandomFrom(lbl_8053AAF8, 0x19660d) >= lbl_8053CB28 && item != 2) || item == 11) {
