@@ -1,5 +1,6 @@
 // Code of main that had no source file yet.
 // split_file divides it into the game's real files (file_status shows its range).
+#pragma exceptions off
 #include "types.h"
 #include "JSystem/JAudio/System/JASHeapCtrl.h"
 #include "JSystem/JAudio/System/JASSoundParams.h"
