@@ -301,7 +301,7 @@ extern const char* lbl_804A9830[][4];
 extern const char lbl_8046E7B8[];
 extern const char lbl_8046E7C8[];
 #pragma opt_propagation on
-static inline bool IsPadConnected(int i) {
+static inline u32 IsPadConnected(int i) {
     return (*(u8*)(lbl_8053AAF8+0x82) & (u8)(1<<i))!=0;
 }
 
