@@ -254,7 +254,7 @@ struct FVec3 {
 struct Menu_803B2FB0;
 extern "C" void fn_803B2FB0(Menu_803B2FB0*);
 extern "C" u32 fn_80309D6C(void*, s32, s32);
-extern "C" u32 fn_80309C4C(void*, s32, s32);
+extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" void fn_803B236C(void*);
 extern "C" void* GetParticleSystem(void);
@@ -735,7 +735,7 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
             }
         }
     }
-    if (fn_80309C4C(lbl_8053AD30, 0x1100, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
         u8* game = lbl_8050EC80;
         u8* entry = game + *(s32*)(game + 0x10) * 0xc8;
         *(s32*)(entry + 0x30) = p->m320[0] + p->m320[1] + p->m320[2] + p->m320[3] + *(s32*)(entry + 0x30);
@@ -952,7 +952,7 @@ extern "C" void fn_803B35F8(void* this_, u32 flag);
 extern void* lbl_8053AF80;
 
 extern void* lbl_8053AD30;
-extern "C" u32 fn_80309C4C(void* p, s32 a, s32 b);
+extern "C" u32 Pad_IsTriggered(void* p, s32 a, s32 b);
 
 
 extern s32 lbl_804AF888[];
@@ -1280,7 +1280,7 @@ extern "C" void fn_803AC6FC(Menu_Score* p) {
 // Slides the current results panes out and the next pane in, with A to skip the transition.
 extern "C" void fn_803AC998(Menu_Slide* p) {
     p->timer--;
-    if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 60) {
             if (p->cur < 2) {
                 PANE(0x98)->hide();
@@ -1463,7 +1463,7 @@ extern "C" void fn_803ACDA4(Menu_Hits* menu) {
 
 extern "C" void fn_803AD220(Menu_Slide* p) {
     p->timer--;
-    if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             PANE(0x9c)->hide();
             { f32 x = PANE(0x9c)->getBounds()->i.x; PANE(0x9c)->move(x, PY(0x404)); }
@@ -1578,7 +1578,7 @@ extern "C" void fn_803AD4B0(Menu_Hits* menu) {
 // When the timer runs out, the menu entries are reset and the menu moves to state 0x17.
 extern "C" void fn_803AD894(Menu_Slide* p) {
     p->timer--;
-    if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             if (PANE(0x94)->isVisible()) {
                 PANE(0x94)->hide();
@@ -1639,7 +1639,7 @@ extern "C" void fn_803AD894(Menu_Slide* p) {
 
 extern "C" void fn_803ADC0C(Menu_Slide* p) {
     p->timer--;
-    if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             PANE(0x94)->hide();
             PANE(0xa0)->show();
@@ -1819,7 +1819,7 @@ extern "C" void fn_803ADE9C(Menu_Coin* coinMenu) {
 
 extern "C" void fn_803AE308(Menu_Slide* p) {
     p->timer--;
-    if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             PANE(0x90)->hide();
             { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
@@ -2027,7 +2027,7 @@ extern "C" void fn_803AE810(Menu_Rank* rankMenu) {
 
 extern "C" void fn_803AEC78(Menu_Slide* p) {
     p->timer--;
-    if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             PANE(0x8c)->hide();
             PANE(0x90)->show();
@@ -2257,7 +2257,7 @@ extern "C" void fn_803AF604(void* this_) {
 #pragma opt_lifetimes off
 extern "C" void fn_803AF79C(Menu_Slide* p) {
     p->timer--;
-    if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             PANE(0x8c)->hide();
             { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
@@ -2429,7 +2429,7 @@ extern "C" void fn_803AFCF0(Menu_Rank* rankMenu) {
 
 extern "C" void fn_803B0158(Menu_Slide* p) {
     p->timer--;
-    if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             PANE(0x70)->hide();
             PANE(0x8c)->show();
@@ -4106,7 +4106,7 @@ extern "C" void fn_803AA1F8(Menu_Intro* p) {
             }
         }
     }
-    if (fn_80309C4C(lbl_8053AD30, 0x1100, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
         u8* game = lbl_8050EC80;
         u8* entry = game + *(s32*)(game + 0x10) * 0xc8;
         *(s32*)(entry + 0x30) = p->m320[0] + p->m320[1] + p->m320[2] + p->m320[3] + *(s32*)(entry + 0x30);

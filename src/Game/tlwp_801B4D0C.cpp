@@ -378,7 +378,7 @@ extern "C" {
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AD30;
 extern u8 lbl_80529DEC[];
-void* fn_80309C4C(void*, s32, s32);
+void* Pad_IsTriggered(void*, s32, s32);
 void fn_801EEC98(void*, s32, void*, void*, void*, void*, s32, s32);
 void fn_8022FEB8(void*, s32, s32, s32, s32);
 s32 fn_8022FD8C(s32);
@@ -456,7 +456,7 @@ extern "C" void fn_801B56A0(char* p) {
         return;
     }
     if (*(s32*)(p + 0x230) == 5 || *(s32*)(p + 0x230) == 6 || *(s32*)(p + 0x230) == 7) {
-        if (fn_80309C4C(lbl_8053AD30, 0x1000, -1)) {
+        if (Pad_IsTriggered(lbl_8053AD30, 0x1000, -1)) {
             lbl_8053A118 = 0x309;
             *(s32*)(p + 0x230) = 7;
         }

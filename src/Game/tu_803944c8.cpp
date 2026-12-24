@@ -4386,7 +4386,7 @@ extern void* lbl_8053AF80;
 extern void* lbl_8053AD30;
 extern u8 lbl_8050DB0C[];
 extern "C" void fn_80458880(void* p, s32 a, s32 b);
-extern "C" u32 fn_80309C4C(void* p, s32 a, s32 b);
+extern "C" u32 Pad_IsTriggered(void* p, s32 a, s32 b);
 extern "C" u32 fn_80309D6C(void* p, s32 a, s32 b);
 extern "C" s32 fn_8030AAF4(s32 a);
 extern "C" s32 fn_8037E7AC(s32 a);
@@ -4453,7 +4453,7 @@ extern "C" int fn_803A2A2C(MsgCounter* self) {
                 q = self->m60;
                 if (q[0x19e] != 0) {
                     if (*(u16*)(*(u8**)(q + 0x3b8) + 0x28) & 0x100) {
-                        if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0 || self->m60[0x1a0] != 0 ||
+                        if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0 || self->m60[0x1a0] != 0 ||
                             fn_8037E7AC(*(s32*)(self->m60 + 0x160)) != 0) {
                             self->m5d = 1;
                             self->m4c = 0;

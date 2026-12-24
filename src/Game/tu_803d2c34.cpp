@@ -212,7 +212,7 @@ extern void* lbl_8053AD30;
 extern void* lbl_8053AF80;
 
 extern "C" {
-void* fn_80309C4C(void*, s32, s32);
+void* Pad_IsTriggered(void*, s32, s32);
 void fn_80458880(void*, s32, s32);
 s32 fn_803B9A94(SaveMgr*, void*, u32, void*, u32, s32);
 s32 fn_803B9BDC(SaveMgr*);
@@ -262,7 +262,7 @@ lbl_8050EC80.entries[lbl_8050EC80.idx].flags |= 2;
 
 void MemCardMenu::fn_803D2C34() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 0x1300, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
         self->f54 = 0;
         self->f216c = 5;
         self->f2175 = 1;
@@ -304,21 +304,21 @@ void MemCardMenu::fn_803D2C9C() {
 
 void MemCardMenu::fn_803D2E10() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             memcpy(self->work, lbl_8050EC80.extra, 0x1d4c);
@@ -398,7 +398,7 @@ void MemCardMenu::fn_803D3180() {
     if (self->f7c > 0) {
         self->f7c--;
     }
-    if (fn_80309C4C(lbl_8053AD30, 0x1300, -1) || self->f7c == 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1) || self->f7c == 0) {
         self->f7c = -1;
         self->f2170 = 0;
         self->f54 = 0x7b;
@@ -459,21 +459,21 @@ void MemCardMenu::fn_803D335C() {
 
 void MemCardMenu::fn_803D3460() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f54 = 0x78;
@@ -495,21 +495,21 @@ void MemCardMenu::fn_803D3460() {
 
 void MemCardMenu::fn_803D4298() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f2175 = 0;
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
@@ -908,21 +908,21 @@ void MemCardMenu::fn_803D35C4() {
 
 void MemCardMenu::fn_803D35F0() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f54 = 0;
@@ -941,21 +941,21 @@ void MemCardMenu::fn_803D35F0() {
 
 void MemCardMenu::fn_803D373C() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f2170 = 1;
@@ -979,7 +979,7 @@ void MemCardMenu::fn_803D3898() {
     if (self->f7c > 0) {
         self->f7c--;
     }
-    if (fn_80309C4C(lbl_8053AD30, 0x1300, -1) || self->f7c == 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1) || self->f7c == 0) {
         self->f7c = -1;
         self->f54 = 0;
         self->f216c = 5;
@@ -1009,21 +1009,21 @@ void MemCardMenu::fn_803D3928() {
 
 void MemCardMenu::fn_803D39C8() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f54 = 0x73;
@@ -1045,21 +1045,21 @@ void MemCardMenu::fn_803D39C8() {
 
 void MemCardMenu::fn_803D3B38() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f2170 = 1;
@@ -1079,7 +1079,7 @@ void MemCardMenu::fn_803D3B38() {
 
 void MemCardMenu::fn_803D3C90() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 0x1300, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
         if (self->f50 == 0x70) {
             self->f54 = 0x85;
             self->f2177 = 0;
@@ -1207,21 +1207,21 @@ void MemCardMenu::fn_803D3EC8() {
 
 void MemCardMenu::fn_803D4068() {
     MemCardMenu* self = this;
-    if (fn_80309C4C(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f18->f22 = 0;
         self->f1c[0]->f22 = 0;
         self->f1c[1]->f22 = 0;

@@ -235,7 +235,7 @@ static TU80414F6C_StateFn lbl_804B1354[3] = {
 extern "C" {
 BOOL fn_8042EC7C(void*);
 BOOL fn_8042EBEC(void*);
-void* fn_80309C4C(void*, s32, s32);
+void* Pad_IsTriggered(void*, s32, s32);
 extern void* lbl_8053AD30;
 
 void* fn_80414F6C() {
@@ -251,7 +251,7 @@ void TU80414F6C::fn_80414F78() {
         }
         break;
     case 1:
-        if (fn_80309C4C(lbl_8053AD30, 0x1300, -1)) {
+        if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
             f10a = 2;
         }
         break;
@@ -319,10 +319,10 @@ lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=1;
 
         return;
     }
-    if(fn_80309C4C(lbl_8053AD30,0x1000,-1)){
+    if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){
         *(s32*)(p+0xe0)=4;lbl_80529DEC[0x237]=3;fn_80458880(lbl_8053AF80,11,-1);return;
     }
-    if(fn_80309C4C(lbl_8053AD30,0x100,-1)){
+    if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=5)lbl_8050EC80[0x81+0xc8**(s32*)(lbl_8050EC80+0x10)]=1;else lbl_8050EC80[0x81+0xc8**(s32*)(lbl_8050EC80+0x10)]=0;
 
@@ -335,7 +335,7 @@ lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=0;
         }else if(*(s32*)(p+0x1c)==-1){*(s32*)(p+0x1c)=25;*(s32*)(p+0x20)=1;*(s32*)(p+0x18)=1;}
         return;
     }
-    if(fn_80309C4C(lbl_8053AD30,0x200,-1)){*(s32*)(p+0xe0)=4;fn_80458880(lbl_8053AF80,11,-1);return;}
+    if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){*(s32*)(p+0xe0)=4;fn_80458880(lbl_8053AF80,11,-1);return;}
     if(fn_80309A9C(lbl_8053AD30,1,-1)){
         --*(s32*)(p+0x10);if(*(s32*)(p+0x10)<0)*(s32*)(p+0x10)=4;
         if(*(s32*)(p+0x10)==oldCol)return;

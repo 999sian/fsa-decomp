@@ -1786,7 +1786,7 @@ extern "C" void fn_80136500(u8* this_) {
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void*);
 extern "C" u8 fn_802DEBF8(void*);
-extern "C" void* fn_80309C4C(void*, s32, s32);
+extern "C" void* Pad_IsTriggered(void*, s32, s32);
 extern "C" u8 fn_8037AD34(void*);
 extern "C" u8 fn_8037ACC4(void*);
 extern "C" u8 fn_8037ADD8(void*);
@@ -1795,7 +1795,7 @@ extern "C" void fn_80136364(char* this_) {
     if (*(u8*)(this_ + 0xfe) != 1) return;
     if (fn_802DCD0C(fn_802D6A9C())) return;
     if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) return;
-    if (fn_80309C4C(lbl_8053AD30, 0x1000, -1) == 0) return;
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) == 0) return;
     if (fn_8037AD34(lbl_8053AD70)) return;
     if (fn_8037ACC4(lbl_8053AD70)) return;
     if (*(u8*)(lbl_8053AAF8 + 0x85) == 1) {

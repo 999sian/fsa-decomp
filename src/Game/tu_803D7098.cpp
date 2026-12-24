@@ -338,7 +338,7 @@ extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,void*);
 extern "C" void fn_80431174(void*, u8);
-extern "C" u32 fn_80309C4C(void*, s32, s32);
+extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" void fn_80458880(void*, s32, s32);
 extern "C" void* lbl_8053AD30;
 #pragma opt_common_subs off
@@ -353,11 +353,11 @@ extern "C" void fn_803D75B0(u8* self) {
   switch(self[0x7f]) {
   case 0:fn_803D7098(self);break;
   case 1:
-   if(fn_80309C4C(lbl_8053AD30,1,-1)!=0) {
+   if(Pad_IsTriggered(lbl_8053AD30,1,-1)!=0) {
     if(self[0x78]!=0) {--self[0x78];self[0x79]=self[0x78];*(s16*)(self+0x6e)=1;fn_80458880(lbl_8053AF80,0x26,-1);}
-   } else if(fn_80309C4C(lbl_8053AD30,2,-1)!=0) {
+   } else if(Pad_IsTriggered(lbl_8053AD30,2,-1)!=0) {
     if(self[0x78]<1) {++self[0x78];self[0x79]=self[0x78];*(s16*)(self+0x6e)=1;fn_80458880(lbl_8053AF80,0x26,-1);}
-   } else if(fn_80309C4C(lbl_8053AD30,0x100,-1)!=0) {
+   } else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)!=0) {
     *(s16*)(self+0x72)=0;self[0x7a]=2;self[0x79]=self[0x78];
     if(self[0x78]==0) {self[0x76]=8;fn_80458880(lbl_8053AF80,11,-1);}
     else {fn_80431A9C(lbl_8053AEC0,0x10b,0,self+0x78);self[0x7f]=2;fn_80458880(lbl_8053AF80,12,-1);}
@@ -372,7 +372,7 @@ extern "C" void fn_803D75B0(u8* self) {
     if(self[0x78]==0) {self[0x78]=1;fn_80458880(lbl_8053AF80,0,-1);}
    } else if(fn_80309A9C(lbl_8053AD30,1,-1)!=0) {
     if(self[0x78]==1) {self[0x78]=0;fn_80458880(lbl_8053AF80,0,-1);}
-   } else if(fn_80309C4C(lbl_8053AD30,0x1100,-1)!=0) {self[0x7f]=4;fn_80458880(lbl_8053AF80,11,-1);}break;
+   } else if(Pad_IsTriggered(lbl_8053AD30,0x1100,-1)!=0) {self[0x7f]=4;fn_80458880(lbl_8053AF80,11,-1);}break;
   case 4:
    if(self[0x81]<8) self[0x81]=0;else self[0x81]-=8;
    if(fn_80431740(lbl_8053AEC0)!=0) {

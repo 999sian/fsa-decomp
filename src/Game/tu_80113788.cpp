@@ -47,7 +47,7 @@ extern "C" u8 fn_803865B8(s32 a);
 extern "C" void fn_80388EEC(s32 a);
 extern "C" void fn_80387494(s32 a);
 extern "C" void fn_801183BC(void);
-extern "C" void* fn_80309C4C(void* a, u32 b, s32 c);
+extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
 extern "C" void fn_801F0E34(void* a, u32 b, u32 c);
 extern "C" s32 SpawnParticleEffect(void* obj, void* v, u16 a, s32 b, f32 c, u32 d, s32 e, s32 f, s32 g);
 
@@ -63,7 +63,7 @@ static inline u8 stateRequestFlag(s32 index) {
     if (!stateEventFlag(index)) {
         result = 0;
     } else {
-        if (fn_80309C4C((void*)lbl_8053AD30, 0x1000, -1) != 0) result = 1;
+        if (Pad_IsTriggered((void*)lbl_8053AD30, 0x1000, -1) != 0) result = 1;
         else result = 0;
     }
     return result;
@@ -893,7 +893,7 @@ extern "C" u8 fn_803865B8(s32 a);
 extern "C" void fn_80388EEC(s32 a);
 extern "C" void fn_80387494(s32 a);
 extern "C" void fn_801183BC(void);
-extern "C" void* fn_80309C4C(void* a, u32 b, s32 c);
+extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
 extern "C" void fn_801F0E34(void* a, u32 b, u32 c);
 extern "C" void fn_80115248(char* self) {
     JGeometry::TVec3<f32> vec[5];

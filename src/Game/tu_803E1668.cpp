@@ -230,7 +230,7 @@ class T803EDF94Obj {
 public:
     virtual void v08(s32 a);
 };
-extern "C" u32 fn_80309C4C(void* a, s32 b, s32 c);
+extern "C" u32 Pad_IsTriggered(void* a, s32 b, s32 c);
 extern "C" u32 fn_80309A9C(void* a, s32 b, s32 c);
 
 
@@ -1830,13 +1830,13 @@ extern "C" void fn_803E9034(u8* p) {
 		p[0x26c] = 0xff;
 		(((T803ED83C*)p)->*lbl_804B0754[5])();
 	} else {
-		if (fn_80309C4C(lbl_8053AD30, 0x1100, lbl_80529DEC[0x23c] + 1) != 0) {
+		if (Pad_IsTriggered(lbl_8053AD30, 0x1100, lbl_80529DEC[0x23c] + 1) != 0) {
 			if (*(s32*)(p + 0x1b8) < 3) {
 				*(s32*)(p + 0x1dc) = 0xf;
 				fn_803E3320(p);
 			}
 			fn_80458880(lbl_8053AF80, 0xb, -1);
-		} else if (fn_80309C4C(lbl_8053AD30, 0x200, lbl_80529DEC[0x23c] + 1) != 0) {
+		} else if (Pad_IsTriggered(lbl_8053AD30, 0x200, lbl_80529DEC[0x23c] + 1) != 0) {
 			*(s32*)(p + 0x1dc) = 2;
 			(((T803ED83C*)p)->*lbl_804B0754[11])();
 			fn_80458880(lbl_8053AF80, 0xc, -1);
@@ -1999,14 +1999,14 @@ extern "C" void fn_803E9A20(FsaPlayerJoinMenu* menu) {
             menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
             fn_80458880(lbl_8053AF80, 0xb, -1);
         } else if ((lbl_8053AAF8[0x82] & 0x10) && fn_8030A308(lbl_8053AD30, fn_8030AAF4(0))) {
-            if (fn_80309C4C(lbl_8053AD30, 0x1100, lbl_80529DEC[0x23c] + 1)) {
+            if (Pad_IsTriggered(lbl_8053AD30, 0x1100, lbl_80529DEC[0x23c] + 1)) {
                 menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
                 fn_80458880(lbl_8053AF80, 0xb, -1);
-            } else if (fn_80309C4C(lbl_8053AD30, 0x200, lbl_80529DEC[0x23c] + 1)) {
+            } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, lbl_80529DEC[0x23c] + 1)) {
                 menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
                 fn_80458880(lbl_8053AF80, 0xc, -1);
             }
-        } else if (fn_80309C4C(lbl_8053AD30, 0x1300, lbl_80529DEC[0x23c] + 1)) {
+        } else if (Pad_IsTriggered(lbl_8053AD30, 0x1300, lbl_80529DEC[0x23c] + 1)) {
             menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
             fn_80458880(lbl_8053AF80, 0xb, -1);
         }
@@ -2083,7 +2083,7 @@ extern "C" void fn_803E9EE8(u8* menu) {
         menu[0x26c] = 0;
         *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);
         *(s32*)(menu + 0x1d4) = 8;
-    } else if (fn_80309C4C(lbl_8053AD30, 0x1100, lbl_80529DEC[0x23c] + 1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, lbl_80529DEC[0x23c] + 1)) {
         if (*(s32*)(menu + 0x1d0) == *(s32*)(menu + 0x1bc) + 1) {
             *(s32*)(menu + 0x1b8) = 0;
             for (player = 0; player < 4; player++) {
@@ -2106,7 +2106,7 @@ extern "C" void fn_803E9EE8(u8* menu) {
             *(s32*)(menu + 0x1d4) = 8;
         }
         fn_80458880(lbl_8053AF80, 0xb, -1);
-    } else if (fn_80309C4C(lbl_8053AD30, 0x200, lbl_80529DEC[0x23c] + 1)) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, lbl_80529DEC[0x23c] + 1)) {
         (((T803ED83C*)menu)->*lbl_804B0754[2])();
         fn_80458880(lbl_8053AF80, 0xc, -1);
     }
@@ -2607,7 +2607,7 @@ extern "C" void fn_803EC804(u8* menu) {
     if (*(s32*)(menu + 0x220) >= 0x1e) {
         *(s32*)(menu + 0x220) = 0;
     }
-    if (fn_80309C4C(lbl_8053AD30, 0x1100, 1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, 1) != 0) {
         if (*(s32*)(menu + 0x1bc) == 0) {
             *(s32*)(menu + 0x1b8) = 1;
             lbl_8053AAF8[0x7e] = 0;
@@ -2673,7 +2673,7 @@ extern "C" void fn_803EC804(u8* menu) {
         }
         lbl_80529DEC[0x23c] = *(s32*)(menu + 0x1bc);
         fn_80458880(lbl_8053AF80, 0xb, -1);
-    } else if (fn_80309C4C(lbl_8053AD30, 0x200, 1) != 0) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
         *(s32*)(menu + 0x360) = 2;
         fn_80458880(lbl_8053AF80, 0xc, -1);
     } else if (fn_80309A9C(lbl_8053AD30, 4, 1) != 0) {
@@ -2822,13 +2822,13 @@ extern "C" void fn_803ED604(u8* p) {
         (((T803ED83C*)p)->*lbl_804B0754[5])();
     } else {
         u8* q = lbl_80529DEC;
-        if (fn_80309C4C(lbl_8053AD30, 0x1100, q[0x23c] + 1) != 0) {
+        if (Pad_IsTriggered(lbl_8053AD30, 0x1100, q[0x23c] + 1) != 0) {
             if (*(s32*)(p + 0x1b8) < 3) {
                 *(s32*)(p + 0x1dc) = 0xf;
                 fn_803E3320(p);
             }
             fn_80458880(lbl_8053AF80, 0xb, -1);
-        } else if (fn_80309C4C(lbl_8053AD30, 0x200, q[0x23c] + 1) != 0) {
+        } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, q[0x23c] + 1) != 0) {
             *(s32*)(p + 0x1dc) = 2;
             (((T803ED83C*)p)->*lbl_804B0754[11])();
             fn_80458880(lbl_8053AF80, 0xc, -1);

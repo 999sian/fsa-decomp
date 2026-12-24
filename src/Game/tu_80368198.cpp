@@ -425,7 +425,7 @@ extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 f, s32 a, s32 b, s
 static inline void* cutsceneEmitter(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale) {
     return SpawnParticleEffect(room,pos,scale,id,a,b,c,d,e);
 }
-extern "C" s32 fn_80309C4C(void* p, s32 a, s32 b);
+extern "C" s32 Pad_IsTriggered(void* p, s32 a, s32 b);
 extern "C" void fn_80387494(s32 a);
 extern "C" void fn_803676CC(void* = 0);
 extern "C" void detach__5ActorFv(void* self);
@@ -527,7 +527,7 @@ void Unk8036C300::state1() {
             s32 st = *(s32*)(self + 0x240);
             if (st >= 0x18 && st <= 0x23) {
                 *(u8*)((char*)lbl_8053AAF8 + 0x85) = 2;
-                if ((void*)fn_80309C4C(lbl_8053AD30, 0x1000, -1) != 0) {
+                if ((void*)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
                     *(u8*)(self + 0x270) = 1;
                     *(f32*)(self + 0x290) = lbl_80542C6C;
                     fn_80387494(0);
@@ -861,7 +861,7 @@ void Unk8036C300::state0() {
             s32 st = *(s32*)(self + 0x240);
             if (st >= 5 && st <= 13) {
                 *(u8*)((char*)lbl_8053AAF8 + 0x85) = 2;
-                if ((void*)fn_80309C4C(lbl_8053AD30, 0x1000, -1) != 0) {
+                if ((void*)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
                     *(s32*)(self + 0x240) = 0xd;
                     fn_80387494(0);
                     fn_8011921C();

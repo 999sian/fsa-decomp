@@ -41,7 +41,7 @@ extern void* lbl_8053AD78;
 extern char lbl_8048FBD0[];
 extern "C" s8* getStringPtr__10J2DTextBoxCFv(void* self);
 extern "C" void PaneState_MoveFromCenter(void* state, f32 x, f32 y);
-extern "C" u32 fn_80309C4C(void* pad, s32 mask, s32 a);
+extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
 extern void* lbl_8053AF80;
 extern void* lbl_8053AD30;
@@ -110,7 +110,7 @@ void T804446A4::fn_80443D5C() {
 
 extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
     s32 i;
-    if (fn_80309C4C(lbl_8053AD30, 4, -1) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 4, -1) != 0) {
         if (this_[0x4c] == 0) {
             this_[0x4c] = 1;
             ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
@@ -123,7 +123,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
             }
             fn_80458880(lbl_8053AF80, 0, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 8, -1) != 0) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 8, -1) != 0) {
         if (this_[0x4c] == 1) {
             this_[0x4c] = 0;
             ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));
@@ -136,7 +136,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
             }
             fn_80458880(lbl_8053AF80, 0, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x1100, -1) != 0) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1) != 0) {
         *(u16*)(*(u8**)(this_ + 0x8) + 0x22) = 0;
         this_[0x4d] = 3;
         if (this_[0x4c] == 0) {
@@ -144,7 +144,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
         } else {
             fn_80458880(lbl_8053AF80, 0xc, -1);
         }
-    } else if (fn_80309C4C(lbl_8053AD30, 0x200, -1) != 0) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1) != 0) {
         this_[0x4c] = 1;
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));

@@ -71,7 +71,7 @@ extern "C" void fn_8013B490(void*);
 extern "C" void fn_80440EE8(void*);
 extern "C" u8 fn_80402940(void* obj, s32 type, f32 a, f32 b, s32 c);
 extern "C" u32 fn_80309A9C(void* pad, s32 mask, s32 a);
-extern "C" u32 fn_80309C4C(void* pad, s32 mask, s32 a);
+extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void* lbl_8053AD30;
 extern "C" void* lbl_8053AF80;
 extern "C" void* lbl_8053AAF8;
@@ -309,7 +309,7 @@ extern "C" void fn_80435E20(char* this_) {
 }
 
 extern "C" void OptionMenu_HandleInput(char* this_) {
-    if (fn_80309C4C(lbl_8053AD30, 0x1100, *(s32*)(this_ + 0x54)) != 0) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, *(s32*)(this_ + 0x54)) != 0) {
         if (*(u8*)(this_ + 0x6c) == 0) {
             if (*(u8*)(this_ + 0x68)) {
                 *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x7c) = 1;
@@ -339,7 +339,7 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
             }
         }
         *(u8*)(this_ + 0x6b) = 2;
-    } else if (fn_80309C4C(lbl_8053AD30, 0x200, *(s32*)(this_ + 0x54)) != 0) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, *(s32*)(this_ + 0x54)) != 0) {
         *(u8*)(this_ + 0x6b) = 2;
     } else if (fn_80309A9C(lbl_8053AD30, 0x4, *(s32*)(this_ + 0x54)) != 0) {
         if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {

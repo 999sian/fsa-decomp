@@ -59,7 +59,7 @@ extern "C" const f32 lbl_80543E50;
 extern "C" void fn_80402628(void*, s32, s32, s32);
 extern "C" u8 fn_80402940(void*, s32, s32, f32, f32);
 extern "C" u32 fn_80309A9C(void*, s32, s32);
-extern "C" u32 fn_80309C4C(void*, s32, s32);
+extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" void fn_80458880(void*, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_80431A9C(void*, s32, s32, u8*);
@@ -144,7 +144,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
     }
 }
             fn_80458880(lbl_8053AF80, 0, -1);
-        } else if (fn_80309C4C(lbl_8053AD30, 0x1100, -1)) {
+        } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
             if (self->selected == 0) {
                 self->state = 0xa;
             } else {
@@ -152,7 +152,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
             }
             self->field20 = 1;
             fn_80458880(lbl_8053AF80, 0xb, -1);
-        } else if (fn_80309C4C(lbl_8053AD30, 0x200, -1)) {
+        } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1)) {
             self->selected = 0;
             {
     for (int i = 0; i < 3; i++) {
@@ -256,12 +256,12 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
                 ((u8*)self)[0x55] = 0;
                 fn_80458880(lbl_8053AF80, 0, -1);
             }
-        } else if (fn_80309C4C(lbl_8053AD30, 0x1100, -1)) {
+        } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
             self->state = 9;
             if (((u8*)self)[0x55] == 1) {
                 fn_80458880(lbl_8053AF80, 0xb, -1);
             }
-        } else if (fn_80309C4C(lbl_8053AD30, 0x200, -1)) {
+        } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1)) {
             ((u8*)self)[0x55] = 1;
             self->state = 9;
             if (((u8*)self)[0x55] == 1) {

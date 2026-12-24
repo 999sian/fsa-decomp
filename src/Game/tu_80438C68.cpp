@@ -100,7 +100,7 @@ extern "C" void fn_8022ADCC(void);
 extern "C" s32 ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* SpawnParticleEffect(u32 a, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, f32 scale);
 extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
-extern "C" void* fn_80309C4C(void* a, u32 b, s32 c);
+extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* p);
 extern "C" void* lbl_8053AD30;
 extern "C" f32 lbl_80543C48;
@@ -329,7 +329,7 @@ extern "C" u32 fn_80438E94(u8* p) {
         break;
     case 3:
         if (*(s32*)(p + 0x44) == -2) {
-            if (fn_80309C4C(lbl_8053AD30, 0x1100, -1) != 0) {
+            if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1) != 0) {
                 f32 vec[3];
                 vec[0] = 0.0f; vec[1] = 0.0f; vec[2] = 0.0f;
                 if (*(void**)(p + 0x2c) == 0) {

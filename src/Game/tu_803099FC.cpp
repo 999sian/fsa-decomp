@@ -122,7 +122,7 @@ extern "C" s32 fn_80138A30(void* game);
 
 PAD_ANY(fn_80309A9C, f34)
 PAD_ANY(fn_80309B74, hold)
-PAD_ANY(fn_80309C4C, f24)
+PAD_ANY(Pad_IsTriggered, f24)
 
 extern "C" u32 fn_80309D24(PadState* s, s32 i, u32 mask) {
     if (i == -999) {

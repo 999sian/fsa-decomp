@@ -617,7 +617,7 @@ extern "C" s32 lbl_8053AF80;
 extern "C" u8 lbl_80529DEC[];
 extern "C" const f32 lbl_80543620;
 extern "C" const f32 lbl_8054361C;
-extern "C" s32 fn_80309C4C(s32 a, s32 b, s32 c);
+extern "C" s32 Pad_IsTriggered(s32 a, s32 b, s32 c);
 extern "C" s32 fn_80309A9C(s32 a, s32 b, s32 c);
 extern "C" void fn_80458880(s32 a, s32 b, s32 c);
 extern "C" void fn_80458F9C(s32 a, s32 b);
@@ -638,7 +638,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             return;
         }
     }
-    if ((u32)fn_80309C4C(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, 1) != 0) {
+    if ((u32)Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, 1) != 0) {
         menu->inputDelay = 3;
         if (menu->selectedAction == 0) {
             if (menu->selectedMode == 0) {
@@ -692,7 +692,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             menu->transitionState = FSA_MODE_MENU_PANE_RESET;
             fn_80458880(lbl_8053AF80, 0xc, -1);
         }
-    } else if ((u32)fn_80309C4C(lbl_8053AD30, PAD_BUTTON_B, 1) != 0) {
+    } else if ((u32)Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, 1) != 0) {
         menu->paneTransitionFrame = 0;
         menu->inputDelay = 3;
 
@@ -917,7 +917,7 @@ extern "C" void fn_803DEC44(u8* self)
             *(s32*)(self + 0x88) = 0;
         }
     }
-    if ((u32)fn_80309C4C(lbl_8053AD30, 0x1100, 1) != 0) {
+    if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x1100, 1) != 0) {
         if (self[0x9e] == 3) {
             self[0x9f] = self[0x9e];
             *(s32*)(self + 0x68) = 5;
@@ -980,7 +980,7 @@ extern "C" void fn_803DEC44(u8* self)
             *(s32*)(self + 0x90) = 1;
         }
         fn_80458880(lbl_8053AF80, 0xb, -1);
-    } else if ((u32)fn_80309C4C(lbl_8053AD30, 0x200, 1) != 0) {
+    } else if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
         *(s32*)(self + 0x68) = 1;
         fn_80458880(lbl_8053AF80, 0xc, -1);
     } else if ((u32)fn_80309A9C(lbl_8053AD30, 4, 1) != 0) {

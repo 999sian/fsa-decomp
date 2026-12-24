@@ -78,7 +78,7 @@ extern BfinADC8* lbl_8053ADC8;
 extern void* lbl_8053AF80;
 extern void* lbl_8053AD30;
 
-extern "C" u32 fn_80309C4C(void* pad, s32 mask, s32 a);
+extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void fn_801367E0(void* game, s32 a);
 extern "C" void fn_801365C8(void* game, s32 a);
 extern "C" void fn_80458880(void* obj, s32 id, s32 a);
@@ -152,7 +152,7 @@ void Bfin::state6() {
     } else {
         lbl_8053AB10->request(-1);
     }
-    if (fn_80309C4C(lbl_8053AD30, 0x1100, -1)) {
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
         fn_801367E0(lbl_8053AAF8, 10);
         if (player != -1) {
             lbl_80529DEC.wins[player]++;

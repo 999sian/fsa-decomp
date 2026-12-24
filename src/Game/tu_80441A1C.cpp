@@ -96,7 +96,7 @@ extern "C" u8 fn_8030A388(void*, s32);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" u8 AnimTable_IsField0xdcLessThan3(void*, s32);
 extern "C" u8 AnimTable_IsField0xe0LessThan3(void*, s32);
-extern "C" void* fn_80309C4C(void*, s32, s32);
+extern "C" void* Pad_IsTriggered(void*, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_80459274(void*);
 struct Unk80441A1CVt {
@@ -310,7 +310,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         }
         break;
     case 6: {
-        if (fn_80309C4C(lbl_8053AD30, 0x1300, -1)) {
+        if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
             capPaneFrame(menu->movePane, 0xa);
             menu->state = 0xd;
             break;
@@ -404,12 +404,7 @@ extern "C" void fn_80442254(Menu80441A1C* menu, s32 result, s32 player) {
     ((Unk80442254Vt*)menu->alphaPane->pane)->m7(0);
     menu->alphaPane->alphaFrame = 0;
     PaneState_MoveFromCenter(menu->movePane, 0.0f, -480.0f);
-    menu->movePane->field22 = 0;
-    menu->result = result;
-    menu->player = player - 1;
-    menu->state = 1;
-    menu->timer = 0;
-    const char* text = ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(player - 1, 0x5477743031LL, 0))->getStringPtr();
+    const char* text = openMenuText(menu, result, player - 1, 0);
     s32 idx = menu->player;
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
     if (f == 1) {

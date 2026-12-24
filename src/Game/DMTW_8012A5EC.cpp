@@ -772,7 +772,7 @@ extern "C" f32 lbl_8053CBF8;
 extern "C" char lbl_80529DEC[];
 extern "C" char lbl_8050EC80[];
 extern "C" void fn_80458FF0(s32, s32, s32, s32);
-extern "C" s32 fn_80309C4C(s32, s32, s32);
+extern "C" s32 Pad_IsTriggered(s32, s32, s32);
 extern "C" void fn_80387494(s32);
 extern "C" void fn_80119958(void);
 extern "C" void fn_8012C73C(char* this_) {
@@ -808,7 +808,7 @@ extern "C" void fn_8012C73C(char* this_) {
     }
     if (unlocked && *(s32*)(this_ + 0x230) >= 3 && *(s32*)(this_ + 0x230) <= 9) {
         *(u8*)(lbl_8053AAF8 + 0x85) = 2;
-        if ((u32)fn_80309C4C(lbl_8053AD30, 0x1000, -1) != 0) {
+        if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
             this_[0x404] = 1;
             fn_80387494(0);
             getInstance__10ScreenFadeFv();
