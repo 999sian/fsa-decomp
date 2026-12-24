@@ -339,17 +339,18 @@ extern "C" void fn_802CBAFC(u8* this_) {
     }
 }
 
+// ONOF: floor switch. mState: 0 off, 1 on for mOnTime frames, 2 on, 3 cooling down, 4 stuck on.
 struct OnofActor : Actor {
-    /* 0x230 */ u32 field_230;
-    /* 0x234 */ u32 field_234;
-    /* 0x238 */ s32 field_238;
-    /* 0x23c */ s32 field_23C;
-    /* 0x240 */ s32 field_240;
-    /* 0x244 */ s32 field_244;
-    /* 0x248 */ s32 field_248;
-    /* 0x24c */ s32 field_24C;
+    union { /* 0x230 */ u32 field_230; u32 mGlowEmitter; };  /* particle 0x428 while on */
+    union { /* 0x234 */ u32 field_234; u32 mGlowEmitter2; }; /* particle 0x429 while on */
+    union { /* 0x238 */ s32 field_238; s32 mState; };
+    union { /* 0x23c */ s32 field_23C; s32 mTimer; };
+    union { /* 0x240 */ s32 field_240; s32 mType; };         /* spawn param bits 12-14 */
+    union { /* 0x244 */ s32 field_244; s32 mSwitchId; };     /* room switch flag, spawn param bits 27-31 */
+    union { /* 0x248 */ s32 field_248; s32 mPlayerRule; };   /* bits 25-26: starts on with 2 (1) or 2-3 (2) players */
+    union { /* 0x24c */ s32 field_24C; s32 mOnTime; };       /* spawn param bits 0-11 */
     /* 0x250 */ u8 field_250[4];
-    /* 0x254 */ s32 field_254;
+    union { /* 0x254 */ s32 field_254; s32 mPressed; };
 };
 
 extern void* lbl_8053AAF8;
