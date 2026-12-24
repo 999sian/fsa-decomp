@@ -272,7 +272,6 @@ static inline void syncPlayerHandles() {
     }
 }
 
-#define RECT4_DEFINED
 struct Rect4 { f32 x0, y0, x1, y1; };
 
 static inline u8 rectContains(Rect4* rect, f32* p) {
