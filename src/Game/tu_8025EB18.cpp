@@ -95,7 +95,7 @@ u8 fn_80251BFC(char*, s32);
 extern const f32 lbl_80540150;
 extern const f32 lbl_80540154;
 extern const f32 lbl_80540180;
-extern JGeometry::TVec3<f32> lbl_8046B400[];
+extern JGeometry::TVec3<f32> lbl_8046B400[12];
 extern char* lbl_8053AAF8;
 extern JGeometry::TVec3<f32> lbl_8046B490[20];
 extern JGeometry::TVec3<f32> lbl_8046B580[];
