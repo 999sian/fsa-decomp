@@ -179,8 +179,6 @@ static inline void copyResetBlock(u8* dst, const u8* src) {
 }
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
-#pragma opt_dead_assignments off
-#pragma opt_dead_code off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     __PADDisableRecalibration(0);
@@ -208,7 +206,10 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     }
     LCDisable();
     lbl_80529DEC[0x21b] = 0xa5;
-    copyResetBlock((u8*)0x80700000, lbl_80529DEC + 0x216);
+    for (int i = 0; i < 32; ++i) {
+        u8* dst = (u8*)0x80700000;
+        dst[i] = lbl_80529DEC[0x216 + i];
+    }
     OSResetSystem(reset, code, forceMenu);
     do {
         VIWaitForRetrace();
@@ -273,13 +274,13 @@ struct ResetRawByte {
 #pragma opt_dead_code off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1DE8(u8* p) {
-    register int i;
+    int i;
     lbl_80529DEC[0x21f] = 0;
     lbl_80529DEC[0x220] = 0;
     p[4] = 0;
     p[5] = 0;
     for (i = 0; i < 32; ++i) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+        ((ResetRawByte*)0x80700000)[i] = ((ResetRawByte*)lbl_80529DEC)[0x216 + i];
     }
 }
 #pragma opt_lifetimes reset
