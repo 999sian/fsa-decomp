@@ -152,41 +152,63 @@ static inline void polarSet(JGeometry::TVec3<f32>& out, f32 len, s32 ang) {
     out.y = len * trig[0];
     out.z = 0.0f;
 }
+static inline void polarXY(JGeometry::TVec3<f32>& out, f32 len, s32 ang) {
+    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+    const f32 cosine = trig[1];
+    const f32 sine = trig[0];
+    out.x = len * cosine;
+    out.y = len * sine;
+}
+#define TRIG const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
 MOVE_HEAD(movePlayersA)
-const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
-JGeometry::TVec3<f32> v2(len * trig[1], len * trig[0], 0.0f);
+JGeometry::TVec3<f32> v2;
+v2.z = 0.0f;
+TRIG
+const f32 cosine = trig[1];
+const f32 sine = trig[0];
+v2.x = len * cosine;
+v2.y = len * sine;
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersB)
-const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+JGeometry::TVec3<f32> v2;
+TRIG
+v2.z = 0.0f;
 const f32 cosine = trig[1];
 const f32 sine = trig[0];
-JGeometry::TVec3<f32> v2(len * cosine, len * sine, 0.0f);
+v2.x = len * cosine;
+v2.y = len * sine;
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersC)
 JGeometry::TVec3<f32> v2;
-polarSet(v2, len, ang);
+v2.z = 0.0f;
+polarXY(v2, len, ang);
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersD)
-const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
 JGeometry::TVec3<f32> v2;
-const f32 sine = trig[0];
-const f32 cosine = trig[1];
-v2.set(len * cosine, len * sine, 0.0f);
+polarXY(v2, len, ang);
+v2.z = 0.0f;
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersE)
-JGeometry::TVec3<f32> v2(len * JMACosShort(ang), len * JMASinShort(ang), 0.0f);
+JGeometry::TVec3<f32> v2;
+TRIG
+const f32 sine = trig[0];
+const f32 cosine = trig[1];
+v2.z = 0.0f;
+v2.x = len * cosine;
+v2.y = len * sine;
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersF)
-const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
 JGeometry::TVec3<f32> v2;
+const f32 zero = 0.0f;
+TRIG
 v2.x = len * trig[1];
 v2.y = len * trig[0];
-v2.z = 0.0f;
+v2.z = zero;
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 
