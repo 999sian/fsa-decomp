@@ -1679,7 +1679,7 @@ bool fn_802684A4(char*, f32*, s32);
 bool fn_802DEABC();
 void fn_80272160(char*, s32, char*, s32);
 void fn_8027EDDC(char*);
-void fn_80293B30(char* p) {
+void Player_UpdateWarpMove(char* p) {
     if (U8(p, 0x3fc) < 0x3a) {
         goto tail;
     }
