@@ -115,40 +115,43 @@ extern f32 lbl_80543D98;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 #pragma opt_propagation on
-extern "C" void CounterHud2_Update(Obj80447C30* self) {
-    for (int i = 0; i < 4; i++) {
-        if (i < 2) {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
+// Per-frame update of the four players' two-digit counter panes: slides them with the HUD
+// (players 1-2 top, 3-4 bottom), shows the ones flagged this frame in f2c and hides the rest,
+// and sets the tens/ones digit textures of each visible counter (clamped to 99).
+extern "C" void CounterHud2_Update(Obj80447C30* hud) {
+    for (int player = 0; player < 4; player++) {
+        if (player < 2) {
+            PaneState_MoveFromCenter(hud->a[player], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->b[player], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
         } else {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D98, Hud_GetBottomSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D98, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->a[player], lbl_80543D98, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->b[player], lbl_80543D98, Hud_GetBottomSlideOffset(lbl_8053AED0));
         }
-        if (self->f2c & (u8)(1 << i)) {
-            if (!self->screen->search(sCounterHud2PaneTags[i].tag0)->isVisible()) {
-                self->screen->search(sCounterHud2PaneTags[i].tag0)->show();
-                self->screen->search(sCounterHud2PaneTags[i].tag1)->show();
+        if (hud->f2c & (u8)(1 << player)) {
+            if (!hud->screen->search(sCounterHud2PaneTags[player].tag0)->isVisible()) {
+                hud->screen->search(sCounterHud2PaneTags[player].tag0)->show();
+                hud->screen->search(sCounterHud2PaneTags[player].tag1)->show();
             }
         } else {
-            if (self->screen->search(sCounterHud2PaneTags[i].tag0)->isVisible()) {
-                self->screen->search(sCounterHud2PaneTags[i].tag0)->hide();
-                self->screen->search(sCounterHud2PaneTags[i].tag1)->hide();
+            if (hud->screen->search(sCounterHud2PaneTags[player].tag0)->isVisible()) {
+                hud->screen->search(sCounterHud2PaneTags[player].tag0)->hide();
+                hud->screen->search(sCounterHud2PaneTags[player].tag1)->hide();
             }
         }
-        if (self->screen->search(sCounterHud2PaneTags[i].tag0)->isVisible()) {
-            u8* value = &self->f28 + i;
-            if (*value >= 100) *value = 99;
-            void* t;
-            int mod = *value % 10;
-            t = GetSharedArchiveResource('TIMG', sCounterHud2DigitTextures[*value / 10]);
-            self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x10))->changeTexture(t, 0);
-            self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x18))->changeTexture(t, 0);
-            t = GetSharedArchiveResource('TIMG', sCounterHud2DigitTextures[mod]);
-            self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x20))->changeTexture(t, 0);
-            self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x28))->changeTexture(t, 0);
+        if (hud->screen->search(sCounterHud2PaneTags[player].tag0)->isVisible()) {
+            u8* count = &hud->f28 + player;
+            if (*count >= 100) *count = 99;
+            void* digitTex;
+            int ones = *count % 10;
+            digitTex = GetSharedArchiveResource('TIMG', sCounterHud2DigitTextures[*count / 10]);
+            hud->screen->search(sCounterHud2PaneTags[player].digits.tensDigit)->changeTexture(digitTex, 0);
+            hud->screen->search(sCounterHud2PaneTags[player].digits.tensDigitShadow)->changeTexture(digitTex, 0);
+            digitTex = GetSharedArchiveResource('TIMG', sCounterHud2DigitTextures[ones]);
+            hud->screen->search(sCounterHud2PaneTags[player].digits.onesDigit)->changeTexture(digitTex, 0);
+            hud->screen->search(sCounterHud2PaneTags[player].digits.onesDigitShadow)->changeTexture(digitTex, 0);
         }
     }
-    self->f2c = 0;
+    hud->f2c = 0;
 }
 #pragma opt_propagation reset
 extern "C" void fn_80447958(void* self_) {
