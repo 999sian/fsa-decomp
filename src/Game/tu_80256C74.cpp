@@ -815,7 +815,6 @@ extern "C" void fn_802586CC(void) {
 }
 
 extern "C" u8 fn_80247594(void*, s32);
-#pragma opt_propagation off
 extern "C" void fn_802586D0(u8* p) {
     u8 state = U8(p, 0x3fa);
     if (state < 2) {
@@ -1726,29 +1725,46 @@ extern "C" void fn_8025B218(u8* p) {
 
 #pragma opt_propagation off
 extern "C" void fn_8025B22C(u8* p) {
-    if (U8(p, 0x3fa) < 2) {
-        U8(p, 0x3fb) = 0;
-    } else if (U8(p, 0x3fa) < 4) {
-        U8(p, 0x3fb) = 1;
-    } else if (U8(p, 0x3fa) < 6) {
-        U8(p, 0x3fb) = 2;
-    } else {
-        U8(p, 0x3fb) = 3;
-    }
-    if (U8(p, 0x3fa) == 6) {
-        u32 flags;
-        u32 owner;
-        if (fn_802415CC(p) >= 2) {
-            owner = U32(p, 0x4);
-            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3) | 0x100, -1, owner);
-        } else {
-            owner = U32(p, 0x4);
-            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3), -1, owner);
+    struct BombFireActor {
+        u8 pad0[4];
+        u32 id;
+        u8 pos[0xc];
+        u8 pad14[0x3b4 - 0x14];
+        s32 room;
+        u8 pad3b8[0x3e8 - 0x3b8];
+        u32 color;
+        u8 pad3ec[0x3fa - 0x3ec];
+        u8 state;
+        u8 frame;
+        u8 pad3fc[0xb18 - 0x3fc];
+        s32 child;
+
+        void setFrame(u8 v) { frame = v; }
+        void create(u32 flags) {
+            u32 owner = id;
+            child = Actor_CreateByID(GetActorPool(), 0x424F4D45, room, pos, ((color & 7) << 4) | (owner & 3) | flags, -1, owner);
         }
-    } else if (U8(p, 0x3fa) == 0x10) {
+    };
+    BombFireActor* actor = (BombFireActor*)p;
+    if (actor->state < 2) {
+        actor->setFrame(0);
+    } else if (actor->state < 4) {
+        actor->setFrame(1);
+    } else if (actor->state < 6) {
+        actor->setFrame(2);
+    } else {
+        actor->setFrame(3);
+    }
+    if (actor->state == 6) {
+        if (fn_802415CC(p) >= 2) {
+            actor->create(0x100);
+        } else {
+            actor->create(0);
+        }
+    } else if (actor->state == 0x10) {
         fn_80251AEC(p, 0);
     }
-    U8(p, 0x3fa)++;
+    actor->state++;
     fn_80268B3C(p);
 }
 #pragma opt_propagation reset
@@ -2890,11 +2906,9 @@ extern "C" void fn_8025E79C(u8* p) {
             S32(p, 0x3e8) = 2;
         }
     }
-    {
-        JGeometry::TVec3<f32> d;
-        d.set(lbl_8046AF00[S32(p, 0x3dc)]);
-        d += V3(p, 8);
-    }
+    JGeometry::TVec3<f32> d;
+    d.set(lbl_8046AF00[S32(p, 0x3dc)]);
+    d.add(V3(p, 8));
     S32(p, 0xba8) = 0;
     S32(p, 0xbac) = 0;
     U8(p, 0x3fa) = 0;
