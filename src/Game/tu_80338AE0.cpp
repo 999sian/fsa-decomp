@@ -89,7 +89,7 @@ static inline s32 getWarpPlayerOwner(s32 i) {
     return GetPlayerLinkTargetIndex(i);
 }
 
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" void fn_80338AE4(WarpActor* p) {
     s32 i;
     s32 order[5];
