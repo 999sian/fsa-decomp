@@ -107,9 +107,51 @@ extern "C" f32 lbl_805424F4;
 extern "C" const f32 lbl_805424F8;
 extern "C" f32 lbl_805424FC;
 extern "C" f32 lbl_80542500;
+static inline u32 fobeSpawnKind(u8* p, f32* pos, s32 type) {
+	return Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(p + 4), pos, type | 0x1000000, -1, -1);
+}
+static inline void fobeDropRupees(u8* this_) {
+	f32 pos[3];
+	pos[0] = pos[1] = pos[2] = lbl_805424F4;
+	fn_80349914(this_, pos);
+	s16 ang = (s32)(lbl_805424F8 * fobeRandom(lbl_8053AAF8, 0x19660d));
+	for (s32 k = 0; k < 14; k++) {
+		s32 type = 1;
+		type += k & 1;
+		u32 id = Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(this_ + 4), pos, type | 0x1000000, -1, -1);
+		u8* h = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
+		if (h != 0) {
+			JGeometry::TVec3f vel;
+			s16 a = ang + (k * 0x10000) / 14;
+			vel.z = lbl_80542500;
+			vel.x = lbl_805424FC * JMath::sincosTable_.mTable[(u16)a >> 5].first;
+			vel.y = lbl_805424FC * JMath::sincosTable_.mTable[(u16)a >> 5].second;
+			*(JGeometry::TVec3f*)(h + 0x3c) = vel;
+		}
+	}
+}
+static inline void fobeDropRupees2(u8* this_) {
+	f32 pos[3];
+	pos[0] = pos[1] = pos[2] = lbl_805424F4;
+	fn_80349914(this_, pos);
+	s16 ang = (s32)(lbl_805424F8 * fobeRandom(lbl_8053AAF8, 0x19660d));
+	for (s32 k = 0; k < 14; k++) {
+		u32 id = fobeSpawnKind(this_, pos, (k & 1) + 1);
+		u8* h = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
+		if (h != 0) {
+			JGeometry::TVec3f vel;
+			s16 a = ang + (k * 0x10000) / 14;
+			vel.z = lbl_80542500;
+			vel.x = lbl_805424FC * JMath::sincosTable_.mTable[(u16)a >> 5].first;
+			vel.y = lbl_805424FC * JMath::sincosTable_.mTable[(u16)a >> 5].second;
+			*(JGeometry::TVec3f*)(h + 0x3c) = vel;
+		}
+	}
+}
 extern "C" void fn_80349B18(u8* this_) {
 	s32 i;
 	u8* h;
+	s32 type;
 
 	if (*(s32*)(this_ + 0x230) != 0 && *(s32*)(this_ + 0x230) != 4) {
 		*(s16*)(this_ + 0x280) += 0x222;
@@ -297,7 +339,9 @@ extern "C" void fn_80349B18(u8* this_) {
 			fn_80349914(this_, pos);
 			s16 ang = (s32)(lbl_805424F8 * fobeRandom(lbl_8053AAF8, 0x19660d));
 			for (s32 k = 0; k < 14; k++) {
-				u32 id = fobeSpawnRupee(this_, pos, (k & 1) + 1);
+				type = 1;
+				type += k & 1;
+				u32 id = Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(this_ + 4), pos, type | 0x1000000, -1, -1);
 				h = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
 				if (h != 0) {
 					JGeometry::TVec3f vel;
