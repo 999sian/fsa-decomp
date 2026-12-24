@@ -348,29 +348,30 @@ static const AnimSub sAnimSubs[16] = {
 extern "C" void fn_801F06F0(void* this_, void* p, s32 id, u32 p4, s32 p5, f32 a, f32 b);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80337C88(char* this_) {
-    AnimData* d = (AnimData*)lbl_80471BB8;
+    s32 val;
     s32 state = *(s32*)(this_ + 0x230);
     if (state != 2) {
-        AnimKindTbl* kinds = d->kinds;
-        AnimSub* subs = d->subs;
         s32 idx = *(s32*)(this_ + 0x250);
-        char* p = d->name194;
         s32 mode = 0;
-        s32 val;
-        if (subs[idx].kind == 2) {
-            p = d->name180;
-        }
+        const char* name = sAnimSubs[idx].kind == 2 ? "enemy_both2_sob.bin" : "enemy_gc_sob.bin";
         if (state == 0 || state == 3 || state == 4 || state == 1) {
-            val = subs[idx].ofs + ((s32(*)[4])kinds[idx].a08)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
+            val = sAnimSubs[idx].ofs +
+                  ((s32(*)[4])sAnimKinds[idx].a08)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
         } else {
-            val = subs[idx].ofs + ((s32(*)[4])kinds[idx].a0c)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
+            val = sAnimSubs[idx].ofs +
+                  ((s32(*)[4])sAnimKinds[idx].a0c)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
         }
         if (idx == 2) {
             mode = 3;
         }
-        fn_801F06F0(this_, p, val, 0, mode, lbl_8054205C, lbl_8054205C);
-        if (*(s32*)(this_ + 0x250) < 4 && *(s32*)(this_ + 0x250) >= 0) {
+        fn_801F06F0(this_, (void*)name, val, 0, mode, lbl_8054205C, lbl_8054205C);
+        switch (*(s32*)(this_ + 0x250)) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
             fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, val, 0, 2, -1, 0, 0, 0);
+            break;
         }
     }
 }
