@@ -1944,7 +1944,6 @@ void fn_803C24BC(char* this_) {
     f32 fa;
     f32 fb;
     const u8* base = lbl_804765D0;
-    unsigned char* const p = (unsigned char*)this_;
     u32* k0;
     u32* k1;
     u32* k2;
@@ -1955,6 +1954,7 @@ void fn_803C24BC(char* this_) {
     u32* k7;
     u32* k8;
     u32* k9;
+    u8* p = (u8*)this_;
     u32* k10;
     u32* k11;
     u32* k12;
@@ -2057,8 +2057,8 @@ void fn_803C24BC(char* this_) {
     j11 = (u32*)(base + 0x4d0);
     j12 = (u32*)(base + 0x4b8);
 
-    for (n = 0; n < 3; n++) {
-        ob = p + n * 4;
+    ob = p;
+    for (n = 0; n < 3; n++, ob += 4) {
 
         PaneState_MoveFromCenter(*(void**)(ob + 0x38), lbl_80543458, lbl_805434A0);
         *(u16*)(*(u8**)(ob + 0x38) + 0x22) = 0;
@@ -4188,6 +4188,10 @@ extern "C" void fn_803CABAC(u8* p) {
     }
 }
 
+static inline void bindKeyedCell(u8* p, const u8* base, s32 cell, s32 idx, s32 keyOff, s32 flagOff) {
+    const u64* key = (const u64*)(base + keyOff);
+    fn_804023D0(*(void**)(p + cell), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[flagOff]);
+}
 #pragma opt_propagation off
 extern "C" void fn_803CB3DC(u8* p) {
  const u8* base = lbl_804765D0;
