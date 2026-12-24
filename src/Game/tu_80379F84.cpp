@@ -302,56 +302,37 @@ struct MemCardMenuObject {
     u8 mData[0x2180];
 };
 #pragma opt_propagation off
-extern "C" void* fn_8037A8D4(void* this_) {
-    u8* p = (u8*)this_;
-
-    *(void**)p = lbl_804AE9A0;
-    const u8* g = lbl_80529DEC;
-    getTotalFreeSize__7JKRHeapFv(*(void* const*)(g + 8));
-    lbl_8053AD68 = this_;
+extern "C" void* fn_8037A8D4(ResultScreens* screens) {
+    screens->vtable = lbl_804AE9A0;
+    getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
+    lbl_8053AD68 = screens;
     fn_80158B3C(*(void**)((u8*)lbl_8053AB10 + 0x2c));
-    *(void**)(p + 0x14) = *(void**)(lbl_80529DEC + 0x38);
-    *(void**)(p + 0x18) = 0;
-    p[0x1d] = 0;
-    p[0x1e] = 0;
-    *(void**)(p + 4) = 0;
-    *(void**)(p + 8) = 0;
-    *(void**)(p + 0xc) = 0;
+    screens->mHeap = *(void**)(lbl_80529DEC + 0x38);
+    screens->mScreenHeap = 0;
+    screens->mFadedOut = 0;
+    screens->field_1E = 0;
+    screens->mMenuMain = 0;
+    screens->mStageScreen = 0;
+    screens->mTotalScreen = 0;
 
     if (*((u8*)lbl_8053AAF8 + 0x7f) != 0) {
         if (*((u8*)lbl_8053AAF8 + 0x7e) != 0) {
-            *(void**)(p + 0x18) = *(void**)(lbl_80529DEC + 0x44);
-            *(void**)(lbl_80529DEC + 0x3c) = *(void**)(p + 0x18);
-            void* obj1 = __nw__FUl(0x4e0);
-            if (obj1 != 0) {
-                fn_803B6FD8(obj1);
-            }
-            *(void**)(p + 4) = obj1;
+            screens->mScreenHeap = *(void**)(lbl_80529DEC + 0x44);
+            *(void**)(lbl_80529DEC + 0x3c) = screens->mScreenHeap;
+            screens->mMenuMain = new MenuMainScreen();
         } else {
-            *(void**)(p + 0x18) = *(void**)(lbl_80529DEC + 0x40);
-            *(void**)(lbl_80529DEC + 0x3c) = *(void**)(p + 0x18);
-            void* obj2 = __nw__FUl(0x2a0);
-            if (obj2 != 0) {
-                fn_803B8414(obj2);
-            }
-            *(void**)(p + 8) = obj2;
+            screens->mScreenHeap = *(void**)(lbl_80529DEC + 0x40);
+            *(void**)(lbl_80529DEC + 0x3c) = screens->mScreenHeap;
+            screens->mStageScreen = new StageScreen();
         }
     } else {
-        void* obj3 = __nw__FUl(0x84);
-        if (obj3 != 0) {
-            __ct__11TotalScreenFv(obj3);
-        }
-        *(void**)(p + 0xc) = obj3;
+        screens->mTotalScreen = new TotalScreenObject();
     }
 
-    getTotalFreeSize__7JKRHeapFv(*(void* const*)(g + 8));
-    void* obj4 = __nw__FUl(0x2180);
-    if (obj4 != 0) {
-        MemCardMenu_Init(obj4, *(void**)((u8*)lbl_8053AD68 + 0x14), 1);
-    }
-    *(void**)(p + 0x10) = obj4;
-    p[0x1c] = 0;
-    return this_;
+    getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
+    screens->mMemCardMenu = new MemCardMenuObject(((ResultScreens*)lbl_8053AD68)->mHeap, 1);
+    screens->mState = 0;
+    return screens;
 }
 #pragma opt_propagation reset
 extern "C" u8 fn_8037AA28(void) {
