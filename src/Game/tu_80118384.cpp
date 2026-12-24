@@ -534,7 +534,7 @@ extern "C" void fn_801194C4(u8* self) {
 // otherwise moves the alpha towards the mode's target, spawns the "uncover" particles halfway
 // through a particle out-in fade, and resets the fade once its duration (and hold) has run out.
 // Nothing happens in game states 9 and 0x16.
-extern "C" void fn_80119628(u8* self)
+extern "C" void ScreenFade_Update(u8* self)
 {
     extern const f32 lbl_8053C798; // 0.0f
     extern const f32 lbl_8053C7A0; // 1.0f
@@ -719,7 +719,7 @@ extern "C" void fn_80119998(u8* self, u32 frames, u32 param_3, s32 mode, u32 par
         fade->mAlphaStep = lbl_8053C7B0 / (f32)(fade->mDuration - 1);
         break;
     case SCREEN_FADE_OUT_IN:
-        // the second half's effects are started by fn_80119628
+        // the second half's effects are started by ScreenFade_Update
         if (fade->mStyle == SCREEN_FADE_PARTICLES) {
             f32 pos[3];
             pos[0] = lbl_8053C798;

@@ -22,7 +22,7 @@ enum {
     SCREEN_FADE_PARTICLE_FRAMES = 0x23
 };
 
-// Full-screen fade, drawn with mPicture (fn_801194C4) and stepped by fn_80119628.
+// Full-screen fade, drawn with mPicture (fn_801194C4) and stepped by ScreenFade_Update.
 class ScreenFade {
 public:
     ScreenFade()
