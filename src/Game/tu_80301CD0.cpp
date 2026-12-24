@@ -158,7 +158,13 @@ static inline void clearMessageQueue(int* head, int* tail, MsgEntry_80301CD0* en
 }
 extern u8 lbl_8053AD20[4];
 extern const u8 lbl_80541618[4];
-static inline s32 tu80301_slotCount(s32 kind) { return lbl_80541618[kind] - 7; }
+static inline s32 tu80301_copySlots(u32* out, u32* src, s32 kind) {
+    s32 i;
+    for (i = 0; i < lbl_80541618[kind] - 7; i++) {
+        *out++ = *src++;
+    }
+    return i;
+}
 
 struct TextCall_80301CD0 {
     virtual void v08();
@@ -1443,50 +1449,53 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     s32 pl = fn_8022EA0C(idx);
     for (s32 prio = 5; prio >= 0; prio--) {
         Ent_803066F0* e = (Ent_803066F0*)((u8*)lbl_80504A38 + idx * 0x280);
-        for (s32 i = 0; i < 16; i++, e++) {
-            if (e->f24 != 1 || e->prio != prio) {
-                continue;
-            }
-            if (e->f8 == fn_8023DE58(pl)) {
-                u8 m = isMode11b_803066F0((u8*)lbl_8053AAF8);
-                if (!((m || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
-                    goto ok;
+        for (s32 i = 0; i < 16; i++) {
+            if (e->f24 == 1 && e->prio == prio) {
+                if (e->f8 == fn_8023DE58(pl)) {
+                    u8 m = isMode11b_803066F0((u8*)lbl_8053AAF8);
+                    if (!((m || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
+                        goto ok;
+                    }
                 }
-            }
-            e->f25 = 1;
-            continue;
-        ok:
-            u32 v = GetWorldPosScreenX(e->f10, pl) & 0x1ff;
-            u32 w = (u8)GetWorldPosScreenY(e->f10, pl);
-            if (v == 0x180 || w == 0xe0) {
                 e->f25 = 1;
+                e++;
                 continue;
-            }
-            if (e->f20 >= 4) {
-                if (big >= 4) {
+            ok:
+                u32 v = GetWorldPosScreenX(e->f10, pl) & 0x1ff;
+                u32 w = (u8)GetWorldPosScreenY(e->f10, pl);
+                if (v == 0x180 || w == 0xe0) {
                     e->f25 = 1;
+                    e++;
                     continue;
                 }
-                big++;
+                if (e->f20 >= 4) {
+                    if (big >= 4) {
+                        e->f25 = 1;
+                        e++;
+                        continue;
+                    }
+                    big++;
+                }
+                count++;
+                out->hi = (u8)((s32)v >> 8);
+                u8 a = e->f20;
+                u8 b = e->f21;
+                u8 d = e->f22;
+                u32 c = e->f1c;
+                out->b2 = v;
+                out->b1 = w;
+                out->f1c = c >> 8;
+                e->f25 = 1;
+                out->b0 = c;
+                out->f20 = a;
+                out->f21 = b;
+                out->f22 = d;
+                if (count >= max) {
+                    return count;
+                }
+                out++;
             }
-            count++;
-            out->hi = (u8)((s32)v >> 8);
-            u8 d = e->f22;
-            u8 b = e->f21;
-            u8 a = e->f20;
-            u32 c = e->f1c;
-            out->b2 = v;
-            out->b1 = w;
-            out->f1c = c >> 8;
-            e->f25 = 1;
-            out->b0 = c;
-            out->f20 = a;
-            out->f21 = b;
-            out->f22 = d;
-            if (count >= max) {
-                return count;
-            }
-            out++;
+            e++;
         }
     }
     return count;
@@ -1503,7 +1512,8 @@ extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
     u32* src = (u32*)hdr->slots;
     u32* out = (u32*)dst;
     s32 i;
-    for (i = 0; lbl_80541618[kind] - 7 > i; i++) {
+    const u8* tbl = lbl_80541618;
+    for (i = 0; i < tbl[kind] - 7; i++) {
         *out++ = *src++;
     }
     for (; i < 19; i++) {
