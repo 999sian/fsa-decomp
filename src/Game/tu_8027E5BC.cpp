@@ -8,7 +8,7 @@ static inline void boundPlayerVelocity(f32& value, const f32 lower, const f32 up
     if (value < lower) value = lower;
     else if (value > upper) value = upper;
 }
-static inline void rotatePlayerFall(f32* v, const f32 y, const f32 z) { v[0] = -z; v[1] = -y; }
+static inline void rotatePlayerFall(f32* v, f32 y, f32 z) { f32 oldY = y; v[0] = -z; v[1] = -oldY; }
 static inline bool playerBoxContains(const JGeometry::TBox2f& b, const JGeometry::TVec3<f32>& p) { return p.x >= b.i.x && p.y >= b.i.y && p.x < b.f.x && p.y < b.f.y; }
 #include "JSystem/JGeometry/Box.h"
 #include "string.h"
