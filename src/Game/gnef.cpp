@@ -541,7 +541,8 @@ static inline s32 gnefRoom(const u8* actor) {
 static inline f32 gnefSqrt(f32 x) {
     f32 y;
     if (x > lbl_80541400) {
-        y = __frsqrte(x);
+        // The estimate is used in single precision, without a rounding step.
+        y = ((f32 (*)(f32))__frsqrte)(x);
         x = y * x;
         y = lbl_80541408 - x * y;
         y = y * x;
