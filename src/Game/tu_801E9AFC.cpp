@@ -205,12 +205,55 @@ static inline void fsaCheckWork(u8* self, u8 both, bool& entries, bool& out) {
     }
     out = work;
 }
+static inline void fsaCheckWork2(u8* self, u8 both, bool& entries, bool& out) {
+    FsaSlot* slots = (FsaSlot*)self;
+    bool ent;
+    bool work;
+    if (both) {
+        ent = (u8)(slots[0].count > 0 || slots[1].count > 0);
+        work = (u8)(ent || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+    } else {
+        FsaSlot* s = &slots[self[0xf0]];
+        ent = fsaHasEntries(s);
+        work = (u8)(ent || s->unk74 > 0);
+    }
+    entries = ent;
+    out = work;
+}
+static inline void fsaCheckWork3(u8* self, u8 both, bool& entries, bool& out) {
+    FsaSlot* slots = (FsaSlot*)self;
+    bool work;
+    bool ent;
+    if (both) {
+        ent = (u8)(slots[0].count > 0 || slots[1].count > 0);
+        work = (u8)(ent || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+    } else {
+        FsaSlot* s = &slots[self[0xf0]];
+        ent = fsaHasEntries(s);
+        work = (u8)(ent || s->unk74 > 0);
+    }
+    out = work;
+    entries = ent;
+}
+static inline bool fsaCheckWork4(u8* self, u8 both, bool& entries) {
+    FsaSlot* slots = (FsaSlot*)self;
+    bool work;
+    if (both) {
+        entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
+        work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+    } else {
+        FsaSlot* s = &slots[self[0xf0]];
+        entries = fsaHasEntries(s);
+        work = (u8)(entries || s->unk74 > 0);
+    }
+    return work;
+}
 extern "C" void fn_801E9C74(u8* param) {
+    bool a;
     s32 i;
     bool b;
     u8* self = param;
     FsaSlot* slots = (FsaSlot*)self;
-    bool a;
 
     fn_802D6A9C();
     u8 both = fn_802DCD0C();
@@ -294,12 +337,14 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     f32 t;
     f32 ox;
     f32 oy;
-    f32 u0 = lbl_8053F660;
-    f32 u1 = lbl_8053F668;
+    f32 u0 = 0.0f;
+    f32 u1 = 1.0f;
+    f32 px;
+    f32 py;
     s32 a;
 
     ox = u0;
-    oy = lbl_8053F66C;
+    oy = 2.0f;
     if (angle < 0) {
         t = u0;
         ox = -u0;
@@ -313,14 +358,34 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     cy = pos[1] + ry;
     cx = pos[0] + rx;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    fsaQuadVtx(cx, cy, z, lbl_8053F670, lbl_8053F670, a);
-    GXTexCoord2f32(u0, lbl_8053F660);
-    fsaQuadVtx(cx, cy, z, lbl_8053F664, lbl_8053F670, a);
-    GXTexCoord2f32(u1, lbl_8053F660);
-    fsaQuadVtx(cx, cy, z, lbl_8053F664, lbl_8053F664, a);
-    GXTexCoord2f32(u1, lbl_8053F668);
-    fsaQuadVtx(cx, cy, z, lbl_8053F670, lbl_8053F664, a);
-    GXTexCoord2f32(u0, lbl_8053F668);
+    px = fsaRotX(-4.0f, -4.0f, a);
+    py = fsaRotY(-4.0f, -4.0f, a);
+    px = cx + px;
+    py = cy + py;
+    py = z + py;
+    GXPosition3f32(px, py, z);
+    GXTexCoord2f32(u0, 0.0f);
+    px = fsaRotX(4.0f, -4.0f, a);
+    py = fsaRotY(4.0f, -4.0f, a);
+    px = cx + px;
+    py = cy + py;
+    py = z + py;
+    GXPosition3f32(px, py, z);
+    GXTexCoord2f32(u1, 0.0f);
+    px = fsaRotX(4.0f, 4.0f, a);
+    py = fsaRotY(4.0f, 4.0f, a);
+    px = cx + px;
+    py = cy + py;
+    py = z + py;
+    GXPosition3f32(px, py, z);
+    GXTexCoord2f32(u1, 1.0f);
+    px = fsaRotX(-4.0f, 4.0f, a);
+    py = fsaRotY(-4.0f, 4.0f, a);
+    px = cx + px;
+    py = cy + py;
+    py = z + py;
+    GXPosition3f32(px, py, z);
+    GXTexCoord2f32(u0, 1.0f);
 }
 #pragma opt_strength_reduction reset
 extern "C" void fn_801EA304(u8* param_1) {
