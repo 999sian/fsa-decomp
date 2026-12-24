@@ -321,6 +321,39 @@ static inline void SetTile0(JGeometry::TVec2<f32>* pos, u16 value) {
     }
 }
 
+static inline void WaveMgrRetile(char* mgr, JGeometry::TVec2<f32>* pos, s32 room, u16 value) {
+    *(s32*)(mgr + 0x20) = fn_80226BC4(pos, room & 0xfe);
+    s32 tile = *(s32*)(mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(mgr + 0x20));
+    if (tile != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, tile, 1);
+    }
+}
+
+static inline void WaveMgrRetileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 value) {
+    JGeometry::TVec2<f32> t;
+    WaveCopyPos(t, pos->x, pos->y);
+    WaveMgrRetile((char*)lbl_8053AC98, &t, room, value);
+}
+
+static inline void WaveSetTileCopy(const JGeometry::TVec2<f32>* pos, s32 room, u16 value) {
+    s32 tile;
+    void* mgr;
+    JGeometry::TVec2<f32> t;
+    WaveCopyPos(t, pos->x, pos->y);
+    mgr = lbl_8053AC98;
+    *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
+    tile = *(s32*)((u8*)mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
+    if (tile != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, tile, 1);
+    }
+}
+
 // Sets tile `idx` of room to `value` and refreshes it.
 static inline void SetTileAt(u32 room, s32 idx, u16 value) {
     fn_802D782C(fn_802D6A9C(), 1);
@@ -630,7 +663,7 @@ extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict 
     u32 rm = room;
     s32 v;
     s32 next;
-    WaveSetTile2(pos, rm, a);
+    WaveMgrSetTileAt(pos, rm, a);
 
     v = *(s32*)((char*)self + 0x20);
     v += 1;
