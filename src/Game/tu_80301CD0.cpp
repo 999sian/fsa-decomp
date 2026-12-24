@@ -370,6 +370,19 @@ static inline void tu80301_sortPlayers(s32* order, const PlayerRow_80301CD0* row
     }
 }
 
+// One bubble pass over the first n + 1 player indices.
+static inline void tu80301_sortPass(s32* p, s32 n, const PlayerRow_80301CD0* row, s32 mask, s32 slot) {
+    for (int i = 0; i < n; i++, p++) {
+        if (tu80301_rank(mask, slot, p[0]) < tu80301_rank(mask, slot, p[1]) ||
+            (tu80301_rank(mask, slot, p[0]) == tu80301_rank(mask, slot, p[1]) &&
+             row->slots[p[0]].f1 < row->slots[p[1]].f1)) {
+            s32 temp = p[0];
+            p[0] = p[1];
+            p[1] = temp;
+        }
+    }
+}
+
 static inline s32 tu80301_slotRank(const Slot_80301CD0* slot) {
     return fn_803074A4(slot->type, slot->id | (slot->idHi << 8));
 }
