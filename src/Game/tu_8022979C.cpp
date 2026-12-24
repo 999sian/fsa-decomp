@@ -176,14 +176,26 @@ extern "C" u8 fn_80235274(u32 idx);
 extern "C" void fn_802A20F0(void* mgr, void* pos, u32 idx, u32 room, s32 a, s32 b);
 extern "C" void* lbl_8053AC98;
 extern "C" const f32 lbl_8046ACC8[][2];
-static inline void spawnSplash(u8* p, const f32* t, s32 n) {
-    for (s32 i = 0; i < n; i++, t += 2) {
-        JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(p + 0xc));
-        pos.x = pos.x + t[0];
-        pos.y = pos.y + t[1];
-        fn_802A20F0(lbl_8053AC98, &pos, *(u32*)(p + 0x90) & 3, *(u32*)(p + 0x4), 0, 1);
-    }
-}
+// Offsets of the three rings of splashes, from the inside out.
+static const f32 sSplashInner[9][2] = {
+    { 0.0f, 0.0f },   { -16.0f, -16.0f }, { 0.0f, -16.0f },
+    { 16.0f, -16.0f }, { -16.0f, 0.0f },  { 16.0f, 0.0f },
+    { -16.0f, 16.0f }, { 0.0f, 16.0f },   { 16.0f, 16.0f },
+};
+static const f32 sSplashMiddle[12][2] = {
+    { -16.0f, -32.0f }, { 0.0f, -32.0f }, { 16.0f, -32.0f },
+    { -32.0f, -16.0f }, { -32.0f, 0.0f }, { -32.0f, 16.0f },
+    { 32.0f, -16.0f },  { 32.0f, 0.0f },  { 32.0f, 16.0f },
+    { -16.0f, 32.0f },  { 0.0f, 32.0f },  { 16.0f, 32.0f },
+};
+static const f32 sSplashOuter[16][2] = {
+    { -16.0f, -48.0f }, { 0.0f, -48.0f }, { 16.0f, -48.0f },
+    { -48.0f, -16.0f }, { -48.0f, 0.0f }, { -48.0f, 16.0f },
+    { 48.0f, -16.0f },  { 48.0f, 0.0f },  { 48.0f, 16.0f },
+    { -16.0f, 48.0f },  { 0.0f, 48.0f },  { 16.0f, 48.0f },
+    { 32.0f, 32.0f },   { 32.0f, -32.0f }, { -32.0f, 32.0f },
+    { -32.0f, -32.0f },
+};
 
 struct SplashOffsets {
     f32 small[9][2];
