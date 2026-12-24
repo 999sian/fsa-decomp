@@ -2023,6 +2023,10 @@ inline bool roomFlag(const int& room) {
 inline bool roomFlagOf(int room, char* m) {
     return U8(m + 0x131df, room) != 0;
 }
+inline bool roomEnabled2(char* p) {
+    int room = S32(p, 0x3b4);
+    return roomFlagOf(room, fn_802D6A9C());
+}
 inline bool roomEnabled(char* p) {
     return roomFlag(S32(p, 0x3b4));
 }
@@ -4851,17 +4855,19 @@ inline s32 sharingMode50090R(const char* p, s32& linked, s32& me) {
 
 #pragma opt_strength_reduction off
 u8 fn_80250090(char* p) {
-    s32 linked;
-    s32 me;
     if (F32(p, 0x10) > 0.0f) {
         S32(p, 0xd9c) = -1;
         S32(p, 0xd98) = 0;
         return 0;
     }
-    if (sharingMode50090R(p,linked,me) == 5 && (me = S32(p, 0xd60)) >= 0) {
-        S32(p, 0xd9c) = -1;
-        S32(p, 0xd98) = 0;
-        return 0;
+    {
+        s32 lk;
+        s32 mine;
+        if (sharingMode50090R(p,lk,mine) == 5 && S32(p, 0xd60) >= 0) {
+            S32(p, 0xd9c) = -1;
+            S32(p, 0xd98) = 0;
+            return 0;
+        }
     }
     if (S32(p, 0xd9c) >= 0 && fn_8022D930(S32(p, 0xd9c))) {
         S32(p, 0xd98) = 3;
