@@ -952,12 +952,9 @@ extern "C" void fn_80258890(u8* p) {
         if (U8(p, 0x3fa) == 0xb) {
             U8(p, 0xb9e) = 1;
             f32 y = pos.y;
-            const f32 extent = lbl_805400E0;
-            f32 right = extent + pos.x;
-            BOX(p, 0x5cc).i.x = pos.x - extent;
-            BOX(p, 0x5cc).i.y = y - extent;
-            BOX(p, 0x5cc).f.x = right;
-            BOX(p, 0x5cc).f.y = extent + y;
+            f32 bottom = lbl_805400E0 + y;
+            f32 right = lbl_805400E0 + pos.x;
+            BOX(p, 0x5cc).set(pos.x - lbl_805400E0, y - lbl_805400E0, right, bottom);
         }
         if (U8(p, 0x3fa) == 0xc) {
             S32(p, 0xba0) = fn_802A1844(lbl_8053AC98, &pos, S32(p, 0x4), S32(p, 0x3b4));
