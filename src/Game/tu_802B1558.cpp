@@ -264,6 +264,13 @@ struct ResetGameInfo {
     ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
 };
 
+static inline void clearResetFlags(u8* p) {
+    lbl_80529DEC[0x21f] = 0;
+    lbl_80529DEC[0x220] = 0;
+    p[4] = 0;
+    p[5] = 0;
+}
+
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
 #pragma opt_dead_assignments off
