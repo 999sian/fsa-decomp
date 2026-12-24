@@ -1335,6 +1335,12 @@ struct Fgn2Color {
     /* 0x294 */ f32 color[3];
     /* 0x2A0 */ f32 colorTo[3];
 };
+static inline void fgn2InitColor(Fgn2Color* c) {
+    for (s32 j = 0; j < 3; j++) {
+        c->color[j] = 255.0f;
+        c->colorTo[j] = ((const f32(*)[3])lbl_804A1960)[c->player][j];
+    }
+}
 #pragma opt_propagation on
 #pragma opt_strength_reduction off
 extern "C" void fn_8018A070(char* this_) {
@@ -1375,7 +1381,7 @@ extern "C" void fn_8018A070(char* this_) {
     *(s32*)(this_ + 0x274) = -1;
     *(s32*)(this_ + 0x278) = 2;
     *(u16*)(this_ + 0x2ec) = 0;
-    for (s32 j = 0; j < 3; j++) {
+    for (int j = 0; j < 3; j++) {
         ((Fgn2Color*)this_)->color[j] = 255.0f;
         ((Fgn2Color*)this_)->colorTo[j] = ((const f32(*)[3])lbl_804A1960)[((Fgn2Color*)this_)->player][j];
     }
