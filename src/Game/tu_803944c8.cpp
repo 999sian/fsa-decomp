@@ -1255,7 +1255,7 @@ extern "C" const char msgWord_time[6];  // " time"
 extern "C" const char msgWord_times[7];  // " times"
 extern "C" const char msgWord_system[8];  // " system"
 extern "C" const char msgWord_thief[7];  // " thief"
-extern "C" const char lbl_8054327C[6];  // " mole"
+extern "C" const char msgWord_mole[6];  // " mole"
 extern "C" const char lbl_80543284[7];  // " moles"
 extern "C" const char lbl_8054328C[8];  // " return"
 
@@ -1312,7 +1312,7 @@ extern "C" void fn_8039C630(MsgProc* p, u8 kind, s32 count) {
         break;
     case 7:
         if (count == 1) {
-            msgAppendWord(p, lbl_8054327C, 5);
+            msgAppendWord(p, msgWord_mole, 5);
         } else {
             msgAppendWord(p, lbl_80543284, 6);
         }
@@ -1418,7 +1418,7 @@ extern "C" void fn_80398700(MsgMeasure* m, u8 kind, s32 count) {
         break;
     case 7:
         if (count == 1) {
-            strcat(s, lbl_8054327C);
+            strcat(s, msgWord_mole);
         } else {
             strcat(s, lbl_80543284);
         }
