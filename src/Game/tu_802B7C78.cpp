@@ -72,6 +72,22 @@ static inline JGeometry::TVec2f& subtractVec(JGeometry::TVec2f& value, const JGe
     return value;
 }
 
+static inline f32 invSqrt(f32 x) {
+    if (x <= 0.0f) {
+        return x;
+    }
+    f32 guess = __frsqrte(x);
+    return 0.5f * guess * (3.0f - x * (guess * guess));
+}
+
+static inline void normalizeVec(JGeometry::TVec2f& vec) {
+    f32 squared = vec.squared();
+    if (squared <= JGeometry::TUtilf::epsilon()) {
+        return;
+    }
+    vec.scale(invSqrt(squared));
+}
+
 extern "C" Actor* fn_802B7C78(Actor* p, s16 n) {
     if (p) {
         *(void**)p = lbl_804A886C;
