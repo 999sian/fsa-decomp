@@ -1898,7 +1898,7 @@ extern "C" void fn_801E1AB4(void* this_, u8 flag) {
         param = 2;
         create = 1;
     } else {
-        ThnkWork* target = (ThnkWork*)thnkFindTargetV((ThnkWork*)this_);
+        ThnkWork* target = (ThnkWork*)thnkFindTarget((ThnkWork*)this_);
         pos[0] = target->mPosX;
         pos[1] = target->mPosY;
         pos[2] = target->mPosZ;
