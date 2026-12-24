@@ -74,7 +74,7 @@ extern "C" void fn_802B1BE0(void*,int,int,int);
 extern "C" void fn_80442810(void*);
 extern "C" void fn_8030A43C(void*);
 extern "C" void fn_80304FB0(void*);
-extern "C" bool fn_804580DC(void*,int);
+extern "C" bool Sound_IsWaveArcLoaded(void*,int);
 extern "C" void* fn_80401BA4(void*,int,int,u32);
 extern "C" const ResTIMG* fn_80403244(u32,const char*);
 extern "C" u32 SIProbe(s32);
@@ -294,7 +294,7 @@ extern "C" void fn_803FFAA8(void* this_) {
  if(fn_802B1DCC(lbl_8053ACA8)) fn_802B1BE0(lbl_8053ACA8,0,0,0);
  fn_80442810(*(void**)(p+0x14));
  if((*(u8**)(p+0x14))[4]!=0) {fn_8030A43C(*(void**)(p+4));fn_80304FB0(*(void**)(p+8));}
- if((*(u8**)(p+0x14))[4]!=0&&fn_804580DC(*(void**)(lbl_80529DEC+0xc),0)&&fn_804580DC(*(void**)(lbl_80529DEC+0xc),1)&&p[0x79]==2) {
+ if((*(u8**)(p+0x14))[4]!=0&&Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC+0xc),0)&&Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC+0xc),1)&&p[0x79]==2) {
   OSReport(bootReport);
   *(void**)(p+56)=fn_80401E10((void*)bootDataArc,0,*(u32*)(lbl_80529DEC+8));
   *(void**)(p+60)=fn_80401E10((void*)bootMsgArc,0,*(u32*)(lbl_80529DEC+8));

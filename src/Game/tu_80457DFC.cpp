@@ -391,7 +391,7 @@ extern "C" void fn_80458090(char* this_) {
     ((JAUSection*)*(void**)(this_ + 0x44))->loadWaveArc(4);
 }
 
-extern "C" u32 fn_804580DC(char* this_, u8 idx) {
+extern "C" u32 Sound_IsWaveArcLoaded(char* this_, u8 idx) {
     Unk804580DCBank* bank = *(Unk804580DCBank**)(this_ + 0x44);
     if (bank != NULL) {
         Unk804580DCTrack* track;
