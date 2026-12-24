@@ -97,7 +97,7 @@ extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 
 extern "C" void fn_801F0D20(u8* p, u32 code);
 extern "C" void Actor_PlaySound(u8* p, u32 code, u32 z);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern u32 lbl_8046D808[];
+extern u32 sTileSwitchGbaEffectKind[];
 extern const f32 lbl_80540D5C;
 extern const f32 lbl_80540D60;
 extern const f32 lbl_80540D64;
@@ -108,7 +108,7 @@ extern "C" void TileSwitch_PlayActivateEffect(u8* p, u8 flag) {
             pos[0] = lbl_80540D58 + *(f32*)(p + 0xc);
             pos[1] = lbl_80540D58 + *(f32*)(p + 0x10);
             pos[2] = lbl_80540D5C;
-            u32 kind = lbl_8046D808[*(s32*)(p + 0x244)];
+            u32 kind = sTileSwitchGbaEffectKind[*(s32*)(p + 0x244)];
             Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(u32*)(p + 0x4), pos, kind, -1, -1);
         } else {
             s32 idx = *(s32*)(p + 0x244);
