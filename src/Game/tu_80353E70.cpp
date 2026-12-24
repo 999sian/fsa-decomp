@@ -3,6 +3,7 @@
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JGeometry/Box.h"
 
 struct Actor;
 extern "C" void detach__5ActorFv(Actor* a);
