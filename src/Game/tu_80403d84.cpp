@@ -2442,31 +2442,32 @@ struct E720 {
 extern "C" void fn_8040E720(E720* self) {
 	struct L : E720 {
 		void run() {
+			int i;
 			int n = 0;
+			E720* p;
 			timer++;
 			if (timer > 10) {
 				if (timer == 0x16) {
 					u32 id = 0x30039;
 					sound->play(&id);
 				}
-				for (int i = 0; i < 3; i++) {
-					JPABaseEmitter* e = emitters[i];
-					if (e) {
-						if (e->isEnd()) {
+				for (i = 0, p = this; i < 3; i++, p = (E720*)((u8*)p + 4)) {
+					if (p->emitters[0]) {
+						if (p->emitters[0]->isEnd()) {
 							JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
-							mgr->forceDeleteEmitter(emitters[i]);
-							emitters[i] = 0;
+							mgr->forceDeleteEmitter(p->emitters[0]);
+							p->emitters[0] = 0;
 							n++;
 						}
 					} else {
 						n++;
 					}
 				}
-				if (n == 3) {
-					timer = 0;
-					f664 = 0;
-					state = 8;
-				}
+			}
+			if (n == 3) {
+				timer = 0;
+				f664 = 0;
+				state = 8;
 			}
 		}
 	};
