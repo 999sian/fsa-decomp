@@ -49,6 +49,18 @@ struct EnbzGame {
 
 struct EnbzVec { f32 x, y, z; };
 
+// ENBZ::state
+enum EnbzState {
+    ENBZ_STATE_SPAWN = 0, // waiting for timer0, then spawns every empty slot
+    ENBZ_STATE_WATCH = 1, // checks every 8 frames which spawned enemies are gone
+};
+
+enum {
+    ENBZ_NO_HANDLE = -1,
+    ENBZ_RESPAWN_DELAY = 1200, // frames
+    ENBZ_CHECK_INTERVAL = 8,
+};
+
 struct ENBZ {
     void* vtbl;
     u32 m_4;
