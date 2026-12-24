@@ -109,29 +109,23 @@ extern "C" f32 lbl_805424F4;
 extern "C" const f32 lbl_805424F8;
 extern "C" f32 lbl_805424FC;
 extern "C" f32 lbl_80542500;
-struct FobeChildren {
-	u8 field_0[0x240];
-	u32 mChildren[14];
-};
-static inline u8* fobeChildA(u8* p, s32 i) {
-	return (u8*)ActorPool_GetByHandle(GetActorPool(), ((u32*)(p + 0x240))[i]);
-}
-static inline u8* fobeChildC(FobeChildren* p, s32 i) {
-	return (u8*)ActorPool_GetByHandle(GetActorPool(), p->mChildren[i]);
-}
-static inline u8* fobeChildD(u8* p, s32 i) {
-	u32 pool = GetActorPool();
-	return (u8*)ActorPool_GetByHandle(pool, *(u32*)(p + i * 4 + 0x240));
-}
-static inline u8* fobeChildE(u32 handle) {
-	return (u8*)ActorPool_GetByHandle(GetActorPool(), handle);
-}
-static inline u8* fobeChildF(u8* p, int i) {
-	return (u8*)ActorPool_GetByHandle(GetActorPool(), *(u32*)(p + i * 4 + 0x240));
-}
-static inline u8* fobeChildG(u8* p, s32 i) {
+static inline u8* fobeChildLocal(u8* p, s32 i) {
 	u8* child = (u8*)ActorPool_GetByHandle(GetActorPool(), *(u32*)(p + i * 4 + 0x240));
 	return child;
+}
+static inline void fobeSetState(u8* p, s32 state) {
+	*(s32*)(p + 0x230) = state;
+}
+static inline void fobeSetVanish(u8* p, u8 vanish) {
+	p[0x265] = vanish;
+}
+static inline void fobeSetAngle(u8* p, s16 angle) {
+	if (*(s32*)(p + 0x230) != 4) {
+		*(s16*)(p + 0x260) = angle;
+	}
+}
+static inline s16 fobeBurstAngle(s16 start, s32 index) {
+	return start + (index * 0x10000) / 14;
 }
 extern "C" void fn_80349B18(u8* this_) {
 	if (*(s32*)(this_ + 0x230) != 0 && *(s32*)(this_ + 0x230) != 4) {
