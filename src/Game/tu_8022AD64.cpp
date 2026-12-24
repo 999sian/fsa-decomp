@@ -1805,7 +1805,7 @@ bool fn_80233C9C(const JGeometry::TBox2<f32>& left, const JGeometry::TBox2<f32>&
 #pragma push
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
-void fn_80232A0C(void)
+void Players_CheckPlayerCollisions(void)
 {
 
     for (int n = 0; n < 4; n++) {

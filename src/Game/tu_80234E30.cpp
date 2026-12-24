@@ -1811,7 +1811,7 @@ void fn_8023F2BC() {
 void Player_PreUpdate(Player*);
 void Player_Update(Player*);
 void EmptyHook_80252FBC(Player*);
-extern "C" void fn_80232A0C();
+extern "C" void Players_CheckPlayerCollisions();
 extern "C" void fn_80231DE4();
 extern "C" void fn_80457DFC(void*, int);
 static inline void updateFloorFlag() {
@@ -1831,7 +1831,7 @@ void Players_Update() {
         *((u8*)getPlayer(i) + 0x434) = 0;
         *((u8*)getPlayer(i) + 0x435) = 0;
     }
-    fn_80232A0C();
+    Players_CheckPlayerCollisions();
     if (*(u8*)((char*)lbl_8053AAF8 + 0x7f)) fn_80231DE4();
     for (int i = 0; i < 4; i++) EmptyHook_80252FBC(getPlayer(i));
     if (lbl_8053AC90 == NULL) return;
