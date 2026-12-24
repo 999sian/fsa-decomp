@@ -1199,9 +1199,11 @@ static inline void DMZLBoxCenter(const JGeometry::TBox2<f32>* box, JGeometry::TV
     f32 y1 = box->f.y;
     f32 x1 = box->f.x;
     f32 half = 0.5f;
-    x1 = half * (box->i.x - x1) + x1;
-    y1 = half * (box->i.y - y1) + y1;
-    c.set(x1, y1, 0.0f);
+    f32 dx = box->i.x - x1;
+    f32 dy = box->i.y - y1;
+    f32 y = half * dy + y1;
+    f32 x = half * dx + x1;
+    c.set(x, y, 0.0f);
 }
 
 // Shows effect 0xC5 in the middle of the camera's area.
