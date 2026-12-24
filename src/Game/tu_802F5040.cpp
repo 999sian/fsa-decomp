@@ -2369,6 +2369,19 @@ static inline void bgEmitQuad(JGeometry::TVec3<f32>* pos, int px, int py, u16 ti
     GXWGFifo.u16=d; GXWGFifo.u16=d; GXWGFifo.u16=flags^0x800;
     GXWGFifo.f32=tx; GXWGFifo.f32=0.0625f+ty;
 }
+static inline void bgEmitQuadV(u16 vertex, u16 flags, f32 tx, f32 ty) {
+    u16 b=vertex+1;
+    u16 c=b+65;
+    u16 d=c-1;
+    GXWGFifo.u16=vertex; GXWGFifo.u16=vertex; GXWGFifo.u16=flags;
+    GXWGFifo.f32=tx; GXWGFifo.f32=ty;
+    GXWGFifo.u16=b; GXWGFifo.u16=b; GXWGFifo.u16=flags^0x400;
+    GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=ty;
+    GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0xc00;
+    GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=0.0625f+ty;
+    GXWGFifo.u16=d; GXWGFifo.u16=d; GXWGFifo.u16=flags^0x800;
+    GXWGFifo.f32=tx; GXWGFifo.f32=0.0625f+ty;
+}
 #pragma opt_lifetimes on
 extern "C" void fn_802FC268(u8* self, JGeometry::TVec3<f32>* pos, s32 a, u16* idx) {
     JGeometry::TVec3<f32> trans;
@@ -2414,23 +2427,7 @@ extern "C" void fn_802FC268(u8* self, JGeometry::TVec3<f32>* pos, s32 a, u16* id
                                     for(sx=0;sx<2;sx++) {
                                         u16 tile=(*(u16**)(self+0x24))[id*4+sy*2+sx];
                                         if(((tile>>12)&15)==pal) {
-                                            int px=bx*32+x*2+sx;
-                                            int py=by*32+y*2+sy;
-                                            u16 vertex=py*65+px;
-                                            u16 b=vertex+1;
-                                            u16 c=b+65;
-                                            u16 d=c-1;
-                                            u16 flags=tile&0xfff;
-                                            f32 tx=(pos->x+(f32)(px*8))*0.0078125f;
-                                            f32 ty=(pos->y+(f32)(py*8))*0.0078125f;
-                                            GXWGFifo.u16=vertex; GXWGFifo.u16=vertex; GXWGFifo.u16=flags;
-                                            GXWGFifo.f32=tx; GXWGFifo.f32=ty;
-                                            GXWGFifo.u16=b; GXWGFifo.u16=b; GXWGFifo.u16=flags^0x400;
-                                            GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=ty;
-                                            GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0xc00;
-                                            GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=0.0625f+ty;
-                                            GXWGFifo.u16=d; GXWGFifo.u16=d; GXWGFifo.u16=flags^0x800;
-                                            GXWGFifo.f32=tx; GXWGFifo.f32=0.0625f+ty;
+                                            bgEmitQuad(pos, bx*32+x*2+sx, by*32+y*2+sy, tile);
                                         }
                                     }
                                 }
