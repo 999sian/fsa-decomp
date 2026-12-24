@@ -3641,10 +3641,10 @@ inline s32 countSharingFirst(char* p, s32& linked) {
     }
     return c;
 }
-inline s32 countSharing7(char* p, s32& me) {
+inline s32 countSharing7(char* p, s32& linked) {
     s32 i;
     s32 c;
-    s32 linked;
+    s32 me;
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
