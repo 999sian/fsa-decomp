@@ -90,7 +90,7 @@ struct MenuOptionRecord {
 };
 extern "C" void fn_80458880(void* mgr, u32 p, int v);
 extern "C" void OptionMenu_ToggleSelected(char* this_);
-extern "C" void fn_80434724(char* this_);
+extern "C" void OptionMenu_HighlightSelected(char* this_);
 extern "C" void fn_80435E20(char* this_);
 // Toggle the selected option and refresh its text and centering offset.
 extern "C" void OptionMenu_ToggleSelected(char* menuData) {
@@ -140,7 +140,7 @@ extern "C" void OptionMenu_ToggleSelected(char* menuData) {
     }
 }
 
-extern "C" void fn_80434724(char* this_) {
+extern "C" void OptionMenu_HighlightSelected(char* this_) {
     f32 scale;
     scale = *(f32*)((char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031) + 0x11c);
     scale = scale / (f32)((VtSlots*)*(void**)((char*)lbl_8053AD78 + 0x154))->s10();
@@ -352,7 +352,7 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
             } else if (*(s16*)(this_ + 0x5a) > 2) {
                 *(s16*)(this_ + 0x5a) = 0;
             }
-            fn_80434724(this_);
+            OptionMenu_HighlightSelected(this_);
         }
     } else if (fn_80309A9C(lbl_8053AD30, 0x8, *(s32*)(this_ + 0x54)) != 0) {
         if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
@@ -365,7 +365,7 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
             } else if (*(s16*)(this_ + 0x5a) < 0) {
                 *(s16*)(this_ + 0x5a) = 2;
             }
-            fn_80434724(this_);
+            OptionMenu_HighlightSelected(this_);
         }
     } else if (fn_80309A9C(lbl_8053AD30, 0x1, *(s32*)(this_ + 0x54)) != 0) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
@@ -562,7 +562,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         if(*(u8*)(this_+0x6a)) *(f32*)(this_+0x50)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613033ULL))->getStringPtr(),0xfc,0,0,0);
         else *(f32*)(this_+0x50)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613033ULL))->getStringPtr(),0xfd,0,0,0);
     }
-    fn_80434724(this_);
+    OptionMenu_HighlightSelected(this_);
     PaneState_MoveFromCenter(*(void**)(this_+8),lbl_80543BD8,lbl_80543BF0);
     *(s16*)(*(char**)(this_+8)+0x22)=0;
     PaneState_MoveFromCenter(*(void**)(this_+0xc),*(f32*)(this_+0x40),lbl_80543BF0+*(f32*)(this_+0x44));
