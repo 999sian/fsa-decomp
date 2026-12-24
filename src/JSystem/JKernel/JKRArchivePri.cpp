@@ -104,21 +104,24 @@ JKRArchive::SDIFileEntry *JKRArchive::findTypeResource(u32 type, const char *nam
     return nullptr;
 }
 
-JKRArchive::SDIFileEntry *JKRArchive::findFsResource(const char *path, u32 index) const
+// Walks a '/'-separated path from directory dirIndex, descending into
+// subdirectories, and returns the file entry the full path names (or null).
+JKRArchive::SDIFileEntry *JKRArchive::findFsResource(const char *path, u32 dirIndex) const
 {
     if (path)
     {
         CArcName arcName(&path, '/');
-        SDIDirEntry *dirEntry = &mDirectories[index];
-        SDIFileEntry *entry = &mFileEntries[dirEntry->mFirstIdx];
-        for (int i = 0; i < dirEntry->mNum; entry++, i++)
+        SDIDirEntry *dir = &mDirectories[dirIndex];
+        SDIFileEntry *entry = &mFileEntries[dir->mFirstIdx];
+        for (int i = 0; i < dir->mNum; entry++, i++)
         {
             if (isSameName(arcName, entry->mFlag & 0xFFFFFF, entry->mHash))
             {
-                if (((entry->mFlag >> 0x18) & 2))
+                if (((entry->mFlag >> 24) & 2)) // directory
                 {
                     return findFsResource(path, entry->mDataOffset);
                 }
+                // Only a match if this was the path's last component
                 if (path == 0)
                 {
                     return entry;
