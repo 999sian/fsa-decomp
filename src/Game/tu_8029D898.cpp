@@ -623,27 +623,60 @@ extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d) {
     fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), yy, last, (u16)dd);
 }
 #pragma opt_propagation reset
-extern "C" void fn_8029E050(void* self, JGeometry::TVec2<f32>* pos, u32 room, s32 a, s32 b, s32 c, s32 d)
+#pragma opt_propagation off
+extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict pos, u32 room, s32 a, s32 b, s32 c, s32 d)
 {
+    void* mgr;
+    s32 v;
+    s32 next;
     u32 rm = room;
-    fn_8029E9EC_sub(pos, rm, a);
-    s32 v = *(s32*)((char*)self + 0x20);
+    JGeometry::TVec2<f32> t;
+    t.y = pos->y;
+    t.x = pos->x;
+    mgr = lbl_8053AC98;
+    *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
+    v = *(s32*)((char*)mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, v, a);
+    v = fn_802D4C10(fn_802D6A9C(), rm, *(s32*)((char*)mgr + 0x20));
+    if (v != -1) {
+        fn_802D7D00(fn_802D6A9C(), rm, v, 1);
+    }
+
+    v = *(s32*)((char*)self + 0x20);
     v += 1;
     if ((v & 0xf) == 0) {
         v += 0xf0;
     }
-    SetTileAt(rm, v, b);
-    v = *(s32*)((char*)self + 0x20);
-    s32 j = v + 0x10;
-    if ((v & 0x100) != (j & 0x100)) {
-        j = v + 0x110;
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, v, b);
+    v = fn_802D4C10(fn_802D6A9C(), rm, v);
+    if (v != -1) {
+        fn_802D7D00(fn_802D6A9C(), rm, v, 1);
     }
-    SetTileAt(rm, j, c);
-    v = j + 1;
+
+    v = *(s32*)((char*)self + 0x20);
+    next = v + 0x10;
+    if ((v & 0x100) != (next & 0x100)) {
+        next = v + 0x110;
+    }
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, next, c);
+    v = fn_802D4C10(fn_802D6A9C(), rm, next);
+    if (v != -1) {
+        fn_802D7D00(fn_802D6A9C(), rm, v, 1);
+    }
+
+    v = next + 1;
     if ((v & 0xf) == 0) {
         v += 0xf0;
     }
-    SetTileAt(rm, v, d);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, v, d);
+    v = fn_802D4C10(fn_802D6A9C(), rm, v);
+    if (v != -1) {
+        fn_802D7D00(fn_802D6A9C(), rm, v, 1);
+    }
 }
 
 extern f32 lbl_80540780;
