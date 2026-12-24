@@ -870,12 +870,15 @@ extern "C" void fn_80364340(char* self) {
 }
 
 #pragma opt_lifetimes off
+/* Rupee chasing: when idle, removes the rupee it reached last time and looks for a 'RUPY' on
+ * its plane within range, then flies at it over 40 frames facing one of four directions;
+ * while flying it gives up when the rupee is gone, it arrives, or its timer runs out. */
 extern "C" void fn_803645B4(char* self) {
-    s32 secondIdx;
+    s32 targetIdx;
     s32 count;
     s32 off;
     s32 i;
-    JGeometry::TVec3<f32> v;
+    JGeometry::TVec3<f32> target;
     if (*(s32*)(self + 0x248) != 0 && *(s32*)(self + 0x238) == 0) {
         return;
     }
@@ -883,37 +886,37 @@ extern "C" void fn_803645B4(char* self) {
         off = *(s32*)(self + 0x24c);
         if (off >= 0) {
             ActorList80362634* __restrict list = (ActorList80362634*)GetActorPool();
-            char* obj = list->actors[off];
-            if (obj != NULL) {
-                *(u8*)(obj + 0x11c) = 0;
+            char* reached = list->actors[off];
+            if (reached != NULL) {
+                *(u8*)(reached + 0x11c) = 0;
             }
         }
         count = *(s32*)((char*)GetActorPool() + 0x1008);
         i = 0;
         off = 0;
         for (; i < count; off += 4, i++) {
-            char* p = *(char**)((char*)GetActorPool() + off + 8);
-            if (p != NULL && *(u32*)(p + 0x1a0) == 0x52555059) {
-                v = *(JGeometry::TVec3<f32>*)(p + 0xc);
-                v.y += lbl_80542BBC;
-                if (lbl_80542B0C == v.z) {
-                    if (PSVECDistance((Vec*)(self + 0xc), (Vec*)&v) < lbl_80542B58 &&
-                        PSVECDistance((Vec*)(self + 0xc), &v) > lbl_80542BC0) {
+            char* rupee = *(char**)((char*)GetActorPool() + off + 8);
+            if (rupee != NULL && *(u32*)(rupee + 0x1a0) == 'RUPY') {
+                target = *(JGeometry::TVec3<f32>*)(rupee + 0xc);
+                target.y += lbl_80542BBC;
+                if (lbl_80542B0C == target.z) {
+                    if (PSVECDistance((Vec*)(self + 0xc), (Vec*)&target) < lbl_80542B58 &&
+                        PSVECDistance((Vec*)(self + 0xc), &target) > lbl_80542BC0) {
                         *(s32*)(self + 0x238) = 1;
-                        *(f32*)(self + 0x3c) = (v.x - *(f32*)(self + 0xc)) / 40.0f;
-                        *(f32*)(self + 0x40) = (v.y - *(f32*)(self + 0x10)) / 40.0f;
+                        *(f32*)(self + 0x3c) = (target.x - *(f32*)(self + 0xc)) / 40.0f;
+                        *(f32*)(self + 0x40) = (target.y - *(f32*)(self + 0x10)) / 40.0f;
                         *(s32*)(self + 0x24c) = i;
                         *(s32*)(self + 0x264) = 0;
                         *(s32*)(self + 0x268) = 0;
                         *(s32*)(self + 0x25c) = 3;
                         f32 angle = JMath::atanTable_.atan2_(*(f32*)(self + 0x40), *(f32*)(self + 0x3c));
                         angle *= lbl_80542B50;
-                        u16 ang = (s32)angle;
-                        if (ang >= 0x2000 && ang < 0x6000) {
+                        u16 heading = (s32)angle;
+                        if (heading >= 0x2000 && heading < 0x6000) {
                             *(s32*)(self + 0x23c) = 0;
-                        } else if (ang >= 0x6000 && ang < 0xa000) {
+                        } else if (heading >= 0x6000 && heading < 0xa000) {
                             *(s32*)(self + 0x23c) = 2;
-                        } else if (ang >= 0xa000 && ang < 0xe000) {
+                        } else if (heading >= 0xa000 && heading < 0xe000) {
                             *(s32*)(self + 0x23c) = 1;
                         } else {
                             *(s32*)(self + 0x23c) = 3;
@@ -928,10 +931,10 @@ extern "C" void fn_803645B4(char* self) {
     } else {
         JMathInlineVEC::PSVECAdd((Vec*)(self + 0xc), (Vec*)(self + 0x3c), (Vec*)(self + 0xc));
         fn_801F2618(self, 0, 0);
-        secondIdx = *(s32*)(self + 0x24c);
+        targetIdx = *(s32*)(self + 0x24c);
         ActorList80362634* __restrict list = (ActorList80362634*)GetActorPool();
-        char* obj = list->actors[secondIdx];
-        if (obj == NULL) {
+        char* rupee = list->actors[targetIdx];
+        if (rupee == NULL) {
             *(s32*)(self + 0x24c) = -1;
             *(s32*)(self + 0x238) = 0;
             *(s32*)(self + 0x264) = 0;
@@ -945,9 +948,9 @@ extern "C" void fn_803645B4(char* self) {
             }
             *(s32*)(self + 0x25c) = lbl_80474B68[*(s32*)(self + 0x264)];
         }
-        v = *(JGeometry::TVec3<f32>*)(obj + 0xc);
-        v.y += lbl_80542BBC;
-        if (PSVECDistance((Vec*)(self + 0xc), &v) < lbl_80542BBC) {
+        target = *(JGeometry::TVec3<f32>*)(rupee + 0xc);
+        target.y += lbl_80542BBC;
+        if (PSVECDistance((Vec*)(self + 0xc), &target) < lbl_80542BBC) {
             *(s32*)(self + 0x238) = 0;
             *(s32*)(self + 0x248) = 0x1e;
             *(s32*)(self + 0x264) = 0;
