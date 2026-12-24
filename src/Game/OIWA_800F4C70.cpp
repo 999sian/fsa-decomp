@@ -244,7 +244,7 @@ static inline f32* oiwaRoomArea(s32 room) {
     return r;
 }
 
-static inline f32* oiwaRoomArea(u8* mgr, s32 room) {
+static inline f32* oiwaRoomArea(u8* mgr, const s32& room) {
     f32* r;
     if (room < 8) {
         r = (f32*)(mgr + 0xcc);
