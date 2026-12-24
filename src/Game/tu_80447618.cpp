@@ -64,7 +64,7 @@ struct TagEntry {
             u64 tensDigitShadow;
             u64 onesDigit;
             u64 onesDigitShadow;
-        };
+        } digits;
     };
     u64 tag1;
 };
