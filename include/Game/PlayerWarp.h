@@ -33,6 +33,8 @@ enum PlayerWarpConstant {
     WARP_KIND_NO_EFFECT_1E = 0x1e,
     WARP_KIND_NO_EFFECT_1F = 0x1f,
     WARP_KIND_SEND_BACK = 0x27,
+    WARP_MOVE_FRAME = 0x3a, // the frame the player is put in the destination room
+    WARP_STATE_MOVE = 0x1f,
     WARP_STATE_AFTER_DEPARTURE = 0x25,
 };
 
