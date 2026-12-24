@@ -894,6 +894,21 @@ static inline void key0LinkPacked(char* p, u32& packed) {
                 packed, *(u32*)(p + 0x238));
 }
 
+static inline u32 key0PackHome(char* p) {
+    u32 player = *(u32*)(p + 0x23c);
+    u32 flag = *(u8*)(p + 0x2b5);
+    u32 type = *(u32*)(p + 0x280);
+    u32 packed = (player << 30) | (flag << 29);
+    packed = __rlwimi(packed, type, 24, 3, 7);
+    return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+}
+
+static inline u8 key0HereFlag(char* p) {
+    s32 room = *(s32*)(p + 4);
+    u8* base = (u8*)fn_802D6A9C();
+    return base[room + 0x131df];
+}
+
 // KEY0: first player of the hit mask from `player` on, 4 when there is none.
 static inline s32 key0NextPlayer(u8 hit, u8& mask, s32 player) {
     for (; player < 4; player++, mask <<= 1) {
