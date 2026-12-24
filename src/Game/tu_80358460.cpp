@@ -546,7 +546,7 @@ turn:
         *(s16*)(self + 0x238) = 0;
         *(s16*)(self + 0x23a) = 0;
         self[0x245] = 0;
-        openPanelTiles(self, 0);
+        closePanelTiles(self, 0);
         if (*(s32*)(self + 0x250) == 0) {
             *(s32*)(self + 0x250) = -1;
         }
