@@ -85,7 +85,7 @@ extern "C" f32 lbl_8053CC48;
 extern "C" f32 lbl_8053CC4C;
 extern "C" void fn_801EE434(void* p);
 #pragma opt_propagation off
-extern "C" void fn_8012E230(Actor* this_) {
+extern "C" void Smwl_Update(Actor* this_) {
     u8* p = (u8*)this_;
     v03__5ActorFv(this_);
     JGeometry::TBox2f bounds;
