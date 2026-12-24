@@ -186,7 +186,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
 }
 
 extern const f32 lbl_80543D80;
-extern const f32 lbl_80543D84;
+extern const f32 sConfirmMenuHiddenY;
 void T804446A4::fn_80444590() {
     u8* p = (u8*)this;
     if (fn_80402940(*(void**)(p + 8), 5, 0, lbl_80543D80, lbl_80543D78)) {
@@ -198,7 +198,7 @@ void T804446A4::fn_804445E0() {
     u8* p = (u8*)this;
     u8* obj = *(u8**)(p + 0xc);
     fn_80402628(obj, 0x10, 0, obj[0x28]);
-    if (fn_80402940(*(void**)(p + 8), 0x10, 0, lbl_80543D84, lbl_80543D80)) {
+    if (fn_80402940(*(void**)(p + 8), 0x10, 0, sConfirmMenuHiddenY, lbl_80543D80)) {
         *(s16*)(*(u8**)(p + 8) + 0x22) = 0;
         p[0x4d] = 1;
     }
@@ -251,7 +251,7 @@ extern "C" void ConfirmMenu_Open(u8* this_, s32 num)
     ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035))->getStringPtr(), 0x243, num);
     ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3036))->getStringPtr(), 0x243, num);
 
-    PaneState_MoveFromCenter(*(void**)(this_ + 8), lbl_80543D78, lbl_80543D84);
+    PaneState_MoveFromCenter(*(void**)(this_ + 8), lbl_80543D78, sConfirmMenuHiddenY);
     *(u16*)(*(u8**)(this_ + 8) + 0x22) = 0;
     (*(J2DPane**)(*(u8**)(this_ + 0xc) + 4))->setAlpha(0);
     *(u16*)(*(u8**)(this_ + 0xc) + 0x26) = 0;
@@ -322,7 +322,7 @@ struct MenuPane80444B68 {
         vtable = lbl_804AF86C;
         *slot = this;
         PaneState_Init(*slot, (*screen)->search(tag));
-        if (move) PaneState_MoveFromCenter(*slot, lbl_80543D78, lbl_80543D84);
+        if (move) PaneState_MoveFromCenter(*slot, lbl_80543D78, sConfirmMenuHiddenY);
     }
     void init() { vtable = lbl_804AF86C; }
     void* vtable;
@@ -361,7 +361,7 @@ extern "C" void* fn_80444B68(void* this_) {
     p = new MenuPane80444B68;
     menu->panes[0] = (MenuPane80444B68*)p;
     PaneState_Init(menu->panes[0], menu->screen->search(0x004e646174613031ULL));
-    PaneState_MoveFromCenter(*(void**)(self + 8), lbl_80543D78, lbl_80543D84);
+    PaneState_MoveFromCenter(*(void**)(self + 8), lbl_80543D78, sConfirmMenuHiddenY);
     *(u16*)(*(u8**)(self + 8) + 0x22) = 0;
 
     p = new MenuPane80444B68;
