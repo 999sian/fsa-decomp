@@ -48,7 +48,7 @@ public:
 };
 
 extern void* lbl_80498BB0[];
-extern "C" bool fn_8007A398(u8* this_, s32 entryNum);
+extern "C" bool JKRAramArchive_open(u8* this_, s32 entryNum);
 extern "C" void* __ct__10JKRArchiveFlQ210JKRArchive10EMountMode(void* this_, s32 entryNum, s32 mountMode);
 extern "C" void prepend__10JSUPtrListFP10JSUPtrLink(char* list, u8* link);
 extern "C" void* fn_8007BC30(void* this_);
@@ -63,7 +63,7 @@ extern "C" void* __ct__14JKRAramArchiveFlQ210JKRArchive15EMountDirection(void* t
     __ct__10JKRArchiveFlQ210JKRArchive10EMountMode(this_, entryNum, 2);
     *(void**)this_ = lbl_80498BB0;
     *(s32*)((u8*)this_ + 0x60) = mountDirection;
-    if (fn_8007A398((u8*)this_, entryNum) == 0) {
+    if (JKRAramArchive_open((u8*)this_, entryNum) == 0) {
         return this_;
     }
     *(u32*)((u8*)this_ + 0x2c) = 0x52415243;
@@ -128,7 +128,7 @@ extern "C" void* __dt__7JKRFileFv(void* this_, s16 deleteFlag) {
     return this_;
 }
 
-extern "C" bool fn_8007A398(u8* this_, s32 entryNum);
+extern "C" bool JKRAramArchive_open(u8* this_, s32 entryNum);
 extern "C" void* check_mount_already__10JKRArchiveFlP7JKRHeap(s32 entryNum, void* heap);
 extern "C" void prepend__10JSUPtrListFP10JSUPtrLink(char* list, u8* link);
 extern "C" void* sCurrentHeap__7JKRHeap;
@@ -153,7 +153,7 @@ extern "C" bool fn_8007A198(u8* this_, s32 entryNum, s32 mountDirection) {
         sCurrentVolume__13JKRFileLoader = this_;
         sCurrentDirID__10JKRArchive = 0;
     }
-    if (!fn_8007A398(this_, entryNum)) {
+    if (!JKRAramArchive_open(this_, entryNum)) {
         return 0;
     }
     *(u32*)(this_ + 0x2c) = 0x52415243;
@@ -201,7 +201,7 @@ extern "C" void loadToMainRAM__12JKRDvdRipperFlPUc15JKRExpandSwitchUlP7JKRHeapQ2
 extern "C" void loadToAram__16JKRDvdAramRipperFlUl15JKRExpandSwitchUlUlPUl(s32 entryNum, u32 aramAddr, s32 expandSwitch, u32 srcLength, u32 length, u32* pSize);
 extern "C" s32 abs(s32 value);
 extern "C" void* memset(void* dst, s32 value, u32 size);
-extern "C" bool fn_8007A398(u8* this_, s32 entryNum) {
+extern "C" bool JKRAramArchive_open(u8* this_, s32 entryNum) {
     s32 alignment;
     u8* mem;
     u8* fileEntry;
