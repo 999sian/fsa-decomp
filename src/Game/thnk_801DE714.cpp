@@ -1826,7 +1826,6 @@ static inline ThnkWork* thnkFindTargetById(ThnkWork* self) {
     }
     return found;
 }
-#pragma opt_lifetimes off
 extern "C" void fn_801E1AB4(void* this_, u8 flag) {
     u8 create = 0;
     f32 pos[3];
