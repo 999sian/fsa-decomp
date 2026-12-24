@@ -72,7 +72,9 @@ static inline void tu16B_calcView(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f
     f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
     f32 k = 1.0f / *(f32*)(camera + 0x858);
     pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
-    size.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
+    f32 w = (f32)(int)*(u16*)(mode + 4);
+    f32 h = (f32)(int)*(u16*)(mode + 6);
+    size.set(k * (0.5f * (sx * w)), k * (0.5f * (sy * h)), 0.0f);
 }
 
 extern "C" void* GetParticleSystem();
@@ -643,26 +645,15 @@ extern "C" void fn_8016B910(u8* self) {
     }
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> size;
-    f32 fw, fh;
     f32 offX, offY;
-    f32 sx, sy, k;
-    u8* screen;
-    u8* camera;
-    u8* mode;
 
-    screen = *(u8**)(lbl_8053AB10 + 0x20);
-    camera = *(u8**)(lbl_8053AB10 + 0x24);
-    mode = *(u8**)(sManager__8JUTVideo + 4);
-    fw = (f32)(int)*(u16*)(mode + 4);
-    fh = (f32)(int)*(u16*)(mode + 6);
-    sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-    k = 1.0f / *(f32*)(camera + 0x858);
-    pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
-    size.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
+    tu16B_calcView(pos, size);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
     pos.add(JGeometry::TVec3<f32>(lbl_8053D990, lbl_8053D990, 0.0f));
     size.mul(JGeometry::TVec3<f32>(lbl_8053D994, lbl_8053D998, 1.0f));
+    u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+    f32 fw = (f32)(int)*(u16*)(mode + 4);
+    f32 fh = (f32)(int)*(u16*)(mode + 6);
     fn_8013B460(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
     if (self[0x1ca]) {
@@ -681,15 +672,8 @@ extern "C" void fn_8016B910(u8* self) {
     GXPosition3f32(0.0f, fh, 0.0f);
     GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
 
-    screen = *(u8**)(lbl_8053AB10 + 0x20);
-    camera = *(u8**)(lbl_8053AB10 + 0x24);
-    mode = *(u8**)(sManager__8JUTVideo + 4);
+    tu16B_calcView(pos, size);
     offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-    sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-    k = 1.0f / *(f32*)(camera + 0x858);
-    pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
-    size.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
     pos.x -= offX;
     pos.y -= offX;
@@ -711,16 +695,9 @@ extern "C" void fn_8016B910(u8* self) {
     GXPosition3f32(0.0f, fh, 0.0f);
     GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
 
-    screen = *(u8**)(lbl_8053AB10 + 0x20);
-    camera = *(u8**)(lbl_8053AB10 + 0x24);
-    mode = *(u8**)(sManager__8JUTVideo + 4);
+    tu16B_calcView(pos, size);
     offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
     offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
-    sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-    k = 1.0f / *(f32*)(camera + 0x858);
-    pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
-    size.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D990, lbl_8053D990, 1.0f));
     pos.x -= offX;
     pos.y -= offY;
@@ -740,16 +717,9 @@ extern "C" void fn_8016B910(u8* self) {
     GXPosition3f32(0.0f, fh, 0.0f);
     GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
 
-    screen = *(u8**)(lbl_8053AB10 + 0x20);
-    camera = *(u8**)(lbl_8053AB10 + 0x24);
-    mode = *(u8**)(sManager__8JUTVideo + 4);
+    tu16B_calcView(pos, size);
     offX = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
     offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
-    sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-    k = 1.0f / *(f32*)(camera + 0x858);
-    pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
-    size.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D9A8, lbl_8053D9A8, 1.0f));
     pos.x -= offX;
     pos.y -= offY;
