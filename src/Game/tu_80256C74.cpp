@@ -875,34 +875,14 @@ extern "C" void fn_8025888C(void) {
 static inline void boxA(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r) {
     box.set(pos.x - r, pos.y - r, r + pos.x, r + pos.y);
 }
-static inline void boxB(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r) {
-    f32 right = r + pos.x;
+static inline void boxB(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r, f32 right) {
     box.set(pos.x - r, pos.y - r, right, r + pos.y);
 }
-static inline void boxC(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r) {
-    f32 right = r + pos.x;
-    f32 bottom = r + pos.y;
-    box.set(pos.x - r, pos.y - r, right, bottom);
-}
-static inline void boxD(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, const f32& r) {
-    box.set(pos.x - r, pos.y - r, r + pos.x, r + pos.y);
-}
-static inline void boxF(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos) {
-    const f32 r = lbl_805400E0;
-    box.set(pos.x - r, pos.y - r, r + pos.x, r + pos.y);
-}
-static inline void boxG(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r) {
-    f32 left = pos.x - r;
-    f32 top = pos.y - r;
-    f32 right = r + pos.x;
-    f32 bottom = r + pos.y;
-    box.set(left, top, right, bottom);
-}
-static inline void boxH(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r) {
-    f32 y = pos.y;
-    f32 right = r + pos.x;
+static inline void boxC(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 y, f32 r, f32 right) {
     box.set(pos.x - r, y - r, right, r + y);
 }
+static inline f32 boxLo(const f32& v, f32 r) { return v - r; }
+static inline f32 boxHi(const f32& v, f32 r) { return r + v; }
 static inline void boxE(JGeometry::TBox2<f32>& box, f32 left, f32 top, f32 right, f32 bottom) {
     box.i.x = left;
     box.i.y = top;
