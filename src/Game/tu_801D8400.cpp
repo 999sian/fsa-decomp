@@ -891,6 +891,29 @@ extern "C" void fn_801D9960(char* p) {
         }
     }
 }
+static inline char* t84GetActor(s32 handle) {
+    return ActorPool_GetByHandle(GetActorPool(), handle);
+}
+
+static inline s32 t84CreateBomb(char* p, JGeometry::TVec3<f32>* pos) {
+    s32 handle = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), pos, 0, -1, -1);
+    return handle;
+}
+
+static inline char* t84SpawnBomb(char* p, JGeometry::TVec3<f32>* pos) {
+    char* actor = NULL;
+    s32 handle = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), pos, 0, -1, -1);
+    if (handle >= 0) {
+        actor = ActorPool_GetByHandle(GetActorPool(), handle);
+    }
+    return actor;
+}
+
+static inline bool t84TrySpawnBomb(char* p, JGeometry::TVec3<f32>* pos, char*& actor) {
+    s32 handle = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), pos, 0, -1, -1);
+    return handle >= 0 && (actor = ActorPool_GetByHandle(GetActorPool(), handle)) != NULL;
+}
+
 static inline f32 t84InvSqrt(f32 x) {
     if (x <= 0.0f) {
         return x;
@@ -913,15 +936,14 @@ extern "C" BOOL fn_801D95F4(char* p) {
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec2<f32> dir;
     f32 rx, ry;
-    int pl;
     BOOL ok = FALSE;
     char* a;
     t84FrontPos(p, &pos);
     int id = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), &pos, 0, -1, -1);
     if (id >= 0 && (a = ActorPool_GetByHandle(GetActorPool(), id)) != NULL) {
-        pl = t84FindPlayer(p);
-        if (pl >= 0) {
-            dir.set(GetPlayerPosition(pl)->x - pos.x, GetPlayerPosition(pl)->y - pos.y);
+        id = t84FindPlayer(p);
+        if (id >= 0) {
+            dir.set(GetPlayerPosition(id)->x - pos.x, GetPlayerPosition(id)->y - pos.y);
             if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
                 dir.set(1.0f, 0.0f);
             } else {
@@ -935,8 +957,8 @@ extern "C" BOOL fn_801D95F4(char* p) {
             dir.set(rx, ry);
         }
         s16 r = -(s16)(fn_801CD664(0xe39) - 0x71c);
-        rx = t84RotX(dir.x, dir.y, r);
-        ry = t84RotY(dir.x, dir.y, r);
+        rx = dir.x * JMASCos(r) - dir.y * JMASSin(r);
+        ry = dir.x * JMASSin(r) + dir.y * JMASCos(r);
         rx *= 2.4f;
         ry *= 2.4f;
         JGeometry::TVec3<f32> vel(rx, ry, 0.0f);
