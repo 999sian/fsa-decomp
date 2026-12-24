@@ -528,7 +528,7 @@ extern "C" void* fn_8013F6F8(void* this_, s16 freeFlag) {
     return this_;
 }
 
-static char lbl_804BEC38_[0x84];
+extern "C" char lbl_804BEC38[];
 extern "C" char __vt__18JPAEmitterCallBack[];
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void*, void*);
