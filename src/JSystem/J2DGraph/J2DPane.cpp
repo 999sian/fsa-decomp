@@ -94,6 +94,9 @@ J2DPane::J2DPane(J2DPane* parent, JSURandomInputStream* input, u8 version)
     }
 }
 
+// Reads a pane's common block from a BLO stream (visibility, tag, bounds,
+// then optional rotation, base position, alpha and alpha inheritance),
+// links it under parent and computes its matrix.
 void J2DPane::makePaneStream(J2DPane* parent, JSURandomInputStream* input)
 {
     u8 valuesRemaining;
