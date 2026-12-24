@@ -1514,7 +1514,7 @@ u16 GetPlayerScreenY(int idx, int view) {
     return 0xe0;
 }
 
-u16 fn_8023D21C(int idx, int view) {
+u16 GetPlayerScreenX(int idx, int view) {
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(idx)) return 0;
     if (!isPlayerEnabled(view)) return 0;
