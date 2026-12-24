@@ -416,18 +416,51 @@ static inline void gnonSetRotation(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f3
     m[1][2] = scaleY * (cxsz * sy - sxcz);
     m[2][2] = scaleY * (cx * cy);
 }
-// The spinning spear's rotation, scaled by the actor's spear size
-static inline void gnonSetSpearSpin(f32 (*m)[4], const char* this_) {
-    f32 angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
-    f32 scaleX = 1.4f * *(f32*)(this_ + 0x2d0);
-    f32 scaleY = 1.4f * *(f32*)(this_ + 0x2d4);
-    gnonSetRotation(m, lbl_8053E278, angle, lbl_8053E278, scaleX, scaleY);
+static inline void gnonSetRotationA(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f32 scaleX, const f32 scaleY) {
+    f32 sx, sz, sy, cx, cy, cz;
+    sx = sin(rx);
+    sy = sin(ry);
+    sz = sin(rz);
+    cx = cos(rx);
+    cy = cos(ry);
+    cz = cos(rz);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxsz = sx * sz;
+    f32 sxcz = sx * cz;
+    m[0][0] = scaleX * (cy * cz);
+    m[1][0] = scaleX * (cy * sz);
+    m[2][0] = scaleX * -sy;
+    m[0][1] = scaleY * (sxsy * cz - cxsz);
+    m[1][1] = scaleY * (sxsy * sz + cxcz);
+    m[2][1] = scaleY * (sx * cy);
+    m[0][2] = scaleY * (cxcz * sy + sxsz);
+    m[1][2] = scaleY * (cxsz * sy - sxcz);
+    m[2][2] = scaleY * (cx * cy);
 }
-static inline void gnonSetSpin(f32 (*m)[4], u16 spin, f32 x, f32 y) {
-    f32 angle = spin / -10430.2275390625f;
-    f32 scaleX = 1.4f * x;
-    f32 scaleY = 1.4f * y;
-    gnonSetRotation(m, lbl_8053E278, angle, lbl_8053E278, scaleX, scaleY);
+static inline void gnonSetRotationB(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f32 scaleX, const f32 scaleY) {
+    f32 cz, cy, cx, sy, sz, sx;
+    sx = sin(rx);
+    sy = sin(ry);
+    sz = sin(rz);
+    cx = cos(rx);
+    cy = cos(ry);
+    cz = cos(rz);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxsz = sx * sz;
+    f32 sxcz = sx * cz;
+    m[0][0] = scaleX * (cy * cz);
+    m[1][0] = scaleX * (cy * sz);
+    m[2][0] = scaleX * -sy;
+    m[0][1] = scaleY * (sxsy * cz - cxsz);
+    m[1][1] = scaleY * (sxsy * sz + cxcz);
+    m[2][1] = scaleY * (sx * cy);
+    m[0][2] = scaleY * (cxcz * sy + sxsz);
+    m[1][2] = scaleY * (cxsz * sy - sxcz);
+    m[2][2] = scaleY * (cx * cy);
 }
 static inline void gnonSetScale(f32 (*m)[4], f32 x, f32 y, f32 z) {
     m[0][0] = x;
@@ -452,6 +485,7 @@ extern "C" void fn_80192090(char* this_) {
     f32 x = *(f32*)(this_ + 0xc);
     f32 y = *(f32*)(this_ + 0x10);
     f32 z = *(f32*)(this_ + 0x14);
+    f32 angle;
     if (*(u32*)(this_ + 0x90) != 0) {
         if (*(u32*)(this_ + 0x90) == 0x1e) {
             rec.b1f = 0;
@@ -459,7 +493,8 @@ extern "C" void fn_80192090(char* this_) {
             m[0][3] = lbl_8053E278;
             m[1][3] = lbl_8053E278;
             m[2][3] = lbl_8053E278;
-            gnonSetRotation(m, lbl_8053E278, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, lbl_8053E278, 1.4f, 1.4f);
+            angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
+            gnonSetRotation(m, lbl_8053E278, angle, lbl_8053E278, 1.4f, 1.4f);
             const ResTIMG* tex = fn_804032E8('GANO', sYariMawashi01);
             rec.w18 = m;
             ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x2b0);
@@ -487,7 +522,8 @@ extern "C" void fn_80192090(char* this_) {
             m[0][3] = lbl_8053E278;
             m[1][3] = lbl_8053E278;
             m[2][3] = lbl_8053E278;
-            gnonSetRotation(m, lbl_8053E278, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, lbl_8053E278, 1.4f, 1.4f);
+            angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
+            gnonSetRotation(m, lbl_8053E278, angle, lbl_8053E278, 1.4f, 1.4f);
             tex = fn_804032E8('GANO', sYariMawashi01);
         } else {
             gnonSetScale(m, *(f32*)(this_ + 0x2d0), *(f32*)(this_ + 0x2d4), *(f32*)(this_ + 0x2d4));
@@ -543,7 +579,7 @@ extern "C" void fn_80192090(char* this_) {
         m[0][3] = lbl_8053E278;
         m[1][3] = lbl_8053E278;
         m[2][3] = lbl_8053E278;
-        f32 angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
+        angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
         f32 scaleX = 1.4f * *(f32*)(this_ + 0x2d0);
         f32 scaleY = 1.4f * *(f32*)(this_ + 0x2d4);
         gnonSetRotation(m, lbl_8053E278, angle, lbl_8053E278, scaleX, scaleY);
@@ -553,9 +589,9 @@ extern "C" void fn_80192090(char* this_) {
         tex = fn_804032E8('GANO', sYariTex[*(s32*)(this_ + 0x288)]);
     }
     rec.w18 = m;
-    ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x2b0);
-    rec.b1d = 5;
+    ((u8*)&rec.w10)[3] = *(f32*)(this_ + 0x2b0);
     rec.w30 = -1;
+    rec.b1d = 5;
     JUTTexture body(tex, 0);
     w = body.getWidth();
     h = body.getHeight();
