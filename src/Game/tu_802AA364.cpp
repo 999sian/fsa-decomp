@@ -46,7 +46,7 @@ extern "C" void fn_802A3884(void* a, void* b, int c, int d, int e);
 extern "C" void fn_801F0E34(void* a, unsigned int code, unsigned int z);
 extern "C" void fn_801F0D20(void* a, unsigned int b);
 extern "C" void fn_801F35AC(void* a);
-extern "C" void fn_802FA160(void* a, void* b, int c, int d, int e, int f);
+extern "C" void LoadBgCharData(void* a, void* b, int c, int d, int e, int f);
 extern "C" void* fn_802D6A9C(void);
 extern "C" unsigned char fn_802D800C(void* mgr, int kind);
 extern void* lbl_8053AC98;
@@ -84,7 +84,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
                 shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
             } else {
                 void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
-                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::CLOSED_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+                LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::CLOSED_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
                 shutter->mState = ShutterActor::WAIT_FOR_EVENT;
             }
         }
@@ -99,7 +99,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
         shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
         if (shutter->mTransitionTimer == 0) {
             void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
-            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+            LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
             fn_801F0E34(shutter, ShutterActor::CLOSE_SOUND, 0);
             shutter->mState = ShutterActor::SHOW_CLOSED;
             shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
@@ -109,7 +109,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
         shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
         if (shutter->mTransitionTimer == 0) {
             void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
-            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::CLOSED_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+            LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::CLOSED_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
             shutter->mState = ShutterActor::WAIT_FOR_EVENT;
             shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
         }
@@ -119,7 +119,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
         if (shutter->mTransitionTimer == 0) {
             if ((int)shutter->mActor.mRoom < ShutterActor::HANDHELD_ROOM_START) {
                 void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
-                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+                LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
                 shutter->mState = ShutterActor::FINISH_OPENING;
                 shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
             } else {
@@ -132,7 +132,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
                 lowerTilePos[2] = lbl_8054088C;
                 fn_802A3884(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
                 void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
-                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+                LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
                 if (shutter->mDeactivateOnly == 0) {
                     fn_801F35AC(shutter);
                 } else {
@@ -154,7 +154,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
             lowerTilePos[2] = lbl_8054088C;
             fn_802A3884(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
             void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
-            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+            LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
             if (shutter->mDeactivateOnly == 0) {
                 fn_801F35AC(shutter);
             } else {
@@ -198,12 +198,12 @@ extern "C" void fn_802AA868(void* self) {
         fn_802A3884(lbl_8053AC98, vec, 0, r, 0);
         mgr = *(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4);
         res = mgr->get(0x53434820, lbl_8046C860);
-        fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
+        LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
         ((unsigned char*)self)[0x11c] = 0;
     } else {
         mgr = *(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4);
         res = mgr->get(0x53434820, lbl_8046C860);
-        fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0, 0, 0x40, 0xc0);
+        LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0, 0, 0x40, 0xc0);
     }
 }
 

@@ -1817,7 +1817,7 @@ extern "C" void fn_802F9DA8(u8* renderer, u8* resource, u32 srcOffset, s32 index
     BrightenPalette802F(brightPalette, colors, length, rotateChannels);
 }
 #pragma opt_propagation reset
-extern "C" void fn_802FA160(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
+extern "C" void LoadBgCharData(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
     u8* out;
     u8* self;
     s32 index;

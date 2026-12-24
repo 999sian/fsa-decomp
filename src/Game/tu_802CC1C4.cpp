@@ -38,7 +38,7 @@ extern "C" void fn_802A3884(void* mgr, void* pos, int player, unsigned long room
 extern "C" unsigned char fn_801F2DB4(void* this_, unsigned long a, unsigned long b, int c);
 extern "C" void fn_801F0E34(void* this_, unsigned long a, int b);
 extern "C" void fn_802D790C(unsigned long a, int b);
-extern "C" void fn_802FA160(void* a, unsigned long b, unsigned long c, int d, unsigned long e, int f);
+extern "C" void LoadBgCharData(void* a, unsigned long b, unsigned long c, int d, unsigned long e, int f);
 extern "C" char* lbl_8053AAF8;
 extern "C" char lbl_8046D908[];
 extern "C" const f32 lbl_80540DD4;
@@ -68,11 +68,11 @@ extern "C" void fn_802CC21C(char* p) {
             fn_802A3948(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xaf);
             {
                 void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
-                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 704, 0, 0x5c0, 0x40);
+                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 704, 0, 0x5c0, 0x40);
             }
             {
                 void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
-                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 768, 0, 0x7c0, 0x40);
+                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 768, 0, 0x7c0, 0x40);
             }
             *(int*)(p + 0x240) = 1;
             fn_801F0E34(p, 0x30051, 0);
@@ -102,11 +102,11 @@ extern "C" void fn_802CC21C(char* p) {
             fn_802A3884(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xae);
             {
                 void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
-                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 576, 0, 0x5c0, 0x40);
+                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 576, 0, 0x5c0, 0x40);
             }
             {
                 void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
-                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 640, 0, 0x7c0, 0x40);
+                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 640, 0, 0x7c0, 0x40);
             }
             *(int*)(p + 0x240) = 3;
             fn_801F0E34(p, 0x30051, 0);

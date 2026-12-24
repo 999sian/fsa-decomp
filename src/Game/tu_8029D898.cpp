@@ -1917,7 +1917,7 @@ extern "C" void fn_802A3948(char* self, const JGeometry::TVec2<f32>* __restrict 
 }
 
 extern "C" const char* fn_802D9C4C(void*);
-extern "C" void fn_802FA160(void*,void*,s32,s32,s32,s32);
+extern "C" void LoadBgCharData(void*,void*,s32,s32,s32,s32);
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
@@ -1930,11 +1930,11 @@ extern "C" void UpdateBgTileAnimation(char* p) {
         if (*(s32*)((u8*)fn_802D6A9C()+0x40)==16) {
             s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0xc)]+0x4000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimBSch);
-            fn_802FA160(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x3800,0x800);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x3800,0x800);
         } else {
             s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0xc)];
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimBSch);
-            fn_802FA160(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x3800,0x800);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x3800,0x800);
         }
     }
     --*(s32*)(p+0x18);
@@ -1947,22 +1947,22 @@ extern "C" void UpdateBgTileAnimation(char* p) {
         if (c=='l') {
             s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)]+0x2000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
-            fn_802FA160(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5800,0x400);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5800,0x400);
             *(s32*)(p+0x18)=20;
         } else if (c=='s'||c=='w') {
             s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)]+0x6000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
-            fn_802FA160(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x1c00,0x400);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x1c00,0x400);
         } else if (c=='k'||c=='v') {
             if (*(s32*)(p+0x1c)>=4) *(s32*)(p+0x1c)=0;
             s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)]+0x1000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
-            fn_802FA160(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5c00,0x400);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5c00,0x400);
         } else if (*(s32*)((u8*)fn_802D6A9C()+0x40)==0x1b || *(const u8*)name=='y') {
             if (*(s32*)(p+0x1c)>=4) *(s32*)(p+0x1c)=0;
             s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)*2]+0x4000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
-            fn_802FA160(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5800,0x800);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5800,0x800);
         }
     }
 }

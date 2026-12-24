@@ -195,7 +195,7 @@ s32 fn_80230498(s32, const void*, s32, s32, s32, s32, s32);
       void fn_8043D834(void*);
     u32 fn_802F9908(void*, s32, s32);
     u32 fn_802DED40(s32, s32);
-    void fn_802FA160(void*, void*, int, int, int, int);
+    void LoadBgCharData(void*, void*, int, int, int, int);
   }
 
 struct FsaActorList {
@@ -747,16 +747,16 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
         }
         {
             void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, lbl_8046E7D4);
-            fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
+            LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
         }
         if (*(u8*)((char*)roomArrays() + 0x171) == 0) {
             {
                 void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, lbl_8046E7D4);
-                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0x2c0, 0, 0x5c0, 0x40);
+                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0x2c0, 0, 0x5c0, 0x40);
             }
             {
                 void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, lbl_8046E7D4);
-                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0x300, 0, 0x7c0, 0x40);
+                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0x300, 0, 0x7c0, 0x40);
             }
         }
     } else {
@@ -2053,7 +2053,7 @@ extern "C" void fn_802D8D50(char* room, u8 backupLayers) {
     *(s32*)(renderer + 0x2384) = tileHeight;
 }
 
-extern "C" void fn_802FA160(void*,void*,int,int,int,int);
+extern "C" void LoadBgCharData(void*,void*,int,int,int,int);
 extern "C" void fn_802F9DA8(void*,void*,int,int,int,int,int);
 extern "C" void fn_802F9BE8(void*,void*,int,int,int);
 extern "C" void fn_802F9714(void*,void*,int,int,int,int);
@@ -2067,8 +2067,8 @@ extern "C" void fn_802D92F0(char* p) {
     char buf[32];
     char cl[32];
     char cl2[32];
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, resourceName); fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 24576, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, &fmt[0x760]); fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 24576, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, resourceName); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 24576, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, &fmt[0x760]); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 24576, 0); }
     s32 index = *(s32*)(p + 0x40);
     if (index >= 0 && index < 28)
         name = lbl_804A9660[index];
@@ -2079,11 +2079,11 @@ extern "C" void fn_802D92F0(char* p) {
     sprintf(buf, fmt + 0x770, name);
     sprintf(cl, fmt + 0x728, name);
     sprintf(cl2, fmt + 0x74C, name);
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, buf); fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, buf); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0); }
     if (*(const u8*)name == 'c') {
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, fmt + 0x780); fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, fmt + 0x780); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
     } else {
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, buf); fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, buf); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
     }
     { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, cl); fn_802F9DA8(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0); }
     { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, cl2); fn_802F9DA8(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0, 0); }
