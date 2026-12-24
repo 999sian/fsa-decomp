@@ -114,10 +114,12 @@ static inline void WarpTileQuad802F(u16 tile, f32 x, f32 y, f32 top, f32 bottom)
 }
 static inline void PlainTileQuad802F(u16 tile, f32 x, f32 y) {
     u16 index=tile&0xfff;
+    f32 right=8.0f+x;
+    f32 bottom=8.0f+y;
     GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
-    GXWGFifo.f32=8.0f+x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
-    GXWGFifo.f32=8.0f+x;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
-    GXWGFifo.f32=x;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
+    GXWGFifo.f32=right;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
+    GXWGFifo.f32=right;GXWGFifo.f32=bottom;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
+    GXWGFifo.f32=x;GXWGFifo.f32=bottom;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
 }
 
 extern "C" f32 lbl_80541574;
@@ -2126,8 +2128,8 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
         GXSetTevSwapMode(GX_TEVSTAGE1,GX_TEV_SWAP0,GX_TEV_SWAP0);
         GXSetTevDirect(GX_TEVSTAGE1);
         GXSetNumTevStages(2);
+        GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_SRCALPHA,(GXLogicOp)5);
     }
-    GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_SRCALPHA,(GXLogicOp)5);
     GXSetZMode(GX_FALSE,GX_LEQUAL,GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
     u16* map=((u16**)(self+0x48))[plane];
@@ -2188,14 +2190,14 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                     if (py<=-16 || py>=160) continue;
                     if (wave) {
                         for (int j=0;j<3;j++) {
-                            shifts[j]=lbl_805414F8;
+                            shifts[j]=0.0f;
                             for (int n=0;n<8;n++) {
                                 int y=py+j*8+n;
                                 s32 idx;
                                 if (y<0) idx=0;else if (y>159) idx=159;else idx=y;
                                 shifts[j]-=wave[idx];
                             }
-                            shifts[j]*=lbl_80541514;
+                            shifts[j]*=0.125f;
                         }
                         f32 shiftTop=shifts[0];
                         f32 shiftMiddle=shifts[1];
@@ -2205,8 +2207,8 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                             if (!tile) continue;
                             s32 tx=sx*32+col*2;
                             f32 x=ox+(f32)(tx*8);
-                            if (x+shiftTop<lbl_8054157C && x+shiftMiddle<lbl_8054157C && x+shiftBottom<lbl_8054157C) x+=lbl_80541580;
-                            else if (x+shiftTop>lbl_80541584 && x+shiftMiddle>lbl_80541584 && x+shiftBottom>lbl_80541584) x-=lbl_80541580;
+                            if (x+shiftTop<-16.0f && x+shiftMiddle<-16.0f && x+shiftBottom<-16.0f) x+=512.0f;
+                            else if (x+shiftTop>240.0f && x+shiftMiddle>240.0f && x+shiftBottom>240.0f) x-=512.0f;
                             for (int dy=0;dy<2;dy++) {
                                 int subY=sy*32+row*2+dy;
                                 f32 y=oy+(f32)(subY*8);
