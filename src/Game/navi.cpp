@@ -404,7 +404,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D800C(void* mgr, s32 kind);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_80230534(s32 a);
-extern "C" void fn_8021E4F8(char* p);
+extern "C" void Navi_UpdateSpiral(char* p);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_801CD8E4(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801CD754(void* p, f32 a, f32 b, void* v, f32 c);
@@ -493,7 +493,7 @@ extern "C" void fn_8021DC44(char* p) {
         if (*(s32*)(p + 0x24c) >= 0x78) {
             Navi_SetState(p, 5);
         } else {
-            fn_8021E4F8(p);
+            Navi_UpdateSpiral(p);
         }
         break;
     case 5: {
@@ -549,7 +549,7 @@ extern "C" void fn_8021DC44(char* p) {
         if (*(s32*)(p + 0x24c) >= 0x78) {
             Navi_SetState(p, 3);
         } else {
-            fn_8021E4F8(p);
+            Navi_UpdateSpiral(p);
         }
         break;
     case 10:
@@ -710,7 +710,7 @@ extern "C" void Navi_SetState(char* this_, s32 state) {
 
 #pragma opt_deadcode off
 // Update the fairy's spiral around her home position or the selected player.
-extern "C" void fn_8021E4F8(char* actor) {
+extern "C" void Navi_UpdateSpiral(char* actor) {
     NaviActor* navi = (NaviActor*)actor;
     struct Local {
         static inline void approach(f32& value, f32 target, f32 frames) {
