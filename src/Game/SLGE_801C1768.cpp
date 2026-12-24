@@ -61,7 +61,7 @@ extern "C" void fn_801C1768(u8* this_) {
         ((void**)this_)[0xb0 + i] = spawnEffect(this_, lbl_80469424[i]);
     }
     for (i = 0; i < 4; i++) {
-        spawnEffect(this_, ((u16*)&lbl_8053EDB8)[i]);
+        spawnEffect(this_, (&lbl_8053EDB8)[i]);
     }
     fn_801EE434(((void**)this_)[0xac]);
     ((void**)this_)[0xac] = 0;
