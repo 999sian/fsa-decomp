@@ -447,6 +447,16 @@ extern "C" void fn_803DD93C(void* self_)
     }
 }
 #pragma opt_propagation reset
+// Layout of lbl_804774C8: the pane tags of each menu part.
+struct FsaPaneTagTable {
+    /* 0x000 */ u64 window[50];
+    /* 0x190 */ u64 mode[6];
+    /* 0x1C0 */ u64 adventure[17];
+    /* 0x248 */ u64 battle[20];
+    /* 0x2E8 */ u64 unused[16];
+    /* 0x368 */ u64 start[5];
+    /* 0x390 */ u64 back[5];
+};
 static inline void otherMenuIndices(s32* out, const u8* selected) {
     for (s32 i = 0; i < 2; i++) {
         if (*selected != i) *out++ = i;
@@ -464,8 +474,8 @@ extern "C" void fn_803DD970(u8* arg)
     u64* tbl;
     s32 k;
     void** q;
-    u8 r28 = 0;
-    u8 r27 = 0;
+    u8 r28;
+    u8 r27;
     s32 j;
     s32 i;
     void** pp;
@@ -484,6 +494,8 @@ extern "C" void fn_803DD970(u8* arg)
     tbl = lbl_804774C8;
     *(s16*)(self + 0x9c) = frame + 1;
     p = buf;
+    r28 = 0;
+    r27 = 0;
     for (v = 0; v < 2; v++) {
         if (self[0x9e] != v) *p++ = v;
     }
@@ -840,8 +852,10 @@ extern "C" void fn_803DE58C(u8* self)
     }
     if (*(s16*)(self + 0x9c) > 0) {
         ok1 = fn_80402B10(*(void**)(self + 0x14), 0x14, lbl_80543614, 0, lbl_80543604);
-        for (s32 n = 1; n < 7; n++) {
-            fn_80402B10(*(void**)(self + 0x14 + n * 4), 0x14, lbl_80543614, 0, lbl_80543604);
+        u8* p = self + 4;
+        s32 n = 1;
+        for (; n < 7; n++, p += 4) {
+            fn_80402B10(*(void**)(p + 0x14), 0x14, lbl_80543614, 0, lbl_80543604);
         }
         s32 c = *(s16*)(self + 0x9c);
         if (c > 20) {
