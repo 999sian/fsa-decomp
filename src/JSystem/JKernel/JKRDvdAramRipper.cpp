@@ -68,6 +68,9 @@ JKRADCommand *JKRDvdAramRipper::loadToAram_Async(JKRDvdFile *dvdFile, u32 p1,
     return command;
 }
 
+/* Starts loading a DVD file into ARAM: peeks the header for Yay0/Yaz0 compression, allocates the
+   ARAM block if the command has none, then streams (or Yaz0-decompresses) the file into it.
+   Returns the command, or nullptr if the file is already busy or allocation/reading failed. */
 JKRADCommand *JKRDvdAramRipper::callCommand_Async(JKRADCommand *command)
 {
     
