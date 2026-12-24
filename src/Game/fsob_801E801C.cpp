@@ -251,6 +251,8 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     fifo->f32 = sk;
 }
 
+#pragma opt_propagation reset
+
 extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
 extern "C" void fn_801E9C00(s16 angle, f32* out);
 extern f32 lbl_8053F604;
