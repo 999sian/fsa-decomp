@@ -359,72 +359,75 @@ extern f32 lbl_80540DC8;
 extern "C" u8 Game_CountActivePlayers(void* game);
 extern "C" bool fn_802D7888(void* mgr, s32 bit);
 extern "C" void fn_802A3884(void* g, void* pos, s32 a, s32 kind, s32 b);
+// ONOF init: centres the switch on its tile, unpacks the spawn param, and sets the starting
+// state: a switch whose player rule matches the number of players starts stuck on; otherwise
+// it starts on only when its room switch flag is already set (types 3 and 4), else off.
 extern "C" void fn_802CBC70(OnofActor* this_) {
     this_->field_0C.x = this_->field_0C.x + lbl_80540DB0;
     this_->field_0C.y = this_->field_0C.y + lbl_80540DB0;
-    this_->field_244 = this_->field_90 >> 27;
-    this_->field_24C = this_->field_90 & 0xfff;
-    this_->field_240 = (this_->field_90 >> 12) & 7;
-    this_->field_248 = (this_->field_90 >> 25) & 3;
-    this_->field_23C = 0;
-    this_->field_254 = 0;
-    this_->field_230 = 0;
-    this_->field_234 = 0;
-    u8 area = (u8)(u32)Game_CountActivePlayers(lbl_8053AAF8);
-    s32 mode = this_->field_248;
-    s32 skip = 0;
-    if (mode == 0) {
-        skip = 1;
-    } else if (mode == 1) {
-        if (area != 2) {
-            skip = 1;
+    this_->mSwitchId = this_->field_90 >> 27;
+    this_->mOnTime = this_->field_90 & 0xfff;
+    this_->mType = (this_->field_90 >> 12) & 7;
+    this_->mPlayerRule = (this_->field_90 >> 25) & 3;
+    this_->mTimer = 0;
+    this_->mPressed = 0;
+    this_->mGlowEmitter = 0;
+    this_->mGlowEmitter2 = 0;
+    u8 playerCount = (u8)(u32)Game_CountActivePlayers(lbl_8053AAF8);
+    s32 rule = this_->mPlayerRule;
+    s32 normal = 0;
+    if (rule == 0) {
+        normal = 1;
+    } else if (rule == 1) {
+        if (playerCount != 2) {
+            normal = 1;
         }
-    } else if (mode == 2) {
-        if ((u8)(area - 2) > 1) {
-            skip = 1;
+    } else if (rule == 2) {
+        if ((u8)(playerCount - 2) > 1) {
+            normal = 1;
         }
-    } else if (mode == 3) {
-        skip = 1;
+    } else if (rule == 3) {
+        normal = 1;
     }
-    if (skip == 1) {
-        if (this_->field_240 == 3 || this_->field_240 == 4) {
-            if (fn_802D7888(fn_802D6A9C(), this_->field_244) == 1) {
+    if (normal == 1) {
+        if (this_->mType == 3 || this_->mType == 4) {
+            if (fn_802D7888(fn_802D6A9C(), this_->mSwitchId) == 1) {
                 fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0xbe);
-                if (this_->field_230 == 0) {
-                    this_->field_230 = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x428, 1, 0, 0, 0, 1);
+                if (this_->mGlowEmitter == 0) {
+                    this_->mGlowEmitter = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x428, 1, 0, 0, 0, 1);
                 }
-                if (this_->field_234 == 0) {
-                    this_->field_234 = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x429, 1, 0, 0, 0, 1);
+                if (this_->mGlowEmitter2 == 0) {
+                    this_->mGlowEmitter2 = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x429, 1, 0, 0, 0, 1);
                 }
                 ((Actor*)this_)->v10(0xff, 1);
-                if (this_->field_240 == 3) {
-                    this_->field_238 = 2;
+                if (this_->mType == 3) {
+                    this_->mState = 2;
                 } else {
-                    this_->field_238 = 4;
+                    this_->mState = 4;
                 }
             } else {
                 fn_802A3884(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0xbf);
                 ((Actor*)this_)->v10(0xff, 0);
-                this_->field_238 = 0;
+                this_->mState = 0;
             }
         } else {
             fn_802A3884(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0xbf);
             ((Actor*)this_)->v10(0xff, 0);
-            this_->field_238 = 0;
+            this_->mState = 0;
         }
     } else {
         fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0xbe);
-        if (this_->field_230 == 0) {
-            this_->field_230 = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x428, 1, 0, 0, 0, 1);
+        if (this_->mGlowEmitter == 0) {
+            this_->mGlowEmitter = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x428, 1, 0, 0, 0, 1);
         }
-        if (this_->field_234 == 0) {
-            this_->field_234 = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x429, 1, 0, 0, 0, 1);
+        if (this_->mGlowEmitter2 == 0) {
+            this_->mGlowEmitter2 = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x429, 1, 0, 0, 0, 1);
         }
         ((Actor*)this_)->v10(0xff, 1);
-        this_->field_238 = 4;
+        this_->mState = 4;
     }
-    f32 wide = lbl_80540DC4;
-    ((OnofBox2*)&this_->field_60)->set(wide, wide, lbl_80540DC8, lbl_80540DC8);
+    f32 halfSize = lbl_80540DC4;
+    ((OnofBox2*)&this_->field_60)->set(halfSize, halfSize, lbl_80540DC8, lbl_80540DC8);
 }
 
 // Shared JAudio pool __sinit (docs/game/sinit_pools.md). Drop the ESD
