@@ -317,8 +317,8 @@ extern "C" s16* fn_80429918(s32 sample);
 extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample);
 extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight);
 extern "C" void fn_80429DE0();
-extern "C" void fn_80429DE4(s16 s, s16 t);
-extern "C" void fn_80429DF4(s16 x, s16 y, s16 z);
+extern "C" void fn_80429DE4(const s16 s, const s16 t);
+extern "C" void fn_80429DF4(const s16 x, const s16 y, const s16 z);
 extern "C" void fn_80429E08(GXRenderModeObj* rmode);
 extern "C" void fn_8042A2A4(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx);
 extern "C" void fn_8042A2CC();
@@ -1243,11 +1243,12 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
 }
 
 
+#pragma opt_propagation off
 extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight) {
     s32 y1;
     s32 x1;
-    s32 y0;
-    s32 x0;
+    s16 y0;
+    s16 x0;
     GXTexObj tobj0;
     GXTexObj tobj1;
     GXTexObj tobj2;
@@ -1261,8 +1262,8 @@ extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s1
     GXInitTexObjLOD(&tobj2, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tobj2, GX_TEXMAP2);
     GXBegin(GX_QUADS, GX_VTXFMT7, 4);
-    x0 = x;
-    y0 = y;
+    x0 = (s32)x;
+    y0 = (s32)y;
     fn_80429DF4(x0, y0, 0);
     fn_80429DE4(0, 0);
     x1 = x0 + polygonWidth;
@@ -1275,7 +1276,7 @@ extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s1
     fn_80429DE4(0, 1);
     fn_80429DE0();
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_80429DE0() {}
 
 #pragma dont_inline on
@@ -1981,19 +1982,20 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
         cw = *(u32*)(info + 0x6a0);
         v = t - tmp;
         if (v <= 0) {
-            code = cw << sh;
+            u32 c1 = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
-            code >>= 32 - t;
+            code = c1 >> (32 - t);
         } else {
             u32* p;
-            code = cw << sh;
+            u32 c2;
+            c2 = cw << sh;
             p = *(u32**)(info + 0x69c);
             cw = *++p;
             *(u32*)(info + 0x6a0) = cw;
-            code += cw >> tmp;
+            c2 += cw >> tmp;
             *(u32**)(info + 0x69c) = p;
             *(s32*)(info + 0x6a4) = v + 1;
-            code >>= 32 - t;
+            code = c2 >> (32 - t);
         }
         diff = code;
         if (__cntlzw(diff) > 32 - t) {
@@ -2029,19 +2031,20 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
                 cw = *(u32*)(info + 0x6a0);
                 v = size - tmp;
                 if (v <= 0) {
-                    code = cw << sh;
+                    u32 c1 = cw << sh;
                     *(s32*)(info + 0x6a4) = cnt + size;
-                    code >>= 32 - size;
+                    code = c1 >> (32 - size);
                 } else {
                     u32* p;
-                    code = cw << sh;
+                    u32 c2;
+                    c2 = cw << sh;
                     p = *(u32**)(info + 0x69c);
                     cw = *++p;
                     *(u32*)(info + 0x6a0) = cw;
-                    code += cw >> tmp;
+                    c2 += cw >> tmp;
                     *(u32**)(info + 0x69c) = p;
                     *(s32*)(info + 0x6a4) = v + 1;
-                    code >>= 32 - size;
+                    code = c2 >> (32 - size);
                 }
                 if (__cntlzw(code) > 32 - size) {
                     code = (-1 << size) + code;
