@@ -50,8 +50,8 @@ extern "C" void fn_801C272C(void* this_);
 extern "C" void fn_801C27A8(void* this_);
 #pragma opt_propagation on
 extern "C" void fn_801C0DCC(u16* this_) {
+	s32 n;
 	s32 i;
-	char* p;
 	if (this_[0] & 0x100) {
 		if (fn_801186B0(fn_8011921C(), 0xf)) {
 			s32 idx = *(s32*)((char*)this_ + 0x50);
@@ -62,13 +62,11 @@ extern "C" void fn_801C0DCC(u16* this_) {
 				}
 			}
 			fn_801F7AB8(GetActorPool(), 0x48424d42, -1);
-			p = (char*)this_;
 			for (i = 0; i < *(s32*)((char*)this_ + 0xc); i++) {
-				void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x10));
+				void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)((char*)this_ + i * 4 + 0x10));
 				if (obj != 0) {
 					*(s32*)((char*)obj + 0x568) = 1;
 				}
-				p += 4;
 			}
 			this_[0] &= ~0x40;
 			this_[0] |= 0x400;
@@ -82,21 +80,18 @@ extern "C" void fn_801C0DCC(u16* this_) {
 		}
 	}
 	if (this_[0] & 0x38) {
-		i = 0;
-		p = (char*)this_;
-		for (s32 j = i; j < *(s32*)((char*)this_ + 0xc); j++) {
-			void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x10));
+		n = 0;
+		for (i = n; i < *(s32*)((char*)this_ + 0xc); i++) {
+			void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)((char*)this_ + i * 4 + 0x10));
 			if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
-				i++;
+				n++;
 			}
-			p += 4;
 		}
-		u32 a = (u16)i;
+		u32 a = (u16)n;
 		u32 b = this_[1];
 		u32 r28 = ((a | ~b) - ((a - b) >> 1)) >> 31;
-		p = (char*)this_;
 		for (i = 0; i < *(s32*)((char*)this_ + 0xc); i++) {
-			char* obj = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x10));
+			char* obj = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)((char*)this_ + i * 4 + 0x10));
 			if (obj != 0) {
 				if (this_[0] & 0x8) {
 					fn_801C27A8(obj);
@@ -108,7 +103,6 @@ extern "C" void fn_801C0DCC(u16* this_) {
 					fn_801C26FC(obj);
 				}
 			}
-			p += 4;
 		}
 		this_[0] &= ~0x28;
 		if (r28) {
@@ -122,6 +116,7 @@ extern const f32 lbl_8053ED98;
 extern f32 lbl_8053ED9C;
 extern f32 lbl_8053EDA0;
 extern f32 lbl_8053EDA4;
+#pragma opt_propagation on
 
 #pragma opt_propagation off
 extern "C" s32 fn_801C0FEC(const u8* this_, const f32* param_2, f32* param_3) {
