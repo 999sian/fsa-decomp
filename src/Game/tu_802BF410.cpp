@@ -51,13 +51,16 @@ extern "C" void fn_802BF470(void) {
 
 #pragma opt_propagation off
 #pragma opt_lifetimes off
+// Fires the tile setter once its delay (0x248) has run out: depending on its action (0x234) it
+// sets its tile, places a two-tile piece (lower and upper half) or changes the actor's state,
+// then plays the effect if asked to and deactivates itself.
 extern "C" void TileSetter_Trigger(Actor* this_) {
-    u32 k;
-    s32 y;
+    u32 layer;
+    s32 cell;
     u8* self = (u8*)this_;
-    u16 ret;
-    u32 a;
-    u8 offset;
+    u16 pairIndex;
+    u32 lowerTile;
+    u8 layerOffset;
 
     if ((*(u32*)(self + 0x90) >> 27) != 0) {
         if (((ActorSlots*)this_)->v11() != 1) {
@@ -74,40 +77,41 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
                         sTileFlags[*(s32*)(self + 0x23c)]);
             break;
         case 2: {
-            y = *(s32*)(self + 0x4);
-            k = 8;
-            if (y < 8) {
-                k = 1;
+            cell = *(s32*)(self + 0x4);
+            layer = 8;
+            if (cell < 8) {
+                layer = 1;
             }
-            ret = fn_802D7B34(fn_802D6A9C(), y + 1, *(s32*)(self + 0x254));
-            y = *(s32*)(self + 0x24c);
-            if (ret == 0) {
-                a = sLowerTiles[*(s32*)(self + 0x240)];
-                if (a < 0xa0) {
-                    fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), a - 0x26);
+            pairIndex = fn_802D7B34(fn_802D6A9C(), cell + 1, *(s32*)(self + 0x254));
+            cell = *(s32*)(self + 0x24c);
+            if (pairIndex == 0) {
+                lowerTile = sLowerTiles[*(s32*)(self + 0x240)];
+                if (lowerTile < 0xa0) {
+                    fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), lowerTile - 0x26);
                 } else {
-                    fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), a - 0xa6);
+                    fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), lowerTile - 0xa6);
                 }
-                offset = k;
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + offset, y,
+                layerOffset = layer;
+                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
                             sLowerTiles[*(s32*)(self + 0x240)]);
-                if ((y & 0x100) != ((y - 0x10) & 0x100)) {
-                    y -= 0x110;
+                // the cell above, across the 16x16 block boundary if needed
+                if ((cell & 0x100) != ((cell - 0x10) & 0x100)) {
+                    cell -= 0x110;
                 } else {
-                    y -= 0x10;
+                    cell -= 0x10;
                 }
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + offset, y,
+                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
                             sUpperTiles[*(s32*)(self + 0x240)]);
             } else {
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)k, y,
-                            sTilePairs[ret][1]);
-                if ((y & 0x100) != ((y - 0x10) & 0x100)) {
-                    y -= 0x110;
+                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
+                            sTilePairs[pairIndex][1]);
+                if ((cell & 0x100) != ((cell - 0x10) & 0x100)) {
+                    cell -= 0x110;
                 } else {
-                    y -= 0x10;
+                    cell -= 0x10;
                 }
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)k, y,
-                            sTilePairs[ret][0]);
+                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
+                            sTilePairs[pairIndex][0]);
             }
             fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x17);
             break;
