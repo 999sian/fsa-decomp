@@ -309,47 +309,51 @@ bool J2DPicture::prepareTexture(u8 num)
     return true;
 }
 
-bool J2DPicture::insert(const ResTIMG* timg, JUTPalette* palette, u8 id, f32 blendRatio)
+// Inserts a texture (with an optional palette) at slot `index`, shifting later textures up,
+// and blends it in with `blendRatio`. Returns false if the slot is invalid or all 4 are in use.
+bool J2DPicture::insert(const ResTIMG* timg, JUTPalette* palette, u8 index, f32 blendRatio)
 {
-    if (!timg || mTextureCount >= 4 || id >= 4 || id > mTextureCount) {
+    if (!timg || mTextureCount >= 4 || index >= 4 || index > mTextureCount) {
         return false;
     }
 
-    u8 thing = 0;
+    u8 tlut = 0;
     if (timg->mPaletteFormat && !palette) {
-        thing = getUsableTlut(mTextureCount);
+        tlut = getUsableTlut(mTextureCount);
     }
 
     JUTTexture* texture;
     if (!mTextures[mTextureCount]) {
-        texture = new JUTTexture(timg, thing);
+        texture = new JUTTexture(timg, tlut);
         if (palette) {
             texture->storeTIMG(timg, palette);
         }
-        for (u8 i = 3; i > id; i--) {
+        for (u8 i = 3; i > index; i--) {
             mTextures[i]        = mTextures[i - 1];
             mBlendColorRatio[i] = mBlendColorRatio[i - 1];
             mBlendAlphaRatio[i] = mBlendAlphaRatio[i - 1];
         }
 
-        mUsedTextureFlags = (mUsedTextureFlags & ((1 << id) - 1)) | ((mUsedTextureFlags & ~((1 << id) - 1)) * 2);
-        mUsedTextureFlags |= (1 << id);
+        // Shift the flags at and above `index` up by one bit, then mark `index` as used.
+        mUsedTextureFlags = (mUsedTextureFlags & ((1 << index) - 1)) | ((mUsedTextureFlags & ~((1 << index) - 1)) * 2);
+        mUsedTextureFlags |= (1 << index);
     } else {
+        // Reuse the spare texture object at the end of the list.
         texture = mTextures[mTextureCount];
         if (palette == nullptr) {
-            mTextures[mTextureCount]->storeTIMG(timg, thing);
+            mTextures[mTextureCount]->storeTIMG(timg, tlut);
         } else {
             mTextures[mTextureCount]->storeTIMG(timg, palette);
         }
 
-        u8 tempFlags[4];
+        u8 usedFlags[4];
         for (u8 i = 0; i < 4; i++) {
-            tempFlags[i] = (mUsedTextureFlags & (1 << i)) != 0;
+            usedFlags[i] = (mUsedTextureFlags & (1 << i)) != 0;
         }
 
-        for (u8 i = mTextureCount; i > id; i--) {
+        for (u8 i = mTextureCount; i > index; i--) {
             mTextures[i]        = mTextures[i - 1];
-            tempFlags[i]        = tempFlags[i - 1];
+            usedFlags[i]        = usedFlags[i - 1];
             mBlendColorRatio[i] = mBlendColorRatio[i - 1];
             mBlendAlphaRatio[i] = mBlendAlphaRatio[i - 1];
         }
@@ -357,18 +361,19 @@ bool J2DPicture::insert(const ResTIMG* timg, JUTPalette* palette, u8 id, f32 ble
         mUsedTextureFlags = 0;
 
         for (u8 i = 0; i < 4; i++) {
-            if (tempFlags[i] != 0) {
+            if (usedFlags[i] != 0) {
                 mUsedTextureFlags |= (1 << i);
             }
         }
 
-        mUsedTextureFlags |= (1 << id);
+        mUsedTextureFlags |= (1 << index);
     }
 
-    mTextures[id]        = texture;
-    mBlendColorRatio[id] = blendRatio;
-    mBlendAlphaRatio[id] = blendRatio;
+    mTextures[index]        = texture;
+    mBlendColorRatio[index] = blendRatio;
+    mBlendAlphaRatio[index] = blendRatio;
 
+    // The first texture sets the picture's size and default texture coordinates.
     if (mTextureCount == 0 && mTextures[0] != nullptr) {
         place(JGeometry::TBox2f(0.0f, 0.0f, mTextures[0]->getWidth(), mTextures[0]->getHeight()));
         setTexCoord(nullptr, J2DBIND_Unk15, J2DMIRROR_Unk0, false);
