@@ -216,7 +216,11 @@ struct GnefEffectData {
 extern const u8 lbl_8046F508[];
 extern void* lbl_804AA340[];
 // Tables indexed by the fan's colour (blue, green, red, purple).
-static const char* sFanTextures[4] = { "jen_blue.bti", "jen_green.bti", "jen_red.bti", "jen_purple.bti" };
+static const char sFanBlue[] = "jen_blue.bti";
+static const char sFanGreen[] = "jen_green.bti";
+static const char sFanRed[] = "jen_red.bti";
+static const char sFanPurple[] = "jen_purple.bti";
+static const char* sFanTextures[4] = { sFanBlue, sFanGreen, sFanRed, sFanPurple };
 static const u16 sBurstEffects[4 * 3] = {
     0xea, 0xeb, 0xec,
     0xed, 0xee, 0xef,
