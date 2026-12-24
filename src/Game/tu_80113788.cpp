@@ -297,7 +297,7 @@ static inline void drawSprite_80113B54(char* self, int arg, char* name, void* re
         fn_802F86CC(*(void**)((char*)lbl_8053AB10+0x20), pos, spr, idx, record, lbl_8053C690, lbl_8053C690);
     }
 }
-extern "C" void fn_80113B54(char* self, int arg) {
+extern "C" void Enemy_DrawSpriteFrame(char* self, int arg) {
     JGeometry::TVec3<f32> vec;
     u8 buf50[0x3c];
     u8 buf14[0x3c];
@@ -661,18 +661,18 @@ extern "C" void fn_80114860(char* actor) {
 
 extern "C" void fn_8010DF58(char*);
 extern "C" void fn_80113790(char*);
-extern "C" void fn_80113B54(char*, int);
+extern "C" void Enemy_DrawSpriteFrame(char*, int);
 extern int lbl_80464830[];
 extern "C" void fn_80114C1C(char* self) {
     fn_8010DF58(self);
     fn_80113790(self);
     switch (*(int*)(self + 0x23c)) {
     case 0x10:
-        fn_80113B54(self, 0x1d6);
+        Enemy_DrawSpriteFrame(self, 0x1d6);
         break;
     default:
         if (*(unsigned char*)(self + 0x232) != 0) {
-            fn_80113B54(self, lbl_80464830[*(int*)(self + 0x238)]);
+            Enemy_DrawSpriteFrame(self, lbl_80464830[*(int*)(self + 0x238)]);
         }
         break;
     }
