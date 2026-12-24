@@ -888,10 +888,6 @@ extern "C" void fn_80122D38(u8* self, f32* x, f32* y, s32* player) {
 }
 
 #pragma opt_lifetimes off
-static inline f32 CompanionSlotT(s32 count, f32 half) {
-    return half * (count - 1) - half;
-}
-
 extern "C" void fn_80122E34(u8* self, f32* x, f32* y, s32* player) {
     f32 offset = lbl_8053C9B4;
     if (((CompanionCalls*)self)->v47()) {
