@@ -570,8 +570,10 @@ extern "C" s32 fn_80270A8C(void* playerObj) {
 }
 
 extern "C" {
-BOOL fn_80270ABC(char* p) {
-    if (U8(p, 0xce8) == 1) {
+#pragma opt_propagation off
+BOOL fn_80270ABC(const char* player) {
+    char* p = (char*)player;
+    if (U8(player, 0xce8) == 1) {
         return 1;
     }
     if (U8(p, 0xcee) == 1) {
@@ -615,6 +617,7 @@ BOOL fn_80270ABC(char* p) {
     }
     return S32(p, 0x464) > 0;
 }
+#pragma opt_propagation reset
 inline BOOL isBusy(char* p) {
     if (fn_80241200(p)) {
         return 1;
