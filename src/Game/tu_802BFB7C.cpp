@@ -93,8 +93,12 @@ extern "C" void* fn_802BFB7C(void* p, s16 flags) {
     return p;
 }
 
-extern "C" s32 fn_802BFBDC(char* p, s32 a, s32 b) {
-    u8* base;
+/* Movement check: returns 1 if the map cell at `pos` on `layer` blocks this
+ * actor (another actor's hit box, a wall/obstacle tile kind or a blocking
+ * cell type), 0 if it can move there. Touching a type 0x10-0x13 cell starts a
+ * 120-frame cooldown (0x258) during which nothing blocks. */
+extern "C" s32 fn_802BFBDC(char* p, s32 layer, s32 pos) {
+    u8* hitWorld;
     u8* mgr;
     s32 handle;
     s32 type;
@@ -102,12 +106,12 @@ extern "C" s32 fn_802BFBDC(char* p, s32 a, s32 b) {
 
     if (*(s32*)(p + 0x258) == 0) {
         handle = *(s32*)(p + 0x198);
-        base = fn_8020D58C();
-        if (fn_8020D6AC(base + base[1] * 0x784 + 4, a, b, handle, 0)) {
+        hitWorld = fn_8020D58C();
+        if (fn_8020D6AC(hitWorld + hitWorld[1] * 0x784 + 4, layer, pos, handle, 0)) {
             return 1;
         }
-        type = (u16)fn_8022461C(b, a);
-        kind = (u16)fn_80226850(b, a);
+        type = (u16)fn_8022461C(pos, layer);
+        kind = (u16)fn_80226850(pos, layer);
         if (kind == 0x230 || kind == 0x231) {
             return 0;
         }
@@ -119,7 +123,7 @@ extern "C" s32 fn_802BFBDC(char* p, s32 a, s32 b) {
                 *(s32*)(p + 0x258) = 0x78;
                 return 0;
             }
-            if ((u16)fn_80226850(b, a) == 0x3a || (u16)fn_80226850(b, a) == 0x3d) {
+            if ((u16)fn_80226850(pos, layer) == 0x3a || (u16)fn_80226850(pos, layer) == 0x3d) {
                 return 0;
             }
             if (type == 0x25) {
