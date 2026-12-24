@@ -1039,8 +1039,10 @@ static inline f32 tu8034_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt
     return x * y;
 }
 static inline f32 tu8034_length2(const f32 x, const f32 y) {
-    f32 sum = x * x;
-    sum += y * y;
+    f32 xx = x * x;
+    f32 yy = y * y;
+    f32 sum = xx;
+    sum += yy;
     return tu8034_sqrtf(sum);
 }
 extern "C" s32 fn_80351020(u8* this_, s32 player) {
