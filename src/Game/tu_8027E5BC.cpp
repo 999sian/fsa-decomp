@@ -25,9 +25,10 @@ extern "C" JGeometry::TVec3<f32> lbl_8046BF38[];
 
 // Turns the fall velocity (y, z) round when the player changes to a side with normal gravity.
 static inline void turnPlayerFall(char* p) {
-    JGeometry::TVec2<f32> v(F32(p, 0x34c), F32(p, 0x348));
-    F32(p, 0x348) = -v.x;
-    F32(p, 0x34c) = -v.y;
+    f32 y = -F32(p, 0x34c);
+    f32 z = -F32(p, 0x348);
+    F32(p, 0x348) = y;
+    F32(p, 0x34c) = z;
     if (F32(p, 0x34c) < 7.0f) F32(p, 0x34c) = 7.0f;
     else if (F32(p, 0x34c) > 10.0f) F32(p, 0x34c) = 10.0f;
 }
