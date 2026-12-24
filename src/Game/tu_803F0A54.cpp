@@ -2122,7 +2122,6 @@ extern "C" void fn_803F943C(u8* p) {
 }
 
 extern const f32 lbl_805437D0;
-#pragma opt_lifetimes off
 extern "C" void fn_803F9EA8(u8* p) {
     u8* base = (u8*)lbl_80478A60;
     f32 fade;
@@ -2136,10 +2135,8 @@ extern "C" void fn_803F9EA8(u8* p) {
     (*(s16*)(p + 0x240))++;
     if (*(s16*)(p + 0x240) > 0) {
         if (*(s16*)(p + 0x240) < 25) {
-            f32 rate = tu803F_ease(25 - *(s16*)(p + 0x240), 625.0f);
-            *(f32*)(p + 0x9c) = -300.0f * rate;
-            f32 rate2 = tu803F_ease(25 - *(s16*)(p + 0x240), 625.0f);
-            *(f32*)(p + 0xa8) = -100.0f * rate2;
+            tu803F_slide((f32*)(p + 0x9c), -300.0f, 25 - *(s16*)(p + 0x240), 625.0f);
+            tu803F_slide((f32*)(p + 0xa8), -100.0f, 25 - *(s16*)(p + 0x240), 625.0f);
             fade = (f32)*(s16*)(p + 0x240) / 25.0f;
             if (fade < 0.0f) fade = 0.0f;
             else if (fade > 1.0f) fade = 1.0f;
@@ -2156,10 +2153,8 @@ extern "C" void fn_803F9EA8(u8* p) {
     }
     if (*(s16*)(p + 0x240) > 25) {
         if (*(s16*)(p + 0x240) < 45) {
-            f32 rate = tu803F_ease(20 - (*(s16*)(p + 0x240) - 25), 400.0f);
-            *(f32*)(p + 0xb4) = -200.0f * rate;
-            f32 rate2 = tu803F_ease(20 - (*(s16*)(p + 0x240) - 25), 400.0f);
-            *(f32*)(p + 0xb8) = -200.0f * rate2;
+            tu803F_slide((f32*)(p + 0xb4), -200.0f, 20 - (*(s16*)(p + 0x240) - 25), 400.0f);
+            tu803F_slide((f32*)(p + 0xb8), -200.0f, 20 - (*(s16*)(p + 0x240) - 25), 400.0f);
             fade = (f32)(*(s16*)(p + 0x240) - 25) / 20.0f;
             if (fade < 0.0f) fade = 0.0f;
             else if (fade > 1.0f) fade = 1.0f;
@@ -2172,8 +2167,7 @@ extern "C" void fn_803F9EA8(u8* p) {
     for (s32 k = 0; k < 4; k++) {
         if (*(s16*)(p + 0x240) > (int)k * 5) {
             if (*(s16*)(p + 0x240) < k * 5 + 15) {
-                f32 rate = tu803F_ease(15 - (*(s16*)(p + 0x240) - k * 5), 225.0f);
-                *(f32*)(p + 0xdc + k * 4) = 200.0f * rate;
+                tu803F_slide((f32*)(p + 0xdc + k * 4), 200.0f, 15 - (*(s16*)(p + 0x240) - k * 5), 225.0f);
                 fade = (f32)(*(s16*)(p + 0x240) - k * 5) / 15.0f;
                 if (fade < 0.0f) fade = 0.0f;
                 else if (fade > 1.0f) fade = 1.0f;
