@@ -201,13 +201,19 @@ extern "C" void loadToMainRAM__12JKRDvdRipperFlPUc15JKRExpandSwitchUlP7JKRHeapQ2
 extern "C" void loadToAram__16JKRDvdAramRipperFlUl15JKRExpandSwitchUlUlPUl(s32 entryNum, u32 aramAddr, s32 expandSwitch, u32 srcLength, u32 length, u32* pSize);
 extern "C" s32 abs(s32 value);
 extern "C" void* memset(void* dst, s32 value, u32 size);
+// JKRAramArchive::open(entryNum): opens the RARC on disc, loads its header and info block
+// (nodes, file entries, string table) into the archive's heap, allocates the expanded-size
+// table when any file is compressed, and streams the file data into ARAM. Fields:
+// 0x38 mHeap, 0x3C mIsMounted, 0x44 mArcInfoBlock, 0x48 mNodes, 0x4C mFiles,
+// 0x50 mExpandedSize, 0x54 mStringTable, 0x5C mCompression, 0x60 mMountDirection,
+// 0x64 mAramBlock, 0x68 mDvdFile.
 extern "C" bool JKRAramArchive_open(u8* this_, s32 entryNum) {
     s32 alignment;
-    u8* mem;
+    u8* header;
     u8* fileEntry;
     u8 compressedFiles;
-    u8 flag;
-    u32 alignedSize;
+    u8 fileFlags;
+    u32 infoSize;
     void* dvdFile;
 
     *(void**)(this_ + 0x44) = nullptr;
@@ -216,7 +222,7 @@ extern "C" bool JKRAramArchive_open(u8* this_, s32 entryNum) {
     *(void**)(this_ + 0x54) = nullptr;
     *(void**)(this_ + 0x64) = nullptr;
 
-    dvdFile = __nw__FUlP7JKRHeapi(0xf8, sSystemHeap__7JKRHeap, *(s32*)(this_ + 0x60) == 1 ? 4 : -4);
+    dvdFile = __nw__FUlP7JKRHeapi(sizeof(JKRDvdFile), sSystemHeap__7JKRHeap, *(s32*)(this_ + 0x60) == 1 ? 4 : -4);
     if (dvdFile != nullptr) {
         dvdFile = __ct__10JKRDvdFileFl(dvdFile, entryNum);
     }
@@ -226,38 +232,41 @@ extern "C" bool JKRAramArchive_open(u8* this_, s32 entryNum) {
         return 0;
     }
 
-    mem = (u8*)alloc__7JKRHeapFUli(sSystemHeap__7JKRHeap, 0x20, -0x20);
-    if (mem == nullptr) {
+    // the 0x20-byte RARC header
+    header = (u8*)alloc__7JKRHeapFUli(sSystemHeap__7JKRHeap, 0x20, -0x20);
+    if (header == nullptr) {
         *(u8*)(this_ + 0x3c) = 0;
         goto cleanup;
     }
-    loadToMainRAM__12JKRDvdRipperFlPUc15JKRExpandSwitchUlP7JKRHeapQ212JKRDvdRipper15EAllocDirectionUlPiPUl(entryNum, mem, 1, 0x20, nullptr, 1, 0, (s32*)(this_ + 0x5c), nullptr);
-    DCInvalidateRange(mem, 0x20);
+    loadToMainRAM__12JKRDvdRipperFlPUc15JKRExpandSwitchUlP7JKRHeapQ212JKRDvdRipper15EAllocDirectionUlPiPUl(entryNum, header, 1, 0x20, nullptr, 1, 0, (s32*)(this_ + 0x5c), nullptr);
+    DCInvalidateRange(header, 0x20);
 
+    // the info block, right after the header
     alignment = -0x20;
     if (*(s32*)(this_ + 0x60) == 1) {
         alignment = 0x20;
     }
-    alignedSize = (*(u32*)(mem + 0xc) + 0x1f) & ~0x1f;
-    *(void**)(this_ + 0x44) = JKRHeap::alloc(alignedSize, alignment, *(JKRHeap**)(this_ + 0x38));
+    infoSize = (*(u32*)(header + 0xc) + 0x1f) & ~0x1f;
+    *(void**)(this_ + 0x44) = JKRHeap::alloc(infoSize, alignment, *(JKRHeap**)(this_ + 0x38));
     if (*(void**)(this_ + 0x44) == nullptr) {
         *(u8*)(this_ + 0x3c) = 0;
         goto cleanup;
     }
-    loadToMainRAM__12JKRDvdRipperFlPUc15JKRExpandSwitchUlP7JKRHeapQ212JKRDvdRipper15EAllocDirectionUlPiPUl(entryNum, *(u8**)(this_ + 0x44), 1, alignedSize, nullptr, 1, 0x20, nullptr, nullptr);
-    DCInvalidateRange(*(void**)(this_ + 0x44), alignedSize);
+    loadToMainRAM__12JKRDvdRipperFlPUc15JKRExpandSwitchUlP7JKRHeapQ212JKRDvdRipper15EAllocDirectionUlPiPUl(entryNum, *(u8**)(this_ + 0x44), 1, infoSize, nullptr, 1, 0x20, nullptr, nullptr);
+    DCInvalidateRange(*(void**)(this_ + 0x44), infoSize);
 
     *(u8**)(this_ + 0x48) = *(u8**)(this_ + 0x44) + *(u32*)(*(u8**)(this_ + 0x44) + 4);
     *(u8**)(this_ + 0x4c) = *(u8**)(this_ + 0x44) + *(u32*)(*(u8**)(this_ + 0x44) + 0xc);
     *(u8**)(this_ + 0x54) = *(u8**)(this_ + 0x44) + *(u32*)(*(u8**)(this_ + 0x44) + 0x14);
     *(void**)(this_ + 0x50) = nullptr;
 
+    // any file both a real file (bit 0) and compressed (bit 2)?
     compressedFiles = 0;
     fileEntry = *(u8**)(this_ + 0x4c);
-    for (u32 i = 0, n = *(u32*)(*(u8**)(this_ + 0x44) + 8); i < n; i++) {
-        flag = *(u32*)(fileEntry + 4) >> 24;
-        if (flag & 1) {
-            compressedFiles |= flag & 4;
+    for (u32 i = 0, fileCount = *(u32*)(*(u8**)(this_ + 0x44) + 8); i < fileCount; i++) {
+        fileFlags = *(u32*)(fileEntry + 4) >> 24;
+        if (fileFlags & 1) {
+            compressedFiles |= fileFlags & 4;
         }
         fileEntry += 0x14;
     }
@@ -272,8 +281,9 @@ extern "C" bool JKRAramArchive_open(u8* this_, s32 entryNum) {
         memset(*(void**)(this_ + 0x50), 0, *(u32*)(*(u8**)(this_ + 0x44) + 8) << 2);
     }
 
+    // the file data goes to ARAM
     {
-        u32 aramSize = (*(u32*)(mem + 0x10) + 0x1f) & ~0x1f;
+        u32 aramSize = (*(u32*)(header + 0x10) + 0x1f) & ~0x1f;
         *(void**)(this_ + 0x64) = alloc__11JKRAramHeapFUlQ211JKRAramHeap10EAllocMode(*(void**)((u8*)sAramObject__7JKRAram + 0x94), aramSize, *(s32*)(this_ + 0x60) == 1 ? 0 : 1);
     }
     if (*(void**)(this_ + 0x64) == nullptr) {
@@ -285,12 +295,12 @@ extern "C" bool JKRAramArchive_open(u8* this_, s32 entryNum) {
         }
         *(u8*)(this_ + 0x3c) = 0;
     } else {
-        loadToAram__16JKRDvdAramRipperFlUl15JKRExpandSwitchUlUlPUl(entryNum, *(u32*)(*(u8**)(this_ + 0x64) + 0x14), 1, *(u32*)(mem + 8) + *(u32*)(mem + 0xc), 0, nullptr);
+        loadToAram__16JKRDvdAramRipperFlUl15JKRExpandSwitchUlUlPUl(entryNum, *(u32*)(*(u8**)(this_ + 0x64) + 0x14), 1, *(u32*)(header + 8) + *(u32*)(header + 0xc), 0, nullptr);
     }
 
 cleanup:
-    if (mem != nullptr) {
-        free__7JKRHeapFPv(sSystemHeap__7JKRHeap, mem);
+    if (header != nullptr) {
+        free__7JKRHeapFPv(sSystemHeap__7JKRHeap, header);
     }
     if (*(u8*)(this_ + 0x3c) == 0) {
         if (*(JKRFile**)(this_ + 0x68) != nullptr) {
