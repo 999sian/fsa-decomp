@@ -903,7 +903,6 @@ extern const f32 lbl_8053D9B4;
 extern const f32 lbl_8053D9B8;
 extern const u32 lbl_8053D910;
 extern const u32 lbl_8053D914;
-#pragma opt_propagation off
 extern "C" void fn_8016CB14(void* param_1) {
     struct ColorHelper {
         static inline GXColor make(u8 a) {
