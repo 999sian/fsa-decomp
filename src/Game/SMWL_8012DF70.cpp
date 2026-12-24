@@ -85,87 +85,91 @@ extern "C" f32 lbl_8053CC48;
 extern "C" f32 lbl_8053CC4C;
 extern "C" void fn_801EE434(void* p);
 #pragma opt_propagation off
+// SMWL update. State 0: idle; while a FIRE actor touches it, it smoulders
+// (smoke effects on the first frame) and after 60 frames it bursts into flame
+// and goes to state 1, where its scale (+0x238) shrinks until it detaches
+// itself (state 2). The scale is copied to the actor's xyz scale every frame.
 extern "C" void Smwl_Update(Actor* this_) {
-    u8* p = (u8*)this_;
+    u8* self = (u8*)this_;
     v03__5ActorFv(this_);
     JGeometry::TBox2f bounds;
     f32* box = (f32*)&bounds;
-    JGeometry::TVec3f vec;
-    f32 pos[2];
-    bounds.set(*(JGeometry::TBox2f*)(p+0x60));
-    bounds.addPos(*(JGeometry::TVec2f*)(p+0xc));
-    fn_80239914(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198));
-    switch (*(s32*)(p + 0x230)) {
+    JGeometry::TVec3f effectPos;
+    f32 soundPos[2];
+    bounds.set(*(JGeometry::TBox2f*)(self+0x60));
+    bounds.addPos(*(JGeometry::TVec2f*)(self+0xc));
+    fn_80239914(box, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
+    switch (*(s32*)(self + 0x230)) {
     case 2:
     default: break;
     case 0:
         fn_801F0E34(this_, 0x50069, 0);
-        fn_801F2DB4(this_, 0x4e554c4c, 0x4e554c4c, 0);
-        s32 snd = fn_801F285C(this_, 0, 0, 1, -1);
-        u8 ok;
-        if (snd >= 0) {
+        fn_801F2DB4(this_, 'NULL', 'NULL', 0);
+        s32 hitPlayer = fn_801F285C(this_, 0, 0, 1, -1);
+        u8 burning;
+        if (hitPlayer >= 0) {
             fn_801F0E34(this_, 0x400d1, 0);
-            f32 y = *(f32*)(p + 0x10);
-            pos[0] = *(f32*)(p + 0xc);
-            pos[1] = y;
-            fn_802379E4(snd, pos);
+            f32 y = *(f32*)(self + 0x10);
+            soundPos[0] = *(f32*)(self + 0xc);
+            soundPos[1] = y;
+            fn_802379E4(hitPlayer, soundPos);
         }
-        s32 found = fn_801F2718(this_, 0x46495245);
-            if (found <= 0) {
-                ok = 0;
+        s32 fire = fn_801F2718(this_, 'FIRE');
+            if (fire <= 0) {
+                burning = 0;
             } else {
-                if ((u32)ActorPool_GetByHandle(GetActorPool(), found) == 0) {
-                    ok = 0;
+                if ((u32)ActorPool_GetByHandle(GetActorPool(), fire) == 0) {
+                    burning = 0;
                 } else {
                     if (fn_802BA9F8() == 1) {
-                        ok = 1;
+                        burning = 1;
                     } else {
-                        ok = 0;
+                        burning = 0;
                     }
                 }
             }
-        if (!ok) {
-            *(s32*)(p + 0x234) = 0;
+        if (!burning) {
+            *(s32*)(self + 0x234) = 0;
         } else {
-            if (*(s32*)(p + 0x234) == 0) {
-                vec = *(JGeometry::TVec3f*)(p + 0xc);
-                vec.y = vec.y + lbl_8053CC38;
-                SpawnParticleEffect(*(s32*)(p + 0x4), &vec, 0x28d, 0, 0, 0, 0, 1, *(f32*)(p + 0x238));
-                SpawnParticleEffect(*(s32*)(p + 0x4), &vec, 0x28e, 0, 0, 0, 0, 1, *(f32*)(p + 0x238));
+            if (*(s32*)(self + 0x234) == 0) {
+                effectPos = *(JGeometry::TVec3f*)(self + 0xc);
+                effectPos.y = effectPos.y + lbl_8053CC38;
+                SpawnParticleEffect(*(s32*)(self + 0x4), &effectPos, 0x28d, 0, 0, 0, 0, 1, *(f32*)(self + 0x238));
+                SpawnParticleEffect(*(s32*)(self + 0x4), &effectPos, 0x28e, 0, 0, 0, 0, 1, *(f32*)(self + 0x238));
                 fn_801F0E34(this_, 0x30061, 0);
             }
-            *(s32*)(p + 0x234) = *(s32*)(p + 0x234) + 1;
-            if (*(s32*)(p + 0x234) >= 0x3c) {
-                *(s32*)(p + 0x230) = 1;
-                fn_801EE434(*(void**)(p + 0x240));
-                fn_801EE434(*(void**)(p + 0x244));
-                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x44f, 0, 0, 0, 0, 1, lbl_8053CC3C);
-                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x450, 0, 0, 0, 0, 1, lbl_8053CC3C);
-                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x451, 0, 0, 0, 0, 1, lbl_8053CC3C);
+            *(s32*)(self + 0x234) = *(s32*)(self + 0x234) + 1;
+            if (*(s32*)(self + 0x234) >= 60) {
+                *(s32*)(self + 0x230) = 1;
+                fn_801EE434(*(void**)(self + 0x240));
+                fn_801EE434(*(void**)(self + 0x244));
+                SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x44f, 0, 0, 0, 0, 1, lbl_8053CC3C);
+                SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x450, 0, 0, 0, 0, 1, lbl_8053CC3C);
+                SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x451, 0, 0, 0, 0, 1, lbl_8053CC3C);
                 fn_801F0E34(this_, 0x5006a, 0);
             }
         }
         break;
     case 1:
-        p[0x11d] = 0;
+        self[0x11d] = 0;
         f32 limit = 0.5f;
         u8 done;
-        if (*(f32*)(p+0x238)>=limit && fn_801CD950((f32*)(p+0x238),limit,lbl_8053CC44)!=0) {
+        if (*(f32*)(self+0x238)>=limit && fn_801CD950((f32*)(self+0x238),limit,lbl_8053CC44)!=0) {
             done=0;
         } else {
-            if (fn_801CD950((f32*)(p+0x238),lbl_8053CC48,lbl_8053CC4C)==0) done=1; else done=0;
+            if (fn_801CD950((f32*)(self+0x238),lbl_8053CC48,lbl_8053CC4C)==0) done=1; else done=0;
         }
         if (done) {
-            *(s32*)(p + 0x230) = 2;
+            *(s32*)(self + 0x230) = 2;
             fn_801F0D20(this_, 3);
             detach__5ActorFv(this_);
         }
         break;
     }
-    f32 t = *(f32*)(p + 0x238);
-    *(f32*)(p + 0x54) = t;
-    *(f32*)(p + 0x58) = t;
-    *(f32*)(p + 0x5c) = t;
+    f32 scale = *(f32*)(self + 0x238);
+    *(f32*)(self + 0x54) = scale;
+    *(f32*)(self + 0x58) = scale;
+    *(f32*)(self + 0x5c) = scale;
 }
 #pragma opt_propagation reset
 extern "C" void v01__5ActorFv(void*);
