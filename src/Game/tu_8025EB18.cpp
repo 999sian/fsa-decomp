@@ -1260,83 +1260,34 @@ static inline bool anyBtn(char* p) {
 
 extern "C" void fn_802685D4(char*);
 
-// Thrown/dropped player: move by the throw velocity, land, and bounce off walls.
-static inline void updateThrown(char* p) {
-    fn_8027221C(p, 4);
-    bool flag31 = false;
-    VEC(p, 0x8) += VEC(p, 0xd78);
-    F32(p, 0xd80) -= lbl_80540190;
-    int area = S32(p, 0x3b4);
-    char* world = fn_802D6A9C();
-    JGeometry::TBox2f box;
-    JGeometry::TBox2f* bounds = area < 8 ? (JGeometry::TBox2f*)(world + 0xcc) : (JGeometry::TBox2f*)(world + 0xdc);
-    ((u32*)&box)[0] = ((u32*)bounds)[0];
-    ((u32*)&box)[1] = ((u32*)bounds)[1];
-    ((u32*)&box)[2] = ((u32*)bounds)[2];
-    ((u32*)&box)[3] = ((u32*)bounds)[3];
-    f32 m = lbl_80540198;
-    box.i.x -= m;
-    box.i.y -= m;
-    box.f.x += m;
-    box.f.y += m;
-    s32 area2 = S32(p, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + area2 + 0x31df)) {
-        if (!playerBoxContains(box, VEC(p, 0x8))) {
-            F32(p, 0x10) = lbl_80540150;
-            flag31 = true;
-        }
-    }
-    if (F32(p, 0x10) <= lbl_80540150) {
-        s32 area3 = S32(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + area3 + 0x31df)) {
-            if (flag31 || fn_802518AC(p, 1)) {
-                F32(p, 0x10) = lbl_80540150;
-            } else {
-                F32(p, 0xc) += lbl_80540188 - F32(p, 0x10);
-                F32(p, 0x10) = lbl_80540188;
-            }
-        }
-        if (F32(p, 0x10) <= lbl_80540150) {
-            VEC(p, 0x368).set(F32(p, 0xd78), F32(p, 0xd7c), lbl_80540150);
-            F32(p, 0xd78) = lbl_80540150;
-            F32(p, 0xd7c) = lbl_80540150;
-            F32(p, 0xd80) = lbl_80540150;
-            F32(p, 0x10) = lbl_80540150;
-            if (U8(lbl_8053AAF8, 0x7e) != 0 && !(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) {
-                Player_RequestState(p, 1);
-            } else {
-                Player_RequestState(p, 0);
-            }
-        }
-    } else if (fn_802466B4(p) && Player_RequestState(p, 7)) {
-        VEC(p, 0x344).set(VEC(p, 0xd78));
-        VEC(p, 0x368).set(F32(p, 0xd78), F32(p, 0xd7c), lbl_80540150);
-        F32(p, 0xd78) = lbl_80540150;
-        F32(p, 0xd7c) = lbl_80540150;
-        F32(p, 0xd80) = lbl_80540150;
-        fn_802685D4(p);
-    }
-    s32 area4 = S32(p, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + area4 + 0x31df)) {
-        char* bf0 = (char*)S32(p, 0xbf0);
-        bool hit;
-        if (U8(bf0, 0x49) == 1) {
-            hit = true;
-        } else if (U8(bf0, 0x48) == 1) {
-            hit = true;
-        } else {
-            hit = false;
-        }
-        if (hit) {
-            F32(p, 0xd78) = -F32(p, 0xd78) * lbl_80540178;
-        }
-    } else {
-        if (anyBtn(p)) {
-            f32 scale = lbl_80540178;
-            F32(p, 0xd78) = -F32(p, 0xd78) * scale;
-            F32(p, 0xd7c) = -F32(p, 0xd7c) * scale;
-        }
-    }
+// Move the carried player from its carrier's room origin to its own room's.
+static inline void carriedRoomShift(char* p) {
+    s32 idx = fn_8023DE58(S32(p, 0xd70));
+    char* r = fn_802D6A9C();
+    f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
+    f32 ox = o[0];
+    f32 oy = o[1];
+    s32 idx2 = S32(p, 0x3b4);
+    r = fn_802D6A9C();
+    o = idx2 < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
+    f32 x = o[0];
+    f32 y = o[1];
+    F32(p, 0x8) += x - ox;
+    F32(p, 0xc) += y - oy;
+}
+
+static inline u8 playerSideView(char* p) {
+    s32 room = S32(p, 0x3b4);
+    return *(u8*)((s32)fn_802D6A9C() + 0x10000 + room + 0x31df);
+}
+
+static inline void throwVelocitySet(char* p, const JGeometry::TVec3<f32>& v) {
+    f32 x = v.x;
+    f32 y = v.y;
+    F32(p, 0xd78) = x;
+    f32 z = v.z;
+    F32(p, 0xd7c) = y;
+    F32(p, 0xd80) = z;
 }
 
 #pragma opt_lifetimes off
