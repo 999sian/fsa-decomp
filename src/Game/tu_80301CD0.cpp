@@ -802,7 +802,8 @@ extern "C" u8 fn_8030381C(void* p) {
 }
 
 extern "C" s32 fn_80403284(const char*);
-// Queues a message for player i; what fn_80304C10 does out of line.
+// Queues file `str` for sending to player i's GBA, loaded at GBA address `color`
+// (`b`: compressed); what fn_80304C10 does out of line.
 static inline u8 tu80301_pushText(s32 i, const char* str, u32 color, u8 b, s32 id) {
     if (str == NULL) {
         return 0;
