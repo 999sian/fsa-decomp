@@ -85,7 +85,7 @@ static inline u8 anhoStartMessage(const int player, const int message, const int
 }
 
 #pragma push
-#pragma optimization_level 3
+#pragma opt_lifetimes off
 extern "C" void fn_80102398(char* p) {
     int iB;
     int iC;
