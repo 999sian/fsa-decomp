@@ -929,52 +929,6 @@ public:
     u8 _C8[0xD8 - 0xC8];
 };
 
-struct PatchedTexGenBlockMem {
-    void* vt;
-    u8 body[0x58];
-    PatchedTexGenBlockMem() {
-        vt = __vt__14J3DTexGenBlock;
-        vt = __vt__21J3DTexGenBlockPatched;
-        __construct_array(body + 4, __ct__11J3DTexCoordFv, 0, 6, 8);
-        initialize__21J3DTexGenBlockPatchedFv(this);
-    }
-};
-
-struct PatchedTevBlockMem {
-    void* vt;
-    u8 body[0xd4];
-    PatchedTevBlockMem() {
-        vt = __vt__11J3DTevBlock;
-        vt = __vt__18J3DTevBlockPatched;
-        __construct_array(body + 0x14, __ct__11J3DTevOrderFv, 0, 4, 8);
-        __construct_array(body + 0x34, __ct__11J3DTevStageFv, 0, 8, 8);
-        __construct_array(body + 0x74, __ct__14J3DIndTevStageFv, 0, 4, 8);
-        __construct_array(body + 0x94, __ct__13J3DGXColorS10Fv, 0, 8, 4);
-        __construct_array(body + 0xb4, __ct__10J3DGXColorFv, 0, 4, 4);
-        initialize__18J3DTevBlockPatchedFv(this);
-    }
-};
-
-static inline void* ctorTexGenBlockPatched(void* tg) {
-    *(void**)tg = __vt__14J3DTexGenBlock;
-    *(void**)tg = __vt__21J3DTexGenBlockPatched;
-    __construct_array((u8*)tg + 8, __ct__11J3DTexCoordFv, 0, 6, 8);
-    initialize__21J3DTexGenBlockPatchedFv(tg);
-    return tg;
-}
-
-static inline void* ctorTevBlockPatched(void* tev) {
-    *(void**)tev = __vt__11J3DTevBlock;
-    *(void**)tev = __vt__18J3DTevBlockPatched;
-    __construct_array((u8*)tev + 0x18, __ct__11J3DTevOrderFv, 0, 4, 8);
-    __construct_array((u8*)tev + 0x38, __ct__11J3DTevStageFv, 0, 8, 8);
-    __construct_array((u8*)tev + 0x78, __ct__14J3DIndTevStageFv, 0, 4, 8);
-    __construct_array((u8*)tev + 0x98, __ct__13J3DGXColorS10Fv, 0, 8, 4);
-    __construct_array((u8*)tev + 0xb8, __ct__10J3DGXColorFv, 0, 4, 4);
-    initialize__18J3DTevBlockPatchedFv(tev);
-    return tev;
-}
-
 extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags)
 {
     J3DFogInfo fog;
