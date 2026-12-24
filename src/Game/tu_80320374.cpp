@@ -462,7 +462,7 @@ extern "C" s32 fn_8023BCD4(s32);
 extern "C" void* lbl_8053AED0;
 extern "C" void fn_8043D67C(void*,s32,s32,s32);
 extern "C" const f32 lbl_80541B08,lbl_80541B0C,lbl_80541B10,lbl_80541B14,lbl_80541B18,lbl_80541B1C;
-extern "C" void fn_803226EC(char*);
+extern "C" void Roulette_UpdateSpin(char*);
 extern "C" void fn_8038BD08(s32,s32,s32,void*,s32);
 extern "C" void fn_80230F44(s32,s32);
 extern "C" u8 fn_80388EEC(s32);
@@ -744,7 +744,7 @@ extern "C" void fn_80321200(char* p) {
         break;
     }
     }
-    fn_803226EC(p);
+    Roulette_UpdateSpin(p);
 }
 #pragma opt_common_subs reset
 #pragma opt_loop_invariants reset
@@ -851,7 +851,7 @@ extern "C" s32 fn_8032221C(char* actor, s32 room, f32* queryPosition) {
     return 0;
 }
 
-extern "C" void fn_803226EC(char* p) {
+extern "C" void Roulette_UpdateSpin(char* p) {
     s32 mode = *(s32*)(p + 0x230);
     if (mode == 0 || (u32)(mode - 5) <= 3 || *(u16*)(p + 0x94) == 2) {
         if (*(s32*)(p + 0x248) <= 0) {
