@@ -3943,6 +3943,7 @@ extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
 	if (a != lim && (a > n || a == *out)) return TRUE;
 	return FALSE;
 }
+#pragma opt_propagation reset
 #pragma opt_loop_invariants reset
 extern "C" void* SpawnParticleEffect(void* mgr, f32 scale, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 lbl_8048CC40[];
