@@ -89,11 +89,11 @@ struct MenuOptionRecord {
     u8 field_8A[0x3e];
 };
 extern "C" void fn_80458880(void* mgr, u32 p, int v);
-extern "C" void fn_80434370(char* this_);
+extern "C" void OptionMenu_ToggleSelected(char* this_);
 extern "C" void fn_80434724(char* this_);
 extern "C" void fn_80435E20(char* this_);
 // Toggle the selected option and refresh its text and centering offset.
-extern "C" void fn_80434370(char* menuData) {
+extern "C" void OptionMenu_ToggleSelected(char* menuData) {
     MenuOptionText* menu = (MenuOptionText*)menuData;
     f32 textScale;
     textScale = ((J2DTextBox*)menu->screen->search(MENU_OPTION_FIRST_TAG))->mFontSize.x;
@@ -370,11 +370,11 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
     } else if (fn_80309A9C(lbl_8053AD30, 0x1, *(s32*)(this_ + 0x54)) != 0) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         *(s16*)(this_ + 0x60) = -1;
-        fn_80434370(this_);
+        OptionMenu_ToggleSelected(this_);
     } else if (fn_80309A9C(lbl_8053AD30, 0x2, *(s32*)(this_ + 0x54)) != 0) {
         fn_80458880(lbl_8053AF80, 0x26, -1);
         *(s16*)(this_ + 0x60) = 1;
-        fn_80434370(this_);
+        OptionMenu_ToggleSelected(this_);
     }
     fn_80435E20(this_);
 }
