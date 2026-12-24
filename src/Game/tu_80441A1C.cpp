@@ -222,7 +222,7 @@ struct Unk80442254Vt2 {
     virtual void m10() = 0;
     virtual void m11() = 0;
     virtual void m12() = 0;
-    virtual void* m13(s32, u64, s32) = 0;
+    virtual void* m13(s32, u64, void*) = 0;
 };
 
 extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
@@ -394,18 +394,14 @@ extern "C" void* lbl_8053AAF8;
 extern "C" f32 lbl_80543D44;
 extern "C" void fn_80442254(Menu80441A1C* menu, s32 result, s32 player) {
     ((Unk80442254Vt*)menu->alphaPane->pane)->m7(0);
-    f32 a = lbl_80543D40;
     menu->alphaPane->alphaFrame = 0;
-    f32 b = lbl_80543D44;
-    PaneState_MoveFromCenter(menu->movePane, a, b);
-    s32 n = player - 1;
-    s32 z = 0;
-    menu->movePane->field22 = z;
+    PaneState_MoveFromCenter(menu->movePane, 0.0f, -480.0f);
+    menu->movePane->field22 = 0;
     menu->result = result;
-    menu->player = n;
+    menu->player = player - 1;
     menu->state = 1;
-    menu->timer = z;
-    const char* text = ((J2DTextBox*)(*(Unk80442254Vt**)((u8*)menu + 0x4))->m13(n, 0x54, 0x77743031, z))->getStringPtr();
+    menu->timer = 0;
+    const char* text = ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(player - 1, 0x5477743031LL, 0))->getStringPtr();
     s32 idx = menu->player;
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
     if (f == 1) {
