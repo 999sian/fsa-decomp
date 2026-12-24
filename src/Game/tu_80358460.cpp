@@ -319,6 +319,41 @@ extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
 extern "C" const f32 lbl_80542888;
+static inline bool isActorLanding(Actor* actor) {
+    if (((JGeometry::TVec3f*)&actor->field_3C)->isZero()) {
+        return false;
+    }
+    return actor->field_0C.z + actor->field_3C.z < lbl_80542878;
+}
+static inline bool canPanelTurn(u8* self, s16 angle, s32& i, s32& j) {
+    if (angle != 0x3e00 && angle != -0x3e00) {
+        return true;
+    }
+    f32 y1;
+    f32 x1;
+    f32 y0;
+    f32 x0;
+    x0 = *(f32*)(self + 0x60);
+    y0 = *(f32*)(self + 0x64);
+    x1 = *(f32*)(self + 0x68);
+    y1 = *(f32*)(self + 0x6c);
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 8; j++) {
+            JGeometry::TVec3f offset;
+            fn_8022E088((void*)i, j, (Vec8035A860*)&offset);
+            offset -= *(JGeometry::TVec3f*)(self + 0xc);
+            offset.z = lbl_8054286C;
+            bool inside = false;
+            if (offset.x >= x0 && offset.y >= y0 && offset.x < x1 && offset.y < y1) {
+                inside = true;
+            }
+            if (inside) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
 // Whether the panel may keep turning by `angle`: once fully open, not while a player's hitbox point is over it.
 static inline bool canPanelTurn(u8* self, s16 angle) {
     if (angle != 0x3e00 && angle != -0x3e00) {
@@ -349,21 +384,11 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     JGeometry::TVec3f dv1;
     Vec8035A860 cv;
     f32 box[4];
-    Vec8035A860 vB;
-    Vec8035A860 vA;
-    JGeometry::TVec3f dv2;
-    s16 ang0;
-    s32 first;
-    s32 i;
-    s32 x;
-    s32 k;
-    s32 j;
-    bool ok;
-    u32 idx;
+    f32 v8[2];
     f32 d;
     f32 py;
+    s32 k;
     s8 r;
-    f32 v8[2];
 
     if (*(s32*)(self + 0x250) > 0) {
         *(s32*)(self + 0x250) -= 1;
@@ -384,19 +409,17 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         }
     }
     *(f32*)(self + 0x240) = lbl_8054286C;
-    for (first = 0; first < 4; first++) {
-        self[0x246 + first] = 0;
-        self[0x24a + first] = 0;
-        if (!fn_8023F264(first)) continue;
-        self[0x246 + first] = fn_8035AC84(self, first);
+    for (s32 i = 0; i < 4; i++) {
+        self[0x246 + i] = 0;
+        self[0x24a + i] = 0;
+        if (!fn_8023F264(i)) continue;
+        self[0x246 + i] = fn_8035AC84(self, i);
         fn_801F317C(self, box);
         py = *(f32*)(self + 0x10);
-        f32 cs=__fabsf(*(f32*)(sincosTable___5JMath + ((u16)*(s16*)(self + 0x230) >> 5) * 8 + 4));
-        f32 bottom=box[1]-py;
-        f32 top=box[3]-py;
-        box[1]=bottom*cs+py;
-        box[3]=top*cs+py;
-        if (fn_8023AAF8(first, box, *(s32*)(self + 0x4), (Vec8035A860*)v8)) {
+        f32 c = JMath::sincosTable_.cosShort(*(s16*)(self + 0x230));
+        box[1] = (box[1] - py) * __fabsf(c) + py;
+        box[3] = (box[3] - py) * __fabsf(c) + py;
+        if (fn_8023AAF8(i, box, *(s32*)(self + 0x4), (Vec8035A860*)v8)) {
             d = py - v8[1];
             if (self[0x24e] != 0 && lbl_8054286C == d) {
                 d = lbl_8054287C;
@@ -413,17 +436,17 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         } else {
             r = 0;
         }
-        self[0x24a + first] = r;
-        Actor* h = *(Actor**)(self + 0x25c + first * 4);
+        self[0x24a + i] = r;
+        Actor* h = *(Actor**)(self + 0x25c + i * 4);
         if (h == 0) {
-            if (fn_8023EFEC(first) && fn_8023EEB4(first) == 'YASI') {
-                x = fn_8023EF50(first);
-                *(Actor**)(self + 0x25c + first * 4) = ActorPool_GetByHandle(GetActorPool(), x);
+            if (fn_8023EFEC(i) && fn_8023EEB4(i) == 'YASI') {
+                s32 handle = fn_8023EF50(i);
+                *(Actor**)(self + 0x25c + i * 4) = ActorPool_GetByHandle(GetActorPool(), handle);
             }
         } else if (h->field_11C == 0) {
-            *(Actor**)(self + 0x25c + first * 4) = 0;
+            *(Actor**)(self + 0x25c + i * 4) = 0;
         } else if (*(s16*)(self + 0x230) == 0) {
-            if (!((JGeometry::TVec3f*)&h->field_3C)->isZero() && h->field_0C.z + h->field_3C.z < lbl_80542878) {
+            if (((JGeometry::TVec3f*)&h->field_3C)->isZero() == false && h->field_0C.z + h->field_3C.z < lbl_80542878) {
                 dv1 = *(JGeometry::TVec3f*)&h->field_0C;
                 dv1 -= *(JGeometry::TVec3f*)(self + 0xc);
                 f32 x0 = *(f32*)(self + 0x60);
@@ -435,8 +458,8 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
                     inside = true;
                 }
                 if (inside) {
-                    (*(Actor**)(self + 0x25c + first * 4))->v16();
-                    *(Actor**)(self + 0x25c + first * 4) = 0;
+                    (*(Actor**)(self + 0x25c + i * 4))->v16();
+                    *(Actor**)(self + 0x25c + i * 4) = 0;
                     if (dv1.y >= lbl_8054286C) {
                         *(s16*)(self + 0x270) = 0x20;
                     } else {
@@ -448,9 +471,9 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         }
     }
     if (*(s32*)(self + 0x250) == -1) {
-        for (i = 0; i < 4; i++) {
+        for (s32 i = 0; i < 4; i++) {
             if ((s8)self[0x246 + i] != 0) {
-                for (j = 0; j < 4; j++) {
+                for (s32 j = 0; j < 4; j++) {
                     if ((s8)self[0x246 + j] == 0) {
                         *(s32*)(self + 0x250) = 6;
                         break;
@@ -463,76 +486,24 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         lbl_8054286C != *(f32*)(self + 0x240)) {
         fn_801F0D20(self, 3);
     }
-    for (i = 0; i < 4; i++) {
-        if (!fn_8023F264(i)) continue;
-        if ((s8)self[0x246 + i] == 0) continue;
-        if (fn_8022D75C((void*)i)) continue;
-        if (fn_80230188((void*)i)) continue;
-        if (IsPlayerLinked((void*)i)) continue;
-        f32 sn = *(f32*)(sincosTable___5JMath + ((u16)*(s16*)(self + 0x230) >> 5) * 8);
-        f32 kk = lbl_8054288C * (sn * __fabsf(sn));
-        if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
-            kk = kk * lbl_80542890;
-        }
-        if (self[0x244] == 0) {
-            if (*(s32*)(self + 0x258) == 1) {
-                vA.x = lbl_8054286C;
-                vA.y = lbl_80542894 * kk;
-                vA.z = lbl_8054286C;
-                fn_8023DF68(i, &vA);
-            }
-        } else {
-            if (*(s32*)(self + 0x258) == 1) {
-                vB.x = lbl_8054286C;
-                vB.y = kk;
-                vB.z = lbl_8054286C;
-                fn_8023DF68(i, &vB);
-            }
-        }
-    }
-    for (j = 0; j < 4; j++) {
-        if ((s8)self[0x24a + j] != 0) {
-            for (i = 0; i < 4; i++) {
-                if (IsPlayerLinked((void*)i)) continue;
-                if ((s8)self[0x24a + i] != 0) continue;
-                u8 t = self[0x246 + i];
-                if ((s8)t == 0) continue;
-                if ((s8)self[0x24a + j] * (s8)t >= 0) continue;
-                cv.x = lbl_8054286C;
-                cv.y = lbl_8054286C;
-                cv.z = lbl_80542898;
-                fn_802314D8(i, (f32*)&cv);
+    applyRotationCounter803597EC(self, k);
+    for (s32 a = 0; a < 4; a++) {
+        if ((s8)self[0x24a + a] != 0) {
+            for (s32 b = 0; b < 4; b++) {
+                u8 t;
+                if (!IsPlayerLinked((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
+                    areOpposed(self[0x24a + a], t)) {
+                    cv.x = lbl_8054286C;
+                    cv.y = lbl_8054286C;
+                    cv.z = lbl_80542898;
+                    fn_802314D8(b, (f32*)&cv);
+                }
             }
         }
     }
     fn_8035AA54(self);
-    ang0 = *(s16*)(self + 0x230);
-    if (ang0 != 0x3e00 && ang0 != -0x3e00) {
-        ok = true;
-    } else {
-        f32 x0 = *(f32*)(self + 0x60);
-        f32 y0 = *(f32*)(self + 0x64);
-        f32 x1 = *(f32*)(self + 0x68);
-        f32 y1 = *(f32*)(self + 0x6c);
-        for (i = 0; i < 4; i++) {
-            for (j = 0; j < 8; j++) {
-                fn_8022E088((void*)i, j, (Vec8035A860*)&dv2);
-                dv2 -= *(JGeometry::TVec3f*)(self + 0xc);
-                dv2.z = lbl_8054286C;
-                bool inside = false;
-                if (dv2.x >= x0 && dv2.y >= y0 && dv2.x < x1 && dv2.y < y1) {
-                    inside = true;
-                }
-                if (inside) {
-                    ok = false;
-                    goto done;
-                }
-            }
-        }
-        ok = true;
-    }
-done:
-    if (!ok) {
+    s16 old = *(s16*)(self + 0x230);
+    if (!canPanelTurn(self, old)) {
         *(s16*)(self + 0x238) = 0;
     }
     *(s16*)(self + 0x230) += *(s16*)(self + 0x238);
@@ -544,48 +515,23 @@ done:
         *(s16*)(self + 0x230) = -0x3e00;
         *(s16*)(self + 0x238) = 0;
         *(s16*)(self + 0x23a) = 0;
-    } else if (lbl_8054286C == *(f32*)(self + 0x240) && *(s16*)(self + 0x230) * ang0 <= 0) {
-        k = 0;
-        *(s16*)(self + 0x230) = k;
-        *(s16*)(self + 0x238) = k;
-        *(s16*)(self + 0x23a) = k;
-        self[0x245] = k;
-        idx = lbl_80542868[0];
-        JGeometry::TVec3f offset(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
-        JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(self + 0xc) + offset;
-        JGeometry::TVec3f start = pos;
-        *(s32*)(self + 0x258) = k;
-        for (; k < 6; k++) {
-            for (j = 0; j < 6; j++) {
-                fn_802A381C(lbl_8053AC98, (Vec8035A860*)&pos, *(s32*)(self + 4), idx);
-                pos.y += lbl_80542870;
-            }
-            pos.y = start.y;
-            pos.x += lbl_80542870;
-        }
+    } else if (lbl_8054286C == *(f32*)(self + 0x240) && *(s16*)(self + 0x230) * old <= 0) {
+        *(s16*)(self + 0x230) = 0;
+        *(s16*)(self + 0x238) = 0;
+        *(s16*)(self + 0x23a) = 0;
+        self[0x245] = 0;
+        fillPanelTiles(self, 0);
         if (*(s32*)(self + 0x250) == 0) {
             *(s32*)(self + 0x250) = -1;
         }
     }
-    if (ang0 == 0 && *(s16*)(self + 0x230) != 0) {
+    if (old == 0 && *(s16*)(self + 0x230) != 0) {
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3de, 0, 0, 0, 0, 1, lbl_80542878);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3df, 0, 0, 0, 0, 1, lbl_80542878);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
         self[0x245] = 1;
-        idx = lbl_80542868[1];
-        JGeometry::TVec3f offset(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
-        JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(self + 0xc) + offset;
-        JGeometry::TVec3f start = pos;
-        *(s32*)(self + 0x258) = 1;
-        for (j = 0; j < 6; j++) {
-            for (k = 0; k < 6; k++) {
-                fn_802A381C(lbl_8053AC98, (Vec8035A860*)&pos, *(s32*)(self + 4), idx);
-                pos.y += lbl_80542870;
-            }
-            pos.y = start.y;
-            pos.x += lbl_80542870;
-        }
+        fillPanelTiles(self, 1);
     }
     if (*(s16*)(self + 0x230) != 0) {
         *(s32*)(self + 0x250) = 0;
