@@ -682,50 +682,54 @@ u8 fn_80236B50(s32);
 u8 fn_80236AB4(s32);
 void fn_80236350(s32);
 inline u8 isStage7() { return S32(lbl_8053AAF8, 0x4c) == 7; }
-void fn_8027057C(char* p) {
-    if (U8(lbl_8053AAF8, 0x7f) == 0 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4)))) {
+/* Per-frame player respawn/forced-state check: revives a downed player at
+ * their respawn point (0xd10) with reduced life, handles the pending 0xd35
+ * state, and in stage 7 counts down 0x494 before triggering every linked
+ * player's event once no 'TNGL' actor remains. */
+void fn_8027057C(char* player) {
+    if (U8(lbl_8053AAF8, 0x7f) == 0 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 0x4)))) {
         return;
     }
     if (U8(lbl_8053AAF8, 0x7e) != 0 && fn_80236890()) {
         return;
     }
-    if (U8(p, 0xd2d) == 1) {
+    if (U8(player, 0xd2d) == 1) {
         return;
     }
-    if (U8(p, 0xd2c) == 1) {
-        U8(p, 0x124d) = 0;
-        if (Player_RequestState(p, 0)) {
-            addLife(p, fn_802417CC(p) - 4, 0);
-            S32(p, 0x464) = 0xb4;
-            U8(p, 0xd2c) = 0;
-            *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)(p + 0xd10);
-            S32(p, 0x3b4) = 0;
-            U8(p, 0xcfc) = 0;
+    if (U8(player, 0xd2c) == 1) {
+        U8(player, 0x124d) = 0;
+        if (Player_RequestState(player, 0)) {
+            addLife(player, fn_802417CC(player) - 4, 0);
+            S32(player, 0x464) = 0xb4;
+            U8(player, 0xd2c) = 0;
+            *(JGeometry::TVec3<f32>*)(player + 0x8) = *(JGeometry::TVec3<f32>*)(player + 0xd10);
+            S32(player, 0x3b4) = 0;
+            U8(player, 0xcfc) = 0;
         }
-    } else if (U8(p, 0xcfd) == 1 && F32(p, 0x10) <= 0.0f && F32(p, 0x1c) > 0.0f && U8(lbl_8053AAF8, 0x7e) != 0) {
+    } else if (U8(player, 0xcfd) == 1 && F32(player, 0x10) <= 0.0f && F32(player, 0x1c) > 0.0f && U8(lbl_8053AAF8, 0x7e) != 0) {
         for (s32 i = 0; i < 4; i++) {
-            if (fn_80243194(p, i)) {
+            if (fn_80243194(player, i)) {
                 fn_802363DC(i);
             }
         }
-    } else if (U8(p, 0xd35) == 1) {
-        U8(p, 0x124d) = 0;
-        if (Player_RequestState(p, 0x34)) {
-            U8(p, 0xcfc) = 0;
-            U8(p, 0xd34) = 1;
+    } else if (U8(player, 0xd35) == 1) {
+        U8(player, 0x124d) = 0;
+        if (Player_RequestState(player, 0x34)) {
+            U8(player, 0xcfc) = 0;
+            U8(player, 0xd34) = 1;
         }
     } else {
         u8 stage7 = isStage7();
-        if (stage7 && U8(lbl_8053AAF8, 0x7f) != 0 && U8(lbl_8053AAF8, 0x7e) != 0 && !((u8(*)(char*))fn_8025F448)(p) &&
-            !fn_80239D38() && S32(p, 0x494) > 0) {
-            S32(p, 0x494)--;
-            if (S32(p, 0x494) == 0) {
+        if (stage7 && U8(lbl_8053AAF8, 0x7f) != 0 && U8(lbl_8053AAF8, 0x7e) != 0 && !((u8(*)(char*))fn_8025F448)(player) &&
+            !fn_80239D38() && S32(player, 0x494) > 0) {
+            S32(player, 0x494)--;
+            if (S32(player, 0x494) == 0) {
                 if (fn_801F7A08(GetActorPool(), 'TNGL') >= 0) {
-                    S32(p, 0x494) = 1;
+                    S32(player, 0x494) = 1;
                 } else {
-                    U8(p, 0xcfc) = 0;
+                    U8(player, 0xcfc) = 0;
                     for (s32 i = 0; i < 4; i++) {
-                        if (fn_8022E438(S32(p, 0x4), i) && fn_80236B50(i) && !fn_80236AB4(i)) {
+                        if (fn_8022E438(S32(player, 0x4), i) && fn_80236B50(i) && !fn_80236AB4(i)) {
                             fn_80236350(i);
                         }
                     }
