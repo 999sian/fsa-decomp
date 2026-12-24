@@ -891,29 +891,6 @@ extern "C" void fn_801D9960(char* p) {
         }
     }
 }
-static inline char* t84GetActor(s32 handle) {
-    return ActorPool_GetByHandle(GetActorPool(), handle);
-}
-
-static inline s32 t84CreateBomb(char* p, JGeometry::TVec3<f32>* pos) {
-    s32 handle = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), pos, 0, -1, -1);
-    return handle;
-}
-
-static inline char* t84SpawnBomb(char* p, JGeometry::TVec3<f32>* pos) {
-    char* actor = NULL;
-    s32 handle = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), pos, 0, -1, -1);
-    if (handle >= 0) {
-        actor = ActorPool_GetByHandle(GetActorPool(), handle);
-    }
-    return actor;
-}
-
-static inline bool t84TrySpawnBomb(char* p, JGeometry::TVec3<f32>* pos, char*& actor) {
-    s32 handle = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), pos, 0, -1, -1);
-    return handle >= 0 && (actor = ActorPool_GetByHandle(GetActorPool(), handle)) != NULL;
-}
-
 static inline f32 t84InvSqrt(f32 x) {
     if (x <= 0.0f) {
         return x;
@@ -928,6 +905,58 @@ static inline void t84Normalize(JGeometry::TVec2<f32>& vec) {
         return;
     }
     vec.scale(t84InvSqrt(squared));
+}
+
+static inline void t84FindPlayerTo(char* p, int& found) {
+    s32 pl;
+    found = -1;
+    JGeometry::TVec3<f32> v;
+    t84FrontPos(p, &v);
+    s16 ang = t84FaceAngle(p);
+    pl = fn_801D0338(p, &v, ang);
+    if (pl >= 0) {
+        f32 dy = GetPlayerPosition(pl)->y - v.y;
+        f32 a = JMAAtan2Radian(GetPlayerPosition(pl)->x - v.x, dy);
+        s16 d = ang - (s16)(a * lbl_8053F208);
+        if (lbl_8053F20C * JGeometry::TUtilf::abs(d) <= lbl_8053F1F0) {
+            found = pl;
+        }
+    }
+}
+
+// Aims at the nearest player, or straight ahead when there is none.
+static inline void t84AimDir(char* p, const JGeometry::TVec3<f32>& pos, JGeometry::TVec2<f32>& dir) {
+    s32 pl = t84FindPlayer(p);
+    if (pl >= 0) {
+        dir.set(GetPlayerPosition(pl)->x - pos.x, GetPlayerPosition(pl)->y - pos.y);
+        if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
+            dir.set(1.0f, 0.0f);
+        } else {
+            t84Normalize(dir);
+        }
+    } else {
+        s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
+        s16 ang = -angle;
+        f32 rx = t84RotX(0.0f, 1.0f, ang);
+        f32 ry = t84RotY(0.0f, 1.0f, ang);
+        dir.set(rx, ry);
+    }
+}
+
+static inline void t84ThrowBomb(char* p, s32 handle, const JGeometry::TVec3<f32>& pos, BOOL& ok) {
+    char* a;
+    if (handle >= 0 && (a = ActorPool_GetByHandle(GetActorPool(), handle)) != NULL) {
+        JGeometry::TVec2<f32> dir;
+        t84AimDir(p, pos, dir);
+        s16 r = -(s16)(fn_801CD664(0xe39) - 0x71c);
+        f32 rx = dir.x * JMASCos(r) - dir.y * JMASSin(r);
+        f32 ry = dir.x * JMASSin(r) + dir.y * JMASCos(r);
+        rx *= 2.4f;
+        ry *= 2.4f;
+        JGeometry::TVec3<f32> vel(rx, ry, 0.0f);
+        *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
+        ok = TRUE;
+    }
 }
 
 #pragma opt_propagation off
