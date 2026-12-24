@@ -3129,7 +3129,7 @@ extern "C" void fn_80134D14(void* p, u8 v);
 extern "C" void fn_8023F1D4(int, void*, int, int, u8);
 extern "C" u32 fn_8030AAF4(s32 i);
 extern "C" u8 fn_8030A308(void* a, u32 b);
-extern "C" void fn_80303870(s32 i);
+extern "C" void GbaLink_QueueStageFiles(s32 i);
 extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
@@ -3166,7 +3166,7 @@ extern "C" void fn_802DD808(char* p) {
     for(i=0;i<4;i++){
       u32 active=((u8)(1<<i)&*(u8*)(lbl_8053AAF8+0x82))!=0;
       if(active==1 && fn_8030A308(lbl_8053AD30,fn_8030AAF4(i))==1){
-        if(*(u8*)(lbl_8053AAF8+0x7F)==0 || *(s32*)(lbl_80529DEC+0x118)!=10 || *(s32*)(lbl_80529DEC+0x11C)!=2) fn_80303870(i);
+        if(*(u8*)(lbl_8053AAF8+0x7F)==0 || *(s32*)(lbl_80529DEC+0x118)!=10 || *(s32*)(lbl_80529DEC+0x11C)!=2) GbaLink_QueueStageFiles(i);
       }
       ((RoomArrays*)p)->owners131A8[i]=-1;
     }

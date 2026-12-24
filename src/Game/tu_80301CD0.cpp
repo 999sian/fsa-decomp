@@ -840,7 +840,7 @@ extern "C" const char* GetStageVariantName(char*);
 extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id);
 extern u8 lbl_80471208[];
 extern u8 lbl_8053ACE4[4];
-extern "C" void fn_80303870(s32 i) {
+extern "C" void GbaLink_QueueStageFiles(s32 i) {
     char buf28[0x20];
     char buf8[0x20];
 
