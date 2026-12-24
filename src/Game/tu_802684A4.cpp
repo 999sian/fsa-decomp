@@ -15,7 +15,7 @@ static inline JGeometry::TVec2<f32> playerDifferenceXY(f32 x, f32 y, const JGeom
 extern "C" void __dl__FPv(void*);
 extern "C" s32 fn_802486A0(void*);
 extern "C" bool Player_IsLinked(void*);
-extern "C" u8 fn_80251AEC(void*, s32);
+extern "C" u8 Player_RequestState(void*, s32);
 extern const f32 lbl_80540228;
 extern f32 lbl_80540254;
 extern "C" u8* lbl_8053AAF8;
@@ -743,9 +743,9 @@ setB7:
         }
         u8* pl = owner_69574(self);
         if (roomFlag_69574(pl)) {
-            fn_80251AEC(pl, 0x4b);
+            Player_RequestState(pl, 0x4b);
         } else {
-            fn_80251AEC(pl, 0x4a);
+            Player_RequestState(pl, 0x4a);
         }
     }
 climbDone:
@@ -1494,7 +1494,7 @@ extern "C" void fn_8026E464(u8* p) {
 #pragma opt_propagation off
 extern "C" u8 fn_8026E5F8(u8* p, Vec2f* pos) {
     if (!p[0xd64]) {
-        if (fn_80251AEC(p, 0x38)) {
+        if (Player_RequestState(p, 0x38)) {
             f32 y;
             f32 x;
             x = pos->x;
@@ -1504,7 +1504,7 @@ extern "C" u8 fn_8026E5F8(u8* p, Vec2f* pos) {
             return 1;
         }
     } else {
-        if (fn_80251AEC(p, 0x13)) {
+        if (Player_RequestState(p, 0x13)) {
             f32 y;
             f32 x;
             x = pos->x;
@@ -1596,14 +1596,14 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
         player = *(u8**)(moveContext + 4);
         bool queuedMove;
         if (!player[0xd64]) {
-            if (fn_80251AEC(player, 0x38)) {
+            if (Player_RequestState(player, 0x38)) {
                 *(f32*)(player + 0x324) = landingPos.x;
                 *(f32*)(player + 0x328) = landingPos.y;
                 queuedMove = true;
                 goto moveResult;
             }
         } else {
-            if (fn_80251AEC(player, 0x13)) {
+            if (Player_RequestState(player, 0x13)) {
                 *(f32*)(player + 0x324) = landingPos.x;
                 *(f32*)(player + 0x328) = landingPos.y;
                 queuedMove = true;

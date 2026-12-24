@@ -4144,9 +4144,10 @@ void fn_8024E46C(char* p) {
 }
 void fn_8024E500(char* p) {
     if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) && getItem(p) != 0) {
+        s32 item;
+        s32 lvl;
         s32 idx = S32(p, 0x4);
-        s32 item = getItem(p);
-        u32 lvl = getItemLevel(p);
+        lvl = (item = getItem(p), getItemLevel(p));
         Actor_CreateByID(GetActorPool(), 'LSTI', PTR(p, 0x3b4), p + 0x8, item | ((lvl << 22) | (idx << 17)), -1, -1);
         setItem(p, 0, 1);
     }
@@ -5022,7 +5023,7 @@ bool fn_8025197C(char* p, u8 all) {
     return 0;
 }
 #pragma dummy_marker
-bool fn_80251AEC(char* p, s32 st) {
+bool Player_RequestState(char* p, s32 st) {
     if (!fn_80251BFC(p, st)) {
         return 0;
     }

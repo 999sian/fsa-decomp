@@ -482,7 +482,7 @@ s32 fn_8022D498(s32 h);
 u8 Player_GetField_0xce8(char* p);
 void* fn_8023E214(s32 h);
 s32 fn_8023E10C(s32 h);
-void fn_80251AEC(char* p, s32 state);
+void Player_RequestState(char* p, s32 state);
 void* fn_8023E32C(s32 h);
 void fn_8030BD3C(void* a, s32 h);
 s32 fn_80230CFC(s32 h);
@@ -610,7 +610,7 @@ extern "C" void fn_802870C8(char* p) {
                     s32 state = *(s32*)(p + 0x1240);
                     if ((state == 8 || (u32)(state - 9) <= 1 || state == 0x39) &&
                         fn_8022D75C(fn_8022EA0C(*(s32*)(p + 4)))) {
-                        fn_80251AEC(p, 0);
+                        Player_RequestState(p, 0);
                     }
                     *(u8*)(p + 0xcee) = 1;
                     if (fn_80234E30(Player_GetLinkTargetIndex(p))) {
@@ -843,7 +843,7 @@ extern "C" void fn_802870C8(char* p) {
             if (fn_80131D98(fn_80131F0C()) || (s32)lbl_8053ABA8 != 0 || (s32)lbl_8053ABF0 != 0) {
                 fn_80238548(*(s32*)(p + 4), 0x20, p + 8, 0x12);
             } else if (fn_8024189C(p) <= 0 && !fn_80270A8C(p)) {
-                fn_80251AEC(p, 0x33);
+                Player_RequestState(p, 0x33);
             }
             *(u8*)(p + 0x11e9) = 0;
             *(u8*)(p + 0x1200) = 0;
@@ -1021,7 +1021,7 @@ extern "C" void fn_802870C8(char* p) {
     fn_80286E10((u8*)p);
     if (*(u8*)(p + 0x1215) == 1) {
         if (*(s32*)(p + 0x1240) != 3) {
-            fn_80251AEC(p, 3);
+            Player_RequestState(p, 3);
         }
         pos.set(*(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p)));
         pos.z = 0.0f;

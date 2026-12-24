@@ -91,7 +91,7 @@ s32 fn_802486A0(const char*);
 void fn_8024BAEC(char*);
 s32 fn_8024EFA0(char*, u8);
 void fn_8024F0E8(char*, s32);
-bool fn_80251AEC(char*, s32);
+bool Player_RequestState(char*, s32);
 int fn_8025F684(char*);
 void fn_803037D4(s32, s32);
 bool Player_IsLinked(char*);
@@ -380,7 +380,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         if (Player_IsLinked(p) && S32(p, 0x1238) > 0) {
             return false;
         }
-        if (fn_80251AEC(p, 0x1e)) {
+        if (Player_RequestState(p, 0x1e)) {
             const JGeometry::TVec3<f32>& d = ((JGeometry::TVec3<f32>&)*a) - VEC(p, 0x8);
             fn_80252BAC(p, (JGeometry::TVec3<f32>*)&d);
             if ((u8)fn_80240670(p)) {
@@ -401,11 +401,11 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         if (mode != S32(p, 0x3b4)) {
             return false;
         }
-        if (!fn_80251AEC(p, 0x32)) {
+        if (!Player_RequestState(p, 0x32)) {
             return false;
         }
     } else if (state == 5) {
-        if (fn_80251AEC(p, 0x20)) {
+        if (Player_RequestState(p, 0x20)) {
             U8(p, 0xcf1) = U8(p, 0xcf0);
             u16 kind = fn_8022461C((s32)&dest, mode);
             if (kind == 0 || (u16)(kind - 2) <= 1 || kind == 0x21) {
@@ -418,35 +418,35 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         }
     } else if (state == 6 || state == 0xb || state == 0x14 || state == 0x1f) {
         if (mode >= 8) {
-            if (fn_80251AEC(p, 0x24)) {
+            if (Player_RequestState(p, 0x24)) {
                 VEC(p, 0x8) = *a;
             } else {
                 return false;
             }
         } else {
-            if (fn_80251AEC(p, 0x22)) {
+            if (Player_RequestState(p, 0x22)) {
                 VEC(p, 0x8) = *a;
             } else {
                 return false;
             }
         }
     } else if (state == 0xe || state == 0x25) {
-        if (fn_80251AEC(p, 0x26)) {
+        if (Player_RequestState(p, 0x26)) {
             VEC(p, 0x8) = *a;
         } else {
             return false;
         }
     } else if (state == 0xf) {
-        if (!fn_80251AEC(p, 0x28)) {
+        if (!Player_RequestState(p, 0x28)) {
             return false;
         }
     } else if (state == 0x27) {
-        if (!fn_80251AEC(p, 0x30)) {
+        if (!Player_RequestState(p, 0x30)) {
             return false;
         }
     } else if (state == 0xa) {
         if (S32(p, 0x3b4) == 8) {
-            if (fn_80251AEC(p, 0x2a)) {
+            if (Player_RequestState(p, 0x2a)) {
                 U8(p, 0xcf1) = U8(p, 0xcf0);
                 u16 kind = fn_8022461C((s32)&dest, mode);
                 if (kind == 0 || kind == 2 || kind == 0x21) {
@@ -466,12 +466,12 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         }
     } else if (state == 0x13 || state == 0x16) {
         if (!(S32(p, 0x1240) == 0x4d && S32(p, 0x1244) == 0x4d)) {
-            if (!fn_80251AEC(p, 0x4d)) {
+            if (!Player_RequestState(p, 0x4d)) {
                 return false;
             }
         }
     } else if (state == 0x17 || state == 0x18) {
-        if (fn_80251AEC(p, 0x1c)) {
+        if (Player_RequestState(p, 0x1c)) {
             up.x = 0.0f;
             up.y = a->y - F32(p, 0xc);
             up.z = 0.0f;
@@ -480,19 +480,19 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
             return false;
         }
     } else if (state == 0x1d) {
-        if (fn_80251AEC(p, 0x2c)) {
+        if (Player_RequestState(p, 0x2c)) {
             VEC(p, 0x8) = *a;
         } else {
             return false;
         }
     } else if (state == 0x1e) {
-        if (fn_80251AEC(p, 0x2e)) {
+        if (Player_RequestState(p, 0x2e)) {
             VEC(p, 0x8) = *a;
         } else {
             return false;
         }
     } else {
-        if (fn_80251AEC(p, 0x1c)) {
+        if (Player_RequestState(p, 0x1c)) {
             side.x = a->x - F32(p, 0x8);
             side.y = 0.0f;
             side.z = 0.0f;
@@ -711,7 +711,7 @@ void fn_80290FC0(char* p) {
             mode = 0x33;
         }
         U8(p, 0x124d) = 0;
-        if (fn_80251AEC(p, mode)) {
+        if (Player_RequestState(p, mode)) {
             S32(p, 0x3b4) = S32(p, 0xce4);
             VEC(p, 0x8) = VEC(p, 0xcd4);
             F32(p, 0x10) = 0.0f;
@@ -789,7 +789,7 @@ void fn_80290FC0(char* p) {
                 mode = 0x33;
             }
             U8(p, 0x124d) = 0;
-            if (fn_80251AEC(p, mode)) {
+            if (Player_RequestState(p, mode)) {
                 S32(p, 0x3b4) = S32(p, 0xce4);
                 VEC(p, 0x8) = VEC(p, 0xcd4);
                 F32(p, 0x10) = 0.0f;
@@ -879,11 +879,11 @@ void fn_80291910(char* p) {
         U8(p, 0x124d) = 0;
         bool result;
         if (fn_8024189C(p) <= 0) {
-            result = fn_80251AEC(p, 0x33);
+            result = Player_RequestState(p, 0x33);
         } else if (U8(p, 0xcf0) == 1) {
-            result = fn_80251AEC(p, 0x3e);
+            result = Player_RequestState(p, 0x3e);
         } else {
-            result = fn_80251AEC(p, 0);
+            result = Player_RequestState(p, 0);
         }
         if ((u8)result == 1) {
             S32(p, 0x3dc) = 2;
@@ -925,7 +925,7 @@ void fn_80291B8C(char* p) {
                 VEC(p, 0xcb0) = VEC(p, 0x8);
             }
             U8(p, 0x124d) = 0;
-            if (fn_80251AEC(p, 0x2b)) {
+            if (Player_RequestState(p, 0x2b)) {
                 fn_80241454(p, 0);
                 S32(p, 0x3b4) = S32(p, 0xce4);
                 VEC(p, 0x8) = VEC(p, 0xcd4);
@@ -979,13 +979,13 @@ void fn_80291D28(char* p) {
             if (S32(p, 0x430) == 0) {
                 U8(p, 0x124d) = 0;
                 S32(p, 0x44c) = 5;
-                fn_80251AEC(p, 0x4a);
+                Player_RequestState(p, 0x4a);
             }
         } else if (U8(p, 0x3f8) < 0x3c) {
             U8(p, 0x3f8)++;
         } else {
             U8(p, 0x124d) = 0;
-            fn_80251AEC(p, 0);
+            Player_RequestState(p, 0);
         }
     }
 }
@@ -1049,7 +1049,7 @@ void fn_80291F10(char* p) {
         U8(p, 0x3f8) = 0x43;
         if (!fn_80301CD0(PTR(p, 0x4))) {
             U8(p, 0x124d) = 0;
-            if (fn_80251AEC(p, 0x31)) {
+            if (Player_RequestState(p, 0x31)) {
                 S32(p, 0x3b4) = S32(p, 0xce4);
                 VEC(p, 0x8) = VEC(p, 0xcd4);
                 fn_8030BD3C(PTR(p, 0xbec), S32(p, 0x4));
@@ -1089,7 +1089,7 @@ void fn_80292198(char* p) {
         U8(p, 0x400) = U8(p, 0x400) - 1;
       } else {
         U8(p, 0x124d) = 0;
-        if (fn_80251AEC(p, 0x4a) && S32(p, 0xce4) >= 8) {
+        if (Player_RequestState(p, 0x4a) && S32(p, 0xce4) >= 8) {
           fn_803037D4(S32(p, 0x4), 0xd);
         }
       }
@@ -1130,7 +1130,7 @@ void fn_802922EC(char* p) {
     F32(p, 0xc) = F32(p, 0xc) - lbl_80540630;
   } else {
     U8(p, 0x124d) = 0;
-    if (fn_80251AEC(p, 0x29)) {
+    if (Player_RequestState(p, 0x29)) {
       fn_80241454(p, 0);
       if (S32(p, 0x3b4) < 8) {
         VEC(p, 0xcb0) = VEC(p, 0x8);
@@ -1164,7 +1164,7 @@ void fn_802924AC(char* p) {
     if ((S32(p, 0xce4) == S32(p, 0xce0) || (u8)fn_80240670(p) || !(u8)fn_80303750(S32(p, 0x4))) && U8(p, 0x3fc) >= 0x3c) {
         if (U8(p, 0x3fc) >= 0x5c) {
             U8(p, 0x124d) = 0;
-            if ((u8)fn_80251AEC(p, 0x4b)) {
+            if ((u8)Player_RequestState(p, 0x4b)) {
                 if (S32(p, 0xce4) >= 8) {
                     fn_803037D4(S32(p, 0x4), 0xd);
                 }
@@ -1209,7 +1209,7 @@ void fn_802925E4(char* p) {
   } else {
     U8(p, 0x3f9) = 0xb;
     U8(p, 0x124d) = 0;
-    if (fn_80251AEC(p, 0x27)) {
+    if (Player_RequestState(p, 0x27)) {
       SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_80540600);
       SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_80540600);
       if (S32(p, 0x3b4) < 8) {
@@ -1240,13 +1240,13 @@ void fn_80292820(char* p) {
             U8(p, 0x124d) = 0;
             bool r;
             if (fn_8024189C(p) <= 0) {
-                r = fn_80251AEC(p, 0x33);
+                r = Player_RequestState(p, 0x33);
             } else if (U8(p, 0xcf0) == 1) {
-                r = fn_80251AEC(p, 0x3e);
+                r = Player_RequestState(p, 0x3e);
             } else if ((u8)fn_8025F684(p)) {
-                r = fn_80251AEC(p, 0x12);
+                r = Player_RequestState(p, 0x12);
             } else {
-                r = fn_80251AEC(p, 0);
+                r = Player_RequestState(p, 0);
             }
             if (r) {
                 fn_803037D4(S32(p, 0x4), 0xd);
@@ -1334,7 +1334,7 @@ void fn_802929FC(char* player) {
         fn_80241454(player, 0);
     } else if (U8(player, WARP_FRAMES) >= WARP_DEPART_MOVE_FRAME) {
         U8(player, WARP_STATE_LOCKED) = 0;
-        if (fn_80251AEC(player, WARP_STATE_AFTER_DEPARTURE)) {
+        if (Player_RequestState(player, WARP_STATE_AFTER_DEPARTURE)) {
             if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
                 VEC(player, WARP_LAST_TV_POSITION) = VEC(player, WARP_POSITION);
             }
@@ -1402,8 +1402,8 @@ extern "C" void fn_80292ECC(char* player) {
         if (U8(player, WARP_FRAMES) >= WARP_ARRIVE_RESUME_FRAME) {
             F32(player, WARP_POSITION_Z) = lbl_805405B4;
             U8(player, WARP_STATE_LOCKED) = 0;
-            if ((u8)fn_8025F684(player)) fn_80251AEC(player, 0x12);
-            else fn_80251AEC(player, 0);
+            if ((u8)fn_8025F684(player)) Player_RequestState(player, 0x12);
+            else Player_RequestState(player, 0);
             S32(player, 0x3dc) = 2;
             S32(player, 0x3e8) = 2;
             fn_80241454(player, 1);
@@ -1458,7 +1458,7 @@ void fn_80293398(char* p) {
                 VEC(p, 0xcb0) = VEC(p, 0x8);
             }
             U8(p, 0x124d) = 0;
-            if (fn_80251AEC(p, 0x23)) {
+            if (Player_RequestState(p, 0x23)) {
                 fn_80241454(p, 0);
                 S32(p, 0x3b4) = S32(p, 0xce4);
                 VEC(p, 0x8) = VEC(p, 0xcd4);
@@ -1516,13 +1516,13 @@ extern "C" void fn_802935A4(char* self)
 	*(u8*)(self + 0x124d) = 0;
 	bool r;
 	if (fn_8024189C(self) <= 0) {
-		r = fn_80251AEC(self, 0x33);
+		r = Player_RequestState(self, 0x33);
 	} else if (*(u8*)(self + 0xcf0) == 1) {
-		r = fn_80251AEC(self, 0x3e);
+		r = Player_RequestState(self, 0x3e);
 	} else if ((u8)fn_8025F684(self)) {
-		r = fn_80251AEC(self, 0x12);
+		r = Player_RequestState(self, 0x12);
 	} else {
-		r = fn_80251AEC(self, 0);
+		r = Player_RequestState(self, 0);
 	}
 	if (r) {
 		if (*(s32*)(self + 0x3b4) < 8) {
@@ -1569,7 +1569,7 @@ void fn_80293774(char* p) {
             VEC(p, 0xcb0) = VEC(p, 0x8);
         }
         U8(p, 0x124d) = 0;
-        if (fn_80251AEC(p, 0x21)) {
+        if (Player_RequestState(p, 0x21)) {
             S32(p, 0x3b4) = S32(p, 0xce4);
             VEC(p, 0x8) = VEC(p, 0xcd4);
             fn_8030BD3C(PTR(p, 0xbec), S32(p, 0x4));
@@ -1637,13 +1637,13 @@ void fn_80293900(char* p) {
         r = fn_8024189C(p);
       }
       if (r <= 0) {
-        fn_80251AEC(p, 0x33);
+        Player_RequestState(p, 0x33);
       } else if ((u8)fn_8025F684(p)) {
-        if (fn_80251AEC(p, 0x12) && S32(p, 0xcf4) == 9) {
+        if (Player_RequestState(p, 0x12) && S32(p, 0xcf4) == 9) {
           S32(p, 0x464) = 0xb4;
         }
       } else {
-        if (fn_80251AEC(p, 0) && S32(p, 0xcf4) == 9) {
+        if (Player_RequestState(p, 0) && S32(p, 0xcf4) == 9) {
           S32(p, 0x464) = 0xb4;
         }
       }
@@ -1706,7 +1706,7 @@ void Player_UpdateWarpMove(char* player) {
         VEC(player, WARP_LAST_TV_POSITION) = VEC(player, WARP_POSITION);
     }
     U8(player, WARP_STATE_LOCKED) = 0;
-        if (!fn_80251AEC(player, WARP_STATE_MOVE)) {
+        if (!Player_RequestState(player, WARP_STATE_MOVE)) {
             goto animate;
         }
     if ((u8)fn_80241E28(player, S32(player, WARP_DESTINATION_ROOM), (JGeometry::TVec3<f32>*)(player + WARP_DESTINATION_POSITION))) {
@@ -1831,18 +1831,18 @@ extern "C" void fn_80293FE4(char* player) {
     if ((VEC(player, TRANSITION_END_X) - VEC(player, WARP_POSITION)).isZero() || U8(player, WARP_FRAMES) >= 0x50) {
         U8(player, WARP_STATE_LOCKED) = 0;
         if (fn_8024189C(player) <= 0) {
-            fn_80251AEC(player, 0x33);
+            Player_RequestState(player, 0x33);
         } else if (U8(player, 0xceb) == 1) {
             s32 room = S32(player, WARP_ROOM);
             u8* areaData = (u8*)fn_802D6A9C() + 0x10000;
-            if (areaData[room + 0x31df] != 0) fn_80251AEC(player, 0x4b);
-            else fn_80251AEC(player, 0x4a);
+            if (areaData[room + 0x31df] != 0) Player_RequestState(player, 0x4b);
+            else Player_RequestState(player, 0x4a);
         } else if (U8(player, 0xcec) == 1) {
-            fn_80251AEC(player, 0xb);
+            Player_RequestState(player, 0xb);
         } else if ((u8)fn_8025F684(player)) {
-            fn_80251AEC(player, 0x12);
+            Player_RequestState(player, 0x12);
         } else {
-            fn_80251AEC(player, 0);
+            Player_RequestState(player, 0);
         }
     }
     if (S32(player, WARP_KIND) == 0x15 || S32(player, WARP_KIND) == 0x23) {
@@ -1999,7 +1999,7 @@ void fn_802948C0(char* p) {
             VEC(p, 0xcb0) = VEC(p, 0x8);
         }
         U8(p, 0x124d) = 0;
-        if (fn_80251AEC(p, 0x1d)) {
+        if (Player_RequestState(p, 0x1d)) {
             fn_80241454(p, 0);
             S32(p, 0x3b4) = S32(p, 0xce4);
             VEC(p, 0x8) = VEC(p, 0xcd4);
@@ -2198,9 +2198,9 @@ void fn_8029513C(char* p) {
         F32(p, 0x10) = 0.0f;
         U8(p, 0x124d) = 0;
         if (fn_8024189C(p) <= 0) {
-            fn_80251AEC(p, 0x33);
+            Player_RequestState(p, 0x33);
         } else {
-            fn_80251AEC(p, 0);
+            Player_RequestState(p, 0);
         }
     }
 }
@@ -2222,7 +2222,7 @@ void fn_80295268(char* p) {
                 JGeometry::setTVec3f((f32*)(p + 0x8), (f32*)(p + 0xcb0));
             }
             U8(p, 0x124d) = 0;
-            if (fn_80251AEC(p, 0x2f)) {
+            if (Player_RequestState(p, 0x2f)) {
                 fn_80241454(p, 0);
                 S32(p, 0x3b4) = S32(p, 0xce4);
                 JGeometry::setTVec3f((f32*)(p + 0xcd4), (f32*)(p + 0x8));
@@ -2265,9 +2265,9 @@ void fn_802953A0(char* p) {
     U8(p, 0x124d) = 0;
     bool r;
     if (fn_8024189C(p) <= 0) {
-        r = fn_80251AEC(p, 0x33);
+        r = Player_RequestState(p, 0x33);
     } else {
-        r = fn_80251AEC(p, 0);
+        r = Player_RequestState(p, 0);
     }
     if (r) {
         fn_803037D4(S32(p, 0x4), 0xd);
@@ -2286,7 +2286,7 @@ void fn_802954B8(char* p) {
 void fn_802954DC(char* p) {
     if (U8(p, 0x3fc) >= 0x3c) {
         U8(p, 0x124d) = 0;
-        if (fn_80251AEC(p, 0x2d)) {
+        if (Player_RequestState(p, 0x2d)) {
             if (S32(p, 0x3b4) < 8) {
                 JGeometry::setTVec3f((f32*)(p + 0x8), (f32*)(p + 0xcb0));
             }

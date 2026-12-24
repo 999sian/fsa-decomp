@@ -44,7 +44,7 @@ bool Player_IsLinked(char*);
 s32 fn_802486A0(char*);
 void fn_80248FF0(char*);
 void fn_8024F0E8(char*, s32);
-u8 fn_80251AEC(char*, s32);
+u8 Player_RequestState(char*, s32);
 void fn_80258BBC(char*);
 void fn_80259660(char*);
 bool fn_8025EB18(char*);
@@ -287,7 +287,7 @@ extern "C" bool fn_8025EE48(char* p, s32 id) {
         return false;
     if (Player_GetField_0x454(p))
         return false;
-    if (S32(p, 0xd68) < 0 && fn_80251AEC(p, 0x19)) {
+    if (S32(p, 0xd68) < 0 && Player_RequestState(p, 0x19)) {
         S32(p, 0xd68) = id;
         return true;
     }
@@ -388,7 +388,7 @@ search:
         char* self = p;
         s32 state = 0x12;
         if (flag) state = 0x11;
-        if (fn_80251AEC(self, state)) {
+        if (Player_RequestState(self, state)) {
         S32(p, 0xd88) = -1;
         U32(p, 0xd6c) = U32(actor, 0x1a0);
         VEC(p, 0x2f4) = VEC(actor, 0xc);
@@ -670,7 +670,7 @@ extern "C" bool fn_8025FEDC(char* p) {
         attached = false;
     if (!attached)
         return false;
-    fn_80251AEC(p, 0);
+    Player_RequestState(p, 0);
     f32 height = lbl_80540150;
     S32(p, 0xd70) = -1;
     bool ok = true;
@@ -687,7 +687,7 @@ extern "C" bool fn_8025FF70(char* p) {
         carrying = false;
     if (!carrying)
         return false;
-    fn_80251AEC(p, 0);
+    Player_RequestState(p, 0);
     p[0xd64] = 0;
     S32(p, 0xd70) = -1;
     U32(p, 0xd6c) = 'NULL';
@@ -696,7 +696,7 @@ extern "C" bool fn_8025FF70(char* p) {
 
 extern "C" void fn_8026000C(char* p) {
     fn_8025F698(p, 0);
-    fn_80251AEC(p, 0);
+    Player_RequestState(p, 0);
 }
 
 extern "C" bool fn_80260048(char* p, s32 id) {
@@ -724,7 +724,7 @@ extern "C" u8 fn_802600A0(char* p, u32 id) {
         if ((s32)id > S32(p, 4)) {
             fn_80233F78(Player_GetLinkTargetIndex(p));
         }
-    } else if (fn_80251AEC(p, 0x19)) {
+    } else if (Player_RequestState(p, 0x19)) {
         S32(p, 0xd70) = id;
         if (fn_802486A0(p) != 4) {
             for (s32 i = 0; i < 4; i++) {
@@ -771,14 +771,14 @@ extern "C" void fn_8026022C(char* p) {
  if((*(u8*)(p+0x1174))==0 && (*(u8*)(p+0xd64))==0 && (*(s32*)(p+0xd74))==0) {
  if(fn_8022BF68((*(s32*)(p+4)))) {
  if(!fn_802265DC(&b,(*(s32*)(p+0x3b4)),1) && !fn_802684A4(p,&b,(*(s32*)(p+0x3b4))) && !fn_8024B24C(p) &&
- (fn_802265DC(&a,(*(s32*)(p+0x3b4)),1) || fn_80272B4C(p,a))) { fn_80251AEC(p,0x1a); }
+ (fn_802265DC(&a,(*(s32*)(p+0x3b4)),1) || fn_80272B4C(p,a))) { Player_RequestState(p,0x1a); }
  else if(lbl_80540150==fn_80246F28(p)) {
- if(!((u8(*)())fn_8022B1F8)() && fn_80251AEC(p,0x11)) { (*(u8*)(p+0xd64))=1; (*(s32*)(p+0xd68))=-1; (*(u32*)(p+0xd6c))='NULL'; }
- } else if(!((u8(*)())fn_8022B244)() || fn_802416C4(p)==5) {fn_80251AEC(p,0x4f);}
+ if(!((u8(*)())fn_8022B1F8)() && Player_RequestState(p,0x11)) { (*(u8*)(p+0xd64))=1; (*(s32*)(p+0xd68))=-1; (*(u32*)(p+0xd6c))='NULL'; }
+ } else if(!((u8(*)())fn_8022B244)() || fn_802416C4(p)==5) {Player_RequestState(p,0x4f);}
  } else if((*(s32*)(p+0x1240))==0x4f && fn_8022C004((*(s32*)(p+4))) && !fn_8024B24C(p)) {
  if(playerRoomFlag(S32(p, 0x3b4))) {
- if(fn_8025190C(p,1) || fn_802517F8(p,0)) fn_80251AEC(p,0x1a);
- } else if(fn_8025197C(p,1)) fn_80251AEC(p,0x1a);
+ if(fn_8025190C(p,1) || fn_802517F8(p,0)) Player_RequestState(p,0x1a);
+ } else if(fn_8025197C(p,1)) Player_RequestState(p,0x1a);
  }
  }
 }
@@ -861,7 +861,7 @@ extern "C" u8 fn_802604CC(char* p) {
                 (U8(lbl_8053AAF8, 0x7e) && fn_8022CAF8(i) == 4) ||
                 (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8)) {
                 if (!fn_80236B50(i) && !fn_80251BFC(p, 0x19)) continue;
-                if (!fn_80251AEC(p, 0x11)) continue;
+                if (!Player_RequestState(p, 0x11)) continue;
                 if (fn_80236B50(i)) fn_80231230(i, S32(p, 4));
                 else fn_802312CC(i, S32(p, 4));
                 VEC(p, 0x2f4) = base;
@@ -873,7 +873,7 @@ extern "C" u8 fn_802604CC(char* p) {
                 return 1;
             } else {
                 if (fn_80236B50(i)) {
-                    if (fn_80251AEC(p, 0x11)) {
+                    if (Player_RequestState(p, 0x11)) {
                         fn_80231230(i, S32(p, 4));
                         VEC(p, 0x2f4) = base;
                         U8(p, 0xd64) = 1;
@@ -970,7 +970,7 @@ extern "C" u8 fn_80260C08(char* p) {
             act = Actor_CreateByID(GetActorPool(), 0x47524153, S32(p, 0x3b4), &v, r30, -1, S32(p, 0x4));
         }
         r30 = (s32)ActorPool_GetByHandle(GetActorPool(), act);
-        if (r30 && fn_80251AEC(p, 0x11)) {
+        if (r30 && Player_RequestState(p, 0x11)) {
             S32(p, 0xd6c) = 0x47524153;
             VEC(p, 0x2f4) = v;
             U8(p, 0xd64) = 1;
@@ -982,7 +982,7 @@ extern "C" u8 fn_80260C08(char* p) {
     case 5: {
         r30 = Actor_CreateByID(GetActorPool(), 0x53544f4e, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
         r29 = (u32)ActorPool_GetByHandle(GetActorPool(), r30);
-        if (r29 && fn_80251AEC(p, 0x11)) {
+        if (r29 && Player_RequestState(p, 0x11)) {
             S32(p, 0xd6c) = 0x53544f4e;
             VEC(p, 0x2f4) = v;
             U8(p, 0xd64) = 1;
@@ -995,7 +995,7 @@ extern "C" u8 fn_80260C08(char* p) {
         r29 = S32(p, 0x4);
         r29 = Actor_CreateByID(GetActorPool(), 0x5353544e, S32(p, 0x3b4), &v, r29 << 4, -1, r29);
         r30 = (s32)ActorPool_GetByHandle(GetActorPool(), r29);
-        if (r30 && fn_80251AEC(p, 0x11)) {
+        if (r30 && Player_RequestState(p, 0x11)) {
             S32(p, 0xd6c) = 0x5353544e;
             VEC(p, 0x2f4) = v;
             U8(p, 0xd64) = 1;
@@ -1007,7 +1007,7 @@ extern "C" u8 fn_80260C08(char* p) {
     case 7: {
         r29 = Actor_CreateByID(GetActorPool(), 0x424f5244, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
         r30 = (s32)ActorPool_GetByHandle(GetActorPool(), r29);
-        if (r30 && fn_80251AEC(p, 0x11)) {
+        if (r30 && Player_RequestState(p, 0x11)) {
             S32(p, 0xd6c) = 0x424f5244;
             VEC(p, 0x2f4) = v;
             U8(p, 0xd64) = 1;
@@ -1019,7 +1019,7 @@ extern "C" u8 fn_80260C08(char* p) {
     case 8: {
         r29 = Actor_CreateByID(GetActorPool(), 0x524f434b, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
         r30 = (s32)ActorPool_GetByHandle(GetActorPool(), r29);
-        if (r30 && fn_80251AEC(p, 0x11)) {
+        if (r30 && Player_RequestState(p, 0x11)) {
             S32(p, 0xd6c) = 0x524f434b;
             VEC(p, 0x2f4) = v;
             U8(p, 0xd64) = 1;
@@ -1033,7 +1033,7 @@ extern "C" u8 fn_80260C08(char* p) {
         r29 = S32(p, 0x4);
         r29 = Actor_CreateByID(GetActorPool(), 0x5353544e, S32(p, 0x3b4), &v, (r29 << 4) + 1, -1, r29);
         r30 = (s32)ActorPool_GetByHandle(GetActorPool(), r29);
-        if (r30 && fn_80251AEC(p, 0x11)) {
+        if (r30 && Player_RequestState(p, 0x11)) {
             S32(p, 0xd6c) = 0x524f434b;
             VEC(p, 0x2f4) = v;
             U8(p, 0xd64) = 1;
@@ -1046,7 +1046,7 @@ extern "C" u8 fn_80260C08(char* p) {
     case 39: {
         r29 = Actor_CreateByID(GetActorPool(), 0x59415349, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
         r30 = (s32)ActorPool_GetByHandle(GetActorPool(), r29);
-        if (r30 && fn_80251AEC(p, 0x11)) {
+        if (r30 && Player_RequestState(p, 0x11)) {
             S32(p, 0xd6c) = 0x59415349;
             VEC(p, 0x2f4) = v;
             U8(p, 0xd64) = 1;
@@ -1077,7 +1077,7 @@ extern "C" u8 fn_80260C08(char* p) {
             k29 = r30 - 0x1d;
         r29 = Actor_CreateByID(GetActorPool(), 0x5455424f, S32(p, 0x3b4), &v, (k28 << 7) | k29, -1, S32(p, 0x4));
         r30 = (s32)ActorPool_GetByHandle(GetActorPool(), r29);
-        if (r30 && fn_80251AEC(p, 0x11)) {
+        if (r30 && Player_RequestState(p, 0x11)) {
             S32(p, 0xd6c) = 0x5455424f;
             VEC(p, 0x2f4) = v;
             U8(p, 0xd64) = 1;
@@ -1423,12 +1423,12 @@ extern "C" void fn_80261750(Actor* this_) {
                 F32(p, 0xd80) = lbl_80540150;
                 F32(p, 0x10) = lbl_80540150;
                 if (U8(lbl_8053AAF8, 0x7e) != 0 && !(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) {
-                    fn_80251AEC(p, 1);
+                    Player_RequestState(p, 1);
                 } else {
-                    fn_80251AEC(p, 0);
+                    Player_RequestState(p, 0);
                 }
             }
-        } else if (fn_802466B4(p) && fn_80251AEC(p, 7)) {
+        } else if (fn_802466B4(p) && Player_RequestState(p, 7)) {
             VEC(p, 0x344).set(VEC(p, 0xd78));
             VEC(p, 0x368).set(F32(p, 0xd78), F32(p, 0xd7c), lbl_80540150);
             F32(p, 0xd78) = lbl_80540150;
@@ -1610,7 +1610,7 @@ f32 savedZ = F32(p,0x34c);
  }
  if(U8(p,0x3fa)>=2 && F32(p,0x10)<=lbl_80540150) {
      F32(p,0x10)=lbl_80540150;
-     if(U8(p,0xd64)==1) fn_80251AEC(p,0x12); else fn_80251AEC(p,0);
+     if(U8(p,0xd64)==1) Player_RequestState(p,0x12); else Player_RequestState(p,0);
  }
  if(U8(p,0x3fa)>=8) {
      s32 room=S32(p,0x3b4);
@@ -1620,7 +1620,7 @@ f32 savedZ = F32(p,0x34c);
          fn_8024B298(p,2,&pos);
          pos.y+=lbl_80540180;
          if(fn_8022461C(&pos,S32(p,0x3b4))!=2) {
-             if(U8(p,0xd64)==1) fn_80251AEC(p,0x12); else fn_80251AEC(p,0);
+             if(U8(p,0xd64)==1) Player_RequestState(p,0x12); else Player_RequestState(p,0);
          }
      }
  }
@@ -1724,7 +1724,7 @@ extern "C" void fn_80262BAC(char* player) {
             F32(player, 0x10) += F32(player, 0x34c);
             if (F32(player, 0x10) <= lbl_80540150) {
                 F32(player, 0x10) = lbl_80540150;
-                if (fn_80251AEC(player, 0x12)) U8(player, 0xce8) = 0;
+                if (Player_RequestState(player, 0x12)) U8(player, 0xce8) = 0;
             }
         }
         F32(player, 0x2f4) = lbl_80540150;
@@ -1750,7 +1750,7 @@ extern "C" void fn_80262BAC(char* player) {
         } else {
             F32(player, 0x10) = lbl_80540150;
             U8(player, 0x124d) = 0;
-            fn_80251AEC(player, 0x12);
+            Player_RequestState(player, 0x12);
         }
     }
     bool positionUnchanged = carriedPositionUnchanged(player);
@@ -1865,7 +1865,7 @@ extern "C" void fn_802632A8(char* p) {
         else U8(p, 0x3fd) = 3;
     } else {
         U8(p, 0x3fc) = 12;
-        if (fn_80251AEC(p, 0)) {
+        if (Player_RequestState(p, 0)) {
             if (isCarriedByPlayer(p)) {
                 U8(p, 0x3fd) = 4;
             } else {
@@ -1924,7 +1924,7 @@ extern "C" void fn_802635D8(char* p) {
         p[0x3fd] = 4;
     } else {
         p[0x3fd] = 2;
-        fn_80251AEC(p, 0);
+        Player_RequestState(p, 0);
     }
     const JGeometry::TVec3<f32>& pos = lbl_8046B490[S32(p, 0x3dc) * 5 + U8(p, 0x3fd)];
     f32 x;
@@ -1978,7 +1978,7 @@ extern "C" void fn_80263860(char* p) {
         p[0x3fd] = 4;
     } else {
         p[0x3fd] = 2;
-        fn_80251AEC(p, 0x12);
+        Player_RequestState(p, 0x12);
     }
     const volatile JGeometry::TVec3<f32>& pos = lbl_8046B310[S32(p, 0x3dc) * 5 + U8(p, 0x3fd)];
     f32 x = pos.x;
@@ -2080,18 +2080,18 @@ extern "C" void fn_80263C64(char* p) {
                 if ((isCarriedByPlayer(p) && !fn_80236B50(S32(p, 0xd70))) ||
                     (U8(p, 0xd64) == 1 ? U32(p, 0xd6c) : (u32)'NULL') == 'HBMB' ||
                     (U8(p, 0xd64) == 1 ? U32(p, 0xd6c) : (u32)'NULL') == 'KEY0') {
-                    fn_80251AEC(p, 0x18);
+                    Player_RequestState(p, 0x18);
                 } else {
 play16:
-                    fn_80251AEC(p, 0x16);
+                    Player_RequestState(p, 0x16);
                 }
             }
         }
     } else if (fn_8022C0A0(S32(p, 4))) {
-        fn_80251AEC(p, 0x16);
+        Player_RequestState(p, 0x16);
     } else if (fn_802466B4(p)) {
         if (!actor || S32(actor, 0x1a4) < 2)
-            fn_80251AEC(p, 0x15);
+            Player_RequestState(p, 0x15);
     }
     if (isCarriedByPlayer(p)) {
         if (fn_8023EA28(S32(p, 0xd70))) {
@@ -2099,7 +2099,7 @@ play16:
             fn_8027EB04(p);
             updateCarrySnap(p);
         } else {
-            fn_80251AEC(p, 0);
+            Player_RequestState(p, 0);
             S32(p, 0xd70) = -1;
         }
     } else if (actor) {
@@ -2112,7 +2112,7 @@ play16:
             updateCarrySnap(p);
         }
     } else {
-        fn_80251AEC(p, 0);
+        Player_RequestState(p, 0);
         U8(p, 0xd64) = 0;
         S32(p, 0xd68) = -1;
         U32(p, 0xd6c) = 'NULL';
@@ -2144,20 +2144,20 @@ extern "C" void fn_8026441C(char* p) {
         } else {
             U8(p, 0x3fd) = 3;
             iVar6 = 2;
-            fn_80251AEC(p, 0x12);
+            Player_RequestState(p, 0x12);
         }
     } else if (S32(p, 0xd68) < 0) {
         iVar6=0;
         if (U8(p, 0x3fc) >= 0x16) {
             U8(p, 0x3fd) = 1;
-            fn_80251AEC(p, 0);
+            Player_RequestState(p, 0);
         } else if (U8(p, 0x3fc) <= 8) {
             U8(p, 0x3fd) = 0;
         } else {
             U8(p, 0x3fd) = 1;
         }
     } else if (actor == 0) {
-        fn_80251AEC(p, 0);
+        Player_RequestState(p, 0);
         U8(p, 0xd64) = 0;
         U32(p, 0xd6c) = 0x4e554c4c;
         S32(p, 0xd68) = -1;
@@ -2192,7 +2192,7 @@ extern "C" void fn_8026441C(char* p) {
         } else {
             U8(p, 0x3fd) = 3;
             iVar6 = 2;
-            fn_80251AEC(p, 0x12);
+            Player_RequestState(p, 0x12);
         }
     } else {
         if (U8(p, 0x3fc) < 8) {
@@ -2207,7 +2207,7 @@ extern "C" void fn_8026441C(char* p) {
         } else {
             U8(p, 0x3fd) = 3;
             iVar6 = 2;
-            fn_80251AEC(p, 0x12);
+            Player_RequestState(p, 0x12);
         }
     }
     if (iVar6 >= 0) {
@@ -2239,7 +2239,7 @@ extern "C" void fn_802636D4(char* p) {
         U8(p, 0x3fd) = 1;
     } else {
         U8(p, 0x3fd) = 2;
-        if (fn_80251AEC(p, 0x17)) {
+        if (Player_RequestState(p, 0x17)) {
             u8 carrying;
             if ((u8)(U8(p, 0xd64) == 1) == 1 && S32(p, 0xd70) >= 0 && S32(p, 0xd70) < 4)
                 carrying = true;
@@ -2283,7 +2283,7 @@ extern "C" void fn_802636D4(char* p) {
     } else {
         U8(p, 0x3fd) = 2;
         u8 carrying;
-        if (fn_80251AEC(p, 0x17)) {
+        if (Player_RequestState(p, 0x17)) {
             if (U8(p, 0xd64) == 1 && S32(p, 0xd70) >= 0 && S32(p, 0xd70) < 4)
                 carrying = true;
             else
