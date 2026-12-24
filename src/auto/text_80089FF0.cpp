@@ -265,7 +265,7 @@ struct FSAPad {
 };
 extern "C" s64 lbl_804993B0[4];
 extern "C" void fn_8008CF54(FSAPad* this_, s32 index);
-extern "C" void fn_8008D4CC(FSAPad* this_, s64 elapsed);
+extern "C" void JUTGamePad_checkResetCallback(FSAPad* this_, s64 elapsed);
 extern "C" void dtor_8008D028(FSAPad* this_, s16 freeFlag);
 extern "C" u32 fn_8008D15C(void);
 extern "C" BOOL fn_8008B8B4(JUTException* this_, u32* param_1, u32* param_2);
@@ -784,10 +784,10 @@ extern "C" BOOL fn_8008B8B4(JUTException* exception, u32* trigger, u32* held)
         s64 heldTicks1 = lbl_804993B0[1] != 0 ? OSGetTime() - lbl_804993B0[1] : 0;
         s64 heldTicks2 = lbl_804993B0[2] != 0 ? OSGetTime() - lbl_804993B0[2] : 0;
         s64 heldTicks3 = lbl_804993B0[3] != 0 ? OSGetTime() - lbl_804993B0[3] : 0;
-        fn_8008D4CC(&pad0, heldTicks0);
-        fn_8008D4CC(&pad1, heldTicks1);
-        fn_8008D4CC(&pad2, heldTicks2);
-        fn_8008D4CC(&pad3, heldTicks3);
+        JUTGamePad_checkResetCallback(&pad0, heldTicks0);
+        JUTGamePad_checkResetCallback(&pad1, heldTicks1);
+        JUTGamePad_checkResetCallback(&pad2, heldTicks2);
+        JUTGamePad_checkResetCallback(&pad3, heldTicks3);
 
         if (trigger != nullptr) {
             *trigger = pad0._1c | pad1._1c | pad2._1c | pad3._1c;
@@ -811,7 +811,7 @@ extern "C" BOOL fn_8008B8B4(JUTException* exception, u32* trigger, u32* held)
         s64 resetStart0 = resetHeld ? (resetStartTimes[0] != 0 ? resetStartTimes[0] : OSGetTime()) : 0;
         resetStartTimes[0] = resetStart0;
         s64 heldTicks0 = resetStartTimes[0] != 0 ? OSGetTime() - resetStartTimes[0] : 0;
-        fn_8008D4CC(&pad, heldTicks0);
+        JUTGamePad_checkResetCallback(&pad, heldTicks0);
         fn_8008D15C();
         if (trigger != nullptr) {
             *trigger = pad._1c;

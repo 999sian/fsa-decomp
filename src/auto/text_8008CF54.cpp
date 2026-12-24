@@ -256,7 +256,7 @@ static inline s8 getPadError(PADStatus* status, int port) {
     return status->err;
 }
 
-extern "C" void fn_8008D4CC(int param_1, int param_2, s64 param_3)
+extern "C" void JUTGamePad_checkResetCallback(int param_1, int param_2, s64 param_3)
 {
     if (param_3 >= *(s64*)&lbl_8053A948) {
         lbl_8053A951 = 1;
@@ -283,7 +283,7 @@ extern "C" void JUTGamePad_update(void* this_) {
         } else if (lbl_8053A951 == 0) {
             if (p->mButtonReset.mReset == true) {
                 s64 held = OSGetTime() - p->mResetTime;
-                fn_8008D4CC((int)p, 0, held);
+                JUTGamePad_checkResetCallback((int)p, 0, held);
             } else {
                 p->mButtonReset.mReset = true;
                 p->mResetTime = OSGetTime();
