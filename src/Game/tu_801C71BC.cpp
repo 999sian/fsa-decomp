@@ -1004,7 +1004,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
-extern "C" void fn_801C9420(char* this_, f32* v);
+extern "C" void Tender_FindSidestep(char* this_, f32* v);
 #pragma opt_lifetimes off
 extern "C" void fn_801C9234(char *this_, f32 *out)
 {
@@ -1037,14 +1037,14 @@ extern "C" void fn_801C9234(char *this_, f32 *out)
     v[0] = a90x;
     v[1] = a90y;
   }
-  fn_801C9420(this_, v);
+  Tender_FindSidestep(this_, v);
   f32 ox = (*((f32 *) (this_ + 0xc))) + v[0];
   f32 oy = (*((f32 *) (this_ + 0x10))) + v[1];
   out[0] = ox;
   out[1] = oy;
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_801C9420(char* this_, f32* v) {
+extern "C" void Tender_FindSidestep(char* this_, f32* v) {
     JGeometry::TVec2<f32> cur;
     JGeometry::TVec2<f32> next;
     JGeometry::TVec2<f32> prev;
