@@ -153,7 +153,7 @@ extern "C" s32 fn_803908D0(Tu80390818* t) {
     }
     return 1;
 }
-#pragma opt_strength_reduction reset
+#pragma opt_lifetimes reset
 extern "C" void fn_80390B64(Tu80390818* t) {
     if (t->m24 == 5) {
         Tu80390818_Sub* p = t->m4C;
