@@ -287,15 +287,6 @@ static inline void gnefSetLink(s32 index, u8 flag) {
         if (actor && actor->mName == 'SLR4') fn_802EEA24(flag);
     }
 }
-static inline void gnefSetLinks(GnefSelf* self, u8 flag) {
-    gnefSetLink(self->m260, flag);
-    gnefSetLink(self->m264, flag);
-}
-static inline void gnefResetPlayers() {
-    for (s32 i = 0; i < 4; i++) {
-        fn_8022CA6C(i, 5, 0);
-    }
-}
 static inline s32 gnefSpawn(GnefSelf* self, void* pos, u16 effect, s32 frames) {
     return SpawnParticleEffect(self->m04, pos, effect, 0, frames, 0, 0, 1, lbl_80541418);
 }
