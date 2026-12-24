@@ -265,7 +265,7 @@ static inline void checkLinkedObj(Tu2A6A4CActor* p, u8* obj) {
 /* While waiting (state 1): read the map tile under the actor. If it's a tile this actor
  * reacts to, go to state 2 and sync with any linked 'SWT4'/'LOSW' switch in the same area,
  * or with its own room switch; once the switch is already set, the actor removes itself. */
-extern "C" void fn_802A75F4(Tu2A6A4CActor* self) {
+extern "C" void TileSwitch_ResolveTile(Tu2A6A4CActor* self) {
     if (self->field_230 != 1) {
         return;
     }
