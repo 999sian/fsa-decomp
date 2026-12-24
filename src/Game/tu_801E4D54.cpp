@@ -307,7 +307,37 @@ extern "C" f32 lbl_8053F594;
 extern "C" f32 lbl_8053F598;
 extern "C" s32 fn_801D05F8(u8* this_, u8* pos, f32 range);
 extern "C" s16 fn_801D0280(const u8* this_, s32 idx = -1);
-extern "C" f32 sincosTable___5JMath[];
+
+// Throws the caught bomb `actorId` out: along dir, or when it's lifted, at the nearest player.
+static inline void throwBomb(Bogf* bogf, s32 actorId, const f32* dir, u8 lifted) {
+    JGeometry::TVec2<f32> v;
+    for (int i = 0; i < 16; i++) {
+        if (bogf->mBombs[i].mCaught == 0 || bogf->mBombs[i].mActorId != actorId) {
+            continue;
+        }
+        if (lifted == 0) {
+            v.set(dir[0], dir[1]);
+            v.normalize();
+            v.scale(lbl_8053F58C);
+            bogf->mBombs[i].mVelocity.set(v.x, v.y, lbl_8053F590);
+            bogf->mBombs[i].mThrown = 1;
+            return;
+        } else {
+            s32 player = fn_801D05F8((u8*)bogf, (u8*)&bogf->mPos, lbl_8053F594);
+            if (player >= 0 && bogf->mPlayers[player].mCaught == 0) {
+                u16 angle = fn_801D0280((u8*)bogf, player);
+                v.set(JMath::sincosTable_.mTable[angle >> 5].first, JMath::sincosTable_.mTable[angle >> 5].second);
+            } else {
+                v.set(dir[0], dir[1]);
+                v.normalize();
+            }
+            v.scale(lbl_8053F598);
+            bogf->mBombs[i].mVelocity.set(v.x, v.y, lbl_8053F588);
+            bogf->mBombs[i].mThrown = 1;
+            return;
+        }
+    }
+}
 extern "C" void fn_801E5BA8(u8* this_, u8* actor, BombThrowDir* dir, u8 flag) {
     JGeometry::TVec2<f32> v;
     s32 id = *(s32*)(actor + 0x198);
