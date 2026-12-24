@@ -1094,7 +1094,7 @@ extern "C" u8 fn_8022F64C(s32);
 extern "C" void fn_802F53F4(u8*,s32,u8*);
 extern "C" u16 fn_8037F0CC(s32);
 extern "C" void fn_80303CE4(s32);
-extern "C" void fn_80307B58(s32,s32,u8);
+extern "C" void GbaLink_ReceiveChunk(s32,s32,u8);
 extern "C" u8 fn_80309A38(void*,s32);
 extern "C" u8* fn_80403328(const char*);
 static inline void tu80301_fadeStep(s32 i,s32 owner,bool advance) {
@@ -1289,7 +1289,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     tu80301_fillPacket(i);
                     tu80301_checksum(i);
                 } else {
-                    fn_80307B58(param_1, i, 0);
+                    GbaLink_ReceiveChunk(param_1, i, 0);
                 }
             } else {
                 if (fn_8037F1E4(i) == 3 && tu80301_isPlayerOn(i)) {
@@ -1297,7 +1297,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     lbl_8053AD24[i] = 0;
                     lbl_8053AD28[i] = 0;
                     lbl_8053AD0C[i] = 0;
-                    fn_80307B58(param_1, i, 1);
+                    GbaLink_ReceiveChunk(param_1, i, 1);
                     lbl_8053AD04[i] = 0;
                 }
             }
@@ -1890,7 +1890,7 @@ extern "C" void fn_803085A4(s32, s32);
 #pragma opt_common_subs off
 #pragma opt_strength_reduction on
 #pragma opt_lifetimes on
-extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
+extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     if (flag) {
         u8* rec = lbl_80506DE8 + player * 0x68;
         ((Packet_80301CD0*)rec)->code = 10;
