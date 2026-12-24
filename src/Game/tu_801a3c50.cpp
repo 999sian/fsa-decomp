@@ -320,7 +320,7 @@ extern "C" s32 fn_8023B22C(s32);
 extern "C" u8 fn_801EAC20(void*, s32);
 extern "C" s32 IsPlayerLinked(void*);
 extern "C" s32 GetPlayerLinkTargetIndex(void*);
-#pragma opt_propagation off
+#pragma opt_propagation on
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
 extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
