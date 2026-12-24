@@ -531,7 +531,6 @@ extern "C" void fn_80227F50(void* this_) {
 done:
     return;
 }
-#pragma peephole reset
 extern "C" void* fn_80228AEC(void* this_, s16 freeFlag) {
     if (this_) {
         *(void**)this_ = lbl_804A6DC8;
