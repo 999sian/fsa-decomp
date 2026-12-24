@@ -1263,31 +1263,24 @@ extern "C" BOOL fn_8014D6DC(u8* this_) {
 }
 
 extern "C" void fn_8014D868(u8* this_, f32* pos) {
-    struct L {
-        static inline void spawn(u8* p, f32* pos2) {
-            f32 dx = *(f32*)(p + 0xc) - pos2[0];
-            f32 dz = *(f32*)(p + 0x10) - pos2[1];
-            if (dolsqrtfull(dx * dx + dz * dz) < 24.0f) {
-                f32* q = (f32*)(p + 0x238);
-                u32 type = (*(u32*)(p + 0x90) >> 24) & 7;
-                u32 id = type + 7;
-                if (type == 0) {
-                    id = type;
-                }
-                Actor_CreateByID(GetActorPool(), 0x48424d42, id, q, 0xc, -1, -1);
-            }
-        }
-    };
-    s32 list[1024];
+    u8* list[1024];
+    f32* q;
     s32 count;
-    s32* entry;
+    f32* pos2 = pos;
+    u8** entry;
     s32 i;
     count = fn_801F7818(GetActorPool(), 0x57415250, *(u32*)(this_ + 4), list, -1);
     entry = list;
     for (i = 0; i < count; i++) {
-        u8* p = (u8*)*entry;
-        if (p != 0 && p != 0) {
-            L::spawn(p, pos);
+        if (*entry != 0 && *entry != 0) {
+            u8* p = *entry;
+            f32 dx = *(f32*)(p + 0xc) - pos2[0];
+            f32 dz = *(f32*)(p + 0x10) - pos2[1];
+            if (dolsqrtfull(dx * dx + dz * dz) < 24.0f) {
+                q = (f32*)(p + 0x238);
+                u32 type = (*(u32*)(p + 0x90) >> 24) & 7;
+                Actor_CreateByID(GetActorPool(), 0x48424d42, type == 0 ? type : type + 7, q, 0xc, -1, -1);
+            }
         }
         entry++;
     }
