@@ -1306,9 +1306,6 @@ extern "C" u8 fn_80236E3C(s32);
 extern "C" u32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" void fn_8041D18C(u8* self, s32 index) {
-    const u64* base = lbl_8048D320;
-    const u64* names = base + 0x137;
-    const u64* keys = base + 0x13b;
     s32 sel = -1;
     u8* pane;
     if (lbl_8053AAF8[0x7e] == 0) {
@@ -1328,20 +1325,20 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
             pane[0xb0] = 0;
         }
         if (fn_80236D14(index)) {
-            if (((u8*)(*(J2DScreen**)(self + 4))->search(base[0x73]))[0xb0] == 0) {
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search(base[0x73]);
+            if (((u8*)(*(J2DScreen**)(self + 4))->search(hudBracketTags8041[0]))[0xb0] == 0) {
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudBracketTags8041[0]);
                 pane[0xb0] = 1;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((base + 0x73)[1]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudBracketTags8041[1]);
                 pane[0xb0] = 1;
             }
-        } else if (((u8*)(*(J2DScreen**)(self + 4))->search(base[0x73]))[0xb0] == 1) {
-            pane = (u8*)(*(J2DScreen**)(self + 4))->search(base[0x73]);
+        } else if (((u8*)(*(J2DScreen**)(self + 4))->search(hudBracketTags8041[0]))[0xb0] == 1) {
+            pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudBracketTags8041[0]);
             pane[0xb0] = 0;
-            pane = (u8*)(*(J2DScreen**)(self + 4))->search((base + 0x73)[1]);
+            pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudBracketTags8041[1]);
             pane[0xb0] = 0;
         }
         if (fn_80236E3C(index)) {
-            const u64* t = base + 0x73;
+            const u64* t = hudBracketTags8041;
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[2]))[0xb0] == 0) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[2]);
                 pane[0xb0] = 1;
@@ -1349,7 +1346,7 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
                 pane[0xb0] = 1;
             }
         } else {
-            const u64* t = base + 0x73;
+            const u64* t = hudBracketTags8041;
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[2]))[0xb0] == 1) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[2]);
                 pane[0xb0] = 0;
@@ -1364,46 +1361,46 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
             fn_8022EA0C(index);
             if (fn_8023BE0C() != 0 && (lbl_8053AED0[0x255] & mask) == 0) {
                 self[0x28d] |= mask;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search(names[index]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudNoi02Tags8041[index]);
                 pane[0xb0] = 1;
             }
         } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(index), 0x100) == 0 ||
                    (lbl_8053AED0[0x255] & mask) != 0 || fn_80230188(index) != 0) {
             self[0x28d] &= ~mask;
-            pane = (u8*)(*(J2DScreen**)(self + 4))->search(names[index]);
+            pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudNoi02Tags8041[index]);
             pane[0xb0] = 0;
         }
         if (fn_80236D14(index)) {
-            const u64* t = keys + index * 4;
+            const u64* t = hudRowTags8041[index];
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 0) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[0]);
                 pane[0xb0] = 1;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((keys + index * 4)[1]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudRowTags8041[index][1]);
                 pane[0xb0] = 1;
             }
         } else {
-            const u64* t = keys + index * 4;
+            const u64* t = hudRowTags8041[index];
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 1) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[0]);
                 pane[0xb0] = 0;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((keys + index * 4)[1]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudRowTags8041[index][1]);
                 pane[0xb0] = 0;
             }
         }
         if (fn_80236E3C(index)) {
-            const u64* t = keys + index * 4 + 2;
+            const u64* t = &hudRowTags8041[index][2];
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 0) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[0]);
                 pane[0xb0] = 1;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((keys + index * 4)[3]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudRowTags8041[index][3]);
                 pane[0xb0] = 1;
             }
         } else {
-            const u64* t = keys + index * 4 + 2;
+            const u64* t = &hudRowTags8041[index][2];
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 1) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[0]);
                 pane[0xb0] = 0;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((keys + index * 4)[3]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search(hudRowTags8041[index][3]);
                 pane[0xb0] = 0;
             }
         }
@@ -1428,10 +1425,10 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
         return;
     }
     *cur = sel;
-    const u64* a0 = base + 0x49;
-    const u64* b0 = base + 0x55;
-    const u64* a1 = base + 0xa7 + index * 12;
-    const u64* b1 = base + 0xd7 + index * 12;
+    const u64* a0 = hudMainIconTagsA8041;
+    const u64* b0 = hudMainIconTagsB8041;
+    const u64* a1 = hudIconTagsA8041[index];
+    const u64* b1 = hudIconTagsB8041[index];
     const u64* pa0 = a0;
     const u64* pb0 = b0;
     const u64* pa1 = a1;
@@ -1485,13 +1482,13 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
             a0++;
         }
         if (fn_8023725C(index) == 2) {
-            const u64* t = base + 0x64;
+            const u64* t = hudMainLeafTags8041;
             for (s32 j = 0; j < 3; j++) {
                 ((u8*)(*(J2DScreen**)(self + 4))->search(*t))[0xb0] = 1;
                 t++;
             }
         } else {
-            const u64* t = base + 0x64;
+            const u64* t = hudMainLeafTags8041;
             for (s32 j = 0; j < 3; j++) {
                 ((u8*)(*(J2DScreen**)(self + 4))->search(*t))[0xb0] = 0;
                 t++;
@@ -1514,13 +1511,13 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
             a1++;
         }
         if (fn_8023725C(index) == 2) {
-            const u64* t = base + 0x113 + index * 3;
+            const u64* t = hudLeafTags8041[index];
             for (s32 j = 0; j < 3; j++) {
                 ((u8*)(*(J2DScreen**)(self + 4))->search(*t))[0xb0] = 1;
                 t++;
             }
         } else {
-            const u64* t = base + 0x113 + index * 3;
+            const u64* t = hudLeafTags8041[index];
             for (s32 j = 0; j < 3; j++) {
                 ((u8*)(*(J2DScreen**)(self + 4))->search(*t))[0xb0] = 0;
                 t++;
@@ -1529,6 +1526,7 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
     }
 }
 
+#pragma opt_lifetimes off
 #pragma dont_inline reset
 extern "C" void fn_8041DD24(void* this_) {
     s32 cnt;
