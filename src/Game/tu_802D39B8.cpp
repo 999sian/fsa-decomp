@@ -2186,20 +2186,24 @@ static inline void clearRoomState(int y, int x) {
         roomArrays()->values9968[y][x][i] = 0;
     }
 }
+// Forgets everything that happened in one row of rooms.
+static inline void clearRoomRow(int y) {
+    int x;
+    for (x = 0; x < 10; x++) {
+        clearRoomState(y, x);
+    }
+}
 #pragma opt_common_subs off
 extern "C" void fn_802D9CD8(char* p) {
-    int i;
-    int j;
-    int k;
     fn_802D3D48(p);
-    for (i = 0; i < 10; i++) {
-        for (j = 0; j < 10; j++) {
-            for (k = 0; k < 32; k++) {
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 32; k++) {
                 setRoomFlag3548(i, j, k, 0);
                 setRoomFlag6768(i, j, k, 0);
             }
-            for (k = 0; k < 256; k++) {
-                roomArrays()->values9968[i][j][k] = 0;
+            for (int m = 0; m < 256; m++) {
+                roomArrays()->values9968[i][j][m] = 0;
             }
         }
     }
