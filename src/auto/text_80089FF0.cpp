@@ -16,7 +16,7 @@ extern "C" char lbl_8045E934[];
 typedef u8 NewLineFlag;
 typedef u32* MapOut;
 typedef char* MapLine;
-extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, MapOut param_4, MapOut param_5, MapLine param_6, u32 param_7, u32 param_8, NewLineFlag param_9);
+extern "C" BOOL JUTException_queryMapAddress(char* param_1, u32 param_2, s32 param_3, MapOut param_4, MapOut param_5, MapLine param_6, u32 param_7, u32 param_8, NewLineFlag param_9);
 extern JSUPtrList lbl_8052E894;
 extern "C" u8 lbl_804BA1D0[];
 extern "C" void fn_8008A220(u16 param_1, OSContext* param_2, u32 param_3, u32 param_4);
@@ -140,9 +140,9 @@ static inline bool showExceptionAddress(u32 addr, char* const base = lbl_8045E87
         if (lbl_8052E894.getFirstLink()) {
             BOOL result;
             if (mapped == true)
-                result = fn_8008C528(name, sectionOffset, sectionIndex, (MapOut)&outA, (MapOut)&outB, (MapLine)buf, 0x100, 1, flag);
+                result = JUTException_queryMapAddress(name, sectionOffset, sectionIndex, (MapOut)&outA, (MapOut)&outB, (MapLine)buf, 0x100, 1, flag);
             else
-                result = fn_8008C528(0, addr, -1, (MapOut)&outA, (MapOut)&outB, (MapLine)buf, 0x100, 1, flag);
+                result = JUTException_queryMapAddress(0, addr, -1, (MapOut)&outA, (MapOut)&outB, (MapLine)buf, 0x100, 1, flag);
             if ((u8)result == 1) return true;
         }
         ok = false;
@@ -597,9 +597,9 @@ extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, NewLineFlag param_
     if (lbl_8052E894.getFirstLink() != nullptr) {
         u32 ret;
         if (found == true) {
-            ret = fn_8008C528(buf, offset, index, (MapOut)&x14, (MapOut)&x10, (MapLine)work, 0x100, 1, param_2);
+            ret = JUTException_queryMapAddress(buf, offset, index, (MapOut)&x14, (MapOut)&x10, (MapLine)work, 0x100, 1, param_2);
         } else {
-            ret = fn_8008C528(nullptr, param_1, -1, (MapOut)&x14, (MapOut)&x10, (MapLine)work, 0x100, 1, param_2);
+            ret = JUTException_queryMapAddress(nullptr, param_1, -1, (MapOut)&x14, (MapOut)&x10, (MapLine)work, 0x100, 1, param_2);
         }
         if ((u8)ret == true) {
             return 1;
@@ -644,9 +644,9 @@ static inline bool showMapInfo2(u32 addr, char* const base)
     if (lbl_8052E894.getFirstLink() != nullptr) {
         BOOL result;
         if (mapped == true) {
-            result = fn_8008C528(name, sectionOffset, sectionIndex, &outA, &outB, buf, 0x100, 1, flag);
+            result = JUTException_queryMapAddress(name, sectionOffset, sectionIndex, &outA, &outB, buf, 0x100, 1, flag);
         } else {
-            result = fn_8008C528(nullptr, addr, -1, &outA, &outB, buf, 0x100, 1, flag);
+            result = JUTException_queryMapAddress(nullptr, addr, -1, &outA, &outB, buf, 0x100, 1, flag);
         }
         if ((u8)result == true) {
             return true;
@@ -1118,7 +1118,7 @@ extern "C" void fn_8008C494(char* param_1) {
 
 extern "C" bool JUTException_queryMapAddress_single(char* param_1, u32 param_2, s32 param_3, u32 param_4, u32 param_5, u32 param_6, int param_7, u32 param_8, u8 param_9);
 extern JSUPtrList lbl_8052E894;
-extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, MapOut param_4, MapOut param_5, MapLine param_6, u32 param_7, u32 param_8, NewLineFlag param_9) {
+extern "C" BOOL JUTException_queryMapAddress(char* param_1, u32 param_2, s32 param_3, MapOut param_4, MapOut param_5, MapLine param_6, u32 param_7, u32 param_8, NewLineFlag param_9) {
     char buf[80];
 
     if (param_1 != 0) {
