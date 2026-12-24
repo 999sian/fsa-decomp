@@ -643,9 +643,9 @@ extern "C" void fn_803511F0(u8* self);
 extern "C" double sqrt(double);
 extern const f32 lbl_80542608;
 extern const f32 lbl_805425E8;
-extern "C" s16 fn_8022461C(void*, s32);
+extern "C" s16 getMapCellType(void*, s32);
 extern "C" s32 fn_80350274(s32 param_1, s32 param_2, s32 param_3) {
-    s32 r = (u16)((s16(*)(s32))fn_8022461C)(param_3);
+    s32 r = (u16)((s16(*)(s32))getMapCellType)(param_3);
     if (r == 0x3a || r == 3 || (u32)(r - 0xd) <= 1 || r == 0x3b) {
         return 0;
     }
@@ -997,7 +997,7 @@ extern "C" s32 fn_80350974(u8* self) {
     if (self[0x289] == 1) {
         for (s32 player = 0; player < 4; player++) {
             if (self[player + 0x283] == 0 &&
-                (u16)fn_8022461C(GetPlayerPosition(player), fn_8023DE58(player)) == 0) {
+                (u16)getMapCellType(GetPlayerPosition(player), fn_8023DE58(player)) == 0) {
                 self[0x289] = 0;
                 break;
             }

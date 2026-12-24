@@ -60,7 +60,7 @@ extern "C" Actor* fn_80333958(Actor* p, s16 n)
 }
 
 extern const f32 lbl_80541F38;
-extern "C" u16 fn_8022461C(Vec* pos, s32 room);
+extern "C" u16 getMapCellType(Vec* pos, s32 room);
 extern "C" BOOL fn_803339B8(void* this_, s32 room, const JGeometry::TVec3f* pos) {
     Vec v;
     JGeometry::setTVec3f(&pos->x, &v.x);
@@ -94,7 +94,7 @@ extern "C" BOOL fn_803339B8(void* this_, s32 room, const JGeometry::TVec3f* pos)
         }
         break;
     }
-    s32 kind = (u16)fn_8022461C(&v, room);
+    s32 kind = (u16)getMapCellType(&v, room);
     switch (*(s32*)((char*)this_ + 0x240)) {
     case 0:
         if (kind == 0x41) {

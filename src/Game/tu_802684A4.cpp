@@ -20,7 +20,7 @@ extern const f32 lbl_80540228;
 extern f32 lbl_80540254;
 extern "C" u8* lbl_8053AAF8;
 extern "C" s32 fn_8024FF84();
-extern "C" u16 fn_8022461C(JGeometry::TVec3<f32>*, s32);
+extern "C" u16 getMapCellType(JGeometry::TVec3<f32>*, s32);
 extern "C" void* GetActorPool();
 extern "C" void* Actor_CreateByID(void*, u32, s32, JGeometry::TVec3<f32>*, s32, s32, s32);
 extern "C" void* ActorPool_GetByHandle(void*, void*);
@@ -274,7 +274,7 @@ extern "C" void fn_80268BC4(u8* p) {
         *(f32*)(p + 0x10) = z;
         *(s32*)(p + 0x1c) = k;
         ((JGeometry::TVec3<f32>*)(p + 8))->add(*(JGeometry::TVec3<f32>*)(*(u8**)(p + 4) + 8));
-        u16 r27 = fn_8022461C((JGeometry::TVec3<f32>*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4));
+        u16 r27 = getMapCellType((JGeometry::TVec3<f32>*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4));
         if (fn_8025F590(*(void**)(p + 4)) && *(s32*)(*(u8**)(p + 4) + 0x3b4) == 8 && fn_8023DE58(*(s32*)(*(u8**)(p + 4) + 0xd70)) < 8) {
             JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(p + 8);
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
@@ -293,7 +293,7 @@ extern "C" void fn_80268BC4(u8* p) {
             if ((u8)fn_802684A4((HitRectTable*)*(u8**)(p + 4), (Vec2f*)(p + 8), room)) {
                 p[*(s32*)(p + 0x1c) + 0x28] = 1;
             } else {
-                fn_8026B81C(p, fn_8022461C((JGeometry::TVec3<f32>*)(p + 8), fn_8023DE58(*(s32*)(*(u8**)(p + 4) + 0xd70))));
+                fn_8026B81C(p, getMapCellType((JGeometry::TVec3<f32>*)(p + 8), fn_8023DE58(*(s32*)(*(u8**)(p + 4) + 0xd70))));
             }
             *(JGeometry::TVec3<f32>*)(p + 8) = saved;
         }
@@ -732,7 +732,7 @@ afterRelink:
         u16 t = fn_80226850((Vec2f*)&probe, *(s32*)(owner_69574(self) + 0x3b4));
         if (t == 0x3eb || t == 0x34) goto setB7;
     } else {
-        if (fn_8022461C((JGeometry::TVec3<f32>*)(owner_69574(self) + 8), *(s32*)(owner_69574(self) + 0x3b4)) == 0x50) {
+        if (getMapCellType((JGeometry::TVec3<f32>*)(owner_69574(self) + 8), *(s32*)(owner_69574(self) + 0x3b4)) == 0x50) {
 setB7:
             self[0xb7] = 1;
         }
@@ -1299,8 +1299,8 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         setHitAt_8026C350(p, 0x38);
         if (!fn_80270C88(*(void**)(p + 4))) {
             u16 tile;
-            if (*(s32*)(*(u8**)(p + 4) + 0x3b4) >= 8) tile = fn_8022461C((JGeometry::TVec3<f32>*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4) + 8);
-            else tile = fn_8022461C((JGeometry::TVec3<f32>*)(p + 8), 1);
+            if (*(s32*)(*(u8**)(p + 4) + 0x3b4) >= 8) tile = getMapCellType((JGeometry::TVec3<f32>*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4) + 8);
+            else tile = getMapCellType((JGeometry::TVec3<f32>*)(p + 8), 1);
             if (tile == 0x60) p[0xba] = 1;
             else fn_80272160(*(void**)(p + 4), 1, p + 8, 4);
         }
@@ -1677,7 +1677,7 @@ extern "C" void fn_8026EC88(u8* p, s32 param) {
         off.y = o->y;
         off.z = o->z;
         v.add(off);
-        u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
+        u16 t = getMapCellType(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
         if (t == 0 || t == 2 || t == 0x50) {
             ok = true;
         } else {
@@ -1694,7 +1694,7 @@ extern "C" void fn_8026EC88(u8* p, s32 param) {
         u8* a = *(u8**)(p + 4);
         idx = *(s32*)(a + 0x3dc);
         id = Actor_CreateByID(GetActorPool(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((idx & 3) << 2) | (((param + 1) & 7) << 4), -1, -1);
-        if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+        if (getMapCellType(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
             if (ActorPool_GetByHandle(GetActorPool(), id) != 0) {
                 *(void**)(*(u8**)(p + 4) + 0xd94) = id;
             }
@@ -1716,7 +1716,7 @@ extern "C" void fn_8026EE60(u8* p) {
         off.y = o->y;
         off.z = o->z;
         v.add(off);
-        u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
+        u16 t = getMapCellType(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
         if (t == 0 || t == 2 || t == 0x50) {
             ok = true;
         } else {
@@ -1732,7 +1732,7 @@ extern "C" void fn_8026EE60(u8* p) {
         u8* a = *(u8**)(p + 4);
         id = (void*)*(s32*)(a + 0x3dc);
         id = Actor_CreateByID(GetActorPool(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
-        if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+        if (getMapCellType(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
             if (ActorPool_GetByHandle(GetActorPool(), id) != 0) {
                 *(void**)(*(u8**)(p + 4) + 0xd94) = id;
             }
@@ -1755,7 +1755,7 @@ extern "C" void fn_8026F000(u8* p) {
             off.y = o->y;
             off.z = o->z;
             v.add(off);
-            u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
+            u16 t = getMapCellType(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
             if (t == 0 || t == 2 || t == 0x50) {
                 ok = true;
             } else {
@@ -1771,7 +1771,7 @@ extern "C" void fn_8026F000(u8* p) {
             u8* a = *(u8**)(p + 4);
             id = (void*)*(s32*)(a + 0x3dc);
             id = Actor_CreateByID(GetActorPool(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
-            if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+            if (getMapCellType(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
                 if (ActorPool_GetByHandle(GetActorPool(), id) != 0) {
                     *(void**)(*(u8**)(p + 4) + 0xd94) = id;
                 }
@@ -1798,7 +1798,7 @@ extern "C" void fn_8026F1C4(u8* p) {
             off.y = o->y;
             off.z = o->z;
             v.add(off);
-            u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
+            u16 t = getMapCellType(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
             if (t != 0 && t != 2 && t == 0x50) {
                 ok = true;
             } else {
@@ -1814,7 +1814,7 @@ extern "C" void fn_8026F1C4(u8* p) {
             u8* a = *(u8**)(p + 4);
             id = (void*)*(s32*)(a + 0x3dc);
             id = Actor_CreateByID(GetActorPool(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
-            if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+            if (getMapCellType(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
                 if (ActorPool_GetByHandle(GetActorPool(), id) != 0) {
                     *(void**)(*(u8**)(p + 4) + 0xd94) = id;
                 }
@@ -1841,7 +1841,7 @@ extern "C" void fn_8026F388(u8* p) {
             off.y = o->y;
             off.z = o->z;
             v.add(off);
-            u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
+            u16 t = getMapCellType(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
             if (t == 0 || t == 2 || t == 0x50) {
                 ok = true;
             } else {
@@ -1857,7 +1857,7 @@ extern "C" void fn_8026F388(u8* p) {
             u8* a = *(u8**)(p + 4);
             id = (void*)*(s32*)(a + 0x3dc);
             id = Actor_CreateByID(GetActorPool(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
-            if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+            if (getMapCellType(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
                 if (ActorPool_GetByHandle(GetActorPool(), id) != 0) {
                     *(void**)(*(u8**)(p + 4) + 0xd94) = id;
                 }
@@ -1885,7 +1885,7 @@ extern "C" void fn_8026F54C(u8* p) {
             off.y = src.y;
             off.z = src.z;
             pos += off;
-            u16 r = fn_8022461C(&pos, *(s32*)(pl2 + 0x3b4));
+            u16 r = getMapCellType(&pos, *(s32*)(pl2 + 0x3b4));
             if (r == 0 || r == 2 || r == 0x50) {
                 ok = true;
             } else {
@@ -1904,7 +1904,7 @@ extern "C" void fn_8026F54C(u8* p) {
             idx = *(s32*)(a + 0x3dc);
             void* mgr = GetActorPool();
             act = Actor_CreateByID(mgr, 0x424c434b, *(s32*)(a + 0x3b4), &cp, (idx & 3) << 2, -1, -1);
-            if (fn_8022461C(&cp, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+            if (getMapCellType(&cp, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
                 if (ActorPool_GetByHandle(GetActorPool(), act)) {
                     *(void**)(*(u8**)(p + 4) + 0xd94) = act;
                 }

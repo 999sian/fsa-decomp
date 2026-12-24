@@ -65,7 +65,7 @@ void fn_8028414C(char*);
 u16 fn_802265FC(void*, s32);
 s32 fn_8023DE58(s32);
 char* fn_802D6A9C();
-u16 fn_8022461C(JGeometry::TVec3<f32>*, s32);
+u16 getMapCellType(JGeometry::TVec3<f32>*, s32);
 u8 fn_802265DC(JGeometry::TVec3<f32>*, s32, s32);
 u8 fn_802684A4(char*, JGeometry::TVec3<f32>*, s32);
 u8 fn_802412A4(char*);
@@ -211,7 +211,7 @@ extern "C" bool fn_8025EB18(char* p) {
         f32 by = F32(b, 4);
         pos.x += ax - bx;
         pos.y += ay - by;
-        u16 t = fn_8022461C(&pos, fn_8023DE58(S32(p, 0xd70)));
+        u16 t = getMapCellType(&pos, fn_8023DE58(S32(p, 0xd70)));
         if ((fn_802265DC(&pos, fn_8023DE58(S32(p, 0xd70)), 1) && t != 0xe && t != 0x39 && t != 0xd) ||
             fn_802684A4(p, &pos, fn_8023DE58(S32(p, 0xd70)))) {
             F32(p, 0x2f4) = F32(p, 0x8);
@@ -219,7 +219,7 @@ extern "C" bool fn_8025EB18(char* p) {
             return true;
         }
     } else {
-    u16 t2 = fn_8022461C(&VEC(p, 0x2f4), S32(p, 0x3b4));
+    u16 t2 = getMapCellType(&VEC(p, 0x2f4), S32(p, 0x3b4));
     u8 held2 = isCarriedByPlayer(p);
     if (held2) {
         if ((fn_802265DC(&VEC(p, 0x2f4), S32(p, 0x3b4), 1) && t2 != 0xe && t2 != 0x39 && t2 != 0xd) ||
@@ -558,7 +558,7 @@ extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
             s32 matchingTiles = 0;
             for (s32 i = 0; i < 3; i++) {
                 probePosition += probeStep;
-                u16 tileKind = fn_8022461C(&probePosition, fn_8023DE58(S32(player, 0xd70)));
+                u16 tileKind = getMapCellType(&probePosition, fn_8023DE58(S32(player, 0xd70)));
                 if (tileKind == 3 || tileKind == 0xe || tileKind == 0x3a)
                     matchingTiles++;
             }
@@ -1619,7 +1619,7 @@ f32 savedZ = F32(p,0x34c);
          JGeometry::TVec3<f32> pos;
          fn_8024B298(p,2,&pos);
          pos.y+=lbl_80540180;
-         if(fn_8022461C(&pos,S32(p,0x3b4))!=2) {
+         if(getMapCellType(&pos,S32(p,0x3b4))!=2) {
              if(U8(p,0xd64)==1) Player_RequestState(p,0x12); else Player_RequestState(p,0);
          }
      }

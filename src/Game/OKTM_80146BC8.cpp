@@ -20,7 +20,7 @@ struct OktmVec3 {
 
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, void* b, s32 d, s32 e);
-extern "C" u16 fn_8022461C(void* a, s32 b);
+extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" u16 fn_80226850(void* a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 
@@ -323,7 +323,7 @@ extern "C" u32 fn_80147620(Actor* a, s32 b, void* c) {
     if (fn_8020D6AC(static_cast<u8*>(base) + idx * 0x784 + 4, b, c, region, 0) != 0) {
         return 1;
     }
-    s32 kind = fn_8022461C(c, b);
+    s32 kind = getMapCellType(c, b);
     s32 sub = fn_80226850(c, b);
     if (sub == 0x230 || sub == 0x231) {
         return 0;

@@ -19,7 +19,7 @@ struct BzbrGame;
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
 extern "C" void fn_801F0E34(void* a, s32 id, s32 z);
-extern "C" u16 fn_8022461C(void* a, s32 b);
+extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
 extern "C" u8 fn_8023E854(void);
 extern "C" void fn_80238548(s32 i, s32 b, f32* p, s32 n);
@@ -186,7 +186,7 @@ extern "C" void fn_8014462C(u8* this_) {
     *pos += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
 
     if (*(s32*)(this_ + 0x230) != 4) {
-        if ((s32)fn_8022461C(pos, *(s32*)(this_ + 4)) == 0xe) {
+        if ((s32)getMapCellType(pos, *(s32*)(this_ + 4)) == 0xe) {
             fn_801F0E34(this_, 0x4001a, 0);
             *(s32*)(this_ + 0x230) = 4;
         } else {
@@ -409,7 +409,7 @@ extern const f32 lbl_8053D008;
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
 extern "C" void fn_801F0E34(void* a, s32 id, s32 z);
-extern "C" u16 fn_8022461C(void* a, s32 b);
+extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
 extern "C" u8 fn_8023E854(void);
 extern "C" void fn_80238548(s32 i, s32 b, f32* p, s32 n);

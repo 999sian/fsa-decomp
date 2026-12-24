@@ -25,13 +25,13 @@ extern "C" void* fn_800F659C(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" u32 fn_8022461C(void* p);
+extern "C" u32 getMapCellType(void* p);
 extern "C" u8 fn_802265DC(void* a, void* b, u32 c);
 
 extern "C" u8 fn_800F51D8(void* this_, s32 a, void* b) {
     struct H {
         static inline u8 check(u32 r, void* p) {
-            s32 kind = ((u16 (*)(void*, u32))fn_8022461C)(p, r);
+            s32 kind = ((u16 (*)(void*, u32))getMapCellType)(p, r);
             if (kind == 3 || kind == 14 || kind == 2) {
                 return 0;
             }
@@ -332,7 +332,7 @@ extern "C" void fn_800F5E08(char* this_) {
                 *pptr = OIWA_POS(this_);
                 pptr->x = pptr->x + off[0];
                 pptr->y = pptr->y + off[1];
-                s32 t = (u16)((u32(*)(void*, u32))fn_8022461C)(pptr, *(u32*)(this_ + 4));
+                s32 t = (u16)((u32(*)(void*, u32))getMapCellType)(pptr, *(u32*)(this_ + 4));
                 if ((t == 3 || t == 0xe || t == 2) && !((OiwaActor*)this_)->v11()) {
                     fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
@@ -647,7 +647,7 @@ extern "C" void fn_800F555C(char* this_) {
             }
             fn_801F2B7C(this_, 2, -1, 6);
         }
-        s32 t = (u16)((u32(*)(void*, u32))fn_8022461C)(this_ + 0xc, *(u32*)(this_ + 4));
+        s32 t = (u16)((u32(*)(void*, u32))getMapCellType)(this_ + 0xc, *(u32*)(this_ + 4));
         if (t == 3 || t == 0xe || t == 2) {
             OiwaV3 zero;
             zero.x = 0.0f;

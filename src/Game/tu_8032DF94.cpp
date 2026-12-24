@@ -24,7 +24,7 @@ struct FsaResourceManager {
 extern "C" char lbl_804AB850[];
 extern "C" void fn_801EE434(void*);
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" u32 fn_8022461C(void*);
+extern "C" u32 getMapCellType(void*);
 extern "C" float lbl_80541E40;
 struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" const JMathSinCos sincosTable___5JMath[];
@@ -324,7 +324,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
 }
 
 extern "C" u32 fn_8032EB28(char* p, void* a, void* b) {
-    int t = (u16)fn_8022461C(b);
+    int t = (u16)getMapCellType(b);
     if (t == 12 || t == 3 || t == 14) {
         *(float*)(p + 0x3c) = *(float*)(p + 0x40) = *(float*)(p + 0x44) = 0.0f;
         *(s32*)(p + 0x230) = 5;

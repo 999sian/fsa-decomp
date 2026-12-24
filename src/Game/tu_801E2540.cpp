@@ -6,15 +6,15 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 extern "C" void fn_802397B4(void* rect, u32 id, s32 v);
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" const f32 lbl_8053F4D0;
 
 extern "C" void fn_802397B4(void* rect, u32 id, s32 v);
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" const f32 lbl_8053F4D0;
 extern "C" u8* fn_802D6A9C(void);
 
-inline u16 getGroundKind(u8* actor) { return fn_8022461C(actor + 0xc, *(s32*)(actor + 4)); }
+inline u16 getGroundKind(u8* actor) { return getMapCellType(actor + 0xc, *(s32*)(actor + 4)); }
 extern "C" const f32 lbl_8053F4D4;
 extern "C" void fn_801F317C(u8* this_, void* buf);
 extern "C" s32 fn_8023AE34(void* buf, s32 room, void* out);
@@ -332,7 +332,7 @@ extern "C" void fn_801E2EE4(const Actor* this_) {
 #pragma opt_propagation off
 extern "C" s32 fn_801E2F40(const Actor* this_) {
     BOOL result = FALSE;
-    switch (fn_8022461C((void*)&this_->field_0C, this_->field_04)) {
+    switch (getMapCellType((void*)&this_->field_0C, this_->field_04)) {
     case 3:
     case 13:
     case 14:

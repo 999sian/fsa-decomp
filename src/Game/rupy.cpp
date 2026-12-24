@@ -179,7 +179,7 @@ extern const f32 lbl_80541D98;
 extern const f32 lbl_80541D9C;
 extern const f32 lbl_80541DA0;
 extern const f32 lbl_80541DA4;
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" void fn_801F0E34(void* this_, u32 id, s32 flag);
@@ -412,7 +412,7 @@ extern "C" s32 fn_8032B0A4(void* this_) {
     if (*(f32*)(p + 0x14) > lbl_80541D98) {
         return 0;
     }
-    sVar = (u16)fn_8022461C(p + 0xc, *(s32*)(p + 0x4));
+    sVar = (u16)getMapCellType(p + 0xc, *(s32*)(p + 0x4));
     if (sVar == 3) {
         *(s32*)(p + 0x24c) = 0x3ff;
         *(f32*)(p + 0x44) = lbl_80541D88;
@@ -1312,7 +1312,7 @@ extern RupyPt lbl_80541D80;
 extern u32 lbl_80541D84;
 extern "C" u8* fn_8020D58C();
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, u32 id, RupyPt* ext);
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" bool fn_802265DC(void* pos, s32 room, s32 a);
 extern "C" u8 fn_8032D578(char* p, s32 room, void* pos) {
     RupyPt ext;
@@ -1324,7 +1324,7 @@ extern "C" u8 fn_8032D578(char* p, s32 room, void* pos) {
         return 1;
     }
     bool ok;
-    s32 t = fn_8022461C(pos, room);
+    s32 t = getMapCellType(pos, room);
     if (t == 0x3b || t == 0x23) {
         ok = 0;
     } else {

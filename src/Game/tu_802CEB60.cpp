@@ -9,7 +9,7 @@ extern "C" f32 lbl_80540E48;
 extern "C" f32 lbl_80540E58;
 extern "C" f32 lbl_80540E5C;
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
-extern "C" u16 fn_8022461C(YasiVec* pos, u32 room);
+extern "C" u16 getMapCellType(YasiVec* pos, u32 room);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
 extern "C" u8 fn_802DEBF8();
@@ -144,10 +144,10 @@ extern "C" void fn_802CF130(char* p) {
             fn_801F0E34(p, 0x5002f, 0);
         }
     } else if (*(s32*)(p + 0x238) == 0) {
-        if (fn_8022461C((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0xd || fn_8022461C((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0x39) {
+        if (getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0xd || getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0x39) {
             SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E58, 0x3d0, 0, 1, 0, 0, 1);
             fn_801F0E34(p, 0x30022, 0);
-        } else if (fn_8022461C((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0xe) {
+        } else if (getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0xe) {
             if (fn_802DE9A0()) {
                 SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E58, 0x2a9, -1, 1, 0, 0, 1);
                 SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E58, 0x2aa, 0, 0, 0, 0, 1);

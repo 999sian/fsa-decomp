@@ -364,7 +364,7 @@ extern "C" void fn_80165730(char* p) {
 #pragma opt_propagation reset
 extern "C" u8* fn_8020D58C();
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, u32 id, const char* ext);
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 fn_80226850(void* pos, s32 room);
 extern "C" char* fn_802D6A9C();
 extern const char lbl_804662E8[];
@@ -387,7 +387,7 @@ extern "C" BOOL fn_8016636C(char* arrow, s32 room, void* point) {
     if (fn_8020D6AC(&hitRects->lists[hitRects->other], room, point, arrowHandle, lbl_804662E8) == 1) {
         return TRUE;
     }
-    s32 tileKind = fn_8022461C(point, room);
+    s32 tileKind = getMapCellType(point, room);
     s32 tileId = fn_80226850(point, room);
     if ((u32)(tileKind - 0x10) <= 7 || (tileId >= 0x140 && tileId <= 0x15f)) {
         *(s32*)(arrow + 0x23c) = 0;

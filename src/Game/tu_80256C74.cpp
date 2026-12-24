@@ -97,7 +97,7 @@ void fn_80268B3C(void*);
 s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32 a, s32 b);
         s32 fn_8026FC20(void*);
 s32 fn_802A1844(void*, void*, s32, s32);
-u16 fn_8022461C(void*, s32);
+u16 getMapCellType(void*, s32);
 void fn_8024F0E8(void*, s32);
 u8* SpawnParticleEffect(s32, void*, u16, s32, s32, s32, void*, s32, f32);
 u8 fn_8022C274(u32);
@@ -526,7 +526,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* p) {
                         JGeometry::TVec3f pos;
                         fn_8024B298(p, 2, &pos);
                         pos.y += lbl_805400C8;
-                        if (fn_8022461C(&pos, S32(p, 0x3b4)) != 2) {
+                        if (getMapCellType(&pos, S32(p, 0x3b4)) != 2) {
                             goto chooseAction;
                         }
                         goto end;
@@ -547,7 +547,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* p) {
                         v.set(lbl_8046B220[S32(p, 0x3dc)]);
                         v.add(V3(p, 0x8));
                         v.z = lbl_805400C4;
-                        if (fn_8022461C(&v, S32(p, 0x3b4)) == 0xe) {
+                        if (getMapCellType(&v, S32(p, 0x3b4)) == 0xe) {
                             goto end;
                         }
                         if (fn_802415CC(p) >= 2) {
@@ -933,7 +933,7 @@ extern "C" void fn_80258890(u8* p) {
             } else {
                 U8(p, 0x3fb) = 0;
                 U8(p, 0x3fd) = 1;
-                if (fn_8022461C(&pos, S32(p, 0x3b4)) == 0x39) {
+                if (getMapCellType(&pos, S32(p, 0x3b4)) == 0x39) {
                     fn_8024F0E8(p, 0x20040);
                 } else if (S32(p, 0xba0) == 8) {
                     fn_8024F0E8(p, 0x2004f);
@@ -1093,7 +1093,7 @@ f32 savedZ = F32(p,0x34c);
  if(rooms[0x131df+room] && F32(p,0x34c)<lbl_805400C4 && F32(p,0x10)<=lbl_805400D4) {
  JGeometry::TVec3<f32> pos;
  fn_8024B298(p,2,&pos);pos.y+=lbl_805400C8;
- if(fn_8022461C(&pos,S32(p,0x3b4))!=2)Player_RequestState(p,0);
+ if(getMapCellType(&pos,S32(p,0x3b4))!=2)Player_RequestState(p,0);
  }
  }
  if(U8(p,0x458)==0 && U8(p,0x3fa)>=8 && fn_8022C3AC(U32(p,4))) {
@@ -1967,7 +1967,7 @@ extern "C" void fn_8025B3F0(u8* p) {
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23d, 0, 0, 0, 0, 1, lbl_80540134);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23e, 0, 0, 0, 0, 1, lbl_805400C8);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23f, 0, 0, 0, 0, 1, lbl_805400C8);
-            u16 kind = fn_8022461C(p + 0x5c0, S32(p, 0x3b4));
+            u16 kind = getMapCellType(p + 0x5c0, S32(p, 0x3b4));
             if (kind == 0x39 || kind == 0xd) {
                 SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x3d0, 0, 0, 0, 0, 1, lbl_805400C8);
             } else {
@@ -1983,7 +1983,7 @@ extern "C" void fn_8025B3F0(u8* p) {
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23d, 0, 0, 0, 0, 1, lbl_805400D4);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23e, 0, 0, 0, 0, 1, lbl_805400D4);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23f, 0, 0, 0, 0, 1, lbl_805400D4);
-            u16 kind = fn_8022461C(p + 0x5c0, S32(p, 0x3b4));
+            u16 kind = getMapCellType(p + 0x5c0, S32(p, 0x3b4));
             if (kind == 0x39 || kind == 0xd) {
                 SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x3d0, 0, 0, 0, 0, 1, lbl_805400D4);
             } else {
@@ -2786,8 +2786,8 @@ u16 tile;
 fn_80276E5C(p);fn_802709C8(p);
 s32 room0=S32(p,0x3b4);
 if(((Tu80256RoomState*)fn_802D6A9C())->flags[room0]){
-fn_8024B298(p,2,&check);check.y+=lbl_805400C8;tile=fn_8022461C(&check,S32(p,0x3b4));
-}else{tile=fn_8022461C(p+8,S32(p,0x3b4));}
+fn_8024B298(p,2,&check);check.y+=lbl_805400C8;tile=getMapCellType(&check,S32(p,0x3b4));
+}else{tile=getMapCellType(p+8,S32(p,0x3b4));}
 if(tile==0x39){if(PTR(p,0x1368)==0){PTR(p,0x1368)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x3d4,0,-1,(s32)(p+0x13a8),0,1,lbl_805400D4);}else{UpdateEmitterPosition(PTR(p,0x1368),p+8,0,-1,1);}{u8* effect=PTR(p,0x1360);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1360)=0;}}{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}
 }else if(tile==2||tile==3){if(PTR(p,0x1360)==0){PTR(p,0x1360)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x116,0,-1,(s32)(p+0x1398),0,1,lbl_805400D4);}else{UpdateEmitterPosition(PTR(p,0x1360),p+8,0,-1,1);}{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}{u8* effect=PTR(p,0x1368);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1368)=0;}}
 }else{if(PTR(p,0x1360)==0){PTR(p,0x1360)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x116,0,-1,(s32)(p+0x1398),0,1,lbl_805400D4);}else{UpdateEmitterPosition(PTR(p,0x1360),p+8,0,-1,1);}
@@ -2817,10 +2817,10 @@ JGeometry::TBox2<f32>* box;if(id<8)box=(JGeometry::TBox2<f32>*)(mgr+0xcc);else b
 bounds.i.x-=lbl_8054012C;bounds.i.y-=lbl_8054012C;bounds.f.x+=lbl_8054012C;bounds.f.y+=lbl_8054012C;minX=bounds.i.x;minY=bounds.i.y;maxX=bounds.f.x;maxY=bounds.f.y;
 while(1){
 switch(S32(p,0x3dc)){
-case 0:scan.x+=lbl_805400DC;if((u16)fn_8022461C(&scan,S32(p,0x3b4))==0x12)found=1;break;
-case 1:scan.x-=lbl_805400DC;if((u16)fn_8022461C(&scan,S32(p,0x3b4))==0x13)found=1;break;
-case 2:scan.y+=lbl_805400DC;if((u16)fn_8022461C(&scan,S32(p,0x3b4))==0x10)found=1;break;
-case 3:scan.y-=lbl_805400DC;if((u16)fn_8022461C(&scan,S32(p,0x3b4))==0x11)found=1;break;
+case 0:scan.x+=lbl_805400DC;if((u16)getMapCellType(&scan,S32(p,0x3b4))==0x12)found=1;break;
+case 1:scan.x-=lbl_805400DC;if((u16)getMapCellType(&scan,S32(p,0x3b4))==0x13)found=1;break;
+case 2:scan.y+=lbl_805400DC;if((u16)getMapCellType(&scan,S32(p,0x3b4))==0x10)found=1;break;
+case 3:scan.y-=lbl_805400DC;if((u16)getMapCellType(&scan,S32(p,0x3b4))==0x11)found=1;break;
 }
 if(found)break;
 bool inside=0;
@@ -2831,10 +2831,10 @@ if(found){U8(p,0xce8)=1;fn_80248004(p,5,1);S32(p,0xbac)++;}
 }else if(S32(p,0xbac)==2){
 ahead=V3(p,8);bool found=0;
 switch(S32(p,0x3dc)){
-case 0:ahead.x+=lbl_805400DC;if((u16)fn_8022461C(&ahead,S32(p,0x3b4))==0x12)found=1;break;
-case 1:ahead.x-=lbl_805400DC;if((u16)fn_8022461C(&ahead,S32(p,0x3b4))==0x13)found=1;break;
-case 2:ahead.y+=lbl_805400DC;if((u16)fn_8022461C(&ahead,S32(p,0x3b4))==0x10)found=1;break;
-case 3:ahead.y-=lbl_805400DC;if((u16)fn_8022461C(&ahead,S32(p,0x3b4))==0x11)found=1;break;
+case 0:ahead.x+=lbl_805400DC;if((u16)getMapCellType(&ahead,S32(p,0x3b4))==0x12)found=1;break;
+case 1:ahead.x-=lbl_805400DC;if((u16)getMapCellType(&ahead,S32(p,0x3b4))==0x13)found=1;break;
+case 2:ahead.y+=lbl_805400DC;if((u16)getMapCellType(&ahead,S32(p,0x3b4))==0x10)found=1;break;
+case 3:ahead.y-=lbl_805400DC;if((u16)getMapCellType(&ahead,S32(p,0x3b4))==0x11)found=1;break;
 }
 if(found)S32(p,0xbac)++;
 }
@@ -2857,7 +2857,7 @@ if(!fn_8022C274(U32(p,4)))Player_RequestState(p,0);
 s32 timer=S32(p,0xba8);
 if(timer<=0){if(S32(p,0xbac)==0&&!fn_8022C274(U32(p,4)))S32(p,0xba8)=1;}
 else{S32(p,0xba8)=timer-1;if(S32(p,0xba8)==0)Player_RequestState(p,0);}
-u16 terrain=fn_8022461C(p+8,S32(p,0x3b4));
+u16 terrain=getMapCellType(p+8,S32(p,0x3b4));
 if(terrain==0x39||terrain==0xd){fn_8024F0E8(p,0x20052);}else if(fn_80224B88(p+8,S32(p,0x3b4))){fn_8024F0E8(p,0x20058);}else if(fn_80224E88(p+8,S32(p,0x3b4))){fn_8024F0E8(p,0x2005d);}else{fn_8024F0E8(p,0x20051);}
 U8(p,0x3fb)=1;U8(p,0x3f8)++;if(U8(p,0x3f8)>=16)U8(p,0x3f8)=0;
 U8(p,0x3f9)=table->frames[S32(p,0x3dc)][(u32)U8(p,0x3f8)>>1];

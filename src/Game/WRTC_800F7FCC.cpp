@@ -890,7 +890,7 @@ struct ActorVT11 {
 };
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
-extern "C" u16 fn_8022461C(void*);
+extern "C" u16 getMapCellType(void*);
 extern "C" s32 fn_802265DC(void*, void*, s32);
 extern "C" void fn_802F601C(void*, void*, s32, s32, f32, f32);
 extern char* lbl_8053AB10;
@@ -905,7 +905,7 @@ extern "C" void fn_800FAAE0(char* this_) {
 extern "C" s32 fn_800FAB50(void* this_, s32 a, void* b) {
     struct H {
         static inline s32 check(u32 r, void* p) {
-            s32 kind = ((u16 (*)(void*, u32))fn_8022461C)(p, r);
+            s32 kind = ((u16 (*)(void*, u32))getMapCellType)(p, r);
             if (kind == 3 || kind == 14 || kind == 2) {
                 return 0;
             }

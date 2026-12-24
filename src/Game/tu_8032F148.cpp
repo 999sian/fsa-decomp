@@ -140,7 +140,7 @@ extern "C" void fn_8032F148(void* unused, s32 handle, u16* outAngle, s32* outQua
 extern "C" void fn_8032F4A8(char* actor) {
     extern unsigned char* lbl_8053AAF8;
     extern unsigned char lbl_80471A78[];
-    extern unsigned short fn_8022461C(void* a, int b);
+    extern unsigned short getMapCellType(void* a, int b);
     extern int fn_8023CB24(int a);
     extern int fn_8023CA88(int a);
     extern void fn_801F06F0(char* a, void* p2, int p3, void* p4, int p5, float f6, float f7);
@@ -152,7 +152,7 @@ extern "C" void fn_8032F4A8(char* actor) {
         int shadowOptions = 7;
         int tintIndex = 0;
 
-        if (lbl_80541E9C == *(float*)(actor + 0x14) && (int)fn_8022461C(actor + 0xc, *(int*)(actor + 4)) == 0x39) {
+        if (lbl_80541E9C == *(float*)(actor + 0x14) && (int)getMapCellType(actor + 0xc, *(int*)(actor + 4)) == 0x39) {
             shadowOptions = 0;
         }
         drawOptions.b20 = 0;
@@ -959,7 +959,7 @@ extern "C" void fn_8032F96C(char* this_) {
 extern "C" u8* fn_8020D58C();
 extern "C" u8 fn_8020D6AC(void*, int, void*, int, int);
 extern "C" u16 fn_80226850(void*, int);
-extern "C" u16 fn_8022461C(void*, int);
+extern "C" u16 getMapCellType(void*, int);
 extern const f32 lbl_80541F0C;
 extern "C" BOOL fn_80331664(char* self, int room, f32* pos) {
     int owner = *(int*)(self+0x198);
@@ -968,7 +968,7 @@ extern "C" BOOL fn_80331664(char* self, int room, f32* pos) {
     if (fn_801F6758(pos, room, lbl_80541F0C)) return 1;
     int tile = fn_80226850(pos, room);
     if (tile == 0x19c || tile == 0x19d) return 1;
-    int kind = fn_8022461C(pos, room);
+    int kind = getMapCellType(pos, room);
     if (kind == 0x20 && *(f32*)(self+0x14) > lbl_80541EFC) return 0;
     if (((u32)(kind-0x10) <= 6 || kind == 0x17) && *(f32*)(self+0x14) > lbl_80541EFC) {
         *(int*)(self+0x270) = 300;
@@ -1058,11 +1058,11 @@ extern "C" void fn_80331B40(char* this_) {
 }
 
 extern "C" void fn_80331C24(char* this_) {
-    extern unsigned short fn_8022461C(void* a, int b);
+    extern unsigned short getMapCellType(void* a, int b);
     extern int fn_801F0E34(void* this_, unsigned int id, int c);
     extern float lbl_80541EE8;
     if (*(int*)(this_ + 0x290) == 0 || *(int*)(this_ + 0x290) == 6) {
-        int code = fn_8022461C(this_ + 0xc, *(int*)(this_ + 4));
+        int code = getMapCellType(this_ + 0xc, *(int*)(this_ + 4));
         if (code == 0x39 &&
             ((*(int*)(this_ + 0x230) == 0 && *(int*)(this_ + 0x258) == 0) || *(int*)(this_ + 0x230) == 1) &&
             *(float*)(this_ + 0x14) < lbl_80541EE8) {

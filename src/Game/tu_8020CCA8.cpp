@@ -6,9 +6,9 @@
 #include "Game/ItemBase.h"
 
 extern "C" const f32 lbl_8053FA0C;
-extern "C" u16 fn_8022461C(void* p, u32 b);
+extern "C" u16 getMapCellType(void* p, u32 b);
 static inline u16 getGroundType(u32 room, void* pos) {
-    return fn_8022461C(pos, room);
+    return getMapCellType(pos, room);
 }
 extern "C" u8 fn_801CD2F8(u32 o);
 extern "C" u8 fn_802DEB58();
@@ -68,7 +68,7 @@ extern "C" void fn_8020CCA8(u8* o0) {
         }
         mask = 7;
         iv = *(s32*)(o + 0x280) + 0xc0;
-        if (fn_801E1D7C(o) != 0 && fn_8022461C(o + 0xc, *(u32*)(o + 4)) == 0x39) {
+        if (fn_801E1D7C(o) != 0 && getMapCellType(o + 0xc, *(u32*)(o + 4)) == 0x39) {
             mask = 0;
         }
         if (*(u32*)(o + 0x138) == 0) {
@@ -92,7 +92,7 @@ extern "C" void fn_8020CF7C(const Actor* o) {
 }
 #pragma optimization_level 4
 extern "C" void fn_8020CFC4(const Actor* o) {
-    switch (fn_8022461C((void*)&o->field_0C, o->field_04)) {
+    switch (getMapCellType((void*)&o->field_0C, o->field_04)) {
     case 0xd:
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA0C, 0x3d0, 0, 1, 0, 0, 1);
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
@@ -119,14 +119,14 @@ extern "C" void fn_8020CFC4(const Actor* o) {
 }
 #pragma optimization_level reset
 extern const f32 lbl_8053FA08;
-extern "C" u16 fn_8022461C(void* p, u32 b);
+extern "C" u16 getMapCellType(void* p, u32 b);
 extern "C" u8 fn_80224B88(void* p, u32 b);
 extern "C" u8 fn_8022517C(void* p, u32 b);
 extern "C" u8 fn_80224E88(void* p, u32 b);
 extern "C" void fn_801F0E34(void* a, u32 code, u32 z);
 #pragma optimization_level 4
 extern "C" void fn_8020D16C(const Actor* o) {
-    if (fn_8022461C((void*)&o->field_0C, o->field_04) == 0x39) {
+    if (getMapCellType((void*)&o->field_0C, o->field_04) == 0x39) {
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
         fn_801F0E34((void*)o, 0x400e0, 0);

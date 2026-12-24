@@ -101,7 +101,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_80209CA4(void* obj, s32 a, s32 b, void* c, s32 d);
 extern "C" void fn_80209D44(void* obj);
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 fn_80226850(void* pos, s32 room);
 
 struct SlmnPart {
@@ -150,7 +150,7 @@ extern "C" void fn_802088B4(char* this_) {
 }
 
 extern "C" void fn_80208924(char* this_) {
-    *(u16*)(this_ + 0x346) = fn_8022461C(this_ + 0xc, *(s32*)(this_ + 0x4));
+    *(u16*)(this_ + 0x346) = getMapCellType(this_ + 0xc, *(s32*)(this_ + 0x4));
     *(u16*)(this_ + 0x348) = fn_80226850(this_ + 0xc, *(s32*)(this_ + 0x4));
 }
 
@@ -284,7 +284,7 @@ static inline u8 slmnCheck(char* this_, u8 go) {
             go = slmnCheckTrack(this_, go, r);
             break;
         case 3:
-            if (*(u16*)(this_ + 0x346) != fn_8022461C(this_ + 0xc, *(s32*)(this_ + 0x4)) ||
+            if (*(u16*)(this_ + 0x346) != getMapCellType(this_ + 0xc, *(s32*)(this_ + 0x4)) ||
                 *(u16*)(this_ + 0x348) != fn_80226850(this_ + 0xc, *(s32*)(this_ + 0x4))) {
                 go = TRUE;
             }

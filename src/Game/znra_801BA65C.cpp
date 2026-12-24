@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Vec.h"
 extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_8030C210(void* obj, void* pos);
-extern "C" u32 fn_8022461C(void* p);
+extern "C" u32 getMapCellType(void* p);
 extern "C" int fn_801F15BC(void* this_, void* a, void* b);
 extern u8* lbl_8053AB10;
 extern u8 lbl_80469380[];
@@ -87,7 +87,7 @@ extern "C" void fn_801BA854(u8* this_) {
 }
 
 extern "C" int fn_801BA88C(void* this_, void* a, void* b) {
-    if ((u16)fn_8022461C(b) == 0xd) {
+    if ((u16)getMapCellType(b) == 0xd) {
         return 0;
     }
     return fn_801F15BC(this_, a, b);
@@ -320,7 +320,7 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
                         candidatePos.z = *(f32*)(actorBytes + 0x2c);
                         candidatePos.x = candidatePos.x + xOffset;
                         candidatePos.y = 16.0f * cellY + candidatePos.y;
-                        if ((u16)((u32(*)(void*, u32))fn_8022461C)(&candidatePos, *(u32*)(actorBytes + 4)) == 13) {
+                        if ((u16)((u32(*)(void*, u32))getMapCellType)(&candidatePos, *(u32*)(actorBytes + 4)) == 13) {
                             writeCell->x = cellX;
                             writeCell->y = cellY;
                             nextCell++;

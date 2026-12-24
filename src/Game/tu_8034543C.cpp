@@ -13,7 +13,7 @@ extern "C" void fn_801F06F0(void*, const char*, s32, DrawRec*, s32, f32, f32);
 #include <math.h>
 
 
-extern "C" s16 fn_8022461C(s32);
+extern "C" s16 getMapCellType(s32);
 extern "C" char lbl_804AC658[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_8034543C(Actor* this_, s16 n) {
@@ -414,7 +414,7 @@ static inline void tuSpawnFish(u8* self, f32 fx, f32 fy) {
 }
 
 extern "C" s32 fn_803466C0(s32 param_1, s32 param_2, s32 param_3) {
-    s32 r = (u16)fn_8022461C(param_3);
+    s32 r = (u16)getMapCellType(param_3);
     if (r == 0xd || r == 0x3a) {
         return 0;
     }

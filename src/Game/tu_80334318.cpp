@@ -439,10 +439,10 @@ extern "C" void fn_80334A04(u8* p) {
     }
 }
 
-extern "C" u16 fn_8022461C(s32 a);
+extern "C" u16 getMapCellType(s32 a);
 extern "C" s32 fn_80335688(Actor* p, s32 a, s32 b) {
     s32 st;
-    s32 r = fn_8022461C(b);
+    s32 r = getMapCellType(b);
     st = *(s32*)((u8*)p + 0x230);
     r = (u16)r;
     if (st != 3 && (r == 0xc || r == 3 || r == 0xe)) {

@@ -21,7 +21,7 @@ struct Col4;
 extern "C" void fn_80158B5C(void*, s32, void*, Col4, f32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(u8* a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_8022461C(s32 a, s32 b);
+extern "C" s32 getMapCellType(s32 a, s32 b);
 extern "C" s32 fn_80226850(s32 a, s32 b);
 extern "C" u8* fn_802D6A9C(void);
 
@@ -110,7 +110,7 @@ extern "C" s32 fn_802BFBDC(char* p, s32 layer, s32 pos) {
         if (fn_8020D6AC(hitWorld + hitWorld[1] * 0x784 + 4, layer, pos, handle, 0)) {
             return 1;
         }
-        type = (u16)fn_8022461C(pos, layer);
+        type = (u16)getMapCellType(pos, layer);
         kind = (u16)fn_80226850(pos, layer);
         if (kind == 0x230 || kind == 0x231) {
             return 0;
@@ -487,7 +487,7 @@ extern "C" void fn_802C07DC(char* p) {
         }
 
         {
-            s32 type = fn_8022461C((s32)(p + 0xc), *(s32*)(p + 4));
+            s32 type = getMapCellType((s32)(p + 0xc), *(s32*)(p + 4));
             if ((u16)type == 3 || (u16)type == 14 || (u16)type == 13) {
                 if ((u16)type == 14) {
                     if ((u8)fn_802DE9A0()) {

@@ -12,7 +12,7 @@ extern "C" u8 fn_8024B24C(char* p);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802412CC(char* p);
 extern "C" void fn_8024F0E8(char* p, s32 msg);
-extern "C" u32 fn_8022461C(char* p, s32 a);
+extern "C" u32 getMapCellType(char* p, s32 a);
 extern "C" u8 fn_80225BE4(char* p, s32 a);
 extern "C" u8 Player_GetField_0x454(char* p);
 extern "C" u8 fn_80240B84(char* p);
@@ -105,7 +105,7 @@ extern "C" void fn_80285F44(char* p) {
             (playerRoomFlag(p) && (*(u8**)(p + 0xbf0))[0xb5] == 1 && (*(u8**)(p + 0xbf0))[0xb4] == 0)) {
             if (*(s32*)(p + 0x448) == 0) {
                 *(s32*)(p + 0x448) = 4;
-                s32 kind = fn_8022461C(p + 8, *(s32*)(p + 0x3b4));
+                s32 kind = getMapCellType(p + 8, *(s32*)(p + 0x3b4));
                 if (fn_8024B24C(p)) {
                     if (fn_802DEB58()) {
                         if (fn_802412CC(p)) fn_8024F0E8(p, 0x20065);
@@ -161,7 +161,7 @@ extern "C" void fn_80285F44(char* p) {
             const JGeometry::TVec3f& movement = *(JGeometry::TVec3f*)(p + 8) - *(JGeometry::TVec3f*)(p + 0x14);
             f32 distance = ((JGeometry::TVec2f&)movement).length();
             if (distance >= lbl_80540424) {
-                s32 kind = fn_8022461C(p + 8, *(s32*)(p + 0x3b4));
+                s32 kind = getMapCellType(p + 8, *(s32*)(p + 0x3b4));
                 if ((u16)kind != 0xe && (u16)kind != 3 && (u16)kind != 0xd) {
                     if ((u16)kind == 0x39) fn_8024F0E8(p, 0x2001e);
                     else if (fn_8022517C(p + 8, *(s32*)(p + 0x3b4))) fn_8024F0E8(p, 0x2001c);
@@ -585,7 +585,7 @@ extern "C" void fn_802870C8(char* p) {
             if (*(s32*)(p + 0x123c) == 1) {
                 if (fn_80240888(p) != fn_80248778(p)) {
                     *(s32*)(p + 0x123c) = 0;
-                    u32 kind = fn_8022461C(p + 8, *(s32*)(p + 0x3b4));
+                    u32 kind = getMapCellType(p + 8, *(s32*)(p + 0x3b4));
                     if (!((u16)kind >= 4 && (u16)kind <= 7) && !((u16)kind >= 8 && (u16)kind <= 0xb) &&
                         !((u16)kind >= 0x18 && (u16)kind <= 0x1b) && !((u16)kind >= 8 && (u16)kind <= 0xb) &&
                         !((u16)kind >= 0x28 && (u16)kind <= 0x2b) && !((u16)kind >= 0x2c && (u16)kind <= 0x2f)) {
@@ -991,7 +991,7 @@ extern "C" void fn_802870C8(char* p) {
     }
     *(u8*)(p + 0x3c0) = 0;
     {
-        u32 kind = fn_8022461C(p + 0xd1c, *(s32*)(p + 0x3b4));
+        u32 kind = getMapCellType(p + 0xd1c, *(s32*)(p + 0x3b4));
         if (fn_802265DC(p + 0xd1c, *(s32*)(p + 0x3b4), 1) || (u16)kind == 3 || (u16)kind == 0xe) {
             if (*(s32*)(p + 0x3b4) < 8) {
                 ((JGeometry::TVec3f*)(p + 0xd1c))->set(*(JGeometry::TVec3f*)(p + 0x2c4));

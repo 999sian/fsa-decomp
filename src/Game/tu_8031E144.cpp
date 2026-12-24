@@ -23,7 +23,7 @@ extern "C" f32 lbl_80541A50;
 extern "C" void* lbl_8053AAF8;
 extern "C" s32 SpawnParticleEffect(void* p, void* q, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void fn_801F0E34(Actor* p, s32 a, s32 b);
-extern "C" s32 fn_8022461C(s32 a);
+extern "C" s32 getMapCellType(s32 a);
 extern "C" char lbl_80471718[];
 extern "C" char lbl_8047172C[];
 extern "C" char* lbl_8053AB10;
@@ -226,7 +226,7 @@ extern "C" void fn_8031E640(Actor* actor) {
 }
 
 extern "C" BOOL fn_8031EA3C(Actor* p, s32 param_2, s32 param_3) {
-    s32 status = (u16)fn_8022461C(param_3);
+    s32 status = (u16)getMapCellType(param_3);
     if (status == 0xc || status == 3 || status == 0xe) {
         p->field_3C.x = p->field_3C.y = p->field_3C.z = lbl_80541A20;
         *(s32*)((char*)p + 0x230) = 2;

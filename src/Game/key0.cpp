@@ -232,7 +232,7 @@ extern "C" u8 fn_802C18BC(char* p, s32 room, void* pos) {
 
 extern const f32 lbl_80540C70;
 extern const f32 lbl_80540C78;
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 fn_80226850(void* pos, s32 room);
 // Does the map tile at pos block the key? Some tile ids always or never block; the rest is decided by
 // the tile's collision type. A high enough key that isn't moving sideways passes over types 0x10-0x17, and then
@@ -242,7 +242,7 @@ extern "C" u8 fn_802C1970(char* p, s32 roomArg, void* pos) {
     int room = roomArg;
     u16 tileId;
     s32 tileType;
-    tileType = (u16)fn_8022461C(pos, room);
+    tileType = (u16)getMapCellType(pos, room);
     tileId = (u16)fn_80226850(pos, room);
     if ((s32)tileId == 0x230 || (s32)tileId == 0x231) {
         return 0;
@@ -987,7 +987,7 @@ extern "C" void fn_802C2C30(char* p) {
     }
     ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0xc), vel);
     vel.z += lbl_80540CC8;
-    tile = fn_8022461C(p + 0xc, *(s32*)(p + 4));
+    tile = getMapCellType(p + 0xc, *(s32*)(p + 4));
     if (*(s32*)(p + 0x298) != -1) {
         tile = 0;
     }
@@ -1149,7 +1149,7 @@ create:
             return;
         }
         *(u8*)(p+0x2b5)=1;
-        tile=fn_8022461C(p+0xc,*(s32*)(p+4));
+        tile=getMapCellType(p+0xc,*(s32*)(p+4));
         if (tile==0xd || tile==0x3b) {
             s32 player;
             for (player=0; player<4; player++,mask<<=1) {
@@ -1221,7 +1221,7 @@ create:
         } else packed=*(u16*)(p+0x2aa)<<8;
         key0LinkSelf(p, packed);
     }
-    tile=fn_8022461C(p+0xc,*(s32*)(p+4));
+    tile=getMapCellType(p+0xc,*(s32*)(p+4));
     if (*(s32*)(p+0x298)!=-1) tile=0;
     u8 handled;
     if (tile==3) {
@@ -1347,7 +1347,7 @@ static inline bool key0Respawn(char* p) {
     *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = lbl_80540C74;
     *(s32*)(p + 0x240) = 5;
     *(f32*)(p + 0x14) = lbl_80540C74;
-    u16 kind = fn_8022461C(p + 0xc, *(s32*)(p + 4));
+    u16 kind = getMapCellType(p + 0xc, *(s32*)(p + 4));
     *(f32*)(p + 0x14) = lbl_80540CAC;
     if (kind == 3 && !(u8)fn_801EE24C(p)) {
         return false;
@@ -1614,7 +1614,7 @@ extern "C" void fn_802C4498(char* p) {
             *(u8*)(p + 0x2ad) = fn_8023BCD4(*(s32*)(p + 0xd0));
             if (fn_80138A30(lbl_8053AAF8) == 1 && *(s32*)(p + 0x29c) >= 1 &&
                 IsPlayerLinked(*(s32*)(p + 0x29c)) == 1) {
-                u16 kind = fn_8022461C(p + 0xc, *(s32*)(p + 4));
+                u16 kind = getMapCellType(p + 0xc, *(s32*)(p + 4));
                 if (kind != 0xd && kind != 0x3b &&
                     fn_8022F9E4(*(s32*)(p + 0x29c), *(void**)(p + 0x198), 0, 0)) {
                     *(s32*)(p + 0x29c) = -1;

@@ -114,7 +114,7 @@ extern "C" void* GetPlayerPosition(void* p);
 extern "C" u32 fn_802A0800(char* self, void* p3, u32 room);
 extern void* lbl_8053AAF8;
 extern u16 lbl_8046CB88[];
-extern "C" u16 fn_8022461C(JGeometry::TVec2<f32>* pos, s32 flag);
+extern "C" u16 getMapCellType(JGeometry::TVec2<f32>* pos, s32 flag);
 extern "C" void SpawnParticleEffect(u32 room, JGeometry::TVec2<f32>* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, JGeometry::TVec2<f32>* pos, s32 a, s32 b, s32 c);
 extern f32 lbl_80540790;
@@ -1391,7 +1391,7 @@ extern "C" BOOL fn_802A1490(void* this_, const volatile JGeometry::TVec2<f32>* p
     if (lbl_8046CB88[*(u16*)((u8*)this_ + 0x24)] == 0) {
         return TRUE;
     }
-    s32 kind = (u16)fn_8022461C((JGeometry::TVec2<f32>*)param_2, 0);
+    s32 kind = (u16)getMapCellType((JGeometry::TVec2<f32>*)param_2, 0);
     if (kind == 0x22 && *(u8*)((u8*)fn_802D6A9C() + 0x170) == 0) {
         return TRUE;
     }
@@ -1415,7 +1415,7 @@ extern "C" u32 fn_802A1554(char* self, const volatile JGeometry::TVec2<f32>* pos
     if (kind == 0x75 || (u16)(kind - 0x68) <= 3 || kind == 0x82 || kind == 0x5f || (u16)(kind - 0x70) <= 2 || (u16)(kind - 0x40) <= 4 || kind == 0xe5 || kind == 0x58) {
         return 1;
     }
-    int t = (u16)fn_8022461C((JGeometry::TVec2<f32>*)pos, 0);
+    int t = (u16)getMapCellType((JGeometry::TVec2<f32>*)pos, 0);
     if (t == 0xe || t == 3 || (t == 0x22 && ((u8*)fn_802D6A9C())[0x170] == 0)) {
         return 1;
     }

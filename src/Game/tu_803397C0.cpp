@@ -384,7 +384,7 @@ extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
 extern "C" bool fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" const f32 lbl_80542110;
 extern "C" void* lbl_8053AC98;
-extern "C" u16 fn_8022461C(f32*,s32);
+extern "C" u16 getMapCellType(f32*,s32);
 extern "C" u16 fn_80226850(f32*,s32);
 extern "C" void fn_802A381C(void*,f32*,s32,s32);
 extern "C" void fn_8029D8F0(void*,f32*,s32,s32,s32);
@@ -432,7 +432,7 @@ if(*(s32*)(self + 0x238)>=*(s32*)(self + 0x270)) {
 switch(*(s32*)(self + 0x24c)) {
 case 0: fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x276); break;
 case 8: fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0xd); break;
-case 1: if(fn_8022461C((f32*)(self+0xc), *(s32*)(self + 0x4))!=0x21) {*(u8*)(self + 0x11c)=0;break;}
+case 1: if(getMapCellType((f32*)(self+0xc), *(s32*)(self + 0x4))!=0x21) {*(u8*)(self + 0x11c)=0;break;}
 *(s32*)(self + 0x260)=fn_80226850((f32*)(self+0xc), *(s32*)(self + 0x4)); fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x79); break;
 case 2: {s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-lbl_80542114,*(f32*)(self+0x10),lbl_805420E8);fn_8029D8F0(lbl_8053AC98,(f32*)&pos,room,1,0);break;}
 case 3: {
@@ -467,7 +467,7 @@ fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x9e); break;}
 *(s32*)(self + 0x238)=0;*(f32*)(self + 0x44)=lbl_805420EC;
 } else {
 switch(*(s32*)(self + 0x24c)){
-case 1: if(fn_8022461C((f32*)(self+0xc),*(s32*)(self + 0x4))!=0x21){if (((Actor*)self)->v13() > 0) ((Actor*)self)->v10(255,1); *(u8*)(self + 0x11c)=0; return;}break;
+case 1: if(getMapCellType((f32*)(self+0xc),*(s32*)(self + 0x4))!=0x21){if (((Actor*)self)->v13() > 0) ((Actor*)self)->v10(255,1); *(u8*)(self + 0x11c)=0; return;}break;
 case 5: *(s32*)(self + 0x260)=fn_80226850((f32*)(self+0xc),*(s32*)(self + 0x4));
 if(*(s32*)(self + 0x260)<0x40||*(s32*)(self + 0x260)>0x49){if (((Actor*)self)->v13() > 0) ((Actor*)self)->v10(255,1); *(u8*)(self + 0x11c)=0; return;}break;
 }
@@ -559,7 +559,7 @@ if(*(s32*)(self + 0x230)!=4) (*(s32*)(self + 0x238))++;
 
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(u8* p, s32 a, f32* b, s32 c, s32 d);
-extern "C" u16 fn_8022461C(f32* a, s32 b);
+extern "C" u16 getMapCellType(f32* a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" BOOL fn_8033B7FC(Actor* self, s32 a, f32* b) {
     s32 region = self->field_198;
@@ -567,7 +567,7 @@ extern "C" BOOL fn_8033B7FC(Actor* self, s32 a, f32* b) {
     if (fn_8020D6AC(base + base[1] * 0x784 + 4, a, b, region, 0) == 1) {
         return 1;
     }
-    u16 code = fn_8022461C(b, a);
+    u16 code = getMapCellType(b, a);
     if (code == 0 || code == 2 || code == 0x50) {
         return 0;
     }

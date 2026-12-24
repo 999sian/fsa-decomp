@@ -19,7 +19,7 @@ extern "C" char lbl_804A8750[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* GetActorPool(Actor*);
 extern "C" void* Actor_CreateByID(void*, u32, s32, Vec*, s32, s32, s32);
-extern "C" u16 fn_8022461C(Vec*);
+extern "C" u16 getMapCellType(Vec*);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_801F0E34(Actor*, u32, s32);
 extern "C" void* GetPlayerPosition(s32 i);
@@ -59,7 +59,7 @@ extern "C" void fn_802B6228(char* p) {
         JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
         pos.z = lbl_80540A38;
         Actor_CreateByID(((void* (*)(Actor*, s32))GetActorPool)((Actor*)p, room), 0x4b4d5249, *(s32*)(p + 4), &pos, 0, -1, -1);
-    } else if (*(f32*)(p + 0x14) < lbl_80540A38 && fn_8022461C((Vec*)(p + 0xc)) == 0xd) {
+    } else if (*(f32*)(p + 0x14) < lbl_80540A38 && getMapCellType((Vec*)(p + 0xc)) == 0xd) {
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540A3C, 0x3d0, 0, 1, 0, 0, 1);
     } else {
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540A3C, 0x8c, 1, 0, 0, 0, 1);

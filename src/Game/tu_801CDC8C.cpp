@@ -29,7 +29,7 @@ extern "C" void fn_8023B6CC(s32 idx);
 extern "C" void fn_802379E4(s32 idx, void* pos);
 extern "C" u8 fn_801EAC20(void* list, s32 idx);
 extern "C" void fn_801CB538(u32 room, f32* pos, s32 a, s32 b);
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 fn_802265FC(f32* pos, s32 room);
 
 extern "C" JAUSoundObject* fn_801F1184(void* this_);
@@ -344,7 +344,7 @@ extern "C" void fn_801CE5D4(u8* this_) {
 }
 
 extern "C" void fn_801CE694(u8* this_) {
-    if (!(*(u32*)(this_ + 0x230) & 0x20) && fn_8022461C(this_ + 0xc, *(s32*)(this_ + 0x4)) == 2) {
+    if (!(*(u32*)(this_ + 0x230) & 0x20) && getMapCellType(this_ + 0xc, *(s32*)(this_ + 0x4)) == 2) {
         f32 neg = -*(f32*)(this_ + 0x14);
         *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + neg;
         *(f32*)(this_ + 0x14) = lbl_8053EFC4;
@@ -844,9 +844,11 @@ extern "C" void fn_801CF888(ItemBase* this_, const f32* a, const f32* b, s32 idx
     bool zero = Vec2IsZero(d);
     if (!zero) {
         Vec2Normalize(d);
-        f32 cs = JMath::sincosTable_.mTable[1536].second;
         f32 sn = JMath::sincosTable_.mTable[1536].first;
-        JGeometry::TVec2f v(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+        f32 cs = JMath::sincosTable_.mTable[1536].second;
+        JGeometry::TVec2f v;
+        v.x = d.x * cs - d.y * sn;
+        v.y = d.x * sn + d.y * cs;
         v.scale(lbl_8053EFF4);
         JGeometry::TVec2f pa;
         JGeometry::TVec2f pb;

@@ -276,7 +276,7 @@ extern "C" void Carrot_Update(Carrot* self) {
     }
 }
 
-extern "C" s32 fn_8022461C(s32);
+extern "C" s32 getMapCellType(s32);
 extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_801F0E34(Actor*, s32, s32);
 extern "C" u8 fn_802DE9A0(void);
@@ -285,7 +285,7 @@ extern "C" s32 v17__5ActorFiPf(Actor*, s32, f32*);
 extern "C" const f32 lbl_8054245C;
 extern "C" s32 fn_803477DC(Actor* this_, s32 a, s32 b) {
     u8* p = (u8*)this_;
-    s32 type = (u16)fn_8022461C(b);
+    s32 type = (u16)getMapCellType(b);
     if ((u32)(type - 0x4c) <= 2 || type == 0x4f) {
         return 0;
     } else if (type == 3) {

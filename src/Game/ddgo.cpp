@@ -288,7 +288,7 @@ extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, u32 a, u32 b,
 extern "C" void UpdateEmitterPosition(void* em, void* pos, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, u32 v);
-extern "C" u16 fn_8022461C(f32* p, s32 room);
+extern "C" u16 getMapCellType(f32* p, s32 room);
 extern "C" u8 fn_8022517C(f32* p, s32 room);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 void JPAGetXYZRotateMtx(s16, s16, s16, f32 (*)[4]);
@@ -415,7 +415,7 @@ extern "C" void fn_801ACCF0(char* t) {
                 for (i = 0; i < 8; i++) {
                     p[1] = *(f32*)(t + 0x10) + *(f32*)(t + 0x64);
                     for (j = 0; j < 8; j++) {
-                        if ((s32)fn_8022461C(p, *(s32*)(t + 4)) == 0x21 || fn_8022517C(p, *(s32*)(t + 4)) == 1) {
+                        if ((s32)getMapCellType(p, *(s32*)(t + 4)) == 0x21 || fn_8022517C(p, *(s32*)(t + 4)) == 1) {
                             Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(t + 4), p, 0xE0C0, -1, -1);
                         }
                         p[1] += stepY;

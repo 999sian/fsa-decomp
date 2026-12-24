@@ -129,7 +129,7 @@ extern "C" void fn_80167998(char* this_) {
 }
 #pragma opt_strength_reduction reset
 extern "C" u8 sincosTable___5JMath[];
-extern "C" u16 fn_8022461C(void* p, s32 room);
+extern "C" u16 getMapCellType(void* p, s32 room);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" s32 fn_801F3D94(char* this_, s32 a);
 extern "C" u8 fn_801F2DB4(char* this_, u32 a, u32 b, s32 c);
@@ -191,7 +191,7 @@ extern "C" void fn_80167C94(char* this_) {
             *(f32*)(this_ + 0x264) = (f32)((s32)*(f32*)(this_ + 0x264) & 0xfff8);
             *(f32*)(this_ + 0x260) = -16.0f * *(f32*)(sincosTable___5JMath + ((*(u32*)(this_ + 0x24c) >> 2) & 0x3ff8)) + *(f32*)(this_ + 0x260);
             *(f32*)(this_ + 0x264) = -16.0f * *(f32*)(sincosTable___5JMath + ((*(u32*)(this_ + 0x24c) >> 2) & 0x3ff8) + 4) + *(f32*)(this_ + 0x264);
-            r29 = (u16)fn_8022461C(this_ + 0x260, *(s32*)(this_ + 4));
+            r29 = (u16)getMapCellType(this_ + 0x260, *(s32*)(this_ + 4));
             if ((u32)(r29 - 2) <= 1 || r29 == 0xe) {
                 if (fn_802DE9A0() == 1 && r29 == 0xe) {
                     *(u8*)(this_ + 0x25c) = 1;

@@ -7,7 +7,7 @@
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" u16 fn_8022461C(void* pos);
+extern "C" u16 getMapCellType(void* pos);
 extern void* lbl_804A11B8[];
 
 struct PukuRandom {
@@ -352,7 +352,7 @@ extern "C" void fn_8017B3B4(Puku* p) {
 
 // PUKU: can it move onto the tile at pos? (tile types 0x3b, 0, 2, 3 block)
 extern "C" BOOL fn_8017BBA8(void* this_, void* arg1, void* pos) {
-    s32 t = (u16)fn_8022461C(pos);
+    s32 t = (u16)getMapCellType(pos);
     BOOL ret;
     if (t != 0x3b && t != 0 && t != 2 && t != 3) {
         ret = TRUE;

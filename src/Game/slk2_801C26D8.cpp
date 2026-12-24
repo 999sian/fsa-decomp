@@ -192,7 +192,7 @@ extern "C" void fn_801CE5D4(void* this_);
 extern "C" void fn_80214CE4(void* this_);
 extern "C" void fn_80214994(void* this_);
 extern "C" u8 fn_801CD2F8(void* this_);
-extern "C" u16 fn_8022461C(void* p, void* a);
+extern "C" u16 getMapCellType(void* p, void* a);
 extern "C" u16 fn_80226850(void* p, void* a);
 extern "C" void fn_802A381C(void* a, void* b, void* c, s32 d);
 extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
@@ -237,7 +237,7 @@ extern "C" void fn_801C2A84(u8* this_) {
         case 0x29:
             return;
         }
-        if (fn_8022461C(this_ + 0xc, *(void**)(this_ + 4)) == 0 && fn_80226850(this_ + 0xc, *(void**)(this_ + 4)) != 0xad) {
+        if (getMapCellType(this_ + 0xc, *(void**)(this_ + 4)) == 0 && fn_80226850(this_ + 0xc, *(void**)(this_ + 4)) != 0xad) {
             fn_802A381C(lbl_8053AC98, this_ + 0xc, *(void**)(this_ + 4), 0xad);
             fn_801F0E34(this_, 0x3008a, 0);
         }

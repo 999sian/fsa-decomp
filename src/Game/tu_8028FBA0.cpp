@@ -187,7 +187,7 @@ extern "C" u8 fn_80270A8C(char*);
 extern "C" u8 fn_8025F448(char*);
 extern "C" s32 fn_80240628(char*);
 extern "C" u8 fn_8022C8EC(s32);
-extern "C" u16 fn_8022461C(s32, s32);
+extern "C" u16 getMapCellType(s32, s32);
 extern "C" u8 fn_802265DC(f32*, int, int);
 extern "C" bool fn_802684A4(char*, f32*, s32);
 extern "C" void fn_80252BAC(char*, JGeometry::TVec3<f32>*);
@@ -351,7 +351,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         if (mode != S32(p, 0x3b4)) {
             return false;
         }
-        u16 kind = fn_8022461C((s32)b, mode);
+        u16 kind = getMapCellType((s32)b, mode);
         if (fn_802265DC((f32*)b, mode, 1) || kind == 3 || kind == 0xe || fn_802684A4(p, (f32*)b, mode)) {
             if (mode < 8) {
                 F32(p, 0x8) = F32(p, 0x2c4);
@@ -407,7 +407,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
     } else if (state == 5) {
         if (Player_RequestState(p, 0x20)) {
             U8(p, 0xcf1) = U8(p, 0xcf0);
-            u16 kind = fn_8022461C((s32)&dest, mode);
+            u16 kind = getMapCellType((s32)&dest, mode);
             if (kind == 0 || (u16)(kind - 2) <= 1 || kind == 0x21) {
                 U8(p, 0xcf0) = 0;
             } else {
@@ -448,7 +448,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         if (S32(p, 0x3b4) == 8) {
             if (Player_RequestState(p, 0x2a)) {
                 U8(p, 0xcf1) = U8(p, 0xcf0);
-                u16 kind = fn_8022461C((s32)&dest, mode);
+                u16 kind = getMapCellType((s32)&dest, mode);
                 if (kind == 0 || kind == 2 || kind == 0x21) {
                     U8(p, 0xcf0) = 0;
                 } else {
@@ -1673,7 +1673,7 @@ s32 fn_8024064C(char*);
 u8 fn_8022D75C(s32);
 void* GetPlayerPosition(s32);
 s32 fn_8023DE58(s32);
-u16 fn_8022461C(s32, s32);
+u16 getMapCellType(s32, s32);
 u8 fn_802265DC(f32*, int, int);
 bool fn_802684A4(char*, f32*, s32);
 bool fn_802DEABC();
@@ -1716,7 +1716,7 @@ void Player_UpdateWarpMove(char* player) {
             F32(player, WARP_DESTINATION_POSITION + 4) = target[1];
             F32(player, WARP_DESTINATION_POSITION + 8) = target[2];
         }
-        u16 ground = fn_8022461C((s32)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM));
+        u16 ground = getMapCellType((s32)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM));
         if (fn_802265DC((f32*)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM), 1) || ground == 3 || ground == 0xe || fn_802684A4(player, (f32*)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM))) {
                 if (S32(player, WARP_DESTINATION_ROOM) < WARP_TV_ROOM_COUNT) {
                     F32(player, WARP_DESTINATION_POSITION + 0) = F32(player, WARP_TV_FALLBACK_POSITION + 0);

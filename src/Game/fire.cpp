@@ -26,7 +26,7 @@ extern "C" s32 fn_80226AE0(void* a, s32 b);
 extern "C" s32 fn_802F9908(void* a, s32 b, s32 c);
 extern "C" u8 fn_801EE3C0(u16 a);
 extern "C" void fn_80226CA8(s32 a, s32 b, f32* c);
-extern "C" u16 fn_8022461C(void* a, s32 b);
+extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern u16 lbl_8046CB88[];
 extern f32 lbl_80540B50;
@@ -166,7 +166,7 @@ reject:
             return 0;
         }
         JGeometry::TVec3<f32> position(targetPosition);
-        targetTile = (u16)fn_8022461C(&position, roomOrCell);
+        targetTile = (u16)getMapCellType(&position, roomOrCell);
         if (targetTile == 0) {
             goto end_reject;
         }
@@ -198,19 +198,16 @@ extern "C" void fn_802BAA0C(char* p, const f32* v) {
     f32 v0;
     f32 na;
     f32 nb;
-    f32 x = lbl_80540B54 * (v[0] - v[2]) + v[2];
-    f32 y = lbl_80540B54 * (v[1] - v[3]) + v[3];
-    f32 z = lbl_80540B58;
+    f32 x = 0.5f * (v[0] - v[2]) + v[2];
+    f32 y = 0.5f * (v[1] - v[3]) + v[3];
+    ((JGeometry::TVec3<f32>*)(p + 0xc))->set(x, y, 0.0f);
     f32* w = (f32*)v;
-    *(f32*)(p + 0xc) = x;
     v0 = w[0];
-    na = -x;
     v1 = w[1];
-    *(f32*)(p + 0x10) = y;
-    nb = -y;
     v2 = w[2];
-    *(f32*)(p + 0x14) = z;
     v3 = w[3];
+    na = -x;
+    nb = -y;
     *(f32*)(p + 0x60) = v0;
     *(f32*)(p + 0x64) = v1;
     *(f32*)(p + 0x68) = v2;

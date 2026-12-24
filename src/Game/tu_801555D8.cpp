@@ -26,7 +26,7 @@ extern f32 lbl_8053D39C;
 extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" s32 fn_801F6874(u32 x);
-extern "C" u16 fn_8022461C(void* p, s32 b);
+extern "C" u16 getMapCellType(void* p, s32 b);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" const f32 sincosTable___5JMath[];
 extern f32 lbl_8053D388;
@@ -284,7 +284,7 @@ extern "C" void fn_80155B44(char* actor) {
             *(u32*)(self + 0xb0) = 0x12202;
         }
     }
-    if (*(u32*)(self + 0x90) == 3 && (s32)fn_8022461C(self + 0xc, *(s32*)(self + 0x4)) != 0x21 &&
+    if (*(u32*)(self + 0x90) == 3 && (s32)getMapCellType(self + 0xc, *(s32*)(self + 0x4)) != 0x21 &&
         !fn_8022517C(self + 0xc, *(s32*)(self + 0x4))) {
         *(f32*)(self + 0x298) = 1.0f;
         *(s32*)(self + 0x278) = 0;
@@ -1056,7 +1056,7 @@ extern "C" s32 fn_80157C68(char* self) {
     *(f32*)(self + 0x2b8) = lbl_8053D388 * JMath::sincosTable_.mTable[(u16)angle >> 5].first + *(f32*)(self + 0x2b8);
     angle = (s16)fn_801F6874(*(u32*)(self + 0x98));
     *(f32*)(self + 0x2bc) = lbl_8053D388 * JMath::sincosTable_.mTable[(u16)angle >> 5].second + *(f32*)(self + 0x2bc);
-    s32 k = (u16)fn_8022461C(self + 0x2b8, *(s32*)(self + 4));
+    s32 k = (u16)getMapCellType(self + 0x2b8, *(s32*)(self + 4));
     if ((u32)(k - 2) <= 1 || k == 0xe) {
         if (k == 0xe && fn_802DE9A0() == 1) {
             *(u8*)(self + 0x2a8) = 1;

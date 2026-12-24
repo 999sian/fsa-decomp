@@ -30,7 +30,7 @@ struct FsaResourceManager {
 
 extern "C" char lbl_804AB170[];
 extern const f32 lbl_805419B8;
-extern "C" u16 fn_8022461C(void* pos);
+extern "C" u16 getMapCellType(void* pos);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_8031C050(Actor* p, s16 n) {
     if (p) {
@@ -648,7 +648,7 @@ extern "C" void fn_8031C598(Actor* p) {
 
 extern "C" s32 fn_8031DAB0(Actor* p, s32 unused, void* pos) {
     u8* self = (u8*)p;
-    s32 kind = (u16)fn_8022461C(pos);
+    s32 kind = (u16)getMapCellType(pos);
 
     if (kind == 3) {
         *(f32*)(self + 0x44) = lbl_805419B8;

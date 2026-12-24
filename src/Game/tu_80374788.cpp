@@ -109,7 +109,7 @@ extern "C" const f32 lbl_80542EFC;
 extern "C" const f32 lbl_80542F00;
 extern "C" u8 fn_801F2618(Actor*,s32,s32);
 extern "C" u8 fn_80374964(Actor*,u8);
-extern "C" u16 fn_8022461C(void*,s32);
+extern "C" u16 getMapCellType(void*,s32);
 extern "C" s32 CountPlayersStandingOn(s32);
 extern "C" s32 fn_80238BC4(s32);
 extern "C" s32 fn_80239558(void*,s32,s32);
@@ -165,8 +165,8 @@ extern "C" void fn_80374BAC(Actor* this_) {
             probe.normalize();
             probe.scale(lbl_80542EFC);
             probe.add((*(JGeometry::TVec3f*)(p + 0xc)));
-            u16 tile = fn_8022461C(&probe, *(s32*)(p + 4));
-            u16 current = fn_8022461C(&(*(JGeometry::TVec3f*)(p + 0xc)), *(s32*)(p + 4));
+            u16 tile = getMapCellType(&probe, *(s32*)(p + 4));
+            u16 current = getMapCellType(&(*(JGeometry::TVec3f*)(p + 0xc)), *(s32*)(p + 4));
             if (current == 0x50 && (tile == 0 || tile == 0x50)) {
                 JGeometry::TVec3f saved((*(JGeometry::TVec3f*)(p + 0x3c)));
                 if (fn_80374964(this_, *(u32*)(p + 0x90) & 3) == 1) {
@@ -236,7 +236,7 @@ extern "C" void fn_80374BAC(Actor* this_) {
     probe.normalize();
     probe.scale(lbl_80542EFC);
     probe.add((*(JGeometry::TVec3f*)(p + 0xc)));
-    if (fn_8022461C(&probe, *(s32*)(p + 4)) == 0x50) {
+    if (getMapCellType(&probe, *(s32*)(p + 4)) == 0x50) {
         (*(JGeometry::TVec3f*)(p + 0x3c)).normalize();
         (*(JGeometry::TVec3f*)(p + 0x3c)).scale(lbl_80542ED8);
     }

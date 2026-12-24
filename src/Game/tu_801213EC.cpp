@@ -161,7 +161,7 @@ void fn_801EEC98(void*, s32, s32*, s32*, f32*, f32*, s32, s32);
 s32 fn_80138A30(void*);
 u8 fn_80230188(s32);
 u8 fn_8023F264(s32);
-u16 fn_8022461C(f32*);
+u16 getMapCellType(f32*);
 s32 v17__5ActorFiPf(void*, s32, f32*);
 void* __dt__5ActorFv(void*, s32);
 void __dl__FPv(void*);
@@ -1252,7 +1252,7 @@ extern "C" s32 fn_80123E80(u8* self, s32 state) {
 extern "C" s32 fn_80123E94() { return 3; }
 
 extern "C" s32 fn_80123E9C(u8* self, s32 arg, f32* data) {
-    u16 kind = fn_8022461C(data);
+    u16 kind = getMapCellType(data);
     for (s32 i = 0; i < 8; ++i) {
         if (kind == lbl_80464D84[i]) {
             return 0;

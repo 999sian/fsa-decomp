@@ -816,7 +816,7 @@ extern char* lbl_8053AAF8;
 extern const f32 lbl_8053FF50;
 
 #define TG() ((Tu8022G*)fn_802D6A9C())
-extern "C" u32 fn_8022461C(f32* pos, s32 room) {
+extern "C" u32 getMapCellType(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
             u8* g = fn_802D6A9C();

@@ -215,7 +215,7 @@ extern "C" u8 fn_8028C518(u8* this_, u8 mode) {
 extern "C" void fn_80239914(f32* rect, s32 room, s32 handle);
 extern "C" void fn_8020D7D0(void* list, s32 handle);
 extern "C" void* fn_8020D58C(void);
-extern "C" s16 fn_8022461C(f32* a, s32 b);
+extern "C" s16 getMapCellType(f32* a, s32 b);
 extern "C" const f32 lbl_80540504;
 extern "C" const f32 lbl_80540508;
 extern "C" const f32 lbl_8054050C;
@@ -315,8 +315,8 @@ extern "C" void fn_8028C7D0(u8* this_) {
         v.scale(16.0f);
         v += *(JGeometry::TVec3f*)(this_ + 0xc);
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) >= 16.0f) {
-            s16 a = fn_8022461C(&v.x, *(s32*)(this_ + 0x4));
-            if ((u16)fn_8022461C((f32*)(this_ + 0xc), *(s32*)(this_ + 0x4)) == 0x50 && ((u16)a == 0 || (u16)a == 0x50)) {
+            s16 a = getMapCellType(&v.x, *(s32*)(this_ + 0x4));
+            if ((u16)getMapCellType((f32*)(this_ + 0xc), *(s32*)(this_ + 0x4)) == 0x50 && ((u16)a == 0 || (u16)a == 0x50)) {
                 JGeometry::TVec3f sv(*(JGeometry::TVec3f*)(this_ + 0x3c));
                 if (fn_8028C518(this_, (*(u32*)(this_ + 0x90) >> 2) & 3) == 1) {
                     s32 x;
@@ -533,9 +533,9 @@ extern "C" void fn_8028C7D0(u8* this_) {
     }
 }
 
-extern "C" s16 fn_8022461C(float*, s32);
+extern "C" s16 getMapCellType(float*, s32);
 extern "C" int fn_8028D470(Actor* this_, int a, float* b) {
-    if ((s32)(u16)fn_8022461C(b, a) == 0xd) {
+    if ((s32)(u16)getMapCellType(b, a) == 0xd) {
         return 0;
     }
     return this_->Actor::v17(a, b);
@@ -596,7 +596,7 @@ extern "C" void fn_8028D5D0(u8* actor) {
         probePos.normalize();
         probePos.scale(lbl_80540520, probePos);
         probePos += *(JGeometry::TVec3<f32>*)(actor + 0x0C);
-        if ((u16)fn_8022461C(&probePos.x, *(s32*)(actor + 4)) == 0x50) {
+        if ((u16)getMapCellType(&probePos.x, *(s32*)(actor + 4)) == 0x50) {
             ((JGeometry::TVec3<f32>*)(actor + 0x3c))->normalize();
             ((JGeometry::TVec3<f32>*)(actor + 0x3c))->scale(lbl_80540500, *(JGeometry::TVec3<f32>*)(actor + 0x3c));
         }

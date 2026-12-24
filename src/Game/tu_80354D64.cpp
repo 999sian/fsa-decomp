@@ -35,7 +35,7 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s32);
 extern "C" void fn_801F0E34(void*, u32, u32);
 extern "C" void detach__5ActorFv(void*);
-extern "C" u16 fn_8022461C(f32* pos);
+extern "C" u16 getMapCellType(f32* pos);
 extern "C" s32 v17__5ActorFiPf(void* this_, s32 room, f32* pos);
 extern "C" s32 fn_801F132C(void* this_, s32 a, s32 b, void* state);
 extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c);
@@ -186,7 +186,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
 extern "C" s32 fn_8035533C(void* this_, s32 param2, f32* param3) {
     u8* p = (u8*)this_;
     if (*(s32*)(p + 0x230) == 0) {
-        s32 kind = fn_8022461C(param3);
+        s32 kind = getMapCellType(param3);
         if (kind == 0x27 || kind == 3) {
             return 0;
         }

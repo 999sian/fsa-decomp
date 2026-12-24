@@ -17,7 +17,7 @@ struct TndrMotion { u8 pad[0x2a8]; s32 state; JGeometry::TVec2<f32> points[2]; }
 extern "C" u8 fn_800FD5E8(void* ring, u8 i);
 extern "C" s32 fn_800FE25C(void* ring, u8 i);
 extern "C" u8 fn_801CC9F8(void* p, s32 room);
-extern "C" u16 fn_8022461C(void* p, s32 room);
+extern "C" u16 getMapCellType(void* p, s32 room);
 extern "C" u8 fn_801CAEF4(char* this_, void* p, s32 room);
 extern "C" void fn_801C9234(char* this_, f32* out);
 extern "C" void* lbl_8053AAF8;
@@ -372,14 +372,14 @@ extern "C" f32 lbl_8053EEF4;
 extern "C" f32 lbl_8053EEF8;
 extern "C" u8 fn_801CCB1C(void* pos, s32 layer);
 extern "C" u8 fn_801CC9F8(void* pos, s32 layer);
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 #pragma opt_lifetimes off
 #pragma opt_propagation off
 static inline void tndrUpdateTarget(char* this_) {
     const JGeometry::TVec3<f32>& pos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
     Vec q;
     JGeometry::setTVec3f(&pos.x, &q.x);
-    if (fn_801CC9F8(this_ + 0xc, *(s32*)(this_+4)) && !fn_8022461C(&q, *(s32*)(this_+4))) {
+    if (fn_801CC9F8(this_ + 0xc, *(s32*)(this_+4)) && !getMapCellType(&q, *(s32*)(this_+4))) {
         *(f32*)(this_ + 0x32c) = q.x;
         *(f32*)(this_ + 0x330) = q.y;
         *(f32*)(this_ + 0x334) = q.z;

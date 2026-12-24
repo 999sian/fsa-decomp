@@ -168,7 +168,7 @@ extern "C" void fn_802297FC(Actor* this_) {
 #pragma opt_propagation reset
 extern "C" s32 fn_80237774(u32 idx);
 extern "C" s32 lbl_80529DEC[];
-extern "C" u16 fn_8022461C(void* pos, u32 room);
+extern "C" u16 getMapCellType(void* pos, u32 room);
 extern "C" u8 fn_80239D38(void);
 extern "C" u8 fn_80236B50(u32 idx);
 extern "C" u8 fn_80236AB4(u32 idx);
@@ -278,7 +278,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
         } else {
             *(f32*)(p + 0xc) += lbl_8053FFDC;
         }
-        if (*(f32*)(p + 0x10) < *(f32*)(p + 0x28) - lbl_8053FFE4 || fn_8022461C(p + 0xc, *(u32*)(p + 0x4)) != 0x3b) {
+        if (*(f32*)(p + 0x10) < *(f32*)(p + 0x28) - lbl_8053FFE4 || getMapCellType(p + 0xc, *(u32*)(p + 0x4)) != 0x3b) {
             *(u8*)(p + 0x11c) = 0;
         }
         break;

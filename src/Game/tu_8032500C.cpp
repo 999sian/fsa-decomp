@@ -150,7 +150,7 @@ extern "C" void fn_8032506C(Actor* turtle) {
 
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, f32* b, s32 d, s32 e);
-extern "C" u16 fn_8022461C(s32 a, s32 b);
+extern "C" u16 getMapCellType(s32 a, s32 b);
 extern "C" u16 fn_80226850(s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* lbl_8053AC98;
@@ -186,7 +186,7 @@ extern "C" u32 fn_80325548(Actor* a, s32 b, s32 c) {
     if (fn_8020D6AC(base + base[1] * 0x784 + 4, b, reinterpret_cast<f32*>(c), region, 0) != 0) {
         return 1;
     }
-    s32 kind = fn_8022461C(c, b);
+    s32 kind = getMapCellType(c, b);
     s32 sub = fn_80226850(c, b);
     if (kind == 0x20) {
         return 1;
@@ -236,7 +236,7 @@ extern "C" void fn_80325754(Actor* a) {
 
     flag = 0;
     mode = 7;
-    if (*(f32*)(p + 0x14) == 0.0f && (s32)fn_8022461C((s32)(p + 0xc), *(s32*)(p + 4)) == 0x39) {
+    if (*(f32*)(p + 0x14) == 0.0f && (s32)getMapCellType((s32)(p + 0xc), *(s32*)(p + 4)) == 0x39) {
         mode = 0;
     }
     PSMTXIdentity(m);
@@ -527,7 +527,7 @@ extern "C" void fn_80326208(Actor* a) {
     SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x5a, 1, 1, 0, 0, 1);
     SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x5b, 1, 1, 0, 0, 1);
     fn_801F0E34(a, 0x30001, 0);
-    sVar = (u16)fn_8022461C(reinterpret_cast<s32>(&a->field_0C), a->field_04);
+    sVar = (u16)getMapCellType(reinterpret_cast<s32>(&a->field_0C), a->field_04);
     if (sVar == 0x39 || sVar == 0xd || sVar == 0x3b) {
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f3, -1, 1, 0, 0, 1);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f4, 0, 0, 0, 0, 1);

@@ -2264,7 +2264,7 @@ void fn_802771C8(char* p) {
 }
 extern "C" {
 void fn_802808E8(char*, f32);
-u16 fn_8022461C(void*, void*);
+u16 getMapCellType(void*, void*);
 void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 }
 /* Per-frame airborne step for a player-like actor: applies velocity (+0x350) to the position (+8),
@@ -2343,7 +2343,7 @@ void fn_80277220(char* player) {
     }
     U8(player, 0x3fa)++;
     if (F32(player, 0x10) <= 0.0f) {
-        if (fn_8022461C(player + 8, PTR(player, 0x3b4)) == 0x39) {
+        if (getMapCellType(player + 8, PTR(player, 0x3b4)) == 0x39) {
             if (PTR(player, 0x1370) == NULL) {
                 PTR(player, 0x1370) = SpawnParticleEffect(PTR(player, 0x3b4), player + 8, 0x3d4, 0, -1, (s32)(player + 0x13a8), NULL, 1, 1.0f);
             } else {
@@ -2485,7 +2485,7 @@ inline bool hitInMask(char* p) {
 }
 
 void fn_80277F98(char* p) {
-    u16 g = fn_8022461C(p + 8, PTR(p, 0x3b4));
+    u16 g = getMapCellType(p + 8, PTR(p, 0x3b4));
     s32 h;
     if (S32(lbl_8053AAF8, 0x4c) != 0xb && U8(p, 0xcfc) == 1 && !((u8(*)(char*))fn_8025F448)(p)) {
         if (g == 3 || g == 0xe || g == 0x3a) {
@@ -3985,7 +3985,7 @@ void fn_8027C6C4(char* player) {
             JGeometry::TVec3<f32> floorProbe;
             fn_8024B298(player, 2, &floorProbe.x);
             floorProbe.y += 2.0f;
-            if (fn_8022461C(&floorProbe, PTR(player, REBOUND_ROOM)) != 2) {
+            if (getMapCellType(&floorProbe, PTR(player, REBOUND_ROOM)) != 2) {
                 landVel(player);
             }
         }
@@ -4090,7 +4090,7 @@ extern "C++" void JPAGetXYZRotateMtx(s16, s16, s16, f32 (*)[4]);
 extern "C" const s32 lbl_8046BC98[];
 inline void groundDustFx(char* p) {
     if (F32(p, 0x10) <= 0.0f) {
-        if (fn_8022461C(p + 8, PTR(p, 0x3b4)) == 0x39) {
+        if (getMapCellType(p + 8, PTR(p, 0x3b4)) == 0x39) {
             if (PTR(p, 0x1370) == NULL) {
                 PTR(p, 0x1370) = SpawnParticleEffect(PTR(p, 0x3b4), p + 8, 0x3d4, 0, -1, (s32)(p + 0x13a8), NULL, 1, 1.0f);
             } else {
@@ -4256,7 +4256,7 @@ void fn_8027CC90(char* p) {
             U8(p, 0x458) = 1;
         }
         if (F32(p, 0x10) <= 0.0f) {
-            u16 g = fn_8022461C(p + 8, PTR(p, 0x3b4));
+            u16 g = getMapCellType(p + 8, PTR(p, 0x3b4));
             if ((g == 3 || g == 14) && !fn_8024B24C(p)) {
                 Player_RequestState(p, 0);
             } else {
@@ -4424,7 +4424,7 @@ void fn_8027A1E0(char* p) {
                 U8(p, 0x3fa) = 6;
             }
         }
-        if (fn_8022461C(p + 8, PTR(p, 0x3b4)) == 0x39) {
+        if (getMapCellType(p + 8, PTR(p, 0x3b4)) == 0x39) {
             if (PTR(p, 0x1378) != NULL && oldDir != S32(p, 0x3dc)) {
                 EmitterObj* e = (EmitterObj*)PTR(p, 0x1378);
                 e->mF4 |= 1;
@@ -4634,7 +4634,7 @@ void fn_8027AAD0(char* p) {
         a = fn_8024EE0C(p);
         UpdateEmitterPosition(PTR(p, 0x12bc), &w, fn_8024EE14(p), a + 1, 0);
     }
-    if (fn_8022461C(p + 8, PTR(p, 0x3b4)) == 0x39) {
+    if (getMapCellType(p + 8, PTR(p, 0x3b4)) == 0x39) {
         if (PTR(p, 0x1378) == NULL) {
             PTR(p, 0x1378) = SpawnParticleEffect(PTR(p, 0x3b4), p + 8, 0x3d4, 0, -1, (s32)(p + 0x13a8), NULL, 1, 1.0f);
         } else {

@@ -49,7 +49,7 @@ struct YasiDrawParam {
     }
 };
 extern const char lbl_804721B0[];
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802DEB58(void);
@@ -82,7 +82,7 @@ extern "C" void fn_8034C9B0(Actor* a, s32 b, s32 c) {
 
 extern "C" void fn_8034C9D4(Actor* a) {
     u8* p = (u8*)a;
-    s32 c = fn_8022461C(&a->field_0C, a->field_04);
+    s32 c = getMapCellType(&a->field_0C, a->field_04);
     if (c == 0xd || c == 0x3b || c == 0x39) {
         *(f32*)(p + 0x14) = 0.0f;
         *(f32*)(p + 0x3c) = 0.0f;

@@ -24,7 +24,7 @@ extern "C" void fn_801F06F0(u8* this_, void* p, s32 idx, DrawRec* rec, s32 mode,
 extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
-extern "C" u16 fn_8022461C(s32 a, s32 b);
+extern "C" u16 getMapCellType(s32 a, s32 b);
 extern "C" u16 fn_80226850(s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
@@ -73,7 +73,7 @@ extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void UpdateEmitterPosition(void* a, void* b, s8 c, s32 d, s32 e);
 extern "C" BOOL fn_8014AD2C(u8* this_, s32 room, f32* pos) {
     int roomLater = room;
-    s32 kind = ((u16 (*)(f32*, s32))fn_8022461C)(pos, roomLater);
+    s32 kind = ((u16 (*)(f32*, s32))getMapCellType)(pos, roomLater);
     s32 sub = ((u16 (*)(f32*, s32))fn_80226850)(pos, roomLater);
 
     if ((u32)(kind - 0x10) <= 7 || (sub >= 0x140 && sub <= 0x15f)) {

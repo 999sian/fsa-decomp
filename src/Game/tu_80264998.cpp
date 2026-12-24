@@ -11,7 +11,7 @@ extern "C" int fn_80248778(void*);
 extern "C" int fn_80240888(void*);
 extern "C" unsigned char fn_8025F448(char* p);
 extern "C" int fn_8023DE58(int idx);
-extern "C" u16 fn_8022461C(void*, s32);
+extern "C" u16 getMapCellType(void*, s32);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 type, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern const f32 lbl_805401F0;
@@ -188,7 +188,7 @@ extern "C" void fn_80264998(char* p) {
     playerSprite64998(*(s32*)(self+0x3b4),(void*)&draw,table+0x14,sprite,&rec);
     DrawRec water;
     if(self[0x458]==1&&*(s32*)(self+0x3dc)==2)((u8*)&water.w10)[3]=128;
-    u16 tile=fn_8022461C(self+8,*(s32*)(self+0x3b4));
+    u16 tile=getMapCellType(self+8,*(s32*)(self+0x3b4));
     JGeometry::TVec3<f32> waterPos=*(JGeometry::TVec3<f32>*)(self+8);
     waterPos.y+=lbl_805401F4;
     if(*(f32*)(self+0x10)<=lbl_805401F0&&fn_8022517C(self+8,*(s32*)(self+0x3b4))){
@@ -257,7 +257,7 @@ machine:
         }
     }
     if (*(f32*)(p + 0x10) <= lbl_805401F0 &&
-        fn_8022461C(p + 8, *(int*)(p + 0x3b4)) == 0x39) {
+        getMapCellType(p + 8, *(int*)(p + 0x3b4)) == 0x39) {
         if (*(unsigned short*)(p + 0x3c4) != *(unsigned short*)(p + 0x3c6) ||
             fnDist(p, &d2) > lbl_80540200) {
             goto show;

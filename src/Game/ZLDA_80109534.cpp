@@ -340,7 +340,7 @@ extern "C" s32 fn_800FDEA0(void*,void*,void*,s32*,s16*,s32,f32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
 extern "C" void fn_80239914(void*,s32,s32);
 extern "C" u32 fn_8022C52C(s32,u32);
-extern "C" u16 fn_8022461C(void*,s32);
+extern "C" u16 getMapCellType(void*,s32);
 extern "C" void fn_801F2618(void*,void*,s32);
 extern "C" u8* lbl_8053AB10;
 extern const char lbl_80464204[];
@@ -530,7 +530,7 @@ extern "C" void fn_80109FA4(u8* p) {
  }
  if((*(u8*)(p+0x338)))fn_80239914(&rect,(*(s32*)(p+4)),(*(s32*)(p+0x198)));
  if((*(u8*)(p+0x339)) && !fn_8022C52C((*(s32*)(p+0x300)),0x400)){
-   u16 tile=fn_8022461C(p+0xc,(*(s32*)(p+4)));
+   u16 tile=getMapCellType(p+0xc,(*(s32*)(p+4)));
    u8 found=zeldaGroundTile(tile);
    if(!found)fn_801F2618(p,&probe,0);
  }

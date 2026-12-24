@@ -51,13 +51,13 @@ extern "C" void fn_802D2B04(void* this_, s32 b, s32 c) {
     fn_801F132C(this_, b, c, (s32*)((char*)this_ + 0x234));
 }
 
-extern "C" u16 fn_8022461C(YasiVec* pos, u32 room);
+extern "C" u16 getMapCellType(YasiVec* pos, u32 room);
 extern "C" void SpawnParticleEffect(u32 room, YasiVec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_802D2B28(char* p) {
-    s32 c = fn_8022461C((YasiVec*)(p + 0xc), *(u32*)(p + 0x4));
+    s32 c = getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4));
     if (c == 0xd || c == 0x3b || c == 0x39) {
         *(f32*)(p + 0x14) = lbl_80540F18;
         *(f32*)(p + 0x3c) = lbl_80540F18;

@@ -6,7 +6,7 @@
 #include "JSystem/JGeometry/Vec.h"
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
-extern "C" u32 fn_8022461C(void* p);
+extern "C" u32 getMapCellType(void* p);
 extern "C" u8 fn_802265DC(void* a, void* b, u32 c);
 extern "C" u8* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* obj, void* a, void* b, u32 c, u32 d);
@@ -80,7 +80,7 @@ extern "C" BOOL fn_801BEE6C(void* raw, int id, f32* pos) {
     BOOL result;
     void* a = (void*)id;
     f32* b = pos;
-    switch ((u16)fn_8022461C(b)) {
+    switch ((u16)getMapCellType(b)) {
     case 3: case 13: case 14: return FALSE;
     }
     result = TRUE;

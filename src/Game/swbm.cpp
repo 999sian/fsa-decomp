@@ -11,7 +11,7 @@ extern void* lbl_804A1160[];
 extern const char lbl_80466880[];
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, s32 b, void* d, const char* e);
-extern "C" u16 fn_8022461C(s32 a, s32 b);
+extern "C" u16 getMapCellType(s32 a, s32 b);
 extern "C" u16 fn_80226850(s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 struct SinCos {
@@ -312,7 +312,7 @@ extern "C" s32 fn_8017AAF8(char* this_, s32 p1, s32 p2) {
     if (fn_8020D6AC(base + 4 + base[1] * 0x784, p1, p2, handle, lbl_80466880) == 1) {
         return 1;
     }
-    s32 kind = fn_8022461C(p2, p1);
+    s32 kind = getMapCellType(p2, p1);
     s32 sub = fn_80226850(p2, p1);
     if ((u32)(kind - 0x10) <= 7 || (sub >= 0x140 && sub <= 0x15f)) {
         *(s32*)(this_ + 0x238) = 0;

@@ -18,7 +18,7 @@ extern "C" u8 fn_801F305C(void* this_);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" void fn_801F0E34(void* this_, u32 code, s32 z);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" u16 fn_8022461C(void* p, s32 room);
+extern "C" u16 getMapCellType(void* p, s32 room);
 extern "C" void* SpawnParticleEffect(s32 map, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void detach__5ActorFv(void* this_);
 extern const s32 lbl_804A0650[];
@@ -112,7 +112,7 @@ extern "C" void fn_80166EC4(u8* this_) {
     *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
     u8 r31 = 0;
     if (*(s32*)(this_ + 0x230) != 3) {
-        if ((s32)(u16)fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4)) == 0xe) {
+        if ((s32)(u16)getMapCellType(this_ + 0xc, *(s32*)(this_ + 4)) == 0xe) {
             fn_801F0E34(this_, 0x4001a, 0);
             *(f32*)(this_ + 0x44) = 0.0f;
             *(f32*)(this_ + 0x40) = 0.0f;

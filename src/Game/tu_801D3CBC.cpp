@@ -125,7 +125,7 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
 }
 
 extern s32 lbl_8053EE00;
-extern "C" u16 fn_8022461C(void* pos, s32 room);
+extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 fn_80226850(void* pos, s32 room);
 #pragma opt_propagation off
 extern "C" void fn_801D41B8(void* __restrict this_) {
@@ -161,7 +161,7 @@ extern "C" void fn_801D41B8(void* __restrict this_) {
         pos[2] = z;
     }
 
-    if (fn_8022461C(pos, 0) == 1) {
+    if (getMapCellType(pos, 0) == 1) {
         t = fn_80226850(pos, 0);
         switch (t) { case 0x9b: case 0x9c:
             flag = TRUE; break;

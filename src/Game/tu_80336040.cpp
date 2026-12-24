@@ -271,14 +271,14 @@ extern "C" void fn_80336298(Actor* self) {
 
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, int a, f32* b, s32 d, int e);
-extern "C" u16 fn_8022461C(void* a, s32 b);
+extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802265DC(f32* b, int a, int c);
 #pragma opt_propagation off
 extern "C" u8 fn_80336C44(Actor* a, s32 b, f32* c) {
     struct L {
         static inline u8 tile(f32* c, s32 b) {
-            s32 code = fn_8022461C(c, b);
+            s32 code = getMapCellType(c, b);
             if (code == 0 || code == 2 || code == 0x50 || code == 0x39 || code == 0xd || code == 0x61) {
                 return 0;
             }

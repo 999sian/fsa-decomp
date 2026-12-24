@@ -196,7 +196,7 @@ void fn_802212AC(void* this_);
 void fn_802216E8(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_801F0E34(void* this_, s32 p1, s32 p2);
-u16 fn_8022461C(void* pos, u32 room);
+u16 getMapCellType(void* pos, u32 room);
 u8 fn_80224B88(void* pos, u32 room);
 u8 fn_80224E88(void* pos, u32 room);
 s32 fn_801CD30C(s32 val);
@@ -246,7 +246,7 @@ void fn_80223664(void* this_, u8 flag) {
         break;
     case 5: {
         s32 se = 0x400e7;
-        if (fn_8022461C(p + 0xc, *(u32*)(p + 0x4)) == 0x39) {
+        if (getMapCellType(p + 0xc, *(u32*)(p + 0x4)) == 0x39) {
             se = 0x400e8;
         } else if (fn_80224B88(p + 0xc, *(u32*)(p + 0x4))) {
             se = 0x400e9;

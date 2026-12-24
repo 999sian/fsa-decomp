@@ -147,7 +147,7 @@ extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" void* GetActorPool();
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
-extern "C" u16 fn_8022461C(void*, s32);
+extern "C" u16 getMapCellType(void*, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
@@ -189,7 +189,7 @@ extern "C" void fn_8015CCF8(char* this_) {
             Actor_CreateByID(GetActorPool(), 'HART', *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
         return;
     }
-    if ((int)fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4)) == 0x3b) {
+    if ((int)getMapCellType(this_ + 0xc, *(s32*)(this_ + 4)) == 0x3b) {
         ((KethVT*)this_)->v7();
         return;
     }

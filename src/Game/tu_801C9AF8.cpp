@@ -75,7 +75,7 @@ struct HitRectMgr {
 };
 extern "C" HitRectMgr* fn_8020D58C(void);
 extern "C" bool fn_8020D6AC(void* l, s32 kind, const JGeometry::TVec3f& pos, s32 exclude, const u32* names);
-extern "C" u16 fn_8022461C(JGeometry::TVec3f* pos, s32 room);
+extern "C" u16 getMapCellType(JGeometry::TVec3f* pos, s32 room);
 extern "C" u16 fn_80226850(JGeometry::TVec3f* pos, s32 room);
 extern "C" u8 fn_802265DC(JGeometry::TVec3f* pos, s32 room, s32 zero);
 extern const u32 lbl_8053EF18[2];
@@ -98,7 +98,7 @@ extern "C" u8 fn_801C9AF8(char* p, s32 room, const JGeometry::TVec3f* in) {
         }
     }
     if (ok) {
-        switch (fn_8022461C(&pos, room)) {
+        switch (getMapCellType(&pos, room)) {
         case 0x27:
         case 0x28:
         case 0x29:
