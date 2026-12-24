@@ -149,7 +149,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32 a);
 extern "C" BOOL fn_802308E0(s32 a);
 extern "C" u8 fn_8023077C(void);
 extern "C" void* lbl_8053AD70;
-extern "C" const u32 lbl_8046D4F0[];
+extern "C" const u32 gLstiPickupItemIds[];
 extern "C" const f32 lbl_80540C3C;
 extern "C" void fn_8037AE30(void* a);
 extern "C" void* GetPlayerPosition(s32 a);
@@ -188,7 +188,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
     xOffset = lbl_80540C38;
     yOffset = lbl_80540C3C;
     tableOffset = index * 4;
-    table = (const u8*)lbl_8046D4F0;
+    table = (const u8*)gLstiPickupItemIds;
     roomBits = (u32)room << 26;
     i = 0;
     offset = 0;
