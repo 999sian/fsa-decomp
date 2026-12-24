@@ -74,7 +74,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0D20(void* p, s32 id);
-extern "C" void fn_801EC7B8(char* p);
+extern "C" void Hrmn_CheckFinishLine(char* p);
 extern u32 lbl_80469CB8[];
 extern "C" u8 fn_803865B8(void* obj);
 extern "C" u8 fn_80384C58(void* obj, void* b);
@@ -285,7 +285,7 @@ extern "C" void fn_801EBE7C(char* p) {
         break;
     case 10:
         fn_80215DB8(p + 0x2b8);
-        fn_801EC7B8(p);
+        Hrmn_CheckFinishLine(p);
         break;
     case 11:
         fn_80215DB8(p + 0x2b8);
@@ -449,7 +449,7 @@ static inline f32 hrmn_clamp(f32 t) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_801EC7B8(char* p) {
+extern "C" void Hrmn_CheckFinishLine(char* p) {
     struct Local {
         static inline bool eq(s32 a, s32 b) {
             return a == b;
