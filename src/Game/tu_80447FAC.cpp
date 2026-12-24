@@ -87,52 +87,42 @@ extern "C" u8* lbl_8053AED0;
 extern "C" f32 fn_8043D514(u8*);
 extern "C" f32 fn_8043D57C(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
-#pragma opt_propagation off
-extern "C" void fn_80447FAC(Obj80447C30* self)
-{
-    void* res;
-    u8* cursor = (u8*)self;
-    const TagEntry* tag;
-    int i;
-    tag = lbl_804906A8;
-    i = 0;
-    for (; i < 4; i++, cursor += 4, tag++) {
+#pragma opt_propagation on
+extern "C" void fn_80447FAC(Obj80447C30* self) {
+    for (int i = 0; i < 4; i++) {
         if (i < 2) {
-            PaneState_MoveFromCenter(((Obj80447C30*)cursor)->a[0], lbl_80543DA0, fn_8043D514(lbl_8053AED0));
-            PaneState_MoveFromCenter(((Obj80447C30*)cursor)->b[0], lbl_80543DA0, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543DA0, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543DA0, fn_8043D514(lbl_8053AED0));
         } else {
-            PaneState_MoveFromCenter(((Obj80447C30*)cursor)->a[0], lbl_80543DA0, fn_8043D57C(lbl_8053AED0));
-            PaneState_MoveFromCenter(((Obj80447C30*)cursor)->b[0], lbl_80543DA0, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543DA0, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543DA0, fn_8043D57C(lbl_8053AED0));
         }
         if (self->f2c & (u8)(1 << i)) {
-            if (!self->screen->search(tag->tag0)->isVisible()) {
-                self->screen->search(tag->tag0)->show();
-                self->screen->search(tag->tag1)->show();
+            if (!self->screen->search(lbl_804906A8[i].tag0)->isVisible()) {
+                self->screen->search(lbl_804906A8[i].tag0)->show();
+                self->screen->search(lbl_804906A8[i].tag1)->show();
             }
         } else {
-            if (self->screen->search(tag->tag0)->isVisible()) {
-                self->screen->search(tag->tag0)->hide();
-                self->screen->search(tag->tag1)->hide();
+            if (self->screen->search(lbl_804906A8[i].tag0)->isVisible()) {
+                self->screen->search(lbl_804906A8[i].tag0)->hide();
+                self->screen->search(lbl_804906A8[i].tag1)->hide();
             }
         }
-        if (self->screen->search(tag->tag0)->isVisible()) {
-            if ((&self->f28)[i] >= 100) {
-                (&self->f28)[i] = 99;
-            }
-            int num = (&self->f28)[i];
-            int units = num % 10;
-            int tens = num / 10;
-            res = GetSharedArchiveResource('TIMG', lbl_804B1C30[tens]);
-            self->screen->search(*(u64*)(tag->pad2 + 0x10))->changeTexture(res, 0);
-            self->screen->search(*(u64*)(tag->pad2 + 0x18))->changeTexture(res, 0);
-            res = GetSharedArchiveResource('TIMG', lbl_804B1C30[units]);
-            self->screen->search(*(u64*)(tag->pad2 + 0x20))->changeTexture(res, 0);
-            self->screen->search(*(u64*)(tag->pad2 + 0x28))->changeTexture(res, 0);
+        if (self->screen->search(lbl_804906A8[i].tag0)->isVisible()) {
+            u8* value = &self->f28 + i;
+            if (*value >= 100) *value = 99;
+            void* t;
+            int mod = *value % 10;
+            t = GetSharedArchiveResource('TIMG', lbl_804B1C30[*value / 10]);
+            self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x10))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x18))->changeTexture(t, 0);
+            t = GetSharedArchiveResource('TIMG', lbl_804B1C30[mod]);
+            self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x20))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x28))->changeTexture(t, 0);
         }
     }
     self->f2c = 0;
 }
-#pragma opt_propagation reset
 extern "C" void fn_804482EC(void* self_) {
     u8* self = (u8*)self_;
     fn_8013B490(lbl_8053AB10);
