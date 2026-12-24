@@ -995,25 +995,29 @@ extern "C" s32 lbl_8049F640[];
 extern "C" const f32 lbl_8053D118;
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 #pragma opt_propagation off
+// Moves the Moldorm's joints along the path its head took. mode 0 pushes the head's
+// position and angle into the history and puts every joint (and its body effect) on
+// the history entry lbl_8049F640 picks for it (a closer set at 1 health); mode 1 only
+// shifts the heights, for when the body is in the air.
 extern "C" void fn_8014A2CC(char* p, s32 mode) {
-    char* pos;
-    u16* angle;
-    s32* table;
-    char* eff;
+    char* joint;
+    u16* jointAngle;
+    s32* jointDelay;
+    char* bodyEff;
     s32 i;
-    s32 start = 0;
-    if (*(s32*)(p + 0x274) == 1) start = 7;
-    char* a = p + 0x3a8;
-    char* b = p + 0x9c;
-    s32 n = 78;
+    s32 delaySet = 0;
+    if (((DgtlObj*)p)->health == 1) delaySet = 7;
+    char* entry = p + 0x3a8;       // history[78], relative to history[0]
+    char* angleEntry = p + 0x9c;   // historyAngles[78], relative to historyAngles[0]
+    s32 n = DGTL_HISTORY_NUM - 2;
     if (mode == 0) {
-        for (; n >= 0; a -= 12, n--, b -= 2) {
-            *(JGeometry::TVec3<f32>*)(p + 0x3d8 + (n+1)*12) = *(JGeometry::TVec3<f32>*)(a + 0x3d8);
-            *(u16*)(b+0x33a) = *(u16*)(b+0x338);
+        for (; n >= 0; entry -= 12, n--, angleEntry -= 2) {
+            *(JGeometry::TVec3<f32>*)(p + 0x3d8 + (n+1)*12) = *(JGeometry::TVec3<f32>*)(entry + 0x3d8);
+            *(u16*)(angleEntry+0x33a) = *(u16*)(angleEntry+0x338);
         }
     } else {
-        for (; n >= 0; n--, a -= 12) {
-            *(f32*)(a+0x3ec) = *(f32*)(a+0x3e0);
+        for (; n >= 0; n--, entry -= 12) {
+            *(f32*)(entry+0x3ec) = *(f32*)(entry+0x3e0);
         }
     }
     if (mode == 0) {
@@ -1024,47 +1028,50 @@ extern "C" void fn_8014A2CC(char* p, s32 mode) {
     } else {
         *(f32*)(p+0x3e0) = *(f32*)(p+0x14);
     }
-    pos = p;
-    angle = (u16*)p;
-    table = lbl_8049F640;
-    eff = p;
-    for (i=0; i<6; i++, pos+=12, angle++, table++, eff+=4) {
-        s32 index = lbl_8049F640[start+i];
+    // joints[1..6], angles[0..5], bodyEff[0..4]
+    joint = p;
+    jointAngle = (u16*)p;
+    jointDelay = lbl_8049F640;
+    bodyEff = p;
+    for (i=0; i<6; i++, joint+=12, jointAngle++, jointDelay++, bodyEff+=4) {
+        s32 index = lbl_8049F640[delaySet+i];
         char* src = p + index*12;
-        *(f32*)(pos+0x2cc) = *(f32*)(src+0x3d8);
-        *(f32*)(pos+0x2d0) = *(f32*)(src+0x3dc);
-        *(f32*)(pos+0x2d4) = *(f32*)(src+0x3e0);
-        *(u16*)((char*)angle+0x2ae) = *(u16*)(p+0x338+index*2);
+        *(f32*)(joint+0x2cc) = *(f32*)(src+0x3d8);
+        *(f32*)(joint+0x2d0) = *(f32*)(src+0x3dc);
+        *(f32*)(joint+0x2d4) = *(f32*)(src+0x3e0);
+        *(u16*)((char*)jointAngle+0x2ae) = *(u16*)(p+0x338+index*2);
         if (mode != 0) {
-            s32 zindex = *table;
-            zindex *= lbl_8053D118;
-            *(f32*)(pos+0x2d4) = *(f32*)(p+0x3e0+zindex*12);
+            s32 heightIndex = *jointDelay;
+            heightIndex *= lbl_8053D118;
+            *(f32*)(joint+0x2d4) = *(f32*)(p+0x3e0+heightIndex*12);
         }
         if (i<5) {
-            void* emitter = *(void**)(eff+0x798);
+            void* emitter = *(void**)(bodyEff+0x798);
             if (emitter == 0) {
-                *(void**)(eff+0x798) = SpawnParticleEffect(*(s32*)(p+4), p+0x2c0+(i+1)*12, 0x11c, 0,0,0,0,1, lbl_8053D0B4-lbl_8053D0BC*(f32)i);
+                *(void**)(bodyEff+0x798) = SpawnParticleEffect(*(s32*)(p+4), p+0x2c0+(i+1)*12, 0x11c, 0,0,0,0,1, lbl_8053D0B4-lbl_8053D0BC*(f32)i);
             } else {
                 *((u8*)emitter+0xbb) = (u8)*(f32*)(p+0x294);
-                UpdateEmitterPosition(*(void**)(eff+0x798), p+0x2c0+(i+1)*12,0,0,1);
+                UpdateEmitterPosition(*(void**)(bodyEff+0x798), p+0x2c0+(i+1)*12,0,0,1);
             }
         }
     }
-    s32* tail = lbl_8049F640+6;
+    // The tail, joints[7], carries the two tail effects.
+    s32* tailDelay = lbl_8049F640+6;
     DgtlObj* obj = (DgtlObj*)p;
-    s32 index = tail[start];
+    s32 index = tailDelay[delaySet];
     char* src = p+index*12;
     *(f32*)(p+0x314) = *(f32*)(src+0x3d8);
     *(f32*)(p+0x318) = *(f32*)(src+0x3dc);
     *(f32*)(p+0x31c) = *(f32*)(src+0x3e0);
     obj->angles[6] = obj->historyAngles[index];
-    eff = p;
-    for (s32 j=0;j<2;j++,eff+=4) UpdateEmitterPosition(*(void**)(eff+0x7c0),p+0x314,0,0,1);
+    bodyEff = p;
+    for (s32 j=0;j<2;j++,bodyEff+=4) UpdateEmitterPosition(*(void**)(bodyEff+0x7c0),p+0x314,0,0,1);
     if (mode != 0) {
-        s32 zindex = *tail;
-        zindex *= lbl_8053D118;
-        obj->joints[7].z = obj->history[zindex].z;
+        s32 heightIndex = *tailDelay;
+        heightIndex *= lbl_8053D118;
+        obj->joints[7].z = obj->history[heightIndex].z;
     }
+    // The head joint is where the head is now.
     *(f32*)(p+0x2c0) = *(f32*)(p+0x3d8);
     *(f32*)(p+0x2c4) = *(f32*)(p+0x3dc);
     *(f32*)(p+0x2c8) = *(f32*)(p+0x3e0);
