@@ -319,7 +319,7 @@ extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s1
 extern "C" void fn_80429DE0();
 extern "C" void fn_80429DE4(const s16 s, const s16 t);
 extern "C" void fn_80429DF4(const s16 x, const s16 y, const s16 z);
-typedef GXRenderModeObj THPRenderMode;
+typedef const GXRenderModeObj THPRenderMode;
 extern "C" void fn_80429E08(THPRenderMode* rmode);
 extern "C" void fn_8042A2A4(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx);
 extern "C" void fn_8042A2CC();
