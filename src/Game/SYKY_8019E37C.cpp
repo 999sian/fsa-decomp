@@ -36,6 +36,10 @@ struct SykyAfState {
     void setCount(s32 idx, u8 v) { arr[idx] = v; }
     void setCountC(const s32 idx, const u8 v) { arr[idx] = v; }
     void setCountI(int idx, int v) { arr[idx] = v; }
+    void setCountJ(s32 idx, const u8 v) { arr[idx] = v; }
+    void setCountK(const s32 idx, u8 v) { arr[idx] = v; }
+    void setCountL(s32 idx, s32 n) { arr[idx] = 10 - n; }
+    void setCountM(u32 idx, u8 v) { arr[idx] = v; }
     void setFlag(s32 idx) { flags |= (u8)(1 << idx); }
     void setFlagC(const s32 idx) { flags |= (u8)(1 << idx); }
     void setFlagV(const u8 bit) { flags |= bit; }
@@ -147,9 +151,7 @@ extern "C" void fn_8019E37C(u8* p) {
                 if (!fn_8022F478(i)) {
                     s32 idx = fn_8022F340(i);
                     ((SykyAfState*)lbl_8053AF10)->flags |= (u8)(1 << idx);
-                    s32 off = idx + 0x28;
-                    s32 n = gShotCounts[idx];
-                    ((u8*)lbl_8053AF10)[off] = (u8)(10 - n);
+                    ((SykyAfState*)lbl_8053AF10)->setCount(idx, 10 - gShotCounts[idx]);
                 }
             }
         }
