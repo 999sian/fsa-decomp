@@ -16,7 +16,7 @@ extern "C" s32 fn_8023885C(s32);
 extern "C" s32 CountPlayersStandingOn(s32);
 extern "C" s32 fn_80238BC4(s32);
 extern "C" void fn_80238E08(s32);
-extern "C" const f32 lbl_804722B0[4][2];
+extern "C" const f32 mrtaSlideStep[4][2];
 extern "C" const f32 lbl_804722D0[4][2];
 extern const JGeometry::TVec3f lbl_80472320[];
 
@@ -149,7 +149,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
         else return;
 
         saved = *(JGeometry::TVec3f*)&this_->field_0C;
-        offset.set(lbl_804722B0[chosen][0], lbl_804722B0[chosen][1], 0.0f);
+        offset.set(mrtaSlideStep[chosen][0], mrtaSlideStep[chosen][1], 0.0f);
         *(JGeometry::TVec3f*)&this_->field_0C += offset;
         u8 hit = fn_801F2618(this_, 0, 0);
         *(JGeometry::TVec3f*)&this_->field_0C = saved;
@@ -159,7 +159,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
         ((JGeometry::TVec3f*)&this_->field_3C)->zero();
         ((JGeometry::TVec3f*)&this_->field_3C)->set(lbl_804722D0[chosen][0], lbl_804722D0[chosen][1], 0.0f);
         fn_801F0E34(this_, 0x30004, 0);
-        this_->mRemaining.set(lbl_804722B0[chosen][0], lbl_804722B0[chosen][1], 0.0f);
+        this_->mRemaining.set(mrtaSlideStep[chosen][0], mrtaSlideStep[chosen][1], 0.0f);
         if (this_->mKind == 0) {
             switch (this_->mAxis) {
             case 0:
@@ -262,7 +262,7 @@ extern "C" u8 fn_8023CA88(s32);
 extern "C" void fn_801EFD34(void* this_, void* res, void* rec, s32 a, f32 x, f32 y, f32 z);
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, void* rec, s32 a, f32 sx, f32 sy);
 extern "C" void fn_80355610(char* this_) {
-          char* tbl = (char*)lbl_804722B0;
+          char* tbl = (char*)mrtaSlideStep;
     DrawRec rec;
     f32 mtx[3][4];
     JGeometry::TVec3f saved;
@@ -401,7 +401,7 @@ extern "C" void fn_803558A4(u8* p) {
                 f32* loc=(f32*)GetPlayerPosition(scanIndex);
                 f32 x=loc[0],y=loc[1];
                 s32 direction=fn_80230CFC(scanIndex);
-                f32* offset=(f32*)((char*)lbl_804722B0+direction*8);
+                f32* offset=(f32*)((char*)mrtaSlideStep+direction*8);
                 x+=offset[0];y+=offset[1];
                 p[0x264+scanIndex]=fn_8022C004(scanIndex);
                 if(p[0x264+scanIndex]==1 && fn_8023E8F0(scanIndex)==1 && fn_8023188C(scanIndex)==1 && fn_802319B4(scanIndex,17)==1 && !fn_80234D94(scanIndex) && (u8)mrtaInside(box,x,y)==1) {
