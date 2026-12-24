@@ -78,7 +78,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, EnbzVec* pos, u32 arg2, s32 a, s32 b);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 handle);
 
-extern "C" void fn_801A3610(ENBZ* this_) {
+extern "C" void Enbz_Update(ENBZ* this_) {
     switch (this_->state) {
     case 0:
         if (this_->timer0 != 0) {
