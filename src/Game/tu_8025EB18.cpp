@@ -1281,6 +1281,18 @@ static inline u8 playerSideView(char* p) {
     return *(u8*)((s32)fn_802D6A9C() + 0x10000 + room + 0x31df);
 }
 
+static inline void stopThrow(char* p) {
+    VEC(p, 0x368).set(F32(p, 0xd78), F32(p, 0xd7c), lbl_80540150);
+    F32(p, 0xd78) = lbl_80540150;
+    F32(p, 0xd7c) = lbl_80540150;
+    F32(p, 0xd80) = lbl_80540150;
+}
+
+static inline void leaveLinkedRoom(char* p) {
+    U8(p, 0x1216) = 0;
+    fn_8024BAEC(p);
+}
+
 #pragma opt_lifetimes on
 extern "C" void fn_80261750(Actor* this_) {
     char* p = (char*)this_;
