@@ -1293,8 +1293,7 @@ static inline void leaveLinkedRoom(char* p) {
     fn_8024BAEC(p);
 }
 
-#pragma opt_common_subs off
-#pragma opt_propagation on
+#pragma optimization_level 3
 extern "C" void fn_80261750(Actor* this_) {
     char* p = (char*)this_;
     s32 id = S32(p, 0xd70);
