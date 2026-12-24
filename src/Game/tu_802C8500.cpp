@@ -101,48 +101,51 @@ extern u32 sTileSwitchGbaEffectKind[];
 extern const f32 lbl_80540D5C;
 extern const f32 lbl_80540D60;
 extern const f32 lbl_80540D64;
-extern "C" void TileSwitch_PlayActivateEffect(u8* p, u8 flag) {
-    if (*(u8*)(p + 0x24c) != 0) {
-        if (*(s32*)(p + 0x4) >= 8) {
+// When the switch has its activate effect enabled (0x24c), shows it: a 'KMRI' effect actor
+// in GBA rooms (room >= 8), particles by effect type (0x244) on the TV; with playSound == 1
+// it also plays the sound chosen by sound type (0x240).
+extern "C" void TileSwitch_PlayActivateEffect(u8* tileSwitch, u8 playSound) {
+    if (*(u8*)(tileSwitch + 0x24c) != 0) {
+        if (*(s32*)(tileSwitch + 0x4) >= 8) {
             f32 pos[3];
-            pos[0] = lbl_80540D58 + *(f32*)(p + 0xc);
-            pos[1] = lbl_80540D58 + *(f32*)(p + 0x10);
+            pos[0] = lbl_80540D58 + *(f32*)(tileSwitch + 0xc);
+            pos[1] = lbl_80540D58 + *(f32*)(tileSwitch + 0x10);
             pos[2] = lbl_80540D5C;
-            u32 kind = sTileSwitchGbaEffectKind[*(s32*)(p + 0x244)];
-            Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(u32*)(p + 0x4), pos, kind, -1, -1);
+            u32 effectKind = sTileSwitchGbaEffectKind[*(s32*)(tileSwitch + 0x244)];
+            Actor_CreateByID(GetActorPool(), 0x4b4d5249 /* 'KMRI' */, *(u32*)(tileSwitch + 0x4), pos, effectKind, -1, -1);
         } else {
-            s32 idx = *(s32*)(p + 0x244);
-            if (idx == 0) {
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D60, 0x564, 0, 0, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0x503, 1, 0, 0, 0, 1);
-            } else if (idx == 1) {
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0x59, 1, 0, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0x5a, 1, 0, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0x5b, 1, 0, 0, 0, 1);
-            } else if (idx == 2) {
+            s32 effectType = *(s32*)(tileSwitch + 0x244);
+            if (effectType == 0) {
+                SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D60, 0x564, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0x503, 1, 0, 0, 0, 1);
+            } else if (effectType == 1) {
+                SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0x59, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0x5a, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0x5b, 1, 0, 0, 0, 1);
+            } else if (effectType == 2) {
                 if (*(s32*)((u8*)fn_802D6A9C() + 0x40) == 0x11) {
-                    SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0xad, 1, 0, 0, 0, 1);
-                    SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0xb1, 1, 0, 0, 0, 1);
-                    SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0xb2, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0xad, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0xb1, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0xb2, 1, 0, 0, 0, 1);
                 } else {
-                    SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0xad, 1, 0, 0, 0, 1);
-                    SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0xaf, 1, 0, 0, 0, 1);
-                    SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0xb0, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0xad, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0xaf, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0xb0, 1, 0, 0, 0, 1);
                 }
-            } else if (idx == 3) {
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0x99, 1, 0, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80540D64, 0x9a, 1, 0, 0, 0, 1);
+            } else if (effectType == 3) {
+                SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0x99, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(tileSwitch + 0x4), tileSwitch + 0xc, lbl_80540D64, 0x9a, 1, 0, 0, 0, 1);
             }
         }
-        if (flag == 1) {
-            if (*(s32*)(p + 0x240) == 0) {
-                Actor_PlaySound(p, 0x30003, 0);
+        if (playSound == 1) {
+            if (*(s32*)(tileSwitch + 0x240) == 0) {
+                Actor_PlaySound(tileSwitch, 0x30003, 0);
             }
-            if (*(s32*)(p + 0x240) == 2) {
-                fn_801F0D20(p, 0x42);
+            if (*(s32*)(tileSwitch + 0x240) == 2) {
+                fn_801F0D20(tileSwitch, 0x42);
             }
-            if (*(s32*)(p + 0x240) == 3) {
-                fn_801F0D20(p, 3);
+            if (*(s32*)(tileSwitch + 0x240) == 3) {
+                fn_801F0D20(tileSwitch, 3);
             }
         }
     }
