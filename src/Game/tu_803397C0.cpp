@@ -241,12 +241,10 @@ extern "C" void fn_80339AEC(u8* self) {
         case 0:
         case 8: {
             PSMTXTrans(trans, -8.0f, -8.0f, 0.0f);
-            {
-                f32 c;
-                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
-                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
-                rotZcs_80339AEC(rot, c, s);
-            }
+            f32 c;
+            f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+            c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+            rotZcs_80339AEC(rot, c, s);
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
@@ -256,31 +254,20 @@ extern "C" void fn_80339AEC(u8* self) {
             drawModel_80339AEC(self, &pos2, "floor1_smp.bin", &rec);
             break;
         }
-        case 1:
-            {
-                f32 c;
-                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
-                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
-                rotYcs_80339AEC(rot, c, s);
-            }
+        case 1: {
+            f32 c;
+            f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+            c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+            rotYcs_80339AEC(rot, c, s);
             rec.w18 = rot;
             Actor_DrawSprite(self, (void*)"enemy_both2_sob.bin", 0x27, &rec, 7, 1.0f, 1.0f);
             break;
+        }
         case 2: {
-            {
-                f32 c;
-                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
-                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
-                rot[0][0] = c;
-                rot[1][1] = 1.0f;
-                rot[0][2] = s;
-                rot[2][0] = -s;
-                rot[2][2] = c;
-                rot[2][1] = 0.0f;
-                rot[1][2] = 0.0f;
-                rot[1][0] = 0.0f;
-                rot[0][1] = 0.0f;
-            }
+            f32 c;
+            f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+            c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+            rotYcs_80339AEC(rot, c, s);
             rec.w18 = rot;
             s32 kind = **(s8**)(self + 0x288);
             if (kind == 'r' || (int)kind == 's' || kind == 'y') {
@@ -294,20 +281,10 @@ extern "C" void fn_80339AEC(u8* self) {
         }
         case 3: {
             PSMTXTrans(trans, -48.0f, -48.0f, 0.0f);
-            {
-                f32 c;
-                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
-                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
-                rot[0][0] = c;
-                rot[0][1] = -s;
-                rot[1][0] = s;
-                rot[1][1] = c;
-                rot[2][2] = 1.0f;
-                rot[2][1] = 0.0f;
-                rot[1][2] = 0.0f;
-                rot[2][0] = 0.0f;
-                rot[0][2] = 0.0f;
-            }
+            f32 c;
+            f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+            c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+            rotZcs_80339AEC(rot, c, s);
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
@@ -317,60 +294,31 @@ extern "C" void fn_80339AEC(u8* self) {
             drawModel_80339AEC(self, &pos2, "house_smp.bin", &rec);
             break;
         }
-        case 4:
-            {
-                f32 c;
-                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
-                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
-                rot[1][1] = 1.0f;
-                rot[0][0] = c;
-                rot[0][2] = s;
-                rot[2][0] = -s;
-                rot[2][2] = c;
-                rot[2][1] = 0.0f;
-                rot[1][2] = 0.0f;
-                rot[1][0] = 0.0f;
-                rot[0][1] = 0.0f;
-            }
+        case 4: {
+            f32 c;
+            f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+            c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+            rotYcs_80339AEC(rot, c, s);
             rec.w18 = rot;
             Actor_DrawSprite(self, (void*)"enemy_gc_sob.bin", 0x16d, &rec, 7, 1.0f, 1.0f);
             break;
-        case 5:
-            {
-                f32 c;
-                f32 s;
-                s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
-                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
-                rot[0][0] = c;
-                rot[1][1] = 1.0f;
-                rot[0][2] = s;
-                rot[2][0] = -s;
-                rot[2][2] = c;
-                rot[2][1] = 0.0f;
-                rot[1][2] = 0.0f;
-                rot[1][0] = 0.0f;
-                rot[0][1] = 0.0f;
-            }
+        }
+        case 5: {
+            f32 c;
+            f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+            c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+            rotYcs_80339AEC(rot, c, s);
             rec.w18 = rot;
             Actor_DrawSprite(self, (void*)"enemy_both2_sob.bin", 0x21, &rec, 7, 1.0f, 1.0f);
             break;
+        }
         case 6:
         case 9: {
             PSMTXTrans(trans, -16.0f, -16.0f, 0.0f);
-            {
-                f32 c;
-                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
-                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
-                rot[2][2] = 1.0f;
-                rot[0][0] = c;
-                rot[0][1] = -s;
-                rot[1][0] = s;
-                rot[1][1] = c;
-                rot[2][1] = 0.0f;
-                rot[1][2] = 0.0f;
-                rot[2][0] = 0.0f;
-                rot[0][2] = 0.0f;
-            }
+            f32 c;
+            f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+            c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+            rotZcs_80339AEC(rot, c, s);
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
@@ -382,20 +330,10 @@ extern "C" void fn_80339AEC(u8* self) {
         }
         case 7: {
             PSMTXTrans(trans, -8.0f, -8.0f, 0.0f);
-            {
-                f32 c;
-                f32 s = JMASinShort(*(s16*)(self + 0x25a));
-                c = JMACosShort(*(s16*)(self + 0x25a));
-                rot[0][0] = c;
-                rot[0][1] = -s;
-                rot[1][0] = s;
-                rot[1][1] = c;
-                rot[2][2] = 1.0f;
-                rot[2][1] = 0.0f;
-                rot[1][2] = 0.0f;
-                rot[2][0] = 0.0f;
-                rot[0][2] = 0.0f;
-            }
+            f32 c;
+            f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+            c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+            rotZcs_80339AEC(rot, c, s);
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             if (*(u8*)(self + 0x258) != 0) {
