@@ -32,12 +32,12 @@ struct CRGNState {
 
 extern s32 lbl_80465000[];
 
-struct CRGNTable {
-    s32 bit[11];
-    s32 flag[11];
-    s32 value[11];
-    s32 bit2[4];
-};
+// Which spawn parameter bits allow each item, the bit of flags280 it sets, and the item
+static const s32 sItemParamBits[11] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+static const s32 sItemFlagBits[11] = {18, 19, 20, 21, 22, 23, 24, 25, 26, 4, 4};
+static const s32 sItemKinds[11] = {10, 3, 4, 8, 6, 5, 7, 1, 9, 2, 11};
+// Which spawn parameter bits allow each actor
+static const s32 sActorParamBits[4] = {16, 17, 18, 19};
 
 extern "C" Actor* fn_801291A0(Actor* p, s16 n) {
     if (p) {
