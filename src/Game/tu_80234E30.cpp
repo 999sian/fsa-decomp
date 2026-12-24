@@ -1532,7 +1532,7 @@ u16 GetPlayerScreenX(int idx, int view) {
     return 0x180;
 }
 
-u16 fn_8023D4F8(const JGeometry::TVec3<f32>& pos, int idx) {
+u16 GetWorldPosScreenY(const JGeometry::TVec3<f32>& pos, int idx) {
     if (lbl_8053AC90 == NULL) return 0xe0;
     if (!isPlayerEnabled(idx)) return 0xe0;
     int d = (int)(pos.y - pos.z) - getFairy294(idx);
@@ -1544,7 +1544,7 @@ u16 fn_8023D644(int idx, int view) {
     if (lbl_8053AC90 == NULL) return 0xe0;
     if (!isPlayerEnabled(idx)) return 0xe0;
     if (!isPlayerEnabled(view)) return 0xe0;
-    return fn_8023D4F8(*(JGeometry::TVec3<f32>*)getPosPtr(idx) + *getOffsPtr(idx), view);
+    return GetWorldPosScreenY(*(JGeometry::TVec3<f32>*)getPosPtr(idx) + *getOffsPtr(idx), view);
 }
 
 u16 fn_8023D9B0(const JGeometry::TVec3<f32>& pos, int idx) {

@@ -17,7 +17,7 @@ extern "C" u8 fn_8030A308(void* pad, s32 i);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u32 fn_8023D9B0(void*, s32);
-extern "C" u8 fn_8023D4F8(void*, s32);
+extern "C" u8 GetWorldPosScreenY(void*, s32);
 extern void* lbl_8053AD30;
 extern u8 lbl_80471208[];
 extern u8* lbl_8053AB10;
@@ -1392,7 +1392,7 @@ extern "C" void fn_803064A8(void* p, const s32 argPlayer, const s32 argCount, co
                 ((Out_803066F0*)(q + 0x18))->b1 = (int)e->f14;
             } else {
                 r21 = fn_8023D9B0(&e->f10, slot) & 0x1ff;
-                u32 c = fn_8023D4F8(&e->f10, slot);
+                u32 c = GetWorldPosScreenY(&e->f10, slot);
                 if (r21 == 0x180 || c == 0xe0) {
                     e->f0 = 0;
                     e->f25 = 1;
@@ -1431,7 +1431,7 @@ extern u8 lbl_80506DE8[];
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u32 fn_8023D9B0(void*, s32);
-extern "C" u8 fn_8023D4F8(void*, s32);
+extern "C" u8 GetWorldPosScreenY(void*, s32);
 extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     Out_803066F0* out = (Out_803066F0*)(lbl_80506DE8 + idx * 0x68 + 0x18);
     s32 count = 0;
@@ -1448,7 +1448,7 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
                 continue;
             }
             u32 v = fn_8023D9B0(e->f10, pl) & 0x1ff;
-            u32 w = (u8)fn_8023D4F8(e->f10, pl);
+            u32 w = (u8)GetWorldPosScreenY(e->f10, pl);
             if (v == 0x180 || w == 0xe0) {
                 e->f25 = 1;
                 continue;
