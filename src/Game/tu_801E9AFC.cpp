@@ -437,7 +437,6 @@ extern "C" void fn_801EA75C(FSOBEntry* self, u8 idx, u16 flag, s32 p4, s32 p5, f
     s32 i;
     s32 count;
     s32 id;
-    s32 low;
 
     count = *(s32*)((u8*)self + 0x60);
     for (i = 0; i < count; i++) {
@@ -448,10 +447,7 @@ extern "C" void fn_801EA75C(FSOBEntry* self, u8 idx, u16 flag, s32 p4, s32 p5, f
     if (i < count) {
         u8* actor = self[i].actor;
         if (actor != NULL) {
-            low = flag & 0xff;
-            if (low != 0) {
-                *(u16*)(actor + 0x94) = low;
-            }
+            setActorFlag(actor, flag);
             fn_801E8EB4(self[i].actor, p4, p5, p6);
         }
     } else {
@@ -468,9 +464,8 @@ extern "C" void fn_801EA75C(FSOBEntry* self, u8 idx, u16 flag, s32 p4, s32 p5, f
         if (id >= 0) {
             self[*(s32*)((u8*)self + 0x60)].actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
             if (self[*(s32*)((u8*)self + 0x60)].actor != NULL) {
-                low = flag & 0xff;
-                if (low != 0) {
-                    *(u16*)(self[i].actor + 0x94) = low;
+                if (flag & 0xff) {
+                    *(u16*)(self[i].actor + 0x94) = flag & 0xff;
                 }
                 fn_801E8EB4(self[*(s32*)((u8*)self + 0x60)].actor, p4, p5, p6);
                 *(s32*)((u8*)self + 0x60) = *(s32*)((u8*)self + 0x60) + 1;
