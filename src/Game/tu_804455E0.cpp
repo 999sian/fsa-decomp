@@ -46,7 +46,7 @@ struct fn_804460AC_Obj {
 
 extern "C" u8* lbl_8053AED0;
 extern "C" f32 Hud_GetTopSlideOffset(u8*);
-extern "C" f32 fn_8043D57C(u8*);
+extern "C" f32 Hud_GetBottomSlideOffset(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void fn_804455E0(fn_804461D0_Self* self) {
     int sec;
@@ -60,9 +60,9 @@ extern "C" void fn_804455E0(fn_804461D0_Self* self) {
             PaneState_MoveFromCenter(self->b[i], lbl_80543D88, Hud_GetTopSlideOffset(lbl_8053AED0));
             PaneState_MoveFromCenter(self->c[i], lbl_80543D88, Hud_GetTopSlideOffset(lbl_8053AED0));
         } else {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->c[i], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D88, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D88, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->c[i], lbl_80543D88, Hud_GetBottomSlideOffset(lbl_8053AED0));
         }
         if (self->g & (u8)(1 << i)) {
             if (!self->screen->search(lbl_8048FC08[i * 24 + 23])->isVisible()) {

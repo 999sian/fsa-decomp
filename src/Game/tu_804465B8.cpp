@@ -150,7 +150,7 @@ extern f32 lbl_80543D90;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 extern "C" f32 Hud_GetTopSlideOffset(void*);
-extern "C" f32 fn_8043D57C(void*);
+extern "C" f32 Hud_GetBottomSlideOffset(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" u8* lbl_8053AED0;
 #pragma opt_propagation on
@@ -167,8 +167,8 @@ extern "C" void fn_804465B8(Obj804465B8* self) {
             PaneState_MoveFromCenter(self->a[i], lbl_80543D90, Hud_GetTopSlideOffset(lbl_8053AED0));
             PaneState_MoveFromCenter(self->b[i], lbl_80543D90, Hud_GetTopSlideOffset(lbl_8053AED0));
         } else {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D90, fn_8043D57C(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D90, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D90, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D90, Hud_GetBottomSlideOffset(lbl_8053AED0));
         }
         if (self->flags[8] & (u8)(1 << i)) {
             if (!self->screen->search(lbl_80490038[i].tag0)->isVisible()) {

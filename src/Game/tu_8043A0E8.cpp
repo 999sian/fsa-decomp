@@ -854,7 +854,7 @@ extern "C" f32 Hud_GetTopSlideOffset(u8* param_1) {
     return ret;
 }
 
-extern "C" f32 fn_8043D57C(u8* param_1) {
+extern "C" f32 Hud_GetBottomSlideOffset(u8* param_1) {
     f32 ret = lbl_80543C88;
     if (param_1[0x10b] != 0 && param_1[0x10c] == 0) {
         J2DPane* pane = *(J2DPane**)(*(u8**)(param_1 + 0x40) + 4);
@@ -1293,10 +1293,10 @@ extern "C" void fn_8043DF8C(void* hud, f32 screenX, f32 screenY) {
     if (!fn_8043DF8C_hit(514.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::TOP_RIGHT;
     }
-    if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
+    if (!fn_8043DF8C_hit(93.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::BOTTOM_LEFT;
     }
-    if (!fn_8043DF8C_hit(514.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
+    if (!fn_8043DF8C_hit(514.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::BOTTOM_RIGHT;
     }
 }
@@ -1318,10 +1318,10 @@ extern "C" void fn_8043E398(void* hud, void* worldMin, void* worldMax)
     if (!fn_8043DF8C_hit(514.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 2;
     }
-    if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), centerX, centerY, radius)) {
+    if (!fn_8043DF8C_hit(93.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 4;
     }
-    if (!fn_8043DF8C_hit(514.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), centerX, centerY, radius)) {
+    if (!fn_8043DF8C_hit(514.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 8;
     }
 }

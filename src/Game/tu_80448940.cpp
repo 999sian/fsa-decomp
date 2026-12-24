@@ -20,7 +20,7 @@ struct fn_80449494_Obj {
 
 extern u8* lbl_8053AED0;
 extern "C" f32 Hud_GetTopSlideOffset(u8*);
-extern "C" f32 fn_8043D57C(u8*);
+extern "C" f32 Hud_GetBottomSlideOffset(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 #pragma opt_propagation on
 extern "C" void fn_80448940(u8* self) {
@@ -32,8 +32,8 @@ extern "C" void fn_80448940(u8* self) {
             PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, Hud_GetTopSlideOffset(lbl_8053AED0));
             PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, Hud_GetTopSlideOffset(lbl_8053AED0));
         } else {
-            PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, fn_8043D57C(lbl_8053AED0));
-            PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, Hud_GetBottomSlideOffset(lbl_8053AED0));
         }
         if (self[0x32] & (u8)(1 << i)) {
             if (((u8*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 6]))[0xb0] == 0) {
