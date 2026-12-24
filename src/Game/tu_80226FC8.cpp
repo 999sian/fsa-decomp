@@ -373,7 +373,6 @@ extern "C" void fn_801F349C(void*,s32,void*);
 struct GateWarpTarget {
     void warp(const u32 param, void* pos) { fn_801F349C(this, gateRoom(param), pos); }
 };
-#pragma peephole off
 extern "C" void fn_80227F50(void* this_) {
     u8* p=(u8*)this_;
     s32 i;
