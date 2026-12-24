@@ -1386,6 +1386,7 @@ u8 fn_804149C0(void) {
 
 }
 
+#ifndef TU80403_STATE_TABLES_DEFINED
 // The state handlers are member functions of the menu object in the original: tables of
 // member-function pointers, which MWCC initializes by copying from a .data image in __sinit.
 // TODO: the handlers are still written as extern "C" free functions above; once they become
@@ -1411,6 +1412,7 @@ static StateMenuFn sStateFns[22] = {
 static StateMenuFn sIntroFns[4] = {
 	&StateMenu::fn_80403F50, &StateMenu::fn_80403EAC, &StateMenu::fn_80403E24, &StateMenu::fn_80403D84,
 };
+#endif
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/ItemBase.h"
@@ -2013,8 +2015,11 @@ extern "C" void fn_8040BC1C(u8* self) {
  u8 delayDone;
  u8 rowsDone;
  Tbl8048C1F8* tbl=&lbl_8048C1F8;
- const ResTIMG* resource;
  s32 i,j;
+ s16* px;
+ s16* py;
+ f32* sz;
+ u32* tx;
  scaleDone=0;
  itemsDone=0;
  delayDone=0;
@@ -2040,45 +2045,59 @@ extern "C" void fn_8040BC1C(u8* self) {
      if (*(s32*)(self + 0x340) != 8 && *(s32*)(self + 0x340) != 9 && *(s32*)(self + 0x340) != 10 && *(s32*)(self + 0x340) != 11 && *(s32*)(self + 0x340) != 12) {
         char name[11];
         snprintf(name, 11, tbl->pictureFormat, *(s32*)(self + 0x340) + 1, *(s32*)(self + 0x348) + 1);
-        resource = (ResTIMG*)fn_80403184('TIMG', name);
+        ResTIMG* resource = (ResTIMG*)fn_80403184('TIMG', name);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, lbl_805438BC);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, lbl_805438BC);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
-
- fn_803832BC(self+0x564,menuLayoutText((u32*)((u32)tbl+64),*(s32*)(self+0x340)),0,0,0);
-fn_803832BC(self+0x582,menuLayoutText((u32*)((u32)tbl+96),*(s32*)(self+0x340)),0,0,0);
-fn_803832BC(self+0x5a0,menuLayoutText((u32*)((u32)tbl+128),*(s32*)(self+0x340)),0,0,0);
-fn_803832BC(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),0,0,0);
+ tx=(u32*)((u32)tbl+64);
+ fn_803832BC(self+0x564,tx[*(s32*)(self+0x340)],0,0,0);
+ tx=(u32*)((u32)tbl+96);
+ fn_803832BC(self+0x582,tx[*(s32*)(self+0x340)],0,0,0);
+ tx=(u32*)((u32)tbl+128);
+ fn_803832BC(self+0x5a0,tx[*(s32*)(self+0x340)],0,0,0);
+ tx=(u32*)((u32)tbl+160);
+ fn_803832BC(self+0x5be,tx[*(s32*)(self+0x340)],0,0,0);
  }
  self[0x65e]=1;
  }
  }else if(*(s16*)(self+0x41e)>40) delayDone=1;
  }else {
  if(*(s32*)(self+0x340)<7){
- if(*(s16*)(self+0x41e)>=15){fn_80402B10(*(void**)(self+0xc8),30,lbl_80543898,(f32)menuLayoutCoord((s16*)((u32)tbl+0x674),*(s32*)(self+0x340)),0);
-                fn_80402940(*(void**)(self+0xc8),30,lbl_80543898,(f32)menuLayoutCoord((s16*)((u32)tbl+0x684),*(s32*)(self+0x340)),0);
-                scaleDone=fn_8040271C(*(void**)(self+0xc8),30,lbl_805438BC,menuLayoutSize((f32*)((u32)tbl+0x658),*(s32*)(self+0x340))/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
-                f32 factor=menuLayoutSize((f32*)((u32)tbl+0x658),*(s32*)(self+0x340))/(*(f32*)(*(u8**)(self+0xc8)+0x18))-lbl_805438BC;
+ if(*(s16*)(self+0x41e)>=15){
+                px=tbl->posX;
+                fn_80402B10(*(void**)(self+0xc8),30,lbl_80543898,(f32)px[*(s32*)(self+0x340)],0);
+                py=tbl->posY;
+                fn_80402940(*(void**)(self+0xc8),30,lbl_80543898,(f32)py[*(s32*)(self+0x340)],0);
+                sz=tbl->sizes;
+                scaleDone=fn_8040271C(*(void**)(self+0xc8),30,lbl_805438BC,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
+                sz=tbl->sizes;
+                f32 factor=sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18))-lbl_805438BC;
                 {
                     u8* anchor=*(u8**)(self+0xc8);
                     u8* pane=*(u8**)(self+0xcc);
                     f32 dx=factor*(*(f32*)(pane+0x10)-*(f32*)(anchor+0x10));
                     f32 dy=factor*(*(f32*)(pane+0x14)-*(f32*)(anchor+0x14));
-                    fn_80402B10(pane,30,lbl_80543898,dx+(f32)menuLayoutCoord((s16*)((u32)tbl+0x674),*(s32*)(self+0x340)),0);
-                    fn_80402940(*(void**)(self+0xcc),30,lbl_80543898,dy+(f32)menuLayoutCoord((s16*)((u32)tbl+0x684),*(s32*)(self+0x340)),0);
-                    fn_8040271C(*(void**)(self+0xcc),30,lbl_805438BC,menuLayoutSize((f32*)((u32)tbl+0x658),*(s32*)(self+0x340))/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
+                    px=tbl->posX;
+                    fn_80402B10(pane,30,lbl_80543898,dx+(f32)px[*(s32*)(self+0x340)],0);
+                    py=tbl->posY;
+                    fn_80402940(*(void**)(self+0xcc),30,lbl_80543898,dy+(f32)py[*(s32*)(self+0x340)],0);
+                    sz=tbl->sizes;
+                    fn_8040271C(*(void**)(self+0xcc),30,lbl_805438BC,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
                 }
                 {
                     u8* anchor=*(u8**)(self+0xc8);
                     u8* pane=*(u8**)(self+0xd0);
                     f32 dx=factor*(*(f32*)(pane+0x10)-*(f32*)(anchor+0x10));
                     f32 dy=factor*(*(f32*)(pane+0x14)-*(f32*)(anchor+0x14));
-                    fn_80402B10(pane,30,lbl_80543898,dx+(f32)menuLayoutCoord((s16*)((u32)tbl+0x674),*(s32*)(self+0x340)),0);
-                    fn_80402940(*(void**)(self+0xd0),30,lbl_80543898,dy+(f32)menuLayoutCoord((s16*)((u32)tbl+0x684),*(s32*)(self+0x340)),0);
-                    fn_8040271C(*(void**)(self+0xd0),30,lbl_805438BC,menuLayoutSize((f32*)((u32)tbl+0x658),*(s32*)(self+0x340))/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
+                    px=tbl->posX;
+                    fn_80402B10(pane,30,lbl_80543898,dx+(f32)px[*(s32*)(self+0x340)],0);
+                    py=tbl->posY;
+                    fn_80402940(*(void**)(self+0xd0),30,lbl_80543898,dy+(f32)py[*(s32*)(self+0x340)],0);
+                    sz=tbl->sizes;
+                    fn_8040271C(*(void**)(self+0xd0),30,lbl_805438BC,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
                 }
                 u8* cursor=self;
                 f32* sizes=tbl->sizes;
@@ -2099,18 +2118,21 @@ fn_8040271C(*(void**)(cursor+0xd4),30,lbl_805438BC,sizes[*(s32*)(self+0x340)]/(*
      if (*(s32*)(self + 0x340) != 8 && *(s32*)(self + 0x340) != 9 && *(s32*)(self + 0x340) != 10 && *(s32*)(self + 0x340) != 11 && *(s32*)(self + 0x340) != 12) {
         char name[11];
         snprintf(name, 11, tbl->pictureFormat, *(s32*)(self + 0x340) + 1, *(s32*)(self + 0x348) + 1);
-        resource = (ResTIMG*)fn_80403184('TIMG', name);
+        const ResTIMG* resource = (ResTIMG*)fn_80403184('TIMG', name);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, lbl_805438BC);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, lbl_805438BC);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
-
- fn_803832BC(self+0x564,menuLayoutText((u32*)((u32)tbl+64),*(s32*)(self+0x340)),0,0,0);
-fn_803832BC(self+0x582,menuLayoutText((u32*)((u32)tbl+96),*(s32*)(self+0x340)),0,0,0);
-fn_803832BC(self+0x5a0,menuLayoutText((u32*)((u32)tbl+128),*(s32*)(self+0x340)),0,0,0);
-fn_803832BC(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),0,0,0);
+ tx=(u32*)((u32)tbl+64);
+ fn_803832BC(self+0x564,tx[*(s32*)(self+0x340)],0,0,0);
+ tx=(u32*)((u32)tbl+96);
+ fn_803832BC(self+0x582,tx[*(s32*)(self+0x340)],0,0,0);
+ tx=(u32*)((u32)tbl+128);
+ fn_803832BC(self+0x5a0,tx[*(s32*)(self+0x340)],0,0,0);
+ tx=(u32*)((u32)tbl+160);
+ fn_803832BC(self+0x5be,tx[*(s32*)(self+0x340)],0,0,0);
  }
  self[0x65e]=1;
  }
@@ -2130,7 +2152,7 @@ fn_803832BC(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),
  s16 time=*(s16*)(self+0x41e);
  if(time>=0&&time<=last*5+20){
  s32 threshold=0;
- for(i=0;i<last+1;i++,threshold+=5){
+ for(i=0;i<last+1;threshold+=5,i++){
  if(*(s16*)(self+0x41e)>=threshold){
  u8* cursor=self+(last-i)*20;
  fn_80402B10(*(void**)(cursor+0x28),20,lbl_80543898,lbl_805438C0,0);
@@ -2140,9 +2162,9 @@ fn_803832BC(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),
  if(*(s32*)(self+0x340)<=7){
  s16* coords=(s16*)tbl->cursorPos;
  s32 index=*(s32*)(self+0x348)+*(s32*)(self+0x340)*4;
- s32 px=coords[index*2],py=coords[index*2+1];
- f32 x=px;f32 y=py;*(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;
- }else{*(f32*)(self+0x398)=lbl_80543898;*(f32*)(self+0x394)=lbl_80543898;}
+ s32 cx=coords[index*2],cy=coords[index*2+1];
+ f32 x=cx;f32 y=cy;*(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;
+ }else{f32 zero=lbl_80543898;*(f32*)(self+0x398)=zero;*(f32*)(self+0x394)=zero;}
  if(self[0x663]){
  u32 id=0x400e4;(*(SoundHolder**)(self+0x2c8))->play(&id);
  *(s32*)(self+0x350)=3;*(s32*)(self+0x358)=0;
@@ -2150,12 +2172,13 @@ fn_803832BC(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),
  if(self[0x657])self[0x658]=1;
  *(s32*)(self+0x350)=16;
  if(self[0x65d]==1){
- for(int k=0;k<3;k++){
- (*(Obj240**)(self+632+k*20))->f26=0; self[0x65d]=0;
-(*(Obj240**)(self+636+k*20))->f26=0; self[0x65d]=0;
-(*(Obj240**)(self+640+k*20))->f26=0; self[0x65d]=0;
-(*(Obj240**)(self+644+k*20))->f26=0; self[0x65d]=0;
-(*(Obj240**)(self+648+k*20))->f26=0; self[0x65d]=0;
+ u8* grp=self;
+ for(int k=0;k<3;k++,grp+=20){
+ (*(Obj240**)(grp+632))->f26=0; self[0x65d]=0;
+(*(Obj240**)(grp+636))->f26=0; self[0x65d]=0;
+(*(Obj240**)(grp+640))->f26=0; self[0x65d]=0;
+(*(Obj240**)(grp+644))->f26=0; self[0x65d]=0;
+(*(Obj240**)(grp+648))->f26=0; self[0x65d]=0;
  }}
  fn_804446F0(*(void**)(self+4),0);
  PlayMenuSound(gSoundMgr,0x56,-1);
