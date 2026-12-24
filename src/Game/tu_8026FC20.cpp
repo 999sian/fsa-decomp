@@ -4574,13 +4574,13 @@ void fn_8027AAD0(char* p) {
     if (fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
         if (fn_8022C82C(S32(p, 0x4)) > 0.0f) {
             if (!wallAt(p, 24.0f + F32(p, 0x11b4), F32(p, 0x11b8) - 24.0f) &&
-                !wallAt(p, 24.0f + F32(p, 0x11b4), F32(p, 0x11b8)) &&
+                !wallAtX(p, 24.0f + F32(p, 0x11b4)) &&
                 !wallAt(p, 24.0f + F32(p, 0x11b4), 24.0f + F32(p, 0x11b8))) {
                 F32(p, 0x11b4) += 2.0f;
             }
         } else if (fn_8022C82C(S32(p, 0x4)) < 0.0f) {
             if (!wallAt(p, F32(p, 0x11b4) - 24.0f, F32(p, 0x11b8) - 24.0f) &&
-                !wallAt(p, F32(p, 0x11b4) - 24.0f, F32(p, 0x11b8)) &&
+                !wallAtX(p, F32(p, 0x11b4) - 24.0f) &&
                 !wallAt(p, F32(p, 0x11b4) - 24.0f, 24.0f + F32(p, 0x11b8))) {
                 F32(p, 0x11b4) -= 2.0f;
             }
