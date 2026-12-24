@@ -30,6 +30,9 @@ struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" const JMathSinCos sincosTable___5JMath[];
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_801F71A4(void* v, f32 target, f32 a, f32 b);
+static inline void tu8032_approach(f32 b, f32 a, void* v, f32 target) {
+    fn_801F71A4(v, target, a, b);
+}
 extern "C" s32 fn_8023AF14(f32* box, u32 room, f32 z, u32 c);
 extern "C" void fn_801EEC98(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
 extern "C" u8 fn_801F2618(Actor* p, u32 a, u32 b);
@@ -176,7 +179,9 @@ extern "C" void fn_8032E3BC(Actor* p) {
     }
     switch (*(s32*)((char*)p + 0x230)) {
     case 0: {
-        fn_801F71A4((char*)p + 0x14, 4.0f * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin + 24.0f, 0.3f, 1.0f);
+        f32 rate = 0.3f;
+        f32 maxStep = 1.0f;
+        fn_801F71A4((char*)p + 0x14, 4.0f * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin + 24.0f, rate, maxStep);
         {
             char* g = (char*)lbl_8053AAF8;
             u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
