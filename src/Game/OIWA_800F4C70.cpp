@@ -233,17 +233,6 @@ static inline u8 oiwaBallInBox(s32 i, s32 j, JGeometry::TVec3<f32>& pt, f32 x0, 
 }
 
 // Screen area of a room: TV rooms first, then the GBA ones.
-static inline f32* oiwaRoomArea(s32 room) {
-    u8* mgr = (u8*)fn_802D6A9C();
-    f32* r;
-    if (room < 8) {
-        r = (f32*)(mgr + 0xcc);
-    } else {
-        r = (f32*)(mgr + 0xdc);
-    }
-    return r;
-}
-
 static inline f32* oiwaRoomArea(u8* mgr, const s32& room) {
     f32* r;
     if (room < 8) {
