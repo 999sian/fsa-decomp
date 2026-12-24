@@ -32,15 +32,39 @@ struct BossWartPart {
     /* 0x0C */ Vec mPosition;
     /* 0x18 */ u8 _pad18[0x3C - 0x18];
     /* 0x3C */ Vec mVelocity;
-    /* 0x48 */ u8 _pad048[0x234 - 0x48];
+    /* 0x48 */ u8 _pad048[0x60 - 0x48];
+    /* 0x60 */ f32 mBox60[4]; // the actor's three hit boxes
+    /* 0x70 */ f32 mBox70[4];
+    /* 0x80 */ f32 mBox80[4];
+    /* 0x90 */ u32 mSpawnParam; // bits 0-15 owner handle, 16-23 mIndex, 24-31 mKind
+    /* 0x94 */ u16 mPlayerTag; // mPlayer + 1, or 0 when the part belongs to nobody
+    /* 0x96 */ u8 _pad096[0xB0 - 0x96];
+    /* 0xB0 */ u32 field_B0;
+    /* 0xB4 */ u8 _pad0B4[0x108 - 0xB4];
+    /* 0x108 */ s32 mPriority;
+    /* 0x10C */ u8 _pad10C[0x230 - 0x10C];
+    /* 0x230 */ s32 mFrame;
     /* 0x234 */ s32 mPhase;
-    /* 0x238 */ u8 _pad238[0x240 - 0x238];
+    /* 0x238 */ s32 mWaitTimer;
+    /* 0x23C */ s32 mPlayer; // player whose colour the part shows, -1 for none
     /* 0x240 */ BossWart* mOwner;
     /* 0x244 */ u16 mBounceAngle;
-    /* 0x246 */ u8 _pad246[3];
+    /* 0x246 */ u8 mWaitStage;
+    /* 0x247 */ u8 mIndex; // slot in the formation
+    /* 0x248 */ u8 mKind; // BossWartPartKind
     /* 0x249 */ u8 mDrawDepthOverride;
-    /* 0x24A */ u8 _pad24A[4];
+    /* 0x24A */ u8 _pad24A[2];
+    /* 0x24C */ u16 mStartDelay; // frames to wait after the boss starts
     /* 0x24E */ u16 mBounceFrames;
+};
+
+enum BossWartPartKind {
+    WART_PART_SMALL = 1,
+    WART_PART_ARM = 2,
+};
+
+enum {
+    WART_PART_FORMATION_SIZE = 48, // entries in gWartPartFormationOffsets
 };
 
 enum BossWartPartPhase {
