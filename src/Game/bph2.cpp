@@ -1566,11 +1566,16 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
     }
 }
 #pragma opt_propagation reset
+// Per-frame animation step for BPH2: plays the looping state sounds, keeps the
+// state's particle emitters on the actor, and when the frame timer (+0x234) runs
+// out advances the frame (+0x264), chaining into the follow-up state or holding the
+// last frame (and setting the anim-done flag +0x27a) at the end. Fields:
+// +0x268 anim state, +0x270 table base for the state, +0x26c disabled, +0x328/+0x32c emitters.
 extern "C" void bph2_advanceAnim(char* this_) {
     f32 x = *(f32*)(this_ + 0xc);
     f32 y = *(f32*)(this_ + 0x10);
     f32 z = *(f32*)(this_ + 0x14);
-    void* obj;
+    void* emitter;
 
     x -= lbl_8053E190;
     if (*(s32*)(this_ + 0x26c) == 1) {
@@ -1608,17 +1613,17 @@ extern "C" void bph2_advanceAnim(char* this_) {
         case 4:
         case 6:
             y = y + lbl_8053E128;
-            obj = *(void**)(this_ + 0x328);
-            if (obj != 0) {
-                *(f32*)((char*)obj + 0xa4) = x;
-                *(f32*)((char*)obj + 0xa8) = y;
-                *(f32*)((char*)obj + 0xac) = z;
+            emitter = *(void**)(this_ + 0x328);
+            if (emitter != 0) {
+                *(f32*)((char*)emitter + 0xa4) = x; // JPABaseEmitter::mGlobalTrs
+                *(f32*)((char*)emitter + 0xa8) = y;
+                *(f32*)((char*)emitter + 0xac) = z;
             }
-            obj = *(void**)(this_ + 0x32c);
-            if (obj != 0) {
-                *(f32*)((char*)obj + 0xa4) = x;
-                *(f32*)((char*)obj + 0xa8) = y;
-                *(f32*)((char*)obj + 0xac) = z;
+            emitter = *(void**)(this_ + 0x32c);
+            if (emitter != 0) {
+                *(f32*)((char*)emitter + 0xa4) = x;
+                *(f32*)((char*)emitter + 0xa8) = y;
+                *(f32*)((char*)emitter + 0xac) = z;
             }
             *(s32*)(this_ + 0x264) += 1;
             *(s32*)(this_ + 0x264) &= 3;
@@ -1637,17 +1642,17 @@ extern "C" void bph2_advanceAnim(char* this_) {
             break;
         case 2:
             y = y + lbl_8053E1C4;
-            obj = *(void**)(this_ + 0x328);
-            if (obj != 0) {
-                *(f32*)((char*)obj + 0xa4) = x;
-                *(f32*)((char*)obj + 0xa8) = y;
-                *(f32*)((char*)obj + 0xac) = z;
+            emitter = *(void**)(this_ + 0x328);
+            if (emitter != 0) {
+                *(f32*)((char*)emitter + 0xa4) = x;
+                *(f32*)((char*)emitter + 0xa8) = y;
+                *(f32*)((char*)emitter + 0xac) = z;
             }
-            obj = *(void**)(this_ + 0x32c);
-            if (obj != 0) {
-                *(f32*)((char*)obj + 0xa4) = x;
-                *(f32*)((char*)obj + 0xa8) = y;
-                *(f32*)((char*)obj + 0xac) = z;
+            emitter = *(void**)(this_ + 0x32c);
+            if (emitter != 0) {
+                *(f32*)((char*)emitter + 0xa4) = x;
+                *(f32*)((char*)emitter + 0xa8) = y;
+                *(f32*)((char*)emitter + 0xac) = z;
             }
             *(s32*)(this_ + 0x264) += 1;
             *(s32*)(this_ + 0x264) &= 3;
