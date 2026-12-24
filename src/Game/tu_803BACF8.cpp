@@ -414,6 +414,12 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
 }
 #pragma optimization_level 4
 #pragma opt_lifetimes off
+struct SaveCardFile {
+    CARDFileInfo info;
+
+    s32 write(void* buf, s32 length, s32 offset) { return CARDWrite(&info, buf, length, offset); }
+    s32 read(void* buf, s32 length, s32 offset) { return CARDRead(&info, buf, length, offset); }
+};
 // Whether the save file's banner and icon are set up the way saveSetStatus leaves them.
 static inline bool saveCheckStatus(CARDFileInfo* fileInfo) {
     CARDStat stat;
