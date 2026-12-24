@@ -1559,11 +1559,13 @@ u16 GetWorldPosScreenX(const JGeometry::TVec3<f32>& pos, int idx) {
     return 0x180;
 }
 
-u16 GetPlayerOffsetScreenX(int idx, int view) {
+// Screen X on player `viewer`'s screen of player `player`'s position plus its offset
+// vector (fn_8024E018). 0x180 means off screen or no such player.
+u16 GetPlayerOffsetScreenX(int player, int viewer) {
     if (lbl_8053AC90 == NULL) return 0x180;
-    if (!isPlayerEnabled(idx)) return 0x180;
-    if (!isPlayerEnabled(view)) return 0x180;
-    return GetWorldPosScreenX(*(JGeometry::TVec3<f32>*)getPosPtr(idx) + *getOffsPtr(idx), view);
+    if (!isPlayerEnabled(player)) return 0x180;
+    if (!isPlayerEnabled(viewer)) return 0x180;
+    return GetWorldPosScreenX(*(JGeometry::TVec3<f32>*)getPosPtr(player) + *getOffsPtr(player), viewer);
 }
 
 int fn_8023DE58(int idx) {
