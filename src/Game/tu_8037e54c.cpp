@@ -2921,20 +2921,6 @@ static inline u8 showMessageAt(s32 p, s32 a, u32 id, s32 p3, const JGeometry::TV
     return fn_8038A42C((s32)lbl_8053AD78, p, a, id, p3, &v, flags);
 }
 
-static inline u8 showMessageForRoom(s32 p, s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec3<f32>* pos, u16 flags) {
-    f32 out[3];
-    if (room < 8) return showMessageAt(p, a, id, p3, pos, flags);
-    if (!fn_8022C8EC(0)) {
-        f32 in[2];
-        in[0] = lbl_805430F8;
-        in[1] = lbl_805430FC;
-        fn_8030C4A0(*(u8**)(lbl_8053AB10 + 0x24), in, 1, out);
-        return showMessageAt(p, a, id, p3, (JGeometry::TVec3<f32>*)out, flags);
-    }
-    if (canShowMessage(p)) return showMessageAt(p, a, id, p3, pos, flags);
-    return fn_8038A984((s32)lbl_8053AD78, p, a, id, p3, flags);
-}
-
 static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     s32 q = resolvePlayer(a);
     s32 f4 = flags & 4;
