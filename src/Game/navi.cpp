@@ -261,57 +261,29 @@ struct LimtDrawParam {
     s32 m64;
     s32 m68;
 };
+static inline bool naviIsState9(char* p) {
+    switch (*(s32*)(p + 0x248)) {
+    case 9:
+        return true;
+    default:
+        return false;
+    }
+}
 extern "C" void fn_8021D7A8(char* p) {
-    u8 buf[0x40];
-
     if (*(s32*)(p + 0x248) != 3 && *(f32*)(p + 0x2b8) > lbl_8053FD58) {
-        *(s32*)(buf + 0x10) = -1;
-        *(s32*)(buf + 0x14) = -1;
-
-        for (s32 i = 0; (u8)i < 16; i += 8) {
-            buf[(u8)(i)] = i;
-            buf[(u8)(i + 1)] = i + 1;
-            buf[(u8)(i + 2)] = i + 2;
-            buf[(u8)(i + 3)] = i + 3;
-            buf[(u8)(i + 4)] = i + 4;
-            buf[(u8)(i + 5)] = i + 5;
-            buf[(u8)(i + 6)] = i + 6;
-            buf[(u8)(i + 7)] = i + 7;
-        }
-
-        *(s32*)(buf + 0x10) = -1;
-        *(s32*)(buf + 0x14) = 0;
-        *(s32*)(buf + 0x18) = 0;
-        buf[0x1c] = 0;
-        buf[0x1d] = 0;
-        buf[0x1e] = 0;
-        buf[0x1f] = 1;
-        buf[0x20] = 1;
-        buf[0x21] = 0;
-        buf[0x22] = 0;
-        buf[0x23] = 0;
-        buf[0x24] = 0;
-        buf[0x25] = 0;
-        buf[0x26] = 1;
-        *(s32*)(buf + 0x28) = 3;
-        buf[0x2c] = 1;
-        buf[0x2d] = 0;
-        buf[0x2e] = 0;
-        *(s32*)(buf + 0x30) = -1;
-        *(s32*)(buf + 0x34) = 0;
-        *(s32*)(buf + 0x38) = 2;
-        buf[0x13] = (s32)*(f32*)(p + 0x2b8);
-        u8 flag = 0;
+        LimtDrawParam prm;
+        prm.reset();
+        ((u8*)&prm.m40)[3] = (s32)*(f32*)(p + 0x2b8);
+        u8 flag = prm.m51;
         switch (*(s32*)(p + 0x248)) {
         case 9:
-            flag = 1;
+            flag = prm.m50;
             break;
         default:
             break;
         }
-        buf[0x20] = flag;
-
-        fn_801F02BC(p, lbl_8046A7D8, lbl_8046A7C0[*(u8*)(p + 0x2ac)] + *(s32*)(p + 0x280), buf, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
+        prm.m50 = flag;
+        fn_801F02BC(p, lbl_8046A7D8, lbl_8046A7C0[*(u8*)(p + 0x2ac)] + *(s32*)(p + 0x280), prm.mIdx, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
     }
 }
 
