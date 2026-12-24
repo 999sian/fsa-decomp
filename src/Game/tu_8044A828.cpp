@@ -1,5 +1,6 @@
 #include "types.h"
 #include "JSystem/J2D/J2DPicture.h"
+#include "JSystem/J2D/J2DScreen.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 struct J2DScreen;
 struct J2DGrafContext;
