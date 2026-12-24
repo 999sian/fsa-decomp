@@ -4188,11 +4188,8 @@ extern "C" void fn_803CABAC(u8* p) {
     }
 }
 
-static inline void bindKeyedCell(u8* p, const u8* base, s32 cell, s32 idx, s32 keyOff, s32 flagOff) {
-    const u64* key = (const u64*)(base + keyOff);
-    fn_804023D0(*(void**)(p + cell), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[flagOff]);
-}
 #pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_803CB3DC(u8* p) {
  const u8* base = lbl_804765D0;
  u8* tbl = lbl_8050DB0C;
