@@ -282,7 +282,7 @@ extern "C" void fn_8013A1A4(unsigned char* p) {
 
 extern unsigned char lbl_8049F080[];
 extern void* sGameSystemsHeap;
-extern s32 lbl_8053AB04;
+extern s32 sExpHeapFailReported;
 extern s8 lbl_8053AB08;
 extern "C" void fn_8013A884(const unsigned char* src);
 extern "C" void* GetParticleSystem(void);
@@ -469,11 +469,11 @@ extern "C" void* GameSystems_Create(u8* p, JKRHeap* heap) {
         *(void**)(p + 0x30) = create__10JKRExpHeapFUlP7JKRHeapb(0x86470, heap, false);
         if (*(void**)(p + 0x30) == 0) {
             if (lbl_8053AB08 == 0) {
-                lbl_8053AB04 = 0;
+                sExpHeapFailReported = 0;
                 lbl_8053AB08 = 1;
             }
-            if (lbl_8053AB04 == 0) {
-                lbl_8053AB04 = 1;
+            if (sExpHeapFailReported == 0) {
+                sExpHeapFailReported = 1;
                 f32 total = (f32)getTotalFreeSize__7JKRHeapFv(heap) / 1024.0f;
                 OSReport(sExpHeapCreateFailedMsg, 585.9375, (f32)getFreeSize__7JKRHeapFv(heap) / 1024.0f, total);
             }
