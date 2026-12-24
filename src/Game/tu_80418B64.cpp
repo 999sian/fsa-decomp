@@ -60,7 +60,7 @@ extern "C" s32 fn_8023DE58(s32);
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* sManager__8JUTVideo;
 extern const u64 lbl_8048DDD0[]; // countdown pane tags, by HudCountdownPane
-extern u32 lbl_804B139C[];       // names of the digit textures, "kk_rupyNum_00.bti" to "kk_rupyNum_09.bti"
+extern u32 hudDigitTextureNames8041[];       // names of the digit textures, "kk_rupyNum_00.bti" to "kk_rupyNum_09.bti"
 extern "C" s32 fn_802366CC(void); // frames left on a player's timer; takes the index fn_8022EA0C left in r3
 extern "C" u32 GetSharedArchiveResource(u32 tag, u32 id);
 extern "C" void fn_80230EB8(s32 i, s32 id);
@@ -546,7 +546,7 @@ extern "C" void fn_8041918C(u8* this_, s32 playerSlot) {
                 seconds = 0;
             }
             if (seconds < 10) {
-                texture = GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, lbl_804B139C[seconds]);
+                texture = GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, hudDigitTextureNames8041[seconds]);
                 PlayerHud* oneDigitHud = (PlayerHud*)(this_ + playerSlot * 4);
                 ((J2DPicture*)oneDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_FIRST_DIGIT_SHADOW]))->changeTexture((const ResTIMG*)texture, 0);
                 ((J2DPicture*)oneDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_FIRST_DIGIT]))->changeTexture((const ResTIMG*)texture, 0);
@@ -556,11 +556,11 @@ extern "C" void fn_8041918C(u8* this_, s32 playerSlot) {
                     HudHidePane8041((u8*)oneDigitHud + 0x28, lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT]);
                 }
             } else {
-                void* tensTexture = (void*)GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, lbl_804B139C[seconds / 10]);
+                void* tensTexture = (void*)GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, hudDigitTextureNames8041[seconds / 10]);
                 twoDigitHud = (PlayerHud*)(this_ + playerSlot * 4);
                 ((J2DPicture*)twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_FIRST_DIGIT_SHADOW]))->changeTexture((const ResTIMG*)tensTexture, 0);
                 ((J2DPicture*)twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_FIRST_DIGIT]))->changeTexture((const ResTIMG*)tensTexture, 0);
-                texture = GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, lbl_804B139C[seconds % 10]);
+                texture = GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, hudDigitTextureNames8041[seconds % 10]);
                 ((J2DPicture*)twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT_SHADOW]))->changeTexture((const ResTIMG*)texture, 0);
                 ((J2DPicture*)twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT]))->changeTexture((const ResTIMG*)texture, 0);
                 if (twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT_SHADOW])->isVisible() == 0) {
@@ -1178,15 +1178,15 @@ extern "C" void fn_8041C0C0(u8* self, s32 idx) {
         }
         digit = n / 1000;
         n %= 1000;
-        tex = GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]);
+        tex = GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]);
         SetTimerDigit8041(self, tex, idx, which);
         digit = n / 100;
         n %= 100;
-        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]), idx, which + 1);
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]), idx, which + 1);
         digit = n / 10;
         n %= 10;
-        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]), idx, which + 2);
-        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]), idx, which + 3);
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]), idx, which + 2);
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[n]), idx, which + 3);
     }
 }
 #pragma opt_lifetimes reset
@@ -1282,17 +1282,17 @@ extern "C" void Hud8041_UpdateForceGemCounter(u8* self) {
         }
         digit = n / 1000;
         n %= 1000;
-        tex = GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]);
+        tex = GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]);
         SetCounterDigitAt8041(self, which, tex);
         digit = n / 100;
         n %= 100;
-        tex = GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]);
+        tex = GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]);
         SetCounterDigitAt8041(self, which + 1, tex);
         digit = n / 10;
         n %= 10;
-        tex = GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]);
+        tex = GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]);
         SetCounterDigitAt8041(self, which + 2, tex);
-        SetCounterDigitAt8041(self, which + 3, GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]));
+        SetCounterDigitAt8041(self, which + 3, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[n]));
     }
 }
 #pragma opt_lifetimes off
