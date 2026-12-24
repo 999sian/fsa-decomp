@@ -91,7 +91,7 @@ extern "C" void* GetStageTypeName(void);
 // Sets up a LEAF: keeps only the one on the top-left tile of its 2x2 block (the others
 // remove themselves when they find that tile next to them), remembers which tile to
 // watch, and picks the leaf effect and sound from the stage type (none in '1b' stages).
-extern "C" void fn_8036DFF8(u8* this_) {
+extern "C" void Leaf_Init(u8* this_) {
     Leaf* leaf = (Leaf*)this_;
     u16 tileKind = leaf->mSpawnParam & LEAF_TILE_MASK;
     u32 tile;
