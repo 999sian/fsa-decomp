@@ -171,6 +171,19 @@ static inline void fsobTexCoord2f32(const f32 u, const f32 v) {
     fifo->f32 = u;
     fifo->f32 = v;
 }
+static inline void fsobVertex(f32 x, f32 y, f32 z, f32 u, f32 v) {
+    fsobPosition3f32(x, y, z);
+    fsobTexCoord2f32(u, v);
+}
+static inline void fsobEdge(const f32 px, const f32 py, f32 x, f32 y, const f32 z, const f32 u0, const f32 u1, const f32 v) {
+    fsobPosition3f32(px + x, z + (py + y), z);
+    fsobTexCoord2f32(u0, v);
+    y = -y;
+    x = -x;
+    fsobPosition3f32(px + x, z + (py + y), z);
+    fsobTexCoord2f32(u1, v);
+}
+static inline s32 fsobRound(f32 t) { return (s32)(t + (t > 0.0f ? 0.5f : -0.5f)); }
 static s8 lbl_8053AC44;
 static f32 lbl_8053AC40;
 extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 tilt) {
