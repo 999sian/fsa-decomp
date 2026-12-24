@@ -63,7 +63,7 @@ extern "C" void __ct__11JKRDisposerFv(void *);
 extern "C" void __ct__10JSUPtrLinkFPv(void *, void *);
 extern "C" void append__10JSUPtrListFP10JSUPtrLink(void *, void *);
 extern "C" void fn_8008D910(void *);
-extern "C" void fn_8008D538(void *);
+extern "C" void JUTGamePad_update(void *);
 extern "C" void fn_8008DADC(u32 *);
 extern "C" void fn_8008DE64(u32 *, int);
 extern "C" void fn_8008D0D4(void* = 0);
@@ -98,7 +98,7 @@ extern "C" void* fn_8008CF54(void* pad, s32 port) {
     }
     fn_8008D0D4(self);
     append__10JSUPtrListFP10JSUPtrLink((void*)lbl_8052E8A0, (u8*)pad + 0x80);
-    fn_8008D538(pad);
+    JUTGamePad_update(pad);
     *(u32*)((u8*)pad + 0x90) = 0;
     *(u32*)((u8*)pad + 0x94) = 0;
     fn_8008D148((int)pad);
@@ -157,7 +157,7 @@ extern "C" void fn_8008D148(int param_1)
 extern "C" s32 fn_8008DAF8(f32* self, s8 x, s8 y, s32 r6, s32 isY, u32 mask);
 extern "C" void fn_8008D94C(u32* self, u16* padStatus, u32 stickStatus);
 extern "C" void fn_8008D424(int);
-extern "C" void fn_8008D538(void*);
+extern "C" void JUTGamePad_update(void*);
 extern "C" void fn_8008D864(void);
 extern "C" u32 lbl_8052EB18[];
 extern "C" u32 lbl_8052EB58[];
@@ -215,7 +215,7 @@ extern "C" u32 fn_8008D15C(void)
             if (*(s16*)(*(u8**)link + 0x7c) == -1) {
                 fn_8008D424((int)*(u8**)link);
             }
-            fn_8008D538(*(u8**)link);
+            JUTGamePad_update(*(u8**)link);
         }
         JUTGamePadRecordBase* record = *(JUTGamePadRecordBase**)(*(u8**)link + 0x90);
         if (record && record->isActive()) {
@@ -269,7 +269,7 @@ extern "C" void fn_8008D4CC(int param_1, int param_2, s64 param_3)
 }
 
 #pragma opt_propagation on
-extern "C" void fn_8008D538(void* this_) {
+extern "C" void JUTGamePad_update(void* this_) {
     JUTGamePad* p = (JUTGamePad*)this_;
     if (p->mPortNum != -1) {
         if (p->mPortNum >= 0 && p->mPortNum < 4) {
