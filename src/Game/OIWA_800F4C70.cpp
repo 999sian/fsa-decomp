@@ -260,12 +260,6 @@ static inline void oiwaUpdate(char* this_) {
     s32 room;
     JGeometry::TVec3<f32>* tile;
     s32 j;
-#define p tilePos
-#define pt ballPos
-#define d delta
-#define id otherId
-#define bid plugId
-#define pptr tile
     if (*(s32*)(this_ + 0x240) != 0) {
         *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
         if (*(s32*)(this_ + 0x240) != 2 && *(s32*)(this_ + 0x244) >= 120) {
