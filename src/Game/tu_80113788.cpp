@@ -381,23 +381,14 @@ extern f32 lbl_8053C68C;
 extern f32 lbl_8053C6AC;
 
 static inline void* findActor(u32 kind) {
-    return ActorPool_GetByHandle(GetActorPool(), fn_801F7A08(GetActorPool(), kind));
-}
-
-static inline void* getActorByHandle(s32 handle) {
+    s32 handle = fn_801F7A08(GetActorPool(), kind);
     return ActorPool_GetByHandle(GetActorPool(), handle);
 }
 
-static inline void* findActorHandle(u32 kind) {
-    return getActorByHandle(fn_801F7A08(GetActorPool(), kind));
-}
-
 static inline void notifyActors() {
-    s32 handle = fn_801F7A08(GetActorPool(), 0x53574556);
-    void* actor = ActorPool_GetByHandle(GetActorPool(), handle);
+    void* actor = findActor(0x53574556);
     if (actor) fn_802B3A3C(actor);
-    handle = fn_801F7A08(GetActorPool(), 0x53455632);
-    actor = ActorPool_GetByHandle(GetActorPool(), handle);
+    actor = findActor(0x53455632);
     if (actor) Sev2_ClearField_0x280(actor);
 }
 
