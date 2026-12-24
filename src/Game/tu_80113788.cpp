@@ -21,6 +21,32 @@ extern "C" void fn_801EF830(s32 a, void* b, void* c, s32 d, void* e, s32 f, s32 
 extern "C" void fn_802F86CC(void* a, void* b, void* c, s32 d, void* e, f32 f1, f32 f2);
 extern "C" void* fn_8011921C(void);
 extern "C" s32 lbl_8046486C[];
+
+// Animation scripts: {frame, duration} pairs, ended by -1, -1.
+static const s16 sAnimScript2[] = {0, 1, 1, 1, 2, 1, 3, 1, 4, 1, 5, 1, -1, -1};
+static const s16 sAnimScript4[] = {0, 9, 1, 9, 2, 9, 3, 9, 4, 9, 5, 9, -1, -1};
+static const s16 sAnimScript5[] = {11, 10, 10, 30, 8, 10, -1, -1};
+static const s16 sAnimScript6[] = {0, 9, 1, 9, 2, 9, -1, -1};
+static const char sBlackTexName[] = "kk_black.bti";
+// Tables indexed by the actor's variant (0x238).
+static const s32 sSpriteFrames[8] = {0x199, 0x1e7, 0x17f, 0x201, 0x1cd, 0x1b3, 0x21b, 0x21b};
+static const s32 sMessageIds[7] = {0x14c, 0x173, 0x20e, 0x21a, 0x29b, 0x2b1, 0x2cd};
+// Demo frame at which each state starts.
+static const s32 sDemoFrames[18] = {
+    0, 0, 0, 150, 510, 810, 1010, 1310, 1410, 1460, 1760, 1760, 2030, 2130, 2130, 2220, 2260, 2420,
+};
+// First and last model frame of each animation phase (0x240).
+static const s32 sPhaseStart[3] = {0, 201, 401};
+static const s32 sPhaseEnd[3] = {200, 400, 600};
+static const s32 sModelIds[7] = {1, 4, 0, 5, 3, 2, 6};
+static const u16 sCornerEffects[5] = {0x105, 0x106, 0x107, 0x108, 0x109};
+static const u32 sCornerEffectFlags[5] = {2, 0, 0, 0, 0};
+static const u16 sAppearEffects[7] = {0x2ab, 0x2ac, 0x2ad, 0x2c4, 0x2c5, 0x2c7, 0x2c6};
+static const u16 sVariantEffectsA[7] = {0x2c8, 0x2cd, 0x2ca, 0x2c9, 0x2cc, 0x2cb, 0x2ce};
+static const u16 sVariantEffectsB[7] = {0x30b, 0x310, 0x30d, 0x30c, 0x30f, 0x30e, 0x311};
+static const u16 sVariantEffectsC[7] = {0x2af, 0x2be, 0x2b5, 0x2b2, 0x2bb, 0x2b8, 0x2c1};
+static const u16 sVariantEffectsD[7] = {0x2b0, 0x2bf, 0x2b6, 0x2b3, 0x2bc, 0x2b9, 0x2c2};
+static const u16 sVariantEffectsE[7] = {0x2b1, 0x2c0, 0x2b7, 0x2b4, 0x2bd, 0x2ba, 0x2c3};
 extern "C" s32 gSoundMgr;
 extern "C" void fn_80458F9C(s32, s32);
 extern "C" f32 lbl_8053C680;
