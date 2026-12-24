@@ -5,7 +5,7 @@ extern unsigned char* lbl_8053AAF8;
 extern unsigned char lbl_80529DEC[];
 extern void* lbl_8053AC98;
 extern "C" void fn_80136500(void*);
-extern "C" void fn_8023F390(void);
+extern "C" void Players_Update(void);
 extern "C" void fn_801914C4(void*);
 extern "C" void fn_8016DE30(void*);
 extern "C" void fn_801F871C(void*);
@@ -160,7 +160,7 @@ extern "C" void fn_80139D9C(u8* scene) {
     }
     fn_80136500(lbl_8053AAF8);
     ((VObj2*)*(void**)(scene + 0xc))->v08();
-    fn_8023F390();
+    Players_Update();
     fn_801914C4(*(void**)(scene + 0x20));
     fn_8016DE30(*(void**)(scene + 0x24));
     fn_801F871C(*(void**)(scene + 8));
@@ -174,7 +174,7 @@ extern "C" void fn_80139D9C(u8* scene) {
     }
     goto UPDATE_PLAYER_STATE;
 UPDATE_CORE_ONLY:
-    fn_8023F390();
+    Players_Update();
     UpdateBgTileAnimation(lbl_8053AC98);
 UPDATE_PLAYER_STATE:
     fn_8011921C();

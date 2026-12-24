@@ -1823,7 +1823,7 @@ static inline void updateFloorFlag() {
     }
     fn_80457DFC(gSoundMgr, 1);
 }
-void fn_8023F390() {
+void Players_Update() {
     for (int i = 0; i < 4; i++) fn_80253E6C(getPlayer(i));
     if (*(u8*)((char*)lbl_8053AAF8 + 0x94) == 1) return;
     for (int i = 0; i < 4; i++) fn_80252FC0(getPlayer(i));
