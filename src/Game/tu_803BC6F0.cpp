@@ -4189,6 +4189,7 @@ extern "C" void fn_803CABAC(u8* p) {
 }
 
 #pragma opt_propagation off
+#pragma opt_lifetimes on
 extern "C" void fn_803CB3DC(u8* p) {
  const u8* base = lbl_804765D0;
  u8* tbl = lbl_8050DB0C;
