@@ -355,8 +355,8 @@ extern const f32 lbl_8053E1A0;
 extern s32 lbl_80539FC8;
 extern s32 lbl_80539FD0;
 extern u8 lbl_804C18B8[0xC];
-extern s32 lbl_804A1B70[];
-s32 lbl_804A1B70[] = {8, 8, 8, 8, 8, 8, 6, 9, 13, 17, 9, 6, 6, 8, 4, 4, 4, 4, 7, 7, 8, 11, 14, 12, 10, 20, 4, 4, 4, 4, 8, 8, 9, 10, 11, 13, 16, 26, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 8, 8, 8, 8, 0, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 20, 3, 3, 3, 3};
+extern s32 bph2_animFrameDurations[];
+s32 bph2_animFrameDurations[] = {8, 8, 8, 8, 8, 8, 6, 9, 13, 17, 9, 6, 6, 8, 4, 4, 4, 4, 7, 7, 8, 11, 14, 12, 10, 20, 4, 4, 4, 4, 8, 8, 9, 10, 11, 13, 16, 26, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 8, 8, 8, 8, 0, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 20, 3, 3, 3, 3};
 static s32 walk[] = {0, 1, 2, 1};
 static s32 shakeFrames[] = {0, 1, 2, 3, 4, 0, 1, 2, 3, 4};
 static s32 shakeTimes[] = {6, 6, 6, 6, 6, 6, 6, 6, 6, 40};
@@ -1368,7 +1368,7 @@ extern u8 lbl_804C18B8[0xC];
 extern const f32 lbl_8053E190;
 extern const f32 lbl_8053E1C4;
 extern const f32 lbl_8053E128;
-extern s32 lbl_804A1B70[];
+extern s32 bph2_animFrameDurations[];
 extern "C" void* SpawnParticleEffect(s32 room, f32* pos, f32 scale, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 // BPH2 destructor
@@ -1682,7 +1682,7 @@ extern "C" void bph2_advanceAnim(char* this_) {
             *(s32*)(this_ + 0x264) &= 3;
             break;
         }
-        *(s32*)(this_ + 0x234) = lbl_804A1B70[*(s32*)(this_ + 0x270) + *(s32*)(this_ + 0x264)];
+        *(s32*)(this_ + 0x234) = bph2_animFrameDurations[*(s32*)(this_ + 0x270) + *(s32*)(this_ + 0x264)];
     }
 }
 
@@ -1773,7 +1773,7 @@ extern "C" void bph2_setAnim(char* this_, s32 state) {
             *(s32*)(this_ + 0x270) = 0x47;
             break;
         }
-        *(s32*)(this_ + 0x234) = lbl_804A1B70[*(s32*)(this_ + 0x270) + *(s32*)(this_ + 0x264)];
+        *(s32*)(this_ + 0x234) = bph2_animFrameDurations[*(s32*)(this_ + 0x270) + *(s32*)(this_ + 0x264)];
     }
 }
 
