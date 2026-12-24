@@ -47,7 +47,7 @@ extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
 extern "C" s32 fn_802D6A9C(void);
 extern "C" u8 fn_802D7F40(s32, s32);
-extern "C" s32 lbl_804AAF58[];
+extern "C" s32 sSnpcLinkedA_AnimNextActive[];
 extern "C" s32 lbl_804AAF70[];
 extern "C" u8 isRoomSwitchSet(s32, s32);
 extern "C" s32 lbl_804AAF88[];
@@ -247,7 +247,7 @@ extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
     *(s32*)(self + 0x260) = *(s32*)(self + 0x260) - 1;
     if (*(s32*)(self + 0x260) <= 0) {
         if (*(s32*)(self + 0x264) == 2) {
-            *(s32*)(self + 0x25c) = lbl_804AAF58[*(s32*)(self + 0x25c)];
+            *(s32*)(self + 0x25c) = sSnpcLinkedA_AnimNextActive[*(s32*)(self + 0x25c)];
         } else {
             *(s32*)(self + 0x25c) = lbl_804AAF70[*(s32*)(self + 0x25c)];
         }
