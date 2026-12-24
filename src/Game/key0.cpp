@@ -844,10 +844,14 @@ static inline void key0LinkHome(char* p, u32& packed) {
 }
 
 static inline void key0LinkTile(char* p) {
-    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
+    u32 packed;
+    u32 flag = *(u8*)(p + 0x2b5) << 29;
+    u32 player = *(u32*)(p + 0x23c) << 30;
     u32 type = *(u32*)(p + 0x280);
+    u32 room = *(u32*)(p + 4);
+    packed = player | flag;
     packed = __rlwimi(packed, type, 24, 3, 7);
-    packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+    packed = __rlwimi(packed, room, 0, 24, 31);
     if (!fn_802DCD0C(fn_802D6A9C())) {
         u32 x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
         packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
