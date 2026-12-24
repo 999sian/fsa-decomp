@@ -52,6 +52,12 @@ static inline f32 tu801E3618_invSqrt(f32 x) {
 }
 
 #pragma opt_propagation off
+static inline void roomBoxOf(u8* p, f32& x1, f32& y1, f32& x2, f32& y2) {
+    x1 = *(f32*)(p + 0x5e0);
+    y1 = *(f32*)(p + 0x5e4);
+    x2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e8) + x1;
+    y2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e9) + y1;
+}
 extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     u8 flag;
     s32 idx;
@@ -493,8 +499,8 @@ extern "C" f32 lbl_8053F538;
 extern "C" f32 lbl_8053F53C;
 extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
 extern "C" u8 fn_801E44CC(u8* p, const f32* a, f32* b, f32* n) {
+    JGeometry::TBox2<f32> box(*(JGeometry::TVec2<f32>*)(p + 0x80), *(JGeometry::TVec2<f32>*)(p + 0x88));
     JGeometry::TVec2<f32> d;
-    JGeometry::TBox2<f32> box(*(JGeometry::TBox2<f32>*)(p + 0x80));
     box.addPos(*(JGeometry::TVec2<f32>*)b);
     s32 ret = fn_801CC29C(a, (f32*)&box, (f32*)&d);
     b[0] += d.x;
