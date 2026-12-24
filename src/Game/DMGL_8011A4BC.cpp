@@ -112,7 +112,7 @@ extern "C" s32 fn_8011AAC8(char* p) {
     return *(s32*)(p + 0x234);
 }
 
-extern "C" void* fn_8011921C();
+extern "C" void* GetDemoState();
 extern "C" void fn_801184F0(void* p, s32 a);
 extern "C" void fn_802D9FF4(void* p, s32 a, s32 b);
 extern "C" void fn_802DA8DC();
@@ -124,8 +124,8 @@ extern "C" void fn_8011AAD0(void* self)
     s32 state = *(s32*)(p + 0x234);
     switch (state) {
     case 3:
-        if (*(s32*)((u8*)fn_8011921C() + 8) >= 0x78) {
-            fn_801184F0(fn_8011921C(), 0);
+        if (*(s32*)((u8*)GetDemoState() + 8) >= 0x78) {
+            fn_801184F0(GetDemoState(), 0);
             fn_802D9FF4(fn_802D6A9C(), *(s32*)(p + 0x238), *(s32*)(p + 0x23c));
             fn_802D6A9C();
             fn_802DA8DC();
@@ -135,7 +135,7 @@ extern "C" void fn_8011AAD0(void* self)
     case 4:
         break;
     case 0:
-        if (*(s32*)((u8*)fn_8011921C() + 8) >= 0x47e) {
+        if (*(s32*)((u8*)GetDemoState() + 8) >= 0x47e) {
             SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d7, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d8, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d9, 0, 0, 0, 0, 1);
@@ -154,7 +154,7 @@ extern "C" void fn_8011AAD0(void* self)
         }
         break;
     case 1:
-        if (*(s32*)((u8*)fn_8011921C() + 8) >= 0x794) {
+        if (*(s32*)((u8*)GetDemoState() + 8) >= 0x794) {
             *(s32*)(p + 0x240) = 0x78;
             *(s32*)(p + 0x234) = 2;
         }
@@ -221,12 +221,12 @@ extern "C" void fn_8011AD50(void* param_1) {
                 *(void**)(p + 0x258) = 0;
             }
         }
-        if (*(u8*)fn_8011921C() == 0) {
+        if (*(u8*)GetDemoState() == 0) {
             JGeometry::TBox2<f32> box(*(JGeometry::TVec2<f32>*)(p + 0x60), *(JGeometry::TVec2<f32>*)(p + 0x68));
             box.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
             if (isPlayerOn(fn_8023AF14((f32*)&box, *(void**)(p + 4), lbl_8053C7D0, 0))) {
-                fn_8011888C(fn_8011921C(), param_1);
-                fn_801186B0(fn_8011921C(), 0xe);
+                fn_8011888C(GetDemoState(), param_1);
+                fn_801186B0(GetDemoState(), 0xe);
                 fn_80119998(getInstance__10ScreenFadeFv(), 0xb4, 0, 2, 0, 1, 0x3c, 0);
                 *(s32*)(p + 0x234) = 3;
             }

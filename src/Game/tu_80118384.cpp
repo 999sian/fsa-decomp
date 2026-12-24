@@ -448,7 +448,7 @@ extern "C" void fn_801190E4(u8* self)
 }
 
 extern "C" void* fn_801192AC(u8* self, s16 param_2);
-extern "C" void* fn_8011921C(void)
+extern "C" void* GetDemoState(void)
 {
     static char sDtorRecord[0xc];
     static StaticVec sInstance;

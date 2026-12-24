@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern "C" void fn_8010DF58(void);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void fn_80132454(char* a, s32 b);
 extern "C" s32 lbl_80465204[];
 extern const char lbl_80465270[];
@@ -370,7 +370,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         vv6.y = lbl_8053CD24;
         vv6.z = lbl_8053CCF0;
         fn_8038BD08(0, (u16)sfx, *(s32*)(p + 4), &vv6, 0x4022);
-        fn_8011921C();
+        GetDemoState();
         fn_80118454();
         break;
     }
@@ -387,7 +387,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         vv9.y = lbl_8053CD24;
         vv9.z = lbl_8053CCF0;
         fn_8038BD08(0, 0x2b0, *(s32*)(p + 4), &vv9, 0x4022);
-        fn_8011921C();
+        GetDemoState();
         fn_80118454();
         break;
     }
@@ -445,7 +445,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         vv15.y = lbl_8053CD24;
         vv15.z = lbl_8053CCF0;
         fn_8038BD08(0, 0x2b8, *(s32*)(p + 4), &vv15, 0x4022);
-        fn_8011921C();
+        GetDemoState();
         fn_80118454();
         break;
     }
@@ -473,7 +473,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         vv20.y = lbl_8053CD24;
         vv20.z = lbl_8053CCF0;
         fn_8038BD08(0, 0x2b9, *(s32*)(p + 4), &vv20, 0x4022);
-        fn_8011921C();
+        GetDemoState();
         fn_80118454();
         break;
     }
@@ -491,7 +491,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         break;
     case 22:
         fn_8037AE30(lbl_8053AD70);
-        fn_8011921C();
+        GetDemoState();
         fn_80118384();
         *(u8*)(p + 0x11c) = 0;
         break;
@@ -499,7 +499,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         fn_802D8050(fn_802D6A9C(), *(void**)(p + 0x248), 1, 0xff);
         break;
     case 24:
-        fn_8011921C();
+        GetDemoState();
         fn_80118384();
         detach__5ActorFv(p);
         break;
@@ -530,8 +530,8 @@ extern "C" void fn_80132B10(char* p)
     s32 state;
     s32 v;
 
-    if (*(s32*)((char*)fn_8011921C() + 4) == 0xe) {
-        char* ret = (char*)fn_8011921C();
+    if (*(s32*)((char*)GetDemoState() + 4) == 0xe) {
+        char* ret = (char*)GetDemoState();
         state = *(s32*)(p + 0x238);
         v = *(s32*)(ret + 8);
         switch (state) {
@@ -626,13 +626,13 @@ extern "C" void fn_80132F60(char* event) {
     case 0:
         switch (*(s32*)(event + 0x238)) {
         case 0:
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
             fn_80132454(event, 4);
             break;
         case 1:
             if ((u8)((Actor*)event)->v11()) {
-                fn_801186B0(fn_8011921C(), 0xe);
+                fn_801186B0(GetDemoState(), 0xe);
             }
             break;
         }
@@ -672,7 +672,7 @@ extern "C" void fn_80132F60(char* event) {
         fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         break;
@@ -715,7 +715,7 @@ extern "C" void fn_80132F60(char* event) {
         fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         break;
@@ -726,7 +726,7 @@ extern "C" void fn_80132F60(char* event) {
         fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         break;
@@ -734,7 +734,7 @@ extern "C" void fn_80132F60(char* event) {
         fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         break;

@@ -4,7 +4,7 @@ extern s32 lbl_8053AAF8;
 extern s32 lbl_8053AB10;
 extern "C" void fn_802D9FF4(s32, s32, s32);
 extern "C" void fn_80136798(s32, s32, s32);
-extern "C" void fn_8011921C(void);
+extern "C" void GetDemoState(void);
 extern "C" void fn_801183BC(void);
 extern "C" s32 fn_802D6A9C(void);
 extern "C" s32 getInstance__10ScreenFadeFv(void);
@@ -48,7 +48,7 @@ extern "C" u8 fn_8012A5EC(void*);
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8022FE80(int, int, int, u8, u8);
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
-extern "C" void fn_8011921C();
+extern "C" void GetDemoState();
 extern "C" void fn_80118454();
 extern "C" void fn_801183BC();
 extern "C" u8 fn_803865B8(s32);
@@ -214,7 +214,7 @@ extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
             this_[0x404] = 1;
         }
     } else if (*(s32*)(this_ + 0x250) == 0) {
-        fn_8011921C();
+        GetDemoState();
         fn_801183BC();
         char* mgr = *(char**)(lbl_8053AB10 + 0x24);
         mgr[0x17a] = 1;
@@ -349,7 +349,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
             return;
         }
         *(s32*)(actor + 0x254) += 1;
-        fn_8011921C();
+        GetDemoState();
         fn_80118454();
         *(s32*)(actor + 0x230) += 1;
     }
@@ -378,7 +378,7 @@ extern "C" void fn_8012B02C__4DMTWFv(char* this_) {
     fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
     if (fn_803865B8(0)) {
         fn_80388EEC(0);
-        fn_8011921C();
+        GetDemoState();
         fn_801183BC();
         *(s32*)(this_ + 0x250) = 0x604;
         ++*(s32*)(this_ + 0x230);
@@ -415,7 +415,7 @@ extern "C" void fn_8012B0D8__4DMTWFv(char* this_) {
         JGeometry::TVec3<f32> copy(pos);
         if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {
             ++*(s32*)(this_ + 0x254);
-            fn_8011921C();
+            GetDemoState();
             fn_80118454();
             ++*(s32*)(this_ + 0x230);
         }
@@ -522,9 +522,9 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
                 {u8* e=*(u8**)(q+0x378); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x378)=0;}}
                 }
             for (i=0;i<4;i++) {
-                *(void**)(p+0x388+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),(0x461+i*3) & 0xffff,1,2,0,0,1,1.0f);
-                *(void**)(p+0x398+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),(0x462+i*3) & 0xffff,1,2,0,0,1,1.0f);
-                *(void**)(p+0x3a8+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),(0x463+i*3) & 0xffff,1,2,0,0,1,1.0f);
+                *(void**)(p+0x388+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),0xffff & (0x461+i*3),1,2,0,0,1,1.0f);
+                *(void**)(p+0x398+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),0xffff & (0x462+i*3),1,2,0,0,1,1.0f);
+                *(void**)(p+0x3a8+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),0xffff & (0x463+i*3),1,2,0,0,1,1.0f);
             }
         }
 
@@ -541,7 +541,7 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
             u32 owner=*(u32*)(p+4);
             if (!dmtwDialog(owner,lbl_804650C8[*(s32*)(p+0x254)],JGeometry::TVec3<f32>(pos))) return;
             ++*(s32*)(p+0x254);
-            fn_8011921C();
+            GetDemoState();
             fn_80118454();
             *(s32*)(p+0x230)+=2;
         }
@@ -591,7 +591,7 @@ extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
     fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
     if (fn_803865B8(0)) {
         fn_80388EEC(0);
-        fn_8011921C();
+        GetDemoState();
         fn_801183BC();
         *(s32*)(this_ + 0x230) += 2;
         for (s32 i = 0; i < 4; i++) {
@@ -628,7 +628,7 @@ extern "C" void fn_8012C030__4DMTWFv(char* this_) {
         JGeometry::TVec3<f32> copy(pos);
         if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {
             ++*(s32*)(this_ + 0x254);
-            fn_8011921C();
+            GetDemoState();
             fn_80118454();
             ++*(s32*)(this_ + 0x230);
         }
@@ -674,7 +674,7 @@ extern "C" void fn_8012C170__4DMTWFv(char* this_) {
     JGeometry::TVec3<f32> copy(pos2);
     if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {
         ++*(s32*)(this_ + 0x254);
-        fn_8011921C();
+        GetDemoState();
         fn_80118454();
         *(s32*)(this_ + 0x230) += 2;
     }

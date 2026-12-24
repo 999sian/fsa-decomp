@@ -41,7 +41,7 @@ extern "C" void* fn_801C0D70(void) {
 	return lbl_804C7E70;
 }
 
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" u8 fn_801186B0(void* p, s32 id);
 extern "C" void fn_801F7AB8(void* base, u32 a, s32 b);
 extern "C" void fn_801C186C(void* p);
@@ -54,7 +54,7 @@ extern "C" void fn_801C0DCC(u16* this_) {
 	s32 n;
 	s32 i;
 	if (this_[0] & 0x100) {
-		if (fn_801186B0(fn_8011921C(), 0xf)) {
+		if (fn_801186B0(GetDemoState(), 0xf)) {
 			s32 idx = *(s32*)((char*)this_ + 0x50);
 			if (idx >= 0) {
 				void* obj = ActorPool_GetByHandle(GetActorPool(), idx);
@@ -75,7 +75,7 @@ extern "C" void fn_801C0DCC(u16* this_) {
 		}
 	}
 	if (this_[0] & 0x200) {
-		if (fn_801186B0(fn_8011921C(), 0xd)) {
+		if (fn_801186B0(GetDemoState(), 0xd)) {
 			this_[0] |= 0x80;
 			this_[0] &= ~0x200;
 		}

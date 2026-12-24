@@ -3,7 +3,7 @@
 
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" u8* fn_8011921C(void);
+extern "C" u8* GetDemoState(void);
 extern "C" u8 fn_801186B0(u8* mgr, s32 id);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 void operator delete(void* p);
@@ -33,10 +33,10 @@ extern "C" void fn_8011A0F8(tu_8011A0F8_Actor* this_) {
     if (this_->mIsArmed != 0) {
         this_->mDelayTimer++;
         if (this_->mDelayTimer >= 30) {
-            if (*fn_8011921C() != 0) {
+            if (*GetDemoState() != 0) {
                 return;
             }
-            if (!fn_801186B0(fn_8011921C(), this_->mEventId)) {
+            if (!fn_801186B0(GetDemoState(), this_->mEventId)) {
                 return;
             }
             this_->mHasFired = 1;

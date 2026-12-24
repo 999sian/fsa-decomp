@@ -58,7 +58,7 @@ static inline void spawnCase4(void* p) {
     spawnCase4Inner(p);
 }
 
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void fn_80128728(void* p, s32 x);
 extern "C" const s32 lbl_80464FC0[];
 
@@ -93,7 +93,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
     }
     case 1: {
         Sound_StartBgm(gSoundMgr, 0x100002c, 0, 0);
-        fn_80118454(fn_8011921C());
+        fn_80118454(GetDemoState());
         u8* screenFade = (u8*)getInstance__10ScreenFadeFv();
         screenFade[1] = 0;
         break;
@@ -112,7 +112,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
         fn_8022FE80(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
         if (requestMessage(0, 0x231, *(u32*)((u8*)actor + 4), messagePosition, 0x62)) {
-            fn_80118454(fn_8011921C());
+            fn_80118454(GetDemoState());
         }
         break;
     }
@@ -124,7 +124,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
         fn_8022FE80(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
         if (requestMessage(0, 0x23c, *(u32*)((u8*)actor + 4), messagePosition, 0x62)) {
-            fn_80118454(fn_8011921C());
+            fn_80118454(GetDemoState());
         }
         break;
     }
@@ -143,7 +143,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         break;
     }
     case 10:
-        fn_801184F0(fn_8011921C(), 0);
+        fn_801184F0(GetDemoState(), 0);
         fn_802D9FF4(fn_802D6A9C(), 2, 4);
         fn_802DA8DC(fn_802D6A9C());
         // Fall through.
@@ -163,8 +163,8 @@ extern "C" s32 fn_80128B2C(char* p) {
 }
 
 extern "C" void fn_80128B34(void* p) {
-    if (*(s32*)((u8*)fn_8011921C() + 4) == 0xc) {
-        s32 v = *(s32*)((u8*)fn_8011921C() + 8);
+    if (*(s32*)((u8*)GetDemoState() + 4) == 0xc) {
+        s32 v = *(s32*)((u8*)GetDemoState() + 8);
         if (v == lbl_80464FC0[1]) {
             fn_80128728(p, 1);
         } else if (v == lbl_80464FC0[4]) {
@@ -261,9 +261,9 @@ extern "C" void fn_80128CCC(char* p) {
     }
     switch (*(s32*)(p + 0x230)) {
     case 0:
-        if (*(u8*)fn_8011921C() == 0) {
+        if (*(u8*)GetDemoState() == 0) {
             fn_80458F9C(gSoundMgr, 0x3c);
-            fn_801186B0(fn_8011921C(), 0xc);
+            fn_801186B0(GetDemoState(), 0xc);
         }
         break;
     case 1:
@@ -280,7 +280,7 @@ extern "C" void fn_80128CCC(char* p) {
     case 3:
         fn_801CD950(p + 0x238, lbl_8053CB10, lbl_8053CB08);
         if (*(s32*)((u8*)getInstance__10ScreenFadeFv() + 4) >= 0xb3) {
-            fn_801183BC(fn_8011921C());
+            fn_801183BC(GetDemoState());
             u8* p2 = (u8*)getInstance__10ScreenFadeFv();
             p2[1] = 1;
         }
@@ -289,7 +289,7 @@ extern "C" void fn_80128CCC(char* p) {
         fn_8022FE80(0, *(void**)(p + 4), *(void**)(p + 0x198), 1, 0);
         if ((u8)fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_801183BC(fn_8011921C());
+            fn_801183BC(GetDemoState());
         }
         break;
     case 6:
@@ -299,7 +299,7 @@ extern "C" void fn_80128CCC(char* p) {
         fn_8022FE80(0, *(void**)(p + 4), *(void**)(p + 0x198), 1, 0);
         if ((u8)fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_801183BC(fn_8011921C());
+            fn_801183BC(GetDemoState());
         }
         break;
     case 4:

@@ -84,7 +84,7 @@ extern unsigned char* lbl_8053AB10;
 extern "C" void fn_801F857C(void*);
 extern "C" void fn_8030361C(void);
 extern "C" void fn_8038D454(void);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void fn_801184F0(void*, int);
 extern unsigned char lbl_8053ACD0;
 extern "C" void fn_80139BE8(unsigned char* p) {
@@ -92,7 +92,7 @@ extern "C" void fn_80139BE8(unsigned char* p) {
     lbl_8053ACD0 = 0;
     fn_8030361C();
     fn_8038D454();
-    fn_801184F0(fn_8011921C(), 1);
+    fn_801184F0(GetDemoState(), 1);
     (*(unsigned char**)(lbl_8053AB10 + 0x20))[0x235c] = 0;
     (*(unsigned char**)(lbl_8053AB10 + 0x20))[0x235d] = 0;
     (*(unsigned char**)(lbl_8053AB10 + 0x20))[0x235e] = 0;
@@ -177,7 +177,7 @@ UPDATE_CORE_ONLY:
     Players_Update();
     UpdateBgTileAnimation(lbl_8053AC98);
 UPDATE_PLAYER_STATE:
-    fn_8011921C();
+    GetDemoState();
     fn_80118E20();
     *(s32*)(scene + 0x34) += 1;
     u8* stateBase = lbl_80529DEC;

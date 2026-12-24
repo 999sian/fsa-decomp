@@ -1844,7 +1844,7 @@ extern "C" void fn_8013BE04(void*);
 extern "C" void fn_802ACB58(void*);
 extern "C" void getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119D48(void);
-extern "C" void fn_8011921C(void);
+extern "C" void GetDemoState(void);
 extern "C" void fn_801190E4(void);
 extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 
@@ -1863,7 +1863,7 @@ extern "C" void fn_80138C9C(char* this_) {
     fn_802ACB58(*(void**)(this_ + 0x10));
     getInstance__10ScreenFadeFv();
     fn_80119D48();
-    fn_8011921C();
+    GetDemoState();
     fn_801190E4();
     BootCfgB* cfg = (BootCfgB*)lbl_80529DEC;
     *(s32*)(this_ + 0x5c) = 0;

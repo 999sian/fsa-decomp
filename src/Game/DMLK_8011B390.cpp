@@ -10,7 +10,7 @@
 #include "Game/DmlkActor.h"
 
 extern "C" void fn_8011B878(u8* this_, s32 id);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" s32 lbl_80464AF8[];
 
 extern "C" char lbl_8049DB90[];
@@ -106,7 +106,7 @@ extern "C" s32 fn_8011BDE4(u8* this_) {
 }
 
 extern "C" void fn_8011BDEC(u8* this_) {
-    s32 v = *(s32*)((u8*)fn_8011921C() + 8);
+    s32 v = *(s32*)((u8*)GetDemoState() + 8);
     switch (*(s32*)(this_ + 0x234)) {
     case 2:
         break;
@@ -136,7 +136,7 @@ extern "C" void fn_8011BDEC(u8* this_) {
         }
         break;
     case 1:
-        if (*(s32*)((u8*)fn_8011921C() + 4) == 0x11) {
+        if (*(s32*)((u8*)GetDemoState() + 4) == 0x11) {
             if (v == lbl_80464AF8[14]) {
                 fn_8011B878(this_, 14);
             } else if (v == lbl_80464AF8[15]) {
@@ -152,7 +152,7 @@ extern "C" void fn_8011BDEC(u8* this_) {
             } else if (v == lbl_80464AF8[20]) {
                 fn_8011B878(this_, 20);
             }
-        } else if (*(s32*)((u8*)fn_8011921C() + 4) == 2) {
+        } else if (*(s32*)((u8*)GetDemoState() + 4) == 2) {
             if (v == lbl_80464AF8[27]) {
                 fn_8011B878(this_, 27);
             } else if (v == lbl_80464AF8[28]) {
@@ -207,7 +207,7 @@ static inline void dmlkSetAll(f32* v) {
 }
 static inline s32 dmlkTime(s32 idx) {
     s32* tbl = lbl_80464AF8;
-    return *(s32*)((u8*)fn_8011921C() + 8) - tbl[idx];
+    return *(s32*)((u8*)GetDemoState() + 8) - tbl[idx];
 }
 static inline bool dmlkSink(u8* p, int t, f32 vz, f32 vy, f32 vx) {
     *(f32*)(p + 0x44) = vz - lbl_8053C804 * t;
@@ -271,12 +271,12 @@ extern "C" void fn_8011C308(u8* this_) {
         this_[0x11d] = 0;
         break;
     case 4:
-        if (dmlkSink(this_, (timeline = (s32*)fn_8011921C(), timeline[2] - lbl_80464AF8[4]), lbl_8053C800, lbl_8053C824, 0.0f)) {
+        if (dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[4]), lbl_8053C800, lbl_8053C824, 0.0f)) {
             fn_8011B878(this_, 5);
         }
         break;
     case 9:
-        d = (timeline = (s32*)fn_8011921C(), timeline[2] - lbl_80464AF8[9]);
+        d = (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[9]);
         *(f32*)(this_ + 0x44) = lbl_8053C800 - lbl_8053C804 * d;
         *(f32*)(this_ + 0x40) = lbl_8053C808;
         if (d > 1 && *(f32*)(this_ + 0x14) <= 0.0f) {
@@ -303,7 +303,7 @@ extern "C" void fn_8011C308(u8* this_) {
         }
         break;
     case 19:
-        dmlkSink(this_, (timeline = (s32*)fn_8011921C(), timeline[2] - lbl_80464AF8[19]), lbl_8053C82C, 0.0f, 0.0f);
+        dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[19]), lbl_8053C82C, 0.0f, 0.0f);
         break;
     case 20:
         *(f32*)(this_ + 0x10) -= lbl_8053C830;
@@ -312,7 +312,7 @@ extern "C" void fn_8011C308(u8* this_) {
             fn_8011B878(this_, 0x17);
             break;
         }
-        if (*(s32*)((u8*)fn_8011921C() + 8) >= 0x52d) {
+        if (*(s32*)((u8*)GetDemoState() + 8) >= 0x52d) {
             v20 = *(JGeometry::TVec3f*)GetPlayerPosition(0);
             v20.y -= lbl_8053C838;
             for (int i = 0; i < 4; i++) {
@@ -321,9 +321,9 @@ extern "C" void fn_8011C308(u8* this_) {
         }
         break;
     case 22:
-        if (*(u8*)fn_8011921C() == 0) {
-            fn_801186B0(fn_8011921C(), 0x12);
-            u8* state = (u8*)fn_8011921C();
+        if (*(u8*)GetDemoState() == 0) {
+            fn_801186B0(GetDemoState(), 0x12);
+            u8* state = (u8*)GetDemoState();
             state[2] = true;
         }
         *(f32*)(this_ + 0x10) -= lbl_8053C830;
@@ -386,7 +386,7 @@ extern "C" void fn_8011C308(u8* this_) {
         if (this_[0x231] == 0) {
             fx = lbl_8053C84C;
         }
-        if (dmlkSink(this_, (timeline = (s32*)fn_8011921C(), timeline[2] - lbl_80464AF8[29]), lbl_8053C800, lbl_8053C850, fx)) {
+        if (dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[29]), lbl_8053C800, lbl_8053C850, fx)) {
             fn_8011B878(this_, 0x1e);
         }
         break;
@@ -483,7 +483,7 @@ extern "C" void fn_8011B3F0(u8* actorData) {
     }
     switch (actor->mState) {
     case DMLK_STATE_ZOOM_OUT: {
-        s32 elapsed = dmlkElapsed(fn_8011921C());
+        s32 elapsed = dmlkElapsed(GetDemoState());
         if (elapsed < 180) {
             dmlkRequestBounds(actorData);
             break;

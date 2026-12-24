@@ -2,7 +2,7 @@
 #include "Game/SinitPoolChain.h"
 
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void* fn_8011871C(void* a, s32 b, s32 c);
 extern "C" void fn_8030C7C4(void* mgr, f32* pos, f32 f);
 extern u8* lbl_8053AB10;
@@ -92,8 +92,8 @@ extern "C" void fn_8011CF48(void* this_) {
     case 6: {
         f32 v[2];
         f32 x, y;
-        if (*(s32*)((u8*)fn_8011921C() + 0x8) >= lbl_80464BBC[6] + 0x14) {
-            f32 t = (f32)(lbl_80464BBC[7] - 0x4b - *(s32*)((u8*)fn_8011921C() + 0x8));
+        if (*(s32*)((u8*)GetDemoState() + 0x8) >= lbl_80464BBC[6] + 0x14) {
+            f32 t = (f32)(lbl_80464BBC[7] - 0x4b - *(s32*)((u8*)GetDemoState() + 0x8));
             f32 target = *(f32*)(p + 0x28);
             if (t < *(f32*)__float_epsilon) {
                 *(f32*)(p + 0x244) = target;
@@ -125,9 +125,9 @@ extern "C" void fn_8011CF48(void* this_) {
         f32 v[2];
         f32 z[3];
         f32* q;
-        u8* ret = (u8*)fn_8011921C();
+        u8* ret = (u8*)GetDemoState();
         u8* r = (u8*)fn_8011871C(ret, *(s32*)(ret + 0x10), 0x444d5357);
-        if (r == *(u8**)((u8*)fn_8011921C() + 0x14)) {
+        if (r == *(u8**)((u8*)GetDemoState() + 0x14)) {
             z[0] = lbl_8053C860;
             z[1] = lbl_8053C860;
             z[2] = lbl_8053C860;
@@ -158,9 +158,9 @@ static inline void DmgaRumbleAll(s32 strength) {
 
 // Position of the 'DMLK' actor, or the origin when there is none.
 static inline JGeometry::TVec3<f32>* DmgaLinkPos(JGeometry::TVec3<f32>* origin) {
-    u8* mgr = (u8*)fn_8011921C();
+    u8* mgr = (u8*)GetDemoState();
     u8* node = (u8*)fn_8011871C(mgr, *(s32*)(mgr + 0x10), 0x444d4c4b);
-    if (node == *(u8**)((u8*)fn_8011921C() + 0x14)) {
+    if (node == *(u8**)((u8*)GetDemoState() + 0x14)) {
         origin->x = lbl_8053C860;
         origin->y = lbl_8053C860;
         origin->z = lbl_8053C860;
@@ -185,9 +185,9 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
     case 8:
         break;
     case 1: {
-        fn_801186B0(fn_8011921C(), 0x11);
+        fn_801186B0(GetDemoState(), 0x11);
         DmgaRumbleAll(0);
-        u8* mgr = (u8*)fn_8011921C();
+        u8* mgr = (u8*)GetDemoState();
         mgr[2] = 1;
         Sound_StartBgm(gSoundMgr, 0x100001B, 0, 0);
         break;
@@ -231,7 +231,7 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
     case 9:
         fn_802D6A9C();
         fn_802D9CB0();
-        fn_8011921C();
+        GetDemoState();
         fn_80118384();
         ((Actor*)this_)->detach();
         break;
@@ -247,7 +247,7 @@ extern "C" s32 fn_8011D4C8(char* p) {
 }
 
 extern s32 lbl_80464BBC[];
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern f32 lbl_8053C864;
 extern f32 lbl_8053C868;
 extern f32 lbl_8053C86C;
@@ -262,8 +262,8 @@ extern f32 lbl_8053C860;
 extern int __float_epsilon[];
 
 extern "C" void fn_8011D4D0(void* param_1) {
-    if (*(s32*)((char*)fn_8011921C() + 4) == 0x11) {
-        s32 v = *(s32*)((char*)fn_8011921C() + 8);
+    if (*(s32*)((char*)GetDemoState() + 4) == 0x11) {
+        s32 v = *(s32*)((char*)GetDemoState() + 8);
         if (v == lbl_80464BBC[2]) {
             fn_8011D1B8(param_1, 2);
         } else if (v == lbl_80464BBC[3]) {

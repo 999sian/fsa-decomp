@@ -289,9 +289,9 @@ extern "C" s32 fn_80112C94(u8* this_) {
 
 #pragma opt_propagation off
 extern "C" void fn_80112C9C(u8* this_) {
-    extern s32* fn_8011921C(void);
+    extern s32* GetDemoState(void);
 
-    const s32* demo = fn_8011921C();
+    const s32* demo = GetDemoState();
     s32 time = demo[2];
     switch (*(s32*)(this_ + 0x23c)) {
     case 0:

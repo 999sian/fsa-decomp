@@ -19,7 +19,7 @@ extern "C" char gEnemyGcSobName[];
 extern "C" void* lbl_8053AAF8;
 extern "C" void Actor_DrawShadow(s32 a, void* b, void* c, s32 d, void* e, s32 f, s32 g);
 extern "C" void fn_802F86CC(void* a, void* b, void* c, s32 d, void* e, f32 f1, f32 f2);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" s32 lbl_8046486C[];
 
 // Animation scripts: {frame, duration} pairs, ended by -1, -1.
@@ -452,7 +452,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
             *(s32*)(emitter + 0x24) = 1;
             *(void**)(self + 0x2d0 + i * 4) = 0;
         }
-        { u8* ctx = (u8*)fn_8011921C(); ctx[2] = 1; }
+        { u8* ctx = (u8*)GetDemoState(); ctx[2] = 1; }
         for (s32 i = 0; i < 4; i++) {
             playerPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
             u16 angle = ((u32(*)(s32))fn_8023CBC0)(i);
@@ -486,7 +486,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         screenPos.y += -16.0f;
         fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
         if (stateMessage(self, sMessageIds, screenPos, screenArg))
-            fn_80118454(fn_8011921C());
+            fn_80118454(GetDemoState());
         break;
     }
     case 6: {
@@ -495,7 +495,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         *(s32*)(self + 0x29c) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsA[*(s32*)(self + 0x238)], 0, 0.5f, 2, 0, 0, 1);
         *(s32*)(self + 0x2a0) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsB[*(s32*)(self + 0x238)], 0, 1.0f, 2, 0, 0, 1);
         Actor_PlaySound(self, 0x30082, 0);
-        { u8* ctx = (u8*)fn_8011921C(); ctx[2] = 0; }
+        { u8* ctx = (u8*)GetDemoState(); ctx[2] = 0; }
         break;
     }
     case 7:
@@ -515,7 +515,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         fn_80119998(getInstance__10ScreenFadeFv(), 180, 0, 0, 0, 1, 0, 0);
         *(s32*)(self + 0x248) = 1;
         placePlayers(self, dropPos);
-        if (*(s32*)(self + 0x238) == 0) { u8* ctx = (u8*)fn_8011921C(); ctx[2] = 1; }
+        if (*(s32*)(self + 0x238) == 0) { u8* ctx = (u8*)GetDemoState(); ctx[2] = 1; }
         else self[0x232] = 0;
         deleteEffects(self);
         s32 kind = *(s32*)(self + 0x238);
@@ -549,7 +549,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         fixedPos.set(0.0f, -16.0f, 0.0f);
         fn_8038BD08(0, 0x14b, *(s32*)(self + 4), fixedPos, 0x4022);
-        fn_80118454(fn_8011921C());
+        fn_80118454(GetDemoState());
         break;
     case 15:
         self[0x11d] = 0;
@@ -566,7 +566,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         ((void(*)(char*, f32))fn_801D1F14)(self + 0x264, 0.0f);
         break;
     case 17: {
-        { u8* ctx = (u8*)fn_8011921C(); ctx[2] = 0; }
+        { u8* ctx = (u8*)GetDemoState(); ctx[2] = 0; }
         fn_8037AD00(lbl_8053AD70, *(s32*)(self + 0x238));
         *(s32*)(self + 0x248) = 0;
         for (s32 i = 0; i < 2; i++) {
@@ -592,7 +592,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
 #pragma opt_common_subs reset
 // Advance the actor's scripted state at the scheduled demo frames for its variant.
 extern "C" void fn_80114860(char* actor) {
-    s32 demoFrame = *(s32*)((u8*)fn_8011921C() + 8);
+    s32 demoFrame = *(s32*)((u8*)GetDemoState() + 8);
     switch (*(s32*)(actor + 0x238)) {
     case 0: {
         if (demoFrame == lbl_8046486C[2]) {
@@ -745,7 +745,7 @@ extern "C" void fn_80114C98(char* actor) {
             playerPosition = *(JGeometry::TVec3f*)GetPlayerPosition(playerIndex);
             fn_80230498(playerIndex, &playerPosition, (u16)fn_8023CBC0(playerIndex), (u8)emitterIndex, -0x80, -0x80, 1);
         }
-        if (*(s32*)((char*)fn_8011921C() + 8) == 0x1b8) {
+        if (*(s32*)((char*)GetDemoState() + 8) == 0x1b8) {
             fn_80458F9C(gSoundMgr, 0x3c);
         }
         emitter = (char*)fn_8016A3AC();
@@ -772,25 +772,25 @@ extern "C" void fn_80114C98(char* actor) {
             *(u8*)((char*)lbl_8053AAF8 + 0x85) = 2;
         }
         *(s32*)(actor + 0x248) = 0xe1;
-        if (((u8*)fn_8011921C())[1] == 0) {
+        if (((u8*)GetDemoState())[1] == 0) {
             fn_801CD950(actor + 0x25c, lbl_8053C69C, lbl_8053C6C8);
         }
         fn_8022FE80(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
             break;
         }
         if (stateRequestFlag(*(s32*)(actor + 0x238))) {
             fn_80387494(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         break;
     }
     case 6: {
-        s32 messageId = *(s32*)((char*)fn_8011921C() + 8);
+        s32 messageId = *(s32*)((char*)GetDemoState() + 8);
         switch (messageId) {
         case 0x43d:
             Actor_PlaySound(actor, 0x30082, 0);
@@ -816,7 +816,7 @@ extern "C" void fn_80114C98(char* actor) {
         fn_8022FE80(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         break;

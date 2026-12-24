@@ -158,7 +158,7 @@ struct Obj8036C750 {
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void* this_, void* res);
 extern "C" void fn_8013B490(void* p);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void fn_801183BC(void);
 extern void* lbl_8053AAF8;
 extern char* lbl_8053A1C8;
@@ -201,7 +201,7 @@ extern "C" void fn_80368198(Sub8036C0EC* this_) {
         } else if (*(s32*)(self + 0x274) == 0) {
             *(u8*)(self + 0x270) = 0;
             this_->v24(0x26);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
     }
@@ -603,7 +603,7 @@ void Unk8036C300::state1() {
                 u16 angle = fn_8023CBC0(i);
                 fn_80230498(i, &v, angle, 0, -128, -128, 1);
             }
-            if (*(s32*)((char*)fn_8011921C() + 8) == 0x1b8) fn_80458F9C(gSoundMgr, 60);
+            if (*(s32*)((char*)GetDemoState() + 8) == 0x1b8) fn_80458F9C(gSoundMgr, 60);
             break;
         case 0x17:
             fn_801CD950((f32*)(self + 0x284), lbl_80542C8C, lbl_80542C90);
@@ -617,7 +617,7 @@ void Unk8036C300::state1() {
             break;
         case 0x18:
             *(s32*)(self + 0x24c) = 225;
-            if (!*((u8*)fn_8011921C() + 1)) fn_801CD950((f32*)(self + 0x284), lbl_80542C6C, lbl_80542CA0);
+            if (!*((u8*)GetDemoState() + 1)) fn_801CD950((f32*)(self + 0x284), lbl_80542C6C, lbl_80542CA0);
             fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             if (fn_803865B8(0)) {
                 fn_80388EEC(0);
@@ -654,14 +654,14 @@ void Unk8036C300::state1() {
                 }
             }
             if ((*(s32*)(self + 0x294) | *(s32*)(self + 0x298) | *(s32*)(self + 0x29c) | *(s32*)(self + 0x2a0) | *(s32*)(self + 0x2a4)) == 0) {
-                fn_8011921C();
+                GetDemoState();
                 fn_801183BC();
             }
             break;
         }
         case 0x1c:
             if (*(s32*)(self + 0x258) == 1) {
-                fn_80118454(fn_8011921C());
+                fn_80118454(GetDemoState());
             } else if (*(s32*)(self + 0x258) == 0) {
                 ((Sub8036C0EC*)this)->v24(0x1d);
             }
@@ -810,7 +810,7 @@ void Unk8036C300::state1() {
                 if (*(s32*)(objects + 0x2f8) == 4) done++;
             }
             if (done >= 6) {
-                fn_8011921C();
+                GetDemoState();
                 fn_801183BC();
             }
             break;
@@ -864,7 +864,7 @@ void Unk8036C300::state0() {
                 if ((void*)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
                     *(s32*)(self + 0x240) = 0xd;
                     fn_80387494(0);
-                    fn_8011921C();
+                    GetDemoState();
                     fn_801183BC();
                     if (*(void**)(self + 0x230) != 0) {
                         fn_803676CC(*(void**)(self+0x230));
@@ -941,7 +941,7 @@ void Unk8036C300::state0() {
             u16 angle=fn_8023CBC0(i);
             fn_80230498(i,&loopPos,angle,0,-128,-128,1);
         }
-        if(*(s32*)((char*)fn_8011921C()+8)==0x1b8)fn_80458F9C(gSoundMgr,60);
+        if(*(s32*)((char*)GetDemoState()+8)==0x1b8)fn_80458F9C(gSoundMgr,60);
         break;
     case 4:
         fn_801CD950((f32*)(self+0x284),0.02f,0.0004f);
@@ -969,7 +969,7 @@ void Unk8036C300::state0() {
                 spawnPos=*(JGeometry::TVec3f*)&v;
                 if(fn_8038BD08(0,lbl_80474C68[*(s32*)(self+0x268)],room,&spawnPos,0x62)) {
                     *(s32*)(self+0x268)+=1;
-                    fn_80118454(fn_8011921C());
+                    fn_80118454(GetDemoState());
                 }
             }
         } else {
@@ -1033,11 +1033,11 @@ void Unk8036C300::state0() {
         break;
     case 13:
         *(s32*)(self+0x24c)=225;
-        if(!*((u8*)fn_8011921C()+1))fn_801CD950((f32*)(self+0x284),0.0f,lbl_80542CA0);
+        if(!*((u8*)GetDemoState()+1))fn_801CD950((f32*)(self+0x284),0.0f,lbl_80542CA0);
         fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
         if(fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         break;
@@ -1430,7 +1430,7 @@ v24.x=(f32)width*lbl_80542CA4;v24.y=(f32)height*lbl_80542CA4;v24.z=lbl_80542C6C;
 v24.y+=lbl_80542CA8;
 fn_8022FE80(0,*(s32*)(self + 4),*(s32*)(self + 0x198),1,0);
 if (fn_8038BD08(0,cutsceneTable32((s32*)(tbl+0x30),*(s32*)(self+0x268)),*(s32*)(self + 4),&JGeometry::TVec3<f32>(v24),0x62)) {
-++*(s32*)(self + 0x268); fn_80118454(fn_8011921C()); } break; }
+++*(s32*)(self + 0x268); fn_80118454(GetDemoState()); } break; }
 case 25: { *(s32*)(self + 0x294)=((s32*)(tbl+0x78))[0]+70;
 *(s32*)(self + 0x298)=((s32*)(tbl+0x78))[1]+70;
 *(s32*)(self + 0x29c)=((s32*)(tbl+0x78))[2]+70;
@@ -1477,10 +1477,10 @@ case 38: { *(s32*)(self + 0x24c)=0;detach__5ActorFv(self);{s32 v=*(s32*)(self + 
 }
 #pragma opt_common_subs reset
 extern "C" void fn_8036C0EC(Sub8036C0EC* this_) {
-    extern void* fn_8011921C(void);
+    extern void* GetDemoState(void);
     char* self = (char*)this_;
     s32 id;
-    s32 v = *(s32*)((char*)fn_8011921C() + 8);
+    s32 v = *(s32*)((char*)GetDemoState() + 8);
     if (*(u8*)(self + 0x270) != 1) {
         if (*(s32*)(self + 0x23c) == 4) {
             if (v == 0) {

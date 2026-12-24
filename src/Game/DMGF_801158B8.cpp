@@ -51,7 +51,7 @@ extern "C" void dtor_801EB8CC(void*, s32);
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" void fn_8010DF78(void);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void fn_801183BC(void);
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
@@ -270,7 +270,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_801EB710(void*, s32, void*);
     extern void fn_80134DE4(void*, s32, s32);
     extern void* lbl_8053AAF8;
-    extern void* fn_8011921C(void);
+    extern void* GetDemoState(void);
     extern void fn_80118454(void);
     extern void fn_80230FD0(s32, s32);
     extern s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
@@ -295,7 +295,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         fn_80134DE4(lbl_8053AAF8, 5, 0);
         break;
     case 2:
-        fn_8011921C();
+        GetDemoState();
         fn_80118454();
         break;
     case 3:
@@ -341,7 +341,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         JGeometry::TVec3<f32> copy;
         copy = v;
         if (fn_8038BD08(0, 0x4b4, room, &copy, 0x62)) {
-            fn_8011921C();
+            GetDemoState();
             fn_80118454();
             Actor_PlaySound(this_, 0x4006c, 0);
         }
@@ -372,11 +372,11 @@ extern "C" s32 fn_801162D8(char* p) {
 
 extern "C" void fn_801162E0(void* this_) {
     extern s32 lbl_804649A4[];
-    extern void* fn_8011921C(void);
+    extern void* GetDemoState(void);
     extern void fn_80115F9C(void*, s32);
 
-    if (*(s32*)((char*)fn_8011921C() + 4) == 2) {
-        s32 v = *(s32*)((char*)fn_8011921C() + 8);
+    if (*(s32*)((char*)GetDemoState() + 4) == 2) {
+        s32 v = *(s32*)((char*)GetDemoState() + 8);
         if (v == lbl_804649A4[1]) {
             fn_80115F9C(this_, 1);
         } else if (v == lbl_804649A4[2]) {
@@ -508,7 +508,7 @@ extern "C" void fn_8011661C(u8* this_) {
         }
         // 48 below where it started, the cutscene goes on
         if (actor->mPos.y - actor->mStartPos.y >= lbl_8053C720) {
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         fn_80115A7C((char*)this_);
@@ -561,7 +561,7 @@ extern "C" void fn_8011661C(u8* this_) {
         break;
     case DMGF_TALK:
         // frame of the cutscene
-        switch (*(s32*)((u8*)fn_8011921C() + 8)) {
+        switch (*(s32*)((u8*)GetDemoState() + 8)) {
         case 0x889:
         case 0x8ac:
         case 0x8ca:
@@ -572,7 +572,7 @@ extern "C" void fn_8011661C(u8* this_) {
         // once the message has been read, close it and let the cutscene go on
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            fn_8011921C();
+            GetDemoState();
             fn_801183BC();
         }
         break;

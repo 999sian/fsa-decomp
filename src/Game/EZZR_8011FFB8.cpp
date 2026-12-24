@@ -273,7 +273,7 @@ extern "C" void fn_80122730(void*, s32, s32, s32);
 extern "C" void fn_8023061C(s32, s32);
 extern "C" s32 fn_801F778C(void*, u32, Vec*, f32*);
 extern "C" u8 fn_802DCD0C(u8*);
-extern "C" u8* fn_8011921C(void);
+extern "C" u8* GetDemoState(void);
 extern "C" u8 fn_801186B0(u8*, s32);
 extern "C" void fn_80118454(u8*);
 extern "C" void fn_8037AE00(void*);
@@ -480,10 +480,10 @@ extern "C" void fn_80120570(EZZR* p) {
                 }
             }
         }
-        if (near && !fn_802DCD0C(fn_802D6A9C()) && fn_801186B0(fn_8011921C(), 0xe)) {
-            u8* ctx = fn_8011921C();
+        if (near && !fn_802DCD0C(fn_802D6A9C()) && fn_801186B0(GetDemoState(), 0xe)) {
+            u8* ctx = GetDemoState();
             ctx[2] = 1;
-            fn_80118454(fn_8011921C());
+            fn_80118454(GetDemoState());
             fn_8037AE00(lbl_8053AD70);
             for (i = 0; i < *(s32*)fn_80131F0C(); i++) {
                 EZZR* a = (EZZR*)fn_80131E30(fn_80131F0C(), i);

@@ -4,7 +4,7 @@
 extern "C" void v06__5ActorFv(void* this_);
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void fn_8011888C(void* mgr, void* actor);
 extern "C" void fn_80118798(void* mgr, void* actor);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
@@ -31,7 +31,7 @@ extern "C" void fn_8010DF78(void* this_) { v03__5ActorFv(this_); }
 
 extern "C" void fn_8010DF98(DemoBaseActor* this_) {
     v01__5ActorFv(this_);
-    fn_8011888C(fn_8011921C(), this_);
+    fn_8011888C(GetDemoState(), this_);
     this_->mBounds60[0] = lbl_8053C510;
     this_->mBounds60[1] = lbl_8053C510;
     this_->mBounds60[2] = lbl_8053C514;
@@ -48,7 +48,7 @@ extern void* lbl_8049D140[];
 extern "C" void* __dt__13Base_8010E074Fv(DemoBaseActor* this_, s16 freeFlag) {
     if (this_ != 0) {
         this_->mVtable = lbl_8049D140;
-        fn_80118798(fn_8011921C(), this_);
+        fn_80118798(GetDemoState(), this_);
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
             operator delete(this_);

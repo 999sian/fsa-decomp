@@ -78,7 +78,7 @@ extern "C" f32 lbl_8053C754;
 extern "C" const f32 lbl_8053C758;
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" void fn_8030C210(void* p, void* q);
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void fn_80234810(void);
@@ -103,7 +103,7 @@ struct Vec3 {
 };
 extern "C" void fn_80116E8C(char* p) {
 	if (*(s32*)(p + 0x234) >= 2 && *(s32*)(p + 0x234) <= 0xb) {
-		if (*(s32*)((char*)fn_8011921C() + 8) >= 0x32) {
+		if (*(s32*)((char*)GetDemoState() + 8) >= 0x32) {
 			u8* mgr = *(u8**)(lbl_8053AB10 + 0x30);
 			if (mgr[0x284] == 0) {
 				mgr[0x284] = 1;
@@ -239,11 +239,11 @@ extern "C" void fn_80117074(char* actor, s32 nextState) {
             fn_80230FD0(cuePlayer, 0x20048);
         }
         *(f32*)(actor + 0x23c) = lbl_8053C75C;
-        fn_80118454(fn_8011921C());
+        fn_80118454(GetDemoState());
         break;
     }
     case 6:
-        fn_801183BC(fn_8011921C());
+        fn_801183BC(GetDemoState());
         break;
     case 7: {
         burstOrigin = &burstPosition;
@@ -304,10 +304,10 @@ extern "C" s32 fn_801174B8(char* p) {
 }
 
 extern s32 lbl_80464A7C[];
-extern "C" void* fn_8011921C(void);
+extern "C" void* GetDemoState(void);
 extern "C" void fn_801174C0(char* param_1) {
-    if (*(s32*)((char*)fn_8011921C() + 4) == 2) {
-        s32 v = *(s32*)((char*)fn_8011921C() + 8);
+    if (*(s32*)((char*)GetDemoState() + 4) == 2) {
+        s32 v = *(s32*)((char*)GetDemoState() + 8);
         if (v == lbl_80464A7C[2]) {
             fn_80117074(param_1, 2);
         } else if (v == lbl_80464A7C[3]) {
@@ -482,7 +482,7 @@ extern "C" void fn_801177C0(char* this_) {
     fn_80116E8C(this_);
     switch (*(s32*)(this_ + 0x234)) {
     case 0:
-        if (*(u8*)fn_8011921C() != 0) {
+        if (*(u8*)GetDemoState() != 0) {
             break;
         }
         fn_80239914((f32*)&box, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198));
@@ -520,7 +520,7 @@ extern "C" void fn_801177C0(char* this_) {
                     fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
                 }
                 fn_80230534(0);
-                fn_801186B0(fn_8011921C(), 2);
+                fn_801186B0(GetDemoState(), 2);
                 break;
             case 1:
             default:
@@ -534,10 +534,10 @@ extern "C" void fn_801177C0(char* this_) {
         }
         break;
     case 2:
-        if (*(s32*)((char*)fn_8011921C() + 8) == 0x3c) {
+        if (*(s32*)((char*)GetDemoState() + 8) == 0x3c) {
             dmswStartLift(this_);
         }
-        if (*(s32*)((char*)fn_8011921C() + 8) > 0x3c) {
+        if (*(s32*)((char*)GetDemoState() + 8) > 0x3c) {
             u8* mgr = *(u8**)(lbl_8053AB10 + 0x24);
             if (mgr[0x840] == 0) {
                 f32 x, y;
@@ -554,8 +554,8 @@ extern "C" void fn_801177C0(char* this_) {
             }
             fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
         }
-        if (*(s32*)((char*)fn_8011921C() + 8) >= 0x32) {
-            u8* demo = (u8*)fn_8011921C();
+        if (*(s32*)((char*)GetDemoState() + 8) >= 0x32) {
+            u8* demo = (u8*)GetDemoState();
             demo[2] = 1;
         }
         break;
@@ -571,7 +571,7 @@ extern "C" void fn_801177C0(char* this_) {
                 fn_80230FD0(i, 0x10001);
             }
         }
-        char* demo = (char*)fn_8011921C();
+        char* demo = (char*)GetDemoState();
         s32 goal = lbl_80464A7C[9] - 0x1e;
         if (goal == *(s32*)(demo + 8)) {
             dmswSpawnFlash(this_);
