@@ -264,7 +264,8 @@ static inline void gnefView() {
 }
 static inline void gnefSetLink(s32 index, u8 flag) {
     if (index >= 0) {
-        GnefActor* actor = ((GnefActorMgr*)((u8*)GetActorPool() + index * 4))->mActors[0];
+        GnefActor** actors = (GnefActor**)GetActorPool();
+        GnefActor* actor = (actors + index)[2];
         if (actor && actor->mName == 'SLR4') fn_802EEA24(flag);
     }
 }
