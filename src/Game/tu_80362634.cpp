@@ -1677,12 +1677,6 @@ extern "C" void* fn_80366D44(void* this_, short how) {
 
 extern "C" f32 lbl_80542C00;
 extern "C" f32 lbl_80542C04;
-// A pointer to member function as MWCC lays it out: this-adjust, vtable offset, function
-struct FsaPtmf {
-    s32 thisOffset;
-    s32 vtableOffset;
-    u32 func;
-};
 #pragma opt_propagation off
 extern "C" void fn_80366E60(void) {
     char* registrations = (char*)lbl_8050C028;
@@ -1797,18 +1791,21 @@ extern "C" void fn_80366E60(void) {
     second[51] = b[159];
     second[52] = b[160];
     second[53] = b[161];
-    ((JGeometry::TVec3<f32>*)registrations)[0] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542BB0, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[1] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542C00, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[2] = JGeometry::TVec3<f32>(lbl_80542C00, lbl_80542B0C, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[3] = JGeometry::TVec3<f32>(lbl_80542BB0, lbl_80542B0C, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[4] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B80, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[5] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542C04, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[6] = JGeometry::TVec3<f32>(lbl_80542C04, lbl_80542B0C, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[7] = JGeometry::TVec3<f32>(lbl_80542B80, lbl_80542B0C, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[8] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B10, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[9] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B5C, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[10] = JGeometry::TVec3<f32>(lbl_80542B5C, lbl_80542B0C, lbl_80542B0C);
-    ((JGeometry::TVec3<f32>*)registrations)[11] = JGeometry::TVec3<f32>(lbl_80542B10, lbl_80542B0C, lbl_80542B0C);
+    JGeometry::TVec3<f32>* dirs = (JGeometry::TVec3<f32>*)registrations;
+    dirs[0] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542BB0, lbl_80542B0C);
+    dirs[1] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542C00, lbl_80542B0C);
+    dirs[2] = JGeometry::TVec3<f32>(lbl_80542C00, lbl_80542B0C, lbl_80542B0C);
+    dirs[3] = JGeometry::TVec3<f32>(lbl_80542BB0, lbl_80542B0C, lbl_80542B0C);
+    JGeometry::TVec3<f32>* dirs2 = (JGeometry::TVec3<f32>*)(registrations + 0x30);
+    dirs2[0] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B80, lbl_80542B0C);
+    dirs2[1] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542C04, lbl_80542B0C);
+    dirs2[2] = JGeometry::TVec3<f32>(lbl_80542C04, lbl_80542B0C, lbl_80542B0C);
+    dirs2[3] = JGeometry::TVec3<f32>(lbl_80542B80, lbl_80542B0C, lbl_80542B0C);
+    JGeometry::TVec3<f32>* dirs3 = (JGeometry::TVec3<f32>*)(registrations + 0x60);
+    dirs3[0] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B10, lbl_80542B0C);
+    dirs3[1] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B5C, lbl_80542B0C);
+    dirs3[2] = JGeometry::TVec3<f32>(lbl_80542B5C, lbl_80542B0C, lbl_80542B0C);
+    dirs3[3] = JGeometry::TVec3<f32>(lbl_80542B10, lbl_80542B0C, lbl_80542B0C);
     if (!__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr) {
         __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
         __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr,
