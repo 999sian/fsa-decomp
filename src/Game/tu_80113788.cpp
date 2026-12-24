@@ -380,7 +380,6 @@ extern f32 lbl_8053C688;
 extern f32 lbl_8053C68C;
 extern f32 lbl_8053C6AC;
 
-#pragma opt_common_subs off
 static inline u8 stateMessage(char* self, const s32* messages, const JGeometry::TVec3f& pos, JGeometry::TVec3f& argument) {
     s32 room = *(s32*)(self + 4);
     argument = pos;
@@ -397,11 +396,6 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
     JGeometry::TVec3f dropPos;
     JGeometry::TVec3f spawnPos;
     JGeometry::TVec3f finalPos;
-    const int* baseWords=(const int*)lbl_804647C8;
-    char* base=(char*)baseWords;
-    const u16* effects170=(const u16*)(base+0x170);
-    const u16* effects180=(const u16*)(base+0x180);
-    const u16* effects190=(const u16*)(base+0x190);
     switch(state) {
     case 2:
         self[0x234]=0;
@@ -420,11 +414,11 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
     case 3: {
         self[0x234]=1;
         *(s32*)(self+0x240)=1;
-        *(s32*)(self+0x24c)=baseWords[0xf0/4];
+        *(s32*)(self+0x24c)=sPhaseStart[1];
         *(s32*)(self+0x2c4)=SpawnParticleEffect(*(void**)(self+4),self+0xc,0x2ae,0,0.5f,2,0,0,1);
-        *(s32*)(self+0x2c8)=SpawnParticleEffect(*(void**)(self+4),self+0xc,effects170[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
-        *(s32*)(self+0x2cc)=SpawnParticleEffect(*(void**)(self+4),self+0xc,effects180[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
-        *(s32*)(self+0x2a4)=SpawnParticleEffect(*(void**)(self+4),self+0xc,effects190[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
+        *(s32*)(self+0x2c8)=SpawnParticleEffect(*(void**)(self+4),self+0xc,sVariantEffectsC[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
+        *(s32*)(self+0x2cc)=SpawnParticleEffect(*(void**)(self+4),self+0xc,sVariantEffectsD[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
+        *(s32*)(self+0x2a4)=SpawnParticleEffect(*(void**)(self+4),self+0xc,sVariantEffectsE[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
         s32 id=fn_801F7A08(GetActorPool(),0x53574556);
         void* actor=ActorPool_GetByHandle(GetActorPool(),id);
         if(actor) fn_802B3A3C(actor);
@@ -448,17 +442,15 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         screenPos.x=(f32)(s32)*(u16*)(render+4)*0.5f;
         screenPos.y+=-16.0f;
         fn_8022FE80(0,*(u32*)(self+4),*(void**)(self+0x198),1,0);
-        if(stateMessage(self,(const s32*)(base+0x88),screenPos,screenArg))
+        if(stateMessage(self,sMessageIds,screenPos,screenArg))
             fn_80118454(fn_8011921C());
         break;
     }
     case 6: {
         self[0x233]=0;
-        char* q=self;
-        u16* ids=(u16*)(base+0x140);
-        for(s32 i=0;i<7;i++,q+=4,ids++) *(s32*)(q+0x2a8)=SpawnParticleEffect(*(void**)(self+4),self+0xc,*ids,0,0.5f,2,0,0,1);
-        *(s32*)(self+0x29c)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x150))[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
-        *(s32*)(self+0x2a0)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x160))[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
+        for(s32 i=0;i<7;i++) *(s32*)(self+0x2a8+i*4)=SpawnParticleEffect(*(void**)(self+4),self+0xc,sAppearEffects[i],0,0.5f,2,0,0,1);
+        *(s32*)(self+0x29c)=SpawnParticleEffect(*(void**)(self+4),self+0xc,sVariantEffectsA[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
+        *(s32*)(self+0x2a0)=SpawnParticleEffect(*(void**)(self+4),self+0xc,sVariantEffectsB[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
         Actor_PlaySound(self,0x30082,0);
         { u8* ctx=(u8*)fn_8011921C(); ctx[2]=0; }
         break;
