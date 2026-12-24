@@ -214,7 +214,7 @@ extern "C" void fn_80432750(void* obj, u32 flag, f32 a, f32 b, f32 c, f32 d);
 extern "C" void fn_80432638(void* obj);
 extern "C" u8 fn_80301D30(s32 i);
 extern "C" s32 fn_8030AAF4(s32 i);
-extern "C" s32 AnimTable_IsField0xe0LessThan3(void* table, s32 slot);
+extern "C" u8 AnimTable_IsField0xe0LessThan3(void* table, s32 slot);
 
 extern void* lbl_8053AD30;
 extern u8 gPlayerFadeLevel[4];
@@ -3070,11 +3070,14 @@ extern "C" void fn_802FF3F0(u8* this_) {
     } else {
         struct RO { u8 pad[4]; u16 w; u16 h; };
         struct VM { u8 pad[4]; RO* ro; };
+        RO* ro = ((VM*)sManager__8JUTVideo)->ro;
+        s32 h = ro->h;
+        s32 w = ro->w;
         R rect;
         rect.v[0] = 0;
         rect.v[1] = 0;
-        rect.v[2] = ((VM*)sManager__8JUTVideo)->ro->w;
-        rect.v[3] = ((VM*)sManager__8JUTVideo)->ro->h;
+        rect.v[2] = w;
+        rect.v[3] = h;
         *(R*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = rect;
     }
     fn_802FC80C(this_);
