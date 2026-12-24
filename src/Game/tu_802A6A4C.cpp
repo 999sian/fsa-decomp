@@ -234,9 +234,9 @@ self->field_230 = 2; }
     }
 }
 #pragma opt_propagation reset
-static inline void checkLinkedSwitch(Tu2A6A4CActor* p, const u32* shift, u32 param) {
-    for (s32 k = 0; k < 4; k++, shift++) {
-        if (*(u32*)((u8*)p + 0x25c) == ((param >> *shift) & 0x1f)) {
+static inline void checkLinkedSwitch(Tu2A6A4CActor* p, u32 param) {
+    for (s32 k = 0; k < 4; k++) {
+        if (*(u32*)((u8*)p + 0x25c) == ((param >> lbl_8046C828[k]) & 0x1f)) {
             *(u32*)((u8*)p + 0x260) = param >> 27;
             if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
                 p->v19(-1);
@@ -293,7 +293,7 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
                 u32 v = *(u32*)(obj + 0x90);
                 if ((v & 0x1f) == 1 || (v & 0x1f) == 2) {
                     for (s32 k = 0; k < 4; k++) {
-                        if (*(u32*)((u8*)p + 0x25c) == ((v >> lbl_8046C828[k]) & 0x1f)) {
+                        if (*(u32*)((u8*)p + 0x25c) == ((v >> ((const u32*)lbl_8046C828)[k]) & 0x1f)) {
                             *(u32*)((u8*)p + 0x260) = v >> 27;
                             if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
                                 p->v19(-1);
@@ -307,11 +307,12 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
                                 p->v10(0xff, 0);
                                 fn_802A3884(lbl_8053AC98, &p->field_0C, -1, p->field_04, *(u16*)((u8*)p + 0x258));
                             }
-                            break;
+                            goto next;
                         }
                     }
                 }
             }
+        next:;
         }
         if (*(u16*)((u8*)p + 0x258) == 0x43 || *(u16*)((u8*)p + 0x258) == 0x68 ||
             *(u16*)((u8*)p + 0x258) == 0x6a || *(u16*)((u8*)p + 0x258) == 0x41) {
