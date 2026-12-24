@@ -313,27 +313,21 @@ extern "C" void fn_801C2150(u8* this_) {
         virtual void v10();
         virtual bool v11();
     };
-    f32 neg;
-    f32 two;
-    f32 zero;
     fn_801D0ED0(this_);
-    zero = lbl_8053EDC0;
-    two = lbl_8053EDE8;
-    neg = lbl_8053EDD0;
     *(u8*)(this_ + 0x2a8) = *(u32*)(this_ + 0x90) >> 8;
     *(u8*)(this_ + 0x2a9) = *(u32*)(this_ + 0x90) >> 16;
-    *(f32*)(this_ + 0x60) = zero;
-    *(f32*)(this_ + 0x64) = zero;
-    *(f32*)(this_ + 0x68) = two;
-    *(f32*)(this_ + 0x6c) = two;
+    *(f32*)(this_ + 0x60) = lbl_8053EDC0;
+    *(f32*)(this_ + 0x64) = lbl_8053EDC0;
+    *(f32*)(this_ + 0x68) = lbl_8053EDE8;
+    *(f32*)(this_ + 0x6c) = lbl_8053EDE8;
     *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
     *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
     *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
     *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-    *(f32*)(this_ + 0x80) = zero;
-    *(f32*)(this_ + 0x84) = zero;
-    *(f32*)(this_ + 0x88) = two;
-    *(f32*)(this_ + 0x8c) = two;
+    *(f32*)(this_ + 0x80) = lbl_8053EDC0;
+    *(f32*)(this_ + 0x84) = lbl_8053EDC0;
+    *(f32*)(this_ + 0x88) = lbl_8053EDE8;
+    *(f32*)(this_ + 0x8c) = lbl_8053EDE8;
     *(s32*)(this_ + 0xb0) = 0;
     *(s32*)(this_ + 0x98) = 2;
     *(u32*)(this_ + 0x230) |= 0x380;
@@ -342,8 +336,8 @@ extern "C" void fn_801C2150(u8* this_) {
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x24c) = 0;
     *(s32*)(this_ + 0x250) = -1;
-    *(f32*)(this_ + 0x254) = neg;
-    *(f32*)(this_ + 0x258) = neg;
+    *(f32*)(this_ + 0x254) = lbl_8053EDD0;
+    *(f32*)(this_ + 0x258) = lbl_8053EDD0;
     if (lbl_8053AC1C == 0) {
         lbl_8053AC18 = lbl_80469444;
         lbl_8053AC1C = 1;
@@ -352,9 +346,9 @@ extern "C" void fn_801C2150(u8* this_) {
     if (((ItemBaseVT*)this_)->v11()) {
         *(s32*)(this_ + 0x248) = 0xb;
     } else {
-        *(void**)(this_ + 0x2b0) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x4f, 0, 0, 0, 0, 1, lbl_8053EDC0);
+        *(void**)(this_ + 0x2b0) = spawnEffect(this_, 0x4f);
         for (s32 i = 0; i < 3; i++) {
-            *(void**)(this_ + 0x2b4 + i * 4) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053EDA8[i], 0, 0, 0, 0, 1, lbl_8053EDC0);
+            *(void**)(this_ + 0x2b4 + i * 4) = spawnEffect(this_, lbl_8053EDA8[i]);
         }
     }
     void* p = *(void**)(this_ + 0x198);
