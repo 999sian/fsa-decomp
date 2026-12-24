@@ -328,82 +328,88 @@ extern "C" u32 lbl_80543F28;
 extern "C" void fn_8013B460(void* this_);
 #pragma push
 #pragma opt_propagation off
-extern "C" void LightRenderer_DrawOverlay(char* p) {
-    f32 w;
-    f32 h;
+// Draws the full-screen lighting overlay: writes the ambient alpha into the framebuffer's alpha,
+// blends the overlay colour over the screen (mode +0xd picks the blend), then darkens the screen
+// by the framebuffer alpha. Nothing to do with no overlay colour and full ambient light.
+extern "C" void LightRenderer_DrawOverlay(LightRenderer* renderer) {
+    f32 width;
+    f32 height;
 
-    if (*(u32*)(p + 0x4) == 0xFFFFFF00) {
-        if (*(u8*)(p + 0xc) >= 0xff) return;
+    if (*(u32*)&renderer->mOverlayColor == 0xFFFFFF00) {
+        if (renderer->mAmbientAlpha >= 0xff) return;
     }
-    w = (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 0x4) + 0x4);
-    h = (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 0x4) + 0x6);
+    width = (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 0x4) + 0x4);
+    height = (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 0x4) + 0x6);
     fn_8013B460(lbl_8053AB10);
     GXClearVtxDesc();
-    GXSetVtxDesc(9, 1);
-    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
-    GXSetTevOrder(0, 0xff, 0xff, 0xff);
-    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
-    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
-    GXSetTevSwapMode(0, 0, 0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetNumTevStages(1);
-    GXSetZMode(0, 3, 0);
-    GXSetZCompLoc(1);
-    GXSetAlphaCompare(7, 0, 0, 7, 0);
-    GXSetCullMode(0);
-    u8 alpha = *(u8*)(p + 0xc);
-    if (alpha < 0xff) {
-        u32 c;
-        u8 tmp[4];
-        *(u32*)tmp = lbl_80543F28;
-        tmp[3] = alpha;
-        c = *(u32*)tmp;
-        GXSetTevColor(1, &c);
-        GXSetTevColorIn(0, 0xf, 0xf, 0xf, 0xf);
-        GXSetTevAlphaIn(0, 7, 7, 7, 1);
-        GXSetBlendMode(1, 1, 1, 0xf);
-        GXSetColorUpdate(0);
-        GXSetAlphaUpdate(1);
-        GXBegin(0x80, 0, 4);
-        f32 z = lbl_8053D440;
-        GXPosition3f32(z, z, z);
-        GXPosition3f32(w, z, z);
-        GXPosition3f32(w, h, z);
-        GXPosition3f32(z, h, z);
+    GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetCullMode(GX_CULL_NONE);
+    u8 ambientAlpha = renderer->mAmbientAlpha;
+    if (ambientAlpha < 0xff) {
+        // pass 1: framebuffer alpha = ambient alpha
+        u32 color;
+        u8 rgba[4];
+        *(u32*)rgba = lbl_80543F28;
+        rgba[3] = ambientAlpha;
+        color = *(u32*)rgba;
+        GXSetTevColor(GX_TEVREG0, &color);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_SET);
+        GXSetColorUpdate(GX_FALSE);
+        GXSetAlphaUpdate(GX_TRUE);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        f32 zero = lbl_8053D440;
+        GXPosition3f32(zero, zero, zero);
+        GXPosition3f32(width, zero, zero);
+        GXPosition3f32(width, height, zero);
+        GXPosition3f32(zero, height, zero);
     }
-    GXSetColorUpdate(1);
-    GXSetAlphaUpdate(0);
-    if (*(u32*)(p + 0x4) != 0xFFFFFF00) {
-        u32 c = *(u32*)(p + 0x4);
-        GXSetTevColor(1, &c);
-        GXSetTevColorIn(0, 0xf, 0xf, 0xf, 2);
-        GXSetTevAlphaIn(0, 7, 7, 7, 1);
-        if (*(u8*)(p + 0xd) != 0) {
-            GXSetBlendMode(1, 2, 6, 0xf);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    if (*(u32*)&renderer->mOverlayColor != 0xFFFFFF00) {
+        // pass 2: the overlay colour
+        u32 color = *(u32*)&renderer->mOverlayColor;
+        GXSetTevColor(GX_TEVREG0, &color);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+        if (renderer->mOverlayBlendMode != 0) {
+            GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_DSTALPHA, GX_LO_SET);
         } else {
-            GXSetBlendMode(1, 4, 2, 0xf);
+            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_SRCCLR, GX_LO_SET);
         }
-        GXBegin(0x80, 0, 4);
-        f32 z2 = lbl_8053D440;
-        GXPosition3f32(z2, z2, z2);
-        GXPosition3f32(w, z2, z2);
-        GXPosition3f32(w, h, z2);
-        GXPosition3f32(z2, h, z2);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        f32 zero2 = lbl_8053D440;
+        GXPosition3f32(zero2, zero2, zero2);
+        GXPosition3f32(width, zero2, zero2);
+        GXPosition3f32(width, height, zero2);
+        GXPosition3f32(zero2, height, zero2);
     }
-    if (*(u8*)(p + 0xc) >= 0xff) {
+    if (renderer->mAmbientAlpha >= 0xff) {
         return;
     }
-    GXSetBlendMode(1, 0, 6, 0xf);
-    GXSetColorUpdate(1);
-    GXSetAlphaUpdate(0);
-    GXBegin(0x80, 0, 4);
-    f32 z3 = lbl_8053D440;
-    GXPosition3f32(z3, z3, z3);
-    GXPosition3f32(w, z3, z3);
-    GXPosition3f32(w, h, z3);
-    GXPosition3f32(z3, h, z3);
+    // pass 3: screen *= framebuffer alpha
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ZERO, GX_BL_DSTALPHA, GX_LO_SET);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    f32 zero3 = lbl_8053D440;
+    GXPosition3f32(zero3, zero3, zero3);
+    GXPosition3f32(width, zero3, zero3);
+    GXPosition3f32(width, height, zero3);
+    GXPosition3f32(zero3, height, zero3);
 }
 #pragma pop
 extern "C" void fn_80159330(char* p) {
