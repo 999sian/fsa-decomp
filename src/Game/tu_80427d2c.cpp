@@ -1243,7 +1243,6 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
 }
 
 
-#pragma opt_propagation off
 extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight) {
     GXTexObj tobj0;
     GXTexObj tobj1;
