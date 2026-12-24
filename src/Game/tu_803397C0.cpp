@@ -123,42 +123,6 @@ static inline void rotYcs_80339AEC(Mtx m, f32 c, f32 s) {
     m[1][0] = 0.0f;
     m[0][1] = 0.0f;
 }
-static inline void rotZsc_80339AEC(Mtx m, f32 s, f32 c) {
-    m[0][0] = c;
-    m[0][1] = -s;
-    m[1][0] = s;
-    m[1][1] = c;
-    m[2][2] = 1.0f;
-    m[2][1] = 0.0f;
-    m[1][2] = 0.0f;
-    m[2][0] = 0.0f;
-    m[0][2] = 0.0f;
-}
-static inline void rotYsc_80339AEC(Mtx m, f32 s, f32 c) {
-    m[0][0] = c;
-    m[1][1] = 1.0f;
-    m[0][2] = s;
-    m[2][0] = -s;
-    m[2][2] = c;
-    m[2][1] = 0.0f;
-    m[1][2] = 0.0f;
-    m[1][0] = 0.0f;
-    m[0][1] = 0.0f;
-}
-static inline void setRotY_80339AEC(Mtx m, s16 angle) {
-    f32 c;
-    f32 s = JMath::sincosTable_.mTable[(angle >> 5) & 0x7ff].first;
-    c = JMath::sincosTable_.mTable[(angle >> 5) & 0x7ff].second;
-    m[0][0] = c;
-    m[1][1] = 1.0f;
-    m[0][2] = s;
-    m[2][0] = -s;
-    m[2][2] = c;
-    m[2][1] = 0.0f;
-    m[1][2] = 0.0f;
-    m[1][0] = 0.0f;
-    m[0][1] = 0.0f;
-}
 extern "C" void fn_801EFD34(u8* a, void* res, void* rec, s32 n, f32 x, f32 y, f32 z);
 extern "C" void PSMTXIdentity(f32 m[3][4]);
 struct ResMgr_80339AEC {
