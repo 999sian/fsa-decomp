@@ -225,9 +225,10 @@ static inline void ipotDropRupees(char* p, const RupyDrop* drop) {
                     rx.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
                     random = rz.f;
                     random = random - one;
+                    z = z + z * random;
                     vel.set(scale * (two * (rx.f - one) - one),
                             scale * (two * (ry.f - one) - one),
-                            z + z * random);
+                            z);
                     *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
                 }
             }
