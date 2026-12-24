@@ -682,6 +682,7 @@ extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict 
 extern f32 lbl_80540780;
 extern "C" void fn_80230FD0(s32 h, s32 id);
 #pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" u32 fn_8029E248(char* self, const JGeometry::TVec2<f32>* __restrict pos, s32 room) {
     u32 ret = 0;
     JGeometry::TVec2<f32> p;
