@@ -19,6 +19,9 @@ extern "C" const f32 lbl_805422B8;
 extern "C" const f32 lbl_805422BC;
 extern "C" char lbl_80471EC8[];
 extern "C" const f32 lbl_805422C0;
+static inline void tu80340_draw(u8* p, void* rec) {
+    fn_801F06F0(p, lbl_80471EC8, *(s32*)(p + 0x23c), rec, 7, lbl_805422C4, lbl_805422C4);
+}
 
 
 extern "C" void fn_80340EC8(u8* p) {
@@ -29,14 +32,20 @@ extern "C" void fn_80340EC8(u8* p) {
         rec.b2e = 0x40;
         if (*(s32*)(p + 0x230) == 8) {
             f32 sc = *(f32*)(p + 0x250);
+            f32 d = lbl_805422B8 - lbl_805422BC * sc;
             m[0][0] = sc;
-            m[2][2] = m[1][1] = lbl_805422B8 - lbl_805422BC * sc;
-            m[2][1] = m[2][0] = m[1][2] = m[1][0] = m[0][2] = m[0][1] = lbl_805422C0;
+            m[1][0] = m[0][2] = m[0][1] = lbl_805422C0;
+            m[1][1] = d;
+            m[2][1] = m[2][0] = m[1][2] = m[1][0];
+            m[2][2] = d;
         } else {
             f32 sc = *(f32*)(p + 0x250);
+            f32 d = lbl_805422BC - sc;
             m[0][0] = sc;
-            m[2][2] = m[1][1] = lbl_805422BC - sc;
-            m[2][1] = m[2][0] = m[1][2] = m[1][0] = m[0][2] = m[0][1] = lbl_805422C0;
+            m[1][0] = m[0][2] = m[0][1] = lbl_805422C0;
+            m[1][1] = d;
+            m[2][1] = m[2][0] = m[1][2] = m[1][0];
+            m[2][2] = d;
         }
         rec.w18 = m;
         fn_801F06F0(p, lbl_80471EC8, *(s32*)(p + 0x23c), &rec, 7, lbl_805422C4, lbl_805422C4);
