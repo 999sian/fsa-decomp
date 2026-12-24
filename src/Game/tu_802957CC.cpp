@@ -361,6 +361,19 @@ struct ScreenScroll {
 static inline JGeometry::TBox2f* ScrollBoundsOf(char* self) {
     return ((ScreenScroll*)fn_802D6A9C())->bounds(RoomOf(self));
 }
+static inline JGeometry::TBox2f* ScrollBoundsA(char* self) {
+    s32 room = *(s32*)(self + 4);
+    ScreenScroll* scroll = (ScreenScroll*)fn_802D6A9C();
+    return scroll->bounds(room);
+}
+static inline JGeometry::TBox2f* ScrollBoundsB(char* self) {
+    s32 room;
+    room = *(s32*)(self + 4);
+    if (room < 8) {
+        return &((ScreenScroll*)fn_802D6A9C())->tv;
+    }
+    return &((ScreenScroll*)fn_802D6A9C())->gba;
+}
 
 extern "C" u8 fn_802957CC(void* p, u8 mode) {
     char* self = (char*)p;
