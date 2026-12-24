@@ -896,9 +896,9 @@ static inline void key0LinkPacked(char* p, u32& packed) {
 
 static inline u32 key0PackHome(char* p) {
     u32 player = *(u32*)(p + 0x23c);
-    u32 flag = *(u8*)(p + 0x2b5);
+    u32 flag = *(u8*)(p + 0x2b5) << 29;
     u32 type = *(u32*)(p + 0x280);
-    u32 packed = (player << 30) | (flag << 29);
+    u32 packed = (player << 30) | flag;
     packed = __rlwimi(packed, type, 24, 3, 7);
     return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
 }
@@ -1229,6 +1229,7 @@ extern "C" void fn_802C3AE4(char* p) {
     u32 id;
     s32 kind;
     u32 hit;
+    u32 packed;
     s32 n;
     if (!*(u8*)(p + 0x2b2)) return;
     if (*(s32*)(p + 0x280) == 6) {
@@ -1288,7 +1289,7 @@ create:
         *(u8*)(p+0x2b5)=1;
         tile=getMapCellType(p+0xc,*(s32*)(p+4));
         if (tile==0xd || tile==0x3b) {
-            s32 player = key0NextPlayer(hit, mask, 0);
+            s32 player = key0FirstPlayer(hit, mask);
             if (fn_8022F6E8(player,*(s32*)(p+0x198))==1) {
                 *(s32*)(p+0x29c)=player;
                 *(s32*)(p+0x240)=10;
@@ -1310,7 +1311,7 @@ create:
                             *(u8*)(p+0x2ae)=2;
                         }
                     }
-                    if (key0RoomFlag(*(s32*)(p+4))) {
+                    if (key0HereFlag(p)) {
                         if (*(f32*)(p+0xc)>pos.x) *(f32*)(p+0xc)+=(15-dx)>>1;
                         else *(f32*)(p+0xc)-=(15-dx)>>1;
                     } else if ((dy>=0 && dy<=15 && dir==3) || dir==2) {
@@ -1322,7 +1323,7 @@ create:
                             *(u8*)(p+0x2ae)=4;
                         }
                     }
-                    if (key0RoomFlag(*(s32*)(p+4))) *(u8*)(p+0x2ae)=0;
+                    if (key0HereFlag(p)) *(u8*)(p+0x2ae)=0;
                     *(s32*)(p+0x23c)=i;
                 }
             }
@@ -1345,12 +1346,13 @@ create:
         else *(f32*)(p+0xc)+=lbl_80540C84;
     }
     if (*(s32*)(p+0x240)!=10) {
-        key0LinkTile(p, key0PackFields(p));
+        packed = key0PackHome(p);
+        key0LinkPacked(p, packed);
     }
     tile=getMapCellType(p+0xc,*(s32*)(p+4));
     if (*(s32*)(p+0x298)!=-1) tile=0;
     if (key0TileEvent(p, tile)!=1) {
-        if (key0RoomFlag(*(s32*)(p+4))) {
+        if (key0HereFlag(p)) {
             *(u8*)(p+0x2b2)=0;
             fn_802C2154((u8*)p);
         }
