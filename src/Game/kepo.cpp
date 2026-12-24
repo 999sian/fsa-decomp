@@ -329,6 +329,17 @@ extern "C" void fn_8021917C(u8* self) {
 
 
 
+static inline bool kepo_IsTalkState(u8* self) {
+    bool active = false;
+    switch (*(s32*)(self + 0x248)) {
+    case 2:
+        if (*(s32*)(self + 0x2b4) == 3) active = true;
+        break;
+    case 6: case 7: case 8: case 9: case 10: active = true; break;
+    }
+    return active;
+}
+
 #pragma float_expressions on
 #pragma opt_propagation off
 extern "C" void fn_8021923C(u8* self) {
