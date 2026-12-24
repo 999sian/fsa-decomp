@@ -546,7 +546,7 @@ u8 fn_8022D930(s32);
 u8 fn_8022D894(s32);
 void fn_802490A8(char*);
 void fn_8026FD14(char*);
-void fn_80251D50(char* p) {
+void Player_UpdateTrailAndMove(char* p) {
     PlayerTrail* t = (PlayerTrail*)p;
     s32 room;
     char* q;
@@ -5406,7 +5406,7 @@ void fn_80253E6C(char* p) {
             fn_802490A8(p);
         }
         fn_8026FD14(p);
-        fn_80251D50(p);
+        Player_UpdateTrailAndMove(p);
         if (U8(lbl_8053AAF8, 0x80) != 0) {
             S32(p, 0xd38)++;
             S32(p, 0x1208)++;
