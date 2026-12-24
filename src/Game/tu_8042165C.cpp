@@ -934,86 +934,89 @@ extern "C" void fn_80423804(u8* hud, u32 playerIndex) {
 }
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
-extern "C" void Hud_UpdatePlayerItemIcon(u8* this_, s32 i) {
+// Updates one player's HUD panes: shows or hides the player's mark (bit in 0x259), and when the
+// player's item (fn_802373EC) changes, shows only the matching item icon of the 12 (both layers)
+// plus the three level-2 panes if the item is at level 2.
+extern "C" void Hud_UpdatePlayerItemIcon(u8* this_, s32 player) {
     u8* pane;
-    u8 flag;
-    s32 idx = -1;
-    flag = ((HudBitFlag*)(this_ + 0x259))->check(1 << i);
-    if (!flag && !fn_80230188(i)) {
-        fn_8022EA0C(i);
-        flag = fn_8023BE0C();
-        if (flag && !(lbl_8053AED0[0x255] & (u8)(1 << i))) {
-            ((HudBitFlag*)(this_ + 0x259))->set(1 << i);
-            pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudMarkTags[i]);
+    u8 shown;
+    s32 icon = -1;
+    shown = ((HudBitFlag*)(this_ + 0x259))->check(1 << player);
+    if (!shown && !fn_80230188(player)) {
+        fn_8022EA0C(player);
+        shown = fn_8023BE0C();
+        if (shown && !(lbl_8053AED0[0x255] & (u8)(1 << player))) {
+            ((HudBitFlag*)(this_ + 0x259))->set(1 << player);
+            pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudMarkTags[player]);
             pane[0xb0] = 1;
         }
-    } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0 || (lbl_8053AED0[0x255] & (u8)(1 << i)) || fn_80230188(i)) {
-        ((HudBitFlag*)(this_ + 0x259))->clear(1 << i);
-        pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudMarkTags[i]);
+    } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(player), 0x100) == 0 || (lbl_8053AED0[0x255] & (u8)(1 << player)) || fn_80230188(player)) {
+        ((HudBitFlag*)(this_ + 0x259))->clear(1 << player);
+        pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudMarkTags[player]);
         pane[0xb0] = 0;
     }
 
-    switch (fn_802373EC(i)) {
+    switch (fn_802373EC(player)) {
     case 1:
-        idx = 5;
+        icon = 5;
         break;
     case 2:
-        idx = 0xb;
+        icon = 0xb;
         break;
     case 3:
-        idx = 2;
+        icon = 2;
         break;
     case 4:
-        idx = 3;
+        icon = 3;
         break;
     case 5:
-        idx = 6;
+        icon = 6;
         break;
     case 6:
-        idx = 7;
+        icon = 7;
         break;
     case 7:
-        idx = 4;
+        icon = 4;
         break;
     case 8:
-        idx = 8;
+        icon = 8;
         break;
     case 9:
-        idx = 0xa;
+        icon = 0xa;
         break;
     case 10:
-        idx = 1;
+        icon = 1;
         break;
     case 11:
     case 12:
     case 13:
-        idx = 0;
+        icon = 0;
         break;
     }
 
-    if (idx != ((s32*)(this_ + 0x148))[i] || (lbl_8053AED0[0x255] & (u8)(1 << i))) {
-        ((s32*)(this_ + 0x148))[i] = idx;
+    if (icon != ((s32*)(this_ + 0x148))[player] || (lbl_8053AED0[0x255] & (u8)(1 << player))) {
+        ((s32*)(this_ + 0x148))[player] = icon;
         for (s32 j = 0; j < 12; j++) {
-            if (j == idx) {
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags0[i][j]);
+            if (j == icon) {
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags0[player][j]);
                 pane[0xb0] = 1;
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags1[i][j]);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags1[player][j]);
                 pane[0xb0] = 1;
             } else {
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags0[i][j]);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags0[player][j]);
                 pane[0xb0] = 0;
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags1[i][j]);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags1[player][j]);
                 pane[0xb0] = 0;
             }
         }
-        if (fn_8023725C(i) == 2) {
+        if (fn_8023725C(player) == 2) {
             for (s32 j = 0; j < 3; j++) {
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTags[i][j]);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTags[player][j]);
                 pane[0xb0] = 1;
             }
         } else {
             for (s32 j = 0; j < 3; j++) {
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTags[i][j]);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTags[player][j]);
                 pane[0xb0] = 0;
             }
         }
