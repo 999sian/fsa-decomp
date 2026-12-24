@@ -197,11 +197,6 @@ static const f32 sSplashOuter[16][2] = {
     { -32.0f, -32.0f },
 };
 
-struct SplashOffsets {
-    f32 small[9][2];
-    f32 medium[12][2];
-    f32 large[16][2];
-};
 extern "C" u8 fn_8022FA80(u32 idx);
 extern "C" s32 fn_8022F340(u32 idx);
 extern "C" u8 fn_8037E694(u32 idx);
