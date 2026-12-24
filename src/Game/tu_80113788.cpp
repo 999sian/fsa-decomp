@@ -434,7 +434,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
     JGeometry::TVec3f dropPos;
     JGeometry::TVec3f spawnPos;
     JGeometry::TVec3f finalPos;
-    const int* baseWords=lbl_804647C8;
+    const int* baseWords=(const int*)lbl_804647C8;
     char* base=(char*)baseWords;
     const u16* effects170=(const u16*)(base+0x170);
     const u16* effects180=(const u16*)(base+0x180);
