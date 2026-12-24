@@ -1045,9 +1045,8 @@ void Unk8036C300::state0() {
     }
     if(*((u8*)self+0x237)) {
         *(f32*)(self+0x280)+=*(f32*)(self+0x284);
-        char* obj = self + 0x318;
-        fn_801D1C18(obj);
     }
+    fn_801D1C18(self + 0x318);
     if(*((u8*)self+0x234))fn_8036AA60(self);
 }
 #pragma opt_common_subs reset
