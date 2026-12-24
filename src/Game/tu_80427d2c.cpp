@@ -1357,7 +1357,7 @@ extern "C" void fn_80429E08(GXRenderModeObj* rmode) {
     GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
 }
 #pragma opt_common_subs on
-#pragma opt_propagation on
+#pragma optimization_level reset
 extern "C" void fn_8042A2A4(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx) {
     GXSetTexCoordGen2(dst, func, src, mtx, GX_FALSE, GX_PTIDENTITY);
 }
