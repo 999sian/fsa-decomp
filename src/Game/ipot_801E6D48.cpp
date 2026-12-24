@@ -212,8 +212,8 @@ static inline void ipotDropRupees(char* p, const RupyDrop* drop) {
                     f32 one;
                     f32 scale;
                     f32 two;
-                    f32 random;
                     f32 z;
+                    f32 random;
                     union { f32 f; u32 bits; } rx, ry, rz;
                     JGeometry::TVec3<f32> vel;
                     one = 1.0f;
