@@ -505,8 +505,8 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
 // Incorrect Scheduling
 void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, bool doInvertU, bool doInvertV, bool doLoad)
 {
-    drawFrameTexture(texture, x0, y0, texture->getWidth(), texture->getHeight(), doInvertU ? (u16)0 : (u16)0x8000,
-                     doInvertV ? (u16)0 : (u16)0x8000, doInvertU ? (u16)0x8000 : (u16)0, doInvertV ? (u16)0x8000 : (u16)0, doLoad);
+    drawFrameTexture(texture, x0, y0, texture->getWidth(), texture->getHeight(), (int)doInvertU ? 0 : 0x8000,
+                     (int)doInvertV ? 0 : 0x8000, doInvertU ? 0x8000 : 0, doInvertV ? 0x8000 : 0, doLoad);
 }
 
 // Draws the window's contents texture as one quad at (x0, y0) of the given size, centred on the
