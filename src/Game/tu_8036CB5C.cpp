@@ -210,6 +210,25 @@ extern "C" f32 lbl_80542D04;
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 Actor_CreateByID(void* reg, s32 type, s32 parent, const JGeometry::TVec3f& pos, u32 flags, s32 a, s32 b);
+// The first switch of a group creates the other three to its right.
+inline void psw2CreateGroup(u8* p) {
+    s32 i;
+    if (((*(u32*)(p + 0x90) >> 4) & 3) == 0) {
+        for (i = 0; i < 3; i++) {
+            *(s32*)(p + 0x234 + i * 4) = -1;
+            u32 param = (*(u32*)(p + 0x90) & 0xF800000F) | ((i + 1) << 4);
+            *(s32*)(p + 0x234 + i * 4) = Actor_CreateByID(GetActorPool(), 'PSW2', *(s32*)(p + 4),
+                *(JGeometry::TVec3f*)(p + 0xC) + JGeometry::TVec3f(16.0f * (i + 1), 0.0f, 0.0f), param, -1, -1);
+            s32 id = *(s32*)(p + 0x234 + i * 4);
+            if (id >= 0) {
+                u8* o = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
+                *(s32*)(o + 0x230) = *(s32*)(p + 0x198);
+            } else {
+                ((Actor*)p)->detach();
+            }
+        }
+    }
+}
 extern "C" void fn_8036D3D8(Actor* this_) {
     u8* p = (u8*)this_;
     s32 i;
