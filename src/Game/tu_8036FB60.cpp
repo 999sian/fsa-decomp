@@ -123,6 +123,18 @@ extern const float lbl_80542E34;
 extern const float lbl_80542E3C;
 extern "C" const f32 lbl_80542E38;
 extern "C" s32 fn_80230CFC(s32);
+
+// The formation's four members, as fn_80370200 reads them.
+struct FormationMembers {
+	u8 unk_0x000[0x264];
+	Vec mTarget[4]; // 0x264
+	Vec mPos[4]; // 0x294
+	u8 unk_0x2c4[0x340 - 0x2c4];
+	s32 mDirection[4]; // 0x340
+	u8 unk_0x350[0x39c - 0x350];
+	s32 mPlayer; // 0x39c
+};
+
 extern const s32 lbl_80474F4C[];
 extern "C" void fn_8036FB60(char* self) {
  s32 k;
