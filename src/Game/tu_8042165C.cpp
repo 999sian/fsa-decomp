@@ -45,7 +45,7 @@ extern "C" u32 fn_80236100(s32 i);
 extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804B146C[];
 
-// Sub-object whose virtual slots 9 and 15 are called by fn_80421A34.
+// Sub-object whose virtual slots 9 and 15 are called by Hud_FadePlayerWindow.
 struct SubObj {
     virtual void w00();
     virtual void w01();
@@ -205,7 +205,7 @@ static inline void SetHeart(u8* obj, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f
 extern u8 gSaveSlots[];
 extern u32 lbl_804B145C[];
 extern "C" u32 fn_802375B0(s32 i);
-extern "C" void fn_80421A34(u8* this_, s32 i, u8 flag);
+extern "C" void Hud_FadePlayerWindow(u8* this_, s32 i, u8 flag);
 extern "C" void fn_80424148(u8* this_, s32 i, u8 flag);
 extern "C" void fn_8044172C(void* p);
 extern u8* lbl_8053AED0;
@@ -573,7 +573,7 @@ extern "C" void fn_8042165C(HudSpotState* this_) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_80421A34(u8* this_, s32 i, u8 flag) {
+extern "C" void Hud_FadePlayerWindow(u8* this_, s32 i, u8 flag) {
     u8* base = (u8*)lbl_8048E1B8;
     u8 bit = 1 << i;
     f32 old = ((f32*)(this_ + 0x118))[i];
@@ -1577,7 +1577,7 @@ extern "C" void fn_804257E4(u8* this_) {
     }
     for (i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            fn_80421A34(this_, i, 0);
+            Hud_FadePlayerWindow(this_, i, 0);
         }
     }
     fn_80441490(*(void**)(this_ + 0xf0));
@@ -1759,7 +1759,7 @@ extern "C" void fn_804263A8(HudPlayers* hud) {
 
     for (i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            fn_80421A34(this_, i, 1);
+            Hud_FadePlayerWindow(this_, i, 1);
         }
     }
 
