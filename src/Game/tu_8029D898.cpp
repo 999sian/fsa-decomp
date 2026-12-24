@@ -359,14 +359,30 @@ static inline void RetileB(const JGeometry::TVec2<f32>* pos, s32 room, u16 value
     RetileInnerB(&t, room, value);
 }
 
-static inline void SetTileAtN(u32 room, s32 idx, u16 value) {
-    s32 n;
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
-    n = fn_802D4C10(fn_802D6A9C(), room, idx);
-    if (n != -1) {
-        fn_802D7D00(fn_802D6A9C(), room, n, 1);
+static inline void RefreshTile(u32 room, u16 tile) {
+    s32 idx = fn_802D4C10(fn_802D6A9C(), room, tile);
+    if (idx != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, idx, 1);
     }
+}
+
+static inline void SetTileAtR(u32 room, s32 tile, u16 value) {
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    RefreshTile(room, tile);
+}
+
+static inline void SetTileInner(u32 room, s32 tile, u16 value) {
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    s32 idx = fn_802D4C10(fn_802D6A9C(), room, tile);
+    if (idx != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, idx, 1);
+    }
+}
+
+static inline void SetTileAtW(u32 room, s32 tile, u16 value) {
+    SetTileInner(room, tile, value);
 }
 
 // Sets tile `idx` of room to `value` and refreshes it.
