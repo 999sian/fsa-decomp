@@ -415,6 +415,8 @@ J2DTevBlock2::~J2DTevBlock2()
     }
 }
 
+// Resets the two-stage TEV block to the J2D defaults: no textures, palettes or
+// font, default orders, colours, stages, konst selections and swap tables.
 void J2DTevBlock2::initialize()
 {
     mTexIndices[0] = -1;
@@ -443,6 +445,7 @@ void J2DTevBlock2::initialize()
         mKAlphaSels[i] = 0xff;
     }
 
+    // Each swap table packs its R/G/B/A channel selections as 2 bits apiece.
     const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
     for (int i = 0; i < 3; i++) {
         u8 green = info.mG;
