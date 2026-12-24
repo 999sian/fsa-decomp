@@ -228,7 +228,7 @@ extern "C" void fn_80113790(char* self) {
 
 extern "C" void fn_8010F668(float m[3][4], float* v, float s);
 extern "C" char* fn_801902C0(void);
-extern const char lbl_804647C8[];
+extern int lbl_804647C8[];
 extern float lbl_8053C690;
 extern float lbl_8053C694;
 extern float lbl_8053C69C;
