@@ -416,29 +416,6 @@ static inline void gnonSetRotation(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f3
     m[1][2] = scaleY * (cxsz * sy - sxcz);
     m[2][2] = scaleY * (cx * cy);
 }
-static inline void gnonSetRotationA(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f32 scaleX, const f32 scaleY) {
-    f32 cz, cy, cx, sy, sx, sz;
-    sx = sin(rx);
-    sy = sin(ry);
-    sz = sin(rz);
-    cx = cos(rx);
-    cy = cos(ry);
-    cz = cos(rz);
-    f32 cxcz = cx * cz;
-    f32 sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 sxsz = sx * sz;
-    f32 sxcz = sx * cz;
-    m[0][0] = scaleX * (cy * cz);
-    m[1][0] = scaleX * (cy * sz);
-    m[2][0] = scaleX * -sy;
-    m[0][1] = scaleY * (sxsy * cz - cxsz);
-    m[1][1] = scaleY * (sxsy * sz + cxcz);
-    m[2][1] = scaleY * (sx * cy);
-    m[0][2] = scaleY * (cxcz * sy + sxsz);
-    m[1][2] = scaleY * (cxsz * sy - sxcz);
-    m[2][2] = scaleY * (cx * cy);
-}
 static inline void gnonSetRotationB(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f32 scaleX, const f32 scaleY) {
     f32 cz, cy, cx, sy, sz, sx;
     sx = sin(rx);
