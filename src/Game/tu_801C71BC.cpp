@@ -1005,6 +1005,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
 extern "C" void fn_801C9420(char* this_, f32* v);
+#pragma opt_lifetimes off
 extern "C" void fn_801C9234(char* this_, f32* out)
 {
     f32 v[2];
@@ -1012,23 +1013,21 @@ extern "C" void fn_801C9234(char* this_, f32* out)
     f32 a270y;
     f32 a90x;
     f32 a90y;
-    f32 x;
     f32 y;
+    f32 x;
     x = *(f32*)(this_ + 0x264);
     y = *(f32*)(this_ + 0x268);
     f32 t0 = JMAAtan2Radian(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40));
     s16 ang = t0 * lbl_8053EEFC;
-    a90x = x * JMACosShort(0x4000) - y * JMASinShort(0x4000);
-    a90y = x * JMASinShort(0x4000) + y * JMACosShort(0x4000);
     a270x = x * JMACosShort(0xC000) - y * JMASinShort(0xC000);
     a270y = x * JMASinShort(0xC000) + y * JMACosShort(0xC000);
+    a90x = x * JMACosShort(0x4000) - y * JMASinShort(0x4000);
+    a90y = x * JMASinShort(0x4000) + y * JMACosShort(0x4000);
     f32 t1 = JMAAtan2Radian(a90x, a90y);
-    s16 i1 = t1 * lbl_8053EEFC;
-    f32 d1 = __fabsf((f32)(s16)(ang - i1));
+    x = __fabsf((f32)(s16)(ang - (s32)(t1 * lbl_8053EEFC)));
     f32 t2 = JMAAtan2Radian(a270x, a270y);
-    s16 i2 = t2 * lbl_8053EEFC;
-    f32 d2 = __fabsf((f32)(s16)(ang - i2));
-    if (0.000030517578f * d2 < 0.000030517578f * d1) {
+    f32 d2 = __fabsf((f32)(s16)(ang - (s32)(t2 * lbl_8053EEFC)));
+    if (0.000030517578f * d2 < 0.000030517578f * x) {
         v[0] = a270x;
         v[1] = a270y;
     } else {
@@ -1041,7 +1040,7 @@ extern "C" void fn_801C9234(char* this_, f32* out)
     out[0] = ox;
     out[1] = oy;
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_801C9420(char* this_, f32* v) {
     JGeometry::TVec2<f32> cur;
     JGeometry::TVec2<f32> next;
