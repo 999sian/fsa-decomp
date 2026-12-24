@@ -869,7 +869,7 @@ extern "C" void fn_801D1D60(char* anim);
 extern "C" void GrowableArray_PushBack(void* arr, void* item);
 extern "C" void detach__5ActorFv(void* this_);
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern const u8 lbl_8046A7AC[];
 extern u8 lbl_8053A188[1];
 extern const f32 lbl_8053FDC8;
@@ -970,7 +970,7 @@ extern "C" void fn_8021E8D0(char* actor) {
         } else if (stageIndex < 0 || stageIndex > 3) {
             alreadyCollected = 0;
         } else {
-            u8* saveData = lbl_8050EC80;
+            u8* saveData = gSaveSlots;
             u32 mask = 1u << (stageIndex + worldIndex * 4);
             s32 saveSlot = *(s32*)(saveData + 0x10);
             alreadyCollected = mask & *(u32*)(saveData + 0x28 + 0xc8 * saveSlot);

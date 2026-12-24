@@ -157,7 +157,7 @@ void fn_802359A4(u32 a, s32 b);
 void fn_801F6718(void* a, u32 b, u32 c, void* d, s32 e, u32 f);
 void fn_80235B68(u32 a, u32 b);
 extern u8 lbl_80529DEC[];                  /* +0x118/+0x11C: two table indices */
-extern u8 lbl_8050EC80[];                  /* array of 0xC8-byte records, flags at +0x28 */
+extern u8 gSaveSlots[];                  /* array of 0xC8-byte records, flags at +0x28 */
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" void fn_801CD0D0(f32* a, f32* b);
 extern "C" void fn_80238548(u32 i, s32 b, f32* p, void* d);
@@ -1745,7 +1745,7 @@ static inline s32 v07FlagTest() {
     } else if (y < 0 || y > 3) {
         ok = 0;
     } else {
-        u32 f = *(u32*)(lbl_8050EC80 + 0x28 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10));
+        u32 f = *(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10));
         u32 b = (1u << (y + x * 4));
         ok = (b & f) != 0;
     }

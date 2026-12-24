@@ -75,7 +75,7 @@ extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void* lbl_8053AD30;
 extern "C" void* lbl_8053AF80;
 extern "C" void* lbl_8053AAF8;
-extern "C" u8 lbl_8050EC80[];
+extern "C" u8 gSaveSlots[];
 static inline void menuMovePane(PaneState* rec, f32 offset) {
     f32 x=rec->centerX;
     x=x-offset;
@@ -312,30 +312,30 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
     if (Pad_IsTriggered(lbl_8053AD30, 0x1100, *(s32*)(this_ + 0x54)) != 0) {
         if (*(u8*)(this_ + 0x6c) == 0) {
             if (*(u8*)(this_ + 0x68)) {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x7c) = 1;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7c) = 1;
             } else {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x7c) = 0;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7c) = 0;
             }
             if (*(u8*)(this_ + 0x69)) {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x88) = 1;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x88) = 1;
             } else {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x88) = 0;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x88) = 0;
             }
         } else {
             if (*(u8*)(this_ + 0x68)) {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x7d) = 1;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7d) = 1;
             } else {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x7d) = 0;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7d) = 0;
             }
             if (*(u8*)(this_ + 0x69)) {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x7f) = 1;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7f) = 1;
             } else {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x7f) = 0;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7f) = 0;
             }
             if (*(u8*)(this_ + 0x6a)) {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x89) = 1;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x89) = 1;
             } else {
-                *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x89) = 0;
+                *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x89) = 0;
             }
         }
         *(u8*)(this_ + 0x6b) = 2;
@@ -464,7 +464,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
     if (*(u8*)(this_+0x6c)==0) {
         f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713031ULL))->getStringPtr(),0x129,0,0,0);
         f30=f31/lbl_80543BF8;
-        *(u8*)(this_+0x68)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_7C;
+        *(u8*)(this_+0x68)=((MenuOptionRecord*)gSaveSlots)[*(s32*)(gSaveSlots+0x10)].flag_7C;
         width1=f29*f30;
         width1+=lbl_80543BF8;
         f31=width1*lbl_80543BC8;
@@ -481,7 +481,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rec->pane->resize(width1,rec->height);
     }
         f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713032ULL))->getStringPtr(),0x24d,0,0,0);
-        *(u8*)(this_+0x69)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_88;
+        *(u8*)(this_+0x69)=((MenuOptionRecord*)gSaveSlots)[*(s32*)(gSaveSlots+0x10)].flag_88;
         width2=f29*f30;
         width2+=lbl_80543BF8;
         half2=width2*lbl_80543BC8;
@@ -500,7 +500,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
     } else {
         f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713031ULL))->getStringPtr(),0xf8,0,0,0);
         f31/=lbl_80543BF8;
-        *(u8*)(this_+0x68)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_7D;
+        *(u8*)(this_+0x68)=((MenuOptionRecord*)gSaveSlots)[*(s32*)(gSaveSlots+0x10)].flag_7D;
         width1=f29*f31;
         width1+=lbl_80543BF8;
         f30=width1*lbl_80543BC8;
@@ -517,7 +517,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rec->pane->resize(width1,rec->height);
     }
         f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713032ULL))->getStringPtr(),0xf9,0,0,0);
-        *(u8*)(this_+0x69)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_7F;
+        *(u8*)(this_+0x69)=((MenuOptionRecord*)gSaveSlots)[*(s32*)(gSaveSlots+0x10)].flag_7F;
         width2=f29*f31;
         width2+=lbl_80543BF8;
         f30=width2*lbl_80543BC8;
@@ -534,7 +534,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rec->pane->resize(width2,rec->height);
     }
         f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713033ULL))->getStringPtr(),0x24d,0,0,0);
-        *(u8*)(this_+0x6a)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_89;
+        *(u8*)(this_+0x6a)=((MenuOptionRecord*)gSaveSlots)[*(s32*)(gSaveSlots+0x10)].flag_89;
         f31=f29*f31;
         f31+=lbl_80543BF8;
         f30=f31*lbl_80543BC8;

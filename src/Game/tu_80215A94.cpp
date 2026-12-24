@@ -51,7 +51,7 @@ extern "C" void* fn_80138A30(void* game);
 extern "C" void* Hrmn_InitSlotStateType3(void* obj);
 extern s32 lbl_8046A590[];
 extern void* lbl_8053AED0;
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 
 extern u8* lbl_8053AAF8;
 
@@ -158,7 +158,7 @@ struct HrmnTable {
     int isNewRecord(int idx) const {
         int result = 0;
         if (mEntry[idx].mSub2[0] != 0 && !fn_801ED7B0((void*)mEntry[idx].mSub2)) {
-            u8* rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+            u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             u8 lo;
             u8 hi = rec[0x79];
             lo = rec[0x78];
@@ -213,7 +213,7 @@ extern "C" void fn_80215B6C(HrmnTable* t, int idx) {
 #pragma opt_propagation off
 extern "C" void fn_80215BCC(const HrmnTable* t, int idx) {
     if (t->mEntry[idx].mSub2[0] != 0 && !fn_801ED7B0((void*)t->mEntry[idx].mSub2)) {
-        u8* base = lbl_8050EC80;
+        u8* base = gSaveSlots;
         u8 a = t->mEntry[idx].m20;
         u8 b = t->mEntry[idx].m21;
         base[*(s32*)(base + 0x10) * 0xc8 + 0x79] = a;

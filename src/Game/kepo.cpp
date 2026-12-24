@@ -140,7 +140,7 @@ extern "C" bool fn_80219E04(void* thisObj) {
 }
 
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern u8 lbl_804A6540[];
 extern "C" void fn_801D0ED0(void* self);
 extern "C" void fn_801D0E58(void* self);
@@ -153,7 +153,7 @@ extern "C" void fn_8021ABC0(void* p);
 static inline BOOL kepoStageFlag(s32 a, s32 b) {
     if (a < 0 || a > 7) return FALSE;
     if (b < 0 || b > 3) return FALSE;
-    return ((1 << (b + a * 4)) & *(u32*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x28)) != 0;
+    return ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
 }
 #pragma opt_propagation on
 #pragma gen_fsel on

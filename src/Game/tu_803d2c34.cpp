@@ -205,7 +205,7 @@ static MCStateFn lbl_804B0168[24] = {
 };
 
 
-extern SaveData lbl_8050EC80;
+extern SaveData gSaveSlots;
 extern SaveMgr lbl_8051C1A0;
 extern u8 lbl_80529DEC[];
 extern void* lbl_8053AD30;
@@ -251,12 +251,12 @@ s32 CARDGetSerialNo(s32 chan, u64* serial);
 extern u8* lbl_8053AAF8;
 
 static inline void stampSave() {
-lbl_8050EC80.entries[lbl_8050EC80.idx].time = OSGetTime();
-if (!(lbl_8050EC80.entries[lbl_8050EC80.idx].flags & 1)) {
-lbl_8050EC80.entries[lbl_8050EC80.idx].flags |= 1;
+gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
+if (!(gSaveSlots.entries[gSaveSlots.idx].flags & 1)) {
+gSaveSlots.entries[gSaveSlots.idx].flags |= 1;
 }
-if (lbl_8050EC80.entries[lbl_8050EC80.idx].f8 & 1) {
-lbl_8050EC80.entries[lbl_8050EC80.idx].flags |= 2;
+if (gSaveSlots.entries[gSaveSlots.idx].f8 & 1) {
+gSaveSlots.entries[gSaveSlots.idx].flags |= 2;
 }
 }
 
@@ -275,15 +275,15 @@ void MemCardMenu::fn_803D2C9C() {
     s32 r = fn_803B9A94(&lbl_8051C1A0, self->entries, 0x258, self->work, 0x1d4c, 0);
     if (r == 0) {
     } else if (r == 1) {
-        if (lbl_8050EC80.id == lbl_8051C1A0.id) {
-            fn_803BADAC(&self->entries[lbl_8050EC80.idx]);
-            lbl_8050EC80.entries[lbl_8050EC80.idx].time = OSGetTime();
-            u8* e = (u8*)&lbl_8050EC80 + lbl_8050EC80.idx * 0xc8;
+        if (gSaveSlots.id == lbl_8051C1A0.id) {
+            fn_803BADAC(&self->entries[gSaveSlots.idx]);
+            gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
+            u8* e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
             if (!(e[0x85] & 1)) {
                 e[0x85] |= 1;
             }
-            if (((SaveEntry*)((u8*)&lbl_8050EC80 + lbl_8050EC80.idx * 0xc8 + 0x20))->f8 & 1) {
-                e = (u8*)&lbl_8050EC80 + lbl_8050EC80.idx * 0xc8;
+            if (((SaveEntry*)((u8*)&gSaveSlots + gSaveSlots.idx * 0xc8 + 0x20))->f8 & 1) {
+                e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
                 e[0x85] |= 2;
             }
             self->f54 = 0x7e;
@@ -321,13 +321,13 @@ void MemCardMenu::fn_803D2E10() {
     } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
-            memcpy(self->work, lbl_8050EC80.extra, 0x1d4c);
-            lbl_8050EC80.entries[lbl_8050EC80.idx].time = OSGetTime();
-            u8* e = (u8*)&lbl_8050EC80 + lbl_8050EC80.idx * 0xc8;
+            memcpy(self->work, gSaveSlots.extra, 0x1d4c);
+            gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
+            u8* e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
             if (!(e[0x85] & 1)) {
                 e[0x85] |= 1;
             }
-            e = (u8*)&lbl_8050EC80 + lbl_8050EC80.idx * 0xc8;
+            e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
             if (*(u32*)(e + 0x28) & 1) {
                 e[0x85] |= 2;
             }
@@ -387,8 +387,8 @@ void MemCardMenu::fn_803D3060() {
 
 void MemCardMenu::fn_803D3108() {
     MemCardMenu* self = this;
-    memcpy(self->entries, lbl_8050EC80.entries, 0x258);
-    fn_803BACF8(self->entries, lbl_8050EC80.idx);
+    memcpy(self->entries, gSaveSlots.entries, 0x258);
+    fn_803BACF8(self->entries, gSaveSlots.idx);
     fn_803B9CCC(&lbl_8051C1A0, self->entries, 0x258, 0);
     self->f216c = 0x13;
 }
@@ -415,18 +415,18 @@ void MemCardMenu::fn_803D3214() {
         self->f54 = 0x7a;
         self->f2177 = 0;
         lbl_8053AAF8[0xff] = 1;
-        lbl_8050EC80.entries[lbl_8050EC80.idx].time = OSGetTime();
-        u8* e = (u8*)&lbl_8050EC80 + lbl_8050EC80.idx * 0xc8;
+        gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
+        u8* e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
         if (!(e[0x85] & 1)) {
             e[0x85] |= 1;
         }
-        if (((SaveEntry*)((u8*)&lbl_8050EC80 + lbl_8050EC80.idx * 0xc8 + 0x20))->f8 & 1) {
-            e = (u8*)&lbl_8050EC80 + lbl_8050EC80.idx * 0xc8;
+        if (((SaveEntry*)((u8*)&gSaveSlots + gSaveSlots.idx * 0xc8 + 0x20))->f8 & 1) {
+            e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
             e[0x85] |= 2;
         }
         u64 serial;
         CARDGetSerialNo(lbl_8051C1A0.chan, &serial);
-        lbl_8050EC80.id = serial;
+        gSaveSlots.id = serial;
         self->f216d = 0x11;
         self->f216e = 0;
         lbl_80529DEC[0x24c] = 0;
@@ -442,16 +442,16 @@ void MemCardMenu::fn_803D3214() {
 
 void MemCardMenu::fn_803D335C() {
     MemCardMenu* self = this;
-    fn_803B93E8(&lbl_8050EC80, self->entries, self->work, 0);
+    fn_803B93E8(&gSaveSlots, self->entries, self->work, 0);
     fn_803BACF8(self->entries, 0);
-    fn_803B93E8(&lbl_8050EC80, self->entries, self->work, 1);
+    fn_803B93E8(&gSaveSlots, self->entries, self->work, 1);
     fn_803BACF8(self->entries, 1);
-    fn_803B93E8(&lbl_8050EC80, self->entries, self->work, 2);
+    fn_803B93E8(&gSaveSlots, self->entries, self->work, 2);
     fn_803BACF8(self->entries, 2);
     fn_803B9D54(&lbl_8051C1A0, self->entries, 0x258, self->work, 0x1d4c, 0);
     for (s32 i = 0; i < 3; i++) {
-        if (i != lbl_8050EC80.idx) {
-            memcpy(&lbl_8050EC80.entries[i], (u8*)self + 0x1c0 + i * sizeof(SaveEntry), sizeof(SaveEntry));
+        if (i != gSaveSlots.idx) {
+            memcpy(&gSaveSlots.entries[i], (u8*)self + 0x1c0 + i * sizeof(SaveEntry), sizeof(SaveEntry));
         }
     }
     self->f216c = 0x10;

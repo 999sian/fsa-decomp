@@ -5545,7 +5545,7 @@ void fn_802544B0(char* p) {
     S32(p, 0xc78) = 0;
     S32(p, 0xc7c) = 0;
 }
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern u8 lbl_80529DEC[];
 extern "C" void* lbl_8053AD70;
 extern const f32 lbl_80540048;
@@ -5561,7 +5561,7 @@ void fn_8037AE00(void*);
 inline BOOL stageCleared(s32 a, s32 b) {
     if (a < 0 || a > 7) return FALSE;
     if (b < 0 || b > 3) return FALSE;
-    return ((1 << (b + a * 4)) & *(u32*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x28)) != 0;
+    return ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
 }
 
 inline BOOL curStageCleared() {

@@ -423,7 +423,7 @@ static inline s32 MenuRestRupy8044(u8* self) {
 }
 
 #pragma dont_inline on
-extern "C" u8 lbl_8050EC80[];
+extern "C" u8 gSaveSlots[];
 extern "C" void* lbl_804B1D30[];
 extern "C" u8 lbl_8050DB0C[];
 extern "C" const u16 lbl_80543DE0[4];
@@ -461,7 +461,7 @@ extern "C" void fn_8044D894(u8* self) {
         }
     }
 
-    if (lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x87] & 1) {
+    if (gSaveSlots[*(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x87] & 1) {
         s32 tens;
         s32 ones;
         const ResTIMG* img;

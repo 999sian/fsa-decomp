@@ -97,7 +97,7 @@ extern f32 lbl_8053F480;
 extern void* lbl_804A51E4[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
@@ -1872,7 +1872,7 @@ extern "C" s32 fn_801E1DE8(void* this_) {
 }
 
 extern "C" void fn_801E1E08(void* this_) {
-    extern u8 lbl_8050EC80[];
+    extern u8 gSaveSlots[];
     extern f32 lbl_8053F4A4;
     extern f32 lbl_8053F4C0;
     extern f32 lbl_8053F4C4;
@@ -1887,8 +1887,8 @@ extern "C" void fn_801E1E08(void* this_) {
             s32 n = *(s32*)(p + 0x2c0);
             if (n > 0) {
                 if ((*(u32*)(p + 0x230) & 0x80000) == 0) {
-                    *(s32*)((char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200 + 0x2c) += n;
-                    char* e = (char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200;
+                    *(s32*)((char*)gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x2c) += n;
+                    char* e = (char*)gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200;
                     if (*(s32*)(e + 0x2c) < 0) {
                         *(s32*)(e + 0x2c) = 0;
                     }
@@ -1994,8 +1994,8 @@ extern "C" void fn_801E2080(void* this_) {
 }
 
 static inline char* thnkCurRec() {
-    extern u8 lbl_8050EC80[];
-    return (char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200;
+    extern u8 gSaveSlots[];
+    return (char*)gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200;
 }
 static inline void thnkAddCount(s32 n) {
     *(s32*)(thnkCurRec() + 0x2c) += n;

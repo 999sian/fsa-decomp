@@ -39,7 +39,7 @@ extern f32 lbl_80543A30;
 
 
 extern u8* lbl_8053AAF8;
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern u8 lbl_80529DEC[];
 extern "C" u32 fn_80237774(s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
@@ -1076,7 +1076,7 @@ extern "C" void fn_8041B69C(u8* self) {
             rank[i]=0;
             used[i]=0;
             if (lbl_8053AAF8[0x82] & (u8)(1<<i)) {
-                if (lbl_8050EC80[*(s32*)(lbl_8050EC80+0x10)*0xC8+0x88]!=0) {
+                if (gSaveSlots[*(s32*)(gSaveSlots+0x10)*0xC8+0x88]!=0) {
                     (*(J2DScreen**)(self+0x18))->search(names[i])->show();
                 } else {
                     (*(J2DScreen**)(self+0x18))->search(names[i])->hide();
@@ -1185,7 +1185,7 @@ extern "C" void fn_8041C0C0(u8* self, s32 idx) {
 #pragma opt_lifetimes reset
 extern const u64 lbl_8048D320[];
 extern const char* lbl_804B13C4[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern "C" void fn_80419C38(u8* self, s32 i, s32 v);
 #pragma opt_lifetimes off
 // Initialize multiplayer HUD panes and reset each player's status textures.
@@ -1204,7 +1204,7 @@ extern "C" void fn_8041C67C(u8* hud) {
             (*(J2DPane**)(hud + 4))->search(hudDataTags01_8041[player])->show();
             (*(J2DPane**)(hud + 4))->search(hudMarkTags8041[player])->hide();
             (*(J2DPane**)(hud + 4))->search(hudIibTags8041[player])->show();
-            if (lbl_8050EC80[*(u32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x88]) {
+            if (gSaveSlots[*(u32*)(gSaveSlots + 0x10) * 0xc8 + 0x88]) {
                 (*(J2DPane**)(hud + 4))->search(hudDataTags20_8041[player])->show();
             } else {
                 (*(J2DPane**)(hud + 4))->search(hudDataTags20_8041[player])->hide();
@@ -2059,7 +2059,7 @@ extern "C" void fn_8041F720(PlayerHud* hud) {
         for (s32 playerSlot = 0; playerSlot < HUD_PLAYER_COUNT; playerSlot++) {
             if (lbl_8053AAF8[0x82] & (u8)(1 << playerSlot)) {
                 if (fn_8023DE58(fn_8022EA0C(playerSlot)) < HUD_GBA_ROOM_START) {
-                    if (hud->mStatusTimers[playerSlot] > 0 && (lbl_8050EC80 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10))[0x88] != 0) {
+                    if (hud->mStatusTimers[playerSlot] > 0 && (gSaveSlots + 0xc8 * *(s32*)(gSaveSlots + 0x10))[0x88] != 0) {
                         fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(playerSlot)), 0, 0, screenPosition);
                         renderMode = *(u8**)(sManager__8JUTVideo + 4);
                         s32 fbWidth = *(u16*)(renderMode + 4);
@@ -2225,7 +2225,7 @@ extern "C" void fn_8041FC2C(u8* hudInstance) {
             s32 stage = *(s32*)((u8*)lbl_80529DEC + 0x11c);
             if (stage >= 4) goto resetOverlay;
             if (world == 0 && stage == 0) {
-                u8* stageConfig = (u8*)lbl_8050EC80 + 0xc8 * *(s32*)((u8*)lbl_8050EC80 + 0x10);
+                u8* stageConfig = (u8*)gSaveSlots + 0xc8 * *(s32*)((u8*)gSaveSlots + 0x10);
                 if (!(*(s32*)(stageConfig + 0x28) & 1)) goto resetOverlay;
             }
             if (world == 0 && stage == 1) goto resetOverlay;

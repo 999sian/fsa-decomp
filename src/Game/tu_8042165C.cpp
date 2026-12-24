@@ -202,7 +202,7 @@ static inline void RankColors(u8* obj, JUtility::TColor a, JUtility::TColor b, J
 
 static inline u8* GetHeart(u8* obj, u64 key) { return ((HeartPane*)obj)->search(key); }
 static inline void SetHeart(u8* obj, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h) { ((HeartPane*)obj)->set(a,b,c,d,e,f,g,h); }
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern u32 lbl_804B145C[];
 extern "C" u32 fn_802375B0(s32 i);
 extern "C" void fn_80421A34(u8* this_, s32 i, u8 flag);
@@ -761,7 +761,7 @@ extern "C" void fn_80422824(u8* p) {
     for(s32 i=0;i<4;i++) {
         rank[i]=0;used[i]=0;
         if (lbl_8053AAF8[0x82] & (u8)(1<<i)) {
-            if(lbl_8050EC80[*(s32*)(lbl_8050EC80+0x10)*0xc8+0x89]) GetHeart(*(u8**)(p+0x18),marks[i])[0xb0]=1;
+            if(gSaveSlots[*(s32*)(gSaveSlots+0x10)*0xc8+0x89]) GetHeart(*(u8**)(p+0x18),marks[i])[0xb0]=1;
             else GetHeart(*(u8**)(p+0x18),marks[i])[0xb0]=0;
             count++;
         }
@@ -1619,7 +1619,7 @@ extern "C" void fn_80425F6C(u8* hud) {
             u8* timers = hud + 2 * playerIndex;
             u8* screens = hud + 4 * playerIndex;
             if (fn_8023DE58(fn_8022EA0C(playerIndex)) < 8) {
-                if (*(s16*)(timers + 0x1e8) > 0 && (lbl_8050EC80 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10))[0x89] != 0) {
+                if (*(s16*)(timers + 0x1e8) > 0 && (gSaveSlots + 0xc8 * *(s32*)(gSaveSlots + 0x10))[0x89] != 0) {
                     fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(playerIndex)), 0, 0, projectedPosition);
                     renderMode = *(u8**)(sManager__8JUTVideo + 4);
                     s32 fbWidth = *(u16*)(renderMode + 4);
@@ -1772,7 +1772,7 @@ extern "C" void fn_804263A8(u8* this_) {
             GetHeart(*(u8**)(this_ + 4), hudDataTags2[j])[0xb0] = 1;
             GetHeart(*(u8**)(this_ + 4), hudMarkTags[j])[0xb0] = 0;
             GetHeart(*(u8**)(this_ + 4), hudIibTags[j])[0xb0] = 1;
-            if (lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x89]) {
+            if (gSaveSlots[*(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x89]) {
                 GetHeart(*(u8**)(this_ + 4), hudDataTags0[j])[0xb0] = 1;
             } else {
                 GetHeart(*(u8**)(this_ + 4), hudDataTags0[j])[0xb0] = 0;

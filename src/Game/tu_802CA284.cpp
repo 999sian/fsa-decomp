@@ -169,7 +169,7 @@ extern "C" void fn_802CA284(u8* actor) {
     }
 }
 #pragma opt_common_subs on
-extern "C" u8 lbl_8050EC80[];
+extern "C" u8 gSaveSlots[];
 extern "C" s32 fn_80138A30(void* p);
 extern "C" s32 fn_80236100(s32 i);
 extern "C" s32 fn_80237774(s32 i);
@@ -249,8 +249,8 @@ extern "C" void fn_802CA7F4(u8* indicator) {
                         active = (lbl_8053AAF8[0x82] & (u8)((u32)1 << otherPlayer)) != 0;
                         if (active) {
                             rankingMode = lbl_8053AAF8[0x7f];
-                            if ((rankingMode == 1 && (lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10)*0xc8)[0x88] != 0) ||
-                            (rankingMode == 0 && (lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10)*0xc8)[0x89] != 0)) {
+                            if ((rankingMode == 1 && (gSaveSlots + *(s32*)(gSaveSlots + 0x10)*0xc8)[0x88] != 0) ||
+                            (rankingMode == 0 && (gSaveSlots + *(s32*)(gSaveSlots + 0x10)*0xc8)[0x89] != 0)) {
                                 if (fn_8023DE58(otherPlayer) < 8) {
                                     *(s32*)(effectFields + 0x27c) = 0xb4;
                                     *(s32*)(effectFields + 0x28c) = 1;

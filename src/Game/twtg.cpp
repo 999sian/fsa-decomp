@@ -1272,11 +1272,11 @@ extern const f32 lbl_805418B0;
 extern const f32 lbl_805418B4;
 extern const s32 lbl_804714F8[];
 extern const s32 lbl_804714D8[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern "C" void fn_802D7844(void* rec, s32 a, s32 b);
 
 static inline u8 twtgHasItem(s32 k) {
-    u8* g = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+    u8* g = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
     s32 r = (u8)(1 << k) & g[0x7a];
     return r != 0;
 }
@@ -1319,7 +1319,7 @@ extern "C" void fn_803167F4(char* p) {
         *(f32*)(p + 0x264) = lbl_805418A8;
     }
     s32 k = *(s32*)(p + 0x23c);
-    u8* g = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+    u8* g = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
     u32 r = (u8)(1 << k) & g[0x7a];
     if ((-r | r) >> 31) {
         *(s32*)(p + 0x268) = lbl_804714D8[k];

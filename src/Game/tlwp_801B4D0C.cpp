@@ -48,7 +48,7 @@ extern "C" void* fn_801B609C(void* this_, short how) {
 
 #include "Game/TlwpDrawParam.h"
 struct TlwpSave { u8 pad[0x10]; s32 cur; u8 pad2[0x7a - 0x14]; u8 mask; };
-extern TlwpSave lbl_8050EC80;
+extern TlwpSave gSaveSlots;
 extern const char lbl_804690F8[];
 extern const f32 lbl_8053EA10;
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
@@ -61,7 +61,7 @@ extern "C" void fn_801B4D0C(char* p) {
     switch (*(s32*)(p + 0x250)) {
     case 0: {
         u8 m = 1 << *(s32*)(p + 0x254);
-        if (((TlwpSave*)((u8*)&lbl_8050EC80 + lbl_8050EC80.cur * 0xc8))->mask & m) {
+        if (((TlwpSave*)((u8*)&gSaveSlots + gSaveSlots.cur * 0xc8))->mask & m) {
             TlwpDrawParam param;
             *(s8*)&param.color = -1;
             fn_801F06F0(p, lbl_804690F8, 0x431, &param, -1, lbl_8053EA10, lbl_8053EA10);
@@ -442,7 +442,7 @@ extern "C" void fn_801B56A0(char* p) {
     s32 extra;
     f32 collisionFloat;
     bool ready;
-    TlwpSave* save = (TlwpSave*)((u8*)&lbl_8050EC80 + lbl_8050EC80.cur * 0xc8);
+    TlwpSave* save = (TlwpSave*)((u8*)&gSaveSlots + gSaveSlots.cur * 0xc8);
     box.i.x = *(f32*)(p + 0x60);
     box.i.y = *(f32*)(p + 0x64);
     box.f.x = *(f32*)(p + 0x68);

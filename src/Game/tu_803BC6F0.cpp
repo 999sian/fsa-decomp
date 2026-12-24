@@ -202,7 +202,7 @@ struct J2DTextBoxVt {
     virtual void* v15(u32 a, u32 b, u32 c);
 };
 extern "C" char lbl_8051C1A0[];
-extern "C" char lbl_8050EC80[];
+extern "C" char gSaveSlots[];
 extern "C" u8* lbl_8053AAF8;
 extern "C" void* lbl_8053AEC0;
 extern "C" void fn_804310BC(void* a);
@@ -1803,7 +1803,7 @@ extern "C" void fn_803C1734(u8* this_) {
 ((J2DPane*)*(void**)(*(u8**)(p+0x28)+4))->show();
 ((J2DPane*)*(void**)(*(u8**)(p+0x2c)+4))->show();
 ((J2DPane*)*(void**)(*(u8**)(p+0x30)+4))->show();
-if(*(u64*)(lbl_8050EC80+*(u32*)(p+0xa4)*200+0x20)==0) {
+if(*(u64*)(gSaveSlots+*(u32*)(p+0xa4)*200+0x20)==0) {
 ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x50636f70623031ULL))->setBlackWhite(JUtility::TColor(0x50,0x50,0x50,0),JUtility::TColor(0xb4,0xb4,0xb4,0xff));
 ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x50636f70623032ULL))->setBlackWhite(JUtility::TColor(0x50,0x50,0x50,0),JUtility::TColor(0xb4,0xb4,0xb4,0xff));
 ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x5064656c623031ULL))->setBlackWhite(JUtility::TColor(0x50,0x50,0x50,0),JUtility::TColor(0xb4,0xb4,0xb4,0xff));
@@ -2856,7 +2856,7 @@ extern "C" void fn_803C5190(u8* p) {
     }
     if (menu->mFrame > end) {
         // Reset the file, update its checksum, and write all three files.
-        fn_803B933C(lbl_8050EC80, menu->mSaveFiles, menu->mSelectedFile);
+        fn_803B933C(gSaveSlots, menu->mSaveFiles, menu->mSelectedFile);
         fn_803BACF8(menu->mSaveFiles, (u8)(u32)menu->mSelectedFile);
         fn_803B9CCC(lbl_8051C1A0, menu->mSaveFiles, FILE_SELECT_SAVE_SIZE, 0);
         menu->mPreviousState = menu->mState;
@@ -4045,8 +4045,8 @@ extern "C" void fn_803CABAC(u8* p) {
     if (Pad_IsTriggered(lbl_8053AD30, 0x1100, 1) != 0) {
         switch (*(s32*)(p + 0xa0)) {
         case 0:
-            *(s32*)(lbl_8050EC80 + 0x10) = *(s32*)(p + 0xa4);
-            *(OSTime*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200 + 0x20) = OSGetTime();
+            *(s32*)(gSaveSlots + 0x10) = *(s32*)(p + 0xa4);
+            *(OSTime*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x20) = OSGetTime();
             if (p[0x116] != 0) {
                 fn_804310BC(lbl_8053AEC0);
                 p[0x1a3] = 0;
@@ -4060,20 +4060,20 @@ extern "C" void fn_803CABAC(u8* p) {
         case 1:
             if ((s32)lbl_8053AAF8[0xff] != 0) {
                 if (*(s32*)(p + 0xa4) == 0) {
-                    if (*(u64*)(lbl_8050EC80 + 0xe8) == 0) {
+                    if (*(u64*)(gSaveSlots + 0xe8) == 0) {
                         *(s32*)(p + 0xa0) = 1;
                     } else {
                         *(s32*)(p + 0xa0) = 2;
                     }
                 }
                 if (*(s32*)(p + 0xa4) == 1) {
-                    if (*(u64*)(lbl_8050EC80 + 0x1b0) == 0) {
+                    if (*(u64*)(gSaveSlots + 0x1b0) == 0) {
                         *(s32*)(p + 0xa0) = 0;
                     } else {
                         *(s32*)(p + 0xa0) = 2;
                     }
                 } else {
-                    if (*(u64*)(lbl_8050EC80 + 0x20) == 0) {
+                    if (*(u64*)(gSaveSlots + 0x20) == 0) {
                         *(s32*)(p + 0xa0) = 0;
                     } else {
                         *(s32*)(p + 0xa0) = 1;
@@ -4089,7 +4089,7 @@ extern "C" void fn_803CABAC(u8* p) {
             }
             return;
         case 2:
-            if ((s32)lbl_8053AAF8[0xff] != 0 && *(u64*)(lbl_8050EC80 + *(s32*)(p + 0xa4) * 200 + 0x20) != 0) {
+            if ((s32)lbl_8053AAF8[0xff] != 0 && *(u64*)(gSaveSlots + *(s32*)(p + 0xa4) * 200 + 0x20) != 0) {
                 p[0x114] = 1;
                 *(s32*)(p + 0x84) = 0x5e;
                 FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
@@ -4129,7 +4129,7 @@ extern "C" void fn_803CABAC(u8* p) {
         PlayMenuSound(lbl_8053AF80, 0xc, -1);
     } else if (Pad_IsRepeated(lbl_8053AD30, 2, 1) != 0) {
         PlayMenuSound(lbl_8053AF80, 0x26, -1);
-        if (*(u64*)(lbl_8050EC80 + *(s32*)(p + 0xa4) * 200 + 0x20) == 0) {
+        if (*(u64*)(gSaveSlots + *(s32*)(p + 0xa4) * 200 + 0x20) == 0) {
             if (*(s32*)(p + 0xa0) == 0) {
                 *(s32*)(p + 0xa0) = 3;
             } else {
@@ -4145,7 +4145,7 @@ extern "C" void fn_803CABAC(u8* p) {
         *(s16*)(*(u8**)(p + 0x34) + 0x26) = 0x1e;
     } else if (Pad_IsRepeated(lbl_8053AD30, 1, 1) != 0) {
         PlayMenuSound(lbl_8053AF80, 0x26, -1);
-        if (*(u64*)(lbl_8050EC80 + *(s32*)(p + 0xa4) * 200 + 0x20) == 0) {
+        if (*(u64*)(gSaveSlots + *(s32*)(p + 0xa4) * 200 + 0x20) == 0) {
             if (*(s32*)(p + 0xa0) == 0) {
                 *(s32*)(p + 0xa0) = 3;
             } else {
@@ -4269,7 +4269,7 @@ extern "C" void fn_803CBE38(char* p) {
         if (r == 1) {
             lbl_8053AAF8[0xff] = 1;
             fn_803C24BC(p);
-            *(u64*)(lbl_8050EC80 + 8) = *(u64*)(lbl_8051C1A0 + 0x1ff8);
+            *(u64*)(gSaveSlots + 8) = *(u64*)(lbl_8051C1A0 + 0x1ff8);
         } else if (r == 2) {
             p[0x112] = p[0x110];
             p[0x110] = 1;
@@ -4418,7 +4418,7 @@ extern "C" void fn_803CC3DC(char* p) {
         lbl_8053AAF8[0xff] = 1;
         fn_803C24BC(p);
         PlayMenuSound(lbl_8053AF80, 0xb, -1);
-        *(u64*)(lbl_8050EC80 + 8) = *(u64*)(lbl_8051C1A0 + 0x1ff8);
+        *(u64*)(gSaveSlots + 8) = *(u64*)(lbl_8051C1A0 + 0x1ff8);
     }
 }
 
@@ -4443,11 +4443,11 @@ extern "C" void fn_803CC490(char* p) {
 
 extern "C" void fn_803CC53C(char* p) {
     u64 serial;
-    fn_803B93E8(lbl_8050EC80, *(void**)(p + 0x5c), *(void**)(p + 0x60), 0);
+    fn_803B93E8(gSaveSlots, *(void**)(p + 0x5c), *(void**)(p + 0x60), 0);
     fn_803BACF8(*(void**)(p + 0x5c), 0);
-    fn_803B93E8(lbl_8050EC80, *(void**)(p + 0x5c), *(void**)(p + 0x60), 1);
+    fn_803B93E8(gSaveSlots, *(void**)(p + 0x5c), *(void**)(p + 0x60), 1);
     fn_803BACF8(*(void**)(p + 0x5c), 1);
-    fn_803B93E8(lbl_8050EC80, *(void**)(p + 0x5c), *(void**)(p + 0x60), 2);
+    fn_803B93E8(gSaveSlots, *(void**)(p + 0x5c), *(void**)(p + 0x60), 2);
     fn_803BACF8(*(void**)(p + 0x5c), 2);
     fn_803B9D54(lbl_8051C1A0, *(void**)(p + 0x5c), 0x258, *(void**)(p + 0x60), 0x1d4c, 0);
     p[0x112] = p[0x110];
@@ -4851,7 +4851,7 @@ extern "C" void fn_803CDEE8(u8* p) {
                     *(s32*)(p + 0x80) = 0;
                     lbl_8053AAF8[0xff] = 0;
                     for (i = 0; i < 3; i++) {
-                        fn_803B950C((u8*)lbl_8050EC80 + i * 0xc8 + 0x20, (u8*)lbl_8050EC80 + i * 0x9c4 + 0x280);
+                        fn_803B950C((u8*)gSaveSlots + i * 0xc8 + 0x20, (u8*)gSaveSlots + i * 0x9c4 + 0x280);
                     }
                     fn_80403680(&lbl_80529DEC);
                     fn_803C24BC((char*)p);
@@ -4921,8 +4921,8 @@ extern "C" void fn_803CE11C(u8* p) {
             p[0x1a4] = 1;
             fn_803C24BC((char*)p);
             p[0x110] = 2;
-            *(u32*)((u8*)lbl_8050EC80 + 0xc) = 0;
-            *(u32*)((u8*)lbl_8050EC80 + 0x8) = 0;
+            *(u32*)((u8*)gSaveSlots + 0xc) = 0;
+            *(u32*)((u8*)gSaveSlots + 0x8) = 0;
             break;
         case 1:
             *(s32*)(p + 0x80) = 0x4d;
@@ -5031,7 +5031,7 @@ extern "C" void fn_803CE4CC(char* p) {
 
     base = lbl_804765D0;
     for (i = 0; i < 3; i++) {
-        u8* rec = (u8*)lbl_8050EC80 + i * 0xc8;
+        u8* rec = (u8*)gSaveSlots + i * 0xc8;
         p[0x115] &= ~(u8)(1 << i);
         if ((s32)lbl_8053AAF8[0xff] != 0) {
             if (fn_803BADAC(rec + 0x20)) {
@@ -5261,7 +5261,7 @@ extern "C" void fn_803CEED4(u8* menu) {
 
     {
         u8* controllerViewPane = *(u8**)(*(u8**)(menu + 0x14) + 4);
-        if (controllerViewPane[0xb0] != 0 && (*(u32*)(lbl_8050EC80 + *(u32*)(menu + 0xa8) * 0xc8 + 0x28) & 1)) {
+        if (controllerViewPane[0xb0] != 0 && (*(u32*)(gSaveSlots + *(u32*)(menu + 0xa8) * 0xc8 + 0x28) & 1)) {
             if (fn_803B8CAC(*(u32*)(menu + 0xa8), 0) && fn_803B8CAC(*(u32*)(menu + 0xa8), 1) && fn_803B8CAC(*(u32*)(menu + 0xa8), 2) && fn_803B8CAC(*(u32*)(menu + 0xa8), 3) && fn_803B8CAC(*(u32*)(menu + 0xa8), 4) && fn_803B8CAC(*(u32*)(menu + 0xa8), 5) && fn_803B8CAC(*(u32*)(menu + 0xa8), 6)) {
                 if (((u8*)((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL))[0xb0] != 0) {
                     ((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL)->hide();
@@ -5552,7 +5552,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
     lbl_8053AAF8[0xff] = 0;
     for (int i = 0; i < 3; i++) {
-        fn_803B950C(lbl_8050EC80 + i * 0xc8 + 0x20, lbl_8050EC80 + i * 0x9c4 + 0x280);
+        fn_803B950C(gSaveSlots + i * 0xc8 + 0x20, gSaveSlots + i * 0x9c4 + 0x280);
     }
     fn_80403680(lbl_80529DEC);
     if ((u8)lbl_80529DEC[0x242] == 0) {
@@ -5580,8 +5580,8 @@ extern "C" u8* fn_803D0264(u8* p) {
     p[0x112] = 1;
     p[0x110] = 1;
     p[0x114] = 0;
-    *(void**)(p + 0x5c) = lbl_8050EC80 + 0x20;
-    *(void**)(p + 0x60) = lbl_8050EC80 + 0x280;
+    *(void**)(p + 0x5c) = gSaveSlots + 0x20;
+    *(void**)(p + 0x60) = gSaveSlots + 0x280;
     p[0x115] = 0;
     *(s32*)(p + 0xb0) = -1;
     *(s16*)(p + 0xdc) = 0;

@@ -30,7 +30,7 @@ extern "C" f32 lbl_8053C6C4;
 extern "C" f32 lbl_8053C6C8;
 extern "C" f32 lbl_8053C6CC;
 extern "C" s32 lbl_8053AD30;
-extern "C" char lbl_8050EC80[];
+extern "C" char gSaveSlots[];
 extern "C" void fn_8010DF78(void* p);
 extern "C" void fn_8030C210(void* p, void* v);
 extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
@@ -54,7 +54,7 @@ extern "C" s32 SpawnParticleEffect(void* obj, void* v, u16 a, s32 b, f32 c, u32 
 static inline BOOL stateEventFlag(s32 index) {
     if (index < 0 || index > 7) return FALSE;
     u32 mask = 1u << (index * 4 + 3);
-    char* base = lbl_8050EC80;
+    char* base = gSaveSlots;
     return (*(u32*)(base + *(s32*)(base + 0x10) * 0xc8 + 0x28) & mask) != 0;
 }
 
@@ -876,7 +876,7 @@ extern "C" f32 lbl_8053C6C4;
 extern "C" f32 lbl_8053C6C8;
 extern "C" f32 lbl_8053C6CC;
 extern "C" s32 lbl_8053AD30;
-extern "C" char lbl_8050EC80[];
+extern "C" char gSaveSlots[];
 extern "C" void fn_8010DF78(void* p);
 extern "C" void fn_8030C210(void* p, void* v);
 extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);

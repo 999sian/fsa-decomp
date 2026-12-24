@@ -150,7 +150,7 @@ extern "C" s32 fn_80388EEC(s32 idx);
 extern "C" void PlayMenuSound(void* obj, s32 id, s32 v);
 extern void* lbl_8053AF80;
 extern u8 lbl_8050DB0C[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern void* lbl_8053AD30;
 extern void* sManager__8JUTVideo;
 extern const f32 lbl_805433E8;
@@ -736,14 +736,14 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
         }
     }
     if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
-        u8* game = lbl_8050EC80;
+        u8* game = gSaveSlots;
         u8* entry = game + *(s32*)(game + 0x10) * 0xc8;
         *(s32*)(entry + 0x30) = p->m320[0] + p->m320[1] + p->m320[2] + p->m320[3] + *(s32*)(entry + 0x30);
         entry = game + *(s32*)(game + 0x10) * 0xc8;
         if (*(s32*)(entry + 0x30) > 99999) {
             *(s32*)(entry + 0x30) = 99999;
         }
-        entry = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+        entry = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
         if (*(s32*)(entry + 0x30) < -99999) {
             *(s32*)(entry + 0x30) = -99999;
         }
@@ -929,7 +929,7 @@ extern "C" void fn_803AB494(void* this_) {
             mode=mode<8?mode:0;
             stage=stage<4?stage:0;
             if(mode>=0 && mode<=7 && stage>=0 && stage<=3) {
-                u8* entry=lbl_8050EC80+*(s32*)(lbl_8050EC80+0x10)*200;
+                u8* entry=gSaveSlots+*(s32*)(gSaveSlots+0x10)*200;
                 *(u32*)(entry+0x28)|=1<<(mode*4+stage);
             }
         }
@@ -4042,7 +4042,7 @@ return p;
 #include "JSystem/JMath/JMath.h"
 #include "dolphin/os/OSFastCast.h"
 extern const f32 lbl_805433CC, lbl_805433D0, lbl_805433D4, lbl_805433E8, lbl_805433EC, lbl_805433F0, lbl_805433F4, lbl_805433F8, lbl_805433FC, lbl_80543400;
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern "C" u32 fn_80309D6C(void*, s32, s32);
 extern "C" void fn_803B236C(void*);
 extern "C" void fn_803AA1F8(Menu_Intro* p) {
@@ -4107,14 +4107,14 @@ extern "C" void fn_803AA1F8(Menu_Intro* p) {
         }
     }
     if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
-        u8* game = lbl_8050EC80;
+        u8* game = gSaveSlots;
         u8* entry = game + *(s32*)(game + 0x10) * 0xc8;
         *(s32*)(entry + 0x30) = p->m320[0] + p->m320[1] + p->m320[2] + p->m320[3] + *(s32*)(entry + 0x30);
         entry = game + *(s32*)(game + 0x10) * 0xc8;
         if (*(s32*)(entry + 0x30) > 99999) {
             *(s32*)(entry + 0x30) = 99999;
         }
-        entry = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+        entry = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
         if (*(s32*)(entry + 0x30) < -99999) {
             *(s32*)(entry + 0x30) = -99999;
         }

@@ -770,7 +770,7 @@ extern s32 lbl_8053AF80;
 extern s32 lbl_8053AD30;
 extern "C" f32 lbl_8053CBF8;
 extern "C" char lbl_80529DEC[];
-extern "C" char lbl_8050EC80[];
+extern "C" char gSaveSlots[];
 extern "C" void fn_80458FF0(s32, s32, s32, s32);
 extern "C" s32 Pad_IsTriggered(s32, s32, s32);
 extern "C" void fn_80387494(s32);
@@ -804,7 +804,7 @@ extern "C" void fn_8012C73C(char* this_) {
     } else if (b < 0 || b > 3) {
         unlocked = FALSE;
     } else {
-        unlocked = ((1 << (b + a * 4)) & *(u32*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x28)) != 0;
+        unlocked = ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
     }
     if (unlocked && *(s32*)(this_ + 0x230) >= 3 && *(s32*)(this_ + 0x230) <= 9) {
         *(u8*)(lbl_8053AAF8 + 0x85) = 2;

@@ -134,7 +134,7 @@ static inline int roomTileRight(s32 i) {
     return ((i + 1) & 0xf) != 0 ? i + 1 : i + 0xf1;
 }
 extern char* lbl_8053AB10;
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern u8 lbl_80529DEC[];
 extern const u32 lbl_8046E1CC[];
 extern const char* lbl_804A9530[][4];
@@ -1339,9 +1339,9 @@ extern "C" void fn_802D7440(char*, u8 value) {
         u8 mode = *(u8*)(lbl_8053AAF8 + 0x7F);
         u8 enabled;
         if (mode != 0)
-            enabled = lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C];
+            enabled = gSaveSlots[*(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C];
         else
-            enabled = lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D];
+            enabled = gSaveSlots[*(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D];
         if (enabled != 1) {
             char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
             *(u8*)(p + 0x131F0) = 0;
@@ -2319,9 +2319,9 @@ extern "C" void fn_802DA010(char* room) {
     fn_801F7E88(GetActorPool());
     *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
     u8 useLongTimer = *(u8*)(lbl_8053AAF8 + 0x7F);
-    u8 entryEnabled = (useLongTimer ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) == 1;
+    u8 entryEnabled = (useLongTimer ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) == 1;
     if (entryEnabled == 1) {
-        if ((useLongTimer ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) != 1) {
+        if ((useLongTimer ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) != 1) {
             *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
         } else if (useLongTimer != 0) {
             if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
@@ -2480,9 +2480,9 @@ extern "C" void fn_802DA8DC(char* p) {
     ((u8*)roomArrays())[0x131DE] = 0;
     ((u8*)roomArrays())[0x131EF] = 0;
     u8 flag = *(u8*)(lbl_8053AAF8 + 0x7F);
-    u8 ok = (flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) == 1;
+    u8 ok = (flag ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) == 1;
     if (ok == 1) {
-        if ((flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) != 1) {
+        if ((flag ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) != 1) {
             ((u8*)roomArrays())[0x131F0] = 0;
         } else if (flag != 0) {
             if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
@@ -2558,9 +2558,9 @@ extern "C" void fn_802DB6F0(char* p) {
     fn_801F7E88(GetActorPool());
     *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
     u8 flag = *(u8*)(lbl_8053AAF8 + 0x7F);
-    u8 ok = (flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) == 1;
+    u8 ok = (flag ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) == 1;
     if (ok == 1) {
-        if ((flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) != 1) {
+        if ((flag ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) != 1) {
             *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
         } else if (flag != 0) {
             if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
@@ -2639,22 +2639,22 @@ extern "C" void fn_802DBD60(char* p) {
     ((u8*)roomArrays())[0x131EF] = 0;
     u8 cVar1;
     if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-        const u8* data=lbl_8050EC80;
+        const u8* data=gSaveSlots;
         s32 index=*(s32*)(data+0x10);
         cVar1=data[index*0xc8+0x7c];
     } else {
-        const u8* data=lbl_8050EC80;
+        const u8* data=gSaveSlots;
         s32 index=*(s32*)(data+0x10);
         cVar1=data[index*0xc8+0x7d];
     }
     cVar1 = cVar1 == 1;
     if (cVar1 == 1) {
         if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-            const u8* data=lbl_8050EC80;
+            const u8* data=gSaveSlots;
         s32 index=*(s32*)(data+0x10);
         cVar1=data[index*0xc8+0x7c];
         } else {
-            const u8* data=lbl_8050EC80;
+            const u8* data=gSaveSlots;
         s32 index=*(s32*)(data+0x10);
         cVar1=data[index*0xc8+0x7d];
         }
@@ -2926,17 +2926,17 @@ extern "C" u8 fn_802DCE5C(char* room, s32 stepAddress) {
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
         u8 profileMode;
         if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-            profileMode = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
+            profileMode = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
         } else {
-            profileMode = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
+            profileMode = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
         }
         u32 modeEnabled = profileMode == 1;
         if (modeEnabled == 1) {
             u8 currentMode;
             if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-                currentMode = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
+                currentMode = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
             } else {
-                currentMode = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
+                currentMode = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
             }
             if (currentMode != 1) {
                 *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
@@ -3175,17 +3175,17 @@ extern "C" void fn_802DD808(char* p) {
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
         u8 v;
         if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-            v = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
+            v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
         } else {
-            v = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
+            v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
         }
         u32 t = v == 1;
         if (t == 1) {
             u8 v2;
             if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-                v2 = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
+                v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
             } else {
-                v2 = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
+                v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
             }
             if (v2 != 1) {
                 *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
@@ -3233,10 +3233,10 @@ extern "C" void fn_802DD808(char* p) {
     }
     fn_80134FE0(lbl_8053AAF8,0);fn_80134FBC(lbl_8053AAF8,0);
     for(i=0;i<4;i++) *(u8*)(p+0x131D8+i)=0;
-    if(*(u32*)(lbl_8050EC80+*(s32*)(lbl_8050EC80+0x10)*0xC8+0x28)&0x1000) *(u8*)(p+0x131F7)|=1;
-    if(*(u32*)(lbl_8050EC80+*(s32*)(lbl_8050EC80+0x10)*0xC8+0x28)&0x20000) *(u8*)(p+0x131F7)|=2;
-    if(*(u32*)(lbl_8050EC80+*(s32*)(lbl_8050EC80+0x10)*0xC8+0x28)&0x100000) *(u8*)(p+0x131F7)|=4;
-    if(*(u32*)(lbl_8050EC80+*(s32*)(lbl_8050EC80+0x10)*0xC8+0x28)&0x1000000) *(u8*)(p+0x131F7)|=8;
+    if(*(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*0xC8+0x28)&0x1000) *(u8*)(p+0x131F7)|=1;
+    if(*(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*0xC8+0x28)&0x20000) *(u8*)(p+0x131F7)|=2;
+    if(*(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*0xC8+0x28)&0x100000) *(u8*)(p+0x131F7)|=4;
+    if(*(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*0xC8+0x28)&0x1000000) *(u8*)(p+0x131F7)|=8;
     for(i=0;i<8;i++) if(fn_803B8EBC(i)) *(u8*)(p+0x131F8)|=(u8)(1<<i);
 }
 #pragma opt_loop_invariants reset

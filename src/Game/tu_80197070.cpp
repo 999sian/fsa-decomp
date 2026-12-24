@@ -634,14 +634,13 @@ extern "C" void fn_80198828(u8* this_) {
     JGeometry::TVec2<f32> t;
     f32 dist;
     s32 quad;
-    s32 i;
     u8* p;
+    s32 i;
     u8* a;
     u8* b;
     f32 dx;
     f32 dy;
     s32 st;
-
     fn_801F3D94(this_, 1);
     if (*(s32*)(this_ + 0x23c) == 0) {
         st = *(s32*)(this_ + 0x230);
@@ -678,14 +677,14 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EB1C(lbl_8053E3F0);
     }
     st = *(s32*)(this_ + 0x230);
-    if (st == 0x2e || st == 0x2f || (u32)(st - 0x33) <= 0x10 || st == 0x44) {
+    if (st == 0x2e || (int)st == 0x2f || (u32)(st - 0x33) <= 0x10 || st == 0x44) {
         if (fn_8019CE40(7, 3)) {
             fn_8019CDC4(0xc);
             fn_8019CEE8(1);
         }
     }
     st = *(s32*)(this_ + 0x230);
-    if (st == 0x2e || st == 0x2f || (u32)(st - 0x33) <= 0xc || st == 0x40) {
+    if (st == 0x2e || (int)st == 0x2f || (u32)(st - 0x33) <= 0xc || st == 0x40) {
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
         fn_801F0E34(this_, 0x5000a, 0);
@@ -1992,7 +1991,7 @@ extern char* lbl_8053AAF8;
 extern "C" void fn_8013670C(void* game, void* a);
 struct SaveSlot8050 { u8 pad[0x28]; u32 flags; u8 pad2[0xc8 - 0x2c]; };
 struct Save8050 { u8 pad[0x10]; s32 cur; };
-extern Save8050 lbl_8050EC80;
+extern Save8050 gSaveSlots;
 
 extern "C" void fn_8019CD9C(void* a) { fn_8013670C(lbl_8053AAF8, a); }
 extern "C" void fn_8019CDC4(s32 a) {
@@ -2005,9 +2004,9 @@ extern "C" void fn_8019CDC4(s32 a) {
 extern "C" void fn_8019CDE4(s32 a, s32 b) {
     if (a < 0 || a > 7) return;
     if (b < 0 || b > 3) return;
-    ((SaveSlot8050*)((u8*)&lbl_8050EC80 + lbl_8050EC80.cur * 0xc8))->flags |= 1 << (b + a * 4);
+    ((SaveSlot8050*)((u8*)&gSaveSlots + gSaveSlots.cur * 0xc8))->flags |= 1 << (b + a * 4);
 }
-inline SaveSlot8050* curSlot8050() { return (SaveSlot8050*)((u8*)&lbl_8050EC80 + lbl_8050EC80.cur * 0xc8); }
+inline SaveSlot8050* curSlot8050() { return (SaveSlot8050*)((u8*)&gSaveSlots + gSaveSlots.cur * 0xc8); }
 extern "C" BOOL fn_8019CE40(s32 a, s32 b) {
     if (a < 0 || a > 7) return FALSE;
     if (b < 0 || b > 3) return FALSE;

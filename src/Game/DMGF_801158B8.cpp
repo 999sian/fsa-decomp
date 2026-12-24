@@ -273,7 +273,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_802B3A3C(void);
     extern u8 fn_8038BD08(s32, s32, s32, void*, s32);
     extern void fn_80136798(void*, s32, s32);
-    extern u8 lbl_8050EC80[];
+    extern u8 gSaveSlots[];
     extern u8 lbl_80529DEC[];
 
     u32 t;
@@ -339,7 +339,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         break;
     }
     case 9:
-        (lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8)[0x85] |= 1;
+        (gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8)[0x85] |= 1;
         *(s32*)(lbl_80529DEC + 0x118) = 0;
         lbl_80529DEC[0x237] = 6;
         *(s32*)(lbl_80529DEC + 0x11c) = 0;

@@ -23,7 +23,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_80139958(void);
 extern u32 lbl_804652F0[];
 extern void* lbl_8053AD80;
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern "C" void fn_80158B3C(void*);
 extern "C" void fn_80390088(void*);
 extern "C" void fn_80458F04(void*, u32);
@@ -485,7 +485,7 @@ extern "C" void fn_80135494(char* game, s32 command) {
                 *(s32*)(game + 0x60) = 4;
                 if (*(s32*)((char*)fn_802D6A9C() + 4) != 0 || *(s32*)((char*)fn_802D6A9C() + 8) != 0 ||
                     (*(s32*)((char*)fn_802D6A9C() + 4) == 0 && *(s32*)((char*)fn_802D6A9C() + 8) == 0 &&
-                     (*(s32*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x28) & 1) != 0)) {
+                     (*(s32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28) & 1) != 0)) {
                     tu80134PlayTransition(game);
                 }
             }
@@ -1121,7 +1121,7 @@ void fn_80458658(void*, s32);
 void fn_802AC8AC(void*, s32);
 void forceDeleteAllEmitter__17JPAEmitterManagerFv(void*);
 }
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern void* lbl_8053AD68;
 extern void* lbl_8053ACA8;
 extern char* lbl_8053AAF0;
@@ -1423,7 +1423,7 @@ extern "C" void fn_80137300(char* this_) {
                 s32 b = *(s32*)(lbl_80529DEC + 0x11c);
                 if (a < 8 && b < 4) {
                     if (a >= 0 && a <= 7 && b >= 0 && b <= 3) {
-                        *(u32*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x28) |= 1 << (b + a * 4);
+                        *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28) |= 1 << (b + a * 4);
                     }
                 }
                 if (a < 8) {

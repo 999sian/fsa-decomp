@@ -781,7 +781,7 @@ void fn_80134DE4(void* game, s32 a, s32 b);
 u8 fn_8022B1F8(void);
 u8 fn_8022B244(void);
 void fn_8024E694(char*, s32, s32);
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern const f32 lbl_80540288, lbl_80540290, lbl_80540294, lbl_8054029C, lbl_805402A0, lbl_805402A4, lbl_805402A8,
     lbl_805402AC, lbl_805402B0, lbl_805402B4, lbl_805402B8;
 inline f32 hitInvSqrt(f32 x) {
@@ -859,9 +859,9 @@ bool fn_802710C8(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
     if (n >= 4 && U8(lbl_8053AAF8, 0x7f) == 0) {
         u8 v;
         if (U8(lbl_8053AAF8, 0x7f) != 0) {
-            v = U8(lbl_8050EC80 + S32(lbl_8050EC80, 0x10) * 0xc8, 0x7e);
+            v = U8(gSaveSlots + S32(gSaveSlots, 0x10) * 0xc8, 0x7e);
         } else {
-            v = U8(lbl_8050EC80 + S32(lbl_8050EC80, 0x10) * 0xc8, 0x7f);
+            v = U8(gSaveSlots + S32(gSaveSlots, 0x10) * 0xc8, 0x7f);
         }
         if (v == 1) {
             fn_8024E500(p);
@@ -1245,43 +1245,7 @@ bool fn_802728AC(char* p, const f32* box, s32 room, s32 id) {
 }
 #pragma peephole off
 bool fn_802729F0(char* p, s32 id) {
-    for (int i = 0; i < 0x48; i += 9) {
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
-        p += 4;
+    for (int i = 0; i < 80; i++) {
         if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
             return 1;
         }

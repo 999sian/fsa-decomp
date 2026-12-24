@@ -537,7 +537,7 @@ s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 }
 extern void* lbl_8053AD30;
 extern void* lbl_8053AF80;
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern s32 lbl_804A2BD0[];
 extern const f32 lbl_8053E560;
 extern const f32 lbl_8053E564;
@@ -1013,8 +1013,8 @@ extern "C" void fn_801A17B8(void* this_) {
             } else {
                 u8* rec;
                 fn_8038938C(0, TENN(0x26c));
-                tennSaveCount(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8, TENN(0x26c));
-                rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+                tennSaveCount(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8, TENN(0x26c));
+                rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
                 if (*(u16*)(rec + 0x36) < (u16)TENN(0x31c)) {
                     *(u16*)(rec + 0x36) = TENN(0x31c);
                 }

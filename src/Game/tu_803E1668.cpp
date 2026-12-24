@@ -59,7 +59,7 @@ extern const f32 lbl_8054369C;
 extern const f32 lbl_805436A0;
 extern const f32 lbl_805436A4;
 extern const f32 lbl_80543680;
-extern "C" u8 lbl_8050EC80[];
+extern "C" u8 gSaveSlots[];
 static inline f32 MenuSlideExit803E(s32 elapsed, const f32 magnitude, const f32 multiplier) {
     f32 square=(f32)(elapsed*elapsed);
     return magnitude*(square*multiplier);
@@ -2308,7 +2308,7 @@ extern "C" void fn_803EA3F8(u8* p) {
                 if (v >= 3) v = 2;
                 *(s32*)(lbl_80529DEC + 0x64) = v;
             }
-            u8* rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+            u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             if (rec[0x85] & 1) {
                 lbl_80529DEC[0x237] = 5;
                 *(s32*)(p + 0x360) = 6;
@@ -2548,7 +2548,7 @@ extern "C" void fn_803EBAA8(u8* p) {
                     }
                     *(s32*)(lbl_80529DEC + 0x64) = choice;
                 }
-                u8* record = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+                u8* record = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
                 if (record[0x85] & 1) {
                     lbl_80529DEC[0x237] = 5;
                     *(s32*)(p + 0x360) = 6;

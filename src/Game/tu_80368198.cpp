@@ -417,7 +417,7 @@ extern "C" void fn_80368660(void* this_) {
 }
 
 extern char lbl_80529DEC[];
-extern char lbl_8050EC80[];
+extern char gSaveSlots[];
 extern void* lbl_8053AD30;
 extern "C" void fn_8010DF78(void* p);
 extern "C" void* fn_8016A3AC(void);
@@ -450,7 +450,7 @@ static inline s32 cutsceneFlag(s32 idx,s32 bit) {
     if(idx<0 || idx>7)return 0;
     if(bit<0 || bit>3)return 0;
     u32 mask=1 << (bit+idx*4);
-    return (mask & *(u32*)(lbl_8050EC80+*(s32*)(lbl_8050EC80+0x10)*200+0x28))!=0;
+    return (mask & *(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*200+0x28))!=0;
 }
 
 extern "C" void* getInstance__10ScreenFadeFv(void);

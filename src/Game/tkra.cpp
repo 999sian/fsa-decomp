@@ -48,7 +48,7 @@ extern u8* lbl_8053AAF8;
 extern void* lbl_8053AD70;
 extern void* lbl_8053AC98;
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern const f32 lbl_805413B0;
 extern const f32 lbl_805413B4;
 extern const f32 lbl_805413B8;
@@ -120,7 +120,7 @@ extern "C" u8 fn_802EB314(char* chest) {
             } else if (stageIndex < 0 || stageIndex > 3) {
                 upgradeEnabled = 0;
             } else {
-                u8* saves = lbl_8050EC80;
+                u8* saves = gSaveSlots;
                 u32 mask = 1u << (stageIndex + stageGroup * 4);
                 s32 slot = *(s32*)(saves + 0x10);
                 upgradeEnabled = mask & *(u32*)(saves + 0x28 + 0xc8 * slot);

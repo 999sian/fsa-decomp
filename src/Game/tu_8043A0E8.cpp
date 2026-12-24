@@ -186,7 +186,7 @@ extern "C" void fn_8043DF8C(void* p, f32 x, f32 y);
 extern char* lbl_8053AAF8;
 extern s32 lbl_8053AEF0;
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern "C" void fn_8043A450(void* param_1, s32 param_2, s32 param_3);
 extern const f32 lbl_80543CFC;
 extern const f32 lbl_80543CF8;
@@ -223,7 +223,7 @@ extern "C" void fn_80446DB0(void* p);
 extern "C" void fn_804263A8(void* p);
 extern "C" void fn_80443688(s32 p);
 extern "C" void fn_8043A0E8(u8 param_1) {
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0 && (*(u32*)(lbl_8050EC80 + 0x28 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10)) & 1) == 0 &&
+    if (((u8*)lbl_8053AAF8)[0x7f] != 0 && (*(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10)) & 1) == 0 &&
         *(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 0) {
         if (param_1 == 0) {
             return;
@@ -236,7 +236,7 @@ extern "C" void fn_8043A0E8(u8 param_1) {
 }
 
 extern "C" void fn_8043A170(u32 param_1, u8 param_2) {
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0 && (*(u32*)(lbl_8050EC80 + 0x28 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10)) & 1) == 0 &&
+    if (((u8*)lbl_8053AAF8)[0x7f] != 0 && (*(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10)) & 1) == 0 &&
         *(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 0) {
         if (param_2 == 0) {
             return;

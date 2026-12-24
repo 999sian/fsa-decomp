@@ -8,7 +8,7 @@
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AED0;
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern const f32 lbl_8053D670;
 extern const f32 lbl_8053D674;
 extern const f32 lbl_8053D678;
@@ -38,7 +38,7 @@ static inline void ezryPlaySe(s32 id) {
 
 static inline void ezryFirstSighting() {
     if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-        u8* rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+        u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
         if (!(rec[0x87] & 1)) {
             rec[0x87] |= 1;
             ezryPlaySe(0x339);
@@ -179,7 +179,7 @@ extern "C" void fn_8016088C(char* p) {
         }
         *(u8*)(p + 0x268) = 1;
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-            u8* rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+            u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             if (!(rec[0x87] & 1)) {
                 rec[0x87] ^= 1;
                 u8* g = lbl_80529DEC;
@@ -430,7 +430,7 @@ extern "C" void fn_801F0E34(void* target, s32 soundId, s32 flag);
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AED0;
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern const f32 lbl_8053D688;
 extern const f32 lbl_8053D68C;
 extern const f32 lbl_8053D690;
@@ -516,7 +516,7 @@ extern "C" void fn_80161290(char* p) {
     s32 st = *(s32*)(p + 0x230);
     if (st == 0 || st == 5) {
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-            u8* e = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+            u8* e = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             if (!(e[0x87] & 1)) {
                 e[0x87] |= 1;
                 u8* g = lbl_80529DEC;

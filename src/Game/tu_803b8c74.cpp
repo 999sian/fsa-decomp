@@ -67,7 +67,7 @@ extern char memPool___27JASPoolAllocObject_6JAISeq[];
 extern char memPool___26JASPoolAllocObject_5JAISe[];
 // ---- from src/Game/Table_SetSelfIndexedByte86.cpp ----
 // fn_803B8C74(val) / fn_803B8C90() - setter/getter for a byte field at
-// +0x86 in a global table (lbl_8050EC80, stride 0xc8), indexed by a
+// +0x86 in a global table (gSaveSlots, stride 0xc8), indexed by a
 // value read from the table's own +0x10 word (row 0's self-index, not
 // an incoming argument).
 //
@@ -88,9 +88,9 @@ struct EC80Row {
 };
 
 class SaveDataMgr;
-extern SaveDataMgr lbl_8050EC80;
+extern SaveDataMgr gSaveSlots;
 // The save object's slots, seen as rows that start at the object itself.
-#define EC80_ROWS ((EC80Row*)&lbl_8050EC80)
+#define EC80_ROWS ((EC80Row*)&gSaveSlots)
 
 static inline BOOL EC80NibbleBit(s32 idx, s32 n, u32 bit) {
 	if (n < 0 || n > 7) {
@@ -345,7 +345,7 @@ public:
 	/* 0x04 */ u8 m04[0xd8];
 };
 
-static SaveDataMgr lbl_8050EC80;
+static SaveDataMgr gSaveSlots;
 static Unk80510C6C lbl_80510C6C;
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

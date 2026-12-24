@@ -107,7 +107,7 @@ static inline s32 cardBlockValid(const u8* const data) {
     return checksum == *(const u64*)(data + 0xc0);
 }
 extern "C" s32 fn_803B933C(void* unused, void* slots, s32 idx);
-extern "C" u8 lbl_8050EC80[];
+extern "C" u8 gSaveSlots[];
 #pragma opt_lifetimes off
 extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 size) {
     u8* base = lbl_8051E2C0;
@@ -207,7 +207,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
         s = 0;
         { u8* data = blkA + 0xa; for (k = 200; k > 0; k--) { s += *data++; } }
         if (s == 0) {
-            fn_803B933C(lbl_8050EC80, blkA + 0xa, 0);
+            fn_803B933C(gSaveSlots, blkA + 0xa, 0);
             fn_803BACF8(blkA + 0xa, 0);
             fn_803BADAC(blkA + 0xa);
         } else if (vB0) {
@@ -221,7 +221,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
         s = 0;
         { u8* data = blkA + 0xd2; for (k = 200; k > 0; k--) { s += *data++; } }
         if (s == 0) {
-            fn_803B933C(lbl_8050EC80, blkA + 0xa, 1);
+            fn_803B933C(gSaveSlots, blkA + 0xa, 1);
             fn_803BACF8(blkA + 0xa, 1);
             fn_803BADAC(blkA + 0xd2);
         } else if (vB1) {
@@ -235,7 +235,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
         s = 0;
         { u8* data = blkA + 0x19a; for (k = 200; k > 0; k--) { s += *data++; } }
         if (s == 0) {
-            fn_803B933C(lbl_8050EC80, blkA + 0xa, 2);
+            fn_803B933C(gSaveSlots, blkA + 0xa, 2);
             fn_803BACF8(blkA + 0xa, 2);
             fn_803BADAC(blkA + 0x19a);
         } else if (vB2) {

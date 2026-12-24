@@ -7,7 +7,7 @@
 extern u8* lbl_8053AAF8;
 extern void* lbl_8053AF80;
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 
 // Pane names of bat_stage_select.blo, grouped by the window they fade in with.
 static const u64 sStageTags[11] = {
@@ -312,7 +312,7 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
     }
     if(*(s32*)(p+0x1c)==0){
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
-        if(selected>=5)lbl_8050EC80[0x81+0xc8**(s32*)(lbl_8050EC80+0x10)]=1;else lbl_8050EC80[0x81+0xc8**(s32*)(lbl_8050EC80+0x10)]=0;
+        if(selected>=5)gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=1;else gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=0;
 *(s32*)(lbl_80529DEC+0x128)=selected/4;*(s32*)(lbl_80529DEC+0x12c)=selected%4;
 fn_80458F9C(lbl_8053AF80,10);PlayMenuSound(lbl_8053AF80,11,-1);*(s32*)(p+0xe0)=7;
 lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=1;
@@ -324,7 +324,7 @@ lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=1;
     }
     if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
-        if(selected>=5)lbl_8050EC80[0x81+0xc8**(s32*)(lbl_8050EC80+0x10)]=1;else lbl_8050EC80[0x81+0xc8**(s32*)(lbl_8050EC80+0x10)]=0;
+        if(selected>=5)gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=1;else gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=0;
 
         if(selected<10){
             if(*(u16*)(p+0x106)&(u16)(1<<selected)){*(s32*)(lbl_80529DEC+0x128)=selected/4;*(s32*)(lbl_80529DEC+0x12c)=selected%4;

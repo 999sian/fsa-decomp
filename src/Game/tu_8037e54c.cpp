@@ -26,7 +26,7 @@ extern "C" void fn_8030C4A0(u8* p, f32* in, u8 flag, f32* out);
 extern "C" u8 fn_80303750(s32 a);
 extern "C" s32 fn_8023DE58(s32 x);
 extern "C" u8 fn_80390818(void* p);
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTFont.h"
 #include "JSystem/JUtility/TColor.h"
@@ -1136,7 +1136,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
             int set;
             if (room < 0 || room > 7) set = 0;
             else if (bit < 0 || bit > 3) set = 0;
-            else set = (*(u32*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x28) & (1 << (room * 4 + bit))) != 0;
+            else set = (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28) & (1 << (room * 4 + bit))) != 0;
             if (set) p = yes; else p = no;
             break;
         }

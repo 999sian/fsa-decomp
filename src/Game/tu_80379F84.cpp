@@ -51,12 +51,12 @@ extern "C" BOOL fn_80379F84(void* this_) {
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050EC80[];
+extern u8 gSaveSlots[];
 extern "C" void fn_80379FF4(void* this_) {
     s32 x = *(s32*)(lbl_80529DEC + 0x118);
     s32 y = *(s32*)(lbl_80529DEC + 0x11c);
     if (x < 8 && y < 4 && x >= 0 && x <= 7 && y >= 0 && y <= 3) {
-        u8* rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+        u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
         *(u32*)(rec + 0x28) |= 1 << (y + x * 4);
     }
     if (x >= 8) {
