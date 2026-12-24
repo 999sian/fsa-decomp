@@ -3,7 +3,7 @@
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
 struct MsgRodata;
-extern "C" const MsgRodata lbl_80475768;
+extern "C" const MsgRodata gMsgRodata;
 #include "JSystem/J2D/J2DPicture.h"
 extern void* lbl_8053AAF8;
 #include "JSystem/J2D/J2DScreen.h"
@@ -553,7 +553,7 @@ if(p[0x3af]==0 && p[0x1a9]==0) {
 *(s16*)(p+0x194)=0;
 if(!(*(u16*)(*(u8**)(*(u8**)(p+0x3c0)+0x3b8)+0x28)&0x40)) {
 for(s32 i=0;i<5;i++) {
-const u64* tag=(const u64*)&lbl_80475768+i;
+const u64* tag=(const u64*)&gMsgRodata+i;
 const u64* tags=lbl_80475790[i];
 
 if(i==n) {if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag); pane->mIsVisible=false; }
@@ -563,7 +563,7 @@ if (!*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags)+0xb0)) { J2DPan
 }
 else {if(n!=4)n=0;{
 for(s32 i=0;i<5;i++) {
-const u64* tag=(const u64*)&lbl_80475768+i;
+const u64* tag=(const u64*)&gMsgRodata+i;
 const u64* tags=lbl_80475790[i];
 if(i>=1 && i<=3) continue;
 if(i==n) {if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=false; }
@@ -575,7 +575,7 @@ if (!*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tags)+0xb0)) { J2DPane* pane=((M
 *(s16*)(p+0x196)=0;
 if(!(*(u16*)(*(u8**)(*(u8**)(p+0x3c0)+0x3b8)+0x28)&0x40)) {
 for(s32 i=0;i<5;i++) {
-const u64* tag=(const u64*)&lbl_80475768+i;
+const u64* tag=(const u64*)&gMsgRodata+i;
 const u64* tags=lbl_80475790[i];
 
 if(i==n) {if (!*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag); pane->mIsVisible=true; }
@@ -586,7 +586,7 @@ msgRestoreAlphas(p,tags,false);} else {if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[
 }
 else {if(n!=4)n=0;{
 for(s32 i=0;i<5;i++) {
-const u64* tag=(const u64*)&lbl_80475768+i;
+const u64* tag=(const u64*)&gMsgRodata+i;
 const u64* tags=lbl_80475790[i];
 if(i>=1 && i<=3) continue;
 if(i==n) {if (!*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=true; }
@@ -600,7 +600,7 @@ msgRestoreAlphas(p,tags,true);} else {if (*(u8*)((u8*)((MsgDraw*)p)->screen->sea
 *(s16*)(p+0x196)=0;
 if(!(*(u16*)(*(u8**)(*(u8**)(p+0x3c0)+0x3b8)+0x28)&0x40)) {
 for(s32 i=0;i<5;i++) {
-const u64* tag=(const u64*)&lbl_80475768+i;
+const u64* tag=(const u64*)&gMsgRodata+i;
 const u64* tags=lbl_80475790[i];
 
 if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag); pane->mIsVisible=false; }if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags); pane->mIsVisible=false; }
@@ -608,7 +608,7 @@ if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag)+0xb0)) { J2DPane*
 }
 else {
 for(s32 i=0;i<5;i++) {
-const u64* tag=(const u64*)&lbl_80475768+i;
+const u64* tag=(const u64*)&gMsgRodata+i;
 const u64* tags=lbl_80475790[i];
 if(i>=1 && i<=3) continue;
 if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=false; }if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tags); pane->mIsVisible=false; }
@@ -916,7 +916,7 @@ static inline void msgFont(J2DScreen* screen,u64 tag,JUTFont* font) {
 }
 
 extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
-    const char* r=(const char*)&lbl_80475768;
+    const char* r=(const char*)&gMsgRodata;
     const ResTIMG* image;
     *(void**)p=lbl_804AF5A0;
     *(void**)(p+0x3c0)=p;
@@ -1245,7 +1245,7 @@ struct MsgRodata {
     char forceFairy[0x10];    // 0x7d0
     char forceFairies[0x10];  // 0x7e0
 };
-extern "C" const MsgRodata lbl_80475768;
+extern "C" const MsgRodata gMsgRodata;
 extern "C" const char msgWord_cocco[7];  // " cocco"
 extern "C" const char msgWord_coccos[8];  // " coccos"
 extern "C" const char msgWord_Cucco[7];  // " Cucco"
@@ -1268,7 +1268,7 @@ static inline void msgAppendWord(MsgProc* p, const char* w, s32 n) {
 // Appends the noun for a counted message value (" Force Gem"/" Force Gems", " Cucco"/" Cuccos", ...)
 // to both message strings, singular when count is 1, and advances the text width by its length.
 extern "C" void Msg_AppendCounterNoun(MsgProc* msg, u8 kind, s32 count) {
-    const MsgRodata* words = &lbl_80475768;
+    const MsgRodata* words = &gMsgRodata;
     switch (kind) {
     case 1:
         if (count == 1) {
@@ -1356,7 +1356,7 @@ struct MsgMeasure {
 };
 
 extern "C" void fn_80398700(MsgMeasure* m, u8 kind, s32 count) {
-    const MsgRodata* r = &lbl_80475768;
+    const MsgRodata* r = &gMsgRodata;
     f32 ratio = m->fontW / (f32)m->font->getCellWidth();
     char buf[15];
     char* s = buf;
