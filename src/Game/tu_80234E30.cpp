@@ -1500,17 +1500,20 @@ int fn_8023CE10(int idx) {
     return 0;
 }
 
-u16 GetPlayerScreenY(int idx, int view) {
+// Screen Y of player `player` on player `viewer`'s screen: the player's height
+// on the ground (y - z) relative to its room's origin (TV rooms 0-7 or GBA rooms)
+// minus the viewer's vertical scroll. 0xe0 means off screen.
+u16 GetPlayerScreenY(int player, int viewer) {
     if (lbl_8053AC90 == NULL) return 0;
-    if (!isPlayerEnabled(idx)) return 0xe0;
-    if (!isPlayerEnabled(view)) return 0xe0;
-    int k = get3B4(idx);
-    char* room = fn_802D6A9C();
-    f32* base;
-    if (k < 8) base = (f32*)(room + 0xcc);
-    else base = (f32*)(room + 0xdc);
-    int d = (int)(getPosPtr(idx)[1] - getPosPtr(idx)[2] - base[1]) - getFairy294(view);
-    if (d >= -0x30 && d < 0xd0) return d;
+    if (!isPlayerEnabled(player)) return 0xe0;
+    if (!isPlayerEnabled(viewer)) return 0xe0;
+    int room = get3B4(player);
+    char* stage = fn_802D6A9C();
+    f32* origin;
+    if (room < 8) origin = (f32*)(stage + 0xcc);
+    else origin = (f32*)(stage + 0xdc);
+    int screenY = (int)(getPosPtr(player)[1] - getPosPtr(player)[2] - origin[1]) - getFairy294(viewer);
+    if (screenY >= -0x30 && screenY < 0xd0) return screenY;
     return 0xe0;
 }
 
