@@ -25,7 +25,7 @@ extern "C" void* sCurrentHeap__7JKRHeap;
 extern "C" void becomeCurrentHeap__7JKRHeapFv(void*);
 extern "C" void freeAll__7JKRHeapFv(void*);
 extern "C" void __dl__FPv(void* p);
-extern "C" int fn_8044B80C(u8* p, u8 param_2)
+extern "C" int StaffRoll_RequestPage(u8* p, u8 param_2)
 {
     void* oldHeap;
 

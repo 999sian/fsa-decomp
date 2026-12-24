@@ -254,7 +254,7 @@ extern "C" void fn_80119958(void*);
 extern "C" void fn_80119998(void*, int, int, int, int, int, int, int);
 extern "C" char* fn_8016A3AC();
 extern "C" void fn_8016A2B4(void*);
-extern "C" u8 fn_8044B80C(void*, u8);
+extern "C" u8 StaffRoll_RequestPage(void*, u8);
 extern "C" void fn_804432DC(void*, u8, int, int);
 extern "C" void fn_8043A268(void*, int, int, s16, f32, f32);
 extern "C" void fn_802D9CD8(void*);
@@ -343,7 +343,7 @@ extern "C" void fn_802E9B6C(char* p) {
         *(s32*)(mgr + 0x1d8) = -1;
         fn_8016A2B4(fn_8016A3AC());
         } else {
-            *(u8*)(p+0x29a)=fn_8044B80C(lbl_8053AF30, *(u8*)(p+0x294));
+            *(u8*)(p+0x29a)=StaffRoll_RequestPage(lbl_8053AF30, *(u8*)(p+0x294));
             if (*(u8*)(p+0x29a)==1) goto begin;
         }
         break;
@@ -490,7 +490,7 @@ extern "C" void fn_802E9B6C(char* p) {
         break;
     }
     case 7:
-        if(!*(u8*)(p+0x29a)) *(u8*)(p+0x29a)=fn_8044B80C(lbl_8053AF30,*(u8*)(p+0x294));
+        if(!*(u8*)(p+0x29a)) *(u8*)(p+0x29a)=StaffRoll_RequestPage(lbl_8053AF30,*(u8*)(p+0x294));
         if(!*(s32*)(p+0x27c)) {
             *(JGeometry::TVec3<f32>*)(p+0x244)=*(JGeometry::TVec3<f32>*)(*(char**)(p+0x240)+0xc);
             fn_802E94F4(p);
@@ -561,7 +561,7 @@ extern const f32 lbl_805412EC;
 extern void* gSoundMgr;
 extern void* lbl_8053AF30;
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
-extern "C" u8 fn_8044B80C(void* obj, u8 v);
+extern "C" u8 StaffRoll_RequestPage(void* obj, u8 v);
 extern "C" void fn_802EACC8(char* p) {
     *(s32*)(p + 0x284) = *(s32*)((char*)fn_802D6A9C() + 0x4);
     *(s32*)(p + 0x280) = *(s32*)((char*)fn_802D6A9C() + 0x8);
@@ -579,7 +579,7 @@ extern "C" void fn_802EACC8(char* p) {
     Sound_StartBgm(gSoundMgr, 0x1000028, 1, 0);
     *(s32*)(p + 0x234) = 0;
     *(u8*)(p + 0x231) = 0;
-    *(u8*)(p + 0x29a) = fn_8044B80C(lbl_8053AF30, *(u8*)(p + 0x294));
+    *(u8*)(p + 0x29a) = StaffRoll_RequestPage(lbl_8053AF30, *(u8*)(p + 0x294));
 }
 
 // Shared JAudio pool __sinit (docs/game/sinit_pools.md). Drop the ESD
