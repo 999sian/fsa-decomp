@@ -45,7 +45,8 @@ struct Vwmd {
     s32 switchId;       // 0x230
 
     void update();
-    inline bool isPlayerInRoom() {
+    // Flag 2 follows the switch, or a player of kind 2 in this room.
+    inline void updatePlayerFlag() {
         bool found = false;
         for (s32 i = 0; i < 4; i++) {
             if (room == fn_8023DE58(i) && fn_802373EC(i) == 2) {
@@ -53,7 +54,11 @@ struct Vwmd {
                 break;
             }
         }
-        return found;
+        if (fn_802D800C(fn_802D6A9C(), switchId) || found) {
+            fn_802D7790(fn_802D6A9C(), room, 2);
+        } else {
+            fn_802D77BC(fn_802D6A9C(), room, 2);
+        }
     }
     void setParams();
 };
