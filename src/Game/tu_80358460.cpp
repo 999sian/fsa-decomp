@@ -16,7 +16,7 @@ extern "C" u32 lbl_8053A1B8[2];
 extern "C" char lbl_804724E0[];
 extern "C" void fn_802F745C(void*, const void*, void*, DrawRec*);
 #include "JSystem/JMath/JMath.h"
-static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32& scale)
 {
     f32 cz;
     f32 cy;
