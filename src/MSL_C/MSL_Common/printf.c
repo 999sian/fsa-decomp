@@ -501,10 +501,9 @@ static char* longlong2str(s64 num, char* pBuf, print_format fmt)
 	return p;
 }
 
-/**
- * @note Address: 0x800C87F0
- * @note Size: 0x338
- */
+// printf's %a/%A conversion: writes num backwards from the end of buff as a hexadecimal
+// float ("-0x1.8p+3"), or inf/nan, and returns the start of the text (0 if the precision
+// is too large).
 static char* double2hex(f128 num, char* buff, print_format format)
 {
 	int offset, what_nibble = 0;
@@ -575,6 +574,7 @@ static char* double2hex(f128 num, char* buff, print_format format)
 	exp_format.precision             = 1;
 	exp_format.conversion_char       = 'd';
 
+	// Unbiased binary exponent from the top 16 bits of the double.
 	snum = (*sptr & 0x7ff0) >> 4;
 
 	exp = snum - 0x3FF;
@@ -587,6 +587,7 @@ static char* double2hex(f128 num, char* buff, print_format format)
 
 	q = (char*)&num;
 
+	// Mantissa nibbles, last one first.
 	for (hex_precision = format.precision; hex_precision >= 1; hex_precision--) {
 		working_byte = *(q + (hex_precision / 2) + 1);
 		if (hex_precision % 2)
