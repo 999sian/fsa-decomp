@@ -323,6 +323,13 @@ extern "C" const f32 lbl_80542888;
 static inline Actor* shotArrow(u8* self, s32 i) {
     return *(Actor**)(self + 0x25c + i * 4);
 }
+static inline bool isInsideRect(const JGeometry::TVec3f& v, f32 x0, f32 y0, f32 x1, f32 y1) {
+    bool inside = false;
+    if (v.x >= x0 && v.y >= y0 && v.x < x1 && v.y < y1) {
+        inside = true;
+    }
+    return inside;
+}
 static inline bool isActorLanding(Actor* actor) {
     if (((JGeometry::TVec3f*)&actor->field_3C)->isZero()) {
         return false;
