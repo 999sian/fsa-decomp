@@ -205,7 +205,7 @@ extern "C" u32 lbl_80543F40;
 extern "C" u32 lbl_80543F44;
 extern "C" u32 lbl_80543F48;
 extern "C" u32 lbl_80543F4C;
-extern "C" const f32 lbl_80469D48[];
+extern "C" const f32 gPrizeDropChance[];
 extern "C" u32 lbl_80469D78[];
 extern "C" f32 lbl_8053F7B0;
 extern "C" f32 lbl_8053F7DC;
@@ -2553,7 +2553,7 @@ extern "C" void Actor_SpawnPrizeDrops(const Actor* a) {
     u32 j;
     s32 id;
 
-    if (!(ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f) < lbl_80469D48[a->field_18C])) return;
+    if (!(ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f) < gPrizeDropChance[a->field_18C])) return;
     name[0] = lbl_8053F728;
     name[1] = lbl_8053F72C;
     param[0] = lbl_80543F40;
