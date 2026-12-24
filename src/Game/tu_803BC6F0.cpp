@@ -3008,11 +3008,10 @@ extern "C" void fn_803C70B8(u8* p) {
         }
     }
     {
-        s32 k=0;
         u8* q=p;
         s32 i;
-        for(i=0;i<2;q+=4,k+=t1c0,i++) {
-            if(*(s16*)(p+0xd8)>t1bc+k) {
+        for(i=0;i<2;q+=4,i++) {
+            if(*(s16*)(p+0xd8)>t1bc+i*t1c0) {
                 s32 j; u8* kq;
                 fn_80402940(*(void**)(q+0x24),t1be,lbl_80543458,lbl_8054349C,0);
                 fn_80402628(*(void**)(q+0x24),t1be,(*(u8**)(q+0x24))[0x28],0);
@@ -3632,6 +3631,104 @@ extern "C" void fn_803C9F14(char* this_) {
 #pragma opt_propagation off
 #pragma opt_strength_reduction off
 #pragma opt_lifetimes off
+#define TRY_D(o, n, f) fn_804023D0(*(void**)(p + slot * 4 + o), (*(J2DPane**)(p + 8))->search(n[slot]), p[f]);
+#define TRY_P(o, n, f) { J2DPane* back = (*(J2DPane**)(p + 8))->search(n[slot]); fn_804023D0(*(void**)(p + slot * 4 + o), back, p[f]); }
+#define TRY_FILE(A, B) A(0x38, sFileFairyNames, 0x125) A(0x38, sFileLevelNames, 0x126) A(0x38, sFileDateNames, 0x127) \
+    A(0x38, sFileFrame01, 0x128) A(0x38, sFileFrame02, 0x129) A(0x38, sFileFrame03, 0x12a) A(0x38, sFileFrame04, 0x12b) \
+    A(0x38, sFileFrame05, 0x12c) A(0x38, sFileBack01, 0x12d) A(0x38, sFileBack02, 0x12e) A(0x38, sFileBack03, 0x12f) \
+    A(0x38, sFileBack04, 0x130) B(0x38, sFileBack05, 0x131)
+#define TRY_TITLE(A, B) A(0x44, sTitle01, 0x118) A(0x44, sTitleFrame01, 0x119) A(0x44, sTitleFrame02, 0x11a) \
+    A(0x44, sTitleFrame03, 0x11b) A(0x44, sTitleFrame04, 0x11c) A(0x44, sTitleFrame05, 0x11d) A(0x44, sTitleBack01, 0x11e) \
+    A(0x44, sTitleBack02, 0x11f) A(0x44, sTitleBack03, 0x120) A(0x44, sTitleBack04, 0x121) A(0x44, sTitleBack05, 0x122) \
+    A(0x44, sTitleBack06, 0x123) B(0x44, sTitleBack07, 0x124)
+static inline void tryFileD(u8* p, s32 slot) { TRY_FILE(TRY_D, TRY_D) }
+static inline void tryFileP(u8* p, s32 slot) { TRY_FILE(TRY_P, TRY_P) }
+static inline void tryTitleD(u8* p, s32 slot) { TRY_TITLE(TRY_D, TRY_D) }
+static inline void tryTitleP(u8* p, s32 slot) { TRY_TITLE(TRY_P, TRY_P) }
+static inline void tryPanesD(u8* p, s32 recvOff, s32 tgtOff, s32 idx, const u64* names, s32 n, s32 flagOff) {
+    for (s32 i = 0; i < n; i++) {
+        fn_804023D0(*(void**)(p + idx * 4 + tgtOff), (*(J2DPane**)(p + recvOff))->search(names[i]), p[i + flagOff]);
+    }
+}
+#define TRY_BODY(L1, L2, R0, R1, R2, R3, F, T) \
+    const u8* timing = lbl_8050DB0C; \
+    s16 start = *(s16*)(timing + 0x190); \
+    s16 time = *(s16*)(timing + 0x192); \
+    s16 rowStart = *(s16*)(timing + 0x194); \
+    s16 rowTime = *(s16*)(timing + 0x196); \
+    s16 step = *(s16*)(timing + 0x198); \
+    s16 c = *(s16*)(timing + 0x19a); \
+    s16 a = *(s16*)(timing + 0x19c); \
+    s16 b = *(s16*)(timing + 0x19e); \
+    s32 lim = start + time; \
+    if (lim < rowStart + rowTime + step * 3) { lim = rowStart + rowTime + step * 3; } \
+    if (lim < c + a + b) { lim = c + a + b; } \
+    s32 list[2]; \
+    s32* order = list; \
+    s32* out = order; \
+    for (s32 n = 0; n < 3; n++) { if (n != *(s32*)(p + 0xa4)) { *out++ = n; } } \
+    *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1; \
+    if (*(s16*)(p + 0xd8) > start) { \
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), time, 0, lbl_80543458, lbl_80543498); \
+        fn_80402628(*(void**)(p + 0x14), time, *(u8*)(*(u8**)(p + 0x14) + 0x28), 0); \
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x18), time, 0, lbl_80543458, lbl_80543498); \
+        fn_80402628(*(void**)(p + 0x18), time, *(u8*)(*(u8**)(p + 0x18) + 0x28), 0); \
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x1c), time, 0, lbl_80543458, lbl_80543498); \
+        fn_80402628(*(void**)(p + 0x1c), time, *(u8*)(*(u8**)(p + 0x1c) + 0x28), 0); \
+        L1(p, 4, 0x14, 0, sPanelNames, 0x51, 0x132); \
+        L2(p, 8, 0x14, 0, sPanelFrontNames, 0x13, 0x183); \
+        if (*(s16*)(p + 0xd8) <= start + time) { \
+            fn_803BC6F0((char*)p, *(u32*)(p + 0xa4), (f32)(*(s16*)(p + 0xd8) - start) / (f32)time); \
+        } \
+    } \
+    for (s32 row = 0; row < 4; row++) { \
+        if (*(s16*)(p + 0xd8) > rowStart + row * step) { \
+            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), rowTime, 0, lbl_80543458, lbl_8054349C); \
+            fn_80402628(*(void**)(p + row * 4 + 0x24), rowTime, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0); \
+            switch (row) { \
+            case 0: R0(p, row, sStartButtonNames); break; \
+            case 1: R1(p, row, sCopyButtonNames); break; \
+            case 2: R2(p, row, sDeleteButtonNames); break; \
+            case 3: R3(p, row, sBackButtonNames); break; \
+            } \
+        } \
+    } \
+    f32 fileX = (*(f32*)(*(u8**)(p + 0x3c) + 0xc) + *(f32*)(*(u8**)(p + 0x40) + 0xc)) / 2.0f; \
+    f32 titleX = (*(f32*)(*(u8**)(p + 0x48) + 0xc) + *(f32*)(*(u8**)(p + 0x4c) + 0xc)) / 2.0f; \
+    for (s32 i = 0; i < 2; i++, order++) { \
+        if (*(s16*)(p + 0xd8) > c + i * b) { \
+            if (*order == 0) { \
+                *(f32*)(p + 0x70) = fileX - *(f32*)(*(u8**)(p + 0x38) + 0xc); \
+                *(f32*)(p + 0x64) = titleX - *(f32*)(*(u8**)(p + 0x44) + 0xc); \
+                PaneState_MoveFromCenter(*(void**)(p + *order * 4 + 0x38), 0.0f, *(f32*)(p + 0x70)); \
+                PaneState_MoveFromCenter(*(void**)(p + *order * 4 + 0x44), 0.0f, *(f32*)(p + 0x64)); \
+            } else if (*order == 1) { \
+                f32 fileLeft = *(f32*)(*(u8**)(p + 0x3c) + 0xc); \
+                *(f32*)(p + 0x74) = fileX - fileLeft + (f32)i * (*(f32*)(*(u8**)(p + 0x40) + 0xc) - fileLeft); \
+                f32 titleLeft = *(f32*)(*(u8**)(p + 0x48) + 0xc); \
+                *(f32*)(p + 0x68) = titleX - titleLeft + (f32)i * (*(f32*)(*(u8**)(p + 0x4c) + 0xc) - titleLeft); \
+                PaneState_MoveFromCenter(*(void**)(p + *order * 4 + 0x38), 0.0f, *(f32*)(p + 0x74)); \
+                PaneState_MoveFromCenter(*(void**)(p + *order * 4 + 0x44), 0.0f, *(f32*)(p + 0x68)); \
+            } else { \
+                *(f32*)(p + 0x78) = fileX - *(f32*)(*(u8**)(p + 0x3c) + 0xc); \
+                *(f32*)(p + 0x6c) = titleX - *(f32*)(*(u8**)(p + 0x48) + 0xc); \
+                PaneState_MoveFromCenter(*(void**)(p + *order * 4 + 0x38), 0.0f, *(f32*)(p + 0x78)); \
+                PaneState_MoveFromCenter(*(void**)(p + *order * 4 + 0x44), 0.0f, *(f32*)(p + 0x6c)); \
+            } \
+            ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x38), a, 0, lbl_80543498, lbl_80543458); \
+            fn_80402628(*(void**)(p + *order * 4 + 0x38), a, 0, *(u8*)(*(u8**)(p + *order * 4 + 0x38) + 0x28)); \
+            F(p, *order); \
+            ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x44), a, 0, lbl_80543498, lbl_80543458); \
+            fn_80402628(*(void**)(p + *order * 4 + 0x44), a, 0, *(u8*)(*(u8**)(p + *order * 4 + 0x44) + 0x28)); \
+            T(p, *order); \
+        } \
+    } \
+    *(f32*)(p + *(s32*)(p + 0xa4) * 4 + 0x70) = paneOffsetX(*(void**)(p + 0x38), *(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x38)); \
+    *(f32*)(p + *(s32*)(p + 0xa4) * 4 + 0x64) = paneOffsetX(*(void**)(p + 0x44), *(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x44)); \
+    if (*(s16*)(p + 0xd8) > lim) { \
+        p[0x112] = p[0x110]; \
+        p[0x110] = 0x19; \
+    }
 extern "C" void fn_803C9F80(u8* p) {
     const u8* base = lbl_804765D0;
     u8* tbl = lbl_8050DB0C;
