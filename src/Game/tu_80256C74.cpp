@@ -1290,7 +1290,7 @@ extern "C" void fn_80259830(u8* p0) {
                     U8(p, 0x3f8) = 0;
                 }
             }
-                        if (U8(p, 0x3f8) < 4) {
+            if (U8(p, 0x3f8) < 4) {
                 U8(p, 0x3f9) = *((u8*)tables->frames290 + 0 + 8*S32(p,0x3dc));
             } else if (U8(p, 0x3f8) < 6) {
                 U8(p, 0x3f9) = *((u8*)tables->frames290 + 1 + 8*S32(p,0x3dc));
