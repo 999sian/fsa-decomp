@@ -113,15 +113,15 @@ extern "C" f32 lbl_80543C60;
 extern "C" f32 lbl_80543C64;
 extern "C" f32 lbl_80543C68;
 extern "C" void fn_80438C68(u8* p) {
+    struct L {
+        static inline void* pos(u32 i) { return GetPlayerPosition(fn_8022EA0C(i)); }
+    };
     switch (p[0x58]) {
     case 0:
         if (*(s32*)(p + 0x44) == -1) {
-            s32 id;
-            u32 pos;
             u32 a5 = *(u32*)(p + 0x48);
-            pos = (u32)GetPlayerPosition(fn_8022EA0C(0));
-            id = fn_8023DE58(0);
-            *(s32*)(p + 0x44) = Actor_CreateByID(GetActorPool(), 0x544e474c, id, (void*)pos, a5, -1, -1);
+            void* pos = L::pos(0);
+            *(s32*)(p + 0x44) = Actor_CreateByID(GetActorPool(), 0x544e474c, fn_8023DE58(0), pos, a5, -1, -1);
             p[0x5f] = fn_8022ADB0();
             if (p[0x5f] == 0) {
                 fn_8022ADE4();
