@@ -11,8 +11,6 @@ extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" bool fn_801E1D9C(void* this_);
 
-// NonMatching: retail schedules "lwz r31, 0x2bc(r3)" before the r30 save.
-#pragma opt_propagation off
 extern "C" void fn_8021FDB8(const u8* self) {
     u8* this_ = (u8*)self;
     s32 handle = *(s32*)(self + 0x2bc);
