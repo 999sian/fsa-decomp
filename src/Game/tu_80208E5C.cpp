@@ -227,7 +227,7 @@ static inline void initPath(char* path, s32 direction) {
     *(f32*)(path + 0x20) = center.y;
 }
 #pragma opt_lifetimes off
-extern "C" void fn_80209280(char* this_) {
+extern "C" void Brmn_Init(char* this_) {
     s32 i;
     char* e;
     fn_801D0ED0(this_);
