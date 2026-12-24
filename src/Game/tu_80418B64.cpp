@@ -1299,14 +1299,13 @@ extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8023BE0C(void);
 extern "C" u32 fn_8030AAF4(s32);
 extern "C" s32 fn_80309D24(u8*, u32, s32);
-#pragma dont_inline on
 extern "C" u8 fn_80236D14(s32);
 extern "C" u8 fn_80236E3C(s32);
 extern "C" u32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" void fn_8041D18C(u8* self, s32 index) {
-    s32 sel = -1;
     u8* pane;
+    s32 sel = -1;
     if (lbl_8053AAF8[0x7e] == 0) {
         u8 mask = (u8)(1 << index);
         s32 on = (self[0x28d] & mask) != 0;
