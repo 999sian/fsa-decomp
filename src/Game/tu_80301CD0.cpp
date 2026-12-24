@@ -158,13 +158,6 @@ static inline void clearMessageQueue(int* head, int* tail, MsgEntry_80301CD0* en
 }
 extern u8 lbl_8053AD20[4];
 extern const u8 lbl_80541618[4];
-static inline s32 tu80301_copySlots(u32* out, u32* src, s32 kind) {
-    s32 i;
-    for (i = 0; i < lbl_80541618[kind] - 7; i++) {
-        *out++ = *src++;
-    }
-    return i;
-}
 
 struct TextCall_80301CD0 {
     virtual void v08();
