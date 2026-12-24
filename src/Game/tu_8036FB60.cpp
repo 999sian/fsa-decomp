@@ -870,7 +870,7 @@ extern "C" void fn_80371A2C(void* self_) {
     }
     if (*(u8*)(self+0x3a8)==0) {
         if (*(s32*)(self+0x3ac)==0) {
-            s32 j=fn_80370200((u8*)self);
+            s32 j=fn_80370200((FormationMembers*)self);
             if (j!=-1) {
                 pick=(JGeometry::TVec3<f32>*)(self+0x294+j*12);
                 box.set(*(JGeometry::TBox2<f32>*)(self+0x60));
