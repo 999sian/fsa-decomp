@@ -393,14 +393,13 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
     switch (kind) {
     case 4:
         if (fn_801EAC20(this_ + 0x1DC, id)) Actor_PlaySound(this_, 0x400D1, 0);
-        if (other) *(s32*)(other + 0x254) = 1;
     case 1:
-        result = 0;
-        *(s32*)(this_ + 0xD8) = result;
-        *(s32*)(this_ + 0xDC) = result;
+        if (other) *(s32*)(other + 0x254) = 1;
+        *(s32*)(this_ + 0xD8) = 0;
+        *(s32*)(this_ + 0xDC) = 0;
+    case 5:
         result = 0xFF;
         if (kind != 1) break;
-    case 5:
         if (*(f32*)(this_ + 0x14) == lbl_8053E5D4) {
             union { f32 f; u32 s; } bits;
             f32 one = 1.0f;
