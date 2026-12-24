@@ -4262,6 +4262,7 @@ extern "C" void fn_803CB3DC(u8* p) {
  }}}
  if(*(s16*)(p+0xd8)>lim){p[0x112]=p[0x110];p[0x110]=0x13;}
 }
+#pragma opt_lifetimes off
 #pragma opt_propagation reset
 extern "C" void fn_803CBE38(char* p) {
     int r;
