@@ -4826,7 +4826,7 @@ extern "C" void fn_803CD75C(u8* p) {
         p[0x110] = 5;
     }
 }
-#pragma opt_lifetimes off
+#pragma opt_lifetimes reset
 extern "C" void fn_803B950C(void* a, void* b);
 extern "C" void fn_80403680(void* p);
 extern "C" void fn_803CDEE8(u8* p) {
