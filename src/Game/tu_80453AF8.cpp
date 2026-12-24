@@ -12,7 +12,7 @@ extern "C" void fn_804316EC(void* a);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* self, f32 x, f32 y, void* ctx);
 extern "C" void* lbl_804B1DA8[];
 extern "C" void* lbl_8053AF80;
-extern "C" void fn_80459274(void* a);
+extern "C" void Sound_Resume(void* a);
 extern "C" void __dl__FPv(void* p);
 
 struct Slot0 {
@@ -231,7 +231,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
             *(s16*)((u8*)self->panel + 0x22) = 0;
             *(s32*)(((u8*)self) + 0x58) = 7;
             PlayMenuSound(lbl_8053AF80, 2, -1);
-            fn_80459274(lbl_8053AF80);
+            Sound_Resume(lbl_8053AF80);
         }
         break;
     case 0xd:
@@ -278,13 +278,13 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
             if (self->selected == 1) {
                 PlayMenuSound(lbl_8053AF80, 0xc, -1);
                 fn_80458F9C(lbl_8053AF80, 0);
-                fn_80459274(lbl_8053AF80);
+                Sound_Resume(lbl_8053AF80);
                 *(s32*)(((u8*)self) + 0x58) = 6;
             } else {
                 *(s32*)(((u8*)self) + 0x58) = 2;
                 PlayMenuSound(lbl_8053AF80, 0xc, -1);
                 fn_80458F9C(lbl_8053AF80, 0);
-                fn_80459274(lbl_8053AF80);
+                Sound_Resume(lbl_8053AF80);
             }
         } else {
             self->state = 2;
@@ -353,7 +353,7 @@ extern "C" void fn_80454A6C(void* this_) {
 extern "C" void* fn_80454CD8(void* this_, s16 flag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804B1DA8;
-        fn_80459274(lbl_8053AF80);
+        Sound_Resume(lbl_8053AF80);
         void* p1 = *(void**)((u8*)this_ + 0x4);
         if (p1 != 0) {
             ((Slot0*)p1)->slot0(1);

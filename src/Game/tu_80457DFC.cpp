@@ -848,7 +848,7 @@ extern "C" void fn_80458FF0(u8* this_, s32 id, u8 param_3, u8 param_4) {
     this_[0x68] = 1;
 }
 
-extern "C" void fn_80459274(u8* this_) {
+extern "C" void Sound_Resume(u8* this_) {
     this_[0x8e] = 0;
     if (this_[0x8c]) {
         fn_80458744(this_, 2);

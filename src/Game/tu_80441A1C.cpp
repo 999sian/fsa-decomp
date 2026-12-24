@@ -98,7 +98,7 @@ extern "C" u8 AnimTable_IsField0xdcLessThan3(void*, s32);
 extern "C" u8 AnimTable_IsField0xe0LessThan3(void*, s32);
 extern "C" void* Pad_IsTriggered(void*, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
-extern "C" void fn_80459274(void*);
+extern "C" void Sound_Resume(void*);
 struct Unk80441A1CVt {
     virtual void m0();
     virtual void m1();
@@ -382,7 +382,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
             break;
         }
         fn_80458F9C(lbl_8053AF80, 0);
-        fn_80459274(lbl_8053AF80);
+        Sound_Resume(lbl_8053AF80);
         return 1;
     }
     }

@@ -85,7 +85,7 @@ extern void* lbl_8053AEC0;
 extern void* gCollectMenu;
 extern void* lbl_8053AF80;
 extern void* sCollectMenuVtbl[];
-extern "C" void fn_80459274(void* a);
+extern "C" void Sound_Resume(void* a);
 extern "C" void __dl__FPv(void* p);
 extern f32 lbl_80543DF8;
 extern f32 lbl_80543DFC;
@@ -1241,7 +1241,7 @@ extern "C" u32 fn_8044F680(u8* self)
             self[0x140] = 0;
             if (self[0x137] == 0) {
                 PlayMenuSound(lbl_8053AF80, 2, -1);
-                fn_80459274(lbl_8053AF80);
+                Sound_Resume(lbl_8053AF80);
             }
             self[0x137] = 0;
         }
@@ -1303,7 +1303,7 @@ extern "C" u32 fn_8044F680(u8* self)
                 if (*(s16*)(self + 0xf8) == 1) {
                     PlayMenuSound(lbl_8053AF80, 12, -1);
                     fn_80458F9C(lbl_8053AF80, 0);
-                    fn_80459274(lbl_8053AF80);
+                    Sound_Resume(lbl_8053AF80);
                     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && (
                         (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
                         (*(s32*)(lbl_80529DEC + 0x118) == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
@@ -1332,7 +1332,7 @@ extern "C" u32 fn_8044F680(u8* self)
                     *(s32*)(self + 0x184) = 2;
                     PlayMenuSound(lbl_8053AF80, 12, -1);
                     fn_80458F9C(lbl_8053AF80, 0);
-                    fn_80459274(lbl_8053AF80);
+                    Sound_Resume(lbl_8053AF80);
                 }
             } else {
                 *(s16*)(self + 0xfc) = 0;
@@ -1592,7 +1592,7 @@ extern "C" void fn_80452350(u8* menu) {
 extern "C" void* CollectMenu_Destroy(u8* self, s16 deleting) {
     if (self != NULL) {
         *(void***)(self) = sCollectMenuVtbl;
-        fn_80459274(lbl_8053AF80);
+        Sound_Resume(lbl_8053AF80);
         MenuClearEmitters8044(self);
         if (*(Deletable**)(self + 0x4) != NULL) {
             (*(Deletable**)(self + 0x4))->del(1);
