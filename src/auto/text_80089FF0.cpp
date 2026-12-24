@@ -1136,7 +1136,7 @@ extern "C" BOOL JUTException_queryMapAddress(char* param_1, u32 param_2, s32 par
     return 0;
 }
 
-extern "C" char lbl_8045ED8C[];
+extern "C" char sMapAddressFormat[];
 #pragma opt_propagation off
 extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, s32 section_id, u32 out_addr, u32 out_size, u32 out_line, int line_length, u32 print, u8 begin_with_newline) {
     if (!mapPath) {
@@ -1240,7 +1240,7 @@ extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, 
                             if (begin_with_newline) {
                                 JUTException_sConsole->print(&lbl_8053B868);
                             }
-                            JUTException_sConsole->print_f(lbl_8045ED8C, address, section_name, addr, size, out_line);
+                            JUTException_sConsole->print_f(sMapAddressFormat, address, section_name, addr, size, out_line);
                             begin_with_newline = false;
                         }
                     }
