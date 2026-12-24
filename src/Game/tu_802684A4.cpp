@@ -1689,10 +1689,11 @@ extern "C" void fn_8026EC88(u8* p, s32 param) {
     if (ok) {
         pos = *(JGeometry::TVec3<f32>*)(p + 8);
         pos.z = lbl_80540228;
+        s32 idx;
         void* id;
         u8* a = *(u8**)(p + 4);
-        id = (void*)*(s32*)(a + 0x3dc);
-        id = Actor_CreateByID(GetActorPool(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, (((s32)id & 3) << 2) | (((param + 1) & 7) << 4), -1, -1);
+        idx = *(s32*)(a + 0x3dc);
+        id = Actor_CreateByID(GetActorPool(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((idx & 3) << 2) | (((param + 1) & 7) << 4), -1, -1);
         if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
             if (ActorPool_GetByHandle(GetActorPool(), id) != 0) {
                 *(void**)(*(u8**)(p + 4) + 0xd94) = id;
