@@ -999,7 +999,7 @@ struct fn_80115590_Arrays {
 };
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_80458F9C(s32, s32);
-static inline void clearEffects(char* self, s32 i) {
+static inline void clearEffects(char* self, int i) {
     s32 offset = 0;
     for (; i < 7; offset += 4, i++) {
         *(s32*)(self + offset + 0x2a8) = 0;
@@ -1019,13 +1019,8 @@ static inline void clearEffects(char* self, s32 i) {
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
 extern "C" void* fn_80115590(char* self) {
-    s32 i;
-    s32 j;
-    f32 zero;
-
     fn_8010E074(self);
     *(void**)self = lbl_8049D83C;
-    zero = lbl_8053C69C;
     *(u8*)(self + 0x230) = 1;
     *(u8*)(self + 0x231) = 1;
     *(u8*)(self + 0x232) = 0;
@@ -1037,28 +1032,17 @@ extern "C" void* fn_80115590(char* self) {
     *(s32*)(self + 0x244) = 0;
     *(s32*)(self + 0x248) = 0;
     *(s32*)(self + 0x24c) = 0;
-    *(f32*)(self + 0x250) = zero;
-    *(f32*)(self + 0x254) = zero;
-    *(f32*)(self + 0x258) = zero;
-    *(f32*)(self + 0x25c) = zero;
+    *(f32*)(self + 0x250) = 0.0f;
+    *(f32*)(self + 0x254) = 0.0f;
+    *(f32*)(self + 0x258) = 0.0f;
+    *(f32*)(self + 0x25c) = 0.0f;
     *(s32*)(self + 0x260) = 0;
     fn_801D267C(self + 0x264);
     *(s32*)(self + 0x29c) = 0;
     *(s32*)(self + 0x2a0) = 0;
     *(s32*)(self + 0x2a4) = 0;
     *(s32*)(self + 0x2e4) = 0;
-    for (i = 0, j = 0; i < 7; j++, i++) {
-        ((s32*)self)[j + 0xaa] = 0;
-        if (i < 2) {
-            ((s32*)self)[j + 0xba] = 0;
-        }
-        if (i < 3) {
-            ((s32*)self)[j + 0xb1] = 0;
-        }
-        if (i < 5) {
-            ((s32*)self)[j + 0xb4] = 0;
-        }
-    }
+    clearEffects(self, 0);
     fn_80458F9C(gSoundMgr, 0x3c);
     return self;
 }
