@@ -2134,7 +2134,7 @@ extern "C" void fn_802D92F0(char* p) {
     *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
 }
 #pragma opt_propagation reset
-extern "C" const char* fn_802D9C1C(char* p) {
+extern "C" const char* GetStageVariantName(char* p) {
     s32 index = *(s32*)(p + 0x44);
     if (index >= 0 && index < 16)
         return lbl_804A96D0[index];

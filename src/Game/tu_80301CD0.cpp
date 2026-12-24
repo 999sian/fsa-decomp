@@ -836,7 +836,7 @@ static inline u8 tu80301_pushText(s32 i, const char* str, u32 color, u8 b, s32 i
 
 extern "C" int sprintf(char*, const char*, ...);
 extern "C" const char* GetStageTypeName(char*);
-extern "C" const char* fn_802D9C1C(char*);
+extern "C" const char* GetStageVariantName(char*);
 extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id);
 extern u8 lbl_80471208[];
 extern u8 lbl_8053ACE4[4];
@@ -853,7 +853,7 @@ extern "C" void fn_80303870(s32 i) {
     }
     sprintf(buf8, "bg_%s_gb_scl.szs", str);
     tu80301_pushText(i, buf8, 0x5000001, 1, 0);
-    sprintf(buf28, "gb_ch_obj_tr_sch%s.szs", fn_802D9C1C((char*)fn_802D6A9C()));
+    sprintf(buf28, "gb_ch_obj_tr_sch%s.szs", GetStageVariantName((char*)fn_802D6A9C()));
     tu80301_pushText(i, buf28, 0x6017000, 1, 0);
     lbl_8053ACE4[i] = 1;
 }
