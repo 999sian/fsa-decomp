@@ -183,7 +183,6 @@ static inline void copyResetBlock(u8* dst, const u8* src) {
 #pragma opt_dead_code off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
-    int i;
     __PADDisableRecalibration(0);
     JUTXfb::getManager()->clearIndex();
     fn_8008D8E4();
@@ -209,9 +208,7 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     }
     LCDisable();
     lbl_80529DEC[0x21b] = 0xa5;
-    for (i = 0; i < 32; ++i) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
-    }
+    copyResetBlock((u8*)0x80700000, lbl_80529DEC + 0x216);
     OSResetSystem(reset, code, forceMenu);
     do {
         VIWaitForRetrace();
@@ -266,7 +263,14 @@ struct ResetGameInfo {
 
     ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
 
+    // Copies the reset data to where it survives the reset.
+    void saveResetData() {
+        for (int i = 0; i < 32; ++i) {
+            ((u8*)0x80700000)[i] = ((u8*)this)[0x216 + i];
+        }
+    }
 };
+static inline void saveResetInfo() { ((ResetGameInfo*)lbl_80529DEC)->saveResetData(); }
 
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
@@ -274,7 +278,7 @@ struct ResetGameInfo {
 #pragma opt_dead_code off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1DE8(u8* p) {
-    int i;
+    register int i;
     lbl_80529DEC[0x21f] = 0;
     lbl_80529DEC[0x220] = 0;
     p[4] = 0;
