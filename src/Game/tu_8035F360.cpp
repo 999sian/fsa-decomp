@@ -864,7 +864,7 @@ static inline void drawOwlDefault(u8* param_1) {
     }
 }
 
-extern "C" void fn_80361A78(u8* param_1) {
+extern "C" void Owl_Draw(u8* param_1) {
     if (*(u8*)(param_1 + 0x2b0) != 0) {
         if (*(s32*)(param_1 + 0x270) == 0) {
             if (*(s32*)(param_1 + 0x278) == 1) {
