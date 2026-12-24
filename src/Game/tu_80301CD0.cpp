@@ -1897,62 +1897,65 @@ extern "C" void GbaLink_WritePacketHeader(s32, s32);
 #pragma opt_common_subs off
 #pragma opt_strength_reduction on
 #pragma opt_lifetimes on
-extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
-    if (flag) {
-        u8* rec = gGbaLinkPackets + player * 0x68;
-        ((Packet_80301CD0*)rec)->code = 10;
+// Reads the words a player's GBA is sending into its link buffer (until the GBA stops sending or
+// the packet is full, zero-padding the rest), copies them byte-swapped into the player's packet
+// payload and stores the payload's checksum in the packet's first byte.
+extern "C" void GbaLink_ReceiveChunk(s32 ctx, s32 player, u8 first) {
+    if (first) {
+        u8* packet = gGbaLinkPackets + player * 0x68;
+        ((Packet_80301CD0*)packet)->code = GBA_PACKET_DATA_FIRST;
     } else {
-        u8* rec = gGbaLinkPackets + player * 0x68;
-        ((Packet_80301CD0*)rec)->code = 11;
+        u8* packet = gGbaLinkPackets + player * 0x68;
+        ((Packet_80301CD0*)packet)->code = GBA_PACKET_DATA_NEXT;
     }
-    GbaLink_WritePacketHeader(unused, player);
+    GbaLink_WritePacketHeader(ctx, player);
     s32 i;
     s32 start;
-    s32 max = (gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2) * 2;
+    s32 maxHalfwords = (gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2) * 2;
     start = gGbaLinkReadPos[player];
     u16* data = (u16*)(gGbaLinkData + player * 0x100);
-    for (i = 0; i < max; ++i) {
+    for (i = 0; i < maxHalfwords; ++i) {
         data[start + i] = GbaLink_ReadWord(player);
         if (GbaLink_GetState(player) != 3) {
-            u8* rec = gGbaLinkPackets + player * 0x68;
-            u8 code = 12;
+            u8* packet = gGbaLinkPackets + player * 0x68;
+            u8 code = GBA_PACKET_DATA_LAST;
             gGbaLinkDone[player] = 1;
             ++i;
             gGbaLinkTimer[player] = 0;
-            ((Packet_80301CD0*)rec)->code = code;
+            ((Packet_80301CD0*)packet)->code = code;
             break;
         }
     }
     gGbaLinkReadPos[player] += i;
-    for (; i < max; ++i) {
+    for (; i < maxHalfwords; ++i) {
         ((u16*)(gGbaLinkData + player * 0x100))[start + i] = 0;
     }
-    s32 limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2;
-    u8* rec = gGbaLinkPackets + player * 0x68;
-    u16* words = (u16*)(gGbaLinkData + player * 0x100);
-    for (s32 n = 0; n < limit; n++) {
-        volatile u16* src = &words[start + n * 2];
+    s32 payloadWords = gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2;
+    u8* packet = gGbaLinkPackets + player * 0x68;
+    u16* halfwords = (u16*)(gGbaLinkData + player * 0x100);
+    for (s32 n = 0; n < payloadWords; n++) {
+        volatile u16* src = &halfwords[start + n * 2];
         u32 word = (src[1] << 16) | src[0];
-        ((u32*)rec)[n + 2] = tu80301_swapWord(word);
+        ((u32*)packet)[n + 2] = tu80301_swapWord(word);
     }
     u32 sum = 0;
-    MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + player * 0x2380))[lbl_80504A18[player]];
-    if (e->f118 == 0) {
+    MsgEntry_80301CD0* msg = &((MsgEntry_80301CD0*)(lbl_804FBC18 + player * 0x2380))[lbl_80504A18[player]];
+    if (msg->f118 == 0) {
         int b;
         u8* p;
-        int limit;
-        p = rec + 8;
-        limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
-        for (b = 8; b < limit; ++b) sum += *p++;
+        int end;
+        p = packet + 8;
+        end = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
+        for (b = 8; b < end; ++b) sum += *p++;
     } else {
         int b;
         u8* p;
-        int limit;
-        p = rec + 8;
-        limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
-        for (b = 8; b < limit; ++b) sum += *p++;
+        int end;
+        p = packet + 8;
+        end = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
+        for (b = 8; b < end; ++b) sum += *p++;
     }
-    rec[0] = sum;
+    packet[0] = sum;
 }
 #pragma opt_lifetimes reset
 #pragma opt_strength_reduction reset
