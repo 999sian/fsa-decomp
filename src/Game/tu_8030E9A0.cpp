@@ -195,7 +195,7 @@ static inline bool SmriCheckGround(SmriActor* p) {
     return true;
 }
 static inline void SmriWakePartner(SmriActor* p) {
-    s32 index=-1;
+    int index=-1;
     for(;;){
         s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
         index=found;
@@ -315,7 +315,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  p->field_11C=0;
  }else p->field_3C.z-=lbl_80541764;break;
  case 8:
- for(u32 i=0;i<4;i++){s32 param=p->field_110;u32 kind=i*16|0x1000;Actor_CreateByID(GetActorPool(),'FIRE',p->field_04,&p->field_0C,kind|(param&3),-1,param);}
+ s32 param;for(u32 i=0;i<4;i++){param=p->field_110;u32 kind=i*16|0x1000;Actor_CreateByID(GetActorPool(),'FIRE',p->field_04,&p->field_0C,kind|(param&3),-1,param);}
  SpawnParticleEffect(p->field_04,&p->field_0C,0x95,0,0,0,0,1,lbl_80541744);
  SpawnParticleEffect(p->field_04,&p->field_0C,0x96,0,0,0,0,1,lbl_80541744);
  p->field_11C=0;break;
