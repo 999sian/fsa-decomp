@@ -4981,8 +4981,15 @@ extern "C" void FormatMessageAndMeasure(char* a, s32 b, int c, int d, int e);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 extern "C" f32* getBounds__7J2DPaneFv(void* this_);
 extern "C" f32 lbl_80543498;
+#pragma opt_propagation off
 extern "C" void fn_803CE370(char* p) {
     u32 r;
+    f32* bounds;
+    char* obj;
+    f32 limit;
+    f32 dx;
+    f32 left;
+    f32 x;
     if (*(s32*)(p + 0xb0) > 0) {
         *(s32*)(p + 0xb0) = *(s32*)(p + 0xb0) - 1;
     }
@@ -4999,10 +5006,13 @@ extern "C" void fn_803CE370(char* p) {
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
-        f32* bounds = getBounds__7J2DPaneFv(*(void**)(*(char**)(p + 0x20) + 4));
-        f32 c = lbl_80543498;
-        f32 d = *bounds - *(f32*)(*(char**)(p + 0x20) + 8);
-        if (d < c) {
+        bounds = getBounds__7J2DPaneFv(*(void**)(*(char**)(p + 0x20) + 4));
+        obj = *(char**)(p + 0x20);
+        left = *bounds;
+        x = *(f32*)(obj + 8);
+        dx = left - x;
+        limit = lbl_80543498;
+        if (dx < limit) {
             *(s16*)(*(char**)(p + 0x20) + 0x20) = 0;
             *(s16*)(*(char**)(p + 0x20) + 0x26) = 0;
             p[0x117] = 1;
@@ -5012,7 +5022,7 @@ extern "C" void fn_803CE370(char* p) {
         PlayMenuSound(lbl_8053AF80, 0xb, -1);
     }
 }
-
+#pragma opt_propagation reset
 extern u32 lbl_8053ADB0;
 extern "C" s32 fn_803CE4B0(void) {
     if (lbl_8053ADB0 != 0) {
