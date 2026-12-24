@@ -164,62 +164,64 @@ extern "C" void fn_8013AC54(Mtx mtx) {
     j3dSys.setViewMtx(mtx);
 }
 #pragma opt_propagation reset
-extern "C" void fn_8013AC90(Vec* pos, GXColor* color, s32 a, s32 b, f32 (* __restrict mtx)[4], f32 scale) {
-    Mtx m;
-    Mtx tmp;
+// Draws a flat-shaded debug sphere of the given colour and radius at pos. The game's layer/sublayer
+// depth offset (layer * 0x400 + sublayer * 0x80) is added to y and z; a point in front (z > 0) moves up one layer.
+extern "C" void fn_8013AC90(Vec* pos, GXColor* color, s32 layer, s32 sublayer, f32 (* __restrict viewMtx)[4], f32 radius) {
+    Mtx model;
+    Mtx view;
     Vec translation;
-    f32 off;
-    m[0][0] = scale;
-    m[0][1] = 0.0f;
-    m[0][2] = 0.0f;
-    m[0][3] = 0.0f;
-    m[1][0] = 0.0f;
-    m[1][1] = 0.0f;
-    m[1][2] = scale;
-    m[1][3] = 0.0f;
-    m[2][0] = 0.0f;
-    m[2][1] = scale;
-    m[2][2] = 0.0f;
-    m[2][3] = 0.0f;
-    if (mtx) {
-        if(pos->z > 0.0f && a<1) { a++; b--; }
-        off=(f32)(a*0x400+b*0x80);
-        JMath::gekko_ps_copy12(tmp,mtx);
-        tmp[1][3]+=off;
-        tmp[2][3]+=off;
-        PSMTXConcat(tmp,m,m);
-        translation.x=pos->x;
-        translation.y=pos->y;
-        translation.z=pos->z;
+    f32 depthOffset;
+    model[0][0] = radius;
+    model[0][1] = 0.0f;
+    model[0][2] = 0.0f;
+    model[0][3] = 0.0f;
+    model[1][0] = 0.0f;
+    model[1][1] = 0.0f;
+    model[1][2] = radius;
+    model[1][3] = 0.0f;
+    model[2][0] = 0.0f;
+    model[2][1] = radius;
+    model[2][2] = 0.0f;
+    model[2][3] = 0.0f;
+    if (viewMtx) {
+        if (pos->z > 0.0f && layer < 1) { layer++; sublayer--; }
+        depthOffset = (f32)(layer * 0x400 + sublayer * 0x80);
+        JMath::gekko_ps_copy12(view, viewMtx);
+        view[1][3] += depthOffset;
+        view[2][3] += depthOffset;
+        PSMTXConcat(view, model, model);
+        translation.x = pos->x;
+        translation.y = pos->y;
+        translation.z = pos->z;
     } else {
-        translation.z=pos->z;
-        if(translation.z>0.0f && a<1) { a++; b--; }
-        off=(f32)(a*0x400+b*0x80);
-        translation.x=pos->x;
-        translation.y=pos->y+off;
-        translation.z+=off;
+        translation.z = pos->z;
+        if (translation.z > 0.0f && layer < 1) { layer++; sublayer--; }
+        depthOffset = (f32)(layer * 0x400 + sublayer * 0x80);
+        translation.x = pos->x;
+        translation.y = pos->y + depthOffset;
+        translation.z += depthOffset;
     }
-    m[1][0] *= lbl_8053CDE0;
-    m[1][1] *= lbl_8053CDE0;
-    m[1][2] *= lbl_8053CDE0;
-    m[2][0] *= lbl_8053CDE0;
-    m[2][1] *= lbl_8053CDE0;
-    m[2][2] *= lbl_8053CDE0;
-    m[0][3] += translation.x;
-    m[1][3] += translation.y;
-    m[2][3] += translation.z;
-    fn_8030DFE8(*(void**)((char*)lbl_8053AB10+0x24),0);
-    ((void (*)(void*,Mtx))fn_8030DD20)(*(void**)((char*)lbl_8053AB10+0x24),m);
+    model[1][0] *= lbl_8053CDE0;
+    model[1][1] *= lbl_8053CDE0;
+    model[1][2] *= lbl_8053CDE0;
+    model[2][0] *= lbl_8053CDE0;
+    model[2][1] *= lbl_8053CDE0;
+    model[2][2] *= lbl_8053CDE0;
+    model[0][3] += translation.x;
+    model[1][3] += translation.y;
+    model[2][3] += translation.z;
+    fn_8030DFE8(*(void**)((char*)lbl_8053AB10 + 0x24), 0);
+    ((void (*)(void*, Mtx))fn_8030DD20)(*(void**)((char*)lbl_8053AB10 + 0x24), model);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-    GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, (GXLightID)3, GX_DF_CLAMP, (GXAttnFn)2);
+    GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, (GXLightID)(GX_LIGHT0 | GX_LIGHT1), GX_DF_CLAMP, GX_AF_NONE);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetTevColor(GX_TEVREG0, *color);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
-    GXSetTevColorIn(GX_TEVSTAGE0, (GXTevColorArg)0xf, (GXTevColorArg)2, (GXTevColorArg)10, (GXTevColorArg)0xf);
-    GXSetTevAlphaIn(GX_TEVSTAGE0, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)1);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_C0, GX_CC_RASC, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
