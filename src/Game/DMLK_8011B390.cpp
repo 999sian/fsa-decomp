@@ -105,7 +105,7 @@ extern "C" s32 fn_8011BDE4(u8* this_) {
 #endif
 }
 
-extern "C" void fn_8011BDEC(u8* this_) {
+extern "C" void DmlkActor_UpdateTimeline(u8* this_) {
     s32 v = *(s32*)((u8*)GetDemoState() + 8);
     switch (*(s32*)(this_ + 0x234)) {
     case 2:
