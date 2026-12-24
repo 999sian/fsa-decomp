@@ -3694,7 +3694,7 @@ inline bool padActive7(char* p, s32& linked) {
     if (!ok) {
         return false;
     }
-    if ((getMode7(p, linked) == 4 && linkIdx(p) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
+    if ((getMode7(p, linked) == 4 && (linked = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
         return false;
     }
     return true;
