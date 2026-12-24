@@ -68,12 +68,12 @@ extern "C" void fn_801E4D88(u8* this_) {
     count = fn_801F7818(GetActorPool(), 0x48424D42, *(s32*)(this_ + 4), list, -1);
     for (cleanupIndex = 0, p = this_; cleanupIndex < 16; cleanupIndex++, p += 0x14) {
         if (p[0x30c] == 0) continue;
-        id = *(s32*)(p+0x308);
-        if (id < 0) {
+        i = *(s32*)(p+0x308);
+        if (i < 0) {
             u8* slot=p+0x308;
             fn_801D7874(slot); slot[4]=0; continue;
         }
-        u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
+        u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), i);
         if (e == 0) {
             u8* slot=p+0x308;
             fn_801D7874(slot); slot[4]=0; continue;
