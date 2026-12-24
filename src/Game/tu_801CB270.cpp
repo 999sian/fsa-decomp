@@ -397,7 +397,7 @@ static inline void lerpTo(f32* from, f32 to, f32 t) {
     if (t > lbl_8053EF60) {
         t = lbl_8053EF60;
     }
-    *from += t * (to - *from);
+    *from += (to - *from) * t;
 }
 
 extern "C" int fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) {
