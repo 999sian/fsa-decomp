@@ -114,7 +114,7 @@ extern "C" void fn_802E2998(u8* this_) {
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" s32 fn_8023B8E4(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* pos, s32 n);
 extern "C" s32 fn_80237060(void);
-extern "C" void fn_801F0E34(void* p, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
 extern "C" void fn_80134DE4(u8* game, s32 a, s32 b);
 extern "C" void fn_80238548(s32 player, s32 a, JGeometry::TVec2<f32>* pos, s32 n);
 extern "C" u8 fn_801F2B7C(u8* p, s32 type, s32 a, s32 b);
@@ -213,7 +213,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                     *(s32*)(this_ + 0x298 + i * 4) = 20;
                     *(s32*)(this_ + 0x2a8 + i * 4) = 0;
                     this_[0x2c0 + i] = 0xff;
-                    fn_801F0E34(this_, 0x3003a, 0);
+                    Actor_PlaySound(this_, 0x3003a, 0);
                     fn_80134DE4(lbl_8053AAF8, 1, 0);
                     if (done >= 3) {
                         *(s32*)(this_ + 0x288 + i * 4) = 3;
@@ -224,7 +224,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
                     JGeometry::TVec2<f32> at(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                     fn_80238548(player, 0, &at, 10);
-                    fn_801F0E34(this_, 0x3008b, 0);
+                    Actor_PlaySound(this_, 0x3008b, 0);
                     *(s32*)(this_ + 0x230) = 2;
                     *(s32*)(this_ + 0x2c4) = 0x2d;
                 }
@@ -364,7 +364,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                 fn_8043D67C(lbl_8053AED0, 0x341, 0, 0);
             }
         }
-        fn_801F0E34(this_, 0x30039, 0);
+        Actor_PlaySound(this_, 0x30039, 0);
         *(s32*)(this_ + 0x230) = 1;
         *(s32*)(this_ + 0x234) = 20;
         break;
@@ -410,7 +410,7 @@ extern "C" void fn_802E2C28(u8* this_) {
         break;
     }
     if (*(s32*)(this_ + 0x230) < 4) {
-        fn_801F0E34(this_, 0x30038, 0);
+        Actor_PlaySound(this_, 0x30038, 0);
     }
     *(f32*)(this_ + 0xc) = x;
     *(f32*)(this_ + 0x10) = y;

@@ -157,7 +157,7 @@ extern "C" u8 fn_801F2B7C(char* a, s32 b, s32 c, s32 d);
 extern "C" int fn_801EEC98(char* a, void* h, u16* ang, s32* quad, f32* dist, s32* who, int g, int i);
 extern "C" void fn_80154590(void* box, f32 a, f32 b, f32 c, f32 d);
 extern "C" void* GetPlayerPosition(s32 player);
-extern "C" void fn_801F0E34(char* a, u32 b, u32 c);
+extern "C" void Actor_PlaySound(char* a, u32 b, u32 c);
 extern char* lbl_8053AB10;
 extern s32 lbl_80466838[7];
 extern s32 lbl_804A0D50[];
@@ -375,7 +375,7 @@ extern "C" void fn_80176B88(char* this_) {
                         }
                         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053DBB0, 0x50a, 0, 1, 0, 0, 1);
                         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053DBB0, 0x50b, 0, 1, 0, 0, 1);
-                        fn_801F0E34(this_, 0x40077, 0);
+                        Actor_PlaySound(this_, 0x40077, 0);
                         wizrSetBox(this_, -8.0f, 8.0f);
                         return;
                     }
@@ -524,7 +524,7 @@ extern "C" void fn_80176B88(char* this_) {
                     newId = Actor_CreateByID(GetActorPool(), 'BOIB', *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
                     if (newId >= 0) {
                         char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
-                        fn_801F0E34(this_, 0x30035, 0);
+                        Actor_PlaySound(this_, 0x30035, 0);
                         if (other != 0) {
                             vel.x = lbl_8053DBFC * JMASSin(fn_801F6874(*(s32*)(this_ + 0x98)));
                             vel.y = lbl_8053DBFC * JMASCos(fn_801F6874(*(s32*)(this_ + 0x98)));
@@ -549,14 +549,14 @@ extern "C" void fn_80176B88(char* this_) {
                             *(JGeometry::TVec3<f32>*)(other + 0x3c) = vel;
                             *(s32*)(other + 0x98) = *(s32*)(this_ + 0x98);
                         }
-                        fn_801F0E34(this_, 0x40079, 0);
+                        Actor_PlaySound(this_, 0x40079, 0);
                         *(s32*)(this_ + 0x244) = 0x3c;
                         *(s32*)(this_ + 0x230) = 8;
                     }
                     break;
                 case 1:
                 case 2:
-                    fn_801F0E34(this_, 0x40078, 0);
+                    Actor_PlaySound(this_, 0x40078, 0);
                 case 3:
                     fn_80178F10(&pos.x, (f32*)(this_ + 0xc));
                     pos.z = 24.0f;
@@ -585,7 +585,7 @@ extern "C" void fn_80176B88(char* this_) {
                 }
             }
             if (*(u16*)(this_ + 0x94) != 3 && *(s32*)(this_ + 0x24c) == 4) {
-                fn_801F0E34(this_, 0x40079, 0);
+                Actor_PlaySound(this_, 0x40079, 0);
             }
             if (*(s32*)(this_ + 0x24c) > 4) {
                 if (*(u16*)(this_ + 0x94) == 3) {
@@ -860,7 +860,7 @@ extern "C" void fn_80176B88(char* this_) {
         if (*(s32*)(this_ + 0x108) != 0) {
             s32 nearest;
             s32 p;
-            fn_801F0E34(this_, 0x4007c, 0);
+            Actor_PlaySound(this_, 0x4007c, 0);
             id = *(s32*)(this_ + 0x26c);
             if (id >= 0) {
                 char* other = wizrFindActor(id);
@@ -916,7 +916,7 @@ extern "C" void fn_80176B88(char* this_) {
                 (*(s32*)(this_ + 0x254))++;
                 *(s32*)(this_ + 0x254) &= 0x3f;
                 if (*(s32*)(this_ + 0x254) == 0) {
-                    fn_801F0E34(this_, 0x4007d, 0);
+                    Actor_PlaySound(this_, 0x4007d, 0);
                 }
             }
             *(s32*)(this_ + 0x23c) = 2;

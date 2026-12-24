@@ -9,7 +9,7 @@
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 isRoomSwitchSet(void* manager, s32 kind);
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_801F0E34(void* this_, u32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern const u16 lbl_80465098[];
 extern const u16 lbl_804650A4[];
 extern const f32 lbl_8053CB48;
@@ -204,7 +204,7 @@ extern "C" void fn_80129B0C(RnbwActor* this_) {
                     rnbwUpdateSpawn(actor, lbl_804650A4);
                 }
                 if (isRoomSwitchSet(fn_802D6A9C(), this_->mAppearedSwitch) == 0) {
-                    fn_801F0E34(this_, RNBW_SOUND_APPEAR, 0);
+                    Actor_PlaySound(this_, RNBW_SOUND_APPEAR, 0);
                     this_->mSoundTimer = 0;
                 }
                 break;
@@ -226,7 +226,7 @@ extern "C" void fn_80129B0C(RnbwActor* this_) {
         if (this_->mSoundTimer >= 0) {
             this_->mSoundTimer++;
             if (this_->mSoundTimer >= RNBW_APPEAR_SOUND_FRAMES) {
-                fn_801F0E34(this_, RNBW_SOUND_APPEAR_END, 0);
+                Actor_PlaySound(this_, RNBW_SOUND_APPEAR_END, 0);
                 this_->mSoundTimer = -1;
             }
         }
@@ -259,7 +259,7 @@ extern "C" void fn_8012A008(void* this_) {
                 rnbwSpawn(actor, lbl_804650A4);
             }
             if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((char*)this_ + 0x230)) == 0) {
-                fn_801F0E34(this_, 0x5004d, 0);
+                Actor_PlaySound(this_, 0x5004d, 0);
                 *(s32*)((char*)this_ + 0x234) = 0;
             }
             break;

@@ -16,7 +16,7 @@ private:
     unsigned char pad[0x5c];
 };
 
-extern "C" void fn_801F0E34(void* this_, u32 code, u32 z);
+extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 
 extern const f32 lbl_805411A8;
@@ -73,7 +73,7 @@ static inline void PrtcNotifyCheck(char* p) {
     }
 }
 
-extern "C" void fn_801F0E34(void* this_, u32 code, u32 z);
+extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 
 // ---- Prtc_EmptyHook.cpp ----
@@ -89,7 +89,7 @@ void Prtc_EmptyHook(void) {}
 extern "C" void fn_802E0AB8(void* actor) {
     PrtcActor* effect = (PrtcActor*)actor;
     if (effect->effectType <= 1) {
-        fn_801F0E34(actor, 0x30033, 0);
+        Actor_PlaySound(actor, 0x30033, 0);
     }
     switch (effect->state) {
     case PRTC_WAIT:

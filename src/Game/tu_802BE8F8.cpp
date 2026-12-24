@@ -39,7 +39,7 @@ extern "C" float lbl_80540C20;
 extern "C" s32 fn_8023AB94(const f32* box, u32 owner, f32* pos);
 extern "C" s32 fn_801F2718(void* this_, u32 code);
 extern "C" u32 fn_80226998(void* p, s32 layer);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 #pragma opt_propagation off
 extern "C" void fn_802BE9E0(char* p) {
     JGeometry::TVec2<f32> pos;
@@ -67,7 +67,7 @@ extern "C" void fn_802BE9E0(char* p) {
             *(void**)(p + 0x234) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0xbd, 0, 0, 0, 0, 1, 1.0f);
             *(void**)(p + 0x238) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x54a, 0, 0, 0, 0, 1, 1.0f);
             ((Actor*)p)->v10(0xff, 1);
-            fn_801F0E34(p, 0x30005, 0);
+            Actor_PlaySound(p, 0x30005, 0);
             *(s32*)(p + 0xb0) = 0xc;
             char* o = *(char**)(p + 0x23c);
             if (o != 0) {

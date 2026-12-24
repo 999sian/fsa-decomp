@@ -153,7 +153,7 @@ extern "C" char* lbl_8053AB10;
 extern "C" void* lbl_8053AC98;
 extern "C" u8 fn_801F2B20(void*, s32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8 fn_8030C2A8(void*, void*);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
@@ -209,7 +209,7 @@ extern "C" void fn_80170450(char* self)
         *(s32*)(self + 0x26c) = Actor_CreateByID(GetActorPool(), 0x534c5233, *(s32*)(self + 0x4), self + 0xc, 5, -1, -1);
     }
     if (*(u32*)(self + 0xb0) == 0) {
-        fn_801F0E34(self, 0x40087, 0);
+        Actor_PlaySound(self, 0x40087, 0);
         *(u32*)(self + 0xb0) = 0xa002204;
     }
     fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), self + 0xc);
@@ -233,7 +233,7 @@ extern "C" void fn_80170450(char* self)
         *(s32*)(self + 0x24c) += *(s32*)(self + 0x250);
         if ((*(s32*)(self + 0x24c) & 0xf000) == 0) {
             if (*(s32*)(self + 0x254) == 0) {
-                fn_801F0E34(self, 0x50044, 0);
+                Actor_PlaySound(self, 0x50044, 0);
                 *(s32*)(self + 0x254) = 1;
             }
         } else {
@@ -271,7 +271,7 @@ extern "C" void fn_80170450(char* self)
     }
     if (*(s32*)(self + 0x108) > 0) {
         if (*(s32*)(self + 0x240) == 1) {
-            fn_801F0E34(self, 0x40087, 0);
+            Actor_PlaySound(self, 0x40087, 0);
         }
         for (s32 i = 0; i < 4; i++) {
             idx = fn_801F285C(self, 0, 0, 1, i);
@@ -285,7 +285,7 @@ extern "C" void fn_80170450(char* self)
                 if (fn_80237948(idx, c)) {
                     SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 1.0f, 0x117, 0, 1, 0, 0, 1);
                     SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 1.0f, 0x118, 0, 1, 0, 0, 1);
-                    fn_801F0E34(self, 0x400d1, 0);
+                    Actor_PlaySound(self, 0x400d1, 0);
                 }
             }
         }
@@ -421,7 +421,7 @@ extern "C" void fn_80170450(char* self)
         switch (*(s32*)(self + 0x25c)) {
         case 0:
             if (*(s32*)(self + 0x23c) == 0) {
-                fn_801F0E34(self, 0x40087, 0);
+                Actor_PlaySound(self, 0x40087, 0);
                 *(s32*)(self + 0x23c) = 90;
                 *(s32*)(self + 0x250) = 0xdac;
                 *(f32*)(self + 0x298) = 0.0f;
@@ -491,7 +491,7 @@ extern "C" void fn_80170450(char* self)
                     *(f32*)(self + 0x290) = 0.0f;
                     *(s32*)(self + 0x260) = 1;
                     *(s32*)(self + 0x25c) = *(s32*)(self + 0x25c) + 1;
-                    fn_801F0E34(self, 0x40087, 0);
+                    Actor_PlaySound(self, 0x40087, 0);
                 }
             }
             break;

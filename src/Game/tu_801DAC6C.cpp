@@ -9,7 +9,7 @@ extern "C" {
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void fn_801D8400(void* target);
-extern "C" void fn_801F0E34(void* target, s32 soundId, s32 flag);
+extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
 
 struct LinkMgr {
     /* 0x00 */ s32 mId0;
@@ -81,7 +81,7 @@ extern "C" void fn_801DADD0(void* record) {
         void* base = GetActorPool();
         void* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
-            fn_801F0E34(found, 0x40005, 0);
+            Actor_PlaySound(found, 0x40005, 0);
         }
     }
 }

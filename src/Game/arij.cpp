@@ -184,7 +184,7 @@ extern "C" void fn_80213AAC(char* p) {
 }
 
 extern "C" u8 fn_801D217C(void* obj);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801CE4BC(void* this_);
 
 inline void arijSetBox(char* p, f32 a, f32 b, f32 c, f32 d) {
@@ -201,7 +201,7 @@ inline void arijSetBoxS(char* p, f32 sx, f32 sy) {
 #pragma opt_propagation off
 extern "C" void fn_802132FC(char* p) {
     if (AS32(0x248) == 4 && AS32(0x278) == 1 && fn_801D217C(p + 0x270)) {
-        fn_801F0E34(p, 0x50035, 0);
+        Actor_PlaySound(p, 0x50035, 0);
     }
     fn_801CE4BC(p);
     switch (AS32(0x248)) {
@@ -421,7 +421,7 @@ extern "C" void fn_80213470(char* p) {
         if (AS32(0x230) & 0x4000) {
             fn_80213774(p, 6);
         } else if (AS32(0x24c) >= AS32(0x250) && fn_801D217C(p + 0x270)) {
-            fn_801F0E34(p, 0x50035, 0);
+            Actor_PlaySound(p, 0x50035, 0);
             fn_80213774(p, 5);
         }
         break;
@@ -431,7 +431,7 @@ extern "C" void fn_80213470(char* p) {
         } else if (AS32(0x24c) > 1) {
             if (((J3DFrameCtrl*)(p + 0x294))->checkPass(AS32(0x27c) - 2) &&
                 fn_801CECF4(p, 0x41525348, lbl_8053FB64, lbl_8053FB68)) {
-                fn_801F0E34(p, 0x50031, 0);
+                Actor_PlaySound(p, 0x50031, 0);
             }
             if (fn_801D21F0(p + 0x270)) {
                 fn_80213774(p, 6);
@@ -447,7 +447,7 @@ extern "C" void fn_80213470(char* p) {
             }
         } else if (AS32(0x24c) == 0x10) {
             arijSpawnDust(p);
-            fn_801F0E34(p, 0x50034, 0);
+            Actor_PlaySound(p, 0x50034, 0);
         }
         break;
     }
@@ -475,7 +475,7 @@ extern "C" void fn_80213774(char* p, s32 state) {
         arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
         fn_801D22DC(p + 0x270, 0, 0, 0);
         arijSpawnDust(p);
-        fn_801F0E34(p, 0x50033, 0);
+        Actor_PlaySound(p, 0x50033, 0);
         break;
     case 4: {
         {
@@ -500,7 +500,7 @@ extern "C" void fn_80213774(char* p, s32 state) {
         }
         AS32(0x250) = fn_801CD664(0x3d) + 0x1e;
         fn_801D22A0(p + 0x270, 1, 2);
-        fn_801F0E34(p, 0x50035, 0);
+        Actor_PlaySound(p, 0x50035, 0);
         break;
     }
     case 5: {

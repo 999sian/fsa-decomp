@@ -221,7 +221,7 @@ extern "C" void* GetActorPool();
 extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,u32,f32,s32,s32,s32,s32,s32);
 extern "C" void UpdateEmitterPosition(void*,void*,s32,s32,s32);
-extern "C" void fn_801F0E34(void*,u32,s32);
+extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" u8 fn_801F2B7C(void*,u32,u32,s32);
 extern "C" u8 fn_801F2A10(void*,u32,s32,s32,s32);
 extern "C" s16 fn_801F6874(s32);
@@ -251,7 +251,7 @@ extern "C" void fn_80165730(char* p) {
    if(index>=0) {
      (*(f32*)(p+0x3c))=(*(f32*)(p+0x40))=(*(f32*)(p+0x44))=lbl_8053D7C8;
      (*(void**)(p+0x278))=SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,0xbd,lbl_8053D7C0,0,1,0,0,1);
-     (*(s32*)(p+0x26c))=2; (*(s32*)(p+0x108))=0; (*(s32*)(p+0x258))=0; (*(s32*)(p+0x244))=20; fn_801F0E34(p,0x30005,0); (*(s32*)(p+0x230))=4;
+     (*(s32*)(p+0x26c))=2; (*(s32*)(p+0x108))=0; (*(s32*)(p+0x258))=0; (*(s32*)(p+0x244))=20; Actor_PlaySound(p,0x30005,0); (*(s32*)(p+0x230))=4;
    }
  }
  ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x3c));
@@ -279,7 +279,7 @@ extern "C" void fn_80165730(char* p) {
        else (*(f32*)(p+0x3c))=lbl_8053D7DC;
      }
      (*(f32*)(p+0x3c))*=lbl_8053D7E0; (*(f32*)(p+0x40))*=lbl_8053D7E0; (*(f32*)(p+0x44))=lbl_8053D7D8;
-     fn_801F0E34(p,0x400d1,0); (*(s32*)(p+0x248))=100;
+     Actor_PlaySound(p,0x400d1,0); (*(s32*)(p+0x248))=100;
      switch((*(s32*)(p+0x98))) {case 0:(*(s32*)(p+0x258))=3;break;case 1:(*(s32*)(p+0x258))=1;break;case 2:(*(s32*)(p+0x258))=0;break;case 3:(*(s32*)(p+0x258))=2;break;}
      (*(s32*)(p+0x26c))=2;(*(s32*)(p+0x108))=0;
      SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,0x117,lbl_8053D7C0,0,1,0,0,1);
@@ -322,7 +322,7 @@ extern "C" void fn_80165730(char* p) {
        if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;}
        (*(f32*)(p+0x44))=(*(f32*)(p+0x40))=(*(f32*)(p+0x3c))=lbl_8053D7C8; (*(s32*)(p+0x258))=0;(*(s32*)(p+0x244))=0;(*(s32*)(p+0x230))=2;
      } else {
-       if((*(s32*)(p+0x258))!=(*(s32*)(p+0x270))){(*(s32*)(p+0x258))=(*(s32*)(p+0x270));fn_801F0E34(p,0x3001d,0);}
+       if((*(s32*)(p+0x258))!=(*(s32*)(p+0x270))){(*(s32*)(p+0x258))=(*(s32*)(p+0x270));Actor_PlaySound(p,0x3001d,0);}
        if((*(s32*)(p+0x4))<8) fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xc);
      }
    }
@@ -337,7 +337,7 @@ extern "C" void fn_80165730(char* p) {
    break;
  }
  case 2:
-   fn_801F0E34(p,0x30000,0); (*(s32*)(p+0x230))=3;
+   Actor_PlaySound(p,0x30000,0); (*(s32*)(p+0x230))=3;
  case 3:
    if((*(s32*)(p+0x4))<8) fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xc);
    if((*(s32*)(p+0x244))==0) {(*(s32*)(p+0x244))=1;(*(s32*)(p+0x258))++;if((*(s32*)(p+0x258))==6)(*(s32*)(p+0x244))=30;else if((*(s32*)(p+0x258))>=7)(*(u8*)(p+0x11c))=0;}

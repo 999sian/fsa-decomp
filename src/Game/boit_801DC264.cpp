@@ -65,7 +65,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D79E8(void* mgr, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern void* lbl_8053AAF8;
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void fn_801DAD88(void* mgr);
 extern "C" void fn_801DAF3C(void* mgr, void* p);
 extern "C" void detach__5ActorFv(void* this_);
@@ -88,7 +88,7 @@ extern "C" void fn_801DC7D0(u8* this_) {
         fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 0x4), 0, lbl_8053F360, lbl_8053F364);
         fn_80134DE4(lbl_8053AAF8, 1, 0);
         if (*(s32*)(this_ + 0x24c) >= 60) {
-            fn_801F0E34(this_, 0x40055, 0);
+            Actor_PlaySound(this_, 0x40055, 0);
             *(u16*)((u8*)fn_801DAC6C() + 0x84) &= ~1;
             fn_801DAD88(fn_801DAC6C());
             *(s32*)(this_ + 0x24c) = 0;
@@ -337,7 +337,7 @@ extern "C" bool fn_801DC3C4(u8* this_) {
             *(f32*)(this_ + 0x44) = lbl_8053F344;
             *(f32*)(this_ + 0x14) = lbl_8053F344;
             fn_801D22DC(this_ + 0x270, 1, 0, false);
-            fn_801F0E34(this_, 0x40054, 0);
+            Actor_PlaySound(this_, 0x40054, 0);
             fn_801DADD0(fn_801DAC6C());
         }
     }

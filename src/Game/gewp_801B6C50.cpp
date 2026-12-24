@@ -74,7 +74,7 @@ extern "C" GewpEffMgr* GetParticleSystem(void);
 extern "C" s32 fn_8037EFB4(s32 p);
 extern "C" void fn_80237524(s32 a, s32 b);
 extern "C" void fn_80384C58(s32 a, void* b);
-extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(void* p, s32 a, s32 b);
 extern "C" void fn_802D6AAC(void* p, s32 a);
@@ -225,7 +225,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
         break;
     case 4:
         GEWP_ROOT->request(fn_8022EA0C(0));
-        fn_801F0E34(p, 0x3008e, 0);
+        Actor_PlaySound(p, 0x3008e, 0);
         if (p->timers[1] == 0) {
             fn_802D9FF4(fn_802D6A9C(), p->x250, p->x254);
             fn_80119468(getInstance__10ScreenFadeFv(), 0, 1);

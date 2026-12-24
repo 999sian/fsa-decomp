@@ -63,7 +63,7 @@ extern "C" s32 fn_8023BA68(void* box, s32 room, void* pos, s32 a);
 extern "C" s32 fn_801F8108(void* actor, u32 type, s32 handle, f32 radius);
 extern "C" void fn_802D78B4(void* mgr, s32 bit, u8 set);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0E34(void* actor, u32 a, s32 b);
+extern "C" void Actor_PlaySound(void* actor, u32 a, s32 b);
 extern const f32 lbl_80542F20;
 extern const f32 lbl_80542F24;
 extern "C" void __dt__5ActorFv(void* p, int how);
@@ -119,7 +119,7 @@ extern "C" void fn_803759C4(u8* arrowSwitch) {
                         ((Actor*)arrowSwitch)->v10(0xff, 1);
                         fn_802A3948(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0x35);
                         SpawnParticleEffect(*(s32*)(arrowSwitch + 4), arrowSwitch + 0xc, lbl_80542F20, 0x181, 0, 0, 0, 0, 1);
-                        fn_801F0E34(arrowSwitch, 0x3008f, 0);
+                        Actor_PlaySound(arrowSwitch, 0x3008f, 0);
                         *(s32*)(arrowSwitch + 0x234) = 2;
                     } else {
                         if (*(s32*)(arrowSwitch + 0x23c) == 2) {
@@ -135,7 +135,7 @@ extern "C" void fn_803759C4(u8* arrowSwitch) {
                             ((Actor*)arrowSwitch)->v10(0xff, 1);
                             fn_802A3948(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0x35);
                             SpawnParticleEffect(*(s32*)(arrowSwitch + 4), arrowSwitch + 0xc, lbl_80542F20, 0x181, 0, 0, 0, 0, 1);
-                            fn_801F0E34(arrowSwitch, 0x3008f, 0);
+                            Actor_PlaySound(arrowSwitch, 0x3008f, 0);
                         }
                     }
                 }

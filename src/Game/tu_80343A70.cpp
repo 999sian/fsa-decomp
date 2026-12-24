@@ -95,7 +95,7 @@ extern "C" void fn_801F37AC(void*,u32,void*,s32,s32,s32);
 extern "C" s32 fn_801F82CC(void*,void*,u8,f32);
 extern "C" s32 fn_801F285C(void*,s32,s32,s32,s32);
 extern "C" void* GetPlayerPosition(s32);
-extern "C" s32 fn_801F0E34(void*,u32,s32);
+extern "C" s32 Actor_PlaySound(void*,u32,s32);
 extern "C" void fn_801F71A4(f32*,f32,f32,f32);
 extern "C" void fn_801F714C(u16*,u16,s32,s32);
 extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
@@ -153,11 +153,11 @@ extern "C" void fn_80343D90(char* p) {
             }
         } else {
             V7(p,0x2a4)=V7(p,0xc);
-            if(I7(p,0x108)<=0) {fn_801F0E34(p,0x4007e,0);return;}
+            if(I7(p,0x108)<=0) {Actor_PlaySound(p,0x4007e,0);return;}
         }
     }
     {
-        fn_801F0E34(p,0x4007e,0);
+        Actor_PlaySound(p,0x4007e,0);
         fn_801F71A4(&F7(p,0x2f8),F7(p,0x34c),lbl_80542354,lbl_80542368);
         fn_801F71A4(&F7(p,0x2fc),F7(p,0x350),lbl_80542354,lbl_80542368);
         V7(p,0x2a4)+=V7(p,0x2f8);
@@ -439,7 +439,6 @@ extern "C" const f32 lbl_80542394;
 extern "C" const f32 lbl_80542398;
 extern "C" void fn_803450AC(char* this_) {
     s32 n;
-    s32 zero;
     char* a;
     char* b;
     char* c;
@@ -449,16 +448,15 @@ extern "C" void fn_803450AC(char* this_) {
     a = this_;
     b = this_;
     c = this_;
-    zero = 0;
     for (n = 7; n != 0; n--) {
         F7(a, 0x2a4) = F7(a, 0x2a8) = F7(a, 0x2ac) = lbl_80542350;
         F7(a, 0x2f8) = F7(a, 0x2fc) = F7(a, 0x300) = lbl_80542350;
         F7(a, 0x34c) = F7(a, 0x350) = F7(a, 0x354) = lbl_80542350;
         a += 0xc;
         F7(b, 0x278) = lbl_80542364 + lbl_8053AAF8->rnd.get_ufloat_1();
-        I7(b, 0x254) = zero;
+        I7(b, 0x254) = 0;
         b += 4;
-        H7(c, 0x294) = zero;
+        H7(c, 0x294) = 0;
         c += 2;
     }
     F7(this_, 0x278) = lbl_8054238C + lbl_80542390 * lbl_8053AAF8->rnd.get_ufloat_1();

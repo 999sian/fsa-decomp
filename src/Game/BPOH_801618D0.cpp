@@ -249,7 +249,7 @@ struct BPOHVt {
     void (*fn28)(void*, s32, float, float);
 };
 
-extern "C" void fn_801F0E34(void*, u32, u32);
+extern "C" void Actor_PlaySound(void*, u32, u32);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void*, void*, s32, s32);
 extern "C" void fn_801EE434(void*);
@@ -400,7 +400,7 @@ extern "C" void fn_801618D0(char* this_, f32* pos, u8* ent) {
 }
 
 extern "C" void fn_80161F20(char* this_) {
-    fn_801F0E34(this_, 0x40015, 0);
+    Actor_PlaySound(this_, 0x40015, 0);
     ((BPOHV*)this_)->setAnim(7, lbl_8053D6C0, lbl_8053D6D0);
     s32 p = *(s32*)(this_ + 0x270);
     if (p != 0) {
@@ -572,7 +572,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 if (dolsqrtfull(dx * dx + dy * dy) < lbl_8053D720 && this_->mColorIdx != 3) {
                     this_->mColorIdx = 3;
                     this_->mTimers[0] = 10;
-                    fn_801F0E34(this_, 0x4001f, 0);
+                    Actor_PlaySound(this_, 0x4001f, 0);
                 }
             }
         }
@@ -591,7 +591,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 if (this_->mLife > 0) {
                     this_->mScale = lbl_8053D728 * (lbl_8053D704 * (f32)this_->mLife);
                     this_->mScaleTarget = lbl_8053D704 * (f32)this_->mLife;
-                    fn_801F0E34(this_, 0x40014, 0);
+                    Actor_PlaySound(this_, 0x40014, 0);
                     this_->mTimers[2] = 50;
                     this_->mColorIdx = 6;
                     this_->mTimers[0] = 10;
@@ -737,7 +737,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     }
     case 4:
         if (this_->mColorIdx == 3) {
-            fn_801F0E34(this_, 0x40020, 0);
+            Actor_PlaySound(this_, 0x40020, 0);
         }
         if (fn_80138A30(lbl_8053AAF8) > 1 && this_->mColorIdx == 3 &&
             !isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
@@ -755,7 +755,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 if (this_->mCount248 > 60) {
                     this_->mColorIdx = 4;
                     this_->mTimers[0] = 10;
-                    fn_801F0E34(this_, 0x40022, 0);
+                    Actor_PlaySound(this_, 0x40022, 0);
                     this_->mScaleStep = lbl_8053D744;
                     this_->mSpeed = lbl_8053D6C0;
                     this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
@@ -792,7 +792,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             if (this_->mRoom < 8) {
                 fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), &this_->mPos, lbl_8053D6C4, lbl_8053D6C4, 2, 0);
             }
-            fn_801F0E34(this_, 0x40021, 0);
+            Actor_PlaySound(this_, 0x40021, 0);
             u32 param = 0;
             for (int i = 0; i < 6; i++, param += (0x10000 / 6) << 8) {
                 v.x = this_->mPos.x;
@@ -864,7 +864,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             UpdateEmitterPosition(this_->mEmitter, &this_->mHome, 1, 1, 1);
             JPAGetXYZRotateMtx__FsssPA4_f(0, this_->mAngle, -0x8000, this_->mEmitter + 0x68);
         }
-        fn_801F0E34(this_, 0x30011, 0);
+        Actor_PlaySound(this_, 0x30011, 0);
         if (this_->mField94 == 1) {
             char* emitter = this_->mEmitter;
             if (emitter != 0) {
@@ -888,7 +888,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             if (this_->mPos.z <= 0.0f) {
                 this_->mPos.z = 0.0f;
                 this_->mVel.z = lbl_8053D760;
-                fn_801F0E34(this_, 0x50086, 0);
+                Actor_PlaySound(this_, 0x50086, 0);
                 if (bpohRand() < 0.5f) {
                     this_->mVelTargetX = 0.5f;
                 } else {

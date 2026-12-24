@@ -107,7 +107,7 @@ extern "C" s32 fn_80238A68(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void fn_8023DFF4(s32, void*);
 extern "C" void fn_80239914(void*, s32, s32);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" u8 fn_8023077C();
 extern "C" void fn_80230498(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
 // Updates platform height, player contact, and the effects triggered at the top.
@@ -141,7 +141,7 @@ extern "C" void fn_80374074(Actor* actor) {
                 platform->riseHeight = 40.0f;
                 if (platform->reachedTop == 0) {
                     platform->holdAtTop = 1;
-                    fn_801F0E34(actor, 0x3004b, 0);
+                    Actor_PlaySound(actor, 0x3004b, 0);
                     actor->mPos.y = actor->field_24.y + platform->riseHeight;
                     platform->reachedTop = 1;
                     if (fn_8023077C()) {
@@ -162,7 +162,7 @@ extern "C" void fn_80374074(Actor* actor) {
             }
             if (stepHeight < 2.0f) {
                 platform->riseHeight += 0.03f;
-                if (stepHeight >= 1.97f) fn_801F0E34(actor, 0x5007a, 0);
+                if (stepHeight >= 1.97f) Actor_PlaySound(actor, 0x5007a, 0);
             } else platform->riseHeight += 0.5f;
         }
     } else {
@@ -171,7 +171,7 @@ extern "C" void fn_80374074(Actor* actor) {
         } else {
             platform->riseHeight -= 1.25f;
             if (platform->riseHeight < 0.0f) platform->riseHeight = 0.0f;
-            else fn_801F0E34(actor, 0x5007b, 0);
+            else Actor_PlaySound(actor, 0x5007b, 0);
         }
     }
     f32 delta = platform->riseHeight - previousHeight;

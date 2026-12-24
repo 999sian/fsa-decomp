@@ -49,7 +49,7 @@ extern "C" void fn_80239914(Box* box, u32 room, u32 id);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_8023BB50(Box* box, u32 room, Vec2* pos, s32 a);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void fn_802379E4(s32 player, void* pos);
 extern "C" void fn_80239638(u32 id);
 
@@ -93,7 +93,7 @@ extern "C" void fn_803288A0(u8* this_) {
         if (hit > 0 || player >= 0 || *(s32*)(this_ + 0x9c) >= 0 ||
             fn_8023BB50(&a, *(u32*)(this_ + 4), &pos, 1) >= 0) {
             if (*(s32*)(this_ + 0x230) == 0) {
-                fn_801F0E34(this_, 0x50080, 0);
+                Actor_PlaySound(this_, 0x50080, 0);
             }
             if (player >= 0) {
                 fn_802379E4(player, this_ + 0xc);

@@ -163,7 +163,7 @@ extern "C" void fn_801F2B7C(u8* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F3D94(void*,u8);
 extern "C" u8 fn_801F305C(void*);
 extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
-extern "C" void fn_801F0E34(void*,s32,s32);
+extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F8544(void*,u32,s32,void*,u32);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
@@ -322,7 +322,7 @@ case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32
                 if((*(u32*)(p+0x90))==0) (*(s32*)(p+0x23c))=20;
                 pos.x=(*(f32*)(p+0xc)); pos.y=(*(f32*)(p+0x10)); pos.z=(*(f32*)(p+0x14));
                 pos.x+=lbl_8049F1A0[(*(s32*)(p+0x98))*2]; pos.y+=lbl_8049F1A0[(*(s32*)(p+0x98))*2+1];
-                fn_801F0E34(p,0x4000a,0);
+                Actor_PlaySound(p,0x4000a,0);
                 s32 id;
                 switch((s32)(lbl_8053CE54*lbl_8053AAF8->rnd.get_ufloat_1())) {
                 case 0:id=fn_801F8544(GetActorPool(),0x52555059,(*(s32*)(p+0x4)),&pos,0x20002);break;

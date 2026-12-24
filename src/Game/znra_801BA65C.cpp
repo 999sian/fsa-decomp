@@ -186,7 +186,7 @@ extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" u8 fn_801D217C(void* anim);
 extern "C" u8 fn_801D21F0(void* anim);
 extern "C" u8 fn_801CECF4(void* this_, u32 id, f32 a, f32 b);
-extern "C" void fn_801F0E34(void* actor, u32 msg, s32 arg);
+extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void fn_801BACE8(ZNRA* this_, s32 state);
 
 static inline void znraSetBox(u8* p, f32 lo, f32 hi) {
@@ -214,7 +214,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
         }
         break;
     case 1:
-        fn_801F0E34(zora, 0x4006f, 0);
+        Actor_PlaySound(zora, 0x4006f, 0);
         if (*(u32*)(actorBytes + 0x1a0) == 'LTZR') {
             znraSetBox(actorBytes, -8.4f, 8.4f);
         }
@@ -243,7 +243,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
             if (*(u32*)(actorBytes + 0x1a0) == 'ZORA' &&
                 ((J3DFrameCtrl*)(zora->m270 + 0x24))->checkPass(*(s32*)(actorBytes + 0x27c) - 2) &&
                 fn_801CECF4(zora, 'ZOSH', 1.5f, 300.0f)) {
-                fn_801F0E34(zora, 0x50030, 0);
+                Actor_PlaySound(zora, 0x50030, 0);
             }
             if (fn_801D21F0(zora->m270)) {
                 fn_801BACE8(zora, 5);
@@ -350,7 +350,7 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
         *(void**)(actorBytes + 0x2a8) = 0;
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
-        fn_801F0E34(zora, 0x40050, 0);
+        Actor_PlaySound(zora, 0x40050, 0);
         break;
     case 3:
         znraSetBox(actorBytes, -12.0f, 12.0f);
@@ -370,7 +370,7 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
         fn_801D22DC(zora->m270, 4, 0, 0);
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
-        fn_801F0E34(zora, 0x50032, 0);
+        Actor_PlaySound(zora, 0x50032, 0);
         break;
     }
     zora->m24C = 0;

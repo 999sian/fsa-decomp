@@ -51,7 +51,7 @@ extern "C" void fn_80226CA8(s32 idx, u32 room, Pnp2Vec* out);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(f32 scale, u32 owner, Pnp2Vec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7584(void* rec, u32 id, s32 flag);
 
@@ -75,7 +75,7 @@ extern "C" void fn_802E79B0(Pnp2Actor* this_) {
                     }
                 }
                 if (this_->mPlaySfxFlag != 0) {
-                    fn_801F0E34(this_, 0x30003, 0);
+                    Actor_PlaySound(this_, 0x30003, 0);
                 }
             }
         }

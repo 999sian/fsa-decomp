@@ -19,7 +19,7 @@ extern "C" u8 fn_8023EA28(s32 idx);
 extern "C" u8 fn_8023B0F4(s32 idx, f32* rect, s32 room, f32 f, s32 zero);
 extern "C" s32 fn_80138A30(void* mgr);
 extern "C" s32 fn_8022CAF8(s32 idx);
-extern "C" void fn_801F0E34(Actor* self, s32 soundId, s32 flag);
+extern "C" void Actor_PlaySound(Actor* self, s32 soundId, s32 flag);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_80230498(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8022FFC4(s32 idx, Vec* v);
@@ -263,7 +263,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
         case 2:
         case 3:
             if (floorSwitch->mPrevAnimFrame == 0) {
-                fn_801F0E34(floorSwitch, 0x5006E, 0);
+                Actor_PlaySound(floorSwitch, 0x5006E, 0);
             }
             floorSwitch->mAnimFrame = 1;
             floorSwitch->mSubTimer = 0;
@@ -271,7 +271,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
         case 4:
             if (floorSwitch->mTimer != playersOnSwitch) {
                 if (floorSwitch->mPrevAnimFrame == 0) {
-                    fn_801F0E34(floorSwitch, 0x5006E, 0);
+                    Actor_PlaySound(floorSwitch, 0x5006E, 0);
                 }
                 floorSwitch->mAnimFrame = 1;
                 floorSwitch->mSubTimer = 5;
@@ -326,7 +326,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
                 holdPosition = *(JGeometry::TVec3<f32>*)GetPlayerPosition(playerIndex);
                 fn_80230498(playerIndex, &holdPosition, 0xe8, 0xff, -0x80, -0x80, 1);
             }
-            fn_801F0E34(floorSwitch, 0x30009, 0);
+            Actor_PlaySound(floorSwitch, 0x30009, 0);
             floorSwitch->mAnimFrame = 2;
             floorSwitch->mUnused248 = 0;
             floorSwitch->mSubTimer = 0x1e;

@@ -102,7 +102,7 @@ extern "C" s32 fn_801CD664(s32);
 extern "C" unsigned int getMapCellType(void*,unsigned int);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
-extern "C" void fn_801F0E34(void*,s32,s32);
+extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" s32 fn_80226AE0(void*,s32);
 extern "C" void fn_802F9908(void*,s32,s32);
 extern "C" void fn_80226CA8(s32,s32,void*);
@@ -171,24 +171,24 @@ extern "C" void fn_802D152C(char* p) {
         }
         if((u16)getMapCellType(p+0xc,S32(p,4))==13 || (u16)getMapCellType(p+0xc,S32(p,4))==57) {
             SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0x3d0,0,1,0,0,1);
-            fn_801F0E34(p,0x30022,0);
+            Actor_PlaySound(p,0x30022,0);
         } else if((u16)getMapCellType(p+0xc,S32(p,4))==14) {
             if(fn_802DE9A0()) {
                 SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0x2a9,-1,1,0,0,1);
                 SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0x2aa,0,0,0,0,1);
-                fn_801F0E34(p,0x5005f,0);
+                Actor_PlaySound(p,0x5005f,0);
             } else if(fn_802DEB58()) {
                 SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0x45e,-1,1,0,0,1);
                 SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0x45f,0,0,0,0,1);
-                fn_801F0E34(p,0x5003f,0);
+                Actor_PlaySound(p,0x5003f,0);
             }
         } else {
             SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0xab,1,0,0,0,1);
             SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0xac,1,0,0,0,1);
-            fn_801F0E34(p,0x3000b,0);
+            Actor_PlaySound(p,0x3000b,0);
         }
     } else if(S32(p,0x234)==1) {
-        fn_801F0E34(p,0x3000b,0);
+        Actor_PlaySound(p,0x3000b,0);
         roomB=S32(p,4);
         if(roomB>=8) {
             Actor_CreateByID(GetActorPool(),0x4b4d5249,roomB,&pos,0,-1,-1);
@@ -237,7 +237,7 @@ extern "C" void fn_802D152C(char* p) {
             SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0x4f0,0,0,0,0,1);
             SpawnParticleEffect(S32(p,4),p+0xc,lbl_80540ECC,0x4f1,0,0,0,0,1);
         }
-        fn_801F0E34(p,0x3000b,0);
+        Actor_PlaySound(p,0x3000b,0);
     }
     *(u8*)(p+0x11c)=0;
 }

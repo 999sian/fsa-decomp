@@ -154,7 +154,7 @@ extern "C" void fn_80107458(CNON* this_) {
 struct CNON_Box {
     f32 x0, y0, x1, y1;
 };
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801F0D20(void* this_, s32 id);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_8023B0F4(s32, CNON_Box*, s32, s32, f32);
@@ -358,7 +358,7 @@ extern "C" void fn_80107660(CNON* this_) {
         }
         if (!this_->m269) {
             SpawnParticleEffect(this_->m04, &this_->mPos, 0x503, 0, 0, 0, 0, 1, lbl_8053C2F4);
-            fn_801F0E34(this_, 0x30003, 0);
+            Actor_PlaySound(this_, 0x30003, 0);
             fn_801F0D20(this_, 0x42);
         }
         this_->m269 = 1;

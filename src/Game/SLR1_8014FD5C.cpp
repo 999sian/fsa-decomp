@@ -205,7 +205,7 @@ extern "C" f32 fn_80154744();
 extern "C" u8 fn_80154718(const Vec*);
 extern "C" s32 fn_801F3D94(Actor*, u8);
 extern "C" u32 fn_801545E0(const Actor*);
-extern "C" void fn_801F0E34(Actor*, u32, u32);
+extern "C" void Actor_PlaySound(Actor*, u32, u32);
 extern "C" u8 fn_801545C0(Actor*, f32*, u32);
 extern "C" u8 fn_801F305C(Actor*);
 #pragma opt_propagation off
@@ -319,7 +319,7 @@ extern "C" void fn_80150284(Actor* actor)
     if (fn_801F3D94(actor, active)) {
         fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
         if (*(s32*)(base + 0x230) != 12 && *(s32*)(base + 0x288) != 1 && *(s32*)(base + 0x288) != 3 && (s32)fn_801545E0(actor) >= 0) {
-            fn_801F0E34(actor, 0x40010, 0);
+            Actor_PlaySound(actor, 0x40010, 0);
         }
         if (!((s32 (*)(Actor*))(*(void***)actor)[21])(actor)) {
             fn_801545C0(actor, 0, 0);

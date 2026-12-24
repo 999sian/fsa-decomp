@@ -48,7 +48,7 @@ extern "C" void fn_80388EEC(s32 a);
 extern "C" void fn_80387494(s32 a);
 extern "C" void fn_801183BC(void);
 extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
-extern "C" void fn_801F0E34(void* a, u32 b, u32 c);
+extern "C" void Actor_PlaySound(void* a, u32 b, u32 c);
 extern "C" s32 SpawnParticleEffect(void* obj, void* v, u16 a, s32 b, f32 c, u32 d, s32 e, s32 f, s32 g);
 
 static inline BOOL stateEventFlag(s32 index) {
@@ -468,7 +468,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         id=fn_801F7A08(GetActorPool(),0x53455632);
         actor=ActorPool_GetByHandle(GetActorPool(),id);
         if(actor) Sev2_ClearField_0x280(actor);
-        fn_801F0E34(self,0x400d5,0);
+        Actor_PlaySound(self,0x400d5,0);
         break;
     }
     case 4:
@@ -496,7 +496,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         for(s32 i=0;i<7;i++,q+=4,ids++) *(s32*)(q+0x2a8)=SpawnParticleEffect(*(void**)(self+4),self+0xc,*ids,0,0.5f,2,0,0,1);
         *(s32*)(self+0x29c)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x150))[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
         *(s32*)(self+0x2a0)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x160))[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
-        fn_801F0E34(self,0x30082,0);
+        Actor_PlaySound(self,0x30082,0);
         { u8* ctx=(u8*)fn_8011921C(); ctx[2]=0; }
         break;
     }
@@ -565,7 +565,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         *(f32*)(self+0x14)=20.0f;
         SpawnParticleEffect(*(void**)(self+4),self+0xc,0x20,0,1.0f,0,0,0,1);
         SpawnParticleEffect(*(void**)(self+4),self+0xc,0x21,0,1.0f,0,0,0,1);
-        fn_801F0E34(self,0x400d9,0);
+        Actor_PlaySound(self,0x400d9,0);
         break;
     case 16:
         self[0x11d]=1;
@@ -801,11 +801,11 @@ extern "C" void fn_80114C98(char* actor) {
         s32 messageId = *(s32*)((char*)fn_8011921C() + 8);
         switch (messageId) {
         case 0x43d:
-            fn_801F0E34(actor, 0x30082, 0);
+            Actor_PlaySound(actor, 0x30082, 0);
             break;
         case 0x46a:
-            fn_801F0E34(actor, 0x30082, 0);
-            fn_801F0E34(actor, 0x30083, 0);
+            Actor_PlaySound(actor, 0x30082, 0);
+            Actor_PlaySound(actor, 0x30083, 0);
             break;
         }
         break;
@@ -894,7 +894,7 @@ extern "C" void fn_80388EEC(s32 a);
 extern "C" void fn_80387494(s32 a);
 extern "C" void fn_801183BC(void);
 extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
-extern "C" void fn_801F0E34(void* a, u32 b, u32 c);
+extern "C" void Actor_PlaySound(void* a, u32 b, u32 c);
 extern "C" void fn_80115248(char* self) {
     typedef JGeometry::TVec3<f32> Vec3f;
     struct Local {

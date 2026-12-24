@@ -109,7 +109,7 @@ extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_802BA9F8(char* actor, u32 id);
 extern "C" void fn_801CB538(s32 a, void* pos, s32 b, s32 c);
 extern "C" u8 fn_801EAC54(void* p, s32 id);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 
 extern "C" s32 fn_801E6FAC(char* p) {
     s32 id;
@@ -155,7 +155,7 @@ extern "C" s32 fn_801E6FAC(char* p) {
                 } else if (fn_801EAC54(p + 0x1dc, *(s32*)(other + 0x198))) {
                     switch (*(u32*)(other + 0x1a0)) {
                     case 'FIRE':
-                        fn_801F0E34(p, 0x3002e, 0);
+                        Actor_PlaySound(p, 0x3002e, 0);
                         break;
                     }
                 }
@@ -292,7 +292,7 @@ extern "C" void fn_801E728C(char* p, s32 type) {
                 fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
             }
         }
-        fn_801F0E34(p, 0x30001, 0);
+        Actor_PlaySound(p, 0x30001, 0);
         detach__5ActorFv(p);
         break;
     case 2:

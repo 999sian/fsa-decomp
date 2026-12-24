@@ -154,7 +154,7 @@ extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_803513C0(void*);
 extern "C" void fn_803511F0(void*);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
-extern "C" void fn_801F0E34(void*,u32,s32);
+extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" u16 fn_802265FC(void*,s32);
 extern "C" s32 fn_801F2618(void*,s32,s32);
 extern "C" u8 fn_8022DB04(s32);
@@ -235,7 +235,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  case 0:
  SpawnParticleEffect(p->field_04,&p->field_0C,0x457,0,0,0,0,1,lbl_80541744);
  SpawnParticleEffect(p->field_04,&p->field_0C,0x458,0,0,0,0,1,lbl_80541744);
- p->state=1;p->timer=20;fn_801F0E34(p,0x30064,0);break;
+ p->state=1;p->timer=20;Actor_PlaySound(p,0x30064,0);break;
  case 1: p->timer--; if(p->timer<=0)p->state=2;break;
  case 2:{
  JGeometry::TVec3f delta,saved;
@@ -261,7 +261,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  *(JGeometry::TVec3f*)&p->field_0C+=*(JGeometry::TVec3f*)&p->field_3C;
  pb.set(*(JGeometry::TBox2f*)&p->field_60);pb.addPos(*(JGeometry::TVec2<f32>*)&p->field_0C);
  JGeometry::TBox2f moving;moving.set(*(JGeometry::TBox2f*)&p->field_60);moving.addPos(*(JGeometry::TVec2<f32>*)&p->field_0C);SmriPlayerBox(p,moving);
- if((p->tick&31)==0)fn_801F0E34(p,0x30004,0);
+ if((p->tick&31)==0)Actor_PlaySound(p,0x30004,0);
  p->tick++;
  if(SmriCheckGround(p)){
  if(!(u8)fn_801F2618(p,0,0)){
@@ -284,15 +284,15 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if(p->field_0C.z<lbl_8054173C && p->field_3C.z<lbl_8054173C && SmriCheckGround(p)){
  p->field_0C.z=lbl_8054173C;p->field_3C.z=lbl_8054173C;p->field_3C.x*=lbl_80541758;p->field_3C.y*=lbl_80541758;
  if(p->timer==0){p->field_3C.z=lbl_8054175C;p->timer++;}else{p->field_3C.z=lbl_8054173C;p->field_3C.y=lbl_8054173C;p->field_3C.x=lbl_8054173C;p->state=2;p->timer=0;}
- p->unk245=0;fn_801F0E34(p,0x5007f,0);
+ p->unk245=0;Actor_PlaySound(p,0x5007f,0);
  }break;
  case 6:
  *(JGeometry::TVec3f*)&p->field_0C+=*(JGeometry::TVec3f*)&p->field_3C;
  if(p->field_0C.z<lbl_80541760){
- if(p->tile==14&&fn_802DE9A0()==1)fn_801F0E34(p,0x5005f,0);
- else if(p->tile==14&&fn_802DEB58()==1)fn_801F0E34(p,0x5003f,0);
- else if(p->tile==13||p->tile==0x3b)fn_801F0E34(p,0x30022,0);
- else fn_801F0E34(p,0x3007c,0);
+ if(p->tile==14&&fn_802DE9A0()==1)Actor_PlaySound(p,0x5005f,0);
+ else if(p->tile==14&&fn_802DEB58()==1)Actor_PlaySound(p,0x5003f,0);
+ else if(p->tile==13||p->tile==0x3b)Actor_PlaySound(p,0x30022,0);
+ else Actor_PlaySound(p,0x3007c,0);
  p->field_11C=0;
  }else p->field_3C.z-=lbl_80541764;break;
  case 8:

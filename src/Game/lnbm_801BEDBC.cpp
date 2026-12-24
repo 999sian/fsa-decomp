@@ -5,7 +5,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
-extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" u32 getMapCellType(void* p);
 extern "C" u8 fn_802265DC(void* a, void* b, u32 c);
 extern "C" u8* fn_8020D58C(void);
@@ -39,7 +39,7 @@ extern "C" void fn_801BEDBC(u8* this_) {
     if (this_[0x11c] != 0 && !(*(u32*)(this_ + 0x230) & 0x2000)) {
         SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
         SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
-        fn_801F0E34(this_, 0x30061, 0);
+        Actor_PlaySound(this_, 0x30061, 0);
         *(u32*)(this_ + 0x230) |= 0x2000;
     }
 }
@@ -135,7 +135,7 @@ extern "C" void fn_801BEF40(u8* bomb) {
         lnbmHitTiles(bomb);
         SpawnParticleEffect(*(s32*)(bomb + 4), bomb + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
         SpawnParticleEffect(*(s32*)(bomb + 4), bomb + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
-        fn_801F0E34(bomb, 0x30061, 0);
+        Actor_PlaySound(bomb, 0x30061, 0);
         *(u32*)(bomb + 0x230) |= 0x2000;
         return;
     }

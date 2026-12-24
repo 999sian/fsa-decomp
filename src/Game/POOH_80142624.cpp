@@ -39,7 +39,7 @@ public:
 static inline void poohDrawShadow(Actor* p) {
     fn_80158B5C(*(void**)((u8*)lbl_8053AB10+0x2c), *(s32*)((u8*)p+4), lbl_8053CF28, (u8*)p+0xc, JUtility::TColor(0,0,0,0x80));
 }
-extern "C" void fn_801F0E34(Actor* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(Actor* this_, s32 id, s32 flag);
 extern "C" s32 lbl_8049F2B8[];
 extern "C" const f32 sincosTable___5JMath[];
 
@@ -200,7 +200,7 @@ extern "C" void fn_8014292C(Actor* p) {
             POOH_S32(p,0x238)=(s32)(lbl_8053CF58*poohRand01())+150;
             POOH_S32(p,0x248)++;
             POOH_S32(p,0x248)&=1;
-            if(POOH_S32(p,0x248)==0) fn_801F0E34(p,0x4001d,0);
+            if(POOH_S32(p,0x248)==0) Actor_PlaySound(p,0x4001d,0);
         }
         if(POOH_S32(p,0x248)==0) {
             fn_801F71A4(&POOH_F32(p,0x270),lbl_8053CF40,lbl_8053CF44,lbl_8053CF48);
@@ -208,7 +208,7 @@ extern "C" void fn_8014292C(Actor* p) {
             fn_801F71A4(&POOH_F32(p,0x270),0.0f,lbl_8053CF44,lbl_8053CF48);
             if((p->field_94==3 || p->field_94==7) && POOH_S32(p,0x238)==0) {
                 POOH_S32(p,0x248)=0;
-                fn_801F0E34(p,0x4001d,0);
+                Actor_PlaySound(p,0x4001d,0);
             }
         }
         if(POOH_S32(p,0x248)==0 && POOH_F32(p,0x270)>lbl_8053CF5C) {
@@ -216,18 +216,18 @@ extern "C" void fn_8014292C(Actor* p) {
             if(p->field_94!=3 && p->field_94!=7) {
                 if(fn_801F305C(p)) {
                     POOH_F32(p,0x270)=lbl_8053CF40;
-                    fn_801F0E34(p,0x40025,0);
+                    Actor_PlaySound(p,0x40025,0);
                     return;
                 }
             } else {
                 if(fn_801F2718(p,0x53504f54)>=0) {
-                    fn_801F0E34(p,0x40025,0);
+                    Actor_PlaySound(p,0x40025,0);
                     fn_801F37AC(p,0x80,&p->field_0C,3,0,-1);
                     return;
                 }
                 for(s32 i=0;i<4;i++) {
                     if(fn_801F285C(p,0,0,1,i)>=0) {
-                        fn_801F0E34(p,0x40024,0);
+                        Actor_PlaySound(p,0x40024,0);
                         POOH_S32(p,0x248)=1;
                         POOH_S32(p,0x238)=20;
                         break;
@@ -274,7 +274,7 @@ extern "C" void fn_8014292C(Actor* p) {
         if(distance<lbl_8053CF90) {
             POOH_F32(p,0x270)=lbl_8053CF5C;
             SpawnParticleEffect(p->field_04,&p->field_0C,0x1fd,1,1,0,0,1,lbl_8053CF30);
-            fn_801F0E34(p,0x4001d,0);
+            Actor_PlaySound(p,0x4001d,0);
             POOH_S32(p,0x230)=1;
         }
         break;
@@ -357,7 +357,7 @@ extern "C" void fn_80143330(Actor* this_) {
         *(s32*)(p + 0x230) = 1;
         break;
     case 10:
-        fn_801F0E34(this_, 0x4001d, 0);
+        Actor_PlaySound(this_, 0x4001d, 0);
         *(f32*)(p + 0x270) = lbl_8053CF34;
         *(f32*)(p + 0x14) = lbl_8053CF98;
         *(s32*)(p + 0x238) = 30;
@@ -367,7 +367,7 @@ extern "C" void fn_80143330(Actor* this_) {
         break;
     case 4:
     case 9:
-        fn_801F0E34(this_, 0x4001d, 0);
+        Actor_PlaySound(this_, 0x4001d, 0);
         *(f32*)(p + 0x270) = lbl_8053CF34;
     case 0:
         if (*(u16*)(p + 0x94) == 0) {

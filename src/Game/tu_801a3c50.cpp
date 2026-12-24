@@ -17,7 +17,7 @@ extern "C" f32 fn_801EE4F0();
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_801F37AC(void*, s32, void*, s32, s32, s32);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 
 extern "C" s32 fn_8023AD54(void* box, s32 room, void* out);
@@ -234,7 +234,7 @@ extern "C" s32 fn_801A41D8(void* actor, void* hitBox, void* contactPosition) {
             *(s32*)((u8*)actor+0xdc)=0;
             (s32&)((Actor*)attack)->mHealth=0;
             fn_801F3780(actor,0x12c);
-            fn_801F0E34(actor,0x30021,0);
+            Actor_PlaySound(actor,0x30021,0);
             hitResult=0x32; break;
         case 7:
             ((Actor*)attack)->field_11C=0;
@@ -392,7 +392,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
     ((SayaActor*)this_)->v44();
     switch (kind) {
     case 4:
-        if (fn_801EAC20(this_ + 0x1DC, id)) fn_801F0E34(this_, 0x400D1, 0);
+        if (fn_801EAC20(this_ + 0x1DC, id)) Actor_PlaySound(this_, 0x400D1, 0);
         if (other) *(s32*)(other + 0x254) = 1;
     case 1:
         result = 0;
@@ -415,7 +415,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
         }
         fn_801F3780(this_, 0x12C);
         result = 0x32;
-        fn_801F0E34(this_, 0x30021, 0);
+        Actor_PlaySound(this_, 0x30021, 0);
         break;
     case 2:
         result = 0x32;
@@ -483,7 +483,7 @@ extern "C" s32 fn_8023AA18(void* a, s32 room, void* b);
 extern "C" s32 fn_8023B520(void);
 extern "C" void* GetPlayerPosition(s32 player);
 extern "C" void fn_801F37AC(void* this_, s32 a, void* pos, s32 b, s32 c, s32 d);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 
 extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5) {
     s32 room; u8* mgr; s32 t; s32 kind; s32 id;
@@ -525,7 +525,7 @@ extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5) {
     } else {
         return 0xFF;
     }
-    fn_801F0E34(this_, 0x4001E, 0);
+    Actor_PlaySound(this_, 0x4001E, 0);
     return 0x1E;
 }
 

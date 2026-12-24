@@ -166,7 +166,7 @@ extern "C" void fn_802D79E8(void* a, s32 b, s32 c, f32 d, f32 e);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B20(Actor* a, s32 b);
-extern "C" void fn_801F0E34(Actor* a, s32 b, s32 c);
+extern "C" void Actor_PlaySound(Actor* a, s32 b, s32 c);
 extern "C" void fn_80236074(s32 a, s32 b, s32 c);
 extern "C" void SpawnParticleEffect(u32 a, Vec* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
 extern "C" void* lbl_8053AAF8;
@@ -526,14 +526,14 @@ extern "C" void fn_80326208(Actor* a) {
     SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x59, 1, 1, 0, 0, 1);
     SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x5a, 1, 1, 0, 0, 1);
     SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x5b, 1, 1, 0, 0, 1);
-    fn_801F0E34(a, 0x30001, 0);
+    Actor_PlaySound(a, 0x30001, 0);
     sVar = (u16)getMapCellType(reinterpret_cast<s32>(&a->field_0C), a->field_04);
     if (sVar == 0x39 || sVar == 0xd || sVar == 0x3b) {
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f3, -1, 1, 0, 0, 1);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f4, 0, 0, 0, 0, 1);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f5, 0, 0, 0, 0, 1);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f6, 0, 0, 0, 0, 1);
-        fn_801F0E34(a, 0x30022, 0);
+        Actor_PlaySound(a, 0x30022, 0);
     }
 }
 

@@ -4,7 +4,7 @@
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" s32 fn_80237060(s32 id);
 extern "C" u32 fn_8023B630(s32 id);
 extern void* lbl_804A1160[];
@@ -89,7 +89,7 @@ extern "C" void fn_8017AE18(char* this_) {
     *(f32*)(this_ + 0x3c) = 0.0f;
     *(s32*)(this_ + 0x23c) = 2;
     *(s32*)(this_ + 0x230) = 0;
-    fn_801F0E34(this_, 0x30026, 0);
+    Actor_PlaySound(this_, 0x30026, 0);
 }
 
 struct SwbmDrawParam {

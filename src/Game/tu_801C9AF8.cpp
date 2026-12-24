@@ -365,7 +365,7 @@ extern "C" void fn_801CB4A4(s32 room, JGeometry::TVec3f* pos, s32 a, s32 b);
 extern "C" s32 fn_801D0020(void* self, void* pos, s32 idx, s32 a);
 extern "C" void fn_8021CDE4(void* self, s32 a);
 extern "C" u8 fn_8021D020(void* self);
-extern "C" void fn_801F0E34(void* self, u32 se, s32 b);
+extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
 
 static inline u8 tuOtherPlayer(char* p, s32 i) {
     s32 w = *(s32*)(p + 0x560);
@@ -540,7 +540,7 @@ extern "C" u8 fn_801CA564(char* p) {
             who = *(s32*)(p + 0x338);
             tuPushAway2(p, who);
             if (fn_801EAC20(p + 0x1dc, who)) {
-                fn_801F0E34(p, 0x400d1, 0);
+                Actor_PlaySound(p, 0x400d1, 0);
                 fx2.set(hx, hy, lbl_8053EF20);
                 fn_801CB4A4(*(s32*)(p + 0x4), &fx2, 0, 0);
             }
@@ -564,8 +564,8 @@ extern "C" u8 fn_801CA564(char* p) {
             }
         }
         if (other) {
-            fn_801F0E34(p, 0x400c0, 0);
-            fn_801F0E34(p, 0x400c7, 0);
+            Actor_PlaySound(p, 0x400c0, 0);
+            Actor_PlaySound(p, 0x400c7, 0);
             fn_801C3B7C(p, 0x2a);
             if (*(s32*)(p + 0x564) == 3) {
                 fn_8021CDE4(p, 2);

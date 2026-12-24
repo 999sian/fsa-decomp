@@ -43,7 +43,7 @@ struct Tu802AA364ResMgr {
 
 extern "C" void fn_802A3948(void* a, void* b, int c, int d, int e);
 extern "C" void fn_802A3884(void* a, void* b, int c, int d, int e);
-extern "C" void fn_801F0E34(void* a, unsigned int code, unsigned int z);
+extern "C" void Actor_PlaySound(void* a, unsigned int code, unsigned int z);
 extern "C" void fn_801F0D20(void* a, unsigned int b);
 extern "C" void fn_801F35AC(void* a);
 extern "C" void LoadBgCharData(void* a, void* b, int c, int d, int e, int f);
@@ -78,7 +78,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
             lowerTilePos[1] = lowerTileY;
             lowerTilePos[2] = lbl_8054088C;
             fn_802A3948(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, ShutterActor::CLOSED_LOWER_TILE);
-            fn_801F0E34(shutter, ShutterActor::CLOSE_SOUND, 0);
+            Actor_PlaySound(shutter, ShutterActor::CLOSE_SOUND, 0);
             if ((int)shutter->mActor.mRoom < ShutterActor::HANDHELD_ROOM_START) {
                 shutter->mState = ShutterActor::SHOW_CLOSED_INTERMEDIATE;
                 shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
@@ -100,7 +100,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
         if (shutter->mTransitionTimer == 0) {
             void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
             LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
-            fn_801F0E34(shutter, ShutterActor::CLOSE_SOUND, 0);
+            Actor_PlaySound(shutter, ShutterActor::CLOSE_SOUND, 0);
             shutter->mState = ShutterActor::SHOW_CLOSED;
             shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
         }
@@ -139,7 +139,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
                     shutter->mActor.field_11C = 0;
                 }
             }
-            fn_801F0E34(shutter, ShutterActor::OPEN_SOUND, 0);
+            Actor_PlaySound(shutter, ShutterActor::OPEN_SOUND, 0);
         }
         break;
     case ShutterActor::FINISH_OPENING:

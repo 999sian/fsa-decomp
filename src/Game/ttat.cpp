@@ -51,10 +51,10 @@ skip:
 }
 
 // from src/Game/TtatStateHelper_801AA8F4.cpp
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 
 // TTAT cluster, part 9/9. Private helper called from state handler #2
-// (fn_801A9CF4) - uses fn_801F0E34 (settings-gated event).
+// (fn_801A9CF4) - uses Actor_PlaySound (settings-gated event).
 extern "C" void fn_801AA8F4(void* this_) {
     char* t = (char*)this_;
     if (*(s32*)(t + 0x234) != 0) {
@@ -69,7 +69,7 @@ extern "C" void fn_801AA8F4(void* this_) {
         *(s32*)(t + 0x240) = *(s32*)(t + 0x240) + 1;
         *(s32*)(t + 0x240) = *(s32*)(t + 0x240) & 1;
         if (*(s32*)(t + 0x240) != 0) {
-            fn_801F0E34(this_, 0x5002c, 0);
+            Actor_PlaySound(this_, 0x5002c, 0);
         }
         break;
     case 1:
@@ -422,7 +422,7 @@ extern "C" void fn_801A9CF4(void* this_) {
                         *(f32*)(t + 0x64) = lbl_8053E718;
                         *(f32*)(t + 0x68) = lbl_8053E6E8;
                         *(f32*)(t + 0x6c) = lbl_8053E718;
-                        fn_801F0E34(this_, 0x5002d, 0);
+                        Actor_PlaySound(this_, 0x5002d, 0);
                         SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx], 0, 0, 0, 0, 1, lbl_8053E700);
                         SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx + 1], 0, 0, 0, 0, 1, lbl_8053E700);
                         *(s32*)(t + 0x250) = 0;
@@ -490,7 +490,7 @@ extern "C" void fn_801A9CF4(void* this_) {
             break;
         }
         if (*(s32*)(t + 0x244) == 0) {
-            fn_801F0E34(this_, 0x5002e, 0);
+            Actor_PlaySound(this_, 0x5002e, 0);
             id = Actor_CreateByID(GetActorPool(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
             if (id >= 0) {
                 c = (char*)ActorPool_GetByHandle(GetActorPool(), id);

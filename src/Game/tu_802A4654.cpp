@@ -19,7 +19,7 @@ extern "C" void __dl__FPv(void* p);
 extern "C" void* GetParticleSystem(void);
 extern "C" char __vt__4GOAL[];
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* p);
-extern "C" void fn_801F0E34(void* this_, u32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* lbl_8053AAF8;
@@ -84,7 +84,7 @@ extern "C" void fn_802A4654(Unk802A4654* this_) {
     for (i = 0; i < 4; i++) {
         this_->mPos.x = x + (f32)sGoalOffsX[this_->m234][i];
         this_->mPos.y = y + (f32)sGoalOffsY[this_->m234][i];
-        fn_801F0E34(this_, 0x30084, 0);
+        Actor_PlaySound(this_, 0x30084, 0);
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
     }
     this_->mPos.x = x;

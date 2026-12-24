@@ -276,7 +276,7 @@ extern "C" u8 fn_8023F264(s32 id);
 extern "C" s32 fn_8023DE58(s32 id);
 extern "C" TlwpVec* GetPlayerPosition(s32 id);
 extern "C" void fn_80230498(s32 player, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_801F0E34(void* target, u32 effectId, s32 flag);
+extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 
 // Moves the warp actors into position, then carries the players in the same room through the transition.
 extern "C" void fn_801B5228(char* warpActor) {
@@ -335,7 +335,7 @@ extern "C" void fn_801B5228(char* warpActor) {
                         }
                     }
                 }
-                fn_801F0E34(warpActor, 0x50052, 0);
+                Actor_PlaySound(warpActor, 0x50052, 0);
             }
             *(s32*)(warpActor + 0x230) = 10;
         }

@@ -49,7 +49,7 @@ extern "C" s32 fn_8023AD54(void* box, s32 room, void* vec);
 extern "C" s32 fn_8023AE34(void* box, s32 room, void* vec);
 extern "C" void fn_802379E4(s32 idx, void* vec);
 extern "C" s32 fn_801F285C(void* this_, void* a, void* b, u32 c, s32 d);
-extern "C" void fn_801F0E34(void* this_, u32 code, u32 z);
+extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" void fn_801F0D20(void* this_, s32 p);
 extern "C" s32 fn_801F2718(void* this_, u32 code);
 extern "C" void* GetActorPool(void);
@@ -209,7 +209,7 @@ static inline void icwlRelease(u32 handle) {
 static inline bool icwlHitPlayer(u8* this_) {
     s32 idx = fn_801F285C(this_, 0, 0, 1, -1);
     if (idx >= 0) {
-        fn_801F0E34(this_, 0x400D1, 0);
+        Actor_PlaySound(this_, 0x400D1, 0);
         ICWLVec2 v(((f32*)(this_ + 0xc))[0], ((f32*)(this_ + 0xc))[1]);
         fn_802379E4(idx, &v);
         return true;
@@ -288,7 +288,7 @@ extern "C" void fn_8011E030(u8* iceWall) {
                 *(void**)(iceWall + 0x27C) = (void*)SpawnParticleEffect(room, iceWall + 0xc, scale, 0x28D, 1, 0, 0, 0, 1);
                 SpawnParticleEffect(*(s32*)(iceWall + 0x4), iceWall + 0xc, scale, 0x28E, 1, 0, 0, 0, 1);
             }
-            fn_801F0E34(iceWall, 0x30061, 0);
+            Actor_PlaySound(iceWall, 0x30061, 0);
             *(s32*)(iceWall + 0x234) = Melting;
         } else {
             u32 actorHandle = *(u32*)(iceWall + 0x198);

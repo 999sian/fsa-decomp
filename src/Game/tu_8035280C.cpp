@@ -42,7 +42,7 @@ extern "C" void fn_80134FBC(void*,s32);
 extern "C" void fn_8037AE00(void*);
 extern "C" void fn_8037AE30(void*);
 extern "C" void fn_8030C380(void*,void*);
-extern "C" void fn_801F0E34(void*,s32,s32);
+extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" s32 fn_801F7A08(void*,u32);
 extern "C" void fn_8043D67C(void*,s32,s32,s32);
 extern "C" void fn_8043D874(void*,s32,s32,s32);
@@ -198,7 +198,7 @@ extern "C" void fn_80352870(Actor* self)
     }
     case 6:
         if(fn_801F7A08(GetActorPool(),0x5455544c)<0) {
-            fn_801F0E34(p,0x5001b,0);
+            Actor_PlaySound(p,0x5001b,0);
             fn_80134FC4(lbl_8053AAF8,0);
             fn_8037AE30(lbl_8053AD70);
             fn_8043D67C(lbl_8053AED0,0x148,0,0);

@@ -32,7 +32,7 @@ struct ObjSlots {
     virtual void* v4(s32 a, void* b);
 };
 
-extern "C" void fn_801F0E34(void* this_, u32 code, u32 z);
+extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" void fn_8022E088(s32 idx, s32 n, JGeometry::TVec3f* out);
 extern "C" void fn_8022DF48(s32 idx);
@@ -187,12 +187,12 @@ extern "C" void fn_80289A88(Actor* this_) {
 
     if ((u8)this_->v11()) {
         if (self[0x244] == 0) {
-            fn_801F0E34(this_, 0x30041, 0);
+            Actor_PlaySound(this_, 0x30041, 0);
         }
         self[0x244] = 1;
     } else if ((*(u32*)(self + 0x90) & 0x7f) == 0) {
         if (self[0x244] == 1) {
-            fn_801F0E34(this_, 0x30041, 0);
+            Actor_PlaySound(this_, 0x30041, 0);
         }
         self[0x244] = 0;
     }

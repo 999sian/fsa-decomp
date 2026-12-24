@@ -213,7 +213,7 @@ extern "C" u8 fn_801F305C(char* this_);
 extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
 extern "C" void SpawnParticleEffect(s32 handle, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
 // Set the state-dependent hitbox, resolve contact, and play effects for confirmed hits.
 extern "C" void fn_801AF1EC(char* okam) {
     s32 contactQuadrant = -1;
@@ -295,7 +295,7 @@ extern "C" void fn_801AF1EC(char* okam) {
             if (fn_80237948(hitPlayer, hitCenter)) {
                 SpawnParticleEffect(*(s32*)(okam + 0x4), okam + 0xc, 1.0f, 0x117, 0, 1, 0, 0, 1);
                 SpawnParticleEffect(*(s32*)(okam + 0x4), okam + 0xc, 1.0f, 0x118, 0, 1, 0, 0, 1);
-                fn_801F0E34(okam, 0x400d1, 0);
+                Actor_PlaySound(okam, 0x400d1, 0);
             }
         }
     }
@@ -429,7 +429,7 @@ extern "C" void fn_801AEB8C(char* okam) {
                         (*(s32*)(okam + 0x244) < 0 || *(s32*)(okam + 0x244) == playerIndex)) {
                         if (*(s32*)(okam + 0x238) == 0) {
                             *(s32*)(okam + 0x244) = playerIndex;
-                            fn_801F0E34(okam, 0x400d3, 0);
+                            Actor_PlaySound(okam, 0x400d3, 0);
                             if (*(s32*)(okam + 0x250) == 0) {
                                 if (GetPlayerPosition(playerIndex)[0] > *(f32*)(okam + 0xc)) {
                                     *(f32*)(okam + 0x260) = 0.7f;

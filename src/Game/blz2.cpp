@@ -143,7 +143,7 @@ extern "C" void* GetActorPool(void);
 extern "C" u8 fn_801F2B7C(void* self, u32 a, s32 b, s32 c);
 extern "C" void fn_80239914(void* box, u32 room, u32 handle);
 extern "C" u8 fn_80234CF8(s32 a);
-extern "C" void fn_801F0E34(void* self, u32 a, u32 b);
+extern "C" void Actor_PlaySound(void* self, u32 a, u32 b);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, void* pos, u32 flag, s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void* mgr, u32 v, s32 a, s32 b);
@@ -300,7 +300,7 @@ extern "C" void fn_802E4FD8(u8* self) {
     case 5:
         --*(s32*)(self + 0x304);
         if (*(s32*)(self + 0x304) == 0) ((ActorSlot21*)self)->v7();
-        else if (*(s32*)(self + 0x304) == 52) fn_801F0E34(self, 0x30061, 0);
+        else if (*(s32*)(self + 0x304) == 52) Actor_PlaySound(self, 0x30061, 0);
         break;
     case 6:
         if (fn_801F2B7C(self, *(u32*)(self + 0x114), -1, 7)) {

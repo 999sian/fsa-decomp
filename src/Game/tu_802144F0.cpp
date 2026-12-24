@@ -20,7 +20,7 @@ extern "C" void fn_800EC240(void* table, s32 id);
 extern "C" void fn_801CDC8C(void* this_, s32 event);
 extern const f32 lbl_8053FBD0;
 extern "C" u8* SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0E34(void* this_, s32 event, s32 arg);
+extern "C" void Actor_PlaySound(void* this_, s32 event, s32 arg);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
 
@@ -129,7 +129,7 @@ extern "C" void fn_80214AF8(void* this_)
 		*(f32*)(p + 0x28) = z;
 		*(u8**)(p + 0x18) = SpawnParticleEffect(lbl_8053FBD0, *(u32*)(*(char**)(p + 0x34) + 0x4), &v, 0x565, 0, 1, 0, (s32)(p + 0x1c), 1);
 	}
-	fn_801F0E34(*(void**)(p + 0x34), 0x4000E, 0);
+	Actor_PlaySound(*(void**)(p + 0x34), 0x4000E, 0);
 }
 
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
@@ -197,7 +197,7 @@ void Slk2_InitVtablePairRecord(void* thisPtr) {
 extern "C" void __dt__19JPAParticleCallBackFv(void* this_, s16 flag);
 extern "C" void __dl__FPv(void* p);
 extern "C" void* GetActorPool(void);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" u8* SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" f32 fn_802F5E9C(void*, const f32*);
 extern char* lbl_8053AB10;
@@ -304,7 +304,7 @@ struct Slk2EffectGroup {
 extern "C" {
 
 void fn_802144F0(u8* this_) {
-    fn_801F0E34(*(void**)(this_ + 0x34), 0x400c3, 0);
+    Actor_PlaySound(*(void**)(this_ + 0x34), 0x400c3, 0);
     u8* o = *(u8**)(this_ + 0x34);
     JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(o + 0xc));
     pos.y += lbl_8053FBA0;
@@ -362,7 +362,7 @@ extern "C" void fn_80214740(u8* this_, u32 owner, void* pos, u8 flag) {
         ((SpawnFn)SpawnParticleEffect)(owner, pos, 0x1d7, 0, f, 0, 0, 1, lbl_8053FBA4);
         ((SpawnFn)SpawnParticleEffect)(owner, pos, 0x1d8, 0, f, 0, 0, 1, lbl_8053FBA4);
         ((SpawnFn)SpawnParticleEffect)(owner, pos, 0x1d9, 0, f, 0, 0, 1, lbl_8053FBA4);
-        fn_801F0E34(*(void**)(this_ + 0x34), 0x400d6, 0);
+        Actor_PlaySound(*(void**)(this_ + 0x34), 0x400d6, 0);
     } else {
         const u16* ids = lbl_8053FB90;
         if (flag) {

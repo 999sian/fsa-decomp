@@ -275,7 +275,7 @@ extern "C" void fn_800F6AB4(char* this_) {
 #pragma opt_propagation reset
 extern "C" void detach__5ActorFv(void*);
 extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
-extern "C" void fn_801F0E34(void*,s32,s32);
+extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" s32 fn_801F3D94(void*,s32);
 extern "C" u8 fn_801F305C(void*);
 extern "C" Vec* GetPlayerPosition(s32);
@@ -332,7 +332,7 @@ case 0:
 grounded=false;zero=0.0f;vertical=(*(f32*)(self+0x44))-lbl_8053BF3C;(*(f32*)(self+0x44))=vertical;
 if((*(f32*)(self+0x14))<zero){
 if(self[0x23c]==0){
-fn_801F0E34(self,0x3000a,0);(*(f32*)(self+0x14))=0.0f;
+Actor_PlaySound(self,0x3000a,0);(*(f32*)(self+0x14))=0.0f;
 (*(f32*)(self+0x44))=(lbl_8053BF30-lbl_8053BF58*LplkRand())+lbl_8053BF58;
 (*(f32*)(self+0x3c))=lbl_8053BF34-LplkRand();
 (*(f32*)(self+0x40))=lbl_8053BF34-LplkRand();
@@ -345,7 +345,7 @@ if(target!=-1 && dist<lbl_8053BF60 && grounded==true){
 (*(s32*)(self+0x230))=1;(*(s32*)(self+0x240))=0;
 SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,0x3dc,0,0,0,0,1,lbl_8053BF30);
 SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80539E70[self[0x234]],0,0,0,0,1,lbl_8053BF30);
-fn_801F0E34(self,0x50023,0);}break;
+Actor_PlaySound(self,0x50023,0);}break;
 case 1:
 *(u32*)(self+0xb0)=0x11101;
 if(fn_801F3D94(self,1)!=0)break;if(fn_801F305C(self))break;
@@ -390,7 +390,7 @@ if(!(u8)fn_8022DCD8((*(s32*)(self+0x238)))){
 if(target!=-1){(*(f32*)(self+0x254))=(*(f32*)(self+0xc))-GetPlayerPosition(target)->x;(*(f32*)(self+0x258))=(*(f32*)(self+0x10))-GetPlayerPosition(target)->y;(*(f32*)(self+0x25c))=(*(f32*)(self+0x14))-GetPlayerPosition(target)->z;((JGeometry::TVec3<f32>*)(self+0x254))->normalize();}
 speed=lbl_8053BF7C;px=(*(f32*)(self+0x254));px=speed*px+(*(f32*)(self+0xc));(*(f32*)(self+0xc))=px;py=(*(f32*)(self+0x258));py=speed*py+(*(f32*)(self+0x10));(*(f32*)(self+0x10))=py;
 zero=0.0f;vertical=(*(f32*)(self+0x44))-lbl_8053BF80;(*(f32*)(self+0x44))=vertical;height=(*(f32*)(self+0x14))+(*(f32*)(self+0x44));(*(f32*)(self+0x14))=height;
-if((*(f32*)(self+0x14))<=0.0f){(*(f32*)(self+0x14))=0.0f;(*(f32*)(self+0x44))=lbl_8053BF58;fn_801F0E34(self,0x50024,0);if(fn_80236228(player)>5){fn_802362C4(player,-5);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,5,-1,-1);}}
+if((*(f32*)(self+0x14))<=0.0f){(*(f32*)(self+0x14))=0.0f;(*(f32*)(self+0x44))=lbl_8053BF58;Actor_PlaySound(self,0x50024,0);if(fn_80236228(player)>5){fn_802362C4(player,-5);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,5,-1,-1);}}
 (*(f32*)(self+0x264))=0.0f;(*(f32*)(self+0x260))=0.0f;
 if(fn_8022C5EC((*(s32*)(self+0x238)),8))(*(f32*)(self+0x264))=lbl_8053BF84;
 else if(fn_8022C5EC((*(s32*)(self+0x238)),4))(*(f32*)(self+0x264))=lbl_8053BF88;
@@ -405,7 +405,7 @@ fn_801F2B7C(self,-100,-1,1);
 ++(*(s32*)(self+0x240));if((*(s32*)(self+0x230))==2){self[0x235]=lbl_80539E78[(*(s32*)(self+0x240))/2];if(self[0x235]==255){self[0x235]=0;(*(s32*)(self+0x240))=0;}}else if((*(s32*)(self+0x230))==3){if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)--self[0x235];(*(s32*)(self+0x240))=0;}}else{if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)self[0x235]=0;(*(s32*)(self+0x240))=0;}}
 if(self[0x235]!=0){
 if(0.0f==(*(f32*)(self+0x14)) && self[0x235]!=0){
-(*(f32*)(self+0x44))=lbl_8053BF8C;fn_801F0E34(self,0x50025,0);
+(*(f32*)(self+0x44))=lbl_8053BF8C;Actor_PlaySound(self,0x50025,0);
 if((s32)(lbl_8053BF38*LplkRand())<1){
 (*(f32*)(self+0x254))=lbl_8053BF58-LplkRand();(*(f32*)(self+0x258))=lbl_8053BF58-LplkRand();
 }else{(*(f32*)(self+0x254))=(*(f32*)(self+0xc))-GetPlayerPosition((*(s32*)(self+0x238)))->x;(*(f32*)(self+0x258))=(*(f32*)(self+0x10))-GetPlayerPosition((*(s32*)(self+0x238)))->y;}

@@ -67,7 +67,7 @@ extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void* gSoundMgr;
 extern "C" void* lbl_8053AB10;
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern "C" void fn_801F0E34(void* self, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* self, s32 id, s32 flag);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" void fn_801F6884(void* mgr);
@@ -130,12 +130,12 @@ extern "C" void fn_803410DC(u8* p) {
             SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x418, 0, 1, 0, 0, 1);
             SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x419, 0, 1, 0, 0, 1);
             SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x41a, 0, 1, 0, 0, 1);
-            fn_801F0E34(p, 0x4004e, 0);
+            Actor_PlaySound(p, 0x4004e, 0);
         }
         break;
     case 3:
         if (*(s32*)(p + 0x234) <= 0) {
-            fn_801F0E34(p, 0x40035, 0);
+            Actor_PlaySound(p, 0x40035, 0);
             *(s32*)(p + 0x230) = 4;
             *(f32*)(p + 0x44) = lbl_805422B8;
             *(s32*)(p + 0x234) = lbl_804AC4B8[0];
@@ -161,12 +161,12 @@ extern "C" void fn_803410DC(u8* p) {
             JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)(p + 0xc));
             v.z += lbl_805422D0;
             *(s32*)(p + 0x244) = Actor_CreateByID(GetActorPool(), 0x42424d42, *(u32*)(p + 4), (f32*)&v, ((*(u32*)(p + 0x90) & 0x100000) >> 8) | 0x50, -1, -1);
-            fn_801F0E34(p, 0x50085, 0);
+            Actor_PlaySound(p, 0x50085, 0);
         }
         break;
     case 6:
         if (*(s32*)(p + 0x234) <= 0) {
-            fn_801F0E34(p, 0x40036, 0);
+            Actor_PlaySound(p, 0x40036, 0);
             *(s32*)(p + 0x230) = 7;
             *(s32*)(p + 0x234) = 0x3c;
         }
@@ -231,7 +231,7 @@ extern "C" void fn_803410DC(u8* p) {
             JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)(p + 0xc));
             v.z += lbl_805422D0;
             *(s32*)(p + 0x244) = Actor_CreateByID(GetActorPool(), 0x42424d42, *(u32*)(p + 4), (f32*)&v, 0x2050, -1, -1);
-            fn_801F0E34(p, 0x50085, 0);
+            Actor_PlaySound(p, 0x50085, 0);
         } else {
             *(f32*)(p + 0x250) += lbl_805422D4;
         }

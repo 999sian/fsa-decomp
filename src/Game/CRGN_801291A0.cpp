@@ -5,7 +5,7 @@
 #include "JSystem/JMath/JMath.h"
 extern "C" void* fn_802D6A9C(void);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
-extern "C" void fn_801F0E34(Actor*, u32, s32);
+extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern void* lbl_8053AAF8;
 extern const f32 lbl_8053CB24;
 extern const f32 lbl_8053CB28;
@@ -88,7 +88,7 @@ extern "C" s32 fn_80129200(Actor* self)
             param = item | 0x400180;
         }
         *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(GetActorPool(), 0x4c535449, self->field_04, &pos.x, param, -1, -1);
-        fn_801F0E34(self, 0x3004a, 0);
+        Actor_PlaySound(self, 0x3004a, 0);
         break;
     }
     case 3:

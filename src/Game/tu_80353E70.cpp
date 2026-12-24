@@ -22,7 +22,7 @@ extern "C" void fn_80134FC4(void* p, s32 b);
 extern "C" void fn_80134FBC(void* p, s32 b);
 extern "C" void fn_8037AE00(void* p);
 extern "C" void fn_8037AE30(void* p);
-extern "C" void fn_801F0E34(void* a, u32 b, s32 c);
+extern "C" void Actor_PlaySound(void* a, u32 b, s32 c);
 extern "C" void fn_801F714C(void* p, u16 a, s32 b, s32 c);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801EB418(void* a, void* b);
@@ -117,7 +117,7 @@ extern "C" void fn_80354030(char* tugf) {
     case 1:
         JMathInlineVEC::PSVECAdd((Vec*)(tugf + 0xc), (Vec*)(tugf + 0x3c), (Vec*)(tugf + 0xc));
         if (*(s32*)(tugf + stateTimer) <= 0) {
-            fn_801F0E34(tugf, 0x4003f, 0);
+            Actor_PlaySound(tugf, 0x4003f, 0);
             *(f32*)(tugf + 0x288) = lbl_80542758;
             *(f32*)(tugf + 0x3c) = *(f32*)(tugf + 0x40) = *(f32*)(tugf + 0x44) = lbl_8054273C;
             f32 colorScale = 0.6f;
@@ -180,12 +180,12 @@ calculateAngle:
             }
         } else {
             if (*(s32*)(tugf + stateTimer) <= 0x28 && *(u8*)(tugf + 0x2f8) == 1) {
-                fn_801F0E34(tugf, 0x40041, 0);
+                Actor_PlaySound(tugf, 0x40041, 0);
                 *(u8*)(tugf + 0x2f8) = 0;
             }
         }
         *(s32*)(tugf + stateTimer) = *(s32*)(tugf + stateTimer) - 1;
-        fn_801F0E34(tugf, 0x40051, 0);
+        Actor_PlaySound(tugf, 0x40051, 0);
         *(s32*)(tugf + frameTimer) = *(s32*)(tugf + frameTimer) - 1;
         if (*(s32*)(tugf + frameTimer) < 0) {
             *(s32*)(tugf + frameTimer) = 10;

@@ -33,7 +33,7 @@ extern "C" char __vt__4MRTA[];
 extern "C" void fn_801EE434(void* p);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s32);
-extern "C" void fn_801F0E34(void*, u32, u32);
+extern "C" void Actor_PlaySound(void*, u32, u32);
 extern "C" void detach__5ActorFv(void*);
 extern "C" u16 getMapCellType(f32* pos);
 extern "C" s32 v17__5ActorFiPf(void* this_, s32 room, f32* pos);
@@ -162,7 +162,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
         if (pullSide == -1 && pushSide != -1) fn_80238E08(this_->field_198);
         ((JGeometry::TVec3f*)&this_->mVel)->zero();
         ((JGeometry::TVec3f*)&this_->mVel)->set(mrtaSlideVelocity[side][0], mrtaSlideVelocity[side][1], 0.0f);
-        fn_801F0E34(this_, 0x30004, 0);
+        Actor_PlaySound(this_, 0x30004, 0);
         this_->mRemaining.set(mrtaSlideStep[side][0], mrtaSlideStep[side][1], 0.0f);
         if (this_->mKind == 0) {
             switch (this_->mAxis) {
@@ -256,7 +256,7 @@ extern "C" void fn_803554B8(void* this_)
     SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, id0, 1, 1.0f, 0, 0, 0, 1);
     SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, id1, 1, 1.0f, 0, 0, 0, 1);
     SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, id2, 1, 1.0f, 0, 0, 0, 1);
-    fn_801F0E34(this_, 0x30003, 0);
+    Actor_PlaySound(this_, 0x30003, 0);
     detach__5ActorFv(this_);
 }
 

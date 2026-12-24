@@ -21,7 +21,7 @@ extern "C" void fn_8012824C(void);
 extern "C" void fn_80128228(void);
 extern "C" void fn_80128074(void);
 extern "C" void* fn_80127F90(void);
-extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void* a, s32 b);
 extern "C" void Actor_CreateByID(void* a, s32 id, s32 room, void* pos, s32 flags, s32 c, s32 d);
@@ -123,7 +123,7 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
                 fn_80237524(playerIndex, 0x180);
             }
         }
-        fn_801F0E34(fzra, 0x40090, 0);
+        Actor_PlaySound(fzra, 0x40090, 0);
         break;
     case FZRA_ENTER_BOB: {
         entryRailSearchPosition = *(JGeometry::TVec3f*)(actorBytes + 0xc);
@@ -154,7 +154,7 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
         fn_801283E8();
         *(JGeometry::TVec3f*)(actorBytes + FZRA_CONVERGE_POSITION) = *(JGeometry::TVec3f*)fn_80127F90();
         if (*(u8*)(actorBytes + 0x258) != 0) {
-            fn_801F0E34(fzra, 0x400EE, 0);
+            Actor_PlaySound(fzra, 0x400EE, 0);
         }
         break;
     case FZRA_WAIT_TO_SPAWN:

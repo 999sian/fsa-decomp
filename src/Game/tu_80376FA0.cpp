@@ -15,7 +15,7 @@ extern "C" f32 fn_8033D4AC(f32 cur, f32 target, f32 speed);
 extern "C" void fn_801EE434(u32 p);
 extern "C" u32 SpawnParticleEffect(u32 room, Vec* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(u32 h, Vec* pos, s32 a, s32 b, s32 c);
-extern "C" void fn_801F0E34(u8* self, u32 a, s32 b);
+extern "C" void Actor_PlaySound(u8* self, u32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7584(void* a, void* b, u8 c);
 extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
@@ -190,7 +190,7 @@ extern "C" void fn_803771AC(u8* this_) {
                     *(u32*)(this_ + 0x240) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xba, 0, 0, 0, 0, 1, 1.0f);
                     UpdateEmitterPosition(*(u32*)(this_ + 0x240), ((Vec*)(this_ + 0xc)), 0, 0, 1);
                 }
-                fn_801F0E34(this_, 0x50065, 0);
+                Actor_PlaySound(this_, 0x50065, 0);
                 if (this_[0x265] == 0) {
                     fn_802D7584(fn_802D6A9C(), *(void**)(this_ + 0x16c), (u8)*(u32*)(this_ + 0x258));
                 }
@@ -232,7 +232,7 @@ extern "C" void fn_803771AC(u8* this_) {
                 ((Vec*)(this_ + 0x248))->x = ((Vec*)(this_ + 0xc))->x;
                 ((Vec*)(this_ + 0x248))->y = ((Vec*)(this_ + 0xc))->y;
                 ((Vec*)(this_ + 0x248))->z = ((Vec*)(this_ + 0xc))->z;
-                fn_801F0E34(this_, 0x30004, 0);
+                Actor_PlaySound(this_, 0x30004, 0);
                 JMathInlineVEC::PSVECAdd(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x3c)), ((Vec*)(this_ + 0xc)));
                 if (idx == 0) {
                     *(u32*)(this_ + 0x230) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x31a, 1, 1, 0, 0, 1, 1.0f);

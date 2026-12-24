@@ -11,7 +11,7 @@ extern void* lbl_804A8520[];
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 idx);
 extern "C" void* SpawnParticleEffect(u32 a, void* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
-extern "C" void fn_801F0E34(void* this_, u32 a, s32 b);
+extern "C" void Actor_PlaySound(void* this_, u32 a, s32 b);
 
 extern "C" void* lbl_8053AB10;
 extern "C" void fn_80158B5C(void* mgr, u32 room, JGeometry::TVec3<f32>* pos, GXColor col, f32 t);
@@ -100,7 +100,7 @@ extern "C" void fn_802B0F9C(void* this_) {
                     *(u32*)(p + 0x234) = (u32)SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x54a, 0, 0, 0, 0, 1);
                 }
             }
-            fn_801F0E34(this_, 0x30005, 0);
+            Actor_PlaySound(this_, 0x30005, 0);
             *(u32*)(p + 0xb0) = 0xc;
             *(u32*)(p + 0x238) = 1;
             *(u32*)(p + 0x24c) = 1;

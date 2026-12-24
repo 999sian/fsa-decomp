@@ -109,7 +109,7 @@ extern "C" void fn_801D22A0(void* p, s32 a, s32 b);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void fn_8020D2AC(void* this_);
 extern "C" u8 fn_80218538(void* this_);
-extern "C" void fn_801F0E34(void* this_, u32 a, s32 b);
+extern "C" void Actor_PlaySound(void* this_, u32 a, s32 b);
 extern "C" void fn_8020D16C(void* this_);
 extern "C" void fn_8020CFC4(void* this_);
 extern "C" s32 fn_801CD664(s32 kind);
@@ -603,7 +603,7 @@ extern "C" void fn_801DEA70(void* this_) {
             *(u32*)(p+0x230)&=~0x100000;
             *(u32*)(p+0x230)|=0x80000;
             fn_801E1AB4(this_,1);
-            fn_801F0E34(this_,0x5001b,0);
+            Actor_PlaySound(this_,0x5001b,0);
         *(u32*)(p + 0x230) |= 0x4000;
         *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
         {
@@ -950,7 +950,7 @@ extern "C" void fn_801E002C(void* this_, void* obj) {
         period=*(s32*)(p+0x27c);
         timer=*(s32*)(p+0x24c);
         if(timer>=period*2) {
-            if(!(*(u32*)(p+0x230)&0x20000) && fn_80218538(this_)) fn_801F0E34(this_,0x40070,0);
+            if(!(*(u32*)(p+0x230)&0x20000) && fn_80218538(this_)) Actor_PlaySound(this_,0x40070,0);
             if(!(*(volatile u32*)(p+0x230)&0x2000)) {
                 *(s32*)(p+0x2b8)=*(s32*)(p+0x2ac);
                 *(s32*)(p+0x2ac)=fn_801F750C(GetActorPool(),*(void**)(p+4),*(s32*)(p+0x2b8));
@@ -1193,7 +1193,7 @@ if(!found) {
             if(__fabsf(height-*(f32*)(p+0x14))<lbl_8053F488)flag=1;
         }
         if(flag) {
-            if((fn_801CCF7C()&0xff)==0)fn_801F0E34(this_,0x50019,0);
+            if((fn_801CCF7C()&0xff)==0)Actor_PlaySound(this_,0x50019,0);
             fn_801E1AB4(this_,0);
                     *(u32*)(p + 0x230) |= 0x4000;
         *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
@@ -1710,7 +1710,7 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
         thnk->field_2CE = 0x2d;
         fn_8020D2AC(actor);
         if (!(thnk->mFlags & THNK_TARGET_PLAYER) && fn_80218538(actor)) {
-            fn_801F0E34(actor, 0x40070, 0);
+            Actor_PlaySound(actor, 0x40070, 0);
         }
         break;
     case 8:
@@ -1770,7 +1770,7 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
         fn_801D22A0(thnk->mAnimation, thnk->mFacing, 2);
         break;
     case 16:
-        fn_801F0E34(actor, 0x5001d, 0);
+        Actor_PlaySound(actor, 0x5001d, 0);
         break;
     case 17:
     case 18:

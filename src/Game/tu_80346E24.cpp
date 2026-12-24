@@ -278,7 +278,7 @@ extern "C" void Carrot_Update(Carrot* self) {
 
 extern "C" s32 getMapCellType(s32);
 extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_801F0E34(Actor*, s32, s32);
+extern "C" void Actor_PlaySound(Actor*, s32, s32);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" s32 v17__5ActorFiPf(Actor*, s32, f32*);
@@ -302,7 +302,7 @@ extern "C" s32 fn_803477DC(Actor* this_, s32 a, s32 b) {
     } else if (type == 0xd || type == 0x3a) {
         if (*(f32*)(p + 0x14) <= 0.0f) {
             SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x3d0, 0, 1, 0, 0, 1);
-            fn_801F0E34(this_, 0x30022, 0);
+            Actor_PlaySound(this_, 0x30022, 0);
             *(u8*)(p + 0x11c) = 0;
         }
         return 0;
@@ -311,12 +311,12 @@ extern "C" s32 fn_803477DC(Actor* this_, s32 a, s32 b) {
             if (fn_802DE9A0()) {
                 SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x2a9, -1, 1, 0, 0, 1);
                 SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x2aa, -1, 0, 0, 0, 1);
-                fn_801F0E34(this_, 0x5005f, 0);
+                Actor_PlaySound(this_, 0x5005f, 0);
                 *(u8*)(p + 0x11c) = 0;
             } else if (fn_802DEB58()) {
                 SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x45e, -1, 1, 0, 0, 1);
                 SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x45f, 0, 0, 0, 0, 1);
-                fn_801F0E34(this_, 0x5003f, 0);
+                Actor_PlaySound(this_, 0x5003f, 0);
             } else {
                 *(f32*)(p + 0x234) = 8.0f + (f32)((u16)(s32)*(f32*)(p + 0xc) & ~0xf);
                 *(f32*)(p + 0x238) = 8.0f + (f32)((u16)(s32)*(f32*)(p + 0x10) & ~0xf);

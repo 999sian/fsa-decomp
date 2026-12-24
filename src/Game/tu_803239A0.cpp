@@ -82,7 +82,7 @@ extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 fn_801F2618(void*, void*, u32);
 extern "C" u8 fn_801F2A10(void*, u32, u32, u32, u32);
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, void*, s32, s32);
-extern "C" void fn_801F0E34(void*, u32, void*);
+extern "C" void Actor_PlaySound(void*, u32, void*);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
 extern "C" u8 fn_80225000(void*, s32);
@@ -203,7 +203,7 @@ extern "C" void fn_80323B68(char* this_) {
                     *(f32*)(this_ + 0x44) = 2.0f;
                 }
             }
-            fn_801F0E34(this_, 0x30027, 0);
+            Actor_PlaySound(this_, 0x30027, 0);
             *(s32*)(this_ + 0x23c) = 100;
             *(s32*)(this_ + 0x108) = 0;
             *(s32*)(this_ + 0x230) = 1;
@@ -217,10 +217,10 @@ extern "C" void fn_80323B68(char* this_) {
                 s32 effect1, effect2;
                 if (fn_802DE9A0() == 1) {
                     effect1 = 0x2a9; effect2 = 0x2aa;
-                    fn_801F0E34(this_, 0x30061, 0);
+                    Actor_PlaySound(this_, 0x30061, 0);
                 } else if (fn_802DEB58()) {
                     effect1 = 0x45e; effect2 = 0x45f;
-                    fn_801F0E34(this_, 0x50042, 0);
+                    Actor_PlaySound(this_, 0x50042, 0);
                 } else { *(u8*)(this_ + 0x11c) = 0; break; }
                 SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0.75f, effect1, -1, 1, 0, 0, 1);
                 SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0.75f, effect2, 0, 0, 0, 0, 1);
@@ -228,7 +228,7 @@ extern "C" void fn_80323B68(char* this_) {
             }
             if (kind == 13 || kind == 0x39) {
                 SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0.75f, 0x3d0, 0, 1, 0, 0, 1);
-                fn_801F0E34(this_, 0x50041, 0);
+                Actor_PlaySound(this_, 0x50041, 0);
                 *(u8*)(this_ + 0x11c) = 0; break;
             }
             *(f32*)(this_ + 0x14) = lbl_80541B78;
@@ -237,10 +237,10 @@ extern "C" void fn_80323B68(char* this_) {
             *(f32*)(this_ + 0x44) = 1.2f;
             *(s32*)(this_ + 0x23c) = 100;
             *(s32*)(this_ + 0x108) = 0;
-            if (fn_80225000(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50074, 0);
-            else if (fn_80224D0C(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50072, 0);
-            else if (fn_80224A04(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50073, 0);
-            else fn_801F0E34(this_, 0x50075, 0);
+            if (fn_80225000(this_ + 0xc, *(s32*)(this_ + 4)) == 1) Actor_PlaySound(this_, 0x50074, 0);
+            else if (fn_80224D0C(this_ + 0xc, *(s32*)(this_ + 4)) == 1) Actor_PlaySound(this_, 0x50072, 0);
+            else if (fn_80224A04(this_ + 0xc, *(s32*)(this_ + 4)) == 1) Actor_PlaySound(this_, 0x50073, 0);
+            else Actor_PlaySound(this_, 0x50075, 0);
             spawnHitMark(this_);
             *(s32*)(this_ + 0x230) = 1;
             break;

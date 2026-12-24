@@ -80,7 +80,7 @@ extern "C" void fn_80349B14(void)
 extern "C" s32 fn_8023DE58(s32 x);
 extern "C" u8 IsPlayerLinked(s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 a);
-extern "C" void fn_801F0E34(void* a, s32 code, s32 z);
+extern "C" void Actor_PlaySound(void* a, s32 code, s32 z);
 extern "C" void fn_801EEC98(void* a, u32 b, u32 c, u32 d, u32 e, void* f, u32 g, u32 h);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" s32 Actor_CreateByID(u32 mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -173,7 +173,7 @@ extern "C" void fn_80349B18(u8* this_) {
 		}
 	}
 	if (*(s32*)(this_ + 0x230) != 0) {
-		fn_801F0E34(this_, 0x4007e, 0);
+		Actor_PlaySound(this_, 0x4007e, 0);
 	}
 	switch (*(s32*)(this_ + 0x230)) {
 	case 0: {

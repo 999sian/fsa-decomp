@@ -58,7 +58,7 @@ extern "C" void fn_8020D7D0(void* p, s32 handle);
 extern "C" s32 CountPlayersStandingOn(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
 extern "C" void fn_80238E08(s32 handle);
-extern "C" void fn_801F0E34(u8* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(u8* this_, s32 a, s32 b);
 extern f32 lbl_80475248[];
 extern const f32 lbl_804751F8[][4];
 extern const f32 lbl_80543014;
@@ -140,7 +140,7 @@ extern "C" void fn_803792C8(u8* this_) {
                 *(u8*)(this_ + 0x243) += 1;
                 if (lbl_80475248[*(u8*)(this_ + 0x241)] < (f32)*(u8*)(this_ + 0x243)) {
                     *(u8*)(this_ + (s32)0x241) += 1;
-                    fn_801F0E34(this_, 0x3004b, 0);
+                    Actor_PlaySound(this_, 0x3004b, 0);
                 }
                 s32 n = (u32)*(u8*)(this_ + 0x243) >> 2;
                 f32 height = lbl_8054301C;

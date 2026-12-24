@@ -23,7 +23,7 @@ extern "C" void fn_801BB30C(void* this_, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" void fn_801BB1AC(void* this_);
 extern "C" void fn_802314D8(s32, f32*);
-extern "C" void fn_801F0E34(void*, u32, s32);
+extern "C" void Actor_PlaySound(void*, u32, s32);
 extern const f32 lbl_80542268;
 extern const f32 lbl_805422AC;
 extern const f32 lbl_80542288;
@@ -118,26 +118,31 @@ extern "C" void fn_8033FA00(char* p) {
 }
 
 extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans) {
-    f32 sx = sin(rot[0]);
-    f32 sy = sin(rot[1]);
-    f32 sz = sin(rot[2]);
-    f32 cx = cos(rot[0]);
-    f32 cy = cos(rot[1]);
-    f32 cz = cos(rot[2]);
-    f32 s0 = scale[0];
-    f32 s1 = scale[1];
-    f32 s2 = scale[2];
-    f32 t0 = trans[0];
-    f32 t1 = trans[1];
-    f32 t2 = trans[2];
+    f32 s2, s1, s0;
+    f32 sx, sy, sz, cx, cy;
+    f32 cxsz, cxcz;
+    f32 cz;
+    sx = sin(rot[0]);
+    sy = sin(rot[1]);
+    sz = sin(rot[2]);
+    cx = cos(rot[0]);
+    cy = cos(rot[1]);
+    cz = cos(rot[2]);
+    s0 = scale[0];
+    s1 = scale[1];
+    s2 = scale[2];
     f32 cysz = cy * sz;
     f32 cycz = cy * cz;
     f32 sxcy = sx * cy;
     f32 sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 cxcz = cx * cz;
+    cxsz = cx * sz;
+    cxcz = cx * cz;
     f32 sxsz = sx * sz;
     f32 sxcz = sx * cz;
+    f32 t2, t1, t0;
+    t0 = trans[0];
+    t1 = trans[1];
+    t2 = trans[2];
     m[0][0] = s0 * cycz;
     m[1][0] = s0 * cysz;
     m[2][0] = s0 * -sy;
@@ -266,7 +271,7 @@ extern "C" void fn_8033FE04(char* p) {
             } else if (fn_8023B0F4(i, (f32*)&rect, *(s32*)(p + 4), lbl_80542288, 0) == 1) {
                 if (!(fn_8022F478(i) && fn_8022CAF8(i) == 5)) {
                     if (*(s32*)(p + 0x248) != 5) {
-                        fn_801F0E34(p, 0x50032, 0);
+                        Actor_PlaySound(p, 0x50032, 0);
                         SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8054227C, 0x15b, 0, -2, 0, 0, 1);
                         SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8054227C, 0x15c, -1, 0, 0, 0, 1);
                     }
@@ -295,7 +300,7 @@ extern "C" void fn_8033FE04(char* p) {
         }
         break;
     case 1:
-        fn_801F0E34(p, 0x50081, 0);
+        Actor_PlaySound(p, 0x50081, 0);
         ltzrResetBox(p);
         ((Ltzr*)p)->v40();
         if (lbl_805422A4 != *(f32*)(p + 0x54)) {
@@ -348,7 +353,7 @@ extern "C" void fn_80340668(void* this_) {
   }
  }
  if(hit==1) {
-  fn_801F0E34(this_,0x50082,0);
+  Actor_PlaySound(this_,0x50082,0);
   ((Ltzr*)this_)->v39();
  }
 }

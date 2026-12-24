@@ -110,7 +110,7 @@ void fn_801CB538(u32 id, void* p, u32 a, u32 b);
 u8 fn_801EAC54(void* sub, s32 v);
 s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern const f32 lbl_8053F774;
-void fn_801F0E34(Actor* a, u32 code, u32 z);
+void Actor_PlaySound(Actor* a, u32 code, u32 z);
 s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, s32 d);
 void* GetPlayerPosition(u32 i);
 u32 fn_8023B6CC(u32 i);
@@ -909,14 +909,14 @@ u32 fn_801F37AC(Actor* actor, u32 damage, void* sourcePos, u32 effectOffset, u32
         if ((s32)actor->mHealth <= 0) {
             actor->mHealth = 0;
             if ((s32)actor->mSoundSet > 0) {
-                fn_801F0E34(actor, lbl_80469F38[actor->mSoundSet - 1], 0);
+                Actor_PlaySound(actor, lbl_80469F38[actor->mSoundSet - 1], 0);
             }
-            if ((s32)actor->mRapidHitCount == 0) fn_801F0E34(actor, 0x40002, 0);
+            if ((s32)actor->mRapidHitCount == 0) Actor_PlaySound(actor, 0x40002, 0);
         } else {
             if ((s32)actor->mSoundSet > 0) {
-                fn_801F0E34(actor, lbl_80469EF8[actor->mSoundSet - 1], 0);
+                Actor_PlaySound(actor, lbl_80469EF8[actor->mSoundSet - 1], 0);
             }
-            if ((s32)actor->mRapidHitCount == 0) fn_801F0E34(actor, 0x40002, 0);
+            if ((s32)actor->mRapidHitCount == 0) Actor_PlaySound(actor, 0x40002, 0);
         }
         handled = 1;
     }
@@ -1047,7 +1047,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 				if (a->field_10C >= 0 && a->field_10C < 4 && fn_80237060(a->field_10C) >= 2) {
 					SpawnParticleEffect(a->field_04, &a->field_0C, sc, 0x17a, 1, 1, 0, 0, 1);
 					SpawnParticleEffect(a->field_04, &a->field_0C, sc, 0x17b, 1, 1, 0, 0, 1);
-					fn_801F0E34(a, 0x5006b, 0);
+					Actor_PlaySound(a, 0x5006b, 0);
 					goto done;
 				}
 				effect = 0x174;
@@ -1105,7 +1105,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 			} else {
 				SpawnParticleEffect(a->field_04, &randomPos, 1.0f, 0x24a, 0, 2, 0, 0, 1);
 				SpawnParticleEffect(a->field_04, &randomPos, 1.0f, 0x24b, 0, 2, 0, 0, 1);
-				fn_801F0E34(a, 0x40002, 0);
+				Actor_PlaySound(a, 0x40002, 0);
 			}
 			a->field_E8--;
 			if ((s32)a->field_E8 > 0) {
@@ -1352,10 +1352,10 @@ extern "C" void fn_801F3604(Actor* a) {
 /* --- 0x801F4694: replay the recorded state + default code ------------------- */
 extern "C" void fn_801F4694(const Actor* a) {
     if ((s32)a->field_190 > 0) {
-        fn_801F0E34((Actor*)a, lbl_80469F38[a->field_190 - 1], 0);
+        Actor_PlaySound((Actor*)a, lbl_80469F38[a->field_190 - 1], 0);
     }
     if ((s32)a->field_E8 == 0) {
-        fn_801F0E34((Actor*)a, 0x40002, 0);
+        Actor_PlaySound((Actor*)a, 0x40002, 0);
     }
 }
 
@@ -1794,9 +1794,9 @@ void Actor::v07() {
         fn_80235B68(field_10C, field_198);
     }
     if ((s32)field_BC == 3 || (s32)field_BC == 4) {
-        fn_801F0E34(this, 0x400f0, 0);
+        Actor_PlaySound(this, 0x400f0, 0);
     } else {
-        fn_801F0E34(this, 0x40003, 0);
+        Actor_PlaySound(this, 0x40003, 0);
     }
     detach();
 }
@@ -2167,7 +2167,7 @@ static s32 slotTail(Actor* a, u32 code, u32 z) {
 }
 
 /* Dispatch half: guards, then the four slot-sound blocks. */
-extern "C" s32 fn_801F0E34(const Actor* a, u32 code, u32 z) {
+extern "C" s32 Actor_PlaySound(const Actor* a, u32 code, u32 z) {
     if ((s32)a->field_04 >= 8) {
         if (!fn_8022BB48(a->field_04, (Vec*)&a->field_0C)) {
             return 0;
@@ -3088,7 +3088,7 @@ extern "C" u32 v09__5ActorFv(Actor* actor, f32 offsetX, f32 offsetY, f32 spread)
         SpawnParticleEffect(actor->mRoom, &pos, 1.0f, 0x69, 2, 0, 0, 0, 1);
     }
     if ((actor->mDefeatTimer & 0x1F) == 0) {
-        fn_801F0E34(actor, 0x30001, 0);
+        Actor_PlaySound(actor, 0x30001, 0);
     }
     if (actor->mDefeatTimer == 0) {
         if ((s32)actor->mRoom < 8) {
@@ -3097,7 +3097,7 @@ extern "C" u32 v09__5ActorFv(Actor* actor, f32 offsetX, f32 offsetY, f32 spread)
         SpawnParticleEffect(actor->mRoom, (f32*)&actor->mPos, 0.3f, 0x59, 0, 0, 0, 0, 1);
         SpawnParticleEffect(actor->mRoom, (f32*)&actor->mPos, 0.375f, 0x5A, 1, 0, 0, 0, 1);
         SpawnParticleEffect(actor->mRoom, (f32*)&actor->mPos, 0.375f, 0x5B, 1, 0, 0, 0, 1);
-        fn_801F0E34(actor, 0x30001, 0);
+        Actor_PlaySound(actor, 0x30001, 0);
         GetActorPool();
         fn_801F6884();
         Vec pos;

@@ -21,7 +21,7 @@ extern "C" void* GetActorPool(Actor*);
 extern "C" void* Actor_CreateByID(void*, u32, s32, Vec*, s32, s32, s32);
 extern "C" u16 getMapCellType(Vec*);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_801F0E34(Actor*, u32, s32);
+extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8023AF14(void* a, void* b, f32 c, s32 d);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
@@ -65,7 +65,7 @@ extern "C" void fn_802B6228(char* p) {
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540A3C, 0x8c, 1, 0, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540A3C, 0x8d, 1, 0, 0, 0, 1);
     }
-    fn_801F0E34((Actor*)p, 0x30003, 0);
+    Actor_PlaySound((Actor*)p, 0x30003, 0);
     *(u8*)(p + 0x11c) = 0;
 }
 extern "C" void fn_802B6358(void* this_) {

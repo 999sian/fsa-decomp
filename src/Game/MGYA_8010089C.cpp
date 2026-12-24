@@ -29,7 +29,7 @@ extern const char lbl_80463BA0[];
 extern u8* lbl_8053AF18;
 extern const f32 lbl_8053C154;
 extern const f32 lbl_8053C140;
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
@@ -119,7 +119,7 @@ extern "C" void fn_801008FC(MGYA* this_) {
     if (pl < 0) {
         return;
     }
-    fn_801F0E34(this_, 0x40099, 0);
+    Actor_PlaySound(this_, 0x40099, 0);
     if (IsPlayerLinked(pl)) {
         pl = GetPlayerLinkTargetIndex(pl);
     }
@@ -129,7 +129,7 @@ extern "C" void fn_801008FC(MGYA* this_) {
         SpawnParticleEffect(this_->m04, &pos, 0x59, 1, 1, 0, 0, 1, lbl_8053C140);
         SpawnParticleEffect(this_->m04, &pos, 0x5a, 1, 1, 0, 0, 1, lbl_8053C140);
         SpawnParticleEffect(this_->m04, &pos, 0x5b, 1, 1, 0, 0, 1, lbl_8053C140);
-        fn_801F0E34(this_, 0x30001, 0);
+        Actor_PlaySound(this_, 0x30001, 0);
         f32 xy[2];
         xy[0] = pos.x;
         xy[1] = pos.y;

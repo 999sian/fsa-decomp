@@ -164,7 +164,7 @@ void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
 u8 fn_801D21F0(void* anim);
-void fn_801F0E34(void* this_, s32 p1, s32 p2);
+void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 char* fn_802D6A9C(void);
 void* GetActorPool();
 void* ActorPool_GetByHandle(void* base, s32 id);
@@ -202,7 +202,7 @@ void fn_802224D0(void* this_) {
         if (*(s32*)(p + 0x24c) > 1 && fn_801D21F0(p + 0x270)) {
             fn_80222668(this_, 6);
         } else if (*(s32*)(p + 0x24c) == 0x19) {
-            fn_801F0E34(this_, 0x400c6, 0);
+            Actor_PlaySound(this_, 0x400c6, 0);
         }
         break;
     case 6:

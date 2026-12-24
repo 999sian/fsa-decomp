@@ -302,7 +302,7 @@ extern "C" void fn_801AAF44(char* p) {
 extern "C" u8 fn_802379E4(s32, void*);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
-extern "C" void fn_801F0E34(void*, u32, s32);
+extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void fn_801EF510(void*);
 extern "C" double fabs(double);
@@ -350,7 +350,7 @@ extern "C" void fn_801AB6A8(char* p) {
                 if(fn_802379E4(player,&pos)) {
                     SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x117,0,1,0,0,1,1.0f);
                     SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x118,0,1,0,0,1,1.0f);
-                    fn_801F0E34(p,0x400d1,0);
+                    Actor_PlaySound(p,0x400d1,0);
                 }
                 *(s32*)(p+0x230)=5;
             }

@@ -12,7 +12,7 @@ static inline u16 getGroundType(u32 room, void* pos) {
 }
 extern "C" u8 fn_801CD2F8(u32 o);
 extern "C" u8 fn_802DEB58();
-extern "C" void fn_801F0E34(void* a, u32 code, u32 z);
+extern "C" void Actor_PlaySound(void* a, u32 code, u32 z);
 
 
 extern "C" u8* SpawnParticleEffect(int owner, const void* pos, f32 scale, int id, int a, int b, int c, int d, int e);
@@ -97,23 +97,23 @@ extern "C" void fn_8020CFC4(const Actor* o) {
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA0C, 0x3d0, 0, 1, 0, 0, 1);
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
-        fn_801F0E34((void*)o, 0x30022, 0);
+        Actor_PlaySound((void*)o, 0x30022, 0);
         break;
     case 0xe:
         if (fn_801CD2F8(o->field_04)) {
-            fn_801F0E34((void*)o, 0x4003e, 0);
+            Actor_PlaySound((void*)o, 0x4003e, 0);
         } else {
             SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x2a9, -1, 0, 0, 0, 1);
             SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x2aa, 0, 1, 0, 0, 1);
             if (fn_802DEB58()) {
-                fn_801F0E34((void*)o, 0x30022, 0);
+                Actor_PlaySound((void*)o, 0x30022, 0);
             } else {
-                fn_801F0E34((void*)o, 0x5005f, 0);
+                Actor_PlaySound((void*)o, 0x5005f, 0);
             }
         }
         break;
     default:
-        fn_801F0E34((void*)o, 0x4003e, 0);
+        Actor_PlaySound((void*)o, 0x4003e, 0);
         break;
     }
 }
@@ -123,21 +123,21 @@ extern "C" u16 getMapCellType(void* p, u32 b);
 extern "C" u8 fn_80224B88(void* p, u32 b);
 extern "C" u8 fn_8022517C(void* p, u32 b);
 extern "C" u8 fn_80224E88(void* p, u32 b);
-extern "C" void fn_801F0E34(void* a, u32 code, u32 z);
+extern "C" void Actor_PlaySound(void* a, u32 code, u32 z);
 #pragma optimization_level 4
 extern "C" void fn_8020D16C(const Actor* o) {
     if (getMapCellType((void*)&o->field_0C, o->field_04) == 0x39) {
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
         SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
-        fn_801F0E34((void*)o, 0x400e0, 0);
+        Actor_PlaySound((void*)o, 0x400e0, 0);
     } else if (fn_80224B88((void*)&o->field_0C, o->field_04)) {
-        fn_801F0E34((void*)o, 0x400e1, 0);
+        Actor_PlaySound((void*)o, 0x400e1, 0);
     } else if (fn_8022517C((void*)&o->field_0C, o->field_04)) {
-        fn_801F0E34((void*)o, 0x400df, 0);
+        Actor_PlaySound((void*)o, 0x400df, 0);
     } else if (fn_80224E88((void*)&o->field_0C, o->field_04)) {
-        fn_801F0E34((void*)o, 0x50071, 0);
+        Actor_PlaySound((void*)o, 0x50071, 0);
     } else {
-        fn_801F0E34((void*)o, 0x4004f, 0);
+        Actor_PlaySound((void*)o, 0x4004f, 0);
     }
 }
 #pragma optimization_level reset

@@ -246,7 +246,7 @@ extern "C" s32 CountPlayersStandingOn(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
 extern "C" void fn_80238E08(s32 handle);
 extern "C" void fn_80238D50(s32 handle);
-extern "C" void fn_801F0E34(void* p, u32 a, s32 b);
+extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 
 struct YasiRoomMgr {
     u8 cur;
@@ -500,7 +500,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
                 } else {
                     ((JGeometry::TVec3f*)(this_ + 0x230))->set(*(JGeometry::TVec3f*)(this_ + 0xc));
                 }
-                fn_801F0E34(this_, 0x30004, 0);
+                Actor_PlaySound(this_, 0x30004, 0);
             }
         } else if ((flags >> 7) & 1) {
             if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24)) > 1.0f) {
@@ -519,7 +519,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
                         *(f32*)(this_ + 0x40) = 0.5f;
                     }
                     ((JGeometry::TVec3f*)(this_ + 0x230))->set(*(JGeometry::TVec3f*)(this_ + 0xc));
-                    fn_801F0E34(this_, 0x30004, 0);
+                    Actor_PlaySound(this_, 0x30004, 0);
                 } else {
                     *(s32*)(this_ + 0x240) = c2 - 1;
                 }
@@ -576,7 +576,7 @@ extern "C" const char lbl_8046C120[];
 
 extern "C" u8 fn_8028C518(u8* p, u8 idx);
 extern "C" void fn_8029E9EC(void* sys, const void* pos, s32 room, u32 id, s32 c, u8 idx);
-extern "C" void fn_801F0E34(void* p, u32 a, s32 b);
+extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern "C" void fn_8028D5D0(u8* actor) {
     // Initialize Yasi bounds and placement, snapping the moving variant to the tile center.
     JGeometry::TVec3<f32> probePos;
@@ -686,7 +686,7 @@ extern "C" void fn_8028D5D0(u8* actor) {
         u32 effectIndex = (((Actor*)actor)->field_90  >>  4) & 7;
         u8 direction = (((Actor*)actor)->field_90  >>  2) & 3;
         fn_8029E9EC(lbl_8053AC98, actor + 0xc, *(u32*)(actor + 4), (u16)(effectIndex + 0x21), 0, direction);
-        fn_801F0E34(actor, 0x30004, 0);
+        Actor_PlaySound(actor, 0x30004, 0);
     }
     *(s32*)(actor + 0x23c) = 0;
     *(s32*)(actor + 0x240) = 0;

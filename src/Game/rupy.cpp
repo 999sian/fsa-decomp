@@ -182,7 +182,7 @@ extern const f32 lbl_80541DA4;
 extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" u8 fn_802DEB58(void);
-extern "C" void fn_801F0E34(void* this_, u32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* this_, u32 id, s32 flag);
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern void* lbl_8053AAF8;
 extern const f32 lbl_80541DA8;
@@ -436,12 +436,12 @@ extern "C" s32 fn_8032B0A4(void* this_) {
             if (fn_802DE9A0() == 1) {
                 splashId = 0x2a9;
                 rippleId = 0x2aa;
-                fn_801F0E34(this_, 0x50040, 0);
+                Actor_PlaySound(this_, 0x50040, 0);
             } else {
                 if (fn_802DEB58() == 1) {
                     splashId = 0x45e;
                     rippleId = 0x45f;
-                    fn_801F0E34(this_, 0x5003f, 0);
+                    Actor_PlaySound(this_, 0x5003f, 0);
                 } else {
                     return 1;
                 }
@@ -474,7 +474,7 @@ extern "C" s32 fn_8032B0A4(void* this_) {
             } else {
                 SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, 0x3d0, 0, 1, 0, 0, 1);
             }
-            fn_801F0E34(this_, 0x30022, 0);
+            Actor_PlaySound(this_, 0x30022, 0);
         }
         *(s32*)(p + 0x230) = 6;
         return 1;
@@ -503,7 +503,7 @@ extern "C" s32 fn_8032B3F8(void* this_) {
             }
             if (rupee->mHasBounced == 0) {
                 if (fn_802DEBA0() == 0) {
-                    fn_801F0E34(this_, RUPY_BOUNCE_SOUND, 0);
+                    Actor_PlaySound(this_, RUPY_BOUNCE_SOUND, 0);
                 }
                 rupee->mHasBounced = 1;
                 if (rupee->mBouncesStraight == 0) {
@@ -547,7 +547,7 @@ extern "C" s32 fn_8032B3F8(void* this_) {
                 }
                 if (rupee->mHasBounced == 0) {
                     if (fn_802DEBA0() == 0) {
-                        fn_801F0E34(this_, RUPY_BOUNCE_SOUND, 0);
+                        Actor_PlaySound(this_, RUPY_BOUNCE_SOUND, 0);
                     }
                     rupee->mHasBounced = 1;
                     rupee->mVel.z = lbl_80541D88;
@@ -1006,7 +1006,7 @@ extern "C" void fn_8032C664(u8* p) {
         }
         break;
     case 0xf:
-        fn_801F0E34(p, 0x5006d, 0);
+        Actor_PlaySound(p, 0x5006d, 0);
         {const u16* sounds=lbl_80471990;
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }

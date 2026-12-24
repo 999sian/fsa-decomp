@@ -54,7 +54,7 @@ extern "C" void fn_8010DF78(void);
 extern "C" void* fn_8011921C(void);
 extern "C" void fn_801183BC(void);
 extern "C" void fn_8030C210(void* a, void* b);
-extern "C" void fn_801F0E34(void* p, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" void fn_80388EEC(s32 a);
@@ -263,7 +263,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_80118454(void);
     extern void fn_80230FD0(s32, s32);
     extern s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
-    extern void fn_801F0E34(void*, s32, s32);
+    extern void Actor_PlaySound(void*, s32, s32);
     extern void fn_801EE434(void*);
     extern s32 getInstance__10ScreenFadeFv(void);
     extern void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
@@ -299,10 +299,10 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         *(u8*)(this_ + 0x11d) = 1;
         *(s32*)(this_ + 0x314) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x228, 1, 1, 0, 0, 1);
         *(s32*)(this_ + 0x318) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x229, 1, 1, 0, 0, 1);
-        fn_801F0E34(this_, 0x40089, 0);
+        Actor_PlaySound(this_, 0x40089, 0);
         break;
     case 5:
-        fn_801F0E34(this_, 0x40041, 0);
+        Actor_PlaySound(this_, 0x40041, 0);
         break;
     case 6:
         *(u8*)(this_ + 0x11d) = 0;
@@ -312,7 +312,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         *(s32*)(this_ + 0x318) = 0;
         *(u8*)(this_ + 0x304) = 1;
         *(f32*)(this_ + 0x300) = 0.0f;
-        fn_801F0E34(this_, 0x400ba, 0);
+        Actor_PlaySound(this_, 0x400ba, 0);
         break;
     case 7:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 1, 0, 0, 0x46, 0);
@@ -334,7 +334,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         if (fn_8038BD08(0, 0x4b4, room, &copy, 0x62)) {
             fn_8011921C();
             fn_80118454();
-            fn_801F0E34(this_, 0x4006c, 0);
+            Actor_PlaySound(this_, 0x4006c, 0);
         }
         break;
     }
@@ -558,7 +558,7 @@ extern "C" void fn_8011661C(u8* this_) {
         case 0x889:
         case 0x8ac:
         case 0x8ca:
-            fn_801F0E34(this_, DMGF_SOUND_TALK, 0);
+            Actor_PlaySound(this_, DMGF_SOUND_TALK, 0);
             break;
         }
         fn_8022FE80(0, actor->mRoom, actor->mHandle, 1, 0);
@@ -578,7 +578,7 @@ extern "C" void fn_8011661C(u8* this_) {
     }
     fn_801EB418(actor->mEffectRing, &actor->mEffectRingPos);
     if (fn_801EB648(actor->mEffectRing)) {
-        fn_801F0E34(this_, DMGF_SOUND_EFFECT_RING, 0);
+        Actor_PlaySound(this_, DMGF_SOUND_EFFECT_RING, 0);
     }
     fn_801D1C18(actor->mAnim);
 }

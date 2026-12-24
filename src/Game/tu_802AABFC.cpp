@@ -56,7 +56,7 @@ extern "C" u8* GetActorPool(void);
 extern "C" void LoadBgCharData(int, int, int, int, int, int);
 extern "C" int fn_802D6A9C(void);
 extern "C" void fn_802D7920(int, int);
-extern "C" void fn_801F0E34(void* this_, u32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern "C" void fn_801F0D20(void* this_, s32 id);
 
 extern "C" Actor* fn_802AABFC(Actor* param_1, s16 param_2)
@@ -89,7 +89,7 @@ extern "C" void fn_802AAC60(int* param_1)
             ret = (int)obj->getResource(0x53434820, lbl_8046C878);
             LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0, 0, 0x40, 0xc0);
             param_1[0x8c] = 1;
-            fn_801F0E34(param_1, 0x30015, 0);
+            Actor_PlaySound(param_1, 0x30015, 0);
         }
         /* fall through */
     case 1:
@@ -119,7 +119,7 @@ extern "C" void fn_802AAC60(int* param_1)
             ret = (int)obj->getResource(0x53434820, lbl_8046C878);
             LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0xc0, 0, 0x40, 0xc0);
             param_1[0x8c] = 3;
-            fn_801F0E34(param_1, 0x30016, 0);
+            Actor_PlaySound(param_1, 0x30016, 0);
             param_1[0x8e] = 2;
         }
         break;

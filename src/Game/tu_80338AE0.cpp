@@ -49,7 +49,7 @@ extern "C" void __dl__FPv(void* p);
 extern "C" void fn_80338AE0(void) {
 }
 
-extern "C" void fn_801F0E34(void* obj, u32 a, u32 b);
+extern "C" void Actor_PlaySound(void* obj, u32 a, u32 b);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 inline void sortWarpPlayers(s32* order) {
@@ -86,7 +86,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
     right = F32(actor,0x68);
     left += xOrigin;
     right += xOrigin;
-    fn_801F0E34(actor,0x5003b,0);
+    Actor_PlaySound(actor,0x5003b,0);
     u8* settings = *(u8**)(lbl_8053AB10+0x2c);
     if (settings[0xc] > 0x80) {
         u32 alpha = settings[0xc]-1;
@@ -171,7 +171,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         }
         break;
     case 2: {
-        fn_801F0E34(actor,0x5003a,0);
+        Actor_PlaySound(actor,0x5003a,0);
         f32 maxY=0.0f;
         for(s32 i=0;i<4;i++) {
             if(maxY<((JGeometry::TVec3<f32>*)GetPlayerPosition(i))->y)
@@ -181,7 +181,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         break;
     }
     case 3:
-        fn_801F0E34(actor,0x5003a,0);
+        Actor_PlaySound(actor,0x5003a,0);
         S32(actor,0x244)--;
         if(S32(actor,0x244)<=0) {
             fn_802D9FF4(fn_802D6A9C(),S32(actor,0x238),S32(actor,0x23c));

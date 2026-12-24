@@ -121,7 +121,7 @@ extern "C" void fn_800F6328(char* this_) {
 extern "C" void fn_800F5E08(char* this_);
 extern "C" void fn_800F555C(char* this_);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
-extern "C" void fn_801F0E34(void* actor, u32 msg, s32 arg);
+extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
@@ -149,7 +149,7 @@ extern "C" void fn_800F5248(char* this_) {
         }
         OIWA_POS(this_) += OIWA_VEL(this_);
         if (*(f32*)(this_ + 0x14) <= 0.0f) {
-            fn_801F0E34(this_, 0x30075, 0);
+            Actor_PlaySound(this_, 0x30075, 0);
             SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
             SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x77, 0, 0, 0, 0, 1, 0.8f);
             fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
@@ -178,7 +178,7 @@ extern "C" void fn_800F5248(char* this_) {
             if (*(s32*)(this_ + 0x240) > 1) {
                 scale = 0.5f;
             }
-            fn_801F0E34(this_, 0x3005a, 0);
+            Actor_PlaySound(this_, 0x3005a, 0);
             SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x497, 0, 0, 0, 0, 1, scale);
             SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x498, 0, 0, 0, 0, 1, scale);
             *(u8*)(this_ + 0x11c) = 0;
@@ -320,7 +320,7 @@ extern "C" void fn_800F5E08(char* this_) {
         }
         *(f32*)(this_ + 0x14) = 0.0f;
         *(f32*)(this_ + 0x44) = 1.0f;
-        fn_801F0E34(this_, 0x30028, 0);
+        Actor_PlaySound(this_, 0x30028, 0);
         char* eff = (char*)SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x3cf, 1, 0, 0, 0, 1, 1.2f);
         if (eff != 0) {
             *(f32*)(eff + 0x3c) = 0.0f;
@@ -338,7 +338,7 @@ extern "C" void fn_800F5E08(char* this_) {
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
                     *(s32*)(this_ + 0x240) = 1;
                     ((OiwaActor*)this_)->v10(0xff, 1);
-                    fn_801F0E34(this_, 0x4002c, 0);
+                    Actor_PlaySound(this_, 0x4002c, 0);
                     bid = fn_801F778C(GetActorPool(), 'BTIN', this_ + 0xc, 0);
                     char* b = (char*)ActorPool_GetByHandle(GetActorPool(), bid);
                     OIWA_POS(this_) = OIWA_POS(b);
@@ -643,7 +643,7 @@ extern "C" void fn_800F555C(char* this_) {
         } else {
             f32 z = 0.0f;
             if (z != *(f32*)(this_ + 0x3c) || z != *(f32*)(this_ + 0x40)) {
-                fn_801F0E34(this_, 0x30060, 0);
+                Actor_PlaySound(this_, 0x30060, 0);
             }
             fn_801F2B7C(this_, 2, -1, 6);
         }
@@ -658,7 +658,7 @@ extern "C" void fn_800F555C(char* this_) {
             if (z == *(f32*)(this_ + 0x3c) && z == *(f32*)(this_ + 0x40)) {
                 fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x3cf, 0, 0, 0, 0, 1, 1.2f);
-                fn_801F0E34(this_, 0x4002c, 0);
+                Actor_PlaySound(this_, 0x4002c, 0);
                 fn_801F0D20(this_, 3);
                 *(s32*)(this_ + 0x240) = 2;
                 *(s8*)(this_ + 0x232) = -1;
@@ -682,7 +682,7 @@ extern "C" void fn_800F555C(char* this_) {
             if (present == 1) {
                 fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 2.0f, 0.0f);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x3cf, 0, 0, 0, 0, 1, 1.2f);
-                fn_801F0E34(this_, 0x4002c, 0);
+                Actor_PlaySound(this_, 0x4002c, 0);
             }
         }
         if (*(s8*)(this_ + 0x232) == -1 && 0.0f == *(f32*)(this_ + 0x44)) {

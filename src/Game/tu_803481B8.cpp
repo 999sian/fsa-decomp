@@ -22,7 +22,7 @@ extern "C" void* fn_803481B8(void* this_, s16 freeFlag) {
 extern "C" void fn_80348218(void) {}
 
 extern "C" u8 fn_802DEBA0();
-extern "C" void fn_801F0E34(void*,s32,s32);
+extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" void fn_801F0D20(void*,s32);
 extern "C" void fn_802D8050(char*,s32,u8,u8);
 extern "C" u8* fn_801902C0();
@@ -36,10 +36,10 @@ extern "C" void fn_8034821C(Spbg* part) {
             part->mState = SPBG_OPENING;
             switch (part->mKind) {
             case SPBG_GATE:
-                if (!fn_802DEBA0()) fn_801F0E34(part, SPBG_SOUND_GATE_OPEN, 0);
+                if (!fn_802DEBA0()) Actor_PlaySound(part, SPBG_SOUND_GATE_OPEN, 0);
                 break;
             case SPBG_DOOR:
-                if (!fn_802DEBA0()) fn_801F0E34(part, SPBG_SOUND_DOOR_OPEN, 0);
+                if (!fn_802DEBA0()) Actor_PlaySound(part, SPBG_SOUND_DOOR_OPEN, 0);
                 break;
             }
         }
@@ -70,7 +70,7 @@ extern "C" void fn_8034821C(Spbg* part) {
             if ((u8)part->v11() == 1) {
                 if (part->mOpenFrames < SPBG_WINDOW_FRAMES) {
                     if (part->mMotion != SPBG_MOTION_OPENING) {
-                        fn_801F0E34(part, SPBG_SOUND_WINDOW_OPEN, 0);
+                        Actor_PlaySound(part, SPBG_SOUND_WINDOW_OPEN, 0);
                         part->mMotion = SPBG_MOTION_OPENING;
                     }
                     ++part->mOpenFrames;
@@ -86,7 +86,7 @@ extern "C" void fn_8034821C(Spbg* part) {
             } else {
                 if (part->mOpenFrames > 0) {
                     if (part->mMotion != SPBG_MOTION_CLOSING) {
-                        fn_801F0E34(part, SPBG_SOUND_WINDOW_CLOSE, 0);
+                        Actor_PlaySound(part, SPBG_SOUND_WINDOW_CLOSE, 0);
                         part->mMotion = SPBG_MOTION_CLOSING;
                     }
                     part->mOpenFrames -= SPBG_WINDOW_CLOSE_SPEED;

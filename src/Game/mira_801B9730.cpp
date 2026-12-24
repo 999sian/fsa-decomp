@@ -168,7 +168,7 @@ struct MiraRandom {
 };
 
 extern "C" void fn_801D22A0(void* obj, u32 a, u32 b);
-extern "C" void fn_801F0E34(void* target, s32 soundId, s32 flag);
+extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
 extern char* lbl_8053AAF8;
 extern const f32 lbl_8053EB8C;
 extern const f32 lbl_8053EB90;
@@ -310,8 +310,8 @@ extern "C" void fn_801B9DD4(char* mira, s32 nextState) {
                 (*emitter)->setColor(effectColor);
             }
         }
-        fn_801F0E34(mira, 0x5007e, 0);
-        fn_801F0E34(mira, 0x40003, 0);
+        Actor_PlaySound(mira, 0x5007e, 0);
+        Actor_PlaySound(mira, 0x40003, 0);
         *(u8*)(mira + 0x11d) = 0;
         break;
     }

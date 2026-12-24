@@ -156,7 +156,7 @@ extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" void fn_801F714C(u16*, u16, s32, s32);
 extern "C" f32* GetPlayerPosition(s32);
-extern "C" void fn_801F0E34(void*, u32, s32);
+extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" double fabs(double);
 extern f32 sincosTable___5JMath[];
 extern "C" void fn_8015CCF8(char* this_) {
@@ -261,8 +261,8 @@ extern "C" void fn_8015CCF8(char* this_) {
             }
         }
         if (changed == 1) {
-            fn_801F0E34(this_, 0x4000f, 0);
-            fn_801F0E34(this_, 0x400a9, 0);
+            Actor_PlaySound(this_, 0x4000f, 0);
+            Actor_PlaySound(this_, 0x400a9, 0);
         }
         break;
     }

@@ -26,7 +26,7 @@ extern "C" void fn_8022149C(void* this_, s32 param);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801CE2BC(void* this_);
 extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 f);
 extern "C" void detach__5ActorFv(void* this_);
@@ -176,7 +176,7 @@ extern "C" void fn_80221184(void* this_) {
     f32 a = JMAAtan2Radian(F32(this_, 0x3c), F32(this_, 0x40));
     S32(this_, 0x98) = ClassifyBamAngleToQuadrant((s32)(a * lbl_8053FE7C) - 0x8000);
     fn_801D22DC((char*)this_ + 0x270, S32(this_, 0x98) + 0xc, 0, 0);
-    fn_801F0E34(this_, 0x400c2, 0);
+    Actor_PlaySound(this_, 0x400c2, 0);
 }
 #pragma fp_contract reset
 
@@ -259,9 +259,9 @@ extern "C" void fn_8022149C(void* this_, s32 state) {
         F32(p, 0x40) = lbl_8053FE78;
         fn_801D22DC(p + 0x270, S32(p, 0x98), 0, 0);
         if (state == 0) {
-            fn_801F0E34(this_, 0x40037, 0);
+            Actor_PlaySound(this_, 0x40037, 0);
         } else if (state == 1) {
-            fn_801F0E34(this_, 0x4004a, 0);
+            Actor_PlaySound(this_, 0x4004a, 0);
         }
         break;
     case 2: {

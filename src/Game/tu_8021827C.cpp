@@ -56,7 +56,7 @@ extern "C" bool fn_801CD2F8(s32 id);
 extern "C" u8 fn_8022BA58(s32 room, f32* pos);
 extern "C" bool fn_8030C2A8(u8* p, f32* v);
 extern "C" bool fn_801E1DE8(void* this_);
-extern "C" void fn_801F0E34(void* p, u32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* p, u32 id, s32 flag);
 #pragma opt_propagation off
 extern "C" void fn_8021827C(u8* p) {
     u8 buf[0x10];
@@ -115,9 +115,9 @@ extern "C" void fn_8021835C(u8* p) {
             if (!(f & 0x200000) && !(f & 0x4000)) {
                 if (!fn_801E1DE8(p)) {
                     if (*(u32*)(p + 0x230) & 0x20000) {
-                        fn_801F0E34(p, 0x5001C, 0);
+                        Actor_PlaySound(p, 0x5001C, 0);
                     } else {
-                        fn_801F0E34(p, 0x50018, 0);
+                        Actor_PlaySound(p, 0x50018, 0);
                     }
                 }
                 *(u32*)(p + 0x230) |= 0x200000;
@@ -126,7 +126,7 @@ extern "C" void fn_8021835C(u8* p) {
             u32 f = *(u32*)(p + 0x230);
             if ((f & 0x200000) && !(f & 0x400000) && (f & 0x4000) && !(f & 0x80000) && *(s32*)(p + 0x2bc) >= 0) {
                 if (!fn_801E1DE8(p)) {
-                    fn_801F0E34(p, 0x5001B, 0);
+                    Actor_PlaySound(p, 0x5001B, 0);
                 }
                 *(u32*)(p + 0x230) |= 0x400000;
             }

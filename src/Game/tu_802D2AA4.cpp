@@ -53,7 +53,7 @@ extern "C" void fn_802D2B04(void* this_, s32 b, s32 c) {
 
 extern "C" u16 getMapCellType(YasiVec* pos, u32 room);
 extern "C" void SpawnParticleEffect(u32 room, YasiVec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_802D2B28(char* p) {
@@ -63,7 +63,7 @@ extern "C" void fn_802D2B28(char* p) {
         *(f32*)(p + 0x3c) = lbl_80540F18;
         *(f32*)(p + 0x40) = lbl_80540F18;
         *(f32*)(p + 0x44) = lbl_80540F18;
-        fn_801F0E34(p, 0x30047, 0);
+        Actor_PlaySound(p, 0x30047, 0);
         SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540F1C, 0x4f3, -1, 1, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540F1C, 0x4f4, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540F1C, 0x4f5, 0, 0, 0, 0, 1);
@@ -80,7 +80,7 @@ extern "C" void fn_802D2B28(char* p) {
                 SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540F1C, 0x8b, 1, 0, 0, 0, 1);
             }
         }
-        fn_801F0E34(p, 0x30003, 0);
+        Actor_PlaySound(p, 0x30003, 0);
         *(u8*)(p + 0x11c) = 0;
     }
 }

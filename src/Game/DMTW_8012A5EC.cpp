@@ -55,7 +55,7 @@ extern "C" u8 fn_803865B8(s32);
 extern "C" void fn_80388EEC(s32);
 extern s32 lbl_804650C8[];
 extern const u8 lbl_8053CB60[4];
-extern "C" void fn_801F0E34(void* self, u32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* self, u32 id, s32 flag);
 extern "C" f32 lbl_8053CB90;
 extern "C" void fn_80239914(void*, u32, u32);
 extern "C" u8 fn_8012A5EC(void* this_)
@@ -270,7 +270,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
             SpawnParticleEffect(*(u32*)(actor + 4), &fourthEffectPosition, lbl_8053CB90, 0x46e, 0, 1, 0, 0, 1);
             SpawnParticleEffect(*(u32*)(actor + 4), (void*)(actor + 0x238), lbl_8053CB90, 0x471, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(u32*)(actor + 4), (void*)(actor + 0x238), lbl_8053CB90, 0x472, 0, 0, 0, 0, 1);
-            fn_801F0E34(actor, 0x50063, 0);
+            Actor_PlaySound(actor, 0x50063, 0);
             *(s32*)(actor + 0x2c0) = 0;
         } else if (*(s32*)(actor + 0x250) == 0x51d) {
             *(s32*)(actor + 0x2c0) = 0xb;
@@ -290,7 +290,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
             if (*(s32*)(actor + 0x250) == 0x2da) {
                 *(s32*)(actor + 0x2c0) = 0xe;
                 *(s32*)(actor + 0x2bc) = 9;
-                fn_801F0E34(actor, 0x50064, 0);
+                Actor_PlaySound(actor, 0x50064, 0);
             }
         } else {
             if (*(s32*)(actor + 0x2bc) == 0) {
@@ -610,7 +610,7 @@ extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
             }
         }
         *(s32*)(this_ + 0x234) = 0;
-        fn_801F0E34(this_, 0x50062, 0);
+        Actor_PlaySound(this_, 0x50062, 0);
     }
 }
 
@@ -904,11 +904,10 @@ extern "C" void fn_8012C914(char* this_) {
     *(f32*)(this_ + 0x68) = 8.0f;
     *(f32*)(this_ + 0x6c) = 8.0f;
     u32 bgm = *(u32*)(gSoundMgr + 0x58);
-    s32 time = 0x3c;
     if (bgm != 0x100001c) {
-        fn_80458F9C(gSoundMgr, time);
+        fn_80458F9C(gSoundMgr, 0x3c);
     }
-    *(s32*)(this_ + 0x258) = time;
+    *(s32*)(this_ + 0x258) = this_ ? 0x3c : 0x3c;
     clearDmtwEffects(this_);
     fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x6e, 0);
     *(s32*)(this_ + 0x250) = 0x3c;

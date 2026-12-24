@@ -78,7 +78,7 @@ extern "C" u8 fn_80233DA4(s32);
 extern "C" u8 fn_80235004(s32);
 extern "C" s32 fn_802D7E1C(void*, u32);
 extern "C" u8 fn_8022E39C(s32, s32);
-extern "C" void fn_801F0E34(void*, u32, void*);
+extern "C" void Actor_PlaySound(void*, u32, void*);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_802302C4(s32, s32, s32);
 extern "C" u8 fn_80230188(s32);
@@ -162,12 +162,12 @@ self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4
                     }
                     if (found) break;
                     if (fn_8022E39C(player, 10) != 1) break;
-                    { u8 id = player; self->v10(id, 1); } fn_801F0E34(p, 0x30009, 0); self->v19(player);
+                    { u8 id = player; self->v10(id, 1); } Actor_PlaySound(p, 0x30009, 0); self->v19(player);
                     self->field_230 = 3; self->field_248 = 5; self->field_250 = player; break;
                 }
                 if (player == 0) {
-                    if (fn_8022E39C(player, 5) == 1) { { u8 id = player; self->v10(id, 1); } fn_801F0E34(p, 0x30009, 0); self->v19(player); self->field_248 = 5; }
-                } else { { u8 id = player; self->v10(id, 1); } fn_801F0E34(p, 0x30009, 0); self->v19(player); self->field_248 = 0; }
+                    if (fn_8022E39C(player, 5) == 1) { { u8 id = player; self->v10(id, 1); } Actor_PlaySound(p, 0x30009, 0); self->v19(player); self->field_248 = 5; }
+                } else { { u8 id = player; self->v10(id, 1); } Actor_PlaySound(p, 0x30009, 0); self->v19(player); self->field_248 = 0; }
                 self->field_230 = 3; self->field_250 = player; break;
             }
             self->v19(player); self->field_250 = player; self->field_230 = 4;
@@ -178,14 +178,14 @@ self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4
             if (!other) break;
             if (lbl_8046C838[kind] != *(u32*)(other + 0x1a0)) break;
             self->field_250 = -1; self->field_254 = kind;
-            self->v10(0xff, 1); fn_801F0E34(p, 0x30009, 0); self->v19(self->field_250);
+            self->v10(0xff, 1); Actor_PlaySound(p, 0x30009, 0); self->v19(self->field_250);
             self->field_230 = 7; self->field_248 = 10;
         }
         break;
     case 3:
         fn_802302C4(self->field_250, 0xe8, 0xff);
         if (self->field_248 == 0) self->field_230 = 4; else --self->field_248;
-        if (self->field_248 == 2 && (self->field_234 == 2 || self->field_234 == 3 || self->field_234 == 6)) fn_801F0E34(p, 0x30009, 0);
+        if (self->field_248 == 2 && (self->field_234 == 2 || self->field_234 == 3 || self->field_234 == 6)) Actor_PlaySound(p, 0x30009, 0);
         break;
     case 4:
         if (player < 0) {

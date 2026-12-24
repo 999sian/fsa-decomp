@@ -33,7 +33,7 @@ extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 fn_802265FC(f32* pos, s32 room);
 
 extern "C" JAUSoundObject* fn_801F1184(void* this_);
-extern "C" void fn_801F0E34(void* this_, void* arg, u32 c);
+extern "C" void Actor_PlaySound(void* this_, void* arg, u32 c);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_801CCD34(f32* in, f32* out);
 extern const f32 lbl_8053EFC8;
@@ -76,7 +76,7 @@ extern "C" void fn_801CDCD0(u8* this_, u32 id, const JGeometry::TVec3<f32>& pos,
     *(f32*)(this_ + 0xc) = pos.x;
     *(f32*)(this_ + 0x10) = pos.y;
     *(f32*)(this_ + 0x14) = pos.z;
-    fn_801F0E34(this_, arg, 0);
+    Actor_PlaySound(this_, arg, 0);
     *(u32*)(this_ + 0x4) = old;
     *(f32*)(this_ + 0xc) = save.x;
     *(f32*)(this_ + 0x10) = save.y;
@@ -512,7 +512,7 @@ extern "C" u8 fn_801CEBD0(u8* this_) {
             }
         }
         if (result) {
-            fn_801F0E34(this_, (void*)0x400d1, 0);
+            Actor_PlaySound(this_, (void*)0x400d1, 0);
         }
     }
     return result;

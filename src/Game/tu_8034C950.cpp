@@ -50,7 +50,7 @@ struct YasiDrawParam {
 };
 extern const char lbl_804721B0[];
 extern "C" u16 getMapCellType(void* pos, s32 room);
-extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
+extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802DEB58(void);
 extern "C" void* GetActorPool(void);
@@ -88,7 +88,7 @@ extern "C" void fn_8034C9D4(Actor* a) {
         *(f32*)(p + 0x3c) = 0.0f;
         *(f32*)(p + 0x40) = 0.0f;
         *(f32*)(p + 0x44) = 0.0f;
-        fn_801F0E34(a, 0x30047, 0);
+        Actor_PlaySound(a, 0x30047, 0);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f3, -1, 1, 0, 0, 1);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f4, 0, 0, 0, 0, 1);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f5, 0, 0, 0, 0, 1);
@@ -99,7 +99,7 @@ extern "C" void fn_8034C9D4(Actor* a) {
         *(f32*)(p + 0x3c) = 0.0f;
         *(f32*)(p + 0x40) = 0.0f;
         *(f32*)(p + 0x44) = 0.0f;
-        fn_801F0E34(a, 0x30047, 0);
+        Actor_PlaySound(a, 0x30047, 0);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4fb, -1, 1, 0, 0, 1);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4fc, 0, 0, 0, 0, 1);
         SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4fd, 0, 0, 0, 0, 1);
@@ -115,7 +115,7 @@ extern "C" void fn_8034C9D4(Actor* a) {
             SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x8a, 1, 0, 0, 0, 1);
             SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x8b, 1, 0, 0, 0, 1);
         }
-        fn_801F0E34(a, 0x30003, 0);
+        Actor_PlaySound(a, 0x30003, 0);
         *(u8*)(p + 0x11c) = 0;
     }
 }
@@ -341,7 +341,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
                 mgr=(u8*)fn_8020D58C();
                 fn_8020D7D0(mgr+mgr[0]*0x784+4,handle);
             } else if(p->field_382==0) {
-                fn_801F0E34(a,0x3008c,0);p->field_382=1;
+                Actor_PlaySound(a,0x3008c,0);p->field_382=1;
             }
         } else {
             a->field_3C.z+=-0.15f;

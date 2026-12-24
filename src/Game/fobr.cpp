@@ -82,7 +82,7 @@ extern "C" void fn_8020B3E4(void* this_, u32 index, u32 value, void* pos, u32 bu
     }
 }
 
-extern "C" void fn_801F0E34(void* this_, u32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern "C" const f32 lbl_8053F9B8;
 extern "C" const f32 lbl_8053F9BC;
 extern "C" const f32 lbl_8053F9C0;
@@ -90,7 +90,7 @@ extern "C" const f32 lbl_8053F9C4;
 #pragma opt_propagation on
 extern "C" void fn_8020B434(u8* this_) {
     if (*(s32*)(this_ + 0x248) == 1) {
-        fn_801F0E34(this_, 0x400d8, 0);
+        Actor_PlaySound(this_, 0x400d8, 0);
         f32* box = (f32*)(this_ + 0x60);
         box[0] = 1.0f;
         box[1] = 1.0f;

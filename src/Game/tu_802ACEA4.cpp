@@ -236,7 +236,7 @@ u8 fn_8023A97C(s32 idx, void* box, s32 room, void* out);
 u8 isRoomSwitchSet(void* mgr, s32 idx);
 u16 fn_802F9908(void* mgr, s32 room, u32 key);
 void SpawnParticleEffect(s32 room, Vec* vec, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
-void fn_801F0E34(Actor* a, u32 id, s32 n);
+void Actor_PlaySound(Actor* a, u32 id, s32 n);
 void fn_802D79E8(void* mgr, s32 room, s32 n, f32 a, f32 b);
 char* GetStageTypeName(void* mgr);
 }
@@ -360,7 +360,7 @@ extern "C" void fn_802ADC18(Actor* a) {
             *(s32*)(p + 0x230) = 2;
         } else if (*(s32*)(p + 0x230) == 2 && type >= 2) {
             *(s32*)(p + 0x230) = 3;
-            fn_801F0E34(a, 0x3001b, 0);
+            Actor_PlaySound(a, 0x3001b, 0);
         }
         break;
     }
@@ -386,7 +386,7 @@ extern "C" void fn_802ADC18(Actor* a) {
             SpawnParticleEffect(a->field_04, &v3, 0x384, 0, 0, 0, 0, 1, lbl_805408CC);
             if (hit >= 0) {
                 a->v10(0xff, 1);
-                fn_801F0E34(a, 0x30009, 0);
+                Actor_PlaySound(a, 0x30009, 0);
             }
             {
                 f32 px = a->field_0C.x;
@@ -409,14 +409,14 @@ extern "C" void fn_802ADC18(Actor* a) {
                 }
             }
             *(s32*)(p + 0x230) = 3;
-            fn_801F0E34(a, 0x3001b, 0);
+            Actor_PlaySound(a, 0x3001b, 0);
             break;
         }
         case 4:
         case 5:
             if (count == 4) {
                 a->v10(0xff, 1);
-                fn_801F0E34(a, 0x30009, 0);
+                Actor_PlaySound(a, 0x30009, 0);
                 f32 px = a->field_0C.x;
                 b = platformRoomTBox(a->field_04);
                 f32 by = b.i.y;
@@ -437,7 +437,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                 }
                 *(f32*)(p + 0x24c) = lbl_80540910;
                 *(s32*)(p + 0x230) = 6;
-                fn_801F0E34(a, 0x3001b, 0);
+                Actor_PlaySound(a, 0x3001b, 0);
             }
             break;
         }
@@ -474,7 +474,7 @@ extern "C" void fn_802ADC18(Actor* a) {
         break;
     case 4:
         if (*(s32*)(p + 0x244) == 0 && hit < 0 && sbal < 0) {
-            fn_801F0E34(a, 0x3001c, 0);
+            Actor_PlaySound(a, 0x3001c, 0);
             *(s32*)(p + 0x230) = 5;
         } else if (*(s32*)(p + 0x244) != 0) {
             *(s32*)(p + 0x244) -= 1;
@@ -558,7 +558,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                     } else {
                         SpawnParticleEffect(a->field_04, &v4, 0x81, 1, 0, 0, 0, 1, lbl_805408CC);
                     }
-                    fn_801F0E34(a, 0x30001, 0);
+                    Actor_PlaySound(a, 0x30001, 0);
                 } else {
                     f32 px = lbl_805408F0 + a->field_0C.x;
                     b = platformRoomTBox(a->field_04);

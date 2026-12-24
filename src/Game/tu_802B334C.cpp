@@ -26,7 +26,7 @@ extern "C" void fn_802B33AC(void) {}
 
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 
 static const u32 lbl_8046CA98[4] = {0x7c00000, 0x3e0000, 0x1f000, 0xf80};
 static const u32 lbl_8046CAA8[4] = {0x16, 0x11, 0xc, 0x7};
@@ -43,7 +43,7 @@ extern "C" void fn_802B33B0(SwitchSfxActor* this_) {
         }
     }
     if (count != 0) {
-        fn_801F0E34(this_, 0x30024, 0);
+        Actor_PlaySound(this_, 0x30024, 0);
     }
 }
 

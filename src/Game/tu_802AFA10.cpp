@@ -185,7 +185,7 @@ extern "C" void Yaji_Draw(YajiActor* this_) {
 
 extern const s32 lbl_80540968[2];
 extern "C" s32 fn_8023AF14(f32*, u32, s32, f32);
-extern "C" void fn_801F0E34(void*, u32, s32);
+extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" void fn_801F0D20(void*, s32);
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" void fn_8043E7CC(void*, JGeometry::TVec3f);
@@ -196,7 +196,7 @@ inline void yajiStartPulse(YajiActor* p) {
     p->mIsVisible = 1;
     p->mAlpha = 20;
     p->mFadeDirection = 0;
-    fn_801F0E34(p, 0x30025, 0);
+    Actor_PlaySound(p, 0x30025, 0);
     p->mSubState = 1;
     if (p->mSuppressSfx == 0) fn_8043D67C(lbl_8053AED0, 0x199, 0, 0);
 }
@@ -210,7 +210,7 @@ inline void yajiAdvancePulse(YajiActor* p) {
         if (p->mAlpha <= 40) {
             p->mAlpha = 40;
             p->mFadeDirection = 0;
-            fn_801F0E34(p, 0x30025, 0);
+            Actor_PlaySound(p, 0x30025, 0);
         }
     }
 }

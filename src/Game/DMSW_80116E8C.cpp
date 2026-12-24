@@ -358,7 +358,7 @@ extern "C" s32 fn_8037EFB4(s32 a);
 extern "C" void fn_80388CAC(s32 a, s32 h);
 extern "C" void fn_80230534(s32 a);
 extern "C" void fn_801186B0(void* p, s32 n);
-extern "C" void fn_801F0E34(char* p, s32 a, s32 b);
+extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_802303FC(s32 i, JGeometry::TVec3<f32>* v, s32 c);
 extern "C" void fn_80239914(f32* box, s32 room, s32 h);
@@ -591,7 +591,7 @@ extern "C" void fn_801177C0(char* this_) {
     if (timer >= 0) {
         *(s32*)(this_ + 0x238) = timer + 1;
         if (*(s32*)(this_ + 0x238) <= 0x474) {
-            fn_801F0E34(this_, 0x3007a, 0);
+            Actor_PlaySound(this_, 0x3007a, 0);
         }
     }
     fn_801D1C18(this_ + 0x250);

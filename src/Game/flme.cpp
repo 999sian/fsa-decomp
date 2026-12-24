@@ -102,7 +102,7 @@ extern "C" void fn_8015DEFC(char* this_) {
 }
 
 extern "C" s32 SpawnParticleEffect(s32,void*,f32,s32,s32,s32,s32,s32,s32);
-extern "C" void fn_801F0E34(void*,u32,s32);
+extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" u8* fn_8020D58C();
 extern "C" void fn_8020D7D0(void*,s32);
 extern "C" s16 fn_801F6874(s32);
@@ -201,7 +201,7 @@ extern "C" void fn_8015DF7C(char* p) {
  if(lbl_8053D59C!=*(f32*)(p+0x60)&&lbl_8053D5FC!=*(f32*)(p+0x68)){
  room=*(s32*)(p+0x198);u8* g=fn_8020D58C();fn_8020D7D0(g+4+g[0]*0x784,room);
  }
- fn_801F0E34(p,0x30011,0);
+ Actor_PlaySound(p,0x30011,0);
  }
  }
  *(s32*)(p+0x24c)+=1;
@@ -238,7 +238,7 @@ extern "C" void fn_8015DF7C(char* p) {
  if(lbl_8053D59C!=*(f32*)(p+0x60)&&lbl_8053D5FC!=*(f32*)(p+0x68)){
  room=*(s32*)(p+0x198);u8* g=fn_8020D58C();fn_8020D7D0(g+4+g[0]*0x784,room);
  }
- fn_801F0E34(p,0x30011,0);
+ Actor_PlaySound(p,0x30011,0);
  }
  }
 }
@@ -421,7 +421,7 @@ extern const f32 lbl_8053D614;
 extern u16 lbl_80539F70[4];
 extern "C" void fn_801F0D20(void* p, s32 a);
 extern "C" void fn_801EEC98(void* p, s32 a, s32 b, s32* out, f32* dist, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0E34(void* target, u32 effectId, s32 flag);
+extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 
 // Update the flame from its switch, nearby players, or timers, and retire its emitters when extinguished.
 extern "C" void fn_8015EA2C(char* actor) {
@@ -496,7 +496,7 @@ extern "C" void fn_8015EA2C(char* actor) {
                     *(s32*)(emitter + 0x24) = 1;
                     *(char**)(actor + emitterIndex * 4 + 0x264) = 0;
                     if (!playedExtinguishSound) {
-                        fn_801F0E34(actor, 0x30061, 0);
+                        Actor_PlaySound(actor, 0x30061, 0);
                         playedExtinguishSound = 1;
                     }
                 }

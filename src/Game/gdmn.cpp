@@ -115,7 +115,7 @@ extern "C" void fn_801F71A4(f32* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801EEC98(void* this_, void* room, u16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" void fn_801F714C(void* shortPtr, s32 target, s32 divisor, s32 maxStep);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" JPABaseEmitter* SpawnParticleEffect(u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern u8* lbl_8053AAF8;
 
@@ -207,7 +207,7 @@ extern "C" void fn_8018359C(GdmnActor* this_) {
         }
         this_->mState = 2;
     case 2:
-        fn_801F0E34(this_, 0x40097, 0);
+        Actor_PlaySound(this_, 0x40097, 0);
         this_->mFieldB8 = 1;
         if (this_->mSandEmitter == 0) {
             JPABaseEmitter* e = gdmnSpawn(this_, 0x1da);

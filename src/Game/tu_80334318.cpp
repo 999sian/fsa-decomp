@@ -231,7 +231,7 @@ extern "C" Vec* GetPlayerPosition();
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F71A4(f32* v, f32 target, f32 a, f32 b);
 extern "C" void fn_802D79E8(void* m, u32 room, s32 a, f32 b, f32 c);
-extern "C" void fn_801F0E34(void* a, u32 b, s32 c);
+extern "C" void Actor_PlaySound(void* a, u32 b, s32 c);
 extern const f32 lbl_80541F90;
 extern const f32 lbl_80541F94;
 extern const f32 lbl_80541F9C;
@@ -401,7 +401,7 @@ extern "C" void fn_80334A04(u8* p) {
             } else {
                 fn_802D79E8(fn_802D6A9C(), *(u32*)(p + 4), 0, lbl_80541FB4, lbl_80541F70);
             }
-            fn_801F0E34(p, 0x3000f, 0);
+            Actor_PlaySound(p, 0x3000f, 0);
         }
         break;
     case 7:
@@ -432,7 +432,7 @@ extern "C" void fn_80334A04(u8* p) {
             }
         }
         if (*(s32*)(p + 0x258) <= 0) {
-            fn_801F0E34(p, 0x30019, 0);
+            Actor_PlaySound(p, 0x30019, 0);
             *(s32*)(p + 0x258) = 0x46;
         }
         *(s32*)(p + 0x258) -= 1;

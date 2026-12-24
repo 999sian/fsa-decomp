@@ -21,7 +21,7 @@ extern "C" const f32 lbl_80540E3C;
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" u32 fn_804032E8(u32 tag, const void* id);
 
 // The picture of each kind of object.
@@ -321,7 +321,7 @@ extern "C" void fn_802CE508(char* this_) {
                     SpawnParticleEffect(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), this_ + 0xc, lbl_80540E3C, 0x564, 0, 0, 0, 0, 1);
                     SpawnParticleEffect(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), this_ + 0xc, lbl_80540E40, 0x503, 1, 0, 0, 0, 1);
                 }
-                fn_801F0E34(this_, 0x30003, 0);
+                Actor_PlaySound(this_, 0x30003, 0);
             }
             *(s32*)(this_ + 0x230) = 1;
         }
@@ -338,7 +338,7 @@ extern "C" void fn_802CE508(char* this_) {
                     SpawnParticleEffect(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), this_ + 0xc, lbl_80540E3C, 0x564, 0, 0, 0, 0, 1);
                     SpawnParticleEffect(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), this_ + 0xc, lbl_80540E40, 0x503, 1, 0, 0, 0, 1);
                 }
-                fn_801F0E34(this_, 0x30003, 0);
+                Actor_PlaySound(this_, 0x30003, 0);
             }
             *(s32*)(this_ + 0x230) = 0;
         } else if (*(s32*)(this_ + 0x240) == 4 && (u8)((Actor*)this_)->v11() == 1) {

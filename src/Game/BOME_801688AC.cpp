@@ -272,7 +272,7 @@ extern "C" u8 fn_8022D75C(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" u8 fn_801F6758(void*, s32, f32);
 extern "C" void fn_8030C210(void*, void*);
-extern "C" void fn_801F0E34(void*, u32, s32);
+extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" void fn_802A20F0(void*, void*, s32, s32, s32, s32);
 extern u8* lbl_8053AC98;
 static inline s32 bomeIndex(const u8* p) { return *(const s32*)(p + 0x90); }
@@ -423,7 +423,7 @@ if(*(s32*)(p+0x238)>0)--*(s32*)(p+0x238);
 if(*(s32*)(p+0x23c)>0)--*(s32*)(p+0x23c);
 if(*(s32*)(p+0x240)>0)--*(s32*)(p+0x240);
 if(*(s32*)(p+0x244)!=0){--*(s32*)(p+0x258);if(*(s32*)(p+0x258)<=0)p[0x11c]=0;}
-if(*(s32*)(p+0x234)==0){++*(s32*)(p+0x250);*(s32*)(p+0x250)&=3;*(s32*)(p+0x234)=2;if(*(s32*)(p+0x250)==0)fn_801F0E34(p,0x3008d,0);}
+if(*(s32*)(p+0x234)==0){++*(s32*)(p+0x250);*(s32*)(p+0x250)&=3;*(s32*)(p+0x234)=2;if(*(s32*)(p+0x250)==0)Actor_PlaySound(p,0x3008d,0);}
 if(!((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,0.0f,*(s32*)(p+4)))fn_802A20F0(lbl_8053AC98,p+0xc,*(s32*)(p+0x90),*(s32*)(p+4),0,0);
 }
 

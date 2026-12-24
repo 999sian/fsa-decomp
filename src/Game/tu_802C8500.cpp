@@ -95,7 +95,7 @@ extern "C" s32 fn_802C8530(u8* p) {
 
 extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0D20(u8* p, u32 code);
-extern "C" void fn_801F0E34(u8* p, u32 code, u32 z);
+extern "C" void Actor_PlaySound(u8* p, u32 code, u32 z);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern u32 lbl_8046D808[];
 extern const f32 lbl_80540D5C;
@@ -136,7 +136,7 @@ extern "C" void fn_802C86A8(u8* p, u8 flag) {
         }
         if (flag == 1) {
             if (*(s32*)(p + 0x240) == 0) {
-                fn_801F0E34(p, 0x30003, 0);
+                Actor_PlaySound(p, 0x30003, 0);
             }
             if (*(s32*)(p + 0x240) == 2) {
                 fn_801F0D20(p, 0x42);

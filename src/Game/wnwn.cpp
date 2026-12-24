@@ -264,7 +264,7 @@ extern "C" void fn_801EF510(void* this_);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_80237948(s32 a, void* b);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
-extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
+extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* pos);
@@ -343,7 +343,7 @@ extern "C" void fn_80184FC0(char* this_) {
             if (fn_80237948(r, &centre)) {
                 SpawnParticleEffect(WN_S32(4), this_ + 0xc, lbl_8053DF40, 0x117, 0, 1, 0, 0, 1);
                 SpawnParticleEffect(WN_S32(4), this_ + 0xc, lbl_8053DF40, 0x118, 0, 1, 0, 0, 1);
-                fn_801F0E34(this_, 0x400d1, 0);
+                Actor_PlaySound(this_, 0x400d1, 0);
             }
         }
     }
@@ -423,7 +423,7 @@ const f32 rand = wnwnRandom();
         if (WN_S32(0x23c) == 1) {
             WN_S32(0x238) = (s32)(lbl_8053DF5C * wnwnRandom()) + 30;
             WN_U16(0x272) += (s32)(lbl_8053DF88 * wnwnRandom());
-            fn_801F0E34(this_, 0x400b0, 0);
+            Actor_PlaySound(this_, 0x400b0, 0);
         }
         if (WN_F32(0x14) > lbl_8053DF44) {
             WN_F32(0x44) -= lbl_8053DF40;
@@ -457,7 +457,7 @@ const f32 rand = wnwnRandom();
         WN_F32(0x288) = lbl_8053DF94 * JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
         WN_F32(0x28c) = lbl_8053DF94 * JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
         WN_S32(0x98) = ClassifyBamAngleToQuadrant(WN_U16(0x272));
-        fn_801F0E34(this_, 0x400b0, 0);
+        Actor_PlaySound(this_, 0x400b0, 0);
         WN_F32(0x26c) = lbl_8053DF98;
         WN_S32(0x264) = WN_S32(0x98) << 1;
         if (WN_S32(0x98) != 3) {
@@ -494,7 +494,7 @@ const f32 rand = wnwnRandom();
         if (WN_S32(0x238) != 0) {
             break;
         }
-        fn_801F0E34(this_, 0x400b0, 0);
+        Actor_PlaySound(this_, 0x400b0, 0);
         WN_F32(0x26c) = lbl_8053DF60;
         WN_S32(0x230) = 5;
     case 5: {
@@ -594,7 +594,7 @@ const f32 rand = wnwnRandom();
             WN_F32(0x288) = JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
             WN_F32(0x28c) = JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
         } else if (WN_S32(0x238) == 0 && WN_S32(0x23c) == 0) {
-            fn_801F0E34(this_, 0x400b0, 0);
+            Actor_PlaySound(this_, 0x400b0, 0);
             WN_S32(0x23c) = (s32)(lbl_8053DF54 * wnwnRandom()) + 10;
             WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
             WN_F32(0x3c) = WN_F32(0x40) = WN_F32(0x44) = lbl_8053DF44;
@@ -661,7 +661,7 @@ const f32 rand = wnwnRandom();
             WN_S32(0x258) == 0) {
             WN_S32(0x258) = 1;
             WN_S32(0x238) = 100;
-            fn_801F0E34(this_, 0x400b0, 0);
+            Actor_PlaySound(this_, 0x400b0, 0);
             WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
             WN_F32(0x3c) = WN_F32(0x40) = WN_F32(0x44) = lbl_8053DF44;
         }
@@ -716,7 +716,7 @@ const f32 rand = wnwnRandom();
                     WN_F32(0x44) = lbl_8053DF8C;
                 } else {
                     WN_F32(0x44) = lbl_8053DFC0;
-                    fn_801F0E34(this_, 0x400b0, 0);
+                    Actor_PlaySound(this_, 0x400b0, 0);
                 }
             }
         }

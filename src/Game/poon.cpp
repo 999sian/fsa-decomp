@@ -141,7 +141,7 @@ extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_80237948(s32 a, void* v);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
-extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
 extern "C" void SpawnParticleEffect(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" double sqrt(double);
@@ -261,7 +261,7 @@ extern "C" void fn_80167C94(char* this_) {
             *(f32*)(this_ + 0x26c) = 0.0f;
             *(s32*)(this_ + 0x248) = 0;
             if (*(s32*)(this_ + 0x240) == 0) {
-                fn_801F0E34(this_, 0x400d4, 0);
+                Actor_PlaySound(this_, 0x400d4, 0);
                 *(s32*)(this_ + 0x240) = 8;
             }
             *(s32*)(this_ + 0x230) = 1;
@@ -288,7 +288,7 @@ extern "C" void fn_80167C94(char* this_) {
                     if (fn_80237948(r29, &center) && *(s32*)(this_ + 0x240) == 0) {
                         ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x117, 0, 1, 0, 0, 1, 1.0f);
                         ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x118, 0, 1, 0, 0, 1, 1.0f);
-                        fn_801F0E34(this_, 0x400d4, 0);
+                        Actor_PlaySound(this_, 0x400d4, 0);
                         *(s32*)(this_ + 0x240) = 8;
                     }
                     ang += (s32)(4096.0f - 8192.0f * ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1());
@@ -333,7 +333,7 @@ extern "C" void fn_80167C94(char* this_) {
             }
             if (d2 < 2.0f) {
                 if (*(s32*)(this_ + 0x250) != 3) {
-                    fn_801F0E34(this_, 0x4001a, 0);
+                    Actor_PlaySound(this_, 0x4001a, 0);
                 }
                 *(s32*)(this_ + 0x250) = 3;
                 *(f32*)(this_ + 0x258) += 0.1f;
@@ -342,7 +342,7 @@ extern "C" void fn_80167C94(char* this_) {
                     if (*(u8*)(this_ + 0x25c) == 1) {
                         ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x2a9, -1, 1, 0, 0, 1, 1.0f);
                         ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x2aa, -1, 0, 0, 0, 1, 1.0f);
-                        fn_801F0E34(this_, 0x5005f, 0);
+                        Actor_PlaySound(this_, 0x5005f, 0);
                     }
                     detach__5ActorFv(this_);
                 }

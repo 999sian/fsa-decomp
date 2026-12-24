@@ -32,7 +32,7 @@ extern "C" s32 fn_801F68E0(void* p);
 extern "C" void fn_80238548(s32 idx, s32 a, f32* pos, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* p, s32 x);
-extern "C" void fn_801F0E34(void* p, u32 a, s32 b);
+extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern f32 lbl_8053C080;
 extern f32 lbl_8053C050;
 extern const f32 lbl_8053BFF0;
@@ -138,7 +138,7 @@ static inline bool wrtcStartIdle(void* this_) {
         *(s32*)(p + 0x27C) = 1;
         *(s32*)(p + 0x234) = 0;
         *(s32*)(p + 0x230) = 8;
-        fn_801F0E34(this_, 0x40005, 0);
+        Actor_PlaySound(this_, 0x40005, 0);
         p[0x2AD] = 1;
         return true;
     }
@@ -222,13 +222,13 @@ extern "C" void fn_800F802C(void* this_) {
 
 // ---- from Game/fn_800F89FC.cpp
 
-extern "C" void fn_801F0E34(void* target, u32 effectId, s32 flag);
+extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 struct WrtcVec { f32 x, y, z; WrtcVec() {} WrtcVec(f32 a, f32 b, f32 c) { x = a; y = b; z = c; } };
 struct WrtcVT24 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); };
 
 extern "C" void fn_800F89FC(void* this_) {
     *(s32*)((char*)this_ + 0x234) = 2;
-    fn_801F0E34(this_, 0x50084, 0);
+    Actor_PlaySound(this_, 0x50084, 0);
 }
 
 // ---- from Game/RupeeContainerUpdate_800F8A30.cpp
@@ -254,7 +254,7 @@ extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" void fn_800F953C(void* this_);
 extern "C" void fn_800F9170(void* this_);
 extern "C" void fn_800F8BAC(void* this_);
-// fn_801F0E34 declared above
+// Actor_PlaySound declared above
 
 struct ActorVT {
     virtual void v0();
@@ -295,7 +295,7 @@ extern "C" void fn_800F8A30(void* this_) {
                 if (counter > threshold) {
                     *(s32*)((char*)this_ + 0x234) = 1;
                     *(u32*)((char*)this_ + 0xb0) = 0x80004;
-                    fn_801F0E34(this_, 0x40029, 0);
+                    Actor_PlaySound(this_, 0x40029, 0);
                 }
                 break;
             }
@@ -414,7 +414,7 @@ extern "C" void fn_800F8BAC(void* this_) {
             self->mVel.y -= k * n.y;
             self->mVel.z -= k * n.z;
             if (self->m24a == 0) {
-                fn_801F0E34(this_, 0x4002d, 0);
+                Actor_PlaySound(this_, 0x4002d, 0);
                 self->m24a = 1;
             }
         }
@@ -509,7 +509,7 @@ extern "C" void fn_800F9170(void* part) {
     f32 bounceHeight = __fabsf(WRTC_sinShort(wartPart->mBounceAngle));
     wartPart->mPosition.z = 25.0f * bounceHeight;
     if (wartPart->mPosition.z <= 1.5f) {
-        fn_801F0E34(part, WART_PART_BOUNCE_SOUND, 0);
+        Actor_PlaySound(part, WART_PART_BOUNCE_SOUND, 0);
     }
 }
 
@@ -738,7 +738,7 @@ extern "C" u8 lbl_80539E90[4];
 extern "C" u8 lbl_80539E94[4];
 extern "C" u8 lbl_80539E98[8];
 extern "C" u8 lbl_80539EA0[8];
-extern "C" void fn_801F0E34(void*, u32, s32);
+extern "C" void Actor_PlaySound(void*, u32, s32);
 #pragma opt_propagation off
 extern "C" void fn_800FA6B0(void* p)
 {
@@ -761,7 +761,7 @@ extern "C" void fn_800FA6B0(void* p)
             self[0x279]++;
         }
         if (self[0x27a] == 0 && (self[0x279] == 0 || self[0x279] == 6)) {
-            fn_801F0E34(self, 0x40026, 0);
+            Actor_PlaySound(self, 0x40026, 0);
         }
         break;
     case 1:
@@ -774,7 +774,7 @@ extern "C" void fn_800FA6B0(void* p)
             self[0x279]++;
         }
         if (self[0x27a] == 0 && self[0x279] == 0) {
-            fn_801F0E34(self, 0x40027, 0);
+            Actor_PlaySound(self, 0x40027, 0);
         }
         break;
     case 2:
@@ -829,7 +829,7 @@ extern "C" void fn_800FA944(char* this_) {
             *(u32*)(this_ + 0x268) = 1;
         }
         fn_801F37AC(this_, 0, this_ + 0xc, 3, 0, -1);
-        fn_801F0E34(this_, 0x40005, 0);
+        Actor_PlaySound(this_, 0x40005, 0);
         JGeometry::TVec3<f32> v(0.0f, 0.0f, 0.0f);
         *(JGeometry::TVec3<f32>*)(this_ + 0x3c) = v;
     }
@@ -848,7 +848,7 @@ extern "C" void fn_800FA944(char* this_) {
             *(f32*)(this_ + 0x64) = -50.0f * s;
             *(f32*)(this_ + 0x68) = 26.0f * s;
             *(f32*)(this_ + 0x6c) = lbl_8053BFAC;
-            fn_801F0E34(this_, 0x40005, 0);
+            Actor_PlaySound(this_, 0x40005, 0);
             if (*(s32*)(this_ + 0x108) <= 10) {
                 ((WrtcVT24*)this_)->v7();
             }
@@ -897,7 +897,7 @@ extern char* lbl_8053AB10;
 
 extern "C" void fn_800FAAE0(char* this_) {
     fn_802D7440(fn_802D6A9C(), 0);
-    fn_801F0E34(this_, 0x40006, 0);
+    Actor_PlaySound(this_, 0x40006, 0);
     this_[0x2ad] = 2;
     ((ActorVT10*)this_)->v8(0, 0.0f, 1.0f);
 }
@@ -1022,7 +1022,7 @@ extern "C" void fn_800FABC0(char* wrtc) {
         }
         if (*(s32*)(wrtc + 0x234) == 100) {
             *(s32*)(wrtc + 0x27c) = 2;
-            fn_801F0E34(wrtc, 0x4002a, 0);
+            Actor_PlaySound(wrtc, 0x4002a, 0);
         }
         if (*(s32*)(wrtc + 0x234) > 0x96) {
             *(f32*)(wrtc + 0x14) = 0.0f;
@@ -1043,7 +1043,7 @@ extern "C" void fn_800FABC0(char* wrtc) {
                     *(u8*)(wrtc + 0x257) = 2;
                 }
             }
-            fn_801F0E34(wrtc, 0x4002b, 0);
+            Actor_PlaySound(wrtc, 0x4002b, 0);
         } else {
             *(f32*)(wrtc + 0x44) -= 0.2f;
             *(f32*)(wrtc + 0x14) += *(f32*)(wrtc + 0x44);
@@ -1128,7 +1128,7 @@ extern "C" void fn_800FB070(u8* this_) {
                 *(u8*)(this_ + 0x257) = 2;
             }
         }
-        fn_801F0E34(this_, 0x4002b, 0);
+        Actor_PlaySound(this_, 0x4002b, 0);
         return;
     }
     if (fn_801F2FAC(this_) != 0) {
@@ -1138,7 +1138,7 @@ extern "C" void fn_800FB070(u8* this_) {
         *(f32*)(this_ + 0x40) = 0.0f;
         *(f32*)(this_ + 0x44) = 0.0f;
         *(s32*)(this_ + 0x268) = 1;
-        fn_801F0E34(this_, 0x40005, 0);
+        Actor_PlaySound(this_, 0x40005, 0);
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x4eb, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x4ec, 0, 0, 0, 0, 1);
         if (*(s32*)(this_ + 0x108) <= 10) {
@@ -1188,7 +1188,7 @@ extern "C" void fn_800FB32C(void* part) {
     if (position->z <= lbl_8053BFAC) {
         if (partBytes[0x257] == 0) {
             fn_800FB6E0(part, 0);
-            fn_801F0E34(part, 0x4002C, 0);
+            Actor_PlaySound(part, 0x4002C, 0);
             JGeometry::TVec3f impactPosition;
             impactPosition = *position;
             s32 roomIndex = *(s32*)(partBytes + 4);
@@ -1309,11 +1309,11 @@ extern "C" void fn_800FB6E0(void* this_, s32 mode) {
     if (mode == 1) {
         *(f32*)(p + 0x44) = lbl_8053BFA8;
         p[0x257] = 0;
-        fn_801F0E34(this_, 0x4002b, 0);
+        Actor_PlaySound(this_, 0x4002b, 0);
     } else {
         *(f32*)(p + 0x44) = lbl_8053BFF4;
         p[0x257]++;
-        fn_801F0E34(this_, 0x400ca, 0);
+        Actor_PlaySound(this_, 0x400ca, 0);
     }
     *(u32*)(p + 0x238) |= 4;
     *(u32*)(p + 0x238) &= ~0x10;
@@ -1416,7 +1416,7 @@ extern "C" void fn_800FBA14(char* this_) {
             fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), p + 0x290, 2, 0, scale, lbl_8053BFCC);
         }
         fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 4), 0, lbl_8053BFA8, lbl_8053BFAC);
-        fn_801F0E34(this_, 0x4002C, 0);
+        Actor_PlaySound(this_, 0x4002C, 0);
         fn_80134DE4(lbl_8053AAF8, 2, 0);
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e7, 0, 0, 0, 0, 1);
@@ -1475,7 +1475,7 @@ extern "C" void fn_800FBD90(void* actor) {
         *(f32*)(bossBytes + 0x64) = lbl_8053C058 * scale;
         *(f32*)(bossBytes + 0x68) = lbl_8053C05C * scale;
         *(f32*)(bossBytes + 0x6c) = lbl_8053BFAC;
-        fn_801F0E34(bossBytes, 0x40005, 0);
+        Actor_PlaySound(bossBytes, 0x40005, 0);
         if (*(s32*)(bossBytes + 0x108) <= 10) ((ActorVT*)bossBytes)->slot9();
         return;
     }
@@ -1502,11 +1502,11 @@ extern "C" void fn_800FBD90(void* actor) {
                 if (healthFraction < lbl_8053BFC4) *(u8*)(bossBytes + 0x257) = 3;
                 else *(u8*)(bossBytes + 0x257) = 2;
             }
-            fn_801F0E34(bossBytes, 0x4002b, 0);
+            Actor_PlaySound(bossBytes, 0x4002b, 0);
         }
     } else {
         *(JGeometry::TVec3<f32>*)(bossBytes + 0xc) += *(JGeometry::TVec3<f32>*)(bossBytes + 0x3c);
-        fn_801F0E34(bossBytes, 0x4002e, 0);
+        Actor_PlaySound(bossBytes, 0x4002e, 0);
         JGeometry::TVec3<f32> normal;
         if (fn_801F2618(bossBytes, &normal, 0)) {
             WrtcVec* vel = (WrtcVec*)(bossBytes + 0x3c);
@@ -1515,7 +1515,7 @@ extern "C" void fn_800FBD90(void* actor) {
             vel->x -= reflectionScale * normal.x;
             vel->y -= reflectionScale * normal.y;
             vel->z -= reflectionScale * normal.z;
-            fn_801F0E34(bossBytes, 0x4002d, 0);
+            Actor_PlaySound(bossBytes, 0x4002d, 0);
         }
     }
 }
@@ -1552,7 +1552,7 @@ extern "C" void fn_800FC128(void* this_) {
         *(s32*)(self + 0x27c) = 0;
     }
     if (*(u16*)(self + 0x2b2) == 0x4000 || *(u16*)(self + 0x2b2) == 0xc000) {
-        fn_801F0E34(this_, 0x400cb, 0);
+        Actor_PlaySound(this_, 0x400cb, 0);
     }
     if (*(s16*)(self + 0x284) > 0) {
         --*(s16*)(self + 0x284);
@@ -1620,7 +1620,7 @@ extern "C" void fn_800FC4A8(void* wrtc) {
     *(u16*)(wrtcBytes + 0x2AE) += *(u16*)(wrtcBytes + 0x2B0);
     f32 spinFraction = (f32)(*(u16*)(wrtcBytes + 0x2B0) - 0x40) / 960.0f;
     *(f32*)((u8*)fn_801F1184(wrtc) + 0x48) = spinFraction;
-    fn_801F0E34(wrtc, 0x4002F, 0);
+    Actor_PlaySound(wrtc, 0x4002F, 0);
     *(s32*)(wrtcBytes + 0x234) -= 1;
     if (*(s32*)(wrtcBytes + 0x234) <= 0) {
         *(s32*)(wrtcBytes + 0x230) = 2;
@@ -1690,7 +1690,7 @@ extern "C" void fn_800FC984(void* this_) {
     *(f32*)(self + 0x2a8) = 1.0f;
     void* model = fn_801F1184(this_);
     *(f32*)((u8*)model + 0x48) = lbl_8053BFAC;
-    fn_801F0E34(this_, 0x4002f, 0);
+    Actor_PlaySound(this_, 0x4002f, 0);
     *(s32*)(self + 0x234) -= 1;
     if (*(s32*)(self + 0x234) <= 0) {
         if ((*(u32*)(self + 0x238) & 8) && self[0x2ac] <= 0xc) {
@@ -1765,7 +1765,7 @@ extern "C" void fn_800FCCCC(void* this_) {
         if (*(s32*)(p + 0x234) > 0x15e) {
             p[0x254]++;
             *(s32*)(p + 0x234) = 0;
-            fn_801F0E34(this_, 0x40028, 0);
+            Actor_PlaySound(this_, 0x40028, 0);
         }
         break;
     }
@@ -1870,7 +1870,7 @@ extern "C" void fn_800FCF80(u8* this_) {
     *(f32*)(this_ + 0x88) = c;
     *(f32*)(this_ + 0x8c) = lbl_8053BFAC;
     *(s32*)(this_ + 0x27c) = 0;
-    fn_801F0E34(this_, 0x40026, 0);
+    Actor_PlaySound(this_, 0x40026, 0);
     *(s32*)(this_ + 0x280) = 9;
     fn_800FA6B0(this_);
     fn_80458F9C(gSoundMgr, 0x3c);

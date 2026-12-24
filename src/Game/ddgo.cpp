@@ -94,9 +94,9 @@ static inline s32 DdgoOldDirection(char* t) {
 // ->0x290 state field and computes a movement/animation accumulator
 // (->0x258) from a per-state speed formula, advancing a step counter
 // (->0x24c) and eventually flagging completion via ->0x298. Uses
-// fn_801F0E34 (settings-gated event) to fire audio/visual cues at
+// Actor_PlaySound (settings-gated event) to fire audio/visual cues at
 // specific step counts.
-extern "C" void fn_801F0E34(void* this_, int code, int arg2);
+extern "C" void Actor_PlaySound(void* this_, int code, int arg2);
 
 struct Ddgo {
     u8 pad0[0x98];
@@ -129,7 +129,7 @@ extern "C" void fn_801AE5AC(void* this_) {
         t->counter = t->counter + 1;
         if (t->counter > 2) {
             t->counter = 0;
-            fn_801F0E34(this_, 0x50029, 0);
+            Actor_PlaySound(this_, 0x50029, 0);
         }
         break;
 
@@ -138,7 +138,7 @@ extern "C" void fn_801AE5AC(void* this_) {
         t->accum = t->base;
         t->accum = t->counter + t->speed * 3 + t->accum;
         if (t->counter == 0) {
-            fn_801F0E34(this_, 0x5002a, 0);
+            Actor_PlaySound(this_, 0x5002a, 0);
         }
         t->counter = t->counter + 1;
         if (t->counter > 2) {
@@ -390,7 +390,7 @@ extern "C" void fn_801ACCF0(char* t) {
             UpdateEmitterPosition(*(void**)(t + 0x29c), t + 0xc, 1, 1, 1);
             rot = (s16)rot;
             JPAGetXYZRotateMtx(rot, lbl_804689C0[*(s32*)(t + 0x98)], -0x8000, (*(JPABaseEmitter**)(t + 0x29c))->mGlobalRot);
-            fn_801F0E34(t, 0x30011, 0);
+            Actor_PlaySound(t, 0x30011, 0);
         }
 
         if (*(s32*)(t + 0x238) == 0) {
@@ -475,7 +475,7 @@ extern "C" void fn_801ACFF4(char* t) {
             if (fn_80237948(id,pt)) {
                 SpawnParticleEffect(*(u32*)(t+4),t+0xc,1.0f,0x117,0,1,0,0,1);
                 SpawnParticleEffect(*(u32*)(t+4),t+0xc,1.0f,0x118,0,1,0,0,1);
-                fn_801F0E34(t,0x400d1,0);
+                Actor_PlaySound(t,0x400d1,0);
             }
         }
     }
@@ -568,7 +568,7 @@ extern "C" void fn_801ACFF4(char* t) {
             char* other=ActorPool_GetByHandle(GetActorPool(),eaten);
             if(other && !*(u16*)(other+0x94))*(u8*)(other+0x11c)=0;
         }
-        fn_801F0E34(t,0x5002b,0);
+        Actor_PlaySound(t,0x5002b,0);
         *(s32*)(t+0x23c)=60;*(s32*)(t+0x230)=7;
     }
     case 7:
@@ -581,7 +581,7 @@ extern "C" void fn_801ACFF4(char* t) {
                 if(*(s32*)(t+0x294)==1)param=13;
                 DdgoDropBomb(t,param);
                 fn_80134DE4(lbl_8053AAF8,1,0);
-            } else fn_801F0E34(t,0x40005,0);
+            } else Actor_PlaySound(t,0x40005,0);
         }
         if(*(s32*)(t+0x23c)==0) {
             f32 scale=1.0f;

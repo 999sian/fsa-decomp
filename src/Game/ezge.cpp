@@ -5,7 +5,7 @@ extern "C" {
 void __dt__5ActorFv(void* this_, int flag);
 void detach__5ActorFv(void* this_);
 u8 fn_801CECF4(void* this_, u32 id, f32 a, f32 b);
-void fn_801F0E34(void* this_, u32 a, s32 b);
+void Actor_PlaySound(void* this_, u32 a, s32 b);
 void fn_801D0ED0(void* this_);
 extern u8* lbl_8053AAF8;
 }
@@ -94,7 +94,7 @@ extern "C" void fn_8021D2FC(FbgeActor* this_) {
             if (this_->mFireCooldown > 1) {
                 this_->mFireCooldown--;
             } else if (fn_801CECF4(this_, 'FBAL', 1.5f, 112.0f)) {
-                fn_801F0E34(this_, 0x50030, 0);
+                Actor_PlaySound(this_, 0x50030, 0);
                 this_->mFireCooldown = 120;
             }
             break;

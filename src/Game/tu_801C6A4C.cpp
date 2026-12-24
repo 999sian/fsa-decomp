@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern "C" void fn_800FEB78(void* anim, s32 mode);
-extern "C" void fn_801F0E34(void* actor, u32 id, s32 arg);
+extern "C" void Actor_PlaySound(void* actor, u32 id, s32 arg);
 extern "C" u8 fn_801CAED4(void* actor, s32 target);
 extern "C" u8 fn_801D0B44(void* actor, s32 target);
 extern "C" s32 fn_801D0280(void* actor, s32 target);
@@ -63,8 +63,8 @@ extern "C" void fn_801C6A4C(EnemyAiActor* this_) {
             fn_800FEB78(&this_->mAnimMode, 6);
             switch (this_->mActionState) {
             case 0x25:
-                fn_801F0E34(this_, 0x400CF, 0);
-                fn_801F0E34(this_, 0x400CD, 0);
+                Actor_PlaySound(this_, 0x400CF, 0);
+                Actor_PlaySound(this_, 0x400CD, 0);
                 break;
             case 0x26:
                 this_->mSpeedY = 1.2f;
@@ -80,7 +80,7 @@ extern "C" void fn_801C6A4C(EnemyAiActor* this_) {
         s32 limit = 5;
         if (this_->mActionState == 0x26) {
             limit = 0x14;
-            fn_801F0E34(this_, 0x400D0, 0);
+            Actor_PlaySound(this_, 0x400D0, 0);
             if (this_->mTargetPlayer >= 0 && !fn_801CAED4(this_, this_->mTargetPlayer) && fn_801D0B44(this_, this_->mTargetPlayer)) {
                 fn_801CD930(&this_->mAimAngle, fn_801D0280(this_, this_->mTargetPlayer), 0x500);
             }
@@ -96,7 +96,7 @@ extern "C" void fn_801C6BA8(EnemyAiActor* this_) {
         switch (this_->mAnimMode) {
         case 9:
             fn_800FEB78(&this_->mAnimMode, 3);
-            fn_801F0E34(this_, 0x400C6, 0);
+            Actor_PlaySound(this_, 0x400C6, 0);
             this_->mSpeedX = this_->mSpeedY = 2.0f;
             this_->mAimAngle = fn_801F6874(this_->mFacingDir);
             break;

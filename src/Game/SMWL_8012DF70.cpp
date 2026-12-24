@@ -68,7 +68,7 @@ extern "C" void Smwl_Draw(Actor* this_) {
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
-extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void fn_801F2DB4(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802379E4(s32 r, f32* pos);
@@ -103,12 +103,12 @@ extern "C" void Smwl_Update(Actor* this_) {
     case 2:
     default: break;
     case 0:
-        fn_801F0E34(this_, 0x50069, 0);
+        Actor_PlaySound(this_, 0x50069, 0);
         fn_801F2DB4(this_, 'NULL', 'NULL', 0);
         s32 hitPlayer = fn_801F285C(this_, 0, 0, 1, -1);
         u8 burning;
         if (hitPlayer >= 0) {
-            fn_801F0E34(this_, 0x400d1, 0);
+            Actor_PlaySound(this_, 0x400d1, 0);
             f32 y = *(f32*)(self + 0x10);
             soundPos[0] = *(f32*)(self + 0xc);
             soundPos[1] = y;
@@ -136,7 +136,7 @@ extern "C" void Smwl_Update(Actor* this_) {
                 effectPos.y = effectPos.y + lbl_8053CC38;
                 SpawnParticleEffect(*(s32*)(self + 0x4), &effectPos, 0x28d, 0, 0, 0, 0, 1, *(f32*)(self + 0x238));
                 SpawnParticleEffect(*(s32*)(self + 0x4), &effectPos, 0x28e, 0, 0, 0, 0, 1, *(f32*)(self + 0x238));
-                fn_801F0E34(this_, 0x30061, 0);
+                Actor_PlaySound(this_, 0x30061, 0);
             }
             *(s32*)(self + 0x234) = *(s32*)(self + 0x234) + 1;
             if (*(s32*)(self + 0x234) >= 60) {
@@ -146,7 +146,7 @@ extern "C" void Smwl_Update(Actor* this_) {
                 SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x44f, 0, 0, 0, 0, 1, lbl_8053CC3C);
                 SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x450, 0, 0, 0, 0, 1, lbl_8053CC3C);
                 SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x451, 0, 0, 0, 0, 1, lbl_8053CC3C);
-                fn_801F0E34(this_, 0x5006a, 0);
+                Actor_PlaySound(this_, 0x5006a, 0);
             }
         }
         break;

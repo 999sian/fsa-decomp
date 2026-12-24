@@ -76,7 +76,7 @@ extern "C" s32 fn_80230CFC(s32 player);
 extern "C" u8 fn_8023513C(s32 player);
 extern "C" void fn_8029E050(void* mgr, JGeometry::TVec3<f32>* pos, u32 room, u16 a, u16 b, u16 c, u16 d);
 extern "C" void fn_802A3948(void* mgr, JGeometry::TVec3<f32>* pos, s32 player, u32 room, s32 id);
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void fn_801F0D20(void* this_, s32 id);
 
 static inline void fgveOpen(GrveActor* this_) {
@@ -146,7 +146,7 @@ extern "C" void fn_802DFD90(GrveActor* this_) {
     }
     case 3:
         if (((s32)this_->mPushProgress & 3) == 0) {
-            fn_801F0E34(this_, 0x3000e, 0);
+            Actor_PlaySound(this_, 0x3000e, 0);
         }
         this_->mPushProgress += 0.5;
         this_->mPos.y -= 0.5;

@@ -281,7 +281,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern u8 fn_8023BCD4(s32 i);
     extern u8 fn_8022D75C(s32 i);
     extern s32 fn_8022CAF8(s32 i);
-    extern void fn_801F0E34(char* a, u32 b, u32 c);
+    extern void Actor_PlaySound(char* a, u32 b, u32 c);
     extern void detach__5ActorFv(char* a);
 
     JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(this_ + 0xc);
@@ -922,7 +922,7 @@ extern "C" void fn_8032F96C(char* this_) {
         fn_803319B8(this_);
     }
     if (*(s32*)(this_ + 0x230) != 0 && *(s32*)(this_ + 0x230) != 1 && *(s32*)(this_ + 0x24c) == 0) {
-        fn_801F0E34(this_, 0x40001, 0);
+        Actor_PlaySound(this_, 0x40001, 0);
         u8 ok = 0;
         if (*(u8*)(this_ + 0xc4) == 0) {
             ok = 1;
@@ -1006,7 +1006,7 @@ extern "C" BOOL fn_80331664(char* self, int room, f32* pos) {
 
 extern "C" void fn_803319B8(char* this_) {
     extern unsigned char* lbl_8053AAF8;
-    extern int fn_801F0E34(void* this_, unsigned int id, int c);
+    extern int Actor_PlaySound(void* this_, unsigned int id, int c);
     extern const float lbl_80541EBC;
     int table[4] = {0, 1, 0, 1};
     *(int*)(this_ + 0x264) = table[*(int*)(this_ + 0x254)] + ((*(int*)(this_ + 0x98) & 1) << 1);
@@ -1024,7 +1024,7 @@ extern "C" void fn_803319B8(char* this_) {
             } else {
                 *(int*)(this_ + 0x264) = 0xc;
             }
-            fn_801F0E34(this_, 0x40001, 0);
+            Actor_PlaySound(this_, 0x40001, 0);
         }
         if ((*(int*)(this_ + 0x254) & 1) == 0) {
             if (*(unsigned char*)(this_ + 0x2a1) == 0) {
@@ -1064,14 +1064,14 @@ extern "C" void fn_80331B40(char* this_) {
 
 extern "C" void fn_80331C24(char* this_) {
     extern unsigned short getMapCellType(void* a, int b);
-    extern int fn_801F0E34(void* this_, unsigned int id, int c);
+    extern int Actor_PlaySound(void* this_, unsigned int id, int c);
     extern float lbl_80541EE8;
     if (*(int*)(this_ + 0x290) == 0 || *(int*)(this_ + 0x290) == 6) {
         int code = getMapCellType(this_ + 0xc, *(int*)(this_ + 4));
         if (code == 0x39 &&
             ((*(int*)(this_ + 0x230) == 0 && *(int*)(this_ + 0x258) == 0) || *(int*)(this_ + 0x230) == 1) &&
             *(float*)(this_ + 0x14) < lbl_80541EE8) {
-            fn_801F0E34(this_, 0x4007f, 0);
+            Actor_PlaySound(this_, 0x4007f, 0);
             void* h = *(void**)(this_ + 0x2f8);
             if (h == 0) {
                 *(int*)(this_ + 0x2f8) = SpawnParticleEffect(*(int*)(this_ + 4), this_ + 0xc, lbl_80541EBC, 0x4d2, 0, 3, 0, 0, 1);
@@ -1338,7 +1338,7 @@ extern "C" void fn_803324A8(char* actor) {
     extern float lbl_80541F20;
     extern const float lbl_80541F24;
     extern int fn_801EEC98(char* actor, s32 handle, u16* angle, int* quadrant, f32* distance, int, int, int);
-    extern void fn_801F0E34(char* actor, u32 code, u32 c);
+    extern void Actor_PlaySound(char* actor, u32 code, u32 c);
     extern s32 SpawnParticleEffect(u32 room, void* pos, f32 scale, u32 effect, u32, u32, u32, u32, u32);
     extern unsigned char* fn_802D6A9C(void);
 
@@ -1361,7 +1361,7 @@ extern "C" void fn_803324A8(char* actor) {
             } else {
                 SpawnParticleEffect(cucco->room, &cucco->position, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
             }
-            fn_801F0E34(actor, 0x40001, 0);
+            Actor_PlaySound(actor, 0x40001, 0);
             cucco->turnTimer = 0;
             cucco->turnPhase = 0;
             cucco->position.z = lbl_80541E9C;
@@ -1408,7 +1408,7 @@ extern "C" void fn_803324A8(char* actor) {
                 } else {
                     SpawnParticleEffect(cucco->room, &cucco->position, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
                 }
-                fn_801F0E34(actor, 0x40001, 0);
+                Actor_PlaySound(actor, 0x40001, 0);
 
                 f32 speed = lbl_80541ED0;
                 if (cucco->fast == 1) {
@@ -1438,7 +1438,7 @@ extern "C" void fn_801F3128(char* a, f32* out);
 extern "C" u8 fn_801F37AC(char* a, u32 x, void* p, u32 d, u32 buf, u32 i);
 extern "C" u32 fn_801F2DB4(char* a, u32 b, u32 c, void* buf);
 extern "C" u8 fn_801F2FAC(char* a);
-extern "C" void fn_801F0E34(char* a, u32 code, u32 z);
+extern "C" void Actor_PlaySound(char* a, u32 code, u32 z);
 extern "C" s32 fn_801A4D1C(s32 h, void* p, void* q);
 extern "C" s32 fn_801A6108(s32 h, void* p, void* q);
 extern "C" s32 fn_801A4F5C(s32 h, void* p, void* q);
@@ -1506,7 +1506,7 @@ extern "C" void fn_80332A60(char* actor) {
                     SpawnParticleEffect(cucco->room, (char*)&cucco->position, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
                 else
                     SpawnParticleEffect(cucco->room, (char*)&cucco->position, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
-                fn_801F0E34(actor, 0x40001, 0);
+                Actor_PlaySound(actor, 0x40001, 0);
                 if (cucco->hitsUntilSwarm == 0)
                     cucco->fleeTimer = (s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+200;
                 if (hit == CUCCO_HIT_NORMAL || cucco->hitsUntilSwarm == 0) {

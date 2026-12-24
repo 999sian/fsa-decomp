@@ -198,7 +198,7 @@ extern "C" void fn_8011B3F0(u8* this_);
 extern "C" void fn_802303FC(s32 idx, f32* v, s32 flag);
 extern "C" Vec* GetPlayerPosition(s32 i);
 extern "C" void fn_801186B0(void* r, s32 v);
-extern "C" void fn_801F0E34(u8* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(u8* this_, s32 id, s32 flag);
 extern "C" u8 fn_801F2B7C(u8* this_, s32 a, s32 b, s32 c);
 static inline void dmlkSetAll(f32* v) {
     for (s32 i = 0; i < 4; i++) {
@@ -346,7 +346,7 @@ extern "C" void fn_8011C308(u8* this_) {
         }
         break;
     case 24:
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         fn_8011B878(this_, 0x19);
         break;
     case 25:
@@ -564,7 +564,7 @@ extern "C" void fn_8011B3F0(u8* actorData) {
 
 #if !defined(VERSION_G4SP01)
 extern "C" void* fn_801902C0(void);
-extern "C" void fn_801F0E34(u8* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(u8* this_, s32 id, s32 flag);
 extern "C" void SpawnParticleEffect(u32 room, Vec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230498(s32 i, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 i, s32 n);
@@ -582,7 +582,7 @@ static inline void dmlkEmitBurstImpl(u8* this_) {
         SpawnParticleEffect(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x41e, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x41f, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x420, 0, 0, 0, 0, 1);
-        fn_801F0E34(this_, 0x30091, 0);
+        Actor_PlaySound(this_, 0x30091, 0);
 }
 static inline void dmlkEmitPuffImpl(u8* this_) {
         JGeometry::TVec3f tmp16;
@@ -611,7 +611,7 @@ extern "C" void fn_8011B878(u8* this_, s32 state) {
         u8* manager = (u8*)fn_801902C0();
         *(u8*)(manager + 0x7c0) = 1;
         *(s32*)(manager + 0x7bc) = 1;
-        fn_801F0E34(this_, 0x40035, 0);
+        Actor_PlaySound(this_, 0x40035, 0);
         fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
         self->mVisible = 1;
         break;
@@ -620,7 +620,7 @@ extern "C" void fn_8011B878(u8* this_, s32 state) {
         fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
         break;
     case DMLK_STATE_VOICE:
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     case DMLK_STATE_FOCUS:
         fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
@@ -704,7 +704,7 @@ extern "C" void fn_8011B878(u8* this_, s32 state) {
         self->mHopAside = !self->mHopAside;
         self->mHopTimer = 0;
         self->mPos.z = lbl_8053C7D8;
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     }
     case DMLK_STATE_HOP_ASIDE_LANDED:
@@ -715,7 +715,7 @@ extern "C" void fn_8011B878(u8* this_, s32 state) {
         self->mPos.z = lbl_8053C7D8;
         break;
     case DMLK_STATE_HOP_UNTIL_HIT:
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     case DMLK_STATE_HOP_BACK:
         fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
@@ -726,7 +726,7 @@ extern "C" void fn_8011B878(u8* this_, s32 state) {
         fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
         break;
     case DMLK_STATE_HOP_AWAY:
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     case DMLK_STATE_WALK_UP:
         self->mFacing = DMLK_FACING_UP;
@@ -754,7 +754,7 @@ extern "C" Actor* fn_8011B390(Actor* param_1, s16 param_2) {
 }
 
 extern "C" void* fn_801902C0(void);
-extern "C" void fn_801F0E34(u8* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(u8* this_, s32 id, s32 flag);
 extern "C" void SpawnParticleEffect(u32 room, Vec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230498(s32 i, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 i, s32 n);
@@ -773,7 +773,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         u8* p = (u8*)fn_801902C0();
         *(u8*)(p + 0x7c0) = 1;
         *(s32*)(p + 0x7bc) = 1;
-        fn_801F0E34(this_, 0x40035, 0);
+        Actor_PlaySound(this_, 0x40035, 0);
         fn_800FEB78(this_ + 0x278, 4);
         *(u8*)(this_ + 0x11d) = 1;
         break;
@@ -782,7 +782,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         fn_800FEB78(this_ + 0x278, 0);
         break;
     case 6:
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     case 8:
         fn_800FEB78(this_ + 0x278, 4);
@@ -824,7 +824,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         SpawnParticleEffect(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x41e, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x41f, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x420, 0, 0, 0, 0, 1);
-        fn_801F0E34(this_, 0x30091, 0);
+        Actor_PlaySound(this_, 0x30091, 0);
         break;
     }
     case 13:
@@ -887,7 +887,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         *(u8*)(this_ + 0x231) = *(u8*)(this_ + 0x231) == 0;
         *(s32*)(this_ + 0x23c) = 0;
         *(f32*)(this_ + 0x14) = lbl_8053C7D8;
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     case 24:
         fn_800FEB78(this_ + 0x278, 0);
@@ -897,7 +897,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         *(f32*)(this_ + 0x14) = lbl_8053C7D8;
         break;
     case 25:
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     case 26:
         fn_800FEB78(this_ + 0x278, 4);
@@ -908,7 +908,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         fn_800FEB78(this_ + 0x278, 0);
         break;
     case 28:
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     case 34:
         *(s32*)(this_ + 0x98) = 2;

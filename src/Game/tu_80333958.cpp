@@ -45,7 +45,7 @@ struct Tu80333E8CSelf {
 
 extern "C" char lbl_804AB968[];
 extern "C" void fn_801F2B7C(void* this_, u32 a, u32 b, u32 c);
-extern "C" void fn_801F0E34(void* this_, u32 a, u32 b);
+extern "C" void Actor_PlaySound(void* this_, u32 a, u32 b);
 extern "C" double __fabs(double x);
 extern const f32 lbl_80541F50;
 extern "C" void __dt__5ActorFv(Actor*, s32);
@@ -186,7 +186,7 @@ extern "C" void fn_80333E8C(void* this_) {
         if (*(s32*)(p + 0x234) <= 0) {
             *(s32*)(p + 0x234) = 0x1e;
             *(s32*)(p + 0x238) = 0;
-            fn_801F0E34(this_, 0x30010, 0);
+            Actor_PlaySound(this_, 0x30010, 0);
         }
     }
     *(s32*)(p + 0x244) += 1;
@@ -199,7 +199,7 @@ extern const f32 lbl_80541F5C;
 extern const f32 lbl_80541F60;
 extern const f32 lbl_80541F64;
 extern const f32 lbl_80541F68;
-extern "C" void fn_801F0E34(void* this_, u32 a, u32 b);
+extern "C" void Actor_PlaySound(void* this_, u32 a, u32 b);
 extern "C" void fn_80333FC4(void* this_) {
     char* p = (char*)this_;
     s32 mode = (*(u32*)(p + 0x90) >> 4) & 0xf;
@@ -244,7 +244,7 @@ extern "C" void fn_80333FC4(void* this_) {
     *(s32*)(p + 0x238) = 0;
     *(s32*)(p + 0x234) = 0x1e;
     *(s32*)(p + 0x244) = 0;
-    fn_801F0E34(this_, 0x30019, 0);
+    Actor_PlaySound(this_, 0x30019, 0);
 }
 
 extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];

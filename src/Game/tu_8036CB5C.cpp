@@ -24,7 +24,7 @@ extern "C" void fn_80239914(void*, u32, void*);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_8023DFF4(s32, const JGeometry::TVec3f&);
 extern "C" u8 fn_8023077C(void);
-extern "C" void fn_801F0E34(Actor*, s32, s32);
+extern "C" void Actor_PlaySound(Actor*, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const char lbl_80474EAC[];
@@ -155,7 +155,7 @@ extern "C" void fn_8036CF1C(Actor* pressureSwitch) {
                 *(f32*)(actorBytes + 0x254) = 8.0f;
                 if (((Psw2*)pressureSwitch)->isGroupReady() == true) {
                     *(u8*)(actorBytes + 0x250) = 1;
-                    fn_801F0E34(pressureSwitch, 0x3004b, 0);
+                    Actor_PlaySound(pressureSwitch, 0x3004b, 0);
                     pressureSwitch->mPos.y = pressureSwitch->field_24.y + *(f32*)(actorBytes + 0x254);
                     pressureSwitch->mVel.x = 0.0f;
                     pressureSwitch->mVel.y = 4.0f;

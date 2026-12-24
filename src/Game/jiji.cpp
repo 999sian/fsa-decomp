@@ -321,7 +321,7 @@ static const s32 sJijiFrames[11][4] = {
 
 static inline s32 jijiFrame(u8* p) { return *(s32*)(p + 0x238) + sJijiFrames[*(s32*)(p + 0x264)][*(s32*)(p + 0x248)]; }
 extern "C" void fn_801F06F0(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_801F0E34(void* actor, u32 msg, s32 arg);
+extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80307AC8(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c);
 
@@ -405,7 +405,7 @@ extern "C" void fn_8037B7F8(JijiDrawState* actor) {
     if (actor->mState == 5 && actor->mAnimEffect != 0) {
         u32 soundId = fn_80316E74(actor->mAnimEffect, *(s32*)((u8*)actor + 0x244));
         if (soundId != 0xffffffff) {
-            fn_801F0E34(actor, soundId, 0);
+            Actor_PlaySound(actor, soundId, 0);
         }
     }
     if (actor->mState == 4) {
@@ -528,7 +528,7 @@ extern "C" void fn_8037BC30(u8* p) {
         jijiFace(p,*(s32*)(p+0x244)+1);
         *(s32*)(p+0x230)=5;
         *(s32*)(p+0x240)=0;
-        if(*(s32*)(p+0x258)==18 || *(s32*)(p+0x258)==19 || *(s32*)(p+0x258)==20) fn_801F0E34(p,0x60001,0);
+        if(*(s32*)(p+0x258)==18 || *(s32*)(p+0x258)==19 || *(s32*)(p+0x258)==20) Actor_PlaySound(p,0x60001,0);
         break;
     case 2:
         if(*(f32*)(p+0x14)<=0.0f) {
@@ -567,7 +567,7 @@ extern "C" void fn_8037BC30(u8* p) {
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr,*(void**)(p+0x278));
             *(void**)(p+0x278)=0;
         }
-        fn_801F0E34(p,0x40017,0);
+        Actor_PlaySound(p,0x40017,0);
         *(u8*)(p+0x11c)=0;
         break;
     }

@@ -43,7 +43,7 @@ void SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d
 void* GetActorPool(void);
 char* ActorPool_GetByHandle(void* mgr, s32 handle);
 void Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 param, s32 a, s32 b);
-void fn_801F0E34(char* p, u32 id, s32 a);
+void Actor_PlaySound(char* p, u32 id, s32 a);
 void fn_801F0D20(char* p, s32 a);
 s32 fn_801F2718(char* p, u32 id);
 void* fn_802D6A9C(void);
@@ -306,9 +306,9 @@ extern "C" void fn_802C59D8(char* p) {
                 break;
             }
             if (d->type == 8) {
-                fn_801F0E34(p, 0x30006, 0);
+                Actor_PlaySound(p, 0x30006, 0);
             } else {
-                fn_801F0E34(p, 0x30007, 0);
+                Actor_PlaySound(p, 0x30007, 0);
             }
             if ((d->state == 3 && d->type == 2) || d->type == 4) {
                 if (d->room >= 8) {
@@ -346,7 +346,7 @@ extern "C" void fn_802C59D8(char* p) {
                     SpawnParticleEffect(d->room, &d->base, 0x564, 0, 0, 0, 0, 1, lbl_80540D1C);
                     SpawnParticleEffect(d->room, &d->base, 0x503, 1, 0, 0, 0, 1, lbl_80540D08);
                 }
-                fn_801F0E34(p, 0x30075, 0);
+                Actor_PlaySound(p, 0x30075, 0);
                 d->state = 5;
             } else if (d->type == 6) {
                 fn_8029DF80(lbl_8053AC98, tile, d->room, 0x3e7, 0x3e8, 0x3e9, 0x3ea);
@@ -358,7 +358,7 @@ extern "C" void fn_802C59D8(char* p) {
                     SpawnParticleEffect(d->room, &d->base, 0x564, 0, 0, 0, 0, 1, lbl_80540D1C);
                     SpawnParticleEffect(d->room, &d->base, 0x503, 1, 0, 0, 0, 1, lbl_80540D08);
                 }
-                fn_801F0E34(p, 0x30075, 0);
+                Actor_PlaySound(p, 0x30075, 0);
                 d->state = 5;
             }
         }
@@ -553,7 +553,7 @@ extern "C" void fn_802C59D8(char* p) {
                 }
                 break;
             }
-            fn_801F0E34(p, 0x30008, 0);
+            Actor_PlaySound(p, 0x30008, 0);
             d->state = 2;
         }
         break;
@@ -674,7 +674,7 @@ extern "C" void fn_802C59D8(char* p) {
         d->timer--;
         if (d->timer == 0) {
             d->state = 3;
-            fn_801F0E34(p, 0x30009, 0);
+            Actor_PlaySound(p, 0x30009, 0);
             if (lbl_8053AAF8[0x7e] == 1) {
                 d->state = 7;
             }
@@ -700,7 +700,7 @@ extern "C" void fn_802C59D8(char* p) {
             DOOR_EFFECT(0xcd, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 0);
             DOOR_EFFECT(0xce, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 1);
             DOOR_EFFECT(0xcf, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 1);
-            fn_801F0E34(p, 0x30076, 0);
+            Actor_PlaySound(p, 0x30076, 0);
             d->timer = 0xf;
             d->state = 14;
         }

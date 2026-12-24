@@ -142,7 +142,7 @@ void fn_800FE3EC(void*, s32, const GameLowVec*, u32);
 const GameLowVec* GetPlayerPosition(s32);
 void fn_801CD950(f32*, f32, f32);
 void SpawnParticleEffect(u32, const GameLowVec*, s32, s32, s32, s32, s32, s32, f32);
-void fn_801F0E34(void*, u32, s32);
+void Actor_PlaySound(void*, u32, s32);
 void fn_801D22DC(void*, s32, s32, s32);
 void fn_801D1F14(void*, f32);
 s32 fn_8022EA0C(s32);
@@ -544,14 +544,14 @@ extern "C" void fn_80121FA8(u8* self) {
     GameLowVec position(*(GameLowVec*)(self + 0xC));
     position.y += lbl_8053C9F4;
     SpawnParticleEffect(*(u32*)(self + 4), &position, 0x33A, 0, 0, 0, 0, 1, lbl_8053C9F8);
-    fn_801F0E34(self, 0x400ED, 0);
+    Actor_PlaySound(self, 0x400ED, 0);
 }
 
 extern "C" void fn_8012202C(u8* self) {
     GameLowVec position(*(GameLowVec*)(self + 0xC));
     position.y += lbl_8053C9F4;
     SpawnParticleEffect(*(u32*)(self + 4), &position, 0x33A, 0, 0, 0, 0, 1, lbl_8053C9F8);
-    fn_801F0E34(self, 0x400ED, 0);
+    Actor_PlaySound(self, 0x400ED, 0);
     fn_801D22DC(self + 0x230, 9, 0, 0);
 }
 
@@ -559,7 +559,7 @@ extern "C" void fn_801220C4(u8* self) {
     GameLowVec position(*(GameLowVec*)(self + 0xC));
     position.y += lbl_8053C9F4;
     SpawnParticleEffect(*(u32*)(self + 4), &position, 0x33A, 0, 0, 0, 0, 1, lbl_8053C9F8);
-    fn_801F0E34(self, 0x400ED, 0);
+    Actor_PlaySound(self, 0x400ED, 0);
 }
 
 static inline s32 CompanionPlayerIndex(const u8* self) {

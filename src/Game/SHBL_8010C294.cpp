@@ -80,7 +80,7 @@ extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
-extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void fn_801F0D20(void* this_, s32 a);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
@@ -178,7 +178,7 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
         SpawnParticleEffect(*(s32*)(actor + 4), &effectPosition, 0x44a, 0, 1, 0, 0, 1, *(f32*)(actor + 0x260));
         SpawnParticleEffect(*(s32*)(actor + 4), &effectPosition, 0x44b, 0, 1, 0, 0, 1, *(f32*)(actor + 0x260));
         SpawnParticleEffect(*(s32*)(actor + 4), &effectPosition, 0x44c, 0, 1, 0, 0, 1, *(f32*)(actor + 0x260));
-        fn_801F0E34(actor, 0x50077, 0);
+        Actor_PlaySound(actor, 0x50077, 0);
         *(f32*)(actor + 0x270) = *(f32*)(actor + 0x260);
         break;
     }
@@ -377,7 +377,7 @@ extern "C" void fn_8010CA44(u8* p) {
             F(p,0x26c)=V(p,0x3c).length()/lbl_8053C4B8;
             if(F(p,0x26c)>=1.0f) F(p,0x26c)=1.0f;
             SHBL_updateTrail(p);
-            fn_801F0E34(p,0x3007b,0);
+            Actor_PlaySound(p,0x3007b,0);
         }
         F(p,0x260)+=(lbl_8053C4B4*F(p,0x264))/lbl_8053C4B8;
         if(F(p,0x260)>=2.0f) F(p,0x260)=2.0f;
@@ -413,7 +413,7 @@ extern "C" void fn_8010CA44(u8* p) {
             F(p,0x3c)=velocity.x;F(p,0x40)=velocity.y;F(p,0x44)=velocity.z;
             V(p,0xc)+=V(p,0x3c);
             SHBL_updateTrail(p);
-            fn_801F0E34(p,0x3007b,0);
+            Actor_PlaySound(p,0x3007b,0);
         }
         fn_801F2DB4(p,0x4e554c4c,0x4e554c4c,0);
         fn_801F2B7C(p,-100,-1,1);

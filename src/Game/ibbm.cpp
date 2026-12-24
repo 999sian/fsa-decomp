@@ -169,7 +169,7 @@ f32 fn_80210B34(s32 dir);
 void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 void fn_801D0ED0(void* this_);
 void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
-void fn_801F0E34(void* this_, s32 p1, s32 p2);
+void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 // IBBM draw (vtable slot 6)
@@ -250,7 +250,7 @@ void fn_80210014(void* this_) {
         f32 x = p->mScale.x * fn_80210B34(p->mDirection) + p->mPosX;
         JGeometry::TVec3<f32> pos(x, y, 0.0f);
         UpdateEmitterPosition(p->mEmitterHandle, &pos, 0, 2, 1);
-        fn_801F0E34(this_, 0x50026, 0);
+        Actor_PlaySound(this_, 0x50026, 0);
     }
 }
 

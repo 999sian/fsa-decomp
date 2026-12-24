@@ -22,7 +22,7 @@ extern "C" f32 lbl_80541A4C;
 extern "C" f32 lbl_80541A50;
 extern "C" void* lbl_8053AAF8;
 extern "C" s32 SpawnParticleEffect(void* p, void* q, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-extern "C" void fn_801F0E34(Actor* p, s32 a, s32 b);
+extern "C" void Actor_PlaySound(Actor* p, s32 a, s32 b);
 extern "C" s32 getMapCellType(s32 a);
 extern "C" char lbl_80471718[];
 extern "C" char lbl_8047172C[];
@@ -152,12 +152,12 @@ extern "C" void fn_8031E640(Actor* actor) {
         fn_8020D8C0(hitRectManager + hitRectManager[0] * 0x784 + 4, &worldBounds, room, actorHandle);
         if (fn_8023AB94(&worldBounds, *(s32*)(actorBytes + 4), &probePosition) >= 0 || fn_801F26CC(actor, lbl_80471708) >= 0) {
             if (sprite->mSpriteVariant == 0) {
-                fn_801F0E34(actor, 0x30005, 0);
+                Actor_PlaySound(actor, 0x30005, 0);
                 Actor_CreateByID(GetActorPool(), 'BLZE', *(u32*)(actorBytes + 4), (f32*)(actorBytes + 0xc), 0, -1, -1);
             } else {
                 SpawnParticleEffect(*(void**)(actorBytes + 4), actorBytes + 0xc, lbl_80541A28 * sprite->mBaseScale, 0x28d, 0, 0, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(actorBytes + 4), actorBytes + 0xc, lbl_80541A28 * sprite->mBaseScale, 0x28e, 0, 0, 0, 0, 1);
-                fn_801F0E34(actor, 0x30061, 0);
+                Actor_PlaySound(actor, 0x30061, 0);
             }
             sprite->mState = TERRAIN_SPRITE_BREAK_DELAY;
             sprite->mBreakTimer = 0x28;
@@ -235,7 +235,7 @@ extern "C" BOOL fn_8031EA3C(Actor* p, s32 param_2, s32 param_3) {
         p->field_3C.x = p->field_3C.y = p->field_3C.z = lbl_80541A20;
         if (*(u32*)((char*)p + 0x268) == 0) {
             *(s32*)((char*)p + 0x268) = SpawnParticleEffect(*(void**)((char*)p + 4), (char*)p + 0xc, lbl_80541A24, 0x3d0, 0, 0, 0, 0, 1);
-            fn_801F0E34(p, 0x30022, 0);
+            Actor_PlaySound(p, 0x30022, 0);
         }
         *(s32*)((char*)p + 0x230) = 3;
         return FALSE;

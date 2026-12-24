@@ -149,7 +149,7 @@ extern s32 lbl_80539F5C;
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" u16 lbl_8049F630[][2];
 extern "C" const f32 lbl_8053D0B4;
 extern "C" const f32 lbl_8053D110;
@@ -410,7 +410,7 @@ extern "C" void fn_8014821C(char* this_) {
                 if (fn_80237948(player, &center)) {
                     SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x117, 0, 1, 0, 0, 1, lbl_8053D0B4);
                     SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x118, 0, 1, 0, 0, 1, lbl_8053D0B4);
-                    fn_801F0E34(this_, 0x400d1, 0);
+                    Actor_PlaySound(this_, 0x400d1, 0);
                 }
             }
         }
@@ -519,7 +519,7 @@ extern "C" void fn_8014821C(char* this_) {
             *(s32*)(this_ + 0x25c) += 1;
             *(s32*)(this_ + 0x25c) &= 3;
         }
-        fn_801F0E34(this_, 0x4004d, 0);
+        Actor_PlaySound(this_, 0x4004d, 0);
         if (*(s32*)(this_ + 0x234) == 0) {
             *(s32*)(this_ + 0x234) = 9;
             *(s32*)(this_ + 0x258) += 1;
@@ -562,7 +562,7 @@ extern "C" void fn_8014821C(char* this_) {
             *(s32*)(this_ + 0x29c) = *(s32*)(this_ + 0x298);
             *(s32*)(this_ + 0x298) = *(s32*)(this_ + 0x98);
             *(s32*)(this_ + 0x260) = 0;
-            fn_801F0E34(this_, 0x4000b, 0);
+            Actor_PlaySound(this_, 0x4000b, 0);
         } else {
             ang = 0;
             who = -1;
@@ -696,7 +696,7 @@ extern "C" void fn_8014821C(char* this_) {
         }
         SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x68, 2, 0, 0, 0, 1, lbl_8053D0B4);
         SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x69, 2, 0, 0, 0, 1, lbl_8053D0B4);
-        fn_801F0E34(this_, 0x30001, 0);
+        Actor_PlaySound(this_, 0x30001, 0);
         if (*(s32*)(this_ + 0x260) == 0) {
             *(s32*)(this_ + 0x264) += 1;
             if (*(s32*)(this_ + 0x264) >= 7) {
@@ -721,7 +721,7 @@ extern "C" void fn_8014821C(char* this_) {
             SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x11a, 0, 1, 0, 0, 1, lbl_8053D100);
             SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x11b, 0, 1, 0, 0, 1, lbl_8053D100);
             type = 10;
-            fn_801F0E34(this_, 0x40004, 0);
+            Actor_PlaySound(this_, 0x40004, 0);
             break;
         default:
             type = 6 - *(s32*)(this_ + 0x260);
@@ -729,7 +729,7 @@ extern "C" void fn_8014821C(char* this_) {
             SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x11a, 0, type, 0, 0, 1, lbl_8053D0B4 - lbl_8053D0BC * (f32)*(s32*)(this_ + 0x260));
             SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x11b, 0, type, 0, 0, 1, lbl_8053D0B4 - lbl_8053D0BC * (f32)*(s32*)(this_ + 0x260));
             type = 5;
-            fn_801F0E34(this_, 0x40004, 0);
+            Actor_PlaySound(this_, 0x40004, 0);
             break;
         case 0:
             SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x119, 0, 7, 0, 0, 1, lbl_8053D0B4);
@@ -750,7 +750,7 @@ extern "C" void fn_8014821C(char* this_) {
             }
             *(u8*)(this_ + 0x11c) = 0;
             type = 0x1e;
-            fn_801F0E34(this_, 0x40006, 0);
+            Actor_PlaySound(this_, 0x40006, 0);
             break;
         }
         Actor_CreateByID(GetActorPool(), 0x474f4c44, *(s32*)(this_ + 4), &obj->joints[*(s32*)(this_ + 0x260)], type, -1, -1);
@@ -907,12 +907,12 @@ extern "C" s32 fn_80149AEC(char* this_) {
                         lbl_80539F5C = Actor_CreateByID(GetActorPool(), 'DGTL', marker->room, &marker->pos, DGTL_TYPE_SECOND_MARKER, -1, -1);
                     }
                 }
-                fn_801F0E34(this_, 0x40023, 0);
+                Actor_PlaySound(this_, 0x40023, 0);
             } else {
-                fn_801F0E34(this_, 0x40005, 0);
+                Actor_PlaySound(this_, 0x40005, 0);
             }
         } else {
-            fn_801F0E34(this_, 0x40005, 0);
+            Actor_PlaySound(this_, 0x40005, 0);
         }
         // Gather the whole body at the head.
         shifted = this_;
@@ -951,16 +951,16 @@ extern "C" s32 fn_80149FDC(char* this_) {
         if (*(s32*)(this_ + 0x230) != 1 && *(s32*)(this_ + 0x230) != 2) {
             switch (*(s32*)(this_ + 0x278)) {
             case 0:
-                fn_801F0E34(this_, 0x400bb, 0);
+                Actor_PlaySound(this_, 0x400bb, 0);
                 break;
             case 1:
-                fn_801F0E34(this_, 0x400bc, 0);
+                Actor_PlaySound(this_, 0x400bc, 0);
                 break;
             case 2:
-                fn_801F0E34(this_, 0x400bd, 0);
+                Actor_PlaySound(this_, 0x400bd, 0);
                 break;
             case 3:
-                fn_801F0E34(this_, 0x400be, 0);
+                Actor_PlaySound(this_, 0x400be, 0);
                 break;
             }
         }
@@ -985,7 +985,7 @@ extern "C" s32 fn_80149FDC(char* this_) {
     ((DgtlObj*)this_)->eff[0] = (JPABaseEmitter*)SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8049F630[idx][0], 0, 0, 0, 0, 1, lbl_8053D0B4);
     ((DgtlObj*)this_)->eff[1] = (JPABaseEmitter*)SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8049F630[idx][1], 0, 0, 0, 0, 1, lbl_8053D0B4);
     if (*(s32*)(this_ + 0x230) != 1 && *(s32*)(this_ + 0x230) != 2) {
-        fn_801F0E34(this_, 0x400bf, 0);
+        Actor_PlaySound(this_, 0x400bf, 0);
     }
     *(s32*)(this_ + 0x254) = 0xe10;
     return 0;

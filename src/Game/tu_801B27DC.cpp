@@ -71,7 +71,7 @@ void fn_801F71A4(void*, f32, f32, f32);
 void fn_801EEC98(void*, s32, s32, s32*, f32*, s32, s32, s32);
 void fn_801F2618(void*, void*, s32);
 s32 fn_801F2718(void*, u32);
-void fn_801F0E34(void*, s32, s32);
+void Actor_PlaySound(void*, s32, s32);
 void* SpawnParticleEffect(void* a, void* pos, s32 kind, s32 b, s32 c, s32 d, void* e, s32 f, f32 scale);
 u8 fn_800FE3EC(void*, s32, void*, s32);
 s32 fn_8023DE58(s32);
@@ -204,7 +204,7 @@ extern "C" void fn_801B29EC(u8* p) {
                             if (fn_801F2718(p, *(u32*)(a + 0x1a0)) >= 0) {
                                 *(s32*)(p + 0x304) = (s32)(lbl_8053E93C * limtRandom()) + 0x14;
                                 if (*(s32*)(p + 0x2f8) != 6) {
-                                    fn_801F0E34(p, 0x400b5, 0);
+                                    Actor_PlaySound(p, 0x400b5, 0);
                                     q.x = *(f32*)(p + 0xc);
                                     q.y = *(f32*)(p + 0x10);
                                     q.z = *(f32*)(p + 0x14);
@@ -529,7 +529,7 @@ extern "C" void fn_801B29EC(u8* p) {
         *(f32*)(p + 0x44) = lbl_8053E934;
         *(f32*)(p + 0x40) = lbl_8053E934;
         *(f32*)(p + 0x3c) = lbl_8053E934;
-        fn_801F0E34(p, 0x400b6, 0);
+        Actor_PlaySound(p, 0x400b6, 0);
         *(f32*)(p + 0x44) = lbl_8053E9B0;
         *(s32*)(p + 0x2f8) = 0xc;
         break;
@@ -570,7 +570,7 @@ extern "C" void fn_801B29EC(u8* p) {
         *(s32*)(p + 0x300) = 0;
         *(s32*)(p + 0x304) = 0;
         *(s32*)(p + 0x308) = 0;
-        fn_801F0E34(p, 0x400b7, 0);
+        Actor_PlaySound(p, 0x400b7, 0);
         for (s32 i = 0; i < 4; i++) {
             if (*(s32*)(p + 0x98) == tbl->dir[i]) {
                 *(s32*)(p + 0x30c) = i;

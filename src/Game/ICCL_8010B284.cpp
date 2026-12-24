@@ -135,7 +135,7 @@ extern "C" bool fn_8010B284(char* p) {
 }
 #pragma auto_inline reset
 
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" char* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -147,7 +147,7 @@ extern "C" BOOL fn_8010B40C(char* p, s32 state) {
         break;
     case 1:
         *(f32*)(p + 0x23c) = lbl_8053C470;
-        fn_801F0E34(p, 0x3007c, 0);
+        Actor_PlaySound(p, 0x3007c, 0);
         break;
     case 2:
         if (*(void**)(p + 0x100) != NULL) {
@@ -165,14 +165,14 @@ extern "C" BOOL fn_8010B40C(char* p, s32 state) {
             *(void**)(p + 0x27c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C474, 0x28e, 0, 0, 0, 0, 1);
         }
         *(f32*)(p + 0x23c) = lbl_8053C470;
-        fn_801F0E34(p, 0x30061, 0);
+        Actor_PlaySound(p, 0x30061, 0);
         break;
     case 3:
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28b, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28c, 0, 0, 0, 0, 1);
         fn_801D22DC(p + 0x244, 1, 0, 0);
         *(f32*)(p + 0x23c) = lbl_8053C470;
-        fn_801F0E34(p, 0x3007d, 0);
+        Actor_PlaySound(p, 0x3007d, 0);
         break;
     case 4:
         *(u8*)(p + 0x11d) = 0;

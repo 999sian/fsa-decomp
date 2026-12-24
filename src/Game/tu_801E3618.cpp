@@ -24,7 +24,7 @@ extern "C" char* fn_802D6A9C();
 extern "C" u8 fn_801CD2F8(void* obj);
 extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
 extern "C" s32 fn_801F2B7C(u8* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
 extern "C" void fn_801D5D84(char* this_, s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F82CC(void* mgr, void* self, u8 room, f32 r);
@@ -262,7 +262,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
                         f32 angle = JMath::atanTable_.atan2_(dx, dy);
                         *(s16*)(item + 0x5d2) = (s16)(angle * lbl_8053F548);
                         fn_80217A74(item + 0x448);
-                        fn_801F0E34(item, 0x40062, 0);
+                        Actor_PlaySound(item, 0x40062, 0);
                         break;
                     }
                 }
@@ -282,7 +282,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
             }
             if (tookDamage) {
                 *(s32*)(item + 0xf8) = 0;
-                fn_801F0E34(item, 0x40005, 0);
+                Actor_PlaySound(item, 0x40005, 0);
                 if (*(s32*)(item + 0x508) != 4) {
                     fn_801D7638(item + 0x4c4);
                     fn_801D76B4(item + 0x4c4);
@@ -309,7 +309,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
                             *(f32*)(item + 0x254) = zero;
                             fn_801D6D08(item + 0x52c);
                             fn_80217A74(item + 0x448);
-                            fn_801F0E34(item, 0x40005, 0);
+                            Actor_PlaySound(item, 0x40005, 0);
                             if (*(s32*)(item + 0x108) <= 0) {
                                 *(s32*)(item + 0xd8) = 0x10;
                                 *(s32*)(item + 0xdc) = 0x10;
@@ -390,7 +390,7 @@ extern "C" u8 fn_801E4094(char* this_) {
                             *(s32*)(this_ + 0xdc) = 0xb4;
                             *(f32*)(this_ + 0x254) = zero;
                             fn_801D63D0(this_);
-                            fn_801F0E34(this_, 0x40005, 0);
+                            Actor_PlaySound(this_, 0x40005, 0);
                             fn_801E4D54(this_);
                             fn_80217A74(this_ + 0x448);
                             f32 out[2];
@@ -417,7 +417,7 @@ extern "C" s32 fn_8023AE34(void* a, s32 b, void* c);
 extern "C" u8 fn_801CC730(s32 a, s32 b, s32 c);
 extern "C" u8 fn_801CC820(s32 a, s32 b);
 extern "C" void fn_801CB688(s32 a, void* b, s32 c, s32 d);
-extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
 extern "C" void fn_801D5D84(char* this_, s32 a);
 extern "C" s32 fn_801E4348(char* this_) {
     s32 state = *(s32*)(this_ + 0x248);
@@ -469,7 +469,7 @@ extern "C" s32 fn_801E4348(char* this_) {
                         vec[0] = pos[0];
                         vec[1] = pos[1] + *(f32*)(this_ + 0x14);
                         fn_801CB688(*(s32*)(this_ + 4), vec, 1, 1);
-                        fn_801F0E34(this_, 0x5003c, 0);
+                        Actor_PlaySound(this_, 0x5003c, 0);
                         state = *(s32*)(this_ + 0x248);
                         switch (state) {
                         case 10:

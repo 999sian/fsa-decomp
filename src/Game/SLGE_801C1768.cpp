@@ -50,7 +50,7 @@ extern "C" void fn_8022ADCC(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" const f32 lbl_8053EDC0;
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
-extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 inline void* spawnEffect(u8* actor, const u16 kind) {
     return SpawnParticleEffect(*(u32*)(actor + 4), actor + 0xc, kind, 0, 0, 0, 0, 1, lbl_8053EDC0);
 }
@@ -65,7 +65,7 @@ extern "C" void fn_801C1768(u8* this_) {
     }
     fn_801EE434(((void**)this_)[0xac]);
     ((void**)this_)[0xac] = 0;
-    fn_801F0E34(this_, 0x50049, 0);
+    Actor_PlaySound(this_, 0x50049, 0);
     *(s32*)(this_ + 0x24c) = 0;
     *(s32*)(this_ + 0x248) = 4;
 }
@@ -193,7 +193,7 @@ extern "C" void fn_801C1A58(u8* this_) {
         }
         break;
     case 5:
-        if (*(s32*)(this_+0x24c)==0xb4) fn_801F0E34(this_,0x5004b,0);
+        if (*(s32*)(this_+0x24c)==0xb4) Actor_PlaySound(this_,0x5004b,0);
         if (*(u16*)fn_801C0D70() & 0x80) {
             ((Actor*)this_)->v10(0xff,1);
             for(lo=0;lo<3;lo++) SLGEEffect(this_,lbl_8053EDB0[lo]);
@@ -202,7 +202,7 @@ extern "C" void fn_801C1A58(u8* this_) {
         }
         break;
     case 6:
-        fn_801F0E34(this_,0x5004c,0);
+        Actor_PlaySound(this_,0x5004c,0);
         if (*(s32*)(this_+0x24c)>=0x78) {
             if(!lbl_8053AC24) {lbl_8053AC20=lbl_80469430;lbl_8053AC24=1;}
             *(void**)(this_+0x2d4)=fn_804032E8(0x54494d47,lbl_8053AC20);
@@ -212,7 +212,7 @@ extern "C" void fn_801C1A58(u8* this_) {
         }
         break;
     case 7:
-        fn_801F0E34(this_,0x5004c,0);
+        Actor_PlaySound(this_,0x5004c,0);
         if(fn_8021F4B0(this_+0x3f8)) {
             p=this_;
             for (i=0;i<5;i++,p+=4) {
@@ -249,7 +249,7 @@ extern "C" void fn_801C1A58(u8* this_) {
         } else if(*(s32*)(this_+0x24c)==0xf0) *(u16*)(this_+0x2ac)=0x78;
         break;
     case 8:
-        fn_801F0E34(this_, 0x5004c, 0);
+        Actor_PlaySound(this_, 0x5004c, 0);
         if (!(*(u16*)fn_801C0D70() & 0x1000)) {
             fn_8021F914(this_ + 0x3f8, 5);
             *(s32*)(this_ + 0x24c) = 0;
@@ -262,7 +262,7 @@ extern "C" void fn_801C1A58(u8* this_) {
             for (lo = 0; lo < 5; lo++) {
                 SLGEEffect(this_,lbl_80469418[lo]);
             }
-            fn_801F0E34(this_, 0x5006f, 0);
+            Actor_PlaySound(this_, 0x5006f, 0);
             *(s32*)(this_ + 0x24c) = 0;
             *(s32*)(this_ + 0x248) = 10;
         } else {
@@ -281,10 +281,10 @@ extern "C" void fn_801C1A58(u8* this_) {
     }
     if (*(u8**)(this_+0x2b4)) {
         u32 n=*(u32*)(*(u8**)(this_+0x2b4)+0x100);
-        if(n>=0x14 && (n-0x14)%90==0) fn_801F0E34(this_,0x50048,0);
+        if(n>=0x14 && (n-0x14)%90==0) Actor_PlaySound(this_,0x50048,0);
     }
     switch (*(s32*)(this_ + 0x248)) { case 4: case 5: case 6:
-        fn_801F0E34(this_, 0x5004a, 0);
+        Actor_PlaySound(this_, 0x5004a, 0);
         break;
     }
     *(u32*)(this_ + 0x108) = *(u32*)(this_ + 0x244);

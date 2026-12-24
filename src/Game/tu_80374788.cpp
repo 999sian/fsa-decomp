@@ -116,7 +116,7 @@ extern "C" s32 fn_80239558(void*,s32,s32);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D7584(void*,s32,u8);
 extern "C" void fn_80238E08(s32);
-extern "C" void fn_801F0E34(Actor*,s32,s32);
+extern "C" void Actor_PlaySound(Actor*,s32,s32);
 extern "C" JGeometry::TVec3f lbl_804A79E0[];
 extern "C" const JGeometry::TVec3f lbl_804750C0[];
 static inline f32 blockVelocityY(const JGeometry::TVec3f* velocity) { return velocity->y; }
@@ -243,7 +243,7 @@ extern "C" void fn_80374BAC(Actor* this_) {
     (*(JGeometry::TVec3f*)(p + 0x230)).x = (*(JGeometry::TVec3f*)(p + 0xc)).x;
     (*(JGeometry::TVec3f*)(p + 0x230)).y = (*(JGeometry::TVec3f*)(p + 0xc)).y;
     (*(JGeometry::TVec3f*)(p + 0x230)).z = (*(JGeometry::TVec3f*)(p + 0xc)).z;
-    fn_801F0E34(this_, 0x30004, 0);
+    Actor_PlaySound(this_, 0x30004, 0);
     }
 }
 

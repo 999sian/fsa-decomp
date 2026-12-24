@@ -40,7 +40,7 @@ extern "C" void fn_80239914(void* box, int room, int handle);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* pos, int handle);
 extern "C" int SpawnParticleEffect(int room, void* pos, f32 scale, int a, int b, int c, int d, int e, int f);
-extern "C" void fn_801F0E34(void* this_, int id, int arg);
+extern "C" void Actor_PlaySound(void* this_, int id, int arg);
 extern "C" void* fn_801902C0(void);
 
 extern "C" void fn_802F745C(void* mgr, void* pos, void* res, DrawRec* rec);
@@ -299,14 +299,14 @@ extern "C" void fn_80378A24(void* param_1) {
                 if (*(f32*)(p + 0x238) < lbl_80542FF0) {
                     *(int*)(p + 0x234) = 1;
                 }
-                fn_801F0E34(p, 0x50087, 0);
+                Actor_PlaySound(p, 0x50087, 0);
             } else if (*(void**)(p + 0x230) != 0) {
                 fn_801EE434(*(void**)(p + 0x230));
                 *(int*)(p + 0x230) = 0;
             }
             break;
         case 1:
-            fn_801F0E34(p, 0x50087, 0);
+            Actor_PlaySound(p, 0x50087, 0);
             *(f32*)(p + 0x23c) -= lbl_80542FF8;
             if (*(f32*)(p + 0x23c) < lbl_80543000) {
                 *(f32*)(p + 0x23c) = lbl_80543000;

@@ -22,7 +22,7 @@ extern "C" f32 lbl_8046D3B0[];
 extern "C" f32 lbl_8046D3F0[];
 extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801F2B20(void* p, s32 a);
-extern "C" void fn_801F0E34(void* p, u32 a, s32 b);
+extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern "C" void fn_802A20F0(void* a, void* b, s32 c, s32 d, u32 e, s32 f);
 extern "C" void fn_802A381C(void* a, void* b, s32 c, s32 d);
 extern "C" void fn_802A3948(void* a, void* b, s32 c, s32 d, s32 e);
@@ -110,11 +110,11 @@ extern "C" void fn_802BC9F8(u8* p) {
         *(s32*)(p+0x240)=1;
         *(u16*)(p+0x29c)=getMapTileId(p+0xc,*(s32*)(p+4));
         if(fn_801EE3C0(*(u16*)(p+0x29c))==1) {
-            fn_801F0E34(p,0x3002f,0);
+            Actor_PlaySound(p,0x3002f,0);
             fn_802A20F0(lbl_8053AC98,p+0xc,*(s32*)(p+0x258),*(s32*)(p+4),0x10000,1);
         } else if(*(u16*)(p+0x29c)==0x3eb) {
             fn_802A381C(lbl_8053AC98,p+0xc,*(s32*)(p+4),0xf);
-            fn_801F0E34(p,0x30061,0);
+            Actor_PlaySound(p,0x30061,0);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x254,0,0,0,0,1);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x255,0,0,0,0,1);
             tmpB.set(*(f32*)(p+0xc),*(f32*)(p+0x10)-lbl_80540BBC,lbl_80540BC0);
@@ -124,12 +124,12 @@ extern "C" void fn_802BC9F8(u8* p) {
                 *(s32*)(p+0x240)=5;
             } else fn_802A3948(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x3e0);
         } else if(*(u16*)(p+0x29c)==0x33) {
-            fn_801F0E34(p,0x30061,0);
+            Actor_PlaySound(p,0x30061,0);
             fn_802A3948(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0xad);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x254,0,0,0,0,1);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x255,0,0,0,0,1);
         } else if(*(u16*)(p+0x29c)==0x34) {
-            fn_801F0E34(p,0x30061,0);
+            Actor_PlaySound(p,0x30061,0);
             fn_802A3948(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x251);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x254,0,0,0,0,1);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x255,0,0,0,0,1);
@@ -144,7 +144,7 @@ extern "C" void fn_802BC9F8(u8* p) {
         if (*(s32*)(p + 0x298) != 0) {
             *(s32*)(p + 0x298) = *(s32*)(p + 0x298) - 1;
         }
-        fn_801F0E34(p, 0x3002f, 0);
+        Actor_PlaySound(p, 0x3002f, 0);
         *(s32*)(p + 0x254) = *(s32*)(p + 0x254) - 1;
         if (*(s32*)(p + 0x254) <= 0x14 && !(*(s32*)(p + 0x254) & 1) && *(u8*)(p + 0x278) < 8) {
             k = *(s32*)(p + 0x27c);

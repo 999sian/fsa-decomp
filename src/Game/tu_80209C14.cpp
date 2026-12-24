@@ -71,7 +71,7 @@ extern "C" u8 sincosTable___5JMath[];
 extern "C" u8 sincosTable___5JMath[];
 extern "C" void fn_801D22DC(u8* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D22A0(u8* p, s32 a, s32 b);
-extern "C" void fn_801F0E34(u8* p, s32 a, s32 b);
+extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
 extern "C" s32 fn_801D05F8(u8* p, u8* pos, f32 f);
 extern "C" s32 fn_801D0280(u8* p);
 extern "C" s32 fn_801CD664(s32 a);
@@ -447,7 +447,7 @@ extern "C" void fn_8020A384(u8* this_) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
                 fn_801D22DC(this_ + 0x270, 2, 0, 0);
-                fn_801F0E34(this_, 0x50036, 0);
+                Actor_PlaySound(this_, 0x50036, 0);
                 break;
             case 2:
                 fn_801D22DC(this_ + 0x270, 3, 0, 0);
@@ -480,7 +480,7 @@ extern "C" void fn_8020A384(u8* this_) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
                 fn_801D22DC(this_ + 0x270, 2, 0, 0);
-                fn_801F0E34(this_, 0x50036, 0);
+                Actor_PlaySound(this_, 0x50036, 0);
                 break;
             case 2:
                 fn_801D22DC(this_ + 0x270, 3, 0, 0);
@@ -504,7 +504,7 @@ extern "C" void fn_8020A384(u8* this_) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
                 fn_801D22DC(this_ + 0x270, 6, 0, 0);
-                fn_801F0E34(this_, 0x50039, 0);
+                Actor_PlaySound(this_, 0x50039, 0);
                 break;
             case 6:
                 fn_801D22DC(this_ + 0x270, 3, 0, 0);
@@ -667,7 +667,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         break;
     case FOSL_STATE_VANISH:
         fn_801D22DC(slime->mAnimation, 9, 0, 0);
-        fn_801F0E34(this_, 0x50038, 0);
+        Actor_PlaySound(this_, 0x50038, 0);
         // an inside-out box: nothing can touch it anymore
         slime->mBox60.i.set(1.0f, 1.0f);
         slime->mBox60.f.set(-1.0f, -1.0f);
@@ -729,7 +729,7 @@ extern "C" void fn_8020AE2C(void* param_1) {
 extern "C" void fn_801D0ED0(u8* this_);
 extern "C" void fn_801D2608(u8* p, void* data, s32 n);
 extern "C" void fn_801D22DC(u8* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801F0E34(u8* p, s32 a, s32 b);
+extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
 extern "C" s32 fn_801D05F8(u8* p, u8* pos, f32 f);
 extern "C" s32 fn_801D0280(u8* p);
 extern "C" s32 fn_801CD664(s32 a);
@@ -768,13 +768,13 @@ extern "C" void fn_8020AE50(u8* this_) {
     case 2:
         *(s32*)(this_ + 0x248) = 0;
         fn_801D22DC(this_ + 0x270, 0, 0, 0);
-        fn_801F0E34(this_, 0x50037, 0);
+        Actor_PlaySound(this_, 0x50037, 0);
         break;
     case 3: {
         s16 ang;
         *(s32*)(this_ + 0x248) = 3;
         fn_801D22DC(this_ + 0x270, 7, 0, 0);
-        fn_801F0E34(this_, 0x50037, 0);
+        Actor_PlaySound(this_, 0x50037, 0);
         s32 target = fn_801D05F8(this_, this_ + 0xC, 0.0f);
         if (target >= 0) {
             ang = ((s16 (*)(u8*, s32))fn_801D0280)(this_, target) - 0x8000;

@@ -41,7 +41,7 @@ extern "C" u8 fn_8022F478(s32 player);
 extern "C" u8 fn_80236D14(s32 player);
 extern "C" Vec3* GetPlayerPosition(s32 player);
 extern "C" void fn_80238548(s32 player, s32 a, Vec2* pos, s32 b);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" u8 fn_80236A18(s32 player);
@@ -83,7 +83,7 @@ extern "C" void fn_8033F4AC(u8* this_) {
         Box r = *(Box*)(fn_802D6A9C() + 0xcc);
         f32 x = 0.5f * (r.x0 - r.x1) + r.x1;
         f32 y = 0.5f * (r.y0 - r.y1) + r.y1;
-        fn_801F0E34(this_, 0x30036, 0);
+        Actor_PlaySound(this_, 0x30036, 0);
         Vec3 pos;
         pos.x = x;
         pos.y = y;

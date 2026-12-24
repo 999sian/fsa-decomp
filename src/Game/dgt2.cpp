@@ -250,7 +250,7 @@ extern "C" u8 fn_801F305C(void* a);
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
 extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F2B7C(void* a, s32 hit, s32 b, s32 c);
-extern "C" void fn_801F0E34(void* a, s32 flags, s32 b);
+extern "C" void Actor_PlaySound(void* a, s32 flags, s32 b);
 extern "C" s32 SpawnParticleEffect(s32 room, void* v, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_801EEC98(void* a, void* h, u16* out, s32 x6, s32 x7, s32 x8, s32 x9, s32 x10);
@@ -330,7 +330,7 @@ extern "C" void fn_8018F2DC(void* this_) {
                     *(s32*)(p + 0x254) *= -1;
                 }
 
-                fn_801F0E34(p, 0x4000b, 0);
+                Actor_PlaySound(p, 0x4000b, 0);
                 dgt2SetVel(p);
                 *(JGeometry::TVec3<f32>*)(p + 0x3c) = *(JGeometry::TVec3<f32>*)(p + 0x27c);
             }

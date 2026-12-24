@@ -88,7 +88,7 @@ extern "C" s32 fn_80237774(s32 i);
 extern "C" void fn_80230EB8(s32 i, s32 a);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
 extern "C" s32 fn_801F2718(void* a, u32 code);
-extern "C" void fn_801F0E34(void* a, u32 code, u32 z);
+extern "C" void Actor_PlaySound(void* a, u32 code, u32 z);
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" const f32 lbl_8053D04C;
 extern "C" const f32 lbl_8053D054;
@@ -219,11 +219,11 @@ extern "C" void fn_80146364(Heart* heart) {
             fn_80236554(overlappingPlayer, 4, 0);
             heart->field_11C = 0;
         } else if (fn_801F2718(heart, 'ZLD2') >= 0) {
-            fn_801F0E34(heart, 0x400c9, 0);
+            Actor_PlaySound(heart, 0x400c9, 0);
             lbl_8053AB9C = 4;
             heart->field_11C = 0;
         } else if (fn_801F2718(heart, 'ZLD4') >= 0) {
-            fn_801F0E34(heart, 0x400c9, 0);
+            Actor_PlaySound(heart, 0x400c9, 0);
             lbl_8053ABEC = 4;
             heart->field_11C = 0;
         }

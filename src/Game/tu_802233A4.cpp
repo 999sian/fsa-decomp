@@ -195,7 +195,7 @@ void fn_80221334(void* this_);
 void fn_802212AC(void* this_);
 void fn_802216E8(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
-void fn_801F0E34(void* this_, s32 p1, s32 p2);
+void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 u16 getMapCellType(void* pos, u32 room);
 u8 fn_80224B88(void* pos, u32 room);
 u8 fn_80224E88(void* pos, u32 room);
@@ -253,7 +253,7 @@ void fn_80223664(void* this_, u8 flag) {
         } else if (fn_80224E88(p + 0xc, *(u32*)(p + 0x4))) {
             se = 0x400ea;
         }
-        fn_801F0E34(this_, se, 0);
+        Actor_PlaySound(this_, se, 0);
         fn_802238CC((const Actor_802238CC*)this_);
         if (*(s32*)(p + 0x24c) > 1 && flag) {
             fn_801EE434(*(void**)(p + 0x2bc));
@@ -388,7 +388,7 @@ extern "C" void fn_80223AD8(void* actor, s32 nextState) {
                 }
             }
         }
-        fn_801F0E34(actor, 0x400eb, 0);
+        Actor_PlaySound(actor, 0x400eb, 0);
         effectOffset.set(0.0f, 0.0f, 0.0f);
         switch (*(s32*)(actorBytes + 0x98)) {
         case 0:
@@ -421,7 +421,7 @@ extern "C" void fn_80223AD8(void* actor, s32 nextState) {
         if (nextState == 7) {
             particlePosition = *(JGeometry::TVec3<f32>*)(actorBytes + 0xc);
             *(s32*)(actorBytes + 0x2b8) = SpawnParticleEffect(*(s32*)(actorBytes + 0x4), &particlePosition, 0x565, 0, 1, 0, 0, 1, 0.5f);
-            fn_801F0E34(actor, 0x4000e, 0);
+            Actor_PlaySound(actor, 0x4000e, 0);
         }
         break;
     }

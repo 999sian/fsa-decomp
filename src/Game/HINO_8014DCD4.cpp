@@ -12,7 +12,7 @@ extern "C" void fn_8014DCD4(u8* this_) {
 
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
-extern "C" s32 fn_801F0E34(void* a, u32 code, u32 z);
+extern "C" s32 Actor_PlaySound(void* a, u32 code, u32 z);
 extern "C" f32 lbl_8053D1EC;
 extern "C" const f32 lbl_8053D1DC;
 extern "C" const f32 lbl_8053D210;
@@ -349,7 +349,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                     vel.z = 0.0f;
                     vel.z = lbl_8053D1EC;
                     *(JGeometry::TVec3f*)(p + 0x3c) = vel;
-                    fn_801F0E34(self, 0x40008, 0);
+                    Actor_PlaySound(self, 0x40008, 0);
                 }
             }
             if (self->mField258 == 0) {
@@ -421,7 +421,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         if (self->mTimer0 == 0) {
             self->mStep++;
             self->mStep &= 3;
-            fn_801F0E34(self, 0x400a4, 0);
+            Actor_PlaySound(self, 0x400a4, 0);
             self->mMove.z = lbl_8053D1D4;
             self->mMove.y = lbl_8053D1D4;
             self->mMove.x = lbl_8053D1D4;
@@ -462,7 +462,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         self->mMove.x = lbl_8053D1D4;
         self->mVel.x = lbl_8053D1D4;
         self->mVel.y = lbl_8053D1D4;
-        fn_801F0E34(self, 0x40092, 0);
+        Actor_PlaySound(self, 0x40092, 0);
         self->mState = 3;
     case 3:
         if (self->mTimer0 == 0) {
@@ -523,7 +523,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         if (self->mTimer0 == 0) {
             self->mStep++;
             if (self->mStep > 5) {
-                fn_801F0E34(self, 0x40093, 0);
+                Actor_PlaySound(self, 0x40093, 0);
                 self->mStep = 0;
             }
             self->mTimer0 = sChaseTimes[self->mStep];
@@ -571,8 +571,8 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                     vel.y = speed * JMath::sincosTable_.cosShort(ang);
                     vel.z = 3.0f;
                     *(JGeometry::TVec3f*)(rock + 0x3c) = vel;
-                    fn_801F0E34(self, 0x40093, 0);
-                    fn_801F0E34(self, 0x40008, 0);
+                    Actor_PlaySound(self, 0x40093, 0);
+                    Actor_PlaySound(self, 0x40008, 0);
                 }
             }
             if (self->mStep > 10) {
@@ -630,7 +630,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         self->mMove.x = lbl_8053D1D4;
         self->mVel.x = lbl_8053D1D4;
         self->mVel.y = lbl_8053D1D4;
-        fn_801F0E34(self, 0x40094, 0);
+        Actor_PlaySound(self, 0x40094, 0);
         self->mState = 9;
     case 9:
         pos.x = self->mPos.x;
@@ -797,7 +797,7 @@ extern "C" void fn_8014F76C(u8* this_) {
             v.z = lbl_8053D1EC;
             *(JGeometry::TVec3f*)(p + 0x3c) = v;
             *(s32*)(this_ + 0x250) = -1;
-            fn_801F0E34(this_, 0x40008, 0);
+            Actor_PlaySound(this_, 0x40008, 0);
         }
     }
 }
@@ -859,7 +859,7 @@ extern "C" void* fn_8014F7FC(u8* this_, int flag) {
                 w.z = lbl_8053D1EC;
                 *(JGeometry::TVec3f*)(p + 0x3c) = w;
                 *(s32*)(self + 0x250) = -1;
-                fn_801F0E34(self, 0x40008, 0);
+                Actor_PlaySound(self, 0x40008, 0);
             }
         }
         __dt__5ActorFv(self, 0);

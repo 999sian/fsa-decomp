@@ -57,7 +57,7 @@ struct Bari {
 
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D8050(void* cfg, s32 id, s32 a, s32 b);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 extern "C" void fn_801F0D20(void* this_, s32 a);
 extern "C" void detach__5ActorFv(void* this_);
 
@@ -222,7 +222,7 @@ extern "C" void fn_8011F5C0(Bari* p, s32 state) {
         p->mBreakTimer = 0;
         break;
     case 2: {
-        fn_801F0E34(p, 0x50011, 0);
+        Actor_PlaySound(p, 0x50011, 0);
         p->mCollisionMask = 0;
         s32 id = p->mSwitchFlagId;
         if (id > 0) {
@@ -232,7 +232,7 @@ extern "C" void fn_8011F5C0(Bari* p, s32 state) {
     }
     case 3:
         if (!p->mStrongVariant) {
-            fn_801F0E34(p, 0x50011, 0);
+            Actor_PlaySound(p, 0x50011, 0);
         }
         p->mBreakTimer = 0;
         fn_8011EEEC(p);
@@ -270,7 +270,7 @@ extern "C" void fn_8011F850(Bari* p) {
     box[3] += p->mPos.y;
     switch (p->mState) {
     case 0: {
-        fn_801F0E34(p, 0x50010, 0);
+        Actor_PlaySound(p, 0x50010, 0);
         if (((BariVt*)p)->v11()) {
             if (p->mToggleable) {
                 fn_8011F5C0(p, 1);
@@ -314,7 +314,7 @@ extern "C" void fn_8011F850(Bari* p) {
         if (p->mStrongVariant) {
             p->mBreakTimer++;
             if (p->mBreakTimer == 55) {
-                fn_801F0E34(p, 0x50011, 0);
+                Actor_PlaySound(p, 0x50011, 0);
                 fn_8011F5C0(p, 4);
             }
         } else if (p->mEmitters[0]->isEnableDeleteEmitter()) {

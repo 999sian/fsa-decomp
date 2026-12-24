@@ -138,7 +138,7 @@ extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_801EEC98(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
 extern "C" void fn_801F0D20(Actor*, s32);
-extern "C" void fn_801F0E34(Actor*, s32, s32);
+extern "C" void Actor_PlaySound(Actor*, s32, s32);
 extern "C" void fn_801F71A4(void*, f32, f32, f32);
 extern "C" u8 fn_801F2618(Actor*, s32, s32);
 extern "C" void fn_801F3604(Actor*);
@@ -555,12 +555,12 @@ extern "C" void fn_8031C598(Actor* p) {
                     if (fn_802DEB58()) {
                         effect1 = 0x45e;
                         effect2 = 0x45f;
-                        fn_801F0E34(p, 0x5003f, 0);
+                        Actor_PlaySound(p, 0x5003f, 0);
                         done = true;
                     } else if (fn_802DE9A0() == 1) {
                         effect1 = 0x2a9;
                         effect2 = 0x2aa;
-                        fn_801F0E34(p, 0x50040, 0);
+                        Actor_PlaySound(p, 0x50040, 0);
                         done = true;
                     } else {
                         *(f32*)(self + 0x23c) += lbl_805419C0;
@@ -573,7 +573,7 @@ extern "C" void fn_8031C598(Actor* p) {
                     }
                 } else if (*(s32*)(self + 0x230) == 6) {
                     SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_805419BC, 0x3d0, 0, 0, 0, 0, 1);
-                    fn_801F0E34(p, 0x30022, 0);
+                    Actor_PlaySound(p, 0x30022, 0);
                 }
             }
             if (*(s32*)(self + 0x230) == 5) {

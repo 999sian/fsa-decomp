@@ -8,7 +8,7 @@ extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
 extern "C" void fn_80237948(s32, void*);
 extern "C" u8 fn_801EAC20(void*, s32);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_801E62D4(void*);
 extern "C" void fn_801D9C58(void*, s32);
 extern const u8 lbl_8053F1C8;
@@ -55,7 +55,7 @@ static inline void onPlayerHit(u8* p) {
     f32 zero = lbl_8053F38C;
     *(f32*)(p + 0x44) = zero;
     *(f32*)(p + 0x14) = zero;
-    fn_801F0E34(p, 0x40005, 0);
+    Actor_PlaySound(p, 0x40005, 0);
     fn_801E62D4(p);
     if (*(s32*)(p + 0x248) != 0x11) {
         ++p[0x33f];
@@ -257,7 +257,7 @@ extern "C" u8 fn_801DD410(u8* p) {
                     }
                 }
             }
-            if (effect) fn_801F0E34(p, 0x400d1, 0);
+            if (effect) Actor_PlaySound(p, 0x400d1, 0);
             if (hit) onPlayerHit(p);
         }
         break;
@@ -271,7 +271,7 @@ extern "C" void* GetActorPool();
 extern "C" s32 fn_801F82CC(void*, void*, u8, f32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_801F37AC(void*, s32, void*, s32, s32, s32);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_801E62D4(void*);
 extern "C" u8 fn_801EAC54(void*, s32);
 extern "C" void fn_801CB538(s32, void*, s32, s32);
@@ -346,7 +346,7 @@ extern "C" u8 fn_801DDBE4(u8* boss) {
                 f32 zero = 0.0f;
                 *(f32*)(boss + 0x44) = zero;
                 *(f32*)(boss + 0x14) = zero;
-                fn_801F0E34(boss, 0x40005, 0);
+                Actor_PlaySound(boss, 0x40005, 0);
                 fn_801E62D4(boss);
                 if (*(s32*)(boss + 0x248) != 0x11) {
                     ++boss[0x33f];
@@ -360,7 +360,7 @@ extern "C" u8 fn_801DDBE4(u8* boss) {
                 }
                 if (*(s32*)(boss + 0x108) <= 0) fn_801D9C58(boss, 19);
             } else if (fn_801EAC54(boss + 0x1dc, *(s32*)(overlappingActor + 0x198))) {
-                fn_801F0E34(boss, 0x400d1, 0);
+                Actor_PlaySound(boss, 0x400d1, 0);
                 switch (*(u32*)(overlappingActor + 0x1a0)) {
                 case 'SWBM': fn_801CB538(*(s32*)(boss + 4), overlappingActor + 0xc, 0, 0); break;
                 case 'FIRE':

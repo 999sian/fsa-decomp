@@ -514,7 +514,7 @@ extern "C" u8 fn_801D183C(void*,f32);
 extern "C" s16 fn_80217374(void*,s16);
 extern "C" s16 fn_8021B904(void*,s16,u8);
 extern "C" void fn_801D11FC(void*);
-extern "C" void fn_801F0E34(void*,u32,u32);
+extern "C" void Actor_PlaySound(void*,u32,u32);
 extern "C" s32 fn_8032D564(void*,u32);
 extern "C" u8 fn_801D0B44(void*,s32);
 extern "C" u8 fn_801D08B4(void*,s32,void*,f32);
@@ -591,7 +591,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         f32 dy=*(f32*)(p+0x330)-*(f32*)(p+0x10);
         f32 dx2=dx*dx; f32 dy2=dy*dy;
         if(dx2+dy2<=100.0f) {
-            fn_801F0E34(p,0x4009f,0);
+            Actor_PlaySound(p,0x4009f,0);
             s32 amount=fn_8032D564(actor,*(u32*)(actor+0x90)&255);
             s32 value=amount;
             if(amount>3000)value=3000;else if(amount<1)value=1;

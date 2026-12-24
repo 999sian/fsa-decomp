@@ -22,7 +22,7 @@ extern const f32 lbl_8053D694;
 extern const f32 lbl_8053D698;
 extern const f32 lbl_8053D69C;
 extern const f32 lbl_8053D6A0;
-extern "C" void fn_801F0E34(void* target, s32 soundId, s32 flag);
+extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
 extern "C" void* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
 extern "C" void UpdateEmitterPosition(void* emitter, f32* pos, u32 a, u32 b, u32 c);
@@ -282,7 +282,7 @@ extern "C" void fn_8016088C(char* p) {
         if (*(s32*)(p + 0x254) < 0) {
             fn_80230FD0(*(s32*)(p + 0x244), 0x2000b);
         } else {
-            fn_801F0E34(p, 0x400c8, 0);
+            Actor_PlaySound(p, 0x400c8, 0);
         }
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
             u8* cnt = &lbl_80529DEC[0x24f];
@@ -426,7 +426,7 @@ extern "C" void fn_8016088C(char* p) {
 
 
 extern "C" void* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
-extern "C" void fn_801F0E34(void* target, s32 soundId, s32 flag);
+extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AED0;
 extern u8 lbl_80529DEC[];
@@ -504,7 +504,7 @@ extern "C" void fn_80161290(char* p) {
             *cnt = 99;
         }
         *(s32*)(p + 0x23c) = 0x1e;
-        fn_801F0E34(p, 0x400e5, 0);
+        Actor_PlaySound(p, 0x400e5, 0);
         *(s32*)(p + 0x230) = 5;
     }
     if ((*(u32*)(p + 0x90) >> 27) != 0 && !((EzryVis*)p)->isVisible()) {

@@ -52,7 +52,7 @@ extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 f, s32 id, s32 a, 
 extern "C" s32 fn_80237810(s32 i);
 extern "C" s32 fn_80237774(s32 i);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 extern "C" void fn_801F71A4(void* box, f32 a, f32 b, f32 c);
 extern "C" s32 fn_80388CAC(s32 handle, void* room);
 extern "C" s32 fn_80138A30(void* game);
@@ -152,7 +152,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
         if (!(u8)fn_80388CAC(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198))) break;
         if (fn_80138A30(lbl_8053AAF8) == 1)
-            fn_801F0E34(this_, 0x5006c, 0);
+            Actor_PlaySound(this_, 0x5006c, 0);
         fn_80384C58(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198));
         *(s32*)(this_ + 0x238) = 0x15e;
         *(s32*)(this_ + 0x23c) = 0x5a;
@@ -168,7 +168,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
     case 3:
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
         if (*(s32*)(this_ + 0x23c) == 0x1e && fn_80138A30(lbl_8053AAF8) > 1)
-            fn_801F0E34(this_, 0x5006c, 0);
+            Actor_PlaySound(this_, 0x5006c, 0);
         if (*(s32*)(this_ + 0x23c) == 0) {
             u8* q = this_;
             for (int i = 0; i < 4; i++, q += 4) {

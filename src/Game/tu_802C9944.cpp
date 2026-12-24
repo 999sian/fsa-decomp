@@ -36,7 +36,7 @@ extern "C" void fn_802F745C(void* a, void* b, u32 c, u8* d);
 extern "C" void* fn_8022EA0C(s32 i);
 extern "C" void* GetPlayerPosition(void* p);
 extern "C" void SpawnParticleEffect(void* obj, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-extern "C" void fn_801F0E34(void* obj, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* obj, s32 a, s32 b);
 extern const f32 lbl_80540D80;
 extern "C" void fn_802C99A4(u8* this_) {
     DrawRec rec;
@@ -147,7 +147,7 @@ extern "C" void fn_802C9BCC(u8* this_) {
             // first entry: effects and sound, once
             SpawnParticleEffect(*(void**)(this_ + 0x4), this_ + 0xc, lbl_80540D80, 0x564, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(void**)(this_ + 0x4), this_ + 0xc, lbl_80540D74, 0x503, 1, 0, 0, 0, 1);
-            fn_801F0E34(this_, 0x30003, 0);
+            Actor_PlaySound(this_, 0x30003, 0);
             *(u8*)(this_ + 0x240) = 0;
             *(u8*)(this_ + 0x11c) = 0;
         }
@@ -200,10 +200,12 @@ extern "C" void fn_802C9F48(u8* this_) {
     } else {
         this_[0x241] = 0;
     }
-    f32 fVar2 = (f32)(s32)((*(s32*)(this_ + 0x23c) << 3) >> 1);
-    fVar2 -= lbl_80540D84;
-    f32 fVar1 = (f32)(s32)((*(s32*)(this_ + 0x238) << 3) >> 1);
+    s32 h = (*(s32*)(this_ + 0x23c) << 3) >> 1;
+    s32 w = (*(s32*)(this_ + 0x238) << 3) >> 1;
+    f32 fVar2 = h;
+    f32 fVar1 = w;
     fVar1 -= lbl_80540D84;
+    fVar2 -= lbl_80540D84;
     *(f32*)(this_ + 0x60) = -fVar1;
     *(f32*)(this_ + 0x64) = -fVar2;
     *(f32*)(this_ + 0x68) = fVar1;

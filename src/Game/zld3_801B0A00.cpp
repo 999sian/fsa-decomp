@@ -98,7 +98,7 @@ extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" void fn_801F6884(void* p);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void Sound_StartBgm(void* mgr, s32 id, s32 a, s32 b);
@@ -176,7 +176,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x244) == 0x1E) {
             pos.set(*mPos);
             pos.y -= 16.0f;
-            fn_801F0E34(this_, 0x400B5, 0);
+            Actor_PlaySound(this_, 0x400B5, 0);
             SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
             Sound_StartBgm(gSoundMgr, 0x100000F, 0, 0);
             *(s32*)(this_ + 0x250) = 3;
@@ -235,7 +235,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             break;
         }
         *(s32*)(this_ + 0x244) = 0;
-        fn_801F0E34(this_, 0x400B5, 0);
+        Actor_PlaySound(this_, 0x400B5, 0);
         SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
         fn_802D8050(fn_802D6A9C(), 1, 1, 0xFF);
         *(s32*)(this_ + 0x230) = 6;
@@ -418,7 +418,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         }
         pos.set(*mPos);
         mPos->set(*(JGeometry::TVec3f*)(this_ + 0x27C));
-        fn_801F0E34(this_, 0x400BA, 0);
+        Actor_PlaySound(this_, 0x400BA, 0);
         mPos->set(pos);
         *(s32*)(this_ + 0x230) = 22;
     case 22: {
@@ -427,7 +427,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(s32*)(this_ + 0x244) += 1;
         pos.set(*mPos);
         mPos->set(*(JGeometry::TVec3f*)(this_ + 0x27C));
-        fn_801F0E34(this_, 0x30058, 0);
+        Actor_PlaySound(this_, 0x30058, 0);
         mPos->set(pos);
         for (i = 0; i < 2; i++) {
             if (*(u8**)(this_ + 0x2B8 + i * 4) != 0) {

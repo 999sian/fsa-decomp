@@ -18,7 +18,7 @@ extern char* lbl_8053AB10;
 struct BzbrGame;
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
-extern "C" void fn_801F0E34(void* a, s32 id, s32 z);
+extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
 extern "C" u8 fn_8023E854(void);
@@ -187,7 +187,7 @@ extern "C" void fn_8014462C(u8* this_) {
 
     if (*(s32*)(this_ + 0x230) != 4) {
         if ((s32)getMapCellType(pos, *(s32*)(this_ + 4)) == 0xe) {
-            fn_801F0E34(this_, 0x4001a, 0);
+            Actor_PlaySound(this_, 0x4001a, 0);
             *(s32*)(this_ + 0x230) = 4;
         } else {
             box[0] = ((f32*)(this_ + 0x60))[0];
@@ -213,7 +213,7 @@ extern "C" void fn_8014462C(u8* this_) {
                 pt[0] = lbl_8053CFE0 * (x0 - x1) + x1;
                 pt[1] = lbl_8053CFE0 * (y0 - y1) + y1;
                 fn_80238548(r, 1, pt, 0xa);
-                fn_801F0E34(this_, 0x4000c, 0);
+                Actor_PlaySound(this_, 0x4000c, 0);
                 *(f32*)(this_ + 0x258) = lbl_8053CFDC;
                 *(f32*)(this_ + 0x25c) = lbl_8053CFDC;
                 *(f32*)(this_ + 0x260) = lbl_8053CFDC;
@@ -235,7 +235,7 @@ extern "C" void fn_8014462C(u8* this_) {
                         pt2[0] = *(f32*)(this_ + 0xc);
                         pt2[1] = y;
                         fn_80238548(p, 1, pt2, 0xa);
-                        fn_801F0E34(this_, 0x4000c, 0);
+                        Actor_PlaySound(this_, 0x4000c, 0);
                         if (*(s32*)(this_ + 0x230) != 3) {
                             *(s32*)(this_ + 0x244) = 0;
                             *(s32*)(this_ + 0x23c) = 4;
@@ -377,7 +377,7 @@ extern "C" void fn_8014462C(u8* this_) {
         if (*(f32*)(this_ + 0x250) < lbl_8053CFF8) {
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053CFDC, 0x2a9, -1, 1, 0, 0, 1);
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053CFDC, 0x2aa, -1, 0, 0, 0, 1);
-            fn_801F0E34(this_, 0x5005f, 0);
+            Actor_PlaySound(this_, 0x5005f, 0);
             detach__5ActorFv(this_);
         }
         break;
@@ -408,7 +408,7 @@ extern const f32 lbl_8053D004;
 extern const f32 lbl_8053D008;
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
-extern "C" void fn_801F0E34(void* a, s32 id, s32 z);
+extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
 extern "C" u8 fn_8023E854(void);

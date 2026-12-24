@@ -61,7 +61,7 @@ extern "C" void fn_802399D8(s32 idx, f32* rect, s32 room, s32 handle);
 extern "C" u8 fn_80239718(s32 idx, s32 handle);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 zero, f32 a, f32 b);
-extern "C" s32 fn_801F0E34(Actor* a, u32 code, u32 z);
+extern "C" s32 Actor_PlaySound(Actor* a, u32 code, u32 z);
 #pragma opt_propagation off
 // Crushing block: idle (0) until a player comes near in x, then falls (1), hurting players it
 // lands on; when it hits the ground or a player it shakes the room and waits 100 frames (2),
@@ -117,7 +117,7 @@ extern "C" void CrushBlock_Update(Actor* this_) {
     case 1:
         if (landed || hitPlayer == 1) {
             fn_802D79E8(fn_802D6A9C(),*(s32*)(self+4),0,lbl_80541CF0,lbl_80541CF4);
-            fn_801F0E34(this_,0x3000f,0);
+            Actor_PlaySound(this_,0x3000f,0);
             *(s32*)(self+0x230)=2; *(s32*)(self+0x234)=100;
         }
         break;

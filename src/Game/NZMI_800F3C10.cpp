@@ -143,7 +143,7 @@ extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" u8 v17__5ActorFiPf(void* this_, s32 room, void* pos);
 extern "C" void fn_801EEC98(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
-extern "C" void fn_801F0E34(void* this_, u32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern f32 lbl_8049C3E0[4][2];
 
 static inline void NZMI_move(NZMI_Actor* this_) {
@@ -245,7 +245,7 @@ extern "C" void fn_800F3E08(NZMI_Actor* this_) {
             this_->mStateDuration = NZMI_rand(80.0f) + 10;
             this_->mDirIndex = NZMI_randg(lbl_8053AAF8, 4.0f);
             this_->mState = 0;
-            fn_801F0E34(this_, 0x400A6, 0);
+            Actor_PlaySound(this_, 0x400A6, 0);
             this_->mStateTimer = 0;
         }
         break;

@@ -14,7 +14,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void* a, u32 b);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_802B39E8(void);
-extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void fn_801F0D20(void* this_, s32 a);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_8023F264(s32 i);
@@ -86,7 +86,7 @@ static inline void BTBZ_setState(u8* this_, s32 s) {
         v.x = -*(f32*)(q + 0x10);
         v.y = -*(f32*)(q + 0x20);
         v.z = zero;
-        fn_801F0E34(this_, 0x30036, 0);
+        Actor_PlaySound(this_, 0x30036, 0);
         SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x1BC, 2, 2, 0, 0, 1, lbl_8053CC24);
         *(s32*)(this_ + 0x238) = 0;
         break;
@@ -134,7 +134,7 @@ extern "C" void fn_8012CF5C(u8* this_) {
             !((BTBZ_VObj*)this_)->v13()) {
             BTBZ_setState(this_, 0);
         }
-        fn_801F0E34(this_, 0x30032, 0);
+        Actor_PlaySound(this_, 0x30032, 0);
         {
             s32 limit = 300;
             *(s32*)(this_ + 0x238) += 1;
@@ -147,7 +147,7 @@ extern "C" void fn_8012CF5C(u8* this_) {
         }
         break;
     case 2:
-        fn_801F0E34(this_, 0x30032, 0);
+        Actor_PlaySound(this_, 0x30032, 0);
         BTBZ_hitPlayers(this_);
         *(s32*)(this_ + 0x238) += 1;
         if (*(s32*)(this_ + 0x238) >= 0xAA) {

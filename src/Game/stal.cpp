@@ -5,7 +5,7 @@
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
-extern "C" void fn_801F0E34(void* a, s32 id, s32 z);
+extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u32 fn_801F305C(void* a);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
@@ -193,9 +193,9 @@ extern "C" void fn_801757D4(char* this_) {
                     *(s32*)(this_ + 0x230) = 5;
                 }
                 if (*(s32*)(this_ + 0x25c) > 0) {
-                    fn_801F0E34(this_, 0x4009d, 0);
+                    Actor_PlaySound(this_, 0x4009d, 0);
                 } else {
-                    fn_801F0E34(this_, 0x4009e, 0);
+                    Actor_PlaySound(this_, 0x4009e, 0);
                 }
             }
             fn_801F2618(this_, 0, 0);
@@ -263,7 +263,7 @@ if(quad>=0){ if(!stalRoomFlag(this_)) *(s32*)(this_ + 0x98)=quad; else if(!(quad
 *(f32*)(this_ + 0x44)=5.0f;
 *(f32*)(this_ + 0x270)=2.0f*JMath::sincosTable_.mTable[(u16)(ang+0x8000)>>5].second;
 }else *(f32*)(this_ + 0x40)=-7.0f;}
-*(s32*)(this_ + 0x238)=0;*(s32*)(this_ + 0x24c)=0;fn_801F0E34(this_,0x4009c,0);*(s32*)(this_ + 0x230)=4;break;
+*(s32*)(this_ + 0x238)=0;*(s32*)(this_ + 0x24c)=0;Actor_PlaySound(this_,0x4009c,0);*(s32*)(this_ + 0x230)=4;break;
 case 4:
 {if(!stalRoomFlag(this_))*(f32*)(this_ + 0x44)-=0.4f;}
 if(*(s32*)(this_ + 0x24c)<4){if(*(s32*)(this_ + 0x238)==0) {

@@ -54,7 +54,7 @@ extern "C" void fn_802B055C(char* p) {
 extern "C" void* fn_802D6A9C();
 extern "C" u8 isRoomSwitchSet(void*, u32);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_801F0E34(void*, u32, s32);
+extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" u8 fn_801F2B20(void*, u32);
 extern "C" const f32 lbl_805409A8;
 extern "C" const f32 lbl_805409AC;
@@ -72,7 +72,7 @@ if (!self->mEmitters[2]) self->mEmitters[2] = (JPABaseEmitter*)SpawnParticleEffe
 if (!self->mEmitters[3]) self->mEmitters[3] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 192, 0, 0, 0, 0, 1);
 if (!self->mEmitters[0]) self->mEmitters[0] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 189, 0, 0, 0, 0, 1);
 if (!self->mEmitters[4]) self->mEmitters[4] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 1354, 0, 0, 0, 0, 1);
-fn_801F0E34(self, 0x30005, 0); fn_801F0E34(self, 0x30023, 0); self->mState = 1;
+Actor_PlaySound(self, 0x30005, 0); Actor_PlaySound(self, 0x30023, 0); self->mState = 1;
 } break;
 case 1:
 if (!((u8)self->v11() || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[0]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[1]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[2]))) {

@@ -68,7 +68,7 @@ extern "C" s32 fn_801F8108(void* actor, u32 type, s32 handle, f32 radius);
 extern "C" s32 fn_801F2718(void* actor, u32 type);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801BEDBC(void* actor);
-extern "C" void fn_801F0E34(void* actor, u32 a, s32 b);
+extern "C" void Actor_PlaySound(void* actor, u32 a, s32 b);
 
 // fn_802CB1C4 - ONOF: draw a shadow/marker while in state 1 or 2.
 struct OnofColor {
@@ -150,7 +150,7 @@ extern "C" void fn_802CB230(void* this_) {
             } else {
                 *(s32*)(p + 0x238) = 4;
             }
-            fn_801F0E34(p, 0x30009, 0);
+            Actor_PlaySound(p, 0x30009, 0);
             *(s32*)(p + 0x254) = 1;
         } else {
             if (*(s32*)(p + 0x240) == 3 && fn_802D7888(fn_802D6A9C(), *(s32*)(p + 0x244)) == 1) {
@@ -194,7 +194,7 @@ extern "C" void fn_802CB230(void* this_) {
                 ((Actor*)p)->v10(0xff, 0);
                 *(s32*)(p + 0x238) = 3;
                 *(s32*)(p + 0x23c) = 0x19;
-                fn_801F0E34(p, 0x30009, 0);
+                Actor_PlaySound(p, 0x30009, 0);
                 u8* e0 = *(u8**)(p + 0x230);
                 if (e0 != 0) {
                     *(u32*)(e0 + 0xf4) |= 1;
@@ -245,7 +245,7 @@ extern "C" void fn_802CB230(void* this_) {
             fn_802A3884(lbl_8053AC98, p + 0xc, 0, *(s32*)(p + 4), 0xbf);
             ((Actor*)p)->v10(0xff, 0);
             *(s32*)(p + 0x238) = 3;
-            fn_801F0E34(p, 0x30009, 0);
+            Actor_PlaySound(p, 0x30009, 0);
             *(s32*)(p + 0x23c) = 0x19;
             u8* e0 = *(u8**)(p + 0x230);
             if (e0 != 0) {

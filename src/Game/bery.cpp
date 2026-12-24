@@ -399,7 +399,7 @@ extern "C" u8 fn_803865B8(s32);
 extern "C" int fn_80237810(s32);
 extern "C" s32 fn_80237774(s32);
 extern "C" void fn_80236554(s32,s32,s32);
-extern "C" void fn_801F0E34(void*,s32,s32);
+extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" u8 fn_80236E3C(s32);
 extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 fn_8023061C(s32,s32);
@@ -486,7 +486,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
                 s32 room = this_->mRoom;
                 if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
-                fn_801F0E34(this_, 0x40090, 0);
+                Actor_PlaySound(this_, 0x40090, 0);
                 this_->mState = 3;
                     }
                     break;
@@ -518,7 +518,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
                 s32 room = this_->mRoom;
                 if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
-                fn_801F0E34(this_, 0x40090, 0);
+                Actor_PlaySound(this_, 0x40090, 0);
                 this_->mState = 3;
             }
             break;
@@ -577,7 +577,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     s32 room = this_->mRoom;
                     if (room < 8) SpawnParticleEffect(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
                     else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
-                    fn_801F0E34(this_, 0x30022, 0);
+                    Actor_PlaySound(this_, 0x30022, 0);
                     this_->mStart.x = this_->mPos.x; this_->mStart.y = this_->mPos.y; this_->mStart.z = this_->mPos.z;
                     this_->mStart.x = GetPlayerPosition(this_->mPlayer)->x;
                     this_->mStep.x = lbl_80543114; this_->mStep.y = lbl_80543128; this_->mStep.z = lbl_80543128; this_->mState = 9;
@@ -661,7 +661,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 if (fn_8023061C(this_->mPlayer, 0) == 1) {
                     if (!((u8*)lbl_8053AAF8)[0x7f]) detach__5ActorFv(this_);
                     else {
-                        this_->mState = 13; fn_801F0E34(this_, 0x40090, 0);
+                        this_->mState = 13; Actor_PlaySound(this_, 0x40090, 0);
                 n = fn_80237810(fn_8022F340(this_->mPlayer));
                 fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
                 s32 room = this_->mRoom;

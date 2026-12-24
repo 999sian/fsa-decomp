@@ -60,7 +60,7 @@ extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void* lbl_8053AAF8;
 extern "C" s32 fn_80138A30(void* game);
 extern "C" s32 fn_8022EA0C(s32 a);
-extern "C" void fn_801F0E34(char* p, s32 a, s32 b);
+extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 h, s32 b, s32 c);
 extern "C" s32 fn_8022FD8C(s32 h);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3<f32> pos, s32 c);
@@ -179,7 +179,7 @@ extern "C" void fn_80317378(char* p) {
             *(s32*)(p + 0x234) = ftglPickTarget(p);
             *(s32*)(p + 0x238) = 0x3c;
             *(s32*)(p + 0x230) = 2;
-            fn_801F0E34(p, 0x50050, 0);
+            Actor_PlaySound(p, 0x50050, 0);
         }
         break;
     case 3:
@@ -263,7 +263,7 @@ extern "C" void fn_80317378(char* p) {
         *(s32*)(p + 0x238) -= 1;
         if (*(s32*)(p + 0x238) <= 0) {
             *(s32*)(p + 0x230) = 13;
-            fn_801F0E34(p, 0x5001b, 0);
+            Actor_PlaySound(p, 0x5001b, 0);
         }
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
         break;
@@ -299,7 +299,7 @@ extern "C" void fn_80317378(char* p) {
         if (fn_80316E34(*(AnimEffectRec**)(p + 0x24c)) >= 0) {
             *(s32*)(p + 0x23c) = fn_80316E34(*(AnimEffectRec**)(p + 0x24c));
             if (code != 0xffffffff) {
-                fn_801F0E34(p, code, 0);
+                Actor_PlaySound(p, code, 0);
             }
         } else {
             *(s32*)(p + 0x23c) = 0x14;

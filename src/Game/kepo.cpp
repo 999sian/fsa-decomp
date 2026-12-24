@@ -308,7 +308,7 @@ struct J3DFrameCtrl {
     BOOL checkPass(f32 frame);
 };
 
-extern "C" void fn_801F0E34(void* self, u32 id, s32 c);
+extern "C" void Actor_PlaySound(void* self, u32 id, s32 c);
 extern "C" void fn_801CE4BC(void* self);
 extern "C" void fn_8021B668(void* self);
 
@@ -317,7 +317,7 @@ extern "C" void fn_8021917C(u8* self) {
         if (((J3DFrameCtrl*)(self + 0x294))->checkPass(0.1f) || ((J3DFrameCtrl*)(self + 0x294))->checkPass(22.1f) ||
             ((J3DFrameCtrl*)(self + 0x294))->checkPass(44.1f))
         {
-            fn_801F0E34(self, 0x4006b, 0);
+            Actor_PlaySound(self, 0x4006b, 0);
         }
     }
     s32 prev = *(s32*)(self + 0x280);
@@ -336,7 +336,7 @@ extern "C" void fn_8021917C(u8* self) {
 extern "C" void fn_8021923C(u8* self) {
     void fn_80219AFC(u8* self, s32 state);
     void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
-    void fn_801F0E34(void* self, u32 id, s32 c);
+    void Actor_PlaySound(void* self, u32 id, s32 c);
     void fn_801F31C4(u8* a, f32* out);
     void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
     s32 fn_8022FD8C(s32 h);
@@ -496,7 +496,7 @@ extern "C" void fn_8021923C(u8* self) {
             }
         }
         if (*(s32*)(self + 0x24c) == 0x2d) {
-            fn_801F0E34(self, 0x4006c, 0);
+            Actor_PlaySound(self, 0x4006c, 0);
         }
         break;
     case 5:
@@ -608,8 +608,8 @@ extern "C" void fn_8021923C(u8* self) {
     }
     if(fn_8021A570(self+0x2c8,play)) {
         switch(*(s32*)(self+0x2c8)) {
-        case 0: fn_801F0E34(self,0x4006e,0);break;
-        case 1: fn_801F0E34(self,0x4006d,0);break;
+        case 0: Actor_PlaySound(self,0x4006e,0);break;
+        case 1: Actor_PlaySound(self,0x4006d,0);break;
         }
     }
 }
@@ -710,7 +710,7 @@ extern "C" void fn_80219AFC(u8* self, s32 state) {
     case 7:
     case 9:
         *(f32*)(self + 0x258) = 0.0f;
-        fn_801F0E34(self, 0x4006c, 0);
+        Actor_PlaySound(self, 0x4006c, 0);
         break;
     case 10:
         *(f32*)(self + 0x258) = 0.0f;

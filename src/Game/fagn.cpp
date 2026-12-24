@@ -61,7 +61,7 @@ extern "C" void fn_801EEC98(void* self, s32 room, s16* ang, s32* dir, f32* dist,
 extern "C" u16 fn_802265FC(JGeometry::TVec2<f32>* pos, s32 room);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_801F23BC(void* self, s32 room, void* pos, void* target, void* box, s32 a, s32 b, s32 c);
-extern "C" void fn_801F0E34(void* self, u32 se, s32 b);
+extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
 extern const s32 lbl_804A1808[];
 extern const s32 lbl_804A1848[];
 
@@ -235,7 +235,7 @@ extern "C" void fn_801840E0(char* this_) {
         *(s32*)(this_ + 0x234) = 0;
         *(s32*)(this_ + 0x240) = 0;
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x98) + 12;
-        fn_801F0E34(this_, 0x400ab, 0);
+        Actor_PlaySound(this_, 0x400ab, 0);
         *(f32*)(this_ + 0x254) = 5.0f;
         if (ground != 0x50) {
             *(f32*)(this_ + 0x254) = 3.0f;

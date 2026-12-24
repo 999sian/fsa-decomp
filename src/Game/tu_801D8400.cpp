@@ -226,7 +226,7 @@ extern "C" void* fn_801DA504(char* p) {
 
 extern "C" s32 fn_801DA96C(void* p);
 extern "C" void fn_801DA7C0(void* p);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801DE12C(void* this_);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern const f32 lbl_8053F1F0;
@@ -288,7 +288,7 @@ extern "C" void fn_801D8A30(char* p) {
         break;
     }
     if (snd) {
-        fn_801F0E34(p, 0x40058, 0);
+        Actor_PlaySound(p, 0x40058, 0);
     }
     fn_801DE12C(p);
 }
@@ -436,7 +436,7 @@ static inline void t84SpawnIchlMin(char* p) {
             for (s32 i = 0; i < n; i++) {
                 Actor_CreateByID(GetActorPool(), 0x4943484c, I(p, 4), &pos, 0, -1, -1);
             }
-            fn_801F0E34(p, 0x40053, 0);
+            Actor_PlaySound(p, 0x40053, 0);
         }
     }
 }
@@ -521,7 +521,7 @@ extern "C" void fn_801D8B28(char* p) {
             u8 spawned = fn_801D95F4(p);
             if(spawned) {
                 B(p,0x33e)++;
-                fn_801F0E34(p,0x30035,0);
+                Actor_PlaySound(p,0x30035,0);
             }
         }
         break;
@@ -529,7 +529,7 @@ extern "C" void fn_801D8B28(char* p) {
         if(U(p,0x2bc)&1) fn_801D9C58(p,16);
         break;
     case 16:
-        fn_801F0E34(p,0x40059,0);
+        Actor_PlaySound(p,0x40059,0);
         if(F(p,0x10)>=F(p,0x2d0)) {
             F(p,0x10)=F(p,0x2d0);
             fn_802D79E8(fn_802D6A9C(),I(p,4),0,lbl_8053F214,lbl_8053F1CC);
@@ -715,11 +715,11 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
         break;
     case 2:
         fn_801DA9E8(boss + 0x2a8, 3, 0);
-        fn_801F0E34(boss, 0x40052, 0);
+        Actor_PlaySound(boss, 0x40052, 0);
         break;
     case 3:
         fn_801DA9E8(boss + 0x2a8, 4, 0);
-        fn_801F0E34(boss, 0x4005d, 0);
+        Actor_PlaySound(boss, 0x4005d, 0);
         break;
     case 4:
         t84ResetTarget(boss, lbl_8053F1CC);
@@ -736,17 +736,17 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
             fn_801DA9E8(boss + 0x2a8, 1, 0);
             break;
         }
-        fn_801F0E34(boss, 0x40052, 0);
+        Actor_PlaySound(boss, 0x40052, 0);
         break;
     case 6:
         t84ResetTarget(boss, lbl_8053F1CC);
         fn_801DA9E8(boss + 0x2a8, 3, 0);
-        fn_801F0E34(boss, 0x40052, 0);
+        Actor_PlaySound(boss, 0x40052, 0);
         break;
     case 7:
         t84ResetTarget(boss, lbl_8053F1CC);
         fn_801DA9E8(boss + 0x2a8, 4, 0);
-        fn_801F0E34(boss, 0x4005d, 0);
+        Actor_PlaySound(boss, 0x4005d, 0);
         if (*(s32*)(boss + 0x248) == 5) {
             *(u32*)(boss + 0x230) |= 0x4000;
         } else {
@@ -756,7 +756,7 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
     case 8:
         t84ResetTarget(boss, lbl_8053F1CC);
         fn_801DA9E8(boss + 0x2a8, 5, 0);
-        fn_801F0E34(boss, 0x40056, 0);
+        Actor_PlaySound(boss, 0x40056, 0);
         fn_801E6394(boss);
         fn_801E631C(boss);
         break;
@@ -764,7 +764,7 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
         *(u32*)(boss + 0x230) &= ~0x280;
         t84ResetTarget(boss, lbl_8053F1CC);
         fn_801DA9E8(boss + 0x2a8, 6, 0);
-        fn_801F0E34(boss, 0x40057, 0);
+        Actor_PlaySound(boss, 0x40057, 0);
         fn_801E631C(boss);
         break;
     case 10:
@@ -805,7 +805,7 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
         *(u16*)(boss + 0x336) = fn_801CD664(1) + 0xf0;
         *(f32*)(boss + 0x258) = lbl_8053F1CC;
         fn_801DA994(boss + 0x2a8, 0xc, 2);
-        fn_801F0E34(boss, 0x40057, 0);
+        Actor_PlaySound(boss, 0x40057, 0);
         fn_801E631C(boss);
         break;
     case 18:
@@ -828,7 +828,7 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
         *(f32*)(boss + 0x44) = lbl_8053F1CC;
         *(s32*)(boss + 0xd8) = 0x10;
         *(s32*)(boss + 0xdc) = 0x10;
-        fn_801F0E34(boss, 0x4005a, 0);
+        Actor_PlaySound(boss, 0x4005a, 0);
         break;
     case 20:
         fn_801DAE24(fn_801DAC6C());

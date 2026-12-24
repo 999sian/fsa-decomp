@@ -4,7 +4,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/TWEV.h"
 #include "JSystem/JGeometry/Vec.h"
-extern "C" void fn_801F0E34(void*, u32, s32);
+extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" s32 SpawnParticleEffect(void*, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80134DE4(void*, s32, s32);
 extern "C" void* fn_802D6A9C(void);
@@ -230,7 +230,7 @@ inline void twevUpdateSingle(void* this_) {
                 SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0xd3, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0xd4, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
-                fn_801F0E34(this_, 0x30001, 0);
+                Actor_PlaySound(this_, 0x30001, 0);
             }
             break;
         default: break;
@@ -254,14 +254,14 @@ extern "C" void fn_80103A90(TwevFloor* floorActor) {
             break;
         case TWEV_WARNING:
             ++floor->phaseFrame;
-            fn_801F0E34(floorActor, 0x3006f, 0);
+            Actor_PlaySound(floorActor, 0x3006f, 0);
             if (floor->phaseFrame >= 180) {
                 floor->phase = TWEV_BREAKING;
                 floor->phaseFrame = 0;
             }
             break;
         case TWEV_BREAKING:
-            fn_801F0E34(floorActor, 0x3006f, 0);
+            Actor_PlaySound(floorActor, 0x3006f, 0);
             ++floor->phaseFrame;
             if (floor->phaseFrame > 1) {
                 floor->pieceVelocityY[1] += lbl_8053C1E8;
@@ -277,17 +277,17 @@ extern "C" void fn_80103A90(TwevFloor* floorActor) {
                 floor->pieceYaw[2] -= 0x40;
             }
             if (floor->phaseFrame == 1) {
-                fn_801F0E34(floorActor, 0x30071, 0);
+                Actor_PlaySound(floorActor, 0x30071, 0);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49d, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49e, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
             } else if (floor->phaseFrame == 30) {
-                fn_801F0E34(floorActor, 0x30071, 0);
+                Actor_PlaySound(floorActor, 0x30071, 0);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49b, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49c, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
             } else if (floor->phaseFrame == 60) {
-                fn_801F0E34(floorActor, 0x30070, 0);
+                Actor_PlaySound(floorActor, 0x30070, 0);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49f, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x4a0, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 3, 0);
@@ -315,7 +315,7 @@ extern "C" void fn_80103A90(TwevFloor* floorActor) {
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0xd3, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0xd4, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
-                fn_801F0E34(floorActor, 0x30001, 0);
+                Actor_PlaySound(floorActor, 0x30001, 0);
             }
             break;
         }

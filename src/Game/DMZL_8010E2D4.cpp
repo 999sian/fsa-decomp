@@ -81,7 +81,7 @@ extern const f32 lbl_8053C570;
 extern const f32 lbl_8053C58C;
 extern const f32 lbl_8053C590;
 extern const f32 lbl_8053C59C;
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void* fn_801C0D70(void);
 extern "C" void fn_801C11A4(void);
@@ -1013,7 +1013,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         SpawnParticleEffect(self->mRoomId, &self->mPos, 1.0f, 0x4d6, 0, 0, 0, 0, 1);
     case 9:
     case 10:
-        fn_801F0E34(self, 0x30079, 0);
+        Actor_PlaySound(self, 0x30079, 0);
         break;
     case 11:
         ((u8*)self)[0x11d] = 1;
@@ -1427,13 +1427,13 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         break;
     case 28:
         DMZLSpawnEffect33B(p);
-        fn_801F0E34(p, 0x400b5, 0);
+        Actor_PlaySound(p, 0x400b5, 0);
         fn_801D22DC(p + 0x2f4, 13, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         break;
     case 30:
         DMZLSpawnEffect33B(p);
-        fn_801F0E34(p, 0x400b5, 0);
+        Actor_PlaySound(p, 0x400b5, 0);
         break;
     case 31:
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
@@ -1445,7 +1445,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         break;
     case 33:
         Sound_StartBgm(gSoundMgr, 0x100002b, 1, 0);
-        fn_801F0E34(p, 0x40071, 0);
+        Actor_PlaySound(p, 0x40071, 0);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0xc1, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0xc2, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0xc3, 0, 0, 0, 0, 1);

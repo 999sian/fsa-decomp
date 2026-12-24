@@ -190,7 +190,7 @@ void* fn_802218C8(void* this_);
 void fn_80221670(void* this_);
 s32 fn_801D05F8(void* this_, void* pos, f32 r);
 void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
-void fn_801F0E34(void* this_, s32 p1, s32 p2);
+void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 void fn_801F3604(void* this_);
 void detach__5ActorFv(void* this_);
 s32 fn_801CD664(s32 range);
@@ -328,7 +328,7 @@ void fn_8022089C(void* this_, s32 state) {
             p->mVelX = 0.0f;
             break;
         }
-        fn_801F0E34(this_, 0x400c7, 0);
+        Actor_PlaySound(this_, 0x400c7, 0);
         break;
     }
     case 5: {

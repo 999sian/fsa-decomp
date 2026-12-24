@@ -180,7 +180,7 @@ extern "C" s32 fn_801F285C(void* self, s32 a, s32 b, s32 c, s32 idx);
 extern "C" s32 fn_80138A30(void* game);
 extern "C" s32 fn_8022CAF8(s32 player);
 extern "C" u8 fn_801F2FAC(void* self);
-extern "C" void fn_801F0E34(void* self, u32 se, s32 b);
+extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_801F8544(void* mgr, u32 tag, s32 room, Hbb2Vec* pos, s32 flags);
 extern void* lbl_8053AAF8;
@@ -272,11 +272,11 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
                 && fn_801F2FAC(this_)) {
                 this_->mHealth -= 10000 - this_->mSortPriority;
                 if (this_->mHealth <= 0) {
-                    fn_801F0E34(this_, 0x40003, 0);
+                    Actor_PlaySound(this_, 0x40003, 0);
                     this_->mHealth = 0;
                     this_->mState = 2;
                 } else {
-                    fn_801F0E34(this_, 0x40002, 0);
+                    Actor_PlaySound(this_, 0x40002, 0);
                     this_->mState = 0;
                 }
                 return;
@@ -291,11 +291,11 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
     fn_801F71A4(&h->pos.z, h->prev.z, 0.3f, 1.0f);
     h->prev.z = 16.0f;
     fn_801F2B7C(this_, -100, -1, 1);
-    fn_801F0E34(this_, 0x400ec, 0);
+    Actor_PlaySound(this_, 0x400ec, 0);
     switch (this_->mState) {
     case 0:
-        fn_801F0E34(this_, 0x4000f, 0);
-        fn_801F0E34(this_, 0x400a9, 0);
+        Actor_PlaySound(this_, 0x4000f, 0);
+        Actor_PlaySound(this_, 0x400a9, 0);
         if (player >= 0) {
             fn_801EEC98(this_, this_->mRoomHandle, &this_->mOrbitAngle, 0, 0, 0, player, 2);
             this_->mOrbitAngle += 0x8000;

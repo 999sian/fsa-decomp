@@ -253,12 +253,12 @@ struct FireVT {
     virtual void v6();
     virtual void kill();
 };
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void fn_802BAB80(char* p) {
     if (*(u8*)(p + 0x291) == 1) {
         *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)(p + 0x248);
     } else {
-        fn_801F0E34(p, 0x3002e, 0);
+        Actor_PlaySound(p, 0x3002e, 0);
         ((FireVT*)p)->kill();
     }
 }
@@ -720,7 +720,7 @@ extern "C" void fn_802BB468(char* p) {
             if (fn_801F2618(p, 0, 0)) {
                 if (*(s32*)(p + 0x264) == 3 || *(s32*)(p + 0x264) == 4) {
                     SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, *(f32*)(p + 0x28c));
-                    fn_801F0E34(p, 0x3002e, 0);
+                    Actor_PlaySound(p, 0x3002e, 0);
                     ((Actor*)p)->v07();
                 } else {
                     *(s32*)(p + 0x25c) = 5;
@@ -768,7 +768,7 @@ extern "C" void fn_802BB468(char* p) {
         break;
     case 5:
         if (*(s32*)(p + 0x25c) == 0) {
-            fn_801F0E34(p, 0x3002e, 0);
+            Actor_PlaySound(p, 0x3002e, 0);
             ((Actor*)p)->v07();
         } else {
             *(s32*)(p + 0x25c) = *(s32*)(p + 0x25c) - 1;
@@ -1045,7 +1045,7 @@ extern "C" void fn_802BBE80(char* p) {
     *(u8*)(p + 0x290) = 0;
     *(u8*)(p + 0x291) = 0;
     *(s32*)(p + 0x238) = 0;
-    fn_801F0E34(p, 0x30034, 0);
+    Actor_PlaySound(p, 0x30034, 0);
 }
 
 // Shared JAudio pool __sinit (docs/game/sinit_pools.md). Drop the ESD

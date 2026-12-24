@@ -67,7 +67,7 @@ extern "C" u8 fn_802349EC(s32 i);
 extern "C" void fn_80238548(s32 i, s32 b, f32* p, s32 d);
 extern "C" void fn_802F601C(void* obj, f32* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" void* SpawnParticleEffect(s32 room, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
-extern "C" void fn_801F0E34(Actor* a, u32 code, u32 z);
+extern "C" void Actor_PlaySound(Actor* a, u32 code, u32 z);
 extern "C" void fn_801EE434(void* obj);
 extern "C" void fn_8043E398(void* mgr, Vec* lo, Vec* hi);
 extern "C" void* lbl_8053AED0;
@@ -338,7 +338,7 @@ extern "C" void fn_80342850(Actor* a) {
             JGeometry::TVec3f v = *(JGeometry::TVec3f*)(p + 0xc);
             v.y += lbl_80542320;
             SpawnParticleEffect(*(s32*)(p + 4), (f32*)&v, 0x3cf, 0, -1, 0, 0, 1, lbl_80542324);
-            fn_801F0E34(a, 0x3000f, 0);
+            Actor_PlaySound(a, 0x3000f, 0);
             if (*(u8*)(p + 0x261) == 1) {
                 Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
             }
@@ -392,7 +392,7 @@ extern "C" void fn_80342850(Actor* a) {
         s32 room = *(s32*)(p + 0x198);
         u8* g = fn_8020D58C();
         fn_8020D7D0(g + 4 + g[0] * 0x784, room);
-        fn_801F0E34(a, 0x50026, 0);
+        Actor_PlaySound(a, 0x50026, 0);
         if (*(s32*)(p + 0x234) <= 0) {
             fn_801EE434(*(void**)(p + 0x264));
             fn_801EE434(*(void**)(p + 0x268));
@@ -487,7 +487,7 @@ extern "C" void fn_8034335C(Actor* p, s32 room, f32* pos) {
     SpawnParticleEffect(room, pos, 0x36, 1, 1, 0, 0, 1, 1.0f);
     SpawnParticleEffect(room, pos, 0x37, 1, 1, 0, 0, 1, 1.0f);
     SpawnParticleEffect(room, pos, 0x38, 1, 1, 0, 0, 1, 1.0f);
-    fn_801F0E34(p, 0x30001, 0);
+    Actor_PlaySound(p, 0x30001, 0);
 }
 
 extern "C" void fn_803435F8(Actor* p) {

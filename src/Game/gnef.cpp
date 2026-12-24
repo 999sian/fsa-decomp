@@ -220,7 +220,7 @@ extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_801F6884(void);
 extern "C" void fn_8022CA6C(s32, s32, s32);
 extern "C" u8 fn_802ED538(u8*);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_8045815C(void*, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
@@ -349,7 +349,7 @@ self->mHandles[1] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 1)[inde
 self->mHandles[2] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 2)[index],0,-1,0,0,1,lbl_80541418);
 self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 3)[index],0,-1,0,0,1,lbl_80541418);
             self->m250 = 180; self->m24C++;
-            fn_801F0E34(self, 0x5005a, 0);
+            Actor_PlaySound(self, 0x5005a, 0);
         }
         break;
     case 6:
@@ -376,21 +376,21 @@ self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 3)[inde
             }
             self->m24C++;
         }
-        fn_801F0E34(self, 0x5005b, 0);
+        Actor_PlaySound(self, 0x5005b, 0);
         break;
     case 7:
         if (self->m279) {
             if (self->m276) {
                 fn_802D8050(fn_802D6A9C(), self->m25C, 0, 255);
                 self->m250=124; self->m24C++;
-                fn_801F0E34(self, 0x5005c, 0);
+                Actor_PlaySound(self, 0x5005c, 0);
             }
         } else {
             if (fn_802ED538((u8*)self)) {
                 gnefStop(self->mHandles[3]);
                 if (gSoundMgr[0x7e] == 1) fn_8045815C(gSoundMgr,1);
                 self->m279=1;
-            } else fn_801F0E34(self,0x5005b,0);
+            } else Actor_PlaySound(self,0x5005b,0);
         }
         break;
     case 8:
@@ -409,7 +409,7 @@ self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 3)[inde
             SpawnParticleEffect(self->m04,&self->x,(data->burst + 0)[index],0,0,0,0,1,lbl_80541418);
 SpawnParticleEffect(self->m04,&self->x,(data->burst + 1)[index],0,0,0,0,1,lbl_80541418);
 SpawnParticleEffect(self->m04,&self->x,(data->burst + 2)[index],0,0,0,0,1,lbl_80541418);
-            fn_801F0E34(self,0x50058,0);
+            Actor_PlaySound(self,0x50058,0);
             self->m250=120; self->m24C=10;
         }
         break;
@@ -442,7 +442,7 @@ SpawnParticleEffect(self->m04,&self->x,(data->finish + 1)[index],0,0,0,0,1,lbl_8
 SpawnParticleEffect(self->m04,&self->x,(data->finish + 2)[index],0,0,0,0,1,lbl_80541418);
 SpawnParticleEffect(self->m04,&self->x,(data->finish + 3)[index],0,0,0,0,1,lbl_80541418);
 SpawnParticleEffect(self->m04,&self->x,(data->finish + 4)[index],0,0,0,0,1,lbl_80541418);
-            fn_801F0E34(self,0x5006f,0);
+            Actor_PlaySound(self,0x5006f,0);
             self->m24C=13; self->m250=180;
         }
         break;

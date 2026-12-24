@@ -213,7 +213,7 @@ extern "C" void fn_801C097C(char* this_) {
 }
 
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
-extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" s16 fn_801D0280(void* this_, s32 id);
 extern const f32 lbl_8053ED68;
 
@@ -240,7 +240,7 @@ extern "C" void fn_801C0438(char* this_, s32 st) {
     case 1:
         fn_801D22A0(this_ + 0x270, 1, 2);
         if (*(s32*)(this_ + 0x248) != 6) {
-            fn_801F0E34(this_, 0x400aa, 0);
+            Actor_PlaySound(this_, 0x400aa, 0);
         }
         break;
     case 2:

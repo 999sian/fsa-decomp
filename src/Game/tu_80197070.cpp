@@ -283,7 +283,7 @@ extern "C" void fn_801976E8(u8* this_) {
 }
 
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
-extern "C" s32 fn_801F0E34(void*, u32, u32);
+extern "C" s32 Actor_PlaySound(void*, u32, u32);
 extern "C" const u16 lbl_804A2880[];
 extern "C" const u16 lbl_804A28D8[][3];
 extern "C" const f32 lbl_8053E3A0;
@@ -316,7 +316,7 @@ extern "C" void fn_801979C4(u8* formationActor) {
         // Fall through to the height check.
     case 0x4b:
         if ((f32)fabs(*(f32*)(formationActor + 0x26c) - *(f32*)(formationActor + 0x14)) < lbl_8053E370) {
-            fn_801F0E34(formationActor, 0x50009, 0);
+            Actor_PlaySound(formationActor, 0x50009, 0);
             *(s32*)(formationActor + 0x230) = 0x4c;
         }
         break;
@@ -360,7 +360,7 @@ extern "C" void fn_801979C4(u8* formationActor) {
         break;
     case 0x4e:
         *(s32*)(formationActor + 0x248) += 1;
-        fn_801F0E34(formationActor, 0x5000b, 0);
+        Actor_PlaySound(formationActor, 0x5000b, 0);
         fn_801F71A4((f32*)(formationActor + 0x270), lbl_8053E388, lbl_8053E374, lbl_8053E384);
         if (*(s32*)(formationActor + 0x248) == 60) {
             *(s32*)(formationActor + 0x24c) = 1;
@@ -461,7 +461,7 @@ extern "C" void fn_80197EB0(u8* p)
     case 0x46:
         *(s32*)(p + 0x230) = 0x47;
     case 0x47: {
-        fn_801F0E34(p, 0x30056, 0);
+        Actor_PlaySound(p, 0x30056, 0);
         if (*(s32*)(p + 0x250) == 0 &&
             *(f32*)(p + 0x3c) == lbl_8053E388 &&
             *(f32*)(p + 0x40) == lbl_8053E388) break;
@@ -511,7 +511,7 @@ extern "C" void fn_80197EB0(u8* p)
         break;
     }
     case 0x48:
-        fn_801F0E34(p, 0x30056, 0);
+        Actor_PlaySound(p, 0x30056, 0);
         id = *(s32*)(p + 0x25c);
         if (id >= 0 && (target = (u8*)ActorPool_GetByHandle(GetActorPool(), id)) != 0) {
             if ((*(u32*)(target + 0xb0) & 0xff) != 0xe) {
@@ -665,7 +665,7 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(u32*)(this_ + 0x304) != 0) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
             fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-            fn_801F0E34(this_, 0x30058, 0);
+            Actor_PlaySound(this_, 0x30058, 0);
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         }
     }
@@ -687,7 +687,7 @@ extern "C" void fn_80198828(u8* this_) {
     if (st == 0x2e || (int)st == 0x2f || (u32)(st - 0x33) <= 0xc || st == 0x40) {
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-        fn_801F0E34(this_, 0x5000a, 0);
+        Actor_PlaySound(this_, 0x5000a, 0);
         fn_8019CECC((f32*)(this_ + 0xc), &v.x);
     }
 
@@ -761,7 +761,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x248) = 0;
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         v.y -= lbl_8053E38C;
-        fn_801F0E34(this_, 0x400b5, 0);
+        Actor_PlaySound(this_, 0x400b5, 0);
         SpawnParticleEffect(*(u32*)(this_ + 4), &v, lbl_8053E370, 0x33b, 0, 1, 0, 0, 1);
         *(s32*)(this_ + 0x230) = 4;
     case 4:
@@ -949,7 +949,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x98) = 3;
         *(s32*)(this_ + 0x230) = 0xf;
     case 0xf:
-        fn_801F0E34(this_, 0x30057, 0);
+        Actor_PlaySound(this_, 0x30057, 0);
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) - 1;
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
         if (*(s32*)(this_ + 0x248) < 0x14) break;
@@ -960,12 +960,12 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x230) = 0x10;
         break;
     case 0x10:
-        fn_801F0E34(this_, 0x30057, 0);
+        Actor_PlaySound(this_, 0x30057, 0);
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) - 1;
         if (*(s32*)(this_ + 0x24c) < 0x28) {
             *(s32*)(this_ + 0x98) = 2;
             *(s32*)(this_ + 0x244) = 0;
-            fn_801F0E34(this_, 0x400b6, 0);
+            Actor_PlaySound(this_, 0x400b6, 0);
             *(s32*)(this_ + 0x230) = 0x11;
             break;
         }
@@ -982,7 +982,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x234) = 0x14;
         break;
     case 0x11:
-        fn_801F0E34(this_, 0x30057, 0);
+        Actor_PlaySound(this_, 0x30057, 0);
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) - 1;
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(u8*)(this_ + 0x268) = 1;
@@ -994,7 +994,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x230) = 0x12;
         break;
     case 0x12:
-        fn_801F0E34(this_, 0x30057, 0);
+        Actor_PlaySound(this_, 0x30057, 0);
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) - 1;
         if (*(s32*)(this_ + 0x24c) <= 0) {
             *(s32*)(this_ + 0x24c) = 0;
@@ -1020,13 +1020,13 @@ extern "C" void fn_80198828(u8* this_) {
         SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x1c4, 0, 0, 0, 0, 1);
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-        fn_801F0E34(this_, 0x400b8, 0);
+        Actor_PlaySound(this_, 0x400b8, 0);
         fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         *(s32*)(this_ + 0x230) = 0x14;
     case 0x14:
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-        fn_801F0E34(this_, 0x30059, 0);
+        Actor_PlaySound(this_, 0x30059, 0);
         fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         fn_8019CECC(&v.x, (f32*)(this_ + 0x280));
         v.y -= lbl_8053E408;
@@ -1132,7 +1132,7 @@ extern "C" void fn_80198828(u8* this_) {
             *(s32*)(this_ + 0x230) = 0x30;
             break;
         }
-        fn_801F0E34(this_, 0x50003, 0);
+        Actor_PlaySound(this_, 0x50003, 0);
         break;
     case 0x30:
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
@@ -1173,7 +1173,7 @@ extern "C" void fn_80198828(u8* this_) {
             SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x2a1, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x2a2, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x2a3, 0, 0, 0, 0, 1);
-            fn_801F0E34(this_, 0x50068, 0);
+            Actor_PlaySound(this_, 0x50068, 0);
         }
         *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
         if (*(s32*)(this_ + 0x244) <= 6) break;
@@ -1455,7 +1455,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(u8*)(this_ + 0x268) = 0;
         fn_801546BC(this_ + 0x274);
         fn_801546BC(this_ + 0x3c);
-        fn_801F0E34(this_, 0x400b6, 0);
+        Actor_PlaySound(this_, 0x400b6, 0);
         *(f32*)(this_ + 0x44) = lbl_8053E384;
         *(s32*)(this_ + 0x230) = 0x26;
         break;
@@ -1488,7 +1488,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x238) = 0;
         *(s32*)(this_ + 0x23c) = 0;
         *(s32*)(this_ + 0x240) = 0;
-        fn_801F0E34(this_, 0x400b7, 0);
+        Actor_PlaySound(this_, 0x400b7, 0);
         for (i = 0; i < 4; i++) {
             if (*(s32*)(this_ + 0x98) == tbl->t18c[i]) {
                 *(s32*)(this_ + 0x244) = i;
@@ -1649,7 +1649,7 @@ extern "C" void fn_80198828(u8* this_) {
         lbl_8053ABA4 = 2;
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-        fn_801F0E34(this_, 0x5000c, 0);
+        Actor_PlaySound(this_, 0x5000c, 0);
         fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         *(s32*)(this_ + 0x234) = 0;
         *(s32*)(this_ + 0x230) = 0x37;
@@ -1801,7 +1801,7 @@ extern "C" void fn_80198828(u8* this_) {
         }
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-        fn_801F0E34(this_, 0x50061, 0);
+        Actor_PlaySound(this_, 0x50061, 0);
         fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x3f4, 0, 6, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x3f5, 0, 6, 0, 0, 1);
@@ -1827,7 +1827,7 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x248) < 600) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
             fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-            fn_801F0E34(this_, 0x5000a, 0);
+            Actor_PlaySound(this_, 0x5000a, 0);
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         }
         if (*(s32*)(this_ + 0x248) == 600) {
@@ -1837,7 +1837,7 @@ extern "C" void fn_80198828(u8* this_) {
             }
             fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
             fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-            fn_801F0E34(this_, 0x5000e, 0);
+            Actor_PlaySound(this_, 0x5000e, 0);
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         }
         if (*(s32*)(this_ + 0x248) == 0x29e) {
@@ -1845,13 +1845,13 @@ extern "C" void fn_80198828(u8* this_) {
         }
         if (*(s32*)(this_ + 0x248) == 0x3de) {
             lbl_8053ABA4 = 4;
-            fn_801F0E34(this_, 0x5000f, 0);
+            Actor_PlaySound(this_, 0x5000f, 0);
             fn_8018E8DC(1, 1, 0xff);
         }
         if (*(s32*)(this_ + 0x248) == 1000) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
             fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
-            fn_801F0E34(this_, 0x50060, 0);
+            Actor_PlaySound(this_, 0x50060, 0);
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         }
         if (*(s32*)(this_ + 0x248) < 0x5a0) break;

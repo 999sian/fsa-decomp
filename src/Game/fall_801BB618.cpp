@@ -444,7 +444,7 @@ struct FallSound {
     f32 volume;
 };
 extern "C" FallSound* fn_801F1184(void* this_);
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 
 extern "C" f32* GetPlayerPosition(s32 id);
@@ -480,7 +480,7 @@ extern "C" void fn_801BC244(char* this_) {
         u8 alpha = fallAlpha(this_);
         FallSound* snd = fn_801F1184(this_);
         snd->volume = alpha / lbl_8053EC10;
-        fn_801F0E34(this_, 0x400a3, 0);
+        Actor_PlaySound(this_, 0x400a3, 0);
         break;
     }
     }

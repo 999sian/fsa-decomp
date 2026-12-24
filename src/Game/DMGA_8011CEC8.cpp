@@ -31,7 +31,7 @@ extern "C" void* GetPlayerPosition(s32 a);
 extern "C" void fn_80230498(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void SpawnParticleEffect(void* a, void* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
-extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
+extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" void fn_802DCD1C(void* a, void* b);
 extern "C" void fn_802D9CB0(void);
 extern "C" void fn_80118384(void);
@@ -222,7 +222,7 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
         DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x340);
         DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x341);
         DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x342);
-        fn_801F0E34(this_, 0x30079, 0);
+        Actor_PlaySound(this_, 0x30079, 0);
         break;
     }
     case 7:

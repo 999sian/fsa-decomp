@@ -81,7 +81,7 @@ extern "C" void fn_8020E268(char* this_) {
 }
 
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, u32 c);
-extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
+extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" void fn_8020ED5C(char* this_, s32 st);
 extern "C" u8 fn_801D21F0(void* p);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
@@ -118,7 +118,7 @@ extern "C" u8 fn_8020DF4C(char* this_) {
         *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053FA2C) {
         r = fn_801F2DB4(this_, *(u32*)(this_ + 0x1a0), 'NULL', 0);
         if (r) {
-            fn_801F0E34(this_, 0x5007d, 0);
+            Actor_PlaySound(this_, 0x5007d, 0);
             u8 ok = 0;
             switch (*(s32*)(this_ + 0x248)) {
             case 3:
@@ -309,7 +309,7 @@ extern "C" void fn_8020E438(char* this_) {
             JPABaseEmitter* emitter = *(JPABaseEmitter**)(this_ + 0x2b0);
             emitter->setGlobalEnvColor(red, c, blue);
         }
-        fn_801F0E34(this_, 0x50089, 0);
+        Actor_PlaySound(this_, 0x50089, 0);
         break;
     case 2:
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
@@ -322,7 +322,7 @@ extern "C" void fn_8020E438(char* this_) {
         break;
     case 3:
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
-            fn_801F0E34(this_, 0x50088, 0);
+            Actor_PlaySound(this_, 0x50088, 0);
             if (*(s32*)(this_ + 0x2b8) >= 0 && florTryGrab(this_)) {
                 if (fn_80230AD4(*(s32*)(this_ + 0x2b8))) {
                     fn_8020ED5C(this_, 5);
@@ -749,7 +749,7 @@ extern "C" u8 fn_8020DDFC(char* this_) {
             }
         }
         if (r) {
-            fn_801F0E34(this_, 0x5007d, 0);
+            Actor_PlaySound(this_, 0x5007d, 0);
             u8 ok = 0;
             switch (*(s32*)(this_ + 0x248)) {
             case 3:
@@ -840,7 +840,7 @@ extern "C" u8 fn_8020E030(char* this_) {
         fn_801CB538(*(u32*)(this_ + 0x4), p3, 0, 0);
     }
     if (r) {
-    fn_801F0E34(this_, 0x5007d, 0);
+    Actor_PlaySound(this_, 0x5007d, 0);
     u8 ok = 0;
     switch (*(s32*)(this_ + 0x248)) {
     case 3:

@@ -67,7 +67,7 @@ extern "C" void fn_802397B4(void* box, u32 room, s32 h);
 extern "C" s32 fn_801F285C(void* a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802379E4(s32 idx, void* pos);
 extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 f, s32 se, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
+extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
 extern "C" void fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
@@ -95,7 +95,7 @@ extern "C" void fn_80145374(char* this_) {
                 if (fn_802379E4(p, &cen)) {
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053D020, 0x117, 0, 1, 0, 0, 1);
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053D020, 0x118, 0, 1, 0, 0, 1);
-                    fn_801F0E34(this_, 0x400d1, 0);
+                    Actor_PlaySound(this_, 0x400d1, 0);
                 }
             }
         }
@@ -148,7 +148,7 @@ extern "C" void fn_80145374(char* this_) {
         }
     } else {
         if (fn_801F2DB4(this_, 0x4e554c4c, 0x48424d42, 0)) {
-            fn_801F0E34(this_, 0x400d1, 0);
+            Actor_PlaySound(this_, 0x400d1, 0);
             ((JGeometry::TVec3<f32>*)(this_ + 0x3c))->set(lbl_8053D028, lbl_8053D028, lbl_8053D028);
             *(s32*)(this_ + 0xd8) = 0;
             *(s32*)(this_ + 0xdc) = 0;
@@ -235,7 +235,7 @@ extern "C" void fn_80145374(char* this_) {
     case 2:
         *(s32*)(this_ + 0x238) = 200;
         *(u32*)(this_ + 0xb0) = 0x0a042104;
-        fn_801F0E34(this_, 0x400d1, 0);
+        Actor_PlaySound(this_, 0x400d1, 0);
         *(s32*)(this_ + 0x230) = 3;
     case 3:
         if (*(s32*)(this_ + 0x238) == 0) {

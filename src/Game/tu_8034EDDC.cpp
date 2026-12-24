@@ -6,7 +6,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Box.h"
 
-extern "C" void fn_801F0E34(void* self, u32 id, s32 b);
+extern "C" void Actor_PlaySound(void* self, u32 id, s32 b);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" void* GetPlayerPosition(s32);
@@ -292,7 +292,7 @@ static inline void tu8034_land(u8* self) {
         } else {
             SpawnParticleEffect(kind, self + 0xc, 0x503, 1, lbl_805425E8, 0, 0, 0, 1);
         }
-        fn_801F0E34(self, 0x30003, 0);
+        Actor_PlaySound(self, 0x30003, 0);
     } else {
         *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x24);
     }
@@ -311,7 +311,7 @@ extern "C" void fn_8034F43C(u8* self) {
             } else {
                 SpawnParticleEffect(kind, self + 0xc, 0x503, 1, lbl_805425E8, 0, 0, 0, 1);
             }
-            fn_801F0E34(self, 0x30003, 0);
+            Actor_PlaySound(self, 0x30003, 0);
             fn_801F0D20(self, 0x42);
             *(s32*)(self + 0x25c) = 0;
             if (*(s32*)(self + 0x258) == 0xb) {
@@ -335,7 +335,7 @@ extern "C" void fn_8034F43C(u8* self) {
     }
     if (self[0x282] == 1) {
         if (*(s32*)(self + 0x24c) % 40 == 19) {
-            fn_801F0E34(self, 0x30068, 0);
+            Actor_PlaySound(self, 0x30068, 0);
         }
         *(s32*)(self + 0x24c) = *(s32*)(self + 0x24c) - 1;
         if (*(s32*)(self + 0x24c) <= 0) {
@@ -370,7 +370,7 @@ extern "C" void fn_8034F43C(u8* self) {
         } else {
             SpawnParticleEffect(kind, self + 0xc, 0x503, 1, lbl_805425E8, 0, 0, 0, 1);
         }
-        fn_801F0E34(self, 0x30003, 0);
+        Actor_PlaySound(self, 0x30003, 0);
     } else {
         *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x24);
     }
@@ -411,7 +411,7 @@ extern "C" void fn_8034F43C(u8* self) {
                 if (*(s32*)(self + 0x25c) == 1 && !((EnemyVt_8034*)self)->v11()) {
                     ((EnemyVt_8034*)self)->v10(0xff, 1);
                 }
-                fn_801F0E34(self, 0x30009, 0);
+                Actor_PlaySound(self, 0x30009, 0);
                 *(s32*)(self + 0x244) = 0x1e;
                 self[0x289] = 1;
                 *(s32*)(self + 0x230) = 5;
@@ -427,7 +427,7 @@ extern "C" void fn_8034F43C(u8* self) {
                 if (*(s32*)(self + 0x25c) == 1 && !((EnemyVt_8034*)self)->v11()) {
                     ((EnemyVt_8034*)self)->v10(0xff, 1);
                 }
-                fn_801F0E34(self, 0x30009, 0);
+                Actor_PlaySound(self, 0x30009, 0);
                 *(s32*)(self + 0x230) = 1;
                 dir = *(s32*)(self + 0x268);
                 break;
@@ -468,7 +468,7 @@ extern "C" void fn_8034F43C(u8* self) {
     }
     case 5:
         if (near == 1 && self[0x288] == 0) {
-            fn_801F0E34(self, 0x30066, 0);
+            Actor_PlaySound(self, 0x30066, 0);
         }
         *(f32*)(self + 0x10) += lbl_80542610;
         *(f32*)(self + 0x290) -= lbl_80542610;
@@ -494,7 +494,7 @@ extern "C" void fn_8034F43C(u8* self) {
                 *(s32*)(self + 0x230) = 0;
                 *(s32*)(self + 0x244) = 0;
                 if (near == 1 && self[0x288] == 0) {
-                    fn_801F0E34(self, 0x30067, 0);
+                    Actor_PlaySound(self, 0x30067, 0);
                 }
             } else {
                 *(s32*)(self + 0x268) ^= 1;
@@ -508,12 +508,12 @@ extern "C" void fn_8034F43C(u8* self) {
                     *(s32*)(self + 0x230) = 2;
                 }
                 if (near == 1 && self[0x288] == 0) {
-                    fn_801F0E34(self, 0x30067, 0);
+                    Actor_PlaySound(self, 0x30067, 0);
                 }
             }
         }
         if (near == 1 && self[0x288] == 0) {
-            fn_801F0E34(self, 0x30066, 0);
+            Actor_PlaySound(self, 0x30066, 0);
         }
         break;
     case 6:
@@ -530,21 +530,21 @@ extern "C" void fn_8034F43C(u8* self) {
             *(s32*)(self + 0x244) = 0x78;
             *(s32*)(self + 0x268) ^= 1;
             if (near == 1 && self[0x288] == 0) {
-                fn_801F0E34(self, 0x30067, 0);
+                Actor_PlaySound(self, 0x30067, 0);
             }
         }
         if (*(s32*)(self + 0x26c) <= 0) {
             self[0x281] = 1;
         }
         if (*(s32*)(self + 0x230) == 6 && near == 1 && self[0x288] == 0) {
-            fn_801F0E34(self, 0x30066, 0);
+            Actor_PlaySound(self, 0x30066, 0);
         }
         break;
     case 2:
         if (self[0x281] == 1 && *(s32*)(self + 0x244) == 0) {
             fn_8035001C(self, *(s32*)(self + 0x268));
             if (near == 1 && self[0x288] == 0) {
-                fn_801F0E34(self, 0x30009, 0);
+                Actor_PlaySound(self, 0x30009, 0);
             }
             if (*(s32*)(self + 0x258) <= 4 || (*(s32*)(self + 0x258) >= 0x10 && *(s32*)(self + 0x258) <= 0x14)) {
                 *(s32*)(self + 0x244) = 0x1e;
@@ -590,11 +590,11 @@ extern "C" void fn_8034F43C(u8* self) {
     if (near == 1 && self[0x288] == 0 && (*(s32*)(self + 0x258) == 5 || *(s32*)(self + 0x258) == 0xc)) {
         u8 still = ((JGeometry::TVec3f*)(self + 0x3c))->isZero();
         if (still == 0) {
-            fn_801F0E34(self, 0x30066, 0);
+            Actor_PlaySound(self, 0x30066, 0);
         } else {
             u8 wasStill = ((JGeometry::TVec3f*)(self + 0x294))->isZero();
             if (wasStill == 0) {
-                fn_801F0E34(self, 0x30067, 0);
+                Actor_PlaySound(self, 0x30067, 0);
             }
         }
     }
@@ -735,7 +735,7 @@ extern "C" s32 fn_80350530(u8* self) {
         if (dx2 + dy2 < r2) {
             if (lbl_805425D8 == ((f32*)GetPlayerPosition(i))[2]) {
                 if (prev == 0) {
-                    fn_801F0E34(self, 0x30009, 0);
+                    Actor_PlaySound(self, 0x30009, 0);
                     *(s32*)(self + 0x27c) = 0;
                     *(s32*)(self + 0x274) = i;
                     if (IsPlayerLinked(i) == 1) {
@@ -813,7 +813,7 @@ extern "C" s32 fn_803506E0(u8* self) {
             if (dx2 + dy2 < r2) {
                 if (0.0f == ((f32*)GetPlayerPosition(i))[2]) {
                     if (m == 0) {
-                        fn_801F0E34(self, 0x30009, 0);
+                        Actor_PlaySound(self, 0x30009, 0);
                     }
                     *(s32*)(self + 0x270) |= bit;
                 }
@@ -988,7 +988,7 @@ extern "C" s32 fn_80350974(u8* self) {
                 } else {
                     SpawnParticleEffect(i, self + 0xc, 0x503, 1, lbl_805425E8, 0, 0, 0, 1);
                 }
-                fn_801F0E34(self, 0x30003, 0);
+                Actor_PlaySound(self, 0x30003, 0);
             }
     } else {
         *(s32*)(self + 0x250) = 0;
@@ -1110,7 +1110,7 @@ extern "C" void fn_803511F0(u8* self) {
         } else {
             SpawnParticleEffect(kind, self + 0xc, 0x503, 1, lbl_805425E8, 0, 0, 0, 1);
         }
-        fn_801F0E34(self, 0x30003, 0);
+        Actor_PlaySound(self, 0x30003, 0);
     } else {
         *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x24);
     }
@@ -1122,7 +1122,7 @@ extern "C" void fn_803511F0(u8* self) {
 extern "C" u32 SpawnParticleEffect(u32 owner, void* pos, u16 id, s32 a, f32 f, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* mgr, u32 id, s32 kind, void* pos, s32 a, s32 b, s32 c);
-extern "C" void fn_801F0E34(void* self, u32 id, s32 b);
+extern "C" void Actor_PlaySound(void* self, u32 id, s32 b);
 extern "C" void fn_803513C0(u8* self) {
     s32 kind = *(s32*)(self + 4);
     if (kind >= 8) {
@@ -1132,13 +1132,13 @@ extern "C" void fn_803513C0(u8* self) {
         } else {
             SpawnParticleEffect(kind, self + 0xc, 0x503, 1, 2.0f, 0, 0, 0, 1);
         }
-        fn_801F0E34(self, 0x30003, 0);
+        Actor_PlaySound(self, 0x30003, 0);
     } else {
         SpawnParticleEffect(kind, self + 0xc, 0x459, 0, 1.0f, -3, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x45a, 0, 1.0f, -3, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x45b, 0, 1.0f, -3, 0, 0, 1);
     }
-    fn_801F0E34(self, 0x30065, 0);
+    Actor_PlaySound(self, 0x30065, 0);
     *(s32*)(self + 0x254) = 0x1e;
     *(s32*)(self + 0x258) = 0xc;
     *(s32*)(self + 0x230) = 0;
@@ -1318,13 +1318,13 @@ extern "C" void fn_8035151C(u8* self) {
             } else {
                 SpawnParticleEffect(room,self+0xc,0x503,1,lbl_805425E8,0,0,0,1);
             }
-            fn_801F0E34(self,0x30003,0);
+            Actor_PlaySound(self,0x30003,0);
         } else {
             SpawnParticleEffect(room,self+0xc,0x459,0,lbl_805425F0,-3,0,0,1);
             SpawnParticleEffect(*(s32*)(self+4),self+0xc,0x45a,0,lbl_805425F0,-3,0,0,1);
             SpawnParticleEffect(*(s32*)(self+4),self+0xc,0x45b,0,lbl_805425F0,-3,0,0,1);
         }
-        fn_801F0E34(self,0x30065,0);
+        Actor_PlaySound(self,0x30065,0);
         *(s32*)(self+0x254)=30;
         *(s32*)(self+0x258)=12;
         *(s32*)(self+0x230)=0;

@@ -2,7 +2,7 @@
 #include "JSystem/JGeometry/Vec.h"
 
 
-extern "C" void fn_801F0E34(void* this_, u32 a, u32 b);
+extern "C" void Actor_PlaySound(void* this_, u32 a, u32 b);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void* GetActorPool(void);
@@ -81,7 +81,7 @@ extern "C" void state5__11Unk8035E8CCFv(void* this_) {
 extern "C" void state4__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
-        fn_801F0E34(this_, 0x30085, 0);
+        Actor_PlaySound(this_, 0x30085, 0);
         void* base = GetActorPool();
         void* found = ActorPool_GetByHandle(base, *(s32*)(p + 0x23c));
         if (found != 0) {
@@ -106,7 +106,7 @@ extern "C" void state3__11Unk8035E8CCFv(void* this_) {
         *(s32*)(p + 0x234) = 0x10e;
         *(s32*)(p + 0x230) = *(s32*)(p + 0x230) + 1;
     } else if (*(s32*)(p + 0x234) == 10) {
-        fn_801F0E34(this_, 0x30088, 0);
+        Actor_PlaySound(this_, 0x30088, 0);
     }
 }
 
@@ -150,7 +150,7 @@ extern "C" void state1__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
         spawnEffects(p, JGeometry::TVec3<f32>(lbl_805429C0, lbl_805429C4, lbl_805429BC));
-        fn_801F0E34(this_, 0x30087, 0);
+        Actor_PlaySound(this_, 0x30087, 0);
         *(s32*)(p + 0x234) = 0x14;
         *(s32*)(p + 0x230) = *(s32*)(p + 0x230) + 1;
     }

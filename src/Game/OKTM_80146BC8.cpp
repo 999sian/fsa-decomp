@@ -29,7 +29,7 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801F6874(s32 angle);
@@ -171,7 +171,7 @@ extern "C" void fn_80146F58(char* this_) {
         *(u8*)(this_ + 0x11c) = 0;
         break;
 bounce:
-            fn_801F0E34(this_, 0x30000, 0);
+            Actor_PlaySound(this_, 0x30000, 0);
             *(f32*)(this_ + 0x3c) = 0.0f;
             *(f32*)(this_ + 0x40) = 0.0f;
             *(f32*)(this_ + 0x44) = 0.0f;
@@ -180,7 +180,7 @@ bounce:
             *(s32*)(this_ + 0x230) = 3;
         break;
     case 1:
-        fn_801F0E34(this_, 0x400D1, 0);
+        Actor_PlaySound(this_, 0x400D1, 0);
         if (*(u32*)(this_ + 0x90) == 1) {
             *(s32*)(this_ + 0x238) = 100;
             switch (*(s32*)(this_ + 0x98)) {

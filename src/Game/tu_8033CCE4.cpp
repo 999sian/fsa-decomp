@@ -34,7 +34,7 @@ s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
 void* fn_802D6A9C(void);
 void fn_802D7584(void*, s32, u8);
-void fn_801F0E34(void*, s32, s32);
+void Actor_PlaySound(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 void fn_8022FEB8(f32*, s32, s32, s32, s32);
 s32 fn_8022FD8C(s32);
@@ -290,7 +290,7 @@ s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
 void* fn_802D6A9C(void);
 void fn_802D7584(void*, s32, u8);
-void fn_801F0E34(void*, s32, s32);
+void Actor_PlaySound(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 void fn_8022FEB8(f32*, s32, s32, s32, s32);
 s32 fn_8022FD8C(s32);
@@ -366,7 +366,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
                     object->mPrev.y = object->mPos.y;
                     object->mPrev.z = object->mPos.z;
                 }
-                fn_801F0E34(object, 0x30004, 0);
+                Actor_PlaySound(object, 0x30004, 0);
                 object->m272 = 1;
             }
             if (object->m25c == 4) {
@@ -414,7 +414,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
                     object->mPrev.x = object->mPos.x;
                     object->mPrev.y = object->mPos.y;
                     object->mPrev.z = object->mPos.z;
-                    fn_801F0E34(object, 0x30004, 0);
+                    Actor_PlaySound(object, 0x30004, 0);
                 } else {
                     object->m248--;
                 }

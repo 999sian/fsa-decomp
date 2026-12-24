@@ -111,7 +111,7 @@ extern "C" void fn_8031A270(Actor* actor) {
 extern "C" void* GetActorPool();
 extern "C" void SpawnParticleEffect(s32=0,void* =0,f32=1,s32=0,s32=0,s32=0,s32=0,s32=0,s32=1);
 extern "C" void fn_801F0D20(Actor*, s32);
-extern "C" void fn_801F0E34(void*,s32,s32);
+extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" void fn_801F71A4(void*, f32, f32, f32);
 extern "C" s32 fn_8023AF14(void*,s32,s32,f32);
 extern "C" u8 fn_801F2618(void*,s32,s32);
@@ -340,7 +340,7 @@ extern "C" void fn_8031A6A4(u8* self) {
         }
         break;
     case 1:
-        fn_801F0E34((Actor*)self,0x5006d,0);
+        Actor_PlaySound((Actor*)self,0x5006d,0);
         SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0))[(*(s32*)(self+0x270))],0,0,0,0,1);
         SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0x10))[(*(s32*)(self+0x270))],0,0,0,0,1);
         SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0x20))[(*(s32*)(self+0x270))],0,0,0,0,1);

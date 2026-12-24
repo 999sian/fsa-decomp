@@ -41,7 +41,7 @@ extern "C" void* fn_801B94C8(void* this_) {
 }
 
 extern "C" void fn_801B91A8(u8* this_, s32 mode);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" s32 fn_801F2DB4(void* actor, u32 a, u32 b, u32 c);
 extern "C" s32 fn_801D22A0(void* obj, s32 a, s32 b);
 extern "C" void fn_801CE4BC(void* this_);
@@ -86,9 +86,9 @@ extern "C" s32 fn_801B87DC(u8* this_) {
 extern "C" void fn_801B88A4(u8* this_) {
     if (__fabsf(*(f32*)(this_ + 0x44)) >= 0.5f) {
         if (*(u32*)(this_ + 0x230) & 0x2000) {
-            fn_801F0E34(this_, 0x50014, 0);
+            Actor_PlaySound(this_, 0x50014, 0);
         } else {
-            fn_801F0E34(this_, 0x50015, 0);
+            Actor_PlaySound(this_, 0x50015, 0);
         }
     }
 }
@@ -306,15 +306,15 @@ extern "C" void fn_801B91A8(u8* this_, s32 mode) {
     case 4:
         if (mode == 1) {
             if (*(u32*)(this_ + 0x230) & 0x2000) {
-                fn_801F0E34(this_, 0x50016, 0);
+                Actor_PlaySound(this_, 0x50016, 0);
             } else {
-                fn_801F0E34(this_, 0x50017, 0);
+                Actor_PlaySound(this_, 0x50017, 0);
             }
         } else {
             if (*(u32*)(this_ + 0x230) & 0x2000) {
-                fn_801F0E34(this_, 0x50021, 0);
+                Actor_PlaySound(this_, 0x50021, 0);
             } else {
-                fn_801F0E34(this_, 0x50022, 0);
+                Actor_PlaySound(this_, 0x50022, 0);
             }
         }
         *(s32*)(this_ + 0x250) = -1;
@@ -382,7 +382,7 @@ extern "C" s32 fn_801B8518(u8* this_) {
                     *(f32*)(this_ + 0x3c) = d.x;
                     *(f32*)(this_ + 0x40) = d.y;
                 }
-                fn_801F0E34(this_, 0x4003b, 0);
+                Actor_PlaySound(this_, 0x4003b, 0);
             }
         }
     } else {
@@ -552,7 +552,7 @@ extern "C" void fn_801B8C98(Pame* pame, u8 hitWall) {
     case PAME_BOUNCE:
         if (hitWall) {
             fn_801CC350(&pame->mWallNormal, &pame->mVel);
-            fn_801F0E34(pame, PAME_BOUNCE_SOUND, 0);
+            Actor_PlaySound(pame, PAME_BOUNCE_SOUND, 0);
         } else {
             u8 hitPlayers = pameHitMask((u8*)pame);
             u8 hitMask = hitPlayers;
@@ -561,7 +561,7 @@ extern "C" void fn_801B8C98(Pame* pame, u8 hitWall) {
                 f32 normalY = pame->mPos.y - GetPlayerPosition(player)[1];
                 contactNormal.set(pame->mPos.x - GetPlayerPosition(player)[0], normalY, 0.0f);
                 fn_801CC350(&contactNormal, &pame->mVel);
-                fn_801F0E34(pame, PAME_BOUNCE_SOUND, 0);
+                Actor_PlaySound(pame, PAME_BOUNCE_SOUND, 0);
             }
         }
         if (pame->mStateTimer >= pame->mStateDuration) {

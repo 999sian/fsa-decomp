@@ -43,7 +43,7 @@ extern "C" void fn_80212ECC(char* p);
 
 extern "C" void fn_801CE0A4(char* p);
 extern "C" char* fn_801902C0(void);
-extern "C" void fn_801F0E34(char* p, u32 a, s32 b);
+extern "C" void Actor_PlaySound(char* p, u32 a, s32 b);
 
 static inline u8 Rusa_IsActive(char* p) {
     u8 r = 0;
@@ -398,7 +398,7 @@ extern "C" void fn_80211354(char* p) {
         }
     }
     if (Rusa_IsActive(p)) {
-        fn_801F0E34(p, 0x30073, 0);
+        Actor_PlaySound(p, 0x30073, 0);
     }
 }
 

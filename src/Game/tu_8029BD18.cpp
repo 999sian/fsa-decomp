@@ -41,7 +41,7 @@ extern "C" s32 CountPlayersStandingOn(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
 extern "C" u8 fn_802260DC(f32* pos, s32 room, s32 flag);
 extern "C" void fn_80238E08(s32 handle);
-extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern void* lbl_8053AC98;
 extern int __float_epsilon[];
 extern const f32 lbl_8046C398[8];
@@ -124,7 +124,7 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
             block->mMoveStart.x = block->mPos.x;
             block->mMoveStart.y = block->mPos.y;
             block->mMoveStart.z = block->mPos.z;
-            fn_801F0E34(block, 0x30004, 0);
+            Actor_PlaySound(block, 0x30004, 0);
             fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, block->mCoveredTileId);
         }
     }

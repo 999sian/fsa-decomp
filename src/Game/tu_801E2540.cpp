@@ -75,7 +75,7 @@ extern "C" u8 fn_80235310(s32 id);
 extern "C" void fn_801CB688(s32 a, void* b, s32 c, s32 d);
 extern "C" u8 fn_801E1DE8(u8* this_);
 extern "C" void fn_801E1594(u8* this_, s32 a);
-extern "C" void fn_801F0E34(u8* this_, s32 a, s32 b);
+extern "C" void Actor_PlaySound(u8* this_, s32 a, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" u8 fn_801E1D7C(u8* this_);
@@ -95,7 +95,7 @@ extern "C" s32 fn_801E2610(u8* this_) {
                 fn_801E1594(this_, 0xd);
             } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
                 *(u32*)(this_ + 0x230) |= 0x10000;
-                fn_801F0E34(this_, 0x4003d, 0);
+                Actor_PlaySound(this_, 0x4003d, 0);
                 lbl_8053AC30++;
                 if (lbl_8053AC30 >= 5) {
                     lbl_8053AC30 = 0;
@@ -103,7 +103,7 @@ extern "C" s32 fn_801E2610(u8* this_) {
                 *(u32*)(this_ + 0x230) &= ~0x100000;
                 if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
                     void* p;
-                    fn_801F0E34(this_, 0x5001a, 0);
+                    Actor_PlaySound(this_, 0x5001a, 0);
                     p = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
                     if (p != 0) {
                         *(u16*)((u8*)p + 0x94) = 0;
@@ -165,7 +165,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
                     fn_801E1594(this_, 0xd);
                 } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
                     *(u32*)(this_ + 0x230) |= 0x10000;
-                    fn_801F0E34(this_, 0x4003d, 0);
+                    Actor_PlaySound(this_, 0x4003d, 0);
                     lbl_8053AC30++;
                     if (lbl_8053AC30 >= 5) {
                         lbl_8053AC30 = 0;
@@ -173,7 +173,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
                     *(u32*)(this_ + 0x230) &= ~0x100000;
                     if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
                         void* q;
-                        fn_801F0E34(this_, 0x5001a, 0);
+                        Actor_PlaySound(this_, 0x5001a, 0);
                         q = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
                         if (q != 0) {
                             *(u16*)((u8*)q + 0x94) = 0;
@@ -222,7 +222,7 @@ extern "C" s32 fn_801E2A98(u8* this_) {
             fn_801E1594(this_, 0xd);
         } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
             *(u32*)(this_ + 0x230) |= 0x10000;
-            fn_801F0E34(this_, 0x4003d, 0);
+            Actor_PlaySound(this_, 0x4003d, 0);
             lbl_8053AC30++;
             if (lbl_8053AC30 >= 5) {
                 lbl_8053AC30 = 0;
@@ -230,7 +230,7 @@ extern "C" s32 fn_801E2A98(u8* this_) {
             *(u32*)(this_ + 0x230) &= ~0x100000;
             if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
                 void* p;
-                fn_801F0E34(this_, 0x5001a, 0);
+                Actor_PlaySound(this_, 0x5001a, 0);
                 p = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
                 if (p != 0) {
                     *(u16*)((u8*)p + 0x94) = 0;

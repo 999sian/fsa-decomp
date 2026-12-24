@@ -48,7 +48,7 @@ extern "C" void* lbl_8053AC98;
 extern "C" void* lbl_8053AB10;
 extern "C" f32 lbl_8046C238[];
 extern "C" s32 SpawnParticleEffect(s32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-extern "C" void fn_801F0E34(void* a, s32 code, s32 z);
+extern "C" void Actor_PlaySound(void* a, s32 code, s32 z);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 static inline void clearHouseActors(char* self, s32 countOffset, s32 handleOffset) {
@@ -497,7 +497,7 @@ extern "C" void fn_80295C40(void* p) {
     } else {
         SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x81, 1, 0, 0, 0, 1);
     }
-    fn_801F0E34(p, 0x30092, 0);
+    Actor_PlaySound(p, 0x30092, 0);
 
     q = (char*)p;
     for (s32 row = 0; row < 2; row++) {
@@ -628,7 +628,7 @@ extern "C" void fn_802961AC(void* house) {
             *pushDirection = *(JGeometry::TVec3f*)(houseData + 0xc) - *(JGeometry::TVec3f*)(triggerActor + 0xc);
             pushDirection->normalize();
             *(JGeometry::TVec3f*)(houseData + 0x3c) = *pushDirection;
-            fn_801F0E34(houseData, 0x30075, 0);
+            Actor_PlaySound(houseData, 0x30075, 0);
 
             for (rowIndex = 0, effectRow = houseData; rowIndex < 2; rowIndex++, effectRow += 8) {
                 xOffset = (f32)rowIndex * 50.0f - 25.0f;
@@ -1126,7 +1126,7 @@ extern "C" void fn_80296A84(u8* this_) {
                 *(s32*)(self + 0x234) = 0x32;
                 stampHouseGrid(self);
                 *(s32*)(self + 0x230) = 3;
-                fn_801F0E34(self, 0x3000f, 0);
+                Actor_PlaySound(self, 0x3000f, 0);
                 vel->zero();
                 char* rng = (char*)lbl_8053AAF8;
                 *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
@@ -1939,7 +1939,7 @@ extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* a, s32 room, void* v, void* h, s32 c);
 extern "C" u8 fn_802A1554(void* g, void* v);
 extern "C" void fn_802A381C(void* g, void* v, s32 a, s32 b);
-extern "C" void fn_801F0E34(void* p, s32 a, s32 b);
+extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" f32 lbl_805406A8;
 static inline bool HouseInsideBounds(f32 x0, f32 y0, f32 x1, f32 y1, const JGeometry::TVec3f& pos) {
@@ -2112,7 +2112,7 @@ extern "C" void fn_80299AD0(char* house) {
         *(f32*)(house + 0x3c) = 0.32f;
         *(u8*)(house + 0x2b8) = 1;
     }
-    fn_801F0E34(house, 0x30004, 0);
+    Actor_PlaySound(house, 0x30004, 0);
     *(f32*)(house + 0x250) = 16.0f;
     *(s32*)(house + 0x248) = column = 0;
     if (*(u8*)(house + 0x24c) == 0) {
@@ -2209,7 +2209,7 @@ extern "C" void fn_80299FB0(char* self) {
         ((HousObj*)self)->vel.x = -0.32f;
         ((HousObj*)self)->pushed = 1;
     }
-    fn_801F0E34(self, 0x30004, 0);
+    Actor_PlaySound(self, 0x30004, 0);
     ((HousObj*)self)->push.x = -16.0f;
     ((HousObj*)self)->pushTimer = i = 0;
     if (((HousObj*)self)->tilesPlaced == 0) {
@@ -2309,7 +2309,7 @@ extern "C" void fn_8029A494(char* self) {
         ((HousObj*)self)->vel.y = 0.32f;
         ((HousObj*)self)->pushed = 1;
     }
-    fn_801F0E34(self, 0x30004, 0);
+    Actor_PlaySound(self, 0x30004, 0);
     ((HousObj*)self)->push.y = 16.0f;
     ((HousObj*)self)->pushTimer = i = 0;
     if (((HousObj*)self)->tilesPlaced == 0) {
@@ -2434,7 +2434,7 @@ extern "C" void fn_8029A974(char* house) {
         *(f32*)(house + 0x40) = -0.32f;
         *(u8*)(house + 0x2b8) = 1;
     }
-    fn_801F0E34(house, 0x30004, 0);
+    Actor_PlaySound(house, 0x30004, 0);
     *(f32*)(house + 0x254) = -16.0f;
     *(s32*)(house + 0x248) = tileColumn = 0;
     if (*(u8*)(house + 0x24c) == 0) {

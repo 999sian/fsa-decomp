@@ -35,7 +35,7 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void fn_801EE434(void*);
 extern "C" void* GetActorPool(void);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
-extern "C" void fn_801F0E34(Actor* a, u32 code, u32 z);
+extern "C" void Actor_PlaySound(Actor* a, u32 code, u32 z);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" Actor* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 room, void* pos, u32 param, s32 a, s32 b);
@@ -66,7 +66,7 @@ extern "C" void fn_802B6A70(Actor* p) {
         SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xaf, 1, 0, 0, 0, 1);
         SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb0, 1, 0, 0, 0, 1);
     }
-    fn_801F0E34(p, 0x30003, 0);
+    Actor_PlaySound(p, 0x30003, 0);
     if (*(s32*)((char*)p + 0x238) == 0) {
         i = 0;
         do {

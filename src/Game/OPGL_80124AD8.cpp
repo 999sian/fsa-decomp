@@ -158,7 +158,7 @@ extern "C" void fn_801F3604(void*);
 extern "C" void fn_8012202C(void*);
 extern "C" void fn_80121FA8(void*);
 extern "C" s32 fn_80230CFC(s32);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_80121F34(void*);
 extern "C" void fn_801F6884(void*);
 extern "C" void fn_80121764(void*);
@@ -225,13 +225,13 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
     case 9:
         fn_801D22DC(p + 0x230, *(s32*)(p + 0x98) + 0xA, 0, 0);
         *(u8*)(p + 0x333) = 1;
-        fn_801F0E34(p, 0x40071, 0);
+        Actor_PlaySound(p, 0x40071, 0);
         *(s32*)(p + 0x3C8) = 0;
         fn_80121F34(p);
         break;
     case 10:
         fn_801D22DC(p + 0x230, 4, 0, 0);
-        fn_801F0E34(p, 0x40072, 0);
+        Actor_PlaySound(p, 0x40072, 0);
         break;
     case 11:
         fn_801F6884(GetActorPool());

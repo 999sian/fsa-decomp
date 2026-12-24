@@ -36,7 +36,7 @@ extern "C" s32 fn_801D0280(void*, s32);
 extern "C" bool fn_801D0DD4(void*);
 extern "C" bool fn_801CC9F8(void*, s32);
 extern "C" bool fn_801D217C(void*);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern char* lbl_8053AAF8;
 extern const f32 lbl_8053F9EC;
 extern const f32 lbl_8053F9F0;
@@ -234,7 +234,7 @@ extern "C" void fn_8020C3D0(void* this_, bool b) {
         break;
     }
     if (fn_801D0DD4(this_) && *(s32*)(p + 0x248) != 0 && fn_801D217C(p + 0x270)) {
-        fn_801F0E34(this_, 0x5004f, 0);
+        Actor_PlaySound(this_, 0x5004f, 0);
     }
 }
 #pragma opt_lifetimes reset

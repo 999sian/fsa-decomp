@@ -117,7 +117,7 @@ extern "C" s32 fn_80238A68(s32 handle);
 /* Gives every player the box as one of the areas actor `handle` takes up. */
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
 /* Plays a sound effect at an actor. */
-extern "C" void fn_801F0E34(Actor* this_, s32 id, s32 arg);
+extern "C" void Actor_PlaySound(Actor* this_, s32 id, s32 arg);
 /* How far down the box is moved for each mFrame: 0, 0, 5, 8, 11. */
 extern "C" f32 lbl_80474F98[];
 #pragma opt_lifetimes off
@@ -187,7 +187,7 @@ extern "C" void fn_803734B4(PswbActor* this_) {
                 p->mPull = 14.0f;
                 if (p->mActivated == 0) {
                     p->mPulledOut = 1;
-                    fn_801F0E34(this_, 0x3004b, 0);
+                    Actor_PlaySound(this_, 0x3004b, 0);
                     p->mActivated = 1;
                     if (fn_8023077C()) {
                         p->mPoseTimer = 50;

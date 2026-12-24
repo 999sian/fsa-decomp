@@ -202,7 +202,7 @@ extern "C" s32 fn_801A46FC(s32, f32*, f32*);
 extern "C" s32 fn_801A4F5C(s32, f32*, f32*);
 extern "C" void fn_80134DE4(void*, s32, s32);
 extern "C" void fn_802378AC(s32, f32*);
-extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern void* lbl_8053AAF8;
 extern s32 lbl_804A0228[];
@@ -320,7 +320,7 @@ extern "C" void fn_8015BC7C(char* this_) {
             fn_802378AC(hit, cen);
         }
         if (*(s32*)(this_ + 0x230) != 1) {
-            fn_801F0E34(this_, 0x30012, 0);
+            Actor_PlaySound(this_, 0x30012, 0);
             *(s32*)(this_ + 0x230) = 1;
         }
     }

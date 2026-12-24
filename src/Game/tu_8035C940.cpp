@@ -49,7 +49,7 @@ extern "C" void UpdateEmitterPosition(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8035C15C(char* p, s32 x);
 extern "C" void fn_8035C1C4(char* p, s32 x, u32 y);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 arg);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 arg);
 extern const f32 lbl_80542968;
 extern const f32 lbl_8054296C;
 extern "C" void* GetActorPool(void);
@@ -297,7 +297,7 @@ extern "C" void fn_8035D1CC(char* p) {
         *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + lbl_8054296C;
         SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, second[*(u32*)(p + 0x90) & 7], 0, 0, 0, 0, 1);
         *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
-        fn_801F0E34(p, 0x400d9, 0);
+        Actor_PlaySound(p, 0x400d9, 0);
         return;
     }
     if (*(s32*)(p + 0x234) >= 0x100) {

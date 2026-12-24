@@ -272,7 +272,7 @@ extern "C" s32 fn_801F2718(void*,u32);
 extern "C" u8 fn_80234F68(s32);
 extern "C" u16 fn_802F9908(void*,u32,u32);
 extern "C" void SpawnParticleEffect(u32,void*,s32,s32,s32,s32,s32,s32,f32);
-extern "C" void fn_801F0E34(void*,u32,u32);
+extern "C" void Actor_PlaySound(void*,u32,u32);
 extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
 extern "C" const char* GetStageTypeName(void*);
 struct Tfl2Virtual {
@@ -394,11 +394,11 @@ y+=lbl_80541488;
 }x+=lbl_80541488;
 }
 }
-*(s32*)(p+0x230)=3;fn_801F0E34(p,0x3001b,0);
+*(s32*)(p+0x230)=3;Actor_PlaySound(p,0x3001b,0);
 }break;
 case 4:case 5:
 if(count==4){
-((Tfl2Virtual*)p)->trigger(255,1);fn_801F0E34(p,0x30009,0);
+((Tfl2Virtual*)p)->trigger(255,1);Actor_PlaySound(p,0x30009,0);
 {
 x=*(f32*)(p+0xc);
 s32 room=*(s32*)(p+4);
@@ -421,7 +421,7 @@ y+=lbl_80541488;
 }x+=lbl_80541488;
 }
 }
-*(f32*)(p+0x24c)=lbl_8054148C;*(s32*)(p+0x230)=6;fn_801F0E34(p,0x3001b,0);
+*(f32*)(p+0x24c)=lbl_8054148C;*(s32*)(p+0x230)=6;Actor_PlaySound(p,0x3001b,0);
 }break;
 }break;
 case 3:
@@ -455,7 +455,7 @@ if(*(s32*)(p+0x23c)==2)*(s32*)(p+0x230)=8;else *(s32*)(p+0x230)=4;
 }break;
 case 4:
 if(*(s32*)(p+0x244)==0 && player<0 && ball<0){
-fn_801F0E34(p,0x3001c,0);*(s32*)(p+0x230)=5;
+Actor_PlaySound(p,0x3001c,0);*(s32*)(p+0x230)=5;
 }else if(*(s32*)(p+0x244)!=0){
 --*(s32*)(p+0x244);
 if(*(s32*)(p+0x244)==0 && *(s32*)(p+0x23c)!=0 && ((Tfl2Virtual*)p)->ready()==1)*(s32*)(p+0x244)=1;
@@ -516,7 +516,7 @@ SpawnParticleEffect(*(u32*)(p+4),&v,131,1,0,0,0,1,lbl_80541444);
 SpawnParticleEffect(*(u32*)(p+4),&v,132,1,0,0,0,1,lbl_80541444);
 if(*name=='r'||*name=='s'||*name=='y')SpawnParticleEffect(*(u32*)(p+4),&v,0x80,1,0,0,0,1,lbl_80541444);
 else SpawnParticleEffect(*(u32*)(p+4),&v,0x81,1,0,0,0,1,lbl_80541444);
-fn_801F0E34(p,0x30001,0);
+Actor_PlaySound(p,0x30001,0);
 }else {
 x=lbl_80541468+*(f32*)(p+0xc);
 s32 room=*(s32*)(p+4);

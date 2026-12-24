@@ -137,7 +137,7 @@ extern "C" void* GetActorPool();
 extern "C" s32 fn_801F8544(void*, u32, u32, const void*, s32);
 extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_801F0D20(Actor*, s32);
-extern "C" void fn_801F0E34(Actor*, u32, s32);
+extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
@@ -224,7 +224,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
                     u32 mode = (s32)((u8*)lbl_8053AAF8)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
                         fn_80134DE4(lbl_8053AAF8, 8, 0);
-                        fn_801F0E34(this_, 0x30080, 0);
+                        Actor_PlaySound(this_, 0x30080, 0);
                     } else fn_803037D4(i, 3);
                     (&this_->mField24C)[i] = 0x18;
                     (&this_->mField25C)[i] = 3;
@@ -235,7 +235,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
                     u32 mode = (s32)((u8*)lbl_8053AAF8)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
                         fn_80134DE4(lbl_8053AAF8, 7, 0);
-                        fn_801F0E34(this_, 0x3007f, 0);
+                        Actor_PlaySound(this_, 0x3007f, 0);
                     } else fn_803037D4(i, 2);
                     (&this_->mField24C)[i] = 0x38;
                     (&this_->mField25C)[i] = 2;
@@ -246,7 +246,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
                     u32 mode = (s32)((u8*)lbl_8053AAF8)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
                         fn_80134DE4(lbl_8053AAF8, 6, 0);
-                        fn_801F0E34(this_, 0x3007e, 0);
+                        Actor_PlaySound(this_, 0x3007e, 0);
                     } else fn_803037D4(i, 1);
                     (&this_->mField24C)[i] = 0x4a;
                     (&this_->mField25C)[i] = 1;

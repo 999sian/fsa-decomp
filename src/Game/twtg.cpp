@@ -88,7 +88,7 @@ extern "C" void fn_80315C80(void) {}
 extern const s32 lbl_80471518[];
 extern const char lbl_80471528[];
 extern const f32 lbl_80541888;
-extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
+extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
 extern "C" void fn_803075AC(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef, s32 flag,
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
@@ -103,7 +103,7 @@ extern "C" void fn_8031662C(char* p) {
         if (fn_80316E34(*(AnimEffectRec**)(p + 0x278)) >= 0) {
             frame = fn_80316E34(*(AnimEffectRec**)(p + 0x278));
             if ((u32)snd != 0xFFFFFFFF) {
-                fn_801F0E34(p, snd, 0);
+                Actor_PlaySound(p, snd, 0);
             }
         } else {
             frame = lbl_80471518[*(s32*)(p + 0x270)];
@@ -368,7 +368,7 @@ extern "C" void fn_80315EE8(char* p) {
             tmp.y = b.min.y - lbl_80541888;
             fn_80230BF4(found, 3);
             fn_80230498(found, &tmp, 0x3e, 0xff, -0x80, -0x80, 1);
-            fn_801F0E34(p, 0x50057, 0);
+            Actor_PlaySound(p, 0x50057, 0);
         } else {
             b.min.x = *(f32*)(p + 0x60);
             b.min.y = *(f32*)(p + 0x64);

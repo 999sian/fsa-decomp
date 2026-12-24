@@ -93,7 +93,7 @@ extern "C" u8 fn_802300EC(s32 idx);
 extern "C" void fn_80230AD4(s32 idx);
 extern "C" void fn_80230498(s32 idx, Vec* pos, s32 frame, s32 a, s32 b, s32 c, s32 d);
 /* Plays a sound effect at an actor. */
-extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 // PESW update (v03): the switch comes out while a player grabs it and slides back when they let go, until it's
 // pulled all the way. Then it stays out, activates (v10), and holds the player in a pose for 30 frames.
 extern "C" void fn_8028A460(PeswActor* this_) {
@@ -167,7 +167,7 @@ extern "C" void fn_8028A460(PeswActor* this_) {
                 if (p->mDepth >= 8.0f) {
                     p->mDepth = 8.0f;
                     p->mPressed = 1;
-                    fn_801F0E34(p, 0x3004b, 0);
+                    Actor_PlaySound(p, 0x3004b, 0);
                     p->v10(0xff, 1);
                     p->mPos.y = p->field_24.y + p->mDepth;
                     p->mVel.x = 0.0f;

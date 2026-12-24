@@ -5,7 +5,7 @@
 extern "C" void fn_801CE0A4(void* this_);
 extern "C" void UpdateEmitterPosition(s32 handle, void* posPtr, s32 a, s32 b, s32 c);
 extern "C" void fn_801CE4BC(void* this_);
-extern "C" void fn_801F0E34(void* target, u32 effectId, s32 flag);
+extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void fn_801EE434(void* handle);
@@ -186,7 +186,7 @@ extern "C" void fn_801DB560(void* this_) {
     fn_801CE4BC(this_);
     if (before == 8) {
         if (*(s32*)(p + 0x280) == 7) {
-            fn_801F0E34(this_, 0x4005b, 0);
+            Actor_PlaySound(this_, 0x4005b, 0);
         }
     }
 }
