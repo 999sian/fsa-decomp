@@ -1011,14 +1011,14 @@ extern "C" void fn_80303870(s32 i) {
     const char* str = GetStageTypeName((char*)fn_802D6A9C());
     if (str[0] != 'c') {
         sprintf(buf28, "bg_%s_sch.szs", str);
-        tu80301_pushText(i, buf28, 0x6000000, 1, 0);
+        tu80301_pushFileV7(i, buf28, 0x6000000, 1, 0);
     } else {
-        tu80301_pushText(i, "bg_c2_sch.szs", 0x6000000, 1, 0);
+        tu80301_pushFileV7(i, "bg_c2_sch.szs", 0x6000000, 1, 0);
     }
     sprintf(buf8, "bg_%s_gb_scl.szs", str);
-    tu80301_pushText(i, buf8, 0x5000001, 1, 0);
+    tu80301_pushFileV7(i, buf8, 0x5000001, 1, 0);
     sprintf(buf28, "gb_ch_obj_tr_sch%s.szs", fn_802D9C1C((char*)fn_802D6A9C()));
-    tu80301_pushText(i, buf28, 0x6017000, 1, 0);
+    tu80301_pushFileV7(i, buf28, 0x6017000, 1, 0);
     lbl_8053ACE4[i] = 1;
 }
 
