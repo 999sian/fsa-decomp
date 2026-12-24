@@ -102,7 +102,7 @@ extern "C" void fn_80139BE8(unsigned char* p) {
 extern "C" void fn_8043D5F0(void*);
 extern "C" void fn_8038D4A8(void);
 extern "C" void fn_8043DC98(void*);
-extern "C" void fn_8044B8EC(void*);
+extern "C" void StaffRoll_Draw(void*);
 extern "C" void fn_8013B438(void*);
 extern "C" void fn_8023F2BC(void);
 extern "C" void fn_801F8658(void*);
@@ -116,7 +116,7 @@ extern "C" void fn_80139C5C(void) {
 extern "C" void fn_80139C84(unsigned char* p) {
     fn_8043DC98(lbl_8053AED0);
     if (*(void**)(p + 0x2c) != 0) {
-        fn_8044B8EC(*(void**)(p + 0x2c));
+        StaffRoll_Draw(*(void**)(p + 0x2c));
     }
 }
 

@@ -54,7 +54,7 @@ extern "C" int StaffRoll_RequestPage(u8* p, u8 param_2)
     return 0;
 }
 
-extern "C" void fn_8044B8EC(u8* p)
+extern "C" void StaffRoll_Draw(u8* p)
 {
     if (p[0x14] != 0 && p[0x16] == 3 && *(void**)(p + 8) != NULL) {
         fn_8013B490(lbl_8053AB10);
