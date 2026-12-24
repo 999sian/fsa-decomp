@@ -1554,7 +1554,8 @@ extern "C" u32 fn_801F2A10(Actor* a, s32 b, u32 p3, u32 p4, u32 p5) {
     return 0;
 }
 
-static inline bool v04Overlap(JGeometry::TBox2<f32> box, const f32* p) {
+static inline bool v04Overlap(const JGeometry::TBox2<f32>& rect, const f32* p) {
+    JGeometry::TBox2<f32> box = rect;
     JGeometry::TBox2<f32> other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
     return box.intersect(other);
 }
