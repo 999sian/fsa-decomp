@@ -413,14 +413,18 @@ static inline bool canPanelTurn(u8* self, s16 angle) {
     }
     return true;
 }
+#pragma opt_lifetimes off
 extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     JGeometry::TVec3f dv1;
     Vec8035A860 cv;
     f32 box[4];
+    Vec8035A860 vB;
+    Vec8035A860 vA;
+    JGeometry::TVec3f dv2;
     f32 v8[2];
     s16 old;
     s32 i;
-    s32 j;
+    bool canTurn;
     f32 d;
     f32 py;
     s8 r;
@@ -481,7 +485,8 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         } else if (h->field_11C == 0) {
             *(Actor**)(self + 0x25c + i * 4) = 0;
         } else if (*(s16*)(self + 0x230) == 0) {
-            if (isActorLanding(h)) {
+            if (!((JGeometry::TVec3f*)&h->field_3C)->isZero() &&
+                *(volatile f32*)&h->field_0C.z + *(volatile f32*)&h->field_3C.z < lbl_80542878) {
                 dv1 = *(JGeometry::TVec3f*)&h->field_0C;
                 dv1 -= *(JGeometry::TVec3f*)(self + 0xc);
                 f32 x0 = *(f32*)(self + 0x60);
@@ -521,8 +526,36 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         lbl_8054286C != *(f32*)(self + 0x240)) {
         fn_801F0D20(self, 3);
     }
-    applyRotationCounter803597EC(self, i);
-    for (j = 0; j < 4; j++) {
+    for (i = 0; i < 4; i++) {
+        if (!fn_8023F264(i)) continue;
+        if ((s8)self[0x246 + i] == 0) continue;
+        if (fn_8022D75C((void*)i)) continue;
+        if (fn_80230188((void*)i)) continue;
+        if (IsPlayerLinked((void*)i)) continue;
+        f32 size;
+        f32 sn = JMath::sincosTable_.sinShort(*(s16*)(self + 0x230));
+        size = __fabsf(sn);
+        f32 push = lbl_8054288C * (sn * size);
+        if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
+            push = push * lbl_80542890;
+        }
+        if (self[0x244] == 0) {
+            if (*(s32*)(self + 0x258) == 1) {
+                vA.x = lbl_8054286C;
+                vA.y = lbl_80542894 * push;
+                vA.z = lbl_8054286C;
+                fn_8023DF68(i, &vA);
+            }
+        } else {
+            if (*(s32*)(self + 0x258) == 1) {
+                vB.x = lbl_8054286C;
+                vB.y = push;
+                vB.z = lbl_8054286C;
+                fn_8023DF68(i, &vB);
+            }
+        }
+    }
+    for (s32 j = 0; j < 4; j++) {
         if ((s8)self[0x24a + j] != 0) {
             for (i = 0; i < 4; i++) {
                 u8 t;
@@ -538,7 +571,32 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     }
     fn_8035AA54(self);
     old = *(s16*)(self + 0x230);
-    if (!canPanelTurn(self, old, i, j)) {
+    if (old != 0x3e00 && old != -0x3e00) {
+        canTurn = true;
+    } else {
+        f32 x0 = *(f32*)(self + 0x60);
+        f32 y0 = *(f32*)(self + 0x64);
+        f32 x1 = *(f32*)(self + 0x68);
+        f32 y1 = *(f32*)(self + 0x6c);
+        for (i = 0; i < 4; i++) {
+            for (s32 j = 0; j < 8; j++) {
+                fn_8022E088((void*)i, j, (Vec8035A860*)&dv2);
+                dv2 -= *(JGeometry::TVec3f*)(self + 0xc);
+                dv2.z = lbl_8054286C;
+                bool inside = false;
+                if (dv2.x >= x0 && dv2.y >= y0 && dv2.x < x1 && dv2.y < y1) {
+                    inside = true;
+                }
+                if (inside) {
+                    canTurn = false;
+                    goto turn;
+                }
+            }
+        }
+        canTurn = true;
+    }
+turn:
+    if (!canTurn) {
         *(s16*)(self + 0x238) = 0;
     }
     *(s16*)(self + 0x230) += *(s16*)(self + 0x238);
@@ -555,7 +613,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(self + 0x238) = 0;
         *(s16*)(self + 0x23a) = 0;
         self[0x245] = 0;
-        fillPanelTiles(self, 0);
+        openPanelTiles(self, 0);
         if (*(s32*)(self + 0x250) == 0) {
             *(s32*)(self + 0x250) = -1;
         }
@@ -588,7 +646,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(self + 0x23c) = 0;
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
     Vec8035A860 cv;
     f32 box[4];
