@@ -84,6 +84,10 @@ static inline s32 findActorAt(s32 area, JGeometry::TVec3f* pos) {
     return fn_801CB434(area, &pos->x, 1);
 }
 
+static inline s32 findActorNear(const Actor* actor, JGeometry::TVec3f* pos) {
+    return findActorAt(actor->field_04, pos);
+}
+
 extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
     bool allSet = true;
 
@@ -96,21 +100,17 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
     if (this_->m2A8 != 0 && (this_->m2A9 & (1 << idx))) {
         JGeometry::TVec3f vel;
         JGeometry::TVec3f v(this_->field_0C);
-        s32 id;
-        s32 area;
-        s32 kind;
         Actor* obj = (Actor*)ActorPool_GetByHandle(GetActorPool(), this_->entries[idx].m00);
         if (obj != 0) {
             v.x = obj->field_0C.x;
             v.y = obj->field_0C.y;
             v.z = obj->field_0C.z;
         }
-        id = fn_801CB434(this_->field_04, (f32*)&v, 1);
-        kind = this_->entries[idx].m08;
+        s32 id = findActorAt(this_->field_04, &v);
+        s32 kind = this_->entries[idx].m08;
         if (kind >= 0 && kind < 4) {
-            area = this_->field_04;
-            if (area == fn_8023DE58(kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
-                Actor* a = (Actor*)ActorPool_GetByHandle(GetActorPool(), id);
+            if (isPlayerInArea(this_->field_04, kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
+                Actor* a = getActor(id);
                 if (a != 0) {
                     JGeometry::TVec2f dir(GetPlayerPosition(kind)[0] - v.x, GetPlayerPosition(kind)[1] - v.y);
                     dir.normalize();
@@ -182,38 +182,40 @@ extern char* lbl_8053AAF8;
 extern const u8 lbl_8053F8C8[4];
 
 extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
-    Layout_80207548* lo = (Layout_80207548*)p;
-    if (lo->entries[idx].m04 != 0) {
+    Layout_80207548* lo = (Layout_80207548*)(p + idx * 0x24);
+    if (lo->entries[0].m04 != 0) {
         return;
     }
-    lo->entries[idx].m04 = 1;
-    lo->entries[idx].m08 = a;
-    f32 x = pos[0];
-    f32 y = pos[1];
-    lo->entries[idx].m0C = b;
-    f32 z = pos[2];
-    lo->entries[idx].m10[0] = x;
-    lo->entries[idx].m10[1] = y;
-    lo->entries[idx].m10[2] = z;
-    lo->entries[idx].m1C = c;
+    f32 z, y, x;
+    lo->entries[0].m04 = 1;
+    lo->entries[0].m08 = a;
+    x = pos[0];
+    y = pos[1];
+    lo->entries[0].m0C = b;
+    z = pos[2];
+    lo->entries[0].m10[0] = x;
+    lo->entries[0].m10[1] = y;
+    lo->entries[0].m10[2] = z;
+    lo->entries[0].m1C = c;
+    Layout_80207548* o = (Layout_80207548*)p;
     bool noneSet;
-    bool flag;
-    s32 i, remaining, n;
+    bool allSet;
+    s32 i, j, remaining, n;
     s32 pool[4];
-    flag = true;
+    allSet = true;
     noneSet = true;
     for (i = 0; i < 4; i++) {
         if (i != idx) {
-            if (lo->entries[i].m04 != 0) {
+            if (o->entries[i].m04 != 0) {
                 noneSet = false;
             } else {
-                flag = false;
+                allSet = false;
             }
         }
     }
     if (noneSet) {
         *(u8*)(p + 0x2aa) = lbl_8053F8C8[fn_80138A30(lbl_8053AAF8) - 1];
-    } else if (flag && *(u8*)(p + 0x2aa) != 0) {
+    } else if (allSet && *(u8*)(p + 0x2aa) != 0) {
         *(u8*)(p + 0x2a8) = n = 1;
         switch (fn_80138A30(lbl_8053AAF8)) {
         case 3:
@@ -231,18 +233,21 @@ extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
         for (i = 0; i < n; i++) {
             s32 v = pool[fn_801CD664(remaining)];
             *(u8*)(p + 0x2a9) |= 1 << v;
-            flag = false;
-            for (int j = 0; j < remaining; j++) {
-                if (!flag) {
-                    if (v == pool[j]) {
-                        flag = true;
+            s32* q = pool;
+            bool found = false;
+            if (remaining > 0) {
+                for (j = 0; j < remaining; j++, q++) {
+                    if (!found) {
+                        if (v == *q) {
+                            found = true;
+                        }
+                    } else {
+                        q[-1] = *q;
                     }
-                } else {
-                    pool[j - 1] = pool[j];
                 }
-            }
-            if (flag) {
-                remaining--;
+                if (found) {
+                    remaining--;
+                }
             }
         }
         ((Obj_80207548*)p)->v40();
