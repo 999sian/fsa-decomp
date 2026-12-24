@@ -1198,7 +1198,7 @@ static inline void DMZLSpawnEffect33B(u8* p) {
 static inline void DMZLBoxCenter(const JGeometry::TBox2<f32>* box, JGeometry::TVec3<f32>& c) {
     f32 y1 = box->f.y;
     f32 x1 = box->f.x;
-    f32 half = 0.5f;
+    f32 half = lbl_8053C58C;
     f32 dx = box->i.x - x1;
     f32 dy = box->i.y - y1;
     dy = half * dy + y1;
