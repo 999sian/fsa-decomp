@@ -247,10 +247,8 @@ J3DAnmTransform::J3DAnmTransform(s16 frameMax, f32* scale, s16* rot, f32* trans)
 	_1E              = 0;
 }
 
-/**
- * @note Address: 0x80067B1C
- * @note Size: 0x360
- */
+// Fills `info` with joint `idx`'s scale, rotation and translation at the current frame (rounded to
+// the nearest frame; each track holds its last value past its end, frame < 0 gives the first values).
 void J3DAnmTransformFull::getTransform(u16 idx, J3DTransformInfo* info) const
 {
 	u16 tableIdx                     = idx * 3;
@@ -272,63 +270,63 @@ void J3DAnmTransformFull::getTransform(u16 idx, J3DTransformInfo* info) const
 		info->mTranslation.z = mTranslationVals[zTable->mTranslationOffset];
 
 	} else {
-		u32 maxFrame = (int)(getFrame() + 0.5f);
+		u32 frame = (int)(getFrame() + 0.5f);
 
 		// X VALUES
-		if (maxFrame >= xTable->mScaleMaxFrame) {
+		if (frame >= xTable->mScaleMaxFrame) {
 			info->mScale.x = mScaleVals[xTable->mScaleMaxFrame - 1 + xTable->mScaleOffset];
 		} else {
-			info->mScale.x = mScaleVals[xTable->mScaleOffset + maxFrame];
+			info->mScale.x = mScaleVals[xTable->mScaleOffset + frame];
 		}
 
-		if (maxFrame >= xTable->mRotationMaxFrame) {
+		if (frame >= xTable->mRotationMaxFrame) {
 			info->mRotation.x = mRotationVals[xTable->mRotationMaxFrame - 1 + xTable->mRotationOffset];
 		} else {
-			info->mRotation.x = mRotationVals[xTable->mRotationOffset + maxFrame];
+			info->mRotation.x = mRotationVals[xTable->mRotationOffset + frame];
 		}
 
-		if (maxFrame >= xTable->mTranslationMaxFrame) {
+		if (frame >= xTable->mTranslationMaxFrame) {
 			info->mTranslation.x = mTranslationVals[xTable->mTranslationMaxFrame - 1 + xTable->mTranslationOffset];
 		} else {
-			info->mTranslation.x = mTranslationVals[xTable->mTranslationOffset + maxFrame];
+			info->mTranslation.x = mTranslationVals[xTable->mTranslationOffset + frame];
 		}
 
 		// Y VALUES
-		if (maxFrame >= yTable->mScaleMaxFrame) {
+		if (frame >= yTable->mScaleMaxFrame) {
 			info->mScale.y = mScaleVals[yTable->mScaleMaxFrame - 1 + yTable->mScaleOffset];
 		} else {
-			info->mScale.y = mScaleVals[yTable->mScaleOffset + maxFrame];
+			info->mScale.y = mScaleVals[yTable->mScaleOffset + frame];
 		}
 
-		if (maxFrame >= yTable->mRotationMaxFrame) {
+		if (frame >= yTable->mRotationMaxFrame) {
 			info->mRotation.y = mRotationVals[yTable->mRotationMaxFrame - 1 + yTable->mRotationOffset];
 		} else {
-			info->mRotation.y = mRotationVals[yTable->mRotationOffset + maxFrame];
+			info->mRotation.y = mRotationVals[yTable->mRotationOffset + frame];
 		}
 
-		if (maxFrame >= yTable->mTranslationMaxFrame) {
+		if (frame >= yTable->mTranslationMaxFrame) {
 			info->mTranslation.y = mTranslationVals[yTable->mTranslationMaxFrame - 1 + yTable->mTranslationOffset];
 		} else {
-			info->mTranslation.y = mTranslationVals[yTable->mTranslationOffset + maxFrame];
+			info->mTranslation.y = mTranslationVals[yTable->mTranslationOffset + frame];
 		}
 
 		// Z VALUES
-		if (maxFrame >= zTable->mScaleMaxFrame) {
+		if (frame >= zTable->mScaleMaxFrame) {
 			info->mScale.z = mScaleVals[zTable->mScaleMaxFrame - 1 + zTable->mScaleOffset];
 		} else {
-			info->mScale.z = mScaleVals[zTable->mScaleOffset + maxFrame];
+			info->mScale.z = mScaleVals[zTable->mScaleOffset + frame];
 		}
 
-		if (maxFrame >= zTable->mRotationMaxFrame) {
+		if (frame >= zTable->mRotationMaxFrame) {
 			info->mRotation.z = mRotationVals[zTable->mRotationMaxFrame - 1 + zTable->mRotationOffset];
 		} else {
-			info->mRotation.z = mRotationVals[zTable->mRotationOffset + maxFrame];
+			info->mRotation.z = mRotationVals[zTable->mRotationOffset + frame];
 		}
 
-		if (maxFrame >= zTable->mTranslationMaxFrame) {
+		if (frame >= zTable->mTranslationMaxFrame) {
 			info->mTranslation.z = mTranslationVals[zTable->mTranslationMaxFrame - 1 + zTable->mTranslationOffset];
 		} else {
-			info->mTranslation.z = mTranslationVals[zTable->mTranslationOffset + maxFrame];
+			info->mTranslation.z = mTranslationVals[zTable->mTranslationOffset + frame];
 		}
 	}
 }
