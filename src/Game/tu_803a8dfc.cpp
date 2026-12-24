@@ -29,6 +29,27 @@ static const u64 sIntroOkTags[4][2] = {
     { 'P4ok01', 'P4ok02' },
 };
 
+// Animations of the result menu's players (this TU's .data, 0x804AF888): the frame shown at each
+// step and the time the step ends, -1 for the last one.
+static s32 sWinnerFrames[17] = { // lbl_804AF888
+    -1, 2, 1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+};
+static s32 sWinnerTimes[17] = {  // lbl_804AF8CC
+    22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 56, 58, -1,
+};
+static s32 sPlayerFrames[14] = { // lbl_804AF910
+    0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 4, 6,
+};
+static s32 sPlayerTimes[14] = {  // lbl_804AF948
+    6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 76, -1,
+};
+static const char* sPlayerTextures[4] = { // lbl_804AF980
+    "P1.bti", "P2.bti", "P3.bti", "P4.bti",
+};
+static const char* sRankTextures[4] = {   // 0x804AF990
+    "kk_1st_01.bti", "kk_2nd_01.bti", "kk_3rd_01.bti", "kk_4th_01.bti",
+};
+
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 extern "C" void fn_8013B414(void* a, f32* b, s32 c);
 extern const char lbl_805433C0;
@@ -2873,18 +2894,18 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
             p->m4c1 = 3;
         }
     } else {
+        f32 x;
         if (t >= start1) {
-            f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
+            x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, (p->y41c - 200.0f) + (200.0f + (f32)c) * (1.0f - (f32)((t - start1) * (t - start1)) / (f32)(a * a)));
             f32 fade = 1.0f - (f32)(p->timer - start1) / (f32)a;
             IntroApplyAlpha(p, sIntroTitleTags, p->alphaTitle, 13, fade);
         } else if (t >= start1b) {
-            f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
+            x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c + (f32)c * ((f32)((t - start1b) * (t - start1b)) / (f32)(b * b)));
         }
         if (p->timer <= end2) {
             if (p->timer >= start2) {
-                f32 x;
                 f32 fade;
                 s32 dt = p->timer - start2;
                 f32 off = (40.0f + (f32)g) * (1.0f - (f32)(dt * dt) / (f32)(e * e));
@@ -2898,7 +2919,9 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
                 s32 dt = p->timer - start2b;
                 f32 off = (f32)g * ((f32)(dt * dt) / (f32)(f * f));
                 for (s32 i = 0; i < p->count; i++) {
-                    IntroSlideOut(p, sIntroPanelTags[i], off);
+                    f32 bx = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    x = bx;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
                 }
             }
         }
