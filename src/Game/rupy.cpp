@@ -790,7 +790,7 @@ extern "C" void fn_8032BB90(void* this_) {
 
 extern "C" void fn_802F86CC(void* a, void* pos, void* obj, s32 id, DrawRec* rec, f32 sx, f32 sy);
 extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern "C" void fn_801F06F0(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" s32 fn_8023CB24(s32 i);
 extern "C" s8 fn_8023CA88(s32 i);
 extern const f32 lbl_80541DC4;
@@ -897,7 +897,7 @@ extern "C" void fn_8032BFB0(char* p) {
     }
     save = *(JGeometry::TVec3<f32>*)(p + 0xc);
     *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x290);
-    fn_801F06F0(p, name, *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268)], &rec, mode, lbl_80541D90, lbl_80541D90);
+    Actor_DrawSprite(p, name, *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268)], &rec, mode, lbl_80541D90, lbl_80541D90);
     id = *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268)];
     if (*(s32*)(p + 0x268) >= 8) {
         id = *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268) - 4];

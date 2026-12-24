@@ -26,7 +26,7 @@ extern "C" void fn_80158B5C(void* obj, s32 room, f32 size, void* pos, GXColor co
 extern const f32 lbl_8053CF28;
 extern const f32 lbl_8053CF2C;
 extern "C" void fn_801EFD34(Actor* this_, s32 id, void* idx, s32 n, f32 a, f32 b, f32 c);
-extern "C" void fn_801F06F0(Actor* this_, void* res, s32 id, void* idx, s32 n, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(Actor* this_, void* res, s32 id, void* idx, s32 n, f32 a, f32 b);
 extern "C" void* lbl_8053AB10;
 extern "C" void* lbl_8053AAF8;
 extern "C" s32 lbl_8049F318[];
@@ -136,7 +136,7 @@ extern "C" void fn_80142684(Actor* this_) {
             rec.w18 = mtx;
             fn_801EFD34(this_, (*(PoohResMgr**)((u8*)lbl_8053AAF8+0xa4))->getResource(0x54494d47, lbl_8049F318[idx]), &rec, 7, 0.0f, -8.0f, 0.0f);
         } else {
-            fn_801F06F0(this_, lbl_80465B50, *(s32*)((u8*)this_ + 0x25c) + 0x84, &rec, 7, 1.0f, 1.0f);
+            Actor_DrawSprite(this_, lbl_80465B50, *(s32*)((u8*)this_ + 0x25c) + 0x84, &rec, 7, 1.0f, 1.0f);
         }
     }
 }

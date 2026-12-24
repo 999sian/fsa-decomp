@@ -267,7 +267,7 @@ extern u8* lbl_8053AAF8;
 extern "C" u8 fn_8023CB24(s32);
 extern "C" u8 fn_8023CA88(s32);
 extern "C" void fn_801EFD34(void* this_, void* res, void* rec, s32 a, f32 x, f32 y, f32 z);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, void* rec, s32 a, f32 sx, f32 sy);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, void* rec, s32 a, f32 sx, f32 sy);
 extern "C" void fn_80355610(char* this_) {
           char* tbl = (char*)mrtaSlideStep;
     DrawRec rec;
@@ -310,7 +310,7 @@ extern "C" void fn_80355610(char* this_) {
         *(JGeometry::TVec3f*)(this_ + 0xc) = saved;
         break;
     case 1:
-        fn_801F06F0(this_, tbl + 0xc8, 0x445, &rec, 3, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, tbl + 0xc8, 0x445, &rec, 3, 1.0f, 1.0f);
         break;
     }
 }
@@ -428,7 +428,7 @@ extern "C" void fn_803558A4(u8* p) {
         }
         if(*(s32*)(p+0x2d0)==-1) break;
         accepted=0;
-        if(((s32*)p + *(s32*)(p+0x2d0))[0x244/4]>=4) {
+        if(mrtaSideCount(p+*(s32*)(p+0x2d0)*4)>=4) {
             player=p;
             for(filterIndex=0;filterIndex<4;filterIndex++,player+=4) {
                 if(*(s32*)(player+0x234)==*(s32*)(p+0x2d0) && !fn_8023E8F0(filterIndex)) {
@@ -437,7 +437,7 @@ extern "C" void fn_803558A4(u8* p) {
                 }
             }
         }
-        if(((s32*)p + *(s32*)(p+0x2d0))[0x244/4]>=4) {
+        if(mrtaSideCount(p+*(s32*)(p+0x2d0)*4)>=4) {
             record=p;
             player=p;
             order=p;

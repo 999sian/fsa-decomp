@@ -20,7 +20,7 @@ extern "C" char lbl_80465D48[];
 extern "C" bool fn_80236B50(s32 idx);
 extern "C" s32 fn_8023CB24(s32 v);
 extern "C" s32 fn_8023CA88(s32 v);
-extern "C" void fn_801F06F0(u8* this_, void* p, s32 idx, DrawRec* rec, s32 mode, f32 x, f32 y);
+extern "C" void Actor_DrawSprite(u8* this_, void* p, s32 idx, DrawRec* rec, s32 mode, f32 x, f32 y);
 extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
@@ -236,7 +236,7 @@ extern "C" void fn_8014AFB4(u8* bomb) {
             }
         }
         if (state != 5) {
-            fn_801F06F0(bomb, lbl_80465D48, spriteFrame, &draw, shadowMode, 1.0f, 1.0f);
+            Actor_DrawSprite(bomb, lbl_80465D48, spriteFrame, &draw, shadowMode, 1.0f, 1.0f);
         }
     }
     s32 displayKind = 0;

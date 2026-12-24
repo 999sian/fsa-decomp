@@ -342,12 +342,12 @@ struct BeryTables {
 extern const BeryTables lbl_80475600;
 extern const char lbl_80475658[];
 extern const f32 lbl_80543100;
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, BeryDrawParam* prm, s32 mode, f32 sx, f32 sy);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, BeryDrawParam* prm, s32 mode, f32 sx, f32 sy);
 extern "C" void fn_803075AC(void* a, s32 room, void* pos, s32 id, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10);
 
 extern "C" void fn_8038E0A0(BeryFull* this_) {
     if (this_->m248 != 1 && (this_->m240 & 2) && this_->mParam != 3) {
-        fn_801F06F0(this_, lbl_80475658, this_->m244 + 0x61, NULL, 7, lbl_80543100, lbl_80543100);
+        Actor_DrawSprite(this_, lbl_80475658, this_->m244 + 0x61, NULL, 7, lbl_80543100, lbl_80543100);
         fn_803075AC(this_->m198, this_->mRoom, &this_->mPos, this_->m244 + 0x61, 0, 2, -1, 0, 0, 0);
     }
     s32 state = this_->mState;
@@ -368,7 +368,7 @@ extern "C" void fn_8038E0A0(BeryFull* this_) {
             prm.m4D = 1;
             prm.m4C = 1;
         }
-        fn_801F06F0(this_, lbl_80475658, id, &prm, mode, lbl_80543100, lbl_80543100);
+        Actor_DrawSprite(this_, lbl_80475658, id, &prm, mode, lbl_80543100, lbl_80543100);
         fn_803075AC(this_->m198, this_->mRoom, &this_->mPos, id, 0, 2, -1, 1, 0, 0);
         this_->mPos = pos;
     }

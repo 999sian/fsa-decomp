@@ -27,13 +27,13 @@ extern "C" u8 fn_801B27DC(void* this_, u32 room, void* pos) {
     return 0;
 }
 #pragma opt_propagation reset
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 idx, s32 a, s32 b, f32 x, f32 y);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 idx, s32 a, s32 b, f32 x, f32 y);
 extern const char lbl_804690E0[];
 
 extern "C" void fn_801B2998(u8* this_) {
     s32 f = *(s32*)(this_ + 0x308);
     if (f == 0 || (f & 2)) {
-        fn_801F06F0(this_, lbl_804690E0, *(s32*)(this_ + 0x320) + 0x9B, 0, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, lbl_804690E0, *(s32*)(this_ + 0x320) + 0x9B, 0, 7, 1.0f, 1.0f);
     }
 }
 

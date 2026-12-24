@@ -3,7 +3,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
-extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" u8 fn_802ED7F0(char* p, f32 v);
 extern "C" u8* GetActorPool(void);
 extern "C" u8 lbl_804714C0[];
@@ -52,7 +52,7 @@ extern "C" void fn_803126C8(Actor* p) {
         rec.b1d = 1;
         rec.b20 = 0;
         rec.b2d = 1;
-        fn_801F06F0(p, lbl_804714C0, *(s32*)((u8*)p + 0x234) + 0x27b, &rec, -1, lbl_805417F0, lbl_805417F0);
+        Actor_DrawSprite(p, lbl_804714C0, *(s32*)((u8*)p + 0x234) + 0x27b, &rec, -1, lbl_805417F0, lbl_805417F0);
     } else if (t >= 0xd && *((u8*)p + 0x27c) == 1) {
         if ((t >= 0xe && t < 0x10) || (t == 0x10 && *(s32*)((u8*)p + 0x238) > 0x3c)) {
             *(f32*)((u8*)p + 0x14) += *(f32*)((u8*)p + 0x44);
@@ -78,7 +78,7 @@ extern "C" void fn_803126C8(Actor* p) {
             rec.b1c = 1;
             p5 = -1;
         }
-        fn_801F06F0(p, lbl_804714C0, *(s32*)((u8*)p + 0x234) + 0x27f, &rec, p5, lbl_805417F0, lbl_805417F0);
+        Actor_DrawSprite(p, lbl_804714C0, *(s32*)((u8*)p + 0x234) + 0x27f, &rec, p5, lbl_805417F0, lbl_805417F0);
     }
 }
 #pragma opt_propagation reset

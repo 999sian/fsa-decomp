@@ -22,7 +22,7 @@
 
 #include "types.h"
 
-// 0x3C-byte draw record passed to Actor draw fn_801F06F0 (same layout as
+// 0x3C-byte draw record passed to Actor draw Actor_DrawSprite (same layout as
 //  "Rec" in src/Game/Actor.cpp). The ctor is inlined at every use.
 struct DrawRec {
     DrawRec() {

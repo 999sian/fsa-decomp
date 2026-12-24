@@ -332,7 +332,7 @@ extern const char lbl_8046A564[];
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AB10;
 extern "C" void fn_802F86CC(void* map, void* pos, void* res, f32 a, f32 b, s32 id, ArijDrawParam* prm);
-extern "C" void fn_801F06F0(void* this_, const char* table, s32 id, ArijDrawParam* prm, f32 f1, f32 f2, s32 mode);
+extern "C" void Actor_DrawSprite(void* this_, const char* table, s32 id, ArijDrawParam* prm, f32 f1, f32 f2, s32 mode);
 
 extern "C" void fn_80213098(char* p) {
     if (((JGeometry::TVec3<f32>*)(p + 0x54))->isZero() == false) {
@@ -375,7 +375,7 @@ extern "C" void fn_80213098(char* p) {
                 if (AF32(0x14) > lbl_8053FB54) {
                     mode = 7;
                 }
-                fn_801F06F0(p, lbl_8046A564, id, &prm, lbl_8053FB48, lbl_8053FB48, mode);
+                Actor_DrawSprite(p, lbl_8046A564, id, &prm, lbl_8053FB48, lbl_8053FB48, mode);
             }
             break;
         }

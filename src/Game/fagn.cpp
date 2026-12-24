@@ -30,11 +30,11 @@ extern "C" void fn_801F5790(void* this_);
 // vtable-slot-0x18 override doing the identical "repel from RUSA
 // zones, then chain to the generic slot-0x18 default" pattern.
 
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
 
 // FAGN draw (vtable slot 6)
 extern "C" void fn_801840A0(char* this_) {
-    fn_801F06F0(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x24c) + 0x145, 1.0f, 1.0f, 0, 7);
+    Actor_DrawSprite(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x24c) + 0x145, 1.0f, 1.0f, 0, 7);
 }
 
 struct FagnRandom {

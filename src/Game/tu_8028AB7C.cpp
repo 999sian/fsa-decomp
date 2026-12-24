@@ -37,7 +37,7 @@ static inline s32 platformRoom(s32 param) {
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 Game_CountActivePlayers(void* game);
 #include "Game/ItemBase.h"
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* = 0, s32 = -1, f32 = 1.0f, f32 = 1.0f);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* = 0, s32 = -1, f32 = 1.0f, f32 = 1.0f);
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" f32 lbl_805404C4;
@@ -82,7 +82,7 @@ extern "C" void fn_8028AB7C(u8* this_) {
     f32 zero = 0.0f;
     platformRotMtx(m, zero, angle, zero, scale);
     rec.w18 = m;
-    fn_801F06F0(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x25c) + 0x129, &rec, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x25c) + 0x129, &rec, -1, 1.0f, 1.0f);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset

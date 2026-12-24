@@ -420,7 +420,7 @@ struct RyyaDrawParam {
     s32 m64;
     s32 m68;
 };
-extern "C" void fn_801F06F0(void* this_, const char* table, s32 id, RyyaDrawParam* prm, f32 f1, f32 f2, s32 mode);
+extern "C" void Actor_DrawSprite(void* this_, const char* table, s32 id, RyyaDrawParam* prm, f32 f1, f32 f2, s32 mode);
 extern const char lbl_80468500[];
 extern const f32 lbl_8053E628;
 extern const f32 lbl_8053E62C;
@@ -453,7 +453,7 @@ extern "C" void fn_801A6690(char* p) {
         RyyaDrawParam prm;
         prm.reset();
         if (*(s32*)(p + 0x250) != 1) {
-            fn_801F06F0(p, lbl_80468500, *(s32*)(p + 0x254) + 0x303, &prm, lbl_8053E628, lbl_8053E628, -1);
+            Actor_DrawSprite(p, lbl_80468500, *(s32*)(p + 0x254) + 0x303, &prm, lbl_8053E628, lbl_8053E628, -1);
         }
         if (*(s32*)(p + 0x258) >= 0) {
             lbl_8053AF20->m10 = *(s32*)(p + 0x25c);

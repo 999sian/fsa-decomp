@@ -26,7 +26,7 @@ struct Vec3_FSA {
     f32 z;
 };
 
-extern "C" void fn_801F06F0(void* this_, void* p, s32 id, u8* ids, s32 flag, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, void* p, s32 id, u8* ids, s32 flag, f32 a, f32 b);
 extern "C" void fn_803075AC(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 static const s32 lbl_80471438[5] = {1, 100, 150, 300, 1000};
 static const s32 lbl_8047144C[5] = {1, 0x11, 0x15, 0x1d, 0x45a};
@@ -89,10 +89,10 @@ extern "C" void fn_80310FC8(u8* this_) {
         if (*(s32*)(this_ + 0x238) == 4) {
             PSMTXScale(mtx, lbl_80541798, lbl_80541798, lbl_80541798);
             rec.w18 = mtx;
-            fn_801F06F0(this_, (void*)lbl_80471460, 0x45a, rec.ids, -1, lbl_8054179C, lbl_8054179C);
+            Actor_DrawSprite(this_, (void*)lbl_80471460, 0x45a, rec.ids, -1, lbl_8054179C, lbl_8054179C);
             fn_803075AC(*(void**)(this_ + 0x198), *(void**)(this_ + 4), this_ + 0xc, 0x11, 1, 2, -1, 1, 0, 0);
         } else {
-            fn_801F06F0(this_, (void*)lbl_80471474, lbl_8047144C[*(s32*)(this_ + 0x238)], rec.ids, -1, lbl_8054179C, lbl_8054179C);
+            Actor_DrawSprite(this_, (void*)lbl_80471474, lbl_8047144C[*(s32*)(this_ + 0x238)], rec.ids, -1, lbl_8054179C, lbl_8054179C);
             fn_803075AC(*(void**)(this_ + 0x198), *(void**)(this_ + 4), this_ + 0xc, lbl_8047144C[*(s32*)(this_ + 0x238)], 0, 2, -1, 1, 0, 0);
         }
         JGeometry::setTVec3f((f32*)&saved, (f32*)(this_ + 0xc));

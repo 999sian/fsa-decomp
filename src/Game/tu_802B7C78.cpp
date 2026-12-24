@@ -268,7 +268,7 @@ extern "C" void fn_802B8420(char* this_) {
 
 extern "C" char lbl_8046CB70[];
 extern "C" s32 lbl_8046CB60[];
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, void* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, void* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_802B848C(char* this_) {
     if (*(s32*)(this_ + 0x230) != 0) {
         u8 rec[0x3c];
@@ -309,7 +309,7 @@ extern "C" void fn_802B848C(char* this_) {
         rec[0x1d] = 1;
         rec[0x13] = *(s32*)(this_ + 0x270);
         *(s32*)(rec + 0x30) = 8;
-        fn_801F06F0(this_, lbl_8046CB70, lbl_8046CB60[*(s32*)(this_ + 0x24c)] + 0x466, rec, 7, lbl_80540ACC, lbl_80540ACC);
+        Actor_DrawSprite(this_, lbl_8046CB70, lbl_8046CB60[*(s32*)(this_ + 0x24c)] + 0x466, rec, 7, lbl_80540ACC, lbl_80540ACC);
     }
 }
 

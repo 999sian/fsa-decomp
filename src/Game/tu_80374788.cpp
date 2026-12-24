@@ -20,7 +20,7 @@ extern "C" Actor* fn_80374788(Actor* p, s16 n) {
 
 extern "C" char lbl_80475120[];
 extern "C" const f32 lbl_80542ED8;
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, void* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, void* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_80307AC8(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c);
 #pragma push
 #pragma optimization_level 3
@@ -30,7 +30,7 @@ extern "C" void fn_803747E8(Actor* this_) {
     if (*(s32*)((char*)this_ + 0x240) != 0) {
         rec.b1d = idx - 1;
         idx = *(s32*)((char*)this_ + 0x240) + 3;
-        fn_801F06F0(this_, lbl_80475120, idx + 0x45, &rec, 0, lbl_80542ED8, lbl_80542ED8);
+        Actor_DrawSprite(this_, lbl_80475120, idx + 0x45, &rec, 0, lbl_80542ED8, lbl_80542ED8);
     }
     fn_80307AC8(*(void**)((char*)this_ + 0x198), this_->field_04, (char*)this_ + 0xc, idx + 0x45, 0, 0, -1);
 }

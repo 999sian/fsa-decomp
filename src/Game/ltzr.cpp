@@ -38,7 +38,7 @@ extern const f32 lbl_80542278;
 extern char lbl_80471EB0[];
 extern "C" void fn_801BA670(void);
 extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" u8 fn_80233E40(s32);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" void fn_8023DFF4(s32, f32*);
@@ -114,7 +114,7 @@ extern "C" void fn_8033FA00(char* p) {
     scale[2] = *(f32*)(p + 0x2b4);
     fn_8033FC4C(m, scale, rot, trans);
     rec.w18 = m;
-    fn_801F06F0(p, lbl_80471EB0, 0x173, &rec, -1, lbl_8054227C, lbl_8054227C);
+    Actor_DrawSprite(p, lbl_80471EB0, 0x173, &rec, -1, lbl_8054227C, lbl_8054227C);
 }
 
 extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans) {

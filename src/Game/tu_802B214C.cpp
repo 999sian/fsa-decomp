@@ -231,7 +231,7 @@ extern "C" char lbl_8046CA80[];
 extern "C" const f32 lbl_805409D8;
 extern "C" f32 lbl_805409E8;
 extern "C" u8* lbl_8053AB10;
-extern "C" void fn_801F06F0(Actor* a, const char* tbl, s32 id, void* rec, s32 p5, f32 f1, f32 f2);
+extern "C" void Actor_DrawSprite(Actor* a, const char* tbl, s32 id, void* rec, s32 p5, f32 f1, f32 f2);
 extern "C" void fn_80158B5C(void* mgr, u32 id, void* pos, Color4 col, f32 radius);
 extern "C" void fn_803075AC(u32 callerID, u32 ownerID, void* pos, s32 effectRef, s32 flag, s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 extern "C" void fn_802B2728(Actor* param_1)
@@ -240,7 +240,7 @@ extern "C" void fn_802B2728(Actor* param_1)
         DrawRec rec;
         DrawRec* recp = &rec;
         rec.b1d = 0;
-        fn_801F06F0(param_1, lbl_8046CA80, *(s32*)((u8*)param_1 + 0x258) + 0x78, NULL, 1, lbl_805409D8, lbl_805409D8);
+        Actor_DrawSprite(param_1, lbl_8046CA80, *(s32*)((u8*)param_1 + 0x258) + 0x78, NULL, 1, lbl_805409D8, lbl_805409D8);
         u32 room = param_1->field_04;
         Color4 c(0, 0, 0, 0x80);
         fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), room, &param_1->field_0C, c, lbl_805409E8);

@@ -391,7 +391,7 @@ extern "C" void fn_8035C1C4(u8 *param_1, s32 param_2, u32 param_3) {
   fn_8035C15C(param_1, param_2);
 }
 
-extern "C" void fn_801F06F0(void* mgr, u32* tbl, s32 id, void* buf, s32 n, f32 x, f32 y);
+extern "C" void Actor_DrawSprite(void* mgr, u32* tbl, s32 id, void* buf, s32 n, f32 x, f32 y);
 extern u32 lbl_80472700[];
 extern "C" void fn_8035C230(u8* p) {
     if (*(s32*)(p + 0x238) != 0) {
@@ -399,7 +399,7 @@ extern "C" void fn_8035C230(u8* p) {
         *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + lbl_805428EC;
         DrawRec rec;
         rec.b1d = -1;
-        fn_801F06F0(p, lbl_80472700, 0x179, &rec, -1, lbl_805428EC, lbl_805428EC);
+        Actor_DrawSprite(p, lbl_80472700, 0x179, &rec, -1, lbl_805428EC, lbl_805428EC);
         *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
     }
 }

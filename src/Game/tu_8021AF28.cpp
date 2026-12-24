@@ -25,7 +25,7 @@ static inline s32 getDrawLayer(void* obj, s32 layer) {
 }
 extern "C" void fn_8021B1AC(void* this_);
 extern "C" void fn_8021AFB8(const Tu8021AF28Actor* this_);
-extern "C" void fn_801F06F0(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
+extern "C" void Actor_DrawSprite(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
 extern "C" void Actor_DrawShadow(void* obj, void* pos, void* rec, u32 mask, void* tbl, u32 c, u32 d);
 extern u8 lbl_8046A660[];
 extern "C" void fn_8021AF28(void* this_) {
@@ -69,7 +69,7 @@ extern "C" void fn_8021AFB8(const Tu8021AF28Actor* this_) {
         m[2][2] = 1.0f;
         rec.w18 = m;
     }
-    fn_801F06F0((void*)this_, lbl_8046A660, this_->frame + 0x25c, &rec, 1.0f, 1.0f, -1);
+    Actor_DrawSprite((void*)this_, lbl_8046A660, this_->frame + 0x25c, &rec, 1.0f, 1.0f, -1);
     ((u8*)&rec)[0x13] = 200;
     rec.b1d = 0;
     u32 id = this_->frame + 0x25c;
@@ -88,7 +88,7 @@ extern "C" void fn_8021B1AC(void* actor) { // Draw the two enemy sprite layers a
     f32 rotation[3][4];
     draw.b1f = 0;
     draw.mSubLayer = getDrawLayer(actor, 0);
-    fn_801F06F0(actor, lbl_8046A660, 0x279, &draw, 1.0f, 1.0f, -1);
+    Actor_DrawSprite(actor, lbl_8046A660, 0x279, &draw, 1.0f, 1.0f, -1);
     ((u8*)&draw)[0x13] = 200;
     draw.mSubLayer = 0;
     if (*(u32*)(enemy + 0x138) == 0) {
@@ -114,7 +114,7 @@ extern "C" void fn_8021B1AC(void* actor) { // Draw the two enemy sprite layers a
     rotation[0][1] = 0.0f;
     draw.mMatrix = rotation;
     *(f32*)(enemy + 0x10) += -21.0f;
-    fn_801F06F0(actor, lbl_8046A660, 0x27a, &draw, 1.0f, 1.0f, -1);
+    Actor_DrawSprite(actor, lbl_8046A660, 0x27a, &draw, 1.0f, 1.0f, -1);
     *(f32*)(enemy + 0x10) -= -21.0f;
     ((u8*)&draw)[0x13] = 200;
     draw.mSubLayer = 0;

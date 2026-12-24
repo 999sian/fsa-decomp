@@ -54,7 +54,7 @@ extern const char lbl_804660B8[];
 extern const char lbl_804660CC[];
 extern s32 lbl_804A01A0[];
 extern "C" u8 fn_8023188C(void* p);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 sign, s32 two, s32 minus1, s32 p7, s32 u, s32 zero);
 extern "C" void fn_802F86CC(void* obj, Vec3f* pos, void* p3, s32 id, f32 a, f32 b, DrawRec* rec);
 extern "C" void* GetActorPool(void);
@@ -174,10 +174,10 @@ extern "C" void fn_80159C28(char* this_) {
         s32 id = *(s32*)(this_ + 0x234);
         if (id != 0x2f) {
             if (id <= 7) {
-                fn_801F06F0(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + lbl_804A01A0[id], &rec, -1, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + lbl_804A01A0[id], &rec, -1, 1.0f, 1.0f);
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x244) + lbl_804A01A0[*(s32*)(this_ + 0x234)], flag != 0, 2, -1, 1, 0, 0);
             } else if (id <= 0xb) {
-                fn_801F06F0(this_, lbl_804660CC, *(s32*)(this_ + 0x244) + lbl_804A01A0[id], &rec, -1, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660CC, *(s32*)(this_ + 0x244) + lbl_804A01A0[id], &rec, -1, 1.0f, 1.0f);
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x244) + lbl_804A01A0[*(s32*)(this_ + 0x234) - 4], flag != 0, 2, -1, 1, 0, 0);
             } else if (id >= 0x10 && id <= 0x19) {
                 s32 n = id + 0x1d;
@@ -188,26 +188,26 @@ extern "C" void fn_80159C28(char* this_) {
                 }
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x234) + 0x1d, 0, 2, -1, 1, 0, 0);
             } else if (id == 0x20) {
-                fn_801F06F0(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + 0x90, &rec, -1, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + 0x90, &rec, -1, 1.0f, 1.0f);
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x244) + 0x90, 0, 2, -1, 1, 0, 0);
             } else if (id == 0x21) {
-                fn_801F06F0(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + 0x2af, &rec, -1, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + 0x2af, &rec, -1, 1.0f, 1.0f);
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x244) + 0x2af, 0, 2, -1, 1, 0, 0);
             } else if (id == 0x22) {
-                fn_801F06F0(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + 0x8c, &rec, 7, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + 0x8c, &rec, 7, 1.0f, 1.0f);
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x244) + 0x8c, 0, 2, -1, 0, 0, 0);
             } else if (id == 0x23) {
                 rec.b2d = 1;
-                fn_801F06F0(this_, lbl_804660B8, 0x2aa, &rec, 7, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660B8, 0x2aa, &rec, 7, 1.0f, 1.0f);
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0x2aa, 0, 2, -1, 0, 0, 0);
             } else if (id == 0x24) {
-                fn_801F06F0(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + 0x2c7, &rec, -1, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660B8, *(s32*)(this_ + 0x244) + 0x2c7, &rec, -1, 1.0f, 1.0f);
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x244) + 0x2c7, 0, 2, -1, 1, 0, 0);
             } else if (id == 0x25) {
-                fn_801F06F0(this_, lbl_804660B8, 0x98, &rec, -1, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660B8, 0x98, &rec, -1, 1.0f, 1.0f);
                 fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0x98, 0, 2, -1, 1, 0, 0);
             } else if (id >= 0x2a && id <= 0x2d) {
-                fn_801F06F0(this_, lbl_804660CC, id + 0x255, &rec, -1, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_804660CC, id + 0x255, &rec, -1, 1.0f, 1.0f);
             } else if (id != 0x2e) {
                 if (id < 0x40) {
                     s32 n = id + 0x11;

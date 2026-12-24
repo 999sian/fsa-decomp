@@ -36,7 +36,7 @@ extern "C" void fn_80458508(void* obj, s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
-extern "C" void fn_801F06F0(void*, const char*, s32, f32, f32, s32, s32);
+extern "C" void Actor_DrawSprite(void*, const char*, s32, f32, f32, s32, s32);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
 extern "C" f32 lbl_8054254C;
@@ -201,7 +201,7 @@ extern "C" void fn_8034AFE8(u8* p) {
         id = sNwokFrames1[*(s32*)(p + 0x23c)][*(s32*)(p + 0x238)] + 0x2e6;
         break;
     }
-    fn_801F06F0(p, str, id, lbl_80542518, lbl_80542518, 0, 0);
+    Actor_DrawSprite(p, str, id, lbl_80542518, lbl_80542518, 0, 0);
 }
 #pragma opt_propagation reset
 #include "JSystem/JMath/JMath.h"

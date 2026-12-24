@@ -5,7 +5,7 @@
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
 extern void* lbl_804A0868[];
 
 struct PopoGame { u8 pad[0xb4]; JMARandFast rnd; };
@@ -48,7 +48,7 @@ extern "C" void* fn_80172170(PopoActor* this_, s16 freeFlag) {
 
 // POPO draw (vtable slot 6)
 extern "C" void fn_801721D0(PopoActor* this_) {
-    fn_801F06F0(this_, "enemy_gc_sob.bin", this_->mAnimFrame + 0x99, 1.0f, 1.0f, 0, 0);
+    Actor_DrawSprite(this_, "enemy_gc_sob.bin", this_->mAnimFrame + 0x99, 1.0f, 1.0f, 0, 0);
 }
 
 extern "C" s32 fn_801F3D94(void* this_, s32 a);

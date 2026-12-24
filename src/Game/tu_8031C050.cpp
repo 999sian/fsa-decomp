@@ -11,7 +11,7 @@ extern "C" char lbl_804716F0[];
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* lbl_8053AAF8;
 extern "C" void fn_802F86CC(void* a, void* b, void* c, s32 d, DrawRec* e, f32 f, f32 g);
-extern "C" void fn_801F06F0(Actor* p, void* b, s32 c, DrawRec* d, s32 e, f32 f, f32 g);
+extern "C" void Actor_DrawSprite(Actor* p, void* b, s32 c, DrawRec* d, s32 e, f32 f, f32 g);
 extern "C" void fn_803075AC(void* a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" s32 fn_8023CB24(s32 a);
 extern "C" s32 fn_8023CA88(s32 a);
@@ -104,7 +104,7 @@ extern "C" void fn_8031C0B0(Actor* actor) {
         }
         originalPosition = *(JGeometry::TVec3<f32>*)(enemy + 0xc);
         *(JGeometry::TVec3<f32>*)(enemy + 0xc) += *(JGeometry::TVec3<f32>*)(enemy + 0x294);
-        fn_801F06F0(actor, lbl_804716F0, *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)], &draw, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(actor, lbl_804716F0, *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)], &draw, 7, 1.0f, 1.0f);
         fn_803075AC(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc,
             *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)], 0, 2, -1, 0, 0, 0);
         *(JGeometry::TVec3<f32>*)(enemy + 0xc) = originalPosition;

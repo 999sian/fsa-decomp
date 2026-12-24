@@ -21,7 +21,7 @@ extern "C" Actor* fn_80179150(Actor* p, s16 n)
 }
 
 extern "C" void fn_80158624(void* mgr, void* a, void* b, void* col, f32 scale);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" char lbl_80466868[];
 extern void* lbl_8053AB10;
@@ -35,7 +35,7 @@ extern "C" void fn_801791B0(Actor* this_) {
     if (this_->field_90 == 0xd) {
         DrawRec rec;
         rec.b1d = -1;
-        fn_801F06F0(this_, lbl_80466868, 0x431, &rec, -1, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, lbl_80466868, 0x431, &rec, -1, 1.0f, 1.0f);
         fn_801F02BC(this_, lbl_80466868, 0x431, &rec, -1, 0, 0, 1.0f, 1.0f);
     } else {
         f32 s1 = *(f32*)(p + 0x344) * 0.7f;

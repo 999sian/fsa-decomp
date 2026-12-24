@@ -11,7 +11,7 @@ extern void* lbl_804A1718[];
 extern "C" void* fn_80212AC0(void);
 extern "C" void fn_80212AF0(void* registry, void* posPtr);
 extern "C" void fn_801F5790(void* this_);
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
 extern void** lbl_8053AB10;
 extern "C" void fn_8018330C(u32* out);
 extern "C" void* fn_802D6A9C(void);
@@ -141,7 +141,7 @@ extern "C" void fn_80182914(RDVR* this_) {
     if (this_->mIsFastVariant == 1 && frame >= 3) {
         frame += 5;
     }
-    fn_801F06F0(this_, "enemy_gc_sob.bin", frame + 0x158, 1.0f, 1.0f, 0, flag);
+    Actor_DrawSprite(this_, "enemy_gc_sob.bin", frame + 0x158, 1.0f, 1.0f, 0, flag);
 }
 
 // RDVR update (vtable slot 3)

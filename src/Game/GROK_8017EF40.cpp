@@ -32,7 +32,7 @@ extern "C" void fn_8017EF40(ActorVt_grok* this_) {
 }
 
 #include "Game/ItemBase.h"
-extern "C" void fn_801F06F0(void*,const char*,s32,DrawRec*,s32,f32,f32);
+extern "C" void Actor_DrawSprite(void*,const char*,s32,DrawRec*,s32,f32,f32);
 extern "C" void fn_803075AC(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80307AC8(s32,s32,void*,s32,s32,s32,s32);
 extern "C" void* fn_804032E8(int,const char*);
@@ -131,7 +131,7 @@ extern "C" void fn_8017EF98(u8* p) {
         m[2][0]=0.0f;m[2][1]=0.0f;m[2][2]=v;
         ((u8*)&rec.w10)[3]=(s32)*(f32*)(p+0x310);
         rec.w18=m;
-        fn_801F06F0(p,lbl_80466E60,0xb1,&rec,-1,1.0f,1.0f);
+        Actor_DrawSprite(p,lbl_80466E60,0xb1,&rec,-1,1.0f,1.0f);
         return;
     }
     s32 frame=*(s32*)(p+0x26c);

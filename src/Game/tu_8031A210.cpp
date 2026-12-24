@@ -28,7 +28,7 @@ extern "C" Actor* fn_8031A210(Actor* p, s16 n) {
 extern "C" void PSMTXIdentity(f32 (*)[4]);
 extern "C" s32 fn_8023CB24(s32);
 extern "C" s32 fn_8023CA88(s32);
-extern "C" void fn_801F06F0(void*, void*, s32, DrawRec*, s32, f32, f32);
+extern "C" void Actor_DrawSprite(void*, void*, s32, DrawRec*, s32, f32, f32);
 extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, s32, void*, s32, s32);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 lbl_804AB038[];
@@ -72,7 +72,7 @@ extern "C" void fn_8031A270(Actor* actor) {
             draw.b1d = fn_8023CB24(self->mCollectingPlayer) + 1;
             draw.b1c = fn_8023CA88(self->mCollectingPlayer);
         }
-        fn_801F06F0(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, -1, 1.0f, 1.0f);
+        Actor_DrawSprite(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, -1, 1.0f, 1.0f);
         fn_803075AC((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 1, 0, 0);
     } else {
         JGeometry::TVec3<f32> originalPosition = *(JGeometry::TVec3f*)&actor->mPos;
@@ -92,7 +92,7 @@ extern "C" void fn_8031A270(Actor* actor) {
         scaleMatrix[2][2] = scale;
         draw.w18 = scaleMatrix;
         if (self->unk_0x274 == 1) {
-            fn_801F06F0(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, -1, 1.0f, 1.0f);
+            Actor_DrawSprite(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, -1, 1.0f, 1.0f);
             draw.b1d = -1;
             draw.b1c = 0;
             s32 spriteId = self->mSpriteFrame + lbl_804AB038[spriteVariant];
@@ -100,7 +100,7 @@ extern "C" void fn_8031A270(Actor* actor) {
                 Actor_DrawShadow((s32)actor->mRoom, &actor->mPos, &draw, 7, lbl_804716C8, spriteId, 0);
             }
         } else {
-            fn_801F06F0(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, 7, 1.0f, 1.0f);
+            Actor_DrawSprite(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, 7, 1.0f, 1.0f);
         }
         fn_803075AC((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 0, 0, 0);
         *(JGeometry::TVec3f*)&actor->mPos = originalPosition;

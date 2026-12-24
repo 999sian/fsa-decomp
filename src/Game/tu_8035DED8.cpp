@@ -175,7 +175,7 @@ extern "C" void state0__11Unk8035DA78Fv(int param_1) {
 extern "C" char lbl_804727F8[];
 extern "C" char lbl_8047280C[];
 extern f32 lbl_805429A0;
-extern "C" void fn_801F06F0(void* this_, void* name, s32 id, DrawRec* rec, s32 n, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, void* name, s32 id, DrawRec* rec, s32 n, f32 a, f32 b);
 extern "C" void fn_8035E3E4(u8* p) {
     DrawRec rec;
     if (*(s32*)(p + 0x230) < 3 || (*(s32*)(p + 0x230) == 3 && *(s32*)(p + 0x238) == 0)) {
@@ -184,9 +184,9 @@ extern "C" void fn_8035E3E4(u8* p) {
         rec.b1d = 0;
     }
     if (*(s32*)(p + 0x240) == 0) {
-        fn_801F06F0(p, lbl_804727F8, *(s32*)(p + 0x250) + *(s32*)(p + 0x248), &rec, 7, lbl_805429A0, lbl_805429A0);
+        Actor_DrawSprite(p, lbl_804727F8, *(s32*)(p + 0x250) + *(s32*)(p + 0x248), &rec, 7, lbl_805429A0, lbl_805429A0);
     } else {
-        fn_801F06F0(p, lbl_8047280C, *(s32*)(p + 0x250) + *(s32*)(p + 0x248), &rec, 7, lbl_805429A0, lbl_805429A0);
+        Actor_DrawSprite(p, lbl_8047280C, *(s32*)(p + 0x250) + *(s32*)(p + 0x248), &rec, 7, lbl_805429A0, lbl_805429A0);
     }
 }
 

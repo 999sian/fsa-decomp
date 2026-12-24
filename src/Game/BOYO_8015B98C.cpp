@@ -139,7 +139,7 @@ struct BoyoDrawParam {
 
 extern "C" double sin(double);
 extern "C" double cos(double);
-extern "C" void fn_801F06F0(void* actor, const char* tbl, s32 idx, BoyoDrawParam* param, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* tbl, s32 idx, BoyoDrawParam* param, s32 p5, f32 a, f32 b);
 extern const char lbl_804660E0[];
 extern const f32 lbl_8053D4BC;
 extern const f32 lbl_8053D4C0;
@@ -180,7 +180,7 @@ extern "C" void fn_8015B9EC(char* this_) {
     mtx.m[1][2] = sc * (cxsz * sy - sxcz);
     mtx.m[2][2] = sc * (cx * cy);
     param.mtx = &mtx;
-    fn_801F06F0(this_, lbl_804660E0, *(s32*)(this_ + 0x258) + 0x70, &param, 0, sc, sc);
+    Actor_DrawSprite(this_, lbl_804660E0, *(s32*)(this_ + 0x258) + 0x70, &param, 0, sc, sc);
 }
 
 extern "C" s32 fn_8023DE58(s32);

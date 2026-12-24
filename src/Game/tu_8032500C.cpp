@@ -216,7 +216,7 @@ extern "C" u32 fn_80325548(Actor* a, s32 b, s32 c) {
 }
 
 extern "C" char lbl_80471870[];
-extern "C" void fn_801F06F0(Actor* a, void* p2, s32 id, DrawRec* rec, s32 p5, f32 f6, f32 f7);
+extern "C" void Actor_DrawSprite(Actor* a, void* p2, s32 id, DrawRec* rec, s32 p5, f32 f6, f32 f7);
 extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 sign, s32 two, s32 minus1, s32 p7, s32 u, s32 zero);
 extern "C" s32 fn_8023CB24(s32 a);
 extern "C" s32 fn_8023CA88(s32 a);
@@ -264,7 +264,7 @@ extern "C" void fn_80325754(Actor* a) {
         mode = -1;
     }
     if (*(s32*)(p + 0x230) != 3) {
-        fn_801F06F0((Actor*)p, lbl_80471870, *(s32*)(p + 0x250) + 0x8c, &rec, mode, 1.0f, 1.0f);
+        Actor_DrawSprite((Actor*)p, lbl_80471870, *(s32*)(p + 0x250) + 0x8c, &rec, mode, 1.0f, 1.0f);
     }
     if (*(s32*)(p + 0x230) != 3) {
         fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x250) + 0x8c, 0, 2, -1, 0, 0, 0);

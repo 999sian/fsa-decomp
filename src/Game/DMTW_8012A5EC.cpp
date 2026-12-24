@@ -741,7 +741,7 @@ extern "C" void* fn_8012C4F8(char* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
 extern "C" const char lbl_804650E0[];
 extern "C" f32 lbl_8053CB90;
 extern "C" s32 fn_80230188(s32);
@@ -754,7 +754,7 @@ extern "C" void fn_8012C638(char* this_) {
     JGeometry::setTVec3f((f32*)(this_ + 0xc), (f32*)&saved);
     for (i = 0; i < 6; i++) {
         JGeometry::setTVec3f((f32*)(this_ + 0x25c + i * 0xc), (f32*)(this_ + 0xc));
-        fn_801F06F0(this_, lbl_804650E0, *(s32*)(this_ + 0x2a4 + i * 4) + *(s32*)(this_ + 0x2c0), 0, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, lbl_804650E0, *(s32*)(this_ + 0x2a4 + i * 4) + *(s32*)(this_ + 0x2c0), 0, 7, 1.0f, 1.0f);
     }
     if (*(s32*)(this_ + 0x230) > 0) {
         for (j = 0; j < 4; j++) {

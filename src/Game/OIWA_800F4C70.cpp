@@ -366,7 +366,7 @@ extern "C" void Oiwa_UpdateBouncing(char* rock) {
 #pragma opt_lifetimes reset
 extern "C" double sin(double);
 extern "C" double cos(double);
-extern "C" void fn_801F06F0(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801F02BC(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, u32 p6, u32 p7, f32 a, f32 b);
 extern "C" void fn_801EFD34(void* actor, void* tex, DrawRec* rec, s32 p, f32 a, f32 b, f32 c);
 extern "C" void* fn_804032E8(u32 type, const char* name);
@@ -488,7 +488,7 @@ extern "C" void fn_800F4C70(char* rock) {
     JGeometry::TVec3<f32> savedPos(OIWA_POS(rock));
     OIWA_POS(rock) += *(JGeometry::TVec3<f32>*)(rock + 0x254);
     if (*(s32*)(rock + 4) <= 8) {
-        fn_801F06F0(rock, lbl_804636E8, *(s32*)(rock + 0x23c) + 0xb1, &draw, shadowMode, 1.0f, 1.0f);
+        Actor_DrawSprite(rock, lbl_804636E8, *(s32*)(rock + 0x23c) + 0xb1, &draw, shadowMode, 1.0f, 1.0f);
     } else {
         fn_801F02BC(rock, lbl_804636FC, *(s32*)(rock + 0x23c), &draw, shadowMode, 0, 0, 1.0f, 1.0f);
     }

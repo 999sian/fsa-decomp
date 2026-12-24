@@ -15,7 +15,7 @@ extern const f32 lbl_80540F18;
 
 
 extern "C" void fn_801F132C(void* a, s32 b, s32 c, s32* d);
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 void operator delete(void* p);
@@ -87,7 +87,7 @@ extern "C" void fn_802D2B28(char* p) {
 
 extern "C" void fn_802D2D0C(void* this_) {
     f32 c = lbl_80540F1C;
-    fn_801F06F0(this_, lbl_8046E118, 0x2b, 0, 7, c, c);
+    Actor_DrawSprite(this_, lbl_8046E118, 0x2b, 0, 7, c, c);
     fn_803075AC(*(void**)((char*)this_ + 0x198), *(s32*)((char*)this_ + 4), (char*)this_ + 0xc, 0x2b, 0, 2, -1, 1, 0, 0);
 }
 

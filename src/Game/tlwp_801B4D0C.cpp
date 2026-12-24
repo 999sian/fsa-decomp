@@ -52,7 +52,7 @@ extern TlwpSave gSaveSlots;
 extern const char lbl_804690F8[];
 extern const f32 lbl_8053EA10;
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, f32 s0, f32 s1);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, f32 s0, f32 s1);
 extern "C" void fn_801B4EC8(char* p);
 extern "C" void fn_801B56A0(char* p);
 extern "C" void fn_801B5228(char* p);
@@ -64,7 +64,7 @@ extern "C" void fn_801B4D0C(char* p) {
         if (((TlwpSave*)((u8*)&gSaveSlots + gSaveSlots.cur * 0xc8))->mask & m) {
             TlwpDrawParam param;
             *(s8*)&param.color = -1;
-            fn_801F06F0(p, lbl_804690F8, 0x431, &param, -1, lbl_8053EA10, lbl_8053EA10);
+            Actor_DrawSprite(p, lbl_804690F8, 0x431, &param, -1, lbl_8053EA10, lbl_8053EA10);
             fn_801F02BC(p, lbl_804690F8, 0x431, &param, -1, 0, 0, lbl_8053EA10, lbl_8053EA10);
         }
         break;
@@ -260,7 +260,7 @@ extern "C" void fn_801B4EC8(char* p) {
     }
     tlwpRotMtx(m, lbl_8053EA18, (f32)*(u16*)(p + 0x260) / lbl_8053EA14, lbl_8053EA18, lbl_8053EA10);
     param.c = m;
-    fn_801F06F0(p, lbl_8046910C, *(s32*)(p + 0x24c) + 0xc0, &param, 7, lbl_8053EA10, lbl_8053EA10);
+    Actor_DrawSprite(p, lbl_8046910C, *(s32*)(p + 0x24c) + 0xc0, &param, 7, lbl_8053EA10, lbl_8053EA10);
 }
 
 #include <std/math.h>
@@ -526,8 +526,10 @@ extern "C" void fn_801B56A0(char* p) {
         char* q;
         s32 i;
         s32 count;
+        i = 0;
+        count = i;
         target = *(TlwpVec*)(p + 0xc);
-        for (i = 0, count = i, q = p; i < 4; i++, q += 0xc) {
+        for (q = p; i < 4; i++, q += 0xc) {
             if (fn_8023F264(i)) {
                 if (i != 0) target.y -= lbl_8053EA6C;
                 fn_801F71A4((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
@@ -563,10 +565,10 @@ extern "C" void fn_801B56A0(char* p) {
                     if (i != 0) target.y -= lbl_8053EA6C;
                     fn_801F71A4((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
                     fn_801F71A4((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
-                    f64 absX = fabs(*(f32*)(q + 0x264) - target.x);
-                    f32 dx = absX;
-                    f64 absY = fabs(*(f32*)(q + 0x268) - target.y);
-                    f32 dy = absY;
+                    f32 ex = *(f32*)(q + 0x264) - target.x;
+                    f32 ey = *(f32*)(q + 0x268) - target.y;
+                    f32 dx = fabs(ex);
+                    f32 dy = fabs(ey);
                     if (std::sqrtf(dx * dx + dy * dy) < lbl_8053EA60) {
                         arrived = true;
                     }

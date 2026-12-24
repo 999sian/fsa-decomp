@@ -9,7 +9,7 @@
 
 extern "C" double sin(double);
 extern "C" double cos(double);
-extern "C" void fn_801F06F0(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
 extern char lbl_80465B80[];
 extern s32 lbl_8049F408[];
@@ -149,9 +149,9 @@ extern "C" void fn_80144194(BzbrActor* actor) {
         if (actor->mActor.mPos.z != zero) {
             draw.w30 = 0x11;
         }
-        fn_801F06F0(actor, lbl_80465B80, lbl_8049F408[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME, &draw, 0, 1.0f, 1.0f);
+        Actor_DrawSprite(actor, lbl_80465B80, lbl_8049F408[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME, &draw, 0, 1.0f, 1.0f);
     } else {
-        fn_801F06F0(actor, lbl_80465B80, lbl_8049F418[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSprite(actor, lbl_80465B80, lbl_8049F418[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME, 0, 0, 1.0f, 1.0f);
     }
 }
 

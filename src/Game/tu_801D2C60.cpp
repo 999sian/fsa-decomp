@@ -70,7 +70,7 @@ extern "C" void* __dt__14Fn801D30B8BaseFv(ProjectileBaseActor* this_, s16 freeFl
 }
 
 extern "C" s32 fn_801CF0F4(void* this_);
-extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" void fn_801CB538(u32 id, void* pos, u32 a, u32 b);
 extern "C" u8* fn_802D6A9C(void);
@@ -100,7 +100,7 @@ extern "C" void fn_801D2D38(ProjectileBaseActor* this_) {
     DrawRec rec;
     rec.w30 = 0xc;
     rec.b1d = 1;
-    fn_801F06F0(this_, lbl_80469474, this_->mAnimSub.mAnimOffset + 0xd5, &rec, -1, lbl_8053F06C, lbl_8053F06C);
+    Actor_DrawSprite(this_, lbl_80469474, this_->mAnimSub.mAnimOffset + 0xd5, &rec, -1, lbl_8053F06C, lbl_8053F06C);
 }
 
 extern "C" void fn_801D2E70(ProjectileBaseActor* this_) {

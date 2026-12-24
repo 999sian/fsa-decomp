@@ -80,7 +80,7 @@ extern "C" Actor* fn_80146BC8(Actor* p, s16 n) {
 }
 
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801EF574(const char* name, s32 id, Vec* pos, DrawRec* rec);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern const char lbl_80465BD8[];
@@ -114,7 +114,7 @@ extern "C" void fn_80146C28(char* this_) {
         break;
     case 4:
         rec.w30 = 0x11;
-        fn_801F06F0(this_, lbl_80465BD8, *(s32*)(this_ + 0x24c) + 0xe5, &rec, -1, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, lbl_80465BD8, *(s32*)(this_ + 0x24c) + 0xe5, &rec, -1, 1.0f, 1.0f);
         break;
     case 1:
     case 5: {

@@ -22,7 +22,7 @@ extern "C" f32 lbl_80542E90;
 extern "C" f32 lbl_80542E94;
 extern "C" f32 lbl_80542E98;
 extern "C" f32 lbl_80542E9C;
-extern "C" void fn_801F06F0(Actor* a, const char* tbl, s32 idx, void* rec, s32 p5, f32 sx, f32 sy);
+extern "C" void Actor_DrawSprite(Actor* a, const char* tbl, s32 idx, void* rec, s32 p5, f32 sx, f32 sy);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_80373BD8(Actor* p, s16 n) {
     if (p) {
@@ -91,12 +91,12 @@ extern "C" void fn_80373EC8(Actor* p) {
     }
     p->field_0C.y -= angle;
     p->field_0C.y += lbl_80475060[idx];
-    fn_801F06F0(p, lbl_804750AC, *(s32*)((u8*)p + 0x23c) + 0x469, 0, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(p, lbl_804750AC, *(s32*)((u8*)p + 0x23c) + 0x469, 0, -1, 1.0f, 1.0f);
     if (idx == 0) {
         *(JGeometry::TVec3f*)((u8*)p + 0xc) = saved;
     } else {
         *(JGeometry::TVec3f*)((u8*)p + 0xc) = saved - JGeometry::TVec3f(0.0f, *(f32*)((u8*)p + 0x244), 0.0f);
-        fn_801F06F0(p, lbl_804750AC, idx + 0x469, 0, -1, 1.0f, 1.0f);
+        Actor_DrawSprite(p, lbl_804750AC, idx + 0x469, 0, -1, 1.0f, 1.0f);
         *(JGeometry::TVec3f*)((u8*)p + 0xc) = saved;
     }
 }

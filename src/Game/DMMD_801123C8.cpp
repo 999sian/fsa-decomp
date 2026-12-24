@@ -325,7 +325,7 @@ extern "C" void fn_80112C9C(u8* this_) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_8010DF58(void* this_);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const char lbl_804647B0[];
 extern const f32 lbl_8053C644;
 extern "C" void fn_80112E68(u8* this_) {
@@ -333,7 +333,7 @@ extern "C" void fn_80112E68(u8* this_) {
     if (this_[0x230] == 0) {
         s32 id = sMaidenFrames[*(s32*)(this_ + 0x234)];
         DrawRec rec;
-        fn_801F06F0(this_, lbl_804647B0, id + *(s32*)(this_ + 0x270), &rec, 7, lbl_8053C644, lbl_8053C644);
+        Actor_DrawSprite(this_, lbl_804647B0, id + *(s32*)(this_ + 0x270), &rec, 7, lbl_8053C644, lbl_8053C644);
     }
 }
 

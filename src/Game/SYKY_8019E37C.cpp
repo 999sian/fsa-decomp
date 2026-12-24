@@ -44,7 +44,7 @@ extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 fn_8022F340(u32 p);
 extern "C" void fn_8019E480(u8* p);
 extern "C" void fn_8019E7A4(u8* p);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const f32 lbl_8053E464;
 extern const char lbl_80468494[];
 // Arrows fired by each player. Retail keeps this at the start of the TU's .bss (before the
@@ -205,7 +205,7 @@ extern "C" void fn_8019E7A4(u8* p) {
     vec[3][0] = zero;
     vec[3][1] = s;
     rec.w18 = vec;
-    fn_801F06F0(p, lbl_80468494, *(s32*)(p + 0x264) + 8, &rec, 0, lbl_8053E460, lbl_8053E460);
+    Actor_DrawSprite(p, lbl_80468494, *(s32*)(p + 0x264) + 8, &rec, 0, lbl_8053E460, lbl_8053E460);
 }
 
 #pragma opt_common_subs off

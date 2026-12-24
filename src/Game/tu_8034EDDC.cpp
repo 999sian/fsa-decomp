@@ -65,7 +65,7 @@ extern "C" Actor* fn_8034EDDC(Actor* self, s16 flag) {
     return self;
 }
 
-extern "C" void fn_801F06F0(u8* self, const char* tbl, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(u8* self, const char* tbl, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_80307AC8(u32 x, u32 y, void* v, s32 idx, int p6, u32 u, int minus1);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" double sin(double);
@@ -222,7 +222,7 @@ extern "C" void fn_8034EE3C(u8* enemy) {
         rec.b1d = -4;
     }
 
-    fn_801F06F0(enemy, lbl_80472228, *(s32*)(enemy + 0x240) + 0x14, &rec, -1, lbl_805425F0, lbl_805425F0);
+    Actor_DrawSprite(enemy, lbl_80472228, *(s32*)(enemy + 0x240) + 0x14, &rec, -1, lbl_805425F0, lbl_805425F0);
     fn_80307AC8(*(u32*)(enemy + 0x198), *(u32*)(enemy + 4), enemy + 0xc, *(s32*)(enemy + 0x240) + 0x14, 0, 0, -1);
 }
 

@@ -228,7 +228,7 @@ extern f32 lbl_8053F784;
 extern f32 lbl_80469FA8[8];
 extern u8 lbl_8046A020[];
 extern u8 lbl_8046A034[];
-void fn_801F06F0(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
+void Actor_DrawSprite(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
 s32 fn_803075AC(s32 caller, s32 room, const void* pos, void* p, u8 on, s32 mode, s32 target, s32 kind, u8 b, u8 d);
 void fn_80307AC8(u32 x, s32 y, void* v, void* p, s32 p6, s32 u, s32 minus1);
 extern f32 lbl_8053F7A0;
@@ -2951,7 +2951,7 @@ extern "C" void fn_801EFD34(Actor* __restrict actor, void* texture, const void* 
 }
 #pragma opt_lifetimes reset
 /* --- 0x801F02BC: build the actor's hit/query record and submit it ----------
- * The record handed to fn_801F06F0 is either the caller's (p4, byte 0x13 must
+ * The record handed to Actor_DrawSprite is either the caller's (p4, byte 0x13 must
  * be set) or a fixed template; the actor's kind (field_04) decides whether the
  * record path runs (kind <= 8) or the collision-manager path (kind >= 8).  A
  * kind of exactly 8 runs both.  The record is 0x3C bytes: 7 words, 11 bytes,
@@ -3006,14 +3006,14 @@ extern "C" void fn_801F02BC(const Actor* actor, char* spriteKey, void* frame, co
                     PSMTXConcat((void*)drawOptions->w18, scaleMatrix, scaleMatrix);
                 }
                 scaledOptions.w18 = (u32)scaleMatrix;
-                fn_801F06F0((Actor*)actor, spriteKey, frame, &scaledOptions, shadowOptions, scaleX, scaleY);
+                Actor_DrawSprite((Actor*)actor, spriteKey, frame, &scaledOptions, shadowOptions, scaleX, scaleY);
             } else {
                 DrawRec defaultOptions;
                 defaultOptions.w18 = scaleMatrix;
-                fn_801F06F0((Actor*)actor, spriteKey, frame, &defaultOptions, shadowOptions, scaleX, scaleY);
+                Actor_DrawSprite((Actor*)actor, spriteKey, frame, &defaultOptions, shadowOptions, scaleX, scaleY);
             }
         } else {
-            fn_801F06F0((Actor*)actor, spriteKey, frame, drawOptions, shadowOptions, scaleX, scaleY);
+            Actor_DrawSprite((Actor*)actor, spriteKey, frame, drawOptions, shadowOptions, scaleX, scaleY);
         }
     }
     if ((s32)actor->mRoom >= 8) {
@@ -3236,7 +3236,7 @@ public:
 };
 
 // Draw an actor sprite with its transform and flash tint, with separate handling for room 8.
-extern "C" void fn_801F06F0(Actor* __restrict actor, void* spriteKey, void* frame, const void* drawOptions, void* shadowOptions, f32 scaleX, f32 scaleY) {
+extern "C" void Actor_DrawSprite(Actor* __restrict actor, void* spriteKey, void* frame, const void* drawOptions, void* shadowOptions, f32 scaleX, f32 scaleY) {
     if (static_cast<s32>(actor->field_04) > 8) {
         return;
     }

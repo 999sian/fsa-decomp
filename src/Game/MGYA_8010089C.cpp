@@ -24,7 +24,7 @@ extern "C" void* fn_8010089C(void* this_, s16 freeFlag) {
 
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const char lbl_80463BA0[];
 extern u8* lbl_8053AF18;
 extern const f32 lbl_8053C154;
@@ -590,7 +590,7 @@ extern "C" void fn_80101B48(MGYA* this_) {
             rec.ids[0xb] = this_->m244;
         }
         if (this_->m240 != 0) {
-            fn_801F06F0(this_, lbl_80463BA0, this_->m246 + 0x155, &rec, -1, lbl_8053C140, lbl_8053C140);
+            Actor_DrawSprite(this_, lbl_80463BA0, this_->m246 + 0x155, &rec, -1, lbl_8053C140, lbl_8053C140);
         }
     } else {
         this_->mPos.y = this_->m24C.y + this_->m258;
@@ -598,7 +598,7 @@ extern "C" void fn_80101B48(MGYA* this_) {
         s32 sprite = this_->m246;
         sprite = doubled + sprite;
         sprite += 0x311;
-        fn_801F06F0(this_, lbl_80463BA0, sprite, 0, 0, lbl_8053C140, lbl_8053C140);
+        Actor_DrawSprite(this_, lbl_80463BA0, sprite, 0, 0, lbl_8053C140, lbl_8053C140);
         s32 st = this_->m230;
         if (st == 5 || (u32)(st - 6) <= 1 || st == 8) {
             s32 t = this_->m23C;

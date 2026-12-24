@@ -209,7 +209,7 @@ extern "C" void fn_801B8700(u8* this_) {
     }
 }
 
-extern "C" void fn_801F06F0(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
+extern "C" void Actor_DrawSprite(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
 extern u8 lbl_80469198[];
 
 static inline void pameScaleMtx(f32 m[3][4], f32 x, f32 y, f32 z) {
@@ -237,7 +237,7 @@ extern "C" void fn_801B8150(u8* this_) {
     if (*(u32*)(this_ + 0x230) & 0x4000) {
         r.ids[8] = *(s32*)(this_ + 0x2a8) + 2;
     }
-    fn_801F06F0(this_, lbl_80469198, *(u32*)(this_ + 0x280) + 0xbd, &r, 1.0f, 1.0f, 0);
+    Actor_DrawSprite(this_, lbl_80469198, *(u32*)(this_ + 0x280) + 0xbd, &r, 1.0f, 1.0f, 0);
 }
 
 extern "C" void ItemBase_Init(void* this_);

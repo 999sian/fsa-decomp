@@ -23,7 +23,7 @@ extern "C" void* fn_8014529C(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_801F06F0(void* actor, const char* tbl, s32 idx, u32 p4, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* tbl, s32 idx, u32 p4, s32 p5, f32 a, f32 b);
 extern const char lbl_80465BA8[];
 extern const f32 lbl_8053D020;
 extern const f32 lbl_8053D034;
@@ -37,7 +37,7 @@ extern "C" void fn_801452FC(char* this_) {
         idx = 8;
     }
     if (state != 4 || (*(u32*)(this_ + 0x23c) & 1)) {
-        fn_801F06F0(this_, lbl_80465BA8, idx + 0x1c, 0, 0, lbl_8053D020, lbl_8053D020);
+        Actor_DrawSprite(this_, lbl_80465BA8, idx + 0x1c, 0, 0, lbl_8053D020, lbl_8053D020);
     }
 }
 

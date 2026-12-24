@@ -58,12 +58,12 @@ extern "C" void* fn_802DFCE8(GrveActor* this_, s16 freeFlag) {
 }
 
 extern const char lbl_8046E9C0[];
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
 
 // GRVE draw (vtable slot 6)
 extern "C" void fn_802DFD48(GrveActor* this_) {
     if (this_->mState >= 2) {
-        fn_801F06F0(this_, lbl_8046E9C0, 0x16d, 0, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, lbl_8046E9C0, 0x16d, 0, 7, 1.0f, 1.0f);
     }
 }
 

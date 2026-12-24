@@ -100,7 +100,7 @@ extern const f32 lbl_80542104;
 extern const f32 lbl_80542108;
 extern const f32 lbl_8054210C;
 extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
-extern "C" void fn_801F06F0(u8* a, void* res, s32 id, void* rec, s32 p5, f32 sx, f32 sy);
+extern "C" void Actor_DrawSprite(u8* a, void* res, s32 id, void* rec, s32 p5, f32 sx, f32 sy);
 static inline void setRotZ_80339AEC(Mtx m, s16 angle) {
     f32 c = JMACosShort(angle);
     f32 s = JMASinShort(angle);
@@ -252,7 +252,7 @@ extern "C" void fn_80339AEC(u8* self) {
                 rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
             }
             rec.w18 = rot;
-            fn_801F06F0(self, (void*)"enemy_both2_sob.bin", 0x27, &rec, 7, 1.0f, 1.0f);
+            Actor_DrawSprite(self, (void*)"enemy_both2_sob.bin", 0x27, &rec, 7, 1.0f, 1.0f);
             break;
         case 2: {
             {
@@ -301,7 +301,7 @@ extern "C" void fn_80339AEC(u8* self) {
                 rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
             }
             rec.w18 = rot;
-            fn_801F06F0(self, (void*)"enemy_gc_sob.bin", 0x16d, &rec, 7, 1.0f, 1.0f);
+            Actor_DrawSprite(self, (void*)"enemy_gc_sob.bin", 0x16d, &rec, 7, 1.0f, 1.0f);
             break;
         case 5:
             {
@@ -309,7 +309,7 @@ extern "C" void fn_80339AEC(u8* self) {
                 rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
             }
             rec.w18 = rot;
-            fn_801F06F0(self, (void*)"enemy_both2_sob.bin", 0x21, &rec, 7, 1.0f, 1.0f);
+            Actor_DrawSprite(self, (void*)"enemy_both2_sob.bin", 0x21, &rec, 7, 1.0f, 1.0f);
             break;
         case 6:
         case 9: {

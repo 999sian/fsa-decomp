@@ -43,7 +43,7 @@ struct ActorV {
     virtual u8 s11();
 };
 
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
 extern "C" void SpawnParticleEffect(u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_80239914(Box* box, u32 room, u32 id);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
@@ -56,7 +56,7 @@ extern "C" void fn_80239638(u32 id);
 static const s32 lbl_804718E8[7] = {0, 1, 2, 3, 4, 3, 4};
 
 extern "C" void fn_80328850(u8* this_) {
-    fn_801F06F0(this_, "enemy_gc_sob.bin", lbl_804718E8[*(s32*)(this_ + 0x23c)] + 0x12f, 0, 0, 1.0f, 1.0f);
+    Actor_DrawSprite(this_, "enemy_gc_sob.bin", lbl_804718E8[*(s32*)(this_ + 0x23c)] + 0x12f, 0, 0, 1.0f, 1.0f);
 }
 
 // NonMatching: float register allocation/scheduling of the two box offsets

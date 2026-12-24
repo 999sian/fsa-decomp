@@ -97,7 +97,7 @@ struct NZMI_DrawParam {
 };
 extern const char lbl_80463660[];
 extern u8 lbl_80539E68[8];
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, NZMI_DrawParam* param, s32 a, f32 sx, f32 sy);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, NZMI_DrawParam* param, s32 a, f32 sx, f32 sy);
 
 // NZMI draw (vtable slot 6)
 extern "C" void fn_800F3C70(NZMI_Actor* this_) {
@@ -118,7 +118,7 @@ extern "C" void fn_800F3C70(NZMI_Actor* this_) {
         m[2][2] = 1.2f;
         param.c = m;
     }
-    fn_801F06F0(this_, lbl_80463660,
+    Actor_DrawSprite(this_, lbl_80463660,
                 0xA1 + this_->mAnimFrame + this_->mIsIdlePose * 2 + lbl_80539E68[this_->mDirIndex] * 4,
                 &param, 0, 1.0f, 1.0f);
 }

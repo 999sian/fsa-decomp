@@ -11,7 +11,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* unused, u8 flag);
 extern void* lbl_804A35AC[];
 
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 idx, s32 a, s32 b, f32 x, f32 y);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 idx, s32 a, s32 b, f32 x, f32 y);
 extern const char lbl_804690C8[];
 
 // ZLD3 draw
@@ -21,7 +21,7 @@ extern "C" void fn_801B0A00(u8* this_) {
         if (*(s32*)(this_ + 0x250) == 2 || *(s32*)(this_ + 0x250) == 3) {
             id = 0x274;
         }
-        fn_801F06F0(this_, lbl_804690C8, id + *(s32*)(this_ + 0x24C), 0, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, lbl_804690C8, id + *(s32*)(this_ + 0x24C), 0, 7, 1.0f, 1.0f);
     }
 }
 

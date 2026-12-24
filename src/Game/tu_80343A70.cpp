@@ -63,7 +63,7 @@ extern "C" const f32 lbl_80542350;
 extern "C" const f32 lbl_80542354;
 extern "C" const f32 lbl_80542358;
 extern "C" char lbl_80471FE0[];
-extern "C" void fn_801F06F0(void* this_, const char* tbl, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* tbl, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_80343B48(char* this_) {
     DrawRec rec;
     rec.b1d = -1;
@@ -79,7 +79,7 @@ extern "C" void fn_80343B48(char* this_) {
             if (F7(this_, 0x14) <= 0.0f) {
                 F7(this_, 0x14) = lbl_80542354;
             }
-            fn_801F06F0(this_, lbl_80471FE0, 0x1cc + I7(this_, 0x240) + I7(this_, 0x254), &rec, 1, 1.0f, 1.0f);
+            Actor_DrawSprite(this_, lbl_80471FE0, 0x1cc + I7(this_, 0x240) + I7(this_, 0x254), &rec, 1, 1.0f, 1.0f);
         }
         V7(this_, 0xc) = V7(this_, 0x2a4);
         if (I7(this_, 0x274) == 2 && F7(this_, 0x14) <= 0.0f) {

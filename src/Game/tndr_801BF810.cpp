@@ -12,7 +12,7 @@ extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A4230[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
-extern "C" void fn_801F06F0(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
+extern "C" void Actor_DrawSprite(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
 extern void* lbl_80469400[];
 extern "C" const f32 lbl_8053ED30;
 
@@ -75,7 +75,7 @@ extern "C" void fn_801BF8A0(void* this_) {
         buf[0x13] = 0x9f;
     }
 
-    fn_801F06F0(this_, lbl_80469400, *(u32*)((char*)this_ + 0x280) + 0x16e, buf, lbl_8053ED30, lbl_8053ED30, 7);
+    Actor_DrawSprite(this_, lbl_80469400, *(u32*)((char*)this_ + 0x280) + 0x16e, buf, lbl_8053ED30, lbl_8053ED30, 7);
 }
 
 extern "C" s32 fn_801F2FAC(void* this_);

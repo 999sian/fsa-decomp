@@ -82,7 +82,7 @@ extern "C" f32* fn_80178F00(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v
 extern "C" void fn_80178F10(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
 #pragma dont_inline reset
 
-extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern u8 lbl_80466854[];
 extern const f32 lbl_8053DBB0;
 
@@ -101,7 +101,7 @@ extern "C" void fn_801769D8(char* p) {
         if (*(u8*)(p + 0x234) == 1) {
             rec.w30 = 0x11;
         }
-        fn_801F06F0(p, lbl_80466854, *(s32*)(p + 0x260) + 0xe9, &rec, 0, lbl_8053DBB0, lbl_8053DBB0);
+        Actor_DrawSprite(p, lbl_80466854, *(s32*)(p + 0x260) + 0xe9, &rec, 0, lbl_8053DBB0, lbl_8053DBB0);
     }
 }
 

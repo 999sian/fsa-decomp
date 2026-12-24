@@ -349,7 +349,7 @@ static const AnimSub sAnimSubs[16] = {
     {2, 0x3a4}, {2, 0x394}, {2, 0x3b4}, {2, 0x388}, {0, 0x432}, {0, 0x478}, {0, 0x47c}, {0, 0x4a6},
     {0, 0x480}, {0, 0x48c}, {0, 0x498}, {0, 0x4b8}, {0, 0x4c6}, {0, 0x4d4}, {0, 0x4b4}, {0, 0x524},
 };
-extern "C" void fn_801F06F0(void* this_, void* p, s32 id, u32 p4, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, void* p, s32 id, u32 p4, s32 p5, f32 a, f32 b);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80337C88(char* this_) {
     s32 val;
@@ -368,7 +368,7 @@ extern "C" void fn_80337C88(char* this_) {
         if (idx == 2) {
             mode = 3;
         }
-        fn_801F06F0(this_, (void*)name, val, 0, mode, lbl_8054205C, lbl_8054205C);
+        Actor_DrawSprite(this_, (void*)name, val, 0, mode, lbl_8054205C, lbl_8054205C);
         switch (*(s32*)(this_ + 0x250)) {
         case 0:
         case 1:

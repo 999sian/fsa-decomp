@@ -60,7 +60,7 @@ f32 lbl_804A0008[24][2] = {
 extern char lbl_80529DEC[];
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, DrawRec*);
 extern const char lbl_80465E00[];
 extern const char lbl_80465E14[];
@@ -125,7 +125,7 @@ extern "C" void fn_801555D8(char* enemy) {
         transform[1][2] = scale * rot12;
         transform[2][2] = scale * rot22;
         if (*(u32*)(enemy + 0x90) == 2) {
-            fn_801F06F0(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x114, &draw, 0, lbl_8053D37C, lbl_8053D37C);
+            Actor_DrawSprite(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x114, &draw, 0, lbl_8053D37C, lbl_8053D37C);
             return;
         }
         if (*(f32*)(enemy + 0x29c) == lbl_8053D378) {
@@ -157,14 +157,14 @@ extern "C" void fn_801555D8(char* enemy) {
         draw.w18 = transform;
     }
     if (*(u32*)(enemy + 0x90) == 2) {
-        fn_801F06F0(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x114, &draw, 0, lbl_8053D37C, lbl_8053D37C);
+        Actor_DrawSprite(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x114, &draw, 0, lbl_8053D37C, lbl_8053D37C);
     } else if (*(u32*)(enemy + 0x90) != 3) {
-        fn_801F06F0(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x4f, &draw, 0, lbl_8053D37C, lbl_8053D37C);
+        Actor_DrawSprite(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x4f, &draw, 0, lbl_8053D37C, lbl_8053D37C);
     }
     if (*(u32*)(enemy + 0x90) == 3) {
         const JGeometry::TVec3f savedPos = *(JGeometry::TVec3f*)(enemy + 0xc);
         ((Vec*)(enemy + 0xc))->y = ((Vec*)(enemy + 0xc))->y - lbl_8053D380;
-        fn_801F06F0(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x4f, &draw, -1, 1.0f, 1.0f);
+        Actor_DrawSprite(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x4f, &draw, -1, 1.0f, 1.0f);
         ((Vec*)(enemy + 0xc))->x = savedPos.x;
         ((Vec*)(enemy + 0xc))->y = savedPos.y;
         ((Vec*)(enemy + 0xc))->z = savedPos.z;

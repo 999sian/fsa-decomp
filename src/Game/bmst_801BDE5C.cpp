@@ -39,7 +39,7 @@ struct BmstColor {
     u8 r, g, b, a;
 };
 extern u8 lbl_804693D8[];
-extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_8013AC90(void* pos, void* color, s32 a, s32 flag, s32 b, f32 scale);
 
 extern "C" void fn_801BDEEC(char* this_) {
@@ -49,7 +49,7 @@ extern "C" void fn_801BDEEC(char* this_) {
         ((u8*)&rec.w14)[1] = 0x80;
         ((u8*)&rec.w14)[2] = 0x80;
     }
-    fn_801F06F0(this_, lbl_804693D8, 0x13c, &rec, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(this_, lbl_804693D8, 0x13c, &rec, -1, 1.0f, 1.0f);
     if (!(*(u32*)(this_ + 0x230) & 0x2000)) {
         static BmstColor color(0xff, 0xff, 0xff, 0xff);
         s16 a = *(s16*)(this_ + 0x2a8);

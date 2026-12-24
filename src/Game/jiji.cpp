@@ -52,60 +52,60 @@ extern "C" void __sinit_jiji_cpp(void);
 extern "C" void fn_8037CE5C(void) {
     const JijiAction* src = (JijiAction*)lbl_804AE9C0;
     JijiAction* dst = lbl_804AEC48;
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[3] = src[3];
-    dst[4] = src[4];
-    dst[5] = src[5];
-    dst[6] = src[6];
-    dst[7] = src[7];
-    dst[8] = src[8];
-    dst[9] = src[9];
-    dst[10] = src[10];
-    dst[11] = src[11];
-    dst[12] = src[12];
-    dst[13] = src[13];
-    dst[14] = src[14];
-    dst[15] = src[15];
-    dst[16] = src[16];
-    dst[17] = src[17];
-    dst[18] = src[18];
-    dst[19] = src[19];
-    dst[20] = src[20];
-    dst[21] = src[21];
-    dst[22] = src[22];
-    dst[23] = src[23];
-    dst[24] = src[24];
-    dst[25] = src[25];
-    dst[26] = src[26];
-    dst[27] = src[27];
-    dst[28] = src[28];
-    dst[29] = src[29];
-    dst[30] = src[30];
-    dst[31] = src[31];
-    dst[32] = src[32];
-    dst[33] = src[33];
-    dst[34] = src[34];
-    dst[35] = src[35];
-    dst[36] = src[36];
-    dst[37] = src[37];
-    dst[38] = src[38];
-    dst[39] = src[39];
-    dst[40] = src[40];
-    dst[41] = src[41];
-    dst[42] = src[42];
-    dst[43] = src[43];
-    dst[44] = src[44];
-    dst[45] = src[45];
-    dst[46] = src[46];
-    dst[47] = src[47];
-    dst[48] = src[48];
-    dst[49] = src[49];
-    dst[50] = src[50];
-    dst[51] = src[51];
-    dst[52] = src[52];
-    dst[53] = src[53];
+    *(dst+0) = *(src+0);
+    *(dst+1) = *(src+1);
+    *(dst+2) = *(src+2);
+    *(dst+3) = *(src+3);
+    *(dst+4) = *(src+4);
+    *(dst+5) = *(src+5);
+    *(dst+6) = *(src+6);
+    *(dst+7) = *(src+7);
+    *(dst+8) = *(src+8);
+    *(dst+9) = *(src+9);
+    *(dst+10) = *(src+10);
+    *(dst+11) = *(src+11);
+    *(dst+12) = *(src+12);
+    *(dst+13) = *(src+13);
+    *(dst+14) = *(src+14);
+    *(dst+15) = *(src+15);
+    *(dst+16) = *(src+16);
+    *(dst+17) = *(src+17);
+    *(dst+18) = *(src+18);
+    *(dst+19) = *(src+19);
+    *(dst+20) = *(src+20);
+    *(dst+21) = *(src+21);
+    *(dst+22) = *(src+22);
+    *(dst+23) = *(src+23);
+    *(dst+24) = *(src+24);
+    *(dst+25) = *(src+25);
+    *(dst+26) = *(src+26);
+    *(dst+27) = *(src+27);
+    *(dst+28) = *(src+28);
+    *(dst+29) = *(src+29);
+    *(dst+30) = *(src+30);
+    *(dst+31) = *(src+31);
+    *(dst+32) = *(src+32);
+    *(dst+33) = *(src+33);
+    *(dst+34) = *(src+34);
+    *(dst+35) = *(src+35);
+    *(dst+36) = *(src+36);
+    *(dst+37) = *(src+37);
+    *(dst+38) = *(src+38);
+    *(dst+39) = *(src+39);
+    *(dst+40) = *(src+40);
+    *(dst+41) = *(src+41);
+    *(dst+42) = *(src+42);
+    *(dst+43) = *(src+43);
+    *(dst+44) = *(src+44);
+    *(dst+45) = *(src+45);
+    *(dst+46) = *(src+46);
+    *(dst+47) = *(src+47);
+    *(dst+48) = *(src+48);
+    *(dst+49) = *(src+49);
+    *(dst+50) = *(src+50);
+    *(dst+51) = *(src+51);
+    *(dst+52) = *(src+52);
+    *(dst+53) = *(src+53);
     __sinit_jiji_cpp();
 }
 #pragma opt_propagation reset
@@ -320,7 +320,7 @@ static const s32 sJijiFrames[11][4] = {
 };
 
 static inline s32 jijiFrame(u8* p) { return *(s32*)(p + 0x238) + sJijiFrames[*(s32*)(p + 0x264)][*(s32*)(p + 0x248)]; }
-extern "C" void fn_801F06F0(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80307AC8(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c);
@@ -415,31 +415,31 @@ extern "C" void fn_8037B7F8(JijiDrawState* actor) {
         return;
     }
     if (actor->mVariant == 0x11 && actor->mState == 2) {
-        fn_801F06F0(actor, "enemy_gc_sob.bin", 0x2b1, 0, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(actor, "enemy_gc_sob.bin", 0x2b1, 0, 7, 1.0f, 1.0f);
     } else if (actor->mVariant == 0x12 || actor->mVariant == 0x13 || actor->mVariant == 0x14) {
         DrawRec draw;
         ((u8*)&draw.w10)[3] = actor->unk_270;
-        fn_801F06F0(actor, "enemy_gc_sob.bin",
+        Actor_DrawSprite(actor, "enemy_gc_sob.bin",
                     actor->mFirstSprite + actor->mFrame + sJijiFrames[actor->mFrameLayout][actor->mFacing],
                     &draw, 7, 1.0f, 1.0f);
     } else if (actor->mVariant == 0x23 && actor->mAnimEffect != 0 &&
                fn_80316E34(actor->mAnimEffect) >= 0) {
-        fn_801F06F0(actor, "enemy_both2_sob.bin", actor->mFirstSprite + fn_80316E34(actor->mAnimEffect), 0, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(actor, "enemy_both2_sob.bin", actor->mFirstSprite + fn_80316E34(actor->mAnimEffect), 0, 7, 1.0f, 1.0f);
         fn_803075AC(actor->mRoomSpriteHandle, actor->mRoom, &actor->mPos,
                     actor->mFirstSprite + fn_80316E34(actor->mAnimEffect), 0, 2, -1, 0, 0, 0);
     } else if (actor->mSpriteBank == 0) {
-        fn_801F06F0(actor, "enemy_gc_sob.bin",
+        Actor_DrawSprite(actor, "enemy_gc_sob.bin",
                     actor->mFirstSprite + actor->mFrame + sJijiFrames[actor->mFrameLayout][actor->mFacing],
                     0, -1, 1.0f, 1.0f);
     } else if (actor->mSpriteBank == 1) {
-        fn_801F06F0(actor, "enemy_both_sob.bin",
+        Actor_DrawSprite(actor, "enemy_both_sob.bin",
                     actor->mFirstSprite + actor->mFrame + sJijiFrames[actor->mFrameLayout][actor->mFacing],
                     0, 7, 1.0f, 1.0f);
         fn_80307AC8(actor->mRoomSpriteHandle, actor->mRoom, &actor->mPos,
                     actor->mFirstSprite + actor->mFrame + sJijiFrames[actor->mFrameLayout][actor->mFacing],
                     0, 0, -1);
     } else {
-        fn_801F06F0(actor, "enemy_both2_sob.bin",
+        Actor_DrawSprite(actor, "enemy_both2_sob.bin",
                     actor->mFirstSprite + actor->mFrame + sJijiFrames[actor->mFrameLayout][actor->mFacing],
                     0, 7, 1.0f, 1.0f);
         fn_803075AC(actor->mRoomSpriteHandle, actor->mRoom, &actor->mPos,

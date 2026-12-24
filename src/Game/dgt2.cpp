@@ -49,7 +49,7 @@ extern void* lbl_804A1FA0[];
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
-extern "C" void fn_801F06F0(void* a, const char* tbl, s32 idx, DrawRec* rec, s32 p5, f32 f6, f32 f7);
+extern "C" void Actor_DrawSprite(void* a, const char* tbl, s32 idx, DrawRec* rec, s32 p5, f32 f6, f32 f7);
 extern const f32 lbl_8053E1D8;
 extern const f32 lbl_8053E1DC;
 extern const f32 lbl_8053E1E0;
@@ -61,7 +61,7 @@ static inline void dgt2DrawAt(void* this_, s32 idx, DrawRec* rec, const JGeometr
     char* p = (char*)this_;
     *(JGeometry::TVec3<f32>*)(p + 0xc) = *pos;
     *(f32*)(p + 0x14) = z;
-    fn_801F06F0(this_, lbl_804674F0, idx, rec, -1, a, b);
+    Actor_DrawSprite(this_, lbl_804674F0, idx, rec, -1, a, b);
 }
 
 static inline void dgt2DrawAtK(void* this_, s32 idx, DrawRec* rec, s8 kind, const JGeometry::TVec3<f32>* pos, f32 z, f32 a, f32 b) {
@@ -69,7 +69,7 @@ static inline void dgt2DrawAtK(void* this_, s32 idx, DrawRec* rec, s8 kind, cons
     *(JGeometry::TVec3<f32>*)(p + 0xc) = *pos;
     *(f32*)(p + 0x14) = z;
     rec->b1d = kind;
-    fn_801F06F0(this_, lbl_804674F0, idx, rec, -1, a, b);
+    Actor_DrawSprite(this_, lbl_804674F0, idx, rec, -1, a, b);
 }
 
 static inline void dgt2RotScale(f32 (*m)[4], f32 ry, const f32 s) {

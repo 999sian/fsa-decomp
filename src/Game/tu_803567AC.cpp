@@ -151,7 +151,7 @@ static const MovingSpriteEntry sMovingSprites[11] = {
     { 0, 0x540 }, { 0, 0x537 }, { 0, 0x53b }, { 1, 0x14c }, { 0, 0x530 },
 };
 extern "C" float lbl_805427E4;
-extern "C" void fn_801F06F0(void* this_, const char* file, int sprite, int p4, int p5, float f6, float f7);
+extern "C" void Actor_DrawSprite(void* this_, const char* file, int sprite, int p4, int p5, float f6, float f7);
 extern "C" void fn_80307AC8(void* obj, unsigned int id, void* pos, int kind, unsigned int a, unsigned int b, int c);
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8 fn_801F6758(void* pos, u32 room, f32 r);
@@ -173,7 +173,7 @@ extern "C" void fn_80356A24(char* this_) {
         } else {
             sprite = sMovingSprites[*(s32*)(this_ + 0x250)].base + lbl_80472390[*(s32*)(this_ + 0x250)].movingSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
         }
-        fn_801F06F0(this_, file, sprite, 0, 0, lbl_805427E4, lbl_805427E4);
+        Actor_DrawSprite(this_, file, sprite, 0, 0, lbl_805427E4, lbl_805427E4);
         if (*(int*)(this_ + 0x250) == 5) {
             fn_80307AC8(*(void**)(this_ + 0x198), *(unsigned int*)(this_ + 4), this_ + 0xc, sprite, 0, 0, -1);
         }

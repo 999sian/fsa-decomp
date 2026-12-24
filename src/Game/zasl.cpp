@@ -8,7 +8,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 
-extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern char lbl_8046A3AC[];
 extern const f32 lbl_8053F9E8;
 extern "C" void ItemBase_Init(void*);
@@ -95,7 +95,7 @@ extern "C" void* fn_8020C0A8(void* this_, s16 freeFlag) {
 extern "C" void fn_8020C138(u8* this_) {
     DrawRec rec;
     rec.ids[2] = 4;
-    fn_801F06F0(this_, lbl_8046A3AC, *(u32*)(this_ + 0x280) + 0x2c9, &rec, 0, lbl_8053F9E8, lbl_8053F9E8);
+    Actor_DrawSprite(this_, lbl_8046A3AC, *(u32*)(this_ + 0x280) + 0x2c9, &rec, 0, lbl_8053F9E8, lbl_8053F9E8);
 }
 
 #pragma opt_propagation off

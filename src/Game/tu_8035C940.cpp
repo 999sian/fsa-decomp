@@ -28,7 +28,7 @@ extern const f32 lbl_80542970;
 extern const f32 lbl_80542974;
 extern const f32 lbl_80542978;
 extern const f32 lbl_8054297C;
-extern "C" void fn_801F06F0(void* this_, const void* anim, f32 a, f32 b, s32 frame, DrawRec* rec, s32 flag);
+extern "C" void Actor_DrawSprite(void* this_, const void* anim, f32 a, f32 b, s32 frame, DrawRec* rec, s32 flag);
 extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 mask, const void* anim, s32 frame, s32 e);
 
 struct Unk8035CD00 {
@@ -456,10 +456,10 @@ extern "C" void fn_8035D7BC(char* this_) {
     char* p = this_;
     s32 state = *(s32*)(p + 0x240);
     if (state == 0) {
-        fn_801F06F0(p, base + 0xa4, lbl_80542954, lbl_80542954,
+        Actor_DrawSprite(p, base + 0xa4, lbl_80542954, lbl_80542954,
                     *(s32*)(p + 0x250) + *(s32*)(p + 0x248), 0, 7);
     } else if (state == 1) {
-        fn_801F06F0(p, base + 0xb8, lbl_80542954, lbl_80542954,
+        Actor_DrawSprite(p, base + 0xb8, lbl_80542954, lbl_80542954,
                     *(s32*)(p + 0x250) + *(s32*)(p + 0x248), 0, 7);
     } else if (state == 2) {
         JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(p + 0xc);
@@ -469,7 +469,7 @@ extern "C" void fn_8035D7BC(char* this_) {
             *(f32*)(p + 0x14) = 0.0f;
             rec.b1d = -1;
         }
-        fn_801F06F0(p, base + 0xcc, lbl_80542954, lbl_80542954,
+        Actor_DrawSprite(p, base + 0xcc, lbl_80542954, lbl_80542954,
                     *(s32*)(p + 0x250) + *(s32*)(p + 0x248), &rec, -1);
         *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
         f32 s = (512.0f - ((*(f32*)(p + 0x14)) - 13.0f)) / 512.0f;

@@ -7,7 +7,7 @@
 
 extern "C" double sin(double);
 extern "C" double cos(double);
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, void* rec, f32 sx, f32 sy, s32 mode);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, void* rec, f32 sx, f32 sy, s32 mode);
 extern "C" void fn_802F86CC(void* map, void* pos, void* res, s32 idx, void* rec, f32 sx, f32 sy);
 extern u8* lbl_8053AAF8;
 extern const f32 lbl_8053D7F8;
@@ -84,7 +84,7 @@ extern "C" void fn_80166BD0(u8* this_) {
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, idx, &r, 1.0f, 1.0f);
         }
     } else {
-        fn_801F06F0(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x250) + 0x9d, 0, 1.0f, 1.0f, 0);
+        Actor_DrawSprite(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x250) + 0x9d, 0, 1.0f, 1.0f, 0);
     }
 }
 

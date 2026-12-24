@@ -10,7 +10,7 @@ extern "C" s32 lbl_804AB810[];
 extern "C" char lbl_80471A50[];
 extern "C" void* lbl_8053AB10;
 extern "C" void fn_802F86CC(void*, void*, void*, s32, DrawRec*, f32, f32);
-extern "C" void fn_801F06F0(Actor*, void*, s32, DrawRec*, s32, f32, f32);
+extern "C" void Actor_DrawSprite(Actor*, void*, s32, DrawRec*, s32, f32, f32);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 struct FsaResourceManager {
     virtual void v00();
@@ -109,7 +109,7 @@ extern "C" void fn_8032DF94(Ry02* p) {
         rec.mSubLayer = 1;
         if (p->mPos.z != lbl_80541E40) rec.mLayer = 1;
         sprite = p->mFrame + lbl_804AB810[p->mKind];
-        fn_801F06F0(p, lbl_80471A50, sprite, &rec, shadow, lbl_80541E44, lbl_80541E44);
+        Actor_DrawSprite(p, lbl_80471A50, sprite, &rec, shadow, lbl_80541E44, lbl_80541E44);
     } else {
         rec.b2d = 1;
         sprite = p->mFrame + lbl_804AB810[p->mKind];

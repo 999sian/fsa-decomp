@@ -30,12 +30,12 @@ extern char* lbl_8053AAF8;
 extern f32 lbl_8054178C;
 extern "C" char lbl_80471420[];
 extern "C" f32 lbl_8054177C;
-extern "C" void fn_801F06F0(void* a, void* p2, s32 idx, void* p4, s32 p5, f32 f1, f32 f2);
+extern "C" void Actor_DrawSprite(void* a, void* p2, s32 idx, void* p4, s32 p5, f32 f1, f32 f2);
 extern "C" void fn_80307AC8(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c);
 #pragma opt_propagation off
 extern "C" void fn_8030FDD8(char* p) {
     if (*(u8*)(p + 0x288)) {
-        fn_801F06F0(p, lbl_80471420, *(s32*)(p + 0x240) + 0x12c, 0, 0, lbl_8054177C, lbl_8054177C);
+        Actor_DrawSprite(p, lbl_80471420, *(s32*)(p + 0x240) + 0x12c, 0, 0, lbl_8054177C, lbl_8054177C);
         fn_80307AC8(*(void**)(p + 0x198), *(u32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x240) + 0x12c, 0, 0, -1);
     } else {
         s32 n = *(s32*)(p + 0x238);
@@ -43,7 +43,7 @@ extern "C" void fn_8030FDD8(char* p) {
         n *= 2;
         frame = n + frame;
         frame += 0xec;
-        fn_801F06F0(p, lbl_80471420, frame, 0, 0, lbl_8054177C, lbl_8054177C);
+        Actor_DrawSprite(p, lbl_80471420, frame, 0, 0, lbl_8054177C, lbl_8054177C);
         n = *(s32*)(p + 0x238);
         frame = *(s32*)(p + 0x240);
         n *= 2;

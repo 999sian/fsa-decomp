@@ -3,7 +3,7 @@
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "Game/Rope.h"
-extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801D2264(void* obj, s32 a, u32 b);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void ItemBase_Init(void* this_);
@@ -49,7 +49,7 @@ extern "C" void* fn_801B7784(void* this_, s16 freeFlag) {
 }
 
 extern "C" void fn_801B7814(u8* this_) {
-    fn_801F06F0(this_, lbl_80469168, *(s32*)(this_ + 0x280) + 0xb5, 0, 0, 1.0f, 1.0f);
+    Actor_DrawSprite(this_, lbl_80469168, *(s32*)(this_ + 0x280) + 0xb5, 0, 0, 1.0f, 1.0f);
 }
 
 static inline f32 rope_lerp(f32 a, f32 b, f32 t) { return t * (b - a) + a; }

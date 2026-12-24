@@ -79,7 +79,7 @@ extern u8* lbl_8053AAF8;
 extern u8* lbl_8053AB10;
 extern const char lbl_8046F090[];
 extern const char lbl_8046F0A4[];
-extern "C" void fn_801F06F0(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, DrawRec* prm);
 
 extern "C" void fn_802E2998(u8* this_) {
@@ -90,9 +90,9 @@ extern "C" void fn_802E2998(u8* this_) {
         for (s32 i = 0; i < 4; i++) {
             *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + i * 0xc);
             if (*(s32*)(this_ + 0x288 + i * 4) == 1) {
-                fn_801F06F0(this_, lbl_8046F090, 0x25a, 0, 7, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_8046F090, 0x25a, 0, 7, 1.0f, 1.0f);
             } else {
-                fn_801F06F0(this_, lbl_8046F090, 0x25b, 0, 7, 1.0f, 1.0f);
+                Actor_DrawSprite(this_, lbl_8046F090, 0x25b, 0, 7, 1.0f, 1.0f);
             }
         }
         *(f32*)(this_ + 0xc) = x;

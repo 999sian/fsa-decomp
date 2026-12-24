@@ -55,7 +55,7 @@ struct Slr3VT {
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern const char lbl_804667D8[];
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 // Draw the SLR3 body, connecting segments, and spinning tip.
 extern "C" void fn_80170008(SLR3DrawState* actor) {
     f32 sinXSinY, cosXSinZ, cosXCosZ;
@@ -78,7 +78,7 @@ extern "C" void fn_80170008(SLR3DrawState* actor) {
         }
     }
     draw.ids[8] = actor->mPalette;
-    fn_801F06F0(actor, lbl_804667D8, actor->mBodyFrame + SLR3_BODY_FRAME_BASE, &draw, 7, 1.0f, 1.0f);
+    Actor_DrawSprite(actor, lbl_804667D8, actor->mBodyFrame + SLR3_BODY_FRAME_BASE, &draw, 7, 1.0f, 1.0f);
     if (actor->unk_244 == 0) {
         draw.mSubLayer = 1;
     } else {
@@ -100,7 +100,7 @@ extern "C" void fn_80170008(SLR3DrawState* actor) {
         actor->mPos.x = ((SLR3DrawState*)segmentCursor)->mSegmentPositions[0].x;
         actor->mPos.y = ((SLR3DrawState*)segmentCursor)->mSegmentPositions[0].y;
         actor->mPos.z = ((SLR3DrawState*)segmentCursor)->mSegmentPositions[0].z;
-        fn_801F06F0(actor, lbl_804667D8, SLR3_SEGMENT_FRAME, &draw, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(actor, lbl_804667D8, SLR3_SEGMENT_FRAME, &draw, 7, 1.0f, 1.0f);
         segmentCursor += sizeof(Vec);
     }
     actor->mPos.x = bodyX;
@@ -142,7 +142,7 @@ extern "C" void fn_80170008(SLR3DrawState* actor) {
     actor->mPos.x = actor->mTipPos.x;
     actor->mPos.y = actor->mTipPos.y;
     actor->mPos.z = actor->mTipPos.z;
-    fn_801F06F0(actor, lbl_804667D8, SLR3_TIP_FRAME, &draw, 7, 1.0f, 1.0f);
+    Actor_DrawSprite(actor, lbl_804667D8, SLR3_TIP_FRAME, &draw, 7, 1.0f, 1.0f);
     actor->mPos.x = bodyX;
     actor->mPos.y = bodyY;
     actor->mPos.z = bodyZ;

@@ -3,7 +3,7 @@
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
-extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_8030C210(void* obj, void* pos);
 extern "C" u32 getMapCellType(void* p);
 extern "C" int fn_801F15BC(void* this_, void* a, void* b);
@@ -77,7 +77,7 @@ extern "C" void fn_801BA670(u8* this_) {
         *(s8*)&rec.b1c = -1;
         break;
     }
-    fn_801F06F0(this_, lbl_80469380, *(s32*)(this_ + 0x280) + 0xd5, &rec, -1, lbl_8053EBB0, lbl_8053EBB0);
+    Actor_DrawSprite(this_, lbl_80469380, *(s32*)(this_ + 0x280) + 0xd5, &rec, -1, lbl_8053EBB0, lbl_8053EBB0);
 }
 
 extern "C" void fn_801BA854(u8* this_) {

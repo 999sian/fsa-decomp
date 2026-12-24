@@ -722,7 +722,7 @@ extern "C" void fn_803613D0(u8* param_1) {
 
 extern "C" char lbl_804742F4[];
 extern "C" const u16 lbl_805429F8[4];
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 mask, const char* name, s32 id, s32 e);
 extern "C" void fn_80361424(u8* param_1) {
     DrawRec rec;
@@ -772,9 +772,9 @@ extern "C" void fn_80361424(u8* param_1) {
     rec.w18 = mtx;
 
     if (sel == 0) {
-        fn_801F06F0(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, 7, 1.0f, 1.0f);
     } else {
-        fn_801F06F0(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, -1, 1.0f, 1.0f);
+        Actor_DrawSprite(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, -1, 1.0f, 1.0f);
         rec.b1c = 0;
         rec.b1d = 0xff;
         s32 id = *(s32*)(param_1 + 0x23c) + 0x3e0;
@@ -812,7 +812,7 @@ extern "C" void fn_803616FC(u8* actor) {
     JGeometry::TVec3<f32> savedPos;
     rec.b1f = 0;
     savedPos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
-    fn_801F06F0(actor, lbl_804742F4, 0x279, &rec, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(actor, lbl_804742F4, 0x279, &rec, -1, 1.0f, 1.0f);
     ((u8*)&rec)[0x13] = 0xc8; // colour alpha
     if (*(u32*)(actor + 0x138) == 0)
         Actor_DrawShadow(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x279, 0);
@@ -839,7 +839,7 @@ extern "C" void fn_803616FC(u8* actor) {
     rec.w18 = rotMtx;
 
     *(f32*)(actor + 0x10) += -21.0f;
-    fn_801F06F0(actor, lbl_804742F4, 0x27a, &rec, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(actor, lbl_804742F4, 0x27a, &rec, -1, 1.0f, 1.0f);
     *(f32*)(actor + 0x10) -= -21.0f;
     ((u8*)&rec)[0x13] = 0xc8;
     *(f32*)(actor + 0x10) += -10.5f;
@@ -856,7 +856,7 @@ extern const f32 lbl_80542A40;
 static inline void drawOwlDefault(u8* param_1) {
     DrawRec rec;
     rec.b1f = 0;
-    fn_801F06F0(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x25c, &rec, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x25c, &rec, -1, 1.0f, 1.0f);
     *(u8*)((u8*)&rec + 0x13) = 200;
     s32 id = *(s32*)(param_1 + 0x23c) + 0x25c;
     if (*(u32*)(param_1 + 0x138) == 0) {
@@ -879,7 +879,7 @@ extern "C" void fn_80361A78(u8* param_1) {
             rec.b1f = 0;
             rec.b1c = *(u8*)(param_1 + 0x24c);
             rec.b1d = *(u8*)(param_1 + 0x24d);
-            fn_801F06F0(param_1, lbl_80474308, *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c), &rec, -1, 1.0f, 1.0f);
+            Actor_DrawSprite(param_1, lbl_80474308, *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c), &rec, -1, 1.0f, 1.0f);
             if (*(s8*)(param_1 + 0x24c) < 0) {
                 rec.b1c = 0;
             }

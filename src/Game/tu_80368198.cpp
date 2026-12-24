@@ -93,7 +93,7 @@ extern "C" void __dt__13Base_8010E074Fv(void* this_, int how);
 extern "C" void fn_8036A65C(void* this_);
 extern "C" void Actor_PlaySound(void* self, u32 msg, s32 flag);
 extern "C" void fn_8010DF58(void* this_);
-extern "C" void fn_801F06F0(void* self, void* tbl, s32 idx, EffArgs* args, s32 n, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* self, void* tbl, s32 idx, EffArgs* args, s32 n, f32 a, f32 b);
 extern "C" void fn_803683AC(void* this_);
 extern "C" void fn_8036A894(void* this_);
 extern "C" void fn_8036AC58(void* this_, void* param);
@@ -230,11 +230,11 @@ extern "C" void fn_803683AC(void* this_) {
         if (state == 0) {
             *(JGeometry::TVec3<f32>*)(self + 0xc) = ((Obj8036C750*)self)->trail[i];
             ((u8*)&rec.w10)[3] = 0xff;
-            fn_801F06F0(self, tbl + 0x210, *first + 8, (EffArgs*)&rec, 7, 1.0f, 1.0f);
+            Actor_DrawSprite(self, tbl + 0x210, *first + 8, (EffArgs*)&rec, 7, 1.0f, 1.0f);
         } else if (state != 1 && state != 4) {
             *(JGeometry::TVec3<f32>*)(self + 0xc) = ((Obj8036C750*)self)->trail[i];
             ((u8*)&rec.w10)[3] = 0xff;
-            fn_801F06F0(self, tbl + 0x224, *(s32*)(self + 0x264) + *second, (EffArgs*)&rec, -1, 1.0f, 1.0f);
+            Actor_DrawSprite(self, tbl + 0x224, *(s32*)(self + 0x264) + *second, (EffArgs*)&rec, -1, 1.0f, 1.0f);
             f32 z = ((Obj8036C750*)self)->trail[i].z;
             if (z < lbl_80542C68) ((u8*)&rec.w10)[3] = 255 - (s32)z;
             else ((u8*)&rec.w10)[3] = 0;
@@ -247,7 +247,7 @@ extern "C" void fn_803683AC(void* this_) {
     *(JGeometry::TVec3<f32>*)(self + 0xc) = saved;
 }
 extern const f32 lbl_80542C78;
-extern "C" void fn_801F06F0(void* self, void* tbl, s32 idx, EffArgs* args, s32 n, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* self, void* tbl, s32 idx, EffArgs* args, s32 n, f32 a, f32 b);
 extern "C" void UpdateEmitterPosition(void* obj, Vec3f* v, s32 a, s32 b, s32 c);
 extern "C" void fn_80368660(void* this_) {
     char* base=(char*)lbl_80474C38;
@@ -367,7 +367,7 @@ extern "C" void fn_80368660(void* this_) {
                 if (*(s32*)(objects+0x294) == 0) {
                     *(JGeometry::TVec3<f32>*)(self+0xc)=*(JGeometry::TVec3<f32>*)(vertices+0x2a8);
                     *(f32*)(self+0x14)=lbl_80542C78;
-                    fn_801F06F0(self, base + 0x224,
+                    Actor_DrawSprite(self, base + 0x224,
                                 *(s32*)(self + 0x264) + *tableA,
                                 &args, 7, 1.0f, 1.0f);
                     if (*(void**)(objects+0x3bc) != 0) {
@@ -401,7 +401,7 @@ extern "C" void fn_80368660(void* this_) {
                     fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 0x4), self+0xc,
                                 *(s32*)(self + 0x264) + *tableB, 0, 1, -1, 0, 0, 0);
                 } else {
-                    fn_801F06F0(self, base + 0x210,
+                    Actor_DrawSprite(self, base + 0x210,
                                 *(s32*)(self + 0x264) + *tableB,
                                 &args, 7, 1.0f, 1.0f);
                 }
@@ -409,7 +409,7 @@ extern "C" void fn_80368660(void* this_) {
                 *(f32*)(self+0xc)=*(f32*)(vertices+0x2a8);
                 *(f32*)(self+0x10)=*(f32*)(vertices+0x2ac);
                 *(f32*)(self+0x14)=*(f32*)(vertices+0x2b0);
-                fn_801F06F0(self,base+0x210,*(s32*)(self+0x264) + *tableB,&args,7,1.0f,1.0f);
+                Actor_DrawSprite(self,base+0x210,*(s32*)(self+0x264) + *tableB,&args,7,1.0f,1.0f);
             }
         }
         *(JGeometry::TVec3<f32>*)(self+0xc)=saved;

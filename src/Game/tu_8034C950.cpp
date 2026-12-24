@@ -57,7 +57,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 fn_8023CB24(s32 holder);
 extern "C" s32 fn_8023CA88(s32 holder);
-extern "C" void fn_801F06F0(Actor* a, const char* name, s32 id, YasiDrawParam* param, s32 p5, f32 f6, f32 f7);
+extern "C" void Actor_DrawSprite(Actor* a, const char* name, s32 id, YasiDrawParam* param, s32 p5, f32 f6, f32 f7);
 extern "C" void fn_80307AC8(u32 x, u32 y, void* v, s32 p, s32 p6, u32 u, s32 minus1);
 extern "C" void fn_803075AC(u32 x, u32 y, void* v, s32 p, s32 sign, s32 two, s32 minus1, u8 p7, u32 u, s32 zero);
 
@@ -143,7 +143,7 @@ extern "C" void fn_8034CC98(Actor* a) {
     } else {
         fn_803075AC(a->field_198, a->field_04, &a->field_0C, 0x2b, 0, 2, -1, 1, 0, 0);
     }
-    fn_801F06F0(a, lbl_804721B0, 0x2b, &param, flag, 1.0f, 1.0f);
+    Actor_DrawSprite(a, lbl_804721B0, 0x2b, &param, flag, 1.0f, 1.0f);
     JGeometry::setTVec3f(&saved.x, &a->field_0C.x);
 }
 

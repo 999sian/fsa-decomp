@@ -64,7 +64,7 @@ struct ActorList80362634 {
     s32 getCount() const { return count; }
 };
 
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
 extern "C" const char lbl_80474BFC[];
 extern "C" const f32 lbl_80542B10;
 
@@ -344,11 +344,11 @@ extern "C" void fn_80362680(char* self) {
         p.unk_0x18 = vecs;
     }
     if (*(s32*)(self + 0x258) == 0) {
-        fn_801F06F0(self, names + 0x8b4, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
+        Actor_DrawSprite(self, names + 0x8b4, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
     } else if (*(s32*)(self + 0x258) == 1) {
-        fn_801F06F0(self, names + 0x8c8, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
+        Actor_DrawSprite(self, names + 0x8c8, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
     } else if (*(s32*)(self + 0x258) == 2) {
-        fn_801F06F0(self, names + 0x8dc, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
+        Actor_DrawSprite(self, names + 0x8dc, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
     }
 }
 #pragma opt_propagation reset
@@ -373,7 +373,7 @@ extern "C" void fn_803628D4(char* self) {
   p.w18 = mtxA;
   *(f32*)(self + 0x10) -= lbl_80474BB8[(*(s32*)(self + 0x268) & 7) - 5];
  }
- fn_801F06F0(self,lbl_80474BD4,*(s32*)(self+0x26c)+*(s32*)(self+0x264),(s32)&p,-1,lbl_80542B10,lbl_80542B10);
+ Actor_DrawSprite(self,lbl_80474BD4,*(s32*)(self+0x26c)+*(s32*)(self+0x264),(s32)&p,-1,lbl_80542B10,lbl_80542B10);
  *(JGeometry::TVec3<f32>*)(self + 0xc) = saved;
  mtxB[0][0] = lbl_80542B10; mtxB[0][1] = lbl_80542B0C; mtxB[0][2] = lbl_80542B0C;
  mtxB[1][0] = lbl_80542B0C; mtxB[1][1] = lbl_80542B10; mtxB[1][2] = lbl_80542B0C;
@@ -394,11 +394,11 @@ extern "C" void fn_80362B14(char* self) {
 extern "C" void fn_80362B74(char* self) {
     Vec saved;
     s32 i;
-    fn_801F06F0(self, lbl_80474BFC, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), 0, 7, 1.0f, 1.0f);
+    Actor_DrawSprite(self, lbl_80474BFC, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), 0, 7, 1.0f, 1.0f);
     JGeometry::setTVec3f((f32*)(self + 0xc), (f32*)&saved);
     for (i = 0; i < 3; i++) {
         JGeometry::setTVec3f((f32*)(self + 0x27c + i * 0xc), (f32*)(self + 0xc));
-        fn_801F06F0(self, lbl_80474BFC, *(s32*)(self + 0x2e8 + i * 4) + *(s32*)(self + 0x264), 0, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(self, lbl_80474BFC, *(s32*)(self + 0x2e8 + i * 4) + *(s32*)(self + 0x264), 0, 7, 1.0f, 1.0f);
     }
     JGeometry::setTVec3f((f32*)&saved, (f32*)(self + 0xc));
 }

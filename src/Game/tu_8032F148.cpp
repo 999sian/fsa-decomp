@@ -143,7 +143,7 @@ extern "C" void fn_8032F4A8(char* actor) {
     extern unsigned short getMapCellType(void* a, int b);
     extern int fn_8023CB24(int a);
     extern int fn_8023CA88(int a);
-    extern void fn_801F06F0(char* a, void* p2, int p3, void* p4, int p5, float f6, float f7);
+    extern void Actor_DrawSprite(char* a, void* p2, int p3, void* p4, int p5, float f6, float f7);
     extern void fn_803075AC(void* h, int room, void* pos, int idx, int a, int b, int c, int d, int e, int f);
 
     if (*(unsigned char*)(actor + 0x2a7) != 1 && *(unsigned char*)(actor + 0x288) != 0) {
@@ -210,20 +210,20 @@ extern "C" void fn_8032F4A8(char* actor) {
                 drawOptions.b1d = fn_8023CB24(*(int*)(actor + 0x25c)) + 1;
                 drawOptions.b1c = fn_8023CA88(*(int*)(actor + 0x25c));
                 if (*(int*)(actor + 0x290) != 2) {
-                    fn_801F06F0(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x11, &drawOptions, -1, lbl_80541EBC, lbl_80541EBC);
+                    Actor_DrawSprite(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x11, &drawOptions, -1, lbl_80541EBC, lbl_80541EBC);
                     fn_803075AC(*(void**)(actor + 0x198), *(int*)(actor + 4), actor + 0xc, 0x11, 0, 2, -1, 1, 0, 0);
                 } else {
-                    fn_801F06F0(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x1d, &drawOptions, -1, lbl_80541EBC, lbl_80541EBC);
+                    Actor_DrawSprite(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x1d, &drawOptions, -1, lbl_80541EBC, lbl_80541EBC);
                     fn_803075AC(*(void**)(actor + 0x198), *(int*)(actor + 4), actor + 0xc, 0x1d, 0, 2, -1, 1, 0, 0);
                 }
             }
         } else {
             int animationState = *(int*)(actor + 0x290);
             if (animationState == 2 || ((animationState == 0 || animationState == 6 || animationState == 1) && *(unsigned char*)(actor + 0x2a1) == 1)) {
-                fn_801F06F0(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x2c7, &drawOptions, shadowOptions, lbl_80541EBC, lbl_80541EBC);
+                Actor_DrawSprite(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x2c7, &drawOptions, shadowOptions, lbl_80541EBC, lbl_80541EBC);
                 fn_803075AC(*(void**)(actor + 0x198), *(int*)(actor + 4), actor + 0xc, *(int*)(actor + 0x264) + 0x2c7, 0, 2, -1, spriteKind, 0, 0);
             } else {
-                fn_801F06F0(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x2af, &drawOptions, shadowOptions, lbl_80541EBC, lbl_80541EBC);
+                Actor_DrawSprite(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x2af, &drawOptions, shadowOptions, lbl_80541EBC, lbl_80541EBC);
                 fn_803075AC(*(void**)(actor + 0x198), *(int*)(actor + 4), actor + 0xc, *(int*)(actor + 0x264) + 0x2af, 0, 2, -1, spriteKind, 0, 0);
             }
         }

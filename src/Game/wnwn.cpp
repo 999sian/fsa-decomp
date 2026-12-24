@@ -229,7 +229,7 @@ struct WnwnDrawParam {
     }
 };
 
-extern "C" void fn_801F06F0(void* actor, const char* tbl, s32 idx, WnwnDrawParam* param, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* tbl, s32 idx, WnwnDrawParam* param, s32 p5, f32 a, f32 b);
 extern const char lbl_80466ED8[];
 
 extern "C" void fn_80184DC4(char* this_) {
@@ -246,14 +246,14 @@ extern "C" void fn_80184DC4(char* this_) {
         w->pos.z = w->trail[i].z;
         param.f20 = 0;
         param.color = -1;
-        fn_801F06F0(this_, lbl_80466ED8, 0x13b, &param, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, lbl_80466ED8, 0x13b, &param, 7, 1.0f, 1.0f);
     }
     w->pos.x = save.x;
     w->pos.y = save.y;
     w->pos.z = save.z;
     param.f20 = 0;
     param.color = 0;
-    fn_801F06F0(this_, lbl_80466ED8, *(s32*)(this_ + 0x264) + 0x134, &param, 0, lbl_8053DF40, lbl_8053DF40);
+    Actor_DrawSprite(this_, lbl_80466ED8, *(s32*)(this_ + 0x264) + 0x134, &param, 0, lbl_8053DF40, lbl_8053DF40);
 }
 
 extern "C" void* fn_802D6A9C(void);

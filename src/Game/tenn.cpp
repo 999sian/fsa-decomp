@@ -14,7 +14,7 @@ extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 
-extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const char lbl_804684E8[];
 extern const f32 lbl_8053E4F0;
 extern const f32 lbl_8053E4F4;
@@ -109,7 +109,7 @@ extern "C" void fn_801A0754(void* this_) {
     rec.w18 = m;
     rec.w30 = 0x11;
     ((u8*)&rec)[0x13] = (u8)(s32)*(f32*)((char*)this_ + 0x340);
-    fn_801F06F0(this_, lbl_804684E8, *(s32*)((char*)this_ + 0x264) + 0x2ba, &rec, 0, 1.0f, 1.0f);
+    Actor_DrawSprite(this_, lbl_804684E8, *(s32*)((char*)this_ + 0x264) + 0x2ba, &rec, 0, 1.0f, 1.0f);
 }
 
 extern const f32 lbl_8053E508;

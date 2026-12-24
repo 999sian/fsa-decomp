@@ -30,7 +30,7 @@ extern "C" char* lbl_8053AB10;
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void PSMTXIdentity(f32 m[3][4]);
-extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
+extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, const char* name, s32 id, s32 p7);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* prm);
 extern "C" void fn_803075AC(void* a, s32 room, void* pos, s32 id, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);
@@ -105,7 +105,7 @@ extern "C" void fn_8031E144(Actor* actor) {
     }
     s32 spawnVariant = sprite->mSpawnVariant;
     if (spawnVariant == TERRAIN_SPRITE_SMALL_VARIANT_A || spawnVariant == TERRAIN_SPRITE_SMALL_VARIANT_B) {
-        fn_801F06F0(actor, spriteFile, spriteFrame, &draw, -1, lbl_80541A24, lbl_80541A24);
+        Actor_DrawSprite(actor, spriteFile, spriteFrame, &draw, -1, lbl_80541A24, lbl_80541A24);
         JGeometry::TVec3<f32> worldPosition = *(JGeometry::TVec3<f32>*)&actor->mPos;
         actor->mPos.y = actor->mPos.y - lbl_80541A24;
         if (actor->field_138 == 0) {
@@ -113,7 +113,7 @@ extern "C" void fn_8031E144(Actor* actor) {
         }
         *(JGeometry::TVec3<f32>*)&actor->mPos = worldPosition;
     } else {
-        fn_801F06F0(actor, spriteFile, spriteFrame, &draw, 7, lbl_80541A24, lbl_80541A24);
+        Actor_DrawSprite(actor, spriteFile, spriteFrame, &draw, 7, lbl_80541A24, lbl_80541A24);
     }
     fn_803075AC(*(void**)&actor->field_198, (s32)actor->mRoom, &actor->mPos, spriteFrame, 0, 2, -1, 0, 0, 0);
 }

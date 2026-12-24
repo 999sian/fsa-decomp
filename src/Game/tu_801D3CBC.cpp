@@ -51,7 +51,7 @@ extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u3
 extern "C" void fn_801EF574(u8* a, void* b, u8* c, u8* d);
 extern "C" void fn_801CD0D0(void* a, u8* b);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* name, void* p3, void* rec, f32 f1, f32 f2);
-extern "C" void fn_801F06F0(void* a, void* p2, void* p3, const void* p4, u32 p5, f32 f6, f32 f7);
+extern "C" void Actor_DrawSprite(void* a, void* p2, void* p3, const void* p4, u32 p5, f32 f6, f32 f7);
 extern "C" void fn_80307830(void* h, s32 room, void* pos, void* p3, u32 a, u32 b, u32 c, u32 k);
 extern u8 lbl_80469488[];
 extern s32 lbl_8053EDF8;
@@ -83,7 +83,7 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
             ((u8*)&draw.w10)[3] = (u8)(s32)(lbl_8053F0A0 - (lbl_8053F0A0 * (f32)*(s32*)((u8*)player + 0x24c)) / (f32)lbl_8053EDF8);
         }
         if (((u8*)&draw.w10)[3] != 0) {
-            fn_801F06F0(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
+            Actor_DrawSprite(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
         }
         s32 spriteVariant = *(s32*)((u8*)player + 0x560);
         spriteVariant += 0xc;
@@ -94,7 +94,7 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
             ((u8*)&draw.w10)[3] = 0xff;
         }
         if (((u8*)&draw.w10)[3] != 0) {
-            fn_801F06F0(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
+            Actor_DrawSprite(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
         }
     } else {
         if (playerType != 4 && *(s32*)((u8*)player + 0x248) > 8 && *(s32*)((u8*)player + 0x248) != 0x29) {
@@ -114,7 +114,7 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
                 fn_801EF574(lbl_80469488, spriteFrame, gbaPosition, draw.ids);
             }
         } else {
-            fn_801F06F0(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
+            Actor_DrawSprite(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
         }
     }
     u32 gbaPlayerType = *(u32*)((u8*)player + 0x560) & 0xff;

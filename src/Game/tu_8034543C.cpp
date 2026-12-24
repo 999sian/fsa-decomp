@@ -9,7 +9,7 @@ extern const f32 lbl_805423A0;
 extern const f32 lbl_805423A4;
 extern const f32 lbl_805423A8;
 extern const char lbl_80471FF8[];
-extern "C" void fn_801F06F0(void*, const char*, s32, DrawRec*, s32, f32, f32);
+extern "C" void Actor_DrawSprite(void*, const char*, s32, DrawRec*, s32, f32, f32);
 #include <math.h>
 
 
@@ -63,7 +63,7 @@ extern "C" void fn_8034549C(char* this_) {
     mtx[0][2] = sc * (cxcz * sy + sxsz);
     mtx[1][2] = sc * (cxsz * sy - sxcz);
     mtx[2][2] = sc * (cx * cy);
-    fn_801F06F0(this_, lbl_80471FF8, *(s32*)(this_ + 0x24c) + 0x283, &param, -1, sc, sc);
+    Actor_DrawSprite(this_, lbl_80471FF8, *(s32*)(this_ + 0x24c) + 0x283, &param, -1, sc, sc);
 }
 
 extern "C" void fn_801F71A4(f32* value, f32 target, f32 rate, f32 limit);

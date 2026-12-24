@@ -15,7 +15,7 @@ extern "C" const f32 lbl_80540C38;
 extern "C" f32 lbl_80540C44;
 extern "C" char lbl_8046D54C[];
 extern "C" u8* lbl_8053AB10;
-extern "C" void fn_801F06F0(void* a, const char* name, s32 id, void* rec, s32 p5, f32 f6, f32 f7);
+extern "C" void Actor_DrawSprite(void* a, const char* name, s32 id, void* rec, s32 p5, f32 f6, f32 f7);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 struct Col4;
 extern "C" void fn_80158B5C(void*, s32, void*, Col4, f32);
@@ -291,11 +291,11 @@ extern "C" void fn_802C0278(char* p) {
         buf = (u8*)&rec;
         buf[0x13] = (u8)*(s32*)(p + 0x24c);
         if (*(f32*)(p + 0x14) != lbl_80540C40) {
-            fn_801F06F0(p, lbl_8046D54C, *(s32*)(p + 0x238) + 0x40, &rec, 0, lbl_80540C38, lbl_80540C38);
+            Actor_DrawSprite(p, lbl_8046D54C, *(s32*)(p + 0x238) + 0x40, &rec, 0, lbl_80540C38, lbl_80540C38);
         } else if (*(s32*)(p + 0x23c) == 2) {
-            fn_801F06F0(p, lbl_8046D54C, *(s32*)(p + 0x238) + 0x20c, &rec, 0, lbl_80540C38, lbl_80540C38);
+            Actor_DrawSprite(p, lbl_8046D54C, *(s32*)(p + 0x238) + 0x20c, &rec, 0, lbl_80540C38, lbl_80540C38);
         } else {
-            fn_801F06F0(p, lbl_8046D54C, *(s32*)(p + 0x238) + 0x182, &rec, 0, lbl_80540C38, lbl_80540C38);
+            Actor_DrawSprite(p, lbl_8046D54C, *(s32*)(p + 0x238) + 0x182, &rec, 0, lbl_80540C38, lbl_80540C38);
         }
     } else if ((*(s32*)(p + 0x248) == 0 || (*(s32*)(p + 0x248) != 0 && (*(s32*)(p + 0x248) & 3) == 0)) &&
                (*(s32*)(p + 0x254) >= 0x78 || (*(s32*)(p + 0x254) != 0 && (*(s32*)(p + 0x254) & 3) == 0))) {
