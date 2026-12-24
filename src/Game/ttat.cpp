@@ -398,16 +398,34 @@ extern "C" void Ttat_UpdateParent(void* actor) {
 #pragma opt_propagation off
 extern "C" void fn_801A9CF4(void* this_) {
     char* t = (char*)this_;
-    int id;
     s32 target;
     char* c;
+    struct H {
+        static inline char* get(s32 handle) {
+            return (char*)ActorPool_GetByHandle(GetActorPool(), handle);
+        }
+        static inline void shoot(char* p) {
+            char* a;
+            s32 handle = Actor_CreateByID(GetActorPool(), 'OKTM', *(s32*)(p + 0x4), p + 0xc, 4, -1, -1);
+            if (handle >= 0) {
+                a = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
+                if (a != 0) {
+                    JGeometry::TVec3<f32> v;
+                    v.x = lbl_8053E71C * ttatSinShort(lbl_8053E720 + *(f32*)(p + 0x2b4));
+                    v.y = lbl_8053E71C * ttatCosShort(lbl_8053E720 + *(f32*)(p + 0x2b4));
+                    v.z = lbl_8053E6E0;
+                    *(JGeometry::TVec3<f32>*)(a + 0x3c) = v;
+                    *(s32*)(a + 0x98) = ClassifyBamAngleToQuadrant((s32)*(f32*)(p + 0x2b4));
+                }
+            }
+        }
+    };
 
     *(s32*)(t + 0x108) = 10000;
     fn_801F3D94(this_, 0);
     if (*(s32*)(t + 0x250) > 0 && *(u8*)(t + 0x26c) == 0) {
-        id = *(int*)(t + 0x268);
-        if (id >= 0) {
-            c = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+        if (*(s32*)(t + 0x268) >= 0) {
+            c = H::get(*(s32*)(t + 0x268));
             if (c != 0 && *(s32*)(c + 0x250) > 0) {
                 *(f32*)(t + 0x60) = lbl_8053E710;
                 *(f32*)(t + 0x64) = lbl_8053E710;
@@ -491,18 +509,7 @@ extern "C" void fn_801A9CF4(void* this_) {
         }
         if (*(s32*)(t + 0x244) == 0) {
             Actor_PlaySound(this_, 0x5002e, 0);
-            id = Actor_CreateByID(GetActorPool(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
-            if (id >= 0) {
-                c = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-                if (c != 0) {
-                    JGeometry::TVec3<f32> v;
-                    v.x = lbl_8053E71C * ttatSinShort(lbl_8053E720 + *(f32*)(t + 0x2b4));
-                    v.y = lbl_8053E71C * ttatCosShort(lbl_8053E720 + *(f32*)(t + 0x2b4));
-                    v.z = lbl_8053E6E0;
-                    *(JGeometry::TVec3<f32>*)(c + 0x3c) = v;
-                    *(s32*)(c + 0x98) = ClassifyBamAngleToQuadrant((s32)*(f32*)(t + 0x2b4));
-                }
-            }
+            H::shoot(t);
         }
         ttatSetMode(t, 2);
         *(s32*)(t + 0x230) = 11;
