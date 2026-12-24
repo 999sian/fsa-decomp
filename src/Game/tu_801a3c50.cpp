@@ -314,7 +314,7 @@ extern "C" s32 fn_801A46FC(void* this_, void* a4, void* a5) {
 // from src/Game/Saya_ForceState2_801A4D1C.cpp
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
-extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5);
+extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* a4, void* a5);
 extern "C" s32 FindPlayerTouchingBox(void*, s32, void*);
 extern "C" s32 GetPlayerActorHandle(s32);
 extern "C" u8 fn_801EAC20(void*, s32);
@@ -323,7 +323,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(void*);
 #pragma opt_propagation on
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
-extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
+extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* a4, void* a5) {
     u8* other;
     s32 kind;
     s32 id = (s32)a4;
@@ -464,12 +464,12 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
 #pragma opt_lifetimes reset
 
 // SAYA cluster, part 6/18 (88B). Vtable-slot wrapper directly invoking
-// state-handler fn_801A4754 (same external-entry-point pattern as
+// state-handler Saya_HandlePlayerTouch (same external-entry-point pattern as
 // fn_801A46FC). Return value is passed through to callers that check it.
 extern "C" s32 fn_801A4D1C(void* this_, void* a4, void* a5) {
     void* base = GetActorPool();
     void* target = ActorPool_GetByHandle(base, (u32)this_);
-    return fn_801A4754((u8*)target, a4, a5);
+    return Saya_HandlePlayerTouch((u8*)target, a4, a5);
 }
 
 extern "C" s32 FindPlayerTouchingBox(void* a, s32 room, void* b);
@@ -995,7 +995,7 @@ extern "C" s32 fn_801A6160(u8* this_) {
         res = 3;
     } else if ((r = fn_801A4D74(this_, &box, &ofs)) != 0) {
         res = 3;
-    } else if ((r = fn_801A4754(this_, &box, &ofs)) != 0) {
+    } else if ((r = Saya_HandlePlayerTouch(this_, &box, &ofs)) != 0) {
         res = 1;
     } else if ((r = fn_801A41D8(this_, &box, &ofs)) == 0x32) {
         res = 1;
