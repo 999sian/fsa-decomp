@@ -292,13 +292,36 @@ extern "C" void fn_80210D90(char* p) {
 }
 
 // near-match: register allocation differs
-#pragma opt_propagation on
-#pragma opt_common_subs on
+#pragma optimization_level 3
+#pragma gen_fsel on
 extern "C" void fn_80210E90(char* __restrict p, const JGeometry::TVec3f* v, JGeometry::TVec3f* out) {
-    Rusa_CalcPush(p, v, out);
+    out->set(0.0f, 0.0f, 0.0f);
+    if (v->z <= 0.0f && *(s32*)(p + 0x248) != 0) {
+        f32 rad = 0.9f * (16.0f * *(f32*)(p + 0x54));
+        if (rad > 2.0f) {
+            f32 dx = v->x - *(f32*)(p + 0xc);
+            f32 dy = v->y - *(f32*)(p + 0x10);
+            f32 dx2 = dx * dx;
+            f32 dy2 = dy * dy;
+            f32 d = JMAFastSqrt(dx2 + dy2);
+            if (2.0f < d && d <= rad) {
+                out->sub(*(JGeometry::TVec3f*)(p + 0xc), *v);
+                out->z = 0.0f;
+                out->normalize();
+                f32 limit = *(f32*)(p + 0x3a4);
+                f32 s = d - 2.0f - limit;
+                if (s >= 0.0f) {
+                    s = limit;
+                } else {
+                    s = d - 2.0f;
+                }
+                out->scale(s);
+            }
+        }
+    }
 }
-#pragma opt_propagation reset
-#pragma opt_common_subs reset
+#pragma gen_fsel off
+#pragma optimization_level reset
 extern "C" BOOL fn_80211000(char* p, const f32* v) {
     BOOL r = FALSE;
     if (v[2] <= 0.0f && *(s32*)(p + 0x248) != 0) {
