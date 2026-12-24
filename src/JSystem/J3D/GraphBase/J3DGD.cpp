@@ -572,10 +572,8 @@ void J3DGDSetTevColorS10(GXTevRegID id, GXColorS10 color)
 	J3DGDWriteBPCmd(r1);
 }
 
-/**
- * @note Address: 0x80076A1C
- * @note Size: 0x360
- */
+// Writes the BP fog registers 0xEE-0xF2 to the display list (the GD version of GXSetFog):
+// A, B as mantissa and exponent, C with the fog type, and the fog colour.
 void J3DGDSetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color)
 {
 	f32 A, B, C;
@@ -589,6 +587,7 @@ void J3DGDSetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXCo
 		C = startZ / (endZ - startZ);
 	}
 
+	// Normalise B into [0.5, 1] and count the shifts.
 	f32 mantissa = B;
 	u32 exponent = 1;
 	while (mantissa > 1.0) {
