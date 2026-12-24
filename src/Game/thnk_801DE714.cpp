@@ -1927,8 +1927,8 @@ extern "C" u8 fn_801E1DB4(void* this_) {
 
 extern "C" s32 fn_801CD664(s32 kind);
 
-extern "C" s32 fn_801E1DE8(void* this_) {
-    return fn_801CCF7C();
+extern "C" u8 fn_801E1DE8(void* this_) {
+    return ((u8 (*)(void))fn_801CCF7C)();
 }
 
 extern "C" void fn_801E1E08(void* this_) {
