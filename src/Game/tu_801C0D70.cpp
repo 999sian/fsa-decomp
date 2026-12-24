@@ -116,7 +116,6 @@ extern const f32 lbl_8053ED98;
 extern f32 lbl_8053ED9C;
 extern f32 lbl_8053EDA0;
 extern f32 lbl_8053EDA4;
-#pragma opt_propagation on
 
 #pragma opt_propagation off
 extern "C" s32 fn_801C0FEC(const u8* this_, const f32* param_2, f32* param_3) {
