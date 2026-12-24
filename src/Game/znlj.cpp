@@ -98,6 +98,20 @@ extern void* lbl_8049CC34[];
 #include "JSystem/JMath/JMath.h"
 
 struct ZnljRect { f32 x0, y0, x1, y1; };
+
+// ZnljActor::mState values known so far (0-2 are handled elsewhere).
+enum ZnljState {
+    ZNLJ_STATE_WAIT_HOP = 3, // on the ground, hit boxes on, until something comes near
+    ZNLJ_STATE_HOP = 4,      // in the air, hit boxes off
+    ZNLJ_STATE_LANDED = 5,   // short pause between hops
+    ZNLJ_STATE_LEAVE = 6,    // a long leap to the target point, then the actor is removed
+};
+
+enum {
+    ZNLJ_FLAG_TRIGGERED = 0x4000, // mItemFlags: something came near while waiting
+    ZNLJ_HOP_FRAMES = 45,
+    ZNLJ_LEAVE_FRAMES = 120,
+};
 struct ZnljGame { u8 pad[0x7e]; u8 mFlag7E; };
 
 struct ZnljSub270 {
