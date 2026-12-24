@@ -331,6 +331,13 @@ static inline void SetTimerDigit8041(u8* self, u32 tex, s32 idx, u32 pos) {
     GetPicture(self, hudTimerTagsB8041[idx][pos])->changeTexture((ResTIMG*)tex, 0);
 }
 
+// Tints the five pictures of a counter row red (shown while the count is negative).
+static inline void TintTimerRow8041(u8* self, const u64* tags) {
+    for (s32 i = 0; i < 5; i++) {
+        GetPicture(self, tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
+    }
+}
+
 typedef void (*Slot68Fn)(u8* self, u32 a, u32 b);
 
 // Virtual slot 68 of object returned by SubObj::w13: calls (u32, 0).
@@ -1245,21 +1252,21 @@ extern "C" void fn_8041C67C(u8* hud) {
         }
     }
 }
+#pragma opt_lifetimes on
 extern "C" void fn_8041CC04(u8* self) {
     if (self[0x28b] & 1) {
         s32 n;
-        s32 which;
+        s32 which = 0;
+        s32 value = *(s32*)(lbl_80529DEC + 0xe8);
         s32 i;
         s32 digit;
-        const u64* tags;
-        which = 0;
-        s32 v = *(s32*)(lbl_80529DEC + 0xe8);
-        n = v;
-        if (v > 9999) {
+        u32 tex;
+        n = value;
+        if (value > 9999) {
             n = 9999;
         }
         if (n < 0) {
-            tags = hudCounterTagsA8041;
+            const u64* tags = hudCounterTagsA8041;
             for (i = 0; i < 5; i++) {
                 GetPicture(self, tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
@@ -1267,9 +1274,9 @@ extern "C" void fn_8041CC04(u8* self) {
                 n = -5000;
             }
             n *= -1;
-            u32 tag = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName8041);
-            GetPicture(self, tags[0])->changeTexture((ResTIMG*)tag, 0);
-            GetPicture(self, hudCounterTagsB8041[0])->changeTexture((ResTIMG*)tag, 0);
+            tex = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName8041);
+            GetPicture(self, tags[0])->changeTexture((ResTIMG*)tex, 0);
+            GetPicture(self, hudCounterTagsB8041[0])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudCounterTagsA8041[4])->show();
             GetPicture(self, hudCounterTagsB8041[4])->show();
             which = 1;
@@ -1282,18 +1289,18 @@ extern "C" void fn_8041CC04(u8* self) {
         }
         digit = n / 1000;
         n %= 1000;
-        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
+        tex = GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]);
+        SetCounterDigitAt8041(self, which, tex);
         digit = n / 100;
         n %= 100;
-        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 1, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
+        SetCounterDigitAt8041(self, which + 1, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
         digit = n / 10;
         n %= 10;
-        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 2, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
-        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 3, GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]));
+        SetCounterDigitAt8041(self, which + 2, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
+        SetCounterDigitAt8041(self, which + 3, GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]));
     }
 }
-#pragma opt_strength_reduction reset
-#pragma opt_common_subs reset
+#pragma opt_lifetimes off
 extern u8* lbl_8053AD30;
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8023BE0C(void);
