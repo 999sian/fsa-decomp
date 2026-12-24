@@ -157,7 +157,7 @@ static inline void clearMessageQueue(int* head, int* tail, MsgEntry_80301CD0* en
     for (index = 0; index < 32; index++) clearMessageEntry(entries + index, index);
 }
 extern u8 lbl_8053AD20[4];
-extern u8 lbl_80541618[4];
+extern const u8 lbl_80541618[4];
 
 struct TextCall_80301CD0 {
     virtual void v08();
