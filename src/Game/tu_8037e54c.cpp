@@ -2235,29 +2235,21 @@ extern "C" u8 fn_8022FB1C(s32 p, s32 a);
 extern "C" s32 fn_8022CAF8(s32 p);
 extern "C" s32 fn_8022EA0C(s32 p);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
-extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
-    s32 orig;
-    u8 cc;
-    u8 bb;
-    s32 aa;
-    s32 self;
-    orig=p;
-    aa=a;
-    bb=b;
-    cc=c;
-    self=resolvePlayer(orig);
+extern "C" void fn_803895EC(s32 self, s32 p, s32 a, u8 b, u8 c) {
+    s32 orig = p;
+    self = resolvePlayer(p);
     for (p = 0; p < 4; p++) {
         if (isActive(p) == 9) {
-            if (cc) {
+            if (c) {
                 if (p == self) {
-                    fn_8022FB1C(orig, aa);
+                    fn_8022FB1C(orig, a);
                 } else if (fn_8022CAF8(p) == 4) {
-                    fn_8022FB1C(fn_8022EA0C(p), aa);
+                    fn_8022FB1C(fn_8022EA0C(p), a);
                 } else {
-                    fn_8022FB1C(p, aa);
+                    fn_8022FB1C(p, a);
                 }
             }
-            if (bb) fn_8023061C(p, 0);
+            if (b) fn_8023061C(p, 0);
             *((u8*)lbl_8053AD78->sub[resolvePlayer(p)] + 0x24) = 0;
         }
     }
@@ -2414,6 +2406,15 @@ static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
     u8* sub = (u8*)lbl_8053AD78->sub[p];
     *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
     *(s32*)(sub + 0x30) = val;
+}
+static inline void setSubFlagA(s32 p, u16 bit) { *(u16*)(getSub(p) + 0x28) |= bit; }
+static inline u16& subFlagsB(s32 p) { return *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28); }
+static inline void setSubFlagC(s32 p, u16 bit) { s32 i = p; SUBFLAGS(i) |= bit; }
+static inline void* getSubD(const s32& p) { return lbl_8053AD78->sub[p]; }
+static inline void setSubFlagE(s32 p, const u16 bit) { const s32 i = p; SUBFLAGS(i) |= bit; }
+static inline void setSubPosF(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
+    *(JGeometry::TVec3<f32>*)(getSub(p) + 0x50) = pos;
+    *(s32*)(getSub(p) + 0x30) = val;
 }
 static inline void addActive(s32 p) {
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
