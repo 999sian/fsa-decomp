@@ -224,9 +224,6 @@ static inline u8 menuFadeAlpha(const f32 elapsed, const f32 duration) {
 #pragma fp_contract on
 
 static inline f32 menuSquare(f32 t) { return t * t; }
-static inline BOOL menuSlidPast(f32 pos, f32 origin) { return pos <= origin - 400.0f; }
-static inline f32 menuSlideEnd(f32 origin) { return origin - 400.0f; }
-static inline f32 menuFloatAt(const u8* p, s32 offset) { return *(const f32*)(p + offset); }
 
 // Pane tables of the owner object, as the two reset functions (fn_80404648, fn_804049DC) walk them.
 struct Screen408;
