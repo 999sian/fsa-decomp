@@ -42,7 +42,7 @@ extern const f32 lbl_80540C88;
 extern f32 lbl_80540C80;
 extern const f32 lbl_80540C94;
 extern "C" void* GetActorPool();
-extern "C" BOOL fn_802C2684(void* unused, u8* p, f32* rect);
+extern "C" BOOL Key_IsOnLift(void* unused, u8* p, f32* rect);
 
 // ---- fn_802C1614_dtor.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -563,7 +563,7 @@ extern "C" void fn_802C24A8(u8* p) {
     vel.y /= lbl_80540C94;
 }
 
-extern "C" BOOL fn_802C2684(void* unused, u8* p, f32* rect) {
+extern "C" BOOL Key_IsOnLift(void* unused, u8* p, f32* rect) {
     if (p == 0) {
         return 0;
     }
@@ -703,7 +703,7 @@ extern "C" void fn_802C2840(u8* p) {
     if (idx != -1) {
         u32* ent = (u32*)((u8*)GetActorPool() + idx * 4);
         firstObj = (u8*)ent[2];
-        if ((u8)fn_802C2684(p, firstObj, rect)) {
+        if ((u8)Key_IsOnLift(p, firstObj, rect)) {
             JGeometry::TVec3<f32>& opos = *(JGeometry::TVec3<f32>*)(firstObj + 0xc);
             pos.z = lbl_80540C74;
             JGeometry::TVec3<f32> d(opos);
@@ -722,7 +722,7 @@ extern "C" void fn_802C2840(u8* p) {
             continue;
         }
         loopObj = (u8*)*(u32*)((u8*)GetActorPool() + 8 + idx);
-        if ((u8)fn_802C2684(p, loopObj, rect)) {
+        if ((u8)Key_IsOnLift(p, loopObj, rect)) {
             *(s32*)(p + 0x298) = i;
             pos.z = lbl_80540C74;
             last = *(JGeometry::TVec3<f32>*)(loopObj + 0xc);
