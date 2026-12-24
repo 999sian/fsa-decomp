@@ -144,7 +144,7 @@ u16 getMapCellType(s32 a, s32 b);
 u16 getMapTileId(s32 a, s32 b);
 s32 fn_801F7A6C(void* a);
 s32 fn_802DE814();
-void fn_801F52A4(const Actor* a);
+void Actor_SpawnPrizeDrops(const Actor* a);
 void fn_801CB434(u32 a, void* b, u32 c);
 s32 fn_801F7A08(void* a, u32 b);
 s32 fn_801CCDA4();
@@ -1774,7 +1774,7 @@ void Actor::v07() {
                fn_801F7A08(GetActorPool(), 0x4352544c) < 0) {
         Actor_CreateByID(GetActorPool(), (u32)0x4352544c, field_04, (f32*)&field_0C, (u32)0, -1, -1);
     } else if ((s32)field_18C != 0) {
-        fn_801F52A4(this);
+        Actor_SpawnPrizeDrops(this);
     }
 
     s32 idx;
@@ -2539,7 +2539,7 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
  * (local[4+i] name) per row and scatters each one on a ring. */
 
 #pragma opt_strength_reduction off
-extern "C" void fn_801F52A4(const Actor* a) {
+extern "C" void Actor_SpawnPrizeDrops(const Actor* a) {
     JGeometry::TVec3f p1;
     JGeometry::TVec3f p2;
     u32 name[2];
