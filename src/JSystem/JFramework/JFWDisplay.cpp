@@ -497,16 +497,16 @@ void JFWDisplay::clearEfb(int x, int y, int width, int height,
     GXSetCullMode(GX_CULL_BACK);
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2u16(param_0, param_1);
+    GXPosition2u16(x, y);
     GXTexCoord2u8(0, 0);
 
-    GXPosition2u16(param_0 + param_2, param_1);
+    GXPosition2u16(x + width, y);
     GXTexCoord2u8(1, 0);
 
-    GXPosition2u16(param_0 + param_2, param_1 + param_3);
+    GXPosition2u16(x + width, y + height);
     GXTexCoord2u8(1, 1);
 
-    GXPosition2u16(param_0, param_1 + param_3);
+    GXPosition2u16(x, y + height);
     GXTexCoord2u8(0, 1);
 
     GXSetZTexture(GX_ZT_DISABLE, GX_TF_Z24X8, 0);
