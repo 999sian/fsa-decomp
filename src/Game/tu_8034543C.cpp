@@ -94,6 +94,12 @@ static inline f32 tuRandUnit() {
     u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_805423A8;
 }
+static inline f32 tuRandRange(f32 range) {
+    return range * tuRandUnit();
+}
+static inline f32 tuRandFrom(f32 range, f32 base) {
+    return range * tuRandUnit() + base;
+}
 static inline void tuSetSwimVel(u8* self, f32 speed) {
     *(f32*)(self + 0x3c) = speed * JMASinShort(*(u16*)(self + 0x250));
     *(f32*)(self + 0x40) = speed * JMACosShort(*(u16*)(self + 0x250));
