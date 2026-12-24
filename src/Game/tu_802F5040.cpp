@@ -108,16 +108,16 @@ static inline GXColor TileShade802F(u8 shade,u8 alpha) {
 static inline void WarpTileQuad802F(u16 tile, f32 x, f32 y, f32 top, f32 bottom) {
     u16 index=tile&0xfff;
     GXWGFifo.f32=x+top;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
-    GXWGFifo.f32=lbl_80541510+x+top;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
-    GXWGFifo.f32=lbl_80541510+x+bottom;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
-    GXWGFifo.f32=x+bottom;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
+    GXWGFifo.f32=8.0f+x+top;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
+    GXWGFifo.f32=8.0f+x+bottom;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
+    GXWGFifo.f32=x+bottom;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
 }
 static inline void PlainTileQuad802F(u16 tile, f32 x, f32 y) {
     u16 index=tile&0xfff;
     GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
-    GXWGFifo.f32=lbl_80541510+x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
-    GXWGFifo.f32=lbl_80541510+x;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
-    GXWGFifo.f32=x;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
+    GXWGFifo.f32=8.0f+x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
+    GXWGFifo.f32=8.0f+x;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
+    GXWGFifo.f32=x;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
 }
 
 extern "C" f32 lbl_80541574;
@@ -2135,10 +2135,9 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
     if ((plane&7)==0 || paletteFlag) palette=1;
     else palette=2;
     s32 paletteOffset=palette*4+0x18;
-    GXTlutObj* tlut=tluts;
-    for (int i=0;i<16;i++,tlut++) {
-        GXInitTlutObj(tlut,*(u8**)(self+paletteOffset)+i*0x20,GX_TL_RGB5A3,16);
-        GXLoadTlut(tlut,lbl_8046FA30[i]);
+    for (int i=0;i<16;i++) {
+        GXInitTlutObj(&tluts[i],*(u8**)(self+paletteOffset)+i*0x20,GX_TL_RGB5A3,16);
+        GXLoadTlut(&tluts[i],lbl_8046FA30[i]);
     }
     s32* paletteCounts=counts;
     counts[0]=0;
@@ -2176,11 +2175,11 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
             }
         }
     }
-    for (int pal=0;pal<16;pal++) {
-        if (paletteCounts[pal]<=0) continue;
+    for (int pal=0;pal<16;pal++,paletteCounts++) {
+        if (*paletteCounts<=0) continue;
         GXInitTexObjCI(&texture,*(void**)(self+8),128,512,GX_TF_C4,GX_CLAMP,GX_CLAMP,GX_FALSE,lbl_8046FA30[pal]);
         GXLoadTexObj(&texture,GX_TEXMAP0);
-        GXBegin(GX_QUADS,GX_VTXFMT0,paletteCounts[pal]*4);
+        GXBegin(GX_QUADS,GX_VTXFMT0,*paletteCounts*4);
         for (int sy=0;sy<2;sy++) {
             for (int sx=0;sx<2;sx++) {
                 for (int row=0;row<16;row++) {
@@ -2190,8 +2189,8 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                     if (wave) {
                         for (int j=0;j<3;j++) {
                             shifts[j]=lbl_805414F8;
-                            int y=py+j*8;
-                            for (int n=0;n<8;n++,y++) {
+                            for (int n=0;n<8;n++) {
+                                int y=py+j*8+n;
                                 s32 idx;
                                 if (y<0) idx=0;else if (y>159) idx=159;else idx=y;
                                 shifts[j]-=wave[idx];
@@ -2230,9 +2229,8 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                                 int subY=sy*32+row*2+dy;
                                 f32 y=oy+(f32)(subY*8);
                                 for (int dx=0;dx<2;dx++) {
-                                    int subX=sx*32+col*2+dx;
                                     u16 t=(*(u16**)(self+0x24))[tile*4+dy*2+dx];
-                                    if (((t>>12)&15)==pal) PlainTileQuad802F(t,ox+(f32)(subX*8),y);
+                                    if (((t>>12)&15)==pal) PlainTileQuad802F(t,ox+(f32)((sx*32+col*2+dx)*8),y);
                                 }
                             }
                         }
