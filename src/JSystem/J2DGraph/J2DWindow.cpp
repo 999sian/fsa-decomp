@@ -1,3 +1,4 @@
+#define GX_WGPIPE_VOLATILE
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "JSystem/J2D/J2DMaterial.h"
