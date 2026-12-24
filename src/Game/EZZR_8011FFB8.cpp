@@ -554,6 +554,7 @@ extern "C" void fn_80120570(EZZR* p) {
         break;
     case 15:
         break;
+
     }
 }
 
