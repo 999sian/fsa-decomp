@@ -329,6 +329,35 @@ static inline bool isActorLanding(Actor* actor) {
     }
     return actor->field_0C.z + actor->field_3C.z < lbl_80542878;
 }
+static inline bool canPanelTurn(u8* self, s16 angle, s32& i) {
+    if (angle != 0x3e00 && angle != -0x3e00) {
+        return true;
+    }
+    f32 y1;
+    f32 x1;
+    f32 y0;
+    f32 x0;
+    x0 = *(f32*)(self + 0x60);
+    y0 = *(f32*)(self + 0x64);
+    x1 = *(f32*)(self + 0x68);
+    y1 = *(f32*)(self + 0x6c);
+    for (i = 0; i < 4; i++) {
+        for (s32 j = 0; j < 8; j++) {
+            JGeometry::TVec3f offset;
+            fn_8022E088((void*)i, j, (Vec8035A860*)&offset);
+            offset -= *(JGeometry::TVec3f*)(self + 0xc);
+            offset.z = lbl_8054286C;
+            bool inside = false;
+            if (offset.x >= x0 && offset.y >= y0 && offset.x < x1 && offset.y < y1) {
+                inside = true;
+            }
+            if (inside) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
 static inline bool canPanelTurn(u8* self, s16 angle, s32& i, s32& j) {
     if (angle != 0x3e00 && angle != -0x3e00) {
         return true;
