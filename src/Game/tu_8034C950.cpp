@@ -219,8 +219,33 @@ static inline f32 Rck2_Dist2D(const JGeometry::TVec3<f32>& a, const JGeometry::T
     return JGeometry::TUtil<f32>::sqrt(xx+yy);
 }
 
-static inline void Rck2_TakePlayers(Rck2State* p) {
+static inline void Rck2_SelectPlayers(Rck2State* p) {
     s32 count=0;
+    if(p->counts[p->direction]>=2) {
+        f32 distance[4];
+        for(s32 i=0;i<4;i++) {
+            if(p->directions[i]==p->direction) {
+                if(fn_8023E8F0(i)==1)
+                    distance[i]=PSVECDistance((RckSdkVec*)&p->field_0C,(RckSdkVec*)GetPlayerPosition(i));
+                else {
+                    p->directions[i]=-1; distance[i]=0.0f;
+                    p->counts[p->direction]--;
+                }
+            } else {p->directions[i]=-1;distance[i]=0.0f;}
+        }
+        for(s32 j=0;j<p->counts[p->direction]-2;j++) {
+            f32 farthest=0.0f;
+            s32 index;
+            for(s32 i=0;i<4;i++) {
+                if(farthest<distance[i]) {farthest=distance[i];index=i;}
+            }
+            if(farthest>0.0f) {
+                p->directions[index]=-1;distance[index]=0.0f;
+                p->counts[p->direction]--;
+            }
+        }
+    }
+    if(p->counts[p->direction]<2) return;
     u8* chosen=(u8*)p;
     for(s32 i=0;i<4;i++) {
         p->playerStates[i].position=*(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
