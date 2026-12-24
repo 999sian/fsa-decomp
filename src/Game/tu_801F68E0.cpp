@@ -1300,15 +1300,6 @@ extern "C" void fn_801F6A4C(void* pool) {
 }
 
 extern "C" s32 fn_801F732C(ActorPool* pool, s32 param, f32* center, f32* pos, s32 exceptId, f32 radius) {
-    struct Local {
-        static inline f32 dist2(f32 x, f32 y, const f32* b) {
-            f32 dy = y - b[1];
-            f32 dx = x - b[0];
-            f32 dy2 = dy * dy;
-            f32 dx2 = dx * dx;
-            return dx2 + dy2;
-        }
-    };
     f32 r2 = radius * radius;
     f32 best = FLT_MAX;
     s32 count = pool->mCount;
@@ -1320,9 +1311,25 @@ extern "C" s32 fn_801F732C(ActorPool* pool, s32 param, f32* center, f32* pos, s3
         if (a != NULL && a->mActive && param == a->mParam && exceptId != a->mId && a->mZ <= 16.0f &&
             fn_801CC9B0(a))
         {
+            f32 centerDx;
+            f32 y;
+            f32 centerDy;
+            f32 x;
             a = cur[2];
-            if (Local::dist2(a->mX, a->mY, center) <= r2) {
-                f32 d = Local::dist2(a->mX, a->mY, pos);
+            y = a->mY;
+            x = a->mX;
+            centerDy = y - center[1];
+            centerDx = x - center[0];
+            f32 centerDy2 = centerDy * centerDy;
+            f32 centerDx2 = centerDx * centerDx;
+            if (centerDx2 + centerDy2 <= r2) {
+                f32 dx;
+                f32 dy;
+                dy = y - pos[1];
+                dx = x - pos[0];
+                f32 dy2 = dy * dy;
+                f32 dx2 = dx * dx;
+                f32 d = dx2 + dy2;
                 if (d < best) {
                     best = d;
                     id = a->mId;
