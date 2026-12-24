@@ -810,8 +810,9 @@ extern "C" void fn_80363FFC(char* self) {
             dist = PSVECDistance((Vec*)(self + 0xc), &v);
             f32 inv = __fres(lbl_80542BA8 * dist);
             nextAng = ang + (s32)(lbl_80542BAC * (inv * lbl_80542BB0));
-            *(f32*)(self + 0xc) = dist * JMath::sincosTable_.mTable[(u16)nextAng >> 5].second + v.x;
-            *(f32*)(self + 0x10) = dist * JMath::sincosTable_.mTable[(u16)nextAng >> 5].first + v.y;
+            u16 a = nextAng;
+            *(f32*)(self + 0xc) = dist * JMath::sincosTable_.mTable[a >> 5].second + v.x;
+            *(f32*)(self + 0x10) = dist * JMath::sincosTable_.mTable[a >> 5].first + v.y;
             if ((u16)nextAng >= 0xe000) {
                 *(s32*)(self + 0x23c) = 0;
                 if (*(s32*)(self + 0x238) == 0) {
