@@ -281,7 +281,7 @@ extern "C" void fn_8013A1A4(unsigned char* p) {
 }
 
 extern unsigned char lbl_8049F080[];
-extern void* lbl_8053AB00;
+extern void* sGameSystemsHeap;
 extern s32 lbl_8053AB04;
 extern s8 lbl_8053AB08;
 extern "C" void fn_8013A884(const unsigned char* src);
@@ -337,51 +337,51 @@ extern "C" void* fn_8013A27C(unsigned char* this_, s16 how) {
 			destroy__7JKRHeapFv(*(void**)(this_ + 0x30));
 		}
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		fn_8016EE84(*(void**)(this_ + 0x24), 1);
 		*(void**)(this_ + 0x24) = 0;
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		fn_80191744(*(void**)(this_ + 0x20), 1);
 		*(void**)(this_ + 0x20) = 0;
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		if (*(void**)(this_ + 0x1c) != 0) {
 			((ManagerDtorObj*)*(void**)(this_ + 0x1c))->v08(1);
 		}
 		*(void**)(this_ + 0x1c) = 0;
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		if (*(void**)(this_ + 0x18) != 0) {
 			((ManagerDtorObj*)*(void**)(this_ + 0x18))->v08(1);
 		}
 		*(void**)(this_ + 0x18) = 0;
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		if (*(void**)(this_ + 0x14) != 0) {
 			((ManagerDtorObj*)*(void**)(this_ + 0x14))->v08(1);
 		}
 		*(void**)(this_ + 0x14) = 0;
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		if (*(void**)(this_ + 0x10) != 0) {
 			((ManagerDtorObj*)*(void**)(this_ + 0x10))->v08(1);
 		}
 		*(void**)(this_ + 0x10) = 0;
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		if (*(void**)(this_ + 0x8) != 0) {
 			((ManagerDtorObj*)*(void**)(this_ + 0x8))->v08(1);
 		}
 		*(void**)(this_ + 0x8) = 0;
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		if (*(void**)(this_ + 0x4) != 0) {
 			((ManagerDtorObj*)*(void**)(this_ + 0x4))->v08(1);
 		}
 		*(void**)(this_ + 0x4) = 0;
 
-		getTotalFreeSize__7JKRHeapFv(lbl_8053AB00);
+		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
 		if (*(void**)(this_ + 0xc) != 0) {
 			((ManagerDtorObj*)*(void**)(this_ + 0xc))->v08(1);
 		}
@@ -408,7 +408,7 @@ extern "C" void* fn_8013A27C(unsigned char* this_, s16 how) {
 #pragma opt_propagation reset
 extern "C" void* GameSystems_Create(u8* p, JKRHeap* heap) {
     *(void**)p = lbl_8049F080;
-    lbl_8053AB00 = heap;
+    sGameSystemsHeap = heap;
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(78480, heap, 0);
