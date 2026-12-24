@@ -467,7 +467,7 @@ static inline void SetTimerDigit(u8* this_, u32 tex, const u64* a, const u64* b,
 }
 
 // Sets digit `pos` of player idx's timer (both picture layers) to texture tex.
-static inline void SetPlayerTimerDigit(u8* this_, u32 tex, u32 idx, u32 pos) {
+static inline void SetPlayerTimerDigit(u8* this_, u32 tex, s32 idx, u32 pos) {
     GetPicture(this_, hudTimerTagsA[idx][pos])->changeTexture(tex, 0);
     GetPicture(this_, hudTimerTagsB[idx][pos])->changeTexture(tex, 0);
 }
