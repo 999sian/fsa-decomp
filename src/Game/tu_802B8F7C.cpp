@@ -25,6 +25,13 @@ extern const f32 lbl_80540B24;
 extern const f32 lbl_80540B28;
 static inline void interactionVelocity(JGeometry::TVec3f& v, f32 x, f32 y, f32 z) { v.set(x,y,z); }
 static inline f32 interactionRand() { char* manager = lbl_8053AAF8; JMARandFast* random = (JMARandFast*)(manager + 0xb4); return random->get_ufloat_1(); }
+static inline f32 interactionRandB() {
+    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+    *seed = *seed * 0x19660d + 0x3c6ef35f;
+    union { f32 f; u32 s; } out;
+    out.s = (*seed >> 9) | 0x3f800000;
+    return out.f - 1.0f;
+}
 
 extern "C" char lbl_804A88E8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
@@ -135,15 +142,15 @@ extern "C" void fn_802B8FE0(Actor* self) {
                                     Actor* item=ActorPool_GetByHandle(GetActorPool(),id);
                                     if (item!=0) {
                                         if (item->field_1A0=='KEY0') {
-                                            interactionVelocity(keyVelocity,0.35f-0.7f*interactionRand(),0.35f-0.7f*interactionRand(),5.0f+interactionRand()*2.0f);
+                                            interactionVelocity(keyVelocity,0.35f-interactionRand()*0.7f,0.35f-interactionRand()*0.7f,interactionRand()*2.0f+5.0f);
                                             *(JGeometry::TVec3f*)((char*)item+0x3c)=keyVelocity;
                                         } else if (item->field_1A0=='BHRT') {
                                             s16 angle=65536.0f*interactionRand();
                                             f32 speed=0.35f*interactionRand()+0.15f;
-                                            interactionVelocity(heartVelocity,speed*JMASinShort(angle),speed*JMACosShort(angle),5.0f+interactionRand()*2.0f);
+                                            interactionVelocity(heartVelocity,speed*JMASinShort(angle),speed*JMACosShort(angle),2.0f*interactionRand()+5.0f);
                                             *(JGeometry::TVec3f*)((char*)item+0x3c)=heartVelocity;
                                         } else {
-                                            interactionVelocity(otherVelocity,0.5f-interactionRand(),0.5f-interactionRand(),5.0f+interactionRand()*2.0f);
+                                            interactionVelocity(otherVelocity,0.5f-interactionRand(),0.5f-interactionRand(),2.0f*interactionRand()+5.0f);
                                             *(JGeometry::TVec3f*)((char*)item+0x3c)=otherVelocity;
                                         }
                                         SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x291,0,0,0,0,1,0.4f);
