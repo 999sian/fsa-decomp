@@ -1857,6 +1857,28 @@ static inline void* thnkFindTargetByGetter(ThnkWork* self) {
     }
     return found;
 }
+static inline void* thnkActorById(s32 id) { return ActorPool_GetByHandle(GetActorPool(), id); }
+static inline void* thnkFindTargetV(ThnkWork* self) {
+    void* found = 0;
+    s32 id = thnkTargetId(self, 0);
+    if (id >= 0) {
+        found = thnkActorById(id);
+    }
+    if (found == 0) {
+        id = thnkTargetId(self, 1);
+        if (id >= 0) {
+            found = thnkActorById(id);
+        }
+    }
+    if (found == 0) {
+        id = thnkTargetId(self, 2);
+        if (id >= 0) {
+            found = thnkActorById(id);
+        }
+    }
+    return found;
+}
+static inline ThnkWork* thnkFindTargetT(ThnkWork* self) { return (ThnkWork*)thnkFindTargetByGetter(self); }
 static inline void thnkSetTargetId(ThnkWork* self, s32 i, s32 id) { self->mTargetIds[i] = id; }
 static inline void thnkGetPos(ThnkWork* self, f32* pos) {
     pos[0] = self->mPosX;
