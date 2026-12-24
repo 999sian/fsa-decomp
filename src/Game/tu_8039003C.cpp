@@ -150,6 +150,8 @@ static inline void* getRes(u32 type, const char* name) {
     return ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(type, name);
 }
 
+// Creates the menu scene: registers itself as the current menu, loads the shared sprite resources once,
+// builds the TV (standard) or GBA-only (handheld) menu, and starts the menu music if it isn't playing.
 Menu_8039027C::Menu_8039027C() {
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
     lbl_8053AD80 = (u8*)this;
