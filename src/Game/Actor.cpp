@@ -2406,16 +2406,29 @@ s32 id = (s32)a->field_04; u8 same = 0; if (ee8f4_eq(fn_8023DE58(i), id) || ee8f
 extern "C" s32 fn_80236228(u32 i);
 extern "C" s32 fn_80237774(u32 i);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
+extern "C" f32 lbl_8053F770;
+/* Binary angle (0x10000 = a full turn) of the direction (x, y). */
+static inline u16 actorBamAngle(f32 x, f32 y) {
+    f32 angle = JMath::atanTable_.atan2_(x, y);
+    return (u16)(s32)(angle * lbl_8053F770);
+}
 extern "C" f32 lbl_8053F754;
 extern "C" f32 lbl_8053F770;
 #pragma opt_propagation off
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode) {
-    struct FnBox16 { u32 w[4]; };
+    struct Rect { f32 x, y, w, h; };
+    struct Mgr {
+        u8 pad[0xcc];
+        Rect tv;
+        Rect gba;
+        Rect& rect(s32 room) { return room < 8 ? tv : gba; }
+    };
+    u16 ang;
     s32 bestPri1;
     s32 bestPri2;
     Actor* a = ActorPool_GetByHandle(GetActorPool(), idx);
     f32 bestDist = lbl_8053F754;
-    u16 ang = 0;
+    ang = 0;
     s32 bestIdx = -1;
     bestPri1 = -1;
     bestPri2 = -1;
@@ -2460,18 +2473,9 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
             dx = a->field_0C.x - ((f32*)GetPlayerPosition(i))[0];
             dy = a->field_0C.y - ((f32*)GetPlayerPosition(i))[1];
         } else {
-            FnBox16 box;
-            u8* p;
-            cls = fn_8023DE58(i);
-            p = (u8*)fn_802D6A9C();
-            if (cls < 8) {
-                p += 0xcc;
-            } else {
-                p += 0xdc;
-            }
-            box = *(FnBox16*)p;
-            dx = a->field_0C.x - (((f32*)GetPlayerPosition(i))[0] - ((f32*)&box)[0]);
-            dy = a->field_0C.y - (((f32*)GetPlayerPosition(i))[1] - ((f32*)&box)[1]);
+            Rect box = ((Mgr*)fn_802D6A9C())->rect(fn_8023DE58(i));
+            dx = a->field_0C.x - (((f32*)GetPlayerPosition(i))[0] - box.x);
+            dy = a->field_0C.y - (((f32*)GetPlayerPosition(i))[1] - box.y);
         }
 
         if (mode == 0 || mode == 2) {
