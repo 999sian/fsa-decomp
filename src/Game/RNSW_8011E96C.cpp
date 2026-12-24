@@ -61,6 +61,42 @@ static inline void switchTo(u8* this_, s32 sel) {
         setFlag(sp->mFlags[0], 1);
     }
 }
+static inline void switchTo2(s32 sel, u8* this_) {
+    RNSW_Data* sp = (RNSW_Data*)(this_ + sel * 4);
+    if (sp->mFlags[0] != 0) {
+        for (int i = 0; i < 4; i++) {
+            if (i != sel && FLAGS[i] != FLAGS[sel]) {
+                setFlag(FLAGS[i], 0);
+            }
+        }
+        setFlag(sp->mFlags[0], 1);
+    }
+}
+static inline void switchTo3(u8* this_, s32 idx) {
+    s32 sel = idx;
+    RNSW_Data* sp = (RNSW_Data*)(this_ + sel * 4);
+    if (sp->mFlags[0] != 0) {
+        for (int i = 0; i < 4; i++) {
+            if (i != sel && FLAGS[i] != FLAGS[sel]) {
+                setFlag(FLAGS[i], 0);
+            }
+        }
+        setFlag(sp->mFlags[0], 1);
+    }
+}
+static inline void switchTo4(u8* this_, s32 sel) {
+    RNSW_Data* sp;
+    RNSW_Data* d = (RNSW_Data*)this_;
+    sp = (RNSW_Data*)(this_ + sel * 4);
+    if (sp->mFlags[0] != 0) {
+        for (int i = 0; i < 4; i++) {
+            if (i != sel && d->mFlags[i] != d->mFlags[sel]) {
+                setFlag(d->mFlags[i], 0);
+            }
+        }
+        setFlag(sp->mFlags[0], 1);
+    }
+}
 static inline BOOL roomHasPlayer(u8* this_) {
     if (S32(4) == 0) {
         return TRUE;
