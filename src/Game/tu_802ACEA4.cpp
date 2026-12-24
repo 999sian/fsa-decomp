@@ -126,6 +126,37 @@ static inline void platformRotation(f32 m[3][4], const f32 ry) {
     m[1][2]=czsx*sy-szcx;
     m[2][2]=cz*cy;
 }
+static inline void platformRotationY(f32 m[3][4], const f32 ry) {
+    f32 sz, sx, cz, cy, cx, sy;
+    cx=cos(0.0);
+    cy=cos(ry);
+    cz=cos(0.0);
+    sx=sin(0.0);
+    sy=sin(ry);
+    sz=sin(0.0);
+    m[0][0]=cy*cx;
+    m[1][0]=cy*sx;
+    m[2][0]=-sy;
+    f32 czcx=cz*cx;
+    f32 szsy=sz*sy;
+    f32 czsx=cz*sx;
+    f32 szsx=sz*sx;
+    f32 szcx=sz*cx;
+    m[0][1]=szsy*cx-czsx;
+    m[1][1]=szsy*sx+czcx;
+    m[2][1]=sz*cy;
+    m[0][2]=czcx*sy+szsx;
+    m[1][2]=czsx*sy-szcx;
+    m[2][2]=cz*cy;
+}
+static inline f32 platformSinA(f32 angle) {
+    if(angle<0.0f) return -sincosTable___5JMath[((u16)(s32)(-325.9493f * angle)&0x7ff)*2];
+    return sincosTable___5JMath[((u16)(s32)(angle*325.9493f)&0x7ff)*2];
+}
+static inline f32 platformCosA(f32 angle) {
+    if(angle<0.0f)angle=-angle;
+    return sincosTable___5JMath[((u16)(s32)(325.9493f * angle)&0x7ff)*2+1];
+}
 static inline f32 platformSin(f32 angle) {
     if(angle<0.0f) return -sincosTable___5JMath[((u16)(s32)(angle * -325.9493f)&0x7ff)*2];
     return sincosTable___5JMath[((u16)(s32)(325.9493f*angle)&0x7ff)*2];
@@ -135,103 +166,143 @@ static inline f32 platformCos(f32 angle) {
     return sincosTable___5JMath[((u16)(s32)(angle * 325.9493f)&0x7ff)*2+1];
 }
 
-#pragma optimization_level 3
-extern "C" void fn_802ACF04(Actor* a) {
-Actor* self=a;
-DrawRec rec;
-f32 m[3][4];
-Vec pos;
-rec.b1c=-1;rec.b1d=-2;
-m[0][3]=0.0f;m[1][3]=0.0f;m[2][3]=0.0f;
-platformScale33(m,platformScaleX[*(s32*)((u8*)self+0x234)],1.0f,platformScaleY[*(s32*)((u8*)self+0x234)]);
-rec.w18=m;
-void* texture=(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('TIMG',platformTexture);
-platformSetVec(&pos,self->field_0C.x+platformCenterX[*(s32*)((u8*)self+0x234)],self->field_0C.y+platformCenterY[*(s32*)((u8*)self+0x234)],self->field_0C.z);
-if((s32)self->field_04<8)fn_802F745C(*(void**)((u8*)lbl_8053AB10+0x20),&pos,texture,&rec);
-m[0][3]=0.0f;m[1][3]=0.0f;m[2][3]=0.0f;
+#pragma optimization_level 4
+extern "C" void fn_802ACF04(Actor* self) {
+    DrawRec rec;
+    f32 m[3][4];
+    Vec pos;
 
-{
-    f32 sz, sx, cz, cy, cx, sy;
-    f32 rotation=*(f32*)((u8*)self+0x248);
-    cx=cos(0.0);cy=cos(rotation);cz=cos(0.0);
-    sx=sin(0.0);sy=sin(rotation);sz=sin(0.0);
-    m[0][0]=cy*cx;m[1][0]=cy*sx;m[2][0]=-sy;
-    f32 czcx=cz*cx, szsy=sz*sy, czsx=cz*sx, szsx=sz*sx, szcx=sz*cx;
-    m[0][1]=szsy*cx-czsx;m[1][1]=szsy*sx+czcx;m[2][1]=sz*cy;
-    m[0][2]=czcx*sy+szsx;m[1][2]=czsx*sy-szcx;m[2][2]=cz*cy;
+    rec.b1c = -1;
+    rec.b1d = -2;
+    m[0][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][3] = 0.0f;
+    platformScale33(m, platformScaleX[*(s32*)((u8*)self + 0x234)], 1.0f, platformScaleY[*(s32*)((u8*)self + 0x234)]);
+    rec.w18 = m;
+    void* texture = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', platformTexture);
+    platformSetVec(&pos, self->field_0C.x + platformCenterX[*(s32*)((u8*)self + 0x234)],
+                   self->field_0C.y + platformCenterY[*(s32*)((u8*)self + 0x234)], self->field_0C.z);
+    if ((s32)self->field_04 < 8) {
+        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, texture, &rec);
+    }
+
+    m[0][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][3] = 0.0f;
+    platformRotation(m, *(f32*)((u8*)self + 0x248));
+    rec.b1c = -1;
+    rec.b1d = -1;
+    rec.b21 = 1;
+    rec.w18 = m;
+    switch (*(s32*)((u8*)self + 0x234)) {
+    default:
+        platformDrawModel(self, &self->field_0C, platformFloor, &rec);
+        break;
+    case 1:
+        platformDrawModel(self, &self->field_0C, platformSwordLeft, &rec);
+        break;
+    case 2:
+        platformDrawModel(self, &self->field_0C, platformHouseLeft, &rec);
+        break;
+    case 3:
+        platformDrawModel(self, &self->field_0C, platformTree0, &rec);
+        platformDrawModel(self, &self->field_0C, platformTree1, &rec);
+        break;
+    case 4:
+    case 5:
+        break;
+    case 6:
+        platformDrawModel(self, &self->field_0C, platformField, &rec);
+        break;
+    }
+
+    m[0][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][3] = 0.0f;
+    if (*(s32*)((u8*)self + 0x234) == 3 || *(s32*)((u8*)self + 0x234) == 4 || *(s32*)((u8*)self + 0x234) == 5) {
+        platformRotation(m, 3.1415927f - *(f32*)((u8*)self + 0x248));
+    } else {
+        platformRotation(m, -*(f32*)((u8*)self + 0x248));
+    }
+    rec.w18 = m;
+    switch (*(s32*)((u8*)self + 0x234)) {
+    default: {
+        Vec v0;
+        f32 angle = *(f32*)((u8*)self + 0x248);
+        f32 z = self->field_0C.z;
+        f32 x;
+        f32 y = 32.0f * platformSin(angle) + self->field_0C.y;
+        x = (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle);
+        v0.y = y;
+        v0.z = z;
+        v0.x = x;
+        platformDrawModel(self, &v0, platformFloor, &rec);
+        break;
+    }
+    case 1: {
+        Vec v1;
+        f32 angle = *(f32*)((u8*)self + 0x248);
+        f32 z = self->field_0C.z;
+        f32 x;
+        f32 y = 32.0f * platformSin(angle) + self->field_0C.y;
+        x = (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle);
+        v1.y = y;
+        v1.z = z;
+        v1.x = x;
+        platformDrawModel(self, &v1, platformSwordRight, &rec);
+        break;
+    }
+    case 2: {
+        Vec v2;
+        f32 angle = *(f32*)((u8*)self + 0x248);
+        f32 z = self->field_0C.z;
+        f32 x;
+        f32 y = 48.0f * platformSin(angle) + self->field_0C.y;
+        x = (96.0f + self->field_0C.x) - 48.0f * platformCos(-angle);
+        v2.y = y;
+        v2.z = z;
+        v2.x = x;
+        platformDrawModel(self, &v2, platformHouseRight, &rec);
+        break;
+    }
+    case 3: {
+        Vec v3;
+        platformSetVec(&v3, 64.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
+        platformDrawModel(self, &v3, platformTree0, &rec);
+        Vec v4;
+        platformSetVec(&v4, 64.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
+        platformDrawModel(self, &v4, platformTree1, &rec);
+        break;
+    }
+    case 4:
+    case 5:
+        rec.b1c = 1;
+        rec.b1d = -1;
+        if (*(s32*)((u8*)self + 0x230) == 7) {
+            Vec v5;
+            platformSetVec(&v5, 96.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
+            platformDrawModel(self, &v5, platformGround, &rec);
+        } else if (*(s32*)((u8*)self + 0x230) != 8) {
+            Vec v6;
+            platformSetVec(&v6, 96.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
+            platformDrawModel(self, &v6, platformHouse, &rec);
+        }
+        break;
+    case 6: {
+        Vec v7;
+        f32 angle = *(f32*)((u8*)self + 0x248);
+        f32 z = self->field_0C.z;
+        f32 x;
+        f32 y = 32.0f * platformSin(angle) + self->field_0C.y;
+        x = (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle);
+        v7.y = y;
+        v7.z = z;
+        v7.x = x;
+        platformDrawModel(self, &v7, platformField, &rec);
+        break;
+    }
+    }
 }
-rec.b1c=-1;rec.b1d=-1;rec.b21=1;rec.w18=m;
-switch(*(s32*)((u8*)self+0x234)) {
-default:if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&self->field_0C,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformFloor),&rec);break;
-case 1:if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&self->field_0C,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformSwordLeft),&rec);break;
-case 2:if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&self->field_0C,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformHouseLeft),&rec);break;
-case 3:if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&self->field_0C,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformTree0),&rec);if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&self->field_0C,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformTree1),&rec);break;
-case 4:case 5:break;
-case 6:if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&self->field_0C,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformField),&rec);break;
-}
-m[0][3]=0.0f;m[1][3]=0.0f;m[2][3]=0.0f;
-if(*(s32*)((u8*)self+0x234)==3 || *(s32*)((u8*)self+0x234)==4 || *(s32*)((u8*)self+0x234)==5)
-platformRotation(m,3.1415927f-*(f32*)((u8*)self+0x248));
-else platformRotation(m,-*(f32*)((u8*)self+0x248));
-rec.w18=m;
-switch(*(s32*)((u8*)self+0x234)) {
-default:{
-Vec v0;
-f32 angle=*(f32*)((u8*)self+0x248);
-f32 z=self->field_0C.z;
-f32 x;
-f32 y=32.0f*platformSin(angle)+self->field_0C.y;
-x=(64.0f+self->field_0C.x)-32.0f*platformCos(-angle);
-v0.y=y; v0.z=z; v0.x=x;
-if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v0,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformFloor),&rec);
-}break;
-case 1:{
-Vec v1;
-f32 angle=*(f32*)((u8*)self+0x248);
-f32 z=self->field_0C.z;
-f32 x;
-f32 y=32.0f*platformSin(angle)+self->field_0C.y;
-x=(64.0f+self->field_0C.x)-32.0f*platformCos(-angle);
-v1.y=y; v1.z=z; v1.x=x;
-if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v1,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformSwordRight),&rec);
-}break;
-case 2:{
-Vec v2;
-f32 angle=*(f32*)((u8*)self+0x248);
-f32 z=self->field_0C.z;
-f32 x;
-f32 y=48.0f*platformSin(angle)+self->field_0C.y;
-x=(96.0f+self->field_0C.x)-48.0f*platformCos(-angle);
-v2.y=y; v2.z=z; v2.x=x;
-if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v2,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformHouseRight),&rec);
-}break;
-case 3: {
-Vec v3;
-platformSetVec(&v3,64.0f+self->field_0C.x,self->field_0C.y,self->field_0C.z);
-if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v3,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformTree0),&rec);
-Vec v4;
-platformSetVec(&v4,64.0f+self->field_0C.x,self->field_0C.y,self->field_0C.z);
-if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v4,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformTree1),&rec);
-break;
-}
-case 4:case 5:
-rec.b1c=1;rec.b1d=-1;
-if(*(s32*)((u8*)self+0x230)==7) {Vec v5;platformSetVec(&v5,96.0f+self->field_0C.x,self->field_0C.y,self->field_0C.z);if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v5,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformGround),&rec);}
-else if(*(s32*)((u8*)self+0x230)!=8){Vec v6;platformSetVec(&v6,96.0f+self->field_0C.x,self->field_0C.y,self->field_0C.z);if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v6,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformHouse),&rec);}
-break;
-case 6:{
-Vec v7;
-f32 angle=*(f32*)((u8*)self+0x248);
-f32 z=self->field_0C.z;
-f32 x;
-f32 y=32.0f*platformSin(angle)+self->field_0C.y;
-x=(64.0f+self->field_0C.x)-32.0f*platformCos(-angle);
-v7.y=y; v7.z=z; v7.x=x;
-if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v7,(*(JKRFileLoader**)((u8*)lbl_8053AAF8+0xa4))->getResource('SMP ',platformField),&rec);
-}break;
-}
-}
-#pragma optimization_level reset
 extern "C" {
 void fn_80239914(void* box, s32 room, void* obj);
 Vec* GetPlayerPosition(s32 idx);
