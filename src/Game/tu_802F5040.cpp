@@ -1370,11 +1370,10 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     } else depth=0.0f;
     fn_802F91AC(((u8*)base),origin,resolved,&transformed,depth);
     fn_802F8F0C(((u8*)base),resolved);
+    u8* source = ((u8*)a) + (start + (count-1)*6);
     s32 offsetY=4.0f*(1.0f-scaleY);
     s32 offsetX=4.0f*(1.0f-scaleX);
-    s32 index = count - 1;
-    u8* source = ((u8*)a) + (start + index*6);
-    for (;index>=0;index--,source-=6) {
+    for (s32 index=count-1;index>=0;index--,source-=6) {
         object.y=source[0];
         object.affine=source[1]&3;
         object.mode=(source[1]>>2)&3;
@@ -1395,10 +1394,10 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
         if (resolved) object.palette=resolved[(source[5]>>4)&15];
         else object.palette=(source[5]>>4)&15;
         object.pad=0;
-        s32 priority=(*((u8*)&object+5)>>4)&3;
-        if (lastPriority!=priority || lastPalette!=(*((u8*)&object+5)&15)) {
+        s32 priority=object.priority;
+        if (lastPriority!=priority || lastPalette!=object.palette) {
             lastPriority=priority;
-            lastPalette=*((u8*)&object+5)&15;
+            lastPalette=object.palette;
             s32 bank=0;
             if (resolved) bank=resolved[0x1e];
             GXLoadTlut((GXTlutObj*)(((u8*)base)+0x25c+bank*0x300+priority*0xc0+lastPalette*0xc), (GXTlut)spriteTluts802F[lastPalette]);
@@ -1410,7 +1409,7 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
         width=spriteSizes802F[object.shape][object.size][0]*8;
         height=spriteSizes802F[object.shape][object.size][1]*8;
         if (object.x&0x100) x=(s16)(object.x|0xfe00);
-        else x=(u8)object.x;
+        else x=(u32)(object.x&0xff);
         z=0.0f;
         y=-(f32)(s8)(*(u8*)&object);
         if (!transformed) {
@@ -1418,12 +1417,12 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
             z+=origin[1]+depth;
             y+=origin[2]+depth;
         }
-        v=((8.0f*(f32)(object.tile&0x3e0))*0.03125f+0.5f)*0.00390625f;
-        u=(8.0f*(f32)(object.tile&31)+0.5f)*0.00390625f;
-        if (object.flipX) {u2=u;u+=(width-1.0f)*0.00390625f;}
-        else u2=u+(width-1.0f)*0.00390625f;
-        if (object.flipY) {v2=v;v+=(height-1.0f)*0.00390625f;}
-        else v2=v+(height-1.0f)*0.00390625f;
+        u=((object.tile&31)*8.0f+0.5f)/256.0f;
+        v=((object.tile&0x3e0)*8.0f/32.0f+0.5f)/256.0f;
+        if (object.flipX) {u2=u;u+=(width-1.0f)/256.0f;}
+        else u2=u+(width-1.0f)/256.0f;
+        if (object.flipY) {v2=v;v+=(height-1.0f)/256.0f;}
+        else v2=v+(height-1.0f)/256.0f;
         GXBegin(GX_QUADS,GX_VTXFMT0,4);
         GXWGFifo.f32=x; GXWGFifo.f32=z; GXWGFifo.f32=y; GXWGFifo.f32=u; GXWGFifo.f32=v;
         GXWGFifo.f32=x+width*scaleX; GXWGFifo.f32=z; GXWGFifo.f32=y; GXWGFifo.f32=u2; GXWGFifo.f32=v;
@@ -1878,6 +1877,10 @@ struct Tu802FA3FCDecal {
     f32 vx;
     f32 vy;
 };
+static inline void DecalTevColor802F(GXColor color, u8 alpha) {
+    color.a = alpha;
+    GXSetTevColor(GX_TEVREG0, color);
+}
 extern "C" void fn_802FA3FC(void* mgr) {
     f32 k, tileSize, offset;
     u8* cur;
