@@ -3799,6 +3799,7 @@ void fn_8024CD20(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 
                 pos += V3(p, 8);
                 pos.z = 0.0f;
                 JGeometry::TBox2<f32> box;
+                box.i.setAll(0.0f);
                 box.i.y = pos.y;
                 box.i.x = pos.x;
                 box.f.x = pos.x;
@@ -3932,102 +3933,106 @@ BOOL fn_8024DC00(char* p, const JGeometry::TVec3<f32>& v, s32 frame, u8 a, u8 b,
     return 1;
 }
 
-BOOL fn_8024DCD0(char* p) {
-    bool ok;
-    if (U8(p, 0x454) != 0) {
-        ok = false;
-    } else if (U8(p, 0xce8) == 1) {
-        ok = false;
-    } else if (U8(p, 0x1216) == 1) {
-        ok = false;
+/* Puts the player into the knocked-down state (+0x454), unless already down or blocked.
+ * From state 0x4F it first picks the follow-up mode (+0x1244). It saves the position,
+ * picks the down animation for the facing direction (+0x3dc) and drops a held actor.
+ * Returns FALSE when the player couldn't go down. */
+BOOL fn_8024DCD0(char* player) {
+    bool canEnter;
+    if (U8(player, 0x454) != 0) {
+        canEnter = false;
+    } else if (U8(player, 0xce8) == 1) {
+        canEnter = false;
+    } else if (U8(player, 0x1216) == 1) {
+        canEnter = false;
     } else {
-        ok = true;
+        canEnter = true;
     }
-    if (!ok) {
+    if (!canEnter) {
         return 0;
     }
-    if (S32(p, 0x1240) == 0x4f) {
-        if (Player_CanRequestState(p, 0)) {
-            if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) == 0 && S32(p, 0xd60) < 0) {
-                S32(p, 0x1244) = 1;
-            } else if (U8(p, 0x434) != 0) {
-                if (S32(p, 0x1240) == 2) {
-                    goto LAB_end;
+    if (S32(player, 0x1240) == 0x4f) {
+        if (Player_CanRequestState(player, 0)) {
+            if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 0x4))) == 0 && S32(player, 0xd60) < 0) {
+                S32(player, 0x1244) = 1;
+            } else if (U8(player, 0x434) != 0) {
+                if (S32(player, 0x1240) == 2) {
+                    goto set_down;
                 }
-                S32(p, 0x1244) = 2;
+                S32(player, 0x1244) = 2;
             } else {
-                S32(p, 0x1244) = 0;
+                S32(player, 0x1244) = 0;
             }
-            U8(p, 0x124c) = 1;
-            if (S32(p, 0xd60) < 0 && U8(p, 0xcfe) == 1 && S32(p, 0x1244) != 0) {
-                U8(p, 0xcfe) = 0;
+            U8(player, 0x124c) = 1;
+            if (S32(player, 0xd60) < 0 && U8(player, 0xcfe) == 1 && S32(player, 0x1244) != 0) {
+                U8(player, 0xcfe) = 0;
             }
         }
     }
-LAB_end:
-    U8(p, 0x454) = 1;
-    V3(p, 0x32c) = V3(p, 0x8);
-    U8(p, 0x455) = 0;
-    U16(p, 0x450) = U16(p, 0x3c4);
-    if (fn_80270A8C(p)) {
-        U16(p, 0x450) = U16(p, 0x3c4);
-    } else if (fn_8025F448(p)) {
-        U16(p, 0x450) = U16(p, 0x3c4);
+set_down:
+    U8(player, 0x454) = 1;
+    V3(player, 0x32c) = V3(player, 0x8);
+    U8(player, 0x455) = 0;
+    U16(player, 0x450) = U16(player, 0x3c4);
+    if (fn_80270A8C(player)) {
+        U16(player, 0x450) = U16(player, 0x3c4);
+    } else if (fn_8025F448(player)) {
+        U16(player, 0x450) = U16(player, 0x3c4);
     } else {
-        BOOL isBusy = S32(p, 0x1240) == 0x4a || S32(p, 0x1240) == 0x4b;
+        BOOL isBusy = S32(player, 0x1240) == 0x4a || S32(player, 0x1240) == 0x4b;
         if (isBusy) {
-            s32 mode = S32(p, 0x3dc);
-            if (mode == 0) {
-                U16(p, 0x450) = 0x1e8;
-            } else if (mode == 1) {
-                U16(p, 0x450) = 0x1ec;
-            } else if (mode == 2) {
-                U16(p, 0x450) = 0x1f0;
+            s32 dir = S32(player, 0x3dc);
+            if (dir == 0) {
+                U16(player, 0x450) = 0x1e8;
+            } else if (dir == 1) {
+                U16(player, 0x450) = 0x1ec;
+            } else if (dir == 2) {
+                U16(player, 0x450) = 0x1f0;
             } else {
-                U16(p, 0x450) = 0x1f4;
+                U16(player, 0x450) = 0x1f4;
             }
-        } else if (fn_8025F684(p)) {
-            s32 mode = S32(p, 0x3dc);
-            if (mode == 0) {
-                U16(p, 0x450) = 0x2c0;
-            } else if (mode == 1) {
-                U16(p, 0x450) = 0x2c4;
-            } else if (mode == 2) {
-                U16(p, 0x450) = 0x2c8;
+        } else if (fn_8025F684(player)) {
+            s32 dir = S32(player, 0x3dc);
+            if (dir == 0) {
+                U16(player, 0x450) = 0x2c0;
+            } else if (dir == 1) {
+                U16(player, 0x450) = 0x2c4;
+            } else if (dir == 2) {
+                U16(player, 0x450) = 0x2c8;
             } else {
-                U16(p, 0x450) = 0x2cf;
+                U16(player, 0x450) = 0x2cf;
             }
         } else {
-            BOOL inRange = S32(p, 0x1240) == 1 || (U16(p, 0x3c4) >= 0x1bf && U16(p, 0x3c4) < 0x1c6);
+            BOOL inRange = S32(player, 0x1240) == 1 || (U16(player, 0x3c4) >= 0x1bf && U16(player, 0x3c4) < 0x1c6);
             if (!inRange) {
-                s32 mode = S32(p, 0x3dc);
-                if (mode == 0) {
-                    U16(p, 0x450) = 0x3c;
-                } else if (mode == 1) {
-                    U16(p, 0x450) = 0x3d;
-                } else if (mode == 2) {
-                    U16(p, 0x450) = 0x3e;
+                s32 dir = S32(player, 0x3dc);
+                if (dir == 0) {
+                    U16(player, 0x450) = 0x3c;
+                } else if (dir == 1) {
+                    U16(player, 0x450) = 0x3d;
+                } else if (dir == 2) {
+                    U16(player, 0x450) = 0x3e;
                 } else {
-                    U16(p, 0x450) = 0x3f;
+                    U16(player, 0x450) = 0x3f;
                 }
             }
         }
     }
-    U8(p, 0xca2) = 0xff;
-    U16(p, 0x452) = 0;
-    fn_80241E64(p);
-    char* a = getActor(S32(p, 0x1230));
-    if (a != NULL) {
-        U8(a, 0x11c) = 0;
-        S32(p, 0x1230) = -1;
-    } else if (U8(p, 0x121f) == 1) {
-        U8(p, 0x121f) = 0;
-        if (S32(p, 0x11f0) < 5) {
-            S32(p, 0x11f0) = 5;
+    U8(player, 0xca2) = 0xff;
+    U16(player, 0x452) = 0;
+    fn_80241E64(player);
+    char* held = getActor(S32(player, 0x1230));
+    if (held != NULL) {
+        U8(held, 0x11c) = 0;
+        S32(player, 0x1230) = -1;
+    } else if (U8(player, 0x121f) == 1) {
+        U8(player, 0x121f) = 0;
+        if (S32(player, 0x11f0) < 5) {
+            S32(player, 0x11f0) = 5;
         }
     }
-    U8(p, 0xcae) = 1;
-    U8(p, 0xcaf) = 1;
+    U8(player, 0xcae) = 1;
+    U8(player, 0xcaf) = 1;
     return 1;
 }
 
