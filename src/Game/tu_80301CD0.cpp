@@ -840,22 +840,25 @@ extern "C" const char* GetStageVariantName(char*);
 extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id);
 extern u8 lbl_80471208[];
 extern u8 gGbaStageFilesQueued[4];
-extern "C" void GbaLink_QueueStageFiles(s32 i) {
-    char buf28[0x20];
-    char buf8[0x20];
+// Queue the current stage's files for sending to player `player`'s GBA (background tiles, GBA
+// palette and the stage variant's object tiles, each with its GBA load address), then mark that
+// player's stage files as queued.
+extern "C" void GbaLink_QueueStageFiles(s32 player) {
+    char fileName[0x20];
+    char paletteName[0x20];
 
-    const char* str = GetStageTypeName((char*)fn_802D6A9C());
-    if (str[0] != 'c') {
-        sprintf(buf28, "bg_%s_sch.szs", str);
-        tu80301_pushText(i, buf28, 0x6000000, 1, 0);
+    const char* stageType = GetStageTypeName((char*)fn_802D6A9C());
+    if (stageType[0] != 'c') {
+        sprintf(fileName, "bg_%s_sch.szs", stageType);
+        tu80301_pushText(player, fileName, 0x6000000, 1, 0);
     } else {
-        tu80301_pushText(i, "bg_c2_sch.szs", 0x6000000, 1, 0);
+        tu80301_pushText(player, "bg_c2_sch.szs", 0x6000000, 1, 0);
     }
-    sprintf(buf8, "bg_%s_gb_scl.szs", str);
-    tu80301_pushText(i, buf8, 0x5000001, 1, 0);
-    sprintf(buf28, "gb_ch_obj_tr_sch%s.szs", GetStageVariantName((char*)fn_802D6A9C()));
-    tu80301_pushText(i, buf28, 0x6017000, 1, 0);
-    gGbaStageFilesQueued[i] = 1;
+    sprintf(paletteName, "bg_%s_gb_scl.szs", stageType);
+    tu80301_pushText(player, paletteName, 0x5000001, 1, 0);
+    sprintf(fileName, "gb_ch_obj_tr_sch%s.szs", GetStageVariantName((char*)fn_802D6A9C()));
+    tu80301_pushText(player, fileName, 0x6017000, 1, 0);
+    gGbaStageFilesQueued[player] = 1;
 }
 
 extern "C" s32 fn_801365A8();
