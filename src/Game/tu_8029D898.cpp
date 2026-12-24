@@ -646,56 +646,29 @@ extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d) {
 extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict pos, u32 room, s32 a, s32 b, s32 c, s32 d)
 {
     u32 rm = room;
-    s32 next;
     s32 v;
-    void* mgr;
-    JGeometry::TVec2<f32> t;
-    t.y = pos->y;
-    t.x = pos->x;
-    mgr = lbl_8053AC98;
-    *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&t, rm & 0xfe);
-    v = *(s32*)((char*)mgr + 0x20);
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, v, a);
-    v = fn_802D4C10(fn_802D6A9C(), rm, *(s32*)((char*)mgr + 0x20));
-    if (v != -1) {
-        fn_802D7D00(fn_802D6A9C(), rm, v, 1);
-    }
+    s32 next;
+    WaveSetTile2(pos, rm, a);
 
     v = *(s32*)((char*)self + 0x20);
     v += 1;
     if ((v & 0xf) == 0) {
         v += 0xf0;
     }
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, v, b);
-    v = fn_802D4C10(fn_802D6A9C(), rm, v);
-    if (v != -1) {
-        fn_802D7D00(fn_802D6A9C(), rm, v, 1);
-    }
+    SetTileAt(rm, v, b);
 
     v = *(s32*)((char*)self + 0x20);
     next = v + 0x10;
     if ((v & 0x100) != (next & 0x100)) {
         next = v + 0x110;
     }
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, next, c);
-    v = fn_802D4C10(fn_802D6A9C(), rm, next);
-    if (v != -1) {
-        fn_802D7D00(fn_802D6A9C(), rm, v, 1);
-    }
+    SetTileAt(rm, next, c);
 
     v = next + 1;
     if ((v & 0xf) == 0) {
         v += 0xf0;
     }
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, v, d);
-    v = fn_802D4C10(fn_802D6A9C(), rm, v);
-    if (v != -1) {
-        fn_802D7D00(fn_802D6A9C(), rm, v, 1);
-    }
+    SetTileAt(rm, v, d);
 }
 
 extern f32 lbl_80540780;
