@@ -66,6 +66,10 @@ extern u8* lbl_8053AB10;
 static inline void swt4Set(void* p, s32 value) {
     ((void (*)(void*, s32, s32))(*(void***)p)[12])(p, 0xff, value);
 }
+static inline s32 swt4ActorCount() {
+    Swt4ActorList* pool = (Swt4ActorList*)GetActorPool();
+    return pool->count;
+}
 extern "C" void fn_802A96B0(Swt4* p) {
     s32 n = 0;
     s32 i;
