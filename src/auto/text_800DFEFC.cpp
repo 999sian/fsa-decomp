@@ -83,6 +83,25 @@ u16 J3DMaterialFactory_v21::countUniqueMaterials()
 	return i;
 }
 
+inline u32 J3DMaterialFactory_v21::countStages(int idx) const
+{
+	J3DMaterialInitData_v21* initData = &mInitData[mMatRemapTable[idx]];
+	u32 numTextures = 0;
+	u32 numTevStages = 0;
+	if (initData->mNumTevStagesIndex != 0xff) {
+		numTevStages = mTevStageNums[initData->mNumTevStagesIndex];
+	}
+	for (int i = 0; i < 8; i++) {
+		if (initData->mTextureIndex[i] != 0xffff) {
+			numTextures++;
+		}
+	}
+	if (numTevStages != numTextures && numTextures != 0) {
+		return numTevStages > numTextures ? numTevStages : numTextures;
+	}
+	return numTevStages;
+}
+
 J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* pMaterial, int idx, u32 flags) const
 {
 	J3DMaterial* material = pMaterial;
