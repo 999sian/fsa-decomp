@@ -826,6 +826,13 @@ struct Menu_Join {
     u8 m4c8;
 };
 
+// Left edge of a pane.
+static inline f32 GetPaneX(void* pane) { return getBounds__7J2DPaneFv(pane)[0]; }
+
+// Starts one of the menu's effects at a position on the screen.
+static inline void* SpawnMenuEffect(const FVec3& pos, u32 kind, u32 group) {
+    return SpawnParticleEffect(0, (FVec3*)&pos, kind, group, 0, 0, 0, 1, 1.0f);
+}
 
 extern "C" void fn_803AB494(void* this_) {
     char* p = (char*)this_;
@@ -839,23 +846,23 @@ extern "C" void fn_803AB494(void* this_) {
     s32 r;
     f32 x, y;
 
-    if (lbl_804AF888[0x30 + *(u8*)(p + 0x4c3)] != -1) {
-        if (*(u8*)(p + 0x4c5) >= lbl_804AF888[0x30 + *(u8*)(p + 0x4c3)]) {
+    k = 0;
+    if (sPlayerTimes[*(u8*)(p + 0x4c3)] != -1) {
+        if (*(u8*)(p + 0x4c5) >= sPlayerTimes[*(u8*)(p + 0x4c3)]) {
             *(u8*)(p + 0x4c3) = *(u8*)(p + 0x4c3) + 1;
         }
         *(u8*)(p + 0x4c5) = *(u8*)(p + 0x4c5) + 1;
     }
-    if (lbl_804AF888[0x11 + *(u8*)(p + 0x4c4)] != -1) {
-        if (*(u8*)(p + 0x4c6) >= lbl_804AF888[0x11 + *(u8*)(p + 0x4c4)]) {
+    if (sWinnerTimes[*(u8*)(p + 0x4c4)] != -1) {
+        if (*(u8*)(p + 0x4c6) >= sWinnerTimes[*(u8*)(p + 0x4c4)]) {
             *(u8*)(p + 0x4c4) = *(u8*)(p + 0x4c4) + 1;
         }
         *(u8*)(p + 0x4c6) = *(u8*)(p + 0x4c6) + 1;
     }
-    k = 0;
     for (i = 0; i < *(s32*)(p + 0x454); i++) {
         if (*(u8*)(p + 0x4c8) != 0xff) {
             if (i == *(u8*)(p + 0x4ac + k)) {
-                s32 v = lbl_804AF888[*(u8*)(p + 0x4c4)];
+                s32 v = sWinnerFrames[*(u8*)(p + 0x4c4)];
                 if (v == -1) {
                     *(s32*)(p + 0x3c0 + i * 4) = 0x3e;
                 } else {
@@ -865,13 +872,13 @@ extern "C" void fn_803AB494(void* this_) {
                     k++;
                 }
             } else {
-                *(s32*)(p + 0x3c0 + i * 4) = lbl_804AF888[0x22 + *(u8*)(p + 0x4c3)] + 0xbd;
+                *(s32*)(p + 0x3c0 + i * 4) = sPlayerFrames[*(u8*)(p + 0x4c3)] + 0xbd;
             }
         } else {
-            *(s32*)(p + 0x3c0 + i * 4) = lbl_804AF888[0x22 + *(u8*)(p + 0x4c3)] + 0xbd;
+            *(s32*)(p + 0x3c0 + i * 4) = sPlayerFrames[*(u8*)(p + 0x4c3)] + 0xbd;
         }
     }
-    if (lbl_804AF888[0x30 + *(u8*)(p + 0x4c3)] == -1 && lbl_804AF888[0x11 + *(u8*)(p + 0x4c4)] == -1) {
+    if (sPlayerTimes[*(u8*)(p + 0x4c3)] == -1 && sWinnerTimes[*(u8*)(p + 0x4c4)] == -1) {
         if (*(u8*)(p + 0x4c8) != 0xff) {
             for (i = 0; i < *(s32*)(p + 0x454); i++) {
                 s32 total=*(s32*)(p+0x340+i*4)+*(s32*)(p+0x350+i*4);
@@ -922,7 +929,7 @@ extern "C" void fn_803AB494(void* this_) {
                 x=getBounds__7J2DPaneFv(screen->search(lbl_80476310[i][1]))[0];
                 screen=*(J2DScreen**)(p+0x10+*(s32*)(p+0x450)*4);
                 screen->search(lbl_80476310[i][1])->move(x,y+*(f32*)(p+0x430));
-                ResTIMG* image=(ResTIMG*)fn_80403104('TIMG',((const char**)((u8*)lbl_804AF888+0x108))[rank[i]]);
+                ResTIMG* image=(ResTIMG*)fn_80403104('TIMG',sRankTextures[rank[i]]);
                 (*(J2DPicture**)(p+0x30+i*4))->changeTexture(image,0);
                 (*(J2DPicture**)(p+0x40+i*4))->changeTexture(image,0);
                 (*(J2DPicture**)(p+0x40+i*4))->setCornerColor(*(J2DPicture::TCornerColor*)(p+0x46c+rank[i]*16));
@@ -2830,6 +2837,7 @@ extern "C" void fn_803B14F8(Menu_Intro* p) {
 #pragma opt_lifetimes reset
 
 extern "C" void fn_803B1B60(Menu_Intro* p) {
+    f32 x;
     s32 start1;
     s32 start2;
     s32 a;
@@ -2894,7 +2902,6 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
             p->m4c1 = 3;
         }
     } else {
-        f32 x;
         if (t >= start1) {
             x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, (p->y41c - 200.0f) + (200.0f + (f32)c) * (1.0f - (f32)((t - start1) * (t - start1)) / (f32)(a * a)));
@@ -2917,10 +2924,10 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
                 }
             } else if (p->timer >= start2b) {
                 s32 dt = p->timer - start2b;
-                f32 off = (f32)g * ((f32)(dt * dt) / (f32)(f * f));
+                f32 q = (f32)(dt * dt) / (f32)(f * f);
+                f32 off = (f32)g * q;
                 for (s32 i = 0; i < p->count; i++) {
-                    f32 bx = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-                    x = bx;
+                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
                     p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
                 }
             }
