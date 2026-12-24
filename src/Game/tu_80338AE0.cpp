@@ -84,9 +84,11 @@ static inline void checkWarpPlayers(WarpActor* actor, f32 left, f32 bottom, f32 
         }
     }
 }
-static inline s32 getWarpPlayerOwner(s32 i) {
-    if(IsPlayerLinked(i)==0) return i;
-    return GetPlayerLinkTargetIndex(i);
+static inline JPABaseEmitter* spawnWarpEmitter(WarpActor* actor, void* pos, s32 effect) {
+    return (JPABaseEmitter*)SpawnParticleEffect(S32(actor,4),pos,effect,1,2,0,0,1,1.0f);
+}
+static inline JPABaseEmitter* spawnWarpEffect(WarpActor* actor, void* pos, s32 effect, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale) {
+    return (JPABaseEmitter*)SpawnParticleEffect(S32(actor,4),pos,effect,a,b,c,d,e,scale);
 }
 
 #pragma opt_lifetimes on
