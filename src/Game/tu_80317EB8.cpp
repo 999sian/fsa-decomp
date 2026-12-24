@@ -15,7 +15,7 @@ extern "C" void fn_80318D74(char*);
 extern "C" void fn_80318B84(Actor*);
 extern "C" void fn_803187F4(Actor*);
 extern "C" void fn_803185A8(Actor*);
-extern "C" void fn_8031825C(Actor*);
+extern "C" void Snpc_UpdateLinkedTalkA(Actor*);
 extern "C" void fn_80317F18(Actor*);
 extern "C" void fn_803193B4(Actor*);
 struct StateMethodData80317 { s32 adjustment; s32 offset; void* function; };
@@ -27,7 +27,7 @@ StateMethodConstant80317 stateMethod80317_2 = {{0, -1, (void*)fn_80318D74}};
 StateMethodConstant80317 stateMethod80317_3 = {{0, -1, (void*)fn_80318B84}};
 StateMethodConstant80317 stateMethod80317_4 = {{0, -1, (void*)fn_803187F4}};
 StateMethodConstant80317 stateMethod80317_5 = {{0, -1, (void*)fn_803185A8}};
-StateMethodConstant80317 stateMethod80317_6 = {{0, -1, (void*)fn_8031825C}};
+StateMethodConstant80317 stateMethod80317_6 = {{0, -1, (void*)Snpc_UpdateLinkedTalkA}};
 StateMethodConstant80317 stateMethod80317_7 = {{0, -1, (void*)fn_80317F18}};
 StateMethodConstant80317 stateMethod80317_8 = {{0, -1, (void*)fn_803193B4}};
 StateMethod80317 lbl_804AAED4[9] = {lbl_804AAE68.method, stateMethod80317_1.method, stateMethod80317_2.method, stateMethod80317_3.method, stateMethod80317_4.method, stateMethod80317_5.method, stateMethod80317_6.method, stateMethod80317_7.method, stateMethod80317_8.method};
@@ -209,7 +209,7 @@ extern "C" void fn_80317F18(Actor* this_)
 }
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
-extern "C" void fn_8031825C(Actor* this_) {
+extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
     u8* self = (u8*)this_;
     JGeometry::TBox2f rect;
     s32 r;
