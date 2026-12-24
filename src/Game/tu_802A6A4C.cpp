@@ -255,6 +255,13 @@ static inline void checkLinkedSwitch(Tu2A6A4CActor* p, u32 param) {
     }
 }
 
+static inline void checkLinkedObj(Tu2A6A4CActor* p, u8* obj) {
+    u32 v = *(u32*)(obj + 0x90);
+    if ((v & 0x1f) == 1 || (v & 0x1f) == 2) {
+        checkLinkedSwitch(p, v);
+    }
+}
+
 extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
     if (*(s32*)((u8*)p + 0x230) != 1) {
         return;
@@ -292,27 +299,9 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
                 *(s32*)((u8*)p + 0x170) == *(s32*)(obj + 0x170)) {
                 u32 v = *(u32*)(obj + 0x90);
                 if ((v & 0x1f) == 1 || (v & 0x1f) == 2) {
-                    for (s32 k = 0; k < 4; k++) {
-                        if (*(u32*)((u8*)p + 0x25c) == ((v >> ((const u32*)lbl_8046C828)[k]) & 0x1f)) {
-                            *(u32*)((u8*)p + 0x260) = v >> 27;
-                            if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
-                                p->v19(-1);
-                                *((u8*)p + 0x11c) = 0;
-                            } else if (*(u16*)((u8*)p + 0x258) == 0x13 || *(u16*)((u8*)p + 0x258) == 0x51) {
-                                if (*(u16*)((u8*)p + 0x258) == 0x13) {
-                                    *(u16*)((u8*)p + 0x258) = 0x12;
-                                } else {
-                                    *(u16*)((u8*)p + 0x258) = 0x51;
-                                }
-                                p->v10(0xff, 0);
-                                fn_802A3884(lbl_8053AC98, &p->field_0C, -1, p->field_04, *(u16*)((u8*)p + 0x258));
-                            }
-                            goto next;
-                        }
-                    }
+                    checkLinkedSwitch(p, v);
                 }
             }
-        next:;
         }
         if (*(u16*)((u8*)p + 0x258) == 0x43 || *(u16*)((u8*)p + 0x258) == 0x68 ||
             *(u16*)((u8*)p + 0x258) == 0x6a || *(u16*)((u8*)p + 0x258) == 0x41) {
