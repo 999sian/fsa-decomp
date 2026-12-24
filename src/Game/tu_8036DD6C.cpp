@@ -2,6 +2,7 @@
 #include "dolphin/mtx.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/Leaf.h"
 
 
 extern u8 lbl_804AE2E0[];
