@@ -1614,7 +1614,7 @@ static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
 static inline void SwapNibblesInto802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        dst[i] = (v << 4) | (v >> 4);
+        dst[i] = ((v & 0xf) << 4) | (v >> 4);
     }
     DCFlushRange(dst, len);
 }
