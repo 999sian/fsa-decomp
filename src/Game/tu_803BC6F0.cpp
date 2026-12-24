@@ -1136,65 +1136,69 @@ extern "C" void fn_803BF3BC(u8* this_) {
     this_[0x110] = 0x22;
 }
 #pragma opt_lifetimes reset
+// Refreshes the save files, shows prompt 0x116/0x117 in the top text box, puts the
+// file cursor back in the centre and restarts the fade of every pane of the file
+// screen, then switches the file select menu to state 0x27.
 extern "C" void fn_803BF698(u8* this_) {
-    u32 state;
+    FileSelectMenu* menu = (FileSelectMenu*)this_;
+    u32 promptId;
 
     fn_803CE4CC((char*)this_);
-    state = 0x117;
+    promptId = 0x117;
     if (lbl_8053AAF8[0x7f] != 0) {
-        state = 0x116;
+        promptId = 0x116;
     }
-    *(u32*)(this_ + 0x84) = state;
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(this_ + 8))->search(0x5466743031ULL)), *(s32*)(this_ + 0x84), 0, 0, 0);
-    if (*(u32*)(this_ + 0x84) == 0x60 || *(u32*)(this_ + 0x84) == 0x64) {
-        *(s32*)(this_ + 0xb0) = 0x5a;
+    *(u32*)&menu->mPromptId = promptId;
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mMainScreen->search(0x5466743031ULL)), menu->mPromptId, 0, 0, 0);
+    if (*(u32*)&menu->mPromptId == 0x60 || *(u32*)&menu->mPromptId == 0x64) {
+        menu->mPromptTimer = 90;
     }
-    PaneState_MoveFromCenter(*(void**)(this_ + 0x50), lbl_80543494, lbl_80543458);
-    *(u16*)(*(u8**)(this_ + 0x50) + 0x20) = 0;
-    ((J2DPane*)*(void**)(*(u8**)(this_ + 0x50) + 4))->setAlpha(0);
-    fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723034ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    *(u16*)(*(u8**)(this_ + 0x38) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x38) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x38) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x44) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x44) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x44) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x3c) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x3c) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x3c) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x48) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x48) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x48) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x40) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x40) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x40) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x4c) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x4c) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x4c) + 0x26) = 0;
-    ((J2DPane*)*(void**)(*(u8**)(this_ + 0x34) + 4))->setAlpha(0);
-    fn_804023D0(*(void**)(this_ + 0x34), ((J2DPane*)*(void**)(this_ + 8))->search(0x5061636375723031ULL), *(u8*)(*(u8**)(this_ + 0x34) + 0x28));
-    if (this_[0x115] & (u8)(1 << *(s32*)(this_+0xa4))) {
-        *(u16*)(*(u8**)(this_+0x20)+0x20)=0;
-        *(u16*)(*(u8**)(this_+0x20)+0x26)=0;
+    PaneState_MoveFromCenter(menu->mFileCursorPane, lbl_80543494, lbl_80543458);
+    *(u16*)&menu->mFileCursorPane->field20 = 0;
+    menu->mFileCursorPane->pane->setAlpha(0);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723031ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723032ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723033ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723034ULL), menu->mFileCursorPane->alpha);
+    menu->mFilePanes[0]->field20 = 0;
+    menu->mFilePanes[0]->field22 = 0;
+    menu->mFilePanes[0]->alphaFrame = 0;
+    menu->mFileTitlePanes[0]->field20 = 0;
+    menu->mFileTitlePanes[0]->field22 = 0;
+    menu->mFileTitlePanes[0]->alphaFrame = 0;
+    menu->mFilePanes[1]->field20 = 0;
+    menu->mFilePanes[1]->field22 = 0;
+    menu->mFilePanes[1]->alphaFrame = 0;
+    menu->mFileTitlePanes[1]->field20 = 0;
+    menu->mFileTitlePanes[1]->field22 = 0;
+    menu->mFileTitlePanes[1]->alphaFrame = 0;
+    menu->mFilePanes[2]->field20 = 0;
+    menu->mFilePanes[2]->field22 = 0;
+    menu->mFilePanes[2]->alphaFrame = 0;
+    menu->mFileTitlePanes[2]->field20 = 0;
+    menu->mFileTitlePanes[2]->field22 = 0;
+    menu->mFileTitlePanes[2]->alphaFrame = 0;
+    menu->mCursorPane->pane->setAlpha(0);
+    fn_804023D0(menu->mCursorPane, menu->mMainScreen->search(0x5061636375723031ULL), menu->mCursorPane->alpha);
+    if (menu->mMessageFiles & (u8)(1 << menu->mSelectedFile)) {
+        menu->mMessageBoxPane->field20 = 0;
+        menu->mMessageBoxPane->alphaFrame = 0;
     } else {
-    *(u16*)(*(u8**)(this_ + 0x14) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x14) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x18) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x18) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x1c) + 0x20) = 0;
-    *(u16*)(*(u8**)(this_ + 0x1c) + 0x26) = 0;
+        menu->mInfoPanes[0]->field20 = 0;
+        menu->mInfoPanes[0]->alphaFrame = 0;
+        menu->mInfoPanes[1]->field20 = 0;
+        menu->mInfoPanes[1]->alphaFrame = 0;
+        menu->mInfoPanes[2]->field20 = 0;
+        menu->mInfoPanes[2]->alphaFrame = 0;
     }
-    *(u16*)(*(u8**)(this_ + 0x24) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x24) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x28) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x28) + 0x26) = 0;
-    *(u16*)(this_ + 0xd8) = 0;
-    *(u16*)(this_ + 0xda) = 0;
-    this_[0x112] = this_[0x110];
-    this_[0x110] = 0x27;
+    menu->mButtonPanes[0]->field22 = 0;
+    menu->mButtonPanes[0]->alphaFrame = 0;
+    menu->mButtonPanes[1]->field22 = 0;
+    menu->mButtonPanes[1]->alphaFrame = 0;
+    menu->mFrame = 0;
+    menu->mCursorFrame = 0;
+    menu->mPreviousState = menu->mState;
+    menu->mState = 0x27;
 }
 
 static inline int menuWidthPair(const u8* p) {
