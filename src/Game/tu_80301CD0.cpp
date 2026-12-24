@@ -1085,7 +1085,7 @@ extern "C" void fn_80304D64(s32 unused = 0) {
 extern u8 lbl_804DB798[4][0xe0];
 extern f64 lbl_80541668;
 extern u8 lbl_8053AD04[4],lbl_8053AD28[4],lbl_8053AD34[4];
-extern volatile u8 gGbaLinkDone[4],lbl_8053AD1C[4];
+extern volatile u8 gGbaLinkDone[4],gGbaLinkTimer[4];
 // The link transfer's read position and length.
 extern volatile u16 gGbaLinkReadPos[4];
 extern volatile u16 lbl_8053AD14[4];
@@ -1143,7 +1143,7 @@ static inline void tu80301_fillPacket(s32 i) {
         gGbaLinkReadPos[i] += 2;
         if (gGbaLinkReadPos[i] >= lbl_8053AD14[i]) {
             gGbaLinkDone[i] = 1;
-            lbl_8053AD1C[i] = 0;
+            gGbaLinkTimer[i] = 0;
             ((Packet_80301CD0*)PACKET_OF(i))->code = 12;
             n++;
             break;
@@ -1227,13 +1227,13 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 if (lbl_8053AD28[i] == 1) {
                     gGbaLinkReadPos[i] = lbl_8053AD14[i];
                     gGbaLinkDone[i] = 1;
-                    lbl_8053AD1C[i] = 60;
+                    gGbaLinkTimer[i] = 60;
                 } else {
                     do {
                         LINK_DATA_OF(i)[gGbaLinkReadPos[i]++] = GbaLink_ReadWord(i);
                     } while (GbaLink_GetState(i) == 3);
                     gGbaLinkDone[i] = 1;
-                    lbl_8053AD1C[i] = 60;
+                    gGbaLinkTimer[i] = 60;
                 }
             }
             ((s32*)lbl_80506D58)[i] = 5;
@@ -1269,8 +1269,8 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     if ((*(u32*)(states + i * 0xe0 + 0x60) >> 24) == 3) {
                         lbl_8053AD20[i] = 0;
                     } else {
-                        lbl_8053AD1C[i]++;
-                        if (lbl_8053AD1C[i] > 40) {
+                        gGbaLinkTimer[i]++;
+                        if (gGbaLinkTimer[i] > 40) {
                             lbl_8053AD14[i] = gGbaLinkReadPos[i];
                             gGbaLinkReadPos[i] = 0;
                             gGbaLinkDone[i] = 0;
@@ -1911,7 +1911,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
             u8 code = 12;
             gGbaLinkDone[player] = 1;
             ++i;
-            lbl_8053AD1C[player] = 0;
+            gGbaLinkTimer[player] = 0;
             ((Packet_80301CD0*)rec)->code = code;
             break;
         }
@@ -2297,7 +2297,7 @@ extern "C" s32 fn_8030905C(s32 self) {
         }
         gGbaLinkReadPos[i] = 0;
         lbl_8053AD14[i] = 0;
-        lbl_8053AD1C[i] = 0;
+        gGbaLinkTimer[i] = 0;
         lbl_8053AD20[i] = 0;
         gGbaLinkDone[i] = 0;
         lbl_8053AD28[i] = 0;
