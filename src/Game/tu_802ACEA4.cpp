@@ -96,8 +96,15 @@ static inline void platformSetVec(Vec* v, f32 x, f32 y, f32 z) {
 extern "C" double cos(double);
 extern "C" double sin(double);
 extern "C" const f32 sincosTable___5JMath[];
+// Draws the platform model called `name` at `pos`
+static inline void platformDrawModel(Actor* self, Vec* pos, const char* name, DrawRec* rec) {
+    if ((s32)self->field_04 < 8) {
+        fn_802F6CF4(*(void**)((u8*)lbl_8053AB10 + 0x20), pos,
+                    (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('SMP ', name), rec);
+    }
+}
 static inline void platformRotation(f32 m[3][4], const f32 ry) {
-    f32 sz, sy, sx, cz, cy, cx;
+    f32 cx, cy, cz, sx, sy, sz;
     cx=cos(0.0);
     cy=cos(ry);
     cz=cos(0.0);
