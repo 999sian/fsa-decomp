@@ -205,7 +205,7 @@ struct Tu802F5040Tbl {
 };
 
 extern "C" void fn_802FA3FC(void* mgr);
-extern "C" void fn_802FF798(void* mgr);
+extern "C" void SpriteMgr_Reset(void* mgr);
 extern "C" void fn_8013B438(void* mgr);
 extern "C" void* GetStageTypeName(void*);
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
@@ -3091,7 +3091,7 @@ extern "C" void fn_802FA3FC(void* mgr);
 extern void* lbl_8053AAF8;
 extern "C" void fn_802FA3FC(void* mgr);
 extern "C" void fn_802FF548(void* mgr) {
-    fn_802FF798(mgr);
+    SpriteMgr_Reset(mgr);
 }
 
 extern "C" void fn_802FDDD4(u8* this_);
@@ -3145,7 +3145,7 @@ extern "C" f32 lbl_8054153C;
 extern "C" f32 lbl_80541610;
 extern "C" f32 lbl_80541614;
 // Resets sprite state and initializes tile UVs, viewport rectangles, and palette textures.
-extern "C" void fn_802FF798(void* manager) {
+extern "C" void SpriteMgr_Reset(void* manager) {
     s32 corner;
     s32 layer;
     s32 textureBank;

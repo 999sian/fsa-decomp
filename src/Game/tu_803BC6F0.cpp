@@ -5527,7 +5527,7 @@ extern "C" u8* fn_803CFFBC(u8* p, s16 flags) {
 extern "C" void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q28JUtility6TColorFv(void* p);
 extern "C" void fn_80403680(void* a);
-extern "C" void fn_802FF798(void* a);
+extern "C" void SpriteMgr_Reset(void* a);
 extern "C" u8 lbl_804AF86C[];
 extern "C" u8* lbl_8053AD78;
 static inline void setPaneFont(J2DPane* screen, u64 tag) {
@@ -5568,7 +5568,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     fn_80403680(lbl_80529DEC);
     if ((u8)lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
-        fn_802FF798(*(void**)((u8*)lbl_8053AB10 + 0x20));
+        SpriteMgr_Reset(*(void**)((u8*)lbl_8053AB10 + 0x20));
         fn_802F9714(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x888), 0, 0, 0, 0);
         fn_802F9714(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8a0), 0, 0, 0x7000, 0);
         fn_802F93F4(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCL ', (const char*)base + 0x8b8), 0, 0, 0, 0, 0);

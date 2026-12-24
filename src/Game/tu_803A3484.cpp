@@ -41,7 +41,7 @@ extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* gSoundMgr;
 extern "C" f32 lbl_805432E0;
-extern "C" void fn_802FF798(void* mgr);
+extern "C" void SpriteMgr_Reset(void* mgr);
 extern "C" void fn_802F9714(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8016ED88(u8* self);
@@ -420,7 +420,7 @@ extern "C" void fn_803A5380(u8* this_) {
     char* base = lbl_80475F58;
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
-        fn_802FF798(*(void**)(lbl_8053AB10 + 0x20));
+        SpriteMgr_Reset(*(void**)(lbl_8053AB10 + 0x20));
         void* res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0xfc);
         fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0);
         res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0x114);

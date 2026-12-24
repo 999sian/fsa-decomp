@@ -468,14 +468,13 @@ static inline void animateMenuPaneRow(u8* self) {
         fn_80402B10(*(void**)(cur + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
     }
 }
-extern "C" void fn_803DD970(u8* arg)
+extern "C" void fn_803DD970(u8* self)
 {
-    u8* self = arg;
     u64* tbl;
     s32 k;
     void** q;
-    u8 r28;
-    u8 r27;
+    u8 r28 = 0;
+    u8 r27 = 0;
     s32 j;
     s32 i;
     void** pp;
@@ -494,8 +493,6 @@ extern "C" void fn_803DD970(u8* arg)
     tbl = lbl_804774C8;
     *(s16*)(self + 0x9c) = frame + 1;
     p = buf;
-    r28 = 0;
-    r27 = 0;
     for (v = 0; v < 2; v++) {
         if (self[0x9e] != v) *p++ = v;
     }
@@ -1416,7 +1413,7 @@ extern "C" void* fn_803DFC6C(u8* self, s16 param_2) {
 }
 
 extern "C" void fn_80158B3C(void*);
-extern "C" void fn_802FF798(void*);
+extern "C" void SpriteMgr_Reset(void*);
 extern "C" void fn_802F9714(void*, void*, s32, s32, s32, s32);
 extern "C" void fn_802F93F4(void*, void*, s32, s32, s32, s32, s32);
 extern "C" void fn_803A7898(void*);
@@ -1439,7 +1436,7 @@ extern "C" void* fn_803DFF40(u8* self) {
     fn_80158B3C(*(void**)((u8*)lbl_8053AB10 + 0x2c));
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
-        fn_802FF798(*(void**)((u8*)lbl_8053AB10 + 0x20));
+        SpriteMgr_Reset(*(void**)((u8*)lbl_8053AB10 + 0x20));
         void* res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x3e4);
         fn_802F9714(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0, 0);
         res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x3fc);

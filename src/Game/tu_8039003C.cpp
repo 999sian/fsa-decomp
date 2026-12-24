@@ -32,7 +32,7 @@ struct TResMgr {
     virtual void* get(u32 type, const char* name);
 };
 extern "C" void fn_80158B3C(void* obj);
-extern "C" void fn_802FF798(void* mgr);
+extern "C" void SpriteMgr_Reset(void* mgr);
 extern "C" void fn_802F9714(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* __nw__FUl(u32 size);
@@ -160,7 +160,7 @@ Menu_8039027C::Menu_8039027C() {
     fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
-        fn_802FF798(*(void**)(lbl_8053AB10 + 0x20));
+        SpriteMgr_Reset(*(void**)(lbl_8053AB10 + 0x20));
         fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
         fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
         fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
