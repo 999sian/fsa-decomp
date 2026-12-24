@@ -416,63 +416,65 @@ extern "C" void fn_803A44D8(u8* this_) {
     }
 }
 #pragma opt_strength_reduction reset
-extern "C" void TitleScreen_Start(u8* this_) {
-    char* base = lbl_80475F58;
+// Starts the title screen: the first time, resets the GBA sprite manager and loads its tile (SCH) and palette (SCL)
+// layers; then clears the screen's state and timers and, when returning to it, starts the title BGM.
+extern "C" void TitleScreen_Start(u8* title) {
+    char* names = lbl_80475F58;
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
         SpriteMgr_Reset(*(void**)(lbl_8053AB10 + 0x20));
-        void* res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0xfc);
+        void* res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCH ', names + 0xfc);
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0x114);
+        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCH ', names + 0x114);
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, base + 0x12c);
+        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCL ', names + 0x12c);
         SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0x144);
+        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCH ', names + 0x144);
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0x4000, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, base + 0x12c);
+        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCL ', names + 0x12c);
         SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0x154);
+        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCH ', names + 0x154);
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, base + 0x12c);
+        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCL ', names + 0x12c);
         SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
-    *(s32*)(this_ + 0x154) = 1;
-    this_[0x14c] = 0;
-    *(f32*)(this_ + 0x50) = 0.0f;
-    *(f32*)(this_ + 0x4c) = 0.0f;
-    *(s16*)(this_ + 0x6e) = 0;
-    *(s16*)(this_ + 0x72) = 0;
-    *(s16*)(this_ + 0x7a) = 0;
-    *(s16*)(this_ + 0x7e) = 0;
-    this_[0x14d] = 0;
-    *(s16*)(this_ + 0x74) = 0;
-    *(s16*)(this_ + 0x76) = 0;
-    *(s16*)(this_ + 0x78) = 0;
-    *(s32*)(this_ + 0x60) = 0;
-    *(s32*)(this_ + 0x64) = 0;
-    *(s16*)(this_ + 0x6c) = 0;
-    *(s32*)(this_ + 0x5c) = 0;
-    *(s16*)(this_ + 0x7c) = 0;
-    *(s16*)(this_ + 0x80) = 0;
-    *(s16*)(this_ + 0x82) = 0x3c;
-    *(s32*)(this_ + 0x54) = 0;
+    *(s32*)(title + 0x154) = 1; // result: still on the title screen
+    title[0x14c] = 0;
+    *(f32*)(title + 0x50) = 0.0f;
+    *(f32*)(title + 0x4c) = 0.0f;
+    *(s16*)(title + 0x6e) = 0;
+    *(s16*)(title + 0x72) = 0;
+    *(s16*)(title + 0x7a) = 0;
+    *(s16*)(title + 0x7e) = 0;
+    title[0x14d] = 0;
+    *(s16*)(title + 0x74) = 0;
+    *(s16*)(title + 0x76) = 0;
+    *(s16*)(title + 0x78) = 0;
+    *(s32*)(title + 0x60) = 0;
+    *(s32*)(title + 0x64) = 0;
+    *(s16*)(title + 0x6c) = 0;
+    *(s32*)(title + 0x5c) = 0;
+    *(s16*)(title + 0x7c) = 0;
+    *(s16*)(title + 0x80) = 0;
+    *(s16*)(title + 0x82) = 0x3c;
+    *(s32*)(title + 0x54) = 0;
     if (lbl_80529DEC[0x249] != 0) {
-        *(s16*)(this_ + 0x68) = 0;
+        *(s16*)(title + 0x68) = 0;
     } else {
-        *(s16*)(this_ + 0x68) = 0xff;
+        *(s16*)(title + 0x68) = 0xff;
     }
-    *(s16*)(this_ + 0x6a) = 0;
-    this_[0x150] = 0;
-    *(s32*)(this_ + 0x84) = 0x78;
-    *(s32*)(this_ + 0x88) = 0x3c;
-    this_[0x8c] = 1;
-    fn_8016ED88(this_ + 0x90);
+    *(s16*)(title + 0x6a) = 0;
+    title[0x150] = 0;
+    *(s32*)(title + 0x84) = 0x78;
+    *(s32*)(title + 0x88) = 0x3c;
+    title[0x8c] = 1;
+    fn_8016ED88(title + 0x90);
     if (lbl_80529DEC[0x249] != 0) {
         if (*(u32*)(gSoundMgr + 0x58) != 0x1000006) {
             Sound_StartBgm(gSoundMgr, 0x1000006, 0, 0);
         }
-        *(s16*)(this_ + 0x82) = 0x3c;
+        *(s16*)(title + 0x82) = 0x3c;
     }
 }
 
