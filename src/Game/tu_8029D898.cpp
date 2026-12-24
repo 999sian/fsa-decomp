@@ -814,22 +814,6 @@ extern "C" void fn_8029E9EC(void* p, const JGeometry::TVec2<f32>* __restrict pos
 }
 #pragma opt_common_subs reset
 extern "C" void fn_802D7BE8(void* mgr, s32 room, u32 value, s32 x);
-static inline void SetTileFlag8029EC84(u32 room, u32 tile, s32 kind) {
-    u32 val = *(u32*)((u8*)lbl_8046C4C8 + (fn_802D4C10(fn_802D6A9C(), room, (u16)tile) & ~3));
-    switch (kind) {
-    case 0:
-    default:
-        fn_802D7BE8(fn_802D6A9C(), room, val, 1);
-        return;
-    case 0x18: case 0x19: case 0x1a: case 0x1b:
-    case 0x1c: case 0x1d: case 0x1e: case 0x1f:
-        fn_802D7BE8(fn_802D6A9C(), room, val, kind - 0x16);
-        return;
-    case 0xa0: case 0xa1: case 0xa2: case 0xa3: case 0xfff:
-        fn_802D7BE8(fn_802D6A9C(), room, val, kind - 0x96);
-        return;
-    }
-}
 extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
     u32 room = p3 + p4;
     s32 idx = p2;
