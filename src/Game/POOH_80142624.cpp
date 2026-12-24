@@ -95,7 +95,7 @@ static inline f32 poohSqrtf(f32 mag) {
         return mag;
     }
 }
-static f32 poohRand01() {
+static inline f32 poohRand01() {
     PoohGame* g = (PoohGame*)lbl_8053AAF8;
     return g->rnd.get_ufloat_1();
 }
@@ -264,7 +264,7 @@ extern "C" void fn_8014292C(Actor* p) {
         if(result<0 || p->field_94==3 || p->field_94==7) {
             p->field_3C.y=0.0f;
             f32 distance = p->field_0C.x - POOH_F32(p,0x260);
-            if(poohSqrtf(distance*distance)>lbl_8053CF80) {
+            if(poohSqrtf(distance * distance) > lbl_8053CF80) {
                 if(p->field_0C.x>POOH_F32(p,0x260)) POOH_S32(p,0x250)=1;
                 else POOH_S32(p,0x250)=0;
             }
