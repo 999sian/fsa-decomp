@@ -1010,7 +1010,7 @@ extern "C" void fn_803721F4(char* self) {
 }
 
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
-extern "C" const char lbl_80474ED0[];
+extern "C" const s32 lbl_80474ED0[];
 extern "C" const f32 lbl_80542E38;
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_80372400(char* self) {
