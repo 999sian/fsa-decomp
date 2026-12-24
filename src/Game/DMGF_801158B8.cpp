@@ -250,6 +250,20 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
 extern u8 lbl_80529DEC[];
 
 
+extern u8 gSaveSlots[];
+struct SaveSlotTrial {
+    u8 pad[0x85];
+    u8 mFlags;
+    u8 pad2[0xc8 - 0x86];
+    void setFlag(u8 bit) { mFlags |= bit; }
+};
+static inline SaveSlotTrial* currentSlot() { return (SaveSlotTrial*)gSaveSlots + *(s32*)(gSaveSlots + 0x10); }
+static inline void startStage(s32 stage, s32 area) {
+    *(s32*)(lbl_80529DEC + 0x118) = stage;
+    lbl_80529DEC[0x237] = 6;
+    *(s32*)(lbl_80529DEC + 0x11c) = area;
+}
+
 extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_801EB710(void*, s32, void*);
     extern void fn_80134DE4(void*, s32, s32);
