@@ -324,6 +324,35 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32 p6, s32 p7);
 
+// Offset of the orb from its centre, at the current angle.
+static inline JGeometry::TVec2<f32> bmstOrbOffset(s16 angle) {
+    return JGeometry::TVec2<f32>(10.0f * JMASSin(angle), 6.0f * JMASCos(angle));
+}
+static inline void bmstGetOrbOffset(char* this_, JGeometry::TVec2<f32>* out) {
+    s16 angle = *(s16*)(this_ + 0x2a8);
+    out->set(10.0f * JMASSin(angle), 6.0f * JMASCos(angle));
+}
+static inline void bmstGetOrbPos(char* this_, JGeometry::TVec3<f32>* out) {
+    s16 angle = *(s16*)(this_ + 0x2a8);
+    out->set(10.0f * JMASSin(angle) + *(f32*)(this_ + 0xc),
+             -15.0f + (6.0f * JMASCos(angle) + *(f32*)(this_ + 0x10)),
+             *(f32*)(this_ + 0x14));
+}
+static inline BOOL bmstIsOrbInFront(char* this_, const JGeometry::TVec3<f32>& pos) {
+    BOOL front = FALSE;
+    if (pos.y >= -15.0f + *(f32*)(this_ + 0x10)) {
+        front = TRUE;
+    }
+    return front;
+}
+static inline char* bmstCreateActor(u32 fourCC, u32 room, void* pos, u32 param) {
+    s32 id = Actor_CreateByID(GetActorPool(), fourCC, room, pos, param, -1, -1);
+    if (id < 0) {
+        return 0;
+    }
+    return (char*)ActorPool_GetByHandle(GetActorPool(), id);
+}
+
 #pragma dont_inline on
 extern "C" void fn_801BE86C(char* this_) {
     s16 a = *(s16*)(this_ + 0x2a8);
