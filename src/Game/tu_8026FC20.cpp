@@ -1727,7 +1727,11 @@ inline bool boxOverlap(const JGeometry::TBox2<f32>& a, const JGeometry::TBox2<f3
     }
     return r;
 }
-u8 Player_CheckAttackBoxHit(char* p, JGeometry::TBox2<f32>* box, f32* out, s32 a, s32 b) {
+// While the player's attack is active (+0x458 == 1), tests box (room-local) against
+// the player's inner (+0x4a0) and outer (+0x4b0) attack boxes. On a hit, writes the
+// hit point to out (centre of both boxes, or of the outer box alone) and returns 1.
+// checkOuter enables the outer box; useCombinedCentre picks which centre it reports.
+u8 Player_CheckAttackBoxHit(char* p, JGeometry::TBox2<f32>* box, f32* out, s32 checkOuter, s32 useCombinedCentre) {
     if (!fn_802413F0(p)) {
         return 0;
     }
@@ -1738,31 +1742,31 @@ u8 Player_CheckAttackBoxHit(char* p, JGeometry::TBox2<f32>* box, f32* out, s32 a
         return 0;
     }
     if (U8(p, 0x458) == 1) {
-        JGeometry::TBox2<f32> body(*(JGeometry::TBox2<f32>*)(p + 0x4a0));
-        f32* o = roomOffset(S32(p, 0x3b4));
-        JGeometry::TVec2<f32> n;
-        n.x = -o[0];
-        n.y = -o[1];
-        body.addPos(n);
-        JGeometry::TBox2<f32> atk(*(JGeometry::TBox2<f32>*)(p + 0x4b0));
-        f32* o2 = roomOffset(S32(p, 0x3b4));
-        JGeometry::TVec2<f32> n2;
-        n2.x = -o2[0];
-        n2.y = -o2[1];
-        atk.addPos(n2);
-        if (boxOverlap(body, box)) {
-            out[0] = (atk.f.x + (atk.i.x + (body.i.x + body.f.x))) / 4.0f;
-            out[1] = (atk.f.y + (atk.i.y + (body.i.y + body.f.y))) / 4.0f;
+        JGeometry::TBox2<f32> inner(*(JGeometry::TBox2<f32>*)(p + 0x4a0));
+        f32* offset = roomOffset(S32(p, 0x3b4));
+        JGeometry::TVec2<f32> toLocal;
+        toLocal.x = -offset[0];
+        toLocal.y = -offset[1];
+        inner.addPos(toLocal);
+        JGeometry::TBox2<f32> outer(*(JGeometry::TBox2<f32>*)(p + 0x4b0));
+        f32* offset2 = roomOffset(S32(p, 0x3b4));
+        JGeometry::TVec2<f32> toLocal2;
+        toLocal2.x = -offset2[0];
+        toLocal2.y = -offset2[1];
+        outer.addPos(toLocal2);
+        if (boxOverlap(inner, box)) {
+            out[0] = (outer.f.x + (outer.i.x + (inner.i.x + inner.f.x))) / 4.0f;
+            out[1] = (outer.f.y + (outer.i.y + (inner.i.y + inner.f.y))) / 4.0f;
             return 1;
         }
-        if ((u8)a && boxOverlap(atk, box)) {
-            if ((u8)b) {
-                out[0] = (atk.f.x + (atk.i.x + (body.i.x + body.f.x))) / 4.0f;
-                out[1] = (atk.f.y + (atk.i.y + (body.i.y + body.f.y))) / 4.0f;
+        if ((u8)checkOuter && boxOverlap(outer, box)) {
+            if ((u8)useCombinedCentre) {
+                out[0] = (outer.f.x + (outer.i.x + (inner.i.x + inner.f.x))) / 4.0f;
+                out[1] = (outer.f.y + (outer.i.y + (inner.i.y + inner.f.y))) / 4.0f;
                 return 1;
             }
-            out[0] = 0.5f * (atk.i.x - atk.f.x) + atk.f.x;
-            out[1] = 0.5f * (atk.i.y - atk.f.y) + atk.f.y;
+            out[0] = 0.5f * (outer.i.x - outer.f.x) + outer.f.x;
+            out[1] = 0.5f * (outer.i.y - outer.f.y) + outer.f.y;
             return 1;
         }
     }
