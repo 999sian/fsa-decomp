@@ -207,7 +207,7 @@ void fn_8027E5BC(char* p, f32 f) {
     }
 }
 #pragma opt_propagation reset
-void fn_8027E7E0(char* p) {
+void Player_FaceNearestPlayer(char* p) {
     s32 area;
     s32 i;
     f32 minDist;
@@ -1781,7 +1781,7 @@ extern "C" void fn_80282ACC(char* player) {
             s32 target = fn_80248778(player);
             s32 current = fn_80240888(player);
             if (current != target) {
-                fn_8027E7E0(player); // faces the nearest other player
+                Player_FaceNearestPlayer(player); // faces the nearest other player
                 goto sink;
             }
         }
@@ -1978,7 +1978,7 @@ tail:
     fn_80242DAC(p);
     if (fn_802486A0(p) == 4) {
         if (fn_80240888(p) != fn_80248778(p)) {
-            fn_8027E7E0(p);
+            Player_FaceNearestPlayer(p);
             goto tail2;
         }
     }
@@ -2809,7 +2809,7 @@ void fn_80261480(char*);
 s32 fn_80240888(char*);
 s32 fn_80248778(char*);
 f32 fn_80246F28(char*);
-void fn_8027E7E0(char*);
+void Player_FaceNearestPlayer(char*);
 extern const f32 lbl_80540378;
 void fn_80285690(char* p) {
     f32 pos[2];
@@ -2844,7 +2844,7 @@ void fn_802857C8(char* p) {
     U8(p, 0x458) = 0;
 }
 
-void fn_8027E7E0(char*);
+void Player_FaceNearestPlayer(char*);
 u8 fn_8023EA28(s32);
 u8 fn_802300EC(s32);
 u8 fn_8023B0F4(s32, void*, s32, f32, s32);
@@ -2863,7 +2863,7 @@ void fn_802857F0(char* p) {
         F32(p, 0x10) = F32(p, 0x2cc);
         SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x503, 1, 1, 0, 0, 1, lbl_8054036C);
     }
-    fn_8027E7E0(p);
+    Player_FaceNearestPlayer(p);
     fn_80268B3C(p);
     for (s32 i = 0; i < 4; i++) {
         if (i != S32(p, 4) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) && !fn_8023EA28(i) && fn_802300EC(i) && fn_8023B0F4(i, p + 0x4c0, S32(p, 0x3b4), lbl_8054036C, 0) && S32(p, 0xd60) < 0) {
@@ -2925,7 +2925,7 @@ void fn_802859C4(char* p) {
         }
     }
     if (fn_802486A0(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
-        fn_8027E7E0(p);
+        Player_FaceNearestPlayer(p);
     } else {
         fn_8027EB04(p);
         if (U8(p, 0x434) != 0) {
