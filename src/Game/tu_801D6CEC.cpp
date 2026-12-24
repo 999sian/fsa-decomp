@@ -441,24 +441,6 @@ extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
 extern const f32 lbl_8053F18C;
 extern "C" u8 sincosTable___5JMath[];
 
-static inline void tu6cec_aim(Tu6CECGroup* g, char* a, s16 ang) {
-    JGeometry::TVec3<f32> d;
-    d.z = g->pos[2];
-    f32 radius = g->m5c;
-    f32 center = 0.0f;
-    f32 py = g->pos[1];
-    f32 px = g->pos[0];
-    f32 cs = JMASSin(ang);
-    f32 sn = JMASCos(ang);
-    f32 x = px + (center * sn - radius * cs);
-    f32 y = py + (center * cs + radius * sn);
-    d.x = x;
-    d.y = y;
-    d.sub(*(JGeometry::TVec3<f32>*)g->pos);
-    d.normalize();
-    d.scale(lbl_8053F18C);
-    *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(d.x, d.y, 0.0f);
-}
 extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
     s32 off;
     s32 id;
