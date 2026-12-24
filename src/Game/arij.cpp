@@ -129,7 +129,7 @@ extern const f32 lbl_8053FB5C;
 extern const f32 lbl_8053FB60;
 extern const f32 lbl_8053FB78;
 extern void* lbl_804A6330[];
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
 
@@ -154,7 +154,7 @@ extern "C" void fn_80212F5C(char* p) {
 }
 
 extern "C" void fn_80213AAC(char* p) {
-    fn_801D0ED0(p);
+    ItemBase_Init(p);
     AF32(0x60) = lbl_8053FB48;
     AF32(0x64) = lbl_8053FB48;
     AF32(0x68) = lbl_8053FB58;

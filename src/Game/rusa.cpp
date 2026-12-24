@@ -148,7 +148,7 @@ extern const f32 lbl_8053FB38;
 extern const f32 lbl_8053FB3C;
 extern const f32 lbl_8053FB40;
 extern const f32 lbl_8053FB44;
-extern "C" void fn_801D0ED0(char* p);
+extern "C" void ItemBase_Init(char* p);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 param, s32 a, s32 b);
 extern "C" void fn_80212F5C(char* a);
 extern "C" void* fn_80212AC0(void);
@@ -592,7 +592,7 @@ extern "C" void fn_802121C8(char* p) {
 
 // Initializes RUSA from its spawn parameters, creates its optional ARIJ actor, and registers the active instance.
 extern "C" void fn_80212288(char* rusa) {
-    fn_801D0ED0(rusa);
+    ItemBase_Init(rusa);
     *(s32*)(rusa + 0x2a8) = rusaClamp(*(u32*)(rusa + 0x90) & 7, 2);
     switch (*(s32*)(rusa + 0x2a8)) {
     case 0:

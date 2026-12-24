@@ -39,7 +39,7 @@ extern "C" void fn_801F3604(void* this_);
 extern "C" s32 fn_801F6874(s32 dir);
 extern "C" void fn_801CBB98(void* base, void* pos, s16 ang, void* out, f32 f);
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 f);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
 extern "C" void* fn_801D0F40(void* this_);
 extern "C" void fn_801EF574(void* tbl, s32 id, void* pos, void* param);
@@ -338,7 +338,7 @@ extern "C" void fn_802216E8(char* this_, s32 n) {
 
 extern "C" void fn_802217C8(void* this_) {
     char* p = (char*)this_;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     S32(p, 0x2a8) = (S32(p, 0x90) >> 4) & 3;
     U8(p, 0x2ac) = (S32(p, 0x90) >> 8) & 3;
     U8(p, 0x2ad) = (S32(p, 0x90) >> 12) & 0xff;

@@ -14,7 +14,7 @@ extern "C" void* fn_801D0F40(void* this_);
 extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void* SpawnParticleEffect(u32 id, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern const f32 lbl_8053F378;
 extern const f32 lbl_8053F37C;
@@ -80,7 +80,7 @@ extern "C" void fn_801DCC98(BoibActor* this_) {
 
 // BOIB init (vtable slot 1)
 extern "C" void fn_801DCDB4(BoibActor* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     f32 a = lbl_8053F378;
     f32 b = lbl_8053F37C;
     f32 c = lbl_8053F380;

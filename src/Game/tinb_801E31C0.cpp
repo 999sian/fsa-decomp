@@ -56,7 +56,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7884(void* mgr, u32 tag, s32 id);
 extern "C" TinbActor* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern u8* lbl_8053AAF8;
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern const f32 lbl_8053F508;
 extern const f32 lbl_8053F50C;
 
@@ -91,7 +91,7 @@ extern "C" void fn_801E331C(void) {}
 
 // TINB init (vtable slot 1)
 extern "C" void fn_801E3320(TinbActor* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     f32 b = lbl_8053F50C;
     f32 a = lbl_8053F508;
     this_->mBounds60[0] = a;

@@ -119,14 +119,14 @@ extern "C" void fn_801D7DB4(u8* this_, f32 s) {
     BGBL_setScale(this_, s);
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void*, void*, s32);
 extern "C" void fn_801D22DC(void*, s32, s32, s32);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern char lbl_8053A140[8];
 
 extern "C" void fn_801D7E6C(u8* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     *(f32*)(this_ + 0x60) = 1.0f;
     *(f32*)(this_ + 0x64) = 1.0f;
     *(f32*)(this_ + 0x68) = -1.0f;

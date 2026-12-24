@@ -91,7 +91,7 @@ extern "C" void fn_801B99C0(void* this_) {
     }
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
 extern "C" void fn_801D22DC(void* obj, u32 a, u32 b, u32 c);
@@ -106,7 +106,7 @@ extern const f32 lbl_8053EBA4;
 
 extern "C" void fn_801BA320(void* this_) {
     char* p = (char*)this_;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     if (*(u32*)(p + 0x90) == 1) {
         *(u32*)(p + 0x230) |= 0x4000;
     }

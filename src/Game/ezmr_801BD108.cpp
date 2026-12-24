@@ -96,7 +96,7 @@ extern "C" void* fn_801BD640(void* this_) {
     return this_;
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D0E58(void* this_);
 extern "C" u16 fn_801F6874(s32 dir);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
@@ -127,7 +127,7 @@ static inline f32 ezmrScale(f32 value, f32 scale) {
 extern "C" void fn_801BD348(u8* this_) {
     EzmrActor* self = (EzmrActor*)this_;
     u32 cw;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     if (!((*(u32*)(this_ + 0x90) >> 17) & 1)) {
         fn_801D0E58(this_);
     }

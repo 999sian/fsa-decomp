@@ -142,7 +142,7 @@ extern "C" bool fn_80219E04(void* thisObj) {
 extern u8 lbl_80529DEC[];
 extern u8 gSaveSlots[];
 extern u8 lbl_804A6540[];
-extern "C" void fn_801D0ED0(void* self);
+extern "C" void ItemBase_Init(void* self);
 extern "C" void fn_801D0E58(void* self);
 extern "C" void fn_801D2608(void* anim, void* arg, s32 n);
 extern "C" void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
@@ -164,9 +164,8 @@ extern "C" void fn_80219E4C(u8* self) {
     bool bVar1;
     bool flag;
 
-    fn_801D0ED0(self);
-    KepoProgress* cur = kepoProgress();
-    flag = kepoStageFlag(cur->stage, cur->area);
+    ItemBase_Init(self);
+    flag = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area);
     bVar1 = ((u8*)fn_802D6A9C())[0x131f9];
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
@@ -177,7 +176,7 @@ extern "C" void fn_80219E4C(u8* self) {
     }
     *(s32*)(self + 0x2b0) = (*(u32*)(self + 0x90) >> 25) & 0x1f;
 
-    if (cur->stage == 0 && cur->area == 0 && (*(u32*)(self + 0x90) >> 31) != 0) {
+    if (kepoProgress()->stage == 0 && kepoProgress()->area == 0 && (*(u32*)(self + 0x90) >> 31) != 0) {
         *(u32*)(self + 0x230) |= 0x10000;
     }
     if ((*(u32*)(self + 0x90) >> 19) & 1) {

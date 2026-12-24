@@ -1422,7 +1422,7 @@ extern "C" void fn_801D0E58(char* p) {
 
 extern "C" void fn_801D0ECC(void) {}
 
-extern "C" void fn_801D0ED0(u8* this_) {
+extern "C" void ItemBase_Init(u8* this_) {
     *(f32*)(this_ + 0x60) = lbl_8053F010;
     *(f32*)(this_ + 0x64) = lbl_8053F010;
     *(f32*)(this_ + 0x68) = lbl_8053EFDC;

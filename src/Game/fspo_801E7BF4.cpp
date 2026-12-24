@@ -35,7 +35,7 @@ extern "C" void* fn_801E7BF4(void* this_, s16 freeFlag) {
 
 extern "C" void fn_801E7C84(void) {}
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" f32 fn_80210B34(u32 dir);
 extern "C" f32 fn_80210AF8(u32 dir);
 extern "C" u8* fn_801E9AFC(void);
@@ -47,7 +47,7 @@ static inline u8* fspo_mgr() { u8* mgr = fn_801E9AFC(); return mgr + mgr[0xf0] *
 extern "C" void fn_801E7C88(u8* this_) {
     u32 d, mid;
     u8 hi, lo;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     u32 flags = *(u32*)(this_ + 0x90);
     if ((flags >> 23) & 1) {
         u32 dir = (flags >> 21) & 3;

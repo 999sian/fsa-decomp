@@ -155,7 +155,7 @@ extern "C" void fn_80208924(char* this_) {
 }
 
 extern "C" s32 RandomInt(s32 range);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801F3604(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern const f32 lbl_8053F8E4;
@@ -199,7 +199,7 @@ static inline void slmnSpawn(char* this_) {
 }
 
 extern "C" void fn_8020896C(char* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     *(s32*)(this_ + 0x2ac) = *(u32*)(this_ + 0x90) & 3;
     if (*(s32*)(this_ + 0x2ac) >= 2 || *(s32*)(this_ + 0x2ac) < 0) {
         *(s32*)(this_ + 0x2ac) = RandomInt(2);

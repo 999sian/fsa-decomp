@@ -11,7 +11,7 @@
 extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern char lbl_8046A3AC[];
 extern const f32 lbl_8053F9E8;
-extern "C" void fn_801D0ED0(void*);
+extern "C" void ItemBase_Init(void*);
 extern "C" bool fn_801CF144(void*);
 extern "C" s32 fn_801CF720(void*, s32);
 extern "C" s32 fn_801F6874(s32);
@@ -303,7 +303,7 @@ extern "C" void fn_8020C6E8(void* this_) {
 
 extern "C" void fn_8020C878(void* this_) {
     char* p = (char*)this_;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     if (*(u32*)(p + 0x90) & 1) {
         *(u32*)(p + 0x230) |= 0x2000;
     }

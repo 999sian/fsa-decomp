@@ -342,7 +342,7 @@ extern "C" void fn_801BCD70(FallRoute* route, u32 spawnParam) {
     route->mFrame = 0;
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 range);
 extern "C" void fn_801D2608(void* p, void* tbl, s32 n);
 extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
@@ -364,7 +364,7 @@ static inline u8 fallIsMoving(char* this_) {
 }
 
 extern "C" void fn_801BC9DC(char* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     u32 kind = *(u32*)(this_ + 0x90) & 0x1f;
     if (kind >= 2) {
         *(u32*)(this_ + 0x230) |= 0x4000;

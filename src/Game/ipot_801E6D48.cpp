@@ -324,14 +324,14 @@ extern "C" void fn_801E773C(void* this_) {
     *(s32*)((char*)this_ + 0x2ac) = fn_801EA6D8(entryPtr, variant, id);
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_80210990(void* this_, s32 type, void* box);
 extern "C" s16 fn_801F6874(s32 type);
 
 #pragma opt_common_subs reset
 extern "C" void fn_801E77A0(void* this_) {
     char* p = (char*)this_;
-    fn_801D0ED0(p);
+    ItemBase_Init(p);
     *(u32*)(p + 0x98) = *(u32*)(p + 0x90) & 3;
     *(u32*)(p + 0x2b4) = (*(u32*)(p + 0x90) >> 2) & 0x1f;
     if ((*(u32*)(p + 0x90) >> 21) & 1) {

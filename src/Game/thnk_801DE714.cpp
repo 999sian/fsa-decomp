@@ -1955,7 +1955,7 @@ extern "C" void fn_801E2004(void* this_) {
     *(f32*)(p + 0x2c8) = v1;
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 kind);
 extern "C" void fn_801D2608(void* p, void* data, s32 n);
 extern f32 lbl_8053F4C0;
@@ -1963,7 +1963,7 @@ extern f32 lbl_8053F4C4;
 extern char lbl_804A51A0[];
 extern "C" void fn_801E2080(void* this_) {
     char* p = (char*)this_;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     ((JGeometry::TBox2f*)(p + 0x80))->set(1.0f, 1.0f, -1.0f, -1.0f);
     ((JGeometry::TBox2f*)(p + 0x60))->set(1.0f, 1.0f, -1.0f, -1.0f);
     *(f32*)(p + 0x70) = *(f32*)(p + 0x60);

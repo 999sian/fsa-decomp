@@ -10,7 +10,7 @@
 //   ctor    0x801D0F40 (TU game/tu_801CDC8C.cpp, 0x801CDC8C-0x801D11FC)
 //   dtor    0x801B7E1C (weak/inline, first emitted in the ROPE TU)
 //   vtable  lbl_804A4808 (.data), no RTTI header, 39 slots:
-//           0 dtor, 1 fn_801D0ED0, 3 fn_801CDD58, 19 fn_801D0ECC,
+//           0 dtor, 1 ItemBase_Init, 3 fn_801CDD58, 19 fn_801D0ECC,
 //           20..38 fn_801CECEC..fn_801CE00C (new virtuals, see below);
 //           slots 2 and 4..18 are inherited from Actor (0x801F5AE0 ctor).
 //   size    >= 0x2A8 (smallest child allocation); member object at 0x270

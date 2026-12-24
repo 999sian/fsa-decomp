@@ -240,7 +240,7 @@ extern "C" void fn_801B8150(u8* this_) {
     fn_801F06F0(this_, lbl_80469198, *(u32*)(this_ + 0x280) + 0xbd, &r, 1.0f, 1.0f, 0);
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
@@ -248,7 +248,7 @@ extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_8053A120[8];
 
 extern "C" void fn_801B9378(u8* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     if (*(u32*)(this_ + 0x90) & 1) {
         *(u32*)(this_ + 0x230) |= 0x2000;
         u32 p = (*(u32*)(this_ + 0x90) >> 1) & 7;

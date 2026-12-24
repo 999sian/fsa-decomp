@@ -307,7 +307,7 @@ extern const f32 lbl_8053F300;
 extern const f32 lbl_8053F334;
 extern const f32 lbl_8053F338;
 extern char lbl_8053A148[8];
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D1D60(void* this_);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -316,7 +316,7 @@ extern "C" void fn_801D2608(void*, const char*, int);
 extern "C" void fn_801D22DC(void*, int, int, int);
 
 extern "C" void fn_801DBCEC(char* p) {
-    fn_801D0ED0(p);
+    ItemBase_Init(p);
     *(f32*)(p + 0x60) = lbl_8053F328;
     *(f32*)(p + 0x64) = lbl_8053F32C;
     *(f32*)(p + 0x68) = lbl_8053F330;

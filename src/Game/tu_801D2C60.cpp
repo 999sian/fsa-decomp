@@ -77,7 +77,7 @@ extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, u32 c, u32 d);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void fn_801CE4BC(void* this_);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
 extern "C" void fn_801D22DC(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
@@ -135,7 +135,7 @@ extern "C" void fn_801D2E70(ProjectileBaseActor* this_) {
 }
 
 extern "C" void fn_801D2FEC(ProjectileBaseActor* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     f32 a = lbl_8053F070;
     f32 c = lbl_8053F06C;
     f32 b = lbl_8053F074;

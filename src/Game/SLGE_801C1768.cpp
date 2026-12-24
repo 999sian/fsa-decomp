@@ -290,7 +290,7 @@ extern "C" void fn_801C1A58(u8* this_) {
     *(u32*)(this_ + 0x108) = *(u32*)(this_ + 0x244);
 }
 
-extern "C" void fn_801D0ED0(u8* this_);
+extern "C" void ItemBase_Init(u8* this_);
 extern "C" void* fn_804032E8(u32 name, void* str);
 extern "C" void* fn_801C0D70(void);
 extern "C" u16 lbl_8053EDA8[3];
@@ -313,7 +313,7 @@ extern "C" void fn_801C2150(u8* this_) {
         virtual void v10();
         virtual bool v11();
     };
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     *(u8*)(this_ + 0x2a8) = *(u32*)(this_ + 0x90) >> 8;
     *(u8*)(this_ + 0x2a9) = *(u32*)(this_ + 0x90) >> 16;
     *(f32*)(this_ + 0x60) = lbl_8053EDC0;

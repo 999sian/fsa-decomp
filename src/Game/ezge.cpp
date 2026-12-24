@@ -6,7 +6,7 @@ void __dt__5ActorFv(void* this_, int flag);
 void detach__5ActorFv(void* this_);
 u8 fn_801CECF4(void* this_, u32 id, f32 a, f32 b);
 void Actor_PlaySound(void* this_, u32 a, s32 b);
-void fn_801D0ED0(void* this_);
+void ItemBase_Init(void* this_);
 extern u8* lbl_8053AAF8;
 }
 void operator delete(void* p);
@@ -104,7 +104,7 @@ extern "C" void fn_8021D2FC(FbgeActor* this_) {
 
 // FBGE init (vtable slot 1)
 extern "C" void fn_8021D3AC(FbgeActor* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     if (lbl_8053AAF8[0x7e] != 0) {
         if ((this_->mSpawnParam >> 1) & 1) {
             this_->mActiveFlag = 0;

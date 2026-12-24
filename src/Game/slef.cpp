@@ -92,13 +92,13 @@ void EmptyHook_80213EF8(void) {}
 extern f32 lbl_8053FB84;
 extern f32 lbl_8053FB88;
 extern void* lbl_8053A180[2];
-void fn_801D0ED0(void* this_);
+void ItemBase_Init(void* this_);
 void fn_801D2608(void* seq, void* table, s32 count);
 void fn_801D22DC(void* this_, s32 seqIndex, s32 mode, s32 evalNow);
 
 // SLEF init (vtable slot 1)
 void fn_80213EFC(SlefActor* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     this_->mBounds60[0] = 1.0f;
     this_->mBounds60[1] = 1.0f;
     this_->mBounds60[2] = -1.0f;

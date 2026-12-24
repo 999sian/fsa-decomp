@@ -23,7 +23,7 @@ extern "C" void* fn_80204638(void);
 extern "C" u8 fn_802D7F40(void* record, s32 roomIdx);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802072E4(void* this_);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* base, void* table, s32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(void* base);
@@ -86,7 +86,7 @@ extern "C" void fn_80206538(void* this_) {
     char* p = (char*)this_;
     u32 v;
     s32 w;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     v = *(u32*)(p + 0x90) & 0xf;
     *(u8*)(p + 0x34a) = v > 9 ? 9 : v;
     v = (*(u32*)(p + 0x90) >> 8) & 0xff;

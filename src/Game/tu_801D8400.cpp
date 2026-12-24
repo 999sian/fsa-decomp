@@ -584,7 +584,7 @@ extern "C" void fn_801D85B0(char* p) {
     }
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801CCCC4(JGeometry::TVec2<f32>* v);
 extern "C" void fn_801DA9E8(void* p, s32 a, s32 b);
 extern "C" void fn_801E63D8(void* this_);
@@ -645,7 +645,7 @@ extern "C" void fn_801DA124(void* self) {
     f32 x;
     f32 y0;
     f32 x0;
-    fn_801D0ED0(a);
+    ItemBase_Init(a);
     *(f32*)(a + 0x60) = lbl_8053F1D8;
     *(f32*)(a + 0x64) = lbl_8053F1D8;
     *(f32*)(a + 0x68) = lbl_8053F1DC;

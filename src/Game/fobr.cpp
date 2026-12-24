@@ -341,7 +341,7 @@ extern "C" void fn_8020BCE4(char* this_) {
     *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x2c);
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* p, void* tbl, s32 n);
 extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
 extern "C" void* fn_802D6A9C(void);
@@ -354,7 +354,7 @@ extern "C" void fn_8020BD00(void* this_) {
     char* record;
     f32* r;
 
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     *(f32*)(p + 0x60) = 1.0f;
     *(f32*)(p + 0x64) = 1.0f;
     *(f32*)(p + 0x68) = -1.0f;

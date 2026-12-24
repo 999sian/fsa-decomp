@@ -277,10 +277,10 @@ extern "C" void fn_801BE6C4(char* this_, s32 state) {
     }
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 
 extern "C" void fn_801BEA08(char* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     u8 n = *(u32*)(this_ + 0x90);
     if (n > 15) {
         n = 15;

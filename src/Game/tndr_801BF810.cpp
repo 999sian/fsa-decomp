@@ -160,7 +160,7 @@ extern "C" s32 fn_801BFA50(char* this_) {
     return r;
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
@@ -172,7 +172,7 @@ extern const f32 lbl_8053ED8C;
 extern const f32 lbl_8053ED58;
 
 extern "C" void fn_801C097C(char* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     u8 v = *(u32*)(this_ + 0x90);
     *(u8*)(this_ + 0x2b4) = (v > 4) ? v : 4;
     if (*(u32*)(this_ + 0x90) >> 31) {

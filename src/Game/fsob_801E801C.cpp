@@ -24,7 +24,7 @@ extern "C" s32 fn_801E9B58(void* this_);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D0F40(char* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
@@ -324,7 +324,7 @@ static inline void setBox(FsobBox* b, f32 r) {
 }
 
 extern "C" void fn_801E96F8(char* p) {
-    fn_801D0ED0(p);
+    ItemBase_Init(p);
     *(u8*)(p + 0x2ac) = *(u32*)(p + 0x90);
     f32 r = 6.0f;
     *(f32*)(p + 0x64) = *(f32*)(p + 0x60) = -r;

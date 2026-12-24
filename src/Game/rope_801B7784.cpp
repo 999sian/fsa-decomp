@@ -6,7 +6,7 @@
 extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801D2264(void* obj, s32 a, u32 b);
 extern "C" void fn_801CE4BC(void* this_);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, u32 b, u32 c);
@@ -208,7 +208,7 @@ extern "C" void fn_801B78DC(Rope* rope, u8 blocked) {
     }
 }
 extern "C" void fn_801B7D34(u8* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     if (*(f32*)(this_ + 0x14) > 0.001f) {
         *(s32*)(this_ + 0x248) = 3;
         *(s32*)(this_ + 0x250) = -1;

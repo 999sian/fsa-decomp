@@ -12,7 +12,7 @@ extern u8 lbl_80469380[];
 extern const f32 lbl_8053EBAC;
 extern const f32 lbl_8053EBA8;
 extern const f32 lbl_8053EBB0;
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D0E58(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
@@ -115,7 +115,7 @@ public:
 
 extern "C" void fn_801BB1AC(ZNRA* this_) {
     u8* p = (u8*)this_;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     fn_801D0E58(this_);
     *(u32*)(p + 0x98) = 2;
     *(f32*)(p + 0x60) = lbl_8053EBB0;

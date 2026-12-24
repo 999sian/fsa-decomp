@@ -167,7 +167,7 @@ void detach__5ActorFv(void* this_);
 f32 fn_80210AF8(s32 dir);
 f32 fn_80210B34(s32 dir);
 void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
-void fn_801D0ED0(void* this_);
+void ItemBase_Init(void* this_);
 void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -257,7 +257,7 @@ void fn_80210014(void* this_) {
 // IBBM init (vtable slot 1)
 void fn_802101C0(void* this_) {
     IbbmActor* p = (IbbmActor*)this_;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     p->mDirection = p->mSpawnParam & 3;
     p->mSwitchFlagId = (p->mSpawnParam >> 2) & 0x1f;
     s32 se = 0x1a8;

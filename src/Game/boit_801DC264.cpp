@@ -69,7 +69,7 @@ extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void fn_801DAD88(void* mgr);
 extern "C" void fn_801DAF3C(void* mgr, void* p);
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* ctrl, void* seqs, s32 num);
 extern "C" void fn_801D22DC(void* ctrl, s32 seq, s32 mode, bool keep);
 extern "C" void fn_801D1D60(void* ctrl);
@@ -104,7 +104,7 @@ extern "C" void fn_801DC7D0(u8* this_) {
 }
 
 extern "C" void fn_801DC89C(u8* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     *(f32*)(this_ + 0x60) = lbl_8053F368;
     *(f32*)(this_ + 0x64) = lbl_8053F36C;
     *(f32*)(this_ + 0x68) = lbl_8053F370;

@@ -835,7 +835,7 @@ moved:
     navi->mOrbitY = op[1];
 }
 #pragma opt_deadcode reset
-extern "C" void fn_801D0ED0(char* p);
+extern "C" void ItemBase_Init(char* p);
 extern "C" void fn_801D2608(char* anim, u8* arg, s32 n);
 extern "C" void fn_801D22DC(char* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(char* anim);
@@ -856,7 +856,7 @@ extern "C" void fn_8021E8D0(char* actor) {
     s32 alreadyCollected;
     void* emitter;
 
-    fn_801D0ED0(actor);
+    ItemBase_Init(actor);
     *(u32*)(actor + 0x2a8) = (*(u32*)(actor + 0x90) & 0xffff) + 0x12b;
     colorIndex = (*(u32*)(actor + 0x90) >> 0x10) & 7;
     if (colorIndex > 5) {

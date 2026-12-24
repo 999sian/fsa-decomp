@@ -726,7 +726,7 @@ extern "C" void fn_8020AE2C(void* param_1) {
 
 #endif
 
-extern "C" void fn_801D0ED0(u8* this_);
+extern "C" void ItemBase_Init(u8* this_);
 extern "C" void fn_801D2608(u8* p, void* data, s32 n);
 extern "C" void fn_801D22DC(u8* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
@@ -737,7 +737,7 @@ extern "C" u8 lbl_804A5D38[];
 extern "C" u8 sincosTable___5JMath[];
 extern "C" void fn_8020AE50(u8* this_) {
     void* actor;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(1.0f, 1.0f);
     ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(-1.0f, -1.0f);
     *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);

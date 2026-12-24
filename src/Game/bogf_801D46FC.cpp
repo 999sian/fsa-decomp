@@ -436,7 +436,7 @@ extern "C" s32 fn_801D652C(void) {
     return fn_80458F9C(gSoundMgr, 0x3c);
 }
 
-extern "C" void fn_801D0ED0(void*);
+extern "C" void ItemBase_Init(void*);
 extern "C" void fn_801E4758(void*);
 extern "C" void fn_801EBA14(void*);
 extern "C" void fn_801EB710(void*, s32, void*);
@@ -451,7 +451,7 @@ extern const char lbl_804694C0[];
 extern "C" void fn_801D6554(u8* p) {
     char rec[0x28];
     s32 i;
-    fn_801D0ED0(p);
+    ItemBase_Init(p);
     *(s32*)(p + 0x5dc) = *(u32*)(p + 0x90) & 0xf;
     if (*(s32*)(p + 0x5dc) != 0) *(s32*)(p + 0x5dc) += 7;
     u32 bits = *(u32*)(p + 0x90);

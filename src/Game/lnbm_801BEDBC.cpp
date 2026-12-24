@@ -10,7 +10,7 @@ extern "C" u32 getMapCellType(void* p);
 extern "C" u8 fn_802265DC(void* a, void* b, u32 c);
 extern "C" u8* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* obj, void* a, void* b, u32 c, u32 d);
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801EE434(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
@@ -143,7 +143,7 @@ extern "C" void fn_801BEF40(u8* bomb) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_801BF464(u8* this_) {
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     f32 a = lbl_8053ED18;
     f32 c = lbl_8053ED00;
     f32 b = lbl_8053ED1C;

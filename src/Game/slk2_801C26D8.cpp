@@ -1423,7 +1423,7 @@ extern "C" void fn_801C53F8(void* this_) {
     }
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" u16 fn_801C14A8(void* this_, void* param_2);
 extern "C" void fn_802157B8(void* flags, u8 level);
 extern "C" void fn_800FEB78(void* this_, s32 opcode);
@@ -1434,7 +1434,7 @@ extern "C" void fn_801C544C(void* this_) {
     f32 b;
     f32 a;
 
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     *(u16*)((char*)this_ + 0x94) = fn_801C14A8(fn_801C0D70(), *(void**)((char*)this_ + 0x198));
     mode = (*(u32*)((char*)this_ + 0x90) >> 5) & 7;
     if (mode == 1 || mode == 2) {

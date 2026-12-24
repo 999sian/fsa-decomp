@@ -189,7 +189,7 @@ extern "C" void fn_80209264(char* this_) {
     *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x2c);
 }
 
-extern "C" void fn_801D0ED0(void* this_);
+extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern f32 lbl_8053F928;
@@ -230,7 +230,7 @@ static inline void initPath(char* path, s32 direction) {
 extern "C" void Brmn_Init(char* this_) {
     s32 i;
     char* e;
-    fn_801D0ED0(this_);
+    ItemBase_Init(this_);
     *(s32*)(this_ + 0x2ac) = *(u32*)(this_ + 0x90) & 3;
     if (*(s32*)(this_ + 0x2ac) >= 2 || *(s32*)(this_ + 0x2ac) < 0) {
         *(s32*)(this_ + 0x2ac) = RandomInt(2);
