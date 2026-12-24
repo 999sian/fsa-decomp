@@ -1087,7 +1087,7 @@ extern f64 lbl_80541668;
 extern u8 lbl_8053AD04[4],lbl_8053AD28[4],lbl_8053AD34[4];
 extern volatile u8 lbl_8053AD24[4],lbl_8053AD1C[4];
 // The link transfer's read position and length.
-extern volatile u16 lbl_8053AD0C[4];
+extern volatile u16 gGbaLinkReadPos[4];
 extern volatile u16 lbl_8053AD14[4];
 extern "C" s32 AnimTable_IsField0xe0LessThan3(void*,s32);
 extern "C" u8 fn_8022F64C(s32);
@@ -1136,12 +1136,12 @@ static inline void tu80301_fillPacket(s32 i) {
     s32 n;
     s32 limit = lbl_80541618[lbl_8053AD08] - 2;
     for (n = 0; n < limit; n++) {
-        u32 high = LINK_DATA_OF(i)[lbl_8053AD0C[i] + 1];
-        u32 low = LINK_DATA_OF(i)[lbl_8053AD0C[i]];
+        u32 high = LINK_DATA_OF(i)[gGbaLinkReadPos[i] + 1];
+        u32 low = LINK_DATA_OF(i)[gGbaLinkReadPos[i]];
         u32 word = (high << 16) | low;
         ((u32*)PACKET_OF(i))[n + 2] = tu80301_swapWord(word);
-        lbl_8053AD0C[i] += 2;
-        if (lbl_8053AD0C[i] >= lbl_8053AD14[i]) {
+        gGbaLinkReadPos[i] += 2;
+        if (gGbaLinkReadPos[i] >= lbl_8053AD14[i]) {
             lbl_8053AD24[i] = 1;
             lbl_8053AD1C[i] = 0;
             ((Packet_80301CD0*)PACKET_OF(i))->code = 12;
@@ -1225,12 +1225,12 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 current->f10c = 0;
             } else if (lbl_8053AD20[i] == 1 && lbl_8053AD24[i] != 1) {
                 if (lbl_8053AD28[i] == 1) {
-                    lbl_8053AD0C[i] = lbl_8053AD14[i];
+                    gGbaLinkReadPos[i] = lbl_8053AD14[i];
                     lbl_8053AD24[i] = 1;
                     lbl_8053AD1C[i] = 60;
                 } else {
                     do {
-                        LINK_DATA_OF(i)[lbl_8053AD0C[i]++] = GbaLink_ReadWord(i);
+                        LINK_DATA_OF(i)[gGbaLinkReadPos[i]++] = GbaLink_ReadWord(i);
                     } while (GbaLink_GetState(i) == 3);
                     lbl_8053AD24[i] = 1;
                     lbl_8053AD1C[i] = 60;
@@ -1271,8 +1271,8 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     } else {
                         lbl_8053AD1C[i]++;
                         if (lbl_8053AD1C[i] > 40) {
-                            lbl_8053AD14[i] = lbl_8053AD0C[i];
-                            lbl_8053AD0C[i] = 0;
+                            lbl_8053AD14[i] = gGbaLinkReadPos[i];
+                            gGbaLinkReadPos[i] = 0;
                             lbl_8053AD24[i] = 0;
                             lbl_8053AD28[i] = 1;
                             ((Packet_80301CD0*)PACKET_OF(i))->code = 10;
@@ -1296,7 +1296,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     lbl_8053AD20[i] = 1;
                     lbl_8053AD24[i] = 0;
                     lbl_8053AD28[i] = 0;
-                    lbl_8053AD0C[i] = 0;
+                    gGbaLinkReadPos[i] = 0;
                     GbaLink_ReceiveChunk(param_1, i, 1);
                     lbl_8053AD04[i] = 0;
                 }
@@ -1902,7 +1902,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     s32 i;
     s32 start;
     s32 max = (lbl_80541618[lbl_8053AD08] - 2) * 2;
-    start = lbl_8053AD0C[player];
+    start = gGbaLinkReadPos[player];
     u16* data = (u16*)(gGbaLinkData + player * 0x100);
     for (i = 0; i < max; ++i) {
         data[start + i] = GbaLink_ReadWord(player);
@@ -1916,7 +1916,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
             break;
         }
     }
-    lbl_8053AD0C[player] += i;
+    gGbaLinkReadPos[player] += i;
     for (; i < max; ++i) {
         ((u16*)(gGbaLinkData + player * 0x100))[start + i] = 0;
     }
@@ -2295,7 +2295,7 @@ extern "C" s32 fn_8030905C(s32 self) {
         for (int k = 0; k < 128; k++) {
             ((u16*)(gGbaLinkData + i * 0x100))[k] = 0;
         }
-        lbl_8053AD0C[i] = 0;
+        gGbaLinkReadPos[i] = 0;
         lbl_8053AD14[i] = 0;
         lbl_8053AD1C[i] = 0;
         lbl_8053AD20[i] = 0;
