@@ -600,8 +600,10 @@ extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0,
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
-extern "C" void DrawPlayerSprite(u8* __restrict p, s32 player, s32 index, s32 bits, u8 flag) {
-    u8* effect;
+// Draws one player's "player_sob.bin" sprite at its screen position (x 0x180 / y 0xe0 = hidden),
+// tinted when it is the player's own colour, squashed while its shrink counter runs.
+extern "C" void DrawPlayerSprite(u8* __restrict sprite, s32 player, s32 index, s32 mask, u8 onTop) {
+    u8* shrink;
     s32 off;
     s32 x;
     s32 y;
@@ -609,43 +611,44 @@ extern "C" void DrawPlayerSprite(u8* __restrict p, s32 player, s32 index, s32 bi
     DrawRec rec;
     f32 mtx[3][4];
     f32 pos[3];
-    Slot_80301CD0* slot=(Slot_80301CD0*)p;
-    u8 b3=p[3];
-    x=((b3&1)<<8)|slot->f2;
-    y=slot->f1;
-    if(x!=0x180 && y!=0xe0 && (effect=lbl_8053ACFC)[(u32)index]<17) {
-    if(x>=0x180) x|=-0x100;
-    if(y>=0xe0) y|=-0x100;
-    off=player*4;
-    id=slot->id|(slot->idHi<<8);
-    if(lbl_80506DC8[off+index]!=0) ((u8*)&rec.w10)[3]=0xa0;
-    if((((u8)bits >> index)&1)!=0) {
-        for(int i=0;i<16;i++) rec.ids[i]=7;
-    } else rec.ids[7]=index+12;
-    if(fn_80237060(index)>=2) rec.ids[10]=6;
-    f32 fy;
-    f32 fx;
-    fx=x;
-    fy=y;
-    pos[0]=fx;
-    pos[1]=fy;
-    pos[2]=0.0f;
-    u32 n=effect[index];
-    if(n!=0) {
-        f32 step=0.0625f;
-        PSMTXScale(mtx,1.0f-0.75f*(f32)n*step,1.0f,(f32)n*step+1.0f);
-    } else if(lbl_80506DB8[off+index]==1) PSMTXScale(mtx,1.0f,1.0f,0.5f);
-    else PSMTXScale(mtx,1.0f,1.0f,1.0f);
-    rec.b2c=0;
-    rec.b26=0;
-    rec.b2d=0;
-    if(flag==0) rec.w34=2;
-    rec.b1f=0;
-    rec.w38=0;
-    rec.w18=mtx;
-    void* obj=*(void**)((u8*)lbl_8053AAF8+0xa4);
-    void* res=((JKRFileLoader*)obj)->getResource(0x534f4220,"player_sob.bin");
-    fn_802F86CC(*(void**)(lbl_8053AB10+0x20),pos,res,id,1.0f,1.0f,&rec);
+    Slot_80301CD0* slot = (Slot_80301CD0*)sprite;
+    u8 flags = sprite[3];
+    x = ((flags & 1) << 8) | slot->f2;
+    y = slot->f1;
+    if (x != 0x180 && y != 0xe0 && (shrink = lbl_8053ACFC)[(u32)index] < 17) {
+        // 9-bit x and 8-bit y wrap to negative off the left/top edge.
+        if (x >= 0x180) x |= -0x100;
+        if (y >= 0xe0) y |= -0x100;
+        off = player * 4;
+        id = slot->id | (slot->idHi << 8);
+        if (lbl_80506DC8[off + index] != 0) ((u8*)&rec.w10)[3] = 0xa0;
+        if ((((u8)mask >> index) & 1) != 0) {
+            for (int i = 0; i < 16; i++) rec.ids[i] = 7;
+        } else rec.ids[7] = index + 12;
+        if (fn_80237060(index) >= 2) rec.ids[10] = 6;
+        f32 fy;
+        f32 fx;
+        fx = x;
+        fy = y;
+        pos[0] = fx;
+        pos[1] = fy;
+        pos[2] = 0.0f;
+        u32 frame = shrink[index];
+        if (frame != 0) {
+            f32 step = 0.0625f;
+            PSMTXScale(mtx, 1.0f - 0.75f * (f32)frame * step, 1.0f, (f32)frame * step + 1.0f);
+        } else if (lbl_80506DB8[off + index] == 1) PSMTXScale(mtx, 1.0f, 1.0f, 0.5f);
+        else PSMTXScale(mtx, 1.0f, 1.0f, 1.0f);
+        rec.b2c = 0;
+        rec.b26 = 0;
+        rec.b2d = 0;
+        if (onTop == 0) rec.w34 = 2;
+        rec.b1f = 0;
+        rec.w38 = 0;
+        rec.w18 = mtx;
+        void* loader = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
+        void* res = ((JKRFileLoader*)loader)->getResource(0x534f4220, "player_sob.bin");
+        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
     }
 }
 
