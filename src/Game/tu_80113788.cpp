@@ -234,6 +234,7 @@ extern float lbl_8053C694;
 extern float lbl_8053C69C;
 extern float lbl_8053C6A4;
 extern float lbl_8053C6A8;
+#pragma opt_strength_reduction off
 extern "C" void fn_8011395C(char* self) {
     char* tbl = (char*)lbl_804647C8;
     Mtx34_8011395C mtx;
@@ -285,8 +286,7 @@ extern "C" void fn_8011395C(char* self) {
         *(int*)(e + 0x58) = 2;
     }
 }
-
-#pragma opt_propagation off
+#pragma opt_strength_reduction reset
 static inline void drawSprite_80113B54(char* self, int arg, char* name, void* record) {
     s32 idx;
     void* pos;
@@ -896,7 +896,23 @@ extern "C" void fn_801183BC(void);
 extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
 extern "C" void fn_801F0E34(void* a, u32 b, u32 c);
 extern "C" void fn_80115248(char* self) {
-    JGeometry::TVec3<f32> vec[5];
+    typedef JGeometry::TVec3<f32> Vec3f;
+    struct Local {
+        static inline s32 spawn(char* self, const u32& flags, const u16& id, Vec3f* pos) {
+            return SpawnParticleEffect(*(void**)(self + 0x4), pos, id, 0, 1.0f, flags, 0, 0, 1);
+        }
+        static inline void spawnAll(char* self, Vec3f* vec) {
+            vec[0] = *(Vec3f*)(self + 0xc);
+            vec[1] = Vec3f(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
+            vec[2] = Vec3f(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
+            vec[3] = Vec3f(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
+            vec[4] = Vec3f(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
+            for (s32 i = 0; i < 5; i++) {
+                *(s32*)(self + 0x2d0 + i * 4) = spawn(self, lbl_804648F4[i], lbl_804648E8[i], &vec[i]);
+            }
+        }
+    };
+    Vec3f vec[5];
     fn_8010DF98(self);
     *(u32*)(self + 0x238) = *(u32*)(self + 0x90) & 0xff;
     *(u32*)(self + 0x244) = (*(u32*)(self + 0x90) >> 22) & 0x1f;
@@ -918,16 +934,8 @@ extern "C" void fn_80115248(char* self) {
     }
     ((void(*)(char*,f32))fn_801D1F14)(self + 0x264, 0.0f);
     *(f32*)(self + 0x10) -= 32.0f;
-    vec[0] = *(JGeometry::TVec3<f32>*)(self + 0xc);
-    vec[1] = JGeometry::TVec3<f32>(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
-    vec[2] = JGeometry::TVec3<f32>(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
-    vec[3] = JGeometry::TVec3<f32>(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
-    vec[4] = JGeometry::TVec3<f32>(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
-    for (s32 i = 0; i < 5; i++) {
-        *(s32*)(self + 0x2d0 + i * 4) = SpawnParticleEffect(*(void**)(self + 0x4), vec + i, lbl_804648E8[i], 0, 1.0f, lbl_804648F4[i], 0, 0, 1);
-    }
-    fn_802D6A9C();
-    fn_802D7440(0);
+    Local::spawnAll(self, vec);
+    ((void (*)(void*, s32))fn_802D7440)(((void* (*)())fn_802D6A9C)(), 0);
 }
 
 extern "C" void fn_801EE434(void* handle);
