@@ -4277,43 +4277,47 @@ extern "C" void fn_80408114(u8* __restrict self) {
     }
 }
 #pragma opt_common_subs off
+// Lays out the 8 entries (frame, back and text panes, 0x14 bytes each from +0x28): the selected one
+// (self+0x340) is grown to 72x36 with its text kept in place and highlight colours, the others get their
+// original size, position and normal colours; the selected entry is then re-appended last under "Ndata01"
+// so it draws on top.
 extern "C" void HighlightSelectedEntry(u8* self) {
-	u8* p = self;
-	f32 t;
-	f32 yX;
-	f32 yY;
+	u8* entry = self;
+	f32 boundY;
+	f32 frameY;
+	f32 textY;
 	f32 sx = (*(PaneRef**)(self + 0x28))->w / 72.0f;
 	f32 sy = (*(PaneRef**)(self + 0x28))->h / 36.0f;
 	*(s16*)(self + 0x42e) = 30;
-	for (int i = 0; i < 8; i++, p += 0x14) {
+	for (int i = 0; i < 8; i++, entry += 0x14) {
 		if (i == *(s32*)(self + 0x340)) {
-			PaneState_ScaleFromCenter(*(PaneRef**)(p + 0x28), 1.0f / sx, 1.0f / sy);
-			(*(PaneRef**)(p + 0x2c))->pane->resize(72.0f, 36.0f);
-			t = *(f32*)((u8*)getBounds__7J2DPaneFv((*(PaneRef**)(p + 0x28))->pane) + 4);
-			yX = (*(PaneRef**)(p + 0x28))->y;
-			yY = (*(PaneRef**)(p + 0x30))->y;
-			f32 boundX=*(f32*)getBounds__7J2DPaneFv((*(PaneRef**)(p+0x28))->pane);
-            PaneRef* dest=*(PaneRef**)(p+0x30);
-            PaneRef* from=*(PaneRef**)(p+0x28);
-            dest->pane->move(dest->x+(from->x-boundX),yY+(yX-t));
-			((J2DPicture*)(*(PaneRef**)(p + 0x28))->pane)->setBlackWhite(*(JUtility::TColor*)(self+0x334),*(JUtility::TColor*)(self+0x31c));
-			((J2DPicture*)(*(PaneRef**)(p + 0x2c))->pane)->setBlackWhite(*(JUtility::TColor*)(self+0x338),*(JUtility::TColor*)(self+0x320));
-			((J2DTextBox*)(*(PaneRef**)(p + 0x30))->pane)->setBlackWhite(*(JUtility::TColor*)(self+0x33c),*(JUtility::TColor*)(self+0x324));
+			PaneState_ScaleFromCenter(*(PaneRef**)(entry + 0x28), 1.0f / sx, 1.0f / sy);
+			(*(PaneRef**)(entry + 0x2c))->pane->resize(72.0f, 36.0f);
+			boundY = *(f32*)((u8*)getBounds__7J2DPaneFv((*(PaneRef**)(entry + 0x28))->pane) + 4);
+			frameY = (*(PaneRef**)(entry + 0x28))->y;
+			textY = (*(PaneRef**)(entry + 0x30))->y;
+			f32 boundX = *(f32*)getBounds__7J2DPaneFv((*(PaneRef**)(entry + 0x28))->pane);
+			PaneRef* text = *(PaneRef**)(entry + 0x30);
+			PaneRef* frame = *(PaneRef**)(entry + 0x28);
+			text->pane->move(text->x + (frame->x - boundX), textY + (frameY - boundY));
+			((J2DPicture*)(*(PaneRef**)(entry + 0x28))->pane)->setBlackWhite(*(JUtility::TColor*)(self + 0x334), *(JUtility::TColor*)(self + 0x31c));
+			((J2DPicture*)(*(PaneRef**)(entry + 0x2c))->pane)->setBlackWhite(*(JUtility::TColor*)(self + 0x338), *(JUtility::TColor*)(self + 0x320));
+			((J2DTextBox*)(*(PaneRef**)(entry + 0x30))->pane)->setBlackWhite(*(JUtility::TColor*)(self + 0x33c), *(JUtility::TColor*)(self + 0x324));
 		} else {
-			PaneState_ScaleFromCenter(*(PaneRef**)(p + 0x28), 1.0f, 1.0f);
-			PaneRef* z=*(PaneRef**)(p+0x2c);
-            J2DPane* pane=z->pane;
-            const volatile f32* size=&z->w;
-            f32 h=size[1];
-            pane->resize(size[0],h);
-			PaneRef* d=*(PaneRef**)(p+0x30);
-            J2DPane* paneD=d->pane;
-            const volatile f32* pos=&d->x;
-            f32 y=pos[1];
-            paneD->move(pos[0],y);
-			((J2DPicture*)(*(PaneRef**)(p + 0x28))->pane)->setBlackWhite(*(JUtility::TColor*)(self+0x328),*(JUtility::TColor*)(self+0x310));
-			((J2DPicture*)(*(PaneRef**)(p + 0x2c))->pane)->setBlackWhite(*(JUtility::TColor*)(self+0x32c),*(JUtility::TColor*)(self+0x314));
-			((J2DTextBox*)(*(PaneRef**)(p + 0x30))->pane)->setBlackWhite(*(JUtility::TColor*)(self+0x330),*(JUtility::TColor*)(self+0x318));
+			PaneState_ScaleFromCenter(*(PaneRef**)(entry + 0x28), 1.0f, 1.0f);
+			PaneRef* back = *(PaneRef**)(entry + 0x2c);
+			J2DPane* backPane = back->pane;
+			const volatile f32* size = &back->w;
+			f32 h = size[1];
+			backPane->resize(size[0], h);
+			PaneRef* text = *(PaneRef**)(entry + 0x30);
+			J2DPane* textPane = text->pane;
+			const volatile f32* pos = &text->x;
+			f32 y = pos[1];
+			textPane->move(pos[0], y);
+			((J2DPicture*)(*(PaneRef**)(entry + 0x28))->pane)->setBlackWhite(*(JUtility::TColor*)(self + 0x328), *(JUtility::TColor*)(self + 0x310));
+			((J2DPicture*)(*(PaneRef**)(entry + 0x2c))->pane)->setBlackWhite(*(JUtility::TColor*)(self + 0x32c), *(JUtility::TColor*)(self + 0x314));
+			((J2DTextBox*)(*(PaneRef**)(entry + 0x30))->pane)->setBlackWhite(*(JUtility::TColor*)(self + 0x330), *(JUtility::TColor*)(self + 0x318));
 		}
 	}
 	if (*(s32*)(self + 0x340) < 8) {
@@ -4322,9 +4326,10 @@ extern "C" void HighlightSelectedEntry(u8* self) {
 				appendChild__7J2DPaneFP7J2DPane((*(Screen408**)(self + 0x10))->search(0x004E646174613031ULL), (*(PaneRef**)(self + 0x28 + j * 0x14))->pane);
 			}
 		}
-		Pane408* parent=(*(Screen408**)(self+0x10))->search(0x004E646174613031ULL);
-        u8* selected=self;selected+=*(s32*)(self+0x340)*0x14;
-        appendChild__7J2DPaneFP7J2DPane(parent,(*(PaneRef**)(selected+0x28))->pane);
+		Pane408* parent = (*(Screen408**)(self + 0x10))->search(0x004E646174613031ULL);
+		u8* selected = self;
+		selected += *(s32*)(self + 0x340) * 0x14;
+		appendChild__7J2DPaneFP7J2DPane(parent, (*(PaneRef**)(selected + 0x28))->pane);
 	}
 }
 #pragma opt_common_subs reset
