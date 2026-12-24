@@ -26,7 +26,7 @@ extern "C" f32 lbl_80543C10;
 extern "C" f32 lbl_80543C14;
 
 extern "C" const char* sGbaOutMarkerTex01[];
-extern "C" const char* lbl_804B16D0[];
+extern "C" const char* sGbaOutMarkerTex02[];
 extern "C" const f32 lbl_80543C08;
 extern "C" void* GetSharedArchiveResource(u32, const char*);
 extern "C" void fn_802F745C(void*, void*, void*, TlwpDrawParam*);
@@ -78,7 +78,7 @@ extern "C" void fn_80437C10(u8* self) {
                 void* pos = lbl_80529DEC + i * 12 + 0x1c4;
                 if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
             } else if (self[0x240 + i] == 1) {
-                void* res = GetSharedArchiveResource('TIMG', lbl_804B16D0[i]);
+                void* res = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex02[i]);
                 s32 room = *(s32*)(self + 4);
                 void* pos = lbl_80529DEC + i * 12 + 0x1c4;
                 if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
