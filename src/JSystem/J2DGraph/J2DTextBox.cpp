@@ -222,6 +222,8 @@ void J2DTextBox::initiate(const ResFONT* resFont, const char* str, s16 strLength
     mIsTextFontOwned = true;
 }
 
+// Reads a text box block from a BLO screen stream: pane data, font, colours,
+// spacing, font size, the string and the optional connect/black/white fields.
 void J2DTextBox::private_readStream(J2DPane* parent, JSURandomInputStream* input, JKRArchive* archive)
 {
     int initialPosition = input->getPosition();
