@@ -1313,11 +1313,11 @@ extern "C" void fn_80261750(Actor* this_) {
                     F32(p, 0xd7c) = zero;
                     F32(p, 0xd80) = zero;
                 } else {
-                    const JGeometry::TVec3<f32>& v = lbl_8046B760[S32(p, 0x3dc)];
-                    f32 x = v.x;
-                    f32 y = v.y;
+                    const f32* src = &lbl_8046B760[S32(p, 0x3dc)].x;
+                    f32 x = *src++;
+                    f32 y = *src++;
                     F32(p, 0xd78) = x;
-                    f32 z = v.z;
+                    f32 z = *src;
                     F32(p, 0xd7c) = y;
                     F32(p, 0xd80) = z;
                 }
