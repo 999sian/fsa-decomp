@@ -203,6 +203,30 @@ static inline void setRotY_80339AEC(Mtx m, s16 angle) {
 }
 extern "C" void fn_801EFD34(u8* a, void* res, void* rec, s32 n, f32 x, f32 y, f32 z);
 extern "C" void PSMTXIdentity(f32 m[3][4]);
+struct ResMgr_80339AEC {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void* getRes(u32 type, const char* name);
+};
+static inline void* getRes_80339AEC(u32 type, const char* name) {
+    return (*(ResMgr_80339AEC**)(lbl_8053AAF8 + 0xa4))->getRes(type, name);
+}
+static inline void drawModel_80339AEC(u8* self, JGeometry::TVec3f* pos, const char* name, DrawRec* rec) {
+    if (*(s32*)(self + 4) < 8) {
+        fn_802F6CF4(((void**)lbl_8053AB10)[8], pos, getRes_80339AEC(0x534d5020, name), rec);
+    }
+}
+static inline void setShadowColor_80339AEC(u8* self, DrawRec* rec) {
+    rec->b1d = 0;
+    *(u8*)&rec->w14 = 0;
+    ((u8*)&rec->w10)[0] = 0x28;
+    ((u8*)&rec->w10)[1] = 0x28;
+    ((u8*)&rec->w10)[2] = 0x28;
+    f32 a = 223.0f - 0.5f * *(f32*)(self + 0x14);
+    ((u8*)&rec->w10)[3] = (s32)(159.0f >= a ? 159.0f : a);
+}
 extern "C" void fn_80339AEC(u8* self) {
     struct ResMgr {
         virtual void v0();
