@@ -489,8 +489,8 @@ afterPlayerSetup:
 extern "C" void fn_80371D50(void* self, s32 id);
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
-extern s32 lbl_80474F10[];
-extern s32 lbl_80474F20[];
+extern const s32 lbl_80474F10[];
+extern const s32 lbl_80474F20[];
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AED0;
 extern "C" void fn_80370A7C(char* self)
