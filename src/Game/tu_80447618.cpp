@@ -60,10 +60,10 @@ struct TagEntry {
         u8 pad2[0x30];
         struct {
             u8 pad2_[0x10];
-            u64 tag2;
-            u64 tag3;
-            u64 tag4;
-            u64 tag5;
+            u64 tensDigit;
+            u64 tensDigitShadow;
+            u64 onesDigit;
+            u64 onesDigitShadow;
         };
     };
     u64 tag1;
