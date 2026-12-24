@@ -6,7 +6,7 @@
 #include "JSystem/JMath/JMath.h"
 extern "C" void v03__5ActorFv(void*);
 extern "C" u8* fn_802D6A9C(void);
-extern "C" s32 fn_801053E8(char*,s32);
+extern "C" s32 CLOD_IsPlayerRiding(char*,s32);
 extern "C" void fn_80239914(f32*,s32,s32);
 extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void fn_800FE3EC(void*,s32,JGeometry::TVec3f*,s32);
@@ -130,7 +130,7 @@ extern "C" void fn_801056E4(char* p) {
         break;
     }
     for(s32 i=0;i<4;i++) {
-        if((u8)fn_801053E8(p,i) && !fn_8022D75C(i) && !fn_80230188(i)) {
+        if((u8)CLOD_IsPlayerRiding(p,i) && !fn_8022D75C(i) && !fn_80230188(i)) {
             if(GetPlayerPosition(i)->z>lbl_8053C228) continue;
             {
                 JGeometry::TVec3f copy;
@@ -288,7 +288,7 @@ static inline f32 clod_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt, 
     y = lbl_8053C234 * y * (lbl_8053C238 - (x * (y * y)));
     return x * y;
 }
-extern "C" s32 fn_801053E8(char* p, s32 arg) {
+extern "C" s32 CLOD_IsPlayerRiding(char* p, s32 arg) {
     if (arg < 0) {
         return 0;
     }
