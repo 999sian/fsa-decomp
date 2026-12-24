@@ -28,11 +28,12 @@ static inline f32 EZZR_Sqrt(f32 x) {
 }
 
 static inline f32 EZZR_Dist2D(const Vec& from, const JGeometry::TVec3f& to) {
-    f32 dx = from.x - to.x;
-    f32 dy = from.y - to.y;
-    f32 dx2 = dx * dx;
-    f32 dy2 = dy * dy;
-    return JGeometry::TUtilf::sqrt(dx2 + dy2);
+    const f32 dx = from.x - to.x;
+    const f32 dy = from.y - to.y;
+    const f32 dx2 = dx * dx;
+    const f32 dy2 = dy * dy;
+    const f32 sq = dx2 + dy2;
+    return JGeometry::TUtilf::sqrt(sq);
 }
 
 static inline f32 EZZR_Dist2Db(const Vec& from, const JGeometry::TVec3f& to) {
