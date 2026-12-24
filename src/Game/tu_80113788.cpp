@@ -999,6 +999,22 @@ struct fn_80115590_Arrays {
 };
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_80458F9C(s32, s32);
+static inline void clearEffectSlots(char* self, s32& i) {
+    s32 offset = 0;
+    for (i = 0; i < 7; offset += 4, i++) {
+        *(s32*)(self + offset + 0x2a8) = 0;
+        if (i < 2) {
+            *(s32*)(self + offset + 0x2e8) = 0;
+        }
+        if (i < 3) {
+            *(s32*)(self + offset + 0x2c4) = 0;
+        }
+        if (i < 5) {
+            *(s32*)(self + offset + 0x2d0) = 0;
+        }
+    }
+}
+
 static inline void clearEffects(char* self, int i) {
     s32 offset = 0;
     for (; i < 7; offset += 4, i++) {
