@@ -102,8 +102,10 @@ extern const f32 lbl_8054210C;
 extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
 extern "C" void Actor_DrawSprite(u8* a, void* res, s32 id, void* rec, s32 p5, f32 sx, f32 sy);
 static inline void setRotZ_80339AEC(Mtx m, s16 angle) {
-    f32 c = JMACosShort(angle);
-    f32 s = JMASinShort(angle);
+    f32 c;
+    f32 s;
+    s = JMASinShort(angle);
+    c = JMACosShort(angle);
     m[0][0] = c;
     m[0][1] = -s;
     m[1][0] = s;
