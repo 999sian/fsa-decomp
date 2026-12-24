@@ -3716,7 +3716,8 @@ inline bool padActive7(char* p) {
     }
     return true;
 }
-inline bool padActive8(char* p, s32& v) {
+inline bool padActive8(char* p) {
+    s32 v;
     bool ok;
     if (U8(p, 0xc80) == 0) {
         ok = false;
