@@ -321,7 +321,7 @@ extern "C" void fn_80429DE4(const s16 s, const s16 t);
 extern "C" void fn_80429DF4(const s16 x, const s16 y, const s16 z);
 typedef const GXRenderModeObj THPRenderMode;
 extern "C" void THPGXYuv2RgbSetup(THPRenderMode* rmode);
-extern "C" void fn_8042A2A4(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx);
+extern "C" void THPSetTexCoordGen(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx);
 extern "C" void fn_8042A2CC();
 extern "C" void fn_8042A3E4(AudioThreadObj* t);
 extern "C" void fn_8042A428(AudioThreadObj* t);
@@ -1313,8 +1313,8 @@ extern "C" void THPGXYuv2RgbSetup(THPRenderMode* rmode) {
     GXSetAlphaUpdate((GXBool)0);
     GXSetNumChans(0);
     GXSetNumTexGens(2);
-    fn_8042A2A4((GXTexCoordID)0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-    fn_8042A2A4((GXTexCoordID)1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    THPSetTexCoordGen((GXTexCoordID)0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    THPSetTexCoordGen((GXTexCoordID)1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXInvalidateTexAll();
     GXClearVtxDesc();
     GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
@@ -1359,7 +1359,7 @@ extern "C" void THPGXYuv2RgbSetup(THPRenderMode* rmode) {
 }
 #pragma pop
 #pragma opt_common_subs on
-extern "C" void fn_8042A2A4(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx) {
+extern "C" void THPSetTexCoordGen(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx) {
     GXSetTexCoordGen2(dst, func, src, mtx, GX_FALSE, GX_PTIDENTITY);
 }
 #pragma dont_inline off
