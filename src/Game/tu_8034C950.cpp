@@ -211,6 +211,14 @@ extern "C" void fn_80238548(s32,s32,void*,s32);
 extern "C" u8 fn_801F2B20(Actor*,s32);
 extern "C" void fn_801F0D20(Actor*,s32);
 
+static inline f32 Rck2_Dist2D(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b) {
+    f32 dx=a.x-b.x;
+    f32 dy=a.y-b.y;
+    f32 xx=dx*dx;
+    f32 yy=dy*dy;
+    return JGeometry::TUtil<f32>::sqrt(xx+yy);
+}
+
 static inline void Rck2_SpawnStored(Rck2State* p) {
     for(s32 i=0;i<p->storedCount;i++) {
         Actor_CreateByID(GetActorPool(),p->stored[i].id,p->field_04,(f32*)&p->stored[i].position,
@@ -381,10 +389,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
     if((p->state==1 && p->field_0C.z>0.0f) || p->state==2) {
         p->timer--;
         if(p->timer<=0 && p->field_384==1 && p->field_370==1) {
-            for(int i=0;i<p->storedCount;i++) {
-                Actor_CreateByID(GetActorPool(),p->stored[i].id,p->field_04,(f32*)&p->stored[i].position,
-                    p->stored[i].param,p->stored[i].slot,-1);
-            }
+            Rck2_SpawnStored(p);
             p->field_384=0;
         }
         if(p->field_380==1) {
