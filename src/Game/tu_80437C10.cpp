@@ -59,33 +59,35 @@ static inline void markerRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32& s) {
 static inline bool isMarkerOn(u8 mask) { return (lbl_80529DEC[0x236] & mask) != 0; }
 #pragma opt_lifetimes off
 #pragma opt_lifetimes on
+// Draws the "kk_gbaOut" marker of each player whose marker bit is set this frame (texture _01 or _02
+// by the marker's side, chosen by fn_80437F78), then clears the bit; players without one reset their side.
 extern "C" void DrawGbaOutMarkers(u8* self) {
-    for (int i = 0; i < 4; i++) {
-        u8 mask = 1 << i;
+    for (int player = 0; player < 4; player++) {
+        u8 mask = 1 << player;
         u32 active = isMarkerOn(mask);
         if (active != 0U) {
-            TlwpDrawParam rec;
+            TlwpDrawParam param;
             f32 mtx[3][4];
-            rec.color = 2;
-            rec.palette = 2;
-            rec.f2d = 1;
+            param.color = 2;
+            param.palette = 2;
+            param.f2d = 1;
             f32 scale = *(f32*)(lbl_8050DB0C + 0x30);
             markerRotMtx(mtx, lbl_80543C08, lbl_80543C08, lbl_80543C08, scale);
-            rec.c = mtx;
-            if (self[0x240 + i] == 0) {
-                void* res = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex01[i]);
+            param.c = mtx;
+            if (self[0x240 + player] == 0) {
+                void* tex = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex01[player]);
                 s32 room = *(s32*)(self + 4);
-                void* pos = lbl_80529DEC + i * 12 + 0x1c4;
-                if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
-            } else if (self[0x240 + i] == 1) {
-                void* res = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex02[i]);
+                void* pos = lbl_80529DEC + player * 12 + 0x1c4;
+                if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tex, &param);
+            } else if (self[0x240 + player] == 1) {
+                void* tex = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex02[player]);
                 s32 room = *(s32*)(self + 4);
-                void* pos = lbl_80529DEC + i * 12 + 0x1c4;
-                if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
+                void* pos = lbl_80529DEC + player * 12 + 0x1c4;
+                if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tex, &param);
             }
             lbl_80529DEC[0x236] &= ~mask;
         } else {
-            self[0x240 + i] = 0xff;
+            self[0x240 + player] = 0xff;
         }
     }
 }
