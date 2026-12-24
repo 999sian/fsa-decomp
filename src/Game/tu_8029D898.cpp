@@ -342,14 +342,14 @@ static inline s32 NextTileRow(s32 tile) {
 
 // Puts the lower layer's 4x4 block of tiles, one row below `tile`.
 static inline void PutTileBlockBelow(s32 baseRoom, s32 tile, s32 offset) {
-    s32 rowTile;
-    s32 j;
-    s32 column;
-    const u16* row;
-    u16 value;
-    s32 room;
-    const u16* cursor;
     s32 i;
+    const u16* cursor;
+    s32 room;
+    u16 value;
+    const u16* row;
+    s32 column;
+    s32 j;
+    s32 rowTile;
     rowTile = tile + 0x10;
     if ((tile & 0x100) != (rowTile & 0x100)) {
         rowTile = tile + 0x110;
