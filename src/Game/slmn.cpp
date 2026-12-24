@@ -51,13 +51,13 @@ extern "C" void* fn_80207D84(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_80208244(char* this_, s32 state);
+extern "C" void Slmn_SetState(char* this_, s32 state);
 extern "C" void fn_80208520(char* this_, f32* out, f32* step);
 
 extern "C" void fn_80207E24(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 4:
-        fn_80208244(this_, 2);
+        Slmn_SetState(this_, 2);
         break;
     }
 }
@@ -67,10 +67,10 @@ extern "C" BOOL fn_80207E58(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 3:
         if (*(u8*)(this_ + 0x34a) >= 10) {
-            fn_80208244(this_, 6);
+            Slmn_SetState(this_, 6);
             r = TRUE;
         } else {
-            fn_80208244(this_, 2);
+            Slmn_SetState(this_, 2);
         }
         break;
     case 6:
@@ -83,7 +83,7 @@ extern "C" BOOL fn_80207E58(char* this_) {
 extern "C" void fn_80207ECC(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 1:
-        fn_80208244(this_, 3);
+        Slmn_SetState(this_, 3);
         break;
     }
 }
@@ -127,7 +127,7 @@ struct Slmn {
 
 extern "C" void fn_80208834(char* this_) {
     if (*(s32*)(this_ + 0x248) != 7) {
-        fn_80208244(this_, 7);
+        Slmn_SetState(this_, 7);
     }
     for (s32 i = 0; i < 4; i++) {
         void* a = ActorPool_GetByHandle(GetActorPool(), ((Slmn*)this_)->parts[i].id);
@@ -139,7 +139,7 @@ extern "C" void fn_80208834(char* this_) {
 
 extern "C" void fn_802088B4(char* this_) {
     if (*(s32*)(this_ + 0x248) != 5) {
-        fn_80208244(this_, 5);
+        Slmn_SetState(this_, 5);
     }
     for (s32 i = 0; i < 4; i++) {
         void* a = ActorPool_GetByHandle(GetActorPool(), ((Slmn*)this_)->parts[i].id);
@@ -310,16 +310,16 @@ extern "C" void fn_80207F14(char* this_) {
         u8 triggered = slmnCheck(this_, FALSE);
         if (triggered) {
             slmnSpawn(this_);
-            fn_80208244(this_, 1);
+            Slmn_SetState(this_, 1);
         }
         break;
     }
     case 2:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
             if (!(*(u32*)(this_ + 0x230) & 0x2000) && *(u8*)(this_ + 0x34a) >= 5) {
-                fn_80208244(this_, 4);
+                Slmn_SetState(this_, 4);
             } else {
-                fn_80208244(this_, 3);
+                Slmn_SetState(this_, 3);
             }
         }
         break;
@@ -463,7 +463,7 @@ extern "C" void fn_80208520(char* this_, f32* out, f32* step) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_80208244(char* this_, s32 state) {
+extern "C" void Slmn_SetState(char* this_, s32 state) {
     f32 at[2];
     f32 step[2];
     f32 pos[2];
