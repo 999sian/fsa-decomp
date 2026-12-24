@@ -392,20 +392,23 @@ extern "C" u8 fn_80301D30(s32 i) {
 
 extern "C" u8 fn_8023ED8C(s32 p);
 extern "C" s32 fn_8023ECF0(s32 p);
-extern "C" void ResetPlayerFade(s32 p) {
-    s32 i = ((s32 (*)(s32))fn_8022F340)(p);
-    if (gPlayerFadeLevel[i] == 0) {
-        gPlayerFadeType[i] = 0;
-        gPlayerFadePhase[i] = 0;
-        gPlayerFadeDuration[i] = 0;
+// Ends a player's screen fade: clears it at once if fully faded back, otherwise
+// sends it to the fade-out phase (0xff), then does the same for the player it is
+// linked to when that player leads its own link group.
+extern "C" void ResetPlayerFade(s32 player) {
+    s32 slot = ((s32 (*)(s32))fn_8022F340)(player);
+    if (gPlayerFadeLevel[slot] == 0) {
+        gPlayerFadeType[slot] = 0;
+        gPlayerFadePhase[slot] = 0;
+        gPlayerFadeDuration[slot] = 0;
     } else {
-        gPlayerFadePhase[i] = 0xff;
+        gPlayerFadePhase[slot] = 0xff;
     }
-    lbl_8053ACF8[p] = 0;
-    if (fn_8023ED8C(p)) {
-        s32 n = fn_8023ECF0(p);
-        if (n == fn_8022EA0C(n)) {
-            ResetPlayerFade(n);
+    lbl_8053ACF8[player] = 0;
+    if (fn_8023ED8C(player)) {
+        s32 linked = fn_8023ECF0(player);
+        if (linked == fn_8022EA0C(linked)) {
+            ResetPlayerFade(linked);
         }
     }
 }
