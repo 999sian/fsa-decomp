@@ -14,6 +14,16 @@ extern const f32 lbl_80540994;
 extern const f32 lbl_80540998;
 extern const f32 lbl_8054099C;
 extern void* lbl_8053AB10;
+
+/* Actor that glows and burns (particle effects 189-192, 1354) while it is
+ * active or any of its three room switches is set. */
+struct SwitchFireActor : public Actor {
+    /* 0x230 */ s32 mState;               /* 0 idle, 1 burning */
+    /* 0x234 */ JPABaseEmitter* mEmitters[5];
+    /* 0x248 */ u32 mSwitchIds[3];        /* from mSpawnParam bits 22, 17, 12 */
+    /* 0x254 */ s32 mBurning;
+    /* 0x258 */ f32 mGlowSize;            /* grows to 200 while burning */
+};
 extern "C" void fn_80158B5C(void* mgr, void* room, void* pos, GXColor col, f32 size);
 extern "C" void fn_802B055C(char* p) {
     if (*(s32*)(p + 0x254) == 0) {
