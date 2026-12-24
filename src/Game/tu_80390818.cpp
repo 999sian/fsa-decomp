@@ -112,16 +112,6 @@ static inline u8* Tu80390818_getActor(s32 id) {
     return ActorPool_GetByHandle(GetActorPool(), id);
 }
 
-static inline bool Tu80390818_isBusy(s32 id) {
-    if (Tu80390818_isShared() == true) {
-        u8* a = Tu80390818_getActor(id);
-        if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static inline bool Tu80390818_isSharedMode() {
     Tu80390818_Game* g = lbl_8053AAF8;
     return g->b7F
