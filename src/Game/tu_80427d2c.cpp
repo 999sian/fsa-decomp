@@ -1636,7 +1636,10 @@ extern "C" void fn_8042AB70(VideoThreadObj* t, THPReadBuffer* readBuffer) {
     BOOL old;
     compSizePtr = (u32*)(readBuffer->ptr + 8);
     ptr = readBuffer->ptr + lbl_8052AAD0.compInfo.numComponents * 4 + 8;
-    for (textureSet = (THPTextureSet*)fn_8042E6C0(), i = 0; i < lbl_8052AAD0.compInfo.numComponents; i++) {
+    u32 msg = fn_8042E6C0();
+    i = 0;
+    textureSet = (THPTextureSet*)msg;
+    for (; i < lbl_8052AAD0.compInfo.numComponents; i++) {
         switch (lbl_8052AAD0.compInfo.frameComp[i]) {
         case 0:
             if ((lbl_8052AAD0.videoError = fn_8042DA54(ptr, textureSet->ytexture, textureSet->utexture, textureSet->vtexture, lbl_8052AAD0.mBufEnd)) != 0) {
