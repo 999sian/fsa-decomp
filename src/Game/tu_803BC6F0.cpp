@@ -4746,44 +4746,6 @@ extern "C" void fn_803CD2DC(u8* menu) {
     }
 }
 
-// Fades in file slot `slot`'s panel and binds its panes
-static inline void openFilePanel(u8* p, s32 slot, s16 dur) {
-    fn_80402940(*(void**)(p + 0x38 + slot * 4), dur, lbl_805434A0, lbl_80543458, 0);
-    fn_80402628(*(void**)(p + 0x38 + slot * 4), dur, 0, ((u8*)*(void**)(p + 0x38 + slot * 4))[0x28]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileFairyNames[slot]), p[0x125]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileLevelNames[slot]), p[0x126]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileDateNames[slot]), p[0x127]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileFrame01[slot]), p[0x128]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileFrame02[slot]), p[0x129]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileFrame03[slot]), p[0x12a]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileFrame04[slot]), p[0x12b]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileFrame05[slot]), p[0x12c]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileBack01[slot]), p[0x12d]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileBack02[slot]), p[0x12e]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileBack03[slot]), p[0x12f]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileBack04[slot]), p[0x130]);
-    fn_804023D0(*(void**)(p + 0x38 + slot * 4), keyObj(*(void**)(p + 8), sFileBack05[slot]), p[0x131]);
-}
-
-// Fades in file slot `slot`'s title and binds its panes
-static inline void openFileTitle(u8* p, s32 slot, s16 dur) {
-    setFade(*(void**)(p + 0x44 + slot * 4), dur, 0, lbl_80543494, lbl_80543458);
-    fn_80402628(*(void**)(p + 0x44 + slot * 4), dur, 0, ((u8*)*(void**)(p + 0x44 + slot * 4))[0x28]);
-    tu803C_setCell2(p, (u8*)sTitle01, 0x44, slot, 0, 0x118);
-    tu803C_setCell2(p, (u8*)sTitleFrame01, 0x44, slot, 0, 0x119);
-    tu803C_setCell2(p, (u8*)sTitleFrame02, 0x44, slot, 0, 0x11a);
-    tu803C_setCell2(p, (u8*)sTitleFrame03, 0x44, slot, 0, 0x11b);
-    tu803C_setCell2(p, (u8*)sTitleFrame04, 0x44, slot, 0, 0x11c);
-    tu803C_setCell2(p, (u8*)sTitleFrame05, 0x44, slot, 0, 0x11d);
-    tu803C_setCell2(p, (u8*)sTitleBack01, 0x44, slot, 0, 0x11e);
-    tu803C_setCell2(p, (u8*)sTitleBack02, 0x44, slot, 0, 0x11f);
-    tu803C_setCell2(p, (u8*)sTitleBack03, 0x44, slot, 0, 0x120);
-    tu803C_setCell2(p, (u8*)sTitleBack04, 0x44, slot, 0, 0x121);
-    tu803C_setCell2(p, (u8*)sTitleBack05, 0x44, slot, 0, 0x122);
-    tu803C_setCell2(p, (u8*)sTitleBack06, 0x44, slot, 0, 0x123);
-    tu803C_setCell2(p, (u8*)sTitleBack07, 0x44, slot, 0, 0x124);
-}
-
 #pragma opt_lifetimes off
 extern "C" void fn_803CD75C(u8* p) {
     const u8* timing = lbl_8050DB0C;
