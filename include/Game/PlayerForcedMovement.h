@@ -50,6 +50,8 @@ enum PlayerActorPullOffset {
     ACTOR_PULL_STATE_LOCKED = 0x124d,
     ACTOR_PULL_TARGET_POSITION = 0xc,
     ACTOR_PULL_TARGET_FIELD_230 = 0x230,
+    ACTOR_PULL_TARGET_ROOM = 0x4,
+    ACTOR_PULL_ROOM = 0x3b4,
 };
 
 enum PlayerActorPullTiming {
