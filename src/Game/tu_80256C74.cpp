@@ -468,9 +468,6 @@ static inline s32 playerCountUsed(const s32* ids) {
     }
     return n;
 }
-static inline s32 playerLinkKind(void* p) {
-    return fn_802373EC(Player_GetLinkTargetIndex(p));
-}
 static inline s32 playerCountIds(void* p, s32 offset) {
     return playerCountUsed((s32*)((u8*)p + offset));
 }
