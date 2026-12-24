@@ -309,72 +309,75 @@ extern "C" void fn_80435E20(char* this_) {
     }
 }
 
+// Option menu input: A/Start saves the choices into the current save slot and
+// closes, B closes, up/down moves the selected row, left/right toggles it.
 extern "C" void OptionMenu_HandleInput(char* this_) {
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, *(s32*)(this_ + 0x54)) != 0) {
-        if (*(u8*)(this_ + 0x6c) == 0) {
-            if (*(u8*)(this_ + 0x68)) {
+    MenuOptionText* menu = (MenuOptionText*)this_;
+    if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, menu->padPort) != 0) {
+        if (menu->hasThirdRow == 0) {
+            if (menu->choices[0]) {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7c) = 1;
             } else {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7c) = 0;
             }
-            if (*(u8*)(this_ + 0x69)) {
+            if (menu->choices[1]) {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x88) = 1;
             } else {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x88) = 0;
             }
         } else {
-            if (*(u8*)(this_ + 0x68)) {
+            if (menu->choices[0]) {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7d) = 1;
             } else {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7d) = 0;
             }
-            if (*(u8*)(this_ + 0x69)) {
+            if (menu->choices[1]) {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7f) = 1;
             } else {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7f) = 0;
             }
-            if (*(u8*)(this_ + 0x6a)) {
+            if (menu->choices[2]) {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x89) = 1;
             } else {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x89) = 0;
             }
         }
-        *(u8*)(this_ + 0x6b) = 2;
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, *(s32*)(this_ + 0x54)) != 0) {
-        *(u8*)(this_ + 0x6b) = 2;
-    } else if (Pad_IsRepeated(lbl_8053AD30, 0x4, *(s32*)(this_ + 0x54)) != 0) {
+        menu->state = 2;
+    } else if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, menu->padPort) != 0) {
+        menu->state = 2;
+    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_DOWN, menu->padPort) != 0) {
         if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
             PlayMenuSound(lbl_8053AF80, 0x26, -1);
-            *(s16*)(this_ + 0x5a) += 1;
-            if (*(u8*)(this_ + 0x6c) == 0) {
-                if (*(s16*)(this_ + 0x5a) > 1) {
-                    *(s16*)(this_ + 0x5a) = 0;
+            menu->selectedRow += 1;
+            if (menu->hasThirdRow == 0) {
+                if (menu->selectedRow > 1) {
+                    menu->selectedRow = 0;
                 }
-            } else if (*(s16*)(this_ + 0x5a) > 2) {
-                *(s16*)(this_ + 0x5a) = 0;
+            } else if (menu->selectedRow > 2) {
+                menu->selectedRow = 0;
             }
             OptionMenu_HighlightSelected(this_);
         }
-    } else if (Pad_IsRepeated(lbl_8053AD30, 0x8, *(s32*)(this_ + 0x54)) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_UP, menu->padPort) != 0) {
         if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
             PlayMenuSound(lbl_8053AF80, 0x26, -1);
-            *(s16*)(this_ + 0x5a) -= 1;
-            if (*(u8*)(this_ + 0x6c) == 0) {
-                if (*(s16*)(this_ + 0x5a) < 0) {
-                    *(s16*)(this_ + 0x5a) = 1;
+            menu->selectedRow -= 1;
+            if (menu->hasThirdRow == 0) {
+                if (menu->selectedRow < 0) {
+                    menu->selectedRow = 1;
                 }
-            } else if (*(s16*)(this_ + 0x5a) < 0) {
-                *(s16*)(this_ + 0x5a) = 2;
+            } else if (menu->selectedRow < 0) {
+                menu->selectedRow = 2;
             }
             OptionMenu_HighlightSelected(this_);
         }
-    } else if (Pad_IsRepeated(lbl_8053AD30, 0x1, *(s32*)(this_ + 0x54)) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_LEFT, menu->padPort) != 0) {
         PlayMenuSound(lbl_8053AF80, 0x26, -1);
-        *(s16*)(this_ + 0x60) = -1;
+        menu->slideStep = -1;
         OptionMenu_ToggleSelected(this_);
-    } else if (Pad_IsRepeated(lbl_8053AD30, 0x2, *(s32*)(this_ + 0x54)) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_RIGHT, menu->padPort) != 0) {
         PlayMenuSound(lbl_8053AF80, 0x26, -1);
-        *(s16*)(this_ + 0x60) = 1;
+        menu->slideStep = 1;
         OptionMenu_ToggleSelected(this_);
     }
     fn_80435E20(this_);
