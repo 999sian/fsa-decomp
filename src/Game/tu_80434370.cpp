@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/pad.h"
 #include "Game/MenuOptionText.h"
 #include "JSystem/JUtility/JUTFont.h"
 #include "Game/PaneState.h"
