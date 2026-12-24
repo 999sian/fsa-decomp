@@ -1823,6 +1823,9 @@ static inline void updateFloorFlag() {
     }
     fn_80457DFC(gSoundMgr, 1);
 }
+// Per-frame update of the four players: pre-update always; unless the game's byte 0x94 is 1
+// (frozen), the main update, player-vs-player collisions, the mode-0x7F extra pass, and the
+// sound manager's flag for whether any active player stands in a TV room.
 void Players_Update() {
     for (int i = 0; i < 4; i++) Player_PreUpdate(getPlayer(i));
     if (*(u8*)((char*)lbl_8053AAF8 + 0x94) == 1) return;
