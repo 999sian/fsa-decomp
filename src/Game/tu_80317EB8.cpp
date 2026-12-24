@@ -120,48 +120,51 @@ extern "C" Actor* fn_80317EB8(Actor* param_1, s16 param_2)
 
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
+// Talk state of the second of two linked NPCs, the mirror of Snpc_UpdateLinkedTalkA: while talking is allowed
+// (room switch 0x1e set, or unset and this NPC was made active), offers a talk area and opens its message for a
+// player who asks; when the talk ends, hands over to the partner SNPC. Also steps the animation on a timer.
 extern "C" void Snpc_UpdateLinkedTalkB(Actor* this_)
 {
-    u8* self = (u8*)this_;
-    Tu80317Rect rect;
-    Tu80317Vec3 vec;
-    s32 idx;
-    u8 ok;
+    Snpc* npc = (Snpc*)this_;
+    Tu80317Rect area;
+    Tu80317Vec3 unused;
+    s32 player;
+    u8 opened;
 
-    rect = *(Tu80317Rect*)(self + 0x60);
-    rect.x0 += *(f32*)(self + 0xc);
-    rect.y0 += *(f32*)(self + 0x10);
-    rect.x1 += *(f32*)(self + 0xc);
-    rect.y1 += *(f32*)(self + 0x10);
-    fn_80239914(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198));
+    area = *(Tu80317Rect*)&npc->field_60;
+    area.x0 += npc->mPos.x;
+    area.y0 += npc->mPos.y;
+    area.x1 += npc->mPos.x;
+    area.y1 += npc->mPos.y;
+    fn_80239914(&area, npc->mRoom, npc->field_198);
 
-    if ((isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0 && *(s32*)(self + 0x264) == 2) || isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 1) {
-        const Tu80317WordPair* __restrict box = (Tu80317WordPair*)(self + 0x248);
-        ((Tu80317WordPair*)&rect)->set(box[0].second, box[0].first);
-        ((Tu80317WordPair*)&rect + 1)->set(box[1].second, box[1].first);
-        rect.x0 += *(f32*)(self + 0xc);
-        rect.y0 += *(f32*)(self + 0x10);
-        rect.x1 += *(f32*)(self + 0xc);
-        rect.y1 += *(f32*)(self + 0x10);
+    if ((isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0 && npc->mFacing == 2) || isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 1) {
+        const Tu80317WordPair* __restrict talkBox = (Tu80317WordPair*)npc->mTalkBox;
+        ((Tu80317WordPair*)&area)->set(talkBox[0].second, talkBox[0].first);
+        ((Tu80317WordPair*)&area + 1)->set(talkBox[1].second, talkBox[1].first);
+        area.x0 += npc->mPos.x;
+        area.y0 += npc->mPos.y;
+        area.x1 += npc->mPos.x;
+        area.y1 += npc->mPos.y;
 
-        if (*(s32*)(self + 0x230) != 1) {
-            fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            idx = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
-            if (idx >= 0 && fn_802300EC()) {
-                ok = activate80317F18(self, idx);
-                if (ok) {
+        if (npc->mTalkState != SNPC_TALKING) {
+            fn_8022FEB8(&area, npc->mRoom, npc->field_198, 1, 0);
+            player = Talk_GetRequestingPlayer(npc->field_198);
+            if (player >= 0 && fn_802300EC()) {
+                opened = activate80317F18((u8*)npc, player);
+                if (opened) {
                     if (isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0) {
-                        idx = *(s32*)(self + 0x258);
-                        if (idx >= 0) {
-                            u8* p = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
-                            if (p != 0 && *(u32*)(p + 0x1a0) == 0x534e5043) {
-                                u32 k = *(u32*)(p + 0x238);
-                                if (k == 6) goto activate1;
-                            if (k == 7) goto activate1;
-                            if (k == 0) goto activate1;
-                            if (k != 8) goto after1;
+                        player = npc->mPartner;
+                        if (player >= 0) {
+                            u8* partner = (u8*)ActorPool_GetByHandle(GetActorPool(), player);
+                            if (partner != 0 && *(u32*)(partner + 0x1a0) == 'SNPC') {
+                                u32 behavior = *(u32*)(partner + 0x238);
+                                if (behavior == 6) goto activate1;
+                            if (behavior == 7) goto activate1;
+                            if (behavior == 0) goto activate1;
+                            if (behavior != 8) goto after1;
                         activate1:
-                            *(s32*)(p + 0x264) = 3;
+                            *(s32*)(partner + 0x264) = 3;
                         after1:;
                             }
                         }
@@ -169,22 +172,22 @@ extern "C" void Snpc_UpdateLinkedTalkB(Actor* this_)
                 }
             }
         } else {
-            fn_8022FF8C(*(s32*)(self + 0x234), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            if (fn_80388CAC(*(s32*)(self + 0x234), *(s32*)(self + 0x198))) {
-                *(s32*)(self + 0x234) = -1;
-                *(s32*)(self + 0x230) = 0;
+            fn_8022FF8C(npc->mTalkingPlayer, &area, npc->mRoom, npc->field_198, 1, 0);
+            if (fn_80388CAC(npc->mTalkingPlayer, npc->field_198)) {
+                npc->mTalkingPlayer = -1;
+                npc->mTalkState = SNPC_IDLE;
                 if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0) {
-                    idx = *(s32*)(self + 0x258);
-                    if (idx >= 0) {
-                        u8* p = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
-                        if (p != 0 && *(u32*)(p + 0x1a0) == 0x534e5043) {
-                            u32 k = *(u32*)(p + 0x238);
-                            if (k == 6) goto activate2;
-                            if (k == 7) goto activate2;
-                            if (k == 0) goto activate2;
-                            if (k != 8) goto after2;
+                    player = npc->mPartner;
+                    if (player >= 0) {
+                        u8* partner = (u8*)ActorPool_GetByHandle(GetActorPool(), player);
+                        if (partner != 0 && *(u32*)(partner + 0x1a0) == 'SNPC') {
+                            u32 behavior = *(u32*)(partner + 0x238);
+                            if (behavior == 6) goto activate2;
+                            if (behavior == 7) goto activate2;
+                            if (behavior == 0) goto activate2;
+                            if (behavior != 8) goto after2;
                         activate2:
-                            *(s32*)(p + 0x264) = 2;
+                            *(s32*)(partner + 0x264) = 2;
                         after2:;
                         }
                     }
@@ -193,17 +196,17 @@ extern "C" void Snpc_UpdateLinkedTalkB(Actor* this_)
         }
     }
 
-    *(s32*)(self + 0x260) = *(s32*)(self + 0x260) - 1;
-    if (*(s32*)(self + 0x260) <= 0) {
-        if (*(s32*)(self + 0x264) == 2) {
-            *(s32*)(self + 0x25c) = sSnpcLinkedB_AnimNextActive[*(s32*)(self + 0x25c)];
+    npc->mAnimTimer = npc->mAnimTimer - 1;
+    if (npc->mAnimTimer <= 0) {
+        if (npc->mFacing == 2) {
+            npc->mAnimFrame = sSnpcLinkedB_AnimNextActive[npc->mAnimFrame];
         } else {
-            *(s32*)(self + 0x25c) = sSnpcLinkedB_AnimNextIdle[*(s32*)(self + 0x25c)];
+            npc->mAnimFrame = sSnpcLinkedB_AnimNextIdle[npc->mAnimFrame];
         }
-        if (*(s32*)(self + 0x25c) < 4) {
-            *(s32*)(self + 0x260) = 0x14;
+        if ((s32)npc->mAnimFrame < 4) {
+            npc->mAnimTimer = 0x14;
         } else {
-            *(s32*)(self + 0x260) = 8;
+            npc->mAnimTimer = 8;
         }
     }
 }
