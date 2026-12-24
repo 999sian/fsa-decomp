@@ -58,29 +58,33 @@ extern "C" void fn_801F0E34(void*, u32, s32);
 extern "C" u8 fn_801F2B20(void*, u32);
 extern "C" const f32 lbl_805409A8;
 extern "C" const f32 lbl_805409AC;
+/* Update: starts burning (fire effects and sounds) once the actor is active
+ * or any of its three room switches is set, and goes out again, restoring
+ * its normal hit box, when none of them is. */
 extern "C" void fn_802B0644(char* p) {
-switch (*(s32*)(p+0x230)) {
+SwitchFireActor* self = (SwitchFireActor*)p;
+switch (self->mState) {
 case 0:
-if ((u8)((Actor*)p)->v11() || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x248)) || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x24c)) || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x250))) {
-*(s32*)(p+0x254)=1;
-if (!*(void**)(p+568)) *(void**)(p+568)=SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_805409A0,190,0,0,0,0,1);
-if (!*(void**)(p+572)) *(void**)(p+572)=SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_805409A0,191,0,0,0,0,1);
-if (!*(void**)(p+576)) *(void**)(p+576)=SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_805409A0,192,0,0,0,0,1);
-if (!*(void**)(p+564)) *(void**)(p+564)=SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_805409A0,189,0,0,0,0,1);
-if (!*(void**)(p+580)) *(void**)(p+580)=SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_805409A0,1354,0,0,0,0,1);
-fn_801F0E34(p,0x30005,0); fn_801F0E34(p,0x30023,0); *(s32*)(p+0x230)=1;
+if ((u8)self->v11() || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[0]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[1]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[2])) {
+self->mBurning = 1;
+if (!self->mEmitters[1]) self->mEmitters[1] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 190, 0, 0, 0, 0, 1);
+if (!self->mEmitters[2]) self->mEmitters[2] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 191, 0, 0, 0, 0, 1);
+if (!self->mEmitters[3]) self->mEmitters[3] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 192, 0, 0, 0, 0, 1);
+if (!self->mEmitters[0]) self->mEmitters[0] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 189, 0, 0, 0, 0, 1);
+if (!self->mEmitters[4]) self->mEmitters[4] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 1354, 0, 0, 0, 0, 1);
+fn_801F0E34(self, 0x30005, 0); fn_801F0E34(self, 0x30023, 0); self->mState = 1;
 } break;
 case 1:
-if (!((u8)((Actor*)p)->v11() || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x248)) || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x24c)) || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x250)))) {
-*(s32*)(p+0x254)=0;
-if (*(JPABaseEmitter**)(p+568)) { (*(JPABaseEmitter**)(p+568))->becomeInvalidEmitter(); *(JPABaseEmitter**)(p+568)=0; }
-if (*(JPABaseEmitter**)(p+572)) { (*(JPABaseEmitter**)(p+572))->becomeInvalidEmitter(); *(JPABaseEmitter**)(p+572)=0; }
-if (*(JPABaseEmitter**)(p+576)) { (*(JPABaseEmitter**)(p+576))->becomeInvalidEmitter(); *(JPABaseEmitter**)(p+576)=0; }
-if (*(JPABaseEmitter**)(p+564)) { (*(JPABaseEmitter**)(p+564))->becomeInvalidEmitter(); *(JPABaseEmitter**)(p+564)=0; }
-if (*(JPABaseEmitter**)(p+580)) { (*(JPABaseEmitter**)(p+580))->becomeInvalidEmitter(); *(JPABaseEmitter**)(p+580)=0; }
-*(f32*)(p+0x60)=lbl_805409A0; *(f32*)(p+0x64)=lbl_805409A0; *(f32*)(p+0x68)=lbl_805409A4; *(f32*)(p+0x6c)=lbl_805409A4; *(s32*)(p+0x230)=0;
+if (!((u8)self->v11() || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[0]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[1]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[2]))) {
+self->mBurning = 0;
+if (self->mEmitters[1]) { self->mEmitters[1]->becomeInvalidEmitter(); self->mEmitters[1] = 0; }
+if (self->mEmitters[2]) { self->mEmitters[2]->becomeInvalidEmitter(); self->mEmitters[2] = 0; }
+if (self->mEmitters[3]) { self->mEmitters[3]->becomeInvalidEmitter(); self->mEmitters[3] = 0; }
+if (self->mEmitters[0]) { self->mEmitters[0]->becomeInvalidEmitter(); self->mEmitters[0] = 0; }
+if (self->mEmitters[4]) { self->mEmitters[4]->becomeInvalidEmitter(); self->mEmitters[4] = 0; }
+self->field_60 = lbl_805409A0; self->field_64 = lbl_805409A0; self->field_68 = lbl_805409A4; self->field_6C = lbl_805409A4; self->mState = 0;
 } else {
-*(f32*)(p+0x60)=lbl_805409A8; *(f32*)(p+0x64)=lbl_805409A8; *(f32*)(p+0x68)=lbl_805409AC; *(f32*)(p+0x6c)=lbl_805409AC; fn_801F2B20(p,0);
+self->field_60 = lbl_805409A8; self->field_64 = lbl_805409A8; self->field_68 = lbl_805409AC; self->field_6C = lbl_805409AC; fn_801F2B20(self, 0);
 } break;
 }
 }
