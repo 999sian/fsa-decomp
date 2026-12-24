@@ -4541,7 +4541,8 @@ inline bool wallAt(char* p, f32 x, f32 y) {
 inline bool wallAtX(char* p, f32 x) {
     void* obj = PTR(p, 0x3b4);
     f32 z = F32(p, 0x11bc);
-    return fn_802265DC(JGeometry::TVec3<f32>(x, F32(p, 0x11b8), z), obj, 1);
+    f32 y = F32(p, 0x11b8);
+    return fn_802265DC(JGeometry::TVec3<f32>(x, y, z), obj, 1);
 }
 inline void addPos(char* p, const JGeometry::TVec3<f32>& a) {
     JGeometry::TVec3<f32> v;
