@@ -393,7 +393,7 @@ static inline void PutTileBlockF(s32 baseRoom, s32 tile, s32 offset) {
 static inline void PutTileBlockBelow(s32 baseRoom, s32 tile, s32 offset) {
     s32 i;
     const u16* cursor;
-    s32 room;
+    u32 room;
     u16 value;
     const u16* row;
     s32 column;
@@ -493,7 +493,7 @@ extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 l
     {
         s32 i;
         u16* cursor;
-        s32 lower;
+        u32 lower;
         u16 value;
         u16* row;
         s32 column;
