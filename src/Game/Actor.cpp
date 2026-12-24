@@ -1554,6 +1554,11 @@ extern "C" u32 fn_801F2A10(Actor* a, s32 b, u32 p3, u32 p4, u32 p5) {
     return 0;
 }
 
+static inline bool v04Overlap(JGeometry::TBox2<f32> box, const f32* p) {
+    JGeometry::TBox2<f32> other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
+    return box.intersect(other);
+}
+
 /* --- v04 (0x801F5790): per-slot ground/overlap prologue --------------------- */
 void Actor::v04() {
     if (field_0C.z <= 16.0f && field_68 - field_60 > 0.0f && field_6C - field_64 > 0.0f) {
@@ -1571,9 +1576,11 @@ void Actor::v04() {
                 continue;
             }
             const f32* p = (const f32*)GetPlayerPosition(i);
-            JGeometry::TBox2<f32> box = rect;
             JGeometry::TBox2<f32> other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
-            if (box.intersect(other)) {
+            JGeometry::TBox2<f32> box = rect;
+            box.i.setMax(other.i);
+            box.f.setMin(other.f);
+            if (box.isValid()) {
                 fn_802397B4((f32*)&rect, field_04, field_198);
                 return;
             }
