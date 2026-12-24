@@ -28,6 +28,7 @@ extern "C" u16 getMapTileId(f32* pos, s32 p2);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" void* fn_802D6A9C(void);
+struct Tu320RoomMgr { u8 flag(s32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 mFlags[1]; };
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_801EE434(void*);
@@ -201,7 +202,7 @@ extern "C" void fn_80320374(char* p) {
     case 5:
         id=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
         kind=*(s32*)(p+4);
-        if (*((u8*)fn_802D6A9C()+(kind+0x131df))) {
+        if (((u8 (*)[0x10000])fn_802D6A9C())[1][kind+0x31df]) {
             if (id>=0) {
                 item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if (item!=0) {
