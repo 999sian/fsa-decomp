@@ -1298,9 +1298,9 @@ extern "C" void fn_80429E08(THPRenderMode* rmode) {
     static const GXColor kcolor0 = {0x00, 0x00, 0xe2, 0x58};
     static const GXColor kcolor1 = {0xb3, 0x00, 0x00, 0xb6};
     static const GXColor kcolor2 = {0xff, 0x00, 0xff, 0x80};
-    scrWidth = ((const volatile GXRenderModeObj*)rmode)->fbWidth;
-    scrHeight = ((const volatile GXRenderModeObj*)rmode)->efbHeight;
-    C_MTXOrtho(pMtx, 0.0f, scrHeight, 0.0f, scrWidth, 0.0f, lbl_80543AC4);
+    scrWidth = rmode->fbWidth;
+    scrHeight = rmode->efbHeight;
+    C_MTXOrtho(pMtx, 0.0f, scrHeight, 0.0f, scrWidth, 0.0f, -1.0f);
     GXSetProjection(pMtx, GX_ORTHOGRAPHIC);
     GXSetViewport(0.0f, 0.0f, scrWidth, scrHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, scrWidth, scrHeight);
