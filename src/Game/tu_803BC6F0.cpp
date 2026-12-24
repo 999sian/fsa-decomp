@@ -3737,7 +3737,9 @@ extern "C" void fn_803C9F80(u8* p) {
     s32 rowOff;
     u8* row;
     s32 i;
+    s32 j2, j3, j4, j5;
     s32 idx;
+    const u64 *k2, *k3, *k4, *k5;
     s32 max;
     s32 c;
     s32 start;
@@ -3813,45 +3815,39 @@ extern "C" void fn_803C9F80(u8* p) {
     rowOff = 0;
     for (; i < 4; i++, rowOff += k, row += 4) {
         if (*(s16*)(p + 0xd8) > off + rowOff) {
-            fn_80402940(*(void**)(row + 0x24), rowTime, 0.0f, lbl_8054349C, 0);
+            screen = *(J2DPane**)(row + 0x24);
+            fn_80402940(screen, rowTime, 0.0f, lbl_8054349C, 0);
             fn_80402628(*(void**)(row + 0x24), rowTime, *(u8*)(*(u8**)(row + 0x24) + 0x28), 0);
             switch (i) {
             case 0: {
-                s32 j = 0;
-                const u64* key = (const u64*)(base + 0x7f8);
-                for (; j < 4; j++, key++) {
-                    screen = *(J2DPane**)(p + 8);
-                    fn_804023D0(*(void**)(row + 0x24), screen->search(*key), p[0x19f + j]);
+                j2 = 0;
+                k2 = (const u64*)(base + 0x7f8);
+                for (; j2 < 4; j2++, k2++) {
+                    fn_804023D0(*(void**)(row + 0x24), (*(J2DPane**)(p + 8))->search(*k2), p[0x19f + j2]);
                 }
                 break;
             }
             case 1: {
-                const u64* key;
-                s32 j = 0;
-                key = (const u64*)(base + 0x7d8);
-                for (; j < 4; j++, key++) {
-                    screen = *(J2DPane**)(p + 8);
-                    fn_804023D0(*(void**)(row + 0x24), screen->search(*key), p[0x19f + j]);
+                j3 = 0;
+                k3 = (const u64*)(base + 0x7d8);
+                for (; j3 < 4; j3++, k3++) {
+                    fn_804023D0(*(void**)(row + 0x24), (*(J2DPane**)(p + 8))->search(*k3), p[0x19f + j3]);
                 }
                 break;
             }
             case 2: {
-                const u64* key;
-                s32 j = 0;
-                key = (const u64*)(base + 0x7b8);
-                for (; j < 4; j++, key++) {
-                    screen = *(J2DPane**)(p + 8);
-                    fn_804023D0(*(void**)(row + 0x24), screen->search(*key), p[0x19f + j]);
+                j4 = 0;
+                k4 = (const u64*)(base + 0x7b8);
+                for (; j4 < 4; j4++, k4++) {
+                    fn_804023D0(*(void**)(row + 0x24), (*(J2DPane**)(p + 8))->search(*k4), p[0x19f + j4]);
                 }
                 break;
             }
             case 3: {
-                const u64* key;
-                s32 j = 0;
-                key = (const u64*)(base + 0x798);
-                for (; j < 4; j++, key++) {
-                    screen = *(J2DPane**)(p + 8);
-                    fn_804023D0(*(void**)(row + 0x24), screen->search(*key), p[0x19f + j]);
+                j5 = 0;
+                k5 = (const u64*)(base + 0x798);
+                for (; j5 < 4; j5++, k5++) {
+                    fn_804023D0(*(void**)(row + 0x24), (*(J2DPane**)(p + 8))->search(*k5), p[0x19f + j5]);
                 }
                 break;
             }
