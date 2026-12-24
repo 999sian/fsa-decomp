@@ -316,7 +316,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5);
 extern "C" s32 FindPlayerTouchingBox(void*, s32, void*);
-extern "C" s32 fn_8023B22C(s32);
+extern "C" s32 GetPlayerActorHandle(s32);
 extern "C" u8 fn_801EAC20(void*, s32);
 extern "C" s32 IsPlayerLinked(void*);
 extern "C" s32 GetPlayerLinkTargetIndex(void*);
@@ -373,7 +373,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
     id = FindPlayerTouchingBox((void*)id, *(s32*)(this_ + 4), (void*)out);
     if (id < 0) return 0;
     result = 0;
-    other = (u8*)fn_8023B22C(id);
+    other = (u8*)GetPlayerActorHandle(id);
     other = (u8*)ActorPool_GetByHandle(GetActorPool(), (u32)other);
     if (!other) return 0;
     if (kind == 6) {
@@ -418,7 +418,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
         break;
     case 2:
         result = 0x32;
-        *(s32*)(this_ + 0xA0) = fn_8023B22C(id);
+        *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(id);
         *(u32*)(this_ + 0xB4) = *(u32*)(this_ + 0xB0);
         *(u32*)(this_ + 0xB0) = 0x20000;
         ((SayaActor*)this_)->v40();
@@ -426,7 +426,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
     case 7:
         result = 0xFF;
         if (*(u8*)(this_ + 0xC4)) break;
-        *(s32*)(this_ + 0xA0) = fn_8023B22C(id);
+        *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(id);
         *(u32*)(this_ + 0xB4) = *(u32*)(this_ + 0xB0);
         *(u32*)(this_ + 0xB0) = 0x70000;
         ((SayaActor*)this_)->v40();
@@ -442,7 +442,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
             }
             if ((*(u16*)(this_ + 0x94) == 0 || valid == 1) && *(s32*)(other + 0x254) != 2) {
                 *(s32*)(other + 0x254) = 2;
-                *(s32*)(this_ + 0xA0) = fn_8023B22C(id);
+                *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(id);
                 ((SayaActor*)this_)->v40();
                 *(u32*)(this_ + 0xB4) = *(u32*)(this_ + 0xB0);
                 *(u32*)(this_ + 0xB0) = 0x80000;
@@ -473,7 +473,7 @@ extern "C" s32 fn_801A4D1C(void* this_, void* a4, void* a5) {
 }
 
 extern "C" s32 FindPlayerTouchingBox(void* a, s32 room, void* b);
-extern "C" s32 fn_8023B22C(s32 id);
+extern "C" s32 GetPlayerActorHandle(s32 id);
 extern "C" u8 fn_801EAC20(void* list, s32 idx);
 extern "C" s32 IsPlayerLinked(void* a);
 extern "C" s32 GetPlayerLinkTargetIndex(void* a);

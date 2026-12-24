@@ -1232,7 +1232,7 @@ u8 fn_8023B190(int idx, int a1, int a2) {
     return 0;
 }
 
-int fn_8023B22C(int idx) {
+int GetPlayerActorHandle(int idx) {
     if (lbl_8053AC90 == NULL) return -1;
     if (isPlayerEnabled(idx)) return *(int*)((char*)lbl_8053AC90->players[idx] + 0xb18);
     return -1;

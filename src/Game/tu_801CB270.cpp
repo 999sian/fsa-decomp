@@ -902,7 +902,7 @@ extern "C" s32 fn_801CC730(s32 player, s32* outId, f32* outPos) {
     return result;
 }
 
-extern "C" s32 fn_8023B22C(s32 player);
+extern "C" s32 GetPlayerActorHandle(s32 player);
 extern const f32 lbl_8053EF90;
 static inline JGeometry::TVec3<f32> posXY(const f32* in) {
     return JGeometry::TVec3<f32>(in[0], in[1], 0.0f);
@@ -929,7 +929,7 @@ extern "C" s32 fn_801CC538(s32 player, const f32* in, JGeometry::TVec3<f32>* out
     if (outId != 0) {
         *outId = -1;
     }
-    s32 id = fn_8023B22C(player);
+    s32 id = GetPlayerActorHandle(player);
     if (id >= 0) {
         u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0 && a[0x11c] != 0 && *(u32*)(a + 0x1a0) == 'BOME') {
