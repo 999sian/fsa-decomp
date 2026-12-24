@@ -8,7 +8,7 @@
 
 extern "C" char lbl_804AC810[];
 extern "C" u32 GetActorPool(void);
-extern "C" int ActorPool_GetByHandle(u32 a, u32 b);
+extern "C" Actor* ActorPool_GetByHandle(u32 a, u32 b);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8022E970(s32 i);
