@@ -2084,8 +2084,7 @@ static inline JUTResFont* createResFont(const ResFONT* font) {
 #pragma optimization_level 4
 MsgMgr::MsgMgr() {
     lbl_8053AD78 = (Mgr*)this;
-    ResFONT* res = (ResFONT*)((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755B0);
-    mFont = new JUTResFont(res, 0);
+    mFont = createResFont((ResFONT*)((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755B0));
     mMsgData = ((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755C4);
     for (s32 i = 0; i < 4; i++) {
         mSub[i] = new MsgSub(i);
