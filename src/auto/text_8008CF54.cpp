@@ -68,7 +68,7 @@ extern "C" void fn_8008DADC(u32 *);
 extern "C" void fn_8008DE64(u32 *, int);
 extern "C" void fn_8008D0D4(void* = 0);
 extern "C" void fn_8008D148(int);
-extern "C" void fn_8008DFA0(u32 *param_1, s16 param_2);
+extern "C" void JUTGamePad_CRumble_update(u32 *param_1, s16 param_2);
 extern "C" void JUTGamePadLongPress_checkCallback(int param_1, int param_2, u32 param_3);
 extern "C" s64 OSGetTime(void);
 extern "C" u32 lbl_8052EB98[];
@@ -306,7 +306,7 @@ extern "C" void JUTGamePad_update(void* this_) {
             }
         }
         if (p->mPortNum >= 0 && p->mPortNum < 4) {
-            fn_8008DFA0((u32*)&p->mRumble, p->mPortNum);
+            JUTGamePad_CRumble_update((u32*)&p->mRumble, p->mPortNum);
         }
     }
 }
@@ -513,7 +513,7 @@ static inline bool getNumBit(u8 *data, int bit) {
     return numBit != 0;
 }
 
-extern "C" void fn_8008DFA0(u32 *param_1, s16 param_2) {
+extern "C" void JUTGamePad_CRumble_update(u32 *param_1, s16 param_2) {
     if (!isRumbleEnabledPort(param_2)) {
         param_1[0] = 0;
         param_1[1] = 0;
