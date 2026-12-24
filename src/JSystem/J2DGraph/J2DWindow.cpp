@@ -509,6 +509,8 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, bool doInv
                      doInvertV ? 0 : 0x8000, (int)doInvertU ? 0x8000 : 0, (int)doInvertV ? 0x8000 : 0, doLoad);
 }
 
+// Draws the window's contents texture as one quad at (x0, y0) of the given size, centred on the
+// texture, with the four corner contents colours faded by the window's alpha.
 void J2DWindow::drawContentsTexture(f32 x0, f32 y0, f32 xOffset, f32 yOffset)
 {
     f32 x1     = x0 + xOffset;
@@ -551,6 +553,7 @@ void J2DWindow::drawContentsTexture(f32 x0, f32 y0, f32 xOffset, f32 yOffset)
     GXColor1u32(contentsColor.mColorC);
     GXTexCoord2f32(xTex0, yTex1);
 
+    // Restore the default 2D vertex format.
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_RGBX8, 15);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
 }
