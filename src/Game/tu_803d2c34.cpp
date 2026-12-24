@@ -682,26 +682,29 @@ void fn_803D5090(MemCardMenu* self) {
 }
 
 #pragma opt_propagation off
+// Draws the memory card menu. While choosing a slot (step 3) the cursor blinks on a
+// 60-frame cycle and bounces for 10 frames after a move, following the selected slot;
+// then the screen, the fade picture (when fading) and the overlays are drawn.
 void MemCardMenu_Draw(MemCardMenu* self) {
     f32 square;
     fn_8013B490(lbl_8053AB10);
     if (self->f216f == 3) {
-        f32 off = 0.0f;
+        f32 bounce = 0.0f;
         f32 alpha;
         if (self->f82 > 0) {
-            if (self->f82 == 1) self->f80 = 0x1e;
+            if (self->f82 == 1) self->f80 = 30;
             s32 t = self->f82 < 5 ? self->f82 : 10 - self->f82;
-            off = 5.0f * (f32)(t * t) / 25.0f;
+            bounce = 5.0f * (f32)(t * t) / 25.0f;
             if (self->f82 < 10) self->f82++; else self->f82 = 0;
         }
         self->f80++;
-        if (self->f80 >= 0x3c) self->f80 = 0;
-        if (self->f80 < 0x1e) {
+        if (self->f80 >= 60) self->f80 = 0;
+        if (self->f80 < 30) {
             square = self->f80 * self->f80;
             f32 curve = square / 900.0f;
             alpha = curve * (f32)self->f28->f28;
         } else {
-            s32 t = self->f80 - 0x1e;
+            s32 t = self->f80 - 30;
             f32 one = 1.0f;
             square = t * t;
             f32 curve = one - square / 900.0f;
@@ -710,15 +713,16 @@ void MemCardMenu_Draw(MemCardMenu* self) {
         ((J2DPane*)self->f28->pane)->setAlpha((u8)alpha);
         self->screen->search('Paccur01')->setAlpha((u8)alpha);
         if (self->f2171 == 0) {
-            PaneState_MoveFromCenter(self->f28, 0.0f, off);
-            PaneState_MoveFromCenter(self->f1c[0], 0.0f, off);
+            PaneState_MoveFromCenter(self->f28, 0.0f, bounce);
+            PaneState_MoveFromCenter(self->f1c[0], 0.0f, bounce);
             PaneState_MoveFromCenter(self->f1c[1], 0.0f, 0.0f);
         } else {
-            PaneState_MoveFromCenter(self->f28, self->f1c[1]->f8 - self->f1c[0]->f8, off);
+            PaneState_MoveFromCenter(self->f28, self->f1c[1]->f8 - self->f1c[0]->f8, bounce);
             PaneState_MoveFromCenter(self->f1c[0], 0.0f, 0.0f);
-            PaneState_MoveFromCenter(self->f1c[1], 0.0f, off);
+            PaneState_MoveFromCenter(self->f1c[1], 0.0f, bounce);
         }
-        if (0.0f == off && self->f2171 != self->f2170) self->f2171 = self->f2170;
+        // the cursor follows a new selection once its bounce is over
+        if (0.0f == bounce && self->f2171 != self->f2170) self->f2171 = self->f2170;
     }
     self->screen->draw(0.0f, 0.0f, lbl_8053AB10->ctx);
     if (self->f2174) {
