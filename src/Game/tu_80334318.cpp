@@ -226,7 +226,7 @@ static inline bool SBAL_isNearZero(const f32* v) {
 extern "C" char* lbl_8053AC98;
 extern "C" void fn_802A1688(char* self, JGeometry::TVec3<f32>* pos, u32 room, u32 kind);
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
-extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
+extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" Vec* GetPlayerPosition();
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F71A4(f32* v, f32 target, f32 a, f32 b);
@@ -285,7 +285,7 @@ extern "C" void fn_80334A04(u8* p) {
         fn_802A1688(lbl_8053AC98, &v, *(u32*)(p + 4), 'SBAL');
     }
     hit = fn_801F2618(p, 0, 0);
-    fn_801EEC98(p, *(s32*)(p + 0x198), &ang, 0, 0, &idx, 0, 1);
+    Actor_FindNearestPlayer(p, *(s32*)(p + 0x198), &ang, 0, 0, &idx, 0, 1);
     if (idx >= 0) {
         *(JGeometry::TVec3<f32>*)(p + 0x260) = *(JGeometry::TVec3<f32>*)((Vec* (*)(s32))GetPlayerPosition)(idx);
     }

@@ -27,7 +27,7 @@ extern "C" s32 fn_801F285C(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
 extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
-extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
+extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
@@ -182,7 +182,7 @@ extern "C" void fn_8014462C(u8* this_) {
     if (*(s32*)(this_ + 0x23c) > 0) *(s32*)(this_ + 0x23c) -= 1;
     if (*(s32*)(this_ + 0x240) > 0) *(s32*)(this_ + 0x240) -= 1;
     JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(this_ + 0xc);
-    hit = 0;
+    r = 0;
     *pos += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
 
     if (*(s32*)(this_ + 0x230) != 4) {
@@ -275,7 +275,7 @@ extern "C" void fn_8014462C(u8* this_) {
             idx = -1;
             dist = lbl_8053CFD8;
             quad = -1;
-            fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &quad, &dist, &idx, 0, 0);
+            Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &quad, &dist, &idx, 0, 0);
             if (quad >= 0) {
                 if ((f32)__fabs(((f32*)GetPlayerPosition(idx))[1] - *(f32*)(this_ + 0x10)) < lbl_8053CFF0 ||
                     (f32)__fabs(((f32*)GetPlayerPosition(idx))[0] - *(f32*)(this_ + 0xc)) < lbl_8053CFF0) {
@@ -417,7 +417,7 @@ extern "C" s32 fn_801F285C(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
 extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
-extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
+extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);

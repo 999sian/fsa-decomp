@@ -103,7 +103,7 @@ extern "C" u8 fn_8023A51C(s32);
 extern "C" const f32 lbl_8054235C,lbl_80542360,lbl_80542364,lbl_80542368,lbl_8054236C,lbl_80542370,lbl_80542374;
 extern "C" const f32 lbl_80542378,lbl_8054237C,lbl_80542380,lbl_80542384,lbl_80542388;
 extern "C" u8 fn_801F6758(void*,f32,s32);
-extern "C" void fn_801EEC98(void*,s32,s32,s32,s32,s32*,s32,s32);
+extern "C" void Actor_FindNearestPlayer(void*,s32,s32,s32,s32,s32*,s32,s32);
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
 #pragma opt_common_subs off
@@ -306,8 +306,8 @@ states:
                     }
                 }
             } else {
-                if(I7(p,0x230)==2) fn_801EEC98(p,I7(p,0x198),0,0,0,(s32*)(p+0x244),0,0);
-                else fn_801EEC98(p,I7(p,0x198),0,0,0,(s32*)(p+0x244),I7(p,0x24c),2);
+                if(I7(p,0x230)==2) Actor_FindNearestPlayer(p,I7(p,0x198),0,0,0,(s32*)(p+0x244),0,0);
+                else Actor_FindNearestPlayer(p,I7(p,0x198),0,0,0,(s32*)(p+0x244),I7(p,0x24c),2);
                 if(I7(p,0x244)>=0) {
                     delta.x=F7(GetPlayerPosition(I7(p,0x244)),0)-F7(p,0xc);
                     delta.y=F7(GetPlayerPosition(I7(p,0x244)),4)-F7(p,0x10);

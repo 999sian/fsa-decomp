@@ -47,7 +47,7 @@ extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" void fn_80388EEC(s32);
 extern "C" u8 fn_801D208C(void*);
-extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8023F264(s32);
@@ -666,7 +666,7 @@ extern "C" void fn_8011093C(void* this_) {
         fn_801CD950(&self->mPos.x, lbl_8053C59C + self->mHomePos.x, lbl_8053C58C);
         break;
     case DMZL_STATE_WAIT_TALK:
-        fn_801EEC98(self, self->mHandle, &angle, &direction, &distance, &nearestPlayer, 0, 2);
+        Actor_FindNearestPlayer(self, self->mHandle, &angle, &direction, &distance, &nearestPlayer, 0, 2);
         s32 facing = direction;
         if (facing >= 0 && !(distance > lbl_8053C5E0) && facing >= 0) {
             self->mFacing = facing;
@@ -741,7 +741,7 @@ if(*(s32*)(p+0x234)==1){fn_801186B0(fn_8011921C(),1);break;}
 if(*(s32*)(p+0x234)==0){fn_801186B0(fn_8011921C(),0);break;}
 kind=0;
 if(*(s32*)(p+0x234)!=1){
-fn_801EEC98(p,*(s32*)(p+0x198),&angle,&quad,&dist,&out,0,2);
+Actor_FindNearestPlayer(p,*(s32*)(p+0x198),&angle,&quad,&dist,&out,0,2);
 s32 value=quad;
 if(value>=0 && !(dist>lbl_8053C5E0) && value>=0){*(s32*)(p+0x98)=value;s32 n=value+6;if(n!=*(s32*)(p+0x2fc)){fn_801D22DC(p+0x2f4,n,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}}
 }else{kind=1;}

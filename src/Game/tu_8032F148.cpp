@@ -259,7 +259,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern u8 fn_801F2B7C(char* a, s32 b, s32 c, s32 d);
     extern void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
     extern f32 fn_80154378(f32 x);
-    extern int fn_801EEC98(char* a, void* h, u16* ang, s32* quad, f32* dist, s32* who, int g, int i);
+    extern int Actor_FindNearestPlayer(char* a, void* h, u16* ang, s32* quad, f32* dist, s32* who, int g, int i);
     extern void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
     extern void fn_8043D874(void* mgr, s32 player, s32 n, s32 flag);
     extern void* Actor_CreateByID(void* mgr, u32 name, s32 room, void* pos, u32 arg, s32 a, s32 b);
@@ -450,7 +450,7 @@ extern "C" void fn_8032F96C(char* this_) {
     case 1:
         if (*(s32*)(this_ + 0x240) == 0) {
             if (*(s32*)(this_ + 0x268) <= 0 && *(s32*)(this_ + 0x290) != 6) {
-                fn_801EEC98(this_, *(void**)(this_ + 0x198), &ang, 0, 0, 0, 0, *(s32*)(this_ + 0x28c));
+                Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), &ang, 0, 0, 0, 0, *(s32*)(this_ + 0x28c));
                 *(s32*)(this_ + 0x240) = 10;
                 acc->x = lbl_80541EC8 * JMath::sincosTable_.sinShort(ang);
                 acc->y = lbl_80541EC8 * JMath::sincosTable_.cosShort(ang);
@@ -473,7 +473,7 @@ extern "C" void fn_8032F96C(char* this_) {
             if (*(s32*)(this_ + 0x238) == 0) {
                 f32 d = lbl_80541E9C;
                 *(s32*)(this_ + 0x238) = 2;
-                fn_801EEC98(this_, *(void**)(this_ + 0x198), &ang, &quad, &d, 0, 0, 0);
+                Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), &ang, &quad, &d, 0, 0, 0);
                 if (quad < 0 || *(s32*)(this_ + 0x174) > 0 || d > lbl_80541EE0) {
                     ang = enemyAngle(-(pos->x - home->x), -(pos->y - home->y));
                 }
@@ -1337,7 +1337,7 @@ extern "C" void fn_803324A8(char* actor) {
     extern float lbl_80541F1C;
     extern float lbl_80541F20;
     extern const float lbl_80541F24;
-    extern int fn_801EEC98(char* actor, s32 handle, u16* angle, int* quadrant, f32* distance, int, int, int);
+    extern int Actor_FindNearestPlayer(char* actor, s32 handle, u16* angle, int* quadrant, f32* distance, int, int, int);
     extern void Actor_PlaySound(char* actor, u32 code, u32 c);
     extern s32 SpawnParticleEffect(u32 room, void* pos, f32 scale, u32 effect, u32, u32, u32, u32, u32);
     extern unsigned char* fn_802D6A9C(void);
@@ -1349,7 +1349,7 @@ extern "C" void fn_803324A8(char* actor) {
 
     if (*(s32*)(actor + 0x290) == 6 && cucco->state == 0 && cucco->position.z < lbl_80541EFC &&
     cucco->hitCooldown <= 0) {
-        fn_801EEC98(actor, cucco->handle, 0, &quadrant, &distance, 0, 0, 0);
+        Actor_FindNearestPlayer(actor, cucco->handle, 0, &quadrant, &distance, 0, 0, 0);
         if (distance < lbl_80541ED8 && quadrant >= 0) {
             if (cucco->longFlee == 1) {
                 cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F14) + 0xc8;
@@ -1394,7 +1394,7 @@ extern "C" void fn_803324A8(char* actor) {
             }
         }
         if ((cucco->fast == 1 && *(s32*)(actor + 0x280) >= 10) || (cucco->fast == 0 && *(s32*)(actor + 0x280) >= 45)) {
-            fn_801EEC98(actor, cucco->handle, &angle, &quadrant, &distance, 0, 0, 0);
+            Actor_FindNearestPlayer(actor, cucco->handle, &angle, &quadrant, &distance, 0, 0, 0);
             if (quadrant >= 0 && ((cucco->fast == 0 && distance < lbl_80541EE0) ||
             (cucco->fast == 1 && distance < lbl_80541F20))) {
                 cucco->turnTimer = 0x32;
@@ -1565,7 +1565,7 @@ extern "C" void fn_80333148(char* actor) {
     extern unsigned char* lbl_8053AAF8;
     extern char* fn_802D6A9C(void);
     extern int Game_CountActivePlayers(unsigned char*);
-    extern int fn_801EEC98(char*, void*, u16*, int, int, s32*, int, int);
+    extern int Actor_FindNearestPlayer(char*, void*, u16*, int, int, s32*, int, int);
     extern void fn_8023061C(int, int);
     extern unsigned char fn_8022F9E4(s32, s32, s32, s32);
 
@@ -1695,7 +1695,7 @@ extern "C" void fn_80333148(char* actor) {
         *(s32*)(enemy + 0x230) = 3;
         break;
     case 1:
-        fn_801EEC98(enemy, *(void**)(enemy + 0x198), &heading, 0, 0, &targetPlayer, 0, *(s32*)(enemy + 0x28c));
+        Actor_FindNearestPlayer(enemy, *(void**)(enemy + 0x198), &heading, 0, 0, &targetPlayer, 0, *(s32*)(enemy + 0x28c));
         *(s32*)(enemy + 0x240) = 10;
         if (targetPlayer == -1) {
             char* bounds = fn_802D6A9C();

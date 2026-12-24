@@ -81,7 +81,7 @@ extern "C" s32 fn_8023DE58(s32 x);
 extern "C" u8 IsPlayerLinked(s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 a);
 extern "C" void Actor_PlaySound(void* a, s32 code, s32 z);
-extern "C" void fn_801EEC98(void* a, u32 b, u32 c, u32 d, u32 e, void* f, u32 g, u32 h);
+extern "C" void Actor_FindNearestPlayer(void* a, u32 b, u32 c, u32 d, u32 e, void* f, u32 g, u32 h);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" s32 Actor_CreateByID(u32 mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" u8* lbl_8053AAF8;
@@ -141,87 +141,84 @@ struct FobeGroup : public Actor {
 	Fobe* getChild(s32 i) { return (Fobe*)ActorPool_GetByHandle(GetActorPool(), mChildren[i]); }
 };
 
-extern "C" void fn_80349B18(u8* self) {
-	u8* this_ = self;
-	u8* h;
-
-	if (*(s32*)(this_ + 0x230) != 0 && *(s32*)(this_ + 0x230) != 4) {
-		*(s16*)(this_ + 0x280) += 0x222;
-		if (*(s32*)(this_ + 0x238) >= 0 && fn_8023DE58(*(s32*)(this_ + 0x238)) >= 8) {
-			this_[0x282] = 1;
+extern "C" void fn_80349B18(FobeGroup* self) {
+	if (self->mState != 0 && self->mState != 4) {
+		self->mAngle += 0x222;
+		if (self->mTarget >= 0 && fn_8023DE58(self->mTarget) >= 8) {
+			self->mIsLeaving = 1;
 		}
-		if (*(s32*)(this_ + 0x238) < 0) {
-			this_[0x282] = 1;
+		if (self->mTarget < 0) {
+			self->mIsLeaving = 1;
 		}
-		if (this_[0x282] == 0) {
-			for (s32 i = 0; i < 0xe; i++) {
-				h = fobeChild(this_, i);
-				if (h != 0) {
-					if (*(s32*)(this_ + 0x238) >= 0 && IsPlayerLinked(*(s32*)(this_ + 0x238)) == 1) {
-						*(s32*)(this_ + 0x238) = GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x238));
+		if (self->mIsLeaving == 0) {
+			for (s32 i = 0; i < 14; i++) {
+				Fobe* child = self->getChild(i);
+				if (child != 0) {
+					if (self->mTarget >= 0 && IsPlayerLinked(self->mTarget) == 1) {
+						self->mTarget = GetPlayerLinkTargetIndex(self->mTarget);
 					}
-					*(s32*)(h + 0x244) = *(s32*)(this_ + 0x238);
-					if (*(s32*)(h + 0x230) != 4) {
-						*(s16*)(h + 0x260) = *(s16*)(this_ + 0x280);
+					child->mTarget = self->mTarget;
+					if (child->mState != 4) {
+						child->mAngle = self->mAngle;
 					}
 				}
 			}
-			s32 zeros = 0;
-			*(s32*)(this_ + 0x23c) = *(s32*)(this_ + 0x238);
-			for (s32 i = 0; i < 0xe; i++) {
-				h = fobeChild(this_, i);
-				if (h == 0) {
-					if (++zeros >= 5) {
-						this_[0x282] = 1;
+			s32 missing = 0;
+			self->mLastTarget = self->mTarget;
+			for (s32 i = 0; i < 14; i++) {
+				Fobe* child = self->getChild(i);
+				if (child == 0) {
+					if (++missing >= 5) {
+						self->mIsLeaving = 1;
 						break;
 					}
-				} else if (*(s32*)(h + 0x230) == 4) {
-					this_[0x282] = 1;
+				} else if (child->mState == 4) {
+					self->mIsLeaving = 1;
 					break;
 				}
 			}
 		}
 	}
-	if (this_[0x282] == 1) {
+	if (self->mIsLeaving == 1) {
 		u8 allStopped = 1;
-		for (s32 i = 0; i < 0xe; i++) {
-			h = fobeChild(this_, i);
-			if (h != 0) {
-				JGeometry::TVec3f v(*(JGeometry::TVec3f*)(h + 0x3c));
+		for (s32 i = 0; i < 14; i++) {
+			Fobe* child = self->getChild(i);
+			if (child != 0) {
+				JGeometry::TVec3f v(*(JGeometry::TVec3f*)&child->mVel);
 				v *= lbl_805424E0;
-				*(s32*)(h + 0x230) = 4;
-				*(JGeometry::TVec3f*)(h + 0x3c) = v;
-				if (h[0x264] == 0) {
+				child->mState = 4;
+				*(JGeometry::TVec3f*)&child->mVel = v;
+				if (child->field_264 == 0) {
 					allStopped = 0;
 				}
 			}
 		}
-		*(s32*)(this_ + 0x230) = 4;
+		self->mState = 4;
 		if (allStopped == 1) {
-			for (s32 i = 0; i < 0xe; i++) {
-				h = fobeChild(this_, i);
-				if (h != 0) {
-					h[0x265] = 1;
+			for (s32 i = 0; i < 14; i++) {
+				Fobe* child = self->getChild(i);
+				if (child != 0) {
+					child->field_265 = 1;
 				}
 			}
 		}
 	}
-	if (*(s32*)(this_ + 0x230) != 0) {
-		Actor_PlaySound(this_, 0x4007e, 0);
+	if (self->mState != 0) {
+		Actor_PlaySound(self, 0x4007e, 0);
 	}
-	switch (*(s32*)(this_ + 0x230)) {
+	switch (self->mState) {
 	case 0: {
 		u8 found = 0;
-		if (*(s32*)(this_ + 0x278) == 2) {
-			if ((u8)((Actor*)this_)->v11() == 1) {
+		if (self->mTrigger == 2) {
+			if ((u8)self->v11() == 1) {
 				found = 1;
-				*(s32*)(this_ + 0x230) = 1;
+				self->mState = 1;
 			}
 		} else {
 			for (s32 i = 0; i < 4; i++) {
-				if (*(s32*)(this_ + 0x278) != 1 || fn_8023A51C(i)) {
-					f32 dx = ((f32*)GetPlayerPosition(i))[0] - *(f32*)(this_ + 0xc);
-					f32 dy = ((f32*)GetPlayerPosition(i))[1] - *(f32*)(this_ + 0x10);
+				if (self->mTrigger != 1 || fn_8023A51C(i)) {
+					f32 dx = ((f32*)GetPlayerPosition(i))[0] - self->mPos.x;
+					f32 dy = ((f32*)GetPlayerPosition(i))[1] - self->mPos.y;
 					if (dx * dx + dy * dy < lbl_805424E4) {
 						found = 1;
 						break;
@@ -230,18 +227,18 @@ extern "C" void fn_80349B18(u8* self) {
 			}
 		}
 		if (found == 1) {
-			fn_801EEC98(this_, *(u32*)(this_ + 0x198), 0, 0, 0, this_ + 0x238, 0, 0);
-			if (*(s32*)(this_ + 0x238) >= 0) {
-				*(s32*)(this_ + 0x230) = 1;
+			Actor_FindNearestPlayer(self, self->field_198, 0, 0, 0, &self->mTarget, 0, 0);
+			if (self->mTarget >= 0) {
+				self->mState = 1;
 			}
 		}
-		if (*(s32*)(this_ + 0x230) == 1) {
-			for (s32 i = 0; i < 0xe; i++) {
-				*(u32*)(this_ + i * 4 + 0x240) = Actor_CreateByID(GetActorPool(), 0x464F4245, *(u32*)(this_ + 4), (f32*)(this_ + 0xc), 0, -1, -1);
-				h = fobeChild(this_, i);
-				if (h != 0) {
-					*(u32*)(h + 0x250) = *(u32*)(this_ + 0x198);
-					*(s32*)(h + 0x254) = i;
+		if (self->mState == 1) {
+			for (s32 i = 0; i < 14; i++) {
+				self->mChildren[i] = Actor_CreateByID(GetActorPool(), 'FOBE', self->mRoom, &self->mPos.x, 0, -1, -1);
+				Fobe* child = self->getChild(i);
+				if (child != 0) {
+					child->field_250 = self->field_198;
+					child->mIndex = i;
 				}
 			}
 		}
@@ -250,113 +247,113 @@ extern "C" void fn_80349B18(u8* self) {
 	case 1: {
 		u8 noneWaiting = 1;
 		u8 allReady = 1;
-		for (s32 i = 0; i < 0xe; i++) {
-			h = fobeChild(this_, i);
-			if (h != 0) {
-				if (noneWaiting == 1 && *(s32*)(h + 0x230) == 1) {
+		for (s32 i = 0; i < 14; i++) {
+			Fobe* child = self->getChild(i);
+			if (child != 0) {
+				if (noneWaiting == 1 && child->mState == 1) {
 					noneWaiting = 0;
 				}
-				if (*(s32*)(h + 0x230) != 2) {
+				if (child->mState != 2) {
 					allReady = 0;
 					break;
 				}
 			}
 		}
 		if (allReady == 1) {
-			*(s32*)(this_ + 0x234) = (s32)(lbl_805424E8 * fobeRandom(lbl_8053AAF8, 0x19660d)) + 0xb4;
-			*(s32*)(this_ + 0x230) = 2;
+			self->mTimer = (s32)(lbl_805424E8 * fobeRandom(lbl_8053AAF8, 0x19660d)) + 180;
+			self->mState = 2;
 		} else if (noneWaiting == 1) {
-			fn_801EEC98(this_, *(u32*)(this_ + 0x198), 0, 0, 0, this_ + 0x238, 0, 0);
-			for (s32 i = 0; i < 0xe; i++) {
-				h = fobeChild(this_, i);
-				if (h != 0) {
-					*(s32*)(h + 0x244) = *(s32*)(this_ + 0x238);
+			Actor_FindNearestPlayer(self, self->field_198, 0, 0, 0, &self->mTarget, 0, 0);
+			for (s32 i = 0; i < 14; i++) {
+				Fobe* child = self->getChild(i);
+				if (child != 0) {
+					child->mTarget = self->mTarget;
 				}
 			}
 		}
 		break;
 	}
 	case 2:
-		if (*(s32*)(this_ + 0x234) <= 0) {
-			f32 t = lbl_805424F0;
-			for (s32 i = 0; i < 0xe; i++) {
-				h = fobeChild(this_, i);
-				if (h != 0) {
-					*(f32*)(h + 0x25c) = t;
-					*(s32*)(h + 0x230) = 3;
+		if (self->mTimer <= 0) {
+			f32 speed = lbl_805424F0;
+			for (s32 i = 0; i < 14; i++) {
+				Fobe* child = self->getChild(i);
+				if (child != 0) {
+					child->field_25C = speed;
+					child->mState = 3;
 				}
 			}
-			*(s32*)(this_ + 0x230) = 3;
+			self->mState = 3;
 		}
 		break;
 	case 3: {
 		u8 found = 0;
-		for (s32 i = 0; i < 0xe; i++) {
-			h = fobeChild(this_, i);
-			if (h != 0 && *(s32*)(h + 0x230) == 2) {
+		for (s32 i = 0; i < 14; i++) {
+			Fobe* child = self->getChild(i);
+			if (child != 0 && child->mState == 2) {
 				found = 1;
-				*(s32*)(this_ + 0x234) = (s32)(lbl_805424E8 * fobeRandom(lbl_8053AAF8, 0x19660d)) + 0xb4;
+				self->mTimer = (s32)(lbl_805424E8 * fobeRandom(lbl_8053AAF8, 0x19660d)) + 180;
 				break;
 			}
 		}
 		if (found == 1) {
-			for (s32 i = 0; i < 0xe; i++) {
-				h = fobeChild(this_, i);
-				if (h != 0) {
-					*(s32*)(h + 0x230) = 2;
+			for (s32 i = 0; i < 14; i++) {
+				Fobe* child = self->getChild(i);
+				if (child != 0) {
+					child->mState = 2;
 				}
 			}
-			*(s32*)(this_ + 0x230) = 1;
+			self->mState = 1;
 		}
 		break;
 	}
 	case 4: {
 		u8 noneAlive = 1;
 		u8 allDone = 1;
-		for (s32 i = 0; i < 0xe; i++) {
-			h = fobeChild(this_, i);
-			if (h != 0) {
+		for (s32 i = 0; i < 14; i++) {
+			Fobe* child = self->getChild(i);
+			if (child != 0) {
 				noneAlive = 0;
-				if (h[0x262] == 0) {
-					if (*(s32*)(h + 0x230) != 4) {
-						*(s32*)(h + 0x230) = 4;
+				if (child->field_262 == 0) {
+					if (child->mState != 4) {
+						child->mState = 4;
 					}
 					allDone = 0;
 				}
 			}
 		}
-		if (noneAlive == 1 && *(s32*)(this_ + 0x27c) >= 0) {
+		if (noneAlive == 1 && self->field_27C >= 0) {
 			JGeometry::TVec3f pos;
 			pos.x = pos.y = pos.z = lbl_805424F4;
-			fn_80349914(this_, &pos.x);
-			s32 rnd = (s32)(lbl_805424F8 * fobeRandom(lbl_8053AAF8, 0x19660d));
-			s16 ang = rnd;
+			fn_80349914((u8*)self, &pos.x);
+			s16 startAngle = (s32)(lbl_805424F8 * fobeRandom(lbl_8053AAF8, 0x19660d));
 			for (s32 i = 0; i < 14; i++) {
-				h = (u8*)ActorPool_GetByHandle(GetActorPool(), fobeSpawnRupee(this_, &pos.x, i));
-				if (h != 0) {
-					s16 a = ang + (i * 0x10000) / 14;
+				u32 id = fobeSpawnRupee((u8*)self, &pos.x, i);
+				Actor* rupee = ActorPool_GetByHandle(GetActorPool(), id);
+				if (rupee != 0) {
+					s16 angle = startAngle + (i * 0x10000) / 14;
 					JGeometry::TVec3f vel;
-					vel.set(lbl_805424FC * JMath::sincosTable_.mTable[(u16)a >> 5].first,
-					        lbl_805424FC * JMath::sincosTable_.mTable[(u16)a >> 5].second, lbl_80542500);
-					*(JGeometry::TVec3f*)(h + 0x3c) = vel;
+					vel.set(lbl_805424FC * JMath::sincosTable_.mTable[(u16)angle >> 5].first,
+					        lbl_805424FC * JMath::sincosTable_.mTable[(u16)angle >> 5].second, lbl_80542500);
+					*(JGeometry::TVec3f*)&rupee->mVel = vel;
 				}
 			}
 		}
 		if (allDone == 1) {
-			for (s32 i = 0; i < 0xe; i++) {
-				h = fobeChild(this_, i);
-				if (h != 0) {
-					((Actor*)h)->detach();
+			for (s32 i = 0; i < 14; i++) {
+				Fobe* child = self->getChild(i);
+				if (child != 0) {
+					child->detach();
 				}
 			}
-			((Actor*)this_)->detach();
+			self->detach();
 			return;
 		}
 		break;
 	}
 	}
-	if (*(s32*)(this_ + 0x234) > 0) {
-		(*(s32*)(this_ + 0x234))--;
+	if (self->mTimer > 0) {
+		self->mTimer--;
 	}
 }
 

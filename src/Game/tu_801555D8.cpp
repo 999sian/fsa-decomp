@@ -219,7 +219,7 @@ extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2618(void*, s32, s32);
-extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" u8 fn_8023F264(s32);
@@ -384,7 +384,7 @@ extern "C" void fn_80155B44(char* actor) {
         }
     }
     if (*(s32*)(self + 0x230) != 0xc && *(s32*)(self + 0x230) != 0xd) {
-        fn_801EEC98(self, *(s32*)(self + 0x198), &angle, &dir, &dist, (s32*)(self + 0x268), 0, 0);
+        Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), &angle, &dir, &dist, (s32*)(self + 0x268), 0, 0);
         if (dir == -1) {
             if (*(s32*)(self + 0x230) == 3 || *(s32*)(self + 0x230) == 4) {
                 *(s32*)(self + 0x230) = 0;

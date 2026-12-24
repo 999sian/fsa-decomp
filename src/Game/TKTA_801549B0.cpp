@@ -138,7 +138,7 @@ struct TktaRandom {
 };
 struct TktaGame { u8 pad[0xb4]; TktaRandom rnd; };
 extern TktaGame* lbl_8053AAF8;
-extern "C" void fn_801EEC98(void* this_, u32 a, u16* ang, s32* out, s32 b, s32 c, s32 d, s32 e);
+extern "C" void Actor_FindNearestPlayer(void* this_, u32 a, u16* ang, s32* out, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053D33C;
 extern const f32 lbl_8053D348;
 extern const f32 lbl_8053D34C;
@@ -206,7 +206,7 @@ extern "C" void fn_80154C30(void* actor) {
             }
             f32 steeringRoll = lbl_8053AAF8->rnd.get();
             if (steeringRoll < lbl_8053D344) {
-                fn_801EEC98(actor, *(u32*)(hopper + 0x198), &heading, &playerQuadrant, 0, 0, 0, 0);
+                Actor_FindNearestPlayer(actor, *(u32*)(hopper + 0x198), &heading, &playerQuadrant, 0, 0, 0, 0);
             } else {
                 TktaGame* game = lbl_8053AAF8;
                 heading = (s32)(lbl_8053D348 * game->rnd.get());
@@ -309,7 +309,7 @@ extern "C" void fn_8015512C(char* this_) {
         u16 ang;
         s32 hit;
         ang = (s32)(lbl_8053D348 * lbl_8053AAF8->rnd.get());
-        fn_801EEC98(this_, *(u32*)(this_ + 0x198), &ang, &hit, 0, 0, 0, 0);
+        Actor_FindNearestPlayer(this_, *(u32*)(this_ + 0x198), &ang, &hit, 0, 0, 0, 0);
         if (hit >= 0) {
             ang += 0x8000;
         }

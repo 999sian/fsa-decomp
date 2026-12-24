@@ -19,7 +19,7 @@ extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" void fn_801F2618(void* this_, s32, s32);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" void fn_801F71A4(f32* v, f32 target, f32 a, f32 b);
-extern "C" void fn_801EEC98(void* this_, void*, u16*, s32, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void* this_, void*, u16*, s32, f32*, s32*, s32, s32);
 extern "C" void fn_801F2B7C(void* this_, s32, s32, s32);
 extern "C" void fn_801F714C(u16* a, u16 target, s32 b, s32 step);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
@@ -163,7 +163,7 @@ extern "C" void fn_8018299C(RDVR* this_) {
     fn_801F71A4(&this_->mVel.y, this_->mTargetVelY, 0.3f, 1.0f);
     this_->mPos.add(this_->mVel);
     fn_80212AF0(fn_80212AC0(), &this_->mPos);
-    fn_801EEC98(this_, this_->mRoomHandle, &angle, 0, &f, &hit, 0, 0);
+    Actor_FindNearestPlayer(this_, this_->mRoomHandle, &angle, 0, &f, &hit, 0, 0);
     if (this_->mIsSurfaced != 0) {
         fn_801F2B7C(this_, -100, -1, 1);
     }

@@ -275,7 +275,7 @@ static inline bool wnwnPlayerInRoom(int i, s32 room) {
     return room == fn_8023DE58(i);
 }
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
-extern "C" void fn_801EEC98(void* this_, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
+extern "C" void Actor_FindNearestPlayer(void* this_, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" void* GetActorPool(void);
@@ -444,7 +444,7 @@ const f32 rand = wnwnRandom();
                 if (fn_8023F264(i) && wnwnPlayerInRoom(i, WN_S32(4))) {
                     diff.sub(*GetPlayerPosition(i), WN_VEC(0xc));
                     if (diff.squared() < lbl_8053DF90) {
-                        fn_801EEC98(this_, WN_S32(0x198), (u16*)(this_ + 0x272), 0, 0, 0, i, 2);
+                        Actor_FindNearestPlayer(this_, WN_S32(0x198), (u16*)(this_ + 0x272), 0, 0, 0, i, 2);
                         WN_S32(0x230) = 2;
                         break;
                     }
@@ -589,7 +589,7 @@ const f32 rand = wnwnRandom();
         }
         WN_S32(0x25c)++;
         WN_S32(0x25c) &= 0x1f;
-        fn_801EEC98(this_, WN_S32(0x198), (u16*)(this_ + 0x272), &dir, &dist, 0, WN_S32(0x260), 2);
+        Actor_FindNearestPlayer(this_, WN_S32(0x198), (u16*)(this_ + 0x272), &dir, &dist, 0, WN_S32(0x260), 2);
         if (dist > lbl_8053DF80) {
             WN_F32(0x288) = JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
             WN_F32(0x28c) = JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
@@ -613,7 +613,7 @@ const f32 rand = wnwnRandom();
         if (WN_S32(0x238) == 0) {
             dir = -1;
             if (WN_S32(0x258) == 0) {
-                fn_801EEC98(this_, WN_S32(0x198), (u16*)(this_ + 0x272), &dir, &dist, 0, WN_S32(0x254), 2);
+                Actor_FindNearestPlayer(this_, WN_S32(0x198), (u16*)(this_ + 0x272), &dir, &dist, 0, WN_S32(0x254), 2);
             } else {
                 char* a = ActorPool_GetByHandle(GetActorPool(), WN_S32(0x254));
                 if (a != 0 && *(s32*)(a + 0x108) > 0) {
@@ -672,7 +672,7 @@ const f32 rand = wnwnRandom();
             if (WN_F32(0x14) <= 0.0f) {
                 WN_F32(0x14) = 0.0f;
             }
-            fn_801EEC98(this_, WN_S32(0x198), 0, &dir, 0, 0, WN_S32(0x260), 2);
+            Actor_FindNearestPlayer(this_, WN_S32(0x198), 0, &dir, 0, 0, WN_S32(0x260), 2);
             if (dir >= 0) {
                 WN_S32(0x98) = dir;
             }

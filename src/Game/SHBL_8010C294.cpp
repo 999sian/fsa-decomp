@@ -74,7 +74,7 @@ extern f32 lbl_8053C494;
 extern f32 lbl_8053C4A8;
 extern f32 lbl_8053C4DC;
 extern s32 lbl_80464328[];
-extern "C" void fn_801EEC98(void* this_, void* p, u16* a, s32* b, f32* c, s32* d, s32 e, s32 f);
+extern "C" void Actor_FindNearestPlayer(void* this_, void* p, u16* a, s32* b, f32* c, s32* d, s32 e, s32 f);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
@@ -105,7 +105,7 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
         targetQuadrant = 0;
         targetPlayer = 0;
         targetDistance = 0.0f;
-        fn_801EEC98(actor, *(void**)(actor + 0x198), &targetAngle, &targetQuadrant, &targetDistance, &targetPlayer, *(s32*)(actor + 0x23c), 2);
+        Actor_FindNearestPlayer(actor, *(void**)(actor + 0x198), &targetAngle, &targetQuadrant, &targetDistance, &targetPlayer, *(s32*)(actor + 0x23c), 2);
         *(u16*)(actor + 0x230) = targetAngle;
         break;
     }
@@ -337,7 +337,7 @@ extern "C" void fn_8010CA44(u8* p) {
         s32 b;
         s32 player;
         f32 distance;
-        fn_801EEC98(p,P(p,0x198),&angle,&b,&distance,&player,0,0);
+        Actor_FindNearestPlayer(p,P(p,0x198),&angle,&b,&distance,&player,0,0);
         if(player>=0 && distance<lbl_8053C4C4) {I(p,0x23c)=player;fn_8010C294(p,1);}
         break;
     }
@@ -354,7 +354,7 @@ extern "C" void fn_8010CA44(u8* p) {
             s32 player;
             s32 b;
             angle=0;b=0;player=0;distance=0.0f;
-            fn_801EEC98(p,P(p,0x198),&angle,&b,&distance,&player,target,2);
+            Actor_FindNearestPlayer(p,P(p,0x198),&angle,&b,&distance,&player,target,2);
             const f32* cosine=&JMath::sincosTable_.mTable[0].second;
             s16 diff=S(p,0x230)-angle;
             s16 step;

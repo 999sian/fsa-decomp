@@ -379,7 +379,7 @@ extern char* lbl_8053AAF8;
 extern void* lbl_8053AD30;
 extern u8 lbl_80529DEC[];
 void* Pad_IsTriggered(void*, s32, s32);
-void fn_801EEC98(void*, s32, void*, void*, void*, void*, s32, s32);
+void Actor_FindNearestPlayer(void*, s32, void*, void*, void*, void*, s32, s32);
 void fn_8022FEB8(void*, s32, s32, s32, s32);
 s32 Talk_GetRequestingPlayer(s32);
 u8 fn_802300EC(s32);
@@ -461,7 +461,7 @@ extern "C" void fn_801B56A0(char* p) {
             *(s32*)(p + 0x230) = 7;
         }
     }
-    fn_801EEC98(p, *(s32*)(p + 0x198), 0, &collisionFlags, &collisionFloat, &extra, 0, 0);
+    Actor_FindNearestPlayer(p, *(s32*)(p + 0x198), 0, &collisionFlags, &collisionFloat, &extra, 0, 0);
     switch (*(s32*)(p + 0x230)) {
     case 0:
         *(s32*)(p + 0x294) = SpawnParticleEffect(*(s32*)(p + 4), (TlwpVec*)(p + 0xc), 0x48b, 0, 0, 0, 0, 1, lbl_8053EA10);

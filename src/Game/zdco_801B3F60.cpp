@@ -73,7 +73,7 @@ extern "C" u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" u8 fn_80384C58(s32, s32);
 extern "C" u8 fn_80388CAC(s32, s32);
-extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 fn_8023DE58(s32);
@@ -161,7 +161,7 @@ extern "C" void fn_801B3FC4(u8* p) {
         break;
     case 4:
         if (*(s32*)(p + 0x25c) == 0) break;
-        fn_801EEC98(p, *(s32*)(p + 0x198), 0, &quad, &dist, 0, 0, 0);
+        Actor_FindNearestPlayer(p, *(s32*)(p + 0x198), 0, &quad, &dist, 0, 0, 0);
         if (*(s32*)(p + 0x250) == 3) {
             if (quad < 0) break;
             if (!(dist > lbl_8053E9C8)) goto activate;

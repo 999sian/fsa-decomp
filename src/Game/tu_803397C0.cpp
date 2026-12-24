@@ -391,7 +391,7 @@ extern "C" void fn_8029D8F0(void*,f32*,s32,s32,s32);
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" u8* ActorPool_GetByHandle(void*,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
-extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
+extern "C" void Actor_FindNearestPlayer(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
 extern "C" void* fn_802D6A9C(void);
@@ -492,7 +492,7 @@ case 1:
 if(*(s32*)(self + 0x238)>=90){
 Actor_PlaySound(self, 0x30040, 0);
 *(s32*)(self + 0x230)=2;*(s16*)(self + 0x25a)+=*(s16*)(self + 0x25c);*(s32*)(self + 0x238)=0;
-fn_801EEC98(self, *(s32*)(self + 0x198), &angle, 0, 0, &player, 0, 0);
+Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), &angle, 0, 0, &player, 0, 0);
 if(JMACosShort(angle)>lbl_805420E8) *(s32*)(self + 0x264)+=10;
 }else if(*(s32*)(self + 0x238)>=30){
 *(s16*)(self + 0x25a)+=*(s16*)(self + 0x25c);*(f32*)(self + 0x44)=lbl_805420E8;
@@ -504,9 +504,9 @@ case 2:
 *(s16*)(self + 0x25a)+=*(s16*)(self + 0x25c);
 switch(*(s32*)(self + 0x24c)){
 case 0:case 1:case 4:case 5:case 6:case 7:case 8:case 9:
-if(*(s32*)(self + 0x238)<=2){*(f32*)(self + 0x10) -= *(f32*)(self + 0x14); fn_801EEC98(self, *(s32*)(self + 0x198), &angle, 0, 0, &player, 0, 0); *(f32*)(self + 0x10) += *(f32*)(self + 0x14); *(f32*)(self + 0x27c)=lbl_80542120*JMASinShort(angle); *(f32*)(self + 0x280)=lbl_80542120*JMACosShort(angle);}break;
+if(*(s32*)(self + 0x238)<=2){*(f32*)(self + 0x10) -= *(f32*)(self + 0x14); Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), &angle, 0, 0, &player, 0, 0); *(f32*)(self + 0x10) += *(f32*)(self + 0x14); *(f32*)(self + 0x27c)=lbl_80542120*JMASinShort(angle); *(f32*)(self + 0x280)=lbl_80542120*JMACosShort(angle);}break;
 case 2:case 3:
-if(*(s32*)(self + 0x238)%20==1 && *(s32*)(self + 0x238)<=61){*(f32*)(self + 0x10) -= *(f32*)(self + 0x14); fn_801EEC98(self, *(s32*)(self + 0x198), &angle, 0, 0, &player, 0, 0); *(f32*)(self + 0x10) += *(f32*)(self + 0x14); *(f32*)(self + 0x27c)=lbl_80542124*JMASinShort(angle); *(f32*)(self + 0x280)=lbl_80542124*JMACosShort(angle);}break;
+if(*(s32*)(self + 0x238)%20==1 && *(s32*)(self + 0x238)<=61){*(f32*)(self + 0x10) -= *(f32*)(self + 0x14); Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), &angle, 0, 0, &player, 0, 0); *(f32*)(self + 0x10) += *(f32*)(self + 0x14); *(f32*)(self + 0x27c)=lbl_80542124*JMASinShort(angle); *(f32*)(self + 0x280)=lbl_80542124*JMACosShort(angle);}break;
 }break;
 case 3: if (((Actor*)self)->v13() > 0) ((Actor*)self)->v10(255,1);
 switch(*(s32*)(self + 0x24c)){

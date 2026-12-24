@@ -253,7 +253,7 @@ extern "C" void fn_801F2B7C(void* a, s32 hit, s32 b, s32 c);
 extern "C" void Actor_PlaySound(void* a, s32 flags, s32 b);
 extern "C" s32 SpawnParticleEffect(s32 room, void* v, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
-extern "C" void fn_801EEC98(void* a, void* h, u16* out, s32 x6, s32 x7, s32 x8, s32 x9, s32 x10);
+extern "C" void Actor_FindNearestPlayer(void* a, void* h, u16* out, s32 x6, s32 x7, s32 x8, s32 x9, s32 x10);
 extern s32 lbl_80539FE0[2];
 extern s32 lbl_80539FD8[2];
 extern const f32 lbl_8053E1E4;
@@ -382,7 +382,7 @@ extern "C" void fn_8018F2DC(void* this_) {
             *seed = *seed * 0x19660du + 0x3c6ef35fu;
             u32 bits = (*seed >> 9) | 0x3f800000u;
             *(s32*)(p + 0x23c) = (s32)(lbl_8053E1E8 * (*(f32*)&bits - lbl_8053E1E0)) + 0x1e;
-            fn_801EEC98(p, *(void**)(p + 0x198), &v, 0, 0, 0, 0, 0);
+            Actor_FindNearestPlayer(p, *(void**)(p + 0x198), &v, 0, 0, 0, 0, 0);
             *(s32*)(p + 0x25c) = dgt2AngleSlot(v);
         }
 

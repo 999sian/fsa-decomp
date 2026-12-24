@@ -8,7 +8,7 @@ extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
 extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u32 fn_801F305C(void* a);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
-extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
+extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
@@ -215,7 +215,7 @@ extern "C" void fn_801757D4(char* this_) {
         fn_801F2B7C(this_, -100, -1, 1);
     }
         hit = fn_801F2618(this_, probe, 0);
-        fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &quad, &dist, &idxOut, 0, 0);
+        Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &quad, &dist, &idxOut, 0, 0);
         if ((*(u32*)(this_ + 0x90) == 1 || *(u32*)(this_ + 0x90) == 2) && *(s32*)(this_ + 0x230) == 1 && dist < 50.0f) {
             for (i = 0; i < 4; i++) {
                 if ((u8)fn_8023F264(i) != 0 && (roomForPlayer=*(s32*)(this_+4), roomForPlayer == fn_8023DE58(i)) && fn_80230188(i) == 0 && fn_8023DE58(i) != 8 && fn_8022C3AC(i) != 0) {

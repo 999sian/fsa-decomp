@@ -165,7 +165,7 @@ extern "C" u8 fn_801F2618(u8* this_, s32 a, s32 b);
 extern "C" void fn_801F2B7C(u8* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F3D94(void*,u8);
 extern "C" u8 fn_801F305C(void*);
-extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
+extern "C" void Actor_FindNearestPlayer(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_Spawn(void*,u32,s32,void*,u32);
@@ -253,11 +253,11 @@ if((*(s32*)(p+0x248))>0) (*(s32*)(p+0x248))--;
             if((*(s32*)(p+0x234))==0) (*(s32*)(p+0x234))=(s32)(lbl_8053CE54*lbl_8053AAF8->rnd.get_ufloat_1())+50;
         }
         if((*(u32*)(p+0x90))==0 || (*(u32*)(p+0x90))==3) {
-            fn_801EEC98(p,(*(s32*)(p+0x198)),0,&quad,0,0,0,0);
+            Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),0,&quad,0,0,0,0);
             if(quad==(*(s32*)(p+0x98))) (*(s32*)(p+0x238))=0;
         }
         if((*(u32*)(p+0x90))==2) {
-            fn_801EEC98(p,(*(s32*)(p+0x198)),&angle,&quad,&distance,0,0,0);
+            Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),&angle,&quad,&distance,0,0,0);
             if(quad!=-1) {
                 (*(s32*)(p+0x98))=quad;
                 if(distance<lbl_8053CE58) {

@@ -274,7 +274,7 @@ extern "C" void fn_80345744(Actor* this_) {
     }
 }
 
-extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_80233E40(s32);
 extern "C" u8 fn_8022B7C4(s32);
 extern "C" s32 fn_8022CAF8(s32);
@@ -318,7 +318,7 @@ extern "C" s32 fn_80346330(u8* actor) {
     *(u16*)(actor + 0x268) = 0;
     *(s32*)(actor + 0x26c) = -1;
     *(s32*)(actor + 0x270) = -1;
-    fn_801EEC98(actor, *(s32*)(actor + 0x198), (u16*)(actor + 0x268), (s32*)(actor + 0x26c), (f32*)(actor + 0x264), (s32*)(actor + 0x270), 0, 0);
+    Actor_FindNearestPlayer(actor, *(s32*)(actor + 0x198), (u16*)(actor + 0x268), (s32*)(actor + 0x26c), (f32*)(actor + 0x264), (s32*)(actor + 0x270), 0, 0);
 
     if (*(s32*)(actor + 0x26c) >= 0 && *(f32*)(actor + 0x264) < lbl_805423FC) {
         if (*(s32*)(actor + 0x270) >= 0) {

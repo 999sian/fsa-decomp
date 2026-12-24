@@ -205,7 +205,7 @@ extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_801F71A4(f32*,f32,f32,f32);
 extern "C" s32 fn_801F3D94(void*,s32);
 extern "C" u8 fn_801F305C(void*);
-extern "C" void fn_801EEC98(void*,s32,s16*,s32*,f32*,s32*,s32,s32);
+extern "C" void Actor_FindNearestPlayer(void*,s32,s16*,s32*,f32*,s32*,s32,s32);
 extern void* gSoundMgr;
 extern const s32 lbl_804AB630[];
 extern const f32 lbl_80541D1C;
@@ -345,7 +345,7 @@ extern "C" void fn_80329640(u8* this_) {
      ((GnldVBase*)p)->v10(0xff,1);
    }
    probe=(*(JGeometry::TVec3<f32>*)(p+0xc));(*(f32*)(p+0xc))+=lbl_80541D14;(*(f32*)(p+0x10))+=lbl_80541D14;
-   fn_801EEC98(p,(*(s32*)(p+0x198)),(s16*)&angle,0,0,0,0,0);
+   Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),(s16*)&angle,0,0,0,0,0);
    (*(JGeometry::TVec3<f32>*)(p+0xc))=probe;
    fn_8032A4FC((*(s32*)(p+0x198)),(u16)(angle+0x8000),1);
    break;

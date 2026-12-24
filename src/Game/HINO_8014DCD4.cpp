@@ -121,7 +121,7 @@ extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
 extern "C" int fn_8022F784(int index, int a0, const JGeometry::TVec3<f32>& a1);
 extern "C" s32 fn_801F3D94(void* a, u8 b);
-extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, void* c);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
@@ -304,7 +304,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         return;
     }
 
-    fn_801EEC98(self, self->mField198, 0, &dir, &dist, &self->mTargetId, 0, 0);
+    Actor_FindNearestPlayer(self, self->mField198, 0, &dir, &dist, &self->mTargetId, 0, 0);
     id = self->mHitActorId;
     touched = 0;
     vel.x = self->mVel.x;
@@ -488,7 +488,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         self->mMove.x = lbl_8053D1D4;
         self->mVel.x = lbl_8053D1D4;
         self->mVel.y = lbl_8053D1D4;
-        fn_801EEC98(self, self->mField198, &self->mAngle, &dir, &dist, 0, self->mTargetId, 2);
+        Actor_FindNearestPlayer(self, self->mField198, &self->mAngle, &dir, &dist, 0, self->mTargetId, 2);
         if (dir == -1) {
             blocked = 1;
         } else {
@@ -540,7 +540,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         self->mMove.x = lbl_8053D1D4;
         self->mVel.x = lbl_8053D1D4;
         self->mVel.y = lbl_8053D1D4;
-        fn_801EEC98(self, self->mField198, &self->mAngle, &dir, &dist, &self->mTargetId, 0, 0);
+        Actor_FindNearestPlayer(self, self->mField198, &self->mAngle, &dir, &dist, &self->mTargetId, 0, 0);
         self->mState = 7;
     case 7:
         if (self->mTimer0 == 0) {

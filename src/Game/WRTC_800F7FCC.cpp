@@ -27,7 +27,7 @@ extern const f32 lbl_8053BFFC;
 extern f32 lbl_8053C00C;
 extern f32 lbl_8053C074;
 extern f32 lbl_8053C0A8;
-extern "C" s32 fn_801EEC98(void* a, void* h, s16* p5, s32* p6, f32* p7, s32* p8, s32 p9, s32 p10);
+extern "C" s32 Actor_FindNearestPlayer(void* a, void* h, s16* p5, s32* p6, f32* p7, s32* p8, s32 p9, s32 p10);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" void fn_80238548(s32 idx, s32 a, f32* pos, s32 b);
 extern "C" void* fn_802D6A9C(void);
@@ -1267,7 +1267,7 @@ extern "C" void fn_800FB6E0(void* this_, s32 mode) {
     f32 distance = lbl_8053BFAC;
     s32 unused = 0;
     s32 index = 0;
-    fn_801EEC98(this_, *(void**)(p + 0x198), (s16*)&angle, &unused, &distance, &index, 0, 0);
+    Actor_FindNearestPlayer(this_, *(void**)(p + 0x198), (s16*)&angle, &unused, &distance, &index, 0, 0);
     if (index != -1 && distance < lbl_8053C048) {
         *(u16*)(p + 0x262) = angle;
     } else {
@@ -1368,7 +1368,7 @@ extern "C" void fn_800FBA14(char* this_) {
     f = lbl_8053BFAC;
     n2 = 0;
     n1 = 0;
-    fn_801EEC98(this_, *(void**)(p + 0x198), (s16*)&ang, &n2, &f, &n1, 0, 0);
+    Actor_FindNearestPlayer(this_, *(void**)(p + 0x198), (s16*)&ang, &n2, &f, &n1, 0, 0);
     if (vel->z > lbl_8053C008) {
         if (n1 >= 0) {
             pos->x += *(f32*)((u8*)sincosTable___5JMath + ((ang >> 2) & 0x3ff8));
@@ -1738,7 +1738,7 @@ extern "C" void fn_800FCCCC(void* this_) {
     case 0:
         *(s32*)(p + 0x27c) = 3;
         *(f32*)(p + 0x25c) = 0.0f;
-        fn_801EEC98(this_, *(void**)(p + 0x198), &a, &b, &c, &idx, 0, 0);
+        Actor_FindNearestPlayer(this_, *(void**)(p + 0x198), &a, &b, &c, &idx, 0, 0);
         if (idx >= 0) {
             f32* q = GetPlayerPosition(idx);
             if (q[1] - *(f32*)(p + 0x10) < lbl_8053C0A8) {

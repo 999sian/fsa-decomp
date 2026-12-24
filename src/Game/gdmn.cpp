@@ -112,7 +112,7 @@ extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" void fn_801F71A4(f32* v, f32 a, f32 b, f32 c);
-extern "C" void fn_801EEC98(void* this_, void* room, u16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
+extern "C" void Actor_FindNearestPlayer(void* this_, void* room, u16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" void fn_801F714C(void* shortPtr, s32 target, s32 divisor, s32 maxStep);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
@@ -183,7 +183,7 @@ extern "C" void fn_8018359C(GdmnActor* this_) {
     fn_801F71A4(&this_->mVel.y, this_->mTargetVelY, 0.3f, 1.0f);
     this_->mPos.add(this_->mVel);
     fn_80212AF0(fn_80212AC0(), &this_->mPos);
-    fn_801EEC98(this_, this_->mRoomHandle, &ang, 0, &dist, &player, 0, 0);
+    Actor_FindNearestPlayer(this_, this_->mRoomHandle, &ang, 0, &dist, &player, 0, 0);
     if (this_->mIsSurfaced != 0) {
         fn_801F2B7C(this_, -100, -1, 1);
     }

@@ -154,7 +154,7 @@ extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, u32 param);
 extern "C" f32 fn_80154744(void);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" u8 fn_801F2B7C(char* a, s32 b, s32 c, s32 d);
-extern "C" int fn_801EEC98(char* a, void* h, u16* ang, s32* quad, f32* dist, s32* who, int g, int i);
+extern "C" int Actor_FindNearestPlayer(char* a, void* h, u16* ang, s32* quad, f32* dist, s32* who, int g, int i);
 extern "C" void fn_80154590(void* box, f32 a, f32 b, f32 c, f32 d);
 extern "C" void* GetPlayerPosition(s32 player);
 extern "C" void Actor_PlaySound(char* a, u32 b, u32 c);
@@ -352,7 +352,7 @@ extern "C" void fn_80176B88(char* this_) {
         *(s32*)(this_ + 0x230) = 1;
     case 1:
         if (*(s32*)(this_ + 0x23c) == 0x1e) {
-            fn_801EEC98(this_, *(void**)(this_ + 0x198), 0, &quad, 0, &who, 0, 1);
+            Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), 0, &quad, 0, &who, 0, 1);
             wizrSetBox(this_, -2.0f, 2.0f);
             fn_80178F10(&pos.x, (f32*)(this_ + 0xc));
             if (who >= 0) {
@@ -369,7 +369,7 @@ extern "C" void fn_80176B88(char* this_) {
                     *(s32*)(this_ + 0x250) = (s32)(fn_80154744() * lbl_8053DBE4) + *(s32*)(this_ + 0x250) + 1;
                     *(s32*)(this_ + 0x250) &= 3;
                     if (!fn_801F2618(this_, 0, 0)) {
-                        fn_801EEC98(this_, *(void**)(this_ + 0x198), 0, &quad, 0, 0, 0, 1);
+                        Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), 0, &quad, 0, 0, 0, 1);
                         if (quad != -1) {
                             *(s32*)(this_ + 0x98) = quad;
                         }
@@ -410,7 +410,7 @@ extern "C" void fn_80176B88(char* this_) {
                 if (*(u16*)(this_ + 0x94) == 3) {
                     mode = 0;
                 }
-                fn_801EEC98(this_, *(void**)(this_ + 0x198), &ang, &quad, &dist, &who, 0, mode);
+                Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), &ang, &quad, &dist, &who, 0, mode);
                 if (*(u16*)(this_ + 0x94) != 3) {
                     s32 i;
                     for (i = 0; i < 0x14; i++) {
@@ -726,7 +726,7 @@ extern "C" void fn_80176B88(char* this_) {
         if (*(s32*)(this_ + 0x238) != 0) {
             break;
         }
-        fn_801EEC98(this_, *(void**)(this_ + 0x198), &ang, &quad, 0, &who, 0, 1);
+        Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), &ang, &quad, 0, &who, 0, 1);
         if (who >= 0) {
             *(f32*)(this_ + 0x2e8) = lbl_8053DBB8 * JMASSin(ang);
             *(f32*)(this_ + 0x2ec) = lbl_8053DBB8 * JMASCos(ang);
@@ -739,7 +739,7 @@ extern "C" void fn_80176B88(char* this_) {
         }
         break;
     case 14:
-        fn_801EEC98(this_, *(void**)(this_ + 0x198), &ang, &quad, &dist, &who, *(s32*)(this_ + 0x24c), 2);
+        Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), &ang, &quad, &dist, &who, *(s32*)(this_ + 0x24c), 2);
         if (*(char**)(this_ + 0x300) != 0) {
             fn_80178EB8(*(char**)(this_ + 0x300), (f32*)(this_ + 0xc));
         }

@@ -151,7 +151,7 @@ extern "C" u16 getMapCellType(void*, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
-extern "C" void fn_801EEC98(void*, void*, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, void*, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" void fn_801F714C(u16*, u16, s32, s32);
@@ -212,7 +212,7 @@ extern "C" void fn_8015CCF8(char* this_) {
     distance = 0.0f;
     index = 0;
     player = -1;
-    fn_801EEC98(this_, *(void**)(this_ + 0x198), &angle, &index, &distance, &player, 0, 0);
+    Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), &angle, &index, &distance, &player, 0, 0);
     fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x274), 0.3f, 1.0f);
     fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x278), 0.3f, 1.0f);
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));

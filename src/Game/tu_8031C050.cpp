@@ -136,7 +136,7 @@ extern "C" void* GetActorPool();
 extern "C" void detach__5ActorFv(Actor* p);
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_801EEC98(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
+extern "C" void Actor_FindNearestPlayer(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
 extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void Actor_PlaySound(Actor*, s32, s32);
 extern "C" void fn_801F71A4(void*, f32, f32, f32);
@@ -339,7 +339,7 @@ extern "C" void fn_8031C598(Actor* p) {
             }
         }
         hit = fn_8023AF14(&box, *(s32*)(self + 4), 0, *(f32*)(self + 0x14));
-        fn_801EEC98(p, *(void**)(self + 0x198), &ang, &a28, &dist, &a2c, 0, 0);
+        Actor_FindNearestPlayer(p, *(void**)(self + 0x198), &ang, &a28, &dist, &a2c, 0, 0);
         if (hit < 0) {
             for (j = 0; j < 4; j++) {
                 if (fn_80230188(j) || fn_8023EA28(j)) continue;

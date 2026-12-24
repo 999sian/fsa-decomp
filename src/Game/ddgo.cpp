@@ -20,7 +20,7 @@ extern "C" u8 fn_801F2618(void*, s32, s32);
 extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
 extern "C" u8 fn_80237948(s32, f32*);
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
-extern "C" void fn_801EEC98(void*, s32, s32, s32*, s32, s32, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, s32, s32*, s32, s32, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
 extern "C" void fn_80134DE4(void*, s32, s32);
@@ -498,7 +498,7 @@ extern "C" void fn_801ACFF4(char* t) {
                 if(frame>=3 && frame<=5)dir=1;
                 if(frame>=6 && frame<=8)dir=2;
             }
-            fn_801EEC98(t,*(s32*)(t+0x198),0,&out,0,0,0,0);
+            Actor_FindNearestPlayer(t,*(s32*)(t+0x198),0,&out,0,0,0,0);
             if(out>=0) { *(s32*)(t+0x98)=out; *(s32*)(t+0x238)=2; }
             if (*(s32*)(t+0x294)==0 || *(s32*)(t+0x98)!=3) *(s32*)(t+0x230)=4;
             else { *(s32*)(t+0x230)=10; break; }

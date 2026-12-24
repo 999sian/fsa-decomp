@@ -274,7 +274,7 @@ extern "C" void fn_800F6AB4(char* this_) {
 }
 #pragma opt_propagation reset
 extern "C" void detach__5ActorFv(void*);
-extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
+extern "C" void Actor_FindNearestPlayer(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" s32 fn_801F3D94(void*,s32);
 extern "C" u8 fn_801F305C(void*);
@@ -324,7 +324,7 @@ f32 vertical,gravity,zero,dy,py;
 f32 px,speed,height;
 s32 kind;
 angle=0;dist=0.0f;quad=0;target=-1;
-fn_801EEC98(self,(*(s32*)(self+0x198)),&angle,&quad,&dist,&target,0,0);
+Actor_FindNearestPlayer(self,(*(s32*)(self+0x198)),&angle,&quad,&dist,&target,0,0);
 ++(*(s32*)(self+0x24c));
 switch((*(s32*)(self+0x230))){
 case 4:if(((LplkVirt*)self)->v11()){(*(s32*)(self+0x230))=0;}break;

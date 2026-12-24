@@ -263,7 +263,7 @@ extern "C" s32 fn_801F3D94(void* this_, u8 b);
 extern "C" u8 fn_801F2FAC(void* this_);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_801EEC98(void* this_, s32 a, u16* ang, s32* b, f32* dist, s32 c, s32 d, s32 e);
+extern "C" void Actor_FindNearestPlayer(void* this_, s32 a, u16* ang, s32* b, f32* dist, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801545C0(void* this_, s32 a, s32 b);
 extern "C" void fn_801545F0(void* pos, void* vel);
 extern "C" s32 fn_8015461C(void* this_);
@@ -1147,7 +1147,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             Actor_PlaySound(this_, 0x50086, 0);
         }
         if (lbl_80539FCC >= 0 && fn_8023F264(lbl_80539FCC)) {
-            fn_801EEC98(this_, fn_801545E8(this_), &sp8, &spC, &sp10, 0, lbl_80539FCC, 2);
+            Actor_FindNearestPlayer(this_, fn_801545E8(this_), &sp8, &spC, &sp10, 0, lbl_80539FCC, 2);
             if (hit == 1 || sp10 > lbl_8053E0EC) {
                 *(f32*)(this_ + 0x2ac) = 0.0f;
                 *(f32*)(this_ + 0x2b0) = 0.0f;
@@ -1216,7 +1216,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                     JGeometry::TVec3<f32> sp1C;
                     fn_801546BC(&sp1C);
                     sp8 = 0;
-                    fn_801EEC98(this_, fn_801545E8(this_), &sp8, 0, 0, 0, 0, 0);
+                    Actor_FindNearestPlayer(this_, fn_801545E8(this_), &sp8, 0, 0, 0, 0, 0);
                     sp1C.x = lbl_8053E1A0 * fn_801544FC((s16)sp8);
                     sp1C.y = lbl_8053E1A0 * fn_801544E4((s16)sp8);
                     fn_8017EAF8(obj2, &sp1C);

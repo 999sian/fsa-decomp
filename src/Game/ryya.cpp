@@ -7,7 +7,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
 extern "C" void* lbl_8053AB10;
-extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
+extern "C" void Actor_FindNearestPlayer(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void fn_80239914(void*,s32,s32);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" int fn_8023DE58(int);
@@ -118,7 +118,7 @@ JGeometry::TVec3f cameraPos;
 JGeometry::TBox2f box;
 JGeometry::TVec3f argPos0,zero1,zero2,argPos5,argPos10,delta0,delta10;
 f32 dist;s32 player=-1;
-if(*(s32*)(p+0x260)==1) fn_801EEC98(p,*(s32*)(p+0x198),0,&player,&dist,0,0,0);
+if(*(s32*)(p+0x260)==1) Actor_FindNearestPlayer(p,*(s32*)(p+0x198),0,&player,&dist,0,0,0);
 fishPos.x=*(f32*)(p+0xc);fishPos.y=*(f32*)(p+0x10);fishPos.z=*(volatile f32*)(p+0x14);
 messagePos.y-=lbl_8053E640;
 cameraPos=*(JGeometry::TVec3f*)(p+0xc);

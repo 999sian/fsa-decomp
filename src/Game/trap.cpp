@@ -111,7 +111,7 @@ extern "C" void Actor_PlaySound(char* this_, s32 anim, s32 flag);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
-extern "C" void fn_801EEC98(char* this_, void* a, s32 b, void* c, s32 d, void* e, s32 f, s32 g);
+extern "C" void Actor_FindNearestPlayer(char* this_, void* a, s32 b, void* c, s32 d, void* e, s32 f, s32 g);
 extern f32 lbl_8053D77C;
 extern f32 lbl_8053D778;
 extern f32 lbl_8053D780;
@@ -186,7 +186,7 @@ extern "C" void fn_80164834(char* this_) {
     u8 blocked = fn_801F2618(this_, 0, 0);
     s32 player = -1;
     s32 dir;
-    fn_801EEC98(this_, (void*)p->field_198, 0, &dir, 0, &player, 0, 0);
+    Actor_FindNearestPlayer(this_, (void*)p->field_198, 0, &dir, 0, &player, 0, 0);
     s32 state = p->state;
     if (state != 2 && state != 3 && state != 0 &&
         (p->field_9C >= 0 || (state == 1 && blocked))) {

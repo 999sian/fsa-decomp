@@ -157,7 +157,7 @@ s32 fn_8022E970(s32);
 s32 fn_8023AE34(const f32*, u32, f32*);
 s32 fn_8023AB94(const f32*, u32, f32*);
 s32 fn_80230CFC(s32);
-void fn_801EEC98(void*, s32, s32*, s32*, f32*, f32*, s32, s32);
+void Actor_FindNearestPlayer(void*, s32, s32*, s32*, f32*, f32*, s32, s32);
 s32 Game_CountActivePlayers(void*);
 u8 fn_80230188(s32);
 u8 fn_8023F264(s32);
@@ -944,7 +944,7 @@ extern "C" void fn_80122F6C(u8* self, f32* x, f32* y, s32* player) {
 #pragma opt_propagation off
 extern "C" void fn_8012309C(u8* self, u16* ang, s32* quad, f32* z, s32* outIdx, s32 e) {
     if (self[0x334] != 0) {
-        fn_801EEC98(self, *(s32*)(self + 0x198), (s32*)ang, quad, z, (f32*)outIdx, e, 2);
+        Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), (s32*)ang, quad, z, (f32*)outIdx, e, 2);
         self[0x334] = 0;
         return;
     }
@@ -1118,7 +1118,7 @@ extern "C" void fn_80123AB4(u8* self, s32 arg1, s32 arg2, f32 distance) {
     f32 otherDistance;
     f32 nearDistance;
     s32 result;
-    fn_801EEC98(self, *(s32*)(self + 0x198), &result, &direction,
+    Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), &result, &direction,
         &nearDistance, &otherDistance, arg1, arg2);
     s32 selectedDirection = direction;
     if (selectedDirection < 0) {

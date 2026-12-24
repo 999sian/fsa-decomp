@@ -132,7 +132,7 @@ extern "C" void* Actor_CreateByID(void*,u32,u32,void*,s32,s32,s32);
 extern "C" u8 fn_801F305C(Actor*);
 extern "C" s32 fn_801F2718(Actor*,u32);
 extern "C" s32 fn_801F285C(Actor*,s32,s32,s32,s32);
-extern "C" void fn_801EEC98(Actor*,s32,s16*,s32*,s32,s32,s32,s32);
+extern "C" void Actor_FindNearestPlayer(Actor*,s32,s16*,s32*,s32,s32,s32,s32);
 extern "C" void fn_801EE8F4(Actor*,void*,void*,s32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" void fn_801F2B7C(Actor*,s32,s32,s32);
@@ -239,7 +239,7 @@ extern "C" void fn_8014292C(Actor* p) {
             POOH_S32(p,0x23c)=(s32)(lbl_8053CF60*poohRand01())+60;
             POOH_S32(p,0x250)^=1;
         }
-        fn_801EEC98(p,p->field_198,&hit,&result,0,0,0,0);
+        Actor_FindNearestPlayer(p,p->field_198,&hit,&result,0,0,0,0);
         if(result<0 || p->field_94==3 || p->field_94==7) {
             p->field_3C.y=0.0f;
             f32 distance = p->field_0C.x - POOH_F32(p,0x260);

@@ -57,7 +57,7 @@ extern "C" u8 fn_801F305C(void* self);
 extern "C" u8 fn_801F2618(void* self, void* a, u8 b);
 extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 step);
 extern "C" u8 fn_801F2B7C(void* self, s32 a, s32 holder, s32 b);
-extern "C" void fn_801EEC98(void* self, s32 room, s16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
+extern "C" void Actor_FindNearestPlayer(void* self, s32 room, s16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" u16 fn_802265FC(JGeometry::TVec2<f32>* pos, s32 room);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_801F23BC(void* self, s32 room, void* pos, void* target, void* box, s32 a, s32 b, s32 c);
@@ -129,7 +129,7 @@ extern "C" void fn_801840E0(char* this_) {
     ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
     fn_80212AF0(fn_80212AC0(), this_ + 0xc);
     fn_801F2B7C(this_, -100, -1, 1);
-    fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &dir, &dist, &player, 0, 0);
+    Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &dir, &dist, &player, 0, 0);
     u8 hitWall = fn_801F2618(this_, 0, 0);
     bx0 += px;
     bx1 += px;

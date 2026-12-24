@@ -208,7 +208,7 @@ static inline void okamSetBoxD(char* this_, f32 l, f32 t, f32 r, f32 b) {
 
 extern "C" s32 fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_801EEC98(char* this_, s32 handle, s32 a, s32* out, s32 b, s32 c, s32 d, s32 e);
+extern "C" void Actor_FindNearestPlayer(char* this_, s32 handle, s32 a, s32* out, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801F305C(char* this_);
 extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
@@ -245,7 +245,7 @@ extern "C" void fn_801AF1EC(char* okam) {
         okamSetBoxD(okam, -6.0f + ((OkamCollisionStateFields*)okam)->offsetX, -6.0f + ((OkamCollisionStateFields*)okam)->offsetY,
                     6.0f + ((OkamCollisionStateFields*)okam)->offsetX, 6.0f + ((OkamCollisionStateFields*)okam)->offsetY);
         if (contactPlayer >= 0) {
-            fn_801EEC98(okam, *(s32*)(okam + 0x198), 0, &contactQuadrant, 0, 0, contactPlayer, 2);
+            Actor_FindNearestPlayer(okam, *(s32*)(okam + 0x198), 0, &contactQuadrant, 0, 0, contactPlayer, 2);
             if (contactQuadrant >= 0 && (contactQuadrant & 2) && fn_801F305C(okam)) {
                 fn_801F2618(okam, 0, 0);
                 return;
@@ -262,7 +262,7 @@ extern "C" void fn_801AF1EC(char* okam) {
         okamSetBoxD(okam, -6.0f + ((OkamCollisionStateFields*)okam)->offsetX, -6.0f + ((OkamCollisionStateFields*)okam)->offsetY,
                     6.0f + ((OkamCollisionStateFields*)okam)->offsetX, 6.0f + ((OkamCollisionStateFields*)okam)->offsetY);
         if (contactPlayer >= 0) {
-            fn_801EEC98(okam, *(s32*)(okam + 0x198), 0, &contactQuadrant, 0, 0, contactPlayer, 2);
+            Actor_FindNearestPlayer(okam, *(s32*)(okam + 0x198), 0, &contactQuadrant, 0, 0, contactPlayer, 2);
             if (contactQuadrant >= 0 && !(contactQuadrant & 2) && fn_801F305C(okam)) {
                 fn_801F2618(okam, 0, 0);
                 return;

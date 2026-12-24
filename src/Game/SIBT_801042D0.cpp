@@ -12,7 +12,7 @@ extern "C" void* lbl_8053AAF8;
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void __dt__5ActorFv(Actor* self, s32 flag);
-extern "C" void fn_801EEC98(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
+extern "C" void Actor_FindNearestPlayer(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_80239914(void* box, u32 room, u32 id);
 extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
@@ -116,7 +116,7 @@ extern "C" void fn_801045D8(Actor* this_) {
             f32 dist = 0.0f;
             s32 dir = 0;
             s32 player = 0;
-            fn_801EEC98(this_, *(void**)((u8*)this_ + 0x198), &a, &dir, &dist, &player, 0, 0);
+            Actor_FindNearestPlayer(this_, *(void**)((u8*)this_ + 0x198), &a, &dir, &dist, &player, 0, 0);
             if (player >= 0 && ((f32*)GetPlayerPosition(player))[1] - y < 80.0f) {
                 this_->v10(0xff, 1);
                 *(u8*)((u8*)this_ + 0x245) = 1;

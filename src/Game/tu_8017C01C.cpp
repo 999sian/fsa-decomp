@@ -163,7 +163,7 @@ extern "C" void fn_801F6884(void*);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8013A884(void*);
 extern "C" s32 Game_CountActivePlayers(void*);
-extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" u8 fn_801F6758(void* pos, f32 r, s32 room);
 extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
@@ -466,7 +466,7 @@ extern "C" void fn_8017C40C(char* this_) {
         } else if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
             *(s32*)(this_ + 0x250) = 0;
             if (*(s32*)(this_ + 0x248) == 0) {
-                fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 1);
+                Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 1);
                 if (idx >= 0) {
                     *(s32*)(this_ + 0x230) = 8;
                     break;
@@ -497,9 +497,9 @@ extern "C" void fn_8017C40C(char* this_) {
             if (*(s32*)(this_ + 0x268) == 0) {
                 Actor_PlaySound(this_, 0x40043, 0);
                 if (*(s32*)(this_ + 0x264) == 0) {
-                    fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 1);
+                    Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 1);
                 } else {
-                    fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &idx, &dist, 0, 0, 0);
+                    Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &idx, &dist, 0, 0, 0);
                 }
                 *(s32*)(this_ + 0x264) = 0;
                 if (idx < 0) {
@@ -611,7 +611,7 @@ extern "C" void fn_8017C40C(char* this_) {
             if (o != 0) {
                 Vec saved = *(Vec*)(this_ + 0xc);
                 fn_8017EADC((f32*)(this_ + 0xc), (f32*)(o + 0xc));
-                fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 2);
+                Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 2);
                 fn_8017EADC((f32*)(this_ + 0xc), &saved.x);
                 if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
                     if (*(s32*)(this_ + 0x258) == 0) {
@@ -653,7 +653,7 @@ extern "C" void fn_8017C40C(char* this_) {
         }
         *(s32*)(this_ + 0x230) = 0x11;
     case 0x11:
-        fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &idx, &dist, 0, 0, 0);
+        Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &idx, &dist, 0, 0, 0);
         if (idx >= 0 && dist < lbl_8053DD34) {
             *(s32*)(this_ + 0x264) = 1;
             *(s32*)(this_ + 0x230) = 8;
@@ -829,7 +829,7 @@ extern "C" void fn_8017C40C(char* this_) {
             }
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_804A1220[*(s32*)(this_ + 0x24c)][0], 1, 2, 0, 0, 1, lbl_8053DD38);
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_804A1220[*(s32*)(this_ + 0x24c)][1], 1, 2, 0, 0, 1, lbl_8053DD38);
-            fn_801EEC98(this_, *(s32*)(this_ + 0x198), &a, 0, 0, 0, 0, 1);
+            Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &a, 0, 0, 0, 0, 1);
             a += 0xd000;
             for (i = 0; i < 7; i++) {
                 o = (char*)Actor_CreateByID(GetActorPool(), 'FGAN', *(s32*)(this_ + 4), this_ + 0xc, 0xb, -1, -1);
@@ -857,7 +857,7 @@ extern "C" void fn_8017C40C(char* this_) {
             *(u8*)(this_ + 0x11c) = 0;
             break;
         }
-        fn_801EEC98(this_, *(s32*)(this_ + 0x198), 0, &idx, &dist, 0, *(s32*)(this_ + 0x24c), 2);
+        Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), 0, &idx, &dist, 0, *(s32*)(this_ + 0x24c), 2);
         hit = fn_801F285C(this_, 0, 0, 1, -1);
         if (hit >= 0 && (*(s32*)(this_ + 0x24c) == hit || *(s32*)(this_ + 0x24c) == GetPlayerLinkTargetIndex())) {
             char* b = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x274));
@@ -893,7 +893,7 @@ extern "C" void fn_8017C40C(char* this_) {
                     }
                     if (fn_8023F264(*(s32*)(this_ + 0x24c)) && ((room = *(s32*)(this_ + 4)), room == fn_8023DE58(*(s32*)(this_ + 0x24c))) &&
                         !fn_80230188(*(s32*)(this_ + 0x24c))) {
-                        fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, 0, 0, 0, *(s32*)(this_ + 0x24c), 2);
+                        Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, 0, 0, 0, *(s32*)(this_ + 0x24c), 2);
                         *(u8*)(this_ + 0x2bb) = lbl_80539F88[*(s32*)(this_ + 0x24c)];
                         (*(s32*)(this_ + 0x258))++;
                         *(s32*)(this_ + 0x258) &= 1;

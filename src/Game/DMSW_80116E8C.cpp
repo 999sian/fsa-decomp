@@ -348,7 +348,7 @@ extern "C" void fn_80117600(char* this_) {
 extern "C" void fn_8010DF78(char* p);
 extern "C" s32 fn_8023561C(s32 i);
 extern "C" s32 fn_80230CFC(s32 i);
-extern "C" void fn_801EEC98(char* p, s32 h, s32* a, s32* b, f32* c, s32* d, s32 e, s32 f);
+extern "C" void Actor_FindNearestPlayer(char* p, s32 h, s32* a, s32* b, f32* c, s32* d, s32 e, s32 f);
 extern "C" void fn_8023077C(void);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 h, s32 b, s32 c);
 extern "C" void Talk_GetRequestingPlayer(s32 h);
@@ -393,7 +393,7 @@ static inline u8 dmswCanSwitch(char* this_) {
     if (fn_80230CFC(0) != 3) {
         return 0;
     }
-    fn_801EEC98(this_, *(s32*)(this_ + 0x198), &kind, &type, &dist, &id, 0, 0);
+    Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &kind, &type, &dist, &id, 0, 0);
     if (type != 2) {
         return 0;
     }

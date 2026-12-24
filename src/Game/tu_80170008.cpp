@@ -162,7 +162,7 @@ extern "C" u8 fn_80237948(s32, void*);
 extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2618(void*, s32, s32);
-extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
@@ -325,7 +325,7 @@ extern "C" void fn_80170450(char* self)
             return;
         }
     }
-    fn_801EEC98(self, *(s32*)(self + 0x198), &ang, &quad, &dist, &idx, 0, 0);
+    Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), &ang, &quad, &dist, &idx, 0, 0);
     if (idx >= 0) {
         JGeometry::TVec3<f32>* v = GetPlayerPosition(idx);
         *(f32*)(self + 0x32c) = v->x;

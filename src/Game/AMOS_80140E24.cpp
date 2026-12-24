@@ -79,7 +79,7 @@ extern "C" u8 fn_8023F264(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
-extern "C" void fn_801EEC98(void*, s32, s32, s32*, s32, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, s32, s32*, s32, s32*, s32, s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" void fn_801EE8F4(void*, void*, s32, s32);
 extern "C" u8* fn_8020D58C();
@@ -208,7 +208,7 @@ extern "C" void fn_80141064(u8* this_) {
             (*(f32*)(this_+0x14)) = 0.0f;
             if ((*(u16*)(this_+0x94)) == 3 || (*(u16*)(this_+0x94)) == 4) {
                 s32 a=-1, b=-1;
-                fn_801EEC98(this_, (*(s32*)(this_+0x198)), 0, &a, 0, &b, 0, 0);
+                Actor_FindNearestPlayer(this_, (*(s32*)(this_+0x198)), 0, &a, 0, &b, 0, 0);
                 bool blocked=false;
                 if (b < 0) blocked=true;
                 else if (a != fn_80230CFC(b)) blocked=true;

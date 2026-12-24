@@ -946,10 +946,10 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 	u32 id;
     V3 old, randomPos, effectPos, d;
     V3* trailPos;
-    f32 t, s, dist;
+    f32 t, s, dist, ratio;
     s32 result = 0;
 	if ((s32)a->field_D8 != 0) {
-		result = 0;
+		u8 removed = 0;
 		if (flag && a->field_C4 == 0) {
 			old = *(V3*)&a->field_0C;
 			switch (a->field_F8) {
@@ -989,7 +989,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 				break;
 			}
 			if (0.0f == a->field_0C.z && 1.0f < ((V3*)&a->field_3C)->squared()) {
-				f32 ratio = lbl_8053F784;
+				ratio = lbl_8053F784;
                 if (a->field_1A0 == 0x534c4b32) {
 					s = a->field_3C.z;
 				} else {
@@ -1019,7 +1019,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 				a->field_E0 = 0x1e;
 			}
 			a->field_D8 = 0;
-			result = 1;
+			removed = 1;
 			a->field_3C.x = a->field_3C.y = a->field_3C.z = 0.0f;
 			if (a->field_100 != 0) {
 				s32 idx = a->field_10C;
@@ -1030,9 +1030,9 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 				Actor_CreateByID(GetActorPool(), 0x424c5a45, a->field_04, (f32*)&a->field_0C, n, -1, idx);
 			}
 		} else if ((s32)a->field_D8 == 0) {
-			result = 1;
+			removed = 1;
 		}
-		if ((u8)result) {
+		if (removed) {
 			fn_801CB7A0(a->field_100);
 			fn_801CB7A0(a->field_104);
 		}
@@ -2409,7 +2409,7 @@ extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" f32 lbl_8053F754;
 extern "C" f32 lbl_8053F770;
 #pragma opt_propagation off
-extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode) {
+extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode) {
     struct Rect { f32 x, y, w, h; };
     struct Mgr {
         u8 pad[0xcc];

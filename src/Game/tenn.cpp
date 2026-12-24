@@ -262,7 +262,7 @@ extern "C" void fn_80230FD0(s32, s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80230188(s32);
-extern "C" void fn_801EEC98(void*, s32, s16*, s32, s32, s32, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, s16*, s32, s32, s32, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" Vec* GetPlayerPosition(s32);
@@ -381,7 +381,7 @@ L_A8C:
     r29 = *(s32*)(p + 0x4);
     if (r29 != fn_8023DE58(*(s32*)(p + 0x264))) goto L_E30;
     if (fn_80230188(*(s32*)(p + 0x264)) & 0xff) goto L_E30;
-    fn_801EEC98(this_, *(s32*)(p + 0x198), (s16*)&ang, 0, 0, 0, *(s32*)(p + 0x264), 2);
+    Actor_FindNearestPlayer(this_, *(s32*)(p + 0x198), (s16*)&ang, 0, 0, 0, *(s32*)(p + 0x264), 2);
     {
         char* game = lbl_8053AAF8;
         u32 bits;
@@ -667,7 +667,7 @@ static inline void tennLaunchBall(Tenn* p, Tenn* o) {
         lbl_8053A0F8 = lbl_8053E574;
     }
     Actor_PlaySound(p, 0x40091, 0);
-    fn_801EEC98(p, TENN(0x198), (s16*)&ang, 0, 0, 0, o->field_0x264, 2);
+    Actor_FindNearestPlayer(p, TENN(0x198), (s16*)&ang, 0, 0, 0, o->field_0x264, 2);
     vel.x = lbl_8053A0F8 * JMath::sincosTable_.sinShort(ang);
     vel.y = lbl_8053A0F8 * JMath::sincosTable_.cosShort(ang);
     *(JGeometry::TVec3<f32>*)((char*)o + 0x3c) = vel;
@@ -821,7 +821,7 @@ extern "C" void fn_801A17B8(void* this_) {
         f32 dist;
         s32 found;
         s32 msg;
-        fn_801EEC98(p, TENN(0x198), 0, (s32)&found, (s32)&dist, 0, 0, 0);
+        Actor_FindNearestPlayer(p, TENN(0x198), 0, (s32)&found, (s32)&dist, 0, 0, 0);
         if (found < 0) break;
         if (dist > lbl_8053E568) break;
         fn_8022FEB8(&box, TENN(0x4), TENN(0x198), 1, 0);

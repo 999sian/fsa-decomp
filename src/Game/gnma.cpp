@@ -53,7 +53,7 @@ extern "C" u8 fn_801F2618(void* p, void* a, s32 b);
 extern "C" u8 fn_801F2DB4(void* p, u32 a, u32 b, s32 c);
 extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801EEC98(void* p, void* h, u16* out, s32* a, void* b, void* c, s32 d, s32 e);
+extern "C" void Actor_FindNearestPlayer(void* p, void* h, u16* out, s32* a, void* b, void* c, s32 d, s32 e);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -210,7 +210,7 @@ extern "C" void fn_801AAF44(char* p) {
             *(f32*)(p + 0x10) += lbl_8053E794;
             s32 n = 1;
             u16 angle = 0;
-            fn_801EEC98(p, *(void**)(p + 0x198), &angle, 0, 0, 0, 0, 4);
+            Actor_FindNearestPlayer(p, *(void**)(p + 0x198), &angle, 0, 0, 0, 0, 4);
             if (*(s32*)(p + 0x258) == 1) {
                 n = 3;
                 angle -= 0x2000;
@@ -334,7 +334,7 @@ extern "C" void fn_801AB6A8(char* p) {
             if((player=fn_801F285C(p,0,0,0,i))>=0) {
                 s32 index;
                 u16 angle;
-                fn_801EEC98(p,*(void**)(p+0x198),&angle,&index,0,0,player,2);
+                Actor_FindNearestPlayer(p,*(void**)(p+0x198),&angle,&index,0,0,player,2);
                 if(index>=0) {
                     innerRoom=*(s32*)(p+4);
                     if(!gnma_cfgFlagId(innerRoom)) *(s32*)(p+0x98)=index;

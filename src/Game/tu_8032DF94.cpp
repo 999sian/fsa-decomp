@@ -31,7 +31,7 @@ extern "C" const JMathSinCos sincosTable___5JMath[];
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_801F71A4(void* v, f32 target, f32 a, f32 b);
 extern "C" s32 fn_8023AF14(f32* box, u32 room, f32 z, u32 c);
-extern "C" void fn_801EEC98(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
+extern "C" void Actor_FindNearestPlayer(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
 extern "C" u8 fn_801F2618(Actor* p, u32 a, u32 b);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_80234ECC(s32 i);
@@ -167,7 +167,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
     if (*(s32*)((char*)p + 0x230) == 0 || *(s32*)((char*)p + 0x230) == 3 || *(s32*)((char*)p + 0x230) == 4) {
         r29 = fn_8023AF14(box, *(u32*)((char*)p + 0x4), *(f32*)((char*)p + 0x14), 0);
         if (*(s32*)((char*)p + 0x230) != 0) {
-            fn_801EEC98(p, *(void**)((char*)p + 0x198), &s8, &i18, &f14, &i1c, 0, 0);
+            Actor_FindNearestPlayer(p, *(void**)((char*)p + 0x198), &s8, &i18, &f14, &i1c, 0, 0);
             if (*(u16*)((char*)p + 0x94) != 6 || *(f32*)((char*)p + 0x14) == lbl_80541E40) {
                 flag = fn_801F2618(p, 0, 0);
             }

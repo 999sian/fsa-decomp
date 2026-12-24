@@ -171,7 +171,7 @@ extern "C" void fn_801A81F4(Hbb2Actor* this_) {
 
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
-extern "C" void fn_801EEC98(void* self, s32 room, u16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
+extern "C" void Actor_FindNearestPlayer(void* self, s32 room, u16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" Hbb2Vec* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_801F2B7C(void* self, s32 a, s32 holder, s32 b);
 extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 step);
@@ -215,7 +215,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
     } else {
         this_->mWasUnpaused = 1;
     }
-    fn_801EEC98(this_, this_->mRoomHandle, 0, 0, 0, &player, 0, 1);
+    Actor_FindNearestPlayer(this_, this_->mRoomHandle, 0, 0, 0, &player, 0, 1);
     if (this_->mState == 1 && this_->mTimers[1] == 0) {
         *(JGeometry::TVec3f*)&h->trail[0] = *(JGeometry::TVec3f*)&h->pos;
         for (i = 39; i > 0; i--) {
@@ -297,7 +297,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
         Actor_PlaySound(this_, 0x4000f, 0);
         Actor_PlaySound(this_, 0x400a9, 0);
         if (player >= 0) {
-            fn_801EEC98(this_, this_->mRoomHandle, &this_->mOrbitAngle, 0, 0, 0, player, 2);
+            Actor_FindNearestPlayer(this_, this_->mRoomHandle, &this_->mOrbitAngle, 0, 0, 0, player, 2);
             this_->mOrbitAngle += 0x8000;
         }
         this_->mState = 1;

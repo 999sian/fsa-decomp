@@ -281,7 +281,7 @@ extern "C" BOOL fn_801F6758(f32* pos, s32 idx, f32 margin) {
 // standard binary-angle-measurement format, full circle = 0x10000)
 // into a coarse 4-way facing-direction bucket by comparing it against
 // the four 45-degree-offset boundaries (0x2000/0x6000/0xA000/0xE000).
-// Used by fn_801EEC98 to reduce the winning target player's precise
+// Used by Actor_FindNearestPlayer to reduce the winning target player's precise
 // angle down to a simple direction bucket for its output.
 //
 // The middle check (`check2`) re-tests `angle < 0x2000` even though

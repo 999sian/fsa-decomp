@@ -229,7 +229,7 @@ extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_801EEC98(void*, s32, s32, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, s32, s32*, f32*, s32*, s32, s32);
 extern "C" f32 fn_80154744(void);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" void fn_801546BC(void*);
@@ -382,7 +382,7 @@ extern "C" void fn_8017FB10(u8* self) {
             fn_80154590(self + 0x60, -58.0f, -24.0f, 58.0f, 24.0f);
             fn_80154590(self + 0x70, -58.0f, -24.0f, 58.0f, 24.0f);
         }
-        fn_801EEC98(self, *(s32*)(self + 0x198), 0, &idxB, &dist, &idxA, 0, 1);
+        Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), 0, &idxB, &dist, &idxA, 0, 1);
     }
     if (*(s32*)(self + 0x230) != 0 && *(s32*)(self + 0x230) != 1 && *(s32*)(self + 0x230) != 23 && *(s32*)(self + 0x230) != 24 && *(s32*)(self + 0x230) != 25) {
         if (lbl_8053AB75 == 1) {

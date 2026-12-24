@@ -292,7 +292,7 @@ extern "C" void fn_801F6884(void*);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8022ADCC(void);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
-extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
+extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" u8 fn_8023F264(s32);
@@ -566,7 +566,7 @@ extern "C" void fn_8014821C(char* this_) {
         } else {
             ang = 0;
             who = -1;
-            fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &who, 0, 0, *(s32*)(this_ + 0x280), 2);
+            Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &who, 0, 0, *(s32*)(this_ + 0x280), 2);
             if (who >= 0 && *(s32*)(this_ + 0x280) >= 0 && *(s32*)(this_ + 0x280) < 4 &&
                 !fn_801F23BC(this_, *(s32*)(this_ + 4), this_ + 0xc, GetPlayerPosition(*(s32*)(this_ + 0x280)), this_ + 0x80, 0, 0, 0)) {
                 *(u16*)(this_ + 0x286) = ang;

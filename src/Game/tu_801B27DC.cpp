@@ -68,7 +68,7 @@ u8 fn_8023F264(s32);
 void fn_800FDEA0(void*, void*, void*, s32*, void*, s32, f32);
 void fn_801F3D94(void*, s32);
 void fn_801F71A4(void*, f32, f32, f32);
-void fn_801EEC98(void*, s32, s32, s32*, f32*, s32, s32, s32);
+void Actor_FindNearestPlayer(void*, s32, s32, s32*, f32*, s32, s32, s32);
 void fn_801F2618(void*, void*, s32);
 s32 fn_801F2718(void*, u32);
 void Actor_PlaySound(void*, s32, s32);
@@ -167,7 +167,7 @@ extern "C" void fn_801B29EC(u8* p) {
     fn_801F71A4(p + 0x3c, *(f32*)(p + 0x334), lbl_8053E940, lbl_8053E930);
     fn_801F71A4(p + 0x40, *(f32*)(p + 0x338), lbl_8053E940, lbl_8053E930);
     *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
-    fn_801EEC98(p, *(s32*)(p + 0x198), 0, &hit, &hitf, 0, 0, 0);
+    Actor_FindNearestPlayer(p, *(s32*)(p + 0x198), 0, &hit, &hitf, 0, 0, 0);
     v2.x = v2.y = v2.z = lbl_8053E934;
     if (*(s32*)(p + 0x2f8) != 9) {
         fn_801F2618(p, &v2, 0);

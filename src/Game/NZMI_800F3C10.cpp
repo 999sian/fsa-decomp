@@ -142,7 +142,7 @@ extern "C" u8 fn_801F305C(void* this_);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" u8 v17__5ActorFiPf(void* this_, s32 room, void* pos);
-extern "C" void fn_801EEC98(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
+extern "C" void Actor_FindNearestPlayer(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern f32 lbl_8049C3E0[4][2];
 
@@ -162,7 +162,7 @@ static inline bool NZMI_seek(NZMI_Actor* this_) {
     f32 dist = 0.0f;
     s32 dir = 0;
     s32 player = 0;
-    fn_801EEC98(this_, this_->mRoomHandle, &a, &dir, &dist, &player, 0, 0);
+    Actor_FindNearestPlayer(this_, this_->mRoomHandle, &a, &dir, &dist, &player, 0, 0);
     if (player != -1 && dist < 120.0f) {
         this_->mState = 2;
         this_->mStateTimer = 0;
@@ -182,7 +182,7 @@ static inline void NZMI_face(NZMI_Actor* this_) {
     f32 dist = 0.0f;
     s32 dir = 0;
     s32 player = 0;
-    fn_801EEC98(this_, this_->mRoomHandle, &a, &dir, &dist, &player, 0, 0);
+    Actor_FindNearestPlayer(this_, this_->mRoomHandle, &a, &dir, &dist, &player, 0, 0);
     if (player != -1 && dist < 120.0f) {
         for (u8 i = 0; i < 4; i++) {
             if (dir == lbl_80539E68[i]) {

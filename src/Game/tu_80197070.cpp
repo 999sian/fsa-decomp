@@ -603,7 +603,7 @@ extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void fn_802303FC(s32 a, void* p, s32 b);
 extern "C" void fn_80230FD0(s32 a, s32 b);
 extern "C" void fn_80239914(void* box, s32 a, s32 b);
-extern "C" void fn_801EEC98(u8* a, s32 b, u16* ang, s32* quad, f32* dist, s32* idx, s32 c, s32 d);
+extern "C" void Actor_FindNearestPlayer(u8* a, s32 b, u16* ang, s32* quad, f32* dist, s32* idx, s32 c, s32 d);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 a);
 extern "C" Tbl_8019 lbl_804A2700;
 extern "C" s32 lbl_8053A0E8[2];
@@ -1078,7 +1078,7 @@ extern "C" void fn_80198828(u8* this_) {
             if (fn_8018A590(a) != 1) {
                 *(s32*)(this_ + 0x234) = 1;
             } else {
-                fn_801EEC98(this_, fn_801545E8(this_), 0, &quad, 0, 0, 0, 0);
+                Actor_FindNearestPlayer(this_, fn_801545E8(this_), 0, &quad, 0, 0, 0, 0);
                 if (quad >= 0) *(s32*)(this_ + 0x98) = quad;
             }
         }
@@ -1392,7 +1392,7 @@ extern "C" void fn_80198828(u8* this_) {
             *(s32*)(this_ + 0x230) = 0x22;
             break;
         }
-        fn_801EEC98(this_, fn_801545E8(this_), &angle, &quad, &dist, 0, 0, 0);
+        Actor_FindNearestPlayer(this_, fn_801545E8(this_), &angle, &quad, &dist, 0, 0, 0);
         if (quad < 0) break;
         if (dist > lbl_8053E3EC) {
             *(s32*)(this_ + 0x98) = quad;

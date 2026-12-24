@@ -204,7 +204,7 @@ extern "C" f32 fn_801544FC(s32);
 extern "C" f32 fn_801544E4(s32);
 extern "C" f32 fn_80154378(f32);
 extern "C" s32 fn_801545E8(void*);
-extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" f32 fn_8015436C(f32);
 extern "C" s32 fn_8015461C(void*);
 extern "C" s32 fn_80154310(u32, s32, void*, s32, s32, s32);
@@ -542,7 +542,7 @@ extern "C" void fn_80187530(char* this_) {
             *(s32*)(this_ + 0x250) = 0;
         }
         if (*(s32*)(this_ + 0x248) == 0) {
-            fn_801EEC98(this_, fn_801545E8(this_), &ang, &quad, &dist, 0, 0, 0);
+            Actor_FindNearestPlayer(this_, fn_801545E8(this_), &ang, &quad, &dist, 0, 0, 0);
             if (quad >= 0 && dist < lbl_8053E000) *(s32*)(this_ + 0x230) = 0x11;
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
@@ -665,7 +665,7 @@ extern "C" void fn_80187530(char* this_) {
                 } else {
                     *(s32*)(this_ + 0x258) = (s32)(lbl_8053E06C * fn_80154744());
                 }
-                fn_801EEC98(this_, fn_801545E8(this_), &ang, &quad, 0, 0, *(u16*)(this_ + 0x94), 2);
+                Actor_FindNearestPlayer(this_, fn_801545E8(this_), &ang, &quad, 0, 0, *(u16*)(this_ + 0x94), 2);
                 fn_8018A684((f32*)(this_ + 0xc), &save.x);
                 if (*(s32*)(this_ + 0x258) != 0) {
                     ang -= *(u16*)(this_ + 0x2ec);
@@ -707,7 +707,7 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(s32*)(this_ + 0x230) = 16;
     case 16:
-        fn_801EEC98(this_, fn_801545E8(this_), &ang, &quad, &dist, 0, 0, 0);
+        Actor_FindNearestPlayer(this_, fn_801545E8(this_), &ang, &quad, &dist, 0, 0, 0);
         if (quad >= 0 && dist < lbl_8053E000) {
             *(s32*)(this_ + 0x230) = 0x11;
             break;
@@ -811,7 +811,7 @@ extern "C" void fn_80187530(char* this_) {
             fn_80154590(this_ + 0x60, lbl_8053DFE4, lbl_8053E08C, lbl_8053E04C, lbl_8053E090);
             if (*(s32*)(this_ + 0x26c) == 0) {
                 Actor_PlaySound(this_, 0x40043, 0);
-                fn_801EEC98(this_, fn_801545E8(this_), &ang, &quad, 0, 0, 0, 0);
+                Actor_FindNearestPlayer(this_, fn_801545E8(this_), &ang, &quad, 0, 0, 0, 0);
                 if (quad < 0) {
                     *(s32*)(this_ + 0x230) = 8;
                     break;
@@ -1381,10 +1381,7 @@ extern "C" void fn_8018A070(char* this_) {
     *(s32*)(this_ + 0x274) = -1;
     *(s32*)(this_ + 0x278) = 2;
     *(u16*)(this_ + 0x2ec) = 0;
-    for (int j = 0; j < 3; j++) {
-        ((Fgn2Color*)this_)->color[j] = 255.0f;
-        ((Fgn2Color*)this_)->colorTo[j] = ((const f32(*)[3])lbl_804A1960)[((Fgn2Color*)this_)->player][j];
-    }
+    fgn2InitColor((Fgn2Color*)this_);
     fn_8018A588(this_, 10000);
     *(u8*)(this_ + 0x2f0) = 0;
     *(f32*)(this_ + 0x290) = 255.0f;

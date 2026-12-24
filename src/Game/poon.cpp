@@ -136,7 +136,7 @@ extern "C" u8 fn_801F2DB4(char* this_, u32 a, u32 b, s32 c);
 extern "C" void fn_801F2618(char* this_, s32 a, s32 b);
 extern "C" s32 fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
-extern "C" void fn_801EEC98(char* this_, s32 h, s16* a, s32* b, f32* c, s32 d, s32 e, s32 f);
+extern "C" void Actor_FindNearestPlayer(char* this_, s32 h, s16* a, s32* b, f32* c, s32 d, s32 e, s32 f);
 extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_80237948(s32 a, void* v);
 extern "C" void* GetActorPool(void);
@@ -227,7 +227,7 @@ extern "C" void fn_80167C94(char* this_) {
             fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x26c), 0.1f, *(f32*)(this_ + 0x278));
             fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x270), 0.1f, *(f32*)(this_ + 0x27c));
             ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
-            fn_801EEC98(this_, *(s32*)(this_ + 0x198), (s16*)&ang, &flag, &fv, 0, 0, 0);
+            Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), (s16*)&ang, &flag, &fv, 0, 0, 0);
             if (fn_801F2B7C(this_, -100, -1, 1) && *(s32*)(this_ + 0x230) == 0) {
                 *(f32*)(this_ + 0x3c) = -2.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8));
                 *(f32*)(this_ + 0x40) = -2.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8) + 4);
@@ -240,13 +240,11 @@ extern "C" void fn_80167C94(char* this_) {
             fn_801F2618(this_, 0, 0);
         }
     }
-    for (int timer = 0; timer < 2; timer++) {
-        char* t = this_ + timer * 8;
-        if (*(s32*)(t + 0x234) > 0) {
-            *(s32*)(t + 0x234) -= 1;
-        }
-        if (*(s32*)(t + 0x238) > 0) {
-            *(s32*)(t + 0x238) -= 1;
+    {
+        s32* t = (s32*)(this_ + 0x234);
+        for (i = 0; i < 2; i++, t += 2) {
+            if (t[0] > 0) { t[0]--; }
+            if (t[1] > 0) { t[1]--; }
         }
     }
     switch (*(s32*)(this_ + 0x230)) {

@@ -420,7 +420,7 @@ extern const f32 lbl_8053D610;
 extern const f32 lbl_8053D614;
 extern u16 lbl_80539F70[4];
 extern "C" void fn_801F0D20(void* p, s32 a);
-extern "C" void fn_801EEC98(void* p, s32 a, s32 b, s32* out, f32* dist, s32 c, s32 d, s32 e);
+extern "C" void Actor_FindNearestPlayer(void* p, s32 a, s32 b, s32* out, f32* dist, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 
 // Update the flame from its switch, nearby players, or timers, and retire its emitters when extinguished.
@@ -454,7 +454,7 @@ extern "C" void fn_8015EA2C(char* actor) {
             *(s32*)(actor + 0x240) = 0;
             *(s32*)(actor + 0x230) = 4;
         } else {
-            fn_801EEC98(actor, *(s32*)(actor + 0x198), 0, &playerQuadrant, &playerDistance, 0, 0, 0);
+            Actor_FindNearestPlayer(actor, *(s32*)(actor + 0x198), 0, &playerQuadrant, &playerDistance, 0, 0, 0);
             if (*(s32*)(actor + 0x240) == 0) {
                 if (playerQuadrant >= 0 && playerDistance <= lbl_8053D610) {
                     *(s32*)(actor + 0x240) = 1;

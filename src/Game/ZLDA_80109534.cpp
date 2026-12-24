@@ -323,7 +323,7 @@ extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u32 fn_8022C5EC(s32,u32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
 extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
-extern "C" void fn_801EEC98(void*,s32,void*,s32*,f32*,s32*,s32,s32);
+extern "C" void Actor_FindNearestPlayer(void*,s32,void*,s32*,f32*,s32*,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
 extern "C" u8 fn_80388CAC(s32,s32);
@@ -411,7 +411,7 @@ extern "C" void fn_80109FA4(u8* p) {
         }
       }
    }else{
-     fn_801EEC98(p,(*(s32*)(p+0x198)),&face,&anim1,&distance1,&unk1,0,1);
+     Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),&face,&anim1,&distance1,&unk1,0,1);
      if(anim1>=0 && !(distance1>lbl_8053C430)){
        switch((*(s32*)(p+0x328))){case 1:
          if(anim1>=0 && anim1+5!=(*(s32*)(p+0x344))){fn_801D22DC(p+0x33c,anim1+5,2,0);fn_801D1F14(p+0x33c,lbl_8053C3E0);}
@@ -458,7 +458,7 @@ extern "C" void fn_80109FA4(u8* p) {
       (*(s32*)(p+4))=fn_8023DE58(player);(*(u8*)(p+0x339))=0;fn_801096C8(p,10);break;
    }
    angle2=0;anim2=0;unk2=0;distance2=lbl_8053C3E0;
-   fn_801EEC98(p,(*(s32*)(p+0x198)),&angle2,&anim2,&distance2,&unk2,player,2);
+   Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),&angle2,&anim2,&distance2,&unk2,player,2);
    if(distance2>=lbl_8053C400) fn_801CD950((f32*)(p+0x334),lbl_8053C404,lbl_8053C408);
    else fn_801CD950((f32*)(p+0x334),lbl_8053C3E0,lbl_8053C40C);
    (*(f32*)(p+0x3c))=(*(f32*)(p+0x334))*JMath::sincosTable_.sinShort(angle2);
