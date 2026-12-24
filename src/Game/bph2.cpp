@@ -1449,20 +1449,24 @@ extern "C" s32 fn_8018DA6C(char* this_) {
 }
 
 #pragma opt_propagation off
+/* Blast push: for each active player in this actor's room (above it unless mode 3) and in front of
+   it (within +-45 degrees unless mode 1), computes a knockback by mode, triggers every 'FIRE' actor
+   right on top of the source (modes 0/1), weakens the push with distance (except mode 1), and
+   applies it to the player along the direction from the source. */
 extern "C" void fn_8018DC70(char* this_, s32 mode) {
-    void* list[1024];
-    f32 vec[3];
-    s32 i;
+    void* fires[1024];
+    f32 push[3];
+    s32 player;
     s32 room;
     void** cur;
-    u16 ang;
+    u16 angle16;
     s32 j;
     s32 count;
-    f32 f29;
-    f32 f31;
-    f32 f30;
-    char* p;
-    f32* obj;
+    f32 dx;
+    f32 srcX;
+    f32 srcY;
+    char* fire;
+    f32* playerPos;
 
     if (*(s32*)(this_ + 0x26c) == 1) {
         return;
@@ -1470,99 +1474,99 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
     if (*(u8*)(this_ + 0x27a) != 1) {
         return;
     }
-    vec[2] = lbl_8053E0C8;
-    vec[1] = lbl_8053E0C8;
-    vec[0] = lbl_8053E0C8;
+    push[2] = lbl_8053E0C8;
+    push[1] = lbl_8053E0C8;
+    push[0] = lbl_8053E0C8;
     if (*(s32*)(this_ + 0x254) >= 0) {
         return;
     }
-    for (i = 0; i < 4; i++) {
-        if (!fn_8023F264(i)) {
+    for (player = 0; player < 4; player++) {
+        if (!fn_8023F264(player)) {
             continue;
         }
         room = *(s32*)(this_ + 4);
-        if (room != fn_8023DE58(i)) {
+        if (room != fn_8023DE58(player)) {
             continue;
         }
-        if (fn_80230188(i)) {
+        if (fn_80230188(player)) {
             continue;
         }
         if (mode != 3) {
-            obj = GetPlayerPosition(i);
-            if (!(obj[1] > *(f32*)(this_ + 0x10))) {
+            playerPos = GetPlayerPosition(player);
+            if (!(playerPos[1] > *(f32*)(this_ + 0x10))) {
                 continue;
             }
         }
-        f30 = *(f32*)(this_ + 0x10);
-        f31 = *(f32*)(this_ + 0xc);
-        f30 = f30 - lbl_8053E11C;
-        obj = GetPlayerPosition(i);
-        f29 = obj[0] - f31;
-        obj = GetPlayerPosition(i);
-        f32 dy = obj[1] - f30;
-        f32 angle = JMath::atanTable_.atan2_(f29, dy);
-        ang = (s32)(angle * lbl_8053E1B0);
-        if (mode != 1 && ang >= 0x2000 && ang < 0xe000) {
+        srcY = *(f32*)(this_ + 0x10);
+        srcX = *(f32*)(this_ + 0xc);
+        srcY = srcY - lbl_8053E11C;
+        playerPos = GetPlayerPosition(player);
+        dx = playerPos[0] - srcX;
+        playerPos = GetPlayerPosition(player);
+        f32 dy = playerPos[1] - srcY;
+        f32 angle = JMath::atanTable_.atan2_(dx, dy);
+        angle16 = (s32)(angle * lbl_8053E1B0);
+        if (mode != 1 && angle16 >= 0x2000 && angle16 < 0xe000) {
             continue;
         }
         switch (mode) {
         case 3:
-            ang += 0x8000;
-            vec[0] = lbl_8053E1B8;
-            vec[1] = lbl_8053E1B8;
+            angle16 += 0x8000;
+            push[0] = lbl_8053E1B8;
+            push[1] = lbl_8053E1B8;
             break;
         case 1:
-            vec[0] = lbl_8053E130;
-            vec[1] = lbl_8053E130;
+            push[0] = lbl_8053E130;
+            push[1] = lbl_8053E130;
             break;
         case 0:
         case 2:
         default:
-            vec[0] = lbl_8053E18C;
-            vec[1] = lbl_8053E18C;
+            push[0] = lbl_8053E18C;
+            push[1] = lbl_8053E18C;
             break;
         }
         if (mode == 0 || mode == 1) {
-            count = fn_801F7818(GetActorPool(), 0x46495245, *(u32*)(this_ + 4), list, -1);
-            cur = list;
+            count = fn_801F7818(GetActorPool(), 'FIRE', *(u32*)(this_ + 4), fires, -1);
+            cur = fires;
             for (j = 0; j < count; cur++, j++) {
-                p = (char*)*cur;
-                if (p == 0) {
+                fire = (char*)*cur;
+                if (fire == 0) {
                     continue;
                 }
-                if (((*(u32*)(p + 0x90)) >> 6) & 3) {
+                if (((*(u32*)(fire + 0x90)) >> 6) & 3) {
                     continue;
                 }
-                if (!((f32)fabs(*(f32*)(p + 0xc) - *(f32*)(this_ + 0xc)) < lbl_8053E0EC)) {
+                if (!((f32)fabs(*(f32*)(fire + 0xc) - *(f32*)(this_ + 0xc)) < lbl_8053E0EC)) {
                     continue;
                 }
-                f32 py = *(f32*)(p + 0x10);
-                f32 sy = *(f32*)(this_ + 0x10);
-                if (!(sy - lbl_8053E0CC < py)) {
+                f32 fireY = *(f32*)(fire + 0x10);
+                f32 selfY = *(f32*)(this_ + 0x10);
+                if (!(selfY - lbl_8053E0CC < fireY)) {
                     continue;
                 }
-                if (!((f32)fabs(py - sy) < lbl_8053E100)) {
+                if (!((f32)fabs(fireY - selfY) < lbl_8053E100)) {
                     continue;
                 }
-                ((ActorVt_bph2*)p)->v7();
+                ((ActorVt_bph2*)fire)->v7();
             }
         }
         if (mode != 1) {
-            vec[0] -= 0.03f * (f32)fabs(GetPlayerPosition(i)[0] - f31);
-            if (vec[0] < 0.2f) {
-                vec[0] = 0.2f;
+            push[0] -= 0.03f * (f32)fabs(GetPlayerPosition(player)[0] - srcX);
+            if (push[0] < 0.2f) {
+                push[0] = 0.2f;
             }
-            vec[1] -= 0.005f * (f32)fabs(GetPlayerPosition(i)[1] - f30);
-            if (vec[1] < 0.2f) {
-                vec[1] = 0.2f;
+            push[1] -= 0.005f * (f32)fabs(GetPlayerPosition(player)[1] - srcY);
+            if (push[1] < 0.2f) {
+                push[1] = 0.2f;
             }
         }
-        vec[0] = vec[0] * JMath::sincosTable_.mTable[(u16)ang >> 5].first;
-        vec[1] = vec[1] * JMath::sincosTable_.mTable[(u16)ang >> 5].second;
-        if (fn_80236BEC(i)) {
+        push[0] = push[0] * JMath::sincosTable_.mTable[(u16)angle16 >> 5].first;
+        push[1] = push[1] * JMath::sincosTable_.mTable[(u16)angle16 >> 5].second;
+        if (fn_80236BEC(player)) {
             continue;
         }
-        fn_8023DFF4(i, vec);
+        fn_8023DFF4(player, push);
     }
 }
 #pragma opt_propagation reset
