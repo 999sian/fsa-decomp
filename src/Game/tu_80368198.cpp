@@ -1572,9 +1572,8 @@ struct GoalTable8036 {
     s32 delays[5];
 };
 static inline void findGoalActor(void** slot) {
-    s32 i;
     s32 n = *(s32*)((char*)GetActorPool() + 0x1008);
-    for (i = 0; i < n; i++) {
+    for (s32 i = 0; i < n; i++) {
         char* a = *(char**)((char*)GetActorPool() + i * 4 + 8);
         if (a && *(s32*)(a + 0x1a0) == 'GOL2') {
             *slot = a;
