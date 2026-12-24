@@ -71,7 +71,7 @@ extern "C" s32 fn_8023BC38(s32);
 extern "C" s32 fn_80236768(s32);
 extern "C" s32 fn_80236630(s32);
 extern "C" s32 fn_802366CC(s32);
-extern u8 lbl_8053AD08;
+extern u8 gGbaPacketSizeIndex;
 extern u8 lbl_8053ACD0;
 extern u8 lbl_8053ACD8[4];
 extern u8 lbl_8053ACDC[4];
@@ -1134,7 +1134,7 @@ static inline void tu80301_fadeCounter(s32 owner) {
 // Fills the packet's payload with the player's next link words, zero-padded.
 static inline void tu80301_fillPacket(s32 i) {
     s32 n;
-    s32 limit = gGbaPacketWordCounts[lbl_8053AD08] - 2;
+    s32 limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2;
     for (n = 0; n < limit; n++) {
         u32 high = LINK_DATA_OF(i)[gGbaLinkReadPos[i] + 1];
         u32 low = LINK_DATA_OF(i)[gGbaLinkReadPos[i]];
@@ -1179,14 +1179,14 @@ static inline void tu80301_checksum(s32 i) {
         u8* q;
         int b;
         q = PACKET_OF(i) + 8;
-        limit = gGbaPacketWordCounts[lbl_8053AD08] * 4;
+        limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
         for (b = 8; b < limit; b++) sum += *q++;
     } else {
         int limit;
         u8* q;
         int b;
         q = PACKET_OF(i) + 8;
-        limit = gGbaPacketWordCounts[lbl_8053AD08] * 4;
+        limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
         for (b = 8; b < limit; b++) sum += *q++;
     }
     PACKET_OF(i)[0] = sum;
@@ -1196,11 +1196,11 @@ extern "C" void fn_80306A94(void* ctx, int player);
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
     u8* states = lbl_804DB798[0];
-    lbl_8053AD08 = 0;
+    gGbaPacketSizeIndex = 0;
     for (s32 k = 0; k < 4; k++) {
-        if ((states + k * 0xe0)[0xd8] || (states + k * 0xe0)[0xd9]) lbl_8053AD08++;
+        if ((states + k * 0xe0)[0xd8] || (states + k * 0xe0)[0xd9]) gGbaPacketSizeIndex++;
     }
-    if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
+    if (gGbaPacketSizeIndex) gGbaPacketSizeIndex = (gGbaPacketSizeIndex - 1) & 3;
     for (s32 i = 0; i < 4; i++) {
         s32 owner = fn_8022EA0C(i);
         volatile s32 port = i;
@@ -1331,7 +1331,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             ((Packet_80301CD0*)PACKET_OF(i))->code = 7;
             GbaLink_WritePacketHeader(param_1, i);
             s32 n;
-            for (n = 0; n < gGbaPacketWordCounts[lbl_8053AD08] - 2; n++) {
+            for (n = 0; n < gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2; n++) {
                 u32 word = MSG_WORDS_OF(i)[entry->f104];
                 entry->f104++;
                 ((u32*)PACKET_OF(i))[n + 2] = word;
@@ -1646,11 +1646,11 @@ nextPlayer:;
         }
     }
     packetHeaderBits(p,owner,player);
-    tu80301_clearCtl(p,gGbaPacketWordCounts[lbl_8053AD08]-7);
+    tu80301_clearCtl(p,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
     s32 count=0;
-    if(fn_8023F264(player)) count=fn_803066F0((void*)ctx,player,gGbaPacketWordCounts[lbl_8053AD08]-7);
-    if(fn_8023F264(player)) fn_803064A8((void*)ctx,player,gGbaPacketWordCounts[lbl_8053AD08]-7-count,count);
-    for(s32 end=gGbaPacketWordCounts[lbl_8053AD08]-8;end>0;end--) {
+    if(fn_8023F264(player)) count=fn_803066F0((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
+    if(fn_8023F264(player)) fn_803064A8((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7-count,count);
+    for(s32 end=gGbaPacketWordCounts[gGbaPacketSizeIndex]-8;end>0;end--) {
         s32 i;
         u8* q=p;
         for(i=0;i<end;q+=4,i++) {
@@ -1667,20 +1667,20 @@ nextPlayer:;
     if((((s32*)lbl_80506D48)[player]&1)==0) {
         if(fn_8023DE58(owner)<8) {
             u32 word=fn_802D7AC4(fn_802D6A9C(),8)&0xffffffffULL;
-            *(u32*)(p+gGbaPacketWordCounts[lbl_8053AD08]*4-4)=tu80301_swapWord(word);
+            *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         } else {
             s32 room=fn_8023DE58(owner);
             u32 word=fn_802D7AC4(fn_802D6A9C(),room)&0xffffffffULL;
-            *(u32*)(p+gGbaPacketWordCounts[lbl_8053AD08]*4-4)=tu80301_swapWord(word);
+            *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         }
     } else {
         if(fn_8023DE58(owner)<8) {
             u32 word=fn_802D7AC4(fn_802D6A9C(),8)>>32;
-            *(u32*)(p+gGbaPacketWordCounts[lbl_8053AD08]*4-4)=tu80301_swapWord(word);
+            *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         } else {
             s32 room=fn_8023DE58(owner);
             u32 word=fn_802D7AC4(fn_802D6A9C(),room)>>32;
-            *(u32*)(p+gGbaPacketWordCounts[lbl_8053AD08]*4-4)=tu80301_swapWord(word);
+            *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         }
     }
     u32 sum=0;
@@ -1690,14 +1690,14 @@ nextPlayer:;
         u8* q;
         int limit;
         q=p+8;
-        limit=gGbaPacketWordCounts[lbl_8053AD08]*4;
+        limit=gGbaPacketWordCounts[gGbaPacketSizeIndex]*4;
         for(i=8;i<limit;i++) sum+=*q++;
     } else {
         int i;
         u8* q;
         int limit;
         q=p+8;
-        limit=gGbaPacketWordCounts[lbl_8053AD08]*4;
+        limit=gGbaPacketWordCounts[gGbaPacketSizeIndex]*4;
         for(i=8;i<limit;i++) sum+=*q++;
     }
     p[0]=sum;
@@ -1901,7 +1901,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     GbaLink_WritePacketHeader(unused, player);
     s32 i;
     s32 start;
-    s32 max = (gGbaPacketWordCounts[lbl_8053AD08] - 2) * 2;
+    s32 max = (gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2) * 2;
     start = gGbaLinkReadPos[player];
     u16* data = (u16*)(gGbaLinkData + player * 0x100);
     for (i = 0; i < max; ++i) {
@@ -1920,7 +1920,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     for (; i < max; ++i) {
         ((u16*)(gGbaLinkData + player * 0x100))[start + i] = 0;
     }
-    s32 limit = gGbaPacketWordCounts[lbl_8053AD08] - 2;
+    s32 limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2;
     u8* rec = gGbaLinkPackets + player * 0x68;
     u16* words = (u16*)(gGbaLinkData + player * 0x100);
     for (s32 n = 0; n < limit; n++) {
@@ -1935,14 +1935,14 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
         u8* p;
         int limit;
         p = rec + 8;
-        limit = gGbaPacketWordCounts[lbl_8053AD08] * 4;
+        limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
         for (b = 8; b < limit; ++b) sum += *p++;
     } else {
         int b;
         u8* p;
         int limit;
         p = rec + 8;
-        limit = gGbaPacketWordCounts[lbl_8053AD08] * 4;
+        limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
         for (b = 8; b < limit; ++b) sum += *p++;
     }
     rec[0] = sum;
@@ -2023,7 +2023,7 @@ extern "C" void fn_8030801C(s32 context, s32 playerIndex)
         ((Ctl4_80301CD0*)fourthControl)->x = 0;
     }
 
-    tu80301_clearCtl(packet, gGbaPacketWordCounts[lbl_8053AD08] - 7);
+    tu80301_clearCtl(packet, gGbaPacketWordCounts[gGbaPacketSizeIndex] - 7);
 
     MsgEntry_80301CD0* entry = &((MsgEntry_80301CD0*)(lbl_804FBC18 + playerIndex * 0x2380))[lbl_80504A18[playerIndex]];
     u32 checksum = 0;
@@ -2032,14 +2032,14 @@ extern "C" void fn_8030801C(s32 context, s32 playerIndex)
         u8* payload;
         int packetEnd;
         payload = packet + 8;
-        packetEnd = gGbaPacketWordCounts[lbl_8053AD08] * 4;
+        packetEnd = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
         for (byteIndex = 8; byteIndex < packetEnd; byteIndex++) checksum += *payload++;
     } else {
         int byteIndex;
         u8* payload;
         int packetEnd;
         payload = packet + 8;
-        packetEnd = gGbaPacketWordCounts[lbl_8053AD08] * 4;
+        packetEnd = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
         for (byteIndex = 8; byteIndex < packetEnd; byteIndex++) checksum += *payload++;
     }
     packet[0] = checksum;
@@ -2061,7 +2061,7 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
 
     r25 = fn_8022EA0C(i);
     off = i * 0x68;
-    (q3 = (Rec3_80301CD0*)((e = gGbaLinkPackets + off) + 3))->lo = lbl_8053AD08;
+    (q3 = (Rec3_80301CD0*)((e = gGbaLinkPackets + off) + 3))->lo = gGbaPacketSizeIndex;
     q2 = (Rec2_80301CD0*)(e + 2);
     q2->c = r25;
     if (fn_8023DE58(r25) < 8) {
@@ -2303,7 +2303,7 @@ extern "C" s32 fn_8030905C(s32 self) {
         lbl_8053AD28[i] = 0;
         lbl_8053AD04[i] = 0;
     }
-    lbl_8053AD08 = 0;
+    gGbaPacketSizeIndex = 0;
     return self;
 }
 
