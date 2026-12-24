@@ -1662,7 +1662,8 @@ inline f32 tileToWorld8328(u16 tile, f32 origin) { return 8.0f * tile + origin; 
 inline bool roomSpecial8328() {
     if (*(u8*)(lbl_8053AAF8+0x7f)==0) return false;
     char* g = *(char**)(lbl_8053AAF8+4);
-    if ((*(s32*)(*(char**)(g+0xc)+4)==9 && *(s32*)(*(char**)(g+0xc)+8)==3)
+    char* stage = *(char**)(g+0xc);
+    if ((*(s32*)(stage+4)==9 && *(s32*)(stage+8)==3)
         || *(s32*)(*(char* volatile*)(g+0xc)+4)>=13) return true;
     return false;
 }
@@ -1807,8 +1808,8 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
                 const RoomActorRecord8328* rec=(const RoomActorRecord8328*)(data+offset);
                 id=(u32)rec->id[0]<<24|(u32)rec->id[1]<<16|(u32)rec->id[2]<<8|(u32)rec->id[3];
                 if (id==0x20202020) break;
-                param=(u32)rec->param[0]<<24|(u32)rec->param[1]<<16|(u32)rec->param[2]<<8|(u32)rec->param[3];
                 u8 layer=rec->layer;
+                param=(u32)rec->param[0]<<24|(u32)rec->param[1]<<16|(u32)rec->param[2]<<8|(u32)rec->param[3];
                 u8 y;
                 u8 x;
                 x=rec->x;y=rec->y;
