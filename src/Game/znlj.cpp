@@ -195,7 +195,7 @@ void Actor_DetachFromArea(void* this_);
 void detach__5ActorFv(void* this_);
 s32 RandomInt(s32 range);
 s32 ClassifyBamAngleToQuadrant(u16 angle);
-void fn_8022089C(void* this_, s32 state);
+void Znlj_SetState(void* this_, s32 state);
 
 // ZNLJ vtable slot 32: physics velocity update
 void fn_80220680(void* this_) {
@@ -232,7 +232,7 @@ void fn_802206FC(void* this_) {
     case 3:
         if (p->mItemFlags & 0x4000) {
             if (p->mPosZ <= 0.0f) {
-                fn_8022089C(this_, 4);
+                Znlj_SetState(this_, 4);
             }
         } else if (fn_801D05F8(this_, &p->mPosX, 48.0f) >= 0) {
             p->mItemFlags |= 0x4000;
@@ -243,7 +243,7 @@ void fn_802206FC(void* this_) {
             r->y1 = -1.0f;
             p->mBounds70 = *r;
             if (p->mPosZ <= 0.0f) {
-                fn_8022089C(this_, 4);
+                Znlj_SetState(this_, 4);
             }
         } else if (p->mPosZ <= 0.0f) {
             p->mVelZ = lbl_8053FE70;
@@ -252,7 +252,7 @@ void fn_802206FC(void* this_) {
     case 4:
         if (p->mPosZ <= 0.0f) {
             p->mJumpCount++;
-            fn_8022089C(this_, 5);
+            Znlj_SetState(this_, 5);
         }
         break;
     case 5:
@@ -260,7 +260,7 @@ void fn_802206FC(void* this_) {
             if (p->mJumpCount >= p->mMaxJumpCount) {
                 fn_8022149C(this_, 1);
             } else {
-                fn_8022089C(this_, 3);
+                Znlj_SetState(this_, 3);
             }
         }
         break;
@@ -273,7 +273,7 @@ void fn_802206FC(void* this_) {
 }
 
 // ZNLJ state transition handler
-void fn_8022089C(void* this_, s32 state) {
+void Znlj_SetState(void* this_, s32 state) {
     ZnljActor* p = (ZnljActor*)this_;
     switch (state) {
     case 3: {
