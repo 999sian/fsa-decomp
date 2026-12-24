@@ -60,14 +60,34 @@ struct Vwmd {
             fn_802D77BC(fn_802D6A9C(), room, 2);
         }
     }
+    // The flags in mask are set or cleared with switch id, if there is one.
+    inline void updateSwitchFlags(s32 id, u32 mask) {
+        if (id != 0) {
+            if (fn_802D800C(fn_802D6A9C(), id)) {
+                fn_802D77BC(fn_802D6A9C(), room, params & mask);
+            } else {
+                fn_802D7790(fn_802D6A9C(), room, mask);
+            }
+        }
+    }
+    inline void updateSwitchFlags(u32 mask) {
+        s32 id = switchId;
+        if (id != 0) {
+            if (fn_802D800C(fn_802D6A9C(), id)) {
+                fn_802D77BC(fn_802D6A9C(), room, params & mask);
+            } else {
+                fn_802D7790(fn_802D6A9C(), room, mask);
+            }
+        }
+    }
     void setParams();
 };
 
 // NONMATCHING (96.5%): retail keeps this in r31 and found/i in r30/r29.
 void Vwmd::update() {
     if (params & 2) {
-        s32 i;
         bool found = false;
+        s32 i;
         for (i = 0; (short)i < 4; i++) {
             if (room == fn_8023DE58(i) && fn_802373EC(i) == 2) {
                 found = true;
