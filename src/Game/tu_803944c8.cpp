@@ -1201,7 +1201,8 @@ struct MsgProc {
         str2c0[m2d0++] = -2;
         if (layout->m1a1 != 0) {
             const s8 top = lineTab[layout->m15c];
-            if (lineRow(top, slotLineAt(slot)) == 0) {
+            const u8 line = slotLine[slot];
+            if (lineRow(top, line) == 0) {
                 str2c0[m2d0++] = slotLine[slot] + (base + 0x20) - lineTab[layout->m15c];
                 return;
             }
