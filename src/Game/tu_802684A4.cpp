@@ -1885,7 +1885,7 @@ extern "C" void fn_8026F54C(u8* p) {
             off.z = src.z;
             pos += off;
             u16 r = fn_8022461C(&pos, *(s32*)(pl2 + 0x3b4));
-            if (r != 0 && r != 2 && r == 0x50) {
+            if (r == 0 || r == 2 || r == 0x50) {
                 ok = true;
             } else {
                 ok = false;
