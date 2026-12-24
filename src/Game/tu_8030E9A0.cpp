@@ -212,7 +212,8 @@ static inline void SmriPlayerBox(SmriActor* p, JGeometry::TBox2f& box) {
         if(p->players[i]==1){
             if(fn_8022DB04(i)) {
                 s32 handle=p->field_198;
-                if(fn_80238CB4(i)!=handle) continue;
+                s32 cur=fn_80238CB4(i);
+                if(cur!=handle) continue;
             }
             fn_80239878(i,&box,p->field_04,(s32)p->field_198);
         } else if(!fn_8023B0F4(i,&box,p->field_04,0,lbl_80541740)) p->players[i]=1;
@@ -234,14 +235,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if(*(s32*)(object+0x258)==11){
  JGeometry::TBox2f overlap(pb);
  if(overlap.intersect(box)){
- index=-1;
- for(;;){
- s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index); index=found; if(found<0)break;
- SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
- if(actor->state!=8)continue;
- if(actor->field_110!=p->field_110)continue;
- actor->state=9; break;
- }
+ SmriWakePartner(p);
  fn_803513C0(object);p->state=8;p->handle=other->field_198;break;
  }}}}}
  switch(p->state){
