@@ -361,15 +361,7 @@ static inline void oiwaUpdate(char* this_) {
         }
     }
     mapRoom = *(s32*)(this_ + 4);
-    u8* mgr = (u8*)fn_802D6A9C();
-    f32* area;
-    if (mapRoom < 8) {
-        area = (f32*)(mgr + 0xcc);
-    } else {
-        area = (f32*)(mgr + 0xdc);
-    }
-    off = area;
-    if (50.0f + off[3] < *(f32*)(this_ + 0x10)) {
+    if (50.0f + oiwaRoomArea((u8*)fn_802D6A9C(), mapRoom)[3] < *(f32*)(this_ + 0x10)) {
         *(u8*)(this_ + 0x11c) = 0;
     }
 }
