@@ -3724,6 +3724,49 @@ inline s32 linkIdxInto(char* p, s32& idx) {
     }
     return idx;
 }
+inline s32 getMode10(char* p, s32& linked, s32& me) {
+    if (countSharing50090R(p, linked, me) <= 1) {
+        return 5;
+    }
+    s32 l = S32(p, 0xd60);
+    if (l >= 0) {
+        return fn_8022CAF8(l);
+    }
+    return S32(p, 0x120c);
+}
+inline bool padActive10(char* p, s32& linked, s32& me) {
+    bool ok;
+    if (U8(p, 0xc80) == 0) {
+        ok = false;
+    } else if (U8(p, 0xcee) != 0) {
+        ok = false;
+    } else if (U8(p, 0x1215) != 0) {
+        ok = false;
+    } else if (U8(p, 0xca0) == 0) {
+        ok = false;
+    } else if (U8(p, 0xce9) == 0) {
+        ok = false;
+    } else {
+        ok = true;
+    }
+    if (!ok) {
+        return false;
+    }
+    if (getMode10(p, linked, me) == 4) {
+        if (S32(p, 0xd60) >= 0) {
+            me = fn_80234004(S32(p, 0xd60));
+        } else {
+            me = S32(p, 0x1224);
+        }
+        if (me != linkRank2(p)) {
+            return false;
+        }
+    }
+    if (U8(p, 0x11ea) == 0) {
+        return false;
+    }
+    return true;
+}
 inline s32 getMode9(char* p, s32& linked) {
     if (countSharingFirst(p, linked) <= 1) {
         return 5;
