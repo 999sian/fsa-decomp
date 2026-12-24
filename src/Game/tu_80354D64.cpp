@@ -431,7 +431,7 @@ extern "C" void fn_803558A4(u8* p) {
         }
         if(*(s32*)(p+0x2d0)==-1) break;
         accepted=0;
-        if(((s32*)(p+*(s32*)(p+0x2d0)*4))[0x244/4]>=4) {
+        if(((s32*)p + *(s32*)(p+0x2d0))[0x244/4]>=4) {
             player=p;
             for(filterIndex=0;filterIndex<4;filterIndex++,player+=4) {
                 if(*(s32*)(player+0x234)==*(s32*)(p+0x2d0) && !fn_8023E8F0(filterIndex)) {
@@ -440,7 +440,7 @@ extern "C" void fn_803558A4(u8* p) {
                 }
             }
         }
-        if(*(s32*)(p+*(s32*)(p+0x2d0)*4+0x244)>=4) {
+        if(((MrtaSideCounts*)p)->count[*(s32*)(p+0x2d0)]>=4) {
             record=p;
             player=p;
             order=p;
