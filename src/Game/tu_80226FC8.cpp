@@ -201,41 +201,43 @@ static inline u8 gateTransition(s32 idx, u32 param, void* from, void* to) {
     s32 target = room + 7;
     return fn_802317F0(idx, room == 0 ? room : target, from, to, kind);
 }
-extern "C" void fn_80227530(u8* p, GateBox box) {
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        fn_80226FC8(p, i);
-        box = *(GateBox*)(p + 0x60);
-        box.translate(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-        if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(i)) {
-            s32 room = gateRoom(*(u32*)(p + 0x90));
-            s32 current = fn_8023DE58(i);
-            if (current != room) continue;
+// For each player standing in the gate's trigger box, fires the gate transition once (with sparkle
+// effects at the four corners); a player must step clear of the slightly enlarged box to re-arm it.
+extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
+    s32 playerIndex;
+    for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+        fn_80226FC8(gate, playerIndex);
+        triggerBox = *(GateBox*)(gate + 0x60);
+        triggerBox.translate(*(f32*)(gate + 0xc), *(f32*)(gate + 0x10));
+        if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(playerIndex)) {
+            s32 targetRoom = gateRoom(*(u32*)(gate + 0x90));
+            s32 playerRoom = fn_8023DE58(playerIndex);
+            if (playerRoom != targetRoom) continue;
         }
-        if (fn_8023B0F4(i, (f32*)&box, *(u32*)(p + 4), 0, 8.0f)) {
-            if (p[i + 0x234] == 1) continue;
-            p[i + 0x234] = 1;
-            if (fn_802373EC(i) == 1 && fn_8023725C(i) >= 2 && fn_8023513C(i)) continue;
-            if (IsPlayerLinked(i) && fn_8022CAF8(i) != 4) {
-                s32 player = GetPlayerLinkTargetIndex(i);
-                if (fn_802373EC(player) == 1 && fn_8023725C(player) >= 2 && fn_8023513C(player)) continue;
+        if (fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
+            if (gate[playerIndex + 0x234] == 1) continue;
+            gate[playerIndex + 0x234] = 1;
+            if (fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && fn_8023513C(playerIndex)) continue;
+            if (IsPlayerLinked(playerIndex) && fn_8022CAF8(playerIndex) != 4) {
+                s32 linkedPlayer = GetPlayerLinkTargetIndex(playerIndex);
+                if (fn_802373EC(linkedPlayer) == 1 && fn_8023725C(linkedPlayer) >= 2 && fn_8023513C(linkedPlayer)) continue;
             }
-            if (gateTransition(i, *(u32*)(p + 0x90), p + 0xc, p + 0x238) && p[0x254] == 1) {
-                gateEffect(JGeometry::TVec3f(*(f32*)(p+0xc)-8.0f,*(f32*)(p+0x10)-8.0f,lbl_8053FF74),i,*(u32*)(p+4));
-                gateEffect(JGeometry::TVec3f(8.0f+*(f32*)(p+0xc),*(f32*)(p+0x10)-8.0f,lbl_8053FF74),i,*(u32*)(p+4));
-                gateEffect(JGeometry::TVec3f(*(f32*)(p+0xc)-8.0f,8.0f+*(f32*)(p+0x10),lbl_8053FF74),i,*(u32*)(p+4));
-                gateEffect(JGeometry::TVec3f(8.0f+*(f32*)(p+0xc),8.0f+*(f32*)(p+0x10),lbl_8053FF74),i,*(u32*)(p+4));
-                if (p[0x255] == 0) {
-                    SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_8053FF78,0x3e3,0,-2,0,0,1);
-                    p[0x255] = 1;
+            if (gateTransition(playerIndex, *(u32*)(gate + 0x90), gate + 0xc, gate + 0x238) && gate[0x254] == 1) {
+                gateEffect(JGeometry::TVec3f(*(f32*)(gate + 0xc) - 8.0f, *(f32*)(gate + 0x10) - 8.0f, lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
+                gateEffect(JGeometry::TVec3f(8.0f + *(f32*)(gate + 0xc), *(f32*)(gate + 0x10) - 8.0f, lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
+                gateEffect(JGeometry::TVec3f(*(f32*)(gate + 0xc) - 8.0f, 8.0f + *(f32*)(gate + 0x10), lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
+                gateEffect(JGeometry::TVec3f(8.0f + *(f32*)(gate + 0xc), 8.0f + *(f32*)(gate + 0x10), lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
+                if (gate[0x255] == 0) {
+                    SpawnParticleEffect(*(u32*)(gate + 4), gate + 0xc, lbl_8053FF78, 0x3e3, 0, -2, 0, 0, 1);
+                    gate[0x255] = 1;
                 }
             }
         } else {
-            box.x0 -= 1.0f;
-            box.y0 -= 1.0f;
-            box.x1 += 1.0f;
-            box.y1 += 1.0f;
-            if (!fn_8023B0F4(i, (f32*)&box, *(u32*)(p + 4), 0, 0.0f)) p[i + 0x234] = 0;
+            triggerBox.x0 -= 1.0f;
+            triggerBox.y0 -= 1.0f;
+            triggerBox.x1 += 1.0f;
+            triggerBox.y1 += 1.0f;
+            if (!fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 0.0f)) gate[playerIndex + 0x234] = 0;
         }
     }
 }
