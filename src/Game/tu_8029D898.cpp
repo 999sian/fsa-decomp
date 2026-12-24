@@ -1916,7 +1916,7 @@ extern "C" void fn_802A3948(char* self, const JGeometry::TVec2<f32>* __restrict 
     }
 }
 
-extern "C" const char* fn_802D9C4C(void*);
+extern "C" const char* GetStageTypeName(void*);
 extern "C" void LoadBgCharData(void*,void*,s32,s32,s32,s32);
 #pragma opt_propagation off
 #pragma opt_common_subs off
@@ -1942,7 +1942,7 @@ extern "C" void UpdateBgTileAnimation(char* p) {
         *(s32*)(p+0x18)=10;
         ++*(s32*)(p+0x1c);
         if (*(s32*)(p+0x1c)>=8) *(s32*)(p+0x1c)=0;
-        const char* name=fn_802D9C4C(fn_802D6A9C());
+        const char* name=GetStageTypeName(fn_802D6A9C());
         char c=*name;
         if (c=='l') {
             s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)]+0x2000;

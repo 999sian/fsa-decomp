@@ -238,7 +238,7 @@ u16 fn_802F9908(void* mgr, s32 room, u32 key);
 void SpawnParticleEffect(s32 room, Vec* vec, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 void fn_801F0E34(Actor* a, u32 id, s32 n);
 void fn_802D79E8(void* mgr, s32 room, s32 n, f32 a, f32 b);
-char* fn_802D9C4C(void* mgr);
+char* GetStageTypeName(void* mgr);
 }
 static inline Box4 platformRoomBox(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
@@ -549,7 +549,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                 v4.z = lbl_805408C8;
                 SpawnParticleEffect(a->field_04, &v4, 0x263, 0, 0, 0, 0, 1, lbl_805408CC);
                 if (*(s32*)(p + 0x234) == 4) {
-                    char* name = fn_802D9C4C(fn_802D6A9C());
+                    char* name = GetStageTypeName(fn_802D6A9C());
                     SpawnParticleEffect(a->field_04, &v4, 0x82, 1, 0, 0, 0, 1, lbl_805408CC);
                     SpawnParticleEffect(a->field_04, &v4, 0x83, 1, 0, 0, 0, 1, lbl_805408CC);
                     SpawnParticleEffect(a->field_04, &v4, 0x84, 1, 0, 0, 0, 1, lbl_805408CC);

@@ -2139,7 +2139,7 @@ extern "C" const char* fn_802D9C1C(char* p) {
     return lbl_805410DC;
 }
 
-extern "C" const char* fn_802D9C4C(char* p) {
+extern "C" const char* GetStageTypeName(char* p) {
     s32 index = *(s32*)(p + 0x40);
     if (index >= 0 && index < 28)
         return lbl_804A9660[index];

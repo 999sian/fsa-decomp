@@ -37,7 +37,7 @@ extern "C" s32 fn_8023DE58(s32 x);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802317F0(s32 i, s32 a, void* b, void* c, s32 d);
 extern "C" void* fn_802D6A9C();
-extern "C" void* fn_802D9C4C();
+extern "C" void* GetStageTypeName();
 extern "C" void fn_802D79E8(void* mgr, s32 mode, f32 a, f32 b, s32 c);
 extern "C" void fn_802A20F0(void* mgr, void* v, s32 a, s32 room, s32 c, s32 d);
 extern "C" void fn_802A1050(void* mgr, void* v);
@@ -488,7 +488,7 @@ extern "C" void fn_80295C40(void* p) {
     }
 
     fn_802D6A9C();
-    pc = (char*)fn_802D9C4C();
+    pc = (char*)GetStageTypeName();
     SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x82, 1, 0, 0, 0, 1);
     SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x83, 1, 0, 0, 0, 1);
     SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x84, 1, 0, 0, 0, 1);

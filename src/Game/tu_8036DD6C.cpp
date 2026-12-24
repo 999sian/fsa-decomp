@@ -86,7 +86,7 @@ extern const f32 lbl_80542D4C;
 extern const f32 lbl_80542D50;
 extern const f32 lbl_80542D54;
 extern "C" void* fn_802D6A9C(void);
-extern "C" void* fn_802D9C4C(void);
+extern "C" void* GetStageTypeName(void);
 extern "C" void fn_8036DFF8(u8* this_) {
     u16 pk = *(u32*)(this_ + 0x90) & 0x3ff;
     u32 tile;
@@ -148,7 +148,7 @@ extern "C" void fn_8036DFF8(u8* this_) {
 
 tail:
     fn_802D6A9C();
-    *(void**)(this_ + 0x238) = fn_802D9C4C();
+    *(void**)(this_ + 0x238) = GetStageTypeName();
     *(s32*)(this_ + 0x23c) = -1;
     {
         s8 c = *(s8*)(*(char**)(this_ + 0x238));

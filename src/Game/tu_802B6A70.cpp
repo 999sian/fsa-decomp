@@ -44,7 +44,7 @@ extern const f32 lbl_80540A7C;
 extern const f32 lbl_80540A80;
 extern const f32 lbl_80540A84;
 extern "C" void* fn_802D6A9C(void);
-extern "C" void* fn_802D9C4C(void* mgr);
+extern "C" void* GetStageTypeName(void* mgr);
 extern "C" u8 fn_802D7544(void* mgr, void* arg);
 extern "C" void fn_8029D8F0(void* mgr, const Vec3f& pos, s32 room, s32 n, s32 flag);
 extern "C" void* lbl_8053AC98;
@@ -279,7 +279,7 @@ extern "C" void fn_802B7568(u8* p) {
     *(s32*)(p + 0x23c) = 2;
     *(s32*)(p + 0x234) = 0;
     mgr = fn_802D6A9C();
-    *(void**)(p + 0x248) = fn_802D9C4C(mgr);
+    *(void**)(p + 0x248) = GetStageTypeName(mgr);
     *(s32*)(p + 0x230) = 0;
     *(s32*)(p + 0x240) = 0;
     if (fn_802D7544(fn_802D6A9C(), *(void**)(p + 0x16c))) {

@@ -274,7 +274,7 @@ extern "C" u16 fn_802F9908(void*,u32,u32);
 extern "C" void SpawnParticleEffect(u32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_801F0E34(void*,u32,u32);
 extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
-extern "C" const char* fn_802D9C4C(void*);
+extern "C" const char* GetStageTypeName(void*);
 struct Tfl2Virtual {
 virtual void v0();
 virtual void v1();
@@ -510,7 +510,7 @@ JGeometry::TVec3<f32> v;
 v.x=lbl_80541464+(lbl_80541468+*(f32*)(p+0xc));v.y=lbl_80541464+*(f32*)(p+0x10);v.z=lbl_80541440;
 SpawnParticleEffect(*(u32*)(p+4),&v,0x263,0,0,0,0,1,lbl_80541444);
 if(*(s32*)(p+0x234)==4){
-const char* name=fn_802D9C4C(fn_802D6A9C());
+const char* name=GetStageTypeName(fn_802D6A9C());
 SpawnParticleEffect(*(u32*)(p+4),&v,130,1,0,0,0,1,lbl_80541444);
 SpawnParticleEffect(*(u32*)(p+4),&v,131,1,0,0,0,1,lbl_80541444);
 SpawnParticleEffect(*(u32*)(p+4),&v,132,1,0,0,0,1,lbl_80541444);

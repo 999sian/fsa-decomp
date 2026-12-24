@@ -640,7 +640,7 @@ extern "C" void fn_8033B9D8(u8* self) {
     }
 }
 
-extern "C" void* fn_802D9C4C(void* mgr = 0);
+extern "C" void* GetStageTypeName(void* mgr = 0);
 extern const f32 lbl_8054211C, lbl_80542114, lbl_80542138, lbl_8054213C, lbl_80542140, lbl_80542144, lbl_80542148, lbl_8054214C, lbl_80542150, lbl_80542154, lbl_80542158, lbl_8054215C;
 // Decodes spawn parameters and initializes the actor's timers and collision bounds.
 extern "C" void fn_8033BAC8(Actor* actor) {
@@ -714,7 +714,7 @@ extern "C" void fn_8033BAC8(Actor* actor) {
         actor->field_68 = lbl_8054214C;
         actor->field_6C = lbl_8054214C;
         *(u16*)((u8*)actor + 0x25c) = 0x800;
-        *(void**)((u8*)actor + 0x288) = fn_802D9C4C(fn_802D6A9C());
+        *(void**)((u8*)actor + 0x288) = GetStageTypeName(fn_802D6A9C());
         actor->field_114 = 2;
         break;
     case 3:
@@ -727,7 +727,7 @@ extern "C" void fn_8033BAC8(Actor* actor) {
         actor->field_68 = lbl_80542154;
         actor->field_6C = lbl_80542154;
         *(u16*)((u8*)actor + 0x25c) = 0x400;
-        *(void**)((u8*)actor + 0x288) = fn_802D9C4C(fn_802D6A9C());
+        *(void**)((u8*)actor + 0x288) = GetStageTypeName(fn_802D6A9C());
         actor->field_114 = 4;
         *(u32*)((u8*)actor + 0x268) = 2;
         break;

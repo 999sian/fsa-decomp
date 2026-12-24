@@ -207,7 +207,7 @@ struct Tu802F5040Tbl {
 extern "C" void fn_802FA3FC(void* mgr);
 extern "C" void fn_802FF798(void* mgr);
 extern "C" void fn_8013B438(void* mgr);
-extern "C" void* fn_802D9C4C(void*);
+extern "C" void* GetStageTypeName(void*);
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
 extern "C" f32 lbl_80541560;
 extern "C" void fn_80432750(void* obj, u32 flag, f32 a, f32 b, f32 c, f32 d);
@@ -1881,7 +1881,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
     u8* base = lbl_8046F940;
 
     k = lbl_80541518;
-    c = (s8)*(u8*)fn_802D9C4C(fn_802D6A9C());
+    c = (s8)*(u8*)GetStageTypeName(fn_802D6A9C());
     res = ((Tu802F5040ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x54494D47, (const char*)(base + 0x1888));
     *(s32*)(tex + 0x28) = 0;
     storeTIMG__10JUTTextureFPC7ResTIMGUc(tex, res, 0);
