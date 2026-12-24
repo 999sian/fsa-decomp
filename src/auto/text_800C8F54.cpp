@@ -374,6 +374,7 @@ struct J3DCurrentMtx : public J3DCurrentMtxInfo {
 class J3DMaterial {
 public:
     J3DMaterial() { initialize(); }
+    ~J3DMaterial() {}
 
     virtual void calc(const f32 (*)[4]);
     virtual void calcDiffTexMtx(const f32 (*)[4]);
@@ -986,7 +987,7 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
     u32 indOrderCopy, indOrder, indScale, indStageCopy, indStage;
     u16 chanCopy[2], zCopy[2], z[2], chan[2];
     u8 nTev;
-    u8 nTex;
+    u32 nTex;
     u8 nInd;
     u8 swapAlpha;
     u8 swapColor;
@@ -1015,7 +1016,7 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
     ((J3DPEBlock*)*(void**)((u8*)material + 0x34))->v20(zCopy);
     ((J3DPEBlock*)*(void**)((u8*)material + 0x34))->v23(fn_800CBB2C((void*)self, idx));
     ((J3DPEBlock*)*(void**)((u8*)material + 0x34))->v26(((u8 (*)(const J3DMaterialFactory*, int))fn_800CBB64)(self, idx));
-    nTev = (*(u8 (***)(void*))*(void**)((u8*)material + 0x2c))[38](*(void**)((u8*)material + 0x2c));
+    nTev = ((J3DTevBlock*)*(void**)((u8*)material + 0x2c))->v38();
     for (u8 i = 0; i < 8; i++) {
         ((J3DTevBlock*)*(void**)((u8*)material + 0x2c))->v19(i, ((u16 (*)(const J3DMaterialFactory*, int, int))fn_800CB2CC)(self, idx, i));
     }
@@ -1035,13 +1036,13 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
     u32 no;
     u16* swap;
     u32 stageIndex;
-    u8* entry;
     u8* data = (u8*)self->mInitData;
     u16* remap = self->mMatRemapTable;
+    u8* entry;
     for (stageIndex = 0; (u8)stageIndex < nTev; stageIndex++) {
-        entry = data + remap[idx] * 0x14c;
+        entry = data + idx[remap] * 0x14c;
         ((void (*)(void*, const J3DMaterialFactory*, int, int))fn_800CB460)(stage, self, idx, (u8)stageIndex);
-        no = (u8)stageIndex;
+        no = stageIndex & 0xff;
         stageCopy[0] = stage[0];
         stageCopy[1] = stage[1];
         ((J3DTevBlock*)*(void**)((u8*)material + 0x2c))->v40(no, stageCopy);
@@ -1056,10 +1057,10 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
             st[7] = (st[7] & ~3) | swapColor;
         }
     }
-    u8* init = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
+    u8* tevInit = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
     for (u8 i = 0; i < nTev; i++) {
         u32 n = i;
-        u8 v = init[0x9c + n];
+        u8 v = tevInit[0x9c + n];
         if (v != 0xff) ((J3DTevBlock*)*(void**)((u8*)material + 0x2c))->v31(n, v);
         else ((J3DTevBlock*)*(void**)((u8*)material + 0x2c))->v31(n, 0xc);
     }
@@ -1072,7 +1073,7 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
         chanCopy[0] = chan[0];
         ((J3DColorBlock*)*(void**)((u8*)material + 0x24))->v21(i, chanCopy);
     }
-    init = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
+    u8* init = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
     if (init[3] != 0xff) nTex = ((u8*)self->unk_0C[6])[init[3]];
     else nTex = 0;
     ((J3DTexGenBlock*)*(void**)((u8*)material + 0x28))->v15(((u8 (*)(const J3DMaterialFactory*, int))fn_800CB15C)(self, idx));
@@ -1080,7 +1081,7 @@ extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial*
         ((J3DTexGenBlock*)*(void**)((u8*)material + 0x28))->v19(i, ((void* (*)(const J3DMaterialFactory*, int, int))fn_800CB1F4)(self, idx, i));
     }
     for (u8 i = 0; i < nTex; i++) {
-        ((void (*)(u32*, const J3DMaterialFactory*, int))fn_800CB194)(texCoord, self, idx);
+        ((void (*)(u32*, const J3DMaterialFactory*, int, int))fn_800CB194)(texCoord, self, idx, i);
         texCoordCopy[0] = texCoord[0];
         *(u16*)&texCoordCopy[1] = *(u16*)&texCoord[1];
         ((J3DTexGenBlock*)*(void**)((u8*)material + 0x28))->v17(i, texCoordCopy);
