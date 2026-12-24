@@ -2091,7 +2091,6 @@ extern "C" void fn_802FA3FC(void* mgr) {
     }
     __dt__10JUTTextureFv(tex, -1);
 }
-#pragma opt_propagation on
 #pragma opt_lifetimes off
 #pragma opt_loop_invariants off
 extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 paletteFlag, u8 shade, u8 alpha, s32* wave) {
