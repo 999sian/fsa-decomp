@@ -516,12 +516,11 @@ struct SubB {
 
 
 // fn_804009CC - constructor of the game object at lbl_804B0F50.
-extern "C" void* fn_804009CC(void* this_) {
-	u8* p = (u8*)this_;
-	u8* cfg = lbl_80529DEC;
-	lbl_8053AAF0 = p;
-	*(void**)this_ = lbl_804B0F50;
-	if (cfg[0x223] == 1) {
+extern "C" void* fn_804009CC(u8* p) {
+	u8* cfg;
+	*(void**)p = lbl_804B0F50;
+	cfg = lbl_80529DEC;
+	if ((lbl_8053AAF0 = p, cfg[0x223] == 1)) {
 		p[0x7a] = 1;
 		cfg[0x223] = 0;
 	} else {
