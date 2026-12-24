@@ -1956,82 +1956,86 @@ void fn_80274728(char* p) {
     }
     fn_802765C0(p);
 }
-void fn_80274988(char* p) {
-    U8(p, 0x3fa)++;
-    S16(p, 0x11c0) = 0;
-    if (fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
-        if (U8(p, 0x3fa) < 3) {
-            U8(p, 0x3fb) = 9;
-            S16(p, 0x11c0) = -0x6000;
-        } else if (U8(p, 0x3fa) < 7) {
-            U8(p, 0x3fb) = 8;
-            S16(p, 0x11c0) = -0x7000;
-        } else if (U8(p, 0x3fa) < 8) {
-            U8(p, 0x3fb) = 9;
-            S16(p, 0x11c0) = -0x6000;
-        } else if (U8(p, 0x3fa) < 9) {
-            U8(p, 0x3fb) = 10;
-            S16(p, 0x11c0) = -0x4000;
-        } else if (U8(p, 0x3fa) < 10) {
-            U8(p, 0x3fb) = 0;
-            S16(p, 0x11c0) = -0x2000;
-        } else if (U8(p, 0x3fa) < 0x1f) {
-            U8(p, 0x3fb) = ((U8(p, 0x3fa) - 10) / 3 + 1) & 7;
-            S16(p, 0x11c0) = (U8(p, 0x3fa) - 10) * 0xaaa;
-        } else if (U8(p, 0x3fa) < 0x22) {
-            U8(p, 0x3fb) = 11;
-            S16(p, 0x11c0) = (U8(p, 0x3fa) - 10) * 0xaaa;
+// Spin attack: advances the swing frame (+0x3FA) and sets the sword sprite (+0x3FB) and the
+// sword angle (+0x11C0) for it: a wind-up, then a full turn (slower, 0xAAA per frame, for a lone
+// player in mode 3; 0x1000 per frame otherwise), then back to the normal state. The angle is
+// turned to the facing (+0x3DC) and mirrored when the room is flipped, then the sword is updated.
+void fn_80274988(char* player) {
+    U8(player, 0x3fa)++;
+    S16(player, 0x11c0) = 0;
+    if (fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4))) {
+        if (U8(player, 0x3fa) < 3) {
+            U8(player, 0x3fb) = 9;
+            S16(player, 0x11c0) = -0x6000;
+        } else if (U8(player, 0x3fa) < 7) {
+            U8(player, 0x3fb) = 8;
+            S16(player, 0x11c0) = -0x7000;
+        } else if (U8(player, 0x3fa) < 8) {
+            U8(player, 0x3fb) = 9;
+            S16(player, 0x11c0) = -0x6000;
+        } else if (U8(player, 0x3fa) < 9) {
+            U8(player, 0x3fb) = 10;
+            S16(player, 0x11c0) = -0x4000;
+        } else if (U8(player, 0x3fa) < 10) {
+            U8(player, 0x3fb) = 0;
+            S16(player, 0x11c0) = -0x2000;
+        } else if (U8(player, 0x3fa) < 31) {
+            U8(player, 0x3fb) = ((U8(player, 0x3fa) - 10) / 3 + 1) & 7;
+            S16(player, 0x11c0) = (U8(player, 0x3fa) - 10) * 0xaaa;
+        } else if (U8(player, 0x3fa) < 34) {
+            U8(player, 0x3fb) = 11;
+            S16(player, 0x11c0) = (U8(player, 0x3fa) - 10) * 0xaaa;
         } else {
-            U8(p, 0x3fb) = 11;
-            fn_802A20F0(lbl_8053AC98, p + 0x8, S32(p, 0x4), PTR(p, 0x3b4), 0, 1);
-            Player_RequestState(p, 0);
+            U8(player, 0x3fb) = 11;
+            fn_802A20F0(lbl_8053AC98, player + 0x8, S32(player, 0x4), PTR(player, 0x3b4), 0, 1);
+            Player_RequestState(player, 0);
         }
     } else {
-        if (U8(p, 0x3fa) < 3) {
-            U8(p, 0x3fb) = 9;
-            S16(p, 0x11c0) = -0x6000;
-        } else if (U8(p, 0x3fa) < 7) {
-            U8(p, 0x3fb) = 8;
-            S16(p, 0x11c0) = -0x7000;
-        } else if (U8(p, 0x3fa) < 8) {
-            U8(p, 0x3fb) = 9;
-            S16(p, 0x11c0) = -0x6000;
-        } else if (U8(p, 0x3fa) < 9) {
-            U8(p, 0x3fb) = 10;
-            S16(p, 0x11c0) = -0x4000;
-        } else if (U8(p, 0x3fa) < 10) {
-            U8(p, 0x3fb) = 0;
-            S16(p, 0x11c0) = -0x2000;
-        } else if (U8(p, 0x3fa) < 0x18) {
-            U8(p, 0x3fb) = ((U8(p, 0x3fa) - 10) / 2 + 1) & 7;
-            S16(p, 0x11c0) = (U8(p, 0x3fa) - 10) * 0x1000;
-        } else if (U8(p, 0x3fa) < 0x1a) {
-            U8(p, 0x3fb) = 11;
-            S16(p, 0x11c0) = (U8(p, 0x3fa) - 10) * 0x1000;
+        if (U8(player, 0x3fa) < 3) {
+            U8(player, 0x3fb) = 9;
+            S16(player, 0x11c0) = -0x6000;
+        } else if (U8(player, 0x3fa) < 7) {
+            U8(player, 0x3fb) = 8;
+            S16(player, 0x11c0) = -0x7000;
+        } else if (U8(player, 0x3fa) < 8) {
+            U8(player, 0x3fb) = 9;
+            S16(player, 0x11c0) = -0x6000;
+        } else if (U8(player, 0x3fa) < 9) {
+            U8(player, 0x3fb) = 10;
+            S16(player, 0x11c0) = -0x4000;
+        } else if (U8(player, 0x3fa) < 10) {
+            U8(player, 0x3fb) = 0;
+            S16(player, 0x11c0) = -0x2000;
+        } else if (U8(player, 0x3fa) < 24) {
+            U8(player, 0x3fb) = ((U8(player, 0x3fa) - 10) / 2 + 1) & 7;
+            S16(player, 0x11c0) = (U8(player, 0x3fa) - 10) * 0x1000;
+        } else if (U8(player, 0x3fa) < 26) {
+            U8(player, 0x3fb) = 11;
+            S16(player, 0x11c0) = (U8(player, 0x3fa) - 10) * 0x1000;
         } else {
-            U8(p, 0x3fb) = 11;
-            fn_802A20F0(lbl_8053AC98, p + 0x8, S32(p, 0x4), PTR(p, 0x3b4), 0, 1);
-            Player_RequestState(p, 0);
+            U8(player, 0x3fb) = 11;
+            fn_802A20F0(lbl_8053AC98, player + 0x8, S32(player, 0x4), PTR(player, 0x3b4), 0, 1);
+            Player_RequestState(player, 0);
         }
     }
-    switch (S32(p, 0x3dc)) {
+    switch (S32(player, 0x3dc)) {
     case 0:
         break;
     case 1:
-        S16(p, 0x11c0) += 0x8000;
+        S16(player, 0x11c0) += 0x8000;
         break;
     case 2:
-        S16(p, 0x11c0) += 0x4000;
+        S16(player, 0x11c0) += 0x4000;
         break;
     case 3:
-        S16(p, 0x11c0) -= 0x4000;
+        S16(player, 0x11c0) -= 0x4000;
         break;
     }
-    char* base = (char*)PTR(p, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
-        S16(p, 0x11c0) = -S16(p, 0x11c0);
+    char* room = (char*)PTR(player, 0x3b4);
+    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + room + 0x31df) != 0) {
+        S16(player, 0x11c0) = -S16(player, 0x11c0);
     }
-    fn_802765C0(p);
+    fn_802765C0(player);
 }
 
 extern "C" void UpdateEmitterPosition(void*,void*,s32,s32,s32);
