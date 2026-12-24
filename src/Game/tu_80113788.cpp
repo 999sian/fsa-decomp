@@ -1035,6 +1035,8 @@ static inline void clearEffects(char* self, int i) {
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
 extern "C" void* fn_80115590(char* self) {
+    s32 i;
+
     fn_8010E074(self);
     *(void**)self = lbl_8049D83C;
     *(u8*)(self + 0x230) = 1;
@@ -1058,7 +1060,7 @@ extern "C" void* fn_80115590(char* self) {
     *(s32*)(self + 0x2a0) = 0;
     *(s32*)(self + 0x2a4) = 0;
     *(s32*)(self + 0x2e4) = 0;
-    clearEffects(self, 0);
+    clearEffectSlots(self, i);
     fn_80458F9C(gSoundMgr, 0x3c);
     return self;
 }
