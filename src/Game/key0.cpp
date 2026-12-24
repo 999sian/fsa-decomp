@@ -1214,7 +1214,7 @@ create:
         *(u8*)(p+0x2b5)=1;
         tile=getMapCellType(p+0xc,*(s32*)(p+4));
         if (tile==0xd || tile==0x3b) {
-            key0FirstPlayer(hit, mask, player);
+            player = key0FirstPlayer(hit, mask);
             if (fn_8022F6E8(player,*(s32*)(p+0x198))==1) {
                 *(s32*)(p+0x29c)=player;
                 *(s32*)(p+0x240)=10;
