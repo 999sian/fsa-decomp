@@ -606,7 +606,6 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
     f32 py;
     s32 k;
     s8 r;
-    s16 old;
 
     if (self[0x245] != 0) {
         u8* p = fn_801902C0();
@@ -687,7 +686,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(self + 0x23a) = (s16)((-(lbl_8054287C * (f32)*(s16*)(self + 0x238)) - lbl_805428A8 * (f32)*(s16*)(self + 0x230)) / lbl_805428AC);
     }
     *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
-    old = *(s16*)(self + 0x230);
+    s16 old = *(s16*)(self + 0x230);
     *(s16*)(self + 0x230) = old + *(s16*)(self + 0x238);
     if ((s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) == 2) {
         if (*(s16*)(self + 0x230) <= -0x3e00) {
@@ -723,7 +722,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         fillPanelTiles(self, 1);
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_801F0D20(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
