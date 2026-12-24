@@ -19,7 +19,7 @@ static JGeometry::TBox2f sSquareEdgeBoxes[4] = {
     JGeometry::TBox2f(-31.0f, -31.0f, -17.0f, 31.0f),
     JGeometry::TBox2f(17.0f, -31.0f, 31.0f, 17.0f),
 };
-static JGeometry::TBox2f lbl_8050AE38[10] = {
+static JGeometry::TBox2f sShapeBoxPairs[10] = {
     JGeometry::TBox2f(-14.0f, -6.0f, 0.0f, 22.0f),
     JGeometry::TBox2f(0.0f, -22.0f, 14.0f, 6.0f),
     JGeometry::TBox2f(-14.0f, -22.0f, 0.0f, -8.0f),
@@ -679,7 +679,7 @@ extern "C" s32 fn_803502CC(u8* self) {
         }
     } else if (*(s32*)(self + 0x258) >= 0x10 && *(s32*)(self + 0x258) <= 0x14) {
         for (s32 i = 0; i < 2; i++) {
-            box->set(((JGeometry::TBox2f(*)[2])lbl_8050AE38)[*(s32*)(self + 0x258) - 0x10][i]);
+            box->set(((JGeometry::TBox2f(*)[2])sShapeBoxPairs)[*(s32*)(self + 0x258) - 0x10][i]);
             if (*(s32*)(self + 0x268) == 0 || *(s32*)(self + 0x268) == 1) {
                 *(f32*)(self + 0x8c) -= lbl_80542604;
             } else {
@@ -917,7 +917,7 @@ extern "C" s32 fn_80350974(u8* self) {
             f32 sv2 = *(f32*)(self + 0x88);
             f32 sv3 = *(f32*)(self + 0x8c);
             for (k = 0; k < 2; k++) {
-                f32* p = (f32*)((u8*)lbl_8050AE38 + (*(s32*)(self + 0x258) - 0x10) * 0x20 + k * 16);
+                f32* p = (f32*)((u8*)sShapeBoxPairs + (*(s32*)(self + 0x258) - 0x10) * 0x20 + k * 16);
                 *(f32*)(self + 0x80) = p[0];
                 *(f32*)(self + 0x84) = p[1];
                 *(f32*)(self + 0x88) = p[2];
