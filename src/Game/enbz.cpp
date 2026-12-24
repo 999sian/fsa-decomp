@@ -90,22 +90,26 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, EnbzVec* pos, u32 arg2, s32 a, s32 b);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 handle);
 
+// Enemy spawner: fills every empty slot with an enemy (from the parameter, or a random
+// gEnbzSpawnTable entry) spread out around itself, with a smoke puff, then watches them;
+// without respawn a single loss restarts the 1200-frame wait, with respawn all must be gone.
 extern "C" void Enbz_Update(ENBZ* this_) {
     switch (this_->state) {
-    case 0:
+    case ENBZ_STATE_SPAWN:
         if (this_->timer0 != 0) {
             break;
         }
         {
             int i;
             for (i = 0; i < this_->count; i++) {
-                if (this_->handles[i] == -1) {
+                if (this_->handles[i] == ENBZ_NO_HANDLE) {
                     u32 id = this_->spawnId;
                     u32 arg = this_->spawnArg;
                     if (this_->spawnId == 0) {
-                        u32* e = &gEnbzSpawnTable[(int)(5.99f * lbl_8053AAF8->rnd.get_ufloat_1())];
-                        id = e[0];
-                        arg = e[1];
+                        // indexes words, not pairs: only the first three pairs' words are picked
+                        u32* entry = &gEnbzSpawnTable[(int)(5.99f * lbl_8053AAF8->rnd.get_ufloat_1())];
+                        id = entry[0];
+                        arg = entry[1];
                     }
                     EnbzVec pos;
                     pos.x = this_->pos.x;
@@ -117,35 +121,35 @@ extern "C" void Enbz_Update(ENBZ* this_) {
                         pos.x = pos.x + 16.0f * i;
                     }
                     pos.x += 8.0f - 16.0f * lbl_8053AAF8->rnd.get_ufloat_1();
-                    EnbzGame* g = lbl_8053AAF8;
-                    pos.y += 8.0f - 16.0f * g->rnd.get_ufloat_1();
+                    EnbzGame* game = lbl_8053AAF8;
+                    pos.y += 8.0f - 16.0f * game->rnd.get_ufloat_1();
                     this_->handles[i] = Actor_CreateByID(GetActorPool(), id, this_->m_4, &pos, arg, -1, -1);
                     if (this_->handles[i] != 0) {
                         Actor_CreateByID(GetActorPool(), 'HBMB', this_->m_4, &pos, 0xb, -1, -1);
                     }
                 }
             }
-            this_->state = 1;
+            this_->state = ENBZ_STATE_WATCH;
         }
-    case 1:
+    case ENBZ_STATE_WATCH:
         if (this_->timer0 == 0) {
             int i;
-            int dead;
-            for (i = 0, dead = 0; i < this_->count; i++) {
+            int gone;
+            for (i = 0, gone = 0; i < this_->count; i++) {
                 if (ActorPool_GetByHandle(GetActorPool(), this_->handles[i]) == 0) {
-                    this_->handles[i] = -1;
+                    this_->handles[i] = ENBZ_NO_HANDLE;
                     if (this_->respawn == 0) {
-                        this_->state = 0;
-                        this_->timer0 = 1200;
+                        this_->state = ENBZ_STATE_SPAWN;
+                        this_->timer0 = ENBZ_RESPAWN_DELAY;
                         goto end;
                     }
-                    dead++;
+                    gone++;
                 }
             }
-            this_->timer0 = 8;
-            if (dead == this_->count && this_->respawn == 1) {
-                this_->timer0 = 1200;
-                this_->state = 0;
+            this_->timer0 = ENBZ_CHECK_INTERVAL;
+            if (gone == this_->count && this_->respawn == 1) {
+                this_->timer0 = ENBZ_RESPAWN_DELAY;
+                this_->state = ENBZ_STATE_SPAWN;
             }
         }
         break;
