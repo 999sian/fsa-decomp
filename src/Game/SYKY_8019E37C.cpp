@@ -171,7 +171,6 @@ extern "C" void fn_8019E37C(u8* p) {
         break;
     }
 }
-#pragma opt_propagation reset
 extern "C" void fn_8019E480(u8* p) {
     DrawRec rec;
     f32 mtx[3][4];
