@@ -321,6 +321,24 @@ static inline void SetTile0(JGeometry::TVec2<f32>* pos, u16 value) {
     }
 }
 
+// WaveSetTile2 with a halfword tile value.
+static inline void WaveSetTile16(const JGeometry::TVec2<f32>* pos, s32 room, u16 value) {
+    s32 tile;
+    void* mgr;
+    JGeometry::TVec2<f32> t;
+    t.y = pos->y;
+    t.x = pos->x;
+    mgr = lbl_8053AC98;
+    *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
+    tile = *(s32*)((u8*)mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
+    if (tile != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, tile, 1);
+    }
+}
+
 // Sets tile `idx` of room to `value` and refreshes it.
 static inline void SetTileAt(u32 room, s32 idx, u16 value) {
     fn_802D782C(fn_802D6A9C(), 1);
