@@ -213,14 +213,13 @@ OSSramEx* __OSLockSramEx()
 	return LockSram(sizeof(OSSram));
 }
 
-/**
- * @note Address: 0x800F0DE8
- * @note Size: 0x33C
- */
+// Releases the SRAM control block. When commit is set, recomputes the checksums (if the
+// change touches the start of SRAM), clears an invalid GBA boot mode, and writes the dirty
+// part of the cached SRAM (from Scb.offset on) back to the RTC. Returns whether SRAM is in sync.
 static BOOL UnlockSram(BOOL commit, u32 offset)
 {
 	u16* p;
-	u16* ptr2;
+	u16* unused;
 
 	if (commit) {
 		if (offset == 0) {
@@ -241,10 +240,7 @@ static BOOL UnlockSram(BOOL commit, u32 offset)
 			Scb.offset = offset;
 		}
 
-		// this isn't in prime?
 		if (Scb.offset <= 20) {
-			// this seems to work? esp. since we have GbsMode functions when prime doesn't
-			// wacky tho
 			OSSramEx* sramEx = (OSSramEx*)(&Scb.sram[20]);
 			if ((u32)(sramEx->gbs & 0x7C00) == 0x5000 || (u32)(sramEx->gbs & 0xC0) == 0xC0) {
 				sramEx->gbs = 0;
