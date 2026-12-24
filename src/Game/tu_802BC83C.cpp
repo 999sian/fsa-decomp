@@ -6,7 +6,7 @@
 extern void* lbl_8053AAF8;
 extern "C" u8 fn_801EE3C0(s32 id);
 extern "C" u8 fn_802D7384(void* mgr, u32 v);
-extern "C" u16 fn_80226850(void* a, s32 b);
+extern "C" u16 getMapTileId(void* a, s32 b);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" f32 lbl_8046D3B0[];
 extern "C" f32 lbl_8046D3F0[];
@@ -108,7 +108,7 @@ extern "C" void fn_802BC9F8(u8* p) {
     switch(*(u32*)(p+0x240)) {
     case 0:
         *(s32*)(p+0x240)=1;
-        *(u16*)(p+0x29c)=fn_80226850(p+0xc,*(s32*)(p+4));
+        *(u16*)(p+0x29c)=getMapTileId(p+0xc,*(s32*)(p+4));
         if(fn_801EE3C0(*(u16*)(p+0x29c))==1) {
             fn_801F0E34(p,0x3002f,0);
             fn_802A20F0(lbl_8053AC98,p+0xc,*(s32*)(p+0x258),*(s32*)(p+4),0x10000,1);
@@ -118,7 +118,7 @@ extern "C" void fn_802BC9F8(u8* p) {
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x254,0,0,0,0,1);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x255,0,0,0,0,1);
             tmpB.set(*(f32*)(p+0xc),*(f32*)(p+0x10)-lbl_80540BBC,lbl_80540BC0);
-            if(fn_80226850(&tmpB,*(s32*)(p+4))==0x3eb) {
+            if(getMapTileId(&tmpB,*(s32*)(p+4))==0x3eb) {
                 *(JGeometry::TVec3<f32>*)(p+0x284)=*(JGeometry::TVec3<f32>*)(p+0xc);
                 *(f32*)(p+0x10)-=lbl_80540BBC;
                 *(s32*)(p+0x240)=5;
@@ -153,7 +153,7 @@ extern "C" void fn_802BC9F8(u8* p) {
             tmpA[2] = *(f32*)(p + 0x14);
             *(s32*)(p + 0x27c) = k + 1;
             *(u8*)(p + 0x278) = *(u8*)(p + 0x278) + 1;
-            if (fn_801EE3C0(fn_80226850(tmpA, *(s32*)(p+4))) == 1 && *(s32*)(p + 0x250) != 5 && *(s32*)(p + 0x250) != 6) {
+            if (fn_801EE3C0(getMapTileId(tmpA, *(s32*)(p+4))) == 1 && *(s32*)(p + 0x250) != 5 && *(s32*)(p + 0x250) != 6) {
                 *(s32*)(p + 0x270) = (s32)(tmpA[0] - *(f32*)(p + 0x25c));
                 *(s32*)(p + 0x274) = (s32)(tmpA[1] - *(f32*)(p + 0x260));
                 if (*(s32*)(p + 0x270) < 0) {
@@ -213,7 +213,7 @@ extern "C" void fn_802BC9F8(u8* p) {
             if(room>=8) Actor_CreateByID(GetActorPool(),0x4b4d5249,room,p+0xc,0,-1,-1);
             *(f32*)(p+0x288)-=lbl_80540BBC;
             *(f32*)(p+0x10)-=lbl_80540BCC;
-            if(fn_80226850(p+0xc,*(s32*)(p+4))!=0x3eb) {
+            if(getMapTileId(p+0xc,*(s32*)(p+4))!=0x3eb) {
                 *(f32*)(p+0x10)+=lbl_80540BBC;
                 fn_802A3948(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x3e0);
                 ((Actor*)p)->v07();
@@ -248,7 +248,7 @@ extern "C" Actor* fn_802BD1A8(Actor* a, s16 n) {
 
 extern "C" u8 fn_801EE3C0(s32 id);
 extern "C" u8 fn_802D7384(void* mgr, u32 v);
-extern "C" u16 fn_80226850(void* a, s32 b);
+extern "C" u16 getMapTileId(void* a, s32 b);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern void* lbl_8053AAF8;
 // Initialize the actor's spawn settings, stage cell, collision bounds, and particles.
@@ -302,7 +302,7 @@ extern "C" void fn_802BD25C(Actor* actor) {
         actor->field_7C.z = -8.0f;
         actor->field_88 = 8.0f;
         actor->field_8C = 8.0f;
-        *(u16*)((u8*)actor + 0x29c) = fn_80226850(&actor->mPos, (s32)actor->mRoom);
+        *(u16*)((u8*)actor + 0x29c) = getMapTileId(&actor->mPos, (s32)actor->mRoom);
 
         if ((s32)actor->mRoom < 8) {
             *(s32*)((u8*)actor + 0x240) = 0;

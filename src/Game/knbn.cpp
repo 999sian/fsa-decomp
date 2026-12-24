@@ -45,7 +45,7 @@ extern "C" {
 void fn_8038FA54(void) {}
 }
 
-extern "C" u16 fn_80226850(void* pos, u32 id);
+extern "C" u16 getMapTileId(void* pos, u32 id);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_8022FEB8(JGeometry::TBox2<f32>* box, u32 id, u32 p3, int p4, int p5);
 extern "C" s32 fn_8022FD8C(u32 p);
@@ -61,7 +61,7 @@ extern "C" void fn_8038FA58(KnbnActor* p) {
     u32 flag;
     u32 a, b;
     u32 id;
-    int kind = fn_80226850(&p->mPosXY, p->mRoomId);
+    int kind = getMapTileId(&p->mPosXY, p->mRoomId);
     if (kind == 0x1c7) {
         p->mBounds60.x0 = 0.0f;
         p->mBounds60.y0 = 0.0f;

@@ -118,7 +118,7 @@ extern "C" Actor* fn_801688AC(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" u16 fn_80226850(Vec* p, s32 room);
+extern "C" u16 getMapTileId(Vec* p, s32 room);
 extern "C" void* fn_802D6A9C(void);
 #pragma opt_propagation off
 extern "C" void fn_8016890C(void* this_, void* pos, s32 room, void* out) {
@@ -140,7 +140,7 @@ extern "C" void fn_8016890C(void* this_, void* pos, s32 room, void* out) {
         {
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.x >= 512.0f) { p.x = 512.0f; break; }
-                ret = fn_80226850(&p, room);
+                ret = getMapTileId(&p, room);
                 if (ret >= 8 && ret < 0x10 && (ret & 1)) break;
                 p.x += 8.0f;
             }
@@ -150,7 +150,7 @@ extern "C" void fn_8016890C(void* this_, void* pos, s32 room, void* out) {
         {
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.x < 8.0f) { p.x = 0.0f; break; }
-                ret = fn_80226850(&p, room);
+                ret = getMapTileId(&p, room);
                 if (ret >= 8 && ret < 0x10 && (ret & 1)) { p.x += 8.0f; break; }
                 p.x -= 8.0f;
             }
@@ -160,7 +160,7 @@ extern "C" void fn_8016890C(void* this_, void* pos, s32 room, void* out) {
         {
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.y >= 512.0f) { p.y = 512.0f; break; }
-                ret = fn_80226850(&p, room);
+                ret = getMapTileId(&p, room);
                 if (ret >= 8 && ret < 0x10 && (ret & 1)) break;
                 p.y += 8.0f;
             }
@@ -170,7 +170,7 @@ extern "C" void fn_8016890C(void* this_, void* pos, s32 room, void* out) {
         {
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.y < 8.0f) { p.y = 0.0f; break; }
-                ret = fn_80226850(&p, room);
+                ret = getMapTileId(&p, room);
                 if (ret >= 8 && ret < 0x10 && (ret & 1)) { p.y += 8.0f; break; }
                 p.y -= 8.0f;
             }

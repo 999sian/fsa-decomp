@@ -31,7 +31,7 @@ extern "C" Actor* fn_80145F60(Actor* this_, s16 n) {
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, void* b, s32 d, void* e);
 extern "C" u16 getMapCellType(void* a, s32 b);
-extern "C" u16 fn_80226850(void* a, s32 b);
+extern "C" u16 getMapTileId(void* a, s32 b);
 extern "C" u32 lbl_8053D040;
 extern "C" u32 lbl_8053D044;
 extern "C" u32 fn_80145FC0(Actor* a, s32 b, void* c) {
@@ -45,7 +45,7 @@ extern "C" u32 fn_80145FC0(Actor* a, s32 b, void* c) {
         return 1;
     }
     s32 kind = getMapCellType(c, b);
-    s32 sub = fn_80226850(c, b);
+    s32 sub = getMapTileId(c, b);
     if ((u32)(kind - 0x10) <= 7 || (sub >= 0x140 && sub <= 0x15f)) {
         return 0;
     }

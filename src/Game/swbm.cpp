@@ -12,7 +12,7 @@ extern const char lbl_80466880[];
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, s32 b, void* d, const char* e);
 extern "C" u16 getMapCellType(s32 a, s32 b);
-extern "C" u16 fn_80226850(s32 a, s32 b);
+extern "C" u16 getMapTileId(s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 struct SinCos {
     f32 first;
@@ -313,7 +313,7 @@ extern "C" s32 fn_8017AAF8(char* this_, s32 p1, s32 p2) {
         return 1;
     }
     s32 kind = getMapCellType(p2, p1);
-    s32 sub = fn_80226850(p2, p1);
+    s32 sub = getMapTileId(p2, p1);
     if ((u32)(kind - 0x10) <= 7 || (sub >= 0x140 && sub <= 0x15f)) {
         *(s32*)(this_ + 0x238) = 0;
         *(u8*)(this_ + 0x234) = 1;
@@ -328,7 +328,7 @@ extern "C" s32 fn_8017AAF8(char* this_, s32 p1, s32 p2) {
         kind != 0x2a && kind != 0x2b && kind != 0x2c && kind != 0x2d && kind != 0x2e && kind != 0x2f &&
         kind != 0x20 && kind != 0xd && kind != 0x39 && kind != 0x3a && kind != 0x3b && kind != 0x4c &&
         kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24) {
-        if (fn_80226850(p2, roomLater) == 0x3a || fn_80226850(p2, roomLater) == 0x3d) {
+        if (getMapTileId(p2, roomLater) == 0x3a || getMapTileId(p2, roomLater) == 0x3d) {
             *(u8*)(this_ + 0x234) = 0;
             return 0;
         }

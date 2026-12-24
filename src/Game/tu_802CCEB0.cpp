@@ -15,7 +15,7 @@ extern "C" void fn_802A381C(void* mgr, void* pos, s32 room, s32 id);
 extern "C" void fn_802A3948(void* mgr, void* pos, s32 a, s32 room, s32 id);
 extern "C" void fn_801F0E34(void* actor, u32 id, s32 a);
 extern "C" u8* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" u32 fn_80226850(void* pos, s32 room);
+extern "C" u32 getMapTileId(void* pos, s32 room);
 extern "C" u32 fn_80226998(void* pos, s32 room);
 extern "C" u8 fn_80235448(s32 i);
 extern "C" void* GetActorPool(void);
@@ -124,7 +124,7 @@ extern "C" void fn_802CCF14(u8* p) {
                 }
             }
         }
-        if ((u16)fn_80226850(p + 0xc, *(s32*)(p + 4)) != 0x90 && *(s32*)(p + 0x238) != 3) {
+        if ((u16)getMapTileId(p + 0xc, *(s32*)(p + 4)) != 0x90 && *(s32*)(p + 0x238) != 3) {
             *(s32*)(p + 0x230) = 5;
         }
         break;
@@ -179,9 +179,9 @@ extern "C" void fn_802CCF14(u8* p) {
                 break;
             }
         }
-        if ((u16)fn_80226850(p + 0xc, *(s32*)(p + 4)) != 0x91 &&
-            (u16)fn_80226850(p + 0xc, *(s32*)(p + 4)) != 0x22e &&
-            (u16)fn_80226850(p + 0xc, *(s32*)(p + 4)) != 1) {
+        if ((u16)getMapTileId(p + 0xc, *(s32*)(p + 4)) != 0x91 &&
+            (u16)getMapTileId(p + 0xc, *(s32*)(p + 4)) != 0x22e &&
+            (u16)getMapTileId(p + 0xc, *(s32*)(p + 4)) != 1) {
             *(u8*)(p + 0x11c) = 0;
         }
         break;

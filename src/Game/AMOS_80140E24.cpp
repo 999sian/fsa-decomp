@@ -85,7 +85,7 @@ extern "C" void fn_801EE8F4(void*, void*, s32, s32);
 extern "C" u8* fn_8020D58C();
 extern "C" void fn_8020D7D0(void*, s32);
 extern "C" u8 fn_802265DC(void*, s32, s32);
-extern "C" u16 fn_80226850(void*, s32);
+extern "C" u16 getMapTileId(void*, s32);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
 extern "C" s32 fn_80239558(void*, s32, s32);
@@ -287,7 +287,7 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
             f32 half = 0.5f;
             center.set(half*(box.i.x-box.f.x)+box.f.x,
                        half*(box.i.y-box.f.y)+box.f.y);
-            if (fn_802265DC(this_+0xc, (*(s32*)(this_+0x4)), 0) == 1 || fn_80226850(this_+0xc, (*(s32*)(this_+0x4))) == 0x8f) {
+            if (fn_802265DC(this_+0xc, (*(s32*)(this_+0x4)), 0) == 1 || getMapTileId(this_+0xc, (*(s32*)(this_+0x4))) == 0x8f) {
                 (*(JGeometry::TVec3f*)(this_+0x3c)).zero();
             } else if ((*(f32*)(this_+0x3c)) != lbl_8053CEA0 || (*(f32*)(this_+0x40)) != lbl_8053CEA0) {
                 u8* actors[1024];

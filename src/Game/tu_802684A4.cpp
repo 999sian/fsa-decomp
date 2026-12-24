@@ -39,7 +39,7 @@ extern "C" void fn_8026C350(u8*, u16);
 extern "C" void fn_8026E1E0(u8*);
 extern "C" u8* fn_802D6A9C();
 extern "C" u16 fn_802265FC(struct Vec2f*, s32);
-extern "C" u16 fn_80226850(struct Vec2f*, s32);
+extern "C" u16 getMapTileId(struct Vec2f*, s32);
 extern "C" u8 Player_GetField_0xce8(void*);
 extern "C" u8 fn_8025F418(void*);
 extern "C" u8 fn_8022D75C(s32);
@@ -164,7 +164,7 @@ applyFloorDrift:
     *(f32*)(player + 0x34) = *(f32*)(player + 0x10);
     *(s32*)(player + 0x3bc) = *(s32*)(player + 0x3b4);
     player[0x3c0] = 1;
-    floorTile = fn_80226850((Vec2f*)(player + 8), *(s32*)(player + 0x3b4));
+    floorTile = getMapTileId((Vec2f*)(player + 8), *(s32*)(player + 0x3b4));
     if (*(f32*)(player + 0x10) > 0.0f) {
         *(f32*)(player + 0x420) = 0.0f;
         *(f32*)(player + 0x424) = 0.0f;
@@ -729,7 +729,7 @@ afterRelink:
         probe.set(lbl_8046BA88[2][0], lbl_8046BA88[2][1], lbl_8046BA88[2][2]);
         probe.add(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
         probe.z += lbl_80540260;
-        u16 t = fn_80226850((Vec2f*)&probe, *(s32*)(owner_69574(self) + 0x3b4));
+        u16 t = getMapTileId((Vec2f*)&probe, *(s32*)(owner_69574(self) + 0x3b4));
         if (t == 0x3eb || t == 0x34) goto setB7;
     } else {
         if (getMapCellType((JGeometry::TVec3<f32>*)(owner_69574(self) + 8), *(s32*)(owner_69574(self) + 0x3b4)) == 0x50) {
@@ -1053,9 +1053,9 @@ static inline BOOL canGrab_8026C350(u8* p) {
            (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4)));
 }
 static inline void tileCheck0_8026C350(u8* p) {
-    u16 t = fn_80226850((Vec2f*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4));
+    u16 t = getMapTileId((Vec2f*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4));
     if (t == 6 || t == 0xb8) return;
-    if (fn_80226850((Vec2f*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4)) == 0x59) return;
+    if (getMapTileId((Vec2f*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4)) == 0x59) return;
     setHitAt_8026C350(p, 0x20);
 }
 static inline void ladder_8026C350(u8* p) {

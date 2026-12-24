@@ -99,7 +99,7 @@ extern "C" s32 fn_8023DE58(s32 holder);
 extern "C" u8 fn_8023BCD4(s32 holder);
 extern "C" char* fn_802D6A9C(void);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" u16 fn_80226850(YasiVec* pos, u32 room);
+extern "C" u16 getMapTileId(YasiVec* pos, u32 room);
 extern "C" void fn_802A381C(void* mgr, YasiVec* pos, u32 room, s32 id);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 holder, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
@@ -186,9 +186,9 @@ extern "C" void fn_802D0FAC(char* p) {
         }
         if (((YasiVec*)(p + 0xc))->z < lbl_80540EA8 || fn_801F2618(p, 0, 0)) {
             if (((YasiVec*)(p + 0xc))->z < lbl_80540EA8) {
-                if (fn_80226850((YasiVec*)(p + 0xc), *(s32*)(p + 0x4)) == 0x90) {
+                if (getMapTileId((YasiVec*)(p + 0xc), *(s32*)(p + 0x4)) == 0x90) {
                     fn_802A381C(lbl_8053AC98, (YasiVec*)(p + 0xc), *(s32*)(p + 0x4), 0x91);
-                } else if (fn_80226850((YasiVec*)(p + 0xc), *(s32*)(p + 0x4)) == 0x91) {
+                } else if (getMapTileId((YasiVec*)(p + 0xc), *(s32*)(p + 0x4)) == 0x91) {
                     fn_802A381C(lbl_8053AC98, (YasiVec*)(p + 0xc), *(s32*)(p + 0x4), 0x92);
                 }
             }

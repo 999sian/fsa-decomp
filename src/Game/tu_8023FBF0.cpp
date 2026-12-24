@@ -1846,7 +1846,7 @@ void fn_80242CB0(char* p) {
     }
 }
 
-extern "C" u16 fn_80226850(f32* pos, u32 room);
+extern "C" u16 getMapTileId(f32* pos, u32 room);
 #pragma opt_common_subs off
 void fn_80242DAC(char* player) {
     // Apply tile-driven drift, slowing to a stop on other tiles.
@@ -1863,7 +1863,7 @@ void fn_80242DAC(char* player) {
         DRIFT_VELOCITY_X = DRIFT_VELOCITY,
         DRIFT_VELOCITY_Y = DRIFT_VELOCITY + sizeof(f32)
     };
-    register u16 tileType = fn_80226850((f32*)(player + WARP_POSITION), S32(player, WARP_ROOM));
+    register u16 tileType = getMapTileId((f32*)(player + WARP_POSITION), S32(player, WARP_ROOM));
     if (tileType == TILE_DRIFT_SLOW_POS_X) {
         F32(player, DRIFT_VELOCITY_X) += 0.05f;
     } else if (tileType == TILE_DRIFT_SLOW_NEG_X) {

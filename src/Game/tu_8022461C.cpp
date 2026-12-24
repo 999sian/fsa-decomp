@@ -641,7 +641,7 @@ extern "C" u32 fn_80226BC4(f32* pos, s32 room) {
     return ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
 }
 
-extern "C" u16 fn_80226850(f32* pos, u32 room) {
+extern "C" u16 getMapTileId(f32* pos, u32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, s32 room) {
     u8* g = fn_802D6A9C();

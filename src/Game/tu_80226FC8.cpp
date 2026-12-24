@@ -366,7 +366,7 @@ const u32 gateHeavyTypes[] = { 'HBMB','BOME','STON','GRAS','TUBO','YASI','RUPY',
 extern "C" u8 fn_8023A51C(s32);
 extern "C" void* fn_8023A478(s32);
 extern "C" u16 fn_802265FC(void*,u32);
-extern "C" u16 fn_80226850(void*,s32);
+extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* fn_801902C0();
 extern "C" s32 fn_801F26CC(void*,const u32*);
 extern "C" void fn_801F349C(void*,s32,void*);
@@ -466,7 +466,7 @@ extern "C" void fn_80227F50(void* this_) {
     }
     int rawRoom=((*(u32*)(p+0x90))>>24)&7;
     int mapRoom=rawRoom+7; if(!rawRoom) mapRoom=rawRoom;
-    s32 t=(u16)fn_80226850(p+0x238,mapRoom);
+    s32 t=(u16)getMapTileId(p+0x238,mapRoom);
     if(t==0x19c || t==0x19d) return;
     s32 id;
     s32 kind=(*(u32*)(p+0x90))&0x7f;

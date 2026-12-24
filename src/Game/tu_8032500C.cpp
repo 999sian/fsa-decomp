@@ -151,7 +151,7 @@ extern "C" void fn_8032506C(Actor* turtle) {
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, f32* b, s32 d, s32 e);
 extern "C" u16 getMapCellType(s32 a, s32 b);
-extern "C" u16 fn_80226850(s32 a, s32 b);
+extern "C" u16 getMapTileId(s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_8029EDB8(void*, void*, s32, s32, void*);
@@ -187,7 +187,7 @@ extern "C" u32 fn_80325548(Actor* a, s32 b, s32 c) {
         return 1;
     }
     s32 kind = getMapCellType(c, b);
-    s32 sub = fn_80226850(c, b);
+    s32 sub = getMapTileId(c, b);
     if (kind == 0x20) {
         return 1;
     }

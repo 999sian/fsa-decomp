@@ -26,13 +26,13 @@ extern "C" void* fn_80376850(Tmi2Actor* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" u16 fn_80226850(void* pos, u32 id);
+extern "C" u16 getMapTileId(void* pos, u32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* mgr, u32 type, u32 id, void* pos, u32 flags, s32 a, s32 b);
 
 // TMI2 update (vtable slot 3): spawns 'BCK2' when tile at mPos becomes 0x12
 extern "C" void fn_803768B0(Tmi2Actor* this_) {
-    if (fn_80226850(this_->mPos, this_->mRoomId) == 0x12) {
+    if (getMapTileId(this_->mPos, this_->mRoomId) == 0x12) {
         Actor_CreateByID(GetActorPool(), 'BCK2', this_->mRoomId, this_->mPos, 0x100, -1, -1);
         this_->mActiveFlag = 0;
     }

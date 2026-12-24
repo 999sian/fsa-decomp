@@ -81,7 +81,7 @@ static inline void resetHouse(char* self) {
     }
 }
 extern "C" s32 fn_801F78F4(void*, u32, s32);
-extern "C" u16 fn_80226850(void*, s32);
+extern "C" u16 getMapTileId(void*, s32);
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* a, s32 room, void* v, void* h, s32 c);
 extern "C" u8 fn_802A1490(void* g, void* v);
@@ -812,7 +812,7 @@ static inline void unstampHouseGrid(char* self) {
         for (i = 0, row = self; i < 6; i++, row += 0xc) {
             grid.y = gridBase.y;
             for (j = 0, col = row; j < 6; j++, col += 2) {
-                *(u16*)(col + 0x3b0) = fn_80226850(&grid, 0);
+                *(u16*)(col + 0x3b0) = getMapTileId(&grid, 0);
                 fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(col + 0x368));
                 fn_802A381C(lbl_8053AC98, &grid, 1, *(u16*)(col + 0x320));
                 grid.y += 16.0f;
@@ -839,8 +839,8 @@ static inline void saveHouseGrid(char* self) {
     for (i = 0, row = self; i < 6; i++, row += 0xc) {
         grid.y = gridBase.y;
         for (j = 0, col = row; j < 6; j++, col += 2) {
-            *(u16*)(col + 0x320) = fn_80226850(&grid, 1);
-            *(u16*)(col + 0x368) = fn_80226850(&grid, 0);
+            *(u16*)(col + 0x320) = getMapTileId(&grid, 1);
+            *(u16*)(col + 0x368) = getMapTileId(&grid, 0);
             if (*(u8*)(self + 0x2b5) == 0) {
                 if (*(s32*)(self + 0x244) == 0 || *(s32*)(self + 0x244) == 2)
                     *(u16*)(col + 0x3b0) = 0x78;
@@ -1148,8 +1148,8 @@ extern "C" void fn_80296A84(u8* this_) {
                     left.x -= 8.0f;
                     JGeometry::TVec3f right = left;
                     right.x += 16.0f;
-                    if (fn_80226850(&left, 0) == 0x19e || fn_80226850(&right, 0) == 0x19f ||
-                        fn_80226850(&left, 0) == 0x338 || fn_80226850(&right, 0) == 0x339) {
+                    if (getMapTileId(&left, 0) == 0x19e || getMapTileId(&right, 0) == 0x19f ||
+                        getMapTileId(&left, 0) == 0x338 || getMapTileId(&right, 0) == 0x339) {
                         saveHouseGrid(self);
                         *(u8*)(self + 0x2b6) = 1;
                     }
@@ -1160,7 +1160,7 @@ extern "C" void fn_80296A84(u8* this_) {
                     left.x -= 8.0f;
                     JGeometry::TVec3f right = left;
                     right.x += 16.0f;
-                    if (fn_80226850(&left, 0) == 0x32a || fn_80226850(&right, 0) == 0x32b) {
+                    if (getMapTileId(&left, 0) == 0x32a || getMapTileId(&right, 0) == 0x32b) {
                         saveHouseGrid(self);
                         *(u8*)(self + 0x2b7) = 1;
                     }
@@ -2478,8 +2478,8 @@ extern "C" void fn_8029AE58(char* house) {
         tileCenter.y = firstTileCenter.y;
         tileEntry = columnBase;
         for (rowIndex = 0; rowIndex < HOUSE_TILE_GRID_SIZE; rowIndex++, tileEntry += 2) {
-            *(u16*)(tileEntry + 0x320) = fn_80226850(&tileCenter, 1);
-            *(u16*)(tileEntry + 0x368) = fn_80226850(&tileCenter, 0);
+            *(u16*)(tileEntry + 0x320) = getMapTileId(&tileCenter, 1);
+            *(u16*)(tileEntry + 0x368) = getMapTileId(&tileCenter, 0);
             if (*(u8*)(house + 0x2b5) == 0) {
                 if (*(s32*)(house + 0x244) == 0 || *(s32*)(house + 0x244) == 2)
                     *(u16*)(tileEntry + 0x3b0) = 0x78;

@@ -233,7 +233,7 @@ extern "C" u8 fn_802C18BC(char* p, s32 room, void* pos) {
 extern const f32 lbl_80540C70;
 extern const f32 lbl_80540C78;
 extern "C" u16 getMapCellType(void* pos, s32 room);
-extern "C" u16 fn_80226850(void* pos, s32 room);
+extern "C" u16 getMapTileId(void* pos, s32 room);
 // Does the map tile at pos block the key? Some tile ids always or never block; the rest is decided by
 // the tile's collision type. A high enough key that isn't moving sideways passes over types 0x10-0x17, and then
 // ignores collision for a while (fn_802C18BC counts mCollisionDelay down).
@@ -243,7 +243,7 @@ extern "C" u8 fn_802C1970(char* p, s32 roomArg, void* pos) {
     u16 tileId;
     s32 tileType;
     tileType = (u16)getMapCellType(pos, room);
-    tileId = (u16)fn_80226850(pos, room);
+    tileId = (u16)getMapTileId(pos, room);
     if ((s32)tileId == 0x230 || (s32)tileId == 0x231) {
         return 0;
     }
@@ -924,9 +924,9 @@ extern "C" void fn_802C2C30(char* p) {
                 probe.x = lbl_80540C84 + *(f32*)(p + 0xc);
                 probe.y = lbl_80540C88 + *(f32*)(p + 0x10);
                 probe.z = 0.0f;
-                u16 a = fn_80226850(&probe, *(s32*)(p + 4));
+                u16 a = getMapTileId(&probe, *(s32*)(p + 4));
                 probe.x = *(f32*)(p + 0xc) - lbl_80540C84;
-                u16 b = fn_80226850(&probe, *(s32*)(p + 4));
+                u16 b = getMapTileId(&probe, *(s32*)(p + 4));
                 u8 hit;
                 if (a == 0x16 || b == 0x16) {
                     vel.y = lbl_80540C8C;
@@ -1135,7 +1135,7 @@ create:
     s32 room0=*(s32*)(p+4);
     s32 offset=1;
     if (room0>=8) offset=8;
-    u16 tile=fn_80226850(p+0xc, room0+offset);
+    u16 tile=getMapTileId(p+0xc, room0+offset);
     if (tile!=0 && tile!=0x39) {
         *(u8*)(p+0x2ad)=0x80;
         *(u8*)(p+0x2ac)=2;

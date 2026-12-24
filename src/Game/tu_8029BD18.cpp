@@ -33,7 +33,7 @@ extern "C" void fn_8029BD84(void* this_) {
 
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
 
-extern "C" u16 fn_80226850(const Vec* pos, s32 room);
+extern "C" u16 getMapTileId(const Vec* pos, s32 room);
 extern "C" void fn_802A3948(void* mgr, Vec* pos, s32 flag, s32 room, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -78,7 +78,7 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
         block->mVel.z = 0.0f;
         *(JGeometry::TVec3f*)&block->field_18 = *(JGeometry::TVec3f*)&block->mPos;
         block->mCooldown = PushBlock::MOVE_COOLDOWN;
-        block->mCoveredTileId = fn_80226850(&block->mPos, block->mRoom);
+        block->mCoveredTileId = getMapTileId(&block->mPos, block->mRoom);
         fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, PushBlock::OCCUPIED_TILE_ID);
         return;
     }
@@ -91,7 +91,7 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
     if (!(((JGeometry::TVec3f*)&block->mVel)->squared() <= 32.0f * *(f32*)__float_epsilon)) {
         return;
     }
-    if (fn_80226850(&block->mPos, block->mRoom) != PushBlock::OCCUPIED_TILE_ID) {
+    if (getMapTileId(&block->mPos, block->mRoom) != PushBlock::OCCUPIED_TILE_ID) {
         switch ((u8)block->field_90) {
         case 1:
             Actor_CreateByID(GetActorPool(), 'RUPY', block->mRoom, (f32*)&block->mPos, 2, -1, -1);
@@ -148,7 +148,7 @@ extern "C" void fn_8029C1D0(Actor* this_) {
     this_->field_1A4 = 1;
     *(s32*)((u8*)this_ + 0x23c) = 0;
     *(s32*)((u8*)this_ + 0xb8) = 2;
-    *(u16*)((u8*)this_ + 0x240) = fn_80226850(&this_->field_0C, this_->field_04);
+    *(u16*)((u8*)this_ + 0x240) = getMapTileId(&this_->field_0C, this_->field_04);
     fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0x159);
 }
 

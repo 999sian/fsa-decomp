@@ -512,7 +512,7 @@ s8 fn_8024EE14(char* p);
 void UpdateEmitterPosition(void* effect, void* pos, s32 a, s32 b, s32 c);
 u8 fn_802518AC(char* p, s32 a);
 u8 fn_802255F4(const JGeometry::TVec3f& pos, s32 room);
-void fn_80226850(char* pos, s32 room);
+void getMapTileId(char* pos, s32 room);
 s32 fn_8026FC20(char* p);
 }
 extern bool lbl_8053ABA8;
@@ -1217,7 +1217,7 @@ extern "C" void fn_802870C8(char* p) {
             UpdateEmitterPosition(*(void**)(p + 0x1390), p + 8, fn_8024EE14(p), fn_8024EE0C(p), 0);
         }
     }
-    fn_80226850(p + 8, *(s32*)(p + 0x3b4));
+    getMapTileId(p + 8, *(s32*)(p + 0x3b4));
     if (Player_GetField_0x454(p) || fn_80270A8C(p) || fn_802412A4(p) || fn_80240D50(p) || !playerCanAct(p) ||
         fn_8026FC20(p) > 0 || playerRoomFlag(p) || pos.z > 0.0f || linkedDistanceXY(pos - prev) < 1.0f ||
         (!fn_80224E88(p + 8, *(s32*)(p + 0x3b4)) && !fn_80224B88(p + 8, *(s32*)(p + 0x3b4)))) {

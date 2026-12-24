@@ -141,7 +141,7 @@ extern "C" f32 lbl_8053F748;
 extern "C" void fn_801F8108(void* a, u32 b, u32 c, f32 d);
 extern "C" void fn_802D7618(void* mgr, s32 id);
 u16 getMapCellType(s32 a, s32 b);
-u16 fn_80226850(s32 a, s32 b);
+u16 getMapTileId(s32 a, s32 b);
 s32 fn_801F7A6C(void* a);
 s32 fn_802DE814();
 void fn_801F52A4(Actor* a);
@@ -1677,7 +1677,7 @@ extern "C" s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, const s32 d) {
  * Not a virtual.  d is a countdown: while *d != 0 it is decremented and 0 is
  * returned.  Once it hits 0 the actor's area entry is probed for a free
  * collision slot; if one is found 1 is returned.  Otherwise the actor's kind
- * (getMapCellType) and sub-kind (fn_80226850) decide: a list of kinds is
+ * (getMapCellType) and sub-kind (getMapTileId) decide: a list of kinds is
  * rejected outright, a few sub-kinds park the spawn for 0x78 frames, and
  * kinds 0x25/0x26/0x22 report a bit from the area manager. */
 
@@ -1690,7 +1690,7 @@ extern "C" u32 fn_801F132C(Actor* a, s32 b, s32 c, s32* d) {
             return 1;
         }
         s32 kind = getMapCellType(c, b);
-        s32 sub = fn_80226850(c, b);
+        s32 sub = getMapTileId(c, b);
         if (sub == 0x230 || sub == 0x231) {
             return 0;
         }

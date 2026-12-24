@@ -9,7 +9,7 @@ extern "C" void fn_8022FEB8(f32*, s32, void*, s32, s32);
 extern "C" void fn_8022FF8C(s32, f32*, s32, void*, s32, s32);
 extern "C" s32 fn_8022FD8C(void*);
 extern "C" u8 fn_802300EC(void);
-extern "C" u16 fn_80226850(f32*, s32);
+extern "C" u16 getMapTileId(f32*, s32);
 extern "C" u8 fn_8038C678(s32, s32, void*, s32, void*, s32);
 extern "C" u8 fn_80388CAC(s32, void*);
 extern "C" void PlayMenuSound(void*, s32, s32);
@@ -167,7 +167,7 @@ extern "C" void fn_80311CD0(Actor* actor) {
                 tilePosition.x = searchX;
                 tilePosition.y = searchY;
                 tilePosition.z = zero;
-                if (fn_80226850(&tilePosition.x, 0) == 0x1b0) {
+                if (getMapTileId(&tilePosition.x, 0) == 0x1b0) {
                     tilePosition.x = (f32)(__cvt_fp2unsigned(tilePosition.x) & ~0xf);
                     tilePosition.y = (f32)(__cvt_fp2unsigned(tilePosition.y) & ~0xf);
                     *(f32*)(((u8*)actor) + 0x240) = tilePosition.x;

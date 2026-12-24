@@ -276,7 +276,7 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,
 extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
-extern "C" u32 fn_80226850(void*, s32);
+extern "C" u32 getMapTileId(void*, s32);
 extern "C" void fn_802A381C(void*, void*, s32, s32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8* lbl_8053AAF8;
@@ -342,10 +342,10 @@ extern "C" void fn_802D1FEC(void* this_) {
             *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
             if (*(f32*)(p + 0x14) < 0.0f || fn_801F2618(p, 0, 0)) {
                 if (*(f32*)(p + 0x14) < 0.0f) {
-                    if ((u16)fn_80226850(p + 0xc, *(s32*)(p + 4)) == 0x90) {
+                    if ((u16)getMapTileId(p + 0xc, *(s32*)(p + 4)) == 0x90) {
                         fn_802A381C((void*)lbl_8053AC98, p + 0xc, *(s32*)(p + 4), 0x91);
-                    } else if ((u16)fn_80226850(p + 0xc, *(s32*)(p + 4)) == 0x91 ||
-                               (u16)fn_80226850(p + 0xc, *(s32*)(p + 4)) == 0x22e) {
+                    } else if ((u16)getMapTileId(p + 0xc, *(s32*)(p + 4)) == 0x91 ||
+                               (u16)getMapTileId(p + 0xc, *(s32*)(p + 4)) == 0x22e) {
                         fn_802A381C((void*)lbl_8053AC98, p + 0xc, *(s32*)(p + 4), 0x92);
                     }
                 }

@@ -4,7 +4,7 @@
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Box.h"
 
-extern "C" u16 fn_80226850(void* a, s32 b);
+extern "C" u16 getMapTileId(void* a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_801F0D20(void*, s32);
@@ -153,7 +153,7 @@ extern "C" void fn_802BDCC0(u8* this_) {
         {
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.x >= 512.0f) { p.x = 512.0f; break; }
-                ret = fn_80226850(&p, *(s32*)(this_ + 4));
+                ret = getMapTileId(&p, *(s32*)(this_ + 4));
                 if (ret >= 8 && ret < 0x10 && (ret & 1)) break;
                 p.x += 8.0f;
             }
@@ -163,7 +163,7 @@ extern "C" void fn_802BDCC0(u8* this_) {
         {
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.x < 8.0f) { p.x = 0.0f; break; }
-                ret = fn_80226850(&p, *(s32*)(this_ + 4));
+                ret = getMapTileId(&p, *(s32*)(this_ + 4));
                 if (ret >= 8 && ret < 0x10 && (ret & 1)) { p.x += 8.0f; break; }
                 p.x -= 8.0f;
             }
@@ -173,7 +173,7 @@ extern "C" void fn_802BDCC0(u8* this_) {
         {
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.y >= 512.0f) { p.y = 512.0f; break; }
-                ret = fn_80226850(&p, *(s32*)(this_ + 4));
+                ret = getMapTileId(&p, *(s32*)(this_ + 4));
                 if (ret >= 8 && ret < 0x10 && (ret & 1)) break;
                 p.y += 8.0f;
             }
@@ -183,7 +183,7 @@ extern "C" void fn_802BDCC0(u8* this_) {
         {
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.y < 8.0f) { p.y = 0.0f; break; }
-                ret = fn_80226850(&p, *(s32*)(this_ + 4));
+                ret = getMapTileId(&p, *(s32*)(this_ + 4));
                 if (ret >= 8 && ret < 0x10 && (ret & 1)) { p.y += 8.0f; break; }
                 p.y -= 8.0f;
             }

@@ -24,7 +24,7 @@ extern "C" void* lbl_804AB308[];
 extern "C" const f32 lbl_80541ADC;
 extern "C" const f32 lbl_80541AE4;
 extern "C" s32 getMapCellType(f32* pos);
-extern "C" u16 fn_80226850(f32* pos, s32 p2);
+extern "C" u16 getMapTileId(f32* pos, s32 p2);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" void* fn_802D6A9C(void);
@@ -767,7 +767,7 @@ extern "C" s32 fn_8032221C(char* actor, s32 room, f32* queryPosition) {
     int lookupRoom = room;
 
     tileKind = ((u16 (*)(f32*, s32))getMapCellType)(queryPosition, room);
-    fn_80226850(queryPosition, room);
+    getMapTileId(queryPosition, room);
     if ((u32)(tileKind - 0x10) <= 6 || tileKind == 0x17) {
         *(s32*)(actor + 0x274) = 1;
         return 0;
@@ -828,7 +828,7 @@ extern "C" s32 fn_8032221C(char* actor, s32 room, f32* queryPosition) {
         return 0;
     }
     if (tileKind != 0 && tileKind != 3 && tileKind != 0xe && tileKind != 0xd && tileKind != 0x3b && tileKind != 4 && tileKind != 5 && tileKind != 6 && tileKind != 7 && tileKind != 2 && tileKind != 0x50 && tileKind != 0xc && tileKind != 0x27 && tileKind != 0x28 && tileKind != 0x29 && tileKind != 0x2a && tileKind != 0x2b && tileKind != 0x2c && tileKind != 0x2d && tileKind != 0x2e && tileKind != 0x2f && tileKind != 0x20 && tileKind != 0x39 && tileKind != 0x3a && tileKind != 0x4c && tileKind != 0x4d && tileKind != 0x4e && tileKind != 0x4f) {
-        if (fn_80226850(queryPosition, lookupRoom) == 0x3a || fn_80226850(queryPosition, lookupRoom) == 0x3d) {
+        if (getMapTileId(queryPosition, lookupRoom) == 0x3a || getMapTileId(queryPosition, lookupRoom) == 0x3d) {
             *(s32*)(actor + 0x274) = 0;
             return 0;
         }

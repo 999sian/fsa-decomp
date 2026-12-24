@@ -3,13 +3,13 @@
 #include "types.h"
 
 extern "C" u16 getMapCellType(void* pos, s32 room);
-extern "C" u16 fn_80226850(void* pos, s32 room);
+extern "C" u16 getMapTileId(void* pos, s32 room);
 extern "C" u8* fn_802D6A9C(void);
 
 #pragma opt_propagation off
 extern "C" u8 fn_801B27DC(void* this_, u32 room, void* pos) {
     s32 kind = getMapCellType(pos, room);
-    s32 attr = fn_80226850(pos, room);
+    s32 attr = getMapTileId(pos, room);
     if ((u32)(attr - 0x230) <= 1 || attr == 0x234) {
         return 0;
     }

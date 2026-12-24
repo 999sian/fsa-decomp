@@ -3,7 +3,7 @@
 
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" u16 fn_80226850(void* p, void* q);
+extern "C" u16 getMapTileId(void* p, void* q);
 extern "C" void* fn_8012F554(void);
 extern "C" void fn_8012F530(void* mgr, void* actor);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
@@ -43,7 +43,7 @@ extern "C" void fn_8012F02C(IFCK_Actor* this_) {
     v03__5ActorFv(this_);
     switch (this_->mState) {
     case 0:
-        if (this_->mInitialTileId != fn_80226850(this_->mPos, this_->mRoomId)) {
+        if (this_->mInitialTileId != getMapTileId(this_->mPos, this_->mRoomId)) {
             if (this_->vf3C() > 0) {
                 this_->vf30(0xFF, 1);
             }
@@ -58,7 +58,7 @@ extern "C" void fn_8012F02C(IFCK_Actor* this_) {
 // IFCK init (vtable slot 1)
 extern "C" void fn_8012F0D0(IFCK_Actor* this_) {
     v01__5ActorFv(this_);
-    this_->mInitialTileId = fn_80226850(this_->mPos, this_->mRoomId);
+    this_->mInitialTileId = getMapTileId(this_->mPos, this_->mRoomId);
     fn_8012F530(fn_8012F554(), this_);
 }
 

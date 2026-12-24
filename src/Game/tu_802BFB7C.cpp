@@ -22,7 +22,7 @@ extern "C" void fn_80158B5C(void*, s32, void*, Col4, f32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(u8* a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 getMapCellType(s32 a, s32 b);
-extern "C" s32 fn_80226850(s32 a, s32 b);
+extern "C" s32 getMapTileId(s32 a, s32 b);
 extern "C" u8* fn_802D6A9C(void);
 
 extern "C" f32 lbl_80540C48;
@@ -111,7 +111,7 @@ extern "C" s32 fn_802BFBDC(char* p, s32 layer, s32 pos) {
             return 1;
         }
         type = (u16)getMapCellType(pos, layer);
-        kind = (u16)fn_80226850(pos, layer);
+        kind = (u16)getMapTileId(pos, layer);
         if (kind == 0x230 || kind == 0x231) {
             return 0;
         }
@@ -123,7 +123,7 @@ extern "C" s32 fn_802BFBDC(char* p, s32 layer, s32 pos) {
                 *(s32*)(p + 0x258) = 0x78;
                 return 0;
             }
-            if ((u16)fn_80226850(pos, layer) == 0x3a || (u16)fn_80226850(pos, layer) == 0x3d) {
+            if ((u16)getMapTileId(pos, layer) == 0x3a || (u16)getMapTileId(pos, layer) == 0x3d) {
                 return 0;
             }
             if (type == 0x25) {

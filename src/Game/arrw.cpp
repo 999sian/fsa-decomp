@@ -365,7 +365,7 @@ extern "C" void fn_80165730(char* p) {
 extern "C" u8* fn_8020D58C();
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, u32 id, const char* ext);
 extern "C" u16 getMapCellType(void* pos, s32 room);
-extern "C" u16 fn_80226850(void* pos, s32 room);
+extern "C" u16 getMapTileId(void* pos, s32 room);
 extern "C" char* fn_802D6A9C();
 extern const char lbl_804662E8[];
 
@@ -388,7 +388,7 @@ extern "C" BOOL fn_8016636C(char* arrow, s32 room, void* point) {
         return TRUE;
     }
     s32 tileKind = getMapCellType(point, room);
-    s32 tileId = fn_80226850(point, room);
+    s32 tileId = getMapTileId(point, room);
     if ((u32)(tileKind - 0x10) <= 7 || (tileId >= 0x140 && tileId <= 0x15f)) {
         *(s32*)(arrow + 0x23c) = 0;
         *(u8*)(arrow + 0x238) = 1;
@@ -430,7 +430,7 @@ extern "C" BOOL fn_8016636C(char* arrow, s32 room, void* point) {
             }
             return arrwTick(arrow);
         }
-        if (fn_80226850(point, lookupRoom) == 0x3a || fn_80226850(point, lookupRoom) == 0x3d) {
+        if (getMapTileId(point, lookupRoom) == 0x3a || getMapTileId(point, lookupRoom) == 0x3d) {
             *(u8*)(arrow + 0x238) = 0;
             return FALSE;
         }

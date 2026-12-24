@@ -385,7 +385,7 @@ extern "C" bool fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" const f32 lbl_80542110;
 extern "C" void* lbl_8053AC98;
 extern "C" u16 getMapCellType(f32*,s32);
-extern "C" u16 fn_80226850(f32*,s32);
+extern "C" u16 getMapTileId(f32*,s32);
 extern "C" void fn_802A381C(void*,f32*,s32,s32);
 extern "C" void fn_8029D8F0(void*,f32*,s32,s32,s32);
 extern "C" s32 fn_801F2718(void*,u32);
@@ -433,7 +433,7 @@ switch(*(s32*)(self + 0x24c)) {
 case 0: fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x276); break;
 case 8: fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0xd); break;
 case 1: if(getMapCellType((f32*)(self+0xc), *(s32*)(self + 0x4))!=0x21) {*(u8*)(self + 0x11c)=0;break;}
-*(s32*)(self + 0x260)=fn_80226850((f32*)(self+0xc), *(s32*)(self + 0x4)); fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x79); break;
+*(s32*)(self + 0x260)=getMapTileId((f32*)(self+0xc), *(s32*)(self + 0x4)); fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x79); break;
 case 2: {s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-lbl_80542114,*(f32*)(self+0x10),lbl_805420E8);fn_8029D8F0(lbl_8053AC98,(f32*)&pos,room,1,0);break;}
 case 3: {
 s32 y; s32 x;f32 dy;f32 dx; f32 step; f32 zero; f32 off; off=lbl_80542118; step=lbl_80542114; zero=0.0f;
@@ -459,16 +459,16 @@ case 9: {
 {s32 room=*(s32*)(self+4); f32 y=lbl_8054211C+*(f32*)(self + 0x10); JGeometry::TVec3f pos; pos.set(*(f32*)(self + 0xc)-lbl_8054211C,y,lbl_805420E8);fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x361);}
 {s32 room=*(s32*)(self+4); f32 y=lbl_8054211C+*(f32*)(self + 0x10); JGeometry::TVec3f pos; pos.set(lbl_8054211C+*(f32*)(self + 0xc),y,lbl_805420E8);fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x361);}
 break;}
-case 5: *(s32*)(self + 0x260)=fn_80226850((f32*)(self+0xc),*(s32*)(self + 0x4)); if(*(s32*)(self + 0x260)<0x40 || *(s32*)(self + 0x260)>0x49){*(u8*)(self + 0x11c)=0;break;} fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x11); break;
+case 5: *(s32*)(self + 0x260)=getMapTileId((f32*)(self+0xc),*(s32*)(self + 0x4)); if(*(s32*)(self + 0x260)<0x40 || *(s32*)(self + 0x260)>0x49){*(u8*)(self + 0x11c)=0;break;} fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x11); break;
 case 7: {s32 idx=fn_801F2718(self,0x544b5241);if(idx>=0){u8* obj=ActorPool_GetByHandle(GetActorPool(),idx);if(obj) *(u8*)(obj + 0x11c)=0;}
-if(fn_80226850((f32*)(self+0xc),*(s32*)(self + 0x4))==0x10) *(u8*)(self + 0x258)=1;
+if(getMapTileId((f32*)(self+0xc),*(s32*)(self + 0x4))==0x10) *(u8*)(self + 0x258)=1;
 fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x9e); break;}
 }
 *(s32*)(self + 0x238)=0;*(f32*)(self + 0x44)=lbl_805420EC;
 } else {
 switch(*(s32*)(self + 0x24c)){
 case 1: if(getMapCellType((f32*)(self+0xc),*(s32*)(self + 0x4))!=0x21){if (((Actor*)self)->v13() > 0) ((Actor*)self)->v10(255,1); *(u8*)(self + 0x11c)=0; return;}break;
-case 5: *(s32*)(self + 0x260)=fn_80226850((f32*)(self+0xc),*(s32*)(self + 0x4));
+case 5: *(s32*)(self + 0x260)=getMapTileId((f32*)(self+0xc),*(s32*)(self + 0x4));
 if(*(s32*)(self + 0x260)<0x40||*(s32*)(self + 0x260)>0x49){if (((Actor*)self)->v13() > 0) ((Actor*)self)->v10(255,1); *(u8*)(self + 0x11c)=0; return;}break;
 }
 *(s32*)(self + 0x248)=*(s32*)(self + 0x244);

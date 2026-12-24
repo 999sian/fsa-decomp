@@ -11,7 +11,7 @@ extern "C" const f32 lbl_80542438;
 extern "C" const f32 lbl_8054243C;
 extern "C" const f32 lbl_80542440;
 extern "C" const f32 lbl_80542444;
-extern "C" u16 fn_80226850(void* pos, s32 room);
+extern "C" u16 getMapTileId(void* pos, s32 room);
 extern "C" const f32 lbl_80542448;
 extern "C" const f32 lbl_8054244C;
 extern "C" const f32 lbl_80542450;
@@ -230,7 +230,7 @@ extern "C" void Carrot_Update(Carrot* self) {
         }
         break;
     case Carrot::WaitingForTile:
-        if (carrot->initialTile != fn_80226850(&carrot->field_0C, *(s32*)((u8*)carrot + 4))) {
+        if (carrot->initialTile != getMapTileId(&carrot->field_0C, *(s32*)((u8*)carrot + 4))) {
             carrot->state = Carrot::Available;
             carrot->field_3C.z = lbl_8054244C;
         }
@@ -334,7 +334,7 @@ extern "C" s32 fn_803477DC(Actor* this_, s32 a, s32 b) {
     return v17__5ActorFiPf(this_, a, (f32*)b);
 }
 
-extern "C" u16 fn_80226850(void* pos, s32 room);
+extern "C" u16 getMapTileId(void* pos, s32 room);
 extern "C" Vec lbl_80472010[];
 extern "C" void fn_80347B20(Actor* this_) {
     u8* p = (u8*)this_;
@@ -357,7 +357,7 @@ extern "C" void fn_80347B20(Actor* this_) {
     *(u32*)(p + 0x24c) = 0x400;
     if (((this_->field_90 >> 4) & 1) == 1) {
         *(u32*)(p + 0x230) = 1;
-        *(u16*)(p + 0x264) = fn_80226850(p + 0xc, *(u32*)(p + 0x4));
+        *(u16*)(p + 0x264) = getMapTileId(p + 0xc, *(u32*)(p + 0x4));
         *(u32*)(p + 0xb0) = 0;
     } else {
         *(u32*)(p + 0x230) = 0;

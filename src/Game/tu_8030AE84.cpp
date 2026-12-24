@@ -288,7 +288,7 @@ extern "C" void fn_8030B774(u8* p) {
     }
 }
 
-extern "C" u16 fn_80226850(void* pos, int room);
+extern "C" u16 getMapTileId(void* pos, int room);
 // Scan outward from the player for GBA camera bounds, leaving room for the full screen.
 extern "C" void fn_8030B97C(u8* camera) {
     int room = fn_8023DE58(*(int*)(camera + 0x288));
@@ -310,7 +310,7 @@ extern "C" void fn_8030B97C(u8* camera) {
             probe.x = (f32)GBA_ROOM_SIZE;
             break;
         }
-        tileType = fn_80226850(&probe, room);
+        tileType = getMapTileId(&probe, room);
         if (tileType >= 8 && tileType < 0x10 && (tileType & 1)) {
             break;
         }
@@ -327,7 +327,7 @@ extern "C" void fn_8030B97C(u8* camera) {
             probe.x = 0.0f;
             break;
         }
-        tileType = fn_80226850(&probe, room);
+        tileType = getMapTileId(&probe, room);
         if (tileType >= 8 && tileType < 0x10 && (tileType & 1)) {
             probe.x += (f32)GBA_BOUND_STEP;
             break;
@@ -348,7 +348,7 @@ extern "C" void fn_8030B97C(u8* camera) {
             probe.y = (f32)GBA_ROOM_SIZE;
             break;
         }
-        tileType = fn_80226850(&probe, room);
+        tileType = getMapTileId(&probe, room);
         if (tileType >= 8 && tileType < 0x10 && (tileType & 1)) {
             break;
         }
@@ -365,7 +365,7 @@ extern "C" void fn_8030B97C(u8* camera) {
             probe.y = 0.0f;
             break;
         }
-        tileType = fn_80226850(&probe, room);
+        tileType = getMapTileId(&probe, room);
         if (tileType >= 8 && tileType < 0x10 && (tileType & 1)) {
             probe.y += (f32)GBA_BOUND_STEP;
             break;

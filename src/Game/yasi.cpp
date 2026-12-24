@@ -184,7 +184,7 @@ extern "C" YasiVec* fn_8023E7B0(s32 holder);
 extern "C" s32 fn_8023DE58(s32 holder);
 extern "C" u8 fn_8023BCD4(s32 holder);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" u16 fn_80226850(YasiVec* pos, u32 room);
+extern "C" u16 getMapTileId(YasiVec* pos, u32 room);
 extern "C" void fn_802A381C(void* mgr, YasiVec* pos, u32 room, s32 id);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 holder, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
@@ -209,9 +209,9 @@ extern "C" void fn_802DF8C8(YasiActor* p) {
     }
     if (p->mPos.z < lbl_80541168 || fn_801F2618(p, 0, 0)) {
         if (p->mPos.z < lbl_80541168) {
-            if (fn_80226850(&p->mPos, p->mRoomId) == 0x90) {
+            if (getMapTileId(&p->mPos, p->mRoomId) == 0x90) {
                 fn_802A381C(lbl_8053AC98, &p->mPos, p->mRoomId, 0x91);
-            } else if (fn_80226850(&p->mPos, p->mRoomId) == 0x91) {
+            } else if (getMapTileId(&p->mPos, p->mRoomId) == 0x91) {
                 fn_802A381C(lbl_8053AC98, &p->mPos, p->mRoomId, 0x92);
             }
         }

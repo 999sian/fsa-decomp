@@ -50,7 +50,7 @@ extern "C" void fn_802F86CC(void*, void*, void*, f32, f32, s32, void*);
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, s32 id, void* ext);
 extern "C" s32 getMapCellType(void* pos, s32 room);
-extern "C" u16 fn_80226850(void* pos, s32 room);
+extern "C" u16 getMapTileId(void* pos, s32 room);
 extern "C" void* fn_802D6A9C(void);
 extern "C" s32 lbl_80541B68;
 extern "C" s32 lbl_80541B6C;
@@ -211,7 +211,7 @@ extern "C" void fn_80323B68(char* this_) {
         }
         if (*(f32*)(this_ + 0x14) < lbl_80541B78) {
             s32 kind = getMapCellType(this_ + 0xc, *(s32*)(this_ + 4)) & 0xffff;
-            fn_80226850(this_ + 0xc, *(s32*)(this_ + 4));
+            getMapTileId(this_ + 0xc, *(s32*)(this_ + 4));
             if (kind == 12 || kind == 3) { *(u8*)(this_ + 0x11c) = 0; break; }
             if (kind == 14) {
                 s32 effect1, effect2;
@@ -327,7 +327,7 @@ extern "C" s32 fn_803245DC(char* actor, s32 room, void* position) {
         return 1;
     }
     s32 tileKind = (u16)getMapCellType(position, room);
-    s32 tileAttribute = (u16)fn_80226850(position, room);
+    s32 tileAttribute = (u16)getMapTileId(position, room);
     if ((u32)(tileKind - 0x10) <= 7 || (tileAttribute >= 0x140 && tileAttribute <= 0x15f)) {
         if (*(s32*)(actor + 0x250) == 0) {
             *(s32*)(actor + 0x250) = 1;
@@ -399,7 +399,7 @@ extern "C" s32 fn_803245DC(char* actor, s32 room, void* position) {
             }
             return 0;
         }
-        if ((u16)fn_80226850(position, tileRoom) == 0x3a || (u16)fn_80226850(position, tileRoom) == 0x3d) {
+        if ((u16)getMapTileId(position, tileRoom) == 0x3a || (u16)getMapTileId(position, tileRoom) == 0x3d) {
             *(s32*)(actor + 0x250) = 0;
             return 0;
         }

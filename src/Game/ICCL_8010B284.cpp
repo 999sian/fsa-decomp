@@ -43,7 +43,7 @@ extern "C" BOOL fn_8010B40C(char* this_, s32 state);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" void fn_801CD150(JGeometry::TVec3<f32>* in, JGeometry::TVec3<f32>* out);
-extern "C" u16 fn_80226850(JGeometry::TVec3<f32>* pos, s32 room);
+extern "C" u16 getMapTileId(JGeometry::TVec3<f32>* pos, s32 room);
 extern const f32 lbl_8053C45C;
 extern const f32 lbl_8053C460;
 extern const f32 lbl_8053C470;
@@ -122,7 +122,7 @@ extern "C" bool fn_8010B284(char* p) {
                 if (pos.y >= pl.y) {
                     break;
                 }
-                u16 attr = fn_80226850(&pos, *(s32*)(p + 4));
+                u16 attr = getMapTileId(&pos, *(s32*)(p + 4));
                 if (attr >= 999 || (attr >= 0x250 && attr <= 0x26f)) {
                     hit = true;
                     break;
@@ -374,7 +374,7 @@ extern "C" void fn_8010B8B0(char* icicle) {
         } else if (fn_801F2618(icicle, collisionNormal, 0)) {
             JGeometry::TVec3<f32> impactPosition = *(JGeometry::TVec3<f32>*)(icicle + 0xc);
             impactPosition.y = impactPosition.y + lbl_8053C460;
-            u16 tileAttribute = fn_80226850(&impactPosition, *(s32*)(icicle + 4));
+            u16 tileAttribute = getMapTileId(&impactPosition, *(s32*)(icicle + 4));
             if (tileAttribute >= 0x3f0 || (tileAttribute >= 0x250 && tileAttribute <= 0x26f) || tileAttribute == 0x3ed) {
                 fn_802A381C(lbl_8053AC98, &impactPosition, *(s32*)(icicle + 4), 0x34);
             }

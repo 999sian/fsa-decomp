@@ -30,7 +30,7 @@ struct Unk8030EC18Buf {
 extern "C" char lbl_804AA9F0[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" u16 getMapCellType(f32* pos, u32 room);
-extern "C" u16 fn_80226850(f32* pos, u32 room);
+extern "C" u16 getMapTileId(f32* pos, u32 room);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" const f32 lbl_8054173C;
 extern "C" Actor* fn_8030E9A0(Actor* p, s16 n) {
@@ -60,7 +60,7 @@ extern "C" u32 fn_8030EA2C(Actor* p, s32 room, f32* pos) {
         return 0;
     }
     kind = getMapCellType(pos, room);
-    x = fn_80226850(pos, room);
+    x = getMapTileId(pos, room);
     if ((u32)(kind - 0x10) <= 7 || (x >= 0x140 && x <= 0x15f)) {
         *((u8*)p + 0x245) = 1;
         return 0;

@@ -111,7 +111,7 @@ extern "C" void fn_802F86CC(u32 sobRenderer, void* pos, u32 sobResource, s32 spr
                             f32 scaleX, f32 scaleY, void* drawParams);
 extern "C" void fn_80307AC8(u32 gbaActorHandle, s32 layerId, void* pos, s32 spriteId,
                             s32 on, s32 modeFlags, s32 targetPlayer);
-extern "C" u16 fn_80226850(void* pos, s32 room);
+extern "C" u16 getMapTileId(void* pos, s32 room);
 
 #define Brry_Draw          fn_8031EFAC
 #define Brry_Init          fn_8031F97C
@@ -197,7 +197,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             this_->mState = 2;
             break;
         }
-        if (this_->mTileId != (u16)fn_80226850(&this_->field_0C, this_->field_04)) {
+        if (this_->mTileId != (u16)getMapTileId(&this_->field_0C, this_->field_04)) {
             if (this_->field_94 == 4 || this_->field_94 == 5) {
                 fn_801F0D20(this_, 3);
                 this_->detach();
@@ -260,7 +260,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
                 fn_801F0D20(this_, 3);
                 this_->mState = 0;
             } else if (this_->field_94 == 3 || this_->field_94 == 5) {
-                this_->mTileId = fn_80226850(&this_->field_0C, this_->field_04);
+                this_->mTileId = getMapTileId(&this_->field_0C, this_->field_04);
                 this_->mState = 1;
             }
         }
@@ -326,7 +326,7 @@ extern "C" void Brry_Init(BrryActor* this_) {
         this_->field_0C.y = (f32)((s32)this_->field_0C.y / 16) * 16.0f + 8.0f;
         if (this_->field_94 == 1 || this_->field_94 == 4) {
             this_->mState = 1;
-            this_->mTileId = fn_80226850(&this_->field_0C, this_->field_04);
+            this_->mTileId = getMapTileId(&this_->field_0C, this_->field_04);
         }
         if (this_->field_94 == 2) {
             this_->mState = 2;

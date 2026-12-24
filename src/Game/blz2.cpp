@@ -15,7 +15,7 @@ struct Blz2Vec {
 };
 extern const f32 lbl_8046F148[4];
 extern const f32 lbl_8046F188[4];
-extern "C" u32 fn_80226850(Blz2Vec* pos, u32 room);
+extern "C" u32 getMapTileId(Blz2Vec* pos, u32 room);
 extern "C" u8 fn_801EE3C0(u16 tile);
 static inline void blz2Probe(Blz2Vec& q, const Blz2Vec* pos, const f32& offsetX, const f32& offsetY);
 extern "C" u8 fn_802E4C74(char* p, Blz2Vec* pos) {
@@ -30,7 +30,7 @@ extern "C" u8 fn_802E4C74(char* p, Blz2Vec* pos) {
   x += *offsetX;
   z = pos->z;
   Blz2Vec q(x, y, z);
-  if (fn_801EE3C0(fn_80226850(&q, *(u32*)(p + 4))) == 1) {
+  if (fn_801EE3C0(getMapTileId(&q, *(u32*)(p + 4))) == 1) {
    hit = 1;
    break;
   }
@@ -219,7 +219,7 @@ extern "C" void fn_802E4FD8(u8* self) {
             probe.x = *(f32*)(self + 0xc) + lbl_8046F0C8[j];
             probe.y = *(f32*)(self + 0x10) + lbl_8046F108[j];
             probe.z = *(f32*)(self + 0x14);
-            if (fn_801EE3C0((u16)fn_80226850(&probe, *(u32*)(self + 4))) == 1) {
+            if (fn_801EE3C0((u16)getMapTileId(&probe, *(u32*)(self + 4))) == 1) {
                 Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(self + 4), &probe, (*(u32*)(self + 0x98) << 4) | 15, -1, -1);
                 *(u32*)(self + 0x1a0) = 0x424c5a45;
                 *(s32*)(self + 0x2f0) = 4;

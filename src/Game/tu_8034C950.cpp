@@ -203,7 +203,7 @@ extern "C" s32 fn_8023DE58(s32);
 extern "C" void fn_8020D7D0(void*,s32);
 extern "C" void fn_801F3604(Actor*);
 extern "C" u8 fn_801F2618(Actor*,s32,s32);
-extern "C" u16 fn_80226850(void*,s32);
+extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_802A381C(void*,void*,s32,s32);
 extern "C" u8 fn_801F2740(Actor*,s32);
@@ -348,9 +348,9 @@ extern "C" void fn_8034CEB0(Actor* a) {
             *(JGeometry::TVec3<f32>*)&a->field_0C+=*(JGeometry::TVec3<f32>*)&a->field_3C;
             if(a->field_0C.z<0.0f || fn_801F2618(a,0,0)) {
                 if(a->field_0C.z<0.0f) {
-                    if(fn_80226850(&a->field_0C,a->field_04)==0x90)
+                    if(getMapTileId(&a->field_0C,a->field_04)==0x90)
                         fn_802A381C(lbl_8053AC98,&a->field_0C,a->field_04,0x91);
-                    else if(fn_80226850(&a->field_0C,a->field_04)==0x91)
+                    else if(getMapTileId(&a->field_0C,a->field_04)==0x91)
                         fn_802A381C(lbl_8053AC98,&a->field_0C,a->field_04,0x92);
                 }
                 p->state=2;p->timer=0;
@@ -387,10 +387,10 @@ extern "C" void fn_8034CEB0(Actor* a) {
     }
 }
 extern "C" void* GetActorPool(void);
-extern "C" u16 fn_80226850(void* p, s32 q);
+extern "C" u16 getMapTileId(void* p, s32 q);
 extern "C" void fn_8034D99C(Actor* a) {
     u8* p = (u8*)a;
-    s32 attr = fn_80226850(&a->field_0C, a->field_04);
+    s32 attr = getMapTileId(&a->field_0C, a->field_04);
     if ((u32)(attr - 0x64) <= 3 || (u32)(attr - 0x2c2) <= 1 || attr == 0x2d2 || attr == 0x2d3) {
         *(u8*)(p + 0x380) = 1;
         *(u8*)(p + 0x385) = 1;
