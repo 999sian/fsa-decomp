@@ -248,6 +248,32 @@ static inline bool fsaCheckWork4(u8* self, u8 both, bool& entries) {
     }
     return work;
 }
+static inline bool fsaCheckWork4(u8* self, u8 both, u8& entries) {
+    FsaSlot* slots = (FsaSlot*)self;
+    bool work;
+    if (both) {
+        entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
+        work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+    } else {
+        FsaSlot* s = &slots[self[0xf0]];
+        entries = fsaHasEntries(s);
+        work = (u8)(entries || s->unk74 > 0);
+    }
+    return work;
+}
+static inline bool fsaCheckWork4(u8* self, u8 both, int& entries) {
+    FsaSlot* slots = (FsaSlot*)self;
+    bool work;
+    if (both) {
+        entries = (bool)(u8)(slots[0].count > 0 || slots[1].count > 0);
+        work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+    } else {
+        FsaSlot* s = &slots[self[0xf0]];
+        entries = (bool)fsaHasEntries(s);
+        work = (u8)(entries || s->unk74 > 0);
+    }
+    return work;
+}
 extern "C" void fn_801E9C74(u8* param) {
     bool a;
     s32 i;
@@ -257,7 +283,7 @@ extern "C" void fn_801E9C74(u8* param) {
 
     fn_802D6A9C();
     u8 both = fn_802DCD0C();
-    fsaCheckWork(self, both, a, b);
+    b = fsaCheckWork4(self, both, a);
     if (!a && !b) {
         return;
     }
