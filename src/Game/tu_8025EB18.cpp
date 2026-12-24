@@ -1281,16 +1281,7 @@ static inline u8 playerSideView(char* p) {
     return *(u8*)((s32)fn_802D6A9C() + 0x10000 + room + 0x31df);
 }
 
-static inline void throwVelocitySet(char* p, const JGeometry::TVec3<f32>& v) {
-    f32 x = v.x;
-    f32 y = v.y;
-    F32(p, 0xd78) = x;
-    f32 z = v.z;
-    F32(p, 0xd7c) = y;
-    F32(p, 0xd80) = z;
-}
-
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" void fn_80261750(Actor* this_) {
     char* p = (char*)this_;
     s32 id = S32(p, 0xd70);
