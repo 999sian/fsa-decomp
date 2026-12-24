@@ -63,76 +63,79 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 zero, f32 a, f32 b);
 extern "C" s32 fn_801F0E34(Actor* a, u32 code, u32 z);
 #pragma opt_propagation off
+// Crushing block: idle (0) until a player comes near in x, then falls (1), hurting players it
+// lands on; when it hits the ground or a player it shakes the room and waits 100 frames (2),
+// then rises back to its home height (3). Players standing on it ride along (0x238 + player).
 extern "C" void CrushBlock_Update(Actor* this_) {
-    BOOL blocked;
+    BOOL landed;
     s32 i;
-    u8 done = 0;
-    u8* p = (u8*)this_;
-    Vec* pos = (Vec*)(p + 0xC);
-    Vec* vel = (Vec*)(p + 0x3C);
-    f32 rect[4];
-    f32 out[2];
+    u8 hitPlayer = 0;
+    u8* self = (u8*)this_;
+    Vec* pos = (Vec*)(self + 0xC);
+    Vec* vel = (Vec*)(self + 0x3C);
+    f32 box[4];
+    f32 hitPos[2];
 
-    f32 py = pos->y;
-    f32 px = pos->x;
-    rect[0] = *(f32*)(p+0x60);
-    rect[1] = *(f32*)(p+0x64);
-    rect[2] = *(f32*)(p+0x68);
-    rect[3] = *(f32*)(p+0x6c);
-    rect[0] += px; rect[1] += py; rect[2] += px; rect[3] += py;
-    p[0x238] = 0;
-    p[0x239] = 0;
-    p[0x23A] = 0;
-    p[0x23B] = 0;
+    f32 y = pos->y;
+    f32 x = pos->x;
+    box[0] = *(f32*)(self+0x60);
+    box[1] = *(f32*)(self+0x64);
+    box[2] = *(f32*)(self+0x68);
+    box[3] = *(f32*)(self+0x6c);
+    box[0] += x; box[1] += y; box[2] += x; box[3] += y;
+    self[0x238] = 0;
+    self[0x239] = 0;
+    self[0x23A] = 0;
+    self[0x23B] = 0;
     JMathInlineVEC::PSVECAdd(pos, vel, pos);
-    blocked = fn_801F2618(this_, 0, 0);
+    landed = fn_801F2618(this_, 0, 0);
     for (i=0;i<4;i++) {
         if (fn_8023F264(i) && !fn_8023EA28(i)) {
             if (((f32*)GetPlayerPosition(i))[1] > pos->y &&
                 pos->x - lbl_80541CE4 < ((f32*)GetPlayerPosition(i))[0] &&
                 lbl_80541CE4 + pos->x > ((f32*)GetPlayerPosition(i))[0] &&
-                *(s32*)(p+0x230)==1 && !blocked &&
-                fn_8023B190(i,rect,*(s32*)(p+4))) {
-                f32 k = lbl_80541CE8;
-                f32 rx = rect[2];
-                f32 ry = rect[3];
-                out[0]=k*(rect[0]-rx)+rx;
-                out[1]=k*(rect[1]-ry)+ry;
-                fn_80238548(i,*(s32*)(p+0x114),out,0x14);
-                if (!done) done=1;
+                *(s32*)(self+0x230)==1 && !landed &&
+                fn_8023B190(i,box,*(s32*)(self+4))) {
+                f32 t = lbl_80541CE8;
+                f32 right = box[2];
+                f32 bottom = box[3];
+                hitPos[0]=t*(box[0]-right)+right;
+                hitPos[1]=t*(box[1]-bottom)+bottom;
+                fn_80238548(i,*(s32*)(self+0x114),hitPos,0x14);
+                if (!hitPlayer) hitPlayer=1;
             }
-            fn_802399D8(i,rect,*(s32*)(p+4),*(s32*)(p+0x198));
-            p[0x238+i]=fn_80239718(i,*(s32*)(p+0x198));
+            fn_802399D8(i,box,*(s32*)(self+4),*(s32*)(self+0x198));
+            self[0x238+i]=fn_80239718(i,*(s32*)(self+0x198));
         }
-        if (*(s32*)(p+0x230)==0) {
+        if (*(s32*)(self+0x230)==0) {
             if (pos->x-lbl_80541CEC < ((f32*)GetPlayerPosition(i))[0] &&
-                lbl_80541CEC+pos->x > ((f32*)GetPlayerPosition(i))[0]) *(s32*)(p+0x230)=1;
+                lbl_80541CEC+pos->x > ((f32*)GetPlayerPosition(i))[0]) *(s32*)(self+0x230)=1;
         }
     }
-    switch (*(s32*)(p+0x230)) {
+    switch (*(s32*)(self+0x230)) {
     case 0: break;
     case 1:
-        if (blocked || done == 1) {
-            fn_802D79E8(fn_802D6A9C(),*(s32*)(p+4),0,lbl_80541CF0,lbl_80541CF4);
+        if (landed || hitPlayer == 1) {
+            fn_802D79E8(fn_802D6A9C(),*(s32*)(self+4),0,lbl_80541CF0,lbl_80541CF4);
             fn_801F0E34(this_,0x3000f,0);
-            *(s32*)(p+0x230)=2; *(s32*)(p+0x234)=100;
+            *(s32*)(self+0x230)=2; *(s32*)(self+0x234)=100;
         }
         break;
     case 2:
-        --*(s32*)(p+0x234);
-        if (*(s32*)(p+0x234)<=0) *(s32*)(p+0x230)=3;
+        --*(s32*)(self+0x234);
+        if (*(s32*)(self+0x234)<=0) *(s32*)(self+0x230)=3;
         break;
     case 3:
-        if (pos->y <= *(f32*)(p+0x240)) {
-            pos->y=*(f32*)(p+0x240); *(s32*)(p+0x230)=0;
+        if (pos->y <= *(f32*)(self+0x240)) {
+            pos->y=*(f32*)(self+0x240); *(s32*)(self+0x230)=0;
         }
         break;
     }
-    if (*(s32*)(p + 0x230) == 1) {
+    if (*(s32*)(self + 0x230) == 1) {
         if (vel->y < lbl_80541CF8) {
             vel->y = vel->y + lbl_80541CFC;
         }
-    } else if (*(s32*)(p + 0x230) == 3) {
+    } else if (*(s32*)(self + 0x230) == 3) {
         vel->y = lbl_80541D00;
     } else {
         vel->y = lbl_80541CF4;
