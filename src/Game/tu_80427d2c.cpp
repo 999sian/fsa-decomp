@@ -1288,7 +1288,8 @@ extern "C" f32 lbl_80543AC4;
 
 #pragma opt_common_subs off
 #pragma push
-#pragma scheduling 603
+#pragma alias_by_type on
+#pragma opt_pointer_analysis on
 extern "C" void fn_80429E08(GXRenderModeObj* rmode) {
     s32 scrWidth;
     s32 scrHeight;
