@@ -262,11 +262,7 @@ struct ResetGameInfo {
     ResetData mResetData;
 
     ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
-    u8 getResetValue(int i) const { return mResetData.mBytes[i].mValue; }
-    const u8* getResetPtr() const { return &mResetData.mBytes[0].mValue; }
 };
-static inline void setSavedByte(int i, u8 value) { *(u8*)(0x80700000 + i) = value; }
-static inline u8& savedByte(int i) { return *(u8*)(0x80700000 + i); }
 
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
