@@ -486,6 +486,8 @@ extern "C" void fn_80192090(char* this_) {
     f32 y = *(f32*)(this_ + 0x10);
     f32 z = *(f32*)(this_ + 0x14);
     f32 angle;
+    f32 scaleX, scaleY;
+    f32 offX, offY;
     if (*(u32*)(this_ + 0x90) != 0) {
         if (*(u32*)(this_ + 0x90) == 0x1e) {
             rec.b1f = 0;
@@ -573,15 +575,15 @@ extern "C" void fn_80192090(char* this_) {
     JUTTexture head(tex, 0);
     f32 w = head.getWidth();
     f32 h = head.getHeight();
-    f32 offX = 0.5f * -w;
-    f32 offY = 0.5f * -h;
+    offX = 0.5f * -w;
+    offY = 0.5f * -h;
     if (*(s32*)(this_ + 0x28c) == 5) {
         m[0][3] = lbl_8053E278;
         m[1][3] = lbl_8053E278;
         m[2][3] = lbl_8053E278;
         angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
-        f32 scaleX = 1.4f * *(f32*)(this_ + 0x2d0);
-        f32 scaleY = 1.4f * *(f32*)(this_ + 0x2d4);
+        scaleX = 1.4f * *(f32*)(this_ + 0x2d0);
+        scaleY = 1.4f * *(f32*)(this_ + 0x2d4);
         gnonSetRotationB(m, lbl_8053E278, angle, lbl_8053E278, scaleX, scaleY);
         tex = fn_804032E8('GANO', sYariMawashi01);
     } else {
