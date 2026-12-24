@@ -244,6 +244,51 @@ static inline f32* oiwaRoomArea(s32 room) {
     return r;
 }
 
+static inline bool oiwaPlayerInRoom(s32 player, s32 room) {
+    return fn_8023DE58(player) == room;
+}
+
+// Knocks back the first of a player's balls that touches the boulder.
+static inline void oiwaTouchBalls(char* this_, s32 player) {
+    JGeometry::TVec3<f32> pt;
+    f32 x0 = *(f32*)(this_ + 0x60);
+    f32 y0 = *(f32*)(this_ + 0x64);
+    f32 x1 = *(f32*)(this_ + 0x68);
+    f32 y1 = *(f32*)(this_ + 0x6c);
+    x0 += *(f32*)(this_ + 0xc);
+    y0 += *(f32*)(this_ + 0x10);
+    x1 += *(f32*)(this_ + 0xc);
+    y1 += *(f32*)(this_ + 0x10);
+    for (s32 j = 0; j < 8; j++) {
+        if (oiwaBallInBox(player, j, pt, x0, y0, x1, y1)) {
+            fn_8022DF48(player);
+            break;
+        }
+    }
+}
+
+// Landing on a pit or water tile turns the boulder into a splash.
+static inline void oiwaLandOnTiles(char* this_) {
+    JGeometry::TVec3<f32> p;
+    for (s32 j = 0; j < 4; j++) {
+        p = OIWA_POS(this_);
+        p.x = p.x + sOiwaTileOffsets[j][0];
+        p.y = p.y + sOiwaTileOffsets[j][1];
+        s32 t = (u16)((u32(*)(void*, u32))getMapCellType)(&p, *(u32*)(this_ + 4));
+        if ((t == 3 || t == 0xe || t == 2) && !((OiwaActor*)this_)->v11()) {
+            fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
+            *(s32*)(this_ + 0x240) = 1;
+            ((OiwaActor*)this_)->v10(0xff, 1);
+            Actor_PlaySound(this_, 0x4002c, 0);
+            char* b = (char*)ActorPool_GetByHandle(GetActorPool(), fn_801F778C(GetActorPool(), 'BTIN', this_ + 0xc, 0));
+            OIWA_POS(this_) = OIWA_POS(b);
+            *(f32*)(this_ + 0x14) = lbl_8053BE94;
+            *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + lbl_8053BF00;
+        }
+    }
+}
+
 #pragma opt_lifetimes off
 extern "C" void fn_800F5E08(char* this_) {
     JGeometry::TVec3<f32> d;
