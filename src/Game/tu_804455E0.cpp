@@ -19,6 +19,13 @@ extern "C" char lbl_80490020[];
 extern "C" u8 lbl_80529DEC[];
 extern "C" u8 lbl_804AF86C[];
 extern "C" void PaneState_Init(void*, void*);
+static inline void* NewPaneState() {
+    void* obj = operator new(0x2c);
+    if (obj != 0) {
+        *(void**)obj = lbl_804AF86C;
+    }
+    return obj;
+}
 
 
 extern "C" void fn_8013B490(void*);
