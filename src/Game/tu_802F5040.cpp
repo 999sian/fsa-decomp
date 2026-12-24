@@ -2229,9 +2229,56 @@ extern "C" void fn_802FAC10(u8*, s32, s32, s32, s32, u8, u8, s32*);
 #pragma opt_common_subs on
 extern "C" const f32 lbl_80541588,lbl_8054158C,lbl_80541590,lbl_80541594;
 extern "C" void fn_8030DFE8(void*,s32);
+// Redraw the viewport as square points of `step` pixels, sampled from the frame buffer.
+static inline void DrawMosaic802F(const s32* viewport, s32 step) {
+    fn_8013B3F0(lbl_8053AB10);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0,GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_POS,GX_POS_XYZ,GX_F32,0);
+    GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_CLR0,(GXCompCnt)0,(GXCompType)5,0);
+    GXSetChanCtrl((GXChannelID)4,GX_FALSE,GX_SRC_REG,GX_SRC_VTX,0,GX_DF_NONE,GX_AF_NONE);
+    GXSetNumChans(1);
+    GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD_NULL,GX_TEXMAP_NULL,(GXChannelID)4);
+    GXSetTevColorIn(GX_TEVSTAGE0,GX_CC_ZERO,GX_CC_ZERO,GX_CC_ZERO,(GXTevColorArg)10);
+    GXSetTevAlphaIn(GX_TEVSTAGE0,GX_CA_ZERO,GX_CA_ZERO,GX_CA_ZERO,(GXTevAlphaArg)6);
+    GXSetNumTevStages(1);
+    GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_ZERO,(GXLogicOp)5);
+    GXSetZMode(GX_FALSE,GX_LEQUAL,GX_FALSE);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetAlphaCompare(GX_ALWAYS,0,GX_AOP_AND,GX_ALWAYS,0);
+    GXSetColorUpdate(GX_TRUE);GXSetAlphaUpdate(GX_FALSE);GXSetCullMode(GX_CULL_NONE);
+    ((void(*)(s32,s32))GXSetPointSize)((s32)((f32)(viewport[2]*step*6)/lbl_80541584),(GXTexOffset)0);
+    GXDrawDone();
+    GXBegin((GXPrimitive)0xb8,GX_VTXFMT0,
+        (s32)(lbl_80541588+lbl_8054158C/(f32)step)*(s32)(lbl_80541588+lbl_80541584/(f32)step));
+    s32 half=step>>1;
+    s32 left=viewport[0],top=viewport[1],width=viewport[2],height=viewport[3];
+    for (s32 y=half;y<half+160;y+=step) {
+        s32 sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
+        for (s32 x=half;x<half+240;x+=step) {
+            u8 color[4];
+            s32 sampleX=(s32)(lbl_80541594*(f32)(width*x)+(f32)left);
+            ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)color);
+            GXPosition3f32((f32)x,(f32)y,0.0f);
+            GXWGFifo.u8=color[1];GXWGFifo.u8=color[2];GXWGFifo.u8=color[3];GXWGFifo.u8=color[0];
+        }
+    }
+}
 #pragma opt_common_subs on
 #pragma opt_strength_reduction off
 extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData, u8* viewportData, bool enabled, s32 effect, u8 opacity) {
+    struct BgRegs {
+        u8 pad0[2];
+        u8 type : 2;
+        u8 pad2 : 1;
+        u8 plane : 3;
+        u8 pad2b : 2;
+        u8 pad3[2];
+        u8 pad5 : 2;
+        u8 blend : 2;
+        u8 pad5b : 4;
+    };
     s32* rect=(s32*)rectData;
     s32* viewport=(s32*)viewportData;
     JGeometry::TBox2<f32> box((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
@@ -2249,22 +2296,14 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         u16 color=((u16*)(self+0x114))[special ? 1 : 2];
         fn_8013B3F0(lbl_8053AB10);
         JGeometry::TBox2<f32> bg((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
-        GXColor rgb;
-        s32 red=color&0x7c00;
-        rgb.r=(red>>7)|(red>>12);
-        s32 green=(color>>5)&31;
-        s32 blue=color&31;
-        rgb.g=(green<<3)|(green>>2);
-        rgb.b=(blue<<3)|(blue>>2);
-        rgb.a=255;
-        fn_8013B004(&bg,&rgb);
+        fn_8013B004(&bg,&JUtility::TColor(((color&0x7c00)>>7)|((color&0x7c00)>>12),((color&0x3e0)>>2)|((color&0x3e0)>>7),((color&0x1f)<<3)|((color&0x1f)>>2),255));
         if ((((u8*)registerPtr)[0x17]>>3)&1) {
             u8* game=(u8*)lbl_8053AAF8;
-            if ((!((u8)(__cntlzw((u32)(11 - *(s32*)(game + 0x4c))) >> 5)) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
+            if ((!(u8)((u32)__cntlzw(11 - *(s32*)(game + 0x4c)) >> 5) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
                 s32 mode=(((u8*)registerPtr)[2]>>2)&7;
                 s32 selector=6;
                 if ((u32)mode<=1 || self[0x134+player]) selector=5;
-                else if (((((u8*)registerPtr)[2]>>6)&3)==3) selector=(((u8*)registerPtr)[5]>>4)&3;
+                else if (((BgRegs*)registerPtr)->type==3) selector=((BgRegs*)registerPtr)->blend;
                 if (controller) wave=fn_8030B1E8(controller,mode,selector,(u16)scrollY);
                 fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)-1,scrollX,scrollY,self[0x134+player],255,255,wave);
             }
@@ -2289,7 +2328,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         fn_8013B3F0(lbl_8053AB10);
         if ((((u8*)registerPtr)[0x17]>>3)&1) {
             u8* game=(u8*)lbl_8053AAF8;
-            if ((!((u8)(__cntlzw((u32)(11 - *(s32*)(game + 0x4c))) >> 5)) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
+            if ((!(u8)((u32)__cntlzw(11 - *(s32*)(game + 0x4c)) >> 5) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
                 if (self[0x130+player]==1)
                     fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)+7,scrollX,scrollY,self[0x134+player],128,255,wave);
                 else if (self[0x130+player]==2)
@@ -2304,10 +2343,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         if (fade) {
             fn_8013B3F0(lbl_8053AB10);
             JGeometry::TBox2<f32> overlay((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
-            GXColor black;
-            black.a=RendererFadeAlpha802F();
-            black.r=0;black.g=0;black.b=0;
-            fn_8013B004(&overlay,&black);
+            fn_8013B004(&overlay,&JUtility::TColor(0,0,0,RendererFadeAlpha802F()));
         }
     }
     fn_803022C4((u8*)registerPtr,player,enabled,self[0x134+player]!=0);
@@ -2352,8 +2388,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     if (enabled && opacity<255) {
         fn_8013B3F0(lbl_8053AB10);
         JGeometry::TBox2<f32> overlay((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
-        GXColor black={0,0,0,255-opacity};
-        fn_8013B004(&overlay,&black);
+        fn_8013B004(&overlay,&JUtility::TColor(0,0,0,255-opacity));
     }
     fn_8030DFE8(*(void**)((u8*)lbl_8053AB10+0x24),1);
 }
