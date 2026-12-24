@@ -2407,15 +2407,6 @@ static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
     *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
     *(s32*)(sub + 0x30) = val;
 }
-static inline void setSubFlagA(s32 p, u16 bit) { *(u16*)(getSub(p) + 0x28) |= bit; }
-static inline u16& subFlagsB(s32 p) { return *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28); }
-static inline void setSubFlagC(s32 p, u16 bit) { s32 i = p; SUBFLAGS(i) |= bit; }
-static inline void* getSubD(const s32& p) { return lbl_8053AD78->sub[p]; }
-static inline void setSubFlagE(s32 p, const u16 bit) { const s32 i = p; SUBFLAGS(i) |= bit; }
-static inline void setSubPosF(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
-    *(JGeometry::TVec3<f32>*)(getSub(p) + 0x50) = pos;
-    *(s32*)(getSub(p) + 0x30) = val;
-}
 static inline void addActive(s32 p) {
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
     lbl_8053AD78->wf8++;
@@ -2426,31 +2417,35 @@ extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, u32 id, MsgPos p
         if (request & 0x11f) {
             BOOL snd = request & 0x40;
             if (snd) {
-                setSubFlag(p, 0x40);
+                SUBFLAGS(p) |= 0x40;
             } else if (request & 0x200) {
-                setSubFlag(p, 0x200);
+                SUBFLAGS(p) |= 0x200;
             } else if (request & 0x400) {
-                setSubFlag(p, 0x400);
+                SUBFLAGS(p) |= 0x400;
             }
-            fn_80390E40(getSub(p), id, 0);
-            setSubPos(p, pos, -1);
+            fn_80390E40(lbl_8053AD78->sub[p], id, 0);
+            JGeometry::TVec3<f32> windowPos(pos);
+            u8* window = (u8*)lbl_8053AD78->sub[p];
+            *(JGeometry::TVec3<f32>*)(window + 0x50) = windowPos;
+            *(s32*)(window + 0x30) = -1;
             setActive(p, 6);
-            addActive(p);
+            lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
+            lbl_8053AD78->wf8++;
             if (request & 2) {
-                setSubFlag(p, 0x80);
+                SUBFLAGS(p) |= 0x80;
             } else {
-                setSubFlag(p, 0x1);
+                SUBFLAGS(p) |= 0x1;
             }
             if (request & 8) {
-                setSubFlag(p, 0x10);
+                SUBFLAGS(p) |= 0x10;
             } else if (request & 0x10) {
-                setSubFlag(p, 0x20);
+                SUBFLAGS(p) |= 0x20;
             }
             if (request & 0x100) {
-                setSubFlag(p, 0x100);
+                SUBFLAGS(p) |= 0x100;
             }
             if (request & 0x4000) {
-                setSubFlag(p, 0x2000);
+                SUBFLAGS(p) |= 0x2000;
             }
             if (!snd) {
                 PlayMenuSound(gSoundMgr, 0x28, -1);
