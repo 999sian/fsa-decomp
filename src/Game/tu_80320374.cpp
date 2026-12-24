@@ -1050,82 +1050,87 @@ extern "C" void fn_80322BC4(char* p) {
 
 extern "C" s32 fn_80236228(s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
-extern "C" void Roulette_StartSpin(char* p) {
-    s32 hi;
-    s32 lo;
-    s32 v;
+// Starts a roulette spin. Picks the prize table (+0x288) from the spinning
+// player's (+0x23c) standing against the other unlinked players (1 leader,
+// 2 middle, 3 last, 4 no ranking, 5 fixed/forced, +0x2ad set when 500+ behind),
+// rolls the winning slot (+0x2b4, 0-6) unless it is forced (+0x284 >= 2), and
+// sets the number of steps (+0x24c) and starting slot (+0x268) of the spin.
+extern "C" void Roulette_StartSpin(char* self) {
+    s32 best;
+    s32 worst;
+    s32 mine;
     s32 i;
-    char* rng;
+    char* game;
 
-    if (*(s32*)(p + 0x284) == 0) {
-        rng = lbl_8053AAF8;
-        if (*(u8*)(rng + 0x7e) == 0) {
-            *(s32*)(p + 0x288) = 0;
-        } else if (*(u8*)(rng + 0x7f) == 1) {
-            v = hi = lo = fn_80236228(*(s32*)(p + 0x23c));
+    if (*(s32*)(self + 0x284) == 0) {
+        game = lbl_8053AAF8;
+        if (*(u8*)(game + 0x7e) == 0) {
+            *(s32*)(self + 0x288) = 0;
+        } else if (*(u8*)(game + 0x7f) == 1) {
+            mine = best = worst = fn_80236228(*(s32*)(self + 0x23c));
             for (i = 0; i < 4; i++) {
                 if (IsPlayerLinked(i) == 0) {
-                    if (hi < fn_80236228(i)) {
-                        hi = fn_80236228(i);
+                    if (best < fn_80236228(i)) {
+                        best = fn_80236228(i);
                     }
-                    if (lo > fn_80236228(i)) {
-                        lo = fn_80236228(i);
+                    if (worst > fn_80236228(i)) {
+                        worst = fn_80236228(i);
                     }
                 }
             }
-            if (hi == v) {
-                *(s32*)(p + 0x288) = 1;
-            } else if (lo == v) {
-                *(s32*)(p + 0x288) = 3;
-                if (hi - v >= 500) {
-                    *(u8*)(p + 0x2ad) = 1;
+            if (best == mine) {
+                *(s32*)(self + 0x288) = 1;
+            } else if (worst == mine) {
+                *(s32*)(self + 0x288) = 3;
+                if (best - mine >= 500) {
+                    *(u8*)(self + 0x2ad) = 1;
                 }
             } else {
-                *(s32*)(p + 0x288) = 2;
-                if (hi - v >= 500) {
-                    *(u8*)(p + 0x2ad) = 1;
+                *(s32*)(self + 0x288) = 2;
+                if (best - mine >= 500) {
+                    *(u8*)(self + 0x2ad) = 1;
                 }
             }
         } else {
-            *(s32*)(p + 0x288) = 4;
+            *(s32*)(self + 0x288) = 4;
         }
-    } else if (*(s32*)(p + 0x284) == 1) {
-        *(s32*)(p + 0x288) = 5;
+    } else if (*(s32*)(self + 0x284) == 1) {
+        *(s32*)(self + 0x288) = 5;
     } else {
-        *(s32*)(p + 0x288) = 5;
+        *(s32*)(self + 0x288) = 5;
     }
-    *(s32*)(p + 0x230) = 2;
-    if (*(s32*)(p + 0x284) == 0) {
+    *(s32*)(self + 0x230) = 2;
+    if (*(s32*)(self + 0x284) == 0) {
         u32 bits;
-        rng = lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-        *(s32*)(p + 0x2b4) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) % 7;
-    } else if (*(s32*)(p + 0x284) == 1) {
+        game = lbl_8053AAF8;
+        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(s32*)(self + 0x2b4) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) % 7;
+    } else if (*(s32*)(self + 0x284) == 1) {
         u32 bits;
-        rng = lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-        *(s32*)(p + 0x2b4) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) % 7;
+        game = lbl_8053AAF8;
+        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(s32*)(self + 0x2b4) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) % 7;
     } else {
-        *(s32*)(p + 0x2b4) = *(s32*)(p + 0x284);
+        *(s32*)(self + 0x2b4) = *(s32*)(self + 0x284);
     }
-    *(s32*)(p + 0x294) = sRouletteSlotPrizes[*(s32*)(p + 0x288)][*(s32*)(p + 0x2b4)];
-    rng = lbl_8053AAF8;
-    if (*(u8*)(rng + 0x7f) == 0) {
-        *(s32*)(p + 0x260) = 0x14;
+    *(s32*)(self + 0x294) = sRouletteSlotPrizes[*(s32*)(self + 0x288)][*(s32*)(self + 0x2b4)];
+    game = lbl_8053AAF8;
+    if (*(u8*)(game + 0x7f) == 0) {
+        *(s32*)(self + 0x260) = 0x14;
     } else {
         u32 bits;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-        *(s32*)(p + 0x24c) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) + 0x28;
-        *(s32*)(p + 0x268) = *(s32*)(p + 0x2b4) - *(s32*)(p + 0x24c) % 7;
-        if (*(s32*)(p + 0x268) < 0) {
-            *(s32*)(p + 0x268) += 7;
+        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(s32*)(self + 0x24c) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) + 0x28;
+        *(s32*)(self + 0x268) = *(s32*)(self + 0x2b4) - *(s32*)(self + 0x24c) % 7;
+        if (*(s32*)(self + 0x268) < 0) {
+            *(s32*)(self + 0x268) += 7;
         }
-        *(s32*)(p + 0x264) = sRouletteSlotPrizes[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
-        *(s32*)(p + 0x248) = 5;
-        *(u8*)(p + 0x2a6) = 0;
+        *(s32*)(self + 0x264) = sRouletteSlotPrizes[*(s32*)(self + 0x288)][*(s32*)(self + 0x268)];
+        *(s32*)(self + 0x248) = 5;
+        *(u8*)(self + 0x2a6) = 0;
     }
 }
 
