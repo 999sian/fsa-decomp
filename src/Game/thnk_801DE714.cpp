@@ -245,62 +245,16 @@ static inline void thnkSetRise(char* p, bool paused) {
 #pragma opt_lifetimes off
 extern "C" void fn_801DE7AC(void* this_) {
     char* p = (char*)this_;
-    bool flag = ((bool (*)(void))fn_801CCF7C)();
+    bool paused = false;
+    paused = thnkIsPaused();
     *(f32*)(p + 0x3c) = 0.0f;
     *(f32*)(p + 0x40) = 0.0f;
     if (*(s32*)(p + 0x248) != 0xa) {
         *(f32*)(p + 0x44) = 0.0f;
     }
-    if (*(s32*)(p + 0x248) == 0) {
-        return;
-    }
-    if (0.0f != *(f32*)(p + 0x254) && !flag) {
-        f32 v[2];
-        v[0] = 0.0f;
-        v[1] = 0.0f;
-        if (*(u32*)(p + 0x230) & 0x4000) {
-            fn_801D01A0(p, p + 0x2c4, v, *(f32*)(p + 0x254));
-        } else if (*(u32*)(p + 0x230) & 0x20000) {
-            if (*(s32*)(p + 0x2a8) >= 0) {
-                fn_801D00B4(p, *(s32*)(p + 0x2a8), v, *(f32*)(p + 0x254));
-            }
-        } else {
-            void* found = thnkFindTarget(p);
-            if (found != 0) {
-                fn_801D01A0(p, (char*)found + 0xc, v, *(f32*)(p + 0x254));
-            }
-        }
-        *(f32*)(p + 0x3c) = v[0];
-        *(f32*)(p + 0x40) = v[1];
-    }
-    switch (*(s32*)(p + 0x248)) {
-    case 2:
-        if (!flag) {
-            *(f32*)(p + 0x44) = -0.15f;
-        }
-        break;
-    case 4:
-        if (!flag) {
-            if (*(u32*)(p + 0x230) & 0x80000) {
-                *(f32*)(p + 0x44) = 0.1f;
-            } else {
-                *(f32*)(p + 0x44) = *(s32*)(p + 0x2bc) >= 0 ? 0.15f : 0.3f;
-            }
-        }
-        break;
-    case 10: {
-        *(f32*)(p + 0x44) += -0.1f;
-        f32 lim = -lbl_8053EFBC;
-        if (*(f32*)(p + 0x44) < lim) {
-            *(f32*)(p + 0x44) = lim;
-        }
-        break;
-    }
-    case 18:
-        if (!flag) {
-            *(f32*)(p + 0x44) = -0.1f;
-        }
-        break;
+    if (*(s32*)(p + 0x248) != 0) {
+        thnkSteer(p, paused);
+        thnkSetRise(p, paused);
     }
 }
 #pragma opt_lifetimes reset
@@ -1839,7 +1793,59 @@ extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 fn_8032D564(void* obj, u32 arg);
 extern "C" void fn_8021FDB8(void* this_);
-#pragma opt_propagation off
+// Takes hold of a spawned rupee; `reset` also gives it a unit hit box.
+static inline void thnkHoldRupeeA(ThnkWork* self, ThnkWork* obj, u8 reset) {
+    if (obj != 0) {
+        obj->field_194 = 1;
+        self->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
+        if (reset) {
+            fn_8021FDB8(self);
+            obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+            obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+        }
+    }
+}
+static inline void thnkHoldRupeeB(ThnkWork* self, u8 reset) {
+    ThnkWork* obj = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), self->mRupeeId);
+    if (obj != 0) {
+        obj->field_194 = 1;
+        self->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
+        if (reset) {
+            fn_8021FDB8(self);
+            obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+            obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+        }
+    }
+}
+static inline void thnkResetBoxes(ThnkWork* obj) {
+    obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+    obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+}
+static inline u8 thnkPickSpot(ThnkWork* self, f32* pos, u32& param, u8 flag) {
+    u8 create = 0;
+    if (flag) {
+        pos[0] = self->mPosX;
+        pos[1] = self->mPosY;
+        pos[2] = self->mPosZ;
+        param = 2;
+        create = 1;
+    } else {
+        ThnkWork* target = (ThnkWork*)thnkFindTarget(self);
+        pos[0] = target->mPosX;
+        pos[1] = target->mPosY;
+        pos[2] = target->mPosZ;
+        s32 state = target->mFlags;
+        param = target->mSpawnParam;
+        if (state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xd) {
+            detach__5ActorFv(target);
+        }
+        if (target->mActive == 0) {
+            create = 1;
+        }
+    }
+    return create;
+}
+#pragma opt_lifetimes off
 extern "C" void fn_801E1AB4(void* this_, u8 flag) {
     u8 create = 0;
     f32 pos[3];
@@ -1887,7 +1893,7 @@ extern "C" void fn_801E1AB4(void* this_, u8 flag) {
         ((ThnkWork*)this_)->mTargetIds[2] = -1;
     }
 }
-#pragma opt_propagation reset
+#pragma opt_lifetimes reset
 extern "C" bool fn_801E1D7C(void* thisObj) {
 	s32 v = *(s32*)((char*)thisObj + 0x248);
 	return v < 0xd && v >= 0xb;
