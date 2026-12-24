@@ -3641,10 +3641,27 @@ inline s32 countSharingFirst(char* p, s32& linked) {
     }
     return c;
 }
-inline s32 countSharing7(char* p, s32& linked) {
+inline s32 linkRank7(char* p) {
     s32 i;
     s32 c;
+    s32 l;
+    if (S32(p, 0xd60) < 0) {
+        return 0;
+    }
+    c = 0;
+    for (i = 0; i < S32(p, 0x4); i++) {
+        l = S32(p, 0xd60);
+        if (l == GetPlayerLinkTargetIndex(i)) {
+            c++;
+        }
+    }
+    return c + 1;
+}
+inline s32 countSharing7(char* p) {
     s32 me;
+    s32 c;
+    s32 i;
+    s32 linked;
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
@@ -3666,18 +3683,17 @@ inline s32 countSharing7(char* p, s32& linked) {
     }
     return c;
 }
-inline s32 getMode7(char* p, s32& linked) {
-    if (countSharing7(p, linked) <= 1) {
+inline s32 getMode7(char* p) {
+    if (countSharing7(p) <= 1) {
         return 5;
     }
-    s32 l = S32(p, 0xd60);
-    if (l >= 0) {
-        return fn_8022CAF8(l);
+    s32 linked = S32(p, 0xd60);
+    if (linked >= 0) {
+        return fn_8022CAF8(linked);
     }
     return S32(p, 0x120c);
 }
 inline bool padActive7(char* p) {
-    s32 linked;
     bool ok;
     if (U8(p, 0xc80) == 0) {
         ok = false;
@@ -3695,7 +3711,7 @@ inline bool padActive7(char* p) {
     if (!ok) {
         return false;
     }
-    if ((getMode7(p, linked) == 4 && linkIdx(p) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
+    if ((getMode7(p) == 4 && linkIdx(p) != linkRank7(p)) || U8(p, 0x11ea) == 0) {
         return false;
     }
     return true;
