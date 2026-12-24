@@ -1293,10 +1293,12 @@ extern "C" void fn_8041CC04(u8* self) {
         SetCounterDigitAt8041(self, which, tex);
         digit = n / 100;
         n %= 100;
-        SetCounterDigitAt8041(self, which + 1, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
+        tex = GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]);
+        SetCounterDigitAt8041(self, which + 1, tex);
         digit = n / 10;
         n %= 10;
-        SetCounterDigitAt8041(self, which + 2, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
+        tex = GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]);
+        SetCounterDigitAt8041(self, which + 2, tex);
         SetCounterDigitAt8041(self, which + 3, GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]));
     }
 }
