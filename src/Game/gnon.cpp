@@ -417,7 +417,7 @@ static inline void gnonSetRotation(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f3
     m[2][2] = scaleY * (cx * cy);
 }
 static inline void gnonSetRotationA(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f32 scaleX, const f32 scaleY) {
-    f32 sx, sz, sy, cx, cy, cz;
+    f32 cz, cy, cx, sy, sx, sz;
     sx = sin(rx);
     sy = sin(ry);
     sz = sin(rz);
@@ -582,7 +582,7 @@ extern "C" void fn_80192090(char* this_) {
         angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
         f32 scaleX = 1.4f * *(f32*)(this_ + 0x2d0);
         f32 scaleY = 1.4f * *(f32*)(this_ + 0x2d4);
-        gnonSetRotation(m, lbl_8053E278, angle, lbl_8053E278, scaleX, scaleY);
+        gnonSetRotationB(m, lbl_8053E278, angle, lbl_8053E278, scaleX, scaleY);
         tex = fn_804032E8('GANO', sYariMawashi01);
     } else {
         gnonSetScale(m, *(f32*)(this_ + 0x2d0), *(f32*)(this_ + 0x2d4), *(f32*)(this_ + 0x2d4));
