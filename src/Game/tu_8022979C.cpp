@@ -213,20 +213,6 @@ extern "C" const f32 lbl_8053FFEC;
 extern "C" const f32 lbl_8053FFF0;
 extern "C" const f32 lbl_8053FFF4;
 
-static inline void spawnSplashAt(u8* p, const f32 (*tbl)[2], s32 start, s32 n) {
-    const f32* t = tbl[start];
-    for (s32 i = 0; i < n; i++, t += 2) {
-        JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(p + 0xc));
-        pos.x = pos.x + t[0];
-        pos.y = pos.y + t[1];
-        fn_802A20F0(lbl_8053AC98, &pos, *(u32*)(p + 0x90) & 3, *(u32*)(p + 0x4), 0, 1);
-    }
-}
-
-static inline bool playerAtGoal(u32 idx) {
-    return fn_80237774(idx) == lbl_80529DEC[idx + 0x36];
-}
-
 static inline u8 playerLinkState(u32 idx) {
     s32 slot = fn_8022F340(idx);
     return (lbl_8053AAF8[0x83] >> (slot << 1)) & 3;
