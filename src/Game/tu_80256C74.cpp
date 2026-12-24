@@ -2071,6 +2071,11 @@ struct PlayerPcdmParam {
 extern const PlayerPcdmParam lbl_8046B070[];
 
 #pragma opt_lifetimes off
+// Parameter word of a PCDM arrow: its direction and the floor it is on.
+static inline u32 pcdmArrowParam(u32 dir, u32 floor) {
+    return ((dir & 7) << 4) | (floor & 3);
+}
+
 extern "C" void fn_8025BEB0(u8* p) {
     u8 spread;
     s32 i;
