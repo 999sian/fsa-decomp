@@ -448,7 +448,7 @@ extern "C" s32 fn_8022FD8C(void* a);
 extern "C" u8 fn_8038C678(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" u8 fn_80384C58(s32 a, void* b);
-extern "C" void fn_8021DC44(char* p) {
+extern "C" void Navi_UpdateState(char* p) {
     switch (*(s32*)(p + 0x248)) {
     case 0:
         if (*(s32*)(p + 0x24c) >= 5) {
