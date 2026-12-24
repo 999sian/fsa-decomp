@@ -1906,6 +1906,7 @@ extern "C" void fn_8040B5A0(Slots208* obj) {
  }
 }
 #pragma opt_common_subs reset
+#pragma opt_propagation on
 extern "C" u8 fn_804446A4(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void PaneState_ScaleFromCenter(void*, f32, f32);
@@ -2579,7 +2580,7 @@ extern "C" void fn_8040ED20(u8* self) {
         if (delta < *(s16*)(lbl_8050DB0C + 0x2d0)) {
             f32 t = (f32)delta / *(s16*)(lbl_8050DB0C + 0x2d0);
             t *= t;
-            self[0x665] = (s32)(255.0f * (1.0f - t));
+            self[0x665] = (s32)(lbl_805438DC * (lbl_805438BC - t));
         } else self[0x665] = 0;
     }
     if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2c6)) {
