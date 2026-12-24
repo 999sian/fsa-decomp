@@ -342,94 +342,97 @@ static inline void mira_pickNext(char* p) {
     }
 }
 
-extern "C" void fn_801B9A5C(char* p, u8 arg) {
-    switch (*(s32*)(p + 0x248)) {
+// Per-frame Mira state machine: idle (0) waits and occasionally turns or hops, hop (1) and turn (2)
+// return to idle when their animation ends, and dying (3) spawns a STAL after 180 frames and deactivates.
+// Afterwards picks the shadow/bob values for the current animation frame.
+extern "C" void fn_801B9A5C(char* mira, u8 wasHit) {
+    switch (*(s32*)(mira + 0x248)) {
     case 0:
-        if ((*(s32*)(p + 0x230) & 0x8000) && *(s32*)(p + 0x24c) >= 5) {
-            *(volatile u32*)(p + 0x230) &= ~0x8000;
+        if ((*(s32*)(mira + 0x230) & 0x8000) && *(s32*)(mira + 0x24c) >= 5) {
+            *(volatile u32*)(mira + 0x230) &= ~0x8000;
         }
-        if (arg) {
-            s32 dir = fn_801CF1B0(p, 1, lbl_8053EB74, lbl_8053EB78);
-            if (dir == *(s32*)(p + 0x98)) {
-                *(s32*)(p + 0x250) += 10;
-            } else if (fn_801D05F8(p, p + 0xc, lbl_8053EB74) < 0) {
-                *(u32*)(p + 0x230) |= 0x2000;
-                fn_801B9DD4(p, 1);
+        if (wasHit) {
+            s32 facing = fn_801CF1B0(mira, 1, lbl_8053EB74, lbl_8053EB78);
+            if (facing == *(s32*)(mira + 0x98)) {
+                *(s32*)(mira + 0x250) += 10;
+            } else if (fn_801D05F8(mira, mira + 0xc, lbl_8053EB74) < 0) {
+                *(u32*)(mira + 0x230) |= 0x2000;
+                fn_801B9DD4(mira, 1);
             } else {
-                *(s32*)(p + 0x98) = dir;
-                fn_801B9DD4(p, 2);
+                *(s32*)(mira + 0x98) = facing;
+                fn_801B9DD4(mira, 2);
             }
-        } else if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250)) {
-            mira_pickNext(p);
+        } else if (*(s32*)(mira + 0x24c) >= *(s32*)(mira + 0x250)) {
+            mira_pickNext(mira);
         }
         break;
     case 1:
-        if (*(s32*)(p + 0x24c) > 1 && fn_801D21F0(p + 0x270)) {
+        if (*(s32*)(mira + 0x24c) > 1 && fn_801D21F0(mira + 0x270)) {
             s32 flag = 0;
-            if (*(u32*)(p + 0x230) & 0x2000) {
+            if (*(u32*)(mira + 0x230) & 0x2000) {
                 flag = 1;
-                *(volatile u32*)(p + 0x230) &= ~0x2000;
+                *(volatile u32*)(mira + 0x230) &= ~0x2000;
             }
-            s32 dir = fn_801CF1B0(p, flag, lbl_8053EB74, lbl_8053EB78);
-            if (dir == *(s32*)(p + 0x98)) {
-                fn_801B9DD4(p, 0);
+            s32 facing = fn_801CF1B0(mira, flag, lbl_8053EB74, lbl_8053EB78);
+            if (facing == *(s32*)(mira + 0x98)) {
+                fn_801B9DD4(mira, 0);
             } else {
-                *(s32*)(p + 0x98) = dir;
-                fn_801B9DD4(p, 2);
+                *(s32*)(mira + 0x98) = facing;
+                fn_801B9DD4(mira, 2);
             }
         }
         break;
     case 2:
-        if (*(s32*)(p + 0x24c) > 1 && fn_801D21F0(p + 0x270)) {
-            s32 cur = *(s32*)(p + 0x98);
-            s32 dir = 0;
-            switch (*(u32*)(p + 0x278)) {
+        if (*(s32*)(mira + 0x24c) > 1 && fn_801D21F0(mira + 0x270)) {
+            s32 targetFacing = *(s32*)(mira + 0x98);
+            s32 animFacing = 0;
+            switch (*(u32*)(mira + 0x278)) {
             case 0: case 4: case 12: case 14:
-                dir = 0;
+                animFacing = 0;
                 break;
             case 1: case 5: case 13: case 15:
-                dir = 1;
+                animFacing = 1;
                 break;
             case 2: case 6: case 8: case 10:
-                dir = 2;
+                animFacing = 2;
                 break;
             case 3: case 7: case 9: case 11:
-                dir = 3;
+                animFacing = 3;
                 break;
             }
-            if (cur != dir) {
-                fn_801B9DD4(p, 2);
+            if (targetFacing != animFacing) {
+                fn_801B9DD4(mira, 2);
             } else {
-                fn_801B9DD4(p, 0);
+                fn_801B9DD4(mira, 0);
             }
         }
         break;
     case 3:
-        if (*(s32*)(p + 0x24c) >= 0xb4) {
-            f32 pos[3];
-            fn_801CD150(p + 0xc, pos);
-            s32 id = Actor_CreateByID(GetActorPool(), 'STAL', 8, pos, 3, *(s32*)(p + 0x16c), -1);
-            if (id >= 0) {
-                char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-                if (a != 0) {
-                    *(s32*)(a + 0x98) = 2;
+        if (*(s32*)(mira + 0x24c) >= 180) {
+            f32 spawnPos[3];
+            fn_801CD150(mira + 0xc, spawnPos);
+            s32 handle = Actor_CreateByID(GetActorPool(), 'STAL', 8, spawnPos, 3, *(s32*)(mira + 0x16c), -1);
+            if (handle >= 0) {
+                char* stal = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
+                if (stal != 0) {
+                    *(s32*)(stal + 0x98) = 2;
                 }
             }
-            *(u8*)(p + 0x11c) = 0;
+            *(u8*)(mira + 0x11c) = 0;
         }
         break;
     }
-    if (*(s32*)(p + 0x248) != 0 || (*(u32*)(p + 0x230) & 0x8000)) {
-        *(f32*)(p + 0x258) = lbl_8053EB7C;
+    if (*(s32*)(mira + 0x248) != 0 || (*(u32*)(mira + 0x230) & 0x8000)) {
+        *(f32*)(mira + 0x258) = lbl_8053EB7C;
     } else {
-        switch (*(u32*)(p + 0x280)) {
+        switch (*(u32*)(mira + 0x280)) {
         case 1: case 2: case 6: case 7: case 11: case 12: case 16: case 17:
-            *(f32*)(p + 0x258) = lbl_8053EB7C;
-            *(f32*)(p + 0x25c) = lbl_8053EB80;
+            *(f32*)(mira + 0x258) = lbl_8053EB7C;
+            *(f32*)(mira + 0x25c) = lbl_8053EB80;
             break;
         default:
-            *(f32*)(p + 0x258) = lbl_8053EB84;
-            *(f32*)(p + 0x25c) = lbl_8053EB88;
+            *(f32*)(mira + 0x258) = lbl_8053EB84;
+            *(f32*)(mira + 0x25c) = lbl_8053EB88;
             break;
         }
     }
