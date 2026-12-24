@@ -1267,11 +1267,10 @@ extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s1
     fn_80429DE4(0, 1);
     fn_80429DE0();
 }
-#pragma opt_propagation reset
 extern "C" void fn_80429DE0() {}
 
 #pragma dont_inline on
-extern "C" void fn_80429DE4(s16 s, s16 t) {
+extern "C" void fn_80429DE4(const s16 s, const s16 t) {
     GXWGFifo.s16 = s;
     GXWGFifo.s16 = t;
 }
