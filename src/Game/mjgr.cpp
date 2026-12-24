@@ -35,7 +35,7 @@ extern "C" void* fn_802D6A9C(void);
 
 // ---- fn_802E7DB8: look for an opened key block (KEY0) overlapping us ----
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F78F4(void* mgr, u32 id, s32 start);
+extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 id, s32 start);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void* fn_801EE434(void* handle);
 extern "C" void* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
@@ -60,7 +60,7 @@ extern "C" u8 fn_802E7DB8(char* p) {
     me.addPos(org);
     JGeometry::TVec3<f32> pos;
     while (true) {
-        found = fn_801F78F4(GetActorPool(), 'KEY0', id);
+        found = ActorPool_FindNextOfType(GetActorPool(), 'KEY0', id);
         id = found;
         if (found < 0) {
             return 0;
@@ -139,7 +139,7 @@ extern "C" void fn_802E80A0(char* p) {
     id = -1;
     JGeometry::TVec3<f32> pos;
     while (true) {
-        id = fn_801F78F4(GetActorPool(), 'KEY0', id);
+        id = ActorPool_FindNextOfType(GetActorPool(), 'KEY0', id);
         if (id < 0) {
             break;
         }

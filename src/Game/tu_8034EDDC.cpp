@@ -1159,7 +1159,7 @@ extern const f32 lbl_8054264C;
 extern const f32 lbl_80542650;
 extern const f32 lbl_80542654;
 extern const f32 lbl_80542658;
-extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
+extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern void* lbl_8053AAF8;
 extern "C" void fn_8035151C(u8* self) {
@@ -1263,7 +1263,7 @@ extern "C" void fn_8035151C(u8* self) {
         i = -1;
         for (;;) {
             if(count>=4) break;
-            i = fn_801F78F4(GetActorPool(), 0x4f424c46, i);
+            i = ActorPool_FindNextOfType(GetActorPool(), 0x4f424c46, i);
             if (i < 0) {
                 break;
             }

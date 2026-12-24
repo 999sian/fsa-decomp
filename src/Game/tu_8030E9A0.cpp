@@ -149,7 +149,7 @@ struct SmriActor : Actor {
 extern "C" const f32 lbl_80541738, lbl_80541740, lbl_80541748, lbl_8054174C, lbl_80541750, lbl_80541754, lbl_80541758, lbl_8054175C, lbl_80541760, lbl_80541764;
 extern "C" f32 lbl_80471368[];
 extern "C" s32 lbl_80471398[];
-extern "C" s32 fn_801F78F4(void*,u32,s32);
+extern "C" s32 ActorPool_FindNextOfType(void*,u32,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_803513C0(void*);
 extern "C" void fn_803511F0(void*);
@@ -223,7 +223,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if(overlap.intersect(box)){
  index=-1;
  for(;;){
- s32 found=fn_801F78F4(GetActorPool(),'SMRI',index); index=found; if(found<0)break;
+ s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index); index=found; if(found<0)break;
  SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
  if(actor->state!=8)continue;
  if(actor->field_110!=p->field_110)continue;

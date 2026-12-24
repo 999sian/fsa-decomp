@@ -285,7 +285,7 @@ extern "C" void fn_802BABEC(char* p, void* pos, u8 flag) {
     }
 }
 
-extern "C" s32 fn_801F78F4(void*, u32, s32);
+extern "C" s32 ActorPool_FindNextOfType(void*, u32, s32);
 extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" BOOL fn_802BACE4(char* p) {
     if (*(s32*)(p + 0x264) != 0) {
@@ -303,7 +303,7 @@ extern "C" BOOL fn_802BACE4(char* p) {
     y1 += py;
     s32 idx = -1;
     for (;;) {
-        idx = fn_801F78F4(GetActorPool(), 'ICEB', idx);
+        idx = ActorPool_FindNextOfType(GetActorPool(), 'ICEB', idx);
         if (idx < 0) {
             return FALSE;
         }

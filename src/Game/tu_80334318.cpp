@@ -20,7 +20,7 @@ extern "C" Actor* fn_80334318(Actor* p, s16 n) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F78F4(void* m, u32 code, s32 i);
+extern "C" s32 ActorPool_FindNextOfType(void* m, u32 code, s32 i);
 extern "C" void* ActorPool_GetByHandle(void* m, s32 i);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_801F349C(Actor* a, u32 x, f32* p);
@@ -68,7 +68,7 @@ extern "C" s32 fn_80334378(Actor* a) {
     u32 st;
     do {
         do {
-            i = fn_801F78F4(GetActorPool(), 0x57415250, i);
+            i = ActorPool_FindNextOfType(GetActorPool(), 0x57415250, i);
             if (i < 0) {
                 goto done;
             }

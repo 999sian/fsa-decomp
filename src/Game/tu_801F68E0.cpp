@@ -1071,7 +1071,7 @@ extern "C" s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f) {
     return result;
 }
 
-extern "C" s32 fn_801F78F4(ActorPool* pool, u32 type, s32 afterId) {
+extern "C" s32 ActorPool_FindNextOfType(ActorPool* pool, u32 type, s32 afterId) {
     s32 start = 0;
     if (afterId >= 0) {
         if (lbl_8053A168 >= 0 && pool->mActors[lbl_8053A168] != NULL && pool->mActors[lbl_8053A168]->mActive &&

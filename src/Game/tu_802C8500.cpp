@@ -30,7 +30,7 @@ public:
 
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F78F4(void* mgr, u32 tag, s32 idx);
+extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 tag, s32 idx);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" u8 fn_802C1970(u8* p, s32 room, void* pos);
 extern "C" void fn_802C2B64(u8* p);
@@ -63,7 +63,7 @@ extern "C" s32 fn_802C8530(u8* p) {
     }
     for (;;) {
         do {
-            idx = fn_801F78F4(GetActorPool(), 0x4b455930, idx);
+            idx = ActorPool_FindNextOfType(GetActorPool(), 0x4b455930, idx);
             if (idx < 0) {
                 return 0;
             }

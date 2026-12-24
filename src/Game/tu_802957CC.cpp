@@ -80,7 +80,7 @@ static inline void resetHouse(char* self) {
         if (actor) *(u8*)(actor + 0x11c) = 0;
     }
 }
-extern "C" s32 fn_801F78F4(void*, u32, s32);
+extern "C" s32 ActorPool_FindNextOfType(void*, u32, s32);
 extern "C" u16 getMapTileId(void*, s32);
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* a, s32 room, void* v, void* h, s32 c);
@@ -2506,7 +2506,7 @@ extern "C" void fn_8029AE58(char* house) {
     top += *(f32*)(house + 0x10);
     bottom += *(f32*)(house + 0x10);
     for (;;) {
-        warpHandle = fn_801F78F4(GetActorPool(), 'WARP', warpHandle);
+        warpHandle = ActorPool_FindNextOfType(GetActorPool(), 'WARP', warpHandle);
         if (warpHandle < 0) break;
         char* other = (char*)ActorPool_GetByHandle(GetActorPool(), warpHandle);
         if (!other) continue;
@@ -2544,7 +2544,7 @@ extern "C" void fn_8029AE58(char* house) {
         }
     }
     for (;;) {
-        flameHandle = fn_801F78F4(GetActorPool(), 'FLME', flameHandle);
+        flameHandle = ActorPool_FindNextOfType(GetActorPool(), 'FLME', flameHandle);
         if (flameHandle < 0) break;
         if (ActorPool_GetByHandle(GetActorPool(), flameHandle)) {
             if (((HOUSLinks*)house)->flameCount >= 4) break;
@@ -2553,7 +2553,7 @@ extern "C" void fn_8029AE58(char* house) {
         }
     }
     for (;;) {
-        doorHandle = fn_801F78F4(GetActorPool(), 'DOOR', doorHandle);
+        doorHandle = ActorPool_FindNextOfType(GetActorPool(), 'DOOR', doorHandle);
         if (doorHandle < 0) break;
         char* other = (char*)ActorPool_GetByHandle(GetActorPool(), doorHandle);
         if (other) {

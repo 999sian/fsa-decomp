@@ -14,7 +14,7 @@ extern "C" void __dl__FPv(void* p);
 extern void* lbl_804AB8C0[];
 
 extern "C" void* GetActorPool(void);
-extern "C" int fn_801F78F4(void* mgr, unsigned int code, int idx);
+extern "C" int ActorPool_FindNextOfType(void* mgr, unsigned int code, int idx);
 extern "C" void* ActorPool_GetByHandle(void* mgr, int idx);
 extern "C" unsigned char fn_801F6758(void* pos, int idx, float margin);
 extern const float lbl_80541EEC;
@@ -1542,7 +1542,7 @@ extern "C" void fn_80333078(char* this_) {
     int idx = -1;
     if (*(int*)(this_ + 0x16c) != -1) {
         for (;;) {
-            h = fn_801F78F4(GetActorPool(), 0x4e495741, idx);
+            h = ActorPool_FindNextOfType(GetActorPool(), 0x4e495741, idx);
             idx = h;
             if (h < 0) break;
             char* obj = (char*)ActorPool_GetByHandle(GetActorPool(), h);

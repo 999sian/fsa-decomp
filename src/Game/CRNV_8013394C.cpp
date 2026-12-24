@@ -63,7 +63,7 @@ extern "C" void fn_801339EC(u8* this_) {
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void* pool, s32 type);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
-extern "C" s32 fn_801F78F4(void* pool, s32 type, s32 afterId);
+extern "C" s32 ActorPool_FindNextOfType(void* pool, s32 type, s32 afterId);
 extern "C" void fn_801EE434(void* p);
 extern "C" void detach__5ActorFv(void* actor);
 extern f32 lbl_8053CD34;
@@ -113,7 +113,7 @@ extern "C" s32 fn_80133B58(void) {
             r.ret = 0;
         }
         r.ret = (int)r.ret;
-        id = fn_801F78F4(GetActorPool(), 0x43524e56, id);
+        id = ActorPool_FindNextOfType(GetActorPool(), 0x43524e56, id);
     }
     return (int)r.ret;
 }

@@ -34,7 +34,7 @@ extern "C" void* gSoundMgr;
 extern "C" void fn_8043D67C(void* snd, s32 a, s32 b, s32 c = 0);
 extern "C" void fn_80458508(void* obj, s32 a);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F78F4(void* pool, u32 type, s32 afterId);
+extern "C" s32 ActorPool_FindNextOfType(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" void fn_801F06F0(void*, const char*, s32, f32, f32, s32, s32);
 extern "C" void* GetPlayerPosition(s32 idx);
@@ -83,7 +83,7 @@ extern "C" s32 fn_8034AAA0(u8* self) {
     *(s32*)(self + 0x280) = 0;
 
     while (1) {
-        idx = fn_801F78F4(GetActorPool(), 0x4e495741, idx);
+        idx = ActorPool_FindNextOfType(GetActorPool(), 0x4e495741, idx);
         if (idx < 0) {
             break;
         }
@@ -248,7 +248,7 @@ static inline bool nwokHasChicken(u8* self,JGeometry::TBox2f& tmp,JGeometry::TBo
 tmp.i.x=lbl_80542528;tmp.i.y=lbl_8054252C;tmp.f.x=lbl_80542530;tmp.f.y=lbl_80542534;
 box=tmp;box.addPos(*(JGeometry::TVec2<f32>*)(self+0xc));
 s32 index=-1;
-for(;;){index=fn_801F78F4(GetActorPool(),0x4e495741,index);if(index<0)break;
+for(;;){index=ActorPool_FindNextOfType(GetActorPool(),0x4e495741,index);if(index<0)break;
 u8* obj=(u8*)ActorPool_GetByHandle(GetActorPool(),index);
 if(obj&&*(s32*)(self+0x4)==*(s32*)(obj+0x4)&&*(f32*)(obj+0x14)<lbl_8054252C){u8 inside=0;if(*(f32*)(obj+0xc)>=box.i.x&&*(f32*)(obj+0x10)>=box.i.y&&*(f32*)(obj+0xc)<box.f.x&&*(f32*)(obj+0x10)<box.f.y)inside=1;if(inside==1&&obj[0xc4]==0)return true;}
 }return false;
@@ -257,7 +257,7 @@ static inline void nwokTally(u8* self,JGeometry::TBox2f& tmp,JGeometry::TBox2f& 
 tmp.i.x=lbl_80542528;tmp.i.y=lbl_8054252C;tmp.f.x=lbl_80542530;tmp.f.y=lbl_80542534;
 box=tmp;box.addPos(*(JGeometry::TVec2<f32>*)(self+0xc));
 *(s32*)(self+0x274)=0;*(s32*)(self+0x278)=0;*(s32*)(self+0x27c)=0;*(s32*)(self+0x280)=0;s32 index=-1;
-for(;;){index=fn_801F78F4(GetActorPool(),0x4e495741,index);if(index<0)break;
+for(;;){index=ActorPool_FindNextOfType(GetActorPool(),0x4e495741,index);if(index<0)break;
 u8* obj=(u8*)ActorPool_GetByHandle(GetActorPool(),index);
 if(obj){s32 owner=*(s32*)(obj+0x25c);if(owner>=0&&*(s32*)(self+0x4)==*(s32*)(obj+0x4)&&*(f32*)(obj+0x14)<lbl_8054252C){
 u8 inside=0;if(*(f32*)(obj+0xc)>=box.i.x&&*(f32*)(obj+0x10)>=box.i.y&&*(f32*)(obj+0xc)<box.f.x&&*(f32*)(obj+0x10)<box.f.y)inside=1;if(inside==1){if(obj[0x2a3]==1)self[0x284+owner]=1;*(s32*)(self+0x274);(*(s32*)(self+0x274+*(s32*)(obj+0x25c)*4))+=1;}
@@ -421,7 +421,7 @@ f32 x;f32 y;y=*(f32*)(self+0x10);y-=*(f32*)(self+0x14);x=*(f32*)(self+0xc);camer
 }
 #pragma opt_propagation reset
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
+extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" u8* lbl_8053AAF8;
 extern "C" void fn_8034C358(void) {
@@ -429,7 +429,7 @@ extern "C" void fn_8034C358(void) {
     s32 idx = -1;
     s32 count = 0;
     while (1) {
-        s32 v = fn_801F78F4(GetActorPool(), 0x4e495741, idx);
+        s32 v = ActorPool_FindNextOfType(GetActorPool(), 0x4e495741, idx);
         idx = v;
         if (v < 0) break;
         if (count < 30) {

@@ -511,7 +511,7 @@ void fn_8024D134(char*);
 s32 fn_8022CAF8(s32);
 bool fn_8025F500(char*);
 void* GetActorPool(void);
-s32 fn_801F78F4(void*, u32, s32);
+s32 ActorPool_FindNextOfType(void*, u32, s32);
 void fn_802C1778(void*);
 void fn_802C1674(void*);
 f32* GetPlayerPosition(s32);
@@ -1744,7 +1744,7 @@ void fn_80242560(char* p) {
     }
     s32 id = -1;
     for (;;) {
-        id = fn_801F78F4(GetActorPool(), 'KEY0', id);
+        id = ActorPool_FindNextOfType(GetActorPool(), 'KEY0', id);
         if (id < 0) {
             break;
         }

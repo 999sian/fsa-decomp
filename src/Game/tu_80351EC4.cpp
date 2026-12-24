@@ -27,7 +27,7 @@ extern "C" void fn_80351F24(void) {}
 extern u8* lbl_8053AB10;
 extern u8* lbl_8053AD78;
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F78F4(void* pool, u32 type, s32 afterId);
+extern "C" s32 ActorPool_FindNextOfType(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" char* fn_802D6A9C(void);
 extern "C" bool isRoomSwitchSet(char* p, s32 bit);
@@ -55,7 +55,7 @@ extern "C" void fn_80351F28(char* p) {
     id = -1;
     do {
         do {
-            id = fn_801F78F4(GetActorPool(), 0x545a4f4b, id);
+            id = ActorPool_FindNextOfType(GetActorPool(), 0x545a4f4b, id);
             if (id < 0) {
                 goto done;
             }

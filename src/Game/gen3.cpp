@@ -51,7 +51,7 @@ extern const f32 lbl_805413F0;
 extern char* gSoundMgr;
 extern char* lbl_8053AAF8;
 extern "C" void* GetActorPool();
-extern "C" s32 fn_801F78F4(void* reg, u32 fourCC, s32 prev);
+extern "C" s32 ActorPool_FindNextOfType(void* reg, u32 fourCC, s32 prev);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
@@ -75,7 +75,7 @@ extern "C" void fn_802EC238(Gen3Actor* p) {
             if (p->mRepeatMode == 1) {
                 id = -1;
                 for (; i < 30; i++) {
-                    s32 r = fn_801F78F4(GetActorPool(), p->mTargetFourCC, id);
+                    s32 r = ActorPool_FindNextOfType(GetActorPool(), p->mTargetFourCC, id);
                     id = r;
                     if (r < 0) {
                         goto spawn;

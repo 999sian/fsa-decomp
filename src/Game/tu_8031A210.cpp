@@ -143,7 +143,7 @@ extern "C" u8 fn_8023F264(s32);
 extern "C" void fn_801F3604(void*);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" u8 fn_80233D20(s32);
-extern "C" s32 fn_801F78F4(void*,u32,s32);
+extern "C" s32 ActorPool_FindNextOfType(void*,u32,s32);
 extern "C" u8* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_801EE558(void*,void*,void*,s32);
 extern "C" void* lbl_8053AED0;
@@ -268,7 +268,7 @@ extern "C" void fn_8031A6A4(u8* self) {
             s32 id=-1;
             u8 near=0;
             for(;;) {
-                id=fn_801F78F4(GetActorPool(),0x424f4d45,id);
+                id=ActorPool_FindNextOfType(GetActorPool(),0x424f4d45,id);
                 if(id<0) break;
                 u8* other=ActorPool_GetByHandle(GetActorPool(),id);
                 if(!other) continue;

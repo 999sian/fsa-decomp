@@ -603,7 +603,7 @@ extern "C" BOOL fn_8033B7FC(Actor* self, s32 a, f32* b) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
+extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void fn_8033B9D8(u8* self) {
     s32 idx = -1;
@@ -612,7 +612,7 @@ extern "C" void fn_8033B9D8(u8* self) {
     s32 v;
 
     for (;;) {
-        idx = fn_801F78F4(GetActorPool(), 0x464c594f, idx);
+        idx = ActorPool_FindNextOfType(GetActorPool(), 0x464c594f, idx);
         if (idx < 0) {
             break;
         }

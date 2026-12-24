@@ -195,7 +195,7 @@ extern "C" void fn_802CF408(char* p) {
 extern "C" void* fn_802D6A9C();
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
+extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
 void Actor_PlaySound(void* a, u32 code, u32 z);
 s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern f32 lbl_80540E58;
@@ -235,7 +235,7 @@ extern "C" BOOL fn_802CF598(char* p) {
     x1 += dx;
     y1 += dy;
     for (;;) {
-        id = fn_801F78F4(GetActorPool(), 0x424c5a32, prev);
+        id = ActorPool_FindNextOfType(GetActorPool(), 0x424c5a32, prev);
         prev = id;
         if (id < 0) {
             return 0;

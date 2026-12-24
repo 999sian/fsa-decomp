@@ -138,7 +138,7 @@ extern "C" s32 fn_80230CFC(s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-extern "C" s32 fn_801F78F4(void*, u32, s32);
+extern "C" s32 ActorPool_FindNextOfType(void*, u32, s32);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" void fn_80131EE4(void);
@@ -218,7 +218,7 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
             } else if (railId == *(s32*)((u8*)self + 0x3d0)) {
                 nextEnd = *(JGeometry::TVec3f*)((u8*)rail + 0xc);
             }
-            handle = fn_801F78F4(GetActorPool(), 'RAIL', handle);
+            handle = ActorPool_FindNextOfType(GetActorPool(), 'RAIL', handle);
         }
         if (EZZR_Dist2D(self->field_0C, curEnd) > EZZR_Dist2D(self->field_0C, nextEnd)) {
             if (*((u8*)self + 0x3c4) != 0) {

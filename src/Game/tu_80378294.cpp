@@ -12,11 +12,11 @@ extern "C" void __dl__FPv(void* p);
 extern "C" void fn_801EE434(void* p);
 extern char lbl_804AE888[];
 extern "C" void* GetActorPool(void);
-extern "C" int fn_801F78F4(void* mgr, unsigned int type, int idx);
+extern "C" int ActorPool_FindNextOfType(void* mgr, unsigned int type, int idx);
 extern "C" void* ActorPool_GetByHandle(void* mgr, int idx);
 extern "C" int fn_802BA9F8(void* obj);
 extern "C" int fn_802BA9F0(void* obj);
-extern "C" int fn_801F78F4(void* pool, unsigned int type, int afterId);
+extern "C" int ActorPool_FindNextOfType(void* pool, unsigned int type, int afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, int id);
 extern "C" void* GetPlayerPosition(int i);
 extern "C" unsigned char fn_8023077C(void);
@@ -142,7 +142,7 @@ extern "C" int fn_80378680(char* p) {
     y1 += *(float*)(p + 0x10);
     int idx = -1;
     for (;;) {
-        idx = fn_801F78F4(GetActorPool(), 0x48424D42, idx);
+        idx = ActorPool_FindNextOfType(GetActorPool(), 0x48424D42, idx);
         if (idx < 0) {
             break;
         }
@@ -205,7 +205,7 @@ extern "C" unsigned char fn_80378880(void* param_1) {
     int idx = -1;
     unsigned char flags = 0;
     for (;;) {
-        idx = fn_801F78F4(GetActorPool(), 0x46495245, idx);
+        idx = ActorPool_FindNextOfType(GetActorPool(), 0x46495245, idx);
         if (idx < 0) {
             break;
         }

@@ -389,7 +389,7 @@ extern "C" u8 IsPlayerLinked(void*);
 extern "C" s32 fn_8022CAF8(void*);
 extern "C" s32 fn_80234004(void*);
 extern "C" u8 fn_80247534(void*);
-extern "C" s32 fn_801F78F4(void*, u32, s32);
+extern "C" s32 ActorPool_FindNextOfType(void*, u32, s32);
 extern "C" u8 fn_80240B00(void*);
 extern "C" u8 fn_80240D50(void*);
 extern "C" u8 fn_80270A8C(void*);
@@ -595,7 +595,7 @@ warpScan:
     {
         s32 idx = -1;
         for (;;) {
-            s32 r = fn_801F78F4(GetActorPool(), 0x57415250, idx);
+            s32 r = ActorPool_FindNextOfType(GetActorPool(), 0x57415250, idx);
             idx = r;
             if (r < 0) break;
             u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), (void*)r);

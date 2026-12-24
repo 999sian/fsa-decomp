@@ -393,7 +393,7 @@ extern "C" void fn_802C1EC4(char* p) {
     }
 }
 
-extern "C" s32 fn_801F78F4(void* mgr, u32 id, s32 prev);
+extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 id, s32 prev);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern f32 lbl_80540C80;
 extern "C" BOOL fn_802C2154(u8* p) {
@@ -414,7 +414,7 @@ extern "C" BOOL fn_802C2154(u8* p) {
     y1 += py;
     s32 idx = -1;
     for (;;) {
-        idx = fn_801F78F4(GetActorPool(), 0x57415250, idx);
+        idx = ActorPool_FindNextOfType(GetActorPool(), 0x57415250, idx);
         if (idx < 0) {
             return 0;
         }
@@ -520,7 +520,7 @@ extern "C" void fn_802C24A8(u8* p) {
     y1 += py;
     s32 idx = -1;
     for (;;) {
-        idx = fn_801F78F4(GetActorPool(), 0x5354424c, idx);
+        idx = ActorPool_FindNextOfType(GetActorPool(), 0x5354424c, idx);
         if (idx < 0) {
             return;
         }
@@ -1737,9 +1737,9 @@ extern "C" void fn_802C52DC(u8* p) {
     case 5: {
         *(s32*)(p + 0x240) = 4;
         *(u8*)(p + 0x2b1) = 1;
-        kind = *(u32*)(p + 0x280);
+        u32 k = *(u32*)(p + 0x280);
         packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
-        packed = __rlwimi(packed, kind, 24, 3, 7);
+        packed = __rlwimi(packed, k, 24, 3, 7);
         packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
         if (!fn_802DCD0C(fn_802D6A9C())) {
             x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
