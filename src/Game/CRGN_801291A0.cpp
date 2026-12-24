@@ -102,7 +102,7 @@ extern "C" s32 Crgn_Spawn(Actor* self)
     *(s32*)((u8*)self + 0x238) = 0;
     return 1;
 }
-extern "C" void fn_8012952C(Actor* p, s32 state) {
+extern "C" void Crgn_SetState(Actor* p, s32 state) {
     switch (state) {
     case 0:
         break;
@@ -152,7 +152,7 @@ extern "C" void fn_80129598(Actor* p) {
             }
         }
         if (flag) {
-            fn_8012952C(p, 1);
+            Crgn_SetState(p, 1);
         }
         break;
     case 1:
@@ -162,11 +162,11 @@ extern "C" void fn_80129598(Actor* p) {
             threshold = 300;
         }
         if (*(s32*)((u8*)p + 0x238) >= threshold) {
-            fn_8012952C(p, 2);
+            Crgn_SetState(p, 2);
         }
         break;
     case 2:
-        fn_8012952C(p, 0);
+        Crgn_SetState(p, 0);
         break;
     }
 }
