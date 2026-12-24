@@ -14,35 +14,52 @@ struct AnimSeq {
     u32 flags;    // 0x14
 };
 
-static const u8 sSeq0[2] = {0x0A, 0xFF};
-static const u8 sSeq2[8] = {1, 1, 1, 2, 1, 1, 1, 0xFE};
-static const u8 sSeq3[5] = {1, 4, 1, 2, 0xFE};
-static const u8 sSeq5[5] = {4, 4, 4, 0x1E, 0xFE};
-static const u8 sSeq7[5] = {0x0A, 6, 0x0A, 6, 0xFF};
-static const u8 sOfs7[4] = {0, 1, 2, 1};
-static const u8 sSeq8[4] = {0x0C, 2, 0x3C, 0xFE};
-static const u8 sSeq9[2] = {0x19, 0xFE};
+// The tables live in another unit's data (this unit has none in the original).
+extern const u8 lbl_8053C0E0[2]; // seq 0: {0x0A, 0xFF}
+extern const u8 lbl_8053C0E4[8]; // seq 2: {1, 1, 1, 2, 1, 1, 1, 0xFE}
+extern const u8 lbl_8053C0EC[5]; // seq 3: {1, 4, 1, 2, 0xFE}
+extern const u8 lbl_8053C0F4[5]; // seq 5: {4, 4, 4, 0x1E, 0xFE}
+extern const u8 lbl_8053C0FC[5]; // seq 7: {0x0A, 6, 0x0A, 6, 0xFF}
+extern const u8 lbl_8053C104[4]; // ofs 7: {0, 1, 2, 1}
+extern const u8 lbl_8053C108[4]; // seq 8: {0x0C, 2, 0x3C, 0xFE}
+extern const u8 lbl_8053C10C[2]; // seq 9: {0x19, 0xFE}
+#define sSeq0 lbl_8053C0E0
+#define sSeq2 lbl_8053C0E4
+#define sSeq3 lbl_8053C0EC
+#define sSeq5 lbl_8053C0F4
+#define sSeq7 lbl_8053C0FC
+#define sOfs7 lbl_8053C104
+#define sSeq8 lbl_8053C108
+#define sSeq9 lbl_8053C10C
 
-// NonMatching: 99.9%, only r4/r5 swapped in the prologue (op load vs table base).
-#pragma opt_propagation off
-static const s32 lbl_80463AA0[4] = {0x3C, 0x3D, 0x3E, 0x3F};
-#define sFrame0 lbl_80463AA0
-static const s32 sFrame1[4] = {0x00, 0x08, 0x10, 0x18};
-static const u8 sSeq1[9] = {3, 3, 3, 3, 3, 3, 3, 3, 0xFF};
-static const s32 sFrame2[4] = {0x20, 0x27, 0x2E, 0x35};
-static const s32 sFrame3[4] = {0x252, 0x256, 0x25A, 0x25E};
-static const s32 sFrame4[4] = {0xF1, 0xF9, 0x101, 0x109};
-static const u8 sSeq4[10] = {3, 6, 6, 3, 3, 3, 6, 0x50, 3, 0xFE};
-static const u8 sOfs4[10] = {0, 1, 2, 3, 4, 5, 6, 7, 0, 0};
-static const s32 sFrame5[4] = {0xA7, 0xAB, 0xAF, 0xB3};
-static const u8 sFrame6[4][12] = {
-    {0x08, 0x09, 0x0A, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0B},
-    {0x0C, 0x0D, 0x0E, 0x04, 0x05, 0x06, 0x07, 0x00, 0x01, 0x02, 0x03, 0x0F},
-    {0x10, 0x11, 0x12, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x00, 0x01, 0x13},
-    {0x14, 0x15, 0x16, 0x06, 0x07, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x17},
+struct AnimSeqTables {
+    s32 frame0[4];    // 0x00 {0x3C, 0x3D, 0x3E, 0x3F}
+    s32 frame1[4];    // 0x10 {0x00, 0x08, 0x10, 0x18}
+    u8 seq1[12];      // 0x20 {3 x8, 0xFF}
+    s32 frame2[4];    // 0x2C {0x20, 0x27, 0x2E, 0x35}
+    s32 frame3[4];    // 0x3C {0x252, 0x256, 0x25A, 0x25E}
+    s32 frame4[4];    // 0x4C {0xF1, 0xF9, 0x101, 0x109}
+    u8 seq4[12];      // 0x5C {3, 6, 6, 3, 3, 3, 6, 0x50, 3, 0xFE}
+    u8 ofs4[12];      // 0x68 {0, 1, 2, 3, 4, 5, 6, 7, 0, 0}
+    s32 frame5[4];    // 0x74 {0xA7, 0xAB, 0xAF, 0xB3}
+    u8 frame6[4][12]; // 0x84
+    u8 seq6[16];      // 0xB4 {4, 1 x11, 0xFE}
+    s32 frame9[4];    // 0xC4 {0x6F, 0x77, 0x7F, 0x87}
 };
-static const u8 sSeq6[13] = {4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0xFE};
-static const s32 sFrame9[4] = {0x6F, 0x77, 0x7F, 0x87};
+extern const AnimSeqTables lbl_80463AA0;
+#define sFrame0 (lbl_80463AA0.frame0)
+#define sFrame1 (lbl_80463AA0.frame1)
+#define sSeq1 (lbl_80463AA0.seq1)
+#define sFrame2 (lbl_80463AA0.frame2)
+#define sFrame3 (lbl_80463AA0.frame3)
+#define sFrame4 (lbl_80463AA0.frame4)
+#define sSeq4 (lbl_80463AA0.seq4)
+#define sOfs4 (lbl_80463AA0.ofs4)
+#define sFrame5 (lbl_80463AA0.frame5)
+#define sFrame6 (lbl_80463AA0.frame6)
+#define sSeq6 (lbl_80463AA0.seq6)
+#define sFrame9 (lbl_80463AA0.frame9)
+#pragma opt_propagation off
 
 inline void restartIfChanged(AnimSeq* a) {
     if (a->op != a->prevOp) {
