@@ -291,9 +291,9 @@ static inline void resetPlayerHandles() {
 }
 
 static inline void hideOffscreenActors(u8* mgr) {
+    u8* cfg = fn_802D6A9C();
     s32 i;
     s32 n;
-    u8* cfg = fn_802D6A9C();
     resetPlayerHandles();
     n = *(s32*)(mgr + 0x1008);
     for (i = 0; i < n; i++) {
