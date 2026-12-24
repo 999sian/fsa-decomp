@@ -349,12 +349,16 @@ static inline BOOL bmstIsOrbInFront(char* this_, const JGeometry::TVec3<f32>& po
     }
     return front;
 }
-static inline char* bmstCreateActor(u32 fourCC, u32 room, void* pos, u32 param) {
-    s32 id = Actor_CreateByID(GetActorPool(), fourCC, room, pos, param, -1, -1);
-    if (id < 0) {
-        return 0;
-    }
-    return (char*)ActorPool_GetByHandle(GetActorPool(), id);
+// Fires the bomb away from the centre.
+static inline void bmstLaunchBomb(char* bomb, s16 angle, BOOL front) {
+    *(s16*)(bomb + 0x94) = front;
+    f32 c = JMASCos(angle);
+    JGeometry::TVec2<f32> dir;
+    dir.set(10.0f * JMASSin(angle), 6.0f * c);
+    dir.normalize();
+    dir.scale(10.5f);
+    JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
+    *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
 }
 
 #pragma dont_inline on
