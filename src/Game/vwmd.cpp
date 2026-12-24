@@ -31,7 +31,7 @@ void fn_802E03EC(void) {}
 extern "C" void* fn_802D6A9C(void);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" s32 fn_802373EC(s32 player);
-extern "C" u8 fn_802D800C(void* rec, u32 id);
+extern "C" bool fn_802D800C(void* rec, u32 id);
 extern "C" void fn_802D7790(void* rec, u32 room, u32 mask);
 extern "C" void fn_802D77BC(void* rec, u32 room, u32 mask);
 extern "C" void fn_802D77E4(void* rec, u32 room, u32 mask);
