@@ -1847,8 +1847,8 @@ stopPane(*(void**)(*(u8**)(p+0x18)+4));
 PaneState_MoveFromCenter(*(void**)(p+0x1c),0.0f,1.0f);
 *(s16*)(*(u8**)(p+0x1c)+0x20)=0;
 stopPane(*(void**)(*(u8**)(p+0x1c)+4));
-{textIndex=0;kp=base+0x48;for(;textIndex<81;textIndex++,kp+=8){fn_804023D0(*(void**)(p+0x14),((J2DPane*)*(void**)(p+4))->search(*(u64*)kp),p[textIndex+0x132]);}}
-{textIndex=0;kp=base+0x2d0;for(;textIndex<19;textIndex++,kp+=8){fn_804023D0(*(void**)(p+0x14),((J2DPane*)*(void**)(p+8))->search(*(u64*)kp),p[textIndex+0x183]);}}
+{u8* kp;textIndex=0;kp=base+0x48;for(;textIndex<81;textIndex++,kp+=8){fn_804023D0(*(void**)(p+0x14),((J2DPane*)*(void**)(p+4))->search(*(u64*)kp),p[textIndex+0x132]);}}
+{u8* kp;textIndex=0;kp=base+0x2d0;for(;textIndex<19;textIndex++,kp+=8){fn_804023D0(*(void**)(p+0x14),((J2DPane*)*(void**)(p+8))->search(*(u64*)kp),p[textIndex+0x183]);}}
 *(s16*)(*(u8**)(p+0x14)+0x26)=0;
 *(s16*)(*(u8**)(p+0x18)+0x26)=0;
 *(s16*)(*(u8**)(p+0x1c)+0x26)=0;
@@ -4218,13 +4218,13 @@ extern "C" void fn_803CB3DC(u8* p) {
  s32 idx=*id;
  s32 cell;
 #define KB(o, fl) { const u64* key = (const u64*)(base + o); fn_804023D0(*(void**)(p+cell),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[fl]); }
- { const u64* key = (const u64*)(base + 0x780); fn_804023D0(*(void**)(p+(cell=(idx<<2)+0x38)),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[0x125]); }
+ { const u64* key = (const u64*)(base + 0x780); fn_804023D0(*(void**)(p+(cell=idx*4+0x38)),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[0x125]); }
  KB(0x768,0x126) KB(0x750,0x127) KB(0x6c8,0x128) KB(0x6b0,0x129) KB(0x698,0x12a) KB(0x680,0x12b)
  KB(0x668,0x12c) KB(0x650,0x12d) KB(0x638,0x12e) KB(0x620,0x12f) KB(0x608,0x130) KB(0x5f0,0x131)
  ((Fn5Fn)fn_80402B10)(*(void**)(p+0x44+*id*4),b,0,lbl_80543458,lbl_80543498);
  fn_80402628(*(void**)(p+0x44+*id*4),b,(*(u8**)(p+0x44+*id*4))[0x28],0);
  idx=*id;
- { const u64* key = (const u64*)(base + 0x5d8); fn_804023D0(*(void**)(p+(cell=(idx<<2)+0x44)),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[0x118]); }
+ { const u64* key = (const u64*)(base + 0x5d8); fn_804023D0(*(void**)(p+(cell=idx*4+0x44)),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[0x118]); }
  KB(0x5c0,0x119) KB(0x5a8,0x11a) KB(0x590,0x11b) KB(0x578,0x11c) KB(0x560,0x11d) KB(0x548,0x11e)
  KB(0x530,0x11f) KB(0x518,0x120) KB(0x500,0x121) KB(0x4e8,0x122) KB(0x4d0,0x123) KB(0x4b8,0x124)
 #undef KB
