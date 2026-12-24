@@ -1204,7 +1204,6 @@ struct SubFlags { u16 pad : 9; u16 big : 1; u16 rest : 6; };
 #define POS(i) (((Vec2f*)((u8*)lbl_8053AD78 + 0x124))[i])
 extern "C" void fn_8037EB4C() {
     struct Local {
-        static inline Vec2f& pos(s32 i) { return POS(i); }
         static inline void draw(s32 i) {
             f32 h;
             f32 w;
@@ -1220,13 +1219,12 @@ extern "C" void fn_8037EB4C() {
             w = s * *(f32*)(q + 0xb8);
             h = s * *(f32*)(q + 0xbc);
             if (sub[0x24]) {
-                f32 k = lbl_805430BC;
-                f32 hw = k * w;
-                f32 hh = k * h;
-                fn_8043DF8C(lbl_8053AED0, pos(i).x - hw, pos(i).y - hh);
-                fn_8043DF8C(lbl_8053AED0, pos(i).x - -hw, pos(i).y - hh);
-                fn_8043DF8C(lbl_8053AED0, pos(i).x - hw, pos(i).y - -hh);
-                fn_8043DF8C(lbl_8053AED0, pos(i).x - -hw, pos(i).y - -hh);
+                f32 hw = 0.5f * w;
+                f32 hh = 0.5f * h;
+                fn_8043DF8C(lbl_8053AED0, POS(i).x - hw, POS(i).y - hh);
+                fn_8043DF8C(lbl_8053AED0, POS(i).x - -hw, POS(i).y - hh);
+                fn_8043DF8C(lbl_8053AED0, POS(i).x - hw, POS(i).y - -hh);
+                fn_8043DF8C(lbl_8053AED0, POS(i).x - -hw, POS(i).y - -hh);
             }
         }
     };
@@ -2077,10 +2075,16 @@ public:
 
 extern "C" char lbl_804755B0[];
 extern "C" char lbl_804755C4[];
+static inline void* getMsgRes(const char* name) {
+    return ((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, name);
+}
+static inline JUTResFont* createResFont(const ResFONT* font) {
+    return new JUTResFont(font, 0);
+}
+#pragma optimization_level 4
 MsgMgr::MsgMgr() {
-    ResFONT* res;
     lbl_8053AD78 = (Mgr*)this;
-    res = (ResFONT*)((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755B0);
+    ResFONT* res = (ResFONT*)((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755B0);
     mFont = new JUTResFont(res, 0);
     mMsgData = ((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755C4);
     for (s32 i = 0; i < 4; i++) {
@@ -2111,7 +2115,7 @@ MsgMgr::MsgMgr() {
     mee = 0;
     mTextBox = new J2DTextBox(lbl_804755B0, mBuf, 100);
 }
-
+#pragma optimization_level reset
 
 extern "C" void fn_80390EBC(void* p);
 extern "C" s32 fn_8030AAF4(s32 i);
