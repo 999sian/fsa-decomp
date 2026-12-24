@@ -1561,12 +1561,6 @@ static inline bool v04Overlap(const JGeometry::TBox2<f32>& rect, const f32* p) {
     return box.intersect(other);
 }
 
-static inline bool v04Overlap2(const JGeometry::TBox2<f32>& rect, f32 x, f32 y, f32 z) {
-    JGeometry::TBox2<f32> box = rect;
-    JGeometry::TBox2<f32> other(-12.0f + x, -28.0f + y - z, 12.0f + x, 12.0f + y - z);
-    return box.intersect(other);
-}
-
 /* --- v04 (0x801F5790): per-slot ground/overlap prologue --------------------- */
 void Actor::v04() {
     if (field_0C.z <= 16.0f && field_68 - field_60 > 0.0f && field_6C - field_64 > 0.0f) {
@@ -1636,25 +1630,27 @@ extern "C" void fn_801F33C4(Actor* a) {
  * exact. */
 
 /* --- 0x801F285C: pick the collision slot overlapping the actor's bounds ------ */
-extern "C" s32 fn_801F285C(register ActorArg* a, register f32* b, register u32* c, register u32 e, register s32 d) {
-    u32 id;
-    s32 r;
+extern "C" s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, s32 d) {
     const s32 slot = d;
     JGeometry::TBox2<f32> bounds;
+    bounds.set(a->field_60 + a->field_0C.x,
+               a->field_64 + a->field_0C.y - a->field_0C.z,
+               a->field_68 + a->field_0C.x,
+               a->field_6C + a->field_0C.y - a->field_0C.z);
+    u32 id;
+    s32 r = -1;
     f32 out8[2];
-    bounds.set(
-        a->field_60 + a->field_0C.x,
-        a->field_64 + a->field_0C.y - a->field_0C.z,
-        a->field_68 + a->field_0C.x,
-        a->field_6C + a->field_0C.y - a->field_0C.z);
-    r = -1;
     if (slot >= 0) {
         if (fn_8023B9CC(slot, (f32*)&bounds, a->field_04, out8, e)) r = slot;
-    } else r = fn_8023B8E4((f32*)&bounds, a->field_04, out8);
+    } else {
+        r = fn_8023B8E4((f32*)&bounds, a->field_04, out8);
+    }
     if (r == -1) {
         if (slot >= 0) {
             if (fn_8023B848(slot, (f32*)&bounds, a->field_04, out8)) r = slot;
-        } else r = fn_8023B768((f32*)&bounds, a->field_04, out8);
+        } else {
+            r = fn_8023B768((f32*)&bounds, a->field_04, out8);
+        }
         if (r != -1 && c != 0) c[0] = 0;
     } else if (c != 0) {
         if (fn_80233DA4(r)) c[0] = 0;
@@ -1663,10 +1659,8 @@ extern "C" s32 fn_801F285C(register ActorArg* a, register f32* b, register u32* 
     if (r != -1) {
         id = a->field_04;
         u8* manager = (u8*)fn_802D6A9C();
-        if ((manager + 0x10000)[id + 0x31df] == 0) {
-            volatile f32* p = (f32*)GetPlayerPosition(r);
-            f32 z = p[2];
-            if (__fabs(a->field_0C.z - z) > lbl_8053F748) r = -1;
+        if (manager[id + 0x131df] == 0) {
+            if (__fabs(a->field_0C.z - ((f32*)GetPlayerPosition(r))[2]) > lbl_8053F748) r = -1;
         }
     }
     if (b != 0) {
