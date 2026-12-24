@@ -2558,9 +2558,7 @@ extern "C" void fn_801F52A4(DROP_ACTOR* a) {
     u32 j;
     s32 id;
 
-    idx = a->field_18C;
-    if (!(ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f) < lbl_80469D48[idx])) return;
-    u32* options = lbl_80469D78 + idx * 8;
+    if (!(ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f) < lbl_80469D48[a->field_18C])) return;
     name[0] = lbl_8053F728;
     name[1] = lbl_8053F72C;
     param[0] = lbl_80543F40;
@@ -2568,7 +2566,7 @@ extern "C" void fn_801F52A4(DROP_ACTOR* a) {
     count[0] = lbl_80543F48;
     count[1] = lbl_80543F4C;
 
-    switch (options[(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f))]) {
+    switch (((u32(*)[8])lbl_80469D78)[a->field_18C][(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f))]) {
     case 1:
         name[0] = 0x48415254;
         count[0] = 1;
@@ -2635,15 +2633,12 @@ extern "C" void fn_801F52A4(DROP_ACTOR* a) {
     pp = param;
     np = name;
     cp = count;
-    x = a->field_0C.x;
-    scale = lbl_8053F7DC;
-    dy = a->field_0C.y - a->field_0C.z;
     for (i = 0; i < 2 && *np != 0x4e554c4c; pp++, np++, cp++, i++) {
         n = *cp;
         *pp |= 0x261e00;
-        f32 spread = scale * (f32)i;
+        f32 spread = 360.0f * (f32)i;
         for (j = 0; j < n; j++) {
-            p1.set(x, dy, 0.0f);
+            p1.set(a->field_0C.x, a->field_0C.y - a->field_0C.z, 0.0f);
             id = Actor_CreateByID(GetActorPool(), *np, a->field_04, (f32*)&p1, *pp, -1, -1);
             if (id >= 0 && *cp > 1) {
                 void* child = ActorPool_GetByHandle(GetActorPool(), id);
