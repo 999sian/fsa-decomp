@@ -440,6 +440,7 @@ extern "C" void fn_80121ABC(u8* self) {
 }
 
 s32 fn_800FDEA0(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32);
+s32 fn_800FDEA0(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32, f32);
 extern "C" s32 fn_80121BB8(u8* self, const f32* pt, f32 speed) {
     if (*(s32*)(self + 0x35c) <= 0) {
         return 1;
@@ -451,7 +452,7 @@ extern "C" s32 fn_80121BB8(u8* self, const f32* pt, f32 speed) {
     pos.x += pt[0];
     pos.y += pt[1];
     GameLowVec p3(pos);
-    s32 r31 = fn_800FDEA0(self + 0x268, (JGeometry::TVec2<f32>*)&p3, &vel, &player, &angle, 0x200);
+    s32 r31 = fn_800FDEA0(self + 0x268, (JGeometry::TVec2<f32>*)&p3, &vel, &player, &angle, 0x200, speed);
     *(f32*)(self + 0x3C) = vel.x;
     *(f32*)(self + 0x40) = vel.y;
     *(f32*)(self + 0x44) = vel.z;
