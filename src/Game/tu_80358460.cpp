@@ -319,6 +319,32 @@ extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
 extern "C" const f32 lbl_80542888;
+// Whether the panel may keep turning by `angle`: once fully open, not while a player's hitbox point is over it.
+static inline bool canPanelTurn(u8* self, s16 angle) {
+    if (angle != 0x3e00 && angle != -0x3e00) {
+        return true;
+    }
+    f32 x0 = *(f32*)(self + 0x60);
+    f32 y0 = *(f32*)(self + 0x64);
+    f32 x1 = *(f32*)(self + 0x68);
+    f32 y1 = *(f32*)(self + 0x6c);
+    for (s32 i = 0; i < 4; i++) {
+        for (s32 j = 0; j < 8; j++) {
+            JGeometry::TVec3f offset;
+            fn_8022E088((void*)i, j, (Vec8035A860*)&offset);
+            offset -= *(JGeometry::TVec3f*)(self + 0xc);
+            offset.z = lbl_8054286C;
+            bool inside = false;
+            if (offset.x >= x0 && offset.y >= y0 && offset.x < x1 && offset.y < y1) {
+                inside = true;
+            }
+            if (inside) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
 extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     JGeometry::TVec3f dv1;
     Vec8035A860 cv;
