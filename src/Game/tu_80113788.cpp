@@ -263,7 +263,6 @@ extern float lbl_8053C6A4;
 extern float lbl_8053C6A8;
 #pragma opt_strength_reduction off
 extern "C" void fn_8011395C(char* self) {
-    char* tbl = (char*)lbl_804647C8;
     Mtx34_8011395C mtx;
     Mtx34_8011395C rot;
     float v0[3];
@@ -288,17 +287,17 @@ extern "C" void fn_8011395C(char* self) {
     switch (*(int*)(self + 0x240)) {
     case 0:
     case 2:
-        if (*(int*)(self + 0x24c) >= *(int*)(*(int*)(self + 0x240) * 4 + (tbl + 0xf8))) {
-            *(int*)(self + 0x24c) = *(int*)(*(int*)(self + 0x240) * 4 + (tbl + 0xec));
+        if (*(int*)(self + 0x24c) >= sPhaseEnd[*(int*)(self + 0x240)]) {
+            *(int*)(self + 0x24c) = sPhaseStart[*(int*)(self + 0x240)];
         }
         break;
     case 1:
-        if (*(int*)(self + 0x24c) >= *(int*)(*(int*)(self + 0x240) * 4 + (tbl + 0xf8))) {
+        if (*(int*)(self + 0x24c) >= sPhaseEnd[*(int*)(self + 0x240)]) {
             *(int*)(self + 0x240) = 2;
         }
         break;
     }
-    int idx = *(int*)(*(int*)(self + 0x238) * 4 + (tbl + 0x104));
+    int idx = sModelIds[*(int*)(self + 0x238)];
     int cnt = *(int*)(self + 0x24c);
     char* e = fn_801902C0() + idx * 0x60 + 8;
     if (*(void**)(e + 0x3c) != 0 && *(u8*)(e + 0x5c) == 0) {
