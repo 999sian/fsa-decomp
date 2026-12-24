@@ -21,6 +21,17 @@ extern "C" f32 lbl_8053CEA0;
 extern "C" f32 lbl_8053CEA4;
 extern "C" u8 lbl_80465AC8[];
 extern "C" u8 lbl_80465ADC[];
+static inline void AMOSscaleMtx(f32 m[3][4], f32 x, f32 y, f32 z) {
+    m[0][0] = x;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = y;
+    m[1][2] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = z;
+}
 extern "C" void fn_80140E84(void* this_) {
     DrawRec r;
     f32 m[3][4];
