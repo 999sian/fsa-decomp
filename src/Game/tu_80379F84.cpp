@@ -20,7 +20,7 @@ extern void* gMemCardMenu;
 extern "C" void* fn_803D5090(void* game);
 extern void* lbl_8053AD68;
 extern void* lbl_8053ADA0;
-extern void* lbl_8053ADA8;
+extern void* gStageScreen;
 extern void* lbl_8053ADC0;
 extern "C" void fn_803B6768(void* p);
 extern "C" void fn_803B8188(void* p);
@@ -84,7 +84,7 @@ extern "C" u8 fn_8037A120(void) {
         return *((u8*)lbl_8053ADA0 + 0x4c0);
     }
     if (*(void**)((u8*)lbl_8053AD68 + 8) != 0) {
-        return *((u8*)lbl_8053ADA8 + 0x294);
+        return *((u8*)gStageScreen + 0x294);
     }
     if (*(void**)((u8*)lbl_8053AD68 + 0xc) != 0) {
         return *((u8*)lbl_8053ADC0 + 0x76);
@@ -147,18 +147,18 @@ extern "C" void fn_8037A174(ResultScreens* screens) {
     }
 
     if (screens->mStageScreen != 0) {
-        if (STAGE_SCREEN_STATE_OF(lbl_8053ADA8) == RESULT_SAVE) {
+        if (STAGE_SCREEN_STATE_OF(gStageScreen) == RESULT_SAVE) {
             if (screens->mState != RESULT_SAVE) fn_8037AA58();
             fn_8037AA34();
             if (fn_8037AA28() == MEM_CARD_MENU_CONTINUE) {
-                STAGE_SCREEN_STATE_OF(lbl_8053ADA8) = RESULT_CONTINUE;
+                STAGE_SCREEN_STATE_OF(gStageScreen) = RESULT_CONTINUE;
                 if (SELECTED_STAGE->mStartMode != STAGE_START_LEFT) fn_80379FF4(screens);
             } else if (fn_8037AA28() == MEM_CARD_MENU_QUIT) {
-                STAGE_SCREEN_STATE_OF(lbl_8053ADA8) = RESULT_QUIT;
+                STAGE_SCREEN_STATE_OF(gStageScreen) = RESULT_QUIT;
             }
         }
-        screens->mState = STAGE_SCREEN_STATE_OF(lbl_8053ADA8);
-        fn_803B7F6C(lbl_8053ADA8);
+        screens->mState = STAGE_SCREEN_STATE_OF(gStageScreen);
+        fn_803B7F6C(gStageScreen);
     }
 
     if (screens->mTotalScreen != 0) {
@@ -180,11 +180,11 @@ extern "C" void fn_8037A580(u8* p) {
         }
     }
     if (*(void**)(p + 8) != 0) {
-        u32 v = *((u8*)lbl_8053ADA8 + 0x294);
+        u32 v = *((u8*)gStageScreen + 0x294);
         u8 c = v;
         if (c == 5 || c == 8 || c == 7) {
             fn_8037AA7C();
-            fn_803B7DCC(lbl_8053ADA8);
+            fn_803B7DCC(gStageScreen);
         }
     }
     if (*(void**)(p + 0xc) != 0) {
@@ -206,10 +206,10 @@ extern "C" void fn_8037A664(u8* p) {
         }
     }
     if (*(void**)(p + 8) != 0) {
-        u32 v = *((u8*)lbl_8053ADA8 + 0x294);
+        u32 v = *((u8*)gStageScreen + 0x294);
         u8 c = v;
         if (c != 5 && c != 8 && c != 7) {
-            fn_803B7E64(lbl_8053ADA8);
+            fn_803B7E64(gStageScreen);
         }
     }
     if (*(void**)(p + 0xc) != 0) {

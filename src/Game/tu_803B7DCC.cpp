@@ -284,7 +284,7 @@ extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* p);
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" char lbl_804AFAB0[];
-extern "C" s32 lbl_8053ADA8;
+extern "C" s32 gStageScreen;
 extern "C" void* fn_803B82FC(void* this_, s16 flag) {
     struct Head {
         u8 pad[8];
@@ -331,7 +331,7 @@ extern "C" void* fn_803B82FC(void* this_, s16 flag) {
             p8->v10(1);
         }
         ((void**)this_)[8] = 0;
-        lbl_8053ADA8 = 0;
+        gStageScreen = 0;
         if (flag > 0) {
             __dl__FPv(this_);
         }
@@ -376,7 +376,7 @@ extern "C" void* StageScreen_ctor(u8* this_) {
     *(s32*)(this_ + 0x28c) = -1;
     *(s32*)(this_ + 0x290) = -1;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-    lbl_8053ADA8 = (s32)this_;
+    gStageScreen = (s32)this_;
     FsaVObj* obj = *(FsaVObj**)((u8*)lbl_8053AAF8 + 0xa8);
     obj->v4(0x3f3f3f3f, lbl_80476520);
     for (i = 0; i < 0x32; i++) {
