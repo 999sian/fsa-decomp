@@ -188,6 +188,60 @@ static inline void* thnkFindTarget(void* this_) {
 }
 extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 speed = 0.0f);
 extern "C" void fn_801D00B4(void* this_, s32 idx, void* out, f32 speed = 0.0f);
+// Sets the velocity that takes the THNK towards its target.
+static inline void thnkSteer(char* p, bool paused) {
+    if (0.0f != *(f32*)(p + 0x254) && !paused) {
+        f32 v[2];
+        v[0] = 0.0f;
+        v[1] = 0.0f;
+        if (*(u32*)(p + 0x230) & 0x4000) {
+            fn_801D01A0(p, p + 0x2c4, v, *(f32*)(p + 0x254));
+        } else if (*(u32*)(p + 0x230) & 0x20000) {
+            if (*(s32*)(p + 0x2a8) >= 0) {
+                fn_801D00B4(p, *(s32*)(p + 0x2a8), v, *(f32*)(p + 0x254));
+            }
+        } else {
+            void* found = thnkFindTarget(p);
+            if (found != 0) {
+                fn_801D01A0(p, (char*)found + 0xc, v, *(f32*)(p + 0x254));
+            }
+        }
+        *(f32*)(p + 0x3c) = v[0];
+        *(f32*)(p + 0x40) = v[1];
+    }
+}
+// Sets the vertical speed for the current state.
+static inline void thnkSetRise(char* p, bool paused) {
+    switch (*(s32*)(p + 0x248)) {
+    case 2:
+        if (!paused) {
+            *(f32*)(p + 0x44) = -0.15f;
+        }
+        break;
+    case 4:
+        if (!paused) {
+            if (*(u32*)(p + 0x230) & 0x80000) {
+                *(f32*)(p + 0x44) = 0.1f;
+            } else {
+                *(f32*)(p + 0x44) = *(s32*)(p + 0x2bc) >= 0 ? 0.15f : 0.3f;
+            }
+        }
+        break;
+    case 10: {
+        *(f32*)(p + 0x44) += -0.1f;
+        f32 lim = -lbl_8053EFBC;
+        if (*(f32*)(p + 0x44) < lim) {
+            *(f32*)(p + 0x44) = lim;
+        }
+        break;
+    }
+    case 18:
+        if (!paused) {
+            *(f32*)(p + 0x44) = -0.1f;
+        }
+        break;
+    }
+}
 #pragma opt_lifetimes off
 extern "C" void fn_801DE7AC(void* this_) {
     char* p = (char*)this_;
@@ -1921,10 +1975,7 @@ extern "C" void fn_801E1E08(void* this_) {
     *(f32*)(p + 0x54) = one;
     *(f32*)(p + 0x58) = one;
     *(f32*)(p + 0x5c) = one;
-    *(f32*)(p + 0x60) = one;
-    *(f32*)(p + 0x64) = one;
-    *(f32*)(p + 0x68) = negOne;
-    *(f32*)(p + 0x6c) = negOne;
+    ((JGeometry::TBox2f*)(p + 0x60))->set(one, one, negOne, negOne);
     *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
     *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
     *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
