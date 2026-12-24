@@ -329,10 +329,11 @@ static inline void oiwaUpdate(char* this_) {
         }
         if (*(u8*)(this_ + 0x230) == 4) {
             pptr = &p;
-            for (j = 0; j < 4; j++) {
+            off = sOiwaTileOffsets[0];
+            for (j = 0; j < 4; j++, off += 2) {
                 *pptr = OIWA_POS(this_);
-                pptr->x = pptr->x + sOiwaTileOffsets[j][0];
-                pptr->y = pptr->y + sOiwaTileOffsets[j][1];
+                pptr->x = pptr->x + off[0];
+                pptr->y = pptr->y + off[1];
                 s32 t = (u16)((u32(*)(void*, u32))getMapCellType)(pptr, *(u32*)(this_ + 4));
                 if ((t == 3 || t == 0xe || t == 2) && !((OiwaActor*)this_)->v11()) {
                     fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
