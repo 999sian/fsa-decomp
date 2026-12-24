@@ -370,9 +370,11 @@ extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* fn_801902C0();
 extern "C" s32 fn_801F26CC(void*,const u32*);
 extern "C" void fn_801F349C(void*,s32,void*);
-struct GateWarpTarget {
-    void warp(const u32 param, void* pos) { fn_801F349C(this, gateRoom(param), pos); }
-};
+static inline GateBox makeGateBox(f32 x0, f32 y0, f32 x1, f32 y1) {
+    GateBox b;
+    b.x0 = x0; b.y0 = y0; b.x1 = x1; b.y1 = y1;
+    return b;
+}
 extern "C" void fn_80227F50(void* this_) {
     u8* p=(u8*)this_;
     s32 i;
