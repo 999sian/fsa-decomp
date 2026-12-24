@@ -251,13 +251,15 @@ extern u8 lbl_80529DEC[];
 
 
 extern u8 gSaveSlots[];
-struct SaveSlotTrial {
-    u8 pad[0x85];
-    u8 mFlags;
-    u8 pad2[0xc8 - 0x86];
+// The part of a save slot this file uses; 0x10 in the save data is the slot being played.
+struct SaveSlot {
+    /* 0x00 */ u8 pad_00[0x85];
+    /* 0x85 */ u8 mFlags;
+    /* 0x86 */ u8 pad_86[0xc8 - 0x86];
+
     void setFlag(u8 bit) { mFlags |= bit; }
 };
-static inline SaveSlotTrial* currentSlot() { return (SaveSlotTrial*)gSaveSlots + *(s32*)(gSaveSlots + 0x10); }
+static inline SaveSlot* currentSlot() { return (SaveSlot*)gSaveSlots + *(s32*)(gSaveSlots + 0x10); }
 static inline void startStage(s32 stage, s32 area) {
     lbl_80529DEC[0x237] = 6;
     *(s32*)(lbl_80529DEC + 0x118) = stage;
