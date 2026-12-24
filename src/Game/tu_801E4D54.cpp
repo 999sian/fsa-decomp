@@ -22,7 +22,7 @@ extern "C" void fn_801D7874(u8* p);
 extern "C" void fn_801D7830(u8* p);
 extern "C" void fn_801EB00C(u8*, f32*, f32*);
 typedef f32 BombThrowDir;
-extern "C" void fn_801E5BA8(u8*, u8*, f32*, u8);
+extern "C" void fn_801E5BA8(u8*, u8*, BombThrowDir*, u8);
 extern "C" f32 lbl_8053F578;
 extern "C" f32 lbl_8053F580;
 
