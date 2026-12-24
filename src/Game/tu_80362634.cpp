@@ -759,7 +759,7 @@ extern "C" f32 lbl_80542BAC;
 extern "C" f32 lbl_80542BB0;
 extern "C" f32 __fres(f32);
 #pragma opt_propagation off
-extern "C" void fn_80363FFC(char* self) {
+extern "C" void fn_80363FFC_walkAroundCircle(char* self) {
     int nextAng;
     Vec v;
     int rx;
