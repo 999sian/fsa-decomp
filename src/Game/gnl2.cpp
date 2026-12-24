@@ -494,7 +494,7 @@ static const u16 sLinkEffect[6][4] = {
     {0x110, 0x110, 0x110, 0},     {0x10b, 0x10d, 0x10c, 0},     {0x106, 0x107, 0x108, 0x109},
 };
 
-extern "C" void fn_802E3B2C(Gnl2Actor* this_) {
+extern "C" void Gnl2_Init(Gnl2Actor* this_) {
     s32 i;
     this_->mLayout = this_->mParam & 0x1f;
     this_->mFlagId = (this_->mParam >> 22) & 0x1f;
