@@ -293,7 +293,7 @@ extern "C" void fn_8018A63C(void);
 extern "C" void fn_8018A598(void* this_, s32 a);
 extern "C" s32 fn_8018DA6C(char* this_);
 extern "C" void fn_8018DC70(char* this_, s32 mode);
-extern "C" void fn_8018DFCC(char* this_);
+extern "C" void bph2_advanceAnim(char* this_);
 extern "C" void Sound_StartBgm(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_8022ADE4(void);
 extern "C" bool fn_8023F264(s32 idx);
@@ -1313,7 +1313,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_8018A598(this_, 0);
         break;
     }
-    fn_8018DFCC(this_);
+    bph2_advanceAnim(this_);
     if (*(s32*)(this_ + 0x234) > 0) *(s32*)(this_ + 0x234) -= 1;
     if (*(s32*)(this_ + 0x238) > 0) *(s32*)(this_ + 0x238) -= 1;
     if (*(s32*)(this_ + 0x23c) > 0) *(s32*)(this_ + 0x23c) -= 1;
@@ -1566,7 +1566,7 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_8018DFCC(char* this_) {
+extern "C" void bph2_advanceAnim(char* this_) {
     f32 x = *(f32*)(this_ + 0xc);
     f32 y = *(f32*)(this_ + 0x10);
     f32 z = *(f32*)(this_ + 0x14);
