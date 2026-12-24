@@ -262,12 +262,13 @@ struct LimtDrawParam {
     s32 m68;
 };
 static inline bool naviIsState9(char* p) {
+    bool flag = false;
     switch (*(s32*)(p + 0x248)) {
     case 9:
-        return true;
-    default:
-        return false;
+        flag = true;
+        break;
     }
+    return flag;
 }
 extern "C" void fn_8021D7A8(char* p) {
     if (*(s32*)(p + 0x248) != 3 && *(f32*)(p + 0x2b8) > lbl_8053FD58) {
