@@ -788,7 +788,7 @@ extern f32 lbl_8053CE20;
 extern "C" u8 fn_802DEABC(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802DE9A0(void);
-extern "C" u8* SpawnParticleEffect(s32 mode, f32* pos, f32 scale, u16 effect, s32 dy, s32 dz, JPAEmitterCallBack* cb, JPAParticleCallBack* pcb, u8 snap) {
+extern "C" u8* SpawnParticleEffect(s32 mode, const f32* pos, f32 scale, u16 effect, s32 dy, s32 dz, JPAEmitterCallBack* cb, JPAParticleCallBack* pcb, u8 snap) {
     u8* em = 0;
     if (scale > lbl_8053CE00) {
         if (mode == 0) {
@@ -802,9 +802,8 @@ extern "C" u8* SpawnParticleEffect(s32 mode, f32* pos, f32 scale, u16 effect, s3
                 dy++;
                 dz--;
             }
-            volatile f32 x = pos[0];
             f32 off = (f32)((dy << 10) + (dz << 7));
-            tu13_setVec(v, x, pos[1] + off, pos[2] + off);
+            tu13_setVec(v, pos[0], pos[1] + off, pos[2] + off);
             f32 h = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), pos);
             v[2] = v[2] + (h - pos[2]);
             switch (effect) {
@@ -961,22 +960,22 @@ extern "C" u8* SpawnParticleEffect(s32 mode, f32* pos, f32 scale, u16 effect, s3
         } else {
             switch (effect) {
             case 0x172:
-                Actor_CreateByID(GetActorPool(), 0x4b4d5249, (void*)mode, pos, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x4b4d5249, (void*)mode, (void*)pos, 0, -1, -1);
                 break;
             case 0x33a: case 0x33b:
-                Actor_CreateByID(GetActorPool(), 0x4b4d5249, (void*)mode, pos, 2, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x4b4d5249, (void*)mode, (void*)pos, 2, -1, -1);
                 break;
             case 0x19d:
             case 0x24a:
-                Actor_CreateByID(GetActorPool(), 0x444d4745, (void*)mode, pos, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x444d4745, (void*)mode, (void*)pos, 0, -1, -1);
                 break;
             case 0x174: case 0x175: case 0x176: case 0x177: case 0x178: case 0x179:
             case 0x17c:
             case 0x473:
-                Actor_CreateByID(GetActorPool(), 0x444d4745, (void*)mode, pos, 1, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x444d4745, (void*)mode, (void*)pos, 1, -1, -1);
                 break;
             case 0xff:
-                Actor_CreateByID(GetActorPool(), 0x444d4745, (void*)mode, pos, 0x80, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x444d4745, (void*)mode, (void*)pos, 0x80, -1, -1);
                 break;
             case 0x116:
             case 0x24e: case 0x24f: case 0x250: case 0x251:
@@ -986,10 +985,10 @@ extern "C" u8* SpawnParticleEffect(s32 mode, f32* pos, f32 scale, u16 effect, s3
                 break;
             case 0x15b:
             case 0x3d0:
-                Actor_CreateByID(GetActorPool(), 0x50454646, (void*)mode, pos, 0x2c, -1, 0);
+                Actor_CreateByID(GetActorPool(), 0x50454646, (void*)mode, (void*)pos, 0x2c, -1, 0);
                 break;
             case 0x3cf:
-                Actor_CreateByID(GetActorPool(), 0x50454646, (void*)mode, pos, 0x34, -1, 0);
+                Actor_CreateByID(GetActorPool(), 0x50454646, (void*)mode, (void*)pos, 0x34, -1, 0);
                 break;
             }
         }
