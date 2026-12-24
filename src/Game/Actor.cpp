@@ -2166,75 +2166,77 @@ static s32 slotTail(Actor* a, u32 code, u32 z) {
     return fn_80456334(p, &buf, z);
 }
 
-/* Dispatch half: guards, then the four slot-sound blocks. */
-extern "C" s32 Actor_PlaySound(const Actor* a, u32 code, u32 z) {
-    if ((s32)a->field_04 >= 8) {
-        if (!fn_8022BB48(a->field_04, (Vec*)&a->field_0C)) {
+/* Plays sound `soundId` at an actor. In GBA rooms (8+) it plays nothing unless the
+ * actor is on screen, and four sounds (0x30004/09/22/4b) instead raise a
+ * per-player level (fn_803037D4) for each enabled player who can see the actor. */
+extern "C" s32 Actor_PlaySound(const Actor* actor, u32 soundId, u32 arg) {
+    if ((s32)actor->field_04 >= 8) {
+        if (!fn_8022BB48(actor->field_04, (Vec*)&actor->field_0C)) {
             return 0;
         }
     }
-    if ((s32)a->field_04 >= 8) {
+    if ((s32)actor->field_04 >= 8) {
         if (((u8*)lbl_8053AAF8)[0x7e] != 0 || ((((u32)((u8*)lbl_8053AAF8)[0x83]) & 3) != 2)) {
-            if (code - 0x30000 == 9) {
-                for (s32 i = 0; i < 4; i++) {
-                    if (fn_8022BC38(i, a->field_04, (Vec*)&a->field_0C) == 0) {
+            if (soundId - 0x30000 == 9) {
+                for (s32 player = 0; player < 4; player++) {
+                    if (fn_8022BC38(player, actor->field_04, (Vec*)&actor->field_0C) == 0) {
                         continue;
                     }
-                    if (fn_8030381C(i) == 0) {
+                    if (fn_8030381C(player) == 0) {
                         continue;
                     }
-                    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) == 0) {
+                    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << player)) == 0) {
                         continue;
                     }
-                    fn_803037D4(i, 8);
+                    fn_803037D4(player, 8);
                 }
                 return 0;
-            } else if (code - 0x30000 == 4) {
-                for (s32 i = 0; i < 4; i++) {
-                    if (fn_8022BC38(i, a->field_04, (Vec*)&a->field_0C) == 0) {
+            } else if (soundId - 0x30000 == 4) {
+                for (s32 player = 0; player < 4; player++) {
+                    if (fn_8022BC38(player, actor->field_04, (Vec*)&actor->field_0C) == 0) {
                         continue;
                     }
-                    if (fn_8030381C(i) == 0) {
+                    if (fn_8030381C(player) == 0) {
                         continue;
                     }
-                    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) == 0) {
+                    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << player)) == 0) {
                         continue;
                     }
-                    fn_803037D4(i, 0xb);
+                    fn_803037D4(player, 0xb);
                 }
                 return 0;
-            } else if (code - 0x30000 == 0x22) {
-                for (s32 i = 0; i < 4; i++) {
-                    if (fn_8022BC38(i, a->field_04, (Vec*)&a->field_0C) == 0) {
+            } else if (soundId - 0x30000 == 0x22) {
+                for (s32 player = 0; player < 4; player++) {
+                    if (fn_8022BC38(player, actor->field_04, (Vec*)&actor->field_0C) == 0) {
                         continue;
                     }
-                    if (fn_8030381C(i) == 0) {
+                    if (fn_8030381C(player) == 0) {
                         continue;
                     }
-                    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) == 0) {
+                    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << player)) == 0) {
                         continue;
                     }
-                    fn_803037D4(i, 7);
+                    fn_803037D4(player, 7);
                 }
                 return 0;
-            } else if (code - 0x30000 == 0x4b) {
-                for (s32 i = 0; i < 4; i++) {
-                    if (fn_8022BC38(i, a->field_04, (Vec*)&a->field_0C) == 0) {
+            } else if (soundId - 0x30000 == 0x4b) {
+                for (s32 player = 0; player < 4; player++) {
+                    if (fn_8022BC38(player, actor->field_04, (Vec*)&actor->field_0C) == 0) {
                         continue;
                     }
-                    if (fn_8030381C(i) == 0) {
+                    if (fn_8030381C(player) == 0) {
                         continue;
                     }
-                    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) == 0) {
+                    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << player)) == 0) {
                         continue;
                     }
-                    fn_803037D4(i, 8);
+                    fn_803037D4(player, 8);
                 }
                 return 0;
             }
         }
     }
-    return slotTail((Actor*)a, code, z);
+    return slotTail((Actor*)actor, soundId, arg);
 }
 }  // namespace ATU3
 
