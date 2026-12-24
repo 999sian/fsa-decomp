@@ -219,6 +219,27 @@ static inline f32 Rck2_Dist2D(const JGeometry::TVec3<f32>& a, const JGeometry::T
     return JGeometry::TUtil<f32>::sqrt(xx+yy);
 }
 
+static inline void Rck2_TakePlayers(Rck2State* p) {
+    s32 count=0;
+    u8* chosen=(u8*)p;
+    for(s32 i=0;i<4;i++) {
+        p->playerStates[i].position=*(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
+        p->playerStates[i].mode=fn_8022CAF8(i);
+        if(p->directions[i]==p->direction && count<2) {
+            if(fn_8022F9E4(i,p->field_198,1,0)) {
+                *(s32*)(chosen+0x254)=i;chosen+=4; count++;
+                if(count>=2) {
+                    if(p->v13()>0) p->v10(0xff,1);
+                    p->state=1;
+                    if(p->field_385==1) Actor_DetachFromArea(p);
+                    p->field_B8=0;
+                    p->timer=3;
+                }
+            }
+        } else p->directions[i]=-1;
+    }
+}
+
 static inline void Rck2_SpawnStored(Rck2State* p) {
     for(s32 i=0;i<p->storedCount;i++) {
         Actor_CreateByID(GetActorPool(),p->stored[i].id,p->field_04,(f32*)&p->stored[i].position,
@@ -336,11 +357,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                 JGeometry::TVec3<f32> current(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 JGeometry::TVec3<f32> previous(p->playerStates[i].position);
                 if(p->playerStates[i].field_00==0) {
-                    f32 dx=current.x-previous.x;
-                    f32 dy=current.y-previous.y;
-                    f32 xx=dx*dx;
-                    f32 yy=dy*dy;
-                    if(JGeometry::TUtil<f32>::sqrt(xx+yy)>2.0f)
+                    if(Rck2_Dist2D(current,previous)>2.0f)
                         fn_8023DFF4(i, &(previous-current));
                 }
                 if(p->directions[i]==p->direction) *out++=*fn_8023E7B0(i);
