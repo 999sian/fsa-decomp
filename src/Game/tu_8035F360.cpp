@@ -803,44 +803,50 @@ static inline void resetDrawRec(DrawRec& rec) {
     rec.w30 = -1; rec.w34 = 0; rec.w38 = 2;
 }
 
-extern "C" void fn_803616FC(u8* param_1) {
+// Draws the actor's two sprites (0x279, then 0x27a rotated about Y by the
+// angle at +0x2a4 and raised 21 units), each with a translucent 0x407 copy on
+// the TV when +0x138 is clear; the position is restored afterwards.
+extern "C" void fn_803616FC(u8* actor) {
     DrawRec rec;
-    f32 mtx[3][4];
-    JGeometry::TVec3<f32> pos;
+    f32 rotMtx[3][4];
+    JGeometry::TVec3<f32> savedPos;
     rec.b1f = 0;
-    pos = *(JGeometry::TVec3<f32>*)(param_1 + 0xc);
-    fn_801F06F0(param_1, lbl_804742F4, 0x279, &rec, -1, 1.0f, 1.0f);
-    ((u8*)&rec)[0x13] = 0xc8;
-    if (*(u32*)(param_1 + 0x138) == 0)
-        fn_801EF830(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, 0x279, 0);
+    savedPos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
+    fn_801F06F0(actor, lbl_804742F4, 0x279, &rec, -1, 1.0f, 1.0f);
+    ((u8*)&rec)[0x13] = 0xc8; // colour alpha
+    if (*(u32*)(actor + 0x138) == 0)
+        fn_801EF830(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x279, 0);
     resetDrawRec(rec);
     rec.b1f = 0;
     rec.b1d = 1;
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
+
+    // Y-axis rotation matrix
+    rotMtx[0][3] = 0.0f;
+    rotMtx[1][3] = 0.0f;
+    rotMtx[2][3] = 0.0f;
     f32 cos;
-    f32 sin = sincosTable___5JMath[(*(s16*)(param_1 + 0x2a4) >> 5) & 0x7ff].sin;
-    cos = sincosTable___5JMath[(*(s16*)(param_1 + 0x2a4) >> 5) & 0x7ff].cos;
-    mtx[1][1] = 1.0f;
-    mtx[0][2] = sin;
-    mtx[0][0] = cos;
-    mtx[2][0] = -sin;
-    mtx[2][2] = cos;
-    mtx[2][1] = 0.0f;
-    mtx[1][2] = 0.0f;
-    mtx[1][0] = 0.0f;
-    mtx[0][1] = 0.0f;
-    rec.w18 = mtx;
-    *(f32*)(param_1 + 0x10) += -21.0f;
-    fn_801F06F0(param_1, lbl_804742F4, 0x27a, &rec, -1, 1.0f, 1.0f);
-    *(f32*)(param_1 + 0x10) -= -21.0f;
+    f32 sin = sincosTable___5JMath[(*(s16*)(actor + 0x2a4) >> 5) & 0x7ff].sin;
+    cos = sincosTable___5JMath[(*(s16*)(actor + 0x2a4) >> 5) & 0x7ff].cos;
+    rotMtx[1][1] = 1.0f;
+    rotMtx[0][2] = sin;
+    rotMtx[0][0] = cos;
+    rotMtx[2][0] = -sin;
+    rotMtx[2][2] = cos;
+    rotMtx[2][1] = 0.0f;
+    rotMtx[1][2] = 0.0f;
+    rotMtx[1][0] = 0.0f;
+    rotMtx[0][1] = 0.0f;
+    rec.w18 = rotMtx;
+
+    *(f32*)(actor + 0x10) += -21.0f;
+    fn_801F06F0(actor, lbl_804742F4, 0x27a, &rec, -1, 1.0f, 1.0f);
+    *(f32*)(actor + 0x10) -= -21.0f;
     ((u8*)&rec)[0x13] = 0xc8;
-    *(f32*)(param_1 + 0x10) += -10.5f;
-    if (*(u32*)(param_1 + 0x138) == 0)
-        fn_801EF830(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, 0x27a, 0);
-    *(f32*)(param_1 + 0x10) -= -10.5f;
-    *(JGeometry::TVec3<f32>*)(param_1 + 0xc) = pos;
+    *(f32*)(actor + 0x10) += -10.5f;
+    if (*(u32*)(actor + 0x138) == 0)
+        fn_801EF830(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x27a, 0);
+    *(f32*)(actor + 0x10) -= -10.5f;
+    *(JGeometry::TVec3<f32>*)(actor + 0xc) = savedPos;
 }
 
 extern "C" char lbl_80474308[];
