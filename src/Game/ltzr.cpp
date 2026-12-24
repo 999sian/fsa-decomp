@@ -400,10 +400,10 @@ extern "C" void fn_8023DF68(s32, const JGeometry::TVec3<f32>&);
 extern const f32 lbl_80542290;
 extern const f32 lbl_80542294;
 static inline void ltzrPolar(JGeometry::TVec3<f32>& v, f32 len, s32 a) {
-    v.x = JMath::sincosTable_.mTable[(u16)a >> 5].second;
-    v.y = JMath::sincosTable_.mTable[(u16)a >> 5].first;
-    v.x *= len;
-    v.y *= len;
+    f32 sn = JMath::sincosTable_.mTable[(u16)a >> 5].first;
+    f32 cs = JMath::sincosTable_.mTable[(u16)a >> 5].second;
+    v.x = len * cs;
+    v.y = len * sn;
 }
 static inline u8 ltzrTouches(char* p, s32 i) {
     s32 room;
