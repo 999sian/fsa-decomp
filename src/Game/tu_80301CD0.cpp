@@ -392,7 +392,7 @@ extern "C" u8 fn_80301D30(s32 i) {
 
 extern "C" u8 fn_8023ED8C(s32 p);
 extern "C" s32 fn_8023ECF0(s32 p);
-extern "C" void fn_80301D54(s32 p) {
+extern "C" void ResetPlayerFade(s32 p) {
     s32 i = ((s32 (*)(s32))fn_8022F340)(p);
     if (gPlayerFadeLevel[i] == 0) {
         gPlayerFadeType[i] = 0;
@@ -405,7 +405,7 @@ extern "C" void fn_80301D54(s32 p) {
     if (fn_8023ED8C(p)) {
         s32 n = fn_8023ECF0(p);
         if (n == fn_8022EA0C(n)) {
-            fn_80301D54(n);
+            ResetPlayerFade(n);
         }
     }
 }

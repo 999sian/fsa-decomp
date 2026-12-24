@@ -1505,7 +1505,7 @@ void fn_8028211C(char* p) {
 extern "C" void fn_8030BD3C(void*, s32);
 extern "C" const f32 lbl_805403C4, lbl_805403C8, lbl_805403CC, lbl_805403D0, lbl_805403D4, lbl_805403D8, lbl_805403DC, lbl_805403E0, lbl_805403E4, lbl_805403E8, lbl_805403EC, lbl_805403F0;
 extern "C" bool fn_80301CD0(s32);
-extern "C" void fn_80301D54(s32);
+extern "C" void ResetPlayerFade(s32);
 extern "C" bool fn_8025190C(char*, u8);
 extern "C" bool fn_8025F684(char*);
 extern "C" bool fn_8022C3AC(s32);
@@ -1541,7 +1541,7 @@ F32(p,0x34c)=z;
 if(F32(p,0x34c)<limit) F32(p,0x34c)=limit;
 else if(F32(p,0x34c)>lbl_80540354) F32(p,0x34c)=lbl_80540354;
 }
-fn_80301D54(S32(p,4));
+ResetPlayerFade(S32(p,4));
 U8(p,0xcea)=0;
 }
 U8(p,0x3fc)--;

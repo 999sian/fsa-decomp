@@ -97,7 +97,7 @@ void fn_803037D4(s32, s32);
 bool Player_IsLinked(char*);
 bool fn_80290070(char*, s32, const JGeometry::TVec3<f32>*, const JGeometry::TVec3<f32>*, s32);
 void* fn_802D6A9C(void);
-void fn_80301D54(s32);
+void ResetPlayerFade(s32);
 bool fn_80303750(s32);
 bool fn_80301CD0(char*);
 void fn_8030BD3C(void*, s32);
@@ -223,7 +223,7 @@ inline void fn_80290070_warpTo(char* p, const JGeometry::TVec3<f32>* b) {
 // Inlined copies of fn_80290E90 / fn_80290D58, used by fn_80290070.
 inline void fn_80290E90_inline(char* p) {
     if ((u8)fn_80240670(p) == 0) {
-        fn_80301D54(S32(p, 0x4));
+        ResetPlayerFade(S32(p, 0x4));
     }
     U8(p, 0x400) = 0;
     if (U8(lbl_8053AAF8, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
@@ -622,7 +622,7 @@ void fn_80290D58(char* p) {
 
 void fn_80290E90(char* p) {
     if ((u8)fn_80240670(p) == 0) {
-        fn_80301D54(S32(p, 0x4));
+        ResetPlayerFade(S32(p, 0x4));
     }
     U8(p, 0x400) = 0;
     if (U8(lbl_8053AAF8, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
