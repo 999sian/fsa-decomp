@@ -449,7 +449,11 @@ static inline f32 hrmn_clamp(f32 t) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void Hrmn_CheckFinishLine(char* p) {
+// Ranks the players who crossed the finish line this frame: each crosser gets the
+// fraction of the frame at which it crossed, and earlier crossers get the better
+// rank. Once every player is ranked (or the table says the race is over), the
+// minigame moves to state 0xb.
+extern "C" void Hrmn_CheckFinishLine(char* minigame) {
     struct Local {
         static inline bool eq(s32 a, s32 b) {
             return a == b;
@@ -458,41 +462,42 @@ extern "C" void Hrmn_CheckFinishLine(char* p) {
             return eq(fn_8023DE58(i), roomId);
         }
     };
-    s32 count;
-    s32 k;
+    s32 crossedCount;
+    s32 rank;
     s32 i;
-    s32 id;
-    u8 flags[4];
-    f32 vals[4];
+    s32 room;
+    u8 crossed[4];
+    f32 crossTime[4];
     for (i = 0; i < 4; i++) {
-        flags[i] = 0;
-        vals[i] = 1.0f;
+        crossed[i] = 0;
+        crossTime[i] = 1.0f;
     }
-    count = 0;
-    id = *(s32*)(p + 0x4);
+    crossedCount = 0;
+    room = *(s32*)(minigame + 0x4);
     u8* cfg = fn_802D6A9C();
-    f32* r;
-    if (id < 8) {
-        r = (f32*)(cfg + 0xcc);
+    f32* view;
+    if (room < 8) {
+        view = (f32*)(cfg + 0xcc);
     } else {
-        r = (f32*)(cfg + 0xdc);
+        view = (f32*)(cfg + 0xdc);
     }
     f32 px;
-    f32 xLim = 88.0f + r[0];
-    f32 yLim = 0.5f * (r[1] + r[3]);
-    for (i = 0; i < *(s32*)(p + 0x2a8); i++) {
-        if (!((HrmnQueue*)(p + 0x2b8))->isEmpty(i)) {
-            if (Local::sameRoom(*(s32*)(p + 0x4), i) && GetPlayerPosition(i)[1] > yLim && GetPlayerPosition(i)[0] < xLim) {
-                flags[i] = 1;
+    f32 finishX = 88.0f + view[0];
+    f32 minY = 0.5f * (view[1] + view[3]);
+    for (i = 0; i < *(s32*)(minigame + 0x2a8); i++) {
+        if (!((HrmnQueue*)(minigame + 0x2b8))->isEmpty(i)) {
+            if (Local::sameRoom(*(s32*)(minigame + 0x4), i) && GetPlayerPosition(i)[1] > minY && GetPlayerPosition(i)[0] < finishX) {
+                crossed[i] = 1;
                 px = GetPlayerPosition(i)[0];
+                // Step back along this frame's movement until the player is behind the line.
                 f32 x = px - fn_8023E578(i)[0];
                 f32 step = lbl_8053F6D0;
-                f32 d = step * x;
+                f32 dx = step * x;
                 f32 t = 1.0f;
-                x = px - d;
-                while (x < xLim) {
+                x = px - dx;
+                while (x < finishX) {
                     t -= step;
-                    x -= d;
+                    x -= dx;
                     if (t <= 0.0f) {
                         break;
                     }
@@ -502,44 +507,44 @@ extern "C" void Hrmn_CheckFinishLine(char* p) {
                 } else if (t < 0.0f) {
                     t = 0.0f;
                 }
-                vals[i] = t;
-                count++;
+                crossTime[i] = t;
+                crossedCount++;
             }
         }
     }
-    if (count > 0) {
-        fn_801F0D20(p, 0x3a);
-        k = HrmnTable_GetRankedCount((HrmnQueue*)(p + 0x2b8));
-        while (count > 0) {
-            f32 best = *(f32*)__float_max;
+    if (crossedCount > 0) {
+        fn_801F0D20(minigame, 0x3a);
+        rank = HrmnTable_GetRankedCount((HrmnQueue*)(minigame + 0x2b8));
+        while (crossedCount > 0) {
+            f32 earliest = *(f32*)__float_max;
             i = -1;
-            for (s32 j = 0; j < *(s32*)(p + 0x2a8); j++) {
-                if (flags[j] && vals[j] <= best) {
+            for (s32 j = 0; j < *(s32*)(minigame + 0x2a8); j++) {
+                if (crossed[j] && crossTime[j] <= earliest) {
                     i = j;
-                    best = vals[j];
+                    earliest = crossTime[j];
                 }
             }
-            HrmnTable_SetRank((HrmnQueue*)(p + 0x2b8), i, k, vals[i]);
-            fn_80215D8C((HrmnQueue*)(p + 0x2b8), i);
-            if (k == 0 && fn_80215C6C((HrmnQueue*)(p + 0x2b8), i)) {
-                *(u32*)(p + 0x230) |= 0x2000;
+            HrmnTable_SetRank((HrmnQueue*)(minigame + 0x2b8), i, rank, crossTime[i]);
+            fn_80215D8C((HrmnQueue*)(minigame + 0x2b8), i);
+            if (rank == 0 && fn_80215C6C((HrmnQueue*)(minigame + 0x2b8), i)) {
+                *(u32*)(minigame + 0x230) |= 0x2000;
             }
-            count--;
-            flags[i] = 0;
-            k++;
+            crossedCount--;
+            crossed[i] = 0;
+            rank++;
         }
     }
-    bool full = HrmnTable_GetRankedCount((HrmnQueue*)(p + 0x2b8)) == *(s32*)(p + 0x2b8);
-    if (full) {
-        fn_801ECB08(p, 0xb);
-    } else if (fn_8021606C((HrmnQueue*)(p + 0x2b8))) {
-        for (s32 j = 0; j < *(s32*)(p + 0x2a8); j++) {
-            if (!((HrmnQueue*)(p + 0x2b8))->isEmpty(j)) {
-                fn_80215D8C((HrmnQueue*)(p + 0x2b8), j);
+    bool allRanked = HrmnTable_GetRankedCount((HrmnQueue*)(minigame + 0x2b8)) == *(s32*)(minigame + 0x2b8);
+    if (allRanked) {
+        fn_801ECB08(minigame, 0xb);
+    } else if (fn_8021606C((HrmnQueue*)(minigame + 0x2b8))) {
+        for (s32 j = 0; j < *(s32*)(minigame + 0x2a8); j++) {
+            if (!((HrmnQueue*)(minigame + 0x2b8))->isEmpty(j)) {
+                fn_80215D8C((HrmnQueue*)(minigame + 0x2b8), j);
             }
         }
-        fn_801F0D20(p, 0x3b);
-        fn_801ECB08(p, 0xb);
+        fn_801F0D20(minigame, 0x3b);
+        fn_801ECB08(minigame, 0xb);
     }
 }
 #pragma opt_lifetimes reset
