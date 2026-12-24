@@ -504,36 +504,10 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
 }
 
-static inline void frameVertex(const f32 x, const f32 y, const f32 z, const u32 color, const u16 u, const u16 v)
-{
-    WindowFifo.f32 = x;
-    WindowFifo.f32 = y;
-    WindowFifo.f32 = z;
-    WindowFifo.u32 = color;
-    WindowFifo.u16 = u;
-    WindowFifo.u16 = v;
-}
-
-// Incorrect Scheduling
 void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, bool doInvertU, bool doInvertV, bool doLoad)
 {
-    f32 x1 = x0 + texture->getWidth();
-    f32 y1 = y0 + texture->getHeight();
-    if (doLoad) {
-        texture->load(GX_TEXMAP0);
-        setTevMode(texture, mBlack, mWhite);
-    }
-
-    JUTColor color(mColorAlpha | 0xFFFFFF00);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    frameVertex(x0, y0, 0.0f, color, doInvertU ? 0x8000 : 0, doInvertV ? 0x8000 : 0);
-    frameVertex(x1, y0, 0.0f, color, doInvertU ? 0 : 0x8000, doInvertV ? 0x8000 : 0);
-    frameVertex(x1, y1, 0.0f, color, doInvertU ? 0 : 0x8000, doInvertV ? 0 : 0x8000);
-    frameVertex(x0, y1, 0.0f, color, doInvertU ? 0x8000 : 0, doInvertV ? 0 : 0x8000);
-    GXEnd();
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    drawFrameTexture(texture, x0, y0, texture->getWidth(), texture->getHeight(), doInvertU ? 0 : 0x8000,
+                     doInvertV ? 0 : 0x8000, doInvertU ? 0x8000 : 0, doInvertV ? 0x8000 : 0, doLoad);
 }
 
 // Draws the window's contents texture as one quad at (x0, y0) of the given size, centred on the
