@@ -324,14 +324,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32 p6, s32 p7);
 
-// Offset of the orb from its centre, at the current angle.
-static inline JGeometry::TVec2<f32> bmstOrbOffset(s16 angle) {
-    return JGeometry::TVec2<f32>(10.0f * JMASSin(angle), 6.0f * JMASCos(angle));
-}
-static inline void bmstGetOrbOffset(char* this_, JGeometry::TVec2<f32>* out) {
-    s16 angle = *(s16*)(this_ + 0x2a8);
-    out->set(10.0f * JMASSin(angle), 6.0f * JMASCos(angle));
-}
+// Position of the orb around its centre, at the current angle.
 static inline void bmstGetOrbPos(char* this_, JGeometry::TVec3<f32>* out) {
     s16 angle = *(s16*)(this_ + 0x2a8);
     f32 z = *(f32*)(this_ + 0x14);
