@@ -317,6 +317,8 @@ void JFWDisplay::beginRender() {
     }
 }
 
+/* Finishes the frame's GX drawing, finalises the external framebuffer for single or
+   triple buffering, then restarts the CPU timer and updates the frame-rate ratio. */
 void JFWDisplay::endRender() {
     endGX();
 
