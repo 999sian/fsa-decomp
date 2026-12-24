@@ -1356,6 +1356,7 @@ extern "C" void fn_80429E08(GXRenderModeObj* rmode) {
     GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
 }
 #pragma opt_common_subs on
+#pragma opt_propagation on
 extern "C" void fn_8042A2A4(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx) {
     GXSetTexCoordGen2(dst, func, src, mtx, GX_FALSE, GX_PTIDENTITY);
 }
@@ -2160,7 +2161,7 @@ slow_return:
    goto slow_return;
   }
   code=buf & ~(0xffffffffU<<(33-cnt));
-  p=*(u32* volatile*)(info+0x69c);
+  p=*(u32**)(info+0x69c);
   len=33-cnt;
   maxCode=(s32*)(tab+0x44)+len;
   buf=*++p;
@@ -2345,7 +2346,6 @@ extern "C" void fn_8042C39C(u8* info, s16* block) {
         u32* p;
         code = __rlwnm(cw,cnt+4,27,31);
 if(cnt<=28) {
-  
   sym=tab[code]; len=lengths[code];
   if(sym!=255) {
    cnt+=len;  {goto ac_done;}
@@ -2367,7 +2367,6 @@ if(cnt<=28) {
     limit=*++maxCode;
     code=(code & ~1U)|(cw>>31);
     *(u32**)(info+0x69c)=p;
-    
     goto refill_test;
 refill_loop:
     code<<=1;
@@ -2383,7 +2382,6 @@ refill_test:
    len++;
   } while((s32)(s32)code>limit);
 fast_done:
-  
   { u8* values=table->Vij; u8* row=tab+len*4; s32 offset=*(s32*)(row+0x8c); values=offset+values; sym=values[code]; goto ac_done; }
  } else {
   p=*(u32**)(info+0x69c);
