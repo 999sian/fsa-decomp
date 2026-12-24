@@ -1000,6 +1000,7 @@ struct fn_80115590_Arrays {
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_80458F9C(s32, s32);
 #pragma push
+#pragma opt_common_subs off
 extern "C" void* fn_80115590(char* self) {
     s32 i;
     s32 j;
