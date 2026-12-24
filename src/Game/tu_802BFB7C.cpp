@@ -162,7 +162,7 @@ extern "C" void fn_802D6F38(void* a, void* b, void* c, s32 d, s32 e);
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
+extern "C" BOOL Lsti_GivePickup(u8* this_, s32 room) {
     u32 tableOffset;
     u32 offset;
     u32 roomBits;
@@ -378,7 +378,7 @@ extern "C" BOOL fn_8022F478(s32 a);
 extern "C" BOOL fn_8022C0A0(s32 a);
 extern "C" BOOL fn_8023E8F0(s32 a);
 extern "C" void fn_802C0570(char* p);
-extern "C" BOOL fn_802BFF30(u8* this_, s32 room);
+extern "C" BOOL Lsti_GivePickup(u8* this_, s32 room);
 extern "C" void fn_802C07DC(char* p) {
     f32 box[4];
     Vec3f zero;
@@ -455,7 +455,7 @@ extern "C" void fn_802C07DC(char* p) {
         fn_802C0570(p);
         if (hit >= 0) {
             if ((u8)fn_8022C0A0(hit)) {
-                if ((u8)fn_8023E8F0(hit) && (u8)fn_802BFF30((u8*)p, hit) == 1) {
+                if ((u8)fn_8023E8F0(hit) && (u8)Lsti_GivePickup((u8*)p, hit) == 1) {
                 *(s32*)(p + 0xb0) = 0;
                 *(s32*)(p + 0x230) = 1;
                 return;
