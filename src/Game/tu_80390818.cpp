@@ -128,6 +128,27 @@ static inline void Tu80390818_releaseActor(s32 id) {
     }
 }
 
+static inline bool Tu80390818_modeA(const Tu80390818_Game* g) {
+    return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11;
+}
+static inline bool Tu80390818_modeB(const Tu80390818_Game* g) {
+    return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12;
+}
+static inline bool Tu80390818_shared2() {
+    if (lbl_8053AAF8->b7F) {
+        return Tu80390818_modeA(lbl_8053AAF8) != 0;
+    }
+    return Tu80390818_modeB(lbl_8053AAF8) != 0;
+}
+static inline void Tu80390818_release2(s32 id) {
+    if (Tu80390818_shared2() == true) {
+        u8* a = ActorPool_GetByHandle(GetActorPool(), id);
+        if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
+            fn_802EB27C(a);
+        }
+    }
+}
+
 static inline void Tu80390818_clearSlots(Tu80390818* t, s32 i) {
     s32 id = t->m48->m180[i];
     if (id >= 0) {
@@ -497,7 +518,6 @@ extern "C" void fn_803913E0(Tu80390818* t) {
 #pragma optimization_level 4
 #pragma opt_strength_reduction on
 extern "C" void fn_80391678(Tu80390818* t) {
-    s32 i;
     t->m08 = 0;
     t->m20 = 0;
     t->m24 = 0;
@@ -522,15 +542,8 @@ extern "C" void fn_80391678(Tu80390818* t) {
     if (lbl_8053AD78->mED != 0 && t->m18 == lbl_8053AD78->m110) {
         lbl_8053AD78->mED = 0;
     }
-    for (i = 0; i < 4; i++) {
-        if (t->m48->m180[i] >= 0) {
-            Tu80390818_releaseActor(t->m48->m180[i]);
-            t->m48->m180[i] = -1;
-        }
-        if (t->m4C->m180[i] >= 0) {
-            Tu80390818_releaseActor(t->m4C->m180[i]);
-            t->m4C->m180[i] = -1;
-        }
+    for (s32 i = 0; i < 4; i++) {
+        Tu80390818_clearSlots(t, i);
     }
 }
 #pragma optimization_level 3
