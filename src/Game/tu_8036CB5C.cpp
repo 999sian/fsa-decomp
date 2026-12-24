@@ -210,6 +210,19 @@ extern "C" f32 lbl_80542D04;
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 Actor_CreateByID(void* reg, s32 type, s32 parent, const JGeometry::TVec3f& pos, u32 flags, s32 a, s32 b);
+// Creates one of the other three switches of the group.
+inline void psw2CreateMember(u8* p, s32 i, const JGeometry::TVec3f& pos) {
+    *(s32*)(p + 0x234 + i * 4) = -1;
+    u32 param = (*(u32*)(p + 0x90) & 0xF800000F) | ((i + 1) << 4);
+    *(s32*)(p + 0x234 + i * 4) = Actor_CreateByID(GetActorPool(), 'PSW2', *(s32*)(p + 4), pos, param, -1, -1);
+    s32 id = *(s32*)(p + 0x234 + i * 4);
+    if (id >= 0) {
+        u8* o = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
+        *(s32*)(o + 0x230) = *(s32*)(p + 0x198);
+    } else {
+        ((Actor*)p)->detach();
+    }
+}
 // The first switch of a group creates the other three to its right.
 inline void psw2CreateGroup(u8* p) {
     s32 i;
@@ -231,28 +244,7 @@ inline void psw2CreateGroup(u8* p) {
 }
 extern "C" void fn_8036D3D8(Actor* this_) {
     u8* p = (u8*)this_;
-    s32 i;
-    u32 h;
-
-    if (((*(u32*)(p + 0x90) >> 4) & 3) == 0) {
-        f32 cf = lbl_80542CF4;
-        for (i = 0; i < 3; i++) {
-            JGeometry::TVec3f pos;
-            *(s32*)(p + 0x234 + i * 4) = -1;
-            h = (*(u32*)(p + 0x90) & 0xF800000F) | ((i + 1) << 4);
-            JGeometry::TVec3f off(cf * (f32)(i + 1), 0.0f, 0.0f);
-            JGeometry::TVec3f tmp(*(JGeometry::TVec3f*)(p + 0xC));
-            pos = tmp += off;
-            *(s32*)(p + 0x234 + i * 4) = Actor_CreateByID(GetActorPool(), 0x50535732, *(s32*)(p + 4), pos, h, -1, -1);
-            h = *(s32*)(p + 0x234 + i * 4);
-            if ((s32)h >= 0) {
-                u8* o = (u8*)ActorPool_GetByHandle(GetActorPool(), h);
-                *(s32*)(o + 0x230) = *(s32*)(p + 0x198);
-            } else {
-                ((Actor*)p)->detach();
-            }
-        }
-    }
+    psw2CreateGroup(p);
 
     *(f32*)(p + 0x60) = -8.0f;
     *(f32*)(p + 0x64) = -8.0f;
