@@ -619,15 +619,18 @@ static inline void initActorOrder(Actor* a, u32 i) {
     }
 }
 #pragma opt_propagation on
+/* Base actor constructor: puts every member in its idle state (no room, at
+ * the origin, unit scale, full default health, no attacker, id 'NULL') and
+ * builds the four position slots and the 0x1DC sub-object. */
 Actor::Actor() {
-    field_04 = 0;
+    mRoom = 0;
     field_08 = 0;
-    field_0C.x = 0.0f; field_0C.y = 0.0f; field_0C.z = 0.0f;
+    mPos.x = 0.0f; mPos.y = 0.0f; mPos.z = 0.0f;
     field_18.x = 0.0f; field_18.y = 0.0f; field_18.z = 0.0f;
     field_24.x = 0.0f; field_24.y = 0.0f; field_24.z = 0.0f;
     field_30.x = 0.0f; field_30.y = 0.0f; field_30.z = 0.0f;
-    field_3C.x = 0.0f; field_3C.y = 0.0f; field_3C.z = 0.0f;
-    field_48.x = 1.0f; field_48.y = 1.0f; field_48.z = 1.0f;
+    mVel.x = 0.0f; mVel.y = 0.0f; mVel.z = 0.0f;
+    mScale.x = 1.0f; mScale.y = 1.0f; mScale.z = 1.0f;
     field_54.x = 1.0f; field_54.y = 1.0f; field_54.z = 1.0f;
     field_60 = -8.0f;
     field_64 = -8.0f;
@@ -641,11 +644,11 @@ Actor::Actor() {
     field_94 = 0;
     field_98 = 0;
     field_9C = -1;
-    field_A0 = -1;
-    field_A4 = 0;
+    mAttachedTo = -1;
+    mStunTimer = 0;
     field_A8 = 0;
     field_AC = 0;
-    field_B0 = 0;
+    mFlagsB0 = 0;
     field_B4 = 0;
     field_B8 = 0;
     field_BC = 1;
@@ -655,19 +658,19 @@ Actor::Actor() {
     field_CC = 0;
     field_D0 = -1;
     field_D4 = 0;
-    field_D5 = 0;
-    field_D8 = 0;
-    field_DC = 0x18;
+    mHitPlayerMask = 0;
+    mHitTimer = 0;
+    mHitDuration = HIT_COOLDOWN;
     field_E0 = 0;
-    field_E4 = 0;
-    field_E8 = 0;
-    field_EC.x = 0.0f; field_EC.y = 0.0f; field_EC.z = 0.0f;
-    field_F8 = 0;
-    field_FC = 0;
-    field_100 = 0;
-    field_104 = 0;
-    field_108 = 4;
-    field_10C = -1;
+    mRapidHitTimer = 0;
+    mRapidHitCount = 0;
+    mHitDirection.x = 0.0f; mHitDirection.y = 0.0f; mHitDirection.z = 0.0f;
+    mKnockbackMode = 0;
+    mHitType = 0;
+    mHitEmitterA = 0;
+    mHitEmitterB = 0;
+    mHealth = 4;
+    mLastAttacker = -1;
     field_110 = -1;
     field_114 = 0;
     field_118 = 0;
@@ -709,15 +712,15 @@ Actor::Actor() {
     field_17D = 0;
     field_180 = 0x14;
     field_184 = 40.0f;
-    field_188 = -1;
+    mDefeatTimer = -1;
     field_18C = 0;
-    field_190 = 0;
+    mSoundSet = 0;
     field_194 = 0;
     field_195 = 0;
     field_196 = 0;
     field_198 = -1;
     field_19C = 0;
-    field_1A0 = 0x4E554C4C;
+    mActorId = 'NULL';
     field_1A4 = 0;
     field_1A8 = 0;
     __construct_array(&field_1AC[0], fn_8003B2CC, 0, 0xc, 4);
