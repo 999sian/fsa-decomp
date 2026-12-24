@@ -1906,8 +1906,9 @@ extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
     u8* rec = lbl_80506DE8 + player * 0x68;
     u16* words = (u16*)(lbl_805071E8 + player * 0x100);
     for (s32 n = 0; n < limit; n++) {
-        u16* src = &words[start + n * 2];
-        ((u32*)rec)[n + 2] = tu80301_swapWord(src[0] | (src[1] << 16));
+        volatile u16* src = &words[start + n * 2];
+        u32 word = (src[1] << 16) | src[0];
+        ((u32*)rec)[n + 2] = tu80301_swapWord(word);
     }
     u32 sum = 0;
     MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + player * 0x2380))[lbl_80504A18[player]];
