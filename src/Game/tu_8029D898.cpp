@@ -490,35 +490,7 @@ extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 l
         rowTile = NextTileRow(rowTile);
         row += 4;
     }
-    {
-        s32 rowTile;
-        s32 j;
-        s32 column;
-        u16* row;
-        u16 value;
-        s32 lower;
-        u16* cursor;
-        s32 i;
-        rowTile = NextTileRow(start);
-        lower = room;
-        row = (u16*)((u8*)lbl_8046C528 + offset);
-        for (i = 0; i < 4; i++) {
-            column = rowTile;
-            cursor = row;
-            for (j = 0; j < 4; j++) {
-                value = *cursor;
-                fn_802D782C(fn_802D6A9C(), 1);
-                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), lower, column, value);
-                column++;
-                if ((column & 0xf) == 0) {
-                    column += 0xf0;
-                }
-                cursor++;
-            }
-            rowTile = NextTileRow(rowTile);
-            row += 4;
-        }
-    }
+    PutTileBlockA(room, start, offset);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation off
