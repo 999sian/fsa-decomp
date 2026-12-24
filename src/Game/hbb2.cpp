@@ -117,7 +117,8 @@ struct Hbb2VT {
     virtual u8 check();
 };
 
-// HBB2 draw (vtable slot 6): renders head plus 39 fading trail afterimages
+// HBB2 draw (vtable slot 6): renders the head, then up to 39 shrinking, fading trail afterimages
+// by temporarily moving the actor to each stored trail position.
 extern "C" void fn_801A81F4(Hbb2Actor* this_) {
     DrawRec rec;
     Hbb2Mtx mtx;
@@ -131,18 +132,18 @@ extern "C" void fn_801A81F4(Hbb2Actor* this_) {
     mtx.setScale(this_->mScale);
     rec.w18 = &mtx;
     fn_801F02BC(this_, lbl_80468518, this_->mAnimFrame + 0x155, 1.0f, 1.0f, &rec, 7, 0, 0);
-    f32 sx, sy, sz;
+    f32 savedX, savedY, savedZ;
     f32 scale = this_->mScale;
     f32 alpha = this_->mTrailAlpha;
     s32 frame = this_->mAnimFrame;
-    Hbb2Actor* h = this_;
+    Hbb2Actor* self = this_;
     rec.ids[4] = 5;
     rec.b1d = 1;
-    sx = h->pos.x;
-    sy = h->pos.y;
-    sz = h->pos.z;
+    savedX = self->pos.x;
+    savedY = self->pos.y;
+    savedZ = self->pos.z;
     for (s32 i = 1; i < 40; i++) {
-        if (h->trail[i].z) {
+        if (self->trail[i].z) {
             scale *= 0.95f;
             if (scale < 0.5f) {
                 scale = 0.5f;
@@ -157,15 +158,15 @@ extern "C" void fn_801A81F4(Hbb2Actor* this_) {
             if (--frame < 0) {
                 frame = 2;
             }
-            h->pos.x = h->trail[i].x;
-            h->pos.y = h->trail[i].y;
-            h->pos.z = h->trail[i].z;
+            self->pos.x = self->trail[i].x;
+            self->pos.y = self->trail[i].y;
+            self->pos.z = self->trail[i].z;
             fn_801F02BC(this_, lbl_80468518, frame + 0x155, 1.0f, 1.0f, &rec, 7, 0, 0);
         }
     }
-    h->pos.x = sx;
-    h->pos.y = sy;
-    h->pos.z = sz;
+    self->pos.x = savedX;
+    self->pos.y = savedY;
+    self->pos.z = savedZ;
 }
 
 extern "C" void* fn_802D6A9C(void);
