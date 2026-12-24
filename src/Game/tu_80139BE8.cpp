@@ -307,7 +307,7 @@ extern "C" void* fn_801917E0(void*, JKRHeap*);
 extern "C" void* fn_8016F0BC(void*, JKRHeap*);
 extern "C" void* fn_8044BDCC(void*);
 extern "C" void OSReport(const char*, ...);
-extern char lbl_80465920[];
+extern char sExpHeapCreateFailedMsg[];
 extern char lbl_80465960[];
 extern "C" void __dl__FPv(void* this_);
 #pragma opt_propagation off
@@ -475,7 +475,7 @@ extern "C" void* GameSystems_Create(u8* p, JKRHeap* heap) {
             if (lbl_8053AB04 == 0) {
                 lbl_8053AB04 = 1;
                 f32 total = (f32)getTotalFreeSize__7JKRHeapFv(heap) / 1024.0f;
-                OSReport(lbl_80465920, 585.9375, (f32)getFreeSize__7JKRHeapFv(heap) / 1024.0f, total);
+                OSReport(sExpHeapCreateFailedMsg, 585.9375, (f32)getFreeSize__7JKRHeapFv(heap) / 1024.0f, total);
             }
         } else {
             OSReport(lbl_80465960);
