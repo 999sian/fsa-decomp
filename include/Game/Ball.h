@@ -4,7 +4,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
-// 'BALL': a ball that rolls straight in one direction (up, down, left, right) until it
+// 'BALL': a ball that rolls straight along one axis until it
 // hits a wall or 600 frames pass. Small or big, from enemy_both_sob.bin, with a shadow
 // from kage_sob.bin.
 enum {
