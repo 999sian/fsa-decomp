@@ -265,17 +265,21 @@ bool J2DPictureEx::insert(JUTTexture* texture, u8 index, f32 blendRatio)
     return true;
 }
 
+// Makes room for a new texture at slot `index` in the material: shifts the blend ratios,
+// tex coords and tex matrices above it up by one, then rebuilds the TEV stages and
+// konst colors for the new texture count.
 void J2DPictureEx::insertCommon(u8 index, f32 blendRatio)
 {
     u8 texGenNum = mMaterial->getTexGenBlock()->getTexGenNum();
     mMaterial->getTevBlock()->getMaxStage();
     u8 stageNum = mMaterial->getTevBlock()->getTevStageNum();
 
-    bool check;
+    // the material has an extra stage beyond one per texture (plus the blend stage)
+    bool extraStage;
     if (texGenNum <= 1) {
-        check = stageNum != 1;
+        extraStage = stageNum != 1;
     } else {
-        check = (stageNum != (texGenNum + 1));
+        extraStage = (stageNum != (texGenNum + 1));
     }
 
     shiftSetBlendRatio(index, blendRatio, true, true);
@@ -286,12 +290,12 @@ void J2DPictureEx::insertCommon(u8 index, f32 blendRatio)
     mMaterial->getTexGenBlock()->setTexGenNum(texGenNum);
 
     J2DTexCoordInfo coordInfo;
-    coordInfo.mTexGenType = 1;
-    coordInfo.mTexGenSrc = 4;
+    coordInfo.mTexGenType = GX_TG_MTX2x4;
+    coordInfo.mTexGenSrc = GX_TG_TEX0;
 
-    // some loop copy nonsense like this
+    // every coord from `index` up uses its own slot's tex matrix
     for (int i = (texGenNum - 1); i >= index; i--) {
-        coordInfo.mTexGenMtx = (i * 3 + 30);
+        coordInfo.mTexGenMtx = (i * 3 + GX_TEXMTX0);
         J2DTexCoord coord(coordInfo);
         mMaterial->getTexGenBlock()->setTexCoord((u8)i, coord);
     }
@@ -306,13 +310,13 @@ void J2DPictureEx::insertCommon(u8 index, f32 blendRatio)
     if (texGenNum == 1) {
         stageNum = 1;
     } else {
-        stageNum = texGenNum + (check ? 2 : 1);
+        stageNum = texGenNum + (extraStage ? 2 : 1);
     }
 
     mMaterial->getTevBlock()->setTevStageNum(stageNum);
 
-    setTevOrder(texGenNum, stageNum, check);
-    setTevStage(texGenNum, stageNum, check);
+    setTevOrder(texGenNum, stageNum, extraStage);
+    setTevStage(texGenNum, stageNum, extraStage);
     setTevKColor(texGenNum);
     setTevKColorSel(texGenNum);
     setTevKAlphaSel(texGenNum);
