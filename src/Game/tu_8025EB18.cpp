@@ -1476,7 +1476,7 @@ extern "C" void fn_80261750(Actor* this_) {
         U8(p, 0x3fd) = 2;
     }
 }
-#pragma optimization_level reset
+#pragma opt_lifetimes reset
 extern "C" void fn_80262188(char* p) {
     p[0x458] = 0;
     if (S32(p, 0x1248) != 0x33 && U8(p, 0xcfe) == 0)
