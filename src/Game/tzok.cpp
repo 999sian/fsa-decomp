@@ -521,12 +521,14 @@ extern "C" u8 fn_801D08B4(void*,s32,void*,f32);
 static inline bool tzokTargetOutOfRange(u8* p) {
     return !fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
 }
-static inline bool tzokChaseLost(u8* p) {
-    if(*(s32*)(p+0x338)<0) return true;
-    if(fn_801CCF34(*(s32*)(p+0x338))<=0) return true;
-    if(!fn_801D0B44(p,*(s32*)(p+0x338))) return true;
-    return !fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
-}
+struct TzokActorV {
+    virtual void v08(); virtual void v0C(); virtual void v10(); virtual void v14();
+    virtual void v18(); virtual void v1C(); virtual void v20(); virtual void v24();
+    virtual void v28(); virtual void v2C(); virtual void v30(); virtual void v34();
+    virtual void v38(); virtual void v3C(); virtual void v40(); virtual void v44();
+    virtual void v48();
+    virtual u8 checkLanding(s32 room, void* pos);
+};
 extern "C" u8 fn_801D12CC(void*);
 extern "C" s16 fn_801D02E0(void*,void*);
 extern "C" u8 fn_801D2918(void*);
@@ -536,8 +538,7 @@ extern "C" s32 ClassifyBamAngleToQuadrant(u32);
 extern "C" void fn_802055A4(u8* p, u8 flag) {
     u8* obj;
     s32 id;
-    s32 replace;
-    u32 work;
+    u32 replace;
     if (flag) fn_801F11B4();
     else switch (*(s32*)(p+0x248)) { case 1:case 2:
         if ((*(u8 (**)(u8*,s32,void*))(*(u8**)p+0x4c))(p,*(s32*)(p+4),p+0xc)) {
@@ -574,8 +575,9 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         if(*(s32*)(p+0x340)>=0) fn_80205E0C(p,1);
         else if(*(s32*)(p+0x338)>=0) {
             if(fn_801CCF34(*(s32*)(p+0x338))<=0) {
-                work=*(s32*)(p+4);
-                if(!ItemBase_IsPathBlocked(p,p+0xc,GetPlayerPosition((void*)*(s32*)(p+0x338)),work)) {
+                s32 room=*(s32*)(p+4);
+                f32* target=GetPlayerPosition((void*)*(s32*)(p+0x338));
+                if(!ItemBase_IsPathBlocked(p,p+0xc,target,room)) {
                     fn_80205E0C(p,6);
                     goto idleDone;
                 }
@@ -640,7 +642,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
                 if(id>=0) {
                     obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
                     if(obj) {
-                        f32 one=1.0f; f32 two=2.0f; f32 scale=1.2f; f32 six=6.0f; f32 three=3.0f;
+                        f32 two=2.0f; f32 scale=1.2f; f32 one=1.0f; f32 six=6.0f; f32 three=3.0f;
                         v.set(scale*(two*tzokRand01()-one),scale*(two*tzokRand01()-one),three*tzokRand01()+six);
                         *(JGeometry::TVec3f*)(obj+0x3c)=v;
                     }
@@ -655,8 +657,9 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         replace=true;
         if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))<=0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=tzokTargetOutOfRange(p);
         if(!replace) {
-            work=*(s32*)(p+4);
-            replace=ItemBase_IsPathBlocked(p,p+0xc,GetPlayerPosition((void*)*(s32*)(p+0x338)),work)!=0;
+            s32 room=*(s32*)(p+4);
+            f32* target=GetPlayerPosition((void*)*(s32*)(p+0x338));
+            replace=ItemBase_IsPathBlocked(p,p+0xc,target,room)!=0;
         }
         if(replace) {fn_80205E0C(p,0);break;}
         if(flag) fn_801D11FC(p);
