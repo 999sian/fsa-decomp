@@ -726,7 +726,7 @@ extern "C" s32 fn_8037EFB4(s32 p) {
 }
 
 extern "C" void fn_80390C6C(void* p);
-extern "C" void fn_8037F0CC(s32 p) {
+extern "C" void GbaLink_ReadWord(s32 p) {
     s32 i = resolvePlayer(p);
     fn_80390C6C(lbl_8053AD78->sub[i]);
 }
@@ -2420,41 +2420,43 @@ static inline void addActive(s32 p) {
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
     lbl_8053AD78->wf8++;
 }
-extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, const u32 id, MsgPos pos, const u16 flags) {
-    const s32 slot = p;
-    if (!isActive(slot) && (flags & 0x11f)) {
-        const BOOL snd = flags & 0x40;
-        if (snd) {
-            setSubFlag(slot, 0x40);
-        } else if (flags & 0x200) {
-            setSubFlag(slot, 0x200);
-        } else if (flags & 0x400) {
-            setSubFlag(slot, 0x400);
+extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags) {
+    if (!isActive(p)) {
+        u32 request = flags;
+        if (request & 0x11f) {
+            BOOL snd = request & 0x40;
+            if (snd) {
+                setSubFlag(p, 0x40);
+            } else if (request & 0x200) {
+                setSubFlag(p, 0x200);
+            } else if (request & 0x400) {
+                setSubFlag(p, 0x400);
+            }
+            fn_80390E40(getSub(p), id, 0);
+            setSubPos(p, pos, -1);
+            setActive(p, 6);
+            addActive(p);
+            if (request & 2) {
+                setSubFlag(p, 0x80);
+            } else {
+                setSubFlag(p, 0x1);
+            }
+            if (request & 8) {
+                setSubFlag(p, 0x10);
+            } else if (request & 0x10) {
+                setSubFlag(p, 0x20);
+            }
+            if (request & 0x100) {
+                setSubFlag(p, 0x100);
+            }
+            if (request & 0x4000) {
+                setSubFlag(p, 0x2000);
+            }
+            if (!snd) {
+                PlayMenuSound(gSoundMgr, 0x28, -1);
+            }
+            return 1;
         }
-        fn_80390E40(getSub(slot), id, 0);
-        setSubPos(slot, pos, -1);
-        setActive(slot, 6);
-        addActive(slot);
-        if (flags & 2) {
-            setSubFlag(slot, 0x80);
-        } else {
-            setSubFlag(slot, 0x1);
-        }
-        if (flags & 8) {
-            setSubFlag(slot, 0x10);
-        } else if (flags & 0x10) {
-            setSubFlag(slot, 0x20);
-        }
-        if (flags & 0x100) {
-            setSubFlag(slot, 0x100);
-        }
-        if (flags & 0x4000) {
-            setSubFlag(slot, 0x2000);
-        }
-        if (!snd) {
-            PlayMenuSound(gSoundMgr, 0x28, -1);
-        }
-        return 1;
     }
     return 0;
 }

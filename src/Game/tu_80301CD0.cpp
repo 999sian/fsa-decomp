@@ -1095,7 +1095,7 @@ extern volatile u16 lbl_8053AD14[4];
 extern "C" s32 AnimTable_IsField0xe0LessThan3(void*,s32);
 extern "C" u8 fn_8022F64C(s32);
 extern "C" void fn_802F53F4(u8*,s32,u8*);
-extern "C" u16 fn_8037F0CC(s32);
+extern "C" u16 GbaLink_ReadWord(s32);
 extern "C" void fn_80303CE4(s32);
 extern "C" void GbaLink_ReceiveChunk(s32,s32,u8);
 extern "C" u8 fn_80309A38(void*,s32);
@@ -1233,7 +1233,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     lbl_8053AD1C[i] = 60;
                 } else {
                     do {
-                        LINK_DATA_OF(i)[lbl_8053AD0C[i]++] = fn_8037F0CC(i);
+                        LINK_DATA_OF(i)[lbl_8053AD0C[i]++] = GbaLink_ReadWord(i);
                     } while (fn_8037F1E4(i) == 3);
                     lbl_8053AD24[i] = 1;
                     lbl_8053AD1C[i] = 60;
@@ -1888,7 +1888,7 @@ extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 
     return fn_803075AC(caller, room, pos, id + 0x400, on ? 1 : 0, 2, target, 0, b ? 1 : 0, 0);
 }
 
-extern "C" u16 fn_8037F0CC(s32);
+extern "C" u16 GbaLink_ReadWord(s32);
 extern "C" void GbaLink_WritePacketHeader(s32, s32);
 #pragma opt_common_subs off
 #pragma opt_strength_reduction on
@@ -1908,7 +1908,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     start = lbl_8053AD0C[player];
     u16* data = (u16*)(lbl_805071E8 + player * 0x100);
     for (i = 0; i < max; ++i) {
-        data[start + i] = fn_8037F0CC(player);
+        data[start + i] = GbaLink_ReadWord(player);
         if (fn_8037F1E4(player) != 3) {
             u8* rec = lbl_80506DE8 + player * 0x68;
             u8 code = 12;
