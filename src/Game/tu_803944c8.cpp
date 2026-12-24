@@ -1368,99 +1368,101 @@ struct MsgMeasure {
     u8 lineChars[0x10];       // 0x22d
 };
 
-extern "C" void MsgMeasure_AddCounterNoun(MsgMeasure* m, u8 kind, s32 count) {
-    const MsgRodata* r = &gMsgRodata;
-    f32 ratio = m->fontW / (f32)m->font->getCellWidth();
-    char buf[15];
-    char* s = buf;
-    buf[0] = 0;
-    buf[1] = 0;
-    buf[2] = 0;
-    buf[3] = 0;
-    buf[4] = 0;
-    buf[5] = 0;
-    buf[6] = 0;
-    buf[7] = 0;
-    buf[8] = 0;
-    buf[9] = 0;
-    buf[10] = 0;
-    buf[11] = 0;
-    buf[12] = 0;
-    buf[13] = 0;
-    buf[14] = 0;
+// Adds the width of a counted value's noun (MsgCounterKind; singular when count is 1, at most
+// 15 characters) to the current line of the message being measured.
+extern "C" void MsgMeasure_AddCounterNoun(MsgMeasure* measure, u8 kind, s32 count) {
+    const MsgRodata* words = &gMsgRodata;
+    f32 ratio = measure->fontW / (f32)measure->font->getCellWidth();
+    char noun[15];
+    char* c = noun;
+    noun[0] = 0;
+    noun[1] = 0;
+    noun[2] = 0;
+    noun[3] = 0;
+    noun[4] = 0;
+    noun[5] = 0;
+    noun[6] = 0;
+    noun[7] = 0;
+    noun[8] = 0;
+    noun[9] = 0;
+    noun[10] = 0;
+    noun[11] = 0;
+    noun[12] = 0;
+    noun[13] = 0;
+    noun[14] = 0;
     switch (kind) {
-    case 1:
+    case MSG_COUNT_FORCE_GEMS:
         if (count == 1) {
-            strcat(s, r->forceGem);
+            strcat(c, words->forceGem);
         } else {
-            strcat(s, r->forceGems);
+            strcat(c, words->forceGems);
         }
         break;
-    case 2:
+    case MSG_COUNT_CUCCOS:
         if (count == 1) {
-            strcat(s, msgWord_cocco);
+            strcat(c, msgWord_cocco);
         } else {
-            strcat(s, msgWord_coccos);
+            strcat(c, msgWord_coccos);
         }
         break;
-    case 3:
+    case MSG_COUNT_BADDIES:
         if (count == 1) {
-            strcat(s, msgWord_baddy);
+            strcat(c, msgWord_baddy);
         } else {
-            strcat(s, r->baddies);
+            strcat(c, words->baddies);
         }
         break;
-    case 4:
+    case MSG_COUNT_TIMES:
         if (count == 1) {
-            strcat(s, msgWord_time);
+            strcat(c, msgWord_time);
         } else {
-            strcat(s, msgWord_times);
+            strcat(c, msgWord_times);
         }
         break;
-    case 5:
+    case MSG_COUNT_SYSTEMS:
         if (count == 1) {
-            strcat(s, msgWord_system);
+            strcat(c, msgWord_system);
         } else {
-            strcat(s, r->systems);
+            strcat(c, words->systems);
         }
         break;
-    case 6:
+    case MSG_COUNT_THIEVES:
         if (count == 1) {
-            strcat(s, msgWord_thief);
+            strcat(c, msgWord_thief);
         } else {
-            strcat(s, r->thieves);
+            strcat(c, words->thieves);
         }
         break;
-    case 7:
+    case MSG_COUNT_MOLES:
         if (count == 1) {
-            strcat(s, msgWord_mole);
+            strcat(c, msgWord_mole);
         } else {
-            strcat(s, msgWord_moles);
+            strcat(c, msgWord_moles);
         }
         break;
-    case 8:
+    case MSG_COUNT_RETURNS:
         if (count == 1) {
-            strcat(s, msgWord_return);
+            strcat(c, msgWord_return);
         } else {
-            strcat(s, r->returns);
+            strcat(c, words->returns);
         }
         break;
-    case 9:
+    case MSG_COUNT_FORCE_FAIRIES:
         if (count == 1) {
-            strcat(s, r->forceFairy);
+            strcat(c, words->forceFairy);
         } else {
-            strcat(s, r->forceFairies);
+            strcat(c, words->forceFairies);
         }
         break;
     }
     int i = 0;
-    while (*s != 0) {
-        JUTFont::TWidth w;
-        m->font->getWidthEntry(*s, &w);
-        s++;
-        m->lineW[m->line] += ratio * (m->scale * (f32)(s32)w.w1);
-        m->lineX[m->line] += 3.0f;
-        m->lineChars[m->line]++;
+    while (*c != 0) {
+        JUTFont::TWidth width;
+        measure->font->getWidthEntry(*c, &width);
+        c++;
+        measure->lineW[measure->line] += ratio * (measure->scale * (f32)(s32)width.w1);
+        measure->lineX[measure->line] += 3.0f;
+        measure->lineChars[measure->line]++;
         if (++i >= 15) break;
     }
 }
