@@ -355,10 +355,10 @@ extern "C" void fn_800F8BAC(void* this_) {
         u8 m24a;
     };
     struct H {
-        static inline JGeometry::TVec3<f32> calcPos(WrtcOwner* owner, u8 idx) {
+        static inline JGeometry::TVec3<f32> calcPos(WrtcOwner* owner, s8 idx) {
             s16 ang;
             f32 k;
-            if (idx == 0) {
+            if ((u8)idx == 0) {
                 k = 20.0f + (f32)(((owner->m2ac >> 1) + 1) * 20);
                 ang = owner->m2b2;
             } else {
@@ -366,8 +366,10 @@ extern "C" void fn_800F8BAC(void* this_) {
                 ang = owner->m2b4;
             }
             JGeometry::TVec3<f32> res;
-            res.x = k * WRTC_sinShort(ang) + owner->x;
-            res.y = k * WRTC_cosShort(ang) + owner->y;
+            f32 s = WRTC_sinShort(ang);
+            f32 c = WRTC_cosShort(ang);
+            res.x = k * s + owner->x;
+            res.y = k * c + owner->y;
             res.z = 10.0f + owner->z;
             return res;
         }
@@ -392,7 +394,8 @@ extern "C" void fn_800F8BAC(void* this_) {
     if (owner->m284[(u8)self->mIdx] != 0) {
         JGeometry::TVec3<f32> targetPos;
         targetPos.set(H::calcPos(owner, self->mIdx));
-        f32 scl = 0.36f - 0.032f * (f32)((owner->m2ac >> 1) + 1);
+        s32 lv = (owner->m2ac >> 1) + 1;
+        f32 scl = 0.36f - 0.032f * (f32)lv;
         self->m249 = true;
         self->mVel.set(self->mPos);
         H::lerpVec((f32*)&self->mPos, (const f32*)&targetPos, scl);
@@ -543,8 +546,8 @@ static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
     index >>= 5;
     f32 sn=JMath::sincosTable_.mTable[index].first;
     f32 cs=JMath::sincosTable_.mTable[index].second;
-    f32 x=sn*radius+*(f32*)(p+0xc);
-    f32 y=cs*radius+*(f32*)(p+0x10);
+    f32 x=radius*sn+*(f32*)(p+0xc);
+    f32 y=radius*cs+*(f32*)(p+0x10);
     f32 z=lbl_8053BFFC+*(f32*)(p+0x14);
     p[0x2ac]++;
     JGeometry::TVec3f result(x,y,z);
@@ -561,9 +564,9 @@ extern "C" void fn_800F953C(void* this_) {
     u8* p=*(u8**)(self+0x240);
     int state=*(s32*)(p+0x230);
     if(state==3){
+        k=lbl_8053BFC0;
         const JGeometry::TVec3f& v=WRTC_circlePosition(p);
         out=v;
-        k=lbl_8053BFC0;
         *(u8*)(self+0x249)=1;
     }else if(state==4){
         s32 n=p[0x2ac];
@@ -573,14 +576,14 @@ extern "C" void fn_800F953C(void* this_) {
         k=(0.001f*(f32)lbl_8049C3B8[8]+0.36f)-(0.001f*(f32)lbl_8049C3B8[9]+0.032f)*(f32)half;
         *(u8*)(self+0x249)=1;
     }else if(state==1){
+        k=lbl_8053C028;
         const JGeometry::TVec3f& v=WRTC_circlePosition(p);
         out=v;
-        k=lbl_8053C028;
         *(u8*)(self+0x249)=1;
     }else{
+        k=lbl_8053C00C;
         const JGeometry::TVec3f& v=WRTC_circlePosition(p);
         out=v;
-        k=lbl_8053C00C;
         *(u8*)(self+0x249)=0;
     }
     WRTC_moveTowards(self,*(const JGeometry::TVec3f*)&out,k);
