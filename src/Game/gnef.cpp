@@ -233,9 +233,11 @@ static const u16 sTravelEffects[4 * 3] = {
     0x3c9, 0x3ca, 0x3cb,
     0x3c6, 0x3c7, 0x3c8,
 };
-static const char* sFanTsumeTextures[4] = {
-    "jen_blue_tsume.bti", "jen_green_tsume.bti", "jen_red_tsume.bti", "jen_purple_tsume.bti"
-};
+static const char sFanBlueTsume[] = "jen_blue_tsume.bti";
+static const char sFanGreenTsume[] = "jen_green_tsume.bti";
+static const char sFanRedTsume[] = "jen_red_tsume.bti";
+static const char sFanPurpleTsume[] = "jen_purple_tsume.bti";
+static const char* sFanTsumeTextures[4] = { sFanBlueTsume, sFanGreenTsume, sFanRedTsume, sFanPurpleTsume };
 static const u16 sWindEffects[4 * 4] = {
     0x2, 0x3, 0x4, 0x5,
     0x6, 0x7, 0x8, 0x9,
