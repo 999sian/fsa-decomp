@@ -297,10 +297,7 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
             u8* obj = *(u8**)((u8*)GetActorPool() + off + 8);
             if (obj != 0 && (*(s32*)(obj + 0x1a0) == 0x53575434 || *(s32*)(obj + 0x1a0) == 0x4c4f5357) &&
                 *(s32*)((u8*)p + 0x170) == *(s32*)(obj + 0x170)) {
-                u32 v = *(u32*)(obj + 0x90);
-                if ((v & 0x1f) == 1 || (v & 0x1f) == 2) {
-                    checkLinkedSwitch(p, v);
-                }
+                checkLinkedObj(p, obj);
             }
         }
         if (*(u16*)((u8*)p + 0x258) == 0x43 || *(u16*)((u8*)p + 0x258) == 0x68 ||
