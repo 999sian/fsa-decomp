@@ -4,7 +4,6 @@
 class Tu2A6A4CActor : public Actor {
 public:
     virtual void v19(s32);
-    void selectPlayer(u8 id, u32 b) { v10(id, b); }
     s32 field_230;
     s32 field_234;
     s32 field_238;
