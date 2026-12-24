@@ -84,11 +84,6 @@ extern "C" void fn_802D9FF4(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
 extern "C" u8 fn_8022B7C4(s32);
 extern "C" void fn_80458F9C(void*,s32);
-static inline void shltAimVel(u8* p, f32 rad) {
- s16 angle=(s32)(rad*lbl_8053DC54);
- (*(f32*)(p+0x370))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].first;
- (*(f32*)(p+0x374))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].second;
-}
 extern "C" void fn_80179388(Actor* this_) {
  u8* p=(u8*)this_;
  s32 player=0;
