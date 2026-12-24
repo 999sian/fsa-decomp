@@ -882,6 +882,50 @@ extern "C" s32 lbl_8053BC74;
 extern "C" void fn_800C9D1C(void) {
 }
 
+struct J3DTexCoord {
+    J3DTexCoord();
+    u16 mData[3];
+};
+struct J3DTevOrder {
+    J3DTevOrder();
+    u8 mData[4];
+};
+struct J3DGXColorS10 {
+    J3DGXColorS10();
+    s16 r, g, b, a;
+};
+struct J3DGXColor {
+    J3DGXColor();
+    u8 r, g, b, a;
+};
+
+class J3DTexGenBlockPatched : public J3DTexGenBlock {
+public:
+    J3DTexGenBlockPatched() { initialize(); }
+    virtual void v2();
+    void initialize();
+
+    u32 mTexGenNum;           // _04
+    J3DTexCoord mTexCoord[8]; // _08
+    void* mTexMtx[8];         // _38
+    u32 mTexMtxOffset;        // _58
+};
+
+class J3DTevBlockPatched : public J3DTevBlock {
+public:
+    J3DTevBlockPatched() { initialize(); }
+    virtual void v2();
+    void initialize();
+
+    u8 _04[0x18 - 0x04];
+    J3DTevOrder mTevOrder[8];       // _18
+    J3DTevStage mTevStage[8];       // _38
+    J3DIndTevStage mIndTevStage[8]; // _78
+    J3DGXColorS10 mTevColor[4];     // _98
+    J3DGXColor mTevKColor[4];       // _B8
+    u8 _C8[0xD8 - 0xC8];
+};
+
 struct PatchedTexGenBlockMem {
     void* vt;
     u8 body[0x58];
