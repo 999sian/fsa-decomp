@@ -209,11 +209,11 @@ static inline void ipotDropRupees(char* p, const RupyDrop* drop) {
             if (idx >= 0) {
                 char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
                 if (rupy != 0) {
-                    f32 z;
-                    f32 random;
-                    f32 two;
-                    f32 scale;
                     f32 one;
+                    f32 scale;
+                    f32 two;
+                    f32 random;
+                    f32 z;
                     union { f32 f; u32 bits; } rx, ry, rz;
                     JGeometry::TVec3<f32> vel;
                     one = 1.0f;
