@@ -1730,6 +1730,45 @@ static inline void HudUpdateActive(HudPlayers* hud, u8 mask) {
     }
 }
 
+// Resets one player's timers and window.
+static inline void HudResetPlayer(HudPlayers* hud, s32 i) {
+    hud->unk158[i] = 0x180;
+    hud->timer168[i] = 0;
+    hud->timer178[i] = 0;
+    hud->timer188[i] = 0;
+    hud->alpha138[i] = hud->alpha128[i] = hud->alpha118[i] = hud->alpha108[i] = hud->slide[i] = lbl_80543A40;
+    hud->lastSpot[i] = i;
+    hud->spot[i] = 0xff;
+    hud->blocked[i] = 0;
+    hud->spotTimer[i] = 0;
+    hud->count1A8[i] = 0;
+    hud->count1B8[i] = 0;
+    hud->count1C8[i] = 0;
+    hud->timer1E8[i] = 0;
+    hud->timer1F8[i] = 0;
+    hud->timer200[i] = 0;
+    hud->count1D8[i] = 0;
+    hud->timer208[i] = 0;
+}
+
+// Resets every player's part of the HUD.
+static inline void HudResetPlayers(HudPlayers* hud) {
+    for (s32 i = 0; i < 4; i++) {
+        HudUpdateActive(hud, 1 << i);
+        HudLoadPlayerCounts(i);
+        HudResetPlayer(hud, i);
+    }
+}
+
+// Gives the four players' windows their picture.
+static inline void HudLoadPlayerPictures(u8* this_) {
+    for (s32 j = 0; j < 4; j++) {
+        u32 image = GetSharedArchiveResource(0x54494D47, lbl_804B145C[0]);
+        ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[j]))->changeTexture(image, 0);
+        ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt01Tags[j]))->changeTexture(image, 0);
+    }
+}
+
 #pragma opt_propagation on
 extern "C" void fn_804263A8(u8* this_) {
     HudPlayers* hud = (HudPlayers*)this_;
