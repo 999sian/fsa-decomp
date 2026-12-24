@@ -206,6 +206,18 @@ static inline void deleteFinishedSlots(u8* p) {
         }
     }
 }
+// Deletes the emitters of the 8 slots at +0xc
+static inline void deleteAllSlots(u8* p) {
+    int i;
+    u8* q;
+    for (i = 0, q = p; i < 8; i++, q += 4) {
+        if (*(void**)(q + 0xc) != 0) {
+            void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(q + 0xc));
+            *(void**)(q + 0xc) = NULL;
+        }
+    }
+}
 #pragma opt_strength_reduction off
 extern "C" u32 fn_80438E94(u8* p) {
     s32 id;
