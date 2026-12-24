@@ -208,9 +208,9 @@ static inline void SmriWakePartner(SmriActor* p) {
     }
 }
 static inline void SmriWakePartnerFrom(SmriActor* p, s32 index) {
-    for(;;){
-        s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
-        index=found;
+    s32 found;
+    for(;;index=found){
+        found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
         if(found<0) break;
         SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
         if(actor->state!=8) continue;
