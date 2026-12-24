@@ -466,7 +466,7 @@ struct Gnl2Actor {
     s32 unk_2C4;                         // 0x2C4
     void* mPointEmitter[4];              // 0x2C8
     void* mLinkEmitter[4];               // 0x2D8
-    void* unk_2E8;                       // 0x2E8
+    void* unk_2E8;                       // 0x2E8 layout 5's extra emitters (effects 0xc6, 0xc7)
     void* unk_2EC;                       // 0x2EC
     u8 pad_2F0[4];
     u8 mAlpha;                           // 0x2F4
