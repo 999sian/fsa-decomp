@@ -175,6 +175,9 @@ static inline void* getRes(u32 type, const char* name) {
     return T85_RES->get(type, name);
 }
 
+// Builds the menu: loads the GBA menu graphics once, creates the TV and GBA
+// menus, starts the menu BGM (0x100001a) with its layer enabled, and loads
+// the menu wave archives if they aren't loaded yet.
 Menu_803A8884::Menu_803A8884() {
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
     result = 4;
