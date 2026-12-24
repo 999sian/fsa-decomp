@@ -269,6 +269,19 @@ static inline void Rck2_SelectPlayers(Rck2State* p) {
     }
 }
 
+static inline void Rck2_CheckMoved(Rck2State* p, s32 i) {
+    JGeometry::TVec3<f32> current(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
+    JGeometry::TVec3<f32> previous(p->playerStates[i].position);
+    if(p->playerStates[i].field_00==0) {
+        f32 dx=current.x-previous.x;
+        f32 dy=current.y-previous.y;
+        f32 xx=dx*dx;
+        f32 yy=dy*dy;
+        if(JGeometry::TUtil<f32>::sqrt(xx+yy)>2.0f)
+            fn_8023DFF4(i, &(previous-current));
+    }
+}
+
 static inline void Rck2_SpawnStored(Rck2State* p) {
     for(s32 i=0;i<p->storedCount;i++) {
         Actor_CreateByID(GetActorPool(),p->stored[i].id,p->field_04,(f32*)&p->stored[i].position,
@@ -430,7 +443,9 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
             }
         }
         break;
-    case 2: p->v07();break;
+    case 2:
+        p->v07();
+        break;
     }
     if((p->state==1 && p->field_0C.z>0.0f) || p->state==2) {
         p->timer--;
