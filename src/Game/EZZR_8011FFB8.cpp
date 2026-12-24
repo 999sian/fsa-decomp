@@ -36,29 +36,6 @@ static inline f32 EZZR_Dist2D(const Vec& from, const JGeometry::TVec3f& to) {
     return JGeometry::TUtilf::sqrt(sq);
 }
 
-static inline f32 EZZR_Dist2Db(const Vec& from, const JGeometry::TVec3f& to) {
-    f32 dx = from.x - to.x;
-    f32 dy = from.y - to.y;
-    return JGeometry::TUtilf::sqrt(dx * dx + dy * dy);
-}
-
-static inline f32 EZZR_Sqrt2(f32 x) {
-    if (x > 0.0f) {
-        f32 y = __frsqrte(x);
-        y = 0.5f * y * (3.0f - (x * (y * y)));
-        x = x * y;
-    }
-    return x;
-}
-
-static inline f32 EZZR_Dist2Dc(const Vec& from, const JGeometry::TVec3f& to) {
-    f32 dx = from.x - to.x;
-    f32 dy = from.y - to.y;
-    f32 dx2 = dx * dx;
-    f32 dy2 = dy * dy;
-    return EZZR_Sqrt2(dx2 + dy2);
-}
-
 class EZZR : public Actor {
 public:
     virtual void v19();
