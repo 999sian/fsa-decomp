@@ -121,61 +121,68 @@ extern "C" Actor* fn_801688AC(Actor* p, s16 n) {
 extern "C" u16 getMapTileId(Vec* p, s32 room);
 extern "C" void* fn_802D6A9C(void);
 #pragma opt_propagation off
+// Writes the box {left, top, right, bottom} around `pos`: walks outward on the 8-unit tile grid
+// until a wall tile (odd id 8..15) or the 512-unit map edge, at most 64 tiles each way.
+// Room 0 uses the stage's whole TV area instead.
 extern "C" void Bome_GetWallBounds(void* this_, void* pos, s32 room, void* out) {
-    u32 ux;
-    u32 uy;
-    u16 ret;
-    f32* o = (f32*)out;
+    u32 tileX;
+    u32 tileY;
+    u16 tile;
+    f32* bounds = (f32*)out;
     if (room == 0) {
-        u8* mgr = (u8*)fn_802D6A9C();
+        u8* stage = (u8*)fn_802D6A9C();
         f32* box;
-        if (room < 8) box = (f32*)(mgr + 0xcc);
-        else box = (f32*)(mgr + 0xdc);
-        o[0] = box[0]; o[1] = box[1]; o[2] = box[2]; o[3] = box[3];
+        if (room < 8) box = (f32*)(stage + 0xcc);
+        else box = (f32*)(stage + 0xdc);
+        bounds[0] = box[0]; bounds[1] = box[1]; bounds[2] = box[2]; bounds[3] = box[3];
     } else {
         JGeometry::TVec3<f32> p(*(Vec*)pos);
-        ux = (u32)p.x & ~7;
-        uy = (u32)p.y & ~7;
-        p.set((f32)ux, (f32)uy, 0.0f);
+        tileX = (u32)p.x & ~7;
+        tileY = (u32)p.y & ~7;
+        p.set((f32)tileX, (f32)tileY, 0.0f);
         {
+            // right
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.x >= 512.0f) { p.x = 512.0f; break; }
-                ret = getMapTileId(&p, room);
-                if (ret >= 8 && ret < 0x10 && (ret & 1)) break;
+                tile = getMapTileId(&p, room);
+                if (tile >= 8 && tile < 0x10 && (tile & 1)) break;
                 p.x += 8.0f;
             }
         }
-        o[2] = p.x;
-        p.x = (f32)ux;
+        bounds[2] = p.x;
+        p.x = (f32)tileX;
         {
+            // left
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.x < 8.0f) { p.x = 0.0f; break; }
-                ret = getMapTileId(&p, room);
-                if (ret >= 8 && ret < 0x10 && (ret & 1)) { p.x += 8.0f; break; }
+                tile = getMapTileId(&p, room);
+                if (tile >= 8 && tile < 0x10 && (tile & 1)) { p.x += 8.0f; break; }
                 p.x -= 8.0f;
             }
         }
-        o[0] = p.x;
-        p.set((f32)ux, (f32)uy, 0.0f);
+        bounds[0] = p.x;
+        p.set((f32)tileX, (f32)tileY, 0.0f);
         {
+            // bottom
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.y >= 512.0f) { p.y = 512.0f; break; }
-                ret = getMapTileId(&p, room);
-                if (ret >= 8 && ret < 0x10 && (ret & 1)) break;
+                tile = getMapTileId(&p, room);
+                if (tile >= 8 && tile < 0x10 && (tile & 1)) break;
                 p.y += 8.0f;
             }
         }
-        o[3] = p.y;
-        p.y = (f32)uy;
+        bounds[3] = p.y;
+        p.y = (f32)tileY;
         {
+            // top
             for (s32 i = 0; i < 0x40; i++) {
                 if (p.y < 8.0f) { p.y = 0.0f; break; }
-                ret = getMapTileId(&p, room);
-                if (ret >= 8 && ret < 0x10 && (ret & 1)) { p.y += 8.0f; break; }
+                tile = getMapTileId(&p, room);
+                if (tile >= 8 && tile < 0x10 && (tile & 1)) { p.y += 8.0f; break; }
                 p.y -= 8.0f;
             }
         }
-        o[1] = p.y;
+        bounds[1] = p.y;
     }
 }
 #pragma opt_propagation reset
