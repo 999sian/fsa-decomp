@@ -1290,6 +1290,7 @@ extern "C" void fn_804111C4(u8* self) {
 }
 
 extern "C" void fn_80406F68(u8* self, f32 a, f32 b);
+#pragma opt_propagation off
 extern "C" void fn_80411230(u8* self) {
 	fn_8013B490(lbl_8053AB10);
 	s32 slot = *(s32*)(self + 0x340);
@@ -1374,7 +1375,7 @@ extern "C" void fn_80411230(u8* self) {
 		fn_8042EB98(lbl_8053AEC4);
 	}
 }
-
+#pragma opt_propagation on
 extern "C" {
 
 
@@ -1645,27 +1646,37 @@ extern "C" void fn_804096E8(u8* self) {
     } else {
         if (*(s32*)(self+0x340)<7) {
             if (*(s16*)(self+0x41e)>=0) {
-                fn_80402B10(*(void**)(self+0xc8),20,(f32)tbl->posX[*(s32*)(self+0x340)],lbl_80543898,0);
-                fn_80402940(*(void**)(self+0xc8),20,(f32)tbl->posY[*(s32*)(self+0x340)],lbl_80543898,0);
-                scaleDone=fn_8040271C(*(void**)(self+0xc8),20,tbl->sizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
-                f32 factor=tbl->sizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18))-lbl_805438BC;
+                s16* px=tbl->posX;
+                fn_80402B10(*(void**)(self+0xc8),20,(f32)px[*(s32*)(self+0x340)],lbl_80543898,0);
+                s16* py=tbl->posY;
+                fn_80402940(*(void**)(self+0xc8),20,(f32)py[*(s32*)(self+0x340)],lbl_80543898,0);
+                f32* sz=tbl->sizes;
+                scaleDone=fn_8040271C(*(void**)(self+0xc8),20,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
+                sz=tbl->sizes;
+                f32 factor=sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18))-lbl_805438BC;
                 {
                     u8* anchor=*(u8**)(self+0xc8);
                     u8* pane=*(u8**)(self+0xcc);
                     f32 dx=factor*(*(f32*)(pane+0x10)-*(f32*)(anchor+0x10));
                     f32 dy=factor*(*(f32*)(pane+0x14)-*(f32*)(anchor+0x14));
-                    fn_80402B10(pane,20,dx+(f32)tbl->posX[*(s32*)(self+0x340)],lbl_80543898,0);
-                    fn_80402940(*(void**)(self+0xcc),20,dy+(f32)tbl->posY[*(s32*)(self+0x340)],lbl_80543898,0);
-                    fn_8040271C(*(void**)(self+0xcc),20,tbl->sizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
+                    px=tbl->posX;
+                    fn_80402B10(pane,20,dx+(f32)px[*(s32*)(self+0x340)],lbl_80543898,0);
+                    py=tbl->posY;
+                    fn_80402940(*(void**)(self+0xcc),20,dy+(f32)py[*(s32*)(self+0x340)],lbl_80543898,0);
+                    sz=tbl->sizes;
+                    fn_8040271C(*(void**)(self+0xcc),20,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
                 }
                 {
                     u8* anchor=*(u8**)(self+0xc8);
                     u8* pane=*(u8**)(self+0xd0);
                     f32 dx=factor*(*(f32*)(pane+0x10)-*(f32*)(anchor+0x10));
                     f32 dy=factor*(*(f32*)(pane+0x14)-*(f32*)(anchor+0x14));
-                    fn_80402B10(pane,20,dx+(f32)tbl->posX[*(s32*)(self+0x340)],lbl_80543898,0);
-                    fn_80402940(*(void**)(self+0xd0),20,dy+(f32)tbl->posY[*(s32*)(self+0x340)],lbl_80543898,0);
-                    fn_8040271C(*(void**)(self+0xd0),20,tbl->sizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
+                    px=tbl->posX;
+                    fn_80402B10(pane,20,dx+(f32)px[*(s32*)(self+0x340)],lbl_80543898,0);
+                    py=tbl->posY;
+                    fn_80402940(*(void**)(self+0xd0),20,dy+(f32)py[*(s32*)(self+0x340)],lbl_80543898,0);
+                    sz=tbl->sizes;
+                    fn_8040271C(*(void**)(self+0xd0),20,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
                 }
                 u8* cursor=self;
                 f32* sizes=tbl->sizes;
@@ -1688,9 +1699,10 @@ extern "C" void fn_804096E8(u8* self) {
             }
         } else if (*(s16*)(self+0x41e)>15) delayDone=1;
     }
+    s16 time;
     s32 last=*(s32*)(self+0x370);
     if(last>=8) last=7;
-    s16 time=*(s16*)(self+0x41e);
+    time=*(s16*)(self+0x41e);
     if(time>=0 && time<=last*2+16) {
         u8* row=self;
         s32 threshold=0;
@@ -1721,7 +1733,8 @@ extern "C" void fn_804096E8(u8* self) {
             *(s32*)(self+0x340)=*(s32*)(self+0x364);
             *(s32*)(self+0x348)=0;
             s32 state=*(s32*)(self+0x340);
-            if(state<8) FormatMessageAndMeasure(self+0x438,((u32*)tbl)[state],0,0,0);
+            u32* texts;
+            if(state<8) { texts=(u32*)&tbl->pad[0]; FormatMessageAndMeasure(self+0x438,texts[state],0,0,0); }
             else if(state==8) strcpy((char*)(self+0x438),lbl_80543920);
             else if(state==9) strcpy((char*)(self+0x438),lbl_80543928);
             else if(state==10) strcpy((char*)(self+0x438),lbl_80543930);
@@ -1732,7 +1745,7 @@ extern "C" void fn_804096E8(u8* self) {
             strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x000054746c763132ULL)),(char*)(self+0x438));
             {
             s32 state=*(s32*)(self+0x340);
-            if(state<8) FormatMessageAndMeasure(self+0x438,((u32*)tbl)[state],0,0,0);
+            if(state<8) { texts=(u32*)&tbl->pad[0]; FormatMessageAndMeasure(self+0x438,texts[state],0,0,0); }
             else if(state==8) strcpy((char*)(self+0x438),lbl_80543920);
             else if(state==9) strcpy((char*)(self+0x438),lbl_80543928);
             else if(state==10) strcpy((char*)(self+0x438),lbl_80543930);
@@ -1992,7 +2005,7 @@ extern "C" int snprintf(char*,unsigned long,const char*,...);
 #pragma opt_strength_reduction on
 #pragma opt_lifetimes on
 #pragma dont_inline reset
-#pragma opt_propagation on
+#pragma opt_propagation off
 extern "C" void fn_803832BC(void*, u32, s32, s32, s32);
 extern "C" void fn_8040BC1C(u8* self) {
  u8 scaleDone;
