@@ -125,7 +125,7 @@ extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32
 extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 b, s32 target);
 // Draws a BALL on the TV: its shadow (kage_sob.bin) below it, then the ball itself in
 // its roll frame, small or big, and also shows it on the players' Game Boy Advances.
-extern "C" void fn_80333B64(void* this_) {
+extern "C" void Ball_Draw(void* this_) {
     Ball* ball = (Ball*)this_;
     DrawRec rec;
     rec.mSubLayer = -1;
