@@ -2539,21 +2539,24 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
  * (local[4+i] name) per row and scatters each one on a ring. */
 
 #pragma opt_strength_reduction off
+// When a defeated actor rolls under its drop chance, pick one of eight prizes from its drop-table
+// row and spawn it at the actor's ground position: hearts (HART) or rupees (RUPY, param = kind),
+// up to two kinds, several of a kind scattered around a circle.
 extern "C" void Actor_SpawnPrizeDrops(const Actor* a) {
-    JGeometry::TVec3f p1;
-    JGeometry::TVec3f p2;
+    JGeometry::TVec3f spawnPos;
+    JGeometry::TVec3f scatterPos;
     u32 name[2];
     u32 param[2];
     u32 count[2];
     u32 n;
-    u32* pp;
-    u32* np;
-    u32* cp;
+    u32* paramIt;
+    u32* nameIt;
+    u32* countIt;
     int i;
     u32 j;
     s32 id;
 
-    if (!(ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f) < gPrizeDropChance[a->field_18C])) return;
+    if (!(ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f) < gPrizeDropChance[a->mDropTable])) return;
     name[0] = lbl_8053F728;
     name[1] = lbl_8053F72C;
     param[0] = lbl_80543F40;
@@ -2561,99 +2564,99 @@ extern "C" void Actor_SpawnPrizeDrops(const Actor* a) {
     count[0] = lbl_80543F48;
     count[1] = lbl_80543F4C;
 
-    switch (((u32(*)[8])gPrizeDropTable)[a->field_18C][(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f))]) {
+    switch (((u32(*)[8])gPrizeDropTable)[a->mDropTable][(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f))]) {
     case 1:
-        name[0] = 0x48415254;
+        name[0] = 'HART';
         count[0] = 1;
         break;
     case 2:
-        name[0] = 0x48415254;
+        name[0] = 'HART';
         count[0] = 2;
         break;
     case 3:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 1;
         break;
     case 4:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 1;
         param[0] = 1;
         break;
     case 5:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 1;
         param[0] = 2;
         break;
     case 6:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 1;
         param[0] = 3;
         break;
     case 7:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 1;
         param[0] = 4;
         break;
     case 8:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 1;
         param[0] = 5;
         break;
     case 9:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 5;
         break;
     case 10:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 10;
         break;
     case 11:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 5;
         param[0] = 1;
         break;
     case 12:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 10;
         param[0] = 1;
         break;
     case 13:
-        name[0] = 0x52555059;
+        name[0] = 'RUPY';
         count[0] = 20;
-        name[1] = 0x52555059;
+        name[1] = 'RUPY';
         count[1] = 20;
         param[1] = 1;
         break;
     }
-    pp = param;
-    np = name;
-    cp = count;
-    for (i = 0; i < 2 && *np != 0x4e554c4c; pp++, np++, cp++, i++) {
-        n = *cp;
-        *pp |= 0x261e00;
+    paramIt = param;
+    nameIt = name;
+    countIt = count;
+    for (i = 0; i < 2 && *nameIt != 'NULL'; paramIt++, nameIt++, countIt++, i++) {
+        n = *countIt;
+        *paramIt |= 0x261e00;
         f32 spread = 360.0f * (f32)i;
         for (j = 0; j < n; j++) {
-            p1.set(a->field_0C.x, a->field_0C.y - a->field_0C.z, 0.0f);
-            id = Actor_CreateByID(GetActorPool(), *np, a->field_04, (f32*)&p1, *pp, -1, -1);
-            if (id >= 0 && *cp > 1) {
-                void* child = ActorPool_GetByHandle(GetActorPool(), id);
-                if (child != 0) {
-                    JGeometry::setTVec3f(&p1.x, &p2.x);
-                    f32 step = spread / (f32)*cp;
-                    f32 astep = step;
-                    if (astep < 0.0f) {
-                        astep = -astep;
+            spawnPos.set(a->mPos.x, a->mPos.y - a->mPos.z, 0.0f);
+            id = Actor_CreateByID(GetActorPool(), *nameIt, a->mRoom, (f32*)&spawnPos, *paramIt, -1, -1);
+            if (id >= 0 && *countIt > 1) {
+                void* prize = ActorPool_GetByHandle(GetActorPool(), id);
+                if (prize != 0) {
+                    JGeometry::setTVec3f(&spawnPos.x, &scatterPos.x);
+                    f32 angle = spread / (f32)*countIt;
+                    f32 absAngle = angle;
+                    if (absAngle < 0.0f) {
+                        absAngle = -absAngle;
                     }
-                    p2.x += lbl_8053F7B0 *
-                            sincosTable___5JMath[((s32)(lbl_8053F7E0 * astep) & 0x7ff)].cos;
-                    f32 s;
-                    if (step < 0.0f) {
-                        s = -sincosTable___5JMath[((s32)(lbl_8053F7E4 * step) & 0x7ff)].sin;
+                    scatterPos.x += lbl_8053F7B0 *
+                            sincosTable___5JMath[((s32)(lbl_8053F7E0 * absAngle) & 0x7ff)].cos;
+                    f32 sinAngle;
+                    if (angle < 0.0f) {
+                        sinAngle = -sincosTable___5JMath[((s32)(lbl_8053F7E4 * angle) & 0x7ff)].sin;
                     } else {
-                        s = sincosTable___5JMath[((s32)(lbl_8053F7E0 * step) & 0x7ff)].sin;
+                        sinAngle = sincosTable___5JMath[((s32)(lbl_8053F7E0 * angle) & 0x7ff)].sin;
                     }
-                    p2.y += lbl_8053F7B0 * s;
-                    JGeometry::setTVec3f(&p2.x, (f32*)((u8*)child + 0xc));
+                    scatterPos.y += lbl_8053F7B0 * sinAngle;
+                    JGeometry::setTVec3f(&scatterPos.x, (f32*)((u8*)prize + 0xc));
                 }
             }
         }
