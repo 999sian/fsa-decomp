@@ -331,10 +331,6 @@ static inline void SetTimerDigit8041(u8* self, u32 tex, s32 idx, u32 pos) {
     GetPicture(self, hudTimerTagsB8041[idx][pos])->changeTexture((ResTIMG*)tex, 0);
 }
 
-static inline const HudTimerRow8041* TimerRowA8041(s32 idx) {
-    return (const HudTimerRow8041*)hudTimerTagsA8041 + idx;
-}
-
 typedef void (*Slot68Fn)(u8* self, u32 a, u32 b);
 
 // Virtual slot 68 of object returned by SubObj::w13: calls (u32, 0).
