@@ -1854,7 +1854,6 @@ extern "C" f32 lbl_80541578;
 extern "C" GXColor lbl_80543F54;
 extern "C" GXColor lbl_80543F58;
 extern "C" GXColor lbl_80543F5C;
-#pragma opt_lifetimes off
 extern "C" void fn_802FA3FC(void* mgr) {
     f32 k, tileSize, offset;
     u8* cur;
