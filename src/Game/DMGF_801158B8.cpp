@@ -249,10 +249,13 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
 
 extern u8 lbl_80529DEC[];
 
-static inline void setNextStage(u8 mode, s32 stage, s32 area) {
-    *(s32*)(lbl_80529DEC + 0x118) = stage;
-    lbl_80529DEC[0x237] = mode;
-    *(s32*)(lbl_80529DEC + 0x11c) = area;
+#include "Game/ResultScreens.h"
+#define SELECTED_STAGE ((StageSelection*)lbl_80529DEC)
+
+static inline void setStartMode(u8 mode) { SELECTED_STAGE->mStartMode = mode; }
+static inline void selectStage(s32 stage, s32 area) {
+    SELECTED_STAGE->mStage = stage;
+    SELECTED_STAGE->mArea = area;
 }
 
 extern "C" void fn_80115F9C(u8* this_, s32 state) {
