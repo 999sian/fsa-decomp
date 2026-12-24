@@ -213,6 +213,10 @@ static void PADProbeCallback(s32 chan, u32 error, OSContext* context)
 /**
  * @note Address: 0x800F394C
  * @note Size: 0x32C
+ *
+ * SI callback for the type/status query sent while resetting a pad channel: records the
+ * device type, then requests the controller's origin (or probes a wireless receiver),
+ * moving on to the next channel to reset on any error or unsupported device.
  */
 static void PADTypeAndStatusCallback(s32 chan, u32 type)
 {
