@@ -245,18 +245,27 @@ static inline f32* oiwaRoomArea(u8* mgr, const s32& room) {
 
 #pragma inline_max_size(4000)
 #pragma inline_max_total_size(20000)
+// A bouncing boulder (variants 0 and 4): hops left or right, pushed away from other boulders;
+// variant 4 drops into a hole tile it lands on and plugs it, shaking until it sinks and crushing
+// the players' balls that touch it. It vanishes once it falls below its room's screen area.
 static inline void oiwaUpdate(char* this_) {
-    JGeometry::TVec3<f32> p;
-    JGeometry::TVec3<f32> pt;
-    JGeometry::TVec3<f32> d;
-    s32 id;
+    JGeometry::TVec3<f32> tilePos;
+    JGeometry::TVec3<f32> ballPos;
+    JGeometry::TVec3<f32> delta;
+    s32 otherId;
     s32 i;
     const f32* off;
     s32 mapRoom;
-    s32 bid;
+    s32 plugId;
     s32 room;
-    JGeometry::TVec3<f32>* pptr;
+    JGeometry::TVec3<f32>* tile;
     s32 j;
+#define p tilePos
+#define pt ballPos
+#define d delta
+#define id otherId
+#define bid plugId
+#define pptr tile
     if (*(s32*)(this_ + 0x240) != 0) {
         *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
         if (*(s32*)(this_ + 0x240) != 2 && *(s32*)(this_ + 0x244) >= 120) {
