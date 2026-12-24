@@ -11,7 +11,7 @@
 
 struct SeqEntry {
     s16 mFrame;
-    s16 _2;
+    s16 _2;     // duration in frames; a negative mFrame ends the list
 };
 
 struct AnmSeqCtrl {
