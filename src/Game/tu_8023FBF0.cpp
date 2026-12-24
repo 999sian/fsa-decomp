@@ -3616,6 +3616,89 @@ inline s32 countSharing50090R(const char* p, s32& linked, s32& me) {
     return c;
 }
 
+inline s32 countSharingFirst(char* p, s32& linked) {
+    s32 me;
+    s32 c;
+    s32 i;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (IsPlayerLinked(i)) {
+            if ((linked = S32(p, 0xd60)) >= 0) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            } else {
+                me = S32(p, 0x4);
+                if (me == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 countSharing7(char* p, s32& linked) {
+    s32 i;
+    s32 c;
+    s32 me;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (IsPlayerLinked(i)) {
+            if ((linked = S32(p, 0xd60)) >= 0) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            } else {
+                me = S32(p, 0x4);
+                if (me == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 getMode7(char* p, s32& linked) {
+    if (countSharing7(p, linked) <= 1) {
+        return 5;
+    }
+    s32 l = S32(p, 0xd60);
+    if (l >= 0) {
+        return fn_8022CAF8(l);
+    }
+    return S32(p, 0x120c);
+}
+inline bool padActive7(char* p, s32& linked) {
+    bool ok;
+    if (U8(p, 0xc80) == 0) {
+        ok = false;
+    } else if (U8(p, 0xcee) != 0) {
+        ok = false;
+    } else if (U8(p, 0x1215) != 0) {
+        ok = false;
+    } else if (U8(p, 0xca0) == 0) {
+        ok = false;
+    } else if (U8(p, 0xce9) == 0) {
+        ok = false;
+    } else {
+        ok = true;
+    }
+    if (!ok) {
+        return false;
+    }
+    if ((getMode7(p, linked) == 4 && linkIdx(p) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
+        return false;
+    }
+    return true;
+}
 void fn_8024BDBC(char* p) {
     s32 me;
     s32 linked;
