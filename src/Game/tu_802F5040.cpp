@@ -120,14 +120,14 @@ static inline u8 RendererFadeAlpha802F() {
 }
 static inline void ScreenMaskQuad802F(const s32* r) {
     s32 left=r[0],top=r[1],right=r[0]+r[2],bottom=r[1]+r[3];
-    GXWGFifo.f32=(f32)left;GXWGFifo.f32=(f32)top;GXWGFifo.f32=0.0f;
-    GXWGFifo.f32=-1.0f;GXWGFifo.f32=-1.0f;
-    GXWGFifo.f32=(f32)right;GXWGFifo.f32=(f32)top;GXWGFifo.f32=0.0f;
-    GXWGFifo.f32=1.0f;GXWGFifo.f32=-1.0f;
-    GXWGFifo.f32=(f32)right;GXWGFifo.f32=(f32)bottom;GXWGFifo.f32=0.0f;
-    GXWGFifo.f32=1.0f;GXWGFifo.f32=1.0f;
-    GXWGFifo.f32=(f32)left;GXWGFifo.f32=(f32)bottom;GXWGFifo.f32=0.0f;
-    GXWGFifo.f32=-1.0f;GXWGFifo.f32=1.0f;
+    GXPosition3f32((f32)left,(f32)top,0.0f);
+    GXTexCoord2f32(-1.0f,-1.0f);
+    GXPosition3f32((f32)right,(f32)top,0.0f);
+    GXTexCoord2f32(1.0f,-1.0f);
+    GXPosition3f32((f32)right,(f32)bottom,0.0f);
+    GXTexCoord2f32(1.0f,1.0f);
+    GXPosition3f32((f32)left,(f32)bottom,0.0f);
+    GXTexCoord2f32(-1.0f,1.0f);
 }
 
 extern void* lbl_8053AAF8;
