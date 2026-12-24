@@ -39,7 +39,7 @@ extern "C" void Actor_PlaySound(Actor* a, u32 code, u32 z);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" Actor* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 room, void* pos, u32 param, s32 a, s32 b);
-extern "C" s32 lbl_8046CAF0[];
+extern "C" s32 sWoodBlockRupeeDrops[];
 extern const f32 lbl_80540A7C;
 extern const f32 lbl_80540A80;
 extern const f32 lbl_80540A84;
@@ -70,7 +70,7 @@ extern "C" void WoodBlock_Break(Actor* p) {
     if (*(s32*)((char*)p + 0x238) == 0) {
         i = 0;
         do {
-            s32 slot = fn_801F8544(GetActorPool(), 0x52555059, p->field_04, (f32*)&p->field_0C, lbl_8046CAF0[i]);
+            s32 slot = fn_801F8544(GetActorPool(), 0x52555059, p->field_04, (f32*)&p->field_0C, sWoodBlockRupeeDrops[i]);
             if (slot >= 0) {
                 Actor* e = ActorPool_GetByHandle(GetActorPool(), slot);
                 if (e) {
