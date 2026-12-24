@@ -331,13 +331,6 @@ static inline void SetTimerDigit8041(u8* self, u32 tex, s32 idx, u32 pos) {
     GetPicture(self, hudTimerTagsB8041[idx][pos])->changeTexture((ResTIMG*)tex, 0);
 }
 
-// Tints the five pictures of a counter row red (shown while the count is negative).
-static inline void TintTimerRow8041(u8* self, const u64* tags) {
-    for (s32 i = 0; i < 5; i++) {
-        GetPicture(self, tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
-    }
-}
-
 typedef void (*Slot68Fn)(u8* self, u32 a, u32 b);
 
 // Virtual slot 68 of object returned by SubObj::w13: calls (u32, 0).
