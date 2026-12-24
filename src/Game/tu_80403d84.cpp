@@ -3651,12 +3651,6 @@ static inline void fitMapPane(PaneRef* pane, f32 size, f32 w) {
 	PaneState_ScaleFromCenter(pane, scale, scale);
 }
 
-// Scales a map pane by size over the width of the reference pane.
-static inline void fitMapPaneTo(PaneRef* pane, f32 size, const PaneRef* ref) {
-	f32 scale = size / ref->w;
-	PaneState_ScaleFromCenter(pane, scale, scale);
-}
-
 static inline void setCursorPosition(MenuPanes* menu, f32 x, f32 y) {
 	menu->cursorX = x;
 	menu->cursorY = y;
