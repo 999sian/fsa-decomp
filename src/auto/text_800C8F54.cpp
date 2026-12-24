@@ -444,6 +444,8 @@ public:
     size_t calcSizePatchedMaterial(J3DMaterial*, int, u32) const;
     size_t calcSizeLockedMaterial(J3DMaterial*, int, u32) const;
     u32 countUniqueMaterials();
+    u32 countTexGens(int idx) const;
+    u32 countStages(int idx) const;
           J3DMaterial* create(J3DMaterial*, MaterialType, int, u32) const;
       void modifyPatchedCurrentMtx(J3DMaterial*, int) const;
 
