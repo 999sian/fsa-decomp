@@ -127,8 +127,7 @@ extern "C" void fn_80102398(char* p) {
             s32 message = ((u8*)p)[0x236] == 1 ? 0x32E : 0x32E;
             s32 handle0 = *(s32*)(p+0x198);
             s32 room0 = *(s32*)(p+4);
-            const int player = *(s32*)(p + 0x23c);
-            if (anhoStartMessage(player, message, handle0, room0, temp0, pos, 0)) {
+            if (fn_8038AD24(*(s32*)(p + 0x23c), message, handle0, room0, (temp0 = pos, temp0), 0)) {
                 for (iA = 0; iA < 4; iA++) fn_802308E0(iA);
                 *(s32*)(p + 0x230) = 1;
                 *(s32*)(p + 0x244) = 0;
@@ -223,8 +222,10 @@ extern "C" void fn_80102398(char* p) {
         break;
     case 4:
         --*(s32*)(p + 0x240);
-        if (*(s32*)(p + 0x240) / 60 <= 10 && *(s32*)(p + 0x240) % 60 == 59) fn_801F0D20(p,0x3F);
-        fn_80458508(gSoundMgr,1);
+        if (*(s32*)(p + 0x240) / 60 <= 10 && *(s32*)(p + 0x240) % 60 == 59) {
+            fn_801F0D20(p,0x3F);
+            fn_80458508(gSoundMgr,1);
+        }
         if (*(s32*)(p + 0x240) == 0) {
             ((u8*)p)[0x250] = fn_8023077C();
             *(s32*)(p + 0x230)=5; *(s32*)(p + 0x244)=0;
@@ -254,13 +255,9 @@ extern "C" void fn_80102398(char* p) {
             ((Actor*)p)->v10(255,1);
             *(s32*)(p + 0x230)=7; *(s32*)(p + 0x244)=0; fn_80230534(0);
             deltaBase = diffs;
-            scoreActor = p;
-            delta = deltaBase;
             best=-10000;
-            iC=0;
-            int zero = iC;
-            for (;iC<4;iC++,delta++,scoreActor+=4) {
-                *delta=zero;
+            for (iC=0,delta=deltaBase,scoreActor=p;iC<4;iC++,delta++,scoreActor+=4) {
+                *delta=0;
                 if (!IsPlayerLinked(iC)) {
                     *delta=fn_80236100(iC)-*(s32*)(scoreActor+0x274);
                     if (*delta>best) best=*delta;
