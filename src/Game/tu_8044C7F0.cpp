@@ -1589,20 +1589,25 @@ extern "C" void fn_80452350(u8* menu) {
 	*(s32*)(menu + 0x184) = 9;
 }
 #pragma auto_inline reset
+// Collection menu ("collect.blo") destructor: resumes the game's sounds, kills
+// its particle emitters, deletes its screen, animations and panes, and clears
+// gCollectMenu.
 extern "C" void* CollectMenu_Destroy(u8* self, s16 deleting) {
     if (self != NULL) {
         *(void***)(self) = sCollectMenuVtbl;
         Sound_Resume(lbl_8053AF80);
         MenuClearEmitters8044(self);
+        // J2DScreen
         if (*(Deletable**)(self + 0x4) != NULL) {
             (*(Deletable**)(self + 0x4))->del(1);
         }
         *(void**)(self + 0x4) = NULL;
-        for (int i = 0; i < 4; i++) {
-            if (*(Deletable**)(self + 0xd8 + i * 4) != NULL) {
-                (*(Deletable**)(self + 0xd8 + i * 4))->del(1);
+        // collect.btk animations, one per player
+        for (int player = 0; player < 4; player++) {
+            if (*(Deletable**)(self + 0xd8 + player * 4) != NULL) {
+                (*(Deletable**)(self + 0xd8 + player * 4))->del(1);
             }
-            *(void**)(self + 0xd8 + i * 4) = NULL;
+            *(void**)(self + 0xd8 + player * 4) = NULL;
         }
         if (*(Deletable**)(self + 0xec) != NULL) {
             (*(Deletable**)(self + 0xec))->del(1);
