@@ -171,18 +171,17 @@ extern "C" void fn_80333B64(void* this_) {
 
 extern "C" void fn_80333E8C(void* this_) {
     char* p = (char*)this_;
-    u8 r;
     fn_801F2B7C(this_, -0x64, -1, 1);
-    r = ((Tu80333E8CSelf*)this_)->v13();
-    if (r) {
+    if (((Tu80333E8CSelf*)this_)->v13()) {
         return;
     }
     ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
-    r = ((Tu80333E8CSelf*)this_)->v19(*(u32*)((unsigned short)p + 4));
-    if (r != 0 || *(s32*)(p + 0x244) > 0x258) {
+    if (((Tu80333E8CSelf*)this_)->v19(*(s32*)(p + 4), (JGeometry::TVec3f*)(p + 0xc)) || *(s32*)(p + 0x244) > 0x258) {
         *(u8*)(p + 0x11c) = 0;
     }
-    *(s32*)(p + 0x234) -= (s32)(lbl_80541F50 + ((f32)__fabs(*(f32*)(p + 0x40)) + (f32)__fabs(*(f32*)(p + 0x3c))));
+    f64 ay = __fabs(*(f32*)(p + 0x40));
+    f64 ax = __fabs(*(f32*)(p + 0x3c));
+    *(s32*)(p + 0x234) -= (s32)(lbl_80541F50 + ((f32)ax + (f32)ay));
     if (*(s32*)(p + 0x234) <= 15) {
         *(s32*)(p + 0x238) = 1;
         if (*(s32*)(p + 0x234) <= 0) {
