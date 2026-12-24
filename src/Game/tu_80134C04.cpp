@@ -1062,7 +1062,7 @@ u8 AnimTable_IsField0xe0LessThan3(void*, void*);
 u8 fn_8037A120(void);
 u8 fn_802DEBA0(void);
 void fn_80442254(void*, s32, s32);
-void fn_803A5380(void*);
+void TitleScreen_Start(void*);
 void fn_8013BBE0(void*);
 void fn_803A34A0(void*);
 s32 fn_803A3484(void);
@@ -1245,7 +1245,7 @@ extern "C" void fn_80137300(char* this_) {
             if (*(u8*)(this_ + 0x87) == 0) {
                 *(u8*)(this_ + 0x87) = 1;
                 if (lbl_8053AD88 != 0) {
-                    fn_803A5380(lbl_8053AD88);
+                    TitleScreen_Start(lbl_8053AD88);
                 }
             }
             fn_8013BBE0(lbl_8053AB10);

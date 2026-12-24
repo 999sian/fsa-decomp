@@ -416,7 +416,7 @@ extern "C" void fn_803A44D8(u8* this_) {
     }
 }
 #pragma opt_strength_reduction reset
-extern "C" void fn_803A5380(u8* this_) {
+extern "C" void TitleScreen_Start(u8* this_) {
     char* base = lbl_80475F58;
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
