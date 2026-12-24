@@ -786,8 +786,10 @@ extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial*
     }
     u32 no;
     u16* swap;
-    for(u8 i=0;i<nTev;i++) {
-        u8* entry=(u8*)self->mInitData+self->mMatRemapTable[idx]*0x14c;
+    u8 i;
+    u8* data=(u8*)self->mInitData;
+    for(i=0;i<nTev;i++) {
+        u8* entry=data+self->mMatRemapTable[idx]*0x14c;
         ((void (*)(void*, const J3DMaterialFactory*, int, int))fn_800CB460)(stage,self,idx,i);
         no=i;
         stageCopy[0]=stage[0];stageCopy[1]=stage[1];
