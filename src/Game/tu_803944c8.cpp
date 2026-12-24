@@ -1228,7 +1228,6 @@ struct MsgProc {
     f32 getExtraWidth(int i) const { return posB[i] - 3.0f; }
     s32 getRubyLine(int i) const { return slotLine[i + 3]; }
     s32 getSlotLine(int i) const { return slotLine[i]; }
-    u8 slotLineAt(int i) const { return slotLine[i]; }
     s32 getLineTab(int i) const { return lineTab[i]; }
 };
 
