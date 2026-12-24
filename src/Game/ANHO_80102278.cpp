@@ -299,7 +299,6 @@ extern "C" void fn_80102398(char* p) {
     }
 }
 #pragma opt_lifetimes reset
-#pragma opt_propagation reset
 struct AnhoRandom {
     u32 seed;
     u32 get() {
