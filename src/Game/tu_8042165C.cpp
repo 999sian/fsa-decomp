@@ -820,7 +820,7 @@ extern "C" void fn_80422824(u8* p) {
 }
 
 #pragma opt_lifetimes on
-extern "C" void fn_80423248(u8* this_, u32 idx) {
+extern "C" void Hud_UpdateForceGemCounter(u8* this_, u32 idx) {
     if (this_[0x257] & (u8)(1 << idx)) {
         s32 t;
         s32 sel = 0;
@@ -1499,7 +1499,7 @@ static inline void HudUpdatePlayer(void* obj, s32 i) {
                 }
             }
         }
-        fn_80423248(this_, i);
+        Hud_UpdateForceGemCounter(this_, i);
         fn_80423804(this_, i);
     }
 }
