@@ -2075,9 +2075,6 @@ public:
 
 extern "C" char lbl_804755B0[];
 extern "C" char lbl_804755C4[];
-static inline void* getMsgRes(const char* name) {
-    return ((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, name);
-}
 static inline JUTResFont* createResFont(const ResFONT* font) {
     return new JUTResFont(font, 0);
 }
