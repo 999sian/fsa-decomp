@@ -60,6 +60,19 @@ struct BgmnActorList {
     char* getActor(s32 i) { return mActors[i]; }
 };
 
+static inline void bgmnSetArea(char* p, u32 v) {
+    f32 w = lbl_80541228 * (f32)(s32)(((v >> 22) & 0x1f) + 1);
+    f32 h = lbl_80541228 * (f32)(s32)(((v >> 17) & 0x1f) + 1);
+    *(f32*)(p + 0x60) = -w;
+    *(f32*)(p + 0x64) = -h;
+    *(f32*)(p + 0x68) = w;
+    *(f32*)(p + 0x6c) = h;
+}
+
+static inline f32 bgmnSize(u32 v, s32 shift) {
+    return lbl_80541228 * (f32)(s32)(((v >> shift) & 0x1f) + 1);
+}
+
 static inline bool bgmnIsInside(const JGeometry::TVec3<f32>& p, f32 x0, f32 y0, f32 x1, f32 y1) {
     return p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1;
 }
@@ -78,6 +91,7 @@ extern "C" void fn_802E5CA8(char* p) {
     s32 n;
     u32 mode;
     s32 i;
+    s32 j;
     s32 id;
     f32 minX;
     f32 minY;
@@ -125,7 +139,7 @@ extern "C" void fn_802E5CA8(char* p) {
             }
         }
     } else if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
-        for (s32 j = 0; j < 4; j++) {
+        for (j = 0; j < 4; j++) {
             if (*(s32*)(p + 4) == fn_8023DE58(j)) {
                 JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(j));
                 if (bgmnInArea(pt, minX, minY, maxX, maxY)) {
@@ -168,9 +182,9 @@ extern "C" void fn_802E5CA8(char* p) {
                         if ((v & 0x7f) == *(u32*)(p + 0x234)) {
                             mode = (v >> 12) & 0x1f;
                             f32 w = lbl_80541228 * (f32)(s32)(((v >> 22) & 0x1f) + 1);
-                            f32 h = lbl_80541228 * (f32)(s32)(((v >> 17) & 0x1f) + 1);
                             JGeometry::TVec3<f32> opos(*(JGeometry::TVec3<f32>*)(o + 0xc));
                             *(f32*)(p + 0x60) = -w;
+                            f32 h = lbl_80541228 * (f32)(s32)(((v >> 17) & 0x1f) + 1);
                             *(f32*)(p + 0x64) = -h;
                             *(f32*)(p + 0x68) = w;
                             *(f32*)(p + 0x6c) = h;
@@ -178,8 +192,8 @@ extern "C" void fn_802E5CA8(char* p) {
                             f32 y0 = *(f32*)(p + 0x64);
                             f32 x1 = *(f32*)(p + 0x68);
                             f32 y1 = *(f32*)(p + 0x6c);
-                            x0 += opos.x;
                             y0 += opos.y;
+                            x0 += opos.x;
                             x1 += opos.x;
                             y1 += opos.y;
                             for (s32 k = 0; k < 4; k++) {
@@ -226,8 +240,8 @@ extern "C" void fn_802E5CA8(char* p) {
         } else {
             JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x25c)));
             n = ((BgmnActorList*)GetActorPool())->getCount();
-            for (i = 0; i < n; i++) {
-                char* o = ((BgmnActorList*)GetActorPool())->getActor(i);
+            for (j = 0; j < n; j++) {
+                char* o = ((BgmnActorList*)GetActorPool())->getActor(j);
                 if (o != 0 && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == *(s32*)(o + 4)) {
                     u32 v = *(u32*)(o + 0x90);
                     if (((v >> 12) & 0x1f) == 2) {
@@ -249,7 +263,7 @@ extern "C" void fn_802E5CA8(char* p) {
                         y0 += opos.y;
                         x1 += opos.x;
                         y1 += opos.y;
-                        if (bgmnInArea(pt, x0, y0, x1, y1)) {
+                        if (bgmnIsInside(pt, x0, y0, x1, y1)) {
                             return;
                         }
                     }
