@@ -1630,8 +1630,7 @@ extern "C" void fn_801F33C4(Actor* a) {
  * exact. */
 
 /* --- 0x801F285C: pick the collision slot overlapping the actor's bounds ------ */
-extern "C" s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, s32 d) {
-    const s32 slot = d;
+extern "C" s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, const s32 d) {
     JGeometry::TBox2<f32> bounds;
     bounds.set(a->field_60 + a->field_0C.x,
                a->field_64 + a->field_0C.y - a->field_0C.z,
@@ -1640,14 +1639,14 @@ extern "C" s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, s32 d) {
     u32 id;
     s32 r = -1;
     f32 out8[2];
-    if (slot >= 0) {
-        if (fn_8023B9CC(slot, (f32*)&bounds, a->field_04, out8, e)) r = slot;
+    if (d >= 0) {
+        if (fn_8023B9CC(d, (f32*)&bounds, a->field_04, out8, e)) r = d;
     } else {
         r = fn_8023B8E4((f32*)&bounds, a->field_04, out8);
     }
     if (r == -1) {
-        if (slot >= 0) {
-            if (fn_8023B848(slot, (f32*)&bounds, a->field_04, out8)) r = slot;
+        if (d >= 0) {
+            if (fn_8023B848(d, (f32*)&bounds, a->field_04, out8)) r = d;
         } else {
             r = fn_8023B768((f32*)&bounds, a->field_04, out8);
         }
