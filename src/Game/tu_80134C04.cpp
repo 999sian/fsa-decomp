@@ -1850,8 +1850,8 @@ extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 
 struct BootCfgB { u8 pad[0x21a]; u8 m21A, m21B; u8 pad2[0x249 - 0x21c]; u8 m249; };
 
-inline f32 randF_80138C9C(int multiplier = 0x19660d) {
-    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+inline f32 randF_80138C9C(char* game = lbl_8053AAF8, int multiplier = 0x19660d) {
+    u32* seed = (u32*)(game + 0xb4);
     *seed = multiplier * *seed + 1013904223;
     u32 bits = (*seed >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
@@ -1884,11 +1884,10 @@ extern "C" void fn_80138C9C(char* this_) {
         }
         cfg->m21B = 0;
     }
-    int mult = 0x19660d;
     *(s32*)(this_ + 0x60) = 0;
     *(s32*)(this_ + 0x64) = 0;
+    *(u32*)(this_ + 0xb4) = 19750304;
     *(s32*)(this_ + 0x68) = 0;
-    *(s32*)(this_ + 0xb4) = 19750304;
     *(s32*)(this_ + 0x70) = 0;
     this_[0x80] = 0;
     this_[0x81] = 0;
@@ -1898,7 +1897,7 @@ extern "C" void fn_80138C9C(char* this_) {
     this_[0x83] = 0;
     this_[0xff] = 0;
     *(f32*)(this_ + 0xf0) = 0.0f;
-    this_[0x86] = (s32)(randF_80138C9C(mult) * 2.0f) & 1;
+    this_[0x86] = (s32)(randF_80138C9C() * 2.0f) & 1;
     *(f32*)(this_ + 0xf4) = FormatMessageAndMeasure(this_ + 0xc8, 0x42, 0, 0, 0);
     strcpy((*(J2DTextBox**)(this_ + 0xc4))->getStringPtr(), this_ + 0xc8);
     strcpy((*(J2DTextBox**)(this_ + 0xc0))->getStringPtr(), this_ + 0xc8);
