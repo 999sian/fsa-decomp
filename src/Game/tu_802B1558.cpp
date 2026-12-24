@@ -207,8 +207,7 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     LCDisable();
     lbl_80529DEC[0x21b] = 0xa5;
     for (int i = 0; i < 32; ++i) {
-        u8* dst = (u8*)0x80700000;
-        dst[i] = lbl_80529DEC[0x216 + i];
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
     }
     OSResetSystem(reset, code, forceMenu);
     do {
@@ -264,9 +263,6 @@ struct ResetGameInfo {
 
     ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
 };
-struct ResetRawByte {
-    u8 mValue;
-};
 
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
@@ -280,7 +276,7 @@ extern "C" void fn_802B1DE8(u8* p) {
     p[4] = 0;
     p[5] = 0;
     for (i = 0; i < 32; ++i) {
-        ((ResetRawByte*)0x80700000)[i] = ((ResetRawByte*)lbl_80529DEC)[0x216 + i];
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
     }
 }
 #pragma opt_lifetimes reset
