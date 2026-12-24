@@ -207,6 +207,18 @@ static inline void SmriWakePartner(SmriActor* p) {
         break;
     }
 }
+static inline void SmriWakePartnerFrom(SmriActor* p, s32 index) {
+    for(;;){
+        s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
+        index=found;
+        if(found<0) break;
+        SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
+        if(actor->state!=8) continue;
+        if(actor->field_110!=p->field_110) continue;
+        actor->state=9;
+        break;
+    }
+}
 static inline void SmriPlayerBox(SmriActor* p, JGeometry::TBox2f& box) {
     for(s32 i=0;i<4;i++){
         if(p->players[i]==1){
