@@ -214,8 +214,8 @@ extern "C" void fn_801F0D20(Actor*,s32);
 static inline f32 Rck2_Dist2D(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b) {
     f32 dx=a.x-b.x;
     f32 dy=a.y-b.y;
-    f32 xx=dx*dx;
     f32 yy=dy*dy;
+    f32 xx=dx*dx;
     return JGeometry::TUtil<f32>::sqrt(xx+yy);
 }
 
