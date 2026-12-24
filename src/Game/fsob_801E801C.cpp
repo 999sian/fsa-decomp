@@ -62,6 +62,49 @@ outX=x;outY=y;
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 
+// Point of the path at 1/16 steps inside a segment (Catmull-Rom through the neighbours).
+static inline void fsobCalcPoint(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    f32 x3, y3;
+    f32 x1, y1;
+    f32 x0, y0;
+    f32 x, y;
+    switch (step) {
+    case 0:
+        x = path->points[seg].x;
+        y = path->points[seg].y;
+        break;
+    case 16:
+        x = path->points[seg + 1].x;
+        y = path->points[seg + 1].y;
+        break;
+    default: {
+        if (seg == 0) {
+            x0 = path->points[0].x;
+            y0 = path->points[0].y;
+        } else {
+            x0 = path->points[seg - 1].x;
+            y0 = path->points[seg - 1].y;
+        }
+        x1 = path->points[seg].x;
+        y1 = path->points[seg].y;
+        f32 x2 = path->points[seg + 1].x;
+        f32 y2 = path->points[seg + 1].y;
+        if (seg == path->pointCount - 2) {
+            x3 = path->points[seg + 1].x;
+            y3 = path->points[seg + 1].y;
+        } else {
+            x3 = path->points[seg + 2].x;
+            y3 = path->points[seg + 2].y;
+        }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+
 extern "C" void fn_801E801C(char* p) {
     static f32 radius = -256.0f;
     if (*(s32*)(p + 0x248) == 0) {
