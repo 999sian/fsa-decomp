@@ -1520,7 +1520,7 @@ extern "C" void* GetPlayerPosition(s32);
 extern "C" u8 fn_8022BC38(s32,s32,void*);
 extern "C" u32 GetPlayerScreenX(s32,s32);
 extern "C" u8 GetPlayerScreenY(s32,s32);
-extern "C" u32 fn_8023DAF4(s32,s32);
+extern "C" u32 GetPlayerOffsetScreenX(s32,s32);
 extern "C" u8 GetPlayerOffsetScreenY(s32,s32);
 extern "C" u32 fn_8023CBC0(s32);
 extern "C" s32 fn_8022BECC();
@@ -1587,8 +1587,8 @@ valid:
             p[slot*4+0xa]=GetPlayerScreenX(i,owner);
             p[slot*4+9]=GetPlayerScreenY(i,owner);
         } else {
-            ((Ctl4_80301CD0*)(p+slot*4+0xb))->flag=fn_8023DAF4(i,owner)>>8;
-            p[slot*4+0xa]=fn_8023DAF4(i,owner);
+            ((Ctl4_80301CD0*)(p+slot*4+0xb))->flag=GetPlayerOffsetScreenX(i,owner)>>8;
+            p[slot*4+0xa]=GetPlayerOffsetScreenX(i,owner);
             p[slot*4+9]=GetPlayerOffsetScreenY(i,owner);
         }
         ((Ctl4_80301CD0*)(p+slot*4+0xb))->mode=fn_8023CBC0(i)>>8;
