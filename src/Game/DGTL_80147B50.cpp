@@ -1021,12 +1021,12 @@ extern "C" void fn_8014A2CC(char* p, s32 mode) {
         }
     }
     if (mode == 0) {
-        *(f32*)(p+0x3d8) = *(f32*)(p+0xc);
-        *(f32*)(p+0x3dc) = *(f32*)(p+0x10);
-        *(f32*)(p+0x3e0) = *(f32*)(p+0x14);
-        *(u16*)(p+0x338) = *(u16*)(p+0x284);
+        ((DgtlObj*)p)->history[0].x = ((DgtlObj*)p)->pos.x;
+        ((DgtlObj*)p)->history[0].y = ((DgtlObj*)p)->pos.y;
+        ((DgtlObj*)p)->history[0].z = ((DgtlObj*)p)->pos.z;
+        ((DgtlObj*)p)->historyAngles[0] = ((DgtlObj*)p)->angle;
     } else {
-        *(f32*)(p+0x3e0) = *(f32*)(p+0x14);
+        ((DgtlObj*)p)->history[0].z = ((DgtlObj*)p)->pos.z;
     }
     // joints[1..6], angles[0..5], bodyEff[0..4]
     joint = p;
@@ -1048,10 +1048,10 @@ extern "C" void fn_8014A2CC(char* p, s32 mode) {
         if (i<5) {
             void* emitter = *(void**)(bodyEff+0x798);
             if (emitter == 0) {
-                *(void**)(bodyEff+0x798) = SpawnParticleEffect(*(s32*)(p+4), p+0x2c0+(i+1)*12, 0x11c, 0,0,0,0,1, lbl_8053D0B4-lbl_8053D0BC*(f32)i);
+                *(void**)(bodyEff+0x798) = SpawnParticleEffect(((DgtlObj*)p)->room, &((DgtlObj*)p)->joints[i+1], 0x11c, 0,0,0,0,1, lbl_8053D0B4-lbl_8053D0BC*(f32)i);
             } else {
-                *((u8*)emitter+0xbb) = (u8)*(f32*)(p+0x294);
-                UpdateEmitterPosition(*(void**)(bodyEff+0x798), p+0x2c0+(i+1)*12,0,0,1);
+                *((u8*)emitter+0xbb) = (u8)((DgtlObj*)p)->effectAlpha;
+                UpdateEmitterPosition(*(void**)(bodyEff+0x798), &((DgtlObj*)p)->joints[i+1],0,0,1);
             }
         }
     }
@@ -1060,21 +1060,21 @@ extern "C" void fn_8014A2CC(char* p, s32 mode) {
     DgtlObj* obj = (DgtlObj*)p;
     s32 index = tailDelay[delaySet];
     char* src = p+index*12;
-    *(f32*)(p+0x314) = *(f32*)(src+0x3d8);
-    *(f32*)(p+0x318) = *(f32*)(src+0x3dc);
-    *(f32*)(p+0x31c) = *(f32*)(src+0x3e0);
+    obj->joints[7].x = *(f32*)(src+0x3d8);
+    obj->joints[7].y = *(f32*)(src+0x3dc);
+    obj->joints[7].z = *(f32*)(src+0x3e0);
     obj->angles[6] = obj->historyAngles[index];
     bodyEff = p;
-    for (s32 j=0;j<2;j++,bodyEff+=4) UpdateEmitterPosition(*(void**)(bodyEff+0x7c0),p+0x314,0,0,1);
+    for (s32 j=0;j<2;j++,bodyEff+=4) UpdateEmitterPosition(*(void**)(bodyEff+0x7c0),&obj->joints[7],0,0,1);
     if (mode != 0) {
         s32 heightIndex = *tailDelay;
         heightIndex *= lbl_8053D118;
         obj->joints[7].z = obj->history[heightIndex].z;
     }
     // The head joint is where the head is now.
-    *(f32*)(p+0x2c0) = *(f32*)(p+0x3d8);
-    *(f32*)(p+0x2c4) = *(f32*)(p+0x3dc);
-    *(f32*)(p+0x2c8) = *(f32*)(p+0x3e0);
+    obj->joints[0].x = obj->history[0].x;
+    obj->joints[0].y = obj->history[0].y;
+    obj->joints[0].z = obj->history[0].z;
 }
 #pragma opt_propagation on
 extern "C" void fn_802D7440(void* p, s32 x);
