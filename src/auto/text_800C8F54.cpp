@@ -684,6 +684,36 @@ extern "C" J3DNBTScale fn_800CBB9C(const J3DMaterialFactory* self, int idx);
 extern "C" TevKColorWord fn_800CB104(const J3DMaterialFactory* self, int idx, int no);
 struct J3DTevSwapModeTable;
 extern "C" J3DTevSwapModeTable fn_800CB520(const J3DMaterialFactory* self, int idx, int stage);
+inline u32 J3DMaterialFactory::countTexGens(int idx) const
+{
+    u8* init = (u8*)mInitData + mMatRemapTable[idx] * 0x14c;
+    if (init[3] != 0xff) {
+        return ((u8*)unk_0C[6])[init[3]];
+    }
+    return 0;
+}
+
+inline u32 J3DMaterialFactory::countStages(int idx) const
+{
+    u8* init = (u8*)mInitData + mMatRemapTable[idx] * 0x14c;
+    u32 manualCount = 0;
+    u32 storedCount = 0;
+    if (init[4] != 0xff) {
+        storedCount = ((u8*)unk_0C[16])[init[4]];
+    }
+
+    for (int i = 0; i < 8; i++) {
+        if (((u16*)(init + 0x84))[i] != 0xffff) {
+            manualCount++;
+        }
+    }
+
+    if (storedCount != manualCount && manualCount != 0) {
+        return (storedCount > manualCount) ? storedCount : manualCount;
+    }
+    return storedCount;
+}
+
 extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags) {
     u32 nTev, colorFlag, nTex, peFlag, texFlag, indFlag, nTexNo;
     u8 nInd;
