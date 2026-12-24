@@ -2203,24 +2203,7 @@ extern "C" void fn_80308D0C() {
 }
 
 extern "C" void fn_80308E90() {
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        Elem28_80301CD0* b = lbl_80505438[i];
-        Elem28_80301CD0* a = lbl_80504A38[i];
-        for (int j = 0; j < 16; j++) {
-            a[j].f24 = 0;
-            a[j].f25 = 0;
-            a[j].f0 = 0;
-            a[j].f4 = -1;
-        }
-        for (int j = 0; j < 40; j++) {
-            b[j].f24 = 0;
-            b[j].f25 = 0;
-            b[j].f0 = 0;
-            b[j].f4 = -1;
-            b[j].fc = -1;
-        }
-    }
+    fn_80308D0C();
 }
 
 extern "C" void* fn_80309014(void* p, s16 how) {
