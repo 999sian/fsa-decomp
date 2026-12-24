@@ -547,6 +547,14 @@ static inline void tu803F_setAlphas(u8* p, u64* tags, u8* alphas, s32 n, f32 a) 
     }
 }
 
+// Same as tu803F_setAlphas, for the panes of the screen at +8.
+static inline void tu803F_setLinkAlphas(u8* p, u64* tags, u8* alphas, s32 n, f32 a) {
+    for (s32 i = 0; i < n; i++) {
+        f32 v = alphas[i];
+        (*(J2DPane**)(p + 8))->search(tags[i])->setAlpha((u8)(v * a));
+    }
+}
+
 static inline f32 tu803F_ease(s32 d, f32 div) {
     return (f32)(d * d) / div;
 }
@@ -2028,10 +2036,9 @@ extern "C" void fn_803F943C(u8* p) {
         }
     }
     start=0;
-    j=0;
     offset=start;
     stop=8;
-    for(;j<4;j++,start+=5,stop+=5,offset+=5) {
+    for(j=0;j<4;j++,start+=5,stop+=5,offset+=5) {
         if(*(s16*)(p+0x240)>start) {
             if(*(s16*)(p+0x240)<stop) {
                 s32 group=3-j;
@@ -2065,8 +2072,9 @@ extern "C" void fn_803F943C(u8* p) {
         }
     }
     if(*(s16*)(p+0x240)>=23) {
-        s32 bits=0;
-        for(s32 k=0;k<4;k++) {
+        s32 bits;
+        s32 k;
+        for(k=0,bits=0;k<4;k++) {
             if(k<*(s32*)(p+0x1ac)+2) {
                 lbl_8053AAF8[0x82]|=(u8)(1<<k);
                 u8* game=lbl_8053AAF8;
