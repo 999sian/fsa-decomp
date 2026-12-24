@@ -95,9 +95,7 @@ static inline s32 ftglPickTarget(char* p) {
     int j;
     for (i = 0; i < 4; i++) {
         room0 = *(s32*)(p + 0x4);
-        s32 room = room0;
-        s32 r = fn_8023DE58(i);
-        if (r == room && !fn_80233E40(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
+        if (fn_8023DE58(i) == room0 && !fn_80233E40(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
             side = GetPlayerPosition(i)->x > *(f32*)(p + 0xc) ? 1 : 0;
             fn_80230498(i, GetPlayerPosition(i), side + 0x3c, 0xff, -0x80, -0x80, 1);
             fn_80230BF4(i, side);
