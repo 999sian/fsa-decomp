@@ -627,6 +627,7 @@ struct BogfBody {
     void initB(int i) { fn_801D7874(&mB[i]); }
 };
 
+#pragma opt_propagation off
 extern "C" u8* fn_801D686C(u8* this_) {
     s32 i;
     s32 off;
@@ -678,16 +679,14 @@ extern "C" u8* fn_801D686C(u8* this_) {
         fn_801D789C(this_ + 0x2a8 + off);
         off += 0x18;
     }
-    i = 0;
-    off = i;
-    for (; i < 16; i++) {
+    for (i = 0, off = 0; i < 16; i++) {
         fn_801D7874(this_ + 0x308 + off);
         off += 0x14;
     }
     *(u8**)(this_ + 0x460) = this_;
     return this_;
 }
-
+#pragma opt_propagation reset
 extern const f32 lbl_8053F0D8;
 extern const f32 lbl_8053F0FC;
 extern const f32 lbl_8053F134;
