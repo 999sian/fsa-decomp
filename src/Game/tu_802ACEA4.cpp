@@ -104,7 +104,7 @@ static inline void platformDrawModel(Actor* self, Vec* pos, const char* name, Dr
     }
 }
 static inline void platformRotation(f32 m[3][4], const f32 ry) {
-    f32 cx, cy, cz, sx, sy, sz;
+    f32 sz, sy, sx, cz, cy, cx;
     cx=cos(0.0);
     cy=cos(ry);
     cz=cos(0.0);
