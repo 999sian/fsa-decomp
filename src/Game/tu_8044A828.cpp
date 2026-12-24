@@ -39,14 +39,6 @@ extern u32 lbl_804B1CD8[];
 extern u32 lbl_80490DB8[];
 extern u32 lbl_80490E00[];
 extern "C" void* GetSharedArchiveResource(u32 tag, u32 name);
-typedef void (*VFn)(void*, u32, u32);
-typedef u32 (*VFnRet)(void*, u32, u32, u32);
-static void* Make(u8* self, u32* table, int i) {
-    return (void*)(*(VFnRet**)*(void**)(self + 4))[15](*(void**)(self + 4), (u32)table, table[i], table[i + 1]);
-}
-static void Attach(void* o, void* handle) {
-    (*(VFn**)o)[68](o, (u32)handle, 0);
-}
 
 extern "C" f32 Hud_GetTopSlideOffset(void* a);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
