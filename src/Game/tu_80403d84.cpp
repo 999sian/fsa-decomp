@@ -1852,8 +1852,8 @@ extern "C" void fn_8040B5A0(Slots208* obj) {
     (*(SoundHolder**)(self+0x2c8))->play(&id);
    } else {
     f32 delta = *(f32*)(self+0x3b8) - *(f32*)(x+0xc);
+    s16 sample = lbl_80543890[phase];
     u16 h = *(u16*)(*(u8**)(sManager__8JUTVideo+4)+6);
- s16 sample = lbl_80543890[phase];
  f32 offset = (f32)(sample*h)/lbl_805438E4;
     PaneState_MoveFromCenter(x,lbl_80543898,delta+offset);
    }
