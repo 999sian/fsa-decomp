@@ -3743,7 +3743,7 @@ inline bool padActive8(char* p) {
     if (!ok) {
         return false;
     }
-    if ((getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
+    if ((getMode5(p, v) == 4 && linkIdxInto(p, v) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
         return false;
     }
     return true;
