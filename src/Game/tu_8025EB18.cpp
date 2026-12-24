@@ -1958,6 +1958,10 @@ extern JGeometry::TVec3<f32> lbl_8046B310[];
 extern char* lbl_8053AC98;
 extern const f32 lbl_80540188;
 extern const f32 lbl_805401E0;
+// Player state 21: steps a 22-frame timed animation (+0x3fc frame, +0x3fd pose)
+// that moves the carried object's position (+0x2f4) through per-facing offsets
+// (lbl_8046B310[facing * 5 + pose]); on frame 11 it notifies a held 'TZOK',
+// at pose 2 it hits whatever the object lands on, and at the end returns to state 0x12.
 extern "C" void fn_80263860(char* p) {
     U8(p, 0x3fc)++;
     if (U8(p, 0x3fc) < 8) {
@@ -1970,9 +1974,9 @@ extern "C" void fn_80263860(char* p) {
     } else if (U8(p, 0x3fc) < 0x12) {
         p[0x3fd] = 3;
         if (U8(p, 0x3fc) == 0xb && U32(p, 0xd6c) == 'TZOK') {
-            char* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-            if (actor)
-                fn_80206168(actor);
+            char* held = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
+            if (held)
+                fn_80206168(held);
         }
     } else if (U8(p, 0x3fc) < 0x16) {
         p[0x3fd] = 4;
@@ -1980,40 +1984,41 @@ extern "C" void fn_80263860(char* p) {
         p[0x3fd] = 2;
         Player_RequestState(p, 0x12);
     }
-    const volatile JGeometry::TVec3<f32>& pos = lbl_8046B310[S32(p, 0x3dc) * 5 + U8(p, 0x3fd)];
-    f32 x = pos.x;
-    f32 y = pos.y;
+    const volatile JGeometry::TVec3<f32>& offset = lbl_8046B310[S32(p, 0x3dc) * 5 + U8(p, 0x3fd)];
+    f32 x = offset.x;
+    f32 y = offset.y;
     F32(p, 0x2f4) = x;
-    f32 z = pos.z;
+    f32 z = offset.z;
     F32(p, 0x2f8) = y;
     F32(p, 0x2fc) = z;
     VEC(p, 0x2f4).add(VEC(p, 8));
     if (U8(p, 0x3fd) == 2) {
-        JGeometry::TVec3<f32> v = VEC(p, 0x2f4);
-        v.z = 0.0f;
-        if (fn_802A3164(lbl_8053AC98, &v, S32(p, 4), S32(p, 0x3b4))) {
-            char* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-            if (actor)
-                ((Actor*)actor)->v16();
+        JGeometry::TVec3<f32> groundPos = VEC(p, 0x2f4);
+        groundPos.z = 0.0f;
+        if (fn_802A3164(lbl_8053AC98, &groundPos, S32(p, 4), S32(p, 0x3b4))) {
+            char* held = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
+            if (held)
+                ((Actor*)held)->v16();
         }
     }
+    // Blocked: fall back to pose 1 and give the player a push if standing still
     if (fn_8025EB18(p)) {
         p[0x3fd] = 1;
         p[0x459] = 0;
-        const volatile JGeometry::TVec3<f32>& pos2 = lbl_8046B310[S32(p, 0x3dc) * 5 + U8(p, 0x3fd)];
-        f32 x2 = pos2.x;
-        f32 y2 = pos2.y;
+        const volatile JGeometry::TVec3<f32>& offset2 = lbl_8046B310[S32(p, 0x3dc) * 5 + U8(p, 0x3fd)];
+        f32 x2 = offset2.x;
+        f32 y2 = offset2.y;
         F32(p, 0x2f4) = x2;
-        f32 z2 = pos2.z;
+        f32 z2 = offset2.z;
         F32(p, 0x2f8) = y2;
         F32(p, 0x2fc) = z2;
         VEC(p, 0x2f4).add(VEC(p, 8));
         if (VEC(p, 0x35c).length() < lbl_80540188) {
-            const volatile JGeometry::TVec3<f32>& pos3 = lbl_8046B310[S32(p, 0x3dc) * 5 + 2];
-            f32 x3 = pos3.x;
-            f32 y3 = pos3.y;
+            const volatile JGeometry::TVec3<f32>& push = lbl_8046B310[S32(p, 0x3dc) * 5 + 2];
+            f32 x3 = push.x;
+            f32 y3 = push.y;
             F32(p, 0x35c) = x3;
-            f32 z3 = pos3.z;
+            f32 z3 = push.z;
             F32(p, 0x360) = y3;
             F32(p, 0x364) = z3;
             VEC(p, 0x35c).z = 0.0f;
