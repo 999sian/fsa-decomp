@@ -572,7 +572,7 @@ extern void* lbl_804AF490[];
 extern char lbl_804756D8[];
 extern char lbl_804756F4[];
 
-extern "C" void* fn_80391A1C(void* this_, s32 param2) {
+extern "C" void* __ct__6MsgSubFl(void* this_, s32 param2) {
     char* p = (char*)this_;
     *(void**)p = lbl_804AF490;
     *(s32*)(p + 0x18) = param2;
