@@ -905,8 +905,8 @@ static inline void key0LinkPacked(char* p, u32& packed, u32& id) {
     } else {
         packed = *(u16*)(p + 0x2aa) << 8;
     }
-    key0LinkRefs(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                 packed, id = *(u32*)(p + 0x238));
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
 }
 
 static inline u32 key0PackHome(char* p) {
