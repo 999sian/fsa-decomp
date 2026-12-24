@@ -42,7 +42,7 @@ extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void fn_802D79E8(void* mgr, u32 room, s32 a, f32 x, f32 y);
 extern "C" u8 fn_80388CAC(s32 i, s32 id);
 extern "C" void fn_80337A08(u8* this_);
-extern "C" void fn_803376B0(u8* this_);
+extern "C" void AnimKind_AdvanceFrame(u8* this_);
 extern const f32 lbl_80542068;
 extern const f32 lbl_8054206C;
 extern const f32 lbl_80542070;
@@ -72,7 +72,7 @@ extern "C" Actor* fn_80337650(Actor* p, s16 n) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_803376B0(u8* this_) {
+extern "C" void AnimKind_AdvanceFrame(u8* this_) {
     *(s32*)(this_ + 0x234) = *(s32*)(this_ + 0x234) - 1;
     if (*(s32*)(this_ + 0x234) > 0) {
         return;
@@ -518,7 +518,7 @@ extern "C" void fn_80337DEC(u8* this_) {
         break;
     }
     fn_80337A08(this_);
-    fn_803376B0(this_);
+    AnimKind_AdvanceFrame(this_);
     if (*(s32*)(this_ + 0x240) > 0) {
         *(s32*)(this_ + 0x240) = *(s32*)(this_ + 0x240) - 1;
     }
