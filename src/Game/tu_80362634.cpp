@@ -759,35 +759,41 @@ extern "C" f32 lbl_80542BAC;
 extern "C" f32 lbl_80542BB0;
 extern "C" f32 __fres(f32);
 #pragma opt_propagation off
+// Walks the actor around the circle centred at (1808, 3296) at 1.3 units a frame, hopping (z velocity 3, gravity
+// 0.125) when the tile 24 units ahead is tile 0x1a8; once the turn ends (angle 0xe000) it faces direction 0 again.
+// Below the circle's centre line it just keeps direction 0's velocity. Then steps its animation sequence.
 extern "C" void fn_80363FFC_walkAroundCircle(char* self) {
-    int nextAng;
-    Vec v;
-    int rx;
-    int ry;
+    int angle;
+    Vec centre;
+    int aheadX;
+    int aheadY;
 
+    // the point 24 units ahead in the direction of travel
     if (0.0f == *(f32*)(self + 0x3c)) {
-        rx = (s32)*(f32*)(self + 0xc);
+        aheadX = (s32)*(f32*)(self + 0xc);
         if (*(f32*)(self + 0x40) < 0.0f) {
-            ry = (s32)(*(f32*)(self + 0x10) - lbl_80542B94);
+            aheadY = (s32)(*(f32*)(self + 0x10) - lbl_80542B94);
         } else {
-            ry = (s32)(lbl_80542B94 + *(f32*)(self + 0x10));
+            aheadY = (s32)(lbl_80542B94 + *(f32*)(self + 0x10));
         }
     } else {
-        ry = (s32)*(f32*)(self + 0x10);
+        aheadY = (s32)*(f32*)(self + 0x10);
         if (*(f32*)(self + 0x3c) < 0.0f) {
-            rx = (s32)(*(f32*)(self + 0xc) - lbl_80542B94);
+            aheadX = (s32)(*(f32*)(self + 0xc) - lbl_80542B94);
         } else {
-            rx = (s32)(lbl_80542B94 + *(f32*)(self + 0xc));
+            aheadX = (s32)(lbl_80542B94 + *(f32*)(self + 0xc));
         }
     }
 
     if (0.0f == *(volatile f32*)(self + 0x44) && 0.0f == *(f32*)(self + 0x14)) {
-        *(u16*)(self + 0x27a) = MapData_GetTile(*(void**)((char*)lbl_8053AB10 + 0x20), *(u32*)(self + 4), ((((u32)ry & 0x100) << 1) | ((u32)rx & 0x100) | ((u32)ry & 0xf0) | ((u32)rx >> 4 & 0xf))) & 0x3ff;
+        // on the ground: hop if the cell ahead is tile 0x1a8
+        *(u16*)(self + 0x27a) = MapData_GetTile(*(void**)((char*)lbl_8053AB10 + 0x20), *(u32*)(self + 4), ((((u32)aheadY & 0x100) << 1) | ((u32)aheadX & 0x100) | ((u32)aheadY & 0xf0) | ((u32)aheadX >> 4 & 0xf))) & 0x3ff;
         if (*(u16*)(self + 0x27a) == 0x1a8) {
             *(s32*)(self + 0x264) = 0;
             *(f32*)(self + 0x44) = 3.0f;
         }
     } else {
+        // in the air: fall until it lands
         if (*(f32*)(self + 0x14) > 0.0f) {
             *(f32*)(self + 0x44) = *(f32*)(self + 0x44) - lbl_80542B9C;
         } else {
@@ -798,22 +804,22 @@ extern "C" void fn_80363FFC_walkAroundCircle(char* self) {
         *(s32*)(self + 0x25c) = 1;
     }
 
-    v.x = lbl_80542BA0;
-    v.y = lbl_80542BA4;
-    v.z = 0.0f;
+    centre.x = lbl_80542BA0;
+    centre.y = lbl_80542BA4;
+    centre.z = 0.0f;
     if (*(f32*)(self + 0xc) >= lbl_80542BA0) {
         if (*(f32*)(self + 0x10) < lbl_80542BA4) {
-            f32 dist;
+            f32 radius;
             f32 radians = JMath::atanTable_.atan2_(*(f32*)(self + 0x10) - lbl_80542BA4, *(f32*)(self + 0xc) - lbl_80542BA0);
             radians *= lbl_80542B50;
-            s32 ang = (s32)radians;
-            dist = PSVECDistance((Vec*)(self + 0xc), &v);
-            f32 inv = __fres(lbl_80542BA8 * dist);
-            nextAng = ang + (s32)(lbl_80542BAC * (inv * lbl_80542BB0));
-            u16 a = nextAng;
-            *(f32*)(self + 0xc) = dist * JMath::sincosTable_.mTable[a >> 5].second + v.x;
-            *(f32*)(self + 0x10) = dist * JMath::sincosTable_.mTable[a >> 5].first + v.y;
-            if ((u16)nextAng >= 0xe000) {
+            s32 current = (s32)radians;
+            radius = PSVECDistance((Vec*)(self + 0xc), &centre);
+            f32 invCircumference = __fres(lbl_80542BA8 * radius);
+            angle = current + (s32)(lbl_80542BAC * (invCircumference * lbl_80542BB0));
+            u16 a = angle;
+            *(f32*)(self + 0xc) = radius * JMath::sincosTable_.mTable[a >> 5].second + centre.x;
+            *(f32*)(self + 0x10) = radius * JMath::sincosTable_.mTable[a >> 5].first + centre.y;
+            if ((u16)angle >= 0xe000) {
                 *(s32*)(self + 0x23c) = 0;
                 if (*(s32*)(self + 0x238) == 0) {
                     *(s32*)(self + 0x26c) = 0x32f;
@@ -833,13 +839,14 @@ extern "C" void fn_80363FFC_walkAroundCircle(char* self) {
     }
     JMathInlineVEC::PSVECAdd((Vec*)(self + 0xc), (Vec*)(self + 0x3c), (Vec*)(self + 0xc));
 
+    // next animation step: the durations at +0x270 end with a negative byte
     if (*(s32*)(self + 0x25c) == 0) {
         *(s32*)(self + 0x268) += 1;
         if ((s8)(*(u8**)(self + 0x270))[*(s32*)(self + 0x268)] < 0) {
             *(s32*)(self + 0x268) = 0;
         }
         *(s32*)(self + 0x25c) = (s8)(*(u8**)(self + 0x270))[*(s32*)(self + 0x268)];
-            *(s32*)(self + 0x264) = (s8)(*(u8**)(self + 0x274))[*(s32*)(self + 0x268)];
+        *(s32*)(self + 0x264) = (s8)(*(u8**)(self + 0x274))[*(s32*)(self + 0x268)];
     }
 }
 #pragma opt_propagation reset
