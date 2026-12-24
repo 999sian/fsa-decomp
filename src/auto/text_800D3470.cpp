@@ -710,7 +710,7 @@ extern "C" void fn_800D36E0(u32* param_1) {
     param_1[1] = 0;
 }
 
-extern "C" void fn_800D36EC(J3DTevBlockPatched* this_) {
+extern "C" void initialize__18J3DTevBlockPatchedFv(J3DTevBlockPatched* this_) {
 	u32* src = (u32*)&j3dDefaultTevColor;
 	for (int i = 0; i < 8; i++) {
 		this_->mTexIndices[i] = 0xffff;

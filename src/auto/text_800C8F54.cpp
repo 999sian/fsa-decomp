@@ -533,7 +533,7 @@ extern "C" s32 fn_800CAEC8(void* self, void* mat, s32 idx, u32 flags);
 extern "C" void* createColorBlock__11J3DMaterialFUl(u32);
 extern "C" void* createIndBlock__11J3DMaterialFi(int);
 extern "C" void* createPEBlock__11J3DMaterialFUlUl(u32, u32);
-extern "C" void fn_800D36EC(void* tev);
+extern "C" void initialize__18J3DTevBlockPatchedFv(void* tev);
 extern "C" char __vt__18J3DPatchedMaterial[];
 extern "C" char __vt__21J3DTexGenBlockPatched[];
 extern "C" char lbl_8049B440[];
@@ -904,7 +904,7 @@ struct PatchedTevBlockMem {
         __construct_array(body + 0x74, __ct__14J3DIndTevStageFv, 0, 4, 8);
         __construct_array(body + 0x94, __ct__13J3DGXColorS10Fv, 0, 8, 4);
         __construct_array(body + 0xb4, __ct__10J3DGXColorFv, 0, 4, 4);
-        fn_800D36EC(this);
+        initialize__18J3DTevBlockPatchedFv(this);
     }
 };
 
@@ -924,7 +924,7 @@ static inline void* ctorTevBlockPatched(void* tev) {
     __construct_array((u8*)tev + 0x78, __ct__14J3DIndTevStageFv, 0, 4, 8);
     __construct_array((u8*)tev + 0x98, __ct__13J3DGXColorS10Fv, 0, 8, 4);
     __construct_array((u8*)tev + 0xb8, __ct__10J3DGXColorFv, 0, 4, 4);
-    fn_800D36EC(tev);
+    initialize__18J3DTevBlockPatchedFv(tev);
     return tev;
 }
 
