@@ -464,63 +464,6 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
 
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
-// Blows the house up: tells the players standing in it, then the effects and the sound.
-static inline void housDestroy(HousObj* self) {
-    s32 i;
-    s32 n;
-    char* pc;
-    char* q;
-    s32 j;
-
-    for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i) != 0 && IsPlayerLinked(i) == 0) {
-            n = (*(u32*)((char*)self + 0x90) >> 7) & 0x1f;
-            n = n == 0 ? 0 : n + 7;
-            if (n == fn_8023DE58(i)) {
-                n = self->room;
-                if (fn_802317F0(i, n, GetPlayerPosition(i), &self->pos, 0x1f) != 0) {
-                    *((char*)self + (i + 0x2bc)) = 1;
-                } else {
-                    n = self->room;
-                    *((char*)self + (i + 0x2bc)) = fn_802317F0(i, n, GetPlayerPosition(i), &self->pos, 0x21);
-                }
-            }
-        }
-    }
-
-    fn_802D6A9C();
-    pc = (char*)GetStageTypeName();
-    SpawnParticleEffect(self->room, &self->pos, 1.0f, 0x82, 1, 0, 0, 0, 1);
-    SpawnParticleEffect(self->room, &self->pos, 1.0f, 0x83, 1, 0, 0, 0, 1);
-    SpawnParticleEffect(self->room, &self->pos, 1.0f, 0x84, 1, 0, 0, 0, 1);
-    if (*pc == 'r' || *pc == 's') {
-        SpawnParticleEffect(self->room, &self->pos, 1.0f, 0x80, 1, 0, 0, 0, 1);
-    } else {
-        SpawnParticleEffect(self->room, &self->pos, 1.0f, 0x81, 1, 0, 0, 0, 1);
-    }
-    Actor_PlaySound(self, 0x30092, 0);
-
-    q = (char*)self;
-    for (s32 row = 0; row < 2; row++) {
-        for (s32 col = 0; col < 2; col++) {
-            JPABaseEmitter* emitter = *(JPABaseEmitter**)(q + 0x2fc + col * 4);
-            if (emitter != 0) {
-                emitter->becomeInvalidEmitter();
-                *(JPABaseEmitter**)(q + 0x2fc + col * 4) = 0;
-            }
-        }
-        q += 8;
-    }
-
-    for (j = 0, q = (char*)self; j < *(s32*)((char*)self + 0x2a4); q += 4, j++) {
-        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x27c));
-        if (actor != 0) {
-            *(u8*)(actor + 0x11c) = 0;
-        }
-    }
-
-    self->isDestroyed = 1;
-}
 extern "C" void fn_80295C40(void* p) {
     s32 i;
     s32 n;
@@ -533,12 +476,12 @@ extern "C" void fn_80295C40(void* p) {
             n = (*(u32*)((char*)p + 0x90) >> 7) & 0x1f;
             n = n == 0 ? 0 : n + 7;
             if (n == fn_8023DE58(i)) {
-                n = ((HousObj*)p)->room;
-                if (fn_802317F0(i, n, GetPlayerPosition(i), &((HousObj*)p)->pos, 0x1f) != 0) {
+                n = *(s32*)((char*)p + 4);
+                if (fn_802317F0(i, n, GetPlayerPosition(i), (void*)((u32)p + 0xc), 0x1f) != 0) {
                     *((char*)p + (i + 0x2bc)) = 1;
                 } else {
-                    n = ((HousObj*)p)->room;
-                    *((char*)p + (i + 0x2bc)) = fn_802317F0(i, n, GetPlayerPosition(i), &((HousObj*)p)->pos, 0x21);
+                    n = *(s32*)((char*)p + 4);
+                    *((char*)p + (i + 0x2bc)) = fn_802317F0(i, n, GetPlayerPosition(i), (void*)((u32)p + 0xc), 0x21);
                 }
             }
         }
