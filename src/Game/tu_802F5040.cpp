@@ -911,6 +911,15 @@ static inline u8 TrailClampColor802F(s32 v) {
     }
     return c;
 }
+static inline s32 TrailMin802F(s32 a, s32 b) {
+    return a < b ? a : b;
+}
+static inline u8 TrailMulColor802F(u8 a, u8 b) {
+    return a * b / 255;
+}
+static inline u8 TrailAddColor802F(u8 a, u8 b) {
+    return TrailMin802F(a + b, 0xff);
+}
 #pragma opt_common_subs on
 extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 param_5, s32 param_6, u8* __restrict param_7) {
     SpriteTrails802F* self = (SpriteTrails802F*)this_;
