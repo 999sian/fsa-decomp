@@ -864,28 +864,31 @@ static inline void drawOwlDefault(u8* param_1) {
     }
 }
 
-extern "C" void Owl_Draw(u8* param_1) {
-    if (*(u8*)(param_1 + 0x2b0) != 0) {
-        if (*(s32*)(param_1 + 0x270) == 0) {
-            if (*(s32*)(param_1 + 0x278) == 1) {
-                fn_803616FC(param_1);
-            } else if (*(s32*)(param_1 + 0x278) == 0) {
-                fn_80361424(param_1);
+// Draws the actor once it's visible (+0x2B0): normally by its draw mode (+0x278: 1, 0, or the
+// default enemy_gc sprite); otherwise frame +0x238 + +0x23C of enemy_both2_sob.bin, with a
+// sprite shadow (0x407: ACTOR_SHADOW_SPRITE | ACTOR_SHADOW_FADE_WITH_ACTOR) on the TV.
+extern "C" void Owl_Draw(u8* owl) {
+    if (*(u8*)(owl + 0x2b0) != 0) {
+        if (*(s32*)(owl + 0x270) == 0) {
+            if (*(s32*)(owl + 0x278) == 1) {
+                fn_803616FC(owl);
+            } else if (*(s32*)(owl + 0x278) == 0) {
+                fn_80361424(owl);
             } else {
-                drawOwlDefault(param_1);
+                drawOwlDefault(owl);
             }
         } else {
             DrawRec rec;
             rec.b1f = 0;
-            rec.b1c = *(u8*)(param_1 + 0x24c);
-            rec.b1d = *(u8*)(param_1 + 0x24d);
-            Actor_DrawSprite(param_1, sEnemyBoth2SpriteFile, *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c), &rec, -1, 1.0f, 1.0f);
-            if (*(s8*)(param_1 + 0x24c) < 0) {
+            rec.b1c = *(u8*)(owl + 0x24c);
+            rec.b1d = *(u8*)(owl + 0x24d);
+            Actor_DrawSprite(owl, sEnemyBoth2SpriteFile, *(s32*)(owl + 0x238) + *(s32*)(owl + 0x23c), &rec, -1, 1.0f, 1.0f);
+            if (*(s8*)(owl + 0x24c) < 0) {
                 rec.b1c = 0;
             }
-            s32 id = *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c);
-            if (*(u32*)(param_1 + 0x138) == 0) {
-                Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, sEnemyBoth2SpriteFile, id, 0);
+            s32 frame = *(s32*)(owl + 0x238) + *(s32*)(owl + 0x23c);
+            if (*(u32*)(owl + 0x138) == 0) {
+                Actor_DrawShadow(*(s32*)(owl + 4), owl + 0xc, &rec, 0x407, sEnemyBoth2SpriteFile, frame, 0);
             }
         }
     }
