@@ -1679,82 +1679,85 @@ bool fn_802684A4(char*, f32*, s32);
 bool fn_802DEABC();
 void fn_80272160(char*, s32, char*, s32);
 void Player_AdvanceWarpAnimation(char*);
-void Player_UpdateWarpMove(char* p) {
-    if (U8(p, 0x3fc) < 0x3a) {
-        goto tail;
+// Warp state update: on the move frame, puts the player at the destination (or a fallback spot
+// when it can't stand there), switches its room, sets its height and plays the arrival sound; every
+// frame it advances the warp animation and keeps the carry position above the player.
+void Player_UpdateWarpMove(char* player) {
+    if (U8(player, WARP_FRAMES) < WARP_MOVE_FRAME) {
+        goto animate;
     }
-    U8(p, 0x3fc) = 0x3a;
-    U8(p, 0x3fd) = 0;
-    U8(p, 0x3fb) = 1;
-    fn_80241454(p, 0);
-    if (fn_80301CD0(PTR(p, 0x4))) {
-        goto tail;
+    U8(player, WARP_FRAMES) = WARP_MOVE_FRAME;
+    U8(player, WARP_ANIMATION_PHASE) = 0;
+    U8(player, WARP_MOVED) = 1;
+    fn_80241454(player, 0);
+    if (fn_80301CD0(PTR(player, WARP_PLAYER_INDEX))) {
+        goto animate;
     }
-    if ((u8)fn_80240670(p)) {
-        if (fn_8022D75C(fn_8024064C(p))) {
+    if ((u8)fn_80240670(player)) {
+        if (fn_8022D75C(fn_8024064C(player))) {
             return;
         }
-        if (S32(p, 0xcf4) == 0x12) {
-            VEC(p, 0xcd4) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8024064C(p));
-            S32(p, 0xce4) = fn_8023DE58(fn_8024064C(p));
+        if (S32(player, WARP_KIND) == 0x12) {
+            VEC(player, WARP_DESTINATION_POSITION) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8024064C(player));
+            S32(player, WARP_DESTINATION_ROOM) = fn_8023DE58(fn_8024064C(player));
         }
     }
-    if (S32(p, 0x3b4) < 8) {
-        VEC(p, 0xcb0) = VEC(p, 0x8);
+    if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
+        VEC(player, WARP_LAST_TV_POSITION) = VEC(player, WARP_POSITION);
     }
-    U8(p, 0x124d) = 0;
-        if (!fn_80251AEC(p, 0x1f)) {
-            goto tail;
+    U8(player, WARP_STATE_LOCKED) = 0;
+        if (!fn_80251AEC(player, WARP_STATE_MOVE)) {
+            goto animate;
         }
-    if ((u8)fn_80241E28(p, S32(p, 0xce4), (JGeometry::TVec3<f32>*)(p + 0xcd4))) {
-        if (fn_802486A0(p) == 5 && Player_IsLinked(p)) {
-            f32* v = (f32*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
-            F32(p, 0xcd4) = v[0];
-            F32(p, 0xcd8) = v[1];
-            F32(p, 0xcdc) = v[2];
+    if ((u8)fn_80241E28(player, S32(player, WARP_DESTINATION_ROOM), (JGeometry::TVec3<f32>*)(player + WARP_DESTINATION_POSITION))) {
+        if (fn_802486A0(player) == 5 && Player_IsLinked(player)) {
+            f32* target = (f32*)GetPlayerPosition(Player_GetLinkTargetIndex(player));
+            F32(player, WARP_DESTINATION_POSITION + 0) = target[0];
+            F32(player, WARP_DESTINATION_POSITION + 4) = target[1];
+            F32(player, WARP_DESTINATION_POSITION + 8) = target[2];
         }
-        u16 mode = fn_8022461C((s32)(p + 0xcd4), S32(p, 0xce4));
-        if (fn_802265DC((f32*)(p + 0xcd4), S32(p, 0xce4), 1) || mode == 3 || mode == 0xe || fn_802684A4(p, (f32*)(p + 0xcd4), S32(p, 0xce4))) {
-                if (S32(p, 0xce4) < 8) {
-                    F32(p, 0xcd4) = F32(p, 0x2c4);
-                    F32(p, 0xcd8) = F32(p, 0x2c8);
-                    F32(p, 0xcdc) = F32(p, 0x2cc);
+        u16 ground = fn_8022461C((s32)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM));
+        if (fn_802265DC((f32*)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM), 1) || ground == 3 || ground == 0xe || fn_802684A4(player, (f32*)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM))) {
+                if (S32(player, WARP_DESTINATION_ROOM) < WARP_TV_ROOM_COUNT) {
+                    F32(player, WARP_DESTINATION_POSITION + 0) = F32(player, WARP_TV_FALLBACK_POSITION + 0);
+                    F32(player, WARP_DESTINATION_POSITION + 4) = F32(player, WARP_TV_FALLBACK_POSITION + 4);
+                    F32(player, WARP_DESTINATION_POSITION + 8) = F32(player, WARP_TV_FALLBACK_POSITION + 8);
                 } else {
-                    F32(p, 0xcd4) = F32(p, 0xcbc);
-                    F32(p, 0xcd8) = F32(p, 0xcc0);
-                    F32(p, 0xcdc) = F32(p, 0xcc4);
+                    F32(player, WARP_DESTINATION_POSITION + 0) = F32(player, WARP_GBA_FALLBACK_POSITION + 0);
+                    F32(player, WARP_DESTINATION_POSITION + 4) = F32(player, WARP_GBA_FALLBACK_POSITION + 4);
+                    F32(player, WARP_DESTINATION_POSITION + 8) = F32(player, WARP_GBA_FALLBACK_POSITION + 8);
                 }
         }
     }
-    S32(p, 0x3b4) = S32(p, 0xce4);
-    VEC(p, 0x8) = VEC(p, 0xcd4);
-    if (fn_802DEABC() && S32(p, 0x3b4) <= 8 && (S32(p, 0xcf4) == 9 || S32(p, 0xcf4) == 0x12)) {
-        if (!(u8)fn_80240670(p)) fn_80272160(p, 2, p + 8, 0x11);
-    } else if (S32(p, 0x3b4) > 8 && (S32(p, 0xcf4) == 9 || S32(p, 0xcf4) == 0x12)) {
-        if (!(u8)fn_80240670(p)) fn_80272160(p, 2, p + 8, 0x11);
+    S32(player, WARP_ROOM) = S32(player, WARP_DESTINATION_ROOM);
+    VEC(player, WARP_POSITION) = VEC(player, WARP_DESTINATION_POSITION);
+    if (fn_802DEABC() && S32(player, WARP_ROOM) <= WARP_TV_ROOM_COUNT && (S32(player, WARP_KIND) == 9 || S32(player, WARP_KIND) == 0x12)) {
+        if (!(u8)fn_80240670(player)) fn_80272160(player, 2, player + WARP_POSITION, 0x11);
+    } else if (S32(player, WARP_ROOM) > WARP_TV_ROOM_COUNT && (S32(player, WARP_KIND) == 9 || S32(player, WARP_KIND) == 0x12)) {
+        if (!(u8)fn_80240670(player)) fn_80272160(player, 2, player + WARP_POSITION, 0x11);
     }
-    if (S32(p, 0xcf4) == 9) {
-        F32(p, 0x10) = lbl_805405B4;
-    } else if (S32(p, 0xcf4) == 0x24) {
-        F32(p, 0x10) = lbl_80540620;
+    if (S32(player, WARP_KIND) == 9) {
+        F32(player, WARP_POSITION_Z) = lbl_805405B4;
+    } else if (S32(player, WARP_KIND) == 0x24) {
+        F32(player, WARP_POSITION_Z) = lbl_80540620;
     } else {
-        s32 r30 = S32(p, 0x3b4);
-        u8* base = (u8*)fn_802D6A9C() + 0x10000;
-        if (base[r30 + 0x31df]) {
-            F32(p, 0x10) = lbl_805405B4;
-        } else if (S32(p, 0xce4) >= 8) {
-            F32(p, 0x10) = lbl_80540620;
+        s32 room = S32(player, WARP_ROOM);
+        u8* roomFlags = (u8*)fn_802D6A9C() + 0x10000;
+        if (roomFlags[room + 0x31df]) {
+            F32(player, WARP_POSITION_Z) = lbl_805405B4;
+        } else if (S32(player, WARP_DESTINATION_ROOM) >= WARP_TV_ROOM_COUNT) {
+            F32(player, WARP_POSITION_Z) = lbl_80540620;
         } else {
-            F32(p, 0x10) = lbl_805405B4;
+            F32(player, WARP_POSITION_Z) = lbl_805405B4;
         }
     }
-    fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
-tail:
-    Player_AdvanceWarpAnimation(p);
-    F32(p, 0x2f4) = F32(p, 0x8);
-    F32(p, 0x2f8) = F32(p, 0xc);
-    F32(p, 0x2fc) = F32(p, 0x10);
-    F32(p, 0x2fc) = F32(p, 0x2fc) + lbl_805405A8;
+    fn_8030BD3C((void*)S32(player, WARP_ROOM_VIEW), S32(player, WARP_PLAYER_INDEX));
+animate:
+    Player_AdvanceWarpAnimation(player);
+    F32(player, WARP_CARRY_POSITION_X) = F32(player, WARP_POSITION_X);
+    F32(player, WARP_CARRY_POSITION_Y) = F32(player, WARP_POSITION_Y);
+    F32(player, WARP_CARRY_POSITION_Z) = F32(player, WARP_POSITION_Z);
+    F32(player, WARP_CARRY_POSITION_Z) = F32(player, WARP_CARRY_POSITION_Z) + lbl_805405A8;
 }
 
 void fn_80293E8C(char* p) {
