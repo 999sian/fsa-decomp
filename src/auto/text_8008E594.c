@@ -12,7 +12,7 @@ extern "C" void fn_8008E6F8(void);
 extern "C" void fn_8008E6A4(void);
 extern char lbl_8052E8A0[];
 extern char lbl_804BA498[];
-extern char lbl_8052EA58[];
+extern char JUTGamePad_mPadButton[];
 extern char lbl_8052EB18[];
 extern char lbl_8052EB58[];
 extern char JUTGamePadLongPress_sPatternList[];
@@ -23,7 +23,7 @@ extern "C" void fn_8008E594(void)
 {
     __ct__10JSUPtrListFb(lbl_8052E8A0, 0);
     __register_global_object(lbl_8052E8A0, (void*)fn_8008E750, lbl_804BA498);
-    __construct_array(lbl_8052EA58, (void*)fn_8008E714, NULL, 0x30, 4);
+    __construct_array(JUTGamePad_mPadButton, (void*)fn_8008E714, NULL, 0x30, 4);
     __construct_array(lbl_8052EB18, (void*)fn_8008E6F8, NULL, 0x10, 4);
     __construct_array(lbl_8052EB58, (void*)fn_8008E6F8, NULL, 0x10, 4);
     lbl_8053A948 = (OSTime)(OS_TIMER_CLOCK / 60) * 30;
