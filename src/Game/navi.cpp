@@ -56,7 +56,7 @@ extern "C" void* fn_8021ED04(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_8021DFAC(char* p, s32 state);
+extern "C" void Navi_SetState(char* p, s32 state);
 typedef u16 EffectId;
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, EffectId kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void detach__5ActorFv(void* this_);
@@ -203,13 +203,13 @@ extern const f32 lbl_8053FD7C;
 
 extern "C" void fn_8021D734(char* p) {
     if (*(s32*)(p + 0x248) != 8) {
-        fn_8021DFAC(p, 8);
+        Navi_SetState(p, 8);
     }
 }
 
 extern "C" void fn_8021D764(char* p) {
     if (*(s32*)(p + 0x248) != 6) {
-        fn_8021DFAC(p, 6);
+        Navi_SetState(p, 6);
     }
 }
 
@@ -275,16 +275,10 @@ extern "C" void fn_8021D7A8(char* p) {
         LimtDrawParam prm;
         prm.reset();
         ((u8*)&prm.m40)[3] = (s32)*(f32*)(p + 0x2b8);
-        u8 flag = prm.m51;
-        switch (*(s32*)(p + 0x248)) {
-        case 9:
-            flag = prm.m50;
-            break;
-        default:
-            break;
-        }
-        prm.m50 = flag;
-        fn_801F02BC(p, lbl_8046A7D8, lbl_8046A7C0[*(u8*)(p + 0x2ac)] + *(s32*)(p + 0x280), prm.mIdx, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
+        prm.m50 = naviIsState9(p);
+        s32 id = lbl_8046A7C0[*(u8*)(p + 0x2ac)];
+        id += *(s32*)(p + 0x280);
+        fn_801F02BC(p, lbl_8046A7D8, id, prm.mIdx, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
     }
 }
 
@@ -458,12 +452,12 @@ extern "C" void fn_8021DC44(char* p) {
     switch (*(s32*)(p + 0x248)) {
     case 0:
         if (*(s32*)(p + 0x24c) >= 5) {
-            fn_8021DFAC(p, 1);
+            Navi_SetState(p, 1);
         }
         break;
     case 1:
         if (*(s32*)(p + 0x24c) >= 0x2d) {
-            fn_8021DFAC(p, 2);
+            Navi_SetState(p, 2);
         }
         break;
     case 2:
@@ -474,7 +468,7 @@ extern "C" void fn_8021DC44(char* p) {
         if (*(s32*)(p + 0x2b4) < 0) {
             *(s32*)(p + 0x2b4) = 0;
         }
-        fn_8021DFAC(p, 5);
+        Navi_SetState(p, 5);
         break;
     case 3: {
         *(s32*)(p + 0x2b4) = fn_801D05F8(p, p + 0xc, lbl_8053FD8C * (f32)*(u8*)(p + 0x2ad));
@@ -491,13 +485,13 @@ extern "C" void fn_8021DC44(char* p) {
             flag = 1;
         }
         if (flag && fn_8023077C()) {
-            fn_8021DFAC(p, 4);
+            Navi_SetState(p, 4);
         }
         break;
     }
     case 4:
         if (*(s32*)(p + 0x24c) >= 0x78) {
-            fn_8021DFAC(p, 5);
+            Navi_SetState(p, 5);
         } else {
             fn_8021E4F8(p);
         }
@@ -527,7 +521,7 @@ extern "C" void fn_8021DC44(char* p) {
             u16* q = fn_8021F064();
             *q |= 1;
         } else {
-            fn_8021DFAC(p, 6);
+            Navi_SetState(p, 6);
         }
         break;
     }
@@ -546,21 +540,21 @@ extern "C" void fn_8021DC44(char* p) {
             u16* q = fn_8021F064();
             *q |= 2;
         } else if (*(u32*)(p + 0x230) & 0x8000) {
-            fn_8021DFAC(p, 10);
+            Navi_SetState(p, 10);
         } else {
-            fn_8021DFAC(p, 7);
+            Navi_SetState(p, 7);
         }
         break;
     case 7:
         if (*(s32*)(p + 0x24c) >= 0x78) {
-            fn_8021DFAC(p, 3);
+            Navi_SetState(p, 3);
         } else {
             fn_8021E4F8(p);
         }
         break;
     case 10:
         if (*(s32*)(p + 0x24c) >= 0xf0) {
-            fn_8021DFAC(p, 3);
+            Navi_SetState(p, 3);
             break;
         }
         if (*(s32*)(p + 0x24c) != 0x78) {
@@ -576,12 +570,12 @@ extern "C" void fn_8021DC44(char* p) {
         break;
     case 8:
         if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250)) {
-            fn_8021DFAC(p, 9);
+            Navi_SetState(p, 9);
         }
         break;
     case 9:
         if (*(f32*)(p + 0x14) >= lbl_8053FD64) {
-            fn_8021DFAC(p, 3);
+            Navi_SetState(p, 3);
         }
         break;
     }
@@ -590,7 +584,7 @@ extern "C" void fn_8021DC44(char* p) {
 /* Puts Navi in a new state (NaviState) and does what has to happen once on entering it: effects, the orbit she
    flies in on, turning the players to her, or letting go of them. (this_ + 0xc is mPos: the compiler keeps
    &mPos in a register, which doesn't match.) */
-extern "C" void fn_8021DFAC(char* this_, s32 state) {
+extern "C" void Navi_SetState(char* this_, s32 state) {
     switch (state) {
     case NAVI_STATE_OPENING_WAIT:
         break;
