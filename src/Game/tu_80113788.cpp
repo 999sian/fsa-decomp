@@ -381,8 +381,7 @@ extern f32 lbl_8053C68C;
 extern f32 lbl_8053C6AC;
 
 static inline void* findActor(u32 kind) {
-    s32 handle = fn_801F7A08(GetActorPool(), kind);
-    return ActorPool_GetByHandle(GetActorPool(), handle);
+    return ActorPool_GetByHandle(GetActorPool(), fn_801F7A08(GetActorPool(), kind));
 }
 
 static inline void deleteEffects(char* self) {
