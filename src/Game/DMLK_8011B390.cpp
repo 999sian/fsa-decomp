@@ -9,7 +9,7 @@
 
 #include "Game/DmlkActor.h"
 
-extern "C" void fn_8011B878(u8* this_, s32 id);
+extern "C" void DmlkActor_SetState(u8* this_, s32 id);
 extern "C" void* GetDemoState(void);
 extern "C" s32 lbl_80464AF8[];
 
@@ -112,59 +112,59 @@ extern "C" void fn_8011BDEC(u8* this_) {
         break;
     case 0:
         if (v == lbl_80464AF8[1]) {
-            fn_8011B878(this_, 1);
+            DmlkActor_SetState(this_, 1);
         } else if (v == lbl_80464AF8[2]) {
-            fn_8011B878(this_, 2);
+            DmlkActor_SetState(this_, 2);
         } else if (v == lbl_80464AF8[3]) {
-            fn_8011B878(this_, 3);
+            DmlkActor_SetState(this_, 3);
         } else if (v == lbl_80464AF8[4]) {
-            fn_8011B878(this_, 4);
+            DmlkActor_SetState(this_, 4);
         } else if (v == lbl_80464AF8[6]) {
-            fn_8011B878(this_, 6);
+            DmlkActor_SetState(this_, 6);
         } else if (v == lbl_80464AF8[7]) {
-            fn_8011B878(this_, 7);
+            DmlkActor_SetState(this_, 7);
         } else if (v == lbl_80464AF8[8]) {
-            fn_8011B878(this_, 8);
+            DmlkActor_SetState(this_, 8);
         } else if (v == lbl_80464AF8[9]) {
-            fn_8011B878(this_, 9);
+            DmlkActor_SetState(this_, 9);
         } else if (v == lbl_80464AF8[10]) {
-            fn_8011B878(this_, 10);
+            DmlkActor_SetState(this_, 10);
         } else if (v == lbl_80464AF8[11]) {
-            fn_8011B878(this_, 11);
+            DmlkActor_SetState(this_, 11);
         } else if (v == lbl_80464AF8[12]) {
-            fn_8011B878(this_, 12);
+            DmlkActor_SetState(this_, 12);
         }
         break;
     case 1:
         if (*(s32*)((u8*)GetDemoState() + 4) == 0x11) {
             if (v == lbl_80464AF8[14]) {
-                fn_8011B878(this_, 14);
+                DmlkActor_SetState(this_, 14);
             } else if (v == lbl_80464AF8[15]) {
-                fn_8011B878(this_, 15);
+                DmlkActor_SetState(this_, 15);
             } else if (v == lbl_80464AF8[16]) {
-                fn_8011B878(this_, 16);
+                DmlkActor_SetState(this_, 16);
             } else if (v == lbl_80464AF8[17]) {
-                fn_8011B878(this_, 17);
+                DmlkActor_SetState(this_, 17);
             } else if (v == lbl_80464AF8[18]) {
-                fn_8011B878(this_, 18);
+                DmlkActor_SetState(this_, 18);
             } else if (v == lbl_80464AF8[19]) {
-                fn_8011B878(this_, 19);
+                DmlkActor_SetState(this_, 19);
             } else if (v == lbl_80464AF8[20]) {
-                fn_8011B878(this_, 20);
+                DmlkActor_SetState(this_, 20);
             }
         } else if (*(s32*)((u8*)GetDemoState() + 4) == 2) {
             if (v == lbl_80464AF8[27]) {
-                fn_8011B878(this_, 27);
+                DmlkActor_SetState(this_, 27);
             } else if (v == lbl_80464AF8[28]) {
-                fn_8011B878(this_, 28);
+                DmlkActor_SetState(this_, 28);
             } else if (v == lbl_80464AF8[29]) {
-                fn_8011B878(this_, 29);
+                DmlkActor_SetState(this_, 29);
             } else if (v == lbl_80464AF8[31]) {
-                fn_8011B878(this_, 31);
+                DmlkActor_SetState(this_, 31);
             } else if (v == lbl_80464AF8[32]) {
-                fn_8011B878(this_, 32);
+                DmlkActor_SetState(this_, 32);
             } else if (v == lbl_80464AF8[33]) {
-                fn_8011B878(this_, 33);
+                DmlkActor_SetState(this_, 33);
             }
         }
         break;
@@ -272,7 +272,7 @@ extern "C" void fn_8011C308(u8* this_) {
         break;
     case 4:
         if (dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[4]), lbl_8053C800, lbl_8053C824, 0.0f)) {
-            fn_8011B878(this_, 5);
+            DmlkActor_SetState(this_, 5);
         }
         break;
     case 9:
@@ -309,7 +309,7 @@ extern "C" void fn_8011C308(u8* this_) {
         *(f32*)(this_ + 0x10) -= lbl_8053C830;
         if (*(f32*)(this_ + 0x10) <= *(f32*)(this_ + 0x28) - lbl_8053C834) {
             *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x28) - lbl_8053C834;
-            fn_8011B878(this_, 0x17);
+            DmlkActor_SetState(this_, 0x17);
             break;
         }
         if (*(s32*)((u8*)GetDemoState() + 8) >= 0x52d) {
@@ -329,7 +329,7 @@ extern "C" void fn_8011C308(u8* this_) {
         *(f32*)(this_ + 0x10) -= lbl_8053C830;
         if (*(f32*)(this_ + 0x10) <= *(f32*)(this_ + 0x28)) {
             *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x28);
-            fn_8011B878(this_, 0x17);
+            DmlkActor_SetState(this_, 0x17);
         } else {
             v22 = *(JGeometry::TVec3f*)(this_ + 0xc);
             v22.y += lbl_8053C7E8;
@@ -341,12 +341,12 @@ extern "C" void fn_8011C308(u8* this_) {
     case 23:
         (*(s32*)(this_ + 0x23c))++;
         if (dmlkSink(this_, *(s32*)(this_ + 0x23c), lbl_8053C800, lbl_8053C83C, lbl_8053C840)) {
-            fn_8011B878(this_, 0x18);
+            DmlkActor_SetState(this_, 0x18);
         }
         break;
     case 24:
         Actor_PlaySound(this_, 0x400c7, 0);
-        fn_8011B878(this_, 0x19);
+        DmlkActor_SetState(this_, 0x19);
         break;
     case 25:
         (*(s32*)(this_ + 0x23c))++;
@@ -354,7 +354,7 @@ extern "C" void fn_8011C308(u8* this_) {
             *(s32*)(this_ + 0x23c) = 0;
         }
         if (fn_801F2B7C(this_, 0, -1, 1)) {
-            fn_8011B878(this_, 0x1a);
+            DmlkActor_SetState(this_, 0x1a);
         }
         break;
     case 26:
@@ -364,7 +364,7 @@ extern "C" void fn_8011C308(u8* this_) {
             fx = lbl_8053C848;
         }
         if (dmlkSink(this_, *(s32*)(this_ + 0x23c), lbl_8053C800, 0.0f, fx)) {
-            fn_8011B878(this_, 0x19);
+            DmlkActor_SetState(this_, 0x19);
             if (this_[0x231] != 0) {
                 *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x24) - lbl_8053C7F0;
             } else {
@@ -387,7 +387,7 @@ extern "C" void fn_8011C308(u8* this_) {
             fx = lbl_8053C84C;
         }
         if (dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[29]), lbl_8053C800, lbl_8053C850, fx)) {
-            fn_8011B878(this_, 0x1e);
+            DmlkActor_SetState(this_, 0x1e);
         }
         break;
     case 34:
@@ -414,7 +414,7 @@ extern "C" void fn_8011C308(u8* this_) {
 }
 
 extern "C" void fn_8010DF98(u8* this_);
-extern "C" void fn_8011B878(u8* this_, s32 id);
+extern "C" void DmlkActor_SetState(u8* this_, s32 id);
 extern "C" void fn_800FEB78(u8* this_, s32 flag);
 extern "C" f32 lbl_8053C858;
 extern "C" void fn_8011CB5C(u8* this_) {
@@ -423,12 +423,12 @@ extern "C" void fn_8011CB5C(u8* this_) {
     *(s32*)(this_ + 0x98) = (s8)((*(u32*)(this_ + 0x90) >> 4) & 3);
     switch (*(s32*)(this_ + 0x234)) {
     case 1:
-        fn_8011B878(this_, 0xd);
+        DmlkActor_SetState(this_, 0xd);
         *(s32*)(this_ + 0x98) = 3;
         fn_800FEB78(this_ + 0x278, 0);
         break;
     case 2:
-        fn_8011B878(this_, 0x16);
+        DmlkActor_SetState(this_, 0x16);
         *(s32*)(this_ + 0x98) = 3;
         fn_800FEB78(this_ + 0x278, 1);
         *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + lbl_8053C858;
@@ -596,7 +596,7 @@ static inline void dmlkEmitBurst(u8* this_) { dmlkEmitBurstImpl(this_); }
 static inline void dmlkEmitPuff(u8* this_) { dmlkEmitPuffImpl(this_); }
 /* Puts cutscene Link in a new state (DmlkState): its animation, facing, sound and effects. The movement that
    follows is in fn_8011C308. */
-extern "C" void fn_8011B878(u8* this_, s32 state) {
+extern "C" void DmlkActor_SetState(u8* this_, s32 state) {
     DmlkActor* self = (DmlkActor*)this_;
     JGeometry::TVec3f splitPos;
     switch (state) {
@@ -760,7 +760,7 @@ extern "C" void fn_80230BF4(s32 i, s32 n);
 extern "C" f32 lbl_8053C81C;
 extern "C" f32 lbl_8053C820;
 extern "C" f32 lbl_8053C818;
-extern "C" void fn_8011B878(u8* this_, s32 id) {
+extern "C" void DmlkActor_SetState(u8* this_, s32 id) {
     switch (id) {
     case 0:
         *(u8*)(this_ + 0x11d) = 0;
