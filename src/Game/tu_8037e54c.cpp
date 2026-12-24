@@ -2915,15 +2915,26 @@ static inline u8 isPartyMessage(s32 p, u32 id) {
     return 0;
 }
 
+static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
+    s32 q = resolvePlayer(a);
+    s32 f4 = flags & 4;
+    s32 f2 = flags & 2;
+    for (s32 i = 0; i < 4; i++) {
+        if (i != q && (lbl_8053AAF8->b82 & (u8)(1 << i))) {
+            if (fn_8022CAF8(i) == 4) fn_8022FBB8(fn_8022EA0C(i), p3); else fn_8022FBB8(i, p3);
+            ((u8*)lbl_8053AD78->sub[resolvePlayer(i)])[0x24] = 9;
+            if (!f4 && !f2) fn_802308E0(i);
+        }
+    }
+}
+
 #pragma opt_lifetimes off
 extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec3<f32>* pos, u16 flags) {
     f32 out[3];
     s32 i;
     s32 q;
-    char* e;
     s32 f4;
     s32 f2;
-    u16 flags16;
     s32 p;
     int roomCopy=room;
     p = resolvePlayer(a);
@@ -2952,21 +2963,11 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
         if (can) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags); }
         return fn_8038A984((s32)lbl_8053AD78,p,a,id,p3,flags);
     } else {
-        flags16=flags;
-        q=resolvePlayer(p);
-        Inf1* inf=&lbl_8053AD78->p8->inf;
-        e=(char*)inf+inf->size+8+inf->entries[id].offset;
-        u8 hit;
-        if (e[0]==0x1a && e[2]==2 && e[4]==0x1f) hit=1;
-        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)lbl_8053AD78)[0xed]==0 && Game_CountActivePlayers(lbl_8053AAF8)>=2 && fn_8023DE58(fn_8022EA0C(q))>=8) {
-            ((u8*)lbl_8053AD78)[0xed]=hit=1;
-            *(s32*)((u8*)lbl_8053AD78+0x110)=q;
-            ((u8*)lbl_8053AD78)[0xee]=e[5];
-        } else hit=0;
-        if(hit) {
+        if(isPartyMessage(p,id)) {
             if(fn_80389964((s32)lbl_8053AD78,p,id,flags)) {
                 JGeometry::TVec3<f32> v; v=*pos;
                 if(fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags)) {
+                    u16 flags16=flags;
                     q=resolvePlayer(a);
                     f4=flags16&4;
                     f2=flags16&2;
