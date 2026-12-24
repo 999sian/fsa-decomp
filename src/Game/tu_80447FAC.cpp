@@ -62,7 +62,7 @@ struct TagEntry {
     u64 tag1;
 };
 extern "C" {
-extern const TagEntry lbl_804906A8[];
+extern const TagEntry sCounterHudPaneTags[];
 }
 struct PaneCtrl {
     PaneCtrl();
@@ -98,27 +98,27 @@ extern "C" void fn_80447FAC(Obj80447C30* self) {
             PaneState_MoveFromCenter(self->b[i], lbl_80543DA0, fn_8043D57C(lbl_8053AED0));
         }
         if (self->f2c & (u8)(1 << i)) {
-            if (!self->screen->search(lbl_804906A8[i].tag0)->isVisible()) {
-                self->screen->search(lbl_804906A8[i].tag0)->show();
-                self->screen->search(lbl_804906A8[i].tag1)->show();
+            if (!self->screen->search(sCounterHudPaneTags[i].tag0)->isVisible()) {
+                self->screen->search(sCounterHudPaneTags[i].tag0)->show();
+                self->screen->search(sCounterHudPaneTags[i].tag1)->show();
             }
         } else {
-            if (self->screen->search(lbl_804906A8[i].tag0)->isVisible()) {
-                self->screen->search(lbl_804906A8[i].tag0)->hide();
-                self->screen->search(lbl_804906A8[i].tag1)->hide();
+            if (self->screen->search(sCounterHudPaneTags[i].tag0)->isVisible()) {
+                self->screen->search(sCounterHudPaneTags[i].tag0)->hide();
+                self->screen->search(sCounterHudPaneTags[i].tag1)->hide();
             }
         }
-        if (self->screen->search(lbl_804906A8[i].tag0)->isVisible()) {
+        if (self->screen->search(sCounterHudPaneTags[i].tag0)->isVisible()) {
             u8* value = &self->f28 + i;
             if (*value >= 100) *value = 99;
             void* t;
             int mod = *value % 10;
             t = GetSharedArchiveResource('TIMG', sCounterDigitTextures[*value / 10]);
-            self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x10))->changeTexture(t, 0);
-            self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x18))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x10))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x18))->changeTexture(t, 0);
             t = GetSharedArchiveResource('TIMG', sCounterDigitTextures[mod]);
-            self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x20))->changeTexture(t, 0);
-            self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x28))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x20))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x28))->changeTexture(t, 0);
         }
     }
     self->f2c = 0;
@@ -138,12 +138,12 @@ extern "C" void fn_80448334(Obj80447C30* self)
     for (int i = 0; i < 4; i++) {
         self->f2c &= ~(u8)(1 << i);
         res = GetSharedArchiveResource('TIMG', sCounterDigitTextures[0]);
-        self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x10))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x18))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x20))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x28))->changeTexture(res, 0);
-        self->screen->search(lbl_804906A8[i].tag0)->hide();
-        self->screen->search(lbl_804906A8[i].tag1)->hide();
+        self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x10))->changeTexture(res, 0);
+        self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x18))->changeTexture(res, 0);
+        self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x20))->changeTexture(res, 0);
+        self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x28))->changeTexture(res, 0);
+        self->screen->search(sCounterHudPaneTags[i].tag0)->hide();
+        self->screen->search(sCounterHudPaneTags[i].tag1)->hide();
     }
 }
 
@@ -197,12 +197,12 @@ extern "C" Obj80447C30* fn_804485C4(Obj80447C30* self) {
         PaneCtrl* p = (PaneCtrl*)operator new(0x2c);
         if (p) p->vt = &lbl_804AF86C;
         self->a[i] = p;
-        u64 tag0 = lbl_804906A8[i].tag0;
+        u64 tag0 = sCounterHudPaneTags[i].tag0;
         PaneState_Init(self->a[i], self->screen->search(tag0));
         p = (PaneCtrl*)operator new(0x2c);
         if (p) p->vt = &lbl_804AF86C;
         self->b[i] = p;
-        u64 tag1 = lbl_804906A8[i].tag1;
+        u64 tag1 = sCounterHudPaneTags[i].tag1;
         PaneState_Init(self->b[i], self->screen->search(tag1));
     }
     self->f28 = 0;
