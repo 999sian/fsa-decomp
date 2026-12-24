@@ -165,15 +165,13 @@ static f32 tu803567AC_rnd() {
 }
 
 extern "C" void fn_80356A24(char* this_) {
-    int mode = *(int*)(this_ + 0x230);
-    if (mode != 2) {
-        int kind = *(int*)(this_ + 0x250);
-        const char* file = sMovingSprites[kind].bothFile == 1 ? "enemy_both_sob.bin" : "enemy_gc_sob.bin";
+    if (*(s32*)(this_ + 0x230) != 2) {
+        const char* file = sMovingSprites[*(s32*)(this_ + 0x250)].bothFile == 1 ? "enemy_both_sob.bin" : "enemy_gc_sob.bin";
         int sprite;
-        if (mode == 0 || mode == 3 || mode == 4 || mode == 1) {
-            sprite = sMovingSprites[kind].base + lbl_80472390[kind].idleSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
+        if (*(s32*)(this_ + 0x230) == 0 || *(s32*)(this_ + 0x230) == 3 || *(s32*)(this_ + 0x230) == 4 || *(s32*)(this_ + 0x230) == 1) {
+            sprite = sMovingSprites[*(s32*)(this_ + 0x250)].base + lbl_80472390[*(s32*)(this_ + 0x250)].idleSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
         } else {
-            sprite = sMovingSprites[kind].base + lbl_80472390[kind].movingSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
+            sprite = sMovingSprites[*(s32*)(this_ + 0x250)].base + lbl_80472390[*(s32*)(this_ + 0x250)].movingSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
         }
         fn_801F06F0(this_, file, sprite, 0, 0, lbl_805427E4, lbl_805427E4);
         if (*(int*)(this_ + 0x250) == 5) {
