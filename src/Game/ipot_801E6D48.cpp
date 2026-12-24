@@ -177,6 +177,7 @@ struct RupyDrop {
     s32 count;
 };
 extern const RupyDrop lbl_80469C40[4];
+static inline const RupyDrop* ipotRupyDrops() { return lbl_80469C40; }
 
 extern "C" void fn_80210A30(void* this_, void* box);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
