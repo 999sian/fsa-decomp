@@ -530,16 +530,21 @@ extern "C" void fn_801194C4(u8* self) {
     }
 }
 
+// Steps the full-screen fade one frame: holds while paused (counting down the hold time),
+// otherwise moves the alpha towards the mode's target, spawns the "uncover" particles halfway
+// through a particle out-in fade, and resets the fade once its duration (and hold) has run out.
+// Nothing happens in game states 9 and 0x16.
 extern "C" void fn_80119628(u8* self)
 {
-    extern const f32 lbl_8053C798;
-    extern const f32 lbl_8053C7A0;
-    extern const f32 lbl_8053C7B0;
+    extern const f32 lbl_8053C798; // 0.0f
+    extern const f32 lbl_8053C7A0; // 1.0f
+    extern const f32 lbl_8053C7B0; // 255.0f
+    ScreenFade* fade = (ScreenFade*)self;
     f32 pos[3];
-    s32 state;
+    s32 gameState;
 
-    state = *(s32*)(lbl_8053AAF8 + 0x4c);
-    switch (state) {
+    gameState = *(s32*)(lbl_8053AAF8 + 0x4c);
+    switch (gameState) {
     case 0x16:
     case 9:
         break;
@@ -548,85 +553,85 @@ extern "C" void fn_80119628(u8* self)
     }
     return;
 process:
-        if (self[0] != 0) {
-            if (self[1] != 0) {
-                if (self[2] != 0) {
-                    *(s32*)(self + 0x10) = *(s32*)(self + 0x10) - 1;
-                    if (*(s32*)(self + 0x10) <= 0) {
-                        self[1] = 0;
+        if (fade->mActive != 0) {
+            if (fade->mPaused != 0) {
+                if (fade->mHasHold != 0) {
+                    fade->mHoldFrames = fade->mHoldFrames - 1;
+                    if (fade->mHoldFrames <= 0) {
+                        fade->mPaused = 0;
                     }
                 }
             } else {
-                *(s32*)(self + 0x4) = *(s32*)(self + 0x4) + 1;
-                switch (*(s32*)(self + 0x1c)) {
-                case 0:
-                    if (self[2] != 0 && *(s32*)(self + 0x10) > 0) {
-                        self[1] = 1;
+                fade->mFrame = fade->mFrame + 1;
+                switch (fade->mMode) {
+                case SCREEN_FADE_IN:
+                    if (fade->mHasHold != 0 && fade->mHoldFrames > 0) {
+                        fade->mPaused = 1;
                     }
-                    *(f32*)(self + 0x14) = *(f32*)(self + 0x14) - *(f32*)(self + 0x18);
+                    fade->mAlpha = fade->mAlpha - fade->mAlphaStep;
                     break;
-                case 1:
-                    *(f32*)(self + 0x14) = *(f32*)(self + 0x14) + *(f32*)(self + 0x18);
+                case SCREEN_FADE_OUT:
+                    fade->mAlpha = fade->mAlpha + fade->mAlphaStep;
                     break;
-                case 2:
-                    if (*(s32*)(self + 0x24) == 2 && *(s32*)(self + 0x4) == *(s32*)(self + 0x8) / 2) {
+                case SCREEN_FADE_OUT_IN:
+                    if (fade->mStyle == SCREEN_FADE_PARTICLES && fade->mFrame == fade->mDuration / 2) {
                         pos[0] = lbl_8053C798;
                         pos[1] = lbl_8053C798;
                         pos[2] = lbl_8053C798;
-                        SpawnParticleEffect(0, pos, 0x3ec, 0, 0, 0, 0, 1, lbl_8053C7A0);
-                        SpawnParticleEffect(0, pos, 0x3ed, 0, 0, 0, 0, 1, lbl_8053C7A0);
-                        SpawnParticleEffect(0, pos, 0x3ee, 0, 0, 0, 0, 1, lbl_8053C7A0);
-                        SpawnParticleEffect(0, pos, 0x3ef, 0, 0, 0, 0, 1, lbl_8053C7A0);
+                        SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_IN, 0, 0, 0, 0, 1, lbl_8053C7A0);
+                        SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_IN + 1, 0, 0, 0, 0, 1, lbl_8053C7A0);
+                        SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_IN + 2, 0, 0, 0, 0, 1, lbl_8053C7A0);
+                        SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_IN + 3, 0, 0, 0, 0, 1, lbl_8053C7A0);
                     }
-                    if (*(s32*)(self + 0x4) >= *(s32*)(self + 0x8) / 2 + 1) {
-                        if (self[2] != 0 && *(s32*)(self + 0x10) > 0) {
-                            self[1] = 1;
+                    if (fade->mFrame >= fade->mDuration / 2 + 1) {
+                        if (fade->mHasHold != 0 && fade->mHoldFrames > 0) {
+                            fade->mPaused = 1;
                         } else {
-                            *(f32*)(self + 0x14) = *(f32*)(self + 0x14) - *(f32*)(self + 0x18);
+                            fade->mAlpha = fade->mAlpha - fade->mAlphaStep;
                         }
                     } else {
-                        *(f32*)(self + 0x14) = *(f32*)(self + 0x14) + *(f32*)(self + 0x18);
+                        fade->mAlpha = fade->mAlpha + fade->mAlphaStep;
                     }
                     break;
                 }
-                if (*(f32*)(self + 0x14) >= lbl_8053C7B0) {
-                    *(f32*)(self + 0x14) = lbl_8053C7B0;
-                } else if (*(f32*)(self + 0x14) <= lbl_8053C798) {
-                    *(f32*)(self + 0x14) = lbl_8053C798;
+                if (fade->mAlpha >= lbl_8053C7B0) {
+                    fade->mAlpha = lbl_8053C7B0;
+                } else if (fade->mAlpha <= lbl_8053C798) {
+                    fade->mAlpha = lbl_8053C798;
                 }
-                if (*(s32*)(self + 0x4) > *(s32*)(self + 0x8)) {
-                    if (self[2] != 0) {
-                        if (*(s32*)(self + 0x10) <= 0) {
-                            self[0] = 0;
-                            self[1] = 0;
-                            self[2] = 0;
-                            *(u32*)(self + 0x4) = 0;
-                            *(u32*)(self + 0x8) = 0;
-                            *(u32*)(self + 0xc) = 0;
-                            *(f32*)(self + 0x14) = lbl_8053C798;
-                            *(f32*)(self + 0x18) = lbl_8053C798;
-                            *(u32*)(self + 0x1c) = 0;
-                            *(u32*)(self + 0x20) = 0;
-                            *(u32*)(self + 0x24) = 0;
-                            *(u32*)(self + 0x28) = 0;
-                            *(u32*)(self + 0x10) = 0;
+                if (fade->mFrame > fade->mDuration) {
+                    if (fade->mHasHold != 0) {
+                        if (fade->mHoldFrames <= 0) {
+                            fade->mActive = 0;
+                            fade->mPaused = 0;
+                            fade->mHasHold = 0;
+                            fade->mFrame = 0;
+                            fade->mDuration = 0;
+                            fade->m_0c = 0;
+                            fade->mAlpha = lbl_8053C798;
+                            fade->mAlphaStep = lbl_8053C798;
+                            fade->mMode = 0;
+                            fade->m_20 = 0;
+                            fade->mStyle = 0;
+                            fade->m_28 = 0;
+                            fade->mHoldFrames = 0;
                         } else {
-                            self[1] = 1;
+                            fade->mPaused = 1;
                         }
                     } else {
-                        self[0] = 0;
-                        self[1] = 0;
-                        self[2] = 0;
-                        *(u32*)(self + 0x4) = 0;
-                        *(u32*)(self + 0x8) = 0;
-                        *(u32*)(self + 0xc) = 0;
-                        *(f32*)(self + 0x14) = lbl_8053C798;
-                        *(f32*)(self + 0x18) = lbl_8053C798;
-                        *(u32*)(self + 0x1c) = 0;
-                        *(u32*)(self + 0x20) = 0;
-                        *(u32*)(self + 0x24) = 0;
-                        *(u32*)(self + 0x28) = 0;
-                        *(u32*)(self + 0x10) = 0;
+                        fade->mActive = 0;
+                        fade->mPaused = 0;
+                        fade->mHasHold = 0;
+                        fade->mFrame = 0;
+                        fade->mDuration = 0;
+                        fade->m_0c = 0;
+                        fade->mAlpha = lbl_8053C798;
+                        fade->mAlphaStep = lbl_8053C798;
+                        fade->mMode = 0;
+                        fade->m_20 = 0;
+                        fade->mStyle = 0;
+                        fade->m_28 = 0;
+                        fade->mHoldFrames = 0;
                     }
                 }
             }
