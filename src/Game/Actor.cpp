@@ -1636,7 +1636,7 @@ extern "C" void fn_801F33C4(Actor* a) {
  * exact. */
 
 /* --- 0x801F285C: pick the collision slot overlapping the actor's bounds ------ */
-extern "C" s32 fn_801F285C(register Actor* a, register f32* b, register u32* c, register u32 e, register s32 d) {
+extern "C" s32 fn_801F285C(register ActorArg* a, register f32* b, register u32* c, register u32 e, register s32 d) {
     u32 id;
     s32 r;
     const s32 slot = d;
