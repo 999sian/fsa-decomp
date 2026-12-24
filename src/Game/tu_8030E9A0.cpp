@@ -194,6 +194,19 @@ static inline bool SmriCheckGround(SmriActor* p) {
     }
     return true;
 }
+static inline void SmriWakePartner(SmriActor* p) {
+    s32 index=-1;
+    for(;;){
+        s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
+        index=found;
+        if(found<0) break;
+        SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
+        if(actor->state!=8) continue;
+        if(actor->field_110!=p->field_110) continue;
+        actor->state=9;
+        break;
+    }
+}
 static inline void SmriPlayerBox(SmriActor* p, JGeometry::TBox2f& box) {
     for(s32 i=0;i<4;i++){
         if(p->players[i]==1){
@@ -223,8 +236,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if(overlap.intersect(box)){
  index=-1;
  for(;;){
- s32 found;
- index=found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index); if(found<0)break;
+ s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index); index=found; if(found<0)break;
  SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
  if(actor->state!=8)continue;
  if(actor->field_110!=p->field_110)continue;
@@ -250,7 +262,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if((u8)fn_801F2618(p,0,0)){*(JGeometry::TVec3f*)&p->field_0C=saved;break;}
  *(JGeometry::TVec3f*)&p->field_0C=saved;
  if(fn_80239558(&pb,p->field_04,p->field_198)>=0 && !fn_80233DA4(fn_80239040(p->field_198))){
- ((JGeometry::TVec3f*)&p->field_3C)->set(lbl_80471368[player*3],lbl_80471368[player*3+1],lbl_80471368[player*3+2]);
+ p->field_3C.x=lbl_80471368[player*3]; p->field_3C.y=lbl_80471368[player*3+1]; p->field_3C.z=lbl_80471368[player*3+2];
  p->state=3;p->direction=player;p->timer=1;p->tick=0;
  }
  }else{
@@ -297,7 +309,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  p->field_11C=0;
  }else p->field_3C.z-=lbl_80541764;break;
  case 8:
- for(u32 i=0;i<4;i++){s32 param=p->field_110;Actor_CreateByID(GetActorPool(),'FIRE',p->field_04,&p->field_0C,(i*16|0x1000)|(param&3),-1,param);}
+ for(u32 i=0;i<4;i++){s32 param=p->field_110;u32 kind=i*16|0x1000;Actor_CreateByID(GetActorPool(),'FIRE',p->field_04,&p->field_0C,kind|(param&3),-1,param);}
  SpawnParticleEffect(p->field_04,&p->field_0C,0x95,0,0,0,0,1,lbl_80541744);
  SpawnParticleEffect(p->field_04,&p->field_0C,0x96,0,0,0,0,1,lbl_80541744);
  p->field_11C=0;break;
