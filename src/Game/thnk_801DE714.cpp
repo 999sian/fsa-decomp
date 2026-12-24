@@ -1817,12 +1817,43 @@ static inline ThnkWork* thnkFindActorOrNull(s32 id) {
     return found;
 }
 static inline ThnkWork* thnkFindTargetById(ThnkWork* self) {
-    ThnkWork* found = thnkFindActorOrNull(self->mTargetIds[0]);
-    if (found == 0) {
-        found = thnkFindActorOrNull(self->mTargetIds[1]);
+    ThnkWork* found = 0;
+    s32 id = self->mTargetIds[0];
+    if (id >= 0) {
+        found = thnkFindActor(id);
     }
     if (found == 0) {
-        found = thnkFindActorOrNull(self->mTargetIds[2]);
+        id = self->mTargetIds[1];
+        if (id >= 0) {
+            found = thnkFindActor(id);
+        }
+    }
+    if (found == 0) {
+        id = self->mTargetIds[2];
+        if (id >= 0) {
+            found = thnkFindActor(id);
+        }
+    }
+    return found;
+}
+static inline s32 thnkTargetId(ThnkWork* self, s32 i) { return self->mTargetIds[i]; }
+static inline ThnkWork* thnkFindTargetByGetter(ThnkWork* self) {
+    ThnkWork* found = 0;
+    s32 id = thnkTargetId(self, 0);
+    if (id >= 0) {
+        found = thnkFindActor(id);
+    }
+    if (found == 0) {
+        id = thnkTargetId(self, 1);
+        if (id >= 0) {
+            found = thnkFindActor(id);
+        }
+    }
+    if (found == 0) {
+        id = thnkTargetId(self, 2);
+        if (id >= 0) {
+            found = thnkFindActor(id);
+        }
     }
     return found;
 }
