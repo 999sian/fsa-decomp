@@ -320,7 +320,7 @@ extern "C" void fn_80429DE0();
 extern "C" void fn_80429DE4(const s16 s, const s16 t);
 extern "C" void fn_80429DF4(const s16 x, const s16 y, const s16 z);
 typedef const GXRenderModeObj THPRenderMode;
-extern "C" void fn_80429E08(THPRenderMode* rmode);
+extern "C" void THPGXYuv2RgbSetup(THPRenderMode* rmode);
 extern "C" void fn_8042A2A4(GXTexCoordID dst, GXTexGenType func, GXTexGenSrc src, u32 mtx);
 extern "C" void fn_8042A2CC();
 extern "C" void fn_8042A3E4(AudioThreadObj* t);
@@ -742,7 +742,7 @@ extern "C" s32 fn_80428858(void* dst) {
 
 extern "C" s32 fn_804288A0(void* rmode, s32 x, s32 y, s32 w, s32 h) {
     if (lbl_8052AAD0.open && lbl_8052AAD0.state && lbl_8052AAD0.dispTextureSet) {
-        fn_80429E08((GXRenderModeObj*)rmode);
+        THPGXYuv2RgbSetup((GXRenderModeObj*)rmode);
         fn_80429BE4(lbl_8052AAD0.dispTextureSet->ytexture, lbl_8052AAD0.dispTextureSet->utexture,
                     lbl_8052AAD0.dispTextureSet->vtexture, x, y, lbl_8052AAD0.videoInfo[0], lbl_8052AAD0.videoInfo[1],
                     w, h);
@@ -1289,7 +1289,7 @@ extern "C" f32 lbl_80543AC4;
 
 #pragma opt_common_subs off
 #pragma push
-extern "C" void fn_80429E08(THPRenderMode* rmode) {
+extern "C" void THPGXYuv2RgbSetup(THPRenderMode* rmode) {
     s32 scrWidth;
     s32 scrHeight;
     Mtx44 pMtx;
