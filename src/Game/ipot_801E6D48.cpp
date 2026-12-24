@@ -197,6 +197,44 @@ static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
 }
 
 #pragma opt_propagation off
+// Scatter the rupees listed in the drop table around the actor.
+static inline void ipotDropRupees(char* p, const RupyDrop* drop) {
+    s32 n;
+    s32 i;
+    s32 j;
+    for (i = 0; i < 4; i++) {
+        n = drop->count;
+        for (j = 0; j < n; j++) {
+            s32 idx = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, drop->param);
+            if (idx >= 0) {
+                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
+                if (rupy != 0) {
+                    f32 z;
+                    f32 random;
+                    f32 two;
+                    f32 scale;
+                    f32 one;
+                    union { f32 f; u32 bits; } rz, ry, rx;
+                    JGeometry::TVec3<f32> vel;
+                    one = 1.0f;
+                    two = 2.0f;
+                    scale = 0.6f;
+                    z = 6.0f;
+                    rz.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                    ry.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                    rx.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                    random = rz.f;
+                    random = random - one;
+                    vel.set(scale * (two * (rx.f - one) - one),
+                            scale * (two * (ry.f - one) - one),
+                            z + z * random);
+                    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
+                }
+            }
+        }
+        drop++;
+    }
+}
 extern "C" void fn_801E728C(char* p, s32 type) {
     switch (type) {
     case 1:
