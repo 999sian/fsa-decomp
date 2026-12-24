@@ -1667,7 +1667,7 @@ struct MenuAnm8044 {
 extern "C" void PaneState_Init(void*, void*);
 extern "C" MenuAnm8044* load__20J2DAnmLoaderDataBaseFPCv(const void* p);
 #pragma opt_loop_invariants off
-extern "C" u8* fn_80452A80(u8* self) {
+extern "C" u8* CollectMenu_Create(u8* self) {
     *(void**)self = lbl_804B1D58;
     __construct_array(self + 0x144, __ct__Q28JUtility6TColorFv, 0, 4, 2);
     __construct_array(self + 0x14c, __ct__Q28JUtility6TColorFv, 0, 4, 2);
