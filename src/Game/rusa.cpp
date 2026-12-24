@@ -79,12 +79,6 @@ static inline void Rusa_CalcPush(char* p, const JGeometry::TVec3f* v, JGeometry:
 }
 
 
-static inline f32 Rusa_FMin(f32 a, f32 b) {
-    f32 r = a - b;
-    r = r >= 0.0f ? b : a;
-    return r;
-}
-
 extern "C" u8 isRoomSwitchSet(void* cr, s32 id);
 extern "C" s32 fn_801D05F8(char* p, void* pos, f32 r);
 
