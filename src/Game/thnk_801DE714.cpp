@@ -1915,7 +1915,7 @@ extern "C" void fn_801E1AB4(void* this_, u8 flag) {
         ((ThnkWork*)this_)->mFlags &= ~0x8000;
         ((ThnkWork*)this_)->mRupeeId = Actor_CreateByID(GetActorPool(), 0x52555059, ((ThnkWork*)this_)->mRoom, pos, (u16)param | 0x10000, -1, -1);
         if (((ThnkWork*)this_)->mRupeeId >= 0) {
-            if (!flag && thnkTargetId((ThnkWork*)this_, 1) >= 0) {
+            if (!flag && thnkGetTargetId((ThnkWork*)this_, 1) >= 0) {
                 ((ThnkWork*)this_)->mFlags |= 0x8000;
             }
             ThnkWork* obj = (ThnkWork*)thnkActorById(((ThnkWork*)this_)->mRupeeId);
