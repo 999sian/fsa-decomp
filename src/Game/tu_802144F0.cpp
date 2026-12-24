@@ -118,13 +118,7 @@ extern "C" void fn_80214AF8(void* this_)
 	if (fn_801CD2F8(*(void**)(q + 0x4))) {
 		*(s32*)(p + 0x30) = Actor_CreateByID(GetActorPool(), 'SLEF', *(u32*)(*(char**)(p + 0x34) + 0x4), &v, 0, -1, -1);
 	} else {
-		s32 b = 1;
-		s32 a = 0;
-		if (v.z > lbl_8053FBC0) {
-			b = 0;
-			a = b;
-		}
-		f32 off = (a << 10) + (b << 7);
+		f32 off = calcLayerOffset(v.z, 1, 0);
 		f32 x = v.x;
 		f32 y = v.y + off;
 		f32 z = v.z + off;
