@@ -826,6 +826,20 @@ static inline void key0RegisterRef(char* p) {
     key0RegisterAt(pt, id);
 }
 
+static inline void key0LinkHome(char* p) {
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
+    packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
+    packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+    if (!fn_802DCD0C(fn_802D6A9C())) {
+        u32 x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+
 static inline void key0RegisterHome(char* p) {
     key0RegisterAt(Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)), *(u32*)(p + 0x238));
 }
