@@ -336,106 +336,17 @@ extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
 extern "C" const f32 lbl_80542888;
-// The arrow player `i` last shot, while it's in flight.
-static inline Actor* shotArrow(u8* self, s32 i) {
-    return *(Actor**)(self + 0x25c + i * 4);
-}
-static inline bool isInsideRect(const JGeometry::TVec3f& v, f32 x0, f32 y0, f32 x1, f32 y1) {
-    bool inside = false;
-    if (v.x >= x0 && v.y >= y0 && v.x < x1 && v.y < y1) {
-        inside = true;
-    }
-    return inside;
-}
-static inline bool isActorLanding(Actor* actor) {
-    if (((JGeometry::TVec3f*)&actor->field_3C)->isZero()) {
-        return false;
-    }
-    return actor->field_0C.z + actor->field_3C.z < lbl_80542878;
-}
-static inline bool canPanelTurn(u8* self, s16 angle, s32& i) {
-    if (angle != 0x3e00 && angle != -0x3e00) {
-        return true;
-    }
-    f32 y1;
-    f32 x1;
-    f32 y0;
-    f32 x0;
-    x0 = *(f32*)(self + 0x60);
-    y0 = *(f32*)(self + 0x64);
-    x1 = *(f32*)(self + 0x68);
-    y1 = *(f32*)(self + 0x6c);
-    for (i = 0; i < 4; i++) {
-        for (s32 j = 0; j < 8; j++) {
-            JGeometry::TVec3f offset;
-            fn_8022E088((void*)i, j, (Vec8035A860*)&offset);
-            offset -= *(JGeometry::TVec3f*)(self + 0xc);
-            offset.z = lbl_8054286C;
-            bool inside = false;
-            if (offset.x >= x0 && offset.y >= y0 && offset.x < x1 && offset.y < y1) {
-                inside = true;
-            }
-            if (inside) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-static inline bool canPanelTurn(u8* self, s16 angle, s32& i, s32& j) {
-    if (angle != 0x3e00 && angle != -0x3e00) {
-        return true;
-    }
-    f32 y1;
-    f32 x1;
-    f32 y0;
-    f32 x0;
-    x0 = *(f32*)(self + 0x60);
-    y0 = *(f32*)(self + 0x64);
-    x1 = *(f32*)(self + 0x68);
-    y1 = *(f32*)(self + 0x6c);
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 8; j++) {
-            JGeometry::TVec3f offset;
-            fn_8022E088((void*)i, j, (Vec8035A860*)&offset);
-            offset -= *(JGeometry::TVec3f*)(self + 0xc);
-            offset.z = lbl_8054286C;
-            bool inside = false;
-            if (offset.x >= x0 && offset.y >= y0 && offset.x < x1 && offset.y < y1) {
-                inside = true;
-            }
-            if (inside) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-// Whether the panel may keep turning by `angle`: once fully open, not while a player's hitbox point is over it.
-static inline bool canPanelTurn(u8* self, s16 angle) {
-    if (angle != 0x3e00 && angle != -0x3e00) {
-        return true;
-    }
+// Whether `offset`, from the panel's position, is over the panel.
+static inline bool isOverPanel(u8* self, const JGeometry::TVec3f& offset) {
     f32 x0 = *(f32*)(self + 0x60);
     f32 y0 = *(f32*)(self + 0x64);
     f32 x1 = *(f32*)(self + 0x68);
     f32 y1 = *(f32*)(self + 0x6c);
-    for (s32 i = 0; i < 4; i++) {
-        for (s32 j = 0; j < 8; j++) {
-            JGeometry::TVec3f offset;
-            fn_8022E088((void*)i, j, (Vec8035A860*)&offset);
-            offset -= *(JGeometry::TVec3f*)(self + 0xc);
-            offset.z = lbl_8054286C;
-            bool inside = false;
-            if (offset.x >= x0 && offset.y >= y0 && offset.x < x1 && offset.y < y1) {
-                inside = true;
-            }
-            if (inside) {
-                return false;
-            }
-        }
+    bool inside = false;
+    if (offset.x >= x0 && offset.y >= y0 && offset.x < x1 && offset.y < y1) {
+        inside = true;
     }
-    return true;
+    return inside;
 }
 #pragma opt_lifetimes off
 extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
