@@ -68,6 +68,27 @@ inline void sortWarpPlayers(s32* order) {
     }
 }
 
+/* Counts the players standing on the warp, with an effect for each of them. */
+static inline void checkWarpPlayers(WarpActor* actor, f32 left, f32 bottom, f32 right, f32 top) {
+    for(s32 i=0;i<4;i++) {
+        if(fn_8023F264(i) && !fn_8023EA28(i) && fn_8023561C(i) && !fn_80236B50(i)) {
+            JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
+            actor->inside[i] = pos->x >= left && pos->y >= bottom && pos->x < right && pos->y < top;
+            if(actor->inside[i]) {
+                S32(actor,0x234)++;
+                if(actor->emitters[i]==0) {
+                    JGeometry::TVec3<f32> emitterPos(F32(actor,0xc),16.0f+F32(actor,0x10),F32(actor,0x14));
+                    actor->emitters[i]=(JPABaseEmitter*)SpawnParticleEffect(S32(actor,4),&emitterPos,lbl_805420A0[i],1,2,0,0,1,1.0f);
+                }
+            } else stopWarpEmitter(actor->emitters[i]);
+        }
+    }
+}
+static inline s32 getWarpPlayerOwner(s32 i) {
+    if(IsPlayerLinked(i)==0) return i;
+    return GetPlayerLinkTargetIndex(i);
+}
+
 #pragma opt_lifetimes off
 extern "C" void fn_80338AE4(WarpActor* p) {
     s32 i;
