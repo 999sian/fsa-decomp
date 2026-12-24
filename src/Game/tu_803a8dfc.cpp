@@ -1573,6 +1573,9 @@ extern "C" void fn_803AD4B0(Menu_Hits* menu) {
     }
 }
 
+// Counts down the slide animation that swaps the 0x94/0xa0 panes for the 0x9c pane: the old panes slide
+// 150 px up over 12 frames, the new one slides back down over the next 12; pressing A (0x100) skips ahead.
+// When the timer runs out, the menu entries are reset and the menu moves to state 0x17.
 extern "C" void fn_803AD894(Menu_Slide* p) {
     p->timer--;
     if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
@@ -1591,22 +1594,22 @@ extern "C" void fn_803AD894(Menu_Slide* p) {
         }
         p->timer = 0;
     }
-    s32 t = p->timer;
-    if (t == 0) {
+    s32 frame = p->timer;
+    if (frame == 0) {
         p->timer = 0x96;
         p->m4c4 = 0;
         p->m4c6 = 0;
-        for (s32 i = 0; i < p->count; i++) {
-            p->state[i] = 0x3e;
+        for (s32 entry = 0; entry < p->count; entry++) {
+            p->state[entry] = 0x3e;
         }
         p->m4c1 = 0x17;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
+    } else if (frame >= 0x8a) {
+        f32 slideY = -150.0f * ((f32)(12 - (frame - 0x8a)) / 12.0f);
         if (PANE(0x94)->isVisible()) {
-            MOVE_TO(0x94, 0x400, + off);
+            MOVE_TO(0x94, 0x400, + slideY);
         }
         if (PANE(0xa0)->isVisible()) {
-            MOVE_TO(0xa0, 0x410, + off);
+            MOVE_TO(0xa0, 0x410, + slideY);
         }
         if (p->timer == 0x8a) {
             if (PANE(0x94)->isVisible()) {
@@ -1616,12 +1619,12 @@ extern "C" void fn_803AD894(Menu_Slide* p) {
                 PANE(0xa0)->hide();
             }
             PANE(0x9c)->show();
-            MOVE_TO(0x9c, 0x404, + off);
+            MOVE_TO(0x9c, 0x404, + slideY);
         }
-    } else if (t >= 0x80) {
-        f32 x = PANE(0x9c)->getBounds()->i.x;
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
-        PANE(0x9c)->move(x, PY(0x404) + off);
+    } else if (frame >= 0x80) {
+        f32 paneX = PANE(0x9c)->getBounds()->i.x;
+        f32 slideY = -150.0f * ((f32)(frame - 0x80) / 12.0f);
+        PANE(0x9c)->move(paneX, PY(0x404) + slideY);
         if (p->timer == 0x80) {
             if (PANE(0x94)->isVisible()) {
                 MOVE_TO(0x94, 0x400, );
