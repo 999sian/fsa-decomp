@@ -1178,8 +1178,8 @@ extern "C" void fn_802C3AE4(char* p) {
             if (kind==5) {
 create:
                 void* pool = GetActorPool();
-                s32 param = kind + (n << 12);
-                Actor_CreateByID(pool, 0x544b5241, *(s32*)(p+4), p+0xc, param + 0x210, -1, -1);
+                kind += n << 12;
+                Actor_CreateByID(pool, 0x544b5241, *(s32*)(p+4), p+0xc, kind + 0x210, -1, -1);
                 key0RegisterHome(p, id);
                 detach__5ActorFv(p);
                 return;
