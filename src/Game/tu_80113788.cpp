@@ -999,6 +999,21 @@ struct fn_80115590_Arrays {
 };
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_80458F9C(s32, s32);
+static inline void clearEffects(char* self) {
+    for (s32 i = 0; i < 7; i++) {
+        ((fn_80115590_Arrays*)self)->a2a8[i] = 0;
+        if (i < 2) {
+            ((fn_80115590_Arrays*)self)->a2e8[i] = 0;
+        }
+        if (i < 3) {
+            ((fn_80115590_Arrays*)self)->a2c4[i] = 0;
+        }
+        if (i < 5) {
+            ((fn_80115590_Arrays*)self)->a2d0[i] = 0;
+        }
+    }
+}
+
 #pragma push
 #pragma opt_common_subs off
 extern "C" void* fn_80115590(char* self) {
