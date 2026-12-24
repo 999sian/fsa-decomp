@@ -1786,14 +1786,14 @@ extern "C" void fn_803C1734(u8* this_) {
  u8* base=(u8*)lbl_804765D0;
  u8* kp;
  s32 j;
- {kp=base+0x3b0;
+ {s32 j;u8* kp;kp=base+0x3b0;
  for(j=0;j<8;j++,kp+=8){
  if(fn_803B90E4(*(u32*)(p+0xa4),j)) ((J2DPane*)*(void**)(p+4))->search(*(u64*)(kp+0x10))->hide();
  else ((J2DPane*)*(void**)(p+4))->search(*(u64*)(kp+0x10))->show();
  }
  }
  *(u32*)(p+0xa8)=*(u32*)(p+0xa4);
- {kp=p;
+ {s32 j;u8* kp;kp=p;
  for(j=0;j<8;j++,kp+=4) *(u32*)(kp+0xb8)=fn_803B8CAC(*(u32*)(p+0xa4),j);}
 ((J2DPane*)*(void**)(*(u8**)(p+0x14)+4))->show();
 ((J2DPane*)*(void**)(*(u8**)(p+0x18)+4))->show();
