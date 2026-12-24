@@ -383,19 +383,21 @@ extern "C" void fn_8016ADE0(void* param_1) {
     };
     u8* p = (u8*)param_1;
     if (p[0x1ec] != 0) {
-        f32 f31, f30, f29, f28, fw, fh;
+        f32 f31, f30, f29, f28, fw, fh, f4;
         f32 k, sy, sx;
         u8* r7_20 = *(u8**)(lbl_8053AB10 + 0x20);
         u8* r7 = *(u8**)(sManager__8JUTVideo + 0x4);
         fw = (f32)(s32)*(u16*)(r7 + 0x4);
         fh = (f32)(s32)*(u16*)(r7 + 0x6);
-        f32 f4 = lbl_8053D964 * (f32)(*(s32*)(p + 0x1c0) & 0x7ff);
+        f4 = lbl_8053D964 * (f32)(*(s32*)(p + 0x1c0) & 0x7ff);
         sx = lbl_8053D938 / (f32)*(s32*)(r7_20 + 0x2380);
         sy = lbl_8053D938 / (f32)*(s32*)(r7_20 + 0x2384);
         u8* r8 = *(u8**)(lbl_8053AB10 + 0x24);
         k = lbl_8053D93C / *(f32*)(r8 + 0x858);
-        f31 = k * (lbl_8053D940 * (sx * (f32)(s32)*(u16*)(r7 + 0x4)));
-        f30 = k * (lbl_8053D940 * (sy * (f32)(s32)*(u16*)(r7 + 0x6)));
+        f32 a = lbl_8053D940 * (sx * (f32)(s32)*(u16*)(r7 + 0x4));
+        f32 b = lbl_8053D940 * (sy * (f32)(s32)*(u16*)(r7 + 0x6));
+        f31 = k * a;
+        f30 = k * b;
         f29 = -*(f32*)(r8 + 0x10) * sx;
         f28 = -*(f32*)(r8 + 0x20) * sy;
         f29 -= f4;
@@ -485,6 +487,7 @@ static inline void screenTexRect(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f3
     pos.z = 0.0f;
 }
 
+#pragma opt_propagation off
 extern "C" void fn_8016B248(u8* self) {
     if (*(void**)(self + 0x120) != 0 && self[0x1ce] != 0) {
         extern const f32 lbl_8053D978;
@@ -493,21 +496,22 @@ extern "C" void fn_8016B248(u8* self) {
         JGeometry::TVec3<f32> size;
         JGeometry::TVec3<f32> posScale(lbl_8053D940, lbl_8053D940, lbl_8053D93C);
         JGeometry::TVec3<f32> sizeScale(lbl_8053D93C, lbl_8053D97C, lbl_8053D93C);
+        f32 sx;
         f32 fw, fh;
-        f32 k, sy, sx;
         u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
         u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
         u8* mode = *(u8**)(sManager__8JUTVideo + 4);
         fw = (f32)(s32)*(u16*)(mode + 4);
         fh = (f32)(s32)*(u16*)(mode + 6);
         sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-        sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-        k = lbl_8053D93C / *(f32*)(camera + 0x858);
         pos.x = -*(f32*)(camera + 0x10) * sx;
-        pos.y = -*(f32*)(camera + 0x20) * sy;
         pos.z = lbl_8053D944;
-        size.x = k * (lbl_8053D940 * (sx * (f32)(s32)*(u16*)(mode + 4)));
-        size.y = k * (lbl_8053D940 * (sy * (f32)(s32)*(u16*)(mode + 6)));
+        size.x = (lbl_8053D93C / *(f32*)(camera + 0x858)) * (lbl_8053D940 * (sx * (f32)(s32)*(u16*)(mode + 4)));
+        {
+            f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+            pos.y = -*(f32*)(camera + 0x20) * sy;
+            size.y = (lbl_8053D93C / *(f32*)(camera + 0x858)) * (lbl_8053D940 * (sy * (f32)(s32)*(u16*)(mode + 6)));
+        }
         size.z = lbl_8053D944;
         pos.x -= lbl_8053D950;
         pos.y -= lbl_8053D940;
@@ -530,11 +534,9 @@ extern "C" void fn_8016B248(u8* self) {
         GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
     }
 }
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_8016B4D4(u8* self) {
     extern f32 lbl_8053D980;
-    
-    
     if (self[0x1cc] == 0 || *(void**)(self+0x110)==0) {
         if (self[0x1cd]==0) return;
         if (*(void**)(self+0x118)==0) return;
@@ -556,10 +558,10 @@ extern "C" void fn_8016B4D4(u8* self) {
     f32 k = 1.0f / *(f32*)(camera+0x858);
     posA.x = -*(f32*)(camera+0x10)*sx;
     posA.y = -*(f32*)(camera+0x20)*sy;
-    posA.z = 0.0f;
+    posA.z = *(f32*)&lbl_8053D944;
     sizeA.x = k * (0.5f*(sx*(f32)(int)*(u16*)(mode+4)));
     sizeA.y = k * (0.5f*(sy*(f32)(int)*(u16*)(mode+6)));
-    sizeA.z = 0.0f;
+    sizeA.z = *(f32*)&lbl_8053D944;
     sizeB.set(sizeA.x,sizeA.y,sizeA.z);
     posB.set(posA.x,posA.y,posA.z);
     scalePA.set(1.0f,3.0f,1.0f);
@@ -902,6 +904,13 @@ extern const f32 lbl_8053D9B8;
 extern const u32 lbl_8053D910;
 extern const u32 lbl_8053D914;
 extern "C" void fn_8016CB14(void* param_1) {
+    struct ColorHelper {
+        static inline GXColor make(u8 a) {
+            GXColor c = *(GXColor*)&lbl_8053D910;
+            c.a = a > 120 ? 120 : a;
+            return c;
+        }
+    };
     extern f32 lbl_8053D980;
     extern f32 lbl_8053D984;
     u8* self = (u8*)param_1;
