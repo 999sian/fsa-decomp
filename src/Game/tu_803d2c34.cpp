@@ -774,18 +774,6 @@ void fn_803D5554(MemCardMenu* self) {
     lbl_80529DEC[0x243] = 0;
 }
 
-static inline u8 SlideTitleIn(MemCardMenu* menu, int duration) {
-    u8 done = fn_80402940(menu->f24, duration, -250.0f, 0.0f, 0);
-    if (menu->f2176) {
-        fn_80402940(menu->f4c, duration, -200.0f, 0.0f, 0);
-    }
-    return done;
-}
-
-static inline u8 SlidePane(MCAnim* anim, int duration, f32 from, f32 to) {
-    return fn_80402940(anim, duration, from, to, 0);
-}
-
 void MemCardMenu::fn_803D4770() {
     int t9;
     int t11;
