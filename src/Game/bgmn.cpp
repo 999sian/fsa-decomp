@@ -51,12 +51,28 @@ static inline bool bgmnInArea(const JGeometry::TVec3<f32>& p, f32 x0, f32 y0, f3
     return r;
 }
 
-static inline void bgmnSetArea(char* p, f32 w, f32 h) {
-    *(f32*)(p + 0x60) = -w;
-    *(f32*)(p + 0x64) = -h;
-    *(f32*)(p + 0x68) = w;
-    *(f32*)(p + 0x6c) = h;
-}
+struct BgmnActorList {
+    u8 pad_0[8];
+    char* mActors[0x400];
+    s32 mCount;
+
+    s32 getCount() { return mCount; }
+    char* getActor(s32 i) { return mActors[i]; }
+};
+
+struct BgmnArea {
+    f32 x0;
+    f32 y0;
+    f32 x1;
+    f32 y1;
+
+    void set(f32 ax0, f32 ay0, f32 ax1, f32 ay1) {
+        x0 = ax0;
+        y0 = ay0;
+        x1 = ax1;
+        y1 = ay1;
+    }
+};
 
 // ---- Bgmn_EmptyHook.cpp ----
 // Bgmn_EmptyHook - BGMN: empty no-op override (0x4, leaf, no extab needed)
@@ -70,9 +86,8 @@ extern "C" s32 fn_8022EA0C(s32);
 extern void* lbl_8053AAF8;
 extern "C" void fn_802E5CA8(char* p) {
     s32 n;
-    s32 j;
-    u32 mode;
     s32 i;
+    u32 mode;
     s32 k;
     f32 minX;
     f32 minY;
@@ -154,11 +169,9 @@ extern "C" void fn_802E5CA8(char* p) {
             if (*(s32*)(p + 0x25c) >= 0 && fn_80230188(*(s32*)(p + 0x25c))) {
                 *(s32*)(p + 0x258) = *(s32*)(p + 0x24c);
             } else {
-                char* mgr = (char*)GetActorPool();
-                j = 0;
-                n = *(s32*)(mgr + 0x1008);
-                for (; j < n; j++) {
-                    char* o = *(char**)((char*)GetActorPool() + j * 4 + 8);
+                n = *(s32*)((char*)GetActorPool() + 0x1008);
+                for (i = 0; i < n; i++) {
+                    char* o = *(char**)((char*)GetActorPool() + i * 4 + 8);
                     if (o != 0 && *(u32*)(o + 0x1a0) == 'BGMN') {
                         u32 v = *(u32*)(o + 0x90);
                         s32 room = *(s32*)(o + 4);
@@ -204,9 +217,9 @@ extern "C" void fn_802E5CA8(char* p) {
     } else if (*(s32*)(p + 0x254) != *(s32*)(p + 4)) {
         s32 free = 1;
         n = *(s32*)((char*)GetActorPool() + 0x1008);
-        for (j = 0; j < n; j++) {
-            char* o = *(char**)((char*)GetActorPool() + j * 4 + 8);
-            if (o != 0 && j != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == *(s32*)(o + 4)) {
+        for (i = 0; i < n; i++) {
+            char* o = *(char**)((char*)GetActorPool() + i * 4 + 8);
+            if (o != 0 && i != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == *(s32*)(o + 4)) {
                 if (*(u16*)(o + 0x94) != 0xffff) {
                     free = 0;
                 } else if (*(u32*)(p + 0x234) == (*(u32*)(o + 0x90) & 0x7f)) {
@@ -223,8 +236,8 @@ extern "C" void fn_802E5CA8(char* p) {
         } else {
             JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x25c)));
             n = *(s32*)((char*)GetActorPool() + 0x1008);
-            for (j = 0; j < n; j++) {
-                char* o = *(char**)((char*)GetActorPool() + j * 4 + 8);
+            for (i = 0; i < n; i++) {
+                char* o = *(char**)((char*)GetActorPool() + i * 4 + 8);
                 if (o != 0 && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == *(s32*)(o + 4)) {
                     u32 v = *(u32*)(o + 0x90);
                     if (((v >> 12) & 0x1f) == 2) {
@@ -269,7 +282,7 @@ extern "C" void fn_802E5CA8(char* p) {
             if (*((u8*)fn_802D6A9C() + 0x131f4) != 0) {
                 return;
             }
-            if (*(s32*)(p + 0x240) == 4 || (cur != 0x1000021 && cur != 0x1000019)) {
+            if (*(s32*)(p + 0x240) == 4 || (*(s32*)(p + 0x240) != 4 && cur != 0x1000021 && cur != 0x1000019)) {
                 s32 s = *(s32*)(p + 0x234);
                 if (s != 0x11) {
                     if (s == 0x14 || s == 0x1e) {
