@@ -840,6 +840,24 @@ extern "C" const char* fn_802D9C1C(char*);
 extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id);
 extern u8 lbl_80471208[];
 extern u8 lbl_8053ACE4[4];
+// Queues the current stage's background files for player i.
+static inline void tu80301_pushStageFiles(s32 i) {
+    char buf28[0x20];
+    char buf8[0x20];
+
+    const char* str = GetStageTypeName((char*)fn_802D6A9C());
+    if (str[0] != 'c') {
+        sprintf(buf28, "bg_%s_sch.szs", str);
+        tu80301_pushText(i, buf28, 0x6000000, 1, 0);
+    } else {
+        tu80301_pushText(i, "bg_c2_sch.szs", 0x6000000, 1, 0);
+    }
+    sprintf(buf8, "bg_%s_gb_scl.szs", str);
+    tu80301_pushText(i, buf8, 0x5000001, 1, 0);
+    sprintf(buf28, "gb_ch_obj_tr_sch%s.szs", fn_802D9C1C((char*)fn_802D6A9C()));
+    tu80301_pushText(i, buf28, 0x6017000, 1, 0);
+}
+
 extern "C" void fn_80303870(s32 i) {
     char buf28[0x20];
     char buf8[0x20];
@@ -1469,11 +1487,10 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
                     }
                     big++;
                 }
-                count++;
                 out->hi = (u8)((s32)v >> 8);
-                u8 a = e->f20;
-                u8 b = e->f21;
                 u8 d = e->f22;
+                u8 b = e->f21;
+                u8 a = e->f20;
                 u32 c = e->f1c;
                 out->b2 = v;
                 out->b1 = w;
@@ -1483,7 +1500,7 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
                 out->f20 = a;
                 out->f21 = b;
                 out->f22 = d;
-                if (count >= max) {
+                if (++count >= max) {
                     return count;
                 }
                 out++;
@@ -1501,12 +1518,11 @@ extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
     s32 side = hdr->side;
     Slot_80301CD0* base = (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(hdr->player) * 0x98);
     Slot_80301CD0* dst = base + side * 19;
-    s32 kind = hdr->kind;
+    register s32 kind = hdr->kind;
     u32* src = (u32*)hdr->slots;
     u32* out = (u32*)dst;
     s32 i;
-    const u8* tbl = lbl_80541618;
-    for (i = 0; i < tbl[kind] - 7; i++) {
+    for (i = 0; i < lbl_80541618[kind] - 7; i++) {
         *out++ = *src++;
     }
     for (; i < 19; i++) {
