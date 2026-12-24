@@ -75,7 +75,7 @@ extern "C" Actor* fn_802AF32C(Actor* p, s16 n) {
 	return p;
 }
 
-extern "C" void fn_802AF38C(Actor* thisObj) {
+extern "C" void EnemyBoth2_Draw(Actor* thisObj) {
 	u8* p = (u8*)thisObj;
 	DrawRec rec;
 	s32 flag = *(s32*)(p + 0x23c) != 0;
