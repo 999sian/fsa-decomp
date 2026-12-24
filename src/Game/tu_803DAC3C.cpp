@@ -1030,7 +1030,7 @@ extern "C" void fn_803DEC44(u8* self)
     }
 }
 
-extern "C" void fn_803DF2B4(u8* self) {
+extern "C" void FsaMenu_UpdateOpening(u8* self) {
     u64* tbl = lbl_804774C8;
     s32 k;
     u8* q = self;
@@ -1118,13 +1118,13 @@ struct FsaMenu {
     void fn_803DE05C();
     void fn_803DE58C();
     void fn_803DEC44();
-    void fn_803DF2B4();
+    void FsaMenu_UpdateOpening();
 };
 typedef void (FsaMenu::*FsaMenuStateFn)();
 
 // Update handlers, indexed by the state at +0x84.
 FsaMenuStateFn lbl_804B0568[8] = {
-    &FsaMenu::fn_803DF2B4,
+    &FsaMenu::FsaMenu_UpdateOpening,
     &FsaMenu::fn_803DEC44,
     &FsaMenu::fn_803DE58C,
     &FsaMenu::fn_803DE05C,
