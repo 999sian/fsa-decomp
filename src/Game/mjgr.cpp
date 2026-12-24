@@ -130,71 +130,75 @@ extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, s32 a
 extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32 holder);
 extern const f32 lbl_80541288;
 
-extern "C" void Mjgr_UpdateKeySparkles(char* p) {
-    s32 id;
-    s32 best;
-    s32 bestDist;
-    best = -1;
-    bestDist = -1;
-    id = -1;
+// Finds the nearest opened key block (KEY0) and keeps three sparkle effects running: one on
+// the key (or on whoever carries it) and two on us, all fading in as the key gets closer
+// (full at 0, invisible at 64 units or more).
+extern "C" void Mjgr_UpdateKeySparkles(char* self) {
+    s32 handle;
+    s32 nearest;
+    s32 nearestDist;
+    nearest = -1;
+    nearestDist = -1;
+    handle = -1;
     JGeometry::TVec3<f32> pos;
     while (true) {
-        id = ActorPool_FindNextOfType(GetActorPool(), 'KEY0', id);
-        if (id < 0) {
+        handle = ActorPool_FindNextOfType(GetActorPool(), 'KEY0', handle);
+        if (handle < 0) {
             break;
         }
-        char* key = ActorPool_GetByHandle(GetActorPool(), id);
+        char* key = ActorPool_GetByHandle(GetActorPool(), handle);
         if (key == 0 || *(s32*)(key + 0x280) != 6 || *(s32*)(key + 0x240) == 0) {
             continue;
         }
         pos = *(JGeometry::TVec3<f32>*)(key + 0xc);
-        f32 dx = pos.x - *(f32*)(p + 0xc);
-        f32 dy = pos.y - *(f32*)(p + 0x10);
-        s32 d = dolsqrtfull(dx * dx + dy * dy);
-        if (d > 0x40) {
-            d = 0x40;
+        f32 dx = pos.x - *(f32*)(self + 0xc);
+        f32 dy = pos.y - *(f32*)(self + 0x10);
+        s32 dist = dolsqrtfull(dx * dx + dy * dy);
+        if (dist > 0x40) {
+            dist = 0x40;
         }
-        if (bestDist < 0) {
-            bestDist = d;
-            best = id;
-        } else if (d < bestDist) {
-            bestDist = d;
-            best = id;
+        if (nearestDist < 0) {
+            nearestDist = dist;
+            nearest = handle;
+        } else if (dist < nearestDist) {
+            nearestDist = dist;
+            nearest = handle;
         }
     }
-    if (best < 0) {
+    if (nearest < 0) {
         return;
     }
-    char* key = ActorPool_GetByHandle(GetActorPool(), best);
-    s32 alpha = (0x40 - bestDist) * 4;
+    char* key = ActorPool_GetByHandle(GetActorPool(), nearest);
+    s32 alpha = (0x40 - nearestDist) * 4;
     pos = *(JGeometry::TVec3<f32>*)(key + 0xc);
-    if (*(void**)(p + 0x238) == 0) {
-        *(void**)(p + 0x238) = SpawnParticleEffect(*(u32*)(p + 0x4), &pos, 0x314, 0, 2, 0, 0, 1, lbl_8054126C);
+    if (*(void**)(self + 0x238) == 0) {
+        *(void**)(self + 0x238) = SpawnParticleEffect(*(u32*)(self + 0x4), &pos, 0x314, 0, 2, 0, 0, 1, lbl_8054126C);
     }
-    if (*(void**)(p + 0x23c) == 0) {
-        *(void**)(p + 0x23c) = SpawnParticleEffect(*(u32*)(p + 0x4), (JGeometry::TVec3<f32>*)(p + 0xc), 0x312, 0, 0, 0, 0, 1, lbl_8054126C);
+    if (*(void**)(self + 0x23c) == 0) {
+        *(void**)(self + 0x23c) = SpawnParticleEffect(*(u32*)(self + 0x4), (JGeometry::TVec3<f32>*)(self + 0xc), 0x312, 0, 0, 0, 0, 1, lbl_8054126C);
     }
-    if (*(void**)(p + 0x240) == 0) {
-        *(void**)(p + 0x240) = SpawnParticleEffect(*(u32*)(p + 0x4), (JGeometry::TVec3<f32>*)(p + 0xc), 0x313, 0, 0, 0, 0, 1, lbl_8054126C);
+    if (*(void**)(self + 0x240) == 0) {
+        *(void**)(self + 0x240) = SpawnParticleEffect(*(u32*)(self + 0x4), (JGeometry::TVec3<f32>*)(self + 0xc), 0x313, 0, 0, 0, 0, 1, lbl_8054126C);
     }
-    if (*(void**)(p + 0x238) != 0) {
+    if (*(void**)(self + 0x238) != 0) {
         if (*(u8*)(key + 0xc4) != 0) {
-            JGeometry::TVec3<f32>* hp = fn_8023E7B0(*(s32*)(key + 0xc8));
-            pos.x = hp->x;
-            pos.y = hp->y;
-            pos.z = hp->z;
-            UpdateEmitterPosition(*(void**)(p + 0x238), &pos, -1, 3, 1);
+            // The key is being carried: follow its holder.
+            JGeometry::TVec3<f32>* holderPos = fn_8023E7B0(*(s32*)(key + 0xc8));
+            pos.x = holderPos->x;
+            pos.y = holderPos->y;
+            pos.z = holderPos->z;
+            UpdateEmitterPosition(*(void**)(self + 0x238), &pos, -1, 3, 1);
         } else {
             pos.z += lbl_80541288;
-            UpdateEmitterPosition(*(void**)(p + 0x238), &pos, 0, 0, 1);
+            UpdateEmitterPosition(*(void**)(self + 0x238), &pos, 0, 0, 1);
         }
-        *(u8*)(*(char**)(p + 0x238) + 0xbb) = alpha;
+        *(u8*)(*(char**)(self + 0x238) + 0xbb) = alpha;
     }
-    if (*(void**)(p + 0x23c) != 0) {
-        *(u8*)(*(char**)(p + 0x23c) + 0xbb) = alpha;
+    if (*(void**)(self + 0x23c) != 0) {
+        *(u8*)(*(char**)(self + 0x23c) + 0xbb) = alpha;
     }
-    if (*(void**)(p + 0x240) != 0) {
-        *(u8*)(*(char**)(p + 0x240) + 0xbb) = alpha;
+    if (*(void**)(self + 0x240) != 0) {
+        *(u8*)(*(char**)(self + 0x240) + 0xbb) = alpha;
     }
 }
 
