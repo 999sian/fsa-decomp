@@ -481,119 +481,123 @@ extern "C" void fn_80213470(char* p) {
 }
 
 #pragma opt_propagation off
+// Switches the ARIJ to a new behavior state: sets its hit box (full box when hidden,
+// box scaled by the actor's scale once out), starts the matching animation, sound or
+// effect, resets the state timer and recomputes the hit mask from the box size.
 extern "C" void Arij_SetState(char* p, s32 state) {
     switch (state) {
-    case 0:
-    case 1:
-        if (state == 0) {
-            AS32(0x230) &= ~0x4000;
+    case ARIJ_STATE_HIDDEN:
+    case ARIJ_STATE_IDLE:
+        if (state == ARIJ_STATE_HIDDEN) {
+            AS32(ARIJ_FLAGS) &= ~ARIJ_FLAG_RETREAT;
         }
         arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
         break;
-    case 2:
+    case ARIJ_STATE_WAIT:
         arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
-        if (AS32(0x248) == 0 || AS32(0x248) == 1) {
-            AS32(0x250) = RandomInt(0x15) + 10;
+        if (AS32(ARIJ_STATE) == ARIJ_STATE_HIDDEN || AS32(ARIJ_STATE) == ARIJ_STATE_IDLE) {
+            AS32(ARIJ_WAIT) = RandomInt(21) + 10;
         } else {
-            AS32(0x250) = RandomInt(0x79) + 0x3c;
+            AS32(ARIJ_WAIT) = RandomInt(121) + 60;
         }
         break;
-    case 3:
+    case ARIJ_STATE_EMERGE:
         arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
-        fn_801D22DC(p + 0x270, 0, 0, 0);
+        fn_801D22DC(p + ARIJ_ANIM, 0, 0, 0);
         arijSpawnDust(p);
         Actor_PlaySound(p, 0x50033, 0);
         break;
-    case 4: {
+    case ARIJ_STATE_OUT: {
         {
-        f32 b;
-        f32 a;
-        f32 far;
-        f32 c;
-        f32 d;
+        f32 top;
+        f32 left;
+        f32 farScale;
+        f32 right;
+        f32 bottom;
         f32 sx;
         f32 sy;
-        sx = AF32(0x54);
-        sy = AF32(0x58);
-        b = lbl_8053FB60 * sy;
-        a = lbl_8053FB60 * sx;
-        far = lbl_8053FB5C;
-        d = far * sy;
-        c = far * sx;
-        AF32(0x60) = a;
-        AF32(0x64) = b;
-        AF32(0x68) = c;
-        AF32(0x6c) = d;
+        sx = AF32(ARIJ_SCALE_X);
+        sy = AF32(ARIJ_SCALE_Y);
+        top = lbl_8053FB60 * sy;
+        left = lbl_8053FB60 * sx;
+        farScale = lbl_8053FB5C;
+        bottom = farScale * sy;
+        right = farScale * sx;
+        AF32(ARIJ_BOX_X0) = left;
+        AF32(ARIJ_BOX_Y0) = top;
+        AF32(ARIJ_BOX_X1) = right;
+        AF32(ARIJ_BOX_Y1) = bottom;
         }
-        AS32(0x250) = RandomInt(0x3d) + 0x1e;
-        fn_801D22A0(p + 0x270, 1, 2);
+        AS32(ARIJ_WAIT) = RandomInt(61) + 30;
+        fn_801D22A0(p + ARIJ_ANIM, 1, 2);
         Actor_PlaySound(p, 0x50035, 0);
         break;
     }
-    case 5: {
+    case ARIJ_STATE_ATTACK: {
         {
-        f32 b;
-        f32 a;
-        f32 far;
-        f32 c;
-        f32 d;
+        f32 top;
+        f32 left;
+        f32 farScale;
+        f32 right;
+        f32 bottom;
         f32 sx;
         f32 sy;
-        sx = AF32(0x54);
-        sy = AF32(0x58);
-        b = lbl_8053FB60 * sy;
-        a = lbl_8053FB60 * sx;
-        far = lbl_8053FB5C;
-        d = far * sy;
-        c = far * sx;
-        AF32(0x60) = a;
-        AF32(0x64) = b;
-        AF32(0x68) = c;
-        AF32(0x6c) = d;
+        sx = AF32(ARIJ_SCALE_X);
+        sy = AF32(ARIJ_SCALE_Y);
+        top = lbl_8053FB60 * sy;
+        left = lbl_8053FB60 * sx;
+        farScale = lbl_8053FB5C;
+        bottom = farScale * sy;
+        right = farScale * sx;
+        AF32(ARIJ_BOX_X0) = left;
+        AF32(ARIJ_BOX_Y0) = top;
+        AF32(ARIJ_BOX_X1) = right;
+        AF32(ARIJ_BOX_Y1) = bottom;
         }
-        fn_801D22DC(p + 0x270, 2, 0, 0);
+        fn_801D22DC(p + ARIJ_ANIM, 2, 0, 0);
         break;
     }
-    case 6: {
+    case ARIJ_STATE_SINK: {
         {
-        f32 b;
-        f32 a;
-        f32 far;
-        f32 c;
-        f32 d;
+        f32 top;
+        f32 left;
+        f32 farScale;
+        f32 right;
+        f32 bottom;
         f32 sx;
         f32 sy;
-        sx = AF32(0x54);
-        sy = AF32(0x58);
-        b = lbl_8053FB60 * sy;
-        a = lbl_8053FB60 * sx;
-        far = lbl_8053FB5C;
-        d = far * sy;
-        c = far * sx;
-        AF32(0x60) = a;
-        AF32(0x64) = b;
-        AF32(0x68) = c;
-        AF32(0x6c) = d;
+        sx = AF32(ARIJ_SCALE_X);
+        sy = AF32(ARIJ_SCALE_Y);
+        top = lbl_8053FB60 * sy;
+        left = lbl_8053FB60 * sx;
+        farScale = lbl_8053FB5C;
+        bottom = farScale * sy;
+        right = farScale * sx;
+        AF32(ARIJ_BOX_X0) = left;
+        AF32(ARIJ_BOX_Y0) = top;
+        AF32(ARIJ_BOX_X1) = right;
+        AF32(ARIJ_BOX_Y1) = bottom;
         }
-        fn_801D22DC(p + 0x270, 3, 0, 0);
+        fn_801D22DC(p + ARIJ_ANIM, 3, 0, 0);
         break;
     }
     }
-    AS32(0x24c) = 0;
-    AS32(0x248) = state;
-    if (AS32(0x248) == 0) {
-        AS32(0xb0) = 0;
-    } else if (AF32(0x68) - AF32(0x60) > lbl_8053FB54 && AF32(0x6c) - AF32(0x64) > lbl_8053FB54) {
-        if (AS32(0x230) & 0x2000) {
-            AS32(0xb0) = 0x40004;
+    AS32(ARIJ_TIMER) = 0;
+    AS32(ARIJ_STATE) = state;
+    if (AS32(ARIJ_STATE) == ARIJ_STATE_HIDDEN) {
+        AS32(ARIJ_HIT_MASK) = 0;
+    } else if (AF32(ARIJ_BOX_X1) - AF32(ARIJ_BOX_X0) > lbl_8053FB54 &&
+               AF32(ARIJ_BOX_Y1) - AF32(ARIJ_BOX_Y0) > lbl_8053FB54) {
+        if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_GBA) {
+            AS32(ARIJ_HIT_MASK) = 0x40004;
         } else {
-            AS32(0xb0) = 0x11101;
+            AS32(ARIJ_HIT_MASK) = 0x11101;
         }
     } else {
-        if (AS32(0x230) & 0x2000) {
-            AS32(0xb0) = 0;
+        if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_GBA) {
+            AS32(ARIJ_HIT_MASK) = 0;
         } else {
-            AS32(0xb0) = 0x1000;
+            AS32(ARIJ_HIT_MASK) = 0x1000;
         }
     }
 }
