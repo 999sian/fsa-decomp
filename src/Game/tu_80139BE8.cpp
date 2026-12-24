@@ -14,7 +14,7 @@ extern "C" void fn_8016DCEC(void*);
 extern "C" void UpdateBgTileAnimation(void*);
 extern "C" void fn_8038D570(void);
 extern "C" void fn_80136364(void*);
-extern "C" void fn_8044B960(void*);
+extern "C" void StaffRoll_UpdateLoad(void*);
 extern "C" void fn_80118E20(void);
 extern "C" void* fn_80236100(s32);
 extern "C" void* fn_80237774(s32);
@@ -170,7 +170,7 @@ extern "C" void fn_80139D9C(u8* scene) {
     fn_8038D570();
     fn_80136364(lbl_8053AAF8);
     if (*(void**)(scene + 0x2c) != 0) {
-        fn_8044B960(*(void**)(scene + 0x2c));
+        StaffRoll_UpdateLoad(*(void**)(scene + 0x2c));
     }
     goto UPDATE_PLAYER_STATE;
 UPDATE_CORE_ONLY:

@@ -75,7 +75,7 @@ extern "C" const char* getStringPtr__10J2DTextBoxCFv(void* self);
 extern "C" void FormatMessageAndMeasure(const char*, u32, u32, u32, u32);
 #pragma peephole on
 #pragma opt_strength_reduction off
-extern "C" void fn_8044B960(u8* p)
+extern "C" void StaffRoll_UpdateLoad(u8* p)
 {
     char archivePath[32];
     char screenName[20];
