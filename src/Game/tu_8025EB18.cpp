@@ -1260,40 +1260,7 @@ static inline bool anyBtn(char* p) {
 
 extern "C" void fn_802685D4(char*);
 
-// Move the carried player from its carrier's room origin to its own room's.
-static inline void carriedRoomShift(char* p) {
-    s32 idx = fn_8023DE58(S32(p, 0xd70));
-    char* r = fn_802D6A9C();
-    f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
-    f32 ox = o[0];
-    f32 oy = o[1];
-    s32 idx2 = S32(p, 0x3b4);
-    r = fn_802D6A9C();
-    o = idx2 < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
-    f32 x = o[0];
-    f32 y = o[1];
-    F32(p, 0x8) += x - ox;
-    F32(p, 0xc) += y - oy;
-}
-
-static inline u8 playerSideView(char* p) {
-    s32 room = S32(p, 0x3b4);
-    return *(u8*)((s32)fn_802D6A9C() + 0x10000 + room + 0x31df);
-}
-
-static inline void stopThrow(char* p) {
-    VEC(p, 0x368).set(F32(p, 0xd78), F32(p, 0xd7c), lbl_80540150);
-    F32(p, 0xd78) = lbl_80540150;
-    F32(p, 0xd7c) = lbl_80540150;
-    F32(p, 0xd80) = lbl_80540150;
-}
-
-static inline void leaveLinkedRoom(char* p) {
-    U8(p, 0x1216) = 0;
-    fn_8024BAEC(p);
-}
-
-#pragma optimization_level 3
+#pragma opt_lifetimes off
 extern "C" void fn_80261750(Actor* this_) {
     char* p = (char*)this_;
     s32 id = S32(p, 0xd70);
