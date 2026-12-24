@@ -68,7 +68,7 @@ extern "C" f32 lbl_80543DCC;
 extern "C" f32 lbl_80543DD0;
 extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
-extern "C" void* fn_8044C260(u8* this_) {
+extern "C" void* PrologueText_Create(u8* this_) {
     *(void**)this_ = lbl_804B1D20;
     lbl_8053AF38 = (s32)this_;
     *(J2DScreen**)(this_ + 4) = new J2DScreen();

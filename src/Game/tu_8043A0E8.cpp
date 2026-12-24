@@ -1594,7 +1594,7 @@ extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_80420574(void* p);
 extern "C" void fn_80426DEC(void* p);
 extern "C" void fn_80443760(void* p);
-extern "C" void fn_8044C260(void* p);
+extern "C" void PrologueText_Create(void* p);
 extern "C" void fn_8044A4D4(void* p);
 extern "C" void fn_804461D0(void* p);
 extern "C" void fn_804485C4(void* p);
@@ -1661,7 +1661,7 @@ extern "C" void* fn_8043F504(u8* self) {
         if (*(s32*)(lbl_80529DEC + 0x118) == 8 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
             p = (u8*)__nw__FUl(0x1c);
             if (p) {
-                fn_8044C260(p);
+                PrologueText_Create(p);
             }
             *(u8**)(self + 0x2b8) = p;
         }
