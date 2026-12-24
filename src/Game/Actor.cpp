@@ -1960,12 +1960,12 @@ extern "C" int fn_801F11B4(Actor* a) {
                 a->field_0C.y = a->field_18.y;
                 s16 angle = fn_801F6874(a->field_98);
                 u32 idx = (u16)(angle - 0x8000) >> 5;
-                f32 k = lbl_8053F7A4;
-                f32 dy = k * sincosTable___5JMath[idx].cos;
-                f32 dx = k * sincosTable___5JMath[idx].sin;
-                f32 x = dx + a->field_0C.x;
-                a->field_0C.x = x;
-                a->field_0C.y = a->field_0C.y + dy;
+                f32 cos = sincosTable___5JMath[idx].cos;
+                f32 dx = sincosTable___5JMath[idx].sin;
+                f32 dy = cos *= lbl_8053F7A4;
+                dx *= lbl_8053F7A4;
+                a->field_0C.x += dx;
+                a->field_0C.y += dy;
                 f32* rect = warpRect((s32)a->field_04);
                 bool inside = a->field_0C.x >= rect[0] && a->field_0C.y >= rect[1] &&
                                 a->field_0C.x < rect[2] && a->field_0C.y < rect[3];
