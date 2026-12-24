@@ -3716,38 +3716,6 @@ inline bool padActive7(char* p) {
     }
     return true;
 }
-inline s32 linkIdxInto(char* p, s32& idx) {
-    if (S32(p, 0xd60) >= 0) {
-        idx = fn_80234004(S32(p, 0xd60));
-    } else {
-        idx = S32(p, 0x1224);
-    }
-    return idx;
-}
-inline bool padActive8(char* p) {
-    s32 v;
-    bool ok;
-    if (U8(p, 0xc80) == 0) {
-        ok = false;
-    } else if (U8(p, 0xcee) != 0) {
-        ok = false;
-    } else if (U8(p, 0x1215) != 0) {
-        ok = false;
-    } else if (U8(p, 0xca0) == 0) {
-        ok = false;
-    } else if (U8(p, 0xce9) == 0) {
-        ok = false;
-    } else {
-        ok = true;
-    }
-    if (!ok) {
-        return false;
-    }
-    if ((getMode5(p, v) == 4 && linkIdxInto(p, v) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
-        return false;
-    }
-    return true;
-}
 void fn_8024BDBC(char* p) {
     s32 me;
     s32 linked;
