@@ -234,7 +234,6 @@ static inline u8 playerLinkState(u32 idx) {
 
 extern "C" void fn_80229F1C(Actor* this_) {
     u8* p = (u8*)this_;
-    const f32 (*tbl)[2] = lbl_8046ACC8;
     s32 i;
     const f32* t;
     unsigned idx;
@@ -314,27 +313,24 @@ extern "C" void fn_80229F1C(Actor* this_) {
         break;
     case 5:
         if (*(u32*)(p + 0x230) == 1) {
-            t = &tbl[0][0];
-            for (i = 0; i < 9; i++, t += 2) {
+            for (s32 i = 0; i < 9; i++) {
                 JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(p + 0xc));
-                pos.x = pos.x + t[0];
-                pos.y = pos.y + t[1];
+                pos.x = pos.x + sSplashInner[i][0];
+                pos.y = pos.y + sSplashInner[i][1];
                 fn_802A20F0(lbl_8053AC98, &pos, *(u32*)(p + 0x90) & 3, *(u32*)(p + 0x4), 0, 1);
             }
         } else if (*(u32*)(p + 0x230) == 0xb) {
-            t = tbl[9];
-            for (i = 0; i < 12; i++, t += 2) {
+            for (s32 i = 0; i < 12; i++) {
                 JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(p + 0xc));
-                pos.x = pos.x + t[0];
-                pos.y = pos.y + t[1];
+                pos.x = pos.x + sSplashMiddle[i][0];
+                pos.y = pos.y + sSplashMiddle[i][1];
                 fn_802A20F0(lbl_8053AC98, &pos, *(u32*)(p + 0x90) & 3, *(u32*)(p + 0x4), 0, 1);
             }
         } else if (*(u32*)(p + 0x230) == 0x15) {
-            t = tbl[21];
-            for (i = 0; i < 16; i++, t += 2) {
+            for (s32 i = 0; i < 16; i++) {
                 JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(p + 0xc));
-                pos.x = pos.x + t[0];
-                pos.y = pos.y + t[1];
+                pos.x = pos.x + sSplashOuter[i][0];
+                pos.y = pos.y + sSplashOuter[i][1];
                 fn_802A20F0(lbl_8053AC98, &pos, *(u32*)(p + 0x90) & 3, *(u32*)(p + 0x4), 0, 1);
             }
             *(u8*)(p + 0x11c) = 0;
