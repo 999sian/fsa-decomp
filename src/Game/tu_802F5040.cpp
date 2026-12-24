@@ -1614,7 +1614,7 @@ static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
 static inline void SwapNibblesFrom802F(const u8* src, u8* dst, u32 len) {
     for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        dst[i] = ((u32)v >> 4) | (u8)(v << 4);
+        dst[i] = (v >> 4) | ((v << 4) & 0xf0);
     }
 }
 static inline void SwapNibblesInto802F(u8* dst, const u8* src, u32 len) {
@@ -1849,6 +1849,7 @@ extern "C" void LoadBgCharData(u8* this_, const u8* src, u32 a, s32 idx, u8* dst
     } else base = src;
     base += a;
     SwapNibblesFrom802F(base, out, len);
+    DCFlushRange(out, len);
     if (index == 1) {
         u8* p = *(u8**)(self + 8) + 0x200;
         u8* q = *(u8**)(self + 0x238c);
