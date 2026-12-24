@@ -105,66 +105,68 @@ extern "C" s32 fn_8011BDE4(u8* this_) {
 #endif
 }
 
+// Drives Link's cutscene actor: when the running demo reaches the start frame of one of
+// this scene's states (DmlkStateStartFrames[state]), switch to that state.
 extern "C" void DmlkActor_UpdateTimeline(u8* this_) {
-    s32 v = *(s32*)((u8*)GetDemoState() + 8);
-    switch (*(s32*)(this_ + 0x234)) {
+    s32 frame = *(s32*)((u8*)GetDemoState() + 8);
+    switch (((DmlkActor*)this_)->mScene) {
     case 2:
         break;
     case 0:
-        if (v == DmlkStateStartFrames[1]) {
-            DmlkActor_SetState(this_, 1);
-        } else if (v == DmlkStateStartFrames[2]) {
-            DmlkActor_SetState(this_, 2);
-        } else if (v == DmlkStateStartFrames[3]) {
-            DmlkActor_SetState(this_, 3);
-        } else if (v == DmlkStateStartFrames[4]) {
-            DmlkActor_SetState(this_, 4);
-        } else if (v == DmlkStateStartFrames[6]) {
-            DmlkActor_SetState(this_, 6);
-        } else if (v == DmlkStateStartFrames[7]) {
-            DmlkActor_SetState(this_, 7);
-        } else if (v == DmlkStateStartFrames[8]) {
-            DmlkActor_SetState(this_, 8);
-        } else if (v == DmlkStateStartFrames[9]) {
-            DmlkActor_SetState(this_, 9);
-        } else if (v == DmlkStateStartFrames[10]) {
-            DmlkActor_SetState(this_, 10);
-        } else if (v == DmlkStateStartFrames[11]) {
-            DmlkActor_SetState(this_, 11);
-        } else if (v == DmlkStateStartFrames[12]) {
-            DmlkActor_SetState(this_, 12);
+        if (frame == DmlkStateStartFrames[DMLK_STATE_START]) {
+            DmlkActor_SetState(this_, DMLK_STATE_START);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_UNK_2]) {
+            DmlkActor_SetState(this_, DMLK_STATE_UNK_2);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_UNK_3]) {
+            DmlkActor_SetState(this_, DMLK_STATE_UNK_3);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_HOP]) {
+            DmlkActor_SetState(this_, DMLK_STATE_HOP);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_VOICE]) {
+            DmlkActor_SetState(this_, DMLK_STATE_VOICE);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_ZOOM_OUT]) {
+            DmlkActor_SetState(this_, DMLK_STATE_ZOOM_OUT);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_FOCUS]) {
+            DmlkActor_SetState(this_, DMLK_STATE_FOCUS);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_SPLIT]) {
+            DmlkActor_SetState(this_, DMLK_STATE_SPLIT);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_SPLIT_LANDED]) {
+            DmlkActor_SetState(this_, DMLK_STATE_SPLIT_LANDED);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_SPREAD]) {
+            DmlkActor_SetState(this_, DMLK_STATE_SPREAD);
+        } else if (frame == DmlkStateStartFrames[DMLK_STATE_BURST]) {
+            DmlkActor_SetState(this_, DMLK_STATE_BURST);
         }
         break;
     case 1:
         if (*(s32*)((u8*)GetDemoState() + 4) == 0x11) {
-            if (v == DmlkStateStartFrames[14]) {
-                DmlkActor_SetState(this_, 14);
-            } else if (v == DmlkStateStartFrames[15]) {
-                DmlkActor_SetState(this_, 15);
-            } else if (v == DmlkStateStartFrames[16]) {
-                DmlkActor_SetState(this_, 16);
-            } else if (v == DmlkStateStartFrames[17]) {
-                DmlkActor_SetState(this_, 17);
-            } else if (v == DmlkStateStartFrames[18]) {
-                DmlkActor_SetState(this_, 18);
-            } else if (v == DmlkStateStartFrames[19]) {
-                DmlkActor_SetState(this_, 19);
-            } else if (v == DmlkStateStartFrames[20]) {
-                DmlkActor_SetState(this_, 20);
+            if (frame == DmlkStateStartFrames[DMLK_STATE_WALK_DOWN]) {
+                DmlkActor_SetState(this_, DMLK_STATE_WALK_DOWN);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_LOOK_UP]) {
+                DmlkActor_SetState(this_, DMLK_STATE_LOOK_UP);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_PUSHED_BACK]) {
+                DmlkActor_SetState(this_, DMLK_STATE_PUSHED_BACK);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_WALK_DOWN_2]) {
+                DmlkActor_SetState(this_, DMLK_STATE_WALK_DOWN_2);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_STAND]) {
+                DmlkActor_SetState(this_, DMLK_STATE_STAND);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_HOP_IN_PLACE]) {
+                DmlkActor_SetState(this_, DMLK_STATE_HOP_IN_PLACE);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_LEAVE]) {
+                DmlkActor_SetState(this_, DMLK_STATE_LEAVE);
             }
         } else if (*(s32*)((u8*)GetDemoState() + 4) == 2) {
-            if (v == DmlkStateStartFrames[27]) {
-                DmlkActor_SetState(this_, 27);
-            } else if (v == DmlkStateStartFrames[28]) {
-                DmlkActor_SetState(this_, 28);
-            } else if (v == DmlkStateStartFrames[29]) {
-                DmlkActor_SetState(this_, 29);
-            } else if (v == DmlkStateStartFrames[31]) {
-                DmlkActor_SetState(this_, 31);
-            } else if (v == DmlkStateStartFrames[32]) {
-                DmlkActor_SetState(this_, 32);
-            } else if (v == DmlkStateStartFrames[33]) {
-                DmlkActor_SetState(this_, 33);
+            if (frame == DmlkStateStartFrames[DMLK_STATE_STAND_DOWN]) {
+                DmlkActor_SetState(this_, DMLK_STATE_STAND_DOWN);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_HOP_THRICE]) {
+                DmlkActor_SetState(this_, DMLK_STATE_HOP_THRICE);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_HOP_AWAY]) {
+                DmlkActor_SetState(this_, DMLK_STATE_HOP_AWAY);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_UNK_31]) {
+                DmlkActor_SetState(this_, DMLK_STATE_UNK_31);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_UNK_32]) {
+                DmlkActor_SetState(this_, DMLK_STATE_UNK_32);
+            } else if (frame == DmlkStateStartFrames[DMLK_STATE_UNK_33]) {
+                DmlkActor_SetState(this_, DMLK_STATE_UNK_33);
             }
         }
         break;
