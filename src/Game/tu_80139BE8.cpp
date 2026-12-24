@@ -308,7 +308,7 @@ extern "C" void* fn_8016F0BC(void*, JKRHeap*);
 extern "C" void* fn_8044BDCC(void*);
 extern "C" void OSReport(const char*, ...);
 extern char sExpHeapCreateFailedMsg[];
-extern char lbl_80465960[];
+extern char sExpHeapCreatedMsg[];
 extern "C" void __dl__FPv(void* this_);
 #pragma opt_propagation off
 extern "C" void* fn_8013A27C(unsigned char* this_, s16 how) {
@@ -478,7 +478,7 @@ extern "C" void* GameSystems_Create(u8* p, JKRHeap* heap) {
                 OSReport(sExpHeapCreateFailedMsg, 585.9375, (f32)getFreeSize__7JKRHeapFv(heap) / 1024.0f, total);
             }
         } else {
-            OSReport(lbl_80465960);
+            OSReport(sExpHeapCreatedMsg);
         }
         becomeCurrentHeap__7JKRHeapFv(heap);
         void* obj = __nw__FUlP7JKRHeapi(0x18, heap, 0);
