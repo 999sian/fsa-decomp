@@ -820,50 +820,52 @@ extern "C" void fn_80422824(u8* p) {
 }
 
 #pragma opt_lifetimes on
-extern "C" void Hud_UpdateForceGemCounter(u8* this_, u32 idx) {
-    if (this_[0x257] & (u8)(1 << idx)) {
-        s32 t;
-        s32 sel = 0;
-        s32 v = ((s32*)(lbl_80529DEC + 0xe8))[idx];
+// Draws a player's Force Gem count (the table at lbl_80529DEC + 0xe8) as four digits, clamped
+// to 9999; a negative count (down to -5000) is drawn in red with a minus sign in front.
+extern "C" void Hud_UpdateForceGemCounter(u8* this_, u32 player) {
+    if (this_[0x257] & (u8)(1 << player)) {
+        s32 count;
+        s32 slot = 0;
+        s32 value = ((s32*)(lbl_80529DEC + 0xe8))[player];
         s32 j;
         s32 digit;
         void* tex;
-        t = v;
-        if (v > 9999) {
-            t = 9999;
+        count = value;
+        if (value > 9999) {
+            count = 9999;
         }
-        if (t < 0) {
+        if (count < 0) {
             for (j = 0; j < 5; j++) {
-                GetPicture(this_, hudTimerTagsA[idx][j])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0xff, 0x55, 0x41, 0xff));
+                GetPicture(this_, hudTimerTagsA[player][j])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0xff, 0x55, 0x41, 0xff));
             }
-            if (t < -5000) {
-                t = -5000;
+            if (count < -5000) {
+                count = -5000;
             }
-            t *= -1;
-            tex = (void*)GetSharedArchiveResource(0x54494d47, (u32)hudMinusName);
-            GetPicture(this_, hudTimerTagsA[idx][sel])->changeTexture((u32)tex, 0);
-            GetPicture(this_, hudTimerTagsB[idx][sel])->changeTexture((u32)tex, 0);
-            ((u8*)GetPicture(this_, hudTimerTagsA[idx][4]))[0xb0] = 1;
-            ((u8*)GetPicture(this_, hudTimerTagsB[idx][4]))[0xb0] = 1;
-            sel = 1;
+            count *= -1;
+            tex = (void*)GetSharedArchiveResource('TIMG', (u32)hudMinusName);
+            GetPicture(this_, hudTimerTagsA[player][slot])->changeTexture((u32)tex, 0);
+            GetPicture(this_, hudTimerTagsB[player][slot])->changeTexture((u32)tex, 0);
+            ((u8*)GetPicture(this_, hudTimerTagsA[player][4]))[0xb0] = 1;
+            ((u8*)GetPicture(this_, hudTimerTagsB[player][4]))[0xb0] = 1;
+            slot = 1;
         } else {
             for (j = 0; j < 5; j++) {
-                GetPicture(this_, hudTimerTagsA[idx][j])->setBlackWhite(*(JUtility::TColor*)(this_ + 0x214), *(JUtility::TColor*)(this_ + 0x210));
+                GetPicture(this_, hudTimerTagsA[player][j])->setBlackWhite(*(JUtility::TColor*)(this_ + 0x214), *(JUtility::TColor*)(this_ + 0x210));
             }
-            ((u8*)GetPicture(this_, hudTimerTagsA[idx][4]))[0xb0] = 0;
-            ((u8*)GetPicture(this_, hudTimerTagsB[idx][4]))[0xb0] = 0;
+            ((u8*)GetPicture(this_, hudTimerTagsA[player][4]))[0xb0] = 0;
+            ((u8*)GetPicture(this_, hudTimerTagsB[player][4]))[0xb0] = 0;
         }
-        digit = t / 1000;
-        t %= 1000;
-        tex = (void*)GetSharedArchiveResource(0x54494d47, hudDigitTextureNames[digit]);
-        SetPlayerTimerDigit(this_, tex, idx, sel);
-        digit = t / 100;
-        t %= 100;
-        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, hudDigitTextureNames[digit]), idx, sel + 1);
-        digit = t / 10;
-        t %= 10;
-        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, hudDigitTextureNames[digit]), idx, sel + 2);
-        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, hudDigitTextureNames[t]), idx, sel + 3);
+        digit = count / 1000;
+        count %= 1000;
+        tex = (void*)GetSharedArchiveResource('TIMG', hudDigitTextureNames[digit]);
+        SetPlayerTimerDigit(this_, tex, player, slot);
+        digit = count / 100;
+        count %= 100;
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource('TIMG', hudDigitTextureNames[digit]), player, slot + 1);
+        digit = count / 10;
+        count %= 10;
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource('TIMG', hudDigitTextureNames[digit]), player, slot + 2);
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource('TIMG', hudDigitTextureNames[count]), player, slot + 3);
     }
 }
 #pragma opt_lifetimes reset
