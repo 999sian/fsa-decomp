@@ -894,6 +894,21 @@ static inline void key0LinkPacked(char* p, u32& packed) {
                 packed, *(u32*)(p + 0x238));
 }
 
+static inline void key0LinkRefs(const Key0Pt& pos, const Key0Pt& key, const u32& packed, const u32& id) {
+    fn_802D6D70(fn_802D6A9C(), pos, key, packed, id);
+}
+
+static inline void key0LinkPacked(char* p, u32& packed, u32& id) {
+    if (!fn_802DCD0C(fn_802D6A9C())) {
+        u32 x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkRefs(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                 packed, id = *(u32*)(p + 0x238));
+}
+
 static inline u32 key0PackHome(char* p) {
     u32 player = *(u32*)(p + 0x23c) << 30;
     u32 flag = *(u8*)(p + 0x2b5);
