@@ -299,7 +299,6 @@ static inline void gnefDelete(s32& handle) {
     handle = 0;
 }
 
-#pragma opt_common_subs off
 extern "C" void fn_802ED984(GnefSelf* self) {
     const GnefEffectData* data=(const GnefEffectData*)lbl_8046F508;
     switch (self->m24C) {
