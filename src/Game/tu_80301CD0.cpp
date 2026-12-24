@@ -371,7 +371,8 @@ static inline void tu80301_sortPlayers(s32* order, const PlayerRow_80301CD0* row
 }
 
 // One bubble pass over the first n + 1 player indices.
-static inline void tu80301_sortPass(s32* p, s32 n, const PlayerRow_80301CD0* row, s32 mask, s32 slot) {
+static inline void tu80301_sortPass(s32* p, s32 n, const PlayerRow_80301CD0* row, s32 slot) {
+    s32 mask = row->mask;
     for (int i = 0; i < n; i++, p++) {
         if (tu80301_rank(mask, slot, p[0]) < tu80301_rank(mask, slot, p[1]) ||
             (tu80301_rank(mask, slot, p[0]) == tu80301_rank(mask, slot, p[1]) &&
