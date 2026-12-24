@@ -397,7 +397,7 @@ static inline void lerpTo(f32* from, f32 to, f32 t) {
     if (t > lbl_8053EF60) {
         t = lbl_8053EF60;
     }
-    *from = *from + t * (to - *from);
+    *from += t * (to - *from);
 }
 
 extern "C" int fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) {
@@ -422,7 +422,7 @@ extern "C" int fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) 
     if (a[0] == b[0] && a[1] == b[1]) {
         eq = true;
     }
-    return eq == false;
+    return (u32)__cntlzw(eq) >> 5;
 }
 
 extern "C" void SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
