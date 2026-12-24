@@ -211,23 +211,30 @@ extern "C" void fn_80238548(s32,s32,void*,s32);
 extern "C" u8 fn_801F2B20(Actor*,s32);
 extern "C" void fn_801F0D20(Actor*,s32);
 
+static inline void Rck2_SpawnStored(Rck2State* p) {
+    for(s32 i=0;i<p->storedCount;i++) {
+        Actor_CreateByID(GetActorPool(),p->stored[i].id,p->field_04,(f32*)&p->stored[i].position,
+            p->stored[i].param,p->stored[i].slot,-1);
+    }
+}
+
 #pragma fp_contract on
-extern "C" void fn_8034CEB0(Actor* a) {
+extern "C" void fn_8034CEB0(Rck2State* p) {
     s32 handle;
     u8* mgr;
     u8* chosen;
     s32 count;
-    Rck2State* p = static_cast<Rck2State*>(a);
     JGeometry::TBox2<f32> box;
-    JGeometry::TBox2<f32> bounds(lbl_8054257C,lbl_8054257C,lbl_80542580,lbl_80542580);
-    box.set(*(JGeometry::TBox2<f32>*)((u8*)a+0x80));
-    box.addPos(*(JGeometry::TVec2<f32>*)&a->field_0C);
-    bounds.addPos(*(JGeometry::TVec2<f32>*)&a->field_0C);
+    JGeometry::TBox2<f32> bounds;
+    bounds.i.y=bounds.i.x=lbl_8054257C; bounds.f.y=bounds.f.x=lbl_80542580;
+    box.set(*(JGeometry::TBox2<f32>*)((u8*)p+0x80));
+    box.addPos(*(JGeometry::TVec2<f32>*)&p->field_0C);
+    bounds.addPos(*(JGeometry::TVec2<f32>*)&p->field_0C);
     switch(p->state) {
     case 0: {
-        fn_80239914((f32*)&box,a->field_04,a->field_198);
-        handle=a->field_198;
-        s32 room=a->field_04;
+        fn_80239914((f32*)&box,p->field_04,p->field_198);
+        handle=p->field_198;
+        s32 room=p->field_04;
         mgr=(u8*)fn_8020D58C();
         fn_8020D8C0(mgr+mgr[0]*0x784+4,(f32*)&box,room,handle);
         p->directions[0]=-1;p->directions[1]=-1;p->directions[2]=-1;p->directions[3]=-1;
@@ -258,7 +265,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
             for(s32 i=0;i<4;i++) {
                 if(p->directions[i]==p->direction) {
                     if(fn_8023E8F0(i)==1)
-                        distance[i]=PSVECDistance((RckSdkVec*)&a->field_0C,(RckSdkVec*)GetPlayerPosition(i));
+                        distance[i]=PSVECDistance((RckSdkVec*)&p->field_0C,(RckSdkVec*)GetPlayerPosition(i));
                     else {
                         p->directions[i]=-1; distance[i]=0.0f;
                         p->counts[p->direction]--;
@@ -283,13 +290,13 @@ extern "C" void fn_8034CEB0(Actor* a) {
                 p->playerStates[i].position=*(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 p->playerStates[i].mode=fn_8022CAF8(i);
                 if(p->directions[i]==p->direction && count<2) {
-                    if(fn_8022F9E4(i,a->field_198,1,0)) {
+                    if(fn_8022F9E4(i,p->field_198,1,0)) {
                         *(s32*)(chosen+0x254)=i;chosen+=4; count++;
                         if(count>=2) {
-                            if(a->v13()>0) a->v10(0xff,1);
+                            if(p->v13()>0) p->v10(0xff,1);
                             p->state=1;
-                            if(p->field_385==1) Actor_DetachFromArea(a);
-                            a->field_B8=0;
+                            if(p->field_385==1) Actor_DetachFromArea(p);
+                            p->field_B8=0;
                             p->timer=3;
                         }
                     }
@@ -305,7 +312,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
         break;
     }
     case 1:
-        if(a->field_C4) {
+        if(p->field_C4) {
             JGeometry::TVec3<f32> positions[2];
             JGeometry::TVec3<f32>* out=positions;
             for(s32 i=0;i<4;i++) {
@@ -331,57 +338,57 @@ extern "C" void fn_8034CEB0(Actor* a) {
                 if(p->directions[i]==p->direction) *out++=*fn_8023E7B0(i);
             }
             positions[0]+=positions[1];
-            positions[0].scale(0.5f);
+            positions[0]*=0.5f;
             if(positions[0].z>0.0f) {
-                a->field_0C.x=positions[0].x;a->field_0C.y=positions[0].y;a->field_0C.z=positions[0].z;
-                a->field_04=fn_8023DE58(a->field_C8);
+                ((JGeometry::TVec3<f32>*)&p->field_0C)->set(positions[0]);
+                p->field_04=fn_8023DE58(p->field_C8);
             }
-            if(a->field_0C.z<=0.0f) {
-                handle=a->field_198;
+            if(p->field_0C.z<=0.0f) {
+                handle=p->field_198;
                 mgr=(u8*)fn_8020D58C();
                 fn_8020D7D0(mgr+mgr[0]*0x784+4,handle);
             } else if(p->field_382==0) {
-                Actor_PlaySound(a,0x3008c,0);p->field_382=1;
+                Actor_PlaySound(p,0x3008c,0);p->field_382=1;
             }
         } else {
-            a->field_3C.z+=-0.15f;
-            *(JGeometry::TVec3<f32>*)&a->field_0C+=*(JGeometry::TVec3<f32>*)&a->field_3C;
-            if(a->field_0C.z<0.0f || fn_801F2618(a,0,0)) {
-                if(a->field_0C.z<0.0f) {
-                    if(getMapTileId(&a->field_0C,a->field_04)==0x90)
-                        fn_802A381C(lbl_8053AC98,&a->field_0C,a->field_04,0x91);
-                    else if(getMapTileId(&a->field_0C,a->field_04)==0x91)
-                        fn_802A381C(lbl_8053AC98,&a->field_0C,a->field_04,0x92);
+            p->field_3C.z+=-0.15f;
+            *(JGeometry::TVec3<f32>*)&p->field_0C+=*(JGeometry::TVec3<f32>*)&p->field_3C;
+            if(p->field_0C.z<0.0f || fn_801F2618(p,0,0)) {
+                if(p->field_0C.z<0.0f) {
+                    if(getMapTileId(&p->field_0C,p->field_04)==0x90)
+                        fn_802A381C(lbl_8053AC98,&p->field_0C,p->field_04,0x91);
+                    else if(getMapTileId(&p->field_0C,p->field_04)==0x91)
+                        fn_802A381C(lbl_8053AC98,&p->field_0C,p->field_04,0x92);
                 }
                 p->state=2;p->timer=0;
             } else {
-                s32 hits=fn_801F2740(a,-1);
+                s32 hits=fn_801F2740(p,-1);
                 u8 pushed=0;
                 if(hits>0) {
                     for(s32 i=0;i<4;i++) {
                         if(p->directions[i]!=p->direction && (hits&(1<<i))>0
                             && !fn_8022E438(p->players[0],i) && !fn_8022E438(p->players[1],i)) {
-                            fn_80238548(i,0,&a->field_0C,5);pushed=1;
+                            fn_80238548(i,0,&p->field_0C,5);pushed=1;
                         }
                     }
                 }
-                if(pushed==1 || fn_801F2B20(a,0)) {p->state=2;p->timer=0;}
+                if(pushed==1 || fn_801F2B20(p,0)) {p->state=2;p->timer=0;}
             }
         }
         break;
-    case 2: a->v07();break;
+    case 2: p->v07();break;
     }
-    if((p->state==1 && a->field_0C.z>0.0f) || p->state==2) {
+    if((p->state==1 && p->field_0C.z>0.0f) || p->state==2) {
         p->timer--;
         if(p->timer<=0 && p->field_384==1 && p->field_370==1) {
-            for(s32 i=0;i<p->storedCount;i++) {
-                Actor_CreateByID(GetActorPool(),p->stored[i].id,a->field_04,(f32*)&p->stored[i].position,
+            for(int i=0;i<p->storedCount;i++) {
+                Actor_CreateByID(GetActorPool(),p->stored[i].id,p->field_04,(f32*)&p->stored[i].position,
                     p->stored[i].param,p->stored[i].slot,-1);
             }
             p->field_384=0;
         }
         if(p->field_380==1) {
-            if(p->field_381!=1) fn_801F0D20(a,3);
+            if(p->field_381!=1) fn_801F0D20(p,3);
             p->field_380=0;
         }
     }
