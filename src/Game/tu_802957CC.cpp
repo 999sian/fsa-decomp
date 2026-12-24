@@ -361,12 +361,7 @@ struct ScreenScroll {
 static inline JGeometry::TBox2f* ScrollBoundsOf(char* self) {
     return ((ScreenScroll*)fn_802D6A9C())->bounds(RoomOf(self));
 }
-static inline u8 HitsRectAs(char* self, void* pos, s32& room, void*& handle) {
-    handle = *(void**)(self + 0x198);
-    room = *(s32*)(self + 4);
-    char* base = (char*)fn_8020D58C();
-    return fn_8020D6AC(base + 4 + *(u8*)(base + 1) * 0x784, room, pos, handle, 0);
-}
+
 
 extern "C" u8 fn_802957CC(void* p, u8 mode) {
     char* self = (char*)p;
