@@ -831,7 +831,7 @@ static inline void key0RegisterHome(char* p) {
 }
 
 // KEY0: first player of the hit mask, 4 when there is none.
-static inline s32 key0FirstPlayer(const u8 hit, u8 mask) {
+static inline s32 key0FirstPlayer(const u8 hit, u8& mask) {
     s32 player;
     for (player = 0; player < 4; player++, mask <<= 1) {
         if (hit & mask) {
