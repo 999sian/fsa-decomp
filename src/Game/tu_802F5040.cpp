@@ -1381,12 +1381,7 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     fn_802F5570(((u8*)base),((f32*)elem),((u8*)ptr),origin,&resolved,matrix,(u8*)&record);
     f32 depth;
     if (resolved) {
-        u8 adjust=(*(u8**)((u8*)lbl_8053AB10+0x20))[0xe461];
-        if (!adjust || (adjust = resolved[0x20]) != 0) adjust=origin[2]>0.0f;
-        s32 layer=(s8)resolved[0x1c];
-        s32 sub=(s8)resolved[0x1d];
-        if (adjust && layer<1) { layer++; sub--; }
-        depth=(layer<<10)+(sub<<7);
+        depth=SpriteDepth802F(resolved, origin[2]);
     } else depth=0.0f;
     fn_802F91AC(((u8*)base),origin,resolved,&transformed,depth);
     fn_802F8F0C(((u8*)base),resolved);
@@ -1427,8 +1422,9 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
             GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD0,(GXTexMapID)spriteTexMaps802F[map],GX_COLOR_NULL);
         }
         f32 x, z, y, u, v, u2, v2, width, height;
-        width=spriteSizes802F[object.shape][object.size][0]*8;
-        height=spriteSizes802F[object.shape][object.size][1]*8;
+        const s32* size=spriteSizes802F[object.shape][object.size];
+        width=size[0]*8;
+        height=size[1]*8;
         if (object.x&0x100) x=(s16)(object.x|0xfe00);
         else x=(u8)object.x;
         z=0.0f;
@@ -1902,7 +1898,6 @@ static inline void DecalTevColor802F(GXColor color, u8 alpha) {
     color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
 }
-#pragma opt_propagation off
 extern "C" void fn_802FA3FC(void* mgr) {
     f32 k, tileSize, offset;
     u8* cur;
