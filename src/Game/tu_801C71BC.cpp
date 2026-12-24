@@ -1006,39 +1006,42 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
 #pragma opt_propagation reset
 extern "C" void fn_801C9420(char* this_, f32* v);
 #pragma opt_lifetimes off
-extern "C" void fn_801C9234(char* this_, f32* out)
+extern "C" void fn_801C9234(char *this_, f32 *out)
 {
-    f32 v[2];
-    f32 a270x;
-    f32 a270y;
-    f32 a90x;
-    f32 a90y;
-    f32 y;
-    f32 x;
-    x = *(f32*)(this_ + 0x264);
-    y = *(f32*)(this_ + 0x268);
-    f32 t0 = JMAAtan2Radian(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40));
-    s16 ang = t0 * lbl_8053EEFC;
-    a270x = x * JMACosShort(0xC000) - y * JMASinShort(0xC000);
-    a270y = x * JMASinShort(0xC000) + y * JMACosShort(0xC000);
-    a90x = x * JMACosShort(0x4000) - y * JMASinShort(0x4000);
-    a90y = x * JMASinShort(0x4000) + y * JMACosShort(0x4000);
-    f32 t1 = JMAAtan2Radian(a90x, a90y);
-    x = __fabsf((f32)(s16)(ang - (s32)(t1 * lbl_8053EEFC)));
-    f32 t2 = JMAAtan2Radian(a270x, a270y);
-    f32 d2 = __fabsf((f32)(s16)(ang - (s32)(t2 * lbl_8053EEFC)));
-    if (0.000030517578f * d2 < 0.000030517578f * x) {
-        v[0] = a270x;
-        v[1] = a270y;
-    } else {
-        v[0] = a90x;
-        v[1] = a90y;
-    }
-    fn_801C9420(this_, v);
-    f32 ox = *(f32*)(this_ + 0xc) + v[0];
-    f32 oy = *(f32*)(this_ + 0x10) + v[1];
-    out[0] = ox;
-    out[1] = oy;
+  f32 v[2];
+  f32 a270x;
+  f32 a270y;
+  f32 a90x;
+  f32 a90y;
+  f32 y;
+  f32 x;
+  x = *((f32 *) (this_ + 0x264));
+  y = *((f32 *) (this_ + 0x268));
+  f32 t0 = JMAAtan2Radian(*((f32 *) (this_ + 0x3c)), *((f32 *) (this_ + 0x40)));
+  s16 ang = t0 * lbl_8053EEFC;
+  a270x = (x * JMACosShort(0xC000)) - (y * JMASinShort(0xC000));
+  a270y = (x * JMASinShort(0xC000)) + (y * JMACosShort(0xC000));
+  a90x = (x * JMACosShort(0x4000)) - (y * JMASinShort(0x4000));
+  a90y = (x * JMASinShort(0x4000)) + (y * JMACosShort(0x4000));
+  f32 t1 = JMAAtan2Radian(a90x, a90y);
+  x = __fabsf((f32) ((s16) (ang - ((s32) (t1 * lbl_8053EEFC)))));
+  f32 t2 = JMAAtan2Radian(a270x, a270y);
+  f32 d2 = __fabsf((f32) ((s16) (ang - ((s32) (t2 * lbl_8053EEFC)))));
+  if ((0.000030517578f * d2) < (0.000030517578f * ((float) x)))
+  {
+    v[0] = a270x;
+    v[1] = a270y;
+  }
+  else
+  {
+    v[0] = a90x;
+    v[1] = a90y;
+  }
+  fn_801C9420(this_, v);
+  f32 ox = (*((f32 *) (this_ + 0xc))) + v[0];
+  f32 oy = (*((f32 *) (this_ + 0x10))) + v[1];
+  out[0] = ox;
+  out[1] = oy;
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_801C9420(char* this_, f32* v) {
