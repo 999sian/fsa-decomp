@@ -411,6 +411,8 @@ void J2DWindow::drawSelf(f32 offsetX, f32 offsetY, Mtx* mtx)
     clip(mWindowArea);
 }
 
+// Fills the window's content area: a quad with the four corner colours (scaled by the
+// pane alpha) when there is no contents texture, otherwise the textured contents.
 void J2DWindow::drawContents(const JGeometry::TBox2f& box)
 {
     if (box.isValid()) {
@@ -431,32 +433,32 @@ void J2DWindow::drawContents(const JGeometry::TBox2f& box)
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
         GXSetChanCtrl(GX_COLOR0A0, 0, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
         GXSetNumIndStages(0);
-        for (int i = 0; i < 16; i++) {
-            GXSetTevDirect(GXTevStageID(i));
+        for (int stage = 0; stage < 16; stage++) {
+            GXSetTevDirect(GXTevStageID(stage));
         }
 
         if (!mContentsTexture) {
-            JUTColor color1(mContentsColorA);
-            JUTColor color2(mContentsColorC);
-            JUTColor color3(mContentsColorB);
-            JUTColor color4(mContentsColorD);
+            JUTColor topLeft(mContentsColorA);
+            JUTColor bottomLeft(mContentsColorC);
+            JUTColor topRight(mContentsColorB);
+            JUTColor bottomRight(mContentsColorD);
             if (mColorAlpha != 0xFF) {
-                color1.a = color1.a * mColorAlpha / 0xFF;
-                color2.a = color2.a * mColorAlpha / 0xFF;
-                color3.a = color3.a * mColorAlpha / 0xFF;
-                color4.a = color4.a * mColorAlpha / 0xFF;
+                topLeft.a = topLeft.a * mColorAlpha / 0xFF;
+                bottomLeft.a = bottomLeft.a * mColorAlpha / 0xFF;
+                topRight.a = topRight.a * mColorAlpha / 0xFF;
+                bottomRight.a = bottomRight.a * mColorAlpha / 0xFF;
             }
             GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            f32 zero = 0.0f;
-            GXPosition3f32(box.i.x, box.i.y, zero);
-            GXColor1u32(color1);
-            GXPosition3f32(box.f.x, box.i.y, zero);
-            GXColor1u32(color3);
-            GXPosition3f32(box.f.x, box.f.y, zero);
-            GXColor1u32(color4);
-            GXPosition3f32(box.i.x, box.f.y, zero);
-            GXColor1u32(color2);
+            f32 z = 0.0f;
+            GXPosition3f32(box.i.x, box.i.y, z);
+            GXColor1u32(topLeft);
+            GXPosition3f32(box.f.x, box.i.y, z);
+            GXColor1u32(topRight);
+            GXPosition3f32(box.f.x, box.f.y, z);
+            GXColor1u32(bottomRight);
+            GXPosition3f32(box.i.x, box.f.y, z);
+            GXColor1u32(bottomLeft);
             GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
         } else {
             GXClearVtxDesc();
