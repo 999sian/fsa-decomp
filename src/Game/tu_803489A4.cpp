@@ -65,22 +65,6 @@ extern const f32 lbl_805424B0;
 extern const f32 lbl_805424B4;
 extern const f32 lbl_805424B8;
 extern "C" u8 fn_801F6758(void*, f32, s32);
-static inline f32 orbitTurn(s32 index, s16 steps) {
-    return (f32)(index << 16) / (f32)steps;
-}
-
-static inline f32 orbitX(const JGeometry::TVec3<f32>& centre, const f32& radius, s16 angle) {
-    return radius * JMath::sincosTable_.sinShort(angle) + centre.x;
-}
-
-static inline f32 orbitY(const JGeometry::TVec3<f32>& centre, const f32& radius, s16 angle) {
-    return radius * JMath::sincosTable_.cosShort(angle) + centre.y;
-}
-
-static inline s16 orbitAngle(u8* p, s16 steps) {
-    return *(s16*)(p + 0x260) + (s32)((f32)(I(p, 0x254) << 16) / (f32)steps);
-}
-
 #pragma opt_common_subs off
 #pragma opt_propagation on
 extern "C" void fn_80348B40(u8* p) {
