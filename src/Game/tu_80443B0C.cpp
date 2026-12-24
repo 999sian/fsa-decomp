@@ -239,37 +239,40 @@ extern "C" bool fn_804446A4(T804446A4* this_) {
     return true;
 }
 
-extern "C" void ConfirmMenu_Open(u8* this_, s32 num)
+// Opens the confirmation menu for `number`: fills text boxes Tmm01-Tmm06 with messages
+// 0x241-0x243 showing it, moves the window off screen (state 0 slides it in), selects the
+// first choice (Tmm03 highlighted, Tmm05 not) and restarts the blinking cursor's timer.
+extern "C" void ConfirmMenu_Open(u8* menu, s32 number)
 {
     s32 i;
-    *(s32*)(this_ + 0x44) = num;
+    *(s32*)(menu + 0x44) = number;
 
-    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3031))->getStringPtr(), 0x241, num);
-    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3032))->getStringPtr(), 0x241, num);
-    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033))->getStringPtr(), 0x242, num);
-    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3034))->getStringPtr(), 0x242, num);
-    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035))->getStringPtr(), 0x243, num);
-    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3036))->getStringPtr(), 0x243, num);
+    ConfirmMenu_FormatMessage(menu, (s8*)((J2DTextBox*)(*(J2DScreen**)(menu + 4))->search('Tmm01'))->getStringPtr(), 0x241, number);
+    ConfirmMenu_FormatMessage(menu, (s8*)((J2DTextBox*)(*(J2DScreen**)(menu + 4))->search('Tmm02'))->getStringPtr(), 0x241, number);
+    ConfirmMenu_FormatMessage(menu, (s8*)((J2DTextBox*)(*(J2DScreen**)(menu + 4))->search('Tmm03'))->getStringPtr(), 0x242, number);
+    ConfirmMenu_FormatMessage(menu, (s8*)((J2DTextBox*)(*(J2DScreen**)(menu + 4))->search('Tmm04'))->getStringPtr(), 0x242, number);
+    ConfirmMenu_FormatMessage(menu, (s8*)((J2DTextBox*)(*(J2DScreen**)(menu + 4))->search('Tmm05'))->getStringPtr(), 0x243, number);
+    ConfirmMenu_FormatMessage(menu, (s8*)((J2DTextBox*)(*(J2DScreen**)(menu + 4))->search('Tmm06'))->getStringPtr(), 0x243, number);
 
-    PaneState_MoveFromCenter(*(void**)(this_ + 8), lbl_80543D78, sConfirmMenuHiddenY);
-    *(u16*)(*(u8**)(this_ + 8) + 0x22) = 0;
-    (*(J2DPane**)(*(u8**)(this_ + 0xc) + 4))->setAlpha(0);
-    *(u16*)(*(u8**)(this_ + 0xc) + 0x26) = 0;
-    *(u8*)(*(u8**)(*(u8**)(this_ + 0x10) + 4) + 0xb0) = 1;
-    *(u8*)(*(u8**)(*(u8**)(this_ + 0x14) + 4) + 0xb0) = 1;
+    PaneState_MoveFromCenter(*(void**)(menu + 8), lbl_80543D78, sConfirmMenuHiddenY);
+    *(u16*)(*(u8**)(menu + 8) + 0x22) = 0;
+    (*(J2DPane**)(*(u8**)(menu + 0xc) + 4))->setAlpha(0);
+    *(u16*)(*(u8**)(menu + 0xc) + 0x26) = 0;
+    *(u8*)(*(u8**)(*(u8**)(menu + 0x10) + 4) + 0xb0) = 1;
+    *(u8*)(*(u8**)(*(u8**)(menu + 0x14) + 4) + 0xb0) = 1;
 
-    *(s32*)(this_ + 0x48) = (s32)(11.0f * (Tu80443B0C_randf() - 1.0f)) + 10;
-    this_[0x4c] = 0;
+    *(s32*)(menu + 0x48) = (s32)(11.0f * (Tu80443B0C_randf() - 1.0f)) + 10; // 10-20 frames
+    menu[0x4c] = 0; // selected choice
 
-    ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));
-    ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
+    ((J2DTextBox*)(*(J2DScreen**)(menu + 4))->search('Tmm03'))->setBlackWhite(*(JUtility::TColor*)(menu + 0x30), *(JUtility::TColor*)(menu + 0x34));
+    ((J2DTextBox*)(*(J2DScreen**)(menu + 4))->search('Tmm05'))->setBlackWhite(*(JUtility::TColor*)(menu + 0x38), *(JUtility::TColor*)(menu + 0x3c));
     for (i = 0; i < 6; i++) {
-        PaneState_MoveFromCenter(*(void**)(this_ + 0x10 + i * 4), lbl_80543D78, *(f32*)(this_ + 0x40));
+        PaneState_MoveFromCenter(*(void**)(menu + 0x10 + i * 4), lbl_80543D78, *(f32*)(menu + 0x40));
     }
     for (i = 0; i < 2; i++) {
-        PaneState_MoveFromCenter(*(void**)(this_ + 0x28 + i * 4), lbl_80543D78, *(f32*)(this_ + 0x40));
+        PaneState_MoveFromCenter(*(void**)(menu + 0x28 + i * 4), lbl_80543D78, *(f32*)(menu + 0x40));
     }
-    this_[0x4d] = 0;
+    menu[0x4d] = 0; // state: slide in
 }
 
 extern "C" void* fn_80444A24(T80444A24* this_, s16 flag) {
