@@ -158,6 +158,7 @@ static inline void clearMessageQueue(int* head, int* tail, MsgEntry_80301CD0* en
 }
 extern u8 lbl_8053AD20[4];
 extern const u8 lbl_80541618[4];
+static inline s32 tu80301_slotCount(s32 kind) { return lbl_80541618[kind] - 7; }
 
 struct TextCall_80301CD0 {
     virtual void v08();
@@ -1446,10 +1447,15 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
             if (e->f24 != 1 || e->prio != prio) {
                 continue;
             }
-            if (e->f8 != fn_8023DE58(pl) || ((isMode11_803066F0((u8*)lbl_8053AAF8) || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
-                e->f25 = 1;
-                continue;
+            if (e->f8 == fn_8023DE58(pl)) {
+                u8 m = isMode11b_803066F0((u8*)lbl_8053AAF8);
+                if (!((m || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
+                    goto ok;
+                }
             }
+            e->f25 = 1;
+            continue;
+        ok:
             u32 v = GetWorldPosScreenX(e->f10, pl) & 0x1ff;
             u32 w = (u8)GetWorldPosScreenY(e->f10, pl);
             if (v == 0x180 || w == 0xe0) {
