@@ -208,8 +208,8 @@ static inline void deleteFinishedSlots(u8* p) {
 }
 // Deletes the emitters of the 8 slots at +0xc
 static inline void deleteAllSlots(u8* p) {
-    u8* q;
     int i;
+    u8* q;
     for (i = 0, q = p; i < 8; i++, q += 4) {
         if (*(void**)(q + 0xc) != 0) {
             void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
