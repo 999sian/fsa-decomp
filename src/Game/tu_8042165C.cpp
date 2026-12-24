@@ -1866,16 +1866,6 @@ extern "C" void* fn_80426AD4(void* this_, s16 how) {
 }
 
 extern u8 lbl_804B1428[];
-extern "C" void* fn_80426AD4(void* this_, short how);
-static const char* sHeartTextures[3] = { "kk_heart_01.bti", "kk_heart_02.bti", "kk_heart_03.bti" };
-static const char* sRupyTextures[10] = {
-    "kk_rupyNum_00.bti", "kk_rupyNum_01.bti", "kk_rupyNum_02.bti", "kk_rupyNum_03.bti", "kk_rupyNum_04.bti",
-    "kk_rupyNum_05.bti", "kk_rupyNum_06.bti", "kk_rupyNum_07.bti", "kk_rupyNum_08.bti", "kk_rupyNum_09.bti",
-};
-static const char* sRankTextures[4] = {
-    "kk_mainRank_01.bti", "kk_mainRank_02.bti", "kk_mainRank_03.bti", "kk_mainRank_04.bti"
-};
-static void* sHudVtable[3] = { 0, 0, (void*)fn_80426AD4 };
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__9J2DScreenFv(void* this_);
 extern "C" void __ct__13J2DOrthoGraphFffffff(void* this_, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
