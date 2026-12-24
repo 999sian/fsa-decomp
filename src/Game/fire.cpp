@@ -17,6 +17,7 @@
 #ifndef unknown
 #define unknown jsys_unknown
 #endif
+#include "JSystem/JGeometry/Box.h"
 #include "JSystem/JGeometry/Vec.h"
 
 extern "C" char* fn_8020D58C(void);
