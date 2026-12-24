@@ -108,7 +108,7 @@ extern "C" void fn_802B7CD8(void* this_) {
 #pragma opt_dead_code off
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
+extern "C" void Chaser_ChaseTargetPlayer(char* this_, s32 idx, s32 mode) {
     JGeometry::TVec3f tgt=*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_+0x298));
     s32 dxi=(s32)(f32)fabs(*(f32*)(this_+0xc)-tgt.x);
     if(dxi<40) *(s32*)(this_+0x250)=1;
@@ -396,7 +396,7 @@ L156:
         }
         break;
     case 2:
-        fn_802B7D1C(this_, 0, 1);
+        Chaser_ChaseTargetPlayer(this_, 0, 1);
         break;
     case 3:
         {
@@ -427,7 +427,7 @@ L156:
         }
         break;
     case 7:
-        fn_802B7D1C(this_, 1, 8);
+        Chaser_ChaseTargetPlayer(this_, 1, 8);
         break;
     case 6:
         break;
