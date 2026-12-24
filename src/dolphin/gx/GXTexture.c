@@ -948,6 +948,12 @@ void __GXGetSUTexSize(void)
 }
 
 /**
+ * Programs the texture cache layout of TMEM for all eight texture maps:
+ * for each map, the even (TX_SETIMAGE1, 0x8C-0x8F / 0xAC-0xAF) and odd
+ * (TX_SETIMAGE2, 0x90-0x93 / 0xB0-0xB3) cache region base and size.
+ * config 0 (default) gives each map a small cache, 1 and 2 give the
+ * first maps larger regions.
+ *
  * @note Address: 0x800E7BEC
  * @note Size: 0x354
  */
