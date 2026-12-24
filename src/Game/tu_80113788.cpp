@@ -478,12 +478,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         *(s32*)(self + 0x2c8) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsC[*(s32*)(self + 0x238)], 0, 0.5f, 2, 0, 0, 1);
         *(s32*)(self + 0x2cc) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsD[*(s32*)(self + 0x238)], 0, 0.5f, 2, 0, 0, 1);
         *(s32*)(self + 0x2a4) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsE[*(s32*)(self + 0x238)], 0, 1.0f, 2, 0, 0, 1);
-        s32 id = fn_801F7A08(GetActorPool(), 0x53574556);
-        void* actor = ActorPool_GetByHandle(GetActorPool(), id);
-        if (actor) fn_802B3A3C(actor);
-        id = fn_801F7A08(GetActorPool(), 0x53455632);
-        actor = ActorPool_GetByHandle(GetActorPool(), id);
-        if (actor) Sev2_ClearField_0x280(actor);
+        notifyActors();
         Actor_PlaySound(self, 0x400d5, 0);
         break;
     }
