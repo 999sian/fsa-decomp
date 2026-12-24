@@ -336,14 +336,10 @@ extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
 extern "C" const f32 lbl_80542888;
-// Whether `offset`, from the panel's position, is over the panel.
-static inline bool isOverPanel(u8* self, const JGeometry::TVec3f& offset) {
-    f32 x0 = *(f32*)(self + 0x60);
-    f32 y0 = *(f32*)(self + 0x64);
-    f32 x1 = *(f32*)(self + 0x68);
-    f32 y1 = *(f32*)(self + 0x6c);
+// Whether `v` is inside the rectangle x0..x1, y0..y1.
+static inline bool isInsideRect(const JGeometry::TVec3f& v, f32 x0, f32 y0, f32 x1, f32 y1) {
     bool inside = false;
-    if (offset.x >= x0 && offset.y >= y0 && offset.x < x1 && offset.y < y1) {
+    if (v.x >= x0 && v.y >= y0 && v.x < x1 && v.y < y1) {
         inside = true;
     }
     return inside;
@@ -490,7 +486,8 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
             }
         }
     }
-    for (s32 j = 0; j < 4; j++) {
+    s32 j;
+    for (j = 0; j < 4; j++) {
         if ((s8)self[0x24a + j] != 0) {
             for (i = 0; i < 4; i++) {
                 u8 t;
@@ -514,7 +511,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         f32 x1 = *(f32*)(self + 0x68);
         f32 y1 = *(f32*)(self + 0x6c);
         for (i = 0; i < 4; i++) {
-            for (s32 j = 0; j < 8; j++) {
+            for (j = 0; j < 8; j++) {
                 fn_8022E088((void*)i, j, (Vec8035A860*)&dv2);
                 dv2 -= *(JGeometry::TVec3f*)(self + 0xc);
                 dv2.z = lbl_8054286C;
