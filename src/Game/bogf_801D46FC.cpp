@@ -617,16 +617,6 @@ extern "C" void fn_801D5180(u8* this_, void* arg) {
     fn_8021798C(this_ + 0x448);
 }
 
-struct BogfA { u8 b[0x18]; };
-struct BogfB { u8 b[0x14]; };
-struct BogfBody {
-    u8 pad[0x2a8];
-    BogfA mA[4];
-    BogfB mB[16];
-    void initA(int i) { fn_801D789C(&mA[i]); }
-    void initB(int i) { fn_801D7874(&mB[i]); }
-};
-
 #pragma opt_propagation off
 extern "C" u8* fn_801D686C(u8* this_) {
     s32 i;
