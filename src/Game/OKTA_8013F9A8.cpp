@@ -93,63 +93,66 @@ extern "C" void* fn_8013F9A8(void* this_, s16 freeFlag) {
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
-extern "C" void fn_8013FA08(u8* this_) {
+/* Draw: picks the sprite frame (attack pose while in states 1/2, else a 2-frame blink), scales
+ * it uniformly by +0x260, and draws it on the TV, or for the GBA screen (room 8) draws it with
+ * the camera offset and sends the matching GBA sprite. Variant 1 uses the second sprite set. */
+extern "C" void fn_8013FA08(u8* self) {
     DrawRec rec;
     f32 mtx[3][4];
-    s32 base = 0;
-    s32 pose;
+    s32 spriteBase = 0;
+    s32 frame;
 
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    rec.ids[3] = this_[0x278];
-    if (*(s32*)(this_ + 0x230) == 2 || *(s32*)(this_ + 0x230) == 1) {
-        pose = *(s32*)(this_ + 0x24c) + 2;
-    } else if (*(u32*)(this_ + 0x90) == 1) {
-        pose = (*(s32*)(this_ + 0x234) >> 3) & 1;
+    rec.ids[3] = self[0x278];
+    if (*(s32*)(self + 0x230) == 2 || *(s32*)(self + 0x230) == 1) {
+        frame = *(s32*)(self + 0x24c) + 2;
+    } else if (*(u32*)(self + 0x90) == 1) {
+        frame = (*(s32*)(self + 0x234) >> 3) & 1;
     } else {
-        pose = (*(s32*)(this_ + 0x234) >> 2) & 1;
+        frame = (*(s32*)(self + 0x234) >> 2) & 1;
     }
-    f32 s = *(f32*)(this_ + 0x260);
-    mtx[0][0] = s;
+    f32 scale = *(f32*)(self + 0x260);
+    mtx[0][0] = scale;
     mtx[0][1] = 0.0f;
     mtx[0][2] = 0.0f;
     mtx[1][0] = 0.0f;
-    mtx[1][1] = s;
+    mtx[1][1] = scale;
     mtx[1][2] = 0.0f;
     mtx[2][0] = 0.0f;
     mtx[2][1] = 0.0f;
-    mtx[2][2] = s;
+    mtx[2][2] = scale;
     rec.w18 = mtx;
 
-    if (*(s32*)(this_ + 4) == 8) {
-        base = 0;
-        u8* p = (u8*)fn_802D6A9C();
-        OktaVec4 tmp = *(OktaVec4*)(p + 0xcc);
+    if (*(s32*)(self + 4) == 8) {
+        spriteBase = 0;
+        u8* area = (u8*)fn_802D6A9C();
+        OktaVec4 camOffset = *(OktaVec4*)(area + 0xcc);
         OktaVec3 pos;
-        pos.x = *(f32*)(this_ + 0xc);
-        pos.y = *(f32*)(this_ + 0x10);
-        pos.z = *(f32*)(this_ + 0x14);
-        pos.x += tmp.x;
-        pos.y += tmp.y;
-        if (*(u32*)(this_ + 0x90) == 1) {
-            base = 0x446;
+        pos.x = *(f32*)(self + 0xc);
+        pos.y = *(f32*)(self + 0x10);
+        pos.z = *(f32*)(self + 0x14);
+        pos.x += camOffset.x;
+        pos.y += camOffset.y;
+        if (*(u32*)(self + 0x90) == 1) {
+            spriteBase = 0x446;
         }
-        fn_801EF574(lbl_80465A80, base + (*(s32*)(this_ + 0x98) << 2) + pose, &pos, (u8*)&rec);
-        u8* res;
-        if (*(s32*)(this_ + 0x230) == 2 || *(s32*)(this_ + 0x230) == 1) {
-            res = (u8*)lbl_8049F1E0[*(s32*)(this_ + 0x258)];
+        fn_801EF574(lbl_80465A80, spriteBase + (*(s32*)(self + 0x98) << 2) + frame, &pos, (u8*)&rec);
+        u8* gbaSprite;
+        if (*(s32*)(self + 0x230) == 2 || *(s32*)(self + 0x230) == 1) {
+            gbaSprite = (u8*)lbl_8049F1E0[*(s32*)(self + 0x258)];
         } else {
-            s32 index = *(s32*)(this_ + 0x98) * 2;
-            s32 bit = (*(s32*)(this_ + 0x234) >> 3) & 1;
-            res = (u8*)lbl_8049F1C0[index + bit];
+            s32 index = *(s32*)(self + 0x98) * 2;
+            s32 blink = (*(s32*)(self + 0x234) >> 3) & 1;
+            gbaSprite = (u8*)lbl_8049F1C0[index + blink];
         }
-        fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, res + 0x158, 0, 2, -1, 0, 0, 0);
-    } else if (*(u32*)(this_ + 0x90) == 1) {
-        base = 0x446;
-        fn_801F02BC(this_, lbl_80465A80, base + (*(s32*)(this_ + 0x98) << 2) + pose, (u8*)&rec, 7, 0, 0, lbl_8053CE2C, lbl_8053CE2C);
+        fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc, gbaSprite + 0x158, 0, 2, -1, 0, 0, 0);
+    } else if (*(u32*)(self + 0x90) == 1) {
+        spriteBase = 0x446;
+        fn_801F02BC(self, lbl_80465A80, spriteBase + (*(s32*)(self + 0x98) << 2) + frame, (u8*)&rec, 7, 0, 0, lbl_8053CE2C, lbl_8053CE2C);
     } else {
-        fn_801F02BC(this_, lbl_80465A80, (*(s32*)(this_ + 0x98) << 2) + pose, (u8*)&rec, 7, 0, 0, lbl_8053CE2C, lbl_8053CE2C);
+        fn_801F02BC(self, lbl_80465A80, (*(s32*)(self + 0x98) << 2) + frame, (u8*)&rec, 7, 0, 0, lbl_8053CE2C, lbl_8053CE2C);
     }
 }
 #pragma opt_propagation reset
