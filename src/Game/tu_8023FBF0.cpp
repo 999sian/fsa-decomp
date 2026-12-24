@@ -3716,6 +3716,14 @@ inline bool padActive7(char* p) {
     }
     return true;
 }
+inline s32 linkIdxInto(char* p, s32& idx) {
+    if (S32(p, 0xd60) >= 0) {
+        idx = fn_80234004(S32(p, 0xd60));
+    } else {
+        idx = S32(p, 0x1224);
+    }
+    return idx;
+}
 inline bool padActive8(char* p) {
     s32 v;
     bool ok;
