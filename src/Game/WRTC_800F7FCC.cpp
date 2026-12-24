@@ -43,7 +43,7 @@ extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern f32 lbl_8053BFC8;
 extern "C" void fn_800FA1A4(void* this_);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 flag);
-extern "C" void fn_800FB6E0(void* p, s32 x);
+extern "C" void BossWart_Hop(void* p, s32 x);
 extern f32 lbl_8053C084;
 extern const f32 lbl_8053C088;
 extern const f32 lbl_8053C08C;
@@ -1193,7 +1193,7 @@ extern "C" void fn_800FB32C(void* part) {
 
     if (position->z <= lbl_8053BFAC) {
         if (partBytes[0x257] == 0) {
-            fn_800FB6E0(part, 0);
+            BossWart_Hop(part, 0);
             Actor_PlaySound(part, 0x4002C, 0);
             JGeometry::TVec3f impactPosition;
             impactPosition = *position;
@@ -1233,9 +1233,9 @@ extern "C" void fn_800FB32C(void* part) {
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e9, 0, 0, 0, 0, 1);
         } else {
             if (partBytes[0x257] == 4) {
-                fn_800FB6E0(part, 1);
+                BossWart_Hop(part, 1);
             } else {
-                fn_800FB6E0(part, 0);
+                BossWart_Hop(part, 0);
             }
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4ed, 0, 0, 0, 0, 1);
         }
@@ -1261,7 +1261,7 @@ extern "C" void fn_800FB32C(void* part) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_800FB6E0(void* this_, s32 mode) {
+extern "C" void BossWart_Hop(void* this_, s32 mode) {
     u8* p = (u8*)this_;
     u16 angle = 0;
     f32 distance = lbl_8053BFAC;
@@ -1337,7 +1337,7 @@ extern "C" void fn_800FB6E0(void* this_, s32 mode) {
 }
 #pragma opt_propagation reset
 extern "C" s32 fn_801F3D94(void* p, s32 x);
-extern "C" void fn_800FB6E0(void* p, s32 x);
+extern "C" void BossWart_Hop(void* p, s32 x);
 extern f32 lbl_8053BFE0;
 extern f32 lbl_8053C008;
 extern f32 lbl_8053C018;
@@ -1386,7 +1386,7 @@ extern "C" void fn_800FBA14(char* this_) {
     if (pos->z <= zero) {
         if (*(u32*)(p + 0x238) & 8) {
             p[0x257] = 0;
-            fn_800FB6E0(this_, 0);
+            BossWart_Hop(this_, 0);
         } else {
             u8 k = p[0x257];
             vel->set((f32)k, lbl_8053C018 * (f32)k, zero);
