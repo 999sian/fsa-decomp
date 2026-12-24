@@ -48,10 +48,10 @@ extern "C" void fn_8016ED88(u8* self);
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 
 
-extern "C" u8* lbl_8053AD88;
+extern "C" u8* gTitleScreen;
 extern "C" s32 fn_803A3484(void) {
-    if (lbl_8053AD88 != 0) {
-        return *(s32*)(lbl_8053AD88 + 0x154);
+    if (gTitleScreen != 0) {
+        return *(s32*)(gTitleScreen + 0x154);
     }
     return 1;
 }
@@ -569,7 +569,7 @@ extern "C" u8* fn_803A56C4(u8* p, s16 n) {
         delete *(TDelObj**)(p + 0x20);
         *(void**)(p + 0x20) = NULL;
         (*(TSysObj**)(lbl_80529DEC + 0x24))->m7();
-        lbl_8053AD88 = NULL;
+        gTitleScreen = NULL;
         if (n > 0) {
             operator delete(p);
         }
@@ -613,7 +613,7 @@ extern "C" u8* fn_803A59E0(u8* titleScreen) {
     *(void**)titleScreen = lbl_804AF820;
     __construct_array(titleScreen + 0x90, (void*)fn_8016FDE0, NULL, 0x1c, 4);
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-    lbl_8053AD88 = titleScreen;
+    gTitleScreen = titleScreen;
     *(J2DScreen**)(titleScreen + 0x4) = new J2DScreen();
     u8* archiveState = lbl_80529DEC;
     setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(titleScreen + 0x4), resourceNames + 0x164, 0x1100000, *(void**)(archiveState + 0x24));

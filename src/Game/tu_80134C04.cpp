@@ -723,7 +723,7 @@ extern "C" void fn_8013B618(void*);
 extern "C" void fn_803A71F0(void*);
 extern "C" void fn_8039013C(void*);
 extern "C" void fn_80390108(void*);
-extern void* lbl_8053AD88;
+extern void* gTitleScreen;
 extern void* lbl_8053ADD0;
 extern void* lbl_8053ADB0;
 extern void* gCurrentMenu;
@@ -780,8 +780,8 @@ extern "C" void fn_80136828(void* this_) {
     if (*(s32*)(t + 0x58) != 8 && *(u8*)(t + 0xfd) != 2) {
         switch (*(u32*)(t + 0x4c)) {
         case 1:
-            if (lbl_8053AD88 != 0) {
-                fn_803A44D8(lbl_8053AD88);
+            if (gTitleScreen != 0) {
+                fn_803A44D8(gTitleScreen);
             }
             fn_8013B4F8(lbl_8053AB10);
             break;
@@ -1137,7 +1137,7 @@ extern void* lbl_8053AD30;
 extern void* gSoundMgr;
 extern void* lbl_8053ACA0;
 extern void* lbl_8053AD80;
-extern void* lbl_8053AD88;
+extern void* gTitleScreen;
 extern void* lbl_8053ADD0;
 extern void* lbl_8053ADB0;
 extern void* gCurrentMenu;
@@ -1244,13 +1244,13 @@ extern "C" void fn_80137300(char* this_) {
         case 1:
             if (*(u8*)(this_ + 0x87) == 0) {
                 *(u8*)(this_ + 0x87) = 1;
-                if (lbl_8053AD88 != 0) {
-                    TitleScreen_Start(lbl_8053AD88);
+                if (gTitleScreen != 0) {
+                    TitleScreen_Start(gTitleScreen);
                 }
             }
             fn_8013BBE0(lbl_8053AB10);
-            if (lbl_8053AD88 != 0) {
-                fn_803A34A0(lbl_8053AD88);
+            if (gTitleScreen != 0) {
+                fn_803A34A0(gTitleScreen);
             }
             if (fn_803A3484() != 1) {
                 tu80134SetNext(this_, fn_803A3484());
