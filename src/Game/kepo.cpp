@@ -330,7 +330,7 @@ extern "C" void fn_8021917C(u8* self) {
 
 
 #pragma float_expressions on
-#pragma opt_propagation on
+#pragma opt_propagation off
 extern "C" void fn_8021923C(u8* self) {
     void fn_80219AFC(u8* self, s32 state);
     void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
