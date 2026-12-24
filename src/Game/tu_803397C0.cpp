@@ -203,7 +203,6 @@ static inline void setRotY_80339AEC(Mtx m, s16 angle) {
 }
 extern "C" void fn_801EFD34(u8* a, void* res, void* rec, s32 n, f32 x, f32 y, f32 z);
 extern "C" void PSMTXIdentity(f32 m[3][4]);
-#pragma opt_lifetimes off
 extern "C" void fn_80339AEC(u8* self) {
     struct ResMgr {
         virtual void v0();
