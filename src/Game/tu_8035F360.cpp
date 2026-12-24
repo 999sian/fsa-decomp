@@ -720,7 +720,7 @@ extern "C" void fn_803613D0(u8* param_1) {
   }
 }
 
-extern "C" char lbl_804742F4[];
+extern "C" char sEnemyGcSpriteFile[];
 extern "C" const u16 lbl_805429F8[4];
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 mask, const char* name, s32 id, s32 e);
@@ -772,14 +772,14 @@ extern "C" void fn_80361424(u8* param_1) {
     rec.w18 = mtx;
 
     if (sel == 0) {
-        Actor_DrawSprite(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, 7, 1.0f, 1.0f);
+        Actor_DrawSprite(param_1, sEnemyGcSpriteFile, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, 7, 1.0f, 1.0f);
     } else {
-        Actor_DrawSprite(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, -1, 1.0f, 1.0f);
+        Actor_DrawSprite(param_1, sEnemyGcSpriteFile, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, -1, 1.0f, 1.0f);
         rec.b1c = 0;
         rec.b1d = 0xff;
         s32 id = *(s32*)(param_1 + 0x23c) + 0x3e0;
         if (*(u32*)(param_1 + 0x138) == 0) {
-            Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, id, 0);
+            Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, sEnemyGcSpriteFile, id, 0);
         }
     }
 }
@@ -812,10 +812,10 @@ extern "C" void fn_803616FC(u8* actor) {
     JGeometry::TVec3<f32> savedPos;
     rec.b1f = 0;
     savedPos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
-    Actor_DrawSprite(actor, lbl_804742F4, 0x279, &rec, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(actor, sEnemyGcSpriteFile, 0x279, &rec, -1, 1.0f, 1.0f);
     ((u8*)&rec)[0x13] = 0xc8; // colour alpha
     if (*(u32*)(actor + 0x138) == 0)
-        Actor_DrawShadow(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x279, 0);
+        Actor_DrawShadow(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, sEnemyGcSpriteFile, 0x279, 0);
     resetDrawRec(rec);
     rec.b1f = 0;
     rec.b1d = 1;
@@ -839,12 +839,12 @@ extern "C" void fn_803616FC(u8* actor) {
     rec.w18 = rotMtx;
 
     *(f32*)(actor + 0x10) += -21.0f;
-    Actor_DrawSprite(actor, lbl_804742F4, 0x27a, &rec, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(actor, sEnemyGcSpriteFile, 0x27a, &rec, -1, 1.0f, 1.0f);
     *(f32*)(actor + 0x10) -= -21.0f;
     ((u8*)&rec)[0x13] = 0xc8;
     *(f32*)(actor + 0x10) += -10.5f;
     if (*(u32*)(actor + 0x138) == 0)
-        Actor_DrawShadow(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x27a, 0);
+        Actor_DrawShadow(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, sEnemyGcSpriteFile, 0x27a, 0);
     *(f32*)(actor + 0x10) -= -10.5f;
     *(JGeometry::TVec3<f32>*)(actor + 0xc) = savedPos;
 }
@@ -856,11 +856,11 @@ extern const f32 lbl_80542A40;
 static inline void drawOwlDefault(u8* param_1) {
     DrawRec rec;
     rec.b1f = 0;
-    Actor_DrawSprite(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x25c, &rec, -1, 1.0f, 1.0f);
+    Actor_DrawSprite(param_1, sEnemyGcSpriteFile, *(s32*)(param_1 + 0x23c) + 0x25c, &rec, -1, 1.0f, 1.0f);
     *(u8*)((u8*)&rec + 0x13) = 200;
     s32 id = *(s32*)(param_1 + 0x23c) + 0x25c;
     if (*(u32*)(param_1 + 0x138) == 0) {
-        Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, id, 0);
+        Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, sEnemyGcSpriteFile, id, 0);
     }
 }
 
