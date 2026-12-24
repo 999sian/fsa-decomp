@@ -1688,39 +1688,41 @@ extern "C" void fn_8025AEC4(u8* p) {
     S32(p, 0x11f8) = -1;
 }
 
-extern "C" void Player_UpdateSpinPullState(u8* p) {
+// Spin the player (facing cycles every two frames) while pulling them toward the target actor in
+// the same room at a fixed speed; returns to the default state when the target is gone.
+extern "C" void Player_UpdateSpinPullState(u8* player) {
     f32 speed;
-    U8(p, 0x3fc) = U8(p, 0x3fc) + 1;
-    s32 phase = (U8(p, 0x3fc) >> 1) & 3;
-    if (phase == 0) {
-        S32(p, 0x3dc) = 0; S32(p, 0x3e8) = 0;
-    } else if (phase == 1) {
-        S32(p, 0x3dc) = 2; S32(p, 0x3e8) = 2;
-    } else if (phase == 2) {
-        S32(p, 0x3dc) = 1; S32(p, 0x3e8) = 1;
+    U8(player, ACTOR_PULL_FRAMES) = U8(player, ACTOR_PULL_FRAMES) + 1;
+    s32 spinStep = (U8(player, ACTOR_PULL_FRAMES) >> 1) & 3;
+    if (spinStep == 0) {
+        S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_X; S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_POSITIVE_X;
+    } else if (spinStep == 1) {
+        S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_Y; S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_POSITIVE_Y;
+    } else if (spinStep == 2) {
+        S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_X; S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_NEGATIVE_X;
     } else {
-        S32(p, 0x3dc) = 3; S32(p, 0x3e8) = 3;
+        S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_Y; S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_NEGATIVE_Y;
     }
-    fn_80268B3C(p);
-    if (U8(p, 0xafc) != 1) {
-        if (!playerListBusy(PTR(p,0xbf0))) {
-            u8* obj=ActorPool_GetByHandle(GetActorPool(),S32(p,0x11f8));
-            if (obj && S32(obj,4)==S32(p,0x3b4)) {
-                JGeometry::TVec3<f32> v(V3(obj,0xc)-V3(p,8));
-                v.z=0.0f;
-                v.normalize();
-                if (!v.isZero()) {
+    fn_80268B3C(player);
+    if (U8(player, ACTOR_PULL_FLAG_AFC) != 1) {
+        if (!playerListBusy(PTR(player, FORCED_MOVE_CONTACT))) {
+            u8* target = ActorPool_GetByHandle(GetActorPool(), S32(player, ACTOR_PULL_TARGET_HANDLE));
+            if (target && S32(target, ACTOR_PULL_TARGET_ROOM) == S32(player, ACTOR_PULL_ROOM)) {
+                JGeometry::TVec3<f32> towardTarget(V3(target, ACTOR_PULL_TARGET_POSITION) - V3(player, ACTOR_PULL_POSITION));
+                towardTarget.z = 0.0f;
+                towardTarget.normalize();
+                if (!towardTarget.isZero()) {
                     speed = lbl_80540114;
-                    v.scale(speed);
-                    V3(p,8).add(v);
+                    towardTarget.scale(speed);
+                    V3(player, ACTOR_PULL_POSITION).add(towardTarget);
                 }
-                F32(p,0x10)=0.0f;
+                F32(player, ACTOR_PULL_POSITION_Z) = 0.0f;
                 return;
             }
         }
     }
-    U8(p, 0x124d) = 0;
-    Player_RequestState(p, 0);
+    U8(player, ACTOR_PULL_STATE_LOCKED) = 0;
+    Player_RequestState(player, 0);
 }
 
 extern "C" void fn_8025B218(u8* p) {
