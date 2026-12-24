@@ -2203,18 +2203,7 @@ static inline void clearAllRoomStates() {
 #pragma opt_common_subs off
 extern "C" void fn_802D9CD8(char* p) {
     fn_802D3D48(p);
-    for (int i = 0; i < 10; i++) {
-        int y = i;
-        for (int j = 0; j < 10; j++) {
-            for (int k = 0; k < 32; k++) {
-                setRoomFlag3548(y, j, k, 0);
-                setRoomFlag6768(y, j, k, 0);
-            }
-            for (int m = 0; m < 256; m++) {
-                roomArrays()->values9968[y][j][m] = 0;
-            }
-        }
-    }
+    clearAllRoomStates();
     GetActorPool();
     fn_801F7B18();
     fn_8016A3AC();
