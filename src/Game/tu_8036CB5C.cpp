@@ -230,8 +230,9 @@ inline void psw2CreateGroup(u8* p) {
         for (i = 0; i < 3; i++) {
             *(s32*)(p + 0x234 + i * 4) = -1;
             u32 param = (*(u32*)(p + 0x90) & 0xF800000F) | ((i + 1) << 4);
+            JGeometry::TVec3f offset(16.0f * (i + 1), 0.0f, 0.0f);
             *(s32*)(p + 0x234 + i * 4) = Actor_CreateByID(GetActorPool(), 'PSW2', *(s32*)(p + 4),
-                *(JGeometry::TVec3f*)(p + 0xC) + JGeometry::TVec3f(16.0f * (i + 1), 0.0f, 0.0f), param, -1, -1);
+                *(JGeometry::TVec3f*)(p + 0xC) + offset, param, -1, -1);
             s32 id = *(s32*)(p + 0x234 + i * 4);
             if (id >= 0) {
                 u8* o = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
