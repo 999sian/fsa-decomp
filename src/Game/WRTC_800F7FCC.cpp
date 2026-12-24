@@ -589,7 +589,7 @@ extern "C" void fn_800F953C(void* this_) {
     WRTC_moveTowards(self,*(const JGeometry::TVec3f*)&out,k);
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_800F9C20(void* this_) {
+extern "C" void WartPart_Init(void* this_) {
     char* rng;
     unsigned int multiplier;
     char* p = (char*)this_;
