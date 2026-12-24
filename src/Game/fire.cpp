@@ -190,27 +190,27 @@ extern "C" s32 fn_802BA9F8(char* p) { return *(s32*)(p + 0x264); }
 extern "C" void fn_802BAA00(char* p) { *(u8*)(p + 0x11c) = 0; }
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" void fn_802BAA0C(char* p, f32* v) {
+#pragma opt_propagation off
+extern "C" void fn_802BAA0C(char* p, const f32* v) {
     f32 v3;
     f32 v2;
     f32 v1;
     f32 v0;
     f32 na;
     f32 nb;
-    f32 dx = v[0] - v[2];
-    f32 dy = v[1] - v[3];
-    f32 x = lbl_80540B54 * dx + v[2];
-    f32 y = lbl_80540B54 * dy + v[3];
+    f32 x = lbl_80540B54 * (v[0] - v[2]) + v[2];
+    f32 y = lbl_80540B54 * (v[1] - v[3]) + v[3];
     f32 z = lbl_80540B58;
+    f32* w = (f32*)v;
     *(f32*)(p + 0xc) = x;
-    v0 = v[0];
+    v0 = w[0];
     na = -x;
-    v1 = v[1];
+    v1 = w[1];
     *(f32*)(p + 0x10) = y;
     nb = -y;
-    v2 = v[2];
+    v2 = w[2];
     *(f32*)(p + 0x14) = z;
-    v3 = v[3];
+    v3 = w[3];
     *(f32*)(p + 0x60) = v0;
     *(f32*)(p + 0x64) = v1;
     *(f32*)(p + 0x68) = v2;
@@ -242,7 +242,7 @@ extern "C" void fn_802BAA0C(char* p, f32* v) {
         }
     }
 }
-
+#pragma opt_propagation reset
 // fn_802BAB80 - FIRE: snap back to the saved position, or play the
 // extinguish sound and delete.
 struct FireVec { f32 x, y, z; };
