@@ -84,8 +84,12 @@ static inline void tu16B_calcView(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f
     f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
     f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
     f32 k = 1.0f / *(f32*)(camera + 0x858);
-    pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
-    size.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
+    pos.x = -*(f32*)(camera + 0x10) * sx;
+    pos.y = -*(f32*)(camera + 0x20) * sy;
+    pos.z = 0.0f;
+    size.x = k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4)));
+    size.y = k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6)));
+    size.z = 0.0f;
 }
 
 extern "C" void* GetParticleSystem();
@@ -656,6 +660,7 @@ extern "C" void fn_8016B910(u8* self) {
     }
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> size;
+    f32 offX, offY;
 
     tu16B_calcView(pos, size);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
@@ -672,21 +677,13 @@ extern "C" void fn_8016B910(u8* self) {
         load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0x108), 0);
     }
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(0.0f, 0.0f, 0.0f);
-    GXTexCoord2f32(pos.x - size.x, pos.y - size.y);
-    GXPosition3f32(fw, 0.0f, 0.0f);
-    GXTexCoord2f32(pos.x + size.x, pos.y - size.y);
-    GXPosition3f32(fw, fh, 0.0f);
-    GXTexCoord2f32(pos.x + size.x, pos.y + size.y);
-    GXPosition3f32(0.0f, fh, 0.0f);
-    GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
+    tu16B_drawQuad(fw, fh, pos, size);
 
     tu16B_calcView(pos, size);
-    f32 off1 = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
+    offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
-    pos.x -= off1;
-    pos.y -= off1;
+    pos.x -= offX;
+    pos.y -= offX;
     size.mul(JGeometry::TVec3<f32>(lbl_8053D984, lbl_8053D99C, lbl_8053D984));
     fn_8013B460(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
@@ -695,59 +692,35 @@ extern "C" void fn_8016B910(u8* self) {
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D924);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetZCompLoc(GX_FALSE);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(0.0f, 0.0f, 0.0f);
-    GXTexCoord2f32(pos.x - size.x, pos.y - size.y);
-    GXPosition3f32(fw, 0.0f, 0.0f);
-    GXTexCoord2f32(pos.x + size.x, pos.y - size.y);
-    GXPosition3f32(fw, fh, 0.0f);
-    GXTexCoord2f32(pos.x + size.x, pos.y + size.y);
-    GXPosition3f32(0.0f, fh, 0.0f);
-    GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
+    tu16B_drawQuad(fw, fh, pos, size);
 
     tu16B_calcView(pos, size);
-    f32 off2x = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-    f32 off2y = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+    offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
+    offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D990, lbl_8053D990, 1.0f));
-    pos.x -= off2x;
-    pos.y -= off2y;
+    pos.x -= offX;
+    pos.y -= offY;
     size.mul(JGeometry::TVec3<f32>(lbl_8053D9A0, lbl_8053D9A4, lbl_8053D9A0));
     if (self[0x1ca]) {
         GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D928);
     } else {
         GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D92C);
     }
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(0.0f, 0.0f, 0.0f);
-    GXTexCoord2f32(pos.x - size.x, pos.y - size.y);
-    GXPosition3f32(fw, 0.0f, 0.0f);
-    GXTexCoord2f32(pos.x + size.x, pos.y - size.y);
-    GXPosition3f32(fw, fh, 0.0f);
-    GXTexCoord2f32(pos.x + size.x, pos.y + size.y);
-    GXPosition3f32(0.0f, fh, 0.0f);
-    GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
+    tu16B_drawQuad(fw, fh, pos, size);
 
     tu16B_calcView(pos, size);
-    f32 off3x = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
-    f32 off3y = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+    offX = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
+    offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D9A8, lbl_8053D9A8, 1.0f));
-    pos.x -= off3x;
-    pos.y -= off3y;
+    pos.x -= offX;
+    pos.y -= offY;
     size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
     if (self[0x1ca]) {
         GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D930);
     } else {
         GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D934);
     }
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(0.0f, 0.0f, 0.0f);
-    GXTexCoord2f32(pos.x - size.x, pos.y - size.y);
-    GXPosition3f32(fw, 0.0f, 0.0f);
-    GXTexCoord2f32(pos.x + size.x, pos.y - size.y);
-    GXPosition3f32(fw, fh, 0.0f);
-    GXTexCoord2f32(pos.x + size.x, pos.y + size.y);
-    GXPosition3f32(0.0f, fh, 0.0f);
-    GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
+    tu16B_drawQuad(fw, fh, pos, size);
 }
 #pragma opt_propagation reset
 extern "C" void fn_8016C2FC(u8* self) {
