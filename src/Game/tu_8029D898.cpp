@@ -343,31 +343,6 @@ static inline s32 NextTileRow(s32 tile) {
 
 
 
-// Puts a 4x4 block of tiles whose top left corner is `rowTile`.
-static inline void PutTileBlock(u32 room, s32& rowTile, const u16* row) {
-    const u16* cursor;
-    u16 value;
-    s32 column;
-    s32 i;
-    s32 j;
-    for (i = 0; i < 4; i++) {
-        column = rowTile;
-        cursor = row;
-        for (j = 0; j < 4; j++) {
-            value = *cursor;
-            fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, column, value);
-            column++;
-            if ((column & 0xf) == 0) {
-                column += 0xf0;
-            }
-            cursor++;
-        }
-        rowTile = NextTileRow(rowTile);
-        row += 4;
-    }
-}
-
 extern "C" void fn_8029D898(void* a, s32 b) {
     s32 v = *(s32*)((char*)fn_802D6A9C() + 0x34);
     fn_802D7970(fn_802D6A9C(), b);
