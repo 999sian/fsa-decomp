@@ -209,7 +209,7 @@ extern "C" f32 lbl_80542CF4;
 extern "C" f32 lbl_80542D04;
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
-extern "C" s32 Actor_CreateByID(void* reg, s32 type, s32 parent, Vec* pos, u32 flags, s32 a, s32 b);
+extern "C" s32 Actor_CreateByID(void* reg, s32 type, s32 parent, const JGeometry::TVec3f& pos, u32 flags, s32 a, s32 b);
 extern "C" void fn_8036D3D8(Actor* this_) {
     u8* p = (u8*)this_;
     s32 i;
@@ -223,9 +223,8 @@ extern "C" void fn_8036D3D8(Actor* this_) {
             h = (*(u32*)(p + 0x90) & 0xF800000F) | ((i + 1) << 4);
             JGeometry::TVec3f off(cf * (f32)(i + 1), 0.0f, 0.0f);
             JGeometry::TVec3f tmp(*(JGeometry::TVec3f*)(p + 0xC));
-            tmp += off;
-            pos = tmp;
-            *(s32*)(p + 0x234 + i * 4) = Actor_CreateByID(GetActorPool(), 0x50535732, *(s32*)(p + 4), &pos, h, -1, -1);
+            pos = tmp += off;
+            *(s32*)(p + 0x234 + i * 4) = Actor_CreateByID(GetActorPool(), 0x50535732, *(s32*)(p + 4), pos, h, -1, -1);
             h = *(s32*)(p + 0x234 + i * 4);
             if ((s32)h >= 0) {
                 u8* o = (u8*)ActorPool_GetByHandle(GetActorPool(), h);
@@ -251,14 +250,14 @@ extern "C" void fn_8036D3D8(Actor* this_) {
         *(f32*)(p + 0x254) = 8.0f;
         *(f32*)(p + 0x10) = *(f32*)(p + 0x28) + *(f32*)(p + 0x254);
     } else {
-        *(f32*)(p + 0x254) = lbl_80542CD8;
-        *(f32*)(p + 0x3c) = 0.0f;
-        *(f32*)(p + 0x40) = 0.0f;
-        *(f32*)(p + 0x44) = 0.0f;
-        *(s32*)(p + 0x258) = 0;
-        *(s32*)(p + 0x25c) = -1;
-        *(s32*)(p + 0x260) = 0;
+        *(f32*)(p + 0x254) = 0.0f;
     }
+    *(f32*)(p + 0x3c) = 0.0f;
+    *(f32*)(p + 0x40) = 0.0f;
+    *(f32*)(p + 0x44) = 0.0f;
+    *(s32*)(p + 0x258) = 0;
+    *(s32*)(p + 0x25c) = -1;
+    *(s32*)(p + 0x260) = 0;
 }
 
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
