@@ -170,7 +170,18 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
         }
     }
 }
+// Copies the 32-byte reset block to 0x80700000, where it survives the reset.
+static inline void copyResetBlock(u8* dst, const u8* src) {
+    int i;
+    for (i = 0; i < 32; ++i) {
+        dst[i] = src[i];
+    }
+}
 #pragma opt_strength_reduction off
+#pragma opt_common_subs off
+#pragma opt_dead_assignments off
+#pragma opt_dead_code off
+#pragma opt_lifetimes off
 extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     int i;
     __PADDisableRecalibration(0);
@@ -199,13 +210,17 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     LCDisable();
     lbl_80529DEC[0x21b] = 0xa5;
     for (i = 0; i < 32; ++i) {
-        ((u8*)0x80700000)[i] = (lbl_80529DEC + 0x216)[i];
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
     }
     OSResetSystem(reset, code, forceMenu);
     do {
         VIWaitForRetrace();
     } while (true);
 }
+#pragma opt_lifetimes reset
+#pragma opt_dead_code reset
+#pragma opt_dead_assignments reset
+#pragma opt_common_subs reset
 #pragma opt_strength_reduction reset
 extern "C" u32 fn_802B1D60(void) {
     u32 v = lbl_80529DEC[0x222];
@@ -259,13 +274,13 @@ struct ResetGameInfo {
 #pragma opt_dead_code off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1DE8(u8* p) {
-    u32 i;
+    int i;
     lbl_80529DEC[0x21f] = 0;
     lbl_80529DEC[0x220] = 0;
     p[4] = 0;
     p[5] = 0;
-    for (i = 0; i <= 31; ++i) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[i - (u32)-0x216];
+    for (i = 0; i < 32; ++i) {
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
     }
 }
 #pragma opt_lifetimes reset
