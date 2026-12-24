@@ -193,10 +193,13 @@ inline u32 J2DScreen::makeHierarchyPanes(J2DPane* parent, JSURandomInputStream* 
     }
 }
 
+// Creates the pane described by one BLO block (version 1 blocks read their own resources from
+// the archive, version 2 blocks use the screen's materials); unknown blocks become a plain pane
+// and the stream skips past them.
 J2DPane* J2DScreen::createPane(const J2DScrnBlockHeader& header, JSURandomInputStream* input, J2DPane* parent, u32 flags,
                                JKRArchive* archive)
 {
-    // can't just do direct returns here...
+    // a single return through `pane` is needed to match
     J2DPane* pane;
     switch (header.mBloBlockType) {
     case 'PAN1':
@@ -238,9 +241,9 @@ J2DPane* J2DScreen::createPane(const J2DScrnBlockHeader& header, JSURandomInputS
     default: {
 #line 446
         JUT_WARNING_F2("%s", "unknown pane");
-        int targetPosition = input->getPosition() + header.mBlockLength;
-        pane               = new J2DPane(parent, input, 0);
-        input->seek(targetPosition, SEEK_SET);
+        int nextBlockPos = input->getPosition() + header.mBlockLength;
+        pane             = new J2DPane(parent, input, 0);
+        input->seek(nextBlockPos, SEEK_SET);
         break;
     }
     }
