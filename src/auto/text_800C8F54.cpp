@@ -715,7 +715,6 @@ inline u32 J3DMaterialFactory::countStages(int idx) const
 }
 
 extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags) {
-    u32 nTev, colorFlag, nTex, peFlag, texFlag, indFlag, nTexNo;
     u8 nInd;
     u8 swapAlpha;
     u8 swapColor;
@@ -731,33 +730,18 @@ extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial*
     u16 chanCopy[2], zCopy[2], z[2], chan[2];
     u8 kselCopy[4], ksel[4];
     if (self->mDisplayLists != 0) return fn_800CA7F0(self,material,idx,flags);
-    u8* init=(u8*)self->mInitData+self->mMatRemapTable[idx]*0x14c;
-    u32 textures=0;
-    u32 stages=textures;
-    if (init[4]!=0xff) stages=((u8*)self->unk_0C[16])[init[4]];
-    for (u32 j=0; j<8; j++) {
-        if (*(u16*)(init+0x84+j*2)!=0xffff) textures++;
-    }
-    if (stages!=textures && textures!=0) {
-        if (stages>textures) textures=stages;
-    } else textures=stages;
-    nTev=(flags>>16)&0x1f;
-    if (textures>nTev) nTev=textures;
-    nTexNo=nTev>8?8:nTev;
-    if (init[3]!=0xff) nTex=((u8*)self->unk_0C[6])[init[3]];
-    else nTex=0;
-    peFlag=flags&0x30000000;
-    colorFlag=flags&0xc0000000;
+    u32 stages=self->countStages(idx);
+    u32 nTev=(flags>>16)&0x1f;
+    if (stages>nTev) nTev=stages;
+    u32 texFlag;
+    u32 nTexNo=nTev>8?8:nTev;
+    u32 nTex=self->countTexGens(idx);
+    u32 colorFlag=flags&0xc0000000;
     texFlag=nTex>4?0:flags&0x0c000000;
-    indFlag=(flags & 0x01000000)>>24;
+    u32 peFlag=flags&0x30000000;
+    u32 indFlag=(flags & 0x01000000)>>24;
     if (!material) {
-        material=(J3DMaterial*)operator new(0x4c);
-        if (material) {
-            *(void**)material=__vt__11J3DMaterial;
-            *(u32*)((u8*)material+0x40)=0x3cf3cf00;
-            *(u32*)((u8*)material+0x44)=0x00f3cf3c;
-            material->initialize();
-        }
+        material=new J3DMaterial();
     }
     *(void**)((u8*)material + 0x24)=createColorBlock__11J3DMaterialFUl(colorFlag);
     *(void**)((u8*)material + 0x28)=createTexGenBlock__11J3DMaterialFUl(texFlag);
@@ -796,14 +780,10 @@ extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial*
     }
     u32 no;
     u16* swap;
-    u32 stageIndex;
-    u8* data=(u8*)self->mInitData;
-    u16* remap=self->mMatRemapTable;
-    u8* entry;
-    for(stageIndex=0;(u8)stageIndex<nTev;stageIndex++) {
-        entry=data+idx[remap]*0x14c;
-        ((void (*)(void*, const J3DMaterialFactory*, int, int))fn_800CB460)(stage,self,idx,(u8)stageIndex);
-        no=stageIndex & 0xff;
+    for(u8 i=0;i<nTev;i++) {
+        u8* entry=(u8*)self->mInitData+self->mMatRemapTable[idx]*0x14c;
+        ((void (*)(void*, const J3DMaterialFactory*, int, int))fn_800CB460)(stage,self,idx,i);
+        no=i;
         stageCopy[0]=stage[0];stageCopy[1]=stage[1];
         ((J3DTevBlock*)*(void**)((u8*)material + 0x2c))->v40(no, stageCopy);
         swap=(u16*)(entry+0x104+no*2);
