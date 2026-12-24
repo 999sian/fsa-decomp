@@ -359,19 +359,12 @@ extern "C" void fn_80227CE8(void* this_) {
 
 extern "C" f32 fn_8022C76C(s32);
 extern const f32 lbl_8053FF80,lbl_8053FF8C,lbl_8053FF90;
-struct GateTypeTables {
-    u32 all[14];
-    u32 carry[3];
-    u32 heavy[11];
-    operator const u32*() const { return all; }
+#pragma pool_data on
+const u32 lbl_8046ABE8[] = {
+    'ARRW','FIRE','HBMB','BOME','STON','GRAS','TUBO','YASI','HNRY','ESRY','PCDM','SWBM','SBAL','NULL'
 };
-const GateTypeTables lbl_8046ABE8 = {
-    { 'ARRW','FIRE','HBMB','BOME','STON','GRAS','TUBO','YASI','HNRY','ESRY','PCDM','SWBM','SBAL','NULL' },
-    { 'HNRY','ESRY','NULL' },
-    { 'HBMB','BOME','STON','GRAS','TUBO','YASI','RUPY','HNRY','ESRY','SBAL','NULL' },
-};
-#define gateCarryTypes (lbl_8046ABE8.carry)
-#define gateHeavyTypes (lbl_8046ABE8.heavy)
+const u32 gateCarryTypes[] = { 'HNRY','ESRY','NULL' };
+const u32 gateHeavyTypes[] = { 'HBMB','BOME','STON','GRAS','TUBO','YASI','RUPY','HNRY','ESRY','SBAL','NULL' };
 extern "C" u8 fn_8023A51C(s32);
 extern "C" void* fn_8023A478(s32);
 extern "C" u16 fn_802265FC(void*,u32);
