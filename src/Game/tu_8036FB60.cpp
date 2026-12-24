@@ -12,7 +12,16 @@ extern const TAtanTable<1024, f32> atanTable_;
 #include "Game/Formation.h"
 extern "C" char lbl_8050C8D0[];
 extern "C" s8 lbl_8053AD63;
-extern "C" const s32 lbl_80474F5C[];
+extern "C" const s32 lbl_80474ED0[4] = {0, 1, 0, 2}; // walk frames
+extern "C" const s32 lbl_80474EE0[4] = {0x391, 0x38b, 0x388, 0x38e}; // sprite per member
+extern "C" const s32 lbl_80474EF0[4] = {3, 1, 0, 2}; // direction per member
+extern const s32 lbl_80474F00[4] = {0x51d, 0x520, 0x523, 0x524};
+extern const s32 lbl_80474F10[4] = {0x506, 0x505, 0x504, 0x503};
+extern const s32 lbl_80474F20[4] = {0, 1, 2, 3};
+extern const s32 lbl_80474F30[4] = {2, 0, 1, 3};
+extern const s32 lbl_80474F40[3] = {0x507, 0x507, 0x508};
+extern const s32 lbl_80474F4C[4] = {1, 0, 3, 2};
+extern "C" const s32 lbl_80474F5C[4] = {0x403f3, 0x403f6, 0x403f9, 0x403fa};
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const f32 lbl_80542DC0;
 extern "C" void fn_80371D50(void*, s32);
