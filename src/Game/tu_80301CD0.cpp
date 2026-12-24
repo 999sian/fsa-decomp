@@ -79,7 +79,7 @@ extern void* lbl_8053AAF0;
 extern void* lbl_8053AEC8;
 extern void* lbl_8053AD68;
 extern u8 lbl_80529DEC[];
-extern u8 lbl_80506DE8[];
+extern u8 gGbaLinkPackets[];
 extern u8 lbl_8053ACF8[4];
 struct Elem28_80301CD0 {
     Elem28_80301CD0();
@@ -118,7 +118,7 @@ static u8 lbl_80506DA8[0x10];
 static u8 lbl_80506DB8[0x10];
 static u8 lbl_80506DC8[0x10];
 static u8 lbl_80506DD8[0x10];
-static u8 lbl_80506DE8[0x1A0];
+static u8 gGbaLinkPackets[0x1A0];
 static u8 lbl_80506F88[0x260];
 static u8 lbl_805071E8[0x400];
 
@@ -1126,7 +1126,7 @@ static inline void tu80301_fadeCounter(s32 owner) {
 }
 
 // A player's packet, link data, message words and message queue.
-#define PACKET_OF(player) (lbl_80506DE8 + (player) * 0x68)
+#define PACKET_OF(player) (gGbaLinkPackets + (player) * 0x68)
 #define LINK_DATA_OF(player) ((volatile u16*)(lbl_805071E8 + (player) * 0x100))
 #define MSG_WORDS_OF(player) ((u32*)(lbl_804DBC18 + (player) * 0x8000))
 #define MSG_QUEUE_OF(player) ((MsgEntry_80301CD0*)(lbl_804FBC18 + (player) * 0x2380))
@@ -1389,7 +1389,7 @@ extern "C" void fn_803064A8(void* p, const s32 argPlayer, const s32 argCount, co
         return;
     }
     slot = fn_8022EA0C(argPlayer);
-    o = lbl_80506DE8 + argPlayer * 0x68 + start * 4;
+    o = gGbaLinkPackets + argPlayer * 0x68 + start * 4;
     base = lbl_80505438[argPlayer];
     for (prio = 5; prio > 0; prio--) {
         e = base;
@@ -1448,13 +1448,13 @@ extern "C" void fn_803064A8(void* p, const s32 argPlayer, const s32 argCount, co
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
-extern u8 lbl_80506DE8[];
+extern u8 gGbaLinkPackets[];
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u32 GetWorldPosScreenX(void*, s32);
 extern "C" u8 GetWorldPosScreenY(void*, s32);
 extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
-    Out_803066F0* out = (Out_803066F0*)(lbl_80506DE8 + idx * 0x68 + 0x18);
+    Out_803066F0* out = (Out_803066F0*)(gGbaLinkPackets + idx * 0x68 + 0x18);
     s32 count = 0;
     s32 big = 0;
     s32 pl = fn_8022EA0C(idx);
@@ -1585,11 +1585,11 @@ static inline void packetHeaderBits(u8* p,s32 owner,int player) {
 
 extern "C" void fn_80306A94(void* ctx,int player) {
     if(((u8*)lbl_8053AAF8)[0x82] & (u8)(1<<player))
-        ((Packet_80301CD0*)(lbl_80506DE8+player*0x68))->code=5;
-    else ((Packet_80301CD0*)(lbl_80506DE8+player*0x68))->code=14;
+        ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=5;
+    else ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=14;
     GbaLink_WritePacketHeader((s32)ctx,player);
     s32 owner=fn_8022EA0C(player);
-    u8* p=lbl_80506DE8+player*0x68;
+    u8* p=gGbaLinkPackets+player*0x68;
     Hi_80301CD0* firstFlags=(Hi_80301CD0*)(p+1);
     for(s32 i=0;i<4;i++) {
         u32 slot=fn_802340A0(i);
@@ -1892,10 +1892,10 @@ extern "C" void GbaLink_WritePacketHeader(s32, s32);
 #pragma opt_lifetimes on
 extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     if (flag) {
-        u8* rec = lbl_80506DE8 + player * 0x68;
+        u8* rec = gGbaLinkPackets + player * 0x68;
         ((Packet_80301CD0*)rec)->code = 10;
     } else {
-        u8* rec = lbl_80506DE8 + player * 0x68;
+        u8* rec = gGbaLinkPackets + player * 0x68;
         ((Packet_80301CD0*)rec)->code = 11;
     }
     GbaLink_WritePacketHeader(unused, player);
@@ -1907,7 +1907,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     for (i = 0; i < max; ++i) {
         data[start + i] = GbaLink_ReadWord(player);
         if (GbaLink_GetState(player) != 3) {
-            u8* rec = lbl_80506DE8 + player * 0x68;
+            u8* rec = gGbaLinkPackets + player * 0x68;
             u8 code = 12;
             lbl_8053AD24[player] = 1;
             ++i;
@@ -1921,7 +1921,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
         ((u16*)(lbl_805071E8 + player * 0x100))[start + i] = 0;
     }
     s32 limit = lbl_80541618[lbl_8053AD08] - 2;
-    u8* rec = lbl_80506DE8 + player * 0x68;
+    u8* rec = gGbaLinkPackets + player * 0x68;
     u16* words = (u16*)(lbl_805071E8 + player * 0x100);
     for (s32 n = 0; n < limit; n++) {
         volatile u16* src = &words[start + n * 2];
@@ -1970,15 +1970,15 @@ extern "C" void fn_8030801C(s32 context, s32 playerIndex)
     if (*((u8*)lbl_8053AAF0 + 0x78) >= 4) {
         s32 gameState = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
         if ((tu80301_isState7(gameState) & 0xff) || gameState == 0xb || gameState == 0xc) {
-            ((Hi_80301CD0*)(lbl_80506DE8 + playerIndex * 0x68 + 3))->y = 9;
+            ((Hi_80301CD0*)(gGbaLinkPackets + playerIndex * 0x68 + 3))->y = 9;
         } else {
-            ((Hi_80301CD0*)(lbl_80506DE8 + playerIndex * 0x68 + 3))->y = 13;
+            ((Hi_80301CD0*)(gGbaLinkPackets + playerIndex * 0x68 + 3))->y = 13;
         }
     } else {
-        ((Hi_80301CD0*)(lbl_80506DE8 + playerIndex * 0x68 + 3))->y = 13;
+        ((Hi_80301CD0*)(gGbaLinkPackets + playerIndex * 0x68 + 3))->y = 13;
     }
     GbaLink_WritePacketHeader(context, playerIndex);
-    packet = lbl_80506DE8 + playerIndex * 0x68;
+    packet = gGbaLinkPackets + playerIndex * 0x68;
     secondControl = packet + 0xf;
     fourthControl = packet + 0x17;
     ((Ctl4_80301CD0*)(packet + 0xb))->flag = 1;
@@ -2061,7 +2061,7 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
 
     r25 = fn_8022EA0C(i);
     off = i * 0x68;
-    (q3 = (Rec3_80301CD0*)((e = lbl_80506DE8 + off) + 3))->lo = lbl_8053AD08;
+    (q3 = (Rec3_80301CD0*)((e = gGbaLinkPackets + off) + 3))->lo = lbl_8053AD08;
     q2 = (Rec2_80301CD0*)(e + 2);
     q2->c = r25;
     if (fn_8023DE58(r25) < 8) {
@@ -2118,7 +2118,7 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
         } else if (x < 0) {
             x = 0;
         }
-        lbl_80506DE8[off + 7] = (x >> 6) & 0xff;
+        gGbaLinkPackets[off + 7] = (x >> 6) & 0xff;
         p6->hi = x & 0x3f;
     } else if (*(s32*)(lbl_80506D48 + i4) == 1) {
         u8* g = (u8*)lbl_8053AAF8;
