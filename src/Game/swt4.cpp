@@ -66,18 +66,28 @@ extern u8* lbl_8053AB10;
 static inline void swt4Set(void* p, s32 value) {
     ((void (*)(void*, s32, s32))(*(void***)p)[12])(p, 0xff, value);
 }
+static inline s32 swt4CheckSlots(Swt4* p, s32* slots) {
+    s32 conflict = 0;
+    for (s32 i = 0; i < 3; i++) {
+        if (slots[i] != 0xff) {
+            for (s32 j = i + 1; j < 4; j++) {
+                if (slots[j] != 0xff && p->switchId[i] != p->switchId[j] && slots[i] == slots[j]) conflict = 1;
+            }
+        } else conflict = 1;
+    }
+    return conflict;
+}
 extern "C" void fn_802A96B0(Swt4* p) {
-    int n = 0;
-    int valid;
+    s32 n = 0;
     s32 i;
     s32 j;
     s32 slots[4];
-    s32 empty = 0xff;
+    s32 valid;
     switch (p->state) {
     case 0: {
         valid = 1;
         for (i = 0; i < 4; i++) {
-            slots[i] = empty;
+            slots[i] = 0xff;
             if (isRoomSwitchSet(fn_802D6A9C(), p->switchId[i])) {
                 slots[i] = fn_802D7E1C(fn_802D6A9C(), p->switchId[i]);
                 n++;
@@ -208,7 +218,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
         break;
     case 7:
         for(i=0;i<4;i++) {
-            slots[i]=empty;
+            slots[i]=0xff;
             if(isRoomSwitchSet(fn_802D6A9C(),p->switchId[i])) {
                 slots[i]=fn_802D7E1C(fn_802D6A9C(),p->switchId[i]); n++;
                 if(slots[i]==0xff) slots[i]=i+4;
