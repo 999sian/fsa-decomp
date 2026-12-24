@@ -490,19 +490,21 @@ void JASTrack::updateTempo() {
     }
 }
 
-void JASTrack::updateSeq(bool p1, f32 p2) {
-    if (!p1) {
-        p1 = mFlags.flag5;
+// Recomputes this track's parameters if they (or a parent's) changed, then updates
+// every running child track with the pan power scaled down through the tree.
+void JASTrack::updateSeq(bool update, f32 panScale) {
+    if (!update) {
+        update = mFlags.flag5;
     }
     mFlags.flag5 = false;
-    if (p1) {
-        updateTrack(p2);
+    if (update) {
+        updateTrack(panScale);
     }
-    f32 fvar1 = p2 * mPanPower;
+    f32 childPanScale = panScale * mPanPower;
     for (int i = 0; i < 16; i++) {
         JASTrack *child = mChildren[i];
         if (child && child->mStatus == STATUS_RUN) {
-            child->updateSeq(p1, fvar1);
+            child->updateSeq(update, childPanScale);
         }
     }
 }
