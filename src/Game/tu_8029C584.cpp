@@ -466,8 +466,7 @@ extern "C" void fn_8029CFF8(void* this_) {
     if (n == 0) {
         char* base;
         *(unsigned char*)((char*)this_ + 0x24c) = 1;
-        base = *(char**)((char*)this_ + 4);
-        if (*(unsigned char*)(base + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
+        if (isSideViewRoom(*(int*)((char*)this_ + 4)) != 0) {
             *(int*)((char*)this_ + 0x230) = 0x3f;
         } else {
             *(int*)((char*)this_ + 0x230) = 0x3d;
@@ -478,8 +477,7 @@ extern "C" void fn_8029CFF8(void* this_) {
     } else {
         char* base;
         *(unsigned char*)((char*)this_ + 0x24c) = 0;
-        base = *(char**)((char*)this_ + 4);
-        if (*(unsigned char*)(base + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
+        if (isSideViewRoom(*(int*)((char*)this_ + 4)) != 0) {
             *(int*)((char*)this_ + 0x230) = 0x44;
         } else {
             *(int*)((char*)this_ + 0x230) = 0x43;
@@ -490,12 +488,6 @@ extern "C" void fn_8029CFF8(void* this_) {
     }
     *(int*)((char*)this_ + 0x250) = 0;
     *(int*)((char*)this_ + 0x254) = 0;
-    count = *(int*)((char*)GetActorPool() + 0x1008);
-    for (i = 0; i < count; i++) {
-        a = ((void**)GetActorPool())[i + 2];
-        if (a != 0 && *(int*)((char*)a + 0x1a0) == 0x4647414c && *(unsigned char*)((char*)a + 0x11c) == 1) {
-            *(void**)((char*)this_ + 0x254) = a;
-        }
-    }
+    findFgal(this_);
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
