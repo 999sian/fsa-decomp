@@ -17,7 +17,7 @@ extern "C" s32 CountPlayersStandingOn(s32);
 extern "C" s32 fn_80238BC4(s32);
 extern "C" void fn_80238E08(s32);
 extern "C" const f32 mrtaSlideStep[4][2];
-extern "C" const f32 lbl_804722D0[4][2];
+extern "C" const f32 mrtaSlideVelocity[4][2];
 extern const JGeometry::TVec3f lbl_80472320[];
 
 struct MrtaResMgr {
@@ -157,7 +157,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
         if (!(u8)mrtaCanSlide(this_, (u8)chosen)) return;
         if (first == -1 && second != -1) fn_80238E08(this_->field_198);
         ((JGeometry::TVec3f*)&this_->field_3C)->zero();
-        ((JGeometry::TVec3f*)&this_->field_3C)->set(lbl_804722D0[chosen][0], lbl_804722D0[chosen][1], 0.0f);
+        ((JGeometry::TVec3f*)&this_->field_3C)->set(mrtaSlideVelocity[chosen][0], mrtaSlideVelocity[chosen][1], 0.0f);
         fn_801F0E34(this_, 0x30004, 0);
         this_->mRemaining.set(mrtaSlideStep[chosen][0], mrtaSlideStep[chosen][1], 0.0f);
         if (this_->mKind == 0) {
