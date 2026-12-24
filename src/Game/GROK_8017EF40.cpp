@@ -76,10 +76,6 @@ static inline void grokRotation(f32 m[3][4],f32 scaleX,f32 scaleY,f32 scaleZ) {
 #pragma peephole off
 #pragma opt_propagation off
 #pragma opt_strength_reduction off
-static inline void* grokTexture(const char* name) {
-    return fn_804032E8(0x47524f43, name);
-}
-
 extern "C" void fn_8017EF98(u8* p) {
     GrokDrawTable* t=&lbl_804A13E0;
     DrawRec rec;
