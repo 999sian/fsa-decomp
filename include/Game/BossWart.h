@@ -6,7 +6,21 @@
 
 // BossWart::mFlags. The meaning of the other bits isn't known yet.
 enum BossWartFlag {
+    BOSS_WART_AIRBORNE = 1, // set while the boss is still rising
+    BOSS_WART_HOPPING = 4,
     BOSS_WART_HAS_ARMS = 8, // spawn parameter 1: also creates the two arm parts
+    BOSS_WART_FLAG_10 = 0x10,
+};
+
+// BossWart::mState values known so far.
+enum BossWartState {
+    BOSS_WART_STATE_HOP = 7,
+};
+
+// BossWart_StartHop's kind of hop.
+enum BossWartHop {
+    BOSS_WART_SMALL_HOP = 0,
+    BOSS_WART_BIG_HOP = 1, // higher, and restarts the hop count
 };
 
 // BWRT: the boss that floats inside a cloud of 24 small WRTC parts.
