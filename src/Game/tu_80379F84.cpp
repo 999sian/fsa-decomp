@@ -345,8 +345,8 @@ extern void* gMemCardMenu;
 extern "C" void* fn_803D5554(void* game);
 extern "C" void* fn_8037AA58(void) { return fn_803D5554(gMemCardMenu); }
 
-extern "C" void* fn_803D521C(void* game);
-extern "C" void* fn_8037AA7C(void) { return fn_803D521C(gMemCardMenu); }
+extern "C" void* MemCardMenu_Draw(void* game);
+extern "C" void* fn_8037AA7C(void) { return MemCardMenu_Draw(gMemCardMenu); }
 
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void (*)(void*), void*);

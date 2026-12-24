@@ -682,7 +682,7 @@ void fn_803D5090(MemCardMenu* self) {
 }
 
 #pragma opt_propagation off
-void fn_803D521C(MemCardMenu* self) {
+void MemCardMenu_Draw(MemCardMenu* self) {
     f32 square;
     fn_8013B490(lbl_8053AB10);
     if (self->f216f == 3) {
