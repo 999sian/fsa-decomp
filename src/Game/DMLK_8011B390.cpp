@@ -720,11 +720,11 @@ extern "C" void fn_8011B878(u8* this_, s32 state) {
         fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
         self->mPos.z = lbl_8053C7D8;
         break;
-    case DMLK_STATE_HOP_THREE_TIMES:
+    case DMLK_STATE_STAND_DOWN:
         self->mFacing = DMLK_FACING_DOWN;
         fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
         break;
-    case DMLK_STATE_HOP_AWAY:
+    case DMLK_STATE_HOP_THRICE:
         Actor_PlaySound(this_, 0x400c7, 0);
         break;
     case DMLK_STATE_WALK_UP:
