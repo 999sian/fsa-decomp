@@ -280,7 +280,6 @@ extern "C" void fn_80339AEC(u8* self) {
         }
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
 extern "C" bool fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" const f32 lbl_80542110;
