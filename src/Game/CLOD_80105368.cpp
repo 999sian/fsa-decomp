@@ -67,7 +67,7 @@ extern "C" void fn_80105654(char* p) {
     }
 }
 
-extern "C" void fn_801056E4(char* p) {
+extern "C" void CLOD_Update(char* p) {
     v03__5ActorFv(p);
     s32 room = *(s32*)(p+4);
     u8* flags = fn_802D6A9C() + 0x10000;
