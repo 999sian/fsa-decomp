@@ -109,6 +109,38 @@ extern "C" f32 lbl_805424F4;
 extern "C" const f32 lbl_805424F8;
 extern "C" f32 lbl_805424FC;
 extern "C" f32 lbl_80542500;
+// One of the 14 'FOBE' actors of a group
+struct Fobe : public Actor {
+	/* 0x230 */ s32 mState;
+	/* 0x234 */ u8 field_234[0x244 - 0x234];
+	/* 0x244 */ s32 mTarget;
+	/* 0x248 */ u8 field_248[0x250 - 0x248];
+	/* 0x250 */ u32 field_250;
+	/* 0x254 */ s32 mIndex;
+	/* 0x258 */ s32 field_258;
+	/* 0x25C */ f32 field_25C;
+	/* 0x260 */ s16 mAngle;
+	/* 0x262 */ u8 field_262;
+	/* 0x263 */ u8 field_263;
+	/* 0x264 */ u8 field_264;
+	/* 0x265 */ u8 field_265;
+};
+
+// Creates the group and drives its state
+struct FobeGroup : public Actor {
+	/* 0x230 */ s32 mState;
+	/* 0x234 */ s32 mTimer;
+	/* 0x238 */ s32 mTarget;
+	/* 0x23C */ s32 mLastTarget;
+	/* 0x240 */ u32 mChildren[14];
+	/* 0x278 */ s32 mTrigger;
+	/* 0x27C */ s32 field_27C;
+	/* 0x280 */ s16 mAngle;
+	/* 0x282 */ u8 mIsLeaving;
+
+	Fobe* getChild(s32 i) { return (Fobe*)ActorPool_GetByHandle(GetActorPool(), mChildren[i]); }
+};
+
 extern "C" void fn_80349B18(u8* self) {
 	u8* this_ = self;
 	u8* h;
