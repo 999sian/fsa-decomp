@@ -1241,10 +1241,10 @@ extern "C" u8 fn_802DEB58();
 extern "C" void fn_802C3AE4(char* p) {
     s32 i;
     u8 mask;
+    u32 packed;
     u32 id;
     s32 kind;
     u32 hit;
-    u32 packed;
     s32 n;
     if (!*(u8*)(p + 0x2b2)) return;
     if (*(s32*)(p + 0x280) == 6) {
