@@ -26,7 +26,7 @@ static inline s32 getDrawLayer(void* obj, s32 layer) {
 extern "C" void fn_8021B1AC(void* this_);
 extern "C" void fn_8021AFB8(const Tu8021AF28Actor* this_);
 extern "C" void fn_801F06F0(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
-extern "C" void fn_801EF830(void* obj, void* pos, void* rec, u32 mask, void* tbl, u32 c, u32 d);
+extern "C" void Actor_DrawShadow(void* obj, void* pos, void* rec, u32 mask, void* tbl, u32 c, u32 d);
 extern u8 lbl_8046A660[];
 extern "C" void fn_8021AF28(void* this_) {
     char* p = (char*)this_;
@@ -74,7 +74,7 @@ extern "C" void fn_8021AFB8(const Tu8021AF28Actor* this_) {
     rec.b1d = 0;
     u32 id = this_->frame + 0x25c;
     if (this_->field_138 == 0) {
-        fn_801EF830((void*)this_->field_04, (void*)&this_->field_0C, &rec, 0x407, lbl_8046A660, id, 0);
+        Actor_DrawShadow((void*)this_->field_04, (void*)&this_->field_0C, &rec, 0x407, lbl_8046A660, id, 0);
     }
 }
 
@@ -92,7 +92,7 @@ extern "C" void fn_8021B1AC(void* actor) { // Draw the two enemy sprite layers a
     ((u8*)&draw)[0x13] = 200;
     draw.mSubLayer = 0;
     if (*(u32*)(enemy + 0x138) == 0) {
-        fn_801EF830(*(void**)(enemy + 4), enemy + 0xc, &draw, 0x407, lbl_8046A660, 0x279, 0);
+        Actor_DrawShadow(*(void**)(enemy + 4), enemy + 0xc, &draw, 0x407, lbl_8046A660, 0x279, 0);
     }
     draw.reset();
     draw.b1f = 0;
@@ -120,7 +120,7 @@ extern "C" void fn_8021B1AC(void* actor) { // Draw the two enemy sprite layers a
     draw.mSubLayer = 0;
     *(f32*)(enemy + 0x10) += -10.5f;
     if (*(u32*)(enemy + 0x138) == 0) {
-        fn_801EF830(*(void**)(enemy + 4), enemy + 0xc, &draw, 0x407, lbl_8046A660, 0x27a, 0);
+        Actor_DrawShadow(*(void**)(enemy + 4), enemy + 0xc, &draw, 0x407, lbl_8046A660, 0x27a, 0);
     }
     *(f32*)(enemy + 0x10) -= -10.5f;
 }

@@ -31,7 +31,7 @@ extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void PSMTXIdentity(f32 m[3][4]);
 extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_801EF830(s32 idx, void* pos, DrawRec* rec, u32 mask, const char* name, s32 id, s32 p7);
+extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, const char* name, s32 id, s32 p7);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* prm);
 extern "C" void fn_803075AC(void* a, s32 room, void* pos, s32 id, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);
 struct FsaResourceManager {
@@ -109,7 +109,7 @@ extern "C" void fn_8031E144(Actor* actor) {
         JGeometry::TVec3<f32> worldPosition = *(JGeometry::TVec3<f32>*)&actor->mPos;
         actor->mPos.y = actor->mPos.y - lbl_80541A24;
         if (actor->field_138 == 0) {
-            fn_801EF830((s32)actor->mRoom, &actor->mPos, &draw, 7, spriteFile, spriteFrame, 0);
+            Actor_DrawShadow((s32)actor->mRoom, &actor->mPos, &draw, 7, spriteFile, spriteFrame, 0);
         }
         *(JGeometry::TVec3<f32>*)&actor->mPos = worldPosition;
     } else {

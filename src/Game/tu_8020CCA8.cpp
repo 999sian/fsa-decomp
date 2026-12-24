@@ -19,7 +19,7 @@ extern "C" u8* SpawnParticleEffect(int owner, const void* pos, f32 scale, int id
 
 extern "C" bool fn_801E1D9C();
 extern "C" u8 fn_801E1D7C(u8* o);
-extern "C" void fn_801EF830(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
+extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void fn_801EF574(u8* a, s32 b, f32* v, u8* rec);
 extern "C" void fn_801CD0D0(f32* a, f32* b);
 extern "C" void fn_802F86CC(void* a, void* b, void* c, u32 d, f32 e, f32 f, void* g);
@@ -72,7 +72,7 @@ extern "C" void fn_8020CCA8(u8* o0) {
             mask = 0;
         }
         if (*(u32*)(o + 0x138) == 0) {
-            fn_801EF830(*(s32*)(o + 4), (f32*)(o + 0xc), l.ids, mask, lbl_8046A3C0, iv, 0);
+            Actor_DrawShadow(*(s32*)(o + 4), (f32*)(o + 0xc), l.ids, mask, lbl_8046A3C0, iv, 0);
         }
         if (*(s32*)(o + 4) < 8) {
             void* res = ((CCA8ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->get(0x534F4220, lbl_8046A3C0);

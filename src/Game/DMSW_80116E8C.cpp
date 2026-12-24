@@ -54,7 +54,7 @@ struct SwbmResMgr {
 
 extern "C" void fn_8010DF58(void);
 extern "C" void* fn_802D6A9C(void);
-extern "C" void fn_801EF830(s32 room, void* pos, SwbmDrawParam* prm, s32 a, void* name, s32 id, s32 e);
+extern "C" void Actor_DrawShadow(s32 room, void* pos, SwbmDrawParam* prm, s32 a, void* name, s32 id, s32 e);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, SwbmDrawParam* prm);
 extern u8* lbl_8053AAF8;
 extern u8* lbl_8053AB10;
@@ -335,7 +335,7 @@ extern "C" void fn_80117600(char* this_) {
     SwbmDrawParam prm;
     prm.reset();
     if (*(u32*)(this_ + 0x138) == 0) {
-        fn_801EF830(*(s32*)(this_ + 4), this_ + 0xc, &prm, 1, lbl_80464AC0, 0x179, 0);
+        Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, &prm, 1, lbl_80464AC0, 0x179, 0);
     }
     JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(this_ + 0xc);
     pos.y += lbl_8053C78C;

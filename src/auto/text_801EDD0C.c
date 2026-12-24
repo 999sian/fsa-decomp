@@ -7,7 +7,7 @@
 
 extern "C" f64 __fsel(f64, f64, f64);
 extern "C" void* fn_804032E8(u32, const void*);
-extern "C" void fn_801EF830(s32, void*, DrawRec*, u32, void*, u32, void*);
+extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, u32, void*, u32, void*);
 extern "C" void fn_801EFD34(void*, void*, DrawRec*, s32, f32, f32, f32);
 extern "C" f32 fn_802F5FF4(f32);
 extern "C" const void* lbl_804A5760[];
@@ -41,7 +41,7 @@ extern "C" void fn_801EDD0C(u8* __restrict self) {
     rec.w18 = &m;
     if (*(s32*)(self + 0x248) == 5) {
         if (*(u32*)(self + 0x138) == 0) {
-            fn_801EF830(*(s32*)(self + 4), self + 0xc, &rec, mask, 0, 0, res);
+            Actor_DrawShadow(*(s32*)(self + 4), self + 0xc, &rec, mask, 0, 0, res);
         }
         f32 ratio = lbl_8053F718 / fn_802F5FF4(lbl_8053F0B8);
         f32 scale = fn_802F5FF4(*(f32*)(self + 0x14));

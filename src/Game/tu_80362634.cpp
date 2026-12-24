@@ -354,7 +354,7 @@ extern "C" void fn_80362680(char* self) {
 #pragma opt_propagation reset
 extern "C" f32 lbl_80474BB8[];
 extern "C" const char lbl_80474BD4[];
-extern "C" void fn_801EF830(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
+extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 #pragma opt_propagation off
 extern "C" void fn_803628D4(char* self) {
  JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(self + 0xc);
@@ -381,7 +381,7 @@ extern "C" void fn_803628D4(char* self) {
  p.w18 = mtxB;
  s32 id = *(s32*)(self+0x26c)+*(s32*)(self+0x264);
  if (*(void**)(self+0x138)==0)
- fn_801EF830(*(s32*)(self+4),(f32*)(self+0xc),(u8*)&p,7,(u8*)lbl_80474BD4,id,0);
+ Actor_DrawShadow(*(s32*)(self+4),(f32*)(self+0xc),(u8*)&p,7,(u8*)lbl_80474BD4,id,0);
 }
 #pragma opt_propagation reset
 extern "C" void fn_80362B14(char* self) {

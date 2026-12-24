@@ -96,7 +96,7 @@ extern "C" void fn_801979C4(u8*);
 extern "C" void fn_801976E8(u8*);
 extern "C" void fn_801F06F0(u8* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
 extern "C" void fn_801F02BC(u8* a, void* p2, void* p3, void* p4, void* p5, s32 p6, s32 p7, f32 f8, f32 f9);
-extern "C" void fn_801EF830(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
+extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 
 struct UnkDrawRec {
     u8 field_00[0x10];
@@ -159,7 +159,7 @@ extern "C" void fn_80197070(u8* enemy) {
             ((u8*)&drawParams.w10)[3] = (u8)(s32)*(f32*)(enemy + 0x270);
             spriteFrame = *(s32*)(enemy + 0x254) + drawIndices0[*(u16*)(enemy + 0x94)];
             if (*(u32*)(enemy + 0x138) == 0) {
-                fn_801EF830(*(s32*)(enemy + 4), (f32*)(enemy + 0xc), (u8*)&drawParams, 0x407, (u8*)drawName0,
+                Actor_DrawShadow(*(s32*)(enemy + 4), (f32*)(enemy + 0xc), (u8*)&drawParams, 0x407, (u8*)drawName0,
                             spriteFrame, 0);
             }
         }
@@ -174,7 +174,7 @@ extern "C" void fn_80197070(u8* enemy) {
         ((u8*)&drawParams.w10)[3] = (u8)(s32)*(f32*)(enemy + 0x270);
         spriteFrame = *(s32*)(enemy + 0x254) + drawIndices1[*(u16*)(enemy + 0x94)];
         if (*(u32*)(enemy + 0x138) == 0) {
-            fn_801EF830(*(s32*)(enemy + 4), (f32*)(enemy + 0xc), (u8*)&drawParams, 0x407, (u8*)drawName1,
+            Actor_DrawShadow(*(s32*)(enemy + 4), (f32*)(enemy + 0xc), (u8*)&drawParams, 0x407, (u8*)drawName1,
                         spriteFrame, 0);
         }
         break;

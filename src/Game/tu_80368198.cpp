@@ -100,7 +100,7 @@ extern "C" void fn_8036AC58(void* this_, void* param);
 extern "C" void fn_80368660(void* this_);
 extern void* lbl_80474C48[];
 extern u8 lbl_80474E48[];
-extern "C" void fn_801EF830(s32 idx, void* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
+extern "C" void Actor_DrawShadow(s32 idx, void* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, void*);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 class SobResMgr {
@@ -240,7 +240,7 @@ extern "C" void fn_803683AC(void* this_) {
             else ((u8*)&rec.w10)[3] = 0;
             s32 id = *(s32*)(self + 0x264) + *second;
             if (*(u32*)(self + 0x138) == 0) {
-                fn_801EF830(*(s32*)(self + 4), self + 0xc, (u8*)&rec, 0x407, (u8*)(tbl + 0x224), id, 0);
+                Actor_DrawShadow(*(s32*)(self + 4), self + 0xc, (u8*)&rec, 0x407, (u8*)(tbl + 0x224), id, 0);
             }
         }
     }
@@ -383,7 +383,7 @@ extern "C" void fn_80368660(void* this_) {
                     if (*(s32*)(self + 0x24c) < 0xc0) {
                         s32 entry=*(s32*)(self+0x264)+*tableB;
                         if(*(void**)(self+0x138)==0) {
-                        fn_801EF830(*(s32*)(self + 0x4), self+0xc, (u8*)&args, 7, (u8*)(base + 0x210),
+                        Actor_DrawShadow(*(s32*)(self + 0x4), self+0xc, (u8*)&args, 7, (u8*)(base + 0x210),
                                     entry, 0);
                         }
                     }
@@ -1243,7 +1243,7 @@ extern "C" void fn_8036AA60(char* self) {
 static inline void drawShadow8036(char* self, DrawRec& args, u32 index)
 {
     if (*(u32*)(self + 0x138) == 0) {
-        fn_801EF830(*(s32*)(self + 4), self + 0xc, args.ids, 7, lbl_80474E48, index, 0);
+        Actor_DrawShadow(*(s32*)(self + 4), self + 0xc, args.ids, 7, lbl_80474E48, index, 0);
     }
 }
 // Draw the enemy and its shadow, and update its sprite for GBA rooms.

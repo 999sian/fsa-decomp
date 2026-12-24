@@ -29,7 +29,7 @@ extern const f32 lbl_80542974;
 extern const f32 lbl_80542978;
 extern const f32 lbl_8054297C;
 extern "C" void fn_801F06F0(void* this_, const void* anim, f32 a, f32 b, s32 frame, DrawRec* rec, s32 flag);
-extern "C" void fn_801EF830(s32 room, void* pos, DrawRec* rec, s32 mask, const void* anim, s32 frame, s32 e);
+extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 mask, const void* anim, s32 frame, s32 e);
 
 struct Unk8035CD00 {
     u8 pad0[0x14];
@@ -496,7 +496,7 @@ extern "C" void fn_8035D7BC(char* this_) {
         }
         s32 frame = *(s32*)(p + 0x250) + *(s32*)(p + 0x248);
         if (*(u32*)(p + 0x138) == 0) {
-            fn_801EF830(*(s32*)(p + 4), p + 0xc, &rec, 0x407, base + 0xcc, frame, 0);
+            Actor_DrawShadow(*(s32*)(p + 4), p + 0xc, &rec, 0x407, base + 0xcc, frame, 0);
         }
     }
 }

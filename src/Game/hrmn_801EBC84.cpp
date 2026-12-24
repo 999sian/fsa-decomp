@@ -46,7 +46,7 @@ extern "C" void fn_80239914(f32* rect, u32 a, u32 b);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D8C0(void* p, f32* rect, u32 a, u32 b);
 extern "C" s32 fn_80215A94(void* p);
-extern "C" void fn_801EF830(u32 id, void* pos, u32 a, u32 b, void* tbl, u32 c, u32 d);
+extern "C" void Actor_DrawShadow(u32 id, void* pos, u32 a, u32 b, void* tbl, u32 c, u32 d);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, u32 a, f32 x, f32 y);
 extern "C" void fn_801ED828(void* p);
 extern "C" void fn_80215ECC(void* p);
@@ -99,7 +99,7 @@ public:
 
 extern "C" void fn_801EBC84(char* p) {
     if (*(u32*)(p + 0x138) == 0) {
-        fn_801EF830(*(u32*)(p + 0x4), p + 0xc, 0, 0, lbl_80469CC8, 0, 0);
+        Actor_DrawShadow(*(u32*)(p + 0x4), p + 0xc, 0, 0, lbl_80469CC8, 0, 0);
     }
     s32 id = *(s32*)(p + 0x280) + 0x319;
     if (*(s32*)(p + 0x4) < 8) {

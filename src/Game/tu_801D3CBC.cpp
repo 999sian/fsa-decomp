@@ -47,7 +47,7 @@ extern "C" void fn_801D3CBC(void* this_) {
 }
 
 extern "C" void* fn_802D6A9C();
-extern "C" void fn_801EF830(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
+extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void fn_801EF574(u8* a, void* b, u8* c, u8* d);
 extern "C" void fn_801CD0D0(void* a, u8* b);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* name, void* p3, void* rec, f32 f1, f32 f2);
@@ -102,7 +102,7 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
         }
         if (*(s32*)((u8*)player + 0x248) == 0x10) {
             if (*(u32*)((u8*)player + 0x138) == 0) {
-                fn_801EF830(*(s32*)((u8*)player + 4), (f32*)((u8*)player + 0xc), draw.ids, 7, lbl_80469488, (u32)spriteFrame, NULL);
+                Actor_DrawShadow(*(s32*)((u8*)player + 4), (f32*)((u8*)player + 0xc), draw.ids, 7, lbl_80469488, (u32)spriteFrame, NULL);
             }
             if (*(s32*)((u8*)player + 4) < 8) {
                 JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);

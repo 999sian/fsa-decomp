@@ -29,7 +29,7 @@ extern "C" void PSMTXIdentity(f32 (*)[4]);
 extern "C" s32 fn_8023CB24(s32);
 extern "C" s32 fn_8023CA88(s32);
 extern "C" void fn_801F06F0(void*, void*, s32, DrawRec*, s32, f32, f32);
-extern "C" void fn_801EF830(s32, void*, DrawRec*, s32, void*, s32, s32);
+extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, s32, void*, s32, s32);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 lbl_804AB038[];
 extern "C" char lbl_804716C8[];
@@ -97,7 +97,7 @@ extern "C" void fn_8031A270(Actor* actor) {
             draw.b1c = 0;
             s32 spriteId = self->mSpriteFrame + lbl_804AB038[spriteVariant];
             if (actor->field_138 == 0) {
-                fn_801EF830((s32)actor->mRoom, &actor->mPos, &draw, 7, lbl_804716C8, spriteId, 0);
+                Actor_DrawShadow((s32)actor->mRoom, &actor->mPos, &draw, 7, lbl_804716C8, spriteId, 0);
             }
         } else {
             fn_801F06F0(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, 7, 1.0f, 1.0f);

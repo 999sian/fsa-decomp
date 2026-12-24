@@ -91,12 +91,12 @@ extern "C" void fn_80341CB0(s32 id, f32* pos) {
     Actor_CreateByID(GetActorPool(), 0x42424D42, id, pos, 0x30000, -1, -1);
 }
 
-extern "C" void fn_801EF830(s32 idx, f32* pos, DrawRec* p3, u32 mask, void* p5, u32 p6, s32 p7);
+extern "C" void Actor_DrawShadow(s32 idx, f32* pos, DrawRec* p3, u32 mask, void* p5, u32 p6, s32 p7);
 extern const f32 lbl_805422E8;
 extern "C" void fn_80341D08(Actor* this_, s32 id, f32 x, f32 y, f32 z, const void* args, u32 mask) {
     u8* p = (u8*)this_;
     if (*(s32*)(p+4) != 0) return;
-    if (*(u32*)(p+0x138) == 0) fn_801EF830(*(s32*)(p+4), (f32*)(p+0xc), (DrawRec*)args, mask, 0, 0, id);
+    if (*(u32*)(p+0x138) == 0) Actor_DrawShadow(*(s32*)(p+4), (f32*)(p+0xc), (DrawRec*)args, mask, 0, 0, id);
     UnkDrawRec rec;
     *(u32*)&rec.field_10 = -1;
     *(u32*)&rec.field_14 = -1;

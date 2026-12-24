@@ -33,7 +33,7 @@ public:
 };
 
 extern "C" void fn_801F06F0(u8* this_, void* lbl, s32 idx, void* args, u32 mask, f32 a, f32 b);
-extern "C" void fn_801EF830(s32 idx, f32* pos, void* args, u32 mask, void* lbl, u32 p6, u8* p7);
+extern "C" void Actor_DrawShadow(s32 idx, f32* pos, void* args, u32 mask, void* lbl, u32 p6, u8* p7);
 extern "C" void fn_802F86CC(void* mgr, f32* pos, void* name, u32 id, void* args, f32 a, f32 b);
 extern char lbl_8046A384[];
 extern void* lbl_8053AB10;
@@ -163,7 +163,7 @@ extern "C" void fn_8020B558(u8* this_) {
             fn_801F06F0(this_, lbl_8046A384, iVar6, &args, 7, lbl_8053F9B8, lbl_8053F9B8);
         } else {
             if (*(u32*)(this_ + 0x138) == 0) {
-                fn_801EF830(*(s32*)(this_ + 4), (f32*)(this_ + 0xc), &args, 7, lbl_8046A384, iVar6, 0);
+                Actor_DrawShadow(*(s32*)(this_ + 4), (f32*)(this_ + 0xc), &args, 7, lbl_8046A384, iVar6, 0);
             }
             if (*(s32*)(this_ + 4) < 8) {
                 FobrResMgr* m = (FobrResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);

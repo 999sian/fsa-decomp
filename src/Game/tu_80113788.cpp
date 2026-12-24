@@ -17,7 +17,7 @@ extern "C" char lbl_8049D820[];
 extern "C" char gEnemyBoth2SobName[];
 extern "C" char gEnemyGcSobName[];
 extern "C" void* lbl_8053AAF8;
-extern "C" void fn_801EF830(s32 a, void* b, void* c, s32 d, void* e, s32 f, s32 g);
+extern "C" void Actor_DrawShadow(s32 a, void* b, void* c, s32 d, void* e, s32 f, s32 g);
 extern "C" void fn_802F86CC(void* a, void* b, void* c, s32 d, void* e, f32 f1, f32 f2);
 extern "C" void* fn_8011921C(void);
 extern "C" s32 lbl_8046486C[];
@@ -336,10 +336,10 @@ extern "C" void Enemy_DrawSpriteFrame(char* self, int frame) {
     drawPos.y = *(f32*)(self + 0x28);
 
     if (frame == 0x1d6) {
-        fn_801EF830(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyBoth2SobName, frame + *(s32*)(self + 0x274), 0);
+        Actor_DrawShadow(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyBoth2SobName, frame + *(s32*)(self + 0x274), 0);
         drawSprite_80113B54(self, frame, gEnemyBoth2SobName, &tvRec);
     } else {
-        fn_801EF830(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyGcSobName, frame + *(s32*)(self + 0x274), 0);
+        Actor_DrawShadow(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyGcSobName, frame + *(s32*)(self + 0x274), 0);
         drawSprite_80113B54(self, frame, gEnemyGcSobName, &tvRec);
     }
 }
@@ -479,8 +479,9 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         self[0x233] = 1;
         break;
     case 5: {
-        u8* render = *(u8**)(sManager__8JUTVideo + 4);
-        screenPos.set((s32)*(u16*)(render + 4) / 2.0f, (s32)*(u16*)(render + 6) / 2.0f, 0.0f);
+        f32 x = (s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4) / 2.0f;
+        f32 y = (s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6) / 2.0f;
+        screenPos.set(x, y, 0.0f);
         screenPos.y += -16.0f;
         fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
         if (stateMessage(self, sMessageIds, screenPos, screenArg))
@@ -489,9 +490,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
     }
     case 6: {
         self[0x233] = 0;
-        for (s32 i = 0; i < 7; i++) {
-            *(s32*)(self + 0x2a8 + i * 4) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sAppearEffects[i], 0, 0.5f, 2, 0, 0, 1);
-        }
+        spawnAppearEffects(self);
         *(s32*)(self + 0x29c) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsA[*(s32*)(self + 0x238)], 0, 0.5f, 2, 0, 0, 1);
         *(s32*)(self + 0x2a0) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsB[*(s32*)(self + 0x238)], 0, 1.0f, 2, 0, 0, 1);
         Actor_PlaySound(self, 0x30082, 0);
@@ -514,27 +513,10 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
     case 9: {
         fn_80119998(getInstance__10ScreenFadeFv(), 180, 0, 0, 0, 1, 0, 0);
         *(s32*)(self + 0x248) = 1;
-        dropPos = *(JGeometry::TVec3f*)(self + 0x24);
-        dropPos.y += 48.0f;
-        dropPos.x -= 36.0f;
-        f32 spacing = 24.0f;
-        for (s32 i = 0; i < 4; i++) {
-            if (i > 0) dropPos.x += spacing;
-            fn_80230498(i, &dropPos, 63, 255, -128, -128, 1);
-            fn_80230BF4(i, 3);
-        }
+        placePlayers(self, dropPos);
         if (*(s32*)(self + 0x238) == 0) { u8* ctx = (u8*)fn_8011921C(); ctx[2] = 1; }
         else self[0x232] = 0;
-        if (*(void**)(self + 0x2a0)) { fn_801EE434(*(void**)(self + 0x2a0)); *(void**)(self + 0x2a0) = 0; }
-        if (*(void**)(self + 0x29c)) { fn_801EE434(*(void**)(self + 0x29c)); *(void**)(self + 0x29c) = 0; }
-        for (s32 i = 0; i < 7; i++) {
-            fn_801EE434(*(void**)(self + 0x2a8 + i * 4)); *(void**)(self + 0x2a8 + i * 4) = 0;
-            if (i < 2) { fn_801EE434(*(void**)(self + 0x2e8 + i * 4)); *(void**)(self + 0x2e8 + i * 4) = 0; }
-            if (i < 3) { fn_801EE434(*(void**)(self + 0x2c4 + i * 4)); *(void**)(self + 0x2c4 + i * 4) = 0; }
-            if (i < 5) { fn_801EE434(*(void**)(self + 0x2d0 + i * 4)); *(void**)(self + 0x2d0 + i * 4) = 0; }
-        }
-        if (*(void**)(self + 0x2a4)) { fn_801EE434(*(void**)(self + 0x2a4)); *(void**)(self + 0x2a4) = 0; }
-        if (*(void**)(self + 0x2e4)) { fn_801EE434(*(void**)(self + 0x2e4)); *(void**)(self + 0x2e4) = 0; }
+        deleteEffects(self);
         s32 kind = *(s32*)(self + 0x238);
         if (kind != 0 && kind < 6) {
             spawnPos = *(JGeometry::TVec3f*)(self + 0x24);
@@ -598,12 +580,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         s32 flag = *(s32*)(self + 0x244);
         if (flag > 0) {
             fn_802D8050(((void*(*)())fn_802D6A9C)(), flag, 1, 255);
-            s32 kind = *(s32*)(self + 0x238);
-            if (kind < 6) {
-                finalPos = *(JGeometry::TVec3f*)(self + 0x24);
-                finalPos.z = 20.0f;
-                Actor_CreateByID(GetActorPool(), 0x43524e56, *(s32*)(self + 4), &finalPos, kind, -1, -1);
-            }
+            spawnVariantActor(self, finalPos);
         }
         break;
     }

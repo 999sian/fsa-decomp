@@ -2740,7 +2740,7 @@ extern "C" u8 fn_801F23BC(Actor* a, u32 id, const JGeometry::TVec3f& f0C, const 
 // with flags, `actorDraw` the options the actor itself is drawn with (or null).
 // ACTOR_SHADOW_SPRITE darkens and flattens the actor's own sprite, given either as
 // frame `spriteFrame` of `spriteFile` or as `texture`; other types use kage_sob.bin.
-extern "C" void fn_801EF830(s32 room, const f32* pos, const u8* actorDraw, u32 shadow, u8* spriteFile, u32 spriteFrame, u8* texture) {
+extern "C" void Actor_DrawShadow(s32 room, const f32* pos, const u8* actorDraw, u32 shadow, u8* spriteFile, u32 spriteFrame, u8* texture) {
     const SpriteDrawParam* actorParam = (const SpriteDrawParam*)actorDraw;
     s32 frame;
     if ((s32)shadow == ACTOR_SHADOW_NONE) {
@@ -2884,7 +2884,7 @@ extern "C" void fn_801EF830(s32 room, const f32* pos, const u8* actorDraw, u32 s
 extern "C" void fn_801EFD34(Actor* __restrict actor, void* texture, const void* drawSettings, u32 mask, f32 dx, f32 dy, f32 dz) {
     // Draw the TV texture at an offset with the current hit flash or defeat tint.
     if ((s32)actor->mRoom >= ACTOR_TV_ROOM_COUNT) return;
-    if (actor->field_138 == 0) fn_801EF830(actor->mRoom, (f32*)&actor->mPos, (u8*)drawSettings, mask, 0, 0, (u8*)texture);
+    if (actor->field_138 == 0) Actor_DrawShadow(actor->mRoom, (f32*)&actor->mPos, (u8*)drawSettings, mask, 0, 0, (u8*)texture);
     UnkDrawRec draw;
     *reinterpret_cast<u32*>(&draw.field_10) = -1;
     *reinterpret_cast<u32*>(&draw.field_14) = -1;
@@ -3241,7 +3241,7 @@ extern "C" void fn_801F06F0(Actor* __restrict actor, void* spriteKey, void* fram
         return;
     }
     if (actor->field_138 == 0) {
-        fn_801EF830(actor->field_04, (f32*)&actor->field_0C, (u8*)const_cast<void*>(drawOptions), (u32)shadowOptions, (u8*)spriteKey,
+        Actor_DrawShadow(actor->field_04, (f32*)&actor->field_0C, (u8*)const_cast<void*>(drawOptions), (u32)shadowOptions, (u8*)spriteKey,
                         (u32)frame, (u8*)0);
     }
 

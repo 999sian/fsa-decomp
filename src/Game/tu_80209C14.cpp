@@ -128,7 +128,7 @@ extern "C" char lbl_8046A354[];
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_801EF830(s32 room, void* pos, DrawRec* rec, s32 a, char* name, s32 id, s32 e);
+extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 a, char* name, s32 id, s32 e);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 static inline void setFobrScaleMtx(f32 (*m)[4], f32 x, f32 y, f32 z) {
     m[0][0] = x;
@@ -158,7 +158,7 @@ extern "C" void fn_80209D54(u8* this_) {
             fn_801F06F0(this_, lbl_8046A354, id, &rec, 7, 1.0f, 1.0f);
         } else {
             if (*(u32*)(this_ + 0x138) == 0) {
-                fn_801EF830(*(s32*)(this_ + 4), this_ + 0xc, &rec, 7, lbl_8046A354, id, 0);
+                Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, &rec, 7, lbl_8046A354, id, 0);
             }
             if (*(s32*)(this_ + 4) < 8) {
                 void* res = (*(ItemResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046A354);

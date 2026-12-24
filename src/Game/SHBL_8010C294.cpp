@@ -62,7 +62,7 @@ public:
     virtual void v14();
     virtual void* get(u32 type, const void* name);
 };
-extern "C" void fn_801EF830(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
+extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void fn_802F86CC(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
 extern f32 lbl_8053C4E0;
 extern f32 lbl_8053C4D8;
@@ -251,7 +251,7 @@ extern "C" void fn_8010C6E4(u8* this_) {
     }
     /* shadow alpha */
     ((u8*)&shadow.w10)[3]=0x80;
-    fn_801EF830(*(s32*)(this_+4),(f32*)(this_+0xc),(u8*)&shadow,0x407,(u8*)lbl_80464334,*(s32*)(this_+0x284)+0x165,0);
+    Actor_DrawShadow(*(s32*)(this_+4),(f32*)(this_+0xc),(u8*)&shadow,0x407,(u8*)lbl_80464334,*(s32*)(this_+0x284)+0x165,0);
     void* pos=this_+0xc;
     s32 frame=*(s32*)(this_+0x284)+0x165;
     if (*(s32*)(this_+4)<8) {

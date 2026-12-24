@@ -13,7 +13,7 @@ extern "C" void fn_801CB71C(void* a, void* b, s32 c, s32 d);
 extern "C" u8 fn_8023BCD4(s32 holder);
 extern "C" s32 fn_8023CA88(s32 holder);
 extern "C" s32 fn_8023CB24(s32 holder);
-extern "C" void fn_801EF830(s32 idx, void* pos, DrawRec* rec, u32 mask, void* name, u32 p6, void* p7);
+extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, void* name, u32 p6, void* p7);
 extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern "C" void fn_801CD0D0(f32* a, f32* b);
 extern "C" void fn_801EF574(void* a, void* b, f32* v, DrawRec* rec);
@@ -56,7 +56,7 @@ extern "C" void fn_8020F80C(void* self, char* p)
     rec.b1c = 0;
         rec.b1d = 0;
         if (*(u32*)(this_ + 0x138) == 0) {
-            fn_801EF830(*(s32*)(this_ + 4), this_ + 0xc, &rec, 0, lbl_8046A448, 0, 0);
+            Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, &rec, 0, lbl_8046A448, 0, 0);
         }
         mode = 0;
         rec.b1f = 0;

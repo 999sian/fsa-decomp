@@ -723,7 +723,7 @@ extern "C" void fn_803613D0(u8* param_1) {
 extern "C" char lbl_804742F4[];
 extern "C" const u16 lbl_805429F8[4];
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_801EF830(s32 room, void* pos, DrawRec* rec, s32 mask, const char* name, s32 id, s32 e);
+extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 mask, const char* name, s32 id, s32 e);
 extern "C" void fn_80361424(u8* param_1) {
     DrawRec rec;
     f32 mtx[3][4];
@@ -779,7 +779,7 @@ extern "C" void fn_80361424(u8* param_1) {
         rec.b1d = 0xff;
         s32 id = *(s32*)(param_1 + 0x23c) + 0x3e0;
         if (*(u32*)(param_1 + 0x138) == 0) {
-            fn_801EF830(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, id, 0);
+            Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, id, 0);
         }
     }
 }
@@ -815,7 +815,7 @@ extern "C" void fn_803616FC(u8* actor) {
     fn_801F06F0(actor, lbl_804742F4, 0x279, &rec, -1, 1.0f, 1.0f);
     ((u8*)&rec)[0x13] = 0xc8; // colour alpha
     if (*(u32*)(actor + 0x138) == 0)
-        fn_801EF830(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x279, 0);
+        Actor_DrawShadow(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x279, 0);
     resetDrawRec(rec);
     rec.b1f = 0;
     rec.b1d = 1;
@@ -844,7 +844,7 @@ extern "C" void fn_803616FC(u8* actor) {
     ((u8*)&rec)[0x13] = 0xc8;
     *(f32*)(actor + 0x10) += -10.5f;
     if (*(u32*)(actor + 0x138) == 0)
-        fn_801EF830(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x27a, 0);
+        Actor_DrawShadow(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, lbl_804742F4, 0x27a, 0);
     *(f32*)(actor + 0x10) -= -10.5f;
     *(JGeometry::TVec3<f32>*)(actor + 0xc) = savedPos;
 }
@@ -860,7 +860,7 @@ static inline void drawOwlDefault(u8* param_1) {
     *(u8*)((u8*)&rec + 0x13) = 200;
     s32 id = *(s32*)(param_1 + 0x23c) + 0x25c;
     if (*(u32*)(param_1 + 0x138) == 0) {
-        fn_801EF830(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, id, 0);
+        Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, id, 0);
     }
 }
 
@@ -885,7 +885,7 @@ extern "C" void fn_80361A78(u8* param_1) {
             }
             s32 id = *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c);
             if (*(u32*)(param_1 + 0x138) == 0) {
-                fn_801EF830(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_80474308, id, 0);
+                Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_80474308, id, 0);
             }
         }
     }
