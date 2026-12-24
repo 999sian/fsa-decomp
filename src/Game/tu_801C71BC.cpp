@@ -1044,50 +1044,53 @@ extern "C" void fn_801C9234(char *this_, f32 *out)
   out[1] = oy;
 }
 #pragma opt_lifetimes reset
-extern "C" void Tender_FindSidestep(char* this_, f32* v) {
+// Walks from the tender's position along `dir` (then the opposite way) in 8-unit steps, up to 30,
+// until it reaches a point with a clear line to the move target (+0x32c); `dir` becomes the offset
+// to that point. If neither side works, sets flag 0x100000 and leaves `dir` as an 8-unit step.
+extern "C" void Tender_FindSidestep(char* tender, f32* dir) {
     JGeometry::TVec2<f32> cur;
     JGeometry::TVec2<f32> next;
     JGeometry::TVec2<f32> prev;
-    s32 j;
-    s32 i;
-    f32 ox = *(f32*)(this_ + 0xc);
-    f32 oy = *(f32*)(this_ + 0x10);
-    for (i = 0; i < 2; i++) {
-        ((JGeometry::TVec2<f32>*)v)->normalize();
-        ((JGeometry::TVec2<f32>*)v)->scale(8.0f);
-        f32 vx = v[0];
-        f32 vy = v[1];
-        cur.x = ox;
-        cur.y = oy;
-        for (j = 0; j < 30; j++) {
+    s32 step;
+    s32 side;
+    f32 originX = *(f32*)(tender + 0xc);
+    f32 originY = *(f32*)(tender + 0x10);
+    for (side = 0; side < 2; side++) {
+        ((JGeometry::TVec2<f32>*)dir)->normalize();
+        ((JGeometry::TVec2<f32>*)dir)->scale(8.0f);
+        f32 stepX = dir[0];
+        f32 stepY = dir[1];
+        cur.x = originX;
+        cur.y = originY;
+        for (step = 0; step < 30; step++) {
             prev.x = cur.x;
             prev.y = cur.y;
-            cur.x += vx;
-            cur.y += vy;
-            if (ItemBase_IsPathBlocked(this_, &prev, &cur, *(s32*)(this_ + 0x4))) {
+            cur.x += stepX;
+            cur.y += stepY;
+            if (ItemBase_IsPathBlocked(tender, &prev, &cur, *(s32*)(tender + 0x4))) {
                 break;
             }
-            JGeometry::TVec2<f32> d;
-            d.x = 0.0f;
-            d.y = *(f32*)(this_ + 0x330) - cur.y;
-            d.x = *(f32*)(this_ + 0x32c) - cur.x;
-            d.normalize();
-            d.scale(14.0f);
-            next.x = cur.x + d.x;
-            next.y = cur.y + d.y;
-            if (!ItemBase_IsPathBlocked(this_, &cur, &next, *(s32*)(this_ + 0x4))) {
-                ((JGeometry::TVec2<f32>*)v)->set(cur.x - ox, cur.y - oy);
+            JGeometry::TVec2<f32> toTarget;
+            toTarget.x = 0.0f;
+            toTarget.y = *(f32*)(tender + 0x330) - cur.y;
+            toTarget.x = *(f32*)(tender + 0x32c) - cur.x;
+            toTarget.normalize();
+            toTarget.scale(14.0f);
+            next.x = cur.x + toTarget.x;
+            next.y = cur.y + toTarget.y;
+            if (!ItemBase_IsPathBlocked(tender, &cur, &next, *(s32*)(tender + 0x4))) {
+                ((JGeometry::TVec2<f32>*)dir)->set(cur.x - originX, cur.y - originY);
                 return;
             }
         }
-        v[0] = -v[0];
-        v[1] = -v[1];
+        dir[0] = -dir[0];
+        dir[1] = -dir[1];
     }
-    *(u32*)(this_ + 0x230) |= 0x100000;
-    v[0] = -v[0];
-    v[1] = -v[1];
-    ((JGeometry::TVec2<f32>*)v)->normalize();
-    ((JGeometry::TVec2<f32>*)v)->scale(8.0f);
+    *(u32*)(tender + 0x230) |= 0x100000;
+    dir[0] = -dir[0];
+    dir[1] = -dir[1];
+    ((JGeometry::TVec2<f32>*)dir)->normalize();
+    ((JGeometry::TVec2<f32>*)dir)->scale(8.0f);
 }
 
 extern "C" void* lbl_8053AAF8;
