@@ -43,22 +43,6 @@ extern "C" void* GetSharedArchiveResource(u32 tag, u32 name);
 extern "C" f32 Hud_GetTopSlideOffset(void* a);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void* lbl_8053AED0;
-static inline void SetHudDigit(u8* self, u32* keys, int idx, int digit) {
-    void* handle = GetSharedArchiveResource(0x54494d47, lbl_804B1CD8[digit]);
-    ((J2DPicture*)((J2DPane*)*(void**)(self+4))->search(*(u64*)(keys+idx)))->changeTexture((const ResTIMG*)handle,0);
-    ((J2DPicture*)((J2DPane*)*(void**)(self+4))->search(*(u64*)(keys+idx+2)))->changeTexture((const ResTIMG*)handle,0);
-}
-static inline void SetHudThree(u8* self, int v, int hundreds, int tens) {
-SetHudDigit(self,lbl_80490DB8,4,hundreds);
-SetHudDigit(self,lbl_80490DB8,8,tens);
-SetHudDigit(self,lbl_80490DB8,12,v%10);
-}
-static inline void SetHudFour(u8* self, int b, int first, int rem, int tens) {
-SetHudDigit(self,lbl_80490E00,8,first);
-SetHudDigit(self,lbl_80490E00,12,rem);
-SetHudDigit(self,lbl_80490E00,16,tens);
-SetHudDigit(self,lbl_80490E00,20,b%10);
-}
 #pragma opt_propagation on
 extern "C" void fn_8044A828(u8* self) {
     J2DPane* pane;
