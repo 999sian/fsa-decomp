@@ -173,23 +173,15 @@ extern "C" void fn_80129598(Actor* p) {
 }
 
 extern "C" void fn_801296FC(CRGNState* p) {
-    s32* a;
-    s32* b;
-    s32* c;
-
     p->field234 = p->flags90 & 0xf;
     p->flags280 |= 2;
     for (int j = 0; j < 11; j++) {
         p->list248[j] = 10;
     }
-    a = lbl_80465000;
-    b = lbl_80465000 + 11;
-    c = lbl_80465000 + 22;
     for (int i = 0; i < 11; i++) {
-        if (((p->flags90 >> a[i]) & 1) == 1) {
-            s32 v = c[i];
-            p->flags280 |= 1 << b[i];
-            p->list248[p->count240] = v;
+        if (((p->flags90 >> sItemParamBits[i]) & 1) == 1) {
+            p->flags280 |= 1 << sItemFlagBits[i];
+            p->list248[p->count240] = sItemKinds[i];
             p->count240++;
         }
     }
@@ -197,7 +189,7 @@ extern "C" void fn_801296FC(CRGNState* p) {
         p->list270[k] = 1;
     }
     for (int m = 0; m < 4; m++) {
-        if (((p->flags90 >> lbl_80465000[33 + m]) & 1) == 1) {
+        if (((p->flags90 >> sActorParamBits[m]) & 1) == 1) {
             p->list270[p->count244] = m;
             p->count244++;
         }
