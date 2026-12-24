@@ -8,7 +8,7 @@ extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern void* lbl_8053AAF8;
 extern const f32 kCrgnTen;
-extern const f32 lbl_8053CB28;
+extern const f32 kCrgnItemModeThreshold;
 #include "Game/SinitPoolChain.h"
 
 extern "C" char lbl_8049E5B8[];
@@ -83,7 +83,7 @@ extern "C" s32 Crgn_Spawn(Actor* self)
             item = p->list248[(s32)(kCrgnTen * crgnRandomFrom(lbl_8053AAF8, 0x19660d))];
         }
         u32 param;
-        if ((crgnRandomFrom(lbl_8053AAF8, 0x19660d) >= lbl_8053CB28 && item != 2) || item == 11) {
+        if ((crgnRandomFrom(lbl_8053AAF8, 0x19660d) >= kCrgnItemModeThreshold && item != 2) || item == 11) {
             param = item | 0x800180;
         } else {
             param = item | 0x400180;
