@@ -784,19 +784,23 @@ void JPAResource::draw(JPAEmitterWorkData *work, JPABaseEmitter *emitter)
     }
 }
 
+// Draws an emitter's parent particles: fills the work data's draw settings (scale, pivot,
+// direction/rotation/plane types, projection), runs the emitter draw functions, then the
+// particle draw functions for every live particle, and the emitter's drawAfter callback.
 void JPAResource::drawP(JPAEmitterWorkData *data)
 {
     data->mEmitter->clearStatus(JPAEMIT_DrawChild);
     data->mGlobalPtclScl.x = data->mEmitter->mGlobalPScl.x * pBsp->pBsd->mBaseSizeX;
     data->mGlobalPtclScl.y = data->mEmitter->mGlobalPScl.y * pBsp->pBsd->mBaseSizeY;
-    u32 flag               = pBsp->getType();
-    if (flag == 0) {
+    u32 shapeType          = pBsp->getType();
+    if (shapeType == 0) {
         data->mGlobalPtclScl.x *= 1.02f;
-    } else if (flag == 1) {
+    } else if (shapeType == 1) {
         data->mGlobalPtclScl.x *= 1.02f;
         data->mGlobalPtclScl.y *= 0.4f;
     }
 
+    // scale pivot from the extra shape: -1, 0 or +1 on each axis
     if (pEsp && pEsp->isEnableScaleAnm()) {
         data->mPivot.x = (pEsp->mData->mFlags >> 0xc & 3) - 1.0f;
         data->mPivot.y = (pEsp->mData->mFlags >> 0xe & 3) - 1.0f;
@@ -804,15 +808,16 @@ void JPAResource::drawP(JPAEmitterWorkData *data)
         data->mPivot.y = 0.0f;
         data->mPivot.x = 0.0f;
     }
-    bool test      = true;
+    bool isStripe  = true;
     data->mDirType = pBsp->getDirType();
     data->mRotType = pBsp->getRotType();
 
-    flag = pBsp->pBsd->mFlags & 15;
-    if (flag != 4 && flag != 8) {
-        test = false;
+    // shape types 4 and 8 are the stripe shapes, drawn as one display list
+    shapeType = pBsp->pBsd->mFlags & 15;
+    if (shapeType != 4 && shapeType != 8) {
+        isStripe = false;
     }
-    data->mDLType    = test;
+    data->mDLType    = isStripe;
     data->mPlaneType = ((u32)data->mDLType) ? 2 : pBsp->getBasePlaneType();
 
     data->mProjectionType = (pBsp->isPrjTex()) ? (pBsp->isTexCrdAnm() ? 2 : 1) : 0;
@@ -824,6 +829,7 @@ void JPAResource::drawP(JPAEmitterWorkData *data)
     }
 
     if (pBsp->pBsd->mFlags & 0x200000) {
+        // reversed draw order: newest particle first
         for (JPANode<JPABaseParticle>* node = data->mEmitter->mAlivePtclBase.getLast(); node; node = node->getPrev()) {
             data->mpCurNode = node;
             if (mDrawParticleFuncList) {
