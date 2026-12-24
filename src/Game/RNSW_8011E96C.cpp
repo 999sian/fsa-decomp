@@ -104,6 +104,16 @@ static inline void clearOthers2(u8* this_, s32 sel) {
         }
     }
 }
+static inline s32 pickSel2(u8* this_, s32 sel) {
+    if (S32(0x234) == 1) {
+        sel = S32(0x240);
+        S32(0x240) = sel + 1;
+        if (S32(0x240) >= 4) {
+            S32(0x240) = 0;
+        }
+    }
+    return sel;
+}
 static inline void selectAndSwitch(u8* this_, s32 sel) {
     if (S32(0x234) == 1) {
         sel = S32(0x240);
