@@ -230,8 +230,10 @@ static inline void fillPanelTiles(u8* self, s32 state) {
         vec.x += lbl_80542870;
     }
 }
-static inline void openPanelTiles(u8* self, s32 state, s32& column, s32& row) {
+static inline void closePanelTiles(u8* self, s32 state) {
+    s32 column;
     u32 idx;
+    s32 row;
     JGeometry::TVec3f vec;
     JGeometry::TVec3f saved;
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
