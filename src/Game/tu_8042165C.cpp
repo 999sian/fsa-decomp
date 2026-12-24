@@ -1770,8 +1770,8 @@ static inline void HudLoadPlayerPictures(u8* this_) {
 }
 
 #pragma opt_propagation on
-extern "C" void fn_804263A8(u8* this_) {
-    HudPlayers* hud = (HudPlayers*)this_;
+extern "C" void fn_804263A8(HudPlayers* hud) {
+    u8* this_ = (u8*)hud;
     s32 i;
 
     for (i = 0; i < 4; i++) {
