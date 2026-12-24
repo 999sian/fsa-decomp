@@ -2033,7 +2033,7 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
 
 #pragma push
 #pragma peephole off
-#pragma scheduling 601
+#pragma scheduling 750
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
 {
     JGeometry::TVec3<f32> difference(left);
