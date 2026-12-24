@@ -154,7 +154,7 @@ extern "C" void fn_801E4D88(u8* this_) {
                 }
                 sum.x=pv.x;sum.y=pv.y;sum.z=pv.z;
                 sum.add(out);
-                if(sum.z>*(f32*)(this_+0x478)) fn_801E5BA8(this_,e,&out.x,1);
+                if(sum.z>*(f32*)(this_+0x478)) fn_801E5BA8(this_,(BombActor*)e,&out.x,1);
                 *(JGeometry::TVec3<f32>*)(e+0xc)=sum;
             }
         }
