@@ -107,7 +107,7 @@ extern void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 }
 
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
-extern "C" const char* lbl_804B1BF8[];
+extern "C" const char* sCounterHud2DigitTextures[];
 typedef void (*PaneSetFn)(J2DPane*, void*, int);
 extern "C" void fn_8013B490(void*);
 extern u8* lbl_8053AB10;
@@ -140,10 +140,10 @@ extern "C" void CounterHud2_Update(Obj80447C30* self) {
             if (*value >= 100) *value = 99;
             void* t;
             int mod = *value % 10;
-            t = GetSharedArchiveResource('TIMG', lbl_804B1BF8[*value / 10]);
+            t = GetSharedArchiveResource('TIMG', sCounterHud2DigitTextures[*value / 10]);
             self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x10))->changeTexture(t, 0);
             self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x18))->changeTexture(t, 0);
-            t = GetSharedArchiveResource('TIMG', lbl_804B1BF8[mod]);
+            t = GetSharedArchiveResource('TIMG', sCounterHud2DigitTextures[mod]);
             self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x20))->changeTexture(t, 0);
             self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x28))->changeTexture(t, 0);
         }
@@ -163,7 +163,7 @@ extern "C" void fn_804479A0(Obj80447C30* self)
     void* res;
     for (int i = 0; i < 4; i++) {
         self->f2c &= ~(u8)(1 << i);
-        res = GetSharedArchiveResource('TIMG', lbl_804B1BF8[0]);
+        res = GetSharedArchiveResource('TIMG', sCounterHud2DigitTextures[0]);
         self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x10))->changeTexture(res, 0);
         self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x18))->changeTexture(res, 0);
         self->screen->search(*(u64*)(sCounterHud2PaneTags[i].pad2 + 0x20))->changeTexture(res, 0);
