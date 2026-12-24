@@ -27,6 +27,14 @@ static inline f32 EZZR_Sqrt(f32 x) {
     return x * y;
 }
 
+static inline f32 EZZR_Dist2D(const Vec& from, const JGeometry::TVec3f& to) {
+    f32 dx = from.x - to.x;
+    f32 dy = from.y - to.y;
+    f32 dx2 = dx * dx;
+    f32 dy2 = dy * dy;
+    return JGeometry::TUtilf::sqrt(dx2 + dy2);
+}
+
 class EZZR : public Actor {
 public:
     virtual void v19();
