@@ -459,10 +459,6 @@ void JFWDisplay::clearEfb(int x, int y, int width, int height,
     GXSetProjection(mtx, GX_ORTHOGRAPHIC);
     GXSetViewport(0.0f, 0.0f, fbWidth, efbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, fbWidth, efbHeight);
-#define param_0 x
-#define param_1 y
-#define param_2 width
-#define param_3 height
 
     GXLoadPosMtxImm(e_mtx, GX_PNMTX0);
     GXSetCurrentMtx(0);
