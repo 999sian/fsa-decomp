@@ -51,7 +51,7 @@ static inline void sobRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s = 1.0f) 
 extern u8 lbl_8053ACD4[4];
 extern u8 lbl_8053ACE0[4];
 extern u8 gPlayerFadeType[4];
-extern u8 lbl_8053ACEC[4];
+extern u8 gPlayerFadePhase[4];
 extern u8 lbl_8053ACF0[4];
 extern u8 lbl_8053ACF4[4];
 extern u8 lbl_8053ACF8[4];
@@ -377,14 +377,14 @@ static inline s32 tu80301_slotRank(const Slot_80301CD0* slot) {
 extern "C" u8 fn_80301CD0(void* p) {
     s32 i = fn_8022F340();
     if (gPlayerFadeType[i] != 0 &&
-        (lbl_8053ACEC[i] < 2 || (lbl_8053ACEC[i] == 2 && lbl_8053ACF0[i] < 0x10))) {
+        (gPlayerFadePhase[i] < 2 || (gPlayerFadePhase[i] == 2 && lbl_8053ACF0[i] < 0x10))) {
         return 1;
     }
     return 0;
 }
 
 extern "C" u8 fn_80301D30(s32 i) {
-    if (lbl_8053ACEC[i] > 1) {
+    if (gPlayerFadePhase[i] > 1) {
         return gPlayerFadeType[i];
     }
     return 0;
@@ -396,10 +396,10 @@ extern "C" void fn_80301D54(s32 p) {
     s32 i = ((s32 (*)(s32))fn_8022F340)(p);
     if (lbl_8053ACF0[i] == 0) {
         gPlayerFadeType[i] = 0;
-        lbl_8053ACEC[i] = 0;
+        gPlayerFadePhase[i] = 0;
         lbl_8053ACF4[i] = 0;
     } else {
-        lbl_8053ACEC[i] = 0xff;
+        gPlayerFadePhase[i] = 0xff;
     }
     lbl_8053ACF8[p] = 0;
     if (fn_8023ED8C(p)) {
@@ -862,7 +862,7 @@ extern "C" void fn_80303CE4(s32 i) {
     ((u32*)lbl_80506D88)[i] = 0;
     ((u32*)lbl_80506D98)[i] = 0;
     gPlayerFadeType[i] = 0;
-    lbl_8053ACEC[i] = 0;
+    gPlayerFadePhase[i] = 0;
     lbl_8053ACF0[i] = 0;
     lbl_8053ACF8[i] = 0;
     lbl_8053ACFC[i] = 0;
@@ -1074,25 +1074,25 @@ extern "C" void fn_80307B58(s32,s32,u8);
 extern "C" u8 fn_80309A38(void*,s32);
 extern "C" u8* fn_80403328(const char*);
 static inline void tu80301_fadeStep(s32 i,s32 owner,bool advance) {
-    switch(lbl_8053ACEC[i]) {
+    switch(gPlayerFadePhase[i]) {
     case 0:
-        if(gPlayerFadeType[i]){lbl_8053ACF0[i]=0;lbl_8053ACEC[i]++;}
+        if(gPlayerFadeType[i]){lbl_8053ACF0[i]=0;gPlayerFadePhase[i]++;}
         break;
     case 1:
         lbl_8053ACF0[i]++;
         if((gPlayerFadeType[i]==1&&fn_8022F64C(owner))||(gPlayerFadeType[i]!=1&&lbl_8053ACF0[i]>=lbl_8053ACF4[i])){
-            lbl_8053ACF0[i]=0;lbl_8053ACEC[i]++;
+            lbl_8053ACF0[i]=0;gPlayerFadePhase[i]++;
         }
         break;
     case 2:
-        if(gPlayerFadeType[i]==1){if(lbl_8053ACF0[i]<31)lbl_8053ACF0[i]++;else if(advance)lbl_8053ACEC[i]++;}
-        else{if(lbl_8053ACF0[i]<16)lbl_8053ACF0[i]++;else if(advance)lbl_8053ACEC[i]++;}
+        if(gPlayerFadeType[i]==1){if(lbl_8053ACF0[i]<31)lbl_8053ACF0[i]++;else if(advance)gPlayerFadePhase[i]++;}
+        else{if(lbl_8053ACF0[i]<16)lbl_8053ACF0[i]++;else if(advance)gPlayerFadePhase[i]++;}
         break;
     case 3:
         if(advance){if(lbl_8053ACF0[i])lbl_8053ACF0[i]--;break;}
     default:
-        if(advance){gPlayerFadeType[i]=0;lbl_8053ACEC[i]=0;lbl_8053ACF0[i]=0;lbl_8053ACF4[i]=0;}
-        else if(lbl_8053ACF0[i]==0){gPlayerFadeType[i]=0;lbl_8053ACEC[i]=0;lbl_8053ACF4[i]=0;}
+        if(advance){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;lbl_8053ACF0[i]=0;lbl_8053ACF4[i]=0;}
+        else if(lbl_8053ACF0[i]==0){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;lbl_8053ACF4[i]=0;}
         else lbl_8053ACF0[i]--;
     }
 }
@@ -2047,7 +2047,7 @@ extern "C" void fn_803085A4(s32 unused, s32 i)
         } else {
             q2->flag = 0;
         }
-        q3->m = lbl_8053ACEC[i] > 1 ? gPlayerFadeType[i] : (u8)0;
+        q3->m = gPlayerFadePhase[i] > 1 ? gPlayerFadeType[i] : (u8)0;
     } else {
         q2->flag = 1;
         q3->m = 0;
@@ -2260,7 +2260,7 @@ extern "C" s32 fn_8030905C(s32 self) {
         ((u32*)lbl_80506D88)[i] = 0;
         ((u32*)lbl_80506D98)[i] = 0;
         gPlayerFadeType[i] = 0;
-        lbl_8053ACEC[i] = 0;
+        gPlayerFadePhase[i] = 0;
         lbl_8053ACF0[i] = 0;
         lbl_8053ACF8[i] = 0;
         lbl_8053ACFC[i] = 0;
