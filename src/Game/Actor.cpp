@@ -2406,12 +2406,6 @@ s32 id = (s32)a->field_04; u8 same = 0; if (ee8f4_eq(fn_8023DE58(i), id) || ee8f
 extern "C" s32 fn_80236228(u32 i);
 extern "C" s32 fn_80237774(u32 i);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
-extern "C" f32 lbl_8053F770;
-/* Binary angle (0x10000 = a full turn) of the direction (x, y). */
-static inline u16 actorBamAngle(f32 x, f32 y) {
-    f32 angle = JMath::atanTable_.atan2_(x, y);
-    return (u16)(s32)(angle * lbl_8053F770);
-}
 extern "C" f32 lbl_8053F754;
 extern "C" f32 lbl_8053F770;
 #pragma opt_propagation off
