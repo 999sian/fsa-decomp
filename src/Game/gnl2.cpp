@@ -494,6 +494,9 @@ static const u16 sLinkEffect[6][4] = {
     {0x110, 0x110, 0x110, 0},     {0x10b, 0x10d, 0x10c, 0},     {0x106, 0x107, 0x108, 0x109},
 };
 
+// Sets up the point puzzle from its spawn parameter: layout (bits 0-4) and completion flag
+// (bits 22-26). Unless the flag is already set, it places the four points and their link
+// effects; layout 5 also gets two extra effects.
 extern "C" void Gnl2_Init(Gnl2Actor* this_) {
     s32 i;
     this_->mLayout = this_->mParam & 0x1f;
@@ -521,10 +524,10 @@ extern "C" void Gnl2_Init(Gnl2Actor* this_) {
             for (i = 0; i < 4; i++) {
                 this_->mLinkEffect[i] = sLinkEffect[this_->mLayout][i];
                 if (sLinkEffect[this_->mLayout][i] != 0) {
-                    JGeometry::TVec3<f32> pos(this_->mPointPos[i].x + sLinkX[this_->mLayout][i],
-                                              this_->mPointPos[i].y + sLinkY[this_->mLayout][i],
-                                              this_->mPointPos[i].z);
-                    this_->mLinkEmitter[i] = SpawnParticleEffect(this_->mRoom, &pos, sLinkEffect[this_->mLayout][i], 1, 1, 0, 0, 1, 1.0f);
+                    JGeometry::TVec3<f32> linkPos(this_->mPointPos[i].x + sLinkX[this_->mLayout][i],
+                                                  this_->mPointPos[i].y + sLinkY[this_->mLayout][i],
+                                                  this_->mPointPos[i].z);
+                    this_->mLinkEmitter[i] = SpawnParticleEffect(this_->mRoom, &linkPos, sLinkEffect[this_->mLayout][i], 1, 1, 0, 0, 1, 1.0f);
                 }
             }
         }
@@ -536,10 +539,10 @@ extern "C" void Gnl2_Init(Gnl2Actor* this_) {
         this_->mState = 5;
     }
     if (this_->mLayout == 5) {
-        JGeometry::TVec3<f32> a(80.0f + this_->mPos.x, 48.0f + this_->mPos.y, this_->mPos.z);
-        this_->unk_2E8 = SpawnParticleEffect(this_->mRoom, &a, 0xc6, 0, 0, 0, 0, 1, 1.0f);
-        JGeometry::TVec3<f32> b(80.0f + this_->mPos.x, 48.0f + this_->mPos.y, this_->mPos.z);
-        this_->unk_2EC = SpawnParticleEffect(this_->mRoom, &b, 0xc7, 0, 0, 0, 0, 1, 1.0f);
+        JGeometry::TVec3<f32> effectPosA(80.0f + this_->mPos.x, 48.0f + this_->mPos.y, this_->mPos.z);
+        this_->unk_2E8 = SpawnParticleEffect(this_->mRoom, &effectPosA, 0xc6, 0, 0, 0, 0, 1, 1.0f);
+        JGeometry::TVec3<f32> effectPosB(80.0f + this_->mPos.x, 48.0f + this_->mPos.y, this_->mPos.z);
+        this_->unk_2EC = SpawnParticleEffect(this_->mRoom, &effectPosB, 0xc7, 0, 0, 0, 0, 1, 1.0f);
     }
     this_->mElapsed = 0;
     if (this_->mLayout != 5) {
