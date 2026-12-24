@@ -157,17 +157,21 @@ static inline BOOL kepoStageFlag(s32 a, s32 b) {
 }
 struct KepoProgress { u8 pad[0x118]; s32 stage; s32 area; };
 static inline KepoProgress* kepoProgress() { return (KepoProgress*)lbl_80529DEC; }
+#pragma opt_propagation off
+static inline BOOL kepoProgressFlag(KepoProgress* c) {
+    if (c->stage < 0 || c->stage > 7) return FALSE;
+    if (c->area < 0 || c->area > 3) return FALSE;
+    return ((1 << (c->area + c->stage * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
+}
 #pragma opt_propagation on
 #pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
-    struct KepoStage { u8 pad[0x118]; s32 stage; s32 area; };
-    KepoStage* cur;
     s32 v2;
     bool bVar1;
     bool flag;
 
     fn_801D0ED0(self);
-    cur = (KepoStage*)lbl_80529DEC;
+    KepoProgress* cur = kepoProgress();
     flag = kepoStageFlag(cur->stage, cur->area);
     bVar1 = ((u8*)fn_802D6A9C())[0x131f9];
 
