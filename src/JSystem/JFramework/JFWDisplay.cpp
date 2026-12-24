@@ -435,6 +435,7 @@ void JFWDisplay::clearEfb_init() {
                     GX_ANISO_1);
 }
 
+// Clears the whole EFB to the display's clear color.
 void JFWDisplay::clearEfb() {
     clearEfb(mClearColor);
 }
