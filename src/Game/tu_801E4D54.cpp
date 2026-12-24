@@ -23,12 +23,11 @@ extern "C" void fn_801D7830(u8* p);
 extern "C" void fn_801EB00C(u8*, f32*, f32*);
 typedef const f32 BombThrowDir;
 // The bomb actor 'HBMB', as far as the vortex is concerned.
-struct BombActor;
-typedef const BombActor ConstBombActor;
-struct BombActor {
+struct BombActorData {
     /* 0x000 */ u8 pad000[0x198];
     /* 0x198 */ s32 mHandle;
 };
+typedef const BombActorData BombActor;
 extern "C" void fn_801E5BA8(u8*, BombActor*, BombThrowDir*, u8);
 extern "C" f32 lbl_8053F578;
 extern "C" f32 lbl_8053F580;
