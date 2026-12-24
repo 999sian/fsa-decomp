@@ -47,15 +47,13 @@ static inline void tuSetBox(u8* self, f32 x0, f32 y0, f32 x1, f32 y1) {
 
 static inline void tuBoxCenter(const JGeometry::TBox2f* box, JGeometry::TVec3f& c) {
     f32 y1, x1, y, x;
+    c.z = 0.0f;
     x1 = box->f.x;
     x = box->i.x;
     y1 = box->f.y;
     y = box->i.y;
-    x -= x1;
-    y -= y1;
-    c.z = 0.0f;
-    x = 0.5f * x + x1;
-    y = 0.5f * y + y1;
+    x = 0.5f * (x - x1) + x1;
+    y = 0.5f * (y - y1) + y1;
     c.x = x;
     c.y = y;
 }
