@@ -740,6 +740,12 @@ extern "C" void fn_80319658(Actor* this_)
 extern "C" void fn_801F06F0(void*, char*, s32, s32, s32, f32, f32);
 extern f32 lbl_80541900;
 
+#pragma pool_data on
+static const char enemyBothSprite[] = "enemy_both_sob.bin";
+static const char enemyBoth2Sprite[] = "enemy_both2_sob.bin";
+static const char enemyGcSprite[] = "enemy_gc_sob.bin";
+#pragma pool_data reset
+
 extern "C" void fn_80319870(Actor* this_)
 {
     extern char lbl_80471638[];
