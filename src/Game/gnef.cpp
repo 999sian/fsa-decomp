@@ -122,6 +122,7 @@ extern "C" s32 fn_801F68E0(void);
 extern "C" void Sound_StartBgm(void*, int, int, int);
 extern "C" void fn_8022ADE4(void);
 extern u8* gSoundMgr;
+extern u8* lbl_8053AAF8;
 // ---- fn_802EE704: link to WARP / SLR4 actors
 class GnefActor {
 public:
@@ -300,7 +301,6 @@ static inline void gnefDelete(s32& handle) {
 }
 
 extern "C" void fn_802ED984(GnefSelf* self) {
-    const GnefEffectData* data=(const GnefEffectData*)lbl_8046F508;
     switch (self->m24C) {
     case 0:
         fn_802D6A9C();
@@ -308,7 +308,8 @@ extern "C" void fn_802ED984(GnefSelf* self) {
             gnefCamera(self);
             GetActorPool();
             if (fn_801F68E0()) {
-                self->m250 = 20; self->m24C++;
+                self->m250 = 20;
+                self->m24C++;
                 Sound_StartBgm(gSoundMgr, 0x0100000d, 0, 0);
                 fn_8022ADE4();
             }
@@ -317,36 +318,30 @@ extern "C" void fn_802ED984(GnefSelf* self) {
     case 1:
         gnefCamera(self);
         self->m250--;
-        if (self->m250 <= 0) { self->m250 = 60; self->m24C++; }
+        if (self->m250 <= 0) {
+            self->m250 = 60;
+            self->m24C++;
+        }
         break;
     case 2:
-        gnefCamera(self); gnefView();
+        gnefCamera(self);
+        gnefView();
         self->m250--;
         if (self->m250 <= 0) {
             fn_802D8050(fn_802D6A9C(), self->m90 & 31, 1, 255);
-            self->m250 = 180; self->m24C++;
+            self->m250 = 180;
+            self->m24C++;
         }
         break;
     case 3:
-        gnefCamera(self); gnefView();
+        gnefCamera(self);
+        gnefView();
         self->m250--;
         if (self->m250 <= 0) {
-            GetActorPool(); fn_801F6884();
-            {
-                s32 link = self->m260;
-                if (link >= 0) {
-                    GnefActor** actors = (GnefActor**)GetActorPool();
-                    GnefActor* actor = (actors + link)[2];
-                    if (actor && actor->mName == 'SLR4') fn_802EEA24(0);
-                }
-            } {
-                s32 link = self->m264;
-                if (link >= 0) {
-                    GnefActor** actors = (GnefActor**)GetActorPool();
-                    GnefActor* actor = (actors + link)[2];
-                    if (actor && actor->mName == 'SLR4') fn_802EEA24(0);
-                }
-            }
+            GetActorPool();
+            fn_801F6884();
+            gnefSetLink(self->m260, 0);
+            gnefSetLink(self->m264, 0);
             self->m24C++;
         }
         break;
@@ -354,61 +349,42 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         if (isRoomSwitchSet(fn_802D6A9C(), self->m258)) {
             GetActorPool();
             if (fn_801F68E0()) {
-                {
-                s32 link = self->m260;
-                if (link >= 0) {
-                    GnefActor** actors = (GnefActor**)GetActorPool();
-                    GnefActor* actor = (actors + link)[2];
-                    if (actor && actor->mName == 'SLR4') fn_802EEA24(1);
-                }
-            } {
-                s32 link = self->m264;
-                if (link >= 0) {
-                    GnefActor** actors = (GnefActor**)GetActorPool();
-                    GnefActor* actor = (actors + link)[2];
-                    if (actor && actor->mName == 'SLR4') fn_802EEA24(1);
-                }
-            }
-                self->m250 = 60; self->m24C = 5;
+                gnefSetLink(self->m260, 1);
+                gnefSetLink(self->m264, 1);
+                self->m250 = 60;
+                self->m24C = 5;
             }
         }
         break;
     case 5:
-        gnefCamera(self); gnefView();
+        gnefCamera(self);
+        gnefView();
         self->m250--;
         if (self->m250 <= 0) {
             gnefStop(self->mHandles[0]);
-            u32 index = self->m254 * 4;
-self->mHandles[0] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 0)[index],0,-1,0,0,1,lbl_80541418);
-self->mHandles[1] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 1)[index],0,-1,0,0,1,lbl_80541418);
-self->mHandles[2] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 2)[index],0,-1,0,0,1,lbl_80541418);
-self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 3)[index],0,-1,0,0,1,lbl_80541418);
-            self->m250 = 180; self->m24C++;
+            s32 index = self->m254 * 4;
+            self->mHandles[0] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index], 0, -1, 0, 0, 1, lbl_80541418);
+            self->mHandles[1] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index + 1], 0, -1, 0, 0, 1, lbl_80541418);
+            self->mHandles[2] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index + 2], 0, -1, 0, 0, 1, lbl_80541418);
+            self->mHandles[3] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index + 3], 0, -1, 0, 0, 1, lbl_80541418);
+            self->m250 = 180;
+            self->m24C++;
             Actor_PlaySound(self, 0x5005a, 0);
         }
         break;
     case 6:
-        gnefCamera(self); gnefView();
+        gnefCamera(self);
+        gnefView();
         self->m250--;
         if (self->m250 <= 0) {
             fn_802D8050(fn_802D6A9C(), self->m25C, 1, 255);
-            GetActorPool(); fn_801F6884();
-            for (s32 i=0;i<4;i++) fn_8022CA6C(i,5,0);
-            {
-                s32 link = self->m260;
-                if (link >= 0) {
-                    GnefActor** actors = (GnefActor**)GetActorPool();
-                    GnefActor* actor = (actors + link)[2];
-                    if (actor && actor->mName == 'SLR4') fn_802EEA24(0);
-                }
-            } {
-                s32 link = self->m264;
-                if (link >= 0) {
-                    GnefActor** actors = (GnefActor**)GetActorPool();
-                    GnefActor* actor = (actors + link)[2];
-                    if (actor && actor->mName == 'SLR4') fn_802EEA24(0);
-                }
+            GetActorPool();
+            fn_801F6884();
+            for (s32 i = 0; i < 4; i++) {
+                fn_8022CA6C(i, 5, 0);
             }
+            gnefSetLink(self->m260, 0);
+            gnefSetLink(self->m264, 0);
             self->m24C++;
         }
         Actor_PlaySound(self, 0x5005b, 0);
@@ -417,94 +393,106 @@ self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 3)[inde
         if (self->m279) {
             if (self->m276) {
                 fn_802D8050(fn_802D6A9C(), self->m25C, 0, 255);
-                self->m250=124; self->m24C++;
+                self->m250 = 124;
+                self->m24C++;
                 Actor_PlaySound(self, 0x5005c, 0);
             }
         } else {
             if (fn_802ED538((u8*)self)) {
                 gnefStop(self->mHandles[3]);
-                if (gSoundMgr[0x7e] == 1) fn_8045815C(gSoundMgr,1);
-                self->m279=1;
-            } else Actor_PlaySound(self,0x5005b,0);
+                if (gSoundMgr[0x7e] == 1) fn_8045815C(gSoundMgr, 1);
+                self->m279 = 1;
+            } else {
+                Actor_PlaySound(self, 0x5005b, 0);
+            }
         }
         break;
     case 8:
-        self->m275-=2;
-        *(u8*)(self->mHandles[1]+0xbb)=self->m275;
-        *(u8*)(self->mHandles[2]+0xbb)=self->m275;
+        self->m275 -= 2;
+        *(u8*)(self->mHandles[1] + 0xbb) = self->m275;
+        *(u8*)(self->mHandles[2] + 0xbb) = self->m275;
         self->m250--;
-        if(self->m250<=0) {
-            gnefDelete(self->mHandles[1]); gnefDelete(self->mHandles[2]);
-            self->m275=255; self->m24C++;
+        if (self->m250 <= 0) {
+            gnefDelete(self->mHandles[1]);
+            gnefDelete(self->mHandles[2]);
+            self->m275 = 255;
+            self->m24C++;
         }
         break;
     case 9:
-        if(self->m277) {
-            u32 index=self->m254 * 3;
-            SpawnParticleEffect(self->m04,&self->x,(data->burst + 0)[index],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,(data->burst + 1)[index],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,(data->burst + 2)[index],0,0,0,0,1,lbl_80541418);
-            Actor_PlaySound(self,0x50058,0);
-            self->m250=120; self->m24C=10;
+        if (self->m277) {
+            s32 index = self->m254 * 3;
+            SpawnParticleEffect(self->m04, &self->x, sBurstEffects[index], 0, 0, 0, 0, 1, lbl_80541418);
+            SpawnParticleEffect(self->m04, &self->x, sBurstEffects[index + 1], 0, 0, 0, 0, 1, lbl_80541418);
+            SpawnParticleEffect(self->m04, &self->x, sBurstEffects[index + 2], 0, 0, 0, 0, 1, lbl_80541418);
+            Actor_PlaySound(self, 0x50058, 0);
+            self->m250 = 120;
+            self->m24C = 10;
         }
         break;
     case 10:
         self->m250--;
-        if(self->m250<=0) {
-            u32 index=self->m254 * 3;
-            self->mHandles[4] = SpawnParticleEffect(self->m04,&self->m268,(data->travel + 0)[index],0,0,0,0,1,lbl_80541418);
-self->mHandles[5] = SpawnParticleEffect(self->m04,&self->m268,(data->travel + 1)[index],0,0,0,0,1,lbl_80541418);
-            self->m2CC=fn_804032E8('TIMG',lbl_804AA340[self->m254]);
-            *(f32*)((u8*)self+0x44)=lbl_80541420;
+        if (self->m250 <= 0) {
+            s32 index = self->m254 * 3;
+            self->mHandles[4] = SpawnParticleEffect(self->m04, &self->m268, sTravelEffects[index], 0, 0, 0, 0, 1, lbl_80541418);
+            self->mHandles[5] = SpawnParticleEffect(self->m04, &self->m268, sTravelEffects[index + 1], 0, 0, 0, 0, 1, lbl_80541418);
+            self->m2CC = fn_804032E8('TIMG', (void*)sFanTsumeTextures[self->m254]);
+            *(f32*)((u8*)self + 0x44) = lbl_80541420;
             self->m24C++;
         }
         break;
     case 11:
-        UpdateEmitterPosition(self->mHandles[4],&self->m268,0,-1,0);
-        UpdateEmitterPosition(self->mHandles[5],&self->m268,0,-1,0);
-        if(self->m275>2) self->m275-=2; else self->m275=0;
-        *(u8*)(self->mHandles[0]+0xbb)=self->m275;
-        if(self->m270>=lbl_80541424) {
-            self->m270=lbl_80541424;
-            gnefDelete(self->mHandles[0]); self->m24C=12;
+        UpdateEmitterPosition(self->mHandles[4], &self->m268, 0, -1, 0);
+        UpdateEmitterPosition(self->mHandles[5], &self->m268, 0, -1, 0);
+        if (self->m275 > 2) self->m275 -= 2; else self->m275 = 0;
+        *(u8*)(self->mHandles[0] + 0xbb) = self->m275;
+        if (self->m270 >= lbl_80541424) {
+            self->m270 = lbl_80541424;
+            gnefDelete(self->mHandles[0]);
+            self->m24C = 12;
         }
         break;
     case 12:
-        if(self->m278) {
-            u32 index=self->m254 * 5;
-            SpawnParticleEffect(self->m04,&self->x,(data->finish + 0)[index],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,(data->finish + 1)[index],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,(data->finish + 2)[index],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,(data->finish + 3)[index],0,0,0,0,1,lbl_80541418);
-SpawnParticleEffect(self->m04,&self->x,(data->finish + 4)[index],0,0,0,0,1,lbl_80541418);
-            Actor_PlaySound(self,0x5006f,0);
-            self->m24C=13; self->m250=180;
+        if (self->m278) {
+            s32 index = self->m254 * 5;
+            SpawnParticleEffect(self->m04, &self->x, sFinishEffects[index], 0, 0, 0, 0, 1, lbl_80541418);
+            SpawnParticleEffect(self->m04, &self->x, sFinishEffects[index + 1], 0, 0, 0, 0, 1, lbl_80541418);
+            SpawnParticleEffect(self->m04, &self->x, sFinishEffects[index + 2], 0, 0, 0, 0, 1, lbl_80541418);
+            SpawnParticleEffect(self->m04, &self->x, sFinishEffects[index + 3], 0, 0, 0, 0, 1, lbl_80541418);
+            SpawnParticleEffect(self->m04, &self->x, sFinishEffects[index + 4], 0, 0, 0, 0, 1, lbl_80541418);
+            Actor_PlaySound(self, 0x5006f, 0);
+            self->m24C = 13;
+            self->m250 = 180;
         }
         break;
     case 13:
         self->m250--;
-        if(self->m250<=0) {
-            fn_802D8050(fn_802D6A9C(),self->m90>>27,1,255);
-            self->m2CC=0; self->m24C++;
+        if (self->m250 <= 0) {
+            fn_802D8050(fn_802D6A9C(), self->m90 >> 27, 1, 255);
+            self->m2CC = 0;
+            self->m24C++;
         }
         break;
     case 14:
-        UpdateEmitterPosition(self->mHandles[4],&self->m268,0,-1,0);
-        UpdateEmitterPosition(self->mHandles[5],&self->m268,0,-1,0);
+        UpdateEmitterPosition(self->mHandles[4], &self->m268, 0, -1, 0);
+        UpdateEmitterPosition(self->mHandles[5], &self->m268, 0, -1, 0);
         break;
     case 15:
-        if(self->m275>8) self->m275-=8; else self->m275=0;
-        if(self->m275) {
-            *(u8*)(self->mHandles[4]+0xbb)=self->m275;
-            *(u8*)(self->mHandles[5]+0xbb)=self->m275;
-            UpdateEmitterPosition(self->mHandles[4],&self->m268,0,-1,0);
-            UpdateEmitterPosition(self->mHandles[5],&self->m268,0,-1,0);
+        if (self->m275 > 8) self->m275 -= 8; else self->m275 = 0;
+        if (self->m275) {
+            *(u8*)(self->mHandles[4] + 0xbb) = self->m275;
+            *(u8*)(self->mHandles[5] + 0xbb) = self->m275;
+            UpdateEmitterPosition(self->mHandles[4], &self->m268, 0, -1, 0);
+            UpdateEmitterPosition(self->mHandles[5], &self->m268, 0, -1, 0);
         } else {
-            gnefDelete(self->mHandles[4]); gnefDelete(self->mHandles[5]);
-            self->m24C=16;
+            gnefDelete(self->mHandles[4]);
+            gnefDelete(self->mHandles[5]);
+            self->m24C = 16;
         }
         break;
-    case 16: default: break;
+    case 16:
+    default:
+        break;
     }
 }
 
