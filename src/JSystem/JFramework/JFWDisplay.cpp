@@ -446,17 +446,23 @@ void JFWDisplay::clearEfb(GXColor color) {
     clearEfb(0, 0, width, height, color);
 }
 
-void JFWDisplay::clearEfb(int param_0, int param_1, int param_2, int param_3,
+// Clears the rectangle (x, y, width, height) of the EFB to color by drawing a
+// quad over it, resetting depth through the clear_z texture as a Z texture.
+void JFWDisplay::clearEfb(int x, int y, int width, int height,
                               GXColor color) {
     Mtx44 mtx;
 
-    u16 width = JUTVideo::getManager()->getFbWidth();
-    u16 height = JUTVideo::getManager()->getEfbHeight();
+    u16 fbWidth = JUTVideo::getManager()->getFbWidth();
+    u16 efbHeight = JUTVideo::getManager()->getEfbHeight();
     
-    C_MTXOrtho(mtx, 0.0f, height, 0.0f, width, 0.0f, 1.0f);
+    C_MTXOrtho(mtx, 0.0f, efbHeight, 0.0f, fbWidth, 0.0f, 1.0f);
     GXSetProjection(mtx, GX_ORTHOGRAPHIC);
-    GXSetViewport(0.0f, 0.0f, width, height, 0.0f, 1.0f);
-    GXSetScissor(0, 0, width, height);
+    GXSetViewport(0.0f, 0.0f, fbWidth, efbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, fbWidth, efbHeight);
+#define param_0 x
+#define param_1 y
+#define param_2 width
+#define param_3 height
 
     GXLoadPosMtxImm(e_mtx, GX_PNMTX0);
     GXSetCurrentMtx(0);
