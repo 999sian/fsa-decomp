@@ -117,7 +117,7 @@ struct Tbl8048C1F8 {
 };
 extern Tbl8048C1F8 lbl_8048C1F8;
 static inline u32 menuBootText(u32* table, const int index) { return table[index]; }
-extern "C" void fn_804446F0(void*, s32);
+extern "C" void ConfirmMenu_Open(void*, s32);
 extern "C" void fn_80402E70(void*);
 extern u8* sManager__8JUTVideo;
 extern "C" void* SpawnParticleEffect(void* mgr, f32 scale, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -731,7 +731,7 @@ if(fn_80404270(self,*(s32*)(self+0x340))){
 (*(Obj240**)(self+0x280+k*20))->f26=0;self[0x65d]=0;
 (*(Obj240**)(self+0x284+k*20))->f26=0;self[0x65d]=0;
 (*(Obj240**)(self+0x288+k*20))->f26=0;self[0x65d]=0;}}
-fn_804446F0(*(void**)(self+4),0);PlayMenuSound(gSoundMgr,0x56,-1);
+ConfirmMenu_Open(*(void**)(self+4),0);PlayMenuSound(gSoundMgr,0x56,-1);
 }else{if(self[0x65d]==0) {for(int k=0;k<3;k++){(*(Obj240**)(self+0x278+k*20))->f26=0;self[0x65d]=1;
 (*(Obj240**)(self+0x27c+k*20))->f26=0;self[0x65d]=1;
 (*(Obj240**)(self+0x280+k*20))->f26=0;self[0x65d]=1;
@@ -744,7 +744,7 @@ if(fn_80404270(self,*(s32*)(self+0x340))){
 (*(Obj240**)(self+0x280+k*20))->f26=0;self[0x65d]=0;
 (*(Obj240**)(self+0x284+k*20))->f26=0;self[0x65d]=0;
 (*(Obj240**)(self+0x288+k*20))->f26=0;self[0x65d]=0;}}
-fn_804446F0(*(void**)(self+4),0);PlayMenuSound(gSoundMgr,0x56,-1);
+ConfirmMenu_Open(*(void**)(self+4),0);PlayMenuSound(gSoundMgr,0x56,-1);
 }else{if(self[0x65d]==0) {for(int k=0;k<3;k++){(*(Obj240**)(self+0x278+k*20))->f26=0;self[0x65d]=1;
 (*(Obj240**)(self+0x27c+k*20))->f26=0;self[0x65d]=1;
 (*(Obj240**)(self+0x280+k*20))->f26=0;self[0x65d]=1;
@@ -867,7 +867,7 @@ static inline bool Tu410PlayState(s32 st) {
 }
 
 extern "C" void fn_804108B4(u8* self) {
-	int i;
+	s32 i;
 	u8* p;
 	s16 lim;
 	s16 n;
@@ -933,8 +933,10 @@ extern "C" void fn_804108B4(u8* self) {
 		lbl_80529DEC[0x242] = 0;
 	}
 	if (self[0x65d]) {
-		for (i = 0, p = self; i < 0xf; i++, p += 4) {
-			fn_80402628(*(u8**)(p + 0x278), 0x14, 0, (*(u8**)(p + 0x278))[0x28]);
+		u8* q;
+		s32 j;
+		for (j = 0, q = self; j < 0xf; j++, q += 4) {
+			fn_80402628(*(u8**)(q + 0x278), 0x14, 0, (*(u8**)(q + 0x278))[0x28]);
 		}
 	} else {
 		s32 j;
@@ -958,7 +960,7 @@ extern "C" void fn_804108B4(u8* self) {
 			fn_80402628(*(u8**)(q + 0x120), 0xf, (*(u8**)(q + 0x120))[0x28], 0);
 		}
 	}
-	i = *(int*)(self + 0x340);
+	i = *(s32*)(self + 0x340);
 	if (i < 8) {
 		y = ((f32*)getBounds__7J2DPaneFv(((Tu80403Pane*)*(void**)(self + 0x10))->search(*(u64*)(lbl_8048C658 + i * 0x18))))[1];
 		f30 = *(f32*)(self + 0x408) + y;
@@ -970,12 +972,8 @@ extern "C" void fn_804108B4(u8* self) {
 			*(s16*)(self + 0x42e) = *(s16*)(self + 0x42e) + 1;
 			if (*(s16*)(self + 0x42e) >= 0x3c) *(s16*)(self + 0x42e) = 0;
 		}
-		if (*(s16*)(self + 0x42e) < 0x1e) {
-			rate = (f32)(*(s16*)(self + 0x42e) * *(s16*)(self + 0x42e)) / 900.0f;
-		} else {
-			a = (f32)*(s16*)(self + 0x42e) - 30.0f;
-			rate = 1.0f - (a * a) / 900.0f;
-		}
+		rate = *(s16*)(self + 0x42e) < 0x1e ? (f32)(*(s16*)(self + 0x42e) * *(s16*)(self + 0x42e)) / 900.0f
+			: 1.0f - ((f32)*(s16*)(self + 0x42e) - 30.0f) * ((f32)*(s16*)(self + 0x42e) - 30.0f) / 900.0f;
 		pane = ((Tu80403Pane*)*(void**)(self + 0x10))->search(0x506C766375ULL);
 		((Tu410Pane*)pane)->setAlpha((s32)(156.0f * rate));
 	} else {
@@ -984,13 +982,37 @@ extern "C" void fn_804108B4(u8* self) {
 	}
 	if (*(s32*)(self + 0x350) != *(s32*)(self + 0x354)) {
 		*(s32*)(self + 0x354) = *(s32*)(self + 0x350);
-		u32 st = *(u32*)(self + 0x350);
-		if (st <= 0x16 && st != 6) {
-			if (st == 11 || st == 12 || st == 13 || st == 15 || st == 16) {
-				self[0x65f] = 3;
-			} else {
-				self[0x65f] = 4;
-			}
+		switch (*(s32*)(self + 0x350)) {
+		case 0:
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+		case 5:
+			self[0x65f] = 4;
+			break;
+		case 6:
+			break;
+		case 11:
+		case 12:
+		case 13:
+		case 15:
+		case 16:
+			self[0x65f] = 3;
+			break;
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 14:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
+			self[0x65f] = 4;
+			break;
 		}
 	}
 	switch (self[0x65f]) {
@@ -999,10 +1021,10 @@ extern "C" void fn_804108B4(u8* self) {
 		*(s16*)(self + 0x430) = *(s16*)(self + 0x430) + 1;
 		n = *(s16*)(self + 0x430);
 		if (n < lim) {
-			rate = (f32)(n * n) / (f32)(lim * lim);
-			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 300.0f * rate + -200.0f);
+			f32 t = (f32)(n * n) / (f32)(lim * lim);
+			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 300.0f * t + -200.0f);
 			obj = *(u8**)(self + 0x2b4);
-			((Tu410Pane*)*(void**)(obj + 4))->setAlpha((s32)(rate * (f32)obj[0x28]));
+			((Tu410Pane*)*(void**)(obj + 4))->setAlpha((s32)(t * (f32)obj[0x28]));
 		} else {
 			*(s16*)(self + 0x430) = lim;
 			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 0.0f);
@@ -1018,10 +1040,10 @@ extern "C" void fn_804108B4(u8* self) {
 		*(s16*)(self + 0x430) = *(s16*)(self + 0x430) - 1;
 		n = *(s16*)(self + 0x430);
 		if (n > 0) {
-			rate = (f32)(n * n) / (f32)(lim * lim);
-			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 300.0f * rate + -200.0f);
+			f32 t = (f32)(n * n) / (f32)(lim * lim);
+			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 300.0f * t + -200.0f);
 			obj = *(u8**)(self + 0x2b4);
-			((Tu410Pane*)*(void**)(obj + 4))->setAlpha((s32)(rate * (f32)obj[0x28]));
+			((Tu410Pane*)*(void**)(obj + 4))->setAlpha((s32)(t * (f32)obj[0x28]));
 		} else {
 			*(s16*)(self + 0x430) = 0;
 			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, -200.0f);
@@ -1039,8 +1061,12 @@ extern "C" void fn_804108B4(u8* self) {
 		}
 		break;
 	}
-	for (i = 0, p = self; i < 4; i++, p += 4) {
-		fn_80456154(*(void**)(p + 0x2b8));
+	{
+		s32 j;
+		u8* q;
+		for (j = 0, q = self; j < 4; j++, q += 4) {
+			fn_80456154(*(void**)(q + 0x2b8));
+		}
 	}
 }
 
@@ -1055,7 +1081,7 @@ void fn_8041499C(u8* dst, const u8* src) {
 
 
 extern "C" u8 fn_80404270(void*, s32);
-extern "C" void fn_804446F0(void*, s32);
+extern "C" void ConfirmMenu_Open(void*, s32);
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern void* gSoundMgr;
 extern u8 lbl_8050DB0C[];
@@ -1130,7 +1156,7 @@ extern "C" void fn_8040E298(u8* self) {
                     self[0x65d] = 0;
                 }
             }
-            fn_804446F0(*(void**)(self + 4), 0);
+            ConfirmMenu_Open(*(void**)(self + 4), 0);
             PlayMenuSound(gSoundMgr, 0x56, -1);
         } else {
             *(s32*)(self + 0x350) = 0x15;
@@ -2181,7 +2207,7 @@ fn_8040271C(*(void**)(cursor+0xd4),30,lbl_805438BC,sizes[*(s32*)(self+0x340)]/(*
 (*(Obj240**)(grp+644))->f26=0; self[0x65d]=0;
 (*(Obj240**)(grp+648))->f26=0; self[0x65d]=0;
  }}
- fn_804446F0(*(void**)(self+4),0);
+ ConfirmMenu_Open(*(void**)(self+4),0);
  PlayMenuSound(gSoundMgr,0x56,-1);
  }else {if(self[0x657])*(s32*)(self+0x350)=21;else *(s32*)(self+0x350)=15;}
  self[0x657]=0;

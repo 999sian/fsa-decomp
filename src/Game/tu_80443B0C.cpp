@@ -239,7 +239,7 @@ extern "C" bool fn_804446A4(T804446A4* this_) {
     return true;
 }
 
-extern "C" void fn_804446F0(u8* this_, s32 num)
+extern "C" void ConfirmMenu_Open(u8* this_, s32 num)
 {
     s32 i;
     *(s32*)(this_ + 0x44) = num;
