@@ -75,38 +75,40 @@ extern "C" const char* getStringPtr__10J2DTextBoxCFv(void* self);
 extern "C" void FormatMessageAndMeasure(const char*, u32, u32, u32, u32);
 #pragma peephole on
 #pragma opt_strength_reduction off
-extern "C" void StaffRoll_UpdateLoad(u8* p)
+// Loads the requested staff roll page in the staff heap: queues staff<n>.arc (state 1 -> 2); once it is in, builds
+// staffroll_p<n>.blo, gives its text boxes the menu font and their credit messages, and frees the archive (state 3).
+extern "C" void StaffRoll_UpdateLoad(u8* staff)
 {
     char archivePath[32];
     char screenName[20];
 
-    if (p[0x16] == 1 || p[0x16] == 2) {
+    if (staff[0x16] == 1 || staff[0x16] == 2) {
         void* oldHeap = sCurrentHeap__7JKRHeap;
         becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
-        if (p[0x16] == 1) {
-            snprintf(archivePath, 0x1f, "/GC4Sword_usa/staff/staff%d.arc", p[0x15] + 1);
-            *(void**)(p + 0xc) = ArchiveLoader_Request(archivePath, 0, *(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
-            p[0x16] = 2;
+        if (staff[0x16] == 1) {
+            snprintf(archivePath, 0x1f, "/GC4Sword_usa/staff/staff%d.arc", staff[0x15] + 1);
+            *(void**)(staff + 0xc) = ArchiveLoader_Request(archivePath, 0, *(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+            staff[0x16] = 2;
         }
-        if (*(void**)(p + 0xc) != NULL) {
-            if (((u8*)*(void**)(p + 0xc))[4] == 1) {
-                *(J2DScreen**)(p + 8) = new J2DScreen();
-                snprintf(screenName, 0x11, "staffroll_p%d.blo", p[0x15] + 1);
-                (*(J2DScreen**)(p + 8))->setPriority(screenName, 0x1100000, *(JKRArchive**)((u8*)*(void**)(p + 0xc) + 0x14));
-                ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663031ULL))->setFont(getMenuFont());
-                ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663032ULL))->setFont(getMenuFont());
-                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663031ULL)), staffMessageIds[p[0x15]], 0, 0, 0);
-                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663032ULL)), staffMessageIds[p[0x15]], 0, 0, 0);
-                if (p[0x15] == 5) {
-                    ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663033ULL))->setFont(getMenuFont());
-                    ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663034ULL))->setFont(getMenuFont());
-                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663033ULL)), 0x861, 0, 0, 0);
-                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663034ULL)), 0x861, 0, 0, 0);
+        if (*(void**)(staff + 0xc) != NULL) {
+            if (((u8*)*(void**)(staff + 0xc))[4] == 1) { // loaded
+                *(J2DScreen**)(staff + 8) = new J2DScreen();
+                snprintf(screenName, 0x11, "staffroll_p%d.blo", staff[0x15] + 1);
+                (*(J2DScreen**)(staff + 8))->setPriority(screenName, 0x1100000, *(JKRArchive**)((u8*)*(void**)(staff + 0xc) + 0x14));
+                ((J2DTextBox*)(*(J2DScreen**)(staff + 8))->search('Tstf01'))->setFont(getMenuFont());
+                ((J2DTextBox*)(*(J2DScreen**)(staff + 8))->search('Tstf02'))->setFont(getMenuFont());
+                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(staff + 8))->search('Tstf01')), staffMessageIds[staff[0x15]], 0, 0, 0);
+                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(staff + 8))->search('Tstf02')), staffMessageIds[staff[0x15]], 0, 0, 0);
+                if (staff[0x15] == 5) {
+                    ((J2DTextBox*)(*(J2DScreen**)(staff + 8))->search('Tstf03'))->setFont(getMenuFont());
+                    ((J2DTextBox*)(*(J2DScreen**)(staff + 8))->search('Tstf04'))->setFont(getMenuFont());
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(staff + 8))->search('Tstf03')), 0x861, 0, 0, 0);
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(staff + 8))->search('Tstf04')), 0x861, 0, 0, 0);
                 }
-                if (*(void**)(p + 0xc) != NULL) {
-                    (*(MenuArchive**)(p + 0xc))->release(1);
+                if (*(void**)(staff + 0xc) != NULL) {
+                    (*(MenuArchive**)(staff + 0xc))->release(1);
                 }
-                p[0x16] = 3;
+                staff[0x16] = 3;
             }
         }
         becomeCurrentHeap__7JKRHeapFv(oldHeap);
