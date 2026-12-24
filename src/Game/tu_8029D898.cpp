@@ -623,7 +623,7 @@ extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d) {
     fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), yy, last, (u16)dd);
 }
 #pragma opt_propagation reset
-#pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict pos, u32 room, s32 a, s32 b, s32 c, s32 d)
 {
     u32 rm = room;
