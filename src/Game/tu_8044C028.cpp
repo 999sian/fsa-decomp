@@ -23,7 +23,7 @@ extern "C" void fn_8013B490(void* p);
 extern "C" void* lbl_8053AB10;
 extern "C" const f32 lbl_80543DC8;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* self, f32 x, f32 y, void* ctx);
-extern "C" void fn_8044C14C(u8* this_) {
+extern "C" void PrologueText_Draw(u8* this_) {
     if (this_[0x18] != 0) {
         fn_8013B490(lbl_8053AB10);
         (*(J2DScreen**)(this_ + 4))->draw(lbl_80543DC8, lbl_80543DC8, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));

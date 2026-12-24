@@ -1109,7 +1109,7 @@ extern "C" void fn_8044AF90(void* p);
 extern "C" void fn_80449070(void* p);
 extern "C" void fn_80447958(void* p);
 extern "C" void fn_80446D68(void* p);
-extern "C" void fn_8044C14C(void* p);
+extern "C" void PrologueText_Draw(void* p);
 extern "C" void fn_80425F6C(void* p);
 extern "C" void fn_8043BB84(u8* p);
 extern "C" void fn_8043ACE4(u8* p);
@@ -1207,7 +1207,7 @@ extern "C" void fn_8043DC98(u8* param_1) {
             fn_80446D68(*(void**)(param_1 + 0x2a0));
         }
         if (*(void**)(param_1 + 0x2b8) != NULL) {
-            fn_8044C14C(*(void**)(param_1 + 0x2b8));
+            PrologueText_Draw(*(void**)(param_1 + 0x2b8));
         }
     } else {
         fn_80425F6C(*(void**)(param_1 + 0x294));
