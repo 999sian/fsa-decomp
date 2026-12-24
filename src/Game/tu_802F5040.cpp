@@ -348,34 +348,31 @@ extern "C" void fn_802F53F4(u8* this_, s32 idx, u8* data) {
         u8 hi : 4;
         u8 lo : 4;
     };
-    s32 i;
-    u8 c;
-    u8 b;
-    u8 a;
-    Hdr* h = (Hdr*)data;
     Obj* o = (Obj*)this_;
+    Hdr* h = (Hdr*)data;
+    int n = idx;
     if (h->cnt != 0) {
         if (h->kind == 5 || h->kind == 0xe) {
-            *o->blk[idx] = *(Blk*)h;
+            *o->blk[n] = *(Blk*)h;
             if (h->mode == 2) {
-                o->b134[idx] = h->v5;
+                o->b134[n] = h->v5;
             } else if (h->mode == 3) {
-                o->b130[idx] = h->v4;
+                o->b130[n] = h->v4;
             }
             if (h->mode & 1) {
-                for (i = 0; i < 4; i++) {
-                    a = (h->b6 >> (i * 2)) & 3;
-                    b = (h->hi >> i) & 1;
-                    c = (h->lo >> i) & 1;
-                    (lbl_80506DA8 + (idx << 2))[i] = a;
-                    (lbl_80506DB8 + (idx << 2))[i] = b;
-                    (lbl_80506DC8 + (idx << 2))[i] = c;
-                    *(s32*)(lbl_80506DD8 + (idx << 2)) = fn_8022EA0C(idx);
+                for (s32 i = 0; i < 4; i++) {
+                    u8 a = (h->b6 >> (i * 2)) & 3;
+                    u8 b = (h->hi >> i) & 1;
+                    u8 c = (h->lo >> i) & 1;
+                    (lbl_80506DA8 + ((s32)n << 2))[i] = a;
+                    (lbl_80506DB8 + ((s32)n << 2))[i] = b;
+                    (lbl_80506DC8 + ((s32)n << 2))[i] = c;
+                    *(s32*)(lbl_80506DD8 + ((s32)n << 2)) = fn_8022EA0C(n);
                 }
             }
         }
-        o->b12c[idx] = 1;
-        fn_803068D0(o->blk[idx]);
+        o->b12c[n] = 1;
+        fn_803068D0(o->blk[n]);
     }
 }
 
@@ -3062,6 +3059,10 @@ extern "C" void fn_802FF3B0(u8* this_) {
     }
 }
 
+struct Rect802FF3F0 { s32 v[4]; };
+static inline void setScreenRect802FF3F0(Rect802FF3F0 r) {
+    *(Rect802FF3F0*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = r;
+}
 extern "C" void fn_802FF3F0(u8* this_) {
     struct R { s32 v[4]; };
     s32 i;
