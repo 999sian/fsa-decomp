@@ -406,7 +406,7 @@ extern "C" void* fn_8013A27C(unsigned char* this_, s16 how) {
 	return this_;
 }
 #pragma opt_propagation reset
-extern "C" void* fn_8013A538(u8* p, JKRHeap* heap) {
+extern "C" void* GameSystems_Create(u8* p, JKRHeap* heap) {
     *(void**)p = lbl_8049F080;
     lbl_8053AB00 = heap;
     getTotalFreeSize__7JKRHeapFv(heap);

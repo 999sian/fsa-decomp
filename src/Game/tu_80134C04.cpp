@@ -10,7 +10,7 @@
 void* operator new(unsigned long size, JKRHeap* heap, int align);
 
 extern "C" void fn_80139BE8(void* p);
-extern "C" void* fn_8013A538(void* p, void* heap);
+extern "C" void* GameSystems_Create(void* p, void* heap);
 extern "C" void fn_8013A1A4(void* p);
 extern "C" void* fn_8037A8D4(void* p);
 extern "C" void* fn_803A59E0(void* p);
@@ -196,7 +196,7 @@ extern "C" void fn_80135020(char* this_, s32 which) {
         if (*(void**)(this_ + 4) == 0) {
             void* p = operator new(0x38, *(JKRHeap**)(this_ + 0x98), 0);
             if (p != 0) {
-                p = fn_8013A538(p, *(void**)(this_ + 0x98));
+                p = GameSystems_Create(p, *(void**)(this_ + 0x98));
             }
             *(void**)(this_ + 4) = p;
             fn_8013BE04(lbl_8053AB10);
