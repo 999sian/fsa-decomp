@@ -199,93 +199,95 @@ extern "C" void GXSetAlphaUpdate(s32 enable);
 extern "C" void GXSetCullMode(s32 mode);
 extern "C" void GXBegin(s32 prim, s32 fmt, s32 nverts);
 #pragma opt_propagation off
-extern "C" void LightRenderer_DrawShadow(char* p, s32 kind, f32 size, f32* pos, u8* col) {
-    if (kind >= 8) {
+// Draws the shadow texture as a flat square of half-width `size` on the ground at `pos`,
+// tinted with `color` (faded by mShadowAlpha). Only for TV rooms (room < 8).
+extern "C" void LightRenderer_DrawShadow(LightRenderer* renderer, s32 room, f32 size, f32* pos, u8* color) {
+    if (room >= 8) {
         return;
     }
-    if (*(u8*)(p + 0xc) >= 0xff) {
-        if (*(u32*)(p + 0x4) == 0xFFFFFF00) {
+    if (renderer->mAmbientAlpha >= 0xff) {
+        if (*(u32*)&renderer->mOverlayColor == 0xFFFFFF00) {
             return;
         }
     }
     fn_8013B438(lbl_8053AB10);
     GXClearVtxDesc();
-    GXSetVtxDesc(9, 1);
-    GXSetVtxDesc(0xd, 1);
-    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-    GXSetVtxAttrFmt(0, 0xd, 1, 4, 0);
-    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumChans(1);
-    GXSetTexCoordGen2(0, 1, 4, 0x3c, 0, 0x7d);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
-    if (*(u8*)(p + 0xe) < 0xff) {
-        u32 c;
-        u8 tmp[4];
-        tmp[0] = col[0];
-        tmp[1] = col[1];
-        tmp[2] = col[2];
-        tmp[3] = col[3] * *(u8*)(p + 0xe) / 255;
-        c = *(u32*)tmp;
-        GXSetTevColor(1, &c);
+    if (renderer->mShadowAlpha < 0xff) {
+        u32 tevColor;
+        u8 faded[4];
+        faded[0] = color[0];
+        faded[1] = color[1];
+        faded[2] = color[2];
+        faded[3] = color[3] * renderer->mShadowAlpha / 255;
+        tevColor = *(u32*)faded;
+        GXSetTevColor(GX_TEVREG0, &tevColor);
     } else {
-        u32 c = *(u32*)col;
-        GXSetTevColor(1, &c);
+        u32 tevColor = *(u32*)color;
+        GXSetTevColor(GX_TEVREG0, &tevColor);
     }
-    GXSetTevOrder(0, 0, 0, 0xff);
-    GXSetTevColorIn(0, 0xf, 2, 8, 0xf);
-    GXSetTevAlphaIn(0, 7, 1, 4, 7);
-    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
-    GXSetTevAlphaOp(0, 0, 0, 1, 1, 0);
-    GXSetTevSwapMode(0, 0, 1);
-    GXSetTevSwapModeTable(1, 0, 0, 0, 0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_C0, GX_CC_TEXC, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_A0, GX_CA_TEXA, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_2, GX_TRUE, GX_TEVPREV);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP1);
+    GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_RED);
     GXSetNumTevStages(1);
-    GXSetBlendMode(1, 1, 1, 0xf);
-    GXSetZMode(0, 3, 0);
-    GXSetZCompLoc(1);
-    GXSetAlphaCompare(7, 0, 0, 7, 0);
-    GXSetColorUpdate(0);
-    GXSetAlphaUpdate(1);
-    GXSetCullMode(0);
-    load__10JUTTextureF11_GXTexMapID(*(char**)(p + 0x8), 0);
-    GXBegin(0x80, 0, 4);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_SET);
+    GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetColorUpdate(GX_FALSE);
+    GXSetAlphaUpdate(GX_TRUE);
+    GXSetCullMode(GX_CULL_NONE);
+    load__10JUTTextureF11_GXTexMapID((char*)renderer->mShadowTexture, GX_TEXMAP0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     volatile f32* fifo = (volatile f32*)0xCC008000;
-    f32 s0;
+    f32 one;
     f32 right;
-    f32 s1;
+    f32 zero;
     f32 left;
-    f32 z;
+    f32 back;
     f32 y;
     f32 front;
     f32 x;
-    s0 = 1.0f;
-    s1 = 0.0f;
+    one = 1.0f;
+    zero = 0.0f;
     x = pos[0];
-    z = pos[2];
+    back = pos[2];
     left = x - size;
     y = pos[1];
-    front = z + size;
+    front = back + size;
     right = x + size;
     *fifo = left;
     *fifo = y;
     *fifo = front;
-    *fifo = s1;
-    *fifo = s1;
-    z -= size;
+    *fifo = zero;
+    *fifo = zero;
+    back -= size;
     *fifo = right;
     *fifo = y;
     *fifo = front;
-    *fifo = s0;
-    *fifo = s1;
+    *fifo = one;
+    *fifo = zero;
     *fifo = right;
     *fifo = y;
-    *fifo = z;
-    *fifo = s0;
-    *fifo = s0;
+    *fifo = back;
+    *fifo = one;
+    *fifo = one;
     *fifo = left;
     *fifo = y;
-    *fifo = z;
-    *fifo = s1;
-    *fifo = s0;
+    *fifo = back;
+    *fifo = zero;
+    *fifo = one;
 }
 #pragma opt_propagation reset
 static char lbl_804BFB60[0x40]; // GXLightObj
