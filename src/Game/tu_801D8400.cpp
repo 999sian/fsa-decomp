@@ -642,6 +642,9 @@ extern "C" void fn_801DA124(void* self) {
     char* game;
     char* area;
     s32 room;
+    f32 x;
+    f32 y0;
+    f32 x0;
     fn_801D0ED0(a);
     *(f32*)(a + 0x60) = lbl_8053F1D8;
     *(f32*)(a + 0x64) = lbl_8053F1D8;
@@ -680,11 +683,12 @@ extern "C" void fn_801DA124(void* self) {
         v.y += lbl_8053F1F8;
     }
     *(f32*)(a + 0x2d0) = v.y;
-    f32 x0 = *(f32*)(a + 0x24) - lbl_8053F22C;
-    f32 y = lbl_8053F1E4 + *(f32*)(a + 0x28);
-    f32 dy = lbl_8053F1E8 * ((*(f32*)(a + 0x2d0) - lbl_8053F230) - y);
+    x0 = *(f32*)(a + 0x24) - lbl_8053F22C;
+    y0 = lbl_8053F1E4 + *(f32*)(a + 0x28);
+    f32 dy = lbl_8053F1E8 * ((*(f32*)(a + 0x2d0) - lbl_8053F230) - y0);
+    f32 y = y0;
     for (s32 i = 0; i < 3; i++) {
-        f32 x = x0;
+        x = x0;
         for (s32 j = 0; j < 4; j++, x += lbl_8053F1F4) {
             JGeometry::TVec2<f32>* e = &((T84*)a)->mTbl[i * 4 + j];
             e->x = x;
@@ -921,7 +925,7 @@ extern "C" BOOL fn_801D95F4(char* p) {
             if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
                 dir.set(1.0f, 0.0f);
             } else {
-                dir.normalize();
+                t84Normalize(dir);
             }
         } else {
             s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
@@ -933,11 +937,9 @@ extern "C" BOOL fn_801D95F4(char* p) {
         s16 r = -(s16)(fn_801CD664(0xe39) - 0x71c);
         rx = t84RotX(dir.x, dir.y, r);
         ry = t84RotY(dir.x, dir.y, r);
-        dir.x = rx;
-        dir.y = ry;
-        dir.x *= 2.4f;
-        dir.y *= 2.4f;
-        JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
+        rx *= 2.4f;
+        ry *= 2.4f;
+        JGeometry::TVec3<f32> vel(rx, ry, 0.0f);
         *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
         ok = TRUE;
     }
