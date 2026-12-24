@@ -680,7 +680,18 @@ extern "C" void fn_801DA124(void* self) {
         v.y += lbl_8053F1F8;
     }
     *(f32*)(a + 0x2d0) = v.y;
-    t84InitTable(a);
+    f32 x0 = *(f32*)(a + 0x24) - lbl_8053F22C;
+    f32 y = lbl_8053F1E4 + *(f32*)(a + 0x28);
+    f32 dy = lbl_8053F1E8 * ((*(f32*)(a + 0x2d0) - lbl_8053F230) - y);
+    for (s32 i = 0; i < 3; i++) {
+        f32 x = x0;
+        for (s32 j = 0; j < 4; j++, x += lbl_8053F1F4) {
+            JGeometry::TVec2<f32>* e = &((T84*)a)->mTbl[i * 4 + j];
+            e->x = x;
+            e->y = y;
+        }
+        y += dy;
+    }
     *(s32*)(a + 0x248) = 0;
     *(s32*)(a + 0x24c) = 0;
     *(s32*)(a + 0x250) = -1;
@@ -876,7 +887,24 @@ extern "C" void fn_801D9960(char* p) {
         }
     }
 }
+static inline f32 t84InvSqrt(f32 x) {
+    if (x <= 0.0f) {
+        return x;
+    }
+    f32 guess = __frsqrte(x);
+    return 0.5f * guess * (3.0f - x * (guess * guess));
+}
+
+static inline void t84Normalize(JGeometry::TVec2<f32>& vec) {
+    f32 squared = vec.squared();
+    if (squared <= JGeometry::TUtilf::epsilon()) {
+        return;
+    }
+    vec.scale(t84InvSqrt(squared));
+}
+
 #pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" BOOL fn_801D95F4(char* p) {
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec2<f32> dir;
