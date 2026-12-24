@@ -7,7 +7,7 @@ extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void fn_8022FEB8(f32*, s32, void*, s32, s32);
 extern "C" void fn_8022FF8C(s32, f32*, s32, void*, s32, s32);
-extern "C" s32 fn_8022FD8C(void*);
+extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" u16 getMapTileId(f32*, s32);
 extern "C" u8 fn_8038C678(s32, s32, void*, s32, void*, s32);
@@ -125,7 +125,7 @@ extern "C" void fn_80311CD0(Actor* actor) {
     switch (state) {
     case 0:
         fn_8022FEB8(&bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
-        interactingPlayer = fn_8022FD8C(*(void**)(((u8*)actor) + 0x198));
+        interactingPlayer = Talk_GetRequestingPlayer(*(void**)(((u8*)actor) + 0x198));
         if (interactingPlayer < 0) {
             break;
         }
@@ -232,7 +232,7 @@ searchDone:
         }
         if (((u8*)actor)[0x258] == 0) {
             fn_8022FEB8(&bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
-            s32 player = fn_8022FD8C(*(void**)(((u8*)actor) + 0x198));
+            s32 player = Talk_GetRequestingPlayer(*(void**)(((u8*)actor) + 0x198));
             if (player < 0) {
                 break;
             }

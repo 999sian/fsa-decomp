@@ -392,7 +392,7 @@ extern "C" u8 fn_8023EA28(s32);
 extern "C" s32 fn_80237060(s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, void*, s32, s32);
 extern "C" u8 fn_8023B0F4(s32, void*, s32, s32, f32);
-extern "C" s32 fn_8022FD8C(void*);
+extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_8038AD24(s32,s32,void*,s32,void*,s32);
 extern "C" void fn_8022FEB8(void*,s32,void*,s32,s32);
 extern "C" u8 fn_803865B8(s32);
@@ -460,7 +460,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     this_->m238 = -1;
                 }
             }
-            this_->mPlayer = fn_8022FD8C(this_->m198);
+            this_->mPlayer = Talk_GetRequestingPlayer(this_->m198);
             if (this_->mPlayer >= 0 && lbl_80543114 == GetPlayerPosition(this_->mPlayer)->z) {
                 switch ((s32)this_->mParam) {
                 case 0: this_->mMsg = 0x25e; break;

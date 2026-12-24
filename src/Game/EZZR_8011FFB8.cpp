@@ -273,7 +273,7 @@ extern "C" s32 fn_80122898(void*, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_8038AD24(s32, u16, s32, s32, JGeometry::TVec3f*, s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
@@ -423,7 +423,7 @@ extern "C" void fn_80120570(EZZR* p) {
             break;
         }
         fn_8022FE80(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
-        if (*(s32*)((u8*)p + 0x3cc) == fn_8022FD8C(p->field_198)) {
+        if (*(s32*)((u8*)p + 0x3cc) == Talk_GetRequestingPlayer(p->field_198)) {
             if (fn_8038AD24(*(s32*)((u8*)p + 0x3cc), 0x2b3, p->field_198, p->field_04, (JGeometry::TVec3f*)&(const JGeometry::TVec3f&)JGeometry::TVec3f(lbl_8053C964, lbl_8053C964, lbl_8053C964), 2)) {
                 p->v25(3);
                 *(s32*)((u8*)p + 0x3c8) = 0;
@@ -442,7 +442,7 @@ extern "C" void fn_80120570(EZZR* p) {
             break;
         }
         fn_8022FE80(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
-        if (*(s32*)((u8*)p + 0x3cc) == fn_8022FD8C(p->field_198)) {
+        if (*(s32*)((u8*)p + 0x3cc) == Talk_GetRequestingPlayer(p->field_198)) {
             s32 msg = 0x2b7;
             if (*(s32*)fn_80131F0C() == 1) {
                 msg = 0x2b4;

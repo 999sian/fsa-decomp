@@ -139,7 +139,7 @@ extern "C" void fn_8029D898(void*, s32);
 extern "C" void fn_8045815C(void*, s32);
 extern "C" void fn_802303FC(s32, void*, s32);
 extern "C" void fn_8022FE80(s32, u32, u32, s32, s32);
-extern "C" s32 fn_8022FD8C(u32);
+extern "C" s32 Talk_GetRequestingPlayer(u32);
 extern "C" u8 fn_8038AD24(s32, u32, u32, u32, f32*, s32);
 extern "C" u8 fn_80388CAC(s32, u32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
@@ -297,7 +297,7 @@ extern "C" void fn_803129AC(Actor* p) {
     }
     case 8:
         fn_8022FE80(*(s32*)(self + 0x248), *(u32*)(self + 4), *(u32*)(self + 0x198), 0, 0);
-        if (*(s32*)(self + 0x248) == fn_8022FD8C(*(u32*)(self + 0x198))) {
+        if (*(s32*)(self + 0x248) == Talk_GetRequestingPlayer(*(u32*)(self + 0x198))) {
             f32 v[3];
             v[0] = lbl_80541810;
             v[1] = lbl_80541814;

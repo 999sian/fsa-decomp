@@ -212,7 +212,7 @@ extern "C" void fn_80239914(void*,s32,s32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D8C0(void*,void*,s32,s32);
 extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" u8 fn_803865B8(s32);
@@ -326,7 +326,7 @@ fn_8034ACF4(self);
 s32 state=*(s32*)(self+0x230);switch(state){
 case 0:
 if(nwokHasChicken(self,queryTmp,queryBox)==1){*(s32*)(self+0x230)=4;break;}
-fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=fn_8022FD8C(*(s32*)(self+0x198));
+fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));
 if(*(s32*)(self+0x240)>=0&&fn_802300EC(*(s32*)(self+0x240))){
 s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),*(s32*)(self+0x2c0),roomHandle,room,(msg0=*(JGeometry::TVec3f*)(self+0xc),msg0),0))*(s32*)(self+0x230)=1;}break;
 case 1:
@@ -345,7 +345,7 @@ case 12:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_80388C
 }break;}
 case 4:{
 if(fn_801F68E0(GetActorPool())!=1)break;s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);
-*(s32*)(self+0x240)=fn_8022FD8C(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x24c));
+*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x24c));
 s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),0x42f,roomHandle,room,(msg4=*(JGeometry::TVec3f*)(self+0xc),msg4),0x112))*(s32*)(self+0x230)=5;break;}
 case 6:
 if(count>=*(s32*)(self+0x24c)){
@@ -353,7 +353,7 @@ fn_801F0D20(self,0x3b);fn_80458508(gSoundMgr,0);fn_80138B7C(lbl_8053AAF8);nwokTa
 for(s32 i=0;i<4;i++)fn_802D7844(fn_802D6A9C(),self[0x284+i],i);
 *(s32*)(self+0x254)=nwokWinner(self,choices);fn_8022ADCC();*(bool*)(self+0x28f)=fn_801F68E0(GetActorPool())!=0;*(s32*)(self+0x230)=9;
 }else{
-*(s32*)(self+0x270)=count;*(s32*)(self+0x248)+=1;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=fn_8022FD8C(*(s32*)(self+0x198));
+*(s32*)(self+0x270)=count;*(s32*)(self+0x248)+=1;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));
 if(*(s32*)(self+0x240)>=0&&fn_802300EC(*(s32*)(self+0x240))){
 fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x270));switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x42c;break;case 1:*(s32*)(self+0x2c0)=0x42a;break;}
 if(fn_802300EC(*(s32*)(self+0x240))){s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),*(s32*)(self+0x2c0),roomHandle,room,(msg6=*(JGeometry::TVec3f*)(self+0xc),msg6),1))*(s32*)(self+0x230)=7;}
@@ -369,7 +369,7 @@ if(self[0x28f]==0)*(bool*)(self+0x28f)=fn_801F68E0(GetActorPool())!=0;
 if(*(s32*)(self+0x250)>0){*(s32*)(self+0x250)-=1;break;}
 if(!self[0x28f])break;s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;
 switch(*(s32*)(self+0x244)){case 0:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);break;case 1:fn_8022FF8C(*(s32*)(self+0x254),&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);break;}
-*(s32*)(self+0x240)=fn_8022FD8C(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;
+*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;
 switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x426;break;case 1:*(s32*)(self+0x2c0)=0x42b;fn_803894BC(*(s32*)(self+0x240),*(s32*)(self+0x254));break;}
 s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),*(s32*)(self+0x2c0),roomHandle,room,(msg9=*(JGeometry::TVec3f*)(self+0xc),msg9),0x112))*(s32*)(self+0x230)=10;break;}
 case 10:{
@@ -403,7 +403,7 @@ winner=*(s32*)(self+0x254);position=GetPlayerPosition(i);Actor_CreateByID(GetAct
 *(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);break;
 }break;}
 case 11:
-fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=fn_8022FD8C(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x435;break;case 1:*(s32*)(self+0x2c0)=0x430;break;}
+fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x435;break;case 1:*(s32*)(self+0x2c0)=0x430;break;}
 if(fn_802300EC(*(s32*)(self+0x240))){s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),*(s32*)(self+0x2c0),roomHandle,room,(msg11=*(JGeometry::TVec3f*)(self+0xc),msg11),0))*(s32*)(self+0x230)=12;}break;
 case 13:
 if(*(s32*)(self+0x250)<=0)*(f32*)(self+0xc)-=lbl_80542560;else *(s32*)(self+0x250)-=1;

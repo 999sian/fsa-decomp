@@ -233,7 +233,7 @@ extern "C" void fn_80100A90(MGYA* this_) {
 
 extern "C" void fn_80239914(void*, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, const JGeometry::TVec3<f32>&, s32);
 extern "C" void fn_802308E0(s32);
@@ -316,7 +316,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
     switch (this_->m230) {
     case 0:
         fn_8022FEB8(box, this_->m04, this_->m198, 1, 0);
-        this_->m238 = fn_8022FD8C(this_->m198);
+        this_->m238 = Talk_GetRequestingPlayer(this_->m198);
         if (this_->m238 >= 0 && fn_802300EC(this_->m238)) {
             s32 id0 = this_->m244 == 1 ? 0x328 : 0x31f;
             s32 handle0 = this_->m198;
@@ -470,7 +470,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         if (this_->m234 > 50 && st == 1) {
             this_->m238 = fn_8022EA0C(this_->m238);
             fn_8022FE80(this_->m238, fn_8023DE58(this_->m238), this_->m198, 0, 0);
-            if (fn_8022FD8C(this_->m198) >= 0) {
+            if (Talk_GetRequestingPlayer(this_->m198) >= 0) {
                 s32 handle1 = this_->m198;
                 s32 room1 = this_->m04;
                 fn_8038AD24(this_->m238, 0x322, handle1, room1, (temp1 = pos, temp1), 2);
@@ -550,7 +550,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         break;
     case 9:
         fn_8022FEB8(box, this_->m04, this_->m198, 1, 0);
-        this_->m238 = fn_8022FD8C(this_->m198);
+        this_->m238 = Talk_GetRequestingPlayer(this_->m198);
         if (this_->m238 >= 0) {
             s32 handle2 = this_->m198;
             s32 room2 = this_->m04;

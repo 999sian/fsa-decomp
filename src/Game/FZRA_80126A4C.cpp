@@ -193,7 +193,7 @@ extern "C" u8 fn_80126EF8(u8* this_) {
 }
 
 extern "C" void fn_8022FEB8(void* box, s32 room, s32 h, s32 a, s32 b);
-extern "C" s32 fn_8022FD8C(s32 h);
+extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
 extern const f32 lbl_8053CAB4;
@@ -209,7 +209,7 @@ static inline s32 fzraTryTalk(u8* p, s32 msg) {
     b2[2] += *(f32*)(p + 0xc);
     b2[3] += *(f32*)(p + 0x10);
     fn_8022FEB8(b2, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-    s32 r = fn_8022FD8C(*(s32*)(p + 0x198));
+    s32 r = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
     if (r < 0) {
         return -1;
     }
@@ -370,7 +370,7 @@ extern "C" u8 fn_801280F8(void* reg);
 extern "C" u8 fn_801282E0(void* reg);
 extern "C" void fn_801281A4(void* reg);
 extern "C" void fn_8022FEB8(void* box, s32 room, s32 h, s32 a, s32 b);
-extern "C" s32 fn_8022FD8C(s32 h);
+extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
 extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, s32 h, s32 b, s32 c);

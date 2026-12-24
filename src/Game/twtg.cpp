@@ -136,7 +136,7 @@ void Twtg::update() {
 }
 
 extern "C" void fn_8022FEB8(TwtgBox*, s32, void*, s32, s32);
-extern "C" s32 fn_8022FD8C(void*);
+extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" u8 fn_8038AD24(s32, s32, void*, s32, JGeometry::TVec3f, s32);
@@ -157,7 +157,7 @@ extern "C" void fn_80313C20(char* p) {
     s32 slot;
     if (*(s32*)(p + 0x234) != 1) {
         fn_8022FEB8(&b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        slot = fn_8022FD8C(*(void**)(p + 0x198));
+        slot = Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         if (slot >= 0 && fn_802300EC() && fn_80230CFC(slot) == 3) {
             msg = *(s32*)(p + 0x268);
             void* room = *(void**)(p + 0x198);
@@ -270,7 +270,7 @@ extern "C" void fn_80315C84(char* p) {
     s32 slot;
     if (*(s32*)(p + 0x234) == 0) {
         fn_8022FEB8(&b, *(s32*)(p + 4), *(void**)(p + 0x198), 0, 0);
-        slot = fn_8022FD8C(*(void**)(p + 0x198));
+        slot = Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         if (slot >= 0 && fn_802300EC()) {
             void* room = *(void**)(p + 0x198);
             s32 player = *(s32*)(p + 4);
@@ -379,7 +379,7 @@ extern "C" void fn_80315EE8(char* p) {
             b.max.x += *(f32*)(p + 0xc);
             b.max.y += *(f32*)(p + 0x10);
             fn_8022FEB8(&b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-            slot = fn_8022FD8C(*(void**)(p + 0x198));
+            slot = Talk_GetRequestingPlayer(*(void**)(p + 0x198));
             if (slot >= 0) {
                 if (((u8 (*)(s32))fn_802300EC)(slot)) {
                     if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) != 0) {
@@ -558,7 +558,7 @@ extern "C" void fn_80313D7C(char* actor) {
         switch (*(s32*)(actor + 0x238)) {
         case 0:
             fn_8022FEB8(&worldBounds, *(s32*)(actor + 4), *(void**)(actor + 0x198), 0, 0);
-            playerSlot = fn_8022FD8C(*(void**)(actor + 0x198));
+            playerSlot = Talk_GetRequestingPlayer(*(void**)(actor + 0x198));
             if (playerSlot >= 0 && fn_802300EC()) {
                 void* room = *(void**)(actor + 0x198);
                 s32 player = *(s32*)(actor + 4);
@@ -661,7 +661,7 @@ extern "C" void fn_803142E4(TwtgStateData* actor) {
         switch (actor->dialogueStep) {
         case 0:
             fn_8022FEB8(&bounds, actor->room, actor->talkHandle, 0, 0);
-            speaker = fn_8022FD8C(actor->talkHandle);
+            speaker = Talk_GetRequestingPlayer(actor->talkHandle);
             if (speaker >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
@@ -729,7 +729,7 @@ extern "C" void fn_80315080(TwtgStateData* actor) {
         switch (actor->dialogueStep) {
         case 0:
             fn_8022FEB8(&bounds, actor->room, actor->talkHandle, 0, 0);
-            speaker = fn_8022FD8C(actor->talkHandle);
+            speaker = Talk_GetRequestingPlayer(actor->talkHandle);
             if (speaker >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
@@ -827,7 +827,7 @@ extern "C" void fn_80315460(TwtgStateData* actor) {
         switch (actor->dialogueStep) {
         case 0:
             fn_8022FEB8(&bounds, actor->room, actor->talkHandle, 0, 0);
-            speaker = fn_8022FD8C(actor->talkHandle);
+            speaker = Talk_GetRequestingPlayer(actor->talkHandle);
             if (speaker >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
@@ -933,7 +933,7 @@ extern "C" void fn_803146DC(TwtgStateData* actor) {
         switch (actor->dialogueStep) {
         case 0: {
             fn_8022FEB8(&worldBounds, actor->room, actor->talkHandle, 0, 0);
-            playerSlot = fn_8022FD8C(actor->talkHandle);
+            playerSlot = Talk_GetRequestingPlayer(actor->talkHandle);
             if (playerSlot >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
@@ -1056,7 +1056,7 @@ extern "C" void fn_80314B1C(TwtgStateData* actor) {
         switch (actor->dialogueStep) {
         case 0:
             fn_8022FEB8(&worldBounds, actor->room, actor->talkHandle, 0, 0);
-            slot = fn_8022FD8C(actor->talkHandle);
+            slot = Talk_GetRequestingPlayer(actor->talkHandle);
             if (slot >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;

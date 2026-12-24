@@ -115,7 +115,7 @@ extern const s32 lbl_8049C848[];
 extern const f32 lbl_8053C128, lbl_8053C12C, lbl_8053C130;
 extern "C" void fn_80239914(void*, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_802308E0(s32);
@@ -183,7 +183,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
     switch(p->state){
     case 0:
         fn_8022FEB8(box,p->field_04,p->field_198,1,0);
-        p->player=fn_8022FD8C(p->field_198);
+        p->player=Talk_GetRequestingPlayer(p->field_198);
         if(p->player>=0 && fn_802300EC(p->player)){
             s32 handle=p->field_198;
             s32 room=p->field_04;
@@ -322,7 +322,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         if(p->timer>50 && status==1){
             p->player=fn_8022EA0C(p->player);
             fn_8022FE80(p->player,fn_8023DE58(p->player),p->field_198,0,0);
-            if(fn_8022FD8C(p->field_198)>=0){
+            if(Talk_GetRequestingPlayer(p->field_198)>=0){
                 fn_801003F4((s32*)p);
                 fn_803894BC(p->player,1);
                 s32 handle=p->field_198;
@@ -368,7 +368,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         break;
     case 8:
         fn_8022FEB8(box,p->field_04,p->field_198,1,0);
-        p->player=fn_8022FD8C(p->field_198);
+        p->player=Talk_GetRequestingPlayer(p->field_198);
         if(p->player>=0){
             s32 handle=p->field_198;
             s32 room=p->field_04;

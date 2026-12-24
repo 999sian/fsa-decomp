@@ -57,7 +57,7 @@ extern "C" void fn_801F71A4(void* box, f32 a, f32 b, f32 c);
 extern "C" s32 fn_80388CAC(s32 handle, void* room);
 extern "C" s32 fn_80138A30(void* game);
 extern "C" void fn_80384C58(s32 handle, void* room);
-extern "C" s32 fn_8022FD8C(void* room);
+extern "C" s32 Talk_GetRequestingPlayer(void* room);
 extern "C" void fn_8022FEB8(void* box, s32 room, void* handle, s32 a, s32 b);
 extern "C" u8 fn_8038BD08(s32 handle, s32 id, s32 room, void* v, s32 n);
 extern "C" f32 lbl_80543590;
@@ -139,7 +139,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
         box.set(*(JGeometry::TBox2<f32>*)(this_ + 0x60));
         box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
         fn_8022FEB8(&box, *(s32*)(this_ + 4), *(void**)(this_ + 0x198), 0, 0);
-        *(s32*)(this_ + 0x244) = fn_8022FD8C(*(void**)(this_ + 0x198));
+        *(s32*)(this_ + 0x244) = Talk_GetRequestingPlayer(*(void**)(this_ + 0x198));
         if (*(s32*)(this_ + 0x244) >= 0) {
             s32 room = *(s32*)(this_ + 4);
             JGeometry::TVec3<f32> copy(v);

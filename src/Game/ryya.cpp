@@ -12,7 +12,7 @@ extern "C" void fn_80239914(void*,s32,s32);
 extern "C" s32 fn_80138A30(void*);
 extern "C" int fn_8023DE58(int);
 extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_801EE8F4(void*,void*,f32*,s32);
@@ -154,7 +154,7 @@ if(*(s32*)(p+0x250)!=2&&*(s32*)(p+0x250)!=0&&*(s32*)(p+0x250)!=4){*(s32*)(p+0x25
 
 if(*(s32*)(p+0x250)!=0) break;
 fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
-*(s32*)(p+0x268)=fn_8022FD8C(*(s32*)(p+0x198));
+*(s32*)(p+0x268)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
 if(*(s32*)(p+0x268)>=0 && fn_802300EC(*(s32*)(p+0x268))){
 s32 message=0x422;if(*(s32*)(p+0x260)==0)message=0x41a;
 s32 roomHandle=*(s32*)(p+0x198);s32 room=*(s32*)(p+4);
@@ -216,7 +216,7 @@ case 5: {
 fn_8030C210(((void**)lbl_8053AB10)[9],selfPos);
 *(s32*)(p+0x244)+=1;if(*(s32*)(p+0x244)<=50)break;
 *(s32*)(p+0x244)=51;fn_8022FE80(fn_8022EA0C(0),fn_8023DE58(0),*(s32*)(p+0x198),0,0);
-s32 result=fn_8022FD8C(*(s32*)(p+0x198));if(result<0)break;
+s32 result=Talk_GetRequestingPlayer(*(s32*)(p+0x198));if(result<0)break;
 s32 roomHandle=*(s32*)(p+0x198);s32 room=*(s32*)(p+0x4);argPos5=messagePos;
 fn_8038AD24(fn_8022EA0C(0),0x41d,roomHandle,room,argPos5,0x102);*(s32*)(p+0x230)=6;break;}
 case 6:{
@@ -261,7 +261,7 @@ if(*(s32*)(p+0x270)==0)fn_801F8544(GetActorPool(),0x52555059,*(s32*)(p+0x4),p+0x
 case 10:
 if(*(s32*)(p+0x250)==3||*(s32*)(p+0x250)==1)break;
 fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),0,0);
-*(s32*)(p+0x268)=fn_8022FD8C(*(s32*)(p+0x198));
+*(s32*)(p+0x268)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
 if(*(s32*)(p+0x268)>=0&&fn_802300EC(*(s32*)(p+0x268))){
 s32 message=0x421;if(*(s32*)(p+0x25c)>=10)message=0x41f;s32 roomHandle=*(s32*)(p+0x198);s32 room=*(s32*)(p+4);
 if(fn_8038AD24(*(s32*)(p+0x268),message,roomHandle,room,(argPos10=messagePos,argPos10),0x100)){

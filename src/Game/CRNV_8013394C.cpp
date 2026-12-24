@@ -131,7 +131,7 @@ extern "C" void fn_80133C6C(u8* this_) {
 
 extern "C" void v03__5ActorFv(void*);
 extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" bool fn_802300EC(s32);
 extern "C" bool fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
@@ -161,7 +161,7 @@ JGeometry::TVec3f pos;
 box2.set(*(JGeometry::TBox2f*)(p+0x60));
 box2.i.x += *(f32*)(p+0xc); box2.i.y += *(f32*)(p+0x10); box2.f.x += *(f32*)(p+0xc); box2.f.y += *(f32*)(p+0x10);
 fn_8022FEB8(&box2,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
-r=fn_8022FD8C(*(s32*)(p+0x198));
+r=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
 if(r<0 || r>=4) return -1;
 if(!fn_802300EC(r)) return -1;
 { s32 handle=*(s32*)(p+0x198); s32 area=*(s32*)(p+4); if(fn_8038AD24(r,msg,handle,area,(pos = *(JGeometry::TVec3f*)(p+0xc),pos),0x28)) return r; }

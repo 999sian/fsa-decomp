@@ -122,7 +122,7 @@ extern "C" void v03__5ActorFv(void* this_);
 extern "C" void fn_801D1C18(void*);
 extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void fn_8022FEB8(void*, s32, void*, s32, s32);
-extern "C" s32 fn_8022FD8C(void*);
+extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
@@ -177,7 +177,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
         fn_80239914(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle);
         fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 0, 0);
         s32 controllerPlayer;
-        s32 nearbyPlayer = fn_8022FD8C(shopItem->mRoomHandle);
+        s32 nearbyPlayer = Talk_GetRequestingPlayer(shopItem->mRoomHandle);
         if (nearbyPlayer >= 0 && fn_802300EC()) {
             controllerPlayer = nearbyPlayer;
             if (IsPlayerLinked(nearbyPlayer)) {

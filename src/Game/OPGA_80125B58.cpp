@@ -186,7 +186,7 @@ extern "C" void fn_80125CDC(u8* this_) {
 extern const f32 lbl_8053CA74;
 extern const f32 lbl_8053CA8C;
 extern "C" void v03__5ActorFv(void* this_);
-extern "C" s32 fn_8022FD8C(s32 handle);
+extern "C" s32 Talk_GetRequestingPlayer(s32 handle);
 extern "C" u8 fn_802300EC(void);
 extern "C" void fn_8022FEB8(f32* box, s32 room, s32 handle, s32 a, s32 b);
 extern "C" void fn_8022FF8C(s32 a, f32* box, s32 room, s32 handle, s32 b, s32 c);
@@ -206,7 +206,7 @@ inline s32 opgaSpawn(u8* this_, u16 kind) {
     b8[2] += ((OPGA_Vec*)(this_ + 0xc))->x;
     b8[3] += ((OPGA_Vec*)(this_ + 0xc))->y;
     fn_8022FEB8(b8, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-    s32 player = fn_8022FD8C(*(s32*)(this_ + 0x198));
+    s32 player = Talk_GetRequestingPlayer(*(s32*)(this_ + 0x198));
     if (player < 0) return -1;
     if (!fn_802300EC()) return -1;
     JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));

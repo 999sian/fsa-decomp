@@ -339,7 +339,7 @@ extern "C" void fn_8021923C(u8* self) {
     void Actor_PlaySound(void* self, u32 id, s32 c);
     void fn_801F31C4(u8* a, f32* out);
     void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
-    s32 fn_8022FD8C(s32 h);
+    s32 Talk_GetRequestingPlayer(s32 h);
     void fn_8022FEB8(f32* box, s32 room, s32 h, s32 a, s32 b);
     u8 fn_8038BD08(s32 a, s32 id, s32 room, f32* v, s32 c);
     u8 fn_8038C678(s32 a, s32 id, s32 h, s32 room, f32* v, s32 c);
@@ -412,7 +412,7 @@ extern "C" void fn_8021923C(u8* self) {
     case 0:
         *(s32*)(self + 0x2b8) = 0;
         fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-        if (fn_8022FD8C(*(s32*)(self + 0x198)) == *(s32*)(self + 0x2b8)) {
+        if (Talk_GetRequestingPlayer(*(s32*)(self + 0x198)) == *(s32*)(self + 0x2b8)) {
             v0[0] = lbl_8053FC5C;
             v0[1] = lbl_8053FC88;
             v0[2] = lbl_8053FC5C;
@@ -514,7 +514,7 @@ extern "C" void fn_8021923C(u8* self) {
     case 6:
         if (((u8*)GetActorPool())[0x3041] == 0) {
             fn_8022FEB8(box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            *(s32*)(self + 0x2b8) = fn_8022FD8C(*(s32*)(self + 0x198));
+            *(s32*)(self + 0x2b8) = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
             if (*(s32*)(self + 0x2b8) >= 0) {
                 v6[0] = lbl_8053FC5C;
                 v6[1] = lbl_8053FC88;
@@ -538,7 +538,7 @@ extern "C" void fn_8021923C(u8* self) {
         s32 obj;
         s32 player;
         fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-        if (fn_8022FD8C(*(s32*)(self + 0x198)) != *(s32*)(self + 0x2b8)) break;
+        if (Talk_GetRequestingPlayer(*(s32*)(self + 0x198)) != *(s32*)(self + 0x2b8)) break;
         v8[0] = lbl_8053FC5C;
         v8[1] = lbl_8053FC88;
         v8[2] = lbl_8053FC5C;

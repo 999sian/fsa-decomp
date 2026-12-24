@@ -55,7 +55,7 @@ extern "C" void fn_8030FDD8(char* p) {
 #pragma opt_propagation reset
 extern "C" void fn_80239914(void*, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
 extern "C" s32 fn_8022EA0C(s32);
@@ -142,7 +142,7 @@ extern "C" void fn_8030FEB8(u8* self) {
     case 0: {
         s32 id;
         fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        slot = fn_8022FD8C(*(s32*)(self + 0x198));
+        slot = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         if (slot < 0) break;
         if (!fn_802300EC(slot)) break;
         if (((Tu8030FEB8Counts*)self)->cnt[fn_8022F340(slot)] < *(u32*)(self + 0x268)) {
@@ -270,7 +270,7 @@ extern "C" void fn_8030FEB8(u8* self) {
             break;
         }
         fn_8022FF8C(player, &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        if (player != fn_8022FD8C(*(s32*)(self + 0x198))) break;
+        if (player != Talk_GetRequestingPlayer(*(s32*)(self + 0x198))) break;
         if (!fn_802300EC(player)) break;
         id = 0x700;
         if (self[0x288] != 0) {

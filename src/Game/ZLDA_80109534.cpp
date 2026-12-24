@@ -319,7 +319,7 @@ extern "C" void fn_80109D78(u8* this_) {
 extern "C" void v03__5ActorFv(void* self);
 extern "C" s32 fn_801F26CC(void*,const void*);
 extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u32 fn_8022C5EC(s32,u32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
 extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
@@ -386,7 +386,7 @@ extern "C" void fn_80109FA4(u8* p) {
  if((*(s32*)(p+0x328))>=5 && (*(s32*)(p+0x328))<=7){
    rect5.set(*(JGeometry::TBox2<f32>*)(p+0x60));rect5.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
    fn_8022FEB8(&rect5,(*(s32*)(p+4)),(*(s32*)(p+0x198)),0,0);
-   player=fn_8022FD8C((*(s32*)(p+0x198)));
+   player=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
    if(player<0) player=-1;
    else if(!(lbl_8053AAF8[0x82]&(u8)(1<<player))) player=-1;
    else if(!fn_8022C5EC(player,0x120)) player=-1;
@@ -405,7 +405,7 @@ extern "C" void fn_80109FA4(u8* p) {
    if(lbl_8053AA81){
       if((*(s32*)(p+0x328))==1){
         fn_8022FE80(0,(*(s32*)(p+4)),(*(s32*)(p+0x198)),0,0);
-        if(fn_8022FD8C((*(s32*)(p+0x198)))>=0){
+        if(Talk_GetRequestingPlayer((*(s32*)(p+0x198)))>=0){
           s32 handlepos4=*(s32*)(p+0x198); s32 roompos4=*(s32*)(p+4);pos4=(*(JGeometry::TVec3<f32>*)(p+0xc));
           if(fn_8038AD24(0,0x170,handlepos4,roompos4,&pos4,0x28)){lbl_8053AA81=0;fn_801096C8(p,4);}
         }
@@ -421,7 +421,7 @@ extern "C" void fn_80109FA4(u8* p) {
      switch((*(s32*)(p+0x320))){
      case 0:
        fn_8022FEB8(&rect,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-       player=fn_8022FD8C((*(s32*)(p+0x198)));
+       player=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
        if(player>=0 && !IsPlayerLinked(player)){
          s32 handleinteract=*(s32*)(p+0x198); s32 roominteract=*(s32*)(p+4);interact=(*(JGeometry::TVec3<f32>*)(p+0xc));
          if(fn_8038AD24(player,0x230,handleinteract,roominteract,&interact,0x28)){(*(s32*)(p+0x300))=player;fn_801096C8(p,2);}
@@ -519,7 +519,7 @@ extern "C" void fn_80109FA4(u8* p) {
  }break;
  case 16:{
    fn_8022FEB8(&rect,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-   (*(s32*)(p+0x31c))=fn_8022FD8C((*(s32*)(p+0x198)));
+   (*(s32*)(p+0x31c))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
    if((*(s32*)(p+0x31c))>=0 && (lbl_8053AAF8[0x82]&(u8)(1<<(*(s32*)(p+0x31c))))){
      s32 handleinteract16=*(s32*)(p+0x198); s32 roominteract16=*(s32*)(p+4);interact16=(*(JGeometry::TVec3<f32>*)(p+0xc));
      if(fn_8038AD24((*(s32*)(p+0x31c)),0x16e,handleinteract16,roominteract16,&interact16,0x28))fn_801096C8(p,17);

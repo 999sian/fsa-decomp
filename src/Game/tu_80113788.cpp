@@ -409,7 +409,7 @@ extern "C" void fn_8037AD00(void*,s32);
 extern "C" void detach__5ActorFv(void*);
 extern "C" void fn_802D6A9C(void);
 extern "C" void fn_802D8050(void*,s32,s32,s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" void fn_801D22DC(char*,s32,s32,s32);
 extern "C" void fn_801D1F14(char*,...);
 extern f32 lbl_8053C678;
@@ -555,7 +555,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         break;
     case 13:
         fn_8022FE80(0,*(u32*)(self+4),*(void**)(self+0x198),1,0);
-        fn_8022FD8C(*(s32*)(self+0x198));
+        Talk_GetRequestingPlayer(*(s32*)(self+0x198));
         fixedPos.set(0.0f,-16.0f,0.0f);
         fn_8038BD08(0,0x14b,*(s32*)(self+4),fixedPos,0x4022);
         fn_80118454(fn_8011921C());

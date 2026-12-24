@@ -40,7 +40,7 @@ extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void fn_80239914(void*, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(void);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 fn_80388CAC(s32, s32);
@@ -146,7 +146,7 @@ extern "C" void fn_80317F18(Actor* this_)
 
         if (*(s32*)(self + 0x230) != 1) {
             fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            idx = fn_8022FD8C(*(s32*)(self + 0x198));
+            idx = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
             if (idx >= 0 && fn_802300EC()) {
                 ok = activate80317F18(self, idx);
                 if (ok) {
@@ -224,7 +224,7 @@ extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
 
         if (*(s32*)(self + 0x230) != 1) {
             fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            r = fn_8022FD8C(*(s32*)(self + 0x198));
+            r = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
             if (r >= 0 && fn_802300EC()) {
                 if (activate80317F18(self, r)) {
                     if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0) {
@@ -273,7 +273,7 @@ extern "C" void fn_803185A8(Actor* this_)
 
     if (*(s32*)(self + 0x230) != 1) {
         fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        r = fn_8022FD8C(*(s32*)(self + 0x198));
+        r = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         if (r >= 0 && fn_802300EC()) {
             activate80317F18(self, r);
         }
@@ -353,7 +353,7 @@ extern "C" void fn_803187F4(Actor* this_)
         if (npc->mFacing != SNPC_FACE_UP)
         {
             fn_8022FEB8(&box, npc->mRoom, npc->field_198, 1, 0);
-            player = fn_8022FD8C(npc->field_198); // who is trying to talk to this actor
+            player = Talk_GetRequestingPlayer(npc->field_198); // who is trying to talk to this actor
             if (player >= 0 && fn_802300EC()) {
                 if (fn_802D7F40(fn_802D6A9C(), 1) == 1) npc->mMessageId = 0x578;
                 else npc->mMessageId = 0x577;
@@ -393,7 +393,7 @@ extern "C" void fn_803187F4(Actor* this_)
 
 extern "C" void fn_80239914(void*, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 fn_8038C678(s32, s32, s32, s32, void*, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
@@ -413,7 +413,7 @@ extern "C" void fn_80318B84(Actor* this_)
     rect.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
     if (*(s32*)(p + 0x230) != 1) {
         fn_8022FEB8(&rect, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        id = fn_8022FD8C(*(s32*)(p + 0x198));
+        id = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (id >= 0 && fn_802300EC()) {
             s32 kind = *(s32*)(p + 0x244);
             s32 handle = *(s32*)(p + 0x198);
@@ -464,7 +464,7 @@ extern "C" void fn_80318D74(char* p) {
             return;
         }
         fn_8022FEB8(&box, npc->mRoom, npc->field_198, 1, 0);
-        player = fn_8022FD8C(npc->field_198);  // who is trying to talk to this actor
+        player = Talk_GetRequestingPlayer(npc->field_198);  // who is trying to talk to this actor
         if (player >= 0 && fn_802300EC()) {
             s32 messageId = npc->mMessageId;
             s32 handle = npc->field_198;
@@ -549,7 +549,7 @@ extern "C" void fn_803190E0(Actor* self)
 
     if (*(s32*)(p + 0x230) != 1) {
         fn_8022FEB8(&rect, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        r = fn_8022FD8C(*(s32*)(p + 0x198));
+        r = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (r >= 0 && fn_802300EC()) {
             s32 kind = *(s32*)(p + 0x244);
             s32 handle = *(s32*)(p + 0x198);
@@ -640,7 +640,7 @@ extern "C" void fn_803193B4(Actor* this_)
             goto mode1;
         }
         fn_8022FEB8(&rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198), 1, 0);
-        r = fn_8022FD8C(*(s32*)(self + 0x198));
+        r = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         if (r < 0) {
             goto tail;
         }
@@ -726,7 +726,7 @@ extern "C" void fn_80319658(Actor* this_)
         rect.y1 += *(f32*)(self + 0x10);
         if (*(s32*)(self + 0x230) != 1) {
             fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-            s32 slot = fn_8022FD8C(*(s32*)(self + 0x198));
+            s32 slot = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
             if (slot >= 0 && fn_802300EC() && fn_802373EC(slot) == 6) {
                 u8 ok = activate803193B4(self, slot);
                 if (ok) {

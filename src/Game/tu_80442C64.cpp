@@ -18,7 +18,7 @@ extern "C" u32 fn_80309D24(void* p, s32 i, u32 mask);
 extern "C" u32 fn_80309D6C(void* p, s32 i, u32 mask);
 extern "C" void fn_8023061C(s32 p, s32 a);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_8022FD8C(s32 a);
+extern "C" s32 Talk_GetRequestingPlayer(s32 a);
 extern "C" u8 fn_80388CAC(s32 a, s32 b);
 extern "C" u8 fn_8038C678(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" void* fn_80442C64(void* this_, s16 freeFlag) {
@@ -91,7 +91,7 @@ extern "C" void fn_80442CC4(void* actor) { // Select a message ID with the contr
         break;
     case DEBUG_MESSAGE_OPEN: {
         fn_8022FE80(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM), *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE), 0, 0);
-        s32 ownerIndex = fn_8022FD8C(*(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE));
+        s32 ownerIndex = Talk_GetRequestingPlayer(*(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE));
         if (ownerIndex == playerIndex) {
             s32 handle = *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE);
             s32 actorRoom = *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM);

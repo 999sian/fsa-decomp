@@ -49,7 +49,7 @@ extern char* lbl_8053AB10;
 extern char* gSoundMgr;
 extern "C" void fn_80239914(void*,int,int);
 extern "C" void fn_8022FEB8(void*,int,int,int,int);
-extern "C" int fn_8022FD8C(int);
+extern "C" int Talk_GetRequestingPlayer(int);
 extern "C" u8 fn_802300EC(int);
 extern "C" u8 fn_8038AD24(int,int,int,int,const JGeometry::TVec3<f32>&,int);
 extern "C" void fn_802308E0(int);
@@ -122,7 +122,7 @@ extern "C" void fn_80102398(char* p) {
     switch (*(s32*)(p + 0x230)) {
     case 0:
         fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        *(s32*)(p + 0x23c) = fn_8022FD8C(*(s32*)(p + 0x198));
+        *(s32*)(p + 0x23c) = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (*(s32*)(p + 0x23c) >= 0 && fn_802300EC(*(s32*)(p + 0x23c))) {
             s32 message = ((u8*)p)[0x236] == 1 ? 0x32E : 0x32E;
             s32 handle0 = *(s32*)(p+0x198);
@@ -239,7 +239,7 @@ extern "C" void fn_80102398(char* p) {
         if (((u8*)p)[0x250] == 0) ((u8*)p)[0x250] = fn_8023077C();
         if (*(s32*)(p + 0x244) > 50 && ((u8*)p)[0x250] == 1) {
             fn_8022FE80(0,fn_8023DE58(0),*(s32*)(p + 0x198),0,0);
-            if (fn_8022FD8C(*(s32*)(p + 0x198)) == 0) {
+            if (Talk_GetRequestingPlayer(*(s32*)(p + 0x198)) == 0) {
                 s32 handle1 = *(s32*)(p+0x198);
                 s32 room1 = *(s32*)(p+4);
                 fn_8038AD24(0,0x331,handle1,room1,(temp1 = pos, temp1),2);
@@ -276,7 +276,7 @@ extern "C" void fn_80102398(char* p) {
         break;
     case 7:
         fn_8022FEB8(box, *(s32*)(p+4), *(s32*)(p+0x198), 1, 0);
-        *(s32*)(p+0x23C)=fn_8022FD8C(*(s32*)(p+0x198));
+        *(s32*)(p+0x23C)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
         if (*(s32*)(p+0x23C)>=0) {
             s32 handle2=*(s32*)(p+0x198);
             s32 room2=*(s32*)(p+4);

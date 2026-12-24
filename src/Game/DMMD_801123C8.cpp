@@ -348,7 +348,7 @@ extern "C" void fn_80112FC8(u8* actor) {
     extern void fn_80239914(void*, s32, s32);
     extern void fn_8030C210(void*, void*);
     extern void fn_8022FEB8(void*, s32, s32, s32, s32);
-    extern s32 fn_8022FD8C(s32);
+    extern s32 Talk_GetRequestingPlayer(s32);
     extern u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3f, s32);
     extern void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
     extern u8 fn_80388CAC(s32, s32);
@@ -387,7 +387,7 @@ extern "C" void fn_80112FC8(u8* actor) {
     switch (*(s32*)(actor + 0x238)) {
     case 0: {
         fn_8022FEB8(worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198), 1, 0);
-        s32 playerIndex = fn_8022FD8C(*(s32*)(actor + 0x198));
+        s32 playerIndex = Talk_GetRequestingPlayer(*(s32*)(actor + 0x198));
         if (playerIndex >= 0 && playerIndex < 4 && (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << playerIndex))) {
             JGeometry::TVec3f effectPosition = *(JGeometry::TVec3f*)(actor + 0xc);
             effectPosition.y += lbl_8053C658;

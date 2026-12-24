@@ -30,7 +30,7 @@ extern "C" void fn_8037B374(void*, JGeometry::TVec3<f32>*, s32);
 
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
 extern "C" void fn_8022FEB8(f32* box, s32 a, s32 b, s32 c, s32 d);
-extern "C" s32 fn_8022FD8C(s32 b);
+extern "C" s32 Talk_GetRequestingPlayer(s32 b);
 extern "C" void fn_8022FF8C(s32 a, f32* box, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 fn_80388CAC(s32 a, s32 b);
@@ -242,7 +242,7 @@ extern "C" void fn_80370020(char* self) {
             box.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
             box.i.x += *(f32*)(self + 0x324); box.i.y += *(f32*)(self + 0x328); box.f.x += *(f32*)(self + 0x324); box.f.y += *(f32*)(self + 0x328);
             fn_8022FEB8((f32*)&box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            idx = fn_8022FD8C(*(s32*)(self + 0x198));
+            idx = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
             if (idx >= 0 && fn_802300EC()) {
                 if (PSVECDistance((Vec*)(self + idx * 0xc + 0x264), (Vec*)(self + 0x324)) <= lbl_80542DDC) {
                     s32 room = *(s32*)(self + 4);
@@ -872,7 +872,7 @@ extern "C" void fn_80371A2C(void* self_) {
                 box.set(*(JGeometry::TBox2<f32>*)(self+0x60));
                 box.i.x+=pick->x; box.i.y+=pick->y; box.f.x+=pick->x; box.f.y+=pick->y;
                 fn_8022FEB8((f32*)&box,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-                idx=fn_8022FD8C(*(s32*)(self+0x198));
+                idx=Talk_GetRequestingPlayer(*(s32*)(self+0x198));
                 if(idx>=0 && fn_802300EC()) {
                     s32 room=*(s32*)(self+4);
                     pos=*pick;

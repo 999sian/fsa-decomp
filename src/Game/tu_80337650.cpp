@@ -7,7 +7,7 @@ extern "C" u8 fn_801F6758(void* pos, u32 room, f32 r);
 extern "C" void fn_80239914(f32* box, u32 room, s32 id);
 extern "C" u8 fn_8023A30C(void);
 extern "C" void fn_8022FEB8(f32* box, u32 room, s32 id, s32 a, s32 b);
-extern "C" s32 fn_8022FD8C(s32 id);
+extern "C" s32 Talk_GetRequestingPlayer(s32 id);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" u8 fn_8038C678(s32 i, s32 a, s32 id, u32 room, JGeometry::TVec3<f32>* pos, s32 b);
@@ -404,7 +404,7 @@ extern "C" void fn_80337DEC(u8* this_) {
             *(s32*)(this_ + 0x230) = 3;
         } else {
             fn_8022FEB8((f32*)&box, *(u32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-            *(s32*)(this_ + 0x24c) = fn_8022FD8C(*(s32*)(this_ + 0x198));
+            *(s32*)(this_ + 0x24c) = Talk_GetRequestingPlayer(*(s32*)(this_ + 0x198));
             if (*(s32*)(this_ + 0x24c) >= 0 && 0.0f == GetPlayerPosition(*(s32*)(this_ + 0x24c))[2] &&
                 fn_802300EC(*(s32*)(this_ + 0x24c))) {
                 s32 id = *(s32*)(this_ + 0x198);
@@ -418,7 +418,7 @@ extern "C" void fn_80337DEC(u8* this_) {
         break;
     case 1:
         fn_8022FEB8((f32*)&box, *(u32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        *(s32*)(this_ + 0x24c) = fn_8022FD8C(*(s32*)(this_ + 0x198));
+        *(s32*)(this_ + 0x24c) = Talk_GetRequestingPlayer(*(s32*)(this_ + 0x198));
         if (*(s32*)(this_ + 0x24c) >= 0) {
             if (0.0f != GetPlayerPosition(*(s32*)(this_ + 0x24c))[2]) {
                 break;

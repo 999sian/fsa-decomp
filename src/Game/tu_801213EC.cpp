@@ -168,7 +168,7 @@ void __dl__FPv(void*);
 void* __ct__5ActorFv(void*);
 void fn_801D267C(void*);
 void fn_8022FEB8(void*, s32, void*, s32, s32);
-s32 fn_8022FD8C(void*);
+s32 Talk_GetRequestingPlayer(void*);
 u8 fn_802300EC(void);
 u8 fn_8038AD24(s32, u16, void*, s32, GameLowVec, s32);
 
@@ -782,7 +782,7 @@ extern "C" s32 fn_80122898(u8* self, s32 msg) {
     GameLowVec position(*(GameLowVec*)(self + 0xC));
     position.y -= lbl_8053C9C0;
     fn_8022FEB8(&box, *(s32*)(self + 4), *(void**)(self + 0x198), 1, 0);
-    s32 slot = fn_8022FD8C(*(void**)(self + 0x198));
+    s32 slot = Talk_GetRequestingPlayer(*(void**)(self + 0x198));
     if (slot < 0 || slot >= 4) {
         *(s32*)(self + 0x34C) = -1;
         return -1;

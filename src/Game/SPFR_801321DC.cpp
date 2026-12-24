@@ -14,7 +14,7 @@ extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, struct SPFR_D
 extern "C" void fn_8022FE80(s32 a, s32 b, void* c, s32 d, s32 e);
 extern "C" void fn_8022FEB8(void* box, s32 room, void* handle, s32 a, s32 b);
 extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, void* handle, s32 b, s32 c);
-extern "C" s32 fn_8022FD8C(void* handle);
+extern "C" s32 Talk_GetRequestingPlayer(void* handle);
 extern "C" bool fn_802300EC(void);
 extern "C" bool fn_8038AD24(s32 a, s32 b, void* c, s32 d, void* e, s32 f);
 extern "C" bool fn_80388CAC(s32 a, void* b);
@@ -56,7 +56,7 @@ static inline s32 spfrTrySpawn(char* p) {
     box2.f.x += *(f32*)(p + 0xc);
     box2.f.y += *(f32*)(p + 0x10);
     fn_8022FEB8(&box2, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-    s32 id = fn_8022FD8C(*(void**)(p + 0x198));
+    s32 id = Talk_GetRequestingPlayer(*(void**)(p + 0x198));
     if (id < 0) return -1;
     if (!fn_802300EC()) return -1;
     pos = *(JGeometry::TVec3f*)(p + 0xc);
@@ -80,7 +80,7 @@ static inline s32 spfrTrySpawn(char* p, JGeometry::TBox2f& box2, JGeometry::TVec
     box2.f.x += *(f32*)(p + 0xc);
     box2.f.y += *(f32*)(p + 0x10);
     fn_8022FEB8(&box2, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-    s32 id = fn_8022FD8C(*(void**)(p + 0x198));
+    s32 id = Talk_GetRequestingPlayer(*(void**)(p + 0x198));
     if (id < 0) return -1;
     if (!fn_802300EC()) return -1;
     pos = *(JGeometry::TVec3f*)(p + 0xc);
@@ -361,7 +361,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
     }
     case 6: {
         fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        fn_8022FD8C(*(void**)(p + 0x198));
+        Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         sfx = 0x2b5;
         if (*(s32*)(p + 0x238) == 1) {
             sfx = 0x2b6;
@@ -382,7 +382,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         break;
     case 9: {
         fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        fn_8022FD8C(*(void**)(p + 0x198));
+        Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         vv9.x = lbl_8053CCF0;
         vv9.y = lbl_8053CD24;
         vv9.z = lbl_8053CCF0;
@@ -440,7 +440,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
     }
     case 15: {
         fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        fn_8022FD8C(*(void**)(p + 0x198));
+        Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         vv15.x = lbl_8053CCF0;
         vv15.y = lbl_8053CD24;
         vv15.z = lbl_8053CCF0;
@@ -468,7 +468,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         fn_801D1F14(p + 0x250, lbl_8053CCF0);
     case 20: {
         fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        fn_8022FD8C(*(void**)(p + 0x198));
+        Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         vv20.x = lbl_8053CCF0;
         vv20.y = lbl_8053CD24;
         vv20.z = lbl_8053CCF0;

@@ -52,7 +52,7 @@ extern "C" void fn_801ED828(void* p);
 extern "C" void fn_80215ECC(void* p);
 extern "C" void fn_801ECB08(char* p, s32 state);
 extern "C" void fn_8022FEB8(f32* rect, u32 a, u32 b, u32 c, u32 d);
-extern "C" void* fn_8022FD8C(void* h);
+extern "C" void* Talk_GetRequestingPlayer(void* h);
 extern "C" u8 fn_8038AD24(s32 obj, s32 snd, u32 a, u32 b, f32* vals, s32 c);
 extern "C" s32 fn_8037EFB4(s32 obj);
 extern "C" u8 fn_8038470C(s32 obj, s32 msg);
@@ -188,7 +188,7 @@ extern "C" void fn_801EBE7C(char* p) {
     switch (*(u32*)(p + 0x248)) {
     case 0: {
         fn_8022FEB8((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        *(s32*)(p + 0x2b0) = (s32)fn_8022FD8C(*(void**)(p + 0x198));
+        *(s32*)(p + 0x2b0) = (s32)Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         if (*(s32*)(p + 0x2b0) < 0) {
             break;
         }
@@ -313,7 +313,7 @@ extern "C" void fn_801EBE7C(char* p) {
     case 14:
         hrmnCameraLock(p);
         fn_8022FE80(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
-        if (*(s32*)(p + 0x2b0) == (s32)fn_8022FD8C(*(void**)(p + 0x198))) {
+        if (*(s32*)(p + 0x2b0) == (s32)Talk_GetRequestingPlayer(*(void**)(p + 0x198))) {
             if (HrmnTable_GetRankedCount(p + 0x2b8) == 0) {
                 f32 vals[3];
                 vals[0] = lbl_8053F6C0;

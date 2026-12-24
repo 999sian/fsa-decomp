@@ -563,7 +563,7 @@ extern "C" void* fn_8012FF9C(void);
 extern "C" u8 fn_80130030(void*, s32);
 extern "C" void* fn_8022EA0C(void);
 extern "C" void fn_8022FE80(void*, s32, s32, s32, s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, Vec*, s32);
 extern "C" int fn_80125668(void* this_, s32 param_2) {
     struct VObj {
@@ -609,7 +609,7 @@ extern "C" int fn_80125668(void* this_, s32 param_2) {
         default:
             fn_8012285C(this_);
             fn_8022FE80(fn_8022EA0C(), *(s32*)((char*)this_ + 0x4), *(s32*)((char*)this_ + 0x198), 0, 0);
-            s32 r = fn_8022FD8C(*(s32*)((char*)this_ + 0x198));
+            s32 r = Talk_GetRequestingPlayer(*(s32*)((char*)this_ + 0x198));
             if (r >= 0) {
                 s32 handle = *(s32*)((char*)this_ + 0x198);
                 s32 room = *(s32*)((char*)this_ + 0x4);

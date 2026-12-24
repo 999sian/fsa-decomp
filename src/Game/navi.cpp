@@ -444,7 +444,7 @@ static inline void navi_invsqrt_inplace(f32& x) {
 extern "C" u16* fn_8021F064(void);
 extern "C" u8 fn_8021F094(void);
 extern "C" void fn_8022FE80(s32 a, void* b, void* c, s32 d, s32 e);
-extern "C" s32 fn_8022FD8C(void* a);
+extern "C" s32 Talk_GetRequestingPlayer(void* a);
 extern "C" u8 fn_8038C678(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" u8 fn_80384C58(s32 a, void* b);
@@ -514,7 +514,7 @@ extern "C" void Navi_UpdateState(char* p) {
             }
         }
         fn_8022FE80(navi->mPlayer, (void*)navi->mRoomId, *(void**)(p + 0x198), 0, 0);
-        if (navi->mPlayer != fn_8022FD8C(*(void**)(p + 0x198))) {
+        if (navi->mPlayer != Talk_GetRequestingPlayer(*(void**)(p + 0x198))) {
             break;
         }
         talkOffset[0] = lbl_8053FD58;

@@ -62,7 +62,7 @@ extern "C" s32 fn_80138A30(void* game);
 extern "C" s32 fn_8022EA0C(s32 a);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 h, s32 b, s32 c);
-extern "C" s32 fn_8022FD8C(s32 h);
+extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3<f32> pos, s32 c);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" u8 fn_8038470C(s32 a, s32 id);
@@ -189,7 +189,7 @@ extern "C" void fn_80317378(char* p) {
     case 5:
         fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
         {
-            s32 r = fn_8022FD8C(*(s32*)(p + 0x198));
+            s32 r = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
             if (r >= 0) {
                 if (fn_8038AD24(r, 0x50d, *(s32*)(p + 0x198), *(s32*)(p + 0x4), *(JGeometry::TVec3<f32>*)(p + 0xc), 0x102)) {
                     *(s32*)(p + 0x230) = 6;

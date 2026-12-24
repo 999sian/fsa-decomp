@@ -509,7 +509,7 @@ void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 void fn_8023061C(s32, s32);
 void fn_80239914(void* box, s32 room, s32 handle);
 void fn_8022FEB8(void* box, s32 room, s32 handle, s32, s32);
-s32 fn_8022FD8C(s32);
+s32 Talk_GetRequestingPlayer(s32);
 u8 fn_802300EC(s32);
 u8 fn_8038AD24(s32, s32, s32, s32, const JGeometry::TVec3<f32>&, s32);
 void fn_8022FE80(s32, s32, s32, s32, s32);
@@ -825,7 +825,7 @@ extern "C" void fn_801A17B8(void* this_) {
         if (found < 0) break;
         if (dist > lbl_8053E568) break;
         fn_8022FEB8(&box, TENN(0x4), TENN(0x198), 1, 0);
-        TENN(0x278) = fn_8022FD8C(TENN(0x198));
+        TENN(0x278) = Talk_GetRequestingPlayer(TENN(0x198));
         if (TENN(0x278) < 0) break;
         if (!fn_802300EC(TENN(0x278))) break;
         msg = 0x352;
@@ -992,7 +992,7 @@ extern "C" void fn_801A17B8(void* this_) {
         break;
     case 7:
         fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
-        if (fn_8022FD8C(TENN(0x198)) == 0) {
+        if (Talk_GetRequestingPlayer(TENN(0x198)) == 0) {
             tennShowMessage(0, 0x356, pos, TENN(0x4), TENN(0x198), 0x102);
             TENN(0x23c) = 0;
             TENN(0x230) = 8;
@@ -1150,7 +1150,7 @@ extern "C" void fn_801A17B8(void* this_) {
             TENN(0x258) = 0;
         }
         fn_8022FEB8(&box, TENN(0x4), TENN(0x198), 1, 0);
-        TENN(0x278) = fn_8022FD8C(TENN(0x198));
+        TENN(0x278) = Talk_GetRequestingPlayer(TENN(0x198));
         if (TENN(0x278) < 0) break;
         if (!fn_802300EC(TENN(0x278))) break;
         if (tennShowMessage(TENN(0x278), 0x35c, pos, TENN(0x4), TENN(0x198), 0x100)) {

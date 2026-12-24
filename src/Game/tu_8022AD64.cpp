@@ -1206,7 +1206,7 @@ int fn_8022FCF0(int index, int a0)
     return 0;
 }
 
-int fn_8022FD8C(int value)
+int Talk_GetRequestingPlayer(int value)
 {
     if (lbl_8053AC90 == NULL) return -1;
     for (int index = 0; index < 4; index++) {

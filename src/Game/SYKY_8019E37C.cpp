@@ -421,7 +421,7 @@ extern "C" void fn_8019EE74(u8* actor) {
 extern "C" void fn_80239914(void*,s32,s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
 extern "C" void fn_801EE8F4(void*,void*,f32*,s32);
@@ -482,7 +482,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    for(int i=0;i<4;i++){s32 room=(*(s32*)(p+4));if(room!=fn_8023DE58(i)){different=1;break;}}
    if(different){
      fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-     (*(s32*)(p+0x250))=fn_8022FD8C((*(s32*)(p+0x198)));
+     (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
      if((*(s32*)(p+0x250))<0 || !fn_802300EC((*(s32*)(p+0x250))))break;
      s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy0=marker;
      if(!fn_8038AD24((*(s32*)(p+0x250)),0x342,handle,room,&copy0,0))break;
@@ -497,7 +497,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      (*(s32*)(p+0x230))=8;
    }else{
      fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-     (*(s32*)(p+0x250))=fn_8022FD8C((*(s32*)(p+0x198)));
+     (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
      if((*(s32*)(p+0x250))<0)break;
      s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy1=marker;
      if(!fn_8038AD24((*(s32*)(p+0x250)),0x334,handle,room,&copy1,0))break;
@@ -609,7 +609,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      (*(s32*)(p+0x24c))=51;
      if((*(s32*)(p+0x2ac))<0){for(int i=0;i<4;i++)if(!fn_8022F478(i)){(*(s32*)(p+0x2ac))=i;break;}}
      fn_8022FE80((*(s32*)(p+0x2ac)),fn_8023DE58((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
-     if((*(s32*)(p+0x2ac))==fn_8022FD8C((*(s32*)(p+0x198)))){
+     if((*(s32*)(p+0x2ac))==Talk_GetRequestingPlayer((*(s32*)(p+0x198)))){
        s32 player=(*(s32*)(p+0x2ac));s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy4=marker;
        fn_8038AD24(player,0x337,handle,room,&copy4,2);(*(s32*)(p+0x230))=5;
      }
@@ -623,7 +623,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    }break;
  case 6:{
    fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-   (*(s32*)(p+0x250))=fn_8022FD8C((*(s32*)(p+0x198)));
+   (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
    if((*(s32*)(p+0x250))<0 || !fn_802300EC((*(s32*)(p+0x250))))break;
    s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy6=marker;
    if(!fn_8038AD24((*(s32*)(p+0x250)),0x338,handle,room,&copy6,0))break;

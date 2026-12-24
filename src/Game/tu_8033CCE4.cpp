@@ -37,7 +37,7 @@ void fn_802D7584(void*, s32, u8);
 void Actor_PlaySound(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 void fn_8022FEB8(f32*, s32, s32, s32, s32);
-s32 fn_8022FD8C(s32);
+s32 Talk_GetRequestingPlayer(s32);
 f32* GetPlayerPosition(s32);
 bool fn_802300EC(s32);
 bool fn_8038C678(s32, s32, s32, s32, void*, s32);
@@ -293,7 +293,7 @@ void fn_802D7584(void*, s32, u8);
 void Actor_PlaySound(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 void fn_8022FEB8(f32*, s32, s32, s32, s32);
-s32 fn_8022FD8C(s32);
+s32 Talk_GetRequestingPlayer(s32);
 f32* GetPlayerPosition(s32);
 bool fn_802300EC(s32);
 bool fn_8038C678(s32, s32, s32, s32, void*, s32);
@@ -430,7 +430,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
             }
         }
         fn_8022FEB8((f32*)&promptBounds, object->room, object->mHandle, 1, 0);
-        object->m258 = fn_8022FD8C(object->mHandle);
+        object->m258 = Talk_GetRequestingPlayer(object->mHandle);
         if (object->m258 < 0) {
             return;
         }
@@ -525,7 +525,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
     box2.addPos(*(JGeometry::TVec2<f32>*)&this_->mPos);
             if (this_->m25c == 0 || this_->m25c == 2) {
                 fn_8022FEB8((f32*)&box2, this_->room, this_->mHandle, 1, 0);
-                this_->m258 = fn_8022FD8C(this_->mHandle);
+                this_->m258 = Talk_GetRequestingPlayer(this_->mHandle);
                 if (this_->m258 >= 0) {
                     if (lbl_805421B0 == GetPlayerPosition(this_->m258)[2] && fn_802300EC(this_->m258)) {
                         s32 handle = this_->mHandle;
@@ -565,7 +565,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
     box3.addPos(*(JGeometry::TVec2<f32>*)pos);
                 if (this_->m25c == 0 || this_->m25c == 2) {
                     fn_8022FEB8((f32*)&box3, this_->room, this_->mHandle, 1, 0);
-                    this_->m258 = fn_8022FD8C(this_->mHandle);
+                    this_->m258 = Talk_GetRequestingPlayer(this_->mHandle);
                     if (this_->m258 >= 0) {
                         if (lbl_805421B0 == GetPlayerPosition(this_->m258)[2] && fn_802300EC(this_->m258)) {
                             s32 handle = this_->mHandle;

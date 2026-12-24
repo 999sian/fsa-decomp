@@ -351,7 +351,7 @@ extern "C" u8 fn_8022C8EC(s32);
 extern "C" u8 fn_8022B160();
 extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
 extern "C" s32 fn_8023AF14(void*,s32,s32,f32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" s32 fn_8037E54C(s32);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" u8 fn_802300EC(s32);
@@ -515,7 +515,7 @@ extern "C" void fn_8037BC30(u8* p) {
             if(fn_8023AF14(&range,*(s32*)(p+4),0,500.0f)==-1) *(u8*)(p+0x272)=1;
             break;
         }
-        *(s32*)(p+0x244)=fn_8022FD8C(*(s32*)(p+0x198));
+        *(s32*)(p+0x244)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
         if(*(s32*)(lbl_80529DEC+0x118)>=8 && *(s32*)(lbl_80529DEC+0x11c)==0)
             *(s32*)(p+0x250)=fn_8037E54C(*(s32*)(p+0x244));
         else if(*(u8*)(lbl_8050DB0C+4)) *(s32*)(p+0x250)=*(s16*)(lbl_8050DB0C+6);

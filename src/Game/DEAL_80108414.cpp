@@ -64,7 +64,7 @@ extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, s32);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, void*, s32, s32);
-extern "C" s32 fn_8022FD8C(void*);
+extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void*, u32);
@@ -132,7 +132,7 @@ extern "C" void fn_80108568(DealActor* this_) {
     switch (this_->mState) {
     case 0: {
         fn_8022FEB8(&b, this_->mRoomId, this_->mRoomHandle, 1, 0);
-        s32 slot = fn_8022FD8C(this_->mRoomHandle);
+        s32 slot = Talk_GetRequestingPlayer(this_->mRoomHandle);
         if (slot >= 0 && fn_802300EC()) {
             int msg = 0x259;
             if (!DEAL_HasItem()) {

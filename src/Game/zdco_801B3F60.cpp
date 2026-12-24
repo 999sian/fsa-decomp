@@ -67,7 +67,7 @@ extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 extern "C" void fn_8022FEB8(f32*, s32, s32, s32, s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
-extern "C" s32 fn_8022FD8C(s32);
+extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
 extern "C" u8 fn_803865B8(s32);
@@ -127,7 +127,7 @@ extern "C" void fn_801B3FC4(u8* p) {
             box[3] += *(f32*)(p + 0x270);
             fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
         }
-        *(s32*)(p + 0x248) = fn_8022FD8C(*(s32*)(p + 0x198));
+        *(s32*)(p + 0x248) = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (*(s32*)(p + 0x248) >= 0 && fn_802300EC(*(s32*)(p + 0x248))) {
             JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
             pos.y -= lbl_8053E9C4;
@@ -242,7 +242,7 @@ activate:
         box[3]=highy;
         v.y = height;
         fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
-        *(s32*)(p + 0x248) = fn_8022FD8C(*(s32*)(p + 0x198));
+        *(s32*)(p + 0x248) = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (*(s32*)(p + 0x248) < 0) *(s32*)(p + 0x248) = 0;
         s32 handle=*(s32*)(p+0x198);
         s32 room=*(s32*)(p+4);

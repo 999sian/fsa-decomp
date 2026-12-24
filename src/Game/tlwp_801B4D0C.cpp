@@ -381,7 +381,7 @@ extern u8 lbl_80529DEC[];
 void* Pad_IsTriggered(void*, s32, s32);
 void fn_801EEC98(void*, s32, void*, void*, void*, void*, s32, s32);
 void fn_8022FEB8(void*, s32, s32, s32, s32);
-s32 fn_8022FD8C(s32);
+s32 Talk_GetRequestingPlayer(s32);
 u8 fn_802300EC(s32);
 u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3f, s32);
 void fn_8022FE80(s32, s32, s32, s32, s32);
@@ -469,7 +469,7 @@ extern "C" void fn_801B56A0(char* p) {
         *(s32*)(p + 0x230) = 1;
     case 1:
         fn_8022FEB8(&box, *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
-        *(s32*)(p + 0x244) = fn_8022FD8C(*(s32*)(p + 0x198));
+        *(s32*)(p + 0x244) = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (*(s32*)(p + 0x244) < 0) break;
         if (!fn_802300EC(*(s32*)(p + 0x244))) break;
         pos.y -= lbl_8053EA64;
