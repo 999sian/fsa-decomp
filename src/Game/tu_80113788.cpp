@@ -386,9 +386,7 @@ static inline u8 stateMessage(char* self, const s32* messages, const JGeometry::
     return fn_8038BD08(0, messages[*(s32*)(self + 0x238)], room, argument, 0x62);
 }
 
-#pragma opt_common_subs off
-extern "C" void fn_80113EC4(char* this_, s32 state) {
-    char* self=this_;
+extern "C" void fn_80113EC4(char* self, s32 state) {
     JGeometry::TVec3f playerPos;
     JGeometry::TVec3f screenPos;
     JGeometry::TVec3f screenArg;
