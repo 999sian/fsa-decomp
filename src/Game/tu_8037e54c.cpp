@@ -40,7 +40,7 @@ extern f32 lbl_805430FC;
 extern u8* lbl_8053AB10;
 
 // ---- from src/Game/Dtor_lbl804AF070_8038D90C.cpp ----
-// fn_8038D90C - actor@lbl_804AF070: destructor. Reinstalls the base
+// fn_8038D90C - actor@__vt__6MsgMgr: destructor. Reinstalls the base
 // vtable; if registered at global lbl_8053AD78, releases 4 sub-
 // objects (12-byte array elements at this->0x114+4*i) and one more
 // sub-object at this->0x154, then this->0x4 - all via own virtual
@@ -49,7 +49,7 @@ extern u8* lbl_8053AB10;
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why this calls
 // through a real `virtual` member rather than a manual cast.
 extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804AF070[];
+extern void* __vt__6MsgMgr[];
 struct InfEntry {
     u32 offset;
     u16 id;
@@ -749,7 +749,7 @@ static void ReleaseIfSet(void* p, s32 arg) {
 
 extern "C" void* fn_8038D90C(void* this_, s16 flag) {
     if (this_ != 0) {
-        *(void**)this_ = lbl_804AF070;
+        *(void**)this_ = __vt__6MsgMgr;
         if (lbl_8053AD78 != 0) {
             for (s32 i = 0; i < 4; i++) {
                 void* p = *(void**)((char*)this_ + 0x114 + 4 * i);
