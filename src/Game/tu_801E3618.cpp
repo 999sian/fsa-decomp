@@ -70,7 +70,10 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     u8 inRoom = fn_801CD2F8(obj);
     flag = 1;
     if (inRoom) {
-        roomBoxOf(p, x1, y1, x2, y2);
+        x1 = *(f32*)(p + 0x5e0);
+        y1 = *(f32*)(p + 0x5e4);
+        x2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e8) + x1;
+        y2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e9) + y1;
     } else {
         idx = *(s32*)(p + 0x5d8);
         u8* base = (u8*)fn_802D6A9C();
@@ -494,17 +497,9 @@ extern "C" f32 lbl_8053F538;
 extern "C" f32 lbl_8053F53C;
 extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
 extern "C" u8 fn_801E44CC(const f32* p, const f32* a, f32* b, f32* n) {
-    f32 x0;
-    f32 y1;
-    f32 x1;
-    f32 y0;
-    x0 = p[0x20];
-    y0 = p[0x21];
-    x1 = p[0x22];
-    y1 = p[0x23];
     JGeometry::TBox2<f32> box;
     JGeometry::TVec2<f32> d;
-    box.set(x0, y0, x1, y1);
+    box.set(*(const JGeometry::TBox2<f32>*)(p + 0x20));
     box.addPos(*(JGeometry::TVec2<f32>*)b);
     s32 ret = fn_801CC29C(a, (f32*)&box, (f32*)&d);
     b[0] += d.x;
