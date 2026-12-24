@@ -220,7 +220,6 @@ extern "C" void* __ct__11Unk80510C6CFv(void* this_) {
 	s->half[1].h = 0;
 	return this_;
 }
-#pragma opt_strength_reduction reset
 }
 
 struct SaveSlot {
