@@ -878,15 +878,6 @@ static inline void key0RegisterHome(char* p, u32& id) {
     key0RegisterId(pt, id);
 }
 
-// KEY0: first player of the hit mask, 4 when there is none.
-static inline void key0FirstPlayer(const u8 hit, u8& mask, s32& player) {
-    for (player = 0; player < 4; player++, mask <<= 1) {
-        if (hit & mask) {
-            break;
-        }
-    }
-}
-
 // KEY0: collected. Spawns the pickup effect, registers the tile and deactivates.
 static inline void key0Collect(char* p) {
     s32 room = *(s32*)(p + 0x4);
