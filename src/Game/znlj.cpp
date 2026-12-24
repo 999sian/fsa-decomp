@@ -187,7 +187,7 @@ void fn_802212AC(void* this_);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void* fn_802218C8(void* this_);
-void fn_80221670(void* this_);
+void Znlj_GetTargetPosition(void* this_);
 s32 fn_801D05F8(void* this_, void* pos, f32 r);
 void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
@@ -364,7 +364,7 @@ void fn_8022089C(void* this_, s32 state) {
         r2->y1 = -1.0f;
         static f32 sLandVel = 0.5f * (120.0f * -lbl_8053EFB8);
         p->mVelZ = sLandVel;
-        fn_80221670(this_);
+        Znlj_GetTargetPosition(this_);
         p->mVelX = (1.0f / 120.0f) * (p->mTargetX - p->mPosX);
         p->mVelY = (1.0f / 120.0f) * (p->mTargetY - p->mPosY);
         f32 ang = JMAAtan2Radian(p->mVelX, p->mVelY);

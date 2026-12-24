@@ -301,7 +301,7 @@ extern "C" void fn_8022149C(void* this_, s32 state) {
     S32(p, 0x248) = state;
 }
 
-extern "C" void fn_80221670(void* this_) {
+extern "C" void Znlj_GetTargetPosition(void* this_) {
     char* p = (char*)this_;
     void* pos = p + 0xc;
     s32 room = S32(p, 4);
