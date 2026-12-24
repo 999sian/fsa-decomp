@@ -297,7 +297,7 @@ extern "C" void fn_80215F30(HrmnTable* t) {
     }
 }
 
-extern "C" void fn_80215FB8(HrmnTable* t, int idx, s32 id) {
+extern "C" void HrmnTable_SetRank(HrmnTable* t, int idx, s32 id) {
     fn_801ED5C8(t->mEntry[idx].mSub2);
     t->mEntry[idx].mId = id;
 }

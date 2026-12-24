@@ -423,7 +423,7 @@ extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" f32* fn_8023E578(s32 i);
 extern "C" void fn_801F0D20(void* p, s32 id);
 extern "C" s32 fn_80215E98(void* p);
-extern "C" void fn_80215FB8(void* p, s32 i, s32 k, f32 v);
+extern "C" void HrmnTable_SetRank(void* p, s32 i, s32 k, f32 v);
 extern "C" void fn_80215D8C(void* p, s32 i);
 extern "C" u8 fn_80215C6C(void* p, s32 i);
 extern "C" u8 fn_8021606C(void* p);
@@ -519,7 +519,7 @@ extern "C" void fn_801EC7B8(char* p) {
                     best = vals[j];
                 }
             }
-            fn_80215FB8((HrmnQueue*)(p + 0x2b8), i, k, vals[i]);
+            HrmnTable_SetRank((HrmnQueue*)(p + 0x2b8), i, k, vals[i]);
             fn_80215D8C((HrmnQueue*)(p + 0x2b8), i);
             if (k == 0 && fn_80215C6C((HrmnQueue*)(p + 0x2b8), i)) {
                 *(u32*)(p + 0x230) |= 0x2000;
