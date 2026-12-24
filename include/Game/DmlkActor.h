@@ -36,6 +36,8 @@ enum DmlkState {
     DMLK_STATE_HOP_BACK = 26,
 
     /* mScene 1, cutscene 2 */
+    DMLK_STATE_STAND_DOWN = 27,
+    DMLK_STATE_HOP_THRICE = 28,
     DMLK_STATE_HOP_THREE_TIMES = 27,
     DMLK_STATE_HOP_AWAY = 28,
     DMLK_STATE_WALK_UP = 34
