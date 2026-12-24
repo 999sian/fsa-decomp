@@ -284,6 +284,23 @@ extern "C" void __ct__11TotalScreenFv(void* p);
 extern "C" void fn_803B8414(void* p);
 extern "C" void fn_803B6FD8(void* p);
 extern "C" void MemCardMenu_Init(void* a, void* b, s32 c);
+
+struct MenuMainScreen {
+    MenuMainScreen() { fn_803B6FD8(this); }
+    u8 mData[0x4e0];
+};
+struct StageScreen {
+    StageScreen() { fn_803B8414(this); }
+    u8 mData[0x2a0];
+};
+struct TotalScreenObject {
+    TotalScreenObject() { __ct__11TotalScreenFv(this); }
+    u8 mData[0x84];
+};
+struct MemCardMenuObject {
+    MemCardMenuObject(void* heap, s32 mode) { MemCardMenu_Init(this, heap, mode); }
+    u8 mData[0x2180];
+};
 #pragma opt_propagation off
 extern "C" void* fn_8037A8D4(void* this_) {
     u8* p = (u8*)this_;
