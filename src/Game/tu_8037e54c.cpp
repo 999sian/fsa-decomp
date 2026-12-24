@@ -2915,6 +2915,12 @@ static inline u8 isPartyMessage(s32 p, u32 id) {
     return 0;
 }
 
+static inline u8 showMessageAt(s32 p, s32 a, u32 id, s32 p3, const JGeometry::TVec3<f32>* pos, u16 flags) {
+    JGeometry::TVec3<f32> v;
+    v = *pos;
+    return fn_8038A42C((s32)lbl_8053AD78, p, a, id, p3, &v, flags);
+}
+
 static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     s32 q = resolvePlayer(a);
     s32 f4 = flags & 4;
@@ -2928,15 +2934,11 @@ static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     }
 }
 
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec3<f32>* pos, u16 flags) {
     f32 out[3];
-    s32 i;
-    s32 q;
-    s32 f4;
-    s32 f2;
+    u16 flags16;
     s32 p;
-    int roomCopy=room;
     p = resolvePlayer(a);
     if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) return 0;
     id = fn_80383EB0(p, id);
@@ -2951,7 +2953,7 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
         id = fn_80383EB0(q,next);
     }
     if (lbl_8053AAF8->b7e == 0 || (flags & 0x40)) {
-        if (roomCopy < 8) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags); }
+        if (room < 8) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags); }
         if (!fn_8022C8EC(0)) {
             f32 in[2];
             in[0]=lbl_805430F8; in[1]=lbl_805430FC;
@@ -2963,21 +2965,12 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
         if (can) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags); }
         return fn_8038A984((s32)lbl_8053AD78,p,a,id,p3,flags);
     } else {
+        flags16=flags;
         if(isPartyMessage(p,id)) {
             if(fn_80389964((s32)lbl_8053AD78,p,id,flags)) {
                 JGeometry::TVec3<f32> v; v=*pos;
                 if(fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags)) {
-                    u16 flags16=flags;
-                    q=resolvePlayer(a);
-                    f4=flags16&4;
-                    f2=flags16&2;
-                    for(i=0;i<4;i++) {
-                        if(i!=q && (lbl_8053AAF8->b82 & (u8)(1<<i))) {
-                            if(fn_8022CAF8(i)==4) fn_8022FBB8(fn_8022EA0C(i),p3); else fn_8022FBB8(i,p3);
-                            ((u8*)lbl_8053AD78->sub[resolvePlayer(i)])[0x24]=9;
-                            if(!f4 && !f2) fn_802308E0(i);
-                        }
-                    }
+                    notifyOtherPlayers(a,p3,flags16);
                     return 1;
                 }
             }
@@ -2990,7 +2983,6 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
 fail:
     return 0;
 }
-#pragma opt_lifetimes on
 extern "C" f32 fn_8037F580(u8 type, s32 num, char* out, s32* len, f32 scale);
 extern "C" f32 fn_80381560(u8 type, s32 num, f32 scale);
 extern f32 lbl_805430E8;
