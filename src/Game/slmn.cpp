@@ -294,6 +294,11 @@ static inline u8 slmnCheck(char* this_, u8 go) {
 }
 
 #pragma opt_lifetimes off
+// SLMN update: runs the base class's timer, then per state (+0x248): state 0 waits for its
+// trigger (kind at +0x340: always, a player nearby, a player leaving range, or the map cell
+// changing), then spawns its four parts and goes to state 1; state 2 waits until its timer
+// (+0x24C) reaches the random delay (+0x250), then gathers the parts (4) once it has moved at
+// least 5 steps and hasn't gathered yet, else moves them (3).
 extern "C" void fn_80207F14(char* this_) {
     fn_80207A60(this_);
     switch (*(s32*)(this_ + 0x248)) {
@@ -302,8 +307,8 @@ extern "C" void fn_80207F14(char* this_) {
     case 3:
         break;
     case 0: {
-        u8 go = slmnCheck(this_, FALSE);
-        if (go) {
+        u8 triggered = slmnCheck(this_, FALSE);
+        if (triggered) {
             slmnSpawn(this_);
             fn_80208244(this_, 1);
         }
