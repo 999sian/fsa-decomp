@@ -7,7 +7,7 @@
 #include "Game/UiConfig.h"
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void* fn_802D6A9C();
-extern "C" u8 fn_802D800C(void*, u8);
+extern "C" u8 isRoomSwitchSet(void*, u8);
 extern "C" s32 fn_80138A30(void*);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u32 fn_8023EEB4(s32);
@@ -1044,7 +1044,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
         case 7: {
             yes = *(s32*)(cmd + 6);
             no = *(s32*)(cmd + 10);
-            if (fn_802D800C(fn_802D6A9C(), cmd[5])) p = yes;
+            if (isRoomSwitchSet(fn_802D6A9C(), cmd[5])) p = yes;
             else p = no;
             break;
         }
@@ -2118,7 +2118,7 @@ extern "C" s32 fn_8030AAF4(s32 i);
 extern "C" void* fn_80309D6C(void* p, s32 id, s32 mask);
 extern void* lbl_8053AD30;
 extern "C" void* fn_802D6A9C();
-extern "C" u8 fn_802D800C(void* p, u8 id);
+extern "C" u8 isRoomSwitchSet(void* p, u8 id);
 extern "C" void fn_802D8050(void* p, u8 id, s32 on, s32 v);
 extern "C" s32 fn_80138A30(void* p);
 extern u8 lbl_8053ACD8;
@@ -2172,12 +2172,12 @@ extern "C" void fn_8038D570() {
         }
         if (mn + h * 60 > m->w48) {
             if (m->beb) {
-                if (!fn_802D800C(fn_802D6A9C(), m->bea)) {
+                if (!isRoomSwitchSet(fn_802D6A9C(), m->bea)) {
                     t = lbl_8053AD78->bea;
                     fn_802D8050(fn_802D6A9C(), t, 1, 0xff);
                 }
             } else {
-                if (fn_802D800C(fn_802D6A9C(), m->bea) == 1) {
+                if (isRoomSwitchSet(fn_802D6A9C(), m->bea) == 1) {
                     t = lbl_8053AD78->bea;
                     fn_802D8050(fn_802D6A9C(), t, 0, 0xff);
                 }

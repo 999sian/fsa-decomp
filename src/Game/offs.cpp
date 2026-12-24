@@ -134,11 +134,11 @@ extern "C" void fn_802E1BA4(void* this_) {
 
 // ---- RoomFlagParams_802E1DCC.cpp ----
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void*, u32);
+extern "C" u8 isRoomSwitchSet(void*, u32);
 
 // fn_802E1DCC - OFFS cluster, part 4/4. Extracts 2 bitfields from
 // this->0x90 into this->0x234/0x238; queries the per-room config via
-// fn_802D6A9C + fn_802D800C(this->0x238), storing the boolean
+// fn_802D6A9C + isRoomSwitchSet(this->0x238), storing the boolean
 // result into this->0x23c; zeroes this->0x230; calls own virtual
 // slot 5 (byte offset 0x14, draw/notify passthrough). See
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why this calls
@@ -154,7 +154,7 @@ extern "C" void fn_802E1DCC(void* this_) {
     *(u32*)((char*)this_ + 0x234) = *(u32*)((char*)this_ + 0x90) & 0x1F;
     *(u32*)((char*)this_ + 0x238) = (*(u32*)((char*)this_ + 0x90) >> 22) & 0x1F;
     void* configRecord = fn_802D6A9C();
-    if (fn_802D800C(configRecord, *(u32*)((char*)this_ + 0x238)) != 0) {
+    if (isRoomSwitchSet(configRecord, *(u32*)((char*)this_ + 0x238)) != 0) {
         *(u8*)((char*)this_ + 0x23c) = 1;
     } else {
         *(u8*)((char*)this_ + 0x23c) = 0;

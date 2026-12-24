@@ -401,7 +401,7 @@ extern const f32 lbl_8053FD90;
 extern "C" s32 fn_801CCE3C(void* a, void* b);
 extern "C" s32 fn_801D05F8(char* p, void* pos, f32 scale);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, s32 kind);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_80230534(s32 a);
 extern "C" void Navi_UpdateSpiral(char* p);
@@ -484,7 +484,7 @@ extern "C" void Navi_UpdateState(char* p) {
         u8 canAppear = 0;
         s32 appearSwitch = navi->mAppearSwitch;
         if (appearSwitch != 0) {
-            if (fn_802D800C(fn_802D6A9C(), appearSwitch)) {
+            if (isRoomSwitchSet(fn_802D6A9C(), appearSwitch)) {
                 canAppear = 1;
             }
         } else {

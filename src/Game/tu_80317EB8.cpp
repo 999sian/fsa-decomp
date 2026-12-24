@@ -49,7 +49,7 @@ extern "C" s32 fn_802D6A9C(void);
 extern "C" u8 fn_802D7F40(s32, s32);
 extern "C" s32 lbl_804AAF58[];
 extern "C" s32 lbl_804AAF70[];
-extern "C" u8 fn_802D800C(s32, s32);
+extern "C" u8 isRoomSwitchSet(s32, s32);
 extern "C" s32 lbl_804AAF88[];
 extern "C" s32 lbl_804AAFA0[];
 extern "C" s32 lbl_804AAF40[];
@@ -135,7 +135,7 @@ extern "C" void fn_80317F18(Actor* this_)
     rect.y1 += *(f32*)(self + 0x10);
     fn_80239914(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198));
 
-    if ((fn_802D800C(fn_802D6A9C(), 0x1e) == 0 && *(s32*)(self + 0x264) == 2) || fn_802D800C(fn_802D6A9C(), 0x1e) == 1) {
+    if ((isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0 && *(s32*)(self + 0x264) == 2) || isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 1) {
         const Tu80317WordPair* __restrict box = (Tu80317WordPair*)(self + 0x248);
         ((Tu80317WordPair*)&rect)->set(box[0].second, box[0].first);
         ((Tu80317WordPair*)&rect + 1)->set(box[1].second, box[1].first);
@@ -150,7 +150,7 @@ extern "C" void fn_80317F18(Actor* this_)
             if (idx >= 0 && fn_802300EC()) {
                 ok = activate80317F18(self, idx);
                 if (ok) {
-                    if (fn_802D800C(fn_802D6A9C(), 0x1e) == 0) {
+                    if (isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0) {
                         idx = *(s32*)(self + 0x258);
                         if (idx >= 0) {
                             u8* p = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
@@ -173,7 +173,7 @@ extern "C" void fn_80317F18(Actor* this_)
             if (fn_80388CAC(*(s32*)(self + 0x234), *(s32*)(self + 0x198))) {
                 *(s32*)(self + 0x234) = -1;
                 *(s32*)(self + 0x230) = 0;
-                if (fn_802D800C(fn_802D6A9C(), 0x1f) == 0) {
+                if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0) {
                     idx = *(s32*)(self + 0x258);
                     if (idx >= 0) {
                         u8* p = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
@@ -218,7 +218,7 @@ extern "C" void fn_8031825C(Actor* this_) {
     rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
     fn_80239914(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198));
 
-    if ((fn_802D800C(fn_802D6A9C(), 0x1f) == 0 && *(s32*)(self + 0x264) == 2) || fn_802D800C(fn_802D6A9C(), 0x1f) == 1) {
+    if ((isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0 && *(s32*)(self + 0x264) == 2) || isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 1) {
         rect = *(JGeometry::TBox2f*)(self + 0x248);
         rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
 
@@ -227,7 +227,7 @@ extern "C" void fn_8031825C(Actor* this_) {
             r = fn_8022FD8C(*(s32*)(self + 0x198));
             if (r >= 0 && fn_802300EC()) {
                 if (activate80317F18(self, r)) {
-                    if (fn_802D800C(fn_802D6A9C(), 0x1f) == 0) {
+                    if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0) {
                         setSnpcState(*(s32*)(self + 0x258), 3);
                     }
                 }
@@ -237,7 +237,7 @@ extern "C" void fn_8031825C(Actor* this_) {
             if (fn_80388CAC(*(s32*)(self + 0x234), *(s32*)(self + 0x198))) {
                 *(s32*)(self + 0x234) = -1;
                 *(s32*)(self + 0x230) = 0;
-                if (fn_802D800C(fn_802D6A9C(), 0x1e) == 0) {
+                if (isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0) {
                     setSnpcState(*(s32*)(self + 0x258), 2);
                 }
             }
@@ -909,7 +909,7 @@ extern "C" void fn_80319B4C(Actor* actor)
         *(s32*)(actorBytes + 0x26c) = 0x126;
         *(s32*)(actorBytes + 0x244) = 0x591;
         *(s32*)(actorBytes + 0x260) = 10;
-        if (fn_802D800C(fn_802D6A9C(), 0x1f) == 1) {
+        if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 1) {
             *(s32*)(actorBytes + 0x264) = 3;
         }
         break;
@@ -919,7 +919,7 @@ extern "C" void fn_80319B4C(Actor* actor)
         *(s32*)(actorBytes + 0x26c) = 0x120;
         *(s32*)(actorBytes + 0x244) = 0x58e;
         *(s32*)(actorBytes + 0x260) = 20;
-        if (fn_802D800C(fn_802D6A9C(), 0x1e) == 1) {
+        if (isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 1) {
             *(s32*)(actorBytes + 0x264) = 3;
         }
         break;

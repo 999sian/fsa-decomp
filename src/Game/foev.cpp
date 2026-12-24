@@ -5,7 +5,7 @@
 extern "C" void fn_80128C58(u8 a);
 extern "C" void fn_8013A884(u32* color);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, s32 a);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 a);
 extern "C" void fn_80458FF0(void* mgr, s32 a, s32 b, s32 c);
 extern void* lbl_8053AF80;
 
@@ -142,7 +142,7 @@ extern "C" void fn_802EF80C(Foev* controller) {
         if (controller->level >= controller->target) {
             controller->level = controller->target;
             controller->state = LTEV_HOLD_LIGHT;
-            if (controller->m244 == LTEV_VISIBILITY_PRESET && !fn_802D800C(fn_802D6A9C(), controller->m240)) {
+            if (controller->m244 == LTEV_VISIBILITY_PRESET && !isRoomSwitchSet(fn_802D6A9C(), controller->m240)) {
                 fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
             }
         }

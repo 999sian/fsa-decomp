@@ -9,7 +9,7 @@
 #include "Game/FzraState.h"
 
 extern "C" void* fn_801283E8(void);
-extern "C" u8 fn_802D800C(void* mgr, s32 kind);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
 extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
 extern "C" void* fn_802D6A9C(void);
@@ -405,7 +405,7 @@ extern "C" void fn_80127088(void* this_) {
             if ((u8)((Actor*)this_)->v11()) {
                 fn_80126A4C(this_, 1);
                 fn_80126A4C(this_, 0xb);
-            } else if (fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x234))) {
+            } else if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)(p + 0x234))) {
                 fn_80126A4C(this_, 1);
             }
         }
@@ -524,7 +524,7 @@ extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" void* fn_801283E8(void);
 extern "C" void fn_80128398(void* a, void* b);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, s32 kind);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
 extern "C" void fn_80126A4C(void* this_, s32 flag);
 extern "C" void* lbl_8049E400[];
 extern "C" const f32 lbl_8053CAD0;
@@ -569,7 +569,7 @@ extern "C" void fn_80127958(void* this_) {
     if (*(s32*)(p + 0x234) > 0) {
         if (!(u8)((Actor*)this_)->v11()) {
             void* mgr = fn_802D6A9C();
-            if (fn_802D800C(mgr, *(s32*)(p + 0x234))) {
+            if (isRoomSwitchSet(mgr, *(s32*)(p + 0x234))) {
                 fn_80126A4C(this_, 1);
             }
         }

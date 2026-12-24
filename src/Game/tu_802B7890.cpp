@@ -32,7 +32,7 @@ extern "C" void* fn_802B7890(void* this_, s16 freeFlag) {
 extern "C" void fn_802B78F0(void) {}
 
 extern "C" u8* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, u32 id);
+extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
 
 static const u32 lbl_8046CB40[4] = {0x7c00000, 0x3e0000, 0x1f000, 0xf80};
 static const u32 lbl_8046CB50[4] = {0x16, 0x11, 0xc, 0x7};
@@ -43,7 +43,7 @@ extern "C" void fn_802B78F4(SwitchOrRelayActor* this_) {
     switch (this_->mState) {
     case 0:
         for (i = 0; i < this_->mInputCount; i++) {
-            if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam & lbl_8046CB40[i]) >> lbl_8046CB50[i])) {
+            if (isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam & lbl_8046CB40[i]) >> lbl_8046CB50[i])) {
                 this_->s10(0xff, 1);
                 this_->mState = 1;
             }
@@ -53,7 +53,7 @@ extern "C" void fn_802B78F4(SwitchOrRelayActor* this_) {
     default:
         count = 0;
         for (i = 0; i < this_->mInputCount; i++) {
-            if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam & lbl_8046CB40[i]) >> lbl_8046CB50[i])) {
+            if (isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam & lbl_8046CB40[i]) >> lbl_8046CB50[i])) {
                 count++;
             }
         }

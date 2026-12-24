@@ -591,7 +591,7 @@ extern "C" void fn_801B2138(void* thisObj, s32 param) {
 
 extern char* lbl_8053AF80;
 extern "C" s32 fn_80458F9C(void* mgr, s32 id);
-extern "C" u8 fn_802D800C(void* mgr, s32 id);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
@@ -640,7 +640,7 @@ extern "C" void fn_801B2394(u8* this_) {
     s32 bgm = 0xC8;
     switch (*(s32*)(this_ + 0x90)) {
     case 0:
-        if (!fn_802D800C(fn_802D6A9C(), 0x10)) {
+        if (!isRoomSwitchSet(fn_802D6A9C(), 0x10)) {
             *(s32*)(this_ + 0x230) = 0;
         } else {
             *(s32*)(this_ + 0x90) = 2;

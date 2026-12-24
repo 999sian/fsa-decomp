@@ -175,7 +175,7 @@ extern "C" s32 fn_801CD664(s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u32, u32, u32, u32, u32, u32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D6BE0(void*, s32);
-extern "C" u8 fn_802D800C(void*, s32);
+extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_801F34DC(void*);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern char* lbl_8053AAF8;
@@ -555,7 +555,7 @@ extern "C" void fn_802B3AB8(char* this_) {
         case 12: {
             *(s32*)(this_ + 0x338) = 0;
             for (s32 i = 0; i < 4; i++) {
-                if (fn_802D800C(fn_802D6A9C(), *(s32*)(this_ + 0x324 + i * 4))) {
+                if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)(this_ + 0x324 + i * 4))) {
                     (*(s32*)(this_ + 0x338))++;
                 }
             }

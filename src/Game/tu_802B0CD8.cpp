@@ -9,7 +9,7 @@ extern "C" void dtor_80084580(void* this_);
 extern "C" void fn_801EE434(void* handle);
 extern void* lbl_804A8520[];
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, u32 idx);
+extern "C" u8 isRoomSwitchSet(void* mgr, u32 idx);
 extern "C" void* SpawnParticleEffect(u32 a, void* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
 extern "C" void fn_801F0E34(void* this_, u32 a, s32 b);
 
@@ -90,7 +90,7 @@ extern "C" void fn_802B0F9C(void* this_) {
     switch (state) {
     case 0: {
         void* mgr = fn_802D6A9C();
-        u8 r = fn_802D800C(mgr, *(u32*)(p + 0x244));
+        u8 r = isRoomSwitchSet(mgr, *(u32*)(p + 0x244));
         if (r != 0 || *(u16*)(p + 0x94) != 0) {
             *(u8*)(p + 0x248) = 1;
             s32 mode = *(s32*)(p + 0x23c);
@@ -112,7 +112,7 @@ extern "C" void fn_802B0F9C(void* this_) {
         s32 idx = *(s32*)(p + 0x244);
         if (idx != 0) {
             void* mgr = fn_802D6A9C();
-            u8 r = fn_802D800C(mgr, idx);
+            u8 r = isRoomSwitchSet(mgr, idx);
             if (r == 0) {
                 char* h1 = *(char**)(p + 0x230);
                 if (h1 != 0) {
@@ -158,7 +158,7 @@ extern "C" void* fn_802B114C(void* this_, s16 freeFlag) {
 }
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, u32 idx);
+extern "C" u8 isRoomSwitchSet(void* mgr, u32 idx);
 extern "C" void* SpawnParticleEffect(u32 a, void* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
 extern "C" void fn_802B11D0(void* this_) {
     char* p = (char*)this_;
@@ -175,7 +175,7 @@ extern "C" void fn_802B11D0(void* this_) {
     *(u32*)(p + 0x230) = 0;
     *(u32*)(p + 0x234) = 0;
     s32 idx = *(s32*)(p + 0x244);
-    if (idx == 0 || fn_802D800C(fn_802D6A9C(), idx)) {
+    if (idx == 0 || isRoomSwitchSet(fn_802D6A9C(), idx)) {
         *(u8*)(p + 0x248) = 1;
         s32 state = *(s32*)(p + 0x23c);
         if (state == 0 || state == 2 || state == 4) {

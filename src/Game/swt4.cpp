@@ -40,7 +40,7 @@ extern "C" {
 void Swt4_Draw(void) {}
 
 extern "C" void* fn_802D6A9C();
-extern "C" u8 fn_802D800C(void*, u32);
+extern "C" u8 isRoomSwitchSet(void*, u32);
 extern "C" s32 fn_802D7E1C(void*, u32);
 extern "C" void fn_802D8050(void*, u32, s32, s32);
 extern "C" void fn_8022E2D8(s32);
@@ -78,7 +78,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
         valid = 1;
         for (i = 0; i < 4; i++) {
             slots[i] = empty;
-            if (fn_802D800C(fn_802D6A9C(), p->switchId[i])) {
+            if (isRoomSwitchSet(fn_802D6A9C(), p->switchId[i])) {
                 slots[i] = fn_802D7E1C(fn_802D6A9C(), p->switchId[i]);
                 n++;
                 if (slots[i] == 0xff) { slots[i] = i+4; valid = -1; }
@@ -128,10 +128,10 @@ extern "C" void fn_802A96B0(Swt4* p) {
         break;
     }
     case 1: case 6: default:
-        if(!fn_802D800C(fn_802D6A9C(),(p->field_90>>22)&31)) {p->v10(0xff,0);p->state=0;break;}
-        if(!fn_802D800C(fn_802D6A9C(),(p->field_90>>17)&31)) {p->v10(0xff,0);p->state=0;break;}
-        if(!fn_802D800C(fn_802D6A9C(),(p->field_90>>12)&31)) {p->v10(0xff,0);p->state=0;break;}
-        if(!fn_802D800C(fn_802D6A9C(),(p->field_90>>7)&31)) {p->v10(0xff,0);p->state=0;}
+        if(!isRoomSwitchSet(fn_802D6A9C(),(p->field_90>>22)&31)) {p->v10(0xff,0);p->state=0;break;}
+        if(!isRoomSwitchSet(fn_802D6A9C(),(p->field_90>>17)&31)) {p->v10(0xff,0);p->state=0;break;}
+        if(!isRoomSwitchSet(fn_802D6A9C(),(p->field_90>>12)&31)) {p->v10(0xff,0);p->state=0;break;}
+        if(!isRoomSwitchSet(fn_802D6A9C(),(p->field_90>>7)&31)) {p->v10(0xff,0);p->state=0;}
         break;
     case 2:
         if(fn_8023077C()) {
@@ -209,7 +209,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
     case 7:
         for(i=0;i<4;i++) {
             slots[i]=empty;
-            if(fn_802D800C(fn_802D6A9C(),p->switchId[i])) {
+            if(isRoomSwitchSet(fn_802D6A9C(),p->switchId[i])) {
                 slots[i]=fn_802D7E1C(fn_802D6A9C(),p->switchId[i]); n++;
                 if(slots[i]==0xff) slots[i]=i+4;
             }

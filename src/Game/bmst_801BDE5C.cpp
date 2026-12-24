@@ -161,7 +161,7 @@ extern "C" void fn_801BE2D0(char* this_) {
 
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_801BE6C4(char* this_, s32 state);
-extern "C" u8 fn_802D800C(void* mgr, s32 id);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
@@ -171,14 +171,14 @@ extern "C" void fn_801BE3BC(char* this_) {
     s32 found;
     if (*(u32*)(this_ + 0x230) & 0x2000) {
         s32 id = *(s32*)(this_ + 0x2b0);
-        if (id != 0 && fn_802D800C(fn_802D6A9C(), id)) {
+        if (id != 0 && isRoomSwitchSet(fn_802D6A9C(), id)) {
             *(u32*)(this_ + 0x230) &= ~0x2000;
             fn_801BE6C4(this_, 0);
         }
     }
     if (!(*(u32*)(this_ + 0x230) & 0x2000)) {
         s32 id = *(s32*)(this_ + 0x2b4);
-        if (id != 0 && fn_802D800C(fn_802D6A9C(), id)) {
+        if (id != 0 && isRoomSwitchSet(fn_802D6A9C(), id)) {
             *(u32*)(this_ + 0x230) |= 0x2000;
         }
     }

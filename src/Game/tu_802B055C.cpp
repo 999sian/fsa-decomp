@@ -42,7 +42,7 @@ extern "C" void fn_802B055C(char* p) {
 }
 
 extern "C" void* fn_802D6A9C();
-extern "C" u8 fn_802D800C(void*, u32);
+extern "C" u8 isRoomSwitchSet(void*, u32);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_801F0E34(void*, u32, s32);
 extern "C" u8 fn_801F2B20(void*, u32);
@@ -51,7 +51,7 @@ extern "C" const f32 lbl_805409AC;
 extern "C" void fn_802B0644(char* p) {
 switch (*(s32*)(p+0x230)) {
 case 0:
-if ((u8)((Actor*)p)->v11() || fn_802D800C(fn_802D6A9C(), *(u32*)(p+0x248)) || fn_802D800C(fn_802D6A9C(), *(u32*)(p+0x24c)) || fn_802D800C(fn_802D6A9C(), *(u32*)(p+0x250))) {
+if ((u8)((Actor*)p)->v11() || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x248)) || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x24c)) || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x250))) {
 *(s32*)(p+0x254)=1;
 if (!*(void**)(p+568)) *(void**)(p+568)=SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_805409A0,190,0,0,0,0,1);
 if (!*(void**)(p+572)) *(void**)(p+572)=SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_805409A0,191,0,0,0,0,1);
@@ -61,7 +61,7 @@ if (!*(void**)(p+580)) *(void**)(p+580)=SpawnParticleEffect(*(u32*)(p+4),p+0xc,l
 fn_801F0E34(p,0x30005,0); fn_801F0E34(p,0x30023,0); *(s32*)(p+0x230)=1;
 } break;
 case 1:
-if (!((u8)((Actor*)p)->v11() || fn_802D800C(fn_802D6A9C(), *(u32*)(p+0x248)) || fn_802D800C(fn_802D6A9C(), *(u32*)(p+0x24c)) || fn_802D800C(fn_802D6A9C(), *(u32*)(p+0x250)))) {
+if (!((u8)((Actor*)p)->v11() || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x248)) || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x24c)) || isRoomSwitchSet(fn_802D6A9C(), *(u32*)(p+0x250)))) {
 *(s32*)(p+0x254)=0;
 if (*(JPABaseEmitter**)(p+568)) { (*(JPABaseEmitter**)(p+568))->becomeInvalidEmitter(); *(JPABaseEmitter**)(p+568)=0; }
 if (*(JPABaseEmitter**)(p+572)) { (*(JPABaseEmitter**)(p+572))->becomeInvalidEmitter(); *(JPABaseEmitter**)(p+572)=0; }

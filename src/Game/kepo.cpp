@@ -146,7 +146,7 @@ extern "C" void fn_801D0ED0(void* self);
 extern "C" void fn_801D0E58(void* self);
 extern "C" void fn_801D2608(void* anim, void* arg, s32 n);
 extern "C" void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
-extern "C" u8 fn_802D800C(void* mgr, u32 kind);
+extern "C" u8 isRoomSwitchSet(void* mgr, u32 kind);
 extern "C" void fn_8021ABC0(void* p);
 #pragma float_expressions on
 #pragma opt_propagation off
@@ -184,7 +184,7 @@ extern "C" void fn_80219E4C(u8* self) {
     if ((*(u32*)(self + 0x90) >> 19) & 1) {
         *(s32*)(self + 0x2b4) = 2;
     } else {
-        if (flag || bVar1 || ((v2 = *(s32*)(self + 0x2b0)) != 0 && fn_802D800C(fn_802D6A9C(), v2))) {
+        if (flag || bVar1 || ((v2 = *(s32*)(self + 0x2b0)) != 0 && isRoomSwitchSet(fn_802D6A9C(), v2))) {
             *(s32*)(self + 0x2b4) = 1;
             *(u32*)(self + 0x230) &= ~0x10000;
         } else {

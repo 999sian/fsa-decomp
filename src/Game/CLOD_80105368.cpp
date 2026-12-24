@@ -8,7 +8,7 @@ extern "C" void v03__5ActorFv(void*);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_801053E8(char*,s32);
 extern "C" void fn_80239914(f32*,s32,s32);
-extern "C" u8 fn_802D800C(void*,s32);
+extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void fn_800FE3EC(void*,s32,JGeometry::TVec3f*,s32);
 extern "C" u8 fn_800FD894(void*,s32,s32,s32);
 extern "C" s32 fn_800FDEA0(void*,JGeometry::TVec3f*,JGeometry::TVec3f*,s32*,s32*,s32,f32);
@@ -78,7 +78,7 @@ extern "C" void fn_801056E4(char* p) {
         fn_80239914((f32*)&box,*(s32*)(p+4),*(s32*)(p+0x198));
     }
     s32 bit=*(s32*)(p+0x368);
-    if(bit>0 && fn_802D800C(fn_802D6A9C(),bit)) {
+    if(bit>0 && isRoomSwitchSet(fn_802D6A9C(),bit)) {
         p[0x11c]=0;
         return;
     }

@@ -33,7 +33,7 @@ extern "C" void* fn_801BD108(void* this_, s16 freeFlag) {
 }
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, s32 id);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801BD8C0(void* obj, const JGeometry::TVec3<f32>& pos, s32 angle);
@@ -42,7 +42,7 @@ extern const f32 lbl_8053EC70;
 static inline s16 ezmrGetSpeed(u8* this_) {
     s32 sw = *(s32*)(this_ + 0x2f0);
     s16 v = *(s16*)(this_ + 0x2f8);
-    if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) {
+    if (sw != 0 && isRoomSwitchSet(fn_802D6A9C(), sw)) {
         v = -v;
     }
     return v;
@@ -54,7 +54,7 @@ extern "C" void fn_801BD198(u8* this_) {
             s16 v = *(s16*)(t + 0x2f8);
             s32 sw = *(s32*)(t + 0x2f0);
             if (sw != 0) {
-                if (fn_802D800C(fn_802D6A9C(), sw)) {
+                if (isRoomSwitchSet(fn_802D6A9C(), sw)) {
                     v = -v;
                 }
             }
@@ -68,10 +68,10 @@ extern "C" void fn_801BD198(u8* this_) {
         *(s16*)(this_ + 0x2fc) = *(s16*)(this_ + 0x2fa) + 0x4000;
     }
     s16 ang = *(s16*)(this_ + 0x2fa);
-    JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-    f32 dx = JMath::sincosTable_.sinShort(ang);
+    JGeometry::TVec3<f32> pos(*(Vec*)(this_ + 0xc));
+    f32 dx = JMASSin(ang);
     dx *= lbl_8053EC70;
-    f32 dy = JMath::sincosTable_.cosShort(ang) * lbl_8053EC70;
+    f32 dy = JMASCos(ang) * lbl_8053EC70;
     pos.x += (f32)*(s32*)(this_ + 0x2f4) * dx;
     pos.y += (f32)*(s32*)(this_ + 0x2f4) * dy;
     u8* p = this_;
@@ -190,7 +190,7 @@ extern "C" void fn_801BD348(u8* this_) {
     s32 sw;
     sw = self->mSwitch;
     turn = self->mSpeed;
-    if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) {
+    if (sw != 0 && isRoomSwitchSet(fn_802D6A9C(), sw)) {
         turn = -turn;
     }
     if (turn < 0) {

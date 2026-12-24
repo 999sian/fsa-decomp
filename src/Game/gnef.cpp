@@ -216,7 +216,7 @@ struct GnefEffectData {
 extern const u8 lbl_8046F508[];
 extern void* lbl_804AA340[];
 extern "C" void fn_802D8050(void*, s32, s32, s32);
-extern "C" u8 fn_802D800C(void*, s32);
+extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_801F6884(void);
 extern "C" void fn_8022CA6C(s32, s32, s32);
 extern "C" u8 fn_802ED538(u8*);
@@ -316,7 +316,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         }
         break;
     case 4:
-        if (fn_802D800C(fn_802D6A9C(), self->m258)) {
+        if (isRoomSwitchSet(fn_802D6A9C(), self->m258)) {
             GetActorPool();
             if (fn_801F68E0()) {
                 {

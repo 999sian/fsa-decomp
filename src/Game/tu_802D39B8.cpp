@@ -1220,12 +1220,14 @@ extern "C" void fn_802D6BF8(char*, u8 value) {
 extern f32 lbl_80541120;
 extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     for (s32 i = 0; i < 8; i++) {
-        if (id == roomArrays()->owners13188[i] && roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
-            roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
-            roomArrays()->owners13128[i] = -1;
-            roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
-            roomArrays()->owners13188[i] = -1;
-            return;
+        if (id == roomArrays()->owners13188[i]) {
+            if (roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
+                roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
+                roomArrays()->owners13128[i] = -1;
+                roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
+                roomArrays()->owners13188[i] = -1;
+                return;
+            }
         }
     }
 }
@@ -1233,7 +1235,7 @@ extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
 extern "C" BOOL fn_802D6D70(void* unused, const JGeometry::TVec2<f32>* a, const JGeometry::TVec2<f32>* b, s32 owner, u32 key) {
     bool found = false;
     for (s32 i = 0; i < 8; i++) {
-        if (roomPositionEquals(roomArrays()->positions13148[i], *(JGeometry::TVec2<f32>*)b) && key == *(u32*)&roomArrays()->owners13188[i]) {
+        if (roomPositionEquals(roomArrays()->positions13148[i], *(JGeometry::TVec2<f32>*)b) && key == roomArrays()->owners13188[i]) {
             found = true;
             break;
         }
@@ -1650,7 +1652,7 @@ extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
     }
 }
 
-extern "C" bool fn_802D800C(char* p, s32 bit) {
+extern "C" bool isRoomSwitchSet(char* p, s32 bit) {
     RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
     return ((1U << bit) & rooms->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)]) != 0;
 }

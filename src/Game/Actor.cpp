@@ -86,7 +86,7 @@ void* fn_802D6A9C();                        /* returns the area/actor manager */
 void fn_802D766C(void* mgr, u8 a, u32 b);
 void fn_802D7704(void* mgr, s32 a, u8 b, u32 c);
 void fn_802D7E04(void* mgr, u32 kind);
-void* fn_802D800C(void* mgr, u32 kind);
+void* isRoomSwitchSet(void* mgr, u32 kind);
 void fn_802D8050(void* mgr, u32 kind, u32 a, u32 b);
 u8 fn_802265DC(f32* b, int a, int c);
 void* fn_8020D58C();
@@ -283,7 +283,7 @@ void Actor::v12() {
 u32 Actor::v11() {
     u32 result;
     if (v13() != 0) {
-        result = reinterpret_cast<u32>(fn_802D800C(fn_802D6A9C(), v13()));
+        result = reinterpret_cast<u32>(isRoomSwitchSet(fn_802D6A9C(), v13()));
     } else {
         result = 0;
     }

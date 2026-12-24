@@ -172,7 +172,7 @@ extern const f32 lbl_8053CC88;
 extern const f32 lbl_8053CC8C;
 extern "C" u8 lbl_8049EA58[]; /* MrmtMessage[MRMT_MESSAGE_COUNT] */
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* a, s32 b);
+extern "C" u8 isRoomSwitchSet(void* a, s32 b);
 extern "C" void fn_80125BF4(void);
 extern "C" u8 fn_803865B8(s32 idx);
 extern "C" void fn_80388EEC(s32 idx);
@@ -220,7 +220,7 @@ extern "C" void fn_801306BC(u8* this_) {
                 fn_80125BF4();
             }
         }
-        if (fn_802D800C(fn_802D6A9C(), self->mStartSwitch)) {
+        if (isRoomSwitchSet(fn_802D6A9C(), self->mStartSwitch)) {
             setState((u8*)self, MRMT_STATE_LINE_UP);
         }
         break;

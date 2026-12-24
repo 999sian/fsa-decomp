@@ -146,14 +146,14 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_8018E30C(char* this_, s32 state);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 p);
 extern "C" void fn_802D8050(void* mgr, void* a, void* b, void* c);
-extern "C" bool fn_802D800C(void* mgr, void* a);
+extern "C" bool isRoomSwitchSet(void* mgr, void* a);
 
 extern "C" void fn_8018E890(void) {}
 extern "C" void fn_8018E894(char* this_, s32 v) { *(s32*)(this_ + 0x234) = v; }
 extern "C" void* fn_8018E89C(void) { return fn_80138A30(lbl_8053AAF8); }
 extern "C" void fn_8018E8C0(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
 extern "C" void fn_8018E8DC(void* a, void* b, void* c) { fn_802D8050(fn_802D6A9C(), a, b, c); }
-extern "C" void fn_8018E930(void* a) { fn_802D800C(fn_802D6A9C(), a); }
+extern "C" void fn_8018E930(void* a) { isRoomSwitchSet(fn_802D6A9C(), a); }
 
 struct ActorVt_bph2 {
     virtual void v0();
@@ -1402,10 +1402,10 @@ extern "C" s32 fn_8018DA6C(char* this_) {
     if (*(u8*)(this_ + 0x27b) == 1) {
         return 0;
     }
-    if (fn_802D800C(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 12) & 0x1f)) &&
-        fn_802D800C(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 17) & 0x1f)) &&
-        fn_802D800C(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 22) & 0x1f)) &&
-        fn_802D800C(fn_802D6A9C(), (void*)(*(u32*)(this_ + 0x90) >> 27))) {
+    if (isRoomSwitchSet(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 12) & 0x1f)) &&
+        isRoomSwitchSet(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 17) & 0x1f)) &&
+        isRoomSwitchSet(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 22) & 0x1f)) &&
+        isRoomSwitchSet(fn_802D6A9C(), (void*)(*(u32*)(this_ + 0x90) >> 27))) {
         for (i = 0; i < 4; i++) {
             if (fn_8023F264(i) && (v = *(s32*)(this_ + 0x4), v == fn_8023DE58(i)) && !fn_8022F478(i) &&
                 fn_80230188(i) && *(u8*)(this_ + 0x29c) == 1) {

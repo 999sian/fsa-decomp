@@ -205,7 +205,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
-extern "C" u8 fn_802D800C(void* mgr, u32 id);
+extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
 extern "C" void fn_802D7E34(void* mgr, u32 id);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" void fn_8022ADE4(void);
@@ -568,7 +568,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         if (this_->mState == 2 || this_->mState == 4) {
             f32 dx = this_->mTarget.x - this_->mPos.x;
             f32 dy = this_->mTarget.y - this_->mPos.y;
-            if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
+            if (isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
                 if (dolsqrtfull(dx * dx + dy * dy) < lbl_8053D720 && this_->mColorIdx != 3) {
                     this_->mColorIdx = 3;
                     this_->mTimers[0] = 10;
@@ -614,7 +614,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
 
     switch (this_->mState) {
     case 0:
-        if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f)) {
+        if (isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f)) {
             if (bpohInView(ax, ay, bx, by)) {
                 fn_8022ADE4();
                 this_->mState = 1;
@@ -740,7 +740,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             fn_801F0E34(this_, 0x40020, 0);
         }
         if (fn_80138A30(lbl_8053AAF8) > 1 && this_->mColorIdx == 3 &&
-            !fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
+            !isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
             this_->mTimers[2] = 0;
             this_->mCount248 = 60;
         }

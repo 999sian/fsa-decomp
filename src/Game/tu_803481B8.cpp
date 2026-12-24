@@ -2,7 +2,7 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/Spbg.h"
 extern "C" char* fn_802D6A9C();
-extern "C" bool fn_802D800C(char*,s32);
+extern "C" bool isRoomSwitchSet(char*,s32);
 
 
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
@@ -48,7 +48,7 @@ extern "C" void fn_8034821C(Spbg* part) {
         switch (part->mKind) {
         case SPBG_GATE:
             if (part->mOpenFrames >= SPBG_GATE_FRAMES) {
-                if (!fn_802D800C(fn_802D6A9C(), part->mOpenedFlag)) fn_802D8050(fn_802D6A9C(), part->mOpenedFlag, 1, 255);
+                if (!isRoomSwitchSet(fn_802D6A9C(), part->mOpenedFlag)) fn_802D8050(fn_802D6A9C(), part->mOpenedFlag, 1, 255);
                 part->mOpenFrames = SPBG_GATE_FRAMES;
             }
             if (part->mOpenFrames < SPBG_GATE_FRAMES) {
@@ -58,7 +58,7 @@ extern "C" void fn_8034821C(Spbg* part) {
             break;
         case SPBG_DOOR:
             if (part->mOpenFrames >= SPBG_DOOR_FRAMES) {
-                if (!fn_802D800C(fn_802D6A9C(), part->mOpenedFlag)) fn_802D8050(fn_802D6A9C(), part->mOpenedFlag, 1, 255);
+                if (!isRoomSwitchSet(fn_802D6A9C(), part->mOpenedFlag)) fn_802D8050(fn_802D6A9C(), part->mOpenedFlag, 1, 255);
                 part->mOpenFrames = SPBG_DOOR_FRAMES;
             }
             if (part->mOpenFrames < SPBG_DOOR_FRAMES) {
@@ -115,7 +115,7 @@ extern "C" void fn_8034821C(Spbg* part) {
         break;
     }
     case SPBG_DOOR: {
-        if (!fn_802D800C(fn_802D6A9C(), part->mHiddenFlag)) {
+        if (!isRoomSwitchSet(fn_802D6A9C(), part->mHiddenFlag)) {
             f32 progress = (f32)part->mOpenFrames / 30.0f;
             SceneCastleModels* scene = (SceneCastleModels*)fn_801902C0();
             if (scene->mDoor.mModel != 0 && scene->mDoor.mVisible == 0) {
@@ -144,7 +144,7 @@ extern "C" void fn_8034821C(Spbg* part) {
 }
 
 extern "C" char* fn_802D6A9C();
-extern "C" bool fn_802D800C(char* p, s32 bit);
+extern "C" bool isRoomSwitchSet(char* p, s32 bit);
 extern "C" void fn_80348698(s32* this_) {
     this_[0x8D] = this_[0x24] & 0xF;
     this_[0x8E] = (u32)this_[0x24] >> 22 & 0x1F;
@@ -153,7 +153,7 @@ extern "C" void fn_80348698(s32* this_) {
     *(u8*)(this_ + 0x92) = 0;
     this_[0x90] = 0;
     char* rooms = fn_802D6A9C();
-    if (fn_802D800C(rooms, this_[0x8E]) == 1) {
+    if (isRoomSwitchSet(rooms, this_[0x8E]) == 1) {
         switch (this_[0x8D]) {
         case 0:
             this_[0x90] = 0x78;

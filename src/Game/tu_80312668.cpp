@@ -89,7 +89,7 @@ struct GnefList8031 {
     u8* actors[1];
 };
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, u32 v);
+extern "C" u8 isRoomSwitchSet(void* mgr, u32 v);
 extern "C" void fn_80458F9C(void* obj, s32 v);
 extern void* lbl_8053AF80;
 extern void* lbl_8053AD70;
@@ -166,7 +166,7 @@ extern "C" void fn_803129AC(Actor* p) {
     u8* other;
     switch (*(s32*)(self + 0x230)) {
     case 0:
-        if (!fn_802D800C(fn_802D6A9C(), *(u32*)(self + 0x23c))) {
+        if (!isRoomSwitchSet(fn_802D6A9C(), *(u32*)(self + 0x23c))) {
             break;
         }
         fn_80458F9C(lbl_8053AF80, 0x3c);

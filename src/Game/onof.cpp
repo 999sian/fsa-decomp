@@ -54,7 +54,7 @@ extern u32 lbl_8046D8F8[];
 
 extern "C" void* GetActorPool(void);
 extern "C" void* fn_802D6A9C(void);
-extern "C" bool fn_802D800C(void* mgr, s32 id);
+extern "C" bool isRoomSwitchSet(void* mgr, s32 id);
 extern "C" bool fn_802D7888(void* mgr, s32 bit);
 extern "C" void fn_802D78B4(void* mgr, s32 bit, u8 set);
 extern "C" void fn_802A3948(void* g, void* pos, s32 a, s32 kind, s32 b);
@@ -301,7 +301,7 @@ extern "C" void* fn_802CBA78(void* this_, s16 freeFlag) {
 
 extern "C" void* GetActorPool(void);
 extern "C" void* fn_802D6A9C(void);
-extern "C" bool fn_802D800C(void* mgr, s32 id);
+extern "C" bool isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void fn_802A3948(void* g, void* pos, s32 a, s32 kind, s32 b);
 extern "C" s32 SpawnParticleEffect(s32 kind, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern void* lbl_8053AC98;
@@ -322,7 +322,7 @@ extern "C" void fn_802CBAFC(u8* this_) {
             for (s32 k = 0; k < 4; k++) {
                 if (*(u32*)(this_ + 0x244) == (((u32)v >> lbl_8046D8F8[k]) & 0x1f)) {
                     *(u32*)(this_ + 0x258) = tag;
-                    if (fn_802D800C(fn_802D6A9C(), *(s32*)(this_ + 0x258))) {
+                    if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)(this_ + 0x258))) {
                         fn_802A3948(lbl_8053AC98, this_ + 0xc, 0, *(s32*)(this_ + 4), 0xbe);
                         if (*(u32*)(this_ + 0x230) == 0) {
                             *(s32*)(this_ + 0x230) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_80540DC0, 0x428, 1, 0, 0, 0, 1);

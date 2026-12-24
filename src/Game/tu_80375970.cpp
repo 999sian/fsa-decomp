@@ -50,7 +50,7 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(int a,
 extern char lbl_804AE678[];
 extern "C" void* GetActorPool(void);
 extern "C" void* fn_802D6A9C(void);
-extern "C" unsigned char fn_802D800C(void* mgr, unsigned int kind);
+extern "C" unsigned char isRoomSwitchSet(void* mgr, unsigned int kind);
 extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern "C" void fn_802A3884(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern unsigned int lbl_80475138[];
@@ -188,7 +188,7 @@ extern "C" void* fn_80375DBC(void* param_1, short param_2) {
 
 extern "C" void* GetActorPool(void);
 extern "C" void* fn_802D6A9C(void);
-extern "C" unsigned char fn_802D800C(void* mgr, unsigned int kind);
+extern "C" unsigned char isRoomSwitchSet(void* mgr, unsigned int kind);
 extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern unsigned int lbl_80475138[];
 extern void* lbl_8053AC98;
@@ -210,7 +210,7 @@ extern "C" void fn_80375E38(char* param_1) {
             for (s32 j = 0; j < 4; j++) {
                 if (*(u32*)(param_1 + 0x248) == GetLockSwitchNo(bits, j)) {
                     *(u32*)(param_1 + 0x254) = kind;
-                    if (fn_802D800C(fn_802D6A9C(), *(u32*)(param_1 + 0x254))) {
+                    if (isRoomSwitchSet(fn_802D6A9C(), *(u32*)(param_1 + 0x254))) {
                         fn_802A3948(lbl_8053AC98, param_1 + 0xc, 0, *(s32*)(param_1 + 4), 0x35);
                         *(u32*)(param_1 + 0x234) = 2;
                         break;

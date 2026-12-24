@@ -31,7 +31,7 @@ void fn_802E03EC(void) {}
 extern "C" void* fn_802D6A9C(void);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" s32 fn_802373EC(s32 player);
-extern "C" bool fn_802D800C(void* rec, u32 id);
+extern "C" bool isRoomSwitchSet(void* rec, u32 id);
 extern "C" void fn_802D7790(void* rec, u32 room, u32 mask);
 extern "C" void fn_802D77BC(void* rec, u32 room, u32 mask);
 extern "C" void fn_802D77E4(void* rec, u32 room, u32 mask);
@@ -54,7 +54,7 @@ struct Vwmd {
                 break;
             }
         }
-        if (fn_802D800C(fn_802D6A9C(), switchId) || found) {
+        if (isRoomSwitchSet(fn_802D6A9C(), switchId) || found) {
             fn_802D7790(fn_802D6A9C(), room, 2);
         } else {
             fn_802D77BC(fn_802D6A9C(), room, 2);
@@ -74,7 +74,7 @@ void Vwmd::update() {
                 break;
             }
         }
-        if (fn_802D800C(fn_802D6A9C(), switchId) || found) {
+        if (isRoomSwitchSet(fn_802D6A9C(), switchId) || found) {
             fn_802D7790(fn_802D6A9C(), room, 2);
         } else {
             fn_802D77BC(fn_802D6A9C(), room, 2);
@@ -83,7 +83,7 @@ void Vwmd::update() {
     if (params & 0xC) {
         s32 id = switchId;
         if ((s32)id != 0) {
-            if (fn_802D800C(fn_802D6A9C(), id)) {
+            if (isRoomSwitchSet(fn_802D6A9C(), id)) {
                 fn_802D77BC(fn_802D6A9C(), room, params & 0xC);
             } else {
                 fn_802D7790(fn_802D6A9C(), room, 0xC);
@@ -93,7 +93,7 @@ void Vwmd::update() {
     if (params & 0x3000) {
         s32 id = switchId;
         if (id != 0) {
-            if (fn_802D800C(fn_802D6A9C(), id)) {
+            if (isRoomSwitchSet(fn_802D6A9C(), id)) {
                 fn_802D77BC(fn_802D6A9C(), room, params & 0x3000);
             } else {
                 fn_802D7790(fn_802D6A9C(), room, 0x3000);

@@ -179,7 +179,7 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
         lbl_8053AC44 = 1;
         lbl_8053AC40 = -256.0f;
     }
-    f32 px, py, u0, Y, f, X, sA, cA, cq, sq, base, sk;
+    f32 px, py, u0, sA, f, cA, cq, sq, base, sk;
     u16 ua = (u16)a;
     f32 t = 0.5f * (f32)(ua + (u16)b);
     s32 idx = (s32)(t + (t > lbl_8053F5FC ? 0.5f : -0.5f));
@@ -187,7 +187,7 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     px = pos[0];
     s16 d = (s16)((s16)idx - a);
     base = lbl_8053AC40;
-    u0 = lbl_8053F600;
+    u0 = 1.0f;
     sk = scale * (u0 / (4.0f * tilt));
     sA = JMath::sincosTable_.mTable[ua >> 5].first;
     cA = JMath::sincosTable_.mTable[ua >> 5].second;
@@ -196,21 +196,21 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     cq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].second;
     sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
     f32 u1 = 0.0f;
-    X = sA * sq + cA * cq;
-    Y = sA * cq - cA * sq;
-    X *= f;
-    Y *= f;
+    f32 cs = cA * sq;
+    cA = sA * sq + cA * cq;
+    sA = sA * cq - cs;
+    cA *= f;
+    sA *= f;
     volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)0xCC008000;
-    fifo->f32 = px + Y;
-    fifo->f32 = base + (py + X);
+    fifo->f32 = px + sA;
+    fifo->f32 = base + (py + cA);
     fifo->f32 = base;
     fifo->f32 = u0;
     fifo->f32 = sk;
-    f = Y;
-    f = -f;
-    X = -X;
+    f = -sA;
+    cA = -cA;
     fifo->f32 = px + f;
-    fifo->f32 = base + (py + X);
+    fifo->f32 = base + (py + cA);
     fifo->f32 = base;
     fifo->f32 = u1;
     fifo->f32 = sk;
@@ -357,7 +357,7 @@ extern "C" void fn_801E6EAC(void);
 extern "C" void UpdateEmitterPosition(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* a, u16 b);
+extern "C" u8 isRoomSwitchSet(void* a, u16 b);
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_801E90C4(char* p) {
@@ -366,7 +366,7 @@ extern "C" void fn_801E90C4(char* p) {
         u16 sVar = *(u16*)(p + 0x94);
         if (sVar != 0) {
             void* a = fn_802D6A9C();
-            if (fn_802D800C(a, sVar) != 0) {
+            if (isRoomSwitchSet(a, sVar) != 0) {
                 *(u32*)(p + 0x230) |= 0x2000;
                 if (*(void**)(p + 0x3c0) != 0) {
                     void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);

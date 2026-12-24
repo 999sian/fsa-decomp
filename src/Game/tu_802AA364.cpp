@@ -48,7 +48,7 @@ extern "C" void fn_801F0D20(void* a, unsigned int b);
 extern "C" void fn_801F35AC(void* a);
 extern "C" void LoadBgCharData(void* a, void* b, int c, int d, int e, int f);
 extern "C" void* fn_802D6A9C(void);
-extern "C" unsigned char fn_802D800C(void* mgr, int kind);
+extern "C" unsigned char isRoomSwitchSet(void* mgr, int kind);
 extern void* lbl_8053AC98;
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
@@ -90,7 +90,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
         }
         break;
     case ShutterActor::WAIT_FOR_EVENT:
-        if (fn_802D800C(fn_802D6A9C(), shutter->mEventBit)) {
+        if (isRoomSwitchSet(fn_802D6A9C(), shutter->mEventBit)) {
             fn_801F0D20(shutter, ShutterActor::OPEN_SEQUENCE);
             shutter->mState = ShutterActor::BEGIN_OPENING;
         }
@@ -181,7 +181,7 @@ extern "C" void fn_802AA868(void* self) {
     p[0x8c] = 0;
     room = fn_80226AE0(f + 3, p[1]);
     *(unsigned short*)((unsigned char*)self + 0x244) = fn_802F9908(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), p[1], room);
-    cVar = fn_802D800C(fn_802D6A9C(), p[0x8d]);
+    cVar = isRoomSwitchSet(fn_802D6A9C(), p[0x8d]);
     if (cVar != 0) {
         float x;
         float y;

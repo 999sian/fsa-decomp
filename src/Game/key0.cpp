@@ -1665,7 +1665,7 @@ extern "C" void fn_802C5284(char* p) {
 extern "C" u8 fn_802D7544(void* mgr, s32 index);
 extern "C" void fn_802D7584(void* mgr, s32 index, s32 value);
 extern "C" u8 fn_8022F9E4(s32 index, void* a, s32 b, s32 c);
-extern "C" u8 fn_802D800C(void* mgr, s32 index);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 index);
 extern "C" u8 fn_802DCD0C(void* mgr);
 #pragma opt_lifetimes off
 extern "C" void fn_802C52DC(u8* p) {
@@ -1718,7 +1718,7 @@ extern "C" void fn_802C52DC(u8* p) {
         }
         break;
     case 2:
-        if (!fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x270))) {
+        if (!isRoomSwitchSet(fn_802D6A9C(), *(s32*)(p + 0x270))) {
             *(s32*)(p + 0x240) = 0;
         } else {
             *(u8*)(p + 0x11c) = 0;
@@ -1728,7 +1728,7 @@ extern "C" void fn_802C52DC(u8* p) {
         *(s32*)(p + 0x240) = 6;
         break;
     case 4:
-        if (!fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x270))) {
+        if (!isRoomSwitchSet(fn_802D6A9C(), *(s32*)(p + 0x270))) {
             *(s32*)(p + 0x240) = 1;
         } else {
             *(u8*)(p + 0x11c) = 0;

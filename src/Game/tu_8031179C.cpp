@@ -3,7 +3,7 @@
 #include "Game/Actor.h"
 #include "JSystem/JMath/JMath.h"
 
-extern "C" u8 fn_802D800C(void*, s32);
+extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void fn_8022FEB8(f32*, s32, void*, s32, s32);
 extern "C" void fn_8022FF8C(s32, f32*, s32, void*, s32, s32);
@@ -132,7 +132,7 @@ extern "C" void fn_80311CD0(Actor* actor) {
         if (!fn_802300EC()) {
             break;
         }
-        if ((u8)fn_802D800C(fn_802D6A9C(), 0x14)) {
+        if ((u8)isRoomSwitchSet(fn_802D6A9C(), 0x14)) {
             void* completedDialogHandle=*(void**)(((u8*)actor)+0x198);
             s32 completedDialogRoom=*(s32*)(((u8*)actor)+4);
             completedDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
@@ -223,7 +223,7 @@ searchDone:
         }
         break;
     case 2:
-        if ((u8)fn_802D800C(fn_802D6A9C(),0x14)==0) {
+        if ((u8)isRoomSwitchSet(fn_802D6A9C(),0x14)==0) {
             fn_8031179C(((u8*)actor));
         } else if (((u8*)actor)[0x25a]==0) {
             fn_802A3948(lbl_8053AC98,((u8*)actor)+0x240,0,0,0x7a);
@@ -241,7 +241,7 @@ searchDone:
             }
             s32 message;
             if (fn_8022E438(player,*(s32*)(((u8*)actor)+0x250))) {
-                if ((u8)fn_802D800C(fn_802D6A9C(),0x14)) message=0x834;
+                if ((u8)isRoomSwitchSet(fn_802D6A9C(),0x14)) message=0x834;
                 else message=0x832;
             } else message=0x833;
             void* followupDialogHandle=*(void**)(((u8*)actor)+0x198);
@@ -281,7 +281,7 @@ extern "C" Actor* fn_803122F8(Actor* p, s16 n) {
 }
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void*, s32);
+extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
 extern "C" void* lbl_8053AC98;
@@ -304,7 +304,7 @@ extern "C" void fn_80312358(Actor* p) {
     *((u8*)p + 0x259) = 0;
     *((u8*)p + 0x25a) = 0;
     base = fn_802D6A9C();
-    if ((u8)fn_802D800C(base, 0x14) != 0) {
+    if ((u8)isRoomSwitchSet(base, 0x14) != 0) {
         base = fn_802D6A9C();
         fn_802A3948(lbl_8053AC98, (u8*)base + 0x13280, 0, 0, 0x7a);
     } else {

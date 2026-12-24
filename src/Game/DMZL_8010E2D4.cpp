@@ -863,7 +863,7 @@ extern "C" void fn_801D2608(void*, void*, s32);
 extern "C" void fn_801D22DC(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void*, s32);
+extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" char lbl_8049D1A0[];
 extern "C" void* lbl_80539EF8;
 extern "C" const f32 lbl_8053C55C;
@@ -881,7 +881,7 @@ extern "C" void fn_80111E38(u8* this_) {
     fn_801D22DC(this_ + 0x32c, 0, 2, 0);
     fn_801D1F14(this_ + 0x32c, lbl_8053C55C);
     if (*(s32*)(this_ + 0x234) == 2) {
-        if (fn_802D800C(fn_802D6A9C(), *(s32*)(this_ + 0x250))) {
+        if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)(this_ + 0x250))) {
             switch (*(s32*)(this_ + 0x234)) {
             case 0:
             case 1:

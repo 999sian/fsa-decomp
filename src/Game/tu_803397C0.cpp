@@ -395,7 +395,7 @@ extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" s32 fn_801F8544(void*,u32,s32,void*,s32);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void*,s32);
+extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" u8 fn_801F6758(void*,s32,f32);
 extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
@@ -525,7 +525,7 @@ u8* obj=ActorPool_GetByHandle(GetActorPool(),idx);
 if(obj){JGeometry::TVec3f vel(lbl_805420E8,lbl_805420E8,lbl_8054212C);*(JGeometry::TVec3f*)(obj+0x3c)=vel;}
 }}
 *(u8*)(self + 0x11c)=0;break;
-case 4:if(fn_802D800C(fn_802D6A9C(),*(s32*)(self + 0x250))){*(s32*)(self + 0x230)=0;*(s32*)(self + 0x238)=0;}break;
+case 4:if(isRoomSwitchSet(fn_802D6A9C(),*(s32*)(self + 0x250))){*(s32*)(self + 0x230)=0;*(s32*)(self + 0x238)=0;}break;
 }
 if(*(s32*)(self + 0x230)!=0 && *(s32*)(self + 0x230)!=4){
 f32 xpos=*(f32*)(self + 0xc); f32 ypos=*(f32*)(self + 0x10)-*(f32*)(self + 0x14); f32 y=ypos; JGeometry::TVec3f pos; pos.set(xpos,y,lbl_805420E8);

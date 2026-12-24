@@ -79,7 +79,7 @@ static inline void Rusa_CalcPush(char* p, const JGeometry::TVec3f* v, JGeometry:
 }
 
 
-extern "C" u8 fn_802D800C(void* cr, s32 id);
+extern "C" u8 isRoomSwitchSet(void* cr, s32 id);
 extern "C" s32 fn_801D05F8(char* p, void* pos, f32 r);
 
 static inline void Rusa_Finish(char* p) {
@@ -229,7 +229,7 @@ static inline u8 Rusa_CanStart(char* p) {
     case 2:
     case 3:
         sw = *(s32*)(p + 0x2b0);
-        if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) {
+        if (sw != 0 && isRoomSwitchSet(fn_802D6A9C(), sw)) {
             go = 1;
         }
         break;
@@ -505,7 +505,7 @@ extern "C" void fn_80211C94(char* p) {
     case 5:
         if (*(s32*)(p + 0x2ac) == 3) {
             s32 sw = *(s32*)(p + 0x2b0);
-            if (sw != 0 && !fn_802D800C(fn_802D6A9C(), sw)) {
+            if (sw != 0 && !isRoomSwitchSet(fn_802D6A9C(), sw)) {
                 Rusa_Finish(p);
                 break;
             }

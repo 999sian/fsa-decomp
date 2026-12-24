@@ -25,7 +25,7 @@ extern "C" s32 fn_80226AE0(void*, u32);
 extern "C" u16 fn_802F9908(void*, u32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void*, s32);
+extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_802A3884(void*, void*, s32, u32, u16);
 extern void* lbl_8053AB10;
 extern const u32 lbl_8046C828[];
@@ -147,7 +147,7 @@ self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4
             if (fn_8023513C(player) == 1 || fn_802353AC(player) == 1 ||
                 fn_80233DA4(player) == 1 || fn_80235004(player) == 1) break;
             kind = self->v13();
-            if (!fn_802D800C(fn_802D6A9C(), kind)) {
+            if (!isRoomSwitchSet(fn_802D6A9C(), kind)) {
                 if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
                     found = false;
                     kind = *(s32*)((u8*)GetActorPool() + 0x1008);
@@ -195,10 +195,10 @@ self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4
             if ((u32)self->field_234 <= 1 || self->field_234 == 5) {
                 actor = self->field_264;
                 if (actor >= 0) {
-                    if (fn_802D800C(fn_802D6A9C(), actor)) { *(u8*)(p + 0x11c) = 0; break; }
+                    if (isRoomSwitchSet(fn_802D6A9C(), actor)) { *(u8*)(p + 0x11c) = 0; break; }
                 } else {
                     actor = self->field_260;
-                    if (actor >= 0 && fn_802D800C(fn_802D6A9C(), actor)) { *(u8*)(p + 0x11c) = 0; break; }
+                    if (actor >= 0 && isRoomSwitchSet(fn_802D6A9C(), actor)) { *(u8*)(p + 0x11c) = 0; break; }
                 }
                 if (self->field_234 == 0 || self->field_234 == 5) { self->v10(0xff, 0); fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
                 else { fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
@@ -238,7 +238,7 @@ static inline void checkLinkedSwitch(Tu2A6A4CActor* p, const u32* shift, u32 par
     for (s32 k = 0; k < 4; k++, shift++) {
         if (*(u32*)((u8*)p + 0x25c) == ((param >> *shift) & 0x1f)) {
             *(u32*)((u8*)p + 0x260) = param >> 27;
-            if (fn_802D800C(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
+            if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
                 p->v19(-1);
                 *((u8*)p + 0x11c) = 0;
             } else if (*(u16*)((u8*)p + 0x258) == 0x13 || *(u16*)((u8*)p + 0x258) == 0x51) {
@@ -295,7 +295,7 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
                     for (s32 k = 0; k < 4; k++) {
                         if (*(u32*)((u8*)p + 0x25c) == ((v >> lbl_8046C828[k]) & 0x1f)) {
                             *(u32*)((u8*)p + 0x260) = v >> 27;
-                            if (fn_802D800C(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
+                            if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
                                 p->v19(-1);
                                 *((u8*)p + 0x11c) = 0;
                             } else if (*(u16*)((u8*)p + 0x258) == 0x13 || *(u16*)((u8*)p + 0x258) == 0x51) {
@@ -323,7 +323,7 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
             }
         }
     } else {
-        if (fn_802D800C(fn_802D6A9C(), sw)) {
+        if (isRoomSwitchSet(fn_802D6A9C(), sw)) {
             p->v19(-1);
             *((u8*)p + 0x11c) = 0;
         } else if (*(u16*)((u8*)p + 0x258) == 0x43 || *(u16*)((u8*)p + 0x258) == 0x68 ||

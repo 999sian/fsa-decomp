@@ -233,7 +233,7 @@ u8 fn_80234F68(s32 idx);
 s32 fn_801F2718(Actor* a, u32 fourcc);
 void fn_8023A89C(void* box, s32 room, void* out);
 u8 fn_8023A97C(s32 idx, void* box, s32 room, void* out);
-u8 fn_802D800C(void* mgr, s32 idx);
+u8 isRoomSwitchSet(void* mgr, s32 idx);
 u16 fn_802F9908(void* mgr, s32 room, u32 key);
 void SpawnParticleEffect(s32 room, Vec* vec, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 void fn_801F0E34(Actor* a, u32 id, s32 n);
@@ -351,7 +351,7 @@ extern "C" void fn_802ADC18(Actor* a) {
     case 1: {
         s32 n = *(s32*)(p + 0x238);
         if (n != 0) {
-            if (fn_802D800C(fn_802D6A9C(), n)) *(s32*)(p + 0x230) = 2;
+            if (isRoomSwitchSet(fn_802D6A9C(), n)) *(s32*)(p + 0x230) = 2;
         } else {
             *(s32*)(p + 0x230) = 2;
         }

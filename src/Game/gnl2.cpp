@@ -438,7 +438,7 @@ struct Gnl2Layout {
 extern const Gnl2Layout lbl_8046EA10;
 extern "C" s32 fn_80138A30(void* game);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, s32 id);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 
 struct Gnl2Actor {
@@ -510,7 +510,7 @@ extern "C" void Gnl2_Init(Gnl2Actor* this_) {
     this_->unk_2E8 = 0;
     this_->unk_2EC = 0;
     this_->mAlpha = 0xff;
-    if (!fn_802D800C(fn_802D6A9C(), this_->mFlagId)) {
+    if (!isRoomSwitchSet(fn_802D6A9C(), this_->mFlagId)) {
         for (i = 0; i < 4; i++) {
             this_->mPointPos[i].x = this_->mPos.x + sPointX[this_->mLayout][i];
             this_->mPointPos[i].y = this_->mPos.y + sPointY[this_->mLayout][i];

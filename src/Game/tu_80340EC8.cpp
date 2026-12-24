@@ -11,7 +11,7 @@ extern "C" void __dt__5ActorFv(Actor* self, s32 flag);
 extern f32 lbl_805422E0;
 extern const f32 lbl_805422C4;
 extern "C" s32 fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(s32, s32);
+extern "C" u8 isRoomSwitchSet(s32, s32);
 extern "C" s32 fn_802D6A9C();
 extern "C" void PSMTXIdentity(f32 m[3][4]);
 extern "C" void fn_801F06F0(u8* p, void* a, s32 b, void* c, s32 d, f32 e, f32 f);
@@ -51,8 +51,9 @@ extern "C" void fn_80340EC8(u8* p) {
             m[2][1] = m[2][0] = m[1][2] = m[1][0];
             m[2][2] = d;
         }
+        f32 s;
         rec.w18 = m;
-        f32 s = *(volatile f32*)&lbl_805422C4;
+        s = lbl_805422C4;
         fn_801F06F0(p, lbl_80471EC8, *(s32*)(p + 0x23c), &rec, 7, s, s);
     } else if (*(s32*)(p + 0x230) >= 4 && *(s32*)(p + 0x230) <= 7) {
         tu80340_draw(p, 0);
@@ -303,7 +304,7 @@ extern "C" void fn_803418B8(Actor* p) {
         }
     }
     *(f32*)((u8*)p + 0x250) = lbl_805422C4;
-    if (fn_802D800C(fn_802D6A9C(), *(s32*)((u8*)p + 0x248)) == 0 && ((u8*)lbl_8053AAF8)[0x7f] == 1) {
+    if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((u8*)p + 0x248)) == 0 && ((u8*)lbl_8053AAF8)[0x7f] == 1) {
         *(u8*)((u8*)p + 0x255) = 1;
     } else {
         *(u8*)((u8*)p + 0x255) = 0;

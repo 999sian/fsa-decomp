@@ -36,7 +36,7 @@ extern "C" void* fn_8038F720(void* this_, s16 freeFlag) {
 
 extern "C" s32 fn_8022F340(s32 p);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, s32 id);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
 extern "C" s32 fn_802373EC(s32 player);
 extern "C" s32 fn_8023725C(s32 player);
@@ -229,7 +229,7 @@ extern "C" void fn_8038F464(BeryFull* this_) {
 #pragma opt_common_subs reset
 static inline u8 beryCheckItem(Bery* this_) {
     s32 id = this_->mItemId[fn_8022F340(this_->mPlayer)];
-    return fn_802D800C(fn_802D6A9C(), id);
+    return isRoomSwitchSet(fn_802D6A9C(), id);
 }
 
 extern "C" void fn_8038DE74(Bery* this_) {
@@ -416,7 +416,7 @@ extern "C" void fn_802370FC(s32,s32);
 extern "C" void detach__5ActorFv(void*);
 static inline u8 beryCheckFullItem(BeryFull* actor) {
     s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
-    return fn_802D800C(fn_802D6A9C(), id);
+    return isRoomSwitchSet(fn_802D6A9C(), id);
 }
 #pragma peephole off
 extern "C" void fn_8038E368(BeryFull* this_) {

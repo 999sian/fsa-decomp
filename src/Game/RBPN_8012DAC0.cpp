@@ -4,7 +4,7 @@
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 extern "C" void* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, s32 flag);
+extern "C" u8 isRoomSwitchSet(void* mgr, s32 flag);
 extern "C" void fn_802A381C(void* mgr, void* pos, u32 room, s32 id);
 void operator delete(void* p);
 extern void* lbl_8049E848[];
@@ -61,7 +61,7 @@ extern "C" void fn_8012DB20(RBPN_Actor* this_) {
             break;
         }
         s32 flag = this_->mTriggerSwitch;
-        if (flag != 0 && fn_802D800C(fn_802D6A9C(), flag)) {
+        if (flag != 0 && isRoomSwitchSet(fn_802D6A9C(), flag)) {
             this_->mTimer = this_->mPeriod;
         }
         this_->mTimer++;

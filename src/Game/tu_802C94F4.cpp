@@ -40,7 +40,7 @@ extern "C" void* fn_802C94F4(void* this_, s16 freeFlag) {
 extern "C" void fn_802C9554(void) {}
 
 extern "C" u8* fn_802D6A9C(void);
-extern "C" u8 fn_802D800C(void* mgr, u32 id);
+extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
 extern "C" void fn_8030C210(void* p, void* pos);
 extern "C" u8 fn_8030C2A8(void* p, void* pos);
 extern u8* lbl_8053AB10;
@@ -50,7 +50,7 @@ extern "C" void fn_802C9558(CamFocusActor* this_) {
     switch (this_->mState) {
     case 0:
         sw = this_->mGateSwitchId;
-        if (sw != 0 && !fn_802D800C(fn_802D6A9C(), sw)) {
+        if (sw != 0 && !isRoomSwitchSet(fn_802D6A9C(), sw)) {
             break;
         }
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_->mPos);
@@ -72,7 +72,7 @@ extern "C" void fn_802C9558(CamFocusActor* this_) {
         break;
     case 2:
         sw = this_->mGateSwitchId;
-        if (sw != 0 && !fn_802D800C(fn_802D6A9C(), sw)) {
+        if (sw != 0 && !isRoomSwitchSet(fn_802D6A9C(), sw)) {
             break;
         }
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_->mPos);
