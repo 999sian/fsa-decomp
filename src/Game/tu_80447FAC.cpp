@@ -88,40 +88,43 @@ extern "C" f32 Hud_GetTopSlideOffset(u8*);
 extern "C" f32 Hud_GetBottomSlideOffset(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 #pragma opt_propagation on
-extern "C" void CounterHud_Update(Obj80447C30* self) {
-    for (int i = 0; i < 4; i++) {
-        if (i < 2) {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543DA0, Hud_GetTopSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543DA0, Hud_GetTopSlideOffset(lbl_8053AED0));
+// Per-frame update of the four players' two-digit counter panes: slides them with the HUD
+// (players 1-2 top, 3-4 bottom), shows the ones flagged this frame in f2c and hides the rest,
+// and sets the tens/ones digit textures of each visible counter (clamped to 99).
+extern "C" void CounterHud_Update(Obj80447C30* hud) {
+    for (int player = 0; player < 4; player++) {
+        if (player < 2) {
+            PaneState_MoveFromCenter(hud->a[player], lbl_80543DA0, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->b[player], lbl_80543DA0, Hud_GetTopSlideOffset(lbl_8053AED0));
         } else {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543DA0, Hud_GetBottomSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543DA0, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->a[player], lbl_80543DA0, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->b[player], lbl_80543DA0, Hud_GetBottomSlideOffset(lbl_8053AED0));
         }
-        if (self->f2c & (u8)(1 << i)) {
-            if (!self->screen->search(sCounterHudPaneTags[i].tag0)->isVisible()) {
-                self->screen->search(sCounterHudPaneTags[i].tag0)->show();
-                self->screen->search(sCounterHudPaneTags[i].tag1)->show();
+        if (hud->f2c & (u8)(1 << player)) {
+            if (!hud->screen->search(sCounterHudPaneTags[player].tag0)->isVisible()) {
+                hud->screen->search(sCounterHudPaneTags[player].tag0)->show();
+                hud->screen->search(sCounterHudPaneTags[player].tag1)->show();
             }
         } else {
-            if (self->screen->search(sCounterHudPaneTags[i].tag0)->isVisible()) {
-                self->screen->search(sCounterHudPaneTags[i].tag0)->hide();
-                self->screen->search(sCounterHudPaneTags[i].tag1)->hide();
+            if (hud->screen->search(sCounterHudPaneTags[player].tag0)->isVisible()) {
+                hud->screen->search(sCounterHudPaneTags[player].tag0)->hide();
+                hud->screen->search(sCounterHudPaneTags[player].tag1)->hide();
             }
         }
-        if (self->screen->search(sCounterHudPaneTags[i].tag0)->isVisible()) {
-            u8* value = &self->f28 + i;
-            if (*value >= 100) *value = 99;
-            void* t;
-            int mod = *value % 10;
-            t = GetSharedArchiveResource('TIMG', sCounterDigitTextures[*value / 10]);
-            self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x10))->changeTexture(t, 0);
-            self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x18))->changeTexture(t, 0);
-            t = GetSharedArchiveResource('TIMG', sCounterDigitTextures[mod]);
-            self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x20))->changeTexture(t, 0);
-            self->screen->search(*(u64*)(sCounterHudPaneTags[i].pad2 + 0x28))->changeTexture(t, 0);
+        if (hud->screen->search(sCounterHudPaneTags[player].tag0)->isVisible()) {
+            u8* count = &hud->f28 + player;
+            if (*count >= 100) *count = 99;
+            void* digitTex;
+            int ones = *count % 10;
+            digitTex = GetSharedArchiveResource('TIMG', sCounterDigitTextures[*count / 10]);
+            hud->screen->search(*(u64*)(sCounterHudPaneTags[player].pad2 + 0x10))->changeTexture(digitTex, 0);
+            hud->screen->search(*(u64*)(sCounterHudPaneTags[player].pad2 + 0x18))->changeTexture(digitTex, 0);
+            digitTex = GetSharedArchiveResource('TIMG', sCounterDigitTextures[ones]);
+            hud->screen->search(*(u64*)(sCounterHudPaneTags[player].pad2 + 0x20))->changeTexture(digitTex, 0);
+            hud->screen->search(*(u64*)(sCounterHudPaneTags[player].pad2 + 0x28))->changeTexture(digitTex, 0);
         }
     }
-    self->f2c = 0;
+    hud->f2c = 0;
 }
 extern "C" void fn_804482EC(void* self_) {
     u8* self = (u8*)self_;
