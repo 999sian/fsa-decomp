@@ -2124,7 +2124,7 @@ extern "C" void fn_80264410(char* p) {
     p[0x458] = 0;
 }
 
-extern JGeometry::TVec3<f32> lbl_8046B250[];
+extern JGeometry::TVec3<f32> sPlayerLiftHoldOffsets[];
 #pragma opt_propagation off
 extern "C" void Player_UpdateLift(char* p) {
     s32 iVar6 = 0;
@@ -2211,7 +2211,7 @@ extern "C" void Player_UpdateLift(char* p) {
         }
     }
     if (iVar6 >= 0) {
-        JGeometry::TVec3<f32>* v = &lbl_8046B250[iVar6 + S32(p, 0x3dc) * 4];
+        JGeometry::TVec3<f32>* v = &sPlayerLiftHoldOffsets[iVar6 + S32(p, 0x3dc) * 4];
         f32 x=v->x;
         f32 y=v->y;
         F32(p,0x2f4)=x;
