@@ -156,6 +156,21 @@ static inline void clearMessageQueue(int* head, int* tail, MsgEntry_80301CD0* en
     int index;
     for (index = 0; index < 32; index++) clearMessageEntry(entries + index, index);
 }
+static inline void clearPlayerMessages(int player) {
+    int index = 0;
+    lbl_80504A18[player] = index;
+    lbl_80504A28[player] = index;
+    MsgEntry_80301CD0* entries = (MsgEntry_80301CD0*)(lbl_804FBC18 + player * 0x2380);
+    for (; index < 32; index++) clearMessageEntry(entries + index, index);
+}
+static inline void clearPlayerEntries(int player) {
+    for (int index = 0; index < 32; index++) {
+        clearMessageEntry((MsgEntry_80301CD0*)(lbl_804FBC18 + player * 0x2380) + index, index);
+    }
+}
+static inline void clearMessageEntriesDown(MsgEntry_80301CD0* entry) {
+    for (int index = 0; index < 32; index++, entry++) clearMessageEntry(entry, index);
+}
 extern u8 lbl_8053AD20[4];
 extern const u8 gGbaPacketWordCounts[4];
 
@@ -2307,10 +2322,10 @@ extern "C" s32 fn_8030905C(s32 self) {
         }
         gGbaLinkReadPos[i] = 0;
         gGbaLinkLength[i] = 0;
-        gGbaLinkTimer[i] = 0;
-        lbl_8053AD20[i] = 0;
-        gGbaLinkDone[i] = 0;
-        lbl_8053AD28[i] = 0;
+        ((volatile u8*)gGbaLinkTimer)[i] = 0;
+        ((volatile u8*)lbl_8053AD20)[i] = 0;
+        ((volatile u8*)gGbaLinkDone)[i] = 0;
+        ((volatile u8*)lbl_8053AD28)[i] = 0;
         lbl_8053AD04[i] = 0;
     }
     gGbaPacketSizeIndex = 0;
