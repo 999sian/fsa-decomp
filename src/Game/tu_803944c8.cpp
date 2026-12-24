@@ -1248,7 +1248,7 @@ struct MsgRodata {
 extern "C" const MsgRodata lbl_80475768;
 extern "C" const char lbl_80543244[7];  // " cocco"
 extern "C" const char lbl_8054324C[8];  // " coccos"
-extern "C" const char lbl_805432A8[7];  // " Cucco"
+extern "C" const char msgWord_Cucco[7];  // " Cucco"
 extern "C" const char lbl_805432B0[8];  // " Cuccos"
 extern "C" const char lbl_80543254[7];  // " baddy"
 extern "C" const char lbl_8054325C[6];  // " time"
@@ -1277,7 +1277,7 @@ extern "C" void fn_8039C630(MsgProc* p, u8 kind, s32 count) {
         break;
     case 2:
         if (count == 1) {
-            msgAppendWord(p, lbl_805432A8, 6);
+            msgAppendWord(p, msgWord_Cucco, 6);
         } else {
             msgAppendWord(p, lbl_805432B0, 6);
         }
