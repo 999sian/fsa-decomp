@@ -247,15 +247,20 @@ static inline u32 fn_8003CE20_level(char* self, f32 dist, bool loud) {
     }
     return __cvt_fp2unsigned(*(f32*)(self + 0x48) * (dist - *(f32*)(self + 8)));
 }
+#pragma opt_propagation off
 extern "C" u32 fn_8003CE20(char* param_1, char* param_2) {
+    char* obj;
+    char* self;
+    self = param_1;
+    obj = param_2;
     if (((fn_8003CE20_Flags*)(param_2 + 0x10))->b3 == 0) {
         char* item;
-        char* p = param_2;
-        char* m = param_1;
-        for (int i = 0; i < *(int*)(param_1 + 0x50); i++) {
+        char* p = obj;
+        char* m = self;
+        for (int i = 0; i < *(int*)(self + 0x50); i++) {
             item = *(char**)(p + 0x18);
             if (item != 0) {
-                PSMTXMultVec(m + 0x54, param_2 + 4, item + 0x14);
+                PSMTXMultVec(m + 0x54, obj + 4, item + 0x14);
                 *(f32*)(item + 0x20) = PSVECMag(item + 0x14);
             }
             p += 4;
@@ -265,16 +270,16 @@ extern "C" u32 fn_8003CE20(char* param_1, char* param_2) {
     }
     u32 local[2];
     u32* out = local;
-    char* p = param_2;
-    char* m = param_1;
+    char* p = obj;
+    char* m = self;
     char* item;
     u32 min = 0xffffffff;
-    for (int i = 0; i < *(int*)(param_1 + 0x50); i++) {
+    for (int i = 0; i < *(int*)(self + 0x50); i++) {
         item = *(char**)(p + 0x18);
         if (item != 0) {
-            PSMTXMultVec(m + 0x54, param_2 + 4, item + 0x14);
+            PSMTXMultVec(m + 0x54, obj + 4, item + 0x14);
             *(f32*)(item + 0x20) = PSVECMag(item + 0x14);
-            *out = fn_8003CE20_level(param_1, *(f32*)(item + 0x20), ((fn_8003CE20_Flags*)(param_2 + 0x10))->b0);
+            *out = fn_8003CE20_level(self, *(f32*)(item + 0x20), ((fn_8003CE20_Flags*)(obj + 0x10))->b0);
             if (*out < min) {
                 min = *out;
             }
@@ -285,7 +290,7 @@ extern "C" u32 fn_8003CE20(char* param_1, char* param_2) {
     }
     return min;
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_8003CF84(void* param_1, void** param_2) {
     struct VObj {
         virtual void v00(int);
