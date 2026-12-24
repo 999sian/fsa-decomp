@@ -546,51 +546,55 @@ u8 fn_8022D930(s32);
 u8 fn_8022D894(s32);
 void fn_802490A8(char*);
 void fn_8026FD14(char*);
-void Player_UpdateTrailAndMove(char* p) {
-    PlayerTrail* t = (PlayerTrail*)p;
+// Once per frame: records the player's position in the follow trail when it has moved far enough
+// (or is in the air), then applies this frame's pending displacements to the position.
+void Player_UpdateTrailAndMove(char* player) {
+    PlayerTrail* trail = (PlayerTrail*)player;
     s32 room;
-    char* q;
+    char* entry;
     u8 airborne;
     s32 i;
     airborne = 0;
     i = 0;
-    q = p;
-    for (; i < 0x31; i++, q += sizeof(TrailPos)) {
-        room = S32(p, 0x3b4);
+    entry = player;
+    for (; i < 0x31; i++, entry += sizeof(TrailPos)) {
+        room = S32(player, 0x3b4);
         SceneRooms* scene = (SceneRooms*)fn_802D6A9C();
         if (scene->getFlag(room) != 0) {
-            if (F32(q, 0x40) > lbl_80540034) { airborne = 1; break; }
+            // Height of trail entry i (pos[i].y) above ground, or two grounded entries in a row.
+            if (F32(entry, 0x40) > lbl_80540034) { airborne = 1; break; }
             if (i == 0x30) {
-                if (t->onGround[i] == 1) { airborne = 1; break; }
-            } else if (t->onGround[i] == 1 && t->onGround[i + 1] == 1) {
+                if (trail->onGround[i] == 1) { airborne = 1; break; }
+            } else if (trail->onGround[i] == 1 && trail->onGround[i + 1] == 1) {
                 airborne = 1; break;
             }
-        } else if (F32(q, 0x40) > lbl_80540034) { airborne = 1; break; }
+        } else if (F32(entry, 0x40) > lbl_80540034) { airborne = 1; break; }
     }
-    if ((t->pos[0] - V3(p, 8)).length() >= lbl_80540030 || airborne) {
-        if (U8(p, 0xce8) == 0 && U8(p, 0x454) == 0 && S32(p, 0x11f4) == 0 &&
-            U8(p, 0x435) == 0) {
-            pushTrail(t);
+    if ((trail->pos[0] - V3(player, 8)).length() >= lbl_80540030 || airborne) {
+        if (U8(player, 0xce8) == 0 && U8(player, 0x454) == 0 && S32(player, 0x11f4) == 0 &&
+            U8(player, 0x435) == 0) {
+            pushTrail(trail);
         }
     }
-    V3(p, 0x20) = V3(p, 0x14);
-    if (U8(p, 0x457) != 0) {
-        U8(p, 0x457) = 0;
-        V3(p, 8) = V3(p, 0x14);
-        S32(p, 0x3b4) = S32(p, 0x3b8);
+    V3(player, 0x20) = V3(player, 0x14);
+    if (U8(player, 0x457) != 0) {
+        // Warp requested: jump straight to the saved position and room.
+        U8(player, 0x457) = 0;
+        V3(player, 8) = V3(player, 0x14);
+        S32(player, 0x3b4) = S32(player, 0x3b8);
     } else {
-        V3(p, 8) += V3(p, 0x2dc);
-        V3(p, 0x2dc).zero();
-        V3(p, 0x14) = V3(p, 8);
-        S32(p, 0x3b8) = S32(p, 0x3b4);
+        V3(player, 8) += V3(player, 0x2dc);
+        V3(player, 0x2dc).zero();
+        V3(player, 0x14) = V3(player, 8);
+        S32(player, 0x3b8) = S32(player, 0x3b4);
     }
-    if (U8(p, 0xce8) == 0) V3(p, 8) += V3(p, 0x2d0);
-    V3(p, 0x2d0).zero();
-    V3(p, 8) += V3(p, 0x2e8);
-    V3(p, 0x2e8).zero();
-    S32(p, 0xda0) = S32(p, 0xd94);
-    if (S32(p, 0x1170) > 0) S32(p, 0x1170)--;
-    S32(p, 0x3e4) = S32(p, 0x3dc);
+    if (U8(player, 0xce8) == 0) V3(player, 8) += V3(player, 0x2d0);
+    V3(player, 0x2d0).zero();
+    V3(player, 8) += V3(player, 0x2e8);
+    V3(player, 0x2e8).zero();
+    S32(player, 0xda0) = S32(player, 0xd94);
+    if (S32(player, 0x1170) > 0) S32(player, 0x1170)--;
+    S32(player, 0x3e4) = S32(player, 0x3dc);
 }
 void fn_80285E58(char*);
 void fn_8024BDBC(char*);
