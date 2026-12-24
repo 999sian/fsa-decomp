@@ -153,37 +153,40 @@ extern "C" void fn_8019E37C(u8* p) {
         break;
     }
 }
-extern "C" void Syky_DrawRotatedSprite(u8* p) {
+/* Draws the actor's 'SOB ' sprite on the TV, rotated about Y by the angle at +0x294
+ * and scaled by +0x290, with alpha +0x298; the sprite set depends on the mode at +0x268. */
+extern "C" void Syky_DrawRotatedSprite(u8* self) {
     DrawRec rec;
     f32 mtx[3][4];
     f32 zero = 0.0f;
     mtx[0][3] = zero;
     mtx[1][3] = zero;
     mtx[2][3] = zero;
-    s32 base = 0;
-    f32 angle = *(f32*)(p + 0x294) / lbl_8053E468;
-    f32 scale = *(f32*)(p + 0x290);
+    s32 frameBase = 0;
+    f32 angle = *(f32*)(self + 0x294) / lbl_8053E468;
+    f32 scale = *(f32*)(self + 0x290);
     sykyRotMtx(mtx, zero, angle, zero, scale);
-    rec.w18 = mtx;
-    switch (*(s32*)(p + 0x268)) {
+    rec.mMatrix = mtx;
+    switch (*(s32*)(self + 0x268)) {
     case 4:
         rec.w30 = 0x11;
-        base = 0xd;
+        frameBase = 0xd;
         break;
     case 2:
-        base = 9;
+        frameBase = 9;
         break;
     case 1:
-        base = 0x1d;
+        frameBase = 0x1d;
         break;
     case 3:
         break;
     }
-    ((u8*)&rec.w10)[3] = (u8)*(f32*)(p + 0x298);
-    s32 id = base + *(s32*)(p + 0x264);
-    if (*(s32*)(p + 4) < 8) {
-        s32 res = (*(SykyResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_80468480);
-        fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (Vec*)(p + 0xc), res, id, lbl_8053E460, lbl_8053E460, &rec);
+    /* alpha byte of the colour word */
+    ((u8*)&rec.w10)[3] = (u8)*(f32*)(self + 0x298);
+    s32 frame = frameBase + *(s32*)(self + 0x264);
+    if (*(s32*)(self + 4) < 8) {
+        s32 sprite = (*(SykyResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_80468480);
+        fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (Vec*)(self + 0xc), sprite, frame, lbl_8053E460, lbl_8053E460, &rec);
     }
 }
 
