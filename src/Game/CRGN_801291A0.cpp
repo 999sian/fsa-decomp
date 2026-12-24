@@ -13,7 +13,7 @@ extern const f32 lbl_8053CB28;
 
 extern "C" char lbl_8049E5B8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" s32 fn_80129200(Actor*);
+extern "C" s32 Crgn_Spawn(Actor*);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 // Actor 'CRGN': respawns a container, an item or an enemy at its position once the last one is gone.
@@ -54,7 +54,7 @@ static inline f32 crgnRandomFrom(void* game, int multiplier) {
     return *(f32*)&bits - 1.0f;
 }
 
-extern "C" s32 fn_80129200(Actor* self)
+extern "C" s32 Crgn_Spawn(Actor* self)
 {
     JGeometry::TVec3<f32> pos(self->field_0C);
     CRGNState* p = (CRGNState*)self;
@@ -111,7 +111,7 @@ extern "C" void fn_8012952C(Actor* p, s32 state) {
         *(s32*)((u8*)p + 0x238) = 0;
         break;
     case 2:
-        fn_80129200(p);
+        Crgn_Spawn(p);
         break;
     }
     *(s32*)((u8*)p + 0x230) = state;
