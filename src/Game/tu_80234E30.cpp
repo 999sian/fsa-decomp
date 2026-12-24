@@ -1540,7 +1540,7 @@ u16 GetWorldPosScreenY(const JGeometry::TVec3<f32>& pos, int idx) {
     return 0xe0;
 }
 
-u16 fn_8023D644(int idx, int view) {
+u16 GetPlayerOffsetScreenY(int idx, int view) {
     if (lbl_8053AC90 == NULL) return 0xe0;
     if (!isPlayerEnabled(idx)) return 0xe0;
     if (!isPlayerEnabled(view)) return 0xe0;
