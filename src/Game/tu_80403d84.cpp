@@ -3911,23 +3911,6 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
-static inline BOOL checkRowBit(u32 idx, int p, int j) {
-	if (p < 0 || p > 7) return FALSE;
-	if (j < 0 || j > 3) return FALSE;
-	return ((1 << (j + p * 4)) & *(u32*)((u8*)gSaveSlots + idx * 0xc8 + 0x28)) != 0;
-}
-static inline BOOL rowHasFlag(EC80Row* slot, int mask) {
-	return (mask & *(u32*)((u8*)slot + 0x28)) != 0;
-}
-static inline BOOL flagInRow(int mask, EC80Row* slot) {
-	return (mask & *(u32*)((u8*)slot + 0x28)) != 0;
-}
-static inline EC80Row* rowAt(int idx) {
-	return &gSaveSlots[idx];
-}
-static inline u32 rowFlags(EC80Row* slot) {
-	return *(u32*)((u8*)slot + 0x28);
-}
 
 #pragma opt_loop_invariants off
 #pragma opt_propagation off
