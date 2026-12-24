@@ -24,10 +24,10 @@ static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, co
     f32 sy;
     f32 sx;
     f32 cx;
-    sx = JMASinShort(rx);
     sy = JMASinShort(ry);
     sz = JMASinShort(rz);
     cx = JMACosShort(rx);
+    sx = JMASinShort(rx);
     cy = JMACosShort(ry);
     cz = JMACosShort(rz);
     f32 sxsy = sx * sy;
