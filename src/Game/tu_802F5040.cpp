@@ -2396,16 +2396,6 @@ static inline void bgDrawTile(u8* self, JGeometry::TVec3<f32>* pos, u16 id, int 
         }
     }
 }
-static inline void bgDrawBlock(u8* self, JGeometry::TVec3<f32>* pos, u16* idx, int pal, int by, int bx) {
-    for(int y=0;y<16 && by*16+y<*(s32*)(self+0x2384)/2;y++) {
-        for(int x=0;x<16 && bx*16+x<*(s32*)(self+0x2380)/2;x++) {
-            u16 id=idx[((by*2+bx)*16+y)*16+x];
-            if(id) {
-                bgDrawTile(self, pos, id, pal, bx*32+x*2, by*32+y*2);
-            }
-        }
-    }
-}
 #pragma opt_lifetimes on
 extern "C" void fn_802FC268(u8* self, JGeometry::TVec3<f32>* pos, s32 a, u16* idx) {
     JGeometry::TVec3<f32> trans;
