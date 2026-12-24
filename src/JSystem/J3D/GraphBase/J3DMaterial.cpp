@@ -52,8 +52,7 @@ J3DTexGenBlock* J3DMaterial::createTexGenBlock(u32 createFlag)
 }
 
 /**
- * @note Address: 0x80061A6C
- * @note Size: 0x374
+ * Allocates the smallest TEV block that holds stageCount TEV stages (1, 2, 4 or 16); null if more than 16.
  */
 J3DTevBlock* J3DMaterial::createTevBlock(int stageCount)
 {
