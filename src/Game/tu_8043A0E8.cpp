@@ -962,7 +962,7 @@ extern "C" void fn_804257E4(void* p);
 extern "C" void fn_8041EDB0(void* p);
 extern "C" void fn_8044998C(void* p);
 extern "C" void fn_804455E0(void* p);
-extern "C" void fn_80447FAC(void* p);
+extern "C" void CounterHud_Update(void* p);
 extern "C" void fn_8044A828(void* p);
 extern "C" void fn_80448940(void* p);
 extern "C" void fn_80447618(void* p);
@@ -1004,7 +1004,7 @@ extern "C" void fn_8043D8B4(u8* self) {
         fn_8041EDB0(*(void**)(self + 0x290));
         if (*(void**)(self + 0x2b0) != 0) fn_8044998C(*(void**)(self + 0x2b0));
         if (*(void**)(self + 0x29c) != 0) fn_804455E0(*(void**)(self + 0x29c));
-        if (*(void**)(self + 0x2a8) != 0) fn_80447FAC(*(void**)(self + 0x2a8));
+        if (*(void**)(self + 0x2a8) != 0) CounterHud_Update(*(void**)(self + 0x2a8));
         if (*(void**)(self + 0x2b4) != 0) fn_8044A828(*(void**)(self + 0x2b4));
         if (*(void**)(self + 0x2ac) != 0) fn_80448940(*(void**)(self + 0x2ac));
         if (*(void**)(self + 0x2a4) != 0) fn_80447618(*(void**)(self + 0x2a4));

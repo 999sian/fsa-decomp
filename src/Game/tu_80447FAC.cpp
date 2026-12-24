@@ -88,7 +88,7 @@ extern "C" f32 Hud_GetTopSlideOffset(u8*);
 extern "C" f32 Hud_GetBottomSlideOffset(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 #pragma opt_propagation on
-extern "C" void fn_80447FAC(Obj80447C30* self) {
+extern "C" void CounterHud_Update(Obj80447C30* self) {
     for (int i = 0; i < 4; i++) {
         if (i < 2) {
             PaneState_MoveFromCenter(self->a[i], lbl_80543DA0, Hud_GetTopSlideOffset(lbl_8053AED0));
