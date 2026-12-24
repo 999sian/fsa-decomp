@@ -1015,22 +1015,6 @@ static inline void clearEffectSlots(char* self, s32& i) {
     }
 }
 
-static inline void clearEffects(char* self, int i) {
-    s32 offset = 0;
-    for (; i < 7; offset += 4, i++) {
-        *(s32*)(self + offset + 0x2a8) = 0;
-        if (i < 2) {
-            *(s32*)(self + offset + 0x2e8) = 0;
-        }
-        if (i < 3) {
-            *(s32*)(self + offset + 0x2c4) = 0;
-        }
-        if (i < 5) {
-            *(s32*)(self + offset + 0x2d0) = 0;
-        }
-    }
-}
-
 #pragma push
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
