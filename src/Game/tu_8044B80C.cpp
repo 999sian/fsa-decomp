@@ -67,7 +67,7 @@ static const u32 staffMessageIds[8] = {0x85b, 0x85c, 0x85d, 0x85e, 0x85f, 0x860,
 extern "C" void* lbl_8053AD78;
 static inline JUTFont* getMenuFont() { return *(JUTFont**)((u8*)lbl_8053AD78 + 0x154); }
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
-extern "C" void* fn_80401E10(const char* path, int mode, void* heap);
+extern "C" void* ArchiveLoader_Request(const char* path, int mode, void* heap);
 extern "C" void* __nw__FUl(unsigned long size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
@@ -85,7 +85,7 @@ extern "C" void fn_8044B960(u8* p)
         becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
         if (p[0x16] == 1) {
             snprintf(archivePath, 0x1f, "/GC4Sword_usa/staff/staff%d.arc", p[0x15] + 1);
-            *(void**)(p + 0xc) = fn_80401E10(archivePath, 0, *(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+            *(void**)(p + 0xc) = ArchiveLoader_Request(archivePath, 0, *(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
             p[0x16] = 2;
         }
         if (*(void**)(p + 0xc) != NULL) {

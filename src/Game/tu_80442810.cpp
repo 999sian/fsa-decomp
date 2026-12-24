@@ -21,7 +21,7 @@ struct SoundSettingsController {
 };
 
 extern "C" AudioLoadRes* fn_804019A8(const char* path, int mode, u32 heap);
-extern "C" AudioLoadRes* fn_80401E10(const char* path, int mode, u32 heap);
+extern "C" AudioLoadRes* ArchiveLoader_Request(const char* path, int mode, u32 heap);
 extern "C" void fn_80459AE4(u32 a, u32 b, u32 c, void* d, void* e);
 
 static AudioLoadRes* sInitBaa;
@@ -38,7 +38,7 @@ extern "C" void fn_80442810(SoundSettingsController* thisPtr) {
             }
         }
         if (sSeqArc == NULL) {
-            sSeqArc = fn_80401E10("/GC4Sword_usa/AudioRes/Seqs/JaiSeqs.arc", 1, *(u32*)(lbl_80529DEC + 0x4));
+            sSeqArc = ArchiveLoader_Request("/GC4Sword_usa/AudioRes/Seqs/JaiSeqs.arc", 1, *(u32*)(lbl_80529DEC + 0x4));
             if (sSeqArc == NULL) {
                 return;
             }

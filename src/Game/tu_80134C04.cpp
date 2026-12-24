@@ -352,7 +352,7 @@ extern "C" void fn_801352F4(char* this_, s32 which) {
 }
 
 extern "C" void OSReport(const char* fmt, ...);
-extern "C" void* fn_80401E10(const char* name, s32 a, void* heap);
+extern "C" void* ArchiveLoader_Request(const char* name, s32 a, void* heap);
 extern f32 lbl_8053CD50;
 
 static inline void tu80134_heapReport(char* this_, const char* fmt) {
@@ -363,7 +363,7 @@ static inline void tu80134_heapReport(char* this_, const char* fmt) {
 }
 
 static inline void* tu80134_load(const char* name) {
-    return fn_80401E10(name, 0, *(void**)(lbl_80529DEC + 8));
+    return ArchiveLoader_Request(name, 0, *(void**)(lbl_80529DEC + 8));
 }
 
 static inline u32 tu80134SoundID(const s32 st) {

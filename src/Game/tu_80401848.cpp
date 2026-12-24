@@ -266,7 +266,7 @@ extern "C" BOOL fn_80401D20(ArchiveLoaderNode* this_) {
     return this_->mArchive != NULL;
 }
 
-extern "C" void* fn_80401E10(void* path, u8 allocDir, void* heap) {
+extern "C" void* ArchiveLoader_Request(void* path, u8 allocDir, void* heap) {
     ArchiveLoaderNode* node;
     s32 entryNum = DVDConvertPathToEntrynum(path);
     if (entryNum == -1) {

@@ -90,7 +90,7 @@ extern void* lbl_8053AD30;
 extern "C" u32 OSGetResetCode();
 extern "C" u32 VIGetDTVStatus();
 extern "C" void OSSetProgressiveMode(u32);
-extern "C" void* fn_80401E10(void*,s32,u32);
+extern "C" void* ArchiveLoader_Request(void*,s32,u32);
 extern void* lbl_8053ACA8;
 
 static inline void DispatchSlot2(char* slot) {
@@ -257,7 +257,7 @@ extern "C" void fn_803FFAA8(void* this_) {
    a=operator new(4); if(a) fn_8030905C(a);
    *(void**)(p+8)=a; *(void**)(lbl_80529DEC+0x60)=*(void**)(p+8);
    fn_8030AB38(*(void**)(p+4)); fn_80308E90(*(void**)(p+8));
-   *(void**)(p+0x34)=fn_80401E10((void*)bootLogoArc,0,*(u32*)(lbl_80529DEC+8));
+   *(void**)(p+0x34)=ArchiveLoader_Request((void*)bootLogoArc,0,*(u32*)(lbl_80529DEC+8));
    p[0x79]=1;
   }
   if(fn_802B1DCC(lbl_8053ACA8)) fn_802B1BE0(lbl_8053ACA8,0,0,0);
@@ -296,9 +296,9 @@ extern "C" void fn_803FFAA8(void* this_) {
  if((*(u8**)(p+0x14))[4]!=0) {fn_8030A43C(*(void**)(p+4));fn_80304FB0(*(void**)(p+8));}
  if((*(u8**)(p+0x14))[4]!=0&&Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC+0xc),0)&&Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC+0xc),1)&&p[0x79]==2) {
   OSReport(bootReport);
-  *(void**)(p+56)=fn_80401E10((void*)bootDataArc,0,*(u32*)(lbl_80529DEC+8));
-  *(void**)(p+60)=fn_80401E10((void*)bootMsgArc,0,*(u32*)(lbl_80529DEC+8));
-  *(void**)(p+64)=fn_80401E10((void*)bootMainArc,0,*(u32*)(lbl_80529DEC+8));
+  *(void**)(p+56)=ArchiveLoader_Request((void*)bootDataArc,0,*(u32*)(lbl_80529DEC+8));
+  *(void**)(p+60)=ArchiveLoader_Request((void*)bootMsgArc,0,*(u32*)(lbl_80529DEC+8));
+  *(void**)(p+64)=ArchiveLoader_Request((void*)bootMainArc,0,*(u32*)(lbl_80529DEC+8));
   *(void**)(p+72)=fn_80401BA4((void*)bootTitleArc,0,0,*(u32*)(lbl_80529DEC+8));
   *(void**)(p+84)=fn_80401BA4((void*)bootResultArc,0,0,*(u32*)(lbl_80529DEC+8));
   *(void**)(p+88)=fn_80401BA4((void*)bootResult1Arc,0,0,*(u32*)(lbl_80529DEC+8));
@@ -495,7 +495,7 @@ extern "C" void fn_802B1EFC(void* p);
 extern "C" void fn_804429B4(void* p);
 extern "C" void fn_802B1EB0(void* p);
 extern "C" void fn_802B1DE8(void* p);
-extern "C" void* fn_80401E10(void* a, s32 b, u32 c);
+extern "C" void* ArchiveLoader_Request(void* a, s32 b, u32 c);
 extern "C" void fn_80139994();
 extern u8 lbl_80479C34[];
 extern void* lbl_8053ACA8;
@@ -564,7 +564,7 @@ extern "C" void* fn_804009CC(u8* p) {
 	*(void**)(p + 0x2c) = 0;
 	*(void**)(p + 0x30) = 0;
 	fn_802B1EB0(*(void**)(p + 0xc));
-	*(void**)(p + 0x44) = fn_80401E10(lbl_80479C34, 0, *(u32*)(lbl_80529DEC + 8));
+	*(void**)(p + 0x44) = ArchiveLoader_Request(lbl_80479C34, 0, *(u32*)(lbl_80529DEC + 8));
 	fn_802B1DE8(lbl_8053ACA8);
 	lbl_8053A951 = 0;
 	lbl_8053A93C = fn_80139994;
