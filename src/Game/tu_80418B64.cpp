@@ -1246,33 +1246,35 @@ extern "C" void fn_8041C67C(u8* hud) {
     }
 }
 #pragma opt_lifetimes on
+// Draws the first player's Force Gem count as four digits, clamped to 9999; a negative count
+// (down to -5000) is drawn in red with a minus sign in front.
 extern "C" void Hud8041_UpdateForceGemCounter(u8* self) {
     if (self[0x28b] & 1) {
-        s32 n;
-        s32 which = 0;
+        s32 count;
+        s32 slot = 0;
         s32 value = *(s32*)(lbl_80529DEC + 0xe8);
         s32 i;
         s32 digit;
         u32 tex;
-        n = value;
+        count = value;
         if (value > 9999) {
-            n = 9999;
+            count = 9999;
         }
-        if (n < 0) {
+        if (count < 0) {
             const u64* tags = hudCounterTagsA8041;
             for (i = 0; i < 5; i++) {
                 GetPicture(self, tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
-            if (n < -5000) {
-                n = -5000;
+            if (count < -5000) {
+                count = -5000;
             }
-            n *= -1;
-            tex = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName8041);
+            count *= -1;
+            tex = GetSharedArchiveResource('TIMG', (u32)hudMinusName8041);
             GetPicture(self, tags[0])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudCounterTagsB8041[0])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudCounterTagsA8041[4])->show();
             GetPicture(self, hudCounterTagsB8041[4])->show();
-            which = 1;
+            slot = 1;
         } else {
             for (i = 0; i < 5; i++) {
                 GetPicture(self, hudCounterTagsA8041[i])->setBlackWhite(*(JUtility::TColor*)(self + 0x248), *(JUtility::TColor*)(self + 0x244));
@@ -1280,19 +1282,19 @@ extern "C" void Hud8041_UpdateForceGemCounter(u8* self) {
             GetPicture(self, hudCounterTagsA8041[4])->hide();
             GetPicture(self, hudCounterTagsB8041[4])->hide();
         }
-        digit = n / 1000;
-        n %= 1000;
-        tex = GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]);
-        SetCounterDigitAt8041(self, which, tex);
-        digit = n / 100;
-        n %= 100;
-        tex = GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]);
-        SetCounterDigitAt8041(self, which + 1, tex);
-        digit = n / 10;
-        n %= 10;
-        tex = GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]);
-        SetCounterDigitAt8041(self, which + 2, tex);
-        SetCounterDigitAt8041(self, which + 3, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[n]));
+        digit = count / 1000;
+        count %= 1000;
+        tex = GetSharedArchiveResource('TIMG', hudDigitTextureNames8041[digit]);
+        SetCounterDigitAt8041(self, slot, tex);
+        digit = count / 100;
+        count %= 100;
+        tex = GetSharedArchiveResource('TIMG', hudDigitTextureNames8041[digit]);
+        SetCounterDigitAt8041(self, slot + 1, tex);
+        digit = count / 10;
+        count %= 10;
+        tex = GetSharedArchiveResource('TIMG', hudDigitTextureNames8041[digit]);
+        SetCounterDigitAt8041(self, slot + 2, tex);
+        SetCounterDigitAt8041(self, slot + 3, GetSharedArchiveResource('TIMG', hudDigitTextureNames8041[count]));
     }
 }
 #pragma opt_lifetimes off
