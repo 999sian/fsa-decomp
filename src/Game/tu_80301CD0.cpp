@@ -53,7 +53,7 @@ extern u8 lbl_8053ACE0[4];
 extern u8 gPlayerFadeType[4];
 extern u8 gPlayerFadePhase[4];
 extern u8 gPlayerFadeLevel[4];
-extern u8 lbl_8053ACF4[4];
+extern u8 gPlayerFadeDuration[4];
 extern u8 lbl_8053ACF8[4];
 extern u8 lbl_8053ACFC[4];
 struct Game_80301CD0;
@@ -397,7 +397,7 @@ extern "C" void fn_80301D54(s32 p) {
     if (gPlayerFadeLevel[i] == 0) {
         gPlayerFadeType[i] = 0;
         gPlayerFadePhase[i] = 0;
-        lbl_8053ACF4[i] = 0;
+        gPlayerFadeDuration[i] = 0;
     } else {
         gPlayerFadePhase[i] = 0xff;
     }
@@ -446,13 +446,13 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
     ((s32*)lbl_80506D98)[slot] = c;
     switch (d) {
     case 0:
-        lbl_8053ACF4[slot] = 0;
+        gPlayerFadeDuration[slot] = 0;
         break;
     case 2:
-        lbl_8053ACF4[slot] = 0x5a;
+        gPlayerFadeDuration[slot] = 0x5a;
         break;
     default:
-        lbl_8053ACF4[slot] = 0x14;
+        gPlayerFadeDuration[slot] = 0x14;
         break;
     }
 }
@@ -1080,7 +1080,7 @@ static inline void tu80301_fadeStep(s32 i,s32 owner,bool advance) {
         break;
     case 1:
         gPlayerFadeLevel[i]++;
-        if((gPlayerFadeType[i]==1&&fn_8022F64C(owner))||(gPlayerFadeType[i]!=1&&gPlayerFadeLevel[i]>=lbl_8053ACF4[i])){
+        if((gPlayerFadeType[i]==1&&fn_8022F64C(owner))||(gPlayerFadeType[i]!=1&&gPlayerFadeLevel[i]>=gPlayerFadeDuration[i])){
             gPlayerFadeLevel[i]=0;gPlayerFadePhase[i]++;
         }
         break;
@@ -1091,8 +1091,8 @@ static inline void tu80301_fadeStep(s32 i,s32 owner,bool advance) {
     case 3:
         if(advance){if(gPlayerFadeLevel[i])gPlayerFadeLevel[i]--;break;}
     default:
-        if(advance){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;gPlayerFadeLevel[i]=0;lbl_8053ACF4[i]=0;}
-        else if(gPlayerFadeLevel[i]==0){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;lbl_8053ACF4[i]=0;}
+        if(advance){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;gPlayerFadeLevel[i]=0;gPlayerFadeDuration[i]=0;}
+        else if(gPlayerFadeLevel[i]==0){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;gPlayerFadeDuration[i]=0;}
         else gPlayerFadeLevel[i]--;
     }
 }
