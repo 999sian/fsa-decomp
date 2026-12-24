@@ -283,7 +283,7 @@ extern "C" void fn_8013A1A4(unsigned char* p) {
 extern unsigned char lbl_8049F080[];
 extern void* sGameSystemsHeap;
 extern s32 sExpHeapFailReported;
-extern s8 lbl_8053AB08;
+extern s8 sExpHeapFailReported_init;
 extern "C" void fn_8013A884(const unsigned char* src);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteAllEmitter__17JPAEmitterManagerFv(void*);
@@ -468,9 +468,9 @@ extern "C" void* GameSystems_Create(u8* p, JKRHeap* heap) {
         (*(s32*)(lbl_80529DEC + 0x118) == 8 && *(s32*)(lbl_80529DEC + 0x11c) == 2)) {
         *(void**)(p + 0x30) = create__10JKRExpHeapFUlP7JKRHeapb(0x86470, heap, false);
         if (*(void**)(p + 0x30) == 0) {
-            if (lbl_8053AB08 == 0) {
+            if (sExpHeapFailReported_init == 0) {
                 sExpHeapFailReported = 0;
-                lbl_8053AB08 = 1;
+                sExpHeapFailReported_init = 1;
             }
             if (sExpHeapFailReported == 0) {
                 sExpHeapFailReported = 1;
