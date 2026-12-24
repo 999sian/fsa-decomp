@@ -1068,7 +1068,6 @@ extern "C" void fn_8041A868(u8* self, s32 arg) {
 extern const u64 lbl_8048DE00[];
 extern const u64 lbl_8048DE20[];
 extern "C" void fn_8041B69C(u8* self) {
-    const u64* names;
     s32 count=0;
     s32 assigned=0;
     s32 rank[4];
@@ -1078,15 +1077,14 @@ extern "C" void fn_8041B69C(u8* self) {
             self[0x28E]=1;
             return;
         }
-        names=lbl_8048DE00;
         for (s32 i=0;i<4;i++) {
             rank[i]=0;
             used[i]=0;
             if (lbl_8053AAF8[0x82] & (u8)(1<<i)) {
                 if (gSaveSlots[*(s32*)(gSaveSlots+0x10)*0xC8+0x88]!=0) {
-                    (*(J2DScreen**)(self+0x18))->search(names[i])->show();
+                    (*(J2DScreen**)(self+0x18))->search(lbl_8048DE00[i])->show();
                 } else {
-                    (*(J2DScreen**)(self+0x18))->search(names[i])->hide();
+                    (*(J2DScreen**)(self+0x18))->search(lbl_8048DE00[i])->hide();
                 }
                 count++;
             }
@@ -1109,32 +1107,31 @@ extern "C" void fn_8041B69C(u8* self) {
             }
             assigned+=number;
         } while (assigned<count);
-        const u64* colorNames=lbl_8048DE20;
         for (s32 i=0;i<count;i++) {
             switch (rank[i]) {
             case 0:
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setWhite(JUtility::TColor(0xff,0xff,0xff,0xff));
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setCornerColor(JUtility::TColor(0xb9,0x12,0x12,0xff),JUtility::TColor(0xd8,0x3a,0x16,0xff),JUtility::TColor(0xb9,0x54,0x12,0xff),JUtility::TColor(0xff,0x9d,0x10,0xff));
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(names[i]))->setBlendRatio(1.0f,0.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setBlendRatio(1.0f,0.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setWhite(JUtility::TColor(0xff,0xff,0xff,0xff));
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setCornerColor(JUtility::TColor(0xb9,0x12,0x12,0xff),JUtility::TColor(0xd8,0x3a,0x16,0xff),JUtility::TColor(0xb9,0x54,0x12,0xff),JUtility::TColor(0xff,0x9d,0x10,0xff));
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE00[i]))->setBlendRatio(1.0f,0.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setBlendRatio(1.0f,0.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
                 break;
             case 1:
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setWhite(JUtility::TColor(0xff,0xff,0xff,0xff));
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setCornerColor(JUtility::TColor(0xf2,0x48,0x9,0xff),JUtility::TColor(0xf2,0x48,0x9,0xff),JUtility::TColor(0xf2,0xab,0x24,0xff),JUtility::TColor(0xfc,0xff,0x21,0xff));
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(names[i]))->setBlendRatio(0.0f,1.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setBlendRatio(0.0f,1.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setWhite(JUtility::TColor(0xff,0xff,0xff,0xff));
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setCornerColor(JUtility::TColor(0xf2,0x48,0x9,0xff),JUtility::TColor(0xf2,0x48,0x9,0xff),JUtility::TColor(0xf2,0xab,0x24,0xff),JUtility::TColor(0xfc,0xff,0x21,0xff));
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE00[i]))->setBlendRatio(0.0f,1.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setBlendRatio(0.0f,1.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
                 break;
             case 2:
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setWhite(JUtility::TColor(0xff,0xff,0x77,0xff));
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setCornerColor(JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff));
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(names[i]))->setBlendRatio(0.0f,0.0f,1.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setBlendRatio(0.0f,0.0f,1.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setWhite(JUtility::TColor(0xff,0xff,0x77,0xff));
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setCornerColor(JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff));
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE00[i]))->setBlendRatio(0.0f,0.0f,1.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setBlendRatio(0.0f,0.0f,1.0f,0.0f,1.0f,1.0f,1.0f,1.0f);
                 break;
             case 3:
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setWhite(JUtility::TColor(0xd8,0xff,0xa1,0xff));
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setCornerColor(JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff));
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(names[i]))->setBlendRatio(0.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
-                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(colorNames[i]))->setBlendRatio(0.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setWhite(JUtility::TColor(0xd8,0xff,0xa1,0xff));
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setCornerColor(JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff),JUtility::TColor(0xff,0xff,0xff,0xff));
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE00[i]))->setBlendRatio(0.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
+                ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(lbl_8048DE20[i]))->setBlendRatio(0.0f,0.0f,0.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
                 break;
             }
         }
