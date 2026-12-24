@@ -4191,10 +4191,6 @@ extern "C" void fn_803CABAC(u8* p) {
     }
 }
 
-// Binds the pane under key `key[idx]` to the panel in cell `cell` of `p`
-static inline void bindKeyCell(u8* p, s32 cell, const u8* key, s32 idx, u8 flag) {
-    fn_804023D0(*(void**)(p+cell),((J2DPane*)*(void**)(p+8))->search(((const u64*)key)[idx]),flag);
-}
 #pragma opt_propagation off
 #pragma opt_lifetimes on
 extern "C" void fn_803CB3DC(u8* p) {
