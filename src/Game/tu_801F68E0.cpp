@@ -272,6 +272,8 @@ static inline void syncPlayerHandles() {
     }
 }
 
+struct Rect4;
+static inline u8 rectContains(Rect4* rect, f32* p);
 static inline void resetPlayerHandles() {
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -980,10 +982,8 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
     s32 result = -1;
     s32 i;
     PoolActor* p;
-    u8 kind;
-    s32 count;
-    kind = getAreaKind(a->mParam);
-    count = pool->mCount;
+    u8 kind = getAreaKind(a->mParam);
+    int count = pool->mCount;
     for (i = 0; i < count; i++) {
         p = pool->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
