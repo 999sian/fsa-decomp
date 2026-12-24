@@ -510,28 +510,6 @@ static inline void deleteEmitterSlot(void** slot) {
     }
 }
 
-static inline void deleteEmitters80439B28(u8* p) {
-    int i;
-    u8* q;
-    for (i = 0, q = p; i < 8; i++, q += 4) {
-        if (*(void**)(q + 0xc) != 0) {
-            void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(q + 0xc));
-            *(void**)(q + 0xc) = 0;
-        }
-    }
-    if (*(void**)(p + 0x2c) != 0) {
-        void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x2c));
-        *(void**)(p + 0x2c) = 0;
-    }
-    if (*(void**)(p + 0x30) != 0) {
-        void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x30));
-        *(void**)(p + 0x30) = 0;
-    }
-}
-
 static inline void fn_80439B28_body(u8* p) {
     int i;
     u8* q;
