@@ -405,7 +405,7 @@ struct HudBitFlag {
     void clear(u8 mask) { value &= ~mask; }
 };
 extern const u64 lbl_8048F158[];
-extern u32 lbl_804B1434[];
+extern u32 hudDigitTextureNames[];
 extern "C" s32 fn_802366CC(void);
 extern "C" u32 GetSharedArchiveResource(u32 tag, u32 id);
 
@@ -655,7 +655,7 @@ extern "C" void fn_80421D78(u8* hud, s32 playerIndex) {
                 seconds = 0;
             }
             if (seconds < 10) {
-                digitTexture = GetSharedArchiveResource('TIMG', lbl_804B1434[seconds]);
+                digitTexture = GetSharedArchiveResource('TIMG', hudDigitTextureNames[seconds]);
                 u8* oneDigitLayout = hud + playerIndex * 4;
                 ((TimerPicture*)((SubObj*)*(u8**)(oneDigitLayout + 0x2c))->w13(lbl_8048F158[0]))->changeTexture(digitTexture, 0);
                 ((TimerPicture*)((SubObj*)*(u8**)(oneDigitLayout + 0x2c))->w13(lbl_8048F158[1]))->changeTexture(digitTexture, 0);
@@ -666,11 +666,11 @@ extern "C" void fn_80421D78(u8* hud, s32 playerIndex) {
                     pane[0xb0] = 0;
                 }
             } else {
-                void* tensTexture = (void*)GetSharedArchiveResource('TIMG', lbl_804B1434[seconds / 10]);
+                void* tensTexture = (void*)GetSharedArchiveResource('TIMG', hudDigitTextureNames[seconds / 10]);
                 twoDigitLayout = hud + playerIndex * 4;
                 ((TimerPicture*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[0]))->changeTexture((u32)tensTexture, 0);
                 ((TimerPicture*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[1]))->changeTexture((u32)tensTexture, 0);
-                digitTexture = GetSharedArchiveResource('TIMG', lbl_804B1434[seconds % 10]);
+                digitTexture = GetSharedArchiveResource('TIMG', hudDigitTextureNames[seconds % 10]);
                 ((TimerPicture*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[2]))->changeTexture(digitTexture, 0);
                 ((TimerPicture*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[3]))->changeTexture(digitTexture, 0);
                 if (((u8*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[2]))[0xb0] == 0) {
@@ -855,15 +855,15 @@ extern "C" void Hud_UpdateForceGemCounter(u8* this_, u32 idx) {
         }
         digit = t / 1000;
         t %= 1000;
-        tex = (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]);
+        tex = (void*)GetSharedArchiveResource(0x54494d47, hudDigitTextureNames[digit]);
         SetPlayerTimerDigit(this_, tex, idx, sel);
         digit = t / 100;
         t %= 100;
-        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]), idx, sel + 1);
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, hudDigitTextureNames[digit]), idx, sel + 1);
         digit = t / 10;
         t %= 10;
-        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]), idx, sel + 2);
-        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[t]), idx, sel + 3);
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, hudDigitTextureNames[digit]), idx, sel + 2);
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, hudDigitTextureNames[t]), idx, sel + 3);
     }
 }
 #pragma opt_lifetimes reset
