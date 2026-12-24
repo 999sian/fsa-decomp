@@ -706,7 +706,6 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         fillPanelTiles(self, 1);
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_801F0D20(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
