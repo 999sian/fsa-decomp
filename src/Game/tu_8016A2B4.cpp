@@ -81,8 +81,10 @@ static inline void tu16B_calcView(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f
     u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
     u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
     u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    f32 sw = (f32)*(s32*)(screen + 0x2380);
+    f32 sh = (f32)*(s32*)(screen + 0x2384);
+    f32 sx = lbl_8053D938 / sw;
+    f32 sy = lbl_8053D938 / sh;
     f32 k = 1.0f / *(f32*)(camera + 0x858);
     pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
     size.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
