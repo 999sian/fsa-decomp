@@ -13,7 +13,7 @@ extern "C" void fn_8041E8B4(u8*, s32);
 extern "C" void fn_8041E3B4(u8*, u32);
 extern "C" void fn_8041DD24(void*);
 extern "C" void fn_8041D18C(u8*, s32);
-extern "C" void fn_8041CC04(u8*);
+extern "C" void Hud8041_UpdateForceGemCounter(u8*);
 extern "C" void fn_8041A868(u8*, s32);
 extern "C" void fn_8041B69C(u8*);
 extern "C" void fn_80419C38(u8*, s32, s32);
@@ -1246,7 +1246,7 @@ extern "C" void fn_8041C67C(u8* hud) {
     }
 }
 #pragma opt_lifetimes on
-extern "C" void fn_8041CC04(u8* self) {
+extern "C" void Hud8041_UpdateForceGemCounter(u8* self) {
     if (self[0x28b] & 1) {
         s32 n;
         s32 which = 0;
@@ -1899,7 +1899,7 @@ extern "C" void fn_8041EDB0(u8* self) {
         if ((u32)(lbl_8053AAF8[0x83]&3)==2) {
             fn_8041DD24(self);
             fn_8041D18C(self,0);
-            fn_8041CC04(self);
+            Hud8041_UpdateForceGemCounter(self);
         }
         fn_8041A868(self,0);
         if ((*(u8**)(lbl_8053AB10+0x20))[0x14c]) (*(u8**)(lbl_8053AB10+0x20))[0x217]=1;
