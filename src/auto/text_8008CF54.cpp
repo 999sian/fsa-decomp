@@ -71,7 +71,7 @@ extern "C" void fn_8008D148(int);
 extern "C" void JUTGamePad_CRumble_update(u32 *param_1, s16 param_2);
 extern "C" void JUTGamePadLongPress_checkCallback(int param_1, int param_2, u32 param_3);
 extern "C" s64 OSGetTime(void);
-extern "C" u32 lbl_8052EB98[];
+extern "C" u32 JUTGamePadLongPress_sPatternList[];
 extern "C" u32 JUTGamePad_sResetPattern;
 extern "C" u32 JUTGamePad_sResetMaskPattern;
 void operator delete(void *p);
@@ -289,8 +289,8 @@ extern "C" void JUTGamePad_update(void* this_) {
                 p->mResetTime = OSGetTime();
             }
         }
-        JSUListIterator<JUTGamePadLongPress> pad = ((JSUList<JUTGamePadLongPress>*)lbl_8052EB98)->getFirst();
-        for (; pad != ((JSUList<JUTGamePadLongPress>*)lbl_8052EB98)->getEnd(); ++pad) {
+        JSUListIterator<JUTGamePadLongPress> pad = ((JSUList<JUTGamePadLongPress>*)JUTGamePadLongPress_sPatternList)->getFirst();
+        for (; pad != ((JSUList<JUTGamePadLongPress>*)JUTGamePadLongPress_sPatternList)->getEnd(); ++pad) {
             if (pad->isValid() && p->mPortNum >= 0 && p->mPortNum < 4) {
                 if ((p->mButtons.mButton & pad->getMaskPattern()) == pad->getPattern()) {
                     if (pad->_20[p->mPortNum] == true) {
