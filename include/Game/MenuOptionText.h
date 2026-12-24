@@ -13,11 +13,14 @@ struct MenuOptionText {
     f32 textCenterOffset;
     f32 unk_44;
     f32 textWidths[3];
-    u8 unk_54[0x06];
+    s32 padPort;    // controller that drives the menu
+    u8 unk_58[0x02];
     s16 selectedRow;
-    u8 unk_5C[0x0c];
+    u8 unk_5C[0x04];
+    s16 slideStep;  // toggle slide animation: <0 left, >0 right, 0 idle
+    u8 unk_62[0x06];
     u8 choices[3];
-    u8 unk_6B;
+    u8 state;       // 2 = closed
     u8 hasThirdRow;
 };
 
