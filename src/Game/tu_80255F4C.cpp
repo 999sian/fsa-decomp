@@ -129,6 +129,67 @@ static inline void movePlayers(Actor* a, int count) {
     }
 }
 
+#define MOVE_HEAD(name) \
+static inline void name(Actor* a, int count) { \
+    u8* p = (u8*)a; \
+    for (int i = 0; i < count; i++) { \
+        if ((u8)fn_802565BC(a, i) != 0) { \
+            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) { \
+                fn_8023DF68(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18)); \
+                if ((*(s32*)(p + 0x90) & 0x7f) < 6) { \
+                    JGeometry::TVec3<f32> v; \
+                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i); \
+                    v.z = 0.0f; \
+                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x); \
+                    angle *= 10430.378f; \
+                    s32 ang = (s32)angle; \
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length(); \
+                    ang -= 0x40;
+#define MOVE_TAIL } } } } }
+static inline void polarSet(JGeometry::TVec3<f32>& out, f32 len, s32 ang) {
+    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+    out.x = len * trig[1];
+    out.y = len * trig[0];
+    out.z = 0.0f;
+}
+MOVE_HEAD(movePlayersA)
+const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+JGeometry::TVec3<f32> v2(len * trig[1], len * trig[0], 0.0f);
+fn_8023DFF4(i, v2 - v);
+MOVE_TAIL
+MOVE_HEAD(movePlayersB)
+const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+const f32 cosine = trig[1];
+const f32 sine = trig[0];
+JGeometry::TVec3<f32> v2(len * cosine, len * sine, 0.0f);
+fn_8023DFF4(i, v2 - v);
+MOVE_TAIL
+MOVE_HEAD(movePlayersC)
+JGeometry::TVec3<f32> v2;
+polarSet(v2, len, ang);
+fn_8023DFF4(i, v2 - v);
+MOVE_TAIL
+MOVE_HEAD(movePlayersD)
+const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+JGeometry::TVec3<f32> v2;
+const f32 sine = trig[0];
+const f32 cosine = trig[1];
+v2.set(len * cosine, len * sine, 0.0f);
+fn_8023DFF4(i, v2 - v);
+MOVE_TAIL
+MOVE_HEAD(movePlayersE)
+JGeometry::TVec3<f32> v2(len * JMACosShort(ang), len * JMASinShort(ang), 0.0f);
+fn_8023DFF4(i, v2 - v);
+MOVE_TAIL
+MOVE_HEAD(movePlayersF)
+const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+JGeometry::TVec3<f32> v2;
+v2.x = len * trig[1];
+v2.y = len * trig[0];
+v2.z = 0.0f;
+fn_8023DFF4(i, v2 - v);
+MOVE_TAIL
+
 extern "C" void fn_802561D0(Actor* a) {
     if ((*(u32*)((u8*)a + 0x90) >> 27) == 0 || a->v11() == 1) {
         fn_80256410(a);
