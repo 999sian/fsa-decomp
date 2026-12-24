@@ -142,8 +142,9 @@ void SITransferNext(s32 chan)
 }
 
 /**
- * @note Address: 0x800F5254
- * @note Size: 0x344
+ * SI interrupt: on transfer complete, finishes the transfer, starts the next queued one and runs
+ * its callback; on read status, once every polled channel has fresh input this frame, calls the
+ * registered RDST (controller read) handlers.
  */
 static void SIInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 {
