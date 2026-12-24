@@ -206,7 +206,7 @@ extern "C" u32 lbl_80543F44;
 extern "C" u32 lbl_80543F48;
 extern "C" u32 lbl_80543F4C;
 extern "C" const f32 gPrizeDropChance[];
-extern "C" u32 lbl_80469D78[];
+extern "C" u32 gPrizeDropTable[];
 extern "C" f32 lbl_8053F7B0;
 extern "C" f32 lbl_8053F7DC;
 extern "C" f32 lbl_8053F7E0;
@@ -2561,7 +2561,7 @@ extern "C" void Actor_SpawnPrizeDrops(const Actor* a) {
     count[0] = lbl_80543F48;
     count[1] = lbl_80543F4C;
 
-    switch (((u32(*)[8])lbl_80469D78)[a->field_18C][(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f))]) {
+    switch (((u32(*)[8])gPrizeDropTable)[a->field_18C][(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f))]) {
     case 1:
         name[0] = 0x48415254;
         count[0] = 1;
