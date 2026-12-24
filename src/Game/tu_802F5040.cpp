@@ -34,14 +34,6 @@ struct SpriteTables802F {
     u32 tluts[16];
     s32 sizes[4][4][2];
 };
-// A draw record whose defaults are set apart from its colors.
-struct SpriteDrawRec802F : public SpriteDrawParam {
-    SpriteDrawRec802F() {
-        mColor0.rgba = -1;
-        mColor1.rgba = -1;
-    }
-    void reset() { ((DrawRec*)this)->reset(); }
-};
 extern "C" void fn_802F8F0C(void*, u8*);
 extern "C" void fn_802F91AC(void*, f32*, u8*, u8*, f32);
 extern "C" u8 lbl_8046F940[];
