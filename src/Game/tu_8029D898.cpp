@@ -340,17 +340,22 @@ static inline s32 NextTileRow(s32 tile) {
     return next;
 }
 
-// Puts a 4x4 block of tiles with its top left corner at `tile`.
-static inline void PutTileBlock(s32 room, s32 tile, const u16* values) {
-    s32 j;
-    s32 i;
-    s32 column;
+// Puts the lower layer's 4x4 block of tiles, one row below `tile`.
+static inline void PutTileBlockBelow(s32 baseRoom, s32 tile, s32 offset) {
     s32 rowTile;
+    s32 j;
+    s32 column;
     const u16* row;
-    const u16* cursor;
     u16 value;
-    row = values;
-    rowTile = tile;
+    s32 room;
+    const u16* cursor;
+    s32 i;
+    rowTile = tile + 0x10;
+    if ((tile & 0x100) != (rowTile & 0x100)) {
+        rowTile = tile + 0x110;
+    }
+    room = baseRoom;
+    row = (const u16*)((const u8*)lbl_8046C528 + offset);
     for (i = 0; i < 4; i++) {
         column = rowTile;
         cursor = row;
@@ -380,28 +385,24 @@ extern "C" void fn_8029D898(void* a, s32 b) {
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 arg3, s32 arg4, s32 param_5) {
-    s32 param_4;
-    s32 param_3;
-    param_3 = arg3;
-    param_4 = arg4;
+extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 layer, s32 kind) {
+    u32 upper;
+    s32 offset;
+    s32 start;
+    u16 value;
+    u16* cursor;
+    u16* row;
+    s32 rowTile;
+    s32 column;
+    s32 i;
+    s32 j;
     void* mgr = fn_802D6A9C();
     JGeometry::TBox2f* src;
     JGeometry::TBox2f base;
     s32 x;
     s32 y;
-    s32 offset;
-    u32 room;
-    u32 cell;
-    u16 v;
-    u16* pv;
-    u16* row;
-    s32 rowStart;
-    u32 slot;
-    s32 i;
-    s32 j;
 
-    if ((param_3 & 0xfe) < 8) {
+    if ((room & 0xfe) < 8) {
         src = (JGeometry::TBox2f*)((u8*)mgr + 0xcc);
     } else {
         src = (JGeometry::TBox2f*)((u8*)mgr + 0xdc);
@@ -419,61 +420,55 @@ extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 arg3, s32 a
     } else if (y >= 0x200) {
         y = 0x1ff;
     }
-    cell = (((y - 0x30) & 0x100) << 1) | ((x - 0x10) & 0x100) | ((y - 0x30) & 0xf0) | (((x - 0x10) >> 4) & 0xf);
-    room = param_3 + param_4;
-    offset = param_5 * 0x28;
-
-    rowStart = cell;
+    rowTile = (((y - 0x30) & 0x100) << 1) | ((x - 0x10) & 0x100) | ((y - 0x30) & 0xf0) | (((x - 0x10) >> 4) & 0xf);
+    upper = room + layer;
+    offset = kind * 0x28;
+    start = rowTile;
     row = (u16*)((u8*)lbl_8046C5A0 + offset);
     for (i = 0; i < 4; i++) {
-        pv = row;
-        slot = rowStart;
+        column = rowTile;
+        cursor = row;
         for (j = 0; j < 4; j++) {
-            v = *pv;
+            value = *cursor;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, slot, v);
-            slot++;
-            if ((slot & 0xf) == 0) {
-                slot += 0xf0;
+            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), upper, column, value);
+            column++;
+            if ((column & 0xf) == 0) {
+                column += 0xf0;
             }
-            pv += 1;
+            cursor++;
         }
-        {
-            s32 next = rowStart + 0x10;
-            if ((s32)(s32)(rowStart & 0x100) != (s32)(next & 0x100)) {
-                next = rowStart + 0x110;
-            }
-            rowStart = next;
-        }
+        rowTile = NextTileRow(rowTile);
         row += 4;
     }
-
-    rowStart = cell + 0x10;
-    if ((s32)(cell & 0x100) != (s32)(rowStart & 0x100)) {
-        rowStart = cell + 0x110;
-    }
-    row = (u16*)((u8*)lbl_8046C528 + offset);
-    for (i = 0; i < 4; i++) {
-        pv = row;
-        slot = rowStart;
-        for (j = 0; j < 4; j++) {
-            v = *pv;
-            fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), param_3, slot, v);
-            slot += 1;
-            if (((unsigned)slot & 0xf) == 0) {
-                slot += (short)0xf0;
+    {
+        s32 rowTile;
+        s32 j;
+        s32 column;
+        u16* row;
+        u16 value;
+        s32 lower;
+        u16* cursor;
+        s32 i;
+        rowTile = NextTileRow(start);
+        lower = room;
+        row = (u16*)((u8*)lbl_8046C528 + offset);
+        for (i = 0; i < 4; i++) {
+            column = rowTile;
+            cursor = row;
+            for (j = 0; j < 4; j++) {
+                value = *cursor;
+                fn_802D782C(fn_802D6A9C(), 1);
+                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), lower, column, value);
+                column++;
+                if ((column & 0xf) == 0) {
+                    column += 0xf0;
+                }
+                cursor++;
             }
-            pv++;
+            rowTile = NextTileRow(rowTile);
+            row += 4;
         }
-        {
-            s32 next = rowStart + 0x10;
-            if ((s32)(rowStart & 0x100) != (s32)(next & 0x100)) {
-                next = rowStart + 0x110;
-            }
-            rowStart = next;
-        }
-        row += 4;
     }
 }
 #pragma opt_common_subs reset
