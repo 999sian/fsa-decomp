@@ -323,43 +323,48 @@ extern "C" s32 GetPlayerLinkTargetIndex(void*);
 #pragma opt_propagation on
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
-extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* a4, void* a5) {
-    u8* other;
+// What happens when a player touches the actor's hit box, by its touch kind (byte 2 of +0xB0):
+// kinds 2, 7 and 8 make it follow the player that picked it up; 1, 4 and 6 bounce it off
+// (6 only from the side it faces), 3 hands it to the player. Returns 0 (nothing), 0x32 or 0xFF.
+extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* box, void* ofs) {
+    u8* playerActor;
     s32 kind;
-    s32 id = (s32)a4;
+    s32 player = (s32)box;
     s32 result;
     s32 handle;
-    s32 out = (s32)a5;
+    s32 arg = (s32)ofs;
     kind = (*(u32*)(this_ + 0xB0) >> 16) & 0xFF;
     if (kind == 0) return 0;
     if (kind == 2 || kind == 7 || kind == 8) {
-        u8* target;
+        u8* carrier;
         handle = *(s32*)(this_ + 0xA0);
         if (handle >= 0) {
-            target = (u8*)ActorPool_GetByHandle(GetActorPool(), handle);
-            if (target) {
-                JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(target + 0xC));
-                id = FindPlayerTouchingBox((void*)id, *(s32*)(this_ + 4), (void*)out);
-                if (id >= 0) gLastTouchingPlayer = id;
+            carrier = (u8*)ActorPool_GetByHandle(GetActorPool(), handle);
+            if (carrier) {
+                // Carried: stick to the carrier, offset by its facing.
+                JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(carrier + 0xC));
+                player = FindPlayerTouchingBox((void*)player, *(s32*)(this_ + 4), (void*)arg);
+                if (player >= 0) gLastTouchingPlayer = player;
                 ((SayaActor*)this_)->v44();
-                if (kind == 8 && *(s32*)(target + 4) != 0) {
+                if (kind == 8 && *(s32*)(carrier + 4) != 0) {
                     *(s32*)(this_ + 0xB0) = *(s32*)(this_ + 0xB4);
                     *(s32*)(this_ + 0xA0) = -1;
                     return 0;
                 }
-                s32 flag = *(s32*)(this_ + 0x198);
-                if (((u32)(flag == 0) & 0x10) != 0) {
-                    pos.x += 3.5f - (s32)(flag & 7);
-                    pos.y += 3.5f - (s32)(flag & 7);
+                s32 facing = *(s32*)(this_ + 0x198);
+                if (((u32)(facing == 0) & 0x10) != 0) {
+                    pos.x += 3.5f - (s32)(facing & 7);
+                    pos.y += 3.5f - (s32)(facing & 7);
                 } else {
-                    pos.x -= 3.5f - (s32)(flag & 7);
-                    pos.y -= 3.5f - (s32)(flag & 7);
+                    pos.x -= 3.5f - (s32)(facing & 7);
+                    pos.y -= 3.5f - (s32)(facing & 7);
                 }
                 *(JGeometry::TVec3f*)(this_ + 0xC) = pos;
-                *(s32*)(this_ + 4) = *(s32*)(target + 4);
+                *(s32*)(this_ + 4) = *(s32*)(carrier + 4);
                 if (kind == 2) return 0x32;
                 return 0xFF;
             }
+            // The carrier is gone: back to the previous state.
             if (kind == 7 || kind == 2 || kind == 8) {
                 *(s32*)(this_ + 0xB0) = *(s32*)(this_ + 0xB4);
             }
@@ -370,37 +375,39 @@ extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* a4, void* a5) {
     result = *(s32*)(this_ + 4);
     u8 (*mgr)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
     if (mgr[1][result + 0x31df] == 0 && *(f32*)(this_ + 0x14) > 32.0f) return 0;
-    id = FindPlayerTouchingBox((void*)id, *(s32*)(this_ + 4), (void*)out);
-    if (id < 0) return 0;
+    player = FindPlayerTouchingBox((void*)player, *(s32*)(this_ + 4), (void*)arg);
+    if (player < 0) return 0;
     result = 0;
-    other = (u8*)GetPlayerActorHandle(id);
-    other = (u8*)ActorPool_GetByHandle(GetActorPool(), (u32)other);
-    if (!other) return 0;
+    playerActor = (u8*)GetPlayerActorHandle(player);
+    playerActor = (u8*)ActorPool_GetByHandle(GetActorPool(), (u32)playerActor);
+    if (!playerActor) return 0;
     if (kind == 6) {
-        f32 x = *(f32*)(this_ + 0xC) - *(f32*)(other + 0xC);
-        f32 y = *(f32*)(this_ + 0x10) - *(f32*)(other + 0x10);
-        out = 0;
+        // Touched from behind or while busy: a plain bounce instead.
+        f32 dx = *(f32*)(this_ + 0xC) - *(f32*)(playerActor + 0xC);
+        f32 dy = *(f32*)(this_ + 0x10) - *(f32*)(playerActor + 0x10);
+        arg = 0;
         kind = 4;
-        f32 angle = JMath::atanTable_.atan2_(-x, -y);
+        f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
         handle = *(s32*)(this_ + 0x98);
-        if ((handle ^ 1) != ClassifyBamAngleToQuadrant((u16)(s32)(angle * lbl_8053E5E0))) out = 1;
-        if (other && *(s32*)(other + 0x254)) out = 1;
-        if (!(u8)out) kind = 1;
+        if ((handle ^ 1) != ClassifyBamAngleToQuadrant((u16)(s32)(angle * lbl_8053E5E0))) arg = 1;
+        if (playerActor && *(s32*)(playerActor + 0x254)) arg = 1;
+        if (!(u8)arg) kind = 1;
         if (*(s32*)(this_ + 0xA4)) kind = 1;
     }
-    if (id >= 0) gLastTouchingPlayer = id;
+    if (player >= 0) gLastTouchingPlayer = player;
     ((SayaActor*)this_)->v44();
     switch (kind) {
     case 4:
-        if (fn_801EAC20(this_ + 0x1DC, id)) Actor_PlaySound(this_, 0x400D1, 0);
+        if (fn_801EAC20(this_ + 0x1DC, player)) Actor_PlaySound(this_, 0x400D1, 0);
     case 1:
-        if (other) *(s32*)(other + 0x254) = 1;
+        if (playerActor) *(s32*)(playerActor + 0x254) = 1;
         *(s32*)(this_ + 0xD8) = 0;
         *(s32*)(this_ + 0xDC) = 0;
     case 5:
         result = 0xFF;
         if (kind != 1) break;
         if (*(f32*)(this_ + 0x14) == lbl_8053E5D4) {
+            // On the ground: hop up with a random height.
             union { f32 f; u32 s; } bits;
             f32 one = 1.0f;
             SayaRandom* rnd = &lbl_8053AAF8->rnd;
@@ -418,7 +425,7 @@ extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* a4, void* a5) {
         break;
     case 2:
         result = 0x32;
-        *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(id);
+        *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(player);
         *(u32*)(this_ + 0xB4) = *(u32*)(this_ + 0xB0);
         *(u32*)(this_ + 0xB0) = 0x20000;
         ((SayaActor*)this_)->v40();
@@ -426,23 +433,24 @@ extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* a4, void* a5) {
     case 7:
         result = 0xFF;
         if (*(u8*)(this_ + 0xC4)) break;
-        *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(id);
+        *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(player);
         *(u32*)(this_ + 0xB4) = *(u32*)(this_ + 0xB0);
         *(u32*)(this_ + 0xB0) = 0x70000;
         ((SayaActor*)this_)->v40();
         break;
     case 8:
-        if (other) {
-            s32 player = *(u16*)(this_ + 0x94) - 1;
-            s32 valid = 0;
-            if ((u8)IsPlayerLinked((void*)id)) {
-                if (player == GetPlayerLinkTargetIndex((void*)id)) valid = 1;
+        // Only the owning player (1-based at +0x94, 0 = anyone) may pick it up.
+        if (playerActor) {
+            s32 owner = *(u16*)(this_ + 0x94) - 1;
+            s32 isOwner = 0;
+            if ((u8)IsPlayerLinked((void*)player)) {
+                if (owner == GetPlayerLinkTargetIndex((void*)player)) isOwner = 1;
             } else {
-                if (player == id) valid = 1;
+                if (owner == player) isOwner = 1;
             }
-            if ((*(u16*)(this_ + 0x94) == 0 || valid == 1) && *(s32*)(other + 0x254) != 2) {
-                *(s32*)(other + 0x254) = 2;
-                *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(id);
+            if ((*(u16*)(this_ + 0x94) == 0 || isOwner == 1) && *(s32*)(playerActor + 0x254) != 2) {
+                *(s32*)(playerActor + 0x254) = 2;
+                *(s32*)(this_ + 0xA0) = GetPlayerActorHandle(player);
                 ((SayaActor*)this_)->v40();
                 *(u32*)(this_ + 0xB4) = *(u32*)(this_ + 0xB0);
                 *(u32*)(this_ + 0xB0) = 0x80000;
@@ -451,7 +459,7 @@ extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* a4, void* a5) {
         result = 0xFF;
         break;
     case 3:
-        *(s32*)(this_ + 0x10C) = id;
+        *(s32*)(this_ + 0x10C) = player;
         fn_801F4694(this_);
         ((SayaActor*)this_)->v24();
         break;
