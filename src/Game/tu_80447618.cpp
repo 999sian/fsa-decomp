@@ -116,43 +116,36 @@ struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 #pragma opt_propagation on
 extern "C" void fn_80447618(Obj80447C30* self) {
-    Obj80447C30* p;
-    const TagEntry* __restrict params;
-    int i;
-    params = lbl_80490410;
-    i = 0;
-    p = self;
-    for (; i < 4; i++, p = (Obj80447C30*)((u8*)p + 4), params++) {
+    for (int i = 0; i < 4; i++) {
         if (i < 2) {
-            PaneState_MoveFromCenter(p->a[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
-            PaneState_MoveFromCenter(p->b[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D98, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D98, fn_8043D514(lbl_8053AED0));
         } else {
-            PaneState_MoveFromCenter(p->a[0], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
-            PaneState_MoveFromCenter(p->b[0], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
         }
         if (self->f2c & (u8)(1 << i)) {
-            if (!self->screen->search(params->tag0)->isVisible()) {
-                self->screen->search(params->tag0)->show();
-                self->screen->search(params->tag1)->show();
+            if (!self->screen->search(lbl_80490410[i].tag0)->isVisible()) {
+                self->screen->search(lbl_80490410[i].tag0)->show();
+                self->screen->search(lbl_80490410[i].tag1)->show();
             }
         } else {
-            if (self->screen->search(params->tag0)->isVisible()) {
-                self->screen->search(params->tag0)->hide();
-                self->screen->search(params->tag1)->hide();
+            if (self->screen->search(lbl_80490410[i].tag0)->isVisible()) {
+                self->screen->search(lbl_80490410[i].tag0)->hide();
+                self->screen->search(lbl_80490410[i].tag1)->hide();
             }
         }
-        if (self->screen->search(params->tag0)->isVisible()) {
+        if (self->screen->search(lbl_80490410[i].tag0)->isVisible()) {
             u8* value = &self->f28 + i;
             if (*value >= 100) *value = 99;
             void* t;
-            int val = *value;
-            int mod = val % 10;
-            t = GetSharedArchiveResource('TIMG', lbl_804B1BF8[val / 10]);
-            self->screen->search(*(u64*)((u8*)params + 0x48))->changeTexture(t, 0);
-            self->screen->search(*(u64*)((u8*)params + 0x50))->changeTexture(t, 0);
+            int mod = *value % 10;
+            t = GetSharedArchiveResource('TIMG', lbl_804B1BF8[*value / 10]);
+            self->screen->search(*(u64*)(lbl_80490410[i].pad2 + 0x10))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(lbl_80490410[i].pad2 + 0x18))->changeTexture(t, 0);
             t = GetSharedArchiveResource('TIMG', lbl_804B1BF8[mod]);
-            self->screen->search(*(u64*)((u8*)params + 0x58))->changeTexture(t, 0);
-            self->screen->search(*(u64*)((u8*)params + 0x60))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(lbl_80490410[i].pad2 + 0x20))->changeTexture(t, 0);
+            self->screen->search(*(u64*)(lbl_80490410[i].pad2 + 0x28))->changeTexture(t, 0);
         }
     }
     self->f2c = 0;
