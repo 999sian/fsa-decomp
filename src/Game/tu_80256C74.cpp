@@ -457,10 +457,14 @@ static inline u8 playerRoomFlag(u8* p) {
 }
 static inline s32 playerCountUsed(const s32* ids) {
     s32 n = 0;
-    for (s32 i = 0; i < 3; i++) {
-        if (ids[i] >= 0) {
-            n++;
-        }
+    if (ids[0] >= 0) {
+        n = 1;
+    }
+    if (ids[1] >= 0) {
+        n++;
+    }
+    if (ids[2] >= 0) {
+        n++;
     }
     return n;
 }
