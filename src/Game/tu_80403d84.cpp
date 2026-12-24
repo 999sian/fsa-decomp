@@ -1394,7 +1394,7 @@ struct StateMenu {
 	void fn_8040ED20(); void fn_8040E838(); void fn_8040E720(); void fn_8040E700();
 	void fn_8040E3A0(); void fn_8040E298(); void fn_8040E278(); void fn_8040D3D0();
 	void fn_8040CE90(); void fn_8040C950(); void fn_8040BC1C(); void fn_80409FDC();
-	void fn_8040B93C(); void fn_8040B5A0(); void fn_8040B388(); void fn_804096E8();
+	void fn_8040B93C(); void StateMenu_AnimateUnlock(); void fn_8040B388(); void fn_804096E8();
 	void fn_80409450(); void fn_80409330();
 	void fn_80403F50(); void fn_80403EAC(); void fn_80403E24(); void fn_80403D84();
 };
@@ -1404,7 +1404,7 @@ static StateMenuFn sStateFns[22] = {
 	&StateMenu::fn_8040ED20, &StateMenu::fn_8040E838, &StateMenu::fn_8040E720, &StateMenu::fn_8040E700,
 	&StateMenu::fn_8040E3A0, &StateMenu::fn_8040E298, &StateMenu::fn_8040E278, &StateMenu::fn_8040D3D0,
 	&StateMenu::fn_8040CE90, &StateMenu::fn_8040C950, &StateMenu::fn_8040BC1C, &StateMenu::fn_80409FDC,
-	&StateMenu::fn_8040B93C, &StateMenu::fn_8040B5A0, &StateMenu::fn_8040B388, &StateMenu::fn_804096E8,
+	&StateMenu::fn_8040B93C, &StateMenu::StateMenu_AnimateUnlock, &StateMenu::fn_8040B388, &StateMenu::fn_804096E8,
 	&StateMenu::fn_80409450, &StateMenu::fn_80409330,
 };
 static StateMenuFn sIntroFns[4] = {
@@ -1834,7 +1834,7 @@ extern "C" void fn_8040B388(u8* self) {
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
-extern "C" void fn_8040B5A0(Slots208* obj) {
+extern "C" void StateMenu_AnimateUnlock(Slots208* obj) {
  u8* self = (u8*)obj;
  ++*(s32*)(self+0x380);
  s32 phase = (*(s32*)(self+0x380) % 36) / 9;
@@ -2577,10 +2577,8 @@ extern "C" void fn_8040ED20(u8* self) {
         s32 delta = *(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2ce);
         if (delta < *(s16*)(lbl_8050DB0C + 0x2d0)) {
             f32 t = (f32)delta / *(s16*)(lbl_8050DB0C + 0x2d0);
-            f32 a = t * t;
-            f32 b = 1.0f - a;
-            f32 c = 255.0f * b;
-            self[0x665] = (s32)c;
+            t *= t;
+            self[0x665] = (s32)(255.0f * (1.0f - t));
         } else self[0x665] = 0;
     }
     if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2c6)) {
