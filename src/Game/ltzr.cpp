@@ -403,11 +403,6 @@ extern "C" void fn_8022DC3C(s32);
 extern "C" void fn_8023DF68(s32, const JGeometry::TVec3<f32>&);
 extern const f32 lbl_80542290;
 extern const f32 lbl_80542294;
-static inline void ltzrPolar(JGeometry::TVec3<f32>& v, f32 len, s32 a) {
-    f32 sn = JMath::sincosTable_.mTable[(u16)a >> 5].first;
-    f32 cs = JMath::sincosTable_.mTable[(u16)a >> 5].second;
-    v.set(len * cs, len * sn, lbl_80542268);
-}
 static inline u8 ltzrTouches(char* p, s32 i) {
     s32 room;
     room = *(s32*)(p + 4);
@@ -420,6 +415,8 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         f32 maxx;
         f32 miny;
         f32 minx;
+        f32 x;
+        f32 y;
         JGeometry::TVec3<f32> pt;
         fn_8022E088(i, j, (f32*)&pt);
         pt.sub(*(JGeometry::TVec3<f32>*)(p + 0xc));
@@ -427,13 +424,17 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x);
         s32 a = (s32)(ang * lbl_8054228C);
         f32 len = ltzrSqrt(pt.x * pt.x + pt.y * pt.y);
-        ltzrPolar(pt, len, a);
+        pt.z = lbl_80542268;
+        y = len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
+        x = len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
+        pt.y = y;
+        pt.x = x;
         minx = *(f32*)(p + 0x60);
         miny = *(f32*)(p + 0x64);
         maxx = *(f32*)(p + 0x68);
         maxy = *(f32*)(p + 0x6c);
         u8 inside = 0;
-        if (pt.x >= minx && pt.y >= miny && pt.x < maxx && pt.y < maxy) {
+        if (x >= minx && y >= miny && x < maxx && y < maxy) {
             inside = 1;
         }
         if (inside) {
