@@ -1,7 +1,7 @@
 #include "types.h"
 
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
-extern "C" const char* lbl_804B1C30[];
+extern "C" const char* sCounterDigitTextures[];
 
 extern "C" void __dl__FPv(void*);
 extern "C" u8 lbl_804B1C58[];
@@ -113,10 +113,10 @@ extern "C" void fn_80447FAC(Obj80447C30* self) {
             if (*value >= 100) *value = 99;
             void* t;
             int mod = *value % 10;
-            t = GetSharedArchiveResource('TIMG', lbl_804B1C30[*value / 10]);
+            t = GetSharedArchiveResource('TIMG', sCounterDigitTextures[*value / 10]);
             self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x10))->changeTexture(t, 0);
             self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x18))->changeTexture(t, 0);
-            t = GetSharedArchiveResource('TIMG', lbl_804B1C30[mod]);
+            t = GetSharedArchiveResource('TIMG', sCounterDigitTextures[mod]);
             self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x20))->changeTexture(t, 0);
             self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x28))->changeTexture(t, 0);
         }
@@ -131,13 +131,13 @@ extern "C" void fn_804482EC(void* self_) {
 }
 
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
-extern "C" const char* lbl_804B1C30[];
+extern "C" const char* sCounterDigitTextures[];
 extern "C" void fn_80448334(Obj80447C30* self)
 {
     void* res;
     for (int i = 0; i < 4; i++) {
         self->f2c &= ~(u8)(1 << i);
-        res = GetSharedArchiveResource('TIMG', lbl_804B1C30[0]);
+        res = GetSharedArchiveResource('TIMG', sCounterDigitTextures[0]);
         self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x10))->changeTexture(res, 0);
         self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x18))->changeTexture(res, 0);
         self->screen->search(*(u64*)(lbl_804906A8[i].pad2 + 0x20))->changeTexture(res, 0);
