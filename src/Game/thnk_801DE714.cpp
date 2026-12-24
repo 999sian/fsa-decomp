@@ -1837,25 +1837,31 @@ static inline ThnkWork* thnkFindTargetById(ThnkWork* self) {
     return found;
 }
 static inline s32 thnkTargetId(ThnkWork* self, s32 i) { return self->mTargetIds[i]; }
-static inline ThnkWork* thnkFindTargetByGetter(ThnkWork* self) {
-    ThnkWork* found = 0;
+static inline void* thnkFindTargetByGetter(ThnkWork* self) {
+    void* found = 0;
     s32 id = thnkTargetId(self, 0);
     if (id >= 0) {
-        found = thnkFindActor(id);
+        found = ActorPool_GetByHandle(GetActorPool(), id);
     }
     if (found == 0) {
         id = thnkTargetId(self, 1);
         if (id >= 0) {
-            found = thnkFindActor(id);
+            found = ActorPool_GetByHandle(GetActorPool(), id);
         }
     }
     if (found == 0) {
         id = thnkTargetId(self, 2);
         if (id >= 0) {
-            found = thnkFindActor(id);
+            found = ActorPool_GetByHandle(GetActorPool(), id);
         }
     }
     return found;
+}
+static inline void thnkSetTargetId(ThnkWork* self, s32 i, s32 id) { self->mTargetIds[i] = id; }
+static inline void thnkGetPos(ThnkWork* self, f32* pos) {
+    pos[0] = self->mPosX;
+    pos[1] = self->mPosY;
+    pos[2] = self->mPosZ;
 }
 extern "C" void fn_801E1AB4(void* this_, u8 flag) {
     u8 create = 0;
