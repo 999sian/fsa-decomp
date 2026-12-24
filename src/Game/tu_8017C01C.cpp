@@ -21,7 +21,7 @@ extern const f32 lbl_8053DD28;
 extern "C" u8 fn_8030C2A8(void* mgr, f32* vec);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-u16 lbl_804A1210[4][2] = { { 0x374, 0x375 }, { 0x378, 0x379 }, { 0x372, 0x373 }, { 0x376, 0x377 } };
+u16 sFganPlayerEffectIds[4][2] = { { 0x374, 0x375 }, { 0x378, 0x379 }, { 0x372, 0x373 }, { 0x376, 0x377 } };
 u16 lbl_804A1220[4][2] = { { 0x368, 0x369 }, { 0x36c, 0x36d }, { 0x366, 0x367 }, { 0x36a, 0x36b } };
 s32 lbl_804A1230[6] = { 4, 4, 4, 4, 2, 4 };
 s32 lbl_804A1248[5] = { 2, 2, 2, 2, 5 };
@@ -54,7 +54,7 @@ extern "C" void fn_801EFD34(void*, void*, DrawRec*, s32, f32, f32, f32);
 #pragma opt_propagation off
 // Draws the FGAN sprite and, for spawn variant zero, its translucent shadow.
 extern "C" void fn_8017C078(char* actor) {
-    const char* resourceTableBase = (const char*)lbl_804A1210;
+    const char* resourceTableBase = (const char*)sFganPlayerEffectIds;
     DrawRec draw;
     f32 offsetY = lbl_8053DD28;
     f32 offsetX = offsetY;
@@ -941,8 +941,8 @@ extern "C" void fn_8017C40C(char* this_) {
     }
     case 0x1b:
         *(u16*)(this_ + 0x94) &= 3;
-        *(void**)(this_ + 0x2bc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_804A1210[*(u16*)(this_ + 0x94)][0], 1, 2, 0, 0, 1, lbl_8053DD58);
-        *(void**)(this_ + 0x2cc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_804A1210[*(u16*)(this_ + 0x94)][1], 1, 2, 0, 0, 1, lbl_8053DD58);
+        *(void**)(this_ + 0x2bc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, sFganPlayerEffectIds[*(u16*)(this_ + 0x94)][0], 1, 2, 0, 0, 1, lbl_8053DD58);
+        *(void**)(this_ + 0x2cc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, sFganPlayerEffectIds[*(u16*)(this_ + 0x94)][1], 1, 2, 0, 0, 1, lbl_8053DD58);
         *(s32*)(this_ + 0x230) = 0x1c;
     case 0x1c:
         if (*(void**)(this_ + 0x2bc) != 0) {
@@ -1185,7 +1185,7 @@ extern "C" void Fgan_Init(char* this_) {
         u16* ids;
         s32 i;
         for (i = 0; i < 4; i++, p += 4) {
-            ids = lbl_804A1210[i];
+            ids = sFganPlayerEffectIds[i];
             *(void**)(p + 0x2bc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, ids[0], 1, 2, 0, 0, 1, 1.0f);
             *(void**)(p + 0x2cc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, ids[1], 1, 2, 0, 0, 1, 1.0f);
             if (i != 0) {
