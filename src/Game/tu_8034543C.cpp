@@ -132,7 +132,6 @@ extern "C" void fn_80345744(Actor* this_) {
             angle = *(u16*)(self + 0x250);
             f32 zero = lbl_805423A0;
             *(f32*)(self + 0x3c) = *(f32*)(self + 0x40) = *(f32*)(self + 0x44) = zero;
-            pos = (JGeometry::TVec3f*)(self + 0xc);
             i = 0;
             angle += 0x4000;
             f32 x = *(f32*)(self + 0xc);
