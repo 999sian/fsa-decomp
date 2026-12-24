@@ -831,10 +831,8 @@ static inline void key0LinkIds(const Key0Pt& pos, const Key0Pt& key, const u32& 
 }
 
 static inline void key0LinkHome(char* p, u32& packed) {
-    packed = *(u32*)(p + 0x23c) << 30;
-    packed |= *(u8*)(p + 0x2b5) << 29;
-    packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
-    packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+    packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24) |
+             (*(u32*)(p + 4) & 0xff);
     if (!fn_802DCD0C(fn_802D6A9C())) {
         u32 x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
         packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
@@ -1179,15 +1177,17 @@ extern "C" void fn_802C3AE4(char* p) {
             if (kind==4) goto create;
             if (kind==5) {
 create:
-                key0SpawnTkra(p, kind+(n<<12));
-                key0RegisterAt(Key0Pt(*(f32*)(p+0x230), *(f32*)(p+0x234)), id = *(u32*)(p+0x238));
+                void* pool = GetActorPool();
+                s32 param = kind + (n << 12);
+                Actor_CreateByID(pool, 0x544b5241, *(s32*)(p+4), p+0xc, param + 0x210, -1, -1);
+                key0RegisterHome(p, id);
                 detach__5ActorFv(p);
                 return;
             }
             if (fn_8022F9E4(n, *(void**)(p+0x198), 1, 0)) {
                 *(s32*)(p+0x284)=10;
                 *(s32*)(p+0x240)=3;
-                key0RegisterAt(Key0Pt(*(f32*)(p+0x230), *(f32*)(p+0x234)), id = *(u32*)(p+0x238));
+                key0RegisterHome(p, id);
                 *(u8*)(p+0x2ae)=0;
                 *(s32*)(p+0x23c)=n;
                 break;
@@ -1203,7 +1203,7 @@ create:
         *(u8*)(p+0x2ad)=0x80;
         *(u8*)(p+0x2ac)=2;
     }
-    key0RegisterAt(Key0Pt(*(f32*)(p+0x230), *(f32*)(p+0x234)), id = *(u32*)(p+0x238));
+    key0RegisterHome(p, id);
     mask=1;
     hit=fn_801F2740(p,-1);
     if ((u8)hit) {
@@ -1214,7 +1214,7 @@ create:
         *(u8*)(p+0x2b5)=1;
         tile=getMapCellType(p+0xc,*(s32*)(p+4));
         if (tile==0xd || tile==0x3b) {
-            player=key0FirstPlayer(hit, mask);
+            key0FirstPlayer(hit, mask, player);
             if (fn_8022F6E8(player,*(s32*)(p+0x198))==1) {
                 *(s32*)(p+0x29c)=player;
                 *(s32*)(p+0x240)=10;
@@ -1273,15 +1273,7 @@ create:
         else *(f32*)(p+0xc)+=lbl_80540C84;
     }
     if (*(s32*)(p+0x240)!=10) {
-        packed = __rlwimi(__rlwimi((*(u32*)(p+0x23c)<<30) | (*(u8*)(p+0x2b5)<<29), *(u32*)(p+0x280), 24, 3, 7), *(u32*)(p+4), 0, 24, 31);
-        if (!fn_802DCD0C(fn_802D6A9C())) {
-            u32 x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
-            packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
-        } else {
-            packed = *(u16*)(p + 0x2aa) << 8;
-        }
-        key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                       packed, *(u32*)(p + 0x238));
+        key0LinkHome(p, packed);
     }
     tile=getMapCellType(p+0xc,*(s32*)(p+4));
     if (*(s32*)(p+0x298)!=-1) tile=0;
