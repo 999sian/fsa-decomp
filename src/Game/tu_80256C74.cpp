@@ -1367,16 +1367,14 @@ extern "C" void fn_80259830(u8* p0) {
             PTR(p, 0x12c4) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1ab, 0, 2, 0, 0, 1, lbl_805400D4);
         }
         if (PTR(p, 0x12c4) != 0) {
-            JPAGetXYZRotateMtx(0, (s16)fireChargeRotationA[S32(p,0x3dc)], -0x8000,
-                               (f32(*)[4])(PTR(p, 0x12c4) + 0x68));
+            ((JPABaseEmitter*)PTR(p, 0x12c4))->setGlobalRotation(JGeometry::TVec3<s16>((s16)0, (s16)fireChargeRotationA[S32(p, 0x3dc)], (s16)-0x8000));
             UpdateEmitterPosition(PTR(p, 0x12c4), &pos, 0, 2, 1);
         }
         if (PTR(p, 0x12c8) == 0) {
             PTR(p, 0x12c8) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x54a, -1, 0, 0, 0, 1, lbl_805400D4);
         }
         if (PTR(p, 0x12c8) != 0) {
-            JPAGetXYZRotateMtx(0, 0, (s16)fireChargeRotationB[S32(p,0x3dc)],
-                               (f32(*)[4])(PTR(p, 0x12c8) + 0x68));
+            ((JPABaseEmitter*)PTR(p, 0x12c8))->setGlobalRotation(JGeometry::TVec3<s16>((s16)0, (s16)0, (s16)fireChargeRotationB[S32(p, 0x3dc)]));
             UpdateEmitterPosition(PTR(p, 0x12c8), &pos, -1, 0, 1);
         }
         fn_8024F0E8(p, 0x30011);
