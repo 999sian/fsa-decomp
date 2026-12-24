@@ -63,7 +63,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 zero, f32 a, f32 b);
 extern "C" s32 fn_801F0E34(Actor* a, u32 code, u32 z);
 #pragma opt_propagation off
-extern "C" void fn_80328E7C(Actor* this_) {
+extern "C" void CrushBlock_Update(Actor* this_) {
     BOOL blocked;
     s32 i;
     u8 done = 0;
