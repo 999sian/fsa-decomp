@@ -35,7 +35,7 @@ extern "C" void* fn_80212AC0(void);
 extern "C" void fn_80212AF0(void* registry, void* posPtr);
 extern "C" void fn_801CE2BC(void);
 extern "C" void fn_8021835C(void* this_);
-extern "C" s32 fn_801CCF7C(void);
+extern "C" u8 fn_801CCF7C(void);
 extern "C" void* GetActorPool();
 extern "C" void fn_801E1594(void* this_, s32 state);
 extern "C" void fn_8021FDB8(void* this_);
