@@ -731,7 +731,7 @@ extern "C" void GbaLink_ReadWord(s32 p) {
     fn_80390C6C(lbl_8053AD78->sub[i]);
 }
 
-extern "C" u8 fn_8037F1E4(s32 p) {
+extern "C" u8 GbaLink_GetState(s32 p) {
     s32 i = resolvePlayer(p);
     return *((u8*)lbl_8053AD78->sub[i] + 0x24);
 }

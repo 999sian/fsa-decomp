@@ -1724,7 +1724,7 @@ extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_804593D4(void*);
 extern "C" void fn_8008DF30(s16, s32);
 extern "C" void fn_8008E2B8(void*, s16);
-extern "C" u8 fn_8037F1E4(s32);
+extern "C" u8 GbaLink_GetState(s32);
 
 extern "C" void fn_80134C04(void) {
     s32 i = 0;
@@ -1771,7 +1771,7 @@ extern "C" void fn_80136500(u8* this_) {
     if (*(u8*)(g + 0x96) != 0) {
         paused = 1;
     }
-    if (*(u8*)(g + 0x7e) == 0 && fn_8037F1E4(0)) {
+    if (*(u8*)(g + 0x7e) == 0 && GbaLink_GetState(0)) {
         paused = 1;
     }
     if (this_[0xfe] == 1 && !paused) {

@@ -230,7 +230,7 @@ extern "C" u8 fn_802D39FC(char* p) {
     return r->roomNumbers[row][*(s32*)(p + 0x14)];
 }
 
-extern "C" u8 fn_8037F1E4(s32);
+extern "C" u8 GbaLink_GetState(s32);
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" void fn_8043EDE8(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
@@ -241,7 +241,7 @@ extern "C" void fn_802D3A18(char* p) {
     if (*(u8*)(lbl_8053AAF8 + 0x96) != 0) {
         flag = 1;
     }
-    if (*(u8*)(lbl_8053AAF8 + 0x7e) == 0 && fn_8037F1E4(0)) {
+    if (*(u8*)(lbl_8053AAF8 + 0x7e) == 0 && GbaLink_GetState(0)) {
         flag = 1;
     }
     if (*(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0xc) + 0x131f0) == 1) {

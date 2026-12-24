@@ -60,7 +60,7 @@ struct Game_80301CD0;
 extern Game_80301CD0* lbl_8053AAF8;
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D7804(void* mgr, u32 id, u32 flags);
-extern "C" u8 fn_8037F1E4(s32);
+extern "C" u8 GbaLink_GetState(s32);
 extern "C" s32 fn_8037EE8C(s32);
 extern "C" u8 fn_80379F84(void*);
 extern "C" s32 fn_80237060(s32);
@@ -1231,7 +1231,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 } else {
                     do {
                         LINK_DATA_OF(i)[lbl_8053AD0C[i]++] = GbaLink_ReadWord(i);
-                    } while (fn_8037F1E4(i) == 3);
+                    } while (GbaLink_GetState(i) == 3);
                     lbl_8053AD24[i] = 1;
                     lbl_8053AD1C[i] = 60;
                 }
@@ -1292,7 +1292,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     GbaLink_ReceiveChunk(param_1, i, 0);
                 }
             } else {
-                if (fn_8037F1E4(i) == 3 && tu80301_isPlayerOn(i)) {
+                if (GbaLink_GetState(i) == 3 && tu80301_isPlayerOn(i)) {
                     lbl_8053AD20[i] = 1;
                     lbl_8053AD24[i] = 0;
                     lbl_8053AD28[i] = 0;
@@ -1571,7 +1571,7 @@ static inline void packetHeaderBits(u8* p,s32 owner,int player) {
     ((Ctl4_80301CD0*)(p+0x17))->y=fn_8023CD74(owner);
     Ctl4_80301CD0* header3=(Ctl4_80301CD0*)(p+0x17);
     u8 active=0;
-    if(fn_8037F1E4(player)>=1 && fn_8037F1E4(player)<=5) active=1;
+    if(GbaLink_GetState(player)>=1 && GbaLink_GetState(player)<=5) active=1;
     header1->x=active!=0;
     active=0;
     if(fn_8022F5B0(owner)) {
@@ -1906,7 +1906,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     u16* data = (u16*)(lbl_805071E8 + player * 0x100);
     for (i = 0; i < max; ++i) {
         data[start + i] = GbaLink_ReadWord(player);
-        if (fn_8037F1E4(player) != 3) {
+        if (GbaLink_GetState(player) != 3) {
             u8* rec = lbl_80506DE8 + player * 0x68;
             u8 code = 12;
             lbl_8053AD24[player] = 1;
@@ -2011,7 +2011,7 @@ extern "C" void fn_8030801C(s32 context, s32 playerIndex)
     linkedPlayer = fn_8022EA0C(playerIndex);
     if (*((u8*)lbl_8053AAF0 + 0x78) >= 4) {
         messageInProgress = 0;
-        if (fn_8037F1E4(playerIndex) >= 1 && fn_8037F1E4(playerIndex) <= 5) messageInProgress = 1;
+        if (GbaLink_GetState(playerIndex) >= 1 && GbaLink_GetState(playerIndex) <= 5) messageInProgress = 1;
         ((Ctl4_80301CD0*)secondControl)->x = messageInProgress != 0;
         if (lbl_8053ACD0 != 0 && (*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << playerIndex))) {
             ((Ctl4_80301CD0*)fourthControl)->x = tu80301_roomVisible(linkedPlayer) != 0;
@@ -2074,7 +2074,7 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
 
     if (lbl_8053ACD0 != 0 && tu80301_isPlayerOn(i)) {
         if (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) == 9 || ((u8*)lbl_8053AAF8)[0x80] != 0 ||
-            (lbl_8053ACD8[i] != 0 && (fn_8037F1E4(i) < 1 || fn_8037F1E4(i) > 5))) {
+            (lbl_8053ACD8[i] != 0 && (GbaLink_GetState(i) < 1 || GbaLink_GetState(i) > 5))) {
             q2->flag = 1;
         } else {
             q2->flag = 0;
