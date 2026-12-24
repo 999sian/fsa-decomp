@@ -1340,7 +1340,7 @@ if(ent&&*(s32*)(ent+0x30)!=-1)fn_802F6800(this_,pos,0,0,(s32)timg,0,ent);
 }
 
 #pragma push
-#pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, void* ptr, f32 scaleX, f32 scaleY) {
     Mtx matrix;
     f32 origin[3];
