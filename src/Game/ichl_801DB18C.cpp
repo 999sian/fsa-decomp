@@ -406,15 +406,15 @@ extern "C" void fn_801DB6C8(char* p) {
         tx += *(f32*)(p + 0x2b4);
         ty += *(f32*)(p + 0x2b8);
     }
-    f32 oldx;
-    f32 oldy;
-    oldx = *(f32*)(p + 0x2bc);
-    oldy = *(f32*)(p + 0x2c0);
+    f32 dx;
+    f32 dy;
+    dx = *(f32*)(p + 0x2bc);
+    dy = *(f32*)(p + 0x2c0);
     IchlV2 m;
-    m.x = tx;
-    m.y = ty;
-    m.x -= oldx;
-    m.y -= oldy;
+    dx = tx - dx;
+    dy = ty - dy;
+    m.x = dx;
+    m.y = dy;
     if (!(m.squared() <= JGeometry::TUtilf::epsilon())) {
         f32 mx = *(f32*)(p + 0x2e0);
         f32 len = m.length();
