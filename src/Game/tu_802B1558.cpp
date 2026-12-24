@@ -262,15 +262,10 @@ struct ResetGameInfo {
     ResetData mResetData;
 
     ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
-
-    // Copies the reset data to where it survives the reset.
-    void saveResetData() {
-        for (int i = 0; i < 32; ++i) {
-            ((u8*)0x80700000)[i] = ((u8*)this)[0x216 + i];
-        }
-    }
 };
-static inline void saveResetInfo() { ((ResetGameInfo*)lbl_80529DEC)->saveResetData(); }
+struct ResetRawByte {
+    u8 mValue;
+};
 
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
