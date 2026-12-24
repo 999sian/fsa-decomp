@@ -269,44 +269,47 @@ extern "C" void JUTGamePad_checkResetCallback(int param_1, int param_2, s64 para
 }
 
 #pragma opt_propagation on
+// JUTGamePad::update: copies this port's latest buttons, sticks and error from the shared
+// pad state, tracks the button-combo reset and long-press patterns, and updates rumble.
 extern "C" void JUTGamePad_update(void* this_) {
-    JUTGamePad* p = (JUTGamePad*)this_;
-    if (p->mPortNum != -1) {
-        if (p->mPortNum >= 0 && p->mPortNum < 4) {
-            p->mButtons = ((JUTGamePad::CButton*)JUTGamePad_mPadButton)[p->mPortNum];
-            p->mMainStick = ((JUTGamePad::CStick*)JUTGamePad_mPadMStick)[p->mPortNum];
-            p->mSubStick = ((JUTGamePad::CStick*)JUTGamePad_mPadSStick)[p->mPortNum];
-            p->mErrorStatus = getPadError((PADStatus*)JUTGamePad_mPadStatus, p->mPortNum);
+    JUTGamePad* pad = (JUTGamePad*)this_;
+    if (pad->mPortNum != -1) {
+        if (pad->mPortNum >= 0 && pad->mPortNum < 4) {
+            pad->mButtons = ((JUTGamePad::CButton*)JUTGamePad_mPadButton)[pad->mPortNum];
+            pad->mMainStick = ((JUTGamePad::CStick*)JUTGamePad_mPadMStick)[pad->mPortNum];
+            pad->mSubStick = ((JUTGamePad::CStick*)JUTGamePad_mPadSStick)[pad->mPortNum];
+            pad->mErrorStatus = getPadError((PADStatus*)JUTGamePad_mPadStatus, pad->mPortNum);
         }
-        if (((u8*)p)[0xa8] == 0 || JUTGamePad_sResetPattern != (p->mButtons.mButton & JUTGamePad_sResetMaskPattern)) {
-            p->mButtonReset.mReset = false;
+        // Byte at 0xA8: whether this pad may trigger a button-combo reset.
+        if (((u8*)pad)[0xa8] == 0 || JUTGamePad_sResetPattern != (pad->mButtons.mButton & JUTGamePad_sResetMaskPattern)) {
+            pad->mButtonReset.mReset = false;
         } else if (JUTGamePad_sResetOccurred == 0) {
-            if (p->mButtonReset.mReset == true) {
-                s64 held = OSGetTime() - p->mResetTime;
-                JUTGamePad_checkResetCallback((int)p, 0, held);
+            if (pad->mButtonReset.mReset == true) {
+                s64 held = OSGetTime() - pad->mResetTime;
+                JUTGamePad_checkResetCallback((int)pad, 0, held);
             } else {
-                p->mButtonReset.mReset = true;
-                p->mResetTime = OSGetTime();
+                pad->mButtonReset.mReset = true;
+                pad->mResetTime = OSGetTime();
             }
         }
-        JSUListIterator<JUTGamePadLongPress> pad = ((JSUList<JUTGamePadLongPress>*)JUTGamePadLongPress_sPatternList)->getFirst();
-        for (; pad != ((JSUList<JUTGamePadLongPress>*)JUTGamePadLongPress_sPatternList)->getEnd(); ++pad) {
-            if (pad->isValid() && p->mPortNum >= 0 && p->mPortNum < 4) {
-                if ((p->mButtons.mButton & pad->getMaskPattern()) == pad->getPattern()) {
-                    if (pad->_20[p->mPortNum] == true) {
-                        s64 held = OSGetTime() - pad->mTimer[p->mPortNum];
-                        JUTGamePadLongPress_checkCallback((int)pad.getObject(), p->mPortNum, held);
+        JSUListIterator<JUTGamePadLongPress> longPress = ((JSUList<JUTGamePadLongPress>*)JUTGamePadLongPress_sPatternList)->getFirst();
+        for (; longPress != ((JSUList<JUTGamePadLongPress>*)JUTGamePadLongPress_sPatternList)->getEnd(); ++longPress) {
+            if (longPress->isValid() && pad->mPortNum >= 0 && pad->mPortNum < 4) {
+                if ((pad->mButtons.mButton & longPress->getMaskPattern()) == longPress->getPattern()) {
+                    if (longPress->_20[pad->mPortNum] == true) {
+                        s64 held = OSGetTime() - longPress->mTimer[pad->mPortNum];
+                        JUTGamePadLongPress_checkCallback((int)longPress.getObject(), pad->mPortNum, held);
                     } else {
-                        pad->_20[p->mPortNum] = true;
-                        pad->mTimer[p->mPortNum] = OSGetTime();
+                        longPress->_20[pad->mPortNum] = true;
+                        longPress->mTimer[pad->mPortNum] = OSGetTime();
                     }
                 } else {
-                    pad->_20[p->mPortNum] = false;
+                    longPress->_20[pad->mPortNum] = false;
                 }
             }
         }
-        if (p->mPortNum >= 0 && p->mPortNum < 4) {
-            JUTGamePad_CRumble_update((u32*)&p->mRumble, p->mPortNum);
+        if (pad->mPortNum >= 0 && pad->mPortNum < 4) {
+            JUTGamePad_CRumble_update((u32*)&pad->mRumble, pad->mPortNum);
         }
     }
 }
