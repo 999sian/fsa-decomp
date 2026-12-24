@@ -53,6 +53,20 @@ static inline bool fn_8030C058_add(u8* p, f32 x, f32 y) {
     return ret;
 }
 
+static inline bool fn_8030C058_add3(u8* p, f32 x, f32 y, f32 z) {
+    bool ret = false;
+    s32 n = *(s32*)(p + 0x7f0);
+    if (n < 0x80 && fn_8030C210_contains(p, x, y)) {
+        f32* d = (f32*)(p + n * 0xc + 0x1f0);
+        d[0] = x;
+        d[1] = y;
+        d[2] = z;
+        (*(s32*)(p + 0x7f0))++;
+        ret = true;
+    }
+    return ret;
+}
+
 extern "C" u8 fn_8030C058(u8* p, f32* v) {
     bool ret = false;
     f32* w = v + 2;
