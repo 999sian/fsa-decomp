@@ -108,64 +108,68 @@ extern "C" void fn_802B7CD8(void* this_) {
 #pragma opt_dead_code off
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-extern "C" void Chaser_ChaseTargetPlayer(char* this_, s32 idx, s32 mode) {
-    JGeometry::TVec3f tgt=*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_+0x298));
-    s32 dxi=(s32)(f32)fabs(*(f32*)(this_+0xc)-tgt.x);
-    if(dxi<40) *(s32*)(this_+0x250)=1;
-    else if(*(f32*)(this_+0xc)<tgt.x) *(s32*)(this_+0x250)=2;
-    else *(s32*)(this_+0x250)=4;
-    Actor_PlaySound(this_,0x40040,0);
-    s32 room=*(s32*)(this_+4);
-    s32 otherRoom=fn_8023DE58(*(s32*)(this_+0x298));
-    if(otherRoom==room) {
-        JGeometry::TVec2f* source=(JGeometry::TVec2f*)GetPlayerPosition(*(s32*)(this_+0x298));
-        JGeometry::TVec2f delta(source->x,source->y);
-        *(JGeometry::TVec2f*)(this_+0x284)=subtractVec(delta, *(JGeometry::TVec2f*)(this_+0xc));
-        normalizeVec(*(JGeometry::TVec2f*)(this_+0x284));
-        idx<<=2;
-        char* indexed=this_+idx;
-        *(f32*)(this_+0x254)=*(f32*)(this_+0x284) * *(f32*)(indexed+0x268);
-        *(f32*)(this_+0x258)=*(f32*)(this_+0x288) * *(f32*)(indexed+0x268);
-        fn_801F71A4(this_+0x3c,*(f32*)(this_+0x254),0.3f,*(f32*)(indexed+0x260));
-        fn_801F71A4(this_+0x40,*(f32*)(this_+0x258),0.3f,*(f32*)(indexed+0x260));
-        char* accel=(char*)(idx+0x260);
-        accel=this_+(s32)accel;
+// One chase step toward the target player (+0x298): picks the facing (1 near, 2 right, 4 left),
+// and if the player is in the same room accelerates toward them with speed set `speedIdx`,
+// moves, and tries to hit them; a hit (or an unhittable target) switches to `nextState`.
+// A target in another room makes the chaser give up (state 3).
+extern "C" void Chaser_ChaseTargetPlayer(char* chaser, s32 speedIdx, s32 nextState) {
+    JGeometry::TVec3f targetPos=*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(chaser+0x298));
+    s32 distX=(s32)(f32)fabs(*(f32*)(chaser+0xc)-targetPos.x);
+    if(distX<40) *(s32*)(chaser+0x250)=1;
+    else if(*(f32*)(chaser+0xc)<targetPos.x) *(s32*)(chaser+0x250)=2;
+    else *(s32*)(chaser+0x250)=4;
+    Actor_PlaySound(chaser,0x40040,0);
+    s32 room=*(s32*)(chaser+4);
+    s32 targetRoom=fn_8023DE58(*(s32*)(chaser+0x298));
+    if(targetRoom==room) {
+        JGeometry::TVec2f* playerPos=(JGeometry::TVec2f*)GetPlayerPosition(*(s32*)(chaser+0x298));
+        JGeometry::TVec2f delta(playerPos->x,playerPos->y);
+        *(JGeometry::TVec2f*)(chaser+0x284)=subtractVec(delta, *(JGeometry::TVec2f*)(chaser+0xc));
+        normalizeVec(*(JGeometry::TVec2f*)(chaser+0x284));
+        speedIdx<<=2;
+        char* params=chaser+speedIdx;
+        *(f32*)(chaser+0x254)=*(f32*)(chaser+0x284) * *(f32*)(params+0x268);
+        *(f32*)(chaser+0x258)=*(f32*)(chaser+0x288) * *(f32*)(params+0x268);
+        fn_801F71A4(chaser+0x3c,*(f32*)(chaser+0x254),0.3f,*(f32*)(params+0x260));
+        fn_801F71A4(chaser+0x40,*(f32*)(chaser+0x258),0.3f,*(f32*)(params+0x260));
+        char* accel=(char*)(speedIdx+0x260);
+        accel=chaser+(s32)accel;
         fn_801F71A4(accel,lbl_80540ACC,lbl_80540AD0,lbl_80540AD0);
-        *(JGeometry::TVec3f*)(this_+0xc)+=*(JGeometry::TVec3f*)(this_+0x3c);
-        s32 flags=0x12;
-        s32 kind=*(s32*)(this_+0x114);
+        *(JGeometry::TVec3f*)(chaser+0xc)+=*(JGeometry::TVec3f*)(chaser+0x3c);
+        s32 hitFlags=0x12;
+        s32 hitKind=*(s32*)(chaser+0x114);
         if(((u8*)lbl_8053AAF8)[0x7f]==0) {
-            kind=fn_80237774(*(s32*)(this_+0x298));
-            if(kind>1) kind-=1;
-            else kind=0;
-            flags=4;
+            hitKind=fn_80237774(*(s32*)(chaser+0x298));
+            if(hitKind>1) hitKind-=1;
+            else hitKind=0;
+            hitFlags=4;
         }
-        if(fn_8023F264(*(s32*)(this_+0x298))==1 && !fn_80236B50(*(s32*)(this_+0x298))) {
-            idx=fn_801F2B7C(this_,kind,-1,flags);
-            if(idx) {
-                Actor_PlaySound(this_,0x40041,0);
-                *(s32*)(this_+0x244)=0x8c;
-                *(JGeometry::TVec3f*)(this_+0x234)=*(JGeometry::TVec3f*)(this_+0xc);
-                if(*(s32*)(this_+0x298)==lbl_804A8858[idx>>1]) {
-                    *(s32*)(this_+0x230)=mode;
-                    *(s32*)(this_+0x250)=0;
+        if(fn_8023F264(*(s32*)(chaser+0x298))==1 && !fn_80236B50(*(s32*)(chaser+0x298))) {
+            speedIdx=fn_801F2B7C(chaser,hitKind,-1,hitFlags);
+            if(speedIdx) {
+                Actor_PlaySound(chaser,0x40041,0);
+                *(s32*)(chaser+0x244)=0x8c;
+                *(JGeometry::TVec3f*)(chaser+0x234)=*(JGeometry::TVec3f*)(chaser+0xc);
+                if(*(s32*)(chaser+0x298)==lbl_804A8858[speedIdx>>1]) {
+                    *(s32*)(chaser+0x230)=nextState;
+                    *(s32*)(chaser+0x250)=0;
                 }
-                *(s32*)(this_+0x280)=100;
+                *(s32*)(chaser+0x280)=100;
                 if(((u8*)lbl_8053AAF8)[0x7e]==0) {
-                    *(u8*)(this_+0x11c)=0;
-                    Actor_PlaySound(this_,0x40041,0);
+                    *(u8*)(chaser+0x11c)=0;
+                    Actor_PlaySound(chaser,0x40041,0);
                 }
             }
         } else {
-            *(s32*)(this_+0x244)=0xb4;
-            *(s32*)(this_+0x230)=mode;
-            *(s32*)(this_+0x250)=0;
+            *(s32*)(chaser+0x244)=0xb4;
+            *(s32*)(chaser+0x230)=nextState;
+            *(s32*)(chaser+0x250)=0;
         }
     } else {
-        *(s32*)(this_+0x244)=0xb4;
-        *(JGeometry::TVec3f*)(this_+0x234)=*(JGeometry::TVec3f*)(this_+0xc);
-        *(s32*)(this_+0x230)=3;
-        *(s32*)(this_+0x250)=0;
+        *(s32*)(chaser+0x244)=0xb4;
+        *(JGeometry::TVec3f*)(chaser+0x234)=*(JGeometry::TVec3f*)(chaser+0xc);
+        *(s32*)(chaser+0x230)=3;
+        *(s32*)(chaser+0x250)=0;
     }
 }
 #pragma opt_lifetimes on
