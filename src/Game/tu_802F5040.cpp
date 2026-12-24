@@ -107,10 +107,10 @@ static inline GXColor TileShade802F(u8 shade,u8 alpha) {
 }
 static inline void WarpTileQuad802F(u16 tile, f32 x, f32 y, f32 top, f32 bottom) {
     u16 index=tile&0xfff;
-    GXWGFifo.f32=x+top;GXWGFifo.f32=y;GXWGFifo.f32=lbl_805414F8;GXWGFifo.u16=index;
-    GXWGFifo.f32=lbl_80541510+x+top;GXWGFifo.f32=y;GXWGFifo.f32=lbl_805414F8;GXWGFifo.u16=index^0x400;
-    GXWGFifo.f32=lbl_80541510+x+bottom;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=lbl_805414F8;GXWGFifo.u16=index^0xc00;
-    GXWGFifo.f32=x+bottom;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=lbl_805414F8;GXWGFifo.u16=index^0x800;
+    GXWGFifo.f32=x+top;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
+    GXWGFifo.f32=lbl_80541510+x+top;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
+    GXWGFifo.f32=lbl_80541510+x+bottom;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
+    GXWGFifo.f32=x+bottom;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
 }
 static inline void PlainTileQuad802F(u16 tile, f32 x, f32 y) {
     u16 index=tile&0xfff;
@@ -2167,9 +2167,8 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                     if (wave || (px>-16 && px<240)) {
                         u16 tile=map[((sy*2+sx)*16+row)*16+col];
                         if (tile) {
-                            u16* list=*(u16**)(self+0x24);
                             for (int dy=0;dy<2;dy++) {
-                                for (s32 dx=0;dx<2;dx++) counts[(list[tile*4+dy*2+dx]>>12)&15]++;
+                                for (s32 dx=0;dx<2;dx++) counts[((*(u16**)(self+0x24))[tile*4+dy*2+dx]>>12)&15]++;
                             }
                         }
                     }
@@ -2186,12 +2185,12 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
             for (int sx=0;sx<2;sx++) {
                 for (int row=0;row<16;row++) {
                     s32 ty=sy*32+row*2;
-                    s32 py=ty*8-scrollY;
+                    int py=ty*8-scrollY;
                     if (py<=-16 || py>=160) continue;
                     if (wave) {
                         for (int j=0;j<3;j++) {
                             shifts[j]=lbl_805414F8;
-                            s32 y=py+j*8;
+                            int y=py+j*8;
                             for (int n=0;n<8;n++,y++) {
                                 s32 idx;
                                 if (y<0) idx=0;else if (y>159) idx=159;else idx=y;
@@ -2209,8 +2208,8 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                             f32 x=ox+(f32)(tx*8);
                             if (x+shiftTop<lbl_8054157C && x+shiftMiddle<lbl_8054157C && x+shiftBottom<lbl_8054157C) x+=lbl_80541580;
                             else if (x+shiftTop>lbl_80541584 && x+shiftMiddle>lbl_80541584 && x+shiftBottom>lbl_80541584) x-=lbl_80541580;
-                            s32 subY=ty;
-                            for (int dy=0;dy<2;dy++,subY++) {
+                            for (int dy=0;dy<2;dy++) {
+                                int subY=sy*32+row*2+dy;
                                 f32 y=oy+(f32)(subY*8);
                                 for (s32 dx=0;dx<2;dx++) {
                                     u16 t=(*(u16**)(self+0x24))[tile*4+dy*2+dx];
@@ -2227,11 +2226,11 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                             if (px<=-16 || px>=240) continue;
                             u16 tile=map[((sy*2+sx)*16+row)*16+col];
                             if (!tile) continue;
-                            s32 subY=ty;
-                            for (int dy=0;dy<2;dy++,subY++) {
+                            for (int dy=0;dy<2;dy++) {
+                                int subY=sy*32+row*2+dy;
                                 f32 y=oy+(f32)(subY*8);
-                                s32 subX=tx;
-                                for (s32 dx=0;dx<2;dx++,subX++) {
+                                for (int dx=0;dx<2;dx++) {
+                                    int subX=sx*32+col*2+dx;
                                     u16 t=(*(u16**)(self+0x24))[tile*4+dy*2+dx];
                                     if (((t>>12)&15)==pal) PlainTileQuad802F(t,ox+(f32)(subX*8),y);
                                 }
