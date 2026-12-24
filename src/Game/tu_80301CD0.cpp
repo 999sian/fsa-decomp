@@ -903,8 +903,105 @@ static inline u8 tu80301_pushFileV3(s32 i, const char* str, u32 color, u8 b, s32
     }
     return ret;
 }
-static inline u8 tu80301_pushFileV4(s32 i, const char* str, u32 color) {
-    return tu80301_pushText(i, str, color, 1, 0);
+#define PUSH_FILE_TAIL                                 \
+    e->f114 = color;                                   \
+    e->f119 = 0;                                       \
+    e->f11a = b;                                       \
+    e->f110 = id;                                      \
+    e->f118 = 1;                                       \
+    e->f10c = 0;                                       \
+    strcpy(e->text, str);                              \
+    lbl_80504A28[i]++;                                 \
+    if (lbl_80504A28[i] >= 0x20) {                     \
+        lbl_80504A28[i] = 0;                           \
+    }                                                  \
+    return 1;
+static inline u8 tu80301_pushFileV5(s32 i, const char* str, u32 color, u8 b, s32 id) {
+    if (str == NULL) {
+        return 0;
+    }
+    s32 port = fn_8030AAF4(i);
+    u8 linked = fn_8030A308(lbl_8053AD30, port);
+    if (!linked) {
+        return 0;
+    }
+    s32 idx = lbl_80504A28[i];
+    MsgEntry_80301CD0* q = (MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380);
+    MsgEntry_80301CD0* e = &q[idx];
+    e->f104 = 0;
+    s32 len;
+    if (color == 0x600C000 || color == 0x600E000) {
+        len = fn_80403284(str);
+    } else {
+        TextCall_80301CD0* conv = *(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4);
+        const char* text = conv->convert('????', str);
+        TextCall_80301CD0* meas = *(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4);
+        len = meas->measure(text);
+    }
+    s32 words = (len + 3) / 4;
+    e->f100 = words;
+    PUSH_FILE_TAIL
+}
+static inline u8 tu80301_pushFileV6(s32 i, const char* str, u32 color, u8 b, s32 id) {
+    if (str == NULL) {
+        return 0;
+    }
+    s32 port = fn_8030AAF4(i);
+    u8 linked = fn_8030A308(lbl_8053AD30, port);
+    if (!linked) {
+        return 0;
+    }
+    MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
+    e->f104 = 0;
+    s32 len;
+    if (color == 0x600C000 || color == 0x600E000) {
+        len = fn_80403284(str);
+    } else {
+        len = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))
+                  ->measure((*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->convert('????', str));
+    }
+    e->f100 = (len + 3) / 4;
+    PUSH_FILE_TAIL
+}
+static inline u8 tu80301_pushFileV7(s32 i, const char* str, u32 color, u8 b, s32 id) {
+    if (str == NULL) {
+        return 0;
+    }
+    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+        return 0;
+    }
+    MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
+    e->f104 = 0;
+    s32 len;
+    if (color == 0x600C000 || color == 0x600E000) {
+        len = fn_80403284(str);
+    } else {
+        const char* text = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->convert('????', str);
+        len = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->measure(text);
+    }
+    e->f100 = (len + 3) / 4;
+    PUSH_FILE_TAIL
+}
+static inline u8 tu80301_pushFileV8(s32 i, const char* str, u32 color, u8 b, s32 id) {
+    if (str == NULL) {
+        return 0;
+    }
+    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+        return 0;
+    }
+    s32 idx = lbl_80504A28[i];
+    MsgEntry_80301CD0* q = (MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380);
+    MsgEntry_80301CD0* e = &q[idx];
+    e->f104 = 0;
+    s32 len;
+    if (color == 0x600C000 || color == 0x600E000) {
+        len = fn_80403284(str);
+    } else {
+        len = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))
+                  ->measure((*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->convert('????', str));
+    }
+    e->f100 = (len + 3) / 4;
+    PUSH_FILE_TAIL
 }
 
 extern "C" void fn_80303870(s32 i) {
