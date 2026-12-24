@@ -484,7 +484,8 @@ struct GnefObj {
 #pragma opt_propagation off
 extern "C" void fn_802EE704(GnefObj* this_) {
     s32 offset;
-    s32 count = GetActorPool()->mCount;
+    s32 count = (s32)GetActorPool();
+    count = ((GnefActorMgr*)count)->mCount;
     s32 n = 0;
     s32 i = 0;
     offset = 0;
