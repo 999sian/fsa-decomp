@@ -36,7 +36,7 @@ static inline f32 bomeInvSqrt(f32 x) {
 }
 extern "C" const JMathSinCos sincosTable___5JMath[];
 extern "C" u32 lbl_804A0718[];
-extern "C" void fn_8016890C(void* this_, void* pos, s32 room, void* out);
+extern "C" void Bome_GetWallBounds(void* this_, void* pos, s32 room, void* out);
 extern "C" s32 fn_8023DE58(s32 idx);
 
 extern "C" {
@@ -121,7 +121,7 @@ extern "C" Actor* fn_801688AC(Actor* p, s16 n) {
 extern "C" u16 getMapTileId(Vec* p, s32 room);
 extern "C" void* fn_802D6A9C(void);
 #pragma opt_propagation off
-extern "C" void fn_8016890C(void* this_, void* pos, s32 room, void* out) {
+extern "C" void Bome_GetWallBounds(void* this_, void* pos, s32 room, void* out) {
     u32 ux;
     u32 uy;
     u16 ret;
@@ -358,7 +358,7 @@ if(*(s32*)(p+0x264)<5){
 a->path[a->pathCount].startRoom=*(s32*)(p+4);
 ((JGeometry::TVec2<f32>*)(p+*(s32*)(p+0x264)*0x18+0x274))->set(*(JGeometry::TVec2<f32>*)(p+0xc));
 }
-fn_8016890C(p,p+0xc,*(s32*)(p+4),p+0x370);
+Bome_GetWallBounds(p,p+0xc,*(s32*)(p+4),p+0x370);
 }
 }
 }
@@ -480,7 +480,7 @@ extern "C" void fn_80169DCC(char* this_) {
     *(f32*)(this_ + 0x44) = 0.0f;
     *(f32*)(this_ + 0x40) = 0.0f;
     *(f32*)(this_ + 0x3c) = 0.0f;
-    fn_8016890C(this_, this_ + 0xc, *(s32*)(this_ + 4), this_ + 0x370);
+    Bome_GetWallBounds(this_, this_ + 0xc, *(s32*)(this_ + 4), this_ + 0x370);
     dir.x = JMASSin(lbl_804A0718[*(s32*)(this_ + 0x98)]) * 1000.0f;
     dir.y = JMASCos(lbl_804A0718[*(s32*)(this_ + 0x98)]) * 1000.0f;
     dir.normalize();
