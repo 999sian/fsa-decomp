@@ -162,111 +162,115 @@ extern "C" void fn_802D6F38(void* a, void* b, void* c, s32 d, s32 e);
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-extern "C" BOOL Lsti_GivePickup(u8* this_, s32 room) {
+// Player `picker` picks up this lost item: if the item may be taken, spawn an IMUP pickup message
+// above every player who shares it (the picker's group in link mode), then drop the room manager's
+// record of the item. Returns 0 if the pickup isn't allowed.
+extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
     u32 tableOffset;
-    u32 offset;
-    u32 roomBits;
+    u32 recipientBits;
+    u32 pickerBits;
     s32 i;
-    s32 selected;
-    s32 ownDestination;
-    s32 original;
+    s32 leader;
+    s32 ownRoom;
+    s32 param;
     const u8* table;
-    s32 index;
-    original = room;
-    selected = original;
-    if ((u8)IsPlayerLinked(original)) selected = GetPlayerLinkTargetIndex(original);
+    s32 item;
+    Lsti* lsti = (Lsti*)self;
+    param = picker;
+    leader = param;
+    if ((u8)IsPlayerLinked(param)) leader = GetPlayerLinkTargetIndex(param);
     if (lbl_8053AAF8[0x7e] == 1) {
-        if (!(u8)fn_802308E0(selected)) return 0;
+        if (!(u8)fn_802308E0(leader)) return 0;
     } else {
         if (!(u8)fn_8023077C()) return 0;
         fn_8037AE30(lbl_8053AD70);
     }
-    index = *(s32*)(this_ + 0x238);
-    if (*(s32*)(this_ + 0x23c) == 2) index += 11;
+    item = lsti->mItem;
+    if (lsti->mItemLevel == 2) item += 11;
     f32 yOffset;
     f32 xOffset;
     xOffset = lbl_80540C38;
     yOffset = lbl_80540C3C;
-    tableOffset = index * 4;
+    tableOffset = item * 4;
     table = (const u8*)gLstiPickupItemIds;
-    roomBits = (u32)room << 26;
+    pickerBits = (u32)picker << 26;
     i = 0;
-    offset = 0;
-    for (; i < 4; i++, offset += 0x1000000) {
-        JGeometry::TVec3<f32> source(*(Vec*)GetPlayerPosition(i));
+    recipientBits = 0;
+    for (; i < 4; i++, recipientBits += 0x1000000) {
+        JGeometry::TVec3<f32> playerPos(*(Vec*)GetPlayerPosition(i));
         Vec pos;
-        pos.x = xOffset + source.x;
-        pos.y = source.y - yOffset;
-        pos.z = source.z;
+        pos.x = xOffset + playerPos.x;
+        pos.y = playerPos.y - yOffset;
+        pos.z = playerPos.z;
         if (lbl_8053AAF8[0x7e] == 1) {
             if ((u8)IsPlayerLinked(i) == 1) {
-                if (selected == GetPlayerLinkTargetIndex(i)) {
-                    if (i == room) {
-                        u32 baseValue = *(const u32*)(table + tableOffset);
-                        original = baseValue + roomBits;
-                        original = offset + original;
-                        ownDestination = fn_8023DE58(i);
-                        void* manager = GetActorPool();
-                        Actor_CreateByID(manager, 0x494D5550, (void*)ownDestination, &pos, original, -1, -1);
+                if (leader == GetPlayerLinkTargetIndex(i)) {
+                    if (i == picker) {
+                        u32 itemId = *(const u32*)(table + tableOffset);
+                        param = itemId + pickerBits;
+                        param = recipientBits + param;
+                        ownRoom = fn_8023DE58(i);
+                        void* pool = GetActorPool();
+                        Actor_CreateByID(pool, 'IMUP', (void*)ownRoom, &pos, param, -1, -1);
                     } else {
-                        u32 baseValue = *(const u32*)(table + tableOffset);
-                        s32 destination;
-                        u32 sum = baseValue + roomBits;
-                        u32 param = sum + 0x30000000;
-                        param = offset + param;
-                        destination = fn_8023DE58(i);
-                        void* manager = GetActorPool();
-                        Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
+                        u32 itemId = *(const u32*)(table + tableOffset);
+                        s32 room;
+                        u32 sum = itemId + pickerBits;
+                        u32 otherParam = sum + 0x30000000;
+                        otherParam = recipientBits + otherParam;
+                        room = fn_8023DE58(i);
+                        void* pool = GetActorPool();
+                        Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, otherParam, -1, -1);
                     }
                 }
-            } else if (i == selected) {
-                if (i == room) {
-                    u32 baseValue = *(const u32*)(table + tableOffset);
-                    s32 destination;
-                    u32 param = baseValue + roomBits;
-                    param = offset + param;
-                    destination = fn_8023DE58(i);
-                    void* manager = GetActorPool();
-                    Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
+            } else if (i == leader) {
+                if (i == picker) {
+                    u32 itemId = *(const u32*)(table + tableOffset);
+                    s32 room;
+                    u32 ownParam = itemId + pickerBits;
+                    ownParam = recipientBits + ownParam;
+                    room = fn_8023DE58(i);
+                    void* pool = GetActorPool();
+                    Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, ownParam, -1, -1);
                 } else {
-                    u32 baseValue = *(const u32*)(table + tableOffset);
-                    s32 destination;
-                    u32 sum = baseValue + roomBits;
-                    u32 param = sum + 0x30000000;
-                    param = offset + param;
-                    destination = fn_8023DE58(i);
-                    void* manager = GetActorPool();
-                    Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
+                    u32 itemId = *(const u32*)(table + tableOffset);
+                    s32 room;
+                    u32 sum = itemId + pickerBits;
+                    u32 otherParam = sum + 0x30000000;
+                    otherParam = recipientBits + otherParam;
+                    room = fn_8023DE58(i);
+                    void* pool = GetActorPool();
+                    Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, otherParam, -1, -1);
                 }
             }
         } else {
-            if (i == room) {
-                u32 baseValue = *(const u32*)(table + tableOffset);
-                s32 destination;
-                u32 param = baseValue + roomBits;
-                param = offset + param;
-                destination = fn_8023DE58(i);
-                void* manager = GetActorPool();
-                Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
+            if (i == picker) {
+                u32 itemId = *(const u32*)(table + tableOffset);
+                s32 room;
+                u32 ownParam = itemId + pickerBits;
+                ownParam = recipientBits + ownParam;
+                room = fn_8023DE58(i);
+                void* pool = GetActorPool();
+                Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, ownParam, -1, -1);
             } else {
-                u32 baseValue = *(const u32*)(table + tableOffset);
-                s32 destination;
-                u32 sum = baseValue + roomBits;
-                u32 param = sum + 0x30000000;
-                param = offset + param;
-                destination = fn_8023DE58(i);
-                void* manager = GetActorPool();
-                Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
+                u32 itemId = *(const u32*)(table + tableOffset);
+                s32 room;
+                u32 sum = itemId + pickerBits;
+                u32 otherParam = sum + 0x30000000;
+                otherParam = recipientBits + otherParam;
+                room = fn_8023DE58(i);
+                void* pool = GetActorPool();
+                Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, otherParam, -1, -1);
             }
         }
     }
-    if (*(s32*)(this_ + 0x244) >= 0) {
-        void* handle;
-        s32 value;
-        value = *(s32*)(this_ + 0x270);
-        handle = *(void**)(this_ + 0x264);
-        Vec2f pair = *(Vec2f*)(this_ + 0x268);
-        fn_802D6F38(fn_802D6A9C(), handle, &pair, value, 0);
+    if (lsti->mOwner >= 0) {
+        void* dropKey;
+        s32 dropPlace;
+        dropPlace = (s32)lsti->mDropPlace;
+        dropKey = (void*)lsti->mDropKey;
+        Vec2f dropPos = *(Vec2f*)&lsti->mDropX;
+        fn_802D6F38(fn_802D6A9C(), dropKey, &dropPos, dropPlace, 0);
     }
     return 1;
 }
