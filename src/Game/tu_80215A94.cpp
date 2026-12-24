@@ -176,7 +176,7 @@ struct HrmnTable {
     }
 };
 
-extern "C" int fn_80215E98(HrmnTable* t);
+extern "C" int HrmnTable_GetRankedCount(HrmnTable* t);
 extern "C" void fn_80215E18(HrmnEntry* e);
 
 extern "C" int fn_80215A94(const HrmnTable* t) {
@@ -273,7 +273,7 @@ extern "C" int fn_80215E58(HrmnTable* t, s32 id) {
     return result;
 }
 
-extern "C" int fn_80215E98(HrmnTable* t) {
+extern "C" int HrmnTable_GetRankedCount(HrmnTable* t) {
     return t->countSet();
 }
 

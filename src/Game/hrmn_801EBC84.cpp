@@ -60,7 +60,7 @@ extern "C" u8 fn_8023077C(void);
 extern "C" s32 fn_8021C024(void* p);
 extern "C" void fn_80215DB8(void* q);
 extern "C" u8 fn_80215D38(void* q);
-extern "C" s32 fn_80215E98(void* p);
+extern "C" s32 HrmnTable_GetRankedCount(void* p);
 extern "C" s32 fn_80215E58(void* p, s32 a);
 extern "C" void fn_80215B6C(void* q, s32 a);
 extern "C" void fn_80215BCC(void* q, s32 a);
@@ -154,7 +154,7 @@ public:
 };
 
 static inline bool hrmnQueueFull(char* q) {
-    bool r = fn_80215E98(q) == *(s32*)q;
+    bool r = HrmnTable_GetRankedCount(q) == *(s32*)q;
     return r;
 }
 
@@ -314,7 +314,7 @@ extern "C" void fn_801EBE7C(char* p) {
         hrmnCameraLock(p);
         fn_8022FE80(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
         if (*(s32*)(p + 0x2b0) == (s32)fn_8022FD8C(*(void**)(p + 0x198))) {
-            if (fn_80215E98(p + 0x2b8) == 0) {
+            if (HrmnTable_GetRankedCount(p + 0x2b8) == 0) {
                 f32 vals[3];
                 vals[0] = lbl_8053F6C0;
                 vals[1] = lbl_8053F6C0;
@@ -340,7 +340,7 @@ extern "C" void fn_801EBE7C(char* p) {
         fn_8022FE80(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
         if (fn_803865B8(*(void**)(p + 0x2b0))) {
             fn_80215B6C(p + 0x2b8, fn_80215E58(p + 0x2b8, *(u8*)(p + 0x2b4) - 1));
-            if (*(u8*)(p + 0x2b4) >= fn_80215E98(p + 0x2b8)) {
+            if (*(u8*)(p + 0x2b4) >= HrmnTable_GetRankedCount(p + 0x2b8)) {
                 if (fn_8038470C(*(s32*)(p + 0x2b0), 0x36a)) {
                     fn_801ECB08(p, 0x10);
                 }
@@ -422,7 +422,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" f32* fn_8023E578(s32 i);
 extern "C" void fn_801F0D20(void* p, s32 id);
-extern "C" s32 fn_80215E98(void* p);
+extern "C" s32 HrmnTable_GetRankedCount(void* p);
 extern "C" void HrmnTable_SetRank(void* p, s32 i, s32 k, f32 v);
 extern "C" void fn_80215D8C(void* p, s32 i);
 extern "C" u8 fn_80215C6C(void* p, s32 i);
@@ -436,7 +436,7 @@ extern const f32 lbl_8053F6D0;
 struct HrmnQueue {
     s32 m0;
     bool isEmpty(s32 i) { bool r = fn_80215E48(this, i) >= 0; return r; }
-    bool isFull() { return fn_80215E98(this) == m0; }
+    bool isFull() { return HrmnTable_GetRankedCount(this) == m0; }
 };
 
 static inline f32 hrmn_clamp(f32 t) {
@@ -509,7 +509,7 @@ extern "C" void fn_801EC7B8(char* p) {
     }
     if (count > 0) {
         fn_801F0D20(p, 0x3a);
-        k = fn_80215E98((HrmnQueue*)(p + 0x2b8));
+        k = HrmnTable_GetRankedCount((HrmnQueue*)(p + 0x2b8));
         while (count > 0) {
             f32 best = *(f32*)__float_max;
             i = -1;
@@ -529,7 +529,7 @@ extern "C" void fn_801EC7B8(char* p) {
             k++;
         }
     }
-    bool full = fn_80215E98((HrmnQueue*)(p + 0x2b8)) == *(s32*)(p + 0x2b8);
+    bool full = HrmnTable_GetRankedCount((HrmnQueue*)(p + 0x2b8)) == *(s32*)(p + 0x2b8);
     if (full) {
         fn_801ECB08(p, 0xb);
     } else if (fn_8021606C((HrmnQueue*)(p + 0x2b8))) {
