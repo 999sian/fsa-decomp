@@ -11,7 +11,7 @@
 // Code of main that had no source file yet.
 // split_file divides it into the game's real files (file_status shows its range).
 
-extern "C" JUTConsole* lbl_8053A914;
+extern "C" JUTConsole* JUTException_sConsole;
 extern "C" char lbl_8045E934[];
 typedef u8 NewLineFlag;
 typedef u32* MapOut;
@@ -134,7 +134,7 @@ static inline bool showExceptionAddress(u32 addr, char* const base = lbl_8045E87
         bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
         if (mapped == true) {
             copyModuleName((u8*)mapName, (u8*)name, 0x20);
-            lbl_8053A914->print_f(base + 0x3a4, zero, name, sectionOffset, sectionIndex);
+            JUTException_sConsole->print_f(base + 0x3a4, zero, name, sectionOffset, sectionIndex);
             flag = 0;
         }
         if (lbl_8052E894.getFirstLink()) {
@@ -176,20 +176,20 @@ static void showFloat(f32 value, int col)
 {
     int kind = fpKind(value);
     if (kind == 1) {
-        lbl_8053A914->print_f(lbl_8045E878 + 0xd4, col);
+        JUTException_sConsole->print_f(lbl_8045E878 + 0xd4, col);
     } else {
         kind = fpKind(value);
         if (kind == 2) {
             u8 sign = *(u8*)&value;
             if (sign & 0x80) {
-                lbl_8053A914->print_f(lbl_8045E878 + 0xe8, col);
+                JUTException_sConsole->print_f(lbl_8045E878 + 0xe8, col);
             } else {
-                lbl_8053A914->print_f(lbl_8045E878 + 0xf8, col);
+                JUTException_sConsole->print_f(lbl_8045E878 + 0xf8, col);
             }
         } else if (value == 0.0f) {
-            lbl_8053A914->print_f(lbl_8045E878 + 0x108, col);
+            JUTException_sConsole->print_f(lbl_8045E878 + 0x108, col);
         } else {
-            lbl_8053A914->print_f(lbl_8045E878 + 0x11c, col, value);
+            JUTException_sConsole->print_f(lbl_8045E878 + 0x11c, col, value);
         }
     }
 }
@@ -197,20 +197,20 @@ static void showFloatAt(char* fmt, f32 value, int col)
 {
     int kind = fpKind(value);
     if (kind == 1) {
-        lbl_8053A914->print_f(fmt + 0xd4, col);
+        JUTException_sConsole->print_f(fmt + 0xd4, col);
     } else {
         kind = fpKind(value);
         if (kind == 2) {
             u8 sign = *(u8*)&value;
             if (sign & 0x80) {
-                lbl_8053A914->print_f(fmt + 0xe8, col);
+                JUTException_sConsole->print_f(fmt + 0xe8, col);
             } else {
-                lbl_8053A914->print_f(fmt + 0xf8, col);
+                JUTException_sConsole->print_f(fmt + 0xf8, col);
             }
         } else if (value == 0.0f) {
-            lbl_8053A914->print_f(fmt + 0x108, col);
+            JUTException_sConsole->print_f(fmt + 0x108, col);
         } else {
-            lbl_8053A914->print_f(fmt + 0x11c, col, value);
+            JUTException_sConsole->print_f(fmt + 0x11c, col, value);
         }
     }
 }
@@ -355,13 +355,13 @@ void JUTException::panic_f(const char* file, int line, const char* fmt, ...)
     *(u32*)(lbl_804BA1B0 + 12) = 0;
     *(u32*)(lbl_804BA1B0 + 16) = 0;
 
-    if (lbl_8053A914 == nullptr || lbl_8053A914 && FLAG_ON(lbl_8053A914->getOutput(), JUTConsole::OUTPUT_CONSOLE))
+    if (JUTException_sConsole == nullptr || JUTException_sConsole && FLAG_ON(JUTException_sConsole->getOutput(), JUTConsole::OUTPUT_CONSOLE))
     {
         OSReport(lbl_8045E934, buf, file, line);
     }
-    if (lbl_8053A914)
+    if (JUTException_sConsole)
     {
-        lbl_8053A914->print_f(lbl_8045E934, buf, file, line);
+        JUTException_sConsole->print_f(lbl_8045E934, buf, file, line);
     }
     OSSendMessage(&lbl_80499390, lbl_804BA1B0, 1);
     OSSuspendThread(OSGetCurrentThread());
@@ -381,20 +381,20 @@ extern "C" void fn_8008A4C4(unsigned int param_1)
 extern "C" void fn_8008A50C(JUTException* this_, OSContext* context)
 {
     char* fmt = lbl_8045E878;
-    if (lbl_8053A914 != nullptr) {
-        lbl_8053A914->print(fmt + 0x128);
+    if (JUTException_sConsole != nullptr) {
+        JUTException_sConsole->print(fmt + 0x128);
         for (int i = 0; i < 10; i++) {
             showFloatAt(fmt, (f32)context->fpr[i], i);
-            lbl_8053A914->print(" ");
+            JUTException_sConsole->print(" ");
             showFloatAt(fmt, (f32)context->fpr[i + 11], i + 11);
-            lbl_8053A914->print(" ");
+            JUTException_sConsole->print(" ");
             showFloatAt(fmt, (f32)context->fpr[i + 22], i + 22);
-            lbl_8053A914->print("\n");
+            JUTException_sConsole->print("\n");
         }
         showFloatAt(fmt, (f32)context->fpr[10], 10);
-        lbl_8053A914->print(" ");
+        JUTException_sConsole->print(" ");
         showFloatAt(fmt, (f32)context->fpr[21], 21);
-        lbl_8053A914->print("\n");
+        JUTException_sConsole->print("\n");
     }
 }
 
@@ -479,30 +479,30 @@ static inline void searchNamePart(u8* src, u8* dst, int length)
 }
 
 extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, NewLineFlag param_2);
-extern "C" JUTConsole* lbl_8053A914;
+extern "C" JUTConsole* JUTException_sConsole;
 extern "C" void fn_8008AC7C(JUTException* this_, OSContext* context)
 {
     char* base = lbl_8045E878;
-    if (!lbl_8053A914)
+    if (!JUTException_sConsole)
     {
         return;
     }
 
     u32 i;
 
-    lbl_8053A914->print(base + 0x150);
+    JUTException_sConsole->print(base + 0x150);
     u32* stackPointer = (u32*)this_->mStackPointer;
-    lbl_8053A914->print_f(base + 0x178);
+    JUTException_sConsole->print_f(base + 0x178);
 
     for (i = 0; (stackPointer != nullptr) && (stackPointer != (u32*)0xFFFFFFFF) && (i++ < 0x10);)
     {
         if (i > this_->mTraceSuppress)
         {
-            lbl_8053A914->print(base + 0x198);
+            JUTException_sConsole->print(base + 0x198);
             return;
         }
 
-        lbl_8053A914->print_f(base + 0x1ac, stackPointer, stackPointer[0], stackPointer[1]);
+        JUTException_sConsole->print_f(base + 0x1ac, stackPointer, stackPointer[0], stackPointer[1]);
         fn_8008AFBC(this_, stackPointer[1], false);
         JUTConsoleManager::sManager->drawDirect(true);
         fn_8008C308(this_->mPrintWaitTime1);
@@ -517,59 +517,59 @@ extern "C" void fn_8008AD78(u32 param_1, u16 error, OSContext* context, u32 dsis
 {
     char* base = lbl_8045E878;
 
-    if (lbl_8053A914 != nullptr) {
+    if (JUTException_sConsole != nullptr) {
         if (error < 0x11) {
-            lbl_8053A914->print_f(base + 0x1c4, (u32)context, lbl_804993D0[error]);
+            JUTException_sConsole->print_f(base + 0x1c4, (u32)context, lbl_804993D0[error]);
         } else {
-            lbl_8053A914->print_f(base + 0x1e4);
+            JUTException_sConsole->print_f(base + 0x1e4);
         }
         if (error == 0x10) {
             u32 bits = lbl_8053A91C & (((lbl_8053A91C & 0xf8) << 22) | 0x1f80700);
             if (bits & 0x20000000) {
-                lbl_8053A914->print_f(base + 0x1f4);
+                JUTException_sConsole->print_f(base + 0x1f4);
                 if (lbl_8053A91C & 0x1000000) {
-                    lbl_8053A914->print_f((const char*)&lbl_8053B86C);
+                    JUTException_sConsole->print_f((const char*)&lbl_8053B86C);
                 }
                 if (lbl_8053A91C & 0x800000) {
-                    lbl_8053A914->print_f(base + 0x210);
+                    JUTException_sConsole->print_f(base + 0x210);
                 }
                 if (lbl_8053A91C & 0x400000) {
-                    lbl_8053A914->print_f(base + 0x228);
+                    JUTException_sConsole->print_f(base + 0x228);
                 }
                 if (lbl_8053A91C & 0x200000) {
-                    lbl_8053A914->print_f((const char*)&lbl_8053B874);
+                    JUTException_sConsole->print_f((const char*)&lbl_8053B874);
                 }
                 if (lbl_8053A91C & 0x100000) {
-                    lbl_8053A914->print_f(base + 0x240);
+                    JUTException_sConsole->print_f(base + 0x240);
                 }
                 if (lbl_8053A91C & 0x80000) {
-                    lbl_8053A914->print_f(base + 0x250);
+                    JUTException_sConsole->print_f(base + 0x250);
                 }
                 if (lbl_8053A91C & 0x400) {
-                    lbl_8053A914->print_f(base + 0x264);
+                    JUTException_sConsole->print_f(base + 0x264);
                 }
                 if (lbl_8053A91C & 0x200) {
-                    lbl_8053A914->print_f(base + 0x278);
+                    JUTException_sConsole->print_f(base + 0x278);
                 }
                 if (lbl_8053A91C & 0x100) {
-                    lbl_8053A914->print_f(base + 0x290);
+                    JUTException_sConsole->print_f(base + 0x290);
                 }
             }
             if (bits & 0x10000000) {
-                lbl_8053A914->print_f(base + 0x2ac);
+                JUTException_sConsole->print_f(base + 0x2ac);
             }
             if (bits & 0x8000000) {
-                lbl_8053A914->print_f(base + 0x2bc);
+                JUTException_sConsole->print_f(base + 0x2bc);
             }
             if (bits & 0x4000000) {
-                lbl_8053A914->print_f(base + 0x2d0);
+                JUTException_sConsole->print_f(base + 0x2d0);
             }
             if (bits & 0x2000000) {
-                lbl_8053A914->print_f(base + 0x2e8);
+                JUTException_sConsole->print_f(base + 0x2e8);
             }
         }
-        lbl_8053A914->print_f(base + 0x300, *(u32*)((u8*)context + 0x198), *(u32*)((u8*)context + 0x19c));
-        lbl_8053A914->print_f(base + 0x31c, dsisr, dar);
+        JUTException_sConsole->print_f(base + 0x300, *(u32*)((u8*)context + 0x198), *(u32*)((u8*)context + 0x19c));
+        JUTException_sConsole->print_f(base + 0x31c, dsisr, dar);
     }
 }
 
@@ -591,7 +591,7 @@ extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, NewLineFlag param_
     bool found = searchPartialModule(param_1, &id, &index, &offset, &name);
     if (found == true) {
         searchNamePart((u8*)name, (u8*)buf, 32);
-        lbl_8053A914->print_f(lbl_8045EC1C, prefix, buf, offset, index);
+        JUTException_sConsole->print_f(lbl_8045EC1C, prefix, buf, offset, index);
         param_2 = false;
     }
     if (lbl_8052E894.getFirstLink() != nullptr) {
@@ -638,7 +638,7 @@ static inline bool showMapInfo2(u32 addr, char* const base)
             n++;
         }
         *dst = '\0';
-        lbl_8053A914->print_f(base + 0x3a4, prefix, name, sectionOffset, sectionIndex);
+        JUTException_sConsole->print_f(base + 0x3a4, prefix, name, sectionOffset, sectionIndex);
         flag = false;
     }
     if (lbl_8052E894.getFirstLink() != nullptr) {
@@ -659,20 +659,20 @@ static inline bool showMapInfo2(u32 addr, char* const base)
 extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
 {
     char* base = lbl_8045E878;
-    if (lbl_8053A914 != nullptr) {
+    if (JUTException_sConsole != nullptr) {
         bool found = false;
-        lbl_8053A914->print(base + 0x3bc);
+        JUTException_sConsole->print(base + 0x3bc);
         for (int i = 0; i < 0x1f; i++) {
             u32 addr = param_2[i];
             if (addr >= 0x80000000 && addr <= 0x82ffffff) {
                 found = true;
-                lbl_8053A914->print_f(base + 0x3e8, i, addr);
-                if (!showMapInfo2(addr, base)) lbl_8053A914->print(base + 0x3f8);
+                JUTException_sConsole->print_f(base + 0x3e8, i, addr);
+                if (!showMapInfo2(addr, base)) JUTException_sConsole->print(base + 0x3f8);
                 JUTConsoleManager::sManager->drawDirect(true);
                 fn_8008C308(this_->mPrintWaitTime1);
             }
         }
-        if (!found) lbl_8053A914->print(base + 0x40c);
+        if (!found) JUTException_sConsole->print(base + 0x40c);
     }
 }
 #pragma opt_loop_invariants reset
@@ -686,22 +686,22 @@ extern "C" void fn_8008B508(JUTException* exception, JUTException::EInfoPage pag
     switch (page)
     {
     case JUTException::INFOPAGE_GPR:
-        if (lbl_8053A914 == nullptr)
+        if (JUTException_sConsole == nullptr)
         {
             return;
         }
-        lbl_8053A914->print(messages + MSG_GPR_HEADER);
+        JUTException_sConsole->print(messages + MSG_GPR_HEADER);
         for (s32 i = 0; i < 10; i++)
         {
-            lbl_8053A914->print_f(messages + MSG_GPR_THREE, i, context->gpr[i], i + 11, context->gpr[i + 11], i + 22, context->gpr[i + 22]);
+            JUTException_sConsole->print_f(messages + MSG_GPR_THREE, i, context->gpr[i], i + 11, context->gpr[i + 11], i + 22, context->gpr[i + 22]);
         }
-        lbl_8053A914->print_f(messages + MSG_GPR_TWO, 10, context->gpr[10], 21, context->gpr[21]);
+        JUTException_sConsole->print_f(messages + MSG_GPR_TWO, 10, context->gpr[10], 21, context->gpr[21]);
         return;
     case JUTException::INFOPAGE_Float:
         fn_8008A50C(exception, context);
-        if (lbl_8053A914 != nullptr)
+        if (JUTException_sConsole != nullptr)
         {
-            lbl_8053A914->print_f(messages + MSG_MSR_FPSCR, lbl_8053A918, lbl_8053A91C);
+            JUTException_sConsole->print_f(messages + MSG_MSR_FPSCR, lbl_8053A918, lbl_8053A91C);
         }
         return;
     case JUTException::INFOPAGE_Stack:
@@ -711,18 +711,18 @@ extern "C" void fn_8008B508(JUTException* exception, JUTException::EInfoPage pag
         fn_8008B214(exception, (u32*)context);
         return;
     case JUTException::INFOPAGE_SRR0Map: {
-        if (lbl_8053A914 == nullptr)
+        if (JUTException_sConsole == nullptr)
         {
             return;
         }
-        lbl_8053A914->print(messages + MSG_SRR0MAP_HEADER);
+        JUTException_sConsole->print(messages + MSG_SRR0MAP_HEADER);
         u32 address = context->srr0;
         if (address < 0x80000000) return;
         if (address > 0x82ffffff) return;
-        lbl_8053A914->print_f(messages + MSG_SRR0MAP_ADDRESS, address);
+        JUTException_sConsole->print_f(messages + MSG_SRR0MAP_ADDRESS, address);
 
         if (!showExceptionAddress(address, messages)) {
-            lbl_8053A914->print(messages + MSG_NO_INFORMATION);
+            JUTException_sConsole->print(messages + MSG_NO_INFORMATION);
         }
         JUTConsoleManager::sManager->drawDirect(true);
         return;
@@ -867,18 +867,18 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
     VISetBlack(FALSE);
     VIFlush();
 
-    if (!lbl_8053A914)
+    if (!JUTException_sConsole)
     {
         return;
     }
 
     if (error < OS_ERROR_MAX)
     {
-        lbl_8053A914->print_f(messageBase + 0x488, exception->getFrameMemory());
+        JUTException_sConsole->print_f(messageBase + 0x488, exception->getFrameMemory());
     }
     else
     {
-        lbl_8053A914->print_f(messageBase + 0x4c0, exception->getFrameMemory());
+        JUTException_sConsole->print_f(messageBase + 0x4c0, exception->getFrameMemory());
     }
 
     int postCallbackRan = false;
@@ -919,7 +919,7 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
             fn_8008C308(exception->mPrintWaitTime1);
         }
 
-        lbl_8053A914->print(messageBase + 0x4f0);
+        JUTException_sConsole->print(messageBase + 0x4f0);
         JUTConsoleManager::sManager->drawDirect(true);
 
         if (postCallbackRan == 0 && lbl_8053A908)
@@ -935,7 +935,7 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
             break;
         }
 
-        lbl_8053A914->setOutput(lbl_8053A914->getOutput() & 1);
+        JUTException_sConsole->setOutput(JUTException_sConsole->getOutput() & 1);
     }
 
     if (!autoScroll)
@@ -954,19 +954,19 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
             bool redraw = false;
             if (pressedButtons == PAD_BUTTON_A)
             {
-                lbl_8053A914->scrollToLastLine();
+                JUTException_sConsole->scrollToLastLine();
                 redraw = true;
             }
 
             if (pressedButtons == PAD_BUTTON_B)
             {
-                lbl_8053A914->scrollToFirstLine();
+                JUTException_sConsole->scrollToFirstLine();
                 redraw = true;
             }
 
             if (heldButtons == PAD_BUTTON_UP)
             {
-                JUTConsole* console = lbl_8053A914;
+                JUTConsole* console = JUTException_sConsole;
                 downRepeat = (upRepeat < 3) ? -1 : ((upRepeat < 5) ? -2 : ((upRepeat < 7) ? -4 : -8));
 
                 console->scroll(downRepeat);
@@ -976,7 +976,7 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
             }
             else if (heldButtons == PAD_BUTTON_DOWN)
             {
-                JUTConsole* console = lbl_8053A914;
+                JUTConsole* console = JUTException_sConsole;
                 upRepeat = (downRepeat < 3) ? 1 : ((downRepeat < 5) ? 2 : ((downRepeat < 7) ? 4 : 8));
 
                 console->scroll(upRepeat);
@@ -1004,7 +1004,7 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
 
     while (true)
     {
-        lbl_8053A914->scrollToFirstLine();
+        JUTException_sConsole->scrollToFirstLine();
         JUTConsoleManager::sManager->drawDirect(true);
         fn_8008C308(2000);
 
@@ -1012,13 +1012,13 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
         int usedLines;
         u32 height;
     scrollPage:
-        for (u32 i = lbl_8053A914->getHeight(); i > 0; i--)
+        for (u32 i = JUTException_sConsole->getHeight(); i > 0; i--)
         {
-            lbl_8053A914->scroll(1);
+            JUTException_sConsole->scroll(1);
             JUTConsoleManager::sManager->drawDirect(true);
 
-            height = lbl_8053A914->getHeight();
-            JUTConsole* console = lbl_8053A914;
+            height = JUTException_sConsole->getHeight();
+            JUTConsole* console = JUTException_sConsole;
             lineOffset = console->getLineOffset();
             usedLines = console->getUsedLine();
             if ((usedLines - height) + 1U <= lineOffset)
@@ -1027,8 +1027,8 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
         }
 
         fn_8008C308(3000);
-        height = lbl_8053A914->getHeight();
-        JUTConsole* console = lbl_8053A914;
+        height = JUTException_sConsole->getHeight();
+        JUTConsole* console = JUTException_sConsole;
         lineOffset = console->getLineOffset();
         usedLines = console->getUsedLine();
         if ((usedLines - height) + 1U <= lineOffset)
@@ -1238,9 +1238,9 @@ extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, 
 
                         if ((u8)print) {
                             if (begin_with_newline) {
-                                lbl_8053A914->print(&lbl_8053B868);
+                                JUTException_sConsole->print(&lbl_8053B868);
                             }
-                            lbl_8053A914->print_f(lbl_8045ED8C, address, section_name, addr, size, out_line);
+                            JUTException_sConsole->print_f(lbl_8045ED8C, address, section_name, addr, size, out_line);
                             begin_with_newline = false;
                         }
                     }
@@ -1254,7 +1254,7 @@ extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, 
             goto cont;
         }
         if ((u8)print && begin_with_newline) {
-            lbl_8053A914->print(&lbl_8053B868);
+            JUTException_sConsole->print(&lbl_8053B868);
         }
         break;
     cont:;
