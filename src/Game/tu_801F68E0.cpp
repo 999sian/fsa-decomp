@@ -680,11 +680,13 @@ extern "C" s32 fn_801F7274(const ActorPool* pool, s32 param, PoolActor** out, s3
     return n;
 }
 #pragma opt_propagation reset
+#ifndef RECT4_DEFINED
 struct Rect4 { f32 x0, y0, x1, y1; };
 
 static inline u8 rectContains(Rect4* rect, f32* p) {
     return p[0] >= rect->x0 && p[1] >= rect->y0 && p[0] < rect->x1 && p[1] < rect->y1;
 }
+#endif
 
 extern "C" u8 fn_801F75B4(ActorPool* pool, s32 param, f32* rect) {
     s32 result = 1;
