@@ -274,7 +274,7 @@ extern "C" void fn_80147B50(void* this_) {
 
 extern "C" s32 fn_80149AEC(char* p);
 extern "C" s32 fn_80149FDC(char* this_);
-extern "C" void fn_8014A2CC(char* p, s32 mode);
+extern "C" void Dgtl_UpdateJoints(char* p, s32 mode);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D7440(void* p, s32 x);
 extern "C" void* fn_802D6A9C(void);
@@ -631,7 +631,7 @@ extern "C" void fn_8014821C(char* this_) {
                 }
             }
         }
-        fn_8014A2CC(this_, 0);
+        Dgtl_UpdateJoints(this_, 0);
         break;
     case 4:
         *(f32*)(this_ + 0x2a8) = lbl_8053D0B0;
@@ -655,7 +655,7 @@ extern "C" void fn_8014821C(char* this_) {
         }
         ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
         fn_801F71A4((f32*)(this_ + 0x294), lbl_8053D0B0, lbl_8053D0D8, lbl_8053D0DC);
-        fn_8014A2CC(this_, 1);
+        Dgtl_UpdateJoints(this_, 1);
         if (*(s32*)(this_ + 0x248) != 0) break;
         if (*(s32*)(this_ + 0x90) == 1) {
             id = lbl_80539F58;
@@ -999,7 +999,7 @@ extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 // position and angle into the history and puts every joint (and its body effect) on
 // the history entry lbl_8049F640 picks for it (a closer set at 1 health); mode 1 only
 // shifts the heights, for when the body is in the air.
-extern "C" void fn_8014A2CC(char* p, s32 mode) {
+extern "C" void Dgtl_UpdateJoints(char* p, s32 mode) {
     char* joint;
     u16* jointAngle;
     s32* jointDelay;
