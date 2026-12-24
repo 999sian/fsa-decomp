@@ -214,9 +214,13 @@ extern "C" void fn_801F0D20(Actor*,s32);
 static inline f32 Rck2_Dist2D(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b) {
     f32 dx=a.x-b.x;
     f32 dy=a.y-b.y;
-    f32 yy=dy*dy;
     f32 xx=dx*dx;
-    return JGeometry::TUtil<f32>::sqrt(xx+yy);
+    f32 yy=dy*dy;
+    f32 sq=xx+yy;
+    if(sq<=0.0f) return sq;
+    f32 y=__frsqrte(sq);
+    y=0.5f*y*(3.0f-(sq*(y*y)));
+    return sq*y;
 }
 
 static inline void Rck2_SelectPlayers(Rck2State* p) {
