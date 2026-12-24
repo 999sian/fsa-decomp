@@ -186,10 +186,9 @@ static inline void rotYsc_80339AEC(Mtx m, f32 s, f32 c) {
     m[0][1] = 0.0f;
 }
 static inline void setRotY_80339AEC(Mtx m, s16 angle) {
-    f32 s;
     f32 c;
-    s = JMASinShort(angle);
-    c = JMACosShort(angle);
+    f32 s = JMath::sincosTable_.mTable[(angle >> 5) & 0x7ff].first;
+    c = JMath::sincosTable_.mTable[(angle >> 5) & 0x7ff].second;
     m[0][0] = c;
     m[1][1] = 1.0f;
     m[0][2] = s;
