@@ -30,7 +30,7 @@ extern const f32 lbl_80542DC4;
 extern f32 lbl_80542DE8;
 extern f32 lbl_80542DEC;
 extern f32 lbl_80542DF0;
-extern s32 lbl_80474F30[];
+extern const s32 lbl_80474F30[];
 extern const s32 lbl_80474F40[];
 
 struct FSAPoolBlock {
