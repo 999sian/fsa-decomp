@@ -339,37 +339,13 @@ extern "C" void fn_802D3D48(char* p) {
         *(s32*)(p+0x18)=text[index+3]-'0';
         *(s32*)(p+0x10)=*(s32*)(p+0x18);
         index+=5;
-        *(s32*)(p+0x34)=text[index]-'0';
-        if (text[index+1]!=0x2Cu && text[index+1]!=0xDu) {
-            if (*(s32*)(p+0x34)==0) *(s32*)(p+0x34)=0;
-            else if (*(s32*)(p+0x34)==1) *(s32*)(p+0x34)=10;
-            else if (*(s32*)(p+0x34)==2) *(s32*)(p+0x34)=20;
-            else *(s32*)(p+0x34)=30;
-            *(s32*)(p+0x34)+=(u8)(text[index+1]-'0');
-            ++index;
-        }
+        ParseRoomField((s32*)(p+0x34), text, index);
         *(s32*)(p+0x38)=*(s32*)(p+0x34);
         *(s32*)(p+0x3C)=text[index+2]-'0';
         index+=4;
-        *(s32*)(p+0x40)=text[index]-'0';
-        if (text[index+1]!=0x2Cu && text[index+1]!=0xDu) {
-            if (*(s32*)(p+0x40)==0) *(s32*)(p+0x40)=0;
-            else if (*(s32*)(p+0x40)==1) *(s32*)(p+0x40)=10;
-            else if (*(s32*)(p+0x40)==2) *(s32*)(p+0x40)=20;
-            else *(s32*)(p+0x40)=30;
-            *(s32*)(p+0x40)+=(u8)(text[index+1]-'0');
-            ++index;
-        }
+        ParseRoomField((s32*)(p+0x40), text, index);
         index+=2;
-        *(s32*)(p+0x44)=text[index]-'0';
-        if (text[index+1]!=0x2Cu && text[index+1]!=0xDu) {
-            if (*(s32*)(p+0x44)==0) *(s32*)(p+0x44)=0;
-            else if (*(s32*)(p+0x44)==1) *(s32*)(p+0x44)=10;
-            else if (*(s32*)(p+0x44)==2) *(s32*)(p+0x44)=20;
-            else *(s32*)(p+0x44)=30;
-            *(s32*)(p+0x44)+=(u8)(text[index+1]-'0');
-            ++index;
-        }
+        ParseRoomField((s32*)(p+0x44), text, index);
         bool flag;
         if (*(u8*)(lbl_8053AAF8+0x7F)==0) flag=false;
         else {
@@ -461,27 +437,11 @@ extern "C" void fn_802D3D48(char* p) {
         }
         ((u8*)p)[0x6B]=value;
         cursor+=2;
-        *(s32*)(p+0x34)=text[cursor]-'0';
-        if (text[cursor+1]!=0x2Cu && text[cursor+1]!=0xDu) {
-            if (*(s32*)(p+0x34)==0) *(s32*)(p+0x34)=0;
-            else if (*(s32*)(p+0x34)==1) *(s32*)(p+0x34)=10;
-            else if (*(s32*)(p+0x34)==2) *(s32*)(p+0x34)=20;
-            else *(s32*)(p+0x34)=30;
-            *(s32*)(p+0x34)+=(u8)(text[cursor+1]-'0');
-            ++cursor;
-        }
+        ParseRoomField((s32*)(p+0x34), text, cursor);
         *(s32*)(p+0x38)=*(s32*)(p+0x34);
         *(s32*)(p+0x3C)=text[cursor+2]-'0';
         cursor+=4;
-        *(s32*)(p+0x40)=text[cursor]-'0';
-        if (text[cursor+1]!=0x2Cu && text[cursor+1]!=0xDu) {
-            if (*(s32*)(p+0x40)==0) *(s32*)(p+0x40)=0;
-            else if (*(s32*)(p+0x40)==1) *(s32*)(p+0x40)=10;
-            else if (*(s32*)(p+0x40)==2) *(s32*)(p+0x40)=20;
-            else *(s32*)(p+0x40)=30;
-            *(s32*)(p+0x40)+=(u8)(text[cursor+1]-'0');
-            ++cursor;
-        }
+        ParseRoomField((s32*)(p+0x40), text, cursor);
         cursor+=2;
         *(s32*)(p+0x48)=text[cursor]-'0';
         if (text[cursor+1]!=0x2Cu && text[cursor+1]!=0xDu) {
@@ -1698,6 +1658,7 @@ struct RoomActorRecord8328 {
     u8 layer, x, y;
     u8 param[4];
 };
+inline f32 tileToWorld8328(u16 tile, f32 origin) { return 8.0f * tile + origin; }
 inline bool roomSpecial8328() {
     if (*(u8*)(lbl_8053AAF8+0x7f)==0) return false;
     char* g = *(char**)(lbl_8053AAF8+4);
@@ -1848,8 +1809,8 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
                 if (id==0x20202020) break;
                 param=(u32)rec->param[0]<<24|(u32)rec->param[1]<<16|(u32)rec->param[2]<<8|(u32)rec->param[3];
                 u8 layer=rec->layer;
-                s16 y;
-                s16 x;
+                u8 y;
+                u8 x;
                 x=rec->x;y=rec->y;
                 offset+=11;
                 bool first=false;
@@ -1864,7 +1825,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
                     char* base=(char*)rooms;
                     if (!(rooms->flags3548[*(s32*)(base+0x18)][*(s32*)(base+0x14)][number/32] & (1<< (number%32)))) {
                         JGeometry::TVec3<f32> pos;
-            pos.set(8.0f*(u16)x+ox,8.0f*(u16)y+oy,0.0f);
+            pos.set(lbl_8054112C*(u16)x+ox,lbl_8054112C*(u16)y+oy,0.0f);
                         *out++=Actor_CreateByID(GetActorPool(),id,room,(f32*)&pos,param,number,-1);
                         end++;count++;
                     } else {
