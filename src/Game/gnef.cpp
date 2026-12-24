@@ -434,8 +434,9 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         self->m250--;
         if (self->m250 <= 0) {
             s32 index = self->m254 * 3;
-            self->mHandles[4] = SpawnParticleEffect(self->m04, &self->m268, sTravelEffects[index], 0, 0, 0, 0, 1, lbl_80541418);
-            self->mHandles[5] = SpawnParticleEffect(self->m04, &self->m268, sTravelEffects[index + 1], 0, 0, 0, 0, 1, lbl_80541418);
+            typedef s32 (*Spawn)(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+            self->mHandles[4] = ((Spawn)SpawnParticleEffect)(self->m04, &self->m268, lbl_80541418, sTravelEffects[index], 0, 0, 0, 0, 1);
+            self->mHandles[5] = ((Spawn)SpawnParticleEffect)(self->m04, &self->m268, lbl_80541418, sTravelEffects[index + 1], 0, 0, 0, 0, 1);
             self->m2CC = fn_804032E8('TIMG', (void*)sFanTsumeTextures[self->m254]);
             *(f32*)((u8*)self + 0x44) = lbl_80541420;
             self->m24C++;
