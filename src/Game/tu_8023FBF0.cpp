@@ -2698,7 +2698,7 @@ extern "C" void fn_802382D0(s32, s32);
 extern "C" u8 fn_802DCD0C(void*);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" void fn_80238244(s32);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 // Change the shared player formation and resync positions and trail history when leaving a linked formation.
 void fn_80248004(char* player, s32 formation, s32 playFeedback) {
     s32 index;
@@ -2710,7 +2710,7 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
         if (roomData[1][leaderRoom + 0x31df] != 0 && formation != 4) {
             formation = 5;
         }
-        if (fn_80138A30(lbl_8053AAF8) == 2 || fn_80138A30(lbl_8053AAF8) == 3) {
+        if (Game_CountActivePlayers(lbl_8053AAF8) == 2 || Game_CountActivePlayers(lbl_8053AAF8) == 3) {
             if (formation == 2) {
                 formation = 1;
             } else if (formation == 3) {
@@ -5657,7 +5657,7 @@ void fn_80254744(char* p) {
         S32(p, 0x1244) = 0;
         S32(p, 0x1240) = 0;
         S32(p, 0x1248) = 0;
-    } else if (fn_80138A30(lbl_8053AAF8) == 2) {
+    } else if (Game_CountActivePlayers(lbl_8053AAF8) == 2) {
         U8(p, 0xcac) = 1;
         s32 me = S32(p, 0x4);
         if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << me)) != 0) {
@@ -5670,7 +5670,7 @@ void fn_80254744(char* p) {
         S32(p, 0x1244) = 0;
         S32(p, 0x1240) = 0;
         S32(p, 0x1248) = 0;
-    } else if (fn_80138A30(lbl_8053AAF8) == 3) {
+    } else if (Game_CountActivePlayers(lbl_8053AAF8) == 3) {
         U8(p, 0xcac) = 1;
         if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) != 0) {
             S32(p, 0xd60) = -1;

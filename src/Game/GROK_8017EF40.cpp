@@ -208,7 +208,7 @@ extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
-extern "C" s32 fn_80138A30(u8* p);
+extern "C" s32 Game_CountActivePlayers(u8* p);
 extern "C" void fn_80182640(void* thisObj, f32 x, f32 y, f32 z);
 extern "C" void fn_80182650(void* thisObj, f32 x, f32 y, f32 z);
 extern "C" void fn_80182660(u8* dst, const f32* src);
@@ -938,7 +938,7 @@ extern "C" void fn_8017FB10(u8* self) {
         *(f32*)(self + 0x10) = *(f32*)(self + 0x28c) + offs[*(s32*)(self + 0x98)].y;
         if ((s32)lbl_8053AB70 == *(s32*)(self + 0x90)) {
             *(s32*)(self + 0x238) = 1000;
-            if (fn_80138A30(lbl_8053AAF8) > 1) {
+            if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
                 *(s32*)(self + 0x238) = 240;
             }
             *(u32*)(self + 0xb0) = 0x9040304;
@@ -1327,7 +1327,7 @@ extern "C" void* fn_80181FFC(void* this_, s16 param_2) {
 }
 
 extern "C" void fn_80458F9C(void* p, s32 n);
-extern "C" s32 fn_80138A30(u8* p);
+extern "C" s32 Game_CountActivePlayers(u8* p);
 extern "C" void fn_80304C10(s32 i, void* p, u32 a, s32 b, s32 c);
 extern "C" void SpriteMgr_LoadSch(void* a, void* b, s32 c, s32 d, s32 e, s32 f);
 extern "C" u8* lbl_8053AAF8;
@@ -1427,7 +1427,7 @@ extern "C" void fn_801820B4(void* actor) {
         lbl_8053AB70 = 0;
         lbl_80539F98 = 8;
         lbl_80539F9C = 0xb4;
-        if (fn_80138A30(lbl_8053AAF8) > 1) {
+        if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
             lbl_80539F9C = 0x6e;
         }
         lbl_8053AB74 = 0;

@@ -36,7 +36,7 @@ extern "C" s32 Actor_CreateByID(void*, u32, s32, JGeometry::TVec3f*, u32, s32, s
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_8037AE30(void*);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_801F6058(void*, s32);
 extern "C" s32 RandomInt(s32);
 extern "C" void fn_80230FD0(s32, s32);
@@ -129,12 +129,12 @@ extern "C" u8 fn_802EB314(char* chest) {
             if (upgradeEnabled != 0) {
                 rewardId = *(s32*)(chest + TKRARewardFields::REWARD_ID);
                 if (rewardId <= 2 || rewardId == 0x2f) {
-                    s32 playerCount = fn_80138A30(lbl_8053AAF8);
+                    s32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
                     if (*(s32*)(chest + TKRARewardFields::OPENING_PLAYER) == fn_801F6058(GetActorPool(), playerCount - 1)) {
                         upgradeChance = 20;
-                        if (fn_80138A30(lbl_8053AAF8) == 3) {
+                        if (Game_CountActivePlayers(lbl_8053AAF8) == 3) {
                             upgradeChance = 30;
-                        } else if (fn_80138A30(lbl_8053AAF8) == 4) {
+                        } else if (Game_CountActivePlayers(lbl_8053AAF8) == 4) {
                             upgradeChance = 50;
                         }
                         if (RandomInt(100) <= upgradeChance) {

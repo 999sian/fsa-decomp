@@ -1734,7 +1734,7 @@ struct GameCoins {
 
 extern s32 lbl_804AF948[];
 extern s32 lbl_804AF910[];
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* fn_80403414(s32 idx);
 extern "C" s32 fn_80403070(void* p);
 
@@ -1782,7 +1782,7 @@ extern "C" void fn_803ADE9C(Menu_Coin* coinMenu) {
             coinMenu->doneCount = 0;
             coinMenu->timer = 0x96;
             u8 hasBonus = 0;
-            for (s32 i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
+            for (s32 i = 0; i < Game_CountActivePlayers(lbl_8053AAF8); i++) {
                 if (fn_80403070(fn_80403414(i)) > 0) {
                     hasBonus = 1;
                 }

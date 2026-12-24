@@ -8,7 +8,7 @@
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void* fn_802D6A9C();
 extern "C" u8 isRoomSwitchSet(void*, u8);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u32 fn_8023EEB4(s32);
 extern "C" s32 fn_8023EF50(s32);
@@ -905,7 +905,7 @@ inf=&lbl_8053AD78->p8->inf;
 e=(char*)inf+inf->size+8+inf->entries[textIndex].offset;
         u8 hit;
         if (e[0]==0x1a && e[2]==2 && e[4]==0x1f) hit=1;
-        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)lbl_8053AD78)[0xed]==0 && fn_80138A30(lbl_8053AAF8)>=2 && fn_8023DE58(fn_8022EA0C(q))>=8) {
+        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)lbl_8053AD78)[0xed]==0 && Game_CountActivePlayers(lbl_8053AAF8)>=2 && fn_8023DE58(fn_8022EA0C(q))>=8) {
             hit=1;
             ((u8*)lbl_8053AD78)[0xed]=hit;
             *(s32*)((u8*)lbl_8053AD78+0x110)=q;
@@ -1108,7 +1108,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
         case 24: {
             s32 a = *(s32*)(cmd + 5), b = *(s32*)(cmd + 9);
             s32 c = *(s32*)(cmd + 13), d = *(s32*)(cmd + 17);
-            switch (fn_80138A30(lbl_8053AAF8)) {
+            switch (Game_CountActivePlayers(lbl_8053AAF8)) {
             case 1: p = a; break; case 2: p = b; break;
             case 3: p = c; break; case 4: p = d; break;
             } break;
@@ -2120,7 +2120,7 @@ extern void* lbl_8053AD30;
 extern "C" void* fn_802D6A9C();
 extern "C" u8 isRoomSwitchSet(void* p, u8 id);
 extern "C" void fn_802D8050(void* p, u8 id, s32 on, s32 v);
-extern "C" s32 fn_80138A30(void* p);
+extern "C" s32 Game_CountActivePlayers(void* p);
 extern u8 lbl_8053ACD8;
 #pragma opt_lifetimes on
 #pragma opt_propagation on
@@ -2185,7 +2185,7 @@ extern "C" void fn_8038D570() {
         }
     }
     if (lbl_8053AD78->bed) {
-        for (n = 0; n < fn_80138A30(lbl_8053AAF8); n++) {
+        for (n = 0; n < Game_CountActivePlayers(lbl_8053AAF8); n++) {
             (&lbl_8053ACD8)[n] = 1;
         }
     }
@@ -2309,8 +2309,8 @@ extern "C" u8 fn_8038B8A8(s32 unusedManager, const s32 playerIndex, s32 requestP
 }
 extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s32 flags) {
     typedef u8 (*TvFn)(s32, s32, s32, u32, JGeometry::TVec3<f32>*, s32);
-    typedef u8 (*TvFnV)(s32, s32, s32, u32, JGeometry::TVec3<f32>, s32);
     typedef u8 (*CheckFn)(s32, s32, u32, s32);
+    typedef u8 (*TailFn)(s32, s32, s32, u32, s32);
     f32 out[3];
     f32 in[2];
     bool ok;
@@ -2336,7 +2336,8 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
     }
     if (lbl_8053AAF8->b7e == 0 || (flags16 & 0x40)) {
         if (room < 8) {
-            return ((TvFnV)fn_80389F78)((s32)lbl_8053AD78, p, a, id, *pos, flags);
+            JGeometry::TVec3<f32> v(*pos);
+            return ((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags);
         }
         if (!fn_8022C8EC(0)) {
             in[0] = lbl_805430F8;
@@ -2356,7 +2357,7 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
             JGeometry::TVec3<f32> v(*pos);
             return ((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags);
         }
-        return fn_8038B8A8((s32)lbl_8053AD78, p, a, id, flags);
+        return ((TailFn)fn_8038B8A8)((s32)lbl_8053AD78, p, a, id, flags);
     }
     s32 q = resolvePlayer(p);
     Inf1* inf = &lbl_8053AD78->p8->inf;
@@ -2364,7 +2365,7 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
     bool hit;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) {
         hit = true;
-    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)lbl_8053AD78)[0xed] == 0 && fn_80138A30(lbl_8053AAF8) >= 2 && fn_8023DE58(fn_8022EA0C(q)) >= 8) {
+    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)lbl_8053AD78)[0xed] == 0 && Game_CountActivePlayers(lbl_8053AAF8) >= 2 && fn_8023DE58(fn_8022EA0C(q)) >= 8) {
         ((u8*)lbl_8053AD78)[0xed] = 1;
         *(s32*)((u8*)lbl_8053AD78 + 0x110) = q;
         ((u8*)lbl_8053AD78)[0xee] = e[5];
@@ -2379,20 +2380,21 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
                 return 1;
             }
         }
-        return 0;
-    }
-    if (!fn_80303750(resolvePlayer(p))) {
-        ok = false;
-    } else if (fn_8037E4BC()) {
-        ok = false;
     } else {
-        ok = true;
+        if (!fn_80303750(resolvePlayer(p))) {
+            ok = false;
+        } else if (fn_8037E4BC()) {
+            ok = false;
+        } else {
+            ok = true;
+        }
+        if (ok) {
+            JGeometry::TVec3<f32> v(*pos);
+            return ((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags);
+        }
+        return ((TailFn)fn_8038B8A8)((s32)lbl_8053AD78, p, a, id, flags);
     }
-    if (ok) {
-        JGeometry::TVec3<f32> v(*pos);
-        return ((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags);
-    }
-    return fn_8038B8A8((s32)lbl_8053AD78, p, a, id, flags);
+    return 0;
 }
 
 struct Vec3Raw { f32 x, y, z; };
@@ -2411,41 +2413,37 @@ static inline void addActive(s32 p) {
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
     lbl_8053AD78->wf8++;
 }
-extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags) {
+extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags) {
     if (!isActive(p)) {
         u32 request = flags;
         if (request & 0x11f) {
             BOOL snd = request & 0x40;
             if (snd) {
-                SUBFLAGS(p) |= 0x40;
+                setSubFlag(p, 0x40);
             } else if (request & 0x200) {
-                SUBFLAGS(p) |= 0x200;
+                setSubFlag(p, 0x200);
             } else if (request & 0x400) {
-                SUBFLAGS(p) |= 0x400;
+                setSubFlag(p, 0x400);
             }
-            fn_80390E40(lbl_8053AD78->sub[p], id, 0);
-            JGeometry::TVec3<f32> windowPos(pos);
-            u8* window = (u8*)lbl_8053AD78->sub[p];
-            *(JGeometry::TVec3<f32>*)(window + 0x50) = windowPos;
-            *(s32*)(window + 0x30) = -1;
+            fn_80390E40(getSub(p), id, 0);
+            setSubPos(p, pos, -1);
             setActive(p, 6);
-            lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
-            lbl_8053AD78->wf8++;
+            addActive(p);
             if (request & 2) {
-                SUBFLAGS(p) |= 0x80;
+                setSubFlag(p, 0x80);
             } else {
-                SUBFLAGS(p) |= 0x1;
+                setSubFlag(p, 0x1);
             }
             if (request & 8) {
-                SUBFLAGS(p) |= 0x10;
+                setSubFlag(p, 0x10);
             } else if (request & 0x10) {
-                SUBFLAGS(p) |= 0x20;
+                setSubFlag(p, 0x20);
             }
             if (request & 0x100) {
-                SUBFLAGS(p) |= 0x100;
+                setSubFlag(p, 0x100);
             }
             if (request & 0x4000) {
-                SUBFLAGS(p) |= 0x2000;
+                setSubFlag(p, 0x2000);
             }
             if (!snd) {
                 PlayMenuSound(gSoundMgr, 0x28, -1);
@@ -2941,7 +2939,7 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
         e=(char*)inf+inf->size+8+inf->entries[id].offset;
         u8 hit;
         if (e[0]==0x1a && e[2]==2 && e[4]==0x1f) hit=1;
-        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)lbl_8053AD78)[0xed]==0 && fn_80138A30(lbl_8053AAF8)>=2 && fn_8023DE58(fn_8022EA0C(q))>=8) {
+        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)lbl_8053AD78)[0xed]==0 && Game_CountActivePlayers(lbl_8053AAF8)>=2 && fn_8023DE58(fn_8022EA0C(q))>=8) {
             hit=1;
             ((u8*)lbl_8053AD78)[0xed]=hit;
             *(s32*)((u8*)lbl_8053AD78+0x110)=q;

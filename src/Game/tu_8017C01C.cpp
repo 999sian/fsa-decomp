@@ -162,7 +162,7 @@ extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8013A884(void*);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" u8 fn_801F6758(void* pos, f32 r, s32 room);
@@ -463,7 +463,7 @@ extern "C" void fn_8017C40C(char* this_) {
                 fn_801546BC(this_ + 0x294);
                 *(s32*)(this_ + 0x250) = 1;
             }
-        } else if (fn_80138A30(lbl_8053AAF8) <= 1) {
+        } else if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
             *(s32*)(this_ + 0x250) = 0;
             if (*(s32*)(this_ + 0x248) == 0) {
                 fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 1);
@@ -613,7 +613,7 @@ extern "C" void fn_8017C40C(char* this_) {
                 fn_8017EADC((f32*)(this_ + 0xc), (f32*)(o + 0xc));
                 fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 2);
                 fn_8017EADC((f32*)(this_ + 0xc), &saved.x);
-                if (fn_80138A30(lbl_8053AAF8) <= 1) {
+                if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
                     if (*(s32*)(this_ + 0x258) == 0) {
                         ang += *(u16*)(this_ + 0x2b8);
                     } else {
@@ -872,12 +872,12 @@ extern "C" void fn_8017C40C(char* this_) {
                     *(s32*)(this_ + 0xd8) = 0;
                     fn_8023B6CC(hit);
                     fn_80230FD0(hit, 0x20038);
-                    if (*(s32*)(this_ + 0x24c) >= fn_80138A30(lbl_8053AAF8)) {
+                    if (*(s32*)(this_ + 0x24c) >= Game_CountActivePlayers(lbl_8053AAF8)) {
                         f32 dy;
                         f32 dx;
                         dx = *(f32*)(b + 0xc) - *(f32*)(this_ + 0xc);
                         dy = *(f32*)(b + 0x10) - (lbl_8053DD20 + *(f32*)(b + 0x14)) - *(f32*)(this_ + 0x10);
-                        *(s32*)(this_ + 0x24c) = fn_80138A30(lbl_8053AAF8) - 1;
+                        *(s32*)(this_ + 0x24c) = Game_CountActivePlayers(lbl_8053AAF8) - 1;
                         ang = fn_8015465C(dx, dy);
                         *(f32*)(this_ + 0x3c) = *(f32*)(b + 0x28c) * fn_801544FC(ang);
                         *(f32*)(this_ + 0x40) = *(f32*)(b + 0x28c) * fn_801544E4(ang);

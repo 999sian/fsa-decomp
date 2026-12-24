@@ -170,7 +170,7 @@ extern "C" void fn_802CA284(u8* actor) {
 }
 #pragma opt_common_subs on
 extern "C" u8 gSaveSlots[];
-extern "C" s32 fn_80138A30(void* p);
+extern "C" s32 Game_CountActivePlayers(void* p);
 extern "C" s32 fn_80236100(s32 i);
 extern "C" s32 fn_80237774(s32 i);
 extern "C" u8 fn_8022AF5C(void);
@@ -200,13 +200,13 @@ extern "C" void fn_802CA7F4(u8* indicator) {
 
     if (lbl_8053AAF8[0x7e] == 1) {
         if (lbl_8053AAF8[0x7f] == 1) {
-            for (player = 0; player < fn_80138A30(lbl_8053AAF8); player++) {
+            for (player = 0; player < Game_CountActivePlayers(lbl_8053AAF8); player++) {
                 alternateScores[player] = fn_80236100(player);
             }
-            for (rankedPlayer = 0; rankedPlayer < fn_80138A30(lbl_8053AAF8); rankedPlayer++) {
+            for (rankedPlayer = 0; rankedPlayer < Game_CountActivePlayers(lbl_8053AAF8); rankedPlayer++) {
                 alternateScore = alternateScores[rankedPlayer];
                 higherScores = 0;
-                for (otherPlayer = 0; otherPlayer < fn_80138A30(lbl_8053AAF8); otherPlayer++) {
+                for (otherPlayer = 0; otherPlayer < Game_CountActivePlayers(lbl_8053AAF8); otherPlayer++) {
                     if (rankedPlayer != otherPlayer && alternateScore < alternateScores[otherPlayer]) {
                         higherScores++;
                     }

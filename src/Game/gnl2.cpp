@@ -436,7 +436,7 @@ struct Gnl2Layout {
     u16 eff[6][4];
 };
 extern const Gnl2Layout lbl_8046EA10;
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
@@ -452,7 +452,7 @@ struct Gnl2Actor {
     s32 mState;                          // 0x230
     s32 mTimer;                          // 0x234
     s32 mLayout;                         // 0x238
-    s32 unk_23C;                         // 0x23C number of players (fn_80138A30)
+    s32 unk_23C;                         // 0x23C number of players (Game_CountActivePlayers)
     s32 mFlagId;                         // 0x240
     s32 unk_244;                         // 0x244 bit 7 of mParam
     s32 mElapsed;                        // 0x248
@@ -502,7 +502,7 @@ extern "C" void Gnl2_Init(Gnl2Actor* this_) {
     this_->mLayout = this_->mParam & 0x1f;
     this_->mFlagId = (this_->mParam >> 22) & 0x1f;
     this_->unk_244 = (this_->mParam >> 7) & 1;
-    this_->unk_23C = fn_80138A30(lbl_8053AAF8);
+    this_->unk_23C = Game_CountActivePlayers(lbl_8053AAF8);
     for (i = 0; i < 4; i++) {
         this_->mPointEmitter[i] = 0;
         this_->mLinkEmitter[i] = 0;

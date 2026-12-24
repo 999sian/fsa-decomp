@@ -53,7 +53,7 @@ extern "C" void PSMTXIdentity(f32 (*)[4]);
 extern "C" s32 fn_8023CB24(void*);
 extern "C" s32 fn_8023CA88(void*);
 extern "C" u8 fn_802DE814();
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_8022F340(s32);
 extern "C" s32 fn_80237810(s32);
 extern "C" s32 fn_802D7948(void*);
@@ -163,7 +163,7 @@ extern "C" void fn_80320374(char* p) {
             if (kind == 8) {
                 if (fn_802DE814() == 0 && *(u8*)(p + 0x2ad) == 1) kind = 3;
             } else if (kind == 4) {
-                if (fn_802DE814() == 0 && fn_80138A30(lbl_8053AAF8) == 2) kind = 3;
+                if (fn_802DE814() == 0 && Game_CountActivePlayers(lbl_8053AAF8) == 2) kind = 3;
             }
         }
         if (kind == 7) {
@@ -427,7 +427,7 @@ extern "C" void fn_80320D18(RouletteActor* this_) {
                 if (picture == ROULETTE_ITEM_NIWA_0x38) {
                     if (fn_802DE814() == 0 && this_->mOwnerFarBehind == 1) picture = ROULETTE_ITEM_NIWA_0x32;
                 } else if (picture == ROULETTE_ITEM_NIWA) {
-                    if (fn_802DE814() == 0 && fn_80138A30(lbl_8053AAF8) == 2) picture = ROULETTE_ITEM_NIWA_0x32;
+                    if (fn_802DE814() == 0 && Game_CountActivePlayers(lbl_8053AAF8) == 2) picture = ROULETTE_ITEM_NIWA_0x32;
                 }
             }
             if (picture == ROULETTE_ITEM_HEART) {

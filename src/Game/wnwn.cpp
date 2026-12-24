@@ -276,7 +276,7 @@ static inline bool wnwnPlayerInRoom(int i, s32 room) {
 }
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_801EEC98(void* this_, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7664(void* list, void* pos, s32 a);
@@ -535,7 +535,7 @@ const f32 rand = wnwnRandom();
         break;
     }
     case 7:
-        if (WN_S32(0x248) == 0 && fn_80138A30(lbl_8053AAF8) > 1) {
+        if (WN_S32(0x248) == 0 && Game_CountActivePlayers(lbl_8053AAF8) > 1) {
             for (int i = 0; i < 4; i++) {
                 if (i != WN_S32(0x260) && fn_8023F264(i) && !fn_8022F478(i) &&
                     wnwnPlayerInRoom(i, WN_S32(4))) {

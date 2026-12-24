@@ -1284,7 +1284,7 @@ extern "C" void fn_802D7584(void* mgr, s32 index, s32 value);
 extern "C" u8 fn_8023A51C(s32 a);
 extern "C" void* fn_8023A478(s32 a);
 extern "C" s32 fn_8023A240(void);
-extern "C" s32 fn_80138A30(s32 a);
+extern "C" s32 Game_CountActivePlayers(s32 a);
 extern "C" void fn_8038AD24(s32 a, s32 b, s32 c, s32 d, JGeometry::TVec3<f32> e, s32 f);
 extern "C" u8 fn_80388CAC(s32 a, s32 b);
 extern "C" u8 fn_8023061C(s32 a, s32 b);
@@ -1612,7 +1612,7 @@ extern "C" void fn_802C4498(char* p) {
             }
             *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0xd0));
             *(u8*)(p + 0x2ad) = fn_8023BCD4(*(s32*)(p + 0xd0));
-            if (fn_80138A30(lbl_8053AAF8) == 1 && *(s32*)(p + 0x29c) >= 1 &&
+            if (Game_CountActivePlayers(lbl_8053AAF8) == 1 && *(s32*)(p + 0x29c) >= 1 &&
                 IsPlayerLinked(*(s32*)(p + 0x29c)) == 1) {
                 u16 kind = getMapCellType(p + 0xc, *(s32*)(p + 4));
                 if (kind != 0xd && kind != 0x3b &&

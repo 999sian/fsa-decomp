@@ -58,7 +58,7 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void* lbl_8053AAF8;
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" s32 fn_8022EA0C(s32 a);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 h, s32 b, s32 c);
@@ -103,7 +103,7 @@ static inline s32 ftglPickTarget(char* p) {
             fn_80230BF4(i, side);
         }
     }
-    n = fn_80138A30(lbl_8053AAF8);
+    n = Game_CountActivePlayers(lbl_8053AAF8);
     best = 0;
     bestD = lbl_805418C0;
     for (j = 0; j < n; j++) {
@@ -122,7 +122,7 @@ static inline s32 ftglPickTarget(char* p) {
 }
 
 static inline s32 ftglNearestPlayer(char* p) {
-    s32 n = fn_80138A30(lbl_8053AAF8);
+    s32 n = Game_CountActivePlayers(lbl_8053AAF8);
     s32 room;
     s32 best = 0;
     f32 bestD = lbl_805418C0;

@@ -42,7 +42,7 @@ extern "C" void* gSoundMgr;
 extern "C" u8* fn_802D6A9C();
 extern "C" void fn_801F0D20(void*,s32);
 extern "C" void PlayMenuSound(void*,s32,s32);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
@@ -140,15 +140,15 @@ if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540
     case 1:
         switch(a->m238) {
         case 1:
-            if(fn_80138A30(lbl_8053AAF8)==2)a->m240=80;
-            if(fn_80138A30(lbl_8053AAF8)>2){a->m240=80;a->m234=2;}break;
+            if(Game_CountActivePlayers(lbl_8053AAF8)==2)a->m240=80;
+            if(Game_CountActivePlayers(lbl_8053AAF8)>2){a->m240=80;a->m234=2;}break;
         case 2:
-            if(fn_80138A30(lbl_8053AAF8)==2)a->m240=240;
-            if(fn_80138A30(lbl_8053AAF8)>2){a->m240=240;a->m234=2;}break;
+            if(Game_CountActivePlayers(lbl_8053AAF8)==2)a->m240=240;
+            if(Game_CountActivePlayers(lbl_8053AAF8)>2){a->m240=240;a->m234=2;}break;
         case 3:
-            if(fn_80138A30(lbl_8053AAF8)>1) {
+            if(Game_CountActivePlayers(lbl_8053AAF8)>1) {
                 a->m240=255;
-                if(fn_80138A30(lbl_8053AAF8)>2)a->m234=fn_80138A30(lbl_8053AAF8)-1;
+                if(Game_CountActivePlayers(lbl_8053AAF8)>2)a->m234=Game_CountActivePlayers(lbl_8053AAF8)-1;
             }break;
         }
         a->m230=2;

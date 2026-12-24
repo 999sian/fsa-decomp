@@ -20,7 +20,7 @@ extern "C" void* fn_8028DD78(void* this_, s16 freeFlag) {
 }
 
 extern "C" f32* GetPlayerPosition(s32 index);
-extern "C" s32 fn_80138A30(s32 value);
+extern "C" s32 Game_CountActivePlayers(s32 value);
 extern "C" s32 fn_8022E970(s32 value);
 extern "C" u8 IsPlayerLinked(s32 index);
 extern "C" s32 fn_8022F340(s32 index);
@@ -45,7 +45,7 @@ extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
         }
     }
 
-    switch (fn_80138A30(lbl_8053AAF8)) {
+    switch (Game_CountActivePlayers(lbl_8053AAF8)) {
     case 2:
         writeIndex = 1;
         if (axisPositions[0] <= axisPositions[1]) {
@@ -336,7 +336,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 }
             }
         }
-        if (fn_80138A30(lbl_8053AAF8) > count) {
+        if (Game_CountActivePlayers(lbl_8053AAF8) > count) {
             return;
         }
         for (i = 0; i < 4; i++) {

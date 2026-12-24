@@ -47,7 +47,7 @@ extern "C" void fn_801ED5C8(void*);
 extern "C" void fn_801ED798(void*);
 extern "C" void fn_801ED7F0(void*);
 extern "C" void* Hrmn_InitSlotStateType0xc(void*);
-extern "C" void* fn_80138A30(void* game);
+extern "C" void* Game_CountActivePlayers(void* game);
 extern "C" void* Hrmn_InitSlotStateType3(void* obj);
 extern s32 lbl_8046A590[];
 extern void* lbl_8053AED0;
@@ -336,7 +336,7 @@ extern "C" void fn_802160F4(HrmnTable* t) {
     t->mA0 = 0;
 }
 
-HrmnTable::HrmnTable() : mCount((s32)fn_80138A30(lbl_8053AAF8)) {
+HrmnTable::HrmnTable() : mCount((s32)Game_CountActivePlayers(lbl_8053AAF8)) {
     reset();
 }
 

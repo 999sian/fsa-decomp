@@ -131,7 +131,7 @@ extern "C" f32 lbl_80543568;
 extern "C" f32 lbl_8054356C;
 extern "C" void fn_8013B490(void*);
 extern "C" void fn_803D75B0(u8*);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void fn_804310CC(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" u8* GetSharedArchiveResource(u32, void*);
@@ -610,7 +610,7 @@ extern "C" void fn_803D87C0(u8* screen) {
     dataTag = sPlayerDataTags;
     nameTag = sPlayerNameTags;
     for (row = 0; row < 3; row++) {
-        if (row >= fn_80138A30(lbl_8053AAF8) - 1) {
+        if (row >= Game_CountActivePlayers(lbl_8053AAF8) - 1) {
             pane = (*(J2DPane**)(screen + 4))->search(*blackTag);
             pane->show();
             pane = (*(J2DPane**)(screen + 4))->search(*dataTag);

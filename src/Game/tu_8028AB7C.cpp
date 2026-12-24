@@ -35,7 +35,7 @@ static inline s32 platformRoom(s32 param) {
     return value == 0 ? value : value + 7;
 }
 extern "C" u8* fn_802D6A9C(void);
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 #include "Game/ItemBase.h"
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* = 0, s32 = -1, f32 = 1.0f, f32 = 1.0f);
 extern "C" double sin(double);
@@ -564,7 +564,7 @@ extern "C" void fn_8028BB14(u8* this_) {
     *(s32*)(this_ + 0x24c) = (*(u32*)(this_ + 0x90) >> 4) & 0xF;
     *(s32*)(this_ + 0x25c) = *(u32*)(this_ + 0x90) & 7;
     if (*(s32*)(this_ + 0x25c) == 6) {
-        cnt = fn_80138A30(lbl_8053AAF8);
+        cnt = Game_CountActivePlayers(lbl_8053AAF8);
         if (cnt >= 2) {
             u8* g = (u8*)lbl_8053AAF8;
             *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;

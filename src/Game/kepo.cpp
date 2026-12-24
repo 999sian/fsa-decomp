@@ -374,7 +374,7 @@ extern "C" void fn_8021923C(u8* self) {
     void fn_80230BF4(s32 player, s32 a);
     void* GetPlayerPosition(s32 player);
     void fn_80230498(s32 player, void* obj, s32 a, s32 b, s32 c, s32 d, s32 e);
-    s32 fn_80138A30(void* game);
+    s32 Game_CountActivePlayers(void* game);
     extern f32 lbl_8053FC5C;
     extern f32 lbl_8053FC78;
     extern f32 lbl_8053FC84;
@@ -553,7 +553,7 @@ extern "C" void fn_8021923C(u8* self) {
         if (!fn_8038C678(*(s32*)(self + 0x2b8), *(s32*)(self + 0x2a8), *(s32*)(self + 0x198), *(s32*)(self + 4), v8, 0x4002)) break;
         if (*(u32*)(self + 0x230) & 0x10000) {
             fn_80138B7C(lbl_8053AAF8);
-            n = fn_80138A30(lbl_8053AAF8);
+            n = Game_CountActivePlayers(lbl_8053AAF8);
             for (player = 0; player < n; player++) {
                 s32 dir = fn_801D0020(self, (f32*)(self + 0xc), player, 0);
                 obj = fn_801CD354(dir);
@@ -569,7 +569,7 @@ extern "C" void fn_8021923C(u8* self) {
         if (!fn_803865B8(*(s32*)(self + 0x2b8))) break;
         if (!fn_80384C58(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
         if (*(u32*)(self + 0x230) & 0x10000) {
-            n = fn_80138A30(lbl_8053AAF8);
+            n = Game_CountActivePlayers(lbl_8053AAF8);
             for(s32 player=0;player<n;player++) {
                 fn_80230BF4(player,1);
                 fn_80230498(player,GetPlayerPosition(player),0x3d,0xff,-0x80,-0x80,1);
@@ -606,14 +606,7 @@ extern "C" void fn_8021923C(u8* self) {
     }
     bool play = false;
     if(*(s32*)(self+0x248)!=10) {
-        bool active=false;
-        switch(*(s32*)(self+0x248)) {
-        case 2:
-            if(*(s32*)(self+0x2b4)==3) active=true;
-            break;
-        case 6: case 7: case 8: case 9: case 10: active=true; break;
-        }
-        if(active) play=true;
+        if(kepo_IsTalkState(self)) play=true;
     }
     if(fn_8021A570(self+0x2c8,play)) {
         switch(*(s32*)(self+0x2c8)) {
@@ -796,7 +789,7 @@ struct KepoGlobals {
 extern KepoGlobals* lbl_8053AB10;
 extern void* lbl_8053AAF8;
 extern "C" BOOL fn_801CD950(f32* v, f32 target, f32 step);
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void* GetPlayerPosition(s32 player);
 extern "C" void fn_80230498(s32 player, void* obj, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -815,7 +808,7 @@ extern "C" void fn_8021906C(u8* self, void* arg) {
             break;
         default:
             if (255.0f != *(f32*)(self + 0x2d8) && !fn_801CD950((f32*)(self + 0x2d8), 255.0f, 1.0f)) {
-                s32 n = fn_80138A30(lbl_8053AAF8);
+                s32 n = Game_CountActivePlayers(lbl_8053AAF8);
                 for (s32 i = 0; i < n; i++) {
                     fn_80230BF4(i, 1);
                     fn_80230498(i, GetPlayerPosition(i), 0x3d, 0xff, -0x80, -0x80, 1);

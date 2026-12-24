@@ -2065,7 +2065,7 @@ void fn_8030BD3C(void*, s32);
 void fn_80290E90(char*);
 void fn_80290D58(char*);
 s32 fn_8024189C(char*);
-s32 fn_80138A30(void*);
+s32 Game_CountActivePlayers(void*);
 void fn_80283948(char* player) { // Update the state 0x49 animation and respond to directional input.
     if (U8(player, 0xce8) == 1) {
         S32(player, WARP_ROOM) = S32(player, WARP_DESTINATION_ROOM);
@@ -2106,7 +2106,7 @@ void fn_80283948(char* player) { // Update the state 0x49 animation and respond 
             U8(player, 0x3f8) = 0;
             U8(player, 0x3f9) += 1;
             if (S32(player, 0x1178) == 1) {
-                if (fn_80138A30(lbl_8053AAF8) <= 1) {
+                if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
                     if (U8(player, WARP_FRAMES) >= 0xf) {
                         U8(player, WARP_STATE_LOCKED) = 0;
                         Player_RequestState(player, 0);

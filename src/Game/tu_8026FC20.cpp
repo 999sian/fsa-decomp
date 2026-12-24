@@ -2447,7 +2447,7 @@ void fn_80277EBC(char* p) {
 extern "C" {
 s32 fn_80241920(char*);
 s32 fn_80236228(s32);
-s32 fn_80138A30(void*);
+s32 Game_CountActivePlayers(void*);
 s32 fn_801F6718(void*, s32, s32, void*, s32, s32);
 void* fn_80246D1C(char*, s32);
 void fn_80458F9C(void*, s32);
@@ -2568,7 +2568,7 @@ void fn_80277F98(char* p) {
                         }
                     }
                 }
-                if (cnt >= fn_80138A30(lbl_8053AAF8)) {
+                if (cnt >= Game_CountActivePlayers(lbl_8053AAF8)) {
                     cnt = 4;
                 }
                 switch (cnt) {

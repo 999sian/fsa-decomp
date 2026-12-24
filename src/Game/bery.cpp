@@ -378,7 +378,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" void fn_80239914(f32* box, s32 room, void* p);
-extern "C" s32 fn_80138A30(void* p);
+extern "C" s32 Game_CountActivePlayers(void* p);
 extern const f32 lbl_80543104;
 extern const f32 lbl_80543108;
 extern const f32 lbl_8054310C;
@@ -429,7 +429,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
     JGeometry::TVec3f playerPos;
     if (this_->m248 != 1) {
         if (this_->mParam != 3) {
-            if (fn_80138A30(lbl_8053AAF8) > 1 && this_->mRoom >= 8) {
+            if (Game_CountActivePlayers(lbl_8053AAF8) > 1 && this_->mRoom >= 8) {
                 for (i = 0; i < 4; i++) {
                     n = this_->mRoom;
                     if (n == (s32)fn_8023DE58(i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
@@ -690,7 +690,7 @@ state_done:
             }
         }
     }
-    if (this_->mParam != 3 && fn_80138A30(lbl_8053AAF8) > 1) {
+    if (this_->mParam != 3 && Game_CountActivePlayers(lbl_8053AAF8) > 1) {
         u8 present[4];
         present[0] = 0; present[1] = 0; present[2] = 0; present[3] = 0;
         for (i = 0; i < 4; i++) {
@@ -699,7 +699,7 @@ state_done:
         }
         s32* notified = &this_->m24C;
         u8* active = present;
-        for (i = 0; i < fn_80138A30(lbl_8053AAF8); i++, notified++, active++) {
+        for (i = 0; i < Game_CountActivePlayers(lbl_8053AAF8); i++, notified++, active++) {
             if (!*active && *notified == 1) { fn_803037D4(i, 0x12); *notified = 0; }
         }
     }

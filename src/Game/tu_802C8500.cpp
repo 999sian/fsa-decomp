@@ -283,7 +283,7 @@ extern "C" u8* fn_802C8E60(u8* p, s16 n) {
     return p;
 }
 
-extern "C" u8 fn_80138A30(void* p);
+extern "C" u8 Game_CountActivePlayers(void* p);
 extern "C" u8 fn_802D4ADC(void* mgr, s32 room, u16 id);
 extern "C" void fn_802D4874(void* mgr, s32 room, u16 id, void* a, void* b);
 extern "C" u8 fn_802D49A8(void* mgr, s32 room, u16 id);
@@ -320,7 +320,7 @@ extern "C" void TileSwitch_Init(char* tileSwitch) {
     f32 pos[2];
     f32 y;
     s32 enabled;
-    key0InitialCheck(tileSwitch, fn_80138A30(lbl_8053AAF8), enabled);
+    key0InitialCheck(tileSwitch, Game_CountActivePlayers(lbl_8053AAF8), enabled);
     y = *(f32*)(tileSwitch + 0x10);
     pos[0] = *(f32*)(tileSwitch + 0xc);
     pos[1] = y;

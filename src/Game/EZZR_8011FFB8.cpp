@@ -277,7 +277,7 @@ extern "C" u8* fn_8011921C(void);
 extern "C" u8 fn_801186B0(u8*, s32);
 extern "C" void fn_80118454(u8*);
 extern "C" void fn_8037AE00(void*);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80122804(void*);
@@ -490,7 +490,7 @@ extern "C" void fn_80120570(EZZR* p) {
             }
             break;
         }
-        if (fn_80138A30(lbl_8053AAF8) > 1) {
+        if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
             p->v37(fn_8012285C(p), lbl_8053C98C, lbl_8053C990, lbl_8053C994, lbl_8053C998, lbl_8053C99C);
         } else {
             p->v37(fn_8012285C(p), lbl_8053C98C, lbl_8053C990, lbl_8053C994, lbl_8053C998, lbl_8053C9A0);

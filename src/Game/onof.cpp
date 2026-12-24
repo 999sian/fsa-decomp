@@ -60,7 +60,7 @@ extern "C" void fn_802D78B4(void* mgr, s32 bit, u8 set);
 extern "C" void fn_802A3948(void* g, void* pos, s32 a, s32 kind, s32 b);
 extern "C" void fn_802A3884(void* g, void* pos, s32 a, s32 kind, s32 b);
 extern "C" s32 SpawnParticleEffect(s32 kind, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-extern "C" u8 fn_80138A30(void* game);
+extern "C" u8 Game_CountActivePlayers(void* game);
 extern "C" s32 fn_8023AE34(void* box, s32 room, void* pos);
 extern "C" s32 fn_8023BA68(void* box, s32 room, void* pos, s32 a);
 extern "C" s32 fn_8023A6CC(void* box, s32 room);
@@ -355,7 +355,7 @@ struct OnofActor : Actor {
 extern void* lbl_8053AAF8;
 extern f32 lbl_80540DC4;
 extern f32 lbl_80540DC8;
-extern "C" u8 fn_80138A30(void* game);
+extern "C" u8 Game_CountActivePlayers(void* game);
 extern "C" bool fn_802D7888(void* mgr, s32 bit);
 extern "C" void fn_802A3884(void* g, void* pos, s32 a, s32 kind, s32 b);
 extern "C" void fn_802CBC70(OnofActor* this_) {
@@ -369,7 +369,7 @@ extern "C" void fn_802CBC70(OnofActor* this_) {
     this_->field_254 = 0;
     this_->field_230 = 0;
     this_->field_234 = 0;
-    u8 area = (u8)(u32)fn_80138A30(lbl_8053AAF8);
+    u8 area = (u8)(u32)Game_CountActivePlayers(lbl_8053AAF8);
     s32 mode = this_->field_248;
     s32 skip = 0;
     if (mode == 0) {

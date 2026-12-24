@@ -173,7 +173,7 @@ extern "C" void fn_8022FE80(void*, s32, s32, s32, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" void fn_8030C210(void*, void*);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 fn_80122804(void*);
@@ -402,7 +402,7 @@ extern "C" void fn_80124EA4(u8* this_) {
             self->v1b(0xe);
             break;
         }
-        if (fn_80138A30(lbl_8053AAF8) > 1) {
+        if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
             self->v27(fn_8012285C(this_), lbl_8053CA54, lbl_8053CA58, 1.0f, lbl_8053CA5C, lbl_8053CA60);
         } else {
             self->v27(fn_8012285C(this_), lbl_8053CA54, lbl_8053CA58, 1.0f, lbl_8053CA5C, 8.0f);

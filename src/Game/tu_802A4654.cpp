@@ -218,7 +218,7 @@ extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 param);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_802D7970(void* mgr, s32 a);
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" s32 fn_8022EA0C(s32 i);
 extern "C" u8 fn_8023B0F4(s32 player, void* box, s32 room, s32 a, f32 f);
 extern "C" s32 fn_8023AF14(void* box, s32 room, f32 f, s32 a);
@@ -238,7 +238,7 @@ extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" u8* lbl_8053AED0;
 extern "C" void* gSoundMgr;
 extern "C" u8 lbl_80529DEC[];
-static inline u8 goalPlayerNum() { return fn_80138A30(lbl_8053AAF8); }
+static inline u8 goalPlayerNum() { return Game_CountActivePlayers(lbl_8053AAF8); }
 
 static inline void setGoalPos(Goal* goal, JGeometry::TVec3f& pos, s32 i) {
     pos.x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];
@@ -349,7 +349,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         if (lbl_8053AAF8[0x7e] == 1) {
             int k;
             u8 found[4];
-            u8 num = fn_80138A30(lbl_8053AAF8);
+            u8 num = Game_CountActivePlayers(lbl_8053AAF8);
             for (i = 0; i < 4; i++) {
                 found[i] = 0;
             }

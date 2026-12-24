@@ -1564,7 +1564,7 @@ extern "C" void fn_80333148(char* actor) {
     // Initialize the enemy from its spawn flags and aim variant 1 toward a player or the center of the bounds.
     extern unsigned char* lbl_8053AAF8;
     extern char* fn_802D6A9C(void);
-    extern int fn_80138A30(unsigned char*);
+    extern int Game_CountActivePlayers(unsigned char*);
     extern int fn_801EEC98(char*, void*, u16*, int, int, s32*, int, int);
     extern void fn_8023061C(int, int);
     extern unsigned char fn_8022F9E4(s32, s32, s32, s32);
@@ -1660,7 +1660,7 @@ extern "C" void fn_80333148(char* actor) {
     *(s32*)(enemy + 0x28c) = 1;
     if (lbl_8053AAF8[0x7f] == 0) {
         *(s32*)(enemy + 0x28c) = 4;
-        s32 playersLeft = fn_80138A30(lbl_8053AAF8);
+        s32 playersLeft = Game_CountActivePlayers(lbl_8053AAF8);
         s32 playerShift = 0;
         for (; playersLeft > 0; playersLeft--) {
             if (((lbl_8053AAF8[0x83] >> playerShift) & 3U) == 2) {

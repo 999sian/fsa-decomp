@@ -430,7 +430,7 @@ extern "C" const u16 lbl_80543DE0[4];
 extern "C" const u16 lbl_80543DE8[4];
 extern "C" const u16 lbl_80543DF0[4];
 extern "C" s32 fn_80236100(s32);
-extern "C" s32 fn_80138A30(u8*);
+extern "C" s32 Game_CountActivePlayers(u8*);
 extern "C" s32 fn_80237060(s32);
 extern "C" u8 fn_802DE814(void);
 extern f32 lbl_80543E08;
@@ -717,7 +717,7 @@ extern "C" void fn_8044D894(u8* self) {
     }
 
     *(s32*)(self + 0x11c) = 0;
-    for (int i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
+    for (int i = 0; i < Game_CountActivePlayers(lbl_8053AAF8); i++) {
         *(s32*)(self + 0x11c) += fn_80236100(i);
     }
 

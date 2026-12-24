@@ -77,7 +77,7 @@ extern "C" u8 lbl_80529DEC[];
 extern "C" s32 lbl_8053A160;
 extern "C" u8 fn_802DCD0C(void);
 extern "C" s32 fn_8023DE58(s32 n);
-extern "C" s32 fn_80138A30(u8* p);
+extern "C" s32 Game_CountActivePlayers(u8* p);
 extern "C" void __ptmf_scall(void* obj, s32 off);
 extern "C" PMF80441490 lbl_804B19BC[3] = {
     &State_80441490::fn_80441444,
@@ -108,7 +108,7 @@ extern "C" void fn_80441490(u8* param_1) {
                     count++;
                 }
             }
-            if (count == fn_80138A30(lbl_8053AAF8)) {
+            if (count == Game_CountActivePlayers(lbl_8053AAF8)) {
                 *(s32*)(param_1 + 4) = 0;
             }
         }

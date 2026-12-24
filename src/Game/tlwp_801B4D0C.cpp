@@ -389,7 +389,7 @@ u8 fn_803865B8(s32);
 void fn_80384C58(s32, s32);
 s32 fn_8037EFB4(s32);
 void fn_80230534(s32);
-s32 fn_80138A30(void*);
+s32 Game_CountActivePlayers(void*);
 void* GetActorPool();
 s32 fn_801F68E0(void*);
 s32 GetPlayerLinkTargetIndex(s32);
@@ -493,12 +493,12 @@ extern "C" void fn_801B56A0(char* p) {
     case 3: {
         s32 i = 0;
         s32 count = 0;
-        for (; i < fn_80138A30(lbl_8053AAF8); i++) {
+        for (; i < Game_CountActivePlayers(lbl_8053AAF8); i++) {
             f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
             f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
             if (std::sqrtf(dx * dx + dy * dy) > lbl_8053EA68) count++;
         }
-        if (count >= fn_80138A30(lbl_8053AAF8)) *(s32*)(p + 0x230) = 1;
+        if (count >= Game_CountActivePlayers(lbl_8053AAF8)) *(s32*)(p + 0x230) = 1;
         break;
     }
     case 4: {

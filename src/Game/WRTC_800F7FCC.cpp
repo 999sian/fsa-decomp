@@ -57,7 +57,7 @@ extern const f32 lbl_8053BFAC;
 extern "C" void* lbl_8053AAF8;
 extern "C" const s16 lbl_80463800[48 * 2];
 extern "C" const s16 lbl_804638C0[];
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void fn_800FA6B0(void* p);
 extern "C" void fn_80458F9C(void* p, s32 x);
 extern "C" void* GetActorPool(void);
@@ -627,7 +627,7 @@ extern "C" void fn_800F9C20(void* this_) {
             }
             *(u16*)(p + 0x24c) = *(u16*)(p + 0x24c) + step;
         }
-        f32 cnt = fn_80138A30(lbl_8053AAF8);
+        f32 cnt = Game_CountActivePlayers(lbl_8053AAF8);
         if (lbl_8053BFCC == cnt) {
             *(s32*)(p + 0x23c) = -1;
             *(u16*)(p + 0x94) = 0;

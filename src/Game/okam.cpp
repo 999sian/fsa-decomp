@@ -129,7 +129,7 @@ extern "C" void fn_801AF678(char* this_) {
 }
 
 extern void* lbl_8053AAF8;
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, void* pos, u32 arg2, s32 a, s32 b);
 extern u32 lbl_804A33B8[];
@@ -152,7 +152,7 @@ extern "C" void fn_801AF05C(char* this_) {
     *(s32*)(this_ + 0x234) = 0;
     *(s32*)(this_ + 0x238) = 0;
     *(s32*)(this_ + 0x23c) = 0;
-    if (fn_80138A30(lbl_8053AAF8) <= 1) {
+    if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
         s32 i = (*(u32*)(this_ + 0x90) >> 8) & 0xf;
         if (i > 2) {
             i = 0;

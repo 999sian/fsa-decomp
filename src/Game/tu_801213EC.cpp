@@ -158,7 +158,7 @@ s32 fn_8023AE34(const f32*, u32, f32*);
 s32 fn_8023AB94(const f32*, u32, f32*);
 s32 fn_80230CFC(s32);
 void fn_801EEC98(void*, s32, s32*, s32*, f32*, f32*, s32, s32);
-s32 fn_80138A30(void*);
+s32 Game_CountActivePlayers(void*);
 u8 fn_80230188(s32);
 u8 fn_8023F264(s32);
 u16 getMapCellType(f32*);
@@ -1024,7 +1024,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
     s32 e = 0;
     f32 dist = lbl_8053C9B4;
     ((ActorSlot38Calls*)self)->v38(&ang, &quad, &dist, &e, arg);
-    if (fn_80138A30(lbl_8053AAF8) == 1 && fn_8022CAF8(arg) == 5) {
+    if (Game_CountActivePlayers(lbl_8053AAF8) == 1 && fn_8022CAF8(arg) == 5) {
         d = lbl_8053CA00 * d;
     }
     if (dist >= d) {
@@ -1192,7 +1192,7 @@ extern "C" s32 fn_80123B94(u8* self) {
 }
 
 extern "C" void fn_80123D30(u8* self) {
-    if (fn_80138A30(lbl_8053AAF8) == 1) {
+    if (Game_CountActivePlayers(lbl_8053AAF8) == 1) {
         *(s32*)(self + 0x360) = 1;
     } else {
         *(s32*)(self + 0x360) = 4;

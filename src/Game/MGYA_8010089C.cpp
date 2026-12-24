@@ -37,7 +37,7 @@ extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" void fn_80238548(s32, s32, void*, s32);
-extern "C" void* fn_80138A30(void*);
+extern "C" void* Game_CountActivePlayers(void*);
 struct MGYA_Random {
     u32 seed;
     f32 get() {
@@ -167,7 +167,7 @@ extern "C" void fn_80100A90(MGYA* this_) {
     this_->m245 = 0;
     this_->m240 = 0;
     s32 r = lbl_8053C150 * lbl_8053AAF8->rnd.get();
-    int n = (u8)(u32)fn_80138A30(lbl_8053AAF8);
+    int n = (u8)(u32)Game_CountActivePlayers(lbl_8053AAF8);
     if (this_->m290->m23C > 0x2d0) {
         if (r < 10) {
             this_->m244 = 1;
@@ -669,7 +669,7 @@ extern "C" void fn_80101F20(MGYA* this_) {
         this_->m260[i] = 0;
         this_->m268[i] = 0;
     }
-    this_->m244 = (u8)(u32)fn_80138A30(lbl_8053AAF8);
+    this_->m244 = (u8)(u32)Game_CountActivePlayers(lbl_8053AAF8);
     this_->m248 = (this_->m90 >> 22) & 0x1f;
     if (this_->v34()) {
         this_->m230 = 9;

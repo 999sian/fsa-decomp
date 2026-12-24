@@ -95,13 +95,13 @@ extern "C" u32 fn_80309A78(PadState* s, s32 i, u32 mask) {
 }
 
 extern char* lbl_8053AAF8;
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 
 #define PAD_ANY(NAME, FIELD)                                         \
     extern "C" u32 NAME(PadState* s, u32 mask, s32 n) {             \
         s32 cnt;                                                     \
         if (n == -1) {                                               \
-            cnt = fn_80138A30(lbl_8053AAF8);                         \
+            cnt = Game_CountActivePlayers(lbl_8053AAF8);                         \
         } else {                                                     \
             cnt = n;                                                 \
         }                                                            \

@@ -52,7 +52,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_8022AF5C(void);
 extern "C" u8 fn_8022B1AC(void);
 extern "C" u8 fn_8022B160(void);
-extern "C" s32 fn_80138A30(u8* game);
+extern "C" s32 Game_CountActivePlayers(u8* game);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void* GetPlayerPosition();
 extern "C" void fn_8030C5F0(void*, void*, s32, s32, f32*);
@@ -1653,7 +1653,7 @@ extern "C" void fn_8041E3B4(u8* this_, u32 idx) {
         return;
     }
     if (lbl_8053AEC8[0x5e] == 1) {
-        for (i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
+        for (i = 0; i < Game_CountActivePlayers(lbl_8053AAF8); i++) {
             this_[0x28f] |= (u8)(1 << i);
         }
         lbl_8053AEC8[0x5e] = 0;
@@ -2325,7 +2325,7 @@ extern "C" u8* fn_80420574(u8* self) {
     self[0x297] = 0;
     self[0x218] = 1;
     self[0x298] = 0;
-    if (fn_80138A30(lbl_8053AAF8) >= 2) {
+    if (Game_CountActivePlayers(lbl_8053AAF8) >= 2) {
         void* p = __nw__FUl(0x10);
         if (p) fn_80441778(p);
         *(void**)(self+0x50) = p;

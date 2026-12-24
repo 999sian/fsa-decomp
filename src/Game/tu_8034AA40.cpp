@@ -230,7 +230,7 @@ extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8022ADCC(void);
 extern "C" void fn_80138B7C(void*);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void fn_802D7844(void*,s32,s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 fn_80236B50(s32);
@@ -272,7 +272,7 @@ static inline f32 nwokRandom() {
 }
 static inline s32 nwokWinner(u8* self,s32* choices){
 s32 best=*(s32*)(self+0x274);s32 count=0;
-if(fn_80138A30(lbl_8053AAF8)==1)return 0;
+if(Game_CountActivePlayers(lbl_8053AAF8)==1)return 0;
 s32* next=choices;
 if(best<*(s32*)(self+0x278))best=*(s32*)(self+0x278);if(best<*(s32*)(self+0x27c))best=*(s32*)(self+0x27c);if(best<*(s32*)(self+0x280))best=*(s32*)(self+0x280);
 s32 digit=0;if(best==*(s32*)(self+0x274)){*next=digit;next++;count=1;}
@@ -379,14 +379,14 @@ fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),restrictArea,0);
 if(!fn_803865B8(*(s32*)(self+0x240)))break;
 switch(*(s32*)(self+0x244)){
 case 0:
-if(*(s32*)(self+0x258)<fn_80138A30(lbl_8053AAF8)){
+if(*(s32*)(self+0x258)<Game_CountActivePlayers(lbl_8053AAF8)){
 fn_803894BC(*(s32*)(self+0x240),*(s32*)(self+0x258)+1);
 fn_8038938C(*(s32*)(self+0x240),actor->scores[*(s32*)(self+0x258)]);
 fn_80389254(*(s32*)(self+0x240),actor->scores[*(s32*)(self+0x258)]*100);
 if(actor->scores[*(s32*)(self+0x258)]>0){
 if(fn_8038470C(*(s32*)(self+0x240),0x427)==1){fn_8043D874(lbl_8053AED0,*(s32*)(self+0x258),actor->scores[*(s32*)(self+0x258)]*100,0);*(s32*)(self+0x258)+=1;}
 }else{if(fn_8038470C(*(s32*)(self+0x240),0x428)==1)*(s32*)(self+0x258)+=1;}
-}else if(*(s32*)(self+0x258)==fn_80138A30(lbl_8053AAF8)){
+}else if(*(s32*)(self+0x258)==Game_CountActivePlayers(lbl_8053AAF8)){
 if(fn_8038470C(*(s32*)(self+0x240),0x429)==1)*(s32*)(self+0x258)+=1;
 }else if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);}
 break;

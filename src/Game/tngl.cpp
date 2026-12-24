@@ -55,7 +55,7 @@ extern "C" void fn_80236554(s32 i, s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 extern "C" void fn_801F71A4(void* box, f32 a, f32 b, f32 c);
 extern "C" s32 fn_80388CAC(s32 handle, void* room);
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void fn_80384C58(s32 handle, void* room);
 extern "C" s32 Talk_GetRequestingPlayer(void* room);
 extern "C" void fn_8022FEB8(void* box, s32 room, void* handle, s32 a, s32 b);
@@ -151,7 +151,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
     case 2:
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
         if (!(u8)fn_80388CAC(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198))) break;
-        if (fn_80138A30(lbl_8053AAF8) == 1)
+        if (Game_CountActivePlayers(lbl_8053AAF8) == 1)
             Actor_PlaySound(this_, 0x5006c, 0);
         fn_80384C58(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198));
         *(s32*)(this_ + 0x238) = 0x15e;
@@ -167,7 +167,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
         break;
     case 3:
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
-        if (*(s32*)(this_ + 0x23c) == 0x1e && fn_80138A30(lbl_8053AAF8) > 1)
+        if (*(s32*)(this_ + 0x23c) == 0x1e && Game_CountActivePlayers(lbl_8053AAF8) > 1)
             Actor_PlaySound(this_, 0x5006c, 0);
         if (*(s32*)(this_ + 0x23c) == 0) {
             u8* q = this_;

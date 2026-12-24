@@ -7,7 +7,7 @@
 extern "C" void* GetPlayerLinkTargetIndex(void* p);
 extern "C" s32 fn_80236228(void* p);
 extern "C" u32 fn_80226998(void* p, s32 layer);
-extern "C" s32 fn_80138A30(void* p);
+extern "C" s32 Game_CountActivePlayers(void* p);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_Spawn(void* mgr, u32 tag, u32 a, u32 b, u32 flags);
@@ -131,7 +131,7 @@ extern "C" void fn_801CCF34(void* p) {
 }
 
 extern "C" BOOL fn_801CCF7C(void) {
-    s32 n = fn_80138A30(lbl_8053AAF8);
+    s32 n = Game_CountActivePlayers(lbl_8053AAF8);
     for (s32 i = 0; i < n; i++) {
         if (!fn_80230188(i)) {
             return FALSE;
@@ -746,7 +746,7 @@ extern "C" s32 fn_801CCDA4(void) {
     s32 best = -1;
     s32 second = 0x7fffffff;
     s32 min = second;
-    s32 n = fn_80138A30(lbl_8053AAF8);
+    s32 n = Game_CountActivePlayers(lbl_8053AAF8);
     for (s32 i = 0; i < n; i++) {
         if (fn_8023F264(i)) {
             s32 v = fn_80236228((void*)i);

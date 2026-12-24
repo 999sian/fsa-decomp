@@ -324,7 +324,7 @@ public:
     virtual bool isFlag();
 };
 extern AnhoGame* lbl_8053AAF8;
-extern "C" u8 fn_80138A30(AnhoGame* game);
+extern "C" u8 Game_CountActivePlayers(AnhoGame* game);
 extern const f32 lbl_8053C1C4;
 extern const f32 lbl_8053C1C8;
 extern const f32 lbl_8053C1CC;
@@ -338,7 +338,7 @@ extern "C" void fn_80102D34(char* p) {
     *(s32*)(p + 0x238) = 0;
     p[0x234] = 0;
     *(s32*)(p + 0x23c) = -1;
-    p[0x236] = fn_80138A30(lbl_8053AAF8);
+    p[0x236] = Game_CountActivePlayers(lbl_8053AAF8);
     *(s32*)(p + 0x24c) = (s32)(lbl_8053C1CC * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x10;
     if (*(s32*)(p + 0x24c) == 0x14) {
         *(s32*)(p + 0x24c) = 0x13;

@@ -470,7 +470,7 @@ extern "C" void fn_80315EE8(char* p) {
     }
 }
 
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_8038470C(s32 slot, s32 msg);
 extern "C" void fn_803894BC(s32 slot, s32 v);
@@ -554,7 +554,7 @@ extern "C" void fn_80313D7C(char* actor) {
     worldBounds.max.x += *(f32*)(actor + 0xc);
     worldBounds.max.y += *(f32*)(actor + 0x10);
     if (*(s32*)(actor + 0x234) == 0) {
-        playerCount = fn_80138A30(lbl_8053AAF8);
+        playerCount = Game_CountActivePlayers(lbl_8053AAF8);
         switch (*(s32*)(actor + 0x238)) {
         case 0:
             fn_8022FEB8(&worldBounds, *(s32*)(actor + 4), *(void**)(actor + 0x198), 0, 0);
@@ -678,7 +678,7 @@ extern "C" void fn_803142E4(TwtgStateData* actor) {
             break;
         case 2: {
             fn_8022FF8C(actor->talkingPlayer, &bounds, actor->room, actor->talkHandle, 1, 0);
-            s32 playerCount = fn_80138A30(lbl_8053AAF8);
+            s32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
             f32 roll = ((TwtgRandom*)(lbl_8053AAF8 + 0xb4))->get();
             s32 rewardPlayer = (s32)(roll * playerCount) & 3;
             fn_803894BC(actor->talkingPlayer, rewardPlayer + 1);
@@ -725,7 +725,7 @@ extern "C" void fn_80315080(TwtgStateData* actor) {
     bounds.max.y += actor->position.y;
     s32 speaker;
     if (actor->messageOpen == 0) {
-        s32 playerCount = fn_80138A30(lbl_8053AAF8);
+        s32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
         switch (actor->dialogueStep) {
         case 0:
             fn_8022FEB8(&bounds, actor->room, actor->talkHandle, 0, 0);
@@ -823,7 +823,7 @@ extern "C" void fn_80315460(TwtgStateData* actor) {
     bounds.max.y += actor->position.y;
     s32 speaker;
     if (actor->messageOpen == 0) {
-        s32 playerCount = fn_80138A30(lbl_8053AAF8);
+        s32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
         switch (actor->dialogueStep) {
         case 0:
             fn_8022FEB8(&bounds, actor->room, actor->talkHandle, 0, 0);
@@ -988,7 +988,7 @@ extern "C" void fn_803146DC(TwtgStateData* actor) {
                     }
                 }
             }
-            if (actor->dialogueStep >= fn_80138A30(lbl_8053AAF8)) {
+            if (actor->dialogueStep >= Game_CountActivePlayers(lbl_8053AAF8)) {
                 actor->dialogueStep = 4;
             }
             if (actor->dialogueStep < 4) {
@@ -1052,7 +1052,7 @@ extern "C" void fn_80314B1C(TwtgStateData* actor) {
     worldBounds.max.x += actor->position.x;
     worldBounds.max.y += actor->position.y;
     if (actor->messageOpen == 0) {
-        activePlayerCount = fn_80138A30(lbl_8053AAF8);
+        activePlayerCount = Game_CountActivePlayers(lbl_8053AAF8);
         switch (actor->dialogueStep) {
         case 0:
             fn_8022FEB8(&worldBounds, actor->room, actor->talkHandle, 0, 0);
@@ -1164,7 +1164,7 @@ static inline s32 twtgCountAhead(s32 id) {
 
 // Sorts the player order by score, highest first.
 static inline void twtgSortOrder(TwtgOrd* actor) {
-    for (s32 k = fn_80138A30(lbl_8053AAF8) - 1; k > 0; k--) {
+    for (s32 k = Game_CountActivePlayers(lbl_8053AAF8) - 1; k > 0; k--) {
         for (s32 j = 0; j < k; j++) {
             s32 next = fn_80236228(actor->order[j + 1]);
             if (fn_80236228(actor->order[j]) < next) {
@@ -1223,7 +1223,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         }
         case 5:
         default: {
-            s32 playerCount = fn_80138A30(lbl_8053AAF8);
+            s32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
             s32 totalScore = 0;
             for (s32 index = 0; index < playerCount; index++) {
                 totalScore += fn_80236228(index);
@@ -1247,7 +1247,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         if (fn_803865B8(*(s32*)(actorBytes + 0x254))) {
             if (dialogue->dialogueStep < 5) {
                 if (dialogue->dialogueStep == 0) {
-                    dialogue->dialogueStep = 5 - fn_80138A30(lbl_8053AAF8);
+                    dialogue->dialogueStep = 5 - Game_CountActivePlayers(lbl_8053AAF8);
                 } else {
                     (dialogue->dialogueStep)++;
                 }

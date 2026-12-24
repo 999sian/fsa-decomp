@@ -283,7 +283,7 @@ extern "C" void fn_801EF510(void* this_);
 extern "C" void fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801F714C(void* p, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
@@ -420,13 +420,13 @@ extern "C" void fn_8014821C(char* this_) {
         }
         if (fn_801F3D94(this_, 0) != 0) {
             *(s32*)(this_ + 0x25c) = 4;
-            if (fn_80138A30(lbl_8053AAF8) > 1) {
+            if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
                 *(s32*)(this_ + 0x270) += 1;
                 if (*(s32*)(this_ + 0x270) == 0x14) {
                     i = 0;
                     while (*(s32*)(this_ + 0x280) == *(s32*)(this_ + 0x278) && i < 100) {
                         f32 r;
-                        n = fn_80138A30(lbl_8053AAF8);
+                        n = Game_CountActivePlayers(lbl_8053AAF8);
                         i++;
                         r = dgtlRandom();
                         *(s32*)(this_ + 0x280) = (s32)(r * (f32)n);
@@ -571,7 +571,7 @@ extern "C" void fn_8014821C(char* this_) {
                 !fn_801F23BC(this_, *(s32*)(this_ + 4), this_ + 0xc, GetPlayerPosition(*(s32*)(this_ + 0x280)), this_ + 0x80, 0, 0, 0)) {
                 *(u16*)(this_ + 0x286) = ang;
             } else if (*(s32*)(this_ + 0x23c) == 0) {
-                if (fn_80138A30(lbl_8053AAF8) > 1) {
+                if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
                     s32 rm;
                     s32 k;
                     for (k = 0; k < 4; k++) {
@@ -775,14 +775,14 @@ extern "C" void fn_8014821C(char* this_) {
         }
         *(u32*)(this_ + 0xb0) = 0;
         if (*(s32*)(this_ + 0x90) == 2 && lbl_80539F58 < 0) {
-            if (fn_80138A30(lbl_8053AAF8) > 1) {
+            if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
                 Actor_CreateByID(GetActorPool(), 0x474f4c44, *(s32*)(this_ + 4), this_ + 0xc, 0x1e, -1, -1);
                 Actor_CreateByID(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, 5, -1, -1);
             }
             *(u8*)(this_ + 0x11c) = 0;
         }
         if (*(s32*)(this_ + 0x90) == 3 && lbl_80539F5C < 0) {
-            if (fn_80138A30(lbl_8053AAF8) > 1) {
+            if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
                 Actor_CreateByID(GetActorPool(), 0x474f4c44, *(s32*)(this_ + 4), this_ + 0xc, 0x1e, -1, -1);
                 Actor_CreateByID(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, 5, -1, -1);
             }

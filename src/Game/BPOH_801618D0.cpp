@@ -212,7 +212,7 @@ extern "C" void fn_8022ADE4(void);
 extern "C" void fn_801F6204(void* mgr, s32 a);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" s32 fn_80138A30(void* p);
+extern "C" s32 Game_CountActivePlayers(void* p);
 extern "C" void fn_802F601C(void* handle, void* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" s32 fn_801F7818(void* mgr, u32 name, s32 room, void* list, s32 max);
 extern "C" u8 fn_801F6758(void*, f32, s32);
@@ -739,7 +739,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         if (this_->mColorIdx == 3) {
             Actor_PlaySound(this_, 0x40020, 0);
         }
-        if (fn_80138A30(lbl_8053AAF8) > 1 && this_->mColorIdx == 3 &&
+        if (Game_CountActivePlayers(lbl_8053AAF8) > 1 && this_->mColorIdx == 3 &&
             !isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
             this_->mTimers[2] = 0;
             this_->mCount248 = 60;

@@ -176,7 +176,7 @@ extern "C" void* fn_80207AC0(char* p) {
     return p;
 }
 
-extern "C" s32 fn_80138A30(void* mgr);
+extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" s32 RandomInt(s32 n);
 extern char* lbl_8053AAF8;
 extern const u8 lbl_8053F8C8[4];
@@ -215,10 +215,10 @@ extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
         }
     }
     if (noneSet) {
-        *(u8*)(p + 0x2aa) = lbl_8053F8C8[fn_80138A30(lbl_8053AAF8) - 1];
+        *(u8*)(p + 0x2aa) = lbl_8053F8C8[Game_CountActivePlayers(lbl_8053AAF8) - 1];
     } else if (flag && *(u8*)(p + 0x2aa) != 0) {
         *(u8*)(p + 0x2a8) = n = 1;
-        switch (fn_80138A30(lbl_8053AAF8)) {
+        switch (Game_CountActivePlayers(lbl_8053AAF8)) {
         case 3:
             n = 2;
             break;

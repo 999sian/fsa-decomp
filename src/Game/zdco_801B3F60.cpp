@@ -82,7 +82,7 @@ extern "C" u8 fn_8022DCD8(s32);
 extern "C" u8 fn_80236B50(s32);
 extern "C" u8 fn_8022D534(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
@@ -182,7 +182,7 @@ extern "C" void fn_801B3FC4(u8* p) {
                     }
                 }
             }
-            if (cnt < fn_80138A30(lbl_8053AAF8)) break;
+            if (cnt < Game_CountActivePlayers(lbl_8053AAF8)) break;
             if (quad < 0) break;
             if (dist > lbl_8053E9C8) break;
         }

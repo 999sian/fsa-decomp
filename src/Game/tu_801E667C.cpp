@@ -63,7 +63,7 @@ extern "C" void* gSoundMgr;
 extern "C" const f32 lbl_8053F5B0;
 extern "C" const f32 lbl_8053F5B4;
 extern "C" const f32 lbl_8053F5B8;
-extern "C" s32 fn_80138A30(void* mgr);
+extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" void fn_80136798(void* mgr, s32 a, s32 b);
 extern "C" u8 fn_8023F264(s32 idx);
 extern "C" u8 IsPlayerLinked(s32 idx);
@@ -91,7 +91,7 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
         ((u8*)this_)[0xd] = 0;
         ((u8*)this_)[0xe] = 0;
         ((u8*)this_)[0xf] = 0;
-        count = fn_80138A30(lbl_8053AAF8);
+        count = Game_CountActivePlayers(lbl_8053AAF8);
         for (i = 0; i < count; i++) {
             if (fn_8023F264(i) != 0 && IsPlayerLinked(i) == 0) {
                 ((State_801E667C*)this_)->active[i] = 1;

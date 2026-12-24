@@ -17,7 +17,7 @@ extern "C" Vec* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_8023F264(s32 idx);
 extern "C" u8 fn_8023EA28(s32 idx);
 extern "C" u8 fn_8023B0F4(s32 idx, f32* rect, s32 room, f32 f, s32 zero);
-extern "C" s32 fn_80138A30(void* mgr);
+extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" s32 fn_8022CAF8(s32 idx);
 extern "C" void Actor_PlaySound(Actor* self, s32 soundId, s32 flag);
 extern "C" u8 fn_8023077C(void);
@@ -248,7 +248,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
         }
 
         advancePressTimer = 0;
-        if (fn_80138A30(lbl_8053AAF8) != 1) {
+        if (Game_CountActivePlayers(lbl_8053AAF8) != 1) {
             advancePressTimer = 1;
         } else if (fn_8022CAF8(0) == 2) {
             advancePressTimer = 1;

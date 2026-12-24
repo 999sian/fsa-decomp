@@ -256,7 +256,7 @@ extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" s32 fn_801F285C(void*, f32*, u32*, u32, s32);
 extern "C" u16 fn_8023CBC0(s32);
 extern "C" u8 fn_802353AC(s32);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" u8 fn_8023F264(s32);
@@ -370,12 +370,12 @@ L_A8C:
     scale = lbl_8053A0F8;
     if (fn_802353AC(*(s32*)(p + 0x264)) & 0xff) scale = scale * lbl_8053E558;
     *(s32*)(p + 0x264) += 1;
-    cnt = fn_80138A30(lbl_8053AAF8);
+    cnt = Game_CountActivePlayers(lbl_8053AAF8);
     if (*(s32*)(p + 0x264) >= cnt) *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x248) += 1;
     fn_8023B6CC(*(s32*)(p + 0x278));
     fn_80230FD0(*(s32*)(p + 0x278), 0x2003f);
-    cnt = fn_80138A30(lbl_8053AAF8);
+    cnt = Game_CountActivePlayers(lbl_8053AAF8);
     if (*(s32*)(p + 0x248) >= cnt) goto L_D14;
     if ((fn_8023F264(*(s32*)(p + 0x264)) & 0xff) == 0) goto L_E30;
     r29 = *(s32*)(p + 0x4);
@@ -412,7 +412,7 @@ L_D14:
     if (o == 0) goto L_E30;
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x264) = 4;
-    if (fn_80138A30(lbl_8053AAF8) > 1) {
+    if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
         *(s32*)(o + 0x254) += 1;
         if (*(s32*)(o + 0x254) > 0x3e7) *(s32*)(o + 0x254) = 0x3e7;
         *(s32*)(o + 0x26c) += 1;
@@ -815,7 +815,7 @@ extern "C" void fn_801A17B8(void* this_) {
     switch (TENN(0x230)) {
     case 0:
         if (TENN(0x244) != 0) break;
-        TENN(0x2c0) = fn_80138A30(lbl_8053AAF8);
+        TENN(0x2c0) = Game_CountActivePlayers(lbl_8053AAF8);
         TENN(0x230) = 1;
     case 1: {
         f32 dist;

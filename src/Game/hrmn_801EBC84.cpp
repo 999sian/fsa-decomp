@@ -33,7 +33,7 @@ extern "C" void* fn_801ED0AC(void* this_, s16 freeFlag) {
 extern "C" void fn_801D2264(void* anim, u32 a, u32 b);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void* fn_801D0F40(void* this_);
-extern "C" void* fn_80138A30(void* mgr);
+extern "C" void* Game_CountActivePlayers(void* mgr);
 extern "C" void fn_801ED974(void* p);
 extern "C" void fn_80216178(void* p);
 extern "C" void ItemBase_Init(void* this_);
@@ -406,7 +406,7 @@ extern "C" void fn_801ECFBC(char* p) {
 extern "C" void* fn_801ED144(char* p) {
     fn_801D0F40(p);
     *(void**)p = lbl_804A5630;
-    *(void**)(p + 0x2a8) = fn_80138A30(lbl_8053AAF8);
+    *(void**)(p + 0x2a8) = Game_CountActivePlayers(lbl_8053AAF8);
     *(u32*)(p + 0x2ac) = 0;
     *(s32*)(p + 0x2b0) = -1;
     *(u8*)(p + 0x2b4) = 0;

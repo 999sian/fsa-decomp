@@ -1686,7 +1686,7 @@ extern "C" void fn_80137300(char* this_) {
     *(s32*)(lbl_8053AAF8 + 0xb4) = *(s32*)(lbl_8053AAF8 + 0xb4) * 0x19660d + 0x3c6ef35f;
 }
 
-extern "C" s32 fn_80138A30(void) {
+extern "C" s32 Game_CountActivePlayers(void) {
     s32 n = 0;
     for (int i = 0; i < 4; i++) {
         if (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) {

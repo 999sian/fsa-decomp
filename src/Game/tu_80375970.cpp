@@ -223,7 +223,7 @@ extern "C" void fn_80375E38(char* param_1) {
 
 extern void* lbl_8053AAF8;
 extern "C" unsigned char fn_802D7888(void* mgr, unsigned int id);
-extern "C" unsigned char fn_80138A30(void* game);
+extern "C" unsigned char Game_CountActivePlayers(void* game);
 extern "C" void fn_802A3884(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern "C" void fn_80375F3C(int param_1) {
     unsigned char cVar5;
@@ -254,7 +254,7 @@ extern "C" void fn_80375F3C(int param_1) {
     *(unsigned int*)(param_1 + 0x234) = 0;
     *(unsigned int*)(param_1 + 0x230) = 0;
 
-    cVar5 = (unsigned char)fn_80138A30(lbl_8053AAF8);
+    cVar5 = (unsigned char)Game_CountActivePlayers(lbl_8053AAF8);
     bVar2 = 0;
     if (*(int*)(param_1 + 0x240) == 0) {
         bVar2 = 1;

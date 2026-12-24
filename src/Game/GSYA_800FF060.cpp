@@ -16,7 +16,7 @@
 #include "Game/Actor.h"
 
 extern void* lbl_8053AAF8;
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern u8* lbl_8053AF00;
 extern const f32 lbl_8053C110;
 extern const f32 lbl_8053C118;
@@ -58,15 +58,15 @@ extern "C" void fn_800FF0C0(Actor* this_) {
     JGeometry::TVec3<f32> saved;
     s32 state = *(s32*)((u8*)this_ + 0x230);
     if (state == 4 || (u32)(state - 5) <= 1 || state == 7) {
-        count = fn_80138A30(lbl_8053AAF8);
+        count = Game_CountActivePlayers(lbl_8053AAF8);
         for (i = 0; i < count; i++) {
             lbl_8053AF00[0x30] |= (u8)(1 << i);
             value = *(s32*)((u8*)this_ + 0x250 + i * 4);
             minutes = value / 60;
-            value -= minutes * 60;
-            value = (s32)((f32)value / lbl_8053C110);
-            lbl_8053AF00[0x2c + i] = minutes;
-            lbl_8053AF00[0x28 + i] = value;
+            s32 rem = value - minutes * 60;
+            s32 frac = (s32)((f32)rem / lbl_8053C110);
+            (lbl_8053AF00 + 0x2c)[i] = minutes;
+            (lbl_8053AF00 + 0x28)[i] = frac;
         }
         lbl_8053AF00[0x30] |= (u8)(1 << (*(s32*)((u8*)this_ + 0x240) + 4));
         if (*(s32*)((u8*)this_ + 0x230) == 4) {
@@ -88,8 +88,9 @@ extern "C" void fn_800FF0C0(Actor* this_) {
     s32 variant = *(u8*)((u8*)this_ + 0x235);
     s32 id = *(s32*)((u8*)this_ + 0x23c);
     variant <<= 1;
-    id += variant;
-    fn_801F06F0(this_, lbl_80463B8C, (void*)(id + 0x311), 0, 0, lbl_8053C118, lbl_8053C118);
+    id = variant + id;
+    id += 0x311;
+    fn_801F06F0(this_, lbl_80463B8C, (void*)id, 0, 0, lbl_8053C118, lbl_8053C118);
 }
 #pragma opt_common_subs reset
 #include "Game/HitRect.h"
@@ -213,11 +214,11 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         if(fn_803865B8(p->player)){
             switch(fn_8037EFB4(p->player)){
             case 0:
-                if(fn_80138A30(lbl_8053AAF8)==1){
+                if(Game_CountActivePlayers(lbl_8053AAF8)==1){
                     fn_8038470C(p->player,0x285);
                     p->state=2;p->timer=0;
                 }else{
-                    s32 count=fn_80138A30(lbl_8053AAF8);
+                    s32 count=Game_CountActivePlayers(lbl_8053AAF8);
                     p->chosen=(s32)((f32)count*((JMARandFast*)((u8*)lbl_8053AAF8+0xb4))->get_ufloat_1());
                     if(p->chosen==4)p->chosen=3;
                     fn_803894BC(p->player,p->chosen+1);
@@ -341,7 +342,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
                 s32 reward=lbl_8049C848[p->rank[p->timer-1]];
                 if(reward)fn_8043D874(lbl_8053AED0,p->order[p->timer-1],reward,0);
             }
-            if(p->timer<fn_80138A30(lbl_8053AAF8)){
+            if(p->timer<Game_CountActivePlayers(lbl_8053AAF8)){
                 fn_803894BC(p->player,p->order[p->timer]+1);
                 switch(p->rank[p->timer]){
                 case 0:message=0x36b;break;
@@ -393,7 +394,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" s32 fn_80138A30(void* game);
+extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7844(void* mgr, s32 flag, s32 idx);
 extern void* lbl_8053AAF8;
@@ -401,7 +402,7 @@ extern u32 lbl_80543F18;
 extern "C" void fn_801003F4(s32* this_) {
     s32 k = 0;
     u32 used = lbl_80543F18;
-    s32 count = fn_80138A30(lbl_8053AAF8);
+    s32 count = Game_CountActivePlayers(lbl_8053AAF8);
     for (s32 i = 0; i < count; i++) {
         if (this_[0x94 + i] == 0) {
             fn_802D7844(fn_802D6A9C(), 1, i);

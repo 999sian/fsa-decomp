@@ -9,7 +9,7 @@ extern "C" void fn_801E1AB4(void*, u8);
 extern "C" void fn_801E2D88(void*);
 extern "C" s32 fn_802375B0(s32);
 extern "C" s32 fn_801CCFE4(s32);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern void* lbl_8053AAF8;
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802308E0(s32);
@@ -283,7 +283,7 @@ static inline u8 thnkPlayerActive(s32 player) {
 }
 static inline u8 thnkPlayerValid(s32 player) {
     s32 valid = 0;
-    if (thnkPlayerActive(player) && player < fn_80138A30(lbl_8053AAF8)) valid = 1;
+    if (thnkPlayerActive(player) && player < Game_CountActivePlayers(lbl_8053AAF8)) valid = 1;
     return valid;
 }
 #pragma opt_common_subs reset
@@ -325,7 +325,7 @@ extern "C" void fn_801DEA70(void* this_) {
             valid=0;
             active=0;
             if(fn_802375B0(player)==0 && (u8)fn_801CCFE4(player))active=1;
-            if((u8)(active & 0xff) && player<fn_80138A30(lbl_8053AAF8))valid=1;
+            if((u8)(active & 0xff) && player<Game_CountActivePlayers(lbl_8053AAF8))valid=1;
             if(!valid)break;
             room=*(s32*)(p+4);
             s32 playerRoom=fn_8023DE58(*(s32*)(p+0x2a8));

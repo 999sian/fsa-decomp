@@ -9,7 +9,7 @@
 extern "C" void* lbl_8053AB10;
 extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void fn_80239914(void*,s32,s32);
-extern "C" s32 fn_80138A30(void*);
+extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" int fn_8023DE58(int);
 extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
@@ -140,7 +140,7 @@ if(*(s32*)(p+0x250)!=2&&*(s32*)(p+0x250)!=0&&*(s32*)(p+0x250)!=4){*(s32*)(p+0x25
 }
 
 if(*(s32*)(p+0x250)!=0) break;
-*(s32*)(p+0x264)=fn_80138A30(lbl_8053AAF8);
+*(s32*)(p+0x264)=Game_CountActivePlayers(lbl_8053AAF8);
 if(*(s32*)(p+0x264)>1){for(s32 i=1;i<*(s32*)(p+0x264);i++){if(fn_8023DE58(0)!=fn_8023DE58(i))return;}}
 
 if(*(s32*)(p+0x260)==1) {
