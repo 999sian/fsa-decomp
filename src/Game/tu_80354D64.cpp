@@ -129,37 +129,41 @@ static inline s32 mrtaPushSide(void* this_) {
     return -1;
 }
 
+/* MRTA block idle update: when not mid-slide, checks whether players are
+ * pulling or pushing the block (enough of them on one side), and if the
+ * neighbouring cell is free starts a 16-unit slide that way with its sound
+ * and dust effect. */
 extern "C" void fn_80354FE8(Mrta* this_) {
     JGeometry::TVec3f saved;
     JGeometry::TVec3f offset;
     JGeometry::TBox2f box;
     u16 effect;
-    s32 chosen;
+    s32 side;
     if (this_->mRemaining.isZero()) {
         if (this_->mMoved == 1) {
             this_->mMoved = 0;
             return;
         }
         box.set(*(JGeometry::TBox2f*)&this_->field_7C.y);
-        box.addPos(*(JGeometry::TVec2f*)&this_->field_0C);
-        s32 first = mrtaPullSide(this_, &box);
-        s32 second = mrtaPushSide(this_);
-        if (first != -1) chosen = first;
-        else if (second != -1) chosen = second;
+        box.addPos(*(JGeometry::TVec2f*)&this_->mPos);
+        s32 pullSide = mrtaPullSide(this_, &box);
+        s32 pushSide = mrtaPushSide(this_);
+        if (pullSide != -1) side = pullSide;
+        else if (pushSide != -1) side = pushSide;
         else return;
 
-        saved = *(JGeometry::TVec3f*)&this_->field_0C;
-        offset.set(mrtaSlideStep[chosen][0], mrtaSlideStep[chosen][1], 0.0f);
-        *(JGeometry::TVec3f*)&this_->field_0C += offset;
+        saved = *(JGeometry::TVec3f*)&this_->mPos;
+        offset.set(mrtaSlideStep[side][0], mrtaSlideStep[side][1], 0.0f);
+        *(JGeometry::TVec3f*)&this_->mPos += offset;
         u8 hit = fn_801F2618(this_, 0, 0);
-        *(JGeometry::TVec3f*)&this_->field_0C = saved;
+        *(JGeometry::TVec3f*)&this_->mPos = saved;
         if (hit == 1) return;
-        if (!(u8)mrtaCanSlide(this_, (u8)chosen)) return;
-        if (first == -1 && second != -1) fn_80238E08(this_->field_198);
-        ((JGeometry::TVec3f*)&this_->field_3C)->zero();
-        ((JGeometry::TVec3f*)&this_->field_3C)->set(mrtaSlideVelocity[chosen][0], mrtaSlideVelocity[chosen][1], 0.0f);
+        if (!(u8)mrtaCanSlide(this_, (u8)side)) return;
+        if (pullSide == -1 && pushSide != -1) fn_80238E08(this_->field_198);
+        ((JGeometry::TVec3f*)&this_->mVel)->zero();
+        ((JGeometry::TVec3f*)&this_->mVel)->set(mrtaSlideVelocity[side][0], mrtaSlideVelocity[side][1], 0.0f);
         fn_801F0E34(this_, 0x30004, 0);
-        this_->mRemaining.set(mrtaSlideStep[chosen][0], mrtaSlideStep[chosen][1], 0.0f);
+        this_->mRemaining.set(mrtaSlideStep[side][0], mrtaSlideStep[side][1], 0.0f);
         if (this_->mKind == 0) {
             switch (this_->mAxis) {
             case 0:
@@ -176,7 +180,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
                 break;
             }
             if (this_->mEmitter == 0) {
-                this_->mEmitter = SpawnParticleEffect(this_->field_04, &this_->field_0C, effect, 0, 1.0f, -2, 0, 0, 1);
+                this_->mEmitter = SpawnParticleEffect(this_->mRoom, &this_->mPos, effect, 0, 1.0f, -2, 0, 0, 1);
             }
         }
     }
