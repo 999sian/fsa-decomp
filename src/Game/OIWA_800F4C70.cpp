@@ -349,8 +349,8 @@ static inline void oiwaUpdate(char* this_) {
                     *(s32*)(this_ + 0x240) = 1;
                     ((OiwaActor*)this_)->v10(0xff, 1);
                     Actor_PlaySound(this_, 0x4002c, 0);
-                    bid = fn_801F778C(GetActorPool(), 'BTIN', this_ + 0xc, 0);
-                    char* b = (char*)ActorPool_GetByHandle(GetActorPool(), bid);
+                    plugId = fn_801F778C(GetActorPool(), 'BTIN', this_ + 0xc, 0);
+                    char* b = (char*)ActorPool_GetByHandle(GetActorPool(), plugId);
                     OIWA_POS(this_) = OIWA_POS(b);
                     *(f32*)(this_ + 0x14) = lbl_8053BE94;
                     *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + lbl_8053BF00;
