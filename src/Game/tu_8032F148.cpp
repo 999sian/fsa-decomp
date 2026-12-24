@@ -74,61 +74,65 @@ static inline bool enemyPlayerInRoom(s32 room, s32 player) {
     return room == fn_8023DE58(player);
 }
 
-extern "C" void fn_8032F148(void* p1, s32 idx, u16* outAng, s32* outQuad, f32* outDist, s32* outFlag, s32 slot) {
-    s32 room;
-    char* a = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
+/* Points player `player` toward actor `handle`: when the actor is in the player's room (or the player is
+   on the TV and the actor in room 8, offset by the screen box), returns the angle, its quadrant, the
+   distance and the player index; otherwise (or if the player can't act) the quadrant and index are -1. */
+extern "C" void fn_8032F148(void* unused, s32 handle, u16* outAngle, s32* outQuadrant, f32* outDist, s32* outPlayer, s32 player) {
+    s32 actorRoom;
+    char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
     f32 dist = lbl_80541E98;
-    u32 ang = 0;
+    u32 angle16 = 0;
     s32 result = -1;
     s32 mode;
     f32 dx;
     f32 dy;
     f32 len;
 
-    if (a == 0) {
-        if (outQuad != 0) *outQuad = -1;
-        if (outFlag != 0) *outFlag = -1;
+    if (actor == 0) {
+        if (outQuadrant != 0) *outQuadrant = -1;
+        if (outPlayer != 0) *outPlayer = -1;
         return;
     }
+    /* 0: unreachable, 1: same room, 2: player on TV, actor in room 8 */
     mode = 0;
-    if (fn_8023DE58(slot) < 8 && *(s32*)(a + 4) == 8) {
+    if (fn_8023DE58(player) < 8 && *(s32*)(actor + 4) == 8) {
         mode = 2;
     } else {
-        room = *(s32*)(a + 4);
-        if (room == fn_8023DE58(slot)) {
+        actorRoom = *(s32*)(actor + 4);
+        if (actorRoom == fn_8023DE58(player)) {
             mode = 1;
         }
     }
-    if (fn_8023F264(slot) && !fn_8022DCD8(slot) && mode != 0 && !fn_8022F478(slot) && !fn_80236B50(slot) && !fn_8022D534(slot)) {
+    if (fn_8023F264(player) && !fn_8022DCD8(player) && mode != 0 && !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
         if (mode == 1) {
-            dx = *(f32*)(a + 0xc) - ((f32*)GetPlayerPosition(slot))[0];
-            dy = *(f32*)(a + 0x10) - ((f32*)GetPlayerPosition(slot))[1];
+            dx = *(f32*)(actor + 0xc) - ((f32*)GetPlayerPosition(player))[0];
+            dy = *(f32*)(actor + 0x10) - ((f32*)GetPlayerPosition(player))[1];
         } else {
-            JGeometry::TBox2<f32> tmp;
-            s32 q = fn_8023DE58(slot);
-            char* m = (char*)fn_802D6A9C();
+            JGeometry::TBox2<f32> screen;
+            s32 playerRoom = fn_8023DE58(player);
+            char* mgr = (char*)fn_802D6A9C();
             const JGeometry::TBox2<f32>* box;
-            if (q < 8) box = (JGeometry::TBox2<f32>*)(m + 0xcc);
-            else box = (JGeometry::TBox2<f32>*)(m + 0xdc);
-            tmp = *box;
-            dx = *(f32*)(a + 0xc) - (((f32*)GetPlayerPosition(slot))[0] - ((f32*)&tmp)[0]);
-            dy = *(f32*)(a + 0x10) - (((f32*)GetPlayerPosition(slot))[1] - ((f32*)&tmp)[1]);
+            if (playerRoom < 8) box = (JGeometry::TBox2<f32>*)(mgr + 0xcc);
+            else box = (JGeometry::TBox2<f32>*)(mgr + 0xdc);
+            screen = *box;
+            dx = *(f32*)(actor + 0xc) - (((f32*)GetPlayerPosition(player))[0] - ((f32*)&screen)[0]);
+            dy = *(f32*)(actor + 0x10) - (((f32*)GetPlayerPosition(player))[1] - ((f32*)&screen)[1]);
         }
         len = std::sqrtf(dx * dx + dy * dy);
         dist = len;
         f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
         angle *= lbl_80541EB8;
-        ang = (u32)(s32)angle & 0xffff;
-        result = slot;
+        angle16 = (u32)(s32)angle & 0xffff;
+        result = player;
     }
     if (result < 0) {
-        if (outQuad != 0) *outQuad = -1;
-        if (outFlag != 0) *outFlag = -1;
+        if (outQuadrant != 0) *outQuadrant = -1;
+        if (outPlayer != 0) *outPlayer = -1;
     } else {
-        if (outAng != 0) *outAng = ang;
-        if (outQuad != 0) *outQuad = ClassifyBamAngleToQuadrant((u16)ang);
+        if (outAngle != 0) *outAngle = angle16;
+        if (outQuadrant != 0) *outQuadrant = ClassifyBamAngleToQuadrant((u16)angle16);
         if (outDist != 0) *outDist = dist;
-        if (outFlag != 0) *outFlag = result;
+        if (outPlayer != 0) *outPlayer = result;
     }
 }
 
