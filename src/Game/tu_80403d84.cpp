@@ -3645,8 +3645,8 @@ static const char sEnemyBoth2Sob[20] = "enemy_both2_sob.bin";
 static const char sEnemyGcSob[20] = "enemy_gc_sob.bin";
 static const char sPictureFormat[16] = "w0%d_0%d.bti";
 
-// Scales a map pane by size / w.
-static inline void fitMapPane(PaneRef* pane, f32 w, f32 size) {
+// Scales a map pane so that its width becomes `size`.
+static inline void fitMapPane(PaneRef* pane, f32 size, f32 w) {
 	f32 scale = size / w;
 	PaneState_ScaleFromCenter(pane, scale, scale);
 }
