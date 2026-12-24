@@ -1065,7 +1065,7 @@ void fn_80442254(void*, s32, s32);
 void TitleScreen_Start(void*);
 void fn_8013BBE0(void*);
 void fn_803A34A0(void*);
-s32 fn_803A3484(void);
+s32 TitleScreen_GetResult(void);
 void fn_803DF9E8(void*);
 void fn_803DF810(void*);
 s32 fn_803DAC3C(void);
@@ -1252,8 +1252,8 @@ extern "C" void fn_80137300(char* this_) {
             if (gTitleScreen != 0) {
                 fn_803A34A0(gTitleScreen);
             }
-            if (fn_803A3484() != 1) {
-                tu80134SetNext(this_, fn_803A3484());
+            if (TitleScreen_GetResult() != 1) {
+                tu80134SetNext(this_, TitleScreen_GetResult());
                 *(s32*)(this_ + 0x60) = 0;
             }
             break;

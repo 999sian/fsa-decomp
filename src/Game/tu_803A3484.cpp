@@ -49,7 +49,7 @@ extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 
 
 extern "C" u8* gTitleScreen;
-extern "C" s32 fn_803A3484(void) {
+extern "C" s32 TitleScreen_GetResult(void) {
     if (gTitleScreen != 0) {
         return *(s32*)(gTitleScreen + 0x154);
     }
