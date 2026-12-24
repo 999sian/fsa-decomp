@@ -1245,10 +1245,6 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
 
 #pragma opt_propagation off
 extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight) {
-    s32 y1;
-    s32 x1;
-    s16 y0;
-    s16 x0;
     GXTexObj tobj0;
     GXTexObj tobj1;
     GXTexObj tobj2;
@@ -1262,17 +1258,13 @@ extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s1
     GXInitTexObjLOD(&tobj2, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tobj2, GX_TEXMAP2);
     GXBegin(GX_QUADS, GX_VTXFMT7, 4);
-    x0 = (s32)x;
-    y0 = (s32)y;
-    fn_80429DF4(x0, y0, 0);
+    fn_80429DF4(x, y, 0);
     fn_80429DE4(0, 0);
-    x1 = x0 + polygonWidth;
-    fn_80429DF4(x1, y0, 0);
+    fn_80429DF4(x + polygonWidth, y, 0);
     fn_80429DE4(1, 0);
-    y1 = y0 + polygonHeight;
-    fn_80429DF4(x1, y1, 0);
+    fn_80429DF4(x + polygonWidth, y + polygonHeight, 0);
     fn_80429DE4(1, 1);
-    fn_80429DF4(x0, y1, 0);
+    fn_80429DF4(x, y + polygonHeight, 0);
     fn_80429DE4(0, 1);
     fn_80429DE0();
 }
