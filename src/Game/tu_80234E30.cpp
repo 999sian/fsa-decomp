@@ -935,18 +935,20 @@ static inline int p13C8(int i) {
     if (!isPlayerEnabled(i)) return 0;
     return fn_802413C8(lbl_8053AC90->players[i]);
 }
-int CountPlayersStandingOn(int a1) {
-    int last = -1;
-    int n = 0;
+// Counts the players standing on the object with handle `handle` (touching it, on the ground, not
+// lifted above lbl_80540008). Returns 0 if they don't all share the same +0x3dc value.
+int CountPlayersStandingOn(int handle) {
+    int lastGroup = -1;
+    int count = 0;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && ((u8)pA9F0(i, a1) || p0090(i)) && p0D30(i) && !(u8)p13C8(i)
+        if (isPlayerEnabled(i) && ((u8)pA9F0(i, handle) || p0090(i)) && p0D30(i) && !(u8)p13C8(i)
             && !(getPosPtr(i)[2] > lbl_80540008)) {
-            if (last != -1 && last != *(int*)((char*)lbl_8053AC90->players[i] + 0x3dc)) return 0;
-            n++;
-            last = *(int*)((char*)lbl_8053AC90->players[i] + 0x3dc);
+            if (lastGroup != -1 && lastGroup != *(int*)((char*)lbl_8053AC90->players[i] + 0x3dc)) return 0;
+            count++;
+            lastGroup = *(int*)((char*)lbl_8053AC90->players[i] + 0x3dc);
         }
     }
-    return n;
+    return count;
 }
 
 int fn_80239470(int a1, int a2, int a3) {
