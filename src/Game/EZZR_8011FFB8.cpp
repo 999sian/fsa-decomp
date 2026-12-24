@@ -41,10 +41,21 @@ static inline f32 EZZR_Dist2Db(const Vec& from, const JGeometry::TVec3f& to) {
     return JGeometry::TUtilf::sqrt(dx * dx + dy * dy);
 }
 
-static inline f32 EZZR_Len2D(f32 dx, f32 dy) {
+static inline f32 EZZR_Sqrt2(f32 x) {
+    if (x > 0.0f) {
+        f32 y = __frsqrte(x);
+        y = 0.5f * y * (3.0f - (x * (y * y)));
+        x = x * y;
+    }
+    return x;
+}
+
+static inline f32 EZZR_Dist2Dc(const Vec& from, const JGeometry::TVec3f& to) {
+    f32 dx = from.x - to.x;
+    f32 dy = from.y - to.y;
     f32 dx2 = dx * dx;
     f32 dy2 = dy * dy;
-    return JGeometry::TUtilf::sqrt(dx2 + dy2);
+    return EZZR_Sqrt2(dx2 + dy2);
 }
 
 class EZZR : public Actor {
@@ -159,7 +170,7 @@ extern "C" void fn_80127E20(void*, void*);
 extern "C" s32 fn_80123E80(u8*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern s32 lbl_80539F30;
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_80120174(EZZR* p, s32 param) {
     *((u8*)p + 0x330) = 0;
     switch (param) {
@@ -228,7 +239,7 @@ extern "C" void fn_80120174(EZZR* p, s32 param) {
             }
             id = fn_801F78F4(GetActorPool(), 0x5241494c, id);
         }
-        if (EZZR_Dist2D(p->field_0C, a) > EZZR_Dist2Db(p->field_0C, b)) {
+        if (EZZR_Dist2D(p->field_0C, a) > EZZR_Dist2D(p->field_0C, b)) {
             if (*((u8*)p + 0x3c4) != 0) {
                 fn_80127ED8(fn_801283E8(), &b);
             } else {
@@ -262,7 +273,6 @@ extern "C" void fn_80120174(EZZR* p, s32 param) {
     fn_801D1F14((u8*)p + 0x230, lbl_8053C964);
     fn_80123E80((u8*)p, param);
 }
-#pragma opt_propagation reset
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_802300EC(s32);
