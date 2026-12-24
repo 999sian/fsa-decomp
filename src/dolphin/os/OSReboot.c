@@ -74,17 +74,15 @@ static void Callback(void)
 	Prepared = TRUE;
 }
 
-/**
- * @note Address: 0x800EFF68
- * @note Size: 0x330
- */
+// Reboots into the disc's apploader: resets the DVD drive, stops audio streaming, reads the apploader header and
+// the reboot code from the disc to OS_BOOTROM_ADDR, and jumps there.
 void __OSReboot(u32 resetCode, u32 bootDol)
 {
 	OSContext exceptionContext;
-	OSTime time1;
-	DVDCommandBlock dvdCmd;
-	DVDCommandBlock dvdCmd2;
-	DVDCommandBlock dvdCmd3;
+	OSTime startTime;
+	DVDCommandBlock cancelStreamCmd;
+	DVDCommandBlock readHeaderCmd;
+	DVDCommandBlock readRebootCmd;
 	u32 numBytes;
 	u32 offset;
 	OSDisableInterrupts();
@@ -106,39 +104,39 @@ void __OSReboot(u32 resetCode, u32 bootDol)
 	__OSUnmaskInterrupts(0x400);
 	OSEnableInterrupts();
 
-	time1 = OSGetTime();
+	startTime = OSGetTime();
 	while (Prepared != TRUE) {
-		ReadApploader(time1);
+		ReadApploader(startTime);
 	};
 
 	if (!__OSIsGcam) {
 		if (IsStreamEnabled()) {
 			AISetStreamVolLeft(0);
 			AISetStreamVolRight(0);
-			DVDCancelStreamAsync(&dvdCmd, nullptr);
-			time1 = OSGetTime();
-			while (DVDGetCommandBlockStatus(&dvdCmd)) {
-				ReadApploader(time1);
+			DVDCancelStreamAsync(&cancelStreamCmd, nullptr);
+			startTime = OSGetTime();
+			while (DVDGetCommandBlockStatus(&cancelStreamCmd)) {
+				ReadApploader(startTime);
 			}
 
 			AISetStreamPlayState(0);
 		}
 	}
 
-	DVDReadAbsAsyncPrio(&dvdCmd2, Header.date, 32, 0x2440, nullptr, 0);
+	DVDReadAbsAsyncPrio(&readHeaderCmd, Header.date, 32, 0x2440, nullptr, 0);
 
-	time1 = OSGetTime();
-	while (DVDGetCommandBlockStatus(&dvdCmd2)) {
-		ReadApploader(time1);
+	startTime = OSGetTime();
+	while (DVDGetCommandBlockStatus(&readHeaderCmd)) {
+		ReadApploader(startTime);
 	}
 
 	offset   = Header.size + 0x20;
 	numBytes = OSRoundUp32B(Header.rebootSize);
-	DVDReadAbsAsyncPrio(&dvdCmd3, (void*)(OS_BOOTROM_ADDR), numBytes, offset + 0x2440, nullptr, 0);
+	DVDReadAbsAsyncPrio(&readRebootCmd, (void*)(OS_BOOTROM_ADDR), numBytes, offset + 0x2440, nullptr, 0);
 
-	time1 = OSGetTime();
-	while (DVDGetCommandBlockStatus(&dvdCmd3)) {
-		ReadApploader(time1);
+	startTime = OSGetTime();
+	while (DVDGetCommandBlockStatus(&readRebootCmd)) {
+		ReadApploader(startTime);
 	}
 
 	ICInvalidateRange((void*)(OS_BOOTROM_ADDR), numBytes);
