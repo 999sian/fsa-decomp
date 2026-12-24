@@ -125,12 +125,12 @@ extern "C" u8 fn_802E7DB8(char* p) {
     return 1;
 }
 #pragma opt_propagation reset
-// ---- fn_802E80A0: point sparkle effects at the nearest opened key block ----
+// ---- Mjgr_UpdateKeySparkles: point sparkle effects at the nearest opened key block ----
 extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c);
 extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32 holder);
 extern const f32 lbl_80541288;
 
-extern "C" void fn_802E80A0(char* p) {
+extern "C" void Mjgr_UpdateKeySparkles(char* p) {
     s32 id;
     s32 best;
     s32 bestDist;
@@ -328,7 +328,7 @@ extern "C" void fn_802E83DC(char* p) {
                 }
             }
         }
-        fn_802E80A0(p);
+        Mjgr_UpdateKeySparkles(p);
         break;
     }
     case 1:
