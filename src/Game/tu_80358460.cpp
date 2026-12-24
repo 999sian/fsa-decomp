@@ -230,6 +230,24 @@ static inline void fillPanelTiles(u8* self, s32 state) {
         vec.x += lbl_80542870;
     }
 }
+static inline void openPanelTiles(u8* self, s32 state, s32& row) {
+    s32 column;
+    u32 idx;
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    idx = lbl_80542868[state];
+    for (column = 0; column < 6; ++column) {
+        for (row = 0; row < 6; ++row) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
+}
 static inline void openPanelTiles(u8* self, s32 state) {
     s32 column;
     s32 row;
