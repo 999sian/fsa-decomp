@@ -2238,7 +2238,7 @@ extern "C" void fn_8025BEB0(u8* p) {
                 if (spread == 1) {
                     if (arrow->ids[1] < 0) {
                         actorID = S32(p,4);
-                        register u32 param = ((lbl_8046B070[S32(p,0x3dc)].left & 7) << 4) | (actorID & 3);
+                        register u32 param = pcdmArrowParam(lbl_8046B070[S32(p,0x3dc)].left, actorID);
                         arrow->ids[1] = Actor_CreateByID(GetActorPool(), 'PCDM', S32(p,0x3b4), &pos, param, -1, actorID);
                         if (arrow->ids[1] >= 0) {
                             arrow->rooms[1] = S32(p,0x3b4);
