@@ -629,8 +629,9 @@ extern "C" void fn_800F555C(char* this_) {
                 break;
             }
             fn_80238E08(*(u32*)(this_ + 0x198));
-            const s32 id = *(const s32*)(this_ + 0x198);
+            s32 id;
             for (s32 i = 0; i < 4; i++) {
+                id = *(s32*)(this_ + 0x198);
                 s32 r = fn_80238CB4(i);
                 if (r == id) {
                     fn_80230FD0(i, 0x10012);
