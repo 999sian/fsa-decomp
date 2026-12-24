@@ -103,26 +103,28 @@ extern "C" void* dtor_8013C5C8(void* this_, s16 freeFlag) {
 extern "C" void fn_8013C628(u8* this_, u8* actor) {
     if ((*(u32*)(actor + 0xf4) & 1) == 0) {
         u8* g = (u8*)lbl_8053AAF8;
-        u8 hit = 0;
-        if (g[0x7f] != 0) {
-            hit = ((*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb) != 0);
-        } else {
-            hit = ((*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb || *(s32*)(g + 0x4c) == 0xc) != 0);
-        }
-        if (hit && *(s32*)(g + 0x4c) != 0xc && g[0x94] == 0) {
-            *(s32*)(this_ + 0xc) += 1;
-            switch (*(s32*)(this_ + 0x8)) {
-            case 0:
-                if (*(s32*)(this_ + 0xc) >= 8) {
-                    *(s32*)(this_ + 0xc) = 0;
-                    spawnPeff_8013C628(this_, 0);
+        if (tu13_inPlay(g)) {
+            switch (*(s32*)(g + 0x4c)) {
+            default:
+                if (g[0x94] == 0) {
+                    *(s32*)(this_ + 0xc) += 1;
+                    switch (*(s32*)(this_ + 0x8)) {
+                    case 0:
+                        if (*(s32*)(this_ + 0xc) >= 8) {
+                            *(s32*)(this_ + 0xc) = 0;
+                            spawnPeff_8013C628(this_, 0);
+                        }
+                        break;
+                    case 1:
+                        if (*(s32*)(this_ + 0xc) >= 8) {
+                            *(s32*)(this_ + 0xc) = 0;
+                            spawnPeff_8013C628(this_, 0x30);
+                        }
+                        break;
+                    }
                 }
                 break;
-            case 1:
-                if (*(s32*)(this_ + 0xc) >= 8) {
-                    *(s32*)(this_ + 0xc) = 0;
-                    spawnPeff_8013C628(this_, 0x30);
-                }
+            case 0xc:
                 break;
             }
         }
@@ -526,7 +528,7 @@ extern "C" void* fn_8013F6F8(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" char lbl_804BEC38[];
+static char lbl_804BEC38_[0x84];
 extern "C" char __vt__18JPAEmitterCallBack[];
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void*, void*);
