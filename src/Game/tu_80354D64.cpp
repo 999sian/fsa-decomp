@@ -104,11 +104,8 @@ struct Mrta : public Actor {
     /* 0x2E0 */ void* mEmitter;
 };
 
-// Per-side player counts at +0x244.
-struct MrtaSideCounts {
-    u8 pad[0x244];
-    s32 count[4];
-};
+// Per-side player count at +0x244, given p + side * 4.
+static inline s32 mrtaSideCount(u8* sideBase) { return *(s32*)(sideBase + 0x244); }
 
 // Side the block is pulled towards (opposite of the side being touched), -1 if none.
 static inline s32 mrtaPullSide(void* this_, void* box) {
@@ -440,7 +437,7 @@ extern "C" void fn_803558A4(u8* p) {
                 }
             }
         }
-        if(((MrtaSideCounts*)p)->count[*(s32*)(p+0x2d0)]>=4) {
+        if(((s32*)p + *(s32*)(p+0x2d0))[0x244/4]>=4) {
             record=p;
             player=p;
             order=p;
