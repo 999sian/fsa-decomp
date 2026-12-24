@@ -94,12 +94,6 @@ static inline f32 tuRandUnit() {
     u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_805423A8;
 }
-static inline f32 tuRandBelow(f32 one) {
-    u8* g = (u8*)lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-    return *(f32*)&bits - one;
-}
 static inline f32 tuRandLit() {
     u8* g = (u8*)lbl_8053AAF8;
     *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
