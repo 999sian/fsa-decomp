@@ -398,7 +398,7 @@ extern "C" void fn_80143330(Actor* this_) {
     if (*(f32*)(p + 0x3c) < lbl_8053CF34) {
         idx = 1;
     }
-    *(s32*)(p + 0x25c) = lbl_8049F2B8[idx * 8 + *(s32*)(p + 0x258)];
+    *(s32*)(p + 0x25c) = lbl_8049F2B8[(idx << 3) + *(s32*)(p + 0x258)];
 }
 #pragma opt_lifetimes on
 void __sinit_POOH_80142624_cpp(void) {}
