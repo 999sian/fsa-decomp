@@ -1106,7 +1106,7 @@ extern "C" void* fn_8017E640(char* this_, s16 freeFlag) {
 
 #pragma opt_propagation off
 #pragma opt_strength_reduction off
-extern "C" void fn_8017E770(char* this_) {
+extern "C" void Fgan_Init(char* this_) {
     *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
     *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 0xf;
     *(u32*)(this_ + 0x24c) = 0;
