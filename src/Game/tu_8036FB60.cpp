@@ -800,7 +800,7 @@ extern "C" void fn_803717CC(char* self)
 }
 extern const f32 lbl_80542E40;
 extern const f32 lbl_80542DE4;
-extern s32 lbl_80474F00[];
+extern const s32 lbl_80474F00[];
 extern "C" void fn_80371A2C(void* self_) {
     char* self=(char*)self_;
     char* tp;
