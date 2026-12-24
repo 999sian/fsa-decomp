@@ -175,37 +175,64 @@ static inline void fsobVertex(f32 x, f32 y, f32 z, f32 u, f32 v) {
     fsobPosition3f32(x, y, z);
     fsobTexCoord2f32(u, v);
 }
-static inline void fsobEdge(const f32 px, const f32 py, f32 x, f32 y, const f32 z, const f32 u0, const f32 u1, const f32 v) {
-    fsobPosition3f32(px + x, z + (py + y), z);
-    fsobTexCoord2f32(u0, v);
-    y = -y;
+static inline void fsobEdge(f32 px, f32 py, f32 x, f32 y, f32 z, f32 u0, f32 u1, f32 v) {
+    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)GXFIFO_ADDR;
+    fifo->f32 = px + x;
+    fifo->f32 = z + (py + y);
+    fifo->f32 = z;
+    fifo->f32 = u0;
+    fifo->f32 = v;
     x = -x;
-    fsobPosition3f32(px + x, z + (py + y), z);
-    fsobTexCoord2f32(u1, v);
+    y = -y;
+    fifo->f32 = px + x;
+    fifo->f32 = z + (py + y);
+    fifo->f32 = z;
+    fifo->f32 = u1;
+    fifo->f32 = v;
+}
+static inline void fsobPair(f32 px, f32 py, f32 sA, f32 cA, f32 sq, f32 cq, f32 f, f32 z, f32 u0, f32 u1, f32 v) {
+    f32 y = (sA * sq + cA * cq) * f;
+    f32 x = (sA * cq - cA * sq) * f;
+    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)GXFIFO_ADDR;
+    fifo->f32 = px + x;
+    fifo->f32 = z + (py + y);
+    fifo->f32 = z;
+    fifo->f32 = u0;
+    fifo->f32 = v;
+    x = -x;
+    y = -y;
+    fifo->f32 = px + x;
+    fifo->f32 = z + (py + y);
+    fifo->f32 = z;
+    fifo->f32 = u1;
+    fifo->f32 = v;
 }
 static inline s32 fsobRound(f32 t) { return (s32)(t + (t > 0.0f ? 0.5f : -0.5f)); }
 static s8 lbl_8053AC44;
 static f32 lbl_8053AC40;
 extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 tilt) {
+    f32 px, py, sA, cA, cq, sq, base, sk;
     if (lbl_8053AC44 == 0) {
         lbl_8053AC44 = 1;
         lbl_8053AC40 = -256.0f;
     }
     u16 ua = (u16)a;
     f32 t = 0.5f * (f32)(ua + (u16)b);
-    s32 idx = (s32)(t + (t > 0.0f ? 0.5f : -0.5f));
-    f32 py = pos[1];
-    f32 px = pos[0];
+    s32 idx = (s32)(t + (t > lbl_8053F5FC ? 0.5f : -0.5f));
+    py = pos[1];
+    px = pos[0];
     s16 d = (s16)((s16)idx - a);
-    f32 base = lbl_8053AC40;
+    base = lbl_8053AC40;
     f32 k = 1.0f / (4.0f * tilt);
-    f32 sk = scale * k;
+    sk = scale * k;
     f32 ic = 1.0f / JMath::sincosTable_.mTable[(u16)d >> 5].second;
-    f32 sA = JMath::sincosTable_.mTable[ua >> 5].first;
-    f32 cA = JMath::sincosTable_.mTable[ua >> 5].second;
+    sA = JMath::sincosTable_.mTable[ua >> 5].first;
+    cA = JMath::sincosTable_.mTable[ua >> 5].second;
     s16 q = (s16)(d - 0x4000);
-    f32 cq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].second;
-    f32 sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
+    cq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].second;
+    sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
+    f32 u0 = 1.0f;
+    f32 u1 = 0.0f;
     f32 f = 2.0f * ic;
     f32 X = (sA * sq + cA * cq) * f;
     f32 Y = (sA * cq - cA * sq) * f;
@@ -213,14 +240,14 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     fifo->f32 = px + Y;
     fifo->f32 = base + (py + X);
     fifo->f32 = base;
-    fifo->f32 = 1.0f;
+    fifo->f32 = u0;
     fifo->f32 = sk;
     Y = -Y;
     X = -X;
     fifo->f32 = px + Y;
     fifo->f32 = base + (py + X);
     fifo->f32 = base;
-    fifo->f32 = 0.0f;
+    fifo->f32 = u1;
     fifo->f32 = sk;
 }
 
