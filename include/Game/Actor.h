@@ -163,7 +163,7 @@ public:
     /* 0x180 */ u32 field_180;
     /* 0x184 */ f32 field_184;
     /* 0x188 */ union { s32 field_188; s32 mDefeatTimer; };
-    /* 0x18C */ u32 field_18C;
+    /* 0x18C */ union { u32 field_18C; u32 mDropTable; };   /* row of the prize-drop tables, 0: none */
     /* 0x190 */ union { u32 field_190; u32 mSoundSet; };
     /* 0x194 */ u8 field_194;
     /* 0x195 */ u8 field_195;
