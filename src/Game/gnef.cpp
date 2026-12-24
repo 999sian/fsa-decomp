@@ -507,7 +507,6 @@ SpawnParticleEffect(self->m04,&self->x,(data->finish + 4)[index],0,0,0,0,1,lbl_8
     case 16: default: break;
     }
 }
-#pragma opt_common_subs reset
 
 struct GnefObj {
     u8 pad00[0xc];
