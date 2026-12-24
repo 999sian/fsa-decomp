@@ -433,7 +433,7 @@ extern "C" void fn_8029D898(void* a, s32 b) {
 }
 
 #pragma opt_propagation off
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 layer, s32 kind) {
     u32 upper;
     s32 offset;
