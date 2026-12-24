@@ -822,50 +822,48 @@ extern "C" void fn_80422824(u8* p) {
 #pragma opt_lifetimes on
 extern "C" void fn_80423248(u8* this_, u32 idx) {
     if (this_[0x257] & (u8)(1 << idx)) {
-        int t;
-        int sel = 0;
-        int v = ((s32*)(lbl_80529DEC + 0xe8))[idx];
-        int j;
-        int digit;
+        s32 t;
+        s32 sel = 0;
+        s32 v = ((s32*)(lbl_80529DEC + 0xe8))[idx];
+        s32 j;
+        s32 digit;
+        void* tex;
         t = v;
         if (v > 9999) {
             t = 9999;
         }
         if (t < 0) {
-            const u64* p = &hudTimerTagsA[idx][0];
             for (j = 0; j < 5; j++) {
-                GetPicture(this_, *p)->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0xff, 0x55, 0x41, 0xff));
-                p++;
+                GetPicture(this_, hudTimerTagsA[idx][j])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0xff, 0x55, 0x41, 0xff));
             }
             if (t < -5000) {
                 t = -5000;
             }
             t *= -1;
-            u32 s = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName);
-            GetPicture(this_, hudTimerTagsA[idx][0])->changeTexture(s, 0);
-            GetPicture(this_, hudTimerTagsB[idx][0])->changeTexture(s, 0);
+            tex = (void*)GetSharedArchiveResource(0x54494d47, (u32)hudMinusName);
+            GetPicture(this_, hudTimerTagsA[idx][sel])->changeTexture((u32)tex, 0);
+            GetPicture(this_, hudTimerTagsB[idx][sel])->changeTexture((u32)tex, 0);
             ((u8*)GetPicture(this_, hudTimerTagsA[idx][4]))[0xb0] = 1;
             ((u8*)GetPicture(this_, hudTimerTagsB[idx][4]))[0xb0] = 1;
             sel = 1;
         } else {
-            const u64* p = &hudTimerTagsA[idx][0];
             for (j = 0; j < 5; j++) {
-                GetPicture(this_, *p)->setBlackWhite(*(JUtility::TColor*)(this_ + 0x214), *(JUtility::TColor*)(this_ + 0x210));
-                p++;
+                GetPicture(this_, hudTimerTagsA[idx][j])->setBlackWhite(*(JUtility::TColor*)(this_ + 0x214), *(JUtility::TColor*)(this_ + 0x210));
             }
             ((u8*)GetPicture(this_, hudTimerTagsA[idx][4]))[0xb0] = 0;
             ((u8*)GetPicture(this_, hudTimerTagsB[idx][4]))[0xb0] = 0;
         }
         digit = t / 1000;
         t %= 1000;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel, GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]));
+        tex = (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]);
+        SetPlayerTimerDigit(this_, tex, idx, sel);
         digit = t / 100;
         t %= 100;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 1, GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]));
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]), idx, sel + 1);
         digit = t / 10;
         t %= 10;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 2, GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]));
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 3, GetSharedArchiveResource(0x54494d47, lbl_804B1434[t]));
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]), idx, sel + 2);
+        SetPlayerTimerDigit(this_, (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[t]), idx, sel + 3);
     }
 }
 #pragma opt_lifetimes reset
