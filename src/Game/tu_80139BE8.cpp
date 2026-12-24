@@ -406,76 +406,79 @@ extern "C" void* fn_8013A27C(unsigned char* this_, s16 how) {
 	return this_;
 }
 #pragma opt_propagation reset
-extern "C" void* GameSystems_Create(u8* p, JKRHeap* heap) {
-    *(void**)p = lbl_8049F080;
+// Builds the in-game systems object: allocates each manager (room manager, PlayerMgr, ...) from
+// the scene heap, and on stages 9-3 and 8-2 also carves out a 0x86470-byte expanded heap for an
+// extra manager at +0x2c (reporting once if it can't be created).
+extern "C" void* GameSystems_Create(u8* systems, JKRHeap* heap) {
+    *(void**)systems = lbl_8049F080;
     sGameSystemsHeap = heap;
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(78480, heap, 0);
         if (obj) obj = fn_802DE64C(obj);
-        *(void**)(p + 12) = obj;
+        *(void**)(systems + 12) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(116, heap, 0);
         if (obj) obj = __ct__9PlayerMgrFv(obj);
-        *(void**)(p + 4) = obj;
+        *(void**)(systems + 4) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(12384, heap, 0);
         if (obj) obj = fn_801F9078(obj, heap);
-        *(void**)(p + 8) = obj;
+        *(void**)(systems + 8) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(40, heap, 0);
         if (obj) obj = fn_802A3E2C(obj);
-        *(void**)(p + 16) = obj;
+        *(void**)(systems + 16) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(704, heap, 0);
         if (obj) obj = fn_8043F504(obj);
-        *(void**)(p + 20) = obj;
+        *(void**)(systems + 20) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(96, heap, 0);
         if (obj) obj = fn_80439C78(obj);
-        *(void**)(p + 24) = obj;
+        *(void**)(systems + 24) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(16, heap, 0);
         if (obj) obj = fn_8037B0B8(obj);
-        *(void**)(p + 28) = obj;
+        *(void**)(systems + 28) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(2032, heap, 0);
         if (obj) obj = fn_801917E0(obj, heap);
-        *(void**)(p + 32) = obj;
+        *(void**)(systems + 32) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(504, heap, 0);
         if (obj) obj = fn_8016F0BC(obj, heap);
-        *(void**)(p + 36) = obj;
+        *(void**)(systems + 36) = obj;
     }
     if ((*(s32*)(lbl_80529DEC + 0x118) == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) ||
         (*(s32*)(lbl_80529DEC + 0x118) == 8 && *(s32*)(lbl_80529DEC + 0x11c) == 2)) {
-        *(void**)(p + 0x30) = create__10JKRExpHeapFUlP7JKRHeapb(0x86470, heap, false);
-        if (*(void**)(p + 0x30) == 0) {
+        *(void**)(systems + 0x30) = create__10JKRExpHeapFUlP7JKRHeapb(0x86470, heap, false);
+        if (*(void**)(systems + 0x30) == 0) {
             if (sExpHeapFailReported_init == 0) {
                 sExpHeapFailReported = 0;
                 sExpHeapFailReported_init = 1;
             }
             if (sExpHeapFailReported == 0) {
                 sExpHeapFailReported = 1;
-                f32 total = (f32)getTotalFreeSize__7JKRHeapFv(heap) / 1024.0f;
-                OSReport(sExpHeapCreateFailedMsg, 585.9375, (f32)getFreeSize__7JKRHeapFv(heap) / 1024.0f, total);
+                f32 totalFreeKB = (f32)getTotalFreeSize__7JKRHeapFv(heap) / 1024.0f;
+                OSReport(sExpHeapCreateFailedMsg, 585.9375 /* 0x86470 / 1024 */, (f32)getFreeSize__7JKRHeapFv(heap) / 1024.0f, totalFreeKB);
             }
         } else {
             OSReport(sExpHeapCreatedMsg);
@@ -483,12 +486,12 @@ extern "C" void* GameSystems_Create(u8* p, JKRHeap* heap) {
         becomeCurrentHeap__7JKRHeapFv(heap);
         void* obj = __nw__FUlP7JKRHeapi(0x18, heap, 0);
         if (obj) obj = fn_8044BDCC(obj);
-        *(void**)(p + 0x2c) = obj;
+        *(void**)(systems + 0x2c) = obj;
     } else {
-        *(void**)(p + 0x30) = 0;
-        *(void**)(p + 0x2c) = 0;
+        *(void**)(systems + 0x30) = 0;
+        *(void**)(systems + 0x2c) = 0;
     }
-    return p;
+    return systems;
 }
 
 extern "C" void fn_8013A884(const unsigned char* src) {
