@@ -72,7 +72,7 @@ extern "C" void JUTGamePad_CRumble_update(u32 *param_1, s16 param_2);
 extern "C" void JUTGamePadLongPress_checkCallback(int param_1, int param_2, u32 param_3);
 extern "C" s64 OSGetTime(void);
 extern "C" u32 lbl_8052EB98[];
-extern "C" u32 lbl_80539DA8;
+extern "C" u32 JUTGamePad_sResetPattern;
 extern "C" u32 lbl_80539DAC;
 void operator delete(void *p);
 
@@ -278,7 +278,7 @@ extern "C" void JUTGamePad_update(void* this_) {
             p->mSubStick = ((JUTGamePad::CStick*)lbl_8052EB58)[p->mPortNum];
             p->mErrorStatus = getPadError((PADStatus*)lbl_8052EA28, p->mPortNum);
         }
-        if (((u8*)p)[0xa8] == 0 || lbl_80539DA8 != (p->mButtons.mButton & lbl_80539DAC)) {
+        if (((u8*)p)[0xa8] == 0 || JUTGamePad_sResetPattern != (p->mButtons.mButton & lbl_80539DAC)) {
             p->mButtonReset.mReset = false;
         } else if (JUTGamePad_sResetOccurred == 0) {
             if (p->mButtonReset.mReset == true) {
