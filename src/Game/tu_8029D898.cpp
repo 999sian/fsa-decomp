@@ -1921,7 +1921,7 @@ extern "C" void fn_802FA160(void*,void*,s32,s32,s32,s32);
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
-extern "C" void fn_802A3A0C(char* p) {
+extern "C" void UpdateBgTileAnimation(char* p) {
     --*(s32*)(p+8);
     if (*(s32*)(p+8)==0) {
         *(s32*)(p+8)=10;
