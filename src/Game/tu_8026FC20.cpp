@@ -148,14 +148,6 @@ inline void resetC74(char* p) {
     ((s16*)(lbl_80529DEC + 0x1f4))[S32(p, 0x4)] = 0;
 }
 
-inline u8 getFieldCE8(char* p) {
-    return U8(p, 0xce8);
-}
-
-inline bool isFieldCE8Set(char* p) {
-    return U8(p, 0xce8) == 1;
-}
-
 inline bool isDying(char* p) {
     bool r;
     if (S32(p, 0x1244) == 0x33 || S32(p, 0x1240) == 0x33 || S32(p, 0x1240) == 0x34) {
