@@ -157,6 +157,7 @@ extern "C" void fn_80339AEC(u8* self) {
     PSMTXIdentity(trans);
     rec.b1c = 1;
     rec.b1d = 1;
+
     if (*(s32*)(self + 0x230) != 0 && *(s32*)(self + 0x230) != 4) {
         if (*(s32*)(self + 0x254) == 1) {
             *(u8*)&rec.w14 = 0x96;
