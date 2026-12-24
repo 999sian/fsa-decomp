@@ -120,7 +120,7 @@ static u8 lbl_80506DC8[0x10];
 static u8 lbl_80506DD8[0x10];
 static u8 gGbaLinkPackets[0x1A0];
 static u8 lbl_80506F88[0x260];
-static u8 lbl_805071E8[0x400];
+static u8 gGbaLinkData[0x400];
 
 struct MsgEntry_80301CD0 {
     char text[0x100];
@@ -1127,7 +1127,7 @@ static inline void tu80301_fadeCounter(s32 owner) {
 
 // A player's packet, link data, message words and message queue.
 #define PACKET_OF(player) (gGbaLinkPackets + (player) * 0x68)
-#define LINK_DATA_OF(player) ((volatile u16*)(lbl_805071E8 + (player) * 0x100))
+#define LINK_DATA_OF(player) ((volatile u16*)(gGbaLinkData + (player) * 0x100))
 #define MSG_WORDS_OF(player) ((u32*)(lbl_804DBC18 + (player) * 0x8000))
 #define MSG_QUEUE_OF(player) ((MsgEntry_80301CD0*)(lbl_804FBC18 + (player) * 0x2380))
 
@@ -1903,7 +1903,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     s32 start;
     s32 max = (lbl_80541618[lbl_8053AD08] - 2) * 2;
     start = lbl_8053AD0C[player];
-    u16* data = (u16*)(lbl_805071E8 + player * 0x100);
+    u16* data = (u16*)(gGbaLinkData + player * 0x100);
     for (i = 0; i < max; ++i) {
         data[start + i] = GbaLink_ReadWord(player);
         if (GbaLink_GetState(player) != 3) {
@@ -1918,11 +1918,11 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
     }
     lbl_8053AD0C[player] += i;
     for (; i < max; ++i) {
-        ((u16*)(lbl_805071E8 + player * 0x100))[start + i] = 0;
+        ((u16*)(gGbaLinkData + player * 0x100))[start + i] = 0;
     }
     s32 limit = lbl_80541618[lbl_8053AD08] - 2;
     u8* rec = gGbaLinkPackets + player * 0x68;
-    u16* words = (u16*)(lbl_805071E8 + player * 0x100);
+    u16* words = (u16*)(gGbaLinkData + player * 0x100);
     for (s32 n = 0; n < limit; n++) {
         volatile u16* src = &words[start + n * 2];
         u32 word = (src[1] << 16) | src[0];
@@ -2293,7 +2293,7 @@ extern "C" s32 fn_8030905C(s32 self) {
         lbl_80506DB8[i * 4 + 3] = 0;
         lbl_80506DC8[i * 4 + 3] = 0;
         for (int k = 0; k < 128; k++) {
-            ((u16*)(lbl_805071E8 + i * 0x100))[k] = 0;
+            ((u16*)(gGbaLinkData + i * 0x100))[k] = 0;
         }
         lbl_8053AD0C[i] = 0;
         lbl_8053AD14[i] = 0;
