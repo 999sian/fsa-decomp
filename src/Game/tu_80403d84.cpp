@@ -116,7 +116,6 @@ struct Tbl8048C1F8 {
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
 };
 extern Tbl8048C1F8 lbl_8048C1F8;
-static inline s32 menuFadeOut(f32 t, f32 max, f32 one) { t *= t; return (s32)(max * (one - t)); }
 static inline u32 menuBootText(u32* table, const int index) { return table[index]; }
 extern "C" void fn_804446F0(void*, s32);
 extern "C" void fn_80402E70(void*);
