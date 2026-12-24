@@ -27,7 +27,7 @@ void fn_801A360C(void) {}
 
 }
 
-// ENBZ: bomb spawner. Params (0x90): bits 0-7 = entry in lbl_804A2C80
+// ENBZ: bomb spawner. Params (0x90): bits 0-7 = entry in gEnbzSpawnTable
 // (0xFF = random), bits 8-11 = respawn flag, bits 12-15 = count (0 -> 3).
 struct EnbzRandom {
     u32 seed;
@@ -72,7 +72,7 @@ struct ENBZ {
 };
 
 extern EnbzGame* lbl_8053AAF8;
-extern u32 lbl_804A2C80[];
+extern u32 gEnbzSpawnTable[];
 
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, EnbzVec* pos, u32 arg2, s32 a, s32 b);
@@ -91,7 +91,7 @@ extern "C" void fn_801A3610(ENBZ* this_) {
                     u32 id = this_->spawnId;
                     u32 arg = this_->spawnArg;
                     if (this_->spawnId == 0) {
-                        u32* e = &lbl_804A2C80[(int)(5.99f * lbl_8053AAF8->rnd.get_ufloat_1())];
+                        u32* e = &gEnbzSpawnTable[(int)(5.99f * lbl_8053AAF8->rnd.get_ufloat_1())];
                         id = e[0];
                         arg = e[1];
                     }
@@ -167,8 +167,8 @@ extern "C" void fn_801A3944(ENBZ* this_) {
     this_->spawnId = 0;
     this_->spawnArg = 0;
     if ((this_->params & 0xff) != 0xff) {
-        this_->spawnId = lbl_804A2C80[idx];
-        this_->spawnArg = lbl_804A2C80[idx + 1];
+        this_->spawnId = gEnbzSpawnTable[idx];
+        this_->spawnArg = gEnbzSpawnTable[idx + 1];
     }
     if (((this_->params >> 8) & 0xf) == 0) {
         this_->respawn = 0;
