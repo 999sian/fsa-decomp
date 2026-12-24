@@ -1030,43 +1030,46 @@ extern "C" void fn_803DEC44(u8* self)
     }
 }
 
+// Opening state (0) of the menu: slides the panels in and fades the pane groups up from
+// alpha 0 to their stored alphas on a quadratic curve; once every slide has finished it
+// switches to state 1.
 extern "C" void FsaMenu_UpdateOpening(u8* self) {
-    u64* tbl = lbl_804774C8;
-    s32 k;
-    u8* q = self;
-    u8 a = 0;
-    u8 b = 0;
-    u8 c = 0;
+    u64* paneTags = lbl_804774C8;
+    s32 delay;
+    u8* panel = self;
+    u8 panelsDone = 0;
+    u8 headerDone = 0;
+    u8 footerDone = 0;
     s32 i;
-    s32 n;
-    f32 f30;
+    s32 t;
+    f32 fade;
 
-    *(s16*)(self + 0x9c) += 1;
-    for (i = 0, k = 0; i < 2; i++, k += 3, q += 4) {
-        if (*(s16*)(self + 0x9c) > k) {
-            a = fn_80402B10(*(void**)(q + 0x34), 0x14, lbl_80543614, 0, lbl_80543604);
-            fn_80402B10(*(void**)(q + 0x44), 0x14, lbl_80543614, 0, lbl_80543604);
-            n = *(s16*)(self + 0x9c) - k;
-            if (n > 20) {
-                n = 20;
+    *(s16*)(self + 0x9c) += 1;  // frame counter
+    for (i = 0, delay = 0; i < 2; i++, delay += 3, panel += 4) {
+        if (*(s16*)(self + 0x9c) > delay) {
+            panelsDone = fn_80402B10(*(void**)(panel + 0x34), 0x14, lbl_80543614, 0, lbl_80543604);
+            fn_80402B10(*(void**)(panel + 0x44), 0x14, lbl_80543614, 0, lbl_80543604);
+            t = *(s16*)(self + 0x9c) - delay;
+            if (t > 20) {
+                t = 20;
             }
-            f30 = (f32)(n * n) / lbl_80543618;
+            fade = (f32)(t * t) / lbl_80543618;
             switch (i) {
             case 0: {
                 s32 j0;
-                u64* kp0 = tbl + 56;
-                for (j0 = 0; j0 < 17; j0++, kp0++) {
-                    J2DPane* pane = ((J2DScreen*)*(void**)(self + 0x4))->search(*kp0);
-                    pane->setAlpha((u8)(f30 * (f32)self[0xdb + j0]));
+                u64* tag0 = paneTags + 56;
+                for (j0 = 0; j0 < 17; j0++, tag0++) {
+                    J2DPane* pane = ((J2DScreen*)*(void**)(self + 0x4))->search(*tag0);
+                    pane->setAlpha((u8)(fade * (f32)self[0xdb + j0]));
                 }
                 break;
             }
             case 1: {
-                u64* kp1 = tbl + 73;
+                u64* tag1 = paneTags + 73;
                 s32 j1;
-                for (j1 = 0; j1 < 20; j1++, kp1++) {
-                    J2DPane* pane = ((J2DScreen*)*(void**)(self + 0x4))->search(*kp1);
-                    pane->setAlpha((u8)(f30 * (f32)self[0xec + j1]));
+                for (j1 = 0; j1 < 20; j1++, tag1++) {
+                    J2DPane* pane = ((J2DScreen*)*(void**)(self + 0x4))->search(*tag1);
+                    pane->setAlpha((u8)(fade * (f32)self[0xec + j1]));
                 }
                 break;
             }
@@ -1074,31 +1077,31 @@ extern "C" void FsaMenu_UpdateOpening(u8* self) {
         }
     }
     if (*(s16*)(self + 0x9c) > 15) {
-        u64* kp2;
+        u64* tag2;
         s32 j2;
-        b = fn_80402940(*(void**)(self + 0x30), 0xf, lbl_8054361C, 0, lbl_80543604);
-        n = *(s16*)(self + 0x9c) - 15;
-        if (n > 15) {
-            n = 15;
+        headerDone = fn_80402940(*(void**)(self + 0x30), 0xf, lbl_8054361C, 0, lbl_80543604);
+        t = *(s16*)(self + 0x9c) - 15;
+        if (t > 15) {
+            t = 15;
         }
-        f30 = (f32)(n * n) / lbl_80543624;
-        kp2 = tbl + 50;
-        for (j2 = 0; j2 < 6; j2++, kp2++) {
-            J2DPane* pane = ((J2DScreen*)*(void**)(self + 0x4))->search(*kp2);
-            pane->setAlpha((u8)(f30 * (f32)self[0xd5 + j2]));
+        fade = (f32)(t * t) / lbl_80543624;
+        tag2 = paneTags + 50;
+        for (j2 = 0; j2 < 6; j2++, tag2++) {
+            J2DPane* pane = ((J2DScreen*)*(void**)(self + 0x4))->search(*tag2);
+            pane->setAlpha((u8)(fade * (f32)self[0xd5 + j2]));
         }
     }
     if (*(s16*)(self + 0x9c) > 20) {
-        c = fn_80402940(*(void**)(self + 0x5c), 0x19, lbl_8054362C, 0, lbl_80543604);
-        n = *(s16*)(self + 0x9c) - 20;
-        if (n > 25) {
-            n = 25;
+        footerDone = fn_80402940(*(void**)(self + 0x5c), 0x19, lbl_8054362C, 0, lbl_80543604);
+        t = *(s16*)(self + 0x9c) - 20;
+        if (t > 25) {
+            t = 25;
         }
-        fn_80440E0C(lbl_8053AED8, (f32)(n * n) / lbl_80543630);
+        fn_80440E0C(lbl_8053AED8, (f32)(t * t) / lbl_80543630);
     }
-    if (a && b && c) {
+    if (panelsDone && headerDone && footerDone) {
         *(s32*)(self + 0x8c) = 0;
-        *(s32*)(self + 0x84) = 1;
+        *(s32*)(self + 0x84) = 1;  // next state
         *(s32*)(self + 0x90) = 1;
     }
 }
