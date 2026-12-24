@@ -222,12 +222,15 @@ extern "C" s32 fn_801D22A0(AnmSeqCtrl* this_, s32 seqIndex, s32 mode) {
     return result;
 }
 
+// Switches to sequence `seqIndex` with play mode `mode` (J3DFrameCtrl attribute): sets the frame
+// controller's length to the sequence's total duration, and either restarts it or, with
+// `keepFrame`, keeps the current frame (clamped to the new length).
 extern "C" void AnmSeqCtrl_SetSeq(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, bool keepFrame) {
     this_->mCurSeq = seqIndex;
-    SeqEntry* e = this_->mSeqs[this_->mCurSeq];
+    SeqEntry* entry = this_->mSeqs[this_->mCurSeq];
     this_->mCurFrame = 0;
-    for (; e->mFrame >= 0; e++) {
-        this_->mCurFrame += e->_2;
+    for (; entry->mFrame >= 0; entry++) {
+        this_->mCurFrame += entry->_2;
     }
     if (mode != 2) {
         this_->mCurFrame--;
@@ -242,6 +245,7 @@ extern "C" void AnmSeqCtrl_SetSeq(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, boo
         } else if (frame < 0.0f) {
             frame = 0.0f;
         }
+        // Don't land exactly on the end, which would finish a non-looping sequence at once.
         if (frame == (f32)this_->mCurFrame) {
             if (this_->mCtrl.mAttr == 2) {
                 frame = 0.0f;
