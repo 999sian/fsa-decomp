@@ -69,17 +69,27 @@ extern "C" s32 fn_802C8530(u8* p) {
             }
         } while (idx == *(s32*)(p + 0x198));
         u8* e = ActorPool_GetByHandle(GetActorPool(), idx);
-        if (e != NULL) {
-            JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(e + 0xc);
-            if (*(s32*)(p + 4) == *(s32*)(e + 4) &&
-                (u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0xc), v.x, lbl_80540D58) &&
-                (u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0x10), v.y, lbl_80540D58) &&
-                ((u8 (*)(u8*, f32, f32, f32))((*(void***)p)[0x5c / 4]))(p, *(f32*)(p + 0x14), v.z, lbl_80540D58) &&
-                fn_802C1970(e, *(s32*)(p + 4), p + 0xc)) {
-                fn_802C2B64(e);
-                return 1;
-            }
+        if (e == NULL) {
+            continue;
         }
+        JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(e + 0xc);
+        if (*(s32*)(p + 4) != *(s32*)(e + 4)) {
+            continue;
+        }
+        if (!(u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0xc), v.x, lbl_80540D58)) {
+            continue;
+        }
+        if (!(u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0x10), v.y, lbl_80540D58)) {
+            continue;
+        }
+        if (!((u8 (*)(u8*, f32, f32, f32))((*(void***)p)[0x5c / 4]))(p, *(f32*)(p + 0x14), v.z, lbl_80540D58)) {
+            continue;
+        }
+        if (!fn_802C1970(e, *(s32*)(p + 4), p + 0xc)) {
+            continue;
+        }
+        fn_802C2B64(e);
+        return 1;
     }
 }
 
@@ -298,7 +308,7 @@ static inline void key0InitialCheck(char* this_, u32 n, s32& go) {
     }
 }
 
-extern "C" void fn_802C8F28(char* this_) {
+extern "C" void TileSwitch_Init(char* this_) {
     u8 buf1[8];
     u8 buf2[8];
     f32 pos[2];
