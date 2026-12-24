@@ -30,6 +30,18 @@ extern void* lbl_8053AB10;
 struct TBoxCopy {
     f32 ix, iy, fx, fy;
 };
+
+static inline void tu802A_fall(u8* this_, f32 g) {
+    JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(this_ + 0x3c);
+    *(JGeometry::TVec3f*)(this_ + 0xc) += *vel;
+    vel->z -= g;
+    if (*(f32*)(this_ + 0x14) <= lbl_805407A4) {
+        *(f32*)(this_ + 0x14) = lbl_805407A4;
+        vel->z = lbl_805407A4;
+        vel->y = lbl_805407A4;
+        vel->x = lbl_805407A4;
+    }
+}
 extern "C" void* fn_802A40B8(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A7E58;
