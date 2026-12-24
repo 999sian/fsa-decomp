@@ -32,6 +32,55 @@ static inline void turnPlayerFall(char* p) {
     else if (F32(p, 0x34c) > 10.0f) F32(p, 0x34c) = 10.0f;
 }
 
+static inline void clampFall(char* p) {
+    if (F32(p, 0x34c) < 7.0f) F32(p, 0x34c) = 7.0f;
+    else if (F32(p, 0x34c) > 10.0f) F32(p, 0x34c) = 10.0f;
+}
+static inline void turnFallB(char* p) {
+    VEC(p, 0x344).set(F32(p, 0x344), -F32(p, 0x34c), -F32(p, 0x348));
+    clampFall(p);
+}
+static inline void turnFallC(char* p) {
+    f32 oldZ = F32(p, 0x34c);
+    f32 oldY = F32(p, 0x348);
+    f32 y = oldZ;
+    f32 z = oldY;
+    y = -y;
+    z = -z;
+    F32(p, 0x348) = y;
+    F32(p, 0x34c) = z;
+    clampFall(p);
+}
+static inline void turnFallD(char* p) {
+    f32 z = -F32(p, 0x348);
+    f32 y = -F32(p, 0x34c);
+    F32(p, 0x348) = y;
+    F32(p, 0x34c) = z;
+    clampFall(p);
+}
+static inline void turnFallE(char* p) {
+    f32 limit = 7.0f;
+    f32 z = -F32(p, 0x348);
+    F32(p, 0x348) = -F32(p, 0x34c);
+    F32(p, 0x34c) = z;
+    if (F32(p, 0x34c) < limit) F32(p, 0x34c) = limit;
+    else if (F32(p, 0x34c) > 10.0f) F32(p, 0x34c) = 10.0f;
+}
+static inline void setFall(char* p, f32 y, f32 z) {
+    F32(p, 0x348) = y;
+    F32(p, 0x34c) = z;
+}
+static inline void turnFallF(char* p) {
+    setFall(p, -F32(p, 0x34c), -F32(p, 0x348));
+    clampFall(p);
+}
+static inline void turnFallG(char* p) {
+    JGeometry::TVec3<f32> v;
+    v.set(0.0f, F32(p, 0x348), F32(p, 0x34c));
+    setFall(p, -v.z, -v.y);
+    clampFall(p);
+}
+
 #pragma auto_inline off
 
 struct PlayerWalk {
