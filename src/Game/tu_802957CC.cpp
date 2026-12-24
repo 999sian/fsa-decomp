@@ -89,7 +89,7 @@ extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 room, s32 a, f32 f);
 extern "C" const Vec lbl_8046C268[];
 extern "C" f32 lbl_8046C298[];
 extern "C" u8 fn_802957CC(void* p, u8 mode);
-extern "C" s32 fn_80239108(void* h);
+extern "C" s32 CountPlayersStandingOn(void* h);
 extern "C" s32 fn_80238BC4(void* h);
 extern "C" s32 fn_80239470(void* box, s32 room, void* h);
 extern "C" s32 fn_80238A68(void* h);
@@ -100,7 +100,7 @@ extern "C" void fn_802A381C(void* g, void* v, s32 a, s32 b);
 
 // Push direction from a player standing against the block, or -1.
 static inline s32 PushDirFromPlayer(char* self) {
-    if (fn_80239108(*(void**)(self + 0x198)) >= 4) {
+    if (CountPlayersStandingOn(*(void**)(self + 0x198)) >= 4) {
         s32 room = *(s32*)(self + 4);
         if (fn_8023DE58(0) == room) {
             s32 d = fn_80238BC4(*(void**)(self + 0x198));
@@ -1929,7 +1929,7 @@ extern "C" void fn_80299720(char* self) {
 }
 #pragma opt_common_subs reset
 extern "C" u8 fn_802957CC(void* p, u8 mode);
-extern "C" s32 fn_80239108(void* h);
+extern "C" s32 CountPlayersStandingOn(void* h);
 extern "C" s32 fn_80238BC4(void* h);
 extern "C" s32 fn_80239470(void* box, s32 room, void* h);
 extern "C" s32 fn_80238A68(void* h);
@@ -1970,7 +1970,7 @@ static inline s32 HouseBoxMode(char* self, JGeometry::TBox2f& box) {
 
 // Push direction from the linked player's input (sets 0x2cc to 1).
 static inline s32 PushDirFromLink(char* self) {
-    if (fn_80239108(*(void**)(self + 0x198)) >= 4) {
+    if (CountPlayersStandingOn(*(void**)(self + 0x198)) >= 4) {
         s32 room = *(s32*)(self + 4);
         if (room == fn_8023DE58(0)) {
             s32 dir = fn_80238BC4(*(void**)(self + 0x198));
@@ -2024,7 +2024,7 @@ static inline bool HouseContains(const JGeometry::TBox2f& area, JGeometry::TVec3
 
 
 static inline s32 HouseContactMode(char* self, s32& room) {
-    if (fn_80239108(*(void**)(self + 0x198)) >= 4) {
+    if (CountPlayersStandingOn(*(void**)(self + 0x198)) >= 4) {
         room = *(s32*)(self + 4);
         s32 current = fn_8023DE58(0);
         if (current != room) goto invalid;
@@ -2335,7 +2335,7 @@ extern "C" void fn_8029A494(char* self) {
 }
 #pragma opt_lifetimes reset
 static inline int HouseFallMode(char* self) {
-    if (fn_80239108(*(void**)(self + 0x198)) >= 4) {
+    if (CountPlayersStandingOn(*(void**)(self + 0x198)) >= 4) {
         int room = *(s32*)(self + 4);
         if (room == fn_8023DE58(0)) {
             s32 r = fn_80238BC4(*(void**)(self + 0x198));

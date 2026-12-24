@@ -242,7 +242,7 @@ extern "C" f32 fn_8033D4AC(f32 cur, f32 target, f32 step);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 on, s32 c);
 extern "C" void fn_802D7584(void* mgr, void* rec, s32 id);
-extern "C" s32 fn_80239108(s32 handle);
+extern "C" s32 CountPlayersStandingOn(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
 extern "C" void fn_80238E08(s32 handle);
 extern "C" void fn_80238D50(s32 handle);
@@ -432,7 +432,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
     }
 
     if (((JGeometry::TVec3f*)(this_ + 0x3c))->isZero()) {
-        s32 count = fn_80239108(*(s32*)(this_ + 0x198));
+        s32 count = CountPlayersStandingOn(*(s32*)(this_ + 0x198));
         u32 flags = *(u32*)(this_ + 0x90);
         if (count >= ((s32)flags & 3) + 1) {
             if ((flags >> 8) & 1 || PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24)) < (f32)((s32)((flags & 3) + 1) * 16) - 0.1f) {

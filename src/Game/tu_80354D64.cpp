@@ -13,7 +13,7 @@ extern const f32 lbl_80542794;
 extern "C" s32 fn_80239470(void*,s32,s32);
 extern "C" s32 fn_80238A68(s32);
 extern "C" s32 fn_8023885C(s32);
-extern "C" s32 fn_80239108(s32);
+extern "C" s32 CountPlayersStandingOn(s32);
 extern "C" s32 fn_80238BC4(s32);
 extern "C" void fn_80238E08(s32);
 extern "C" const f32 lbl_804722B0[4][2];
@@ -123,7 +123,7 @@ static inline s32 mrtaPullSide(void* this_, void* box) {
 static inline s32 mrtaPushSide(void* this_) {
     Mrta* p = (Mrta*)this_;
     s32 side;
-    if (fn_80239108(p->field_198) >= 4 && (side = fn_80238BC4(p->field_198)) >= 0 && side < 4) {
+    if (CountPlayersStandingOn(p->field_198) >= 4 && (side = fn_80238BC4(p->field_198)) >= 0 && side < 4) {
         return side;
     }
     return -1;

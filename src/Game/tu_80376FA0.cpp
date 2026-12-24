@@ -27,7 +27,7 @@ extern "C" void fn_8022E088(s32 i, s32 j, Vec* out);
 extern "C" void fn_8022DF48(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" s32 fn_80238BC4(u32 h);
-extern "C" s32 fn_80239108(u32 h);
+extern "C" s32 CountPlayersStandingOn(u32 h);
 extern "C" void fn_80238E08(u32 h);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_80376FA0(Actor* this_, s16 flag) {
@@ -205,7 +205,7 @@ extern "C" void fn_803771AC(u8* this_) {
             break;
         }
         if (JMathInlineVEC::PSVECSquareMag(((Vec*)(this_ + 0x3c))) <= 32.0f * FLT_EPSILON) {
-            if (fn_80239108(*(u32*)(this_ + 0x198)) < 4) {
+            if (CountPlayersStandingOn(*(u32*)(this_ + 0x198)) < 4) {
                 break;
             }
             if (!(PSVECDistance(((Vec*)(this_ + 0xc)), (Vec*)(this_ + 0x24)) < 63.9f)) {

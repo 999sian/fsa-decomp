@@ -37,7 +37,7 @@ extern "C" u16 fn_80226850(const Vec* pos, s32 room);
 extern "C" void fn_802A3948(void* mgr, Vec* pos, s32 flag, s32 room, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" s32 fn_80239108(s32 handle);
+extern "C" s32 CountPlayersStandingOn(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
 extern "C" u8 fn_802260DC(f32* pos, s32 room, s32 flag);
 extern "C" void fn_80238E08(s32 handle);
@@ -106,7 +106,7 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
         block->field_11C = 0;
         return;
     }
-    if (fn_80239108(block->field_198) == 1) {
+    if (CountPlayersStandingOn(block->field_198) == 1) {
         s32 pushDirection = fn_80238BC4(block->field_198);
         if (pushDirection >= 0 && pushDirection < 4) {
             f32 probePosition[2];

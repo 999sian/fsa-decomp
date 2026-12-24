@@ -55,7 +55,7 @@ extern "C" void fn_802D7584(void* p, s32 room, s32 v);
 extern "C" void fn_80239914(void* box, s32 room, s32 handle);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* p, s32 handle);
-extern "C" s32 fn_80239108(s32 handle);
+extern "C" s32 CountPlayersStandingOn(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
 extern "C" void fn_80238E08(s32 handle);
 extern "C" void fn_801F0E34(u8* this_, s32 a, s32 b);
@@ -130,7 +130,7 @@ extern "C" void fn_803792C8(u8* this_) {
     case 2: break;
     case 0: {
         s32 cur = 0;
-        if (fn_80239108(*(s32*)(this_ + 0x198)) >= 1 && *(u8*)(this_ + 0x240) == (cur = fn_80238BC4(*(s32*)(this_ + 0x198))) && cur >= 0 && cur < 4) {
+        if (CountPlayersStandingOn(*(s32*)(this_ + 0x198)) >= 1 && *(u8*)(this_ + 0x240) == (cur = fn_80238BC4(*(s32*)(this_ + 0x198))) && cur >= 0 && cur < 4) {
             *(u8*)(this_ + 0x242) += 1;
             if (*(u8*)(this_ + 0x242) >= 0x14) {
                 if (!((*(u32*)(this_ + 0x90) >> 4) & 1)) {

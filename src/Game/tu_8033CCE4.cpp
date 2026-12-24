@@ -29,7 +29,7 @@ bool fn_8023B0F4(int, f32*, int, f32, int);
 int fn_8022CAF8(int);
 bool fn_8022F478(int);
 int fn_80238CB4(int);
-s32 fn_80239108(s32);
+s32 CountPlayersStandingOn(s32);
 s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
 void* fn_802D6A9C(void);
@@ -285,7 +285,7 @@ extern f32 lbl_805421D4;
 extern f32 lbl_805421D8;
 extern JGeometry::TVec3f lbl_804A79E0[];
 extern JGeometry::TVec3f lbl_804AC2A8[];
-s32 fn_80239108(s32);
+s32 CountPlayersStandingOn(s32);
 s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
 void* fn_802D6A9C(void);
@@ -307,7 +307,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
     JGeometry::TVec3f promptPosition;
     JGeometry::TBox2<f32> promptBounds;
     f32 speed;
-    if (fn_80239108(object->mHandle) >= object->m260) {
+    if (CountPlayersStandingOn(object->mHandle) >= object->m260) {
         if (PSVECDistance(&object->mPos, &object->mAnchor) < (f32)(object->m260 << 4) - lbl_805421C8) {
             s32 pushDirection = fn_80238BC4(object->mHandle);
             originalPosition = object->mPos;

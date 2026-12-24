@@ -859,9 +859,9 @@ int fn_80238A68(int id) {
     return n;
 }
 
-int fn_80239108(int);
+int CountPlayersStandingOn(int);
 int fn_80238BC4(int a1) {
-    if (fn_80239108(a1) <= 0) return -1;
+    if (CountPlayersStandingOn(a1) <= 0) return -1;
     for (int i = 0; i < 4; i++) {
         if (isPlayerEnabled(i) && fn_80250030(lbl_8053AC90->players[i], a1)) {
             return *(int*)((char*)lbl_8053AC90->players[i] + 0x3dc);
@@ -935,7 +935,7 @@ static inline int p13C8(int i) {
     if (!isPlayerEnabled(i)) return 0;
     return fn_802413C8(lbl_8053AC90->players[i]);
 }
-int fn_80239108(int a1) {
+int CountPlayersStandingOn(int a1) {
     int last = -1;
     int n = 0;
     for (int i = 0; i < 4; i++) {

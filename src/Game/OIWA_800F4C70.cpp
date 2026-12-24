@@ -489,7 +489,7 @@ extern "C" void fn_800F4C70(char* rock) {
 struct OiwaV3 { f32 x, y, z; };
 struct OiwaRect { f32 x0, y0, x1, y1; };
 extern "C" void fn_80239914(OiwaRect* box, u32 room, u32 id);
-extern "C" s32 fn_80239108(u32 id);
+extern "C" s32 CountPlayersStandingOn(u32 id);
 extern "C" s32 fn_80238BC4(u32 id);
 extern "C" void fn_80238E08(u32 id);
 extern "C" s32 fn_80238CB4(s32 player);
@@ -569,7 +569,7 @@ extern "C" void fn_800F555C(char* this_) {
     }
     if (*(s32*)(this_ + 0x240) == 0) {
         fn_80239914(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
-        if (fn_80239108(*(u32*)(this_ + 0x198)) >= 2) {
+        if (CountPlayersStandingOn(*(u32*)(this_ + 0x198)) >= 2) {
             dir = fn_80238BC4(*(u32*)(this_ + 0x198));
             if (dir >= 0 && dir < 4) {
                 *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
