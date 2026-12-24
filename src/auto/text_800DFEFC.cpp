@@ -83,38 +83,41 @@ u16 J3DMaterialFactory_v21::countUniqueMaterials()
 	return i;
 }
 
-inline u32 J3DMaterialFactory_v21::countStages(int idx) const
+// Number of TEV stages a material needs: its own count, or one per texture.
+static inline u32 countMaterialStages(const J3DMaterialFactory_v21* factory, int idx)
 {
-	J3DMaterialInitData_v21* initData = &mInitData[mMatRemapTable[idx]];
+	J3DMaterialInitData_v21* initData = &factory->mInitData[factory->mMatRemapTable[idx]];
 	u32 numTextures = 0;
 	u32 numTevStages = 0;
 	if (initData->mNumTevStagesIndex != 0xff) {
-		numTevStages = mTevStageNums[initData->mNumTevStagesIndex];
+		numTevStages = factory->mTevStageNums[initData->mNumTevStagesIndex];
 	}
-	for (int i = 0; i < 8; i++) {
-		if (initData->mTextureIndex[i] != 0xffff) {
-			numTextures++;
-		}
-	}
+	if (initData->mTextureIndex[0] != 0xffff) { numTextures++; }
+	if (initData->mTextureIndex[1] != 0xffff) { numTextures++; }
+	if (initData->mTextureIndex[2] != 0xffff) { numTextures++; }
+	if (initData->mTextureIndex[3] != 0xffff) { numTextures++; }
+	if (initData->mTextureIndex[4] != 0xffff) { numTextures++; }
+	if (initData->mTextureIndex[5] != 0xffff) { numTextures++; }
+	if (initData->mTextureIndex[6] != 0xffff) { numTextures++; }
+	if (initData->mTextureIndex[7] != 0xffff) { numTextures++; }
 	if (numTevStages != numTextures && numTextures != 0) {
 		return numTevStages > numTextures ? numTevStages : numTextures;
 	}
 	return numTevStages;
 }
 
-// The texture generator block's flags only count for up to four generators.
-static inline u32 calcTexGenFlag(u32 texGenNum, u32 flags)
+J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* material, int idx, u32 flags) const
 {
-	u32 texGenFlag = flags & 0x0c000000;
-	return texGenNum > 4 ? 0 : texGenFlag;
-}
-
-J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* pMaterial, int idx, u32 flags) const
-{
-	J3DMaterial* material = pMaterial;
-	u32 numTextures = 0;
+	u32 tevStageNum;
+	u32 texGenFlag;
+	u32 texGenNum;
+	u32 peFlag;
+	u32 texNoNum;
+	u32 colorFlag;
+	u32 indFlag;
 	J3DMaterialInitData_v21* initData = &mInitData[mMatRemapTable[idx]];
-	u32 numTevStages = numTextures;
+	u32 numTextures = 0;
+	u32 numTevStages = 0;
 	if (initData->mNumTevStagesIndex != 0xff) {
 		numTevStages = mTevStageNums[initData->mNumTevStagesIndex];
 	}
@@ -133,22 +136,20 @@ J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* pMaterial, int idx, u32
 	} else {
 		numTextures = numTevStages;
 	}
-	u32 tevStageNum = (flags >> 16) & 0x1f;
+	tevStageNum = (flags >> 16) & 0x1f;
 	if (numTextures > tevStageNum) {
 		tevStageNum = numTextures;
 	}
-	u32 texNoNum = tevStageNum > 8 ? 8 : tevStageNum;
-	u32 texGenNum;
+	texNoNum = tevStageNum > 8 ? 8 : tevStageNum;
 	if (initData->mNumTexGensIndex != 0xff) {
 		texGenNum = mTexGenNums[initData->mNumTexGensIndex];
 	} else {
 		texGenNum = 0;
 	}
-	u32 peFlag = flags & 0x30000000;
-	u32 texGenFlag;
-	u32 colorFlag = flags & 0xc0000000;
+	colorFlag = flags & 0xc0000000;
 	texGenFlag = texGenNum > 4 ? 0 : flags & 0x0c000000;
-	u32 indFlag = (flags >> 24) & 1;
+	peFlag = flags & 0x30000000;
+	indFlag = (flags & 0x01000000) >> 24;
 	if (material == NULL) {
 		material = (J3DMaterial*)operator new(sizeof(J3DMaterial));
 		new (material) J3DMaterial;
