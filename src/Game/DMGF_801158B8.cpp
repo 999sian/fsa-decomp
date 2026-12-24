@@ -248,9 +248,9 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
 }
 
 extern u8 lbl_80529DEC[];
-
-
 extern u8 gSaveSlots[];
+
+
 // The part of a save slot this file uses; 0x10 in the save data is the slot being played.
 struct SaveSlot {
     /* 0x00 */ u8 pad_00[0x85];
