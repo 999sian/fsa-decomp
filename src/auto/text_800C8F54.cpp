@@ -244,6 +244,7 @@ public:
     virtual void v23();
     virtual void v24();
     virtual void v25(u16);
+    virtual ~J3DTexGenBlock() {}
 };
 class J3DTevBlock {
 public:
