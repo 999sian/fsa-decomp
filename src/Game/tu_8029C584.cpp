@@ -474,7 +474,6 @@ extern "C" void fn_8029CFF8(void* this_) {
             *(int*)((char*)this_ + 0x23c) = 3;
         }
     } else {
-        char* base;
         *(unsigned char*)((char*)this_ + 0x24c) = 0;
         if (isSideViewRoom(*(int*)((char*)this_ + 4)) != 0) {
             *(int*)((char*)this_ + 0x230) = 0x44;
