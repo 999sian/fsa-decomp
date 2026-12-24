@@ -136,6 +136,33 @@ extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
 #define AF32(o) (*(f32*)(p + (o)))
 #define AS32(o) (*(s32*)(p + (o)))
 
+// ARIJ field offsets (actor at p).
+#define ARIJ_SCALE_X    0x54  // f32
+#define ARIJ_SCALE_Y    0x58  // f32
+#define ARIJ_BOX_X0     0x60  // f32 hit box: left/top/right/bottom
+#define ARIJ_BOX_Y0     0x64
+#define ARIJ_BOX_X1     0x68
+#define ARIJ_BOX_Y1     0x6c
+#define ARIJ_HIT_MASK   0xb0  // s32 hit/collision type bits
+#define ARIJ_FLAGS      0x230 // s32: 0x2000 = GBA-side, 0x4000 = retreat
+#define ARIJ_STATE      0x248 // s32 ArijState
+#define ARIJ_TIMER      0x24c // s32 frames in current state
+#define ARIJ_WAIT       0x250 // s32 frames to wait before next state
+#define ARIJ_ANIM       0x270 // animation sub-object
+
+#define ARIJ_FLAG_GBA     0x2000
+#define ARIJ_FLAG_RETREAT 0x4000
+
+enum ArijState {
+    ARIJ_STATE_HIDDEN = 0,
+    ARIJ_STATE_IDLE = 1,
+    ARIJ_STATE_WAIT = 2,
+    ARIJ_STATE_EMERGE = 3,
+    ARIJ_STATE_OUT = 4,
+    ARIJ_STATE_ATTACK = 5,
+    ARIJ_STATE_SINK = 6
+};
+
 extern "C" void fn_80212F5C(char* p) {
     AF32(0x10) = AF32(0x10) - lbl_8053FB48;
     AF32(0x24) = AF32(0xc);
