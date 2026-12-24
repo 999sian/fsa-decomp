@@ -407,6 +407,32 @@ extern "C" int fn_8022CAF8(int a);
 extern "C" void fn_801F0D20(void* this_, int a);
 extern "C" unsigned char* fn_802D6A9C(void);
 extern "C" int* GetActorPool(void);
+
+// Byte 0x131df + room: the room is seen from the side.
+static inline unsigned char isSideViewRoom(int room) {
+    return *(unsigned char*)(room + ((int)fn_802D6A9C() + 0x10000) + 0x31df);
+}
+
+static inline int getActorCount() {
+    return *(int*)((char*)GetActorPool() + 0x1008);
+}
+
+static inline void* getActorAt(int i) {
+    return ((void**)GetActorPool())[i + 2];
+}
+
+// Remember the last active 'FGAL' actor.
+static inline void findFgal(void* this_) {
+    int i;
+    int count = getActorCount();
+    for (i = 0; i < count; i++) {
+        void* a = getActorAt(i);
+        if (a != 0 && *(int*)((char*)a + 0x1a0) == 0x4647414c && *(unsigned char*)((char*)a + 0x11c) == 1) {
+            *(void**)((char*)this_ + 0x254) = a;
+        }
+    }
+}
+
 extern "C" void fn_8029CFF8(void* this_) {
     float* p;
     int count;
