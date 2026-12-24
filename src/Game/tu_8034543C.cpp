@@ -119,14 +119,12 @@ extern "C" void fn_80345744(u8* self) {
     u8 hit = fn_801F2618((Actor*)self, &push, 0);
     switch (*(s32*)(self + 0x230)) {
     case 0: {
-        f32 base = lbl_805423C8;
         *(f32*)(self + 0x260) = lbl_805423BC;
-        f32 spread = lbl_805423C4;
-        *(u16*)(self + 0x250) += (s32)(lbl_805423C0 - spread * tuRandUnit());
-        f32 speed = base * tuRandUnit() + base;
+        *(u16*)(self + 0x250) += (s32)(8192.0f - 16384.0f * tuRandLit());
+        f32 speed = 0.4f * tuRandLit() + 0.4f;
         *(f32*)(self + 0x3c) = speed * JMASinShort(*(u16*)(self + 0x250));
         *(f32*)(self + 0x40) = speed * JMACosShort(*(u16*)(self + 0x250));
-        *(s32*)(self + 0x238) = (s32)(lbl_805423CC * tuRandUnit()) + 0x41;
+        *(s32*)(self + 0x238) = (s32)(lbl_805423CC * tuRandLit()) + 0x41;
         *(s32*)(self + 0x230) = 1;
     }
     case 1:
