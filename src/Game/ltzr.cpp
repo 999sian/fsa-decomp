@@ -252,6 +252,40 @@ static inline void ltzrTouch(char* p, s32 i) {
     }
 }
 
+static inline f32 ltzrMul(f32 a, f32 b) { return a * b; }
+#define LTZR_SN JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first
+#define LTZR_CS JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second
+#define LTZR_BOUNDS minx = *(f32*)(p + 0x60); miny = *(f32*)(p + 0x64); maxx = *(f32*)(p + 0x68); maxy = *(f32*)(p + 0x6c);
+#define LTZR_TRY(NAME, DECL, PROJ, TX, TY) \
+static inline void NAME(char* p, s32 i) { \
+    s32 room; \
+    room = *(s32*)(p + 4); \
+    s32 current = fn_8023DE58(i); \
+    if (current != room) { return; } \
+    for (s32 j = 0; j < 8; j++) { \
+        DECL \
+        JGeometry::TVec3<f32> pt; \
+        fn_8022E088(i, j, (f32*)&pt); \
+        pt.sub(*(JGeometry::TVec3<f32>*)(p + 0xc)); \
+        pt.z = lbl_80542268; \
+        f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x); \
+        s32 a = (s32)(ang * lbl_8054228C); \
+        f32 len = ltzrSqrt(pt.x * pt.x + pt.y * pt.y); \
+        pt.z = lbl_80542268; \
+        PROJ \
+        u8 inside = 0; \
+        if (TX >= minx && TY >= miny && TX < maxx && TY < maxy) { inside = 1; } \
+        if (inside) { fn_8022DF48(i); return; } \
+    } \
+}
+LTZR_TRY(ltzrT0, f32 x; f32 y; f32 maxy; f32 maxx; f32 miny; f32 minx;, f32 sn = LTZR_SN; f32 cs = LTZR_CS; x = len * cs; y = len * sn; pt.x = x; pt.y = y; LTZR_BOUNDS, x, y)
+LTZR_TRY(ltzrT1, f32 maxy; f32 maxx; f32 miny; f32 minx; f32 x; f32 y;, f32 sn = LTZR_SN; f32 cs = LTZR_CS; x = len * cs; y = len * sn; pt.x = x; pt.y = y; LTZR_BOUNDS, x, y)
+LTZR_TRY(ltzrT2, f32 y; f32 x; f32 maxy; f32 maxx; f32 miny; f32 minx;, f32 sn = LTZR_SN; f32 cs = LTZR_CS; x = len * cs; y = len * sn; pt.x = x; pt.y = y; LTZR_BOUNDS, x, y)
+LTZR_TRY(ltzrT3, f32 maxy; f32 maxx; f32 miny; f32 minx; f32 y; f32 x;, f32 sn = LTZR_SN; f32 cs = LTZR_CS; x = len * cs; y = len * sn; pt.x = x; pt.y = y; LTZR_BOUNDS, x, y)
+LTZR_TRY(ltzrT4, f32 maxy; f32 miny; f32 x; f32 y; f32 maxx; f32 minx; f32 sn; f32 cs;, sn = LTZR_SN; cs = LTZR_CS; x = len * cs; y = len * sn; pt.y = y; pt.x = x; LTZR_BOUNDS, x, y)
+LTZR_TRY(ltzrT5, , f32 sn = LTZR_SN; pt.x = ltzrMul(len, LTZR_CS); pt.y = ltzrMul(len, sn); f32 minx; f32 miny; f32 maxx; f32 maxy; LTZR_BOUNDS, pt.x, pt.y)
+LTZR_TRY(ltzrT6, f32 maxy; f32 maxx; f32 miny; f32 minx;, pt.y = LTZR_SN; pt.x = LTZR_CS; pt.x = len * pt.x; pt.y = len * pt.y; LTZR_BOUNDS, pt.x, pt.y)
+LTZR_TRY(ltzrT7, f32 maxy; f32 maxx; f32 miny; f32 minx; f32 sn; f32 cs;, sn = LTZR_SN; cs = LTZR_CS; cs *= len; sn *= len; pt.y = sn; pt.x = cs; LTZR_BOUNDS, cs, sn)
 #pragma opt_strength_reduction off
 extern "C" void fn_8033FE04(char* p) {
     switch (*(s32*)(p + 0x248)) {
