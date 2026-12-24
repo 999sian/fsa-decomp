@@ -1203,10 +1203,48 @@ static inline bool tu8025_eq3(u8* a, u8* b, f32 eps) {
     return equal;
 }
 
+#pragma pool_data on
+static const u8 fireTablePrefix[0x190] = {
+#include "Game/fireTablePrefix.inc"
+};
+static const Vec blastStartPositions[4] = {
+    { -16.0f, -2.0f, 16.0f },
+    { 16.0f, -2.0f, 16.0f },
+    { 0.0f, -6.0f, 16.0f },
+    { 0.0f, -4.0f, 16.0f },
+};
+static const Vec blastHitPositions[8] = {
+    { 20.0f, 7.0f, 0.0f },
+    { -20.0f, 7.0f, 0.0f },
+    { 0.0f, 12.0f, 0.0f },
+    { 0.0f, -8.0f, 0.0f },
+    { 24.0f, 7.0f, 0.0f },
+    { -24.0f, 7.0f, 0.0f },
+    { 0.0f, 11.0f, 0.0f },
+    { 0.0f, -6.0f, 0.0f },
+};
+static const Vec blastTerrainPositions[4] = {
+    { 16.0f, 0.0f, 0.0f },
+    { -16.0f, 0.0f, 0.0f },
+    { 0.0f, 16.0f, 0.0f },
+    { 0.0f, -16.0f, 0.0f },
+};
+static const u8 fireAnimationFrames[4][8] = {
+    {0,1,2,3,0,1,2,3}, {0,1,2,3,0,1,2,3},
+    {0,1,2,3,0,4,5,6}, {0,1,2,3,0,4,5,6}
+};
+static const s32 fireRotationA[4] = {0xc000, 0x4000, 0x8000, 0};
+static const s32 fireRotationB[4] = {0xc000, 0x4000, 0, 0x8000};
+static const u8 fireChargeFrames[4][8] = {
+    {0,1,2,3,0,1,2,3}, {0,1,2,3,0,1,2,3},
+    {0,1,2,3,0,4,5,6}, {0,1,2,3,0,4,5,6}
+};
+static const s32 fireChargeRotationA[4] = {0xc000, 0x4000, 0x8000, 0};
+static const s32 fireChargeRotationB[4] = {0xc000, 0x4000, 0, 0x8000};
+#pragma pool_data reset
 #pragma opt_strength_reduction off
+#pragma pool_data on
 extern "C" void fn_80259830(u8* p0) {
-    u8* tbl = (u8*)lbl_8046AF00;
-    const Tu80256Tables* tables=(const Tu80256Tables*)lbl_8046AF00;
     u8* p = p0;
     if (S32(p, 0xb8c) > 0) {
         S32(p, 0xb8c) = S32(p, 0xb8c) - 1;
@@ -1291,21 +1329,21 @@ extern "C" void fn_80259830(u8* p0) {
                 }
             }
             if (U8(p, 0x3f8) < 4) {
-                U8(p, 0x3f9) = *((u8*)tables->frames290 + 0 + 8*S32(p,0x3dc));
+                U8(p, 0x3f9) = fireChargeFrames[S32(p, 0x3dc)][0];
             } else if (U8(p, 0x3f8) < 6) {
-                U8(p, 0x3f9) = *((u8*)tables->frames290 + 1 + 8*S32(p,0x3dc));
+                U8(p, 0x3f9) = fireChargeFrames[S32(p, 0x3dc)][1];
             } else if (U8(p, 0x3f8) < 10) {
-                U8(p, 0x3f9) = *((u8*)tables->frames290 + 2 + 8*S32(p,0x3dc));
+                U8(p, 0x3f9) = fireChargeFrames[S32(p, 0x3dc)][2];
             } else if (U8(p, 0x3f8) < 14) {
-                U8(p, 0x3f9) = *((u8*)tables->frames290 + 3 + 8*S32(p,0x3dc));
+                U8(p, 0x3f9) = fireChargeFrames[S32(p, 0x3dc)][3];
             } else if (U8(p, 0x3f8) < 18) {
-                U8(p, 0x3f9) = *((u8*)tables->frames290 + 4 + 8*S32(p,0x3dc));
+                U8(p, 0x3f9) = fireChargeFrames[S32(p, 0x3dc)][4];
             } else if (U8(p, 0x3f8) < 20) {
-                U8(p, 0x3f9) = *((u8*)tables->frames290 + 5 + 8*S32(p,0x3dc));
+                U8(p, 0x3f9) = fireChargeFrames[S32(p, 0x3dc)][5];
             } else if (U8(p, 0x3f8) < 24) {
-                U8(p, 0x3f9) = *((u8*)tables->frames290 + 6 + 8*S32(p,0x3dc));
+                U8(p, 0x3f9) = fireChargeFrames[S32(p, 0x3dc)][6];
             } else {
-                U8(p, 0x3f9) = *((u8*)tables->frames290 + 7 + 8*S32(p,0x3dc));
+                U8(p, 0x3f9) = fireChargeFrames[S32(p, 0x3dc)][7];
             }
             if (!fn_80247594(p, 1)) {
                 U8(p, 0xb84) = 0;
@@ -1329,7 +1367,7 @@ extern "C" void fn_80259830(u8* p0) {
             PTR(p, 0x12c4) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1ab, 0, 2, 0, 0, 1, lbl_805400D4);
         }
         if (PTR(p, 0x12c4) != 0) {
-            JPAGetXYZRotateMtx(0, (s16)tables->rotations2B0[S32(p,0x3dc)], -0x8000,
+            JPAGetXYZRotateMtx(0, (s16)fireChargeRotationA[S32(p,0x3dc)], -0x8000,
                                (f32(*)[4])(PTR(p, 0x12c4) + 0x68));
             UpdateEmitterPosition(PTR(p, 0x12c4), &pos, 0, 2, 1);
         }
@@ -1337,7 +1375,7 @@ extern "C" void fn_80259830(u8* p0) {
             PTR(p, 0x12c8) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x54a, -1, 0, 0, 0, 1, lbl_805400D4);
         }
         if (PTR(p, 0x12c8) != 0) {
-            JPAGetXYZRotateMtx(0, 0, (s16)tables->rotations2C0[S32(p,0x3dc)],
+            JPAGetXYZRotateMtx(0, 0, (s16)fireChargeRotationB[S32(p,0x3dc)],
                                (f32(*)[4])(PTR(p, 0x12c8) + 0x68));
             UpdateEmitterPosition(PTR(p, 0x12c8), &pos, -1, 0, 1);
         }
@@ -1358,6 +1396,7 @@ extern "C" void fn_80259830(u8* p0) {
     }
     fn_80268B3C(p);
 }
+#pragma pool_data reset
 #pragma opt_strength_reduction reset
 extern "C" void fn_8025A04C(u8* p) {
     U8(p, 0x458) = 0;
@@ -1410,41 +1449,6 @@ struct Tu8025Data {
     s32 rotB[4];
 };
 
-
-
-#pragma pool_data on
-static const u8 fireTablePrefix[0x190] = {
-#include "Game/fireTablePrefix.inc"
-};
-static const Vec blastStartPositions[4] = {
-    { -16.0f, -2.0f, 16.0f },
-    { 16.0f, -2.0f, 16.0f },
-    { 0.0f, -6.0f, 16.0f },
-    { 0.0f, -4.0f, 16.0f },
-};
-static const Vec blastHitPositions[8] = {
-    { 20.0f, 7.0f, 0.0f },
-    { -20.0f, 7.0f, 0.0f },
-    { 0.0f, 12.0f, 0.0f },
-    { 0.0f, -8.0f, 0.0f },
-    { 24.0f, 7.0f, 0.0f },
-    { -24.0f, 7.0f, 0.0f },
-    { 0.0f, 11.0f, 0.0f },
-    { 0.0f, -6.0f, 0.0f },
-};
-static const Vec blastTerrainPositions[4] = {
-    { 16.0f, 0.0f, 0.0f },
-    { -16.0f, 0.0f, 0.0f },
-    { 0.0f, 16.0f, 0.0f },
-    { 0.0f, -16.0f, 0.0f },
-};
-static const u8 fireAnimationFrames[4][8] = {
-    {0,1,2,3,0,1,2,3}, {0,1,2,3,0,1,2,3},
-    {0,1,2,3,0,4,5,6}, {0,1,2,3,0,4,5,6}
-};
-static const s32 fireRotationA[4] = {0xc000, 0x4000, 0x8000, 0};
-static const s32 fireRotationB[4] = {0xc000, 0x4000, 0, 0x8000};
-#pragma pool_data reset
 #pragma opt_lifetimes off
 #pragma pool_data on
 extern "C" void fn_8025A15C(u8* p) {
