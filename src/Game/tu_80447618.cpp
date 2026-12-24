@@ -101,7 +101,7 @@ extern void __ct__9J2DScreenFv();
 extern void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
 extern void PaneState_Init(void* a, void* b);
 extern void* lbl_8053AED0;
-extern f32 fn_8043D514(void* a);
+extern f32 Hud_GetTopSlideOffset(void* a);
 extern f32 fn_8043D57C(void* a);
 extern void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 }
@@ -118,8 +118,8 @@ extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, cons
 extern "C" void fn_80447618(Obj80447C30* self) {
     for (int i = 0; i < 4; i++) {
         if (i < 2) {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D98, fn_8043D514(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D98, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
         } else {
             PaneState_MoveFromCenter(self->a[i], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
             PaneState_MoveFromCenter(self->b[i], lbl_80543D98, fn_8043D57C(lbl_8053AED0));

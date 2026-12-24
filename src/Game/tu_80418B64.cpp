@@ -713,7 +713,7 @@ struct HudFade8041 {
 };
 
 extern "C" f32 fn_8043D57C(u8* obj);
-extern "C" f32 fn_8043D514(u8* obj);
+extern "C" f32 Hud_GetTopSlideOffset(u8* obj);
 extern "C" void PaneState_MoveFromCenter(u8* obj, f32 a, f32 b);
 extern "C" void fn_8037EB4C(void);
 
@@ -741,14 +741,14 @@ extern "C" void fn_80419C38(u8* self, s32 idx, s32 flag) {
         PaneState_MoveFromCenter(h->panes[6][idx], h->offsets[idx], fn_8043D57C(lbl_8053AED0));
         PaneState_MoveFromCenter(h->panes[7][idx], h->offsets[idx], fn_8043D57C(lbl_8053AED0));
     } else {
-        PaneState_MoveFromCenter(h->panes[0][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(h->panes[1][idx], lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(h->panes[2][idx], lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(h->panes[3][idx], lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(h->panes[4][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(h->panes[5][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(h->panes[6][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(h->panes[7][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[0][idx], h->offsets[idx], Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[1][idx], lbl_80543A00, Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[2][idx], lbl_80543A00, Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[3][idx], lbl_80543A00, Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[4][idx], h->offsets[idx], Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[5][idx], h->offsets[idx], Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[6][idx], h->offsets[idx], Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[7][idx], h->offsets[idx], Hud_GetTopSlideOffset(lbl_8053AED0));
     }
     fn_8037EB4C();
     u8 mask = (u8)(1 << idx);
@@ -897,7 +897,7 @@ extern "C" void fn_8041A868(u8* self, s32 arg) {
     s16 x = *(s16*)(lbl_8050DB0C + 0x232) + *(const s16*)(base + 0xdc0 + off + *(s16*)(self + 0x222) * 2);
     s16 y = *(s16*)(lbl_8050DB0C + 0x234) + *(const s16*)(base + 0xdd4 + (off + *(s16*)(self + 0x222) * 2));
     if (*(const s16*)(dac + *(s16*)(self + 0x222) * 2) == 0) {
-        y = y + fn_8043D514(lbl_8053AED0);
+        y = y + Hud_GetTopSlideOffset(lbl_8053AED0);
     } else {
         y = y + fn_8043D57C(lbl_8053AED0);
     }

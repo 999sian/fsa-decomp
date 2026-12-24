@@ -1023,7 +1023,7 @@ extern "C" void Hud_UpdatePlayerItemIcon(u8* this_, s32 player) {
     }
 }
 extern "C" f32 fn_8043D57C(void* = 0);
-extern "C" f32 fn_8043D514(void* = 0);
+extern "C" f32 Hud_GetTopSlideOffset(void* = 0);
 extern "C" void PaneState_MoveFromCenter(void* = 0, f32 = 0.0f, f32 = 0.0f);
 extern const f32 lbl_80543A6C;
 extern "C" void fn_8037EB4C(void);
@@ -1049,16 +1049,16 @@ PaneState_MoveFromCenter(*(void**)(p+0xc0),*(f32*)(p+0xf8),fn_8043D57C(lbl_8053A
 PaneState_MoveFromCenter(*(void**)(p+0xd0),*(f32*)(p+0xf8),fn_8043D57C(lbl_8053AED0));
 PaneState_MoveFromCenter(*(void**)(p+0xe0),*(f32*)(p+0xf8),fn_8043D57C(lbl_8053AED0));
 } else {
-PaneState_MoveFromCenter(*(void**)(p+0x50),lbl_80543A40,fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0x60),lbl_80543A40,fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0x70),lbl_80543A40,fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0x80),lbl_80543A40,fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0x90),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0xa0),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0xb0),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0xc0),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0xd0),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
-PaneState_MoveFromCenter(*(void**)(p+0xe0),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0x50),lbl_80543A40,Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0x60),lbl_80543A40,Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0x70),lbl_80543A40,Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0x80),lbl_80543A40,Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0x90),*(f32*)(p+0xf8),Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0xa0),*(f32*)(p+0xf8),Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0xb0),*(f32*)(p+0xf8),Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0xc0),*(f32*)(p+0xf8),Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0xd0),*(f32*)(p+0xf8),Hud_GetTopSlideOffset(lbl_8053AED0));
+PaneState_MoveFromCenter(*(void**)(p+0xe0),*(f32*)(p+0xf8),Hud_GetTopSlideOffset(lbl_8053AED0));
     }
     fn_8042165C((HudSpotState*)this_);
     fn_8037EB4C();

@@ -844,7 +844,7 @@ extern "C" void fn_8043D39C(u8* self) {
     }
 }
 
-extern "C" f32 fn_8043D514(u8* param_1) {
+extern "C" f32 Hud_GetTopSlideOffset(u8* param_1) {
     f32 ret = lbl_80543C88;
     if (param_1[0x10b] != 0 && param_1[0x10c] == 1) {
         J2DPane* pane = *(J2DPane**)(*(u8**)(param_1 + 0x64) + 4);
@@ -1287,10 +1287,10 @@ extern "C" void fn_8043DF8C(void* hud, f32 screenX, f32 screenY) {
     JGeometry::TVec3<f32> worldOffset(lbl_80543CC0, 0.0f, 0.0f);
     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOffset, 0, 0, &screenOffset);
     f32 screenRadius = screenOffset.x - screenOrigin.x;
-    if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
+    if (!fn_8043DF8C_hit(93.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::TOP_LEFT;
     }
-    if (!fn_8043DF8C_hit(514.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
+    if (!fn_8043DF8C_hit(514.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::TOP_RIGHT;
     }
     if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
@@ -1312,10 +1312,10 @@ extern "C" void fn_8043E398(void* hud, void* worldMin, void* worldMax)
     f32 radius = (f32)width >= (f32)height ? (f32)width : (f32)height;
     f32 centerX = (screenMin.x + screenMax.x) / 2.0f;
     f32 centerY = (screenMin.y + screenMax.y) / 2.0f;
-    if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), centerX, centerY, radius)) {
+    if (!fn_8043DF8C_hit(93.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 1;
     }
-    if (!fn_8043DF8C_hit(514.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), centerX, centerY, radius)) {
+    if (!fn_8043DF8C_hit(514.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 2;
     }
     if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), centerX, centerY, radius)) {

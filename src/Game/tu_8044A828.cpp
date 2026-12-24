@@ -48,7 +48,7 @@ static void Attach(void* o, void* handle) {
     (*(VFn**)o)[68](o, (u32)handle, 0);
 }
 
-extern "C" f32 fn_8043D514(void* a);
+extern "C" f32 Hud_GetTopSlideOffset(void* a);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void* lbl_8053AED0;
 static inline void SetHudDigit(u8* self, u32* keys, int idx, int digit) {
@@ -81,7 +81,7 @@ extern "C" void fn_8044A828(void* self_) {
     p = (void**)self;
 
     for (i = 0; i < 2; i++) {
-        PaneState_MoveFromCenter(p[2], lbl_80543DB8, fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(p[2], lbl_80543DB8, Hud_GetTopSlideOffset(lbl_8053AED0));
         p++;
     }
     if (self[0x14] & 1) {

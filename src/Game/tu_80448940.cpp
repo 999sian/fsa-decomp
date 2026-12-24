@@ -19,18 +19,18 @@ struct fn_80449494_Obj {
 };
 
 extern u8* lbl_8053AED0;
-extern "C" f32 fn_8043D514(u8*);
+extern "C" f32 Hud_GetTopSlideOffset(u8*);
 extern "C" f32 fn_8043D57C(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 #pragma opt_propagation on
 extern "C" void fn_80448940(u8* self) {
     J2DPane* pane;
     void* handle;
-    PaneState_MoveFromCenter(*(void**)(self + 8), lbl_80543DA8, fn_8043D514(lbl_8053AED0));
+    PaneState_MoveFromCenter(*(void**)(self + 8), lbl_80543DA8, Hud_GetTopSlideOffset(lbl_8053AED0));
     for (int i = 0; i < 4; ++i) {
         if (i < 2) {
-            PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, fn_8043D514(lbl_8053AED0));
-            PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, Hud_GetTopSlideOffset(lbl_8053AED0));
         } else {
             PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, fn_8043D57C(lbl_8053AED0));
             PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, fn_8043D57C(lbl_8053AED0));
