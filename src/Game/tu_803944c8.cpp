@@ -1247,7 +1247,7 @@ struct MsgRodata {
 };
 extern "C" const MsgRodata lbl_80475768;
 extern "C" const char msgWord_cocco[7];  // " cocco"
-extern "C" const char lbl_8054324C[8];  // " coccos"
+extern "C" const char msgWord_coccos[8];  // " coccos"
 extern "C" const char msgWord_Cucco[7];  // " Cucco"
 extern "C" const char msgWord_Cuccos[8];  // " Cuccos"
 extern "C" const char msgWord_baddy[7];  // " baddy"
@@ -1387,7 +1387,7 @@ extern "C" void fn_80398700(MsgMeasure* m, u8 kind, s32 count) {
         if (count == 1) {
             strcat(s, msgWord_cocco);
         } else {
-            strcat(s, lbl_8054324C);
+            strcat(s, msgWord_coccos);
         }
         break;
     case 3:
