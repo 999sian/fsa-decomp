@@ -397,32 +397,6 @@ struct FsaPoolAudible : public FsaAudibleBase, public JASPoolAllocObject<JASPool
     }
 };
 
-struct FsaAudible {
-    void init(const f32* pos, u32 channels) {
-        __construct_array(mChannels, fn_8003B0B0, 0, sizeof(FsaAudibleChannel), 1);
-        mParam._00.raw = 0xffffffff;
-        mPos[0] = pos[0];
-        mPos[1] = pos[1];
-        mPos[2] = pos[2];
-        for (int i = 0; i < 1; i++) {
-            if ((channels & (1 << i)) == 0) {
-                mChannels[i].init();
-                mChannel[i] = &mChannels[i];
-            } else {
-                mChannel[i] = 0;
-            }
-        }
-    }
-    FsaAudibleChannel* getChannel(int index) { return mChannel[index]; }
-    void setAudibleParam(FsaAudibleParam param) { mParam = param; }
-
-    /* 0x00 */ void** mVtable;
-    /* 0x04 */ f32 mPos[3];
-    /* 0x10 */ FsaAudibleParam mParam;
-    /* 0x14 */ u32 field_0x14;
-    /* 0x18 */ FsaAudibleChannel* mChannel[1];
-    /* 0x1C */ FsaAudibleChannel mChannels[1];
-}; // Size: 0x40
 
 #pragma exceptions off
 #pragma opt_loop_invariants off
