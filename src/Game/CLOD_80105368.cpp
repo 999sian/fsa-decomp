@@ -67,81 +67,86 @@ extern "C" void fn_80105654(char* p) {
     }
 }
 
-extern "C" void CLOD_Update(char* p) {
-    v03__5ActorFv(p);
-    s32 room = *(s32*)(p+4);
+// CLOD update: disappears once its room switch is set; otherwise follows its
+// path (state 0: start path, 1: move along it, 2: pause 60 frames at the end),
+// carries every player riding it by its movement, and steps its animation.
+// Fields: 0x354 path id, 0x358 speed level, 0x360 timer, 0x364 start node,
+// 0x368 vanish switch, 0x370 state, 0x374 animation.
+extern "C" void CLOD_Update(char* clod) {
+    v03__5ActorFv(clod);
+    s32 room = *(s32*)(clod+4);
     u8* flags = fn_802D6A9C() + 0x10000;
     if(flags[room+0x31df]) {
         JGeometry::TBox2f box;
-        box.set(*(JGeometry::TBox2f*)(p+0x60));
-        box.addPos(*(JGeometry::TVec2f*)(p+0xc));
-        fn_80239914((f32*)&box,*(s32*)(p+4),*(s32*)(p+0x198));
+        box.set(*(JGeometry::TBox2f*)(clod+0x60));
+        box.addPos(*(JGeometry::TVec2f*)(clod+0xc));
+        fn_80239914((f32*)&box,*(s32*)(clod+4),*(s32*)(clod+0x198));
     }
-    s32 bit=*(s32*)(p+0x368);
-    if(bit>0 && isRoomSwitchSet(fn_802D6A9C(),bit)) {
-        p[0x11c]=0;
+    s32 vanishSwitch=*(s32*)(clod+0x368);
+    if(vanishSwitch>0 && isRoomSwitchSet(fn_802D6A9C(),vanishSwitch)) {
+        clod[0x11c]=0;
         return;
     }
     JGeometry::TVec3f vel;
-    switch(*(s32*)(p+0x370)) {
+    switch(*(s32*)(clod+0x370)) {
     case 0:
-        if(*(s32*)(p+0x354)>0) {
-            JGeometry::TVec3f pos=*(JGeometry::TVec3f*)(p+0xc);
-            fn_800FE3EC(p+0x230,*(s32*)(p+0x354),&pos,*(s32*)(p+4));
-            if(*(s32*)(p+0x354)>0 && *(s32*)(p+0x364)>0) {
-                u8 current=fn_800FD894(p+0x230,-1,0,0);
-                s32 requested=*(s32*)(p+0x364);
-                if(requested<=current) {
-                    u8 value=requested;
-                    if(value < *(u8*)(p+0x232)) *(u8*)(p+0x233)=value;
+        if(*(s32*)(clod+0x354)>0) {
+            JGeometry::TVec3f pos=*(JGeometry::TVec3f*)(clod+0xc);
+            fn_800FE3EC(clod+0x230,*(s32*)(clod+0x354),&pos,*(s32*)(clod+4));
+            if(*(s32*)(clod+0x354)>0 && *(s32*)(clod+0x364)>0) {
+                u8 nodeCount=fn_800FD894(clod+0x230,-1,0,0);
+                s32 startNode=*(s32*)(clod+0x364);
+                if(startNode<=nodeCount) {
+                    u8 node=startNode;
+                    if(node < *(u8*)(clod+0x232)) *(u8*)(clod+0x233)=node;
                 }
             }
-            *(s32*)(p+0x360)=0;
-            *(s32*)(p+0x370)=1;
+            *(s32*)(clod+0x360)=0;
+            *(s32*)(clod+0x370)=1;
         }
         break;
     case 1:
-        if(*(s32*)(p+0x354)>0) {
+        if(*(s32*)(clod+0x354)>0) {
             vel.set(lbl_8053C228,lbl_8053C228,lbl_8053C228);
-            s32 room=*(s32*)(p+4);
+            s32 room=*(s32*)(clod+4);
             s32 out;
-            f32 speed=lbl_8053C240 * *(s32*)(p+0x358)+lbl_8053C234;
-            JGeometry::TVec3f pos=*(JGeometry::TVec3f*)(p+0xc);
-            s32 result=fn_800FDEA0(p+0x230,&pos,&vel,&room,&out,0x200, speed);
-            *(f32*)(p+0x3c)=vel.x;
-            *(f32*)(p+0x40)=vel.y;
-            *(f32*)(p+0x44)=vel.z;
-            *(JGeometry::TVec3f*)(p+0xc)+=*(JGeometry::TVec3f*)(p+0x3c);
-            if(result && fn_800FE21C(p+0x230,0xff)) {
-                *(s32*)(p+0x360)=0;
-                *(f32*)(p+0x44)=lbl_8053C228;
-                *(f32*)(p+0x40)=lbl_8053C228;
-                *(f32*)(p+0x3c)=lbl_8053C228;
-                *(s32*)(p+0x370)=2;
+            f32 speed=lbl_8053C240 * *(s32*)(clod+0x358)+lbl_8053C234;
+            JGeometry::TVec3f pos=*(JGeometry::TVec3f*)(clod+0xc);
+            s32 reachedNode=fn_800FDEA0(clod+0x230,&pos,&vel,&room,&out,0x200, speed);
+            *(f32*)(clod+0x3c)=vel.x;
+            *(f32*)(clod+0x40)=vel.y;
+            *(f32*)(clod+0x44)=vel.z;
+            *(JGeometry::TVec3f*)(clod+0xc)+=*(JGeometry::TVec3f*)(clod+0x3c);
+            if(reachedNode && fn_800FE21C(clod+0x230,0xff)) {
+                *(s32*)(clod+0x360)=0;
+                *(f32*)(clod+0x44)=lbl_8053C228;
+                *(f32*)(clod+0x40)=lbl_8053C228;
+                *(f32*)(clod+0x3c)=lbl_8053C228;
+                *(s32*)(clod+0x370)=2;
             }
         }
         break;
     case 2:
-        ++*(s32*)(p+0x360);
-        if(*(s32*)(p+0x360)>=60) {
-            *(s32*)(p+0x360)=0;
-            *(s32*)(p+0x370)=1;
+        ++*(s32*)(clod+0x360);
+        if(*(s32*)(clod+0x360)>=60) {
+            *(s32*)(clod+0x360)=0;
+            *(s32*)(clod+0x370)=1;
         }
         break;
     }
-    for(s32 i=0;i<4;i++) {
-        if((u8)CLOD_IsPlayerRiding(p,i) && !fn_8022D75C(i) && !fn_80230188(i)) {
-            if(GetPlayerPosition(i)->z>lbl_8053C228) continue;
+    for(s32 player=0;player<4;player++) {
+        if((u8)CLOD_IsPlayerRiding(clod,player) && !fn_8022D75C(player) && !fn_80230188(player)) {
+            if(GetPlayerPosition(player)->z>lbl_8053C228) continue;
             {
-                JGeometry::TVec3f copy;
-                JGeometry::TVec3f delta=*(JGeometry::TVec3f*)(p+0xc);
-                delta-=*(JGeometry::TVec3f*)(p+0x18);
-                copy=delta;
-                fn_8023DF68(i,&copy);
+                JGeometry::TVec3f push;
+                JGeometry::TVec3f moved=*(JGeometry::TVec3f*)(clod+0xc);
+                moved-=*(JGeometry::TVec3f*)(clod+0x18);
+                push=moved;
+                fn_8023DF68(player,&push);
             }
         }
     }
-    fn_801D1C18(p+0x374);
+    fn_801D1C18(clod+0x374);
 }
 
 extern "C" void fn_80105A34(char* p) {
