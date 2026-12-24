@@ -109,6 +109,15 @@ extern "C" f32 lbl_805424F4;
 extern "C" const f32 lbl_805424F8;
 extern "C" f32 lbl_805424FC;
 extern "C" f32 lbl_80542500;
+static inline u8* fobeChildAt(u8* slot) {
+	return (u8*)ActorPool_GetByHandle(GetActorPool(), *(u32*)(slot + 0x240));
+}
+static inline void fobeFollow(u8* child, u8* parent) {
+	*(s32*)(child + 0x244) = *(s32*)(parent + 0x238);
+	if (*(s32*)(child + 0x230) != 4) {
+		*(s16*)(child + 0x260) = *(s16*)(parent + 0x280);
+	}
+}
 extern "C" void fn_80349B18(u8* self) {
 	u8* this_ = self;
 	u8* h;
