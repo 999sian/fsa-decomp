@@ -1,5 +1,6 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
+#include "Game/Ball.h"
 
 class Actor;
 
