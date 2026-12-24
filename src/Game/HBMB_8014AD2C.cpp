@@ -1000,7 +1000,10 @@ extern "C" void* fn_8014CF28(u32* this_, s16 freeFlag) {
 
 #pragma opt_propagation on
 #pragma opt_lifetimes on
-extern "C" void fn_8014CFBC(u8* p) {
+/* Init: clears the timers and effect handles, splits the spawn parameter into a flag (bit 8)
+ * and a variant (low byte), then sets hit boxes, scale, starting state and particle effects
+ * for that variant. Variant 12 removes itself right away (vtable slot 19). */
+extern "C" void fn_8014CFBC(u8* self) {
     struct VObj {
         virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04();
         virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09();
@@ -1009,126 +1012,127 @@ extern "C" void fn_8014CFBC(u8* p) {
         virtual void v20(); virtual void v21();
     };
 
-    *(f32*)(p + 0x60) = -7.0f;
-    *(f32*)(p + 0x64) = -7.0f;
-    *(f32*)(p + 0x68) = 7.0f;
-    *(f32*)(p + 0x6c) = 7.0f;
-    *(f32*)(p + 0x80) = -7.0f;
-    *(f32*)(p + 0x84) = -7.0f;
-    *(f32*)(p + 0x88) = 7.0f;
-    *(f32*)(p + 0x8c) = 7.0f;
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = 0;
-    *(s32*)(p + 0x254) = 0;
-    *(s32*)(p + 0x258) = 0;
-    *(s32*)(p + 0x25c) = 0;
-    *(s32*)(p + 0x260) = 0;
-    *(s32*)(p + 0x264) = 0;
-    *(s32*)(p + 0x234) = 0;
-    *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x23c) = 0;
-    *(s32*)(p + 0x240) = 0;
-    *(s32*)(p + 0x244) = 0;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x108) = 2;
-    *(s32*)(p + 0x26c) = 0;
-    *(u8*)(p + 0x280) = 0;
-    *(f32*)(p + 0x27c) = 1.0f;
-    *(s32*)(p + 0x290) = 0;
-    *(s32*)(p + 0x294) = 0;
-    *(s32*)(p + 0x298) = 0;
-    *(f32*)(p + 0x274) = 1.0f;
-    *(s32*)(p + 0x268) = -1;
-    *(u32*)(p + 0xb0) = 0x53308;
-    *(u32*)(p + 0x270) = (*(u32*)(p + 0x90) >> 8) & 1;
-    *(u32*)(p + 0x90) = *(u32*)(p + 0x90) & 0xff;
-    *(u16*)(p + 0x94) = 0;
-    *(s32*)(p + 0x260) = -1;
-    *(f32*)(p + 0x278) = 0.0f;
-    switch (*(u32*)(p + 0x90)) {
+    *(f32*)(self + 0x60) = -7.0f;
+    *(f32*)(self + 0x64) = -7.0f;
+    *(f32*)(self + 0x68) = 7.0f;
+    *(f32*)(self + 0x6c) = 7.0f;
+    *(f32*)(self + 0x80) = -7.0f;
+    *(f32*)(self + 0x84) = -7.0f;
+    *(f32*)(self + 0x88) = 7.0f;
+    *(f32*)(self + 0x8c) = 7.0f;
+    *(s32*)(self + 0x24c) = 0;
+    *(s32*)(self + 0x250) = 0;
+    *(s32*)(self + 0x254) = 0;
+    *(s32*)(self + 0x258) = 0;
+    *(s32*)(self + 0x25c) = 0;
+    *(s32*)(self + 0x260) = 0;
+    *(s32*)(self + 0x264) = 0;
+    *(s32*)(self + 0x234) = 0;
+    *(s32*)(self + 0x238) = 0;
+    *(s32*)(self + 0x23c) = 0;
+    *(s32*)(self + 0x240) = 0;
+    *(s32*)(self + 0x244) = 0;
+    *(s32*)(self + 0x248) = 0;
+    *(s32*)(self + 0x108) = 2;
+    *(s32*)(self + 0x26c) = 0;
+    *(u8*)(self + 0x280) = 0;
+    *(f32*)(self + 0x27c) = 1.0f;
+    *(s32*)(self + 0x290) = 0;
+    *(s32*)(self + 0x294) = 0;
+    *(s32*)(self + 0x298) = 0;
+    *(f32*)(self + 0x274) = 1.0f;
+    *(s32*)(self + 0x268) = -1;
+    *(u32*)(self + 0xb0) = 0x53308;
+    *(u32*)(self + 0x270) = (*(u32*)(self + 0x90) >> 8) & 1;
+    *(u32*)(self + 0x90) = *(u32*)(self + 0x90) & 0xff;
+    *(u16*)(self + 0x94) = 0;
+    *(s32*)(self + 0x260) = -1;
+    *(f32*)(self + 0x278) = 0.0f;
+    switch (*(u32*)(self + 0x90)) {
     case 10:
-        *(s32*)(p + 0x248) = 0x14;
+        *(s32*)(self + 0x248) = 0x14;
     case 0:
     case 8: {
-        *(s32*)(p + 0x238) = 0x12c;
-        *(s32*)(p + 0x230) = 2;
-        *(u32*)(p + 0xb0) = 0x73308;
-        s32 room = *(s32*)(p + 4);
-        u8* state = (u8*)fn_802D6A9C() + 0x10000;
-        if (state[room + 0x31df] != 0) {
-            *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-            *(f32*)(p + 0x14) = 0.0f;
-            *(f32*)(p + 0x44) = 0.0f;
+        *(s32*)(self + 0x238) = 0x12c;
+        *(s32*)(self + 0x230) = 2;
+        *(u32*)(self + 0xb0) = 0x73308;
+        s32 room = *(s32*)(self + 4);
+        u8* area = (u8*)fn_802D6A9C() + 0x10000;
+        /* flat room: drop the height into y */
+        if (area[room + 0x31df] != 0) {
+            *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - *(f32*)(self + 0x14);
+            *(f32*)(self + 0x14) = 0.0f;
+            *(f32*)(self + 0x44) = 0.0f;
         }
-        if (*(u32*)(p + 0x90) == 8) {
-            *(f32*)(p + 0x60) = -13.0f;
-            *(f32*)(p + 0x64) = -13.0f;
-            *(f32*)(p + 0x68) = 13.0f;
-            *(f32*)(p + 0x6c) = 13.0f;
-            *(f32*)(p + 0x274) = 2.0f;
+        if (*(u32*)(self + 0x90) == 8) {
+            *(f32*)(self + 0x60) = -13.0f;
+            *(f32*)(self + 0x64) = -13.0f;
+            *(f32*)(self + 0x68) = 13.0f;
+            *(f32*)(self + 0x6c) = 13.0f;
+            *(f32*)(self + 0x274) = 2.0f;
         }
-        if (*(u32*)(p + 0x294) == 0) {
-            *(s32*)(p + 0x294) = SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, *(f32*)(p + 0x274), 0x66, 0, 0, 0, 0, 0);
+        if (*(u32*)(self + 0x294) == 0) {
+            *(s32*)(self + 0x294) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, *(f32*)(self + 0x274), 0x66, 0, 0, 0, 0, 0);
         }
-        if (*(u32*)(p + 0x298) == 0) {
-            *(s32*)(p + 0x298) = SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, *(f32*)(p + 0x274), 0x67, 0, 0, 0, 0, 0);
+        if (*(u32*)(self + 0x298) == 0) {
+            *(s32*)(self + 0x298) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, *(f32*)(self + 0x274), 0x67, 0, 0, 0, 0, 0);
         }
         break;
     }
     default:
     case 5:
     case 6:
-        *(s32*)(p + 0x240) = 0x32;
+        *(s32*)(self + 0x240) = 0x32;
     case 3:
     case 9:
-        *(s32*)(p + 0x240) = 0x32;
-        if (*(u32*)(p + 0x90) == 9) {
-            *(f32*)(p + 0x60) = -13.0f;
-            *(f32*)(p + 0x64) = -13.0f;
-            *(f32*)(p + 0x68) = 13.0f;
-            *(f32*)(p + 0x6c) = 13.0f;
-            *(f32*)(p + 0x274) = 2.0f;
+        *(s32*)(self + 0x240) = 0x32;
+        if (*(u32*)(self + 0x90) == 9) {
+            *(f32*)(self + 0x60) = -13.0f;
+            *(f32*)(self + 0x64) = -13.0f;
+            *(f32*)(self + 0x68) = 13.0f;
+            *(f32*)(self + 0x6c) = 13.0f;
+            *(f32*)(self + 0x274) = 2.0f;
         }
-        *(u32*)(p + 0xb0) = 0x73308;
-        *(s32*)(p + 0x230) = 0;
+        *(u32*)(self + 0xb0) = 0x73308;
+        *(s32*)(self + 0x230) = 0;
         break;
     case 1:
-        *(f32*)(p + 0x60) = 0.0f;
-        *(f32*)(p + 0x64) = 0.0f;
-        *(f32*)(p + 0x68) = 0.0f;
-        *(f32*)(p + 0x6c) = 0.0f;
-        *(f32*)(p + 0x274) = 0.0f;
-        *(u32*)(p + 0xb0) = 0;
-        *(s32*)(p + 0x230) = 9;
+        *(f32*)(self + 0x60) = 0.0f;
+        *(f32*)(self + 0x64) = 0.0f;
+        *(f32*)(self + 0x68) = 0.0f;
+        *(f32*)(self + 0x6c) = 0.0f;
+        *(f32*)(self + 0x274) = 0.0f;
+        *(u32*)(self + 0xb0) = 0;
+        *(s32*)(self + 0x230) = 9;
         break;
     case 2:
-        *(f32*)(p + 0x274) = 0.0f;
+        *(f32*)(self + 0x274) = 0.0f;
     case 4:
         if (lbl_8053AAF8[0x7f] == 0) {
-            *(u8*)(p + 0x11f) = 1;
+            *(u8*)(self + 0x11f) = 1;
         }
-        *(f32*)(p + 0x60) = -10.0f;
-        *(f32*)(p + 0x64) = -10.0f;
-        *(f32*)(p + 0x68) = 10.0f;
-        *(f32*)(p + 0x6c) = 10.0f;
-        *(u32*)(p + 0xb0) = 0x53303;
-        *(s32*)(p + 0x230) = 10;
+        *(f32*)(self + 0x60) = -10.0f;
+        *(f32*)(self + 0x64) = -10.0f;
+        *(f32*)(self + 0x68) = 10.0f;
+        *(f32*)(self + 0x6c) = 10.0f;
+        *(u32*)(self + 0xb0) = 0x53303;
+        *(s32*)(self + 0x230) = 10;
         break;
     case 12:
-        ((VObj*)p)->v19();
+        ((VObj*)self)->v19();
         break;
     case 7:
     case 11:
     case 13:
-        *(s32*)(p + 0x24c) = 2;
-        *(f32*)(p + 0x274) = 1.0f;
-        if (*(s32*)(p + 0x90) == 13) {
-            *(f32*)(p + 0x274) = 2.0f;
-            *(f32*)(p + 0x27c) = 2.0f;
+        *(s32*)(self + 0x24c) = 2;
+        *(f32*)(self + 0x274) = 1.0f;
+        if (*(s32*)(self + 0x90) == 13) {
+            *(f32*)(self + 0x274) = 2.0f;
+            *(f32*)(self + 0x27c) = 2.0f;
         }
-        Actor_PlaySound(p, 0x30001, 0);
-        *(s32*)(p + 0x234) = lbl_8049F760[*(s32*)(p + 0x24c)];
-        *(s32*)(p + 0x230) = 4;
+        Actor_PlaySound(self, 0x30001, 0);
+        *(s32*)(self + 0x234) = lbl_8049F760[*(s32*)(self + 0x24c)];
+        *(s32*)(self + 0x230) = 4;
         break;
     }
 }
