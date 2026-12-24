@@ -1265,70 +1265,72 @@ static inline void msgAppendWord(MsgProc* p, const char* w, s32 n) {
     p->m2d0 += n;
 }
 
-extern "C" void Msg_AppendCounterNoun(MsgProc* p, u8 kind, s32 count) {
-    const MsgRodata* r = &lbl_80475768;
+// Appends the noun for a counted message value (" Force Gem"/" Force Gems", " Cucco"/" Cuccos", ...)
+// to both message strings, singular when count is 1, and advances the text width by its length.
+extern "C" void Msg_AppendCounterNoun(MsgProc* msg, u8 kind, s32 count) {
+    const MsgRodata* words = &lbl_80475768;
     switch (kind) {
     case 1:
         if (count == 1) {
-            msgAppendWord(p, r->forceGem, 10);
+            msgAppendWord(msg, words->forceGem, 10);
         } else {
-            msgAppendWord(p, r->forceGems, 11);
+            msgAppendWord(msg, words->forceGems, 11);
         }
         break;
     case 2:
         if (count == 1) {
-            msgAppendWord(p, msgWord_Cucco, 6);
+            msgAppendWord(msg, msgWord_Cucco, 6);
         } else {
-            msgAppendWord(p, msgWord_Cuccos, 6);
+            msgAppendWord(msg, msgWord_Cuccos, 6);
         }
         break;
     case 3:
         if (count == 1) {
-            msgAppendWord(p, msgWord_baddy, 6);
+            msgAppendWord(msg, msgWord_baddy, 6);
         } else {
-            msgAppendWord(p, r->baddies, 8);
+            msgAppendWord(msg, words->baddies, 8);
         }
         break;
     case 4:
         if (count == 1) {
-            msgAppendWord(p, msgWord_time, 5);
+            msgAppendWord(msg, msgWord_time, 5);
         } else {
-            msgAppendWord(p, msgWord_times, 6);
+            msgAppendWord(msg, msgWord_times, 6);
         }
         break;
     case 5:
         if (count == 1) {
-            msgAppendWord(p, msgWord_system, 7);
+            msgAppendWord(msg, msgWord_system, 7);
         } else {
-            msgAppendWord(p, r->systems, 8);
+            msgAppendWord(msg, words->systems, 8);
         }
         break;
     case 6:
         if (count == 1) {
-            msgAppendWord(p, msgWord_thief, 6);
+            msgAppendWord(msg, msgWord_thief, 6);
         } else {
-            msgAppendWord(p, r->thieves, 8);
+            msgAppendWord(msg, words->thieves, 8);
         }
         break;
     case 7:
         if (count == 1) {
-            msgAppendWord(p, msgWord_mole, 5);
+            msgAppendWord(msg, msgWord_mole, 5);
         } else {
-            msgAppendWord(p, msgWord_moles, 6);
+            msgAppendWord(msg, msgWord_moles, 6);
         }
         break;
     case 8:
         if (count == 1) {
-            msgAppendWord(p, msgWord_return, 7);
+            msgAppendWord(msg, msgWord_return, 7);
         } else {
-            msgAppendWord(p, r->returns, 8);
+            msgAppendWord(msg, words->returns, 8);
         }
         break;
     case 9:
         if (count == 1) {
-            msgAppendWord(p, r->forceFairy, 7);
+            msgAppendWord(msg, words->forceFairy, 7);
         } else {
-            msgAppendWord(p, r->forceFairies, 8);
+            msgAppendWord(msg, words->forceFairies, 8);
         }
         break;
     }
