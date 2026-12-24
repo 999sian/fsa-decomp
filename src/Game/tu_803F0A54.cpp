@@ -559,11 +559,6 @@ static inline f32 tu803F_ease(s32 d, f32 div) {
     return (f32)(d * d) / div;
 }
 
-static inline void tu803F_slide(f32* out, f32 scale, s32 d, f32 div) {
-    f32 rate = tu803F_ease(d, div);
-    *out = scale * rate;
-}
-
 static inline f32 tu803F_getPaneY(u8* p, u64 tag) {
     return (*(J2DPane**)(p + 0xc))->search(tag)->getBounds()->i.y;
 }
