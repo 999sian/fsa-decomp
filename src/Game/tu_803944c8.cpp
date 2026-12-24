@@ -1265,7 +1265,7 @@ static inline void msgAppendWord(MsgProc* p, const char* w, s32 n) {
     p->m2d0 += n;
 }
 
-extern "C" void fn_8039C630(MsgProc* p, u8 kind, s32 count) {
+extern "C" void Msg_AppendCounterNoun(MsgProc* p, u8 kind, s32 count) {
     const MsgRodata* r = &lbl_80475768;
     switch (kind) {
     case 1:
@@ -1987,7 +1987,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x30000:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             fn_8039C9A0(*p, p->layout->m190);
-            fn_8039C630(p, data[0], p->layout->m190);
+            Msg_AppendCounterNoun(p, data[0], p->layout->m190);
         }
         return 1;
     case 0x30001:
@@ -1995,19 +1995,19 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x30002:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             fn_8039C9A0(*p, p->layout->m192);
-            fn_8039C630(p, data[0], p->layout->m192);
+            Msg_AppendCounterNoun(p, data[0], p->layout->m192);
         }
         return 1;
     case 0x30003:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             fn_8039C9A0(*p, p->layout->m178);
-            fn_8039C630(p, data[0], p->layout->m178);
+            Msg_AppendCounterNoun(p, data[0], p->layout->m178);
         }
         return 1;
     case 0x30004:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             fn_8039C9A0(*p, p->layout->m17c);
-            fn_8039C630(p, data[0], p->layout->m17c);
+            Msg_AppendCounterNoun(p, data[0], p->layout->m17c);
         }
         return 1;
     case 0x30005:
@@ -2018,19 +2018,19 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x30006:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             fn_8039C9A0(*p, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x34));
-            fn_8039C630(p, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x34));
+            Msg_AppendCounterNoun(p, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x34));
         }
         return 1;
     case 0x30007:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             fn_8039C9A0(*p, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x36));
-            fn_8039C630(p, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x36));
+            Msg_AppendCounterNoun(p, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x36));
         }
         return 1;
     case 0x30008:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             fn_8039C9A0(*p, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
-            fn_8039C630(p, 6, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
+            Msg_AppendCounterNoun(p, 6, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
         }
         return 1;
         }
