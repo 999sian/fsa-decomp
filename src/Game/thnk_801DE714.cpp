@@ -1918,7 +1918,7 @@ extern "C" void fn_801E1AB4(void* this_, u8 flag) {
             if (!flag && thnkGetTargetId((ThnkWork*)this_, 1) >= 0) {
                 ((ThnkWork*)this_)->mFlags |= 0x8000;
             }
-            ThnkWork* obj = (ThnkWork*)thnkActorById(((ThnkWork*)this_)->mRupeeId);
+            ThnkWork* obj = (ThnkWork*)thnkGetActor(((ThnkWork*)this_)->mRupeeId);
             if (obj != 0) {
                 obj->field_194 = 1;
                 ((ThnkWork*)this_)->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
