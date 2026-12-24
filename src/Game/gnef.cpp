@@ -672,7 +672,7 @@ extern "C" void fn_802EE830(GnefSelf* this_) {
         this_->m2CC = 0;
         this_->m24C = 0x10;
     } else {
-        this_->m2CC = fn_804032E8('TIMG', lbl_804AA330[this_->m254]);
+        this_->m2CC = fn_804032E8('TIMG', (void*)sFanTextures[this_->m254]);
         this_->mHandles[0] = SpawnParticleEffect(this_->m04, &this_->x, 0x4e, 0, 0, 0, 0, 1, lbl_80541418);
     }
     for (int i = 0; i < 4; i++) {
