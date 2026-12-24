@@ -286,110 +286,114 @@ void fn_802206FC(void* this_) {
     }
 }
 
-// ZNLJ state transition handler
+// Enters a ZNLJ state: sets up hit boxes, the hop's velocity (alternating direction on
+// its axis each hop), the pause after landing, or the leap toward its target point.
 void Znlj_SetState(void* this_, s32 state) {
-    ZnljActor* p = (ZnljActor*)this_;
+    ZnljActor* znlj = (ZnljActor*)this_;
     switch (state) {
-    case 3: {
-        ZnljRect* r = &p->mBounds60;
-        r->x0 = -8.0f;
-        r->y0 = -8.0f;
-        r->x1 = 8.0f;
-        r->y1 = 8.0f;
-        ZnljRect* r2 = &p->mBounds80;
-        r2->x0 = -8.0f;
-        r2->y0 = -8.0f;
-        r2->x1 = 8.0f;
-        r2->y1 = 8.0f;
+    case ZNLJ_STATE_WAIT_HOP: {
+        ZnljRect* box = &znlj->mBounds60;
+        box->x0 = -8.0f;
+        box->y0 = -8.0f;
+        box->x1 = 8.0f;
+        box->y1 = 8.0f;
+        ZnljRect* box2 = &znlj->mBounds80;
+        box2->x0 = -8.0f;
+        box2->y0 = -8.0f;
+        box2->x1 = 8.0f;
+        box2->y1 = 8.0f;
         break;
     }
-    case 4: {
-        p->mItemFlags &= ~0x4000;
-        ZnljRect* r = &p->mBounds60;
-        r->x0 = 1.0f;
-        r->y0 = 1.0f;
-        r->x1 = -1.0f;
-        r->y1 = -1.0f;
-        p->mBounds70 = *r;
-        ZnljRect* r2 = &p->mBounds80;
-        r2->x0 = 1.0f;
-        r2->y0 = 1.0f;
-        r2->x1 = -1.0f;
-        r2->y1 = -1.0f;
-        static f32 sJumpVel = 0.5f * (45.0f * -gZnljGravity);
-        p->mVelZ = sJumpVel;
-        switch (p->mJumpAxis) {
+    case ZNLJ_STATE_HOP: {
+        znlj->mItemFlags &= ~ZNLJ_FLAG_TRIGGERED;
+        // an inverted (empty) box disables the hit box
+        ZnljRect* box = &znlj->mBounds60;
+        box->x0 = 1.0f;
+        box->y0 = 1.0f;
+        box->x1 = -1.0f;
+        box->y1 = -1.0f;
+        znlj->mBounds70 = *box;
+        ZnljRect* box2 = &znlj->mBounds80;
+        box2->x0 = 1.0f;
+        box2->y0 = 1.0f;
+        box2->x1 = -1.0f;
+        box2->y1 = -1.0f;
+        // lands again after ZNLJ_HOP_FRAMES frames, 128 units away
+        static f32 sHopVelZ = 0.5f * (45.0f * -gZnljGravity);
+        znlj->mVelZ = sHopVelZ;
+        switch (znlj->mJumpAxis) {
         case 0:
         case 1:
-            p->mVelX = 2.8444445f;
-            if (p->mJumpAxis == 1) {
-                p->mVelX = -p->mVelX;
+            znlj->mVelX = 2.8444445f;
+            if (znlj->mJumpAxis == 1) {
+                znlj->mVelX = -znlj->mVelX;
             }
-            if (p->mJumpCount & 1) {
-                p->mVelX = -p->mVelX;
+            if (znlj->mJumpCount & 1) {
+                znlj->mVelX = -znlj->mVelX;
             }
-            p->mVelY = 0.0f;
+            znlj->mVelY = 0.0f;
             break;
         case 2:
         case 3:
-            p->mVelY = 2.8444445f;
-            if (p->mJumpAxis == 3) {
-                p->mVelY = -p->mVelY;
+            znlj->mVelY = 2.8444445f;
+            if (znlj->mJumpAxis == 3) {
+                znlj->mVelY = -znlj->mVelY;
             }
-            if (p->mJumpCount & 1) {
-                p->mVelY = -p->mVelY;
+            if (znlj->mJumpCount & 1) {
+                znlj->mVelY = -znlj->mVelY;
             }
-            p->mVelX = 0.0f;
+            znlj->mVelX = 0.0f;
             break;
         }
         Actor_PlaySound(this_, 0x400c7, 0);
         break;
     }
-    case 5: {
-        ZnljRect* r = &p->mBounds60;
-        r->x0 = -8.0f;
-        r->y0 = -8.0f;
-        r->x1 = 8.0f;
-        r->y1 = 8.0f;
-        ZnljRect* r2 = &p->mBounds80;
-        r2->x0 = -8.0f;
-        r2->y0 = -8.0f;
-        r2->x1 = 8.0f;
-        r2->y1 = 8.0f;
+    case ZNLJ_STATE_LANDED: {
+        ZnljRect* box = &znlj->mBounds60;
+        box->x0 = -8.0f;
+        box->y0 = -8.0f;
+        box->x1 = 8.0f;
+        box->y1 = 8.0f;
+        ZnljRect* box2 = &znlj->mBounds80;
+        box2->x0 = -8.0f;
+        box2->y0 = -8.0f;
+        box2->x1 = 8.0f;
+        box2->y1 = 8.0f;
         if (lbl_8053AAF8->mFlag7E) {
-            p->mStateDuration = 6;
+            znlj->mStateDuration = 6;
         } else {
-            p->mStateDuration = 0xc;
+            znlj->mStateDuration = 12;
         }
         break;
     }
-    case 6: {
+    case ZNLJ_STATE_LEAVE: {
         Actor_DetachFromArea(this_);
-        ZnljRect* r = &p->mBounds60;
-        r->x0 = 1.0f;
-        r->y0 = 1.0f;
-        r->x1 = -1.0f;
-        r->y1 = -1.0f;
-        p->mBounds70 = *r;
-        ZnljRect* r2 = &p->mBounds80;
-        r2->x0 = 1.0f;
-        r2->y0 = 1.0f;
-        r2->x1 = -1.0f;
-        r2->y1 = -1.0f;
-        static f32 sLandVel = 0.5f * (120.0f * -gZnljGravity);
-        p->mVelZ = sLandVel;
+        ZnljRect* box = &znlj->mBounds60;
+        box->x0 = 1.0f;
+        box->y0 = 1.0f;
+        box->x1 = -1.0f;
+        box->y1 = -1.0f;
+        znlj->mBounds70 = *box;
+        ZnljRect* box2 = &znlj->mBounds80;
+        box2->x0 = 1.0f;
+        box2->y0 = 1.0f;
+        box2->x1 = -1.0f;
+        box2->y1 = -1.0f;
+        // reaches the target point after ZNLJ_LEAVE_FRAMES frames
+        static f32 sLeaveVelZ = 0.5f * (120.0f * -gZnljGravity);
+        znlj->mVelZ = sLeaveVelZ;
         Znlj_GetTargetPosition(this_);
-        p->mVelX = (1.0f / 120.0f) * (p->mTargetX - p->mPosX);
-        p->mVelY = (1.0f / 120.0f) * (p->mTargetY - p->mPosY);
-        f32 ang = JMAAtan2Radian(p->mVelX, p->mVelY);
-        ang *= 10430.378f;
-        p->mFacingDir = ClassifyBamAngleToQuadrant((u16)(s32)ang);
-        fn_801D22DC(&p->mAnimSub, p->mFacingDir + 8, 0, 0);
+        znlj->mVelX = (1.0f / 120.0f) * (znlj->mTargetX - znlj->mPosX);
+        znlj->mVelY = (1.0f / 120.0f) * (znlj->mTargetY - znlj->mPosY);
+        f32 angle = JMAAtan2Radian(znlj->mVelX, znlj->mVelY);
+        angle *= 10430.378f; // radians to a 16-bit angle
+        znlj->mFacingDir = ClassifyBamAngleToQuadrant((u16)(s32)angle);
+        fn_801D22DC(&znlj->mAnimSub, znlj->mFacingDir + 8, 0, 0);
         break;
     }
     }
-    p->mStateTimer = 0;
-    p->mState = state;
+    znlj->mStateTimer = 0;
+    znlj->mState = state;
 }
 
 // ZNLJ init (vtable slot 1)
