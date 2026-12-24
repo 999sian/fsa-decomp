@@ -175,7 +175,7 @@ extern "C" u8 fn_80207004(u8* p) {
 extern "C" void fn_801F317C(void* p, void* box);
 extern "C" s32 fn_8023AE34(void* box, s32 room, void* info);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* info);
-extern "C" s32 fn_8023AC74(void* box, s32 room, void* info);
+extern "C" s32 FindPlayerTouchingBox(void* box, s32 room, void* info);
 extern "C" s32 fn_8023AD54(void* box, s32 room, void* info);
 extern "C" u8 fn_801CC820(s32 idx, JGeometry::TVec3f* off);
 extern "C" u8 fn_801CC538(s32 idx, void* info, JGeometry::TVec3f* out, s32* id);
@@ -203,7 +203,7 @@ extern "C" s32 fn_802070B4(u8* p) {
         useOff = fn_801CC820(idx, &off);
     } else if ((idx = fn_8023AA18(box, *(s32*)(p + 0x4), info)) >= 0) {
         isB = 1;
-    } else if ((idx = fn_8023AC74(box, *(s32*)(p + 0x4), info)) >= 0) {
+    } else if ((idx = FindPlayerTouchingBox(box, *(s32*)(p + 0x4), info)) >= 0) {
         isC = fn_801CC538(idx, info, &alt, &id);
     } else if ((idx = fn_8023AD54(box, *(s32*)(p + 0x4), info)) >= 0) {
         fn_801CC640(idx, &id, &off);

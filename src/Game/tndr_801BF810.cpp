@@ -317,7 +317,8 @@ extern "C" void fn_801C0634(char* this_) {
     fn_801CD8E4((f32*)(this_ + 0x2b8), target.x, lbl_8053ED78, lbl_8053ED34);
     fn_801CD8E4((f32*)(this_ + 0x2bc), target.y, lbl_8053ED78, lbl_8053ED34);
 
-    delta = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
+    Vec2 diff = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
+    f32 dy = diff.y;
     f32 dist;
     if (*(s32*)(this_ + 0x2a8) >= 0) {
         dist = JMAFastSqrt(fn_801D0DA0(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc));
@@ -347,7 +348,10 @@ extern "C" void fn_801C0634(char* this_) {
     if (*(u32*)(this_ + 0x230) & 0x2000) {
         ang = -ang;
     }
-    *(Vec2*)(this_ + 0x2b8) = *(Vec2*)(this_ + 0x2c0) + tndrRotate(delta, -ang);
+    s16 na = -ang;
+    f32 sn = JMASSin(na);
+    f32 cs = JMASCos(na);
+    *(Vec2*)(this_ + 0x2b8) = *(Vec2*)(this_ + 0x2c0) + Vec2(diff.x * cs - dy * sn, diff.x * sn + dy * cs);
 }
 #pragma opt_dead_code reset
 extern "C" void fn_801D01A0(void* this_, void* target, f32 maxd, f32* out);
@@ -562,7 +566,7 @@ findTarget:
 }
 
 extern "C" void fn_801F317C(void* this_, void* out);
-extern "C" s32 fn_8023AC74(void* a, u32 id, void* out);
+extern "C" s32 FindPlayerTouchingBox(void* a, u32 id, void* out);
 extern "C" s32 fn_8023AD54(void* a, u32 id, void* out);
 extern "C" u8 fn_801CC538(s32 id, void* a, void* pos, s32* out);
 extern "C" void fn_801CC640(s32 id, s32* a, void* pos);
@@ -585,7 +589,7 @@ extern "C" s32 fn_801BFAD0(char* this_) {
     v48.y = lbl_8053ED34;
     v48.z = lbl_8053ED34;
     fn_801F317C(this_, buf38);
-    id = fn_8023AC74(buf38, *(u32*)(this_ + 0x4), buf0c);
+    id = FindPlayerTouchingBox(buf38, *(u32*)(this_ + 0x4), buf0c);
     if (id >= 0) {
         hit = fn_801CC538(id, buf0c, &v54, &n8);
     } else {

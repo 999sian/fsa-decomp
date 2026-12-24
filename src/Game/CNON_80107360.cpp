@@ -163,7 +163,7 @@ extern "C" void fn_80231590(s32, void*);
 extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
 extern "C" s32 fn_8023AA18(CNON_Box*, s32, f32*);
 extern "C" s32 fn_8023AE34(CNON_Box*, s32, f32*);
-extern "C" s32 fn_8023AC74(CNON_Box*, s32, f32*);
+extern "C" s32 FindPlayerTouchingBox(CNON_Box*, s32, f32*);
 extern "C" s32 fn_8023AD54(CNON_Box*, s32, f32*);
 extern "C" void fn_801CC820(s32, s32);
 extern "C" void fn_801CC538(s32, f32*, f32*, s32);
@@ -279,7 +279,7 @@ static inline bool CNON_hitWall(CNON* this_) {
         fn_801CC820(h, 0);
         return true;
     }
-    if ((h = fn_8023AC74(&box, this_->m04, zero)) >= 0) {
+    if ((h = FindPlayerTouchingBox(&box, this_->m04, zero)) >= 0) {
         fn_801CC538(h, zero, out, 0);
         return true;
     }
@@ -338,7 +338,7 @@ static inline bool CNON_hitWallBox(CNON* this_, CNON_Box& box, f32* out) {
         fn_801CC820(h, 0);
         return true;
     }
-    if ((h = fn_8023AC74(&box, this_->m04, zero)) >= 0) {
+    if ((h = FindPlayerTouchingBox(&box, this_->m04, zero)) >= 0) {
         fn_801CC538(h, zero, out, 0);
         return true;
     }

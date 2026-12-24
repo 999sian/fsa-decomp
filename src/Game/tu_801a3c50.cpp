@@ -315,7 +315,7 @@ extern "C" s32 fn_801A46FC(void* this_, void* a4, void* a5) {
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5);
-extern "C" s32 fn_8023AC74(void*, s32, void*);
+extern "C" s32 FindPlayerTouchingBox(void*, s32, void*);
 extern "C" s32 fn_8023B22C(s32);
 extern "C" u8 fn_801EAC20(void*, s32);
 extern "C" s32 IsPlayerLinked(void*);
@@ -339,7 +339,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
             target = (u8*)ActorPool_GetByHandle(GetActorPool(), handle);
             if (target) {
                 JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(target + 0xC));
-                id = fn_8023AC74((void*)id, *(s32*)(this_ + 4), (void*)out);
+                id = FindPlayerTouchingBox((void*)id, *(s32*)(this_ + 4), (void*)out);
                 if (id >= 0) lbl_8053A100 = id;
                 ((SayaActor*)this_)->v44();
                 if (kind == 8 && *(s32*)(target + 4) != 0) {
@@ -370,7 +370,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
     result = *(s32*)(this_ + 4);
     u8 (*mgr)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
     if (mgr[1][result + 0x31df] == 0 && *(f32*)(this_ + 0x14) > 32.0f) return 0;
-    id = fn_8023AC74((void*)id, *(s32*)(this_ + 4), (void*)out);
+    id = FindPlayerTouchingBox((void*)id, *(s32*)(this_ + 4), (void*)out);
     if (id < 0) return 0;
     result = 0;
     other = (u8*)fn_8023B22C(id);
@@ -472,7 +472,7 @@ extern "C" s32 fn_801A4D1C(void* this_, void* a4, void* a5) {
     return fn_801A4754((u8*)target, a4, a5);
 }
 
-extern "C" s32 fn_8023AC74(void* a, s32 room, void* b);
+extern "C" s32 FindPlayerTouchingBox(void* a, s32 room, void* b);
 extern "C" s32 fn_8023B22C(s32 id);
 extern "C" u8 fn_801EAC20(void* list, s32 idx);
 extern "C" s32 IsPlayerLinked(void* a);

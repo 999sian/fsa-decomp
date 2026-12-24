@@ -213,7 +213,7 @@ extern f32 lbl_8053F96C;
 extern "C" void fn_801F317C(char* this_, u8* buf);
 extern "C" s32 fn_8023AE34(u8* buf, u32 id, f32* pos);
 extern "C" s32 fn_8023AA18(u8* buf, u32 id, f32* pos);
-extern "C" s32 fn_8023AC74(u8* buf, u32 id, f32* pos);
+extern "C" s32 FindPlayerTouchingBox(u8* buf, u32 id, f32* pos);
 extern "C" s32 fn_8023AD54(u8* buf, u32 id, f32* pos);
 extern "C" u8 fn_801CC820(s32 id, f32* v);
 extern "C" void fn_801CC538(s32 id, f32* pos, f32* buf, s32* out);
@@ -248,7 +248,7 @@ extern "C" u8 fn_8020A11C(char* this_) {
         if (id >= 0) {
             wall = 1;
         } else {
-            id = fn_8023AC74(bufC, *(u32*)(this_ + 0x4), pos);
+            id = FindPlayerTouchingBox(bufC, *(u32*)(this_ + 0x4), pos);
             if (id >= 0) {
                 fn_801CC538(id, pos, 0, &n);
             } else {

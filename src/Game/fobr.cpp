@@ -263,7 +263,7 @@ extern "C" s32 fn_8020B918(u8* this_) {
 
 extern "C" void fn_801F317C(void*, void*);
 extern "C" s32 fn_8023AE34(void*, s32, void*);
-extern "C" s32 fn_8023AC74(void*, s32, void*);
+extern "C" s32 FindPlayerTouchingBox(void*, s32, void*);
 extern "C" s32 fn_8023AD54(void*, s32, void*);
 extern "C" u8 fn_801CC820(s32, FobrVec*);
 extern "C" u8 fn_801CC538(s32, void*, FobrVec*, s32);
@@ -285,7 +285,7 @@ extern "C" s32 fn_8020BA58(u8* p) {
     idx = fn_8023AE34(box, *(s32*)(p + 0x4), info);
     if (idx >= 0) {
         useOff = fn_801CC820(idx, (FobrVec*)&off);
-    } else if ((idx = fn_8023AC74(box, *(s32*)(p + 0x4), info)) >= 0) {
+    } else if ((idx = FindPlayerTouchingBox(box, *(s32*)(p + 0x4), info)) >= 0) {
         isC = fn_801CC538(idx, info, (FobrVec*)&alt, 0);
     } else if ((idx = fn_8023AD54(box, *(s32*)(p + 0x4), info)) >= 0) {
         fn_801CC640(idx, 0, (FobrVec*)&off);

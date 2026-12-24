@@ -377,7 +377,7 @@ extern "C" u8 fn_801DDBE4(u8* boss) {
 
 extern "C" s32 fn_8023AE34(f32* pos, s32 arg, f32* out);
 extern "C" s32 fn_8023AA18(f32* pos, s32 arg, f32* out);
-extern "C" s32 fn_8023AC74(f32* pos, s32 arg, f32* out);
+extern "C" s32 FindPlayerTouchingBox(f32* pos, s32 arg, f32* out);
 extern "C" s32 fn_8023AD54(f32* pos, s32 arg, f32* out);
 extern "C" void fn_801D9C58(void* this_, s32 state);
 extern const f32 lbl_8053F3B0;
@@ -408,7 +408,7 @@ extern "C" s32 fn_801DE018(char* this_) {
         if (res < 0) {
             res = fn_8023AA18(&box.i.x, *(s32*)(this_ + 4), tmp);
             if (res < 0) {
-                res = fn_8023AC74(&box.i.x, *(s32*)(this_ + 4), tmp);
+                res = FindPlayerTouchingBox(&box.i.x, *(s32*)(this_ + 4), tmp);
                 if (res < 0) res = fn_8023AD54(&box.i.x, *(s32*)(this_ + 4), tmp);
             }
         }

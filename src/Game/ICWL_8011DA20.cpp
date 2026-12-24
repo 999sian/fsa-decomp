@@ -44,7 +44,7 @@ extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_80239914(void* box, u32 a, u32 b);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* vec = 0);
 extern "C" s32 fn_8023AB94(void* box, s32 room, void* vec);
-extern "C" s32 fn_8023AC74(void* box, s32 room, void* vec);
+extern "C" s32 FindPlayerTouchingBox(void* box, s32 room, void* vec);
 extern "C" s32 fn_8023AD54(void* box, s32 room, void* vec);
 extern "C" s32 fn_8023AE34(void* box, s32 room, void* vec);
 extern "C" void fn_802379E4(s32 idx, void* vec);
@@ -233,7 +233,7 @@ static inline bool icwlHitObject(u8* this_) {
         fn_801CC820(idx, 0);
         return true;
     }
-    idx = fn_8023AC74(&box, *(s32*)(this_ + 0x4), &v);
+    idx = FindPlayerTouchingBox(&box, *(s32*)(this_ + 0x4), &v);
     if (idx >= 0) {
         fn_801CC538(idx, &v, out, 0);
         return true;

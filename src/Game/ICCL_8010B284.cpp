@@ -275,7 +275,7 @@ extern "C" void v03__5ActorFv(void* this_);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_8023AA18(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" s32 fn_8023AE34(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
-extern "C" s32 fn_8023AC74(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
+extern "C" s32 FindPlayerTouchingBox(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" s32 fn_8023AD54(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" s32 fn_8023AB94(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" void fn_801CC820(s32 player, s32 a);
@@ -324,7 +324,7 @@ static inline bool icclHitPlayer(char* p) {
         fn_801CC820(pl, 0);
         return true;
     }
-    pl = fn_8023AC74(&box, *(s32*)(p + 4), &dir);
+    pl = FindPlayerTouchingBox(&box, *(s32*)(p + 4), &dir);
     if (pl >= 0) {
         JGeometry::TVec3<f32> out;
         fn_801CC538(pl, &dir, &out, 0);
