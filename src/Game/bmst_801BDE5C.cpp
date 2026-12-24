@@ -336,8 +336,9 @@ static inline void bmstGetOrbPos(char* this_, JGeometry::TVec3<f32>* out) {
     s16 angle = *(s16*)(this_ + 0x2a8);
     f32 z = *(f32*)(this_ + 0x14);
     f32 c = JMASCos(angle);
+    f32 y = 6.0f * c + *(f32*)(this_ + 0x10);
     out->z = z;
-    f32 y = -15.0f + (6.0f * c + *(f32*)(this_ + 0x10));
+    y = -15.0f + y;
     f32 x = 10.0f * JMASSin(angle) + *(f32*)(this_ + 0xc);
     out->x = x;
     out->y = y;
@@ -371,26 +372,7 @@ static inline void bmstSetupBomb(char* this_, s32 id, const JGeometry::TVec3<f32
 extern "C" void fn_801BE86C(char* this_) {
     JGeometry::TVec3<f32> pos;
     bmstGetOrbPos(this_, &pos);
-    s32 id = Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1);
-    if (id >= 0) {
-        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (actor != 0) {
-            s16 b;
-            BOOL flag = FALSE;
-            if (pos.y >= -15.0f + *(f32*)(this_ + 0x10)) {
-                flag = TRUE;
-            }
-            b = *(s16*)(this_ + 0x2a8);
-            *(s16*)(actor + 0x94) = flag;
-            f32 c = JMASCos(b);
-            JGeometry::TVec2<f32> dir;
-            dir.set(10.0f * JMASSin(b), 6.0f * c);
-            dir.normalize();
-            dir.scale(10.5f);
-            JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
-            *(JGeometry::TVec3<f32>*)(actor + 0x3c) = vel;
-        }
-    }
+    bmstSetupBomb(this_, Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1), pos);
 }
 #pragma dont_inline reset
 
