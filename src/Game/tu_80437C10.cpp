@@ -59,7 +59,7 @@ static inline void markerRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32& s) {
 static inline bool isMarkerOn(u8 mask) { return (lbl_80529DEC[0x236] & mask) != 0; }
 #pragma opt_lifetimes off
 #pragma opt_lifetimes on
-extern "C" void fn_80437C10(u8* self) {
+extern "C" void DrawGbaOutMarkers(u8* self) {
     for (int i = 0; i < 4; i++) {
         u8 mask = 1 << i;
         u32 active = isMarkerOn(mask);
