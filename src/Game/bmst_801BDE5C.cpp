@@ -360,6 +360,14 @@ static inline void bmstLaunchBomb(char* bomb, s16 angle, BOOL front) {
     JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
     *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
 }
+static inline void bmstSetupBomb(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
+    if (id >= 0) {
+        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+        if (bomb != 0) {
+            bmstLaunchBomb(bomb, *(s16*)(this_ + 0x2a8), bmstIsOrbInFront(this_, pos));
+        }
+    }
+}
 
 #pragma dont_inline on
 extern "C" void fn_801BE86C(char* this_) {
