@@ -114,10 +114,10 @@ static inline void WarpTileQuad802F(u16 tile, f32 x, f32 y, f32 top, f32 bottom)
 }
 static inline void PlainTileQuad802F(u16 tile, f32 x, f32 y) {
     u16 index=tile&0xfff;
-    GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=lbl_805414F8;GXWGFifo.u16=index;
-    GXWGFifo.f32=lbl_80541510+x;GXWGFifo.f32=y;GXWGFifo.f32=lbl_805414F8;GXWGFifo.u16=index^0x400;
-    GXWGFifo.f32=lbl_80541510+x;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=lbl_805414F8;GXWGFifo.u16=index^0xc00;
-    GXWGFifo.f32=x;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=lbl_805414F8;GXWGFifo.u16=index^0x800;
+    GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
+    GXWGFifo.f32=lbl_80541510+x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
+    GXWGFifo.f32=lbl_80541510+x;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
+    GXWGFifo.f32=x;GXWGFifo.f32=lbl_80541510+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
 }
 
 extern "C" f32 lbl_80541574;
