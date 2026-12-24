@@ -914,38 +914,6 @@ static inline u8 TrailClampColor802F(s32 v) {
 static inline s32 TrailMin802F(s32 a, s32 b) {
     return a < b ? a : b;
 }
-static inline int TrailMinInt802F(int a, int b) {
-    return a < b ? a : b;
-}
-static inline s32 TrailClampElse802F(s32 v) {
-    s32 c;
-    if (v < 0xff) {
-        c = v;
-    } else {
-        c = 0xff;
-    }
-    return c;
-}
-static inline s32 TrailClampS32802F(s32 v) {
-    s32 c = 0xff;
-    if (v < 0xff) {
-        c = v;
-    }
-    return c;
-}
-static inline u8 TrailClampRet802F(s32 v) {
-    if (v < 0xff) {
-        return v;
-    }
-    return 0xff;
-}
-static inline void TrailAddColors802F(JUtility::TColor* dst, const TrailDrawRec802F* rec, const u8* add) {
-    dst->set(TrailMin802F(rec->addR + add[0], 0xff), TrailMin802F(rec->addG + add[1], 0xff),
-             TrailMin802F(rec->addB + add[2], 0xff), TrailMin802F(rec->addA + add[3], 0xff));
-}
-static inline void TrailMulColors802F(JUtility::TColor* dst, const TrailDrawRec802F* rec, const u8* mul) {
-    dst->set(rec->mulR * mul[0] / 255, rec->mulG * mul[1] / 255, rec->mulB * mul[2] / 255, rec->mulA * mul[3] / 255);
-}
 #pragma opt_common_subs on
 extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 param_5, s32 param_6, u8* __restrict param_7) {
     SpriteTrails802F* self = (SpriteTrails802F*)this_;
@@ -975,8 +943,8 @@ extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 par
                 trail->timg = param_5;
                 trail->tiles = param_6;
                 trail->mulColor.set(r, g, b, a);
-                trail->addColor.set(TrailClampColor802F(rec->addR + add[0]), TrailClampColor802F(rec->addG + add[1]),
-                                    TrailClampColor802F(rec->addB + add[2]), TrailClampColor802F(rec->addA + add[3]));
+                trail->addColor.set(TrailMin802F(rec->addR + add[0], 0xff), TrailMin802F(rec->addG + add[1], 0xff),
+                                    TrailMin802F(rec->addB + add[2], 0xff), TrailClampColor802F(rec->addA + add[3]));
                 void* matrix = *(void**)(param_7 + 0x18);
                 trail->rec = *rec;
                 trail->rec.b2c = 0;
