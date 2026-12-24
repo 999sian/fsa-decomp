@@ -495,9 +495,10 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         self[0x233] = 1;
         break;
     case 5: {
-        f32 x = (s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4) / 2.0f;
-        f32 y = (s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6) / 2.0f;
-        screenPos.set(x, y, 0.0f);
+        u8* render = *(u8**)(sManager__8JUTVideo + 4);
+        screenPos.x = (s32)*(u16*)(render + 4) / 2.0f;
+        screenPos.y = (s32)*(u16*)(render + 6) / 2.0f;
+        screenPos.z = 0.0f;
         screenPos.y += -16.0f;
         fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
         if (stateMessage(self, sMessageIds, screenPos, screenArg))
