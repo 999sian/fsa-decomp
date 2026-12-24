@@ -2921,14 +2921,6 @@ static inline u8 showMessageAt(s32 p, s32 a, u32 id, s32 p3, const JGeometry::TV
     return fn_8038A42C((s32)lbl_8053AD78, p, a, id, p3, &v, flags);
 }
 
-static inline u32 linkedMessageId(s32 p, u32 id) {
-    s32 q = resolvePlayer(p);
-    Inf1* inf = &lbl_8053AD78->p8->inf;
-    char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
-    if (e[0] == 0x1a && e[2] == 2 && e[4] == 5) id = *(s32*)(e + 5);
-    return fn_80383EB0(q, id);
-}
-
 static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     s32 q = resolvePlayer(a);
     s32 f4 = flags & 4;
