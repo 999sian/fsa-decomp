@@ -88,7 +88,7 @@ extern "C" void* fn_80224084(void* this_) {
 
 // ---- fn_802233A4 / fn_802235B0 / fn_80223608 / fn_80223F14 ----
 extern "C" {
-extern f32 lbl_8053EFB8;
+extern f32 gZnljGravity;
 s32 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 void fn_80221250(void* this_);
 void fn_801CE4E8(void* this_);
@@ -155,7 +155,7 @@ void fn_802235B0(void* this_) {
         fn_80221250(this_);
         break;
     case 6:
-        *(f32*)(p + 0x44) += lbl_8053EFB8;
+        *(f32*)(p + 0x44) += gZnljGravity;
         break;
     default:
         fn_801CE4E8(this_);

@@ -56,7 +56,7 @@ extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern "C" f32 lbl_8053F970;
 extern "C" const f32 lbl_8053F964;
-extern "C" f32 lbl_8053EFB8;
+extern "C" f32 gZnljGravity;
 extern "C" const f32 lbl_8053F968;
 extern "C" f32 lbl_8053F98C;
 extern "C" f32 lbl_8053F990;
@@ -282,7 +282,7 @@ extern "C" void fn_8020A2C0(void* this_) {
     char* p = (char*)this_;
     switch (*(s32*)(p + 0x248)) {
     case 3:
-        *(f32*)(p + 0x44) += lbl_8053F970 * lbl_8053EFB8;
+        *(f32*)(p + 0x44) += lbl_8053F970 * gZnljGravity;
         break;
     case 1:
     case 5:
@@ -299,7 +299,7 @@ extern "C" void fn_8020A2C0(void* this_) {
             *(f32*)(p + 0x40) = *(f32*)(p + 0x3c) = lbl_8053F964;
             break;
         }
-        *(f32*)(p + 0x44) += lbl_8053EFB8;
+        *(f32*)(p + 0x44) += gZnljGravity;
         break;
     default:
         *(f32*)(p + 0x40) = *(f32*)(p + 0x3c) = lbl_8053F964;
@@ -555,7 +555,7 @@ extern "C" void fn_8020A384(u8* this_) {
 #pragma opt_propagation off
 // Puts a FOSL slime in a new state: starts the state's animation and works out the velocity of its hop.
 // A hop rises at half of (frames in the air * gravity), so that it lands right when its time is up
-// (12 frames, or 22 for the long jump; lbl_8053EFB8 is the gravity, -0.2).
+// (12 frames, or 22 for the long jump; gZnljGravity is the gravity, -0.2).
 extern "C" void fn_8020AA78(u8* this_, s32 state) {
     Fosl* slime = (Fosl*)this_;
     if (slime->mFlags & FOSL_FLAG_DISMISSED) {
@@ -589,7 +589,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         velY = slime->mReturnOffsetY;
         velX = rate * velX;
         velY = rate * velY;
-        f32 velZ = 0.5f * (12.0f * -lbl_8053EFB8);
+        f32 velZ = 0.5f * (12.0f * -gZnljGravity);
         slime->mHopVelX = velX;
         slime->mHopVelY = velY;
         slime->mHopVelZ = velZ;
@@ -622,7 +622,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
             slime->mHopVelY = -1.4f;
             break;
         }
-        slime->mHopVelZ = 0.5f * (12.0f * -lbl_8053EFB8);
+        slime->mHopVelZ = 0.5f * (12.0f * -gZnljGravity);
         slime->mHopsLeft = slime->mOrderedHops;
         if (slime->mHopsLeft < 1) {
             slime->mHopsLeft = 1;
@@ -642,7 +642,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         f32 velY = JMath::sincosTable_.cosShort(angle);
         f32 velX = JMath::sincosTable_.sinShort(angle);
         velX *= 4.0f;
-        f32 velZ = 0.5f * (12.0f * -lbl_8053EFB8);
+        f32 velZ = 0.5f * (12.0f * -gZnljGravity);
         slime->mHopVelX = velX;
         slime->mHopVelY = fobrScale(velY, 4.0f);
         slime->mHopVelZ = velZ;
@@ -656,7 +656,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         f32 velY = rate * (slime->mJumpTargetY - slime->mPos.y);
         f32 velX = rate;
         velX *= slime->mJumpTargetX - slime->mPos.x;
-        f32 velZ = 0.5f * (22.0f * -lbl_8053EFB8);
+        f32 velZ = 0.5f * (22.0f * -gZnljGravity);
         slime->mHopVelX = velX;
         slime->mHopVelY = velY;
         slime->mHopVelZ = velZ;
@@ -784,7 +784,7 @@ extern "C" void fn_8020AE50(u8* this_) {
         f32 y = JMath::sincosTable_.cosShort(ang);
         f32 x = JMath::sincosTable_.sinShort(ang);
         x *= 1.5f;
-        f32 z = 0.5f * (50.0f * (0.3f * -lbl_8053EFB8));
+        f32 z = 0.5f * (50.0f * (0.3f * -gZnljGravity));
         *(f32*)(this_ + 0x2B4) = x;
         *(f32*)(this_ + 0x2B8) = fobrScale(y, 1.5f);
         *(f32*)(this_ + 0x2BC) = z;

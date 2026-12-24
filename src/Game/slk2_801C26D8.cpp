@@ -41,7 +41,7 @@ extern "C" void fn_80214900(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern void* lbl_8053AC98;
 extern "C" void fn_801C12B8(void* rec);
-extern const f32 lbl_8053EFB8;
+extern const f32 gZnljGravity;
 extern const f32 lbl_8053EE08;
 extern const f32 lbl_8053EE0C;
 extern const f32 lbl_8053EE10;
@@ -254,7 +254,7 @@ extern "C" void fn_801C2BF4(void* this_) {
     case 6:
     case 0x14:
     case 0x1e:
-        *(f32*)(p + 0x44) += lbl_8053EFB8;
+        *(f32*)(p + 0x44) += gZnljGravity;
         return;
     }
     f32 scale = *(f32*)(p + 0x254);
@@ -298,14 +298,14 @@ extern "C" void fn_801C2BF4(void* this_) {
     ((ItemBase*)this_)->v31();
 }
 
-extern const f32 lbl_8053EFB8;
+extern const f32 gZnljGravity;
 extern const f32 lbl_8053EFBC;
 extern "C" void fn_801C2D40(u8* this_) {
     if (*(s32*)(this_ + 0xd8) > 0 && *(s32*)(this_ + 0xf8) == 2) {
         return;
     }
     f32 min = -lbl_8053EFBC;
-    *(f32*)(this_ + 0x44) += lbl_8053EFB8;
+    *(f32*)(this_ + 0x44) += gZnljGravity;
     if (*(f32*)(this_ + 0x44) < min) {
         *(f32*)(this_ + 0x44) = min;
     }
@@ -915,7 +915,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
                 *(s16*)(p + 0x33c) = 0;
                 fn_800FEB78(p + 0x340, 0);
             } else if (*(u16*)fn_801C0D70() & 4) {
-                *(f32*)(p + 0x44) = lbl_8053EE38 * (-lbl_8053EFB8 * (f32)*(s32*)(p + 0x250));
+                *(f32*)(p + 0x44) = lbl_8053EE38 * (-gZnljGravity * (f32)*(s32*)(p + 0x250));
                 f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40));
                 *(s16*)(p + 0x33c) = (s16)(ang * lbl_8053EE4C);
                 fn_800FEB78(p + 0x340, 4);
@@ -1041,7 +1041,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         *(f32*)(p + 0x258) = lbl_8053EE08;
         *(u32*)(p + 0x230) |= 0x100;
         slk2SetBoxes(p, lbl_8053EE28, lbl_8053EE50);
-        ((JGeometry::TVec3f*)(p + 0x3c))->set(lbl_8053EE54 * (*(f32*)(p + 0x32c) - *(f32*)(p + 0xc)), lbl_8053EE54 * (*(f32*)(p + 0x330) - *(f32*)(p + 0x10)), lbl_8053EE38 * (lbl_8053EE24 * -lbl_8053EFB8));
+        ((JGeometry::TVec3f*)(p + 0x3c))->set(lbl_8053EE54 * (*(f32*)(p + 0x32c) - *(f32*)(p + 0xc)), lbl_8053EE54 * (*(f32*)(p + 0x330) - *(f32*)(p + 0x10)), lbl_8053EE38 * (lbl_8053EE24 * -gZnljGravity));
         {
             f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40));
             *(s16*)(p + 0x33c) = (s16)(ang * lbl_8053EE4C);
@@ -1137,7 +1137,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
             fn_801D3320(this_);
             Actor_PlaySound(this_, 0x40036, 0);
         }
-        ((JGeometry::TVec3f*)(p + 0x3c))->set(lbl_8053EE54 * (*(f32*)(p + 0x32c) - *(f32*)(p + 0xc)), lbl_8053EE54 * (*(f32*)(p + 0x330) - *(f32*)(p + 0x10)), lbl_8053EE38 * (lbl_8053EE24 * -lbl_8053EFB8));
+        ((JGeometry::TVec3f*)(p + 0x3c))->set(lbl_8053EE54 * (*(f32*)(p + 0x32c) - *(f32*)(p + 0xc)), lbl_8053EE54 * (*(f32*)(p + 0x330) - *(f32*)(p + 0x10)), lbl_8053EE38 * (lbl_8053EE24 * -gZnljGravity));
         {
             f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40));
             *(s16*)(p + 0x33c) = (s16)(ang * lbl_8053EE4C);

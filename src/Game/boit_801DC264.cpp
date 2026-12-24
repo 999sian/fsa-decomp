@@ -14,7 +14,7 @@ extern const f32 lbl_8053F35C;
 
 extern "C" {
 }
-extern f32 lbl_8053EFB8;
+extern f32 gZnljGravity;
 extern "C" void fn_801CE2BC(void* this_);
 struct ActorSlot37 {
     virtual void v0();
@@ -158,7 +158,7 @@ extern "C" void fn_801DC758(void* thisPtr)
     *(f32*)((char*)thisPtr + 0x3c) = zero;
     *(f32*)((char*)thisPtr + 0x44) = zero;
     if (*(s32*)((char*)thisPtr + 0x248) == 2) {
-        f32 kick = __fabsf(lbl_8053EFB8);
+        f32 kick = __fabsf(gZnljGravity);
         f32 vy = *(f32*)((char*)thisPtr + 0x40);
         *(f32*)((char*)thisPtr + 0x40) = vy + kick;
     } else {

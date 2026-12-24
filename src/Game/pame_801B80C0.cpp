@@ -392,7 +392,7 @@ extern "C" s32 fn_801B8518(u8* this_) {
 }
 
 extern "C" void fn_801CE4E8(void* this_);
-extern const f32 lbl_8053EFB8;
+extern const f32 gZnljGravity;
 
 static inline void pameApproach(f32* v, f32 target, s32 n) {
     if ((f32)n < *(f32*)__float_epsilon) {
@@ -404,7 +404,7 @@ static inline void pameApproach(f32* v, f32 target, s32 n) {
 
 extern "C" void fn_801B89DC(u8* this_) {
     if (*(s32*)(this_ + 0x248) == 5) {
-        *(f32*)(this_ + 0x44) += lbl_8053EFB8;
+        *(f32*)(this_ + 0x44) += gZnljGravity;
         s32 n = *(s32*)(this_ + 0x250) - *(s32*)(this_ + 0x24c);
         if (n > 0 && n < 30) {
             pameApproach((f32*)(this_ + 0x3c), 0.0f, n);

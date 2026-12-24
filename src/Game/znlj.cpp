@@ -177,7 +177,7 @@ struct ZnljVt {
 };
 
 extern "C" {
-extern f32 lbl_8053EFB8;
+extern f32 gZnljGravity;
 extern const f32 lbl_8053FE70;
 extern ZnljGame* lbl_8053AAF8;
 void fn_80221250(void* this_);
@@ -206,7 +206,7 @@ void fn_80220680(void* this_) {
         break;
     case 4:
     case 6:
-        p->mVelZ += lbl_8053EFB8;
+        p->mVelZ += gZnljGravity;
         break;
     default:
         p->mVelX = 0.0f;
@@ -302,7 +302,7 @@ void Znlj_SetState(void* this_, s32 state) {
         r2->y0 = 1.0f;
         r2->x1 = -1.0f;
         r2->y1 = -1.0f;
-        static f32 sJumpVel = 0.5f * (45.0f * -lbl_8053EFB8);
+        static f32 sJumpVel = 0.5f * (45.0f * -gZnljGravity);
         p->mVelZ = sJumpVel;
         switch (p->mJumpAxis) {
         case 0:
@@ -362,7 +362,7 @@ void Znlj_SetState(void* this_, s32 state) {
         r2->y0 = 1.0f;
         r2->x1 = -1.0f;
         r2->y1 = -1.0f;
-        static f32 sLandVel = 0.5f * (120.0f * -lbl_8053EFB8);
+        static f32 sLandVel = 0.5f * (120.0f * -gZnljGravity);
         p->mVelZ = sLandVel;
         Znlj_GetTargetPosition(this_);
         p->mVelX = (1.0f / 120.0f) * (p->mTargetX - p->mPosX);

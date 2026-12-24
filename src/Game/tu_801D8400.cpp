@@ -230,7 +230,7 @@ extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801DE12C(void* this_);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern const f32 lbl_8053F1F0;
-extern f32 lbl_8053EFB8;
+extern f32 gZnljGravity;
 
 extern "C" void fn_801D882C(char* p) {
     switch (*(s32*)(p + 0x248)) {
@@ -252,7 +252,7 @@ extern "C" void fn_801D882C(char* p) {
         case 8:
         case 0x10:
         {
-            f32 kick = __fabsf(lbl_8053EFB8);
+            f32 kick = __fabsf(gZnljGravity);
             f32 vy = *(f32*)(p + 0x40);
             *(f32*)(p + 0x40) = vy + kick;
         }
