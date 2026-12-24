@@ -56,28 +56,6 @@ static inline u8 Rusa_IsActive(char* p) {
 
 extern const f32 lbl_8053FB04;
 
-static inline void Rusa_CalcPush(char* p, const JGeometry::TVec3f* v, JGeometry::TVec3f* out) {
-    out->set(0.0f, 0.0f, 0.0f);
-    if (v->z <= 0.0f && *(s32*)(p + 0x248) != 0) {
-        f32 rad = lbl_8053FAFC * (lbl_8053FB00 * *(f32*)(p + 0x54));
-        if (rad > lbl_8053FB04) {
-            f32 dx = v->x - *(f32*)(p + 0xc);
-            f32 dy = v->y - *(f32*)(p + 0x10);
-            f32 dx2 = dx * dx;
-            f32 dy2 = dy * dy;
-            f32 d = JMAFastSqrt(dx2 + dy2);
-            if (lbl_8053FB04 < d && d <= rad) {
-                out->sub(*(JGeometry::TVec3f*)(p + 0xc), *v);
-                out->z = 0.0f;
-                out->normalize();
-                                                    f32 f = d - lbl_8053FB04;
-                  f32 m = *(f32*)(p + 0x3a4);
-                  out->scale((f32)__fsel(f - m, m, f));
-            }
-        }
-    }
-}
-
 
 extern "C" u8 isRoomSwitchSet(void* cr, s32 id);
 extern "C" s32 fn_801D05F8(char* p, void* pos, f32 r);
