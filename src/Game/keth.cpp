@@ -161,9 +161,10 @@ extern "C" double fabs(double);
 extern f32 sincosTable___5JMath[];
 // Offsets `pos` by `radius` along the angle `a`
 static inline void kethOrbit(f32* pos, const f32* center, f32 radius, u16 a) {
-    const f32* table = sincosTable___5JMath;
-    f32 sx = radius * table[(a >> 5) * 2];
-    f32 cy = radius * table[(a >> 5) * 2 + 1];
+    struct SinCos { f32 s, c; };
+    const SinCos* table = (const SinCos*)sincosTable___5JMath;
+    f32 sx = radius * table[a >> 5].s;
+    f32 cy = radius * table[a >> 5].c;
     pos[0] = center[0] + sx;
     pos[1] = center[1] + cy;
 }
@@ -323,11 +324,7 @@ extern "C" void fn_8015CCF8(char* this_) {
         break;
     case 3: {
         fn_801F71A4((f32*)(this_ + 0x26c), *(f32*)(this_ + 0x270), 0.3f, 0.5f);
-        f32 radius = *(f32*)(this_ + 0x26c);
-        f32 sx = radius * sincosTable___5JMath[((u16)(*(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244)) >> 5) * 2];
-        f32 cy = radius * sincosTable___5JMath[((u16)(*(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244)) >> 5) * 2 + 1];
-        *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x280) + sx;
-        *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x284) + cy;
+        kethOrbit((f32*)(this_ + 0xc), (f32*)(this_ + 0x280), *(f32*)(this_ + 0x26c), *(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244));
         *(s32*)(this_ + 0x244) += 0x200;
         if (*(s32*)(this_ + 0x234) <= 0) {
             ++*(s32*)(this_ + 0x258);
