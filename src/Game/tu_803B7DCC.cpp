@@ -364,7 +364,7 @@ private:
     u8 pad[0x5c];
 };
 
-extern "C" void* fn_803B8414(u8* this_) {
+extern "C" void* StageScreen_ctor(u8* this_) {
     int i;
     void* res;
     void* pic;

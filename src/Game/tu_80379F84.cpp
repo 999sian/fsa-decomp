@@ -281,7 +281,7 @@ extern "C" void* __nw__FUl(u32 size);
 extern "C" u32 getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" void fn_80158B3C(void* p);
 extern "C" void __ct__11TotalScreenFv(void* p);
-extern "C" void fn_803B8414(void* p);
+extern "C" void StageScreen_ctor(void* p);
 extern "C" void fn_803B6FD8(void* p);
 extern "C" void MemCardMenu_Init(void* a, void* b, s32 c);
 
@@ -290,7 +290,7 @@ struct MenuMainScreen {
     u8 mData[0x4e0];
 };
 struct StageScreen {
-    StageScreen() { fn_803B8414(this); }
+    StageScreen() { StageScreen_ctor(this); }
     u8 mData[0x2a0];
 };
 struct TotalScreenObject {
