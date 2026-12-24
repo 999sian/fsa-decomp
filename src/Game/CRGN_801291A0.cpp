@@ -30,8 +30,6 @@ struct CRGNState {
     u32 flags280;
 };
 
-extern s32 lbl_80465000[];
-
 // Which spawn parameter bits allow each item, the bit of flags280 it sets, and the item
 static const s32 sItemParamBits[11] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 static const s32 sItemFlagBits[11] = {18, 19, 20, 21, 22, 23, 24, 25, 26, 4, 4};
