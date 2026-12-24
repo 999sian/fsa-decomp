@@ -111,7 +111,7 @@ u8 fn_801EAC54(void* sub, s32 v);
 s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern const f32 lbl_8053F774;
 void fn_801F0E34(Actor* a, u32 code, u32 z);
-typedef Actor ActorArg;
+typedef const Actor ActorArg;
 s32 fn_801F285C(ActorArg* a, f32* b, u32* c, u32 e, s32 d);
 void* GetPlayerPosition(u32 i);
 u32 fn_8023B6CC(u32 i);
