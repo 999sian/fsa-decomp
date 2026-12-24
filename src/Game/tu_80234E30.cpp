@@ -1500,7 +1500,7 @@ int fn_8023CE10(int idx) {
     return 0;
 }
 
-u16 fn_8023CEAC(int idx, int view) {
+u16 GetPlayerScreenY(int idx, int view) {
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(idx)) return 0xe0;
     if (!isPlayerEnabled(view)) return 0xe0;
