@@ -42,7 +42,7 @@ extern void* gSoundMgr;
 extern "C" void fn_801F02BC(void* p, f32 a, f32 b, const char* s, s32 x, s32 y, s32 z, s32 w, s32 v);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 fn_8022F340(u32 p);
-extern "C" void fn_8019E480(u8* p);
+extern "C" void Syky_DrawRotatedSprite(u8* p);
 extern "C" void fn_8019E7A4(u8* p);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const f32 lbl_8053E464;
@@ -146,14 +146,14 @@ extern "C" void fn_8019E37C(u8* p) {
     case 1:
     case 2:
     case 4:
-        fn_8019E480(p);
+        Syky_DrawRotatedSprite(p);
         break;
     case 3:
         fn_8019E7A4(p);
         break;
     }
 }
-extern "C" void fn_8019E480(u8* p) {
+extern "C" void Syky_DrawRotatedSprite(u8* p) {
     DrawRec rec;
     f32 mtx[3][4];
     f32 zero = 0.0f;
