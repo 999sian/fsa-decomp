@@ -41,7 +41,7 @@ class RupyDeletable {
 public:
     virtual ~RupyDeletable();
 };
-extern "C" void* fn_8044C1CC(void** this_, s16 param_2) {
+extern "C" void* PrologueText_Delete(void** this_, s16 param_2) {
     if (this_ != nullptr) {
         void** p = this_;
         s32 i = 0;
