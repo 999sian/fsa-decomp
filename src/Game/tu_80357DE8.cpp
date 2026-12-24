@@ -63,11 +63,14 @@ static inline bool boxesOverlap(const JGeometry::TBox2<f32>& a, const JGeometry:
 struct LogActor : Actor {
 };
 
+/* Checks the actor still rests on a log ('MRTA' actor on the ground): kind 0/1 tests its own box,
+   kind 2/3 tests both ends (40 units either side along x or y). With no log underneath, the actor
+   gets event 3 and detaches. */
 extern "C" void fn_80357E4C(Actor* self)
 {
     s32 count;
     s32 offset;
-    s32 hit = -1;
+    s32 logHandle = -1;
     switch (*(s32*)((u8*)self + 0x234)) {
     case 0:
     case 1: {
@@ -83,13 +86,13 @@ extern "C" void fn_80357E4C(Actor* self)
                     fn_801F31C4(self, (f32*)&box);
                     fn_801F31C4(log, (f32*)&logBox);
                     if (boxesOverlap(box, logBox) && log->field_0C.z <= 0.0f) {
-                        hit = *(s32*)((u8*)log + 0x198);
+                        logHandle = *(s32*)((u8*)log + 0x198);
                         break;
                     }
                 }
             }
         }
-        if (hit < 0) {
+        if (logHandle < 0) {
             fn_801F0D20(self, 3);
             self->detach();
         }
@@ -97,7 +100,7 @@ extern "C" void fn_80357E4C(Actor* self)
     }
     case 2:
     case 3: {
-        JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)&self->field_0C;
+        JGeometry::TVec3<f32> savedPos = *(JGeometry::TVec3<f32>*)&self->field_0C;
         switch (*(s32*)((u8*)self + 0x234)) {
         case 2:
             self->field_0C.x -= 40.0f;
@@ -106,7 +109,7 @@ extern "C" void fn_80357E4C(Actor* self)
             self->field_0C.y -= 40.0f;
             break;
         }
-        for (s32 pass = 0; pass < 2; pass++) {
+        for (s32 end = 0; end < 2; end++) {
             s32 i;
             s32 found;
             s32 offset;
@@ -143,7 +146,7 @@ extern "C" void fn_80357E4C(Actor* self)
                 break;
             }
         }
-        *(JGeometry::TVec3<f32>*)&self->field_0C = saved;
+        *(JGeometry::TVec3<f32>*)&self->field_0C = savedPos;
         break;
     }
     }
