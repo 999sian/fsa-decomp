@@ -1667,6 +1667,9 @@ extern "C" void fn_800FC4A8(void* wrtc) {
 
 extern f32 lbl_8053C094;
 #pragma opt_propagation reset
+/* WRTC circling state: counts down the hurt timer, spins and bobs along an ellipse
+ * (100 x 50 px) around its anchor, and when the state timer runs out either starts the
+ * attack (state 4, with random 400..499 frame timers) or rests (state 3 for 600 frames). */
 extern "C" void fn_800FC984(void* this_) {
     u8* self = (u8*)this_;
     if (wrtcStartIdle(this_)) {
@@ -1705,9 +1708,11 @@ extern "C" void fn_800FC984(void* this_) {
             *(s32*)(self + 0x234) = 600;
         }
     }
+    /* centre of the ellipse = anchor */
     *(f32*)(self + 0x23c) = *(f32*)(self + 0x248);
     *(f32*)(self + 0x240) = *(f32*)(self + 0x24c);
     *(f32*)(self + 0x244) = *(f32*)(self + 0x250);
+    /* bob height (z), then x = sin, y = cos around the centre */
     *(u16*)(self + 0x260) += 0x200;
     *(f32*)(self + 0x14) = 5.0f * sincosTable___5JMath[(((u32)*(u16*)(self + 0x260) >> 5) & 0x7ff) * 2] + *(f32*)(self + 0x25c);
     *(u16*)(self + 0x262) += 0xb0;
