@@ -1931,48 +1931,51 @@ extern "C" void LoadBgCharData(void*,void*,s32,s32,s32,s32);
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
-extern "C" void UpdateBgTileAnimation(char* p) {
-    --*(s32*)(p+8);
-    if (*(s32*)(p+8)==0) {
-        *(s32*)(p+8)=10;
-        *(s32*)(p+0xc)+=2;
-        if (*(s32*)(p+0xc)>=16) *(s32*)(p+0xc)=0;
+// Steps the animated background tiles: every few frames copies the next frame's
+// character data from bg_anim_b_sch.bin and bg_anim_sch.bin into BG VRAM,
+// picking the frame set from the current stage type.
+extern "C" void UpdateBgTileAnimation(BgTileAnim* anim) {
+    --anim->layerBTimer;
+    if (anim->layerBTimer==0) {
+        anim->layerBTimer=10;
+        anim->layerBFrame+=2;
+        if (anim->layerBFrame>=16) anim->layerBFrame=0;
         if (*(s32*)((u8*)fn_802D6A9C()+0x40)==16) {
-            s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0xc)]+0x4000;
+            s32 srcOffset=sBgAnimFrameOffsets[anim->layerBFrame]+0x4000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimBSch);
-            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x3800,0x800);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x3800,0x800);
         } else {
-            s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0xc)];
+            s32 srcOffset=sBgAnimFrameOffsets[anim->layerBFrame];
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimBSch);
-            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x3800,0x800);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x3800,0x800);
         }
     }
-    --*(s32*)(p+0x18);
-    if (*(s32*)(p+0x18)==0) {
-        *(s32*)(p+0x18)=10;
-        ++*(s32*)(p+0x1c);
-        if (*(s32*)(p+0x1c)>=8) *(s32*)(p+0x1c)=0;
-        const char* name=GetStageTypeName(fn_802D6A9C());
-        char c=*name;
-        if (c=='l') {
-            s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)]+0x2000;
+    --anim->layerTimer;
+    if (anim->layerTimer==0) {
+        anim->layerTimer=10;
+        ++anim->layerFrame;
+        if (anim->layerFrame>=8) anim->layerFrame=0;
+        const char* stageType=GetStageTypeName(fn_802D6A9C());
+        char kind=*stageType;
+        if (kind=='l') {
+            s32 srcOffset=sBgAnimFrameOffsets[anim->layerFrame]+0x2000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
-            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5800,0x400);
-            *(s32*)(p+0x18)=20;
-        } else if (c=='s'||c=='w') {
-            s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)]+0x6000;
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x5800,0x400);
+            anim->layerTimer=20;
+        } else if (kind=='s'||kind=='w') {
+            s32 srcOffset=sBgAnimFrameOffsets[anim->layerFrame]+0x6000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
-            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x1c00,0x400);
-        } else if (c=='k'||c=='v') {
-            if (*(s32*)(p+0x1c)>=4) *(s32*)(p+0x1c)=0;
-            s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)]+0x1000;
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x1c00,0x400);
+        } else if (kind=='k'||kind=='v') {
+            if (anim->layerFrame>=4) anim->layerFrame=0;
+            s32 srcOffset=sBgAnimFrameOffsets[anim->layerFrame]+0x1000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
-            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5c00,0x400);
-        } else if (*(s32*)((u8*)fn_802D6A9C()+0x40)==0x1b || *(const u8*)name=='y') {
-            if (*(s32*)(p+0x1c)>=4) *(s32*)(p+0x1c)=0;
-            s32 offset=sBgAnimFrameOffsets[*(s32*)(p+0x1c)*2]+0x4000;
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x5c00,0x400);
+        } else if (*(s32*)((u8*)fn_802D6A9C()+0x40)==0x1b || *(const u8*)stageType=='y') {
+            if (anim->layerFrame>=4) anim->layerFrame=0;
+            s32 srcOffset=sBgAnimFrameOffsets[anim->layerFrame*2]+0x4000;
             void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
-            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,offset,0,0x5800,0x800);
+            LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x5800,0x800);
         }
     }
 }
