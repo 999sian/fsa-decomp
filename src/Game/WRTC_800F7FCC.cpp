@@ -1261,79 +1261,82 @@ extern "C" void fn_800FB32C(void* part) {
 }
 
 #pragma opt_propagation off
-extern "C" void BossWart_Hop(void* this_, s32 mode) {
-    u8* p = (u8*)this_;
+// Starts one of the boss's hops: it faces a player within 50 units, otherwise (with arms,
+// and a player within 70) its nearer arm, otherwise turns by a random amount; then it
+// takes off along that heading and its hit box is resized to its scale.
+extern "C" void BossWart_Hop(void* this_, s32 hop) {
+    BossWart* boss = (BossWart*)this_;
     u16 angle = 0;
     f32 distance = lbl_8053BFAC;
-    s32 unused = 0;
-    s32 index = 0;
-    Actor_FindNearestPlayer(this_, *(void**)(p + 0x198), (s16*)&angle, &unused, &distance, &index, 0, 0);
-    if (index != -1 && distance < lbl_8053C048) {
-        *(u16*)(p + 0x262) = angle;
+    s32 quadrant = 0;
+    s32 player = 0;
+    Actor_FindNearestPlayer(this_, boss->mRoomHandle, (s16*)&angle, &quadrant, &distance, &player, 0, 0);
+    if (player != -1 && distance < lbl_8053C048) {
+        boss->mHeading = angle;
     } else {
-        if ((*(u32*)(p + 0x238) & 8) == 0) {
+        if ((boss->mFlags & BOSS_WART_HAS_ARMS) == 0) {
             distance = lbl_8053BFD4;
         } else {
-            u8* first = (u8*)ActorPool_GetByHandle(GetActorPool(), *(u32*)(p + 0x288));
-            u8* second = (u8*)ActorPool_GetByHandle(GetActorPool(), *(u32*)(p + 0x28c));
-            JGeometry::TVec3f b;
-            JGeometry::TVec3f a;
-            a = *(JGeometry::TVec3f*)(p + 0xc);
-            b = *(JGeometry::TVec3f*)(p + 0xc);
-            a -= *(JGeometry::TVec3f*)(first + 0xc);
-            b -= *(JGeometry::TVec3f*)(second + 0xc);
-            f32 len = a.length();
-            if (len < b.length()) {
-                f32 radians = JMath::atanTable_.atan2_(-a.x, -a.y);
+            u8* armA = (u8*)ActorPool_GetByHandle(GetActorPool(), boss->mArmHandles[0]);
+            u8* armB = (u8*)ActorPool_GetByHandle(GetActorPool(), boss->mArmHandles[1]);
+            JGeometry::TVec3f toB;
+            JGeometry::TVec3f toA;
+            toA = *(JGeometry::TVec3f*)&boss->mPosition;
+            toB = *(JGeometry::TVec3f*)&boss->mPosition;
+            toA -= *(JGeometry::TVec3f*)(armA + 0xc);
+            toB -= *(JGeometry::TVec3f*)(armB + 0xc);
+            f32 lenA = toA.length();
+            if (lenA < toB.length()) {
+                f32 radians = JMath::atanTable_.atan2_(-toA.x, -toA.y);
                 radians *= lbl_8053C050;
                 angle = (s32)radians;
             } else {
-                f32 radians = JMath::atanTable_.atan2_(-b.x, -b.y);
+                f32 radians = JMath::atanTable_.atan2_(-toB.x, -toB.y);
                 radians *= lbl_8053C050;
                 angle = (s32)radians;
             }
         }
         if (distance < lbl_8053C084) {
-            *(u16*)(p + 0x262) = angle;
+            boss->mHeading = angle;
         } else {
             f32 one;
             f32 random;
-            f32 k;
+            f32 range;
             u32* rng = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
             one = lbl_8053BFCC;
-            k = lbl_8053C088;
+            range = lbl_8053C088;
             *rng = *rng * 0x19660d + 0x3c6ef35f;
             union { u32 u; f32 f; } value;
             value.u = (*rng >> 9) | 0x3f800000;
             random = value.f;
             one = random - one;
-            *(u16*)(p + 0x262) += (s16)(0x2000 - (s32)(k * one));
+            boss->mHeading += (s16)(0x2000 - (s32)(range * one));
         }
     }
-    *(f32*)(p + 0x3c) = lbl_8053BFE8 * sincosTable___5JMath[((*(u16*)(p + 0x262) >> 5) & 0x7ff) * 2];
-    *(f32*)(p + 0x40) = lbl_8053BFE8 * sincosTable___5JMath[((*(u16*)(p + 0x262) >> 5) & 0x7ff) * 2 + 1];
-    if (mode == 1) {
-        *(f32*)(p + 0x44) = lbl_8053BFA8;
-        p[0x257] = 0;
+    boss->mVelocity.x = lbl_8053BFE8 * sincosTable___5JMath[((boss->mHeading >> 5) & 0x7ff) * 2];
+    boss->mVelocity.y = lbl_8053BFE8 * sincosTable___5JMath[((boss->mHeading >> 5) & 0x7ff) * 2 + 1];
+    if (hop == BOSS_WART_BIG_HOP) {
+        boss->mVelocity.z = lbl_8053BFA8;
+        boss->mHopCount = 0;
         Actor_PlaySound(this_, 0x4002b, 0);
     } else {
-        *(f32*)(p + 0x44) = lbl_8053BFF4;
-        p[0x257]++;
+        boss->mVelocity.z = lbl_8053BFF4;
+        boss->mHopCount++;
         Actor_PlaySound(this_, 0x400ca, 0);
     }
-    *(u32*)(p + 0x238) |= 4;
-    *(u32*)(p + 0x238) &= ~0x10;
-    f32 scale = 1.4f * *(f32*)(p + 0x26c);
-    f32 a = -26.0f * scale;
-    f32 b = -50.0f * scale;
-    f32 c = 26.0f * scale;
-    *(f32*)(p + 0x60) = a;
-    *(f32*)(p + 0x64) = b;
-    *(f32*)(p + 0x68) = c;
-    *(f32*)(p + 0x6c) = 0.0f;
-    *(s32*)(p + 0x230) = 7;
-    *(s32*)(p + 0x268) = 1;
-    *(s32*)(p + 0x264) = 0;
+    boss->mFlags |= BOSS_WART_HOPPING;
+    boss->mFlags &= ~BOSS_WART_FLAG_10;
+    f32 scale = 1.4f * boss->mScale;
+    f32 left = -26.0f * scale;
+    f32 top = -50.0f * scale;
+    f32 right = 26.0f * scale;
+    boss->mHitBox[0] = left;
+    boss->mHitBox[1] = top;
+    boss->mHitBox[2] = right;
+    boss->mHitBox[3] = 0.0f;
+    boss->mState = BOSS_WART_STATE_HOP;
+    boss->mFlashTimer = 1;
+    boss->field_264 = 0;
 }
 #pragma opt_propagation reset
 extern "C" s32 fn_801F3D94(void* p, s32 x);
