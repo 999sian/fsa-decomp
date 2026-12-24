@@ -29,14 +29,6 @@ static inline void turnPlayerFall(char* p) {
     else if (F32(p, 0x34c) > 10.0f) F32(p, 0x34c) = 10.0f;
 }
 
-static inline void clampFall(char* p) {
-    if (F32(p, 0x34c) < 7.0f) F32(p, 0x34c) = 7.0f;
-    else if (F32(p, 0x34c) > 10.0f) F32(p, 0x34c) = 10.0f;
-}
-static inline void turnFallB(char* p) {
-    VEC(p, 0x344).set(F32(p, 0x344), -F32(p, 0x34c), -F32(p, 0x348));
-    clampFall(p);
-}
 
 #pragma auto_inline off
 
