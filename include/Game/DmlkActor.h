@@ -7,6 +7,8 @@ enum DmlkState {
 
     /* mScene 0 */
     DMLK_STATE_START = 1,         /* sets the actor's switch */
+    DMLK_STATE_UNK_2 = 2,
+    DMLK_STATE_UNK_3 = 3,
     DMLK_STATE_HOP = 4,
     DMLK_STATE_HOP_LANDED = 5,
     DMLK_STATE_VOICE = 6,
