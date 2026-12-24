@@ -841,8 +841,8 @@ static inline void key0LinkHome(char* p, u32& packed) {
     } else {
         packed = *(u16*)(p + 0x2aa) << 8;
     }
-    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                   packed, *(u32*)(p + 0x238));
+    key0LinkIds(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                packed, *(u32*)(p + 0x238));
 }
 
 static inline void key0SpawnTkra(char* p, s32 param) {
