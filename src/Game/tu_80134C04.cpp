@@ -746,7 +746,7 @@ extern "C" void fn_8037A580(void*);
 extern "C" void fn_8013B490(void*);
 extern "C" void getInstance__10ScreenFadeFv(void);
 extern "C" void ScreenFade_Update(void);
-extern "C" void fn_801194C4(void);
+extern "C" void ScreenFade_Draw(void);
 extern "C" void fn_80442200(void*);
 extern "C" void fn_802ACA64(void*);
 extern "C" char* strcpy(char*, const char*);
@@ -1019,7 +1019,7 @@ extern "C" void fn_80136828(void* this_) {
             getInstance__10ScreenFadeFv();
             ScreenFade_Update();
             getInstance__10ScreenFadeFv();
-            fn_801194C4();
+            ScreenFade_Draw();
             fn_803DA6B4(lbl_8053ADC8);
             fn_80442200(lbl_8053AEE0);
             break;
@@ -1032,7 +1032,7 @@ extern "C" void fn_80136828(void* this_) {
         getInstance__10ScreenFadeFv();
         ScreenFade_Update();
         getInstance__10ScreenFadeFv();
-        fn_801194C4();
+        ScreenFade_Draw();
     }
 }
 

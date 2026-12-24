@@ -513,7 +513,7 @@ extern "C" void fn_8013B490(u32 a);
 extern u32 lbl_8053AB10;
 extern const f32 lbl_8053C798;
 extern u8* sManager__8JUTVideo;
-extern "C" void fn_801194C4(u8* self) {
+extern "C" void ScreenFade_Draw(u8* self) {
     if (self[0] != 0 && *(s32*)(self + 0x24) != 2 && lbl_8053C798 != *(f32*)(self + 0x14)) {
         fn_8013B490(lbl_8053AB10);
         switch (*(s32*)(self + 0x24)) {
