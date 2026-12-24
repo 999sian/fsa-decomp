@@ -66,17 +66,6 @@ extern u8* lbl_8053AB10;
 static inline void swt4Set(void* p, s32 value) {
     ((void (*)(void*, s32, s32))(*(void***)p)[12])(p, 0xff, value);
 }
-static inline s32 swt4CheckSlots(Swt4* p, s32* slots) {
-    s32 conflict = 0;
-    for (s32 i = 0; i < 3; i++) {
-        if (slots[i] != 0xff) {
-            for (s32 j = i + 1; j < 4; j++) {
-                if (slots[j] != 0xff && p->switchId[i] != p->switchId[j] && slots[i] == slots[j]) conflict = 1;
-            }
-        } else conflict = 1;
-    }
-    return conflict;
-}
 extern "C" void fn_802A96B0(Swt4* p) {
     s32 n = 0;
     s32 i;
