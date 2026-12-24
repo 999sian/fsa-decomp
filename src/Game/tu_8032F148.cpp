@@ -961,42 +961,47 @@ extern "C" u8 fn_8020D6AC(void*, int, void*, int, int);
 extern "C" u16 getMapTileId(void*, int);
 extern "C" u16 getMapCellType(void*, int);
 extern const f32 lbl_80541F0C;
+/* Movement check: returns TRUE if `pos` on `room` is blocked for this actor
+ * (another actor's hit box, a solid object, walls and the edge cells whose
+ * blocking half depends on where in the 16-unit cell `pos` lies). While
+ * airborne over cell types 0x10-0x17 it starts a 300-frame pass-through
+ * cooldown (0x270). */
 extern "C" BOOL fn_80331664(char* self, int room, f32* pos) {
     int owner = *(int*)(self+0x198);
-    u8* slots = fn_8020D58C();
-    if (fn_8020D6AC(slots + slots[1]*0x784 + 4, room, pos, owner, 0) == 1) return 1;
+    u8* hitWorld = fn_8020D58C();
+    if (fn_8020D6AC(hitWorld + hitWorld[1]*0x784 + 4, room, pos, owner, 0) == 1) return 1;
     if (fn_801F6758(pos, room, lbl_80541F0C)) return 1;
-    int tile = getMapTileId(pos, room);
-    if (tile == 0x19c || tile == 0x19d) return 1;
-    int kind = getMapCellType(pos, room);
-    if (kind == 0x20 && *(f32*)(self+0x14) > lbl_80541EFC) return 0;
-    if (((u32)(kind-0x10) <= 6 || kind == 0x17) && *(f32*)(self+0x14) > lbl_80541EFC) {
+    int tileId = getMapTileId(pos, room);
+    if (tileId == 0x19c || tileId == 0x19d) return 1;
+    int cellType = getMapCellType(pos, room);
+    if (cellType == 0x20 && *(f32*)(self+0x14) > lbl_80541EFC) return 0;
+    if (((u32)(cellType-0x10) <= 6 || cellType == 0x17) && *(f32*)(self+0x14) > lbl_80541EFC) {
         *(int*)(self+0x270) = 300;
         return 0;
     }
-    if (kind == 0) {
+    if (cellType == 0) {
         *(f32*)(self+0x2b4) = lbl_80541E9C;
         return 0;
     }
-    u8 result = 0;
-    if (kind == 3 && tile != 0xc) {
-        result = 0;
-    } else if (kind != 0x27 && kind != 2 && kind != 0x39 &&
-        (kind != 0x28 || (int)pos[1] % 16 <= 4) &&
-        (kind != 0x29 || (int)pos[1] % 16 >= 12) &&
-        (kind != 0x2c || (int)pos[1] % 16 <= 4) &&
-        (kind != 0x2d || (int)pos[1] % 16 >= 12) &&
-        (kind != 0x2a || (int)pos[0] % 16 <= 4) &&
-        (kind != 0x2b || (int)pos[0] % 16 >= 12) &&
-        (kind != 0x2e || (int)pos[0] % 16 <= 4) &&
-        (kind != 0x2f || (int)pos[0] % 16 >= 12)) {
-        result = 1;
+    u8 blocked = 0;
+    if (cellType == 3 && tileId != 0xc) {
+        blocked = 0;
+    } else if (cellType != 0x27 && cellType != 2 && cellType != 0x39 &&
+        (cellType != 0x28 || (int)pos[1] % 16 <= 4) &&
+        (cellType != 0x29 || (int)pos[1] % 16 >= 12) &&
+        (cellType != 0x2c || (int)pos[1] % 16 <= 4) &&
+        (cellType != 0x2d || (int)pos[1] % 16 >= 12) &&
+        (cellType != 0x2a || (int)pos[0] % 16 <= 4) &&
+        (cellType != 0x2b || (int)pos[0] % 16 >= 12) &&
+        (cellType != 0x2e || (int)pos[0] % 16 <= 4) &&
+        (cellType != 0x2f || (int)pos[0] % 16 >= 12)) {
+        blocked = 1;
     }
     if (*(int*)(self+0x270) > 0) {
-        if (result == 1) --*(int*)(self+0x270);
+        if (blocked == 1) --*(int*)(self+0x270);
         return 0;
     }
-    return result;
+    return blocked;
 }
 
 extern "C" void fn_803319B8(char* this_) {
