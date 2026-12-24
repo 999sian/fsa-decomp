@@ -140,6 +140,62 @@ inline void advance(AnimSeq* a, const u8* seq) {
     a->timer++;
 }
 
+inline const u8* selectFrameT(AnimSeq* a, const AnimSeqTables* t) {
+    const u8* seq = 0;
+    switch (a->op) {
+    case 0:
+        a->frame = t->frame0[a->dir];
+        seq = sSeq0 + a->idx;
+        a->frame += a->idx;
+        break;
+    case 1:
+        a->frame = t->frame1[a->dir];
+        seq = t->seq1 + a->idx;
+        a->frame += a->idx;
+        break;
+    case 2:
+        a->frame = t->frame2[a->dir];
+        seq = sSeq2 + a->idx;
+        a->frame += a->idx;
+        break;
+    case 3:
+        a->frame = t->frame3[a->dir];
+        seq = sSeq3 + a->idx;
+        a->frame += a->idx;
+        break;
+    case 4:
+        a->frame = t->frame4[a->dir];
+        seq = t->seq4 + a->idx;
+        a->frame += t->ofs4[a->idx];
+        break;
+    case 5:
+        a->frame = t->frame5[a->dir];
+        seq = sSeq5 + a->idx;
+        a->frame += a->idx;
+        break;
+    case 6:
+        a->frame = t->frame6[a->dir][a->idx] + 0x8F;
+        seq = t->seq6 + a->idx;
+        break;
+    case 7:
+        a->frame = 0x36A;
+        seq = sSeq7 + a->idx;
+        a->frame += sOfs7[a->idx];
+        break;
+    case 8:
+        a->frame = 0xE6;
+        seq = sSeq8 + a->idx;
+        a->frame += a->idx;
+        break;
+    case 9:
+        a->frame = t->frame9[a->dir];
+        seq = sSeq9 + a->idx;
+        a->frame += a->idx;
+        break;
+    }
+    return seq;
+}
+
 #pragma opt_propagation on
 extern "C" void fn_800FE8C0(AnimSeq* a) {
     restartIfChanged(a);
