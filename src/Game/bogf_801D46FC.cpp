@@ -550,6 +550,7 @@ extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u
 extern "C" void fn_80218020(void* p);
 extern "C" void fn_801EB950(void* p);
 extern "C" void fn_801D77B4(void* p);
+extern "C" void __ct__11Tu6CECGroupFv(void* p);
 extern "C" void fn_801E4B0C(void* p);
 extern "C" void fn_801E6AB8(void* p);
 
