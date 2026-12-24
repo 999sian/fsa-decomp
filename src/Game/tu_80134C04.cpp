@@ -1850,9 +1850,9 @@ extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 
 struct BootCfgB { u8 pad[0x21a]; u8 m21A, m21B; u8 pad2[0x249 - 0x21c]; u8 m249; };
 
-inline f32 randF_80138C9C() {
+inline f32 randF_80138C9C(int multiplier = 0x19660d) {
     u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
-    *seed = *seed * 1664525 + 1013904223;
+    *seed = *seed * multiplier + 1013904223;
     u32 bits = (*seed >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
