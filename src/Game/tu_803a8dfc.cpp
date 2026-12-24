@@ -834,8 +834,7 @@ static inline void* SpawnMenuEffect(const FVec3& pos, u32 kind, u32 group) {
     return SpawnParticleEffect(0, (FVec3*)&pos, kind, group, 0, 0, 0, 1, 1.0f);
 }
 
-extern "C" void fn_803AB494(void* this_) {
-    char* p = (char*)this_;
+extern "C" void fn_803AB494(char* p) {
     s32 step = *(u8*)(p + 0x4c3);
     s32 k = 0;
     if (sPlayerTimes[step] != -1) {
@@ -878,9 +877,8 @@ extern "C" void fn_803AB494(void* this_) {
             s32 mx;
             s32 n;
             s32 winner;
-            s32 i;
             s32 r = 0;
-            for (i = 0; i < *(s32*)(p + 0x454); i++) {
+            for (s32 i = 0; i < *(s32*)(p + 0x454); i++) {
                 rank[i] = 0;
                 done[i] = 0;
                 tot[i] = *(s32*)(p+0x320+i*4) + *(s32*)(p+0x340+i*4) + *(s32*)(p+0x350+i*4) + *(s32*)(p+0x360+i*4) + *(s32*)(p+0x370+i*4) - *(s32*)(p+0x380+i*4) + *(s32*)(p+0x3a0+i*4) + *(s32*)(p+0x3b0+i*4);
@@ -890,13 +888,13 @@ extern "C" void fn_803AB494(void* this_) {
             }
             do {
                 mx = -5001;
-                for (i = 0; i < *(s32*)(p + 0x454); i++) {
+                for (s32 i = 0; i < *(s32*)(p + 0x454); i++) {
                     if (done[i] == 0 && mx < tot[i]) {
                         mx = tot[i];
                     }
                 }
                 n = 0;
-                for (i = 0; i < *(s32*)(p + 0x454); i++) {
+                for (s32 i = 0; i < *(s32*)(p + 0x454); i++) {
                     if (done[i] == 0 && tot[i] == mx) {
                         rank[i] = r;
                         n++;
@@ -906,37 +904,38 @@ extern "C" void fn_803AB494(void* this_) {
                 r += n;
             } while (r < *(s32*)(p + 0x454));
 
-            for (i = 0; i < *(s32*)(p + 0x454); i++) {
+            for (s32 i = 0; i < *(s32*)(p + 0x454); i++) {
                 if (rank[i] == 0) {
                     (*(J2DPane**)(p + 0x50 + i * 4))->show();
                 } else {
                     (*(J2DPane**)(p + 0x60 + i * 4))->show();
                 }
                 (*(J2DPane**)(p + 0x30 + i * 4))->show();
-                f32 x, y;
-                y = (f32)*(s16*)(lbl_8050DB0C + 0x2ae) + (365.0f + getBounds__7J2DPaneFv(*(void**)(p + 0x158 + i * 4))[1]);
+                f32 y = (f32)*(s16*)(lbl_8050DB0C + 0x2ae) + (365.0f + (*(J2DPane**)(p + 0x158 + i * 4))->getBounds()->i.y);
                 if (rank[i] != 0) {
                     y += 15.0f;
                 }
                 (*(J2DPane**)(p + 0x30 + i * 4))->move(GetPaneX(*(void**)(p + 0x30 + i * 4)), y);
-                x = GetPaneX((*(J2DScreen**)(p + 0x10 + *(s32*)(p + 0x450) * 4))->search(lbl_80476310[i][0]));
-                (*(J2DScreen**)(p + 0x10 + *(s32*)(p + 0x450) * 4))->search(lbl_80476310[i][0])->move(x, y + *(f32*)(p + 0x42c));
-                x = GetPaneX((*(J2DScreen**)(p + 0x10 + *(s32*)(p + 0x450) * 4))->search(lbl_80476310[i][1]));
-                (*(J2DScreen**)(p + 0x10 + *(s32*)(p + 0x450) * 4))->search(lbl_80476310[i][1])->move(x, y + *(f32*)(p + 0x430));
+                (*(J2DScreen**)(p + 0x10 + *(s32*)(p + 0x450) * 4))->search(lbl_80476310[i][0])->move(
+                    (f32)(f64)(*(J2DScreen**)(p + 0x10 + *(s32*)(p + 0x450) * 4))->search(lbl_80476310[i][0])->getBounds()->i.x,
+                    y + *(f32*)(p + 0x42c));
+                (*(J2DScreen**)(p + 0x10 + *(s32*)(p + 0x450) * 4))->search(lbl_80476310[i][1])->move(
+                    (f32)(f64)(*(J2DScreen**)(p + 0x10 + *(s32*)(p + 0x450) * 4))->search(lbl_80476310[i][1])->getBounds()->i.x,
+                    y + *(f32*)(p + 0x430));
                 ResTIMG* image = (ResTIMG*)fn_80403104('TIMG', sRankTextures[rank[i]]);
                 (*(J2DPicture**)(p + 0x30 + i * 4))->changeTexture(image, 0);
                 (*(J2DPicture**)(p + 0x40 + i * 4))->changeTexture(image, 0);
                 (*(J2DPicture**)(p + 0x40 + i * 4))->setCornerColor(*(J2DPicture::TCornerColor*)(p + 0x46c + rank[i] * 16));
             }
             winner = 0;
-            for (i = 0; i < *(s32*)(p + 0x454); i++) {
+            for (s32 i = 0; i < *(s32*)(p + 0x454); i++) {
                 if (i == *(u8*)(p + 0x4ac + winner)) {
                     SpawnMenuEffect(FVec3(7.0f+*(f32*)(p+0x2f0+i*12),*(f32*)(p+0x2f4+i*12)-27.0f,*(f32*)(p+0x2f8+i*12)), 0xcb, 1);
                     SpawnMenuEffect(FVec3(7.0f+*(f32*)(p+0x2f0+i*12),*(f32*)(p+0x2f4+i*12)-27.0f,*(f32*)(p+0x2f8+i*12)), 0xcc, 1);
                     if (!*(void**)(p + 0x1b8 + i * 4)) {
                         J2DPane* pane = *(J2DPane**)(p + 0x158 + i * 4);
                         *(void**)(p + 0x1b8 + i * 4) = SpawnMenuEffect(
-                            FVec3(pane->mGlobalBounds.i.x+(pane->mBounds.f.x-pane->mBounds.i.x)*0.5f,0.0f,0.0f), 0x241, 0);
+                            FVec3(pane->mGlobalBounds.i.x+pane->mBounds.getWidth() / 2,0.0f,0.0f), 0x241, 0);
                     }
                     if (*(u8*)(p + 0x4c8) > winner) {
                         winner++;
