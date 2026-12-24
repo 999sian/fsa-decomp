@@ -3915,6 +3915,10 @@ static inline void MsgReportFontSize(const char* format, const J2DPane* pane) {
     OSReport(format, *(const u16*)((const u8*)pane + 0x132));
 }
 extern void fn_803B7B90(void* thisPtr);
+static inline void CreateScreen(J2DScreen** slot, const char* name) {
+    *slot = new J2DScreen();
+    (*slot)->setPriority(name, 0x1100000, (JKRArchive*)((void**)lbl_8053AD68)[6]);
+}
 extern "C" void __mtspr(u32,u32);
 extern "C" void OSReport(const char*,...);
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void*);
@@ -3925,9 +3929,8 @@ extern "C" void __ct__14WaveControllerFlll(void*,s32,s32,s32);
 #pragma opt_common_subs off
 extern "C" void* fn_803B6FD8(u8* p) {
  const char* base=(const char*)lbl_80476208;
- s32 i;
- f32 b,a,height; f32 y;
- u8* row; s32 index; void* obj; J2DScreen* screen; J2DPicture* picture;
+ f32 b,a,height;
+ void* obj; J2DPicture* picture;
     *(void**)p = lbl_804AF9A0;
     __construct_array(p + 0x250, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 0xa);
     __construct_array(p + 0x2f0, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 4);
@@ -3980,27 +3983,27 @@ extern "C" void* fn_803B6FD8(u8* p) {
     *(s32*)(p + 0x1a4) = 0;
     *(s32*)(p + 0x1b4) = 0;
     *(s32*)(p + 0x1c4) = 0;
-    screen=new J2DScreen(); *(J2DScreen**)(p+0x4)=screen;
+    obj=new J2DScreen(); *(void**)(p+0x4)=obj;
     ((J2DScreen*)*(void**)(p + 0x4))->setPriority(base + 0x224, 0x1100000, (JKRArchive*)((void**)lbl_8053AD68)[6]);
-    screen=new J2DScreen(); *(J2DScreen**)(p+0x10)=screen;
+    obj=new J2DScreen(); *(void**)(p+0x10)=obj;
     ((J2DScreen*)*(void**)(p + 0x10))->setPriority(base + 0x234, 0x1100000, (JKRArchive*)((void**)lbl_8053AD68)[6]);
 MsgReportFontSize(base+0x248,(*(J2DScreen**)(p+0x10))->search(0x0000546d6d743031ULL));
 MsgReportFontSize(base+0x258,(*(J2DScreen**)(p+0x10))->search(0x0000546d6d743032ULL));
-screen=new J2DScreen(); *(J2DScreen**)(p+0x1c)=screen; (*(J2DScreen**)(p+0x1c))->setPriority(base+0x268,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
-screen=new J2DScreen(); *(J2DScreen**)(p+8)=screen; (*(J2DScreen**)(p+8))->setPriority(base+0x278,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
-screen=new J2DScreen(); *(J2DScreen**)(p+0x14)=screen; (*(J2DScreen**)(p+0x14))->setPriority(base+0x288,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
+obj=new J2DScreen(); *(void**)(p+0x1c)=obj; (*(J2DScreen**)(p+0x1c))->setPriority(base+0x268,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
+obj=new J2DScreen(); *(void**)(p+8)=obj; (*(J2DScreen**)(p+8))->setPriority(base+0x278,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
+obj=new J2DScreen(); *(void**)(p+0x14)=obj; (*(J2DScreen**)(p+0x14))->setPriority(base+0x288,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
 MsgReportFontSize(base+0x248,(*(J2DScreen**)(p+0x14))->search(0x0000546d6d743031ULL));
 MsgReportFontSize(base+0x258,(*(J2DScreen**)(p+0x14))->search(0x0000546d6d743032ULL));
-screen=new J2DScreen(); *(J2DScreen**)(p+0xc)=screen; (*(J2DScreen**)(p+0xc))->setPriority(base+0x29c,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
-screen=new J2DScreen(); *(J2DScreen**)(p+0x18)=screen; (*(J2DScreen**)(p+0x18))->setPriority(base+0x2ac,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
-screen=new J2DScreen(); *(J2DScreen**)(p+0x20)=screen; (*(J2DScreen**)(p+0x20))->setPriority(base+0x2c0,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
+obj=new J2DScreen(); *(void**)(p+0xc)=obj; (*(J2DScreen**)(p+0xc))->setPriority(base+0x29c,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
+obj=new J2DScreen(); *(void**)(p+0x18)=obj; (*(J2DScreen**)(p+0x18))->setPriority(base+0x2ac,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
+obj=new J2DScreen(); *(void**)(p+0x20)=obj; (*(J2DScreen**)(p+0x20))->setPriority(base+0x2c0,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
 OSInitFastCast();
 *(void**)(p+0x24)=load__20J2DAnmLoaderDataBaseFPCv(fn_80403104('SCRN',base+0x2d4)); (*(J2DScreen**)(p+4))->setAnimation(*(J2DAnmTextureSRTKey**)(p+0x24));
 *(void**)(p+0x28)=load__20J2DAnmLoaderDataBaseFPCv(fn_80403104('SCRN',base+0x2e4)); (*(J2DScreen**)(p+8))->setAnimation(*(J2DAnmTextureSRTKey**)(p+0x28));
 *(void**)(p+0x2c)=load__20J2DAnmLoaderDataBaseFPCv(fn_80403104('SCRN',base+0x2f4)); (*(J2DScreen**)(p+12))->setAnimation(*(J2DAnmTextureSRTKey**)(p+0x2c));
 ResTIMG* image=(ResTIMG*)GetSharedArchiveResource('TIMG',base+0x304);
 picture=new J2DPicture(image); *(J2DPicture**)(p+0x170)=picture;
-(*(J2DPicture**)(p+0x170))->setBlackWhite(JUtility::TColor(0xffU),JUtility::TColor(0U));
+(*(J2DPicture**)(p+0x170))->setBlackWhite(JUtility::TColor(255),JUtility::TColor(0));
 obj=(*(J2DScreen**)(p+4))->search(0x00506c7465737434ULL);height=*(f32*)((u8*)obj+0x2c)-*(f32*)((u8*)obj+0x24);
 a=getBounds__7J2DPaneFv((*(J2DScreen**)(p+4))->search(0x0050727073743034ULL))[1];
 a=getBounds__7J2DPaneFv((*(J2DScreen**)(p+4))->search(0x004e646174613035ULL))[1]+a;
@@ -4042,7 +4045,7 @@ b=getBounds__7J2DPaneFv((*(J2DScreen**)(p+4))->search(0x004e646174613034ULL))[1]
 (*(u8**)(p+164))[0xb0]=0;
 (*(u8**)(p+160))[0xb0]=0;
 *(f32*)(p+0x244)=lbl_805433C8;*(f32*)(p+0x248)=lbl_805433C8;*(f32*)(p+0x24c)=lbl_805433C8;
-{row=p; for(index=0;index<4;index++,row+=4){obj=operator new(0x60);if(obj)fn_8045B46C(obj,(s8)index,0,0,8);*(void**)(row+0x174)=obj;}}
+{u8* row=p; s32 i; for(i=0;i<4;i++,row+=4){obj=operator new(0x60);if(obj)fn_8045B46C(obj,(s8)i,0,0,8);*(void**)(row+0x174)=obj;}}
 *(WaveController**)(p+0x184)=new WaveController((s32)(p+0x244),0,8);
 ((JGeometry::TVec3f*)(p+0x250))[0].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+712)=-1;
 ((JGeometry::TVec3f*)(p+0x250))[1].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+716)=-1;
