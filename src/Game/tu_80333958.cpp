@@ -11,7 +11,7 @@ extern const f32 lbl_80541F48;
 extern const f32 lbl_80541F4C;
 extern char* lbl_8053AB10;
 extern u8* lbl_8053AAF8;
-extern char lbl_80471A90[];
+extern char sBallShadowFile[];
 extern char lbl_80471AA0[];
 
 struct Tu80333958ResMgr {
@@ -138,7 +138,7 @@ extern "C" void fn_80333B64(void* this_) {
         f32 z = lbl_80541F40;
         pos.x = x; pos.y = y; pos.z = z;
         if (*(s32*)(p + 4) < 8) {
-            res = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, lbl_80471A90);
+            res = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sBallShadowFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, res, 0, lbl_80541F44, lbl_80541F44, &rec);
         }
         iVar1 = *(s32*)(p + 0x238) + 0x25;
@@ -157,7 +157,7 @@ extern "C" void fn_80333B64(void* this_) {
         f32 z = lbl_80541F40;
         pos.x = x; pos.y = y; pos.z = z;
         if (*(s32*)(p + 4) < 8) {
-            res = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, lbl_80471A90);
+            res = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sBallShadowFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, res, 3, lbl_80541F4C, lbl_80541F44, &rec);
         }
         iVar1 = *(s32*)(p + 0x238) + 0x27;
