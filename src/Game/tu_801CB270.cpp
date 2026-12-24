@@ -401,10 +401,11 @@ static inline void lerpTo(f32* from, const f32* to, f32 t) {
 }
 
 static inline void lerpTo(f32* from, f32 to, f32 t) {
-    if (t > lbl_8053EF60) {
-        t = lbl_8053EF60;
+    f32 r = t;
+    if (r > lbl_8053EF60) {
+        r = lbl_8053EF60;
     }
-    *from += (to - *from) * t;
+    *from += (to - *from) * r;
 }
 
 extern "C" int fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
@@ -412,9 +413,9 @@ extern "C" int fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
 
     t = clampf(t, lbl_8053EF7C, lbl_8053EF60);
     f32 d[2];
-    d[0] = b[0] - a[0];
-    d[1] = b[1] - a[1];
     f32* p = d;
+    p[0] = b[0] - a[0];
+    p[1] = b[1] - a[1];
     len = safeSqrt(p[0] * p[0] + p[1] * p[1]);
     if (len > lbl_8053EF7C) {
         if (len * t < maxStep) {
@@ -423,8 +424,10 @@ extern "C" int fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
             t = clampf(limit * (lbl_8053EF60 / len), lbl_8053EF7C, t);
         }
     }
-    lerpTo(&a[0], b[0], t);
-    lerpTo(&a[1], b[1], t);
+    f32 bx = b[0];
+    f32 by = b[1];
+    lerpTo(&a[0], bx, t);
+    lerpTo(&a[1], by, t);
     u8 eq = false;
     if (a[0] == b[0] && a[1] == b[1]) {
         eq = true;
