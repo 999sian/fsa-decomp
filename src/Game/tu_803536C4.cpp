@@ -40,7 +40,7 @@ extern "C" Actor* fn_803536C4(Actor* p, s16 n) {
 // Draws a TUTL: first its top part (if it has one), raised by its kind and by the
 // body's animation frame, then its body in the palette chosen by mColor. Only on
 // the TV; nothing is drawn in GBA rooms.
-extern "C" void fn_80353724(u8* p) {
+extern "C" void Tutl_Draw(u8* p) {
     static const s32 topImages[8] = {1,5,9,13,17,21,25,29};
     static const s32 bodyImages[4] = {3,4,5,4};
     static const char resourceName[] = "enemy_both2_sob.bin";
