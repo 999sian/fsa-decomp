@@ -293,7 +293,7 @@ static inline void oiwaUpdate(char* this_) {
                     x1 += *(f32*)(this_ + 0xc);
                     y1 += *(f32*)(this_ + 0x10);
                     for (j = 0; j < 8; j++) {
-                        if (oiwaBallInBox(i, j, pt, x0, y0, x1, y1)) {
+                        if (oiwaBallInBox(i, j, ballPos, x0, y0, x1, y1)) {
                             fn_8022DF48(i);
                             break;
                         }
