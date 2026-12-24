@@ -35,6 +35,14 @@ static inline f32 EZZR_Dist2D(const Vec& from, const JGeometry::TVec3f& to) {
     return JGeometry::TUtilf::sqrt(dx2 + dy2);
 }
 
+static inline f32 EZZR_Dist2Db(const Vec& from, const JGeometry::TVec3f& to) {
+    f32 dx = from.x - to.x;
+    f32 dy = from.y - to.y;
+    f32 dx2 = dx * dx;
+    f32 dy2 = dy * dy;
+    return EZZR_Sqrt(dx2 + dy2);
+}
+
 class EZZR : public Actor {
 public:
     virtual void v19();
@@ -216,16 +224,11 @@ extern "C" void fn_80120174(EZZR* p, s32 param) {
             }
             id = fn_801F78F4(GetActorPool(), 0x5241494c, id);
         }
-        f32 dx = p->field_0C.x - a.x;
-        f32 dy = p->field_0C.y - a.y;
-        f32 dx2 = dx * dx;
-        f32 dy2 = dy * dy;
-        f32 distA = JGeometry::TUtilf::sqrt(dx2 + dy2);
-        dx = p->field_0C.x - b.x;
-        dy = p->field_0C.y - b.y;
-        dx2 = dx * dx;
-        dy2 = dy * dy;
-        if (distA > JGeometry::TUtilf::sqrt(dx2 + dy2)) {
+        f32 distB;
+        f32 distA;
+        distA = EZZR_Dist2D(p->field_0C, a);
+        distB = EZZR_Dist2D(p->field_0C, b);
+        if (distA > distB) {
             if (*((u8*)p + 0x3c4) != 0) {
                 fn_80127ED8(fn_801283E8(), &b);
             } else {
