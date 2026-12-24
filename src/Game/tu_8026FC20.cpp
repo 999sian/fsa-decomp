@@ -69,7 +69,7 @@ void fn_8027EB04(char*);
 bool fn_802576CC(void*, void*, void*, void*);
 bool fn_802575B8(void*, void*, void*, void*);
 bool fn_802574CC(void*, void*, void*, void*);
-bool fn_802570BC(void*, void*, void*, void*);
+bool Player_FindAttackBoxOverlap(void*, void*, void*, void*);
 u8 fn_80256F44(void*, void*, void*, void*);
 bool fn_802573E0(void*, void*, void*, void*);
 u8 Player_CheckAttackBoxHit(char*, JGeometry::TBox2<f32>*, f32*, s32, s32);
@@ -1785,7 +1785,7 @@ bool fn_80273C30(void* a, void* b, void* c, void* d) {
     if (fn_802574CC(a, b, c, d)) {
         return 1;
     }
-    if (fn_802570BC(a, b, c, d)) {
+    if (Player_FindAttackBoxOverlap(a, b, c, d)) {
         return 1;
     }
     return fn_80256F44(a, b, c, d) != 0;
@@ -1806,7 +1806,7 @@ bool fn_80273D44(void* a, void* b, void* c, void* d) {
     if (fn_802573E0(a, b, c, d)) {
         return 1;
     }
-    if (fn_802570BC(a, b, c, d)) {
+    if (Player_FindAttackBoxOverlap(a, b, c, d)) {
         return 1;
     }
     return fn_80256F44(a, b, c, d) != 0;

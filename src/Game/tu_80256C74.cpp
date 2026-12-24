@@ -304,7 +304,7 @@ extern "C" bool fn_80256F44(u8* p, const JGeometry::TBox2<f32>* bounds, s32 id, 
     return false;
 }
 
-extern "C" bool fn_802570BC(u8* p, const JGeometry::TBox2<f32>* bounds,
+extern "C" bool Player_FindAttackBoxOverlap(u8* p, const JGeometry::TBox2<f32>* bounds,
                              s32 id, JGeometry::TVec2<f32>* center) {
     if (GetBusyLocked(p)) {
         return false;

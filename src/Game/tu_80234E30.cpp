@@ -144,7 +144,7 @@ int fn_802730D8(Player*, int, int, int, f32);
 u8 fn_80256C74(Player*, int, int);
 u8 fn_80256DCC(Player*, int, int, int);
 u8 fn_80256F44(Player*, int, int, int);
-u8 fn_802570BC(Player*, int, int, int);
+u8 Player_FindAttackBoxOverlap(Player*, int, int, int);
 u8 fn_802574CC(Player*, int, int, int);
 u8 fn_80272768(Player*, int, int, int);
 u8 fn_802732C4(Player*, int, int);
@@ -1171,7 +1171,7 @@ u8 fn_8023AAF8(int idx, int a1, int a2, int a3) {
 int fn_8023AB94(int a1, int a2, int a3) {
     if (lbl_8053AC90 == NULL) return -1;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && fn_802570BC(lbl_8053AC90->players[i], a1, a2, a3)) return i;
+        if (isPlayerEnabled(i) && Player_FindAttackBoxOverlap(lbl_8053AC90->players[i], a1, a2, a3)) return i;
     }
     return -1;
 }
