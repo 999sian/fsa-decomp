@@ -21,6 +21,7 @@ extern "C" s32 ActorPool_GetByHandle(u8* a, s32 id);
 extern "C" void fn_801D7874(u8* p);
 extern "C" void fn_801D7830(u8* p);
 extern "C" void fn_801EB00C(u8*, f32*, f32*);
+typedef const f32 BombThrowDir;
 extern "C" void fn_801E5BA8(u8*, u8*, f32*, u8);
 extern "C" f32 lbl_8053F578;
 extern "C" f32 lbl_8053F580;
@@ -308,15 +309,13 @@ extern "C" s32 fn_801D05F8(u8* this_, u8* pos, f32 range);
 extern "C" s16 fn_801D0280(const u8* this_, s32 idx = -1);
 extern "C" f32 sincosTable___5JMath[];
 extern "C" void fn_801E5BA8(u8* this_, u8* actor, f32* dir, u8 flag) {
-    u8* p;
+    JGeometry::TVec2<f32> v;
     s32 id = *(s32*)(actor + 0x198);
-    p = this_;
-    for (int i = 0; i < 16; i++, p += 0x14) {
-        if (*(u8*)(p + 0x30c) == 0 || *(s32*)(p + 0x308) != id) {
+    for (int i = 0; i < 16; i++) {
+        if (((Bogf*)this_)->mBombs[i].mCaught == 0 || ((Bogf*)this_)->mBombs[i].mActorId != id) {
             continue;
         }
         if (flag == 0) {
-            JGeometry::TVec2<f32> v;
             v.set(dir[0], dir[1]);
             v.normalize();
             v.scale(lbl_8053F58C);
@@ -325,10 +324,9 @@ extern "C" void fn_801E5BA8(u8* this_, u8* actor, f32* dir, u8 flag) {
             return;
         } else {
             s32 idx = fn_801D05F8(this_, this_ + 0xc, lbl_8053F594);
-            JGeometry::TVec2<f32> v;
             if (idx >= 0 && this_[idx * 0x18 + 0x2a8] == 0) {
-                u32 ang = fn_801D0280(this_);
-                v.set(JMath::sincosTable_.mTable[(u16)ang >> 5].first, JMath::sincosTable_.mTable[(u16)ang >> 5].second);
+                u16 ang = fn_801D0280(this_, idx);
+                v.set(JMath::sincosTable_.mTable[ang >> 5].first, JMath::sincosTable_.mTable[ang >> 5].second);
             } else {
                 v.set(dir[0], dir[1]);
                 v.normalize();
