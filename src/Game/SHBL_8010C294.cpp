@@ -221,39 +221,43 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
 }
 
 #pragma opt_propagation off
+/* Enemy draw (Actor vtable slot 6): builds a scale matrix from the actor's scale (+0x54) and a
+   shadow matrix raised by its height (+0x260), draws the shadow, then on the TV (room < 8) draws
+   the enemy's sprite from "enemy_gc_sob.bin" at frame 0x165 + its animation index (+0x284). */
 extern "C" void fn_8010C6E4(u8* this_) {
     v06__5ActorFv(this_);
     DrawRec rec;
     DrawRec shadow;
     JGeometry::TMtx34f matrix;
     JGeometry::TMtx34f shadowMatrix;
-    f32 sx;
+    f32 scaleX;
     f32 zero;
     if (!(((JGeometry::TVec3f*)(this_+0x54))->squared() <= JGeometry::TUtilf::epsilon())) {
         zero=lbl_8053C490;
         matrix.mMtx[0][3]=zero; matrix.mMtx[1][3]=zero; matrix.mMtx[2][3]=zero;
-        f32 sy=*(f32*)(this_+0x58);
-        sx=*(f32*)(this_+0x54);
-        f32 sz=*(f32*)(this_+0x5c);
-        matrix.mMtx[0][0]=sx; matrix.mMtx[0][1]=zero; matrix.mMtx[0][2]=zero;
-        matrix.mMtx[1][0]=zero; matrix.mMtx[1][1]=sy; matrix.mMtx[1][2]=zero;
-        matrix.mMtx[2][0]=zero; matrix.mMtx[2][1]=zero; matrix.mMtx[2][2]=sz;
+        f32 scaleY=*(f32*)(this_+0x58);
+        scaleX=*(f32*)(this_+0x54);
+        f32 scaleZ=*(f32*)(this_+0x5c);
+        matrix.mMtx[0][0]=scaleX; matrix.mMtx[0][1]=zero; matrix.mMtx[0][2]=zero;
+        matrix.mMtx[1][0]=zero; matrix.mMtx[1][1]=scaleY; matrix.mMtx[1][2]=zero;
+        matrix.mMtx[2][0]=zero; matrix.mMtx[2][1]=zero; matrix.mMtx[2][2]=scaleZ;
         rec.w18=&matrix;
-        f32 ty=lbl_8053C4D8* *(f32*)(this_+0x260);
-        shadowMatrix.mMtx[0][3]=zero; shadowMatrix.mMtx[2][3]=zero; shadowMatrix.mMtx[1][3]=ty;
-        shadowMatrix.mMtx[0][0]=sx; shadowMatrix.mMtx[0][1]=zero; shadowMatrix.mMtx[0][2]=zero;
-        shadowMatrix.mMtx[1][0]=zero; shadowMatrix.mMtx[1][1]=sy; shadowMatrix.mMtx[1][2]=zero;
-        shadowMatrix.mMtx[2][0]=zero; shadowMatrix.mMtx[2][1]=zero; shadowMatrix.mMtx[2][2]=sz;
+        f32 shadowY=lbl_8053C4D8* *(f32*)(this_+0x260);
+        shadowMatrix.mMtx[0][3]=zero; shadowMatrix.mMtx[2][3]=zero; shadowMatrix.mMtx[1][3]=shadowY;
+        shadowMatrix.mMtx[0][0]=scaleX; shadowMatrix.mMtx[0][1]=zero; shadowMatrix.mMtx[0][2]=zero;
+        shadowMatrix.mMtx[1][0]=zero; shadowMatrix.mMtx[1][1]=scaleY; shadowMatrix.mMtx[1][2]=zero;
+        shadowMatrix.mMtx[2][0]=zero; shadowMatrix.mMtx[2][1]=zero; shadowMatrix.mMtx[2][2]=scaleZ;
         shadow.w18=&shadowMatrix;
     }
+    /* shadow alpha */
     ((u8*)&shadow.w10)[3]=0x80;
     fn_801EF830(*(s32*)(this_+4),(f32*)(this_+0xc),(u8*)&shadow,0x407,(u8*)lbl_80464334,*(s32*)(this_+0x284)+0x165,0);
     void* pos=this_+0xc;
     s32 frame=*(s32*)(this_+0x284)+0x165;
     if (*(s32*)(this_+4)<8) {
-        SHBLResourceMgr* mgr=*(SHBLResourceMgr**)((u8*)lbl_8053AAF8+0xa4);
-        void* res=mgr->get('SOB ',lbl_80464334);
-        fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),pos,res,frame,&rec,lbl_8053C4D4,lbl_8053C4D4);
+        SHBLResourceMgr* resMgr=*(SHBLResourceMgr**)((u8*)lbl_8053AAF8+0xa4);
+        void* sprite=resMgr->get('SOB ',lbl_80464334);
+        fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),pos,sprite,frame,&rec,lbl_8053C4D4,lbl_8053C4D4);
     }
 }
 #pragma opt_propagation reset
