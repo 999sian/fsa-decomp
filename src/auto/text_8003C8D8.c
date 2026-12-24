@@ -372,14 +372,16 @@ struct FsaAudibleBase {
         __construct_array(mChannels, fn_8003B0B0, 0, sizeof(FsaAudibleChannel), 1);
         mParam._00.raw = 0xffffffff;
         mAudible.mPos.set(pos);
-        int ch = 0;
-        if ((channels & (1 << ch)) == 0) {
-            mChannels[0].init();
-            mChannel[0] = &mChannels[0];
-        } else {
-            mChannel[0] = (FsaAudibleChannel*)ch;
+        for (int i = 0; i < 1; i++) {
+            if ((channels & (1 << i)) == 0) {
+                mChannels[i].init();
+                mChannel[i] = &mChannels[i];
+            } else {
+                mChannel[i] = 0;
+            }
         }
     }
+    FsaAudibleChannel* getChannel(int index) { return mChannel[index]; }
     void setAudibleParam(FsaAudibleParam param) { mParam = param; }
 
     /* 0x00 */ JAIAudible mAudible; // its vtable is replaced by lbl_80495518
@@ -422,57 +424,29 @@ struct FsaAudible {
     /* 0x1C */ FsaAudibleChannel mChannels[1];
 }; // Size: 0x40
 
-#pragma opt_propagation off
+#pragma exceptions off
 extern "C" void** fn_8003D03C(char* param_1, f32* param_2, u32* param_3, s32 param_4, u32 param_5) {
     struct SoundInfo {
         virtual u16 getAudibleSw(u32*);
     };
-    struct Vec3 {
-        f32 x;
-        f32 y;
-        f32 z;
-    };
-    FsaAudible* audible;
+    FsaPoolAudible* audible;
     u32 channels;
-    FsaAudible* p;
-    char* m;
+    FsaAudibleChannel* channel;
     int i;
-    FsaAudible* self;
-    int ch;
     channels = param_5 | ~((1 << *(s32*)(param_1 + 0x50)) - 1);
     if (channels == 0xffffffff) {
         return 0;
     }
-    audible = (FsaAudible*)JASPoolAllocObject<JASPoolObj3_FSA>::operator new(0x40);
-    if (audible != 0) {
-        self = audible;
-        audible->mVtable = __vt__10JAIAudible;
-        audible->mVtable = lbl_80495518;
-        __construct_array(self->mChannels, fn_8003B0B0, 0, sizeof(FsaAudibleChannel), 1);
-        self->mParam._00.raw = 0xffffffff;
-        *(Vec3*)self->mPos = *(Vec3*)param_2;
-        ch = 0;
-        if ((channels & (1 << ch)) == 0) {
-            self->mChannels[0].init();
-            self->mChannel[0] = &self->mChannels[0];
-        } else {
-            self->mChannel[0] = (FsaAudibleChannel*)ch;
-        }
-        audible->mVtable = lbl_8049552C;
-    }
+    audible = new FsaPoolAudible(*(FsaVec3*)param_2, channels);
     if (audible == 0) {
         return 0;
     }
-    p = audible;
-    m = param_1;
     for (i = 0; i < *(s32*)(param_1 + 0x50); i++) {
-        FsaAudibleChannel* channel = p->mChannel[0];
+        channel = audible->mChannel[i];
         if (channel != 0) {
-            PSMTXMultVec(m + 0x54, audible->mPos, channel->mRelPos);
+            PSMTXMultVec(param_1 + 0x54 + i * 0x30, &audible->mAudible.mPos, channel->mRelPos);
             channel->mDistance = PSVECMag(channel->mRelPos);
         }
-        p = (FsaAudible*)((char*)p + 4);
-        m += 0x30;
     }
     if (sInstance__33JASGlobalInstance__12JAUSoundInfo != 0) {
         FsaAudibleParam param;
@@ -483,7 +457,7 @@ extern "C" void** fn_8003D03C(char* param_1, f32* param_2, u32* param_3, s32 par
     }
     return (void**)audible;
 }
-#pragma opt_propagation reset
+#pragma exceptions reset
 extern "C" void* lbl_80495518[];
 extern "C" void __dt__10JAIAudibleFv(void*, short);
 extern "C" void** fn_8003D200(void** p, short del) {
