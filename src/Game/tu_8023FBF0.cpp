@@ -5132,7 +5132,7 @@ extern "C" s32 fn_8023EF50(s32);
 extern "C" u8 fn_802341D0(s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" int fn_8022D9CC(int);
-void fn_80252FC0(char* p) {
+void Player_Update(char* p) {
     s32 r;
     if (U8(p, 0x121f) || U8(p, 0xce8) || U8(p, 0x454) || fn_80270A8C(p)) {
         return;

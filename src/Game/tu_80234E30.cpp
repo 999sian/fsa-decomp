@@ -1809,7 +1809,7 @@ void fn_8023F2BC() {
 }
 
 void Player_PreUpdate(Player*);
-void fn_80252FC0(Player*);
+void Player_Update(Player*);
 void EmptyHook_80252FBC(Player*);
 extern "C" void fn_80232A0C();
 extern "C" void fn_80231DE4();
@@ -1826,7 +1826,7 @@ static inline void updateFloorFlag() {
 void Players_Update() {
     for (int i = 0; i < 4; i++) Player_PreUpdate(getPlayer(i));
     if (*(u8*)((char*)lbl_8053AAF8 + 0x94) == 1) return;
-    for (int i = 0; i < 4; i++) fn_80252FC0(getPlayer(i));
+    for (int i = 0; i < 4; i++) Player_Update(getPlayer(i));
     for (int i = 0; i < 4; i++) {
         *((u8*)getPlayer(i) + 0x434) = 0;
         *((u8*)getPlayer(i) + 0x435) = 0;
