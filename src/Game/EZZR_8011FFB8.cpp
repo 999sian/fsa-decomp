@@ -149,107 +149,110 @@ extern "C" s32 fn_80123E80(u8*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern s32 lbl_80539F30;
 #pragma opt_propagation on
-extern "C" void fn_80120174(EZZR* p, s32 param) {
-    *((u8*)p + 0x330) = 0;
-    switch (param) {
+/* Enters EZZR state `state`: picks the animation and does the state's one-off setup
+ * (spawning the 'FAZR' actor, snapping to the nearer 'RAIL' end, clearing the room switch...),
+ * then applies the animation speed and runs the shared state-change hook. */
+extern "C" void fn_80120174(EZZR* self, s32 state) {
+    *((u8*)self + 0x330) = 0;
+    switch (state) {
     case 0:
-        *((u8*)p + 0x330) = 1;
-        fn_801D22DC((u8*)p + 0x230, 7, 2, 0);
+        *((u8*)self + 0x330) = 1;
+        fn_801D22DC((u8*)self + 0x230, 7, 2, 0);
         break;
     case 2:
-        *(s32*)((u8*)p + 0x3c8) = 0;
-        *((u8*)p + 0x330) = 1;
-        fn_801220C4(p);
+        *(s32*)((u8*)self + 0x3c8) = 0;
+        *((u8*)self + 0x330) = 1;
+        fn_801220C4(self);
         break;
     case 3:
-        *((u8*)p + 0x330) = 1;
+        *((u8*)self + 0x330) = 1;
         break;
     case 4:
-        *((u8*)p + 0x331) = 0;
+        *((u8*)self + 0x331) = 0;
         break;
     case 5:
-        *((u8*)p + 0x330) = 1;
-        if (((EzzrMgr*)fn_802D6A9C())->flag(p->field_04) != 0) {
-            fn_801D22DC((u8*)p + 0x230, 6, 2, 0);
+        *((u8*)self + 0x330) = 1;
+        if (((EzzrMgr*)fn_802D6A9C())->flag(self->field_04) != 0) {
+            fn_801D22DC((u8*)self + 0x230, 6, 2, 0);
         } else {
-            fn_801D22DC((u8*)p + 0x230, 7, 2, 0);
+            fn_801D22DC((u8*)self + 0x230, 7, 2, 0);
         }
         break;
     case 7:
-        *((u8*)p + 0x11e) = 1;
+        *((u8*)self + 0x11e) = 1;
         break;
     case 8: {
-        p->detach();
-        u32 flags = *(u32*)((u8*)p + 0x90);
-        flags |= 4;
-        flags |= fn_8012285C(p) << 3;
-        Actor_CreateByID(GetActorPool(), 0x46415A52, *(u32*)((u8*)p + 0x4), (f32*)((u8*)p + 0xc), flags, -1, -1);
+        self->detach();
+        u32 spawnParam = *(u32*)((u8*)self + 0x90);
+        spawnParam |= 4;
+        spawnParam |= fn_8012285C(self) << 3;
+        Actor_CreateByID(GetActorPool(), 'FAZR', *(u32*)((u8*)self + 0x4), (f32*)((u8*)self + 0xc), spawnParam, -1, -1);
         break;
     }
     case 9:
-        fn_8012202C(p);
+        fn_8012202C(self);
         break;
     case 10:
-        fn_80121FA8(p);
-        fn_801D22DC((u8*)p + 0x230, 2, 2, 0);
+        fn_80121FA8(self);
+        fn_801D22DC((u8*)self + 0x230, 2, 2, 0);
         break;
     case 11:
-        fn_801D22DC((u8*)p + 0x230, fn_80230CFC(fn_8012285C(p)), 2, 0);
+        fn_801D22DC((u8*)self + 0x230, fn_80230CFC(fn_8012285C(self)), 2, 0);
         break;
     case 12:
-        fn_801D22DC((u8*)p + 0x230, fn_80230CFC(fn_8012285C(p)), 2, 0);
+        fn_801D22DC((u8*)self + 0x230, fn_80230CFC(fn_8012285C(self)), 2, 0);
         break;
     case 13: {
-        JGeometry::TVec3f b, a;
-        a = *(JGeometry::TVec3f*)&p->field_0C;
-        b = *(JGeometry::TVec3f*)&p->field_0C;
-        s32 id = fn_801F7A08(GetActorPool(), 0x5241494c);
-        while (id != -1) {
-            void* other = ActorPool_GetByHandle(GetActorPool(), id);
-            if (other == 0) {
+        JGeometry::TVec3f nextEnd, curEnd;
+        curEnd = *(JGeometry::TVec3f*)&self->field_0C;
+        nextEnd = *(JGeometry::TVec3f*)&self->field_0C;
+        s32 handle = fn_801F7A08(GetActorPool(), 'RAIL');
+        while (handle != -1) {
+            void* rail = ActorPool_GetByHandle(GetActorPool(), handle);
+            if (rail == 0) {
                 break;
             }
-            s32 kind = (*(u32*)((u8*)other + 0x90) >> 8) & 0xff;
-            if (kind == *(s32*)((u8*)p + 0x35c)) {
-                a = *(JGeometry::TVec3f*)((u8*)other + 0xc);
-            } else if (kind == *(s32*)((u8*)p + 0x3d0)) {
-                b = *(JGeometry::TVec3f*)((u8*)other + 0xc);
+            s32 railId = (*(u32*)((u8*)rail + 0x90) >> 8) & 0xff;
+            if (railId == *(s32*)((u8*)self + 0x35c)) {
+                curEnd = *(JGeometry::TVec3f*)((u8*)rail + 0xc);
+            } else if (railId == *(s32*)((u8*)self + 0x3d0)) {
+                nextEnd = *(JGeometry::TVec3f*)((u8*)rail + 0xc);
             }
-            id = fn_801F78F4(GetActorPool(), 0x5241494c, id);
+            handle = fn_801F78F4(GetActorPool(), 'RAIL', handle);
         }
-        if (EZZR_Dist2D(p->field_0C, a) > EZZR_Dist2D(p->field_0C, b)) {
-            if (*((u8*)p + 0x3c4) != 0) {
-                fn_80127ED8(fn_801283E8(), &b);
+        if (EZZR_Dist2D(self->field_0C, curEnd) > EZZR_Dist2D(self->field_0C, nextEnd)) {
+            if (*((u8*)self + 0x3c4) != 0) {
+                fn_80127ED8(fn_801283E8(), &nextEnd);
             } else {
-                fn_80127E20(fn_801283E8(), &b);
+                fn_80127E20(fn_801283E8(), &nextEnd);
             }
-            *(s32*)((u8*)p + 0x35c) = *(s32*)((u8*)p + 0x3d0);
+            *(s32*)((u8*)self + 0x35c) = *(s32*)((u8*)self + 0x3d0);
         } else {
-            if (*((u8*)p + 0x3c4) != 0) {
-                fn_80127ED8(fn_801283E8(), &a);
+            if (*((u8*)self + 0x3c4) != 0) {
+                fn_80127ED8(fn_801283E8(), &curEnd);
             } else {
-                fn_80127E20(fn_801283E8(), &a);
+                fn_80127E20(fn_801283E8(), &curEnd);
             }
         }
-        fn_80121D68(p);
-        fn_801220C4(p);
+        fn_80121D68(self);
+        fn_801220C4(self);
         break;
     }
     case 14:
-        *(s32*)((u8*)p + 0x3c8) = 0;
+        *(s32*)((u8*)self + 0x3c8) = 0;
         break;
     case 15:
-        fn_802D8050(fn_802D6A9C(), p->v13(), 1, 0xff);
-        *((u8*)p + 0x11e) = 0;
-        *((u8*)p + 0x11d) = 0;
-        *((u8*)p + 0x11c) = 0;
+        fn_802D8050(fn_802D6A9C(), self->v13(), 1, 0xff);
+        *((u8*)self + 0x11e) = 0;
+        *((u8*)self + 0x11d) = 0;
+        *((u8*)self + 0x11c) = 0;
         lbl_80539F30 = -1;
         fn_80131F0C();
         fn_80131EE4();
         break;
     }
-    fn_801D1F14((u8*)p + 0x230, lbl_8053C964);
-    fn_80123E80((u8*)p, param);
+    fn_801D1F14((u8*)self + 0x230, lbl_8053C964);
+    fn_80123E80((u8*)self, state);
 }
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" u8 fn_8023F264(s32);
