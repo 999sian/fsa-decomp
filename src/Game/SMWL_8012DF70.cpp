@@ -27,7 +27,7 @@ extern const f32 lbl_8053CC54;
 #pragma opt_propagation on
 #pragma opt_common_subs on
 #pragma opt_lifetimes on
-extern "C" void fn_8012DF70(Actor* this_) {
+extern "C" void Smwl_Draw(Actor* this_) {
     u8* p = (u8*)this_;
     this_->Actor::v06();
     DrawRec rec;
