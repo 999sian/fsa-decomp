@@ -249,14 +249,6 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
 
 extern u8 lbl_80529DEC[];
 
-#include "Game/ResultScreens.h"
-#define SELECTED_STAGE ((StageSelection*)lbl_80529DEC)
-
-static inline void setStartMode(u8 mode) { SELECTED_STAGE->mStartMode = mode; }
-static inline void selectStage(s32 stage, s32 area) {
-    SELECTED_STAGE->mStage = stage;
-    SELECTED_STAGE->mArea = area;
-}
 
 extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_801EB710(void*, s32, void*);
