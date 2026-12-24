@@ -14,7 +14,10 @@ enum PlayerWarpOffset {
     WARP_ROOM = 0x3b4,
     WARP_FRAMES = 0x3fc,
     WARP_ANIMATION_PHASE = 0x3fd,
+    WARP_TV_FALLBACK_POSITION = 0x2c4, // used when the destination can't be stood on
+    WARP_MOVED = 0x3fb,
     WARP_ROOM_VIEW = 0xbec,
+    WARP_GBA_FALLBACK_POSITION = 0xcbc,
     WARP_LAST_TV_POSITION = 0xcb0,
     WARP_SOURCE_POSITION = 0xcc8,
     WARP_DESTINATION_POSITION = 0xcd4,
