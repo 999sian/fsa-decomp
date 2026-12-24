@@ -361,7 +361,7 @@ extern "C" Actor* fn_8034A3E8(Actor* param_1, s16 param_2)
         *(void**)param_1 = lbl_804AC810;
         do {
             u32 r = GetActorPool();
-            u32 h = ActorPool_GetByHandle(r, slot[0x90]);
+            u32 h = (u32)ActorPool_GetByHandle(r, slot[0x90]);
             if (h != 0) {
                 ((Actor*)h)->detach();
             }
