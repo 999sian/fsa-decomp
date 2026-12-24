@@ -132,7 +132,7 @@ extern "C" u8 fn_80388CAC(s32,s32);
 extern "C" void fn_80230534(s32);
 extern "C" void fn_8022B278();
 extern "C" void fn_801F0D20(void*,s32);
-extern "C" void fn_80458FF0(void*,s32,s32,s32);
+extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D8050(void*,s32,s32,s32);
 extern "C" u8 fn_8023061C(s32,s32);
@@ -270,7 +270,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             fn_80230534(0);fn_802308E0(p->player);fn_8022B278();
             fn_801F0D20(p,0x3a);
             p->audio=*(s32*)(lbl_8053AF80+0x58);
-            fn_80458FF0(lbl_8053AF80,0x1000007,1,0);
+            Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);
             u32 flag=p->flag;
             if(flag)fn_802D8050(fn_802D6A9C(),flag,1,0xff);
         }

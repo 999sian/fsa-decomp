@@ -298,7 +298,7 @@ extern "C" void fn_8018A598(void* this_, s32 a);
 extern "C" s32 fn_8018DA6C(char* this_);
 extern "C" void fn_8018DC70(char* this_, s32 mode);
 extern "C" void fn_8018DFCC(char* this_);
-extern "C" void fn_80458FF0(void* p, s32 a, s32 b, s32 c);
+extern "C" void Sound_StartBgm(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_8022ADE4(void);
 extern "C" bool fn_8023F264(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
@@ -617,7 +617,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 }
             }
         }
-        fn_80458FF0(fn_8018A6AC(), 0x1000004, 0, 0);
+        Sound_StartBgm(fn_8018A6AC(), 0x1000004, 0, 0);
         fn_8018A63C();
         *(f32*)(this_ + 0x280) = lbl_8053E140;
         *(s32*)(this_ + 0x244) = 0x12c;

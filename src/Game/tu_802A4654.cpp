@@ -225,7 +225,7 @@ extern "C" s32 fn_8023AF14(void* box, s32 room, f32 f, s32 a);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_802382D0(s32, s32);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3f* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_801365C8(void* game, s32 a);
 extern "C" void fn_801367E0(void* game, s32 a);
 extern "C" void fn_8023EE28(s32 i);
@@ -397,7 +397,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 this_->mState = 4;
                 lbl_8053AED0[0xdc] |= 0x10;
                 fn_802D7970(fn_802D6A9C(), 30);
-                fn_80458FF0(lbl_8053AF80, 0x1000001, 1, 0);
+                Sound_StartBgm(lbl_8053AF80, 0x1000001, 1, 0);
                 fn_801365C8(lbl_8053AAF8, 0);
                 pos.z = this_->mPos.z;
                 for (i = 0; i < 4; i++) {
@@ -463,7 +463,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                         this_->mState = 4;
                         lbl_8053AED0[0xdc] |= 0x10;
                         fn_802D7970(fn_802D6A9C(), 30);
-                        fn_80458FF0(lbl_8053AF80, 0x1000001, 1, 0);
+                        Sound_StartBgm(lbl_8053AF80, 0x1000001, 1, 0);
                         fn_801365C8(lbl_8053AAF8, 0);
                         pos.z = this_->mPos.z;
                         for (j = 0; j < 4; j++) {

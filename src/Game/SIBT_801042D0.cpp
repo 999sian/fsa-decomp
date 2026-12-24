@@ -15,7 +15,7 @@ extern "C" void __dt__5ActorFv(Actor* self, s32 flag);
 extern "C" void fn_801EEC98(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_80239914(void* box, u32 room, u32 id);
-extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
 extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern u8 lbl_80463C30[];
@@ -154,9 +154,9 @@ extern "C" void fn_801045D8(Actor* this_) {
     }
     if (*(u8*)((u8*)this_ + 0x246) != 0) {
         if (*(u8*)((u8*)this_ + 0x246) == 1) {
-            fn_80458FF0(lbl_8053AF80, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 0, 0);
+            Sound_StartBgm(lbl_8053AF80, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 0, 0);
         } else if (*(u8*)((u8*)this_ + 0x246) == 2) {
-            fn_80458FF0(lbl_8053AF80, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 1, 0);
+            Sound_StartBgm(lbl_8053AF80, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 1, 0);
         }
         *(u8*)((u8*)this_ + 0x246) = 0;
     }

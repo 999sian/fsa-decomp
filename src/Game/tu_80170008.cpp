@@ -18,7 +18,7 @@ extern "C" char* lbl_8053AF80;
 extern "C" char lbl_80529DEC[];
 extern "C" s32 fn_802DE814(s32);
 extern "C" char* fn_802D6A9C();
-extern "C" void fn_80458FF0(void*, u32, s32, s32);
+extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" u8 fn_8030C2A8(void*, void*);
@@ -204,7 +204,7 @@ extern "C" void fn_80170450(char* self)
     }
     if (*(s32*)(self + 0x26c) == 0) {
         if ((u8)lbl_8053AAF8[0x7f] == 1) {
-            fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
         }
         *(s32*)(self + 0x26c) = Actor_CreateByID(GetActorPool(), 0x534c5233, *(s32*)(self + 0x4), self + 0xc, 5, -1, -1);
     }
@@ -796,7 +796,7 @@ extern "C" void fn_80171AF8(char* actor) {
         if (*(u16*)(actor + 0x94) != 5) {
             *(s32*)(actor + 0x26c) = Actor_CreateByID(GetActorPool(), 'SLR3', *(s32*)(actor + 0x4), actor + 0xc, 5, -1, -1);
             if ((u8)lbl_8053AAF8[0x7f] == 1) {
-                fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
+                Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
             }
         }
     }

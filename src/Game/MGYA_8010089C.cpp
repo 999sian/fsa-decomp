@@ -253,7 +253,7 @@ extern "C" void fn_8043CB24(void*, s32, s32, s32, s32, s32, f32, f32, f32);
 extern "C" void fn_801F0D20(void*, s32);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D8050(void*, s32, s32, s32);
-extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_80458508(void*, s32);
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
@@ -431,7 +431,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             fn_801F0D20(this_, 0x3a);
             fn_802D8050(fn_802D6A9C(), this_->m248, 1, 0xff);
             this_->m240 = *(u32*)(lbl_8053AF80 + 0x58);
-            fn_80458FF0(lbl_8053AF80, 0x1000007, 1, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000007, 1, 0);
         }
         break;
     case 5:

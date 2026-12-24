@@ -33,7 +33,7 @@ extern "C" s32 lbl_8053AD30;
 extern "C" char gSaveSlots[];
 extern "C" void fn_8010DF78(void* p);
 extern "C" void fn_8030C210(void* p, void* v);
-extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
 extern "C" s32 fn_8023BCD4(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u16 fn_8023CBC0(s32 i);
@@ -473,8 +473,8 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
     }
     case 4:
         switch(*(s32*)(self+0x238)) {
-        case 6: fn_80458FF0((void*)lbl_8053AF80,0x100000f,0,0);break;
-        default: fn_80458FF0((void*)lbl_8053AF80,0x100001c,0,0);break;
+        case 6: Sound_StartBgm((void*)lbl_8053AF80,0x100000f,0,0);break;
+        default: Sound_StartBgm((void*)lbl_8053AF80,0x100001c,0,0);break;
         }
         self[0x233]=1;
         break;
@@ -737,7 +737,7 @@ extern "C" void fn_80114C98(char* actor) {
     }
     switch (*(s32*)(actor + 0x23c)) {
     case 0: {
-        fn_80458FF0((void*)lbl_8053AF80, 0x100001b, 0, 0);
+        Sound_StartBgm((void*)lbl_8053AF80, 0x100001b, 0, 0);
         ((StateActor80113788*)actor)->setState(1);
         break;
     }
@@ -879,7 +879,7 @@ extern "C" s32 lbl_8053AD30;
 extern "C" char gSaveSlots[];
 extern "C" void fn_8010DF78(void* p);
 extern "C" void fn_8030C210(void* p, void* v);
-extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
 extern "C" s32 fn_8023BCD4(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u16 fn_8023CBC0(s32 i);

@@ -37,16 +37,16 @@ extern "C" char* fn_8016A3AC(void);
 extern "C" void fn_80128C58(u8);
 extern "C" void fn_801EE434(void*);
 extern "C" u8 fn_802DEBF8(void);
-extern "C" void fn_80458FF0(void* obj, u32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern void* lbl_8053AF80;
 extern "C" u8 fn_802DEBF8(void);
-extern "C" void fn_80458FF0(void* obj, u32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern void* lbl_8053AF80;
 extern "C" void fn_802B3674(void) {
     u32 mode = *(u32*)((char*)lbl_8053AF80 + 0x60);
     u8 busy = fn_802DEBF8();
     if (busy == 0 && mode != 0 && mode != 0x1000021 && mode != 0x1000009 && mode - 0x1000018 > 1 && mode != 0x1000001 && mode != 0x100000d && mode != 0x1000007 && mode != 0x100002e && mode != 0x1000029 && mode != 0x1000024 && mode != 0x100000e) {
-        fn_80458FF0(lbl_8053AF80, 0x100000e, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x100000e, 0, 0);
     }
 }
 
@@ -472,7 +472,7 @@ extern "C" void fn_802B3AB8(char* this_) {
         case 6:
             ((TU2B3_Actor*)this_)->fadeIn();
             *(s32*)(this_ + 0x240) = 3;
-            fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
             break;
         case 3:
             ((TU2B3_Actor*)this_)->fadeIn();
@@ -998,7 +998,7 @@ extern "C" void fn_802B5360(char* p) {
         fn_80138B7C(lbl_8053AAF8);
         break;
     case 2:
-        fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
         break;
     case 3:
         fn_80458F9C(lbl_8053AF80, 0x78);

@@ -248,7 +248,7 @@ extern "C" u8 fn_801F2618(void*, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" s32 fn_801A4F5C(s32, void*, void*);
-extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_801544D0(void*, s32);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_80230C6C(s32);
@@ -678,7 +678,7 @@ extern "C" void fn_8017FB10(u8* self) {
                 }
             }
             if (*(s32*)(self + 0x260) == 1) {
-                fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+                Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
                 *(s32*)(self + 0x260) = 2;
                 fn_801F6884(GetActorPool());
                 lbl_8053AB75 = 1;

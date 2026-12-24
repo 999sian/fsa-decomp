@@ -392,6 +392,8 @@ extern "C" void fn_803DD760(void)
 {
 }
 
+#pragma opt_strength_reduction off
+#pragma opt_common_subs off
 extern "C" void fn_803DD764(void* self_) {
     u8* self = (u8*)self_;
     DVDFileInfo fileInfo;
@@ -405,10 +407,8 @@ extern "C" void fn_803DD764(void* self_) {
             v -= 1;
             *(s16*)(self + 0x98) = v;
             if (v <= 0 && DVDOpen(lbl_80477898, &fileInfo) == 1) {
-                u8* g = lbl_80529DEC;
-                u32 i;
-                for (i = 0; i < 32; i++) {
-                    *(u8*)(i + 0x80700000) = g[i + 0x216];
+                for (int i = 0; i < 32; i++) {
+                    *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
                 }
                 OSSetSaveRegion((void*)0x80700000, (void*)0x8070001f);
                 __PADDisableRecalibration(1);
@@ -419,7 +419,8 @@ extern "C" void fn_803DD764(void* self_) {
         }
     }
 }
-
+#pragma opt_common_subs reset
+#pragma opt_strength_reduction reset
 extern "C" void fn_803DD8E8(void* self_)
 {
     u8* self = (u8*)self_;
@@ -1164,7 +1165,7 @@ public:
     virtual void fadeOut(f32);
 };
 
-void fn_80458FF0(void*, u32, s32, s32);
+void Sound_StartBgm(void*, u32, s32, s32);
 void fn_80458408(void*, u32, s32);
 void fn_803DCCA4(u8*);
 int fn_80427DB4(SeqVoice*, u8);
@@ -1209,7 +1210,7 @@ extern "C" void fn_803DF624(u8* self) {
 
 extern "C" void fn_803DF810(u8* self) {
     if (*(s32*)(self + 0x94) == 0 && *(s32*)(self + 0x84) != 7) {
-        fn_80458FF0((void*)lbl_8053AF80, 0x100001a, 0, 0);
+        Sound_StartBgm((void*)lbl_8053AF80, 0x100001a, 0, 0);
         fn_80458408((void*)lbl_8053AF80, 0x100001a, 0);
         lbl_80529DEC[0x248] = 0;
     }

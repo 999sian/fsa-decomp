@@ -196,7 +196,7 @@ extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8017EB44(void*);
 extern "C" void fn_8017EB1C(f32);
-extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_8017EACC(void*, s32, s32, s32);
 extern "C" f32 fn_80154744(void);
 extern "C" s32 fn_8015465C(f32, f32);
@@ -467,7 +467,7 @@ extern "C" void fn_80187530(char* this_) {
                 *(s32*)(this_ + 0x238) = 2;
             }
         } else if (*(s32*)(this_ + 0x238) == 1) {
-            if (!lbl_80539FBC) fn_80458FF0(fn_8018A6AC(), 0x1000004, 0, 0);
+            if (!lbl_80539FBC) Sound_StartBgm(fn_8018A6AC(), 0x1000004, 0, 0);
             lbl_80539FBC = 1;
             *(s32*)(this_ + 0x230) = 7;
         }

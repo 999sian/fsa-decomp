@@ -291,7 +291,7 @@ extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8022ADCC(void);
-extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
@@ -507,7 +507,7 @@ extern "C" void fn_8014821C(char* this_) {
         if (*(s32*)(this_ + 0x26c) > 300) {
             *(s32*)(this_ + 0x26c) = 0;
             fn_801F6884(GetActorPool());
-            fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
             *(s32*)(this_ + 0x230) = 3;
         }
         *(s32*)(this_ + 0x26c) += 1;

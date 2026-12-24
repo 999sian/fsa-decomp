@@ -148,7 +148,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" void fn_80458FF0(void* obj, s32 a, s32 b, s32 c);
+extern "C" void Sound_StartBgm(void* obj, s32 a, s32 b, s32 c);
 extern u8 sincosTable___5JMath[];
 extern u16 sTtatEffectIds[4];
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
@@ -318,9 +318,9 @@ extern "C" void Ttat_UpdateParent(void* actor) {
 
     if (parent->soundTimer == 1 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
         if (parent->part != 5 && lbl_8053ABD0 == 0) {
-            fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
         } else {
-            fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
         }
     } else {
         parent->soundTimer = parent->soundTimer + 1;

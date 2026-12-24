@@ -765,7 +765,7 @@ extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
 extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" void* fn_8018A63C();
 extern "C" void* fn_8018A6AC();
-extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern const f32 lbl_8053E2F4;
 extern const f32 lbl_8053E2F8;
 extern "C" u8 fn_8022D75C(s32);
@@ -882,7 +882,7 @@ case 2: {
     if (!fn_80388CAC(fn_8022EA0C(0), handle)) break;
     fn_8018A63C();
     *(u16*)(self + 0x94) = 1;
-    fn_80458FF0(fn_8018A6AC(), 0x10000c, 0, 0);
+    Sound_StartBgm(fn_8018A6AC(), 0x10000c, 0, 0);
 }
 case 3:
 *(s32*)(self+0x264)=0;*(s32*)(self+0x23c)=lbl_8053E2E0*fn_80154744()+lbl_8053E2A0;lbl_8053AB90=0;

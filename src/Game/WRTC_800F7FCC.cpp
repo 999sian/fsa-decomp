@@ -925,7 +925,7 @@ extern "C" void fn_800FBA14(char* this_);
 extern "C" void fn_800FB32C(void* this_);
 extern "C" void fn_800FB070(u8* this_);
 extern "C" void fn_801F6884(void* mgr);
-extern "C" void fn_80458FF0(void* p, u32 a, s32 b, s32 c);
+extern "C" void Sound_StartBgm(void* p, u32 a, s32 b, s32 c);
 extern "C" void fn_8030C210(void* cam, void* pos);
 // Updates WRTC's encounter state, camera, and animation each frame.
 extern "C" void fn_800FABC0(char* wrtc) {
@@ -972,7 +972,7 @@ extern "C" void fn_800FABC0(char* wrtc) {
             }
             if (*(u8*)(wrtc + 0x2ac) >= 0x18) {
                 fn_801F6884(GetActorPool());
-                fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+                Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
                 *(s32*)(wrtc + 0x234) = 0;
                 *(u8*)(wrtc + 0x254) += 1;
             }

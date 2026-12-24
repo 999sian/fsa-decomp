@@ -547,7 +547,7 @@ extern "C" void* fn_801D0020(void* p, void* pos, s32 a, s32 b);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void fn_80458F9C(void* a, s32 b);
-extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_802D8050(void* cfg, s32 id, s32 a, s32 b);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" void fn_8023764C(s32 i, s32 a);
@@ -658,7 +658,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
     case 10:
         fn_80230534(0);
         fn_801F0D20(minigame, 0x3a);
-        fn_80458FF0(lbl_8053AF80, 0x1000007, 1, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x1000007, 1, 0);
         fn_8021600C(minigame + 0x2b8);
         break;
     case 11: {

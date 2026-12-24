@@ -5547,7 +5547,7 @@ extern "C" void fn_802F9714(void* a, void* res, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802F93F4(void* a, void* res, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_80440D78(void* a, void* b);
 extern "C" void fn_80440CE4(void* a, void* b);
-extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void fn_80458408(void* mgr, u32 id, s32 a);
 #pragma push
 #pragma opt_common_subs off
@@ -5818,7 +5818,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(s16*)(p + 0xda) = 0;
 
     if (*(s32*)((u8*)lbl_8053AF80 + 0x58) != 0x100001a) {
-        fn_80458FF0(lbl_8053AF80, 0x100001a, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x100001a, 0, 0);
         fn_80458408(lbl_8053AF80, 0x100001a, 0);
         lbl_80529DEC[0x248] = 0;
     } else {

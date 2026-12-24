@@ -60,7 +60,7 @@ extern "C" unsigned char fn_80388EEC(int);
 extern "C" unsigned char fn_80230534(int);
 extern "C" void fn_8022CA6C(int, int, int);
 extern "C" void fn_8023077C(void);
-extern "C" void fn_80458FF0(void*, int, int, int);
+extern "C" void Sound_StartBgm(void*, int, int, int);
 extern "C" void __dt__5ActorFv(void*, int);
 struct FSAObj {
 	void fn_803717CC();
@@ -431,7 +431,7 @@ extern "C" void fn_803706AC(char* self)
 				*(int*)(self + 0x230) = 10;
 				*(int*)(self + 0x368) = 0x104;
 			}
-			fn_80458FF0(lbl_8053AF80, 0x100000b, 0, 0);
+			Sound_StartBgm(lbl_8053AF80, 0x100000b, 0, 0);
 		} else {
 			*(int*)(self + 0x230) = 6;
 			*(int*)(self + 0x240) = 0x1e;
@@ -664,7 +664,7 @@ extern "C" void fn_8037100C(char* self)
 				u32 uVar4 = getInstance__10ScreenFadeFv();
 				fn_80119998(uVar4, 0x3c, 0, 2, 0, 0, 10, 0);
 				*(s32*)(self + 0x240) = 0x46;
-				fn_80458FF0(lbl_8053AF80, 0x1000007, 0, 0);
+				Sound_StartBgm(lbl_8053AF80, 0x1000007, 0, 0);
 			}
 		}
 	}

@@ -19,7 +19,7 @@ extern "C" void fn_801EF510(void*);
 extern "C" u8 fn_801F2618(void*, s32, s32);
 extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
 extern "C" u8 fn_80237948(s32, f32*);
-extern "C" void fn_80458FF0(void*, u32, s32, s32);
+extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" void fn_801EEC98(void*, s32, s32, s32*, s32, s32, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
@@ -481,7 +481,7 @@ extern "C" void fn_801ACFF4(char* t) {
     }
     switch (*(s32*)(t+0x230)) {
     case 0:
-        fn_80458FF0(lbl_8053AF80,0x1000004,0,0);
+        Sound_StartBgm(lbl_8053AF80,0x1000004,0,0);
         *(s32*)(t+0x230)=1;
     case 1:
         DdgoSetSpeed(t,0.7f);

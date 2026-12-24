@@ -187,7 +187,7 @@ skip:
     return;
 }
 
-extern "C" s32 fn_80458FF0(void* mgr, s32 handle, s32 a, s32 b);
+extern "C" s32 Sound_StartBgm(void* mgr, s32 handle, s32 a, s32 b);
 extern "C" void fn_801D5B70(u8* this_);
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 range);
 extern "C" void fn_801D72C0(void* p, void* pos);
@@ -252,7 +252,7 @@ extern "C" void fn_801D5390(u8* this_) {
     case 3:
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
             fn_801F6884(GetActorPool());
-            fn_80458FF0(lbl_8053AF80, 0x1000004, 1, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000004, 1, 0);
             fn_801D5D84(this_, 4);
         }
         break;

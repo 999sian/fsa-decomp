@@ -47,7 +47,7 @@ extern "C" void fn_80239914(f32* box, s32 room, s32 h);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_8023EFEC(s32 i);
 extern "C" void fn_80230C6C(s32 i);
-extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void* lbl_8053AF80;
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
@@ -170,7 +170,7 @@ extern "C" void fn_80317378(char* p) {
             *(s32*)(p + 0x230) = 1;
         }
         if (*(u8*)(p + 0x270) == 0) {
-            fn_80458FF0(lbl_8053AF80, 0x1000025, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000025, 0, 0);
             *(u8*)(p + 0x270) = 1;
         }
         break;

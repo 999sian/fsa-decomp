@@ -430,7 +430,7 @@ extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
 extern "C" u8 fn_80388CAC(s32,s32);
 extern "C" void fn_80230534(s32);
-extern "C" void fn_80458FF0(void*,s32,s32,s32);
+extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void fn_8022B194();
 extern "C" u8 fn_8023F264(s32);
 extern "C" void* fn_802D6A9C();
@@ -524,7 +524,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
    if(fn_80388CAC((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){
      fn_80230534(0);fn_801F0D20(p,0x3a);
-     fn_80458FF0(lbl_8053AF80,0x1000007,1,0);fn_8022B194();
+     Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);fn_8022B194();
      (*(s32*)(p+0x98))=2;(*(s32*)(p+0x24c))=0;(*(s32*)(p+0x250))=0;(*(s32*)(p+0x254))=0;(*(s32*)(p+0x258))=0;(*(s32*)(p+0x25c))=0;(*(s32*)(p+0x260))=0;
      (*(s32*)(p+0x23c))=120;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x244))=0;
      fn_801EE8F4(p,&dir2,&dist2,2);

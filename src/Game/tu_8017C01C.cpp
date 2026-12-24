@@ -157,7 +157,7 @@ extern "C" u8 fn_801F2FAC(void*);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
-extern "C" void fn_80458FF0(void*, u32, s32, s32);
+extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
 extern "C" void fn_8022ADE4(void);
@@ -411,7 +411,7 @@ extern "C" void fn_8017C40C(char* this_) {
         *(s32*)(this_ + 0x254) = 0;
         fn_8013A884(fn_8017ECF4(c0c, 0x9f, 0x7f, 0xff, 0));
         *(s32*)(this_ + 0x268) = 0;
-        fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
         fn_801F6884(GetActorPool());
         *(s32*)(this_ + 0x230) = 6;
     case 6: {

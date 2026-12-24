@@ -136,7 +136,7 @@ extern "C" void fn_801EEC98(Actor*,s32,s16*,s32*,s32,s32,s32,s32);
 extern "C" void fn_801EE8F4(Actor*,void*,void*,s32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" void fn_801F2B7C(Actor*,s32,s32,s32);
-extern "C" void fn_80458FF0(void*,s32,s32,s32);
+extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void* lbl_8053AF80;
 extern "C" s32 lbl_8049F2F8[];
 extern const f32 lbl_8053CF3C;
@@ -165,7 +165,7 @@ extern "C" void fn_8014292C(Actor* p) {
         if(!(u8)p->v11() && POOH_S32(p,0x248)==0) return;
         POOH_S32(p,0x248)++;
         if(POOH_S32(p,0x248)>30) {
-            fn_80458FF0(lbl_8053AF80,0x1000004,0,0);
+            Sound_StartBgm(lbl_8053AF80,0x1000004,0,0);
             p->field_11C=0;
         }
         return;

@@ -27,7 +27,7 @@ extern u8 gSaveSlots[];
 extern "C" void fn_80158B3C(void*);
 extern "C" void fn_80390088(void*);
 extern "C" void fn_80458F04(void*, u32);
-extern "C" void fn_80458FF0(void*, u32, s32, u8);
+extern "C" void Sound_StartBgm(void*, u32, s32, u8);
 struct TuOwnedObject {
     virtual ~TuOwnedObject();
 };
@@ -380,18 +380,18 @@ u32 uVar1 = *(u32*)((char*)fn_802D6A9C() + 0x1328c);
                                 fn_80458F04(*(void**)(this_ + 0xa0), tu80134SoundID(st));
                             } else {
                                 u32 id = tu80134SoundID(st);
-                                fn_80458FF0(*(void**)(this_ + 0xa0), id, 0, (u8)uVar1);
+                                Sound_StartBgm(*(void**)(this_ + 0xa0), id, 0, (u8)uVar1);
                                 char* manager = (char*)fn_802D6A9C();
                                 *(u32*)(manager + 0x1328c) = uVar1 + 1;
                             }
                          } else if (st != 0x19) {
                             if (*(u8*)(this_ + 0x86) == 0) {
-                                fn_80458FF0(*(void**)(this_ + 0xa0), 0x1000004, 0, 0);
+                                Sound_StartBgm(*(void**)(this_ + 0xa0), 0x1000004, 0, 0);
                             } else {
-                                fn_80458FF0(*(void**)(this_ + 0xa0), 0x100000d, 0, 0);
+                                Sound_StartBgm(*(void**)(this_ + 0xa0), 0x100000d, 0, 0);
                             }
                         } else {
-                            fn_80458FF0(*(void**)(this_ + 0xa0), 0x1000019, 0, 0);
+                            Sound_StartBgm(*(void**)(this_ + 0xa0), 0x1000019, 0, 0);
                         }
                     }
 }
@@ -1052,7 +1052,7 @@ void* fn_8030AAF4(s32);
 u8 fn_802DCD0C(void*);
 u8 fn_802DEBF8(void*);
 void fn_80458F04(void*, u32);
-void fn_80458FF0(void*, u32, s32, u8);
+void Sound_StartBgm(void*, u32, s32, u8);
 void* fn_802D6A9C(void);
 void fn_8030A43C(void*);
 void fn_8008DED8(s16);
@@ -1466,7 +1466,7 @@ extern "C" void fn_80137300(char* this_) {
                 fn_80139D9C(*(void**)(this_ + 4));
                 fn_80438E10(lbl_8053AEC8, 0);
                 if (*(u32*)(lbl_80529DEC + 0x1ac) != 0) {
-                    fn_80458FF0(*(void**)(this_ + 0xa0), *(u32*)(lbl_80529DEC + 0x1ac), 0, 0);
+                    Sound_StartBgm(*(void**)(this_ + 0xa0), *(u32*)(lbl_80529DEC + 0x1ac), 0, 0);
                 }
                 lbl_80529DEC[0x253] = 0;
                 *(s32*)(this_ + 0x4c) = 7;
@@ -1811,7 +1811,7 @@ extern "C" void fn_80136364(char* this_) {
 
 extern u32 lbl_804652F0[];
 extern "C" void fn_80458F04(void*, u32);
-extern "C" void fn_80458FF0(void*, u32, s32, u8);
+extern "C" void Sound_StartBgm(void*, u32, s32, u8);
 
 extern "C" void fn_80138B7C(char* this_) {
     s32 cnt = *(s32*)((char*)fn_802D6A9C() + 0x1328c);
@@ -1821,18 +1821,18 @@ extern "C" void fn_80138B7C(char* this_) {
         if (st == 0x14 || st == 0x1e) {
             fn_80458F04(*(void**)(this_ + 0xa0), lbl_804652F0[st]);
         } else {
-            fn_80458FF0(*(void**)(this_ + 0xa0), lbl_804652F0[st], 0, cnt);
+            Sound_StartBgm(*(void**)(this_ + 0xa0), lbl_804652F0[st], 0, cnt);
             char* m = (char*)fn_802D6A9C();
             *(s32*)(m + 0x1328c) = cnt + 1;
         }
     } else if (st != 0x19) {
         if (*(u8*)(this_ + 0x86) == 0) {
-            fn_80458FF0(*(void**)(this_ + 0xa0), 0x1000004, 0, 0);
+            Sound_StartBgm(*(void**)(this_ + 0xa0), 0x1000004, 0, 0);
         } else {
-            fn_80458FF0(*(void**)(this_ + 0xa0), 0x100000d, 0, 0);
+            Sound_StartBgm(*(void**)(this_ + 0xa0), 0x100000d, 0, 0);
         }
     } else {
-        fn_80458FF0(*(void**)(this_ + 0xa0), 0x1000019, 0, 0);
+        Sound_StartBgm(*(void**)(this_ + 0xa0), 0x1000019, 0, 0);
     }
 }
 
@@ -1886,7 +1886,7 @@ extern "C" void fn_80138C9C(char* this_) {
     }
     *(s32*)(this_ + 0x60) = 0;
     *(s32*)(this_ + 0x64) = 0;
-    *(u32*)(this_ + 0xb4) = 19750304;
+    *(s32*)(this_ + 0xb4) = 19750304;
     *(s32*)(this_ + 0x68) = 0;
     *(s32*)(this_ + 0x70) = 0;
     this_[0x80] = 0;

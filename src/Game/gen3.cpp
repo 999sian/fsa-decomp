@@ -54,7 +54,7 @@ extern "C" void* GetActorPool();
 extern "C" s32 fn_801F78F4(void* reg, u32 fourCC, s32 prev);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80458FF0(void* obj, u32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern "C" void fn_801F35AC(void* this_);
 
 // GEN3 update (vtable slot 3)
@@ -103,7 +103,7 @@ extern "C" void fn_802EC238(Gen3Actor* p) {
             Actor_CreateByID(GetActorPool(), p->mTargetFourCC, p->mRoomId, p->mPos, i, -1, -1);
             if (*(u32*)(lbl_8053AF80 + 0x58) != 0x1000021 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1 &&
                 p->mSuppressBgm == 0) {
-                fn_80458FF0(lbl_8053AF80, 0x1000021, 1, 0);
+                Sound_StartBgm(lbl_8053AF80, 0x1000021, 1, 0);
             }
             p->mTimer = p->mSpawnInterval;
             p->mRemainingCount = p->mRemainingCount - 1;

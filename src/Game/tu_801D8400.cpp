@@ -305,7 +305,7 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
-extern "C" s32 fn_80458FF0(void*,s32,s32,s32);
+extern "C" s32 Sound_StartBgm(void*,s32,s32,s32);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,JGeometry::TVec3<f32>*,s32,s32,s32);
 extern "C" s32 fn_801D05F8(void*,void*,f32);
 extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
@@ -459,7 +459,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 3:
         if(U(p,0x2bc)&1) {
             fn_801F6884(GetActorPool());
-            fn_80458FF0(lbl_8053AF80,0x1000004,1,0);
+            Sound_StartBgm(lbl_8053AF80,0x1000004,1,0);
             H(p,0x33a)=fn_801CD664(481)+600;
             fn_801D9C58(p,4);
         } else if(I(p,0x24c)==6) {

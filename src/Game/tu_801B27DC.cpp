@@ -82,7 +82,7 @@ u8 fn_80236B50(s32);
 u8 fn_8022D534(s32);
 Vec* GetPlayerPosition(s32);
 s32 fn_80138A30(void*);
-void fn_80458FF0(void*, s32, s32, s32);
+void Sound_StartBgm(void*, s32, s32, s32);
 void fn_8022ADCC(void);
 u8 fn_802DCD0C(u8*);
 }
@@ -434,7 +434,7 @@ extern "C" void fn_801B29EC(u8* p) {
                 *(u8*)(a + 0x11c) = 0;
             }
         }
-        fn_80458FF0(lbl_8053AF80, 0x1000022, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x1000022, 0, 0);
         *(s32*)(p + 0x310) = -1;
         *(s32*)(p + 0x2f8) = 1;
         break;

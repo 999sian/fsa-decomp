@@ -29,7 +29,7 @@ extern "C" u8 fn_80230188(s32);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_80458F04(void*, u32);
-extern "C" void fn_80458FF0(void*, u32, s32, s32);
+extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_802D7970(void*, s32);
 extern "C" void* fn_802D6A9C(void);
@@ -256,7 +256,7 @@ extern "C" void fn_802E5CA8(char* p) {
                     if (s == 0x14 || s == 0x1e) {
                         fn_80458F04(lbl_8053AF80, lbl_8046F1C8[s]);
                     } else {
-                        fn_80458FF0(lbl_8053AF80, lbl_8046F1C8[s], 0, 0);
+                        Sound_StartBgm(lbl_8053AF80, lbl_8046F1C8[s], 0, 0);
                     }
                     s = *(s32*)(p + 0x234);
                     if (s < 0x11 || s == 0x26) {
@@ -283,7 +283,7 @@ extern "C" void fn_802E5CA8(char* p) {
             *(s32*)(p + 0x230) = 0;
             *(s32*)(p + 0x24c) = -1;
         } else if (*(s32*)(p + 0x234) != 0x11 && cur != lbl_8046F1C8[*(s32*)(p + 0x234)] && cur != 0x1000021 && cur != 0x1000019) {
-            fn_80458FF0(lbl_8053AF80, lbl_8046F1C8[*(s32*)(p + 0x234)], 0, 0);
+            Sound_StartBgm(lbl_8053AF80, lbl_8046F1C8[*(s32*)(p + 0x234)], 0, 0);
         }
         break;
     }

@@ -263,7 +263,7 @@ extern "C" void fn_801EEC98(void*,s32,void*,void*,void*,s32,s32,s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*,u32,u32,s32);
 extern "C" void fn_801F0E34(void*,u32,s32);
-extern "C" void fn_80458FF0(void*,u32,s32,s32);
+extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern void* lbl_8053AF80;
 extern const f32 lbl_8053DAC4,lbl_8053DAD4,lbl_8053DAD8,lbl_8053DADC,lbl_8053DAE0,lbl_8053DAE4,lbl_8053DAE8,lbl_8053DAEC,lbl_8053DAF0,lbl_8053DAF4,lbl_8053DAF8,lbl_8053DAFC,lbl_8053DB08,lbl_8053DB0C;
 extern s32 lbl_804A0920[];
@@ -327,7 +327,7 @@ extern "C" void fn_80172DC4(void* this_) {
                 (*(JGeometry::TVec3f*)(p+0x2a8)).zero();(*(s32*)(p+0x258))=40;(*(s32*)(p+0x24c))=0;
                 if((*(u32*)(p+0x90))!=4 && (*(u32*)(p+0x90))!=5 && (*(u32*)(p+0x90))!=6 && (*(s32*)(p+0x230))==0) (*(s32*)(p+0x230))=1;
                 if((*(u32*)(p+0x90))==2 || (*(u32*)(p+0x90))==3) {
-                    if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) fn_80458FF0(lbl_8053AF80,0x1000021,0,0);
+                    if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) Sound_StartBgm(lbl_8053AF80,0x1000021,0,0);
                     (*(u32*)(p+0x90))+=2;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x264))=0;(*(s32*)(p+0x250))=20;(*(s32*)(p+0x288))=2;
                     if((*(u8*)(p+0x2a5))==1) fn_801F0E34(p,0x5001f,0);
                     (*(s32*)(p+0x230))=2;
@@ -384,7 +384,7 @@ extern "C" void fn_80172DC4(void* this_) {
             (*(s32*)(p+0x24c))=0;
             if((*(u32*)(p+0x90))!=4 && (*(u32*)(p+0x90))!=5 && (*(u32*)(p+0x90))!=6 && (*(s32*)(p+0x230))==0) (*(s32*)(p+0x230))=1;
             if((*(u32*)(p+0x90))==2 || (*(u32*)(p+0x90))==3) {
-                if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) fn_80458FF0(lbl_8053AF80,0x1000021,0,0);
+                if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) Sound_StartBgm(lbl_8053AF80,0x1000021,0,0);
                 (*(u32*)(p+0x90))+=2;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x264))=0;(*(s32*)(p+0x250))=20;(*(s32*)(p+0x288))=2;
                 if((*(u8*)(p+0x2a5))==1) fn_801F0E34(p,0x5001f,0);
                 (*(s32*)(p+0x230))=2;
@@ -409,7 +409,7 @@ extern "C" void fn_80172DC4(void* this_) {
             if(((*(u32*)(p+0x90))==2 || (*(u32*)(p+0x90))==3) && (*(s32*)(p+0x290))==-1 && (*(u8*)(p+0x2a5))==1) {
                 (*(s32*)(p+0x288))=2;fn_801F0E34(p,0x5001f,0);
             }
-            if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) fn_80458FF0(lbl_8053AF80,0x1000021,0,0);
+            if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) Sound_StartBgm(lbl_8053AF80,0x1000021,0,0);
             (*(u32*)(p+0x90))=4;(*(s32*)(p+0x230))=2;break;
         }
         if((*(u32*)(p+0x90))==2 || (*(u32*)(p+0x90))==3) {
@@ -639,7 +639,7 @@ extern "C" void fn_80174220(void* this_) {
 }
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_801F0E34(void* this_, u32 id, s32 b);
-extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AF80;
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
@@ -660,7 +660,7 @@ extern "C" void fn_801744E4(void* this_) {
         *(s32*)(p + 0x264) = 0;
         *(s32*)(p + 0x250) = 0x14;
         if (*(s32*)(p + 0x23c) == 0 && *(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
-            fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
         }
         *(s32*)(p + 0x288) = 2;
         if (*(u8*)(p + 0x2a5) == 1) {
@@ -917,7 +917,7 @@ extern "C" void fn_80174B44(void* this_) {
     if (value != SLR4_TYPE_PART && value != SLR4_TYPE_PART_GBA && value != SLR4_TYPE_6) {
         value = actor->field_90 & 0xff;
         if (value != SLR4_TYPE_PATROL && value != SLR4_TYPE_PATROL_2 && actor->mVariant == 0 && *(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
-            fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
         }
         actor->mHealth = lbl_804A0AF8[actor->field_90 & 0xff] << 1;
         if (fn_802DE814() == 1) {
@@ -1103,7 +1103,7 @@ extern "C" void fn_801752D8(void* this_) {
     struct L {
         static inline BOOL isRoom(s32 room) { return room == fn_8023DE58(0); }
     };
-    s32 n;
+    int n;
     s32 i;
     s32 cnt;
     char* p = (char*)this_;
@@ -1133,14 +1133,16 @@ extern "C" void fn_801752D8(void* this_) {
                 n = 0;
                 for (i = 0; i < 4; i++) {
                     s32 id;
+                    void* a;
                     *(s32*)(p + 0x2c0 + i * 4) = Actor_CreateByID(GetActorPool(), 0x4b455448, *(u32*)(p + 0x4), p + 0xc, 4, -1, -1);
                     id = *(s32*)(p + 0x2c0 + i * 4);
                     if (id >= 0) {
-                        void* a = ActorPool_GetByHandle(GetActorPool(), id);
+                        a = ActorPool_GetByHandle(GetActorPool(), id);
                         if (a != 0) {
+                            n++;
                             *(s16*)((char*)a + 0x268) = i * 0x4000;
                             *(f32*)((char*)a + 0x270) = lbl_8053DB4C;
-                            if (++n >= 4) {
+                            if (n >= 4) {
                                 *(s32*)(p + 0x260) = 0x384;
                             }
                         }

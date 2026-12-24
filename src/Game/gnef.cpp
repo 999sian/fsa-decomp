@@ -119,7 +119,7 @@ extern "C" void fn_802ED834(u8* this_) {
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void);
 extern "C" s32 fn_801F68E0(void);
-extern "C" void fn_80458FF0(void*, int, int, int);
+extern "C" void Sound_StartBgm(void*, int, int, int);
 extern "C" void fn_8022ADE4(void);
 extern u8* lbl_8053AF80;
 // ---- fn_802EE704: link to WARP / SLR4 actors
@@ -274,7 +274,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
             GetActorPool();
             if (fn_801F68E0()) {
                 self->m250 = 20; self->m24C++;
-                fn_80458FF0(lbl_8053AF80, 0x0100000d, 0, 0);
+                Sound_StartBgm(lbl_8053AF80, 0x0100000d, 0, 0);
                 fn_8022ADE4();
             }
         }

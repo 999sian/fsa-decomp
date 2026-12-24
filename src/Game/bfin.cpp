@@ -82,7 +82,7 @@ extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void fn_801367E0(void* game, s32 a);
 extern "C" void fn_801365C8(void* game, s32 a);
 extern "C" void PlayMenuSound(void* obj, s32 id, s32 a);
-extern "C" void fn_80458FF0(void* obj, s32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* obj, s32 id, s32 a, s32 b);
 extern "C" void fn_80458F9C(void* obj, s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
@@ -237,7 +237,7 @@ void Bfin::state3() {
             case 3: x240 = 3; break;
             }
             PlayMenuSound(lbl_8053AF80, 0x2a, -1);
-            fn_80458FF0(lbl_8053AF80, 0x1000027, 1, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000027, 1, 0);
         }
     }
 }

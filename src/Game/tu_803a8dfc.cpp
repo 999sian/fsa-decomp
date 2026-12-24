@@ -3613,7 +3613,7 @@ extern "C" void fn_803B5378(u8* p) {
 }
 
 extern "C" void fn_80458F9C(void* mgr, s32 handle);
-extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
 extern void* sManager__8JUTVideo;
 #pragma opt_propagation off
 // Select the ranking layout for the active players and reset the results display.
@@ -3748,9 +3748,9 @@ extern "C" void fn_803B6768(u8* screen) {
     if (*(s32*)(lbl_80529DEC + 0x118) == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
         fn_80458F9C(lbl_8053AF80, 0x3c);
     } else if (*(u8*)(screen + 0x4c0) == 5) {
-        fn_80458FF0(lbl_8053AF80, 0x100002f, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x100002f, 0, 0);
     } else {
-        fn_80458FF0(lbl_8053AF80, 0x1000005, 1, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x1000005, 1, 0);
     }
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235c) = 0;
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235d) = 0;

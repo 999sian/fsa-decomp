@@ -218,7 +218,7 @@ extern "C" s32 fn_801A4F5C(s32 h, HitBox* box, JGeometry::TVec2<f32>* pos);
 extern "C" s32 fn_801A46FC(s32 h, HitBox* box, JGeometry::TVec2<f32>* pos);
 extern "C" u8 fn_801F305C(Actor* a);
 extern "C" void fn_801F3604(Actor* a);
-extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B20(Actor* a, s32 b);
@@ -340,7 +340,7 @@ extern "C" void fn_80342850(Actor* a) {
             SpawnParticleEffect(*(s32*)(p + 4), (f32*)&v, 0x3cf, 0, -1, 0, 0, 1, lbl_80542324);
             fn_801F0E34(a, 0x3000f, 0);
             if (*(u8*)(p + 0x261) == 1) {
-                fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
+                Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
             }
             *(f32*)(p + 0x44) = 0.0f;
             *(s32*)(p + 0x234) = 15;

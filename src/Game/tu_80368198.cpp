@@ -8,7 +8,7 @@
 #include "JSystem/J2D/J2DPicture.h"
 #include "JSystem/JUtility/JUTVideo.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
-extern "C" void fn_80458FF0(void*,u32,s32,s32);
+extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" void fn_80458F9C(void*,int);
 extern void* lbl_8053AF80;
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
@@ -594,7 +594,7 @@ void Unk8036C300::state1() {
     if (*(u8*)(self + 0x270) != 1) {
         switch (*(s32*)(self + 0x240)) {
         case 0x13:
-            fn_80458FF0(lbl_8053AF80, 0x100001b, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x100001b, 0, 0);
             ((Sub8036C0EC*)this)->v24(0x14);
             break;
         case 0x16:
@@ -932,7 +932,7 @@ void Unk8036C300::state0() {
 
     switch(*(s32*)(self+0x240)) {
     case 0:
-        fn_80458FF0(lbl_8053AF80,0x100001b,0,0);
+        Sound_StartBgm(lbl_8053AF80,0x100001b,0,0);
         ((Sub8036C0EC*)this)->v24(1);
         break;
     case 3:
@@ -1214,12 +1214,12 @@ extern "C" void fn_8036AA60(char* self) {
     switch (st) {
     case 0:
     case 2:
-        if (*(s32*)(self + 0x254) >= (wordTable = (s32*)(tbl + 0x60), wordTable[st])) {
+        if (*(s32*)(self + 0x254) >= (wordTable = (s32*)(tbl + 0x60), *(s32*)((st << 2) + (char*)wordTable))) {
             *(s32*)(self + 0x254) = (wordTable = (s32*)(tbl + 0x54), wordTable[st]);
         }
         break;
     case 1:
-        if (*(s32*)(self + 0x254) >= (wordTable = (s32*)(tbl + 0x60), wordTable[st])) {
+        if (*(s32*)(self + 0x254) >= (wordTable = (s32*)(tbl + 0x60), *(s32*)((st << 2) + (char*)wordTable))) {
             *(s32*)(self + 0x244) = 2;
         }
         break;
@@ -1354,7 +1354,7 @@ fn_801F0E34(self,0x400d5,0);
 for (i=0;i<n;i++) { u8* a=*(u8**)((u8*)GetActorPool()+8+i*4);
 if(a && *(u32*)(a+0x1a0)==0x53574556){ fn_802B3A3C(a); break; } } }
  break; }
-case 4: { switch(*(s32*)(self + 0x23c)){case 6: fn_80458FF0(lbl_8053AF80,0x100000f,0,0);break; default: fn_80458FF0(lbl_8053AF80,0x100001c,0,0);break;} self[0x237]=1; break; }
+case 4: { switch(*(s32*)(self + 0x23c)){case 6: Sound_StartBgm(lbl_8053AF80,0x100000f,0,0);break; default: Sound_StartBgm(lbl_8053AF80,0x100001c,0,0);break;} self[0x237]=1; break; }
 case 5: { {JGeometry::TVec3<f32> v;v=*(JGeometry::TVec3<f32>*)(self+0xc)+JGeometry::TVec3<f32>(lbl_80542C6C,lbl_80542CCC,lbl_80542C78);*(s32*)(self + 0x25c)=Actor_CreateByID(GetActorPool(),0x444e4156,*(s32*)(self + 4),&v,0,-1,-1);*(u8**)(self + 0x230)=(u8*)ActorPool_GetByHandle(GetActorPool(),*(s32*)(self + 0x25c));*(s32*)(self + 0x258)=60;} break; }
 case 6: {  break; }
 case 7: { { u8* mode=*(u8**)((u8*)sManager__8JUTVideo+4);
@@ -1422,7 +1422,7 @@ fn_801F0E34(self,0x400d5,0);
 for (i=0;i<n;i++) { u8* a=*(u8**)((u8*)GetActorPool()+8+i*4);
 if(a && *(u32*)(a+0x1a0)==0x53574556){ fn_802B3A3C(a); break; } } }
  break; }
-case 23: { switch(*(s32*)(self + 0x23c)){case 6: fn_80458FF0(lbl_8053AF80,0x100000f,0,0);break; default: fn_80458FF0(lbl_8053AF80,0x100001c,0,0);break;} self[0x237]=1; break; }
+case 23: { switch(*(s32*)(self + 0x23c)){case 6: Sound_StartBgm(lbl_8053AF80,0x100000f,0,0);break; default: Sound_StartBgm(lbl_8053AF80,0x100001c,0,0);break;} self[0x237]=1; break; }
 case 24: { if(!*(u8**)(self + 0x398)){*(u8**)(self + 0x398) = (u8*)SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_80542C58, 0x54c, 0, 1, 0, 0, 1);
 }{ u8* mode=*(u8**)((u8*)sManager__8JUTVideo+4);
 const s32 height=*(u16*)(mode+6);

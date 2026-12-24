@@ -101,7 +101,7 @@ extern "C" void fn_801F6884(void* p);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
-extern "C" void fn_80458FF0(void* mgr, s32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos, s32 flags);
 extern "C" u8 fn_80388CAC(s32 a, s32 handle);
@@ -178,7 +178,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             pos.y -= 16.0f;
             fn_801F0E34(this_, 0x400B5, 0);
             SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
-            fn_80458FF0(lbl_8053AF80, 0x100000F, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x100000F, 0, 0);
             *(s32*)(this_ + 0x250) = 3;
         }
         pos.set(*mPos);
@@ -248,7 +248,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             ZLD3_setCamZoom();
             break;
         }
-        fn_80458FF0(lbl_8053AF80, 0x1000022, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x1000022, 0, 0);
         *(s32*)(this_ + 0x244) = 0;
         *(s32*)(this_ + 0x230) = 7;
     case 7:
@@ -456,7 +456,7 @@ extern "C" void fn_801B0A68(u8* this_) {
     case 23:
         if (*(s32*)(this_ + 0x238) == 0) {
             fn_801F6884(GetActorPool());
-            fn_80458FF0(lbl_8053AF80, 0x1000022, 0, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000022, 0, 0);
             fn_802D9FF4(fn_802D6A9C(), 9, 2);
             fn_802DBD60(fn_802D6A9C());
             *(u8*)(this_ + 0x11C) = 0;

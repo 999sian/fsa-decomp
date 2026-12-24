@@ -226,7 +226,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_801F6884(void*);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F0D20(void*,s32);
-extern "C" void fn_80458FF0(void*,u32,s32,s32);
+extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8022ADCC(void);
 extern "C" void fn_80138B7C(void*);
@@ -339,7 +339,7 @@ case 2:case 3:case 5:case 12:{
 if(state==5){s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;}
 fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(!fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198)))break;fn_801F6884(GetActorPool());
 switch(*(s32*)(self+0x230)){
-case 3:case 5:fn_801F0D20(self,0x3a);fn_80458FF0(lbl_8053AF80,0x1000007,1,0);fn_8022ADE4();*(s32*)(self+0x230)=6;break;
+case 3:case 5:fn_801F0D20(self,0x3a);Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);fn_8022ADE4();*(s32*)(self+0x230)=6;break;
 case 2:switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x423;break;case 1:*(s32*)(self+0x2c0)=0x427;break;}*(s32*)(self+0x230)=0;break;
 case 12:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=11;}break;
 }break;}

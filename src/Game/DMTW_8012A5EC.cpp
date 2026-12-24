@@ -771,7 +771,7 @@ extern s32 lbl_8053AD30;
 extern "C" f32 lbl_8053CBF8;
 extern "C" char lbl_80529DEC[];
 extern "C" char gSaveSlots[];
-extern "C" void fn_80458FF0(s32, s32, s32, s32);
+extern "C" void Sound_StartBgm(s32, s32, s32, s32);
 extern "C" s32 Pad_IsTriggered(s32, s32, s32);
 extern "C" void fn_80387494(s32);
 extern "C" void fn_80119958(void);
@@ -779,7 +779,7 @@ extern "C" void fn_8012C73C(char* this_) {
     if (*(s32*)(this_ + 0x258) != 0) {
         *(s32*)(this_ + 0x258) -= 1;
     } else if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001c) {
-        fn_80458FF0(lbl_8053AF80, 0x100001c, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x100001c, 0, 0);
     }
     if (*(s32*)(this_ + 0x3f0) != 0) {
         *(s32*)(this_ + 0x3f0) -= 1;

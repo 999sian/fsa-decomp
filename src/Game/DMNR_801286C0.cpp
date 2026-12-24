@@ -7,7 +7,7 @@ extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80118454(void*);
 extern "C" void fn_801184F0(void*, s32);
-extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_8022FE80(s32, void*, void*, s32, s32);
 extern "C" void* fn_802D6A9C(void);
@@ -92,7 +92,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         break;
     }
     case 1: {
-        fn_80458FF0(lbl_8053AF80, 0x100002c, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x100002c, 0, 0);
         fn_80118454(fn_8011921C());
         u8* screenFade = (u8*)getInstance__10ScreenFadeFv();
         screenFade[1] = 0;
@@ -117,7 +117,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         break;
     }
     case 6:
-        fn_80458FF0(lbl_8053AF80, 0x100001d, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x100001d, 0, 0);
         Actor_CreateByID(GetActorPool(), 'SEV2', *(s32*)((u8*)actor + 4), (u8*)actor + 0xc, 0x2000, -1, -1);
         break;
     case 7: {

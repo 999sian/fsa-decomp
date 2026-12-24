@@ -58,7 +58,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 a);
-extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 
 struct GnmaTimers { u8 pad[0x234]; s32 t[4]; };
 
@@ -185,7 +185,7 @@ extern "C" void fn_801AAF44(char* p) {
     *(f32*)(p + 0x7c) = lbl_8053E76C;
     switch (*(s32*)(p + 0x230)) {
     case 7:
-        fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
         *(s32*)(p + 0x230) = 8;
         // fall through
     case 8:
@@ -387,7 +387,7 @@ extern "C" void fn_801AB6A8(char* p) {
     u32 hit=fn_801F2618(p,&collision,0);
     switch(*(s32*)(p+0x230)) {
     case 0:
-        fn_80458FF0(lbl_8053AF80,0x1000004,0,0);
+        Sound_StartBgm(lbl_8053AF80,0x1000004,0,0);
         *(s32*)(p+0x230)=1;
     case 1:
         *(f32*)(p+0x44)=0.0f; *(f32*)(p+0x40)=0.0f; *(f32*)(p+0x3c)=0.0f;

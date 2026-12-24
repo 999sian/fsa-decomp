@@ -106,13 +106,10 @@ extern "C" void fn_801A0754(void* this_) {
     } else {
         return;
     }
-    {
-        f32 one = 1.0f;
-        rec.w18 = m;
-        rec.w30 = 0x11;
-        ((u8*)&rec)[0x13] = (u8)(s32)*(f32*)((char*)this_ + 0x340);
-        fn_801F06F0(this_, lbl_804684E8, *(s32*)((char*)this_ + 0x264) + 0x2ba, &rec, 0, one, one);
-    }
+    rec.w18 = m;
+    rec.w30 = 0x11;
+    ((u8*)&rec)[0x13] = (u8)(s32)*(f32*)((char*)this_ + 0x340);
+    fn_801F06F0(this_, lbl_804684E8, *(s32*)((char*)this_ + 0x264) + 0x2ba, &rec, 0, 1.0f, 1.0f);
 }
 
 extern const f32 lbl_8053E508;
@@ -522,7 +519,7 @@ void fn_8038470C(s32, s32);
 u8 fn_80388CAC(s32, s32);
 void fn_80230534(s32);
 void fn_801F0D20(void*, s32);
-void fn_80458FF0(void*, s32, s32, s32);
+void Sound_StartBgm(void*, s32, s32, s32);
 void fn_8022AF44(void);
 void fn_8022AF2C(void);
 void fn_80458508(void* snd, s32 a);
@@ -861,7 +858,7 @@ extern "C" void fn_801A17B8(void* this_) {
             fn_80230534(0);
             TENN(0x2c4) = 0xe10;
             fn_801F0D20(p, 0x3a);
-            fn_80458FF0(lbl_8053AF80, 0x1000007, 1, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x1000007, 1, 0);
             fn_8022AF44();
             TENN(0x230) = 4;
         }

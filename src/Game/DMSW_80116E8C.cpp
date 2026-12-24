@@ -83,7 +83,7 @@ extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void fn_80234810(void);
 extern "C" void fn_802382D0(s32, s32);
-extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void* lbl_8053AF80;
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80230FD0(s32 player, s32 id);
@@ -222,7 +222,7 @@ extern "C" void fn_80117074(char* actor, s32 nextState) {
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 1, 0, 0);
         fn_80234810();
         fn_802382D0(0, 0);
-        fn_80458FF0(lbl_8053AF80, 0x1000020, 1, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x1000020, 1, 0);
         dmswKillEmitter(*(u8**)(actor + 0x2a8));
         break;
     case 4:

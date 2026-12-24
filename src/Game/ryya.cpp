@@ -22,7 +22,7 @@ extern "C" void fn_8038470C(s32,s32);
 extern "C" u8 fn_80388CAC(s32,s32);
 extern "C" void fn_80230534(s32);
 extern "C" void fn_801F0D20(void*,s32);
-extern "C" void fn_80458FF0(void*,u32,s32,s32);
+extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" void fn_8022B1E0(void);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7818(void*,u32,s32,void*,s32);
@@ -172,7 +172,7 @@ case 1: fn_8038470C(*(s32*)(p+0x268),0x41c);*(s32*)(p+0x230)=12;break;
 case 3:
 ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
 if(fn_80388CAC(*(s32*)(p+0x268),*(s32*)(p+0x198))){
-fn_80230534(0);*(s32*)(p+0x258)=3600;fn_801F0D20(p,0x3a);fn_80458FF0(lbl_8053AF80,0x1000007,1,0);fn_8022B1E0();
+fn_80230534(0);*(s32*)(p+0x258)=3600;fn_801F0D20(p,0x3a);Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);fn_8022B1E0();
 *(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x24c)=0;*(s32*)(p+0x238)=0;*(s32*)(p+0x23c)=0;
 ryyaSetCycle(p,4);*(s32*)(p+0x230)=4;}break;
 case 4: {

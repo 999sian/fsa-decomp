@@ -829,7 +829,7 @@ static inline s32 slk2RandRange(s32 lo, s32 hi) {
 #pragma auto_inline off
 extern "C" void fn_80214740(void* p, s32 room, void* pos, s32 flag);
 extern "C" void fn_8043D67C(void* a, s32 b, s32 c, s32 d);
-extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_802D6BC8(void* a, s32 b);
 extern "C" void fn_801F6884(void* a);
 extern "C" void fn_8022ADE4(void);
@@ -950,7 +950,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
     case 0xc:
         if (*(u32*)(p + 0x230) & 0x2000) {
             fn_8043D67C(lbl_8053AED0, 0x19b, 0, 0);
-            fn_80458FF0(lbl_8053AF80, 0x100000d, 1, 0);
+            Sound_StartBgm(lbl_8053AF80, 0x100000d, 1, 0);
             fn_802D6BC8(fn_802D6A9C(), 1);
         }
         break;

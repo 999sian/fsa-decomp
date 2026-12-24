@@ -164,7 +164,7 @@ struct Menu_803FCBC4 {
     Menu_803FCBC4();
     u8 data[0x354];
 };
-extern "C" void fn_80458FF0(void* obj, u32 id, s32 a, s32 b);
+extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern "C" void fn_80458408(void* obj, u32 id, s32 a);
 extern "C" u8 fn_804580DC(void* obj, s32 a);
 extern "C" void fn_80458090(void* obj);
@@ -193,7 +193,7 @@ Menu_803A8884::Menu_803A8884() {
     menuTv = new Menu_803EE254();
     menuGba = new Menu_803FCBC4();
     if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001a) {
-        fn_80458FF0(lbl_8053AF80, 0x100001a, 0, 0);
+        Sound_StartBgm(lbl_8053AF80, 0x100001a, 0, 0);
         fn_80458408(lbl_8053AF80, 0x100001a, 1);
         lbl_80529DEC[0x248] = 1;
     } else if (lbl_80529DEC[0x248] != 1) {

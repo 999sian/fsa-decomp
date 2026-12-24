@@ -137,7 +137,7 @@ extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" u8* GetSharedArchiveResource(u32, void*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440BF4(void*, s32);
-extern "C" void fn_80458FF0(void*, u32, s32, s32);
+extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" void* lbl_8053AEC0;
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AED8;
@@ -713,7 +713,7 @@ extern "C" void fn_803D87C0(u8* screen) {
         *(u16*)(*(u8**)(screen + 0x24 + paneIndex * 4) + 0x22) = 0;
     }
     selection[0x243] = 0;
-    fn_80458FF0(lbl_8053AF80, 0x1000005, 1, 0);
+    Sound_StartBgm(lbl_8053AF80, 0x1000005, 1, 0);
 }
 
 extern "C" char __vt__11TotalScreen[];

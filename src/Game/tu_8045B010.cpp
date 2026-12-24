@@ -43,7 +43,7 @@ extern "C" s32 fn_8045B028(void* p) {
 #pragma exceptions reset
 extern "C" void PlayMenuSound(void* a, u32 b, s32 c);
 extern "C" void fn_80458F04(void* a, u32 b);
-extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
+extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
 extern "C" void* fn_80456334(void* a, u32* b, s32 c);
 extern "C" void writePort__8JASTrackFUlUs(void* a, u32 b, u16 c);
 extern void* lbl_8053AF80;
@@ -82,7 +82,7 @@ extern "C" void fn_8045B030(void* param_1, u8 param_2, s8 param_3) {
         if (w == 0x1000002 || w == 0x1000023) {
             fn_80458F04(lbl_8053AF80, w);
         } else {
-            fn_80458FF0(lbl_8053AF80, w, 1, 0);
+            Sound_StartBgm(lbl_8053AF80, w, 1, 0);
         }
         return;
     }

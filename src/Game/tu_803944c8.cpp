@@ -3017,7 +3017,7 @@ extern "C" u8 fn_8023EFEC(s32);
 extern "C" s32 fn_803846A4(s32);
 extern "C" s32 fn_803846BC(s32);
 extern "C" void fn_8045B030(s32,u8,s32);
-extern "C" void fn_80458FF0(void*,u32,s32,s32);
+extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" const u8 lbl_80475D24[];
 extern "C" const u8 lbl_80475D44[];
 extern "C" const u32 lbl_805431D0[2];
@@ -3414,7 +3414,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
         }
         case 0x20031: {
             if (data[0] == 0) fn_803A3144();
-            else fn_80458FF0(lbl_8053AF80, lbl_805431D0[data[0]], 1, 0);
+            else Sound_StartBgm(lbl_8053AF80, lbl_805431D0[data[0]], 1, 0);
             return 1;
         }
         case 0x20032: {
@@ -3830,7 +3830,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
         }
         case 0x20031: {
             if (data[0] == 0) fn_803A3144();
-            else fn_80458FF0(lbl_8053AF80, lbl_805431D0[data[0]], 1, 0);
+            else Sound_StartBgm(lbl_8053AF80, lbl_805431D0[data[0]], 1, 0);
             return 1;
         }
         case 0x20032: {
