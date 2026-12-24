@@ -1130,7 +1130,7 @@ extern const f32 lbl_8053CD74;
 extern const f32 lbl_8053CDA4;
 extern const f32 lbl_8053CDA8;
 extern const f32 lbl_8053CDAC;
-extern u8 lbl_8053A951;
+extern u8 JUTGamePad_sResetOccurred;
 extern void (*lbl_8053A93C)(s32, s32);
 extern s32 lbl_8053A940;
 extern void* lbl_8053AD30;
@@ -1668,7 +1668,7 @@ extern "C" void fn_80137300(char* this_) {
                 *(s32*)(this_ + 0x58) = 2;
                 forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)GetParticleSystem() + 0xc));
                 fn_802B1DE8(lbl_8053ACA8);
-                lbl_8053A951 = 0;
+                JUTGamePad_sResetOccurred = 0;
                 lbl_8053A93C = fn_80139994;
                 lbl_8053A940 = 0;
             } else {

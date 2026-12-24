@@ -31,7 +31,7 @@ extern "C" void PADControlMotor(s32, u32);
 extern "C" BOOL PADRecalibrate(u32);
 extern "C" int OSGetResetSwitchState(void);
 extern "C" u8 lbl_8053A950;
-extern "C" u8 lbl_8053A951;
+extern "C" u8 JUTGamePad_sResetOccurred;
 extern "C" u32 lbl_8053A93C;
 extern "C" u32 lbl_8053A940;
 extern "C" u32 lbl_8053A954;
@@ -259,7 +259,7 @@ static inline s8 getPadError(PADStatus* status, int port) {
 extern "C" void JUTGamePad_checkResetCallback(int param_1, int param_2, s64 param_3)
 {
     if (param_3 >= *(s64*)&lbl_8053A948) {
-        lbl_8053A951 = 1;
+        JUTGamePad_sResetOccurred = 1;
         u32 func_ptr = lbl_8053A93C;
         lbl_8053A954 = *(s16*)(param_1 + 0x7c);
         if (func_ptr != 0) {
@@ -280,7 +280,7 @@ extern "C" void JUTGamePad_update(void* this_) {
         }
         if (((u8*)p)[0xa8] == 0 || lbl_80539DA8 != (p->mButtons.mButton & lbl_80539DAC)) {
             p->mButtonReset.mReset = false;
-        } else if (lbl_8053A951 == 0) {
+        } else if (JUTGamePad_sResetOccurred == 0) {
             if (p->mButtonReset.mReset == true) {
                 s64 held = OSGetTime() - p->mResetTime;
                 JUTGamePad_checkResetCallback((int)p, 0, held);
@@ -312,7 +312,7 @@ extern "C" void JUTGamePad_update(void* this_) {
 }
 extern "C" void fn_8008D864(void)
 {
-    if (lbl_8053A951 != 0) {
+    if (JUTGamePad_sResetOccurred != 0) {
         return;
     }
     if (OSGetResetSwitchState() != 0) {
@@ -320,7 +320,7 @@ extern "C" void fn_8008D864(void)
         return;
     }
     if (lbl_8053A950 == 1) {
-        lbl_8053A951 = 1;
+        JUTGamePad_sResetOccurred = 1;
         lbl_8053A954 = 0xffffffff;
         if (lbl_8053A93C != 0) {
             void (*fn)(s32, u32) = (void (*)(s32, u32))lbl_8053A93C;

@@ -46,7 +46,7 @@ extern "C" void fn_802B1558(void) {
 extern "C" s32 DVDCheckDisk(void);
 extern "C" void fn_8008E364(u32);
 extern "C" void fn_80139994(void);
-extern "C" u8 lbl_8053A951;
+extern "C" u8 JUTGamePad_sResetOccurred;
 extern "C" u32 lbl_8053A93C;
 extern "C" u32 lbl_8053A940;
 extern "C" void* lbl_8053AAF0;
@@ -63,7 +63,7 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
             fn_8008E364(0xf0000000);
         } else {
             if ((s32)lbl_80529DEC[0x221] != 0) {
-                lbl_8053A951 = 0;
+                JUTGamePad_sResetOccurred = 0;
                 lbl_8053A93C = (u32)fn_80139994;
                 lbl_8053A940 = 0;
                 return;

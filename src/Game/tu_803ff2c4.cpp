@@ -502,7 +502,7 @@ extern void* lbl_8053ACA8;
 extern void* lbl_8053AAF0;
 extern void (*lbl_8053A93C)();
 extern s32 lbl_8053A940;
-extern u8 lbl_8053A951;
+extern u8 JUTGamePad_sResetOccurred;
 
 struct SubA {
 	SubA() { fn_802B1EFC(this); }
@@ -566,7 +566,7 @@ extern "C" void* fn_804009CC(u8* p) {
 	fn_802B1EB0(*(void**)(p + 0xc));
 	*(void**)(p + 0x44) = ArchiveLoader_Request(lbl_80479C34, 0, *(u32*)(lbl_80529DEC + 8));
 	fn_802B1DE8(lbl_8053ACA8);
-	lbl_8053A951 = 0;
+	JUTGamePad_sResetOccurred = 0;
 	lbl_8053A93C = fn_80139994;
 	lbl_8053A940 = 0;
 	return p;
