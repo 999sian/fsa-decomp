@@ -3752,17 +3752,7 @@ inline bool padActive10(char* p, s32& linked, s32& me) {
     if (!ok) {
         return false;
     }
-    if (getMode10(p, linked, me) == 4) {
-        if (S32(p, 0xd60) >= 0) {
-            me = fn_80234004(S32(p, 0xd60));
-        } else {
-            me = S32(p, 0x1224);
-        }
-        if (me != linkRank2(p)) {
-            return false;
-        }
-    }
-    if (U8(p, 0x11ea) == 0) {
+    if ((getMode10(p, linked, me) == 4 && (me = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
         return false;
     }
     return true;
