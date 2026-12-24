@@ -13,7 +13,7 @@ extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern const f32 lbl_80542618;
 extern const f32 lbl_80542604;
-static JGeometry::TBox2f lbl_8050ADF8[4] = {
+static JGeometry::TBox2f sSquareEdgeBoxes[4] = {
     JGeometry::TBox2f(-31.0f, -31.0f, 31.0f, -17.0f),
     JGeometry::TBox2f(-31.0f, 17.0f, 31.0f, 31.0f),
     JGeometry::TBox2f(-31.0f, -31.0f, -17.0f, 31.0f),
@@ -662,7 +662,7 @@ extern "C" s32 fn_803502CC(u8* self) {
 
     if (*(s32*)(self + 0x258) == 4) {
         for (s32 i = 0; i < 4; i++) {
-            box->set(((JGeometry::TBox2f*)lbl_8050ADF8)[i]);
+            box->set(((JGeometry::TBox2f*)sSquareEdgeBoxes)[i]);
             if (*(s32*)(self + 0x268) == 0 || *(s32*)(self + 0x268) == 1) {
                 *(f32*)(self + 0x8c) -= lbl_80542604;
             } else {
@@ -895,7 +895,7 @@ extern "C" s32 fn_80350974(u8* self) {
             f32 sv2 = *(f32*)(self + 0x88);
             f32 sv3 = *(f32*)(self + 0x8c);
             for (j = 0; j < 4; j++) {
-                f32* p = (f32*)&lbl_8050ADF8[j];
+                f32* p = (f32*)&sSquareEdgeBoxes[j];
                 *(f32*)(self + 0x80) = p[0];
                 *(f32*)(self + 0x84) = p[1];
                 *(f32*)(self + 0x88) = p[2];
