@@ -1026,6 +1026,7 @@ extern "C" void fn_8016CB14(void* param_1) {
     GXTexCoord2f32(posB.x - sizeB.x, posB.y + sizeB.y);
     GXTexCoord2f32(posC.x - sizeC.x, posC.y + sizeC.y);
 }
+#pragma opt_propagation reset
 
 extern "C" void fn_8016D284(u8* self) {
     if (self[0x1C6]) {
