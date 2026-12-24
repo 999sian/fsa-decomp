@@ -359,12 +359,19 @@ extern "C" void fn_80227CE8(void* this_) {
 
 extern "C" f32 fn_8022C76C(s32);
 extern const f32 lbl_8053FF80,lbl_8053FF8C,lbl_8053FF90;
-#pragma pool_data on
-const u32 lbl_8046ABE8[] = {
-    'ARRW','FIRE','HBMB','BOME','STON','GRAS','TUBO','YASI','HNRY','ESRY','PCDM','SWBM','SBAL','NULL'
+struct GateTypeTables {
+    u32 all[14];
+    u32 carry[3];
+    u32 heavy[11];
+    operator const u32*() const { return all; }
 };
-const u32 gateCarryTypes[] = { 'HNRY','ESRY','NULL' };
-const u32 gateHeavyTypes[] = { 'HBMB','BOME','STON','GRAS','TUBO','YASI','RUPY','HNRY','ESRY','SBAL','NULL' };
+const GateTypeTables lbl_8046ABE8 = {
+    { 'ARRW','FIRE','HBMB','BOME','STON','GRAS','TUBO','YASI','HNRY','ESRY','PCDM','SWBM','SBAL','NULL' },
+    { 'HNRY','ESRY','NULL' },
+    { 'HBMB','BOME','STON','GRAS','TUBO','YASI','RUPY','HNRY','ESRY','SBAL','NULL' },
+};
+#define gateCarryTypes (lbl_8046ABE8.carry)
+#define gateHeavyTypes (lbl_8046ABE8.heavy)
 extern "C" u8 fn_8023A51C(s32);
 extern "C" void* fn_8023A478(s32);
 extern "C" u16 fn_802265FC(void*,u32);
@@ -443,7 +450,7 @@ extern "C" void fn_80227F50(void* this_) {
     }
     x0+=xy.x; y0+=xy.y; x1+=xy.x; y1+=xy.y;
     if(((*(s32*)(p+0x90))&0x7f)==0x20) {
-        boxA.x0=x0; boxA.y0=y0; boxA.x1=x1; boxA.y1=y1; fn_80227530(p,boxA);
+        boxA.x0=x0; boxA.y0=y0; boxA.x1=x1; boxA.y1=y1; ((void(*)(u8*,GateBox*))fn_80227530)(p,&boxA);
     } else if(((*(s32*)(p+0x90))&0x7f)==0x24) {
         for(s32 j=0;j<4;j++) {
             if(*((u8*)lbl_8053AAF8+0x7e) && !fn_8022C8EC(j)) {
@@ -465,7 +472,7 @@ extern "C" void fn_80227F50(void* this_) {
                 }
         }
     } else {
-        boxB.x0=x0; boxB.y0=y0; boxB.x1=x1; boxB.y1=y1; fn_802278A8(p,boxB);
+        boxB.x0=x0; boxB.y0=y0; boxB.x1=x1; boxB.y1=y1; ((void(*)(u8*,GateBox*))fn_802278A8)(p,&boxB);
     }
     int rawRoom=((*(u32*)(p+0x90))>>24)&7;
     int mapRoom=rawRoom+7; if(!rawRoom) mapRoom=rawRoom;
