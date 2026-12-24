@@ -364,25 +364,28 @@ private:
     u8 pad[0x5c];
 };
 
+// StageScreen constructor: registers itself as gStageScreen, loads the screen's resources,
+// creates its background picture and wave controllers, clears the 50 emitter slots and the
+// 10 effect positions/handles, and maps stage 9 area 3 back to stage 7 area 3.
 extern "C" void* StageScreen_ctor(u8* this_) {
     int i;
     void* res;
     void* pic;
-    void* m;
-    void* wc;
-    u8* tbl;
+    void* unused0;
+    void* unused1;
+    u8* stageSel;
     *(void**)this_ = __vt_StageScreen;
-    __construct_array(this_ + 0xf8, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 0xa);
+    __construct_array(this_ + 0xf8, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, sizeof(JGeometry::TVec3<f32>), 10);
     *(s32*)(this_ + 0x28c) = -1;
     *(s32*)(this_ + 0x290) = -1;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
     gStageScreen = (s32)this_;
-    FsaVObj* obj = *(FsaVObj**)((u8*)lbl_8053AAF8 + 0xa8);
-    obj->v4(0x3f3f3f3f, lbl_80476520);
-    for (i = 0; i < 0x32; i++) {
-        *(s32*)(this_ + i * 4 + 0x24) = 0;
+    FsaVObj* resMgr = *(FsaVObj**)((u8*)lbl_8053AAF8 + 0xa8);
+    resMgr->v4('????', lbl_80476520);
+    for (i = 0; i < 50; i++) {
+        *(s32*)(this_ + i * 4 + 0x24) = 0; // emitter slots
     }
-    res = GetSharedArchiveResource(0x54494d47, (const char*)lbl_80476534);
+    res = GetSharedArchiveResource('TIMG', (const char*)lbl_80476534);
     pic = new J2DPicture((const ResTIMG*)res);
     *(void**)(this_ + 0x4) = pic;
     ((J2DPicture*)*(void**)(this_ + 4))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
@@ -391,7 +394,8 @@ extern "C" void* StageScreen_ctor(u8* this_) {
     *(f32*)(this_ + 0xf4) = lbl_80543440;
     *(void**)(this_ + 0x1c) = new WaveControllerValue(0, 0, 0, 8);
     *(void**)(this_ + 0x20) = new WaveController((s32)(this_ + 0xec), 0, 8);
-    tbl = lbl_80529DEC;
+    stageSel = lbl_80529DEC;
+    // effect positions (0xF8, 10 x TVec3f) and their handles (0x170, 10 x s32)
     *(f32*)(this_ + 0xf8) = lbl_80543440;
     *(f32*)(this_ + 0xfc) = lbl_80543440;
     *(f32*)(this_ + 0x100) = lbl_80543440;
@@ -432,9 +436,10 @@ extern "C" void* StageScreen_ctor(u8* this_) {
     *(f32*)(this_ + 0x168) = lbl_80543440;
     *(f32*)(this_ + 0x16c) = lbl_80543440;
     *(s32*)(this_ + 0x194) = -1;
-    if (*(s32*)(tbl + 0x118) == 9 && *(s32*)(tbl + 0x11c) == 3) {
-        *(s32*)(tbl + 0x118) = 7;
-        *(s32*)(tbl + 0x11c) = 3;
+    // StageSelection::mStage / mArea
+    if (*(s32*)(stageSel + 0x118) == 9 && *(s32*)(stageSel + 0x11c) == 3) {
+        *(s32*)(stageSel + 0x118) = 7;
+        *(s32*)(stageSel + 0x11c) = 3;
     }
     return this_;
 }
