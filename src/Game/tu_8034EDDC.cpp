@@ -13,6 +13,9 @@ extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern const f32 lbl_80542618;
 extern const f32 lbl_80542604;
+// These tables' constructors, plus the JAudio pools from JASFakeMatchFSA.h,
+// make up the compiler-generated __sinit_tu_8034EDDC_cpp.
+// Top, bottom, left and right edges of the 62x62 block (shape 4).
 static JGeometry::TBox2f sSquareEdgeBoxes[4] = {
     JGeometry::TBox2f(-31.0f, -31.0f, 31.0f, -17.0f),
     JGeometry::TBox2f(-31.0f, 17.0f, 31.0f, 31.0f),
