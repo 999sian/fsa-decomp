@@ -2,6 +2,7 @@
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/Tutl.h"
 
 struct FsaResourceManager {
     virtual void v00();
