@@ -839,7 +839,7 @@ extern "C" const char* GetStageTypeName(char*);
 extern "C" const char* GetStageVariantName(char*);
 extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id);
 extern u8 lbl_80471208[];
-extern u8 lbl_8053ACE4[4];
+extern u8 gGbaStageFilesQueued[4];
 extern "C" void GbaLink_QueueStageFiles(s32 i) {
     char buf28[0x20];
     char buf8[0x20];
@@ -855,7 +855,7 @@ extern "C" void GbaLink_QueueStageFiles(s32 i) {
     tu80301_pushText(i, buf8, 0x5000001, 1, 0);
     sprintf(buf28, "gb_ch_obj_tr_sch%s.szs", GetStageVariantName((char*)fn_802D6A9C()));
     tu80301_pushText(i, buf28, 0x6017000, 1, 0);
-    lbl_8053ACE4[i] = 1;
+    gGbaStageFilesQueued[i] = 1;
 }
 
 extern "C" s32 fn_801365A8();
@@ -863,7 +863,7 @@ extern "C" void fn_80303CE4(s32 i) {
     int j;
     lbl_80506D38[i] = 0;
     lbl_8053ACE0[i] = 0;
-    lbl_8053ACE4[i] = 0;
+    gGbaStageFilesQueued[i] = 0;
     lbl_8053ACD4[i] = 1;
     ((u32*)lbl_80506D88)[i] = 0;
     ((u32*)lbl_80506D98)[i] = 0;
@@ -2244,7 +2244,7 @@ extern "C" s32 fn_8030905C(s32 self) {
         lbl_8053ACD8[i] = 0;
         lbl_8053ACDC[i] = 0;
         lbl_8053ACE0[i] = 0;
-        lbl_8053ACE4[i] = 0;
+        gGbaStageFilesQueued[i] = 0;
         ((u32*)lbl_80506D68)[i] = 0;
         Slot_80301CD0(*slots)[19] = &((Slot_80301CD0(*)[19])lbl_80506F88)[i * 2];
         for (int k = 0; k < 19; k++) {

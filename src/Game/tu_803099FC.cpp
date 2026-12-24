@@ -237,7 +237,7 @@ extern "C" void fn_8030A078(PadState* s) {
 }
 
 extern u8 lbl_804DB798[4][0xe0];
-extern u8 lbl_8053ACE4[4];
+extern u8 gGbaStageFilesQueued[4];
 extern "C" u8 fn_8030A258(PadState* s, s32 i) {
     if (i == -999) {
         return 0;
@@ -254,7 +254,7 @@ extern "C" u8 fn_8030A258(PadState* s, s32 i) {
     if (lbl_804DB798[i][0xdc] != 0) {
         return 0;
     }
-    return lbl_8053ACE4[i];
+    return gGbaStageFilesQueued[i];
 }
 
 // ---- AnimTable_IsField0xdcLessThan3_8030A2E4.cpp ----
