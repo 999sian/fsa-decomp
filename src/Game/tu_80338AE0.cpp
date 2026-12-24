@@ -53,10 +53,13 @@ extern "C" void Actor_PlaySound(void* obj, u32 a, u32 b);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 inline void sortWarpPlayers(s32* order) {
+    s32* cur;
+    s32 i;
+    s32 n;
     s32* start = &order[1];
-    for(s32 n=4;n>0;n--) {
-        s32* cur=start;
-        for(s32 i=1;i<n;i++) {
+    for(n=4;n>0;n--) {
+        cur=start;
+        for(i=1;i<n;i++) {
             JGeometry::TVec3<f32> a(*(JGeometry::TVec3<f32>*)GetPlayerPosition(cur[-1]));
             JGeometry::TVec3<f32> b(*(JGeometry::TVec3<f32>*)GetPlayerPosition(cur[0]));
             if(a.x>b.x) {
@@ -93,7 +96,6 @@ static inline JPABaseEmitter* spawnWarpEffect(WarpActor* actor, void* pos, s32 e
 
 #pragma opt_lifetimes on
 extern "C" void fn_80338AE4(WarpActor* p) {
-    s32 i;
     s32 order[5];
     JGeometry::TVec3<f32> firstPos, activatePos, movePos, otherPos, emitterPos;
     WarpActor* actor = p;
@@ -132,15 +134,16 @@ extern "C" void fn_80338AE4(WarpActor* p) {
     S32(actor,0x234)=0;
     switch(S32(actor,0x230)) {
     case 0:
-        for(i=0;i<4;i++) {
+        for(s32 i=0;i<4;i++) {
             if(fn_8023F264(i) && !fn_8023EA28(i) && fn_8023561C(i) && !fn_80236B50(i)) {
                 JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 actor->inside[i] = pos->x >= left && pos->y >= bottom && pos->x < right && pos->y < top;
                 if(actor->inside[i]) {
                     S32(actor,0x234)++;
                     if(actor->emitters[i]==0) {
+                        s32 room=S32(actor,4);
                         emitterPos.set(F32(actor,0xc),16.0f+F32(actor,0x10),F32(actor,0x14));
-                        actor->emitters[i]=(JPABaseEmitter*)SpawnParticleEffect(S32(actor,4),&emitterPos,lbl_805420A0[i],1,2,0,0,1,1.0f);
+                        actor->emitters[i]=(JPABaseEmitter*)SpawnParticleEffect(room,&emitterPos,lbl_805420A0[i],1,2,0,0,1,1.0f);
                     }
                 } else stopWarpEmitter(actor->emitters[i]);
             }
