@@ -109,7 +109,6 @@ extern "C" f32 lbl_805424F4;
 extern "C" const f32 lbl_805424F8;
 extern "C" f32 lbl_805424FC;
 extern "C" f32 lbl_80542500;
-#pragma opt_loop_invariants off
 extern "C" void fn_80349B18(u8* self) {
 	u8* this_ = self;
 	u8* h;
