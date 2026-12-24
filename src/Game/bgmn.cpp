@@ -72,14 +72,6 @@ static inline const JGeometry::TVec3<f32>& bgmnPos(char* o) {
     return *(JGeometry::TVec3<f32>*)(o + 0xc);
 }
 
-static inline JGeometry::TVec3<f32> bgmnPosCopy(char* o) {
-    return *(JGeometry::TVec3<f32>*)(o + 0xc);
-}
-
-static inline void bgmnGetPos(char* o, JGeometry::TVec3<f32>* out) {
-    *out = *(JGeometry::TVec3<f32>*)(o + 0xc);
-}
-
 static inline f32 bgmnSize(u32 v, s32 shift) {
     return lbl_80541228 * (f32)(s32)(((v >> shift) & 0x1f) + 1);
 }
