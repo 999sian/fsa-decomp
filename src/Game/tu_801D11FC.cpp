@@ -98,7 +98,7 @@ extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u
 extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
 extern "C" u8 fn_801F320C(void* a, s32 x);
 extern "C" u8 fn_801F329C(void* a, s32 x);
-extern "C" u8 fn_801CF888(void* this_, void* a, void* b, s32 c);
+extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 c);
 extern "C" void fn_801CD150(const JGeometry::TVec3<f32>* src, JGeometry::TVec3<f32>* dst);
 extern "C" void fn_8022E114(int index, JGeometry::TVec3<f32>* a0);
 extern const f32 lbl_8053F02C;
@@ -176,7 +176,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
             }
         }
         ret = 1;
-        if (!fn_801CF888(object, &object->m00c, &v, *(s32*)((u8*)object + 4))) {
+        if (!ItemBase_IsPathBlocked(object, &object->m00c, &v, *(s32*)((u8*)object + 4))) {
             object->m2a8 = 0;
             ((JGeometry::TVec3<f32>*)&object->m32c)->set(v.x, v.y, lbl_8053F028);
         } else {
@@ -210,7 +210,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                 s32 qidx = object->pointIndex(object->m2a8 - 1);
                 q1.x = object->m2ac[qidx].x;
                 q1.y = object->m2ac[qidx].y;
-                if (fn_801CF888(object, &q1, &v, *(s32*)((u8*)object + 4))) {
+                if (ItemBase_IsPathBlocked(object, &q1, &v, *(s32*)((u8*)object + 4))) {
                     lost = 1;
                 } else {
                     f32 ex = v.x - q1.x;
@@ -222,7 +222,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                             s32 qidx = object->pointIndex(object->m2a8 - 2);
                             q2.x = object->m2ac[qidx].x;
                             q2.y = object->m2ac[qidx].y;
-                            if (!fn_801CF888(object, &q2, &v, *(s32*)((u8*)object + 4))) {
+                            if (!ItemBase_IsPathBlocked(object, &q2, &v, *(s32*)((u8*)object + 4))) {
                                 if (object->m2a8 > 0) {
                                     object->m2a8--;
                                 }
@@ -282,7 +282,7 @@ extern "C" s32 fn_801D183C(u8* this_, f32 radius) {
         }
         if (lbl_8053F028 == radius ||
             (v.x - *(f32*)(this_ + 0xc)) * (v.x - *(f32*)(this_ + 0xc)) + (v.y - *(f32*)(this_ + 0x10)) * (v.y - *(f32*)(this_ + 0x10)) <= radius * radius) {
-            if (!fn_801CF888(this_, this_ + 0xc, &v, *(s32*)(this_ + 4))) {
+            if (!ItemBase_IsPathBlocked(this_, this_ + 0xc, &v, *(s32*)(this_ + 4))) {
                 result = 1;
             }
         }

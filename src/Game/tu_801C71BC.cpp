@@ -26,7 +26,7 @@ extern "C" f32 lbl_8053EF04;
 extern "C" f32 lbl_8053EED4;
 extern "C" TndrG* fn_802D6A9C(void);
 extern "C" u32 fn_800FD548(void* ring, u8 i);
-extern "C" u8 fn_801CF888(void* this_, void* a, void* b, s32 c);
+extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 c);
 extern "C" void* GetCurrentSlotPtr(void* thisPtr);
 extern "C" f32 lbl_8053EEC8;
 extern "C" void fn_800FDE38(void* p);
@@ -478,7 +478,7 @@ extern "C" void fn_801C7EE4(char* this_) {
     }
     id = *(s32*)(this_ + 0x4);
     g = fn_802D6A9C();
-    if (!(g->arr[id] != 0 && __fabsf(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x330)) > lbl_8053EEC8) && !fn_801CF888(this_, this_ + 0xc, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
+    if (!(g->arr[id] != 0 && __fabsf(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x330)) > lbl_8053EEC8) && !ItemBase_IsPathBlocked(this_, this_ + 0xc, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
         return;
     }
     *(u32*)(this_ + 0x230) |= 0x400000;
@@ -705,7 +705,7 @@ extern "C" void fn_801C844C(char* tender) {
         s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
         if (curRoom == fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
             backwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
-            if (!fn_801CF888(tender, tender + TENDER_RAIL_POSITION, &backwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
+            if (!ItemBase_IsPathBlocked(tender, tender + TENDER_RAIL_POSITION, &backwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
                 node = backwardNode;
                 railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
                 if (node < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = node;
@@ -715,7 +715,7 @@ extern "C" void fn_801C844C(char* tender) {
         s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
         if (curRoom == fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
             forwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode);
-            if (!fn_801CF888(tender, tender + TENDER_RAIL_POSITION, &forwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
+            if (!ItemBase_IsPathBlocked(tender, tender + TENDER_RAIL_POSITION, &forwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
                 node = forwardNode;
                 railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
                 if (node < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = node;
@@ -960,7 +960,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
         return;
     }
     fn_801C9234(tender, nextPosition);
-    if ((*(u32*)(tender + 0x524) & 0x800) && !(*(u32*)(tender + 0x230) & 0x2000000) && !(*(u32*)(tender + 0x230) & 0x100000) && fn_801CF888(tender, nextPosition, tender + 0x32c, *(s32*)(tender + 4))) {
+    if ((*(u32*)(tender + 0x524) & 0x800) && !(*(u32*)(tender + 0x230) & 0x2000000) && !(*(u32*)(tender + 0x230) & 0x100000) && ItemBase_IsPathBlocked(tender, nextPosition, tender + 0x32c, *(s32*)(tender + 4))) {
         stoppedAtRail = 0;
         currentNodeIndex = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
         fn_800FD818(GetCurrentSlotPtr(tender + 0x358), 1);
@@ -1064,7 +1064,7 @@ extern "C" void fn_801C9420(char* this_, f32* v) {
             prev.y = cur.y;
             cur.x += vx;
             cur.y += vy;
-            if (fn_801CF888(this_, &prev, &cur, *(s32*)(this_ + 0x4))) {
+            if (ItemBase_IsPathBlocked(this_, &prev, &cur, *(s32*)(this_ + 0x4))) {
                 break;
             }
             JGeometry::TVec2<f32> d;
@@ -1075,7 +1075,7 @@ extern "C" void fn_801C9420(char* this_, f32* v) {
             d.scale(14.0f);
             next.x = cur.x + d.x;
             next.y = cur.y + d.y;
-            if (!fn_801CF888(this_, &cur, &next, *(s32*)(this_ + 0x4))) {
+            if (!ItemBase_IsPathBlocked(this_, &cur, &next, *(s32*)(this_ + 0x4))) {
                 ((JGeometry::TVec2<f32>*)v)->set(cur.x - ox, cur.y - oy);
                 return;
             }

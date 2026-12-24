@@ -14,7 +14,7 @@ extern "C" s32 fn_800FE25C(void* ring, u32 i);
 extern "C" Vec3f fn_800FE294(void* ring, u32 i);
 extern "C" u8 fn_801CCBD0(const void* pos, s32 room);
 extern "C" u8 fn_801CCB1C(const void* pos, s32 room);
-extern "C" u8 fn_801CF888(void* this_, void* a, void* b, s32 room);
+extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 room);
 extern "C" u8 fn_801CAEF4(char* this_, void* p, s32 room);
 extern "C" u8 fn_801C976C(char* this_);
 extern "C" s32 fn_801CD664(s32 n);
@@ -137,7 +137,7 @@ extern "C" void fn_801D3320(char* this_) {
     Vec3f nxt;
     nxt = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), next);
     if (fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), sel, next)) {
-        if (fn_801CF888(this_, &cur, &nxt, *(s32*)(this_ + 0x4))) {
+        if (ItemBase_IsPathBlocked(this_, &cur, &nxt, *(s32*)(this_ + 0x4))) {
             return;
         }
     }

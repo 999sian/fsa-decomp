@@ -506,7 +506,7 @@ extern "C" void fn_80205478(void* this_) {
 
 extern "C" void fn_801F11B4(void);
 extern "C" u8 fn_801CC9B0(void*);
-extern "C" u8 fn_801CF888(void*,void*,void*,s32);
+extern "C" u8 ItemBase_IsPathBlocked(void*,void*,void*,s32);
 extern "C" s32 fn_802063FC(u8*);
 extern "C" s32 fn_801D05F8(void*,void*,f32);
 extern "C" s32 fn_801CCF34(s32);
@@ -547,7 +547,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
             replace=true;
             if(id>=0) {
                 obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
-                if(obj && fn_801CC9B0(obj) && !fn_801CF888(p,p+0xc,obj+0xc,*(s32*)(p+4))) replace=false;
+                if(obj && fn_801CC9B0(obj) && !ItemBase_IsPathBlocked(p,p+0xc,obj+0xc,*(s32*)(p+4))) replace=false;
             }
             if(replace) *(s32*)(p+0x340)=fn_802063FC(p);
         }}
@@ -566,7 +566,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         else if(*(s32*)(p+0x338)>=0) {
             if(fn_801CCF34(*(s32*)(p+0x338))<=0) {
                 work=*(s32*)(p+4);
-                if(!fn_801CF888(p,p+0xc,GetPlayerPosition((void*)*(s32*)(p+0x338)),work)) {
+                if(!ItemBase_IsPathBlocked(p,p+0xc,GetPlayerPosition((void*)*(s32*)(p+0x338)),work)) {
                     fn_80205E0C(p,6);
                     goto idleDone;
                 }
@@ -647,7 +647,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))<=0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=!fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
         if(!replace) {
             work=*(s32*)(p+4);
-            replace=fn_801CF888(p,p+0xc,GetPlayerPosition((void*)*(s32*)(p+0x338)),work)!=0;
+            replace=ItemBase_IsPathBlocked(p,p+0xc,GetPlayerPosition((void*)*(s32*)(p+0x338)),work)!=0;
         }
         if(replace) {fn_80205E0C(p,0);break;}
         if(flag) fn_801D11FC(p);
@@ -964,7 +964,7 @@ extern "C" void fn_80206168(char* p) {
 #pragma opt_propagation reset
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7274(void* pool, s32 param, void* out, s32 exceptId);
-extern "C" u8 fn_801CF888(void* this_, void* a, void* b, s32 c);
+extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 c);
 extern "C" void qsort(void* base, size_t nmemb, size_t size, s32 (*compar)(void*, void*));
 extern "C" s32 fn_802063FC(u8* this_) {
     TzokPt pt;
@@ -986,7 +986,7 @@ extern "C" s32 fn_802063FC(u8* this_) {
     result = -1;
     n = count > 20 ? 20 : count;
     for (i = 0; i < n; i++, p++) {
-        if (fn_801CF888(this_, &pt, &(*p)->mX, *(s32*)(this_ + 4)) == 0) {
+        if (ItemBase_IsPathBlocked(this_, &pt, &(*p)->mX, *(s32*)(this_ + 4)) == 0) {
             result = *(s32*)((u8*)*p + 0x198);
             break;
         }

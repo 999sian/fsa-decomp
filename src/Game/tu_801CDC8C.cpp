@@ -836,7 +836,7 @@ static inline f32 Vec2Normalize(JGeometry::TVec2f& v) {
 }
 #pragma fp_contract on
 #pragma opt_lifetimes on
-extern "C" void fn_801CF888(ItemBase* this_, const f32* a, const f32* b, s32 idx) {
+extern "C" void ItemBase_IsPathBlocked(ItemBase* this_, const f32* a, const f32* b, s32 idx) {
     if (fn_801CFA70(this_, (f32*)a, (f32*)b, idx)) {
         return;
     }
