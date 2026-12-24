@@ -466,6 +466,12 @@ static inline void SetTimerDigit(u8* this_, u32 tex, const u64* a, const u64* b,
     GetPicture(this_, b[pos])->changeTexture(tex, 0);
 }
 
+// Sets digit `pos` of player idx's timer (both picture layers) to texture tex.
+static inline void SetPlayerTimerDigit(u8* this_, u32 tex, u32 idx, u32 pos) {
+    GetPicture(this_, hudTimerTagsA[idx][pos])->changeTexture(tex, 0);
+    GetPicture(this_, hudTimerTagsB[idx][pos])->changeTexture(tex, 0);
+}
+
 static inline const u64* TimerTagsA(u32 idx) { return hudTimerTagsA[idx]; }
 
 // Virtual slot 68 of an object returned by SubObj::w13: calls (u32, 0).
