@@ -34,20 +34,7 @@ struct SykyAfState {
     u8 arr[4];
     u8 flags;
     void setCount(s32 idx, u8 v) { arr[idx] = v; }
-    void setCountC(const s32 idx, const u8 v) { arr[idx] = v; }
-    void setCountI(int idx, int v) { arr[idx] = v; }
-    void setCountJ(s32 idx, const u8 v) { arr[idx] = v; }
-    void setCountK(const s32 idx, u8 v) { arr[idx] = v; }
-    void setCountL(s32 idx, s32 n) { arr[idx] = 10 - n; }
-    void setCountM(u32 idx, u8 v) { arr[idx] = v; }
-    void setFlag(s32 idx) { flags |= (u8)(1 << idx); }
-    void setFlagC(const s32 idx) { flags |= (u8)(1 << idx); }
-    void setFlagV(const u8 bit) { flags |= bit; }
-    void setBoth(s32 idx, u8 v) { flags |= (u8)(1 << idx); arr[idx] = v; }
 };
-extern void* lbl_8053AF10;
-static inline void sykyAt(const s32 off, const u8 v) { ((u8*)lbl_8053AF10)[off] = v; }
-static inline u8& sykyByte(s32 off) { return ((u8*)lbl_8053AF10)[off]; }
 extern "C" void fn_80458880(void*, s32, s32);
 extern const f32 lbl_8053E4A4;
 extern const f32 lbl_8053E4A8;
