@@ -816,8 +816,8 @@ static inline u8 tu80301_pushText(s32 i, const char* str, u32 color, u8 b, s32 i
     if (color == 0x600C000 || color == 0x600E000) {
         len = fn_80403284(str);
     } else {
-        len = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))
-                  ->measure((*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->convert('????', str));
+        const char* text = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->convert('????', str);
+        len = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->measure(text);
     }
     e->f100 = (len + 3) / 4;
     e->f114 = color;
