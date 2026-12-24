@@ -283,55 +283,58 @@ extern "C" u8 fn_802DE9A0(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" s32 v17__5ActorFiPf(Actor*, s32, f32*);
 extern "C" const f32 lbl_8054245C;
-extern "C" s32 Carrot_CheckMapCell(Actor* this_, s32 a, s32 b) {
-    u8* p = (u8*)this_;
-    s32 type = (u16)getMapCellType(b);
+// Carrot's override of Actor::v17 (may it stand on the map cell at pos?): a carrot that lands in a pit
+// (cell 3, or cell 0xe when neither special floor check holds) shrinks into the centre of its 16x16 tile; on cells
+// 0xd/0x3a and the splashing kind of cell 0xe it vanishes with an effect. Returns 0 for the cells it handles.
+extern "C" s32 Carrot_CheckMapCell(Actor* this_, s32 room, s32 pos) {
+    Carrot* carrot = (Carrot*)this_;
+    s32 type = (u16)getMapCellType(pos);
     if ((u32)(type - 0x4c) <= 2 || type == 0x4f) {
         return 0;
     } else if (type == 3) {
-        if (*(f32*)(p + 0x14) <= 0.0f) {
-            *(f32*)(p + 0x234) = 8.0f + (f32)((u16)(s32)*(f32*)(p + 0xc) & ~0xf);
-            *(f32*)(p + 0x238) = 8.0f + (f32)((u16)(s32)*(f32*)(p + 0x10) & ~0xf);
-            *(s32*)(p + 0x24c) = 0x400;
-            *(s32*)(p + 0x230) = 3;
-            *(f32*)(p + 0x3c) = 0.0f;
-            *(f32*)(p + 0x40) = 0.0f;
-            *(f32*)(p + 0x44) = 0.0f;
+        if (carrot->field_0C.z <= 0.0f) {
+            carrot->shrinkTarget.x = 8.0f + (f32)((u16)(s32)carrot->field_0C.x & ~0xf);
+            carrot->shrinkTarget.y = 8.0f + (f32)((u16)(s32)carrot->field_0C.y & ~0xf);
+            carrot->lifetime = 0x400;
+            carrot->state = Carrot::Shrinking;
+            carrot->field_3C.x = 0.0f;
+            carrot->field_3C.y = 0.0f;
+            carrot->field_3C.z = 0.0f;
         }
         return 0;
     } else if (type == 0xd || type == 0x3a) {
-        if (*(f32*)(p + 0x14) <= 0.0f) {
-            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x3d0, 0, 1, 0, 0, 1);
+        if (carrot->field_0C.z <= 0.0f) {
+            SpawnParticleEffect(*(s32*)((u8*)carrot + 0x4), &carrot->field_0C, 1.0f, 0x3d0, 0, 1, 0, 0, 1);
             Actor_PlaySound(this_, 0x30022, 0);
-            *(u8*)(p + 0x11c) = 0;
+            carrot->field_11C = 0;
         }
         return 0;
     } else if (type == 0xe) {
-        if (*(f32*)(p + 0x14) <= 0.0f) {
+        if (carrot->field_0C.z <= 0.0f) {
             if (fn_802DE9A0()) {
-                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x2a9, -1, 1, 0, 0, 1);
-                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x2aa, -1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)((u8*)carrot + 0x4), &carrot->field_0C, 1.0f, 0x2a9, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)((u8*)carrot + 0x4), &carrot->field_0C, 1.0f, 0x2aa, -1, 0, 0, 0, 1);
                 Actor_PlaySound(this_, 0x5005f, 0);
-                *(u8*)(p + 0x11c) = 0;
+                carrot->field_11C = 0;
             } else if (fn_802DEB58()) {
-                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x45e, -1, 1, 0, 0, 1);
-                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 1.0f, 0x45f, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)((u8*)carrot + 0x4), &carrot->field_0C, 1.0f, 0x45e, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)((u8*)carrot + 0x4), &carrot->field_0C, 1.0f, 0x45f, 0, 0, 0, 0, 1);
                 Actor_PlaySound(this_, 0x5003f, 0);
             } else {
-                *(f32*)(p + 0x234) = 8.0f + (f32)((u16)(s32)*(f32*)(p + 0xc) & ~0xf);
-                *(f32*)(p + 0x238) = 8.0f + (f32)((u16)(s32)*(f32*)(p + 0x10) & ~0xf);
-                *(s32*)(p + 0x24c) = 0x400;
-                *(s32*)(p + 0x230) = 3;
-                *(f32*)(p + 0x3c) = 0.0f;
-                *(f32*)(p + 0x40) = 0.0f;
-                *(f32*)(p + 0x44) = 0.0f;
+                carrot->shrinkTarget.x = 8.0f + (f32)((u16)(s32)carrot->field_0C.x & ~0xf);
+                carrot->shrinkTarget.y = 8.0f + (f32)((u16)(s32)carrot->field_0C.y & ~0xf);
+                carrot->lifetime = 0x400;
+                carrot->state = Carrot::Shrinking;
+                carrot->field_3C.x = 0.0f;
+                carrot->field_3C.y = 0.0f;
+                carrot->field_3C.z = 0.0f;
             }
         }
         return 0;
     } else if (type == 0x39) {
         return 0;
     }
-    return v17__5ActorFiPf(this_, a, (f32*)b);
+    return v17__5ActorFiPf(this_, room, (f32*)pos);
 }
 
 extern "C" u16 getMapTileId(void* pos, s32 room);
