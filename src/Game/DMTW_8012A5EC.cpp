@@ -843,18 +843,6 @@ extern "C" void fn_8037AE00(s32);
 extern "C" s32 fn_80458F9C(s32 mgr, s32 handle);
 extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 
-static inline bool dmtwIsShort() {
-    return false;
-}
-
-static inline void dmtwSetWait(char* p, s32 time, bool add) {
-    if (add) {
-        *(s32*)(p + 0x258) += time;
-        return;
-    }
-    *(s32*)(p + 0x258) = time;
-}
-
 static inline void clearDmtwEffects(char* p) {
     *(u8*)(p + 0x404) = 0;
     for (s32 i = 0; i < 4; i++) {
