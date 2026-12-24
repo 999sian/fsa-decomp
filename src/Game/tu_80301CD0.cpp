@@ -332,7 +332,7 @@ static inline s32 tu80301_rankTables(s32 mask, s32 index, s32 ref, u8* ranks) {
     return ranks[index];
 }
 extern "C" s32 fn_803074A4(s32, s32);
-extern "C" void fn_80302C34(u8*, s32, s32, s32, u8);
+extern "C" void DrawPlayerSprite(u8*, s32, s32, s32, u8);
 
 // The four player sprites of a status record.
 struct PlayerRow_80301CD0 {
@@ -503,7 +503,7 @@ extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
             }
         } else {
             if (tu80301_rank(((PlayerRow_80301CD0*)in)->mask, slot, *cur) >= 2)
-                fn_80302C34((u8*)&((PlayerRow_80301CD0*)in)->slots[*cur], slot, *cur, ((PlayerRow_80301CD0*)in)->mask, a0);
+                DrawPlayerSprite((u8*)&((PlayerRow_80301CD0*)in)->slots[*cur], slot, *cur, ((PlayerRow_80301CD0*)in)->mask, a0);
             cur--;
             count--;
         }
@@ -591,7 +591,7 @@ extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0,
             if (tu80301_rank(row->mask, slot, order[count]) >= 2) {
                 count = 0;
             } else {
-                fn_80302C34((u8*)&row->slots[order[count]], slot, order[count], row->mask, a0);
+                DrawPlayerSprite((u8*)&row->slots[order[count]], slot, order[count], row->mask, a0);
             }
             count--;
         }
@@ -600,7 +600,7 @@ extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0,
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
-extern "C" void fn_80302C34(u8* __restrict p, s32 player, s32 index, s32 bits, u8 flag) {
+extern "C" void DrawPlayerSprite(u8* __restrict p, s32 player, s32 index, s32 bits, u8 flag) {
     u8* effect;
     s32 off;
     s32 x;
