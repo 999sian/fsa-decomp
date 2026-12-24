@@ -439,8 +439,6 @@ extern "C" void fn_80121ABC(u8* self) {
     }
 }
 
-s32 fn_800FDEA0(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32);
-s32 fn_800FDEA0(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32, f32);
 extern "C" s32 fn_80121BB8(u8* self, const f32* pt, f32 speed) {
     if (*(s32*)(self + 0x35c) <= 0) {
         return 1;
