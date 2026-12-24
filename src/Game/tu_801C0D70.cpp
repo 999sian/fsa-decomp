@@ -50,6 +50,7 @@ extern "C" void fn_801C272C(void* this_);
 extern "C" void fn_801C27A8(void* this_);
 #pragma opt_propagation on
 extern "C" void fn_801C0DCC(u16* this_) {
+	u32 r28;
 	s32 n;
 	s32 i;
 	if (this_[0] & 0x100) {
@@ -89,7 +90,7 @@ extern "C" void fn_801C0DCC(u16* this_) {
 		}
 		u32 a = (u16)n;
 		u32 b = this_[1];
-		u32 r28 = ((a | ~b) - ((a - b) >> 1)) >> 31;
+		r28 = ((a | ~b) - ((a - b) >> 1)) >> 31;
 		for (i = 0; i < *(s32*)((char*)this_ + 0xc); i++) {
 			char* obj = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)((char*)this_ + i * 4 + 0x10));
 			if (obj != 0) {
@@ -191,7 +192,7 @@ extern "C" s32 fn_801C11F0(char* this_) {
     return result;
 }
 
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801C1224(const char* this_, s32 param_2) {
  s32 count=*(const s32*)(this_+0xc);
  const char* p=this_;
@@ -205,7 +206,7 @@ extern "C" void fn_801C1224(const char* this_, s32 param_2) {
 }
 
 extern "C" void fn_801C12B8(char* this_) {
-    char* p = this_ + fn_801CD664(*(s32*)(this_ + 0xc)) * 4;
+    char* p = this_ + RandomInt(*(s32*)(this_ + 0xc)) * 4;
     s32 id = *(s32*)(p + 0x10);
     void* mgr = (void*)GetActorPool();
     char* obj = (char*)ActorPool_GetByHandle(mgr, id);

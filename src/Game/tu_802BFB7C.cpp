@@ -32,7 +32,7 @@ extern "C" f32 lbl_80540C54;
 extern "C" f32 lbl_80540C64;
 extern "C" f32 lbl_80540C6C;
 extern "C" u8* lbl_8053AAF8;
-extern "C" s32 fn_801CD664(s32 a);
+extern "C" s32 RandomInt(s32 a);
 extern "C" u8 fn_801F2618(char* a, void* b, s32 c);
 
 struct Vec3f {
@@ -651,25 +651,25 @@ extern "C" void fn_802C0F20(Lsti* item) {
         if (item->mOrigin == LSTI_POPPED_OUT) {
             temp = item->mRoom;
             if (*(u8*)((u32)fn_802D6A9C() + 0x131df + temp) != 0) {
-                temp = fn_801CD664(2) + 1;
+                temp = RandomInt(2) + 1;
                 JGeometry::TVec3<f32> velocity(0.0f, -(f32)temp, 0.0f);
                 *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
             } else {
-                temp = fn_801CD664(3) + 1;
+                temp = RandomInt(3) + 1;
                 JGeometry::TVec3<f32> velocity(0.0f, 0.0f, (f32)temp);
                 *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
             }
         } else {
             temp = item->mRoom;
             if (*(u8*)((u32)fn_802D6A9C() + 0x131df + temp) != 0) {
-                temp = fn_801CD664(3) + 1;
-                random = fn_801CD664(5) - 2;
+                temp = RandomInt(3) + 1;
+                random = RandomInt(5) - 2;
                 JGeometry::TVec3<f32> velocity(lbl_80540C6C * (f32)random, 0.0f, (f32)temp);
                 *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
             } else {
-                temp = fn_801CD664(3) + 2;
-                random = fn_801CD664(5) - 2;
-                s32 randomX = fn_801CD664(5) - 2;
+                temp = RandomInt(3) + 2;
+                random = RandomInt(5) - 2;
+                s32 randomX = RandomInt(5) - 2;
                 JGeometry::TVec3<f32> velocity(lbl_80540C6C * (f32)randomX, lbl_80540C6C * (f32)random, (f32)temp);
                 *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
             }

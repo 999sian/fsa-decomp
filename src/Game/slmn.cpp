@@ -154,7 +154,7 @@ extern "C" void fn_80208924(char* this_) {
     *(u16*)(this_ + 0x348) = getMapTileId(this_ + 0xc, *(s32*)(this_ + 0x4));
 }
 
-extern "C" s32 fn_801CD664(s32 range);
+extern "C" s32 RandomInt(s32 range);
 extern "C" void fn_801D0ED0(void* this_);
 extern "C" void fn_801F3604(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
@@ -202,7 +202,7 @@ extern "C" void fn_8020896C(char* this_) {
     fn_801D0ED0(this_);
     *(s32*)(this_ + 0x2ac) = *(u32*)(this_ + 0x90) & 3;
     if (*(s32*)(this_ + 0x2ac) >= 2 || *(s32*)(this_ + 0x2ac) < 0) {
-        *(s32*)(this_ + 0x2ac) = fn_801CD664(2);
+        *(s32*)(this_ + 0x2ac) = RandomInt(2);
     }
     s32 kind = (*(u32*)(this_ + 0x90) >> 4) & 3;
     if (kind > 3) {
@@ -233,7 +233,7 @@ extern "C" void fn_8020896C(char* this_) {
     *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x108);
     if (*(s32*)(this_ + 0x340) == 0) {
         *(s32*)(this_ + 0x248) = 2;
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x79) + 0x3c;
+        *(s32*)(this_ + 0x250) = RandomInt(0x79) + 0x3c;
         slmnSpawn(this_);
     } else {
         *(s32*)(this_ + 0x248) = 0;
@@ -377,7 +377,7 @@ static inline void slmnCenter(Slmn* this_, f32* out) {
 static inline s32 slmnPickDir(char* this_, f32* pos) {
     s32 player = fn_801D05F8(this_, pos, lbl_8053F8E0);
     if (player < 0) {
-        return fn_801CD664(4);
+        return RandomInt(4);
     }
     u8 flag = FALSE;
     if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F8FC) {
@@ -466,7 +466,7 @@ extern "C" void fn_80208244(char* this_, s32 state) {
     case 1:
         break;
     case 2:
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x79) + 0x3c;
+        *(s32*)(this_ + 0x250) = RandomInt(0x79) + 0x3c;
         break;
     case 3: {
         s32 i;
@@ -476,14 +476,14 @@ extern "C" void fn_80208244(char* this_, s32 state) {
         slmnCenter((Slmn*)this_, pos);
         s32 player = fn_801D05F8(this_, pos, lbl_8053F8E0);
         if (player < 0) {
-            dir = fn_801CD664(4);
+            dir = RandomInt(4);
         } else {
             u8 flag = FALSE;
             if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F8FC) flag = TRUE;
             dir = fn_801D0020(this_, pos, player, flag);
         }
         {
-            u8 amount = fn_801CD664(3) + 1;
+            u8 amount = RandomInt(3) + 1;
             *(u8*)(this_ + 0x34a) += amount;
             n = amount;
         }

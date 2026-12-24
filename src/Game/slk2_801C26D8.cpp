@@ -38,7 +38,7 @@ extern const f32 lbl_8053EE20;
 extern const f32 lbl_8053EE28;
 extern const f32 lbl_8053EE50;
 extern "C" void fn_80214900(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern void* lbl_8053AC98;
 extern "C" void fn_801C12B8(void* rec);
 extern const f32 lbl_8053EFB8;
@@ -823,7 +823,7 @@ static inline void slk2SetBoxes(u8* p, f32 a, f32 b) {
 }
 
 static inline s32 slk2RandRange(s32 lo, s32 hi) {
-    return lo + fn_801CD664(hi - lo + 1);
+    return lo + RandomInt(hi - lo + 1);
 }
 
 #pragma auto_inline off
@@ -853,7 +853,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         *(s32*)(p + 0x250) = 1;
         if (!(*(u32*)(p + 0x230) & 0x2000) && (*(u32*)(p + 0x230) & 0x4000)) {
             if (*(u16*)((u8*)fn_801C0D70() + 2) >= 2) {
-                *(s32*)(p + 0x250) += fn_801CD664(0x2d);
+                *(s32*)(p + 0x250) += RandomInt(0x2d);
             }
         }
         break;
@@ -986,27 +986,27 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
             slk2SetBoxes(p, lbl_8053EE20, lbl_8053EE14);
             fn_8021425C(p + 0x358, 0, (*(u32*)(p + 0x90) >> 8) & 0xf, p + 0xc, *(s32*)(p + 4));
             SetCurrentSlotIndex(p + 0x358, 0);
-            *(s32*)(p + 0x250) = fn_801CD664(0x1a) + 5;
+            *(s32*)(p + 0x250) = RandomInt(0x1a) + 5;
             fn_80217484(p + 0x550);
         } else if (state == 0x10) {
             *(s32*)(p + 0x250) = slk2RandRange(lbl_8046A748[*(s32*)(p + 0x564)].unk6, lbl_8046A748[*(s32*)(p + 0x564)].unk8);
             *(u32*)(p + 0x230) &= ~0x800000;
         } else if (state == 0xf) {
-            *(s32*)(p + 0x250) = fn_801CD664(0x10) + 0xf;
+            *(s32*)(p + 0x250) = RandomInt(0x10) + 0xf;
             fn_80217484(p + 0x550);
         }
         *(f32*)(p + 0x258) = lbl_8053EE08;
         slk2SetAnim(p, 0);
-        *(f32*)(p + 0x5a4) = (f32)(fn_801CD664(0x1f) + 0x46);
-        *(u16*)(p + 0x5a0) = fn_801CD664(0x12d) + 0x12c;
-        *(u16*)(p + 0x5a2) = fn_801CD664(0x12c1) + 0x258;
+        *(f32*)(p + 0x5a4) = (f32)(RandomInt(0x1f) + 0x46);
+        *(u16*)(p + 0x5a0) = RandomInt(0x12d) + 0x12c;
+        *(u16*)(p + 0x5a2) = RandomInt(0x12c1) + 0x258;
         break;
     case 0x11:
         if (*(s32*)(p + 0x248) != 0x17 && *(s32*)(p + 0x248) != 0x18) {
             *(f32*)(p + 0x258) = lbl_8053EE28;
             slk2SetAnim(p, 1);
             if (*(s32*)(p + 0x248) != 0x16) {
-                *(f32*)(p + 0x5a8) = (f32)(fn_801CD664(0x51) + 0x78);
+                *(f32*)(p + 0x5a8) = (f32)(RandomInt(0x51) + 0x78);
                 *(s32*)(p + 0x2a8) = 0;
                 fn_801C7F98(this_);
                 fn_801C7EE4(this_);
@@ -1071,7 +1071,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         }
         *(f32*)(p + 0x258) = lbl_8053EE28;
         slk2SetAnim(p, 1);
-        *(f32*)(p + 0x5ac) = (f32)(fn_801CD664(0x10) + 0x41);
+        *(f32*)(p + 0x5ac) = (f32)(RandomInt(0x10) + 0x41);
         *(u8*)(p + 0x595) = 0;
         *(u8*)(p + 0x596) = 1;
         break;
@@ -1188,12 +1188,12 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         Actor_PlaySound(this_, 0x400c2, 0);
         break;
     case 0x22:
-        *(s32*)(p + 0x250) = fn_801CD664(0x10) + 5;
+        *(s32*)(p + 0x250) = RandomInt(0x10) + 5;
         *(f32*)(p + 0x258) = lbl_8053EE28;
         slk2SetAnim(p, 1);
         *(s32*)(p + 0x2a8) = 0;
         *(u32*)(p + 0x230) |= 0x1000;
-        *(f32*)(p + 0x5b0) = (f32)(fn_801CD664(0x15) + 0x14);
+        *(f32*)(p + 0x5b0) = (f32)(RandomInt(0x15) + 0x14);
         break;
     case 0x23:
     case 0x24:
@@ -1213,9 +1213,9 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
     case 0x27:
     case 0x28:
         if (state == 0x27) {
-            *(s32*)(p + 0x250) = fn_801CD664(1) + 0x5a;
+            *(s32*)(p + 0x250) = RandomInt(1) + 0x5a;
         } else {
-            *(s32*)(p + 0x250) = fn_801CD664(1) + 0x5a;
+            *(s32*)(p + 0x250) = RandomInt(1) + 0x5a;
         }
         *(f32*)(p + 0x258) = lbl_8053EE08;
         if (*(s32*)(p + 0x340) != 3) {
@@ -1258,7 +1258,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
             slk2SetAnim(p, 0);
         }
         if (*(s32*)(p + 0x560) == 4) {
-            *(s32*)(p + 0x560) = fn_801CD664(4);
+            *(s32*)(p + 0x560) = RandomInt(4);
         }
         InitFlagBlock3c_WithFlag(p + 0x548, *(s32*)(p + 0x560));
         {
@@ -1366,7 +1366,7 @@ extern "C" void fn_801C50A8(void* this_, s32 state) {
             break;
         }
         if (*(s32*)(p + 0x248) == 0x19) {
-            *(s32*)(p + 0x560) = fn_801CD664(4);
+            *(s32*)(p + 0x560) = RandomInt(4);
         }
             *(s32*)(p + 4) = *(s32*)(p + 0x57c);
             *(JGeometry::TVec3f*)(p + 0xc) = *(JGeometry::TVec3f*)(p + 0x580);

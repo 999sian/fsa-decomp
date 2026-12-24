@@ -216,7 +216,7 @@ extern "C" s32 fn_801CD354(s32 val) {
 	return result;
 }
 
-extern "C" s32 fn_801CD664(s32 n) {
+extern "C" s32 RandomInt(s32 n) {
     u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     u32 bits = (*seed >> 9) | 0x3f800000;
@@ -505,7 +505,7 @@ extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
             vx = lbl_8053EF7C;
             vy = lbl_8053EF60;
         }
-        if (fn_801CD664(2) == 0) {
+        if (RandomInt(2) == 0) {
             f32 cs = JMath::sincosTable_.mTable[0x700].second;
             f32 sn = JMath::sincosTable_.mTable[0x700].first;
             dir.x = vx * cs - vy * sn;
@@ -980,7 +980,7 @@ extern "C" s32 fn_801CD580(s32 exclude) {
             n++;
         }
     }
-    return list[fn_801CD664(n)];
+    return list[RandomInt(n)];
 }
 struct CB270ResMgr {
     virtual void v0();
@@ -1025,7 +1025,7 @@ extern "C" s32 fn_801CD398(s32 a, s32 b) {
                 n++;
             }
         }
-        return list[fn_801CD664(n)];
+        return list[RandomInt(n)];
     }
 }
 

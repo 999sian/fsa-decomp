@@ -161,7 +161,7 @@ extern "C" s32 fn_801BFA50(char* this_) {
 }
 
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
 extern u8 lbl_8053A128[8];
@@ -205,7 +205,7 @@ extern "C" void fn_801C097C(char* this_) {
     *(f32*)(this_ + 0x14) = lbl_8053ED30;
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = fn_801CD664(0x37) + 6;
+    *(s32*)(this_ + 0x250) = RandomInt(0x37) + 6;
     *(f32*)(this_ + 0x254) = lbl_8053ED34;
     *(f32*)(this_ + 0x258) = lbl_8053ED34;
     fn_801D2608(this_ + 0x270, lbl_8053A128, 2);
@@ -233,7 +233,7 @@ static inline void tndrSetRoute(char* this_) {
 extern "C" void fn_801C0438(char* this_, s32 st) {
     switch (st) {
     case 0:
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x37) + 6;
+        *(s32*)(this_ + 0x250) = RandomInt(0x37) + 6;
         *(s32*)(this_ + 0x2a8) = -1;
         fn_801D22DC(this_ + 0x270, 0, 0, 0);
         break;
@@ -245,9 +245,9 @@ extern "C" void fn_801C0438(char* this_, s32 st) {
         break;
     case 2:
         if (*(u32*)(this_ + 0x230) & 0x4000) {
-            *(s32*)(this_ + 0x250) = fn_801CD664(0x1a5) + 0xb4;
+            *(s32*)(this_ + 0x250) = RandomInt(0x1a5) + 0xb4;
         } else {
-            *(s32*)(this_ + 0x250) = fn_801CD664(0xb5) + 0x78;
+            *(s32*)(this_ + 0x250) = RandomInt(0xb5) + 0x78;
         }
         fn_801D22A0(this_ + 0x270, 1, 2);
         tndrSetRoute(this_);
@@ -453,9 +453,9 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
     case TNDR_RISE:
         if (tndr->height >= 18.0f) {
             tndr->height = 18.0f;
-            tndr->approachDistance = (f32)(fn_801CD664(0x21) + 0x30);
-            tndr->turnStep = fn_801CD664(0x101) + 0x200;
-            if (fn_801CD664(2) == 0) {
+            tndr->approachDistance = (f32)(RandomInt(0x21) + 0x30);
+            tndr->turnStep = RandomInt(0x101) + 0x200;
+            if (RandomInt(2) == 0) {
                 tndr->flags &= ~0x2000;
             } else {
                 tndr->flags |= 0x2000;

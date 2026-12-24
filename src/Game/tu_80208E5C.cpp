@@ -190,7 +190,7 @@ extern "C" void fn_80209264(char* this_) {
 }
 
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern f32 lbl_8053F928;
 extern f32 lbl_8053F92C;
@@ -233,11 +233,11 @@ extern "C" void fn_80209280(char* this_) {
     fn_801D0ED0(this_);
     *(s32*)(this_ + 0x2ac) = *(u32*)(this_ + 0x90) & 3;
     if (*(s32*)(this_ + 0x2ac) >= 2 || *(s32*)(this_ + 0x2ac) < 0) {
-        *(s32*)(this_ + 0x2ac) = fn_801CD664(2);
+        *(s32*)(this_ + 0x2ac) = RandomInt(2);
     }
     *(s32*)(this_ + 0x340) = (*(u32*)(this_ + 0x90) >> 4) & 3;
     if (*(s32*)(this_ + 0x340) >= 2 || *(s32*)(this_ + 0x340) < 0) {
-        *(s32*)(this_ + 0x340) = fn_801CD664(2);
+        *(s32*)(this_ + 0x340) = RandomInt(2);
     }
     f32 lo=1.0f;
     f32 hi=-1.0f;
@@ -260,7 +260,7 @@ extern "C" void fn_80209280(char* this_) {
     *(u8*)(this_ + 0x194) = 1;
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = fn_801CD664(0x4b1) + 0x258;
+    *(s32*)(this_ + 0x250) = RandomInt(0x4b1) + 0x258;
     *(f32*)(this_ + 0x254) = lbl_8053F918;
     *(f32*)(this_ + 0x258) = lbl_8053F918;
 

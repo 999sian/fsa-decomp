@@ -18,7 +18,7 @@ struct Random {
 };
 struct Game { u8 pad[0xb4]; Random rnd; };
 extern Game* lbl_8053AAF8;
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 
 struct TurnTimer {
     s32 mode;
@@ -32,13 +32,13 @@ extern "C" s16 fn_80217374(TurnTimer* t, s16 angle) {
     if (t->tick >= t->limit) {
         switch (t->mode) {
         case 0:
-            if (fn_801CD664(2) == 0) {
-                t->limit = fn_801CD664(0x3d) + 0x3c;
+            if (RandomInt(2) == 0) {
+                t->limit = RandomInt(0x3d) + 0x3c;
                 t->mode = 1;
                 t->tick = 0;
                 ret = angle - 0x4000;
             } else {
-                t->limit = fn_801CD664(0x3d) + 0x3c;
+                t->limit = RandomInt(0x3d) + 0x3c;
                 t->mode = 2;
                 t->tick = 0;
                 ret = angle + 0x4000;
@@ -46,7 +46,7 @@ extern "C" s16 fn_80217374(TurnTimer* t, s16 angle) {
             break;
         case 1:
         case 2:
-            t->limit = fn_801CD664(1) + 0xb4;
+            t->limit = RandomInt(1) + 0xb4;
             if (t->mode == 1) {
                 ret = angle + 0x4000;
             } else {
@@ -64,7 +64,7 @@ extern "C" s16 fn_80217374(TurnTimer* t, s16 angle) {
 extern "C" void fn_80217484(TurnTimer* t) {
     t->mode = 0;
     t->tick = 0;
-    t->limit = fn_801CD664(1) + 0xb4;
+    t->limit = RandomInt(1) + 0xb4;
     t->limit = t->limit * lbl_8053AAF8->rnd.get_ufloat_1();
 }
 

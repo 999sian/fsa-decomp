@@ -26,7 +26,7 @@ extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
 extern "C" void fn_801D7874(void* slot);
 extern "C" void fn_8021BD18(void* subObj, s32 arg);
 extern "C" void fn_801D789C(void* child);
-extern "C" s32 fn_801CD664(s32 id);
+extern "C" s32 RandomInt(s32 id);
 extern "C" void fn_801E4D54(void* this_);
 extern "C" void fn_801E4618(void* this_, JGeometry::TVec2<f32>* out, bool id);
 extern "C" void fn_801D7638(void* p);
@@ -224,7 +224,7 @@ static inline s32 bogfPickPlayer(u8* this_) {
         }
     }
     if (count > 0) {
-        pick = out[fn_801CD664(count)];
+        pick = out[RandomInt(count)];
     }
     return pick;
 }
@@ -389,7 +389,7 @@ extern "C" void fn_801D5390(u8* this_) {
     case 23:
         if (*(s32*)(this_ + 0x24c) >= 0x32) {
             *(s32*)(this_ + 0x5b4) = 0;
-            *(s32*)(this_ + 0x5b8) = fn_801CD664(4);
+            *(s32*)(this_ + 0x5b8) = RandomInt(4);
             *(f32*)(this_ + 0x5bc) = *(f32*)(this_ + 0x600);
             *(f32*)(this_ + 0x5c0) = *(f32*)(this_ + 0x604);
             *(s32*)(this_ + 0x4) = *(s32*)(this_ + 0x5fc);
@@ -397,10 +397,10 @@ extern "C" void fn_801D5390(u8* this_) {
             *(JGeometry::TVec3<f32>*)(this_ + 0x18) = *(JGeometry::TVec3<f32>*)(this_ + 0x600);
             fn_801E4790(this_, fn_801CD2F8(*(s32*)(this_ + 0x4)));
             if (fn_801CD2F8(*(s32*)(this_ + 0x4))) {
-                this_[0x5d0] = fn_801CD664(4) + 3;
+                this_[0x5d0] = RandomInt(4) + 3;
                 fn_80217A30(this_ + 0x448);
             } else {
-                this_[0x5d0] = fn_801CD664(2) + 1;
+                this_[0x5d0] = RandomInt(2) + 1;
                 fn_802179EC(this_ + 0x448);
                 fn_80217DE8(this_ + 0x448);
                 fn_80217CD8(this_ + 0x448);
@@ -493,7 +493,7 @@ extern "C" void fn_801D6554(u8* p) {
     *(s16*)(p + 0x494) = *(s16*)(rec + 36);
     fn_801EB710(p + 0x464, *(s32*)(p + 4), p + 0xc);
     *(s32*)(p + 0x5d8) = *(s32*)(p + 4);
-    *(s32*)(p + 0x5b8) = fn_801CD664(4);
+    *(s32*)(p + 0x5b8) = RandomInt(4);
     *(f32*)(p + 0x5bc) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x5c0) = *(f32*)(p + 0x10);
     f32 top = *(f32*)(p + 0x5e4);
@@ -829,15 +829,15 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
         break;
     case 4:
         *(f32*)(p + 0x258) = lbl_8053F0C8;
-        *(s32*)(p + 0x250) = fn_801CD664(1) + 0x1e;
+        *(s32*)(p + 0x250) = RandomInt(1) + 0x1e;
         break;
     case 5:
         fn_801E4D74(p);
         *(f32*)(p + 0x258) = lbl_8053F12C;
         if (*(s32*)(p + 0x5b0) == -1) {
-            *(s32*)(p + 0x250) = fn_801CD664(0xb5) + 0x3c;
+            *(s32*)(p + 0x250) = RandomInt(0xb5) + 0x3c;
         } else {
-            *(s32*)(p + 0x250) = fn_801CD664(0xf1) + 0x78;
+            *(s32*)(p + 0x250) = RandomInt(0xf1) + 0x78;
         }
         break;
     case 6:
@@ -866,7 +866,7 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
         *(f32*)(p + 0x614) = lbl_8053F0C8;
         *(f32*)(p + 0x5bc) = box[0].x + (box[1].x - box[0].x) * bogfRandFrom(lbl_8053AAF8,0x19660d);
         *(f32*)(p + 0x5c0) = box[0].y + (box[1].y - box[0].y) * bogfRandFrom(lbl_8053AAF8,0x19660d);
-        *(u8*)(p + 0x5d0) = fn_801CD664(2) + 1;
+        *(u8*)(p + 0x5d0) = RandomInt(2) + 1;
         *(f32*)(p + 0x258) = lbl_8053F0C8;
         break;
     }
@@ -876,11 +876,11 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
     case 10:
         if (fn_801CD2F8(*(s32*)(p + 0x4))) {
             *(f32*)(p + 0x258) = lbl_8053F104;
-            *(s32*)(p + 0x250) = fn_801CD664(0xb5) + 0xb4;
+            *(s32*)(p + 0x250) = RandomInt(0xb5) + 0xb4;
             break;
         }
         *(f32*)(p + 0x258) = lbl_8053AAF8->pad[0x7e] ? lbl_8053F104 : lbl_8053F0D8;
-        *(s32*)(p + 0x250) = fn_801CD664(0x1e1) + 0xf0;
+        *(s32*)(p + 0x250) = RandomInt(0x1e1) + 0xf0;
         break;
     case 11:
         if (*(s32*)(p + 0x508) != 4) {
@@ -897,7 +897,7 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
             break;
     case 12:
         *(f32*)(p + 0x258) = lbl_8053AAF8->pad[0x7e] ? lbl_8053F104 : lbl_8053F0D8;
-        *(s32*)(p + 0x250) = fn_801CD664(0x79) + 0x78;
+        *(s32*)(p + 0x250) = RandomInt(0x79) + 0x78;
         fn_801D74E0(p + 0x4c4, p + 0xc, *(s32*)(p + 0x4));
         break;
     case 13:

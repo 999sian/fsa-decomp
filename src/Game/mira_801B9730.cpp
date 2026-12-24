@@ -92,7 +92,7 @@ extern "C" void fn_801B99C0(void* this_) {
 }
 
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
 extern "C" void fn_801D22DC(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
@@ -121,7 +121,7 @@ extern "C" void fn_801BA320(void* this_) {
     *(u32*)(p + 0x230) |= 0x80;
     *(u32*)(p + 0x248) = 0;
     *(u32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = fn_801CD664(0x3d) + 0x3c;
+    *(s32*)(p + 0x250) = RandomInt(0x3d) + 0x3c;
     *(f32*)(p + 0x254) = lbl_8053EB7C;
     *(f32*)(p + 0x258) = lbl_8053EB7C;
     fn_801D2608(p + 0x270, lbl_804A3BB8, 0x10);
@@ -190,7 +190,7 @@ extern "C" void fn_801B9DD4(char* mira, s32 nextState) {
             *(u32*)(mira + 0x230) |= 0x8000;
             *(f32*)(mira + 0x258) = lbl_8053EB7C;
         }
-        *(s32*)(mira + 0x250) = fn_801CD664(0x3d) + 0x3c;
+        *(s32*)(mira + 0x250) = RandomInt(0x3d) + 0x3c;
         fn_801D22A0(mira + 0x270, *(u32*)(mira + 0x98), 2);
         break;
     case 1:

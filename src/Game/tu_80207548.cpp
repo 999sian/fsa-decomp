@@ -177,7 +177,7 @@ extern "C" void* fn_80207AC0(char* p) {
 }
 
 extern "C" s32 fn_80138A30(void* mgr);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern char* lbl_8053AAF8;
 extern const u8 lbl_8053F8C8[4];
 
@@ -199,23 +199,24 @@ extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
     lo->entries[0].m1C = c;
     Layout_80207548* o = (Layout_80207548*)p;
     bool noneSet;
-    bool allSet;
-    s32 i, j, remaining, n;
+    s32 i, j, remaining, n, v;
+    u8 flag;
+    s32* q;
     s32 pool[4];
-    allSet = true;
+    flag = true;
     noneSet = true;
     for (i = 0; i < 4; i++) {
         if (i != idx) {
             if (o->entries[i].m04 != 0) {
                 noneSet = false;
             } else {
-                allSet = false;
+                flag = false;
             }
         }
     }
     if (noneSet) {
         *(u8*)(p + 0x2aa) = lbl_8053F8C8[fn_80138A30(lbl_8053AAF8) - 1];
-    } else if (allSet && *(u8*)(p + 0x2aa) != 0) {
+    } else if (flag && *(u8*)(p + 0x2aa) != 0) {
         *(u8*)(p + 0x2a8) = n = 1;
         switch (fn_80138A30(lbl_8053AAF8)) {
         case 3:
@@ -231,21 +232,21 @@ extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
         pool[3] = 3;
         remaining = 4;
         for (i = 0; i < n; i++) {
-            s32 v = pool[fn_801CD664(remaining)];
+            v = pool[RandomInt(remaining)];
             *(u8*)(p + 0x2a9) |= 1 << v;
-            bool found = false;
-            s32* q = pool;
+            flag = false;
+            q = pool;
             if (remaining > 0) {
                 for (j = 0; j < remaining; j++, q++) {
-                    if (!found) {
+                    if (!flag) {
                         if (v == *q) {
-                            found = true;
+                            flag = true;
                         }
                     } else {
                         q[-1] = *q;
                     }
                 }
-                if (found) {
+                if (flag) {
                     remaining--;
                 }
             }

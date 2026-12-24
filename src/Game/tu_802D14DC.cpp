@@ -98,7 +98,7 @@ extern "C" void fn_802D1508(char* this_, int a, int b) {
     fn_801F132C(this_, a, b, this_ + 0x248);
 }
 
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern "C" unsigned int getMapCellType(void*,unsigned int);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
@@ -133,7 +133,7 @@ extern "C" void fn_802D152C(char* p) {
         room=S32(p,4);
         if(room>=8) Actor_CreateByID(GetActorPool(),0x4b4d5249,room,&pos,0,-1,-1);
         if(S32(p,0x240)<=1) {
-            s32 random=fn_801CD664(100);
+            s32 random=RandomInt(100);
             if((S32(fn_802D6A9C(),4)==5 && S32(fn_802D6A9C(),8)==3) ||
                (S32(fn_802D6A9C(),4)==3 && S32(fn_802D6A9C(),8)==3)) {
                 if(random<25) color=0;
@@ -156,17 +156,17 @@ extern "C" void fn_802D152C(char* p) {
             Actor_CreateByID(GetActorPool(),0x4d54424f,S32(p,4),&pos,0,-1,-1);
         } else if(S32(p,0x240)==4) {
             f32 y1=pos.y;
-            s32 r1=fn_801CD664(13)-6;
+            s32 r1=RandomInt(13)-6;
             f32 dx1=(f32)r1;
             JGeometry::TVec3<f32> v1(pos.x+dx1,y1,0.0f);
             Actor_CreateByID(GetActorPool(),0x48415254,S32(p,4),&v1,0,-1,-1);
             f32 y2=pos.y;
-            s32 r2=fn_801CD664(13)-6;
+            s32 r2=RandomInt(13)-6;
             f32 dx2=(f32)r2;
             JGeometry::TVec3<f32> v2(pos.x+dx2,y2,0.0f);
             Actor_CreateByID(GetActorPool(),0x48415254,S32(p,4),&v2,0,-1,-1);
         } else if(S32(p,0x240)==5) {
-            if(fn_801CD664(100)<60)
+            if(RandomInt(100)<60)
                 Actor_CreateByID(GetActorPool(),0x48415254,S32(p,4),&pos,0,-1,-1);
         }
         if((u16)getMapCellType(p+0xc,S32(p,4))==13 || (u16)getMapCellType(p+0xc,S32(p,4))==57) {

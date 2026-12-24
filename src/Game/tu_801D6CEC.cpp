@@ -376,7 +376,7 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
 }
 #pragma opt_lifetimes reset
 extern "C" f32* GetPlayerPosition(s32 idx);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern const f32 lbl_8053F174;
 extern const f32 lbl_8053F188;
 
@@ -420,13 +420,13 @@ extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
                         dy *= inv;
                     }
                 }
-                s16 ang = -(s16)(fn_801CD664(0xe39) - 0x71c);
+                s16 ang = -(s16)(RandomInt(0xe39) - 0x71c);
                 f32 cs = JMASCos(ang);
                 f32 sn = JMASSin(ang);
                 vx = dx * cs - dy * sn;
                 vy = dx * sn + dy * cs;
             } else {
-                s16 ang = fn_801CD664(0x10000);
+                s16 ang = RandomInt(0x10000);
                 vy = JMASCos(ang);
                 vx = JMASSin(ang);
             }
@@ -461,12 +461,12 @@ extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
                 d.z = g->pos[2];
                 f32 radius = g->m5c;
                 f32 center = 0.0f;
-                f32 py = g->pos[1];
                 f32 px = g->pos[0];
+                f32 py = g->pos[1];
                 f32 cs = JMASSin(ang);
                 f32 sn = JMASCos(ang);
-                f32 x = px + (center * sn - radius * cs);
                 f32 y = py + (center * cs + radius * sn);
+                f32 x = px + (center * sn - radius * cs);
                 d.x = x;
                 d.y = y;
                 d.sub(*(JGeometry::TVec3<f32>*)g->pos);

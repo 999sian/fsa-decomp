@@ -343,7 +343,7 @@ extern "C" void fn_801BCD70(FallRoute* route, u32 spawnParam) {
 }
 
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 range);
+extern "C" s32 RandomInt(s32 range);
 extern "C" void fn_801D2608(void* p, void* tbl, s32 n);
 extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
 extern u8 lbl_804A3E30[];
@@ -421,11 +421,11 @@ extern "C" void fn_801BC9DC(char* this_) {
     *(u8*)(this_ + 0x194) = 1;
     if (*(s32*)(this_ + 0x2a8) == 0) {
         *(s32*)(this_ + 0x248) = 0;
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x79) + 0x3c;
+        *(s32*)(this_ + 0x250) = RandomInt(0x79) + 0x3c;
         *(f32*)(this_ + 0x14) = lbl_8053EC00;
     } else {
         *(s32*)(this_ + 0x248) = 9;
-        *(s32*)(this_ + 0x250) = fn_801CD664(0xb5) + 0xb4;
+        *(s32*)(this_ + 0x250) = RandomInt(0xb5) + 0xb4;
     }
     *(s32*)(this_ + 0x24c) = 0;
     *(f32*)(this_ + 0x254) = lbl_8053EC0C;
@@ -582,7 +582,7 @@ extern "C" void fn_801BC554(char* this_, s32 state) {
         fall->mTargetFrames = 0;
         fallSetBoxIdle(this_);
         fall->mFacing = 2;
-        fall->mStateDuration = fn_801CD664(121) + 60;
+        fall->mStateDuration = RandomInt(121) + 60;
         fallSetPos(this_, fall->mHomeX, fall->mHomeY, lbl_8053EC00);
         fall->mRoom = fall->mHomeRoom;
         break;
@@ -626,7 +626,7 @@ extern "C" void fn_801BC554(char* this_, s32 state) {
         fall->mTargetFrames = 0;
         fallSetBoxIdle(this_);
         fall->mFacing = 2;
-        fall->mStateDuration = fn_801CD664(181) + 180;
+        fall->mStateDuration = RandomInt(181) + 180;
         fall->mSpeed = lbl_8053EC0C;
         fall->mTargetSpeed = lbl_8053EC0C;
         fall->mPosX = fall->mHomeX;

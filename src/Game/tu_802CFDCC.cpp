@@ -123,7 +123,7 @@ extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801F7A08(void* a, u32 b);
 extern "C" void fn_801F35AC(Actor* a);
 extern "C" void fn_801F71A4(void* a, f32 b, f32 c, f32 d);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, u32 f, u32 a, u32 b, u32 c, u32 d, u32 e, f32 g);
@@ -260,7 +260,7 @@ extern "C" void fn_802D010C(Actor* actor) {
                 }
             } else if (spawner->field_248 == 29) {
                 uniqueBombAllowed = -1;
-                s32 roll = fn_801CD664(100);
+                s32 roll = RandomInt(100);
                 if (roll < 10) {
                     spawner->field_254 = 2;
                 } else if (roll < 40) {

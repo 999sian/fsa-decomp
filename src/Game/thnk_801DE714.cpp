@@ -44,7 +44,7 @@ extern "C" const f32 lbl_8053F4AC;
 extern "C" s32 fn_801F750C(void* mgr, void* a, s32 b);
 extern "C" s32 fn_801F7464(void* mgr, void* a, s32 b);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_801CD2F8(s32 owner);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
@@ -112,7 +112,7 @@ extern "C" u8 fn_80218538(void* this_);
 extern "C" void Actor_PlaySound(void* this_, u32 a, s32 b);
 extern "C" void fn_8020D16C(void* this_);
 extern "C" void fn_8020CFC4(void* this_);
-extern "C" s32 fn_801CD664(s32 kind);
+extern "C" s32 RandomInt(s32 kind);
 extern f32 lbl_8053F4A8;
 static inline u8 thnkIsLeft(f32 x, s32 room) {
     u8 result = 0;
@@ -1442,7 +1442,7 @@ extern "C" void fn_801E0CF4(char* actor) {
             if (roomCount == 0) {
                 work->mRoom = 0;
             } else {
-                work->mRoom = rooms[fn_801CD664(roomCount)];
+                work->mRoom = rooms[RandomInt(roomCount)];
             }
         }
     } else {
@@ -1704,7 +1704,7 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
         fn_801D22DC(thnk->mAnimation, 2, 0, 0);
         break;
     case 7:
-        thnk->mStateDuration = fn_801CD664(1) + 0x5a;
+        thnk->mStateDuration = RandomInt(1) + 0x5a;
         thnk->mSpeed = 0.0f;
         thnk->mTargetSpeed = 0.0f;
         thnk->field_2CE = 0x2d;
@@ -1736,7 +1736,7 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
         break;
     case 12:
         thnk->mFacing = 2;
-        thnk->mStateDuration = fn_801CD664(0x259) + 0x12c;
+        thnk->mStateDuration = RandomInt(0x259) + 0x12c;
         thnk->mTargetSpeed = 0.0f;
         fn_801D22DC(thnk->mAnimation, thnk->mFacing + 8, 0, 0);
         break;
@@ -1863,7 +1863,7 @@ extern "C" u8 fn_801E1DB4(void* this_) {
     return thnk_isIdleSub(this_);
 }
 
-extern "C" s32 fn_801CD664(s32 kind);
+extern "C" s32 RandomInt(s32 kind);
 
 extern "C" u8 fn_801E1DE8(void* this_) {
     return ((u8 (*)(void))fn_801CCF7C)();
@@ -1932,7 +1932,7 @@ extern "C" void fn_801E1E08(void* this_) {
     *(s32*)(p + 0x2b4) = -1;
     *(s32*)(p + 0x2bc) = -1;
     *(s32*)(p + 0x2c0) = 0;
-    *(s16*)(p + 0x2cc) = fn_801CD664(0x79) + 0xb4;
+    *(s16*)(p + 0x2cc) = RandomInt(0x79) + 0xb4;
     f32 zero2 = lbl_8053F480;
     *(s16*)(p + 0x2ce) = 0;
     *(s32*)(p + 0x2d0) = -1;
@@ -1956,7 +1956,7 @@ extern "C" void fn_801E2004(void* this_) {
 }
 
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 kind);
+extern "C" s32 RandomInt(s32 kind);
 extern "C" void fn_801D2608(void* p, void* data, s32 n);
 extern f32 lbl_8053F4C0;
 extern f32 lbl_8053F4C4;
@@ -1977,7 +1977,7 @@ extern "C" void fn_801E2080(void* this_) {
     *(s32*)(p + 0x244) = *(s32*)(p + 0x108);
     *(u8*)(p + 0x194) = 1;
     *(s32*)(p + 0x4) = 0;
-    *(s16*)(p + 0x2cc) = fn_801CD664(0x3d) + 0x3c;
+    *(s16*)(p + 0x2cc) = RandomInt(0x3d) + 0x3c;
     *(s32*)(p + 0x248) = 0;
     f32 zero = 0.0f;
     *(s32*)(p + 0x24c) = 0;

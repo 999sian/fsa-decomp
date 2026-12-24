@@ -341,7 +341,7 @@ extern "C" void state1__4EOWLFv(u8* param_1) {
     }
 }
 
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" f32 lbl_80542A20;
 extern "C" f32 lbl_80542A24;
 extern "C" f32 lbl_80542A38;
@@ -374,7 +374,7 @@ extern "C" void state0__4EOWLFv(u8* p) {
         u8 done = advanceMovingAnim(p, tbl);
         if (done == 1 && *(u8*)(p + 0x2b0) == 1) {
             *(s32*)(p + 0x244) = lbl_80474020[*(s32*)(p + 0x274)];
-            if (fn_801CD664(100) < 5 || (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x27c) != 0 && *(s32*)(p + 0x27c) != 1 && *(f32*)(p + 0x26c) < lbl_80542A38)) {
+            if (RandomInt(100) < 5 || (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x27c) != 0 && *(s32*)(p + 0x27c) != 1 && *(f32*)(p + 0x26c) < lbl_80542A38)) {
                 *(s32*)(p + 0x244) = *(s32*)(p + 0x244) + 1;
             }
             tbl = *(s32*)(p + 0x244);
@@ -487,7 +487,7 @@ extern "C" void state0__4EOWLFv(u8* p) {
         }
         if (*(s32*)(p + 0x270) == 0 && *(u8*)(p + 0x2b0) == 1 && *(s32*)(p + 0x274) != oldState) {
             *(s32*)(p + 0x244) = lbl_80474020[*(s32*)(p + 0x274)];
-            if ((*(s32*)(p + 0x248) & 1) == 1 || fn_801CD664(100) < 5 ||
+            if ((*(s32*)(p + 0x248) & 1) == 1 || RandomInt(100) < 5 ||
                 (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x27c) != 0 &&
                  *(s32*)(p + 0x27c) != 1 && *(f32*)(p + 0x26c) < lbl_80542A38)) {
                 *(s32*)(p + 0x244) += 1;
@@ -566,7 +566,7 @@ extern "C" void fn_80360914(u8* p) {
             }
             *(s32*)(p + 0x244) = lbl_80474020[*(s32*)(p + 0x274)];
             if (*(u8*)(p + 0x2b0) == 1) {
-                if ((*(s32*)(p + 0x248) & 1) == 1 || fn_801CD664(100) < 5 ||
+                if ((*(s32*)(p + 0x248) & 1) == 1 || RandomInt(100) < 5 ||
                     (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x27c) != 0 &&
                      *(s32*)(p + 0x27c) != 1 && *(f32*)(p + 0x26c) < lbl_80542A38)) {
                     *(s32*)(p + 0x244) += 1;
@@ -648,7 +648,7 @@ extern "C" void fn_80360914(u8* p) {
             releaseEffects(p);
         } else {
             *(s32*)(p + 0x278) = 3;
-            *(s32*)(p + 0x244) = fn_801CD664(2) + 8;
+            *(s32*)(p + 0x244) = RandomInt(2) + 8;
             restartMovingAnim(p, *(s32*)(p + 0x244));
         }
         break;
@@ -661,7 +661,7 @@ extern "C" void fn_80360914(u8* p) {
             *(f32*)(p + 0x288) = *(*(f32**)(p + 0x284))++;
             *(f32*)(p + 0x28c) = *(*(f32**)(p + 0x284))++;
             *(f32*)(p + 0x290) = *(*(f32**)(p + 0x284))++;
-            *(s32*)(p + 0x244) = fn_801CD664(2) + 10;
+            *(s32*)(p + 0x244) = RandomInt(2) + 10;
             restartMovingAnim(p, *(s32*)(p + 0x244));
         }
         break;

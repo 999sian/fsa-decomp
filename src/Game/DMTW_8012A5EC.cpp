@@ -226,7 +226,7 @@ extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
     }
 }
 
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern "C" void fn_80134DE4(s32, s32, s32);
 extern "C" void fn_802D8050(s32, s32, s32, s32);
 extern "C" u8* sManager__8JUTVideo;
@@ -300,8 +300,8 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
                 *(s32*)(actor + 0x2bc) = 9;
             }
             f64 shakeAmplitude = 1.0 - (f64)(*(s32*)(actor + 0x250) - 0x190) / 330.0;
-            *(f32*)(actor + 0x3fc) = (f32)fn_801CD664((s32)shakeAmplitude);
-            *(f32*)(actor + 0x400) = (f32)fn_801CD664((s32)shakeAmplitude);
+            *(f32*)(actor + 0x3fc) = (f32)RandomInt((s32)shakeAmplitude);
+            *(f32*)(actor + 0x400) = (f32)RandomInt((s32)shakeAmplitude);
             fn_80134DE4(lbl_8053AAF8, 3, 0);
         }
         fn_8012A5EC(actor);
@@ -907,7 +907,7 @@ extern "C" void fn_8012C914(char* this_) {
     if (bgm != 0x100001c) {
         fn_80458F9C(gSoundMgr, 0x3c);
     }
-    *(s32*)(this_ + 0x258) = 0x3c;
+    *(s32*)(this_ + 0x258) = this_ ? 0x3c : 0x3c;
     clearDmtwEffects(this_);
     fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x6e, 0);
     *(s32*)(this_ + 0x250) = 0x3c;

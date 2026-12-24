@@ -5,7 +5,7 @@ extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 extern "C" void detach__5ActorFv(void* actor);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void* mgr, s32 flag, s32 on, s32 c);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" s32 fn_8023DE58(s32 playerIdx);
 void operator delete(void* p);
 extern void* lbl_8049DE90[];
@@ -161,7 +161,6 @@ static inline BOOL roomHasPlayer(u8* this_) {
 }
 
 extern "C" void fn_8011E9CC(u8* this_) {
-    s32 sel;
     switch (S32(0x230)) {
     case 0:
         if (((RNSW_Actor*)this_)->vf3C() != 0 && !((RNSW_Actor*)this_)->vf34()) {
@@ -170,7 +169,7 @@ extern "C" void fn_8011E9CC(u8* this_) {
         }
         S32(0x238)++;
         if (S32(0x238) >= S32(0x23C)) {
-            sel = fn_801CD664(4);
+            s32 sel = RandomInt(4);
             if (S32(0x234) == 1) {
                 sel = S32(0x240);
                 S32(0x240) = sel + 1;

@@ -7,7 +7,7 @@ extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5
 extern "C" void fn_801D2264(void* obj, s32 a, u32 b);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
@@ -87,7 +87,7 @@ extern "C" s32 fn_801CF6B8(void* actor);
 
 // Moves off for 60 to 100 frames, in a new direction unless it was charging.
 static inline void rope_startMove(Rope* rope) {
-    rope->mStateDuration = fn_801CD664(41) + 60;
+    rope->mStateDuration = RandomInt(41) + 60;
     rope->mTargetSpeed = 0.4f;
     if (rope->mState != ROPE_CHARGE) {
         rope->mDirection = fn_801CF6B8(rope);
@@ -98,7 +98,7 @@ static inline void rope_startMove(Rope* rope) {
 
 // Stands still for 40 to 100 frames.
 static inline void rope_startWait(Rope* rope) {
-    rope->mStateDuration = fn_801CD664(61) + 40;
+    rope->mStateDuration = RandomInt(61) + 40;
     rope->mTargetSpeed = 0.0f;
     rope->mStateTimer = 0;
     rope->mState = ROPE_WAIT;
@@ -157,7 +157,7 @@ static inline void rope_searchTarget(Rope* rope) {
             }
         }
         if (found) {
-            rope->mStateDuration = fn_801CD664(41) + 60;
+            rope->mStateDuration = RandomInt(41) + 60;
             rope->mTargetSpeed = 1.5f;
             rope->mStateTimer = 0;
             rope->mState = ROPE_CHARGE;
@@ -214,7 +214,7 @@ extern "C" void fn_801B7D34(u8* this_) {
         *(s32*)(this_ + 0x250) = -1;
     } else {
         *(s32*)(this_ + 0x248) = 0;
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x3d) + 0x28;
+        *(s32*)(this_ + 0x250) = RandomInt(0x3d) + 0x28;
     }
     *(s32*)(this_ + 0x24c) = 0;
     *(f32*)(this_ + 0x254) = 0.0f;

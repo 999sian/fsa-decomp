@@ -241,7 +241,7 @@ extern "C" void fn_801B8150(u8* this_) {
 }
 
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(void* obj);
@@ -277,7 +277,7 @@ extern "C" void fn_801B9378(u8* this_) {
     *(u32*)(this_ + 0xb0) = 0x4130b;
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = fn_801CD664(0x10) + 0x1e;
+    *(s32*)(this_ + 0x250) = RandomInt(0x10) + 0x1e;
     *(f32*)(this_ + 0x254) = 0.35f;
     *(f32*)(this_ + 0x258) = 0.35f;
     fn_801D2608(this_ + 0x270, lbl_8053A120, 2);
@@ -296,7 +296,7 @@ extern int __float_epsilon[];
 extern "C" void fn_801B91A8(u8* this_, s32 mode) {
     switch (mode) {
     case 0:
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x10) + 0x1e;
+        *(s32*)(this_ + 0x250) = RandomInt(0x10) + 0x1e;
         *(f32*)(this_ + 0x258) = 0.35f;
         if (*(s32*)(this_ + 0x248) != 4) {
             *(s32*)(this_ + 0x98) = fn_801CF6B8(this_);
@@ -328,15 +328,15 @@ extern "C" void fn_801B91A8(u8* this_, s32 mode) {
         }
         break;
     case 2:
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x65) + 0x190;
+        *(s32*)(this_ + 0x250) = RandomInt(0x65) + 0x190;
         *(f32*)(this_ + 0x258) = 0.0f;
         break;
     case 3:
-        *(s32*)(this_ + 0x250) = fn_801CD664(0xb) + 0x1e;
+        *(s32*)(this_ + 0x250) = RandomInt(0xb) + 0x1e;
         *(f32*)(this_ + 0x258) = 0.0f;
         break;
     case 5:
-        *(s32*)(this_ + 0x250) = fn_801CD664(1) + 0x21c;
+        *(s32*)(this_ + 0x250) = RandomInt(1) + 0x21c;
         *(s32*)(this_ + 0x98) = fn_801CD354(*(s32*)(this_ + 0x98));
         *(f32*)(this_ + 0x258) = 2.5f;
         *(f32*)(this_ + 0x254) = 2.5f;

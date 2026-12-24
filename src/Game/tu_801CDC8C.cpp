@@ -39,7 +39,7 @@ extern "C" void fn_801CCD34(f32* in, f32* out);
 extern const f32 lbl_8053EFC8;
 extern "C" void __ct__5ActorFv(void* this_);
 extern "C" void* fn_801D267C(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern void* lbl_804A4808[];
 extern const f32 lbl_8053EFC4;
 extern const f32 lbl_8053EFD0;
@@ -780,7 +780,7 @@ extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance,
 }
 
 extern "C" s32 fn_801CF6B8(u8* this_) {
-    s32 idx = fn_801CD664(4);
+    s32 idx = RandomInt(4);
     if (fn_801CFCF0(this_, idx)) {
         idx = fn_801CF720(this_, idx);
     }
@@ -807,7 +807,7 @@ extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir) {
             *p++ = v;
         }
     }
-    s32 i = fn_801CD664(2);
+    s32 i = RandomInt(2);
     if (fn_801CFCF0(this_, arr[i]) == 0) {
         return arr[i];
     }
@@ -1432,7 +1432,7 @@ extern "C" void fn_801D0ED0(u8* this_) {
     *(f32*)(this_ + 0x88) = lbl_8053EFDC;
     *(f32*)(this_ + 0x8c) = lbl_8053EFDC;
     *(u32*)(this_ + 0xb0) = 0x11101;
-    *(s32*)(this_ + 0x98) = fn_801CD664(4);
+    *(s32*)(this_ + 0x98) = RandomInt(4);
     *(u32*)(this_ + 0x244) = *(u32*)(this_ + 0x108);
 }
 

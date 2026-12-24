@@ -171,7 +171,7 @@ extern "C" void fn_802B3AB4(void) {
 extern "C" u8 fn_80236B50(s32);
 extern "C" char* GetActorPool(void);
 extern "C" void fn_80138B7C(void*);
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u32, u32, u32, u32, u32, u32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D6BE0(void*, s32);
@@ -638,9 +638,9 @@ extern "C" void fn_802B3AB8(char* this_) {
                         TU2B3_startSound(this_, 0x30031);
                     }
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x254, 0x488, 1, 0, 0, 0, 1, 1.0f);
-                    *(s32*)(this_ + 0x24c) = fn_801CD664(0x97) + 50;
+                    *(s32*)(this_ + 0x24c) = RandomInt(0x97) + 50;
                     if (fn_802DEBF8()) {
-                        s32 extra = fn_801CD664(0xdd) + 80;
+                        s32 extra = RandomInt(0xdd) + 80;
                         *(s32*)(this_ + 0x24c) += extra;
                     }
                 }
@@ -882,7 +882,7 @@ extern "C" u8 fn_802DEBA0(void);
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" u8 fn_801B7550(void);
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u32, u32, u32, u32, u32, u32, f32);
 extern "C" void fn_8018330C(void*);
 extern "C" void fn_802D7440(void*, s32);
@@ -1083,7 +1083,7 @@ extern "C" void fn_802B5360(char* p) {
             *(f32*)(p + 0x2c4) = lbl_80540A28;
             *(f32*)(p + 0x2c8) = lbl_80540A2C;
             *(f32*)(p + 0x2cc) = lbl_80540A30;
-            *(s32*)(p + 0x24c) = fn_801CD664(100);
+            *(s32*)(p + 0x24c) = RandomInt(100);
             *(s32*)(p + 0x250) = 0;
             *(void**)(p + 0x234) = SpawnParticleEffect(*(u32*)(p + 4), p + 0x254, 0x3a1, 1, 0, 0, 0, 1, lbl_80540A20);
             if (*(void**)(p + 0x234) != 0) {
@@ -1106,7 +1106,7 @@ extern "C" void fn_802B5360(char* p) {
             *(f32*)(p + 0x2c4) = lbl_80540A28;
             *(f32*)(p + 0x2c8) = lbl_80540A2C;
             *(f32*)(p + 0x2cc) = lbl_80540A30;
-            *(s32*)(p + 0x24c) = fn_801CD664(100);
+            *(s32*)(p + 0x24c) = RandomInt(100);
             *(s32*)(p + 0x250) = 0;
             *(void**)(p + 0x234) = SpawnParticleEffect(*(u32*)(p + 4), p + 0x254, 0x3a1, 1, 0, 0, 0, 1, lbl_80540A20);
             if (*(void**)(p + 0x234) != 0) {

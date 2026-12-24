@@ -87,7 +87,7 @@ static inline void gateEffect(const JGeometry::TVec3f& pos, s32 idx, u32 room) {
     fn_802A3948(lbl_8053AC98, (f32*)&pos, idx, room, 0xc);
 }
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_801CD664(s32 arg);
+extern "C" s32 RandomInt(s32 arg);
 extern "C" void fn_802F6CF4(void* obj, void* pos, void* res, void* rec);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* GetActorPool(void);
@@ -338,7 +338,7 @@ extern "C" void fn_80227CE8(void* this_) {
             *(f32*)(actor + 0xc) += lbl_8046AC58[*(s32*)(actor + 0x278)];
             *(s32*)(actor + 0x278) += 1;
             if (*(s32*)(actor + 0x278) >= 0x18) {
-                *(s32*)(actor + 0x278) = fn_801CD664(10) - 0x69;
+                *(s32*)(actor + 0x278) = RandomInt(10) - 0x69;
             }
         }
         rec.b24 = 1;

@@ -14,7 +14,7 @@ extern "C" bool fn_801CD2F8(s32 id);
 extern "C" u8 fn_802046FC(void* base, void* a, void* b);
 extern "C" u8 fn_801F2618(u8* p, u8* q, u8 c);
 extern "C" u8 lbl_8053EFC0;
-extern "C" u32 fn_801CD664(s32 id);
+extern "C" u32 RandomInt(s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 fn_801F8544(void* reg, u32 id, s32 room, void* pos, s32 kind);
@@ -922,7 +922,7 @@ extern "C" void fn_80206168(char* p) {
     if (*(u32*)(p + 0x344) != 0) {
         b = fn_801CD2F8(*(s32*)(p + 4));
         {
-            u32 lim = fn_801CD664(0x1f) + 0x14;
+            u32 lim = RandomInt(0x1f) + 0x14;
             x = *(u32*)(p + 0x344);
             if (x >= lim) {
                 x = lim;

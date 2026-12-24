@@ -74,7 +74,7 @@ extern "C" void fn_801D22A0(u8* p, s32 a, s32 b);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
 extern "C" s32 fn_801D05F8(u8* p, u8* pos, f32 f);
 extern "C" s32 fn_801D0280(u8* p);
-extern "C" s32 fn_801CD664(s32 a);
+extern "C" s32 RandomInt(s32 a);
 extern "C" void* fn_80209C14(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
@@ -637,7 +637,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         if (player >= 0) {
             angle = ((s16 (*)(u8*, s32))fn_801D0280)(this_, player) - 0x8000;
         } else {
-            angle = fn_801CD664(0x10000);
+            angle = RandomInt(0x10000);
         }
         f32 velY = JMath::sincosTable_.cosShort(angle);
         f32 velX = JMath::sincosTable_.sinShort(angle);
@@ -732,7 +732,7 @@ extern "C" void fn_801D22DC(u8* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
 extern "C" s32 fn_801D05F8(u8* p, u8* pos, f32 f);
 extern "C" s32 fn_801D0280(u8* p);
-extern "C" s32 fn_801CD664(s32 a);
+extern "C" s32 RandomInt(s32 a);
 extern "C" u8 lbl_804A5D38[];
 extern "C" u8 sincosTable___5JMath[];
 extern "C" void fn_8020AE50(u8* this_) {
@@ -779,7 +779,7 @@ extern "C" void fn_8020AE50(u8* this_) {
         if (target >= 0) {
             ang = ((s16 (*)(u8*, s32))fn_801D0280)(this_, target) - 0x8000;
         } else {
-            ang = fn_801CD664(0x10000);
+            ang = RandomInt(0x10000);
         }
         f32 y = JMath::sincosTable_.cosShort(ang);
         f32 x = JMath::sincosTable_.sinShort(ang);

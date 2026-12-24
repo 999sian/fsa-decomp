@@ -36,7 +36,7 @@ extern "C" void fn_8036E5E4(void) {
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JUtility/JUTVideo.h"
 extern "C" void* SpawnParticleEffect(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8* sManager__8JUTVideo;
@@ -261,7 +261,7 @@ extern "C" void fn_8036E5E8(void* this_) {
         if (*(s32*)(p + 0x2b0) == 0) {
             s32 r;
             do {
-                r = fn_801CD664(4);
+                r = RandomInt(4);
             } while (r == *(s32*)(p + 0x2ac));
             static s8 sAreasInit;
             if (!sAreasInit) {
@@ -275,11 +275,11 @@ extern "C" void fn_8036E5E8(void* this_) {
             JGeometry::TVec3f pt;
             BubbleArea area = ((BubbleArea*)lbl_8050C700)[r];
             do {
-                f32 y = (f32)fn_801CD664(0x1a2);
-                f32 x = (f32)fn_801CD664(0x242);
+                f32 y = (f32)RandomInt(0x1a2);
+                f32 x = (f32)RandomInt(0x242);
                 pt.set(x, y, lbl_80542D60);
             } while (!inArea(area, pt));
-            s32 kind = fn_801CD664(8);
+            s32 kind = RandomInt(8);
             bool ok;
             if (kind >= 5) {
                 ok = spawnTriple(p, pt);
@@ -287,7 +287,7 @@ extern "C" void fn_8036E5E8(void* this_) {
                 ok = spawnPair(p, pt, kind);
             }
             if (ok == true) {
-                *(s32*)(p + 0x2b0) = fn_801CD664(6) + 30;
+                *(s32*)(p + 0x2b0) = RandomInt(6) + 30;
                 *(s32*)(p + 0x2ac) = r;
             } else {
                 *(s32*)(p + 0x2b0) = 0;

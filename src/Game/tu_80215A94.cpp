@@ -41,7 +41,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7844(void*, s32, s32);
 extern "C" void fn_802162B8(void*, s32, s32);
 extern "C" void fn_801ED3DC(void*, s32, s32);
-extern "C" u8 fn_801CD664(s32);
+extern "C" u8 RandomInt(s32);
 extern "C" void fn_801ED458(void*, u8);
 extern "C" void fn_801ED5C8(void*);
 extern "C" void fn_801ED798(void*);
@@ -290,7 +290,7 @@ extern "C" void fn_80215ECC(const HrmnTable* t) {
 extern "C" void fn_80215F30(HrmnTable* t) {
     s32 mode = *(s32*)(lbl_8053AAF8 + 0x4c);
     if (mode != 9 && mode != 0xb) {
-        t->mA0 = fn_801CD664(10);
+        t->mA0 = RandomInt(10);
     }
     for (int i = 0; i < t->mCount; i++) {
         fn_801ED458(t->mEntry[i].mSub2, t->mA0);

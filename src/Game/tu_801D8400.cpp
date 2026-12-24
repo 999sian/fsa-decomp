@@ -300,7 +300,7 @@ extern "C" u8 fn_801CD228(void* p);
 #define H(p,o) (*(u16*)((char*)(p)+(o)))
 #define B(p,o) (*(u8*)((char*)(p)+(o)))
 #define F(p,o) (*(f32*)((char*)(p)+(o)))
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F68E0(void*);
@@ -339,14 +339,14 @@ static inline void t84PickTarget(char* p) {
             }
         }
         if (n > 0) {
-            *(u8*)(p + 0x334) = l[fn_801CD664(n)];
+            *(u8*)(p + 0x334) = l[RandomInt(n)];
         } else {
               *(u8*)(p + 0x334) = 0;
           }
     } else {
-        *(u8*)(p + 0x334) = fn_801CD664(0xc);
+        *(u8*)(p + 0x334) = RandomInt(0xc);
     }
-    *(u16*)(p + 0x338) = fn_801CD664(0x3d) + 0x3c;
+    *(u16*)(p + 0x338) = RandomInt(0x3d) + 0x3c;
 }
 static inline bool t84TargetLeft(char* p) {
     bool left = false;
@@ -460,7 +460,7 @@ extern "C" void fn_801D8B28(char* p) {
         if(U(p,0x2bc)&1) {
             fn_801F6884(GetActorPool());
             Sound_StartBgm(gSoundMgr,0x1000004,1,0);
-            H(p,0x33a)=fn_801CD664(481)+600;
+            H(p,0x33a)=RandomInt(481)+600;
             fn_801D9C58(p,4);
         } else if(I(p,0x24c)==6) {
             U(p,0x230)&=~0x4000;
@@ -470,7 +470,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 4:
         H(p,0x33a)--;
         if(H(p,0x33a)==0) {
-            H(p,0x33a)=fn_801CD664(481)+600;
+            H(p,0x33a)=RandomInt(481)+600;
             if(t84CanSpawn(p)) fn_801D9C58(p,6);
         }
         break;
@@ -557,7 +557,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 20:break;
     }
 }
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 
 extern "C" void fn_801D85B0(char* p) {
     switch (*(s32*)(p + 0x248)) {
@@ -790,7 +790,7 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
         t84ResetTarget(boss, lbl_8053F224);
         fn_801DA994(boss + 0x2a8, 8, 2);
         if (*(s32*)(boss + 0x248) != 0xc) {
-            *(u16*)(boss + 0x33c) = fn_801CD664(0xf1) + 0x78;
+            *(u16*)(boss + 0x33c) = RandomInt(0xf1) + 0x78;
         }
         break;
     case 12:
@@ -817,7 +817,7 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
     case 17:
         *(u32*)(boss + 0x230) |= 0x80;
         *(s32*)(boss + 0x250) = -1;
-        *(u16*)(boss + 0x336) = fn_801CD664(1) + 0xf0;
+        *(u16*)(boss + 0x336) = RandomInt(1) + 0xf0;
         *(f32*)(boss + 0x258) = lbl_8053F1CC;
         fn_801DA994(boss + 0x2a8, 0xc, 2);
         Actor_PlaySound(boss, 0x40057, 0);
@@ -933,7 +933,7 @@ extern "C" BOOL fn_801D95F4(char* p) {
             ry = t84RotY(0.0f, 1.0f, ang);
             dir.set(rx, ry);
         }
-        s16 r = -(s16)(fn_801CD664(0xe39) - 0x71c);
+        s16 r = -(s16)(RandomInt(0xe39) - 0x71c);
         rx = dir.x * JMASCos(r) - dir.y * JMASSin(r);
         ry = dir.x * JMASSin(r) + dir.y * JMASCos(r);
         rx *= 2.4f;

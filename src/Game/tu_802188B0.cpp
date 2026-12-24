@@ -1,7 +1,7 @@
 // TU 0x802188b0-0x80218cf4 — Bomb ('HBMB') Spawner Component (embedded at +0x540 in SLK2).
 #include "types.h"
 
-extern "C" s32 fn_801CD664(s32 range);
+extern "C" s32 RandomInt(s32 range);
 
 extern "C" {
 extern f32 lbl_8053EDF0;
@@ -51,7 +51,7 @@ extern "C" void fn_802188B0(HbmbSpawner* s) {
                     case 0x11:
                     case 0x1b:
                         Actor_CreateByID(GetActorPool(), 'HBMB', a->mRoomId, &a->mPosX, 10, -1, -1);
-                        s->mTimer = fn_801CD664(0x79) + 0xf0;
+                        s->mTimer = RandomInt(0x79) + 0xf0;
                         break;
                     }
                 }
@@ -82,7 +82,7 @@ extern "C" bool fn_802189AC(HbmbSpawner* s) {
 
 extern "C" void* fn_80218A8C(HbmbSpawner* this_) {
     this_->mActor = 0;
-    s32 r = fn_801CD664(0x79);
+    s32 r = RandomInt(0x79);
     this_->mTimer = (u16)(r + 0x3c);
     return this_;
 }

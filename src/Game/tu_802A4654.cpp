@@ -213,7 +213,7 @@ struct Goal {
 
 extern "C" u8* GetActorPool(void);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 param);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
@@ -308,7 +308,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         this_->mTimer--;
         if (this_->mTimer == 0) {
             if (this_->mDrop != 0 && lbl_8053AAF8[0x7e] == 1) {
-                s32 r = fn_801CD664(100);
+                s32 r = RandomInt(100);
                 u32 tag = 'CRTL';
                 s32 param = 0;
                 if (r < 33) {

@@ -28,14 +28,14 @@ struct SwingRecord {
 
 extern "C" {
 extern SwingGame* lbl_8053AAF8;
-s32 fn_801CD664(s32 range);
+s32 RandomInt(s32 range);
 }
 
 static inline void Swing_Choose(SwingRecord* r) {
     if (!r->mLocked) {
         if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.9f) {
             r->mState = 1;
-            r->mTimer8 = fn_801CD664(0xb5) + 0x78;
+            r->mTimer8 = RandomInt(0xb5) + 0x78;
             if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) {
                 r->mSpeed = -0x180;
             } else {
@@ -43,7 +43,7 @@ static inline void Swing_Choose(SwingRecord* r) {
             }
         } else {
             r->mState = 0;
-            r->mTimer8 = fn_801CD664(0xb5) + 0x78;
+            r->mTimer8 = RandomInt(0xb5) + 0x78;
             r->mSpeed = 0;
         }
     } else {
@@ -88,7 +88,7 @@ extern "C" bool fn_8021A570(SwingRecord* r, bool active) {
                 if (active) {
                     if (!r->mLocked) {
                         r->mState = 1;
-                        r->mTimer6 = fn_801CD664(0xb5) + 0x78;
+                        r->mTimer6 = RandomInt(0xb5) + 0x78;
                         r->mTimer8 = 0;
                         if (r->mFlipped) {
                             r->mSpeed = -0x180;
@@ -102,12 +102,12 @@ extern "C" bool fn_8021A570(SwingRecord* r, bool active) {
                     {if (!r->mLocked) {
  if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.9f) {
  r->mState = 1;
- r->mTimer8 = fn_801CD664(0xb5) + 0x78;
+ r->mTimer8 = RandomInt(0xb5) + 0x78;
  if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
  else r->mSpeed = 0x180;
  } else {
  r->mState = 0;
- r->mTimer8 = fn_801CD664(0xb5) + 0x78;
+ r->mTimer8 = RandomInt(0xb5) + 0x78;
  r->mSpeed = 0;
  }
 } else r->mTimer6 = 0;}
@@ -151,12 +151,12 @@ extern "C" bool fn_8021A570(SwingRecord* r, bool active) {
  SwingGame* const game = lbl_8053AAF8;
  if (game->rnd.get_ufloat_1() < 0.9f) {
  r->mState = 1;
- r->mTimer8 = fn_801CD664(0xb5) + 0x78;
+ r->mTimer8 = RandomInt(0xb5) + 0x78;
  if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
  else r->mSpeed = 0x180;
  } else {
  r->mState = 0;
- r->mTimer8 = fn_801CD664(0xb5) + 0x78;
+ r->mTimer8 = RandomInt(0xb5) + 0x78;
  r->mSpeed = 0;
  }
 } else r->mTimer6 = 0;}
@@ -176,18 +176,18 @@ extern "C" bool fn_8021A570(SwingRecord* r, bool active) {
                     result = true;
                     r->mTimer6 = 0xf;
                 } else if (r->mState == 1) {
-                    r->mTimer6 = fn_801CD664(0xb5) + 0x78;
+                    r->mTimer6 = RandomInt(0xb5) + 0x78;
                 }
             } else {
                 {if (!r->mLocked) {
  if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.9f) {
  r->mState = 1;
- r->mTimer8 = fn_801CD664(0xb5) + 0x78;
+ r->mTimer8 = RandomInt(0xb5) + 0x78;
  if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
  else r->mSpeed = 0x180;
  } else {
  r->mState = 0;
- r->mTimer8 = fn_801CD664(0xb5) + 0x78;
+ r->mTimer8 = RandomInt(0xb5) + 0x78;
  r->mSpeed = 0;
  }
 } else r->mTimer6 = 0;}

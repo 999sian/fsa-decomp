@@ -38,7 +38,7 @@ extern "C" u8 fn_8023077C(void);
 extern "C" void fn_8037AE30(void*);
 extern "C" s32 fn_80138A30(void*);
 extern "C" s32 fn_801F6058(void*, s32);
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
 extern "C" s32 fn_802D4C10(TkraG*, s32, u16);
@@ -137,7 +137,7 @@ extern "C" u8 fn_802EB314(char* chest) {
                         } else if (fn_80138A30(lbl_8053AAF8) == 4) {
                             upgradeChance = 50;
                         }
-                        if (fn_801CD664(100) <= upgradeChance) {
+                        if (RandomInt(100) <= upgradeChance) {
                             *(s32*)(chest + TKRARewardFields::REWARD_ID) = 0x20;
                         }
                     }

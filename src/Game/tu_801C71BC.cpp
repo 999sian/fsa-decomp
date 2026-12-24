@@ -10,7 +10,7 @@ extern "C" u8 fn_800FD4C0(void* ring, u8 a, u8 b);
 extern "C" JGeometry::TVec3<f32> fn_800FE294(void* ring, u8 i);
 extern "C" void fn_800FD818(void* p, s32 n);
 extern "C" void* GetCurrentSlotPtr(void* thisPtr);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 
 struct TndrG { u8 pad[0x131df]; u8 arr[4]; };
 struct TndrMotion { u8 pad[0x2a8]; s32 state; JGeometry::TVec2<f32> points[2]; };
@@ -33,7 +33,7 @@ extern "C" void fn_800FDE38(void* p);
 extern "C" void fn_801C8C84(char* this_, s32 a, s32 b);
 extern "C" s16 fn_801D02E0(char* this_, void* p);
 extern "C" u8 fn_800FD894(void* ring, s32 id, u8* buf, s32 n);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 
 extern "C" f32 lbl_8053EECC;
 extern "C" f32 lbl_8053EED0;
@@ -96,7 +96,7 @@ extern "C" void fn_801C71BC(char* this_) {
         }
     }
     fn_801C8B50(this_);
-    t = fn_801CD664(0x4001) - 0x2000;
+    t = RandomInt(0x4001) - 0x2000;
     *(s16*)(this_ + 0x33c) += t;
     if (!(*(u32*)(this_ + 0x524) & 0x40)) {
         fn_801C3B7C(this_, 0x1c);
@@ -340,7 +340,7 @@ extern "C" void fn_801C79A0(char* this_) {
     if (r <= 3) {
         *(u8*)(this_ + 0x55d) = 1;
     } else {
-        *(u8*)(this_ + 0x55d) = fn_801CD664(4) + 1;
+        *(u8*)(this_ + 0x55d) = RandomInt(4) + 1;
         if (*(u32*)(this_ + 0x524) & 0x100) {
             *(u8*)(this_ + 0x55d) += 1;
         }
@@ -835,7 +835,7 @@ extern "C" void fn_801C8BC4(char* this_, u8 param_2) {
         if (r <= 3) {
             *(u8*)(this_ + 0x55d) = 1;
         } else {
-            *(u8*)(this_ + 0x55d) = fn_801CD664(4) + 1;
+            *(u8*)(this_ + 0x55d) = RandomInt(4) + 1;
             if (*(u32*)(this_ + 0x524) & 0x100) {
                 *(u8*)(this_ + 0x55d) += 1;
             }
@@ -846,7 +846,7 @@ extern "C" void fn_801C8BC4(char* this_, u8 param_2) {
             *(u8*)(this_ + 0x55d) = t;
         }
     } else {
-        *(u8*)(this_ + 0x55d) = fn_801CD664(0xc) + 1;
+        *(u8*)(this_ + 0x55d) = RandomInt(0xc) + 1;
     }
 }
 

@@ -558,7 +558,7 @@ extern "C" u8 fn_80236B50(s32 i);
 extern "C" void fn_8023764C(s32 i, s32 a);
 extern "C" void fn_8022B064(void);
 extern "C" void fn_8022AF78(void);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -630,7 +630,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
             if (countOrFlag > 1) {
                 remainingOrIndex = countOrFlag;
                 for (; assignedCount < countOrFlag; assignedCount++, remainingOrIndex--) {
-                    s32 poolIndex = fn_801CD664(remainingOrIndex);
+                    s32 poolIndex = RandomInt(remainingOrIndex);
                     *nextOrderSlot = availableSlots[poolIndex];
                     for (; poolIndex < remainingOrIndex - 1; poolIndex++) {
                         availableSlots[poolIndex] = availableSlots[poolIndex + 1];

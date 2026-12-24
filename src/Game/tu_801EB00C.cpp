@@ -11,7 +11,7 @@ extern const float lbl_8053F6A8;
 extern const float lbl_8053F6AC;
 extern const float lbl_8053F6B0;
 extern const float lbl_8053F678;
-extern "C" u16 fn_801CD664(s32);
+extern "C" u16 RandomInt(s32);
 extern const float lbl_8053F67C;
 extern const float lbl_8053F698;
 extern "C" char sincosTable___5JMath[];
@@ -346,7 +346,7 @@ extern "C" char* fn_801EB950(char* p) {
     *(f32*)(p + 0x54) = lbl_8053F678;
     *(f32*)(p + 0x58) = lbl_8053F678;
     *(u8*)(p + 0x5C) = 0;
-    *(s16*)(p + 0x5E) = fn_801CD664(0x10000);
+    *(s16*)(p + 0x5E) = RandomInt(0x10000);
     *(s32*)(p + 0x34) = 0;
     *(s32*)(p + 0x38) = 0;
     *(s32*)(p + 0x3C) = 0;

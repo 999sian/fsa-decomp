@@ -14,7 +14,7 @@ extern const f32 lbl_8053EBA8;
 extern const f32 lbl_8053EBB0;
 extern "C" void fn_801D0ED0(void* this_);
 extern "C" void fn_801D0E58(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
 extern "C" void fn_801D22DC(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
@@ -141,7 +141,7 @@ extern "C" void fn_801BB1AC(ZNRA* this_) {
     *(f32*)(p + 0x5c) = lbl_8053EBAC;
     *(u32*)(p + 0x248) = 0;
     this_->m24C = 0;
-    this_->m250 = fn_801CD664(0x79) + 0x3c;
+    this_->m250 = RandomInt(0x79) + 0x3c;
     this_->m254 = lbl_8053EBAC;
     this_->m258 = lbl_8053EBAC;
     fn_801D2608(p + 0x270, lbl_804A3D68, 5);
@@ -285,13 +285,13 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
     u8* actorBytes = (u8*)zora;
     switch (nextState) {
     case 0:
-        zora->m250 = fn_801CD664(0x79) + 0x3c;
+        zora->m250 = RandomInt(0x79) + 0x3c;
         *(f32*)(actorBytes + 0x54) = 0.0f;
         *(f32*)(actorBytes + 0x58) = 0.0f;
         *(f32*)(actorBytes + 0x5c) = 0.0f;
         break;
     case 1:
-        zora->m250 = fn_801CD664(0x79) + 0x3c;
+        zora->m250 = RandomInt(0x79) + 0x3c;
         fn_801D22DC(zora->m270, 0, 2, 0);
         if (*(u32*)(actorBytes + 0x1a0) == 'ZORA') {
             JGeometry::TVec3<f32> candidatePos;
@@ -330,7 +330,7 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
                     }
                 }
                 if (waterCellCount > 0) {
-                    s32 chosenCell = fn_801CD664(waterCellCount);
+                    s32 chosenCell = RandomInt(waterCellCount);
                     spawnPos.x = 16.0f * cells[chosenCell].x + spawnPos.x;
                     spawnPos.y = 16.0f * cells[chosenCell].y + spawnPos.y;
                 }
@@ -355,7 +355,7 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
     case 3:
         znraSetBox(actorBytes, -12.0f, 12.0f);
         zora->m230 &= ~0x100;
-        zora->m250 = fn_801CD664(0x29) + 0x28;
+        zora->m250 = RandomInt(0x29) + 0x28;
         fn_801D22A0(zora->m270, 2, 2);
         break;
     case 4:

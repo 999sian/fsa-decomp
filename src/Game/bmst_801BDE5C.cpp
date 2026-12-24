@@ -237,14 +237,14 @@ extern "C" void fn_801BE3BC(char* this_) {
     }
 }
 
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801BE6C4(char* this_, s32 state);
 extern "C" void fn_801BE86C(char* this_);
 
 extern "C" void fn_801BE6C4(char* this_, s32 state) {
     switch (state) {
     case 0:
-        *(s32*)(this_ + 0x250) = fn_801CD664(1) + 90;
+        *(s32*)(this_ + 0x250) = RandomInt(1) + 90;
         break;
     case 2: {
         s16 a = *(s16*)(this_ + 0x2a8);
@@ -263,7 +263,7 @@ extern "C" void fn_801BE6C4(char* this_, s32 state) {
         break;
     }
     case 3:
-        *(s32*)(this_ + 0x250) = fn_801CD664(1) + 90;
+        *(s32*)(this_ + 0x250) = RandomInt(1) + 90;
         fn_801BE86C(this_);
         Actor_PlaySound(this_, 0x30063, 0);
         break;
@@ -307,10 +307,10 @@ extern "C" void fn_801BEA08(char* this_) {
     *(f32*)(this_ + 0x8c) = -1.0f;
     *(s32*)(this_ + 0x98) = 2;
     *(u32*)(this_ + 0x230) |= 0x180;
-    *(s16*)(this_ + 0x2a8) = fn_801CD664(0x10000);
+    *(s16*)(this_ + 0x2a8) = RandomInt(0x10000);
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = fn_801CD664(1) + 90;
+    *(s32*)(this_ + 0x250) = RandomInt(1) + 90;
     *(f32*)(this_ + 0x254) = 0.0f;
     *(f32*)(this_ + 0x258) = 0.0f;
     if (*(u16*)(this_ + 0x2aa) != 0) {

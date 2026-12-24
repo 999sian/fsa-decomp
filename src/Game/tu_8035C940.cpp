@@ -356,7 +356,7 @@ extern "C" void fn_8035D1CC(char* p) {
 #pragma opt_common_subs reset
 extern "C" u8 fn_8035C15C(char* p, s32 id);
 extern "C" void fn_8035C1C4(char* p, s32 id, u32 arg);
-extern "C" u32 fn_801CD664(s32 id);
+extern "C" u32 RandomInt(s32 id);
 extern const u32 lbl_80472780[];
 extern "C" void fn_8035D4B8(char* p) {
     s32 state = *(s32*)(p + 0x238);
@@ -400,9 +400,9 @@ extern "C" void fn_8035D4B8(char* p) {
     } else if (state == 4) {
         s32 timer = *(s32*)(p + 0x244);
         if (timer == 0) {
-            *(u32*)(p + 0x24c) = fn_801CD664(6);
+            *(u32*)(p + 0x24c) = RandomInt(6);
             fn_8035C1C4(p, 7, lbl_80472718[*(u32*)(p + 0x90) & 7]);
-            *(u32*)(p + 0x244) = fn_801CD664(4);
+            *(u32*)(p + 0x244) = RandomInt(4);
             *(s32*)(p + 0x238) = 0;
         } else if (timer == 0x28) {
             *(s32*)(p + 0x248) = 0xa;

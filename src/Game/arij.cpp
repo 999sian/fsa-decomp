@@ -357,7 +357,7 @@ extern "C" void fn_80213098(char* p) {
 }
 
 struct ArijRGBA { u8 r, g, b, a; };
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" u8 fn_801D21F0(void* obj);
 extern "C" u8 fn_801CECF4(void* this_, u32 type, f32 a, f32 b);
@@ -466,9 +466,9 @@ extern "C" void fn_80213774(char* p, s32 state) {
     case 2:
         arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
         if (AS32(0x248) == 0 || AS32(0x248) == 1) {
-            AS32(0x250) = fn_801CD664(0x15) + 10;
+            AS32(0x250) = RandomInt(0x15) + 10;
         } else {
-            AS32(0x250) = fn_801CD664(0x79) + 0x3c;
+            AS32(0x250) = RandomInt(0x79) + 0x3c;
         }
         break;
     case 3:
@@ -498,7 +498,7 @@ extern "C" void fn_80213774(char* p, s32 state) {
         AF32(0x68) = c;
         AF32(0x6c) = d;
         }
-        AS32(0x250) = fn_801CD664(0x3d) + 0x1e;
+        AS32(0x250) = RandomInt(0x3d) + 0x1e;
         fn_801D22A0(p + 0x270, 1, 2);
         Actor_PlaySound(p, 0x50035, 0);
         break;

@@ -42,7 +42,7 @@ extern "C" void fn_801C3B7C(void* p, s32 state);
 extern "C" s32 fn_801D05F8(void* p, void* pos, f32 radius);
 extern "C" void fn_801C6260(void* p);
 extern "C" u8 fn_801D0DD4(void* p);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void* GetCurrentSlotPtr(void* p);
 // Returns the position by value; declared here with its result pointer spelled out.
 extern "C" void fn_800FE294(JGeometry::TVec3f* out, void* slot, s32 room);
@@ -123,7 +123,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                         }
                     } else {
                         shadowLink->mMoveAngle = fn_801D0280(shadowLink, targetPlayer);
-                        s32 angleJitter = fn_801CD664(0x4001) - 0x2000;
+                        s32 angleJitter = RandomInt(0x4001) - 0x2000;
                         shadowLink->mMoveAngle += angleJitter;
                     }
                     fn_801C3B7C(shadowLink, SLK2_STATE_EVADE_HOP);
@@ -179,7 +179,7 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
     extern u8* fn_802D6A9C(void);
     extern u8 fn_801CC9F8(void*, s32);
     extern void fn_801D11FC(void*);
-    extern s32 fn_801CD664(s32);
+    extern s32 RandomInt(s32);
     extern u8 fn_801CFA70(void*, void*, void*, s32);
     extern void fn_801CD930(void*, s32, s32);
     extern void* lbl_8053AAF8;
@@ -217,7 +217,7 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
         self->mTurnTimer = self->mTurnTimer + 1;
         if (self->mTurnTimer >= self->mTurnInterval) {
             self->mTurnTimer = 0;
-            self->mTurnInterval = fn_801CD664(21) + 20;
+            self->mTurnInterval = RandomInt(21) + 20;
             f32* targetPos = (f32*)(this_ + targetPlayer * 0xc + 0x1ac); // self->mPlayerPos[targetPlayer]
             if (isSideView != 0 && fn_801CC9F8(&self->mPosX, self->mRoom) == 0) {
                 // Keep going left or right while something stands between him and the target (fn_801CFA70).
@@ -250,7 +250,7 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
                     f32 radians = JMath::atanTable_.atan2_(dx, dy);
                     awayAngle = radians * lbl_8053EE94;
                 }
-                s32 spread = fn_801CD664(0x4001) - 0x2000;
+                s32 spread = RandomInt(0x4001) - 0x2000;
                 awayAngle += spread;
                 fn_801CD930(&self->mMoveAngle, awayAngle, 0xaaa);
             }
@@ -325,7 +325,7 @@ extern "C" void fn_801C6260(void* p) {
             } else {
                 // Turn around, give or take an eighth of a turn.
                 self->mMoveAngle -= SLK2_ANGLE_HALF_TURN;
-                s32 spread = fn_801CD664(0x4001) - 0x2000;
+                s32 spread = RandomInt(0x4001) - 0x2000;
                 self->mMoveAngle += spread;
             }
             fn_801C3B7C(p, SLK2_STATE_EVADE_HOP);

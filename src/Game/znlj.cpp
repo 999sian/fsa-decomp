@@ -193,7 +193,7 @@ void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 void fn_801F3604(void* this_);
 void detach__5ActorFv(void* this_);
-s32 fn_801CD664(s32 range);
+s32 RandomInt(s32 range);
 s32 ClassifyBamAngleToQuadrant(u16 angle);
 void fn_8022089C(void* this_, s32 state);
 
@@ -425,7 +425,7 @@ Znlj::Znlj() {
     *(void**)this = lbl_804A68D0;
     m2B8 = 0;
     m2BC = 0;
-    m2C0 = fn_801CD664(1) + 3;
+    m2C0 = RandomInt(1) + 3;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

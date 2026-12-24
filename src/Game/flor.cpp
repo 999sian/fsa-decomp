@@ -137,7 +137,7 @@ extern "C" u8 fn_8020DF4C(char* this_) {
 }
 
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
 extern void* lbl_804A5FE8[];
@@ -174,7 +174,7 @@ extern "C" void fn_8020F318(char* this_) {
     *(u8*)(this_ + 0x194) = 1;
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = fn_801CD664(0x3d) + 0x3c;
+    *(s32*)(this_ + 0x250) = RandomInt(0x3d) + 0x3c;
     *(f32*)(this_ + 0x254) = lbl_8053FA2C;
     *(f32*)(this_ + 0x258) = lbl_8053FA2C;
     fn_801D2608(this_ + 0x270, lbl_804A5FE8, 7);
@@ -549,7 +549,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.delay = fn_801CD664(0x3d) + 0x3c;
+        state.delay = RandomInt(0x3d) + 0x3c;
         *(f32*)(flor + 0xc) = *(f32*)(flor + 0x24);
         *(f32*)(flor + 0x10) = *(f32*)(flor + 0x28);
         *(f32*)(flor + 0x14) = *(f32*)(flor + 0x2c);

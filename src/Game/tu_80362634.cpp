@@ -167,7 +167,7 @@ extern "C" const f32 lbl_80542B4C;
 extern "C" f32 lbl_80542BB4;
 extern "C" f32 lbl_80542BB8;
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 
 
@@ -556,7 +556,7 @@ extern "C" void fn_8036335C(void) {
 
 extern "C" void fn_80363360(char* self) {
     if (*(s32*)(self + 0x248) == 0) {
-        s32 r = fn_801CD664(3);
+        s32 r = RandomInt(3);
         if (r == 0) {
             f32 zero = lbl_80542B0C;
             *(f32*)(self + 0x44) = zero;
@@ -567,7 +567,7 @@ extern "C" void fn_80363360(char* self) {
             *(s32*)(self + 0x248) = 0x20;
         } else {
             if (JMathInlineVEC::PSVECSquareMag((Vec*)(self + 0x3c)) <= lbl_80542B6C * *(f32*)__float_epsilon) {
-                *(s16*)(self + 0x240) = fn_801CD664(0x10000);
+                *(s16*)(self + 0x240) = RandomInt(0x10000);
             } else if (r == 1) {
                 *(s16*)(self + 0x240) += 0x1000;
             } else {
@@ -616,12 +616,12 @@ extern "C" void fn_80363664(char* self) {
         if (JMathInlineVEC::PSVECSquareMag((Vec*)(self + 0x3c)) <= lbl_80542B6C * *(f32*)__float_epsilon) {
             s32 prev = *(s32*)(self + 0x26c);
             do {
-                *(s32*)(self + 0x23c) = fn_801CD664(4);
+                *(s32*)(self + 0x23c) = RandomInt(4);
                 f32* v = &lbl_8050C088[*(s32*)(self + 0x23c) * 3];
                 *(f32*)(self + 0x3c) = v[0];
                 *(f32*)(self + 0x40) = v[1];
                 *(f32*)(self + 0x44) = v[2];
-                *(s32*)(self + 0x248) = fn_801CD664(0x14) + 0x1e;
+                *(s32*)(self + 0x248) = RandomInt(0x14) + 0x1e;
                 *(s32*)(self + 0x26c) = lbl_804745B8[*(s32*)(self + 0x23c) + 0x14];
             } while (*(s32*)(self + 0x26c) == prev);
         } else {
@@ -629,7 +629,7 @@ extern "C" void fn_80363664(char* self) {
             *(f32*)(self + 0x44) = zero;
             *(f32*)(self + 0x40) = zero;
             *(f32*)(self + 0x3c) = zero;
-            *(s32*)(self + 0x248) = fn_801CD664(0xa) + 0xf;
+            *(s32*)(self + 0x248) = RandomInt(0xa) + 0xf;
             *(s32*)(self + 0x264) = 0;
         }
     }
@@ -641,7 +641,7 @@ extern "C" void fn_80363664(char* self) {
         *(f32*)(self + 0x44) = zero;
         *(f32*)(self + 0x40) = zero;
         *(f32*)(self + 0x3c) = zero;
-        *(s32*)(self + 0x248) = fn_801CD664(0xa) + 0xf;
+        *(s32*)(self + 0x248) = RandomInt(0xa) + 0xf;
         *(s32*)(self + 0x264) = 0;
         return;
     }
@@ -701,12 +701,12 @@ extern "C" void fn_80363880(char* p) {
         fn_80363880_findTarget(p);
         if (*(int*)(p + 0x24c) < 0) {
             if (*(int*)(p + 0x248) == 0) {
-                int r = fn_801CD664(3);
+                int r = RandomInt(3);
                 if (r == 0) {
                     fn_80363880_reset(p);
                 } else {
                     if (((JGeometry::TVec3<f32>*)(p + 0x3c))->isZero()) {
-                        *(s16*)(p + 0x240) = fn_801CD664(0x10000);
+                        *(s16*)(p + 0x240) = RandomInt(0x10000);
                     } else if (r == 1) {
                         *(s16*)(p + 0x240) += 0x1000;
                     } else {
@@ -850,18 +850,18 @@ extern "C" void fn_80364340(char* self) {
         JGeometry::TVec3<f32> spawn;
         Vec check;
         JGeometry::TVec3<f32> temp;
-        offs.x = (f32)fn_801CD664(0x17c) - lbl_80542BB4;
-        offs.y = (f32)fn_801CD664(0x17c) - lbl_80542BB8;
+        offs.x = (f32)RandomInt(0x17c) - lbl_80542BB4;
+        offs.y = (f32)RandomInt(0x17c) - lbl_80542BB8;
         offs.z = lbl_80542B0C;
         ((JGeometry::TVec3<f32>*)(self + 0xc))->add(offs);
         if (fn_80364340_isBadPos((Vec*)(self + 0xc), check)) {
             *(JGeometry::TVec3<f32>*)(self + 0xc) = saved;
             return;
         }
-        *(s32*)(self + 0x248) = fn_801CD664(0x32) + 0x3c;
+        *(s32*)(self + 0x248) = RandomInt(0x32) + 0x3c;
         offs.z = lbl_80542B4C;
         *(JGeometry::TVec3<f32>*)(self + 0xc) = saved;
-        u32 type = fn_801CD664(8) | 0x250000;
+        u32 type = RandomInt(8) | 0x250000;
         temp = *(JGeometry::TVec3<f32>*)(self + 0xc);
         temp.add(offs);
         spawn = temp;
@@ -1162,7 +1162,7 @@ extern "C" void fn_80364F00(char* this_) {
 extern "C" f32 lbl_80542BCC;
 extern "C" f32 lbl_80542BD0;
 extern "C" f32 lbl_80542B0C;
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_80364F60(char* this_) {
   if (*(s32*)(this_ + 0x238) != 5) {
     s32 prev = *(s32*)(this_ + 0x264);
@@ -1176,7 +1176,7 @@ extern "C" void fn_80364F60(char* this_) {
     }
     s32 cur = *(s32*)(this_ + 0x264);
     if (prev != cur && *(s32*)(this_ + 0x238) >= 4 && *(s32*)(this_ + 0x238) <= 7 && cur == 0) {
-      *(s32*)(this_ + 0x25c) += fn_801CD664(5) * 6;
+      *(s32*)(this_ + 0x25c) += RandomInt(5) * 6;
     }
     if (*(s32*)(this_ + 0x238) == 0x1d || *(s32*)(this_ + 0x238) == 0x1e) {
       if (*(s32*)(this_ + 0x268) == 2) {
@@ -1224,7 +1224,7 @@ extern "C" void fn_8036509C(char* self) {
             }
         }
         if (*(s32*)(self + 0x248) == 1) {
-            *(s32*)(self + 0x25c) = fn_801CD664(9);
+            *(s32*)(self + 0x25c) = RandomInt(9);
             *(s32*)(self + 0x264) = 0;
         }
     } else {
@@ -1504,18 +1504,18 @@ if(*(s32*)(self+0x234)==4){
 *(char**)(self+0x270)=(char*)lbl_804ADB60[0xdc+table_0x548[*(s32*)(self+0x238)]];
 *(char**)(self+0x274)=(char*)effects[table_0x5f4[*(s32*)(self+0x238)]];
 if(*(s32*)(self+0x238)==29||*(s32*)(self+0x238)==30){*(s32*)(self+0x25c)=**(s8**)(self+0x270);*(s32*)(self+0x264)=**(s8**)(self+0x274);}
-else{*(s32*)(self+0x268)=fn_801CD664(lbl_80542AE0[table_0x5f4[*(s32*)(self+0x238)]]);
-*(s32*)(self+0x25c)=fn_801CD664((*(s8**)(self+0x270))[*(s32*)(self+0x268)]+1);
+else{*(s32*)(self+0x268)=RandomInt(lbl_80542AE0[table_0x5f4[*(s32*)(self+0x238)]]);
+*(s32*)(self+0x25c)=RandomInt((*(s8**)(self+0x270))[*(s32*)(self+0x268)]+1);
 *(s32*)(self+0x264)=(*(s8**)(self+0x274))[*(s32*)(self+0x268)];}
 if(((Actor*)self)->field_90&0x80000000) *(s32*)(self+0x258)=3;else *(s32*)(self+0x258)=table_0x690[*(s32*)(self+0x238)];
-if(*(s32*)(self+0x238)>=4 && *(s32*)(self+0x238)<=7) *(s32*)(self+0x25c)=fn_801CD664(50);
-if(*(s32*)(self+0x238)==4) *(bool*)(self+0x278)=fn_801CD664(2)!=0;
+if(*(s32*)(self+0x238)>=4 && *(s32*)(self+0x238)<=7) *(s32*)(self+0x25c)=RandomInt(50);
+if(*(s32*)(self+0x238)==4) *(bool*)(self+0x278)=RandomInt(2)!=0;
 }else{
 *(s32*)(self+0x26c)=((const s32*)(tables+0x48c))[*(s32*)(self+0x238)];
 *(char**)(self+0x270)=(char*)lbl_804ADB60[0xdc+table_0x5c8[*(s32*)(self+0x238)]];
 *(char**)(self+0x274)=(char*)effects[table_0x674[*(s32*)(self+0x238)]];
-*(s32*)(self+0x268)=fn_801CD664(lbl_80542AE0[table_0x674[*(s32*)(self+0x238)]]);
-*(s32*)(self+0x25c)=fn_801CD664((*(s8**)(self+0x270))[*(s32*)(self+0x268)]+1);
+*(s32*)(self+0x268)=RandomInt(lbl_80542AE0[table_0x674[*(s32*)(self+0x238)]]);
+*(s32*)(self+0x25c)=RandomInt((*(s8**)(self+0x270))[*(s32*)(self+0x268)]+1);
 *(s32*)(self+0x264)=(*(s8**)(self+0x274))[*(s32*)(self+0x268)];
 if(((Actor*)self)->field_90&0x80000000) *(s32*)(self+0x258)=3;else *(s32*)(self+0x258)=table_0x710[*(s32*)(self+0x238)];
 }break;
@@ -1543,11 +1543,11 @@ if((*(s32*)(self+0x238)&1)==0){*(f32*)(self+0x3c)=0.800000011920929f;*(s32*)(sel
 *(s32*)(self+0x238)=0;*(s32*)(self+0x26c)=0x38e;*(s32*)(self+0x25c)=4;*(s32*)(self+0x258)=0;break;
 case 8:*(s32*)(self+0x238)=0;*(s32*)(self+0x26c)=0x3a9;*(s32*)(self+0x258)=0;*(f32*)(self+0x80)=-8.0f;*(f32*)(self+0x84)=-8.0f;*(f32*)(self+0x88)=8.0f;*(f32*)(self+0x8c)=8.0f;break;
 case 9:{
-*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=3;*(s32*)(self+0x248)=fn_801CD664(60);
+*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=3;*(s32*)(self+0x248)=RandomInt(60);
 *(f32*)(self+0x80)=-4.0f;*(f32*)(self+0x84)=-4.0f;*(f32*)(self+0x88)=4.0f;*(f32*)(self+0x8c)=4.0f;
 f32 minX=lbl_80542B20;f32 offX=190.0f;f32 offY=140.0f;f32 zero=0.0f;JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(self+0xc));JGeometry::TVec3<f32> offset;Vec check;
 for(i=0;i<60;i++){
-offset.x=(f32)fn_801CD664(0x17c)-offX;offset.y=(f32)fn_801CD664(0x118)-offY;offset.z=zero;
+offset.x=(f32)RandomInt(0x17c)-offX;offset.y=(f32)RandomInt(0x118)-offY;offset.z=zero;
 (*(JGeometry::TVec3<f32>*)(self+0xc)).add(offset);
 bool bad;do{
     if (((Vec*)(self+0xc))->x < minX || ((Vec*)(self+0xc))->x > lbl_80542B24) {
@@ -1576,7 +1576,7 @@ bool bad;do{
     }
     bad=false;
 }while(0);if(bad){*(JGeometry::TVec3<f32>*)(self+0xc)=saved;i--;}else{
-u32 type=fn_801CD664(8)|0x30000;Actor_CreateByID(GetActorPool(),0x52555059,((Actor*)self)->field_04,(f32*)(self+0xc),type,-1,-1);*(JGeometry::TVec3<f32>*)(self+0xc)=saved;}
+u32 type=RandomInt(8)|0x30000;Actor_CreateByID(GetActorPool(),0x52555059,((Actor*)self)->field_04,(f32*)(self+0xc),type,-1,-1);*(JGeometry::TVec3<f32>*)(self+0xc)=saved;}
 }break;}
 case 10:{
 *(s32*)(self+0x23c)=3;if(*(s32*)(self+0x238)==0) *(s32*)(self+0x26c)=0x32f;else *(s32*)(self+0x26c)=0x33b;
@@ -1601,14 +1601,14 @@ if(PSVECDistance((Vec*)(self+0xc),&target)>=60.0f){
 }}
 *(s32*)(self+0x26c)=((const s32*)(tables+0x538))[*(s32*)(self+0x23c)];*(char**)(self+0x270)=(char*)lbl_80542AD8;*(char**)(self+0x274)=(char*)lbl_80542AC8;*(s32*)(self+0x25c)=**(s8**)(self+0x270);*(s32*)(self+0x264)=**(s8**)(self+0x274);*(s32*)(self+0x268)=0;*(s32*)(self+0x258)=0;break;}
 case 13:{
-*(s32*)(self+0x23c)=fn_801CD664(5);if(*(s32*)(self+0x23c)==4){*(s32*)(self+0x23c)=fn_801CD664(4);*(f32*)(self+0x44)=0.0f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x3c)=0.0f;}else{
+*(s32*)(self+0x23c)=RandomInt(5);if(*(s32*)(self+0x23c)==4){*(s32*)(self+0x23c)=RandomInt(4);*(f32*)(self+0x44)=0.0f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x3c)=0.0f;}else{
 *(f32*)(self+0x3c)=lbl_8050C088[*(s32*)(self+0x23c)*3];*(f32*)(self+0x40)=lbl_8050C088[*(s32*)(self+0x23c)*3+1];*(f32*)(self+0x44)=lbl_8050C088[*(s32*)(self+0x23c)*3+2];}
 *(s32*)(self+0x26c)=((const s32*)(tables+0x2e8))[*(s32*)(self+0x23c)];*(char**)(self+0x270)=(char*)(tables+0x4f0);*(char**)(self+0x274)=(char*)(tables+0x514);*(s32*)(self+0x25c)=**(s8**)(self+0x270);*(s32*)(self+0x264)=**(s8**)(self+0x274);*(s32*)(self+0x268)=0;*(s32*)(self+0x258)=1;
-*(s32*)(self+0x248)=fn_801CD664(20)+30;*(f32*)(self+0x80)=-8.0f;*(f32*)(self+0x84)=-8.0f;*(f32*)(self+0x88)=8.0f;*(f32*)(self+0x8c)=8.0f;break;}
+*(s32*)(self+0x248)=RandomInt(20)+30;*(f32*)(self+0x80)=-8.0f;*(f32*)(self+0x84)=-8.0f;*(f32*)(self+0x88)=8.0f;*(f32*)(self+0x8c)=8.0f;break;}
 case 14:{
-*(JGeometry::TVec3<f32>*)(self+0x27c)=*(JGeometry::TVec3<f32>*)(self+0xc);*(s16*)(self+0x240)=fn_801CD664(0x10000);
+*(JGeometry::TVec3<f32>*)(self+0x27c)=*(JGeometry::TVec3<f32>*)(self+0xc);*(s16*)(self+0x240)=RandomInt(0x10000);
 *(f32*)(self+0x3c)=0.30000001192092896f*JMACosShort(*(s16*)(self+0x240));*(f32*)(self+0x40)=0.30000001192092896f*JMASinShort(*(s16*)(self+0x240));
-f32 radians=JMath::atanTable_.atan2_(*(f32*)(self+0x40),*(f32*)(self+0x3c));u16 ang=(s32)(radians*10430.3779296875f);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;*(s32*)(self+0x248)=fn_801CD664(20)+64;*(s32*)(self+0x26c)=((const s32*)(tables+0x288))[*(s32*)(self+0x23c)];*(s32*)(self+0x260)=12;*(s32*)(self+0x25c)=12;*(s32*)(self+0x258)=2;break;}
+f32 radians=JMath::atanTable_.atan2_(*(f32*)(self+0x40),*(f32*)(self+0x3c));u16 ang=(s32)(radians*10430.3779296875f);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;*(s32*)(self+0x248)=RandomInt(20)+64;*(s32*)(self+0x26c)=((const s32*)(tables+0x288))[*(s32*)(self+0x23c)];*(s32*)(self+0x260)=12;*(s32*)(self+0x25c)=12;*(s32*)(self+0x258)=2;break;}
 case 16:{
 *(f32*)(self+0xc)-=48.0f;*(s32*)(self+0x238)=0;*(f32*)(self+0x44)=0.0f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x3c)=0.0f;
 *(s32*)(self+0x26c)=0xa3;*(s32*)(self+0x248)=240;*(s32*)(self+0x260)=7;*(s32*)(self+0x258)=2;

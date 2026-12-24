@@ -16,7 +16,7 @@ extern "C" void __dl__FPv(void* p);
 extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
 extern "C" u32 lbl_8053AB10;
 
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" u32 fn_801C5660(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -72,7 +72,7 @@ extern "C" void fn_801C1768(u8* this_) {
 
 // A random number from lo to lo + range, both included.
 static inline s32 slgeRandRange(s32 lo, s32 range) {
-    return lo + fn_801CD664(range + 1);
+    return lo + RandomInt(range + 1);
 }
 
 #pragma opt_lifetimes off
@@ -139,7 +139,7 @@ extern "C" void fn_801C1A58(u8* this_) {
         break;
     case 1:
         if (*(s32*)(this_ + 0x24c) >= 0xb4) {
-            *(u16*)(this_ + 0x2aa) = 0xb4 + fn_801CD664(0x3d);
+            *(u16*)(this_ + 0x2aa) = 0xb4 + RandomInt(0x3d);
             *(s32*)(this_ + 0x24c) = 0;
             *(s32*)(this_ + 0x248) = 2;
         }
@@ -151,7 +151,7 @@ extern "C" void fn_801C1A58(u8* this_) {
                 for (i = 0; i < 4; i++) {
                     lo = *(u8*)(this_ + 0x2a8);
                     hi = *(u8*)(this_ + 0x2a9);
-                    s32 n = fn_801CD664(hi-lo+1);
+                    s32 n = RandomInt(hi-lo+1);
                     n = lo + n;
                     u32 r = fn_801C5660(8,0,n,0,0);
                     s32 id = Actor_CreateByID(GetActorPool(), 0x534c4b32, *(u32*)(this_ + 4), (f32*)(this_ + 0xc), r, -1, -1);

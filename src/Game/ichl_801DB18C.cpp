@@ -308,7 +308,7 @@ extern const f32 lbl_8053F334;
 extern const f32 lbl_8053F338;
 extern char lbl_8053A148[8];
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D1D60(void* this_);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801DAF14(void* singleton, s32 id);
@@ -331,11 +331,11 @@ extern "C" void fn_801DBCEC(char* p) {
     *(s32*)(p + 0x114) = 2;
     *(u8*)(p + 0x194) = 1;
     if (*(s32*)(p + 0x16c) == -1) {
-        s16 ang = fn_801CD664(0x3800);
-        if (fn_801CD664(2) == 0) {
+        s16 ang = RandomInt(0x3800);
+        if (RandomInt(2) == 0) {
             ang = -ang;
         }
-        s32 n = fn_801CD664(0x3c) + 1;
+        s32 n = RandomInt(0x3c) + 1;
         ichlSet2((IchlVec2*)(p + 0x2b4), lbl_8053F2E4, lbl_8053F334 * n);
         s16 a = -ang;
         f32 x = *(f32*)(p + 0x2b4);
@@ -345,9 +345,9 @@ extern "C" void fn_801DBCEC(char* p) {
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;
     if (*(s32*)(p + 0x16c) == -1) {
-        *(s32*)(p + 0x250) = fn_801CD664(1) + 1;
+        *(s32*)(p + 0x250) = RandomInt(1) + 1;
     } else {
-        *(s32*)(p + 0x250) = fn_801CD664(0x3d) + 0x1e;
+        *(s32*)(p + 0x250) = RandomInt(0x3d) + 0x1e;
     }
     *(f32*)(p + 0x254) = lbl_8053F2E4;
     *(f32*)(p + 0x258) = lbl_8053F2E4;
@@ -460,14 +460,14 @@ extern int __float_epsilon[];
 #pragma opt_lifetimes off
 #pragma opt_propagation on
 extern "C" void fn_801DB9CC(char* p) {
-    if (fn_801CD664(2) == 0) {
+    if (RandomInt(2) == 0) {
         *(u32*)(p + 0x230) &= ~0x2000;
     } else {
         *(u32*)(p + 0x230) |= 0x2000;
     }
-    *(f32*)(p + 0x2d8) = fn_801CD664(0x1f) + 0x1e;
+    *(f32*)(p + 0x2d8) = RandomInt(0x1f) + 0x1e;
     *(s16*)(p + 0x2de) = 0;
-    *(s16*)(p + 0x2dc) = fn_801CD664(0x10000);
+    *(s16*)(p + 0x2dc) = RandomInt(0x10000);
     if (*(s32*)(p + 0x16c) == -1) {
         const IchlV2& v = *(IchlV2*)(p + 0x2b4);
         if (ichlIsZero(v) == false) {
@@ -485,7 +485,7 @@ extern "C" void fn_801DB9CC(char* p) {
                 ry = __fmadds(v.x, sn, v.y * c);
                 *(u32*)(p + 0x230) &= ~0x2000;
             }
-            if (fn_801CD664(2) == 0) {
+            if (RandomInt(2) == 0) {
                 *(u32*)(p + 0x230) ^= 0x2000;
                 rx = -rx;
                 ry = -ry;
@@ -518,7 +518,7 @@ extern "C" void fn_801DB9CC(char* p) {
             *(f32*)(p + 0x2cc) -= tmp.x;
             *(f32*)(p + 0x2d0) -= tmp.y;
         }
-        switch (fn_801CD664(3)) {
+        switch (RandomInt(3)) {
         case 0:
             *(f32*)(p + 0x2b0) = lbl_8053F314;
             break;

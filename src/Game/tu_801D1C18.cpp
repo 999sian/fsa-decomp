@@ -27,7 +27,7 @@ struct AnmSeqCtrl {
     J3DFrameCtrl mCtrl; // 0x24
 };
 
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 
 static inline s32 clampS32(s32 v, s32 lo, s32 hi) {
     if (v > hi) {
@@ -110,7 +110,7 @@ extern "C" void fn_801D1C18(AnmSeqCtrl* this_) {
 }
 
 extern "C" void fn_801D1D60(AnmSeqCtrl* this_) {
-    setSeqFrame(this_, (f32)fn_801CD664(this_->mCurFrame + 1));
+    setSeqFrame(this_, (f32)RandomInt(this_->mCurFrame + 1));
 }
 
 static inline void calcSeq3(AnmSeqCtrl* __restrict this_) {

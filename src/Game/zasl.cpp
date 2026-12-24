@@ -29,7 +29,7 @@ extern "C" u8* fn_8020D58C(void);
 extern "C" bool fn_8020D6AC(void*, void*, void*, u32, void*);
 extern "C" char lbl_8053F9E0;
 extern "C" void fn_8020C6E8(void* this_);
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern "C" s32 fn_801CF6B8(void*);
 extern "C" s32 fn_801CF798(void*, s32, s32);
 extern "C" s32 fn_801D0280(void*, s32);
@@ -159,7 +159,7 @@ extern "C" void fn_8020C3D0(void* this_, bool b) {
     switch (state) {
     case 0:
         if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250)) {
-            *(s32*)(p + 0x250) = fn_801CD664(0x29) + 0x3c;
+            *(s32*)(p + 0x250) = RandomInt(0x29) + 0x3c;
             *(f32*)(p + 0x258) = lbl_8053F9EC;
             *(s32*)(p + 0x2a8) = -1;
             *(u8*)(p + 0x2ac) = 0;
@@ -194,14 +194,14 @@ extern "C" void fn_8020C3D0(void* this_, bool b) {
                 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
                 r = *(f32*)&bits - lbl_8053F9E8;
                 if (r < lbl_8053F9F0) {
-                    *(s32*)(p + 0x250) = fn_801CD664(0x3d) + 0x28;
+                    *(s32*)(p + 0x250) = RandomInt(0x3d) + 0x28;
                     *(f32*)(p + 0x258) = lbl_8053F9F4;
                     *(s32*)(p + 0x2a8) = -1;
                     *(u8*)(p + 0x2ac) = 0;
                     *(s32*)(p + 0x24c) = 0;
                     *(s32*)(p + 0x248) = 0;
                 } else {
-                    *(s32*)(p + 0x250) = fn_801CD664(0x29) + 0x3c;
+                    *(s32*)(p + 0x250) = RandomInt(0x29) + 0x3c;
                     *(f32*)(p + 0x258) = lbl_8053F9EC;
                     *(s32*)(p + 0x2a8) = -1;
                     *(u8*)(p + 0x2ac) = 0;
@@ -243,7 +243,7 @@ extern "C" s32 fn_8022D75C(s32);
 extern "C" s32 fn_8022F478(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" f32 fn_801D0DA0(void*, s32, void*);
-extern "C" s32 fn_801CD664(s32);
+extern "C" s32 RandomInt(s32);
 extern const f32 lbl_8053F9F4;
 extern const f32 lbl_8053F9F8;
 extern "C" void fn_8020C6E8(void* this_) {
@@ -276,7 +276,7 @@ extern "C" void fn_8020C6E8(void* this_) {
     }
     if (*(s32*)(p + 0x248) == 2) {
         if (best < 0) {
-            *(s32*)(p + 0x250) = fn_801CD664(0x3d) + 0x28;
+            *(s32*)(p + 0x250) = RandomInt(0x3d) + 0x28;
             *(f32*)(p + 0x258) = lbl_8053F9F4;
             *(s32*)(p + 0x2a8) = -1;
             *(u8*)(p + 0x2ac) = 0;
@@ -317,7 +317,7 @@ extern "C" void fn_8020C878(void* this_) {
     *(u8*)(p + 0x194) = 1;
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;
-    s32 v = fn_801CD664(0x3d) + 0x28;
+    s32 v = RandomInt(0x3d) + 0x28;
     f32 f = lbl_8053F9F4;
     *(s32*)(p + 0x250) = v;
     *(f32*)(p + 0x254) = f;

@@ -10,7 +10,7 @@ extern "C" void fn_801CD930(void* dir, s32 target, s32 speed);
 extern "C" void fn_801C3B7C(void* actor, s32 state);
 extern "C" s16 fn_801F6874(s32 v);
 extern "C" f32 fn_801D0DA0(void* actor, s32 target, void* pos);
-extern "C" s32 fn_801CD664(s32 n);
+extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_801D12CC(void* actor);
 extern "C" s16 fn_801D02E0(void* actor, void* p);
 extern const f32 lbl_8053EDF4;
@@ -125,7 +125,7 @@ extern "C" void fn_801C6C7C(EnemyAiActor* this_) {
         u32 b8;
         if (this_->mStateTimer > 1 && (b8 = (fl = this_->mCapabilityFlags) & 8) != 0 && d <= this_->mAttackRange * this_->mAttackRange) {
             if (fl & 0x20) {
-                switch (fn_801CD664(6)) {
+                switch (RandomInt(6)) {
                 case 0: {
                     RndGame* g = lbl_8053AAF8;
                     if (g->rnd.get_ufloat_1() < 0.6f) {
@@ -144,7 +144,7 @@ extern "C" void fn_801C6C7C(EnemyAiActor* this_) {
                     break;
                 }
             } else if (fl & 0x10) {
-                switch (fn_801CD664(3)) {
+                switch (RandomInt(3)) {
                 case 0: {
                     RndGame* g = lbl_8053AAF8;
                     if (g->rnd.get_ufloat_1() < 0.6f) {

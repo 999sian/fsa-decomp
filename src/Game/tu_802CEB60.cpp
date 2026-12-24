@@ -13,7 +13,7 @@ extern "C" u16 getMapCellType(YasiVec* pos, u32 room);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
 extern "C" u8 fn_802DEBF8();
-extern "C" s32 fn_801CD664(s32 range);
+extern "C" s32 RandomInt(s32 range);
 extern "C" void fn_802CEC10(char* p);
 extern "C" BOOL fn_802CF598(char* p);
 extern "C" void* GetActorPool();
@@ -60,40 +60,40 @@ extern "C" void fn_802CEC10(char* actor) {
     BreakableDropActor* drop = (BreakableDropActor*)actor;
     if (drop->dropMode == BREAKABLE_SCATTER_DROPS) {
         if (drop->dropKind == BREAKABLE_DROP_CHANCE_HEART) {
-            if (fn_801CD664(100) < 60) {
+            if (RandomInt(100) < 60) {
                 Actor_CreateByID(GetActorPool(), 'HART', drop->room, &drop->position, 0, -1, -1);
             }
         } else if (drop->variant == BREAKABLE_VARIANT_TWO_HEARTS) {
             f32 firstY = drop->position.y;
-            s32 firstOffset = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            s32 firstOffset = RandomInt(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
             f32 firstOffsetX = (f32)firstOffset;
             YasiVec firstHeartPosition(drop->position.x + firstOffsetX, firstY, 0.0f);
             Actor_CreateByID(GetActorPool(), 'HART', drop->room, &firstHeartPosition, 0, -1, -1);
             f32 secondY = drop->position.y;
-            s32 secondOffset = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            s32 secondOffset = RandomInt(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
             f32 secondOffsetX = (f32)secondOffset;
             YasiVec secondHeartPosition(drop->position.x + secondOffsetX, secondY, 0.0f);
             Actor_CreateByID(GetActorPool(), 'HART', drop->room, &secondHeartPosition, 0, -1, -1);
         } else if (drop->variant == BREAKABLE_VARIANT_EFFECT) {
-            s32 offsetY = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            s32 offsetY = RandomInt(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
             f32 dy = (f32)offsetY;
             f32 y = drop->position.y + dy;
-            s32 offsetX = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            s32 offsetX = RandomInt(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
             f32 dx = (f32)offsetX;
             YasiVec rupeePosition(drop->position.x + dx, y, 0.0f);
             Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &rupeePosition, 0x262d01, -1, -1);
         } else {
-            s32 offsetY = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            s32 offsetY = RandomInt(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
             f32 dy = (f32)offsetY;
             f32 y = drop->position.y + dy;
-            s32 offsetX = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            s32 offsetX = RandomInt(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
             f32 dx = (f32)offsetX;
             YasiVec rupeePosition(drop->position.x + dx, y, 0.0f);
             Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &rupeePosition, 0x262d00, -1, -1);
         }
     } else if (drop->variant != BREAKABLE_VARIANT_EFFECT && !fn_802DEBF8()) {
         if (drop->dropKind < 1) {
-            s32 roll = fn_801CD664(100);
+            s32 roll = RandomInt(100);
             if (drop->variant == BREAKABLE_VARIANT_STANDARD) {
                 if (roll >= 40 && roll <= 60) {
                     if (roll & 1) {
@@ -119,12 +119,12 @@ extern "C" void fn_802CEC10(char* actor) {
             Actor_CreateByID(GetActorPool(), 'MTBO', drop->room, &drop->position, 0, -1, -1);
         } else if (drop->dropKind == BREAKABLE_DROP_TWO_HEARTS) {
             f32 firstY = drop->position.y;
-            s32 firstOffset = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            s32 firstOffset = RandomInt(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
             f32 firstOffsetX = (f32)firstOffset;
             YasiVec firstHeartPosition(drop->position.x + firstOffsetX, firstY, 0.0f);
             Actor_CreateByID(GetActorPool(), 'HART', drop->room, &firstHeartPosition, 0, -1, -1);
             f32 secondY = drop->position.y;
-            s32 secondOffset = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            s32 secondOffset = RandomInt(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
             f32 secondOffsetX = (f32)secondOffset;
             YasiVec secondHeartPosition(drop->position.x + secondOffsetX, secondY, 0.0f);
             Actor_CreateByID(GetActorPool(), 'HART', drop->room, &secondHeartPosition, 0, -1, -1);
