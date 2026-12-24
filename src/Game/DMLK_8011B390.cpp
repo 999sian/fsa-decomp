@@ -372,7 +372,7 @@ extern "C" void fn_8011C308(u8* this_) {
             }
         }
         break;
-    case 27:
+    case 28:
         if (*(s32*)(this_ + 0x240) < 3) {
             (*(s32*)(this_ + 0x23c))++;
             if (dmlkSink(this_, *(s32*)(this_ + 0x23c), lbl_8053C82C, 0.0f, 0.0f)) {
@@ -381,7 +381,7 @@ extern "C" void fn_8011C308(u8* this_) {
             }
         }
         break;
-    case 28:
+    case 29:
         fx = lbl_8053C840;
         if (this_[0x231] == 0) {
             fx = lbl_8053C84C;
