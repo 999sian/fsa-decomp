@@ -904,13 +904,6 @@ extern const f32 lbl_8053D9B8;
 extern const u32 lbl_8053D910;
 extern const u32 lbl_8053D914;
 extern "C" void fn_8016CB14(void* param_1) {
-    struct ColorHelper {
-        static inline GXColor make(u8 a) {
-            GXColor c = *(GXColor*)&lbl_8053D910;
-            c.a = a > 120 ? 120 : a;
-            return c;
-        }
-    };
     extern f32 lbl_8053D980;
     extern f32 lbl_8053D984;
     u8* self = (u8*)param_1;
