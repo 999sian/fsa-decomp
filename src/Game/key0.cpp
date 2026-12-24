@@ -840,6 +840,10 @@ static inline void key0LinkHome(char* p) {
                    packed, *(u32*)(p + 0x238));
 }
 
+static inline void key0SpawnTkra(char* p, s32 param) {
+    Actor_CreateByID(GetActorPool(), 0x544b5241, *(s32*)(p + 4), p + 0xc, param + 0x210, -1, -1);
+}
+
 static inline void key0RegisterHome(char* p) {
     key0RegisterAt(Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)), *(u32*)(p + 0x238));
 }
