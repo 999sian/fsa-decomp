@@ -9,9 +9,9 @@
 #include "JSystem/J3D/J3DTransform.h"
 #include "types.h"
 
-static inline void J3DCopyWEvlpDrawMtx(J3DMtxBuffer* buf, u16 idx, u16 base)
+static inline void J3DCopyWEvlpDrawMtx(J3DMtxBuffer* buf, u16 idx)
 {
-	PSMTXCopy(buf->mWeightEnvelopeMatrices[idx], buf->mDrawMatrices[1][buf->mCurrentViewNumber][idx + base]);
+	PSMTXCopy(buf->mWeightEnvelopeMatrices[idx], buf->mDrawMatrices[1][buf->mCurrentViewNumber][idx + buf->mJointTree->getDrawFullWgtMtxNum()]);
 }
 
 Mtx J3DMtxBuffer::sNoUseDrawMtx;
