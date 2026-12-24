@@ -330,7 +330,7 @@ extern "C" void fn_8021917C(u8* self) {
 
 
 #pragma float_expressions on
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_8021923C(u8* self) {
     void fn_80219AFC(u8* self, s32 state);
     void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
@@ -454,7 +454,7 @@ extern "C" void fn_8021923C(u8* self) {
         b2 = k+xOrigin;
         b1 = yOrigin-k;
         b0 = xOrigin-k;
-        i = 0;
+        i = found;
         do {
             if (!fn_801D0B44(self, i)) continue;
             int room;
@@ -545,7 +545,8 @@ extern "C" void fn_8021923C(u8* self) {
             fn_80138B7C(lbl_8053AAF8);
             n = fn_80138A30(lbl_8053AAF8);
             for (player = 0; player < n; player++) {
-                obj = fn_801CD354(fn_801D0020(self, (f32*)(self + 0xc), player, 0));
+                s32 dir = fn_801D0020(self, (f32*)(self + 0xc), player, 0);
+                obj = fn_801CD354(dir);
                 fn_80230BF4(player, obj);
                 fn_80230498(player, GetPlayerPosition(player), obj + 0x3c, 0xff, -0x80, -0x80, 1);
             }
@@ -595,7 +596,7 @@ extern "C" void fn_8021923C(u8* self) {
     }
     bool play = false;
     if(*(s32*)(self+0x248)!=10) {
-        bool active=false;
+        bool active=play;
         switch(*(s32*)(self+0x248)) {
         case 2:
             if(*(s32*)(self+0x2b4)==3) active=true;
