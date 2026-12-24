@@ -160,55 +160,63 @@ static inline void polarXY(JGeometry::TVec3<f32>& out, f32 len, s32 ang) {
     out.y = len * sine;
 }
 #define TRIG const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+static inline void setXYZ(JGeometry::TVec3<f32>& out, f32 x, f32 y, f32 z) {
+    out.x = x;
+    out.y = y;
+    out.z = z;
+}
 MOVE_HEAD(movePlayersA)
 JGeometry::TVec3<f32> v2;
-v2.z = 0.0f;
 TRIG
-const f32 cosine = trig[1];
-const f32 sine = trig[0];
-v2.x = len * cosine;
-v2.y = len * sine;
+v2.set(len * trig[1], len * trig[0], 0.0f);
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersB)
 JGeometry::TVec3<f32> v2;
 TRIG
-v2.z = 0.0f;
-const f32 cosine = trig[1];
-const f32 sine = trig[0];
-v2.x = len * cosine;
-v2.y = len * sine;
+setXYZ(v2, len * trig[1], len * trig[0], 0.0f);
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersC)
 JGeometry::TVec3<f32> v2;
+TRIG
+f32 y = len * trig[0];
+f32 x = len * trig[1];
+v2.x = x;
+v2.y = y;
 v2.z = 0.0f;
-polarXY(v2, len, ang);
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersD)
 JGeometry::TVec3<f32> v2;
-polarXY(v2, len, ang);
-v2.z = 0.0f;
+TRIG
+f32 z = 0.0f;
+f32 y = len * trig[0];
+f32 x = len * trig[1];
+v2.x = x;
+v2.y = y;
+v2.z = z;
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 MOVE_HEAD(movePlayersE)
 JGeometry::TVec3<f32> v2;
 TRIG
-const f32 sine = trig[0];
-const f32 cosine = trig[1];
-v2.z = 0.0f;
+f32 sine = trig[0];
+f32 cosine = trig[1];
 v2.x = len * cosine;
 v2.y = len * sine;
-fn_8023DFF4(i, v2 - v);
+v2.z = 0.0f;
+v2 -= v;
+fn_8023DFF4(i, v2);
 MOVE_TAIL
 MOVE_HEAD(movePlayersF)
 JGeometry::TVec3<f32> v2;
-const f32 zero = 0.0f;
 TRIG
-v2.x = len * trig[1];
-v2.y = len * trig[0];
-v2.z = zero;
+f32 sine = trig[0];
+f32 cosine = trig[1];
+v2.y = len * sine;
+v2.x = len * cosine;
+v2.z = 0.0f;
 fn_8023DFF4(i, v2 - v);
 MOVE_TAIL
 
