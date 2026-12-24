@@ -626,15 +626,15 @@ extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d) {
 #pragma opt_propagation off
 extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict pos, u32 room, s32 a, s32 b, s32 c, s32 d)
 {
-    void* mgr;
-    s32 v;
-    s32 next;
     u32 rm = room;
+    s32 next;
+    s32 v;
+    void* mgr;
     JGeometry::TVec2<f32> t;
     t.y = pos->y;
     t.x = pos->x;
     mgr = lbl_8053AC98;
-    *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
+    *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&t, rm & 0xfe);
     v = *(s32*)((char*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
     fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), rm, v, a);
@@ -682,7 +682,7 @@ extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict 
 extern f32 lbl_80540780;
 extern "C" void fn_80230FD0(s32 h, s32 id);
 #pragma opt_propagation off
-#pragma opt_propagation reset
+#pragma opt_lifetimes reset
 extern "C" u32 fn_8029E248(char* self, const JGeometry::TVec2<f32>* __restrict pos, s32 room) {
     u32 ret = 0;
     JGeometry::TVec2<f32> p;
