@@ -185,6 +185,10 @@ void JAISound::increasePrepareCount_JAISound_()
     }
 }
 
+// Advances the sound by one frame: lets a stopping sound die, runs its fader, its
+// parameter moves and its audible while it plays, counts down its life time
+// (status_._1 flag2) and asks the audience for its priority, stopping it when the
+// audience rejects it (unless flag1 keeps it). Returns whether it is playing unpaused.
 bool JAISound::calc_JAISound_()
 {
     status_.state.flags.calcedOnce = 1;
@@ -204,8 +208,8 @@ bool JAISound::calc_JAISound_()
     {
         fader_.calc();
     }
-    bool playing = isPlaying && isPaused == false;
-    if (playing)
+    bool isRunning = isPlaying && isPaused == false;
+    if (isRunning)
     {
         params_.mMove.calc();
         if (audible_ != NULL)
@@ -238,7 +242,7 @@ bool JAISound::calc_JAISound_()
         priority_ = 0;
     }
 
-    return playing;
+    return isRunning;
 }
 
 void JAISound::initTrack_JAISound_(JASTrack *track)
