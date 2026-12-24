@@ -1960,7 +1960,7 @@ void fn_80274728(char* p) {
 // sword angle (+0x11C0) for it: a wind-up, then a full turn (slower, 0xAAA per frame, for a lone
 // player in mode 3; 0x1000 per frame otherwise), then back to the normal state. The angle is
 // turned to the facing (+0x3DC) and mirrored when the room is flipped, then the sword is updated.
-void fn_80274988(char* player) {
+void Player_UpdateSpinAttackSwing(char* player) {
     U8(player, 0x3fa)++;
     S16(player, 0x11c0) = 0;
     if (fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4))) {
@@ -3619,7 +3619,7 @@ void fn_8027B648(char* player) {
     JGeometry::TVec3<f32> emitterPosition;
     JGeometry::TVec3<f32> movementDelta;
     JGeometry::TVec3<f32> beamPosition;
-    fn_80274988(player);
+    Player_UpdateSpinAttackSwing(player);
     if (fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4)) && U8(player, 0x3fa) >= 11 && U8(player, 0x3fa) < 35) {
         fn_8027FA08(player, &targetPosition);
         JGeometry::TVec3<f32>& position = *(JGeometry::TVec3<f32>*)(player + 8);
