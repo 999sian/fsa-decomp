@@ -656,7 +656,7 @@ bool fn_802DE9A0(void);
 s32 Player_GetLinkTargetIndex(char*);
 s32 fn_80237774(s32);
 void fn_80272160(char*, s32, char*, s32);
-void fn_8027EDDC(char*);
+void Player_AdvanceWarpAnimation(char*);
 void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern s32 lbl_8046C228[];
 extern const f32 lbl_80540604;
@@ -823,7 +823,7 @@ void fn_80290FC0(char* p) {
             ((JPABaseEmitter*)PTR(p, 0x132c))->setGlobalRotation(JGeometry::TVec3<s16>((s16)0, (s16)lbl_8046C228[S32(p, 0x3dc)], (s16)0));
         }
     } else {
-        fn_8027EDDC(p);
+        Player_AdvanceWarpAnimation(p);
     }
 }
 #pragma opt_lifetimes reset
@@ -1678,7 +1678,7 @@ u8 fn_802265DC(f32*, int, int);
 bool fn_802684A4(char*, f32*, s32);
 bool fn_802DEABC();
 void fn_80272160(char*, s32, char*, s32);
-void fn_8027EDDC(char*);
+void Player_AdvanceWarpAnimation(char*);
 void Player_UpdateWarpMove(char* p) {
     if (U8(p, 0x3fc) < 0x3a) {
         goto tail;
@@ -1750,7 +1750,7 @@ void Player_UpdateWarpMove(char* p) {
     }
     fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
 tail:
-    fn_8027EDDC(p);
+    Player_AdvanceWarpAnimation(p);
     F32(p, 0x2f4) = F32(p, 0x8);
     F32(p, 0x2f8) = F32(p, 0xc);
     F32(p, 0x2fc) = F32(p, 0x10);

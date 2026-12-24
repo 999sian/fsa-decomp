@@ -333,7 +333,7 @@ void fn_8027EB04(char* p) {
     }
 }
 #pragma opt_propagation reset
-void fn_8027EDDC(char* p) {
+void Player_AdvanceWarpAnimation(char* p) {
     if (U8(p, 0x3fc) < 8) U8(p, 0x3fd) = 0;
     else if (U8(p, 0x3fc) < 16) U8(p, 0x3fd) = 1;
     else if (U8(p, 0x3fc) < 24) U8(p, 0x3fd) = 2;
