@@ -11,7 +11,7 @@
 
 extern "C" void DmlkActor_SetState(u8* this_, s32 id);
 extern "C" void* GetDemoState(void);
-extern "C" s32 lbl_80464AF8[];
+extern "C" s32 DmlkStateStartFrames[];
 
 extern "C" char lbl_8049DB90[];
 extern "C" const f32 lbl_8053C7D8;
@@ -29,9 +29,9 @@ extern "C" const f32 lbl_8053C7F0;
 extern "C" f32 lbl_8053C7F4;
 extern "C" f32 lbl_8053C7F8;
 extern "C" f32 lbl_8053C7FC;
-static inline s32 dmlkElapsed(const s32 current) { return current - lbl_80464AF8[7]; }
+static inline s32 dmlkElapsed(const s32 current) { return current - DmlkStateStartFrames[7]; }
 static inline s32 dmlkElapsed(void* timeline) {
-    return *(s32*)((u8*)timeline + 8) - lbl_80464AF8[7];
+    return *(s32*)((u8*)timeline + 8) - DmlkStateStartFrames[7];
 }
 
 static inline void dmlkRequestBounds(u8* p) {
@@ -111,59 +111,59 @@ extern "C" void DmlkActor_UpdateTimeline(u8* this_) {
     case 2:
         break;
     case 0:
-        if (v == lbl_80464AF8[1]) {
+        if (v == DmlkStateStartFrames[1]) {
             DmlkActor_SetState(this_, 1);
-        } else if (v == lbl_80464AF8[2]) {
+        } else if (v == DmlkStateStartFrames[2]) {
             DmlkActor_SetState(this_, 2);
-        } else if (v == lbl_80464AF8[3]) {
+        } else if (v == DmlkStateStartFrames[3]) {
             DmlkActor_SetState(this_, 3);
-        } else if (v == lbl_80464AF8[4]) {
+        } else if (v == DmlkStateStartFrames[4]) {
             DmlkActor_SetState(this_, 4);
-        } else if (v == lbl_80464AF8[6]) {
+        } else if (v == DmlkStateStartFrames[6]) {
             DmlkActor_SetState(this_, 6);
-        } else if (v == lbl_80464AF8[7]) {
+        } else if (v == DmlkStateStartFrames[7]) {
             DmlkActor_SetState(this_, 7);
-        } else if (v == lbl_80464AF8[8]) {
+        } else if (v == DmlkStateStartFrames[8]) {
             DmlkActor_SetState(this_, 8);
-        } else if (v == lbl_80464AF8[9]) {
+        } else if (v == DmlkStateStartFrames[9]) {
             DmlkActor_SetState(this_, 9);
-        } else if (v == lbl_80464AF8[10]) {
+        } else if (v == DmlkStateStartFrames[10]) {
             DmlkActor_SetState(this_, 10);
-        } else if (v == lbl_80464AF8[11]) {
+        } else if (v == DmlkStateStartFrames[11]) {
             DmlkActor_SetState(this_, 11);
-        } else if (v == lbl_80464AF8[12]) {
+        } else if (v == DmlkStateStartFrames[12]) {
             DmlkActor_SetState(this_, 12);
         }
         break;
     case 1:
         if (*(s32*)((u8*)GetDemoState() + 4) == 0x11) {
-            if (v == lbl_80464AF8[14]) {
+            if (v == DmlkStateStartFrames[14]) {
                 DmlkActor_SetState(this_, 14);
-            } else if (v == lbl_80464AF8[15]) {
+            } else if (v == DmlkStateStartFrames[15]) {
                 DmlkActor_SetState(this_, 15);
-            } else if (v == lbl_80464AF8[16]) {
+            } else if (v == DmlkStateStartFrames[16]) {
                 DmlkActor_SetState(this_, 16);
-            } else if (v == lbl_80464AF8[17]) {
+            } else if (v == DmlkStateStartFrames[17]) {
                 DmlkActor_SetState(this_, 17);
-            } else if (v == lbl_80464AF8[18]) {
+            } else if (v == DmlkStateStartFrames[18]) {
                 DmlkActor_SetState(this_, 18);
-            } else if (v == lbl_80464AF8[19]) {
+            } else if (v == DmlkStateStartFrames[19]) {
                 DmlkActor_SetState(this_, 19);
-            } else if (v == lbl_80464AF8[20]) {
+            } else if (v == DmlkStateStartFrames[20]) {
                 DmlkActor_SetState(this_, 20);
             }
         } else if (*(s32*)((u8*)GetDemoState() + 4) == 2) {
-            if (v == lbl_80464AF8[27]) {
+            if (v == DmlkStateStartFrames[27]) {
                 DmlkActor_SetState(this_, 27);
-            } else if (v == lbl_80464AF8[28]) {
+            } else if (v == DmlkStateStartFrames[28]) {
                 DmlkActor_SetState(this_, 28);
-            } else if (v == lbl_80464AF8[29]) {
+            } else if (v == DmlkStateStartFrames[29]) {
                 DmlkActor_SetState(this_, 29);
-            } else if (v == lbl_80464AF8[31]) {
+            } else if (v == DmlkStateStartFrames[31]) {
                 DmlkActor_SetState(this_, 31);
-            } else if (v == lbl_80464AF8[32]) {
+            } else if (v == DmlkStateStartFrames[32]) {
                 DmlkActor_SetState(this_, 32);
-            } else if (v == lbl_80464AF8[33]) {
+            } else if (v == DmlkStateStartFrames[33]) {
                 DmlkActor_SetState(this_, 33);
             }
         }
@@ -206,7 +206,7 @@ static inline void dmlkSetAll(f32* v) {
     }
 }
 static inline s32 dmlkTime(s32 idx) {
-    s32* tbl = lbl_80464AF8;
+    s32* tbl = DmlkStateStartFrames;
     return *(s32*)((u8*)GetDemoState() + 8) - tbl[idx];
 }
 static inline bool dmlkSink(u8* p, int t, f32 vz, f32 vy, f32 vx) {
@@ -271,12 +271,12 @@ extern "C" void fn_8011C308(u8* this_) {
         this_[0x11d] = 0;
         break;
     case 4:
-        if (dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[4]), lbl_8053C800, lbl_8053C824, 0.0f)) {
+        if (dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - DmlkStateStartFrames[4]), lbl_8053C800, lbl_8053C824, 0.0f)) {
             DmlkActor_SetState(this_, 5);
         }
         break;
     case 9:
-        d = (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[9]);
+        d = (timeline = (s32*)GetDemoState(), timeline[2] - DmlkStateStartFrames[9]);
         *(f32*)(this_ + 0x44) = lbl_8053C800 - lbl_8053C804 * d;
         *(f32*)(this_ + 0x40) = lbl_8053C808;
         if (d > 1 && *(f32*)(this_ + 0x14) <= 0.0f) {
@@ -303,7 +303,7 @@ extern "C" void fn_8011C308(u8* this_) {
         }
         break;
     case 19:
-        dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[19]), lbl_8053C82C, 0.0f, 0.0f);
+        dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - DmlkStateStartFrames[19]), lbl_8053C82C, 0.0f, 0.0f);
         break;
     case 20:
         *(f32*)(this_ + 0x10) -= lbl_8053C830;
@@ -386,7 +386,7 @@ extern "C" void fn_8011C308(u8* this_) {
         if (this_[0x231] == 0) {
             fx = lbl_8053C84C;
         }
-        if (dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - lbl_80464AF8[29]), lbl_8053C800, lbl_8053C850, fx)) {
+        if (dmlkSink(this_, (timeline = (s32*)GetDemoState(), timeline[2] - DmlkStateStartFrames[29]), lbl_8053C800, lbl_8053C850, fx)) {
             DmlkActor_SetState(this_, 0x1e);
         }
         break;

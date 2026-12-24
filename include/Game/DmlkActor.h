@@ -1,7 +1,7 @@
 #ifndef GAME_DMLK_ACTOR_H
 #define GAME_DMLK_ACTOR_H
 
-/* DmlkActor::mState. DmlkActor_UpdateTimeline starts most of them at the cutscene frame lbl_80464AF8[state]. */
+/* DmlkActor::mState. DmlkActor_UpdateTimeline starts most of them at the cutscene frame DmlkStateStartFrames[state]. */
 enum DmlkState {
     DMLK_STATE_HIDDEN = 0,
 
