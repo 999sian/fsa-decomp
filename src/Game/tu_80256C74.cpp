@@ -881,8 +881,25 @@ static inline void boxB(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>&
 static inline void boxC(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 y, f32 r, f32 right) {
     box.set(pos.x - r, y - r, right, r + y);
 }
-static inline f32 boxLo(const f32& v, f32 r) { return v - r; }
-static inline f32 boxHi(const f32& v, f32 r) { return r + v; }
+static inline void boxD(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r, f32 right) {
+    f32 y = pos.y;
+    box.set(pos.x - r, y - r, right, r + y);
+}
+static inline void boxF(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r, f32 right) {
+    f32 bottom = r + pos.y;
+    box.set(pos.x - r, pos.y - r, right, bottom);
+}
+static inline void boxG(JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos, f32 r) {
+    f32 x = pos.x;
+    f32 y = pos.y;
+    box.set(x - r, y - r, r + x, r + y);
+}
+static inline void boxH(JGeometry::TBox2<f32>& box, f32 left, const JGeometry::TVec3<f32>& pos, f32 r) {
+    box.i.x = left;
+    box.i.y = pos.y - r;
+    box.f.x = r + pos.x;
+    box.f.y = r + pos.y;
+}
 static inline void boxE(JGeometry::TBox2<f32>& box, f32 left, f32 top, f32 right, f32 bottom) {
     box.i.x = left;
     box.i.y = top;
