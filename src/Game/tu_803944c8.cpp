@@ -1355,7 +1355,7 @@ struct MsgMeasure {
     u8 lineChars[0x10];       // 0x22d
 };
 
-extern "C" void fn_80398700(MsgMeasure* m, u8 kind, s32 count) {
+extern "C" void MsgMeasure_AddCounterNoun(MsgMeasure* m, u8 kind, s32 count) {
     const MsgRodata* r = &gMsgRodata;
     f32 ratio = m->fontW / (f32)m->font->getCellWidth();
     char buf[15];
@@ -2663,21 +2663,21 @@ extern "C" s32 fn_803997B8(MsgMeasure* m, s32 id, u8* data) {
         return 1;
     case 0x30000:
         fn_80398A34(m, *(s16*)(p + 0x1ea));
-        fn_80398700(m, data[0], *(s16*)(p + 0x1ea));
+        MsgMeasure_AddCounterNoun(m, data[0], *(s16*)(p + 0x1ea));
         return 1;
     case 0x30001:
         return 1;
     case 0x30002:
         fn_80398A34(m, *(s16*)(p + 0x1ec));
-        fn_80398700(m, data[0], *(s16*)(p + 0x1ec));
+        MsgMeasure_AddCounterNoun(m, data[0], *(s16*)(p + 0x1ec));
         return 1;
     case 0x30003:
         fn_80398A34(m, *(s32*)(p + 0x1e0));
-        fn_80398700(m, data[0], *(s32*)(p + 0x1e0));
+        MsgMeasure_AddCounterNoun(m, data[0], *(s32*)(p + 0x1e0));
         return 1;
     case 0x30004:
         fn_80398A34(m, *(s32*)(p + 0x1e4));
-        fn_80398700(m, data[0], *(s32*)(p + 0x1e4));
+        MsgMeasure_AddCounterNoun(m, data[0], *(s32*)(p + 0x1e4));
         return 1;
     case 0x30005:
     {
@@ -2687,15 +2687,15 @@ extern "C" s32 fn_803997B8(MsgMeasure* m, s32 id, u8* data) {
     }
     case 0x30006:
         fn_80398A34(m, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x34));
-        fn_80398700(m, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x34));
+        MsgMeasure_AddCounterNoun(m, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x34));
         return 1;
     case 0x30007:
         fn_80398A34(m, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x36));
-        fn_80398700(m, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x36));
+        MsgMeasure_AddCounterNoun(m, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x36));
         return 1;
     case 0x30008:
         fn_80398A34(m, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
-        fn_80398700(m, 6, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
+        MsgMeasure_AddCounterNoun(m, 6, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
         return 1;
     }
     return 0;
