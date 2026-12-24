@@ -16,18 +16,19 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" s32 fn_80129200(Actor*);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
+// Actor 'CRGN': respawns a container, an item or an enemy at its position once the last one is gone.
 struct CRGNState {
     u8 pad00[0x90];
-    u32 flags90;
+    u32 flags90;     // spawn parameter: bits 0-3 what to spawn (15 = random), 5-15 allowed items, 16-19 allowed kinds
     u8 pad94[0x234 - 0x94];
-    u32 field234;
-    s32 field238;
-    u8 pad23c[0x240 - 0x23c];
-    s32 count240;
-    s32 count244;
-    s32 list248[10];
-    s32 list270[4];
-    u32 flags280;
+    u32 field234;    // what to spawn: 0 'CRTL', 2 'LSTI' item, 3 'NNJN', 15 random from list270
+    s32 field238;    // respawn timer
+    u8 pad23c[0x240 - 0x23c]; // handle of the spawned actor
+    s32 count240;    // number of entries in list248
+    s32 count244;    // number of entries in list270
+    s32 list248[10]; // allowed item kinds
+    s32 list270[4];  // allowed spawn kinds for field234 == 15
+    u32 flags280;    // spawn parameter passed to 'CRTL'
 };
 
 // Which spawn parameter bits allow each item, the bit of flags280 it sets, and the item
