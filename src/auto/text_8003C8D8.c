@@ -319,28 +319,58 @@ extern "C" void* sInstance__33JASGlobalInstance__12JAUSoundInfo;
 extern "C" void* __vt__10JAIAudible[];
 extern "C" void fn_8003B0B0(float* v);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, unsigned long size, unsigned long n);
-static inline void JAIAudibleChannel_init(char* c) {
-    *(f32*)(c + 0x0) = lbl_8053B2CC;
-    *(f32*)(c + 0x8) = lbl_8053B2CC;
-    *(f32*)(c + 0x4) = lbl_8053B2C8;
-    *(f32*)(c + 0xc) = lbl_8053B2D4;
-    *(f32*)(c + 0x10) = lbl_8053B2C8;
-}
 
-static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags, int ch) {
-    *(s32*)(p + 0x10) = -1;
-    *(f32*)(p + 0x4) = pos[0];
-    *(f32*)(p + 0x8) = pos[1];
-    *(f32*)(p + 0xc) = pos[2];
-    for (ch = 0; ch < 1; ch++) {
-        if ((flags & (1 << ch)) == 0) {
-            JAIAudibleChannel_init(p + 0x1c);
-            *(void**)(p + 0x18) = p + 0x1c;
-        } else {
-            *(void**)(p + 0x18) = 0;
+// JAUAudibleParam and JAUGenericAudible_ of JAUAudience.h, as this file's audibles have them
+struct FsaAudibleParam {
+    union {
+        struct {
+            u16 f0;
+            u16 f1;
+        } half;
+        u32 raw;
+    } _00;
+};
+
+struct FsaAudibleChannel {
+    void init() {
+        mParams[0] = 1.0f;
+        mParams[2] = 1.0f;
+        mParams[1] = 0.0f;
+        mParams[3] = 0.5f;
+        mParams[4] = 0.0f;
+    }
+
+    /* 0x00 */ f32 mParams[5]; // JASSoundParams
+    /* 0x14 */ f32 mRelPos[3];
+    /* 0x20 */ f32 mDistance;
+}; // Size: 0x24
+
+struct FsaAudible {
+    void init(const f32* pos, u32 channels) {
+        __construct_array(mChannels, fn_8003B0B0, 0, sizeof(FsaAudibleChannel), 1);
+        mParam._00.raw = 0xffffffff;
+        mPos[0] = pos[0];
+        mPos[1] = pos[1];
+        mPos[2] = pos[2];
+        for (int i = 0; i < 1; i++) {
+            if ((channels & (1 << i)) == 0) {
+                mChannels[i].init();
+                mChannel[i] = &mChannels[i];
+            } else {
+                mChannel[i] = 0;
+            }
         }
     }
-}
+    FsaAudibleChannel* getChannel(int index) { return mChannel[index]; }
+    void setAudibleParam(FsaAudibleParam param) { mParam = param; }
+
+    /* 0x00 */ void** mVtable;
+    /* 0x04 */ f32 mPos[3];
+    /* 0x10 */ FsaAudibleParam mParam;
+    /* 0x14 */ u32 field_0x14;
+    /* 0x18 */ FsaAudibleChannel* mChannel[1];
+    /* 0x1C */ FsaAudibleChannel mChannels[1];
+}; // Size: 0x40
 
 extern "C" void** fn_8003D03C(char* param_1, f32* param_2, u32* param_3, s32 param_4, u32 param_5) {
     struct Pair {
