@@ -308,7 +308,7 @@ extern "C" void fn_80435E20(char* this_) {
     }
 }
 
-extern "C" void fn_804361A8(char* this_) {
+extern "C" void OptionMenu_HandleInput(char* this_) {
     if (fn_80309C4C(lbl_8053AD30, 0x1100, *(s32*)(this_ + 0x54)) != 0) {
         if (*(u8*)(this_ + 0x6c) == 0) {
             if (*(u8*)(this_ + 0x68)) {
