@@ -496,15 +496,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
                 *(volatile f32*)&h->field_0C.z + *(volatile f32*)&h->field_3C.z < lbl_80542878) {
                 dv1 = *(JGeometry::TVec3f*)&h->field_0C;
                 dv1 -= *(JGeometry::TVec3f*)(self + 0xc);
-                f32 x0 = *(f32*)(self + 0x60);
-                f32 y0 = *(f32*)(self + 0x64);
-                f32 x1 = *(f32*)(self + 0x68);
-                f32 y1 = *(f32*)(self + 0x6c);
-                bool inside = false;
-                if (dv1.x >= x0 && dv1.y >= y0 && dv1.x < x1 && dv1.y < y1) {
-                    inside = true;
-                }
-                if (inside) {
+                if (isInsideRect(dv1, *(f32*)(self + 0x60), *(f32*)(self + 0x64), *(f32*)(self + 0x68), *(f32*)(self + 0x6c))) {
                     (*(Actor**)(self + 0x25c + i * 4))->v16();
                     *(Actor**)(self + 0x25c + i * 4) = 0;
                     if (dv1.y >= lbl_8054286C) {
