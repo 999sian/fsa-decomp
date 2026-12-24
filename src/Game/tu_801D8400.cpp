@@ -943,5 +943,6 @@ extern "C" BOOL fn_801D95F4(char* p) {
     }
     return ok;
 }
+#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
