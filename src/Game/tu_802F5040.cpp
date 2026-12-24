@@ -105,13 +105,6 @@ static inline GXColor TileShade802F(u8 shade,u8 alpha) {
     color.r=shade;color.g=shade;color.b=shade;color.a=alpha;
     return color;
 }
-static inline void WarpTileQuad802F(u16 tile, f32 x, f32 y, f32 top, f32 bottom) {
-    u16 index=tile&0xfff;
-    GXWGFifo.f32=x+top;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
-    GXWGFifo.f32=8.0f+x+top;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
-    GXWGFifo.f32=8.0f+x+bottom;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
-    GXWGFifo.f32=x+bottom;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
-}
 static inline void PlainTileQuad802F(u16 tile, f32 x, f32 y) {
     u16 index=tile&0xfff;
     GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
