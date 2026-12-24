@@ -310,11 +310,11 @@ static inline void oiwaUpdate(char* this_) {
     }
     *(s32*)(this_ + 0x23c) = *(s32*)(this_ + 0x23c) & 3;
     fn_801F2B7C(this_, 2, -1, 6);
-    id = fn_801F2718(this_, 'OIWA');
-    if (id != -1) {
-        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        d.sub(OIWA_POS(this_), OIWA_POS(other));
-        if (d.x > 0.0f) {
+    otherId = fn_801F2718(this_, 'OIWA');
+    if (otherId != -1) {
+        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), otherId);
+        delta.sub(OIWA_POS(this_), OIWA_POS(other));
+        if (delta.x > 0.0f) {
             *(f32*)(this_ + 0x3c) = 0.5f;
         } else {
             *(f32*)(this_ + 0x3c) = -0.5f;
