@@ -452,9 +452,9 @@ struct Gnl2Actor {
     s32 mState;                          // 0x230
     s32 mTimer;                          // 0x234
     s32 mLayout;                         // 0x238
-    s32 unk_23C;                         // 0x23C
+    s32 unk_23C;                         // 0x23C number of players (fn_80138A30)
     s32 mFlagId;                         // 0x240
-    s32 unk_244;                         // 0x244
+    s32 unk_244;                         // 0x244 bit 7 of mParam
     s32 mElapsed;                        // 0x248
     JGeometry::TVec3<f32> mHome;         // 0x24C
     JGeometry::TVec3<f32> mPointPos[4];  // 0x258
