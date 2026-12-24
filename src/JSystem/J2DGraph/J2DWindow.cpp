@@ -7,8 +7,6 @@
 #include "JSystem/JUtility/JUTResource.h"
 #include "types.h"
 
-volatile PPCWGPipe WindowFifo : GXFIFO_ADDR;
-
 // Initialize an empty window with white contents and no textures.
 J2DWindow::J2DWindow()
     : J2DPane()
