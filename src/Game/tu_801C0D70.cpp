@@ -48,7 +48,7 @@ extern "C" void fn_801C186C(void* p);
 extern "C" void fn_801C26FC(void* this_);
 extern "C" void fn_801C272C(void* this_);
 extern "C" void fn_801C27A8(void* this_);
-#pragma opt_propagation on
+#pragma opt_propagation off
 extern "C" void fn_801C0DCC(u16* this_) {
 	s32 n;
 	s32 i;
