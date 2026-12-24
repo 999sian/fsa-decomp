@@ -412,8 +412,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         Actor* h = *(Actor**)(self + 0x25c + i * 4);
         if (h == 0) {
             if (fn_8023EFEC(i) && fn_8023EEB4(i) == 'YASI') {
-                s32 handle = fn_8023EF50(i);
-                *(Actor**)(self + 0x25c + i * 4) = ActorPool_GetByHandle(GetActorPool(), handle);
+                *(Actor**)(self + 0x25c + i * 4) = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
             }
         } else if (h->field_11C == 0) {
             *(Actor**)(self + 0x25c + i * 4) = 0;
