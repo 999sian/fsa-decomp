@@ -3676,7 +3676,8 @@ inline s32 getMode7(char* p, s32& linked) {
     }
     return S32(p, 0x120c);
 }
-inline bool padActive7(char* p, s32& linked) {
+inline bool padActive7(char* p) {
+    s32 linked;
     bool ok;
     if (U8(p, 0xc80) == 0) {
         ok = false;
