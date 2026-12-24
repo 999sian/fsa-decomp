@@ -188,76 +188,82 @@ static inline void* thnkFindTarget(void* this_) {
 }
 extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 speed = 0.0f);
 extern "C" void fn_801D00B4(void* this_, s32 idx, void* out, f32 speed = 0.0f);
-// Sets the velocity that takes the THNK towards its target.
-static inline void thnkSteer(char* p, bool paused) {
-    if (0.0f != *(f32*)(p + 0x254) && !paused) {
-        f32 v[2];
-        v[0] = 0.0f;
-        v[1] = 0.0f;
-        if (*(u32*)(p + 0x230) & 0x4000) {
-            fn_801D01A0(p, p + 0x2c4, v, *(f32*)(p + 0x254));
-        } else if (*(u32*)(p + 0x230) & 0x20000) {
-            if (*(s32*)(p + 0x2a8) >= 0) {
-                fn_801D00B4(p, *(s32*)(p + 0x2a8), v, *(f32*)(p + 0x254));
-            }
-        } else {
-            void* found = thnkFindTarget(p);
-            if (found != 0) {
-                fn_801D01A0(p, (char*)found + 0xc, v, *(f32*)(p + 0x254));
-            }
-        }
-        *(f32*)(p + 0x3c) = v[0];
-        *(f32*)(p + 0x40) = v[1];
+#pragma opt_propagation off
+extern "C" void fn_801DE7AC(ThnkWork* self) {
+    u8 paused = fn_801CCF7C();
+    self->mVelX = 0.0f;
+    self->mVelY = 0.0f;
+    if (self->mState != 0xa) {
+        self->mVelZ = 0.0f;
     }
-}
-// Sets the vertical speed for the current state.
-static inline void thnkSetRise(char* p, bool paused) {
-    switch (*(s32*)(p + 0x248)) {
-    case 2:
-        if (!paused) {
-            *(f32*)(p + 0x44) = -0.15f;
-        }
-        break;
-    case 4:
-        if (!paused) {
-            if (*(u32*)(p + 0x230) & 0x80000) {
-                *(f32*)(p + 0x44) = 0.1f;
+    if (self->mState != THNK_WAIT) {
+        if (0.0f != self->mSpeed && !paused) {
+            f32 vel[2];
+            vel[0] = 0.0f;
+            vel[1] = 0.0f;
+            if (self->mFlags & 0x4000) {
+                fn_801D01A0(self, self->mGoal, vel, self->mSpeed);
+            } else if (self->mFlags & THNK_TARGET_PLAYER) {
+                if (self->mPlayer >= 0) {
+                    fn_801D00B4(self, self->mPlayer, vel, self->mSpeed);
+                }
             } else {
-                *(f32*)(p + 0x44) = *(s32*)(p + 0x2bc) >= 0 ? 0.15f : 0.3f;
+                ThnkWork* found = 0;
+                s32 id = self->mTargetIds[0];
+                if (id >= 0) {
+                    found = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), id);
+                }
+                if (found == 0) {
+                    id = self->mTargetIds[1];
+                    if (id >= 0) {
+                        found = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), id);
+                    }
+                }
+                if (found == 0) {
+                    id = self->mTargetIds[2];
+                    if (id >= 0) {
+                        found = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), id);
+                    }
+                }
+                if (found != 0) {
+                    fn_801D01A0(self, &found->mPosX, vel, self->mSpeed);
+                }
             }
+            self->mVelX = vel[0];
+            self->mVelY = vel[1];
         }
-        break;
-    case 10: {
-        *(f32*)(p + 0x44) += -0.1f;
-        f32 lim = -lbl_8053EFBC;
-        if (*(f32*)(p + 0x44) < lim) {
-            *(f32*)(p + 0x44) = lim;
+        switch (self->mState) {
+        case THNK_DESCEND:
+            if (!paused) {
+                self->mVelZ = -0.15f;
+            }
+            break;
+        case THNK_ASCEND:
+            if (!paused) {
+                if (self->mFlags & 0x80000) {
+                    self->mVelZ = 0.1f;
+                } else {
+                    self->mVelZ = self->mRupeeId >= 0 ? 0.15f : 0.3f;
+                }
+            }
+            break;
+        case 10: {
+            self->mVelZ += -0.1f;
+            f32 lim = -lbl_8053EFBC;
+            if (self->mVelZ < lim) {
+                self->mVelZ = lim;
+            }
+            break;
         }
-        break;
-    }
-    case 18:
-        if (!paused) {
-            *(f32*)(p + 0x44) = -0.1f;
+        case 18:
+            if (!paused) {
+                self->mVelZ = -0.1f;
+            }
+            break;
         }
-        break;
     }
 }
-#pragma opt_lifetimes off
-extern "C" void fn_801DE7AC(void* this_) {
-    char* p = (char*)this_;
-    bool paused = false;
-    paused = thnkIsPaused();
-    *(f32*)(p + 0x3c) = 0.0f;
-    *(f32*)(p + 0x40) = 0.0f;
-    if (*(s32*)(p + 0x248) != 0xa) {
-        *(f32*)(p + 0x44) = 0.0f;
-    }
-    if (*(s32*)(p + 0x248) != 0) {
-        thnkSteer(p, paused);
-        thnkSetRise(p, paused);
-    }
-}
-#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 extern "C" void fn_801DE9C0(void* this_) {
     fn_801CE2BC();
     fn_8021835C(this_);
