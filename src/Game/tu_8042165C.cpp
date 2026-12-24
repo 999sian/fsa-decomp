@@ -934,7 +934,7 @@ extern "C" void fn_80423804(u8* hud, u32 playerIndex) {
 }
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
-extern "C" void fn_80423DF0(u8* this_, s32 i) {
+extern "C" void Hud_UpdatePlayerItemIcon(u8* this_, s32 i) {
     u8* pane;
     u8 flag;
     s32 idx = -1;
@@ -1458,7 +1458,7 @@ static inline void HudUpdatePlayer(void* obj, s32 i) {
                 GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xde8))[i])[0xb0] = 1;
             }
         }
-        fn_80423DF0(this_, i);
+        Hud_UpdatePlayerItemIcon(this_, i);
         if ((lbl_8053AAF8[0x83] >> (i * 2) & 3U) == 2) {
             if (!(this_[0x25a] & mask)) {
                 if (fn_8023BD70(i)) {
