@@ -510,27 +510,22 @@ extern "C" u8 fn_801E44CC(const f32* p, const f32* a, f32* b, f32* n) {
     }
     return ret;
 }
-extern "C" void fn_801E4618(char* param_1, f32* param_2, u8 param_3) {
+extern "C" void fn_801E4618(const char* param_1, f32* param_2, u8 param_3) {
+    JGeometry::TBox2<f32>* box = (JGeometry::TBox2<f32>*)param_2;
     if (param_3 != 0) {
-        f32 x = *(f32*)(param_1 + 0x5e0);
-        f32 y = *(f32*)(param_1 + 0x5e4);
-        f32 out2 = lbl_8053F510 * (f32)*(u8*)(param_1 + 0x5e8) + x;
-        f32 out3 = lbl_8053F510 * (f32)*(u8*)(param_1 + 0x5e9) + y;
-        param_2[0] = x;
-        param_2[1] = y;
-        param_2[2] = out2;
-        param_2[3] = out3;
+        f32 y = *(const f32*)(param_1 + 0x5e4);
+        f32 x = *(const f32*)(param_1 + 0x5e0);
+        box->set(x, y, x + 16.0f * *(const u8*)(param_1 + 0x5e8), y + 16.0f * *(const u8*)(param_1 + 0x5e9));
     } else {
         f32* p;
-        s32 idx = *(s32*)(param_1 + 0x5d8);
+        s32 idx = *(const s32*)(param_1 + 0x5d8);
         char* base = fn_802D6A9C();
         if (idx < 8) {
             p = (f32*)(base + 0xcc);
         } else {
             p = (f32*)(base + 0xdc);
         }
-        JGeometry::TBox2<f32>* box = (JGeometry::TBox2<f32>*)param_2;
-        if (*(u32*)(param_1 + 0x230) & 0x2000) {
+        if (*(const u32*)(param_1 + 0x230) & 0x2000) {
             box->set(160.0f + p[0], 80.0f + p[1], p[2] - 160.0f, p[3] - 112.0f);
         } else {
             box->set(80.0f + p[0], 128.0f + p[1], p[2] - 80.0f, p[3] - 96.0f);
