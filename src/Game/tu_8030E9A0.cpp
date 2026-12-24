@@ -210,7 +210,8 @@ static inline void SmriWakePartner(SmriActor* p) {
 static inline s32 SmriFindNext(s32 index) {
     return ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
 }
-static inline void SmriWakePartnerFrom(SmriActor* p, s32 index) {
+static inline void SmriWakePartnerFrom(SmriActor* p) {
+    s32 index=-1;
     for(;;){
         s32 found=SmriFindNext(index);
         index=found;
