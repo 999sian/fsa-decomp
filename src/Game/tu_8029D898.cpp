@@ -340,71 +340,13 @@ static inline s32 NextTileRow(s32 tile) {
     return next;
 }
 
-#define TILE_BLOCK_BODY(ROOM)                                                        \
-    rowTile = tile + 0x10;                                                           \
-    if ((tile & 0x100) != (rowTile & 0x100)) {                                       \
-        rowTile = tile + 0x110;                                                      \
-    }                                                                                \
-    row = (const u16*)((const u8*)lbl_8046C528 + offset);                            \
-    for (i = 0; i < 4; i++) {                                                        \
-        column = rowTile;                                                            \
-        cursor = row;                                                                \
-        for (j = 0; j < 4; j++) {                                                    \
-            value = *cursor;                                                         \
-            fn_802D782C(fn_802D6A9C(), 1);                                           \
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), ROOM, column, value);        \
-            column++;                                                                \
-            if ((column & 0xf) == 0) {                                               \
-                column += 0xf0;                                                      \
-            }                                                                        \
-            cursor++;                                                                \
-        }                                                                            \
-        rowTile = NextTileRow(rowTile);                                              \
-        row += 4;                                                                    \
-    }
-static inline void PutTileBlockA(s32 room, s32 tile, s32 offset) {
-    s32 i; const u16* cursor; u16 value; const u16* row; s32 column; s32 j; s32 rowTile;
-    TILE_BLOCK_BODY(room)
-}
-static inline void PutTileBlockB(s32 room, s32 tile, s32 offset) {
-    s32 rowTile; s32 j; s32 column; const u16* row; u16 value; const u16* cursor; s32 i;
-    TILE_BLOCK_BODY(room)
-}
-static inline void PutTileBlockC(u32 room, s32 tile, s32 offset) {
-    s32 rowTile; s32 j; s32 column; const u16* row; u16 value; const u16* cursor; s32 i;
-    TILE_BLOCK_BODY(room)
-}
-static inline void PutTileBlockD(s32 baseRoom, s32 tile, s32 offset) {
-    s32 column; s32 i; const u16* cursor; s32 room; u16 value; const u16* row; s32 j; s32 rowTile;
-    room = baseRoom;
-    TILE_BLOCK_BODY(room)
-}
-static inline void PutTileBlockE(s32 baseRoom, s32 tile, s32 offset) {
-    s32 i; const u16* cursor; u32 room; u16 value; const u16* row; s32 column; s32 j; s32 rowTile;
-    room = baseRoom;
-    TILE_BLOCK_BODY(room)
-}
-static inline void PutTileBlockF(s32 baseRoom, s32 tile, s32 offset) {
-    s32 rowTile; s32 j; s32 column; const u16* row; u16 value; u32 room; const u16* cursor; s32 i;
-    room = baseRoom;
-    TILE_BLOCK_BODY(room)
-}
-// Puts the lower layer's 4x4 block of tiles, one row below `tile`.
-static inline void PutTileBlockBelow(s32 baseRoom, s32 tile, s32 offset) {
-    s32 i;
-    const u16* cursor;
-    u32 room;
-    u16 value;
-    const u16* row;
-    s32 rowTile;
+// Puts a 4x4 block of tiles whose top left corner is `tile`.
+static inline void PutTileBlock(u32 room, s32 rowTile, const u16* row) {
     s32 column;
     s32 j;
-    rowTile = tile + 0x10;
-    if ((tile & 0x100) != (rowTile & 0x100)) {
-        rowTile = tile + 0x110;
-    }
-    room = baseRoom;
-    row = (const u16*)((const u8*)lbl_8046C528 + offset);
+    u16 value;
+    const u16* cursor;
+    s32 i;
     for (i = 0; i < 4; i++) {
         column = rowTile;
         cursor = row;
@@ -435,13 +377,20 @@ extern "C" void fn_8029D898(void* a, s32 b) {
 #pragma opt_propagation off
 #pragma opt_common_subs on
 extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 layer, s32 kind) {
-    u32 upper;
-    s32 offset;
-    s32 start;
-    u16 value;
-    u16* cursor;
-    u16* row;
+    s32 lowerRowTile;
+    s32 lowerColumn;
+    s32 lowerJ;
+    u16* lowerRow;
+    u16 lowerValue;
+    u32 lower;
+    u16* lowerCursor;
+    s32 lowerI;
     s32 rowTile;
+    u16* row;
+    u16* cursor;
+    u16 value;
+    s32 start;
+    u32 upper;
     s32 column;
     s32 i;
     s32 j;
@@ -471,9 +420,8 @@ extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 l
     }
     rowTile = (((y - 0x30) & 0x100) << 1) | ((x - 0x10) & 0x100) | ((y - 0x30) & 0xf0) | (((x - 0x10) >> 4) & 0xf);
     upper = room + layer;
-    offset = kind * 0x28;
     start = rowTile;
-    row = (u16*)((u8*)lbl_8046C5A0 + offset);
+    row = (u16*)((u8*)lbl_8046C5A0 + kind * 0x28);
     for (i = 0; i < 4; i++) {
         column = rowTile;
         cursor = row;
@@ -490,37 +438,27 @@ extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 l
         rowTile = NextTileRow(rowTile);
         row += 4;
     }
-    {
-        s32 i;
-        u16* cursor;
-        u32 lower;
-        u16 value;
-        u16* row;
-        s32 column;
-        s32 j;
-        s32 rowTile;
-        rowTile = start + 0x10;
-        if ((start & 0x100) != (rowTile & 0x100)) {
-            rowTile = start + 0x110;
-        }
-        lower = room;
-        row = (u16*)((u8*)lbl_8046C528 + offset);
-        for (i = 0; i < 4; i++) {
-            column = rowTile;
-            cursor = row;
-            for (j = 0; j < 4; j++) {
-                value = *cursor;
-                fn_802D782C(fn_802D6A9C(), 1);
-                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), lower, column, value);
-                column++;
-                if ((column & 0xf) == 0) {
-                    column += 0xf0;
-                }
-                cursor++;
+    lowerRowTile = start + 0x10;
+    if ((start & 0x100) != (lowerRowTile & 0x100)) {
+        lowerRowTile = start + 0x110;
+    }
+    lower = room;
+    lowerRow = (u16*)((u8*)lbl_8046C528 + kind * 0x28);
+    for (lowerI = 0; lowerI < 4; lowerI++) {
+        lowerColumn = lowerRowTile;
+        lowerCursor = lowerRow;
+        for (lowerJ = 0; lowerJ < 4; lowerJ++) {
+            lowerValue = *lowerCursor;
+            fn_802D782C(fn_802D6A9C(), 1);
+            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), lower, lowerColumn, lowerValue);
+            lowerColumn++;
+            if ((lowerColumn & 0xf) == 0) {
+                lowerColumn += 0xf0;
             }
-            rowTile = NextTileRow(rowTile);
-            row += 4;
+            lowerCursor++;
         }
+        lowerRowTile = NextTileRow(lowerRowTile);
+        lowerRow += 4;
     }
 }
 #pragma opt_common_subs reset
