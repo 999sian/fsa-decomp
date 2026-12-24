@@ -1357,11 +1357,19 @@ static inline f32 SpriteDepth802F(const u8* param, f32 height) {
     }
     return (layer << 10) + (sub << 7);
 }
-static inline f32 SpriteDepth802F(const u8* param, const f32* pos) {
-    u8 front = (*(u8**)((u8*)lbl_8053AB10 + 0x20))[0xe461];
-    if (!front || (front = param[0x20]) != 0) {
-        front = pos[2] > 0.0f;
+static inline u8 SpriteInFront802F(const u8* param, const f32* pos) {
+    u8 front;
+    if ((*(u8**)((u8*)lbl_8053AB10 + 0x20))[0xe461]) {
+        front = param[0x20];
+        if (!front) {
+            return front;
+        }
     }
+    front = pos[2] > 0.0f;
+    return front;
+}
+static inline f32 SpriteDepth802F(const u8* param, const f32* pos) {
+    u8 front = SpriteInFront802F(param, pos);
     s32 layer = (s8)param[0x1c];
     s32 sub = (s8)param[0x1d];
     if (front && layer < 1) {
@@ -1394,14 +1402,15 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     fn_802F5570(((u8*)base),((f32*)elem),((u8*)ptr),origin,&resolved,matrix,(u8*)&record);
     f32 depth;
     if (resolved) {
-        depth=SpriteDepth802F(resolved, origin[2]);
+        depth=SpriteDepth802F(resolved, origin);
     } else depth=0.0f;
     fn_802F91AC(((u8*)base),origin,resolved,&transformed,depth);
     fn_802F8F0C(((u8*)base),resolved);
-    s32 index = count-1;
-    u8* source = ((u8*)a) + (start + index*6);
+    u8* source;
     s32 offsetY=4.0f*(1.0f-scaleY);
     s32 offsetX=4.0f*(1.0f-scaleX);
+    s32 index = count-1;
+    source = (u8*)a + (start + index*6);
     for (;index>=0;index--,source-=6) {
         object.y=source[0];
         object.affine=source[1]&3;
@@ -1439,7 +1448,7 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
         width=size[0]*8;
         height=size[1]*8;
         if (object.x&0x100) x=(s16)(object.x|0xfe00);
-        else x=(u8)object.x;
+        else x=(u8)((*(u16*)((u8*)&object+2)>>7)&0xff);
         z=0.0f;
         y=-(f32)(s8)(*(u8*)&object);
         if (!transformed) {
