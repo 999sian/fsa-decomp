@@ -39,7 +39,8 @@ struct Tu80333E8CSelf {
     virtual void v16();
     virtual void v17();
     virtual void v18();
-    virtual u8 v19(u32 a);
+    virtual u8 v19(s32 room, const JGeometry::TVec3f* pos);
+    u8 v19(u32 room) { return v19(room, (const JGeometry::TVec3f*)((char*)this + 0xc)); }
 };
 
 
