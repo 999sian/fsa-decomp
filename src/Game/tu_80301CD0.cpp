@@ -475,6 +475,9 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
 }
 
 extern "C" void fn_80302F9C(u8*, u8, u8, f32);
+static inline void tu80301_drawListSprite(Slot_80301CD0* s, u8 a0, u8 m0, s32 slot) {
+    fn_80302F9C((u8*)s, a0, m0, lbl_80506D78[slot]);
+}
 #pragma opt_common_subs on
 #pragma opt_propagation off
 extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
