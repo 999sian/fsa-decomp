@@ -90,8 +90,20 @@ static inline void checkWarpPlayers(WarpActor* actor, f32 left, f32 bottom, f32 
 static inline JPABaseEmitter* spawnWarpEmitter(WarpActor* actor, void* pos, s32 effect) {
     return (JPABaseEmitter*)SpawnParticleEffect(S32(actor,4),pos,effect,1,2,0,0,1,1.0f);
 }
-static inline JPABaseEmitter* spawnWarpEffect(WarpActor* actor, void* pos, s32 effect, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale) {
-    return (JPABaseEmitter*)SpawnParticleEffect(S32(actor,4),pos,effect,a,b,c,d,e,scale);
+static inline void createWarpEmitter(WarpActor* actor, s32 i) {
+    JGeometry::TVec3<f32> pos(actor->mPos.x,16.0f+actor->mPos.y,actor->mPos.z);
+    actor->emitters[i]=(JPABaseEmitter*)SpawnParticleEffect(actor->mRoom,&pos,lbl_805420A0[i],1,2,0,0,1,1.0f);
+}
+static inline void createWarpEmitterRef(JPABaseEmitter*& emitter, WarpActor* actor, s32 effect) {
+    if(emitter==0) {
+        JGeometry::TVec3<f32> pos(actor->mPos.x,16.0f+actor->mPos.y,actor->mPos.z);
+        emitter=(JPABaseEmitter*)SpawnParticleEffect(actor->mRoom,&pos,effect,1,2,0,0,1,1.0f);
+    }
+}
+static inline void setWarpEmitterPos(JGeometry::TVec3<f32>* pos, const Vec& origin, f32 height) {
+    pos->x=origin.x;
+    pos->y=height+origin.y;
+    pos->z=origin.z;
 }
 
 #pragma opt_lifetimes on
@@ -141,8 +153,13 @@ extern "C" void fn_80338AE4(WarpActor* p) {
                 if(actor->inside[i]) {
                     S32(actor,0x234)++;
                     if(actor->emitters[i]==0) {
+                        f32 x=F32(actor,0xc);
+                        f32 y=16.0f+F32(actor,0x10);
+                        f32 z=F32(actor,0x14);
                         s32 room=S32(actor,4);
-                        emitterPos.set(F32(actor,0xc),16.0f+F32(actor,0x10),F32(actor,0x14));
+                        emitterPos.x=x;
+                        emitterPos.y=y;
+                        emitterPos.z=z;
                         actor->emitters[i]=(JPABaseEmitter*)SpawnParticleEffect(room,&emitterPos,lbl_805420A0[i],1,2,0,0,1,1.0f);
                     }
                 } else stopWarpEmitter(actor->emitters[i]);
@@ -184,8 +201,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
                 if(actor->linked[owner]) {
                     otherPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(owner);
                     s32 n=fn_8022E8D4(i);
-                    f32 dx=movePos.x-otherPos.x;
-                    if(dx<16.0f*(f32)n && dx > -16.0f*(f32)n) {
+                    if(movePos.x-otherPos.x<16.0f*(f32)n && movePos.x-otherPos.x > -16.0f*(f32)n) {
                         if(otherPos.x>F32(actor,0xc)) movePos.x -= (f32)n;
                         else movePos.x += (f32)n;
                     }
