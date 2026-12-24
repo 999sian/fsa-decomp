@@ -51,7 +51,7 @@ extern u8 lbl_8053ABE8;
 extern s32 lbl_8053ABEC;
 extern u8 lbl_8053ABF0;
 extern u8* lbl_8053AAF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern f32 lbl_8053E930;
 extern const f32 lbl_8053E934, lbl_8053E938, lbl_8053E93C, lbl_8053E940, lbl_8053E944, lbl_8053E948,
     lbl_8053E94C, lbl_8053E950, lbl_8053E954, lbl_8053E958, lbl_8053E95C, lbl_8053E960, lbl_8053E964, lbl_8053E968,
@@ -434,7 +434,7 @@ extern "C" void fn_801B29EC(u8* p) {
                 *(u8*)(a + 0x11c) = 0;
             }
         }
-        Sound_StartBgm(lbl_8053AF80, 0x1000022, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x1000022, 0, 0);
         *(s32*)(p + 0x310) = -1;
         *(s32*)(p + 0x2f8) = 1;
         break;

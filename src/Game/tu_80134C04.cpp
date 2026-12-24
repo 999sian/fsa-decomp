@@ -157,7 +157,7 @@ void fn_80134FC4(void* thisPtr, u8 val)
 // ---- small accessors ----
 extern char* lbl_8053AB10;
 extern char* lbl_8053AAF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern "C" void fn_80458658(void*, s32);
 extern "C" void fn_80021840(void);
 extern "C" void fn_802AC8AC(void*, s32);
@@ -184,7 +184,7 @@ extern "C" void fn_80134D14(void*, u8 v) { *(u8*)(lbl_8053AAF8 + 0x88) = v; }
 extern "C" void fn_80134FE0(u8* this_, u8 v) {
     this_[0x94] = v;
     if (this_[0x94] == 1) {
-        fn_80458658(lbl_8053AF80, this_[0x94]);
+        fn_80458658(gSoundMgr, this_[0x94]);
     } else {
         this_[0x95] = 1;
     }
@@ -1134,7 +1134,7 @@ extern u8 lbl_8053A951;
 extern void (*lbl_8053A93C)(s32, s32);
 extern s32 lbl_8053A940;
 extern void* lbl_8053AD30;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053ACA0;
 extern void* lbl_8053AD80;
 extern void* lbl_8053AD88;
@@ -1221,12 +1221,12 @@ extern "C" void fn_80137300(char* this_) {
             } else if (tu80134IsMenuMode()) {
                 if ((fn_802DCD0C(fn_802D6A9C()) == 1 && *(u8*)(this_ + 0xfc) != 0) ||
                     (((u8 (*)(void))fn_802DEBF8)() &&
-                     (*(u32*)((char*)lbl_8053AF80 + 0x58) == 0x100002c ||
-                      *(u32*)((char*)lbl_8053AF80 + 0x58) == 0x100001d ||
-                      *(u32*)((char*)lbl_8053AF80 + 0x58) - 0x100001f <= 1 ||
-                      *(u32*)((char*)lbl_8053AF80 + 0x58) == 0x100002b)) ||
-                    (fn_802DEBA0() && (*(u32*)((char*)lbl_8053AF80 + 0x58) == 0x1000026 ||
-                                       *(u32*)((char*)lbl_8053AF80 + 0x58) == 0x1000028))) {
+                     (*(u32*)((char*)gSoundMgr + 0x58) == 0x100002c ||
+                      *(u32*)((char*)gSoundMgr + 0x58) == 0x100001d ||
+                      *(u32*)((char*)gSoundMgr + 0x58) - 0x100001f <= 1 ||
+                      *(u32*)((char*)gSoundMgr + 0x58) == 0x100002b)) ||
+                    (fn_802DEBA0() && (*(u32*)((char*)gSoundMgr + 0x58) == 0x1000026 ||
+                                       *(u32*)((char*)gSoundMgr + 0x58) == 0x1000028))) {
                     ok = 0;
                 }
             }
@@ -1679,7 +1679,7 @@ extern "C" void fn_80137300(char* this_) {
     fn_80459674(*(void**)(this_ + 0xa0));
     if (*(u8*)(this_ + 0x95) == 1) {
         *(u8*)(this_ + 0x95) = 0;
-        fn_80458658(lbl_8053AF80, 0);
+        fn_80458658(gSoundMgr, 0);
     }
     fn_8013BBBC(lbl_8053AB10);
     fn_80304FB0(*(void**)(this_ + 0xc));

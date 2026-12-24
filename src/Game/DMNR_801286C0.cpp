@@ -25,7 +25,7 @@ inline u8 requestMessage(s32 player, s32 id, u32 room, const JGeometry::TVec3<f3
     return fn_8038BD08(player, id, room, &copy, flags);
 }
 extern "C" void* sManager__8JUTVideo;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" const f32 lbl_8053CAE0;
 extern "C" const f32 lbl_8053CAE4;
 extern "C" const f32 lbl_8053CAE8;
@@ -52,7 +52,7 @@ static inline void spawnCase4Inner(void* p) {
     SpawnParticleEffect(*(s32*)((u8*)p + 4), pos, lbl_8053CAE8, 0x33d, 1, 2, 0, 0, 1);
 }
 static inline void spawnCase4(void* p) {
-    fn_80458F9C(lbl_8053AF80, 0x3c);
+    fn_80458F9C(gSoundMgr, 0x3c);
     u8* obj = (u8*)getInstance__10ScreenFadeFv();
     obj[1] = 0;
     spawnCase4Inner(p);
@@ -92,7 +92,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         break;
     }
     case 1: {
-        Sound_StartBgm(lbl_8053AF80, 0x100002c, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x100002c, 0, 0);
         fn_80118454(fn_8011921C());
         u8* screenFade = (u8*)getInstance__10ScreenFadeFv();
         screenFade[1] = 0;
@@ -117,7 +117,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         break;
     }
     case 6:
-        Sound_StartBgm(lbl_8053AF80, 0x100001d, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x100001d, 0, 0);
         Actor_CreateByID(GetActorPool(), 'SEV2', *(s32*)((u8*)actor + 4), (u8*)actor + 0xc, 0x2000, -1, -1);
         break;
     case 7: {
@@ -130,7 +130,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
     }
     case 8:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x10e, 0, 2, 0, 0, 0x3c, 0);
-        fn_80458F9C(lbl_8053AF80, 0x96);
+        fn_80458F9C(gSoundMgr, 0x96);
         break;
     case 9: {
         s32 eventHandle = fn_801F7A08(GetActorPool(), 'SEV2');
@@ -217,7 +217,7 @@ extern "C" s32 fn_803865B8(s32 a);
 extern "C" void fn_80388EEC(s32 a);
 extern "C" void fn_80458F9C(void* p, s32 x);
 extern "C" void fn_801186B0(void* p, s32 x);
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" const f32 lbl_8053CAF8;
 extern "C" const f32 lbl_8053CAFC;
 extern "C" const f32 lbl_8053CB00;
@@ -262,7 +262,7 @@ extern "C" void fn_80128CCC(char* p) {
     switch (*(s32*)(p + 0x230)) {
     case 0:
         if (*(u8*)fn_8011921C() == 0) {
-            fn_80458F9C(lbl_8053AF80, 0x3c);
+            fn_80458F9C(gSoundMgr, 0x3c);
             fn_801186B0(fn_8011921C(), 0xc);
         }
         break;

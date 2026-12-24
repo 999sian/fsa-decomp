@@ -120,7 +120,7 @@ extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, JGeometry::TVec2<
 extern f32 lbl_80540790;
 extern "C" void fn_80230FD0(s32 h, s32 id);
 extern "C" void PlayMenuSound(void* p, s32 a, s32 b);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 // Shared tail of the fn_802A02A8 tile cases: re-tile pos with value, then refresh.
 static inline s32 fn_802A02A8_Refresh(JGeometry::TVec2<f32>* pos, u32 room, u16 value, s32 p3) {
     JGeometry::TVec2<f32> t = *pos;
@@ -947,7 +947,7 @@ if(tile>=0x40&&tile<=0x44) {
  fn_80230FD0(h,0x20025);Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x69) {
  WaveLiftRetile(&p, room, 0x7a, 1);{ void* handle=Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }
- PlayMenuSound(lbl_8053AF80,3,-1);Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+ PlayMenuSound(gSoundMgr,3,-1);Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x68) {WaveLiftRetile(&p, room, 0x12, 1);{ void* handle=Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x6a) {WaveLiftRetile(&p, room, 0x50, 1);{ void* handle=Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x70||tile==0x75||tile==0x6b) {
@@ -1064,7 +1064,7 @@ extern "C" s32 fn_802A02A8(char* waveController, const volatile JGeometry::TVec2
             fn_802D7D00(fn_802D6A9C(), room, flagSlotOrActorCount, 1);
         }
         fn_80230FD0((s32)playerSlot, 0x20007);
-        PlayMenuSound(lbl_8053AF80, 3, -1);
+        PlayMenuSound(gSoundMgr, 3, -1);
         return 0;
     }
     case 0x16:
@@ -1321,7 +1321,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
                     Actor_CreateByID(GetActorPool(),0x444d594b,r,(JGeometry::TVec2f*)&effectPos,spawnBits+0xd5,-1,-1);
                 }
             }
-        } else PlayMenuSound(lbl_8053AF80,6,-1);
+        } else PlayMenuSound(gSoundMgr,6,-1);
         return 0;
     }
     if(*((u8*)lbl_8053AAF8+0x7e)==1) {
@@ -1743,7 +1743,7 @@ extern "C" void fn_802A20F0(char* self, const JGeometry::TVec2<f32>* pos_, int w
 if(*(u16*)(self+0x24)==105){void* id;WaveCutTile(pos,r,122);
 id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
 ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
-PlayMenuSound(lbl_8053AF80,3,-1);}
+PlayMenuSound(gSoundMgr,3,-1);}
 else if(*(u16*)(self+0x24)==104){void* id;WaveCutTile(pos,r,18);
 id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
 ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();

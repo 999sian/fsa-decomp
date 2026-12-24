@@ -148,7 +148,7 @@ extern s32 lbl_804AF888[];
 extern "C" f32* getBounds__7J2DPaneFv(void* this_);
 extern "C" s32 fn_80388EEC(s32 idx);
 extern "C" void PlayMenuSound(void* obj, s32 id, s32 v);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern u8 lbl_8050DB0C[];
 extern u8 gSaveSlots[];
 extern void* lbl_8053AD30;
@@ -461,7 +461,7 @@ extern const f64 lbl_805433B8;
 extern "C" s32 fn_80388EEC(s32 i);
 extern "C" void PlayMenuSound(void* a, s32 b, s32 c);
 extern u8 lbl_80476270[];
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053AD68;
 extern "C" void fn_80128C58(u8 a);
 extern "C" void fn_8013A884(void* color);
@@ -748,7 +748,7 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
             *(s32*)(entry + 0x30) = -99999;
         }
         p->mode = 6;
-        PlayMenuSound(lbl_8053AF80, 0xb, -1);
+        PlayMenuSound(gSoundMgr, 0xb, -1);
         for (s32 i = 0; i < 30; i++) {
             if (p->emitters[i] != 0) {
                 JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
@@ -949,7 +949,7 @@ extern "C" void fn_803AB494(void* this_) {
 extern "C" void PlayMenuSound(void* p1, s32 p2, s32 p3);
 extern "C" void fn_803B35F8(void* this_, u32 flag);
 
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 
 extern void* lbl_8053AD30;
 extern "C" u32 Pad_IsTriggered(void* p, s32 a, s32 b);
@@ -1140,13 +1140,13 @@ extern "C" void fn_803ABCEC(Menu_Slide* p) {
             winnerResult->winMask = 1 << p->ids[0];
             winnerResult->setWinner(result->mode, winnerRecordIndex, p->ids[0]);
             if (p->m4c8 != 0xff) {
-                PlayMenuSound(lbl_8053AF80, 0x11, -1);
+                PlayMenuSound(gSoundMgr, 0x11, -1);
             }
         } else {
             GameResult_setWinner(mode, subMode, 0xff);
-            PlayMenuSound(lbl_8053AF80, 0x2b, -1);
+            PlayMenuSound(gSoundMgr, 0x2b, -1);
         }
-        PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+        PlayMenuSound(gSoundMgr, 0x2c, -1);
         p->m4c1 = 0x21;
     } else if (framesLeft >= 0x8a) {
         f32 slideOffset = -150.0f * ((f32)(12 - (framesLeft - 0x8a)) / 12.0f);
@@ -1261,19 +1261,19 @@ extern "C" void fn_803AC6FC(Menu_Score* p) {
             }
         }
         if (p->m4c8 != 0xff) {
-            PlayMenuSound(lbl_8053AF80, 0xf, -1);
-            PlayMenuSound(lbl_8053AF80, 0x2a, -1);
+            PlayMenuSound(gSoundMgr, 0xf, -1);
+            PlayMenuSound(gSoundMgr, 0x2a, -1);
         } else {
-            PlayMenuSound(lbl_8053AF80, 0x2d, -1);
+            PlayMenuSound(gSoundMgr, 0x2d, -1);
         }
         p->doneCount = 0;
         p->m4c1 = 0x1e;
     } else {
         if (done != p->doneCount) {
             p->doneCount = done;
-            PlayMenuSound(lbl_8053AF80, 0x10, -1);
+            PlayMenuSound(gSoundMgr, 0x10, -1);
         }
-        PlayMenuSound(lbl_8053AF80, 0xe, -1);
+        PlayMenuSound(gSoundMgr, 0xe, -1);
     }
 }
 
@@ -1297,7 +1297,7 @@ extern "C" void fn_803AC998(Menu_Slide* p) {
             }
             PANE(0xa4)->show();
             MOVE_TO(0xa4, 0x40c, );
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
@@ -1346,7 +1346,7 @@ extern "C" void fn_803AC998(Menu_Slide* p) {
                     MOVE_TO(0xa0, 0x410, );
                 }
             }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
@@ -1433,10 +1433,10 @@ extern "C" void fn_803ACDA4(Menu_Hits* menu) {
             }
         }
         if (results->m4c8 != 0xff) {
-            PlayMenuSound(lbl_8053AF80, 0xf, -1);
-            PlayMenuSound(lbl_8053AF80, 0x2a, -1);
+            PlayMenuSound(gSoundMgr, 0xf, -1);
+            PlayMenuSound(gSoundMgr, 0x2a, -1);
         } else {
-            PlayMenuSound(lbl_8053AF80, 0x2d, -1);
+            PlayMenuSound(gSoundMgr, 0x2d, -1);
         }
         if (menu->count == 3) {
             if (results->m4c8 == 0) {
@@ -1455,9 +1455,9 @@ extern "C" void fn_803ACDA4(Menu_Hits* menu) {
     } else {
         if (finishedPlayers != menu->doneCount) {
             menu->doneCount = finishedPlayers;
-            PlayMenuSound(lbl_8053AF80, 0x10, -1);
+            PlayMenuSound(gSoundMgr, 0x10, -1);
         }
-        PlayMenuSound(lbl_8053AF80, 0xe, -1);
+        PlayMenuSound(gSoundMgr, 0xe, -1);
     }
 }
 
@@ -1469,7 +1469,7 @@ extern "C" void fn_803AD220(Menu_Slide* p) {
             { f32 x = PANE(0x9c)->getBounds()->i.x; PANE(0x9c)->move(x, PY(0x404)); }
             PANE(0x98)->show();
             { f32 x = PANE(0x98)->getBounds()->i.x; PANE(0x98)->move(x, PY(0x408)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
@@ -1496,7 +1496,7 @@ extern "C" void fn_803AD220(Menu_Slide* p) {
         PANE(0x98)->move(x, PY(0x408) + off);
         if (p->timer == 0x80) {
             { f32 x = PANE(0x9c)->getBounds()->i.x; PANE(0x9c)->move(x, PY(0x404)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
@@ -1556,10 +1556,10 @@ extern "C" void fn_803AD4B0(Menu_Hits* menu) {
             }
         }
         if (results->m4c8 != 0xff) {
-            PlayMenuSound(lbl_8053AF80, 0xf, -1);
-            PlayMenuSound(lbl_8053AF80, 0x2a, -1);
+            PlayMenuSound(gSoundMgr, 0xf, -1);
+            PlayMenuSound(gSoundMgr, 0x2a, -1);
         } else {
-            PlayMenuSound(lbl_8053AF80, 0x2d, -1);
+            PlayMenuSound(gSoundMgr, 0x2d, -1);
         }
         menu->doneCount = 0;
         menu->timer = 0x96;
@@ -1567,9 +1567,9 @@ extern "C" void fn_803AD4B0(Menu_Hits* menu) {
     } else {
         if (finishedPlayers != menu->doneCount) {
             menu->doneCount = finishedPlayers;
-            PlayMenuSound(lbl_8053AF80, 0x10, -1);
+            PlayMenuSound(gSoundMgr, 0x10, -1);
         }
-        PlayMenuSound(lbl_8053AF80, 0xe, -1);
+        PlayMenuSound(gSoundMgr, 0xe, -1);
     }
 }
 
@@ -1590,7 +1590,7 @@ extern "C" void fn_803AD894(Menu_Slide* p) {
             }
             PANE(0x9c)->show();
             MOVE_TO(0x9c, 0x404, );
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
@@ -1632,7 +1632,7 @@ extern "C" void fn_803AD894(Menu_Slide* p) {
             if (PANE(0xa0)->isVisible()) {
                 MOVE_TO(0xa0, 0x410, );
             }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
@@ -1645,7 +1645,7 @@ extern "C" void fn_803ADC0C(Menu_Slide* p) {
             PANE(0xa0)->show();
             { f32 x = PANE(0x94)->getBounds()->i.x; PANE(0x94)->move(x, PY(0x400)); }
             { f32 x = PANE(0xa0)->getBounds()->i.x; PANE(0xa0)->move(x, PY(0x410)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
@@ -1672,7 +1672,7 @@ extern "C" void fn_803ADC0C(Menu_Slide* p) {
         PANE(0xa0)->move(x, PY(0x410) + off);
         if (p->timer == 0x80) {
             { f32 x = PANE(0xa0)->getBounds()->i.x; PANE(0xa0)->move(x, PY(0x410)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
@@ -1750,7 +1750,7 @@ extern "C" void fn_803ADE9C(Menu_Coin* coinMenu) {
             coinMenu->doneCount++;
             coinMenu->timer = 1;
         } else {
-            PlayMenuSound(lbl_8053AF80, 0x22, -1);
+            PlayMenuSound(gSoundMgr, 0x22, -1);
         }
     } else if (coinMenu->timer == 0) {
         for (s32 i = 0; i < coinMenu->count; i++) {
@@ -1781,11 +1781,11 @@ extern "C" void fn_803ADE9C(Menu_Coin* coinMenu) {
                 }
             }
             if (allCountsZero) {
-                PlayMenuSound(lbl_8053AF80, 0x2a, -1);
+                PlayMenuSound(gSoundMgr, 0x2a, -1);
             }
         } else {
             coinMenu->timer = 0x96;
-            PlayMenuSound(lbl_8053AF80, 0x2d, -1);
+            PlayMenuSound(gSoundMgr, 0x2d, -1);
         }
     }
     if (coinMenu->m4c8 != 0xff) {
@@ -1825,7 +1825,7 @@ extern "C" void fn_803AE308(Menu_Slide* p) {
             { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
             PANE(0x94)->show();
             { f32 x = PANE(0x94)->getBounds()->i.x; PANE(0x94)->move(x, PY(0x400)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
@@ -1852,7 +1852,7 @@ extern "C" void fn_803AE308(Menu_Slide* p) {
         PANE(0x94)->move(x, PY(0x400) + off);
         if (p->timer == 0x80) {
             { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
@@ -2009,19 +2009,19 @@ extern "C" void fn_803AE810(Menu_Rank* rankMenu) {
             }
         }
         if (rankMenu->m4c8 != MENU_RANK_NO_WINNER) {
-            PlayMenuSound(lbl_8053AF80, 0xf, -1);
-            PlayMenuSound(lbl_8053AF80, 0x2a, -1);
+            PlayMenuSound(gSoundMgr, 0xf, -1);
+            PlayMenuSound(gSoundMgr, 0x2a, -1);
         } else {
-            PlayMenuSound(lbl_8053AF80, 0x2d, -1);
+            PlayMenuSound(gSoundMgr, 0x2d, -1);
         }
         rankMenu->doneCount = 0;
         rankMenu->m4c1 = MENU_RANK_STEP_0x160_WINNERS;
     } else {
         if (playersAtTarget != rankMenu->doneCount) {
             rankMenu->doneCount = playersAtTarget;
-            PlayMenuSound(lbl_8053AF80, 0x10, -1);
+            PlayMenuSound(gSoundMgr, 0x10, -1);
         }
-        PlayMenuSound(lbl_8053AF80, 0xe, -1);
+        PlayMenuSound(gSoundMgr, 0xe, -1);
     }
 }
 
@@ -2033,7 +2033,7 @@ extern "C" void fn_803AEC78(Menu_Slide* p) {
             PANE(0x90)->show();
             { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
             { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
@@ -2060,7 +2060,7 @@ extern "C" void fn_803AEC78(Menu_Slide* p) {
         PANE(0x90)->move(x, PY(0x3fc) + off);
         if (p->timer == 0x80) {
             { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
@@ -2085,7 +2085,7 @@ extern "C" void fn_803AEF08(Menu_Join* p) {
     } else {
         p->timer--;
         if (p->timer == 0) {
-            PlayMenuSound(lbl_8053AF80, 0x2d, -1);
+            PlayMenuSound(gSoundMgr, 0x2d, -1);
             p->timer = 0x96;
             p->m4c1 = 0xf;
         }
@@ -2187,8 +2187,8 @@ extern "C" void fn_803AF1B0(Menu_Rank* rankMenu) {
             }
         }
         if (rankMenu->m4c8 != MENU_RANK_NO_WINNER) {
-            PlayMenuSound(lbl_8053AF80, 0xf, -1);
-            PlayMenuSound(lbl_8053AF80, 0x2a, -1);
+            PlayMenuSound(gSoundMgr, 0xf, -1);
+            PlayMenuSound(gSoundMgr, 0x2a, -1);
         } else {
             rankMenu->timer = 0x3c;
         }
@@ -2197,9 +2197,9 @@ extern "C" void fn_803AF1B0(Menu_Rank* rankMenu) {
     } else {
         if (playersAtTarget != rankMenu->doneCount) {
             rankMenu->doneCount = playersAtTarget;
-            PlayMenuSound(lbl_8053AF80, 0x10, -1);
+            PlayMenuSound(gSoundMgr, 0x10, -1);
         }
-        PlayMenuSound(lbl_8053AF80, 0xe, -1);
+        PlayMenuSound(gSoundMgr, 0xe, -1);
     }
 }
 
@@ -2214,30 +2214,30 @@ extern "C" void fn_803AF604(void* this_) {
             if (v % 2 == 0) {
                 u8 c = *(u8*)(t + 0x4c7);
                 *(u8*)(t + 0x4c7) = c + 1;
-                PlayMenuSound(lbl_8053AF80, 0x20, -1);
+                PlayMenuSound(gSoundMgr, 0x20, -1);
             }
         } else if (v > 0x78) {
             if (v % 3 == 0) {
                 u8 c = *(u8*)(t + 0x4c7);
                 *(u8*)(t + 0x4c7) = c + 1;
-                PlayMenuSound(lbl_8053AF80, 0x20, -1);
+                PlayMenuSound(gSoundMgr, 0x20, -1);
             }
         } else if (v > 0x3c) {
             if (v % 4 == 0) {
                 u8 c = *(u8*)(t + 0x4c7);
                 *(u8*)(t + 0x4c7) = c + 1;
-                PlayMenuSound(lbl_8053AF80, 0x20, -1);
+                PlayMenuSound(gSoundMgr, 0x20, -1);
             }
         } else {
             if (v % 5 == 0) {
                 u8 c = *(u8*)(t + 0x4c7);
                 *(u8*)(t + 0x4c7) = c + 1;
-                PlayMenuSound(lbl_8053AF80, 0x20, -1);
+                PlayMenuSound(gSoundMgr, 0x20, -1);
             }
         }
     } else {
         if (v == 10) {
-            PlayMenuSound(lbl_8053AF80, 0x21, -1);
+            PlayMenuSound(gSoundMgr, 0x21, -1);
         }
     }
 
@@ -2261,7 +2261,7 @@ extern "C" void fn_803AF79C(Menu_Slide* p) {
         if (p->timer >= 0x3c) {
             PANE(0x8c)->hide();
             { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
@@ -2291,7 +2291,7 @@ extern "C" void fn_803AF79C(Menu_Slide* p) {
     } else if (t >= 0x80) {
         if (t == 0x80) {
             { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
@@ -2411,19 +2411,19 @@ extern "C" void fn_803AFCF0(Menu_Rank* rankMenu) {
             }
         }
         if (rankMenu->m4c8 != 0xff) {
-            PlayMenuSound(lbl_8053AF80, 0xf, -1);
-            PlayMenuSound(lbl_8053AF80, 0x2a, -1);
+            PlayMenuSound(gSoundMgr, 0xf, -1);
+            PlayMenuSound(gSoundMgr, 0x2a, -1);
         } else {
-            PlayMenuSound(lbl_8053AF80, 0x2d, -1);
+            PlayMenuSound(gSoundMgr, 0x2d, -1);
         }
         rankMenu->doneCount = 0;
         rankMenu->m4c1 = 0xa;
     } else {
         if (playersAtTarget != rankMenu->doneCount) {
             rankMenu->doneCount = playersAtTarget;
-            PlayMenuSound(lbl_8053AF80, 0x10, -1);
+            PlayMenuSound(gSoundMgr, 0x10, -1);
         }
-        PlayMenuSound(lbl_8053AF80, 0xe, -1);
+        PlayMenuSound(gSoundMgr, 0xe, -1);
     }
 }
 
@@ -2435,7 +2435,7 @@ extern "C" void fn_803B0158(Menu_Slide* p) {
             PANE(0x8c)->show();
             { f32 x = PANE(0x70)->getBounds()->i.x; PANE(0x70)->move(x, PY(0x3f4)); }
             { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
@@ -2462,7 +2462,7 @@ extern "C" void fn_803B0158(Menu_Slide* p) {
         PANE(0x8c)->move(x, PY(0x3f8) + off);
         if (p->timer == 0x80) {
             { f32 x = PANE(0x70)->getBounds()->i.x; PANE(0x70)->move(x, PY(0x3f4)); }
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
@@ -2626,7 +2626,7 @@ extern "C" void fn_803B0978(Menu_Intro* p) {
             f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
             p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420);
             p->ready[i] = fn_803A8DFC(p, i);
-            PlayMenuSound(lbl_8053AF80, 0xb, -1);
+            PlayMenuSound(gSoundMgr, 0xb, -1);
         }
         if (p->ready[i] != 0xff) {
             if (p->m460[i] < end) {
@@ -2763,7 +2763,7 @@ extern "C" void fn_803B14F8(Menu_Intro* p) {
             f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
             p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420);
             p->selected[i] = fn_803A8DFC(p, i);
-            PlayMenuSound(lbl_8053AF80, 0xb, -1);
+            PlayMenuSound(gSoundMgr, 0xb, -1);
         }
         if (p->selected[i] != 0xff) {
             if (p->m460[i] < end) {
@@ -3043,7 +3043,7 @@ extern "C" void fn_803B2FB0(Menu_803B2FB0* p) {
                     }
                 }
                 p->order[cnt] = i;
-                PlayMenuSound(lbl_8053AF80, 0x1e, -1);
+                PlayMenuSound(gSoundMgr, 0x1e, -1);
                 p->flags[i].v |= 2;
                 if (p->state[i] == 0xe7) {
                     u32 msg = 0x10008;
@@ -3746,11 +3746,11 @@ extern "C" void fn_803B6768(u8* screen) {
     *(u8*)(screen + 0x4c1) = 1;
     *(s32*)(screen + 0x440) = 0x80;
     if (*(s32*)(lbl_80529DEC + 0x118) == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
-        fn_80458F9C(lbl_8053AF80, 0x3c);
+        fn_80458F9C(gSoundMgr, 0x3c);
     } else if (*(u8*)(screen + 0x4c0) == 5) {
-        Sound_StartBgm(lbl_8053AF80, 0x100002f, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x100002f, 0, 0);
     } else {
-        Sound_StartBgm(lbl_8053AF80, 0x1000005, 1, 0);
+        Sound_StartBgm(gSoundMgr, 0x1000005, 1, 0);
     }
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235c) = 0;
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235d) = 0;
@@ -4119,7 +4119,7 @@ extern "C" void fn_803AA1F8(Menu_Intro* p) {
             *(s32*)(entry + 0x30) = -99999;
         }
         p->mode = 4;
-        PlayMenuSound(lbl_8053AF80, 0xb, -1);
+        PlayMenuSound(gSoundMgr, 0xb, -1);
     }
     for (s32 i = 0; i < 30; i++) {
         JPABaseEmitter* e = p->emitters[i];
@@ -4183,7 +4183,7 @@ static inline void IntroCountUp(Menu_Intro* p) {
         p->m4c8 = 0xff;
         p->m438 = 0;
         p->timer = 150;
-        PlayMenuSound(lbl_8053AF80, 0xf, -1);
+        PlayMenuSound(gSoundMgr, 0xf, -1);
         p->m438 = 0;
         if (p->cur < 2) {
             p->m4c1 = 0x16;
@@ -4193,9 +4193,9 @@ static inline void IntroCountUp(Menu_Intro* p) {
     } else {
         if (n != p->m438) {
             p->m438 = n;
-            PlayMenuSound(lbl_8053AF80, 0x10, -1);
+            PlayMenuSound(gSoundMgr, 0x10, -1);
         }
-        PlayMenuSound(lbl_8053AF80, 0xe, -1);
+        PlayMenuSound(gSoundMgr, 0xe, -1);
     }
 }
 
@@ -4345,7 +4345,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         s32 t = p->timer;
         if (t == 0) {
             p->timer = 150;
-            PlayMenuSound(lbl_8053AF80, 0x2c, -1);
+            PlayMenuSound(gSoundMgr, 0x2c, -1);
             p->timer = 150;
             p->m4c1 = 0x20;
         } else if (t >= 0x8a) {

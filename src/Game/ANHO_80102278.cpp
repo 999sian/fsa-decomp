@@ -46,7 +46,7 @@ extern const f32 lbl_8053C1BC;
 extern const f32 lbl_8053C1C0;
 extern const u8 lbl_80539EB8[2];
 extern char* lbl_8053AB10;
-extern char* lbl_8053AF80;
+extern char* gSoundMgr;
 extern "C" void fn_80239914(void*,int,int);
 extern "C" void fn_8022FEB8(void*,int,int,int,int);
 extern "C" int fn_8022FD8C(int);
@@ -216,21 +216,21 @@ extern "C" void fn_80102398(char* p) {
         if (fn_80388CAC(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 4; *(s32*)(p + 0x244) = 0; *(s32*)(p + 0x240) = 3600;
             fn_80230534(0); fn_8022B148(); fn_801F0D20(p,0x3A);
-            *(s32*)(p + 0x248) = *(s32*)(lbl_8053AF80+0x58);
-            Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);
+            *(s32*)(p + 0x248) = *(s32*)(gSoundMgr+0x58);
+            Sound_StartBgm(gSoundMgr,0x1000007,1,0);
             fn_802D8050(fn_802D6A9C(),*(s32*)(p + 0x24c),1,255);
         }
         break;
     case 4:
         --*(s32*)(p + 0x240);
         if (*(s32*)(p + 0x240) / 60 <= 10 && *(s32*)(p + 0x240) % 60 == 59) fn_801F0D20(p,0x3F);
-        fn_80458508(lbl_8053AF80,1);
+        fn_80458508(gSoundMgr,1);
         if (*(s32*)(p + 0x240) == 0) {
             ((u8*)p)[0x250] = fn_8023077C();
             *(s32*)(p + 0x230)=5; *(s32*)(p + 0x244)=0;
             fn_801F0D20(p,0x3B); ((u8*)p)[0x235]=2;
             fn_802D8050(fn_802D6A9C(),*(s32*)(p + 0x24c),0,255);
-            fn_80458508(lbl_8053AF80,0);
+            fn_80458508(gSoundMgr,0);
         }
         break;
     case 5:
@@ -271,7 +271,7 @@ extern "C" void fn_80102398(char* p) {
                 if (!IsPlayerLinked(iB) && best != *deltaBase)
                     fn_802372F8(iB, *(s32*)(scoreActor+0x254), *(s32*)(scoreActor+0x264));
             }
-            Sound_StartBgm(lbl_8053AF80,*(s32*)(p+0x248),1,0);
+            Sound_StartBgm(gSoundMgr,*(s32*)(p+0x248),1,0);
         }
         break;
     case 7:

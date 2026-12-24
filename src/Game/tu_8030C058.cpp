@@ -55,11 +55,10 @@ static inline bool fn_8030C058_add(u8* p, f32 x, f32 y) {
 
 extern "C" u8 fn_8030C058(u8* p, f32* v) {
     bool ret = false;
-    f32* w = v + 2;
-    if (*(s32*)(p + 0x7f0) + 1 < 0x80 && fn_8030C058_in(p, v) && fn_8030C058_in(p, w)) {
+    if (*(s32*)(p + 0x7f0) + 1 < 0x80 && fn_8030C058_in(p, v) && fn_8030C058_in(p, v + 2)) {
         fn_8030C058_add(p, v[0], v[1]);
-        f32 x = w[0];
-        f32 y = w[1];
+        f32 x = v[2];
+        f32 y = v[3];
         fn_8030C058_add(p, x, y);
         ret = true;
     }
@@ -723,7 +722,7 @@ extern "C" void fn_8030E150(void) {
 }
 
 extern u8* lbl_8053AAF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern f32 lbl_80541720;
 extern f32 lbl_805416D8;
 extern f32 lbl_805416E8;
@@ -834,7 +833,7 @@ extern "C" void fn_8030E154(u8* camera) {
         leftEdge.z = viewDepth;
         JMathInlineVEC::PSVECAdd(&leftEdge, &rightEdge, &listenerPosition);
         JMathInlineVEC::PSVECScale(&listenerPosition, &listenerPosition, 0.5f);
-        fn_80459624((char*)lbl_8053AF80, (f32*)&listenerPosition, (f32(*)[4])(camera + 0x4), 0);
+        fn_80459624((char*)gSoundMgr, (f32*)&listenerPosition, (f32(*)[4])(camera + 0x4), 0);
     }
     *(s32*)(camera + 0x7f0) = 0;
     camera[0x7f4] = 0;

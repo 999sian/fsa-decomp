@@ -99,7 +99,7 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" void fn_80239914(JGeometry::TBox2<f32>* box, s32 room, s32 handle);
 extern "C" void fn_8036FB60(char* self);
 extern "C" unsigned char __vt__4FGAL[];
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern const float lbl_80542E00;
 extern const float lbl_80542E04;
 extern const float lbl_80542E08;
@@ -177,7 +177,7 @@ extern "C" void fn_8036FB60(char* self) {
       *(f32*)(self+0x2fc+k*12)=zero;
       *(f32*)(self+0x2f8+k*12)=zero;
       *(f32*)(self+0x2f4+k*12)=zero;
-      PlayMenuSound(lbl_8053AF80,0x37,-1);
+      PlayMenuSound(gSoundMgr,0x37,-1);
      }
     } else if (*(s32*)(self+0x238)<0x76) {
      *(u8*)(self+0x398)=1;
@@ -431,7 +431,7 @@ extern "C" void fn_803706AC(char* self)
 				*(int*)(self + 0x230) = 10;
 				*(int*)(self + 0x368) = 0x104;
 			}
-			Sound_StartBgm(lbl_8053AF80, 0x100000b, 0, 0);
+			Sound_StartBgm(gSoundMgr, 0x100000b, 0, 0);
 		} else {
 			*(int*)(self + 0x230) = 6;
 			*(int*)(self + 0x240) = 0x1e;
@@ -664,7 +664,7 @@ extern "C" void fn_8037100C(char* self)
 				u32 uVar4 = getInstance__10ScreenFadeFv();
 				fn_80119998(uVar4, 0x3c, 0, 2, 0, 0, 10, 0);
 				*(s32*)(self + 0x240) = 0x46;
-				Sound_StartBgm(lbl_8053AF80, 0x1000007, 0, 0);
+				Sound_StartBgm(gSoundMgr, 0x1000007, 0, 0);
 			}
 		}
 	}
@@ -1019,7 +1019,7 @@ extern "C" void fn_803721F4(char* self) {
       *(f32*)(self+0x2fc+k*12)=zero;
       *(f32*)(self+0x2f8+k*12)=zero;
       *(f32*)(self+0x2f4+k*12)=zero;
-      PlayMenuSound(lbl_8053AF80,0x37,-1);
+      PlayMenuSound(gSoundMgr,0x37,-1);
      }
     } else if (*(s32*)(self+0x238)<0x76) {
      *(u8*)(self+0x398)=1;

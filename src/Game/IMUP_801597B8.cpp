@@ -258,7 +258,7 @@ extern "C" void fn_8037E8D4(s32 h);
 extern s32 lbl_80465F78[];
 extern u32 lbl_80465E38[];
 extern void* lbl_8053AD30;
-extern u8* lbl_8053AF80;
+extern u8* gSoundMgr;
 extern "C" const f32 lbl_8053D460;
 extern "C" const f32 lbl_8053D464;
 extern "C" const f32 lbl_8053D468;
@@ -529,7 +529,7 @@ extern "C" void fn_8015A374(char* this_) {
                     *(s32*)(this_ + 0x238) = 0x14;
                     char* o = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x290));
                     if (o != NULL) {
-                        *(s32*)(o + 0x250) = *(s32*)(lbl_8053AF80 + 0x58);
+                        *(s32*)(o + 0x250) = *(s32*)(gSoundMgr + 0x58);
                         *(s32*)(o + 0x230) = 4;
                         *(JGeometry::TVec3f*)(o + 0x3c) = JGeometry::TVec3f(lbl_8053D4AC, lbl_8053D4B0, lbl_8053D4AC);
                     }

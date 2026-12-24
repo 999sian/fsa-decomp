@@ -83,7 +83,7 @@ static const u16 sSelectParticlesC[7] = { 0x1ea, 0x1f9, 0x1f0, 0x1ed, 0x1f6, 0x1
 extern "C" void fn_804316EC(void*);
 extern void* lbl_8053AEC0;
 extern void* gCollectMenu;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* sCollectMenuVtbl[];
 extern "C" void Sound_Resume(void* a);
 extern "C" void __dl__FPv(void* p);
@@ -984,7 +984,7 @@ extern "C" u32 fn_8044F680(u8* self)
                     (*(J2DPane**)(self + 4))->search(sMenuWindowTags[i])->setAlpha(200);
                 }
             }
-            PlayMenuSound(lbl_8053AF80, 0, -1);
+            PlayMenuSound(gSoundMgr, 0, -1);
         } else if (*(s16*)(self + 0xf8) < 2 && Pad_IsRepeated(lbl_8053AD30, 4, -1)) {
             (*(s16*)(self + 0xf8))++;
             *(s16*)(self + 0xfc) = 1;
@@ -1002,7 +1002,7 @@ extern "C" u32 fn_8044F680(u8* self)
                     (*(J2DPane**)(self + 4))->search(sMenuWindowTags[i])->setAlpha(200);
                 }
             }
-            PlayMenuSound(lbl_8053AF80, 0, -1);
+            PlayMenuSound(gSoundMgr, 0, -1);
         } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
             if (*(s16*)(self + 0xf8) == 0) {
                 *(s16*)(self + 0xfa) = 10;
@@ -1011,7 +1011,7 @@ extern "C" u32 fn_8044F680(u8* self)
             }
             *(s16*)(self + 0xfc) = 1;
             *(s16*)(self + 0x132) = 30;
-            PlayMenuSound(lbl_8053AF80, 11, -1);
+            PlayMenuSound(gSoundMgr, 11, -1);
         } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1)) {
             *(s16*)(self + 0xf8) = 0;
             for (int i = 0; i < 3; i++) {
@@ -1030,7 +1030,7 @@ extern "C" u32 fn_8044F680(u8* self)
             *(s16*)(self + 0xfa) = 10;
             *(s16*)(self + 0xfc) = 1;
             *(s16*)(self + 0x132) = 30;
-            PlayMenuSound(lbl_8053AF80, 11, -1);
+            PlayMenuSound(gSoundMgr, 11, -1);
         }
         s16 t = *(s16*)(self + 0xfc);
         s32 v = t < 5 ? t : 10 - t;
@@ -1065,9 +1065,9 @@ extern "C" u32 fn_8044F680(u8* self)
                 *(u32*)(*(u8**)(self + 0xac) + 0xf4) &= ~1;
                 *(u32*)(*(u8**)(self + 0xac) + 0xf4) &= ~2;
                 *(u32*)(*(u8**)(self + 0xac) + 0xf4) &= ~4;
-                PlayMenuSound(lbl_8053AF80, 0x5e, -1);
+                PlayMenuSound(gSoundMgr, 0x5e, -1);
                 if (fn_8019CE40(6, 3) == 0 && self[0x138] == 6) {
-                    PlayMenuSound(lbl_8053AF80, 0x60, -1);
+                    PlayMenuSound(gSoundMgr, 0x60, -1);
                 }
             }
         } else if (t == 0xac) {
@@ -1100,9 +1100,9 @@ extern "C" u32 fn_8044F680(u8* self)
                 *(u32*)(*(u8**)(self + 0xc8) + 0xf4) &= ~1;
                 *(u32*)(*(u8**)(self + 0xc8) + 0xf4) &= ~2;
                 *(u32*)(*(u8**)(self + 0xc8) + 0xf4) &= ~4;
-                PlayMenuSound(lbl_8053AF80, 0x5d, -1);
+                PlayMenuSound(gSoundMgr, 0x5d, -1);
                 if (fn_8019CE40(6, 0) == 0 && self[0x138] == 3) {
-                    PlayMenuSound(lbl_8053AF80, 0x5f, -1);
+                    PlayMenuSound(gSoundMgr, 0x5f, -1);
                 }
             }
             (*(J2DPane**)(self + 4))->search(sPj2Tags[self[0x138]])->setAlpha(0);
@@ -1240,8 +1240,8 @@ extern "C" u32 fn_8044F680(u8* self)
             *(s32*)(self + 0x184) = 7;
             self[0x140] = 0;
             if (self[0x137] == 0) {
-                PlayMenuSound(lbl_8053AF80, 2, -1);
-                Sound_Resume(lbl_8053AF80);
+                PlayMenuSound(gSoundMgr, 2, -1);
+                Sound_Resume(gSoundMgr);
             }
             self[0x137] = 0;
         }
@@ -1267,23 +1267,23 @@ extern "C" u32 fn_8044F680(u8* self)
         if (Pad_IsRepeated(lbl_8053AD30, 2, -1)) {
             if (self[0x136] == 0) {
                 self[0x136] = 1;
-                PlayMenuSound(lbl_8053AF80, 0, -1);
+                PlayMenuSound(gSoundMgr, 0, -1);
             }
         } else if (Pad_IsRepeated(lbl_8053AD30, 1, -1)) {
             if (self[0x136] == 1) {
                 self[0x136] = 0;
-                PlayMenuSound(lbl_8053AF80, 0, -1);
+                PlayMenuSound(gSoundMgr, 0, -1);
             }
         } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
             *(s16*)(self + 0xfa) = 9;
             if (self[0x136] == 1) {
-                PlayMenuSound(lbl_8053AF80, 11, -1);
+                PlayMenuSound(gSoundMgr, 11, -1);
             }
         } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1)) {
             self[0x136] = 1;
             *(s16*)(self + 0xfa) = 9;
             if (self[0x136] == 1) {
-                PlayMenuSound(lbl_8053AF80, 11, -1);
+                PlayMenuSound(gSoundMgr, 11, -1);
             }
         }
         fn_80431174(lbl_8053AEC0, self[0x136]);
@@ -1301,9 +1301,9 @@ extern "C" u32 fn_8044F680(u8* self)
         if (ok && fn_80431740(lbl_8053AEC0)) {
             if (self[0x136] == 0) {
                 if (*(s16*)(self + 0xf8) == 1) {
-                    PlayMenuSound(lbl_8053AF80, 12, -1);
-                    fn_80458F9C(lbl_8053AF80, 0);
-                    Sound_Resume(lbl_8053AF80);
+                    PlayMenuSound(gSoundMgr, 12, -1);
+                    fn_80458F9C(gSoundMgr, 0);
+                    Sound_Resume(gSoundMgr);
                     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && (
                         (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
                         (*(s32*)(lbl_80529DEC + 0x118) == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
@@ -1330,9 +1330,9 @@ extern "C" u32 fn_8044F680(u8* self)
                     }
                 } else {
                     *(s32*)(self + 0x184) = 2;
-                    PlayMenuSound(lbl_8053AF80, 12, -1);
-                    fn_80458F9C(lbl_8053AF80, 0);
-                    Sound_Resume(lbl_8053AF80);
+                    PlayMenuSound(gSoundMgr, 12, -1);
+                    fn_80458F9C(gSoundMgr, 0);
+                    Sound_Resume(gSoundMgr);
                 }
             } else {
                 *(s16*)(self + 0xfc) = 0;
@@ -1595,7 +1595,7 @@ extern "C" void fn_80452350(u8* menu) {
 extern "C" void* CollectMenu_Destroy(u8* self, s16 deleting) {
     if (self != NULL) {
         *(void***)(self) = sCollectMenuVtbl;
-        Sound_Resume(lbl_8053AF80);
+        Sound_Resume(gSoundMgr);
         MenuClearEmitters8044(self);
         // J2DScreen
         if (*(Deletable**)(self + 0x4) != NULL) {

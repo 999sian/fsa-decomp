@@ -21,7 +21,7 @@ extern void* lbl_804A307C[];
 extern char* lbl_8053AAF8;
 extern s32 lbl_8053ABD8;
 extern void* lbl_8053AB10;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern const f32 lbl_8053E794;
 extern const f32 lbl_8053E744;
 extern u8 sincosTable___5JMath[];
@@ -185,7 +185,7 @@ extern "C" void fn_801AAF44(char* p) {
     *(f32*)(p + 0x7c) = lbl_8053E76C;
     switch (*(s32*)(p + 0x230)) {
     case 7:
-        Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x1000004, 0, 0);
         *(s32*)(p + 0x230) = 8;
         // fall through
     case 8:
@@ -387,7 +387,7 @@ extern "C" void fn_801AB6A8(char* p) {
     u32 hit=fn_801F2618(p,&collision,0);
     switch(*(s32*)(p+0x230)) {
     case 0:
-        Sound_StartBgm(lbl_8053AF80,0x1000004,0,0);
+        Sound_StartBgm(gSoundMgr,0x1000004,0,0);
         *(s32*)(p+0x230)=1;
     case 1:
         *(f32*)(p+0x44)=0.0f; *(f32*)(p+0x40)=0.0f; *(f32*)(p+0x3c)=0.0f;
@@ -611,7 +611,7 @@ struct GnmaRandom {
 
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern const f32 lbl_8053E758;
 extern const f32 lbl_8053E75C;
 extern const f32 lbl_8053E770;
@@ -685,7 +685,7 @@ extern "C" void fn_801AC3F0(char* p) {
         }
         *(s32*)(p + 0x230) = 1;
         if (*(s32*)(p + 0x254) == 2 && lbl_8053ABD8 == 0) {
-            fn_80458F9C(lbl_8053AF80, 0x3c);
+            fn_80458F9C(gSoundMgr, 0x3c);
             lbl_8053ABD8++;
             *(s32*)(p + 0x230) = 0;
         }
@@ -703,7 +703,7 @@ extern "C" void fn_801AC3F0(char* p) {
         *(s32*)(p + 0x250) = 0x13;
         *(s32*)(p + 0x230) = 8;
         if (*(s32*)(p + 0x254) == 3 && lbl_8053ABD8 == 0) {
-            fn_80458F9C(lbl_8053AF80, 0x3c);
+            fn_80458F9C(gSoundMgr, 0x3c);
             lbl_8053ABD8++;
             *(s32*)(p + 0x230) = 7;
         }

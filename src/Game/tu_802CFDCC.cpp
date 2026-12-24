@@ -133,7 +133,7 @@ extern "C" const f32 lbl_80540E8C;
 extern "C" const f32 lbl_80540E90;
 extern "C" const f32 lbl_80540E94;
 extern "C" const f32 lbl_80540E98;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 
 static const s32 sNextFrame[4] = {1, 2, 1, 0};
 static const u32 sSpawnParams[20] = {
@@ -196,7 +196,7 @@ extern "C" void fn_802D010C(Actor* actor) {
                 spawner->field_268 = 12;
                 spawner->field_264 = 0;
                 if (fn_802DE764(0, 3, 10)) {
-                    Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
+                    Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
                 }
             }
             spawner->field_248--;

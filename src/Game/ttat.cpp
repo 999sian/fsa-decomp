@@ -7,7 +7,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern char* lbl_8053AB10;
-extern char* lbl_8053AF80;
+extern char* gSoundMgr;
 extern char* lbl_8053AAF8;
 extern s32 lbl_8053ABD0;
 extern const f32 lbl_8053E6E0;
@@ -318,9 +318,9 @@ extern "C" void Ttat_UpdateParent(void* actor) {
 
     if (parent->soundTimer == 1 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
         if (parent->part != 5 && lbl_8053ABD0 == 0) {
-            Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
+            Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
         } else {
-            Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
+            Sound_StartBgm(gSoundMgr, 0x1000004, 0, 0);
         }
     } else {
         parent->soundTimer = parent->soundTimer + 1;
@@ -428,7 +428,7 @@ extern "C" void fn_801A9CF4(void* this_) {
                         *(s32*)(t + 0x250) = 0;
                         *(s32*)(c + 0x250) -= 1;
                     } else {
-                        PlayMenuSound(lbl_8053AF80, 6, -1);
+                        PlayMenuSound(gSoundMgr, 6, -1);
                         *(s32*)(t + 0x244) = 1;
                         SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, 0x482, 0, 0, 0, 0, 1, lbl_8053E700);
                         SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, 0x483, 0, 0, 0, 0, 1, lbl_8053E700);
@@ -700,7 +700,7 @@ extern "C" void fn_801AA508(TtatWork* actor) {
         if (actor->kind == 0 || lbl_8053ABD0 != 0) {
             actor->state = TTAT_PICK_DIRECTION;
         } else if (lbl_8053ABD0 == 0) {
-            fn_80458F9C(lbl_8053AF80, 60);
+            fn_80458F9C(gSoundMgr, 60);
             actor->state = TTAT_INIT;
             lbl_8053ABD0++;
         }

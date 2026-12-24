@@ -236,7 +236,7 @@ extern "C" s32 fn_80133B58(void);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" u8* lbl_8053AED0;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" u8 lbl_80529DEC[];
 static inline u8 goalPlayerNum() { return fn_80138A30(lbl_8053AAF8); }
 
@@ -397,7 +397,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 this_->mState = 4;
                 lbl_8053AED0[0xdc] |= 0x10;
                 fn_802D7970(fn_802D6A9C(), 30);
-                Sound_StartBgm(lbl_8053AF80, 0x1000001, 1, 0);
+                Sound_StartBgm(gSoundMgr, 0x1000001, 1, 0);
                 fn_801365C8(lbl_8053AAF8, 0);
                 pos.z = this_->mPos.z;
                 for (i = 0; i < 4; i++) {
@@ -463,7 +463,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                         this_->mState = 4;
                         lbl_8053AED0[0xdc] |= 0x10;
                         fn_802D7970(fn_802D6A9C(), 30);
-                        Sound_StartBgm(lbl_8053AF80, 0x1000001, 1, 0);
+                        Sound_StartBgm(gSoundMgr, 0x1000001, 1, 0);
                         fn_801365C8(lbl_8053AAF8, 0);
                         pos.z = this_->mPos.z;
                         for (j = 0; j < 4; j++) {

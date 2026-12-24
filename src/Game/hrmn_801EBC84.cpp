@@ -564,7 +564,7 @@ extern "C" void fn_80230534(s32 a);
 extern "C" void fn_8021600C(void* p);
 extern "C" s32 fn_80215E58(void* p, s32 a);
 extern "C" void fn_80138B7C(void* p);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern const f32 lbl_8053F6D4;
 extern const f32 lbl_8053F6D8;
 extern const f32 lbl_8053F6DC;
@@ -592,7 +592,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
         break;
     case 6:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 0, 0, 0);
-        fn_80458F9C(lbl_8053AF80, 0x3c);
+        fn_80458F9C(gSoundMgr, 0x3c);
         break;
     case 7: {
         remainingOrIndex = *(s32*)(minigame + 0x2ac);
@@ -658,7 +658,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
     case 10:
         fn_80230534(0);
         fn_801F0D20(minigame, 0x3a);
-        Sound_StartBgm(lbl_8053AF80, 0x1000007, 1, 0);
+        Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
         fn_8021600C(minigame + 0x2b8);
         break;
     case 11: {
@@ -670,7 +670,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
     }
     case 12:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 0, 0, 0);
-        fn_80458F9C(lbl_8053AF80, 0x3c);
+        fn_80458F9C(gSoundMgr, 0x3c);
         break;
     case 13: {
         countOrFlag = *(s32*)(minigame + 0x2ac);

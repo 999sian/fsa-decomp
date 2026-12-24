@@ -22,7 +22,7 @@ extern "C" void fn_8040F480(void*);
 extern "C" void fn_80416BD0(void*);
 extern u8* lbl_8053AD80;
 extern u8* lbl_8053AB10;
-extern u8* lbl_8053AF80;
+extern u8* gSoundMgr;
 extern char lbl_80475670[];
 struct TResMgr {
     virtual void v00();
@@ -175,16 +175,16 @@ Menu_8039027C::Menu_8039027C() {
     } else {
         handheld = new Menu_8041787C();
     }
-    if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001a) {
-        Sound_StartBgm(lbl_8053AF80, 0x100001a, 1, 0);
-        Sound_SetMenuBgmLayer(lbl_8053AF80, 0x100001a, 1);
+    if (*(u32*)(gSoundMgr + 0x58) != 0x100001a) {
+        Sound_StartBgm(gSoundMgr, 0x100001a, 1, 0);
+        Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 1);
         lbl_80529DEC[0x248] = 1;
     } else if (lbl_80529DEC[0x248] != 1) {
-        Sound_SetMenuBgmLayer(lbl_8053AF80, 0x100001a, 1);
+        Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 1);
         lbl_80529DEC[0x248] = 1;
     }
     if (!Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC + 0xc), 3)) {
-        Sound_LoadMenuWaveArcs(lbl_8053AF80);
+        Sound_LoadMenuWaveArcs(gSoundMgr);
     }
 }
 void __sinit_tu_8039003C_cpp(void) {}

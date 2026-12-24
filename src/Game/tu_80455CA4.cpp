@@ -25,7 +25,7 @@ public:
 };
 
 
-extern u8* lbl_8053AF80;
+extern u8* gSoundMgr;
 typedef void (*VFn)(void*);
 typedef u32 (*VFnArg)(void*, void*);
 #include "JSystem/JAudio/Interface/JAISeMgr.h"
@@ -106,7 +106,7 @@ extern "C" void fn_80455CA4(u8* p, void** snd, const f32* __restrict src, u32* i
     ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(src[0], 0);
     if (((u8*)id)[1] != 0) {
         if (*id != 0x30009 && *id != 0x30051 && *id != 0x3004b && *id != 0x5006d && p[0x44] != 1) {
-            if (lbl_8053AF80[6] == 1) {
+            if (gSoundMgr[6] == 1) {
                 ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(0.35f, 0);
             } else {
                 ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(1.0f, 0);
@@ -190,7 +190,7 @@ extern "C" int fn_804560D0(void* unused, u8** p) {
         virtual u32 v18(u32*);
     };
     u32 v;
-    VObj* obj = *(VObj**)(lbl_8053AF80 + 0x40);
+    VObj* obj = *(VObj**)(gSoundMgr + 0x40);
     v = *(u32*)(*p + 0x18);
     if (obj->v18(&v) & 0x8000) {
         return 0;
@@ -271,7 +271,7 @@ extern "C" void fn_804561D8(u8* p, JAISoundID id, u8 mode, u32 x, u8 y) {
         ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(vol, 0);
     }
     if (p[0x44] != 1) {
-        if (lbl_8053AF80[6] == 1) {
+        if (gSoundMgr[6] == 1) {
             ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(0.35f, 0);
         } else {
             ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(vol, 0);
@@ -283,13 +283,13 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
     if (w->m31 == 0) {
         return NULL;
     }
-    if (lbl_8053AF80[0x89] != 0) {
+    if (gSoundMgr[0x89] != 0) {
         return NULL;
     }
-    WaveSoundInfo* info = *(WaveSoundInfo**)(lbl_8053AF80 + 0x40);
+    WaveSoundInfo* info = *(WaveSoundInfo**)(gSoundMgr + 0x40);
     JAISeMgr* seMgr;
     u8 cat = id.mId.mBytes.mGroupId;
-    seMgr = *(JAISeMgr**)(lbl_8053AF80 + 0x34);
+    seMgr = *(JAISeMgr**)(gSoundMgr + 0x34);
     f32 count;
     JAISoundHandle* h;
     JGeometry::TVec3f out;
@@ -379,10 +379,10 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
         break;
     }
     case 0x30001:
-        if (lbl_8053AF80[0x6b] != 0) {
+        if (gSoundMgr[0x6b] != 0) {
             return NULL;
         }
-        lbl_8053AF80[0x6b] = 3;
+        gSoundMgr[0x6b] = 3;
         break;
     case 0x3002f:
         if (w->mPos != NULL) {
@@ -391,8 +391,8 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
         } else {
             w->mSound.mSoundPos = NULL;
         }
-        (*(JAISoundHandles**)(lbl_8053AF80 + 0x28))->setPos(*w->mSound.mSoundPos);
-        lbl_8053AF80[0x75] = 1;
+        (*(JAISoundHandles**)(gSoundMgr + 0x28))->setPos(*w->mSound.mSoundPos);
+        gSoundMgr[0x75] = 1;
         break;
     case 0x30025:
         seMgr->stopSoundID(JAISoundID(0x30025));
@@ -446,7 +446,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
         }
         break;
     case 0x400d9: {
-        switch (*(s32*)(lbl_8053AF80 + 0x70)) {
+        switch (*(s32*)(gSoundMgr + 0x70)) {
         case 0:
             id = JAISoundID(0x400d9);
             break;
@@ -469,7 +469,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
             id = JAISoundID(0x400d9);
             break;
         }
-        u32* cycle = (u32*)(lbl_8053AF80 + 0x70);
+        u32* cycle = (u32*)(gSoundMgr + 0x70);
         (*cycle)++;
         if (*cycle > 5) {
             *cycle = 0;

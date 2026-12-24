@@ -39,7 +39,7 @@ extern "C" u8 lbl_80529DEC[];
 extern "C" char lbl_80475F58[];
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
-extern "C" u8* lbl_8053AF80;
+extern "C" u8* gSoundMgr;
 extern "C" f32 lbl_805432E0;
 extern "C" void fn_802FF798(void* mgr);
 extern "C" void fn_802F9714(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
@@ -78,7 +78,7 @@ if(*(s16*)(p+0x6c)!=0) {
         elapsed-=((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x10))();
         if(*(s16*)(p+0x80)!=0)++*(s16*)(p+0x80);
         if(elapsed>=150 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){
-            if(*(u32*)(lbl_8053AF80+0x58)!=0x1000006){Sound_StartBgm(lbl_8053AF80,0x1000006,0,0);++*(s16*)(p+0x80);}
+            if(*(u32*)(gSoundMgr+0x58)!=0x1000006){Sound_StartBgm(gSoundMgr,0x1000006,0,0);++*(s16*)(p+0x80);}
             if(lbl_80529DEC[0x250]==1)done=1;
         }
         if(elapsed>=200 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){if(!*(void**)(p+0x44)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x44)=SpawnParticleEffect(0,&v,0x48e,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x44)+0xf4)|=0x40;}
@@ -90,14 +90,14 @@ fn_80427D94(*(void**)(p+0x48));
 if(*(s16*)(p+0x6c)==2)*(s32*)(p+0x58)=0;
 else {++*(s32*)(p+0x58);if(*(s32*)(p+0x58)>=2)*(s32*)(p+0x58)=0;}
 *(s16*)(p+0x6c)=0;*(s16*)(p+0x7a)=0;*(s16*)(p+0x7e)=0;p[0x14d]=0;*(s32*)(p+0x5c)=0;*(s16*)(p+0x7c)=0;*(s16*)(p+0x80)=0;*(s32*)(p+0x60)=0;*(s32*)(p+0x64)=0;
-if(*(s16*)(p+0x6e)!=3 && *(u32*)(lbl_8053AF80+0x58)!=0x1000006)Sound_StartBgm(lbl_8053AF80,0x1000006,0,0);
+if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+0x58)!=0x1000006)Sound_StartBgm(gSoundMgr,0x1000006,0,0);
 }
     else if(done || fn_802B1DCC(lbl_8053ACA8) || status==0){if(*(s16*)(p+0x6c)==2){lbl_80529DEC[0x249]=1;if(*(s16*)(p+0x6a)<120)*(s16*)(p+0x6a)=153;}
 fn_80427D94(*(void**)(p+0x48));
 if(*(s16*)(p+0x6c)==2)*(s32*)(p+0x58)=0;
 else {++*(s32*)(p+0x58);if(*(s32*)(p+0x58)>=2)*(s32*)(p+0x58)=0;}
 *(s16*)(p+0x6c)=0;*(s16*)(p+0x7a)=0;*(s16*)(p+0x7e)=0;p[0x14d]=0;*(s32*)(p+0x5c)=0;*(s16*)(p+0x7c)=0;*(s16*)(p+0x80)=0;*(s32*)(p+0x60)=0;*(s32*)(p+0x64)=0;
-if(*(s16*)(p+0x6e)!=3 && *(u32*)(lbl_8053AF80+0x58)!=0x1000006)Sound_StartBgm(lbl_8053AF80,0x1000006,0,0);
+if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+0x58)!=0x1000006)Sound_StartBgm(gSoundMgr,0x1000006,0,0);
 }
 }else{
     switch(*(s16*)(p+0x6e)){
@@ -131,17 +131,17 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(lbl_8053AF80+0x58)!=0x1000006)Sound_StartBgm(lb
     if(lbl_80529DEC[0x238]==255){
         if(lbl_80529DEC[0x249]!=0) {
             if((fn_8030A308(lbl_8053AD30,fn_8030AAF4(0))||fn_8030A388(lbl_8053AD30,fn_8030AAF4(0))) && *(s16*)(p+0x82)<=0 && Pad_IsTriggered(lbl_8053AD30,0x1100,1)){
-                PlayMenuSound(lbl_8053AF80,11,-1);*(s32*)(p+0x154)=2;fn_80458F9C(lbl_8053AF80,60);*(s32*)(lbl_80529DEC+0x1a0)=60;*(s16*)(p+0x6e)=3;
+                PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0x154)=2;fn_80458F9C(gSoundMgr,60);*(s32*)(lbl_80529DEC+0x1a0)=60;*(s16*)(p+0x6e)=3;
             }else{
                 ++*(s32*)(p+0x60);
-                if(*(s32*)(p+0x60)==*(s16*)(lbl_8050DB0C+0x236)+7440)fn_80458F9C(lbl_8053AF80,60);
+                if(*(s32*)(p+0x60)==*(s16*)(lbl_8050DB0C+0x236)+7440)fn_80458F9C(gSoundMgr,60);
                 else if(*(s32*)(p+0x60)>=*(s16*)(lbl_8050DB0C+0x236)+7500){
                     if(fn_80427DB4(*(void**)(p+0x48),*(s32*)(p+0x58)))*(s16*)(p+0x6c)=1;
                     else {fn_80427D94(*(void**)(p+0x48));
 if(*(s16*)(p+0x6c)==2)*(s32*)(p+0x58)=0;
 else {++*(s32*)(p+0x58);if(*(s32*)(p+0x58)>=2)*(s32*)(p+0x58)=0;}
 *(s16*)(p+0x6c)=0;*(s16*)(p+0x7a)=0;*(s16*)(p+0x7e)=0;p[0x14d]=0;*(s32*)(p+0x5c)=0;*(s16*)(p+0x7c)=0;*(s16*)(p+0x80)=0;*(s32*)(p+0x60)=0;*(s32*)(p+0x64)=0;
-if(*(s16*)(p+0x6e)!=3 && *(u32*)(lbl_8053AF80+0x58)!=0x1000006)Sound_StartBgm(lbl_8053AF80,0x1000006,0,0);
+if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+0x58)!=0x1000006)Sound_StartBgm(gSoundMgr,0x1000006,0,0);
 }
                 }
             }
@@ -469,8 +469,8 @@ extern "C" void fn_803A5380(u8* this_) {
     this_[0x8c] = 1;
     fn_8016ED88(this_ + 0x90);
     if (lbl_80529DEC[0x249] != 0) {
-        if (*(u32*)(lbl_8053AF80 + 0x58) != 0x1000006) {
-            Sound_StartBgm(lbl_8053AF80, 0x1000006, 0, 0);
+        if (*(u32*)(gSoundMgr + 0x58) != 0x1000006) {
+            Sound_StartBgm(gSoundMgr, 0x1000006, 0, 0);
         }
         *(s16*)(this_ + 0x82) = 0x3c;
     }

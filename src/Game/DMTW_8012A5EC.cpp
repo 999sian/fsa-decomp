@@ -766,7 +766,7 @@ extern "C" void fn_8012C638(char* this_) {
     JGeometry::setTVec3f((f32*)&saved, (f32*)(this_ + 0xc));
 }
 
-extern s32 lbl_8053AF80;
+extern s32 gSoundMgr;
 extern s32 lbl_8053AD30;
 extern "C" f32 lbl_8053CBF8;
 extern "C" char lbl_80529DEC[];
@@ -778,8 +778,8 @@ extern "C" void fn_80119958(void);
 extern "C" void fn_8012C73C(char* this_) {
     if (*(s32*)(this_ + 0x258) != 0) {
         *(s32*)(this_ + 0x258) -= 1;
-    } else if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001c) {
-        Sound_StartBgm(lbl_8053AF80, 0x100001c, 0, 0);
+    } else if (*(u32*)(gSoundMgr + 0x58) != 0x100001c) {
+        Sound_StartBgm(gSoundMgr, 0x100001c, 0, 0);
     }
     if (*(s32*)(this_ + 0x3f0) != 0) {
         *(s32*)(this_ + 0x3f0) -= 1;
@@ -903,10 +903,10 @@ extern "C" void fn_8012C914(char* this_) {
     *(f32*)(this_ + 0x64) = -8.0f;
     *(f32*)(this_ + 0x68) = 8.0f;
     *(f32*)(this_ + 0x6c) = 8.0f;
-    u32 bgm = *(u32*)(lbl_8053AF80 + 0x58);
+    u32 bgm = *(u32*)(gSoundMgr + 0x58);
     s32 time = 0x3c;
     if (bgm != 0x100001c) {
-        fn_80458F9C(lbl_8053AF80, time);
+        fn_80458F9C(gSoundMgr, time);
     }
     *(s32*)(this_ + 0x258) = time;
     clearDmtwEffects(this_);

@@ -38,7 +38,7 @@ struct SykyAfState {
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern const f32 lbl_8053E4A4;
 extern const f32 lbl_8053E4A8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern "C" void fn_801F02BC(void* p, f32 a, f32 b, const char* s, s32 x, s32 y, s32 z, s32 w, s32 v);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 fn_8022F340(u32 p);
@@ -314,7 +314,7 @@ extern "C" void fn_8019EE04(u8* p) {
     if (*(s32*)(p + 0x268) == 3 && *(s32*)(p + 0x230) != 0xf) {
         *(f32*)(p + 0x290) = lbl_8053E4A4;
         *(f32*)(p + 0x10) -= lbl_8053E4A8;
-        PlayMenuSound(lbl_8053AF80, 6, -1);
+        PlayMenuSound(gSoundMgr, 6, -1);
         *(s32*)(p + 0x230) = 0xf;
     }
 }
@@ -524,7 +524,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
    if(fn_80388CAC((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){
      fn_80230534(0);fn_801F0D20(p,0x3a);
-     Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);fn_8022B194();
+     Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B194();
      (*(s32*)(p+0x98))=2;(*(s32*)(p+0x24c))=0;(*(s32*)(p+0x250))=0;(*(s32*)(p+0x254))=0;(*(s32*)(p+0x258))=0;(*(s32*)(p+0x25c))=0;(*(s32*)(p+0x260))=0;
      (*(s32*)(p+0x23c))=120;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x244))=0;
      fn_801EE8F4(p,&dir2,&dist2,2);
@@ -571,14 +571,14 @@ extern "C" void fn_8019F3AC(u8* p) {
        (*(s32*)(p+0x2ac))=-1;
        if(!fn_801F68E0(GetActorPool()))break;
        for(int i=0;i<4;i++)fn_80230C6C(i);
-       fn_801F0D20(p,0x3b);fn_80458508(lbl_8053AF80,0);
+       fn_801F0D20(p,0x3b);fn_80458508(gSoundMgr,0);
        (*(s32*)(p+0x98))=2;(*(s32*)(p+0x24c))=0;(*(s32*)(p+0x250))=0;(*(s32*)(p+0x254))=0;(*(s32*)(p+0x258))=0;(*(s32*)(p+0x25c))=0;
        (*(s32*)(p+0x23c))=0;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x244))=0;(*(u8*)(p+0x28c))=0;(*(s32*)(p+0x230))=4;break;
      }
    }
    if((*(s32*)(p+0x258))==0){
      count=0;for(int i=0;i<4;i++)if(gShotCounts[i]>=5||IsPlayerLinked(i))count++;
-     if(count>=4){fn_801F0D20(p,0x3f);fn_80458508(lbl_8053AF80,1);(*(s32*)(p+0x258))=1;}
+     if(count>=4){fn_801F0D20(p,0x3f);fn_80458508(gSoundMgr,1);(*(s32*)(p+0x258))=1;}
    }
    if((*(s32*)(p+0x23c))==0){
      if(sykyRand01()<lbl_8053E484){spawn.x=lbl_8053E48C;direction=1;}
@@ -670,7 +670,7 @@ extern "C" void* fn_801A024C(u8* this_, s16 freeFlag) {
                 fn_8022B17C();
                 if (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 9) {
                     fn_80138B7C(lbl_8053AAF8);
-                    fn_80458508(lbl_8053AF80, 0);
+                    fn_80458508(gSoundMgr, 0);
                 }
                 for (i = 0, cur = this_; i < 4; i++, cur += 4) {
                     if (IsPlayerLinked(i) == 0) {

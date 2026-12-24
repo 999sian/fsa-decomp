@@ -63,7 +63,7 @@ extern "C" const f32 lbl_8053DC54;
 extern "C" const f32 lbl_8053DC58;
 extern "C" const f32 lbl_8053DC5C;
 extern "C" const f32 lbl_8053DC60;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void* lbl_8053AAF8;
 extern "C" u8 fn_800FE3EC(void*,s32,JGeometry::TVec3<f32>,s32);
 extern "C" s32 fn_800FE21C(void*,u8);
@@ -122,7 +122,7 @@ extern "C" void fn_80179388(Actor* this_) {
   ((void (*)(Actor*,s32,void*,void*,f32*,s32*,s32,s32))fn_801EEC98)(this_,((*(s32*)(p+0x2f8))=5, (*(s32*)(p+0x198))),0,0,&distance,&player,0,0);break;
  case 5: break;
  case 6:
-  if((*(s32*)(p+0x328))!=0)PlayMenuSound(lbl_8053AF80,0x36,-1);
+  if((*(s32*)(p+0x328))!=0)PlayMenuSound(gSoundMgr,0x36,-1);
   if(lbl_80539F80<0) goto releasePlayer;
   {s32 room=(*(s32*)(p+0x4));
    if(room!=fn_8023DE58(lbl_80539F80)) goto releasePlayer;
@@ -193,7 +193,7 @@ extern "C" void fn_80179388(Actor* this_) {
     if(!fn_801F68E0(GetActorPool())) {(*(s32*)(p+0x320))=1;return;}
     (*(s32*)(p+0x320))=0;(*(s32*)(p+0x310))=1;
    }
-   if((*(s32*)(p+0x328))!=0){fn_80458F9C(lbl_8053AF80,60);(*(s32*)(p+0x300))=0x104;}else (*(s32*)(p+0x300))=100;
+   if((*(s32*)(p+0x328))!=0){fn_80458F9C(gSoundMgr,60);(*(s32*)(p+0x300))=0x104;}else (*(s32*)(p+0x300))=100;
    (*(s32*)(p+0x2f8))=6;
   }else if((*(s32*)(p+0x2f8))!=7 && (*(s32*)(p+0x2f8))!=8 && lbl_8053AB68==(*(s32*)(p+0x4)) && (lbl_80539F84>=0 || lbl_804C0EA0.x!=lbl_8053DC28 || lbl_804C0EA0.y!=lbl_8053DC28)) {
    lbl_80539F84=1;(*(f32*)(p+0x364))=(*(f32*)(p+0xc));(*(f32*)(p+0x368))=(*(f32*)(p+0x10));(*(f32*)(p+0x36c))=(*(f32*)(p+0x14));(*(s32*)(p+0x31c))=0;(*(s32*)(p+0x2f8))=7;

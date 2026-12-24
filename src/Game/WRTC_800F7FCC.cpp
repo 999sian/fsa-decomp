@@ -62,7 +62,7 @@ extern "C" void fn_800FA6B0(void* p);
 extern "C" void fn_80458F9C(void* p, s32 x);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern const f32 lbl_8053BFCC;
 extern const f32 lbl_8053C054;
 extern const f32 lbl_8053C058;
@@ -972,7 +972,7 @@ extern "C" void fn_800FABC0(char* wrtc) {
             }
             if (*(u8*)(wrtc + 0x2ac) >= 0x18) {
                 fn_801F6884(GetActorPool());
-                Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
+                Sound_StartBgm(gSoundMgr, 0x1000004, 0, 0);
                 *(s32*)(wrtc + 0x234) = 0;
                 *(u8*)(wrtc + 0x254) += 1;
             }
@@ -1873,7 +1873,7 @@ extern "C" void fn_800FCF80(u8* this_) {
     fn_801F0E34(this_, 0x40026, 0);
     *(s32*)(this_ + 0x280) = 9;
     fn_800FA6B0(this_);
-    fn_80458F9C(lbl_8053AF80, 0x3c);
+    fn_80458F9C(gSoundMgr, 0x3c);
     s32 off;
     s32 n;
     n = 0;

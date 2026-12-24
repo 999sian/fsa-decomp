@@ -17,7 +17,7 @@ struct CountTriggerActor {
     /* 0x238 */ u32 mTargetCount;   // Unpacked from spawnParam & 0xFF
     /* 0x23C */ u32 mField23C;
     /* 0x240 */ u8 mNoJingleFlag;   // Unpacked from (spawnParam >> 21) & 1
-    /* 0x244 */ u32 mSavedBgmState; // Snapshot of *(lbl_8053AF80 + 0x58)
+    /* 0x244 */ u32 mSavedBgmState; // Snapshot of *(gSoundMgr + 0x58)
 };
 
 extern void* lbl_804A8250[];
@@ -41,7 +41,7 @@ struct Mgr {
 };
 extern "C" Mgr* fn_802D6A9C(void);
 extern "C" void fn_80138B7C(void* game);
-extern u8* lbl_8053AF80;
+extern u8* gSoundMgr;
 extern void* lbl_8053AAF8;
 
 struct ActorV {
@@ -62,7 +62,7 @@ extern "C" void fn_802ABCD8(CountTriggerActor* this_) {
     }
     if (total >= this_->mTargetCount) {
         ((ActorV*)this_)->s10(0xff, 1);
-        if (this_->mSavedBgmState != *(u32*)(lbl_8053AF80 + 0x58) && this_->mNoJingleFlag == 0) {
+        if (this_->mSavedBgmState != *(u32*)(gSoundMgr + 0x58) && this_->mNoJingleFlag == 0) {
             fn_80138B7C(lbl_8053AAF8);
         }
         this_->mActiveFlag = 0;
@@ -73,7 +73,7 @@ extern "C" void fn_802ABDDC(CountTriggerActor* this_) {
     this_->mState = 0;
     this_->mScopeMode = (this_->mSpawnParam >> 22) & 0x1f;
     this_->mTargetCount = this_->mSpawnParam & 0xff;
-    this_->mSavedBgmState = *(u32*)(lbl_8053AF80 + 0x58);
+    this_->mSavedBgmState = *(u32*)(gSoundMgr + 0x58);
     this_->mNoJingleFlag = (this_->mSpawnParam >> 21) & 1;
 }
 

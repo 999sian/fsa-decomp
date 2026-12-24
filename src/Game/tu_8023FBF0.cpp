@@ -488,7 +488,7 @@ inline void resetTrail(char* p) {
 
 extern "C" {
 extern char* lbl_8053AAF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 bool fn_8022AF5C(void);
 bool fn_8022ADFC(void);
 void fn_8022AD88(void);
@@ -2590,7 +2590,7 @@ void fn_8024762C(char* player) {
             SpawnParticleEffect(S32(player, 0x3b4), player + 8, lbl_80540030, 0x503, 1, 1, 0, 0, 1);
         }
     }
-    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 0x4))) && S32(lbl_8053AF80, 0x58) == 0x1000019) {
+    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 0x4))) && S32(gSoundMgr, 0x58) == 0x1000019) {
         s32 playerIndex;
         for (playerIndex = 0; playerIndex < 4; playerIndex++) {
             if (fn_8023C36C(playerIndex) > 0) {
@@ -3641,7 +3641,7 @@ void fn_8024BDBC(char* p) {
     if (!pressed) return;
     if ((u8)fn_8030A308(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec)))) fn_8030381C(S32(p,4));
     if (S32(p,0x3b4)>=8) fn_8030381C(S32(p,4));
-    PlayMenuSound(lbl_8053AF80,0x1e,(s8)S32(p,4));
+    PlayMenuSound(gSoundMgr,0x1e,(s8)S32(p,4));
 }
 u8 Player_GetField_0xce8(char* p) { return U8(p, 0xce8); }
 BOOL fn_8024C35C(char* p) { return S32(p, 0x3b4) >= 8 ? 1 : 0; }
@@ -4088,7 +4088,7 @@ void fn_8024E0A0(char* this_) {
         if (S32(this_, 0x3B4) >= 8) {
             fn_8030381C(S32(this_, 0x4));
         }
-        PlayMenuSound(lbl_8053AF80, 5, (s8)S32(this_, 0x4));
+        PlayMenuSound(gSoundMgr, 5, (s8)S32(this_, 0x4));
     }
 updatePosition:
         if (S32(this_, 0x3B4) < 8) {
@@ -4359,7 +4359,7 @@ void fn_8024EE24(char* p) {
                         if (S32(p, 0x3b4) >= 8) {
                             fn_8030381C(S32(p, 0x4));
                         }
-                        PlayMenuSound(lbl_8053AF80, 9, (s8)S32(p, 0x4));
+                        PlayMenuSound(gSoundMgr, 9, (s8)S32(p, 0x4));
                     }
                 }
             }
@@ -4405,7 +4405,7 @@ void fn_8024EFF8(char* p, u32 se) {
         fn_803037D4(S32(p, 0x4), 0xf);
         return;
     }
-    PlayMenuSound(lbl_8053AF80, se, (s8)S32(p, 0x4));
+    PlayMenuSound(gSoundMgr, se, (s8)S32(p, 0x4));
 }
 
 extern "C" bool fn_8022BC38(s32, s32, void*);
@@ -4503,7 +4503,7 @@ void fn_8024F54C(char* p, s32 id) {
     if (S32(p, 0x3b4) >= 8 && fn_8030381C(playerIdx(p)) && id == 0x1000002) {
         fn_803037D4(playerIdx(p), 0x10);
     } else {
-        fn_80458F04(lbl_8053AF80, id);
+        fn_80458F04(gSoundMgr, id);
     }
 }
 u8 fn_8024F5E4(char* p) {
@@ -5435,7 +5435,7 @@ void fn_80253E6C(char* p) {
                         if (S32(p, 0x3b4) >= 8) {
                             fn_8030381C(S32(p, 0x4));
                         }
-                        PlayMenuSound(lbl_8053AF80, 0x25, (s8)S32(p, 0x4));
+                        PlayMenuSound(gSoundMgr, 0x25, (s8)S32(p, 0x4));
                     } else if (S32(p, 0xd38) == 0xe0) {
                         fn_8043A170(S32(p, 0x4), 0);
                     }
@@ -5449,7 +5449,7 @@ void fn_80253E6C(char* p) {
                         if (S32(p, 0x3b4) >= 8) {
                             fn_8030381C(S32(p, 0x4));
                         }
-                        PlayMenuSound(lbl_8053AF80, 0x25, (s8)S32(p, 0x4));
+                        PlayMenuSound(gSoundMgr, 0x25, (s8)S32(p, 0x4));
                     } else if (S32(p, 0xd38) == 0x100) {
                         fn_8043A170(S32(p, 0x4), 0);
                     }
@@ -5463,7 +5463,7 @@ void fn_80253E6C(char* p) {
                         if (S32(p, 0x3b4) >= 8) {
                             fn_8030381C(S32(p, 0x4));
                         }
-                        PlayMenuSound(lbl_8053AF80, 0x25, (s8)S32(p, 0x4));
+                        PlayMenuSound(gSoundMgr, 0x25, (s8)S32(p, 0x4));
                     } else if (S32(p, 0xd38) == 0x118) {
                         fn_8043A170(S32(p, 0x4), 0);
                     }
@@ -5477,7 +5477,7 @@ void fn_80253E6C(char* p) {
                         if (S32(p, 0x3b4) >= 8) {
                             fn_8030381C(S32(p, 0x4));
                         }
-                        PlayMenuSound(lbl_8053AF80, 0x25, (s8)S32(p, 0x4));
+                        PlayMenuSound(gSoundMgr, 0x25, (s8)S32(p, 0x4));
                     } else if (S32(p, 0xd38) == 0x128) {
                         fn_8043A170(S32(p, 0x4), 0);
                     }

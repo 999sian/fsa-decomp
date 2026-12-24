@@ -38,7 +38,7 @@ struct AreaMapColumn {
 
 extern "C" {
 extern char* lbl_8053AAF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053AC98;
 extern const f32 lbl_805405A8;
 extern const f32 lbl_805405AC;
@@ -228,9 +228,9 @@ inline void fn_80290E90_inline(char* p) {
     U8(p, 0x400) = 0;
     if (U8(lbl_8053AAF8, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
         if (S32(p, 0xce4) < 8) {
-            fn_8045815C(lbl_8053AF80, 0);
+            fn_8045815C(gSoundMgr, 0);
         } else if (S32(p, 0xce4) == 8) {
-            fn_8045815C(lbl_8053AF80, 1);
+            fn_8045815C(gSoundMgr, 1);
         }
     }
 }
@@ -627,9 +627,9 @@ void fn_80290E90(char* p) {
     U8(p, 0x400) = 0;
     if (U8(lbl_8053AAF8, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
         if (S32(p, 0xce4) < 8) {
-            fn_8045815C(lbl_8053AF80, 0);
+            fn_8045815C(gSoundMgr, 0);
         } else if (S32(p, 0xce4) == 8) {
-            fn_8045815C(lbl_8053AF80, 1);
+            fn_8045815C(gSoundMgr, 1);
         }
     }
 }

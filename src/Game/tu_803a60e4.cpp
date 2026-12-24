@@ -266,7 +266,7 @@ extern "C" void* fn_8030AAF4(s32 a);
 extern "C" u8 fn_8030A388(void* pad, void* b);
 extern "C" void fn_80134CC0(void* game, s32 a);
 extern void* lbl_8053AD30;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 static inline void optionMoveCursors(char* p) {
     s32 i;
     for (i = 0; i < 6; i++) {
@@ -309,46 +309,46 @@ extern "C" void fn_803A6608(char* p) {
         lbl_80529DEC[0x245] = *(u8*)(p + 0x77);
         lbl_80529DEC[0x246] = *(u8*)(p + 0x78);
         *(s32*)(p + 0x80) = 2;
-        PlayMenuSound(lbl_8053AF80, 0xb, -1);
+        PlayMenuSound(gSoundMgr, 0xb, -1);
     } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1)) {
         if (lbl_80529DEC[0x245] == 1) {
-            fn_804594E4(lbl_8053AF80, 1);
+            fn_804594E4(gSoundMgr, 1);
             OSSetSoundMode(1);
         } else {
-            fn_804594E4(lbl_8053AF80, 0);
+            fn_804594E4(gSoundMgr, 0);
             OSSetSoundMode(0);
         }
         *(s32*)(p + 0x80) = 2;
-        PlayMenuSound(lbl_8053AF80, 0xc, -1);
+        PlayMenuSound(gSoundMgr, 0xc, -1);
     } else if (Pad_IsRepeated(lbl_8053AD30, 4, 1)) {
-        PlayMenuSound(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(gSoundMgr, 0x26, -1);
         *(s32*)(p + 0x64) = *(s32*)(p + 0x64) + 1;
         if (*(s32*)(p + 0x64) > 1) {
             *(s32*)(p + 0x64) = 0;
         }
         optionMoveCursors(p);
     } else if (Pad_IsRepeated(lbl_8053AD30, 8, 1)) {
-        PlayMenuSound(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(gSoundMgr, 0x26, -1);
         *(s32*)(p + 0x64) = *(s32*)(p + 0x64) - 1;
         if (*(s32*)(p + 0x64) < 0) {
             *(s32*)(p + 0x64) = 1;
         }
         optionMoveCursors(p);
     } else if (Pad_IsRepeated(lbl_8053AD30, 1, 1)) {
-        PlayMenuSound(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(gSoundMgr, 0x26, -1);
         *(s16*)(p + 0x6e) = -1;
         if (*(s32*)(p + 0x64) == 0) {
             if (*(u8*)(p + 0x77) == 1) {
                 *(u8*)(p + 0x77) = 0;
                 FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x54736f3032ULL))->getStringPtr(), 0x99, 0, 0, 0);
-                fn_804594E4(lbl_8053AF80, 0);
-                PlayMenuSound(lbl_8053AF80, 0x43, -1);
+                fn_804594E4(gSoundMgr, 0);
+                PlayMenuSound(gSoundMgr, 0x43, -1);
                 OSSetSoundMode(0);
             } else {
                 *(u8*)(p + 0x77) = 1;
                 FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x54736f3032ULL))->getStringPtr(), 0x98, 0, 0, 0);
-                fn_804594E4(lbl_8053AF80, 1);
-                PlayMenuSound(lbl_8053AF80, 0x43, -1);
+                fn_804594E4(gSoundMgr, 1);
+                PlayMenuSound(gSoundMgr, 0x43, -1);
                 OSSetSoundMode(1);
             }
         } else {
@@ -367,20 +367,20 @@ extern "C" void fn_803A6608(char* p) {
             }
         }
     } else if (Pad_IsRepeated(lbl_8053AD30, 2, 1)) {
-        PlayMenuSound(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(gSoundMgr, 0x26, -1);
         *(s16*)(p + 0x6e) = 1;
         if (*(s32*)(p + 0x64) == 0) {
             if (*(u8*)(p + 0x77) == 1) {
                 *(u8*)(p + 0x77) = 0;
                 FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x54736f3032ULL))->getStringPtr(), 0x99, 0, 0, 0);
-                fn_804594E4(lbl_8053AF80, 0);
-                PlayMenuSound(lbl_8053AF80, 0x43, -1);
+                fn_804594E4(gSoundMgr, 0);
+                PlayMenuSound(gSoundMgr, 0x43, -1);
                 OSSetSoundMode(0);
             } else {
                 *(u8*)(p + 0x77) = 1;
                 FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x54736f3032ULL))->getStringPtr(), 0x98, 0, 0, 0);
-                fn_804594E4(lbl_8053AF80, 1);
-                PlayMenuSound(lbl_8053AF80, 0x43, -1);
+                fn_804594E4(gSoundMgr, 1);
+                PlayMenuSound(gSoundMgr, 0x43, -1);
                 OSSetSoundMode(1);
             }
         } else {

@@ -76,7 +76,7 @@ extern "C" const f32 lbl_8053E424;
 extern "C" const f32 lbl_8053E428;
 extern "C" const f32 lbl_8053E42C;
 extern "C" const f32 lbl_8053E430;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" u8 lbl_804A28C4[];
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
@@ -2125,7 +2125,7 @@ extern "C" void fn_8019C8A4(u8* actor) {
         lbl_8053ABA0 = 0;
         lbl_8053ABA4 = 0;
         fn_802D7440(fn_802D6A9C(), 0);
-        fn_80458F9C(lbl_8053AF80, 0x3c);
+        fn_80458F9C(gSoundMgr, 0x3c);
         {
             s32 limitHandle = Actor_CreateByID(GetActorPool(), 'LIMT', *(s32*)(self + 4), self + 0xc, 0, -1, -1);
             *(s32*)(self + 0x260) = limitHandle;

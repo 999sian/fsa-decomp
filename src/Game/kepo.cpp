@@ -374,7 +374,7 @@ extern "C" void fn_8021923C(u8* self) {
     extern f32 lbl_8053FC90;
     extern void* lbl_8053AAF8;
     extern void* lbl_8053AD30;
-    extern void* lbl_8053AF80;
+    extern void* gSoundMgr;
     extern f32 lbl_8046A640[];
 
     f32 box[4];
@@ -475,7 +475,7 @@ extern "C" void fn_8021923C(u8* self) {
             break;
         } while(++i < 4);
         if (found) {
-            PlayMenuSound(lbl_8053AF80, 0x47, -1);
+            PlayMenuSound(gSoundMgr, 0x47, -1);
             fn_80219AFC(self, 4);
         }
     } break;

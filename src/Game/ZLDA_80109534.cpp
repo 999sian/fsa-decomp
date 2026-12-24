@@ -47,7 +47,7 @@ extern "C" void fn_80230534(s32);
 extern "C" void fn_8023077C();
 extern "C" void fn_800FE3EC(void*, s32, void*, s32);
 extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8 lbl_8053AA80;
 extern "C" s32 fn_801F7A08(void*, u32);
@@ -218,7 +218,7 @@ extern "C" s32 fn_801096C8(u8* zelda, u32 nextState) {
         break;
     case 12:
         fn_801D22DC(zelda + 0x33c, 4, 0, 0);
-        PlayMenuSound(lbl_8053AF80, 10, (s8)*(s32*)(zelda + 0x300));
+        PlayMenuSound(gSoundMgr, 10, (s8)*(s32*)(zelda + 0x300));
         for (s32 playerIndex = 0; playerIndex < 4; ++playerIndex) fn_80230AD4(playerIndex);
         break;
     case 13: {

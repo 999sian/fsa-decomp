@@ -303,7 +303,7 @@ extern "C" u8 fn_8022DCD8(s32);
 extern "C" s32 fn_801A4F5C(s32, f32*, f32*);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" u8* lbl_8053AB10;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" s32 lbl_8049F678[];
 extern s32 lbl_8053AB30;
 extern s32 lbl_8053AB38;
@@ -507,7 +507,7 @@ extern "C" void fn_8014821C(char* this_) {
         if (*(s32*)(this_ + 0x26c) > 300) {
             *(s32*)(this_ + 0x26c) = 0;
             fn_801F6884(GetActorPool());
-            Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
+            Sound_StartBgm(gSoundMgr, 0x1000004, 0, 0);
             *(s32*)(this_ + 0x230) = 3;
         }
         *(s32*)(this_ + 0x26c) += 1;
@@ -1080,7 +1080,7 @@ extern "C" const f32 lbl_8053D0E4;
 extern "C" const f32 lbl_8053D11C;
 extern "C" const f32 lbl_8053D120;
 extern "C" const f32 lbl_8053D124;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern s32 lbl_8053AB30;
 extern s32 lbl_8053AB34;
 extern s32 lbl_8053AB38;
@@ -1282,7 +1282,7 @@ extern "C" void fn_8014A5F4(char* this_) {
         lbl_80539F5C = -1;
         lbl_8053AB34 = 0;
         lbl_8053AB38 = obj->room;
-        fn_80458F9C(lbl_8053AF80, 60);
+        fn_80458F9C(gSoundMgr, 60);
         lbl_8053AB30 = 0;
         obj->state = DGTL_STATE_INTRO_START;
         lbl_8053AB30 = lbl_8053AB30 + 1;

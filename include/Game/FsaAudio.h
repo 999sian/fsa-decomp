@@ -26,7 +26,7 @@ enum {
     FSA_SOUND_DEFERRED = 0x48, // only plays from the audio update
 };
 
-// The game's audio manager (lbl_8053AF80)
+// The game's audio manager (gSoundMgr)
 struct FsaAudio {
     /* 0x00 */ u32 mFrameCount;
     /* 0x04 */ u8 mDisabled;    // no music or jingle is started while set

@@ -1145,7 +1145,7 @@ extern "C" void fn_80458F04(void* mgr, u32 id);
 extern "C" void fn_8038911C(s32 slot, s32 v);
 extern "C" void fn_80384C58(s32 slot, void* room);
 extern "C" void fn_803B8C74(u8 v);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern u8 lbl_80529DEC[];
 
 struct TwtgOrd { u8 pad[0x244]; s32 order[4]; };
@@ -1217,7 +1217,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
             if (playersAhead != 0) {
                 twtgAsk(actorBytes, actor->order[4 - dialogue->dialogueStep] + 0x48b);
             } else if (twtgAsk(actorBytes, actor->order[4 - dialogue->dialogueStep] + 0x48f)) {
-                fn_80458F04(lbl_8053AF80, 0x1000027);
+                fn_80458F04(gSoundMgr, 0x1000027);
             }
             break;
         }

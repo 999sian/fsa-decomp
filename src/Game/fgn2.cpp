@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Vec.h"
 
 // from src/Game/stub_8018a6a0.cpp
-extern void* lbl_8053AF80[2];
+extern void* gSoundMgr[2];
 
 // fn_8018A6A0(this, a, b) - trivial 2-float pair setter.
 extern "C" void fn_8018A6A0(void* thisObj, f32 a, f32 b) {
@@ -16,7 +16,7 @@ extern "C" void fn_8018A6A0(void* thisObj, f32 a, f32 b) {
 
 // fn_8018A6AC() - returns the global sound-bank pointer.
 extern "C" void* fn_8018A6AC(void) {
-	return lbl_8053AF80[0];
+	return gSoundMgr[0];
 }
 
 // Small (inline-style) accessors.

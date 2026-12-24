@@ -10,7 +10,7 @@
 extern void* lbl_8053AAF8;
 #include "JSystem/JMath/JMath.h"
 extern void* lbl_8053AB10;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern u16 lbl_8053A110[4];
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
@@ -481,7 +481,7 @@ extern "C" void fn_801ACFF4(char* t) {
     }
     switch (*(s32*)(t+0x230)) {
     case 0:
-        Sound_StartBgm(lbl_8053AF80,0x1000004,0,0);
+        Sound_StartBgm(gSoundMgr,0x1000004,0,0);
         *(s32*)(t+0x230)=1;
     case 1:
         DdgoSetSpeed(t,0.7f);
@@ -611,7 +611,7 @@ extern "C" void fn_801ACFF4(char* t) {
     if(*(s32*)(t+0x230)!=11)fn_801AE5AC(t);
 }
 extern "C" void fn_801AE5AC(void* this_);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern "C" void fn_80458F9C(void* a, u32 b);
 extern "C" void fn_801AE32C(void* this_) {
     char* t = (char*)this_;
@@ -707,7 +707,7 @@ extern "C" void fn_801AE32C(void* this_) {
         break;
     case 2:
         if (lbl_8053ABE0 == 0) {
-            fn_80458F9C(lbl_8053AF80, 0x3c);
+            fn_80458F9C(gSoundMgr, 0x3c);
             *(s32*)(t + 0x230) = 0;
             lbl_8053ABE0++;
         } else {

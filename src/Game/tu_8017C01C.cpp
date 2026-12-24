@@ -194,7 +194,7 @@ extern "C" u8 fn_8017EC70(const f32* pos, f32 val);
 extern "C" u8 fn_8017ECC0(void);
 extern "C" void* fn_8017ECF4(void* thisPtr, u8 a, u8 b, u8 c, u8 d);
 extern "C" void fn_8017ED08(void);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053AAF8;
 extern u16 lbl_80539F90[4];
 extern const f32 lbl_8053DD5C;
@@ -298,7 +298,7 @@ extern "C" void fn_8017C40C(char* this_) {
             if (!(u8)fn_8017EB94(box)) {
                 break;
             }
-            fn_80458F9C(lbl_8053AF80, 0x3c);
+            fn_80458F9C(gSoundMgr, 0x3c);
             *(s32*)(this_ + 0x250) = 1;
         }
         if (fn_801F68E0(GetActorPool()) == 0) {
@@ -411,7 +411,7 @@ extern "C" void fn_8017C40C(char* this_) {
         *(s32*)(this_ + 0x254) = 0;
         fn_8013A884(fn_8017ECF4(c0c, 0x9f, 0x7f, 0xff, 0));
         *(s32*)(this_ + 0x268) = 0;
-        Sound_StartBgm(lbl_8053AF80, 0x1000004, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x1000004, 0, 0);
         fn_801F6884(GetActorPool());
         *(s32*)(this_ + 0x230) = 6;
     case 6: {

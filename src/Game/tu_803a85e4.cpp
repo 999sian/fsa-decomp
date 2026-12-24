@@ -141,7 +141,7 @@ struct T85ResMgr {
 };
 extern char* lbl_8053AB10;
 extern const char lbl_804761A0[];
-extern char* lbl_8053AF80;
+extern char* gSoundMgr;
 extern "C" void fn_802FF798(void* mgr);
 extern "C" void fn_802F9714(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -192,16 +192,16 @@ Menu_803A8884::Menu_803A8884() {
     }
     menuTv = new Menu_803EE254();
     menuGba = new Menu_803FCBC4();
-    if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001a) {
-        Sound_StartBgm(lbl_8053AF80, 0x100001a, 0, 0);
-        Sound_SetMenuBgmLayer(lbl_8053AF80, 0x100001a, 1);
+    if (*(u32*)(gSoundMgr + 0x58) != 0x100001a) {
+        Sound_StartBgm(gSoundMgr, 0x100001a, 0, 0);
+        Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 1);
         lbl_80529DEC[0x248] = 1;
     } else if (lbl_80529DEC[0x248] != 1) {
-        Sound_SetMenuBgmLayer(lbl_8053AF80, 0x100001a, 1);
+        Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 1);
         lbl_80529DEC[0x248] = 1;
     }
     if (!Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC + 0xc), 3)) {
-        Sound_LoadMenuWaveArcs(lbl_8053AF80);
+        Sound_LoadMenuWaveArcs(gSoundMgr);
     }
     gCurrentMenu = this;
 }

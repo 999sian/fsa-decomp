@@ -33,7 +33,7 @@ void __dl__FPv(void* p);
 void fn_80457E54(void* p, s32 a);
 }
 extern void* __vt__4GNL2[];
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 
 extern "C" void* fn_802E3A48(char* this_, s16 freeFlag) {
     if (this_ != 0) {
@@ -54,7 +54,7 @@ extern "C" void* fn_802E3A48(char* this_, s16 freeFlag) {
             fn_801EE434(*(void**)(this_ + 0x2ec));
         }
         if (*(s32*)(this_ + 0x238) != 5) {
-            fn_80457E54(lbl_8053AF80, 0);
+            fn_80457E54(gSoundMgr, 0);
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
@@ -546,7 +546,7 @@ extern "C" void Gnl2_Init(Gnl2Actor* this_) {
     }
     this_->mElapsed = 0;
     if (this_->mLayout != 5) {
-        fn_80457E54(lbl_8053AF80, 1);
+        fn_80457E54(gSoundMgr, 1);
     }
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

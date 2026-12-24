@@ -558,7 +558,7 @@ extern "C" void fn_802E9B6C(char* p) {
 extern "C" void* fn_802D6A9C(void);
 extern const f32 lbl_80541318;
 extern const f32 lbl_805412EC;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053AF30;
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern "C" u8 fn_8044B80C(void* obj, u8 v);
@@ -576,7 +576,7 @@ extern "C" void fn_802EACC8(char* p) {
     *(f32*)(p + 0x270) = lbl_80541318;
     *(f32*)(p + 0x274) = lbl_80541318;
     *(f32*)(p + 0x278) = lbl_805412EC;
-    Sound_StartBgm(lbl_8053AF80, 0x1000028, 1, 0);
+    Sound_StartBgm(gSoundMgr, 0x1000028, 1, 0);
     *(s32*)(p + 0x234) = 0;
     *(u8*)(p + 0x231) = 0;
     *(u8*)(p + 0x29a) = fn_8044B80C(lbl_8053AF30, *(u8*)(p + 0x294));

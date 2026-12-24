@@ -79,7 +79,7 @@ static inline void ryyaPlayerDirection(char* p,const JGeometry::TVec3f& delta) {
 
 // from src/Game/Saya_ForceStateRange_801A68A4.cpp
 extern char* lbl_8053AAF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern const f32 lbl_8053E628, lbl_8053E62C, lbl_8053E654, lbl_8053E660, lbl_8053E664;
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_80458508(void*,s32);
@@ -172,7 +172,7 @@ case 1: fn_8038470C(*(s32*)(p+0x268),0x41c);*(s32*)(p+0x230)=12;break;
 case 3:
 ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
 if(fn_80388CAC(*(s32*)(p+0x268),*(s32*)(p+0x198))){
-fn_80230534(0);*(s32*)(p+0x258)=3600;fn_801F0D20(p,0x3a);Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);fn_8022B1E0();
+fn_80230534(0);*(s32*)(p+0x258)=3600;fn_801F0D20(p,0x3a);Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B1E0();
 *(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x24c)=0;*(s32*)(p+0x238)=0;*(s32*)(p+0x23c)=0;
 ryyaSetCycle(p,4);*(s32*)(p+0x230)=4;}break;
 case 4: {
@@ -182,7 +182,7 @@ if((*(s32*)(p+0x258)&15)==0) *(s32*)(p+0x270)=fn_801F7818(GetActorPool(),0x46495
 if(*(s32*)(p+0x258)<0 || *(s32*)(p+0x270)==0) {
 if(fn_801F68E0(GetActorPool())==0)break;
 for(s32 i=0;i<4;i++)fn_80230C6C(i);
-fn_801F0D20(p,0x3b);fn_80458508(lbl_8053AF80,0);ryyaSetCycle(p,0);*(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x230)=5;break;
+fn_801F0D20(p,0x3b);fn_80458508(gSoundMgr,0);ryyaSetCycle(p,0);*(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x230)=5;break;
 }
 if(*(s32*)(p+0x26c)<0&&*(s32*)(p+0x250)==4) {
 *(f32*)(p+0x60)=lbl_8053E650;*(f32*)(p+0x64)=lbl_8053E654;*(f32*)(p+0x68)=lbl_8053E658;*(f32*)(p+0x6c)=lbl_8053E65C;
@@ -209,7 +209,7 @@ fn_801F71A4(&fishPos.x,*(f32*)(p+0xc),lbl_8053E684,lbl_8053E628);fn_801F71A4(&fi
 }else *(s32*)(p+0x26c)=-1;
 }
 if(*(s32*)(p+0x258)/60<=11 && *(s32*)(p+0x258)%60==0 && *(s32*)(p+0x258)>60){
-fn_801F0D20(p,0x3f);fn_80458508(lbl_8053AF80,1);
+fn_801F0D20(p,0x3f);fn_80458508(gSoundMgr,1);
 }
 break;}
 case 5: {
@@ -355,7 +355,7 @@ extern "C" void fn_80138B7C(void* game);
 extern "C" void fn_80458508(void* snd, s32 a);
 extern void* lbl_804A2E30[];
 extern char* lbl_8053AAF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 
 // RYYA destructor
 extern "C" void* fn_801A7B98(char* this_, s16 freeFlag) {
@@ -368,7 +368,7 @@ extern "C" void* fn_801A7B98(char* this_, s16 freeFlag) {
                 fn_8022B1C8();
                 if (*(s32*)(lbl_8053AAF8 + 0x4c) != 9) {
                     fn_80138B7C(lbl_8053AAF8);
-                    fn_80458508(lbl_8053AF80, 0);
+                    fn_80458508(gSoundMgr, 0);
                 }
             }
         }

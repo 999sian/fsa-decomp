@@ -12,7 +12,7 @@ extern "C" void fn_80138B7C(void*);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_801F75B4(void*, s32, f32*);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053AAF8;
 extern const f32 lbl_80540BE0;
 extern const f32 lbl_80540BE4;
@@ -47,7 +47,7 @@ extern "C" void fn_802BD920(void)
 // Updates the room trigger and starts music when its activation condition is met.
 extern "C" void fn_802BD924(RoomTrigger* trigger) {
     if (trigger->mHasInitialMusic == 0) {
-        trigger->mInitialMusic = *(u32*)((u8*)lbl_8053AF80 + 0x58);
+        trigger->mInitialMusic = *(u32*)((u8*)gSoundMgr + 0x58);
         trigger->mHasInitialMusic = 1;
         return;
     }
@@ -67,7 +67,7 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
                         trigger->mState = RoomTrigger::FINISHED;
                     }
                     if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_IF_CHANGED) {
-                        if (trigger->mInitialMusic != *(u32*)((u8*)lbl_8053AF80 + 0x58)) {
+                        if (trigger->mInitialMusic != *(u32*)((u8*)gSoundMgr + 0x58)) {
                             fn_80138B7C(lbl_8053AAF8);
                             trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                         }
@@ -110,7 +110,7 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
                         trigger->mState = RoomTrigger::FINISHED;
                     }
                     if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_IF_CHANGED) {
-                        if (trigger->mInitialMusic != *(u32*)((u8*)lbl_8053AF80 + 0x58)) {
+                        if (trigger->mInitialMusic != *(u32*)((u8*)gSoundMgr + 0x58)) {
                             fn_80138B7C(lbl_8053AAF8);
                             trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                         }

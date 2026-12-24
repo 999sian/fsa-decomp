@@ -121,7 +121,7 @@ extern "C" u8 fn_802DCD0C(void);
 extern "C" s32 fn_801F68E0(void);
 extern "C" void Sound_StartBgm(void*, int, int, int);
 extern "C" void fn_8022ADE4(void);
-extern u8* lbl_8053AF80;
+extern u8* gSoundMgr;
 // ---- fn_802EE704: link to WARP / SLR4 actors
 class GnefActor {
 public:
@@ -274,7 +274,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
             GetActorPool();
             if (fn_801F68E0()) {
                 self->m250 = 20; self->m24C++;
-                Sound_StartBgm(lbl_8053AF80, 0x0100000d, 0, 0);
+                Sound_StartBgm(gSoundMgr, 0x0100000d, 0, 0);
                 fn_8022ADE4();
             }
         }
@@ -388,7 +388,7 @@ self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,(data->wind + 3)[inde
         } else {
             if (fn_802ED538((u8*)self)) {
                 gnefStop(self->mHandles[3]);
-                if (lbl_8053AF80[0x7e] == 1) fn_8045815C(lbl_8053AF80,1);
+                if (gSoundMgr[0x7e] == 1) fn_8045815C(gSoundMgr,1);
                 self->m279=1;
             } else fn_801F0E34(self,0x5005b,0);
         }

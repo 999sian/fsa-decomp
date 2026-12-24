@@ -152,7 +152,7 @@ extern const f32 lbl_80541160;
 extern const f32 lbl_80541164;
 extern const f32 lbl_80541158;
 extern const f32 lbl_8054115C;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern f32 lbl_8053A1A8;
 
 extern "C" {
@@ -254,29 +254,29 @@ extern "C" void fn_802D3A18(char* p) {
                 } else {
                     fn_8043D67C(lbl_8053AED0, 0x195, 0, 0);
                 }
-                PlayMenuSound(lbl_8053AF80, 0x30, -1);
+                PlayMenuSound(gSoundMgr, 0x30, -1);
             } else if (t == 0x294) {
                 if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
                     fn_8043D67C(lbl_8053AED0, 0x147, 0, 0);
                 } else {
                     fn_8043D67C(lbl_8053AED0, 0x196, 0, 0);
                 }
-                PlayMenuSound(lbl_8053AF80, 0x30, -1);
+                PlayMenuSound(gSoundMgr, 0x30, -1);
             } else if (t == 0x12c) {
                 fn_8043EDE8(lbl_8053AED0, t / 60);
-                PlayMenuSound(lbl_8053AF80, 0x31, -1);
+                PlayMenuSound(gSoundMgr, 0x31, -1);
             } else if (t == 0xf0) {
                 fn_8043EDE8(lbl_8053AED0, t / 60);
-                PlayMenuSound(lbl_8053AF80, 0x32, -1);
+                PlayMenuSound(gSoundMgr, 0x32, -1);
             } else if (t == 0xb4) {
                 fn_8043EDE8(lbl_8053AED0, t / 60);
-                PlayMenuSound(lbl_8053AF80, 0x33, -1);
+                PlayMenuSound(gSoundMgr, 0x33, -1);
             } else if (t == 0x78) {
                 fn_8043EDE8(lbl_8053AED0, t / 60);
-                PlayMenuSound(lbl_8053AF80, 0x34, -1);
+                PlayMenuSound(gSoundMgr, 0x34, -1);
             } else if (t == 0x3c) {
                 fn_8043EDE8(lbl_8053AED0, t / 60);
-                PlayMenuSound(lbl_8053AF80, 0x35, -1);
+                PlayMenuSound(gSoundMgr, 0x35, -1);
             } else if (t == 0) {
                 f32 pos[3];
                 pos[0] = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x10);
@@ -3069,13 +3069,13 @@ extern "C" void fn_802DD54C(char* p) {
     for (s32 j = 0; j < 16; j++) {
         if (*(f32*)(p + j * 8 + 0xf0) > lbl_8053A1A8) {
             *(f32*)(p + j * 8 + 0xf0) -= lbl_8053A1A8;
-            PlayMenuSound(lbl_8053AF80, 0x4f, -1);
+            PlayMenuSound(gSoundMgr, 0x4f, -1);
         } else {
             *(f32*)(p + j * 8 + 0xf0) = 0.0f;
         }
         if (*(f32*)(p + j * 8 + 0xf4) > lbl_8053A1A8) {
             *(f32*)(p + j * 8 + 0xf4) -= lbl_8053A1A8;
-            PlayMenuSound(lbl_8053AF80, 0x4f, -1);
+            PlayMenuSound(gSoundMgr, 0x4f, -1);
         } else {
             *(f32*)(p + j * 8 + 0xf4) = 0.0f;
         }

@@ -33,7 +33,7 @@ extern "C" GameState* fn_8023F9B0();
 extern "C" u8 fn_8018A614(int idx);
 extern "C" void fn_80270360(Player*, int);
 extern "C" void fn_8045815C(void*, int);
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 // Retail addresses this off the TU .bss anchor in __sinit (as a static would), yet
 // auto_fn_8022CFE8/auto_fn_802316C8 reference it cross-TU, so the unit cannot link while static.
 static JGeometry::TVec3<f32> lbl_804CF460(lbl_80540008, lbl_80540008, lbl_80540008);
@@ -1817,11 +1817,11 @@ extern "C" void fn_80457DFC(void*, int);
 static inline void updateFloorFlag() {
     for (int i = 0; i < 4; i++) {
         if (isPlayerEnabled(i) && !pGet670(i) && get3B4(i) < 8) {
-            fn_80457DFC(lbl_8053AF80, 0);
+            fn_80457DFC(gSoundMgr, 0);
             return;
         }
     }
-    fn_80457DFC(lbl_8053AF80, 1);
+    fn_80457DFC(gSoundMgr, 1);
 }
 void fn_8023F390() {
     for (int i = 0; i < 4; i++) fn_80253E6C(getPlayer(i));
@@ -1858,7 +1858,7 @@ void fn_8023F78C() {
 
 
 PlayerMgr::~PlayerMgr() {
-    fn_8045815C(lbl_8053AF80, 0);
+    fn_8045815C(gSoundMgr, 0);
     for (int i = 0; i < 4; i++) {
         if (players[i]) delete players[i];
     }
@@ -1871,7 +1871,7 @@ PlayerMgr::PlayerMgr() {
     a68 = 0;
     a6c[0] = 0; a6c[1] = 0; a6c[2] = 0; a6c[3] = 0;
     a6c[4] = 0; a6c[5] = 0; a6c[6] = 0; a6c[7] = 0;
-    fn_8045815C(lbl_8053AF80, 0);
+    fn_8045815C(gSoundMgr, 0);
 }
 
 u8 Player_GetCapabilityFlag(Player* p) {

@@ -30,7 +30,7 @@ extern "C" f32 lbl_80542530;
 extern "C" f32 lbl_80542534;
 extern "C" const s32 lbl_80472158[3] = { 10, 5, 1 };
 extern "C" void* lbl_8053AED0;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void fn_8043D67C(void* snd, s32 a, s32 b, s32 c = 0);
 extern "C" void fn_80458508(void* obj, s32 a);
 extern "C" void* GetActorPool(void);
@@ -106,7 +106,7 @@ extern "C" s32 fn_8034AAA0(u8* self) {
         fn_8043D67C(lbl_8053AED0, 0x42a, 0, quota);
         self[0x28c + *(s32*)(self + 0x25c)] = 1;
         if (*(s32*)(self + 0x25c) == 2) {
-            fn_80458508(lbl_8053AF80, 1);
+            fn_80458508(gSoundMgr, 1);
         }
         if (*(s32*)(self + 0x25c) < 2) {
             (*(s32*)(self + 0x25c))++;
@@ -339,7 +339,7 @@ case 2:case 3:case 5:case 12:{
 if(state==5){s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;}
 fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(!fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198)))break;fn_801F6884(GetActorPool());
 switch(*(s32*)(self+0x230)){
-case 3:case 5:fn_801F0D20(self,0x3a);Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);fn_8022ADE4();*(s32*)(self+0x230)=6;break;
+case 3:case 5:fn_801F0D20(self,0x3a);Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022ADE4();*(s32*)(self+0x230)=6;break;
 case 2:switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x423;break;case 1:*(s32*)(self+0x2c0)=0x427;break;}*(s32*)(self+0x230)=0;break;
 case 12:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=11;}break;
 }break;}
@@ -349,7 +349,7 @@ if(fn_801F68E0(GetActorPool())!=1)break;s32 boxRoom=*(s32*)(self+0x4);u8* manage
 s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),0x42f,roomHandle,room,(msg4=*(JGeometry::TVec3f*)(self+0xc),msg4),0x112))*(s32*)(self+0x230)=5;break;}
 case 6:
 if(count>=*(s32*)(self+0x24c)){
-fn_801F0D20(self,0x3b);fn_80458508(lbl_8053AF80,0);fn_80138B7C(lbl_8053AAF8);nwokTally(self,tallyTmp,tallyBox);
+fn_801F0D20(self,0x3b);fn_80458508(gSoundMgr,0);fn_80138B7C(lbl_8053AAF8);nwokTally(self,tallyTmp,tallyBox);
 for(s32 i=0;i<4;i++)fn_802D7844(fn_802D6A9C(),self[0x284+i],i);
 *(s32*)(self+0x254)=nwokWinner(self,choices);fn_8022ADCC();*(bool*)(self+0x28f)=fn_801F68E0(GetActorPool())!=0;*(s32*)(self+0x230)=9;
 }else{

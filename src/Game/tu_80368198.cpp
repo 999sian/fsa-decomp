@@ -10,7 +10,7 @@
 #include "JSystem/JKernel/JKRFileLoader.h"
 extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" void fn_80458F9C(void*,int);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s16 fn_8023CBC0(s32);
 extern "C" void fn_80230498(s32,void*,u16,s32,s32,s32,s32);
@@ -594,7 +594,7 @@ void Unk8036C300::state1() {
     if (*(u8*)(self + 0x270) != 1) {
         switch (*(s32*)(self + 0x240)) {
         case 0x13:
-            Sound_StartBgm(lbl_8053AF80, 0x100001b, 0, 0);
+            Sound_StartBgm(gSoundMgr, 0x100001b, 0, 0);
             ((Sub8036C0EC*)this)->v24(0x14);
             break;
         case 0x16:
@@ -603,7 +603,7 @@ void Unk8036C300::state1() {
                 u16 angle = fn_8023CBC0(i);
                 fn_80230498(i, &v, angle, 0, -128, -128, 1);
             }
-            if (*(s32*)((char*)fn_8011921C() + 8) == 0x1b8) fn_80458F9C(lbl_8053AF80, 60);
+            if (*(s32*)((char*)fn_8011921C() + 8) == 0x1b8) fn_80458F9C(gSoundMgr, 60);
             break;
         case 0x17:
             fn_801CD950((f32*)(self + 0x284), lbl_80542C8C, lbl_80542C90);
@@ -932,7 +932,7 @@ void Unk8036C300::state0() {
 
     switch(*(s32*)(self+0x240)) {
     case 0:
-        Sound_StartBgm(lbl_8053AF80,0x100001b,0,0);
+        Sound_StartBgm(gSoundMgr,0x100001b,0,0);
         ((Sub8036C0EC*)this)->v24(1);
         break;
     case 3:
@@ -941,7 +941,7 @@ void Unk8036C300::state0() {
             u16 angle=fn_8023CBC0(i);
             fn_80230498(i,&loopPos,angle,0,-128,-128,1);
         }
-        if(*(s32*)((char*)fn_8011921C()+8)==0x1b8)fn_80458F9C(lbl_8053AF80,60);
+        if(*(s32*)((char*)fn_8011921C()+8)==0x1b8)fn_80458F9C(gSoundMgr,60);
         break;
     case 4:
         fn_801CD950((f32*)(self+0x284),0.02f,0.0004f);
@@ -1354,7 +1354,7 @@ fn_801F0E34(self,0x400d5,0);
 for (i=0;i<n;i++) { u8* a=*(u8**)((u8*)GetActorPool()+8+i*4);
 if(a && *(u32*)(a+0x1a0)==0x53574556){ fn_802B3A3C(a); break; } } }
  break; }
-case 4: { switch(*(s32*)(self + 0x23c)){case 6: Sound_StartBgm(lbl_8053AF80,0x100000f,0,0);break; default: Sound_StartBgm(lbl_8053AF80,0x100001c,0,0);break;} self[0x237]=1; break; }
+case 4: { switch(*(s32*)(self + 0x23c)){case 6: Sound_StartBgm(gSoundMgr,0x100000f,0,0);break; default: Sound_StartBgm(gSoundMgr,0x100001c,0,0);break;} self[0x237]=1; break; }
 case 5: { {JGeometry::TVec3<f32> v;v=*(JGeometry::TVec3<f32>*)(self+0xc)+JGeometry::TVec3<f32>(lbl_80542C6C,lbl_80542CCC,lbl_80542C78);*(s32*)(self + 0x25c)=Actor_CreateByID(GetActorPool(),0x444e4156,*(s32*)(self + 4),&v,0,-1,-1);*(u8**)(self + 0x230)=(u8*)ActorPool_GetByHandle(GetActorPool(),*(s32*)(self + 0x25c));*(s32*)(self + 0x258)=60;} break; }
 case 6: {  break; }
 case 7: { { u8* mode=*(u8**)((u8*)sManager__8JUTVideo+4);
@@ -1422,7 +1422,7 @@ fn_801F0E34(self,0x400d5,0);
 for (i=0;i<n;i++) { u8* a=*(u8**)((u8*)GetActorPool()+8+i*4);
 if(a && *(u32*)(a+0x1a0)==0x53574556){ fn_802B3A3C(a); break; } } }
  break; }
-case 23: { switch(*(s32*)(self + 0x23c)){case 6: Sound_StartBgm(lbl_8053AF80,0x100000f,0,0);break; default: Sound_StartBgm(lbl_8053AF80,0x100001c,0,0);break;} self[0x237]=1; break; }
+case 23: { switch(*(s32*)(self + 0x23c)){case 6: Sound_StartBgm(gSoundMgr,0x100000f,0,0);break; default: Sound_StartBgm(gSoundMgr,0x100001c,0,0);break;} self[0x237]=1; break; }
 case 24: { if(!*(u8**)(self + 0x398)){*(u8**)(self + 0x398) = (u8*)SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_80542C58, 0x54c, 0, 1, 0, 0, 1);
 }{ u8* mode=*(u8**)((u8*)sManager__8JUTVideo+4);
 const s32 height=*(u16*)(mode+6);
@@ -1457,10 +1457,10 @@ case 31: { *(s32*)(self + 0x264)=0;v=*(JGeometry::TVec3<f32>*)(self+0xc);v.y+=lb
 *(u8**)(self + 0x3b4) = (u8*)SpawnParticleEffect(*(s32*)(self + 4), &v, lbl_80542C58, 0x540, 0, 1, 0, 0, 1);
 *(u8**)(self + 0x3b8) = (u8*)SpawnParticleEffect(*(s32*)(self + 4), &v, lbl_80542C58, 0x541, 0, 1, 0, 0, 1);
 
-*(s32*)(self + 0x258)=150;fn_8045873C(lbl_8053AF80,1); break; }
+*(s32*)(self + 0x258)=150;fn_8045873C(gSoundMgr,1); break; }
 case 32: { fn_80119998(getInstance__10ScreenFadeFv(),150,0,1,0,0,50,0);*(s32*)(self + 0x258)=185;fn_801F0E34(self,0x40041,0); break; }
 case 33: { fn_80119998(getInstance__10ScreenFadeFv(),150,0,0,0,0,25,0);*(s32*)(self + 0x24c)=1;Gol2_SetField_0x2f4(*(u8**)(self + 0x2f4),255);
-{dst=self;for(i=0;i<6;i++,dst+=4){if(*(void**)(dst+0x39c)){forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem()+0xc),*(void**)(dst+0x39c));}*(void**)(dst+0x39c)=0;}}*(s32*)(self + 0x264)=10;fn_8045873C(lbl_8053AF80,0); break; }
+{dst=self;for(i=0;i<6;i++,dst+=4){if(*(void**)(dst+0x39c)){forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem()+0xc),*(void**)(dst+0x39c));}*(void**)(dst+0x39c)=0;}}*(s32*)(self + 0x264)=10;fn_8045873C(gSoundMgr,0); break; }
 case 34: { { u8* mode=*(u8**)((u8*)sManager__8JUTVideo+4);
 const s32 height=*(u16*)(mode+6);
 const s32 width=*(u16*)(mode+4);
@@ -1687,7 +1687,7 @@ extern "C" void* fn_8036C69C(void* this_, short how) {
 extern "C" void fn_8010E074(void* this_);
 extern "C" void fn_801D267C(void* p);
 extern "C" void fn_80458F9C(void* p, int n);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern "C" void __ct__Q29JGeometry8TVec3_f_Fv();
 #include "PowerPC_EABI_Support/Runtime/MWCPlusPlusLib.h"
 #pragma opt_propagation off
@@ -1768,7 +1768,7 @@ extern "C" u8* fn_8036C750(u8* this_)
             *(void**)(this_ + k) = z2;
         }
     }
-    fn_80458F9C(lbl_8053AF80, 0x3c);
+    fn_80458F9C(gSoundMgr, 0x3c);
     return this_;
 }
 #pragma opt_propagation reset

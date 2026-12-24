@@ -227,7 +227,7 @@ extern "C" void fn_8020D7D0(void* entry, s32 h);
 extern "C" void UpdateEmitterPosition(void* emitter, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_8030C210(void* cam, void* pos);
 extern "C" void* lbl_8053AED0;
-extern "C" u8* lbl_8053AF80;
+extern "C" u8* gSoundMgr;
 extern const f32 lbl_80542308;
 extern const f32 lbl_8054230C;
 extern const f32 lbl_80542310;
@@ -327,7 +327,7 @@ extern "C" void fn_80342850(Actor* a) {
                 fn_801F3604(a);
             }
             *(s32*)(p + 0x230) = 4;
-            *(u32*)(p + 0x250) = *(u32*)(lbl_8053AF80 + 0x58);
+            *(u32*)(p + 0x250) = *(u32*)(gSoundMgr + 0x58);
         }
         break;
     case 3:
@@ -340,7 +340,7 @@ extern "C" void fn_80342850(Actor* a) {
             SpawnParticleEffect(*(s32*)(p + 4), (f32*)&v, 0x3cf, 0, -1, 0, 0, 1, lbl_80542324);
             fn_801F0E34(a, 0x3000f, 0);
             if (*(u8*)(p + 0x261) == 1) {
-                Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
+                Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
             }
             *(f32*)(p + 0x44) = 0.0f;
             *(s32*)(p + 0x234) = 15;

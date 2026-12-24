@@ -74,7 +74,7 @@ extern "C" u8 fn_80402940(void* obj, s32 type, f32 a, f32 b, s32 c);
 extern "C" u32 Pad_IsRepeated(void* pad, s32 mask, s32 a);
 extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void* lbl_8053AD30;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void* lbl_8053AAF8;
 extern "C" u8 gSaveSlots[];
 static inline void menuMovePane(PaneState* rec, f32 offset) {
@@ -347,7 +347,7 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
         menu->state = 2;
     } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_DOWN, menu->padPort) != 0) {
         if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
-            PlayMenuSound(lbl_8053AF80, 0x26, -1);
+            PlayMenuSound(gSoundMgr, 0x26, -1);
             menu->selectedRow += 1;
             if (menu->hasThirdRow == 0) {
                 if (menu->selectedRow > 1) {
@@ -360,7 +360,7 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
         }
     } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_UP, menu->padPort) != 0) {
         if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
-            PlayMenuSound(lbl_8053AF80, 0x26, -1);
+            PlayMenuSound(gSoundMgr, 0x26, -1);
             menu->selectedRow -= 1;
             if (menu->hasThirdRow == 0) {
                 if (menu->selectedRow < 0) {
@@ -372,11 +372,11 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
             OptionMenu_HighlightSelected(this_);
         }
     } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_LEFT, menu->padPort) != 0) {
-        PlayMenuSound(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(gSoundMgr, 0x26, -1);
         menu->slideStep = -1;
         OptionMenu_ToggleSelected(this_);
     } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_RIGHT, menu->padPort) != 0) {
-        PlayMenuSound(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(gSoundMgr, 0x26, -1);
         menu->slideStep = 1;
         OptionMenu_ToggleSelected(this_);
     }

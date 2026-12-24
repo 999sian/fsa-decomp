@@ -20,7 +20,7 @@ extern "C" void fn_801EF830(s32 a, void* b, void* c, s32 d, void* e, s32 f, s32 
 extern "C" void fn_802F86CC(void* a, void* b, void* c, s32 d, void* e, f32 f1, f32 f2);
 extern "C" void* fn_8011921C(void);
 extern "C" s32 lbl_8046486C[];
-extern "C" s32 lbl_8053AF80;
+extern "C" s32 gSoundMgr;
 extern "C" void fn_80458F9C(s32, s32);
 extern "C" f32 lbl_8053C680;
 extern "C" f32 lbl_8053C6B8;
@@ -473,8 +473,8 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
     }
     case 4:
         switch(*(s32*)(self+0x238)) {
-        case 6: Sound_StartBgm((void*)lbl_8053AF80,0x100000f,0,0);break;
-        default: Sound_StartBgm((void*)lbl_8053AF80,0x100001c,0,0);break;
+        case 6: Sound_StartBgm((void*)gSoundMgr,0x100000f,0,0);break;
+        default: Sound_StartBgm((void*)gSoundMgr,0x100001c,0,0);break;
         }
         self[0x233]=1;
         break;
@@ -737,7 +737,7 @@ extern "C" void fn_80114C98(char* actor) {
     }
     switch (*(s32*)(actor + 0x23c)) {
     case 0: {
-        Sound_StartBgm((void*)lbl_8053AF80, 0x100001b, 0, 0);
+        Sound_StartBgm((void*)gSoundMgr, 0x100001b, 0, 0);
         ((StateActor80113788*)actor)->setState(1);
         break;
     }
@@ -754,7 +754,7 @@ extern "C" void fn_80114C98(char* actor) {
             fn_80230498(playerIndex, &playerPosition, (u16)fn_8023CBC0(playerIndex), (u8)emitterIndex, -0x80, -0x80, 1);
         }
         if (*(s32*)((char*)fn_8011921C() + 8) == 0x1b8) {
-            fn_80458F9C(lbl_8053AF80, 0x3c);
+            fn_80458F9C(gSoundMgr, 0x3c);
         }
         emitter = (char*)fn_8016A3AC();
         if (*(u8*)(emitter + 0x1ef) == 0 && *(u32*)(actor + 0x2e4) == 0) {
@@ -993,7 +993,7 @@ extern "C" void* fn_80115430(char* p, s16 freeFlag) {
 }
 
 extern "C" char lbl_8049D83C[];
-extern "C" s32 lbl_8053AF80;
+extern "C" s32 gSoundMgr;
 extern "C" f32 lbl_8053C69C;
 extern "C" void fn_8010E074(void*);
 struct fn_80115590_Arrays {
@@ -1049,7 +1049,7 @@ extern "C" void* fn_80115590(char* self) {
             ((s32*)self)[j + 0xb4] = 0;
         }
     }
-    fn_80458F9C(lbl_8053AF80, 0x3c);
+    fn_80458F9C(gSoundMgr, 0x3c);
     return self;
 }
 #pragma pop

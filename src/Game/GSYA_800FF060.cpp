@@ -108,7 +108,7 @@ struct GSYA : Actor {
     s32 savedMode[4], savedFlag[4];
 };
 extern u8* lbl_8053AB10;
-extern u8* lbl_8053AF80;
+extern u8* gSoundMgr;
 extern void* lbl_8053AED0;
 extern const u8 lbl_80539EA8[2];
 extern const s32 lbl_8049C848[];
@@ -269,8 +269,8 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             p->scores[0]=0;p->scores[1]=0;p->scores[2]=0;p->scores[3]=0;p->timeFactor=0;
             fn_80230534(0);fn_802308E0(p->player);fn_8022B278();
             fn_801F0D20(p,0x3a);
-            p->audio=*(s32*)(lbl_8053AF80+0x58);
-            Sound_StartBgm(lbl_8053AF80,0x1000007,1,0);
+            p->audio=*(s32*)(gSoundMgr+0x58);
+            Sound_StartBgm(gSoundMgr,0x1000007,1,0);
             u32 flag=p->flag;
             if(flag)fn_802D8050(fn_802D6A9C(),flag,1,0xff);
         }
@@ -305,14 +305,14 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         p->time--;
         if(p->nextPlayer==-1){
             p->scores[p->player]++;
-            if(p->scores[p->player]>=3000)fn_80458508(lbl_8053AF80,1);
-            else fn_80458508(lbl_8053AF80,0);
+            if(p->scores[p->player]>=3000)fn_80458508(gSoundMgr,1);
+            else fn_80458508(gSoundMgr,0);
         }
         for(int i=0;i<4;i++)if(p->scores[i]==3600)p->finished=1;
         if(p->time==0 || p->finished){
             fn_801F68E0(GetActorPool());
             p->state=5;p->timer=0;
-            fn_801F0D20(p,0x3b);p->direction=2;fn_80458508(lbl_8053AF80,0);
+            fn_801F0D20(p,0x3b);p->direction=2;fn_80458508(gSoundMgr,0);
         }
         break;
     case 5:{

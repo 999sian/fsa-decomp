@@ -26,7 +26,7 @@ extern "C" void* lbl_8053ACA8;
 extern "C" s32 lbl_8053ADE0;
 extern "C" s8 lbl_8053ADE4;
 extern "C" void* lbl_8053ADD8;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void fn_80400DC4(s32, s32);
 extern "C" void fn_804595E4(void*, s32);
 extern "C" u8 lbl_80479CA0[];
@@ -130,7 +130,7 @@ extern "C" void fn_80401318(s32 param_1, s32 param_2) {
     JFWDisplay::getManager()->endRender();
     JFWDisplay::getManager()->endFrame();
     if (param_2 == -1 && *((u8*)lbl_8053ADD8 + 4) != 0) {
-        fn_804595E4(lbl_8053AF80, 1);
+        fn_804595E4(gSoundMgr, 1);
     }
 }
 

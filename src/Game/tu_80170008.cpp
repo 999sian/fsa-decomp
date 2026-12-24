@@ -14,7 +14,7 @@ extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" char __vt__4SLR3[];
 extern "C" char* lbl_8053AAF8;
-extern "C" char* lbl_8053AF80;
+extern "C" char* gSoundMgr;
 extern "C" char lbl_80529DEC[];
 extern "C" s32 fn_802DE814(s32);
 extern "C" char* fn_802D6A9C();
@@ -204,7 +204,7 @@ extern "C" void fn_80170450(char* self)
     }
     if (*(s32*)(self + 0x26c) == 0) {
         if ((u8)lbl_8053AAF8[0x7f] == 1) {
-            Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
+            Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
         }
         *(s32*)(self + 0x26c) = Actor_CreateByID(GetActorPool(), 0x534c5233, *(s32*)(self + 0x4), self + 0xc, 5, -1, -1);
     }
@@ -796,7 +796,7 @@ extern "C" void fn_80171AF8(char* actor) {
         if (*(u16*)(actor + 0x94) != 5) {
             *(s32*)(actor + 0x26c) = Actor_CreateByID(GetActorPool(), 'SLR3', *(s32*)(actor + 0x4), actor + 0xc, 5, -1, -1);
             if ((u8)lbl_8053AAF8[0x7f] == 1) {
-                Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
+                Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
             }
         }
     }

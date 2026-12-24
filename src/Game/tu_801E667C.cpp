@@ -59,7 +59,7 @@ extern "C" s32 fn_801E667C(s32* this_)
 }
 
 extern "C" void* lbl_8053AAF8;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" const f32 lbl_8053F5B0;
 extern "C" const f32 lbl_8053F5B4;
 extern "C" const f32 lbl_8053F5B8;
@@ -107,8 +107,8 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
                 fn_80230498(k, (s32)GetPlayerPosition(k), 0x3e, 0xff, -0x80, -0x80, 1);
             }
         }
-        fn_80458F9C(lbl_8053AF80, 0);
-        fn_80458F04(lbl_8053AF80, 0x1000001);
+        fn_80458F9C(gSoundMgr, 0);
+        fn_80458F04(gSoundMgr, 0x1000001);
         break;
     case 2:
         fn_801D22DC(this_ + 4, 0, 0, 0);

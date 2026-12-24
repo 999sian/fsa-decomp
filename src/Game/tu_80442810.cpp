@@ -61,7 +61,7 @@ extern "C" void fn_804594E4(void* mgr, s32 flag);
 
 extern void* lbl_804B1A38[];
 extern void* lbl_8053ADD8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 
 extern "C" void* fn_8044296C(SoundSettingsController* this_, s16 how) {
     if (this_) {
@@ -79,10 +79,10 @@ extern "C" void* fn_804429B4(SoundSettingsController* this_) {
     this_->mAudioLoaded = 0;
 
     if (OSGetSoundMode() == 0) {
-        fn_804594E4(lbl_8053AF80, 0);
+        fn_804594E4(gSoundMgr, 0);
         lbl_80529DEC[0x245] = 0;
     } else {
-        fn_804594E4(lbl_8053AF80, 1);
+        fn_804594E4(gSoundMgr, 1);
         lbl_80529DEC[0x245] = 1;
     }
 

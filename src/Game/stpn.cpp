@@ -16,7 +16,7 @@ extern "C" void fn_80134FBC(void* obj, s32 on);
 extern "C" void fn_80458658(void* obj, s32 on);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern void* lbl_8053AAF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_804AA2D8[];
 
 static inline void stpnRelease() {
@@ -28,7 +28,7 @@ static inline void stpnRelease() {
         }
     }
     fn_80134FBC(lbl_8053AAF8, 0);
-    fn_80458658(lbl_8053AF80, 0);
+    fn_80458658(gSoundMgr, 0);
 }
 
 // NONMATCHING (99.3%): retail puts n in r31 and the byte offset in r30.
@@ -44,7 +44,7 @@ extern "C" void fn_802ED140(void* this_) {
         off += 4;
     }
     fn_80134FBC(lbl_8053AAF8, 0);
-    fn_80458658(lbl_8053AF80, 0);
+    fn_80458658(gSoundMgr, 0);
     *(u8*)((char*)this_ + 0x11c) = 0;
 }
 
@@ -75,7 +75,7 @@ extern "C" void fn_802ED2BC(void* this_) {
     if (*((u8*)lbl_8053AAF8 + 0x7e) == 0) {
         *(s32*)((char*)this_ + 0x230) = 100;
         fn_80134FBC(lbl_8053AAF8, 1);
-        fn_80458658(lbl_8053AF80, 1);
+        fn_80458658(gSoundMgr, 1);
     } else {
         *(u8*)((char*)this_ + 0x11c) = 0;
     }

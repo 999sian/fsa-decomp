@@ -19,7 +19,7 @@ extern f32 lbl_8053C884;
 extern f64 lbl_8053C888;
 extern int __float_epsilon[];
 extern s32 lbl_80464BBC[];
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern f32 lbl_8053C8A0;
 struct Actor {
     void detach();
@@ -189,7 +189,7 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
         DmgaRumbleAll(0);
         u8* mgr = (u8*)fn_8011921C();
         mgr[2] = 1;
-        Sound_StartBgm(lbl_8053AF80, 0x100001B, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x100001B, 0, 0);
         break;
     }
     case 2: {

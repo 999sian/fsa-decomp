@@ -98,7 +98,7 @@ u8 fn_80402B10(void*, s32, f32, s32, f32);
 u8 fn_80402940(void*, s32, f32, s32, f32);
 void fn_80440E0C(void*, f32);
 void PaneState_MoveFromCenter(void*, f32, f32);
-extern s32 lbl_8053AF80;
+extern s32 gSoundMgr;
 extern char lbl_80477898[];
 extern void* lbl_8053ACA8;
 extern u8 lbl_80529DEC[];
@@ -402,7 +402,7 @@ extern "C" void fn_803DD764(void* self_) {
     if (*(f32*)(self + 0x7c) >= 255.0f) {
         *(f32*)(self + 0x7c) = 255.0f;
         arg = 0xb;
-        if (fn_80457F80(lbl_8053AF80, &arg, -2) != 0) {
+        if (fn_80457F80(gSoundMgr, &arg, -2) != 0) {
             s16 v = *(s16*)(self + 0x98);
             v -= 1;
             *(s16*)(self + 0x98) = v;
@@ -614,7 +614,7 @@ extern "C" void fn_803DD970(u8* arg)
 
 extern "C" s32 lbl_8053AD30;
 extern "C" s32 lbl_8053AAF8;
-extern "C" s32 lbl_8053AF80;
+extern "C" s32 gSoundMgr;
 extern "C" u8 lbl_80529DEC[];
 extern "C" const f32 lbl_80543620;
 extern "C" const f32 lbl_8054361C;
@@ -651,11 +651,11 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             } else if (menu->selectedMode == 2) {
                 menu->transitionProgress = lbl_80543604;
                 menu->transitionState = FSA_MODE_MENU_THIRD_MODE_TRANSITION;
-                fn_80458F9C(lbl_8053AF80, 0x3c);
+                fn_80458F9C(gSoundMgr, 0x3c);
             }
             u8* savedSettings = lbl_80529DEC;
             savedSettings[FSA_MODE_MENU_SAVED_MODE_OFFSET] = menu->selectedMode;
-            PlayMenuSound(lbl_8053AF80, 0xb, -1);
+            PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             menu->paneTransitionFrame = 0;
 
@@ -691,7 +691,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             }
             *(u8*)(*(u8**)((u8*)menu->cursorPane + 4) + 0xb0) = 0;
             menu->transitionState = FSA_MODE_MENU_PANE_RESET;
-            PlayMenuSound(lbl_8053AF80, 0xc, -1);
+            PlayMenuSound(gSoundMgr, 0xc, -1);
         }
     } else if ((u32)Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, 1) != 0) {
         menu->paneTransitionFrame = 0;
@@ -729,20 +729,20 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
         }
         *(u8*)(*(u8**)((u8*)menu->cursorPane + 4) + 0xb0) = 0;
         menu->transitionState = FSA_MODE_MENU_PANE_RESET;
-        PlayMenuSound(lbl_8053AF80, 0xc, -1);
+        PlayMenuSound(gSoundMgr, 0xc, -1);
     } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 2, 1) != 0) {
         if (menu->selectedAction == 0) {
             menu->selectedAction = 1;
             menu->cursorMoveFrame = 1;
             menu->cursorBlinkFrame = FSA_MODE_MENU_CURSOR_BLINK_HALF_PERIOD;
-            PlayMenuSound(lbl_8053AF80, 0x26, -1);
+            PlayMenuSound(gSoundMgr, 0x26, -1);
         }
     } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 1, 1) != 0) {
         if (menu->selectedAction == 1) {
             menu->selectedAction = 0;
             menu->cursorMoveFrame = 1;
             menu->cursorBlinkFrame = FSA_MODE_MENU_CURSOR_BLINK_HALF_PERIOD;
-            PlayMenuSound(lbl_8053AF80, 0x26, -1);
+            PlayMenuSound(gSoundMgr, 0x26, -1);
         }
     }
     menu->cursorBlinkFrame += 1;
@@ -980,10 +980,10 @@ extern "C" void fn_803DEC44(u8* self)
             self[0x9f] = self[0x9e];
             *(s32*)(self + 0x90) = 1;
         }
-        PlayMenuSound(lbl_8053AF80, 0xb, -1);
+        PlayMenuSound(gSoundMgr, 0xb, -1);
     } else if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
         *(s32*)(self + 0x68) = 1;
-        PlayMenuSound(lbl_8053AF80, 0xc, -1);
+        PlayMenuSound(gSoundMgr, 0xc, -1);
     } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 4, 1) != 0) {
         self[0x9f] = self[0x9e];
         if (self[0x9e] < 3) {
@@ -1001,7 +1001,7 @@ extern "C" void fn_803DEC44(u8* self)
             *(s32*)(self + 0x8c) = 0x3c;
         }
         *(s32*)(self + 0x90) = 1;
-        PlayMenuSound(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(gSoundMgr, 0x26, -1);
     } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 8, 1) != 0) {
         self[0x9f] = self[0x9e];
         if (self[0x9e] != 0) {
@@ -1019,7 +1019,7 @@ extern "C" void fn_803DEC44(u8* self)
             *(s32*)(self + 0x8c) = 0x3c;
         }
         *(s32*)(self + 0x90) = 1;
-        PlayMenuSound(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(gSoundMgr, 0x26, -1);
     }
     *(s32*)(self + 0x8c) = *(s32*)(self + 0x8c) + 1;
     if (self[0x9e] == 3) {
@@ -1210,8 +1210,8 @@ extern "C" void fn_803DF624(u8* self) {
 
 extern "C" void fn_803DF810(u8* self) {
     if (*(s32*)(self + 0x94) == 0 && *(s32*)(self + 0x84) != 7) {
-        Sound_StartBgm((void*)lbl_8053AF80, 0x100001a, 0, 0);
-        Sound_SetMenuBgmLayer((void*)lbl_8053AF80, 0x100001a, 0);
+        Sound_StartBgm((void*)gSoundMgr, 0x100001a, 0, 0);
+        Sound_SetMenuBgmLayer((void*)gSoundMgr, 0x100001a, 0);
         lbl_80529DEC[0x248] = 0;
     }
     (((FsaMenu*)lbl_8053ADD0)->*(lbl_804B0568[*(s32*)(self + 0x84)]))();

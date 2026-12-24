@@ -206,7 +206,7 @@ extern "C" void fn_801F71A4(f32*,f32,f32,f32);
 extern "C" s32 fn_801F3D94(void*,s32);
 extern "C" u8 fn_801F305C(void*);
 extern "C" void fn_801EEC98(void*,s32,s16*,s32*,f32*,s32*,s32,s32);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern const s32 lbl_804AB630[];
 extern const f32 lbl_80541D1C;
 extern const f32 lbl_80541D20;
@@ -306,7 +306,7 @@ extern "C" void fn_80329640(u8* this_) {
  case 1:
    if(((GnldVBase*)p)->v11() && (*(s32*)(p+0x234))==0){
      fx1=(*(JGeometry::TVec3<f32>*)(p+0xc));fx1.x+=lbl_80541D14;fx1.y+=lbl_80541D44;(*(s32*)(p+0x234))=200;
-     PlayMenuSound(lbl_8053AF80,0x1d,-1);
+     PlayMenuSound(gSoundMgr,0x1d,-1);
      *(void**)(p+588)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,981,1,1,0,0,1,lbl_80541D18);
 *(void**)(p+592)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,982,1,1,0,0,1,lbl_80541D18);
 *(void**)(p+596)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,983,1,1,0,0,1,lbl_80541D18);
@@ -352,7 +352,7 @@ extern "C" void fn_80329640(u8* this_) {
  case 4:
    if((*(s32*)(p+0x234))==0){
      fx4=(*(JGeometry::TVec3<f32>*)(p+0xc));fx4.x+=lbl_80541D14;fx4.y+=lbl_80541D44;(*(s32*)(p+0x234))=200;
-     PlayMenuSound(lbl_8053AF80,0x1d,-1);
+     PlayMenuSound(gSoundMgr,0x1d,-1);
      *(void**)(p+588)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,981,1,1,0,0,1,lbl_80541D18);
 *(void**)(p+592)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,982,1,1,0,0,1,lbl_80541D18);
 *(void**)(p+596)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,983,1,1,0,0,1,lbl_80541D18);

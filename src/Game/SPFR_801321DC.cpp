@@ -312,7 +312,7 @@ extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_8038BD08(s32 a, s32 b, s32 c, void* d, s32 e);
 extern "C" void fn_80118454(void);
 extern "C" void fn_80118384(void);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern f32 lbl_8053CD0C;
 extern f32 lbl_8053CD10;
 extern f32 lbl_8053CD24;
@@ -378,7 +378,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         fn_801F0D20(p, 0x3b);
         break;
     case 8:
-        Sound_StartBgm(lbl_8053AF80, 0x1000021, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
         break;
     case 9: {
         fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);

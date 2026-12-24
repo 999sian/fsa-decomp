@@ -47,7 +47,7 @@ struct ActorSlot37 {
     virtual void v34();
     virtual void slot37();
 };
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
 
 extern "C" void fn_801D8400(void* this_) {
@@ -87,7 +87,7 @@ extern "C" void fn_801D89BC(void* this_) {
 }
 
 extern "C" s32 fn_801DA0FC(void) {
-    return fn_80458F9C(lbl_8053AF80, 0x3c);
+    return fn_80458F9C(gSoundMgr, 0x3c);
 }
 
 #include "JSystem/JGeometry/Vec.h"
@@ -459,7 +459,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 3:
         if(U(p,0x2bc)&1) {
             fn_801F6884(GetActorPool());
-            Sound_StartBgm(lbl_8053AF80,0x1000004,1,0);
+            Sound_StartBgm(gSoundMgr,0x1000004,1,0);
             H(p,0x33a)=fn_801CD664(481)+600;
             fn_801D9C58(p,4);
         } else if(I(p,0x24c)==6) {

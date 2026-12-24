@@ -2447,7 +2447,7 @@ s32 fn_80138A30(void*);
 s32 fn_801F6718(void*, s32, s32, void*, s32, s32);
 void* fn_80246D1C(char*, s32);
 void fn_80458F9C(void*, s32);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 Vec* fn_8023E7B0(s32);
 s32 fn_8023DE58(s32);
 s32 fn_80230CFC(s32);
@@ -2651,11 +2651,11 @@ void fn_80277F98(char* p) {
             U8(p, 0xcfc) = 1;
             if (fn_80239D38()) {
                 if (U8(lbl_80529DEC, 0x253) == 0) {
-                    S32(lbl_80529DEC, 0x1ac) = S32(lbl_8053AF80, 0x58);
+                    S32(lbl_80529DEC, 0x1ac) = S32(gSoundMgr, 0x58);
                     U8(lbl_80529DEC, 0x253) = 1;
                 }
-                if (PTR(lbl_8053AF80, 0x58) != NULL) {
-                    fn_80458F9C(lbl_8053AF80, 0x14);
+                if (PTR(gSoundMgr, 0x58) != NULL) {
+                    fn_80458F9C(gSoundMgr, 0x14);
                 }
             }
         }

@@ -75,7 +75,7 @@ struct BfinE4 { u8 pad[0xe4]; u8 xe4; };
 extern BfinE4* lbl_8053AD78;
 struct BfinADC8 { u8 pad[0x20]; u8 a; u8 b; };
 extern BfinADC8* lbl_8053ADC8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053AD30;
 
 extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
@@ -167,7 +167,7 @@ void Bfin::state6() {
             lbl_80529DEC.winner = r;
         }
         lbl_8053AD78->xe4 = 0;
-        PlayMenuSound(lbl_8053AF80, 0xb, -1);
+        PlayMenuSound(gSoundMgr, 0xb, -1);
         x11c = 0;
     }
 }
@@ -194,7 +194,7 @@ void Bfin::state4() {
         x240 = 4;
         timer = 0x82;
         state = 5;
-        PlayMenuSound(lbl_8053AF80, 0x2d, -1);
+        PlayMenuSound(gSoundMgr, 0x2d, -1);
     }
 }
 
@@ -236,8 +236,8 @@ void Bfin::state3() {
             case 2: x240 = 2; break;
             case 3: x240 = 3; break;
             }
-            PlayMenuSound(lbl_8053AF80, 0x2a, -1);
-            Sound_StartBgm(lbl_8053AF80, 0x1000027, 1, 0);
+            PlayMenuSound(gSoundMgr, 0x2a, -1);
+            Sound_StartBgm(gSoundMgr, 0x1000027, 1, 0);
         }
     }
 }
@@ -248,7 +248,7 @@ void Bfin::state2() {
     if (timer <= 0) {
         if (player == -1) {
             state = 4;
-            fn_80458F9C(lbl_8053AF80, 0x3c);
+            fn_80458F9C(gSoundMgr, 0x3c);
             fn_801365C8(lbl_8053AAF8, 0);
             timer = 1;
         } else {
@@ -260,7 +260,7 @@ void Bfin::state2() {
                 }
             }
             state = 3;
-            fn_80458F9C(lbl_8053AF80, 0x3c);
+            fn_80458F9C(gSoundMgr, 0x3c);
             fn_801365C8(lbl_8053AAF8, 0);
             timer = 1;
         }

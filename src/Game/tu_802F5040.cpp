@@ -2530,7 +2530,7 @@ extern "C" u8 fn_8022C8EC(s32);
 extern "C" void fn_80433718(void*);
 extern "C" void fn_80432AF8(void*);
 extern "C" const f32 sincosTable___5JMath[];
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" f32 lbl_8054159C, lbl_805415A0, lbl_805415A4, lbl_805415A8;
 extern "C" f32 lbl_805415AC, lbl_805415B0, lbl_805415B4, lbl_80541530;
@@ -2561,7 +2561,7 @@ extern "C" void fn_802FCE74(u8* this_) {
                 ++*timer;
                 u32 mode=(*(u8*)((u8*)lbl_8053AAF8+0x83)>>(i*2))&3;
                 if(((mode==2 && i==0)||(mode==1 && i==*(s32*)(p+0x230))) && !p[0x215]) {
-                    PlayMenuSound(lbl_8053AF80,0x52,-1);
+                    PlayMenuSound(gSoundMgr,0x52,-1);
                     p[0x215]=1;
                 }
             }
@@ -2569,7 +2569,7 @@ extern "C" void fn_802FCE74(u8* this_) {
             --*timer;
             if(p[0x215]==1) {
                 s32 stage=*(s32*)((u8*)lbl_8053AAF8+0x4c);
-                if(stage!=10 && stage!=12) PlayMenuSound(lbl_8053AF80,0x53,-1);
+                if(stage!=10 && stage!=12) PlayMenuSound(gSoundMgr,0x53,-1);
                 p[0x215]=0;
             }
         }
@@ -2987,48 +2987,33 @@ extern "C" void fn_802FEE68(Tu802F5040Tbl* base) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_802FF0EC(u8* p) {
-    bool bVar2 = false;
-    s32 i = 0;
-    s32* pD88 = (s32*)lbl_80506D88;
-    s32* pD98 = (s32*)lbl_80506D98;
-    u8* pCell = p;
-    u8* pVal = p;
-    u8* pBias = gPlayerFadeLevel;
-    do {
+    BOOL drew = FALSE;
+    s32 i;
+    for (i = 0; i < 4; i++) {
         if (p[i + 0x148] != 0 && *(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 0xc) {
             if (p[0x214] != 0) {
-                s32 iVar1 = *(s32*)(p + 0x230);
-                if (i == iVar1 || iVar1 == -1) {
-                    s32 x0 = *(s32*)(p + 0x21c);
-                    s32 x1 = *(s32*)(p + 0x220);
-                    s32 x2 = *(s32*)(p + 0x224);
-                    s32 x3 = *(s32*)(p + 0x228);
-                    fn_80432750(*(void**)(p + 0xfc), (-1 - iVar1) ? 0 : 1, (f32)x0, (f32)x1, (f32)x2, (f32)x3);
-                    bVar2 = true;
+                s32 sel = *(s32*)(p + 0x230);
+                if (i == sel || sel == -1) {
+                    fn_80432750(*(void**)(p + 0xfc), (-1 - sel) ? 0 : 1, (f32)*(s32*)(p + 0x21c), (f32)*(s32*)(p + 0x220), (f32)*(s32*)(p + 0x224), (f32)*(s32*)(p + 0x228));
+                    drew = TRUE;
                 }
             }
-            u8 bVar11 = 0;
-            s32 uVar12 = 0xff;
+            u32 effect = 0;
+            s32 alpha = 0xff;
             if (fn_80301D30(i) == 1) {
-                bVar11 = *pBias >> 1;
+                effect = (u32)gPlayerFadeLevel[i] >> 1;
             } else if (fn_80301D30(i) == 2) {
-                if (AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i)) != 0 || *pD88 == *pD98) {
-                    uVar12 = (0x10 - *pBias) * 0x10;
-                    if (uVar12 > 0xff) {
-                        uVar12 = 0xff;
+                if (AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i)) != 0 || ((s32*)lbl_80506D88)[i] == ((s32*)lbl_80506D98)[i]) {
+                    alpha = (0x10 - gPlayerFadeLevel[i]) * 0x10;
+                    if (alpha > 0xff) {
+                        alpha = 0xff;
                     }
                 }
             }
-            fn_802FB69C(p, i, *(s32*)(pVal + 0x11c), pCell + 0x150, pCell + 0x190, p[i + 0x210], bVar11, (u8)uVar12);
+            fn_802FB69C(p, i, *(s32*)(p + 0x11c + i * 4), p + 0x150 + i * 0x10, p + 0x190 + i * 0x10, *(bool*)(p + i + 0x210), effect, (u8)alpha);
         }
-        i++;
-        pD88++;
-        pD98++;
-        pCell += 0x10;
-        pVal += 4;
-        pBias++;
-    } while (i < 4);
-    if (bVar2) {
+    }
+    if (drew) {
         fn_80432638(*(void**)(p + 0xfc));
     }
     p[0xbf98] = 0;

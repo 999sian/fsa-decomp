@@ -533,7 +533,7 @@ void fn_801F6884(void*);
 s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 }
 extern void* lbl_8053AD30;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern u8 gSaveSlots[];
 extern s32 lbl_804A2BD0[];
 extern const f32 lbl_8053E560;
@@ -858,7 +858,7 @@ extern "C" void fn_801A17B8(void* this_) {
             fn_80230534(0);
             TENN(0x2c4) = 0xe10;
             fn_801F0D20(p, 0x3a);
-            Sound_StartBgm(lbl_8053AF80, 0x1000007, 1, 0);
+            Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
             fn_8022AF44();
             TENN(0x230) = 4;
         }
@@ -892,7 +892,7 @@ extern "C" void fn_801A17B8(void* this_) {
         }
         if (TENN(0x2c4) / 60 <= 11 && TENN(0x2c4) % 60 == 0 && TENN(0x2c4) > 60) {
             fn_801F0D20(p, 0x3f);
-            fn_80458508(lbl_8053AF80, 1);
+            fn_80458508(gSoundMgr, 1);
         }
         if (p->scores[TENN(0x318)] > TENN(0x31c)) {
             TENN(0x31c) = p->scores[TENN(0x318)];
@@ -900,7 +900,7 @@ extern "C" void fn_801A17B8(void* this_) {
         if (TENN(0x2c4) == 0) {
             if (TENN(0x23c) > 2 || lbl_8053ABC0 == 1) {
                 fn_801F0D20(p, 0x3b);
-                fn_80458508(lbl_8053AF80, 0);
+                fn_80458508(gSoundMgr, 0);
                 s32 id = TENN(0x320);
                 if (id >= 0) {
                     char* o = (char*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -1211,7 +1211,7 @@ extern "C" void fn_80138B7C(void* game);
 extern "C" void fn_80458508(void* snd, s32 a);
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AB10;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 
 struct Handles_tenn { u8 pad[0x344]; void* h[4]; };
 // TENN destructor
@@ -1225,7 +1225,7 @@ extern "C" void* fn_801A2F90(char* this_, s16 freeFlag) {
                 fn_8022AF2C();
                 if (*(s32*)(lbl_8053AAF8 + 0x4c) != 9) {
                     fn_80138B7C(lbl_8053AAF8);
-                    fn_80458508(lbl_8053AF80, 0);
+                    fn_80458508(gSoundMgr, 0);
                 }
             }
         }

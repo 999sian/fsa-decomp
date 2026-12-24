@@ -284,7 +284,7 @@ extern const f32 lbl_8053C18C;
 extern const u8 lbl_80539EB0[2];
 extern const s32 lbl_8049C8D8[];
 extern void* lbl_8053AED0;
-extern u8* lbl_8053AF80;
+extern u8* gSoundMgr;
 extern "C" u8* sManager__8JUTVideo;
 #pragma opt_strength_reduction on
 extern "C" void fn_80100D28(MGYA* this_) {
@@ -430,15 +430,15 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m234 = 0;
             fn_801F0D20(this_, 0x3a);
             fn_802D8050(fn_802D6A9C(), this_->m248, 1, 0xff);
-            this_->m240 = *(u32*)(lbl_8053AF80 + 0x58);
-            Sound_StartBgm(lbl_8053AF80, 0x1000007, 1, 0);
+            this_->m240 = *(u32*)(gSoundMgr + 0x58);
+            Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
         }
         break;
     case 5:
         this_->m23C--;
         if (this_->m23C / 60 <= 10 && this_->m23C % 60 == 59) {
             fn_801F0D20(this_, 0x3f);
-            fn_80458508(lbl_8053AF80, 1);
+            fn_80458508(gSoundMgr, 1);
         }
         if (this_->m23C / 60 == 10) {
             fn_8043D67C(lbl_8053AED0, 0x326, 0, 0);
@@ -457,7 +457,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m230 = 6;
             this_->m234 = 0;
             fn_801F0D20(this_, 0x3b);
-            fn_80458508(lbl_8053AF80, 0);
+            fn_80458508(gSoundMgr, 0);
             fn_802D8050(fn_802D6A9C(), this_->m248, 0, 0xff);
             this_->m247 = 2;
         }

@@ -6,7 +6,7 @@
 
 extern "C" const float lbl_8053D628;
 extern "C" const float lbl_8053D63C;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void fn_80457E04(u8* this_, u8 flag);
 extern "C" char lbl_804A03A8[];
 extern "C" char lbl_804661B0[];
@@ -289,9 +289,9 @@ extern "C" void fn_8016005C(ScreenEffects* self) {
     }
     self->letterbox = 0;
     if (self->letterboxRate > 0.0f && 0.0f == oldRate) {
-        fn_80457E04((u8*)lbl_8053AF80, 1);
+        fn_80457E04((u8*)gSoundMgr, 1);
     } else if (0.0f == self->letterboxRate && oldRate > 0.0f) {
-        fn_80457E04((u8*)lbl_8053AF80, 0);
+        fn_80457E04((u8*)gSoundMgr, 0);
     }
 }
 

@@ -20,7 +20,7 @@ extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern u8 lbl_80463C30[];
 extern s16 lbl_8049C3B8[];
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern const f32 lbl_8053C1F8;
 extern const f32 lbl_8053C1FC;
 extern const f32 lbl_8053C210;
@@ -154,9 +154,9 @@ extern "C" void fn_801045D8(Actor* this_) {
     }
     if (*(u8*)((u8*)this_ + 0x246) != 0) {
         if (*(u8*)((u8*)this_ + 0x246) == 1) {
-            Sound_StartBgm(lbl_8053AF80, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 0, 0);
+            Sound_StartBgm(gSoundMgr, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 0, 0);
         } else if (*(u8*)((u8*)this_ + 0x246) == 2) {
-            Sound_StartBgm(lbl_8053AF80, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 1, 0);
+            Sound_StartBgm(gSoundMgr, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 1, 0);
         }
         *(u8*)((u8*)this_ + 0x246) = 0;
     }

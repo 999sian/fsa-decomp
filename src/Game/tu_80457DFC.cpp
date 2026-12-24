@@ -893,7 +893,7 @@ extern "C" void fn_804593D4(char* this_) {
 
 extern "C" const f32 lbl_80543EB0;
 extern "C" const f32 lbl_80543EB4;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" char* lbl_8053AAF8;
 extern "C" void fn_804594E4(void* self, u32 mode)
 {
@@ -1223,7 +1223,7 @@ extern "C" void fn_8045A080(char* self)
 {
     *(u32*)(self + 0x80) = 0;
     *(u32*)(self + 0x84) = 0;
-    lbl_8053AF80 = self;
+    gSoundMgr = self;
     *(u32*)(self + 0x30) = 0;
     *(u32*)(self + 0x34) = 0;
     *(u32*)(self + 0x38) = 0;

@@ -46,7 +46,7 @@ extern "C" void fn_80458F04(void* a, u32 b);
 extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
 extern "C" void* fn_80456334(void* a, u32* b, s32 c);
 extern "C" void writePort__8JASTrackFUlUs(void* a, u32 b, u16 c);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern u32 lbl_8052DEE0[];
 struct Holder8045 {
     u32 pad[2];
@@ -80,9 +80,9 @@ extern "C" void fn_8045B030(void* param_1, u8 param_2, s8 param_3) {
     sec = ((u8*)&w)[1];
     if (((u8*)&w)[0] == 1) {
         if (w == 0x1000002 || w == 0x1000023) {
-            fn_80458F04(lbl_8053AF80, w);
+            fn_80458F04(gSoundMgr, w);
         } else {
-            Sound_StartBgm(lbl_8053AF80, w, 1, 0);
+            Sound_StartBgm(gSoundMgr, w, 1, 0);
         }
         return;
     }
@@ -90,7 +90,7 @@ extern "C" void fn_8045B030(void* param_1, u8 param_2, s8 param_3) {
         local = w;
         piVar2 = ((VHolder8045*)param_1)->v3(&local);
     } else if (sec == 0) {
-        PlayMenuSound(lbl_8053AF80, w, -1);
+        PlayMenuSound(gSoundMgr, w, -1);
     } else {
         u32 tmp = w;
         piVar2 = (void**)fn_80456334(param_1, &tmp, 0);
@@ -132,7 +132,7 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     JAISeMgr* mgr;
     void** h;
     JAISoundID sid;
-    mgr = *(JAISeMgr**)((u8*)lbl_8053AF80 + 0x34);
+    mgr = *(JAISeMgr**)((u8*)gSoundMgr + 0x34);
     kind = soundID.mId.mBytes.mGroupId;
     id = soundID;
 

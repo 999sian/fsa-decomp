@@ -21,7 +21,7 @@ extern void* lbl_8049CC34[];
 extern "C" {
 }
 extern "C" void fn_801D1C18(void* subObj);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
 extern "C" void fn_801D7874(void* slot);
 extern "C" void fn_8021BD18(void* subObj, s32 arg);
@@ -252,7 +252,7 @@ extern "C" void fn_801D5390(u8* this_) {
     case 3:
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
             fn_801F6884(GetActorPool());
-            Sound_StartBgm(lbl_8053AF80, 0x1000004, 1, 0);
+            Sound_StartBgm(gSoundMgr, 0x1000004, 1, 0);
             fn_801D5D84(this_, 4);
         }
         break;
@@ -433,7 +433,7 @@ extern "C" void fn_801D5390(u8* this_) {
 }
 
 extern "C" s32 fn_801D652C(void) {
-    return fn_80458F9C(lbl_8053AF80, 0x3c);
+    return fn_80458F9C(gSoundMgr, 0x3c);
 }
 
 extern "C" void fn_801D0ED0(void*);

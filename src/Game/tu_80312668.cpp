@@ -91,7 +91,7 @@ struct GnefList8031 {
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 v);
 extern "C" void fn_80458F9C(void* obj, s32 v);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053AD70;
 extern void* lbl_8053AC98;
 extern u8* lbl_8053AB10;
@@ -169,7 +169,7 @@ extern "C" void fn_803129AC(Actor* p) {
         if (!isRoomSwitchSet(fn_802D6A9C(), *(u32*)(self + 0x23c))) {
             break;
         }
-        fn_80458F9C(lbl_8053AF80, 0x3c);
+        fn_80458F9C(gSoundMgr, 0x3c);
         *(s32*)(self + 0x230) = 1;
     case 1: {
         s32 t = *(s32*)(self + 0x238);
@@ -249,7 +249,7 @@ extern "C" void fn_803129AC(Actor* p) {
             }
         }
         fn_8029D898(lbl_8053AC98, 0x1a);
-        fn_8045815C(lbl_8053AF80, 0);
+        fn_8045815C(gSoundMgr, 0);
         *(s32*)(self + 0x230) = 3;
         *(s32*)(self + 0x238) = 10;
         break;

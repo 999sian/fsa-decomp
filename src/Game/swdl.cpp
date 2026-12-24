@@ -27,7 +27,7 @@ extern "C" void fn_80128C58(s32 a);
 extern "C" u8* lbl_8053AAF8;
 extern "C" char* lbl_8053AB10;
 extern "C" char* lbl_8053AEC8;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void* lbl_8053AED0;
 #pragma pool_data on
 const u8 lbl_8046F628[] = {0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,2,0,0,0,1,0,0,0,1,0,0,0,2,0,0,0,2,0,0,0,100};
@@ -103,7 +103,7 @@ extern "C" void fn_802F0330(u8* p) {
         *(s32*)(self+0x244)=1;
         u32 command=0x50076;
         ((SwdlControl*)*(void**)(self+0x230))->command(&command);
-        fn_8045873C(lbl_8053AF80,1);
+        fn_8045873C(gSoundMgr,1);
         if(lbl_8053AAF8[0x7e]==0 && (lbl_8053AAF8[0x83]&3U)==2 && fn_8023DE58(0)>=8) {
             *(s32*)(self+0x264)=1; *(s32*)(self+0x268)=1;
             *(s32*)(self+0x26c)=1; *(s32*)(self+0x270)=1;
@@ -255,7 +255,7 @@ extern "C" void fn_802F0330(u8* p) {
     case 9:
         if(fn_80230534(0)) {
             *(u8*)(self+0x11c)=0;
-            fn_8045873C(lbl_8053AF80,0);
+            fn_8045873C(gSoundMgr,0);
         }
         for (i=0, q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
@@ -311,7 +311,7 @@ extern "C" void fn_802F0330(u8* p) {
         fn_802D9FF4(mgr,*(s32*)((u8*)Swdl_rooms+*(s32*)(map+4)*16+layer2*4),value);
         fn_80136798(lbl_8053AAF8,13,0);
         fn_802D6AAC(fn_802D6A9C(),3);
-        fn_8045873C(lbl_8053AF80,0);
+        fn_8045873C(gSoundMgr,0);
         *(s32*)(self+0x244)=14;
         break;
     }

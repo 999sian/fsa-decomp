@@ -18,7 +18,7 @@ extern "C" const f32 lbl_80540018;
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AC98;
 extern "C" void* lbl_8053AD70;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 
 static inline u8 isPlayerEnabled(int index)
 {
@@ -1455,7 +1455,7 @@ void fn_80231368()
     for (int index = 0; index < 4; index++) {
         if (isPlayerEnabled(index)) fn_802422D0(lbl_8053AC90->players[index]);
     }
-    fn_80457F6C(lbl_8053AF80);
+    fn_80457F6C(gSoundMgr);
 }
 
 void fn_80231424()
@@ -1712,7 +1712,7 @@ void fn_80231DE4(void) {
     switch(fn_80124600(&best.x)) {case 0:return;case 1:return;}
     if(best.x*best.x+best.y*best.y<=(s32)(lbl_8054000C*FLT_EPSILON)) return;
     if(!(u8)fn_802DD3D4(fn_802D6A9C(),&best.x)) return;
-    fn_80457F60(lbl_8053AF80);
+    fn_80457F60(gSoundMgr);
     clearTransitionPlayers();
     fn_802DCE5C(fn_802D6A9C(),&best.x);
     for(int i=0;i<4;i++) {

@@ -38,7 +38,7 @@ extern "C" void fn_802A8280(void)
 #include "JSystem/JGeometry/Vec.h"
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" u8* fn_802D6A9C();
 extern "C" void fn_801F0D20(void*,s32);
 extern "C" void PlayMenuSound(void*,s32,s32);
@@ -89,14 +89,14 @@ extern "C" void fn_802A8284(ActorExt* a) {
         if(a->m244==0||a->m244==1||a->m244==11||a->m244==13){ u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
         switch(a->m244) {
         case 0:case 6:case 7:fn_801F0D20(a,3);a->m230=1;break;
-        case 5:a->m240=128;PlayMenuSound(lbl_8053AF80,6,-1);a->m230=3;break;
-        case 1:a->m240=8;PlayMenuSound(lbl_8053AF80,6,-1);a->m230=3;break;
-        case 2:a->m240=8;PlayMenuSound(lbl_8053AF80,6,-1);param=3;id=0x48424d42;break;
-        case 4:a->m240=8;PlayMenuSound(lbl_8053AF80,6,-1);param=0x50000;id=0x534c5231;break;
+        case 5:a->m240=128;PlayMenuSound(gSoundMgr,6,-1);a->m230=3;break;
+        case 1:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);a->m230=3;break;
+        case 2:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=3;id=0x48424d42;break;
+        case 4:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=0x50000;id=0x534c5231;break;
         case 10:a->m240=1;id=0x534c5231;param=0x30000;param|=0x102;break;
-        case 8:a->m240=2;PlayMenuSound(lbl_8053AF80,6,-1);param=1;id=0x48494e4f;break;
-        case 9:a->m240=8;PlayMenuSound(lbl_8053AF80,6,-1);param=4;id=0x5354414c;break;
-        case 11:PlayMenuSound(lbl_8053AF80,6,-1);
+        case 8:a->m240=2;PlayMenuSound(gSoundMgr,6,-1);param=1;id=0x48494e4f;break;
+        case 9:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=4;id=0x5354414c;break;
+        case 11:PlayMenuSound(gSoundMgr,6,-1);
         case 13:param=0;id=0x524f5045;break;
         }
         if(a->m244==2||a->m244==4||(u32)(a->m244-8)<=3||a->m244==13) {

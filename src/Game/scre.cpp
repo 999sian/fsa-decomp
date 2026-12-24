@@ -31,7 +31,7 @@ extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 a5, s32 a6, s32 a7);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" s32 fn_8023BC38(s32);
 extern const u8 lbl_8054317C[4];
 extern const u8 lbl_80543180[4];
@@ -242,7 +242,7 @@ extern "C" void fn_80393514(void* scoreActor) {
         if (scoreRank < 10) {
             soundIndex = scoreRank - 1;
         }
-        PlayMenuSound(lbl_8053AF80, lbl_80475710[soundIndex], -1);
+        PlayMenuSound(gSoundMgr, lbl_80475710[soundIndex], -1);
     }
     s16 swayAngle = (*(s32*)(actor + 0x230) % 60) << 10;
     if (*(s32*)(actor + 0x234) == 0) {

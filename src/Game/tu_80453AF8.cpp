@@ -11,7 +11,7 @@ extern "C" void fn_8013B490(void* a);
 extern "C" void fn_804316EC(void* a);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* self, f32 x, f32 y, void* ctx);
 extern "C" void* lbl_804B1DA8[];
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void Sound_Resume(void* a);
 extern "C" void __dl__FPv(void* p);
 
@@ -128,7 +128,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         }
     }
 }
-            PlayMenuSound(lbl_8053AF80, 0, -1);
+            PlayMenuSound(gSoundMgr, 0, -1);
         } else if (self->selected < 2 && Pad_IsRepeated(lbl_8053AD30, 4, -1)) {
             (self->selected)++;
             self->field20 = 1;
@@ -143,7 +143,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         }
     }
 }
-            PlayMenuSound(lbl_8053AF80, 0, -1);
+            PlayMenuSound(gSoundMgr, 0, -1);
         } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
             if (self->selected == 0) {
                 self->state = 0xa;
@@ -151,7 +151,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
                 self->state = 0xa;
             }
             self->field20 = 1;
-            PlayMenuSound(lbl_8053AF80, 0xb, -1);
+            PlayMenuSound(gSoundMgr, 0xb, -1);
         } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1)) {
             self->selected = 0;
             {
@@ -167,7 +167,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
 }
             self->state = 0xa;
             self->field20 = 1;
-            PlayMenuSound(lbl_8053AF80, 0xb, -1);
+            PlayMenuSound(gSoundMgr, 0xb, -1);
         }
         {
             s16 t = self->field20;
@@ -230,8 +230,8 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
             PaneState_MoveFromCenter(self->panel, lbl_80543E44, lbl_80543E40);
             *(s16*)((u8*)self->panel + 0x22) = 0;
             *(s32*)(((u8*)self) + 0x58) = 7;
-            PlayMenuSound(lbl_8053AF80, 2, -1);
-            Sound_Resume(lbl_8053AF80);
+            PlayMenuSound(gSoundMgr, 2, -1);
+            Sound_Resume(gSoundMgr);
         }
         break;
     case 0xd:
@@ -249,23 +249,23 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         if (Pad_IsRepeated(lbl_8053AD30, 2, -1)) {
             if (((u8*)self)[0x55] == 0) {
                 ((u8*)self)[0x55] = 1;
-                PlayMenuSound(lbl_8053AF80, 0, -1);
+                PlayMenuSound(gSoundMgr, 0, -1);
             }
         } else if (Pad_IsRepeated(lbl_8053AD30, 1, -1)) {
             if (((u8*)self)[0x55] == 1) {
                 ((u8*)self)[0x55] = 0;
-                PlayMenuSound(lbl_8053AF80, 0, -1);
+                PlayMenuSound(gSoundMgr, 0, -1);
             }
         } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
             self->state = 9;
             if (((u8*)self)[0x55] == 1) {
-                PlayMenuSound(lbl_8053AF80, 0xb, -1);
+                PlayMenuSound(gSoundMgr, 0xb, -1);
             }
         } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1)) {
             ((u8*)self)[0x55] = 1;
             self->state = 9;
             if (((u8*)self)[0x55] == 1) {
-                PlayMenuSound(lbl_8053AF80, 0xb, -1);
+                PlayMenuSound(gSoundMgr, 0xb, -1);
             }
         }
         fn_80431174(lbl_8053AEC0, ((u8*)self)[0x55]);
@@ -276,15 +276,15 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         }
         if (((u8*)self)[0x55] == 0) {
             if (self->selected == 1) {
-                PlayMenuSound(lbl_8053AF80, 0xc, -1);
-                fn_80458F9C(lbl_8053AF80, 0);
-                Sound_Resume(lbl_8053AF80);
+                PlayMenuSound(gSoundMgr, 0xc, -1);
+                fn_80458F9C(gSoundMgr, 0);
+                Sound_Resume(gSoundMgr);
                 *(s32*)(((u8*)self) + 0x58) = 6;
             } else {
                 *(s32*)(((u8*)self) + 0x58) = 2;
-                PlayMenuSound(lbl_8053AF80, 0xc, -1);
-                fn_80458F9C(lbl_8053AF80, 0);
-                Sound_Resume(lbl_8053AF80);
+                PlayMenuSound(gSoundMgr, 0xc, -1);
+                fn_80458F9C(gSoundMgr, 0);
+                Sound_Resume(gSoundMgr);
             }
         } else {
             self->state = 2;
@@ -353,7 +353,7 @@ extern "C" void fn_80454A6C(void* this_) {
 extern "C" void* fn_80454CD8(void* this_, s16 flag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804B1DA8;
-        Sound_Resume(lbl_8053AF80);
+        Sound_Resume(gSoundMgr);
         void* p1 = *(void**)((u8*)this_ + 0x4);
         if (p1 != 0) {
             ((Slot0*)p1)->slot0(1);

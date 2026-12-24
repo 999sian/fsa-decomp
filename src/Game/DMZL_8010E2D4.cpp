@@ -16,7 +16,7 @@ static inline s32 DMZLElapsed(void* manager,const char* table) {
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
 extern "C" void* lbl_8053AED0;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" void fn_8043A450(void*, s32, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void* getInstance__10ScreenFadeFv(void);
@@ -736,7 +736,7 @@ if(*(s32*)(p+0x238)==1 || *(s32*)(p+0x238)==2)fn_80239914(&box,*(s32*)(p+4),*(s3
 fn_80110454(p);
 switch(*(u32*)(p+0x238)){
 case 1:
-Sound_StartBgm(lbl_8053AF80,0x100000e,0,0);
+Sound_StartBgm(gSoundMgr,0x100000e,0,0);
 if(*(s32*)(p+0x234)==1){fn_801186B0(fn_8011921C(),1);break;}
 if(*(s32*)(p+0x234)==0){fn_801186B0(fn_8011921C(),0);break;}
 kind=0;
@@ -782,7 +782,7 @@ case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);
 case 17:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();}break;
 case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y >= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
 case 21:if(fn_801D208C(p+0x2f4)){fn_801D22DC(p+0x2f4,19,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
-case 26:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();Sound_StartBgm(lbl_8053AF80,0x100001f,1,0);}break;
+case 26:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();Sound_StartBgm(gSoundMgr,0x100001f,1,0);}break;
 case 31:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();}break;
 case 32:switch(*(s32*)(p+0x260)){case 0:case 90:case 110:case 130:
 switch(*(s32*)(p+0x2fc)){case 9:case 11:case 13:fn_801D22DC(p+0x2f4,10,0,0);break;default:fn_801D22DC(p+0x2f4,11,0,0);break;}
@@ -1389,7 +1389,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         u8* mgr = (u8*)fn_8011921C();
         mgr[2] = 1;
-        Sound_StartBgm(lbl_8053AF80, 0x100001b, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x100001b, 0, 0);
         break;
     }
     case 21:
@@ -1444,7 +1444,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         fn_80118454();
         break;
     case 33:
-        Sound_StartBgm(lbl_8053AF80, 0x100002b, 1, 0);
+        Sound_StartBgm(gSoundMgr, 0x100002b, 1, 0);
         fn_801F0E34(p, 0x40071, 0);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0xc1, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0xc2, 0, 0, 0, 0, 1);

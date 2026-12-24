@@ -34,7 +34,7 @@ extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void fn_801B2000(u8* this_, s32 mode, f32 depth);
 extern "C" void fn_801B2138(void* thisObj, s32 param);
-extern char* lbl_8053AF80;
+extern char* gSoundMgr;
 extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
@@ -178,7 +178,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             pos.y -= 16.0f;
             fn_801F0E34(this_, 0x400B5, 0);
             SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
-            Sound_StartBgm(lbl_8053AF80, 0x100000F, 0, 0);
+            Sound_StartBgm(gSoundMgr, 0x100000F, 0, 0);
             *(s32*)(this_ + 0x250) = 3;
         }
         pos.set(*mPos);
@@ -248,7 +248,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             ZLD3_setCamZoom();
             break;
         }
-        Sound_StartBgm(lbl_8053AF80, 0x1000022, 0, 0);
+        Sound_StartBgm(gSoundMgr, 0x1000022, 0, 0);
         *(s32*)(this_ + 0x244) = 0;
         *(s32*)(this_ + 0x230) = 7;
     case 7:
@@ -456,7 +456,7 @@ extern "C" void fn_801B0A68(u8* this_) {
     case 23:
         if (*(s32*)(this_ + 0x238) == 0) {
             fn_801F6884(GetActorPool());
-            Sound_StartBgm(lbl_8053AF80, 0x1000022, 0, 0);
+            Sound_StartBgm(gSoundMgr, 0x1000022, 0, 0);
             fn_802D9FF4(fn_802D6A9C(), 9, 2);
             fn_802DBD60(fn_802D6A9C());
             *(u8*)(this_ + 0x11C) = 0;
@@ -589,7 +589,7 @@ extern "C" void fn_801B2138(void* thisObj, s32 param) {
 	}
 }
 
-extern char* lbl_8053AF80;
+extern char* gSoundMgr;
 extern "C" s32 fn_80458F9C(void* mgr, s32 id);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
@@ -620,7 +620,7 @@ extern "C" void fn_801B2394(u8* this_) {
     *(s32*)(this_ + 0x23C) = 0;
     *(s32*)(this_ + 0x250) = 0;
     *(s32*)(this_ + 0x254) = -1;
-    fn_80458F9C(lbl_8053AF80, 0x3C);
+    fn_80458F9C(gSoundMgr, 0x3C);
     *(s32*)(this_ + 0x98) = 2;
     fn_801B2138(this_, *(s32*)(this_ + 0x250));
     ZLD3_copyPos(this_, 0x264);

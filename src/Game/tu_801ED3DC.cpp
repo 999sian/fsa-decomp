@@ -5,7 +5,7 @@
 #include "JSystem/JUtility/JUTVideo.h"
 
 extern u8* lbl_8053AEF8;
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 extern void* lbl_8053AED0;
 extern "C" void PlayMenuSound(void* obj, u32 id, s32 a);
 extern "C" void fn_8043CB24(void* obj, f32 x, f32 y, f32 scale, s32 digit, u32 alpha, u32 a, u32 b, u32 c);
@@ -159,7 +159,7 @@ f32 x = 0.5f * (s32)JUTVideo::getManager()->getFbWidth();
 extern "C" void fn_801ED8F0(u16* timer) {
     if (*timer != 0) {
         if (*timer % 60 == 0) {
-            PlayMenuSound(lbl_8053AF80, 0x3f, -1);
+            PlayMenuSound(gSoundMgr, 0x3f, -1);
         }
         (*timer)--;
     }

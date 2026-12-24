@@ -90,7 +90,7 @@ static inline s32 getSlideEnd() {
 }
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AD30;
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" u8 fn_8030A258(void*, s32);
 extern "C" u8 fn_8030A388(void*, s32);
 extern "C" s32 fn_8030AAF4(s32);
@@ -381,8 +381,8 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         if (menu->movePane->alphaFrame > 0) {
             break;
         }
-        fn_80458F9C(lbl_8053AF80, 0);
-        Sound_Resume(lbl_8053AF80);
+        fn_80458F9C(gSoundMgr, 0);
+        Sound_Resume(gSoundMgr);
         return 1;
     }
     }

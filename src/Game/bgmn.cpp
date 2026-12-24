@@ -33,7 +33,7 @@ extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_802D7970(void*, s32);
 extern "C" void* fn_802D6A9C(void);
-extern "C" void* lbl_8053AF80;
+extern "C" void* gSoundMgr;
 extern "C" u32 lbl_8046F1C8[];
 extern const f32 lbl_80541228;
 
@@ -235,7 +235,7 @@ extern "C" void fn_802E5CA8(char* p) {
             }
         }
     }
-    u32 cur = *(u32*)((char*)lbl_8053AF80 + 0x60);
+    u32 cur = *(u32*)((char*)gSoundMgr + 0x60);
     switch (*(s32*)(p + 0x230)) {
     case 0: {
         u8 go = 0;
@@ -254,16 +254,16 @@ extern "C" void fn_802E5CA8(char* p) {
                 s32 s = *(s32*)(p + 0x234);
                 if (s != 0x11) {
                     if (s == 0x14 || s == 0x1e) {
-                        fn_80458F04(lbl_8053AF80, lbl_8046F1C8[s]);
+                        fn_80458F04(gSoundMgr, lbl_8046F1C8[s]);
                     } else {
-                        Sound_StartBgm(lbl_8053AF80, lbl_8046F1C8[s], 0, 0);
+                        Sound_StartBgm(gSoundMgr, lbl_8046F1C8[s], 0, 0);
                     }
                     s = *(s32*)(p + 0x234);
                     if (s < 0x11 || s == 0x26) {
                         fn_802D7970(fn_802D6A9C(), s);
                     }
                 } else {
-                    fn_80458F9C(lbl_8053AF80, 0x3c);
+                    fn_80458F9C(gSoundMgr, 0x3c);
                 }
                 if (*(s32*)(p + 0x240) == 3 || *(s32*)(p + 0x240) == 4) {
                     *(u8*)(p + 0x11c) = 0;
@@ -283,7 +283,7 @@ extern "C" void fn_802E5CA8(char* p) {
             *(s32*)(p + 0x230) = 0;
             *(s32*)(p + 0x24c) = -1;
         } else if (*(s32*)(p + 0x234) != 0x11 && cur != lbl_8046F1C8[*(s32*)(p + 0x234)] && cur != 0x1000021 && cur != 0x1000019) {
-            Sound_StartBgm(lbl_8053AF80, lbl_8046F1C8[*(s32*)(p + 0x234)], 0, 0);
+            Sound_StartBgm(gSoundMgr, lbl_8046F1C8[*(s32*)(p + 0x234)], 0, 0);
         }
         break;
     }

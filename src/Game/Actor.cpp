@@ -125,7 +125,7 @@ u8 fn_8022BC38(u32 i, u32 id, void* f0C);
 u8 fn_8030381C(u32 i);
 void fn_803037D4(u32 i, u32 v);
 void PlayMenuSound(void* mgr, u32 p, int v);
-extern void* lbl_8053AF80;
+extern void* gSoundMgr;
 u8 fn_80239B64(u32 i, f32* rect, u32 id, u32 p3, u32 p4, u32 p5);
 u8 fn_8023F264(u32 i);
 void fn_802397B4(void* rect, u32 id, s32 v);
@@ -1522,7 +1522,7 @@ extern "C" void fn_801F0D20(Actor* a, u32 p) {
             return;
         }
     }
-    PlayMenuSound(lbl_8053AF80, p, -1);
+    PlayMenuSound(gSoundMgr, p, -1);
 }
 
 /* --- 0x801F2A10: does any slot overlap the actor's bounds rect? ------------- */
@@ -3142,7 +3142,7 @@ extern "C" u32 v09__5ActorFv(Actor* actor, f32 offsetX, f32 offsetY, f32 spread)
         if ((actor->mActorId == 'BWRT' && actor->field_90 == 1) || actor->mActorId == 'GROK') {
             fn_80138B7C(lbl_8053AAF8);
         } else {
-            fn_80458F9C(lbl_8053AF80, 0x3C);
+            fn_80458F9C(gSoundMgr, 0x3C);
         }
     }
     return 1;
