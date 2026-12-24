@@ -301,6 +301,18 @@ extern const char* lbl_804A9830[][4];
 extern const char lbl_8046E7B8[];
 extern const char lbl_8046E7C8[];
 #pragma opt_propagation on
+static inline void ParseRoomField(s32* field, u8* text, s32& index) {
+    *field=text[index]-'0';
+    if (text[index+1]!=0x2Cu && text[index+1]!=0xDu) {
+        if (*field==0) *field=0;
+        else if (*field==1) *field=10;
+        else if (*field==2) *field=20;
+        else *field=30;
+        *field+=(u8)(text[index+1]-'0');
+        ++index;
+    }
+}
+
 static inline u32 IsPadConnected(int i) {
     return (*(u8*)(lbl_8053AAF8+0x82) & (u8)(1<<i))!=0;
 }
@@ -411,9 +423,8 @@ extern "C" void fn_802D3D48(char* p) {
     } else {
         fn_80134DC0();
         int count=0;
-        for (int i=count;i<4;++i) {
-            u32 flag=(*(u8*)(lbl_8053AAF8+0x82) & (u8)(1<<i))!=0;
-            if (flag==1) count++;
+        for (int i=0;i<4;++i) {
+            if (IsPadConnected(i)==1) count++;
         }
         int shift;
         int two;
