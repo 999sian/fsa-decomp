@@ -340,11 +340,6 @@ static inline s32 NextTileRow(s32 tile) {
     return next;
 }
 
-// Sets tile `idx` of room to `value`.
-static inline void PutTile(u32 room, s32 idx, u16 value) {
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
-}
 
 
 
