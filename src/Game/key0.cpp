@@ -883,6 +883,17 @@ static inline void key0LinkTile(char* p, u32 packed) {
                    packed, *(u32*)(p + 0x238));
 }
 
+static inline void key0LinkPacked(char* p, u32& packed) {
+    if (!fn_802DCD0C(fn_802D6A9C())) {
+        u32 x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkIds(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                packed, *(u32*)(p + 0x238));
+}
+
 // KEY0: first player of the hit mask from `player` on, 4 when there is none.
 static inline s32 key0NextPlayer(u8 hit, u8& mask, s32 player) {
     for (; player < 4; player++, mask <<= 1) {
