@@ -2236,6 +2236,12 @@ static inline void MaskVertex802F(f32 x, f32 y, f32 u, f32 v) {
     GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;
     GXWGFifo.f32=u;GXWGFifo.f32=v;
 }
+static inline void MaskVertexInt802F(s32 x, s32 y, f32 u, f32 v) {
+    f32 fy=(f32)y;
+    f32 fx=(f32)x;
+    GXWGFifo.f32=fx;GXWGFifo.f32=fy;GXWGFifo.f32=0.0f;
+    GXWGFifo.f32=u;GXWGFifo.f32=v;
+}
 #pragma opt_common_subs on
 #pragma opt_strength_reduction off
 extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData, u8* viewportData, bool enabled, s32 effect, u8 opacity) {
@@ -2250,6 +2256,9 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         u8 blend : 2;
         u8 pad5b : 4;
     };
+    void* controller;
+    s32 x,sampleY,y,step,scrollX,half,scrollY,endY,endX,height,width,top,left;
+    s32* wave;
     s32* rect=(s32*)rectData;
     s32* viewport=(s32*)viewportData;
     JGeometry::TBox2<f32> box((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
@@ -2257,22 +2266,25 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     GXSetViewport(viewport[0],viewport[1],viewport[2],viewport[3],lbl_805414F8,lbl_80541518);
     GXSetScissor(viewport[0],viewport[1],viewport[2],viewport[3]);
     ScrollByte802F* sb=(ScrollByte802F*)registerPtr;
-    s32 scrollX=(sb[0xb].hi<<5)|(sb[0xb].bit<<4)|sb[0xf].hi;
-    s32 scrollY=(sb[0x13].hi<<5)|(sb[0x13].bit<<4)|sb[0x17].hi;
-    s32* wave=NULL;
-    void* controller=fn_8022BCD4(player);
+    scrollX=(sb[0xb].hi<<5)|(sb[0xb].bit<<4)|sb[0xf].hi;
+    scrollY=(sb[0x13].hi<<5)|(sb[0x13].bit<<4)|sb[0x17].hi;
+    wave=NULL;
+    controller=fn_8022BCD4(player);
     if (enabled) {
         u8 special=0;
         if (((((((u8*)registerPtr)[2]>>2)&7)-1)&7)==0 || self[0x134+player]!=0) special=1;
         u16 color=((u16*)(self+0x114))[special ? 1 : 2];
         fn_8013B3F0(lbl_8053AB10);
-        JGeometry::TBox2<f32> bg((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
-        fn_8013B004(&bg,&JUtility::TColor(((color&0x7c00)>>7)|((color&0x7c00)>>12),((color&0x3e0)>>2)|((color&0x3e0)>>7),((color&0x1f)<<3)|((color&0x1f)>>2),255));
+        f32 bottom=(f32)(rect[1]+rect[3]);
+        f32 right=(f32)(rect[0]+rect[2]);
+        f32 bgLeft=(f32)rect[0];
+        f32 bgTop=(f32)rect[1];
+        fn_8013B004(&JGeometry::TBox2<f32>(bgLeft,bgTop,right,bottom),&JUtility::TColor(((color&0x7c00)>>7)|((color&0x7c00)>>12),((color&0x3e0)>>2)|((color&0x3e0)>>7),((color&0x1f)<<3)|((color&0x1f)>>2),255));
         if ((((u8*)registerPtr)[0x17]>>3)&1) {
             u8* game=(u8*)lbl_8053AAF8;
             if ((!(u8)((u32)__cntlzw(11 - *(s32*)(game + 0x4c)) >> 5) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
                 s32 mode=(((u8*)registerPtr)[2]>>2)&7;
-                s32 selector=6;
+                u32 selector=6;
                 if ((u32)mode<=1 || self[0x134+player]) selector=5;
                 else if (((BgRegs*)registerPtr)->type==3) selector=((BgRegs*)registerPtr)->blend;
                 if (controller) wave=fn_8030B1E8(controller,mode,selector,(u16)scrollY);
@@ -2289,7 +2301,16 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_ZERO,(GXLogicOp)5);
         GXSetTevColor(GX_TEVREG0,lbl_805414EC);
         GXBegin(GX_QUADS,GX_VTXFMT0,4);
-        ScreenMaskQuad802F(rect);
+        s32 maskLeft=rect[0],maskTop=rect[1],maskRight=rect[0]+rect[2],maskBottom=rect[1]+rect[3];
+        f32 my,mx;
+        my=(f32)maskTop;mx=(f32)maskLeft;
+        MaskVertex802F(mx,my,-1.0f,-1.0f);
+        my=(f32)maskTop;mx=(f32)maskRight;
+        MaskVertex802F(mx,my,1.0f,-1.0f);
+        my=(f32)maskBottom;mx=(f32)maskRight;
+        MaskVertex802F(mx,my,1.0f,1.0f);
+        my=(f32)maskBottom;mx=(f32)maskLeft;
+        MaskVertex802F(mx,my,-1.0f,1.0f);
         GXSetColorUpdate(GX_TRUE);
         GXSetAlphaUpdate(GX_FALSE);
         GXSetAlphaCompare(GX_GREATER,0,GX_AOP_AND,GX_ALWAYS,0);
@@ -2319,7 +2340,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     }
     fn_803022C4((u8*)registerPtr,player,enabled,self[0x134+player]!=0);
     if (effect) {
-        s32 step=effect+1;
+        step=effect+1;
         fn_8013B3F0(lbl_8053AB10);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
@@ -2341,11 +2362,13 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         GXDrawDone();
         GXBegin((GXPrimitive)0xb8,GX_VTXFMT0,
             (s32)(lbl_80541588+lbl_8054158C/(f32)step)*(s32)(lbl_80541588+lbl_80541584/(f32)step));
-        s32 half=step>>1;
-        s32 left=viewport[0],top=viewport[1],width=viewport[2],height=viewport[3];
-        for (s32 y=half;y<half+160;y+=step) {
-            s32 sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
-            for (s32 x=half;x<half+240;x+=step) {
+        half=step>>1;
+        left=viewport[0];top=viewport[1];width=viewport[2];height=viewport[3];
+        endX=half+240;
+        endY=half+160;
+        for (y=half;y<endY;y+=step) {
+            sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
+            for (x=half;x<endX;x+=step) {
                 u8 color[4];
                 s32 sampleX=(s32)(lbl_80541594*(f32)(width*x)+(f32)left);
                 ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)color);
@@ -2358,8 +2381,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     }
     if (enabled && opacity<255) {
         fn_8013B3F0(lbl_8053AB10);
-        JGeometry::TBox2<f32> overlay((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
-        fn_8013B004(&overlay,&JUtility::TColor(0,0,0,255-opacity));
+        FillRect802F((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]),0,0,0,255-opacity);
     }
     fn_8030DFE8(*(void**)((u8*)lbl_8053AB10+0x24),1);
 }
