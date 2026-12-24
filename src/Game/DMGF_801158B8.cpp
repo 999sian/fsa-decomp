@@ -259,8 +259,8 @@ struct SaveSlotTrial {
 };
 static inline SaveSlotTrial* currentSlot() { return (SaveSlotTrial*)gSaveSlots + *(s32*)(gSaveSlots + 0x10); }
 static inline void startStage(s32 stage, s32 area) {
-    *(s32*)(lbl_80529DEC + 0x118) = stage;
     lbl_80529DEC[0x237] = 6;
+    *(s32*)(lbl_80529DEC + 0x118) = stage;
     *(s32*)(lbl_80529DEC + 0x11c) = area;
 }
 
