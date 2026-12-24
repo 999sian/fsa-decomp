@@ -118,7 +118,7 @@ extern "C" void fn_800F6328(char* this_) {
         break;
     }
 }
-extern "C" void fn_800F5E08(char* this_);
+extern "C" void Oiwa_UpdateBouncing(char* this_);
 extern "C" void fn_800F555C(char* this_);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
@@ -137,7 +137,7 @@ extern "C" void fn_800F5248(char* this_) {
     switch (*(u8*)(this_ + 0x230)) {
     case 0:
     case 4:
-        fn_800F5E08(this_);
+        Oiwa_UpdateBouncing(this_);
         break;
     case 1:
         f32 z = 0.0f;
@@ -356,7 +356,7 @@ static inline void oiwaUpdate(char* this_) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_800F5E08(char* this_) {
+extern "C" void Oiwa_UpdateBouncing(char* this_) {
     oiwaUpdate(this_);
 }
 #pragma opt_lifetimes reset
