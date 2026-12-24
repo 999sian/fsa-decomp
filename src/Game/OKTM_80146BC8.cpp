@@ -88,24 +88,27 @@ extern const char lbl_80465BEC[];
 extern u8* lbl_8053AAF8;
 extern u8* lbl_8053AB10;
 #pragma opt_propagation off
+// OKTM draw: draws the projectile's sprite for its kind (spawn param at +0x90), faded by the
+// alpha at +0x248 and animated by the frame at +0x24C. Kind 0 on the GBA screens (room 8) also
+// draws a shadow offset by the camera scroll; kinds 1/5 draw a 'SOB ' sprite on the TV only.
 extern "C" void fn_80146C28(char* this_) {
     DrawRec rec;
-    Tmp16 cpy;
+    Tmp16 scroll;
     Vec pos;
 
-    *(u8*)((u8*)&rec + 0x13) = *(s32*)(this_ + 0x248);
+    *(u8*)((u8*)&rec + 0x13) = *(s32*)(this_ + 0x248); // low byte of rec.w10: alpha
     switch (*(s32*)(this_ + 0x90)) {
     case 0:
         if (*(s32*)(this_ + 0x4) == 8) {
-            void* mgr = fn_802D6A9C();
-            Tmp16* cp = &cpy;
-            *cp = *(Tmp16*)((u8*)mgr + 0xcc);
-            Vec* p = (Vec*)(this_ + 0xc);
-            pos.x = p->x;
-            pos.y = p->y;
-            pos.z = p->z;
-            pos.x += *(f32*)&cp->x;
-            pos.y += *(f32*)&cp->y;
+            void* camera = fn_802D6A9C();
+            Tmp16* scrollPtr = &scroll;
+            *scrollPtr = *(Tmp16*)((u8*)camera + 0xcc);
+            Vec* actorPos = (Vec*)(this_ + 0xc);
+            pos.x = actorPos->x;
+            pos.y = actorPos->y;
+            pos.z = actorPos->z;
+            pos.x += *(f32*)&scrollPtr->x;
+            pos.y += *(f32*)&scrollPtr->y;
             fn_801EF574(lbl_80465BD8, 0x25, &pos, &rec);
             fn_801F02BC(this_, lbl_80465BEC, 0x317, &rec, 1, 0, 0, 1.0f, 1.0f);
         } else {
@@ -118,10 +121,10 @@ extern "C" void fn_80146C28(char* this_) {
         break;
     case 1:
     case 5: {
-        s32 id = *(s32*)(this_ + 0x24c) + 0x4c;
+        s32 spriteId = *(s32*)(this_ + 0x24c) + 0x4c;
         if (*(s32*)(this_ + 0x4) < 8) {
-            void* res = ((ResMgrFsa*)(*(ResMgr**)(lbl_8053AAF8 + 0xa4)))->vf18('SOB ', lbl_80465BEC);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &rec);
+            void* sprites = ((ResMgrFsa*)(*(ResMgr**)(lbl_8053AAF8 + 0xa4)))->vf18('SOB ', lbl_80465BEC);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, sprites, spriteId, 1.0f, 1.0f, &rec);
         }
         break;
     }
