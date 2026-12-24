@@ -227,6 +227,8 @@ static inline void ltzrTouch(char* p, s32 i) {
         f32 maxx;
         f32 miny;
         f32 minx;
+        f32 x;
+        f32 y;
         JGeometry::TVec3<f32> pt;
         fn_8022E088(i, j, (f32*)&pt);
         pt.sub(*(JGeometry::TVec3<f32>*)(p + 0xc));
@@ -235,14 +237,16 @@ static inline void ltzrTouch(char* p, s32 i) {
         s32 a = (s32)(ang * lbl_8054228C);
         f32 len = ltzrSqrt(pt.x * pt.x + pt.y * pt.y);
         pt.z = lbl_80542268;
-        pt.x = len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
-        pt.y = len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
+        y = len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
+        x = len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
+        pt.y = y;
+        pt.x = x;
         minx = *(f32*)(p + 0x60);
         miny = *(f32*)(p + 0x64);
         maxx = *(f32*)(p + 0x68);
         maxy = *(f32*)(p + 0x6c);
         u8 inside = 0;
-        if (pt.x >= minx && pt.y >= miny && pt.x < maxx && pt.y < maxy) {
+        if (x >= minx && y >= miny && x < maxx && y < maxy) {
             inside = 1;
         }
         if (inside) {
