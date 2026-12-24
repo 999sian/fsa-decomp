@@ -331,7 +331,6 @@ extern "C" void fn_8021917C(u8* self) {
 
 #pragma float_expressions on
 #pragma opt_propagation off
-#pragma opt_lifetimes off
 extern "C" void fn_8021923C(u8* self) {
     void fn_80219AFC(u8* self, s32 state);
     void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
@@ -596,7 +595,7 @@ extern "C" void fn_8021923C(u8* self) {
     }
     bool play = false;
     if(*(s32*)(self+0x248)!=10) {
-        bool active=play;
+        bool active=false;
         switch(*(s32*)(self+0x248)) {
         case 2:
             if(*(s32*)(self+0x2b4)==3) active=true;
