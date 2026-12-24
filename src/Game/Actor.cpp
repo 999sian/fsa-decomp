@@ -2540,7 +2540,7 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
  * (local[4+i] name) per row and scatters each one on a ring. */
 
 #pragma opt_strength_reduction off
-extern "C" void fn_801F52A4(Actor* a) {
+extern "C" void fn_801F52A4(DROP_ACTOR* a) {
     s32 idx;
     f32 x;
     f32 scale;
