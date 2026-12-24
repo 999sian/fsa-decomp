@@ -306,7 +306,7 @@ static inline u16 EZZR_AngleTo(const Vec& from, const JGeometry::TVec3f& to) {
     dy = to.y;
     dx = to.x;
     dy -= from.y;
-    dx -= from.x;
+    dx = dx - from.x;
     f32 rad = JMath::atanTable_.atan2_(dx, dy);
     return (s32)(rad * lbl_8053C96C);
 }
@@ -555,6 +555,7 @@ extern "C" void fn_80120570(EZZR* p) {
         break;
     case 15:
         break;
+
     }
 }
 
