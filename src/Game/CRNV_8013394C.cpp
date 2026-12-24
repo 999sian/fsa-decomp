@@ -125,7 +125,8 @@ extern s32 lbl_804652C0[];
 extern "C" void fn_80133C6C(u8* this_) {
     v06__5ActorFv(this_);
     DrawRec rec;
-    fn_801F02BC(this_, lbl_804652D8, lbl_804652C0[*(s32*)(this_ + 0x234)] + *(s32*)(this_ + 0x250), &rec, 7, 0, 0, lbl_8053CD30, lbl_8053CD30);
+    s32 frame = lbl_804652C0[*(s32*)(this_ + 0x234)];
+    fn_801F02BC(this_, lbl_804652D8, frame += *(s32*)(this_ + 0x250), &rec, 7, 0, 0, lbl_8053CD30, lbl_8053CD30);
 }
 
 extern "C" void v03__5ActorFv(void*);
