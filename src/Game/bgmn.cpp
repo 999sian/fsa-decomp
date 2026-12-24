@@ -68,14 +68,6 @@ static inline u32 bgmnParam(char* o) {
     return *(u32*)(o + 0x90);
 }
 
-static inline f32 bgmnX(const JGeometry::TVec3<f32>& v) {
-    return v.x;
-}
-
-static inline f32 bgmnY(const JGeometry::TVec3<f32>& v) {
-    return v.y;
-}
-
 static inline const JGeometry::TVec3<f32>& bgmnPos(char* o) {
     return *(JGeometry::TVec3<f32>*)(o + 0xc);
 }
@@ -201,9 +193,11 @@ extern "C" void fn_802E5CA8(char* p) {
                         if ((v & 0x7f) == *(u32*)(p + 0x234)) {
                             mode = (v >> 12) & 0x1f;
                             f32 w = bgmnSize(v, 22);
-                            JGeometry::TVec3<f32> opos(*(JGeometry::TVec3<f32>*)(o + 0xc));
+                            JGeometry::TVec3<f32> opos(bgmnPos(o));
+                            f32 ox = opos.x;
+                            f32 oy = opos.y;
                             *(f32*)(p + 0x60) = -w;
-                            f32 h = bgmnSize(v, 17);
+                            f32 h = lbl_80541228 * (f32)(s32)(((v >> 17) & 0x1f) + 1);
                             *(f32*)(p + 0x64) = -h;
                             *(f32*)(p + 0x68) = w;
                             *(f32*)(p + 0x6c) = h;
@@ -211,10 +205,10 @@ extern "C" void fn_802E5CA8(char* p) {
                             f32 y0 = *(f32*)(p + 0x64);
                             f32 x1 = *(f32*)(p + 0x68);
                             f32 y1 = *(f32*)(p + 0x6c);
-                            y0 += bgmnY(opos);
-                            x0 += bgmnX(opos);
-                            x1 += bgmnX(opos);
-                            y1 += bgmnY(opos);
+                            x0 += ox;
+                            y0 += oy;
+                            x1 += ox;
+                            y1 += oy;
                             for (s32 k = 0; k < 4; k++) {
                                 if (room == fn_8023DE58(k)) {
                                     if (mode == 2) {
@@ -240,9 +234,9 @@ extern "C" void fn_802E5CA8(char* p) {
     } else if (*(s32*)(p + 0x254) != *(s32*)(p + 4)) {
         s32 free = 1;
         n = ((BgmnActorList*)GetActorPool())->getCount();
-        for (i = 0; i < n; i++) {
-            char* o = *(char**)((char*)GetActorPool() + i * 4 + 8);
-            if (o != 0 && i != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
+        for (j = 0; j < n; j++) {
+            char* o = ((BgmnActorList*)GetActorPool())->getActor(j);
+            if (o != 0 && j != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
                 if (*(u16*)(o + 0x94) != 0xffff) {
                     free = 0;
                 } else if (*(u32*)(p + 0x234) == (bgmnParam(o) & 0x7f)) {
@@ -259,8 +253,8 @@ extern "C" void fn_802E5CA8(char* p) {
         } else {
             JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x25c)));
             n = ((BgmnActorList*)GetActorPool())->getCount();
-            for (j = 0; j < n; j++) {
-                char* o = ((BgmnActorList*)GetActorPool())->getActor(j);
+            for (i = 0; i < n; i++) {
+                char* o = ((BgmnActorList*)GetActorPool())->getActor(i);
                 if (o != 0 && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
                     u32 v = bgmnParam(o);
                     if (((v >> 12) & 0x1f) == 2) {
@@ -268,9 +262,10 @@ extern "C" void fn_802E5CA8(char* p) {
                     }
                     if ((v & 0x7f) == *(u32*)(p + 0x234)) {
                         f32 w = bgmnSize(v, 22);
-                        f32 h = bgmnSize(v, 17);
-                        JGeometry::TVec3<f32> opos(*(JGeometry::TVec3<f32>*)(o + 0xc));
+                        JGeometry::TVec3<f32> opos(bgmnPos(o));
+                        f32 oy = opos.y;
                         *(f32*)(p + 0x60) = -w;
+                        f32 h = lbl_80541228 * (f32)(s32)(((v >> 17) & 0x1f) + 1);
                         *(f32*)(p + 0x64) = -h;
                         *(f32*)(p + 0x68) = w;
                         *(f32*)(p + 0x6c) = h;
@@ -278,10 +273,10 @@ extern "C" void fn_802E5CA8(char* p) {
                         f32 y0 = *(f32*)(p + 0x64);
                         f32 x1 = *(f32*)(p + 0x68);
                         f32 y1 = *(f32*)(p + 0x6c);
-                        x0 += bgmnX(opos);
-                        y0 += bgmnY(opos);
-                        x1 += bgmnX(opos);
-                        y1 += bgmnY(opos);
+                        x0 += opos.x;
+                        y0 += oy;
+                        x1 += opos.x;
+                        y1 += oy;
                         if (bgmnIsInside(pt, x0, y0, x1, y1)) {
                             return;
                         }
