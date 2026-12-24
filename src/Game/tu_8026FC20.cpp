@@ -770,7 +770,7 @@ void fn_80271038(char* p, s32 a) { fn_80238548(S32(p, 0x4), 0, a, 0xf); }
 void fn_80271068(char* p, s32 a) { fn_80238548(S32(p, 0x4), 0, a, 0xe); }
 void fn_80271098(char* p, s32 a) { fn_80238548(S32(p, 0x4), 0, a, 0xd); }
 
-u8 fn_80251BFC(char*, s32);
+u8 Player_CanRequestState(char*, s32);
 u8 fn_80240B5C(char*);
 u8 fn_80241498(char*);
 void fn_8024E500(char*);
@@ -885,7 +885,7 @@ bool fn_802710C8(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
     if (action == 0x16 && fn_80240B70(p)) {
         return false;
     }
-    if (action == 0xa && !fn_80251BFC(p, 0x35)) {
+    if (action == 0xa && !Player_CanRequestState(p, 0x35)) {
         return false;
     }
     S32(p, 0x11e4) = action;
@@ -1317,7 +1317,7 @@ inline f32* roomOffset(s32 room) {
 }
 u8 fn_80245938(char*);
 u8 fn_8025F2CC(char*);
-u8 fn_80251BFC(char*, s32);
+u8 Player_CanRequestState(char*, s32);
 bool fn_80272E98(char* p, const JGeometry::TBox2<f32>* box, s32 room) {
     if (room != S32(p, 0x3b4)) {
         return 0;
@@ -1334,7 +1334,7 @@ bool fn_80272E98(char* p, const JGeometry::TBox2<f32>* box, s32 room) {
     if (!fn_802413F0(p)) {
         return 0;
     }
-    if (!fn_80251BFC(p, 0x11)) {
+    if (!Player_CanRequestState(p, 0x11)) {
         return 0;
     }
     JGeometry::TBox2<f32> b(*box);
@@ -1491,7 +1491,7 @@ bool fn_802724E0(char* p, const JGeometry::TBox2<f32>* box, s32 room) {
             goto hit;
         }
     }
-    if (!fn_80251BFC(p, 0x19)) {
+    if (!Player_CanRequestState(p, 0x19)) {
         return 0;
     }
 hit:

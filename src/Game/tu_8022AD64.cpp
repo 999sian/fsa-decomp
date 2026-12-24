@@ -138,7 +138,7 @@ int fn_80260048(Player*, int);
 int fn_802600A0(Player*, int);
 int fn_802426E0(Player*, int);
 int fn_80242704(Player*, int);
-int fn_80251BFC(Player*, int);
+int Player_CanRequestState(Player*, int);
 int fn_80240670(Player*);
 int fn_8025EFFC(Player*, int, u8, u8);
 int fn_8024DC00(Player*, const JGeometry::TVec3<f32>&, int, u8, u8, u8, u8);
@@ -1518,7 +1518,7 @@ void fn_80231928(int index)
 int fn_802319B4(int index, int a0)
 {
     if (lbl_8053AC90 == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80251BFC(lbl_8053AC90->players[index], a0);
+    if (isPlayerEnabled(index)) return Player_CanRequestState(lbl_8053AC90->players[index], a0);
     return 0;
 }
 
@@ -1692,7 +1692,7 @@ void fn_80231DE4(void) {
             if((u8)gate_GetField_0xcfe(i)) return;
             if((u8)gate_fn_80270A58(i)) return;
             if(!(u8)gate_fn_8025F448(i)) {
-                if(!(u8)fn_80251BFC(p,0x1b)) return;
+                if(!(u8)Player_CanRequestState(p,0x1b)) return;
                 if(!(u8)playerUnavailable(i)) {
                     if(!(u8)gate_fn_80270A04(i) || ((u8*)p)[0xd2d]) {
                         s32 out[2];
@@ -2037,8 +2037,9 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
 {
     JGeometry::TVec3<f32> difference(left);
-    difference -= right;
-    return difference;
+    JGeometry::TVec3<f32>& d = difference;
+    d.sub(right);
+    return d;
 }
 #pragma pop
 f32 fn_80233C08(JGeometry::TVec3<f32>& value)

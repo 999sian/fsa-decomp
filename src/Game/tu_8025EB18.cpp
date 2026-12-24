@@ -90,7 +90,7 @@ f32 fn_80246F28(char*);
 void fn_80231230(s32, s32);
 void fn_802312CC(s32, s32);
 void fn_802702A4(char*);
-u8 fn_80251BFC(char*, s32);
+u8 Player_CanRequestState(char*, s32);
 }
 extern const f32 lbl_80540150;
 extern const f32 lbl_80540154;
@@ -860,7 +860,7 @@ extern "C" u8 fn_802604CC(char* p) {
                 fn_8022E438(S32(p, 4), i) ||
                 (U8(lbl_8053AAF8, 0x7e) && fn_8022CAF8(i) == 4) ||
                 (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8)) {
-                if (!fn_80236B50(i) && !fn_80251BFC(p, 0x19)) continue;
+                if (!fn_80236B50(i) && !Player_CanRequestState(p, 0x19)) continue;
                 if (!Player_RequestState(p, 0x11)) continue;
                 if (fn_80236B50(i)) fn_80231230(i, S32(p, 4));
                 else fn_802312CC(i, S32(p, 4));
@@ -915,7 +915,7 @@ extern "C" u8 fn_80260C08(char* p) {
     s32 r30;
     if (fn_8022B1F8(p))
         return 0;
-    if (!fn_80251BFC(p, 0x11))
+    if (!Player_CanRequestState(p, 0x11))
         return 0;
     JGeometry::TVec3<f32>* tp = &lbl_8046B83C[S32(p, 0x3dc)];
     JGeometry::TVec3<f32> v;

@@ -120,14 +120,14 @@ struct SceneRooms {
     u8 getFlag(s32 room) const { return flags[room]; }
 };
 
-extern "C" bool fn_80251BFC(char*, s32);
+extern "C" bool Player_CanRequestState(char*, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 
 inline char* getActor(s32 id) { return (char*)ActorPool_GetByHandle(GetActorPool(), id); }
 
 inline bool changeState(char* p, s32 st, u8 flag) {
-    if (!fn_80251BFC(p, st)) {
+    if (!Player_CanRequestState(p, st)) {
         return false;
     }
     S32(p, 0x1244) = st;
@@ -517,7 +517,7 @@ void fn_802C1674(void*);
 f32* GetPlayerPosition(s32);
 void fn_802362C4(s32);
 bool fn_80236B50(s32);
-bool fn_80251BFC(char*, s32);
+bool Player_CanRequestState(char*, s32);
 void fn_80272160(char*, s32, void*, s32);
 bool fn_80239D38(void);
 bool IsPlayerLinked(s32);
@@ -2510,7 +2510,7 @@ inline BOOL owner476(char* p) {
  return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
 inline bool resetState476(char* p) {
- if (!fn_80251BFC(p, 0)) return false;
+ if (!Player_CanRequestState(p, 0)) return false;
  if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) {
   S32(p, 0x1244) = 1;
  } else if (U8(p, 0x434) != 0) {
@@ -2577,7 +2577,7 @@ void fn_8024762C(char* player) {
     }
     s32 remainingFrames = timer476(player);
     if (remainingFrames > 0 && S32(player, 0x1240) != 0xb) {
-        if (fn_80251BFC(player, 0xb)) {
+        if (Player_CanRequestState(player, 0xb)) {
             S32(player, 0x1244) = 0xb;
             U8(player, 0x124c) = 1;
             U8(player, 0x124d) = 1;
@@ -2624,7 +2624,7 @@ BOOL fn_80247C0C(char* p) {
         S32(p, 0xbc0) = 0x3c;
         return 1;
     }
-    if (!fn_80251BFC(p, 0xb)) {
+    if (!Player_CanRequestState(p, 0xb)) {
         return 0;
     }
     r = getMode3(p);
@@ -2644,7 +2644,7 @@ BOOL fn_80247C0C(char* p) {
         S32(p, 0x48c) = 0x168;
     }
     if (S32(p, 0xd60) < 0) {
-        if (fn_80251BFC(p, 0xb)) {
+        if (Player_CanRequestState(p, 0xb)) {
             S32(p, 0x1244) = 0xb;
             U8(p, 0x124c) = 1;
             U8(p, 0x124d) = 1;
@@ -2676,10 +2676,10 @@ void fn_80247F0C(char* p) {
 void fn_80247F58(char* p) {
     s32 linked = S32(p, 0xd60);
     if (linked >= 0 && fn_80236B50(linked)) {
-        if (fn_80251BFC(p, 0x33)) {
+        if (Player_CanRequestState(p, 0x33)) {
             fn_80272160(p, 0, p + 0x8, 0x12);
         }
-    } else if (fn_80239D38() && U8(p, 0xd34) == 0 && fn_80251BFC(p, 0x33)) {
+    } else if (fn_80239D38() && U8(p, 0xd34) == 0 && Player_CanRequestState(p, 0x33)) {
         fn_80272160(p, 0, p + 0x8, 0x12);
     }
 }
@@ -2936,7 +2936,7 @@ void fn_8025250C(char* p) {
 // Find the direction of a passable room edge the player can exit through.
 s32 fn_802527B0(char* player, s32* exitDirection) {
     exitDirection[0] = 0; exitDirection[1] = 0;
-    if (!fn_80251BFC(player, 0x1b)) return 0;
+    if (!Player_CanRequestState(player, 0x1b)) return 0;
     if (S32(player, 0x1240) == 0x1b) return 0;
     if (U8(player, 0x454) != 0) return 0;
     if (S32(player, 0x3b4) >= 8) return 0;
@@ -3379,7 +3379,7 @@ bool fn_8024AFF8(char* p) {
     }
     if (S32(p, 0x1240) == 0x49) {
         U8(p, 0x124d) = 0;
-        if (!fn_80251BFC(p, 0)) {
+        if (!Player_CanRequestState(p, 0)) {
             return 0;
         }
         u8 bit = 1 << S32(p, 0x4);
@@ -3937,7 +3937,7 @@ BOOL fn_8024DCD0(char* p) {
         return 0;
     }
     if (S32(p, 0x1240) == 0x4f) {
-        if (fn_80251BFC(p, 0)) {
+        if (Player_CanRequestState(p, 0)) {
             if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) == 0 && S32(p, 0xd60) < 0) {
                 S32(p, 0x1244) = 1;
             } else if (U8(p, 0x434) != 0) {
@@ -5024,7 +5024,7 @@ bool fn_8025197C(char* p, u8 all) {
 }
 #pragma dummy_marker
 bool Player_RequestState(char* p, s32 st) {
-    if (!fn_80251BFC(p, st)) {
+    if (!Player_CanRequestState(p, st)) {
         return 0;
     }
     if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) && S32(p, 0xd60) < 0 && st == 0) {
@@ -5046,7 +5046,7 @@ bool Player_RequestState(char* p, s32 st) {
     }
     return 1;
 }
-bool fn_80251BFC(char* p, s32 st) {
+bool Player_CanRequestState(char* p, s32 st) {
     if (U8(p, 0x124d) == 1) {
         return 0;
     }

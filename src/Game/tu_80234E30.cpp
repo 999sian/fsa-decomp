@@ -702,7 +702,7 @@ extern "C" int fn_802486A0(Player*);
 extern "C" u8 fn_80240AD4(Player*);
 extern "C" u8 fn_80240AF0(Player*);
 extern "C" u8 GetBusyLocked(Player*);
-extern "C" u8 fn_80251BFC(Player*, int);
+extern "C" u8 Player_CanRequestState(Player*, int);
 extern "C" void fn_80248B9C(Player*);
 extern "C" u8 lbl_80529DEC[];
 static inline int p86A0(int i) {
@@ -741,14 +741,14 @@ u8 fn_80237A80(int idx) {
         for (int i = 0; i < 4; i++) {
             if (isPlayerEnabled(i) && !p0AF0(i)) {
                 if (pBusy(i)) return 0;
-                if (!fn_80251BFC(lbl_8053AC90->players[i], 0x38)) return 0;
+                if (!Player_CanRequestState(lbl_8053AC90->players[i], 0x38)) return 0;
             }
         }
         for (int j = 0; j < 4; j++) fn_80248B9C(lbl_8053AC90->players[j]);
     } else {
         for (int i = 0; i < 4; i++) {
             if (isPlayerEnabled(i) && !p0AF0(i) && fn_8022E438(idx, i)) {
-                if (!fn_80251BFC(lbl_8053AC90->players[i], 0x38)) return 0;
+                if (!Player_CanRequestState(lbl_8053AC90->players[i], 0x38)) return 0;
             }
         }
         for (int j = 0; j < 4; j++) {
