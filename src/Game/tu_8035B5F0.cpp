@@ -292,70 +292,73 @@ extern const f32 lbl_80542900;
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_801365C8(void* a, s32 b);
 #pragma opt_lifetimes off
+// ENPC::state0: first frame of the ending scene. Locks the camera to the scene bounds,
+// spawns the ending actors (EZLD Zelda, six EMIK maidens, ELNK Link) bound to this
+// actor's room handle, sets up four scene lights and advances to state 1.
 extern "C" void state0__4ENPCFv(u8* p) {
-    f32 b;
-    f32 a;
-    f32 diff;
-    f32 sum;
-    f32 c;
-    u8* s;
-    s32 parent;
-    s32 id;
-    u8* q;
-    s32 first;
-    s32 child;
+    f32 halfHeight;
+    f32 centerY;
+    f32 bottomY;
+    f32 topY;
+    f32 centerX;
+    u8* scene;
+    s32 zeldaHandle;
+    s32 newHandle;
+    u8* slot;
+    s32 handle;
+    s32 childHandle;
     s32 i;
 
     fn_801365C8(lbl_8053AAF8, 0);
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x179) = 1;
-    a = *(f32*)(p + 0x240);
-    b = *(f32*)(p + 0x254);
-    sum = a + b;
-    diff = a - b;
-    c = *(f32*)(p + 0x23c);
-    s = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-    if (s[0x840] == 0) {
-        s[0x840] = 1;
-        *(f32*)(s + 0x844) = c;
-        *(f32*)(s + 0x848) = diff;
-        *(f32*)(s + 0x84c) = c;
-        *(f32*)(s + 0x850) = sum;
-        *(f32*)(s + 0x854) = lbl_805428EC;
-        *(f32*)(s + 0x1d4) = lbl_805428F4;
-        *(f32*)(s + 0x1d8) = lbl_805428F4;
+    centerY = *(f32*)(p + 0x240);
+    halfHeight = *(f32*)(p + 0x254);
+    topY = centerY + halfHeight;
+    bottomY = centerY - halfHeight;
+    centerX = *(f32*)(p + 0x23c);
+    scene = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    if (scene[0x840] == 0) {
+        scene[0x840] = 1;
+        *(f32*)(scene + 0x844) = centerX;
+        *(f32*)(scene + 0x848) = bottomY;
+        *(f32*)(scene + 0x84c) = centerX;
+        *(f32*)(scene + 0x850) = topY;
+        *(f32*)(scene + 0x854) = lbl_805428EC;
+        *(f32*)(scene + 0x1d4) = lbl_805428F4;
+        *(f32*)(scene + 0x1d8) = lbl_805428F4;
     }
 
-    const JGeometry::TVec3<f32>& pos1 = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, lbl_805428F8, 0.0f);
-    *(s32*)(p + 0x278) = Actor_CreateByID(GetActorPool(), 0x455a4c44, *(u32*)(p + 0x4), (void*)&pos1, 0, -1, -1);
-    first = *(s32*)(p + 0x278);
-    if (first >= 0) {
-        void* found = ActorPool_GetByHandle(GetActorPool(), first);
-        *(s32*)((u8*)found + 0x23c) = *(s32*)(p + 0x198);
+    const JGeometry::TVec3<f32>& zeldaPos = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, lbl_805428F8, 0.0f);
+    *(s32*)(p + 0x278) = Actor_CreateByID(GetActorPool(), 'EZLD', *(u32*)(p + 0x4), (void*)&zeldaPos, 0, -1, -1);
+    handle = *(s32*)(p + 0x278);
+    if (handle >= 0) {
+        void* actor = ActorPool_GetByHandle(GetActorPool(), handle);
+        *(s32*)((u8*)actor + 0x23c) = *(s32*)(p + 0x198);
     }
 
-    q = p;
+    slot = p;
     for (i = 0; i < 6; i++) {
-        id = Actor_CreateByID(GetActorPool(), 0x454d494b, *(u32*)(p + 0x4), p + 0xc, i, -1, -1);
-        *(s32*)(q + 0x27c) = id;
-        child = *(s32*)(q + 0x27c);
-        if (child >= 0) {
-            void* found = ActorPool_GetByHandle(GetActorPool(), child);
-            *(s32*)((u8*)found + 0x23c) = *(s32*)(p + 0x198);
+        newHandle = Actor_CreateByID(GetActorPool(), 'EMIK', *(u32*)(p + 0x4), p + 0xc, i, -1, -1);
+        *(s32*)(slot + 0x27c) = newHandle;
+        childHandle = *(s32*)(slot + 0x27c);
+        if (childHandle >= 0) {
+            void* actor = ActorPool_GetByHandle(GetActorPool(), childHandle);
+            *(s32*)((u8*)actor + 0x23c) = *(s32*)(p + 0x198);
         }
-        q += 4;
+        slot += 4;
     }
 
-    parent = *(s32*)(p + 0x278);
-    const JGeometry::TVec3<f32>& pos2 = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(lbl_805428FC, lbl_80542900, lbl_805428D4);
-    *(s32*)(p + 0x294) = Actor_CreateByID(GetActorPool(), 0x454c4e4b, *(u32*)(p + 0x4), (void*)&pos2, parent, -1, -1);
-    child = *(s32*)(p + 0x294);
-    if (child >= 0) {
-        void* found = ActorPool_GetByHandle(GetActorPool(), child);
-        *(s32*)((u8*)found + 0x23c) = *(s32*)(p + 0x198);
+    zeldaHandle = *(s32*)(p + 0x278);
+    const JGeometry::TVec3<f32>& linkPos = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(lbl_805428FC, lbl_80542900, lbl_805428D4);
+    *(s32*)(p + 0x294) = Actor_CreateByID(GetActorPool(), 'ELNK', *(u32*)(p + 0x4), (void*)&linkPos, zeldaHandle, -1, -1);
+    childHandle = *(s32*)(p + 0x294);
+    if (childHandle >= 0) {
+        void* actor = ActorPool_GetByHandle(GetActorPool(), childHandle);
+        *(s32*)((u8*)actor + 0x23c) = *(s32*)(p + 0x198);
     }
 
-    const JGeometry::TVec3<f32>& pos3 = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, lbl_80542900, 0.0f);
-    fn_80230498(0, (void*)&pos3, 0, 0xff, -0x80, -0x80, 1);
+    const JGeometry::TVec3<f32>& lightPos = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, lbl_80542900, 0.0f);
+    fn_80230498(0, (void*)&lightPos, 0, 0xff, -0x80, -0x80, 1);
     for (i = 0; i < 3; i++) {
         const JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, lbl_80542900, 0.0f);
         fn_80230498(i + 1, (void*)&pos, 0, 0xff, -0x80, -0x80, 1);
