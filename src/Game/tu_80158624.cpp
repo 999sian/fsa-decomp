@@ -367,17 +367,14 @@ extern "C" void fn_80158F70(char* p) {
         GXSetColorUpdate(0);
         GXSetAlphaUpdate(1);
         GXBegin(0x80, 0, 4);
-        f32 z = 0.0f;
-        s32 quads = 1;
-        while (quads-- != 0) {
-            GXPosition3f32(z, z, z);
-            GXPosition3f32(w, z, z);
-            GXPosition3f32(w, h, z);
-            GXPosition3f32(z, h, z);
-        }
-        GXSetColorUpdate(1);
-        GXSetAlphaUpdate(0);
+        f32 z = lbl_8053D440;
+        GXPosition3f32(z, z, z);
+        GXPosition3f32(w, z, z);
+        GXPosition3f32(w, h, z);
+        GXPosition3f32(z, h, z);
     }
+    GXSetColorUpdate(1);
+    GXSetAlphaUpdate(0);
     if (*(u32*)(p + 0x4) != 0xFFFFFF00) {
         u32 c = *(u32*)(p + 0x4);
         GXSetTevColor(1, &c);
@@ -389,7 +386,7 @@ extern "C" void fn_80158F70(char* p) {
             GXSetBlendMode(1, 4, 2, 0xf);
         }
         GXBegin(0x80, 0, 4);
-        f32 z2 = 0.0f;
+        f32 z2 = lbl_8053D440;
         GXPosition3f32(z2, z2, z2);
         GXPosition3f32(w, z2, z2);
         GXPosition3f32(w, h, z2);
@@ -402,7 +399,7 @@ extern "C" void fn_80158F70(char* p) {
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
     GXBegin(0x80, 0, 4);
-    f32 z3 = 0.0f;
+    f32 z3 = lbl_8053D440;
     GXPosition3f32(z3, z3, z3);
     GXPosition3f32(w, z3, z3);
     GXPosition3f32(w, h, z3);
