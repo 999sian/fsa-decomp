@@ -289,9 +289,11 @@ static inline void resetPlayerHandles() {
     }
 }
 
-static inline void hideOffscreenActors(u8* mgr, u8* cfg) {
+static inline void hideOffscreenActors(u8* mgr) {
+    u8* cfg = fn_802D6A9C();
     s32 i;
     s32 n;
+    resetPlayerHandles();
     n = *(s32*)(mgr + 0x1008);
     for (i = 0; i < n; i++) {
         u8* a = *(u8**)(mgr + i * 4 + 8);
@@ -417,14 +419,7 @@ extern "C" void fn_801F7CAC(u8* mgr) {
         if (id == 'TZOK' || id == 'FAZR' || id == 'DMGA') {
             continue;
         }
-        bool in = false;
-        f32 y;
-        f32 x = *(f32*)(a + 0xc);
-        if (x >= *(f32*)(cfg + 0xcc) && (y = *(f32*)(a + 0x10)) >= *(f32*)(cfg + 0xd0) &&
-            x < *(f32*)(cfg + 0xd4) && y < *(f32*)(cfg + 0xd8)) {
-            in = true;
-        }
-        if (in) {
+        if (rectContains((Rect4*)(cfg + 0xcc), (f32*)(a + 0xc))) {
             continue;
         }
         s32 room = *(s32*)(a + 0x198);
@@ -982,7 +977,7 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
     s32 i;
     PoolActor* p;
     u8 kind = getAreaKind(a->mParam);
-    int count = pool->mCount;
+    s32 count = pool->mCount;
     for (i = 0; i < count; i++) {
         p = pool->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
