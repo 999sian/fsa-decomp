@@ -1277,7 +1277,7 @@ extern "C" void fn_80429DE4(const s16 s, const s16 t) {
 #pragma dont_inline off
 
 #pragma dont_inline on
-extern "C" void fn_80429DF4(s16 x, s16 y, s16 z) {
+extern "C" void fn_80429DF4(const s16 x, const s16 y, const s16 z) {
     GXWGFifo.s16 = x;
     GXWGFifo.s16 = y;
     GXWGFifo.s16 = z;
