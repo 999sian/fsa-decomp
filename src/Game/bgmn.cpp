@@ -51,6 +51,13 @@ static inline bool bgmnInArea(const JGeometry::TVec3<f32>& p, f32 x0, f32 y0, f3
     return r;
 }
 
+static inline void bgmnSetArea(char* p, f32 w, f32 h) {
+    *(f32*)(p + 0x60) = -w;
+    *(f32*)(p + 0x64) = -h;
+    *(f32*)(p + 0x68) = w;
+    *(f32*)(p + 0x6c) = h;
+}
+
 // ---- Bgmn_EmptyHook.cpp ----
 // Bgmn_EmptyHook - BGMN: empty no-op override (0x4, leaf, no extab needed)
 extern "C" {
@@ -164,10 +171,14 @@ extern "C" void fn_802E5CA8(char* p) {
                             *(f32*)(p + 0x64) = -h;
                             *(f32*)(p + 0x68) = w;
                             *(f32*)(p + 0x6c) = h;
-                            f32 x0 = *(f32*)(p + 0x60) + opos.x;
-                            f32 y0 = *(f32*)(p + 0x64) + opos.y;
-                            f32 x1 = *(f32*)(p + 0x68) + opos.x;
-                            f32 y1 = *(f32*)(p + 0x6c) + opos.y;
+                            f32 x0 = *(f32*)(p + 0x60);
+                            f32 y0 = *(f32*)(p + 0x64);
+                            f32 x1 = *(f32*)(p + 0x68);
+                            f32 y1 = *(f32*)(p + 0x6c);
+                            x0 += opos.x;
+                            y0 += opos.y;
+                            x1 += opos.x;
+                            y1 += opos.y;
                             for (k = 0; k < 4; k++) {
                                 if (room == fn_8023DE58(k)) {
                                     if (mode == 2) {
@@ -227,7 +238,15 @@ extern "C" void fn_802E5CA8(char* p) {
                         *(f32*)(p + 0x64) = -h;
                         *(f32*)(p + 0x68) = w;
                         *(f32*)(p + 0x6c) = h;
-                        if (bgmnInArea(pt, *(f32*)(p + 0x60) + opos.x, *(f32*)(p + 0x64) + opos.y, *(f32*)(p + 0x68) + opos.x, *(f32*)(p + 0x6c) + opos.y)) {
+                        f32 x0 = *(f32*)(p + 0x60);
+                        f32 y0 = *(f32*)(p + 0x64);
+                        f32 x1 = *(f32*)(p + 0x68);
+                        f32 y1 = *(f32*)(p + 0x6c);
+                        x0 += opos.x;
+                        y0 += opos.y;
+                        x1 += opos.x;
+                        y1 += opos.y;
+                        if (bgmnInArea(pt, x0, y0, x1, y1)) {
                             return;
                         }
                     }
