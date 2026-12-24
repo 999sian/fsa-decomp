@@ -1259,6 +1259,19 @@ extern "C" const char msgWord_mole[6];  // " mole"
 extern "C" const char msgWord_moles[7];  // " moles"
 extern "C" const char msgWord_return[8];  // " return"
 
+// The noun after a counted message value.
+enum MsgCounterKind {
+    MSG_COUNT_FORCE_GEMS = 1,
+    MSG_COUNT_CUCCOS = 2,
+    MSG_COUNT_BADDIES = 3,
+    MSG_COUNT_TIMES = 4,
+    MSG_COUNT_SYSTEMS = 5,
+    MSG_COUNT_THIEVES = 6,
+    MSG_COUNT_MOLES = 7,
+    MSG_COUNT_RETURNS = 8,
+    MSG_COUNT_FORCE_FAIRIES = 9,
+};
+
 static inline void msgAppendWord(MsgProc* p, const char* w, s32 n) {
     strcat(p->str2c0, w);
     strcat(p->str2c4, w);
