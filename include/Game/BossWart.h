@@ -15,11 +15,22 @@ struct BossWart {
     /* 0x00C */ Vec mPosition;
     /* 0x018 */ u8 _pad018[0x3C - 0x18];
     /* 0x03C */ Vec mVelocity;
-    /* 0x048 */ u8 _pad048[0x230 - 0x48];
-    /* 0x230 */ s32 mState;
+    /* 0x048 */ u8 _pad048[0x60 - 0x48];
+    /* 0x060 */ f32 mHitBox[4]; // left, top, right, bottom
+    /* 0x070 */ u8 _pad070[0x198 - 0x70];
+    /* 0x198 */ void* mRoomHandle;
+    /* 0x19C */ u8 _pad19C[0x230 - 0x19C];
+    /* 0x230 */ s32 mState; // BossWartState
     /* 0x234 */ s32 mTimer;
     /* 0x238 */ u32 mFlags; // BossWartFlag
-    /* 0x23C */ u8 _pad23C[0x284 - 0x23C];
+    /* 0x23C */ u8 _pad23C[0x257 - 0x23C];
+    /* 0x257 */ u8 mHopCount; // small hops since the last big one
+    /* 0x258 */ u8 _pad258[0x262 - 0x258];
+    /* 0x262 */ u16 mHeading;
+    /* 0x264 */ s32 field_264;
+    /* 0x268 */ s32 mFlashTimer;
+    /* 0x26C */ f32 mScale;
+    /* 0x270 */ u8 _pad270[0x284 - 0x270];
     /* 0x284 */ s16 mArmTimers[2]; // an arm swings around the boss while its timer runs
     /* 0x288 */ s32 mArmHandles[2]; // ActorPool handles of the two arm parts
     /* 0x290 */ u8 _pad290[0x2AC - 0x290];
