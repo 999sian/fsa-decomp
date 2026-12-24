@@ -350,7 +350,7 @@ extern "C" u8* fn_8008E328(s32 slot);
 extern "C" u8 fn_80136320(char* game);
 extern u8 gGbaLinkPackets[4][0x68];
 extern u8 lbl_8053AD08;
-extern u8 lbl_80541618[8];
+extern u8 gGbaPacketWordCounts[8];
 extern u8* lbl_8053AAF0;
 extern const f32 lbl_80541688;
 extern const f32 lbl_8054168C;
@@ -398,7 +398,7 @@ extern "C" void fn_8030A43C(PadState* s) {
                     if (padLinkReady() != FALSE || lbl_8053AAF0[0x60] != 0) {
                         lbl_8053AD34[i] = lbl_804DB798[i][0xd6];
                         u32 btn = *(u32*)(lbl_804DB798[i] + 0x60);
-                        memcpy(lbl_804DB798[i] + 0x68, gGbaLinkPackets[i], lbl_80541618[lbl_8053AD08] * 4);
+                        memcpy(lbl_804DB798[i] + 0x68, gGbaLinkPackets[i], gGbaPacketWordCounts[lbl_8053AD08] * 4);
                         OSSendMessage((OSMessageQueue*)lbl_804DB798[i], (OSMessage)10, 1);
                         if (lbl_8053AD34[i] != 0 && (u8)btn == fn_803006E8(((btn >> 16) & 0xff) | (btn & 0xff00))) {
                             s->hold[i] = ((btn & 0x200000) ? 1 : 0) | ((btn & 0x100000) ? 2 : 0) |

@@ -206,7 +206,7 @@ extern "C" u32 SIProbe(s32 chan);
 extern "C" s32 fn_801365A8(void);
 extern "C" s32 fn_80301A88(void* this_);
 extern const s8 lbl_8054161C[4];
-extern const u8 lbl_80541618[4];
+extern const u8 gGbaPacketWordCounts[4];
 extern const u32 lbl_80541620;
 extern const u32 lbl_80541628;
 
@@ -695,7 +695,7 @@ extern "C" void* fn_80300E1C(void* arg) {
                         continue;
                     }
                     c->f_db = c->sendData[3] & 3;
-                    c->f_da = lbl_80541618[c->f_db];
+                    c->f_da = gGbaPacketWordCounts[c->f_db];
                     if (c->f_db != 0) {
                         if ((err = GBAGetStatus(c->chan, c->status)) != 0) {
                             goto fail;
