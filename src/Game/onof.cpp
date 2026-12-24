@@ -75,14 +75,14 @@ struct OnofColor {
     u8 r, g, b, a;
     OnofColor(u8 r_, u8 g_, u8 b_, u8 a_) { r = r_; g = g_; b = b_; a = a_; }
 };
-extern "C" void fn_80158B5C(void* mgr, u32 room, void* pos, OnofColor color, f32 scale);
+extern "C" void LightRenderer_DrawShadow(void* mgr, u32 room, void* pos, OnofColor color, f32 scale);
 extern "C" void fn_802CB1C4(char* p) {
     s32 st = *(s32*)(p + 0x238);
     if (st == 2 || st == 1) {
         u32 room = *(u32*)(p + 4);
         char* pos = p + 0xc;
         OnofColor c(0, 0, 0, 0x80);
-        fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), room, pos, c, lbl_80540DA8);
+        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, pos, c, lbl_80540DA8);
     }
 }
 extern "C" void fn_802CB230(void* this_) {

@@ -20,7 +20,7 @@ struct FsaRenderManager {
     u8 _pad00[0x20];
     u32 mSobRenderer; // +0x20: 2D SOB sprite renderer instance
     u8 _pad24[0x8];
-    u32 mFxMgr;       // +0x2C: fn_80158B5C manager
+    u32 mFxMgr;       // +0x2C: LightRenderer_DrawShadow manager
 };
 
 // 0x3C-byte 2D SOB draw configuration payload (same layout as tu_802AFA10.cpp)
@@ -108,9 +108,9 @@ extern "C" void fn_802F86CC(u32 sobRenderer, Vec* pos, u32 sobResource, s32 spri
 #include "dolphin/gx/GXStruct.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
-extern "C" void fn_80158B5C(u32 mgr, s32 room, Vec* pos, GXColor color, f32 size);
+extern "C" void LightRenderer_DrawShadow(u32 mgr, s32 room, Vec* pos, GXColor color, f32 size);
 static inline void drawShadowCF(s32 room, const JGeometry::TVec3f& pos, f32 size, u8 alpha = 0x80) {
-    fn_80158B5C(lbl_8053AB10->mFxMgr, room, (Vec*)&pos, JUtility::TColor(0, 0, 0, alpha), size);
+    LightRenderer_DrawShadow(lbl_8053AB10->mFxMgr, room, (Vec*)&pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
 static inline void drawSobCF(Actor* actor, const JGeometry::TVec3f& pos, s32 spriteId, SobDrawParams& drawParams) {
     if ((s32)actor->field_04 < 8) {

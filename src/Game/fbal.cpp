@@ -24,7 +24,7 @@ struct FbalActor {
 
 extern "C" {
 extern void* lbl_8053AB10;
-void fn_80158B5C(void* mgr, u32 id, void* pos, GXColor_FBAL color, f32 size);
+void LightRenderer_DrawShadow(void* mgr, u32 id, void* pos, GXColor_FBAL color, f32 size);
 void fn_801D2E70(void* this_);
 void fn_801D2FEC(void* this_);
 void UpdateEmitterPosition(s32 handle, void* pos, s32 a, s32 b, s32 c);
@@ -44,7 +44,7 @@ struct FBAL_Mgr { u8 pad[0x2c]; void* mShadow; };
 extern "C" void fn_802201D8(FbalActor* this_) {
     u32 id = this_->mRoomId;
     GXColor_FBAL c(0, 0, 0, 0x80);
-    fn_80158B5C(((FBAL_Mgr*)lbl_8053AB10)->mShadow, id, this_->mPos, c, 24.0f);
+    LightRenderer_DrawShadow(((FBAL_Mgr*)lbl_8053AB10)->mShadow, id, this_->mPos, c, 24.0f);
 }
 
 // FBAL update (vtable slot 3)

@@ -24,7 +24,7 @@ struct SwitchFireActor : public Actor {
     /* 0x254 */ s32 mBurning;
     /* 0x258 */ f32 mGlowSize;            /* grows to 200 while burning */
 };
-extern "C" void fn_80158B5C(void* mgr, void* room, void* pos, GXColor col, f32 size);
+extern "C" void LightRenderer_DrawShadow(void* mgr, void* room, void* pos, GXColor col, f32 size);
 extern "C" void fn_802B055C(char* p) {
     if (*(s32*)(p + 0x254) == 0) {
         if (*(f32*)(p + 0x258) > 0.0f) {
@@ -48,7 +48,7 @@ extern "C" void fn_802B055C(char* p) {
     color.b = 0;
     color.a = 0x80;
     void* room = *(void**)(p + 4);
-    fn_80158B5C(*(void**)((char*)lbl_8053AB10 + 0x2c), room, &pos, color, size);
+    LightRenderer_DrawShadow(*(void**)((char*)lbl_8053AB10 + 0x2c), room, &pos, color, size);
 }
 
 extern "C" void* fn_802D6A9C();

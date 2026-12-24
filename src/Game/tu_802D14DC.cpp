@@ -72,7 +72,7 @@ extern "C" s32 fn_8023CB24(s32 holder);
 extern "C" s32 fn_8023CA88(s32 holder);
 extern "C" s32 fn_801F02BC(void* p, const char* name, s32 id, void* param, s32 a, s32 b, s32 c, f32 f1, f32 f2);
 extern "C" s32 fn_802D6A9C(void);
-extern "C" void fn_80158B5C(void* a, u32 b, void* c, Rgba802D d, f32 f);
+extern "C" void LightRenderer_DrawShadow(void* a, u32 b, void* c, Rgba802D d, f32 f);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void*, s32, s32, void*, s32, s32, s32);
 struct Vec3f_802D { float x, y, z; };
@@ -261,7 +261,7 @@ extern "C" void fn_802D1DB4(char* p) {
     if (*(s32*)(p + 0x234) == 1) {
         u32 id = *(u32*)(p + 4);
         Rgba802D c(0, 0, 0, 0x80);
-        fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), id, p + 0xc, c, lbl_80540EE0);
+        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), id, p + 0xc, c, lbl_80540EE0);
     }
 }
 

@@ -64,7 +64,7 @@ extern "C" u8 fn_80241200(char*);
 extern "C" u8 Player_GetField_0xce8(char*);
 extern "C" u8 fn_80225BE4(void*,s32);
 extern "C" u8* fn_802D6A9C(void);
-extern "C" void fn_80158B5C(void*,s32,void*,void*);
+extern "C" void LightRenderer_DrawShadow(void*,s32,void*,void*);
 extern "C" void fn_803075AC(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern const f32 lbl_805401F8,lbl_805401FC,lbl_80540204,lbl_80540208,lbl_8054020C;
 #pragma opt_common_subs off
@@ -79,7 +79,7 @@ extern "C" void fn_80264998(char* p) {
     if(*(u16*)(self+0x3c4)>=0x3d5)*(u16*)(self+0x3c4)=0x3d4;
     if(*(f32*)(self+0xb90)>lbl_805401F0) {
         u8 c[4];c[0]=0;c[1]=0;c[2]=0;c[3]=255;u32 color=*(u32*)c;
-        fn_80158B5C(*(void**)(lbl_8053AB10+0x2c),*(s32*)(self+0x3b4),self+0x338,&color);
+        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10+0x2c),*(s32*)(self+0x3b4),self+0x338,&color);
     }
     if(*(s32*)(self+0x3b4)>8 && fn_80246B10(p,64)) {
         DrawRec rec;rec.b1c=1;rec.b2d=1;

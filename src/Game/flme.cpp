@@ -247,12 +247,12 @@ struct FlmeColor {
     FlmeColor(u8 r_, u8 g_, u8 b_, u8 a_) { r = r_; g = g_; b = b_; a = a_; }
     u8 r, g, b, a;
 };
-extern "C" void fn_80158B5C(void* mgr, u32 id, void* pos, FlmeColor col, f32 radius);
+extern "C" void LightRenderer_DrawShadow(void* mgr, u32 id, void* pos, FlmeColor col, f32 radius);
 extern void** lbl_8053AB10;
 
 static inline void flmeLight(char* this_, f32 r) {
     u32 id = *(u32*)(this_ + 0x4);
-    fn_80158B5C(lbl_8053AB10[0xb], id, this_ + 0xc, FlmeColor(0, 0, 0, 0x80), r);
+    LightRenderer_DrawShadow(lbl_8053AB10[0xb], id, this_ + 0xc, FlmeColor(0, 0, 0, 0x80), r);
 }
 
 // FLME light source

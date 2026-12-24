@@ -26,11 +26,11 @@ struct Vec3CC {
     float y;
     float z;
 };
-extern "C" void fn_80158B5C(void*, unsigned long, void*, GXColor_CC, float);
+extern "C" void LightRenderer_DrawShadow(void*, unsigned long, void*, GXColor_CC, float);
 extern "C" void fn_802CC1C4(void* this_) {
     unsigned long id = *(unsigned long*)((char*)this_ + 0x4);
     GXColor_CC c(0, 0, 0, 0x80);
-    fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), id, (char*)this_ + 0xc, c, 70.0f);
+    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), id, (char*)this_ + 0xc, c, 70.0f);
 }
 
 extern "C" unsigned long fn_8023BA68(float* box, unsigned long room, float* pos, int a);

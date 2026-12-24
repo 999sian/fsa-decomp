@@ -115,7 +115,7 @@ struct Blz2Globals {
 };
 extern Blz2Globals* lbl_8053AB10;
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80158B5C(void* mgr, s32 room, void* pos, Blz2Color color, f32 size);
+extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, void* pos, Blz2Color color, f32 size);
 
 extern "C" void fn_802E4E6C(u8* self) {
     JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(self + 0xc));
@@ -127,7 +127,7 @@ extern "C" void fn_802E4E6C(u8* self) {
                 SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
                 s32 tex = *(s32*)(self + 4);
                 Blz2Color c(0, 0, 0, 0x80);
-                fn_80158B5C(lbl_8053AB10->m2c, tex, &pos, c, 32.0f);
+                LightRenderer_DrawShadow(lbl_8053AB10->m2c, tex, &pos, c, 32.0f);
                 pos.y += 16.0f;
             }
             pos.y = *(f32*)(self + 0x10);

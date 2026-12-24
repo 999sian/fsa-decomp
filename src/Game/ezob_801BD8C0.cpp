@@ -10,7 +10,7 @@ extern void* lbl_804A4038[];
 
 extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 extern "C" int fn_801CB7CC(void* arg);
-extern "C" void fn_80158B5C(void* obj, u32 id, void* pos, GXColor color, f32 f);
+extern "C" void LightRenderer_DrawShadow(void* obj, u32 id, void* pos, GXColor color, f32 f);
 extern u8* lbl_8053AB10;
 extern const f32 lbl_8053EC8C;
 extern const f32 lbl_8053EC90;
@@ -74,7 +74,7 @@ extern "C" void fn_801BD8C0(EZOB* this_, const JGeometry::TVec3<f32>& pos, void*
 extern "C" void fn_801BD978(EZOB* this_) {
     u32 id = this_->mId;
     JUtility::TColor color(0, 0, 0, 0x80);
-    fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), id, &this_->mPos, color, lbl_8053EC8C);
+    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), id, &this_->mPos, color, lbl_8053EC8C);
 }
 
 extern "C" void fn_801BD9D0(EZOB* this_) {

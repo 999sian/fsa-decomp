@@ -150,7 +150,7 @@ extern const f32 lbl_8053D7C4;
 extern "C" void fn_802F86CC(void* map, void* pos, void* res, f32 a, f32 b, s32 id, ArrwDrawParam* prm);
 extern "C" void fn_803075AC(u32 callerID, u32 ownerID, void* pos, s32 effectRef, s32 flag,
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
-extern "C" void fn_80158B5C(void* obj, u32 id, void* pos, GXColor color, f32 f);
+extern "C" void LightRenderer_DrawShadow(void* obj, u32 id, void* pos, GXColor color, f32 f);
 
 extern "C" void fn_8016545C(char* p) {
     if (*(u16*)(p + 0x94) == 3) {
@@ -191,7 +191,7 @@ extern "C" void fn_8016545C(char* p) {
     if ((*(u16*)(p + 0x94) == 2 || *(u16*)(p + 0x94) == 4) && *(s32*)(p + 0x230) != 4) {
         u32 id = *(u32*)(p + 4);
         JUtility::TColor color(0, 0, 0, 0x80);
-        fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), id, p + 0xc, color, lbl_8053D7C4);
+        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), id, p + 0xc, color, lbl_8053D7C4);
     }
 }
 
@@ -259,8 +259,7 @@ extern "C" void fn_80165730(char* p) {
    if((*(s32*)(p+0x260))==0) {(*(void**)(p+0x278))=SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,0xbd,lbl_8053D7C0,0,1,0,0,1); (*(s32*)(p+0x260))=1;}
    if((*(void**)(p+0x278))) {
      pos.set(*(JGeometry::TVec3<f32>*)(p+0xc));
-     const JGeometry::TVec2<f32>* offsets=table->offsets;
-     pos.x+=offsets[(*(s32*)(p+0x98))].x; pos.y+=offsets[(*(s32*)(p+0x98))].y;
+     pos.x+=table->offsets[(*(s32*)(p+0x98))].x; pos.y+=table->offsets[(*(s32*)(p+0x98))].y;
      UpdateEmitterPosition((*(void**)(p+0x278)),&pos,0,2,1);
      s32 dir=(*(s32*)(p+0x98)); s32 rot=0; if(dir==2) rot=lbl_804662FC[dir];
      s16 zrot=lbl_804662FC[dir]; JPAGetXYZRotateMtx__FsssPA4_f(-1,rot,zrot,(char*)(*(void**)(p+0x278))+0x68);

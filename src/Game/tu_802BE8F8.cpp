@@ -14,7 +14,7 @@ extern "C" const float lbl_80540C28;
 extern "C" float lbl_80540C14;
 extern "C" float lbl_80540C18;
 extern "C" char* lbl_8053AB10;
-extern "C" void fn_80158B5C(void*, int, float*, GXColor, float = 0.0f);
+extern "C" void LightRenderer_DrawShadow(void*, int, float*, GXColor, float = 0.0f);
 extern "C" void fn_802BE8F8(char* p) {
  if (*(s32*)(p+0x250)==0) {
   if (*(f32*)(p+0x254)>0.0f) {
@@ -30,7 +30,7 @@ extern "C" void fn_802BE8F8(char* p) {
  JGeometry::TVec3<f32> pos(8.0f+*(f32*)(p+0xc),8.0f+*(f32*)(p+0x10),0.0f);
  color.r=0; color.g=0; color.b=0; color.a=0x80;
  int room=*(int*)(p+4);
- fn_80158B5C(*(void**)(lbl_8053AB10+0x2c),room,&pos.x,color,size);
+ LightRenderer_DrawShadow(*(void**)(lbl_8053AB10+0x2c),room,&pos.x,color,size);
 }
 
 extern "C" float lbl_80540C20;

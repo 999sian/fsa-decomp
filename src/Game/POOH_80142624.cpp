@@ -22,7 +22,7 @@ extern "C" Actor* fn_80142624(Actor* this_, s16 flag) {
     return this_;
 }
 
-extern "C" void fn_80158B5C(void* obj, s32 room, f32 size, void* pos, GXColor color);
+extern "C" void LightRenderer_DrawShadow(void* obj, s32 room, f32 size, void* pos, GXColor color);
 extern const f32 lbl_8053CF28;
 extern const f32 lbl_8053CF2C;
 extern "C" void fn_801EFD34(Actor* this_, s32 id, void* idx, s32 n, f32 a, f32 b, f32 c);
@@ -37,7 +37,7 @@ public:
     virtual s32 getResource(u32, s32);
 };
 static inline void poohDrawShadow(Actor* p) {
-    fn_80158B5C(*(void**)((u8*)lbl_8053AB10+0x2c), *(s32*)((u8*)p+4), lbl_8053CF28, (u8*)p+0xc, JUtility::TColor(0,0,0,0x80));
+    LightRenderer_DrawShadow(*(void**)((u8*)lbl_8053AB10+0x2c), *(s32*)((u8*)p+4), lbl_8053CF28, (u8*)p+0xc, JUtility::TColor(0,0,0,0x80));
 }
 extern "C" void Actor_PlaySound(Actor* this_, s32 id, s32 flag);
 extern "C" s32 lbl_8049F2B8[];
@@ -111,7 +111,7 @@ extern "C" void fn_80142684(Actor* this_) {
         f32 mtx[12];
         s32 room = this_->field_04;
         JUtility::TColor color(0, 0, 0, 0x80);
-        fn_80158B5C(*(void**)((u8*)lbl_8053AB10 + 0x2c), room, 40.0f, &this_->field_0C, color);
+        LightRenderer_DrawShadow(*(void**)((u8*)lbl_8053AB10 + 0x2c), room, 40.0f, &this_->field_0C, color);
         ((u8*)&rec.w10)[3] = (u8)(s32)*(f32*)((u8*)this_ + 0x270);
         rec.w30 = 9;
         if (*(u16*)((u8*)this_ + 0x94) == 3 || *(u16*)((u8*)this_ + 0x94) == 7) {

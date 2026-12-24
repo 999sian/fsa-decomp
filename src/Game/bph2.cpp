@@ -12,7 +12,7 @@ extern "C" double cos(double x);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern "C" void fn_801EFD34(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
-extern "C" void fn_80158B5C(void* mgr, s32 room, f32* pos, JUtility::TColor color, f32 size);
+extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, f32* pos, JUtility::TColor color, f32 size);
 extern "C" void fn_80158624(void* mgr, f32* pos, void* b, GXColor color, f32 scale);
 extern u8* lbl_8053AB10;
 extern const char lbl_804674C8[];
@@ -52,7 +52,7 @@ static inline void bph2_fillMtx(f32 m[3][4], f32 s, f32 sx, f32 sy, f32 sz, f32 
 }
 
 static inline void bph2_drawShadow(s32 room, f32* pos, f32 alpha, f32 size) {
-    fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, (s32)(lbl_8053E0E8 * alpha)), size);
+    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, (s32)(lbl_8053E0E8 * alpha)), size);
 }
 
 static inline void bph2_drawLight(f32* pos, void* p, GXColor col, f32 size) {

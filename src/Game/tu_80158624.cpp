@@ -199,7 +199,7 @@ extern "C" void GXSetAlphaUpdate(s32 enable);
 extern "C" void GXSetCullMode(s32 mode);
 extern "C" void GXBegin(s32 prim, s32 fmt, s32 nverts);
 #pragma opt_propagation off
-extern "C" void fn_80158B5C(char* p, s32 kind, f32 size, f32* pos, u8* col) {
+extern "C" void LightRenderer_DrawShadow(char* p, s32 kind, f32 size, f32* pos, u8* col) {
     if (kind >= 8) {
         return;
     }

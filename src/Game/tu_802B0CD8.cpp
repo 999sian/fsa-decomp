@@ -14,10 +14,10 @@ extern "C" void* SpawnParticleEffect(u32 a, void* b, f32 c, s32 d, s32 e, s32 f,
 extern "C" void Actor_PlaySound(void* this_, u32 a, s32 b);
 
 extern "C" void* lbl_8053AB10;
-extern "C" void fn_80158B5C(void* mgr, u32 room, JGeometry::TVec3<f32>* pos, GXColor col, f32 t);
+extern "C" void LightRenderer_DrawShadow(void* mgr, u32 room, JGeometry::TVec3<f32>* pos, GXColor col, f32 t);
 #include "JSystem/JUtility/TColor.h"
 static inline void drawShadow802B(u32 room, JGeometry::TVec3<f32>* pos, f32 size, u8 alpha) {
-    fn_80158B5C(*(void**)((u8*)lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
+    LightRenderer_DrawShadow(*(void**)((u8*)lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
 extern "C" void fn_802B0CD8(void* this_) {
     char* p = (char*)this_;

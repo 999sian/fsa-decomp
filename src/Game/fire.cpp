@@ -438,9 +438,9 @@ extern "C" u8 fn_8022CCAC(void* p);
 extern "C" u8 fn_80230188(void* p);
 extern "C" void fn_803075AC(void* a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 #include "JSystem/JUtility/TColor.h"
-extern "C" void fn_80158B5C(void* mgr, s32 room, JGeometry::TVec3<f32>* pos, GXColor color, f32 size);
+extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, JGeometry::TVec3<f32>* pos, GXColor color, f32 size);
 static inline void drawShadow(s32 room, JGeometry::TVec3<f32>* pos, f32 size, u8 alpha = 0x80) {
-    fn_80158B5C(*(void**)((char*)lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
+    LightRenderer_DrawShadow(*(void**)((char*)lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
 extern "C" void fn_802BB1F8(char* p) {
     s32 type;
