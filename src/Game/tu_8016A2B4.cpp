@@ -1004,10 +1004,7 @@ extern "C" void fn_8016CB14(void* param_1) {
     GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetNumTevStages(2);
-    GXColor color = *(GXColor*)&lbl_8053D910;
-    u8 alpha = self[0x1ec] * 120 / 47;
-    color.a = alpha > 120 ? 120 : alpha;
-    GXSetTevColor(GX_TEVREG0, color);
+    GXSetTevColor(GX_TEVREG0, ColorHelper::make(self[0x1ec] * 120 / 47));
     GXSetTevColor(GX_TEVREG1, *(GXColor*)&lbl_8053D914);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetZCompLoc(GX_FALSE);
