@@ -867,7 +867,7 @@ static inline void key0RegisterHome(char* p) {
 }
 
 // KEY0: first player of the hit mask, 4 when there is none.
-static inline s32 key0FirstPlayer(const u8 hit, u8& mask) {
+static inline s32 key0FirstPlayer(u8 hit, u8& mask) {
     s32 player;
     for (player = 0; player < 4; player++, mask <<= 1) {
         if (hit & mask) {
@@ -1163,14 +1163,11 @@ extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
 #pragma opt_lifetimes off
 extern "C" void fn_802C3AE4(char* p) {
-    s32 room;
     s32 i;
     u8 mask;
     u32 id;
     s32 kind;
     u32 hit;
-    s32 player;
-    u32 packed;
     s32 n;
     if (!*(u8*)(p + 0x2b2)) return;
     if (*(s32*)(p + 0x280) == 6) {
@@ -1193,8 +1190,9 @@ extern "C" void fn_802C3AE4(char* p) {
             if (kind==5) {
 create:
                 void* pool = GetActorPool();
-                kind += n << 12;
-                Actor_CreateByID(pool, 0x544b5241, *(s32*)(p+4), p+0xc, kind + 0x210, -1, -1);
+                s32 param = kind;
+                param += n << 12;
+                Actor_CreateByID(pool, 0x544b5241, *(s32*)(p+4), p+0xc, param + 0x210, -1, -1);
                 key0RegisterHome(p, id);
                 detach__5ActorFv(p);
                 return;
@@ -1229,7 +1227,7 @@ create:
         *(u8*)(p+0x2b5)=1;
         tile=getMapCellType(p+0xc,*(s32*)(p+4));
         if (tile==0xd || tile==0x3b) {
-            player = key0FirstPlayer(hit, mask);
+            s32 player = key0FirstPlayer(hit, mask);
             if (fn_8022F6E8(player,*(s32*)(p+0x198))==1) {
                 *(s32*)(p+0x29c)=player;
                 *(s32*)(p+0x240)=10;
@@ -1251,8 +1249,7 @@ create:
                             *(u8*)(p+0x2ae)=2;
                         }
                     }
-                    room=*(s32*)(p+4);
-                    if (key0RoomFlag(room)) {
+                    if (key0RoomFlag(*(s32*)(p+4))) {
                         if (*(f32*)(p+0xc)>pos.x) *(f32*)(p+0xc)+=(15-dx)>>1;
                         else *(f32*)(p+0xc)-=(15-dx)>>1;
                     } else if ((dy>=0 && dy<=15 && dir==3) || dir==2) {
@@ -1264,8 +1261,7 @@ create:
                             *(u8*)(p+0x2ae)=4;
                         }
                     }
-                    room=*(s32*)(p+4);
-                    if (key0RoomFlag(room)) *(u8*)(p+0x2ae)=0;
+                    if (key0RoomFlag(*(s32*)(p+4))) *(u8*)(p+0x2ae)=0;
                     *(s32*)(p+0x23c)=i;
                 }
             }
@@ -1288,13 +1284,12 @@ create:
         else *(f32*)(p+0xc)+=lbl_80540C84;
     }
     if (*(s32*)(p+0x240)!=10) {
-        key0LinkHome(p, packed);
+        key0LinkTile(p);
     }
     tile=getMapCellType(p+0xc,*(s32*)(p+4));
     if (*(s32*)(p+0x298)!=-1) tile=0;
     if (key0TileEvent(p, tile)!=1) {
-        room=*(s32*)(p+4);
-        if (key0RoomFlag(room)) {
+        if (key0RoomFlag(*(s32*)(p+4))) {
             *(u8*)(p+0x2b2)=0;
             fn_802C2154((u8*)p);
         }
