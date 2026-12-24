@@ -12,7 +12,7 @@ extern const TAtanTable<1024, f32> atanTable_;
 #include "Game/Formation.h"
 extern "C" char lbl_8050C8D0[];
 extern "C" s8 lbl_8053AD63;
-extern "C" s32 lbl_80474F5C[];
+extern "C" const s32 lbl_80474F5C[];
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const f32 lbl_80542DC0;
 extern "C" void fn_80371D50(void*, s32);
