@@ -270,7 +270,8 @@ extern "C" void fn_80370020(char* self) {
     }
 }
 
-extern "C" s32 fn_80370200(u8* self) {
+extern "C" s32 fn_80370200(void* formation) {
+    u8* self = (u8*)formation;
     f32 best = 100000.0f;
     u8* t;
     s32 i;
