@@ -1106,6 +1106,9 @@ extern "C" void* fn_8017E640(char* this_, s16 freeFlag) {
 
 #pragma opt_propagation off
 #pragma opt_strength_reduction off
+// Initialises an FGAN actor from its spawn parameter (+0x90: low nibble the variant, next nibble
+// a player number kept at +0x94): clears its state, remembers its home position 16 units up,
+// and sets the hit boxes per variant; variant 10 also starts a pair of effects per player.
 extern "C" void Fgan_Init(char* this_) {
     *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
     *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 0xf;
@@ -1160,6 +1163,7 @@ extern "C" void Fgan_Init(char* this_) {
 
     switch (*(u32*)(this_ + 0x90)) {
     case 0:
+        // Starts invisible.
         *(f32*)(this_ + 0x2b4) = 0.0f;
         *(f32*)(this_ + 0x2b0) = 0.0f;
         *(f32*)(this_ + 0x2ac) = 0.0f;
@@ -1181,19 +1185,20 @@ extern "C" void Fgan_Init(char* this_) {
         *(u32*)(this_ + 0x230) = 0;
         break;
     case 10: {
-        char* p = this_;
-        u16* ids;
-        s32 i;
-        for (i = 0; i < 4; i++, p += 4) {
-            ids = sFganPlayerEffectIds[i];
-            *(void**)(p + 0x2bc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, ids[0], 1, 2, 0, 0, 1, 1.0f);
-            *(void**)(p + 0x2cc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, ids[1], 1, 2, 0, 0, 1, 1.0f);
-            if (i != 0) {
-                if (*(char**)(p + 0x2bc) != 0) {
-                    *(u32*)(*(char**)(p + 0x2bc) + 0xf4) |= 4;
+        char* slot = this_;
+        u16* effectIds;
+        s32 player;
+        for (player = 0; player < 4; player++, slot += 4) {
+            effectIds = sFganPlayerEffectIds[player];
+            *(void**)(slot + 0x2bc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, effectIds[0], 1, 2, 0, 0, 1, 1.0f);
+            *(void**)(slot + 0x2cc) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, effectIds[1], 1, 2, 0, 0, 1, 1.0f);
+            // Only the first player's pair is drawn at first.
+            if (player != 0) {
+                if (*(char**)(slot + 0x2bc) != 0) {
+                    *(u32*)(*(char**)(slot + 0x2bc) + 0xf4) |= 4;
                 }
-                if (*(char**)(p + 0x2cc) != 0) {
-                    *(u32*)(*(char**)(p + 0x2cc) + 0xf4) |= 4;
+                if (*(char**)(slot + 0x2cc) != 0) {
+                    *(u32*)(*(char**)(slot + 0x2cc) + 0xf4) |= 4;
                 }
             }
         }
