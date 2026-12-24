@@ -167,6 +167,13 @@ extern "C" const f32 lbl_80540DD8;
 extern "C" void fn_802CCAB4(void* this_) {
     struct V : Vec3CC {
         V(f32 ax, f32 ay, f32 az) { x = ax; y = ay; z = az; }
+        static unsigned long spawn(char* p, u32 kind) {
+            f32 x = *(float*)(p + 0xc);
+            f32 y = *(float*)(p + 0x10);
+            f32 k = lbl_80540DD4;
+            V v(k + x, k + y, *(float*)(p + 0x14));
+            return SpawnParticleEffect(*(unsigned long*)(p + 4), &v, kind, 1, 0, 0, 0, 1, lbl_80540DD8);
+        }
     };
     char* p = (char*)this_;
     *(unsigned long*)(p + 0x230) = 0;
@@ -181,16 +188,12 @@ extern "C" void fn_802CCAB4(void* this_) {
     if (*(unsigned char*)(iVar2 + 0x171) == 0) {
         fn_802A3948(lbl_8053AC98, p + 0xc, 0, *(unsigned long*)(p + 4), 0xaf);
         *(unsigned long*)(p + 0x240) = 2;
-        V a(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
-        *(unsigned long*)(p + 0x230) = SpawnParticleEffect(*(unsigned long*)(p + 4), &a, 0x426, 1, 0, 0, 0, 1, lbl_80540DD8);
-        V b(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
-        *(unsigned long*)(p + 0x234) = SpawnParticleEffect(*(unsigned long*)(p + 4), &b, 0x427, 1, 0, 0, 0, 1, lbl_80540DD8);
+        *(unsigned long*)(p + 0x230) = V::spawn(p, 0x426);
+        *(unsigned long*)(p + 0x234) = V::spawn(p, 0x427);
     } else {
         *(unsigned long*)(p + 0x240) = 0;
-        V c(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
-        *(unsigned long*)(p + 0x238) = SpawnParticleEffect(*(unsigned long*)(p + 4), &c, 0x42d, 1, 0, 0, 0, 1, lbl_80540DD8);
-        V d(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
-        *(unsigned long*)(p + 0x23c) = SpawnParticleEffect(*(unsigned long*)(p + 4), &d, 0x42e, 1, 0, 0, 0, 1, lbl_80540DD8);
+        *(unsigned long*)(p + 0x238) = V::spawn(p, 0x42d);
+        *(unsigned long*)(p + 0x23c) = V::spawn(p, 0x42e);
     }
     *(unsigned long*)(p + 0x244) = 0xf;
 }
