@@ -340,29 +340,10 @@ static inline s32 NextTileRow(s32 tile) {
     return next;
 }
 
-// Puts a 4x4 block of tiles whose top left corner is `tile`.
-static inline void PutTileBlock(u32 room, s32 rowTile, const u16* row) {
-    s32 column;
-    s32 j;
-    u16 value;
-    const u16* cursor;
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        column = rowTile;
-        cursor = row;
-        for (j = 0; j < 4; j++) {
-            value = *cursor;
-            fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, column, value);
-            column++;
-            if ((column & 0xf) == 0) {
-                column += 0xf0;
-            }
-            cursor++;
-        }
-        rowTile = NextTileRow(rowTile);
-        row += 4;
-    }
+// Sets tile `idx` of room to `value`.
+static inline void PutTile(u32 room, s32 idx, u16 value) {
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
 }
 
 
