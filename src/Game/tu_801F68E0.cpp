@@ -272,8 +272,13 @@ static inline void syncPlayerHandles() {
     }
 }
 
-struct Rect4;
-static inline u8 rectContains(Rect4* rect, f32* p);
+#define RECT4_DEFINED
+struct Rect4 { f32 x0, y0, x1, y1; };
+
+static inline u8 rectContains(Rect4* rect, f32* p) {
+    return p[0] >= rect->x0 && p[1] >= rect->y0 && p[0] < rect->x1 && p[1] < rect->y1;
+}
+
 static inline void resetPlayerHandles() {
     s32 i;
     for (i = 0; i < 4; i++) {
