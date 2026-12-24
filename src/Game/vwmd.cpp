@@ -60,6 +60,22 @@ struct Vwmd {
             fn_802D77BC(fn_802D6A9C(), room, 2);
         }
     }
+    inline void findPlayer(bool& found) {
+        for (s32 i = 0; i < 4; i++) {
+            if (room == fn_8023DE58(i) && fn_802373EC(i) == 2) {
+                found = true;
+                break;
+            }
+        }
+    }
+    inline void findPlayer(bool& found, s32& i) {
+        for (i = 0; i < 4; i++) {
+            if (room == fn_8023DE58(i) && fn_802373EC(i) == 2) {
+                found = true;
+                break;
+            }
+        }
+    }
     // The flags in mask are set or cleared with switch id, if there is one.
     inline void updateSwitchFlags(s32 id, u32 mask) {
         if (id != 0) {
