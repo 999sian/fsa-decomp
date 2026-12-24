@@ -63,6 +63,19 @@ extern "C" void fn_8013B460(void*);
 extern "C" void fn_8013B1E8(void*);
 extern "C" void load__10JUTTextureF11_GXTexMapID(void*, s32);
 
+// Full-screen quad with texture window centre pos, half extent size.
+static inline void tu16B_drawQuad(f32 w, f32 h, const JGeometry::TVec3<f32>& pos, const JGeometry::TVec3<f32>& size) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXTexCoord2f32(pos.x - size.x, pos.y - size.y);
+    GXPosition3f32(w, 0.0f, 0.0f);
+    GXTexCoord2f32(pos.x + size.x, pos.y - size.y);
+    GXPosition3f32(w, h, 0.0f);
+    GXTexCoord2f32(pos.x + size.x, pos.y + size.y);
+    GXPosition3f32(0.0f, h, 0.0f);
+    GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
+}
+
 // Screen-space texture window from the current screen/camera/video mode.
 static inline void tu16B_calcView(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
     u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
@@ -643,7 +656,6 @@ extern "C" void fn_8016B910(u8* self) {
     }
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> size;
-    f32 offX, offY;
 
     tu16B_calcView(pos, size);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
@@ -671,10 +683,10 @@ extern "C" void fn_8016B910(u8* self) {
     GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
 
     tu16B_calcView(pos, size);
-    offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
+    f32 off1 = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
-    pos.x -= offX;
-    pos.y -= offX;
+    pos.x -= off1;
+    pos.y -= off1;
     size.mul(JGeometry::TVec3<f32>(lbl_8053D984, lbl_8053D99C, lbl_8053D984));
     fn_8013B460(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
@@ -694,11 +706,11 @@ extern "C" void fn_8016B910(u8* self) {
     GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
 
     tu16B_calcView(pos, size);
-    offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-    offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+    f32 off2x = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
+    f32 off2y = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D990, lbl_8053D990, 1.0f));
-    pos.x -= offX;
-    pos.y -= offY;
+    pos.x -= off2x;
+    pos.y -= off2y;
     size.mul(JGeometry::TVec3<f32>(lbl_8053D9A0, lbl_8053D9A4, lbl_8053D9A0));
     if (self[0x1ca]) {
         GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D928);
@@ -716,11 +728,11 @@ extern "C" void fn_8016B910(u8* self) {
     GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
 
     tu16B_calcView(pos, size);
-    offX = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
-    offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+    f32 off3x = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
+    f32 off3y = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D9A8, lbl_8053D9A8, 1.0f));
-    pos.x -= offX;
-    pos.y -= offY;
+    pos.x -= off3x;
+    pos.y -= off3y;
     size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
     if (self[0x1ca]) {
         GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D930);
