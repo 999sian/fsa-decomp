@@ -207,6 +207,23 @@ struct Unk80442254Vt {
     virtual void m12() = 0;
     virtual void* m13(s32, s32, u32, s32) = 0;
 };
+// Same screen object, with m13's tag taken as one u64 ('Twt01').
+struct Unk80442254Vt2 {
+    virtual void m0() = 0;
+    virtual void m1() = 0;
+    virtual void m2() = 0;
+    virtual void m3() = 0;
+    virtual void m4() = 0;
+    virtual void m5() = 0;
+    virtual void m6() = 0;
+    virtual void m7(s32) = 0;
+    virtual void m8() = 0;
+    virtual void m9() = 0;
+    virtual void m10() = 0;
+    virtual void m11() = 0;
+    virtual void m12() = 0;
+    virtual void* m13(s32, u64, s32) = 0;
+};
 
 extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (menu->player << 1)) & 3;
@@ -375,23 +392,21 @@ extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void FormatMessageAndMeasure(const char*, u32, u32, u32, u32);
 extern "C" void* lbl_8053AAF8;
 extern "C" f32 lbl_80543D44;
-extern "C" void fn_80442254(char* this_, s32 param_2, s32 param_3) {
-    ((Unk80442254Vt*)*(void**)(*(char**)(this_ + 8) + 4))->m7(0);
-    u16* p = (u16*)(*(char**)(this_ + 8) + 0x26);
+extern "C" void fn_80442254(Menu80441A1C* menu, s32 result, s32 player) {
+    ((Unk80442254Vt*)menu->alphaPane->pane)->m7(0);
     f32 a = lbl_80543D40;
-    *p = 0;
+    menu->alphaPane->alphaFrame = 0;
     f32 b = lbl_80543D44;
-    PaneState_MoveFromCenter(*(void**)(this_ + 0xc), a, b);
-    s32 n = param_3 - 1;
+    PaneState_MoveFromCenter(menu->movePane, a, b);
+    s32 n = player - 1;
     s32 z = 0;
-    *(u16*)(*(char**)(this_ + 0xc) + 0x22) = z;
-    *(s32*)(this_ + 0x10) = param_2;
-    *(s32*)(this_ + 0x14) = n;
-    *(s32*)(this_ + 0x18) = 1;
-    *(s32*)(this_ + 0x1c) = z;
-    char* str = (char*)(*(Unk80442254Vt**)(this_ + 0x4))->m13(n, 0x54, 0x77743031, z);
-    const char* text = ((J2DTextBox*)str)->getStringPtr();
-    s32 idx = *(s32*)(this_ + 0x14);
+    menu->movePane->field22 = z;
+    menu->result = result;
+    menu->player = n;
+    menu->state = 1;
+    menu->timer = z;
+    const char* text = ((J2DTextBox*)(*(Unk80442254Vt**)((u8*)menu + 0x4))->m13(n, 0x54, 0x77743031, z))->getStringPtr();
+    s32 idx = menu->player;
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
     if (f == 1) {
         FormatMessageAndMeasure(text, 0x3b, idx + 1, 0, 0);
