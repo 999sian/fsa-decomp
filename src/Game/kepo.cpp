@@ -331,6 +331,7 @@ extern "C" void fn_8021917C(u8* self) {
 
 #pragma float_expressions on
 #pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_8021923C(u8* self) {
     void fn_80219AFC(u8* self, s32 state);
     void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
@@ -382,6 +383,8 @@ extern "C" void fn_8021923C(u8* self) {
     s32 n;
     s32 i;
     bool found;
+    s32 obj;
+    int room;
 
     if (*(s32*)(self + 0x248) == 3) {
         f32 k;
@@ -446,7 +449,7 @@ extern "C" void fn_8021923C(u8* self) {
         f32 b2;
         f32 b3;
         fn_8022FEB8(box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        found = 0;
+        i = found = false;
         k = lbl_8053FC84;
         yOrigin = *(f32*)(self+0x10);
         xOrigin = *(f32*)(self+0xc);
@@ -454,10 +457,8 @@ extern "C" void fn_8021923C(u8* self) {
         b2 = k+xOrigin;
         b1 = yOrigin-k;
         b0 = xOrigin-k;
-        i = found;
         do {
             if (!fn_801D0B44(self, i)) continue;
-            int room;
             if (IsPlayerLinked(i)) room = GetPlayerLinkTargetIndex(i);
             else room = fn_8030AAF4(i);
             if (fn_80309D6C(lbl_8053AD30,room,0x100)==0) continue;
@@ -533,7 +534,6 @@ extern "C" void fn_8021923C(u8* self) {
         }
         break;
     case 8: {
-        s32 obj;
         s32 player;
         fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
         if (Talk_GetRequestingPlayer(*(s32*)(self + 0x198)) != *(s32*)(self + 0x2b8)) break;
