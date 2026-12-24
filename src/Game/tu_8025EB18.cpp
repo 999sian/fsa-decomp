@@ -2126,7 +2126,7 @@ extern "C" void fn_80264410(char* p) {
 
 extern JGeometry::TVec3<f32> lbl_8046B250[];
 #pragma opt_propagation off
-extern "C" void fn_8026441C(char* p) {
+extern "C" void Player_UpdateLift(char* p) {
     s32 iVar6 = 0;
     U8(p, 0x3fc)++;
     char* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
