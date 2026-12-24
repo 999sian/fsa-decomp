@@ -41,6 +41,12 @@ static inline f32 EZZR_Dist2Db(const Vec& from, const JGeometry::TVec3f& to) {
     return JGeometry::TUtilf::sqrt(dx * dx + dy * dy);
 }
 
+static inline f32 EZZR_Len2D(f32 dx, f32 dy) {
+    f32 dx2 = dx * dx;
+    f32 dy2 = dy * dy;
+    return JGeometry::TUtilf::sqrt(dx2 + dy2);
+}
+
 class EZZR : public Actor {
 public:
     virtual void v19();
