@@ -849,7 +849,7 @@ extern "C" void fn_803616FC(u8* actor) {
     *(JGeometry::TVec3<f32>*)(actor + 0xc) = savedPos;
 }
 
-extern "C" char lbl_80474308[];
+extern "C" char sEnemyBoth2SpriteFile[];
 extern "C" void fn_803616FC(u8* param_1);
 extern const f32 lbl_80542A40;
 #pragma opt_lifetimes off
@@ -879,13 +879,13 @@ extern "C" void fn_80361A78(u8* param_1) {
             rec.b1f = 0;
             rec.b1c = *(u8*)(param_1 + 0x24c);
             rec.b1d = *(u8*)(param_1 + 0x24d);
-            Actor_DrawSprite(param_1, lbl_80474308, *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c), &rec, -1, 1.0f, 1.0f);
+            Actor_DrawSprite(param_1, sEnemyBoth2SpriteFile, *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c), &rec, -1, 1.0f, 1.0f);
             if (*(s8*)(param_1 + 0x24c) < 0) {
                 rec.b1c = 0;
             }
             s32 id = *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c);
             if (*(u32*)(param_1 + 0x138) == 0) {
-                Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_80474308, id, 0);
+                Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, sEnemyBoth2SpriteFile, id, 0);
             }
         }
     }
