@@ -121,7 +121,7 @@ struct MenuEmitters8044 {
     JPABaseEmitter* e[3];
 };
 
-// The loops of fn_8044C7F0, inlined at the top of the destructor fn_8045270C
+// The loops of fn_8044C7F0, inlined at the top of the destructor CollectMenu_Destroy
 static inline void MenuClearEmitters8044(u8* self) {
     for (int i = 0; i < 7; i++) {
         if (*(JPABaseEmitter**)(self + 0x6c + i * 4) != NULL) {
@@ -1589,7 +1589,7 @@ extern "C" void fn_80452350(u8* menu) {
 	*(s32*)(menu + 0x184) = 9;
 }
 #pragma auto_inline reset
-extern "C" void* fn_8045270C(u8* self, s16 deleting) {
+extern "C" void* CollectMenu_Destroy(u8* self, s16 deleting) {
     if (self != NULL) {
         *(void***)(self) = lbl_804B1D58;
         fn_80459274(lbl_8053AF80);
