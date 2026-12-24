@@ -35,7 +35,7 @@ extern void* lbl_8049D020[];
 extern void* lbl_8049CC34[];
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D2608(void* p, void* sym, s32 n);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" s32 fn_8010C294(u8* this_, s32 mode);
 extern f32 lbl_8053C4A4;
@@ -154,7 +154,7 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
         *(f32*)(actor + 0x40) *= -0.1f;
         *(f32*)(actor + 0x44) = 0.0f;
         *(s32*)(actor + 0xd8) = 0;
-        fn_801D22DC(actor + 0x274, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(actor + 0x274, 1, 0, 0);
         if (*(s32*)(actor + 4) == 0) {
             *(void**)(actor + 0x378) = SpawnParticleEffect(*(s32*)(actor + 4), actor + 0xc, 0x93, 0, -1, 0, 0, 1, *(f32*)(actor + 0x260));
             *(void**)(actor + 0x37c) = SpawnParticleEffect(*(s32*)(actor + 4), actor + 0xc, 0x94, 1, 0, 0, 0, 1, *(f32*)(actor + 0x260));
@@ -540,7 +540,7 @@ extern "C" void fn_8010D55C(u8* this_) {
     *(s32*)(this_ + 0x240) = *(s32*)(this_ + 0x98);
     *(s32*)(this_ + 0xb0) = 0xa040304;
     fn_801D2608(this_ + 0x274, lbl_80539EE8, 2);
-    fn_801D22DC(this_ + 0x274, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x274, 0, 2, 0);
     fn_801D1F14(this_ + 0x274, lbl_8053C490);
     if (*(s32*)(this_ + 0x258) > 0) {
         fn_8010C294(this_, 3);

@@ -25,7 +25,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802072E4(void* this_);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* base, void* table, s32 n);
-extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(void* base);
 extern "C" void fn_80204A20(void* base, void* this_);
 extern "C" void fn_80204834(void);
@@ -118,7 +118,7 @@ extern "C" void fn_80206538(void* this_) {
     *(f32*)(p + 0x254) = 0.0f;
     *(f32*)(p + 0x258) = 0.0f;
     fn_801D2608(p + 0x270, lbl_804A59B0 + (*(s32*)(p + 0x350) << 5), 8);
-    fn_801D22DC(p + 0x270, *(s32*)(p + 0x98), 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 2, 0);
     fn_801D1D60(p + 0x270);
     fn_80204A20(fn_80204638(), this_);
     if (tzokRoomActive(this_)) {
@@ -460,7 +460,7 @@ extern "C" void fn_802051AC(char* this_, int param_2) {
 
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
 extern "C" void fn_801D2264(void* obj, s32 a, s32 b);
-extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void fn_80205478(void* this_) {
     char* p = (char*)this_;
@@ -481,7 +481,7 @@ extern "C" void fn_80205478(void* this_) {
             fn_801D2264(p + 0x270, *(s32*)(p + 0x98), 2);
             break;
         default:
-            fn_801D22DC(p + 0x270, *(s32*)(p + 0x98), 2, 0);
+            AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 2, 0);
             break;
         }
     } else {
@@ -490,7 +490,7 @@ extern "C" void fn_80205478(void* this_) {
         case 1:
         case 2:
         case 3:
-            fn_801D22DC(p + 0x270, *(s32*)(p + 0x98) + 4, 2, 0);
+            AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98) + 4, 2, 0);
             break;
         default:
             if (*(s32*)(p + 0x350) == 0) {

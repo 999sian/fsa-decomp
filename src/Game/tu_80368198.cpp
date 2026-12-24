@@ -1585,7 +1585,7 @@ extern "C" void fn_8036C3AC(void* this_) {
     extern void fn_8010DF98(void* p);
     extern void detach__5ActorFv(void* p);
     extern void fn_801D2608(void* p, void* a, s32 b);
-    extern void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+    extern void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
     extern void fn_801D1F14(void* p, f32);
     extern void fn_802D7440(void* mgr, s32 a);
     extern void* fn_802D6A9C(void);
@@ -1617,10 +1617,10 @@ extern "C" void fn_8036C3AC(void* this_) {
     fn_801D2608(self + 0x318, &lbl_8053A1C0, 2);
     switch (*(s32*)(self + 0x23c)) {
     case 0: case 1: case 2: case 3: case 4: case 5:
-        fn_801D22DC(self + 0x318, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x318, 0, 2, 0);
         break;
     case 6: default:
-        fn_801D22DC(self + 0x318, 1, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x318, 1, 2, 0);
         break;
     }
     fn_801D1F14(self + 0x318, 0.0f);

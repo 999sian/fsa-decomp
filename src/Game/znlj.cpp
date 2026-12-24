@@ -203,7 +203,7 @@ void fn_802217C8(void* this_);
 void* fn_802218C8(void* this_);
 void Znlj_GetTargetPosition(void* this_);
 s32 fn_801D05F8(void* this_, void* pos, f32 r);
-void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
+void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 void Actor_DetachFromArea(void* this_);
 void detach__5ActorFv(void* this_);
@@ -388,7 +388,7 @@ void Znlj_SetState(void* this_, s32 state) {
         f32 angle = JMAAtan2Radian(znlj->mVelX, znlj->mVelY);
         angle *= 10430.378f; // radians to a 16-bit angle
         znlj->mFacingDir = ClassifyBamAngleToQuadrant((u16)(s32)angle);
-        fn_801D22DC(&znlj->mAnimSub, znlj->mFacingDir + 8, 0, 0);
+        AnmSeqCtrl_SetSeq(&znlj->mAnimSub, znlj->mFacingDir + 8, 0, 0);
         break;
     }
     }
@@ -407,7 +407,7 @@ void fn_80220BD0(void* this_) {
     p->mStateDuration = -1;
     p->mSpeedX = 0.0f;
     p->mSpeedY = 0.0f;
-    fn_801D22DC(&p->mAnimSub, 2, 0, 0);
+    AnmSeqCtrl_SetSeq(&p->mAnimSub, 2, 0, 0);
 }
 
 }

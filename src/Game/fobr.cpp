@@ -343,7 +343,7 @@ extern "C" void fn_8020BCE4(char* this_) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* p, void* tbl, s32 n);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void* fn_802D6A9C(void);
 extern "C" const f32 lbl_8053F9DC;
 extern char lbl_8053A170[8];
@@ -378,7 +378,7 @@ extern "C" void fn_8020BD00(void* this_) {
     *(f32*)(p + 0x254) = 0.0f;
     *(f32*)(p + 0x258) = 0.0f;
     fn_801D2608(p + 0x270, lbl_8053A170, 1);
-    fn_801D22DC(p + 0x270, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     kind = *(s32*)(p + 0x4);
     record = (char*)fn_802D6A9C();
     r = (f32*)((kind < 8) ? (record + 0xcc) : (record + 0xdc));

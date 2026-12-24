@@ -38,7 +38,7 @@ extern const f32 lbl_8053C5BC;
 extern const f32 lbl_8053C5C0;
 extern const f32 lbl_8053C5C4;
 
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void fn_80110210(u8*);
 extern "C" void fn_80239914(void*, s32, s32);
@@ -620,7 +620,7 @@ extern "C" void fn_8011093C(void* this_) {
         fn_801CD950(&self->mPos.z, lbl_8053C554, lbl_8053C5E8);
         fn_801CD950(&self->mViewHalfHeight, lbl_8053C5EC, lbl_8053C564);
         if (fn_801D208C(&self->mAnim)) {
-            fn_801D22DC(&self->mAnim, 19, 2, 0);
+            AnmSeqCtrl_SetSeq(&self->mAnim, 19, 2, 0);
             fn_801D1F14(&self->mAnim, lbl_8053C55C);
         }
         break;
@@ -642,11 +642,11 @@ extern "C" void fn_8011093C(void* this_) {
         break;
     case 26:
         if (fn_801CD950(&self->mPos.z, self->mHomePos.z, lbl_8053C5F0) == 0 && self->mAnim.mCurSeq == 19) {
-            fn_801D22DC(&self->mAnim, 23, 0, 0);
+            AnmSeqCtrl_SetSeq(&self->mAnim, 23, 0, 0);
             fn_801D1F14(&self->mAnim, lbl_8053C55C);
         }
         if (fn_801D208C(&self->mAnim) && self->mAnim.mCurSeq == 23) {
-            fn_801D22DC(&self->mAnim, 25, 0, 0);
+            AnmSeqCtrl_SetSeq(&self->mAnim, 25, 0, 0);
             fn_801D1F14(&self->mAnim, lbl_8053C55C);
         }
         break;
@@ -672,7 +672,7 @@ extern "C" void fn_8011093C(void* this_) {
             self->mFacing = facing;
             s32 standSeq = facing + DMZL_ANM_STAND;
             if (standSeq != self->mAnim.mCurSeq) {
-                fn_801D22DC(&self->mAnim, standSeq, 2, 0);
+                AnmSeqCtrl_SetSeq(&self->mAnim, standSeq, 2, 0);
                 fn_801D1F14(&self->mAnim, lbl_8053C55C);
             }
         }
@@ -691,7 +691,7 @@ extern "C" void fn_8011093C(void* this_) {
         if (!fn_8038AD24(talker, 0x2d2, handle, room, &messagePosArg, 0x20)) { talker = -1; goto checked; }
         self->mTalkingPlayer = talker;
         s32 talkSeq = fn_801CD354(fn_80230CFC(self->mTalkingPlayer)) + DMZL_ANM_STAND;
-        fn_801D22DC(&self->mAnim, talkSeq, 2, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, talkSeq, 2, 0);
         fn_801D1F14(&self->mAnim, lbl_8053C55C);
         for (i = 0; i < 4; i++) fn_80230C6C(i);
     checked:
@@ -743,7 +743,7 @@ kind=0;
 if(*(s32*)(p+0x234)!=1){
 Actor_FindNearestPlayer(p,*(s32*)(p+0x198),&angle,&quad,&dist,&out,0,2);
 s32 value=quad;
-if(value>=0 && !(dist>lbl_8053C5E0) && value>=0){*(s32*)(p+0x98)=value;s32 n=value+6;if(n!=*(s32*)(p+0x2fc)){fn_801D22DC(p+0x2f4,n,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}}
+if(value>=0 && !(dist>lbl_8053C5E0) && value>=0){*(s32*)(p+0x98)=value;s32 n=value+6;if(n!=*(s32*)(p+0x2fc)){AnmSeqCtrl_SetSeq(p+0x2f4,n,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}}
 }else{kind=1;}
 s32 effect=lbl_8053C548[*(s32*)(p+0x234)];
 box2.set(*(JGeometry::TBox2<f32>*)(p+0x60));box2.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
@@ -757,7 +757,7 @@ s32 handle=*(s32*)(p+0x198),room=*(s32*)(p+4);argPos=pos;
 if(!fn_8038AD24(result,effect,handle,room,&argPos,0x20)){result=-1;goto checked;}
 *(s32*)(p+0x23c)=result;
 s32 anim2=fn_801CD354(fn_80230CFC(*(s32*)(p+0x23c)))+6;
-fn_801D22DC(p+0x2f4,anim2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);
+AnmSeqCtrl_SetSeq(p+0x2f4,anim2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);
 for(i=0;i<4;i++)fn_80230C6C(i);
 checked:if(result>=0){switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,2);break;case 2:fn_8010E2D4(p,2);break;case 3:break;} *(s32*)(p+0x238)=2;}break;
 case 2:
@@ -770,7 +770,7 @@ case 1:break;
 default:switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,1);break;case 2:fn_8010E2D4(p,1);break;case 3:break;} *(s32*)(p+0x238)=1;break;
 }}break;
 case 4:*(f32*)(p+0x324)=lbl_8053C550;
-if(fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){fn_801D22DC(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C550;}break;
+if(fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){AnmSeqCtrl_SetSeq(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C550;}break;
 case 5:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
 case 7:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
 case 9:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
@@ -778,14 +778,14 @@ case 11:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053
 case 12:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&b;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
 case 14:if(*(s32*)((u8*)GetDemoState()+8)>=30){j=0;v=&c;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);}break;
 case 15:j=0;v=&d;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);break;
-case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);fn_801D22DC(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
+case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);AnmSeqCtrl_SetSeq(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
 case 17:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
 case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y >= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
-case 21:if(fn_801D208C(p+0x2f4)){fn_801D22DC(p+0x2f4,19,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
+case 21:if(fn_801D208C(p+0x2f4)){AnmSeqCtrl_SetSeq(p+0x2f4,19,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
 case 26:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();Sound_StartBgm(gSoundMgr,0x100001f,1,0);}break;
 case 31:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
 case 32:switch(*(s32*)(p+0x260)){case 0:case 90:case 110:case 130:
-switch(*(s32*)(p+0x2fc)){case 9:case 11:case 13:fn_801D22DC(p+0x2f4,10,0,0);break;default:fn_801D22DC(p+0x2f4,11,0,0);break;}
+switch(*(s32*)(p+0x2fc)){case 9:case 11:case 13:AnmSeqCtrl_SetSeq(p+0x2f4,10,0,0);break;default:AnmSeqCtrl_SetSeq(p+0x2f4,11,0,0);break;}
 fn_801D1F14(p+0x2f4,lbl_8053C55C);break;}
 ++*(s32*)(p+0x260);break;
 case 33:s32 elapsed=DMZLElapsed(GetDemoState(),lbl_80464550);f32 t=elapsed;dz=lbl_8053C560-lbl_8053C564*t;zero=lbl_8053C55C;
@@ -860,7 +860,7 @@ extern "C" void fn_80111D44(u8* this_) {
 #pragma optimization_level reset
 extern "C" void fn_8010DF98(void*);
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
@@ -875,10 +875,10 @@ extern "C" void fn_80111E38(u8* this_) {
     *(u32*)(this_ + 0x254) = (*(u32*)(this_ + 0x90) >> 17) & 0x1f;
     *(u32*)(this_ + 0x250) = (*(u32*)(this_ + 0x90) >> 22) & 0x1f;
     fn_801D2608(this_ + 0x2f4, lbl_8049D1A0, 0x1a);
-    fn_801D22DC(this_ + 0x2f4, 8, 2, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x2f4, 8, 2, 0);
     fn_801D1F14(this_ + 0x2f4, lbl_8053C55C);
     fn_801D2608(this_ + 0x32c, (void*)&lbl_80539EF8, 2);
-    fn_801D22DC(this_ + 0x32c, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x32c, 0, 2, 0);
     fn_801D1F14(this_ + 0x32c, lbl_8053C55C);
     if (*(s32*)(this_ + 0x234) == 2) {
         if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)(this_ + 0x250))) {
@@ -1033,16 +1033,16 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         break;
     }
     case 14:
-        fn_801D22DC(&self->mAnim, 15, 0, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 15, 0, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 15:
     case 16:
-        fn_801D22DC(&self->mAnim, 21, 0, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 21, 0, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 17:
-        fn_801D22DC(&self->mAnim, 20, 2, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 20, 2, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         fn_801C0D70();
         fn_801C115C();
@@ -1061,7 +1061,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         break;
     }
     case 20:
-        fn_801D22DC(&self->mAnim, 19, 2, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 19, 2, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         *(u16*)fn_801C0D70() &= ~0x400;
         GetDemoState();
@@ -1080,7 +1080,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         break;
     }
     case 23:
-        fn_801D22DC(&self->mAnim, 20, 2, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 20, 2, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         GetDemoState();
         fn_801183BC();
@@ -1099,7 +1099,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         break;
     }
     case 26:
-        fn_801D22DC(&self->mAnim, 19, 2, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 19, 2, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         *(u16*)fn_801C0D70() &= ~0x1000;
         break;
@@ -1120,12 +1120,12 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         self->field_24C = 0;
         self->mViewHalfHeight = 96.0f;
         self->mViewOffsetY = -16.0f;
-        fn_801D22DC(&self->mAnim, 13, 0, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 13, 0, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 30:
     case 31:
-        fn_801D22DC(&self->mAnim, 18, 0, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 18, 0, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 32:
@@ -1134,19 +1134,19 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         ((Actor*)this_)->v10(0xff, 1);
         break;
     case 35:
-        fn_801D22DC(&self->mAnim, 8, 2, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 8, 2, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 36:
     case 37:
-        fn_801D22DC(&self->mAnim, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 0, 2, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         self->mAnim.mRate = 0.5f;
         break;
     case 38:
     case 39:
     case 40:
-        fn_801D22DC(&self->mAnim, 8, 2, 0);
+        AnmSeqCtrl_SetSeq(&self->mAnim, 8, 2, 0);
         fn_801D1F14(&self->mAnim, 0.0f);
         self->mAnim.mRate = 1.0f;
         break;
@@ -1253,11 +1253,11 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         break;
     }
     case 4:
-        fn_801D22DC(p + 0x2f4, 2, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 2, 2, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         break;
     case 5:
-        fn_801D22DC(p + 0x2f4, 8, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 8, 2, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
@@ -1270,7 +1270,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         *(f32*)(p + 0x278) = lbl_8053C5A0;
         break;
     case 7:
-        fn_801D22DC(p + 0x2f4, 14, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 14, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         *(f32*)(p + 0x324) = lbl_8053C58C;
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
@@ -1281,7 +1281,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         fn_80118454();
         break;
     case 8:
-        fn_801D22DC(p + 0x2f4, 12, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 12, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         *(f32*)(p + 0x324) = lbl_8053C58C;
         *(f32*)(p + 0x278) = lbl_8053C5A8;
@@ -1295,12 +1295,12 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         fn_80118454();
         break;
     case 10:
-        fn_801D22DC(p + 0x2f4, 13, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 13, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         *(f32*)(p + 0x324) = lbl_8053C58C;
         break;
     case 11: {
-        fn_801D22DC(p + 0x2f4, 3, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 3, 2, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         ((JGeometry::TVec3<f32>*)(p + 0x2e8))->set(lbl_8053C55C, lbl_8053C5AC, lbl_8053C55C);
         Vec* player = GetPlayerPosition(0);
@@ -1331,12 +1331,12 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         pos5 = from4;
         pos5.y -= lbl_8053C588;
         ((JGeometry::TVec3<f32>*)(p + 0xc))->set(pos5);
-        fn_801D22DC(p + 0x2f4, 3, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 3, 2, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         *(f32*)(p + 0x324) = lbl_8053C58C;
         *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest3;
         DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest3, from4, lbl_8053C5B8);
-        fn_801D22DC(p + 0x32c, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x32c, 0, 2, 0);
         fn_801D1F14(p + 0x32c, lbl_8053C55C);
         break;
     }
@@ -1344,7 +1344,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         JGeometry::setTVec3f((f32*)fn_8023E604(0), &pos6.x);
         pos6.y -= lbl_8053C5B4;
         ((JGeometry::TVec3<f32>*)(p + 0xc))->set(pos6);
-        fn_801D22DC(p + 0x2f4, 3, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 3, 2, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         *(f32*)(p + 0x324) = lbl_8053C58C;
         JGeometry::setTVec3f((f32*)(p + 0x24), &dest7.x);
@@ -1357,12 +1357,12 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         }
         *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest7;
         DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest7, from8, lbl_8053C5BC);
-        fn_801D22DC(p + 0x32c, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x32c, 0, 2, 0);
         fn_801D1F14(p + 0x32c, lbl_8053C55C);
         break;
     }
     case 17:
-        fn_801D22DC(p + 0x2f4, 8, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 8, 2, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         *(f32*)(p + 0x324) = lbl_8053C550;
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
@@ -1378,14 +1378,14 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         JGeometry::TVec3<f32>* from = (JGeometry::TVec3<f32>*)GetPlayerPosition(0);
         *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest10;
         DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest10, *from, lbl_8053C5C4);
-        fn_801D22DC(p + 0x32c, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x32c, 0, 2, 0);
         fn_801D1F14(p + 0x32c, lbl_8053C55C);
         break;
     }
     case 19: {
         GetDemoState();
         fn_801183BC();
-        fn_801D22DC(p + 0x2f4, 15, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 15, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         u8* mgr = (u8*)GetDemoState();
         mgr[2] = 1;
@@ -1399,22 +1399,22 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2e2, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2e3, 0, 0, 0, 0, 1);
         *(void**)(p + 0x36c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2ea, 0, 0, 0, 0, 1);
-        fn_801D22DC(p + 0x2f4, 21, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 21, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         break;
     case 22:
-        fn_801D22DC(p + 0x2f4, 20, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 20, 2, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         break;
     case 23:
         DMZLStopEffect((void**)(p + 0x364));
         DMZLStopEffect((void**)(p + 0x368));
         DMZLStopEffect((void**)(p + 0x36c));
-        fn_801D22DC(p + 0x2f4, 24, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 24, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         break;
     case 25:
-        fn_801D22DC(p + 0x2f4, 22, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 22, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         break;
     case 26:
@@ -1428,7 +1428,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
     case 28:
         DMZLSpawnEffect33B(p);
         Actor_PlaySound(p, 0x400b5, 0);
-        fn_801D22DC(p + 0x2f4, 13, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x2f4, 13, 0, 0);
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         break;
     case 30:

@@ -347,7 +347,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
 
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern void* lbl_8049CDA0[];
 extern const f32 lbl_8053C36C;
@@ -373,7 +373,7 @@ extern "C" void fn_801091EC(ShtmActor* this_) {
     this_->mPromptPos.z = this_->mPos.z;
     this_->mPromptPos.y -= lbl_8053C374;
     fn_801D2608(&this_->mAnimSub, lbl_8049CDA0, 8);
-    fn_801D22DC(&this_->mAnimSub, this_->mItemIndex, 2, 0);
+    AnmSeqCtrl_SetSeq(&this_->mAnimSub, this_->mItemIndex, 2, 0);
     fn_801D1F14(&this_->mAnimSub, lbl_8053C378);
 }
 

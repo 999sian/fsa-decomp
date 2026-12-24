@@ -91,7 +91,7 @@ extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80118454(void*);
 extern "C" void fn_801183BC(void*);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const u16 lbl_8053C740[4];
@@ -260,7 +260,7 @@ extern "C" void fn_80117074(char* actor, s32 nextState) {
         break;
     }
     case 8:
-        fn_801D22DC(actor + 0x250, 2, 0, 0);
+        AnmSeqCtrl_SetSeq(actor + 0x250, 2, 0, 0);
         fn_801D1F14(actor + 0x250, lbl_8053C75C);
         *(f32*)(actor + 0x280) = lbl_8053C754;
         for (player = 0; player < 4; player++) {
@@ -413,7 +413,7 @@ static inline void dmswStartLift(char* this_) {
         fn_80230BF4(i, 2);
         fn_80230498(i, (JGeometry::TVec3<f32>*)(this_ + 0x244), 0x31a, 0xff, -0x80, -0x80, 1);
     }
-    fn_801D22DC(this_ + 0x250, 1, 0, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x250, 1, 0, 0);
     fn_801D1F14(this_ + 0x250, lbl_8053C75C);
     *(f32*)(this_ + 0x280) = lbl_8053C75C;
 }
@@ -620,7 +620,7 @@ static inline void spawnDMSWInner(char* p) {
 extern "C" void fn_80117F34(char* p) {
     fn_8010DF98(p);
     fn_801D2608(p + 0x250, lbl_8049DA00, 3);
-    fn_801D22DC(p + 0x250, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
     fn_801D1F14(p + 0x250, lbl_8053C75C);
     spawnDMSWInner(p);
 }

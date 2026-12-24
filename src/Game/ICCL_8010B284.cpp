@@ -37,7 +37,7 @@ extern "C" void __ct__5ActorFv(void* this_);
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D267C(void* anim);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
-extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* obj, f32 f);
 extern "C" BOOL fn_8010B40C(char* this_, s32 state);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
@@ -96,7 +96,7 @@ extern "C" void fn_8010BEB8(char* p) {
     *(f32*)(p + 0x88) = lbl_8053C47C;
     *(f32*)(p + 0x8c) = lbl_8053C47C;
     fn_801D2608(p + 0x244, lbl_80539EE0, 2);
-    fn_801D22DC(p + 0x244, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x244, 0, 2, 0);
     fn_801D1F14(p + 0x244, lbl_8053C470);
     if (((IcclVT*)p)->v13() > 0) {
         *(u8*)(p + 0x11d) = 0;
@@ -170,14 +170,14 @@ extern "C" BOOL fn_8010B40C(char* p, s32 state) {
     case 3:
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28b, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28c, 0, 0, 0, 0, 1);
-        fn_801D22DC(p + 0x244, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x244, 1, 0, 0);
         *(f32*)(p + 0x23c) = lbl_8053C470;
         Actor_PlaySound(p, 0x3007d, 0);
         break;
     case 4:
         *(u8*)(p + 0x11d) = 0;
         *(f32*)(p + 0x240) = lbl_8053C470;
-        fn_801D22DC(p + 0x244, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x244, 0, 2, 0);
         *(f32*)(p + 0xc) = *(f32*)(p + 0x24);
         *(f32*)(p + 0x10) = *(f32*)(p + 0x28);
         *(f32*)(p + 0x14) = *(f32*)(p + 0x2c);

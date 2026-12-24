@@ -7,7 +7,7 @@ struct OPGA_Vec {
 
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 class Actor {
 public:
@@ -86,11 +86,11 @@ extern "C" void fn_80125C58(u8* this_, u8 flag) {
     if (this_[0x231] != 0) {
         switch (*(s32*)(this_ + 0x238)) {
         case 1:
-            fn_801D22DC(this_ + 0x27c, 0, 0, 0);
+            AnmSeqCtrl_SetSeq(this_ + 0x27c, 0, 0, 0);
             break;
         case 0:
         default:
-            fn_801D22DC(this_ + 0x27c, 1, 0, 0);
+            AnmSeqCtrl_SetSeq(this_ + 0x27c, 1, 0, 0);
             break;
         }
         fn_801D1F14(this_ + 0x27c, lbl_8053CA70);
@@ -282,7 +282,7 @@ extern "C" void fn_80125EFC(OpgaUpdateState* actor) {
     if (animation >= 0) {
         actor->animation = animation;
         if (animation != *(s32*)&actor->primaryAnimation.pad[8]) {
-            fn_801D22DC(&actor->primaryAnimation, animation, 2, 0);
+            AnmSeqCtrl_SetSeq(&actor->primaryAnimation, animation, 2, 0);
             fn_801D1F14(&actor->primaryAnimation, lbl_8053CA70);
         }
     }
@@ -311,10 +311,10 @@ extern "C" void fn_8012639C(u8* this_) {
     *(f32*)(this_ + 0x8c) = *(f32*)(this_ + 0x6c);
     *(s32*)(this_ + 0x98) = 2;
     fn_801D2608(this_ + 0x244, lbl_8049E330, 4);
-    fn_801D22DC(this_ + 0x244, 2, 2, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x244, 2, 2, 0);
     fn_801D1F14(this_ + 0x244, lbl_8053CA70);
     fn_801D2608(this_ + 0x27c, lbl_8049E340, 4);
-    fn_801D22DC(this_ + 0x27c, 0, 0, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x27c, 0, 0, 0);
     fn_801D1F14(this_ + 0x27c, lbl_8053CA70);
     *(u8*)(this_ + 0x11d) = 0;
     if (((OpgaVT*)this_)->v15() == 0 || ((OpgaVT*)this_)->v13()) {

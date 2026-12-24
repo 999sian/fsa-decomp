@@ -11,7 +11,7 @@
 extern "C" void* fn_801283E8(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
 extern "C" void fn_801D1F14(void* p, f32 f);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_800FE3EC(void* a, s32 b, void* c, s32 d);
 extern "C" s32 fn_800FD894(void* a, s32 b, s32 c, s32 d);
@@ -75,7 +75,7 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
         break;
     }
     case FZRA_RAIL_END_PAUSE:
-        fn_801D22DC(actorBytes + FZRA_ANIMATION, 6, 2, 0);
+        AnmSeqCtrl_SetSeq(actorBytes + FZRA_ANIMATION, 6, 2, 0);
         break;
     case FZRA_FADE_OUT:
         *(s32*)(actorBytes + FZRA_PAUSE_FRAMES) = 0;
@@ -86,7 +86,7 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
         *(f32*)(actorBytes + FZRA_BASE_POSITION) = *(f32*)(actorBytes + 0xc);
         *(f32*)(actorBytes + FZRA_BASE_Y) = *(f32*)(actorBytes + 0x10);
         *(f32*)(actorBytes + FZRA_BASE_Z) = *(f32*)(actorBytes + 0x14);
-        fn_801D22DC(actorBytes + FZRA_ANIMATION, 8, 2, 0);
+        AnmSeqCtrl_SetSeq(actorBytes + FZRA_ANIMATION, 8, 2, 0);
         f32 left = lbl_8053CAB8;
         f32 top = lbl_8053CABC;
         *(f32*)(actorBytes + 0x60) = left;
@@ -144,11 +144,11 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
         break;
     }
     case FZRA_WAIT_TO_CONVERGE:
-        fn_801D22DC(actorBytes + FZRA_ANIMATION, 6, 2, 0);
+        AnmSeqCtrl_SetSeq(actorBytes + FZRA_ANIMATION, 6, 2, 0);
         *(s32*)(actorBytes + FZRA_CONVERGE_TIMER) = 0;
         break;
     case FZRA_CONVERGE:
-        fn_801D22DC(actorBytes + FZRA_ANIMATION, 6, 2, 0);
+        AnmSeqCtrl_SetSeq(actorBytes + FZRA_ANIMATION, 6, 2, 0);
         *(s32*)(actorBytes + FZRA_CONVERGE_TIMER) = 0x78;
         *(s32*)(actorBytes + FZRA_ALPHA) = 0;
         fn_801283E8();
@@ -251,7 +251,7 @@ static inline u8 fzraFollowRail(u8* p) {
     *(JGeometry::TVec3f*)(p + 0xc) += *(JGeometry::TVec3f*)(p + 0x3c);
     s32 q = ClassifyBamAngleToQuadrant(ang);
     if (q != *(s32*)(p + 0x284)) {
-        fn_801D22DC(p + 0x27c, q, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x27c, q, 2, 0);
         fn_801D1F14(p + 0x27c, lbl_8053CAA8);
     }
     return 0;
@@ -519,7 +519,7 @@ extern "C" void fn_80127088(void* this_) {
 
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D2608(void* p, void* a, s32 b);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" void* fn_801283E8(void);
 extern "C" void fn_80128398(void* a, void* b);
@@ -559,7 +559,7 @@ extern "C" void fn_80127958(void* this_) {
     *(f32*)(p + 0x88) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
     fn_801D2608(p + 0x27c, lbl_8049E400, 9);
-    fn_801D22DC(p + 0x27c, 6, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x27c, 6, 2, 0);
     fn_801D1F14(p + 0x27c, lbl_8053CAA8);
     *(u8*)(p + 0x2b6) = 0;
     *(u8*)(p + 0x2b7) = 0;

@@ -38,7 +38,7 @@ extern "C" void fn_801ED974(void* p);
 extern "C" void fn_80216178(void* p);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
-extern "C" void fn_801D22DC(void* obj, u32 a, u32 b, u32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801ED8F0(void* p);
 extern "C" void fn_80215F30(void* p);
 extern "C" void fn_801CE0A4(void* this_, void* arg);
@@ -400,7 +400,7 @@ extern "C" void fn_801ECFBC(char* p) {
     *(f32*)(p + 0x254) = lbl_8053F6C0;
     *(f32*)(p + 0x258) = lbl_8053F6C0;
     fn_801D2608(p + 0x270, lbl_804A5620, 4);
-    fn_801D22DC(p + 0x270, *(u32*)(p + 0x98), 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, *(u32*)(p + 0x98), 2, 0);
 }
 
 extern "C" void* fn_801ED144(char* p) {

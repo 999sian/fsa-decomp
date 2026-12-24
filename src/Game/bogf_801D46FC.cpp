@@ -39,7 +39,7 @@ extern "C" void fn_80217ED4(void* p);
 extern "C" void fn_801E6A84(void* p, s32 arg);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_801D74E0(void* a, void* b, s32 c);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801E44CC(void* p, const void* a, void* b, void* n);
 extern "C" void fn_801CDCD0(void* p, s32 a, void* b, s32 c);
 extern const f32 lbl_8053F0DC;
@@ -510,7 +510,7 @@ extern "C" void fn_801D6554(u8* p) {
     *(f32*)(p + 0x254) = 0.0f;
     *(f32*)(p + 0x258) = 0.0f;
     fn_801D2608(p + 0x270, lbl_8053A138, 2);
-    fn_801D22DC(p + 0x270, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
     fn_802D7440(fn_802D6A9C(), 0);
     for (i = 0; i < 4; i++) fn_80304C10(i, lbl_804694C0, 0x6017000, 1, 0);
@@ -929,12 +929,12 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
         break;
     case 19:
         *(f32*)(p + 0x258) = lbl_8053F130;
-        fn_801D22DC(p + 0x270, 1, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x270, 1, 2, 0);
         Actor_PlaySound(p, 0x40062, 0);
         break;
     case 20:
         *(f32*)(p + 0x258) = lbl_8053F0C8;
-        fn_801D22DC(p + 0x270, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
         break;
     case 23: {
         JGeometry::TVec2<f32> box[2];

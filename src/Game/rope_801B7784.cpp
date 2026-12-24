@@ -9,7 +9,7 @@ extern "C" void fn_801CE4BC(void* this_);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
-extern "C" void fn_801D22DC(void* obj, s32 a, u32 b, u32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_80469168[];
 extern u8 lbl_804A3A58[];
@@ -220,7 +220,7 @@ extern "C" void fn_801B7D34(u8* this_) {
     *(f32*)(this_ + 0x254) = 0.0f;
     *(f32*)(this_ + 0x258) = 0.0f;
     fn_801D2608(this_ + 0x270, lbl_804A3A58, 4);
-    fn_801D22DC(this_ + 0x270, *(s32*)(this_ + 0x98), 2, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x270, *(s32*)(this_ + 0x98), 2, 0);
     fn_801D1D60(this_ + 0x270);
 }
 

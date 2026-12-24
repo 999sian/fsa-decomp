@@ -163,7 +163,7 @@ extern "C" s32 fn_801BFA50(char* this_) {
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
-extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern u8 lbl_8053A128[8];
 extern const f32 lbl_8053ED80;
 extern const f32 lbl_8053ED84;
@@ -209,7 +209,7 @@ extern "C" void fn_801C097C(char* this_) {
     *(f32*)(this_ + 0x254) = lbl_8053ED34;
     *(f32*)(this_ + 0x258) = lbl_8053ED34;
     fn_801D2608(this_ + 0x270, lbl_8053A128, 2);
-    fn_801D22DC(this_ + 0x270, 0, 0, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
 }
 
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
@@ -235,7 +235,7 @@ extern "C" void fn_801C0438(char* this_, s32 st) {
     case 0:
         *(s32*)(this_ + 0x250) = RandomInt(0x37) + 6;
         *(s32*)(this_ + 0x2a8) = -1;
-        fn_801D22DC(this_ + 0x270, 0, 0, 0);
+        AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
         break;
     case 1:
         fn_801D22A0(this_ + 0x270, 1, 2);

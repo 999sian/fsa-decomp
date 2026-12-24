@@ -837,7 +837,7 @@ moved:
 #pragma opt_deadcode reset
 extern "C" void ItemBase_Init(char* p);
 extern "C" void fn_801D2608(char* anim, u8* arg, s32 n);
-extern "C" void fn_801D22DC(char* anim, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(char* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(char* anim);
 extern "C" void GrowableArray_PushBack(void* arr, void* item);
 extern "C" void detach__5ActorFv(void* this_);
@@ -928,7 +928,7 @@ extern "C" void fn_8021E8D0(char* actor) {
     *(f32*)(actor + 0x254) = lbl_8053FD58;
     *(f32*)(actor + 0x258) = lbl_8053FD58;
     fn_801D2608(actor + 0x270, lbl_8053A188, 1);
-    fn_801D22DC(actor + 0x270, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(actor + 0x270, 0, 2, 0);
     fn_801D1D60(actor + 0x270);
     if (*(u32*)(actor + 0x230) & 0x4000) {
         GrowableArray_PushBack(fn_8021F064(), *(void**)(actor + 0x198));

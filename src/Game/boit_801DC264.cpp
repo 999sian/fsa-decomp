@@ -71,7 +71,7 @@ extern "C" void fn_801DAF3C(void* mgr, void* p);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* ctrl, void* seqs, s32 num);
-extern "C" void fn_801D22DC(void* ctrl, s32 seq, s32 mode, bool keep);
+extern "C" void AnmSeqCtrl_SetSeq(void* ctrl, s32 seq, s32 mode, bool keep);
 extern "C" void fn_801D1D60(void* ctrl);
 extern void* lbl_8053A150[2];
 extern const f32 lbl_8053F360;
@@ -126,7 +126,7 @@ extern "C" void fn_801DC89C(u8* this_) {
     *(f32*)(this_ + 0x254) = lbl_8053F344;
     *(f32*)(this_ + 0x258) = lbl_8053F344;
     fn_801D2608(this_ + 0x270, lbl_8053A150, 2);
-    fn_801D22DC(this_ + 0x270, 0, 2, false);
+    AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 2, false);
     fn_801D1D60(this_ + 0x270);
     fn_801DAF3C(fn_801DAC6C(), *(void**)(this_ + 0x198));
 }
@@ -336,7 +336,7 @@ extern "C" bool fn_801DC3C4(u8* this_) {
             *(f32*)(this_ + 0x40) = lbl_8053F344;
             *(f32*)(this_ + 0x44) = lbl_8053F344;
             *(f32*)(this_ + 0x14) = lbl_8053F344;
-            fn_801D22DC(this_ + 0x270, 1, 0, false);
+            AnmSeqCtrl_SetSeq(this_ + 0x270, 1, 0, false);
             Actor_PlaySound(this_, 0x40054, 0);
             fn_801DADD0(fn_801DAC6C());
         }

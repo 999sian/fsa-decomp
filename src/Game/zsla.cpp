@@ -162,7 +162,7 @@ void fn_802212AC(void* this_);
 void fn_802216E8(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
-void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
+void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
 u8 fn_801D21F0(void* anim);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 char* fn_802D6A9C(void);
@@ -234,17 +234,17 @@ void fn_80222668(void* this_, s32 state) {
     switch (state) {
     case 3:
         *(s32*)(p + 0x250) = 0x78;
-        fn_801D22DC(p + 0x270, *(s32*)(p + 0x98), 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 0, 0);
         break;
     case 5:
-        fn_801D22DC(p + 0x270, 0x1b, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x270, 0x1b, 0, 0);
         break;
     case 6:
         fn_80222730(this_);
         (*(s32*)(p + 0x2bc))++;
         break;
     case 7:
-        fn_801D22DC(p + 0x270, *(s32*)(p + 0x98), 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 0, 0);
         break;
     }
     *(s32*)(p + 0x24c) = 0;
@@ -330,7 +330,7 @@ void fn_802229EC(void* this_) {
     *(s32*)(p + 0x250) = -1;
     *(f32*)(p + 0x254) = 0.0f;
     *(f32*)(p + 0x258) = 0.0f;
-    fn_801D22DC(p + 0x270, 2, 0, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 2, 0, 0);
 }
 }
 

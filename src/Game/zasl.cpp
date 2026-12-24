@@ -16,7 +16,7 @@ extern "C" bool fn_801CF144(void*);
 extern "C" s32 fn_801CF720(void*, s32);
 extern "C" s32 fn_801F6874(s32);
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1D60(void*);
 extern "C" void detach__5ActorFv(void*);
 extern "C" char lbl_8053A178;
@@ -323,7 +323,7 @@ extern "C" void fn_8020C878(void* this_) {
     *(f32*)(p + 0x254) = f;
     *(f32*)(p + 0x258) = f;
     fn_801D2608(p + 0x270, (void*)&lbl_8053A178, 1);
-    fn_801D22DC(p + 0x270, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
     if (*(u32*)(p + 0x230) & 0x2000) {
         if (((ZaslVObj*)this_)->v19(*(s32*)(p + 4), p + 0xc)) {

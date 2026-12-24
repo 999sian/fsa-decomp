@@ -298,7 +298,7 @@ extern "C" void fn_801321E4(char* p) {
 
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void* getInstance__10ScreenFadeFv(void);
-extern "C" void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* anim, f32 scale);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void fn_8037AE30(void* a);
@@ -392,7 +392,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         break;
     }
     case 10:
-        fn_801D22DC(p + 0x250, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x250, 1, 0, 0);
         fn_801D1F14(p + 0x250, lbl_8053CCF0);
         Actor_PlaySound(p, 0x400ef, 0);
         break;
@@ -403,7 +403,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         break;
     }
     case 13:
-        fn_801D22DC(p + 0x250, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
         fn_801D1F14(p + 0x250, lbl_8053CCF0);
         fn_80119998(getInstance__10ScreenFadeFv(), 0x3c, 0, 2, 0, 0, 0, 0);
         fn_80138B7C(lbl_8053AAF8);
@@ -450,7 +450,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         break;
     }
     case 16:
-        fn_801D22DC(p + 0x250, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x250, 1, 0, 0);
         fn_801D1F14(p + 0x250, lbl_8053CCF0);
         Actor_PlaySound(p, 0x400ef, 0);
         break;
@@ -460,11 +460,11 @@ extern "C" void fn_80132454(char* p, s32 state) {
         break;
     }
     case 18:
-        fn_801D22DC(p + 0x250, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
         fn_801D1F14(p + 0x250, lbl_8053CCF0);
         break;
     case 19:
-        fn_801D22DC(p + 0x250, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
         fn_801D1F14(p + 0x250, lbl_8053CCF0);
     case 20: {
         fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
@@ -753,7 +753,7 @@ extern "C" void fn_80132F60(char* event) {
 
 extern "C" void fn_8010DF98(void);
 extern "C" void fn_801D2608(void* a, void* b, s32 c);
-extern "C" void fn_801D22DC(void* a, s32 b, s32 c, s32 d);
+extern "C" void AnmSeqCtrl_SetSeq(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801D1F14(void* a, f32 b);
 extern "C" s32 SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
 extern "C" void fn_80132454(char* a, s32 b);
@@ -780,7 +780,7 @@ extern "C" void fn_801334CC(char* p) {
     *(f32*)(p + 0x88) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
     fn_801D2608(p + 0x250, lbl_8049EB80, 3);
-    fn_801D22DC(p + 0x250, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
     fn_801D1F14(p + 0x250, lbl_8053CCF0);
     *(f32*)(p + 0x14) = lbl_8053CD08;
     *(u8*)(p + 0x11d) = 0;

@@ -94,7 +94,7 @@ extern "C" void fn_801B99C0(void* this_) {
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
-extern "C" void fn_801D22DC(void* obj, u32 a, u32 b, u32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_804A3BB8[];
 extern const f32 lbl_8053EB7C;
@@ -125,7 +125,7 @@ extern "C" void fn_801BA320(void* this_) {
     *(f32*)(p + 0x254) = lbl_8053EB7C;
     *(f32*)(p + 0x258) = lbl_8053EB7C;
     fn_801D2608(p + 0x270, lbl_804A3BB8, 0x10);
-    fn_801D22DC(p + 0x270, *(u32*)(p + 0x98), 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, *(u32*)(p + 0x98), 2, 0);
     fn_801D1D60(p + 0x270);
 }
 
@@ -196,7 +196,7 @@ extern "C" void fn_801B9DD4(char* mira, s32 nextState) {
     case 1:
         *(f32*)(mira + 0x254) = lbl_8053EB7C;
         *(f32*)(mira + 0x258) = lbl_8053EB7C;
-        fn_801D22DC(mira + 0x270, *(u32*)(mira + 0x98) + 4, 0, 0);
+        AnmSeqCtrl_SetSeq(mira + 0x270, *(u32*)(mira + 0x98) + 4, 0, 0);
         break;
     case 2: {
         *(f32*)(mira + 0x254) = lbl_8053EB7C;
@@ -273,7 +273,7 @@ extern "C" void fn_801B9DD4(char* mira, s32 nextState) {
             }
             break;
         }
-        fn_801D22DC(mira + 0x270, turnSequence, 0, 0);
+        AnmSeqCtrl_SetSeq(mira + 0x270, turnSequence, 0, 0);
         break;
     }
     case 3: {

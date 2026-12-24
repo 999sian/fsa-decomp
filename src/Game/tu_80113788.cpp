@@ -371,7 +371,7 @@ extern "C" void detach__5ActorFv(void*);
 extern "C" void fn_802D6A9C(void);
 extern "C" void fn_802D8050(void*,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
-extern "C" void fn_801D22DC(char*,s32,s32,s32);
+extern "C" void AnmSeqCtrl_SetSeq(char*,s32,s32,s32);
 extern "C" void fn_801D1F14(char*,...);
 extern f32 lbl_8053C678;
 extern f32 lbl_8053C688;
@@ -537,11 +537,11 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
     case 11:
         self[0x232] = 1;
         *(f32*)(self + 0x254) = 0.0f;
-        fn_801D22DC(self + 0x264, 4, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x264, 4, 2, 0);
         ((void(*)(char*, f32))fn_801D1F14)(self + 0x264, 0.0f);
         break;
     case 12:
-        fn_801D22DC(self + 0x264, 5, 0, 0);
+        AnmSeqCtrl_SetSeq(self + 0x264, 5, 0, 0);
         ((void(*)(char*, f32))fn_801D1F14)(self + 0x264, 0.0f);
         break;
     case 13:
@@ -562,7 +562,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         self[0x11d] = 1;
         *(s32*)(self + 0x2e8) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x32c, 0, 1.0f, 0, 0, 0, 1);
         *(s32*)(self + 0x2ec) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x183, 0, 1.0f, 0, 0, 0, 1);
-        fn_801D22DC(self + 0x264, 2, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x264, 2, 2, 0);
         ((void(*)(char*, f32))fn_801D1F14)(self + 0x264, 0.0f);
         break;
     case 17: {
@@ -853,7 +853,7 @@ extern "C" void fn_80114C98(char* actor) {
 
 extern "C" void fn_8010DF98(char* self);
 extern "C" void fn_801D2608(char* p, char* s, s32 n);
-extern "C" void fn_801D22DC(char* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(char* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(char* p, ...);
 extern "C" s32 SpawnParticleEffect(void* obj, void* v, u16 a, s32 b, f32 c, u32 d, s32 e, s32 f, s32 g);
 extern "C" void fn_802D6A9C(void);
@@ -917,11 +917,11 @@ extern "C" void fn_80115248(char* self) {
     case 3:
     case 4:
     case 5:
-        fn_801D22DC(self + 0x264, 4, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x264, 4, 2, 0);
         break;
     case 6:
     default:
-        fn_801D22DC(self + 0x264, 6, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x264, 6, 2, 0);
         break;
     }
     ((void(*)(char*,f32))fn_801D1F14)(self + 0x264, 0.0f);

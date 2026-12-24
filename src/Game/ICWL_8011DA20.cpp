@@ -23,7 +23,7 @@ extern "C" void fn_801EE434(void* handle);
 extern void* lbl_8049CC34[];
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern u8 lbl_80539F28[8];
 extern const f32 lbl_8053C8B8;
@@ -388,7 +388,7 @@ extern "C" void fn_8011E4FC(u8* this_) {
     *(s32*)(this_ + 0x118) = 0;
     *(s32*)(this_ + 0xBC) = 3;
     fn_801D2608(this_ + 0x244, lbl_80539F28, 1);
-    fn_801D22DC(this_ + 0x244, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x244, 0, 2, 0);
     fn_801D1F14(this_ + 0x244, lbl_8053C8B8);
 }
 

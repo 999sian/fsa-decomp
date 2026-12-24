@@ -145,7 +145,7 @@ extern u8 lbl_804A6540[];
 extern "C" void ItemBase_Init(void* self);
 extern "C" void fn_801D0E58(void* self);
 extern "C" void fn_801D2608(void* anim, void* arg, s32 n);
-extern "C" void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 kind);
 extern "C" void fn_8021ABC0(void* p);
 #pragma float_expressions on
@@ -243,7 +243,7 @@ extern "C" void fn_80219E4C(u8* self) {
     *(f32*)(self + 0x254) = 0.0f;
     *(f32*)(self + 0x258) = 0.0f;
     fn_801D2608(self + 0x270, lbl_804A6540, 4);
-    fn_801D22DC(self + 0x270, 0, 0, 0);
+    AnmSeqCtrl_SetSeq(self + 0x270, 0, 0, 0);
     if (*(u32*)(self + 0x230) & 0x10000) {
         u8* g = *(u8**)((u8*)lbl_8053AB10 + 0x2c);
         g[0xc] = (u8)(s32)*(f32*)(self + 0x2d8);
@@ -344,7 +344,7 @@ static inline bool kepo_IsTalkState(u8* self) {
 #pragma opt_propagation off
 extern "C" void fn_8021923C(u8* self) {
     void fn_80219AFC(u8* self, s32 state);
-    void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
+    void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
     void Actor_PlaySound(void* self, u32 id, s32 c);
     void fn_801F31C4(u8* a, f32* out);
     void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -498,9 +498,9 @@ extern "C" void fn_8021923C(u8* self) {
         } else {
             if (fn_801D21F0(self + 0x270)) {
                 if (*(s32*)(self + 0x278) == 0) {
-                    fn_801D22DC(self + 0x270, 1, 0, 0);
+                    AnmSeqCtrl_SetSeq(self + 0x270, 1, 0, 0);
                 } else {
-                    fn_801D22DC(self + 0x270, 0, 0, 0);
+                    AnmSeqCtrl_SetSeq(self + 0x270, 0, 0, 0);
                 }
             }
         }
@@ -599,8 +599,8 @@ extern "C" void fn_8021923C(u8* self) {
             break;
         }
         if(fn_801D21F0(self+0x270)) {
-            if(*(s32*)(self+0x278)==0) fn_801D22DC(self+0x270,1,0,0);
-            else fn_801D22DC(self+0x270,0,0,0);
+            if(*(s32*)(self+0x278)==0) AnmSeqCtrl_SetSeq(self+0x270,1,0,0);
+            else AnmSeqCtrl_SetSeq(self+0x270,0,0,0);
         }
         break;
     }
@@ -623,7 +623,7 @@ extern "C" void fn_8021ABC0(void* p);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_8043A0E8(s32 a);
 extern "C" void fn_8043A608(u32 a);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801CBB98(f32* box, void* obj, f32 f, s32 t, f32* out);
 extern u32 lbl_8053AED0;
 extern f32 lbl_8053FC90;
@@ -703,7 +703,7 @@ extern "C" void fn_80219AFC(u8* self, s32 state) {
     } break;
     case 5:
         *(f32*)(self + 0x258) = 0.0f;
-        fn_801D22DC(self + 0x270, 2, 0, 0);
+        AnmSeqCtrl_SetSeq(self + 0x270, 2, 0, 0);
         break;
     case 6:
     case 8:
@@ -720,14 +720,14 @@ extern "C" void fn_80219AFC(u8* self, s32 state) {
         break;
     case 11:
         *(f32*)(self + 0x258) = 0.0f;
-        fn_801D22DC(self + 0x270, 3, 0, 0);
+        AnmSeqCtrl_SetSeq(self + 0x270, 3, 0, 0);
         break;
     case 12: {
         s32 room;
         u8* base;
         s32 t;
         *(f32*)(self + 0x258) = lbl_8053FC94;
-        fn_801D22DC(self + 0x270, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(self + 0x270, 1, 0, 0);
         room = *(s32*)(self + 4);
         base = (u8*)fn_802D6A9C();
         if (room < 8) {

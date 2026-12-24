@@ -47,7 +47,7 @@ extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_801CD2F8(s32 owner);
 extern "C" void* GetPlayerPosition(s32 idx);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 static inline u8 thnk_isIdleSub(void* this_) {
     u8 r = 0;
     switch (*(s32*)((char*)this_ + 0x278)) {
@@ -101,7 +101,7 @@ extern u8 gSaveSlots[];
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void fn_801D0F40(void* this_);
 extern "C" void fn_801E1E08(void* this_);
@@ -265,7 +265,7 @@ extern "C" void fn_801DE9F4(void* this_) {
             switch (*(s32*)(p + 0x278)) {
             case 0xf:
             case 0x10:
-                fn_801D22DC(p + 0x270, *(s32*)(p + 0x98), 2, 0);
+                AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 2, 0);
                 return;
             }
         }
@@ -390,7 +390,7 @@ extern "C" void fn_801DEA70(void* this_) {
         if(*(s32*)(p+0x24c)>=*(s32*)(p+0x250)){fn_801E1594(this_,13);break;}
         {s32 i=fn_801D05F8(this_,p+0xc,lbl_8053F480);if(i>=0){
             s32 dir=fn_801D0020(this_,p+0xc,i,0);
-            if(dir!=*(s32*)(p+0x98)){*(s32*)(p+0x98)=dir;fn_801D22DC(p+0x270,*(s32*)(p+0x98)+8,0,0);}
+            if(dir!=*(s32*)(p+0x98)){*(s32*)(p+0x98)=dir;AnmSeqCtrl_SetSeq(p+0x270,*(s32*)(p+0x98)+8,0,0);}
         }}break;
     case 13:
         if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270)){
@@ -1469,7 +1469,7 @@ extern "C" void fn_801E0CF4(char* actor) {
             animation = *(s32*)(self + 0x278);
             switch (animation) {case 0xd: case 0xe:
             if (*(s32*)(self + 0x24c) > 1 && fn_801D21F0(self + 0x270)) {
-                fn_801D22DC(self + 0x270, *(s32*)(self + 0x98), 2, 0);
+                AnmSeqCtrl_SetSeq(self + 0x270, *(s32*)(self + 0x98), 2, 0);
             } }
         }
 
@@ -1683,7 +1683,7 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
             thnk->mTargetSpeed = 0.6f;
         }
         if (thnk->mState == 0xd) {
-            fn_801D22DC(thnk->mAnimation, thnk->mFacing + 0xd, 0, 0);
+            AnmSeqCtrl_SetSeq(thnk->mAnimation, thnk->mFacing + 0xd, 0, 0);
         } else {
             fn_801D22A0(thnk->mAnimation, thnk->mFacing, 2);
         }
@@ -1692,7 +1692,7 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
         thnk->mStateDuration = -1;
         thnk->mTargetSpeed = 0.6f;
         if (thnk->mTargetIds[0] >= 0) {
-            fn_801D22DC(thnk->mAnimation, thnk->mFacing + 0xf, 2, 0);
+            AnmSeqCtrl_SetSeq(thnk->mAnimation, thnk->mFacing + 0xf, 2, 0);
         } else {
             fn_801D22A0(thnk->mAnimation, thnk->mFacing, 2);
         }
@@ -1701,7 +1701,7 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
     case 6:
         thnk->mStateDuration = -1;
         thnk->mTargetSpeed = 0.0f;
-        fn_801D22DC(thnk->mAnimation, 2, 0, 0);
+        AnmSeqCtrl_SetSeq(thnk->mAnimation, 2, 0, 0);
         break;
     case 7:
         thnk->mStateDuration = RandomInt(1) + 0x5a;
@@ -1716,34 +1716,34 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
     case 8:
         thnk->mStateDuration = -1;
         thnk->mTargetSpeed = 0.0f;
-        fn_801D22DC(thnk->mAnimation, thnk->mFacing + 3, 0, 0);
+        AnmSeqCtrl_SetSeq(thnk->mAnimation, thnk->mFacing + 3, 0, 0);
         break;
     case 9:
         thnk->mStateDuration = -1;
         thnk->mTargetSpeed = 0.0f;
-        fn_801D22DC(thnk->mAnimation, 5, 0, 0);
+        AnmSeqCtrl_SetSeq(thnk->mAnimation, 5, 0, 0);
         break;
     case 10:
         thnk->mStateDuration = -1;
         thnk->mTargetSpeed = 0.0f;
-        fn_801D22DC(thnk->mAnimation, 6, 0, 0);
+        AnmSeqCtrl_SetSeq(thnk->mAnimation, 6, 0, 0);
         break;
     case 11:
         fn_8020D16C(actor);
         thnk->mStateDuration = -1;
         thnk->mTargetSpeed = 0.0f;
-        fn_801D22DC(thnk->mAnimation, 7, 0, 0);
+        AnmSeqCtrl_SetSeq(thnk->mAnimation, 7, 0, 0);
         break;
     case 12:
         thnk->mFacing = 2;
         thnk->mStateDuration = RandomInt(0x259) + 0x12c;
         thnk->mTargetSpeed = 0.0f;
-        fn_801D22DC(thnk->mAnimation, thnk->mFacing + 8, 0, 0);
+        AnmSeqCtrl_SetSeq(thnk->mAnimation, thnk->mFacing + 8, 0, 0);
         break;
     case 13:
         thnk->mStateDuration = -1;
         thnk->mTargetSpeed = 0.0f;
-        fn_801D22DC(thnk->mAnimation, 0xc, 0, 0);
+        AnmSeqCtrl_SetSeq(thnk->mAnimation, 0xc, 0, 0);
         break;
     case 14:
         fn_8020CFC4(actor);
@@ -1761,7 +1761,7 @@ extern "C" void fn_801E1594(void* actor, s32 nextState) {
         thnk->mStateDuration = -1;
         thnk->mSpeed = 0.0f;
         thnk->mTargetSpeed = 0.0f;
-        fn_801D22DC(thnk->mAnimation, 6, 0, 0);
+        AnmSeqCtrl_SetSeq(thnk->mAnimation, 6, 0, 0);
         break;
     case 15:
         thnk->mStateDuration = -1;
@@ -1985,7 +1985,7 @@ extern "C" void fn_801E2080(void* this_) {
     *(f32*)(p + 0x254) = zero;
     *(f32*)(p + 0x258) = zero;
     fn_801D2608(p + 0x270, lbl_804A51A0, 0x11);
-    fn_801D22DC(p + 0x270, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
 }
 
 static inline char* thnkCurRec() {

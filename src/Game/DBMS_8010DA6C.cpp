@@ -9,7 +9,7 @@ extern "C" void* __ct__5ActorFv(void* this_);
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_801D1C18(void*);
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, s32);
@@ -125,7 +125,7 @@ extern "C" void fn_8010DC4C(DbmsActor* this_) {
     this_->mBounds80.y1 = lbl_8053C50C;
     this_->mSortPriority = 0;
     fn_801D2608(&this_->mAnimSub, lbl_80539EF0, 1);
-    fn_801D22DC(&this_->mAnimSub, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(&this_->mAnimSub, 0, 2, 0);
     fn_801D1F14(&this_->mAnimSub, lbl_8053C50C);
 }
 

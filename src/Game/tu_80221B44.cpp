@@ -174,7 +174,7 @@ void fn_802212AC(void* this_);
 void fn_802216E8(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
-void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
+void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
 u8 fn_801D21F0(void* anim);
 s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
@@ -206,7 +206,7 @@ void fn_80221C4C(void* this_) {
         break;
     case 3:
         if (p->mStateTimer >= p->mStateDuration) {
-            fn_801D22DC(&p->mAnimSub, 0x18, 0, 0);
+            AnmSeqCtrl_SetSeq(&p->mAnimSub, 0x18, 0, 0);
             p->mStateTimer = 0;
             p->mState = 5;
         }
@@ -215,7 +215,7 @@ void fn_80221C4C(void* this_) {
         fn_802216E8(this_, 0x3c);
         if (p->mPos.z <= 0.0f) {
             if (p->mItemFlags & 0x2000) {
-                fn_801D22DC(&p->mAnimSub, 0x18, 0, 0);
+                AnmSeqCtrl_SetSeq(&p->mAnimSub, 0x18, 0, 0);
                 p->mStateTimer = 0;
                 p->mState = 5;
             } else {
@@ -225,7 +225,7 @@ void fn_80221C4C(void* this_) {
         break;
     case 5:
         if (p->mStateTimer > 1 && fn_801D21F0(&p->mAnimSub)) {
-            fn_801D22DC(&p->mAnimSub, 0x19, 0, 0);
+            AnmSeqCtrl_SetSeq(&p->mAnimSub, 0x19, 0, 0);
             pos5 = p->mPos;
             pos5.y -= 22.0f;
             SpawnParticleEffect(p->mRoomId, &pos5, 0xcb, 1.0f, 0, 1, 0, 0, 1);
@@ -237,7 +237,7 @@ void fn_80221C4C(void* this_) {
         break;
     case 6:
         if (p->mStateTimer > 1 && fn_801D21F0(&p->mAnimSub)) {
-            fn_801D22DC(&p->mAnimSub, 0x1a, 0, 0);
+            AnmSeqCtrl_SetSeq(&p->mAnimSub, 0x1a, 0, 0);
             p->mStateTimer = 0;
             p->mState = 7;
         }
@@ -246,12 +246,12 @@ void fn_80221C4C(void* this_) {
         if (p->mStateTimer > 1 && fn_801D21F0(&p->mAnimSub)) {
             p->mSlamCount++;
             if (p->mSlamCount >= 3) {
-                fn_801D22DC(&p->mAnimSub, p->mFacingDir, 0, 0);
+                AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir, 0, 0);
                 p->mStateTimer = 0;
                 p->mState = 8;
             } else {
                 p->mStateDuration = 0x78;
-                fn_801D22DC(&p->mAnimSub, p->mFacingDir, 0, 0);
+                AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir, 0, 0);
                 p->mStateTimer = 0;
                 p->mState = 3;
             }
@@ -306,7 +306,7 @@ void fn_80222124(void* this_) {
     p->mStateDuration = -1;
     p->mSpeedX = 0.0f;
     p->mSpeedY = 0.0f;
-    fn_801D22DC(&p->mAnimSub, 2, 0, 0);
+    AnmSeqCtrl_SetSeq(&p->mAnimSub, 2, 0, 0);
 }
 }
 

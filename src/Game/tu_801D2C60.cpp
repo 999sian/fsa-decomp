@@ -79,7 +79,7 @@ extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
-extern "C" void fn_801D22DC(void* obj, u32 a, u32 b, u32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_80469474[];
 extern u8 lbl_8053A130[8];
@@ -159,7 +159,7 @@ extern "C" void fn_801D2FEC(ProjectileBaseActor* this_) {
     this_->mFlag194 = 1;
     this_->mHitType = 2;
     fn_801D2608(&this_->mAnimSub, lbl_8053A130, 1);
-    fn_801D22DC(&this_->mAnimSub, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(&this_->mAnimSub, 0, 2, 0);
     fn_801D1D60(&this_->mAnimSub);
 }
 

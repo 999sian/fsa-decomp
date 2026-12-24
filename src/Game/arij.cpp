@@ -131,7 +131,7 @@ extern const f32 lbl_8053FB78;
 extern void* lbl_804A6330[];
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
-extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 
 #define AF32(o) (*(f32*)(p + (o)))
 #define AS32(o) (*(s32*)(p + (o)))
@@ -207,7 +207,7 @@ extern "C" void fn_80213AAC(char* p) {
     AF32(0x254) = lbl_8053FB54;
     AF32(0x258) = lbl_8053FB54;
     fn_801D2608(p + 0x270, lbl_804A6330, 4);
-    fn_801D22DC(p + 0x270, 1, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 1, 2, 0);
 }
 
 extern "C" u8 fn_801D217C(void* obj);
@@ -503,7 +503,7 @@ extern "C" void Arij_SetState(char* p, s32 state) {
         break;
     case ARIJ_STATE_EMERGE:
         arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
-        fn_801D22DC(p + ARIJ_ANIM, 0, 0, 0);
+        AnmSeqCtrl_SetSeq(p + ARIJ_ANIM, 0, 0, 0);
         arijSpawnDust(p);
         Actor_PlaySound(p, 0x50033, 0);
         break;
@@ -554,7 +554,7 @@ extern "C" void Arij_SetState(char* p, s32 state) {
         AF32(ARIJ_BOX_X1) = right;
         AF32(ARIJ_BOX_Y1) = bottom;
         }
-        fn_801D22DC(p + ARIJ_ANIM, 2, 0, 0);
+        AnmSeqCtrl_SetSeq(p + ARIJ_ANIM, 2, 0, 0);
         break;
     }
     case ARIJ_STATE_SINK: {
@@ -578,7 +578,7 @@ extern "C" void Arij_SetState(char* p, s32 state) {
         AF32(ARIJ_BOX_X1) = right;
         AF32(ARIJ_BOX_Y1) = bottom;
         }
-        fn_801D22DC(p + ARIJ_ANIM, 3, 0, 0);
+        AnmSeqCtrl_SetSeq(p + ARIJ_ANIM, 3, 0, 0);
         break;
     }
     }

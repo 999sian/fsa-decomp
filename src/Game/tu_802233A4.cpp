@@ -95,7 +95,7 @@ void fn_801CE4E8(void* this_);
 void fn_80221210(void* this_);
 void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 void fn_802217C8(void* this_);
-void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
+void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
 
 struct Rect_802233A4 {
     Rect_802233A4() {}
@@ -180,7 +180,7 @@ void fn_80223F14(void* this_) {
     *(s32*)(p + 0x250) = -1;
     *(f32*)(p + 0x254) = 0.0f;
     *(f32*)(p + 0x258) = 0.0f;
-    fn_801D22DC(p + 0x270, 2, 0, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 2, 0, 0);
 }
 }
 
@@ -280,7 +280,7 @@ void fn_80223664(void* this_, u8 flag) {
             fn_80223AD8(this_, 8);
         } else if (*(s32*)(p + 0x24c) % 6 == 0) {
             *(s32*)(p + 0x98) = fn_801CD30C(*(s32*)(p + 0x98));
-            fn_801D22DC(p + 0x270, *(s32*)(p + 0x98), 0, 0);
+            AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 0, 0);
         }
         break;
     case 8:
@@ -377,7 +377,7 @@ extern "C" void fn_80223AD8(void* actor, s32 nextState) {
         velocity->normalize();
         velocity->scale(1.2f);
         *(f32*)(actorBytes + 0x44) = 4.0f;
-        fn_801D22DC(actorBytes + 0x270, *(s32*)(actorBytes + 0x98) + 0xc, 0, 0);
+        AnmSeqCtrl_SetSeq(actorBytes + 0x270, *(s32*)(actorBytes + 0x98) + 0xc, 0, 0);
         if (!fn_801CD2F8(*(s32*)(actorBytes + 0x4))) {
             s32 leafHandle = fn_801F7884(GetActorPool(), 'LFGN', *(s32*)(actorBytes + 0x4));
             if (leafHandle >= 0) {

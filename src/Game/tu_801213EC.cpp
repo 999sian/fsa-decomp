@@ -143,7 +143,7 @@ const GameLowVec* GetPlayerPosition(s32);
 void fn_801CD950(f32*, f32, f32);
 void SpawnParticleEffect(u32, const GameLowVec*, s32, s32, s32, s32, s32, s32, f32);
 void Actor_PlaySound(void*, u32, s32);
-void fn_801D22DC(void*, s32, s32, s32);
+void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 void fn_801D1F14(void*, f32);
 s32 fn_8022EA0C(s32);
 u8 fn_80234E30(s32);
@@ -465,7 +465,7 @@ extern "C" s32 fn_80121BB8(u8* self, const f32* pt, f32 speed) {
             *(s32*)(self + 0x374) = 0;
             *(s32*)(self + 0x98) = quadrant;
             if (quadrant != *(s32*)(self + 0x238)) {
-                fn_801D22DC(self + 0x230, quadrant, 2, 0);
+                AnmSeqCtrl_SetSeq(self + 0x230, quadrant, 2, 0);
                 fn_801D1F14(self + 0x230, lbl_8053C9B4);
             }
         }
@@ -552,7 +552,7 @@ extern "C" void fn_8012202C(u8* self) {
     position.y += lbl_8053C9F4;
     SpawnParticleEffect(*(u32*)(self + 4), &position, 0x33A, 0, 0, 0, 0, 1, lbl_8053C9F8);
     Actor_PlaySound(self, 0x400ED, 0);
-    fn_801D22DC(self + 0x230, 9, 0, 0);
+    AnmSeqCtrl_SetSeq(self + 0x230, 9, 0, 0);
 }
 
 extern "C" void fn_801220C4(u8* self) {
@@ -649,7 +649,7 @@ extern "C" void fn_80122148(u8* companion) {
     if (facing == *(s32*)(companion + 0x238)) {
         return;
     }
-    fn_801D22DC(companion + 0x230, facing, 2, 0);
+    AnmSeqCtrl_SetSeq(companion + 0x230, facing, 2, 0);
     fn_801D1F14(companion + 0x230, lbl_8053C9B4);
 }
 
@@ -716,7 +716,7 @@ extern "C" void fn_80122548(u8* self) {
         if (n == *(s32*)(self + 0x238)) {
             return;
         }
-        fn_801D22DC(self + 0x230, n, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x230, n, 2, 0);
         fn_801D1F14(self + 0x230, 0.0f);
     }
 }
@@ -740,7 +740,7 @@ extern "C" void fn_80122730(u8* self, s32 direction, u8 alternate, u8 throttle) 
         direction += 5;
     }
     if (direction != *(s32*)(self + 0x238)) {
-        fn_801D22DC(self + 0x230, direction, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x230, direction, 2, 0);
         fn_801D1F14(self + 0x230, lbl_8053C9B4);
     }
 }
@@ -1089,7 +1089,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
                 *(s32*)(self + 0x98) = direction;
                 s32 anim = direction + 5;
                 if (anim != *(s32*)(self + 0x238)) {
-                    fn_801D22DC(self + 0x230, anim, 2, 0);
+                    AnmSeqCtrl_SetSeq(self + 0x230, anim, 2, 0);
                     fn_801D1F14(self + 0x230, lbl_8053C9B4);
                 }
             }
@@ -1105,7 +1105,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
                 *(s32*)(self + 0x374) = 0;
                 *(s32*)(self + 0x98) = direction;
                 if (direction != *(s32*)(self + 0x238)) {
-                    fn_801D22DC(self + 0x230, direction, 2, 0);
+                    AnmSeqCtrl_SetSeq(self + 0x230, direction, 2, 0);
                     fn_801D1F14(self + 0x230, lbl_8053C9B4);
                 }
             }
@@ -1141,7 +1141,7 @@ extern "C" void fn_80123AB4(u8* self, s32 arg1, s32 arg2, f32 distance) {
     *(s32*)(self + 0x98) = selectedDirection;
     s32 animation = selectedDirection + 5;
     if (animation != *(s32*)(self + 0x238)) {
-        fn_801D22DC(self + 0x230, animation, 2, 0);
+        AnmSeqCtrl_SetSeq(self + 0x230, animation, 2, 0);
         fn_801D1F14(self + 0x230, lbl_8053C9B4);
     }
 }

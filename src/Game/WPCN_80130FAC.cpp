@@ -56,7 +56,7 @@ extern "C" char* fn_80131AF0(char* p) {
 }
 
 extern "C" void fn_801D2608(void*, const char*, int);
-extern "C" void fn_801D22DC(void*, int, int, int);
+extern "C" void AnmSeqCtrl_SetSeq(void*, int, int, int);
 extern "C" void fn_801D1F14(void*, f32);
 extern const f32 lbl_8053CCE8;
 extern const f32 lbl_8053CCD8;
@@ -81,7 +81,7 @@ extern "C" void fn_80131984(char* p) {
     *(s32*)(p + 0x108) = 0;
     *(s32*)(p + 0xb0) = 0x50303;
     fn_801D2608(p + 0x230, lbl_80539F48, 1);
-    fn_801D22DC(p + 0x230, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x230, 0, 2, 0);
     fn_801D1F14(p + 0x230, lbl_8053CCA0);
     *(f32*)(p + 0x284) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x288) = *(f32*)(p + 0x10);

@@ -202,12 +202,12 @@ extern "C" BOOL fn_801D21F0(AnmSeqCtrl* __restrict this_) {
     return isEndStop(this_);
 }
 
-extern "C" void fn_801D22DC(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, bool keepFrame);
+extern "C" void AnmSeqCtrl_SetSeq(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, bool keepFrame);
 
 extern "C" s32 fn_801D2264(AnmSeqCtrl* this_, s32 seqIndex, s32 mode) {
     s32 result = 0;
     if (this_->mCurSeq != seqIndex) {
-        fn_801D22DC(this_, seqIndex, mode, true);
+        AnmSeqCtrl_SetSeq(this_, seqIndex, mode, true);
         result = 1;
     }
     return result;
@@ -216,13 +216,13 @@ extern "C" s32 fn_801D2264(AnmSeqCtrl* this_, s32 seqIndex, s32 mode) {
 extern "C" s32 fn_801D22A0(AnmSeqCtrl* this_, s32 seqIndex, s32 mode) {
     s32 result = 0;
     if (this_->mCurSeq != seqIndex) {
-        fn_801D22DC(this_, seqIndex, mode, false);
+        AnmSeqCtrl_SetSeq(this_, seqIndex, mode, false);
         result = 1;
     }
     return result;
 }
 
-extern "C" void fn_801D22DC(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, bool keepFrame) {
+extern "C" void AnmSeqCtrl_SetSeq(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, bool keepFrame) {
     this_->mCurSeq = seqIndex;
     SeqEntry* e = this_->mSeqs[this_->mCurSeq];
     this_->mCurFrame = 0;

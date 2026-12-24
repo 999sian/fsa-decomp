@@ -594,7 +594,7 @@ extern "C" char lbl_8049D930[];
 extern "C" void fn_8010DF98(void*);
 extern "C" s32 fn_804032E8(u32 tag, u32 id);
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" s32 lbl_80539F08;
 class DMGF_ResMgr {
@@ -620,10 +620,10 @@ extern "C" void fn_801169E8(char* p) {
     *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = 0.0f;
     *(u8*)(p + 0x11d) = 0;
     fn_801D2608(p + 0x238, &lbl_80539F08, 1);
-    fn_801D22DC(p + 0x238, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x238, 0, 2, 0);
     fn_801D1F14(p + 0x238, 0.0f);
     fn_801D2608(p + 0x270, &lbl_80539F08, 1);
-    fn_801D22DC(p + 0x270, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1F14(p + 0x270, 0.0f);
     *(JGeometry::TVec3<f32>*)(p + 0x308) = *(JGeometry::TVec3<f32>*)(p + 0xc);
 }

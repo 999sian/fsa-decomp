@@ -169,7 +169,7 @@ void fn_802212AC(void* this_);
 void fn_802216E8(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
-void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
+void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
 u8 fn_801D21F0(void* anim);
 s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, Vec_80222CC4* pos, u32 arg2, s32 a, s32 b);
 
@@ -187,7 +187,7 @@ void fn_80222D5C(void* this_) {
         break;
     case 3:
         if (p->mStateTimer >= 0x78) {
-            fn_801D22DC(&p->mAnimSub, p->mFacingDir + 0x10, 0, 0);
+            AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir + 0x10, 0, 0);
             p->mStateTimer = 0;
             p->mState = 5;
         }
@@ -196,7 +196,7 @@ void fn_80222D5C(void* this_) {
         fn_802216E8(this_, 0x78);
         if (p->mPosZ <= 0.0f) {
             if (p->mItemFlags & 0x2000) {
-                fn_801D22DC(&p->mAnimSub, p->mFacingDir + 0x10, 0, 0);
+                AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir + 0x10, 0, 0);
                 p->mStateTimer = 0;
                 p->mState = 5;
             } else {
@@ -245,7 +245,7 @@ void fn_80222D5C(void* this_) {
                 }
                 p->mChildDdgoId = -1;
             }
-            fn_801D22DC(&p->mAnimSub, p->mFacingDir, 0, 0);
+            AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir, 0, 0);
             p->mStateTimer = 0;
             p->mState = 7;
         }
@@ -267,7 +267,7 @@ void fn_80222FF0(void* this_) {
     p->mStateDuration = -1;
     p->mSpeedX = 0.0f;
     p->mSpeedY = 0.0f;
-    fn_801D22DC(&p->mAnimSub, 2, 0, 0);
+    AnmSeqCtrl_SetSeq(&p->mAnimSub, 2, 0, 0);
 }
 }
 

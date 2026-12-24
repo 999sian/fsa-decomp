@@ -139,7 +139,7 @@ extern "C" u8 fn_8020DF4C(char* this_) {
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
-extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern void* lbl_804A5FE8[];
 extern const f32 lbl_8053FA30;
 extern const f32 lbl_8053FA40;
@@ -178,7 +178,7 @@ extern "C" void fn_8020F318(char* this_) {
     *(f32*)(this_ + 0x254) = lbl_8053FA2C;
     *(f32*)(this_ + 0x258) = lbl_8053FA2C;
     fn_801D2608(this_ + 0x270, lbl_804A5FE8, 7);
-    fn_801D22DC(this_ + 0x270, 0, 0, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
 }
 
 extern "C" void fn_801CE4BC(void* this_);
@@ -591,7 +591,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
         state.unk_258 = lbl_8053FA2C;
-        fn_801D22DC(flor + 0x270, 0, 0, 0);
+        AnmSeqCtrl_SetSeq(flor + 0x270, 0, 0, 0);
         break;
     case 3:
         bounds.left = lbl_8053FA70;
@@ -603,7 +603,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
         state.unk_258 = lbl_8053FA2C;
-        fn_801D22DC(flor + 0x270, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(flor + 0x270, 1, 0, 0);
         break;
     case 4:
         if (target.player >= 0) {
@@ -640,7 +640,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
         state.unk_258 = lbl_8053FA2C;
-        fn_801D22DC(flor + 0x270, 2, 0, 0);
+        AnmSeqCtrl_SetSeq(flor + 0x270, 2, 0, 0);
         break;
     case 6:
         bounds.left = lbl_8053FA70;
@@ -652,7 +652,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
         state.unk_258 = lbl_8053FA2C;
-        fn_801D22DC(flor + 0x270, 3, 0, 0);
+        AnmSeqCtrl_SetSeq(flor + 0x270, 3, 0, 0);
         break;
     case 7:
         bounds.left = lbl_8053FA28;
@@ -664,7 +664,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
         state.unk_258 = lbl_8053FA2C;
-        fn_801D22DC(flor + 0x270, 4, 0, 0);
+        AnmSeqCtrl_SetSeq(flor + 0x270, 4, 0, 0);
         break;
     case 8:
         bounds.left = lbl_8053FA70;
@@ -676,7 +676,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
         state.unk_258 = lbl_8053FA2C;
-        fn_801D22DC(flor + 0x270, 5, 0, 0);
+        AnmSeqCtrl_SetSeq(flor + 0x270, 5, 0, 0);
         break;
     case 9:
         bounds.left = lbl_8053FA28;
@@ -688,7 +688,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
         state.unk_258 = lbl_8053FA2C;
-        fn_801D22DC(flor + 0x270, 6, 0, 0);
+        AnmSeqCtrl_SetSeq(flor + 0x270, 6, 0, 0);
         break;
     case 10:
         target.player = -1;

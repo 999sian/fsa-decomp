@@ -345,7 +345,7 @@ extern "C" void fn_801BCD70(FallRoute* route, u32 spawnParam) {
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 range);
 extern "C" void fn_801D2608(void* p, void* tbl, s32 n);
-extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern u8 lbl_804A3E30[];
 extern const f32 lbl_8053EC3C;
 extern const f32 lbl_8053EC68;
@@ -431,7 +431,7 @@ extern "C" void fn_801BC9DC(char* this_) {
     *(f32*)(this_ + 0x254) = lbl_8053EC0C;
     *(f32*)(this_ + 0x258) = lbl_8053EC0C;
     fn_801D2608(this_ + 0x270, lbl_804A3E30, 5);
-    fn_801D22DC(this_ + 0x270, 0, 0, 0);
+    AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
     if (fallIsMoving(this_)) {
         *(u32*)(this_ + 0xb0) = 0x40004;
     } else {
@@ -589,7 +589,7 @@ extern "C" void fn_801BC554(char* this_, s32 state) {
     case FALL_DROP:
         fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        fn_801D22DC(fall->mAnimation, FALL_SEQ_OPEN, 0, 0);
+        AnmSeqCtrl_SetSeq(fall->mAnimation, FALL_SEQ_OPEN, 0, 0);
         if (fall->mState != FALL_RETREAT) {
             fallSetPos(this_, fall->mHomeX, fall->mHomeY, lbl_8053EC00);
             fall->mRoom = fall->mHomeRoom;
@@ -598,7 +598,7 @@ extern "C" void fn_801BC554(char* this_, s32 state) {
     case FALL_GRAB:
         fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        fn_801D22DC(fall->mAnimation, FALL_SEQ_GRAB, 0, 0);
+        AnmSeqCtrl_SetSeq(fall->mAnimation, FALL_SEQ_GRAB, 0, 0);
         break;
     case FALL_LIFT:
     case FALL_CARRY:
@@ -607,7 +607,7 @@ extern "C" void fn_801BC554(char* this_, s32 state) {
         fall->mBehaviorFlags |= FALL_FLAG_HOLDING_PLAYER;
         fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        fn_801D22DC(fall->mAnimation, FALL_SEQ_HOLD, 0, 0);
+        AnmSeqCtrl_SetSeq(fall->mAnimation, FALL_SEQ_HOLD, 0, 0);
         if (state == FALL_LIFT && (fall->mBehaviorFlags & FALL_FLAG_RELEASE_AT_ENTRY)) {
             f32* entryPosition = fn_8023E604(fall->mTargetPlayer);
             fall->mReleaseX = entryPosition[0];
@@ -618,7 +618,7 @@ extern "C" void fn_801BC554(char* this_, s32 state) {
         fall->mTargetPlayer = -1;
         fall->mTargetFrames = 0;
         fallSetBoxHold(this_);
-        fn_801D22DC(fall->mAnimation, FALL_SEQ_OPEN, 0, 0);
+        AnmSeqCtrl_SetSeq(fall->mAnimation, FALL_SEQ_OPEN, 0, 0);
         break;
     case FALL_WAIT_ROUTE:
         fall->mBehaviorFlags &= ~FALL_FLAG_HOLDING_PLAYER;
@@ -765,13 +765,13 @@ extern "C" void fn_801BBA0C(char* this_) {
                 }
                 }
                 if (a >= 150 && a <= 200) {
-                    fn_801D22DC(this_ + 0x270, 3, 0, 0);
+                    AnmSeqCtrl_SetSeq(this_ + 0x270, 3, 0, 0);
                 }
                 break;
             }
             case 3:
                 if (fn_801D21F0(this_ + 0x270)) {
-                    fn_801D22DC(this_ + 0x270, 0, 0, 0);
+                    AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
                 }
                 break;
             }
@@ -784,7 +784,7 @@ extern "C" void fn_801BBA0C(char* this_) {
             *(f32*)(this_ + 0x14) = 10.0f;
             fn_801BC554(this_, 3);
         } else if (*(s32*)(this_ + 0x278) == 3 && fn_801D21F0(this_ + 0x270)) {
-            fn_801D22DC(this_ + 0x270, 0, 0, 0);
+            AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
         }
         break;
     case 3:

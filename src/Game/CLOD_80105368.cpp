@@ -31,7 +31,7 @@ extern void* lbl_8049CBE0[];
 extern const f32 lbl_8053C228;
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D2608(void* anim, void* arg, s32 n);
-extern "C" void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* anim, f32 scale);
 extern u8 lbl_80539EC0;
 extern char* lbl_8053AAF8;
@@ -190,7 +190,7 @@ extern "C" void fn_80105A34(char* p) {
     *(f32*)(p + 0x88) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
     fn_801D2608(p + 0x374, &lbl_80539EC0, 1);
-    fn_801D22DC(p + 0x374, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x374, 0, 2, 0);
     fn_801D1F14(p + 0x374, lbl_8053C228);
 }
 

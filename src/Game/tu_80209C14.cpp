@@ -69,7 +69,7 @@ extern "C" f32 lbl_8053F9A8;
 extern "C" const f32 lbl_8053F988;
 extern "C" u8 sincosTable___5JMath[];
 extern "C" u8 sincosTable___5JMath[];
-extern "C" void fn_801D22DC(u8* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(u8* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D22A0(u8* p, s32 a, s32 b);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
 extern "C" s32 fn_801D05F8(u8* p, u8* pos, f32 f);
@@ -374,10 +374,10 @@ extern "C" void fn_8020A384(u8* this_) {
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
-                fn_801D22DC(this_ + 0x270, 2, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 2, 0, 0);
                 break;
             case 2:
-                fn_801D22DC(this_ + 0x270, 3, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 3, 0, 0);
                 break;
             case 3:
                 fn_8020AA78(this_, 2);
@@ -408,10 +408,10 @@ extern "C" void fn_8020A384(u8* this_) {
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
-                fn_801D22DC(this_ + 0x270, 2, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 2, 0, 0);
                 break;
             case 2:
-                fn_801D22DC(this_ + 0x270, 3, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 3, 0, 0);
                 break;
             case 3:
                 {
@@ -446,14 +446,14 @@ extern "C" void fn_8020A384(u8* this_) {
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
-                fn_801D22DC(this_ + 0x270, 2, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 2, 0, 0);
                 Actor_PlaySound(this_, 0x50036, 0);
                 break;
             case 2:
-                fn_801D22DC(this_ + 0x270, 3, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 3, 0, 0);
                 break;
             case 3:
-                fn_801D22DC(this_ + 0x270, 4, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 4, 0, 0);
                 break;
             case 4:
                 *(u8*)(this_ + 0x2b1) = *(u8*)(this_ + 0x2b1) - 1;
@@ -469,7 +469,7 @@ extern "C" void fn_8020A384(u8* this_) {
                         fn_8020AA78(this_, 0xb);
                     }
                 } else {
-                    fn_801D22DC(this_ + 0x270, 1, 0, 0);
+                    AnmSeqCtrl_SetSeq(this_ + 0x270, 1, 0, 0);
                 }
                 break;
             }
@@ -479,21 +479,21 @@ extern "C" void fn_8020A384(u8* this_) {
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
-                fn_801D22DC(this_ + 0x270, 2, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 2, 0, 0);
                 Actor_PlaySound(this_, 0x50036, 0);
                 break;
             case 2:
-                fn_801D22DC(this_ + 0x270, 3, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 3, 0, 0);
                 break;
             case 3:
-                fn_801D22DC(this_ + 0x270, 4, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 4, 0, 0);
                 break;
             case 4:
                 *(u8*)(this_ + 0x2b1) = *(u8*)(this_ + 0x2b1) - 1;
                 if (*(u8*)(this_ + 0x2b1) == 0) {
                     fn_8020AA78(this_, 0xb);
                 } else {
-                    fn_801D22DC(this_ + 0x270, 1, 0, 0);
+                    AnmSeqCtrl_SetSeq(this_ + 0x270, 1, 0, 0);
                 }
                 break;
             }
@@ -503,11 +503,11 @@ extern "C" void fn_8020A384(u8* this_) {
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
-                fn_801D22DC(this_ + 0x270, 6, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 6, 0, 0);
                 Actor_PlaySound(this_, 0x50039, 0);
                 break;
             case 6:
-                fn_801D22DC(this_ + 0x270, 3, 0, 0);
+                AnmSeqCtrl_SetSeq(this_ + 0x270, 3, 0, 0);
                 break;
             case 3:
                 fn_8020AA78(this_, 0xa);
@@ -570,20 +570,20 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
     case FOSL_STATE_SHRINK:
         break;
     case FOSL_STATE_APPEAR_HOP:
-        fn_801D22DC(slime->mAnimation, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 1, 0, 0);
         setFobrVelocity(this_, 0.0f, 0.0f, 0.0f);
         break;
     case FOSL_STATE_APPEAR_LAND:
-        fn_801D22DC(slime->mAnimation, 4, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 4, 0, 0);
         break;
     case FOSL_STATE_THROWN_LAND:
-        fn_801D22DC(slime->mAnimation, 8, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 8, 0, 0);
         break;
     case FOSL_STATE_HOP_BACK: {
         f32 velX;
         f32 velY;
         f32 rate;
-        fn_801D22DC(slime->mAnimation, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 1, 0, 0);
         rate = 1.0f / 12.0f;
         velX = slime->mReturnOffsetX;
         velY = slime->mReturnOffsetY;
@@ -601,7 +601,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
     case FOSL_STATE_HOP:
         slime->mFlags &= ~FOSL_FLAG_HOP_ORDERED;
         slime->mDirection = slime->mOrderedDirection;
-        fn_801D22DC(slime->mAnimation, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 1, 0, 0);
         slime->mHopVelX = 0.0f;
         slime->mHopVelY = 0.0f;
         switch (slime->mDirection) {
@@ -631,7 +631,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
     case FOSL_STATE_FLEE: {
         s16 angle;
         slime->mFlags &= ~FOSL_FLAG_DISMISSED;
-        fn_801D22DC(slime->mAnimation, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 1, 0, 0);
         // away from the nearest player, or any way when there's none
         s32 player = fn_801D05F8(this_, this_ + 0xC, 0.0f);
         if (player >= 0) {
@@ -651,7 +651,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
     }
     case FOSL_STATE_JUMP_TO: {
         slime->mFlags &= ~FOSL_FLAG_JUMP_ORDERED;
-        fn_801D22DC(slime->mAnimation, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 1, 0, 0);
         f32 rate = 1.0f / 22.0f;
         f32 velY = rate * (slime->mJumpTargetY - slime->mPos.y);
         f32 velX = rate;
@@ -663,10 +663,10 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         break;
     }
     case FOSL_STATE_JUMP_LAND:
-        fn_801D22DC(slime->mAnimation, 4, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 4, 0, 0);
         break;
     case FOSL_STATE_VANISH:
-        fn_801D22DC(slime->mAnimation, 9, 0, 0);
+        AnmSeqCtrl_SetSeq(slime->mAnimation, 9, 0, 0);
         Actor_PlaySound(this_, 0x50038, 0);
         // an inside-out box: nothing can touch it anymore
         slime->mBox60.i.set(1.0f, 1.0f);
@@ -728,7 +728,7 @@ extern "C" void fn_8020AE2C(void* param_1) {
 
 extern "C" void ItemBase_Init(u8* this_);
 extern "C" void fn_801D2608(u8* p, void* data, s32 n);
-extern "C" void fn_801D22DC(u8* p, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(u8* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
 extern "C" s32 fn_801D05F8(u8* p, u8* pos, f32 f);
 extern "C" s32 fn_801D0280(u8* p);
@@ -756,7 +756,7 @@ extern "C" void fn_8020AE50(u8* this_) {
     switch (*(s32*)((u8*)actor + 0x340)) {
     case 0:
         *(s32*)(this_ + 0x248) = 6;
-        fn_801D22DC(this_ + 0x270, 5, 2, 0);
+        AnmSeqCtrl_SetSeq(this_ + 0x270, 5, 2, 0);
         ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(-8.0f, -8.0f);
         ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(8.0f, 8.0f);
         *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
@@ -767,13 +767,13 @@ extern "C" void fn_8020AE50(u8* this_) {
     case 1:
     case 2:
         *(s32*)(this_ + 0x248) = 0;
-        fn_801D22DC(this_ + 0x270, 0, 0, 0);
+        AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
         Actor_PlaySound(this_, 0x50037, 0);
         break;
     case 3: {
         s16 ang;
         *(s32*)(this_ + 0x248) = 3;
-        fn_801D22DC(this_ + 0x270, 7, 0, 0);
+        AnmSeqCtrl_SetSeq(this_ + 0x270, 7, 0, 0);
         Actor_PlaySound(this_, 0x50037, 0);
         s32 target = fn_801D05F8(this_, this_ + 0xC, 0.0f);
         if (target >= 0) {

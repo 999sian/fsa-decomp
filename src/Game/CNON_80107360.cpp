@@ -18,7 +18,7 @@ extern "C" void SpawnParticleEffect(s32 id, JGeometry::TVec3f* pos, s32 a, s32 b
 extern "C" void fn_80230FD0(s32 h, s32 id);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern void* lbl_8053AAF8;
 extern u8 lbl_80539ED0[8];
@@ -481,7 +481,7 @@ extern "C" void fn_80107F38(CNON* this_) {
     this_->m108 = 0;
     this_->mB0 = 0x50303;
     fn_801D2608(this_->m230, lbl_80539ED0, 1);
-    fn_801D22DC(this_->m230, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(this_->m230, 0, 2, 0);
     fn_801D1F14(this_->m230, lbl_8053C2C0);
     this_->m288 = this_->mPos.x;
     this_->m28C = this_->mPos.y;

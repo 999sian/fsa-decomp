@@ -16,7 +16,7 @@ extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D0E58(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
-extern "C" void fn_801D22DC(void* obj, u32 a, u32 b, u32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_804A3D68[];
 extern const f32 lbl_8053EBC8;
@@ -145,7 +145,7 @@ extern "C" void fn_801BB1AC(ZNRA* this_) {
     this_->m254 = lbl_8053EBAC;
     this_->m258 = lbl_8053EBAC;
     fn_801D2608(p + 0x270, lbl_804A3D68, 5);
-    fn_801D22DC(p + 0x270, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
     *(u32*)(p + 0x90) = znraClamp<u32>(*(u32*)(p + 0x90), 0, 0xf);
     this_->v39();
@@ -292,7 +292,7 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
         break;
     case 1:
         zora->m250 = RandomInt(0x79) + 0x3c;
-        fn_801D22DC(zora->m270, 0, 2, 0);
+        AnmSeqCtrl_SetSeq(zora->m270, 0, 2, 0);
         if (*(u32*)(actorBytes + 0x1a0) == 'ZORA') {
             JGeometry::TVec3<f32> candidatePos;
             s32 waterCellCount;
@@ -345,7 +345,7 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
         break;
     case 2:
         zora->m250 = (u32)-1;
-        fn_801D22DC(zora->m270, 1, 0, 0);
+        AnmSeqCtrl_SetSeq(zora->m270, 1, 0, 0);
         fn_801EE434(*(void**)(actorBytes + 0x2a8));
         *(void**)(actorBytes + 0x2a8) = 0;
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
@@ -360,14 +360,14 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
         break;
     case 4:
         zora->m250 = (u32)-1;
-        fn_801D22DC(zora->m270, 3, 0, 0);
+        AnmSeqCtrl_SetSeq(zora->m270, 3, 0, 0);
         break;
     case 5:
         zora->v39();
         znraSetBox(actorBytes, 1.0f, -1.0f);
         zora->m230 |= 0x100;
         zora->m250 = (u32)-1;
-        fn_801D22DC(zora->m270, 4, 0, 0);
+        AnmSeqCtrl_SetSeq(zora->m270, 4, 0, 0);
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
         Actor_PlaySound(zora, 0x50032, 0);

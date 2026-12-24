@@ -94,7 +94,7 @@ extern f32 lbl_8053FB88;
 extern void* lbl_8053A180[2];
 void ItemBase_Init(void* this_);
 void fn_801D2608(void* seq, void* table, s32 count);
-void fn_801D22DC(void* this_, s32 seqIndex, s32 mode, s32 evalNow);
+void AnmSeqCtrl_SetSeq(void* this_, s32 seqIndex, s32 mode, s32 evalNow);
 
 // SLEF init (vtable slot 1)
 void fn_80213EFC(SlefActor* this_) {
@@ -123,7 +123,7 @@ void fn_80213EFC(SlefActor* this_) {
     this_->mSpeedX = 0.0f;
     this_->mSpeedY = 0.0f;
     fn_801D2608(&this_->mAnimSub, lbl_8053A180, 1);
-    fn_801D22DC(&this_->mAnimSub, 0, 2, 0);
+    AnmSeqCtrl_SetSeq(&this_->mAnimSub, 0, 2, 0);
 }
 
 }

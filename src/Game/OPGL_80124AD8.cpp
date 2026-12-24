@@ -143,13 +143,13 @@ extern "C" void fn_80124C2C(void) {
 }
 
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern u8 lbl_8049E198[];
 extern f32 lbl_8053CA40;
 extern "C" void fn_80124C4C(u8* p) {
     fn_801D2608(p + 0x230, lbl_8049E198, 14);
-    fn_801D22DC(p + 0x230, 7, 2, 0);
+    AnmSeqCtrl_SetSeq(p + 0x230, 7, 2, 0);
     fn_801D1F14(p + 0x230, lbl_8053CA40);
 }
 
@@ -197,7 +197,7 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
     switch (param) {
     case 0:
         *(u8*)(p + 0x330) = 1;
-        fn_801D22DC(p + 0x230, 7, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, 7, 2, 0);
         break;
     case 1:
     case 2:
@@ -212,25 +212,25 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
         break;
     case 6:
         fn_80121FA8(p);
-        fn_801D22DC(p + 0x230, 2, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, 2, 2, 0);
         break;
     case 7:
-        fn_801D22DC(p + 0x230, fn_80230CFC(fn_8012285C(p)), 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, fn_80230CFC(fn_8012285C(p)), 2, 0);
         *(u8*)(p + 0x333) = 0;
         *(s32*)(p + 0x354) = 0;
         break;
     case 8:
-        fn_801D22DC(p + 0x230, fn_80230CFC(fn_8012285C(p)), 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, fn_80230CFC(fn_8012285C(p)), 2, 0);
         break;
     case 9:
-        fn_801D22DC(p + 0x230, *(s32*)(p + 0x98) + 0xA, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, *(s32*)(p + 0x98) + 0xA, 0, 0);
         *(u8*)(p + 0x333) = 1;
         Actor_PlaySound(p, 0x40071, 0);
         *(s32*)(p + 0x3C8) = 0;
         fn_80121F34(p);
         break;
     case 10:
-        fn_801D22DC(p + 0x230, 4, 0, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, 4, 0, 0);
         Actor_PlaySound(p, 0x40072, 0);
         break;
     case 11:
@@ -238,7 +238,7 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
         fn_80121764(p);
         break;
     case 12:
-        fn_801D22DC(p + 0x230, 2, 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, 2, 2, 0);
         fn_80121764(p);
         fn_80121ABC(p);
         *(u8*)(p + 0x333) = 1;

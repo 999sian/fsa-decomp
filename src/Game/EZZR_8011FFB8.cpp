@@ -119,13 +119,13 @@ class GateRegistry;
 extern "C" GateRegistry* fn_80131F0C(void);
 extern "C" u8* fn_80131E30(GateRegistry*, s32);
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void fn_801D22DC(void*, s32, s32, s32);
+extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern u8 lbl_8049DF40[];
 extern f32 lbl_8053C964;
 extern "C" void fn_80120118(EZZR* p) {
     fn_801D2608(p->field_230, lbl_8049DF40, 14);
-    fn_801D22DC(p->field_230, 7, 2, 0);
+    AnmSeqCtrl_SetSeq(p->field_230, 7, 2, 0);
     fn_801D1F14(p->field_230, lbl_8053C964);
 }
 
@@ -157,7 +157,7 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
     switch (state) {
     case 0:
         *((u8*)self + 0x330) = 1;
-        fn_801D22DC((u8*)self + 0x230, 7, 2, 0);
+        AnmSeqCtrl_SetSeq((u8*)self + 0x230, 7, 2, 0);
         break;
     case 2:
         *(s32*)((u8*)self + 0x3c8) = 0;
@@ -173,9 +173,9 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
     case 5:
         *((u8*)self + 0x330) = 1;
         if (((EzzrMgr*)fn_802D6A9C())->flag(self->field_04) != 0) {
-            fn_801D22DC((u8*)self + 0x230, 6, 2, 0);
+            AnmSeqCtrl_SetSeq((u8*)self + 0x230, 6, 2, 0);
         } else {
-            fn_801D22DC((u8*)self + 0x230, 7, 2, 0);
+            AnmSeqCtrl_SetSeq((u8*)self + 0x230, 7, 2, 0);
         }
         break;
     case 7:
@@ -194,13 +194,13 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
         break;
     case 10:
         fn_80121FA8(self);
-        fn_801D22DC((u8*)self + 0x230, 2, 2, 0);
+        AnmSeqCtrl_SetSeq((u8*)self + 0x230, 2, 2, 0);
         break;
     case 11:
-        fn_801D22DC((u8*)self + 0x230, fn_80230CFC(fn_8012285C(self)), 2, 0);
+        AnmSeqCtrl_SetSeq((u8*)self + 0x230, fn_80230CFC(fn_8012285C(self)), 2, 0);
         break;
     case 12:
-        fn_801D22DC((u8*)self + 0x230, fn_80230CFC(fn_8012285C(self)), 2, 0);
+        AnmSeqCtrl_SetSeq((u8*)self + 0x230, fn_80230CFC(fn_8012285C(self)), 2, 0);
         break;
     case 13: {
         JGeometry::TVec3f nextEnd, curEnd;

@@ -74,7 +74,7 @@ extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, 
 extern "C" void fn_80230FD0(s32 idx, s32 v);
 extern "C" void fn_80458F9C(void* mgr, s32 v);
 extern "C" void fn_80458F04(void* mgr, s32 v);
-extern "C" void fn_801D22DC(void* this_, s32 a, s32 b, s32 c);
+extern "C" void AnmSeqCtrl_SetSeq(void* this_, s32 a, s32 b, s32 c);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 #pragma opt_strength_reduction off
@@ -111,7 +111,7 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
         fn_80458F04(gSoundMgr, 0x1000001);
         break;
     case 2:
-        fn_801D22DC(this_ + 4, 0, 0, 0);
+        AnmSeqCtrl_SetSeq(this_ + 4, 0, 0, 0);
         for (s32 k = 0; k < 4; k++) {
             if (((State_801E667C*)this_)->active[k] != 0) {
                 fn_80230FD0(k, 0x10001);
