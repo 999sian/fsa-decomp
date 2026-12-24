@@ -154,8 +154,10 @@ extern "C" void fn_80348B40(u8* p) {
     s16 steps=14;
     if (owner) steps=14;
     V(p,0x28c)=V(p,0x280);
+    f32 x=F(p,0x25c);
     u16 angle=*(s16*)(p+0x260)+(s32)((f32)(I(p,0x254)<<16)/(f32)steps);
-    F(p,0x280)=F(p,0x25c)*JMath::sincosTable_.sinShort(angle)+F(p,0x268);
+    x=x*JMath::sincosTable_.sinShort(angle)+F(p,0x268);
+    F(p,0x280)=x;
     F(p,0x284)=F(p,0x25c)*JMath::sincosTable_.cosShort(angle)+F(p,0x26c);
     if (I(p,0x230)==2 || I(p,0x230)==3) {
         fn_801F71A4(&F(p,0xc),F(p,0x280),lbl_80542488,lbl_8054249C);
