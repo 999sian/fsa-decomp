@@ -4788,7 +4788,7 @@ static inline void openFileTitle(u8* p, s32 slot, s16 dur) {
 extern "C" void fn_803CD75C(u8* p) {
     const u8* timing = lbl_8050DB0C;
     s16 c = *(s16*)(timing + 0x154);
-    s16 b = *(s16*)(timing + 0x156);
+    s32 b = *(s16*)(timing + 0x156);
     s32 a = *(s16*)(timing + 0x158);
     s16 d = *(s16*)(timing + 0x15a);
     s16 e = *(s16*)(timing + 0x15c);
@@ -4800,48 +4800,23 @@ extern "C" void fn_803CD75C(u8* p) {
     tu803C_max(&m, other);
     tu803C_max(&m, d + e);
     tu803C_max(&m, f + g);
-    *(s16*)(p + 0xd8) += 1;
+    (*(s16*)(p + 0xd8))++;
     if (*(s16*)(p + 0xd8) > c) {
         setFade(*(void**)(p + 0x50), b, 0, lbl_80543494, lbl_80543458);
     }
     for (s32 i = 0; i < 3; i++) {
         if (*(s16*)(p + 0xd8) > c + i * a) {
-            s32 j = 2 - i;
-            fn_80402940(*(void**)(p + 0x38 + j * 4), b, lbl_805434A0, lbl_80543458, 0);
-            fn_80402628(*(void**)(p + 0x38 + j * 4), b, 0, ((u8*)*(void**)(p + 0x38 + j * 4))[0x28]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileFairyNames[j]), p[0x125]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileLevelNames[j]), p[0x126]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileDateNames[j]), p[0x127]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileFrame01[j]), p[0x128]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileFrame02[j]), p[0x129]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileFrame03[j]), p[0x12a]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileFrame04[j]), p[0x12b]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileFrame05[j]), p[0x12c]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileBack01[j]), p[0x12d]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileBack02[j]), p[0x12e]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileBack03[j]), p[0x12f]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileBack04[j]), p[0x130]);
-            fn_804023D0(*(void**)(p + 0x38 + j * 4), keyObj(*(void**)(p + 8), sFileBack05[j]), p[0x131]);
-            setFade(*(void**)(p + 0x44 + i * 4), b, 0, lbl_80543494, lbl_80543458);
-            fn_80402628(*(void**)(p + 0x44 + i * 4), b, 0, ((u8*)*(void**)(p + 0x44 + i * 4))[0x28]);
-            tu803C_setCell2(p, (u8*)sTitle01, 0x44, i, 0, 0x118);
-            tu803C_setCell2(p, (u8*)sTitleFrame01, 0x44, i, 0, 0x119);
-            tu803C_setCell2(p, (u8*)sTitleFrame02, 0x44, i, 0, 0x11a);
-            tu803C_setCell2(p, (u8*)sTitleFrame03, 0x44, i, 0, 0x11b);
-            tu803C_setCell2(p, (u8*)sTitleFrame04, 0x44, i, 0, 0x11c);
-            tu803C_setCell2(p, (u8*)sTitleFrame05, 0x44, i, 0, 0x11d);
-            tu803C_setCell2(p, (u8*)sTitleBack01, 0x44, i, 0, 0x11e);
-            tu803C_setCell2(p, (u8*)sTitleBack02, 0x44, i, 0, 0x11f);
-            tu803C_setCell2(p, (u8*)sTitleBack03, 0x44, i, 0, 0x120);
-            tu803C_setCell2(p, (u8*)sTitleBack04, 0x44, i, 0, 0x121);
-            tu803C_setCell2(p, (u8*)sTitleBack05, 0x44, i, 0, 0x122);
-            tu803C_setCell2(p, (u8*)sTitleBack06, 0x44, i, 0, 0x123);
-            tu803C_setCell2(p, (u8*)sTitleBack07, 0x44, i, 0, 0x124);
+            fn_80402940(*(void**)(p + (2 - i) * 4 + 0x38), b, lbl_805434A0, lbl_80543458, 0);
+            fn_80402628(*(void**)(p + (2 - i) * 4 + 0x38), b, 0, (*(u8**)(p + (2 - i) * 4 + 0x38))[0x28]);
+            bindFilePanes(p, 2 - i);
+            setFade(*(void**)(p + i * 4 + 0x44), b, 0, lbl_80543494, lbl_80543458);
+            fn_80402628(*(void**)(p + i * 4 + 0x44), b, 0, (*(u8**)(p + i * 4 + 0x44))[0x28]);
+            bindTitlePanes(p, i);
         }
     }
     if (*(s16*)(p + 0xd8) > d) {
         fn_80402940(*(void**)(p + 0x54), e, lbl_8054345C, lbl_80543458, 0);
-        fn_80402628(*(void**)(p + 0x54), e, 0, ((u8*)*(void**)(p + 0x54))[0x28]);
+        fn_80402628(*(void**)(p + 0x54), e, 0, (*(u8**)(p + 0x54))[0x28]);
     }
     if (*(s16*)(p + 0xd8) == f + 1) {
         p[0x1a4] = 1;
@@ -4851,7 +4826,7 @@ extern "C" void fn_803CD75C(u8* p) {
         p[0x110] = 5;
     }
 }
-#pragma opt_lifetimes reset
+#pragma opt_lifetimes off
 extern "C" void fn_803B950C(void* a, void* b);
 extern "C" void fn_80403680(void* p);
 extern "C" void fn_803CDEE8(u8* p) {
