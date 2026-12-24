@@ -210,6 +210,7 @@ static inline void fsobPair(f32 px, f32 py, f32 sA, f32 cA, f32 sq, f32 cq, f32 
 static inline s32 fsobRound(f32 t) { return (s32)(t + (t > 0.0f ? 0.5f : -0.5f)); }
 static s8 lbl_8053AC44;
 static f32 lbl_8053AC40;
+#pragma opt_propagation off
 extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 tilt) {
     f32 px, py, sA, cA, cq, sq, base, sk;
     if (lbl_8053AC44 == 0) {
