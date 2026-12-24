@@ -105,6 +105,49 @@ static inline void fsobCalcPoint(FsobPath* path, u8 seg, u8 step, JGeometry::TVe
     out->set(x, y);
 }
 
+static inline void fsobReadPoint(const f32& srcX, const f32& srcY, f32& x, f32& y) {
+    x = srcX;
+    y = srcY;
+}
+
+// Same as fsobCalcPoint, reading the control points by reference.
+static inline void fsobCalcPointRef(const FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
+    f32 x3, y3;
+    f32 x1, y1;
+    f32 x0, y0;
+    f32 x2, y2;
+    f32 x, y;
+    switch (step) {
+    case 0:
+        fsobReadPoint(path->points[seg].x, path->points[seg].y, x, y);
+        break;
+    case 16:
+        fsobReadPoint(path->points[seg + 1].x, path->points[seg + 1].y, x, y);
+        break;
+    default: {
+        if (seg == 0) {
+            fsobReadPoint(path->points[0].x, path->points[0].y, x0, y0);
+        } else {
+            fsobReadPoint(path->points[seg - 1].x, path->points[seg - 1].y, x0, y0);
+        }
+        fsobReadPoint(path->points[seg].x, path->points[seg].y, x1, y1);
+        fsobReadPoint(path->points[seg + 1].x, path->points[seg + 1].y, x2, y2);
+        if (seg == path->pointCount - 2) {
+            x3 = x2;
+            y3 = y2;
+        } else {
+            fsobReadPoint(path->points[seg + 2].x, path->points[seg + 2].y, x3, y3);
+        }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    outX = x;
+    outY = y;
+}
+
 extern "C" void fn_801E801C(char* p) {
     static f32 radius = -256.0f;
     if (*(s32*)(p + 0x248) == 0) {
