@@ -536,7 +536,7 @@ extern "C" void* createPEBlock__11J3DMaterialFUlUl(u32, u32);
 extern "C" void initialize__18J3DTevBlockPatchedFv(void* tev);
 extern "C" char __vt__18J3DPatchedMaterial[];
 extern "C" char __vt__21J3DTexGenBlockPatched[];
-extern "C" char lbl_8049B440[];
+extern "C" char __vt__18J3DTevBlockPatched[];
 extern "C" void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void initialize__21J3DTexGenBlockPatchedFv(void* p);
 extern "C" void __ct__11J3DTexCoordFv(void* self);
@@ -898,7 +898,7 @@ struct PatchedTevBlockMem {
     u8 body[0xd4];
     PatchedTevBlockMem() {
         vt = __vt__11J3DTevBlock;
-        vt = lbl_8049B440;
+        vt = __vt__18J3DTevBlockPatched;
         __construct_array(body + 0x14, __ct__11J3DTevOrderFv, 0, 4, 8);
         __construct_array(body + 0x34, __ct__11J3DTevStageFv, 0, 8, 8);
         __construct_array(body + 0x74, __ct__14J3DIndTevStageFv, 0, 4, 8);
@@ -918,7 +918,7 @@ static inline void* ctorTexGenBlockPatched(void* tg) {
 
 static inline void* ctorTevBlockPatched(void* tev) {
     *(void**)tev = __vt__11J3DTevBlock;
-    *(void**)tev = lbl_8049B440;
+    *(void**)tev = __vt__18J3DTevBlockPatched;
     __construct_array((u8*)tev + 0x18, __ct__11J3DTevOrderFv, 0, 4, 8);
     __construct_array((u8*)tev + 0x38, __ct__11J3DTevStageFv, 0, 8, 8);
     __construct_array((u8*)tev + 0x78, __ct__14J3DIndTevStageFv, 0, 4, 8);

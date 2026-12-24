@@ -4008,12 +4008,12 @@ extern "C" void fn_800DED9C(u8* param_1, u32 param_2) {
     *(u32*)(param_1 + 0xd4) = param_2;
 }
 
-extern char lbl_8049B440[];
+extern char __vt__18J3DTevBlockPatched[];
 extern char __vt__11J3DTevBlock[];
 extern "C" u32* fn_800DEDA4(u32* self, short flag) {
     if (self != NULL) {
         u32 tmp;
-        tmp = (u32)lbl_8049B440;
+        tmp = (u32)__vt__18J3DTevBlockPatched;
         self[0] = tmp;
         if (self != NULL) {
             tmp = (u32)&__vt__11J3DTevBlock;
