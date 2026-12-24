@@ -350,6 +350,29 @@ static inline BOOL bmstIsOrbInFront(char* this_, const JGeometry::TVec3<f32>& po
     return front;
 }
 // Fires the bomb away from the centre.
+struct BmstBomb {
+    u8 pad_00[0x3c];
+    Vec velocity;  // +0x3c
+    u8 pad_48[0x4c];
+    s16 front;     // +0x94
+};
+struct BmstBase {
+    u8 pad_00[0xc];
+    Vec position;  // +0x0c
+    u8 pad_18[0x290];
+    s16 angle;     // +0x2a8
+};
+static inline void bmstLaunchBomb(BmstBomb* bomb, const BmstBase* base, BOOL front) {
+    bomb->front = front;
+    s16 angle = base->angle;
+    f32 c = JMASCos(angle);
+    JGeometry::TVec2<f32> dir;
+    dir.set(10.0f * JMASSin(angle), 6.0f * c);
+    dir.normalize();
+    dir.scale(10.5f);
+    JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
+    *(JGeometry::TVec3<f32>*)&bomb->velocity = vel;
+}
 static inline void bmstLaunchBomb(char* bomb, s16 angle, BOOL front) {
     *(s16*)(bomb + 0x94) = front;
     f32 c = JMASCos(angle);
