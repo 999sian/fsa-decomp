@@ -147,6 +147,7 @@ extern "C" void fn_80345744(Actor* this_) {
                 d.x = lbl_805423D0 * JMASinShort(angle);
                 d.y = lbl_805423D0 * JMACosShort(angle);
                 d.z = zero;
+                pos = (JGeometry::TVec3f*)(self + 0xc);
                 pos->add(d);
                 if (!fn_802265DC((f32*)pos, *(s32*)(self + 0x4), 0)) {
                     break;
