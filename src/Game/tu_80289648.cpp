@@ -65,8 +65,10 @@ static inline void tuBoxCenterZ(const JGeometry::TBox2f* box, JGeometry::TVec3f&
     x = box->i.x;
     y1 = box->f.y;
     y = box->i.y;
-    x = 0.5f * (x - x1) + x1;
-    y = 0.5f * (y - y1) + y1;
+    x -= x1;
+    y -= y1;
+    x = 0.5f * x + x1;
+    y = 0.5f * y + y1;
     c.x = x;
     c.y = y;
 }
@@ -237,7 +239,7 @@ extern "C" void fn_80289A88(Actor* this_) {
     }
 
     JGeometry::TVec3f oldC;
-    tuBoxCenter((JGeometry::TBox2f*)(self + 0x60), oldC);
+    tuBoxCenterZ((JGeometry::TBox2f*)(self + 0x60), oldC, 0.0f);
     switch ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f)) {
     case 0:
         tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
