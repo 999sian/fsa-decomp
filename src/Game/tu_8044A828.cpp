@@ -67,80 +67,58 @@ SetHudDigit(self,lbl_80490E00,12,rem);
 SetHudDigit(self,lbl_80490E00,16,tens);
 SetHudDigit(self,lbl_80490E00,20,b%10);
 }
-#pragma opt_propagation off
-extern "C" void fn_8044A828(void* self_) {
-    u16 v;
+#pragma opt_propagation on
+extern "C" void fn_8044A828(u8* self) {
+    J2DPane* pane;
     void* handle;
-    int i;
-    int a;
-    void* obj;
-    void** p;
-    int rem;
-    int tens;
-    u8* self = (u8*)self_;
-    p = (void**)self;
 
-    for (i = 0; i < 2; i++) {
-        PaneState_MoveFromCenter(p[2], lbl_80543DB8, Hud_GetTopSlideOffset(lbl_8053AED0));
-        p++;
+    for (int i = 0; i < 2; i++) {
+        PaneState_MoveFromCenter(*(void**)(self + 8 + i * 4), lbl_80543DB8, Hud_GetTopSlideOffset(lbl_8053AED0));
     }
     if (self[0x14] & 1) {
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 16));
-        if (((u8*)obj)[0xb0] == 0) {
-            obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 16));
-            ((u8*)obj)[0xb0] = 1;
+        if (((u8*)(*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 16)))[0xb0] == 0) {
+            (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 16))->show();
         }
     } else {
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 16));
-        if (((u8*)obj)[0xb0] != 0) {
-            obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 16));
-            ((u8*)obj)[0xb0] = 0;
+        if (((u8*)(*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 16)))[0xb0] != 0) {
+            (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 16))->hide();
         }
     }
 
-    obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 16));
-    if (((u8*)obj)[0xb0] != 0) {
-
+    if (((u8*)(*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 16)))[0xb0] != 0) {
         if (*(u16*)(self + 0x10) >= 1000) {
             *(u16*)(self + 0x10) = 999;
         }
-        v = *(u16*)(self + 0x10);
-        tens = (v % 100) / 10;
-        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[v / 100]);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 4));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 6));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
+        int tens = *(u16*)(self + 0x10) % 100 / 10;
+        int timer = *(u16*)(self + 0x10);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[*(u16*)(self + 0x10) / 100]);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 4));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 6));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
         handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[tens]);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 8));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 10));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[v % 10]);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 12));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 14));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 8));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 10));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[timer % 10]);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 12));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 14));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
     }
 
     if (self[0x14] & 2) {
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 24));
-        if (((u8*)obj)[0xb0] == 0) {
-            obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 24));
-            ((u8*)obj)[0xb0] = 1;
+        if (((u8*)(*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 24)))[0xb0] == 0) {
+            (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 24))->show();
         }
     } else {
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 24));
-        if (((u8*)obj)[0xb0] != 0) {
-            obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 24));
-            ((u8*)obj)[0xb0] = 0;
+        if (((u8*)(*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 24)))[0xb0] != 0) {
+            (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 24))->hide();
         }
     }
 
-    obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 24));
-    if (((u8*)obj)[0xb0] != 0) {
-
+    if (((u8*)(*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 24)))[0xb0] != 0) {
         if (self[0x12] >= 100) {
             self[0x12] = 99;
             self[0x13] = 99;
@@ -148,30 +126,29 @@ extern "C" void fn_8044A828(void* self_) {
         if (self[0x13] >= 100) {
             self[0x13] = 99;
         }
-        a = self[0x12];
-        v = self[0x13];
-        rem=a%10;
-        tens=v/10;
-        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[a / 10]);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 8));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 10));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[rem]);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 12));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 14));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
+        int ones = self[0x12] % 10;
+        int tens = self[0x13] / 10;
+        int second = self[0x13];
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[self[0x12] / 10]);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 8));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 10));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[ones]);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 12));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 14));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
         handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[tens]);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 16));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 18));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[v % 10]);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 20));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
-        obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490E00 + 22));
-        ((J2DPicture*)obj)->changeTexture((const ResTIMG*)handle, 0);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 16));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 18));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CD8[second % 10]);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 20));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
+        pane = (*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490E00 + 22));
+        ((J2DPicture*)pane)->changeTexture((const ResTIMG*)handle, 0);
     }
     self[0x14] = 0;
 }
