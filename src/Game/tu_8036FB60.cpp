@@ -316,6 +316,7 @@ static inline void approachAxis(f32 cur, f32 target, f32* pos, f32* vel) {
 extern "C" void fn_803703C8(void* self) {
     float diff;
     float sum;
+    float y;
     float x;
     char* s = (char*)self;
     char* a = *(char**)((char*)lbl_8053AB10 + 0x24);
@@ -339,8 +340,9 @@ extern "C" void fn_803703C8(void* self) {
     } else {
         *(float*)(s + 0x25c) += *(float*)(s + 0x260);
     }
-    sum = *(float*)(s + 0x248) + *(float*)(s + 0x25c);
-    diff = *(float*)(s + 0x248) - *(float*)(s + 0x25c);
+    y = *(float*)(s + 0x248);
+    sum = y + *(float*)(s + 0x25c);
+    diff = y - *(float*)(s + 0x25c);
     x = *(float*)(s + 0x244);
     *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x179) = 1;
     char* b = *(char**)((char*)lbl_8053AB10 + 0x24);
