@@ -114,6 +114,19 @@ static inline s32 pickSel2(u8* this_, s32 sel) {
     }
     return sel;
 }
+static inline RNSW_Data* slotAt(u8* this_, s32 sel) {
+    return (RNSW_Data*)(this_ + sel * 4);
+}
+static inline void switchTo6(u8* this_, s32 sel) {
+    if (slotAt(this_, sel)->mFlags[0] != 0) {
+        for (int i = 0; i < 4; i++) {
+            if (i != sel && FLAGS[i] != FLAGS[sel]) {
+                setFlag(FLAGS[i], 0);
+            }
+        }
+        setFlag(slotAt(this_, sel)->mFlags[0], 1);
+    }
+}
 static inline void selectAndSwitch(u8* this_, s32 sel) {
     if (S32(0x234) == 1) {
         sel = S32(0x240);
