@@ -31,7 +31,7 @@ struct Ball {
     /* 0x234 */ s32 mRollTimer;    // counts down by the speed; the roll frame changes at 15 and 0
     /* 0x238 */ s32 mRollFrame;    // 0 or 1
     /* 0x23C */ s32 mBig;
-    /* 0x240 */ s32 mDirection;    // 0: up, 1: down, 2: left, 3: right
+    /* 0x240 */ s32 mDirection;    // 0, 1: along y; 2, 3: along x
     /* 0x244 */ s32 mAge;          // frames; removed after 600
 };
 
