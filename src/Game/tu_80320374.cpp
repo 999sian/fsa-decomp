@@ -447,7 +447,7 @@ extern "C" void fn_80320D18(RouletteActor* this_) {
 }
 
 extern "C" u8 fn_8022F9E4(s32,s32,u8,u8);
-extern "C" void fn_80322F44(char*);
+extern "C" void Roulette_StartSpin(char*);
 extern "C" void fn_80322964(char*);
 extern "C" void fn_80322BC4(char*);
 extern "C" void fn_801F71A4(f32*,f32,f32,f32);
@@ -477,7 +477,7 @@ extern "C" const f32 lbl_80541B20,lbl_80541B24,lbl_80541B28,lbl_80541B30,lbl_805
 extern "C" void fn_80321200(char* p) {
     if (I6(p,0x230)==1 || I6(p,0x230)==3) {
         if (fn_8022F9E4(I6(p,0x23c),I6(p,0x198),0,0)==1) {
-            if (I6(p,0x230)==1) fn_80322F44(p);
+            if (I6(p,0x230)==1) Roulette_StartSpin(p);
             else I6(p,0x230)=4;
         }
         return;
@@ -571,7 +571,7 @@ extern "C" void fn_80321200(char* p) {
                 } else if (fn_8022F9E4(I6(p,0x29c),I6(p,0x198),1,0)==1) {
                     I6(p,0x23c)=I6(p,0x29c);
                     if (H6(p,0x94)==0) {
-                        fn_80322F44(p);
+                        Roulette_StartSpin(p);
                         if (I6(p,4)>=8 && B6(lbl_8053AAF8,0x7e)==1)
                             fn_8043D67C(lbl_8053AED0,0x1a1,I6(p,0x29c),0);
                     } else if (H6(p,0x94)==2) fn_80322BC4(p);
@@ -703,7 +703,7 @@ extern "C" void fn_80321200(char* p) {
                 emitter=*(char**)(p+0x2c8);
                 if(emitter) {I6(emitter,0xf4)|=1;I6(emitter,0x24)=1;I6(p,0x2c8)=0;}
                 I6(p,0x23c)=I6(p,0x29c);
-                if(H6(p,0x94)==0) fn_80322F44(p);
+                if(H6(p,0x94)==0) Roulette_StartSpin(p);
                 else if(H6(p,0x94)==2) fn_80322BC4(p);
             }
         } else if(I6(p,0x2a0)<0) {
@@ -1050,7 +1050,7 @@ extern "C" void fn_80322BC4(char* p) {
 
 extern "C" s32 fn_80236228(s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
-extern "C" void fn_80322F44(char* p) {
+extern "C" void Roulette_StartSpin(char* p) {
     s32 hi;
     s32 lo;
     s32 v;
@@ -1181,7 +1181,7 @@ extern "C" const f32 lbl_80541B60;
 extern "C" const f32 lbl_80541B64;
 extern "C" const f32 lbl_80541ADC;
 extern "C" u8 fn_8022F9E4(s32 index, s32 a0, u8 a1, u8 a2);
-extern "C" void fn_80322F44(char* p);
+extern "C" void Roulette_StartSpin(char* p);
 extern "C" void fn_80323434(char* p) {
     *(u16*)(p + 0x94) = *(u32*)(p + 0x90) & 0xf;
     *(s32*)(p + 0x284) = (*(u32*)(p + 0x90) >> 8) & 0xf;
@@ -1247,7 +1247,7 @@ extern "C" void fn_80323434(char* p) {
     case 1:
         *(s32*)(p + 0xb0) = 0;
         if (fn_8022F9E4(*(s32*)(p + 0x23c), *(s32*)(p + 0x198), 0, 0) == 1) {
-            fn_80322F44(p);
+            Roulette_StartSpin(p);
         } else {
             *(s32*)(p + 0x230) = 1;
         }
