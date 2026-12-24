@@ -287,6 +287,18 @@ static inline void gnefSetLink(s32 index, u8 flag) {
         if (actor && actor->mName == 'SLR4') fn_802EEA24(flag);
     }
 }
+static inline void gnefSetLinks(GnefSelf* self, u8 flag) {
+    gnefSetLink(self->m260, flag);
+    gnefSetLink(self->m264, flag);
+}
+static inline void gnefResetPlayers() {
+    for (s32 i = 0; i < 4; i++) {
+        fn_8022CA6C(i, 5, 0);
+    }
+}
+static inline s32 gnefSpawn(GnefSelf* self, void* pos, u16 effect, s32 frames) {
+    return SpawnParticleEffect(self->m04, pos, effect, 0, frames, 0, 0, 1, lbl_80541418);
+}
 static inline void gnefStop(s32& handle) {
     u8* p = (u8*)handle;
     if (p) {
@@ -364,9 +376,11 @@ extern "C" void fn_802ED984(GnefSelf* self) {
             gnefStop(self->mHandles[0]);
             s32 index = self->m254 * 4;
             self->mHandles[0] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index], 0, -1, 0, 0, 1, lbl_80541418);
-            self->mHandles[1] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index + 1], 0, -1, 0, 0, 1, lbl_80541418);
-            self->mHandles[2] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index + 2], 0, -1, 0, 0, 1, lbl_80541418);
-            self->mHandles[3] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index + 3], 0, -1, 0, 0, 1, lbl_80541418);
+            u16 effect = sWindEffects[index + 1];
+            self->mHandles[1] = SpawnParticleEffect(self->m04, &self->x, effect, 0, -1, 0, 0, 1, lbl_80541418);
+            s32 handle = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index + 2], 0, -1, 0, 0, 1, lbl_80541418);
+            self->mHandles[2] = handle;
+            self->mHandles[3] = SpawnParticleEffect(self->m04, &self->x, (&sWindEffects[index])[3], 0, -1, 0, 0, 1, lbl_80541418);
             self->m250 = 180;
             self->m24C++;
             Actor_PlaySound(self, 0x5005a, 0);
