@@ -857,24 +857,6 @@ static inline u8 key0HereFlag(char* p) {
     return base[room + 0x131df];
 }
 
-// KEY0: first player of the hit mask from `player` on, 4 when there is none.
-static inline s32 key0NextPlayer(u8 hit, u8& mask, s32 player) {
-    for (; player < 4; player++, mask <<= 1) {
-        if (hit & mask) {
-            break;
-        }
-    }
-    return player;
-}
-
-static inline void key0SpawnTkra(char* p, s32 param) {
-    Actor_CreateByID(GetActorPool(), 0x544b5241, *(s32*)(p + 4), p + 0xc, param + 0x210, -1, -1);
-}
-
-static inline void key0RegisterHome(char* p) {
-    key0RegisterAt(Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)), *(u32*)(p + 0x238));
-}
-
 // KEY0: first player of the hit mask, 4 when there is none.
 static inline s32 key0FirstPlayer(u8 hit, u8& mask) {
     s32 player;
