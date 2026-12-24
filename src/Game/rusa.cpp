@@ -79,6 +79,12 @@ static inline void Rusa_CalcPush(char* p, const JGeometry::TVec3f* v, JGeometry:
 }
 
 
+static inline f32 Rusa_FMin(f32 a, f32 b) {
+    f32 r = a - b;
+    r = r >= 0.0f ? b : a;
+    return r;
+}
+
 extern "C" u8 isRoomSwitchSet(void* cr, s32 id);
 extern "C" s32 fn_801D05F8(char* p, void* pos, f32 r);
 
@@ -547,10 +553,10 @@ extern "C" void fn_80211EB0(char* __restrict p) {
                         push.sub(*(JGeometry::TVec3f*)(p + 0xc), *v);
                         push.z = 0.0f;
                         push.normalize();
-                        f32 f = d - lbl_8053FB04;
                         f32 m = *(f32*)(p + 0x3a4);
-                        scale = f - m;
-                        scale = scale >= 0.0f ? m : f;
+                        scale = d - lbl_8053FB04;
+                        f32 t = scale - m;
+                        scale = t >= 0.0f ? m : scale;
                         push.scale(scale);
                     }
                 }
