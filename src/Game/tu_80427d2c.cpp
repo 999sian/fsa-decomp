@@ -1287,7 +1287,7 @@ extern "C" void fn_80429DF4(const s16 x, const s16 y, const s16 z) {
 extern "C" f32 lbl_80543AC4;
 
 #pragma opt_common_subs off
-#pragma opt_propagation off
+#pragma opt_pointer_analysis off
 extern "C" void fn_80429E08(GXRenderModeObj* rmode) {
     s32 scrWidth;
     s32 scrHeight;
