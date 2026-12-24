@@ -299,6 +299,7 @@ public:
     virtual void v51();
     virtual void v52(u16);
     virtual void v53(u16);
+    virtual ~J3DTevBlock() {}
 };
 class J3DIndBlock {
 public:
