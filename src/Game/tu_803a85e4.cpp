@@ -167,7 +167,7 @@ struct Menu_803FCBC4 {
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern "C" void Sound_SetMenuBgmLayer(void* obj, u32 id, s32 a);
 extern "C" u8 Sound_IsWaveArcLoaded(void* obj, s32 a);
-extern "C" void fn_80458090(void* obj);
+extern "C" void Sound_LoadMenuWaveArcs(void* obj);
 
 #define T85_RES (*(T85ResMgr**)((char*)lbl_8053AAF8[0] + 0xa4))
 
@@ -201,7 +201,7 @@ Menu_803A8884::Menu_803A8884() {
         lbl_80529DEC[0x248] = 1;
     }
     if (!Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC + 0xc), 3)) {
-        fn_80458090(lbl_8053AF80);
+        Sound_LoadMenuWaveArcs(lbl_8053AF80);
     }
     lbl_8053AD98 = this;
 }

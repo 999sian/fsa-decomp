@@ -385,7 +385,7 @@ extern "C" s32 fn_80457F80(u8* this_, u32* param_2, s8 param_3) {
     return 1;
 }
 
-extern "C" void fn_80458090(char* this_) {
+extern "C" void Sound_LoadMenuWaveArcs(char* this_) {
     ((JAUSection*)*(void**)(this_ + 0x44))->loadWaveArc(2);
     ((JAUSection*)*(void**)(this_ + 0x44))->loadWaveArc(3);
     ((JAUSection*)*(void**)(this_ + 0x44))->loadWaveArc(4);

@@ -41,7 +41,7 @@ extern "C" void __ct__13Menu_8041787CFv(void* obj);
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern "C" void Sound_SetMenuBgmLayer(void* obj, u32 id, s32 a);
 extern "C" u8 Sound_IsWaveArcLoaded(void* obj, s32 a);
-extern "C" void fn_80458090(void* obj);
+extern "C" void Sound_LoadMenuWaveArcs(void* obj);
 extern "C" int fn_8040F474(void);
 extern "C" int fn_80414F6C(void);
 extern "C" int fn_8039003C(void) {
@@ -184,7 +184,7 @@ Menu_8039027C::Menu_8039027C() {
         lbl_80529DEC[0x248] = 1;
     }
     if (!Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC + 0xc), 3)) {
-        fn_80458090(lbl_8053AF80);
+        Sound_LoadMenuWaveArcs(lbl_8053AF80);
     }
 }
 void __sinit_tu_8039003C_cpp(void) {}
