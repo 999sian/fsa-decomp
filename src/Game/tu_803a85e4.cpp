@@ -143,7 +143,7 @@ extern char* lbl_8053AB10;
 extern const char lbl_804761A0[];
 extern char* gSoundMgr;
 extern "C" void SpriteMgr_Reset(void* mgr);
-extern "C" void fn_802F9714(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
+extern "C" void SpriteMgr_LoadSch(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__13Menu_803EE254Fv(void* obj);
@@ -184,12 +184,12 @@ Menu_803A8884::Menu_803A8884() {
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
         SpriteMgr_Reset(*(void**)(lbl_8053AB10 + 0x20));
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
+        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
         fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "player_sch.szs"), 0, 2, 0x4000, 0);
+        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "player_sch.szs"), 0, 2, 0x4000, 0);
         fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, 0);
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
+        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
         fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
         *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }

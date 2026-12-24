@@ -1329,7 +1329,7 @@ extern "C" void* fn_80181FFC(void* this_, s16 param_2) {
 extern "C" void fn_80458F9C(void* p, s32 n);
 extern "C" s32 fn_80138A30(u8* p);
 extern "C" void fn_80304C10(s32 i, void* p, u32 a, s32 b, s32 c);
-extern "C" void fn_802F9714(void* a, void* b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void SpriteMgr_LoadSch(void* a, void* b, s32 c, s32 d, s32 e, s32 f);
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
 extern "C" void* gSoundMgr;
@@ -1439,7 +1439,7 @@ extern "C" void fn_801820B4(void* actor) {
         {
             void* archive = *(void**)(lbl_8053AAF8 + 0xa4);
             void* tileData = ((GrokResources*)archive)->getResource(0x53434820, lbl_80466E74);
-            fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), tileData, 0, 0, 0x7000, 0);
+            SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), tileData, 0, 0, 0x7000, 0);
         }
         *(u32*)(grok + 0xb0) = 0x9040004;
         *(s32*)(grok + 0x98) = 1;

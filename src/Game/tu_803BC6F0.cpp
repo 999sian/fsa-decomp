@@ -5506,7 +5506,7 @@ static inline void* newMenuCell() {
 extern "C" u8* lbl_8053AD78;
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void PaneState_Init(void* a, void* b);
-extern "C" void fn_802F9714(void* a, void* res, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpriteMgr_LoadSch(void* a, void* res, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802F93F4(void* a, void* res, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_80440D78(void* a, void* b);
 extern "C" void fn_80440CE4(void* a, void* b);
@@ -5531,12 +5531,12 @@ extern "C" u8* fn_803D0264(u8* p) {
     if ((u8)lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
         SpriteMgr_Reset(*(void**)((u8*)lbl_8053AB10 + 0x20));
-        fn_802F9714(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x888), 0, 0, 0, 0);
-        fn_802F9714(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8a0), 0, 0, 0x7000, 0);
+        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x888), 0, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8a0), 0, 0, 0x7000, 0);
         fn_802F93F4(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCL ', (const char*)base + 0x8b8), 0, 0, 0, 0, 0);
-        fn_802F9714(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8d0), 0, 2, 0x4000, 0);
+        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8d0), 0, 2, 0x4000, 0);
         fn_802F93F4(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCL ', (const char*)base + 0x8b8), 0, 2, 0, 0, 0);
-        fn_802F9714(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8e0), 0, 3, 0, 0);
+        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8e0), 0, 3, 0, 0);
         fn_802F93F4(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCL ', (const char*)base + 0x8b8), 0, 3, 0, 0, 0);
         *(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }

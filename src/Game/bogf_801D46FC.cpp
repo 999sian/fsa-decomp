@@ -444,7 +444,7 @@ extern "C" void fn_801D2608(void*, const char*, s32);
 extern "C" void fn_801D1D60(void*);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" void fn_80304C10(s32, const char*, u32, s32, s32);
-extern "C" void fn_802F9714(void*, void*, s32, s32, s32, s32);
+extern "C" void SpriteMgr_LoadSch(void*, void*, s32, s32, s32, s32);
 extern const char lbl_8053A138[8];
 extern const char lbl_804694C0[];
 #pragma opt_propagation off
@@ -516,7 +516,7 @@ extern "C" void fn_801D6554(u8* p) {
     for (i = 0; i < 4; i++) fn_80304C10(i, lbl_804694C0, 0x6017000, 1, 0);
     void* mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
     void* resource = ((JKRArchive*)mgr)->getResource('SCH ', lbl_804694C0);
-    fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), resource, 0, 0, 0x7000, 0);
+    SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), resource, 0, 0, 0x7000, 0);
 }
 #pragma opt_propagation reset
 extern "C" void* dtor_801D69FC(void* this_, s16 freeFlag) {

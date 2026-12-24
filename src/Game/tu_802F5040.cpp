@@ -1645,7 +1645,7 @@ static inline s32 ResourceSize802F(const u8* src) {
 }
 #pragma push
 #pragma opt_lifetimes off
-extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
+extern "C" void SpriteMgr_LoadSch(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
     int len;
     if (size == 0) {
         int type = JKRDecomp::checkCompressed((u8*)src);
