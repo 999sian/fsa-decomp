@@ -26,6 +26,24 @@ static inline void* NewPaneState() {
     }
     return obj;
 }
+static inline void InitSelf804461D0(fn_804461D0_Self* self) {
+    self->screen = new J2DScreen();
+    self->screen->setPriority(lbl_80490020, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
+    for (int i = 0; i < 4; i++) {
+        self->a[i] = NewPaneState();
+        PaneState_Init(self->a[i], self->screen->search(lbl_8048FC08[i * 24 + 1]));
+        self->b[i] = NewPaneState();
+        PaneState_Init(self->b[i], self->screen->search(lbl_8048FC08[i * 24 + 8]));
+        self->c[i] = NewPaneState();
+        PaneState_Init(self->c[i], self->screen->search(lbl_8048FC08[i * 24 + 23]));
+    }
+    for (int i = 0; i < 4; i++) {
+        self->d[i] = 0;
+        self->e[i] = 0;
+        self->f[i] = 1;
+    }
+    self->g = 0;
+}
 
 
 extern "C" void fn_8013B490(void*);
