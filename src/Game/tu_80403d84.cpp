@@ -3916,8 +3916,23 @@ static inline BOOL checkRowBit(u32 idx, int p, int j) {
 	if (j < 0 || j > 3) return FALSE;
 	return ((1 << (j + p * 4)) & *(u32*)((u8*)gSaveSlots + idx * 0xc8 + 0x28)) != 0;
 }
+static inline BOOL checkRowBit2(u32 idx, int p, int j) {
+	if (p < 0 || p > 7) return FALSE;
+	if (j < 0 || j > 3) return FALSE;
+	int mask = 1 << (j + p * 4);
+	EC80Row* slot = &gSaveSlots[idx];
+	return (mask & *(u32*)((u8*)slot + 0x28)) != 0;
+}
+static inline BOOL checkRowBit3(int idx, int p, int j) {
+	int mask;
+	if (p < 0 || p > 7) return FALSE;
+	if (j < 0 || j > 3) return FALSE;
+	mask = 1 << (j + p * 4);
+	return (mask & *(u32*)((u8*)&gSaveSlots[idx] + 0x28)) != 0;
+}
 
 #pragma opt_loop_invariants off
+#pragma opt_propagation off
 extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
 	int n = 0;
 	int lim;
