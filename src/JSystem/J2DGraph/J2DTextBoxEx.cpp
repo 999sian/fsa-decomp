@@ -10,6 +10,9 @@
 #include "stdarg.h"
 #include "types.h"
 
+// Builds an extended text box from a BLO "TBX" block: reads the pane, binds its material (and the
+// material's font), reads layout/colour settings, and copies the initial string into a new buffer
+// (unless flag 0x2000000 says not to allocate one).
 J2DTextBoxEx::J2DTextBoxEx(J2DPane* parent, JSURandomInputStream* input, u32 flags, J2DMaterial* materials)
 {
     J2DTextBoxBlock info;
@@ -22,11 +25,11 @@ J2DTextBoxEx::J2DTextBoxEx(J2DPane* parent, JSURandomInputStream* input, u32 fla
     input->read(&header, sizeof(J2DScrnBlockHeader));
     mBloBlockType = header.mBloBlockType;
 
-    int panHeaderPos = input->getPosition();
-    J2DScrnBlockHeader panHeader;
-    input->peek(&panHeader, sizeof(J2DScrnBlockHeader));
+    int paneHeaderPos = input->getPosition();
+    J2DScrnBlockHeader paneHeader;
+    input->peek(&paneHeader, sizeof(J2DScrnBlockHeader));
     makePaneExStream(parent, input);
-    input->seek(panHeaderPos + panHeader.mBlockLength, SEEK_SET);
+    input->seek(paneHeaderPos + paneHeader.mBlockLength, SEEK_SET);
 
     input->read(&info, sizeof(J2DTextBoxBlock));
     mAnimVisibilityIndex = info.mAnimPaneIndex;
@@ -54,32 +57,32 @@ J2DTextBoxEx::J2DTextBoxEx(J2DPane* parent, JSURandomInputStream* input, u32 fla
     mGradientColor = JUTColor(info.mGradientColor);
     setConnectParent(info.mDoConnectParent);
 
-    u16 strLength = 0;
+    u16 bufferSize = 0;
     if (!(flags & 0x2000000)) {
-        strLength = info.mTextBoxLength;
+        bufferSize = info.mTextBoxLength;
         if ((s16)info.mTextBoxLength == -1) {
-            strLength = info.mMaxReadLength + 1;
+            bufferSize = info.mMaxReadLength + 1;
         }
     }
 
     mStringLength = 0;
     mStringPtr    = nullptr;
 
-    if (strLength != 0) {
-        mStringPtr = new char[strLength];
+    if (bufferSize != 0) {
+        mStringPtr = new char[bufferSize];
     }
 
     if (mStringPtr) {
-        mStringLength       = strLength;
-        int trueStrLength   = (u16)strLength - 1;
-        u16 bufferMaxLength = info.mMaxReadLength;
+        mStringLength     = bufferSize;
+        int maxChars      = (u16)bufferSize - 1;
+        u16 copyLength    = info.mMaxReadLength;
 
-        if (trueStrLength < bufferMaxLength) {
-            bufferMaxLength = (u16)trueStrLength;
+        if (maxChars < copyLength) {
+            copyLength = (u16)maxChars;
         }
 
-        input->peek(mStringPtr, bufferMaxLength);
-        mStringPtr[bufferMaxLength] = 0;
+        input->peek(mStringPtr, copyLength);
+        mStringPtr[copyLength] = 0;
     }
 
     input->skip(info.mMaxReadLength);
