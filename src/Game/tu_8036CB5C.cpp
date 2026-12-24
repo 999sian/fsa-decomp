@@ -247,7 +247,13 @@ inline void psw2CreateGroup(u8* p) {
 }
 extern "C" void fn_8036D3D8(Actor* this_) {
     u8* p = (u8*)this_;
-    psw2CreateGroup(p);
+    s32 i;
+
+    if (((*(u32*)(p + 0x90) >> 4) & 3) == 0) {
+        for (i = 0; i < 3; i++) {
+            psw2CreateMember(p, i);
+        }
+    }
 
     *(f32*)(p + 0x60) = -8.0f;
     *(f32*)(p + 0x64) = -8.0f;
