@@ -155,6 +155,9 @@ static inline BOOL kepoStageFlag(s32 a, s32 b) {
     if (b < 0 || b > 3) return FALSE;
     return ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
 }
+static inline BOOL kepoCurStageFlag(const u8* cur) {
+    return kepoStageFlag(*(s32*)(cur + 0x118), *(s32*)(cur + 0x11c));
+}
 #pragma opt_propagation on
 #pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
