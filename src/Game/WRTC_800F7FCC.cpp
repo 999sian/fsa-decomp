@@ -56,7 +56,7 @@ extern f32 lbl_8053C034;
 extern const f32 lbl_8053BFAC;
 extern "C" void* lbl_8053AAF8;
 extern "C" const s16 gWartPartFormationOffsets[48 * 2];
-extern "C" const s16 lbl_804638C0[];
+extern "C" const s16 gWartArmOffsets[];
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void fn_800FA6B0(void* p);
 extern "C" void fn_80458F9C(void* p, s32 x);
@@ -605,8 +605,8 @@ extern "C" void WartPart_Init(void* this_) {
     if (*(u8*)(p + 0x248) == 2) {
         ((JGeometry::TBox2<f32>*)(p+0x80))->set(-13.0f,-14.0f,13.0f,8.0f);
         ((JGeometry::TBox2<f32>*)(p+0x60))->set(-13.0f,-14.0f,13.0f,8.0f);
-        *(f32*)(p + 0xc) += (f32)lbl_804638C0[*(u8*)(p + 0x247) * 2];
-        *(f32*)(p + 0x10) += (f32)lbl_804638C0[*(u8*)(p + 0x247) * 2 + 1];
+        *(f32*)(p + 0xc) += (f32)gWartArmOffsets[*(u8*)(p + 0x247) * 2];
+        *(f32*)(p + 0x10) += (f32)gWartArmOffsets[*(u8*)(p + 0x247) * 2 + 1];
         *(u32*)(p + 0xb0) = 0x40004;
     } else {
         if (*(u8*)(p + 0x247) < 0x30) {
