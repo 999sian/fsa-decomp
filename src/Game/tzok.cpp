@@ -521,6 +521,12 @@ extern "C" u8 fn_801D08B4(void*,s32,void*,f32);
 static inline bool tzokTargetOutOfRange(u8* p) {
     return !fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
 }
+static inline bool tzokChaseLost(u8* p) {
+    if(*(s32*)(p+0x338)<0) return true;
+    if(fn_801CCF34(*(s32*)(p+0x338))<=0) return true;
+    if(!fn_801D0B44(p,*(s32*)(p+0x338))) return true;
+    return !fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
+}
 extern "C" u8 fn_801D12CC(void*);
 extern "C" s16 fn_801D02E0(void*,void*);
 extern "C" u8 fn_801D2918(void*);
@@ -611,7 +617,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     case 2:
         if(*(s32*)(p+0x340)>=0) {fn_80205E0C(p,1);break;}
         replace=true;
-        if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))>0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=!fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
+        if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))>0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=tzokTargetOutOfRange(p);
         if(replace) {fn_80205E0C(p,0);break;}
         if(!fn_801D12CC(p)) {fn_80205E0C(p,0);break;}
         *(s16*)(p+0x33c)=fn_801D02E0(p,p+0x32c);
@@ -647,7 +653,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     case 6:
         if(*(s32*)(p+0x340)>=0) {fn_80205E0C(p,1);break;}
         replace=true;
-        if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))<=0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=!fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
+        if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))<=0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=tzokTargetOutOfRange(p);
         if(!replace) {
             work=*(s32*)(p+4);
             replace=ItemBase_IsPathBlocked(p,p+0xc,GetPlayerPosition((void*)*(s32*)(p+0x338)),work)!=0;
