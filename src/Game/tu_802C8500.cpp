@@ -308,75 +308,78 @@ static inline void key0InitialCheck(char* this_, u32 n, s32& go) {
     }
 }
 
-extern "C" void TileSwitch_Init(char* this_) {
-    u8 buf1[8];
-    u8 buf2[8];
+// Sets up a tile switch: it only stays active when enough players are in the game for its mode
+// (0x248); it finds the tile under it, remembers the tile to restore (0x254), chooses its sound
+// and, for some tiles, sets the room tile right away.
+extern "C" void TileSwitch_Init(char* tileSwitch) {
+    u8 tileInfoA[8];
+    u8 tileInfoB[8];
     f32 pos[2];
     f32 y;
-    s32 go;
-    key0InitialCheck(this_, fn_80138A30(lbl_8053AAF8), go);
-    y = *(f32*)(this_ + 0x10);
-    pos[0] = *(f32*)(this_ + 0xc);
+    s32 enabled;
+    key0InitialCheck(tileSwitch, fn_80138A30(lbl_8053AAF8), enabled);
+    y = *(f32*)(tileSwitch + 0x10);
+    pos[0] = *(f32*)(tileSwitch + 0xc);
     pos[1] = y;
-    *(s32*)(this_ + 0x250) = fn_80226BC4(pos, *(s32*)(this_ + 0x4));
-    if (fn_802D4ADC(fn_802D6A9C(), *(s32*)(this_ + 0x4), (u16)*(s32*)(this_ + 0x250)) == 1) {
-        if (*(s32*)(this_ + 0x234) != 0x30) {
-            go = 0;
+    *(s32*)(tileSwitch + 0x250) = fn_80226BC4(pos, *(s32*)(tileSwitch + 0x4));
+    if (fn_802D4ADC(fn_802D6A9C(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250)) == 1) {
+        if (*(s32*)(tileSwitch + 0x234) != 0x30) {
+            enabled = 0;
         }
     }
-    if (go == 1 || *(s32*)(this_ + 0x23c) == 2) {
-        if (*(s32*)(this_ + 0x238) != 0) {
-            if (*(s32*)(this_ + 0x4) < 8) {
-                *(u8*)(this_ + 0x256) = 1;
+    if (enabled == 1 || *(s32*)(tileSwitch + 0x23c) == 2) {
+        if (*(s32*)(tileSwitch + 0x238) != 0) {
+            if (*(s32*)(tileSwitch + 0x4) < 8) {
+                *(u8*)(tileSwitch + 0x256) = 1;
             } else {
-                *(u8*)(this_ + 0x256) = 8;
+                *(u8*)(tileSwitch + 0x256) = 8;
             }
         } else {
-            *(u8*)(this_ + 0x256) = 0;
+            *(u8*)(tileSwitch + 0x256) = 0;
         }
-        if ((*(u32*)(this_ + 0x90) & 0x04000000) != 0) {
-            *(u8*)(this_ + 0x24c) = 1;
+        if ((*(u32*)(tileSwitch + 0x90) & 0x04000000) != 0) {
+            *(u8*)(tileSwitch + 0x24c) = 1;
         } else {
-            *(u8*)(this_ + 0x24c) = 0;
+            *(u8*)(tileSwitch + 0x24c) = 0;
         }
-        *(u16*)(this_ + 0x254) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x250));
-        *(s32*)(this_ + 0x230) = 0;
-        if (*(s32*)(this_ + 0x234) == 0x30) {
-            *(s32*)(this_ + 0x240) = 2;
-            fn_802D4874(fn_802D6A9C(), *(s32*)(this_ + 0x4), (u16)*(s32*)(this_ + 0x250), buf1, buf2);
-            if (fn_802D4ADC(fn_802D6A9C(), *(s32*)(this_ + 0x4), (u16)*(s32*)(this_ + 0x250)) == 1) {
-                *(s32*)(this_ + 0x234) = 0x10;
-                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 0x4) + *(u8*)(this_ + 0x256), *(s32*)(this_ + 0x250), (u16)*(s32*)(this_ + 0x234));
-                *(u8*)(this_ + 0x11c) = 0;
+        *(u16*)(tileSwitch + 0x254) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4), *(s32*)(tileSwitch + 0x250));
+        *(s32*)(tileSwitch + 0x230) = 0;
+        if (*(s32*)(tileSwitch + 0x234) == 0x30) {
+            *(s32*)(tileSwitch + 0x240) = 2;
+            fn_802D4874(fn_802D6A9C(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250), tileInfoA, tileInfoB);
+            if (fn_802D4ADC(fn_802D6A9C(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250)) == 1) {
+                *(s32*)(tileSwitch + 0x234) = 0x10;
+                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
+                *(u8*)(tileSwitch + 0x11c) = 0;
             }
-        } else if (*(s32*)(this_ + 0x234) >= 0x8b && *(s32*)(this_ + 0x234) <= 0x8e) {
-            if (fn_802D49A8(fn_802D6A9C(), *(s32*)(this_ + 0x4), (u16)*(s32*)(this_ + 0x250)) == 1) {
-                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 0x4) + *(u8*)(this_ + 0x256), *(s32*)(this_ + 0x250), (u16)*(s32*)(this_ + 0x234));
-                *(s32*)(this_ + 0x230) = 1;
+        } else if (*(s32*)(tileSwitch + 0x234) >= 0x8b && *(s32*)(tileSwitch + 0x234) <= 0x8e) {
+            if (fn_802D49A8(fn_802D6A9C(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250)) == 1) {
+                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
+                *(s32*)(tileSwitch + 0x230) = 1;
             }
-        } else if (*(s32*)(this_ + 0x234) == 0x17 || *(s32*)(this_ + 0x234) == 0x16) {
-            *(s32*)(this_ + 0x240) = 2;
-        } else if (*(s32*)(this_ + 0x234) == 0x3ee || *(s32*)(this_ + 0x234) == 0x3ef) {
-            *(s32*)(this_ + 0x240) = 3;
+        } else if (*(s32*)(tileSwitch + 0x234) == 0x17 || *(s32*)(tileSwitch + 0x234) == 0x16) {
+            *(s32*)(tileSwitch + 0x240) = 2;
+        } else if (*(s32*)(tileSwitch + 0x234) == 0x3ee || *(s32*)(tileSwitch + 0x234) == 0x3ef) {
+            *(s32*)(tileSwitch + 0x240) = 3;
         }
-        if ((*(u32*)(this_ + 0x90) >> 27) != 0 && ((ActorV*)this_)->s2C() == 1) {
-            *(u8*)(this_ + 0x24c) = 0;
+        if ((*(u32*)(tileSwitch + 0x90) >> 27) != 0 && ((ActorV*)tileSwitch)->s2C() == 1) {
+            *(u8*)(tileSwitch + 0x24c) = 0;
         }
-        if (*(s32*)(this_ + 0x23c) == 2 && ((ActorV*)this_)->s2C() == 0) {
-            *(s32*)(this_ + 0x230) = 3;
-            if (*(u16*)(this_ + 0x254) == *(s32*)(this_ + 0x234)) {
-                switch (*(s32*)(this_ + 0x234)) {
+        if (*(s32*)(tileSwitch + 0x23c) == 2 && ((ActorV*)tileSwitch)->s2C() == 0) {
+            *(s32*)(tileSwitch + 0x230) = 3;
+            if (*(u16*)(tileSwitch + 0x254) == *(s32*)(tileSwitch + 0x234)) {
+                switch (*(s32*)(tileSwitch + 0x234)) {
                 case 0x9e:
-                    *(u16*)(this_ + 0x254) = 0xdc;
+                    *(u16*)(tileSwitch + 0x254) = 0xdc;
                     break;
                 }
             }
-            ((ActorV*)this_)->s0C();
-        } else if (*(u8*)(this_ + 0x11c) != 0) {
-            ((ActorV*)this_)->s0C();
+            ((ActorV*)tileSwitch)->s0C();
+        } else if (*(u8*)(tileSwitch + 0x11c) != 0) {
+            ((ActorV*)tileSwitch)->s0C();
         }
     } else {
-        *(u8*)(this_ + 0x11c) = 0;
+        *(u8*)(tileSwitch + 0x11c) = 0;
     }
 }
 
