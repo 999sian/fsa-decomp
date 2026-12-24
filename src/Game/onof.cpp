@@ -362,7 +362,7 @@ extern "C" void fn_802A3884(void* g, void* pos, s32 a, s32 kind, s32 b);
 // ONOF init: centres the switch on its tile, unpacks the spawn param, and sets the starting
 // state: a switch whose player rule matches the number of players starts stuck on; otherwise
 // it starts on only when its room switch flag is already set (types 3 and 4), else off.
-extern "C" void fn_802CBC70(OnofActor* this_) {
+extern "C" void Onof_Init(OnofActor* this_) {
     this_->field_0C.x = this_->field_0C.x + lbl_80540DB0;
     this_->field_0C.y = this_->field_0C.y + lbl_80540DB0;
     this_->mSwitchId = this_->field_90 >> 27;
