@@ -396,9 +396,9 @@ static inline void PutTileBlockBelow(s32 baseRoom, s32 tile, s32 offset) {
     u32 room;
     u16 value;
     const u16* row;
+    s32 rowTile;
     s32 column;
     s32 j;
-    s32 rowTile;
     rowTile = tile + 0x10;
     if ((tile & 0x100) != (rowTile & 0x100)) {
         rowTile = tile + 0x110;
