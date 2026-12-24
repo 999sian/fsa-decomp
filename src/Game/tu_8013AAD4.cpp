@@ -92,7 +92,7 @@ extern "C" s32 fn_8030DFE8(void* subObj, void* matrix);
 extern "C" void fn_802FF3B0(void* p);
 extern "C" void fn_802FF2D8(void* p);
 extern "C" void fn_8013DA10(void* p);
-extern "C" void fn_80158F70(void* p);
+extern "C" void LightRenderer_DrawOverlay(void* p);
 extern "C" void fn_8013D908(void* p);
 extern "C" void __sinit_tu_8013C5C8_cpp_8013D6E4(void* p);
 extern "C" void fn_8015F9C0(void* p);
@@ -448,7 +448,7 @@ extern "C" void fn_8013B71C(GraphicsMgr* graphics) {
         }
         fn_8013DA10(graphics->particleRenderer);
         j3dSys.drawInit();
-        fn_80158F70(graphics->unk_0x2C);
+        LightRenderer_DrawOverlay(graphics->unk_0x2C);
     }
     fn_8013D908(graphics->particleRenderer);
     if (graphics->unk_0x39 == 0 || lbl_8053AAF8->mode == 4 || lbl_8053AAF8->mode == 6) {

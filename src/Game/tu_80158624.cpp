@@ -328,7 +328,7 @@ extern "C" u32 lbl_80543F28;
 extern "C" void fn_8013B460(void* this_);
 #pragma push
 #pragma opt_propagation off
-extern "C" void fn_80158F70(char* p) {
+extern "C" void LightRenderer_DrawOverlay(char* p) {
     f32 w;
     f32 h;
 
