@@ -140,7 +140,11 @@ static inline void sykyRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
     m[1][2] = s * (cs * sy - sx * cz);
     m[2][2] = s * (cx * cy);
 }
-#pragma opt_propagation off
+static inline SykyAfState* sykyState() { return (SykyAfState*)lbl_8053AF10; }
+static inline void sykySetCount(SykyAfState* state, s32 idx, u8 v) { state->setCount(idx, v); }
+static inline void sykySetShots(s32 idx, s32 n) { ((SykyAfState*)lbl_8053AF10)->setCount(idx, 10 - n); }
+static inline void sykySetShotsC(s32 idx, u8 n) { ((SykyAfState*)lbl_8053AF10)->setCount(idx, n); }
+static inline s32 sykyShotsLeft(s32 idx) { return 10 - gShotCounts[idx]; }
 extern "C" void fn_8019E37C(u8* p) {
     switch (*(s32*)(p + 0x268)) {
     case 0: {
