@@ -56,7 +56,7 @@ struct PukuResMgr {
 struct PukuGameRes { u8 pad[0xa4]; PukuResMgr* res; };
 extern "C" PukuGameRes* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
-extern "C" char lbl_8046CA50[];
+extern "C" char sEnemyBoth2SobName_8046CA50[];
 extern "C" char lbl_804668A8[];
 extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern "C" void fn_803075AC(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
@@ -92,7 +92,7 @@ extern "C" void EnemyBoth2_Draw(Actor* thisObj) {
 	} else {
 		s32 frame = *(s32*)(p + 0x234) + 0x70;
 		if (*(s32*)(p + 4) < 8) {
-			void* res = lbl_8053AAF8->res->get(0x534F4220, lbl_8046CA50);
+			void* res = lbl_8053AAF8->res->get(0x534F4220, sEnemyBoth2SobName_8046CA50);
 			fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), p + 0xc, res, frame, 1.0f, 1.0f, &rec);
 		}
 		fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234) + 0x70, flag != 0, 2, -1, 1, 0, 0);
