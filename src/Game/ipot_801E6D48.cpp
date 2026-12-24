@@ -328,18 +328,17 @@ extern "C" void fn_801D0ED0(void* this_);
 extern "C" void fn_80210990(void* this_, s32 type, void* box);
 extern "C" s16 fn_801F6874(s32 type);
 
-#pragma opt_common_subs off
+#pragma opt_common_subs reset
 extern "C" void fn_801E77A0(void* this_) {
-    u8* p = (u8*)this_;
+    char* p = (char*)this_;
     fn_801D0ED0(p);
     *(u32*)(p + 0x98) = *(u32*)(p + 0x90) & 3;
     *(u32*)(p + 0x2b4) = (*(u32*)(p + 0x90) >> 2) & 0x1f;
-    u32 params = *(u32*)(p + 0x90);
-    if ((params >> 21) & 1) {
+    if ((*(u32*)(p + 0x90) >> 21) & 1) {
         *(u32*)(p + 0x230) |= 0x8000;
-    } else if ((params >> 23) & 1) {
+    } else if ((*(u32*)(p + 0x90) >> 23) & 1) {
         *(u32*)(p + 0x230) |= 0x2000;
-    } else if ((params >> 22) & 1) {
+    } else if ((*(u32*)(p + 0x90) >> 22) & 1) {
         *(u32*)(p + 0x230) |= 0x4000;
     }
     f32 one = 1.0f;
@@ -365,15 +364,13 @@ extern "C" void fn_801E77A0(void* this_) {
     *(u32*)(p + 0x230) |= 0x380;
     *(s32*)(p + 0x108) = 1000;
     *(s32*)(p + 0x244) = *(s32*)(p + 0x108);
-    *(s16*)(p + 0x2b0) = fn_801F6874(*(s32*)(p + 0x98));
+    *(u16*)(p + 0x2b0) = fn_801F6874(*(s32*)(p + 0x98));
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x250) = -1;
     *(f32*)(p + 0x254) = 0.0f;
     *(f32*)(p + 0x258) = 0.0f;
-    return;
 }
-#pragma opt_common_subs reset
 extern "C" void* fn_801E78F0(void* this_) {
     fn_80210AB4(this_);
     *(void**)this_ = lbl_804A5418;
