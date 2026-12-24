@@ -358,7 +358,8 @@ static inline void oiwaUpdate(char* this_) {
     } else {
         area = (f32*)(mgr + 0xdc);
     }
-    if (50.0f + area[3] < *(f32*)(this_ + 0x10)) {
+    off = area;
+    if (50.0f + off[3] < *(f32*)(this_ + 0x10)) {
         *(u8*)(this_ + 0x11c) = 0;
     }
 }
