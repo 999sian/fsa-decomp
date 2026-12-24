@@ -1099,7 +1099,7 @@ extern "C" void fn_803511F0(u8* self) {
     *(s32*)(self + 0x248) = 0xa;
     *(s32*)(self + 0x274) = -1;
     *(s32*)(self + 0x268) = *(s32*)(self + 0x264);
-    f32 dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x24);
+    f32 dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x24); // offset from start
     f32 dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x28);
     if (tu8034_length2(dx, dy) > lbl_80542608) {
         *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x24);
