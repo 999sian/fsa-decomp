@@ -149,19 +149,6 @@ static inline void Tu80390818_release2(s32 id) {
     }
 }
 
-static inline void Tu80390818_clearSlots(Tu80390818* t, s32 i) {
-    s32 id = t->m48->m180[i];
-    if (id >= 0) {
-        Tu80390818_releaseActor(id);
-        t->m48->m180[i] = -1;
-    }
-    id = t->m4C->m180[i];
-    if (id >= 0) {
-        Tu80390818_releaseActor(id);
-        t->m4C->m180[i] = -1;
-    }
-}
-
 extern "C" s32 fn_803908D0(Tu80390818* t) {
     for (s32 i = 0; i < 4; i++) {
         s32 id = t->m48->m180[i];
@@ -518,6 +505,8 @@ extern "C" void fn_803913E0(Tu80390818* t) {
 #pragma optimization_level 4
 #pragma opt_strength_reduction on
 extern "C" void fn_80391678(Tu80390818* t) {
+    s32 id;
+    s32 i;
     t->m08 = 0;
     t->m20 = 0;
     t->m24 = 0;
@@ -542,8 +531,17 @@ extern "C" void fn_80391678(Tu80390818* t) {
     if (lbl_8053AD78->mED != 0 && t->m18 == lbl_8053AD78->m110) {
         lbl_8053AD78->mED = 0;
     }
-    for (s32 i = 0; i < 4; i++) {
-        Tu80390818_clearSlots(t, i);
+    for (i = 0; i < 4; i++) {
+        id = t->m48->m180[i];
+        if (id >= 0) {
+            Tu80390818_release2(id);
+            t->m48->m180[i] = -1;
+        }
+        id = t->m4C->m180[i];
+        if (id >= 0) {
+            Tu80390818_release2(id);
+            t->m4C->m180[i] = -1;
+        }
     }
 }
 #pragma optimization_level 3
