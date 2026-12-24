@@ -315,7 +315,7 @@ extern "C" void fn_8033FE04(char* p) {
                     }
                     fn_801BACE8(p, 0);
                 }
-                ltzrT1(p, i);
+                ltzrTouch(p, i);
             }
         }
         if (*(s32*)(p + 0x248) == 5) {
@@ -363,7 +363,7 @@ extern "C" void fn_8033FE04(char* p) {
     case 5:
         ltzrResetBox(p);
         for (s32 i = 0; i < 4; i++) {
-            ltzrT1(p, i);
+            ltzrTouch(p, i);
         }
         if (*(s32*)(p + 0x24c) > 1 && fn_801D21F0(p + 0x270)) {
             fn_801BACE8(p, 0);
