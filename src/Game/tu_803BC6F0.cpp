@@ -4191,6 +4191,10 @@ extern "C" void fn_803CABAC(u8* p) {
     }
 }
 
+// Binds the pane under key `key[idx]` to the panel in cell `cell` of `p`
+static inline void bindKeyCell(u8* p, s32 cell, const u8* key, s32 idx, u8 flag) {
+    fn_804023D0(*(void**)(p+cell),((J2DPane*)*(void**)(p+8))->search(((const u64*)key)[idx]),flag);
+}
 #pragma opt_propagation off
 #pragma opt_lifetimes on
 extern "C" void fn_803CB3DC(u8* p) {
@@ -4218,8 +4222,8 @@ extern "C" void fn_803CB3DC(u8* p) {
  if(*(s16*)(p+0xd8)>a+off) {
  ((Fn5Fn)fn_80402B10)(*(void**)(p+0x38+*id*4),b,0,lbl_80543458,lbl_80543498);
  fn_80402628(*(void**)(p+0x38+*id*4),b,(*(u8**)(p+0x38+*id*4))[0x28],0);
- s32 idx=*id;
  s32 cell;
+ s32 idx=*id;
 #define KB(o, fl) { const u64* key = (const u64*)(base + o); fn_804023D0(*(void**)(p+cell),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[fl]); }
  { const u64* key = (const u64*)(base + 0x780); fn_804023D0(*(void**)(p+(cell=idx*4+0x38)),((J2DPane*)*(void**)(p+8))->search(key[idx]),p[0x125]); }
  KB(0x768,0x126) KB(0x750,0x127) KB(0x6c8,0x128) KB(0x6b0,0x129) KB(0x698,0x12a) KB(0x680,0x12b)
