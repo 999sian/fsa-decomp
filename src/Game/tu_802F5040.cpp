@@ -217,7 +217,7 @@ extern "C" s32 fn_8030AAF4(s32 i);
 extern "C" s32 AnimTable_IsField0xe0LessThan3(void* table, s32 slot);
 
 extern void* lbl_8053AD30;
-extern u8 lbl_8053ACF0[4];
+extern u8 gPlayerFadeLevel[4];
 extern u8 lbl_80506D88[];
 extern u8 lbl_80506D98[];
 extern void* lbl_8053AAF8;
@@ -2995,7 +2995,7 @@ extern "C" void fn_802FF0EC(u8* p) {
     s32* pD98 = (s32*)lbl_80506D98;
     u8* pCell = p;
     u8* pVal = p;
-    u8* pBias = lbl_8053ACF0;
+    u8* pBias = gPlayerFadeLevel;
     do {
         if (p[i + 0x148] != 0 && *(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 0xc) {
             if (p[0x214] != 0) {

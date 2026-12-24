@@ -52,7 +52,7 @@ extern u8 lbl_8053ACD4[4];
 extern u8 lbl_8053ACE0[4];
 extern u8 gPlayerFadeType[4];
 extern u8 gPlayerFadePhase[4];
-extern u8 lbl_8053ACF0[4];
+extern u8 gPlayerFadeLevel[4];
 extern u8 lbl_8053ACF4[4];
 extern u8 lbl_8053ACF8[4];
 extern u8 lbl_8053ACFC[4];
@@ -377,7 +377,7 @@ static inline s32 tu80301_slotRank(const Slot_80301CD0* slot) {
 extern "C" u8 fn_80301CD0(void* p) {
     s32 i = fn_8022F340();
     if (gPlayerFadeType[i] != 0 &&
-        (gPlayerFadePhase[i] < 2 || (gPlayerFadePhase[i] == 2 && lbl_8053ACF0[i] < 0x10))) {
+        (gPlayerFadePhase[i] < 2 || (gPlayerFadePhase[i] == 2 && gPlayerFadeLevel[i] < 0x10))) {
         return 1;
     }
     return 0;
@@ -394,7 +394,7 @@ extern "C" u8 fn_8023ED8C(s32 p);
 extern "C" s32 fn_8023ECF0(s32 p);
 extern "C" void fn_80301D54(s32 p) {
     s32 i = ((s32 (*)(s32))fn_8022F340)(p);
-    if (lbl_8053ACF0[i] == 0) {
+    if (gPlayerFadeLevel[i] == 0) {
         gPlayerFadeType[i] = 0;
         gPlayerFadePhase[i] = 0;
         lbl_8053ACF4[i] = 0;
@@ -863,7 +863,7 @@ extern "C" void fn_80303CE4(s32 i) {
     ((u32*)lbl_80506D98)[i] = 0;
     gPlayerFadeType[i] = 0;
     gPlayerFadePhase[i] = 0;
-    lbl_8053ACF0[i] = 0;
+    gPlayerFadeLevel[i] = 0;
     lbl_8053ACF8[i] = 0;
     lbl_8053ACFC[i] = 0;
     lbl_80504A28[i] = lbl_80504A18[i] = j = 0;
@@ -1076,24 +1076,24 @@ extern "C" u8* fn_80403328(const char*);
 static inline void tu80301_fadeStep(s32 i,s32 owner,bool advance) {
     switch(gPlayerFadePhase[i]) {
     case 0:
-        if(gPlayerFadeType[i]){lbl_8053ACF0[i]=0;gPlayerFadePhase[i]++;}
+        if(gPlayerFadeType[i]){gPlayerFadeLevel[i]=0;gPlayerFadePhase[i]++;}
         break;
     case 1:
-        lbl_8053ACF0[i]++;
-        if((gPlayerFadeType[i]==1&&fn_8022F64C(owner))||(gPlayerFadeType[i]!=1&&lbl_8053ACF0[i]>=lbl_8053ACF4[i])){
-            lbl_8053ACF0[i]=0;gPlayerFadePhase[i]++;
+        gPlayerFadeLevel[i]++;
+        if((gPlayerFadeType[i]==1&&fn_8022F64C(owner))||(gPlayerFadeType[i]!=1&&gPlayerFadeLevel[i]>=lbl_8053ACF4[i])){
+            gPlayerFadeLevel[i]=0;gPlayerFadePhase[i]++;
         }
         break;
     case 2:
-        if(gPlayerFadeType[i]==1){if(lbl_8053ACF0[i]<31)lbl_8053ACF0[i]++;else if(advance)gPlayerFadePhase[i]++;}
-        else{if(lbl_8053ACF0[i]<16)lbl_8053ACF0[i]++;else if(advance)gPlayerFadePhase[i]++;}
+        if(gPlayerFadeType[i]==1){if(gPlayerFadeLevel[i]<31)gPlayerFadeLevel[i]++;else if(advance)gPlayerFadePhase[i]++;}
+        else{if(gPlayerFadeLevel[i]<16)gPlayerFadeLevel[i]++;else if(advance)gPlayerFadePhase[i]++;}
         break;
     case 3:
-        if(advance){if(lbl_8053ACF0[i])lbl_8053ACF0[i]--;break;}
+        if(advance){if(gPlayerFadeLevel[i])gPlayerFadeLevel[i]--;break;}
     default:
-        if(advance){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;lbl_8053ACF0[i]=0;lbl_8053ACF4[i]=0;}
-        else if(lbl_8053ACF0[i]==0){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;lbl_8053ACF4[i]=0;}
-        else lbl_8053ACF0[i]--;
+        if(advance){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;gPlayerFadeLevel[i]=0;lbl_8053ACF4[i]=0;}
+        else if(gPlayerFadeLevel[i]==0){gPlayerFadeType[i]=0;gPlayerFadePhase[i]=0;lbl_8053ACF4[i]=0;}
+        else gPlayerFadeLevel[i]--;
     }
 }
 static inline void tu80301_fadeCounter(s32 owner) {
@@ -2261,7 +2261,7 @@ extern "C" s32 fn_8030905C(s32 self) {
         ((u32*)lbl_80506D98)[i] = 0;
         gPlayerFadeType[i] = 0;
         gPlayerFadePhase[i] = 0;
-        lbl_8053ACF0[i] = 0;
+        gPlayerFadeLevel[i] = 0;
         lbl_8053ACF8[i] = 0;
         lbl_8053ACFC[i] = 0;
         ((u32*)lbl_80506DD8)[i] = 0;
