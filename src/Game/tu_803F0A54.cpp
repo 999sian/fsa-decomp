@@ -559,6 +559,11 @@ static inline f32 tu803F_ease(s32 d, f32 div) {
     return (f32)(d * d) / div;
 }
 
+static inline void tu803F_slide(f32* out, f32 scale, s32 d, f32 div) {
+    f32 rate = tu803F_ease(d, div);
+    *out = scale * rate;
+}
+
 static inline f32 tu803F_getPaneY(u8* p, u64 tag) {
     return (*(J2DPane**)(p + 0xc))->search(tag)->getBounds()->i.y;
 }
@@ -2117,13 +2122,9 @@ extern "C" void fn_803F943C(u8* p) {
 }
 
 extern const f32 lbl_805437D0;
+#pragma opt_lifetimes off
 extern "C" void fn_803F9EA8(u8* p) {
     u8* base = (u8*)lbl_80478A60;
-    s32 i;
-    int start;
-    s32 stop;
-    s32 offset;
-    s32 j;
     f32 fade;
     f32 span;
     void* r;
@@ -2132,71 +2133,54 @@ extern "C" void fn_803F9EA8(u8* p) {
     JGeometry::TVec3f v1;
     JGeometry::TVec3f v2;
 
-    *(s16*)(p + 0x240) += 1;
+    (*(s16*)(p + 0x240))++;
     if (*(s16*)(p + 0x240) > 0) {
-        if (*(s16*)(p + 0x240) < 0x19) {
-            fade = tu803F_ease(0x19 - *(s16*)(p + 0x240), lbl_805437C0);
-            *(f32*)(p + 0x9c) = lbl_80543764 * fade;
-            fade = tu803F_ease(0x19 - *(s16*)(p + 0x240), lbl_805437C0);
-            *(f32*)(p + 0xa8) = lbl_80543768 * fade;
-            fade = (f32)*(s16*)(p + 0x240) / lbl_80543788;
-            if (fade < lbl_8054372C) fade = lbl_8054372C;
-            else if (fade > lbl_80543730) fade = lbl_80543730;
-            fadePanes803F(p, (const u64*)(base + 0x3c0), 0x22, 0x2c4, fade);
-            fade = (f32)*(s16*)(p + 0x240) / lbl_80543788;
-            if (fade < lbl_8054372C) fade = lbl_8054372C;
-            else if (fade > lbl_80543730) fade = lbl_80543730;
-            fadePanes803F(p, (const u64*)(base + 0x338), 0xb, 0x2af, fade);
+        if (*(s16*)(p + 0x240) < 25) {
+            f32 rate = tu803F_ease(25 - *(s16*)(p + 0x240), 625.0f);
+            *(f32*)(p + 0x9c) = -300.0f * rate;
+            f32 rate2 = tu803F_ease(25 - *(s16*)(p + 0x240), 625.0f);
+            *(f32*)(p + 0xa8) = -100.0f * rate2;
+            fade = (f32)*(s16*)(p + 0x240) / 25.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            tu803F_setLinkAlphas(p, (u64*)(base + 0x3c0), p + 0x2c4, 34, fade);
+            fade = (f32)*(s16*)(p + 0x240) / 25.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            tu803F_setLinkAlphas(p, (u64*)(base + 0x338), p + 0x2af, 11, fade);
         } else {
-            *(f32*)(p + 0xa8) = lbl_8054372C;
-            *(f32*)(p + 0x9c) = lbl_8054372C;
-            fadePanes803F(p, (const u64*)(base + 0x3c0), 0x22, 0x2c4, lbl_80543730);
-            fadePanes803F(p, (const u64*)(base + 0x338), 0xb, 0x2af, lbl_80543730);
+            *(f32*)(p + 0x9c) = *(f32*)(p + 0xa8) = 0.0f;
+            tu803F_setLinkAlphas(p, (u64*)(base + 0x3c0), p + 0x2c4, 34, 1.0f);
+            tu803F_setLinkAlphas(p, (u64*)(base + 0x338), p + 0x2af, 11, 1.0f);
         }
     }
-    if (*(s16*)(p + 0x240) > 0x19) {
-        if (*(s16*)(p + 0x240) < 0x2d) {
-            *(f32*)(p + 0xb4) = lbl_80543754 * tu803F_ease(0x14 - (*(s16*)(p + 0x240) - 0x19), lbl_80543778);
-            *(f32*)(p + 0xb8) = lbl_80543754 * tu803F_ease(0x14 - (*(s16*)(p + 0x240) - 0x19), lbl_80543778);
-            fade = (f32)(*(s16*)(p + 0x240) - 0x19) / lbl_805437D0;
-            if (fade < lbl_8054372C) fade = lbl_8054372C;
-            else if (fade > lbl_80543730) fade = lbl_80543730;
-            fadePanes803F(p, (const u64*)(base + 0x390), 6, 0x2ba, fade);
+    if (*(s16*)(p + 0x240) > 25) {
+        if (*(s16*)(p + 0x240) < 45) {
+            f32 rate = tu803F_ease(20 - (*(s16*)(p + 0x240) - 25), 400.0f);
+            *(f32*)(p + 0xb4) = -200.0f * rate;
+            f32 rate2 = tu803F_ease(20 - (*(s16*)(p + 0x240) - 25), 400.0f);
+            *(f32*)(p + 0xb8) = -200.0f * rate2;
+            fade = (f32)(*(s16*)(p + 0x240) - 25) / 20.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            tu803F_setLinkAlphas(p, (u64*)(base + 0x390), p + 0x2ba, 6, fade);
         } else {
-            *(f32*)(p + 0xb8) = lbl_8054372C;
-            *(f32*)(p + 0xb4) = lbl_8054372C;
-            fadePanes803F(p, (const u64*)(base + 0x390), 6, 0x2ba, lbl_80543730);
+            *(f32*)(p + 0xb4) = *(f32*)(p + 0xb8) = 0.0f;
+            tu803F_setLinkAlphas(p, (u64*)(base + 0x390), p + 0x2ba, 6, 1.0f);
         }
     }
-    start = 0;
-    j = 0;
-    offset = start;
-    stop = 15;
-    for (; j < 4; j++, start += 5, stop += 5, offset += 5) {
-        if (*(s16*)(p + 0x240) > start) {
-            if (*(s16*)(p + 0x240) < stop) {
-                *(f32*)(p + 0xdc + j * 4) = lbl_8054376C * tu803F_ease(15 - (*(s16*)(p + 0x240) - offset), lbl_8054378C);
-                fade = (f32)(*(s16*)(p + 0x240) - offset) / lbl_805437C4;
-                if (fade < lbl_8054372C) fade = lbl_8054372C;
-                else if (fade > lbl_80543730) fade = lbl_80543730;
-                u8* alphaBase = p + j * 9;
-                const u64* groupTags = (const u64*)(base + 0x4d0) + j * 9;
-                for (i = 0; i < 9; i++, alphaBase++, groupTags++) {
-                    J2DPane* pane = (*(J2DPane**)(p + 8))->search(groupTags[0]);
-                    f32 alpha = alphaBase[0x2ee];
-                    alpha *= fade;
-                    pane->setAlpha((u8)alpha);
-                }
+    for (s32 k = 0; k < 4; k++) {
+        if (*(s16*)(p + 0x240) > (int)k * 5) {
+            if (*(s16*)(p + 0x240) < k * 5 + 15) {
+                f32 rate = tu803F_ease(15 - (*(s16*)(p + 0x240) - k * 5), 225.0f);
+                *(f32*)(p + 0xdc + k * 4) = 200.0f * rate;
+                fade = (f32)(*(s16*)(p + 0x240) - k * 5) / 15.0f;
+                if (fade < 0.0f) fade = 0.0f;
+                else if (fade > 1.0f) fade = 1.0f;
+                tu803F_setLinkAlphas(p, (u64*)(base + 0x4d0) + k * 9, p + 0x2ee + k * 9, 9, fade);
             } else {
-                *(f32*)(p + 0xdc + j * 4) = lbl_8054372C;
-                u8* alphaBase = p + j * 9;
-                const u64* groupTags = (const u64*)(base + 0x4d0) + j * 9;
-                for (i = 0; i < 9; i++, alphaBase++, groupTags++) {
-                    J2DPane* pane = (*(J2DPane**)(p + 8))->search(groupTags[0]);
-                    f32 alpha = alphaBase[0x2ee];
-                    alpha *= lbl_80543730;
-                    pane->setAlpha((u8)alpha);
-                }
+                *(f32*)(p + 0xdc + k * 4) = 0.0f;
+                tu803F_setLinkAlphas(p, (u64*)(base + 0x4d0) + k * 9, p + 0x2ee + k * 9, 9, 1.0f);
             }
         }
     }
@@ -2207,58 +2191,58 @@ extern "C" void fn_803F9EA8(u8* p) {
     }
 
     const u64* tags = (const u64*)(base + 0x7d8);
-    for (i = 0; i < 4; i++) {
-        if ((lbl_8053AAF8[0x82] & (u8)(1 << (i + 4))) && lbl_8054372C == *(f32*)(p + i * 4 + 0xdc)) {
-            *(s32*)(p + i * 4 + 0x210) += 1;
-            if (*(s32*)(p + i * 4 + 0x210) >= 0x82) {
-                *(s32*)(p + i * 4 + 0x210) = 0x64;
+    for (s32 player = 0; player < 4; player++) {
+        if ((lbl_8053AAF8[0x82] & (u8)(1 << (player + 4))) && 0.0f == *(f32*)(p + player * 4 + 0xdc)) {
+            *(s32*)(p + player * 4 + 0x210) += 1;
+            if (*(s32*)(p + player * 4 + 0x210) >= 0x82) {
+                *(s32*)(p + player * 4 + 0x210) = 0x64;
             }
-            if (*(s32*)(p + i * 4 + 0x210) == 0xb) {
-                ((u8*)*(void**)(p + i * 4 + 0x78))[0x44] = 0;
-                ((u8*)*(void**)(p + i * 4 + 0x78))[0x45] = 0;
+            if (*(s32*)(p + player * 4 + 0x210) == 0xb) {
+                ((u8*)*(void**)(p + player * 4 + 0x78))[0x44] = 0;
+                ((u8*)*(void**)(p + player * 4 + 0x78))[0x45] = 0;
                 t1 = 0x10001;
-                (*(FsaMenuAction**)(p + i * 4 + 0x78))->setAction(&t1);
-            } else if (*(s32*)(p + i * 4 + 0x210) == 0x24) {
-                r = (*(J2DPane**)(p + 8))->search(tags[i]);
+                (*(FsaMenuAction**)(p + player * 4 + 0x78))->setAction(&t1);
+            } else if (*(s32*)(p + player * 4 + 0x210) == 0x24) {
+                r = (*(J2DPane**)(p + 8))->search(tags[player]);
                 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 8))->search(tags[i]);
+                r = (*(J2DPane**)(p + 8))->search(tags[player]);
                 *(f32*)(p + 0x88) = (lbl_805437A0 * (span * lbl_80543720 + *(f32*)((u8*)r + 0x30))) /
                                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-                r = (*(J2DPane**)(p + 8))->search(tags[i]);
+                r = (*(J2DPane**)(p + 8))->search(tags[player]);
                 span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-                r = (*(J2DPane**)(p + 8))->search(tags[i]);
+                r = (*(J2DPane**)(p + 8))->search(tags[player]);
                 *(f32*)(p + 0x8c) = (lbl_805437A4 * (lbl_80543728 + (span * lbl_80543720 + *(f32*)((u8*)r + 0x34)))) /
                                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
                 *(f32*)(p + 0x90) = lbl_8054372C;
-                ((u8*)*(void**)(p + i * 4 + 0x78))[0x44] = 0;
-                ((u8*)*(void**)(p + i * 4 + 0x78))[0x45] = 0;
+                ((u8*)*(void**)(p + player * 4 + 0x78))[0x44] = 0;
+                ((u8*)*(void**)(p + player * 4 + 0x78))[0x45] = 0;
                 t2 = 0x2000E;
-                (*(FsaMenuAction**)(p + i * 4 + 0x78))->setAction(&t2);
+                (*(FsaMenuAction**)(p + player * 4 + 0x78))->setAction(&t2);
                 v1.set(lbl_805437CC + *(f32*)(p + 0x88), *(f32*)(p + 0x8c) - lbl_805437C8, *(f32*)(p + 0x90));
                 SpawnParticleEffect(0, &v1.x, 0xcb, 1, 0, 0, 0, 1, lbl_80543730);
                 v2.set(lbl_805437CC + *(f32*)(p + 0x88), *(f32*)(p + 0x8c) - lbl_805437C8, *(f32*)(p + 0x90));
                 SpawnParticleEffect(0, &v2.x, 0xcc, 1, 0, 0, 0, 1, lbl_80543730);
             }
         } else {
-            *(s32*)(p + i * 4 + 0x210) = 0;
+            *(s32*)(p + player * 4 + 0x210) = 0;
         }
     }
 
-    if (*(s16*)(p + 0x240) >= 0x4b) {
+    if (*(s16*)(p + 0x240) >= 75) {
         *(s16*)(p + 0x240) = 0;
         *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
         *(s32*)(p + 0x1c4) = 5;
     }
-    (*(J2DPane**)(p+8))->search(0x4e646174613033ULL)->move(*(f32*)(p+0x94),*(f32*)(p+0x98)+*(f32*)(p+0x9c));
-    (*(J2DPane**)(p+8))->search(0x4e646174613035ULL)->move(*(f32*)(p+0xa0),*(f32*)(p+0xa4)+*(f32*)(p+0xa8));
-    (*(J2DPane**)(p+8))->search(0x4e646174613036ULL)->move(*(f32*)(p+0xac),*(f32*)(p+0xb0)+*(f32*)(p+0xb4));
-    PaneState_MoveFromCenter(*(void**)(p+0x74),lbl_8054372C,*(f32*)(p+0xb8));
-    (*(J2DPane**)(p+8))->search(0x50706c6c626b3032ULL)->move(*(f32*)(p+0xbc),*(f32*)(p+0xcc)+*(f32*)(p+0xdc));
-    (*(J2DPane**)(p+8))->search(0x50706c6c626b3132ULL)->move(*(f32*)(p+0xc0),*(f32*)(p+0xd0)+*(f32*)(p+0xe0));
-    (*(J2DPane**)(p+8))->search(0x50706c6c626b3232ULL)->move(*(f32*)(p+0xc4),*(f32*)(p+0xd4)+*(f32*)(p+0xe4));
-    (*(J2DPane**)(p+8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p+0xc8),*(f32*)(p+0xd8)+*(f32*)(p+0xe8));
+    (*(J2DPane**)(p + 8))->search(0x4e646174613033ULL)->move(*(f32*)(p + 0x94), *(f32*)(p + 0x98) + *(f32*)(p + 0x9c));
+    (*(J2DPane**)(p + 8))->search(0x4e646174613035ULL)->move(*(f32*)(p + 0xa0), *(f32*)(p + 0xa4) + *(f32*)(p + 0xa8));
+    (*(J2DPane**)(p + 8))->search(0x4e646174613036ULL)->move(*(f32*)(p + 0xac), *(f32*)(p + 0xb0) + *(f32*)(p + 0xb4));
+    PaneState_MoveFromCenter(*(void**)(p + 0x74), 0.0f, *(f32*)(p + 0xb8));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3032ULL)->move(*(f32*)(p + 0xbc), *(f32*)(p + 0xcc) + *(f32*)(p + 0xdc));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3132ULL)->move(*(f32*)(p + 0xc0), *(f32*)(p + 0xd0) + *(f32*)(p + 0xe0));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3232ULL)->move(*(f32*)(p + 0xc4), *(f32*)(p + 0xd4) + *(f32*)(p + 0xe4));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p + 0xc8), *(f32*)(p + 0xd8) + *(f32*)(p + 0xe8));
 }
-
+#pragma opt_lifetimes reset
 static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const u8* alphas, s32 n, f32 rate) {
     for (s32 i = 0; i < n; i++) {
         f32 alpha = alphas[i];
