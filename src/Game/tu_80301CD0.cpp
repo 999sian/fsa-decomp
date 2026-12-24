@@ -1088,7 +1088,7 @@ extern u8 lbl_8053AD04[4],lbl_8053AD28[4],lbl_8053AD34[4];
 extern volatile u8 gGbaLinkDone[4],gGbaLinkTimer[4];
 // The link transfer's read position and length.
 extern volatile u16 gGbaLinkReadPos[4];
-extern volatile u16 lbl_8053AD14[4];
+extern volatile u16 gGbaLinkLength[4];
 extern "C" s32 AnimTable_IsField0xe0LessThan3(void*,s32);
 extern "C" u8 fn_8022F64C(s32);
 extern "C" void fn_802F53F4(u8*,s32,u8*);
@@ -1141,7 +1141,7 @@ static inline void tu80301_fillPacket(s32 i) {
         u32 word = (high << 16) | low;
         ((u32*)PACKET_OF(i))[n + 2] = tu80301_swapWord(word);
         gGbaLinkReadPos[i] += 2;
-        if (gGbaLinkReadPos[i] >= lbl_8053AD14[i]) {
+        if (gGbaLinkReadPos[i] >= gGbaLinkLength[i]) {
             gGbaLinkDone[i] = 1;
             gGbaLinkTimer[i] = 0;
             ((Packet_80301CD0*)PACKET_OF(i))->code = 12;
@@ -1225,7 +1225,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 current->f10c = 0;
             } else if (lbl_8053AD20[i] == 1 && gGbaLinkDone[i] != 1) {
                 if (lbl_8053AD28[i] == 1) {
-                    gGbaLinkReadPos[i] = lbl_8053AD14[i];
+                    gGbaLinkReadPos[i] = gGbaLinkLength[i];
                     gGbaLinkDone[i] = 1;
                     gGbaLinkTimer[i] = 60;
                 } else {
@@ -1271,7 +1271,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     } else {
                         gGbaLinkTimer[i]++;
                         if (gGbaLinkTimer[i] > 40) {
-                            lbl_8053AD14[i] = gGbaLinkReadPos[i];
+                            gGbaLinkLength[i] = gGbaLinkReadPos[i];
                             gGbaLinkReadPos[i] = 0;
                             gGbaLinkDone[i] = 0;
                             lbl_8053AD28[i] = 1;
@@ -2296,7 +2296,7 @@ extern "C" s32 fn_8030905C(s32 self) {
             ((u16*)(gGbaLinkData + i * 0x100))[k] = 0;
         }
         gGbaLinkReadPos[i] = 0;
-        lbl_8053AD14[i] = 0;
+        gGbaLinkLength[i] = 0;
         gGbaLinkTimer[i] = 0;
         lbl_8053AD20[i] = 0;
         gGbaLinkDone[i] = 0;
