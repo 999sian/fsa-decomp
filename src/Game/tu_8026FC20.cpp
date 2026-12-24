@@ -72,7 +72,7 @@ bool fn_802574CC(void*, void*, void*, void*);
 bool fn_802570BC(void*, void*, void*, void*);
 u8 fn_80256F44(void*, void*, void*, void*);
 bool fn_802573E0(void*, void*, void*, void*);
-u8 fn_802738F0(char*, JGeometry::TBox2<f32>*, f32*, s32, s32);
+u8 Player_CheckAttackBoxHit(char*, JGeometry::TBox2<f32>*, f32*, s32, s32);
 u8 fn_80273FB8(char*, const JGeometry::TBox2<f32>*, s32, f32*);
 s32 fn_80241864(char*);
 s32 fn_80241544(char*);
@@ -1727,7 +1727,7 @@ inline bool boxOverlap(const JGeometry::TBox2<f32>& a, const JGeometry::TBox2<f3
     }
     return r;
 }
-u8 fn_802738F0(char* p, JGeometry::TBox2<f32>* box, f32* out, s32 a, s32 b) {
+u8 Player_CheckAttackBoxHit(char* p, JGeometry::TBox2<f32>* box, f32* out, s32 a, s32 b) {
     if (!fn_802413F0(p)) {
         return 0;
     }
@@ -1857,7 +1857,7 @@ u8 fn_80273E7C(char* p, const JGeometry::TBox2<f32>* box, s32 room, f32* out, s3
     n.x = -o[0];
     n.y = -o[1];
     b.addPos(n);
-    u8 r = fn_802738F0(p, &b, out, arg, 0);
+    u8 r = Player_CheckAttackBoxHit(p, &b, out, arg, 0);
     if (r == 1) {
         f32* o2 = roomOffset(room);
         out[0] += o2[0];
@@ -1879,7 +1879,7 @@ u8 fn_80274238(char* p, const JGeometry::TBox2<f32>* box, s32 room, f32* out, s3
     n.x = -o[0];
     n.y = -o[1];
     b.addPos(n);
-    u8 r = fn_802738F0(p, &b, out, arg, 1);
+    u8 r = Player_CheckAttackBoxHit(p, &b, out, arg, 1);
     if (r == 1) {
         f32* o2 = roomOffset(room);
         out[0] += o2[0];
