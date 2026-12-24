@@ -210,13 +210,13 @@ static inline void fsobPair(f32 px, f32 py, f32 sA, f32 cA, f32 sq, f32 cq, f32 
 static inline s32 fsobRound(f32 t) { return (s32)(t + (t > 0.0f ? 0.5f : -0.5f)); }
 static s8 lbl_8053AC44;
 static f32 lbl_8053AC40;
-#pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 tilt) {
-    f32 px, py, sA, cA, cq, sq, base, sk;
     if (lbl_8053AC44 == 0) {
         lbl_8053AC44 = 1;
         lbl_8053AC40 = -256.0f;
     }
+    f32 u1, px, py, u0, Y, f, X, sA, cA, cq, sq, base, sk;
     u16 ua = (u16)a;
     f32 t = 0.5f * (f32)(ua + (u16)b);
     s32 idx = (s32)(t + (t > lbl_8053F5FC ? 0.5f : -0.5f));
@@ -224,35 +224,35 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     px = pos[0];
     s16 d = (s16)((s16)idx - a);
     base = lbl_8053AC40;
-    f32 k = 1.0f / (4.0f * tilt);
-    sk = scale * k;
-    f32 ic = 1.0f / JMath::sincosTable_.mTable[(u16)d >> 5].second;
+    u0 = 1.0f;
+    sk = scale * (u0 / (4.0f * tilt));
     sA = JMath::sincosTable_.mTable[ua >> 5].first;
     cA = JMath::sincosTable_.mTable[ua >> 5].second;
+    f = 2.0f * (u0 / JMath::sincosTable_.mTable[(u16)d >> 5].second);
     s16 q = (s16)(d - 0x4000);
     cq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].second;
     sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
-    f32 u0 = 1.0f;
-    f32 u1 = 0.0f;
-    f32 f = 2.0f * ic;
-    f32 X = (sA * sq + cA * cq) * f;
-    f32 Y = (sA * cq - cA * sq) * f;
+    u1 = 0.0f;
+    X = sA * sq + cA * cq;
+    Y = sA * cq - cA * sq;
+    X *= f;
+    Y *= f;
     volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)0xCC008000;
     fifo->f32 = px + Y;
     fifo->f32 = base + (py + X);
     fifo->f32 = base;
     fifo->f32 = u0;
     fifo->f32 = sk;
-    Y = -Y;
+    f = -Y;
     X = -X;
-    fifo->f32 = px + Y;
+    fifo->f32 = px + f;
     fifo->f32 = base + (py + X);
     fifo->f32 = base;
     fifo->f32 = u1;
     fifo->f32 = sk;
 }
-
 #pragma opt_propagation reset
+#pragma opt_lifetimes reset
 
 extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
 extern "C" void fn_801E9C00(s16 angle, f32* out);
