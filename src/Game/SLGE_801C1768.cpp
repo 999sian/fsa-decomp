@@ -24,7 +24,7 @@ extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801C26D8(void);
 extern "C" u16 lbl_80469424[];
 extern "C" u16 lbl_8053EDB8;
-extern "C" f32 lbl_8053EDD0;
+extern "C" const f32 lbl_8053EDD0;
 extern "C" void* fn_801C0D70(void);
 extern "C" void* fn_804032E8(u32 name, void* str);
 extern "C" u16 lbl_8053EDB0[3];
