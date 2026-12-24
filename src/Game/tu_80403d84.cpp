@@ -1836,6 +1836,7 @@ extern "C" void fn_8040B388(u8* self) {
 }
 
 #pragma opt_common_subs off
+#pragma opt_propagation off
 extern "C" void fn_8040B5A0(Slots208* obj) {
  u8* self = (u8*)obj;
  ++*(s32*)(self+0x380);
