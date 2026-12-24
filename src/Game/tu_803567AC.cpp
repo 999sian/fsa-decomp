@@ -406,7 +406,7 @@ extern "C" void fn_803573C4(char* this_) {
     *(f32*)(this_ + 0x64) = -8.0f;
     *(f32*)(this_ + 0x68) = 8.0f;
     *(f32*)(this_ + 0x6c) = 8.0f;
-    *(s32*)(this_ + 0x234) = *(s32*)(*(char**)(lbl_80472390 + *(s32*)(this_ + 0x250) * 16));
+    *(s32*)(this_ + 0x234) = ((MovingAnimEntry*)lbl_80472390)[*(s32*)(this_ + 0x250)].idle[0];
     *(u8*)(this_ + 0x194) = 1;
 }
 
