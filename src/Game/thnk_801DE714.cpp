@@ -1896,11 +1896,11 @@ extern "C" void fn_801E1AB4(void* this_, u8 flag) {
         param = 2;
         create = 1;
     } else {
-        ThnkWork* target = (ThnkWork*)thnkFindTarget(this_);
+        ThnkWork* target = (ThnkWork*)thnkFindTargetV((ThnkWork*)this_);
         pos[0] = target->mPosX;
         pos[1] = target->mPosY;
         pos[2] = target->mPosZ;
-        s32 state = target->mFlags;
+        s32 state = thnkTargetState(target);
         param = target->mSpawnParam;
         if (state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xd) {
             detach__5ActorFv(target);
@@ -1913,10 +1913,10 @@ extern "C" void fn_801E1AB4(void* this_, u8 flag) {
         ((ThnkWork*)this_)->mFlags &= ~0x8000;
         ((ThnkWork*)this_)->mRupeeId = Actor_CreateByID(GetActorPool(), 0x52555059, ((ThnkWork*)this_)->mRoom, pos, (u16)param | 0x10000, -1, -1);
         if (((ThnkWork*)this_)->mRupeeId >= 0) {
-            if (!flag && ((ThnkWork*)this_)->mTargetIds[1] >= 0) {
+            if (!flag && thnkTargetId((ThnkWork*)this_, 1) >= 0) {
                 ((ThnkWork*)this_)->mFlags |= 0x8000;
             }
-            ThnkWork* obj = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), ((ThnkWork*)this_)->mRupeeId);
+            ThnkWork* obj = (ThnkWork*)thnkActorById(((ThnkWork*)this_)->mRupeeId);
             if (obj != 0) {
                 obj->field_194 = 1;
                 ((ThnkWork*)this_)->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
