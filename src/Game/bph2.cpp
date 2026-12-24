@@ -139,7 +139,7 @@ void fn_8018E964(void* thisPtr, f32 a, f32 b) { *(f32*)((char*)thisPtr + 0x0) = 
 extern void* lbl_8053AAF8;
 extern "C" void* fn_80138A30(void* game);
 extern "C" void* fn_802D6A9C(void);
-extern "C" void fn_8018E30C(char* this_, s32 state);
+extern "C" void bph2_setAnim(char* this_, s32 state);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 p);
 extern "C" void fn_802D8050(void* mgr, void* a, void* b, void* c);
 extern "C" bool isRoomSwitchSet(void* mgr, void* a);
@@ -548,7 +548,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_80154558(&sp50[2], sp14);
         if (!fn_8017EB94(sp50)) break;
         if (fn_8018A660() != 1) break;
-        fn_8018E30C(this_, 0);
+        bph2_setAnim(this_, 0);
         fn_8022ADE4();
         *(s32*)(this_ + 0x234) = 0;
         fn_8017ED08();
@@ -578,9 +578,9 @@ extern "C" void fn_8018AFFC(char* this_) {
             break;
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
-        fn_8018E30C(this_, 0xa);
+        bph2_setAnim(this_, 0xa);
         if (*(u8*)(this_ + 0x27a) == 0) break;
-        fn_8018E30C(this_, 5);
+        bph2_setAnim(this_, 5);
         *(s32*)(this_ + 0x274) = 0x600;
         *(s32*)(this_ + 0x230) = 3;
     case 3:
@@ -633,7 +633,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         }
         *(f32*)(this_ + 0x284) = lbl_8053E140;
         *(s32*)(this_ + 0x274) = 0x300;
-        fn_8018E30C(this_, 0);
+        bph2_setAnim(this_, 0);
         cnt = ((s32 (*)(void))fn_8018E89C)();
         f32 delay = (f32)cnt * lbl_8053E154 + lbl_8053E154;
         *(s32*)(this_ + 0x23c) = (s32)(delay * fn_80154744() + delay);
@@ -703,7 +703,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         break;
     case 6:
         *(u8*)(this_ + 0x27b) = 0;
-        fn_8018E30C(this_, 0xc);
+        bph2_setAnim(this_, 0xc);
         *(f32*)(this_ + 0x2ac) = 0.0f;
         *(f32*)(this_ + 0x2b0) = 0.0f;
         *(f32*)(this_ + 0x3c) = 0.0f;
@@ -784,7 +784,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(void**)(this_ + 0x32c) = 0;
         }
         Actor_PlaySound(this_, 0x40014, 0);
-        fn_8018E30C(this_, 9);
+        bph2_setAnim(this_, 9);
         *(f32*)(this_ + 0x2ac) = 0.0f;
         *(f32*)(this_ + 0x2b0) = 0.0f;
         *(s32*)(this_ + 0x274) = 0x600;
@@ -800,7 +800,7 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0xa:
         *(f32*)(this_ + 0x2ac) = 0.0f;
         *(f32*)(this_ + 0x2b0) = 0.0f;
-        fn_8018E30C(this_, 3);
+        bph2_setAnim(this_, 3);
         *(s32*)(this_ + 0x258) = 0;
         *(s32*)(this_ + 0x25c) = (s32)(lbl_8053E180 * fn_80154744());
         if (fn_80154744() < lbl_8053E0E8) {
@@ -874,9 +874,9 @@ extern "C" void fn_8018AFFC(char* this_) {
             break;
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
-        fn_8018E30C(this_, 0xa);
+        bph2_setAnim(this_, 0xa);
         if (*(u8*)(this_ + 0x27a) == 0) break;
-        fn_8018E30C(this_, 5);
+        bph2_setAnim(this_, 5);
         *(s32*)(this_ + 0x258) = 0;
         *(s32*)(this_ + 0x230) = 0xe;
     case 0xe:
@@ -907,7 +907,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         }
         *(s32*)(this_ + 0x254) = -1;
         *(s32*)(this_ + 0x274) = 0x600;
-        fn_8018E30C(this_, 0xa);
+        bph2_setAnim(this_, 0xa);
         Actor_PlaySound(this_, 0x40024, 0);
         *(s32*)(this_ + 0x230) = 0x10;
     case 0x10:
@@ -916,7 +916,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_801F71A4(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E0E8, lbl_8053E188);
         if (fn_8015436C(*(f32*)(this_ + 0x10) - dy) > lbl_8053E0D0) break;
         if (fn_8015436C(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2a0)) > lbl_8053E0D0) break;
-        fn_8018E30C(this_, 5);
+        bph2_setAnim(this_, 5);
         *(s32*)(this_ + 0x258) = 0;
         *(s32*)(this_ + 0x230) = 0x11;
         break;
@@ -944,7 +944,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(f32*)(this_ + 0x2b0) = 0.0f;
             fn_8022CA6C(*(s32*)(this_ + 0x254), 5, 0);
             if (!fn_802308E0(*(s32*)(this_ + 0x254))) break;
-            fn_8018E30C(this_, 1);
+            bph2_setAnim(this_, 1);
             for (int i = 0; i < 4; i++) {
                 fn_80230C6C(i);
             }
@@ -1011,7 +1011,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 dy = GetPlayerPosition(*(s32*)(this_ + 0x254))[1] - sp44.y;
                 if (fn_80154378(dx * dx + dy * dy) > lbl_8053E0E4) break;
                 Actor_PlaySound(this_, 0x4005c, 0);
-                fn_8018E30C(this_, 7);
+                bph2_setAnim(this_, 7);
                 *(s32*)(this_ + 0x25c) = 1;
                 fn_8023061C(*(s32*)(this_ + 0x254), 0);
                 *(u8*)(this_ + 0x29c) = 0;
@@ -1102,7 +1102,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         if (lbl_80539FCC == 0xa) {
             lbl_80539FCC = *(s32*)(this_ + 0x254);
             if (lbl_80539FD0 > 0) {
-                fn_8018E30C(this_, 0xb);
+                bph2_setAnim(this_, 0xb);
             }
             fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
             sp44.y += lbl_8053E11C;
@@ -1596,9 +1596,9 @@ extern "C" void fn_8018DFCC(char* this_) {
             *(s32*)(this_ + 0x264) += 1;
             if (*(s32*)(this_ + 0x264) > 7) {
                 if (*(s32*)(this_ + 0x268) == 3) {
-                    fn_8018E30C(this_, 4);
+                    bph2_setAnim(this_, 4);
                 } else if (*(s32*)(this_ + 0x268) == 5) {
-                    fn_8018E30C(this_, 6);
+                    bph2_setAnim(this_, 6);
                 } else {
                     *(s32*)(this_ + 0x264) = 7;
                 }
@@ -1628,7 +1628,7 @@ extern "C" void fn_8018DFCC(char* this_) {
             *(s32*)(this_ + 0x264) += 1;
             if (*(s32*)(this_ + 0x264) > 7) {
                 if (*(s32*)(this_ + 0x268) == 1) {
-                    fn_8018E30C(this_, 2);
+                    bph2_setAnim(this_, 2);
                 } else {
                     *(s32*)(this_ + 0x264) = 7;
                 }
@@ -1657,7 +1657,7 @@ extern "C" void fn_8018DFCC(char* this_) {
             *(s32*)(this_ + 0x264) += 1;
             if (*(s32*)(this_ + 0x264) > 0x15) {
                 if (*(s32*)(this_ + 0x268) == 7) {
-                    fn_8018E30C(this_, 8);
+                    bph2_setAnim(this_, 8);
                 } else {
                     *(s32*)(this_ + 0x264) = 0x15;
                 }
@@ -1673,7 +1673,7 @@ extern "C" void fn_8018DFCC(char* this_) {
         case 12:
             *(s32*)(this_ + 0x264) += 1;
             if (*(s32*)(this_ + 0x264) > 0xb) {
-                fn_8018E30C(this_, 0xd);
+                bph2_setAnim(this_, 0xd);
                 *(u8*)(this_ + 0x27a) = 1;
             }
             break;
@@ -1686,7 +1686,7 @@ extern "C" void fn_8018DFCC(char* this_) {
     }
 }
 
-extern "C" void fn_8018E30C(char* this_, s32 state) {
+extern "C" void bph2_setAnim(char* this_, s32 state) {
     f32 pos[3];
     void* p;
 
