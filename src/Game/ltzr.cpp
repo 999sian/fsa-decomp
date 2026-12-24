@@ -279,7 +279,7 @@ static inline void NAME(char* p, s32 i) { \
     } \
 }
 LTZR_TRY(ltzrT0, f32 x; f32 y; f32 maxy; f32 maxx; f32 miny; f32 minx;, f32 sn = LTZR_SN; f32 cs = LTZR_CS; x = len * cs; y = len * sn; pt.x = x; pt.y = y; LTZR_BOUNDS, x, y)
-LTZR_TRY(ltzrT1, f32 maxy; f32 maxx; f32 miny; f32 minx; f32 x; f32 y;, f32 sn = LTZR_SN; f32 cs = LTZR_CS; x = len * cs; y = len * sn; pt.x = x; pt.y = y; LTZR_BOUNDS, x, y)
+LTZR_TRY(ltzrT1, f32 maxy; f32 maxx; f32 miny; f32 minx; f32 x; f32 y;, y = len * LTZR_SN; x = len * LTZR_CS; pt.y = y; pt.x = x; LTZR_BOUNDS, x, y)
 LTZR_TRY(ltzrT2, f32 y; f32 x; f32 maxy; f32 maxx; f32 miny; f32 minx;, f32 sn = LTZR_SN; f32 cs = LTZR_CS; x = len * cs; y = len * sn; pt.x = x; pt.y = y; LTZR_BOUNDS, x, y)
 LTZR_TRY(ltzrT3, f32 maxy; f32 maxx; f32 miny; f32 minx; f32 y; f32 x;, f32 sn = LTZR_SN; f32 cs = LTZR_CS; x = len * cs; y = len * sn; pt.x = x; pt.y = y; LTZR_BOUNDS, x, y)
 LTZR_TRY(ltzrT4, f32 maxy; f32 miny; f32 x; f32 y; f32 maxx; f32 minx; f32 sn; f32 cs;, sn = LTZR_SN; cs = LTZR_CS; x = len * cs; y = len * sn; pt.y = y; pt.x = x; LTZR_BOUNDS, x, y)
