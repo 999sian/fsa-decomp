@@ -114,7 +114,7 @@ extern u8* lbl_8053AB10;
 extern f32 lbl_80543D98;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_80447618(Obj80447C30* self) {
     Obj80447C30* p;
     const TagEntry* __restrict params;
