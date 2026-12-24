@@ -340,8 +340,8 @@ OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask global)
 }
 
 /**
- * @note Address: 0x800EF110
- * @note Size: 0x344
+ * Translates the pending hardware interrupt sources (PI, MEM, DSP, AI, EXI) into an OS interrupt
+ * mask, then calls the handler of the highest-priority unmasked interrupt and resumes the context.
  */
 void __OSDispatchInterrupt(__OSException exception, OSContext* context)
 {
