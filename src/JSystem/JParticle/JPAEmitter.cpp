@@ -7,6 +7,9 @@
 
 JPAEmitterCallBack::~JPAEmitterCallBack() { }
 
+// Sets an emitter up from its resource: copies the dynamics block's shape,
+// rate and velocity parameters, seeds its RNG and resets global transforms,
+// colours, flags and timers.
 void JPABaseEmitter::init(JPAEmitterManager *manager, JPAResource *resource)
 {
     mManager  = manager;
