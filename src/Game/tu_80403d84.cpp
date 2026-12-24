@@ -1134,51 +1134,56 @@ extern "C" u32 Pad_IsRepeated(void*,s32,s32);
 extern "C" void fn_80458F9C(void*,s32);
 extern void* lbl_8053AD30;
 #pragma opt_propagation off
+/* Walks the actor toward its waypoint (table lbl_8048C95C, indexed by route +0x340 and step +0x348)
+   at a speed raised by the difficulty value, playing the footstep sound; on arrival resets the timer
+   (+0x42c) and switches to state 9. Then picks the facing (+0x360) from the walking direction. */
 extern "C" void fn_8040E3A0(u8* self) {
-	s32 idx = *(s32*)(self + 0x340) * 4 + *(s32*)(self + 0x348);
-	f32 tx = lbl_8048C95C[idx * 2];
-	f32 tz = lbl_8048C95C[idx * 2 + 1];
+	s32 waypoint = *(s32*)(self + 0x340) * 4 + *(s32*)(self + 0x348);
+	f32 targetX = lbl_8048C95C[waypoint * 2];
+	f32 targetZ = lbl_8048C95C[waypoint * 2 + 1];
 	f32 speed = 3.4f + (f32)*(s16*)(lbl_8050DB0C + 0x2ba) / 100.0f;
-	f32 dx = tx - *(f32*)(self + 0x394);
-	f32 dz = tz - *(f32*)(self + 0x398);
+	f32 dx = targetX - *(f32*)(self + 0x394);
+	f32 dz = targetZ - *(f32*)(self + 0x398);
 	f32 dist = std::sqrtf(dx * dx + dz * dz);
 
 	if (*(u8*)(self + 0x664)) {
+		/* stop short of the target */
 		if (dist < 50.0f + speed) {
 			*(s16*)(self + 0x42c) = 0;
 			*(s32*)(self + 0x350) = 9;
 		} else {
 			*(f32*)(self + 0x394) += speed * dx / dist;
 			*(f32*)(self + 0x398) += speed * dz / dist;
-			u32 id = 0x20064;
-			(*(SoundHolder**)(self + 0x2b8))->play(&id);
+			u32 soundId = 0x20064;
+			(*(SoundHolder**)(self + 0x2b8))->play(&soundId);
 		}
 	} else {
 		if (dist < speed) {
-			*(f32*)(self + 0x394) = tx;
-			*(f32*)(self + 0x398) = tz;
+			*(f32*)(self + 0x394) = targetX;
+			*(f32*)(self + 0x398) = targetZ;
 			*(s16*)(self + 0x42c) = 0;
 			*(s32*)(self + 0x350) = 9;
 		} else {
 			*(f32*)(self + 0x394) += speed * dx / dist;
 			*(f32*)(self + 0x398) += speed * dz / dist;
-			u32 id = 0x20064;
-			(*(SoundHolder**)(self + 0x2b8))->play(&id);
+			u32 soundId = 0x20064;
+			(*(SoundHolder**)(self + 0x2b8))->play(&soundId);
 		}
 	}
 
-	if (*(f32*)(self + 0x394) == tx) {
+	if (*(f32*)(self + 0x394) == targetX) {
 		*(s32*)(self + 0x360) = 0x10;
 	} else {
+		/* radians to 16-bit angle (0x10000 / 2pi) */
 		f32 angle = JMath::atanTable_.atan2_(-dx, -dz);
 		angle *= 10430.378f;
-		s32 raw = (s32)angle;
-		u16 ang = raw;
-		if (ang < 0x2000 || ang >= 0xe000) {
+		s32 rawAngle = (s32)angle;
+		u16 facing = rawAngle;
+		if (facing < 0x2000 || facing >= 0xe000) {
 			*(s32*)(self + 0x360) = 0x18;
-		} else if (ang >= 0x2000 && ang < 0x6000) {
+		} else if (facing >= 0x2000 && facing < 0x6000) {
 			*(s32*)(self + 0x360) = 8;
-		} else if (ang >= 0x6000 && ang <= 0xa000) {
+		} else if (facing >= 0x6000 && facing <= 0xa000) {
 			*(s32*)(self + 0x360) = 0x10;
 		} else {
 			*(s32*)(self + 0x360) = 0;
