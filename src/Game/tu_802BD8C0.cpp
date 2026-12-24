@@ -132,7 +132,7 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
     }
 }
 
-extern "C" void fn_802BDCC0(u8* this_) {
+extern "C" void RoomTrigger_FitBoundsToRoom(u8* this_) {
     s32 room;
     u32 ux;
     u32 uy;
@@ -193,7 +193,7 @@ extern "C" void fn_802BDCC0(u8* this_) {
 }
 
 extern const f64 lbl_80540BF8;
-extern "C" void fn_802BDCC0(u8* param_1);
+extern "C" void RoomTrigger_FitBoundsToRoom(u8* param_1);
 extern "C" void fn_802BE008(u8* param_1)
 {
     s32 t;
@@ -232,6 +232,6 @@ extern "C" void fn_802BE008(u8* param_1)
     return;
 
 call:
-    fn_802BDCC0(param_1);
+    RoomTrigger_FitBoundsToRoom(param_1);
 }
 
