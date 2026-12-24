@@ -16,7 +16,7 @@ extern "C" u32 lbl_8053A1B8[2];
 extern "C" char lbl_804724E0[];
 extern "C" void fn_802F745C(void*, const void*, void*, DrawRec*);
 #include "JSystem/JMath/JMath.h"
-static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32& scale)
+static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
 {
     f32 cz;
     f32 cy;
@@ -24,23 +24,21 @@ static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, co
     f32 sy;
     f32 sx;
     f32 cx;
-    sx = JMASinShort(rx);
-    sy = JMASinShort(ry);
-    sz = JMASinShort(rz);
-    cx = JMACosShort(rx);
-    cy = JMACosShort(ry);
-    cz = JMACosShort(rz);
+    sx = JMath::sincosTable_.sinShort(rx);
+    sy = JMath::sincosTable_.sinShort(ry);
+    sz = JMath::sincosTable_.sinShort(rz);
+    cx = JMath::sincosTable_.cosShort(rx);
+    cy = JMath::sincosTable_.cosShort(ry);
+    cz = JMath::sincosTable_.cosShort(rz);
     m[0][0] = scale * (cy * cz);
     m[1][0] = scale * (cy * sz);
     m[2][0] = scale * -sy;
-    f32 sxsy = sx * sy;
-    f32 cxcz = cx * cz;
     f32 cxsz = cx * sz;
-    m[0][1] = scale * (sxsy * cz - cxsz);
-    m[1][1] = scale * (sxsy * sz + cxcz);
-    m[2][1] = scale * (sx * cy);
     f32 sxcz = sx * cz;
-    m[0][2] = scale * (cxcz * sy + sx * sz);
+    m[0][1] = scale * ((sx * sy) * cz - cxsz);
+    m[1][1] = scale * ((sx * sy) * sz + cx * cz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * ((cx * cz) * sy + sx * sz);
     m[1][2] = scale * (cxsz * sy - sxcz);
     m[2][2] = scale * (cx * cy);
 }
