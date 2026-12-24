@@ -209,52 +209,56 @@ extern "C" void fn_80317F18(Actor* this_)
 }
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
+// Talk state of the first of two linked NPCs: while talking is allowed (room switch 0x1f set, or
+// unset and this NPC was made active), offers a talk area and opens its message for a player who
+// asks; when the talk ends, hands over to the partner SNPC (+0x258). Also steps the idle
+// animation (+0x25c) through its next-frame table on a timer (+0x260).
 extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
-    u8* self = (u8*)this_;
-    JGeometry::TBox2f rect;
-    s32 r;
+    u8* npc = (u8*)this_;
+    JGeometry::TBox2f area;
+    s32 player;
 
-    rect.set(*(JGeometry::TBox2f*)(self + 0x60));
-    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
-    fn_80239914(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198));
+    area.set(*(JGeometry::TBox2f*)(npc + 0x60));
+    area.addPos(*(JGeometry::TVec2<f32>*)(npc + 0xc));
+    fn_80239914(&area, *(s32*)(npc + 4), *(s32*)(npc + 0x198));
 
-    if ((isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0 && *(s32*)(self + 0x264) == 2) || isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 1) {
-        rect = *(JGeometry::TBox2f*)(self + 0x248);
-        rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
+    if ((isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0 && *(s32*)(npc + 0x264) == 2) || isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 1) {
+        area = *(JGeometry::TBox2f*)(npc + 0x248);
+        area.addPos(*(JGeometry::TVec2<f32>*)(npc + 0xc));
 
-        if (*(s32*)(self + 0x230) != 1) {
-            fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            r = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
-            if (r >= 0 && fn_802300EC()) {
-                if (activate80317F18(self, r)) {
+        if (*(s32*)(npc + 0x230) != 1) {
+            fn_8022FEB8(&area, *(s32*)(npc + 4), *(s32*)(npc + 0x198), 1, 0);
+            player = Talk_GetRequestingPlayer(*(s32*)(npc + 0x198));
+            if (player >= 0 && fn_802300EC()) {
+                if (activate80317F18(npc, player)) {
                     if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0) {
-                        setSnpcState(*(s32*)(self + 0x258), 3);
+                        setSnpcState(*(s32*)(npc + 0x258), 3);
                     }
                 }
             }
         } else {
-            fn_8022FF8C(*(s32*)(self + 0x234), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            if (fn_80388CAC(*(s32*)(self + 0x234), *(s32*)(self + 0x198))) {
-                *(s32*)(self + 0x234) = -1;
-                *(s32*)(self + 0x230) = 0;
+            fn_8022FF8C(*(s32*)(npc + 0x234), &area, *(s32*)(npc + 4), *(s32*)(npc + 0x198), 1, 0);
+            if (fn_80388CAC(*(s32*)(npc + 0x234), *(s32*)(npc + 0x198))) {
+                *(s32*)(npc + 0x234) = -1;
+                *(s32*)(npc + 0x230) = 0;
                 if (isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0) {
-                    setSnpcState(*(s32*)(self + 0x258), 2);
+                    setSnpcState(*(s32*)(npc + 0x258), 2);
                 }
             }
         }
     }
 
-    *(s32*)(self + 0x260) = *(s32*)(self + 0x260) - 1;
-    if (*(s32*)(self + 0x260) <= 0) {
-        if (*(s32*)(self + 0x264) == 2) {
-            *(s32*)(self + 0x25c) = sSnpcLinkedA_AnimNextActive[*(s32*)(self + 0x25c)];
+    *(s32*)(npc + 0x260) = *(s32*)(npc + 0x260) - 1;
+    if (*(s32*)(npc + 0x260) <= 0) {
+        if (*(s32*)(npc + 0x264) == 2) {
+            *(s32*)(npc + 0x25c) = sSnpcLinkedA_AnimNextActive[*(s32*)(npc + 0x25c)];
         } else {
-            *(s32*)(self + 0x25c) = sSnpcLinkedA_AnimNextIdle[*(s32*)(self + 0x25c)];
+            *(s32*)(npc + 0x25c) = sSnpcLinkedA_AnimNextIdle[*(s32*)(npc + 0x25c)];
         }
-        if (*(s32*)(self + 0x25c) == 2 || *(s32*)(self + 0x25c) == 5) {
-            *(s32*)(self + 0x260) = 8;
+        if (*(s32*)(npc + 0x25c) == 2 || *(s32*)(npc + 0x25c) == 5) {
+            *(s32*)(npc + 0x260) = 8;
         } else {
-            *(s32*)(self + 0x260) = 10;
+            *(s32*)(npc + 0x260) = 10;
         }
     }
 }
