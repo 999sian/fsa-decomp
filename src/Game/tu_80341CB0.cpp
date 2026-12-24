@@ -217,7 +217,7 @@ extern "C" s32 fn_801A6108(s32 h, HitBox* box, JGeometry::TVec2<f32>* pos);
 extern "C" s32 fn_801A4F5C(s32 h, HitBox* box, JGeometry::TVec2<f32>* pos);
 extern "C" s32 fn_801A46FC(s32 h, HitBox* box, JGeometry::TVec2<f32>* pos);
 extern "C" u8 fn_801F305C(Actor* a);
-extern "C" void fn_801F3604(Actor* a);
+extern "C" void Actor_DetachFromArea(Actor* a);
 extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
@@ -324,7 +324,7 @@ extern "C" void fn_80342850(Actor* a) {
         if ((u8)a->v11() == 1 || a->v13() == 0) {
             if (*(s32*)(p + 0x24c) == 1 && *(s32*)((u8*)fn_802D6A9C() + 4) == 1 &&
                 *(s32*)((u8*)fn_802D6A9C() + 8) == 0) {
-                fn_801F3604(a);
+                Actor_DetachFromArea(a);
             }
             *(s32*)(p + 0x230) = 4;
             *(u32*)(p + 0x250) = *(u32*)(gSoundMgr + 0x58);

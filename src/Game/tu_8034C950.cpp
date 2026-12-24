@@ -201,7 +201,7 @@ extern "C" void fn_8023DFF4(s32,const JGeometry::TVec3<f32>*);
 extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" void fn_8020D7D0(void*,s32);
-extern "C" void fn_801F3604(Actor*);
+extern "C" void Actor_DetachFromArea(Actor*);
 extern "C" u8 fn_801F2618(Actor*,s32,s32);
 extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* lbl_8053AC98;
@@ -288,7 +288,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
                         if(count>=2) {
                             if(a->v13()>0) a->v10(0xff,1);
                             p->state=1;
-                            if(p->field_385==1) fn_801F3604(a);
+                            if(p->field_385==1) Actor_DetachFromArea(a);
                             a->field_B8=0;
                             p->timer=3;
                         }

@@ -152,7 +152,7 @@ extern "C" void fn_80160650(char* p) {
 
 extern s32 lbl_8053AB9C;
 extern s32 lbl_8053ABEC;
-extern "C" void fn_801F3604(void* p);
+extern "C" void Actor_DetachFromArea(void* p);
 extern "C" s32 fn_8023AF14(f32* box, s32 room, u8 flag, f32 r);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pos, s32 a);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
@@ -205,7 +205,7 @@ extern "C" void fn_8016088C(char* p) {
 
     switch (*(s32*)(p + 0x230)) {
     case 0:
-        fn_801F3604(p);
+        Actor_DetachFromArea(p);
         *(s32*)(p + 0x230) = 1;
     case 1: {
         if (*(s32*)(p + 0x23c) != 0) {
@@ -520,7 +520,9 @@ extern "C" void fn_80161290(char* p) {
             if (!(e[0x87] & 1)) {
                 e[0x87] |= 1;
                 u8* g = lbl_80529DEC;
-                fn_8043D67C(lbl_8053AED0, 0x339, 0, lbl_80529DEC[0x24f]);
+                void* mgr = lbl_8053AED0;
+                s32 id = 0x339;
+                fn_8043D67C(mgr, id, 0, g[0x24f]);
             }
         }
     }

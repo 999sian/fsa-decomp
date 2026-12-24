@@ -35,7 +35,7 @@ extern "C" void* fn_802D6A9C();
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD30C(s32 dir);
 extern "C" void fn_801CB434(s32 room, void* pos, s32 c);
-extern "C" void fn_801F3604(void* this_);
+extern "C" void Actor_DetachFromArea(void* this_);
 extern "C" s32 fn_801F6874(s32 dir);
 extern "C" void fn_801CBB98(void* base, void* pos, s16 ang, void* out, f32 f);
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 f);
@@ -240,7 +240,7 @@ extern "C" void fn_8022149C(void* this_, s32 state) {
     switch (state) {
     case 0:
     case 1:
-        fn_801F3604(this_);
+        Actor_DetachFromArea(this_);
         F32(p, 0x60) = lbl_8053FE74;
         F32(p, 0x64) = lbl_8053FE74;
         F32(p, 0x68) = lbl_8053FE84;
@@ -265,7 +265,7 @@ extern "C" void fn_8022149C(void* this_, s32 state) {
         }
         break;
     case 2: {
-        fn_801F3604(this_);
+        Actor_DetachFromArea(this_);
         F32(p, 0x60) = lbl_8053FE74;
         F32(p, 0x64) = lbl_8053FE74;
         F32(p, 0x68) = lbl_8053FE84;

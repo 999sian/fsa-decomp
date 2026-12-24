@@ -202,7 +202,7 @@ extern "C" void fn_80320374(char* p) {
     case 5:
         id=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
         kind=*(s32*)(p+4);
-        if (((u8 (*)[0x10000])fn_802D6A9C())[1][kind+0x31df]) {
+        if (((Tu320RoomMgr*)fn_802D6A9C())->mFlags[kind]) {
             if (id>=0) {
                 item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if (item!=0) {
@@ -457,7 +457,7 @@ extern "C" u8 fn_8023ED8C(s32);
 extern "C" u8 fn_8023EBB8(s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" s32 fn_80230498(s32,void*,s32,s32,s32,s32,s32);
-extern "C" void fn_801F3604(char*);
+extern "C" void Actor_DetachFromArea(char*);
 extern "C" void* fn_8023E7B0(s32);
 extern "C" s32 fn_8023BCD4(s32);
 extern "C" void* lbl_8053AED0;
@@ -567,7 +567,7 @@ extern "C" void fn_80321200(char* p) {
                         I6(p,0x258)=90;I6(p,0x25c)=10;
                         F6(p,0x3c)=F6(p,0x40)=F6(p,0x44)=lbl_80541AE0;
                         I6(p,0x230)=5;
-                        fn_801F3604(p);
+                        Actor_DetachFromArea(p);
                     }
                 } else if (fn_8022F9E4(I6(p,0x29c),I6(p,0x198),1,0)==1) {
                     I6(p,0x23c)=I6(p,0x29c);

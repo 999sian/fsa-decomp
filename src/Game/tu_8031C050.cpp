@@ -141,7 +141,7 @@ extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void Actor_PlaySound(Actor*, s32, s32);
 extern "C" void fn_801F71A4(void*, f32, f32, f32);
 extern "C" u8 fn_801F2618(Actor*, s32, s32);
-extern "C" void fn_801F3604(Actor*);
+extern "C" void Actor_DetachFromArea(Actor*);
 extern "C" s32 fn_8023AF14(void*, s32, s32, f32);
 extern "C" u8 fn_8023A51C(s32);
 extern "C" f32* fn_8023A478(s32);
@@ -412,7 +412,7 @@ extern "C" void fn_8031C598(Actor* p) {
             if (fn_8023DE58(player) >= 8 && *(lbl_8053AAF8 + 0x7e) == 1) {
                 fn_8043D67C(lbl_8053AED0, 0x194 - (*(u32*)(self + 0x90) & 3), player, 0);
             }
-            fn_801F3604(p);
+            Actor_DetachFromArea(p);
             *(f32*)(self + 0x44) -= lbl_805419D4;
             if (*(f32*)(self + 0x14) <= 0.0f && *(f32*)(self + 0x44) < 0.0f) {
                 (*(JGeometry::TVec3<f32>*)(self + 0x3c)).zero();

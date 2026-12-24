@@ -191,7 +191,7 @@ void Znlj_GetTargetPosition(void* this_);
 s32 fn_801D05F8(void* this_, void* pos, f32 r);
 void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
-void fn_801F3604(void* this_);
+void Actor_DetachFromArea(void* this_);
 void detach__5ActorFv(void* this_);
 s32 RandomInt(s32 range);
 s32 ClassifyBamAngleToQuadrant(u16 angle);
@@ -350,7 +350,7 @@ void fn_8022089C(void* this_, s32 state) {
         break;
     }
     case 6: {
-        fn_801F3604(this_);
+        Actor_DetachFromArea(this_);
         ZnljRect* r = &p->mBounds60;
         r->x0 = 1.0f;
         r->y0 = 1.0f;

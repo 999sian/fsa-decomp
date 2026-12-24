@@ -925,7 +925,7 @@ extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F714C(void* a, u16 b, s32 c, s32 d);
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" s32 fn_8022F340(s32 a);
-extern "C" void fn_801F3604(void* a);
+extern "C" void Actor_DetachFromArea(void* a);
 extern "C" u8 fn_8023F264(s32 a);
 #pragma opt_propagation off
 #pragma opt_lifetimes off
@@ -1060,7 +1060,7 @@ extern "C" void fn_8032C664(u8* p) {
             s32 player=fn_8022F340(*(s32*)(p+0x264)); const s32* messages=lbl_80471A08;
  fn_8043D67C(lbl_8053AED0, messages[*(s32*)(p + 0x268) - 4], player, 0);
         }
-        fn_801F3604(p);
+        Actor_DetachFromArea(p);
         *(s32*)(p + 0x250) = 0;
         *(f32*)(p + 0x44) = lbl_80541DB4;
         *(s32*)(p + 0x24c) = 0x212;

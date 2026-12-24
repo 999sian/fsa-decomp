@@ -36,7 +36,7 @@ extern "C" s32 fn_801F76F0(void* mgr, u32 id, void* owner, void* pos, s32 arg);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void* cr, s32 id, s32 on, s32 v);
-extern "C" void fn_801F3604(char* p);
+extern "C" void Actor_DetachFromArea(char* p);
 extern "C" void fn_80212ECC(char* p);
 
 
@@ -234,7 +234,7 @@ static inline void Rusa_Approach(f32* v, f32 target, s32 remain) {
 
 extern "C" void fn_80210D90(char* p) {
     *(u32*)(p + 0x230) |= 0x20000;
-    fn_801F3604(p);
+    Actor_DetachFromArea(p);
     switch (*(s32*)(p + 0x248)) {
     case 1: {
         s32 id = *(s32*)(p + 0x388);

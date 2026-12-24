@@ -64,7 +64,7 @@ extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_80230534(s32 a);
 extern const u8 lbl_8046A7AC[];
 extern const f32 lbl_8053FDA0;
-extern "C" void fn_801F3604(void* p);
+extern "C" void Actor_DetachFromArea(void* p);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" void fn_80230FD0(s32 player, s32 id);
@@ -595,7 +595,7 @@ extern "C" void Navi_SetState(char* this_, s32 state) {
     case NAVI_STATE_OPENING_WAIT:
         break;
     case NAVI_STATE_OPENING_FLASH:
-        fn_801F3604(this_);
+        Actor_DetachFromArea(this_);
         if (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER) {
             navi_startEffects(this_);
         }
@@ -613,7 +613,7 @@ extern "C" void Navi_SetState(char* this_, s32 state) {
         detach__5ActorFv(this_);
         break;
     case NAVI_STATE_APPEAR: {
-        fn_801F3604(this_);
+        Actor_DetachFromArea(this_);
         ((NaviActor*)this_)->mOrbitRadius = 1.0f;
         u8 circlePlayer = 0;
         s32 player = ((NaviActor*)this_)->mPlayer;

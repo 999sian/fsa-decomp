@@ -1340,7 +1340,7 @@ extern "C" void fn_801EF574(void* a, void* b, f32* v, const void* rec) {
 }
 
 /* --- 0x801F3604: detach from the area manager (no field_11C clear) ---------- */
-extern "C" void fn_801F3604(Actor* a) {
+extern "C" void Actor_DetachFromArea(Actor* a) {
     s32 id = a->field_16C;
     if (id != -1) {
         fn_802D7704(fn_802D6A9C(), id, a->field_1A8, a->field_04);

@@ -154,7 +154,7 @@ extern "C" void fn_80124C4C(u8* p) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" void fn_801F3604(void*);
+extern "C" void Actor_DetachFromArea(void*);
 extern "C" void fn_8012202C(void*);
 extern "C" void fn_80121FA8(void*);
 extern "C" s32 fn_80230CFC(s32);
@@ -205,7 +205,7 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
         break;
     case 4:
         *(u8*)(p + 0x11E) = 1;
-        fn_801F3604(p);
+        Actor_DetachFromArea(p);
         break;
     case 5:
         fn_8012202C(p);

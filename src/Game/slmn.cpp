@@ -156,7 +156,7 @@ extern "C" void fn_80208924(char* this_) {
 
 extern "C" s32 RandomInt(s32 range);
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801F3604(void* this_);
+extern "C" void Actor_DetachFromArea(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern const f32 lbl_8053F8E4;
 extern const f32 lbl_8053F8E8;
@@ -165,7 +165,7 @@ extern const f32 lbl_8053F910;
 
 static inline void slmnSpawn(char* this_) {
     Vec3f pos; f32 dy; f32 dx; Vec3f* at; s32 param; s32 i;
-    fn_801F3604(this_);
+    Actor_DetachFromArea(this_);
     pos = *(Vec3f*)(this_ + 0xc);
     dy = dx = lbl_8053F8E0;
     switch (*(s32*)(this_ + 0x2ac)) {
