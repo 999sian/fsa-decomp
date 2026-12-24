@@ -81,7 +81,7 @@ extern void* lbl_8053AD30;
 extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void fn_801367E0(void* game, s32 a);
 extern "C" void fn_801365C8(void* game, s32 a);
-extern "C" void fn_80458880(void* obj, s32 id, s32 a);
+extern "C" void PlayMenuSound(void* obj, s32 id, s32 a);
 extern "C" void fn_80458FF0(void* obj, s32 id, s32 a, s32 b);
 extern "C" void fn_80458F9C(void* obj, s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
@@ -167,7 +167,7 @@ void Bfin::state6() {
             lbl_80529DEC.winner = r;
         }
         lbl_8053AD78->xe4 = 0;
-        fn_80458880(lbl_8053AF80, 0xb, -1);
+        PlayMenuSound(lbl_8053AF80, 0xb, -1);
         x11c = 0;
     }
 }
@@ -194,7 +194,7 @@ void Bfin::state4() {
         x240 = 4;
         timer = 0x82;
         state = 5;
-        fn_80458880(lbl_8053AF80, 0x2d, -1);
+        PlayMenuSound(lbl_8053AF80, 0x2d, -1);
     }
 }
 
@@ -236,7 +236,7 @@ void Bfin::state3() {
             case 2: x240 = 2; break;
             case 3: x240 = 3; break;
             }
-            fn_80458880(lbl_8053AF80, 0x2a, -1);
+            PlayMenuSound(lbl_8053AF80, 0x2a, -1);
             fn_80458FF0(lbl_8053AF80, 0x1000027, 1, 0);
         }
     }

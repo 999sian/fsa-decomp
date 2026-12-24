@@ -155,7 +155,7 @@ extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801F37AC(void* this_, s32 kind, void* pos, s32 a, s32 b, s32 id);
 extern "C" void fn_8023B6CC(s32 idx);
-extern "C" void fn_80458880(void* obj, s32 a, s32 b);
+extern "C" void PlayMenuSound(void* obj, s32 a, s32 b);
 extern "C" s32 ClassifyBamAngleToQuadrant(s32 angle);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern const u16 lbl_804A2F18[][2];
@@ -428,7 +428,7 @@ extern "C" void fn_801A9CF4(void* this_) {
                         *(s32*)(t + 0x250) = 0;
                         *(s32*)(c + 0x250) -= 1;
                     } else {
-                        fn_80458880(lbl_8053AF80, 6, -1);
+                        PlayMenuSound(lbl_8053AF80, 6, -1);
                         *(s32*)(t + 0x244) = 1;
                         SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, 0x482, 0, 0, 0, 0, 1, lbl_8053E700);
                         SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, 0x483, 0, 0, 0, 0, 1, lbl_8053E700);

@@ -88,7 +88,7 @@ struct MenuOptionRecord {
     u8 flag_88, flag_89;
     u8 field_8A[0x3e];
 };
-extern "C" void fn_80458880(void* mgr, u32 p, int v);
+extern "C" void PlayMenuSound(void* mgr, u32 p, int v);
 extern "C" void OptionMenu_ToggleSelected(char* this_);
 extern "C" void OptionMenu_HighlightSelected(char* this_);
 extern "C" void fn_80435E20(char* this_);
@@ -343,7 +343,7 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
         *(u8*)(this_ + 0x6b) = 2;
     } else if (Pad_IsRepeated(lbl_8053AD30, 0x4, *(s32*)(this_ + 0x54)) != 0) {
         if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
-            fn_80458880(lbl_8053AF80, 0x26, -1);
+            PlayMenuSound(lbl_8053AF80, 0x26, -1);
             *(s16*)(this_ + 0x5a) += 1;
             if (*(u8*)(this_ + 0x6c) == 0) {
                 if (*(s16*)(this_ + 0x5a) > 1) {
@@ -356,7 +356,7 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
         }
     } else if (Pad_IsRepeated(lbl_8053AD30, 0x8, *(s32*)(this_ + 0x54)) != 0) {
         if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
-            fn_80458880(lbl_8053AF80, 0x26, -1);
+            PlayMenuSound(lbl_8053AF80, 0x26, -1);
             *(s16*)(this_ + 0x5a) -= 1;
             if (*(u8*)(this_ + 0x6c) == 0) {
                 if (*(s16*)(this_ + 0x5a) < 0) {
@@ -368,11 +368,11 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
             OptionMenu_HighlightSelected(this_);
         }
     } else if (Pad_IsRepeated(lbl_8053AD30, 0x1, *(s32*)(this_ + 0x54)) != 0) {
-        fn_80458880(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(lbl_8053AF80, 0x26, -1);
         *(s16*)(this_ + 0x60) = -1;
         OptionMenu_ToggleSelected(this_);
     } else if (Pad_IsRepeated(lbl_8053AD30, 0x2, *(s32*)(this_ + 0x54)) != 0) {
-        fn_80458880(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(lbl_8053AF80, 0x26, -1);
         *(s16*)(this_ + 0x60) = 1;
         OptionMenu_ToggleSelected(this_);
     }

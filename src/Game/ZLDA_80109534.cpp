@@ -42,7 +42,7 @@ extern "C" s32 fn_80230CFC(s32);
 extern "C" void fn_80230AD4(s32);
 extern "C" void fn_80230224(s32, s32);
 extern "C" void fn_8023764C(s32, s32);
-extern "C" void fn_80458880(void*, s32, s8);
+extern "C" void PlayMenuSound(void*, s32, s8);
 extern "C" void fn_80230534(s32);
 extern "C" void fn_8023077C();
 extern "C" void fn_800FE3EC(void*, s32, void*, s32);
@@ -218,7 +218,7 @@ extern "C" s32 fn_801096C8(u8* zelda, u32 nextState) {
         break;
     case 12:
         fn_801D22DC(zelda + 0x33c, 4, 0, 0);
-        fn_80458880(lbl_8053AF80, 10, (s8)*(s32*)(zelda + 0x300));
+        PlayMenuSound(lbl_8053AF80, 10, (s8)*(s32*)(zelda + 0x300));
         for (s32 playerIndex = 0; playerIndex < 4; ++playerIndex) fn_80230AD4(playerIndex);
         break;
     case 13: {

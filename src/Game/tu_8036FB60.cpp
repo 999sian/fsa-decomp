@@ -25,7 +25,7 @@ extern "C" const s32 lbl_80474F5C[4] = {0x403f3, 0x403f6, 0x403f9, 0x403fa};
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const f32 lbl_80542DC0;
 extern "C" void fn_80371D50(void*, s32);
-extern "C" void fn_80458880(void*, s32, s32);
+extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_8037B374(void*, JGeometry::TVec3<f32>*, s32);
 
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
@@ -165,7 +165,7 @@ extern "C" void fn_8036FB60(char* self) {
       *(f32*)(self+0x2fc+k*12)=zero;
       *(f32*)(self+0x2f8+k*12)=zero;
       *(f32*)(self+0x2f4+k*12)=zero;
-      fn_80458880(lbl_8053AF80,0x37,-1);
+      PlayMenuSound(lbl_8053AF80,0x37,-1);
      }
     } else if (*(s32*)(self+0x238)<0x76) {
      *(u8*)(self+0x398)=1;
@@ -970,7 +970,7 @@ extern "C" void fn_80371D50(void* actor, s32 layout)
 
 extern "C" const f32 lbl_80542DC0;
 extern "C" void fn_80371A2C(void*);
-extern "C" void fn_80458880(void*, s32, s32);
+extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_803721F4(char* self) {
  s32 k;
  s32 j;
@@ -1010,7 +1010,7 @@ extern "C" void fn_803721F4(char* self) {
       *(f32*)(self+0x2fc+k*12)=zero;
       *(f32*)(self+0x2f8+k*12)=zero;
       *(f32*)(self+0x2f4+k*12)=zero;
-      fn_80458880(lbl_8053AF80,0x37,-1);
+      PlayMenuSound(lbl_8053AF80,0x37,-1);
      }
     } else if (*(s32*)(self+0x238)<0x76) {
      *(u8*)(self+0x398)=1;

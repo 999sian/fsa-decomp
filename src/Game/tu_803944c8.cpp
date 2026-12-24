@@ -127,7 +127,7 @@ extern "C" u32 Pad_IsRepeated(void* p, s32 a, s32 b);
 extern "C" u32 fn_80309D48(void* p, s32 a, s32 b);
 extern "C" s32 fn_8030AAF4(s32 a);
 extern "C" void fn_803037D4(s32 i, s32 v);
-extern "C" void fn_80458880(void* m, s32 p, s32 v);
+extern "C" void PlayMenuSound(void* m, s32 p, s32 v);
 #pragma dont_inline on
 extern "C" void fn_803944C8(void* this_, s32 a, u8 b, u8 c) {
     *(u8*)((char*)this_ + 0x3b1) = 1;
@@ -637,7 +637,7 @@ extern "C" void fn_80396884(void* this_) {
                         if (self[0x1aa] != 0) {
                             fn_803037D4(*(s32*)(self + 0x160), 9);
                         } else {
-                            fn_80458880(lbl_8053AF80, 0x26, -1);
+                            PlayMenuSound(lbl_8053AF80, 0x26, -1);
                         }
                     }
                 } else if (self[0x1a0] == 3 && *(s32*)(self + 0x168) < 2) {
@@ -650,7 +650,7 @@ extern "C" void fn_80396884(void* this_) {
                     if (self[0x1aa] != 0) {
                         fn_803037D4(*(s32*)(self + 0x160), 9);
                     } else {
-                        fn_80458880(lbl_8053AF80, 0x26, -1);
+                        PlayMenuSound(lbl_8053AF80, 0x26, -1);
                     }
                 }
             } else if (Pad_IsRepeated(lbl_8053AD30, 8, -1) != 0 && *(s32*)(self + 0x168) > 0) {
@@ -663,7 +663,7 @@ extern "C" void fn_80396884(void* this_) {
                 if (self[0x1aa] != 0) {
                     fn_803037D4(*(s32*)(self + 0x160), 9);
                 } else {
-                    fn_80458880(lbl_8053AF80, 0x26, -1);
+                    PlayMenuSound(lbl_8053AF80, 0x26, -1);
                 }
             }
         } else {
@@ -679,7 +679,7 @@ extern "C" void fn_80396884(void* this_) {
                         if (self[0x1aa] != 0) {
                             fn_803037D4(*(s32*)(self + 0x160), 9);
                         } else {
-                            fn_80458880(lbl_8053AF80, 0x26, -1);
+                            PlayMenuSound(lbl_8053AF80, 0x26, -1);
                         }
                     }
                 } else if (self[0x1a0] == 3 && *(s32*)(self + 0x168) < 2) {
@@ -692,7 +692,7 @@ extern "C" void fn_80396884(void* this_) {
                     if (self[0x1aa] != 0) {
                         fn_803037D4(*(s32*)(self + 0x160), 9);
                     } else {
-                        fn_80458880(lbl_8053AF80, 0x26, -1);
+                        PlayMenuSound(lbl_8053AF80, 0x26, -1);
                     }
                 }
             } else if (Pad_IsRepeated(lbl_8053AD30, 1, -1) != 0 && *(s32*)(self + 0x168) > 0) {
@@ -709,7 +709,7 @@ extern "C" void fn_80396884(void* this_) {
                 if (self[0x1aa] != 0) {
                     fn_803037D4(*(s32*)(self + 0x160), 9);
                 } else {
-                    fn_80458880(lbl_8053AF80, 0x26, -1);
+                    PlayMenuSound(lbl_8053AF80, 0x26, -1);
                 }
             }
         }
@@ -726,7 +726,7 @@ extern "C" void fn_80396884(void* this_) {
                     if (self[0x1aa] != 0) {
                         fn_803037D4(*(s32*)(self + 0x160), 9);
                     } else {
-                        fn_80458880(lbl_8053AF80, 0x26, -1);
+                        PlayMenuSound(lbl_8053AF80, 0x26, -1);
                     }
                 }
             } else if (self[0x1a0] == 3 && *(s32*)(self + 0x168) < 2) {
@@ -739,7 +739,7 @@ extern "C" void fn_80396884(void* this_) {
                 if (self[0x1aa] != 0) {
                     fn_803037D4(*(s32*)(self + 0x160), 9);
                 } else {
-                    fn_80458880(lbl_8053AF80, 0x26, -1);
+                    PlayMenuSound(lbl_8053AF80, 0x26, -1);
                 }
             }
         } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(*(s32*)(self + 0x160)), 8) != 0 && *(s32*)(self + 0x168) > 0) {
@@ -752,7 +752,7 @@ extern "C" void fn_80396884(void* this_) {
             if (self[0x1aa] != 0) {
                 fn_803037D4(*(s32*)(self + 0x160), 9);
             } else {
-                fn_80458880(lbl_8053AF80, 0x26, -1);
+                PlayMenuSound(lbl_8053AF80, 0x26, -1);
             }
         }
     } else {
@@ -768,7 +768,7 @@ extern "C" void fn_80396884(void* this_) {
                     if (self[0x1aa] != 0) {
                         fn_803037D4(*(s32*)(self + 0x160), 9);
                     } else {
-                        fn_80458880(lbl_8053AF80, 0x26, -1);
+                        PlayMenuSound(lbl_8053AF80, 0x26, -1);
                     }
                 }
             } else if (self[0x1a0] == 3 && *(s32*)(self + 0x168) < 2) {
@@ -781,7 +781,7 @@ extern "C" void fn_80396884(void* this_) {
                 if (self[0x1aa] != 0) {
                     fn_803037D4(*(s32*)(self + 0x160), 9);
                 } else {
-                    fn_80458880(lbl_8053AF80, 0x26, -1);
+                    PlayMenuSound(lbl_8053AF80, 0x26, -1);
                 }
             }
         } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(*(s32*)(self + 0x160)), 1) != 0 && *(s32*)(self + 0x168) > 0) {
@@ -798,7 +798,7 @@ extern "C" void fn_80396884(void* this_) {
             if (self[0x1aa] != 0) {
                 fn_803037D4(*(s32*)(self + 0x160), 9);
             } else {
-                fn_80458880(lbl_8053AF80, 0x26, -1);
+                PlayMenuSound(lbl_8053AF80, 0x26, -1);
             }
         }
     }
@@ -4385,7 +4385,7 @@ extern u8 lbl_80529DEC[];
 extern void* lbl_8053AF80;
 extern void* lbl_8053AD30;
 extern u8 lbl_8050DB0C[];
-extern "C" void fn_80458880(void* p, s32 a, s32 b);
+extern "C" void PlayMenuSound(void* p, s32 a, s32 b);
 extern "C" u32 Pad_IsTriggered(void* p, s32 a, s32 b);
 extern "C" u32 fn_80309D6C(void* p, s32 a, s32 b);
 extern "C" s32 fn_8030AAF4(s32 a);
@@ -4411,7 +4411,7 @@ extern "C" void fn_803A28A8(MsgCounter* self, int c) {
                 self->m4c = *(s16*)(lbl_8050DB0C + 0x4c);
             }
         }
-        fn_80458880(lbl_8053AF80, 8, -1);
+        PlayMenuSound(lbl_8053AF80, 8, -1);
         if (self->m58 == 2 || self->m54 >= 3 || self->m50 >= 0xff) {
             self->m4c = 99999;
             self->m60[0x3ae] = 8;

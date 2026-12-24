@@ -2533,7 +2533,7 @@ extern "C" void fn_80433718(void*);
 extern "C" void fn_80432AF8(void*);
 extern "C" const f32 sincosTable___5JMath[];
 extern "C" void* lbl_8053AF80;
-extern "C" void fn_80458880(void*,s32,s32);
+extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" f32 lbl_8054159C, lbl_805415A0, lbl_805415A4, lbl_805415A8;
 extern "C" f32 lbl_805415AC, lbl_805415B0, lbl_805415B4, lbl_80541530;
 #pragma dont_inline reset
@@ -2563,7 +2563,7 @@ extern "C" void fn_802FCE74(u8* this_) {
                 ++*timer;
                 u32 mode=(*(u8*)((u8*)lbl_8053AAF8+0x83)>>(i*2))&3;
                 if(((mode==2 && i==0)||(mode==1 && i==*(s32*)(p+0x230))) && !p[0x215]) {
-                    fn_80458880(lbl_8053AF80,0x52,-1);
+                    PlayMenuSound(lbl_8053AF80,0x52,-1);
                     p[0x215]=1;
                 }
             }
@@ -2571,7 +2571,7 @@ extern "C" void fn_802FCE74(u8* this_) {
             --*timer;
             if(p[0x215]==1) {
                 s32 stage=*(s32*)((u8*)lbl_8053AAF8+0x4c);
-                if(stage!=10 && stage!=12) fn_80458880(lbl_8053AF80,0x53,-1);
+                if(stage!=10 && stage!=12) PlayMenuSound(lbl_8053AF80,0x53,-1);
                 p[0x215]=0;
             }
         }

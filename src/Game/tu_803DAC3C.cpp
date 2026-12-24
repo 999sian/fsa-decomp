@@ -619,7 +619,7 @@ extern "C" const f32 lbl_80543620;
 extern "C" const f32 lbl_8054361C;
 extern "C" s32 Pad_IsTriggered(s32 a, s32 b, s32 c);
 extern "C" s32 Pad_IsRepeated(s32 a, s32 b, s32 c);
-extern "C" void fn_80458880(s32 a, s32 b, s32 c);
+extern "C" void PlayMenuSound(s32 a, s32 b, s32 c);
 extern "C" void fn_80458F9C(s32 a, s32 b);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 // Handle mode confirmation and cancellation, updating the choice panes and cursor timers.
@@ -654,7 +654,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             }
             u8* savedSettings = lbl_80529DEC;
             savedSettings[FSA_MODE_MENU_SAVED_MODE_OFFSET] = menu->selectedMode;
-            fn_80458880(lbl_8053AF80, 0xb, -1);
+            PlayMenuSound(lbl_8053AF80, 0xb, -1);
         } else {
             menu->paneTransitionFrame = 0;
 
@@ -690,7 +690,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             }
             *(u8*)(*(u8**)((u8*)menu->cursorPane + 4) + 0xb0) = 0;
             menu->transitionState = FSA_MODE_MENU_PANE_RESET;
-            fn_80458880(lbl_8053AF80, 0xc, -1);
+            PlayMenuSound(lbl_8053AF80, 0xc, -1);
         }
     } else if ((u32)Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, 1) != 0) {
         menu->paneTransitionFrame = 0;
@@ -728,20 +728,20 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
         }
         *(u8*)(*(u8**)((u8*)menu->cursorPane + 4) + 0xb0) = 0;
         menu->transitionState = FSA_MODE_MENU_PANE_RESET;
-        fn_80458880(lbl_8053AF80, 0xc, -1);
+        PlayMenuSound(lbl_8053AF80, 0xc, -1);
     } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 2, 1) != 0) {
         if (menu->selectedAction == 0) {
             menu->selectedAction = 1;
             menu->cursorMoveFrame = 1;
             menu->cursorBlinkFrame = FSA_MODE_MENU_CURSOR_BLINK_HALF_PERIOD;
-            fn_80458880(lbl_8053AF80, 0x26, -1);
+            PlayMenuSound(lbl_8053AF80, 0x26, -1);
         }
     } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 1, 1) != 0) {
         if (menu->selectedAction == 1) {
             menu->selectedAction = 0;
             menu->cursorMoveFrame = 1;
             menu->cursorBlinkFrame = FSA_MODE_MENU_CURSOR_BLINK_HALF_PERIOD;
-            fn_80458880(lbl_8053AF80, 0x26, -1);
+            PlayMenuSound(lbl_8053AF80, 0x26, -1);
         }
     }
     menu->cursorBlinkFrame += 1;
@@ -979,10 +979,10 @@ extern "C" void fn_803DEC44(u8* self)
             self[0x9f] = self[0x9e];
             *(s32*)(self + 0x90) = 1;
         }
-        fn_80458880(lbl_8053AF80, 0xb, -1);
+        PlayMenuSound(lbl_8053AF80, 0xb, -1);
     } else if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
         *(s32*)(self + 0x68) = 1;
-        fn_80458880(lbl_8053AF80, 0xc, -1);
+        PlayMenuSound(lbl_8053AF80, 0xc, -1);
     } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 4, 1) != 0) {
         self[0x9f] = self[0x9e];
         if (self[0x9e] < 3) {
@@ -1000,7 +1000,7 @@ extern "C" void fn_803DEC44(u8* self)
             *(s32*)(self + 0x8c) = 0x3c;
         }
         *(s32*)(self + 0x90) = 1;
-        fn_80458880(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(lbl_8053AF80, 0x26, -1);
     } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 8, 1) != 0) {
         self[0x9f] = self[0x9e];
         if (self[0x9e] != 0) {
@@ -1018,7 +1018,7 @@ extern "C" void fn_803DEC44(u8* self)
             *(s32*)(self + 0x8c) = 0x3c;
         }
         *(s32*)(self + 0x90) = 1;
-        fn_80458880(lbl_8053AF80, 0x26, -1);
+        PlayMenuSound(lbl_8053AF80, 0x26, -1);
     }
     *(s32*)(self + 0x8c) = *(s32*)(self + 0x8c) + 1;
     if (self[0x9e] == 3) {

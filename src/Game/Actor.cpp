@@ -124,7 +124,7 @@ u8 fn_8022BB48(u32 id, void* f0C);
 u8 fn_8022BC38(u32 i, u32 id, void* f0C);
 u8 fn_8030381C(u32 i);
 void fn_803037D4(u32 i, u32 v);
-void fn_80458880(void* mgr, u32 p, int v);
+void PlayMenuSound(void* mgr, u32 p, int v);
 extern void* lbl_8053AF80;
 u8 fn_80239B64(u32 i, f32* rect, u32 id, u32 p3, u32 p4, u32 p5);
 u8 fn_8023F264(u32 i);
@@ -1519,7 +1519,7 @@ extern "C" void fn_801F0D20(Actor* a, u32 p) {
             return;
         }
     }
-    fn_80458880(lbl_8053AF80, p, -1);
+    PlayMenuSound(lbl_8053AF80, p, -1);
 }
 
 /* --- 0x801F2A10: does any slot overlap the actor's bounds rect? ------------- */

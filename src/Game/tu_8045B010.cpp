@@ -41,7 +41,7 @@ extern "C" s32 fn_8045B028(void* p) {
     return call((char*)p - 8);
 }
 #pragma exceptions reset
-extern "C" void fn_80458880(void* a, u32 b, s32 c);
+extern "C" void PlayMenuSound(void* a, u32 b, s32 c);
 extern "C" void fn_80458F04(void* a, u32 b);
 extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
 extern "C" void* fn_80456334(void* a, u32* b, s32 c);
@@ -90,7 +90,7 @@ extern "C" void fn_8045B030(void* param_1, u8 param_2, s8 param_3) {
         local = w;
         piVar2 = ((VHolder8045*)param_1)->v3(&local);
     } else if (sec == 0) {
-        fn_80458880(lbl_8053AF80, w, -1);
+        PlayMenuSound(lbl_8053AF80, w, -1);
     } else {
         u32 tmp = w;
         piVar2 = (void**)fn_80456334(param_1, &tmp, 0);

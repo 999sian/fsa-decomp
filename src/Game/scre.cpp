@@ -25,7 +25,7 @@ static inline void screAdd(int n, const JGeometry::TVec3f pos, const JUtility::T
 }
 
 extern "C" void SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
-extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
+extern "C" void PlayMenuSound(void* mgr, u32 p, s32 v);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -242,7 +242,7 @@ extern "C" void fn_80393514(void* scoreActor) {
         if (scoreRank < 10) {
             soundIndex = scoreRank - 1;
         }
-        fn_80458880(lbl_8053AF80, lbl_80475710[soundIndex], -1);
+        PlayMenuSound(lbl_8053AF80, lbl_80475710[soundIndex], -1);
     }
     s16 swayAngle = (*(s32*)(actor + 0x230) % 60) << 10;
     if (*(s32*)(actor + 0x234) == 0) {

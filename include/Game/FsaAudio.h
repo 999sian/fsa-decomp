@@ -16,7 +16,7 @@ enum {
     // FsaAudio::mMusicChangeTimer when no music is waiting to start
     FSA_MUSIC_CHANGE_NONE = -1,
 
-    // Channel argument of fn_80458880: play on the shared sound object
+    // Channel argument of PlayMenuSound: play on the shared sound object
     FSA_SOUND_CHANNEL_SHARED = -1,
 
     // Sound 0x30089 starts after sound 0x3002F was requested on this many frames in a row

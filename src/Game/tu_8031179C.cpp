@@ -12,7 +12,7 @@ extern "C" u8 fn_802300EC(void);
 extern "C" u16 fn_80226850(f32*, s32);
 extern "C" u8 fn_8038C678(s32, s32, void*, s32, void*, s32);
 extern "C" u8 fn_80388CAC(s32, void*);
-extern "C" void fn_80458880(void*, s32, s32);
+extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
 extern "C" const f32 lbl_805417B8;
 extern "C" const f32 lbl_805417BC;
@@ -227,7 +227,7 @@ searchDone:
             fn_8031179C(((u8*)actor));
         } else if (((u8*)actor)[0x25a]==0) {
             fn_802A3948(lbl_8053AC98,((u8*)actor)+0x240,0,0,0x7a);
-            fn_80458880(lbl_8053AF80,3,-1);
+            PlayMenuSound(lbl_8053AF80,3,-1);
             ((u8*)actor)[0x25a]=1;
         }
         if (((u8*)actor)[0x258] == 0) {

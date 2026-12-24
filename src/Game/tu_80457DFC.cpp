@@ -700,7 +700,7 @@ apply:
 
 #pragma dont_inline reset
 #pragma opt_strength_reduction off
-extern "C" void fn_80458880(u8* this_, u32 id, s8 mode) {
+extern "C" void PlayMenuSound(u8* this_, u32 id, s8 mode) {
     u8* self=this_;
     AudioContext* context=(AudioContext*)this_;
     if(mode>=4)return;
@@ -1019,7 +1019,7 @@ soundStarted:
     ++audio->mFrameCount;
     if (audio->mSound0ACooldown) --audio->mSound0ACooldown;
     if (audio->mDeferredSoundPending) {
-        fn_80458880(this_, FSA_SOUND_DEFERRED, FSA_SOUND_CHANNEL_SHARED);
+        PlayMenuSound(this_, FSA_SOUND_DEFERRED, FSA_SOUND_CHANNEL_SHARED);
         audio->mDeferredSoundPending = 0;
     }
     if (audio->mSound03Cooldown && !audio->mPaused && !fn_8045A0D8()) --audio->mSound03Cooldown;

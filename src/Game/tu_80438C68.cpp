@@ -99,7 +99,7 @@ extern "C" u8 lbl_8050DB0C[];
 extern "C" void fn_8022ADCC(void);
 extern "C" s32 ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* SpawnParticleEffect(u32 a, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, f32 scale);
-extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
+extern "C" void PlayMenuSound(void* mgr, u32 p, s32 v);
 extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* p);
 extern "C" void* lbl_8053AD30;
@@ -253,7 +253,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             if (*(void**)(p + 0xc) != 0) {
                 *(u32*)((u8*)*(void**)(p + 0xc) + 0xf4) |= 0x40;
             }
-            fn_80458880(lbl_8053AF80, 0xd, -1);
+            PlayMenuSound(lbl_8053AF80, 0xd, -1);
             break;
         case 0:
             pos[0] = lbl_80543C50; pos[1] = 255.0f; pos[2] = 0.0f;
@@ -263,7 +263,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             if (*(void**)(p + 0x10) != 0) {
                 *(u32*)((u8*)*(void**)(p + 0x10) + 0xf4) |= 0x40;
             }
-            fn_80458880(lbl_8053AF80, 0xd, -1);
+            PlayMenuSound(lbl_8053AF80, 0xd, -1);
             break;
         case 4:
             pos[0] = lbl_80543C54; pos[1] = 255.0f; pos[2] = 0.0f;
@@ -273,7 +273,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             if (*(void**)(p + 0x14) != 0) {
                 *(u32*)((u8*)*(void**)(p + 0x14) + 0xf4) |= 0x40;
             }
-            fn_80458880(lbl_8053AF80, 0xd, -1);
+            PlayMenuSound(lbl_8053AF80, 0xd, -1);
             break;
         case 10:
             pos[0] = lbl_80543C58; pos[1] = 255.0f; pos[2] = 0.0f;
@@ -283,7 +283,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             if (*(void**)(p + 0x18) != 0) {
                 *(u32*)((u8*)*(void**)(p + 0x18) + 0xf4) |= 0x40;
             }
-            fn_80458880(lbl_8053AF80, 0xd, -1);
+            PlayMenuSound(lbl_8053AF80, 0xd, -1);
             break;
         case 2:
             pos[0] = lbl_80543C5C; pos[1] = 255.0f; pos[2] = 0.0f;
@@ -293,7 +293,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             if (*(void**)(p + 0x1c) != 0) {
                 *(u32*)((u8*)*(void**)(p + 0x1c) + 0xf4) |= 0x40;
             }
-            fn_80458880(lbl_8053AF80, 0xd, -1);
+            PlayMenuSound(lbl_8053AF80, 0xd, -1);
             break;
         case 8:
             pos[0] = lbl_80543C60; pos[1] = 255.0f; pos[2] = 0.0f;
@@ -303,7 +303,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             if (*(void**)(p + 0x20) != 0) {
                 *(u32*)((u8*)*(void**)(p + 0x20) + 0xf4) |= 0x40;
             }
-            fn_80458880(lbl_8053AF80, 0xd, -1);
+            PlayMenuSound(lbl_8053AF80, 0xd, -1);
             break;
         case 16:
             pos[0] = lbl_80543C64; pos[1] = 255.0f; pos[2] = 0.0f;
@@ -313,7 +313,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             if (*(void**)(p + 0x24) != 0) {
                 *(u32*)((u8*)*(void**)(p + 0x24) + 0xf4) |= 0x40;
             }
-            fn_80458880(lbl_8053AF80, 0xd, -1);
+            PlayMenuSound(lbl_8053AF80, 0xd, -1);
             break;
         case 6:
             pos[0] = lbl_80543C68; pos[1] = 255.0f; pos[2] = 0.0f;
@@ -323,7 +323,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             if (*(void**)(p + 0x28) != 0) {
                 *(u32*)((u8*)*(void**)(p + 0x28) + 0xf4) |= 0x40;
             }
-            fn_80458880(lbl_8053AF80, 0xd, -1);
+            PlayMenuSound(lbl_8053AF80, 0xd, -1);
             break;
         }
         break;
@@ -346,8 +346,8 @@ extern "C" u32 fn_80438E94(u8* p) {
                 }
                 p[0x40] = 4;
                 p[0x42] = 0;
-                fn_80458880(lbl_8053AF80, 0x48, -1);
-                fn_80458880(lbl_8053AF80, 0xc, -1);
+                PlayMenuSound(lbl_8053AF80, 0x48, -1);
+                PlayMenuSound(lbl_8053AF80, 0xc, -1);
             }
         }
         break;

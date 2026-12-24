@@ -304,7 +304,7 @@ static inline s32 fn_80385960_slot(s32 p) {
     return p;
 }
 extern "C" void fn_80390850(void* p);
-extern "C" void fn_80458880(void* base, s32 a, s32 b);
+extern "C" void PlayMenuSound(void* base, s32 a, s32 b);
 extern "C" void fn_80391678(void* p);
 extern "C" void fn_80230224(s32 a, s32 b);
 extern "C" u8 fn_8023F264(s32 a);
@@ -2405,7 +2405,7 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
 
 struct Vec3Raw { f32 x, y, z; };
 extern void* lbl_8053AF80;
-extern "C" void fn_80458880(void* p, s32 a, s32 b);
+extern "C" void PlayMenuSound(void* p, s32 a, s32 b);
 static inline s32 resolved(s32 p) { return resolvePlayer(p); }
 #define SUBFLAGS(p) (*(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28))
 static inline void setSubFlag(s32 p, u16 bit) { SUBFLAGS(p) |= bit; }
@@ -2451,7 +2451,7 @@ extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, const u32 id, Ms
             setSubFlag(slot, 0x2000);
         }
         if (!snd) {
-            fn_80458880(lbl_8053AF80, 0x28, -1);
+            PlayMenuSound(lbl_8053AF80, 0x28, -1);
         }
         return 1;
     }
@@ -2566,10 +2566,10 @@ extern "C" u8 fn_80390894(void* sub, u32 v);
 static inline void turnPage(s32 p) {
     switch (fn_80390894(lbl_8053AD78->sub[p], getTextId(p))) {
     case 1:
-        fn_80458880(lbl_8053AF80, 0x59, -1);
+        PlayMenuSound(lbl_8053AF80, 0x59, -1);
         break;
     case 2:
-        fn_80458880(lbl_8053AF80, 0x5a, -1);
+        PlayMenuSound(lbl_8053AF80, 0x5a, -1);
         break;
     }
 }
@@ -2602,7 +2602,7 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
                     if (isActive(slot) == 8) {
                         removeActive(slot);
                         if (!(SUBFLAGS(slot) & 0x40)) {
-                            fn_80458880(lbl_8053AF80, 0x29, -1);
+                            PlayMenuSound(lbl_8053AF80, 0x29, -1);
                         }
                     }
                     u8 first = 1, second = 0;
@@ -2625,7 +2625,7 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
                     if (isActive(slot) == 8) {
                         removeActive(slot);
                         if (!(SUBFLAGS(slot) & 0x40)) {
-                            fn_80458880(lbl_8053AF80, 0x29, -1);
+                            PlayMenuSound(lbl_8053AF80, 0x29, -1);
                         }
                     }
                     u8 second = 0;
@@ -2658,7 +2658,7 @@ u8 fn_80385960(s32 p) {
                     if (isActive(slot) == 8) {
                         removeActive(slot);
                         if (!(SUBFLAGS(slot) & 0x40)) {
-                            fn_80458880(lbl_8053AF80, 0x29, -1);
+                            PlayMenuSound(lbl_8053AF80, 0x29, -1);
                         }
                     }
                     fn_80391678(lbl_8053AD78->sub[slot]);
@@ -2669,7 +2669,7 @@ u8 fn_80385960(s32 p) {
                 if (isActive(slot) == 8) {
                     removeActive(slot);
                     if (!(SUBFLAGS(slot) & 0x40)) {
-                        fn_80458880(lbl_8053AF80, 0x29, -1);
+                        PlayMenuSound(lbl_8053AF80, 0x29, -1);
                     }
                 }
                 fn_80391678(lbl_8053AD78->sub[slot]);
@@ -2768,7 +2768,7 @@ extern "C" u8 fn_80387494(s32 p) {
                     if (isActive(slot) == 8) {
                         removeActive(slot);
                         if (!(SUBFLAGS(slot) & 0x40)) {
-                            fn_80458880(lbl_8053AF80, 0x29, -1);
+                            PlayMenuSound(lbl_8053AF80, 0x29, -1);
                         }
                     }
                     fn_80391678(lbl_8053AD78->sub[slot]);
@@ -2787,7 +2787,7 @@ extern "C" u8 fn_80387494(s32 p) {
                 if (isActive(slot) == 8) {
                     removeActive(slot);
                     if (!(SUBFLAGS(slot) & 0x40)) {
-                        fn_80458880(lbl_8053AF80, 0x29, -1);
+                        PlayMenuSound(lbl_8053AF80, 0x29, -1);
                     }
                 }
                 fn_80391678(lbl_8053AD78->sub[slot]);
@@ -2852,7 +2852,7 @@ extern "C" u8 fn_8038A42C(s32 unused, s32 windowSlot, s32 sourcePlayer, u32 mess
                 SUBFLAGS(windowSlot) |= 0x2000;
             }
             if (!suppressSound) {
-                fn_80458880(lbl_8053AF80, 0x28, -1);
+                PlayMenuSound(lbl_8053AF80, 0x28, -1);
             }
             return 1;
         }

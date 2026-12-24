@@ -361,7 +361,7 @@ extern "C" void fn_8021923C(u8* self) {
     u8 fn_8021A570(void*, bool);
     s32 fn_801CD354(s32);
     void fn_80138B7C(void* p);
-    void fn_80458880(void* p, u32 a, s32 b);
+    void PlayMenuSound(void* p, u32 a, s32 b);
     void fn_80230BF4(s32 player, s32 a);
     void* GetPlayerPosition(s32 player);
     void fn_80230498(s32 player, void* obj, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -475,7 +475,7 @@ extern "C" void fn_8021923C(u8* self) {
             break;
         } while(++i < 4);
         if (found) {
-            fn_80458880(lbl_8053AF80, 0x47, -1);
+            PlayMenuSound(lbl_8053AF80, 0x47, -1);
             fn_80219AFC(self, 4);
         }
     } break;

@@ -876,7 +876,7 @@ extern "C" void fn_8043D644(Fn8043D644_Obj* self) {
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D46D8(void* mgr, u32 a, u32 id, u32 b);
 extern "C" void fn_80383E2C(u32 id, char* buf);
-extern "C" void fn_80458880(void* p, u32 a, s32 b);
+extern "C" void PlayMenuSound(void* p, u32 a, s32 b);
 extern void* lbl_8053AF80;
 static inline bool tu8043_isFlagSet(u8 flags, u8 bit) {
     return flags & bit;
@@ -918,12 +918,12 @@ extern "C" s32 fn_8043D67C(u8* param_1, u32 param_2, u32 param_3, u32 param_4) {
     case 0x197:
     case 0x198:
     case 0x1a8:
-        fn_80458880(lbl_8053AF80, 0x40, -1);
+        PlayMenuSound(lbl_8053AF80, 0x40, -1);
         break;
     case 0x23f:
         break;
     default:
-        fn_80458880(lbl_8053AF80, 0x39, -1);
+        PlayMenuSound(lbl_8053AF80, 0x39, -1);
         break;
     }
     return 1;

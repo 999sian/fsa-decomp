@@ -1047,7 +1047,7 @@ extern "C" void fn_802B1610(void*, s32, s32);
 extern "C" {
 void* fn_8008E328(s32);
 void fn_8008DF30(s16, s32);
-void fn_80458880(void*, s32, s32);
+void PlayMenuSound(void*, s32, s32);
 void* fn_8030AAF4(s32);
 u8 fn_802DCD0C(void*);
 u8 fn_802DEBF8(void*);
@@ -1342,7 +1342,7 @@ extern "C" void fn_80137300(char* this_) {
                 *(s32*)(this_ + 0x6c) = 0xff;
                 if (*(u8*)(lbl_8053AAF8 + 0x7e) != 0) {
                     *(u8*)(this_ + 0x80) = 1;
-                    fn_80458880(*(void**)(this_ + 0xa0), 0x23, -1);
+                    PlayMenuSound(*(void**)(this_ + 0xa0), 0x23, -1);
                 }
                 break;
             case 1:
@@ -1351,7 +1351,7 @@ extern "C" void fn_80137300(char* this_) {
                     *(s32*)(this_ + 0x64) = 40;
                     (*(s32*)(this_ + 0x60))++;
                     if (*(u8*)(lbl_8053AAF8 + 0x7e) != 0) {
-                        fn_80458880(*(void**)(this_ + 0xa0), 0x24, -1);
+                        PlayMenuSound(*(void**)(this_ + 0xa0), 0x24, -1);
                     }
                 }
                 if (*(f32*)(this_ + 0x8c) >= lbl_8053CDA4) {
@@ -1529,7 +1529,7 @@ extern "C" void fn_80137300(char* this_) {
             break;
         case 14:
             fn_802DBD60(fn_802D6A9C());
-            fn_80458880(*(void**)(this_ + 0xa0), 0x38, -1);
+            PlayMenuSound(*(void**)(this_ + 0xa0), 0x38, -1);
             tu80134PlayTransition(this_);
             tu80134SetNext(this_, 7);
             break;
@@ -1720,7 +1720,7 @@ extern char* lbl_8053A900;
 extern u16 lbl_804655FC[];
 extern void* lbl_8053AD70;
 extern "C" void fn_8037ADA4(void*);
-extern "C" void fn_80458880(void*, s32, s32);
+extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_804593D4(void*);
 extern "C" void fn_8008DF30(s16, s32);
 extern "C" void fn_8008E2B8(void*, s16);
@@ -1754,7 +1754,7 @@ extern "C" void fn_80134D20(char* this_, u8 flag) {
     *(s32*)(this_ + 0x4c) = 9;
     fn_8037ADA4(lbl_8053AD70);
     *((u8*)lbl_8053AD70 + 0xc) = 1;
-    fn_80458880(*(void**)(this_ + 0xa0), 1, -1);
+    PlayMenuSound(*(void**)(this_ + 0xa0), 1, -1);
     if (flag) {
         fn_804593D4(*(void**)(this_ + 0xa0));
     }

@@ -70,7 +70,7 @@ extern "C" s32 fn_800FE21C(void*,u8);
 extern "C" u8 fn_800FD894(void*,s32,u8*,s32);
 extern "C" JGeometry::TVec3<f32> fn_800FD998(void*,JGeometry::TVec3<f32>,s32,s32,u8);
 extern "C" void fn_801EEC98(void*,s32,void*,void*,f32*,s32*,s32,s32);
-extern "C" void fn_80458880(void*,s32,s32);
+extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" Vec* GetPlayerPosition(s32);
 extern "C" void* GetActorPool();
@@ -122,7 +122,7 @@ extern "C" void fn_80179388(Actor* this_) {
   ((void (*)(Actor*,s32,void*,void*,f32*,s32*,s32,s32))fn_801EEC98)(this_,((*(s32*)(p+0x2f8))=5, (*(s32*)(p+0x198))),0,0,&distance,&player,0,0);break;
  case 5: break;
  case 6:
-  if((*(s32*)(p+0x328))!=0)fn_80458880(lbl_8053AF80,0x36,-1);
+  if((*(s32*)(p+0x328))!=0)PlayMenuSound(lbl_8053AF80,0x36,-1);
   if(lbl_80539F80<0) goto releasePlayer;
   {s32 room=(*(s32*)(p+0x4));
    if(room!=fn_8023DE58(lbl_80539F80)) goto releasePlayer;

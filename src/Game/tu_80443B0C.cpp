@@ -42,7 +42,7 @@ extern char lbl_8048FBD0[];
 extern "C" s8* getStringPtr__10J2DTextBoxCFv(void* self);
 extern "C" void PaneState_MoveFromCenter(void* state, f32 x, f32 y);
 extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
-extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
+extern "C" void PlayMenuSound(void* mgr, u32 p, s32 v);
 extern void* lbl_8053AF80;
 extern void* lbl_8053AD30;
 extern "C" void fn_80443B0C(void* unused, s8* dst, s32 idx, s32 num) {
@@ -121,7 +121,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
             for (i = 0; i < 2; i++) {
                 PaneState_MoveFromCenter(*(void**)(this_ + 0x28 + i * 4), 0.0f, 0.0f);
             }
-            fn_80458880(lbl_8053AF80, 0, -1);
+            PlayMenuSound(lbl_8053AF80, 0, -1);
         }
     } else if (Pad_IsTriggered(lbl_8053AD30, 8, -1) != 0) {
         if (this_[0x4c] == 1) {
@@ -134,15 +134,15 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
             for (i = 0; i < 2; i++) {
                 PaneState_MoveFromCenter(*(void**)(this_ + 0x28 + i * 4), 0.0f, *(f32*)(this_ + 0x40));
             }
-            fn_80458880(lbl_8053AF80, 0, -1);
+            PlayMenuSound(lbl_8053AF80, 0, -1);
         }
     } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1) != 0) {
         *(u16*)(*(u8**)(this_ + 0x8) + 0x22) = 0;
         this_[0x4d] = 3;
         if (this_[0x4c] == 0) {
-            fn_80458880(lbl_8053AF80, 0xb, -1);
+            PlayMenuSound(lbl_8053AF80, 0xb, -1);
         } else {
-            fn_80458880(lbl_8053AF80, 0xc, -1);
+            PlayMenuSound(lbl_8053AF80, 0xc, -1);
         }
     } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1) != 0) {
         this_[0x4c] = 1;
@@ -156,7 +156,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
         }
         *(u16*)(*(u8**)(this_ + 0x8) + 0x22) = 0;
         this_[0x4d] = 3;
-        fn_80458880(lbl_8053AF80, 0xc, -1);
+        PlayMenuSound(lbl_8053AF80, 0xc, -1);
     }
     if (--*(s32*)(this_ + 0x48) <= 0) {
         *(s32*)(this_ + 0x48) = (s32)(lbl_80543D70 * (Tu80443B0C_randf() - lbl_80543D74)) + 10;
