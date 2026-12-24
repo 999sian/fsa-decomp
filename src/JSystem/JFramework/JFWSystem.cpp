@@ -47,6 +47,8 @@ void JFWSystem::firstInit()
     systemHeap = JKRExpHeap::create(CSetUpParam::sysHeapSize, rootHeap, false);
 }
 
+// Brings up the JSystem framework: heaps (if needed), ARAM, main thread, video,
+// GX FIFO, pads, assert/exception handlers, system font and the debug console.
 void JFWSystem::init()
 {
 #line 101
@@ -59,7 +61,7 @@ void JFWSystem::init()
     JKRAram::create(CSetUpParam::aramAudioBufSize, CSetUpParam::aramGraphBufSize, CSetUpParam::streamPriority, CSetUpParam::decompPriority,
                     CSetUpParam::aPiecePriority);
 
-    mainThread = new JKRThread(OSGetCurrentThread(), 4);    
+    mainThread = new JKRThread(OSGetCurrentThread(), 4);
     JUTVideo::createManager(CSetUpParam::renderMode);
     JUTCreateFifo(CSetUpParam::fifoBufSize);
     JUTGamePad::init();
@@ -88,6 +90,6 @@ void JFWSystem::init()
     systemConsole->setOutput(JUTConsole::OUTPUT_OSREPORT | JUTConsole::OUTPUT_CONSOLE);
     JUTSetReportConsole(systemConsole);
     JUTSetWarningConsole(systemConsole);
-    void *mem = systemHeap->alloc(CSetUpParam::exConsoleBufferSize, 4);
-    JUTException::createConsole(mem, CSetUpParam::exConsoleBufferSize);
+    void *exConsoleBuffer = systemHeap->alloc(CSetUpParam::exConsoleBufferSize, 4);
+    JUTException::createConsole(exConsoleBuffer, CSetUpParam::exConsoleBufferSize);
 }
