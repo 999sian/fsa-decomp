@@ -69,7 +69,7 @@ extern "C" void fn_8008DE64(u32 *, int);
 extern "C" void fn_8008D0D4(void* = 0);
 extern "C" void fn_8008D148(int);
 extern "C" void fn_8008DFA0(u32 *param_1, s16 param_2);
-extern "C" void fn_8008E530(int param_1, int param_2, u32 param_3);
+extern "C" void JUTGamePadLongPress_checkCallback(int param_1, int param_2, u32 param_3);
 extern "C" s64 OSGetTime(void);
 extern "C" u32 lbl_8052EB98[];
 extern "C" u32 lbl_80539DA8;
@@ -295,7 +295,7 @@ extern "C" void JUTGamePad_update(void* this_) {
                 if ((p->mButtons.mButton & pad->getMaskPattern()) == pad->getPattern()) {
                     if (pad->_20[p->mPortNum] == true) {
                         s64 held = OSGetTime() - pad->mTimer[p->mPortNum];
-                        fn_8008E530((int)pad.getObject(), p->mPortNum, held);
+                        JUTGamePadLongPress_checkCallback((int)pad.getObject(), p->mPortNum, held);
                     } else {
                         pad->_20[p->mPortNum] = true;
                         pad->mTimer[p->mPortNum] = OSGetTime();
@@ -656,7 +656,7 @@ extern "C" u32 fn_8008E4A4(u32 mask) {
     return PADRecalibrate(mask) != 0;
 }
 
-extern "C" void fn_8008E530(int param_1, int param_2, u32 param_3)
+extern "C" void JUTGamePadLongPress_checkCallback(int param_1, int param_2, u32 param_3)
 {
     if (param_2 >= 0) {
         u32 val1c = *(u32 *)((u32)param_1 + 0x1c);
