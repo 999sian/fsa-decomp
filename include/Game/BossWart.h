@@ -17,7 +17,7 @@ enum BossWartState {
     BOSS_WART_STATE_HOP = 7,
 };
 
-// BossWart_StartHop's kind of hop.
+// BossWart_Hop's kind of hop.
 enum BossWartHop {
     BOSS_WART_SMALL_HOP = 0,
     BOSS_WART_BIG_HOP = 1, // higher, and restarts the hop count
