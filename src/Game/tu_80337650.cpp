@@ -72,6 +72,9 @@ extern "C" Actor* fn_80337650(Actor* p, s16 n) {
 }
 
 #pragma opt_propagation off
+// Counts down the current animation frame (0x234); when it runs out, steps to the next frame
+// (0x238) of the kind's (0x250) idle or move cycle, depending on the state (0x230), and takes that
+// frame's length from the table. The first frame of a cycle gets a random extra length.
 extern "C" void AnimKind_AdvanceFrame(u8* this_) {
     *(s32*)(this_ + 0x234) = *(s32*)(this_ + 0x234) - 1;
     if (*(s32*)(this_ + 0x234) > 0) {
@@ -89,73 +92,73 @@ extern "C" void AnimKind_AdvanceFrame(u8* this_) {
     case 12:
     case 13:
     case 14: {
-        s32 mode = *(s32*)(this_ + 0x230);
-        if (mode == 0) goto idle1;
-        if (mode == 1) goto idle1;
-        if (mode == 3) goto idle1;
-        if (mode != 4) goto active1;
+        s32 state = *(s32*)(this_ + 0x230);
+        if (state == 0) goto idle1;
+        if (state == 1) goto idle1;
+        if (state == 3) goto idle1;
+        if (state != 4) goto moving1;
         idle1: {
             *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 1;
             *(s32*)(this_ + 0x234) = ((s32*)*(char**)(lbl_80471BB8 + *(s32*)(this_ + 0x250) * 16))[*(s32*)(this_ + 0x238)];
             break;
         }
-        active1:
-        if (mode == 5) {
+        moving1:
+        if (state == 5) {
             s32 kind;
-            const AnimKindTbl* __restrict base;
+            const AnimKindTbl* __restrict table;
             *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 3;
             kind = *(s32*)(this_ + 0x250);
-            base = (const AnimKindTbl*)lbl_80471BB8;
-            *(s32*)(this_ + 0x234) = base[kind].move[*(s32*)(this_ + 0x238)];
+            table = (const AnimKindTbl*)lbl_80471BB8;
+            *(s32*)(this_ + 0x234) = table[kind].move[*(s32*)(this_ + 0x238)];
         }
         break;
     }
     case 2:
     case 3: {
-        s32 mode = *(s32*)(this_ + 0x230);
-        if (mode == 0) goto idle2;
-        if (mode == 1) goto idle2;
-        if (mode == 3) goto idle2;
-        if (mode != 4) goto active2;
+        s32 state = *(s32*)(this_ + 0x230);
+        if (state == 0) goto idle2;
+        if (state == 1) goto idle2;
+        if (state == 3) goto idle2;
+        if (state != 4) goto moving2;
         idle2: {
             *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 3;
             *(s32*)(this_ + 0x234) = ((s32*)*(char**)(lbl_80471BB8 + *(s32*)(this_ + 0x250) * 16))[*(s32*)(this_ + 0x238)];
             break;
         }
-        active2:
-        if (mode == 5) {
+        moving2:
+        if (state == 5) {
             s32 kind;
-            const AnimKindTbl* __restrict base;
+            const AnimKindTbl* __restrict table;
             *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 3;
             kind = *(s32*)(this_ + 0x250);
-            base = (const AnimKindTbl*)lbl_80471BB8;
-            *(s32*)(this_ + 0x234) = base[kind].move[*(s32*)(this_ + 0x238)];
+            table = (const AnimKindTbl*)lbl_80471BB8;
+            *(s32*)(this_ + 0x234) = table[kind].move[*(s32*)(this_ + 0x238)];
         }
         break;
     }
     case 4: {
-        s32 mode = *(s32*)(this_ + 0x230);
-        if (mode == 0) goto idle3;
-        if (mode == 1) goto idle3;
-        if (mode == 3) goto idle3;
-        if (mode != 4) goto active3;
+        s32 state = *(s32*)(this_ + 0x230);
+        if (state == 0) goto idle3;
+        if (state == 1) goto idle3;
+        if (state == 3) goto idle3;
+        if (state != 4) goto moving3;
         idle3: {
             *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 1;
             *(s32*)(this_ + 0x234) = ((s32*)*(char**)(lbl_80471BB8 + *(s32*)(this_ + 0x250) * 16))[*(s32*)(this_ + 0x238)];
             break;
         }
-        active3:
-        if (mode == 5) {
+        moving3:
+        if (state == 5) {
             if (*(s32*)(this_ + 0x248) < 2) {
                 *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 1;
                 *(s32*)(this_ + 0x234) = ((s32*)*(char**)(lbl_80471BB8 + *(s32*)(this_ + 0x250) * 16))[*(s32*)(this_ + 0x238)];
             } else {
                 s32 kind;
-                const AnimKindTbl* __restrict base;
+                const AnimKindTbl* __restrict table;
                 *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 3;
                 kind = *(s32*)(this_ + 0x250);
-                base = (const AnimKindTbl*)lbl_80471BB8;
-                *(s32*)(this_ + 0x234) = base[kind].move[*(s32*)(this_ + 0x238)];
+                table = (const AnimKindTbl*)lbl_80471BB8;
+                *(s32*)(this_ + 0x234) = table[kind].move[*(s32*)(this_ + 0x238)];
             }
         }
         break;
@@ -163,24 +166,24 @@ extern "C" void AnimKind_AdvanceFrame(u8* this_) {
     case 8:
     case 9:
     case 15: {
-        s32 mode = *(s32*)(this_ + 0x230);
-        if (mode == 0) goto idle4;
-        if (mode == 1) goto idle4;
-        if (mode == 3) goto idle4;
-        if (mode != 4) goto active4;
+        s32 state = *(s32*)(this_ + 0x230);
+        if (state == 0) goto idle4;
+        if (state == 1) goto idle4;
+        if (state == 3) goto idle4;
+        if (state != 4) goto moving4;
         idle4: {
             *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 1;
             *(s32*)(this_ + 0x234) = ((s32*)*(char**)(lbl_80471BB8 + *(s32*)(this_ + 0x250) * 16))[*(s32*)(this_ + 0x238)];
             break;
         }
-        active4:
-        if (mode == 5) {
+        moving4:
+        if (state == 5) {
             s32 kind;
-            const AnimKindTbl* __restrict base;
+            const AnimKindTbl* __restrict table;
             *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) & 1;
             kind = *(s32*)(this_ + 0x250);
-            base = (const AnimKindTbl*)lbl_80471BB8;
-            *(s32*)(this_ + 0x234) = base[kind].move[*(s32*)(this_ + 0x238)];
+            table = (const AnimKindTbl*)lbl_80471BB8;
+            *(s32*)(this_ + 0x234) = table[kind].move[*(s32*)(this_ + 0x238)];
         }
         break;
     }
@@ -192,6 +195,7 @@ extern "C" void AnimKind_AdvanceFrame(u8* this_) {
         f32 range;
         one = lbl_8054205C;
         range = lbl_80542058;
+        // linear congruential step; the top 23 bits become a float in [1, 2)
         u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
         *seed = *seed * 0x19660du + 0x3c6ef35fu;
         u32 bits = (*seed >> 9) | 0x3f800000u;
