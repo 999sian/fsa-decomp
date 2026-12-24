@@ -90,9 +90,8 @@ struct EC80Row {
 class Unk80510C6C {
 public:
 	Unk80510C6C();
-	~Unk80510C6C();
+	virtual ~Unk80510C6C();
 
-	/* 0x00 */ void* mVtable;
 	/* 0x04 */ u8 m04[4 * 8];
 	/* 0x24 */ u8 m24[9];
 	/* 0x2D */ u8 m2D[8];
