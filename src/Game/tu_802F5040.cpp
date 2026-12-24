@@ -1902,6 +1902,7 @@ static inline void DecalTevColor802F(GXColor color, u8 alpha) {
     color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
 }
+#pragma opt_propagation off
 extern "C" void fn_802FA3FC(void* mgr) {
     f32 k, tileSize, offset;
     u8* cur;
