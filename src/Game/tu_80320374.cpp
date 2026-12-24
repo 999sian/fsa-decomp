@@ -47,7 +47,7 @@ extern "C" char* lbl_8053AAF8;
 extern "C" const f32 lbl_80541AEC;
 extern "C" const f32 lbl_80541B38;
 extern "C" s32 lbl_80471760[];
-extern "C" s32 lbl_80471784[][7];
+extern "C" s32 sRouletteSlotPrizes[][7];
 
 extern "C" void PSMTXIdentity(f32 (*)[4]);
 extern "C" s32 fn_8023CB24(void*);
@@ -876,7 +876,7 @@ extern "C" void fn_803226EC(char* p) {
                 if (*(s32*)(p + 0x268) < 0) {
                     *(s32*)(p + 0x268) += 7;
                 }
-                *(s32*)(p + 0x264) = lbl_80471784[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
+                *(s32*)(p + 0x264) = sRouletteSlotPrizes[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
                 *(s32*)(p + 0x248) = 5;
                 *(u8*)(p + 0x2a6) = 0;
             }
@@ -891,7 +891,7 @@ extern "C" void fn_803226EC(char* p) {
             }
             *(s32*)(p + 0x268) += 1;
             *(s32*)(p + 0x268) = *(s32*)(p + 0x268) % 7;
-            *(s32*)(p + 0x264) = lbl_80471784[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
+            *(s32*)(p + 0x264) = sRouletteSlotPrizes[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
             fn_801F0E34(p, 0x3006a, 0);
             *(s32*)(p + 0x24c) -= 1;
         }
@@ -1110,7 +1110,7 @@ extern "C" void Roulette_StartSpin(char* p) {
     } else {
         *(s32*)(p + 0x2b4) = *(s32*)(p + 0x284);
     }
-    *(s32*)(p + 0x294) = lbl_80471784[*(s32*)(p + 0x288)][*(s32*)(p + 0x2b4)];
+    *(s32*)(p + 0x294) = sRouletteSlotPrizes[*(s32*)(p + 0x288)][*(s32*)(p + 0x2b4)];
     rng = lbl_8053AAF8;
     if (*(u8*)(rng + 0x7f) == 0) {
         *(s32*)(p + 0x260) = 0x14;
@@ -1123,7 +1123,7 @@ extern "C" void Roulette_StartSpin(char* p) {
         if (*(s32*)(p + 0x268) < 0) {
             *(s32*)(p + 0x268) += 7;
         }
-        *(s32*)(p + 0x264) = lbl_80471784[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
+        *(s32*)(p + 0x264) = sRouletteSlotPrizes[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
         *(s32*)(p + 0x248) = 5;
         *(u8*)(p + 0x2a6) = 0;
     }
@@ -1135,7 +1135,7 @@ extern "C" const f32 lbl_80541B54;
 extern "C" const f32 lbl_80541AEC;
 extern "C" const f32 lbl_80541B38;
 extern "C" s32 lbl_80471760[];
-extern "C" s32 lbl_80471784[][7];
+extern "C" s32 sRouletteSlotPrizes[][7];
 extern "C" char* lbl_8053AAF8;
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D79E8(void* a, void* b, s32 c, f32 d, f32 e);
