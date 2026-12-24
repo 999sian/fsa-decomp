@@ -152,7 +152,7 @@ extern s32 lbl_80539F30;
 /* Enters EZZR state `state`: picks the animation and does the state's one-off setup
  * (spawning the 'FAZR' actor, snapping to the nearer 'RAIL' end, clearing the room switch...),
  * then applies the animation speed and runs the shared state-change hook. */
-extern "C" void fn_80120174(EZZR* self, s32 state) {
+extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
     *((u8*)self + 0x330) = 0;
     switch (state) {
     case 0:
