@@ -216,11 +216,7 @@ static inline f32 Rck2_Dist2D(const JGeometry::TVec3<f32>& a, const JGeometry::T
     f32 dy=a.y-b.y;
     f32 xx=dx*dx;
     f32 yy=dy*dy;
-    f32 sq=xx+yy;
-    if(sq<=0.0f) return sq;
-    f32 y=__frsqrte(sq);
-    y=0.5f*y*(3.0f-(sq*(y*y)));
-    return sq*y;
+    return JGeometry::TUtil<f32>::sqrt(xx+yy);
 }
 
 static inline void Rck2_SelectPlayers(Rck2State* p) {
