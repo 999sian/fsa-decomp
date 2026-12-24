@@ -1808,7 +1808,7 @@ void fn_8023F2BC() {
     }
 }
 
-void fn_80253E6C(Player*);
+void Player_PreUpdate(Player*);
 void fn_80252FC0(Player*);
 void EmptyHook_80252FBC(Player*);
 extern "C" void fn_80232A0C();
@@ -1824,7 +1824,7 @@ static inline void updateFloorFlag() {
     fn_80457DFC(gSoundMgr, 1);
 }
 void Players_Update() {
-    for (int i = 0; i < 4; i++) fn_80253E6C(getPlayer(i));
+    for (int i = 0; i < 4; i++) Player_PreUpdate(getPlayer(i));
     if (*(u8*)((char*)lbl_8053AAF8 + 0x94) == 1) return;
     for (int i = 0; i < 4; i++) fn_80252FC0(getPlayer(i));
     for (int i = 0; i < 4; i++) {

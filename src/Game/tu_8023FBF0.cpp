@@ -5330,7 +5330,7 @@ void fn_80252FC0(char* p) {
 }
 
 #pragma opt_lifetimes off
-void fn_80253E6C(char* p) {
+void Player_PreUpdate(char* p) {
     if (U8(p, 0xcac) != 0) {
         if (S32(p, 0x1234) == 1) {
             if (fn_80309D90(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec))) > lbl_80540034) {
