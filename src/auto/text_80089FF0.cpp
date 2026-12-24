@@ -1138,25 +1138,29 @@ extern "C" BOOL JUTException_queryMapAddress(char* param_1, u32 param_2, s32 par
 
 extern "C" char sMapAddressFormat[];
 #pragma opt_propagation off
-extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, s32 section_id, u32 out_addr, u32 out_size, u32 out_line, int line_length, u32 print, u8 begin_with_newline) {
+// Looks up `address` in one linker map file: scans its section headers (all of them, or only
+// section number sectionId), and for the symbol line whose range holds the address returns its
+// start, size and the (whitespace-collapsed) line text, optionally printing them to the console.
+extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, s32 sectionId, u32 outAddr, u32 outSize, u32 outLine, int lineLength, u32 print, u8 beginWithNewline) {
     if (!mapPath) {
         return false;
     }
 
-    char section_name[16];
+    char sectionName[16];
     char buffer[0x200];
     JUTDirectFile file;
-    int section_idx = 0;
+    int sectionIdx = 0;
     if (!file.fopen(mapPath)) {
         return false;
     }
 
     bool result = false;
-    bool found_section;
+    bool foundSection;
 
     while (true) {
-        section_idx++;
-        found_section = false;
+        sectionIdx++;
+        foundSection = false;
+        // Find the next ".name section layout" header.
         while (true) {
             char* src;
             char* dst;
@@ -1169,31 +1173,32 @@ extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, 
             int i = 0;
             src = buffer + 1;
             while (*src != '\0') {
-                section_name[i] = *src;
+                sectionName[i] = *src;
                 if (*src == ' ' || i == 0xf)
                     break;
                 i++;
                 src++;
             }
 
-            section_name[i] = 0;
+            sectionName[i] = 0;
             if (*src == 0)
                 break;
 
             if (src[1] == 's' && src[2] == 'e' && src[3] == 'c' && src[4] == 't') {
-                found_section = true;
+                foundSection = true;
                 break;
             }
         }
 
-        if (!found_section)
+        if (!foundSection)
             break;
 
-        if (section_id >= 0 && section_id != section_idx)
+        if (sectionId >= 0 && sectionId != sectionIdx)
             continue;
 
         int length;
 
+        // Symbol lines: size at column 11, address at 18, alignment '4' at 28, name from 30.
         while (true) {
             if ((length = file.fgets(buffer, sizeof(buffer))) <= 4)
                 break;
@@ -1203,16 +1208,16 @@ extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, 
                 u32 addr = ((buffer[18] - '0') << 28) | strtol(buffer + 19, NULL, 16);
                 int size = strtol(buffer + 11, NULL, 16);
                 if (addr <= address && address < addr + size) {
-                    if (out_addr)
-                        *(u32*)out_addr = addr;
+                    if (outAddr)
+                        *(u32*)outAddr = addr;
 
-                    if (out_size)
-                        *(u32*)out_size = size;
+                    if (outSize)
+                        *(u32*)outSize = size;
 
-                    if (out_line) {
+                    if (outLine) {
                         const u8* src = (const u8*)&buffer[0x1e];
-                        u8* dst = (u8*)out_line;
-                        u32 capacity = line_length;
+                        u8* dst = (u8*)outLine;
+                        u32 capacity = lineLength;
                         u32 i = 0;
 
                         for (i = 0; i < capacity - 1; ++src) {
@@ -1237,11 +1242,11 @@ extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, 
                         *dst = 0;
 
                         if ((u8)print) {
-                            if (begin_with_newline) {
+                            if (beginWithNewline) {
                                 JUTException_sConsole->print(&lbl_8053B868);
                             }
-                            JUTException_sConsole->print_f(sMapAddressFormat, address, section_name, addr, size, out_line);
-                            begin_with_newline = false;
+                            JUTException_sConsole->print_f(sMapAddressFormat, address, sectionName, addr, size, outLine);
+                            beginWithNewline = false;
                         }
                     }
                     result = true;
@@ -1250,14 +1255,14 @@ extern "C" bool JUTException_queryMapAddress_single(char* mapPath, u32 address, 
             }
         }
 
-        if (section_id < 0 || section_id != section_idx) {
-            goto cont;
+        if (sectionId < 0 || sectionId != sectionIdx) {
+            goto nextSection;
         }
-        if ((u8)print && begin_with_newline) {
+        if ((u8)print && beginWithNewline) {
             JUTException_sConsole->print(&lbl_8053B868);
         }
         break;
-    cont:;
+    nextSection:;
     }
 
     file.fclose();
