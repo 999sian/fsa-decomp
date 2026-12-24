@@ -1873,7 +1873,6 @@ extern "C" void fn_801E1AB4(void* this_, u8 flag) {
         ((ThnkWork*)this_)->mTargetIds[2] = -1;
     }
 }
-#pragma opt_lifetimes reset
 extern "C" bool fn_801E1D7C(void* thisObj) {
 	s32 v = *(s32*)((char*)thisObj + 0x248);
 	return v < 0xd && v >= 0xb;
