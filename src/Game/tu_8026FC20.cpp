@@ -349,68 +349,71 @@ inline void decPos(char* p, s32 o) {
         S32(p, o)--;
     }
 }
-void fn_8026FD14(char* p) {
-    if (fn_80246F28(p) > 0.0f) {
-        if (S32(p, 0x11c8) >= 3) {
-            S32(p, 0x11c4) = 3;
-        } else if (S32(p, 0x11c4) > 0) {
-            S32(p, 0x11c4)--;
+// Per-frame update of the player's input timers: a hold counter for the 0x11c4/0x11c8 input,
+// 60-frame "recently pushed" timers for each stick direction (+x 0x117c, -x 0x1180, -y 0x1184, +y 0x1188),
+// clearing the per-direction latch bytes once the stick leaves that direction, and four more countdowns.
+void fn_8026FD14(char* player) {
+    if (fn_80246F28(player) > 0.0f) {
+        if (S32(player, 0x11c8) >= 3) {
+            S32(player, 0x11c4) = 3;
+        } else if (S32(player, 0x11c4) > 0) {
+            S32(player, 0x11c4)--;
         }
-        S32(p, 0x11c8) = 0;
+        S32(player, 0x11c8) = 0;
     } else {
-        if (S32(p, 0x11c8) < 3) {
-            S32(p, 0x11c8)++;
+        if (S32(player, 0x11c8) < 3) {
+            S32(player, 0x11c8)++;
         }
-        decPos(p, 0x11c4);
+        decPos(player, 0x11c4);
     }
-    decPos(p, 0x11d4);
-    decPos(p, 0x11cc);
-    if (fn_80247330(p) > 0.0f && 0.0f == fn_8024712C(p)) {
-        S32(p, 0x117c) = 60;
-        if (S32(p, 0x1184) < S32(p, 0x1180) && S32(p, 0x1188) < S32(p, 0x1180)) {
-            S32(p, 0x1184) = 0;
-        }
-    } else {
-        decPos(p, 0x117c);
-    }
-    if (fn_80247330(p) < 0.0f && 0.0f == fn_8024712C(p)) {
-        S32(p, 0x1180) = 60;
-        if (S32(p, 0x1184) < S32(p, 0x117c) && S32(p, 0x1188) < S32(p, 0x117c)) {
-            S32(p, 0x1184) = 0;
+    decPos(player, 0x11d4);
+    decPos(player, 0x11cc);
+    if (fn_80247330(player) > 0.0f && 0.0f == fn_8024712C(player)) {
+        S32(player, 0x117c) = 60;
+        if (S32(player, 0x1184) < S32(player, 0x1180) && S32(player, 0x1188) < S32(player, 0x1180)) {
+            S32(player, 0x1184) = 0;
         }
     } else {
-        decPos(p, 0x1180);
+        decPos(player, 0x117c);
     }
-    if (fn_8024712C(p) < 0.0f && 0.0f == fn_80247330(p)) {
-        S32(p, 0x1184) = 60;
-        if (S32(p, 0x117c) < S32(p, 0x1188) && S32(p, 0x1180) < S32(p, 0x1188)) {
-            S32(p, 0x1184) = 0;
+    if (fn_80247330(player) < 0.0f && 0.0f == fn_8024712C(player)) {
+        S32(player, 0x1180) = 60;
+        if (S32(player, 0x1184) < S32(player, 0x117c) && S32(player, 0x1188) < S32(player, 0x117c)) {
+            S32(player, 0x1184) = 0;
         }
     } else {
-        decPos(p, 0x1184);
+        decPos(player, 0x1180);
     }
-    if (fn_8024712C(p) > 0.0f && 0.0f == fn_80247330(p)) {
-        S32(p, 0x1188) = 60;
-        if (S32(p, 0x117c) < S32(p, 0x1184) && S32(p, 0x1180) < S32(p, 0x1184)) {
-            S32(p, 0x1184) = 0;
+    if (fn_8024712C(player) < 0.0f && 0.0f == fn_80247330(player)) {
+        S32(player, 0x1184) = 60;
+        if (S32(player, 0x117c) < S32(player, 0x1188) && S32(player, 0x1180) < S32(player, 0x1188)) {
+            S32(player, 0x1184) = 0;
         }
     } else {
-        decPos(p, 0x1188);
+        decPos(player, 0x1184);
     }
-    if (fn_80247330(p) <= 0.0f) {
-        U8(p, 0x119c) = 0; U8(p, 0x11a0) = 0; U8(p, 0x11a4) = 0; U8(p, 0x11a8) = 0;
+    if (fn_8024712C(player) > 0.0f && 0.0f == fn_80247330(player)) {
+        S32(player, 0x1188) = 60;
+        if (S32(player, 0x117c) < S32(player, 0x1184) && S32(player, 0x1180) < S32(player, 0x1184)) {
+            S32(player, 0x1184) = 0;
+        }
+    } else {
+        decPos(player, 0x1188);
     }
-    if (fn_80247330(p) >= 0.0f) {
-        U8(p, 0x119d) = 0; U8(p, 0x11a1) = 0; U8(p, 0x11a5) = 0; U8(p, 0x11a9) = 0;
+    if (fn_80247330(player) <= 0.0f) {
+        U8(player, 0x119c) = 0; U8(player, 0x11a0) = 0; U8(player, 0x11a4) = 0; U8(player, 0x11a8) = 0;
     }
-    if (fn_8024712C(p) >= 0.0f) {
-        U8(p, 0x119e) = 0; U8(p, 0x11a2) = 0; U8(p, 0x11a6) = 0; U8(p, 0x11aa) = 0;
+    if (fn_80247330(player) >= 0.0f) {
+        U8(player, 0x119d) = 0; U8(player, 0x11a1) = 0; U8(player, 0x11a5) = 0; U8(player, 0x11a9) = 0;
     }
-    if (fn_8024712C(p) <= 0.0f) {
-        U8(p, 0x119f) = 0; U8(p, 0x11a3) = 0; U8(p, 0x11a7) = 0; U8(p, 0x11ab) = 0;
+    if (fn_8024712C(player) >= 0.0f) {
+        U8(player, 0x119e) = 0; U8(player, 0x11a2) = 0; U8(player, 0x11a6) = 0; U8(player, 0x11aa) = 0;
     }
-    for (s32 i = 0; i < 4; i++) {
-        decPos(p + i * 4, 0x118c);
+    if (fn_8024712C(player) <= 0.0f) {
+        U8(player, 0x119f) = 0; U8(player, 0x11a3) = 0; U8(player, 0x11a7) = 0; U8(player, 0x11ab) = 0;
+    }
+    for (s32 slot = 0; slot < 4; slot++) {
+        decPos(player + slot * 4, 0x118c);
     }
 }
 void fn_80270088(char* p) {
