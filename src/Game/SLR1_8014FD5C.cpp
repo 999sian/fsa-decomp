@@ -1,6 +1,4 @@
-#if defined(VERSION_G4SE01)
 #define JGEOMETRY_VEC2_OUT_OF_LINE_CTOR
-#endif
 #include "types.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
@@ -1064,7 +1062,6 @@ extern "C" void fn_801546D0(JGeometry::TVec3<f32>* vector,
     JGeometry::setTVec3f(&other->x, &vector->x);
 }
 
-#if defined(VERSION_G4SE01)
 #pragma dont_inline on
 #pragma force_active on
 template <>
@@ -1072,10 +1069,6 @@ JGeometry::TVec2<f32>::TVec2() {
 }
 #pragma force_active reset
 #pragma dont_inline reset
-#else
-JGeometry::TVec2<f32>::TVec2() {
-}
-#endif
 
 extern "C" void fn_801546E8(JGeometry::TVec2<f32>* vector, f32 x, f32 y)
 {
