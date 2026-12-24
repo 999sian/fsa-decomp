@@ -71,6 +71,8 @@ void JASTrack::setChannelMgrCount(u32 count) {
     }
 }
 
+// Resets a free or stopped track to its defaults: sequence state, ports, registers, oscillators,
+// channel managers (keeping only the first), tempo, playback parameters, mixer and filters.
 void JASTrack::init() {
 #line 107
     JUT_ASSERT(mStatus == STATUS_FREE || mStatus == STATUS_STOPPED);
@@ -110,15 +112,15 @@ void JASTrack::init() {
     mDirectRelease = 0;
     mSkipSample = 0;
     mTempo = 120;
-    mTimebase = 0x30;
+    mTimebase = 48;
     mTempoRate = 1.0f;
     updateTempo();
     mTranspose = 0;
     _22b = 60;
     mBankNumber = 0;
     mProgNumber = 0xf0;
-    mBendSense = 0xc;
-    mNoteOnPrio = 0x40;
+    mBendSense = 12;
+    mNoteOnPrio = 64;
     mReleasePrio = 0;
     mGateRate = 100;
     mMixConfig[0] = 0x150;
@@ -143,7 +145,7 @@ void JASTrack::init() {
     mFlags.autoDelete = false;
     mFlags.flag4 = false;
     mFlags.flag6 = false;
-    mStatus = 0;
+    mStatus = STATUS_FREE;
 }
 
 void JASTrack::initTimed() {
