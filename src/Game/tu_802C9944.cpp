@@ -85,60 +85,66 @@ struct PointF {
     f32 z;
 };
 
+// Fading cover: checks whether any player stands inside the actor's box
+// (box +0x60..+0x6c offset by the actor's position) and steps a small state
+// machine that fades the alpha at +0x244 out while covered (0: idle, 1: just
+// entered, 2: faded out, 3: fading back in).
 extern "C" void fn_802C9BCC(u8* this_) {
-    u8 hit = 0;
-    f32 x0;
-    f32 y0;
-    f32 x1;
-    f32 y1;
-    f32 x;
-    f32 y = *(f32*)(this_ + 0x10);
-    y0 = *(f32*)(this_ + 0x64);
-    y1 = *(f32*)(this_ + 0x6c);
-    y0 += y;
-    y1 += y;
-    x = *(f32*)(this_ + 0xc);
-    x0 = *(f32*)(this_ + 0x60);
-    x1 = *(f32*)(this_ + 0x68);
-    x0 += x;
-    x1 += x;
-    s32 i;
+    u8 playerInside = 0;
+    f32 left;
+    f32 top;
+    f32 right;
+    f32 bottom;
+    f32 posX;
+    f32 posY = *(f32*)(this_ + 0x10);
+    top = *(f32*)(this_ + 0x64);
+    bottom = *(f32*)(this_ + 0x6c);
+    top += posY;
+    bottom += posY;
+    posX = *(f32*)(this_ + 0xc);
+    left = *(f32*)(this_ + 0x60);
+    right = *(f32*)(this_ + 0x68);
+    left += posX;
+    right += posX;
+    s32 player;
 
+    // Multiplayer: test each of the four players.
     if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
-        for (i = 0; i < 4; i++) {
-            u8 on = (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) != 0;
-            if (on == 1) {
-                JGeometry::TVec3f pt(*(Vec*)GetPlayerPosition(fn_8022EA0C(i)));
-                bool inside = pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1;
+        for (player = 0; player < 4; player++) {
+            u8 isActive = (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << player)) != 0;
+            if (isActive == 1) {
+                JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(fn_8022EA0C(player)));
+                bool inside = pos.x >= left && pos.y >= top && pos.x < right && pos.y < bottom;
                 if (inside) {
-                    hit = 1;
+                    playerInside = 1;
                     break;
                 }
             } else {
-                JGeometry::TVec3f pt(*(Vec*)GetPlayerPosition(fn_8022EA0C(i)));
-                bool inside = pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1;
+                JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(fn_8022EA0C(player)));
+                bool inside = pos.x >= left && pos.y >= top && pos.x < right && pos.y < bottom;
                 if (inside) {
-                    hit = 1;
+                    playerInside = 1;
                     break;
                 }
             }
         }
     } else {
-        JGeometry::TVec3f pt(*(Vec*)GetPlayerPosition(fn_8022EA0C(0)));
-        bool inside = pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1;
-                if (inside) {
-            hit = 1;
+        JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(fn_8022EA0C(0)));
+        bool inside = pos.x >= left && pos.y >= top && pos.x < right && pos.y < bottom;
+        if (inside) {
+            playerInside = 1;
         }
     }
 
     switch (*(s32*)(this_ + 0x230)) {
-    case 0:
-        if (hit) {
+    case 0: // visible
+        if (playerInside) {
             *(s32*)(this_ + 0x230) = 1;
         }
         break;
-    case 1:
+    case 1: // fading out
         if (*(u8*)(this_ + 0x240)) {
+            // first entry: effects and sound, once
             SpawnParticleEffect(*(void**)(this_ + 0x4), this_ + 0xc, lbl_80540D80, 0x564, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(void**)(this_ + 0x4), this_ + 0xc, lbl_80540D74, 0x503, 1, 0, 0, 0, 1);
             fn_801F0E34(this_, 0x30003, 0);
@@ -152,24 +158,24 @@ extern "C" void fn_802C9BCC(u8* this_) {
                 *(s32*)(this_ + 0x230) = 2;
             }
         }
-        if (!hit) {
+        if (!playerInside) {
             *(s32*)(this_ + 0x230) = 3;
         }
         break;
-    case 2:
-        if (!hit) {
+    case 2: // hidden
+        if (!playerInside) {
             *(s32*)(this_ + 0x230) = 3;
         }
         break;
-    case 3:
-        if (*(u8*)(this_ + 0x241) <= 0xff) {
+    case 3: // fading back in
+        if (*(u8*)(this_ + 0x241) <= 0xff) { // always true
             *(s32*)(this_ + 0x244) += 12;
             if (*(s32*)(this_ + 0x244) >= 0xff) {
                 *(s32*)(this_ + 0x244) = 0xff;
                 *(s32*)(this_ + 0x230) = 0;
             }
         }
-        if (hit) {
+        if (playerInside) {
             *(s32*)(this_ + 0x230) = 1;
         }
         break;
