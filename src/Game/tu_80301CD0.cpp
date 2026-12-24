@@ -8,7 +8,7 @@
 // Each string literal is its own .rodata object here (they're 4-byte aligned in the original).
 #pragma pool_strings off
 extern "C" u8 fn_8022F5B0(s32);
-extern "C" void fn_803085A4(s32,s32);
+extern "C" void GbaLink_WritePacketHeader(s32,s32);
 
 // ---- Per-player game state (indexed by fn_8022F340(), the player slot) ----
 extern "C" s32 fn_8022F340();
@@ -1279,7 +1279,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                             lbl_8053AD24[i] = 0;
                             lbl_8053AD28[i] = 1;
                             ((Packet_80301CD0*)PACKET_OF(i))->code = 10;
-                            fn_803085A4(param_1, i);
+                            GbaLink_WritePacketHeader(param_1, i);
                             tu80301_fillPacket(i);
                             tu80301_checksum(i);
                         } else {
@@ -1288,7 +1288,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
                     }
                 } else if (lbl_8053AD28[i] == 1) {
                     ((Packet_80301CD0*)PACKET_OF(i))->code = 11;
-                    fn_803085A4(param_1, i);
+                    GbaLink_WritePacketHeader(param_1, i);
                     tu80301_fillPacket(i);
                     tu80301_checksum(i);
                 } else {
@@ -1332,7 +1332,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             }
         } else if (entry->f119 == 1) {
             ((Packet_80301CD0*)PACKET_OF(i))->code = 7;
-            fn_803085A4(param_1, i);
+            GbaLink_WritePacketHeader(param_1, i);
             s32 n;
             for (n = 0; n < lbl_80541618[lbl_8053AD08] - 2; n++) {
                 u32 word = MSG_WORDS_OF(i)[entry->f104];
@@ -1347,7 +1347,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             tu80301_checksum(i);
         } else {
             ((Packet_80301CD0*)PACKET_OF(i))->code = 6;
-            fn_803085A4(param_1, i);
+            GbaLink_WritePacketHeader(param_1, i);
             u16* text;
             if (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) text = (u16*)fn_80403328(entry->text);
             else text = (u16*)lbl_8053AAF8->text->convert('????', entry->text);
@@ -1590,7 +1590,7 @@ extern "C" void fn_80306A94(void* ctx,int player) {
     if(((u8*)lbl_8053AAF8)[0x82] & (u8)(1<<player))
         ((Packet_80301CD0*)(lbl_80506DE8+player*0x68))->code=5;
     else ((Packet_80301CD0*)(lbl_80506DE8+player*0x68))->code=14;
-    fn_803085A4((s32)ctx,player);
+    GbaLink_WritePacketHeader((s32)ctx,player);
     s32 owner=fn_8022EA0C(player);
     u8* p=lbl_80506DE8+player*0x68;
     Hi_80301CD0* firstFlags=(Hi_80301CD0*)(p+1);
@@ -1889,7 +1889,7 @@ extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 
 }
 
 extern "C" u16 fn_8037F0CC(s32);
-extern "C" void fn_803085A4(s32, s32);
+extern "C" void GbaLink_WritePacketHeader(s32, s32);
 #pragma opt_common_subs off
 #pragma opt_strength_reduction on
 #pragma opt_lifetimes on
@@ -1901,7 +1901,7 @@ extern "C" void GbaLink_ReceiveChunk(s32 unused, s32 player, u8 flag) {
         u8* rec = lbl_80506DE8 + player * 0x68;
         ((Packet_80301CD0*)rec)->code = 11;
     }
-    fn_803085A4(unused, player);
+    GbaLink_WritePacketHeader(unused, player);
     s32 i;
     s32 start;
     s32 max = (lbl_80541618[lbl_8053AD08] - 2) * 2;
@@ -1980,7 +1980,7 @@ extern "C" void fn_8030801C(s32 context, s32 playerIndex)
     } else {
         ((Hi_80301CD0*)(lbl_80506DE8 + playerIndex * 0x68 + 3))->y = 13;
     }
-    fn_803085A4(context, playerIndex);
+    GbaLink_WritePacketHeader(context, playerIndex);
     packet = lbl_80506DE8 + playerIndex * 0x68;
     secondControl = packet + 0xf;
     fourthControl = packet + 0x17;
@@ -2050,7 +2050,7 @@ extern "C" void fn_8030801C(s32 context, s32 playerIndex)
 
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
-extern "C" void fn_803085A4(s32 unused, s32 i)
+extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
 {
     u8* e;
     Rec2_80301CD0* q2;
