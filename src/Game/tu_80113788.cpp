@@ -13,7 +13,7 @@ extern "C" f32 lbl_8053C69C;
 extern "C" u16 lbl_804648E8[];
 extern "C" u32 lbl_804648F4[];
 extern "C" char lbl_8049D820[];
-extern "C" char lbl_80464968[];
+extern "C" char gEnemyBoth2SobName[];
 extern "C" char lbl_8046497C[];
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_801EF830(s32 a, void* b, void* c, s32 d, void* e, s32 f, s32 g);
@@ -375,8 +375,8 @@ extern "C" void fn_80113B54(char* self, int arg) {
     vec.y = *(f32*)(self + 0x28);
 
     if (arg == 0x1d6) {
-        fn_801EF830(*(s32*)(self + 4), &vec, buf14, 7, lbl_80464968, arg + *(s32*)(self + 0x274), 0);
-        drawSprite_80113B54(self, arg, lbl_80464968, buf50);    } else {
+        fn_801EF830(*(s32*)(self + 4), &vec, buf14, 7, gEnemyBoth2SobName, arg + *(s32*)(self + 0x274), 0);
+        drawSprite_80113B54(self, arg, gEnemyBoth2SobName, buf50);    } else {
         fn_801EF830(*(s32*)(self + 4), &vec, buf14, 7, lbl_8046497C, arg + *(s32*)(self + 0x274), 0);
         drawSprite_80113B54(self, arg, lbl_8046497C, buf50);    }
 }
