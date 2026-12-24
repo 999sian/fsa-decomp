@@ -1677,14 +1677,20 @@ extern "C" void* fn_80366D44(void* this_, short how) {
 
 extern "C" f32 lbl_80542C00;
 extern "C" f32 lbl_80542C04;
+// A pointer to member function as MWCC lays it out: this-adjust, vtable offset, function
+struct FsaPtmf {
+    s32 thisOffset;
+    s32 vtableOffset;
+    u32 func;
+};
 #pragma opt_propagation off
 extern "C" void fn_80366E60(void) {
     char* registrations = (char*)lbl_8050C028;
     const u32* b = lbl_804ADB60;
+    lbl_804ADB60[54] = b[0];
+    lbl_804ADB60[55] = b[1];
+    lbl_804ADB60[56] = b[2];
     u32* first = lbl_804ADB60 + 54;
-    first[0] = b[0];
-    first[1] = b[1];
-    first[2] = b[2];
     first[3] = b[3];
     first[4] = b[4];
     first[5] = b[5];
@@ -1736,10 +1742,10 @@ extern "C" void fn_80366E60(void) {
     first[51] = b[51];
     first[52] = b[52];
     first[53] = b[53];
+    lbl_804ADB60[162] = b[108];
+    lbl_804ADB60[163] = b[109];
+    lbl_804ADB60[164] = b[110];
     u32* second = lbl_804ADB60 + 162;
-    second[0] = b[108];
-    second[1] = b[109];
-    second[2] = b[110];
     second[3] = b[111];
     second[4] = b[112];
     second[5] = b[113];
