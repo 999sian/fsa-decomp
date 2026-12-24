@@ -334,11 +334,12 @@ static inline void bmstGetOrbOffset(char* this_, JGeometry::TVec2<f32>* out) {
 }
 static inline void bmstGetOrbPos(char* this_, JGeometry::TVec3<f32>* out) {
     s16 angle = *(s16*)(this_ + 0x2a8);
-    f32 z = *(f32*)(this_ + 0x14);
-    f32 c = JMASCos(angle);
+    f32 x, y, c, z;
+    z = *(f32*)(this_ + 0x14);
+    c = JMASCos(angle);
+    y = -15.0f + (6.0f * c + *(f32*)(this_ + 0x10));
     out->z = z;
-    f32 y = -15.0f + (6.0f * c + *(f32*)(this_ + 0x10));
-    f32 x = 10.0f * JMASSin(angle) + *(f32*)(this_ + 0xc);
+    x = 10.0f * JMASSin(angle) + *(f32*)(this_ + 0xc);
     out->x = x;
     out->y = y;
 }
