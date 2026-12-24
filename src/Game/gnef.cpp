@@ -400,7 +400,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         } else {
             if (fn_802ED538((u8*)self)) {
                 gnefStop(self->mHandles[3]);
-                if (gSoundMgr[0x7e] == 1) fn_8045815C(gSoundMgr, 1);
+                if (lbl_8053AAF8[0x7e] == 1) fn_8045815C(gSoundMgr, 1);
                 self->m279 = 1;
             } else {
                 Actor_PlaySound(self, 0x5005b, 0);
