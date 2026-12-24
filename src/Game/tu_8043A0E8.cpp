@@ -963,7 +963,7 @@ extern "C" void fn_8044A828(void* p);
 extern "C" void fn_80448940(void* p);
 extern "C" void fn_80447618(void* p);
 extern "C" void fn_804465B8(void* p);
-extern "C" void fn_8044C038(void* p);
+extern "C" void PrologueText_Update(void* p);
 extern "C" void fn_80443638(void* p);
 extern "C" void reset__7RupyNumFv(void* p);
 #pragma opt_common_subs off
@@ -1005,7 +1005,7 @@ extern "C" void fn_8043D8B4(u8* self) {
         if (*(void**)(self + 0x2ac) != 0) fn_80448940(*(void**)(self + 0x2ac));
         if (*(void**)(self + 0x2a4) != 0) fn_80447618(*(void**)(self + 0x2a4));
         if (*(void**)(self + 0x2a0) != 0) fn_804465B8(*(void**)(self + 0x2a0));
-        if (*(void**)(self + 0x2b8) != 0) fn_8044C038(*(void**)(self + 0x2b8));
+        if (*(void**)(self + 0x2b8) != 0) PrologueText_Update(*(void**)(self + 0x2b8));
     } else {
         fn_804257E4(*(void**)(self + 0x294));
     }

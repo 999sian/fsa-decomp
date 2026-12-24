@@ -10,7 +10,7 @@ extern "C" void PrologueText_SetScroll(u8* this_, f32 val) {
     *(f32*)(this_ + 0x14) = val;
 }
 
-extern "C" void fn_8044C038(u8* this_) {
+extern "C" void PrologueText_Update(u8* this_) {
     if (this_[0x18] != 0) {
         f32 x = (*(J2DPane**)(this_ + 8))->search(0x54703031)->getBounds()->i.x;
         (*(J2DPane**)(this_ + 8))->search(0x54703031)->move(x, *(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x14));
