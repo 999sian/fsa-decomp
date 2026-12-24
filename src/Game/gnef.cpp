@@ -392,10 +392,14 @@ extern "C" void fn_802ED984(GnefSelf* self) {
             fn_802D8050(fn_802D6A9C(), self->m25C, 1, 255);
             GetActorPool();
             fn_801F6884();
-            for (s32 i = 0; i < 4; i++) {
+            s32 i;
+            for (i = 0; i < 4; i++) {
                 fn_8022CA6C(i, 5, 0);
             }
-            gnefSetLinks(self, 0);
+            i = self->m260;
+            gnefSetLink(i, 0);
+            i = self->m264;
+            gnefSetLink(i, 0);
             self->m24C++;
         }
         Actor_PlaySound(self, 0x5005b, 0);
