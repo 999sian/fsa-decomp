@@ -43,7 +43,7 @@ extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" const Vec lbl_804722F0[];
 #pragma opt_propagation off
-extern "C" s32 fn_80354D64(Actor* this_, u8 arg2) {
+extern "C" s32 mrtaCanSlide(Actor* this_, u8 arg2) {
     f32 vy;
     JGeometry::TVec3f saved;
     JGeometry::TVec3f out;
@@ -154,7 +154,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
         u8 hit = fn_801F2618(this_, 0, 0);
         *(JGeometry::TVec3f*)&this_->field_0C = saved;
         if (hit == 1) return;
-        if (!(u8)fn_80354D64(this_, (u8)chosen)) return;
+        if (!(u8)mrtaCanSlide(this_, (u8)chosen)) return;
         if (first == -1 && second != -1) fn_80238E08(this_->field_198);
         ((JGeometry::TVec3f*)&this_->field_3C)->zero();
         ((JGeometry::TVec3f*)&this_->field_3C)->set(lbl_804722D0[chosen][0], lbl_804722D0[chosen][1], 0.0f);
