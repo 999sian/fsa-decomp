@@ -375,12 +375,10 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         if (self->m250 <= 0) {
             gnefStop(self->mHandles[0]);
             s32 index = self->m254 * 4;
-            self->mHandles[0] = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index], 0, -1, 0, 0, 1, lbl_80541418);
-            u16 effect = sWindEffects[index + 1];
-            self->mHandles[1] = SpawnParticleEffect(self->m04, &self->x, effect, 0, -1, 0, 0, 1, lbl_80541418);
-            s32 handle = SpawnParticleEffect(self->m04, &self->x, sWindEffects[index + 2], 0, -1, 0, 0, 1, lbl_80541418);
-            self->mHandles[2] = handle;
-            self->mHandles[3] = SpawnParticleEffect(self->m04, &self->x, (&sWindEffects[index])[3], 0, -1, 0, 0, 1, lbl_80541418);
+            self->mHandles[0] = gnefSpawn(self, &self->x, sWindEffects[index], -1);
+            self->mHandles[1] = gnefSpawn(self, &self->x, sWindEffects[index + 1], -1);
+            self->mHandles[2] = gnefSpawn(self, &self->x, sWindEffects[index + 2], -1);
+            self->mHandles[3] = gnefSpawn(self, &self->x, sWindEffects[index + 3], -1);
             self->m250 = 180;
             self->m24C++;
             Actor_PlaySound(self, 0x5005a, 0);
@@ -397,8 +395,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
             for (s32 i = 0; i < 4; i++) {
                 fn_8022CA6C(i, 5, 0);
             }
-            gnefSetLink(self->m260, 0);
-            gnefSetLink(self->m264, 0);
+            gnefSetLinks(self, 0);
             self->m24C++;
         }
         Actor_PlaySound(self, 0x5005b, 0);
