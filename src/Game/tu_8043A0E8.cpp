@@ -965,7 +965,7 @@ extern "C" void fn_804455E0(void* p);
 extern "C" void CounterHud_Update(void* p);
 extern "C" void fn_8044A828(void* p);
 extern "C" void fn_80448940(void* p);
-extern "C" void fn_80447618(void* p);
+extern "C" void CounterHud2_Update(void* p);
 extern "C" void fn_804465B8(void* p);
 extern "C" void PrologueText_Update(void* p);
 extern "C" void fn_80443638(void* p);
@@ -1007,7 +1007,7 @@ extern "C" void fn_8043D8B4(u8* self) {
         if (*(void**)(self + 0x2a8) != 0) CounterHud_Update(*(void**)(self + 0x2a8));
         if (*(void**)(self + 0x2b4) != 0) fn_8044A828(*(void**)(self + 0x2b4));
         if (*(void**)(self + 0x2ac) != 0) fn_80448940(*(void**)(self + 0x2ac));
-        if (*(void**)(self + 0x2a4) != 0) fn_80447618(*(void**)(self + 0x2a4));
+        if (*(void**)(self + 0x2a4) != 0) CounterHud2_Update(*(void**)(self + 0x2a4));
         if (*(void**)(self + 0x2a0) != 0) fn_804465B8(*(void**)(self + 0x2a0));
         if (*(void**)(self + 0x2b8) != 0) PrologueText_Update(*(void**)(self + 0x2b8));
     } else {

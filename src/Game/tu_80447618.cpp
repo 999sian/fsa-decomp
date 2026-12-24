@@ -115,7 +115,7 @@ extern f32 lbl_80543D98;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 #pragma opt_propagation on
-extern "C" void fn_80447618(Obj80447C30* self) {
+extern "C" void CounterHud2_Update(Obj80447C30* self) {
     for (int i = 0; i < 4; i++) {
         if (i < 2) {
             PaneState_MoveFromCenter(self->a[i], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
