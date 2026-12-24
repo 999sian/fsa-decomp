@@ -20,11 +20,11 @@ extern "C" void* __dt__11SaveDataMgrFv(void* this_, s16 freeFlag) {
 
 // ---- from src/Game/fn_803B95D4_dtor.cpp ----
 extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804AFB3C[];
+extern void* __vt__11Unk80510C6C[];
 
 extern "C" void* __dt__11Unk80510C6CFv(void* this_, s16 freeFlag) {
     if (this_ != 0) {
-        *(void**)this_ = lbl_804AFB3C;
+        *(void**)this_ = __vt__11Unk80510C6C;
         if (freeFlag > 0) {
             __dl__FPv(this_);
         }
@@ -192,59 +192,37 @@ extern "C" u8 fn_803B9120(s32 n) {
 }
 
 extern const u32 lbl_80476548[8];
-extern "C" void* __ct__11Unk80510C6CFv(void* this_) {
-	struct Half {
-		u8 grid[4][8];
-		u8 a[9];
-		u8 b[8];
-		u8 c[8];
-		u8 d[8];
-		u8 e, f, g, h;
-		u8 pad[3];
-		u32 w1[8];
-		u32 w2[8];
-		u32 x88;
-		u32 x8c;
-	};
-	struct S {
-		void* vt;
-		Half half[2];
-	};
-	S* s = (S*)this_;
-	s32 i;
-	s32 j;
-
-	s->vt = lbl_804AFB3C;
-	for (i = 0; i < 4; i++) {
-		for (j = 0; j < 8; j++) {
-			s->half[0].grid[i][j] = 0;
-			s->half[1].grid[i][j] = 0;
+Unk80510C6C::Unk80510C6C() {
+	mVtable = __vt__11Unk80510C6C;
+	for (s32 i = 0; i < 4; i++) {
+		for (s32 j = 0; j < 8; j++) {
+			m04[i * 8 + j] = 0;
+			m94[i * 8 + j] = 0;
 		}
 	}
-	for (i = 0; i < 8; i++) {
-		s->half[0].a[i] = 0;
-		s->half[1].a[i] = 0;
-		s->half[0].b[i] = 0;
-		s->half[1].b[i] = 0;
-		s->half[0].c[i] = 0;
-		s->half[1].c[i] = 0;
-		s->half[0].d[i] = 0;
-		s->half[1].d[i] = 0;
-		s->half[0].w2[i] = s->half[0].w1[i] = lbl_80476548[i];
+	for (s32 i = 0; i < 8; i++) {
+		m24[i] = 0;
+		mB4[i] = 0;
+		m2D[i] = 0;
+		mBD[i] = 0;
+		m35[i] = 0;
+		mC5[i] = 0;
+		m3D[i] = 0;
+		mCD[i] = 0;
+		m6C[i] = m4C[i] = lbl_80476548[i];
 	}
-	s->half[0].e = 0;
-	s->half[1].e = 0;
-	s->half[0].f = 0;
-	s->half[1].f = 0;
-	s->half[0].x88 = 0;
-	s->half[0].x8c = 0;
-	s->half[0].a[8] = 0;
-	s->half[1].a[8] = 0;
-	s->half[0].g = 0;
-	s->half[1].g = 0;
-	s->half[0].h = 0;
-	s->half[1].h = 0;
-	return this_;
+	m45 = 0;
+	mD5 = 0;
+	m46 = 0;
+	mD6 = 0;
+	m8C = 0;
+	m90 = 0;
+	m24[8] = 0;
+	mB4[8] = 0;
+	m47 = 0;
+	mD7 = 0;
+	m48 = 0;
+	mD8 = 0;
 }
 }
 
