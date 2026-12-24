@@ -804,9 +804,24 @@ extern "C" u8 fn_802F654C(u8* self, f32* __restrict pos, s32 a, s32 b, s32 c, s3
 
 extern "C" u8 lbl_8046F940[];
 extern "C" void* lbl_8053AAF8;
-// TODO: scrollTables802F only holds the place of the 0x1720 bytes before the trail tables (the size tables, the
-// map pointers at 0x1620 and the palette numbers): its values are not written yet.
-extern const u8 scrollTables802F[0x1720] = {1};   // 0x0000 PLACEHOLDER
+// TODO: scrollTables802F only holds the place of the 0x1620 bytes before the sprite tables: its values are not
+// written yet.
+extern const u8 scrollTables802F[0x1620] = {1};   // 0x0000 PLACEHOLDER
+// Sprites: the texture map by palette parity and priority, the TLUT by palette, the size in tiles by shape and size.
+extern const u32 spriteTexMaps802F[8] = {         // 0x1620
+    0, 1, 2, 3, 4, 5, 6, 7,
+};
+extern const u32 spriteTluts802F[16] = {          // 0x1640
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+};
+extern const s32 spriteSizes802F[3][4][2] = {     // 0x1680
+    { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 } },
+    { { 2, 1 }, { 4, 1 }, { 4, 2 }, { 8, 4 } },
+    { { 1, 2 }, { 1, 4 }, { 2, 4 }, { 4, 8 } },
+};
+extern const u32 scrollTluts802F[16] = {          // 0x16e0
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+};
 // Sprite trails, by trail kind: colour factor, colour to add, how long one lasts, its scale and how often one is left.
 extern const u8 trailMulColor802F[18][4] = {      // 0x1720
     { 255, 255, 255, 191 }, { 255, 255, 255, 191 }, { 255, 255, 255, 191 },
@@ -1348,19 +1363,20 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     f32 depth;
     if (resolved) {
         u8 adjust;
-        if (!(*(u8**)((u8*)lbl_8053AB10+0x20))[0xe461] || (adjust = resolved[0x20]) != 0) adjust=origin[2]>lbl_805414F8;
+        if (!(*(u8**)((u8*)lbl_8053AB10+0x20))[0xe461] || (adjust = resolved[0x20]) != 0) adjust=origin[2]>0.0f;
         s32 layer=(s8)resolved[0x1c];
         s32 sub=(s8)resolved[0x1d];
         if (adjust && layer<1) { layer++; sub--; }
         depth=(layer<<10)+(sub<<7);
-    } else depth=lbl_805414F8;
+    } else depth=0.0f;
     fn_802F91AC(((u8*)base),origin,resolved,&transformed,depth);
     fn_802F8F0C(((u8*)base),resolved);
-    s32 offsetY=lbl_80541548*(lbl_80541518-scaleY);
-    s32 offsetX=lbl_80541548*(lbl_80541518-scaleX);
+    s32 offsetY=4.0f*(1.0f-scaleY);
+    s32 offsetX=4.0f*(1.0f-scaleX);
     s32 (*sizes)[4][2] = tables->sizes;
-    u8* source = ((u8*)a) + start + (count-1)*6;
-    for (s32 index=count-1;index>=0;index--,source-=6) {
+    s32 index = count - 1;
+    u8* source = ((u8*)a) + (start + index*6);
+    for (;index>=0;index--,source-=6) {
         object.y=source[0];
         object.affine=source[1]&3;
         object.mode=(source[1]>>2)&3;
@@ -1400,19 +1416,19 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
         height=size[1]*8;
         if (((u32)*(u16*)((u8*)&object+2)>>7)&0x100) x=(s16)(((u32)*(u16*)((u8*)&object+2)>>7)|0xfe00);
         else x=(u8)((u32)*(u16*)((u8*)&object+2)>>7);
-        z=lbl_805414F8;
+        z=0.0f;
         y=-(f32)(s8)(*(u8*)&object);
         if (!transformed) {
             x+=origin[0];
             z+=origin[1]+depth;
             y+=origin[2]+depth;
         }
-        v=((lbl_80541510*(f32)(int)(((u32)*(u16*)((u8*)&object+4)>>6)&0x3e0))*lbl_80541550+lbl_80541520)*lbl_8054154C;
-        u=(lbl_80541510*(f32)(int)(((u32)*(u16*)((u8*)&object+4)>>6)&31)+lbl_80541520)*lbl_8054154C;
-        if ((((*((u8*)&object+3))>>3)&1)) {u2=u;u+=(width-lbl_80541518)*lbl_8054154C;}
-        else u2=u+(width-lbl_80541518)*lbl_8054154C;
-        if ((((*((u8*)&object+3))>>2)&1)) {v2=v;v+=(height-lbl_80541518)*lbl_8054154C;}
-        else v2=v+(height-lbl_80541518)*lbl_8054154C;
+        v=((8.0f*(f32)(int)(((u32)*(u16*)((u8*)&object+4)>>6)&0x3e0))*0.03125f+0.5f)*0.00390625f;
+        u=(8.0f*(f32)(int)(((u32)*(u16*)((u8*)&object+4)>>6)&31)+0.5f)*0.00390625f;
+        if ((((*((u8*)&object+3))>>3)&1)) {u2=u;u+=(width-1.0f)*0.00390625f;}
+        else u2=u+(width-1.0f)*0.00390625f;
+        if ((((*((u8*)&object+3))>>2)&1)) {v2=v;v+=(height-1.0f)*0.00390625f;}
+        else v2=v+(height-1.0f)*0.00390625f;
         GXBegin(GX_QUADS,GX_VTXFMT0,4);
         GXWGFifo.f32=x; GXWGFifo.f32=z; GXWGFifo.f32=y; GXWGFifo.f32=u; GXWGFifo.f32=v;
         GXWGFifo.f32=x+width*scaleX; GXWGFifo.f32=z; GXWGFifo.f32=y; GXWGFifo.f32=u2; GXWGFifo.f32=v;
