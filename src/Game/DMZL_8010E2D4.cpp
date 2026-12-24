@@ -1539,11 +1539,15 @@ extern int __float_epsilon[];
 extern "C" f64 sin(f64);
 extern "C" f64 cos(f64);
 void fn_8010F668(f32 m[3][4], f32 axis[3], f32 angle) {
+    struct Local {
+        static inline f32 sinf(f32 x) { return sin(x); }
+        static inline f32 cosf(f32 x) { return cos(x); }
+    };
     JGeometry::TVec3<f32> v;
     v.normalize(*(JGeometry::TVec3<f32>*)axis);
 
-    f32 s = sin(angle);
-    f32 c = cos(angle);
+    f32 s = Local::sinf(angle);
+    f32 c = Local::cosf(angle);
     f32 t = lbl_8053C550 - c;
     f32 x = v.x;
     f32 y = v.y;
