@@ -93,6 +93,8 @@ extern const f32 lbl_80540800;
 #pragma opt_propagation off
 extern "C" void fn_802A6BC4(Tu2A6A4CActor* self) {
     u32 flags;
+    s32 sw;
+    s32 sw2;
     s32 actor;
     bool found;
     s32 i;
@@ -153,31 +155,31 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p
                     found = false;
                     kind = *(s32*)((u8*)GetActorPool() + 0x1008);
                     i = 0;
-                    actor = 0;
-                    for (; i < kind; actor += 4, i++) {
-                        u8* other = *(u8**)((u8*)GetActorPool() + actor + 8);
+                    flags = 0;
+                    for (; i < kind; flags += 4, i++) {
+                        u8* other = *(u8**)((u8*)GetActorPool() + flags + 8);
                         if (other && *(u32*)(other + 0x1a0) == 'SWTH' && *(s32*)(other + 0x198) != *(s32*)(p + 0x198)) {
-                            flags = *(u32*)(other + 0x90);
-                            if (player == fn_802D7E1C(fn_802D6A9C(), flags >> 27) && ((flags & 0x3f) == 0 || (flags & 0x3f) == 5)) found = true;
+                            actor = *(u32*)(other + 0x90);
+                            if (player == fn_802D7E1C(fn_802D6A9C(), (u32)actor >> 27) && (((u32)actor & 0x3f) == 0 || ((u32)actor & 0x3f) == 5)) found = true;
                         }
                     }
                     if (found) break;
                     if (fn_8022E39C(player, 10) != 1) break;
-                    { u8 id = player; self->v10(id, 1); } Actor_PlaySound(p, 0x30009, 0); self->v19(player);
+                    self->v10(player & 0xff, 1); Actor_PlaySound(p, 0x30009, 0); self->v19(player);
                     self->field_230 = 3; self->field_248 = 5; self->field_250 = player; break;
                 }
                 if (player == 0) {
-                    if (fn_8022E39C(player, 5) == 1) { { u8 id = player; self->v10(id, 1); } Actor_PlaySound(p, 0x30009, 0); self->v19(player); self->field_248 = 5; }
-                } else { { u8 id = player; self->v10(id, 1); } Actor_PlaySound(p, 0x30009, 0); self->v19(player); self->field_248 = 0; }
+                    if (fn_8022E39C(player, 5) == 1) { self->v10(player & 0xff, 1); Actor_PlaySound(p, 0x30009, 0); self->v19(player); self->field_248 = 5; }
+                } else { self->v10(player & 0xff, 1); Actor_PlaySound(p, 0x30009, 0); self->v19(player); self->field_248 = 0; }
                 self->field_230 = 3; self->field_250 = player; break;
             }
             self->v19(player); self->field_250 = player; self->field_230 = 4;
-            } else { { u8 id = player; self->v10(id, 1); } self->field_230 = 6; }
+            } else { self->v10(player & 0xff, 1); self->field_230 = 6; }
         } else {
             if (actor < 0) break;
             u8* other = (u8*)ActorPool_GetByHandle(GetActorPool(), actor);
             if (!other) break;
-            if (lbl_8046C838[kind] != *(u32*)(other + 0x1a0)) break;
+            u32 name = lbl_8046C838[kind]; if (name != *(u32*)(other + 0x1a0)) break;
             self->field_250 = -1; self->field_254 = kind;
             self->v10(0xff, 1); Actor_PlaySound(p, 0x30009, 0); self->v19(self->field_250);
             self->field_230 = 7; self->field_248 = 10;
@@ -194,12 +196,12 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p
             if ((u8)self->v11() && (self->field_234 == 1 || self->field_234 == 3)) { *(u8*)(p + 0x11c) = 0; break; }
             if (self->field_234 == 8) { self->field_230 = 5; self->field_24C = self->field_240; break; }
             if ((u32)self->field_234 <= 1 || self->field_234 == 5) {
-                actor = self->field_264;
-                if (actor >= 0) {
-                    if (isRoomSwitchSet(fn_802D6A9C(), actor)) { *(u8*)(p + 0x11c) = 0; break; }
+                sw = self->field_264;
+                if (sw >= 0) {
+                    if (isRoomSwitchSet(fn_802D6A9C(), sw)) { *(u8*)(p + 0x11c) = 0; break; }
                 } else {
-                    actor = self->field_260;
-                    if (actor >= 0 && isRoomSwitchSet(fn_802D6A9C(), actor)) { *(u8*)(p + 0x11c) = 0; break; }
+                    sw2 = self->field_260;
+                    if (sw2 >= 0 && isRoomSwitchSet(fn_802D6A9C(), sw2)) { *(u8*)(p + 0x11c) = 0; break; }
                 }
                 if (self->field_234 == 0 || self->field_234 == 5) { self->v10(0xff, 0); fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
                 else { fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
@@ -211,8 +213,8 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p
         } else {
             fn_802302C4(player, 0xe8, 0xff);
             if (player == self->field_250) {
-                if (self->field_234 == 5 || self->field_234 == 6) self->v10((u8)self->field_250, 1);
-            } else { self->field_250 = player; self->v10((u8)self->field_250, 1); }
+                if (self->field_234 == 5 || self->field_234 == 6) self->v10(self->field_250 & 0xff, 1);
+            } else { self->field_250 = player; self->v10(self->field_250 & 0xff, 1); }
         }
         break;
     case 5:
