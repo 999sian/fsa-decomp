@@ -274,12 +274,6 @@ static inline bool fsaCheckWork4(u8* self, u8 both, int& entries) {
     }
     return work;
 }
-static inline bool fsaWorkBoth(FsaSlot* slots, bool entries) {
-    return (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
-}
-static inline bool fsaWorkOne(FsaSlot* s, bool entries) {
-    return (u8)(entries || s->unk74 > 0);
-}
 extern "C" void fn_801E9C74(u8* param) {
     bool a;
     s32 i;
@@ -289,7 +283,7 @@ extern "C" void fn_801E9C74(u8* param) {
 
     fn_802D6A9C();
     u8 both = fn_802DCD0C();
-    b = fsaCheckWork4(self, both, a);
+    fsaCheckWork(self, both, a, b);
     if (!a && !b) {
         return;
     }
