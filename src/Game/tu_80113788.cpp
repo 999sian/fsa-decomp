@@ -384,6 +384,23 @@ static inline void* findActor(u32 kind) {
     return ActorPool_GetByHandle(GetActorPool(), fn_801F7A08(GetActorPool(), kind));
 }
 
+static inline void* getActorByHandle(s32 handle) {
+    return ActorPool_GetByHandle(GetActorPool(), handle);
+}
+
+static inline void* findActorHandle(u32 kind) {
+    return getActorByHandle(fn_801F7A08(GetActorPool(), kind));
+}
+
+static inline void notifyActors() {
+    s32 handle = fn_801F7A08(GetActorPool(), 0x53574556);
+    void* actor = ActorPool_GetByHandle(GetActorPool(), handle);
+    if (actor) fn_802B3A3C(actor);
+    handle = fn_801F7A08(GetActorPool(), 0x53455632);
+    actor = ActorPool_GetByHandle(GetActorPool(), handle);
+    if (actor) Sev2_ClearField_0x280(actor);
+}
+
 static inline void deleteEffects(char* self) {
     if (*(void**)(self + 0x2a0)) { fn_801EE434(*(void**)(self + 0x2a0)); *(void**)(self + 0x2a0) = 0; }
     if (*(void**)(self + 0x29c)) { fn_801EE434(*(void**)(self + 0x29c)); *(void**)(self + 0x29c) = 0; }
