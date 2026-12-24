@@ -110,8 +110,7 @@ static inline void tuSetSwimVel(u8* self, f32 speed) {
     *(f32*)(self + 0x3c) = speed * JMASinShort(*(u16*)(self + 0x250));
     *(f32*)(self + 0x40) = speed * JMACosShort(*(u16*)(self + 0x250));
 }
-extern "C" void fn_80345744(Actor* this_) {
-    u8* self = (u8*)this_;
+extern "C" void fn_80345744(u8* self) {
     fn_801F71A4((f32*)(self + 0x3c), *(f32*)(self + 0x254), lbl_805423B8, *(f32*)(self + 0x260));
     fn_801F71A4((f32*)(self + 0x40), *(f32*)(self + 0x258), lbl_805423B8, *(f32*)(self + 0x260));
     ((JGeometry::TVec3f*)(self + 0xc))->add(*(JGeometry::TVec3f*)(self + 0x3c));
