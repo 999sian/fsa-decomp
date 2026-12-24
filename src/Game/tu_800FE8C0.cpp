@@ -26,6 +26,7 @@ static const u8 sSeq9[2] = {0x19, 0xFE};
 // NonMatching: 99.9%, only r4/r5 swapped in the prologue (op load vs table base).
 #pragma opt_propagation off
 static const s32 lbl_80463AA0[4] = {0x3C, 0x3D, 0x3E, 0x3F};
+#define sFrame0 lbl_80463AA0
 static const s32 sFrame1[4] = {0x00, 0x08, 0x10, 0x18};
 static const u8 sSeq1[9] = {3, 3, 3, 3, 3, 3, 3, 3, 0xFF};
 static const s32 sFrame2[4] = {0x20, 0x27, 0x2E, 0x35};
