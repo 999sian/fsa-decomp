@@ -2073,6 +2073,16 @@ extern const PlayerPcdmParam lbl_8046B070[];
 #pragma opt_lifetimes off
 // Parameter word of a PCDM arrow: its direction and the floor it is on.
 static inline u32 pcdmArrowParam(u32 dir, u32 floor) {
+    return (floor & 3) | ((dir & 7) << 4);
+}
+static inline u32 pcdmArrowParamS(s32 dir, s32 floor) {
+    return ((dir & 7) << 4) | (floor & 3);
+}
+static inline u32 pcdmArrowParamD(s32 dir, s32 floor) {
+    dir = (dir & 7) << 4;
+    return dir | (floor & 3);
+}
+static inline u32 pcdmArrowParamF(s32 floor, s32 dir) {
     return ((dir & 7) << 4) | (floor & 3);
 }
 
