@@ -573,64 +573,69 @@ extern "C" void fn_8042165C(HudSpotState* this_) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void Hud_FadePlayerWindow(u8* this_, s32 i, u8 flag) {
-    u8* base = (u8*)lbl_8048E1B8;
-    u8 bit = 1 << i;
-    f32 old = ((f32*)(this_ + 0x118))[i];
+// Fades player `player`'s HUD window by 0.1 a frame: out to 0 when the player isn't present (bit in +0x25d), else
+// to full when their count in lbl_80529DEC is non-zero, or to 0.6 when it is zero. When the alpha changed (or
+// `force`), every pane of the window gets its base alpha times the window's.
+extern "C" void Hud_FadePlayerWindow(u8* this_, s32 player, u8 force) {
+    u8* tags = (u8*)lbl_8048E1B8;
+    u8 bit = 1 << player;
+    f32 oldAlpha = ((f32*)(this_ + 0x118))[player];
 
     if (!(this_[0x25d] & bit)) {
-        if (old > lbl_80543A40) {
-            ((f32*)(this_ + 0x118))[i] = old - lbl_80543A44;
+        if (oldAlpha > lbl_80543A40) {
+            ((f32*)(this_ + 0x118))[player] = oldAlpha - lbl_80543A44;
         } else {
-            ((f32*)(this_ + 0x118))[i] = lbl_80543A40;
+            ((f32*)(this_ + 0x118))[player] = lbl_80543A40;
         }
-        (*(u8**)(lbl_8053AB10 + 0x20))[0x217 + i] = 1;
+        (*(u8**)(lbl_8053AB10 + 0x20))[0x217 + player] = 1;
     } else {
-        s32* table = (s32*)lbl_80529DEC;
-        if (table[0x36 + i] == 0) {
-            if (old > lbl_80543A48) {
-                ((f32*)(this_ + 0x118))[i] = old - lbl_80543A44;
-                if (((f32*)(this_ + 0x118))[i] <= lbl_80543A48) {
-                    ((f32*)(this_ + 0x118))[i] = lbl_80543A48;
+        s32* counts = (s32*)lbl_80529DEC;
+        if (counts[0x36 + player] == 0) {
+            if (oldAlpha > lbl_80543A48) {
+                ((f32*)(this_ + 0x118))[player] = oldAlpha - lbl_80543A44;
+                if (((f32*)(this_ + 0x118))[player] <= lbl_80543A48) {
+                    ((f32*)(this_ + 0x118))[player] = lbl_80543A48;
                 }
-            } else if (old < lbl_80543A48) {
-                ((f32*)(this_ + 0x118))[i] = old + lbl_80543A44;
-                if (((f32*)(this_ + 0x118))[i] >= lbl_80543A48) {
-                    ((f32*)(this_ + 0x118))[i] = lbl_80543A48;
+            } else if (oldAlpha < lbl_80543A48) {
+                ((f32*)(this_ + 0x118))[player] = oldAlpha + lbl_80543A44;
+                if (((f32*)(this_ + 0x118))[player] >= lbl_80543A48) {
+                    ((f32*)(this_ + 0x118))[player] = lbl_80543A48;
                 }
             }
         } else {
-            if (old < lbl_80543A4C) {
-                ((f32*)(this_ + 0x118))[i] = old + lbl_80543A44;
+            if (oldAlpha < lbl_80543A4C) {
+                ((f32*)(this_ + 0x118))[player] = oldAlpha + lbl_80543A44;
             } else {
-                ((f32*)(this_ + 0x118))[i] = lbl_80543A4C;
+                ((f32*)(this_ + 0x118))[player] = lbl_80543A4C;
             }
         }
     }
 
-    if (((f32*)(this_ + 0x118))[i] != old || flag) {
-        u64* a = (u64*)(base + 0xc68);
-        u64* b = (u64*)(base + 0xce8);
-        u64* c = (u64*)(base + 0xca8);
-        u64* d = (u64*)(base + 0xd28);
-        u8* p = this_ + i*4;
+    if (((f32*)(this_ + 0x118))[player] != oldAlpha || force) {
+        u64* tag0 = (u64*)(tags + 0xc68);
+        u64* tag1 = (u64*)(tags + 0xce8);
+        u64* tag2 = (u64*)(tags + 0xca8);
+        u64* tag3 = (u64*)(tags + 0xd28);
+        u8* slot = this_ + player * 4;
         s32 j;
+        // the frame: four panes in each of eight rows
         for (j = 0; j < 8; j++) {
-            (*(SubObj**)(p + 0x8))->w13(*a)->w07((s32)((f32)this_[0x21c] * *(f32*)(p + 0x118)));
-            (*(SubObj**)(p + 0x8))->w13(*b)->w07((s32)((f32)this_[0x21d] * *(f32*)(p + 0x118)));
-            (*(SubObj**)(p + 0x8))->w13(*c)->w07((s32)((f32)this_[0x21e] * *(f32*)(p + 0x118)));
-            (*(SubObj**)(p + 0x8))->w13(*d)->w07((s32)((f32)this_[0x21f] * *(f32*)(p + 0x118)));
-            a++;
-            b++;
-            c++;
-            d++;
+            (*(SubObj**)(slot + 0x8))->w13(*tag0)->w07((s32)((f32)this_[0x21c] * *(f32*)(slot + 0x118)));
+            (*(SubObj**)(slot + 0x8))->w13(*tag1)->w07((s32)((f32)this_[0x21d] * *(f32*)(slot + 0x118)));
+            (*(SubObj**)(slot + 0x8))->w13(*tag2)->w07((s32)((f32)this_[0x21e] * *(f32*)(slot + 0x118)));
+            (*(SubObj**)(slot + 0x8))->w13(*tag3)->w07((s32)((f32)this_[0x21f] * *(f32*)(slot + 0x118)));
+            tag0++;
+            tag1++;
+            tag2++;
+            tag3++;
         }
-        d = (u64*)(base + 0xfa0);
+        // the six panes of its contents
+        tag3 = (u64*)(tags + 0xfa0);
         for (j = 0; j < 6; j++) {
-            SubObj* pane=(*(SubObj**)(p+0x2c))->w13(*d);
-            f32 alpha=this_[0x247+j];
-            pane->w07((s32)(alpha**(f32*)(p+0x118)));
-            d++;
+            SubObj* pane = (*(SubObj**)(slot + 0x2c))->w13(*tag3);
+            f32 baseAlpha = this_[0x247 + j];
+            pane->w07((s32)(baseAlpha * *(f32*)(slot + 0x118)));
+            tag3++;
         }
     }
 }
