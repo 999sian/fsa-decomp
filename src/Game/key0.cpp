@@ -1319,7 +1319,7 @@ create:
         else *(f32*)(p+0xc)+=lbl_80540C84;
     }
     if (*(s32*)(p+0x240)!=10) {
-        key0LinkTile(p);
+        key0LinkTile(p, key0PackFields(p));
     }
     tile=getMapCellType(p+0xc,*(s32*)(p+4));
     if (*(s32*)(p+0x298)!=-1) tile=0;
