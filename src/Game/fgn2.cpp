@@ -1337,6 +1337,7 @@ struct Fgn2Color {
 };
 #pragma opt_propagation on
 #pragma opt_strength_reduction off
+#pragma opt_loop_invariants off
 extern "C" void fn_8018A070(char* this_) {
     *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
     *(u32*)(this_ + 0x90) &= 0xf;
@@ -1386,7 +1387,7 @@ extern "C" void fn_8018A070(char* this_) {
     *(f32*)(this_ + 0x288) = 0.0f;
     fn_8018A5B8((f32*)(this_ + 0x2c8), 1.0f, 1.0f, 1.0f);
     fn_8018A684((f32*)(this_ + 0x2bc), (f32*)(this_ + 0xc));
-    *(f32*)(this_ + 0x2c0) += 8.0f;
+    *(f32*)(this_ + 0x2c0) += lbl_8053DFE0;
     fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
 
     switch (*(s32*)(this_ + 0x90)) {
@@ -1398,8 +1399,8 @@ extern "C" void fn_8018A070(char* this_) {
         *(f32*)(this_ + 0x6c) = 40.0f;
         *(f32*)(this_ + 0x80) = -8.0f;
         *(f32*)(this_ + 0x84) = -8.0f;
-        *(f32*)(this_ + 0x88) = 8.0f;
-        *(f32*)(this_ + 0x8c) = 8.0f;
+        *(f32*)(this_ + 0x88) = lbl_8053DFE0;
+        *(f32*)(this_ + 0x8c) = lbl_8053DFE0;
         *(f32*)(this_ + 0x290) = 0.0f;
         *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) - 80.0f;
         fn_8018A684((f32*)(this_ + 0x2e0), (f32*)(this_ + 0xc));
@@ -1427,8 +1428,8 @@ extern "C" void fn_8018A070(char* this_) {
         *(f32*)(this_ + 0x6c) = 40.0f;
         *(f32*)(this_ + 0x80) = -8.0f;
         *(f32*)(this_ + 0x84) = -8.0f;
-        *(f32*)(this_ + 0x88) = 8.0f;
-        *(f32*)(this_ + 0x8c) = 8.0f;
+        *(f32*)(this_ + 0x88) = lbl_8053DFE0;
+        *(f32*)(this_ + 0x8c) = lbl_8053DFE0;
         *(f32*)(this_ + 0x290) = 0.0f;
         *(f32*)(this_ + 0x2d4) += 48.0f * (f32)*(u16*)(this_ + 0x94);
         *(s32*)(this_ + 0x114) = 2;
