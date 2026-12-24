@@ -946,7 +946,7 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
 }
 
 extern "C" f32 lbl_80543B2C;
-extern "C" void fn_80402CE0(void*,f32,f32);
+extern "C" void PaneState_ScaleFromCenter(void*,f32,f32);
 extern "C" f32 lbl_80543B30;
 extern "C" f32 lbl_80543B34;
 extern "C" f32 lbl_80543B38;
@@ -967,23 +967,23 @@ void fn_8042F6DC(T80431_Owner* self) {
     f32 scaleX;
     f32 scale;
     scale=(width+(*(f32*)(*(u8**)(p+0x24)+0x18)-*(f32*)(*(u8**)(p+0x34)+0x18)))/ *(f32*)(*(u8**)(p+0x24)+0x18);
-    fn_80402CE0(*(u8**)(p+0x24),scale,lbl_80543B28);
-    fn_80402CE0(*(u8**)(p+0x28),scale,lbl_80543B28);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x24),scale,lbl_80543B28);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x28),scale,lbl_80543B28);
     scaleX=width/ *(f32*)(*(u8**)(p+0x34)+0x18);
     scaleY=height/ *(f32*)(*(u8**)(p+0x34)+0x1c);
-    fn_80402CE0(*(u8**)(p+0x2c),lbl_80543B28,scaleY);
-    fn_80402CE0(*(u8**)(p+0x30),lbl_80543B28,scaleY);
-    fn_80402CE0(*(u8**)(p+0x34),scaleX,scaleY);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x2c),lbl_80543B28,scaleY);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x30),lbl_80543B28,scaleY);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x34),scaleX,scaleY);
     scaleX=(width+(*(f32*)(*(u8**)(p+0x10)+0x18)-*(f32*)(*(u8**)(p+0x34)+0x18)))/ *(f32*)(*(u8**)(p+0x10)+0x18);
-    fn_80402CE0(*(u8**)(p+0x10),scaleX,lbl_80543B28);
-    fn_80402CE0(*(u8**)(p+0x14),scaleX,lbl_80543B28);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x10),scaleX,lbl_80543B28);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x14),scaleX,lbl_80543B28);
     f32 outerWidth;
     f32 innerWidth=*(f32*)(*(u8**)(p+0x34)+0x18);
     outerWidth=*(f32*)(*(u8**)(p+0x20)+0x18);
     height=(height+(*(f32*)(*(u8**)(p+0x20)+0x1c)-*(f32*)(*(u8**)(p+0x34)+0x1c)))/ *(f32*)(*(u8**)(p+0x20)+0x1c);
-    fn_80402CE0(*(u8**)(p+0x18),lbl_80543B28,height);
-    fn_80402CE0(*(u8**)(p+0x1c),lbl_80543B28,height);
-    fn_80402CE0(*(u8**)(p+0x20),(width+(outerWidth-innerWidth))/outerWidth,height);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x18),lbl_80543B28,height);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x1c),lbl_80543B28,height);
+    PaneState_ScaleFromCenter(*(u8**)(p+0x20),(width+(outerWidth-innerWidth))/outerWidth,height);
     scaleX=*(f32*)(*(u8**)(p+0x34)+0x8)-(*(J2DPicture**)(*(u8**)(p+0x34)+4))->getBounds()->i.x;
     PaneState_MoveFromCenter(*(u8**)(p+0x24),scaleX,lbl_80543AF8);
     PaneState_MoveFromCenter(*(u8**)(p+0x28),scaleX,((*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.f.y-(*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.i.y)-*(f32*)(*(u8**)(p+0x34)+0x1c));

@@ -74,7 +74,7 @@ extern "C" void fn_80432638(char* this_) {
     }
 }
 
-extern "C" void fn_80402CE0(void* p, f32 x, f32 y);
+extern "C" void PaneState_ScaleFromCenter(void* p, f32 x, f32 y);
 extern "C" const f32 lbl_80543BB8;
 extern "C" void fn_80432750(GbaWindow* window, u8 showData, f32 left, f32 top, f32 width, f32 height) {
     // Draws the GBA window stretched over the given screen rectangle. The data pane only shows at full width.
@@ -93,7 +93,7 @@ extern "C" void fn_80432750(GbaWindow* window, u8 showData, f32 left, f32 top, f
         f32 offsetY = (top + height * lbl_80543BB8) - (centerY + window->mScreen->search(PANE_TAG_WINDOW_ORIGIN)->getBounds()->i.y);
         for (s32 i = 0; i < 4; ++i) {
             PaneState_MoveFromCenter(window->mPanes[i], left, offsetY);
-            fn_80402CE0(window->mPanes[i], scaleX, scaleY);
+            PaneState_ScaleFromCenter(window->mPanes[i], scaleX, scaleY);
         }
         if (showData != 0 && scaleX == 1.0f) {
             if (window->mMode == 1 || window->mMode == 2 || window->mMode == 3) window->mDataPaneLow = 1;
@@ -129,7 +129,7 @@ extern "C" void fn_80432750(GbaWindow* window, u8 showData, f32 left, f32 top, f
         s32 i;
         for (i = 0; i < 3; ++i) {
             PaneState_MoveFromCenter(window->mSmallPanes[i], left, offsetY);
-            fn_80402CE0(window->mSmallPanes[i], scaleX, scaleY);
+            PaneState_ScaleFromCenter(window->mSmallPanes[i], scaleX, scaleY);
         }
         window->mSmallScreen->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
     }

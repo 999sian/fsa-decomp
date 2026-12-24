@@ -1900,7 +1900,7 @@ extern "C" void fn_8040B5A0(Slots208* obj) {
 #pragma opt_common_subs reset
 extern "C" u8 fn_804446A4(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
-extern "C" void fn_80402CE0(void*, f32, f32);
+extern "C" void PaneState_ScaleFromCenter(void*, f32, f32);
 extern "C" void appendChild__7J2DPaneFP7J2DPane(void*, void*);
 extern "C" void fn_8042EDAC(void*, s32, s32);
 extern "C" u8* getBounds__7J2DPaneFv(void*);
@@ -2837,7 +2837,7 @@ static inline PaneRef* menuNewRef() {
 }
 static inline void menuResetRef(PaneRef*& ref) {
 	PaneState_MoveFromCenter(ref, 0.0f, 0.0f);
-	fn_80402CE0(ref, 1.0f, 1.0f);
+	PaneState_ScaleFromCenter(ref, 1.0f, 1.0f);
 	ref->pane->setAlpha(ref->alpha);
 	ref->frame20 = 0;
 	ref->frame22 = 0;
@@ -3327,21 +3327,21 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 
 	PaneState_MoveFromCenter(*(PaneRef**)(self + 0xc8), 0.0f, 0.0f);
-	fn_80402CE0(*(PaneRef**)(self + 0xc8), 1.0f, 1.0f);
+	PaneState_ScaleFromCenter(*(PaneRef**)(self + 0xc8), 1.0f, 1.0f);
 	(*(PaneRef**)(self + 0xc8))->pane->setAlpha((*(PaneRef**)(self + 0xc8))->alpha);
 	(*(PaneRef**)(self + 0xc8))->frame20 = 0;
 	(*(PaneRef**)(self + 0xc8))->frame22 = 0;
 	(*(PaneRef**)(self + 0xc8))->frame24 = 0;
 	(*(PaneRef**)(self + 0xc8))->frame26 = 0;
 	PaneState_MoveFromCenter(*(PaneRef**)(self + 0xcc), 0.0f, 0.0f);
-	fn_80402CE0(*(PaneRef**)(self + 0xcc), 1.0f, 1.0f);
+	PaneState_ScaleFromCenter(*(PaneRef**)(self + 0xcc), 1.0f, 1.0f);
 	(*(PaneRef**)(self + 0xcc))->pane->setAlpha((*(PaneRef**)(self + 0xcc))->alpha);
 	(*(PaneRef**)(self + 0xcc))->frame20 = 0;
 	(*(PaneRef**)(self + 0xcc))->frame22 = 0;
 	(*(PaneRef**)(self + 0xcc))->frame24 = 0;
 	(*(PaneRef**)(self + 0xcc))->frame26 = 0;
 	PaneState_MoveFromCenter(*(PaneRef**)(self + 0xd0), 0.0f, 0.0f);
-	fn_80402CE0(*(PaneRef**)(self + 0xd0), 1.0f, 1.0f);
+	PaneState_ScaleFromCenter(*(PaneRef**)(self + 0xd0), 1.0f, 1.0f);
 	(*(PaneRef**)(self + 0xd0))->pane->setAlpha((*(PaneRef**)(self + 0xd0))->alpha);
 	(*(PaneRef**)(self + 0xd0))->frame20 = 0;
 	(*(PaneRef**)(self + 0xd0))->frame22 = 0;
@@ -3352,7 +3352,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		u8* p = self;
 		for (i = 0; i < 0x12; i++, p += 4) {
 			PaneState_MoveFromCenter(*(PaneRef**)(p + 0xd4), 0.0f, 0.0f);
-			fn_80402CE0(*(PaneRef**)(p + 0xd4), 1.0f, 1.0f);
+			PaneState_ScaleFromCenter(*(PaneRef**)(p + 0xd4), 1.0f, 1.0f);
 			(*(PaneRef**)(p + 0xd4))->pane->setAlpha((*(PaneRef**)(p + 0xd4))->alpha);
 			(*(PaneRef**)(p + 0xd4))->frame20 = 0;
 			(*(PaneRef**)(p + 0xd4))->frame22 = 0;
@@ -3636,7 +3636,7 @@ static const char sPictureFormat[16] = "w0%d_0%d.bti";
 // Scales a map pane so that its width becomes `size`.
 static inline void fitMapPane(PaneRef* pane, f32 size, f32 w) {
 	f32 scale = size / w;
-	fn_80402CE0(pane, scale, scale);
+	PaneState_ScaleFromCenter(pane, scale, scale);
 }
 
 static inline void setCursorPosition(MenuPanes* menu, f32 x, f32 y) {
@@ -4287,7 +4287,7 @@ extern "C" void fn_804083D8(u8* self) {
 	*(s16*)(self + 0x42e) = 30;
 	for (int i = 0; i < 8; i++, p += 0x14) {
 		if (i == *(s32*)(self + 0x340)) {
-			fn_80402CE0(*(PaneRef**)(p + 0x28), 1.0f / sx, 1.0f / sy);
+			PaneState_ScaleFromCenter(*(PaneRef**)(p + 0x28), 1.0f / sx, 1.0f / sy);
 			(*(PaneRef**)(p + 0x2c))->pane->resize(72.0f, 36.0f);
 			t = *(f32*)((u8*)getBounds__7J2DPaneFv((*(PaneRef**)(p + 0x28))->pane) + 4);
 			yX = (*(PaneRef**)(p + 0x28))->y;
@@ -4300,7 +4300,7 @@ extern "C" void fn_804083D8(u8* self) {
 			((J2DPicture*)(*(PaneRef**)(p + 0x2c))->pane)->setBlackWhite(*(JUtility::TColor*)(self+0x338),*(JUtility::TColor*)(self+0x320));
 			((J2DTextBox*)(*(PaneRef**)(p + 0x30))->pane)->setBlackWhite(*(JUtility::TColor*)(self+0x33c),*(JUtility::TColor*)(self+0x324));
 		} else {
-			fn_80402CE0(*(PaneRef**)(p + 0x28), 1.0f, 1.0f);
+			PaneState_ScaleFromCenter(*(PaneRef**)(p + 0x28), 1.0f, 1.0f);
 			PaneRef* z=*(PaneRef**)(p+0x2c);
             J2DPane* pane=z->pane;
             const volatile f32* size=&z->w;

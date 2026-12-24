@@ -174,7 +174,7 @@ extern "C" s32 fn_80402B10(PaneState* state, s16 index, u8 mode, f32 a, f32 b) {
     return 0;
 }
 
-extern "C" void fn_80402CE0(PaneState* state, f32 sx, f32 sy) {
+extern "C" void PaneState_ScaleFromCenter(PaneState* state, f32 sx, f32 sy) {
     f32 width = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
     f32 x = state->pane->getBounds()->i.x;
     f32 height = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
