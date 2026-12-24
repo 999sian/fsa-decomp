@@ -114,7 +114,7 @@ extern const float lbl_80542E34;
 extern const float lbl_80542E3C;
 extern "C" const f32 lbl_80542E38;
 extern "C" s32 fn_80230CFC(s32);
-extern s32 lbl_80474F4C[];
+extern const s32 lbl_80474F4C[];
 extern "C" void fn_8036FB60(char* self) {
  s32 k;
  s32 j;
