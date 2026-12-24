@@ -2089,17 +2089,18 @@ extern "C" void fn_802FA3FC(void* mgr) {
     }
     __dt__10JUTTextureFv(tex, -1);
 }
-#pragma opt_lifetimes off
-#pragma opt_loop_invariants off
+#pragma opt_loop_invariants on
 extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 paletteFlag, u8 shade, u8 alpha, s32* wave) {
     GXTexObj texture;
     s32 counts[16];
     GXTlutObj tluts[16];
     f32 shifts[3];
-    if (scrollX>0x180) scrollX-=0x200;
-    if (scrollY>0x180) scrollY-=0x200;
-    f32 ox=-scrollX;
-    f32 oy=-scrollY;
+    s32 viewX=scrollX;
+    s32 viewY=scrollY;
+    if (viewX>0x180) viewX-=0x200;
+    if (viewY>0x180) viewY-=0x200;
+    f32 ox=-viewX;
+    f32 oy=-viewY;
     fn_8013B1E8(lbl_8053AB10);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
@@ -2134,35 +2135,18 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
     s32 palette;
     if ((plane&7)==0 || paletteFlag) palette=1;
     else palette=2;
-    s32 paletteOffset=palette*4+0x18;
     for (int i=0;i<16;i++) {
-        GXInitTlutObj(&tluts[i],*(u8**)(self+paletteOffset)+i*0x20,GX_TL_RGB5A3,16);
+        GXInitTlutObj(&tluts[i],((u8**)self)[palette+6]+i*0x20,GX_TL_RGB5A3,16);
         GXLoadTlut(&tluts[i],lbl_8046FA30[i]);
     }
-    s32* paletteCounts=counts;
-    counts[0]=0;
-    counts[1]=0;
-    counts[2]=0;
-    counts[3]=0;
-    counts[4]=0;
-    counts[5]=0;
-    counts[6]=0;
-    counts[7]=0;
-    counts[8]=0;
-    counts[9]=0;
-    counts[10]=0;
-    counts[11]=0;
-    counts[12]=0;
-    counts[13]=0;
-    counts[14]=0;
-    counts[15]=0;
+    for (int i=0;i<16;i++) counts[i]=0;
     for (int sy=0;sy<2;sy++) {
         for (int sx=0;sx<2;sx++) {
             for (int row=0;row<16;row++) {
-                s32 py=(sy*32+row*2)*8-scrollY;
+                s32 py=(sy*32+row*2)*8-viewY;
                 if (py<=-16 || py>=160) continue;
                 for (int col=0;col<16;col++) {
-                    s32 px=(sx*32+col*2)*8-scrollX;
+                    s32 px=(sx*32+col*2)*8-viewX;
                     if (wave || (px>-16 && px<240)) {
                         u16 tile=map[((sy*2+sx)*16+row)*16+col];
                         if (tile) {
@@ -2175,16 +2159,15 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
             }
         }
     }
-    for (int pal=0;pal<16;pal++,paletteCounts++) {
-        if (*paletteCounts<=0) continue;
+    for (int pal=0;pal<16;pal++) {
+        if (counts[pal]<=0) continue;
         GXInitTexObjCI(&texture,*(void**)(self+8),128,512,GX_TF_C4,GX_CLAMP,GX_CLAMP,GX_FALSE,lbl_8046FA30[pal]);
         GXLoadTexObj(&texture,GX_TEXMAP0);
-        GXBegin(GX_QUADS,GX_VTXFMT0,*paletteCounts*4);
+        GXBegin(GX_QUADS,GX_VTXFMT0,counts[pal]*4);
         for (int sy=0;sy<2;sy++) {
             for (int sx=0;sx<2;sx++) {
                 for (int row=0;row<16;row++) {
-                    s32 ty=sy*32+row*2;
-                    int py=ty*8-scrollY;
+                    int py=(sy*32+row*2)*8-viewY;
                     if (py<=-16 || py>=160) continue;
                     if (wave) {
                         for (int j=0;j<3;j++) {
@@ -2197,40 +2180,41 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                             }
                             shifts[j]*=0.125f;
                         }
-                        f32 shiftTop=shifts[0];
-                        f32 shiftMiddle=shifts[1];
-                        f32 shiftBottom=shifts[2];
                         for (int col=0;col<16;col++) {
                             u16 tile=map[((sy*2+sx)*16+row)*16+col];
                             if (!tile) continue;
-                            s32 tx=sx*32+col*2;
-                            f32 x=ox+(f32)(tx*8);
-                            if (x+shiftTop<-16.0f && x+shiftMiddle<-16.0f && x+shiftBottom<-16.0f) x+=512.0f;
-                            else if (x+shiftTop>240.0f && x+shiftMiddle>240.0f && x+shiftBottom>240.0f) x-=512.0f;
+                            f32 x=ox+(f32)((sx*32+col*2)*8);
+                            if (x+shifts[0]<-16.0f && x+shifts[1]<-16.0f && x+shifts[2]<-16.0f) x+=512.0f;
+                            else if (x+shifts[0]>240.0f && x+shifts[1]>240.0f && x+shifts[2]>240.0f) x-=512.0f;
                             for (int dy=0;dy<2;dy++) {
-                                int subY=sy*32+row*2+dy;
-                                f32 y=oy+(f32)(subY*8);
-                                for (s32 dx=0;dx<2;dx++) {
+                                for (int dx=0;dx<2;dx++) {
                                     u16 t=(*(u16**)(self+0x24))[tile*4+dy*2+dx];
                                     if (((t>>12)&15)==pal) {
-                                        WarpTileQuad802F(t,x+(f32)(dx*8),y,shifts[dy],shifts[dy+1]);
+                                        f32 left=x+(f32)(dx*8);
+                                        f32 top=oy+(f32)((sy*32+row*2+dy)*8);
+                                        u16 index=t&0xfff;
+                                        GXWGFifo.f32=left+shifts[dy];GXWGFifo.f32=top;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
+                                        GXWGFifo.f32=8.0f+left+shifts[dy];GXWGFifo.f32=top;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
+                                        GXWGFifo.f32=8.0f+left+shifts[dy+1];GXWGFifo.f32=8.0f+top;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
+                                        GXWGFifo.f32=left+shifts[dy+1];GXWGFifo.f32=8.0f+top;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
                                     }
                                 }
                             }
                         }
                     } else {
                         for (int col=0;col<16;col++) {
-                            s32 tx=sx*32+col*2;
-                            s32 px=tx*8-scrollX;
+                            int px=(sx*32+col*2)*8-viewX;
                             if (px<=-16 || px>=240) continue;
                             u16 tile=map[((sy*2+sx)*16+row)*16+col];
                             if (!tile) continue;
                             for (int dy=0;dy<2;dy++) {
-                                int subY=sy*32+row*2+dy;
-                                f32 y=oy+(f32)(subY*8);
                                 for (int dx=0;dx<2;dx++) {
                                     u16 t=(*(u16**)(self+0x24))[tile*4+dy*2+dx];
-                                    if (((t>>12)&15)==pal) PlainTileQuad802F(t,ox+(f32)((sx*32+col*2+dx)*8),y);
+                                    if (((t>>12)&15)==pal) {
+                                        f32 left=ox+(f32)((sx*32+col*2+dx)*8);
+                                        f32 top=oy+(f32)((sy*32+row*2+dy)*8);
+                                        PlainTileQuad802F(t,left,top);
+                                    }
                                 }
                             }
                         }
@@ -2240,7 +2224,6 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
         }
     }
 }
-#pragma opt_loop_invariants reset
 extern "C" void fn_8013B414(void*, void*, s32);
 extern "C" void fn_8013B004(void*, const GXColor*);
 extern "C" void* fn_8022BCD4(s32);
