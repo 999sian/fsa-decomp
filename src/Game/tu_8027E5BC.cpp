@@ -1585,7 +1585,7 @@ if(*(u8*)((u32)fn_802D6A9C() + 0x10000 + area + 0x31df)) {
 if(F32(p,0x348)>-7.0f) F32(p,0x348)=-7.0f;
 else if(F32(p,0x348)<-10.0f) F32(p,0x348)=-10.0f;
 } else {
-turnPlayerFall(p);
+turnFallB(p);
 }
 ResetPlayerFade(S32(p,4));
 U8(p,0xcea)=0;
