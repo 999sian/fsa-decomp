@@ -4,6 +4,7 @@
 // The file declares PSMTXCopy with void* params; keep the SDK header's prototype out of its way.
 #define PSMTXCopy PSMTXCopy_sdk
 #include "JSystem/JMath/JMath.h"
+#include "JSystem/JGeometry/Vec.h"
 #undef PSMTXCopy
 
 extern void* lbl_8053AAF8;
