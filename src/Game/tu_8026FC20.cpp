@@ -2263,92 +2263,96 @@ void fn_802808E8(char*, f32);
 u16 fn_8022461C(void*, void*);
 void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 }
-void fn_80277220(char* p) {
-    F32(p, 0x358) = 0.0f;
-    JMathInlineVEC::PSVECAdd((Vec*)(p + 8), (Vec*)(p + 0x350), (Vec*)(p + 8));
-    if (F32(p, 0x10) <= 0.0f) {
-        fn_802808E8(p, 1.5f);
+/* Per-frame airborne step for a player-like actor: applies velocity (+0x350) to the position (+8),
+   lands when y <= 0, advances the animation counter (+0x3fa) and maps it to a pose index (+0x3fb)
+   by the actor's kind (+0x45c), then on the ground keeps a terrain-specific dust/splash emitter
+   alive (effect 0x3d4 on terrain 0x39, otherwise 0x3d3) and kills the other one. */
+void fn_80277220(char* player) {
+    F32(player, 0x358) = 0.0f;
+    JMathInlineVEC::PSVECAdd((Vec*)(player + 8), (Vec*)(player + 0x350), (Vec*)(player + 8));
+    if (F32(player, 0x10) <= 0.0f) {
+        fn_802808E8(player, 1.5f);
     }
-    U8(p, 0x3fc)++;
-    if (U8(p, 0x3fc) >= 20) {
-        fn_80251AEC(p, 0);
+    U8(player, 0x3fc)++;
+    if (U8(player, 0x3fc) >= 20) {
+        fn_80251AEC(player, 0);
     }
-    fn_80268B3C(p);
-    switch (S32(p, 0x45c)) {
+    fn_80268B3C(player);
+    switch (S32(player, 0x45c)) {
     case 0:
-        if (U8(p, 0x3fa) < 4) {
-            U8(p, 0x3fb) = U8(p, 0x3fa);
+        if (U8(player, 0x3fa) < 4) {
+            U8(player, 0x3fb) = U8(player, 0x3fa);
         } else {
-            U8(p, 0x3fb) = U8(p, 0x3fa) - 1;
+            U8(player, 0x3fb) = U8(player, 0x3fa) - 1;
         }
-        if (U8(p, 0x3fb) >= 7) {
-            U8(p, 0x3fb) = 6;
+        if (U8(player, 0x3fb) >= 7) {
+            U8(player, 0x3fb) = 6;
         }
         break;
     case 1:
-        if (U8(p, 0x3fa) < 4) {
-            U8(p, 0x3fb) = U8(p, 0x3fa);
+        if (U8(player, 0x3fa) < 4) {
+            U8(player, 0x3fb) = U8(player, 0x3fa);
         } else {
-            U8(p, 0x3fb) = U8(p, 0x3fa) - 1;
+            U8(player, 0x3fb) = U8(player, 0x3fa) - 1;
         }
-        if (U8(p, 0x3fb) >= 8) {
-            U8(p, 0x3fb) = 7;
+        if (U8(player, 0x3fb) >= 8) {
+            U8(player, 0x3fb) = 7;
         }
         break;
     case 2:
-        if (U8(p, 0x3fa) < 1) {
-            U8(p, 0x3fb) = 0;
-        } else if (U8(p, 0x3fa) < 5) {
-            U8(p, 0x3fb) = 1;
-        } else if (U8(p, 0x3fa) < 6) {
-            U8(p, 0x3fb) = 2;
+        if (U8(player, 0x3fa) < 1) {
+            U8(player, 0x3fb) = 0;
+        } else if (U8(player, 0x3fa) < 5) {
+            U8(player, 0x3fb) = 1;
+        } else if (U8(player, 0x3fa) < 6) {
+            U8(player, 0x3fb) = 2;
         } else {
-            U8(p, 0x3fb) = 3;
+            U8(player, 0x3fb) = 3;
         }
         break;
     case 3:
-        if (U8(p, 0x3fa) < 2) {
-            U8(p, 0x3fb) = 0;
-        } else if (U8(p, 0x3fa) < 4) {
-            U8(p, 0x3fb) = 1;
-        } else if (U8(p, 0x3fa) < 13) {
-            U8(p, 0x3fb) = 2;
+        if (U8(player, 0x3fa) < 2) {
+            U8(player, 0x3fb) = 0;
+        } else if (U8(player, 0x3fa) < 4) {
+            U8(player, 0x3fb) = 1;
+        } else if (U8(player, 0x3fa) < 13) {
+            U8(player, 0x3fb) = 2;
         } else {
-            U8(p, 0x3fb) = 3;
+            U8(player, 0x3fb) = 3;
         }
         break;
     case 4:
-        if (U8(p, 0x3fa) < 6) {
-            U8(p, 0x3fb) = 0;
-        } else if (U8(p, 0x3fa) < 7) {
-            U8(p, 0x3fb) = 1;
-        } else if (U8(p, 0x3fa) < 8) {
-            U8(p, 0x3fb) = 2;
-        } else if (U8(p, 0x3fa) < 9) {
-            U8(p, 0x3fb) = 3;
-        } else if (U8(p, 0x3fa) < 11) {
-            U8(p, 0x3fb) = 4;
+        if (U8(player, 0x3fa) < 6) {
+            U8(player, 0x3fb) = 0;
+        } else if (U8(player, 0x3fa) < 7) {
+            U8(player, 0x3fb) = 1;
+        } else if (U8(player, 0x3fa) < 8) {
+            U8(player, 0x3fb) = 2;
+        } else if (U8(player, 0x3fa) < 9) {
+            U8(player, 0x3fb) = 3;
+        } else if (U8(player, 0x3fa) < 11) {
+            U8(player, 0x3fb) = 4;
         } else {
-            U8(p, 0x3fb) = 5;
+            U8(player, 0x3fb) = 5;
         }
         break;
     }
-    U8(p, 0x3fa)++;
-    if (F32(p, 0x10) <= 0.0f) {
-        if (fn_8022461C(p + 8, PTR(p, 0x3b4)) == 0x39) {
-            if (PTR(p, 0x1370) == NULL) {
-                PTR(p, 0x1370) = SpawnParticleEffect(PTR(p, 0x3b4), p + 8, 0x3d4, 0, -1, (s32)(p + 0x13a8), NULL, 1, 1.0f);
+    U8(player, 0x3fa)++;
+    if (F32(player, 0x10) <= 0.0f) {
+        if (fn_8022461C(player + 8, PTR(player, 0x3b4)) == 0x39) {
+            if (PTR(player, 0x1370) == NULL) {
+                PTR(player, 0x1370) = SpawnParticleEffect(PTR(player, 0x3b4), player + 8, 0x3d4, 0, -1, (s32)(player + 0x13a8), NULL, 1, 1.0f);
             } else {
-                UpdateEmitterPosition(PTR(p, 0x1370), p + 8, 0, -1, 1);
+                UpdateEmitterPosition(PTR(player, 0x1370), player + 8, 0, -1, 1);
             }
-            killEmitter(p, 0x136c);
+            killEmitter(player, 0x136c);
         } else {
-            if (PTR(p, 0x136c) == NULL) {
-                PTR(p, 0x136c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 8, 0x3d3, 0, -1, (s32)(p + 0x1398), NULL, 1, 1.0f);
+            if (PTR(player, 0x136c) == NULL) {
+                PTR(player, 0x136c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 8, 0x3d3, 0, -1, (s32)(player + 0x1398), NULL, 1, 1.0f);
             } else {
-                UpdateEmitterPosition(PTR(p, 0x136c), p + 8, 0, -1, 1);
+                UpdateEmitterPosition(PTR(player, 0x136c), player + 8, 0, -1, 1);
             }
-            killEmitter(p, 0x1370);
+            killEmitter(player, 0x1370);
         }
     }
 }
