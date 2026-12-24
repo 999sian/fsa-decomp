@@ -45,7 +45,7 @@ extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void PlayMenuSound(void* mgr, u32 p, s32 v);
 extern void* gSoundMgr;
 extern void* lbl_8053AD30;
-extern "C" void fn_80443B0C(void* unused, s8* dst, s32 idx, s32 num) {
+extern "C" void ConfirmMenu_FormatMessage(void* unused, s8* dst, s32 idx, s32 num) {
     u8* file = (u8*)(*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa8))->getResource(0x3f3f3f3f, lbl_8048FBD0);
     MsgInfoBlock_80443B0C* info = (MsgInfoBlock_80443B0C*)(file + 0x20);
     s8* text = (s8*)info + info->size + info->entries[idx].offset + 8;
@@ -244,12 +244,12 @@ extern "C" void fn_804446F0(u8* this_, s32 num)
     s32 i;
     *(s32*)(this_ + 0x44) = num;
 
-    fn_80443B0C(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3031))->getStringPtr(), 0x241, num);
-    fn_80443B0C(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3032))->getStringPtr(), 0x241, num);
-    fn_80443B0C(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033))->getStringPtr(), 0x242, num);
-    fn_80443B0C(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3034))->getStringPtr(), 0x242, num);
-    fn_80443B0C(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035))->getStringPtr(), 0x243, num);
-    fn_80443B0C(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3036))->getStringPtr(), 0x243, num);
+    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3031))->getStringPtr(), 0x241, num);
+    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3032))->getStringPtr(), 0x241, num);
+    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033))->getStringPtr(), 0x242, num);
+    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3034))->getStringPtr(), 0x242, num);
+    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035))->getStringPtr(), 0x243, num);
+    ConfirmMenu_FormatMessage(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3036))->getStringPtr(), 0x243, num);
 
     PaneState_MoveFromCenter(*(void**)(this_ + 8), lbl_80543D78, lbl_80543D84);
     *(u16*)(*(u8**)(this_ + 8) + 0x22) = 0;
