@@ -103,9 +103,8 @@ extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRe
 extern "C" void Actor_DrawSprite(u8* a, void* res, s32 id, void* rec, s32 p5, f32 sx, f32 sy);
 static inline void setRotZ_80339AEC(Mtx m, s16 angle) {
     f32 c;
-    f32 s;
-    s = JMASinShort(angle);
-    c = JMACosShort(angle);
+    f32 s = JMath::sincosTable_.mTable[(angle >> 5) & 0x7ff].first;
+    c = JMath::sincosTable_.mTable[(angle >> 5) & 0x7ff].second;
     m[0][0] = c;
     m[0][1] = -s;
     m[1][0] = s;
@@ -228,13 +227,6 @@ static inline void setShadowColor_80339AEC(u8* self, DrawRec* rec) {
     ((u8*)&rec->w10)[3] = (s32)(159.0f >= a ? 159.0f : a);
 }
 extern "C" void fn_80339AEC(u8* self) {
-    struct ResMgr {
-        virtual void v0();
-        virtual void v1();
-        virtual void v2();
-        virtual void v3();
-        virtual void* getRes(u32 type, const char* name);
-    };
     DrawRec rec;
     Mtx rot;
     Mtx trans;
@@ -251,89 +243,114 @@ extern "C" void fn_80339AEC(u8* self) {
         case 8: {
             PSMTXTrans(trans, -8.0f, -8.0f, 0.0f);
             {
-                const s16 angle = *(s16*)(self + 0x25a);
-                rotZcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+                f32 c;
+                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+                rotZcs_80339AEC(rot, c, s);
             }
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "floor1_smp.bin"), &rec);
-            }
-            rec.b1d = 0;
-            *(u8*)&rec.w14 = 0;
-            ((u8*)&rec.w10)[0] = 0x28;
-            ((u8*)&rec.w10)[1] = 0x28;
-            ((u8*)&rec.w10)[2] = 0x28;
-            f32 a = 223.0f - 0.5f * *(f32*)(self + 0x14);
-            ((u8*)&rec.w10)[3] = (s32)(159.0f >= a ? 159.0f : a);
+            drawModel_80339AEC(self, &pos, "floor1_smp.bin", &rec);
+            setShadowColor_80339AEC(self, &rec);
             JGeometry::TVec3f pos2(*(f32*)(self + 0xc), *(f32*)(self + 0x10), 0.0f);
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos2, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "floor1_smp.bin"), &rec);
-            }
+            drawModel_80339AEC(self, &pos2, "floor1_smp.bin", &rec);
             break;
         }
         case 1:
             {
-                const s16 angle = *(s16*)(self + 0x25a);
-                rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+                f32 c;
+                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+                rotYcs_80339AEC(rot, c, s);
             }
             rec.w18 = rot;
             Actor_DrawSprite(self, (void*)"enemy_both2_sob.bin", 0x27, &rec, 7, 1.0f, 1.0f);
             break;
         case 2: {
             {
-                const s16 angle = *(s16*)(self + 0x25a);
-                rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+                f32 c;
+                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+                rot[0][0] = c;
+                rot[1][1] = 1.0f;
+                rot[0][2] = s;
+                rot[2][0] = -s;
+                rot[2][2] = c;
+                rot[2][1] = 0.0f;
+                rot[1][2] = 0.0f;
+                rot[1][0] = 0.0f;
+                rot[0][1] = 0.0f;
             }
             rec.w18 = rot;
             s32 kind = **(s8**)(self + 0x288);
             if (kind == 'r' || (int)kind == 's' || kind == 'y') {
-                fn_801EFD34(self, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x54494d47, "wood_ura.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
+                fn_801EFD34(self, getRes_80339AEC(0x54494d47, "wood_ura.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
             } else if (kind == 'l' || kind == 'x' || kind == 'p') {
-                fn_801EFD34(self, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x54494d47, "wood_yasi.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
+                fn_801EFD34(self, getRes_80339AEC(0x54494d47, "wood_yasi.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
             } else {
-                fn_801EFD34(self, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x54494d47, "wood_omote.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
+                fn_801EFD34(self, getRes_80339AEC(0x54494d47, "wood_omote.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
             }
             break;
         }
         case 3: {
             PSMTXTrans(trans, -48.0f, -48.0f, 0.0f);
             {
-                const s16 angle = *(s16*)(self + 0x25a);
-                rotZcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+                f32 c;
+                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+                rot[0][0] = c;
+                rot[0][1] = -s;
+                rot[1][0] = s;
+                rot[1][1] = c;
+                rot[2][2] = 1.0f;
+                rot[2][1] = 0.0f;
+                rot[1][2] = 0.0f;
+                rot[2][0] = 0.0f;
+                rot[0][2] = 0.0f;
             }
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "house_smp.bin"), &rec);
-            }
-            rec.b1d = 0;
-            *(u8*)&rec.w14 = 0;
-            ((u8*)&rec.w10)[0] = 0x28;
-            ((u8*)&rec.w10)[1] = 0x28;
-            ((u8*)&rec.w10)[2] = 0x28;
-            f32 a = 223.0f - 0.5f * *(f32*)(self + 0x14);
-            ((u8*)&rec.w10)[3] = (s32)(159.0f >= a ? 159.0f : a);
+            drawModel_80339AEC(self, &pos, "house_smp.bin", &rec);
+            setShadowColor_80339AEC(self, &rec);
             JGeometry::TVec3f pos2(*(f32*)(self + 0xc), *(f32*)(self + 0x10), 0.0f);
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos2, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "house_smp.bin"), &rec);
-            }
+            drawModel_80339AEC(self, &pos2, "house_smp.bin", &rec);
             break;
         }
         case 4:
             {
-                const s16 angle = *(s16*)(self + 0x25a);
-                rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+                f32 c;
+                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+                rot[1][1] = 1.0f;
+                rot[0][0] = c;
+                rot[0][2] = s;
+                rot[2][0] = -s;
+                rot[2][2] = c;
+                rot[2][1] = 0.0f;
+                rot[1][2] = 0.0f;
+                rot[1][0] = 0.0f;
+                rot[0][1] = 0.0f;
             }
             rec.w18 = rot;
             Actor_DrawSprite(self, (void*)"enemy_gc_sob.bin", 0x16d, &rec, 7, 1.0f, 1.0f);
             break;
         case 5:
             {
-                const s16 angle = *(s16*)(self + 0x25a);
-                rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+                f32 c;
+                f32 s;
+                s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+                rot[0][0] = c;
+                rot[1][1] = 1.0f;
+                rot[0][2] = s;
+                rot[2][0] = -s;
+                rot[2][2] = c;
+                rot[2][1] = 0.0f;
+                rot[1][2] = 0.0f;
+                rot[1][0] = 0.0f;
+                rot[0][1] = 0.0f;
             }
             rec.w18 = rot;
             Actor_DrawSprite(self, (void*)"enemy_both2_sob.bin", 0x21, &rec, 7, 1.0f, 1.0f);
@@ -342,64 +359,60 @@ extern "C" void fn_80339AEC(u8* self) {
         case 9: {
             PSMTXTrans(trans, -16.0f, -16.0f, 0.0f);
             {
-                const s16 angle = *(s16*)(self + 0x25a);
-                rotZcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+                f32 c;
+                f32 s = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].first;
+                c = JMath::sincosTable_.mTable[(*(s16*)(self + 0x25a) >> 5) & 0x7ff].second;
+                rot[2][2] = 1.0f;
+                rot[0][0] = c;
+                rot[0][1] = -s;
+                rot[1][0] = s;
+                rot[1][1] = c;
+                rot[2][1] = 0.0f;
+                rot[1][2] = 0.0f;
+                rot[2][0] = 0.0f;
+                rot[0][2] = 0.0f;
             }
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "statue_smp.bin"), &rec);
-            }
-            rec.b1d = 0;
-            *(u8*)&rec.w14 = 0;
-            ((u8*)&rec.w10)[0] = 0x28;
-            ((u8*)&rec.w10)[1] = 0x28;
-            ((u8*)&rec.w10)[2] = 0x28;
-            f32 a = 223.0f - 0.5f * *(f32*)(self + 0x14);
-            ((u8*)&rec.w10)[3] = (s32)(159.0f >= a ? 159.0f : a);
+            drawModel_80339AEC(self, &pos, "statue_smp.bin", &rec);
+            setShadowColor_80339AEC(self, &rec);
             JGeometry::TVec3f pos2(*(f32*)(self + 0xc), *(f32*)(self + 0x10), 0.0f);
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos2, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "statue_smp.bin"), &rec);
-            }
+            drawModel_80339AEC(self, &pos2, "statue_smp.bin", &rec);
             break;
         }
         case 7: {
             PSMTXTrans(trans, -8.0f, -8.0f, 0.0f);
             {
-                const s16 angle = *(s16*)(self + 0x25a);
-                rotZcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+                f32 c;
+                f32 s = JMASinShort(*(s16*)(self + 0x25a));
+                c = JMACosShort(*(s16*)(self + 0x25a));
+                rot[0][0] = c;
+                rot[0][1] = -s;
+                rot[1][0] = s;
+                rot[1][1] = c;
+                rot[2][2] = 1.0f;
+                rot[2][1] = 0.0f;
+                rot[1][2] = 0.0f;
+                rot[2][0] = 0.0f;
+                rot[0][2] = 0.0f;
             }
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             if (*(u8*)(self + 0x258) != 0) {
                 JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
-                if (*(s32*)(self + 4) < 8) {
-                    fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "empty_smp.bin"), &rec);
-                }
+                drawModel_80339AEC(self, &pos, "empty_smp.bin", &rec);
             } else {
                 JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
-                if (*(s32*)(self + 4) < 8) {
-                    fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "treasure_smp.bin"), &rec);
-                }
+                drawModel_80339AEC(self, &pos, "treasure_smp.bin", &rec);
             }
-            rec.b1d = 0;
-            *(u8*)&rec.w14 = 0;
-            ((u8*)&rec.w10)[0] = 0x28;
-            ((u8*)&rec.w10)[1] = 0x28;
-            ((u8*)&rec.w10)[2] = 0x28;
-            f32 a = 223.0f - 0.5f * *(f32*)(self + 0x14);
-            ((u8*)&rec.w10)[3] = (s32)(159.0f >= a ? 159.0f : a);
+            setShadowColor_80339AEC(self, &rec);
             if (*(u8*)(self + 0x258) != 0) {
                 JGeometry::TVec3f pos2(*(f32*)(self + 0xc), *(f32*)(self + 0x10), 0.0f);
-                if (*(s32*)(self + 4) < 8) {
-                    fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos2, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "empty_smp.bin"), &rec);
-                }
+                drawModel_80339AEC(self, &pos2, "empty_smp.bin", &rec);
             } else {
                 JGeometry::TVec3f pos2(*(f32*)(self + 0xc), *(f32*)(self + 0x10), 0.0f);
-                if (*(s32*)(self + 4) < 8) {
-                    fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos2, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, "treasure_smp.bin"), &rec);
-                }
+                drawModel_80339AEC(self, &pos2, "treasure_smp.bin", &rec);
             }
             break;
         }
