@@ -171,7 +171,7 @@ void fn_8030C928(void*, const f32*);
 void fn_802D8328(char*, u8, u8);
 void fn_802D8D50(char*, u8);
 void fn_8030C9E4(void*, void*);
-void fn_802D3A18(char*);
+void Stage_UpdateTimeLimit(char*);
 u8 fn_8023F264(s32);
 s32 fn_8023DE58(s32);
 void fn_8023CCE8(s32, s32);
@@ -240,7 +240,7 @@ extern void* lbl_8053AED0;
 // a GBA link in progress), counts the timer at +0xC4 down one frame. Announces 30 and 11
 // seconds left, counts the last 5 seconds aloud, and at zero spawns the time-up actor at the
 // screen centre ('TUTM', which restarts the timer at 10 minutes, or 'TUGF').
-extern "C" void fn_802D3A18(char* p) {
+extern "C" void Stage_UpdateTimeLimit(char* p) {
     u8 paused = *(u8*)(lbl_8053AAF8 + 0x94);
     if (*(u8*)(lbl_8053AAF8 + 0x96) != 0) {
         paused = 1;
@@ -3080,7 +3080,7 @@ active:
             }
         }
         if (!bVar3 && *(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1e8) == 0) {
-            fn_802D3A18(p);
+            Stage_UpdateTimeLimit(p);
         }
     }
 
