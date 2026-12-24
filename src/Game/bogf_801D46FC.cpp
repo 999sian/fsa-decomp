@@ -628,7 +628,7 @@ extern "C" u8* fn_801D686C(u8* this_) {
     __construct_array(this_ + 0x308, (void*)fn_801D6A58, NULL, 0x14, 0x10);
     fn_80218020(this_ + 0x448);
     fn_801EB950(this_ + 0x464);
-    fn_801D77B4(this_ + 0x4c4);
+    __ct__11Tu6CECGroupFv(this_ + 0x4c4);
     fn_801E4B0C(this_ + 0x52c);
     fn_801E4B0C(this_ + 0x540);
     fn_801E4B0C(this_ + 0x554);
