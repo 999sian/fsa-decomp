@@ -43,7 +43,7 @@ extern "C" u8* gSoundMgr;
 extern "C" f32 lbl_805432E0;
 extern "C" void SpriteMgr_Reset(void* mgr);
 extern "C" void SpriteMgr_LoadSch(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpriteMgr_LoadScl(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8016ED88(u8* self);
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 
@@ -426,15 +426,15 @@ extern "C" void fn_803A5380(u8* this_) {
         res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0x114);
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
         res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, base + 0x12c);
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
+        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
         res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0x144);
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0x4000, 0);
         res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, base + 0x12c);
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
+        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
         res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, base + 0x154);
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0);
         res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, base + 0x12c);
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
+        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
     *(s32*)(this_ + 0x154) = 1;

@@ -1576,7 +1576,7 @@ static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
 #pragma opt_lifetimes off
 #pragma opt_common_subs on
 #pragma opt_propagation off
-extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
+extern "C" void SpriteMgr_LoadScl(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
     s32 len;
     if (size == 0) {
         s32 r;

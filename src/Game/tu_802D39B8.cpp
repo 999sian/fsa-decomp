@@ -2059,7 +2059,7 @@ extern "C" void LoadBgCharData(void*,void*,int,int,int,int);
 extern "C" void fn_802F9DA8(void*,void*,int,int,int,int,int);
 extern "C" void fn_802F9BE8(void*,void*,int,int,int);
 extern "C" void SpriteMgr_LoadSch(void*,void*,int,int,int,int);
-extern "C" void fn_802F93F4(void*,void*,int,int,int,int,int);
+extern "C" void SpriteMgr_LoadScl(void*,void*,int,int,int,int,int);
 #pragma opt_propagation off
 extern "C" void fn_802D92F0(char* p) {
     extern const char lbl_8046E148[];
@@ -2100,7 +2100,7 @@ extern "C" void fn_802D92F0(char* p) {
         other = lbl_805410DC;
     sprintf(buf, fmt + 0x7B8, other);
     { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, buf); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 28672, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x7D0); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0); }
     bool skip;
     if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0) {
         skip = false;
@@ -2117,20 +2117,20 @@ extern "C" void fn_802D92F0(char* p) {
     } else {
     { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, fmt + 0x7F8); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
     }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x7D0); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0, 0); }
     { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, fmt + 0x808); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0); }
     { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, fmt + 0x818); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 16384, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x7D0); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0); }
     { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, fmt + 0x828); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x7D0); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 4, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 5, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 6, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 7, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 8, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 9, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 10, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 11, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 4, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 5, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 6, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 7, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 8, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 9, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 10, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 11, 0, 0, 0); }
     *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
 }
 #pragma opt_propagation reset

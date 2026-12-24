@@ -1415,7 +1415,7 @@ extern "C" void* fn_803DFC6C(u8* self, s16 param_2) {
 extern "C" void fn_80158B3C(void*);
 extern "C" void SpriteMgr_Reset(void*);
 extern "C" void SpriteMgr_LoadSch(void*, void*, s32, s32, s32, s32);
-extern "C" void fn_802F93F4(void*, void*, s32, s32, s32, s32, s32);
+extern "C" void SpriteMgr_LoadScl(void*, void*, s32, s32, s32, s32, s32);
 extern "C" void fn_803A7898(void*);
 extern "C" void* fn_80428030(void*);
 extern "C" void* GetSharedArchiveResource(u32, const char*);
@@ -1442,15 +1442,15 @@ extern "C" void* fn_803DFF40(u8* self) {
         res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x3fc);
         SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
         res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434c20, names + 0x414);
-        fn_802F93F4(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
+        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
         res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x42c);
         SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 2, 0x4000, 0);
         res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434c20, names + 0x414);
-        fn_802F93F4(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
+        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
         res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x43c);
         SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 3, 0, 0);
         res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434c20, names + 0x414);
-        fn_802F93F4(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
+        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
         *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
     {
