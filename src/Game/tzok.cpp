@@ -518,6 +518,9 @@ extern "C" void Actor_PlaySound(void*,u32,u32);
 extern "C" s32 fn_8032D564(void*,u32);
 extern "C" u8 fn_801D0B44(void*,s32);
 extern "C" u8 fn_801D08B4(void*,s32,void*,f32);
+static inline bool tzokTargetOutOfRange(u8* p) {
+    return !fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
+}
 extern "C" u8 fn_801D12CC(void*);
 extern "C" s16 fn_801D02E0(void*,void*);
 extern "C" u8 fn_801D2918(void*);
@@ -544,12 +547,12 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         case 3: case 4: case 5: case 7: case 9: *(s32*)(p+0x340)=-1; break;
         default: {
             id=*(s32*)(p+0x340);
-            replace=true;
+            bool lost=true;
             if(id>=0) {
                 obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
-                if(obj && fn_801CC9B0(obj) && !ItemBase_IsPathBlocked(p,p+0xc,obj+0xc,*(s32*)(p+4))) replace=false;
+                if(obj && fn_801CC9B0(obj) && !ItemBase_IsPathBlocked(p,p+0xc,obj+0xc,*(s32*)(p+4))) lost=false;
             }
-            if(replace) *(s32*)(p+0x340)=fn_802063FC(p);
+            if(lost) *(s32*)(p+0x340)=fn_802063FC(p);
         }}
     }
     if(p[0x349]) *(s32*)(p+0x338)=-1;
