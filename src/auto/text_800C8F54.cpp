@@ -1123,6 +1123,21 @@ void J3DMaterialFactory::modifyPatchedCurrentMtx(J3DMaterial* material, int idx)
         coord[4].getTexGenMtx(), coord[5].getTexGenMtx(), coord[6].getTexGenMtx(), coord[7].getTexGenMtx());
 }
 
+static inline void trialMtx(J3DCurrentMtx* mtx) { mtx->mMtxIdxRegA = 0x3CF3CF00; mtx->mMtxIdxRegB = 0x00F3CF3C; }
+static inline J3DMaterial* trialBase(J3DMaterial* self)
+{
+    *(void**)self = __vt__11J3DMaterial;
+    trialMtx(&self->mCurrentMtx);
+    self->initialize();
+    return self;
+}
+static inline J3DLockedMaterial* trialLocked(J3DLockedMaterial* self)
+{
+    trialBase(self);
+    *(void**)self = __vt__17J3DLockedMaterial;
+    self->initialize();
+    return self;
+}
 #pragma opt_propagation off
 extern "C" J3DMaterial* fn_800CA7F0(const J3DMaterialFactory* self, J3DMaterial* material, int index, u32 flags)
 {
