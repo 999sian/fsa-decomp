@@ -244,6 +244,16 @@ static inline f32* oiwaRoomArea(s32 room) {
     return r;
 }
 
+static inline f32* oiwaRoomArea(u8* mgr, s32 room) {
+    f32* r;
+    if (room < 8) {
+        r = (f32*)(mgr + 0xcc);
+    } else {
+        r = (f32*)(mgr + 0xdc);
+    }
+    return r;
+}
+
 #pragma inline_max_size(4000)
 #pragma inline_max_total_size(20000)
 static inline void oiwaUpdate(char* this_) {
