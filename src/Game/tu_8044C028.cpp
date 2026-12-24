@@ -35,7 +35,7 @@ extern "C" void fn_8044C14C(u8* this_) {
 
 extern "C" void __dl__FPv(void* p);
 extern "C" char lbl_804B1D20[];
-extern "C" s32 lbl_8053AF38;
+extern "C" s32 gPrologueText;
 
 class RupyDeletable {
 public:
@@ -52,7 +52,7 @@ extern "C" void* fn_8044C1CC(void** this_, s16 param_2) {
             p++;
             *p = nullptr;
         } while (i < 2);
-        lbl_8053AF38 = 0;
+        gPrologueText = 0;
         if (param_2 > 0) {
             __dl__FPv(this_);
         }
@@ -70,7 +70,7 @@ extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 extern "C" void* PrologueText_Create(u8* this_) {
     *(void**)this_ = lbl_804B1D20;
-    lbl_8053AF38 = (s32)this_;
+    gPrologueText = (s32)this_;
     *(J2DScreen**)(this_ + 4) = new J2DScreen();
     (*(J2DScreen**)(this_ + 4))->setPriority(lbl_80490FA0, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
     *(J2DScreen**)(this_ + 8) = new J2DScreen();
