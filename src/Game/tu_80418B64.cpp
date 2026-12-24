@@ -1886,8 +1886,6 @@ extern "C" void fn_8041E8B4(u8* hudData, s32 player) {
 #pragma opt_propagation off
 extern "C" void fn_8041EDB0(u8* self) {
     const u64* tags = lbl_8048D320;
-    s32 x;
-    s32 y;
     u8 mask;
     const u64* a;
     const u64* b;
@@ -1898,11 +1896,9 @@ extern "C" void fn_8041EDB0(u8* self) {
     if (lbl_8053AAF8[0x7e] == 0) {
         fn_8041E3B4(self,0);
         fn_8041E8B4(self,0);
-        if ((u32)(lbl_8053AAF8[0x83]&3)==2) {
-            fn_8041DD24(self);
-            fn_8041D18C(self,0);
-            Hud8041_UpdateForceGemCounter(self);
-        }
+        if ((u32)(lbl_8053AAF8[0x83]&3)==2) fn_8041DD24(self);
+        fn_8041D18C(self,0);
+        Hud8041_UpdateForceGemCounter(self);
         fn_8041A868(self,0);
         if ((*(u8**)(lbl_8053AB10+0x20))[0x14c]) (*(u8**)(lbl_8053AB10+0x20))[0x217]=1;
         if (*(s32*)(lbl_8053AAF8+0x4c)!=11 && fn_80236B50(0) && (s32)fn_80237774(0)==0) {
@@ -1939,20 +1935,22 @@ extern "C" void fn_8041EDB0(u8* self) {
             }
         }
         fn_8041B69C(self);
+        s32 offset;
         u8* cursor = self;
-        s32 offset = 0;
-        for (i=0;i<4;i++,offset+=0x10,cursor+=4,paneTag++) {
-            if (HudPlayerActive8041(i)) {
+        i = 0;
+        offset = 0;
+        for (;i<4;i++,paneTag++,offset+=0x10,cursor+=4) {
+            if (lbl_8053AAF8[0x82] & (u8)(1<<i)) {
                 fn_80419C38(self,i,0);
                 u8* state=*(u8**)(lbl_8053AB10+0x20);
                 if (state[0x214] && i==*(s32*)(state+0x230)) state[0x217+i]=1;
                 if ((*(u8**)(lbl_8053AB10+0x20))[0x14c+i]) {
-                    x = (*(J2DPane**)(self+4))->search(*paneTag)->getBounds()->i.x;
-                    y = (*(J2DPane**)(self+4))->search(*paneTag)->getBounds()->i.y;
+                    bit = (s32)(*(J2DPane**)(self+4))->search(*paneTag)->getBounds()->i.x;
+                    s32 y = (*(J2DPane**)(self+4))->search(*paneTag)->getBounds()->i.y;
                     f32 width = (*(J2DPane**)(self+4))->search(*paneTag)->getWidth();
                     f32 height = (*(J2DPane**)(self+4))->search(*paneTag)->getHeight();
                     u8* box = *(u8**)(lbl_8053AB10+0x20) + offset;
-                    *(s32*)(box+0x1d0)=x;
+                    *(s32*)(box+0x1d0)=bit;
                     *(s32*)(box+0x1d4)=y;
                     *(s32*)(box+0x1d8)=(s32)width;
                     *(s32*)(box+0x1dc)=(s32)height;
@@ -1976,11 +1974,12 @@ extern "C" void fn_8041EDB0(u8* self) {
         }
     }
     if (self[0x291]) {
-        for(i=0;i<4;i++) if (HudPlayerActive8041(i)) {
-            fn_80419570(self,i);
-            fn_8041918C(self,i);
+        int j;
+        for(j=0;j<4;j++) if (lbl_8053AAF8[0x82] & (u8)(1<<j)) {
+            fn_80419570(self,j);
+            fn_8041918C(self,j);
         }
-        for(i=0;i<4;i++) if (HudPlayerActive8041(i)) fn_80418D08(self,i,0);
+        for(j=0;j<4;j++) if (lbl_8053AAF8[0x82] & (u8)(1<<j)) fn_80418D08(self,j,0);
     }
     self[0x28a]=0; self[0x28b]=0; self[0x289]=0;
     if (*(void**)(self+0x50)) fn_80441490(*(void**)(self+0x50));
