@@ -16,7 +16,7 @@ extern "C" void fn_801DAC6C();
 extern "C" u8 fn_801DAD2C();
 extern "C" void fn_801EFD34(void* a, void* p, u8* buf, s32 id, f32 x, f32 y, f32 z);
 extern "C" const f32 lbl_8053F5A0;
-extern "C" const f32 lbl_8053F5A4;
+extern "C" f32 lbl_8053F5A4;
 extern "C" const f32 lbl_8053F5A8;
 
 struct LimtDrawParam {
@@ -70,18 +70,15 @@ extern "C" void fn_801E5FC8(u8* this_) {
             mtx[0][3] = zero;
             mtx[1][3] = zero;
             mtx[2][3] = zero;
-            f32 vy = *(f32*)&lbl_8053F5A8;
-            f32 vx = lbl_8053F5A4;
-            f32 vz = *(f32*)&lbl_8053F5A8;
-            mtx[0][0] = vx;
+            mtx[0][0] = lbl_8053F5A4;
             mtx[0][1] = zero;
             mtx[0][2] = zero;
             mtx[1][0] = zero;
-            mtx[1][1] = vy;
+            mtx[1][1] = lbl_8053F5A8;
             mtx[1][2] = zero;
             mtx[2][0] = zero;
             mtx[2][1] = zero;
-            mtx[2][2] = vz;
+            mtx[2][2] = lbl_8053F5A8;
             prm.mMtx = mtx;
         }
         fn_801DAC6C();
