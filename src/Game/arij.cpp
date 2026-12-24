@@ -33,27 +33,27 @@ extern "C" void* fn_80212E3C(void* this_, s16 freeFlag) {
 }
 
 // ---- fn_80212ECC.cpp ----
-extern "C" void fn_80213774(char* this_, s32 state);
+extern "C" void Arij_SetState(char* this_, s32 state);
 
 // fn_80212ECC(this) - called from RUSA's setParams (extab_80212288.s)
 // on sub-variant 0, once the spawned ARIJ child handle is confirmed
-// valid. Picks a behavior state via fn_80213774(this, state): state 0
+// valid. Picks a behavior state via Arij_SetState(this, state): state 0
 // if flag bit 17 of this->0x230 is set, otherwise state 2 (unless the
 // current state this->0x248 is already 2, in which case does
 // nothing).
 extern "C" void fn_80212ECC(void* this_) {
     s32 flags = *(s32*)((char*)this_ + 0x230);
     if (flags & 0x4000) {
-        fn_80213774((char*)this_, 0);
+        Arij_SetState((char*)this_, 0);
     } else {
         if (*(s32*)((char*)this_ + 0x248) != 2) {
-            fn_80213774((char*)this_, 2);
+            Arij_SetState((char*)this_, 2);
         }
     }
 }
 
 // ---- fn_80212F14.cpp ----
-extern "C" void fn_80213774(char* this_, s32 state);
+extern "C" void Arij_SetState(char* this_, s32 state);
 
 // fn_80212F14(this) - sibling of fn_80212ECC: same flag-bit-17 gate,
 // but the "not yet in this state" target is state 1 (this->0x248==1
@@ -61,10 +61,10 @@ extern "C" void fn_80213774(char* this_, s32 state);
 extern "C" void fn_80212F14(void* this_) {
     s32 flags = *(s32*)((char*)this_ + 0x230);
     if (flags & 0x4000) {
-        fn_80213774((char*)this_, 0);
+        Arij_SetState((char*)this_, 0);
     } else {
         if (*(s32*)((char*)this_ + 0x248) != 1) {
-            fn_80213774((char*)this_, 1);
+            Arij_SetState((char*)this_, 1);
         }
     }
 }
@@ -88,12 +88,12 @@ extern "C" void fn_80212FF4(void* this_) {
 }
 
 // ---- fn_80213050.cpp ----
-extern "C" void fn_80213774(char* this_, s32 state);
+extern "C" void Arij_SetState(char* this_, s32 state);
 
 // fn_80213050(this) - a 3-condition gate on the same RUSA-repel state
 // machine as fn_80212ECC/fn_80212F14: if this->0xd4==1 AND
 // this->0x248!=0 AND flag bit 17 of this->0x230 is clear, transitions
-// to state 4 via fn_80213774.
+// to state 4 via Arij_SetState.
 extern "C" void fn_80213050(void* this_) {
     u8 flag = *(u8*)((char*)this_ + 0xd4);
     if (flag != 1) {
@@ -106,7 +106,7 @@ extern "C" void fn_80213050(void* this_) {
     if (flags & 0x4000) {
         return;
     }
-    fn_80213774((char*)this_, 4);
+    Arij_SetState((char*)this_, 4);
 }
 
 // ---- Arij_ctor_80213BA0.cpp ----
@@ -425,52 +425,52 @@ extern "C" void fn_80213470(char* p) {
         break;
     case 1:
         if (AS32(0x230) & 0x4000) {
-            fn_80213774(p, 0);
+            Arij_SetState(p, 0);
         }
         break;
     case 2:
         if (AS32(0x230) & 0x4000) {
-            fn_80213774(p, 0);
+            Arij_SetState(p, 0);
         } else if (AS32(0x24c) >= AS32(0x250)) {
-            fn_80213774(p, 3);
+            Arij_SetState(p, 3);
         }
         break;
     case 3:
         if (AS32(0x24c) > 1 && fn_801D21F0(p + 0x270)) {
             if (AS32(0x230) & 0x4000) {
-                fn_80213774(p, 6);
+                Arij_SetState(p, 6);
             } else {
-                fn_80213774(p, 4);
+                Arij_SetState(p, 4);
             }
         }
         break;
     case 4:
         if (AS32(0x230) & 0x4000) {
-            fn_80213774(p, 6);
+            Arij_SetState(p, 6);
         } else if (AS32(0x24c) >= AS32(0x250) && fn_801D217C(p + 0x270)) {
             Actor_PlaySound(p, 0x50035, 0);
-            fn_80213774(p, 5);
+            Arij_SetState(p, 5);
         }
         break;
     case 5:
         if (AS32(0x230) & 0x4000) {
-            fn_80213774(p, 6);
+            Arij_SetState(p, 6);
         } else if (AS32(0x24c) > 1) {
             if (((J3DFrameCtrl*)(p + 0x294))->checkPass(AS32(0x27c) - 2) &&
                 fn_801CECF4(p, 0x41525348, lbl_8053FB64, lbl_8053FB68)) {
                 Actor_PlaySound(p, 0x50031, 0);
             }
             if (fn_801D21F0(p + 0x270)) {
-                fn_80213774(p, 6);
+                Arij_SetState(p, 6);
             }
         }
         break;
     case 6:
         if (AS32(0x24c) > 1 && fn_801D21F0(p + 0x270)) {
             if (AS32(0x230) & 0x4000) {
-                fn_80213774(p, 0);
+                Arij_SetState(p, 0);
             } else {
-                fn_80213774(p, 2);
+                Arij_SetState(p, 2);
             }
         } else if (AS32(0x24c) == 0x10) {
             arijSpawnDust(p);
@@ -481,7 +481,7 @@ extern "C" void fn_80213470(char* p) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_80213774(char* p, s32 state) {
+extern "C" void Arij_SetState(char* p, s32 state) {
     switch (state) {
     case 0:
     case 1:
