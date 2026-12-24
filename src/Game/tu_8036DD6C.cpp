@@ -88,88 +88,93 @@ extern const f32 lbl_80542D50;
 extern const f32 lbl_80542D54;
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* GetStageTypeName(void);
+// Sets up a LEAF: keeps only the one on the top-left tile of its 2x2 block (the others
+// remove themselves when they find that tile next to them), remembers which tile to
+// watch, and picks the leaf effect and sound from the stage type (none in '1b' stages).
 extern "C" void fn_8036DFF8(u8* this_) {
-    u16 pk = *(u32*)(this_ + 0x90) & 0x3ff;
+    Leaf* leaf = (Leaf*)this_;
+    u16 tileKind = leaf->mSpawnParam & LEAF_TILE_MASK;
     u32 tile;
-    if (pk == 0x1e1) {
-        *(JGeometry::TVec3<f32>*)(this_ + 0x244) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-        *(f32*)(this_ + 0xc) += lbl_80542D4C;
-        *(f32*)(this_ + 0x10) += lbl_80542D50;
-        *(u16*)(this_ + 0x240) = pk;
-        goto tail;
-    } else if (pk == 0x1e2) {
-        JGeometry::TVec2<f32> probe0;
-        probe0.set(*(f32*)(this_ + 0xc) - lbl_80542D4C, *(f32*)(this_ + 0x10));
-        tile = fn_80226BC4((f32*)&probe0, *(s32*)(this_ + 4));
-        pk = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
-        if (pk == 0x1e1) {
-            this_[0x11c] = 0;
+    if (tileKind == LEAF_TILE_TOP_LEFT) {
+        leaf->mTilePos = leaf->mPos;
+        leaf->mPos.x += lbl_80542D4C;
+        leaf->mPos.y += lbl_80542D50;
+        leaf->mTile = tileKind;
+        goto setStyle;
+    } else if (tileKind == LEAF_TILE_TOP_RIGHT) {
+        JGeometry::TVec2<f32> left;
+        left.set(leaf->mPos.x - lbl_80542D4C, leaf->mPos.y);
+        tile = fn_80226BC4((f32*)&left, leaf->mRoom);
+        tileKind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
+        if (tileKind == LEAF_TILE_TOP_LEFT) {
+            leaf->mActive = 0;
             return;
         }
-        *(JGeometry::TVec3<f32>*)(this_ + 0x244) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-        *(f32*)(this_ + 0x10) += lbl_80542D50;
-        *(u16*)(this_ + 0x240) = pk;
-        goto tail;
-    } else if (pk == 0x1f1) {
-        JGeometry::TVec2<f32> probe1;
-        probe1.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - lbl_80542D4C);
-        tile = fn_80226BC4((f32*)&probe1, *(s32*)(this_ + 4));
-        pk = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
-        if (pk == 0x1e1) {
-            this_[0x11c] = 0;
+        leaf->mTilePos = leaf->mPos;
+        leaf->mPos.y += lbl_80542D50;
+        leaf->mTile = tileKind;
+        goto setStyle;
+    } else if (tileKind == LEAF_TILE_BOTTOM_LEFT) {
+        JGeometry::TVec2<f32> above;
+        above.set(leaf->mPos.x, leaf->mPos.y - lbl_80542D4C);
+        tile = fn_80226BC4((f32*)&above, leaf->mRoom);
+        tileKind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
+        if (tileKind == LEAF_TILE_TOP_LEFT) {
+            leaf->mActive = 0;
             return;
         }
-        *(JGeometry::TVec3<f32>*)(this_ + 0x244) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-        *(f32*)(this_ + 0xc) += lbl_80542D4C;
-        *(f32*)(this_ + 0x10) += lbl_80542D54;
-        *(u16*)(this_ + 0x240) = pk;
-        goto tail;
+        leaf->mTilePos = leaf->mPos;
+        leaf->mPos.x += lbl_80542D4C;
+        leaf->mPos.y += lbl_80542D54;
+        leaf->mTile = tileKind;
+        goto setStyle;
     } else {
-        JGeometry::TVec2<f32> probe2;
-        probe2.set(*(f32*)(this_ + 0xc) - lbl_80542D4C, *(f32*)(this_ + 0x10));
-        tile = fn_80226BC4((f32*)&probe2, *(s32*)(this_ + 4));
-        pk = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
-        if (pk == 0x1f1) {
-            this_[0x11c] = 0;
+        // bottom right
+        JGeometry::TVec2<f32> left;
+        left.set(leaf->mPos.x - lbl_80542D4C, leaf->mPos.y);
+        tile = fn_80226BC4((f32*)&left, leaf->mRoom);
+        tileKind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
+        if (tileKind == LEAF_TILE_BOTTOM_LEFT) {
+            leaf->mActive = 0;
             return;
         }
-        JGeometry::TVec2<f32> probe3;
-        probe3.set(*(f32*)(this_ + 0xc) - 16.0f, *(f32*)(this_ + 0x10) - 16.0f);
-        tile = fn_80226BC4((f32*)&probe3, *(s32*)(this_ + 4));
-        pk = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
-        if (pk == 0x1e2) {
-            this_[0x11c] = 0;
+        JGeometry::TVec2<f32> aboveLeft;
+        aboveLeft.set(leaf->mPos.x - 16.0f, leaf->mPos.y - 16.0f);
+        tile = fn_80226BC4((f32*)&aboveLeft, leaf->mRoom);
+        tileKind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
+        if (tileKind == LEAF_TILE_TOP_RIGHT) {
+            leaf->mActive = 0;
             return;
         }
-        *(JGeometry::TVec3<f32>*)(this_ + 0x244) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-        *(f32*)(this_ + 0x10) += lbl_80542D54;
-        *(u16*)(this_ + 0x240) = pk;
-        goto tail;
+        leaf->mTilePos = leaf->mPos;
+        leaf->mPos.y += lbl_80542D54;
+        leaf->mTile = tileKind;
+        goto setStyle;
     }
 
-tail:
+setStyle:
     fn_802D6A9C();
-    *(void**)(this_ + 0x238) = GetStageTypeName();
-    *(s32*)(this_ + 0x23c) = -1;
+    *(void**)&leaf->mStageType = GetStageTypeName();
+    leaf->mSound = -1;
     {
-        s8 c = *(s8*)(*(char**)(this_ + 0x238));
-        if (c == 'r' || c == 's') {
-            *(s32*)(this_ + 0x234) = 1;
-            *(s32*)(this_ + 0x23c) = 0x50046;
-        } else if (c == 'l' || c == 'x' || c == 'p' || c == 't') {
-            *(s32*)(this_ + 0x234) = 2;
-            *(s32*)(this_ + 0x23c) = 0x50047;
-        } else if (c == 'u') {
-            *(s32*)(this_ + 0x234) = 3;
-            *(s32*)(this_ + 0x23c) = 0x50070;
-        } else if (c != '1' || ((u8*)*(char**)(this_ + 0x238))[1] != 'b') {
-            *(s32*)(this_ + 0x234) = 0;
-            *(s32*)(this_ + 0x23c) = 0x50046;
+        s8 type = *(s8*)leaf->mStageType;
+        if (type == 'r' || type == 's') {
+            leaf->mStyle = LEAF_STYLE_R_S;
+            leaf->mSound = 0x50046;
+        } else if (type == 'l' || type == 'x' || type == 'p' || type == 't') {
+            leaf->mStyle = LEAF_STYLE_L_X_P_T;
+            leaf->mSound = 0x50047;
+        } else if (type == 'u') {
+            leaf->mStyle = LEAF_STYLE_U;
+            leaf->mSound = 0x50070;
+        } else if (type != '1' || ((u8*)leaf->mStageType)[1] != 'b') {
+            leaf->mStyle = LEAF_STYLE_DEFAULT;
+            leaf->mSound = 0x50046;
         } else {
-            this_[0x11c] = 0;
+            leaf->mActive = 0;
         }
     }
-    this_[0x250] = 0;
-    this_[0x230] = 0;
+    leaf->mTileChanged = 0;
+    leaf->mBurst = 0;
 }
 
