@@ -144,8 +144,7 @@ u16 getMapCellType(s32 a, s32 b);
 u16 getMapTileId(s32 a, s32 b);
 s32 fn_801F7A6C(void* a);
 s32 fn_802DE814();
-#define DROP_ACTOR const Actor
-void fn_801F52A4(DROP_ACTOR* a);
+void fn_801F52A4(const Actor* a);
 void fn_801CB434(u32 a, void* b, u32 c);
 s32 fn_801F7A08(void* a, u32 b);
 s32 fn_801CCDA4();
