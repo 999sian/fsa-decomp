@@ -270,32 +270,28 @@ extern "C" void fn_80370020(char* self) {
     }
 }
 
-extern "C" s32 fn_80370200(void* formation) {
-    u8* self = (u8*)formation;
+extern "C" s32 fn_80370200(FormationMembers* self) {
     f32 best = 100000.0f;
-    u8* t;
     s32 i;
     s32 idx;
     s32 result = -1;
     bool any = false;
     u8 found[4] = {0, 0, 0, 0};
-    idx = *(s32*)(self + 0x39c);
-    t = self + idx * 0xc;
+    idx = self->mPlayer;
     for (i = 0; i < 4; i++) {
-        f32 angle = JMath::atanTable_.atan2_(*(f32*)(t + 0x268) - *(f32*)(self + i * 0xc + 0x298),
-                                             *(f32*)(t + 0x264) - *(f32*)(self + i * 0xc + 0x294));
+        f32 angle = JMath::atanTable_.atan2_(self->mTarget[idx].y - self->mPos[i].y, self->mTarget[idx].x - self->mPos[i].x);
         angle *= 10430.378f;
         u16 ang = (s32)angle;
         if (ang >= 0x2000 && ang < 0x6000) {
-            if (*(s32*)(self + i * 4 + 0x340) != 2) continue;
+            if (self->mDirection[i] != 2) continue;
         } else if (ang >= 0x6000 && ang < 0xa000) {
-            if (*(s32*)(self + i * 4 + 0x340) != 1) continue;
+            if (self->mDirection[i] != 1) continue;
         } else if (ang >= 0xa000 && ang < 0xe000) {
-            if (*(s32*)(self + i * 4 + 0x340) != 3) continue;
+            if (self->mDirection[i] != 3) continue;
         } else {
-            if (*(s32*)(self + i * 4 + 0x340) != 0) continue;
+            if (self->mDirection[i] != 0) continue;
         }
-        if (lbl_80474F4C[*(s32*)(self + i * 4 + 0x340)] == fn_80230CFC(idx)) {
+        if (lbl_80474F4C[self->mDirection[i]] == fn_80230CFC(idx)) {
             found[i] = 1;
             any = true;
         }
@@ -303,11 +299,11 @@ extern "C" s32 fn_80370200(void* formation) {
     if (!any) {
         return -1;
     }
-    Vec* tgt = (Vec*)(t + 0x264);
+    Vec* tgt = &self->mTarget[idx];
     s32 j;
     for (j = 0; j < 4; j++) {
         if (found[j] == 1) {
-            f32 d = PSVECDistance(tgt, (Vec*)(self + j * 0xc + 0x294));
+            f32 d = PSVECDistance(tgt, &self->mPos[j]);
             if (d < best) {
                 best = d;
                 result = j;
