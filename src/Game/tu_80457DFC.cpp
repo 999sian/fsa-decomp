@@ -492,7 +492,7 @@ extern "C" void fn_8045815C(u8* this_, u8 mode) {
     }
 }
 #pragma opt_dead_code reset
-extern "C" void fn_80458408(u8* this_, s32 param_2, u8 param_3) {
+extern "C" void Sound_SetMenuBgmLayer(u8* this_, s32 param_2, u8 param_3) {
     Unk80458408Obj* obj = *(Unk80458408Obj**)(this_ + 0x80);
     if (obj != NULL) {
         switch (param_2) {
