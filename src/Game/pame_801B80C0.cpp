@@ -45,7 +45,7 @@ extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" s32 fn_801F2DB4(void* actor, u32 a, u32 b, u32 c);
 extern "C" s32 fn_801D22A0(void* obj, s32 a, s32 b);
 extern "C" void fn_801CE4BC(void* this_);
-extern s32 lbl_8053A100;
+extern s32 gLastTouchingPlayer;
 
 static inline u8 pameIsActive(s32 st) {
     u8 r = 0;
@@ -97,7 +97,7 @@ extern "C" void fn_801B8908(u8* this_) {
     if (this_[0xd4] == 1) {
         u8 ok = 0;
         if (*(u32*)(this_ + 0x230) & 0x4000) {
-            if (*(s32*)(this_ + 0x2a8) == lbl_8053A100) {
+            if (*(s32*)(this_ + 0x2a8) == gLastTouchingPlayer) {
                 ok = 1;
             }
         } else {

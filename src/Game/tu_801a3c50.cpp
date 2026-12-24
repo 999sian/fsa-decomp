@@ -38,7 +38,7 @@ public:
 };
 
 extern "C" void fn_801F4694(void* this_);
-extern s32 lbl_8053A100;
+extern s32 gLastTouchingPlayer;
 extern s8 lbl_8053ABC8;
 extern f32 lbl_8053E5D0;
 extern f32 lbl_8053E5D4;
@@ -73,7 +73,7 @@ static inline void Saya_setTarget(u8* this_, s32 id) {
     } else {
         *(s32*)(this_ + 0xA8) = 0x23;
     }
-    lbl_8053A100 = id;
+    gLastTouchingPlayer = id;
     ((SayaActor*)this_)->v44();
 }
 
@@ -192,7 +192,7 @@ extern "C" s32 fn_801A41D8(void* actor, void* hitBox, void* contactPosition) {
     else { hitMode = 1; hitKind = *(u32*)((u8*)actor+0xb0)&0xff; }
     if (hitKind==0) return 0;
     hitResult = 0;
-    if (playerIndex>=0) lbl_8053A100=playerIndex;
+    if (playerIndex>=0) gLastTouchingPlayer=playerIndex;
     ((SayaActor*)actor)->v44();
     if (hitMode==0) {
         if (hitKind==6) {
@@ -340,7 +340,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
             if (target) {
                 JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(target + 0xC));
                 id = FindPlayerTouchingBox((void*)id, *(s32*)(this_ + 4), (void*)out);
-                if (id >= 0) lbl_8053A100 = id;
+                if (id >= 0) gLastTouchingPlayer = id;
                 ((SayaActor*)this_)->v44();
                 if (kind == 8 && *(s32*)(target + 4) != 0) {
                     *(s32*)(this_ + 0xB0) = *(s32*)(this_ + 0xB4);
@@ -388,7 +388,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
         if (!(u8)out) kind = 1;
         if (*(s32*)(this_ + 0xA4)) kind = 1;
     }
-    if (id >= 0) lbl_8053A100 = id;
+    if (id >= 0) gLastTouchingPlayer = id;
     ((SayaActor*)this_)->v44();
     switch (kind) {
     case 4:
@@ -517,7 +517,7 @@ extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5) {
                 *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
             }
             if (id >= 0) {
-                lbl_8053A100 = id;
+                gLastTouchingPlayer = id;
             }
             ((SayaActor*)this_)->v44();
         }
@@ -582,7 +582,7 @@ extern "C" s32 fn_801A4FB4(u8* work) {
                     if (distance < range || range == 777.0f) {
                         actor->field_D4 = LaunchPending;
                         if (player >= 0) {
-                            lbl_8053A100 = player;
+                            gLastTouchingPlayer = player;
                         }
                         ((SayaActor*)work)->v44();
                     }
@@ -835,7 +835,7 @@ extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
             result = 0xFF;
             break;
         }
-        if (id >= 0) lbl_8053A100 = id;
+        if (id >= 0) gLastTouchingPlayer = id;
         if (kind != 4 && kind != 8) ((SayaActor*)this_)->v44();
         if (result) {
             if (kind == 1 || kind == 2 || kind == 5 || kind == 16) {
@@ -856,7 +856,7 @@ extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
                 switch (*(u32*)(this_ + 0xB0) & 0xFF) {
                 case 10: case 17: {
                     JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(target + 0xC));
-                    if (id >= 0) lbl_8053A100 = id;
+                    if (id >= 0) gLastTouchingPlayer = id;
                     if (((u32)(*(s32*)(this_ + 0x198) == 0) & 16) != 0) {
                         pos.x += getSway(this_);
                         pos.y += getSway(this_);
@@ -988,7 +988,7 @@ extern "C" s32 fn_801A6160(u8* this_) {
     if (*(u32*)(this_ + 0xB0) == 0 || *(s32*)(this_ + 0x108) <= 0) {
         return 0;
     }
-    lbl_8053A100 = -1;
+    gLastTouchingPlayer = -1;
     box.add(ofs);
     s32 r;
     if ((r = fn_801A5400(this_, &box, &ofs)) != 0) {

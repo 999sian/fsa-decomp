@@ -2252,7 +2252,7 @@ extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void UpdateEmitterPosition(void* obj, void* pos, s32 a, s32 b, s32 c);
-extern "C" s32 lbl_8053A100;
+extern "C" s32 gLastTouchingPlayer;
 extern "C" const f32 lbl_8053E370;
 extern "C" const f32 lbl_8053E388;
 
@@ -2273,7 +2273,7 @@ extern "C" void fn_8019C5B8(u8* this_) {
                     } else {
                         s32 i;
                         if (*(s32*)(this_ + 0x250) == 0) {
-                            *(s32*)(this_ + 0x250) = lbl_8053A100;
+                            *(s32*)(this_ + 0x250) = gLastTouchingPlayer;
                             *(s32*)(this_ + 0x250) += 1;
                             for (i = 0, p = this_; i < 3; i++, p += 4) {
                                 if (*(void**)(p + 0x304) != 0) {
