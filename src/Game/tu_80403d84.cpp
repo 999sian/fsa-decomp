@@ -1834,48 +1834,53 @@ extern "C" void fn_8040B388(u8* self) {
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
+// Menu state: the selected slot's pane (+0x340) drops into place with a small wobble (phase 0),
+// then slides 400 units up and away (phase 1); at the end its bit is set in the save's unlock
+// flags (field7a) and in +0x38c, a sound plays and the menu moves on to state 0x12.
 extern "C" void StateMenu_AnimateUnlock(Slots208* obj) {
  u8* self = (u8*)obj;
  ++*(s32*)(self+0x380);
- s32 phase = (*(s32*)(self+0x380) % 36) / 9;
+ s32 wobblePhase = (*(s32*)(self+0x380) % 36) / 9;
  switch (*(s16*)(self+0x428)) {
  case 0:
   *(f32*)(self+0x3b8) += lbl_8054396C;
   {
-   u8* x = obj->slot[*(s32*)(self+0x340)];
-   if (*(f32*)(self+0x3b8) >= *(f32*)(x+0xc)) {
-    *(f32*)(self+0x3b8) = *(f32*)(x+0xc);
+   u8* slot = obj->slot[*(s32*)(self+0x340)];
+   if (*(f32*)(self+0x3b8) >= *(f32*)(slot+0xc)) {
+    // Landed.
+    *(f32*)(self+0x3b8) = *(f32*)(slot+0xc);
     *(s16*)(obj->slot[*(s32*)(self+0x340)]+0x22)=0;
     PaneState_MoveFromCenter(obj->slot[*(s32*)(self+0x340)],0.0f,0.0f);
     *(s16*)(self+0x428)=1;
-    u32 id = 0x30081;
-    (*(SoundHolder**)(self+0x2c8))->play(&id);
+    u32 soundId = 0x30081;
+    (*(SoundHolder**)(self+0x2c8))->play(&soundId);
    } else {
-    f32 delta = *(f32*)(self+0x3b8) - *(f32*)(x+0xc);
-    s16 sample = lbl_80543890[phase];
+    f32 delta = *(f32*)(self+0x3b8) - *(f32*)(slot+0xc);
+    s16 sample = lbl_80543890[wobblePhase];
     u16 h = *(u16*)(*(u8**)(sManager__8JUTVideo+4)+6);
  f32 offset = (f32)(sample*h)/lbl_805438E4;
-    PaneState_MoveFromCenter(x,lbl_80543898,delta+offset);
+    PaneState_MoveFromCenter(slot,lbl_80543898,delta+offset);
    }
   }
   {
- u8* x = obj->slot[*(s32*)(self+0x340)];
- J2DPane* y = *(J2DPane**)(x+4);
- f32 width = y->getWidth();
- width = width * lbl_805438C8 + *(f32*)((u8*)y+0x30);
+ // Keep the cursor at the pane's centre.
+ u8* slot = obj->slot[*(s32*)(self+0x340)];
+ J2DPane* pane = *(J2DPane**)(slot+4);
+ f32 width = pane->getWidth();
+ width = width * lbl_805438C8 + *(f32*)((u8*)pane+0x30);
  *(f32*)(self+0x3ac) = width;
- y = *(J2DPane**)(obj->slot[*(s32*)(self+0x340)]+4);
+ pane = *(J2DPane**)(obj->slot[*(s32*)(self+0x340)]+4);
  u8* bounds = getBounds__7J2DPaneFv((*(Screen408**)(self+0x10))->search(sMenuSlotPaneTags[*(s32*)(self+0x340)]));
  f32 base = *(f32*)(bounds+4);
  base = *(f32*)(self+0x3b8) + base;
- f32 height = y->getHeight();
+ f32 height = pane->getHeight();
  *(f32*)(self+0x3b0) = (height*lbl_805438C8 + base);
 }
   break;
  case 1: {
   *(f32*)(self+0x3b8) -= lbl_8054396C;
-  f32 sy = *(f32*)(obj->slot[*(s32*)(self+0x340)]+0xc);
-  if (*(f32*)(self+0x3b8) <= sy-400.0f) {
+  f32 restY = *(f32*)(obj->slot[*(s32*)(self+0x340)]+0xc);
+  if (*(f32*)(self+0x3b8) <= restY-400.0f) {
    gSaveSlots[gSaveSlots[0].selfIndex].field7a |= (u8)(1 << *(s32*)(self+0x340));
    if (*(s32*)(self+0x340)==7) *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+1);
    else *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+2);
@@ -1885,18 +1890,18 @@ extern "C" void StateMenu_AnimateUnlock(Slots208* obj) {
    *(s32*)(self+0x350)=0x12;
   }
   {
- u8* x = obj->slot[*(s32*)(self+0x340)];
- J2DPane* y = *(J2DPane**)(x+4);
- f32 delta = *(f32*)(x+0xc);
+ u8* slot = obj->slot[*(s32*)(self+0x340)];
+ J2DPane* pane = *(J2DPane**)(slot+4);
+ f32 delta = *(f32*)(slot+0xc);
  delta = *(f32*)(self+0x3b8) - delta;
- f32 width = y->getWidth();
- width = width * lbl_805438C8 + *(f32*)((u8*)y+0x30);
+ f32 width = pane->getWidth();
+ width = width * lbl_805438C8 + *(f32*)((u8*)pane+0x30);
  *(f32*)(self+0x3ac) = width;
- y = *(J2DPane**)(obj->slot[*(s32*)(self+0x340)]+4);
+ pane = *(J2DPane**)(obj->slot[*(s32*)(self+0x340)]+4);
  u8* bounds = getBounds__7J2DPaneFv((*(Screen408**)(self+0x10))->search(sMenuSlotPaneTags[*(s32*)(self+0x340)]));
  f32 base = *(f32*)(bounds+4);
  base = *(f32*)(self+0x3b8) + base;
- f32 height = y->getHeight();
+ f32 height = pane->getHeight();
  *(f32*)(self+0x3b0) = delta + (height*lbl_805438C8 + base);
 }
   break;
