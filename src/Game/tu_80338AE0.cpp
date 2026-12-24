@@ -153,14 +153,14 @@ extern "C" void fn_80338AE4(WarpActor* p) {
                 if(actor->inside[i]) {
                     S32(actor,0x234)++;
                     if(actor->emitters[i]==0) {
+                        s32 id=lbl_805420A0[i];
                         f32 x=F32(actor,0xc);
                         f32 y=16.0f+F32(actor,0x10);
                         f32 z=F32(actor,0x14);
-                        s32 room=S32(actor,4);
                         emitterPos.x=x;
                         emitterPos.y=y;
                         emitterPos.z=z;
-                        actor->emitters[i]=(JPABaseEmitter*)SpawnParticleEffect(room,&emitterPos,lbl_805420A0[i],1,2,0,0,1,1.0f);
+                        actor->emitters[i]=(JPABaseEmitter*)SpawnParticleEffect(S32(actor,4),&emitterPos,(u16)id,1,2,0,0,1,1.0f);
                     }
                 } else stopWarpEmitter(actor->emitters[i]);
             }
