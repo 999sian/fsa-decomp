@@ -895,10 +895,10 @@ static inline void key0LinkPacked(char* p, u32& packed) {
 }
 
 static inline u32 key0PackHome(char* p) {
-    u32 player = *(u32*)(p + 0x23c);
-    u32 flag = *(u8*)(p + 0x2b5) << 29;
+    u32 player = *(u32*)(p + 0x23c) << 30;
+    u32 flag = *(u8*)(p + 0x2b5);
     u32 type = *(u32*)(p + 0x280);
-    u32 packed = (player << 30) | flag;
+    u32 packed = player | (flag << 29);
     packed = __rlwimi(packed, type, 24, 3, 7);
     return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
 }
