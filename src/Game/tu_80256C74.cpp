@@ -1688,7 +1688,7 @@ extern "C" void fn_8025AEC4(u8* p) {
     S32(p, 0x11f8) = -1;
 }
 
-extern "C" void fn_8025AED0(u8* p) {
+extern "C" void Player_UpdateSpinPullState(u8* p) {
     f32 speed;
     U8(p, 0x3fc) = U8(p, 0x3fc) + 1;
     s32 phase = (U8(p, 0x3fc) >> 1) & 3;

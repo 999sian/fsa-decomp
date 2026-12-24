@@ -462,7 +462,7 @@ void fn_80291F10(char*); void fn_80291D28(char*); void fn_80290FC0(char*); void 
 void fn_8027776C(char*); void fn_8027761C(char*); void fn_80277220(char*); void fn_80277104(char*);
 void fn_80283E70(char*); void fn_8025DACC(char*); void fn_8025C894(char*); void fn_8025BEB0(char*);
 void fn_8025B3F0(char*); void fn_8025B22C(char*); void fn_80283D00(char*); void fn_8028434C(char*);
-void fn_80284294(char*); void fn_8025D6AC(char*); void fn_8025AED0(char*); void fn_8025AB00(char*);
+void fn_80284294(char*); void fn_8025D6AC(char*); void Player_UpdateSpinPullState(char*); void fn_8025AB00(char*);
 void fn_8025A15C(char*); void fn_80259830(char*); void fn_80258BE8(char*); void fn_80258890(char*);
 void fn_802586D0(char*); void fn_80283948(char*); void fn_80282FE0(char*); void fn_80282ACC(char*);
 void fn_80282958(char*); void fn_80282178(char*); void fn_80281E98(char*); void fn_80281A90(char*);
@@ -941,7 +941,7 @@ extern "C" void fn_802870C8(char* p) {
             case 63: fn_8028434C(p); break;
             case 64: fn_80284294(p); break;
             case 65: fn_8025D6AC(p); break;
-            case 66: fn_8025AED0(p); break;
+            case 66: Player_UpdateSpinPullState(p); break;
             case 67: fn_8025AB00(p); break;
             case 68: fn_8025A15C(p); break;
             case 69: fn_80259830(p); break;
