@@ -57,7 +57,7 @@ inline const u8* selectFrame(AnimSeq* a) {
     const u8* seq = 0;
     switch (a->op) {
     case 0:
-        a->frame = lbl_80463AA0[a->dir];
+        a->frame = sFrame0[a->dir];
         seq = sSeq0 + a->idx;
         a->frame += a->idx;
         break;
