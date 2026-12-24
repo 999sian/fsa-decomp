@@ -84,6 +84,7 @@ static inline u8 anhoStartMessage(const int player, const int message, const int
     return fn_8038AD24(player, message, handle, room, copy, mode);
 }
 
+#pragma push
 #pragma opt_lifetimes off
 extern "C" void fn_80102398(char* p) {
     int iB;
