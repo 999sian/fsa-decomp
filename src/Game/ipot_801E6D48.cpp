@@ -199,9 +199,9 @@ static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
 #pragma opt_propagation off
 // Scatter the rupees listed in the drop table around the actor.
 static inline void ipotDropRupees(char* p, const RupyDrop* drop) {
-    s32 n;
-    s32 i;
     s32 j;
+    s32 i;
+    s32 n;
     for (i = 0; i < 4; i++) {
         n = drop->count;
         for (j = 0; j < n; j++) {
