@@ -262,60 +262,63 @@ static inline void checkLinkedObj(Tu2A6A4CActor* p, u8* obj) {
     }
 }
 
-extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
-    if (*(s32*)((u8*)p + 0x230) != 1) {
+/* While waiting (state 1): read the map tile under the actor. If it's a tile this actor
+ * reacts to, go to state 2 and sync with any linked 'SWT4'/'LOSW' switch in the same area,
+ * or with its own room switch; once the switch is already set, the actor removes itself. */
+extern "C" void fn_802A75F4(Tu2A6A4CActor* self) {
+    if (self->field_230 != 1) {
         return;
     }
-    if ((u8)p->v11()) {
-        *(s32*)((u8*)p + 0x244) = fn_80226AE0(&p->field_0C, p->field_04);
-        *(u16*)((u8*)p + 0x258) = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), p->field_04, *(s32*)((u8*)p + 0x244)) & 0x3ff;
-        p->v19(-1);
-        *((u8*)p + 0x11c) = 0;
+    if ((u8)self->v11()) {
+        self->field_244 = fn_80226AE0(&self->mPos, self->mRoom);
+        self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), self->mRoom, self->field_244) & 0x3ff;
+        self->v19(-1);
+        self->field_11C = 0;
         return;
     }
-    *(s32*)((u8*)p + 0x244) = fn_80226AE0(&p->field_0C, p->field_04);
-    *(u16*)((u8*)p + 0x258) = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), p->field_04, *(s32*)((u8*)p + 0x244)) & 0x3ff;
-    if (*(u16*)((u8*)p + 0x258) != 0x12 && *(u16*)((u8*)p + 0x258) != 0x50 &&
-        *(u16*)((u8*)p + 0x258) != 0x52 && *(u16*)((u8*)p + 0x258) != 0x41 &&
-        *(u16*)((u8*)p + 0x258) != 0x43 && *(u16*)((u8*)p + 0x258) != 0x68 &&
-        *(u16*)((u8*)p + 0x258) != 0x6a && *(u16*)((u8*)p + 0x258) != 0x15a &&
-        (u16)(*(u16*)((u8*)p + 0x258) - 0x13) > 1 && *(u16*)((u8*)p + 0x258) != 0x51) {
+    self->field_244 = fn_80226AE0(&self->mPos, self->mRoom);
+    self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), self->mRoom, self->field_244) & 0x3ff;
+    if (self->field_258 != 0x12 && self->field_258 != 0x50 &&
+        self->field_258 != 0x52 && self->field_258 != 0x41 &&
+        self->field_258 != 0x43 && self->field_258 != 0x68 &&
+        self->field_258 != 0x6a && self->field_258 != 0x15a &&
+        (u16)(self->field_258 - 0x13) > 1 && self->field_258 != 0x51) {
         return;
     }
-    *(s32*)((u8*)p + 0x230) = 2;
-    if (*(u16*)((u8*)p + 0x258) == 0x41) {
-        *(u16*)((u8*)p + 0x258) = 0x12;
+    self->field_230 = 2;
+    if (self->field_258 == 0x41) {
+        self->field_258 = 0x12;
     }
-    s32 sw = *(s32*)((u8*)p + 0x264);
-    if (sw < 0) {
+    s32 roomSwitch = self->field_264;
+    if (roomSwitch < 0) {
         s32 count = *(s32*)((u8*)GetActorPool() + 0x1008);
-        s32 off;
+        s32 offset;
         s32 i;
         i = 0;
-        off = 0;
-        for (; i < count; off += 4, i++) {
-            u8* obj = *(u8**)((u8*)GetActorPool() + off + 8);
-            if (obj != 0 && (*(s32*)(obj + 0x1a0) == 0x53575434 || *(s32*)(obj + 0x1a0) == 0x4c4f5357) &&
-                *(s32*)((u8*)p + 0x170) == *(s32*)(obj + 0x170)) {
-                checkLinkedObj(p, obj);
+        offset = 0;
+        for (; i < count; offset += 4, i++) {
+            u8* other = *(u8**)((u8*)GetActorPool() + offset + 8);
+            if (other != 0 && (*(s32*)(other + 0x1a0) == 'SWT4' || *(s32*)(other + 0x1a0) == 'LOSW') &&
+                (s32)self->field_170 == *(s32*)(other + 0x170)) {
+                checkLinkedObj(self, other);
             }
         }
-        if (*(u16*)((u8*)p + 0x258) == 0x43 || *(u16*)((u8*)p + 0x258) == 0x68 ||
-            *(u16*)((u8*)p + 0x258) == 0x6a || *(u16*)((u8*)p + 0x258) == 0x41) {
-            if ((u8)p->v11()) {
-                p->v19(-1);
-                *((u8*)p + 0x11c) = 0;
+        if (self->field_258 == 0x43 || self->field_258 == 0x68 ||
+            self->field_258 == 0x6a || self->field_258 == 0x41) {
+            if ((u8)self->v11()) {
+                self->v19(-1);
+                self->field_11C = 0;
             } else {
-                *(s32*)((u8*)p + 0x230) = 1;
+                self->field_230 = 1;
             }
         }
     } else {
-        if (isRoomSwitchSet(fn_802D6A9C(), sw)) {
-            p->v19(-1);
-            *((u8*)p + 0x11c) = 0;
-        } else if (*(u16*)((u8*)p + 0x258) == 0x43 || *(u16*)((u8*)p + 0x258) == 0x68 ||
-                   *(u16*)((u8*)p + 0x258) == 0x6a) {
-            *(s32*)((u8*)p + 0x230) = 1;
+        if (isRoomSwitchSet(fn_802D6A9C(), roomSwitch)) {
+            self->v19(-1);
+            self->field_11C = 0;
+        } else if (self->field_258 == 0x43 || self->field_258 == 0x68 ||
+                   self->field_258 == 0x6a) {
+            self->field_230 = 1;
         }
     }
 }
