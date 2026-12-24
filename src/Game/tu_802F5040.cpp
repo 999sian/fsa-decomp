@@ -114,12 +114,10 @@ static inline void WarpTileQuad802F(u16 tile, f32 x, f32 y, f32 top, f32 bottom)
 }
 static inline void PlainTileQuad802F(u16 tile, f32 x, f32 y) {
     u16 index=tile&0xfff;
-    f32 right=8.0f+x;
-    f32 bottom=8.0f+y;
     GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index;
-    GXWGFifo.f32=right;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
-    GXWGFifo.f32=right;GXWGFifo.f32=bottom;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
-    GXWGFifo.f32=x;GXWGFifo.f32=bottom;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
+    GXWGFifo.f32=8.0f+x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x400;
+    GXWGFifo.f32=8.0f+x;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0xc00;
+    GXWGFifo.f32=x;GXWGFifo.f32=8.0f+y;GXWGFifo.f32=0.0f;GXWGFifo.u16=index^0x800;
 }
 
 extern "C" f32 lbl_80541574;
