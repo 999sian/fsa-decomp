@@ -123,49 +123,51 @@ extern "C" BOOL fn_803339B8(void* this_, s32 room, const JGeometry::TVec3f* pos)
 
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, void* rec);
 extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 b, s32 target);
+// Draws a BALL on the TV: its shadow (kage_sob.bin) below it, then the ball itself in
+// its roll frame, small or big, and also shows it on the players' Game Boy Advances.
 extern "C" void fn_80333B64(void* this_) {
-    char* p = (char*)this_;
+    Ball* ball = (Ball*)this_;
     DrawRec rec;
-    rec.b1d = -1;
+    rec.mSubLayer = -1;
 
-    if (*(s32*)(p + 0x23c) == 0) {
-        void* res;
-        Vec pos;
-        s32 iVar1;
+    if (ball->mBig == 0) {
+        void* sprites;
+        Vec shadowPos;
+        s32 image;
 
-        f32 y = lbl_80541F3C + *(f32*)(p + 0x10);
-        f32 x = *(f32*)(p + 0xc);
+        f32 y = lbl_80541F3C + ball->mPos.y;
+        f32 x = ball->mPos.x;
         f32 z = lbl_80541F40;
-        pos.x = x; pos.y = y; pos.z = z;
-        if (*(s32*)(p + 4) < 8) {
-            res = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sBallShadowFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, res, 0, lbl_80541F44, lbl_80541F44, &rec);
+        shadowPos.x = x; shadowPos.y = y; shadowPos.z = z;
+        if (ball->mRoom < BALL_GBA_ROOM) {
+            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sBallShadowFile);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &shadowPos, sprites, BALL_SHADOW_IMAGE_SMALL, lbl_80541F44, lbl_80541F44, &rec);
         }
-        iVar1 = *(s32*)(p + 0x238) + 0x25;
-        if (*(s32*)(p + 4) < 8) {
-            res = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sBallSpriteFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, res, iVar1, lbl_80541F44, lbl_80541F44, 0);
+        image = ball->mRollFrame + BALL_SMALL_FIRST_IMAGE;
+        if (ball->mRoom < BALL_GBA_ROOM) {
+            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sBallSpriteFile);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &ball->mPos, sprites, image, lbl_80541F44, lbl_80541F44, 0);
         }
-        fn_80307AC8(*(u32*)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x238) + 0x25, 0, 0, -1);
+        fn_80307AC8(ball->mGbaHandle, ball->mRoom, &ball->mPos, ball->mRollFrame + BALL_SMALL_FIRST_IMAGE, 0, 0, -1);
     } else {
-        Vec pos;
-        unsigned iVar1;
-        void* res;
+        Vec shadowPos;
+        unsigned image;
+        void* sprites;
 
-        f32 y = lbl_80541F48 + *(f32*)(p + 0x10);
-        f32 x = *(f32*)(p + 0xc);
+        f32 y = lbl_80541F48 + ball->mPos.y;
+        f32 x = ball->mPos.x;
         f32 z = lbl_80541F40;
-        pos.x = x; pos.y = y; pos.z = z;
-        if (*(s32*)(p + 4) < 8) {
-            res = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sBallShadowFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, res, 3, lbl_80541F4C, lbl_80541F44, &rec);
+        shadowPos.x = x; shadowPos.y = y; shadowPos.z = z;
+        if (ball->mRoom < BALL_GBA_ROOM) {
+            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sBallShadowFile);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &shadowPos, sprites, BALL_SHADOW_IMAGE_BIG, lbl_80541F4C, lbl_80541F44, &rec);
         }
-        iVar1 = *(s32*)(p + 0x238) + 0x27;
-        if (*(s32*)(p + 4) < 8) {
-            res = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sBallSpriteFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, res, iVar1, lbl_80541F44, lbl_80541F44, 0);
+        image = ball->mRollFrame + BALL_BIG_FIRST_IMAGE;
+        if (ball->mRoom < BALL_GBA_ROOM) {
+            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sBallSpriteFile);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &ball->mPos, sprites, image, lbl_80541F44, lbl_80541F44, 0);
         }
-        fn_80307AC8(*(u32*)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x238) + 0x27, 0, 0, -1);
+        fn_80307AC8(ball->mGbaHandle, ball->mRoom, &ball->mPos, ball->mRollFrame + BALL_BIG_FIRST_IMAGE, 0, 0, -1);
     }
 }
 
