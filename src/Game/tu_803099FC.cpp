@@ -360,7 +360,7 @@ struct PadMapEntry {
     s8 m0a;
     u8 pad2;
 };
-extern PadMapEntry lbl_8052EA28[];
+extern PadMapEntry JUTGamePad_mPadStatus[];
 
 static inline BOOL padLinkReady() {
     return lbl_8053AAF0[0x78] >= 4;
@@ -437,7 +437,7 @@ extern "C" void fn_8030A43C(PadState* s) {
             s32 slot = padSlot(i);
             u8* pad = fn_8008E328(slot);
             if (pad != NULL) {
-                switch (lbl_8052EA28[slot].m0a) {
+                switch (JUTGamePad_mPadStatus[slot].m0a) {
                 case 0:
                     lbl_8053AD38[i] = 1;
                     if (((*(u32*)(pad + 0x18) & 1) && fn_80136320(lbl_8053AAF8)) || *(f32*)(pad + 0x48) < lbl_80541688) {

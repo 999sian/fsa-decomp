@@ -46,7 +46,7 @@ extern "C" u8 lbl_8053A924[4];
 extern "C" u32 lbl_8053A948;
 extern "C" u32 lbl_8053A94C;
 extern "C" u8 lbl_8052E8A0[];
-extern "C" u32 lbl_8052EA28[];
+extern "C" u32 JUTGamePad_mPadStatus[];
 extern "C" u32 JUTGamePad_mPadButton[];
 extern "C" void initiate__10JSUPtrListFv(void *);
 extern "C" void fn_8008E488(void *, u32, u32, u32);
@@ -172,24 +172,24 @@ extern "C" u32 fn_8008D15C(void)
     u32 mask;
     s32 i;
 
-    lbl_8053A930 = PADRead((PADStatus*)lbl_8052EA28);
+    lbl_8053A930 = PADRead((PADStatus*)JUTGamePad_mPadStatus);
     switch (lbl_80539D9C) {
     case 1:
-        PADClamp((PADStatus*)lbl_8052EA28);
+        PADClamp((PADStatus*)JUTGamePad_mPadStatus);
         break;
     case 2:
-        PADClampCircle((PADStatus*)lbl_8052EA28);
+        PADClampCircle((PADStatus*)JUTGamePad_mPadStatus);
         break;
     }
 
     reset = 0;
     for (i = 0; i < 4; i++) {
         mask = 0x80000000 >> i;
-        if (((PADStatus*)lbl_8052EA28)[i].err == 0) {
-            u32 packed = fn_8008DAF8((f32*)&JUTGamePad_mPadMStick[i * 4], ((PADStatus*)lbl_8052EA28)[i].stickX, ((PADStatus*)lbl_8052EA28)[i].stickY, lbl_80539D98, 0, JUTGamePad_mPadButton[i * 12]) << 24;
-            packed |= fn_8008DAF8((f32*)&JUTGamePad_mPadSStick[i * 4], ((PADStatus*)lbl_8052EA28)[i].substickX, ((PADStatus*)lbl_8052EA28)[i].substickY, lbl_80539D98, 1, JUTGamePad_mPadButton[i * 12]) << 16;
-            fn_8008D94C(&JUTGamePad_mPadButton[i * 12], (u16*)&((PADStatus*)lbl_8052EA28)[i], packed);
-        } else if (((PADStatus*)lbl_8052EA28)[i].err == -1) {
+        if (((PADStatus*)JUTGamePad_mPadStatus)[i].err == 0) {
+            u32 packed = fn_8008DAF8((f32*)&JUTGamePad_mPadMStick[i * 4], ((PADStatus*)JUTGamePad_mPadStatus)[i].stickX, ((PADStatus*)JUTGamePad_mPadStatus)[i].stickY, lbl_80539D98, 0, JUTGamePad_mPadButton[i * 12]) << 24;
+            packed |= fn_8008DAF8((f32*)&JUTGamePad_mPadSStick[i * 4], ((PADStatus*)JUTGamePad_mPadStatus)[i].substickX, ((PADStatus*)JUTGamePad_mPadStatus)[i].substickY, lbl_80539D98, 1, JUTGamePad_mPadButton[i * 12]) << 16;
+            fn_8008D94C(&JUTGamePad_mPadButton[i * 12], (u16*)&((PADStatus*)JUTGamePad_mPadStatus)[i], packed);
+        } else if (((PADStatus*)JUTGamePad_mPadStatus)[i].err == -1) {
             fn_8008DAF8((f32*)&JUTGamePad_mPadMStick[i * 4], 0, 0, lbl_80539D98, 0, 0);
             fn_8008DAF8((f32*)&JUTGamePad_mPadSStick[i * 4], 0, 0, lbl_80539D98, 1, 0);
             fn_8008D94C(&JUTGamePad_mPadButton[i * 12], 0, 0);
@@ -220,8 +220,8 @@ extern "C" u32 fn_8008D15C(void)
         JUTGamePadRecordBase* record = *(JUTGamePadRecordBase**)(*(u8**)link + 0x90);
         if (record && record->isActive()) {
             s16 port = *(s16*)(*(u8**)link + 0x7c);
-            if (port >= 0 && ((PADStatus*)lbl_8052EA28)[port].err == 0) {
-                record->write(&((PADStatus*)lbl_8052EA28)[port]);
+            if (port >= 0 && ((PADStatus*)JUTGamePad_mPadStatus)[port].err == 0) {
+                record->write(&((PADStatus*)JUTGamePad_mPadStatus)[port]);
             }
         }
     }
@@ -237,7 +237,7 @@ extern "C" void fn_8008D424(int param_1)
     extern void fn_8008DE64(int, int);
     
     for (int i = 0; i < 4; i++) {
-        if (((s8*)lbl_8052EA28)[i * 12 + 10] != 0) continue;
+        if (((s8*)JUTGamePad_mPadStatus)[i * 12 + 10] != 0) continue;
         if (lbl_8053A924[i] != 0) continue;
         
         *(s16*)(param_1 + 0x7c) = (s16)i;
@@ -276,7 +276,7 @@ extern "C" void JUTGamePad_update(void* this_) {
             p->mButtons = ((JUTGamePad::CButton*)JUTGamePad_mPadButton)[p->mPortNum];
             p->mMainStick = ((JUTGamePad::CStick*)JUTGamePad_mPadMStick)[p->mPortNum];
             p->mSubStick = ((JUTGamePad::CStick*)JUTGamePad_mPadSStick)[p->mPortNum];
-            p->mErrorStatus = getPadError((PADStatus*)lbl_8052EA28, p->mPortNum);
+            p->mErrorStatus = getPadError((PADStatus*)JUTGamePad_mPadStatus, p->mPortNum);
         }
         if (((u8*)p)[0xa8] == 0 || JUTGamePad_sResetPattern != (p->mButtons.mButton & JUTGamePad_sResetMaskPattern)) {
             p->mButtonReset.mReset = false;
