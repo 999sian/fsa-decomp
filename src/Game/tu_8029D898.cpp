@@ -78,6 +78,16 @@ static const u16 lbl_8046C5A0[3][20] = {
      0x1f0, 0x1f1, 0x1f2, 0x1f3, 0x200, 0x201, 0x202, 0x203},
     {0},
 };
+// Frame timers of the animated background tiles (lbl_8053AC98).
+struct BgTileAnim {
+    u8 unk_0x0[8];
+    s32 layerBTimer; // frames until the next bg_anim_b frame
+    s32 layerBFrame; // steps by 2, wraps at 16
+    u8 unk_0x10[8];
+    s32 layerTimer;  // frames until the next bg_anim frame
+    s32 layerFrame;  // wraps at 8 (4 on some stages)
+};
+
 static const char sBgAnimBSch[] = "bg_anim_b_sch.bin";
 static const char sBgAnimSch[] = "bg_anim_sch.bin";
 extern "C" s32 fn_80226BC4(JGeometry::TVec2<f32>* pos, s32 room);
