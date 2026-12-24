@@ -361,16 +361,6 @@ public:
 	/* 0x0280 */ SaveBig mBigs[3] __attribute__((aligned(32)));
 };
 
-#ifndef UNK80510C6C_DEFINED
-class Unk80510C6C {
-public:
-	Unk80510C6C();
-	~Unk80510C6C();
-
-	/* 0x00 */ void* mVtable;
-	/* 0x04 */ u8 m04[0xd8];
-};
-#endif
 
 static SaveDataMgr gSaveSlots;
 static Unk80510C6C lbl_80510C6C;
