@@ -132,7 +132,7 @@ u8 fn_8023E98C(s32);
 u8 fn_8023ED8C(s32);
 s32 fn_8023ECF0(s32);
 u8 fn_8022D75C(s32);
-s32 fn_800FDEA0(void*, f32*, GameLowVec*, s32*, s16*, s32);
+s32 fn_800FDEA0(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32, f32);
 u8 fn_800FD894(void*, s32, s32, s32);
 s32 ClassifyBamAngleToQuadrant(u16);
 void* GetActorPool();
