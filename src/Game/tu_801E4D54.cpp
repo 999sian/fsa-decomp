@@ -132,7 +132,7 @@ extern "C" void fn_801E4D88(u8* this_) {
             fn_801EB00C(this_+0x464,&pv.x,&out.x);
             u32 flags=*(u32*)(this_+0x230)&0x4000;
             if(!flags && hasBombSlot(this_,e,0x30c) && !hasBombSlot(this_,e,0x30d)) {
-                fn_801E5BA8(this_,e,&out.x,0);
+                fn_801E5BA8(this_,(BombActor*)e,&out.x,0);
             } else if(flags) {
                 u8 isZero = out.isZero() != 0;
                 if(isZero) continue;
