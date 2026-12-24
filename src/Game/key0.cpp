@@ -1362,7 +1362,7 @@ create:
     }
     if (*(s32*)(p+0x240)!=10) {
         packed = key0PackHome(p);
-        key0LinkPacked(p, packed, id);
+        key0LinkPacked(p, packed);
     }
     tile=getMapCellType(p+0xc,*(s32*)(p+4));
     if (*(s32*)(p+0x298)!=-1) tile=0;
