@@ -210,23 +210,7 @@ extern "C" void fn_801DE7AC(ThnkWork* self) {
                     fn_801D00B4(self, self->mPlayer, vel, self->mSpeed);
                 }
             } else {
-                ThnkWork* found = 0;
-                s32 id = self->mTargetIds[0];
-                if (id >= 0) {
-                    found = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), id);
-                }
-                if (found == 0) {
-                    id = self->mTargetIds[1];
-                    if (id >= 0) {
-                        found = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), id);
-                    }
-                }
-                if (found == 0) {
-                    id = self->mTargetIds[2];
-                    if (id >= 0) {
-                        found = (ThnkWork*)ActorPool_GetByHandle(GetActorPool(), id);
-                    }
-                }
+                ThnkWork* found = (ThnkWork*)thnkFindTarget(self);
                 if (found != 0) {
                     fn_801D01A0(self, &found->mPosX, vel, self->mSpeed);
                 }
