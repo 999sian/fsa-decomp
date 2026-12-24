@@ -1357,19 +1357,11 @@ static inline f32 SpriteDepth802F(const u8* param, f32 height) {
     }
     return (layer << 10) + (sub << 7);
 }
-static inline u8 SpriteInFront802F(const u8* param, const f32* pos) {
-    u8 front;
-    if ((*(u8**)((u8*)lbl_8053AB10 + 0x20))[0xe461]) {
-        front = param[0x20];
-        if (!front) {
-            return front;
-        }
-    }
-    front = pos[2] > 0.0f;
-    return front;
-}
 static inline f32 SpriteDepth802F(const u8* param, const f32* pos) {
-    u8 front = SpriteInFront802F(param, pos);
+    bool front = *(bool*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0xe461);
+    if (!front || (front = *(bool*)(param + 0x20))) {
+        front = pos[2] > 0.0f;
+    }
     s32 layer = (s8)param[0x1c];
     s32 sub = (s8)param[0x1d];
     if (front && layer < 1) {
