@@ -97,6 +97,13 @@ static inline void switchTo4(u8* this_, s32 sel) {
         setFlag(sp->mFlags[0], 1);
     }
 }
+static inline void clearOthers2(u8* this_, s32 sel) {
+    for (int i = 0; i < 4; i++) {
+        if (i != sel && FLAGS[i] != FLAGS[sel]) {
+            setFlag(FLAGS[i], 0);
+        }
+    }
+}
 static inline void selectAndSwitch(u8* this_, s32 sel) {
     if (S32(0x234) == 1) {
         sel = S32(0x240);
