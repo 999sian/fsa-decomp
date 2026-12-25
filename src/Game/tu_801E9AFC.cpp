@@ -300,6 +300,14 @@ static inline void fsaCheckWork8(u8* self, u8 both, bool& a, bool& out) {
     fsaCheckWork5(self, both, entries, out);
     a = entries;
 }
+static inline bool fsaAnyWork(FsaSlot* slots, const bool& entries) {
+    bool work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+    return work;
+}
+static inline bool fsaSlotWork(FsaSlot* s, const bool& entries) {
+    bool work = (u8)(entries || s->unk74 > 0);
+    return work;
+}
 static inline void fsaDrawSlot(FsaSlot* s, bool textured) {
     s32 i;
     for (i = 0; i < s->count; i++) {
