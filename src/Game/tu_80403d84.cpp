@@ -3183,7 +3183,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		for (i = 0; i < 4; i++, names += 2, q += 8) {
 			row = names;
 			p = q;
-			for (n = 0; n < 2; n++, row++, p += 4) {
+			for (s32 n = 0; n < 2; n++, row++, p += 4) {
 				*(f32*)(p + 0x3bc) = menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), *row));
 				*(f32*)(p + 0x3dc) = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), *row));
 			}
