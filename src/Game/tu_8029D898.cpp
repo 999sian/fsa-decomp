@@ -813,7 +813,7 @@ extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
     }
 }
 
-#pragma opt_propagation on
+#pragma opt_propagation off
 extern "C" u32 fn_8029EDB8(u8* self,JGeometry::TVec3<f32>* pos,s32 h,s32 idx,JGeometry::TVec3<f32>* out) {
 f32 baseX, half, startX, baseY;
 s32 result=0;
