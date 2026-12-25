@@ -1689,7 +1689,6 @@ extern "C" void SpriteMgr_LoadSch(u8* this_, const u8* src, u32 a, s32 idx, u8* 
     }
     LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + (u32)dst, src, a, len);
 }
-#pragma pop
 extern f32 lbl_80541518;
 extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 b, void* ptr, f32 f1, f32 f2);
 extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
