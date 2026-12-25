@@ -4878,7 +4878,7 @@ extern "C" s32 fn_803CE4B0(void) {
 }
 
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
-extern "C" u8 fn_803BADAC(void* a);
+extern "C" u8 SaveSlot_IsChecksumValid(void* a);
 #pragma opt_lifetimes off
 extern "C" void FileSelect_RefreshFiles(char* p) {
     s32 i;
@@ -4888,7 +4888,7 @@ extern "C" void FileSelect_RefreshFiles(char* p) {
         u8* rec = (u8*)gSaveSlots + i * 0xc8;
         p[0x115] &= ~(u8)(1 << i);
         if ((s32)lbl_8053AAF8[0xff] != 0) {
-            if (fn_803BADAC(rec + 0x20)) {
+            if (SaveSlot_IsChecksumValid(rec + 0x20)) {
                 s64 t = *(s64*)(rec + 0x20);
                 if (isTimeSet(t)) {
                     OSTicksToCalendarTime(t, &cal);

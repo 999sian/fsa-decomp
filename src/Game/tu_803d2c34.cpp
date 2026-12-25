@@ -243,7 +243,7 @@ void fn_803B9B8C(SaveMgr*);
 s32 fn_803B9C5C(SaveMgr*);
 void fn_803B9DDC(SaveMgr*);
 void fn_803B9CCC(SaveMgr*, void*, u32, s32);
-void fn_803BADAC(SaveEntry*);
+void SaveSlot_IsChecksumValid(SaveEntry*);
 void fn_803BACF8(SaveEntry*, u8);
 void fn_803B93E8(SaveData*, SaveEntry*, void*, s32);
 void fn_803B9D54(SaveMgr*, void*, u32, void*, u32, s32);
@@ -276,7 +276,7 @@ void MemCardMenu::fn_803D2C9C() {
     if (r == 0) {
     } else if (r == 1) {
         if (gSaveSlots.id == lbl_8051C1A0.id) {
-            fn_803BADAC(&self->entries[gSaveSlots.idx]);
+            SaveSlot_IsChecksumValid(&self->entries[gSaveSlots.idx]);
             gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
             u8* e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
             if (!(e[0x85] & 1)) {

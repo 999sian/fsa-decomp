@@ -42,7 +42,7 @@ inv += ~b;
 *(u32*)(param_1+0xc0) = sum;
 }
 #pragma optimization_level 3
-extern "C" bool fn_803BADAC(u8* param_1) {
+extern "C" bool SaveSlot_IsChecksumValid(u8* param_1) {
 u32 inv = 0;
 u32 sum = 0;
 u8* p = param_1;
@@ -233,7 +233,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
                 *(u32*)(data + 0xc4) = inv;
                 *(u32*)(data + 0xc0) = sum;
             }
-            fn_803BADAC(blkA + 0xa);
+            SaveSlot_IsChecksumValid(blkA + 0xa);
         } else if (vB0) {
             memcpy(blkA + 0xa, blkB + 0xa, 200);
             changed = 1;
@@ -257,7 +257,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
                 *(u32*)(data + 0xc4) = inv;
                 *(u32*)(data + 0xc0) = sum;
             }
-            fn_803BADAC(blkA + 0xd2);
+            SaveSlot_IsChecksumValid(blkA + 0xd2);
         } else if (vB1) {
             memcpy(blkA + 0xd2, blkB + 0xd2, 200);
             changed = 1;
@@ -281,7 +281,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
                 *(u32*)(data + 0xc4) = inv;
                 *(u32*)(data + 0xc0) = sum;
             }
-            fn_803BADAC(blkA + 0x19a);
+            SaveSlot_IsChecksumValid(blkA + 0x19a);
         } else if (vB2) {
             memcpy(blkA + 0x19a, blkB + 0x19a, 200);
             changed = 1;
@@ -447,7 +447,7 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
             }
         }
         if (dirty) {
-            fn_803BADAC((u8*)rec);
+            SaveSlot_IsChecksumValid((u8*)rec);
         }
     }
 
@@ -656,7 +656,7 @@ static inline s32 saveWriteFile(CARDFileInfo* fileInfo, s32 size, void* src) {
     CARDSetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &tailStat);
     return result;
 }
-extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 size) {
+extern "C" s32 fn_803BBF08(CARDFileInfo* file, void* src, s32 unused, s32 size) {
     OSCalendarTime cal;
     CARDStat stat;
     CARDStat tailStat;
@@ -664,6 +664,7 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 si
     bool valid;
     u32 chk0;
     u32 chk1;
+    CARDFileInfo* fileInfo = file;
 
     snprintf((char*)saveBanner + 0x1c00, 0x20, "Four Swords Adventures");
     OSTicksToCalendarTime(OSGetTime(), &cal);
