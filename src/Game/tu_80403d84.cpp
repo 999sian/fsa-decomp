@@ -1647,7 +1647,7 @@ static inline u32 menuCursorText(register u32* table,const int index) { return t
 static inline f32 menuCursorRoot(f32 value) { return std::sqrtf(value); }
 static inline void menuCursorRootInPlace(f32& value) { value=std::sqrtf(value); }
 #pragma opt_common_subs off
-#pragma opt_propagation off
+#pragma fp_contract off
 extern "C" void fn_804096E8(u8* self) {
     u8 scaleDone=0;
     u8 delayDone=0;
