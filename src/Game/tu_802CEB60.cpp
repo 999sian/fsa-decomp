@@ -136,7 +136,7 @@ extern "C" void Breakable_SpawnDrop(char* actor) {
 // Breaks the breakable actor: on a GBA screen spawns a KMRI there; on the TV plays the break effect and sound
 // for its variant and tile (a splash on water tiles, a pit effect on tiles 0xE) and drops its reward on
 // plain ground; then deactivates it.
-extern "C" void fn_802CF130(char* p) {
+extern "C" void Breakable_Break(char* p) {
     BreakableDropActor* drop = (BreakableDropActor*)p;
     if ((s32)drop->room >= 8) {
         YasiVec pos(drop->position);
