@@ -317,7 +317,7 @@ extern "C" void fn_8014292C(Actor* p) {
 
 
 #pragma opt_lifetimes off
-extern "C" void fn_80143330(Actor* this_) {
+extern "C" void Pooh_Init(Actor* this_) {
     u8* p = (u8*)this_;
 
     *(f32*)(p + 0x60) = lbl_8053CF38;
