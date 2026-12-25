@@ -232,7 +232,7 @@ extern "C" void fn_80402628(void* a, s16 b, u8 c, s32 d);
 extern "C" void fn_804023D0(void* a, void* b, u8 c);
 extern "C" void fn_803B9D54(void* a, void* b, u32 c, void* d, u32 e, s32 f);
 extern "C" s32 CARDGetSerialNo(s32 chan, u64* serial);
-extern "C" void fn_803CE4CC(char* p);
+extern "C" void FileSelect_RefreshFiles(char* p);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 extern "C" f32 lbl_80543494;
@@ -1143,7 +1143,7 @@ extern "C" void fn_803BF698(u8* this_) {
     FileSelectMenu* menu = (FileSelectMenu*)this_;
     u32 promptId;
 
-    fn_803CE4CC((char*)this_);
+    FileSelect_RefreshFiles((char*)this_);
     promptId = 0x117;
     if (lbl_8053AAF8[0x7f] != 0) {
         promptId = 0x116;
@@ -1575,7 +1575,7 @@ extern "C" void fn_803C0A34(char* menuObject) {
         *(s32*)(menu + 0xb0) = 0x5a;
     }
 
-    fn_803CE4CC((char*)menu);
+    FileSelect_RefreshFiles((char*)menu);
     {
         f32 zero = lbl_80543458;
         *(s32*)(menu + 0x80) = 0;
@@ -1882,7 +1882,7 @@ FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))
 extern "C" void fn_803C21A8(u8* this_) {
     u32 state;
 
-    fn_803CE4CC((char*)this_);
+    FileSelect_RefreshFiles((char*)this_);
     state = 0x117;
     if (lbl_8053AAF8[0x7f] != 0) {
         state = 0x116;
@@ -1980,7 +1980,7 @@ void fn_803C24BC(char* this_) {
     u32* j12;
     s32 n;
 
-    fn_803CE4CC((char*)p);
+    FileSelect_RefreshFiles((char*)p);
     state = 0x117;
     if (lbl_8053AAF8[0x7f] != 0) {
         state = 0x116;
@@ -2496,7 +2496,7 @@ extern "C" void fn_803C4330(char* p) {
     }
     if (Pad_IsTriggered(lbl_8053AD30, 0x1300, 1) != 0 || *(s32*)(p + 0xb0) == 0) {
         *(s32*)(p + 0xb0) = -1;
-        fn_803CE4CC(p);
+        FileSelect_RefreshFiles(p);
         state = 0x117;
         if (lbl_8053AAF8[0x7f] != 0) {
             state = 0x116;
@@ -2583,7 +2583,7 @@ extern "C" void fn_803C4628(u8* p) {
             if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
                 *(s32*)(p + 0xb0) = 0x5a;
             }
-            fn_803CE4CC((char*)p);
+            FileSelect_RefreshFiles((char*)p);
             *(s32*)(p + 0x80) = 0;
         }
         s32 slot = *(s32*)(p + 0xa4);
@@ -3615,7 +3615,7 @@ extern "C" void fn_803C9898(u8* p) {
     }
 }
 extern "C" void fn_803C0A34(char* p);
-extern "C" void fn_803CE4CC(char* p);
+extern "C" void FileSelect_RefreshFiles(char* p);
 extern "C" void fn_803C9F14(char* this_) {
     s32 r = fn_803B9BDC(lbl_8051C1A0);
     if (r == 2) {
@@ -4287,7 +4287,7 @@ extern "C" void fn_803CC490(char* p) {
         *(s32*)(p + 0xb0) = 0x5a;
     } else if (r == 2) {
         *(s32*)(p + 0x80) = 0x5a;
-        fn_803CE4CC(p);
+        FileSelect_RefreshFiles(p);
         p[0x112] = p[0x110];
         p[0x110] = 0;
         p[0x113] = 0;
@@ -4851,7 +4851,7 @@ extern "C" s32 fn_803CE4B0(void) {
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 extern "C" u8 fn_803BADAC(void* a);
 #pragma opt_lifetimes off
-extern "C" void fn_803CE4CC(char* p) {
+extern "C" void FileSelect_RefreshFiles(char* p) {
     const u8* base;
     s32 i;
     OSCalendarTime cal;
