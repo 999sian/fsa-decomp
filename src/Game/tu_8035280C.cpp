@@ -53,9 +53,6 @@ extern "C" void fn_8013A884(u32*);
 inline f32 turtleRand() {
     return ((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_1();
 }
-inline f32 turtleRand(f32 max) {
-    return max*((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_1();
-}
 extern "C" u32 __cvt_fp2unsigned(f64);
 
 // Spawns the 'TUTL' actors one after another while the screen is tinted, then
