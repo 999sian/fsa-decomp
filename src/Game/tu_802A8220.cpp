@@ -89,9 +89,9 @@ static inline void SpawnSetPos(Vec* pos, f32 x, f32 y, f32 z) {
 /* A random point in the air around the actor. */
 static inline void SpawnPosAround(Vec* pos, ActorExt* a, f32 radius) {
     f32 x,y,z;
-    z=lbl_80540864*SpawnRandom()+lbl_80540860;
-    y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
-    x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
+    z=300.0f+50.0f*SpawnRandom();
+    y=a->field_0C.y+(radius-2.0f*radius*SpawnRandom());
+    x=a->field_0C.x+(radius-2.0f*radius*SpawnRandom());
     pos->x=x;
     pos->y=y;
     pos->z=z;
