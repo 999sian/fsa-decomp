@@ -193,7 +193,7 @@ s32 fn_80230498(s32, const void*, s32, s32, s32, s32, s32);
   void fn_8023F78C(void);
   void fn_8023F728(void);
       void fn_8043D834(void*);
-    u32 MapData_GetTile(void*, s32, s32);
+          u16 MapData_GetTile(void*, s32, s32);
     u32 fn_802DED40(s32, s32);
     void LoadBgCharData(void*, void*, int, int, int, int);
   }
@@ -634,8 +634,14 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     s32 down;
     s32 left;
     s32 right;
+    s32 down2;
+    s32 right2;
     u16 tu;
+    u16 td;
     u16 tl;
+    u16 tr;
+    u16 td2;
+    u16 tr2;
     u64 bit;
     s32 i;
     s32 m;
@@ -803,7 +809,9 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 }
                 (roomValueColumn(m) + 1)[(room - 7) * 64] = other;
                 if ((flags & bit) != 0) {
-                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, other));
+                    u16 tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, other);
+                    void* mgr = *(void**)(lbl_8053AB10 + 0x20);
+                    MapData_SetTile(mgr, room, i, tile);
                     MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, other, 0x20);
                 }
                 bit <<= 2;
@@ -823,12 +831,6 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                        || t == 0x6a || t == 0x6b || t == 0xae || t == 0xf9 || t == 0xfa || t == 0x74 || t == 0x75
                        || t == 0x146 || t == 0x19c || t == 0x19d || t == 0x5f || t == 0x38
                        || (t >= 0x70 && t <= 0x72)) {
-                s32 down2;
-                s32 right2;
-                u16 td;
-                u16 tr;
-                u16 td2;
-                u16 tr2;
                 skip = 0;
                 up = roomTileUp(i);
                 left = roomTileLeft(i);
@@ -1136,10 +1138,10 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                         default: {
                             char* root = *(char**)(lbl_8053AAF8 + 4);
                             char* q = *(char**)(root + 0x0C);
+                            u64 mask = (u64)-1 ^ ((u64)1 << m);
                             s32 index = room < 8 ? 0 : room - 7;
-                            u64 mask = (u64)1 << m;
                             RoomArrays* rooms = (RoomArrays*)*(u32*)(root + 0x0C);
-                            rooms->flags1048[*(s32*)(q + 0x18)][*(s32*)(q + 0x14)][index] &= mask ^ (u64)-1;
+                            rooms->flags1048[*(s32*)(q + 0x18)][*(s32*)(q + 0x14)][index] &= mask;
                             break;
                         }
                         }
