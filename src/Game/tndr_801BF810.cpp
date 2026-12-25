@@ -298,89 +298,92 @@ static inline JGeometry::TVec2<f32> tndrRotate(const JGeometry::TVec2<f32>& v, s
 }
 
 #pragma opt_dead_code off
+// Moves TNDR's orbit point: the orbit centre eases onto the target player (or home), the point is pulled to
+// approachDistance from it, then turned about it by turnStep (less when far, faded while recovering).
 extern "C" void Tndr_UpdateOrbit(char* this_) {
     typedef JGeometry::TVec2<f32> Vec2;
+    TndrBehavior* tndr = (TndrBehavior*)this_;
     Vec2 delta;
     Vec2 target;
     f32 offset[2];
     f32* dp = offset;
-    dp[0] = *(f32*)(this_ + 0x2b8);
-    dp[1] = *(f32*)(this_ + 0x2bc);
-    dp[0] -= *(f32*)(this_ + 0x2c0);
-    dp[1] -= *(f32*)(this_ + 0x2c4);
+    dp[0] = tndr->orbitX;
+    dp[1] = tndr->orbitY;
+    dp[0] -= tndr->orbitCenterX;
+    dp[1] -= tndr->orbitCenterY;
     delta.x = dp[0];
     delta.y = dp[1];
     delta.normalize();
-    delta.scale(*(f32*)(this_ + 0x2ac));
+    delta.scale(tndr->approachDistance);
 
-    if (*(s32*)(this_ + 0x2a8) >= 0) {
-        target = *(Vec2*)GetPlayerPosition(*(s32*)(this_ + 0x2a8));
+    if (tndr->targetPlayer >= 0) {
+        target = *(Vec2*)GetPlayerPosition(tndr->targetPlayer);
     } else {
-        target = *(Vec2*)(this_ + 0x24);
+        target = *(Vec2*)&tndr->homeX;
     }
-    LerpToward((f32*)(this_ + 0x2c0), target.x, lbl_8053ED30, lbl_8053ED34);
-    LerpToward((f32*)(this_ + 0x2c4), target.y, lbl_8053ED30, lbl_8053ED34);
+    LerpToward(&tndr->orbitCenterX, target.x, lbl_8053ED30, lbl_8053ED34);
+    LerpToward(&tndr->orbitCenterY, target.y, lbl_8053ED30, lbl_8053ED34);
     f32 next[2];
     f32* np = next;
-    np[0] = *(f32*)(this_ + 0x2c0);
-    np[1] = *(f32*)(this_ + 0x2c4);
+    np[0] = tndr->orbitCenterX;
+    np[1] = tndr->orbitCenterY;
     np[0] += delta.x;
     np[1] += delta.y;
     target.x = np[0];
     target.y = np[1];
-    LerpToward((f32*)(this_ + 0x2b8), target.x, lbl_8053ED78, lbl_8053ED34);
-    LerpToward((f32*)(this_ + 0x2bc), target.y, lbl_8053ED78, lbl_8053ED34);
+    LerpToward(&tndr->orbitX, target.x, lbl_8053ED78, lbl_8053ED34);
+    LerpToward(&tndr->orbitY, target.y, lbl_8053ED78, lbl_8053ED34);
 
-    f32 diff[2];
-    f32* fp = diff;
-    fp[0] = *(f32*)(this_ + 0x2b8);
-    fp[1] = *(f32*)(this_ + 0x2bc);
-    fp[0] -= *(f32*)(this_ + 0x2c0);
-    fp[1] -= *(f32*)(this_ + 0x2c4);
-    f32 dy = fp[1];
+    f32 rel[2];
+    f32* rp = rel;
+    rp[0] = tndr->orbitX;
+    rp[1] = tndr->orbitY;
+    rp[0] -= tndr->orbitCenterX;
+    rp[1] -= tndr->orbitCenterY;
+    f32 relY = rp[1];
     f32 dist;
-    if (*(s32*)(this_ + 0x2a8) >= 0) {
-        dist = JMAFastSqrt(Enemy_PlayerDistSqXY(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc));
+    if (tndr->targetPlayer >= 0) {
+        dist = JMAFastSqrt(Enemy_PlayerDistSqXY(this_, tndr->targetPlayer, &tndr->x));
     } else {
-        f32 ax = *(f32*)(this_ + 0x24) - *(f32*)(this_ + 0xc);
-        f32 az = *(f32*)(this_ + 0x28) - *(f32*)(this_ + 0x10);
-        f32 sqx = ax * ax;
-        f32 sqy = az * az;
+        f32 dx = tndr->homeX - tndr->x;
+        f32 dy = tndr->homeY - tndr->y;
+        f32 sqx = dx * dx;
+        f32 sqy = dy * dy;
         dist = JMAFastSqrt(sqx + sqy);
     }
 
-    s16 ang = *(s16*)(this_ + 0x2b0);
+    s16 turn = tndr->turnStep;
     if (dist > lbl_8053ED7C) {
-        s16 t = (s16)((lbl_8053ED30 / dist) * ((f32)ang * *(f32*)(this_ + 0x2ac)));
-        if (t > ang) {
-            t = ang;
-        } else if (t < 0x100) {
-            t = 0x100;
+        s16 scaled = (s16)((lbl_8053ED30 / dist) * ((f32)turn * tndr->approachDistance));
+        if (scaled > turn) {
+            scaled = turn;
+        } else if (scaled < 0x100) {
+            scaled = 0x100;
         }
-        ang = t;
+        turn = scaled;
     }
-    if (*(s32*)(this_ + 0x248) == 5) {
-        f32 rate = lbl_8053ED30 - lbl_8053ED78 * (f32)(20 - *(s32*)(this_ + 0x24c));
-        ang = (s16)(rate * (f32)ang);
+    if (tndr->state == TNDR_RECOVER) {
+        f32 rate = lbl_8053ED30 - lbl_8053ED78 * (f32)(TNDR_RECOVERY_FRAMES - tndr->stateFrame);
+        turn = (s16)(rate * (f32)turn);
     }
 
-    if (*(u32*)(this_ + 0x230) & 0x2000) {
-        ang = -ang;
+    if (tndr->flags & TNDR_FLAG_ORBIT_CLOCKWISE) {
+        turn = -turn;
     }
     f32 cs;
     f32 sn;
-    sn = JMath::sincosTable_.mTable[(u16)-ang >> 5].first;
-    cs = JMath::sincosTable_.mTable[(u16)-ang >> 5].second;
+    sn = JMath::sincosTable_.mTable[(u16)-turn >> 5].first;
+    cs = JMath::sincosTable_.mTable[(u16)-turn >> 5].second;
     f32 out[2];
     f32* op = out;
-    f32 rx = fp[0] * cs - dy * sn;
-    f32 ry = fp[0] * sn + dy * cs;
-    op[0] = *(f32*)(this_ + 0x2c0);
-    op[1] = *(f32*)(this_ + 0x2c4);
+    f32 rx = rp[0] * cs - relY * sn;
+    f32 ry = rp[0] * sn + relY * cs;
+    op[0] = tndr->orbitCenterX;
+    op[1] = tndr->orbitCenterY;
     op[0] += rx;
     op[1] += ry;
-    *(f32*)(this_ + 0x2b8) = op[0];
-    *(f32*)(this_ + 0x2bc) = op[1];
+    tndr->orbitX = op[0];
+    tndr->orbitY = op[1];
 }
 #pragma opt_dead_code reset
 extern "C" void fn_801D01A0(void* this_, void* target, f32 maxd, f32* out);
