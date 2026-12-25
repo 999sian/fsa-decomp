@@ -74,6 +74,18 @@ static const f32 sEntranceOffsetY[9] = { 0.0f, 4.0f, -24.0f, 0.0f, 0.0f, 12.0f, 
 static const u32 sBgmIds[9] = {
     0x01000016, 0x01000015, 0x01000015, 0x01000011, 0x01000011, 0x01000012, 0x01000012, 0x01000000, 0x0100000e,
 };
+/* Dungeon entrance backdrop with a sliding door (one of nine stage styles). */
+struct SibtActor : public Actor {
+    /* 0x230 */ u8 unk_230[4];
+    /* 0x234 */ s32 mMode;        /* 0: open, 1: no door, 2: door opens when a player comes near */
+    /* 0x238 */ s32 mStyle;       /* index into the per-stage texture/offset tables */
+    /* 0x23C */ s32 unk_23C;
+    /* 0x240 */ f32 mDoorOffsetY; /* door slide, 0 down to -40 */
+    /* 0x244 */ u8 mSolid;        /* blocks the entrance while set */
+    /* 0x245 */ u8 mDoorState;    /* 0: closed, 1: opening, 2: open */
+    /* 0x246 */ u8 mBgmRequest;   /* 1: start BGM, 2: start BGM variant, 0: none */
+};
+
 extern "C" void fn_801042D0(Actor* this_) {
     DrawRec rec;
     JGeometry::TVec3<f32> pos(this_->field_0C);
