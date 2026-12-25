@@ -363,7 +363,7 @@ extern f32 lbl_8053FC84;
 
 #pragma float_expressions on
 #pragma opt_propagation off
-static inline int kepo_GetPadRoom(s32 i) {
+static inline s32 kepo_GetPadRoom(s32 i) {
     return IsPlayerLinked(i) ? GetPlayerLinkTargetIndex(i) : fn_8030AAF4(i);
 }
 extern "C" u8 fn_8021A570(void*, bool);
