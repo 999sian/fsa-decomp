@@ -284,7 +284,7 @@ extern "C" void fn_801CC640(s32 player, s32 a, s32 b);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
 extern "C" void fn_802A381C(void* mgr, JGeometry::TVec3<f32>* pos, s32 room, s32 id);
-extern "C" u8 fn_801D21F0(void* anim);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" void fn_801D1C18(void* anim);
 extern void* lbl_8053AC98;
@@ -394,7 +394,7 @@ extern "C" void fn_8010B8B0(char* icicle) {
         fn_8010B40C(icicle, 4);
         break;
     case 3:
-        if (fn_801D21F0(icicle + 0x244)) {
+        if (AnmSeqCtrl_IsEndStop(icicle + 0x244)) {
             fn_8010B40C(icicle, 4);
         }
         break;

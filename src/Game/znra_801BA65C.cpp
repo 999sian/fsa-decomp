@@ -184,7 +184,7 @@ class J3DFrameCtrl { public: int checkPass(f32); };
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" u8 fn_801D217C(void* anim);
-extern "C" u8 fn_801D21F0(void* anim);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
 extern "C" u8 fn_801CECF4(void* this_, u32 id, f32 a, f32 b);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void fn_801BACE8(ZNRA* this_, s32 state);
@@ -229,7 +229,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
         }
         break;
     case 2:
-        if (zora->m24C > 1 && fn_801D21F0(zora->m270)) {
+        if (zora->m24C > 1 && AnmSeqCtrl_IsEndStop(zora->m270)) {
             fn_801BACE8(zora, 3);
         }
         break;
@@ -245,7 +245,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
                 fn_801CECF4(zora, 'ZOSH', 1.5f, 300.0f)) {
                 Actor_PlaySound(zora, 0x50030, 0);
             }
-            if (fn_801D21F0(zora->m270)) {
+            if (AnmSeqCtrl_IsEndStop(zora->m270)) {
                 fn_801BACE8(zora, 5);
             }
         }
@@ -254,7 +254,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
         if (*(u32*)(actorBytes + 0x1a0) == 'LTZR') {
             znraSetBox(actorBytes, -8.4f, 8.4f);
         }
-        if (zora->m24C > 1 && fn_801D21F0(zora->m270)) {
+        if (zora->m24C > 1 && AnmSeqCtrl_IsEndStop(zora->m270)) {
             fn_801BACE8(zora, 0);
         }
         break;

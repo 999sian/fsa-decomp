@@ -386,7 +386,7 @@ extern "C" void fn_80213098(char* p) {
 struct ArijRGBA { u8 r, g, b, a; };
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
-extern "C" u8 fn_801D21F0(void* obj);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void* obj);
 extern "C" u8 fn_801CECF4(void* this_, u32 type, f32 a, f32 b);
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
 extern "C" char* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -436,7 +436,7 @@ extern "C" void fn_80213470(char* p) {
         }
         break;
     case 3:
-        if (AS32(0x24c) > 1 && fn_801D21F0(p + 0x270)) {
+        if (AS32(0x24c) > 1 && AnmSeqCtrl_IsEndStop(p + 0x270)) {
             if (AS32(0x230) & 0x4000) {
                 Arij_SetState(p, 6);
             } else {
@@ -460,13 +460,13 @@ extern "C" void fn_80213470(char* p) {
                 fn_801CECF4(p, 0x41525348, lbl_8053FB64, lbl_8053FB68)) {
                 Actor_PlaySound(p, 0x50031, 0);
             }
-            if (fn_801D21F0(p + 0x270)) {
+            if (AnmSeqCtrl_IsEndStop(p + 0x270)) {
                 Arij_SetState(p, 6);
             }
         }
         break;
     case 6:
-        if (AS32(0x24c) > 1 && fn_801D21F0(p + 0x270)) {
+        if (AS32(0x24c) > 1 && AnmSeqCtrl_IsEndStop(p + 0x270)) {
             if (AS32(0x230) & 0x4000) {
                 Arij_SetState(p, 0);
             } else {

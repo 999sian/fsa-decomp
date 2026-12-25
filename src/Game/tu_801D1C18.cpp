@@ -198,7 +198,7 @@ extern "C" BOOL fn_801D217C(AnmSeqCtrl* this_) {
     return isEndPass(this_);
 }
 
-extern "C" BOOL fn_801D21F0(AnmSeqCtrl* __restrict this_) {
+extern "C" BOOL AnmSeqCtrl_IsEndStop(AnmSeqCtrl* __restrict this_) {
     return isEndStop(this_);
 }
 

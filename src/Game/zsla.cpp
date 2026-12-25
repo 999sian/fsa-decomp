@@ -163,7 +163,7 @@ void fn_802216E8(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
-u8 fn_801D21F0(void* anim);
+u8 AnmSeqCtrl_IsEndStop(void* anim);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 char* fn_802D6A9C(void);
 void* GetActorPool();
@@ -199,7 +199,7 @@ void fn_802224D0(void* this_) {
         }
         break;
     case 5:
-        if (*(s32*)(p + 0x24c) > 1 && fn_801D21F0(p + 0x270)) {
+        if (*(s32*)(p + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(p + 0x270)) {
             fn_80222668(this_, 6);
         } else if (*(s32*)(p + 0x24c) == 0x19) {
             Actor_PlaySound(this_, 0x400c6, 0);

@@ -142,7 +142,7 @@ extern "C" void fn_801B97C0(char* this_) {
 
 extern "C" s32 fn_801CF1B0(void* this_, s32 flag, f32 a, f32 b);
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
-extern "C" u8 fn_801D21F0(void* anim);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
 extern "C" void fn_801CD150(void* src, void* dst);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
@@ -367,7 +367,7 @@ extern "C" void fn_801B9A5C(char* mira, u8 wasHit) {
         }
         break;
     case 1:
-        if (*(s32*)(mira + 0x24c) > 1 && fn_801D21F0(mira + 0x270)) {
+        if (*(s32*)(mira + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(mira + 0x270)) {
             s32 flag = 0;
             if (*(u32*)(mira + 0x230) & 0x2000) {
                 flag = 1;
@@ -383,7 +383,7 @@ extern "C" void fn_801B9A5C(char* mira, u8 wasHit) {
         }
         break;
     case 2:
-        if (*(s32*)(mira + 0x24c) > 1 && fn_801D21F0(mira + 0x270)) {
+        if (*(s32*)(mira + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(mira + 0x270)) {
             s32 targetFacing = *(s32*)(mira + 0x98);
             s32 animFacing = 0;
             switch (*(u32*)(mira + 0x278)) {

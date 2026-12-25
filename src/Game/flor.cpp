@@ -83,7 +83,7 @@ extern "C" void fn_8020E268(char* this_) {
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, u32 c);
 extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" void fn_8020ED5C(char* this_, s32 st);
-extern "C" u8 fn_801D21F0(void* p);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
 extern "C" u8 fn_80230AD4(s32 i);
 extern "C" u8 fn_8022DE10(s32 id, s32 a);
@@ -312,7 +312,7 @@ extern "C" void fn_8020E438(char* this_) {
         Actor_PlaySound(this_, 0x50089, 0);
         break;
     case 2:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             if (*(s32*)(this_ + 0x2b8) >= 0) {
                 fn_8020ED5C(this_, 3);
             } else {
@@ -321,7 +321,7 @@ extern "C" void fn_8020E438(char* this_) {
         }
         break;
     case 3:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             Actor_PlaySound(this_, 0x50088, 0);
             if (*(s32*)(this_ + 0x2b8) >= 0 && florTryGrab(this_)) {
                 if (fn_80230AD4(*(s32*)(this_ + 0x2b8))) {
@@ -346,7 +346,7 @@ extern "C" void fn_8020E438(char* this_) {
         }
         break;
     case 5:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             fn_80230224(*(s32*)(this_ + 0x2b8), 0);
             if (fn_8022DE10(*(s32*)(this_ + 0x2b8), 2)) {
                 fn_8020ED5C(this_, 6);
@@ -356,12 +356,12 @@ extern "C" void fn_8020E438(char* this_) {
         }
         break;
     case 6:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             fn_8020ED5C(this_, 7);
         }
         break;
     case 7:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             JGeometry::TVec3f v2;
             JGeometry::TVec3f v1;
             f32 tmp[3];
@@ -387,12 +387,12 @@ extern "C" void fn_8020E438(char* this_) {
         }
         break;
     case 8:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             fn_8020ED5C(this_, 9);
         }
         break;
     case 9:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             fn_8020ED5C(this_, 0xa);
         }
         break;

@@ -9,7 +9,7 @@ struct State_801E667C {
 };
 extern "C" void fn_801E67C4(s32* this_, s32 flag);
 extern "C" void fn_801D1C18(s32* this_);
-extern "C" u8 fn_801D21F0(s32* this_);
+extern "C" u8 AnmSeqCtrl_IsEndStop(s32* this_);
 extern "C" s32 GetPlayerPosition(s32 idx);
 extern "C" void fn_80230498(s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_801D267C(void* this_);
@@ -42,7 +42,7 @@ extern "C" s32 fn_801E667C(s32* this_)
                 fn_80230498(i, GetPlayerPosition(i), val, 0xff, -0x80, -0x80, 1);
             }
         }
-        if (fn_801D21F0(this_ + 4) != 0) {
+        if (AnmSeqCtrl_IsEndStop(this_ + 4) != 0) {
             fn_801E67C4(this_, 3);
         }
         break;

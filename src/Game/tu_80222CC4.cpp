@@ -170,7 +170,7 @@ void fn_802216E8(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
-u8 fn_801D21F0(void* anim);
+u8 AnmSeqCtrl_IsEndStop(void* anim);
 s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, Vec_80222CC4* pos, u32 arg2, s32 a, s32 b);
 
 void fn_80222D5C(void* this_) {
@@ -205,7 +205,7 @@ void fn_80222D5C(void* this_) {
         }
         break;
     case 5:
-        if (p->mStateTimer > 1 && fn_801D21F0(&p->mAnimSub)) {
+        if (p->mStateTimer > 1 && AnmSeqCtrl_IsEndStop(&p->mAnimSub)) {
             Vec_80222CC4 pos(p->mPosX, p->mPosY, 0.0f);
             switch (p->mFacingDir) {
             case 0:

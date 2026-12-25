@@ -288,7 +288,7 @@ extern "C" void fn_800FE3EC(void*,s32,JGeometry::TVec3<f32>*,s32);
 extern "C" void fn_800FDEA0(void*,void*,void*,s32*,s16*,s32,f32);
 extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_801D21F0(void*);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void*);
 extern "C" void fn_801D1C18(void*);
 #pragma auto_inline off
 static inline void SHBL_updateTrail(u8* p) {
@@ -480,7 +480,7 @@ extern "C" void fn_8010CA44(u8* p) {
     }
     case 10:
         fn_80239914(&box,I(p,4),I(p,0x198));
-        if(fn_801D21F0(p+0x274)) {
+        if(AnmSeqCtrl_IsEndStop(p+0x274)) {
             fn_801CD950(&F(p,0x44),lbl_8053C4AC,lbl_8053C4B0);
             V(p,0xc)+=V(p,0x3c);
             if(SHBL_ground(p)) fn_8010C294(p,11);

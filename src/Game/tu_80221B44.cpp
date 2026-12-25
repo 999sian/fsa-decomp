@@ -175,7 +175,7 @@ void fn_802216E8(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
-u8 fn_801D21F0(void* anim);
+u8 AnmSeqCtrl_IsEndStop(void* anim);
 s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 void* fn_802D6A9C(void);
@@ -224,7 +224,7 @@ void fn_80221C4C(void* this_) {
         }
         break;
     case 5:
-        if (p->mStateTimer > 1 && fn_801D21F0(&p->mAnimSub)) {
+        if (p->mStateTimer > 1 && AnmSeqCtrl_IsEndStop(&p->mAnimSub)) {
             AnmSeqCtrl_SetSeq(&p->mAnimSub, 0x19, 0, 0);
             pos5 = p->mPos;
             pos5.y -= 22.0f;
@@ -236,14 +236,14 @@ void fn_80221C4C(void* this_) {
         }
         break;
     case 6:
-        if (p->mStateTimer > 1 && fn_801D21F0(&p->mAnimSub)) {
+        if (p->mStateTimer > 1 && AnmSeqCtrl_IsEndStop(&p->mAnimSub)) {
             AnmSeqCtrl_SetSeq(&p->mAnimSub, 0x1a, 0, 0);
             p->mStateTimer = 0;
             p->mState = 7;
         }
         break;
     case 7:
-        if (p->mStateTimer > 1 && fn_801D21F0(&p->mAnimSub)) {
+        if (p->mStateTimer > 1 && AnmSeqCtrl_IsEndStop(&p->mAnimSub)) {
             p->mSlamCount++;
             if (p->mSlamCount >= 3) {
                 AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir, 0, 0);

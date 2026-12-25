@@ -81,7 +81,7 @@ extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" u8 fn_801CD290(s32 owner);
 extern "C" s32 GetOppositeDir(s32 owner);
 extern "C" u8 fn_801E3250(s32 owner, s32 flag);
-extern "C" u8 fn_801D21F0(void* p);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801E2F40(void* this_);
 extern "C" void fn_801E2EE4(void* this_);
@@ -365,35 +365,35 @@ extern "C" void fn_801DEA70(void* this_) {
         if(z>=limit){*(f32*)(p+0x14)=limit;fn_801E1594(this_,1);}break;
     }
     case 5:
-        if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270)) {
+        if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270)) {
             *(s32*)(p+0x98)=GetOppositeDir(*(s32*)(p+0x98));
             f32 limit=lbl_8053F4A4;
             if(*(f32*)(p+0x14)>=limit){*(f32*)(p+0x14)=limit;fn_801E1594(this_,1);}
             else fn_801E1594(this_,4);
         }break;
     case 6:
-        if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270)){
+        if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270)){
             *(s32*)(p+0x98)=GetOppositeDir(*(s32*)(p+0x98));
             if(*(s32*)(p+0x2d0)>=0){fn_801E1594(this_,*(s32*)(p+0x2d0));*(s32*)(p+0x2d0)=-1;}
             else fn_801E1594(this_,1);
         }break;
     case 7:fn_801DF9D8(this_,found);break;
-    case 8:if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270))fn_801E1594(this_,9);break;
-    case 9:if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270))fn_801E1594(this_,10);break;
+    case 8:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))fn_801E1594(this_,9);break;
+    case 9:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))fn_801E1594(this_,10);break;
     case 10:
-        if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270) && fn_801D0DD4(this_)){
+        if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270) && fn_801D0DD4(this_)){
             if(fn_801E2F40(this_))fn_801E1594(this_,14);else fn_801E1594(this_,11);
         }break;
-    case 11:if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270))fn_801E1594(this_,12);break;
+    case 11:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))fn_801E1594(this_,12);break;
     case 12:
-        if((u8)pause || !fn_801D21F0(p+0x270))break;
+        if((u8)pause || !AnmSeqCtrl_IsEndStop(p+0x270))break;
         if(*(s32*)(p+0x24c)>=*(s32*)(p+0x250)){fn_801E1594(this_,13);break;}
         {s32 i=fn_801D05F8(this_,p+0xc,lbl_8053F480);if(i>=0){
             s32 dir=fn_801D0020(this_,p+0xc,i,0);
             if(dir!=*(s32*)(p+0x98)){*(s32*)(p+0x98)=dir;AnmSeqCtrl_SetSeq(p+0x270,*(s32*)(p+0x98)+8,0,0);}
         }}break;
     case 13:
-        if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270)){
+        if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270)){
         *(u32*)(p + 0x230) |= 0x4000;
         *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
         {
@@ -1468,7 +1468,7 @@ extern "C" void fn_801E0CF4(char* actor) {
         } else {
             animation = *(s32*)(self + 0x278);
             switch (animation) {case 0xd: case 0xe:
-            if (*(s32*)(self + 0x24c) > 1 && fn_801D21F0(self + 0x270)) {
+            if (*(s32*)(self + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(self + 0x270)) {
                 AnmSeqCtrl_SetSeq(self + 0x270, *(s32*)(self + 0x98), 2, 0);
             } }
         }

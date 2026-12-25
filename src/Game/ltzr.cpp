@@ -166,7 +166,7 @@ extern "C" void fn_8022E088(s32, s32, f32*);
 extern "C" void fn_8022DF48(s32);
 extern "C" s32 fn_801D05F8(void*, void*, f32);
 extern "C" u8 fn_801D217C(void*);
-extern "C" u8 fn_801D21F0(void*);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void*);
 extern "C" void fn_801CD950(f32*, f32, f32);
 extern "C" void fn_801BACE8(void*, s32);
 extern const f32 lbl_80542280;
@@ -317,7 +317,7 @@ extern "C" void fn_8033FE04(char* p) {
         }
         break;
     case 2:
-        if (*(s32*)(p + 0x24c) > 1 && fn_801D21F0(p + 0x270)) {
+        if (*(s32*)(p + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(p + 0x270)) {
             fn_801BACE8(p, 3);
         }
         break;
@@ -331,7 +331,7 @@ extern "C" void fn_8033FE04(char* p) {
         for (s32 i = 0; i < 4; i++) {
             ltzrTouch(p, i);
         }
-        if (*(s32*)(p + 0x24c) > 1 && fn_801D21F0(p + 0x270)) {
+        if (*(s32*)(p + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(p + 0x270)) {
             fn_801BACE8(p, 0);
         }
         break;

@@ -334,7 +334,7 @@ static inline void fobrApproach(f32* value, const f32 frames) {
 extern "C" const f32 lbl_8053F974;
 extern "C" const f32 lbl_8053F978;
 extern "C" void fn_8020AA78(u8* this_, s32 state);
-extern "C" u8 fn_801D21F0(void* p);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
 extern "C" u8 fn_801D217C(void* p);
 extern "C" void fn_80207ECC(void* p);
 extern "C" u8 fn_80207E58(void* p);
@@ -360,7 +360,7 @@ extern "C" void fn_8020A384(u8* this_) {
     }
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(lbl_8053F974, lbl_8053F974);
             ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(lbl_8053F978, lbl_8053F978);
             *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
@@ -371,7 +371,7 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 1:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
                 AnmSeqCtrl_SetSeq(this_ + 0x270, 2, 0, 0);
@@ -386,7 +386,7 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 2:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2a8));
             if (actor != 0) {
                 fn_80207ECC(actor);
@@ -395,17 +395,17 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 3:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             fn_8020AA78(this_, 4);
         }
         break;
     case 4:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             fn_8020AA78(this_, 5);
         }
         break;
     case 5:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
                 AnmSeqCtrl_SetSeq(this_ + 0x270, 2, 0, 0);
@@ -443,7 +443,7 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 7:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
                 AnmSeqCtrl_SetSeq(this_ + 0x270, 2, 0, 0);
@@ -476,7 +476,7 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 8:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
                 AnmSeqCtrl_SetSeq(this_ + 0x270, 2, 0, 0);
@@ -500,7 +500,7 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 9:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             switch (*(s32*)(this_ + 0x278)) {
             case 1:
                 AnmSeqCtrl_SetSeq(this_ + 0x270, 6, 0, 0);
@@ -516,7 +516,7 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 10:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2a8));
             if (actor != 0) {
                 fn_80207E24(actor);
@@ -525,7 +525,7 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 11:
-        if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             fn_8020AA78(this_, 0xc);
         }
         break;

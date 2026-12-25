@@ -363,7 +363,7 @@ extern "C" void fn_8021923C(u8* self) {
     int fn_8030AAF4(s32 i);
     u32 fn_80309D6C(void* w, s32 h, s32 flags);
     s32 fn_80230CFC(s32 i);
-    u8 fn_801D21F0(void* anim);
+    u8 AnmSeqCtrl_IsEndStop(void* anim);
     void* GetActorPool(void);
     s32 fn_801D0020(u8* self, f32* pos, s32 i, u8 c);
     void fn_80230534(s32);
@@ -496,7 +496,7 @@ extern "C" void fn_8021923C(u8* self) {
             Kepo_SetState(self, 5);
             break;
         } else {
-            if (fn_801D21F0(self + 0x270)) {
+            if (AnmSeqCtrl_IsEndStop(self + 0x270)) {
                 if (*(s32*)(self + 0x278) == 0) {
                     AnmSeqCtrl_SetSeq(self + 0x270, 1, 0, 0);
                 } else {
@@ -511,7 +511,7 @@ extern "C" void fn_8021923C(u8* self) {
     case 5:
         if (*(f32*)(self + 0x14) <= 16.0f) {
             *(f32*)(self + 0x14) = 16.0f;
-            if (fn_801D21F0(self + 0x270)) {
+            if (AnmSeqCtrl_IsEndStop(self + 0x270)) {
                 if (*(s32*)(self + 0x2b4) == 0) {
                     Kepo_SetState(self, 8);
                 } else {
@@ -589,7 +589,7 @@ extern "C" void fn_8021923C(u8* self) {
     case 11:
         if (!(*(f32*)(self + 0x14) >= 35.0f)) break;
         *(f32*)(self + 0x14) = 35.0f;
-        if (!fn_801D21F0(self + 0x270)) break;
+        if (!AnmSeqCtrl_IsEndStop(self + 0x270)) break;
         Kepo_SetState(self, 0xc);
         break;
     case 12:
@@ -598,7 +598,7 @@ extern "C" void fn_8021923C(u8* self) {
             *(u8*)(self + 0x11c) = 0;
             break;
         }
-        if(fn_801D21F0(self+0x270)) {
+        if(AnmSeqCtrl_IsEndStop(self+0x270)) {
             if(*(s32*)(self+0x278)==0) AnmSeqCtrl_SetSeq(self+0x270,1,0,0);
             else AnmSeqCtrl_SetSeq(self+0x270,0,0,0);
         }

@@ -666,7 +666,7 @@ extern "C" void Fall_SetState(char* this_, s32 state) {
 extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
-extern "C" u8 fn_801D21F0(void* p);
+extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
 extern "C" u8 IsGbaRoom(s32 room);
 extern "C" u8 fn_801CD1D0(s32 id);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
@@ -774,7 +774,7 @@ extern "C" void fn_801BBA0C(char* this_) {
                 break;
             }
             case 3:
-                if (fn_801D21F0(this_ + 0x270)) {
+                if (AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
                     AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
                 }
                 break;
@@ -787,7 +787,7 @@ extern "C" void fn_801BBA0C(char* this_) {
         } else if (*(f32*)(this_ + 0x14) <= 10.0f) {
             *(f32*)(this_ + 0x14) = 10.0f;
             Fall_SetState(this_, 3);
-        } else if (*(s32*)(this_ + 0x278) == 3 && fn_801D21F0(this_ + 0x270)) {
+        } else if (*(s32*)(this_ + 0x278) == 3 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
         }
         break;
@@ -795,10 +795,10 @@ extern "C" void fn_801BBA0C(char* this_) {
         if (fallTryGrab(this_)) {
             if (fn_8022DE10(*(s32*)(this_ + 0x2b8), 0)) {
                 Fall_SetState(this_, 4);
-            } else if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+            } else if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
                 Fall_SetState(this_, 5);
             }
-        } else if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
+        } else if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             Fall_SetState(this_, 5);
         }
         break;
