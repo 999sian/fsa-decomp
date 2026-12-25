@@ -363,7 +363,7 @@ extern "C" void fn_801DBCEC(char* p) {
 
 #include "JSystem/JGeometry/Vec.h"
 typedef JGeometry::TVec2<f32> IchlV2;
-extern "C" u8 fn_801DACAC(void* singleton, void* out);
+extern "C" u8 LinkMgr_GetLeaderPos(void* singleton, void* out);
 extern const f32 lbl_8053F300;
 
 static inline void ichlSub(IchlV2& out, const IchlV2& a, const IchlV2& b) {
@@ -377,7 +377,7 @@ extern "C" void fn_801DB6C8(char* p) {
     f32 ty;
     if (*(s32*)(p + 0x16c) == -1) {
         IchlV2 tmp;
-        if (fn_801DACAC(LinkMgr_Get(), &tmp)) {
+        if (LinkMgr_GetLeaderPos(LinkMgr_Get(), &tmp)) {
             *(f32*)(p + 0x2c4) = tmp.x;
             *(f32*)(p + 0x2c8) = tmp.y;
             *(f32*)(p + 0x2c4) += *(f32*)(p + 0x2cc);
@@ -518,7 +518,7 @@ extern "C" void Ichl_StartCircling(char* p) {
     *(f32*)(p + 0x2c8) = *(f32*)(p + 0x2c0);
     if (*(s32*)(p + 0x16c) == -1) {
         IchlVec3 leaderPos;
-        if (fn_801DACAC(LinkMgr_Get(), &leaderPos)) {
+        if (LinkMgr_GetLeaderPos(LinkMgr_Get(), &leaderPos)) {
             *(f32*)(p + 0x2cc) = *(f32*)(p + 0x2c4);
             *(f32*)(p + 0x2d0) = *(f32*)(p + 0x2c8);
             *(f32*)(p + 0x2cc) -= leaderPos.x;

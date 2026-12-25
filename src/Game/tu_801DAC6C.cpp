@@ -36,7 +36,7 @@ extern "C" LinkMgr* LinkMgr_Get(void) {
 extern const f32 lbl_8053F2D8;
 extern "C" u8 fn_801DC264(void* actor);
 
-extern "C" BOOL fn_801DACAC(const LinkMgr* mgr, Vec* out) {
+extern "C" BOOL LinkMgr_GetLeaderPos(const LinkMgr* mgr, Vec* out) {
     BOOL result = FALSE;
     s32 id = mgr->mId0;
     out->x = lbl_8053F2D8;
