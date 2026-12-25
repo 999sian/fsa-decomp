@@ -5,7 +5,7 @@ extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void fn_802075D8(void*, u16);
 extern "C" void v07__5ActorFv(void*);
-extern "C" u32 fn_801F37AC(void*, u32, void*, u32, u32, u32);
+extern "C" u32 Actor_ApplyHit(void*, u32, void*, u32, u32, u32);
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Box.h"
@@ -96,7 +96,7 @@ extern "C" void* fn_80209C14(void* this_, s16 freeFlag) {
 }
 
 extern "C" void fn_80209CA4(ItemBase* this_, u32 index, u32 value, void* pos, u32 buf) {
-    if ((u8)fn_801F37AC(this_, value, pos, 0, buf, index)) {
+    if ((u8)Actor_ApplyHit(this_, value, pos, 0, buf, index)) {
         this_->m230 &= ~0x80;
     }
 }

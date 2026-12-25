@@ -30,7 +30,7 @@ extern "C" u8 fn_801E1CF8(u8* this_);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* p, s32 idx);
 extern "C" void* GetPlayerPosition(s32 h);
-extern "C" s32 fn_801F37AC(u8* this_, s32 a, void* v, s32 b, s32 mode, s32 h);
+extern "C" s32 Actor_ApplyHit(u8* this_, s32 a, void* v, s32 b, s32 mode, s32 h);
 extern "C" s32 fn_801E2540(u8* this_) {
     s32 kind;
     s32 ret = 0;
@@ -154,7 +154,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
             } else {
                 JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
                 v.sub(*(JGeometry::TVec3<f32>*)(p + 0x3c));
-                ok = fn_801F37AC(this_, *(s32*)(p + 0x118), &v, 0, *(s32*)(p + 0x168), -1);
+                ok = Actor_ApplyHit(this_, *(s32*)(p + 0x118), &v, 0, *(s32*)(p + 0x168), -1);
                 if ((u8)ok) {
                     ret = 1;
                 }
@@ -261,7 +261,7 @@ extern "C" s32 fn_801E2A98(u8* this_) {
             }
         }
         if (*(u32*)(this_ + 0x230) & 0x10000) {
-            b26 = fn_801F37AC(this_, 0, &v28, 0, mode, h);
+            b26 = Actor_ApplyHit(this_, 0, &v28, 0, mode, h);
         }
     }
     return b26;

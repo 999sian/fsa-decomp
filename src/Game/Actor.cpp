@@ -114,7 +114,7 @@ void Actor_PlaySound(Actor* a, u32 code, u32 z);
 s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, s32 d);
 void* GetPlayerPosition(u32 i);
 u32 fn_8023B6CC(u32 i);
-u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i);
+u32 Actor_ApplyHit(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i);
 void fn_801CD150(void* src, f32* dst);
 u8 fn_801F23BC(Actor* a, u32 id, const JGeometry::TVec3f& f0C, const JGeometry::TVec3f& f18, const JGeometry::TBox2f& p80, f32* out1, f32* out2, u32 c);
 u8 isSamePlayerGroup(u32 i, s32 b);
@@ -788,7 +788,7 @@ static inline f32 ActorRand37AC(unsigned int* base, int multiplier, const f32 on
     out.bits = (base[0xB4 / 4] >> 9) | 0x3F800000;
     return out.value - one;
 }
-u32 fn_801F37AC(Actor* actor, u32 damage, void* sourcePos, u32 effectOffset, u32 hitType, u32 playerIndex)
+u32 Actor_ApplyHit(Actor* actor, u32 damage, void* sourcePos, u32 effectOffset, u32 hitType, u32 playerIndex)
 {
     // Apply damage and knockback once per attacker during the hit cooldown.
     s32 offsetY;
@@ -1272,7 +1272,7 @@ extern "C" u32 fn_801F2DB4(Actor* a, u32 b, u32 c, void* buf) {
         if (sel != 0) {
             JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)&a->field_0C);
             v -= *(JGeometry::TVec3<f32>*)&p->field_3C;
-            ok = fn_801F37AC(a, p->field_118, (Vec*)&v, 0, p->field_168, p->field_110);
+            ok = Actor_ApplyHit(a, p->field_118, (Vec*)&v, 0, p->field_168, p->field_110);
         } else {
             if (c != 0x48424D42) {
                 ok = 1;
@@ -1391,7 +1391,7 @@ extern "C" u8 fn_801F2FAC(Actor* a) {
     for (i = 0; (s32)i < 4; i++) {
         u32 buf[2];
         if ((s32)i == (s32)fn_801F285C(a, 0, buf, 1, i)) {
-            acc = (acc | fn_801F37AC(a, fn_8023B6CC(i), GetPlayerPosition(i), 0, buf[0], i)) & 0xff;
+            acc = (acc | Actor_ApplyHit(a, fn_8023B6CC(i), GetPlayerPosition(i), 0, buf[0], i)) & 0xff;
         }
     }
     return acc;

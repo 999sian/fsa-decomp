@@ -142,7 +142,7 @@ extern "C" void fn_80142684(Actor* this_) {
 }
 
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
-extern "C" u8 fn_801F37AC(Actor*,s32,void*,s32,s32,s32);
+extern "C" u8 Actor_ApplyHit(Actor*,s32,void*,s32,s32,s32);
 extern "C" s32 fn_801F3D94(Actor*,s32);
 extern "C" void SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void* GetActorPool();
@@ -189,7 +189,7 @@ extern "C" void fn_8014292C(Actor* p) {
         return;
     }
     if(POOH_S32(p,0x234)!=0) {
-        fn_801F37AC(p,0x80,&p->field_0C,3,0,-1);
+        Actor_ApplyHit(p,0x80,&p->field_0C,3,0,-1);
         POOH_S32(p,0x234)=0;
     }
     if(fn_801F3D94(p,1)!=0) {
@@ -243,7 +243,7 @@ extern "C" void fn_8014292C(Actor* p) {
             } else {
                 if(fn_801F2718(p,0x53504f54)>=0) {
                     Actor_PlaySound(p,0x40025,0);
-                    fn_801F37AC(p,0x80,&p->field_0C,3,0,-1);
+                    Actor_ApplyHit(p,0x80,&p->field_0C,3,0,-1);
                     return;
                 }
                 for(s32 i=0;i<4;i++) {

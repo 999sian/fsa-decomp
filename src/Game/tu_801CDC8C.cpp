@@ -459,7 +459,7 @@ extern "C" s32 fn_801F82CC(void* a, u8* b, u8 c, f32 d);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" u8 fn_801CC8E4(void);
-extern "C" u8 fn_801F37AC(u8* a, u32 b, f32* c, u32 d, u32 e, u32 f);
+extern "C" u8 Actor_ApplyHit(u8* a, u32 b, f32* c, u32 d, u32 e, u32 f);
 extern "C" u8 fn_801CEA60(u8* this_) {
     u8 result = 0;
     if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053EFC4 &&
@@ -473,7 +473,7 @@ extern "C" u8 fn_801CEA60(u8* this_) {
                 } else {
                     JGeometry::TVec3f vec = *(JGeometry::TVec3f*)(this_ + 0xc);
                     vec -= *(JGeometry::TVec3f*)(obj + 0x3c);
-                    result = fn_801F37AC(this_, *(u32*)(obj + 0x118), (f32*)&vec, 0, *(u32*)(obj + 0x168), *(u32*)(obj + 0x110));
+                    result = Actor_ApplyHit(this_, *(u32*)(obj + 0x118), (f32*)&vec, 0, *(u32*)(obj + 0x168), *(u32*)(obj + 0x110));
                 }
             }
             if (result != 0) {

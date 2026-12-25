@@ -20,7 +20,7 @@ extern const f32 lbl_8053F3C0;
 extern f32 lbl_8053F3C4;
 extern const f32 lbl_8053F3C8;
 
-extern "C" u8 fn_801F37AC(void*, s32, void*, s32, s32, s32);
+extern "C" u8 Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
 extern "C" void fn_801CB538(s32, void*, s32, s32);
 
 static inline bool canHitPlayer(u8* p, s32 idx) {
@@ -210,7 +210,7 @@ extern "C" u8 fn_801DD410(u8* p) {
         }
         for (i = 0; i < 4; ++i) {
             if (i == fn_801F285C(p, 0, &hitType, 1, i) && fn_80235448(i) &&
-                fn_801F37AC(p, 0, GetPlayerPosition(i), 0, hitType, i)) {
+                Actor_ApplyHit(p, 0, GetPlayerPosition(i), 0, hitType, i)) {
                 hit = 1;
                 break;
             }
@@ -228,7 +228,7 @@ extern "C" u8 fn_801DD410(u8* p) {
             *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F38C) {
             for (i = 0; i < 4; ++i) {
                 if (i == fn_801F285C(p, 0, &hitType, 1, i) && canHitPlayer(p, i)) {
-                    if (fn_801F37AC(p, fn_8023B6CC(i), GetPlayerPosition(i), 0, hitType, i)) hit = 1;
+                    if (Actor_ApplyHit(p, fn_8023B6CC(i), GetPlayerPosition(i), 0, hitType, i)) hit = 1;
                 }
             }
             if (hit) {
@@ -246,7 +246,7 @@ extern "C" u8 fn_801DD410(u8* p) {
                 if (i == fn_801F285C(p, contact, &hitType, 1, i)) {
                     fn_8023B6CC(i);
                     if (canHitPlayer(p, i)) {
-                        if (fn_801F37AC(p, 0, GetPlayerPosition(i), 0, hitType, i)) hit = 1;
+                        if (Actor_ApplyHit(p, 0, GetPlayerPosition(i), 0, hitType, i)) hit = 1;
                     } else {
                         fn_80237948(i, p + 0xc);
                         if (hitType == 1 && fn_801EAC20(p + 0x1dc, i)) {
@@ -270,7 +270,7 @@ extern "C" u8 fn_801DD410(u8* p) {
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F82CC(void*, void*, u8, f32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-extern "C" u8 fn_801F37AC(void*, s32, void*, s32, s32, s32);
+extern "C" u8 Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_801E62D4(void*);
 extern "C" u8 fn_801EAC54(void*, s32);
@@ -335,7 +335,7 @@ extern "C" u8 fn_801DDBE4(u8* boss) {
                 s32 previousHealth = *(s32*)(boss + 0x108);
                 JGeometry::TVec3f hitSource = *(JGeometry::TVec3f*)(boss + 0xc);
                 hitSource -= *(JGeometry::TVec3f*)(overlappingActor + 0x3c);
-                if (fn_801F37AC(boss, *(s32*)(overlappingActor + 0x118), &hitSource, 0, *(s32*)(overlappingActor + 0x168), *(s32*)(overlappingActor + 0x110)) &&
+                if (Actor_ApplyHit(boss, *(s32*)(overlappingActor + 0x118), &hitSource, 0, *(s32*)(overlappingActor + 0x168), *(s32*)(overlappingActor + 0x110)) &&
                     previousHealth != *(s32*)(boss + 0x108)) {
                     tookDamage = 1;
                     if (*(s32*)(boss + 0x248) != 0x11) *(s32*)(boss + 0x108) = previousHealth;

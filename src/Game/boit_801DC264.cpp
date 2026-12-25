@@ -205,7 +205,7 @@ struct BoitRupy {
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32* out, s32 b, s32 player);
 extern "C" void fn_8023B6CC(s32 player);
 extern "C" void* GetPlayerPosition(s32 player);
-extern "C" bool fn_801F37AC(void* this_, s32 a, void* pos, s32 b, s32 v, s32 player);
+extern "C" bool Actor_ApplyHit(void* this_, s32 a, void* pos, s32 b, s32 v, s32 player);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_Spawn(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -306,7 +306,7 @@ extern "C" bool fn_801DC3C4(u8* this_) {
             s32 id;
             if (fn_801F285C(this_, 0, &v, 1, i) == i) {
                 fn_8023B6CC(i);
-                if (fn_801F37AC(this_, 0, GetPlayerPosition(i), 0, v, i)) {
+                if (Actor_ApplyHit(this_, 0, GetPlayerPosition(i), 0, v, i)) {
                     result = true;
                     this_[0x2a8]++;
                     s32 room = *(s32*)(this_ + 0x4);

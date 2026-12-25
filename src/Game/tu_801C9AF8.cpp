@@ -31,7 +31,7 @@ extern "C" u8 fn_801C53C4(void* p);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F82CC(void* mgr, void* self, u8 room, f32 r);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" u8 fn_801F37AC(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c, s32 e);
+extern "C" u8 Actor_ApplyHit(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c, s32 e);
 extern "C" void Slk2_SetState(void* p, s32 st);
 
 extern "C" u8 fn_801CA0F8(char* p) {
@@ -52,7 +52,7 @@ extern "C" u8 fn_801CA0F8(char* p) {
             }
             JGeometry::TVec3f d(*(JGeometry::TVec3f*)(p + 0xc));
             d.sub(*(JGeometry::TVec3f*)(a + 0x3c));
-            r = fn_801F37AC(p, 0, &d, 0, *(s32*)(a + 0x168), *(s32*)(a + 0x110));
+            r = Actor_ApplyHit(p, 0, &d, 0, *(s32*)(a + 0x168), *(s32*)(a + 0x110));
             if (r) {
                 *(u8*)(a + 0x164) = 1;
                 if (*(s32*)(p + 0x248) == 0x10) {
@@ -237,7 +237,7 @@ extern "C" u8 fn_801C9EB8(char* p) {
                 mode = 3;
             }
         }
-        r = fn_801F37AC(p, 0, &d, 0, mode, idx);
+        r = Actor_ApplyHit(p, 0, &d, 0, mode, idx);
         if (r) {
             if (*(s32*)(p + 0x248) == 0x10) {
                 *(u32*)(p + 0x230) |= 0x800000;
@@ -580,7 +580,7 @@ extern "C" u8 fn_801CA564(char* p) {
             vel = *(JGeometry::TVec3f*)(p + 0x3c);
             for (j = 0; j < 4; j++) {
                 if (j == fn_801F285C(p, 0, &kind, 1, j)) {
-                    if (fn_801F37AC(p, fn_8023B6CC(j), ((JGeometry::TVec3f*)GetPlayerPosition(j)), 0, kind, j)) {
+                    if (Actor_ApplyHit(p, fn_8023B6CC(j), ((JGeometry::TVec3f*)GetPlayerPosition(j)), 0, kind, j)) {
                         found = 1;
                         *(s32*)(p + 0x338) = j;
                     }

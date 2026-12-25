@@ -132,7 +132,7 @@ extern "C" u8 fn_80206CA8(u8* p) {
 }
 
 extern "C" s32 fn_801F285C(u8* a, f32* b, u32* c, u32 e, s32 d);
-extern "C" u32 fn_801F37AC(u8* a, u32 x, void* p, u32 d, u32 buf, s32 i);
+extern "C" u32 Actor_ApplyHit(u8* a, u32 x, void* p, u32 d, u32 buf, s32 i);
 extern "C" u32 fn_8023B6CC(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_80205E0C(u8* p, s32 type);
@@ -147,7 +147,7 @@ extern "C" u8 fn_80206EFC(u8* p) {
         for (i = 0; i < 4; i++) {
             if (i == fn_801F285C(p, 0, &buf, 1, i)) {
                 fn_8023B6CC(i);
-                if ((u8)fn_801F37AC(p, 0, GetPlayerPosition(i), 0, buf, i)) {
+                if ((u8)Actor_ApplyHit(p, 0, GetPlayerPosition(i), 0, buf, i)) {
                     ret = 1;
                 }
             }
@@ -222,7 +222,7 @@ extern "C" s32 fn_802070B4(u8* p) {
                 mode = 3;
             }
         }
-        r = fn_801F37AC(p, 0, &d, 0, mode, idx);
+        r = Actor_ApplyHit(p, 0, &d, 0, mode, idx);
         if ((u8)r) {
             fn_80205E0C(p, 7);
         }

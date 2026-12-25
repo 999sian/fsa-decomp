@@ -40,7 +40,7 @@ extern "C" s32 fn_801F285C(void*, void*, void*, s32, s32);
 extern "C" u8 fn_802353AC(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
-extern "C" void fn_801F37AC(void*, s32, const JGeometry::TVec3<f32>*, s32, s32, s32);
+extern "C" void Actor_ApplyHit(void*, s32, const JGeometry::TVec3<f32>*, s32, s32, s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
@@ -82,7 +82,7 @@ extern "C" void fn_80348B40(u8* p) {
         }
     }
     if (B(p,0x265)==1) {
-        fn_801F37AC(p,fn_8023B6CC(I(p,0x24c)),GetPlayerPosition(I(p,0x24c)),0,1,-1);
+        Actor_ApplyHit(p,fn_8023B6CC(I(p,0x24c)),GetPlayerPosition(I(p,0x24c)),0,1,-1);
         s32 idx=I(p,0x250);
         if (idx>=0) {
             u8* actor=ActorPool_GetByHandle(GetActorPool(),idx);

@@ -29,7 +29,7 @@ extern "C" void fn_801D5D84(char* this_, s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F82CC(void* mgr, void* self, u8 room, f32 r);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" u8 fn_801F37AC(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c, s32 e);
+extern "C" u8 Actor_ApplyHit(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c, s32 e);
 extern "C" void fn_801D63D0(char* p);
 extern "C" void fn_801E4D54(char* p);
 extern "C" void fn_80217A74(char* p);
@@ -72,8 +72,10 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     if (inRoom) {
         x1 = *(f32*)(p + 0x5e0);
         y1 = *(f32*)(p + 0x5e4);
-        x2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e8) + x1;
-        y2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e9) + y1;
+        f32 w = *(u8*)(p + 0x5e8);
+        f32 h = *(u8*)(p + 0x5e9);
+        x2 = x1 + lbl_8053F510 * w;
+        y2 = y1 + lbl_8053F510 * h;
     } else {
         idx = *(s32*)(p + 0x5d8);
         u8* base = (u8*)fn_802D6A9C();
@@ -271,7 +273,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
         if (IsGbaRoom(*(void**)(item + 4))) {
             for (gbaPlayer = 0; gbaPlayer < 4; gbaPlayer++) {
                 if (fn_801F285C(item, 0, &hitType, 1, gbaPlayer) == gbaPlayer) {
-                    if (fn_801F37AC(item, fn_8023B6CC(gbaPlayer), GetPlayerPosition(gbaPlayer), 2, hitType, gbaPlayer)) {
+                    if (Actor_ApplyHit(item, fn_8023B6CC(gbaPlayer), GetPlayerPosition(gbaPlayer), 2, hitType, gbaPlayer)) {
                         tookDamage = 1;
                         if (fn_80235448(gbaPlayer)) {
                             *(u32*)(item + 0x230) |= 0x10000;
@@ -299,7 +301,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
             if (*(s32*)(item + 0x248) != 9) {
                 for (tvPlayer = 0; tvPlayer < 4; tvPlayer++) {
                     if (fn_801F285C(item, 0, &hitType, 1, tvPlayer) == tvPlayer && fn_80235448(tvPlayer)) {
-                        if (fn_801F37AC(item, fn_8023B6CC(tvPlayer), GetPlayerPosition(tvPlayer), 2, hitType, tvPlayer)) {
+                        if (Actor_ApplyHit(item, fn_8023B6CC(tvPlayer), GetPlayerPosition(tvPlayer), 2, hitType, tvPlayer)) {
                             f32 zero = lbl_8053F530;
                             *(u32*)(item + 0x230) |= 0x10000;
                             *(s32*)(item + 0xf8) = 0;
@@ -378,7 +380,7 @@ extern "C" u8 fn_801E4094(char* this_) {
                     if (obj != 0 && *(u32*)(obj + 0x1a0) == 0x48424D42 && *(u16*)(obj + 0x94) == 1) {
                         JGeometry::TVec3f d(*(JGeometry::TVec3f*)(this_ + 0xc));
                         d.sub(*(JGeometry::TVec3f*)(obj + 0x3c));
-                        ret = fn_801F37AC(this_, 0, &d, 2, *(s32*)(obj + 0x168), *(s32*)(obj + 0x110));
+                        ret = Actor_ApplyHit(this_, 0, &d, 2, *(s32*)(obj + 0x168), *(s32*)(obj + 0x110));
                         if (ret) {
                             *(u8*)(obj + 0x164) = 1;
                             f32 zero = 0.0f;

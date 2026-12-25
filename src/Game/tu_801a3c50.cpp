@@ -16,7 +16,7 @@ extern "C" f32 fn_801EE4F0();
 
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void* GetPlayerPosition(s32);
-extern "C" void fn_801F37AC(void*, s32, void*, s32, s32, s32);
+extern "C" void Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 
@@ -292,7 +292,7 @@ extern "C" s32 Saya_HandlePlayerAttack(void* actor, void* hitBox, void* contactP
         if (hitResult && (hitKind==1 || hitKind==2 || hitKind==5)) {
             JGeometry::TVec3<f32> impactPosition(*(JGeometry::TVec3<f32>*)((u8*)actor+0xc));
             impactPosition.sub(*(JGeometry::TVec3<f32>*)(attack+0x3c));
-            fn_801F37AC(actor,0,&impactPosition,3,0,-1);
+            Actor_ApplyHit(actor,0,&impactPosition,3,0,-1);
         }
     }
     return hitResult;
@@ -489,7 +489,7 @@ extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_8023AA18(void* a, s32 room, void* b);
 extern "C" s32 fn_8023B520(void);
 extern "C" void* GetPlayerPosition(s32 player);
-extern "C" void fn_801F37AC(void* this_, s32 a, void* pos, s32 b, s32 c, s32 d);
+extern "C" void Actor_ApplyHit(void* this_, s32 a, void* pos, s32 b, s32 c, s32 d);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 
 extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5) {
@@ -520,7 +520,7 @@ extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5) {
                 }
             }
             *(s32*)(this_ + 0x108) = d;
-            fn_801F37AC(this_, 0, GetPlayerPosition(id), 0, 4, -1);
+            Actor_ApplyHit(this_, 0, GetPlayerPosition(id), 0, 4, -1);
             if (*(s32*)(this_ + 0xBC) == 3) {
                 *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
             }
@@ -849,7 +849,7 @@ extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
             if (kind == 1 || kind == 2 || kind == 5 || kind == 16) {
                 JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xC));
                 pos.sub(*(JGeometry::TVec3f*)(other + 0x3C));
-                fn_801F37AC(this_, 0, &pos, 0, 3, -1);
+                Actor_ApplyHit(this_, 0, &pos, 0, 3, -1);
                 if (*(s32*)(this_ + 0xBC) == 3 || kind == 5) *(JGeometry::TVec3f*)(this_ + 0x3C) = JGeometry::TVec3f(0.0f, 0.0f, 0.0f);
             }
             return result;

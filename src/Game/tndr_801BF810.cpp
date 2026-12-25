@@ -570,7 +570,7 @@ extern "C" s32 FindPlayerTouchingBox(void* a, u32 id, void* out);
 extern "C" s32 fn_8023AD54(void* a, u32 id, void* out);
 extern "C" u8 fn_801CC538(s32 id, void* a, void* pos, s32* out);
 extern "C" void fn_801CC640(s32 id, s32* a, void* pos);
-extern "C" s32 fn_801F37AC(void* this_, s32 kind, void* pos, s32 a, s32 b, s32 id);
+extern "C" s32 Actor_ApplyHit(void* this_, s32 kind, void* pos, s32 a, s32 b, s32 id);
 
 extern "C" s32 fn_801BFAD0(char* this_) {
     if ((*(u32*)(this_ + 0x230) & 0x4000) ||
@@ -604,7 +604,7 @@ extern "C" s32 fn_801BFAD0(char* this_) {
         if (hit) {
             dir.set(v54.x, v54.y, v54.z);
         }
-        r = fn_801F37AC(this_, 4, &dir, 0, 0, id);
+        r = Actor_ApplyHit(this_, 4, &dir, 0, 0, id);
     }
     return r;
 }

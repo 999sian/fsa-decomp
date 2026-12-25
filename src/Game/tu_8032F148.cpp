@@ -1435,7 +1435,7 @@ extern "C" void fn_803324A8(char* actor) {
 extern "C" s32 fn_801F3D94(char* self, s32 n);
 extern "C" s32 fn_801F82CC(void* mgr, char* a, u8 c, f32 f);
 extern "C" void fn_801F3128(char* a, f32* out);
-extern "C" u8 fn_801F37AC(char* a, u32 x, void* p, u32 d, u32 buf, u32 i);
+extern "C" u8 Actor_ApplyHit(char* a, u32 x, void* p, u32 d, u32 buf, u32 i);
 extern "C" u32 fn_801F2DB4(char* a, u32 b, u32 c, void* buf);
 extern "C" u8 fn_801F2FAC(char* a);
 extern "C" void Actor_PlaySound(char* a, u32 code, u32 z);
@@ -1461,7 +1461,7 @@ static inline u8 enemyHitByFlame(char* p) {
             v.zero();
             fn_801F3128(flame, &v.x);
             v -= *(JGeometry::TVec3<f32>*)(flame + 0x3c);
-            hit = fn_801F37AC(p, *(u32*)(flame + 0x118), &v, 0, *(u32*)(flame + 0x168), *(u32*)(flame + 0x110));
+            hit = Actor_ApplyHit(p, *(u32*)(flame + 0x118), &v, 0, *(u32*)(flame + 0x168), *(u32*)(flame + 0x110));
         }
         if (hit) *(u8*)(flame + 0x164) = 1;
     }

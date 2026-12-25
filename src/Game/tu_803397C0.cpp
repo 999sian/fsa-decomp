@@ -307,7 +307,7 @@ extern "C" void fn_802359A4(void*,s32);
 extern "C" void fn_801F6718(void*,void*,s32,void*,s32,s32);
 extern "C" s32 GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
-extern "C" void fn_801F37AC(void*,s32,s32,s32,s32,s32);
+extern "C" void Actor_ApplyHit(void*,s32,s32,s32,s32,s32);
 extern const f32 lbl_80542114;
 extern const f32 lbl_80542118;
 extern const f32 lbl_8054211C;
@@ -337,10 +337,10 @@ case 1: if(getMapCellType((f32*)(self+0xc), *(s32*)(self + 0x4))!=0x21) {*(u8*)(
 *(s32*)(self + 0x260)=getMapTileId((f32*)(self+0xc), *(s32*)(self + 0x4)); fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x79); break;
 case 2: {s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-lbl_80542114,*(f32*)(self+0x10),lbl_805420E8);fn_8029D8F0(lbl_8053AC98,(f32*)&pos,room,1,0);break;}
 case 3: {
-s32 y; s32 x;f32 dy;f32 dx; f32 step; f32 zero; f32 off; off=lbl_80542118; step=lbl_80542114; zero=0.0f;
+s32 y; s32 x;f32 dx; f32 zero; f32 step; f32 off; f32 dy; off=lbl_80542118; step=lbl_80542114; zero=lbl_805420E8;
 for(x=0;x<6;x++){dx=step*x;for(y=0;y<6;y++){dy=step*y;
-s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-off,*(f32*)(self+0x10)-off,zero);pos.x+=dx;pos.y+=dy;fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x1b0);
-s32 room2=*(s32*)(self+4)+1;JGeometry::TVec3f pos2;pos2.set(*(f32*)(self+0xc)-off,*(f32*)(self+0x10)-off,zero);pos2.x+=dx;pos2.y+=dy;fn_802A381C(lbl_8053AC98,(f32*)&pos2,room2,0);
+s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;f32 by=*(f32*)(self+0x10)-off;f32 bx=*(f32*)(self+0xc)-off;pos.z=zero;pos.x=bx+dx;pos.y=by+dy;fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x1b0);
+s32 room2=*(s32*)(self+4)+1;JGeometry::TVec3f pos2;f32 bx2=*(f32*)(self+0xc)-off;f32 by2=*(f32*)(self+0x10)-off;pos2.z=zero;pos2.x=bx2+dx;pos2.y=by2+dy;fn_802A381C(lbl_8053AC98,(f32*)&pos2,room2,0);
 }}break;}
 case 4: {
 {s32 room=*(s32*)(self+4); f32 y=*(f32*)(self+0x10); y-=lbl_8054211C; JGeometry::TVec3f pos; pos.set(*(f32*)(self + 0xc)-lbl_8054211C,y,lbl_805420E8);fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x272);}
@@ -451,7 +451,7 @@ void* obj=fn_8022F340(i);
 fn_801F6718(GetActorPool(),obj,room,self+0xc,n,0);
 }
 s32 value=GetPlayerPosition(i);s32 other=fn_8023B6CC(i);
-fn_801F37AC(self,other,value,0,hit,i);
+Actor_ApplyHit(self,other,value,0,hit,i);
 *(s32*)(self + 0x230)=3;break;
 }}
 }}

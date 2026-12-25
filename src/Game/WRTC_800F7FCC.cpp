@@ -822,7 +822,7 @@ extern "C" void fn_800FA6B0(void* p)
     self[0x27a]++;
 }
 #pragma opt_propagation reset
-extern "C" void fn_801F37AC(void*, s32, void*, s32, s32, s32);
+extern "C" void Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
 extern "C" void fn_800FA944(char* this_) {
     u32 st = *(u32*)(this_ + 0xb0);
     if (st == 4 || st == 0x12 || *(u8*)(this_ + 0x256) != 0) {
@@ -834,7 +834,7 @@ extern "C" void fn_800FA944(char* this_) {
         if (*(u32*)(this_ + 0x268) == 0) {
             *(u32*)(this_ + 0x268) = 1;
         }
-        fn_801F37AC(this_, 0, this_ + 0xc, 3, 0, -1);
+        Actor_ApplyHit(this_, 0, this_ + 0xc, 3, 0, -1);
         Actor_PlaySound(this_, 0x40005, 0);
         JGeometry::TVec3<f32> v(0.0f, 0.0f, 0.0f);
         *(JGeometry::TVec3<f32>*)(this_ + 0x3c) = v;

@@ -91,7 +91,7 @@ extern "C" void fn_80343B48(char* this_) {
 extern "C" s32 fn_801F3D94(void*,s32);
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
-extern "C" void fn_801F37AC(void*,u32,void*,s32,s32,s32);
+extern "C" void Actor_ApplyHit(void*,u32,void*,s32,s32,s32);
 extern "C" s32 fn_801F82CC(void*,void*,u8,f32);
 extern "C" s32 fn_801F285C(void*,s32,s32,s32,s32);
 extern "C" void* GetPlayerPosition(s32);
@@ -208,7 +208,7 @@ extern "C" void fn_80343D90(BEEE* p) {
                         pos -= V7(obj, 0x3c);
                         p->mDefeatedBy = 1;
                         hit = true;
-                        fn_801F37AC(p, obj->field_118, &pos, 3, obj->field_168, obj->field_110);
+                        Actor_ApplyHit(p, obj->field_118, &pos, 3, obj->field_168, obj->field_110);
                     }
                 }
                 if (!hit) {
@@ -220,7 +220,7 @@ extern "C" void fn_80343D90(BEEE* p) {
                             pos -= V7(obj, 0x3c);
                             p->mDefeatedBy = 2;
                             hit = true;
-                            fn_801F37AC(p, obj->field_118, &pos, 3, obj->field_168, obj->field_110);
+                            Actor_ApplyHit(p, obj->field_118, &pos, 3, obj->field_168, obj->field_110);
                         }
                     }
                 }
