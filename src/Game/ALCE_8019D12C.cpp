@@ -98,7 +98,7 @@ struct VActor {
 };
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" void fn_8019D958(char* p);
+extern "C" void Alce_UpdateKind1(char* p);
 extern "C" void fn_8019D2AC(char* p);
 extern "C" void Alce_HitRoomEnemies(char* p);
 extern "C" void fn_801F0D20(char* p, s32 n);
@@ -140,7 +140,7 @@ extern "C" void fn_8019D12C(char* this_) {
         }
         break;
     case 1:
-        fn_8019D958(this_);
+        Alce_UpdateKind1(this_);
         break;
     case 2:
     case 3:
@@ -289,7 +289,7 @@ extern "C" void fn_8019D2AC(char* p) {
 /* ALCE (room-wide attack) of kind 1: on start (step 1) pause the game, burst effects at the
  * actor, the screen origin and every player in the room; then (step 2) shake the screen, hit
  * every enemy in the room at frame 190 and end the attack at frame 260. */
-extern "C" void fn_8019D958(char* this_) {
+extern "C" void Alce_UpdateKind1(char* this_) {
     s32 room;
     s32 player;
     f32 zero = 0.0f;
