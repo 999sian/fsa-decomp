@@ -588,6 +588,10 @@ extern "C" u8* fn_8015445C(s32 a);
 extern "C" s32 fn_801545E8(u8* a);
 extern "C" s32 fn_8015461C(u8* a);
 extern "C" void* fn_801546D0(const void* dst, const void* src);
+}
+inline void* VecCopy_8019::set(const void* src) { return fn_801546D0(this, src); }
+static inline s32 FrameOf(s32 dir, s32 step) { return dir * 8 + step; }
+extern "C" {
 extern "C" f32* fn_801544DC(u8* a);
 extern "C" f32 fn_801544E4(s16 a);
 extern "C" f32 fn_801544FC(s16 a);
