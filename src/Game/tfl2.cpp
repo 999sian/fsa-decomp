@@ -298,15 +298,6 @@ extern const f32 lbl_805414A8;
 extern const f32 lbl_805414B8;
 extern const f32 lbl_805414BC;
 extern const f64 lbl_805414A0,lbl_805414B0;
-static inline s32 tfl2ClampTile(s32 v) {
-    s32 r = v;
-    if (v < 0) {
-        r = 0;
-    } else if (v >= 0x200) {
-        r = 0x1ff;
-    }
-    return r;
-}
 // Index of the map tile at (x, y), in pixels from the room's corner
 static inline s32 tfl2TileIndex(s32 x, s32 y) {
     if (x < 0) {
