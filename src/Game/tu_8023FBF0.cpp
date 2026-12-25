@@ -4903,6 +4903,42 @@ inline s32 modeD(const char* p) { s32 linked; if (countB(p, linked) <= 1) return
 inline s32 modeE(const char* p, s32& me) { s32 linked; if (countSharing50090R(p, linked, me) <= 1) return 5; SHARING_MODE(p); }
 inline s32 modeF(const char* p, s32& linked) { s32 me; if (countSharing50090R(p, linked, me) <= 1) return 5; SHARING_MODE(p); }
 inline s32 modeG(const char* p, s32& c, s32& i) { if (countC(p, c, i) <= 1) return 5; SHARING_MODE(p); }
+inline s32 rankR(char* p, s32& l) {
+    s32 c; s32 i;
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    return c + 1;
+}
+inline s32 rankS(char* p) {
+    s32 c; s32 i;
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { s32 l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    return c + 1;
+}
+#define PADX(name, params, locals, mode, v, rank)                      \
+    inline bool name params {                                          \
+        bool ok;                                                       \
+        locals                                                         \
+        if (U8(p, 0xc80) == 0) ok = false;                             \
+        else if (U8(p, 0xcee) != 0) ok = false;                        \
+        else if (U8(p, 0x1215) != 0) ok = false;                       \
+        else if (U8(p, 0xca0) == 0) ok = false;                        \
+        else if (U8(p, 0xce9) == 0) ok = false;                        \
+        else ok = true;                                                \
+        if (!ok) return false;                                         \
+        if ((mode == 4 && (v = linkIdx(p)) != rank) || U8(p, 0x11ea) == 0) return false; \
+        return true;                                                   \
+    }
+PADX(padX1, (char* p, s32& v), , getModeLO(p, v), v, linkRank2(p))
+PADX(padX2, (char* p, s32& l), s32 v;, getModeLO(p, v), v, rankR(p, l))
+PADX(padX3, (char* p, s32& l), s32 v;, modeE(p, v), v, rankS(p))
+PADX(padX4, (char* p, s32& l), s32 v;, sharingMode50090R(p, l, v), v, linkRank2(p))
+PADX(padX5, (char* p, s32& l, s32& v), , getModeLO(p, v), v, rankR(p, l))
+PADX(padX6, (char* p, s32& l), s32 v;, sharingMode50090R(p, l, v), v, rankR(p, l))
+PADX(padX7, (char* p, s32& l, s32& v), , sharingMode50090R(p, l, v), v, rankR(p, l))
+PADX(padX8, (char* p), s32 v;, getModeLO(p, v), v, rankS(p))
 
 #pragma opt_strength_reduction off
 u8 fn_80250090(char* p) {
