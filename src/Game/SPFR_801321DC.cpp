@@ -525,68 +525,70 @@ extern "C" s32 fn_80132AE0(char* p) {
     return 0;
 }
 
-extern "C" void fn_80132B10(char* p)
+/* SPFR cutscene cues: while demo 0xE runs, switch the actor to the state whose start frame
+ * the demo clock has just reached (which states apply depends on the actor's script, 0 or 1). */
+extern "C" void fn_80132B10(char* actor)
 {
-    s32 state;
-    s32 v;
+    s32 script;
+    s32 frame;
 
     if (*(s32*)((char*)GetDemoState() + 4) == 0xe) {
-        char* ret = (char*)GetDemoState();
-        state = *(s32*)(p + 0x238);
-        v = *(s32*)(ret + 8);
-        switch (state) {
+        char* demo = (char*)GetDemoState();
+        script = *(s32*)(actor + 0x238);
+        frame = *(s32*)(demo + 8);
+        switch (script) {
         case 0:
-            if (v == SpfrStateStartFrames[5]) {
-                Spfr_SetState(p, 5);
-            } else if (v == SpfrStateStartFrames[6]) {
-                Spfr_SetState(p, 6);
-            } else if (v == SpfrStateStartFrames[7]) {
-                Spfr_SetState(p, 7);
-            } else if (v == SpfrStateStartFrames[8]) {
-                Spfr_SetState(p, 8);
-            } else if (v == SpfrStateStartFrames[9]) {
-                Spfr_SetState(p, 9);
-            } else if (v == SpfrStateStartFrames[10]) {
-                Spfr_SetState(p, 10);
-            } else if (v == SpfrStateStartFrames[11]) {
-                Spfr_SetState(p, 11);
-            } else if (v == SpfrStateStartFrames[12]) {
-                Spfr_SetState(p, 12);
-            } else if (v == SpfrStateStartFrames[13]) {
-                Spfr_SetState(p, 13);
-            } else if (v == SpfrStateStartFrames[14]) {
-                Spfr_SetState(p, 14);
-            } else if (v == SpfrStateStartFrames[15]) {
-                Spfr_SetState(p, 15);
-            } else if (v == SpfrStateStartFrames[16]) {
-                Spfr_SetState(p, 16);
-            } else if (v == SpfrStateStartFrames[17]) {
-                Spfr_SetState(p, 17);
-            } else if (v == SpfrStateStartFrames[18]) {
-                Spfr_SetState(p, 18);
-            } else if (v == SpfrStateStartFrames[19]) {
-                Spfr_SetState(p, 19);
-            } else if (v == SpfrStateStartFrames[20]) {
-                Spfr_SetState(p, 20);
-            } else if (v == SpfrStateStartFrames[21]) {
-                Spfr_SetState(p, 21);
+            if (frame == SpfrStateStartFrames[5]) {
+                Spfr_SetState(actor, 5);
+            } else if (frame == SpfrStateStartFrames[6]) {
+                Spfr_SetState(actor, 6);
+            } else if (frame == SpfrStateStartFrames[7]) {
+                Spfr_SetState(actor, 7);
+            } else if (frame == SpfrStateStartFrames[8]) {
+                Spfr_SetState(actor, 8);
+            } else if (frame == SpfrStateStartFrames[9]) {
+                Spfr_SetState(actor, 9);
+            } else if (frame == SpfrStateStartFrames[10]) {
+                Spfr_SetState(actor, 10);
+            } else if (frame == SpfrStateStartFrames[11]) {
+                Spfr_SetState(actor, 11);
+            } else if (frame == SpfrStateStartFrames[12]) {
+                Spfr_SetState(actor, 12);
+            } else if (frame == SpfrStateStartFrames[13]) {
+                Spfr_SetState(actor, 13);
+            } else if (frame == SpfrStateStartFrames[14]) {
+                Spfr_SetState(actor, 14);
+            } else if (frame == SpfrStateStartFrames[15]) {
+                Spfr_SetState(actor, 15);
+            } else if (frame == SpfrStateStartFrames[16]) {
+                Spfr_SetState(actor, 16);
+            } else if (frame == SpfrStateStartFrames[17]) {
+                Spfr_SetState(actor, 17);
+            } else if (frame == SpfrStateStartFrames[18]) {
+                Spfr_SetState(actor, 18);
+            } else if (frame == SpfrStateStartFrames[19]) {
+                Spfr_SetState(actor, 19);
+            } else if (frame == SpfrStateStartFrames[20]) {
+                Spfr_SetState(actor, 20);
+            } else if (frame == SpfrStateStartFrames[21]) {
+                Spfr_SetState(actor, 21);
             }
             break;
         case 1:
-            if (v == SpfrStateStartFrames[4]) {
-                Spfr_SetState(p, 4);
-            } else if (v == SpfrStateStartFrames[5]) {
-                Spfr_SetState(p, 5);
-            } else if (v == SpfrStateStartFrames[6]) {
-                Spfr_SetState(p, 6);
-            } else if (v == SpfrStateStartFrames[22]) {
-                Spfr_SetState(p, 0x16);
-            } else if (v == SpfrStateStartFrames[23]) {
-                Spfr_SetState(p, 0x13);
-            } else if (v == SpfrStateStartFrames[24]) {
-                Spfr_SetState(p, 0x14);
-            } else if (v == SpfrStateStartFrames[25]) {
-                Spfr_SetState(p, 0x19);
+            if (frame == SpfrStateStartFrames[4]) {
+                Spfr_SetState(actor, 4);
+            } else if (frame == SpfrStateStartFrames[5]) {
+                Spfr_SetState(actor, 5);
+            } else if (frame == SpfrStateStartFrames[6]) {
+                Spfr_SetState(actor, 6);
+            } else if (frame == SpfrStateStartFrames[22]) {
+                Spfr_SetState(actor, 22);
+            } else if (frame == SpfrStateStartFrames[23]) {
+                Spfr_SetState(actor, 19);
+            } else if (frame == SpfrStateStartFrames[24]) {
+                Spfr_SetState(actor, 20);
+            } else if (frame == SpfrStateStartFrames[25]) {
+                Spfr_SetState(actor, 25);
             }
             break;
         }
