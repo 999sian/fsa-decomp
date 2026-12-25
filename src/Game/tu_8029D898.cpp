@@ -795,7 +795,6 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
     return FALSE;
 }
 
-extern "C" u16 MapData_GetTile(void* mgr, u32 room, s32 idx);
 #pragma opt_propagation off
 extern "C" u32 fn_8029E888(char* self, const volatile JGeometry::TVec2<f32>* pos, void* p3, u32 room) {
     f32 x;
