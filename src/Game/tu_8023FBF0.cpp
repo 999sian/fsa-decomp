@@ -3812,7 +3812,10 @@ void fn_8024CD20(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 
                 box.i.x = pos.x;
                 box.f.x = pos.x;
                 box.f.y = pos.y;
-                if (box.intersect(*area)) {
+                if (box.i.x <= area->i.x) box.i.x = area->i.x;
+                if (pos.y <= area->i.y) box.i.y = area->i.y;
+                box.f.setMin(area->f);
+                if (box.isValid()) {
                     S32(p, 0xd3c) = a3;
                     U8(p, 0xd4e) = a4;
                 }
