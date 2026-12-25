@@ -4942,6 +4942,17 @@ PADX(padX5, (char* p, s32& l, s32& v), , getModeLO(p, v), v, rankR(p, l))
 PADX(padX6, (char* p, s32& l), s32 v;, sharingMode50090R(p, l, v), v, rankR(p, l))
 PADX(padX7, (char* p, s32& l, s32& v), , sharingMode50090R(p, l, v), v, rankR(p, l))
 PADX(padX8, (char* p), s32 v;, getModeLO(p, v), v, rankS(p))
+inline s32 rankRC(char* p, s32& l, s32& c) {
+    s32 i;
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    return c + 1;
+}
+PADX(padY1, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankRC(p, l, c))
+PADX(padY2, (char* p, s32& l, s32& c), s32 v;, modeA(p, v), v, rankRC(p, l, c))
+PADX(padY3, (char* p, s32& l, s32& c), s32 v;, sharingMode50090R(p, l, v), v, rankRC(p, l, c))
+PADX(padY4, (char* p, s32& c), s32 v; s32 l;, sharingMode50090R(p, l, v), v, rankRC(p, l, c))
 inline bool padShared(char* p, s32& linked) {
     bool ok;
     if (U8(p, 0xc80) == 0) ok = false;
