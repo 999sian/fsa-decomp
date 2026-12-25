@@ -82,6 +82,30 @@ struct TutlSpawner : public Actor {
     /* 0x288 */ JGeometry::TVec3<f32> mPathStart;
 };
 
+// Removes the rupees, fairies and other pickups that nobody has collected yet.
+static inline void detachIdlePickups()
+{
+    s32 count=I(GetActorPool(),0x1008);
+    s32 i=0;
+    s32 offset=i;
+    for(;i<count;offset+=4,i++) {
+        Actor* actor=*(Actor**)((char*)GetActorPool()+offset+8);
+        if(actor) {
+            u32 kind=actor->mActorId;
+            if(kind=='RUPY') {
+                s32 state=I(actor,0x230);
+                if(state==0 || (state>=15 && state<=16) || (state>=1 && state<=2) || state==9 || state==13) actor->detach();
+            } else if(kind=='ESRY') {
+                s32 state=I(actor,0x230);
+                if(state==0 || (state>=3 && state<=4) || state==10) actor->detach();
+            } else if(kind=='HNRY') {
+                if((I(actor,0x230)==0 || I(actor,0x230)==3 || I(actor,0x230)==4) && !B(actor,0x281)) actor->detach();
+            } else if(kind=='WDRY') actor->detach();
+            else if(kind=='BRRY' && I(actor,0x230)==0) actor->detach();
+        }
+    }
+}
+
 #pragma opt_lifetimes off
 extern "C" void fn_80352870(Actor* self)
 {
