@@ -36,12 +36,6 @@ static inline void ezryPlaySe(s32 id) {
     fn_8043D67C(lbl_8053AED0, id, 0, ezryCount());
 }
 
-struct EzrySaveSlot {
-    u8 pad_00[0x87];
-    u8 unk_87_0 : 7;
-    u8 mForceGemSeen : 1;  // 0x87, force gems explained to the player already
-};
-
 static inline void ezrySetFlags(u8* flags, u8 mask) {
     *flags |= mask;
 }
