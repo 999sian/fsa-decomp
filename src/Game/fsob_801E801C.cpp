@@ -59,6 +59,32 @@ default: {
 }}
 outX=x;outY=y;
 }
+static inline void fsobSampleP(char* p, u8 seg, u8 step, f32& outX, f32& outY) {
+char* q=p+seg*8;
+const f32* px1=(const f32*)(q+0x2b0); const f32* py1=(const f32*)(q+0x2b4);
+const f32* px2=(const f32*)(q+0x2b8); const f32* py2=(const f32*)(q+0x2bc);
+const f32* px0=(const f32*)(q+0x2a8); const f32* py0=(const f32*)(q+0x2ac);
+const f32* px3=(const f32*)(q+0x2c0); const f32* py3=(const f32*)(q+0x2c4);
+f32 x,y;
+switch (step) {
+case 0: x=*px1; y=*py1; break;
+case 16: x=*px2; y=*py2; break;
+default: {
+ f32 t, x2, x0, x3, x1;
+ f32 y0,y1,y2,y3;
+ if (seg==0) { x0=*(f32*)(p+0x2b0); y0=*(f32*)(p+0x2b4); }
+ else { x0=*px0; y0=*py0; }
+ u8 n=*(u8*)(p+0x2ad);
+ x2=*px2; y2=*py2;
+ x1=*px1; y1=*py1;
+ if(seg==n-2) { x3=x2; y3=y2; } else { x3=*px3; y3=*py3; }
+ t=0.0625f*(f32)step;
+ y=fn_801CD6D8(y0,y1,y2,y3,t);
+ x=fn_801CD6D8(x0,x1,x2,x3,t);
+ break;
+}}
+outX=x;outY=y;
+}
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 
