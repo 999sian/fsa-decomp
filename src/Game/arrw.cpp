@@ -142,7 +142,7 @@ struct ArrwResMgr {
     virtual void v3();
     virtual void* get(u32 type, const char* name);
 };
-extern const char lbl_8046630C[];
+extern const char sArrwSpriteFile[];
 extern char* lbl_8053AAF8;
 extern char* lbl_8053AB10;
 extern const f32 lbl_8053D7C0;
@@ -179,7 +179,7 @@ extern "C" void Arrw_Draw(char* p) {
         }
         s32 id = *(s32*)(p + 0x268) + 0x4c;
         if (*(s32*)(p + 4) < 8) {
-            void* res = (*(ArrwResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, lbl_8046630C);
+            void* res = (*(ArrwResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sArrwSpriteFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, res, lbl_8053D7C0, lbl_8053D7C0, id, &prm);
         }
         s32 eff = 0x4c;
