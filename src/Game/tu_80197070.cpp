@@ -1187,8 +1187,8 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EC70(&v, lbl_8053E370);
         fn_8017EB1C(lbl_8053E3F0);
         if (*(s32*)(this_ + 0x234) != 0) break;
-        *(s32*)(this_ + 0x254) = tbl->t44[*(s32*)(this_ + 0x244)];
-        *(s32*)(this_ + 0x234) = tbl->t60[*(s32*)(this_ + 0x244)];
+        *(s32*)(this_ + 0x254) = sLandFrames[*(s32*)(this_ + 0x244)];
+        *(s32*)(this_ + 0x234) = sLandDelays[*(s32*)(this_ + 0x244)];
         if (*(s32*)(this_ + 0x244) == 1) {
             for (i = 0; i < 13; i++) {
                 void* e = *(void**)(this_ + 0x304 + i * 4);
