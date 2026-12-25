@@ -40,8 +40,6 @@ extern "C" void Actor_DrawTexture(void*,void*,DrawRec*,s32,f32,f32,f32);
 extern "C" u32 lbl_8053AB70;
 extern "C" s32 lbl_80539F98;
 extern const char lbl_80466E50[],lbl_80466E60[];
-struct GrokDrawTable {f32 bodyOffs[2][2];f32 spawnOffs[2][2];s32 framesA[2][4];s32 delayA;u8 pad44[0xc];s32 framesB[2][2];u8 pad60[0x20];const char* normal[30];f32 normalY[30];const char* special[28];f32 specialY[28];};
-extern GrokDrawTable lbl_804A13E0;
 static f32 sBodyOffs[2][2] = {{0, 8}, {16, 8}};
 static f32 sSpawnOffs[2][2] = {{24, -8}, {-24, -8}};
 static s32 sFramesA[2][4] = {{0, 1, 0, 1}, {8, 9, 8, 9}};
