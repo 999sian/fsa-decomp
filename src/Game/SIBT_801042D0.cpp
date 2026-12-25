@@ -86,28 +86,31 @@ struct SibtActor : public Actor {
     /* 0x246 */ u8 mBgmRequest;   /* 1: start BGM, 2: start BGM variant, 0: none */
 };
 
+/* SIBT draw: the entrance backdrop, then its door (slid by mDoorOffsetY) unless the
+ * entrance has none, then the overlay drawn on top, all at the actor's position. */
 extern "C" void fn_801042D0(Actor* this_) {
+    SibtActor* actor = (SibtActor*)this_;
     DrawRec rec;
-    JGeometry::TVec3<f32> pos(this_->field_0C);
+    JGeometry::TVec3<f32> pos(actor->field_0C);
     rec.b1d = -1;
     rec.b24 = 1;
     rec.b21 = 1;
-    void* tex = fn_804032E8(0x54494D47, sBaseTextures[*(s32*)((u8*)this_ + 0x238)]);
-    Actor_DrawTexture(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
-    if (*(s32*)((u8*)this_ + 0x234) != 1) {
-        this_->field_0C.y += lbl_8053C1FC * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[*(s32*)((u8*)this_ + 0x238)]) + *(f32*)((u8*)this_ + 0x240);
-        if (*(f32*)((u8*)this_ + 0x240) < lbl_8053C200) rec.b1d = 1;
+    void* tex = fn_804032E8('TIMG', sBaseTextures[actor->mStyle]);
+    Actor_DrawTexture(actor, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
+    if (actor->mMode != 1) {
+        actor->field_0C.y += lbl_8053C1FC * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[actor->mStyle]) + actor->mDoorOffsetY;
+        if (actor->mDoorOffsetY < lbl_8053C200) rec.b1d = 1;
         else rec.b1d = 0;
-        tex = fn_804032E8(0x54494D47, sDoorTextures[*(s32*)((u8*)this_ + 0x238)]);
-        Actor_DrawTexture(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
-        this_->field_0C.y = pos.y;
+        tex = fn_804032E8('TIMG', sDoorTextures[actor->mStyle]);
+        Actor_DrawTexture(actor, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
+        actor->field_0C.y = pos.y;
     }
-    if (*(s32*)((u8*)this_ + 0x238) == 5 && *(s32*)((u8*)this_ + 0x234) == 0) rec.b1d = 0;
+    if (actor->mStyle == 5 && actor->mMode == 0) rec.b1d = 0;
     else rec.b1d = 2;
-    this_->field_0C.y += lbl_8053C1FC * ((f32)lbl_8049C3B8[1] + sTopOffsetY[*(s32*)((u8*)this_ + 0x238)]);
-    tex = fn_804032E8(0x54494D47, sTopTextures[*(s32*)((u8*)this_ + 0x238)]);
-    Actor_DrawTexture(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
-    this_->field_0C.y = pos.y;
+    actor->field_0C.y += lbl_8053C1FC * ((f32)lbl_8049C3B8[1] + sTopOffsetY[actor->mStyle]);
+    tex = fn_804032E8('TIMG', sTopTextures[actor->mStyle]);
+    Actor_DrawTexture(actor, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
+    actor->field_0C.y = pos.y;
 }
 #pragma opt_propagation reset
 
