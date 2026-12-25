@@ -245,6 +245,7 @@ extern "C" f32 fn_80154378(f32 value);
 extern "C" Vec* fn_801544DC(Actor* actor);
 extern "C" s32 Player_GetFacingByIndex(s32 player);
 extern "C" u8 fn_801F6758(void* pos, s32 room, f32 margin);
+extern "C" s32 fn_80154310(u32 type, u32 owner, const Vec* position, u32 parameter, s32 arg6, s32 arg7);
 extern const f32 lbl_8053D2CC, lbl_8053D2D0, lbl_8053D2D4, lbl_8053D2D8, lbl_8053D2DC, lbl_8053D2E0, lbl_8053D2E4;
 extern "C" void fn_80150284(Actor* actor)
 {
