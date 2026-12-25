@@ -33,7 +33,7 @@ extern const char lbl_804718D0[];
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802F86CC(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
 extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
-extern "C" void fn_803075AC(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Actor_SyncSpriteToGba(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
 
 extern "C" char __vt__4OSIN[];
@@ -71,7 +71,7 @@ extern "C" void fn_80327724(u8* this_) {
                 void* res = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_804718D0);
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, &rec, 1.0f, 1.0f);
             }
-            fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x234) + 0x141,
+            Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x234) + 0x141,
                         *(s32*)(this_ + 0x240) != 0, 2, -1, 0, 0, 0);
         } else {
             void* res = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->vf18(0x54494d47, lbl_804AB518[*(s32*)(this_ + 0x250)]);

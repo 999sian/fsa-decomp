@@ -70,13 +70,13 @@ extern "C" u32 fn_80145FC0(Actor* a, s32 b, void* c) {
 extern "C" const f32 lbl_8053D048;
 extern "C" char lbl_80465BC0[];
 extern "C" void Actor_DrawSprite(void* this_, void* p, s32 n, void* ids, s32 flag, f32 fa, f32 fb);
-extern "C" void fn_803075AC(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
+extern "C" void Actor_SyncSpriteToGba(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" void fn_801461E4(void* this_) {
     DrawRec rec;
     rec.b2d = 1;
     if (*(s32*)((u8*)this_ + 0x234) >= 0x100 || (*(s32*)((u8*)this_ + 0x234) & 2) == 0) {
         Actor_DrawSprite(this_, lbl_80465BC0, 0x2c, rec.ids, 1, lbl_8053D048, lbl_8053D048);
-        fn_803075AC(*(void**)((u8*)this_ + 0x198), *(void**)((u8*)this_ + 4), (u8*)this_ + 0xc, 0x2c, 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(*(void**)((u8*)this_ + 0x198), *(void**)((u8*)this_ + 4), (u8*)this_ + 0xc, 0x2c, 0, 2, -1, 0, 0, 0);
     }
 }
 

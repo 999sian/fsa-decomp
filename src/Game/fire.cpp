@@ -436,7 +436,7 @@ extern f32 lbl_80540B7C;
 extern void* lbl_8053AB10;
 extern "C" u8 fn_8022CCAC(void* p);
 extern "C" u8 fn_80230188(void* p);
-extern "C" void fn_803075AC(void* a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
+extern "C" void Actor_SyncSpriteToGba(void* a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 #include "JSystem/JUtility/TColor.h"
 extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, JGeometry::TVec3<f32>* pos, GXColor color, f32 size);
 static inline void drawShadow(s32 room, JGeometry::TVec3<f32>* pos, f32 size, u8 alpha = 0x80) {
@@ -460,7 +460,7 @@ extern "C" void fn_802BB1F8(char* p) {
     n = *(s32*)(p + 4);
     if (n >= 8) {
         if (type == 0 || type == 3 || type == 4 || type == 5) {
-            fn_803075AC(*(void**)(p + 0x198), n, p + 0xc, 0x109 + *(s32*)(p + 0x26c) + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)(p + 0x198), n, p + 0xc, 0x109 + *(s32*)(p + 0x26c) + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
             return;
         }
         if (type == 1) {
@@ -486,7 +486,7 @@ extern "C" void fn_802BB1F8(char* p) {
             v.y += lbl_80540B64;
             break;
         }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), &v, 0xf1 + *(s32*)(p + 0x26c) + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), &v, 0xf1 + *(s32*)(p + 0x26c) + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
         return;
     } else {
         k = *(s32*)(p + 0x98);

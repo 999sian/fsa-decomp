@@ -59,7 +59,7 @@ extern "C" s32 fn_8023CB24(s32 holder);
 extern "C" s32 fn_8023CA88(s32 holder);
 extern "C" void Actor_DrawSprite(Actor* a, const char* name, s32 id, YasiDrawParam* param, s32 p5, f32 f6, f32 f7);
 extern "C" void fn_80307AC8(u32 x, u32 y, void* v, s32 p, s32 p6, u32 u, s32 minus1);
-extern "C" void fn_803075AC(u32 x, u32 y, void* v, s32 p, s32 sign, s32 two, s32 minus1, u8 p7, u32 u, s32 zero);
+extern "C" void Actor_SyncSpriteToGba(u32 x, u32 y, void* v, s32 p, s32 sign, s32 two, s32 minus1, u8 p7, u32 u, s32 zero);
 
 
 extern "C" u32 fn_801F132C(Actor* a, s32 b, s32 c, s32* d);
@@ -141,7 +141,7 @@ extern "C" void fn_8034CC98(Actor* a) {
         flag = -1;
         fn_80307AC8(a->field_198, a->field_04, &a->field_0C, 0xc, 0, 0, -1);
     } else {
-        fn_803075AC(a->field_198, a->field_04, &a->field_0C, 0x2b, 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba(a->field_198, a->field_04, &a->field_0C, 0x2b, 0, 2, -1, 1, 0, 0);
     }
     Actor_DrawSprite(a, lbl_804721B0, 0x2b, &param, flag, 1.0f, 1.0f);
     JGeometry::setTVec3f(&saved.x, &a->field_0C.x);
@@ -336,7 +336,11 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                 JGeometry::TVec3<f32> current(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 JGeometry::TVec3<f32> previous(p->playerStates[i].position);
                 if(p->playerStates[i].field_00==0) {
-                    if(Rck2_Dist2D(current,previous)>2.0f)
+                    f32 dx=current.x-previous.x;
+                    f32 dy=current.y-previous.y;
+                    f32 xx=dx*dx;
+                    f32 yy=dy*dy;
+                    if(JGeometry::TUtil<f32>::sqrt(xx+yy)>2.0f)
                         fn_8023DFF4(i, &(previous-current));
                 }
                 if(p->directions[i]==p->direction) *out++=*fn_8023E7B0(i);
@@ -380,9 +384,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
             }
         }
         break;
-    case 2:
-        p->v07();
-        break;
+    case 2: p->v07();break;
     }
     if((p->state==1 && p->field_0C.z>0.0f) || p->state==2) {
         p->timer--;

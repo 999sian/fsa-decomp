@@ -10,7 +10,7 @@ extern "C" u8* lbl_8053AB10;
 extern "C" f32 lbl_80540490;
 extern "C" const char lbl_8046C0E8[];
 extern "C" void fn_802F86CC(void*, void*, void*, s32, s32, f32, f32);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" char lbl_804CFF68[];
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void (*)(void*), void*);
@@ -67,7 +67,7 @@ extern "C" void fn_8028A39C(Actor* this_) {
         void* res = mgr->vf18('SOB ', lbl_8046C0E8);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0x24, res, id, 0, lbl_80540490, lbl_80540490);
     }
-    fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0x24, *(s32*)(p + 0x23c) + 0x147, 0, 1, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0x24, *(s32*)(p + 0x23c) + 0x147, 0, 1, -1, 0, 0, 0);
 }
 
 /* 'PESW': a switch one player grabs and pulls down. It slides back when let go, unless pulled all the way. */

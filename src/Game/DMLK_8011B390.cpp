@@ -178,7 +178,7 @@ extern "C" void DmlkActor_UpdateTimeline(u8* this_) {
 extern "C" void fn_8010DF58(u8* this_);
 extern "C" void Actor_DrawShadow(s32 a, u8* b, u8* c, s32 d, char* e, u8* f, s32 g);
 extern "C" void fn_802F86CC(void* a, u8* b, void* c, s32 d, f32 e, f32 f, void* g);
-extern "C" void fn_803075AC(void* a, s32 b, u8* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
+extern "C" void Actor_SyncSpriteToGba(void* a, s32 b, u8* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" char lbl_80464B84[];
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
@@ -245,7 +245,7 @@ extern "C" void fn_8011C118(u8* this_) {
         void* res = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_80464B84);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C7F8, lbl_8053C7F8, 0);
     }
-    fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x280), 0, 1, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x280), 0, 1, -1, 0, 0, 0);
 }
 
 extern "C" const f32 lbl_8053C844;

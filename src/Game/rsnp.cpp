@@ -30,12 +30,12 @@ extern "C" void* fn_80354A44(RsnpActor* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_803075AC(u32 a, u32 id, void* pos, u32 type, u32 p5, u32 p6, s32 p7, u32 p8, u32 p9, u32 p10);
+extern "C" void Actor_SyncSpriteToGba(u32 a, u32 id, void* pos, u32 type, u32 p5, u32 p6, s32 p7, u32 p8, u32 p9, u32 p10);
 extern "C" void detach__5ActorFv(void* actor);
 
 // RSNP draw (vtable slot 6)
 extern "C" void fn_80354AA4(RsnpActor* p) {
-    fn_803075AC(p->mRoomHandle, p->mRoomId, &p->mPosX, 0x3cd, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(p->mRoomHandle, p->mRoomId, &p->mPosX, 0x3cd, 0, 2, -1, 0, 0, 0);
 }
 
 // RSNP update (vtable slot 3): detaches after 50 frames

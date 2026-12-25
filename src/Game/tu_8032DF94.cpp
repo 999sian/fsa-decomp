@@ -11,7 +11,7 @@ extern "C" char lbl_80471A50[];
 extern "C" void* lbl_8053AB10;
 extern "C" void fn_802F86CC(void*, void*, void*, s32, DrawRec*, f32, f32);
 extern "C" void Actor_DrawSprite(Actor*, void*, s32, DrawRec*, s32, f32, f32);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 struct FsaResourceManager {
     virtual void v00();
     virtual void v01();
@@ -118,7 +118,7 @@ extern "C" void fn_8032DF94(Ry02* p) {
             fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
         }
     }
-    fn_803075AC((void*)p->field_198, p->mRoom, &p->mPos,
+    Actor_SyncSpriteToGba((void*)p->field_198, p->mRoom, &p->mPos,
         p->mFrame + lbl_804AB810[p->mKind], 0, 2, -1, 0, 0, 0);
 }
 

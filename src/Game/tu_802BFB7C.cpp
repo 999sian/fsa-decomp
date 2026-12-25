@@ -16,7 +16,7 @@ extern "C" f32 lbl_80540C44;
 extern "C" char lbl_8046D54C[];
 extern "C" u8* lbl_8053AB10;
 extern "C" void Actor_DrawSprite(void* a, const char* name, s32 id, void* rec, s32 p5, f32 f6, f32 f7);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 struct Col4;
 extern "C" void LightRenderer_DrawShadow(void*, s32, void*, Col4, f32);
 extern "C" u8* fn_8020D58C(void);
@@ -300,11 +300,11 @@ extern "C" void fn_802C0278(char* p) {
     } else if ((*(s32*)(p + 0x248) == 0 || (*(s32*)(p + 0x248) != 0 && (*(s32*)(p + 0x248) & 3) == 0)) &&
                (*(s32*)(p + 0x254) >= 0x78 || (*(s32*)(p + 0x254) != 0 && (*(s32*)(p + 0x254) & 3) == 0))) {
         if (*(f32*)(p + 0x14) != lbl_80540C40) {
-            fn_803075AC(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x40, 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x40, 0, 2, -1, 0, 0, 0);
         } else if (*(s32*)(p + 0x23c) == 2) {
-            fn_803075AC(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x20c, 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x20c, 0, 2, -1, 0, 0, 0);
         } else {
-            fn_803075AC(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x182, 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x182, 0, 2, -1, 0, 0, 0);
         }
     }
     s32 room = *(s32*)(p + 4);

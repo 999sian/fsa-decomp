@@ -28,7 +28,7 @@ extern const f32 lbl_805418F0;
 extern const f32 lbl_805418F4;
 extern const char lbl_80471620[];
 extern "C" void* lbl_804AADD8[];
-extern "C" void fn_803075AC(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef, s32 flag,
+extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef, s32 flag,
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
 extern "C" void __dt__5ActorFv(void* this_, int how);
@@ -39,7 +39,7 @@ extern "C" void fn_803172DC(char* p) {
     if (st == 12 || st == 11) {
         return;
     }
-    fn_803075AC(*(u32*)(p + 0x198), *(u32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x23c) + 0xc0, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(u32*)(p + 0x198), *(u32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x23c) + 0xc0, 0, 2, -1, 0, 0, 0);
     Actor_DrawSprite(p, lbl_80471620, *(s32*)(p + 0x23c) + 0xc0, 0, 7, lbl_805418C4, lbl_805418C4);
 }
 

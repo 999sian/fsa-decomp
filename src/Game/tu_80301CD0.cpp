@@ -1590,14 +1590,17 @@ static inline void packetHeaderBits(u8* p,s32 owner,int player) {
 
 
 
+#pragma opt_propagation on
 extern "C" void fn_80306A94(void* ctx,int player) {
     if(((u8*)lbl_8053AAF8)[0x82] & (u8)(1<<player))
         ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=5;
     else ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=14;
     GbaLink_WritePacketHeader((s32)ctx,player);
+    Hi_80301CD0* firstFlags;
+    u8* p;
     s32 owner=fn_8022EA0C(player);
-    u8* p=gGbaLinkPackets+player*0x68;
-    Hi_80301CD0* firstFlags=(Hi_80301CD0*)(p+1);
+    p=gGbaLinkPackets+player*0x68;
+    firstFlags=(Hi_80301CD0*)(p+1);
     for(s32 i=0;i<4;i++) {
         u32 slot=fn_802340A0(i);
         if(!fn_8023F264(i) || !fn_8023188C(i) || fn_8023DE58(owner)<8) goto empty;
@@ -1665,9 +1668,10 @@ nextPlayer:;
             u8* nextSlot=p+(i+1)*4;
             s32 b=fn_803074A4(((Slot_80301CD0*)(nextSlot+0x18))->type,q[0x1c] | (((Slot_80301CD0*)(nextSlot+0x18))->idHi<<8));
             if(q[0x1d]!=0xe0 && (a<b || (a==b && q[0x19]<q[0x1d]))) {
-                u32 tmp=*(u32*)(nextSlot+0x18);
-                *(u32*)(nextSlot+0x18)=*(u32*)(q+0x18);
-                *(u32*)(q+0x18)=tmp;
+                u32 tmp=*(u32*)(q+0x18);
+                u32 other=*(u32*)(nextSlot+0x18);
+                *(u32*)(nextSlot+0x18)=tmp;
+                *(u32*)(q+0x18)=other;
             }
         }
     }
@@ -1709,7 +1713,6 @@ nextPlayer:;
     }
     p[0]=sum;
 }
-#pragma opt_lifetimes reset
 // fn_803074A4(a, b) - a range-dispatch classifier: returns a small
 // integer code (-1, 0, 1, 2, 3, or 4) based on which named range `b`
 // falls in, with the applicable range set selected by `a`.
@@ -1753,7 +1756,7 @@ extern "C" s32 fn_803074A4(s32 a, s32 b) {
 }
 
 #pragma opt_propagation on
-extern "C" s32 fn_803075AC(s32 caller, s32 room, const void* __restrict pos, s32 id, u8 on, s32 mode, s32 target, s32 kind, u8 b, u8 d) {
+extern "C" s32 Actor_SyncSpriteToGba(s32 caller, s32 room, const void* __restrict pos, s32 id, u8 on, s32 mode, s32 target, s32 kind, u8 b, u8 d) {
     Elem28_80301CD0* base;
     u8 k;
     s32 ok;
@@ -1889,7 +1892,7 @@ extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 
     if (id < 0x45) {
         return fn_80307830(caller, room, pos, id, on != 0, 0, b != 0, 4);
     }
-    return fn_803075AC(caller, room, pos, id + 0x400, on ? 1 : 0, 2, target, 0, b ? 1 : 0, 0);
+    return Actor_SyncSpriteToGba(caller, room, pos, id + 0x400, on ? 1 : 0, 2, target, 0, b ? 1 : 0, 0);
 }
 
 extern "C" u16 GbaLink_ReadWord(s32);

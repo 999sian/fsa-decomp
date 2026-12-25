@@ -33,7 +33,7 @@ extern "C" void PSMTXIdentity(f32 m[3][4]);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, const char* name, s32 id, s32 p7);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* prm);
-extern "C" void fn_803075AC(void* a, s32 room, void* pos, s32 id, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);
+extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);
 struct FsaResourceManager {
     virtual void v00();
     virtual void v01();
@@ -115,7 +115,7 @@ extern "C" void fn_8031E144(Actor* actor) {
     } else {
         Actor_DrawSprite(actor, spriteFile, spriteFrame, &draw, 7, lbl_80541A24, lbl_80541A24);
     }
-    fn_803075AC(*(void**)&actor->field_198, (s32)actor->mRoom, &actor->mPos, spriteFrame, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)&actor->field_198, (s32)actor->mRoom, &actor->mPos, spriteFrame, 0, 2, -1, 0, 0, 0);
 }
 
 extern "C" const f32 lbl_80541A28;

@@ -29,7 +29,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const char lbl_80474EAC[];
 extern "C" void fn_802F86CC(void*, void*, void*, s32, s32, f32, f32);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 
 class SobResMgr {
 public:
@@ -100,7 +100,7 @@ extern "C" void fn_8036CE58(Actor* this_) {
         void* res = mgr->vf18('SOB ', lbl_80474EAC);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0x24, res, id, 0, lbl_80542CE4, lbl_80542CE4);
     }
-    fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0x24, *(s32*)(p + 0x24c) + 0x147, 0, 1, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0x24, *(s32*)(p + 0x24c) + 0x147, 0, 1, -1, 0, 0, 0);
 }
 
 

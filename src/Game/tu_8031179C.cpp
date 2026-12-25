@@ -31,7 +31,7 @@ extern "C" char lbl_804AAB40[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" char lbl_80471488[];
 extern "C" void Actor_DrawSprite(void*, void*, s32, s32, s32, f32, f32);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void* lbl_8053AED0;
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void*, s32, s32, s32);
@@ -102,7 +102,7 @@ extern "C" void fn_8031179C(u8* actor) {
 
 extern "C" void fn_80311C58(void* p) {
     Actor_DrawSprite(p, lbl_80471488, 0x386, 0, 0, lbl_805417C4, lbl_805417C4);
-    fn_803075AC(*(void**)((u8*)p + 0x198), *(s32*)((u8*)p + 4), (u8*)p + 0xc, 0x386, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)((u8*)p + 0x198), *(s32*)((u8*)p + 4), (u8*)p + 0xc, 0x386, 0, 2, -1, 0, 0, 0);
 }
 
 #pragma opt_lifetimes off

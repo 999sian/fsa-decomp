@@ -126,7 +126,7 @@ public:
     virtual void* vf18(u32 type, const char* name);
 };
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, DrawRec*);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern const char lbl_80463FEC[];
 extern u8* lbl_8053AB10;
 
@@ -146,7 +146,7 @@ extern "C" void fn_80107458(CNON* this_) {
         void* res = (*(CNON_ResMgr**)((u8*)lbl_8053AAF8 + 0xA4))->vf18('SOB ', lbl_80463FEC);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C2D4, lbl_8053C2D4, &rec);
     }
-    fn_803075AC(this_->m198, this_->m04, &this_->mPos, this_->m240() + 0x14c, 0, 1, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(this_->m198, this_->m04, &this_->mPos, this_->m240() + 0x14c, 0, 1, -1, 0, 0, 0);
 }
 
 

@@ -65,7 +65,7 @@ extern "C" u8 Player_GetField_0xce8(char*);
 extern "C" u8 fn_80225BE4(void*,s32);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void LightRenderer_DrawShadow(void*,s32,void*,void*);
-extern "C" void fn_803075AC(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
+extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern const f32 lbl_805401F8,lbl_805401FC,lbl_80540204,lbl_80540208,lbl_8054020C;
 #pragma opt_common_subs off
 extern "C" void fn_80264998(char* p) {
@@ -127,7 +127,7 @@ extern "C" void fn_80264998(char* p) {
                 if(fn_80240DAC(p))pos.set(*(f32*)(self+8),*(f32*)(self+0x328)-lbl_805401F8,lbl_805401F0);
                 else pos.set(*(f32*)(self+8),*(f32*)(self+0xc)-lbl_805401F8,lbl_805401F0);
                 const JGeometry::TVec3<f32>& draw=pos+*(JGeometry::TVec3<f32>*)(self+0x2b8);
-                fn_803075AC(-40000-*(s32*)(self+4),*(s32*)(self+0x3b4),(void*)&draw,0x3cd,0,1,-1,0,0,0);
+                Actor_SyncSpriteToGba(-40000-*(s32*)(self+4),*(s32*)(self+0x3b4),(void*)&draw,0x3cd,0,1,-1,0,0,0);
             }
         }
     }
@@ -193,18 +193,18 @@ extern "C" void fn_80264998(char* p) {
     waterPos.y+=lbl_805401F4;
     if(*(f32*)(self+0x10)<=lbl_805401F0&&fn_8022517C(self+8,*(s32*)(self+0x3b4))){
         if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3c8),&water);
-        else fn_803075AC(-10000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3c8),0,1,-1,0,0,0);
+        else Actor_SyncSpriteToGba(-10000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3c8),0,1,-1,0,0,0);
     }else if(*(f32*)(self+0x10)<=lbl_805401F0&&fn_80270A8C(p)&&(tile==0x39||tile==13||tile==0x3b)){
         if(*(u16*)(self+0x3c4)>=0xc2&&*(u16*)(self+0x3c4)<0xc5){
             if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3ca)+3,&water);
-            else fn_803075AC(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca)+3,0,1,-1,0,0,0);
+            else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca)+3,0,1,-1,0,0,0);
         }else {
             if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3ca),&water);
-            else fn_803075AC(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
+            else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
         }
     }else if(*(f32*)(self+0x10)<=lbl_805401F0&&(!fn_802412A4(p)||fn_80241200(p))&&!Player_GetField_0xce8(p)&&(tile==0x39||fn_80225BE4(self+8,*(s32*)(self+0x3b4)))){
         if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3ca),&water);
-        else fn_803075AC(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
+        else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
     }
 }
 }

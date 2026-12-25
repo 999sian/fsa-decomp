@@ -45,7 +45,7 @@ extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
 extern "C" const f32 lbl_80541B70;
 extern "C" char lbl_8047184C[];
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_802F86CC(void*, void*, void*, f32, f32, s32, void*);
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, s32 id, void* ext);
@@ -69,7 +69,7 @@ extern "C" void fn_803239A0(char* this_) {
         void* res = (*(ResMgr803239A0**)((char*)lbl_8053AAF8 + 0xa4))->getRes(0x534F4220, lbl_8047184C);
         fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), this_ + 0xc, res, lbl_80541B70, lbl_80541B70, 0xe7, &rec);
     }
-    fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0xe7, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0xe7, 0, 2, -1, 0, 0, 0);
 }
 
 #include "Game/Actor.h"

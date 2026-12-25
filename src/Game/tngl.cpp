@@ -9,7 +9,7 @@ extern "C" s32 fn_80237060(s32 arg);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" s32 fn_8022EA0C(s32 arg);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 
 // TNGL sound/effect update
 extern "C" void fn_803D9944(u8* this_) {
@@ -34,7 +34,7 @@ extern "C" void fn_803D9944(u8* this_) {
                     *(f32*)(this_ + 0x14) = *(f32*)(q + 0x268);
                     snd = base + *(s32*)(this_ + 0x24C);
                     s32 room = fn_8023DE58(i);
-                    fn_803075AC((void*)(i - 0x22B), room, this_ + 0xC, snd, 0, 2, -1, 1, 0, 1);
+                    Actor_SyncSpriteToGba((void*)(i - 0x22B), room, this_ + 0xC, snd, 0, 2, -1, 1, 0, 1);
                 }
                 q += 0xC;
             }
@@ -42,7 +42,7 @@ extern "C" void fn_803D9944(u8* this_) {
             *(f32*)(this_ + 0x10) = y;
             *(f32*)(this_ + 0x14) = z;
         } else {
-            fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xC,
+            Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xC,
                         base + *(s32*)(this_ + 0x24C), 0, 2, -1, 1, 0, 1);
         }
     }

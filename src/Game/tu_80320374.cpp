@@ -60,7 +60,7 @@ extern "C" s32 fn_80237810(s32);
 extern "C" s32 fn_802D7948(void*);
 extern "C" u8 lbl_8047182C[];
 extern "C" void Actor_DrawSprite(void*, void*, s32, void*, s32, f32, f32);
-extern "C" void fn_803075AC(s32, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(s32, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
@@ -443,7 +443,7 @@ extern "C" void fn_80320D18(RouletteActor* this_) {
         else if (picture == ROULETTE_ITEM_NIWA_0x38) picture = 4;
         else if (picture == ROULETTE_ITEM_NIWA) picture = 10;
         Actor_DrawSprite(this_, lbl_8047182C, picture + 0x90, &param, alpha, lbl_80541AEC, lbl_80541AEC);
-        fn_803075AC(this_->field_198, this_->mRoom, &this_->mPos, picture + 0x90, 0, 2, -1, usePlayerColor, 0, 0);
+        Actor_SyncSpriteToGba(this_->field_198, this_->mRoom, &this_->mPos, picture + 0x90, 0, 2, -1, usePlayerColor, 0, 0);
     }
 }
 

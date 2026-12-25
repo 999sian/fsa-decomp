@@ -50,7 +50,7 @@ extern const char lbl_8046F928[];
 extern char* lbl_8053AAF8;
 extern char* lbl_8053AB10;
 extern "C" void fn_802F86CC(void* map, Tbo2Vec* pos, void* res, f32 a, f32 b, s32 id, s32 c);
-extern "C" void fn_803075AC(u32 callerID, u32 ownerID, Tbo2Vec* pos, s32 effectRef, s32 flag,
+extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, Tbo2Vec* pos, s32 effectRef, s32 flag,
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 
 // TBO2 draw (vtable slot 6): renders 'SOB ' sprite 0x21 on TV and GBA
@@ -61,7 +61,7 @@ extern "C" void fn_802F4420(Tbo2Actor* p) {
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &a, res, lbl_805414D8, lbl_805414D8, 0x21, 0);
     }
     Tbo2Vec b(p->mPosX, p->mPosY - lbl_805414D0, lbl_805414D4);
-    fn_803075AC(p->mRoomHandle, p->mRoomId, &b, 0x21, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(p->mRoomHandle, p->mRoomId, &b, 0x21, 0, 2, -1, 0, 0, 0);
 }
 
 extern const f32 lbl_805414DC;

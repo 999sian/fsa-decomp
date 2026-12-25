@@ -33,13 +33,13 @@ extern "C" void* fn_803372D0(TsnoActor* this_, s16 freeFlag) {
 }
 
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
-extern "C" s32 fn_803075AC(u32 caller, s32 room, void* pos, s32 id, bool on, s32 mode, s32 target, s32 kind,
+extern "C" s32 Actor_SyncSpriteToGba(u32 caller, s32 room, void* pos, s32 id, bool on, s32 mode, s32 target, s32 kind,
                            bool b, s32 d);
 
 // TSNO draw (vtable slot 6)
 extern "C" void fn_80337330(TsnoActor* this_) {
     Actor_DrawSprite(this_, "enemy_both2_sob.bin", this_->mAnimFrame + 0x1af, 0, -1, 1.0f, 1.0f);
-    fn_803075AC(this_->mRoomHandle, this_->mRoomId, this_->mPos, this_->mAnimFrame + 0x1af, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId, this_->mPos, this_->mAnimFrame + 0x1af, 0, 2, -1, 0, 0, 0);
 }
 
 // TSNO update (vtable slot 3)

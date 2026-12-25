@@ -343,12 +343,12 @@ extern const BeryTables lbl_80475600;
 extern const char lbl_80475658[];
 extern const f32 lbl_80543100;
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, BeryDrawParam* prm, s32 mode, f32 sx, f32 sy);
-extern "C" void fn_803075AC(void* a, s32 room, void* pos, s32 id, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10);
+extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10);
 
 extern "C" void fn_8038E0A0(BeryFull* this_) {
     if (this_->m248 != 1 && (this_->m240 & 2) && this_->mParam != 3) {
         Actor_DrawSprite(this_, lbl_80475658, this_->m244 + 0x61, NULL, 7, lbl_80543100, lbl_80543100);
-        fn_803075AC(this_->m198, this_->mRoom, &this_->mPos, this_->m244 + 0x61, 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(this_->m198, this_->mRoom, &this_->mPos, this_->m244 + 0x61, 0, 2, -1, 0, 0, 0);
     }
     s32 state = this_->mState;
     if ((state == 8 || state == 10 || state == 11 || state == 12) && this_->m26C == 0 && this_->mParam == 3) {
@@ -369,7 +369,7 @@ extern "C" void fn_8038E0A0(BeryFull* this_) {
             prm.m4C = 1;
         }
         Actor_DrawSprite(this_, lbl_80475658, id, &prm, mode, lbl_80543100, lbl_80543100);
-        fn_803075AC(this_->m198, this_->mRoom, &this_->mPos, id, 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba(this_->m198, this_->mRoom, &this_->mPos, id, 0, 2, -1, 1, 0, 0);
         this_->mPos = pos;
     }
 }
@@ -470,7 +470,8 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             if (this_->mPlayer >= 0 && lbl_80543114 == GetPlayerPosition(this_->mPlayer)->z) {
                 switch ((s32)this_->mParam) {
                 case 0: this_->mMsg = 0x25e; break;
-                case -1:
+                case 1:
+                case 2:
                 default: this_->mMsg = 0x25f; break;
                 }
                 void* handle = this_->m198;
@@ -488,10 +489,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 switch ((s32)this_->mParam) {
                 case 0:
                     if (fn_80388CAC(this_->mPlayer, this_->m198)) {
-                n = fn_80237810(fn_8022F340(this_->mPlayer));
-                fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
-                s32 room = this_->mRoom;
-                if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
+                beryGiveFruit(this_);
                 Actor_PlaySound(this_, 0x40090, 0);
                 this_->mState = 3;
                     }
@@ -520,10 +518,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         case 2:
             fn_8022FEB8(&nearBox, this_->mRoom, this_->m198, 0, 1);
             if (fn_80388CAC(this_->mPlayer, this_->m198)) {
-                n = fn_80237810(fn_8022F340(this_->mPlayer));
-                fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
-                s32 room = this_->mRoom;
-                if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
+                beryGiveFruit(this_);
                 Actor_PlaySound(this_, 0x40090, 0);
                 this_->mState = 3;
             }
@@ -668,11 +663,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     if (!((u8*)lbl_8053AAF8)[0x7f]) detach__5ActorFv(this_);
                     else {
                         this_->mState = 13; Actor_PlaySound(this_, 0x40090, 0);
-                n = fn_80237810(fn_8022F340(this_->mPlayer));
-                fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
-                s32 room = this_->mRoom;
-                if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
-                
+                beryGiveFruit(this_);
                     }
                 }
             }

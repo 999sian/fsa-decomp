@@ -90,7 +90,7 @@ extern const char lbl_80471528[];
 extern const f32 lbl_80541888;
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
-extern "C" void fn_803075AC(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef, s32 flag,
+extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef, s32 flag,
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 
 extern "C" void fn_8031662C(char* p) {
@@ -112,7 +112,7 @@ extern "C" void fn_8031662C(char* p) {
         frame = lbl_80471518[*(s32*)(p + 0x270)];
     }
     Actor_DrawSprite(p, lbl_80471528, frame + 0xc0, 0, 7, lbl_80541888, lbl_80541888);
-    fn_803075AC(*(u32*)(p + 0x198), *(u32*)(p + 0x4), p + 0xc, frame + 0xc0, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(u32*)(p + 0x198), *(u32*)(p + 0x4), p + 0xc, frame + 0xc0, 0, 2, -1, 0, 0, 0);
 }
 
 #include "Game/Twtg.h"

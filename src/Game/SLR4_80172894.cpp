@@ -132,7 +132,7 @@ extern char lbl_80466808[];
 extern "C" void fn_80172BC8(void* this_);
 extern "C" void fn_801F02BC(void* this_, char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void fn_801EF574(void* a, void* b, f32* v, DrawRec* rec);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 struct PukuResMgr {
     virtual void v0();
     virtual void v1();
@@ -203,7 +203,7 @@ extern "C" void fn_80172900(void* this_) {
                 if ((s32)(*(u32*)(p + 0x90) & 0xff) != 6) {
                     fn_801EF574(lbl_80466808, (void*)(*(s32*)(p + 0x280) + 0x226), (f32*)&v, &rec);
                 }
-                fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x280) + 0x318, (bool)bVar1, 2, -1, 0, 0, 0);
+                Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x280) + 0x318, (bool)bVar1, 2, -1, 0, 0, 0);
             } else {
                 fn_801F02BC(this_, lbl_80466808, *(s32*)(p + 0x280) + 0x226, &rec, 7, 0, 0, lbl_8053DAC0, lbl_8053DAC0);
             }

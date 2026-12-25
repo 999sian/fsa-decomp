@@ -30,7 +30,7 @@ extern "C" s32 fn_8023CB24(s32);
 extern "C" s32 fn_8023CA88(s32);
 extern "C" void Actor_DrawSprite(void*, void*, s32, DrawRec*, s32, f32, f32);
 extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, s32, void*, s32, s32);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 lbl_804AB038[];
 extern "C" char lbl_804716C8[];
 extern "C" const f32 lbl_80541948, lbl_80541934, lbl_80541930, lbl_80541920;
@@ -73,7 +73,7 @@ extern "C" void fn_8031A270(Actor* actor) {
             draw.b1c = fn_8023CA88(self->mCollectingPlayer);
         }
         Actor_DrawSprite(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, -1, 1.0f, 1.0f);
-        fn_803075AC((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 1, 0, 0);
     } else {
         JGeometry::TVec3<f32> originalPosition = *(JGeometry::TVec3f*)&actor->mPos;
         *(JGeometry::TVec3f*)&actor->mPos += self->mDrawOffset;
@@ -102,7 +102,7 @@ extern "C" void fn_8031A270(Actor* actor) {
         } else {
             Actor_DrawSprite(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, 7, 1.0f, 1.0f);
         }
-        fn_803075AC((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 0, 0, 0);
         *(JGeometry::TVec3f*)&actor->mPos = originalPosition;
     }
 }

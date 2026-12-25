@@ -43,7 +43,7 @@ struct PukuResMgr {
 };
 struct PukuGameRes { u8 pad[0xa4]; PukuResMgr* res; };
 extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
-extern "C" void fn_803075AC(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern u8* lbl_8053AB10;
 extern const char lbl_804668A8[];
 
@@ -73,7 +73,7 @@ extern "C" void fn_8017B1A0(char* this_) {
         void* res = ((PukuGameRes*)lbl_8053AAF8)->res->get('SOB ', lbl_804668A8);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &rec);
     }
-    fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc,
+    Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc,
                 *(s32*)(this_ + 0x250) + 0x143, scaled != 0, 2, -1, 0, 0, 0);
 }
 

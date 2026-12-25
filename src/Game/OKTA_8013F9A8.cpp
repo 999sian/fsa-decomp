@@ -51,7 +51,7 @@ struct OktaBlk {
 
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_801EF574(u8* lbl, s32 idx, OktaVec3* pos, u8* arr);
-extern "C" void fn_803075AC(void* a, s32 room, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
+extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" void fn_801F02BC(u8* this_, u8* lbl, u32 idx, u8* arr, u32 a, s32 b, u8 c, f32 f1, f32 f2);
 extern u8 lbl_80465A80[];
 extern u32 lbl_8049F1E0[];
@@ -147,7 +147,7 @@ extern "C" void fn_8013FA08(u8* self) {
             s32 blink = (*(s32*)(self + 0x234) >> 3) & 1;
             gbaSprite = (u8*)lbl_8049F1C0[index + blink];
         }
-        fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc, gbaSprite + 0x158, 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc, gbaSprite + 0x158, 0, 2, -1, 0, 0, 0);
     } else if (*(u32*)(self + 0x90) == 1) {
         spriteBase = 0x446;
         fn_801F02BC(self, lbl_80465A80, spriteBase + (*(s32*)(self + 0x98) << 2) + frame, (u8*)&rec, 7, 0, 0, lbl_8053CE2C, lbl_8053CE2C);

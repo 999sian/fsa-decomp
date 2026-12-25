@@ -5,11 +5,11 @@
 #include "JSystem/JGeometry/Vec.h"
 
 extern "C" bool IsGbaRoom(s32 id);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 
 extern "C" void fn_801D7AFC(u8* this_) {
     if (((JGeometry::TVec3<f32>*)(this_ + 0x54))->isZero() == false && IsGbaRoom(*(s32*)(this_ + 4))) {
-        fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xC,
+        Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xC,
                     *(s32*)(this_ + 0x280) + 0x1C7, 0, 2, -1, 1, 0, 0);
     }
 }

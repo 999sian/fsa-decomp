@@ -33,7 +33,7 @@ extern "C" void fn_8017EF40(ActorVt_grok* this_) {
 
 #include "Game/ItemBase.h"
 extern "C" void Actor_DrawSprite(void*,const char*,s32,DrawRec*,s32,f32,f32);
-extern "C" void fn_803075AC(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
+extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80307AC8(s32,s32,void*,s32,s32,s32,s32);
 extern "C" void* fn_804032E8(int,const char*);
 extern "C" void Actor_DrawTexture(void*,void*,DrawRec*,s32,f32,f32,f32);
@@ -102,7 +102,7 @@ extern "C" void fn_8017EF98(u8* p) {
         u32 type=*(u32*)(p+0x90);
         if(type==8) {
             if(*(s32*)(p+0x250)!=0 && (*(s32*)(p+0x24c)&2)) return;
-            fn_803075AC(*(s32*)(p+0x198),*(s32*)(p+4),p+0xc,*(s32*)(p+0x26c)+0x192,0,2,-1,1,0,0);
+            Actor_SyncSpriteToGba(*(s32*)(p+0x198),*(s32*)(p+4),p+0xc,*(s32*)(p+0x26c)+0x192,0,2,-1,1,0,0);
             return;
         }
         if(type==4 || type==5) {
@@ -111,12 +111,12 @@ extern "C" void fn_8017EF98(u8* p) {
         }
         if(type==10) {
             if(*(s32*)(p+0x250)!=0 && (*(s32*)(p+0x24c)&2)) return;
-            fn_803075AC(*(s32*)(p+0x198),*(s32*)(p+4),p+0xc,*(s32*)(p+0x26c)+0x192,0,2,-1,1,0,0);
+            Actor_SyncSpriteToGba(*(s32*)(p+0x198),*(s32*)(p+4),p+0xc,*(s32*)(p+0x26c)+0x192,0,2,-1,1,0,0);
             return;
         }
         if(type==9) {
             if(*(s32*)(p+0x250)!=0 && (*(s32*)(p+0x24c)&2)) return;
-            fn_803075AC(*(s32*)(p+0x198),*(s32*)(p+4),p+0xc,*(s32*)(p+0x26c)+0x192,0,2,-1,1,0,0);
+            Actor_SyncSpriteToGba(*(s32*)(p+0x198),*(s32*)(p+4),p+0xc,*(s32*)(p+0x26c)+0x192,0,2,-1,1,0,0);
             ((JGeometry::TVec3<f32>*)(p+0xc))->set(pos);
             return;
         }

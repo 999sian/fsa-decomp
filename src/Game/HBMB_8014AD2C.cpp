@@ -21,7 +21,7 @@ extern "C" bool fn_80236B50(s32 idx);
 extern "C" s32 fn_8023CB24(s32 v);
 extern "C" s32 fn_8023CA88(s32 v);
 extern "C" void Actor_DrawSprite(u8* this_, void* p, s32 idx, DrawRec* rec, s32 mode, f32 x, f32 y);
-extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" u16 getMapCellType(s32 a, s32 b);
@@ -213,7 +213,7 @@ extern "C" void fn_8014AFB4(u8* bomb) {
     modelMatrix[1][2] = scale * rotation12;
     modelMatrix[2][2] = scale * rotation22;
     if (*(s32*)(bomb + 0x90) == 0xb) {
-        fn_803075AC(*(void**)(bomb + 0x198), *(s32*)(bomb + 0x4), bomb + 0xc, *(s32*)(bomb + 0x24c) + 0x2d5, 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba(*(void**)(bomb + 0x198), *(s32*)(bomb + 0x4), bomb + 0xc, *(s32*)(bomb + 0x24c) + 0x2d5, 0, 2, -1, 1, 0, 0);
         return;
     }
     if (*(s32*)(bomb + 0x230) == 0xa || *(s32*)(bomb + 0x230) == 2) {
@@ -243,7 +243,7 @@ extern "C" void fn_8014AFB4(u8* bomb) {
     if (*(u8*)(bomb + 0xc4) != 0 || *(s32*)(bomb + 0x90) == 0xb) {
         displayKind = 1;
     }
-    fn_803075AC(*(void**)(bomb + 0x198), *(s32*)(bomb + 0x4), bomb + 0xc, spriteFrame, useAlternateFrame != 0, 2, -1, displayKind, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)(bomb + 0x198), *(s32*)(bomb + 0x4), bomb + 0xc, spriteFrame, useAlternateFrame != 0, 2, -1, displayKind, 0, 0);
 }
 
 extern "C" f32* fn_8023E7B0(s32 player);

@@ -148,7 +148,7 @@ extern char* lbl_8053AB10;
 extern const f32 lbl_8053D7C0;
 extern const f32 lbl_8053D7C4;
 extern "C" void fn_802F86CC(void* map, void* pos, void* res, f32 a, f32 b, s32 id, ArrwDrawParam* prm);
-extern "C" void fn_803075AC(u32 callerID, u32 ownerID, void* pos, s32 effectRef, s32 flag,
+extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* pos, s32 effectRef, s32 flag,
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 extern "C" void LightRenderer_DrawShadow(void* obj, u32 id, void* pos, GXColor color, f32 f);
 
@@ -186,7 +186,7 @@ extern "C" void fn_8016545C(char* p) {
         if ((*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 4) && *(s32*)(p + 0x230) == 0) {
             eff = 0x2df;
         }
-        fn_803075AC(*(u32*)(p + 0x198), *(u32*)(p + 4), p + 0xc, eff + *(s32*)(p + 0x268), 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(*(u32*)(p + 0x198), *(u32*)(p + 4), p + 0xc, eff + *(s32*)(p + 0x268), 0, 2, -1, 0, 0, 0);
     }
     if ((*(u16*)(p + 0x94) == 2 || *(u16*)(p + 0x94) == 4) && *(s32*)(p + 0x230) != 4) {
         u32 id = *(u32*)(p + 4);

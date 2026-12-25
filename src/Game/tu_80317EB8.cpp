@@ -762,7 +762,7 @@ static const char enemyGcSprite[] = "enemy_gc_sob.bin";
 extern "C" void fn_80319870(Actor* this_)
 {
     extern void fn_80307AC8(void*, s32, void*, s32, s32, s32, s32);
-    extern void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+    extern void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 
     if (*((u8*)this_ + 0x270) != 0) {
         switch (*(s32*)((u8*)this_ + 0x23c) & 3) {
@@ -772,7 +772,7 @@ extern "C" void fn_80319870(Actor* this_)
             break;
         case 2:
             Actor_DrawSprite(this_, (char*)enemyBoth2Sprite, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);
-            fn_803075AC(*(void**)((u8*)this_ + 0x198), *(s32*)((u8*)this_ + 4), (u8*)this_ + 0xc, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)((u8*)this_ + 0x198), *(s32*)((u8*)this_ + 4), (u8*)this_ + 0xc, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 2, -1, 0, 0, 0);
             break;
         case 3:
             Actor_DrawSprite(this_, (char*)enemyGcSprite, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);

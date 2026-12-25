@@ -228,7 +228,7 @@ extern f32 lbl_80469FA8[8];
 extern u8 lbl_8046A020[];
 extern u8 lbl_8046A034[];
 void Actor_DrawSprite(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
-s32 fn_803075AC(s32 caller, s32 room, const void* pos, void* p, u8 on, s32 mode, s32 target, s32 kind, u8 b, u8 d);
+s32 Actor_SyncSpriteToGba(s32 caller, s32 room, const void* pos, void* p, u8 on, s32 mode, s32 target, s32 kind, u8 b, u8 d);
 void fn_80307AC8(u32 x, s32 y, void* v, void* p, s32 p6, s32 u, s32 minus1);
 extern f32 lbl_8053F7A0;
 }
@@ -3041,7 +3041,7 @@ extern "C" void fn_801F02BC(const Actor* actor, char* spriteKey, void* frame, co
         }
         if (visible) {
             if (spriteKey[0xa] == 0x32) {
-                fn_803075AC(actor->field_198, actor->mRoom, &spritePosition, frame, transformMode != 0, 2, -1, spriteKind, gbaMode, 0);
+                Actor_SyncSpriteToGba(actor->field_198, actor->mRoom, &spritePosition, frame, transformMode != 0, 2, -1, spriteKind, gbaMode, 0);
             } else {
                 fn_80307AC8(actor->field_198, actor->mRoom, &spritePosition, frame, transformMode, gbaMode, -1);
             }

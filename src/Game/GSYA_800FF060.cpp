@@ -26,7 +26,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern const f32 lbl_8053C114;
 extern "C" void Actor_DrawSprite(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
-extern "C" void fn_803075AC(u32 x, u32 y, void* v, void* p, int sign, int two, int minus1, u8 p7, u32 u, int zero);
+extern "C" void Actor_SyncSpriteToGba(u32 x, u32 y, void* v, void* p, int sign, int two, int minus1, u8 p7, u32 u, int zero);
 
 // ---- from Game/fn_800FF060_dtor.cpp
 
@@ -78,7 +78,7 @@ extern "C" void fn_800FF0C0(Actor* this_) {
             this_->field_0C.y -= lbl_8053C114;
             Actor_DrawSprite(this_, lbl_80463B78, (void*)0x314, 0, (void*)-1, lbl_8053C118, lbl_8053C118);
             if (fn_8023DE58(*(s32*)((u8*)this_ + 0x240)) != 0) {
-                fn_803075AC(*(u32*)((u8*)this_ + 0x198), fn_8023DE58(*(s32*)((u8*)this_ + 0x240)), (u8*)this_ + 0xc, (void*)0x314, 0, 2, -1, 0, 0, 0);
+                Actor_SyncSpriteToGba(*(u32*)((u8*)this_ + 0x198), fn_8023DE58(*(s32*)((u8*)this_ + 0x240)), (u8*)this_ + 0xc, (void*)0x314, 0, 2, -1, 0, 0, 0);
             }
             this_->field_0C.x = saved.x;
             this_->field_0C.y = saved.y;

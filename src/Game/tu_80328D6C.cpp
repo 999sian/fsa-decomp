@@ -29,7 +29,7 @@ extern "C" Actor* fn_80328D6C(Actor* param_1, s16 param_2)
 }
 
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, s32);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
 extern "C" const f32 lbl_80541CE0;
@@ -40,7 +40,7 @@ extern "C" void fn_80328DCC(u8* this_) {
         void* res = mgr->vf18('SOB ', lbl_80471918);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xC, res, 0x17A, lbl_80541CE0, lbl_80541CE0, 0);
     }
-    fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xC, 0x17A, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xC, 0x17A, 0, 2, -1, 0, 0, 0);
 }
 
 extern "C" const f32 lbl_80541CE4;

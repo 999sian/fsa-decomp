@@ -65,7 +65,7 @@ extern const f32 lbl_8053EAB8;
 extern const f32 lbl_8053EABC;
 
 extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, void* p5, f32 a, f32 b);
-extern "C" void fn_803075AC(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c, u32 d, u32 e, u32 f);
+extern "C" void Actor_SyncSpriteToGba(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c, u32 d, u32 e, u32 f);
 extern u8 lbl_80469120[];
 
 // SAFU draw (vtable slot 6)
@@ -92,7 +92,7 @@ extern "C" void fn_801B6694(SafuActor* this_) {
     rec.b20 = 0;
     rec.b2d = 1;
     Actor_DrawSprite(this_, lbl_80469120, 0xe6, &rec, 0, 1.0f, 1.0f);
-    fn_803075AC(this_->mRoomHandle, this_->mRoomId, &this_->mPos, 0xe6, 0, 2, -1, 0, 0, 1);
+    Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId, &this_->mPos, 0xe6, 0, 2, -1, 0, 0, 1);
 }
 
 // SAFU update (vtable slot 3)

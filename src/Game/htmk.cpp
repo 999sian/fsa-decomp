@@ -32,13 +32,13 @@ extern "C" void* fn_8034A6B0(HtmkActor* this_, s16 freeFlag) {
 }
 
 extern "C" void Actor_DrawSprite(void* actor, const char* tbl, s32 idx, u32 p4, s32 p5, f32 a, f32 b);
-extern "C" void fn_803075AC(u32 a, u32 id, void* pos, u32 type, u32 p5, u32 p6, s32 p7, u32 p8, u32 p9, u32 p10);
+extern "C" void Actor_SyncSpriteToGba(u32 a, u32 id, void* pos, u32 type, u32 p5, u32 p6, s32 p7, u32 p8, u32 p9, u32 p10);
 extern "C" void detach__5ActorFv(void* actor);
 
 // HTMK draw (vtable slot 6)
 extern "C" void fn_8034A710(HtmkActor* this_) {
     Actor_DrawSprite(this_, "enemy_both2_sob.bin", this_->mAnimFrame + 0x2dd, 0, -1, 1.0f, 1.0f);
-    fn_803075AC(this_->mRoomHandle, this_->mRoomId, this_->mPos, this_->mAnimFrame + 0x2dd, 0, 2, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId, this_->mPos, this_->mAnimFrame + 0x2dd, 0, 2, -1, 0, 0, 0);
 }
 
 // HTMK update (vtable slot 3): advances frame after 2 ticks, then detaches after 2 more ticks

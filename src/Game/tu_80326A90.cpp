@@ -22,7 +22,7 @@ extern "C" void* lbl_8053AAF8;
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" char lbl_80471888[];
 extern "C" void Actor_DrawSprite(void* this_, void* name, s32 id, void* ids, s32 flag, f32 f, f32 g);
-extern "C" void fn_803075AC(void* a, void* b, void* c, s32 id, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
+extern "C" void Actor_SyncSpriteToGba(void* a, void* b, void* c, s32 id, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
 extern "C" void fn_80326A90(void* this_) {
 	DrawRec rec;
 	f32 m[12];
@@ -42,7 +42,7 @@ extern "C" void fn_80326A90(void* this_) {
 	if (*(s32*)((u8*)this_ + 0x234) >= 0x100 || (*(s32*)((u8*)this_ + 0x234) & 2) == 0) {
 		rec.b2d = 1;
 		Actor_DrawSprite(this_, &lbl_80471888, *(s32*)((u8*)this_ + 0x250) + 0x5e, rec.ids, 0, 1.0f, 1.0f);
-		fn_803075AC(*(void**)((u8*)this_ + 0x198), *(void**)((u8*)this_ + 4), (u8*)this_ + 0xc, *(s32*)((u8*)this_ + 0x250) + 0x5e, 0, 2, -1, 0, 0, 0);
+		Actor_SyncSpriteToGba(*(void**)((u8*)this_ + 0x198), *(void**)((u8*)this_ + 4), (u8*)this_ + 0xc, *(s32*)((u8*)this_ + 0x250) + 0x5e, 0, 2, -1, 0, 0, 0);
 	}
 }
 

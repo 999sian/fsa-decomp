@@ -102,7 +102,7 @@ extern void* lbl_80474C48[];
 extern u8 lbl_80474E48[];
 extern "C" void Actor_DrawShadow(s32 idx, void* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, void*);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 class SobResMgr {
 public:
     virtual void vf08();
@@ -398,7 +398,7 @@ extern "C" void fn_80368660(void* this_) {
                         void* res = (*(SobResMgr**)((char*)lbl_8053AAF8+0xa4))->vf18('SOB ',base+0x210);
                         fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), pos, res, idx, 1.0f, 1.0f, &args);
                     }
-                    fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 0x4), self+0xc,
+                    Actor_SyncSpriteToGba(*(void**)(self + 0x198), *(s32*)(self + 0x4), self+0xc,
                                 *(s32*)(self + 0x264) + *tableB, 0, 1, -1, 0, 0, 0);
                 } else {
                     Actor_DrawSprite(self, base + 0x210,
@@ -1281,7 +1281,7 @@ extern "C" void fn_8036AC58(void* actor, void* baseFrame) {
                     spriteResource = ((SobResMgr*)(*(void**)((u8*)lbl_8053AAF8 + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
                     fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), position, spriteResource, spriteFrame, 1.0f, 1.0f, &drawRecord);
                 }
-                fn_803075AC(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc, *(s32*)(enemy + 0x264) + 0x1b3, 0, 1, -1, 0, 0, 0);
+                Actor_SyncSpriteToGba(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc, *(s32*)(enemy + 0x264) + 0x1b3, 0, 1, -1, 0, 0, 0);
             } else {
                 u32 spriteFrame;
                 void* position;
@@ -1292,7 +1292,7 @@ extern "C" void fn_8036AC58(void* actor, void* baseFrame) {
                     spriteResource = ((SobResMgr*)(*(void**)((u8*)lbl_8053AAF8 + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
                     fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), position, spriteResource, spriteFrame, 1.0f, 1.0f, &drawRecord);
                 }
-                fn_803075AC(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc, (u32)baseFrame + *(s32*)(enemy + 0x328), 0, 1, -1, 0, 0, 0);
+                Actor_SyncSpriteToGba(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc, (u32)baseFrame + *(s32*)(enemy + 0x328), 0, 1, -1, 0, 0, 0);
             }
         }
     }

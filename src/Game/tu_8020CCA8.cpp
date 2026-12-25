@@ -28,7 +28,7 @@ struct CCA8ResMgr {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void* get(u32 type, void* name);
 };
-extern "C" void fn_803075AC(s32 x, s32 y, u8* v, s32 p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Actor_SyncSpriteToGba(s32 x, s32 y, u8* v, s32 p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" u8 lbl_8046A3C0[];
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
@@ -82,7 +82,7 @@ extern "C" void fn_8020CCA8(u8* o0) {
             fn_801CD0D0((f32*)(o + 0xc), vec);
             fn_801EF574(lbl_8046A3C0, iv, vec, l.ids);
         }
-        fn_803075AC(*(s32*)(o + 0x198), *(s32*)(o + 4), o + 0xc, iv, 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba(*(s32*)(o + 0x198), *(s32*)(o + 4), o + 0xc, iv, 0, 2, -1, 1, 0, 0);
     }
 }
 

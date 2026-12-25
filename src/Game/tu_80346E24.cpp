@@ -57,7 +57,7 @@ static inline void setDrawRotation(Mtx m, f32& angle, f32& scale) {
 }
 
 extern "C" void Actor_DrawSprite(Actor* a, void* p2, s32 idx, u8* ids, s32 p5, f32 f6, f32 f7);
-extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Carrot_Draw(Actor* this_) {
     u8* p=(u8*)this_;
     if(*(s32*)(p+0x230)==4 && *(s32*)(p+0x260)==0) return;
@@ -76,7 +76,7 @@ extern "C" void Carrot_Draw(Actor* this_) {
         if(*(s32*)(p+0x24c)<0x100 && (*(s32*)(p+0x24c)&2)) return;
         if(state==4) rec.b1d=3;
         Actor_DrawSprite(this_,lbl_804720A0,0x2aa,rec.ids,mode,lbl_8054243C,lbl_8054243C);
-        fn_803075AC(*(void**)(p+0x198),*(s32*)(p+4),p+0xc,0x2aa,0,2,-1,0,0,0);
+        Actor_SyncSpriteToGba(*(void**)(p+0x198),*(s32*)(p+4),p+0xc,0x2aa,0,2,-1,0,0,0);
     }
 }
 

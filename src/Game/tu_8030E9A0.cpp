@@ -84,7 +84,7 @@ extern "C" f32 lbl_80541744;
 extern "C" s32 fn_8023CB24(void*);
 extern "C" s32 fn_8023CA88(void*);
 extern "C" void Actor_DrawSprite(Actor* p, void* a, s32 b, u8* buf, s32 c, f32 d, f32 e);
-extern "C" void fn_803075AC(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, u8 h, s32 i, s32 j);
+extern "C" void Actor_SyncSpriteToGba(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, u8 h, s32 i, s32 j);
 extern "C" void fn_8030EC18(Actor* p) {
     Unk8030EC18Buf buf;
     s32 i;
@@ -129,7 +129,7 @@ extern "C" void fn_8030EC18(Actor* p) {
             buf.b2c = fn_8023CA88(*(void**)((u8*)p + 0xc8));
         }
         Actor_DrawSprite(p, lbl_804713A8, *(s32*)((u8*)p + 0x24c) + 0x2ff, (u8*)&buf, 0, lbl_80541744, lbl_80541744);
-        fn_803075AC(*(void**)((u8*)p + 0x198), *(void**)((u8*)p + 4), (u8*)p + 0xc, 0x2ff, 0, 2, -1, *((u8*)p + 0xc4), 0, 0);
+        Actor_SyncSpriteToGba(*(void**)((u8*)p + 0x198), *(void**)((u8*)p + 4), (u8*)p + 0xc, 0x2ff, 0, 2, -1, *((u8*)p + 0xc4), 0, 0);
     }
 }
 

@@ -120,7 +120,7 @@ public:
 };
 
 extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_803075AC(void* caller, s32 owner, void* pos, s32 ref, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Actor_SyncSpriteToGba(void* caller, s32 owner, void* pos, s32 ref, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern u8 lbl_804661C8[];
 extern const f32 lbl_8053D670;
 
@@ -140,13 +140,13 @@ extern "C" void fn_80160650(char* p) {
             rec.w30 = 0x11;
         }
         Actor_DrawSprite(p, lbl_804661C8, *(s32*)(p + 0x250) + 0x5e, &rec, 1, lbl_8053D670, lbl_8053D670);
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x250) + 0x5e, 0, 2, -1, 0, 0, 1);
+        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x250) + 0x5e, 0, 2, -1, 0, 0, 1);
     } else {
         s32 base = 0x5e;
         if (*(s32*)(p + 0x248) != 0) {
             base = 0x7d;
         }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, base + *(s32*)(p + 0x250), 0, 2, -1, 1, 0, 1);
+        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, base + *(s32*)(p + 0x250), 0, 2, -1, 1, 0, 1);
     }
 }
 

@@ -67,13 +67,13 @@ extern "C" void* fn_80213E00(SlefActor* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_803075AC(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef,
+extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef,
                              s32 unused, s32 mode, s32 targetPlayerIdx, s32 kind,
                              s32 stackArg9, s32 stackArg10);
 
 // SLEF draw (vtable slot 6)
 extern "C" void fn_80213E90(SlefActor* this_) {
-    fn_803075AC(this_->mRoomHandle, this_->mRoomId,
+    Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId,
                 this_->mPos, this_->mAnimSub.mAnimOffset + 0x1c3,
                 0, 1, -1, 1, 0, 0);
 }

@@ -322,7 +322,7 @@ static const s32 sJijiFrames[11][4] = {
 static inline s32 jijiFrame(u8* p) { return *(s32*)(p + 0x238) + sJijiFrames[*(s32*)(p + 0x264)][*(s32*)(p + 0x248)]; }
 extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80307AC8(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c);
 
 extern f32 lbl_80543054;
@@ -425,7 +425,7 @@ extern "C" void fn_8037B7F8(JijiDrawState* actor) {
     } else if (actor->mVariant == 0x23 && actor->mAnimEffect != 0 &&
                fn_80316E34(actor->mAnimEffect) >= 0) {
         Actor_DrawSprite(actor, "enemy_both2_sob.bin", actor->mFirstSprite + fn_80316E34(actor->mAnimEffect), 0, 7, 1.0f, 1.0f);
-        fn_803075AC(actor->mRoomSpriteHandle, actor->mRoom, &actor->mPos,
+        Actor_SyncSpriteToGba(actor->mRoomSpriteHandle, actor->mRoom, &actor->mPos,
                     actor->mFirstSprite + fn_80316E34(actor->mAnimEffect), 0, 2, -1, 0, 0, 0);
     } else if (actor->mSpriteBank == 0) {
         Actor_DrawSprite(actor, "enemy_gc_sob.bin",
@@ -442,7 +442,7 @@ extern "C" void fn_8037B7F8(JijiDrawState* actor) {
         Actor_DrawSprite(actor, "enemy_both2_sob.bin",
                     actor->mFirstSprite + actor->mFrame + sJijiFrames[actor->mFrameLayout][actor->mFacing],
                     0, 7, 1.0f, 1.0f);
-        fn_803075AC(actor->mRoomSpriteHandle, actor->mRoom, &actor->mPos,
+        Actor_SyncSpriteToGba(actor->mRoomSpriteHandle, actor->mRoom, &actor->mPos,
                     actor->mFirstSprite + actor->mFrame + sJijiFrames[actor->mFrameLayout][actor->mFacing],
                     0, 2, -1, 0, 0, 0);
     }

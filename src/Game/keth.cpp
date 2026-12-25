@@ -64,7 +64,7 @@ extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 a, f32 sx, f32 sy);
 extern "C" void fn_801F02BC(void* actor, const char* res, u32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 sx, f32 sy);
-extern "C" void fn_803075AC(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern const char lbl_804660F8[];
 
 struct KethVT {
@@ -134,7 +134,7 @@ extern "C" void fn_8015C8B0(Keth* keth) {
         kethRotMtx(mtx, zero, KETH_ANGLE_TO_RADIANS(keth->mRoll), zero, 2.0f);
         rec.mMatrix = mtx;
         Actor_DrawSprite(keth, lbl_804660F8, keth->mWingFrame + KETH_FIRST_IMAGE, &rec, -1, 1.0f, 1.0f);
-        fn_803075AC(keth->mGbaHandle, keth->mRoom, &keth->mPos, KETH_BIG_GBA_IMAGE, 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(keth->mGbaHandle, keth->mRoom, &keth->mPos, KETH_BIG_GBA_IMAGE, 0, 2, -1, 0, 0, 0);
     } else {
         fn_801F02BC(keth, lbl_804660F8, keth->mWingFrame + KETH_FIRST_IMAGE, &rec, -1, big, 0, 1.0f, 1.0f);
     }

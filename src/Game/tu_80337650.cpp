@@ -350,7 +350,7 @@ static const AnimSub sAnimSubs[16] = {
     {0, 0x480}, {0, 0x48c}, {0, 0x498}, {0, 0x4b8}, {0, 0x4c6}, {0, 0x4d4}, {0, 0x4b4}, {0, 0x524},
 };
 extern "C" void Actor_DrawSprite(void* this_, void* p, s32 id, u32 p4, s32 p5, f32 a, f32 b);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80337C88(char* this_) {
     s32 val;
     s32 state = *(s32*)(this_ + 0x230);
@@ -374,7 +374,7 @@ extern "C" void fn_80337C88(char* this_) {
         case 1:
         case 2:
         case 3:
-            fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, val, 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, val, 0, 2, -1, 0, 0, 0);
             break;
         }
     }

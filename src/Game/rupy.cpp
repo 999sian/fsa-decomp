@@ -789,7 +789,7 @@ extern "C" void fn_8032BB90(void* this_) {
 }
 
 extern "C" void fn_802F86CC(void* a, void* pos, void* obj, s32 id, DrawRec* rec, f32 sx, f32 sy);
-extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_DrawSprite(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" s32 fn_8023CB24(s32 i);
 extern "C" s8 fn_8023CA88(s32 i);
@@ -903,9 +903,9 @@ extern "C" void fn_8032BFB0(char* p) {
         id = *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268) - 4];
     }
     if (*(s32*)(p + 0x230) == 0xb) {
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, id, big != 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, id, big != 0, 2, -1, 1, 0, 0);
     } else {
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, id, big != 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, id, big != 0, 2, -1, 0, 0, 0);
     }
     *(JGeometry::TVec3<f32>*)(p + 0xc) = save;
 }

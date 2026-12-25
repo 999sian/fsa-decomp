@@ -62,7 +62,7 @@ extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, s32);
-extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, void*, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
@@ -101,7 +101,7 @@ extern "C" void fn_80108494(DealActor* this_) {
         void* res = (*(DEAL_ResMgr**)(lbl_8053AAF8 + 0xA4))->vf18('SOB ', lbl_80464014);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C318, lbl_8053C318, 0);
     }
-    fn_803075AC(this_->mRoomHandle, this_->mRoomId, &this_->mPos,
+    Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId, &this_->mPos,
                 this_->mAnimSub.mAnimOffset + 0x1AB, 0, 1, -1, 0, 0, 0);
 }
 

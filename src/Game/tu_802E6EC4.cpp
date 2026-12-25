@@ -18,8 +18,8 @@ extern "C" void* fn_802E6EC4(void* this_, s16 freeFlag) {
 }
 
 // fn_802E6F24 - draw(): spawns effect 0x26d + this->0x238 at the actor's
-// position via fn_803075AC; the "visible" arg is this->0x234 != 0.
-extern "C" void fn_803075AC(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef,
+// position via Actor_SyncSpriteToGba; the "visible" arg is this->0x234 != 0.
+extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* posPtr, s32 effectRef,
                             bool flag, s32 mode, s32 targetPlayerIdx, s32 kind,
                             s32 stackArg9, s32 stackArg10);
 
@@ -28,7 +28,7 @@ extern "C" void fn_802E6F24(void* this_) {
     if (*(s32*)((char*)this_ + 0x234) != 0) {
         on = 1;
     }
-    fn_803075AC(*(u32*)((char*)this_ + 0x198), *(u32*)((char*)this_ + 0x4),
+    Actor_SyncSpriteToGba(*(u32*)((char*)this_ + 0x198), *(u32*)((char*)this_ + 0x4),
                 (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x238) + 0x26d,
                 on, 2, -1, 1, 0, 0);
 }

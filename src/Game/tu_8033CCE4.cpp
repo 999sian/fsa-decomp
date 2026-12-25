@@ -122,7 +122,7 @@ extern "C" void* fn_8033CCE4(void* p, s16 n) {
 typedef f32 Mtx[3][4];
 extern "C" void PSMTXIdentity(Mtx m);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 mode, f32 a, f32 b);
-extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void* fn_804032E8(u32 tag, const char* name);
 extern "C" void Actor_DrawTexture(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
 extern "C" s32 lbl_804ABCA0[][4];
@@ -153,7 +153,7 @@ extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
             archiveName = (const char*)(resourceData + PYRAMID_DECORATION_SHARED_ARCHIVE_NAME);
         }
         Actor_DrawSprite(decoration, archiveName, spriteId, NULL, 3, 1.0f, 1.0f);
-        fn_803075AC(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos, spriteId, 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos, spriteId, 0, 2, -1, 0, 0, 0);
         return;
     case 2:
     case 6:
@@ -185,7 +185,7 @@ extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
             s32 gbaSpriteId = decoration->mDrawState == 2 ? lbl_804ABCA0[0][decoration->mFrameIndex] + 0x3ca : 0x37d;
             JGeometry::TVec3f savedPosition = decoration->mPos;
             decoration->mPos.add(JGeometry::TVec3f(0.0f, -16.0f, 0.0f));
-            fn_803075AC(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos,
+            Actor_SyncSpriteToGba(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos,
                         gbaSpriteId, 0, 2, -1, 0, 0, 0);
             decoration->mPos = savedPosition;
         }
@@ -205,7 +205,7 @@ extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
         scaleMatrix[2][2] = lbl_805421B4;
         drawParams.w18 = scaleMatrix;
         Actor_DrawSprite(decoration, (const char*)(resourceData + PYRAMID_DECORATION_SHARED_ARCHIVE_NAME), 0x1c1, &drawParams, 3, 1.0f, 1.0f);
-        fn_803075AC(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos, 0x1c1, 1, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos, 0x1c1, 1, 2, -1, 0, 0, 0);
         return;
     }
     case 4: {
