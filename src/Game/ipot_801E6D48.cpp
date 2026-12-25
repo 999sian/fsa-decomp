@@ -272,7 +272,6 @@ static inline void ipotBurn(char* p) {
     }
 }
 
-#pragma opt_propagation on
 // Switches the pot to a new state. Breaking it (IPOT_STATE_BROKEN) either hands it over to an
 // 'IBBM' actor or shatters it: sets the tiles around it on fire, shakes the screen, spawns the
 // shard particles, drops its rupees and removes it.
