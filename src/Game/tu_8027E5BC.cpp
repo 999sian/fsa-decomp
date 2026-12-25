@@ -1316,7 +1316,7 @@ void fn_80281760(char* p) {
     PlayPlayerSound(p, 0x2004c);
 }
 #pragma opt_lifetimes reset
-void fn_80281A18(char* p) {
+void Player_EnterDash(char* p) {
     U8(p, 0x11d8) = 0;
     S32(p, 0x11d4) = 10;
     VEC(p, 0x368).set(F32(p, 0x344), F32(p, 0x348), lbl_80540360);

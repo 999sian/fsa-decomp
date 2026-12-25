@@ -421,7 +421,7 @@ void fn_8025B368(char*); void fn_8025C7BC(char*); void fn_8025BDD8(char*); void 
 void fn_80284290(char*); void fn_8025D6A0(char*); void fn_8025AEC4(char*); void fn_8025AAF4(char*);
 void fn_8025A0B0(char*); void fn_80259784(char*); void fn_80258BBC(char*); void fn_8025888C(char*);
 void fn_802586CC(char*); void fn_80283944(char*); void fn_80282FC8(char*); void fn_80282AA8(char*);
-void fn_802828A8(char*); void fn_8028211C(char*); void fn_80281E84(char*); void fn_80281A18(char*);
+void fn_802828A8(char*); void fn_8028211C(char*); void fn_80281E84(char*); void Player_EnterDash(char*);
 void fn_802811C0(char*); void fn_80280DD8(char*);
 // state enter handlers
 void fn_80285C28(char*); void fn_802859B8(char*); void fn_802857C8(char*); void fn_80285668(char*);
@@ -728,7 +728,7 @@ extern "C" void fn_802870C8(char* p) {
                 case 76: fn_802828A8(p); break;
                 case 77: fn_8028211C(p); break;
                 case 78: fn_80281E84(p); break;
-                case 79: fn_80281A18(p); break;
+                case 79: Player_EnterDash(p); break;
                 case 80: fn_802811C0(p); break;
                 case 81: fn_80280DD8(p); break;
                 }
