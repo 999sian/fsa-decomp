@@ -346,7 +346,7 @@ extern "C" void fn_803D75B0(u8* self) {
  const u64* tag;
  const u64* row;
  s32 i,j;
- f32 f30, f31, f29;
+ f32 y;
  if(self[0x80]==1) {
   fn_80431174(lbl_8053AEC0,self[0x78]);
  }
@@ -386,50 +386,43 @@ extern "C" void fn_803D75B0(u8* self) {
   if(self[0x7e]==0) {
    if(*(s32*)(self+0x64)<=20) {
     if(*(s16*)(self+0x6a)>=0) {
-     f30=(f32)*(s32*)(self+0x64)/20.0f;
-     (*(J2DPane**)(self+8))->search(0x50306b613030ULL)->setAlpha((f32)(u32)self[0x7b]*f30);
+     y=(f32)*(s32*)(self+0x64)/20.0f;
+     (*(J2DPane**)(self+8))->search(0x50306b613030ULL)->setAlpha((f32)(u32)self[0x7b]*y);
      ((J2DPicture*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL))->setBlackWhite(((J2DPicture*)(*(J2DPane**)(self+4))->search(sStageTags[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getBlack(),((J2DPicture*)(*(J2DPane**)(self+4))->search(sStageTags[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getWhite());
      J2DPicture::TCornerColor colors;
      ((J2DPicture*)(*(J2DPane**)(self+4))->search(sStageTags[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getCornerColor(colors);
      ((J2DPicture*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL))->setCornerColor(colors);
-     (*(J2DPane**)(self+8))->search(0x50737461726c69ULL)->setAlpha((f32)(u32)self[0x7d]*f30);
+     (*(J2DPane**)(self+8))->search(0x50737461726c69ULL)->setAlpha((f32)(u32)self[0x7d]*y);
     }
    } else if(*(s32*)(self+0x64)<=40) {
-    f30=(f32)(*(s32*)(self+0x64)-20)/20.0f;
+    y=(f32)(*(s32*)(self+0x64)-20)/20.0f;
     row=sStageShadowTags[0];
     for(i=0;i<4;i++) {j=0; tag=row; for(;j<16;j++) {
      if(((*(J2DPane**)(self+4))->search(*tag))->isVisible())
-      (*(J2DPane**)(self+4))->search(*tag)->setAlpha((f32)(u32)self[0x7c]*f30);
+      (*(J2DPane**)(self+4))->search(*tag)->setAlpha((f32)(u32)self[0x7c]*y);
      ++tag;
     } row+=16;}
-    if(*(s16*)(self+0x6a)>=0) (*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->setAlpha((f32)(u32)self[0x7c]*f30);
+    if(*(s16*)(self+0x6a)>=0) (*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->setAlpha((f32)(u32)self[0x7c]*y);
    } else self[0x7e]=1;
   }
   if(*(s16*)(self+0x6a)>=0) {
-   f32 f30, f31, f29;
-   f30=(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getWidth();
-   f31=((f32*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getBounds())[0];
-   f29=*(f32*)(self+0x58)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[0] + f31 + 0.5f*f30;
-   f30=(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getHeight();
-   f31=((f32*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getBounds())[1];
-   f30=*(f32*)(self+0x5c)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[1] + f31 + 0.5f*f30;
+   f32 x;
+   x=*(f32*)(self+0x58)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[0]+((f32*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getBounds())[0]+(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getWidth()/2.0f;
+   y=*(f32*)(self+0x5c)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[1]+((f32*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getBounds())[1]+(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getHeight()/2.0f;
    if(*(s32*)(self+0x64)==80&&*(void**)(self+0x54)==0) {
-    Vec pos;pos.x=f29;pos.y=f30;pos.z=0.0f;
-    *(void**)(self+0x54)=SpawnParticleEffect(0,&pos,0x4d0,0,0,0,0,1,1.0f);
+    *(void**)(self+0x54)=SpawnParticleEffect(0,(Vec*)&JGeometry::TVec3<f32>(x,y,0.0f),0x4d0,0,0,0,0,1,1.0f);
     *(u32*)(*(u8**)(self+0x54)+0xf4)|=0x40;
    }
    *(f32*)(*(u8**)(self+0x10)+8)=*(s32*)(self+0x64);
    (*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->animationTransform();
    if(*(s32*)(self+0x64)>1&&*(s32*)(self+0x64)<20) {
     if(*(void**)(self+0x4c)==0) {
-     Vec pos;pos.x=f29;pos.y=f30;pos.z=0.0f;
-     *(void**)(self+0x4c)=SpawnParticleEffect(0,&pos,0x4cf,0,0,0,0,1,1.0f);
+     *(void**)(self+0x4c)=SpawnParticleEffect(0,(Vec*)&JGeometry::TVec3<f32>(x,y,0.0f),0x4cf,0,0,0,0,1,1.0f);
     }
     u8* e=*(u8**)(self+0x4c);
-    *(f32*)(e+0xa4)=f29;*(f32*)(e+0xa8)=f30;*(f32*)(e+0xac)=0.0f;
+    *(f32*)(e+0xa4)=x;*(f32*)(e+0xa8)=y;*(f32*)(e+0xac)=0.0f;
     if(*(s32*)(self+0x64)==19&&*(void**)(self+0x50)==0) {
-     Vec pos;pos.x=f29;pos.y=f30;pos.z=0.0f;
-     *(void**)(self+0x50)=SpawnParticleEffect(0,&pos,0x4d1,0,0,0,0,1,1.0f);
+     *(void**)(self+0x50)=SpawnParticleEffect(0,(Vec*)&JGeometry::TVec3<f32>(x,y,0.0f),0x4d1,0,0,0,0,1,1.0f);
      *(u32*)(*(u8**)(self+0x50)+0xf4)|=0x40;
     }
    } else {
