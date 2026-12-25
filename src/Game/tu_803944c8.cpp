@@ -90,6 +90,33 @@ struct MsgRenderingInitB {
         msgRenderingSub(data+0x38,reference);
     }
 };
+struct MsgRenderingInitD {
+    u8 data[0x2dc];
+    MsgRenderingInitD(u8* owner) {
+        void* reference=*(void**)(owner+0xc);
+        u8* sub;
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
+        *(void**)this=lbl_804AF72C;
+        sub=data+0x38;
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(sub,reference);
+        *(void**)sub=lbl_804AF6E4;
+        *(s32*)(sub+0x1d8)=0;*(s32*)(sub+0x1dc)=0;sub[0x1e8]=0;
+    }
+};
+struct MsgRenderingSubE {
+    u8 data[0x1ec];
+    MsgRenderingSubE(void* reference) {
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
+        *(void**)this=lbl_804AF6E4;
+        *(s32*)(data+0x1d8)=0;*(s32*)(data+0x1dc)=0;data[0x1e8]=0;
+    }
+};
+struct MsgRenderingInitE {
+    u8 data[0x38];
+    MsgRenderingSubE sub;
+    u8 tail[0x2dc-0x38-0x1ec];
+    MsgRenderingInitE(u8* owner) : sub(*(void**)(owner+0xc)) {}
+};
 struct MsgRenderingInitC {
     u8 data[0x2dc];
     MsgRenderingInitC(u8* owner) {
