@@ -157,7 +157,8 @@ extern "C" s32 fn_802C8530(u8* p) {
         return 0;
     }
     while (true) {
-        idx = ActorPool_FindNextOfType(GetActorPool(), 0x4b455930, idx);
+        s32 next = ActorPool_FindNextOfType(GetActorPool(), 0x4b455930, idx);
+        idx = next;
         if (idx < 0) {
             return 0;
         }
@@ -178,7 +179,7 @@ extern "C" s32 fn_802C8530(u8* p) {
         if (!(u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0x10), v.y, lbl_80540D58)) {
             continue;
         }
-        if (!((u8 (*)(u8*, f32, f32, f32))((*(void***)p)[0x5c / 4]))(p, *(f32*)(p + 0x14), v.z, lbl_80540D58)) {
+        if (!(u8)((ActorV*)p)->s54(*(f32*)(p + 0x14), v.z, lbl_80540D58)) {
             continue;
         }
         if (!fn_802C1970(e, *(s32*)(p + 4), p + 0xc)) {
