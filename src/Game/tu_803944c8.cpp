@@ -2784,36 +2784,39 @@ extern "C" s32 fn_803997B8(MsgMeasure* m, s32 id, u8* data) {
 extern "C" const char lbl_805432B8[3];
 
 
-extern "C" void MsgProc_PutRubyMark(MsgProc* const p, const u8 tag) {
-    if (p->cur > p->lineTab[p->layout->m15c]) {
-        strcat(p->str2c0, lbl_805432B8);
-        strcat(p->str2c4, lbl_805432B8);
-        p->m2d0 += 4;
+// Message tags 0x10000..0x1000a: once the text has reached the layout's first visible line, pads
+// both output strings and puts mark `tag` above the current character, centered on the line
+// (or right-aligned for fonts with flag 0x40) unless the character is marked as unaligned.
+extern "C" void MsgProc_PutRubyMark(MsgProc* const proc, const u8 tag) {
+    if (proc->cur > proc->lineTab[proc->layout->m15c]) {
+        strcat(proc->str2c0, lbl_805432B8);
+        strcat(proc->str2c4, lbl_805432B8);
+        proc->m2d0 += 4;
     } else {
-        p->rubySlot++;
+        proc->rubySlot++;
         return;
     }
     s32 x = 0;
-    if (!p->testBit(p->getCur())) {
-        MsgLayout* l = p->getLayout();
-        if (l->m16c == 0 || !p->testBit(p->getCur())) {
-            f32 base;
+    if (!proc->testBit(proc->getCur())) {
+        MsgLayout* layout = proc->getLayout();
+        if (layout->m16c == 0 || !proc->testBit(proc->getCur())) {
+            f32 lineEnd;
             f32 pos;
-            if (!(l->font->flags & 0x40)) {
-                base = l->baseE8;
-                pos = p->posA[p->getCur()];
+            if (!(layout->font->flags & 0x40)) {
+                lineEnd = layout->baseE8;
+                pos = proc->posA[proc->getCur()];
             } else {
-                base = l->baseF0;
-                pos = p->getPosA(p->getCur()) + p->getExtraWidth(p->getCur());
+                lineEnd = layout->baseF0;
+                pos = proc->getPosA(proc->getCur()) + proc->getExtraWidth(proc->getCur());
             }
-            f32 delta = base - pos;
+            f32 space = lineEnd - pos;
             f32 half = 0.5f;
-            x = delta * half + half;
+            x = space * half + half;
         }
     }
-    MsgLayout* const l = p->layout;
-    l->setRuby(tag, (f32)x + p->slotOfs[p->rubySlot + 3], (f32)(p->getRubyLine(p->rubySlot) - p->getLineTab(l->m15c) - 1));
-    p->rubySlot++;
+    MsgLayout* const layout = proc->layout;
+    layout->setRuby(tag, (f32)x + proc->slotOfs[proc->rubySlot + 3], (f32)(proc->getRubyLine(proc->rubySlot) - proc->getLineTab(layout->m15c) - 1));
+    proc->rubySlot++;
 }
 
 extern "C" void fn_8039D0DC(MsgProc* const p, const u8 tag) {
