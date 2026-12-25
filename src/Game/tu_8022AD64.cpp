@@ -29,6 +29,11 @@ static inline u8 isPlayerEnabled(int index)
     return *((u8*)lbl_8053AC90->players[index] + 0xcac);
 }
 
+static inline f32 lerp8022(f32 from, f32 to, f32 t)
+{
+    return from + t * (to - from);
+}
+
 static inline u8 isPlayerEnabledP(int index, Player* player)
 {
     if (lbl_8053AC90 == NULL) return 0;
@@ -1828,9 +1833,11 @@ static inline u8 isPlayerActive(Player* player, int index)
 void Players_CheckPlayerCollisions(void)
 {
 
-    for (int n = 0; n < 4; n++) {
-        if (lbl_8053AC90->players[n] != NULL) *((u8*)lbl_8053AC90->players[n] + 0xafc) = 0;
-    }
+    u8 clear = 0;
+    if (lbl_8053AC90->players[0] != NULL) *((u8*)lbl_8053AC90->players[0] + 0xafc) = clear;
+    if (lbl_8053AC90->players[1] != NULL) *((u8*)lbl_8053AC90->players[1] + 0xafc) = clear;
+    if (lbl_8053AC90->players[2] != NULL) *((u8*)lbl_8053AC90->players[2] + 0xafc) = clear;
+    if (lbl_8053AC90->players[3] != NULL) *((u8*)lbl_8053AC90->players[3] + 0xafc) = clear;
 
     for (int i = 0; i < 3; i++) {
         Player* p = lbl_8053AC90->players[i];
@@ -1957,14 +1964,16 @@ void Players_CheckPlayerCollisions(void)
     }
 
     for (int i = 0; i < 4; i++) {
-        Player* a = lbl_8053AC90->players[i];
-        if (a == NULL || !isPlayerEnabled(i)) continue;
+        Player* p = lbl_8053AC90->players[i];
+        Player* a = p;
+        if (p == NULL || !isPlayerEnabledP(i, p)) continue;
         if (PF(a, 0xbd4, u8)) continue;
         for (int j = 0; j < 4; j++) {
             if (i == j) continue;
             if ((u8)isSamePlayerGroup(i, j)) continue;
-            Player* b = lbl_8053AC90->players[j];
-            if (b == NULL || !isPlayerEnabled(j)) continue;
+            Player* q = lbl_8053AC90->players[j];
+            Player* b = q;
+            if (q == NULL || !isPlayerEnabledP(j, q)) continue;
             if ((u8)Player_GetField_0x454(b)) continue;
             if ((u8)fn_80270C88(b)) continue;
             if (PF(b, 0xbd4, u8)) continue;
