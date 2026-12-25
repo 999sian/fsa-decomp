@@ -3282,9 +3282,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	} else {
 		self[0x656] = 1;
 	}
-	self[0x657] = 0;
-	self[0x658] = 0;
 	k = 0;
+	self[0x657] = k;
+	self[0x658] = k;
 
 	if (g[0x23f] == 0) {
 		s32 bit;
