@@ -14,7 +14,7 @@ extern const f32 lbl_805416EC;
 extern f32 lbl_8054171C;
 extern f32 lbl_80541718;
 
-extern "C" void fn_8030C5F0(u8* p, s32 a, s32 b, s32 c, f32* out);
+extern "C" void Camera_ProjectToScreen(u8* p, s32 a, s32 b, s32 c, f32* out);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802DCDF4(char* p);
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
@@ -98,7 +98,7 @@ extern "C" u8 fn_8030C210(u8* p, f32* v) {
 #pragma opt_strength_reduction off
 extern "C" bool fn_8030C2A8(u8* p, s32 r4) {
     f32 pos[3];
-    fn_8030C5F0(p, r4, 1, 0, pos);
+    Camera_ProjectToScreen(p, r4, 1, 0, pos);
     return pos[0] >= (f32)(u32)(*(u32*)(p + 0x144) + 0xe) && pos[0] < (f32)(u32)(*(u32*)(p + 0x14c) - 0xe) &&
            pos[1] >= (f32)(u32)(*(u32*)(p + 0x148) + 0xe) && pos[1] < (f32)(u32)(*(u32*)(p + 0x150) - 0xe);
 }
@@ -171,7 +171,7 @@ extern "C" void fn_8030C4A0(u8* p, f32* in, u8 flag, f32* out) {
     }
 }
 
-extern "C" void fn_8030C5F0(u8* p, s32 a, s32 b, s32 c, f32* out) {
+extern "C" void Camera_ProjectToScreen(u8* p, s32 a, s32 b, s32 c, f32* out) {
     Vec v;
     PSMTXMultVec((MtxPtr)(p + 0x74), (Vec*)a, &v);
     f32* m = (f32*)(p + 0xa4);

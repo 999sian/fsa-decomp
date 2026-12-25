@@ -55,7 +55,7 @@ extern "C" u8 fn_8022B160(void);
 extern "C" s32 Game_CountActivePlayers(u8* game);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void* GetPlayerPosition();
-extern "C" void fn_8030C5F0(void*, void*, s32, s32, f32*);
+extern "C" void Camera_ProjectToScreen(void*, void*, s32, s32, f32*);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* sManager__8JUTVideo;
@@ -393,7 +393,7 @@ extern "C" s32 fn_80418B64(u8* self) {
     f32 buf[3];
     fn_8022EA0C(0);
     void* p = GetPlayerPosition();
-    fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), p, 0, 0, buf);
+    Camera_ProjectToScreen(*(void**)(lbl_8053AB10 + 0x24), p, 0, 0, buf);
     if (GetPlayerRoom(0) >= 8) {
         self[0x218] = 1;
     } else {
@@ -1957,7 +1957,7 @@ extern "C" void fn_8041F720(PlayerHud* hud) {
             if (lbl_8053AAF8[0x82] & (u8)(1 << playerSlot)) {
                 if (GetPlayerRoom(fn_8022EA0C(playerSlot)) < HUD_GBA_ROOM_START) {
                     if (hud->mStatusTimers[playerSlot] > 0 && (gSaveSlots + 0xc8 * *(s32*)(gSaveSlots + 0x10))[0x88] != 0) {
-                        fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(playerSlot)), 0, 0, screenPosition);
+                        Camera_ProjectToScreen(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(playerSlot)), 0, 0, screenPosition);
                         renderMode = *(u8**)(sManager__8JUTVideo + 4);
                         s32 fbWidth = *(u16*)(renderMode + 4);
                         s32 efbHeight = *(u16*)(renderMode + 6);
@@ -1975,7 +1975,7 @@ extern "C" void fn_8041F720(PlayerHud* hud) {
                     } else if (!HudHideTimer8041()) {
                         if (((s32 (*)(s32))fn_802366CC)(fn_8022EA0C(playerSlot)) > 0) {
                             if (((s32 (*)(s32))fn_802366CC)(fn_8022EA0C(playerSlot)) < HUD_TIMER_DISPLAY_LIMIT) {
-                                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(playerSlot)), 0, 0, screenPosition);
+                                Camera_ProjectToScreen(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(playerSlot)), 0, 0, screenPosition);
                                 renderMode = *(u8**)(sManager__8JUTVideo + 4);
                                 s32 fbWidth = *(u16*)(renderMode + 4);
                                 s32 efbHeight = *(u16*)(renderMode + 6);

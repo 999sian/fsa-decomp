@@ -303,7 +303,7 @@ extern "C" void fn_8011CF48(void* this_);
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" void fn_801D1C18(void* anim);
 extern "C" s32 fn_801365A8(void);
-extern "C" void fn_8030C5F0(void* a, f32* v, s32 b, s32 c, f32* out);
+extern "C" void Camera_ProjectToScreen(void* a, f32* v, s32 b, s32 c, f32* out);
 extern "C" void fn_8043A208(void* p, s32 n, f32 x, f32 y, f32 scale, f32 height);
 extern "C" void* fn_8011871C(void* a, s32 b, s32 c);
 extern "C" void fn_8030C7C4(void* mgr, f32* pos, f32 f);
@@ -365,7 +365,7 @@ extern "C" void fn_8011D614(int param_1) {
         v[0] = -*(f32*)(obj + 0x10);
         v[1] = -*(f32*)(obj + 0x20);
         v[2] = lbl_8053C860;
-        fn_8030C5F0(obj, v, 0, 0, out);
+        Camera_ProjectToScreen(obj, v, 0, 0, out);
         f32 f3;
         switch (fn_801365A8()) {
         case 2: f3 = lbl_8053C890; break;

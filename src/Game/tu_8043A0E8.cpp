@@ -73,7 +73,7 @@ const char* lbl_804B1900[8] = {
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern "C" void fn_803837A4(void* dst, u32 a, f32 b, f32 c, u32 d, u32 e);
-extern "C" void fn_8030C5F0(void* a, void* b, u32 c, u32 d, void* out);
+extern "C" void Camera_ProjectToScreen(void* a, void* b, u32 c, u32 d, void* out);
 extern "C" void PaneState_MoveFromCenter(void* p, f32 a, f32 b);
 extern void* lbl_8053AB10;
 extern void* sManager__8JUTVideo;
@@ -783,15 +783,15 @@ extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 		worldOrigin.x = lbl_80543C88;
 		worldOrigin.y = lbl_80543C88;
 		worldOrigin.z = lbl_80543C88;
-		fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOrigin, 0, 0, &screenOrigin);
+		Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOrigin, 0, 0, &screenOrigin);
 		worldUp.x = lbl_80543C88;
 		worldUp.y = lbl_80543CC0;
 		worldUp.z = lbl_80543C88;
-		fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldUp, 0, 0, &screenUp);
+		Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldUp, 0, 0, &screenUp);
 		band = (screenUp.y - screenOrigin.y) + ((f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - *(f32*)(*(u8**)(self + 0x64) + 0xc));
 		self[0x10c] = 0;
 		for (player = 0; player < 4; player++) {
-			fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), GetPlayerPosition(player), 0, 0, &screenPlayer);
+			Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), GetPlayerPosition(player), 0, 0, &screenPlayer);
 			playerBand[player] = 0;
 			if (screenPlayer.x > lbl_80543C88 && screenPlayer.x < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4)) {
 				if (screenPlayer.y > lbl_80543C88 && screenPlayer.y < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
@@ -1283,9 +1283,9 @@ extern "C" void fn_8043DF8C(void* hud, f32 screenX, f32 screenY) {
     JGeometry::TVec3<f32> screenOrigin;
     JGeometry::TVec3<f32> screenOffset;
     JGeometry::TVec3<f32> worldOrigin(0.0f, 0.0f, 0.0f);
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOrigin, 0, 0, &screenOrigin);
+    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOrigin, 0, 0, &screenOrigin);
     JGeometry::TVec3<f32> worldOffset(lbl_80543CC0, 0.0f, 0.0f);
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOffset, 0, 0, &screenOffset);
+    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOffset, 0, 0, &screenOffset);
     f32 screenRadius = screenOffset.x - screenOrigin.x;
     if (!fn_8043DF8C_hit(93.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
         ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::TOP_LEFT;
@@ -1305,8 +1305,8 @@ extern "C" void fn_8043DF8C(void* hud, f32 screenX, f32 screenY) {
 extern "C" void fn_8043E398(void* hud, void* worldMin, void* worldMax)
 {
     Vec screenMin, screenMax;
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), worldMin, 0, 0, &screenMin);
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), worldMax, 0, 0, &screenMax);
+    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), worldMin, 0, 0, &screenMin);
+    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), worldMax, 0, 0, &screenMax);
     f64 height = __fabs(screenMax.y - screenMin.y);
     f64 width = __fabs(screenMax.x - screenMin.x);
     f32 radius = (f32)width >= (f32)height ? (f32)width : (f32)height;
@@ -1330,7 +1330,7 @@ extern "C" void* fn_80440928(f32 a, f32 b);
 #pragma dont_inline on
 extern "C" void fn_8043E7CC(void* a, void* b) {
     f32 pos[6];
-    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), b, 0, 0, pos);
+    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), b, 0, 0, pos);
     fn_80440928(pos[0], pos[1]);
 }
 #pragma dont_inline reset

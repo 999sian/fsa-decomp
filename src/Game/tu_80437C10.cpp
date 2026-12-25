@@ -16,7 +16,7 @@ extern "C" void* lbl_8053AB10;
 extern "C" void* lbl_8053AED0;
 extern "C" void* sManager__8JUTVideo;
 extern "C" void* GetPlayerPosition(s32);
-extern "C" void fn_8030C5F0(void*, void*, s32, s32, void*);
+extern "C" void Camera_ProjectToScreen(void*, void*, s32, s32, void*);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, s32, s32, s32, s32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
@@ -106,7 +106,7 @@ extern "C" void UpdateGbaOutMarkers(u8* p) {
             JGeometry::TVec3f effect;
             JGeometry::TVec3f value;
             tmp = *(JGeometry::TVec3f*)(cfg + 0x1c4);
-            fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), cfg + 0x1c4, 0, 0, &out);
+            Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), cfg + 0x1c4, 0, 0, &out);
             if (p[0x240 + i] == 0xff) {
                 if (out.y > lbl_80543C0C * (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
                     p[0x240 + i] = 0;

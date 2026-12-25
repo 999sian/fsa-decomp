@@ -33,7 +33,7 @@ extern "C" const float lbl_8053D668;
 extern "C" const float lbl_8053D66C;
 extern "C" u8* sManager__8JUTVideo;
 extern "C" void fn_8013B460(void* this_);
-extern "C" void fn_8030C5F0(void* obj, f32* pos, s32 b, s32 c, f32* out);
+extern "C" void Camera_ProjectToScreen(void* obj, f32* pos, s32 b, s32 c, f32* out);
 struct FsaResMgr {
     virtual ~FsaResMgr() {}
     virtual void* slot2() { return 0; }
@@ -224,7 +224,7 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                         alpha = 2.0f - alpha;
                     }
                     alpha *= 159.0f;
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomOutPos);
+                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomOutPos);
                     fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
                         JGeometry::TBox2f(zoom * (zoomOutPos.x - 20.0f), zoom * (zoomOutPos.y - 15.0f), zoom * (20.0f + zoomOutPos.x) + (1.0f - zoom) * w, zoom * (15.0f + zoomOutPos.y) + (1.0f - zoom) * h),
                         JUtility::TColor(0xff, 0xff, 0xff, (u8)alpha), 0, 0, 0, 0);
@@ -238,7 +238,7 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                         alpha = 2.0f - alpha;
                     }
                     alpha *= 159.0f;
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomInPos);
+                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomInPos);
                     fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
                         JGeometry::TBox2f(zoom * (zoomInPos.x - 20.0f), zoom * (zoomInPos.y - 15.0f), zoom * (20.0f + zoomInPos.x) + (1.0f - zoom) * w, zoom * (15.0f + zoomInPos.y) + (1.0f - zoom) * h),
                         JUtility::TColor(0xff, 0xff, 0xff, (u8)alpha), 0, 0, 0, 0);
@@ -247,8 +247,8 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                 case SCREEN_EFFECT_LENS: {
                     // The 20 world units around the position, as wide as they are on screen, fill a circle
                     // of 160 pixels with a 4 pixel rim.
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(self->pos[i].x, self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensPos);
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(20.0f + self->pos[i].x, 20.0f + self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensSize);
+                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(self->pos[i].x, self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensPos);
+                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(20.0f + self->pos[i].x, 20.0f + self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensSize);
                     lensSize.sub(lensPos);
                     fn_8015F454((u8*)self->maskTexture,
                         JGeometry::TBox2f(lensPos.x - 80.0f - 4.0f, lensPos.y - 80.0f - 4.0f, 80.0f + lensPos.x + 4.0f, 80.0f + lensPos.y + 4.0f),

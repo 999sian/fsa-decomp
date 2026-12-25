@@ -245,7 +245,7 @@ extern "C" u8 fn_8022C8EC(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_8043DF24(u8* obj, f32 x, f32 y, f32 px, f32 py, f32 r);
-extern "C" void fn_8030C5F0(void* a, void* b, s32 c, s32 d, f32* out);
+extern "C" void Camera_ProjectToScreen(void* a, void* b, s32 c, s32 d, f32* out);
 
 typedef u8* (*PairCallFn)(u8* self, u32 a, u32 b);
 
@@ -572,7 +572,7 @@ extern "C" void fn_8042165C(HudSpotState* this_) {
                 if (other != player) this_->blocked[other] |= (u16)playerBit;
             }
             if (GetPlayerRoom(player) < HUD_SPOT_TV_ROOM_COUNT) {
-                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(player), 0, 0, screenPos);
+                Camera_ProjectToScreen(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(player), 0, 0, screenPos);
                 for (s32 spot = 0; spot < HUD_SPOT_COUNT; spot++) {
                     // would a window there cover the player?
                     if (!fn_8043DF24(lbl_8053AED0, hudSpotX[spot], hudSpotY[spot], screenPos[0], screenPos[1], lbl_80543A40)) {
@@ -1654,7 +1654,7 @@ extern "C" void fn_80425F6C(u8* hud) {
             u8* screens = hud + 4 * playerIndex;
             if (GetPlayerRoom(fn_8022EA0C(playerIndex)) < 8) {
                 if (*(s16*)(timers + 0x1e8) > 0 && (gSaveSlots + 0xc8 * *(s32*)(gSaveSlots + 0x10))[0x89] != 0) {
-                    fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(playerIndex)), 0, 0, projectedPosition);
+                    Camera_ProjectToScreen(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(playerIndex)), 0, 0, projectedPosition);
                     renderMode = *(u8**)(sManager__8JUTVideo + 4);
                     s32 fbWidth = *(u16*)(renderMode + 4);
                     s32 efbHeight = *(u16*)(renderMode + 6);
@@ -1672,7 +1672,7 @@ extern "C" void fn_80425F6C(u8* hud) {
                 } else if (!HudHideTimer()) {
                     if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(playerIndex)) > 0) {
                         if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(playerIndex)) < 300) {
-                            fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(playerIndex)), 0, 0, projectedPosition);
+                            Camera_ProjectToScreen(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(playerIndex)), 0, 0, projectedPosition);
                             renderMode = *(u8**)(sManager__8JUTVideo + 4);
                             s32 fbWidth = *(u16*)(renderMode + 4);
                             s32 efbHeight = *(u16*)(renderMode + 6);

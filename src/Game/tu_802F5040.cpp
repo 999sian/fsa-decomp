@@ -2571,7 +2571,7 @@ extern "C" void fn_802FC80C(u8* this_) {
 extern "C" s32 fn_8023E10C(s32);
 extern "C" Vec* fn_8023E214(s32);
 extern "C" Vec* fn_8023E32C(s32);
-extern "C" void fn_8030C5F0(void*, Vec*, s32, s32, Vec*);
+extern "C" void Camera_ProjectToScreen(void*, Vec*, s32, s32, Vec*);
 extern "C" u8 fn_8022C8EC(s32);
 extern "C" void fn_80433718(void*);
 extern "C" void fn_80432AF8(void*);
@@ -2661,7 +2661,7 @@ extern "C" void fn_802FCE74(u8* this_) {
                     Vec* src;
                     if(fn_8023E10C(actor)<8) {src=fn_8023E214(actor);pos.x=src->x;pos.y=src->y;pos.z=src->z;}
                     else {src=fn_8023E32C(actor);pos.x=src->x;pos.y=src->y;pos.z=src->z;}
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10+0x24),&pos,0,0,&out);
+                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10+0x24),&pos,0,0,&out);
                     f32 x=pos.x-lbl_80541580*(f32)(s32)(lbl_80541530*pos.x)<lbl_805415AC ? lbl_80541574 : lbl_805414F8;
                     f32 y=pos.y-lbl_805415B0*(f32)(s32)(lbl_805415B4*pos.y)<lbl_805414FC ? lbl_80541574 : lbl_805414F8;
                     {
@@ -2725,7 +2725,7 @@ extern "C" void fn_802FCE74(u8* this_) {
         Vec pos,out;
         Vec* src;
         if(fn_8023E10C(actor)<8){src=fn_8023E214(actor);pos.x=src->x;pos.y=src->y;pos.z=src->z;}else {src=fn_8023E32C(actor);pos.x=src->x;pos.y=src->y;pos.z=src->z;}
-        fn_8030C5F0(*(void**)((u8*)lbl_8053AB10+0x24),&pos,0,0,&out);
+        Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10+0x24),&pos,0,0,&out);
         f32 x=pos.x-lbl_80541580*(f32)(s32)(lbl_80541530*pos.x)<lbl_805415AC ? lbl_80541574 : lbl_805414F8;
         f32 y=pos.y-lbl_805415B0*(f32)(s32)(lbl_805415B4*pos.y)<lbl_805414FC ? lbl_80541574 : lbl_805414F8;
         fn_80433718(*(void**)(p+0xfc));
