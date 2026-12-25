@@ -295,7 +295,7 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
     return res;
 }
 
-extern "C" u8 fn_801CA274(char* p) {
+extern "C" u8 Slk2_CheckAttackHit(char* p) {
     u8 r = 0;
     if (*(s32*)(p + 0x564) != 3) {
         u8 m = 0xf;
