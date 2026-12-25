@@ -638,19 +638,21 @@ extern "C" void fn_802ADC18(Actor* a) {
 }
 
 #pragma opt_propagation off
+// Init: decodes the spawn parameter (type, two settings, size), sets the hit box for the type and,
+// for types 2 and up, stamps tile 6 over every 16px map tile the object covers.
 extern "C" void fn_802AEE10(Actor* a) {
-    f32 one;
-    f32 bx;
-    f32 px;
-    f32 py;
-    f32 ry0;
-    s32 i;
+    f32 tileSize;
+    f32 originX;
+    f32 tileX;
+    f32 tileY;
+    f32 originY;
+    s32 col;
     u8* p = (u8*)a;
     f32 zero = 0.0f;
-    *(s32*)(p + 0x234) = a->field_90 & 0x7f;
+    *(s32*)(p + 0x234) = a->field_90 & 0x7f;           // type
     *(s32*)(p + 0x238) = (a->field_90 >> 7) & 0x1f;
     *(s32*)(p + 0x240) = (a->field_90 >> 12) & 0xfff;
-    *(s32*)(p + 0x23c) = (a->field_90 >> 24) & 3;
+    *(s32*)(p + 0x23c) = (a->field_90 >> 24) & 3;      // size
     *(f32*)(p + 0x248) = zero;
 
     switch (*(s32*)(p + 0x234)) {
@@ -698,29 +700,31 @@ extern "C" void fn_802AEE10(Actor* a) {
     }
 
     if (*(s32*)(p + 0x234) >= 2) {
-        px = a->field_0C.x;
+        tileX = a->field_0C.x;
         s32 room = a->field_04;
         u8* mgr = (u8*)fn_802D6A9C();
-        Box4 box = *(Box4*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
-        s32* ta = sBlockTileRows;
-        s32* tb = sBlockTileColumns;
-        ry0 = box.b;
-        one = 16.0f;
-        bx = box.a;
-        for (i = 0; i < tb[*(s32*)(p + 0x234)]; i++) {
-            s32 xi = (s32)(px - bx);
-            py = a->field_0C.y;
-            for (s32 j = 0; j < ta[*(s32*)(p + 0x234)]; j++) {
-                s32 yi = (s32)(py - ry0);
-                s32 x = clampTileCoordinate(xi);
-                if(yi < 0) yi = 0;
-                else if(yi >= 0x200) yi = 0x1ff;
-                s32 y = yi;
+        // map origin of the TV (room < 8) or GBA screen
+        Box4 bounds = *(Box4*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
+        s32* rows = sBlockTileRows;
+        s32* columns = sBlockTileColumns;
+        originY = bounds.b;
+        tileSize = 16.0f;
+        originX = bounds.a;
+        for (col = 0; col < columns[*(s32*)(p + 0x234)]; col++) {
+            s32 mapX = (s32)(tileX - originX);
+            tileY = a->field_0C.y;
+            for (s32 row = 0; row < rows[*(s32*)(p + 0x234)]; row++) {
+                s32 mapY = (s32)(tileY - originY);
+                s32 x = clampTileCoordinate(mapX);
+                if(mapY < 0) mapY = 0;
+                else if(mapY >= 0x200) mapY = 0x1ff;
+                s32 y = mapY;
+                // tile index in a 2x2 grid of 16x16-tile blocks
                 MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04,
                   ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf), 6);
-                py += one;
+                tileY += tileSize;
             }
-            px += one;
+            tileX += tileSize;
         }
     }
     *(s32*)(p + 0x230) = 0;
