@@ -233,7 +233,7 @@ static s32 sLplkGroundFrame[4] = {0x11, 0x15, 0x19, 0x1d};
 static s32 sLplkPullFrame[4] = {0x285, 0x293, 0x28c, 0x29a};
 static s32 sLplkFlyFrame[4] = {0x2a1, 0x2a9, 0x2a5, 0x2ad};
 #pragma opt_propagation off
-extern "C" void fn_800F6AB4(char* this_) {
+extern "C" void Lplk_Draw(char* this_) {
     DrawRec rec;
     f32 mtx[3][4];
     switch (*(s32*)(this_ + 0x230)) {
