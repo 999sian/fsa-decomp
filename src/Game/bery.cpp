@@ -417,6 +417,10 @@ extern "C" void detach__5ActorFv(void*);
 static inline u8 beryEq(s32 room, s32 playerRoom) {
     return playerRoom == room;
 }
+static inline u8 beryInRoom(BeryFull* a, s32 p) {
+    s32 room = a->mRoom;
+    return beryEq(room, GetPlayerRoom(p));
+}
 static inline void berySetSwitch(BeryFull* actor) {
     s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
     fn_802D8050(GetAreaManager(), id, 1, 255);
