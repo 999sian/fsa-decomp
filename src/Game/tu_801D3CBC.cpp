@@ -7,7 +7,7 @@
 #include "dolphin/mtx.h"
 #include "JSystem/JGeometry/Vec.h"
 
-extern "C" void fn_801D41B8(void* this_);
+extern "C" void Player_DrawWarpFade(void* this_);
 extern "C" void fn_801D3DAC(void* this_, void* p2);
 extern "C" bool IsGbaRoom(s32 id);
 extern "C" void fn_801CD150(void* src, void* dst);
@@ -26,7 +26,7 @@ extern "C" void fn_801D3CBC(void* this_) {
         return;
     case 0x17:
         if ((*(u32*)((u8*)this_ + 0x524) & 0x200) != 0) {
-            fn_801D41B8(this_);
+            Player_DrawWarpFade(this_);
         }
         return;
     }
@@ -131,7 +131,7 @@ extern "C" u16 getMapTileId(void* pos, s32 room);
 // Player transition overlay (state 0x17): when the player stands on tile 0x9b/0x9c, draws
 // the fading TV-side sprite at the player (heading to a GBA room) or at the stored
 // destination, fading in or out with the transition timer.
-extern "C" void fn_801D41B8(void* __restrict player) {
+extern "C" void Player_DrawWarpFade(void* __restrict player) {
     f32 pos[3];
     s32 frame;
     s32 alpha;
