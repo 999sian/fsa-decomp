@@ -2841,7 +2841,6 @@ static inline f32 menuBoundsX(J2DPane* pane) { return *(f32*)(getBounds__7J2DPan
 static inline f32 menuBoundsY(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 4); }
 #pragma opt_lifetimes off
 extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
-	const char* base = (const char*)&lbl_8048C1F8;
 	u8* g;
 	u8* arc;
 	u8* g2;
