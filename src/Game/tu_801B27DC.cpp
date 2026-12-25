@@ -46,7 +46,6 @@ struct LimtTable {
     s32 anim[5];
     s32 time[5];
 };
-LimtTable lbl_804A3660 = {{0, 2, 1, 3}, {0x20, 0x21, 0x22, 0x23, 0x24}, {3, 5, 6, 7, 0x1e}};
 s32 sLimtDir[4] = {0, 2, 1, 3};
 s32 sLimtAnim[5] = {0x20, 0x21, 0x22, 0x23, 0x24};
 s32 sLimtTime[5] = {3, 5, 6, 7, 0x1e};
@@ -138,8 +137,6 @@ extern "C" void fn_801B29EC(u8* p) {
     s32 out;
     s32 n;
     n = *(s32*)(p + 0x4);
-    LimtTable* tbl;
-    tbl = &lbl_804A3660;
     u8* m = fn_802D6A9C();
     u32* b = n < 8 ? (u32*)(m + 0xcc) : (u32*)(m + 0xdc);
     u32 b1 = b[1];
@@ -575,7 +572,7 @@ extern "C" void fn_801B29EC(u8* p) {
         *(s32*)(p + 0x308) = 0;
         Actor_PlaySound(p, 0x400b7, 0);
         for (s32 i = 0; i < 4; i++) {
-            if (*(s32*)(p + 0x98) == tbl->dir[i]) {
+            if (*(s32*)(p + 0x98) == sLimtDir[i]) {
                 *(s32*)(p + 0x30c) = i;
                 *(s32*)(p + 0x300) = 8;
                 *(s32*)(p + 0x2f8) = 0xe;
@@ -588,7 +585,7 @@ extern "C" void fn_801B29EC(u8* p) {
             *(s32*)(p + 0x30c) = *(s32*)(p + 0x30c) + 1;
             *(s32*)(p + 0x30c) &= 3;
             *(s32*)(p + 0x300) = 8;
-            *(s32*)(p + 0x98) = tbl->dir[*(s32*)(p + 0x30c)];
+            *(s32*)(p + 0x98) = sLimtDir[*(s32*)(p + 0x30c)];
             *(s32*)(p + 0x310) = *(s32*)(p + 0x310) + 1;
             if (*(s32*)(p + 0x310) >= 12 && *(s32*)(p + 0x98) == 0) {
                 *(s32*)(p + 0x2f8) = 0xf;
@@ -599,8 +596,8 @@ extern "C" void fn_801B29EC(u8* p) {
         break;
     case 15:
         *(s32*)(p + 0x30c) = 0;
-        *(s32*)(p + 0x300) = tbl->time[*(s32*)(p + 0x30c)];
-        *(s32*)(p + 0x320) = tbl->anim[*(s32*)(p + 0x30c)];
+        *(s32*)(p + 0x300) = sLimtTime[*(s32*)(p + 0x30c)];
+        *(s32*)(p + 0x320) = sLimtAnim[*(s32*)(p + 0x30c)];
         *(s32*)(p + 0x2f8) = 0x10;
     case 16:
         if (*(s32*)(p + 0x300) != 0) {
@@ -613,8 +610,8 @@ extern "C" void fn_801B29EC(u8* p) {
             *(s32*)(p + 0x2f8) = 0x11;
             break;
         }
-        *(s32*)(p + 0x300) = tbl->time[*(s32*)(p + 0x30c)];
-        *(s32*)(p + 0x320) = tbl->anim[*(s32*)(p + 0x30c)];
+        *(s32*)(p + 0x300) = sLimtTime[*(s32*)(p + 0x30c)];
+        *(s32*)(p + 0x320) = sLimtAnim[*(s32*)(p + 0x30c)];
         break;
     case 17:
         if (lbl_8053ABE8 == 1) {
@@ -625,8 +622,8 @@ extern "C" void fn_801B29EC(u8* p) {
         break;
     case 18:
         *(s32*)(p + 0x30c) = 4;
-        *(s32*)(p + 0x300) = tbl->time[*(s32*)(p + 0x30c)];
-        *(s32*)(p + 0x320) = tbl->anim[*(s32*)(p + 0x30c)];
+        *(s32*)(p + 0x300) = sLimtTime[*(s32*)(p + 0x30c)];
+        *(s32*)(p + 0x320) = sLimtAnim[*(s32*)(p + 0x30c)];
         *(s32*)(p + 0x2f8) = 0x13;
     case 19:
         if (*(s32*)(p + 0x300) != 0) {
@@ -642,8 +639,8 @@ extern "C" void fn_801B29EC(u8* p) {
             *(s32*)(p + 0x2f8) = 1;
             break;
         }
-        *(s32*)(p + 0x300) = tbl->time[*(s32*)(p + 0x30c)];
-        *(s32*)(p + 0x320) = tbl->anim[*(s32*)(p + 0x30c)];
+        *(s32*)(p + 0x300) = sLimtTime[*(s32*)(p + 0x30c)];
+        *(s32*)(p + 0x320) = sLimtAnim[*(s32*)(p + 0x30c)];
         break;
     }
     s32 st = *(s32*)(p + 0x2f8);
