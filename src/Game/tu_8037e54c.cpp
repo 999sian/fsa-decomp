@@ -1011,211 +1011,16 @@ extern "C" s32 fn_8023ECF0(s32 p);
 extern "C" u8 fn_8023EFEC(s32 p);
 extern "C" s32 fn_80236100(s32 p);
 extern "C" s32 fn_802373EC(s32 p);
-// Message branch 7: is a switch of the room set?
-static inline s32 branchOnRoomSwitch(s8* cmd) {
-    s32 yes = *(s32*)(cmd + 6);
-    s32 no = *(s32*)(cmd + 10);
-    if (isRoomSwitchSet(GetAreaManager(), cmd[5])) {
-        return yes;
-    }
-    return no;
-}
-// Message branch 16: what does the actor that started the message carry?
-static inline s32 branchOnCarriedItem(s8* cmd, s32 original, s32 player) {
-    u8 kind = cmd[5];
-    s32 yes = *(s32*)(cmd + 6);
-    s32 no = *(s32*)(cmd + 10);
-    u32 consume = (u8)cmd[14];
-    switch (kind) {
-    case 0: case 1: case 2: case 16:
-        if (fn_8023EEB4(original) == 'KEY0') {
-            s32 handle = fn_8023EF50(original);
-            s32 k = *(s32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x280);
-            if ((k == 0 && kind == 0) || (k == 1 && kind == 1) || (k == 2 && kind == 2) || (k == 9 && kind == 16)) {
-                no = yes; if (consume) fn_8023EE28(original);
-            }
-        } break;
-    case 3: if (fn_8023EEB4(original) == 'BORD') { no = yes; if (consume) fn_8023EE28(original); } break;
-    case 4: if (fn_8023EEB4(original) == 'STON') { no = yes; if (consume) fn_8023EE28(original); } break;
-    case 5: if (fn_8023EEB4(original) == 'HBMB') { no = yes; if (consume) fn_8023EE28(original); } break;
-    case 6: if (fn_8023EEB4(original) == 'NIWA') { no = yes; if (consume) fn_8023EE28(original); } break;
-    case 7: if (fn_8023EEB4(original) == 'GRAS') { no = yes; if (consume) fn_8023EE28(original); } break;
-    case 8: case 9: case 10:
-        if (fn_8023EEB4(original) == 'TUBO') {
-            s32 handle = fn_8023EF50(original);
-            u32 k = (*(u32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x90) >> 7) & 31;
-            if ((k == 0 && kind == 10) || (k == 1 && kind == 8) || (k == 2 && kind == 9)) {
-                no = yes; if (consume) fn_8023EE28(original);
-            }
-        } break;
-    case 11: case 12: case 13: case 14:
-        if (fn_8023EEB4(original) == 'PLAY') {
-            if ((fn_8023ECF0(player) == 0 && kind == 11) ||
-                (fn_8023ECF0(original) == 1 && kind == 12) ||
-                (fn_8023ECF0(original) == 2 && kind == 13) ||
-                (fn_8023ECF0(original) == 3 && kind == 14)) no = yes;
-        } break;
-    case 15: if (!fn_8023EFEC(original)) no = yes; break;
-    }
-    return no;
-}
-// Follows the message branches from `index` until a message that isn't one.
-static inline u32 followMessageBranches(s32 original, s32 player, s32 index) {
-    s32 result;
-    for (;;) {
-        s8 op;
-        s8* cmd = fn_80383E2C(index, &op);
-        if (cmd == 0) break;
-        switch (op) {
-        case 7: {
-            s32 yes = *(s32*)(cmd + 6);
-            s32 no = *(s32*)(cmd + 10);
-            if (isRoomSwitchSet(GetAreaManager(), cmd[5])) index = yes;
-            else index = no;
-            break;
-        }
-        case 16: {
-            u8 kind = cmd[5];
-            s32 yes = *(s32*)(cmd + 6);
-            s32 no = *(s32*)(cmd + 10);
-            u32 consume = (u8)cmd[14];
-            switch (kind) {
-            case 0: case 1: case 2: case 16:
-                if (fn_8023EEB4(original) == 'KEY0') {
-                    s32 handle = fn_8023EF50(original);
-                    s32 k = *(s32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x280);
-                    if ((k == 0 && kind == 0) || (k == 1 && kind == 1) || (k == 2 && kind == 2) || (k == 9 && kind == 16)) {
-                        no = yes; if (consume) fn_8023EE28(original);
-                    }
-                } break;
-            case 3: if (fn_8023EEB4(original) == 'BORD') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 4: if (fn_8023EEB4(original) == 'STON') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 5: if (fn_8023EEB4(original) == 'HBMB') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 6: if (fn_8023EEB4(original) == 'NIWA') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 7: if (fn_8023EEB4(original) == 'GRAS') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 8: case 9: case 10:
-                if (fn_8023EEB4(original) == 'TUBO') {
-                    s32 handle = fn_8023EF50(original);
-                    u32 k = (*(u32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x90) >> 7) & 31;
-                    if ((k == 0 && kind == 10) || (k == 1 && kind == 8) || (k == 2 && kind == 9)) {
-                        no = yes; if (consume) fn_8023EE28(original);
-                    }
-                } break;
-            case 11: case 12: case 13: case 14:
-                if (fn_8023EEB4(original) == 'PLAY') {
-                    if ((fn_8023ECF0(player) == 0 && kind == 11) ||
-                        (fn_8023ECF0(original) == 1 && kind == 12) ||
-                        (fn_8023ECF0(original) == 2 && kind == 13) ||
-                        (fn_8023ECF0(original) == 3 && kind == 14)) no = yes;
-                } break;
-            case 15: if (!fn_8023EFEC(original)) no = yes; break;
-            }
-            index = no;
-            break;
-        }
-        case 23: {
-            u32 n = (u8)cmd[5];
-            u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
-            *seed = *seed * 0x19660d + 0x3c6ef35f;
-            union { u32 u; f32 f; } random;
-            random.u = (*seed >> 9) | 0x3f800000;
-            s32 v = (s32)(n * (random.f - lbl_805430C4)) + 1;
-            if (v > (s32)n) v = n;
-            Inf1* table = &gMsgMgr->p8->inf;
-            u32 wanted = table->entries[index].id + v;
-            u32 i;
-
-            for (i = 0; i < table->count; i++) {
-                if (table->entries[i].id == wanted) { result = i; break; }
-            }
-            if (i >= table->count) result = 0x12b;
-            index = result;
-            break;
-        }
-        case 24: {
-            s32 a = *(s32*)(cmd + 5), b = *(s32*)(cmd + 9);
-            s32 c = *(s32*)(cmd + 13), d = *(s32*)(cmd + 17);
-            switch (Game_CountActivePlayers(lbl_8053AAF8)) {
-            case 1: index = a; break;
-            case 2: index = b; break;
-            case 3: index = c; break;
-            case 4: index = d; break;
-            }
-            break;
-        }
-        case 29: {
-            s32 threshold = *(s32*)(cmd + 5);
-            s32 yes = *(s32*)(cmd + 9);
-            s32 no = *(s32*)(cmd + 13);
-            if (fn_80236100(player) >= threshold) index = yes;
-            else index = no;
-            break;
-        }
-        case 32: {
-            s32 a = *(s32*)(cmd + 5), b = *(s32*)(cmd + 9);
-            s32 c = *(s32*)(cmd + 13), d = *(s32*)(cmd + 17);
-            switch (player) {
-            case 0: index = a; break;
-            case 1: index = b; break;
-            case 2: index = c; break;
-            case 3: index = d; break;
-            }
-            break;
-        }
-        case 33: {
-            s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            s32 room = *(s32*)(lbl_80529DEC + 0x118);
-            s32 bit = *(s32*)(lbl_80529DEC + 0x11c);
-            int set;
-            if (room < 0 || room > 7) set = 0;
-            else if (bit < 0 || bit > 3) set = 0;
-            else set = (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28) & (1 << (room * 4 + bit))) != 0;
-            if (set) index = yes; else index = no;
-            break;
-        }
-        case 35: {
-            u32 room = (u8)cmd[5];
-            u16 bit = *(u16*)(cmd + 6);
-            s32 yes = *(s32*)(cmd + 8), no = *(s32*)(cmd + 12);
-            u8 which;
-            if (room >= 1 && room <= 4) which = room - 1;
-            else which = player;
-            if (fn_802D7E5C(GetAreaManager(), which, bit)) index = yes; else index = no;
-            break;
-        }
-        case 42: {
-            s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            if ((*(u8*)((u8*)lbl_8053AAF8 + 0x83) >> (player * 2) & 3) == 2u) index = yes;
-            else index = no;
-            break;
-        }
-        case 44: {
-            s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            if (fn_8022CAF8(player) != 4) index = yes; else index = no;
-            break;
-        }
-        case 48: {
-            s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            if (fn_802373EC(player) == 1) index = yes; else index = no;
-            break;
-        }
-        case 51:
-            break;
-        }
-    }
-    return index;
-}
-extern "C" u32 fn_80383EB0(s32 p, s32 q) {
+extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
     s8* cmd;
     s32 original;
     u8 kind;
     s32 player;
     s32 result;
     s32 shift;
-    s32 yes, no;
-    original = originalTag80383EB0(p);
-    player = resolvePlayer(p);
-    p = q;
+    original = fn_8022EA0C(requester);
+    player = resolvePlayer(requester);
+    s32 p = q;
     shift = player * 2;
     for (;;) {
         Inf1* inf = &gMsgMgr->p8->inf;
@@ -1235,17 +1040,15 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
         if (cmd == 0) break;
         switch (op) {
         case 7: {
-            yes = *(s32*)(cmd + 6);
-            no = *(s32*)(cmd + 10);
-            if (isRoomSwitchSet(GetAreaManager(), cmd[5])) p = yes;
-            else p = no;
+            s32 yes = *(s32*)(cmd + 6), no = *(s32*)(cmd + 10);
+            if (isRoomSwitchSet(GetAreaManager(), cmd[5])) p = yes; else p = no;
             break;
         }
         case 16: {
             kind = cmd[5];
             s32 yes = *(s32*)(cmd + 6);
-            s32 no = *(s32*)(cmd + 10);
             u32 consume = (u8)cmd[14];
+            s32 no = *(s32*)(cmd + 10);
             switch (kind) {
             case 0: case 1: case 2: case 16:
                 if (fn_8023EEB4(original) == 'KEY0') {
@@ -1309,8 +1112,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
         case 29: {
             s32 threshold = *(s32*)(cmd + 5);
             s32 yes = *(s32*)(cmd + 9);
-            s32 no = *(s32*)(cmd + 13);
-            p = no;
+            p = *(s32*)(cmd + 13);
             if (fn_80236100(player) >= threshold) p = yes;
             break;
         }
@@ -1323,7 +1125,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
             } break;
         }
         case 33: {
-            s32 yes = *(s32*)(cmd + 5); no = *(s32*)(cmd + 9);
+            s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
             s32 room = *(s32*)(lbl_80529DEC + 0x118);
             s32 bit = *(s32*)(lbl_80529DEC + 0x11c);
             int set;
@@ -1336,7 +1138,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
         case 35: {
             u32 index = (u8)cmd[5];
             u16 bit = *(u16*)(cmd + 6);
-            s32 yes = *(s32*)(cmd + 8); no = *(s32*)(cmd + 12);
+            s32 yes = *(s32*)(cmd + 8), no = *(s32*)(cmd + 12);
             u8 which;
             if (index >= 1 && index <= 4) which = index - 1;
             else which = player;
