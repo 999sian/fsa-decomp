@@ -233,9 +233,11 @@ static s32 sLplkGroundFrame[4] = {0x11, 0x15, 0x19, 0x1d};
 static s32 sLplkPullFrame[4] = {0x285, 0x293, 0x28c, 0x29a};
 static s32 sLplkFlyFrame[4] = {0x2a1, 0x2a9, 0x2a5, 0x2ad};
 #pragma opt_propagation off
+/* Draws the LPLK rupee sprite for its state: lying in the ground (0), flying with its offset added to the position (2),
+   hidden (4), or being pulled, stretched sideways by up to 1.3x as the rupee count at +0x244 grows. */
 extern "C" void Lplk_Draw(char* this_) {
     DrawRec rec;
-    f32 mtx[3][4];
+    f32 scaleMtx[3][4];
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
         Actor_DrawSobSprite(this_, sLplkEnemyBoth2SobFile, *(u8*)(this_ + 0x235) + sLplkGroundFrame[*(u8*)(this_ + 0x234)], rec.ids, 0, 0, 0, 1.0f, 1.0f);
@@ -254,19 +256,19 @@ extern "C" void Lplk_Draw(char* this_) {
         if (scale > 1.3f) {
             scale = 1.3f;
         }
-        mtx[0][3] = 0.0f;
-        mtx[1][3] = 0.0f;
-        mtx[2][3] = 0.0f;
-        mtx[0][0] = scale;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = 1.0f;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = scale;
-        rec.w18 = mtx;
+        scaleMtx[0][3] = 0.0f;
+        scaleMtx[1][3] = 0.0f;
+        scaleMtx[2][3] = 0.0f;
+        scaleMtx[0][0] = scale;
+        scaleMtx[0][1] = 0.0f;
+        scaleMtx[0][2] = 0.0f;
+        scaleMtx[1][0] = 0.0f;
+        scaleMtx[1][1] = 1.0f;
+        scaleMtx[1][2] = 0.0f;
+        scaleMtx[2][0] = 0.0f;
+        scaleMtx[2][1] = 0.0f;
+        scaleMtx[2][2] = scale;
+        rec.w18 = scaleMtx;
         Actor_DrawSobSprite(this_, sLplkEnemyGcSobFile, *(u8*)(this_ + 0x235) + sLplkPullFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
         break;
     }
