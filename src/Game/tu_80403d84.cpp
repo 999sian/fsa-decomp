@@ -2864,13 +2864,13 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	u8* arc;
 	u8* g2;
 	JKRHeap* heap;
-	void* m;
 	JUTFont* font;
 	const u64* rows;
 	const u64* tags;
 	const u64* pairs;
 	s32 k;
 	s32 prev;
+	f32 y;
 
 	*(u8**)self = lbl_804B1288;
 	__construct_array(self + 0x310, (void*)__ct__Q28JUtility6TColorFv, 0, 4, 6);
@@ -2915,17 +2915,18 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 	if (((BOOL (*)(void))fn_804149C0)()) {
 		s32 tens;
+		const ResTIMG* img;
 		s32 ones;
 		(*(J2DPane**)(self + 0x10))->search(0x004e646174613033ULL)->show();
 		tens = fn_803B8C90() / 10;
 		ones = fn_803B8C90() % 10;
 		{
-			const ResTIMG* img = (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1260[tens]);
+			img = (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1260[tens]);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066736b3031ULL))->changeTexture(img, 0);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066733031ULL))->changeTexture(img, 0);
 		}
 		{
-			const ResTIMG* img = menuDigitPicture(ones);
+			img = menuDigitPicture(ones);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066736b3032ULL))->changeTexture(img, 0);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066733032ULL))->changeTexture(img, 0);
 		}
@@ -2979,13 +2980,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	(*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)->setAlpha(0);
 
 	{
-		f32 x;
-		f32 y;
-		x = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6]));
-		y = x + menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0]));
+		y = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0])) + menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6]));
 		y *= 0.5f;
-		x = menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0]));
-		menuSearch(*(J2DPane**)(self + 0x10), tags[3])->move(x, y);
+		menuSearch(*(J2DPane**)(self + 0x10), tags[3])->move(menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0])), y);
 	}
 	menuSearch(*(J2DPane**)(self + 0x10), tags[4])->move(
 		menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), tags[1])),
@@ -3006,9 +3003,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 
 	{
-		u8* p = self;
-		const u64* row;
 		u8* q;
+		const u64* row;
+		u8* p = self;
 		for (s32 n = 0; n < 8; n++, p += 0x14, rows += 3) {
 			q = p;
 			row = rows;
@@ -3019,8 +3016,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		}
 	}
 	{
-		const u64* row = sBaseNames;
 		u8* p = self;
+		const u64* row = sBaseNames;
 		for (s32 i = 0; i < 0xf; i++, p += 4, row++) {
 			*(PaneRef**)(p + 0x278) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0x278), menuSearch(*(J2DPane**)(self + 0x10), *row));
@@ -3056,7 +3053,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	{
 		u8* p = self;
 		const u64* row = pairs;
-		for (s32 i = 0; i < 0x20; i++, row += 2, p += 4) {
+		for (s32 i = 0; i < 0x20; i++, p += 4, row += 2) {
 			*(PaneRef**)(p + 0x128) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0x128), menuSearch(*(J2DPane**)(self + 0x10), row[0]));
 			if (i != 2 && i != 6 && i != 0xa && i != 0xe && i != 0x12 && i != 0x16 && i != 0x1a && i != 0x1d) {
@@ -3066,8 +3063,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		}
 	}
 	{
+		s32 i;
 		u8* p = self;
-		for (s32 i = 0; i < 0x18; i++, p += 4) {
+		for (i = 0; i < 0x18; i++, p += 4) {
 			*(PaneRef**)(p + 0x1a8) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0x1a8), menuSearch(*(J2DPane**)(self + 0x10), sPlaceNames[i / 3][i % 3]));
 		}
@@ -3155,7 +3153,6 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', sBackPicture));
 
 	{
-		s32 j;
 		u8* e;
 		u8* c;
 		u8* p = self;
@@ -3163,7 +3160,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		for (s32 n = 0; n < 2; n++, p += 0x14, q += 0xc) {
 			e = p;
 			c = q;
-			for (j = 0; j < 2; j++, e += 4, c += 4) {
+			for (s32 j = 0; j < 2; j++, e += 4, c += 4) {
 				menuCopyColor(c + 0x310, ((J2DPicture*)(*(PaneRef**)(e + 0x28))->pane)->getWhite());
 				menuCopyColor(c + 0x328, ((J2DPicture*)(*(PaneRef**)(e + 0x28))->pane)->getBlack());
 				c[0x32b] = 0xff;
@@ -3297,9 +3294,12 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 
 	if (g[0x23f] == 0) {
 		u8 found = 0;
-		for (s32 i = 0; i < 8; i++, k += 4) {
-			s32 j = 0;
-			s32 bit = k;
+		s32 bit;
+		s32 i;
+		s32 j;
+		for (i = 0; i < 8; i++, k += 4) {
+			j = 0;
+			bit = k;
 			for (; j < 4; j++, bit++) {
 				if ((i == 0 && j == 2) || (i == 1 && j == 2) || (i == 2 && j == 2) || (i == 3 && j == 2) || (i == 4 && j == 2) || (i == 5 && j == 2) || (i == 6 && j == 2) || (i == 7 && j == 1)) {
 					if (((BOOL (*)(u8*, s32))fn_804045F8)(self, i)) {
