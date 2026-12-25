@@ -1306,7 +1306,7 @@ extern "C" void fn_803DF9E8(u8* self) {
     *(s32*)(self + 0x68) = 2;
 }
 #pragma opt_propagation reset
-extern "C" u8 lbl_804B0688[];
+extern "C" u8 __vt_FsaModeMenu[];
 extern "C" void getTotalFreeSize__7JKRHeapFv(void*);
 extern "C" char lbl_804AF86C[];
 extern "C" void PaneState_Init(void*, void*);
@@ -1327,7 +1327,7 @@ extern "C" void* FsaModeMenu_Destroy(u8* self, s16 param_2) {
     s32 i;
 
     if (self != 0) {
-        *(void**)self = lbl_804B0688;
+        *(void**)self = __vt_FsaModeMenu;
         getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
         if (self[0xa0] == 2) {
             fn_80427D94(*(SeqVoice**)(self + 0x64));
@@ -1430,7 +1430,7 @@ extern "C" void* fn_803DFF40(u8* self) {
     s32 i;
     u64* p;
     char* names = (char*)&lbl_804774C8[0];
-    *(void**)self = lbl_804B0688;
+    *(void**)self = __vt_FsaModeMenu;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
     fn_80158B3C(*(void**)((u8*)lbl_8053AB10 + 0x2c));
     if (lbl_80529DEC[0x242] == 0) {
