@@ -120,7 +120,7 @@ extern "C" void fn_8033FA00(char* p) {
     scale[0] = *(f32*)(p + 0x2b4);
     scale[1] = *(f32*)(p + 0x2b4);
     scale[2] = *(f32*)(p + 0x2b4);
-    fn_8033FC4C(m, scale, rot, trans);
+    ((void (*)(Mtx, f32*, f32*, f32*))fn_8033FC4C)(m, scale, rot, trans);
     rec.w18 = m;
     Actor_DrawSprite(p, lbl_80471EB0, 0x173, &rec, -1, lbl_8054227C, lbl_8054227C);
 }
