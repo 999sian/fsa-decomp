@@ -307,6 +307,20 @@ static inline s32 tfl2ClampTile(s32 v) {
     }
     return r;
 }
+// Index of the map tile at (x, y), in pixels from the room's corner
+static inline s32 tfl2TileIndex(s32 x, s32 y) {
+    if (x < 0) {
+        x = 0;
+    } else if (x >= 0x200) {
+        x = 0x1ff;
+    }
+    if (y < 0) {
+        y = 0;
+    } else if (y >= 0x200) {
+        y = 0x1ff;
+    }
+    return ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
+}
 // The room's rectangle in the world
 static inline JGeometry::TBox2f& tfl2RoomBox(s32 room) {
     Tfl2RoomCfg* cfg = fn_802D6A9C();
@@ -345,6 +359,7 @@ static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
 }
 extern "C" void fn_802F25C0(u8* p) {
     JGeometry::TVec2<f32> pos2;
+    JGeometry::TBox2f region;
     JGeometry::TBox2f box;
     JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(p + 0xc);
     switch (*(s32*)(p + 0x234)) {
@@ -404,11 +419,9 @@ extern "C" void fn_802F25C0(u8* p) {
     case 0: {
         f32 x = *(f32*)(p + 0xc);
         f32 y = *(f32*)(p + 0x10);
-        s32 room = *(s32*)(p + 4);
-        Tfl2RoomCfg* cfg = fn_802D6A9C();
-        Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
-        s32 tx = (s32)(x - r.x0);
-        s32 ty = (s32)(y - r.y0);
+        region = tfl2RoomBox(*(s32*)(p + 4));
+        s32 tx = (s32)(x - region.i.x);
+        s32 ty = (s32)(y - region.i.y);
         if (tx < 0) {
             tx = 0;
         } else if (tx >= 0x200) {
@@ -419,8 +432,8 @@ extern "C" void fn_802F25C0(u8* p) {
         } else if (ty >= 0x200) {
             ty = 0x1ff;
         }
-        *(u16*)(p + 0x250) = MapData_GetTile(lbl_8053AB10->x20, *(u32*)(p + 4),
-                                             ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf));
+        s32 tile = ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf);
+        *(u16*)(p + 0x250) = MapData_GetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tile);
         *(s32*)(p + 0x230) = 2;
         break;
     }
@@ -436,7 +449,28 @@ extern "C" void fn_802F25C0(u8* p) {
                 tfl2Effect(p, 0x382, 0);
                 tfl2Effect(p, 0x383, 0);
                 tfl2Effect(p, 0x384, 0);
-                tfl2FillTiles(p, *(f32*)(p + 0xc), 6);
+                f32 x = *(f32*)(p + 0xc);
+                region = tfl2RoomBox(*(s32*)(p + 4));
+                f32 ry = region.i.y;
+                const f32 step = 16.0f;
+                f32 rx = region.i.x;
+                for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+                    s32 tx = (s32)(x - rx);
+                    f32 y = *(f32*)(p + 0x10);
+                    for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                        s32 ty = (s32)(y - ry);
+                        s32 cx = tfl2ClampTile(tx);
+                        if (ty < 0) {
+                            ty = 0;
+                        } else if (ty >= 0x200) {
+                            ty = 0x1ff;
+                        }
+                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4),
+                                    ((ty << 1) & 0x200) | (cx & 0x100) | (ty & 0xf0) | ((cx >> 4) & 0xf), 6);
+                        y += step;
+                    }
+                    x += step;
+                }
                 *(s32*)(p + 0x230) = 3;
                 Actor_PlaySound(p, 0x3001b, 0);
             }
@@ -446,7 +480,28 @@ extern "C" void fn_802F25C0(u8* p) {
             if (count == 4) {
                 ((Tfl2Virtual*)p)->trigger(255, 1);
                 Actor_PlaySound(p, 0x30009, 0);
-                tfl2FillTiles(p, *(f32*)(p + 0xc), 0x7c);
+                f32 x = *(f32*)(p + 0xc);
+                region = tfl2RoomBox(*(s32*)(p + 4));
+                f32 ry = region.i.y;
+                const f32 step = 16.0f;
+                f32 rx = region.i.x;
+                for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+                    s32 tx = (s32)(x - rx);
+                    f32 y = *(f32*)(p + 0x10);
+                    for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                        s32 ty = (s32)(y - ry);
+                        s32 cx = tfl2ClampTile(tx);
+                        if (ty < 0) {
+                            ty = 0;
+                        } else if (ty >= 0x200) {
+                            ty = 0x1ff;
+                        }
+                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4),
+                                    ((ty << 1) & 0x200) | (cx & 0x100) | (ty & 0xf0) | ((cx >> 4) & 0xf), 0x7c);
+                        y += step;
+                    }
+                    x += step;
+                }
                 *(f32*)(p + 0x24c) = 0.07f;
                 *(s32*)(p + 0x230) = 6;
                 Actor_PlaySound(p, 0x3001b, 0);
@@ -459,29 +514,27 @@ extern "C" void fn_802F25C0(u8* p) {
         if (*(f32*)(p + 0x248) >= 1.6f) {
             *(f32*)(p + 0x248) = 1.6384f;
             f32 x = *(f32*)(p + 0xc);
-            s32 room = *(s32*)(p + 4);
-            Tfl2RoomCfg* cfg = fn_802D6A9C();
-            Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
-            f32 y;
-            f32 ry0 = r.y0;
+            region = tfl2RoomBox(*(s32*)(p + 4));
+            f32 ry = region.i.y;
+            const f32 step = 16.0f;
+            f32 rx = region.i.x;
             for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
-                s32 tx = (s32)(x - r.x0);
-                y = *(f32*)(p + 0x10);
+                s32 tx = (s32)(x - rx);
+                f32 y = *(f32*)(p + 0x10);
                 for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
-                    s32 ty = (s32)(y - ry0);
+                    s32 ty = (s32)(y - ry);
                     s32 cx = tfl2ClampTile(tx);
                     if (ty < 0) {
                         ty = 0;
                     } else if (ty >= 0x200) {
                         ty = 0x1ff;
                     }
-                    s32 cy = ty;
+                    u16 value = *(u16*)(p + 0x252);
                     fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4),
-                                ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf),
-                                *(u16*)(p + 0x252));
-                    y += 16.0f;
+                                ((ty << 1) & 0x200) | (cx & 0x100) | (ty & 0xf0) | ((cx >> 4) & 0xf), value);
+                    y += step;
                 }
-                x += 16.0f;
+                x += step;
             }
             *(s32*)(p + 0x244) = 40;
             if (*(s32*)(p + 0x23c) == 2) {
@@ -507,32 +560,31 @@ extern "C" void fn_802F25C0(u8* p) {
         if (*(f32*)(p + 0x248) < 0.0f) {
             *(f32*)(p + 0x248) = 0.0f;
             f32 x = *(f32*)(p + 0xc);
-            s32 room = *(s32*)(p + 4);
-            Tfl2RoomCfg* cfg = fn_802D6A9C();
-            Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
-            f32 y;
-            f32 ry0 = r.y0;
+            region = tfl2RoomBox(*(s32*)(p + 4));
+            f32 ry = region.i.y;
+            const f32 step = 16.0f;
+            f32 rx = region.i.x;
             for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
-                s32 tx = (s32)(x - r.x0);
-                y = *(f32*)(p + 0x10);
+                s32 tx = (s32)(x - rx);
+                f32 y = *(f32*)(p + 0x10);
                 for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
-                    s32 ty = (s32)(y - ry0);
+                    s32 ty = (s32)(y - ry);
                     s32 cx = tfl2ClampTile(tx);
                     if (ty < 0) {
                         ty = 0;
                     } else if (ty >= 0x200) {
                         ty = 0x1ff;
                     }
-                    s32 cy = ty;
-                    u32 tile = ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf);
+                    s32 tile = ((ty << 1) & 0x200) | (cx & 0x100) | (ty & 0xf0) | ((cx >> 4) & 0xf);
                     if (*(s32*)(p + 0x234) != 1) {
-                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, *(u16*)(p + 0x250));
+                        u16 value = *(u16*)(p + 0x250);
+                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, value);
                     } else {
                         fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, tfl2Tiles[i][j]);
                     }
-                    y += 16.0f;
+                    y += step;
                 }
-                x += 16.0f;
+                x += step;
             }
             *(s32*)(p + 0x230) = 2;
             tfl2Effect(p, 0x381, 1);
@@ -581,29 +633,27 @@ extern "C" void fn_802F25C0(u8* p) {
                     Actor_PlaySound(p, 0x30001, 0);
                 } else {
                     f32 x = 48.0f + *(f32*)(p + 0xc);
-                    s32 room = *(s32*)(p + 4);
-                    Tfl2RoomCfg* cfg = fn_802D6A9C();
-                    Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
-                    f32 y;
-                    f32 ry0 = r.y0;
+                    region = tfl2RoomBox(*(s32*)(p + 4));
+                    f32 ry = region.i.y;
+                    const f32 step = 16.0f;
+                    f32 rx = region.i.x;
                     for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
-                        s32 tx = (s32)(x - r.x0);
-                        y = *(f32*)(p + 0x10);
+                        s32 tx = (s32)(x - rx);
+                        f32 y = *(f32*)(p + 0x10);
                         for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
-                            s32 ty = (s32)(y - ry0);
+                            s32 ty = (s32)(y - ry);
                             s32 cx = tfl2ClampTile(tx);
                             if (ty < 0) {
                                 ty = 0;
                             } else if (ty >= 0x200) {
                                 ty = 0x1ff;
                             }
-                            s32 cy = ty;
                             fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4),
-                                        ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf),
-                                        (u16)*(s32*)(p + 0x240));
-                            y += 16.0f;
+                                        ((ty << 1) & 0x200) | (cx & 0x100) | (ty & 0xf0) | ((cx >> 4) & 0xf),
+                                        *(s32*)(p + 0x240));
+                            y += step;
                         }
-                        x += 16.0f;
+                        x += step;
                     }
                 }
                 p[0x11c] = 0;
