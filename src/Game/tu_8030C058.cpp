@@ -89,7 +89,7 @@ static inline bool fn_8030C058_add(u8* p, f32 x, f32 y) {
 
 extern "C" u8 fn_8030C058(u8* p, f32* v) {
     bool ret = false;
-    if (*(s32*)(p + 0x7f0) + 1 < 0x80 && fn_8030C058_in(p, v) && fn_8030C058_in(p, v + 2)) {
+    if (*(s32*)(p + 0x7f0) + 1 < 0x80 && fn_8030C058_in(p, v) && fn_8030C058_inY(p, v + 2)) {
         fn_8030C058_add(p, v[0], v[1]);
         f32 x = v[2];
         f32 y = v[3];
