@@ -116,73 +116,75 @@ extern "C" void fn_801C6BA8(EnemyAiActor* this_) {
     }
 }
 
+// SLK2_STATE_CLOSE_IN: chase the target player; once in attack range pick an attack his
+// abilities allow, and fall back to an idle state when the target is gone, too far or the time is up.
 extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
-    u8 idle = FALSE;
+    u8 giveUp = FALSE;
     if (this_->mStateTimer >= this_->mStateDuration) {
-        idle = TRUE;
+        giveUp = TRUE;
     } else if (this_->mTargetPlayer >= 0 && !fn_801CAED4(this_, this_->mTargetPlayer) && fn_801D0B44(this_, this_->mTargetPlayer)) {
-        f32 d = Enemy_PlayerDistSqXY(this_, this_->mTargetPlayer, this_->mPos);
-        u32 fl;
-        u32 b8;
-        if (this_->mStateTimer > 1 && (b8 = (fl = this_->mCapabilityFlags) & 8) != 0 && d <= this_->mAttackRange * this_->mAttackRange) {
-            if (fl & 0x20) {
+        f32 distSq = Enemy_PlayerDistSqXY(this_, this_->mTargetPlayer, this_->mPos);
+        u32 abilities;
+        u32 canCloseIn;
+        if (this_->mStateTimer > 1 && (canCloseIn = (abilities = this_->mCapabilityFlags) & SLK2_CAN_CLOSE_IN) != 0 && distSq <= this_->mAttackRange * this_->mAttackRange) {
+            if (abilities & SLK2_CAN_MOVING_SPIN) {
                 switch (RandomInt(6)) {
                 case 0: {
                     RndGame* g = lbl_8053AAF8;
                     if (g->rnd.get_ufloat_1() < 0.6f) {
-                        Slk2_SetState(this_, 0x23);
+                        Slk2_SetState(this_, SLK2_STATE_ATTACK_23);
                     } else {
-                        Slk2_SetState(this_, 0x24);
+                        Slk2_SetState(this_, SLK2_STATE_ATTACK_24);
                     }
                     break;
                 }
                 case 1:
                 case 2:
-                    Slk2_SetState(this_, 0x25);
+                    Slk2_SetState(this_, SLK2_STATE_SPIN_ATTACK);
                     break;
                 default:
-                    Slk2_SetState(this_, 0x26);
+                    Slk2_SetState(this_, SLK2_STATE_MOVING_SPIN);
                     break;
                 }
-            } else if (fl & 0x10) {
+            } else if (abilities & SLK2_CAN_SPIN) {
                 switch (RandomInt(3)) {
                 case 0: {
                     RndGame* g = lbl_8053AAF8;
                     if (g->rnd.get_ufloat_1() < 0.6f) {
-                        Slk2_SetState(this_, 0x23);
+                        Slk2_SetState(this_, SLK2_STATE_ATTACK_23);
                     } else {
-                        Slk2_SetState(this_, 0x24);
+                        Slk2_SetState(this_, SLK2_STATE_ATTACK_24);
                     }
                     break;
                 }
                 default:
-                    Slk2_SetState(this_, 0x25);
+                    Slk2_SetState(this_, SLK2_STATE_SPIN_ATTACK);
                     break;
                 }
-            } else if (b8) {
+            } else if (canCloseIn) {
                 RndGame* g = lbl_8053AAF8;
                 if (g->rnd.get_ufloat_1() < 0.6f) {
-                    Slk2_SetState(this_, 0x23);
+                    Slk2_SetState(this_, SLK2_STATE_ATTACK_23);
                 } else {
-                    Slk2_SetState(this_, 0x24);
+                    Slk2_SetState(this_, SLK2_STATE_ATTACK_24);
                 }
             }
-        } else if (d > lbl_8053EDF4 * lbl_8053EDF4) {
-            idle = TRUE;
+        } else if (distSq > lbl_8053EDF4 * lbl_8053EDF4) {
+            giveUp = TRUE;
         } else if (!fn_801D12CC(this_)) {
-            idle = TRUE;
+            giveUp = TRUE;
         } else {
             this_->mAimAngle = fn_801D02E0(this_, this_->mTargetPos);
         }
     } else {
-        idle = TRUE;
+        giveUp = TRUE;
     }
-    if (idle) {
+    if (giveUp) {
         RndGame* g = lbl_8053AAF8;
         if (g->rnd.get_ufloat_1() < 0.7f) {
-            Slk2_SetState(this_, 0xF);
+            Slk2_SetState(this_, SLK2_STATE_0F);
         } else {
-            Slk2_SetState(this_, 0x11);
+            Slk2_SetState(this_, SLK2_STATE_11);
         }
     }
 }
