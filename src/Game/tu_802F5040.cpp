@@ -1889,7 +1889,7 @@ extern "C" void LoadBgCharData(u8* this_, const u8* src, u32 a, s32 idx, u8* dst
         base = *(u8**)(self + 0xf8);
     } else base = src;
     base += a;
-    CopySwapE802F(out, base, len);
+    CopySwapNibbles802F(out, base, len);
     if (index == 1) {
         u8* p = *(u8**)(self + 8) + 0x200;
         u8* q = *(u8**)(self + 0x238c);
