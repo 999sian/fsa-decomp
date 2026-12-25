@@ -806,8 +806,8 @@ static inline void key0Land(char* p) {
     JGeometry::TVec3<f32>& vel = *(JGeometry::TVec3<f32>*)(p + 0x3c);
     *(u8*)(p + 0x2b3) = 0;
     *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-    *(f32*)(p + 0x14) = 0.0f;
-    vel.z = 0.0f;
+    *(f32*)(p + 0x14) = lbl_80540C74;
+    vel.z = lbl_80540C74;
     if (vel.y >= lbl_80540C94) {
         vel.y = lbl_80540C94;
     } else if (vel.y <= lbl_80540C9C) {
