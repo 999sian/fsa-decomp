@@ -2455,7 +2455,8 @@ static inline void bgDrawTileW(u8* self, JGeometry::TVec3<f32>* pos, u16 id, int
                 GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=ty;
                 GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0xc00;
                 GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=0.0625f+ty;
-                GXWGFifo.u16=d; GXWGFifo.u16=d; GXWGFifo.u16=flags^0x800;
+                c--;
+                GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0x800;
                 GXWGFifo.f32=tx; GXWGFifo.f32=0.0625f+ty;
             }
         }
