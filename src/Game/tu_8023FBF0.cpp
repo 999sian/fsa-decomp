@@ -5182,9 +5182,12 @@ static inline void playerTrackMotion(f32& acc, f32 motion) {
 }
 // The sharing mode of this player's group: 5 when it is alone.
 static inline s32 playerShareMode(char* p) {
-    if (countSharingH(p) <= 1) return 5;
-    if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
-    return S32(p, 0x120c);
+    s32 mode = 5;
+    if (countSharingH(p) > 1) {
+        if (S32(p, 0xd60) >= 0) mode = fn_8022CAF8(S32(p, 0xd60));
+        else mode = S32(p, 0x120c);
+    }
+    return mode;
 }
 // Whether this player moves with the one it is linked to.
 static inline bool playerFollowsLink(char* p) {
@@ -5311,8 +5314,8 @@ void Player_Update(char* p) {
     if (U8((char*)GetAreaManager(), 0x131df + room)) return;
     if (!fn_802341D0(S32(p, 4))) return;
 
-    f32 x = lbl_80540034;
-    f32 y = x;
+    f32 x = 0.0f;
+    f32 y = 0.0f;
     for (s32 i = 0; i < 4; ++i) {
         if (!Player_IsEnabled(i) || !isSamePlayerGroup(i, S32(p, 4))) continue;
         if (fn_8022D930(i) || fn_8022D894(i) || (u8)fn_8022D9CC(i)) {
