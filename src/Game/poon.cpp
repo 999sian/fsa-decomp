@@ -267,7 +267,7 @@ extern "C" void fn_80167C94(char* this_) {
         void* o;
         if (r29 >= 0 && (o = ActorPool_GetByHandle(GetActorPool(), r29)) != 0) {
             f32 angle = JMath::atanTable_.atan2_(*(f32*)((char*)o + 0xc) - *(f32*)(this_ + 0xc), *(f32*)((char*)o + 0x10) - *(f32*)(this_ + 0x10));
-            angle *= 10430.4f;
+            angle *= 10430.378f;
             ang = angle;
             *(f32*)(this_ + 0x3c) = -2.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8));
             *(f32*)(this_ + 0x40) = -2.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8) + 4);
