@@ -168,7 +168,7 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 /* BMST (bomb launcher) update: room switches show/hide it (flag 0x2000 in 0x230); while shown,
  * it waits (0), circles its orb (1) until the orb points at a player in range, charges (2),
  * then fires a bomb and cools down (3). 0x248 = state, 0x24C = frames in state, 0x250 = wait time. */
-extern "C" void fn_801BE3BC(char* this_) {
+extern "C" void Bmst_Update(char* this_) {
     s16 orbAngle;
     s32 i;
     s32 target;
