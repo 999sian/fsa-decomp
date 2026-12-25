@@ -1287,7 +1287,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         break;
     case 0x4C: case 0x4D: case 0x4E: case 0x4F:
         if ((fn_802486A0(*(void**)(p + 4)) != 4 && ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << *(s32*)(*(u8**)(p + 4) + 4))) == true)) ||
-            (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80248778(*(void**)(p + 4)) == fn_80240888(*(void**)(p + 4)))) {
+            (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240888(*(void**)(p + 4)) == fn_80248778(*(void**)(p + 4)))) {
             if (k - 0x4c != playerNo_8026C350(*(u8**)(p + 4)) && !fn_80270A8C(*(void**)(p + 4)) &&
                 !fn_80241230(*(void**)(p + 4)) && fn_802413F0(*(void**)(p + 4)) &&
                 !(*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540254) && !Player_GetField_0xce8(*(void**)(p + 4)) && *(s32*)(p + 0xb0) <= 1)
