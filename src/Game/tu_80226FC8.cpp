@@ -95,7 +95,7 @@ extern "C" void fn_802F6CF4(void* obj, void* pos, void* res, void* rec);
 extern "C" void* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
 #pragma opt_common_subs off
-extern "C" void fn_80226FC8(void* this_, s32 idx) {
+extern "C" void Gate_CheckThrownPalmNut(void* this_, s32 idx) {
     u8* actor = (u8*)this_;
     if (*(actor + 0x255) != 1) {
         u8* p = actor + idx * 4;
@@ -209,7 +209,7 @@ static inline u8 gateTransition(s32 idx, u32 param, void* from, void* to) {
 extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
     s32 playerIndex;
     for (playerIndex = 0; playerIndex < 4; playerIndex++) {
-        fn_80226FC8(gate, playerIndex);
+        Gate_CheckThrownPalmNut(gate, playerIndex);
         triggerBox = *(GateBox*)(gate + 0x60);
         triggerBox.translate(*(f32*)(gate + 0xc), *(f32*)(gate + 0x10));
         if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(playerIndex)) {
