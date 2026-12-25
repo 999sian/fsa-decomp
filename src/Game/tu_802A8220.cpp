@@ -84,12 +84,16 @@ static inline f32 SpawnScaled(const f32 scale) {
 
 /* A random point in the air around the actor. */
 static inline void SpawnPosAround(Vec* pos, ActorExt* a, f32 radius) {
-    f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
-    f32 y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
-    f32 x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
-    pos->x=x;
-    pos->y=y;
-    pos->z=z;
+    ((JGeometry::TVec3<f32>*)pos)->set(
+        a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom()),
+        a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom()),
+        lbl_80540864*SpawnRandom()+lbl_80540860);
+}
+
+/* Byte 0x131df + room: the room is seen from the side. */
+static inline u8 SpawnRoomIsSide(s32 room) {
+    u8* rooms=fn_802D6A9C();
+    return rooms[room+0x131df];
 }
 
 /* A random point in the air above the box (x0, y0, x1, y1). */
@@ -106,7 +110,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
     s32 room=a->field_04;
     u8* manager=fn_802D6A9C();
     f32* box=room<8?(f32*)(manager+0xcc):(f32*)(manager+0xdc);
-    Vec pos; f32 z,x,y;
+    Vec pos;
     switch((s32)a->m230) {
     case 0: {
         if(a->m244==3||a->m244==12){fn_801F0D20(a,3);a->m230=1;break;}
@@ -136,29 +140,29 @@ extern "C" void fn_802A8284(ActorExt* a) {
             for(s32 i=0;i<a->m240;i++) {
                 if(a->m244==8) {
                     if(i==0) {
-y=lbl_80540840*sincosTable___5JMath[0x401]+a->field_0C.y;
-x=lbl_80540840*sincosTable___5JMath[0x400]+a->field_0C.x;
-pos.y=y;pos.x=x;pos.z=lbl_80540844;
-} else {
-y=lbl_80540840*sincosTable___5JMath[0xc01]+a->field_0C.y;
-x=lbl_80540840*sincosTable___5JMath[0xc00]+a->field_0C.x;
-pos.y=y;pos.x=x;pos.z=lbl_80540844;
-}
-                } else if(a->m244==10) {pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;pos.z=lbl_80540848;}
-                else if(a->m244==11||a->m244==13) {f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
-if(SpawnRadiusZero(radius))radius=lbl_80540850;
-z=lbl_80540864*SpawnRandom()+lbl_80540860;
-y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
-x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
-pos.y=y;pos.z=z;pos.x=x;}
-                else {
+                        f32 y=lbl_80540840*sincosTable___5JMath[0x401]+a->field_0C.y;
+                        f32 x=lbl_80540840*sincosTable___5JMath[0x400]+a->field_0C.x;
+                        pos.y=y;pos.x=x;pos.z=lbl_80540844;
+                    } else {
+                        f32 y=lbl_80540840*sincosTable___5JMath[0xc01]+a->field_0C.y;
+                        f32 x=lbl_80540840*sincosTable___5JMath[0xc00]+a->field_0C.x;
+                        pos.y=y;pos.x=x;pos.z=lbl_80540844;
+                    }
+                } else if(a->m244==10) {
+                    pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;pos.z=lbl_80540848;
+                } else if(a->m244==11||a->m244==13) {
+                    f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
+                    s32 isSet=radius!=lbl_80540854;
+                    if((u8)!isSet)radius=lbl_80540850;
+                    SpawnPosAround(&pos,a,radius);
+                } else {
                     s32 idx=((u16)(i*0x2000)>>5);
                     f32 y=lbl_80540868*sincosTable___5JMath[idx*2+1]+a->field_0C.y;
                     f32 x=lbl_80540868*sincosTable___5JMath[idx*2]+a->field_0C.x;
                     pos.z=lbl_80540844;pos.x=x;pos.y=y;
                 }
                 s32 room=a->field_04;
-if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
+                if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
                 s32 handle=Actor_CreateByID(GetActorPool(),id,a->field_04,&pos,param,-1,-1);
                 if(handle>=0) {
                     Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
@@ -198,16 +202,13 @@ if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540
                     pos.x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
                 }else pos.x=box[0]+(box[2]-box[0])*SpawnRandom();
                 pos.z=lbl_80540854;
-            } else if(a->m244==6||a->m244==7||a->m244==12) {f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
-if(SpawnRadiusZero(radius))radius=lbl_80540850;
-z=lbl_80540864*SpawnRandom()+lbl_80540860;
-y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
-x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
-pos.y=y;pos.z=z;pos.x=x;}
-            else {z=lbl_80540864*SpawnRandom()+lbl_80540860;
-y=box[1]+(box[3]-box[1])*SpawnRandom();
-x=box[0]+(box[2]-box[0])*SpawnRandom();
-pos.y=y;pos.z=z;pos.x=x;}
+            } else if(a->m244==6||a->m244==7||a->m244==12) {
+                f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
+                if(SpawnRadiusZero(radius))radius=lbl_80540850;
+                SpawnPosAround(&pos,a,radius);
+            } else {
+                SpawnPosInBox(&pos,box);
+            }
             s32 pick=lbl_80540870*SpawnRandom();
             s32 type;
             if(pick<5)type=2;else if(pick<20)type=1;else type=0;
@@ -220,16 +221,13 @@ pos.y=y;pos.z=z;pos.x=x;}
                 pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;
                 s32 room=a->field_04;
                 if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
-                else if(a->m244==6||a->m244==7||a->m244==12) {f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
-if(SpawnRadiusZero(radius))radius=lbl_80540850;
-z=lbl_80540864*SpawnRandom()+lbl_80540860;
-y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
-x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
-pos.y=y;pos.z=z;pos.x=x;}
-                else {z=lbl_80540864*SpawnRandom()+lbl_80540860;
-y=box[1]+(box[3]-box[1])*SpawnRandom();
-x=box[0]+(box[2]-box[0])*SpawnRandom();
-pos.y=y;pos.z=z;pos.x=x;}
+                else if(a->m244==6||a->m244==7||a->m244==12) {
+                    f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
+                    if(SpawnRadiusZero(radius))radius=lbl_80540850;
+                    SpawnPosAround(&pos,a,radius);
+                } else {
+                    SpawnPosInBox(&pos,box);
+                }
                 if(a->m244==7){Actor_CreateByID(GetActorPool(),0x4c504c4b,a->field_04,&a->field_0C,0x400,-1,-1);break;}
                 Actor_Spawn(GetActorPool(),0x52555059,a->field_04,&pos,4);
             }
@@ -238,12 +236,9 @@ pos.y=y;pos.z=z;pos.x=x;}
     }
     case 3: {
         if(a->m244==1){ u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
-        z=lbl_80540864*SpawnRandom()+lbl_80540860;
-y=box[1]+(box[3]-box[1])*SpawnRandom();
-x=box[0]+(box[2]-box[0])*SpawnRandom();
-pos.y=y;pos.z=z;pos.x=x;
+        SpawnPosInBox(&pos,box);
         s32 room=a->field_04;
-if(*(u8*)((u32)fn_802D6A9C()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
+        if(*(u8*)((u32)fn_802D6A9C()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
         if((s32)a->m248==0){
             if(a->m244==1){
                 s32 handle=Actor_CreateByID(GetActorPool(),0x48424d42,a->field_04,&pos,3,-1,-1);
