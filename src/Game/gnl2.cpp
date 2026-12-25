@@ -278,6 +278,24 @@ static inline void Gnl2BreakLinksB(u8* this_) {
     }
 }
 
+static inline void Gnl2BreakLinksVal(u8* this_, u8* pPos) {
+    s32 k;
+    u8* pEmt = this_;
+    u8* cur = this_ + 0xc;
+    for (k = 0; k < 4; k++, pPos += 0xc, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(pPos + 0x258);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
 static inline void Gnl2BreakLinksPPos(u8* this_, u8*& pPos) {
     s32 k;
     u8* pEmt;
