@@ -259,39 +259,6 @@ static inline void cleanup(u8* p) {
     fn_801CDC8C(*(void**)(p + 0x34), 0x4000e);
 }
 
-static inline u8* findActor(s32 id) {
-    return (u8*)ActorPool_GetByHandle(GetActorPool(), id);
-}
-static inline void releaseHandle(s32& handle) {
-    s32 id = handle;
-    if (id >= 0) {
-        u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (a != 0) {
-            a[0x11c] = 0;
-        }
-        handle = -1;
-    }
-}
-static inline void releaseFound(s32& handle) {
-    s32 id = handle;
-    if (id >= 0) {
-        u8* a = findActor(id);
-        if (a != 0) {
-            a[0x11c] = 0;
-        }
-        handle = -1;
-    }
-}
-static inline void releaseArg(u8* p, s32 id) {
-    if (id >= 0) {
-        u8* a = findActor(id);
-        if (a != 0) {
-            a[0x11c] = 0;
-        }
-        *(s32*)(p + 0x30) = -1;
-    }
-}
-
 static inline void cbDtor(u8* s) {
     if (s != 0) {
         *(void**)s = (void*)lbl_804A64A8;
