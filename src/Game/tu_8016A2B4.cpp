@@ -519,30 +519,58 @@ static inline void screenTexRectB(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f
     f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
     f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
     f32 k = lbl_8053D93C / *(f32*)(camera + 0x858);
-    size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
-    size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
+    f32 w = (f32)(int)*(u16*)(mode + 4);
+    f32 h = (f32)(int)*(u16*)(mode + 6);
+    f32 camY = *(f32*)(camera + 0x20);
+    f32 camX = *(f32*)(camera + 0x10);
+    pos.x = -camX * sx;
+    pos.y = -camY * sy;
+    size.x = k * (lbl_8053D940 * (sx * w));
+    size.y = k * (lbl_8053D940 * (sy * h));
     size.z = lbl_8053D944;
-    pos.x = -*(f32*)(camera + 0x10) * sx;
-    pos.y = -*(f32*)(camera + 0x20) * sy;
-    pos.z = lbl_8053D944;
 }
 
 static inline void screenTexRectC(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict mode;
     const u8* __restrict camera;
     const u8* __restrict screen;
-    const u8* __restrict mode;
-    f32 sy, sx, k;
+    f32 camX, camY, h, w, k, sy, sx;
     screen = *(u8**)(lbl_8053AB10 + 0x20);
     camera = *(u8**)(lbl_8053AB10 + 0x24);
     mode = *(u8**)(sManager__8JUTVideo + 4);
     sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
     sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
     k = lbl_8053D93C / *(f32*)(camera + 0x858);
-    pos.y = -*(f32*)(camera + 0x20) * sy;
-    pos.x = -*(f32*)(camera + 0x10) * sx;
-    pos.z = lbl_8053D944;
-    size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
-    size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
+    w = (f32)(int)*(u16*)(mode + 4);
+    h = (f32)(int)*(u16*)(mode + 6);
+    camY = *(f32*)(camera + 0x20);
+    camX = *(f32*)(camera + 0x10);
+    pos.x = -camX * sx;
+    pos.y = -camY * sy;
+    size.x = k * (lbl_8053D940 * (sx * w));
+    size.y = k * (lbl_8053D940 * (sy * h));
+    size.z = lbl_8053D944;
+}
+
+static inline void screenTexRectE(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict camera;
+    const u8* __restrict screen;
+    const u8* __restrict mode;
+    f32 sx, sy, k, w, h, camX, camY;
+    screen = *(u8**)(lbl_8053AB10 + 0x20);
+    camera = *(u8**)(lbl_8053AB10 + 0x24);
+    mode = *(u8**)(sManager__8JUTVideo + 4);
+    sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
+    sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    k = lbl_8053D93C / *(f32*)(camera + 0x858);
+    camY = *(f32*)(camera + 0x20);
+    camX = *(f32*)(camera + 0x10);
+    w = (f32)(int)*(u16*)(mode + 4);
+    h = (f32)(int)*(u16*)(mode + 6);
+    pos.x = -camX * sx;
+    pos.y = -camY * sy;
+    size.x = k * (lbl_8053D940 * (sx * w));
+    size.y = k * (lbl_8053D940 * (sy * h));
     size.z = lbl_8053D944;
 }
 
