@@ -10,27 +10,29 @@
 #include "types.h"
 
 
+// Builds a window pane from a BLO "WIN" block: reads the pane header and window data,
+// links the four frame materials and the contents material, and sets the contents colours.
 J2DWindowEx::J2DWindowEx(J2DPane* parent, JSURandomInputStream* input, u32 flags, J2DMaterial* materials)
 {
     mAnmVisibility = nullptr;
     mAnmVtxColor   = nullptr;
-    int position   = input->getPosition();
-    int uStack_88[2];
-    input->read(uStack_88, 8);
-    mBloBlockType = uStack_88[0];
-    int iVar2     = input->getPosition();
-    int auStack_90[2];
-    input->peek(auStack_90, 8);
+    int blockStart = input->getPosition();
+    int blockHeader[2]; // block type, block size
+    input->read(blockHeader, 8);
+    mBloBlockType = blockHeader[0];
+    int paneStart = input->getPosition();
+    int paneHeader[2]; // pane block type, pane block size
+    input->peek(paneHeader, 8);
     makePaneExStream(parent, input);
-    input->seek(iVar2 + auStack_90[1], SEEK_SET);
+    input->seek(paneStart + paneHeader[1], SEEK_SET);
     J2DWindowData windowData;
     input->read(&windowData, sizeof(J2DWindowData));
 
     JUTColor* colors[4] = { nullptr };
-    colors[0]                   = &mContentsColorA;
-    colors[1]                   = &mContentsColorB;
-    colors[2]                   = &mContentsColorC;
-    colors[3]                   = &mContentsColorD;
+    colors[0]           = &mContentsColorA;
+    colors[1]           = &mContentsColorB;
+    colors[2]           = &mContentsColorC;
+    colors[3]           = &mContentsColorD;
 
     for (int i = 0; i < 4; i++) {
         _158[i]            = windowData.mContentIds[i];
@@ -54,7 +56,7 @@ J2DWindowEx::J2DWindowEx(J2DPane* parent, JSURandomInputStream* input, u32 flags
         materials[mMaterialID].mPane = this;
     }
 
-    input->seek(position + uStack_88[1], SEEK_SET);
+    input->seek(blockStart + blockHeader[1], SEEK_SET);
     rewriteAlpha();
     mFrameTextureA   = nullptr;
     mFrameTextureB   = nullptr;
