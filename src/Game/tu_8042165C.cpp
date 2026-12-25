@@ -1985,8 +1985,8 @@ extern "C" void* fn_80426DEC(u8* this_) {
     ((JUtility::TColor*)(p + 0x214))->setRGBA(((HeartPane*)GetHeart(*(u8**)(p + 4), hudTimerTagsA[0][0]))->getBlack());
     ((JUtility::TColor*)(p + 0x210))->setRGBA(((HeartPane*)GetHeart(*(u8**)(p + 4), hudTimerTagsA[0][0]))->getWhite());
 
-    u8* owner = p;
-    for (s32 i = 0; i < 4; i++, owner += 4) {
+    for (s32 i = 0; i < 4; i++) {
+        u8* owner = p + i * 4;
         hudCtorChild(owner, 0x50, (u8**)(p + 0x18), &hudSt02Tags[i]);
         hudCtorChild(owner, 0x60, (u8**)(p + 0x18), &hudRa02Tags[i]);
         hudCtorChild(owner, 0x70, (u8**)(p + 4), &hudRa01Tags[i]);
