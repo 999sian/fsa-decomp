@@ -410,7 +410,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
     box.f.y = self->field_6C;
     box.addPos(*(JGeometry::TVec2<f32>*)&self->field_0C);
     fn_80239914(&box, self->field_04, self->field_198);
-    nwokAddActorRect(&box, self->field_198, self->field_04);
+    nwokAddOwnRect((u8*)self, &box);
     fn_8034ACF4((u8*)self);
 
     s32 state = self->mState;
