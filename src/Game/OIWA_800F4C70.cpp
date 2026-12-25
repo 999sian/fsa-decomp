@@ -133,55 +133,59 @@ static inline bool oiwaIsZero(const JGeometry::TVec3<f32>& v) {
 }
 #define OIWA_VEL(p) (*(JGeometry::TVec3<f32>*)((p) + 0x3c))
 
-extern "C" void Oiwa_Update(char* this_) {
-    switch (*(u8*)(this_ + 0x230)) {
+// Per-frame update of a boulder (OIWA), by its kind at +0x230: kinds 0 and 4 bounce,
+// 1 is a rock falling until it lands (dust, sound, screen shake), 2 a small falling
+// fragment, 3 has its own update, and 5 a spinning rock falling slowly. A rock that
+// reaches the ground (height +0x14 <= 0) deactivates itself.
+extern "C" void Oiwa_Update(char* rock) {
+    switch (*(u8*)(rock + 0x230)) {
     case 0:
     case 4:
-        Oiwa_UpdateBouncing(this_);
+        Oiwa_UpdateBouncing(rock);
         break;
     case 1:
-        f32 z = 0.0f;
-        if (*(f32*)(this_ + 0x3c) != z || *(f32*)(this_ + 0x40) != z || *(f32*)(this_ + 0x44) != z) {
-            fn_801F2B7C(this_, 2, -1, 6);
-            *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - 0.2f;
+        f32 zero = 0.0f;
+        if (*(f32*)(rock + 0x3c) != zero || *(f32*)(rock + 0x40) != zero || *(f32*)(rock + 0x44) != zero) {
+            fn_801F2B7C(rock, 2, -1, 6);
+            *(f32*)(rock + 0x44) = *(f32*)(rock + 0x44) - 0.2f; // gravity
         } else {
-            *(s32*)(this_ + 0x23c) = 0;
+            *(s32*)(rock + 0x23c) = 0;
         }
-        OIWA_POS(this_) += OIWA_VEL(this_);
-        if (*(f32*)(this_ + 0x14) <= 0.0f) {
-            Actor_PlaySound(this_, 0x30075, 0);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x77, 0, 0, 0, 0, 1, 0.8f);
-            fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
-            *(u8*)(this_ + 0x11c) = 0;
+        OIWA_POS(rock) += OIWA_VEL(rock);
+        if (*(f32*)(rock + 0x14) <= 0.0f) {
+            Actor_PlaySound(rock, 0x30075, 0);
+            SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
+            SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x77, 0, 0, 0, 0, 1, 0.8f);
+            fn_802D79E8(fn_802D6A9C(), *(u32*)(rock + 4), 0, 4.0f, 0.0f);
+            *(u8*)(rock + 0x11c) = 0;
         }
         break;
     case 2:
-        fn_801F2B7C(this_, 1, -1, 1);
-        *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - 0.2f;
-        OIWA_POS(this_) += OIWA_VEL(this_);
-        if (*(f32*)(this_ + 0x14) <= 0.0f) {
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.2f);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x77, 0, 0, 0, 0, 1, 0.2f);
-            *(u8*)(this_ + 0x11c) = 0;
+        fn_801F2B7C(rock, 1, -1, 1);
+        *(f32*)(rock + 0x44) = *(f32*)(rock + 0x44) - 0.2f;
+        OIWA_POS(rock) += OIWA_VEL(rock);
+        if (*(f32*)(rock + 0x14) <= 0.0f) {
+            SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x76, 0, 0, 0, 0, 1, 0.2f);
+            SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x77, 0, 0, 0, 0, 1, 0.2f);
+            *(u8*)(rock + 0x11c) = 0;
         }
         break;
     case 3:
-        fn_800F555C(this_);
+        fn_800F555C(rock);
         break;
     case 5:
-        *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - 0.03f;
-        *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + *(s32*)(this_ + 0x248);
-        OIWA_POS(this_) += OIWA_VEL(this_);
-        if (*(f32*)(this_ + 0x14) <= 0.0f) {
-            f32 scale = 1.0f;
-            if (*(s32*)(this_ + 0x240) > 1) {
-                scale = 0.5f;
+        *(f32*)(rock + 0x44) = *(f32*)(rock + 0x44) - 0.03f;
+        *(s32*)(rock + 0x244) = *(s32*)(rock + 0x244) + *(s32*)(rock + 0x248); // spin angle += spin speed
+        OIWA_POS(rock) += OIWA_VEL(rock);
+        if (*(f32*)(rock + 0x14) <= 0.0f) {
+            f32 dustScale = 1.0f;
+            if (*(s32*)(rock + 0x240) > 1) {
+                dustScale = 0.5f;
             }
-            Actor_PlaySound(this_, 0x3005a, 0);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x497, 0, 0, 0, 0, 1, scale);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x498, 0, 0, 0, 0, 1, scale);
-            *(u8*)(this_ + 0x11c) = 0;
+            Actor_PlaySound(rock, 0x3005a, 0);
+            SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x497, 0, 0, 0, 0, 1, dustScale);
+            SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x498, 0, 0, 0, 0, 1, dustScale);
+            *(u8*)(rock + 0x11c) = 0;
         }
         break;
     }
