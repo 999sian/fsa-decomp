@@ -516,6 +516,10 @@ static inline void deleteEmitterSlot(void** slot) {
     }
 }
 
+static inline void* getEmitterManager() {
+    return *(void**)((u8*)GetParticleSystem() + 0xc);
+}
+
 struct T80439B28 {
     void* vtbl;
     Slot0* a;
