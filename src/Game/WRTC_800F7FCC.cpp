@@ -355,9 +355,7 @@ extern "C" void fn_800F8BAC(void* this_) {
         u8 m24a;
     };
     struct H {
-        static inline JGeometry::TVec3<f32> calcPos(WrtcOwner* owner, s8 idx) {
-            s16 ang;
-            f32 k;
+        static inline void getArm(WrtcOwner* owner, s8 idx, f32& k, s16& ang) {
             if ((u8)idx == 0) {
                 k = 20.0f + (f32)(((owner->m2ac >> 1) + 1) * 20);
                 ang = owner->m2b2;
@@ -365,6 +363,11 @@ extern "C" void fn_800F8BAC(void* this_) {
                 k = (f32)(((owner->m2ac >> 1) + 1) * -20) - 20.0f;
                 ang = owner->m2b4;
             }
+        }
+        static inline JGeometry::TVec3<f32> calcPos(WrtcOwner* owner, s8 idx) {
+            s16 ang;
+            f32 k;
+            getArm(owner, idx, k, ang);
             JGeometry::TVec3<f32> res;
             f32 s = WRTC_sinShort(ang);
             f32 c = WRTC_cosShort(ang);
@@ -394,8 +397,7 @@ extern "C" void fn_800F8BAC(void* this_) {
     if (owner->m284[(u8)self->mIdx] != 0) {
         JGeometry::TVec3<f32> targetPos;
         targetPos.set(H::calcPos(owner, self->mIdx));
-        s32 lv = (owner->m2ac >> 1) + 1;
-        f32 scl = 0.36f - 0.032f * (f32)lv;
+        f32 scl = 0.36f - 0.032f * (f32)((owner->m2ac >> 1) + 1);
         self->m249 = true;
         self->mVel.set(self->mPos);
         H::lerpVec((f32*)&self->mPos, (const f32*)&targetPos, scl);
@@ -530,9 +532,9 @@ static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k)
             JGeometry::TVec2f pos(*(f32*)(self+0xc),*(f32*)(self+0x10));
             HitPlayerGroup(idx,0,(f32*)&pos,0x10);
         }
-        *(f32*)(self+0xc)=k*((f32)(s32)(10000.0f*(out.x-*(f32*)(self+0xc)))*0.0001f)+*(f32*)(self+0xc);
-        *(f32*)(self+0x10)=k*((f32)(s32)(10000.0f*(out.y-*(f32*)(self+0x10)))*0.0001f)+*(f32*)(self+0x10);
-        *(f32*)(self+0x14)=k*((f32)(s32)(10000.0f*(out.z-*(f32*)(self+0x14)))*0.0001f)+*(f32*)(self+0x14);
+        *(f32*)(self+0xc)=((f32)(s32)(10000.0f*(out.x-*(f32*)(self+0xc)))*0.0001f)*k+*(f32*)(self+0xc);
+        *(f32*)(self+0x10)=((f32)(s32)(10000.0f*(out.y-*(f32*)(self+0x10)))*0.0001f)*k+*(f32*)(self+0x10);
+        *(f32*)(self+0x14)=((f32)(s32)(10000.0f*(out.z-*(f32*)(self+0x14)))*0.0001f)*k+*(f32*)(self+0x14);
         fn_801F2B7C(self,2,-1,1);
     }
 }
