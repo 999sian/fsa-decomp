@@ -39,6 +39,21 @@ static inline f32 hinoRandF() {
     u32 bits = (r->seed >> 9) | 0x3f800000u;
     return *(f32*)&bits - lbl_8053D1D0;
 }
+static inline f32 hinoRandF2() {
+    u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    *seed = *seed * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*seed >> 9) | 0x3f800000u;
+    return *(f32*)&bits - lbl_8053D1D0;
+}
+struct HinoRandom2 {
+    u32 seed;
+    f32 get() {
+        seed = 0x19660d * seed + 0x3c6ef35f;
+        u32 bits = (seed >> 9) | 0x3f800000u;
+        return *(f32*)&bits - lbl_8053D1D0;
+    }
+};
+#define HINO_RAND3() (((HinoRandom2*)((u8*)lbl_8053AAF8 + 0xb4))->get())
 
 struct HinoRect {
     f32 x0;
