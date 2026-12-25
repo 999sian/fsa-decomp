@@ -225,7 +225,6 @@ extern "C" void fn_80230FD0(s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" u32 fn_801544C8(char*);
 #pragma opt_propagation off
-#pragma opt_lifetimes off
 extern "C" void fn_80187530(char* this_) {
     const char* tbl = lbl_804A1960;
     Vec pos;
