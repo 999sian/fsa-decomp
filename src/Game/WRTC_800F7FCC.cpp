@@ -526,10 +526,6 @@ static inline void WRTC_approachTo(f32& cur,f32 target,f32 k) {
     f32 d=(f32)(s32)(10000.0f*(target-cur))*0.0001f;
     cur=d*k+cur;
 }
-static inline f32 WRTC_approach(f32 target,f32 cur,f32 k) {
-    f32 d=(f32)(s32)(10000.0f*(target-cur))*0.0001f;
-    return d*k+cur;
-}
 static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k) {
     if(fn_801F3D94(self,1)==0){
         s32 idx=Actor_FindOverlappingPlayer(self,0,0,1,-1);
