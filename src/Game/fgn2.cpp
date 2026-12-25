@@ -1000,12 +1000,8 @@ extern "C" void fn_80187530(char* this_) {
                 }
             }
             if (*(u32*)(this_ + 0x90) == 10) {
-                {
-                    const u16 (*table)[2] = (const u16 (*)[2])(tbl + 0xa0);
-                    SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                    table = (const u16 (*)[2])(tbl + 0xa0);
-                    SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                }
+                SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
+                SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
             } else {
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36e, lbl_8053DFF4, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36f, lbl_8053DFF4, 1, 2, 0, 0, 1);
