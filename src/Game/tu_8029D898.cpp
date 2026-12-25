@@ -289,7 +289,7 @@ static inline void WaveSetTileXY(f32 x, f32 y, s32 room, u16 value) {
 
 static inline void WaveCopyBounds(JGeometry::TBox2f& dst, const JGeometry::TBox2f& src) { dst=src; }
 
-static inline void WaveLiftRetile(const JGeometry::TVec3<f32>* pos, s32 room, u16 value, s32 flag) {
+static inline void WaveLiftRetile(const JGeometry::TVec3<f32>* pos, u32 room, u16 value, s32 flag) {
     JGeometry::TVec2<f32> t;
     s32 tile;
     void* mgr;
@@ -887,7 +887,6 @@ extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
 extern "C" u32 fn_8029EDB8(u8* self,JGeometry::TVec3<f32>* pos,s32 h,s32 idx,JGeometry::TVec3<f32>* out) {
 f32 baseX, half, startX, baseY;
 s32 result=0;
-s32 next;
 if(pos->z<lbl_80540788) {
 void* mgr=GetAreaManager();
 s32 room=idx;
@@ -973,7 +972,7 @@ fn_80226CA8(cellCopy,room,&lifted);*out=lifted;result=1;
  fn_8029E050(self,(JGeometry::TVec2<f32>*)&lifted,idx,0x6e,0x6f,0x7e,0x7f);
  JGeometry::TVec3<f32> effect;effect.x=lbl_80540780+lifted.x;effect.y=lbl_80540794+lifted.y;effect.z=lbl_80540784;
  SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)&effect,0x60,0,0,0,0,1,lbl_80540790);
- next=idx<8?1:8;
+ s32 next=idx<8?1:8;
  s32 c=*(s32*)(self+0x20);
  fn_802D782C(GetAreaManager(),1);
  next+=idx;
