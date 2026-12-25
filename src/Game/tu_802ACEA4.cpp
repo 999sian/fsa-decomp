@@ -112,8 +112,8 @@ extern "C" const f32 sincosTable___5JMath[];
 // Draws the platform model called `name` at `pos`
 static inline void platformDrawModel(Actor* self, Vec* pos, const char* name, DrawRec* rec) {
     if ((s32)self->field_04 < 8) {
-        fn_802F6CF4(*(void**)((u8*)lbl_8053AB10 + 0x20), pos,
-                    (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('SMP ', name), rec);
+        void* model = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('SMP ', name);
+        fn_802F6CF4(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, model, rec);
     }
 }
 static inline void platformRotation(f32 m[3][4], const f32 ry) {
@@ -178,10 +178,9 @@ extern "C" void fn_802ACF04(Actor* self) {
 
     rec.b1c = -1;
     rec.b1d = -2;
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
-    platformScale33(m, platformScaleX[*(s32*)((u8*)self + 0x234)], 1.0f, platformScaleY[*(s32*)((u8*)self + 0x234)]);
+    platformTranslate(m, 0.0f, 0.0f, 0.0f);
+    platformSet33(m, platformScaleX[*(s32*)((u8*)self + 0x234)], 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+                  platformScaleY[*(s32*)((u8*)self + 0x234)]);
     rec.w18 = m;
     void* texture = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', platformTexture);
     platformSetVec(&pos, self->field_0C.x + platformCenterX[*(s32*)((u8*)self + 0x234)],
@@ -190,9 +189,7 @@ extern "C" void fn_802ACF04(Actor* self) {
         fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, texture, &rec);
     }
 
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
+    platformTranslate(m, 0.0f, 0.0f, 0.0f);
     platformRotationY(m, *(f32*)((u8*)self + 0x248));
     rec.b1c = -1;
     rec.b1d = -1;
@@ -220,9 +217,7 @@ extern "C" void fn_802ACF04(Actor* self) {
         break;
     }
 
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
+    platformTranslate(m, 0.0f, 0.0f, 0.0f);
     if (*(s32*)((u8*)self + 0x234) == 3 || *(s32*)((u8*)self + 0x234) == 4 || *(s32*)((u8*)self + 0x234) == 5) {
         platformRotation(m, 3.1415927f - *(f32*)((u8*)self + 0x248));
     } else {
