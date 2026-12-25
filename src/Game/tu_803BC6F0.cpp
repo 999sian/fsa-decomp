@@ -2853,31 +2853,12 @@ extern "C" void fn_803C6798(u8* p) {
     }
 }
 
-// The start/copy buttons of fn_803C70B8, faded in one after another
-static inline void tu803C_fadeInRows(u8* p, u8* base, s32 start, s32 step, s32 dur) {
-    u8* q = p;
-    s32 i;
-    for (i = 0; i < 2; q += 4, i++) {
-        if (*(s16*)(p + 0xd8) > start + i * step) {
-            s32 j;
-            u8* kq;
-            fn_80402940(*(void**)(q + 0x24), dur, lbl_80543458, lbl_8054349C, 0);
-            fn_80402628(*(void**)(q + 0x24), dur, (*(u8**)(q + 0x24))[0x28], 0);
-            switch (i) {
-            case 0:
-                for (j = 0, kq = base + 0x7f8; j < 4; j++, kq += 8) PaneState_SetChildAlpha(*(void**)(q + 0x24), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x19f + j]);
-                break;
-            case 1:
-                for (j = 0, kq = base + 0x7d8; j < 4; j++, kq += 8) PaneState_SetChildAlpha(*(void**)(q + 0x24), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x19f + j]);
-                break;
-            case 2:
-                for (j = 0, kq = base + 0x7b8; j < 4; j++, kq += 8) PaneState_SetChildAlpha(*(void**)(q + 0x24), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x19f + j]);
-                break;
-            case 3:
-                for (j = 0, kq = base + 0x798; j < 4; j++, kq += 8) PaneState_SetChildAlpha(*(void**)(q + 0x24), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x19f + j]);
-                break;
-            }
-        }
+// fn_803C70B8's panel panes, keyed by the tables at base
+static inline void tu803C_bindKeyed(u8* p, u8* base, s32 recvOff, s32 tgtOff, s32 keyOff, s32 n, s32 flagOff) {
+    s32 j;
+    u8* kq;
+    for (j = 0, kq = base + keyOff; j < n; j++, kq += 8) {
+        PaneState_SetChildAlpha(*(void**)(p + tgtOff), keyObj(*(void**)(p + recvOff), *(u64*)kq), p[flagOff + j]);
     }
 }
 
