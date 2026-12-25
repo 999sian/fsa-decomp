@@ -2,6 +2,7 @@
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JGeometry/Box.h"
 
 // ---- Bgmn_dtor_802E5C44.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int how);
@@ -185,9 +186,11 @@ extern "C" void fn_802E5CA8(char* p) {
                         if ((v & 0x7f) == *(u32*)(p + 0x234)) {
                             mode = (v >> 12) & 0x1f;
                             f32 w = bgmnSize(v, 22);
+                            f32 ox;
+                            f32 oy;
                             JGeometry::TVec3<f32> opos(bgmnPos(o));
-                            f32 ox = opos.x;
-                            f32 oy = opos.y;
+                            oy = opos.y;
+                            ox = opos.x;
                             *(f32*)(p + 0x60) = -w;
                             f32 h = lbl_80541228 * (f32)(s32)(((v >> 17) & 0x1f) + 1);
                             *(f32*)(p + 0x64) = -h;
@@ -254,8 +257,9 @@ extern "C" void fn_802E5CA8(char* p) {
                     }
                     if ((v & 0x7f) == *(u32*)(p + 0x234)) {
                         f32 w = bgmnSize(v, 22);
+                        f32 oy;
                         JGeometry::TVec3<f32> opos(bgmnPos(o));
-                        f32 oy = opos.y;
+                        oy = opos.y;
                         *(f32*)(p + 0x60) = -w;
                         f32 h = lbl_80541228 * (f32)(s32)(((v >> 17) & 0x1f) + 1);
                         *(f32*)(p + 0x64) = -h;
