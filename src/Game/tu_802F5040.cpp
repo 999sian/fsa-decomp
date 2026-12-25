@@ -2243,7 +2243,8 @@ static inline void FillScreenRect802F(const JUtility::TColor& color, f32 left, f
 }
 // Redraws the viewport as points of `size` + 1 pixels, each with the colour already in the frame buffer.
 static inline void DrawMosaic802F(const s32* viewport, s32 size) {
-    s32 step=size+1;
+    s32 x,sampleY,y,step,half,endY,endX,height,width,top,left;
+    step=size+1;
     fn_8013B3F0(lbl_8053AB10);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
@@ -2267,13 +2268,13 @@ static inline void DrawMosaic802F(const s32* viewport, s32 size) {
     GXDrawDone();
     GXBegin((GXPrimitive)0xb8,GX_VTXFMT0,
         (s32)(lbl_80541588+lbl_8054158C/(f32)step)*(s32)(lbl_80541588+lbl_80541584/(f32)step));
-    s32 half=step>>1;
-    s32 left=viewport[0],top=viewport[1],width=viewport[2],height=viewport[3];
-    s32 endX=half+240;
-    s32 endY=half+160;
-    for (s32 y=half;y<endY;y+=step) {
-        s32 sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
-        for (s32 x=half;x<endX;x+=step) {
+    half=step>>1;
+    left=viewport[0];top=viewport[1];width=viewport[2];height=viewport[3];
+    endX=half+240;
+    endY=half+160;
+    for (y=half;y<endY;y+=step) {
+        sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
+        for (x=half;x<endX;x+=step) {
             u8 pixel[4];
             s32 sampleX=(s32)(lbl_80541594*(f32)(width*x)+(f32)left);
             ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)pixel);
@@ -2302,9 +2303,8 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         u8 blend : 2;
         u8 pad5b : 4;
     };
-    u8 pixel[4];
     void* controller;
-    s32 x,sampleY,y,step,scrollX,half,scrollY,endY,endX,height,width,top,left;
+    s32 scrollX,scrollY;
     s32* wave;
     s32* rect=(s32*)rectData;
     s32* viewport=(s32*)viewportData;
@@ -2391,45 +2391,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         }
     }
     fn_803022C4((u8*)registerPtr,player,enabled,self[0x134+player]!=0);
-    if (effect) {
-        step=effect+1;
-        fn_8013B3F0(lbl_8053AB10);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
-        GXSetVtxDesc(GX_VA_CLR0,GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_POS,GX_POS_XYZ,GX_F32,0);
-        GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_CLR0,(GXCompCnt)0,(GXCompType)5,0);
-        GXSetChanCtrl((GXChannelID)4,GX_FALSE,GX_SRC_REG,GX_SRC_VTX,0,GX_DF_NONE,GX_AF_NONE);
-        GXSetNumChans(1);
-        GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD_NULL,GX_TEXMAP_NULL,(GXChannelID)4);
-        GXSetTevColorIn(GX_TEVSTAGE0,GX_CC_ZERO,GX_CC_ZERO,GX_CC_ZERO,(GXTevColorArg)10);
-        GXSetTevAlphaIn(GX_TEVSTAGE0,GX_CA_ZERO,GX_CA_ZERO,GX_CA_ZERO,(GXTevAlphaArg)6);
-        GXSetNumTevStages(1);
-        GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_ZERO,(GXLogicOp)5);
-        GXSetZMode(GX_FALSE,GX_LEQUAL,GX_FALSE);
-        GXSetZCompLoc(GX_FALSE);
-        GXSetAlphaCompare(GX_ALWAYS,0,GX_AOP_AND,GX_ALWAYS,0);
-        GXSetColorUpdate(GX_TRUE);GXSetAlphaUpdate(GX_FALSE);GXSetCullMode(GX_CULL_NONE);
-        ((void(*)(s32,s32))GXSetPointSize)((s32)((f32)(viewport[2]*step*6)/lbl_80541584),(GXTexOffset)0);
-        GXDrawDone();
-        GXBegin((GXPrimitive)0xb8,GX_VTXFMT0,
-            (s32)(lbl_80541588+lbl_8054158C/(f32)step)*(s32)(lbl_80541588+lbl_80541584/(f32)step));
-        half=step>>1;
-        left=viewport[0];top=viewport[1];width=viewport[2];height=viewport[3];
-        endX=half+240;
-        endY=half+160;
-        for (y=half;y<endY;y+=step) {
-            sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
-            for (x=half;x<endX;x+=step) {
-                s32 sampleX=(s32)(lbl_80541594*(f32)(width*x)+(f32)left);
-                ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)pixel);
-                GXWGFifo.f32=(f32)x;
-                GXWGFifo.f32=(f32)y;
-                GXWGFifo.f32=0.0f;
-                GXWGFifo.u8=pixel[1];GXWGFifo.u8=pixel[2];GXWGFifo.u8=pixel[3];GXWGFifo.u8=pixel[0];
-            }
-        }
-    }
+    if (effect) DrawMosaic802F(viewport,effect);
     if (enabled && opacity<255) {
         fn_8013B3F0(lbl_8053AB10);
         FillRect802F((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]),0,0,0,255-opacity);
