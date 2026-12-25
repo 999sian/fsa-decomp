@@ -65,23 +65,23 @@ static inline f32 mozoRand01() {
     return *(f32*)&bits - 1.0f;
 }
 
-// MOZO draw (vtable slot 6)
+// MOZO draw (vtable slot 6): in state 3 draws its sprite scaled and spun about Y on the TV screen; otherwise as a plain sprite.
 extern "C" void fn_80166BD0(u8* this_) {
-    if (*(s32*)(this_ + 0x230) == 3) {
-        DrawRec r;
-        f32 m[3][4];
+    if (*(s32*)(this_ + 0x230) == 3) { // state
+        DrawRec drawRec;
+        f32 mtx[3][4];
         f32 zero = 0.0f;
-        m[0][3] = zero;
-        m[1][3] = zero;
-        m[2][3] = zero;
-        f32 angle = *(f32*)(this_ + 0x25c);
+        mtx[0][3] = zero;
+        mtx[1][3] = zero;
+        mtx[2][3] = zero;
+        f32 spinAngle = *(f32*)(this_ + 0x25c);
         f32 scale = *(f32*)(this_ + 0x258);
-        mozoRotMtx(m, zero, angle, zero, scale);
-        r.w18 = m;
-        s32 idx = *(s32*)(this_ + 0x250) + 0x9d;
-        if (*(s32*)(this_ + 4) < 8) {
-            void* res = (*(MozoResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', "enemy_gc_sob.bin");
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, idx, &r, 1.0f, 1.0f);
+        mozoRotMtx(mtx, zero, spinAngle, zero, scale);
+        drawRec.w18 = mtx;
+        s32 spriteFrame = *(s32*)(this_ + 0x250) + 0x9d; // variant + first MOZO frame
+        if (*(s32*)(this_ + 4) < 8) { // room on the TV, not a GBA
+            void* sprites = (*(MozoResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', "enemy_gc_sob.bin");
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, sprites, spriteFrame, &drawRec, 1.0f, 1.0f);
         }
     } else {
         Actor_DrawSprite(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x250) + 0x9d, 0, 1.0f, 1.0f, 0);
