@@ -189,6 +189,28 @@ static const u64 sPlayerItemTags[22] = {
     'P3pli01', 'P3pli02', 'P3pli03', 'P3pli04', 'P3pli05', 'P3pli06',
     'P4pli01', 'P4pli02', 'P4pli03', 'P4pli04', 'P4pli05', 'P4pli06', 'P4pli07', 'P4pli08',
 };
+static const u64 sFrameTags[11] = {
+    'Ttkg01', 'Ttkg02', 'Ptkgb01', 'Ptkgbk01', 'Ptkgb02', 'Ptkgbk02',
+    'Ptkgb03', 'Ptkgb04', 'Ptkgb05', 'Ptkgbk03', 'Ptkgbk04',
+};
+static const u64 sHeadTags[6] = {
+    'Tten01', 'Tten02', 'Ptgba01', 'Ptgba02', 'Ptn01', 'Ptn02',
+};
+static const u64 sBodyTags[34] = {
+    'Pcgps01', 'Pcgp01', 'Pcgba01', 'Pcgbak01',
+    'Pcgps02', 'Pcgp02', 'Pcgba02', 'Pcgbak02',
+    'Pcgps03', 'Pcgp03', 'Pcgba03', 'Pcgbak03',
+    'Pcgps04', 'Pcgp04', 'Pcgba04', 'Pcgbak04',
+    'Pcc01', 'Pccaa01', 'Pcc02', 'Pccaa02', 'Pcc03', 'Pccaa03', 'Pcc04', 'Pccaa04',
+    'Pcca01', 'Pcca02', 'Pcca03', 'Pcca04', 'Pcca05', 'Pcca06', 'Pcca07', 'Pcca08',
+    'Pccu01', 'Pccuk01',
+};
+static const u64 sPlayerTags[4][9] = {
+    { 'Ppln01', 'Pplli01', 'Ppllb01', 'Ppllb02', 'Ppllb03', 'Ppllb04', 'Ppllb05', 'Ppllbk01', 'Ppllbk02' },
+    { 'Ppln02', 'Pplli02', 'Ppllb11', 'Ppllb12', 'Ppllb13', 'Ppllb14', 'Ppllb15', 'Ppllbk11', 'Ppllbk12' },
+    { 'Ppln03', 'Pplli03', 'Ppllb21', 'Ppllb22', 'Ppllb23', 'Ppllb24', 'Ppllb25', 'Ppllbk21', 'Ppllbk22' },
+    { 'Ppln04', 'Pplli04', 'Ppllb31', 'Ppllb32', 'Ppllb33', 'Ppllb34', 'Ppllb35', 'Ppllbk31', 'Ppllbk32' },
+};
 typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
