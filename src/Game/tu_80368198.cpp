@@ -521,9 +521,6 @@ void Unk8036C300::state1() {
     typedef JGeometry::TVec3<f32> Vec3;
     typedef void* (*SpawnFn)(s32 room, const Vec3& pos, s32 id, s32 a, f32 scale, s32 b, s32 c, s32 d, s32 e);
     struct Local {
-        static inline void* spawnBurstAt(s32 room, const Vec3& pos, u16 id) {
-            return ((SpawnFn)SpawnParticleEffect)(room, pos, id, 1, 1.0f, 0, 0, 0, 1);
-        }
         static inline void spawnBurst(u8* self, const Vec3& at, const u16& idA, const u16& idB) {
             Vec3 pos = at;
             pos.z += 6.0f;
