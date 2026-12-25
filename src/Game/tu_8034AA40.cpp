@@ -305,9 +305,9 @@ struct NwokActor : Actor {
     /* 0x270 */ s32 field_270;
     /* 0x274 */ s32 mScores[4];
     /* 0x284 */ u8 field_284[4];
-    /* 0x288 */ u8 field_288[4];
+    /* 0x288 */ union { u8 field_288[4]; u8 mWasCarried[4]; };
     /* 0x28C */ u8 field_28C[4];
-    /* 0x290 */ JGeometry::TVec3f mPlayerPos[4];
+    /* 0x290 */ union { JGeometry::TVec3f mPlayerPos[4]; JGeometry::TVec3f mCarryPos[4]; };
     /* 0x2C0 */ s32 mMessage;
 };
 
