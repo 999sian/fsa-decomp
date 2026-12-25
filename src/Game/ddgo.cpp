@@ -293,7 +293,7 @@ extern "C" u8 fn_8022517C(f32* p, s32 room);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 void JPAGetXYZRotateMtx(s16, s16, s16, f32 (*)[4]);
 extern s32 lbl_804689C0[];
-extern f32 lbl_804A31C8[][4];
+extern f32 sDdgoFlameBoxes[][4];
 // Breathes fire: the flame is a DDGO of its own that stays in front of the mouth.
 static inline void DdgoSpawnFlame(char* t, f32* pos) {
     *(s32*)(t+0x260)=Actor_CreateByID(GetActorPool(),'DDGO',*(u32*)(t+4),pos,(*(s32*)(t+0x294)<<4)|1,-1,-1);
@@ -395,8 +395,8 @@ extern "C" void fn_801ACCF0(char* t) {
 
         if (*(s32*)(t + 0x238) == 0) {
             s32 dir = *(s32*)(t + 0x98);
-            ((JGeometry::TBox2<f32>*)(t + 0x60))->set(scale * lbl_804A31C8[dir][0], scale * lbl_804A31C8[dir][1],
-                                                      scale * lbl_804A31C8[dir][2], scale * lbl_804A31C8[dir][3]);
+            ((JGeometry::TBox2<f32>*)(t + 0x60))->set(scale * sDdgoFlameBoxes[dir][0], scale * sDdgoFlameBoxes[dir][1],
+                                                      scale * sDdgoFlameBoxes[dir][2], scale * sDdgoFlameBoxes[dir][3]);
             fn_801F2B7C(t, *(s32*)(t + 0x114), -1, 9);
             fn_801F2B20(t, 5);
             *(JGeometry::TVec3f*)p = *(JGeometry::TVec3f*)(t+0xc);
