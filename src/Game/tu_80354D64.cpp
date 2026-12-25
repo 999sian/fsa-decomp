@@ -356,12 +356,12 @@ extern const f32 lbl_805427A8;
 extern const f32 lbl_805427AC;
 extern const f32 lbl_805427B0;
 
-static inline f32 mrtaPlaneDistance(const JGeometry::TVec3f& a, const JGeometry::TVec3f& b) {
+static inline f32 mrtaPlaneDistanceSq(const JGeometry::TVec3f& a, const JGeometry::TVec3f& b) {
     f32 x = a.x - b.x;
     f32 y = a.y - b.y;
     f32 xx = x * x;
     f32 yy = y * y;
-    return JGeometry::TUtilf::sqrt(xx + yy);
+    return xx + yy;
 }
 
 static inline u8 mrtaInside(const JGeometry::TBox2f& box, f32 x, f32 y) {
