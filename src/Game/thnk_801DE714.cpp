@@ -1869,6 +1869,12 @@ extern "C" u8 fn_801E1DE8(void* this_) {
     return ((u8 (*)(void))fn_801CCF7C)();
 }
 
+static inline f32* thnkRoomRect(char* p) {
+    s32 kind = *(s32*)(p + 0x4);
+    char* record = (char*)fn_802D6A9C();
+    return (f32*)((kind < 8) ? (record + 0xcc) : (record + 0xdc));
+}
+
 extern "C" void fn_801E1E08(void* this_) {
     extern u8 gSaveSlots[];
     extern f32 lbl_8053F4A4;
