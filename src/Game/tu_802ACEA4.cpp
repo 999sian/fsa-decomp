@@ -410,7 +410,6 @@ static inline void platformFillPit(Actor* a, JGeometry::TBox2f& b) {
 }
 static inline void platformRestoreTiles(Actor* a, JGeometry::TBox2f& b) {
     f32 bx, step, by, x, y;
-    s32 j;
     u8* p = (u8*)a;
     x = a->field_0C.x;
     s32 room = a->field_04;
@@ -423,7 +422,7 @@ static inline void platformRestoreTiles(Actor* a, JGeometry::TBox2f& b) {
     for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
         s32 tx = (s32)(x - bx);
         y = a->field_0C.y;
-        for (j = 0; j < platformTileY[kind = *(s32*)(p + 0x234)]; j++) {
+        for (s32 j = 0; j < platformTileY[kind = *(s32*)(p + 0x234)]; j++) {
             s32 ty = (s32)(y - by);
             s32 tile = platformTileIndex(tx, ty);
             if (kind != 1) {
