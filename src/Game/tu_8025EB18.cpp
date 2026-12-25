@@ -1856,7 +1856,7 @@ extern "C" void fn_802632A4(void) {}
 // Player state 24: setting down what the player carries. Steps the put-down animation
 // frame over 12 ticks, then returns to idle, drops the carried actor (unless a player is
 // being carried) and clears the carry slots; the held object follows the per-facing offset.
-extern "C" void fn_802632A8(char* p) {
+extern "C" void Player_StatePutDown(char* p) {
     U8(p, 0x3fc)++;
     if (U8(p, 0x3fc) < 8) {
         U8(p, 0x3fd) = 0;
