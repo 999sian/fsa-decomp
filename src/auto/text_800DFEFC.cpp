@@ -84,6 +84,16 @@ u16 J3DMaterialFactory_v21::countUniqueMaterials()
 }
 
 // Number of TEV stages a material needs: its own count, or one per texture.
+static inline void initTevStage(const J3DMaterialFactory_v21* factory, J3DMaterial* material, int idx, u8 i)
+{
+	J3DMaterialInitData_v21* data = &factory->mInitData[factory->mMatRemapTable[idx]];
+	material->mTevBlock->setTevStage(i, factory->newTevStage(idx, i));
+	if (data->mTevSwapModeInfoIndex[i] != 0xffff) {
+		material->mTevBlock->getTevStage(i)->setTexSel(factory->mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mTexSel);
+		material->mTevBlock->getTevStage(i)->setRasSel(factory->mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mRasSel);
+	}
+}
+
 static inline u32 countMaterialStages(const J3DMaterialFactory_v21* factory, int idx)
 {
 	J3DMaterialInitData_v21* initData = &factory->mInitData[factory->mMatRemapTable[idx]];
@@ -115,32 +125,16 @@ J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* material, int idx, u32 
 	u32 texNoNum;
 	u32 colorFlag;
 	u32 indFlag;
-	J3DMaterialInitData_v21* initData = &mInitData[mMatRemapTable[idx]];
-	u32 numTextures = 0;
-	u32 numTevStages = 0;
-	if (initData->mNumTevStagesIndex != 0xff) {
-		numTevStages = mTevStageNums[initData->mNumTevStagesIndex];
-	}
-	if (initData->mTextureIndex[0] != 0xffff) { numTextures++; }
-	if (initData->mTextureIndex[1] != 0xffff) { numTextures++; }
-	if (initData->mTextureIndex[2] != 0xffff) { numTextures++; }
-	if (initData->mTextureIndex[3] != 0xffff) { numTextures++; }
-	if (initData->mTextureIndex[4] != 0xffff) { numTextures++; }
-	if (initData->mTextureIndex[5] != 0xffff) { numTextures++; }
-	if (initData->mTextureIndex[6] != 0xffff) { numTextures++; }
-	if (initData->mTextureIndex[7] != 0xffff) { numTextures++; }
-	if (numTevStages != numTextures && numTextures != 0) {
-		if (numTevStages > numTextures) {
-			numTextures = numTevStages;
-		}
-	} else {
-		numTextures = numTevStages;
-	}
+	u32 numStages = countMaterialStages(this, idx);
 	tevStageNum = (flags >> 16) & 0x1f;
-	if (numTextures > tevStageNum) {
-		tevStageNum = numTextures;
+	if (numStages > tevStageNum) {
+		tevStageNum = numStages;
 	}
-	texNoNum = tevStageNum > 8 ? 8 : tevStageNum;
+	texNoNum = 8;
+	if (tevStageNum <= 8) {
+		texNoNum = tevStageNum;
+	}
+	J3DMaterialInitData_v21* initData = &mInitData[mMatRemapTable[idx]];
 	if (initData->mNumTexGensIndex != 0xff) {
 		texGenNum = mTexGenNums[initData->mNumTexGensIndex];
 	} else {
@@ -183,8 +177,9 @@ J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* material, int idx, u32 
 	for (u8 i = 0; i < tevStageNum; i++) {
 		J3DMaterialInitData_v21* data = &mInitData[mMatRemapTable[idx]];
 		material->mTevBlock->setTevStage(i, newTevStage(idx, i));
-		if (data->mTevSwapModeInfoIndex[i] != 0xffff) {
-			material->mTevBlock->getTevStage(i)->setTexSel(mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mTexSel);
+		u16 swapIdx = data->mTevSwapModeInfoIndex[i];
+		if (swapIdx != 0xffff) {
+			material->mTevBlock->getTevStage(i)->setTexSel(mTevSwapModeInfo[swapIdx].mTexSel);
 			material->mTevBlock->getTevStage(i)->setRasSel(mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mRasSel);
 		}
 	}
