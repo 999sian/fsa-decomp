@@ -1723,6 +1723,7 @@ extern "C" void fn_802C4498(char* p) {
     }
     key0ReturnHome(p);
 }
+#pragma opt_lifetimes reset
 
 extern "C" void Key0_RegisterUsed(char* p) {
     key0Register(p);
