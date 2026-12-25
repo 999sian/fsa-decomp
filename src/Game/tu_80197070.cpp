@@ -1400,9 +1400,10 @@ extern "C" void fn_80198828(u8* this_) {
         }
         if (lbl_8053E418 + *(f32*)(this_ + 0x290) > *(f32*)(this_ + 0x10) || *(s32*)(this_ + 0x238) == 1) {
             s32 r = lbl_8053E424 - lbl_8053E428 * fn_80154744();
+            s16 heading = r;
             *(s32*)(this_ + 0x238) = 10;
-            *(f32*)(this_ + 0x274) = lbl_8053E41C * fn_801544FC((s16)r);
-            *(f32*)(this_ + 0x278) = lbl_8053E41C * fn_801544E4((s16)r);
+            *(f32*)(this_ + 0x274) = lbl_8053E41C * fn_801544FC(heading);
+            *(f32*)(this_ + 0x278) = lbl_8053E41C * fn_801544E4(heading);
             *(s32*)(this_ + 0x98) = ClassifyBamAngleToQuadrant((u16)r);
         }
         break;
