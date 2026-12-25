@@ -100,7 +100,7 @@ extern "C" void fn_802A4654(Unk802A4654* this_) {
     this_->mPos.z = z;
 }
 
-extern "C" void fn_802A4780(Unk802A4780* this_) {
+extern "C" void Goal_Draw(Unk802A4780* this_) {
     s32 i;
     if (this_->m230 >= 2 && this_->m230 < 9) {
         DrawRec rec;
