@@ -2838,7 +2838,8 @@ static inline f32 WarpInvSqrt802F(f32 x) {
 static inline void WarpNormalize802F(JGeometry::TVec3<f32>& vec) {
     f32 squared=vec.squared();
     if(squared<=JGeometry::TUtilf::epsilon()) return;
-    vec.scale(WarpInvSqrt802F(squared));
+    f32 inv=WarpInvSqrt802F(squared);
+    vec.scale(inv);
 }
 #pragma dont_inline on
 extern "C" f32 lbl_805415FC, lbl_80541600, lbl_80541604, lbl_80541608, lbl_8054160C, lbl_805415DC;
