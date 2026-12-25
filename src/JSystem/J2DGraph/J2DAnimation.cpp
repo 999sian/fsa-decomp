@@ -793,100 +793,101 @@ void J2DAnmVisibilityFull::getVisibility(u16 p1, u8 *visibility) const
     }
 }
 
-void J2DAnmTevRegKey::getTevColorReg(u16 idx, GXColorS10 *color) const
+/* Evaluates the keyed TEV color register animation `index` at the current frame, clamping each channel to the signed 10-bit range -1024..1023. */
+void J2DAnmTevRegKey::getTevColorReg(u16 index, GXColorS10 *color) const
 {
-    J3DAnmCRegKeyTable *info = &mCRegKeyTable[idx];
-    f32 val;
-    switch (info->mTables[0].mMaxFrame)
+    J3DAnmCRegKeyTable *table = &mCRegKeyTable[index];
+    f32 value;
+    switch (table->mTables[0].mMaxFrame)
     {
     case 0:
         color->r = 0;
         break;
     case 1:
-        color->r = mCRedVals[info->mTables[0].mOffset];
+        color->r = mCRedVals[table->mTables[0].mOffset];
         break;
     default:
-        val = J2DGetKeyFrameInterpolation<s16>(getFrame(), &info->mTables[0], &mCRedVals[info->mTables[0].mOffset]);
-        if (val < -1024)
+        value = J2DGetKeyFrameInterpolation<s16>(getFrame(), &table->mTables[0], &mCRedVals[table->mTables[0].mOffset]);
+        if (value < -1024)
         {
             color->r = -1024;
         }
-        else if (val > 1023)
+        else if (value > 1023)
         {
             color->r = 1023;
         }
         else
         {
-            OSf32tos16(&val, &color->r);
+            OSf32tos16(&value, &color->r);
         }
     }
-    switch (info->mTables[1].mMaxFrame)
+    switch (table->mTables[1].mMaxFrame)
     {
     case 0:
         color->g = 0;
         break;
     case 1:
-        color->g = mCGreenVals[info->mTables[1].mOffset];
+        color->g = mCGreenVals[table->mTables[1].mOffset];
         break;
     default:
-        val = J2DGetKeyFrameInterpolation<s16>(getFrame(), &info->mTables[1], &mCGreenVals[info->mTables[1].mOffset]);
-        if (val < -1024)
+        value = J2DGetKeyFrameInterpolation<s16>(getFrame(), &table->mTables[1], &mCGreenVals[table->mTables[1].mOffset]);
+        if (value < -1024)
         {
             color->g = -1024;
         }
-        else if (val > 1023)
+        else if (value > 1023)
         {
             color->g = 1023;
         }
         else
         {
-            OSf32tos16(&val, &color->g);
+            OSf32tos16(&value, &color->g);
         }
     }
-    switch (info->mTables[2].mMaxFrame)
+    switch (table->mTables[2].mMaxFrame)
     {
     case 0:
         color->b = 0;
         break;
     case 1:
-        color->b = mCBlueVals[info->mTables[2].mOffset];
+        color->b = mCBlueVals[table->mTables[2].mOffset];
         break;
     default:
-        val = J2DGetKeyFrameInterpolation<s16>(getFrame(), &info->mTables[2], &mCBlueVals[info->mTables[2].mOffset]);
-        if (val < -1024)
+        value = J2DGetKeyFrameInterpolation<s16>(getFrame(), &table->mTables[2], &mCBlueVals[table->mTables[2].mOffset]);
+        if (value < -1024)
         {
             color->b = -1024;
         }
-        else if (val > 1023)
+        else if (value > 1023)
         {
             color->b = 1023;
         }
         else
         {
-            OSf32tos16(&val, &color->b);
+            OSf32tos16(&value, &color->b);
         }
     }
-    switch (info->mTables[3].mMaxFrame)
+    switch (table->mTables[3].mMaxFrame)
     {
     case 0:
         color->a = 0;
         break;
     case 1:
-        color->a = mCAlphaVals[info->mTables[3].mOffset];
+        color->a = mCAlphaVals[table->mTables[3].mOffset];
         break;
     default:
-        val = J2DGetKeyFrameInterpolation<s16>(getFrame(), &info->mTables[3], &mCAlphaVals[info->mTables[3].mOffset]);
-        if (val < -1024)
+        value = J2DGetKeyFrameInterpolation<s16>(getFrame(), &table->mTables[3], &mCAlphaVals[table->mTables[3].mOffset]);
+        if (value < -1024)
         {
             color->a = -1024;
         }
-        else if (val > 1023)
+        else if (value > 1023)
         {
             color->a = 1023;
         }
         else
         {
-            OSf32tos16(&val, &color->a);
+            OSf32tos16(&value, &color->a);
         }
     }
 }
