@@ -329,15 +329,17 @@ static inline int GetConnectedPadCount() {
     return count;
 }
 
-static inline int CountPadsOfType2(int count) {
-    int shift;
-    int two;
-    two=0;
-    shift=0;
-    for (int i=0;i<count;i++,shift+=2) {
-        if (((*(u8*)(lbl_8053AAF8+0x83)>>shift)&3u)==2u) two++;
+static inline s32 ParseRoomFieldAt(s32* field, u8* text, s32 index) {
+    *field=text[index]-'0';
+    if (text[index+1]!=0x2Cu && text[index+1]!=0xDu) {
+        if (*field==0) *field=0;
+        else if (*field==1) *field=10;
+        else if (*field==2) *field=20;
+        else *field=30;
+        *field+=(u8)(text[index+1]-'0');
+        ++index;
     }
-    return two;
+    return index;
 }
 
 extern "C" void fn_802D3D48(char* p) {
