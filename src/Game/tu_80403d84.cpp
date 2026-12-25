@@ -4114,63 +4114,66 @@ extern "C" f32 lbl_805438D8;
 extern "C" f32 lbl_805438DC;
 extern "C" f32 lbl_80543904;
 #pragma peephole on
+// Fades the eight "PwareaNN" panes: in the area-select states (0xb..0xd) the selected area
+// fades in to 150 and then pulses between 150 and 255, the previously selected one fades out,
+// the rest are hidden. Outside those states every pane is hidden. Timers are s16[8] at 0x40e.
 extern "C" void WarpMenu_UpdateAreaGlow(u8* __restrict self) {
-    s32 i;
-    Pane408* obj;
+    s32 area;
+    Pane408* pane;
     if (*(s32*)(self + 0x350) == 0xb || *(s32*)(self + 0x350) == 0xc || *(s32*)(self + 0x350) == 0xd) {
-        for (i = 0; i < 8; i++) {
-            f32 f;
-            if (i == *(s32*)(self + 0x340)) {
-                *(s16*)(self + 0x40e + i * 2) = *(s16*)(self + 0x40e + i * 2) + 1;
-                if (*(s16*)(self + 0x40e + i * 2) < 15) {
-                    f = 155.0f * ((f32)*(s16*)(self + 0x40e + i * 2) / 15.0f);
-                    if (f > 150.0f) {
-                        f = 150.0f;
-                    } else if (f < 0.0f) {
-                        f = 0.0f;
+        for (area = 0; area < 8; area++) {
+            f32 alpha;
+            if (area == *(s32*)(self + 0x340)) { // selected area
+                *(s16*)(self + 0x40e + area * 2) = *(s16*)(self + 0x40e + area * 2) + 1;
+                if (*(s16*)(self + 0x40e + area * 2) < 15) {
+                    alpha = 155.0f * ((f32)*(s16*)(self + 0x40e + area * 2) / 15.0f);
+                    if (alpha > 150.0f) {
+                        alpha = 150.0f;
+                    } else if (alpha < 0.0f) {
+                        alpha = 0.0f;
                     }
                 } else {
-                    f32 t;
-                    if (*(s16*)(self + 0x40e + i * 2) >= 0x73) {
-                        *(s16*)(self + 0x40e + i * 2) = 15;
+                    f32 pulse;
+                    if (*(s16*)(self + 0x40e + area * 2) >= 0x73) {
+                        *(s16*)(self + 0x40e + area * 2) = 15;
                     }
-                    if (*(s16*)(self + 0x40e + i * 2) < 0x41) {
-                        t = (f32)(*(s16*)(self + 0x40e + i * 2) - 15) / 50.0f;
+                    if (*(s16*)(self + 0x40e + area * 2) < 0x41) {
+                        pulse = (f32)(*(s16*)(self + 0x40e + area * 2) - 15) / 50.0f;
                     } else {
-                        t = (f32)(100 - (*(s16*)(self + 0x40e + i * 2) - 15)) / 50.0f;
+                        pulse = (f32)(100 - (*(s16*)(self + 0x40e + area * 2) - 15)) / 50.0f;
                     }
-                    f = 105.0f * t + 150.0f;
-                    if (f > 255.0f) {
-                        f = 255.0f;
-                    } else if (f < 150.0f) {
-                        f = 150.0f;
+                    alpha = 105.0f * pulse + 150.0f;
+                    if (alpha > 255.0f) {
+                        alpha = 255.0f;
+                    } else if (alpha < 150.0f) {
+                        alpha = 150.0f;
                     }
                 }
-            } else if (i == *(s32*)(self + 0x344)) {
-                if (*(s16*)(self + 0x40e + i * 2) >= 15) {
-                    *(s16*)(self + 0x40e + i * 2) = 15;
+            } else if (area == *(s32*)(self + 0x344)) { // previously selected area
+                if (*(s16*)(self + 0x40e + area * 2) >= 15) {
+                    *(s16*)(self + 0x40e + area * 2) = 15;
                 }
-                if ((s32)*(s16*)(self + 0x40e + i * 2) > 0) {
-                    *(s16*)(self + 0x40e + i * 2) = *(s16*)(self + 0x40e + i * 2) - 1;
+                if ((s32)*(s16*)(self + 0x40e + area * 2) > 0) {
+                    *(s16*)(self + 0x40e + area * 2) = *(s16*)(self + 0x40e + area * 2) - 1;
                 }
-                f = 155.0f * ((f32)*(s16*)(self + 0x40e + i * 2) / 15.0f);
-                if (f > 150.0f) {
-                    f = 150.0f;
-                } else if (f < 0.0f) {
-                    f = 0.0f;
+                alpha = 155.0f * ((f32)*(s16*)(self + 0x40e + area * 2) / 15.0f);
+                if (alpha > 150.0f) {
+                    alpha = 150.0f;
+                } else if (alpha < 0.0f) {
+                    alpha = 0.0f;
                 }
             } else {
-                *(s16*)(self + 0x40e + i * 2) = 0;
-                f = 0.0f;
+                *(s16*)(self + 0x40e + area * 2) = 0;
+                alpha = 0.0f;
             }
-            obj = (*(Screen408**)(self + 0xc))->search(((u64*)sWarpAreaPaneTags)[i]);
-            obj->setAlpha((int)f);
+            pane = (*(Screen408**)(self + 0xc))->search(((u64*)sWarpAreaPaneTags)[area]);
+            pane->setAlpha((int)alpha);
         }
     } else {
-        for (int j = 0; j < 8; j++) {
-            *(s16*)(self + 0x40e + j * 2) = 0;
-            obj = (*(Screen408**)(self + 0xc))->search(((u64*)sWarpAreaPaneTags)[j]);
-            obj->setAlpha(0);
+        for (int hidden = 0; hidden < 8; hidden++) {
+            *(s16*)(self + 0x40e + hidden * 2) = 0;
+            pane = (*(Screen408**)(self + 0xc))->search(((u64*)sWarpAreaPaneTags)[hidden]);
+            pane->setAlpha(0);
         }
     }
 }
