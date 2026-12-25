@@ -1028,7 +1028,8 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (hit || *(s32*)(this_ + 0x108) == 0) {
-            o = fn_8015445C(*(s32*)(this_ + 0x274));
+            char* q;
+            char* o = fn_8015445C(*(s32*)(this_ + 0x274));
             for (i = 0, q = this_; i < 4; i++, q += 4) {
                 void* e = *(void**)(q + 0x2f4);
                 if (e != 0) {
