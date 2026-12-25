@@ -2844,9 +2844,7 @@ extern "C" void fn_802DBD60(char* p) {
     u8 mode = ((u8*)roomArrays())[0x131F9];
     if (mode == 2) {
         fn_802DEE2C();
-        {
         clearStageFlags();
-        }
         clearStageOwners();
         ((u8*)roomArrays())[0x170] = 1;
         ((u8*)roomArrays())[0x171] = 1;
