@@ -208,8 +208,19 @@ static inline u8 screRed(s32 player) { return lbl_80543170[player]; }
 static inline u8 screGreen(s32 player) { return lbl_80543174[player]; }
 static inline u8 screBlue(s32 player) { return lbl_80543178[player]; }
 static inline s32 screPlayer(u8* p) { return *(s32*)(p + 0x238); }
-static inline void screScoreU8(u8 n, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
+static inline void screScoreB(const JGeometry::TVec3f pos, const JUtility::TColor& color, int n) {
     screRupyInner(n, pos, color);
+}
+static inline void screScoreC(const JUtility::TColor& color, const JGeometry::TVec3f pos, int n) {
+    screRupyInner(n, pos, color);
+}
+static inline void screScoreD(int digit, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
+    s32 n = digit;
+    RupyNum* num = lbl_8053AF50;
+    add__7RupyNumFUcifQ28JUtility6TColor(num, n, (int)&pos, lbl_8054318C, color);
+}
+static inline void screScoreE(RupyNum* num, int digit, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
+    screScoreD(digit, pos, color);
 }
 #pragma opt_propagation off
 extern "C" void fn_80393228(void* this_) {
@@ -224,12 +235,10 @@ extern "C" void fn_80393228(void* this_) {
         }
     } else if (*(s32*)(p + 0x23c) < 100) {
         if (*(s32*)(p + 4) < 8) {
-            s32 t = *(s32*)(p + 0x238);
-            u8 r = lbl_80543170[t];
-            u8 b = lbl_80543178[t];
-            u8 g = lbl_80543174[t];
-            s32 d = *(s32*)(p + 0x23c) / 10;
-            screScore(d, JGeometry::TVec3f(*(f32*)(p + 0xc) - lbl_805431B4, *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
+            u8 b = lbl_80543178[*(s32*)(p + 0x238)];
+            int r = lbl_80543170[*(s32*)(p + 0x238)];
+            u8 g = lbl_80543174[*(s32*)(p + 0x238)];
+            screScore(*(s32*)(p + 0x23c) / 10, JGeometry::TVec3f(*(f32*)(p + 0xc) - lbl_805431B4, *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
                       JUtility::TColor(r, g, b, (u8)alpha));
         }
         alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
