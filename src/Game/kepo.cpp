@@ -14,6 +14,17 @@ extern "C" void fn_8030C210(void* g, f32* v);
 // NEW ACTOR (vtable lbl_804A6550). Two trivial vtable-slot stubs, both return 0.
 extern "C" {
 #pragma gen_fsel on
+static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
+static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
+// Limits a position to the room's rectangle, except at the bottom edge.
+static inline void kepoClampToRoom(f32* pos, const f32* rect) {
+    pos[1] = kepoMax(0.001f + rect[1], pos[1]);
+    pos[0] = kepoMax(0.001f + rect[0], pos[0]);
+    pos[0] = kepoMin(rect[2] - 0.001f, pos[0]);
+}
+static inline bool kepoInRoom(const f32* rect, f32 x, f32 y) {
+    return x >= rect[0] && y >= rect[1] && x < rect[2] && y < rect[3];
+}
 extern "C" void fn_80218CF4(u8* self) {
     f32 pos[3];
 
