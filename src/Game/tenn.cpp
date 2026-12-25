@@ -570,9 +570,21 @@ struct Tenn {
     f32 field_0x68;
     f32 field_0x6c;
     f32 field_0x70;
-    u8 pad74[0x24];
+    f32 field_0x74;
+    f32 field_0x78;
+    f32 field_0x7c;
+    f32 field_0x80;
+    f32 field_0x84;
+    f32 field_0x88;
+    f32 field_0x8c;
+    u32 field_0x90;    // spawn parameter
+    u8 pad94[4];
     s32 field_0x98;
-    u8 pad9C[0xfc];
+    u8 pad9C[0x14];
+    s32 field_0xb0;
+    u8 padB4[0x54];
+    s32 field_0x108;   // draw priority
+    u8 pad10C[0x8c];
     s32 field_0x198;
     u8 pad19C[0x94];
     s32 field_0x230;
