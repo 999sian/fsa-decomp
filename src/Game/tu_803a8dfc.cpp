@@ -2224,7 +2224,7 @@ extern "C" void fn_803AF1B0(Menu_Rank* rankMenu) {
     }
 }
 
-extern "C" void fn_803AF604(void* this_) {
+extern "C" void Menu_SpinRoulette(void* this_) {
     char* t = (char*)this_;
     s32 v = *(s32*)(t + 0x440) - 1;
     *(s32*)(t + 0x440) = v;
@@ -4315,7 +4315,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803AF79C((Menu_Slide*)p);
         break;
     case 0x0C:
-        fn_803AF604(p);
+        Menu_SpinRoulette(p);
         break;
     case 0x0D:
         fn_803AF1B0((Menu_Rank*)p);
