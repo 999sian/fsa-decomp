@@ -570,28 +570,30 @@ extern "C" void fn_80172DC4(void* this_) {
 }
 
 #pragma opt_common_subs reset
+// SLR4 trigger collision (spawn types 7/8): shifts the actor by its direction offset, sets its
+// hit box, notifies the linked actor when it's touched, and flags every player standing on it.
 extern "C" void fn_80174220(void* this_) {
 #define p ((char*)this_)
-    s32 n = *(s32*)(p + 0x98);
-    s32 id;
+    s32 boxIndex = *(s32*)(p + 0x98);
+    s32 handle;
     s32 i;
-    f32 ox, oy, oz;
+    f32 savedX, savedY, savedZ;
     if ((s32)(u8)*(u32*)(p + 0x90) == 8 && *(s32*)(p + 0x23c) != 0) {
-        n += 4;
+        boxIndex += 4;
     }
-    if (n < 4) {
+    if (boxIndex < 4) {
         f32 x = *(f32*)(p + 0xc);
-        ox = *(volatile f32*)(p + 0xc);
-        oy = *(f32*)(p + 0x10);
-        oz = *(f32*)(p + 0x14);
+        savedX = *(volatile f32*)(p + 0xc);
+        savedY = *(f32*)(p + 0x10);
+        savedZ = *(f32*)(p + 0x14);
         *(f32*)(p + 0xc) = x + lbl_804A0AD8[*(s32*)(p + 0x98) * 2];
         *(f32*)(p + 0x10) += lbl_804A0AD8[*(s32*)(p + 0x98) * 2 + 1];
     }
-    ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_804A0B10[n].a, lbl_804A0B10[n].b, lbl_804A0B10[n].c, lbl_804A0B10[n].d);
+    ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_804A0B10[boxIndex].a, lbl_804A0B10[boxIndex].b, lbl_804A0B10[boxIndex].c, lbl_804A0B10[boxIndex].d);
     if (*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 2) {
-        id = *(s32*)(p + 0x238);
-        if (id >= 0) {
-            void* obj = ActorPool_GetByHandle(GetActorPool(), id);
+        handle = *(s32*)(p + 0x238);
+        if (handle >= 0) {
+            void* obj = ActorPool_GetByHandle(GetActorPool(), handle);
             if (obj != 0 && *(s32*)((char*)obj + 0xd8) == 0) {
                 if (*(u16*)(p + 0x94) == 0) {
                     fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 1);
@@ -624,10 +626,10 @@ extern "C" void fn_80174220(void* this_) {
             }
             if (!fn_80237948(slot, (f32*)&v)) continue;
             fn_80230FD0(slot, 0x20002);
-            id = *(s32*)(p + 0x238);
-            if (id < 0) continue;
+            handle = *(s32*)(p + 0x238);
+            if (handle < 0) continue;
             {
-                void* obj = ActorPool_GetByHandle(GetActorPool(), id);
+                void* obj = ActorPool_GetByHandle(GetActorPool(), handle);
                 if (obj == 0) continue;
                 *(s16*)((char*)obj + 0x94) = (s16)(slot + 1);
             }
@@ -635,9 +637,9 @@ extern "C" void fn_80174220(void* this_) {
             slr4PlayEffect(this_, 0x474);
         }
     }
-    *(f32*)(p + 0xc) = ox;
-    *(f32*)(p + 0x10) = oy;
-    *(f32*)(p + 0x14) = oz;
+    *(f32*)(p + 0xc) = savedX;
+    *(f32*)(p + 0x10) = savedY;
+    *(f32*)(p + 0x14) = savedZ;
 #undef p
 }
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
