@@ -1271,8 +1271,8 @@ extern "C" u32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 #pragma opt_lifetimes off
 extern "C" void fn_8041D18C(u8* self, s32 index) {
-    s32 i;
     s32 sel = -1;
+    s32 i;
     if (lbl_8053AAF8[0x7e] == 0) {
         s32 on = (self[0x28d] & (u8)(1 << index)) != 0;
         if (on == 0 && fn_80230188(index) == 0) {
