@@ -780,8 +780,8 @@ extern "C" void fn_8034C464(NwokActor* self) {
         self->mScores[i] = 0;
         self->field_284[i] = 0;
         self->mPushDir[i] = -1;
-        self->field_288[i] = 0;
-        self->mPlayerPos[i] = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+        self->mWasCarried[i] = 0;
+        self->mCarryPos[i] = *(JGeometry::TVec3f*)GetPlayerPosition(i);
     }
     self->field_0C.x = (f32)((s32)self->field_0C.x / 16) * 16.0f + 8.0f;
     self->field_0C.y = (f32)((s32)self->field_0C.y / 16) * 16.0f + 8.0f;
