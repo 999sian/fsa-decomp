@@ -282,25 +282,6 @@ static inline void nwokAddHitRect(JGeometry::TBox2f* box,s32 room,s32 handle) {
     u8* list=fn_8020D58C();
     fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
 }
-/* The player with the most chickens, a random one of them when several do. */
-static inline s32 nwokPickWinner(u8* self,s32* choices){
-    s32* scores=(s32*)(self+0x274);
-    s32 best=scores[0];
-    s32 count=0;
-    if(Game_CountActivePlayers(lbl_8053AAF8)==1)return 0;
-    for(s32 i=1;i<4;i++){
-        if(best<scores[i])best=scores[i];
-    }
-    s32* next=choices;
-    for(s32 i=0;i<4;i++){
-        if(best==scores[i]){
-            *next++=i;
-            count++;
-        }
-    }
-    if(count==1)return choices[0];
-    return choices[(s32)((f32)count*nwokRandom())];
-}
 static inline s32 nwokWinner(u8* self,s32* choices){
 s32 best=*(s32*)(self+0x274);s32 count=0;
 if(Game_CountActivePlayers(lbl_8053AAF8)==1)return 0;
