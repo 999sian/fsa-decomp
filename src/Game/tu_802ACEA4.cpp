@@ -34,7 +34,7 @@ extern "C" f32 lbl_80540954;
 extern "C" f32 lbl_80540958;
 extern "C" f32 lbl_8054095C;
 extern "C" s32 lbl_8046C8CC[];
-extern "C" s32 lbl_8046C8B0[];
+extern "C" s32 sBlockTileColumns[];
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
 
@@ -703,7 +703,7 @@ extern "C" void fn_802AEE10(Actor* a) {
         u8* mgr = (u8*)fn_802D6A9C();
         Box4 box = *(Box4*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
         s32* ta = lbl_8046C8CC;
-        s32* tb = lbl_8046C8B0;
+        s32* tb = sBlockTileColumns;
         ry0 = box.b;
         one = 16.0f;
         bx = box.a;
