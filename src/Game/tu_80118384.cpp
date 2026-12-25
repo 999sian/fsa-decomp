@@ -28,17 +28,18 @@ u32 extend_default(u32, u32, u32);
 }
 }
 
+// The demo (cutscene) state singleton returned by GetDemoState().
 struct StaticVec {
-    u8 m_00;
-    u8 m_01;
-    u8 m_02;
-    s32 m_04;
-    s32 m_08;
-    u8 m_0c;
-    s32 m_10;
-    s32 m_14;
-    s32 m_18;
-    void* m_1c;
+    u8 mActive;         // 0x00 a demo is running
+    u8 mPaused;         // 0x01
+    u8 mForceFadeFlag;  // 0x02 set the camera fade flag while running
+    s32 mDemoId;        // 0x04 0x13 = none
+    s32 mFrame;         // 0x08
+    u8 mActorsAlloc;    // 0x0c vector of the demo's actors
+    s32 mActorsBegin;   // 0x10
+    s32 mActorsEnd;     // 0x14
+    s32 mActorsCapacity; // 0x18
+    void* mActorsExtend; // 0x1c
 };
 
 struct StaticVecAlloc {
@@ -46,19 +47,19 @@ struct StaticVecAlloc {
 };
 
 static inline void StaticVec_initVec(StaticVec* v, StaticVecAlloc alloc) {
-    v->m_0c = alloc.m_00;
-    v->m_10 = 0;
-    v->m_14 = 0;
-    v->m_18 = 0;
-    v->m_1c = (void*)JGadget::vector::extend_default;
+    v->mActorsAlloc = alloc.m_00;
+    v->mActorsBegin = 0;
+    v->mActorsEnd = 0;
+    v->mActorsCapacity = 0;
+    v->mActorsExtend = (void*)JGadget::vector::extend_default;
 }
 
 static inline void StaticVec_init2(StaticVec* v, const StaticVecAlloc& alloc) {
-    v->m_00 = 0;
-    v->m_01 = 0;
-    v->m_02 = 0;
-    v->m_04 = 0x13;
-    v->m_08 = 0;
+    v->mActive = 0;
+    v->mPaused = 0;
+    v->mForceFadeFlag = 0;
+    v->mDemoId = 0x13;
+    v->mFrame = 0;
     StaticVec_initVec(v, alloc);
 }
 
