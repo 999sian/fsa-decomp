@@ -336,101 +336,102 @@ void J2DAnmColorFull::getColor(u16 idx, GXColor *color) const
     }
 }
 
-void J2DAnmColorKey::getColor(u16 idx, GXColor *color) const
+/* Evaluates the keyed RGBA color animation of material `index` at the current frame, clamping each channel to 0..255. */
+void J2DAnmColorKey::getColor(u16 index, GXColor *color) const
 {
-    J3DAnmColorKeyTable *info = &mTables[idx];
-    f32 val;
+    J3DAnmColorKeyTable *table = &mTables[index];
+    f32 value;
 
-    switch (info->mColorInfo[0].mMaxFrame)
+    switch (table->mColorInfo[0].mMaxFrame)
     {
     case 0:
         color->r = 0;
         break;
     case 1:
-        color->r = mRedVals[info->mColorInfo[0].mOffset];
+        color->r = mRedVals[table->mColorInfo[0].mOffset];
         break;
     default:
-        val = J2DGetKeyFrameInterpolation<s16>(getFrame(), &info->mColorInfo[0], &mRedVals[info->mColorInfo[0].mOffset]);
-        if (val < 0)
+        value = J2DGetKeyFrameInterpolation<s16>(getFrame(), &table->mColorInfo[0], &mRedVals[table->mColorInfo[0].mOffset]);
+        if (value < 0)
         {
             color->r = 0;
         }
-        else if (val > 255)
+        else if (value > 255)
         {
             color->r = 255;
         }
         else
         {
-            OSf32tou8(&val, &color->r);
+            OSf32tou8(&value, &color->r);
         }
     }
-    switch (info->mColorInfo[1].mMaxFrame)
+    switch (table->mColorInfo[1].mMaxFrame)
     {
     case 0:
         color->g = 0;
         break;
     case 1:
-        color->g = mGreenVals[info->mColorInfo[1].mOffset];
+        color->g = mGreenVals[table->mColorInfo[1].mOffset];
         break;
     default:
-        val = J2DGetKeyFrameInterpolation<s16>(getFrame(), &info->mColorInfo[1], &mGreenVals[info->mColorInfo[1].mOffset]);
-        if (val < 0)
+        value = J2DGetKeyFrameInterpolation<s16>(getFrame(), &table->mColorInfo[1], &mGreenVals[table->mColorInfo[1].mOffset]);
+        if (value < 0)
         {
             color->g = 0;
         }
-        else if (val > 255)
+        else if (value > 255)
         {
             color->g = 255;
         }
         else
         {
-            OSf32tou8(&val, &color->g);
+            OSf32tou8(&value, &color->g);
         }
     }
-    switch (info->mColorInfo[2].mMaxFrame)
+    switch (table->mColorInfo[2].mMaxFrame)
     {
     case 0:
         color->b = 0;
         break;
     case 1:
-        color->b = mBlueVals[info->mColorInfo[2].mOffset];
+        color->b = mBlueVals[table->mColorInfo[2].mOffset];
         break;
     default:
-        val = J2DGetKeyFrameInterpolation<s16>(getFrame(), &info->mColorInfo[2], &mBlueVals[info->mColorInfo[2].mOffset]);
-        if (val < 0)
+        value = J2DGetKeyFrameInterpolation<s16>(getFrame(), &table->mColorInfo[2], &mBlueVals[table->mColorInfo[2].mOffset]);
+        if (value < 0)
         {
             color->b = 0;
         }
-        else if (val > 255)
+        else if (value > 255)
         {
             color->b = 255;
         }
         else
         {
-            OSf32tou8(&val, &color->b);
+            OSf32tou8(&value, &color->b);
         }
     }
-    switch (info->mColorInfo[3].mMaxFrame)
+    switch (table->mColorInfo[3].mMaxFrame)
     {
     case 0:
         color->a = 0;
         break;
     case 1:
-        color->a = mAlphaVals[info->mColorInfo[3].mOffset];
+        color->a = mAlphaVals[table->mColorInfo[3].mOffset];
         break;
     default:
-        val = J2DGetKeyFrameInterpolation<s16>(getFrame(), &info->mColorInfo[3], &mAlphaVals[info->mColorInfo[3].mOffset]);
-        if (val < 0)
+        value = J2DGetKeyFrameInterpolation<s16>(getFrame(), &table->mColorInfo[3], &mAlphaVals[table->mColorInfo[3].mOffset]);
+        if (value < 0)
         {
             color->a = 0;
         }
-        else if (val > 255)
+        else if (value > 255)
         {
             color->a = 255;
         }
         else
         {
-            OSf32tou8(&val, &color->a);
+            OSf32tou8(&value, &color->a);
         }
     }
 }
