@@ -788,11 +788,6 @@ static inline void key0LinkHere(char* p) {
                    packed, *(u32*)(p + 0x238));
 }
 
-// KEY0: the room flag of the room the key is in.
-static inline u8 key0InFlaggedRoom(char* p) {
-    return key0RoomFlag(*(s32*)(p + 4));
-}
-
 static inline u32 key0MgrBits() {
     u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
     u32 bits = (x18 & 0xff) << 8;
