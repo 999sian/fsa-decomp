@@ -1055,6 +1055,8 @@ extern "C" void fn_8017C40C(char* this_) {
         }
     }
 }
+#pragma inline_max_total_size reset
+#pragma inline_max_size reset
 #pragma opt_propagation reset
 
 extern "C" void ReleaseEmitter(void* handle);
