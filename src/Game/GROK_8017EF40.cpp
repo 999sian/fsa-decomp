@@ -1205,7 +1205,6 @@ extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s32 lbl_804A1440[];
 
 // GROK, seen as the part that poses the four players while it swoops past them in its intro.
 struct GrokMarkers {
