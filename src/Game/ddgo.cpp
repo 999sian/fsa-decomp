@@ -292,7 +292,7 @@ extern "C" u16 getMapCellType(f32* p, s32 room);
 extern "C" u8 fn_8022517C(f32* p, s32 room);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 void JPAGetXYZRotateMtx(s16, s16, s16, f32 (*)[4]);
-extern s32 lbl_804689C0[];
+extern s32 sDdgoFlameRotY[];
 extern f32 sDdgoFlameBoxes[][4];
 // Breathes fire: the flame is a DDGO of its own that stays in front of the mouth.
 static inline void DdgoSpawnFlame(char* t, f32* pos) {
@@ -389,7 +389,7 @@ extern "C" void fn_801ACCF0(char* t) {
             }
             UpdateEmitterPosition(*(void**)(t + 0x29c), t + 0xc, 1, 1, 1);
             rot = (s16)rot;
-            JPAGetXYZRotateMtx(rot, lbl_804689C0[*(s32*)(t + 0x98)], -0x8000, (*(JPABaseEmitter**)(t + 0x29c))->mGlobalRot);
+            JPAGetXYZRotateMtx(rot, sDdgoFlameRotY[*(s32*)(t + 0x98)], -0x8000, (*(JPABaseEmitter**)(t + 0x29c))->mGlobalRot);
             Actor_PlaySound(t, 0x30011, 0);
         }
 
