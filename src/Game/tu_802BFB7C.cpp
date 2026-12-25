@@ -277,19 +277,22 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
+// Draw: unless hidden (+0x230 == 1), draws the sprite (frame base + 0x40 while off the ground, else
+// 0x20c or 0x182 by variant) on the TV, or syncs it to the GBA screen, blinking while +0x248 / +0x254
+// count down; then draws its shadow.
 extern "C" void fn_802C0278(char* p) {
-    s32 iVar1;
-    u8* buf;
-    u32 i;
+    s32 screen;
+    u8* recBytes;
+    u32 unused;
 
     if (*(s32*)(p + 0x230) == 1) {
         return;
     }
-    iVar1 = *(s32*)(p + 4);
-    if (iVar1 == 0) {
+    screen = *(s32*)(p + 4);
+    if (screen == 0) {
         DrawRec rec;
-        buf = (u8*)&rec;
-        buf[0x13] = (u8)*(s32*)(p + 0x24c);
+        recBytes = (u8*)&rec;
+        recBytes[0x13] = (u8)*(s32*)(p + 0x24c); // low byte of rec.w10
         if (*(f32*)(p + 0x14) != lbl_80540C40) {
             Actor_DrawSprite(p, lbl_8046D54C, *(s32*)(p + 0x238) + 0x40, &rec, 0, lbl_80540C38, lbl_80540C38);
         } else if (*(s32*)(p + 0x23c) == 2) {
@@ -300,16 +303,16 @@ extern "C" void fn_802C0278(char* p) {
     } else if ((*(s32*)(p + 0x248) == 0 || (*(s32*)(p + 0x248) != 0 && (*(s32*)(p + 0x248) & 3) == 0)) &&
                (*(s32*)(p + 0x254) >= 0x78 || (*(s32*)(p + 0x254) != 0 && (*(s32*)(p + 0x254) & 3) == 0))) {
         if (*(f32*)(p + 0x14) != lbl_80540C40) {
-            Actor_SyncSpriteToGba(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x40, 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)(p + 0x198), screen, p + 0xc, *(s32*)(p + 0x238) + 0x40, 0, 2, -1, 0, 0, 0);
         } else if (*(s32*)(p + 0x23c) == 2) {
-            Actor_SyncSpriteToGba(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x20c, 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)(p + 0x198), screen, p + 0xc, *(s32*)(p + 0x238) + 0x20c, 0, 2, -1, 0, 0, 0);
         } else {
-            Actor_SyncSpriteToGba(*(void**)(p + 0x198), iVar1, p + 0xc, *(s32*)(p + 0x238) + 0x182, 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba(*(void**)(p + 0x198), screen, p + 0xc, *(s32*)(p + 0x238) + 0x182, 0, 2, -1, 0, 0, 0);
         }
     }
     s32 room = *(s32*)(p + 4);
-    Col4 col(0, 0, 0, 0x80);
-    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, p + 0xc, col, lbl_80540C44);
+    Col4 shadowColor(0, 0, 0, 0x80);
+    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, p + 0xc, shadowColor, lbl_80540C44);
 }
 
 extern "C" u8 fn_801F2740(void* a, s32 b);
