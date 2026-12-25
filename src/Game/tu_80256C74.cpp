@@ -830,6 +830,9 @@ extern "C" void fn_802586CC(void) {
 
 extern "C" u8 fn_80247594(void*, s32);
 #pragma opt_lifetimes off
+static inline void setFireHandle(u8* p, s32 handle) {
+    S32(p, 0xb3c) = handle;
+}
 extern "C" void fn_802586D0(u8* p) {
     u8 state = U8(p, 0x3fa);
     if (state < 2) {
@@ -842,40 +845,31 @@ extern "C" void fn_802586D0(u8* p) {
         U8(p, 0x3fb) = 0;
         Player_RequestState(p, 0);
     }
-    if (U8(p, 0x3fa) != 2) {
-        return;
+    if (U8(p, 0x3fa) == 2 && fn_80247594(p, 0) && S32(p, 0xb3c) < 0) {
+        JGeometry::TVec3<f32> pos = V3(p, 0x8);
+        switch (S32(p, 0x3dc)) {
+        case 0:
+            pos.y -= lbl_805400C8;
+            break;
+        case 1:
+            pos.y -= lbl_805400C8;
+            break;
+        case 2:
+            pos.x += lbl_805400C8;
+            break;
+        case 3:
+            pos.x -= lbl_805400C8;
+            break;
+        }
+        u32 flags;
+        s32 owner = S32(p, 0x4);
+        flags = (fn_802415CC(p) << 12) | ((S32(p, 0x3dc) & 3) << 4) | (owner & 3) | 0x140;
+        flags = Actor_CreateByID(GetActorPool(), 0x46495245, S32(p, 0x3b4), &pos, flags, -1, owner);
+        if (ActorPool_GetByHandle(GetActorPool(), flags)) {
+            U8(p, 0x3fa)++;
+            fn_80268B3C(p);
+        }
     }
-    if (!fn_80247594(p, 0)) {
-        return;
-    }
-    if (S32(p, 0xb3c) >= 0) {
-        return;
-    }
-    JGeometry::TVec3<f32> pos = V3(p, 0x8);
-    switch (S32(p, 0x3dc)) {
-    case 0:
-        pos.y -= lbl_805400C8;
-        break;
-    case 1:
-        pos.y -= lbl_805400C8;
-        break;
-    case 2:
-        pos.x += lbl_805400C8;
-        break;
-    case 3:
-        pos.x -= lbl_805400C8;
-        break;
-    }
-    u32 flags;
-    s32 owner = S32(p, 0x4);
-    flags = (fn_802415CC(p) << 12) | ((S32(p, 0x3dc) & 3) << 4) | (owner & 3) | 0x140;
-    flags = Actor_CreateByID(GetActorPool(), 0x46495245, S32(p, 0x3b4), &pos, flags, -1, owner);
-    if (ActorPool_GetByHandle(GetActorPool(), flags) == 0) {
-        return;
-    }
-    *(volatile s32*)(p + 0xb3c) = flags;
-    U8(p, 0x3fa)++;
-    fn_80268B3C(p);
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_80258880(u8* p) {
@@ -1754,46 +1748,25 @@ extern "C" void fn_8025B218(u8* p) {
 
 #pragma opt_propagation off
 extern "C" void fn_8025B22C(u8* p) {
-    struct BombFireActor {
-        u8 pad0[4];
-        u32 id;
-        u8 pos[0xc];
-        u8 pad14[0x3b4 - 0x14];
-        s32 room;
-        u8 pad3b8[0x3e8 - 0x3b8];
-        u32 color;
-        u8 pad3ec[0x3fa - 0x3ec];
-        u8 state;
-        u8 frame;
-        u8 pad3fc[0xb18 - 0x3fc];
-        s32 child;
-
-        void setFrame(u8 v) { frame = v; }
-        void create(u32 flags) {
-            u32 owner = id;
-            child = Actor_CreateByID(GetActorPool(), 0x424F4D45, room, pos, ((color & 7) << 4) | (owner & 3) | flags, -1, owner);
-        }
-    };
-    BombFireActor* actor = (BombFireActor*)p;
-    if (actor->state < 2) {
-        actor->setFrame(0);
-    } else if (actor->state < 4) {
-        actor->setFrame(1);
-    } else if (actor->state < 6) {
-        actor->setFrame(2);
+    if (U8(p, 0x3fa) < 2) {
+        U8(p, 0x3fb) = 0;
+    } else if (U8(p, 0x3fa) < 4) {
+        U8(p, 0x3fb) = 1;
+    } else if (U8(p, 0x3fa) < 6) {
+        U8(p, 0x3fb) = 2;
     } else {
-        actor->setFrame(3);
+        U8(p, 0x3fb) = 3;
     }
-    if (actor->state == 6) {
+    if (U8(p, 0x3fa) == 6) {
         if (fn_802415CC(p) >= 2) {
-            actor->create(0x100);
+            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (U32(p, 0x4) & 3) | 0x100, -1, U32(p, 0x4));
         } else {
-            actor->create(0);
+            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (U32(p, 0x4) & 3), -1, U32(p, 0x4));
         }
-    } else if (actor->state == 0x10) {
+    } else if (U8(p, 0x3fa) == 0x10) {
         Player_RequestState(p, 0);
     }
-    actor->state++;
+    U8(p, 0x3fa)++;
     fn_80268B3C(p);
 }
 #pragma opt_propagation reset
