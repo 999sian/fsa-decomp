@@ -308,8 +308,22 @@ static inline s32 platformTileIndex(s32 x, s32 y) {
     }
     return ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
 }
-static inline void platformSetTile(s32 room, s32 index, s32 tile) {
-    fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), room, index, tile);
+// Number of players standing in `box`
+static inline s32 platformCountPlayers(JGeometry::TBox2f* box, s32 room, JGeometry::TVec2<f32>* pos) {
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8023A97C(i, box, room, pos)) count++;
+    }
+    return count;
+}
+// Sets one column of the platform's map tiles
+static inline void platformFillColumn(Actor* a, const JGeometry::TBox2f& room, s32 tx, s32 tile) {
+    f32 y = a->field_0C.y;
+    for (s32 j = 0; j < platformTileY[*(s32*)((u8*)a + 0x234)]; j++) {
+        s32 ty = (s32)(y - room.i.y);
+        fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), tile);
+        y += 16.0f;
+    }
 }
 static inline JGeometry::TBox2f& platformRoomTBox(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
@@ -379,13 +393,13 @@ extern "C" void fn_802ADC18(Actor* a) {
     pt = JGeometry::TVec2<f32>(a->field_0C.x, a->field_0C.y);
     box.set(*(JGeometry::TBox2f*)&a->field_60);
     box.addPos(pt);
-    for (i = 0; i < 4; i++) {
-        JGeometry::TVec3<f32> v(*GetPlayerPosition(i));
+    for (j = 0; j < 4; j++) {
+        JGeometry::TVec3<f32> v(*GetPlayerPosition(j));
         u8 inside = 0;
         if (v.x >= box.i.x && v.y >= box.i.y && v.x < box.f.x && v.y < box.f.y) inside = 1;
         if (inside) {
-            hit = i;
-            if (!fn_8022F478(i)) break;
+            hit = j;
+            if (!fn_8022F478(j)) break;
             hit = -1;
         }
     }
@@ -393,8 +407,8 @@ extern "C" void fn_802ADC18(Actor* a) {
     sbal = fn_801F2718(a, 'SBAL');
     fn_8023A89C(&box, a->field_04, &pt);
     count = 0;
-    for (i = 0; i < 4; i++) {
-        if (fn_8023A97C(i, &box, a->field_04, &pt)) count++;
+    for (j = 0; j < 4; j++) {
+        if (fn_8023A97C(j, &box, a->field_04, &pt)) count++;
     }
     *(JGeometry::TVec3<f32>*)&a->field_0C = pos;
     JGeometry::TVec3<f32> v4;
@@ -404,9 +418,12 @@ extern "C" void fn_802ADC18(Actor* a) {
         f32 px = a->field_0C.x;
         f32 py = a->field_0C.y;
         b = platformRoomTBox(a->field_04);
-        s32 tx = (s32)(px - b.i.x);
-        s32 ty = (s32)(py - b.i.y);
-        *(u16*)(p + 0x250) = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty));
+        s32 xi = (s32)(px - b.i.x);
+        s32 yi = (s32)(py - b.i.y);
+        s32 tx = clampTileCoordinate(xi);
+        s32 ty = clampTileCoordinate(yi);
+        *(u16*)(p + 0x250) = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04,
+            ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf));
         *(s32*)(p + 0x230) = 1;
         break;
     }
@@ -530,8 +547,8 @@ extern "C" void fn_802ADC18(Actor* a) {
         break;
     case 5:
         *(f32*)(p + 0x248) -= 0.04f;
-        if (*(f32*)(p + 0x248) < lbl_805408C8) {
-            *(f32*)(p + 0x248) = lbl_805408C8;
+        if (*(f32*)(p + 0x248) < 0.0f) {
+            *(f32*)(p + 0x248) = 0.0f;
             f32 y;
             f32 x = a->field_0C.x;
             b = platformRoomTBox(a->field_04);
