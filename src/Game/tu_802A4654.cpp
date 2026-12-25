@@ -283,7 +283,7 @@ static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot) {
     }
 }
 
-extern "C" void fn_802A4A4C(Goal* this_) {
+extern "C" void update__4GOALFv(Goal* this_) {
     s32 i;
     s32 j;
     JGeometry::TVec3f pos;
