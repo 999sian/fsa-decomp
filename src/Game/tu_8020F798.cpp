@@ -4,7 +4,7 @@
 struct Vec3f { float x, y, z; };
 struct TblEnt { char pad[0xc]; char* p; f32 f; };
 extern TblEnt lbl_8046A238[];
-extern "C" void fn_8020F80C(void* self, char* p);
+extern "C" void CarryItem_DrawFrame(void* self, char* p);
 extern "C" u16 getMapCellType(void* pos, u32 room);
 extern "C" void Actor_PlaySound(void* self, u32 id, s32 flag);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u16 kind, s32 a, f32 scale, s32 b, s32 c, s32 d, s32 e);
@@ -34,11 +34,11 @@ struct Tu8020F80CResMgr {
 extern "C" void fn_8020F798(char* self)
 {
     JGeometry::TVec3f v(*(JGeometry::TVec3f*)(self + 0xc));
-    fn_8020F80C(self, lbl_8046A238[*(int*)(self + 0x350)].p + *(int*)(self + 0x280));
+    CarryItem_DrawFrame(self, lbl_8046A238[*(int*)(self + 0x350)].p + *(int*)(self + 0x280));
     ((JGeometry::TVec3f*)(self + 0xc))->set(v);
 }
 
-extern "C" void fn_8020F80C(void* self, char* p)
+extern "C" void CarryItem_DrawFrame(void* self, char* p)
 {
     char* this_ = (char*)self;
     DrawRec rec;
