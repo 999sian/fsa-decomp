@@ -9,7 +9,7 @@ struct Tfl2Rect { f32 x0,y0,x1,y1; };
 struct Tfl2RoomCfg { u8 pad[0xcc]; Tfl2Rect rectA,rectB; };
 struct Tfl2Root { u8 pad[0x20]; void* x20; };
 extern "C" Tfl2RoomCfg* fn_802D6A9C();
-extern "C" void fn_802F9974(void*,u32,u32,s32);
+extern "C" void fn_802F9974(void*,u32,u32,u16);
 extern Tfl2Root* lbl_8053AB10;
 extern u8* lbl_8053AAF8;
 extern const s32 lbl_8046F788[];
@@ -339,234 +339,286 @@ static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
  SpawnParticleEffect(*(u32*)(p+4),&v,id,mode,0,0,0,1,lbl_80541444);
 }
 extern "C" void fn_802F25C0(u8* p) {
-s32 ball, i;
-f32 y,x,ry;
-JGeometry::TVec2<f32> pos2;
-JGeometry::TBox2f region;
-JGeometry::TBox2f box;
-JGeometry::TVec3<f32> saved=*(JGeometry::TVec3<f32>*)(p+0xc);
-const s32* base=lbl_8046F788;
-switch(*(s32*)(p+0x234)){
-default:case 6:
-*(f32*)(p+0xc)+=lbl_80541454;*(f32*)(p+0x10)+=lbl_80541454;break;
-case 2:*(f32*)(p+0xc)+=lbl_80541464;*(f32*)(p+0x10)+=lbl_8054146C;break;
-case 3:*(f32*)(p+0xc)+=lbl_80541454;*(f32*)(p+0x10)+=lbl_8054146C;break;
-case 4:case 5:
-*(f32*)(p+0x80)=lbl_80541470;*(f32*)(p+0x84)=lbl_80541470;*(f32*)(p+0x88)=lbl_80541464;*(f32*)(p+0x8c)=lbl_80541464;
-box=*(JGeometry::TBox2f*)(p+0x80);
-*(f32*)(p+0xc)+=lbl_80541464;*(f32*)(p+0x10)+=lbl_80541464;
-pos2.set(*(f32*)(p+0xc),*(f32*)(p+0x10));
-box.addPos(pos2);
-fn_80239914(&box,*(s32*)(p+4),*(void**)(p+0x198));
-*(JGeometry::TVec3<f32>*)(p+0xc)=saved;
-*(f32*)(p+0x10)+=lbl_80541464;
-*(f32*)(p+0x60)=lbl_80541474;*(f32*)(p+0x64)=lbl_80541478;*(f32*)(p+0x68)=lbl_8054147C;*(f32*)(p+0x6c)=lbl_80541480;
-break;
-}
-pos2.set(*(f32*)(p+0xc),*(f32*)(p+0x10));
-box.set(*(JGeometry::TBox2f*)(p+0x60));
-box.addPos(pos2);
-s32 player=fn_8023AF14(&box,*(s32*)(p+4),0,lbl_80541484);
-if(player>=0 && IsPlayerLinked(player)==1 && player==fn_8022F478(player))player=-1;
-if(*(s32*)(p+0x23c)==1 && player>=0 && !fn_80234F68(player))player=-1;
-ball=fn_801F2718(p,0x5342414c);
-fn_8023A89C(&box,*(s32*)(p+4),&pos2);
-s32 count=0;
-for(i=0;i<4;i++)if(fn_8023A97C(i,&box,*(s32*)(p+4),&pos2))count++;
-*(JGeometry::TVec3<f32>*)(p+0xc)=saved;
-switch(*(s32*)(p+0x230)){
-case 0:{
-f32 x=*(f32*)(p+0xc);f32 y=*(f32*)(p+0x10);s32 room=*(s32*)(p+4);
-Tfl2RoomCfg* cfg=fn_802D6A9C();Tfl2Rect* source=room<8?&cfg->rectA:&cfg->rectB;
-region=*(JGeometry::TBox2f*)source;
-s32 tx=(s32)(x-region.i.x);s32 ty=(s32)(y-region.i.y);
-if(tx<0)tx=0;else if(tx>=512)tx=511;if(ty<0)ty=0;else if(ty>=512)ty=511;
-*(u16*)(p+0x250)=MapData_GetTile(lbl_8053AB10->x20,*(u32*)(p+4),((ty<<1)&0x200)|(tx&0x100)|(ty&0xf0)|((tx>>4)&15));
-*(s32*)(p+0x230)=2;break;
-}
-case 2:
-switch(*(s32*)(p+0x234)){
-case 0:case 1:case 2:case 3:case 6:
-if(((Tfl2Virtual*)p)->ready() && (player>=0||ball>=0)){
-tfl2Effect(p,897,0);
-tfl2Effect(p,898,0);
-tfl2Effect(p,899,0);
-tfl2Effect(p,900,0);
-{
-x=*(f32*)(p+0xc);
-s32 room=*(s32*)(p+4);
-Tfl2RoomCfg* cfg=fn_802D6A9C();
-Tfl2Rect* source=room<8?&cfg->rectA:&cfg->rectB;
-region=*(JGeometry::TBox2f*)source;
-ry=region.i.y;
-const s32* heights=base+7;
-const s32* widths=base;
-for(i=0;i<widths[*(s32*)(p+0x234)];i++){
-s32 tx=(s32)(x-region.i.x);y=*(f32*)(p+0x10);
-for(s32 j=0;j<heights[*(s32*)(p+0x234)];j++){
-s32 cx;
-s32 ty=(s32)(y-ry);
-cx=tx;if(tx<0)cx=0;else if(tx>=0x200)cx=0x1ff;
-if(ty<0)ty=0;else if(ty>=0x200)ty=0x1ff;
-u32 tile=((ty<<1)&0x200)|(cx&0x100)|(ty&0xf0)|((cx>>4)&0xf);
-fn_802F9974(lbl_8053AB10->x20,*(u32*)(p+4),tile,6);
-y+=lbl_80541488;
-}x+=lbl_80541488;
-}
-}
-*(s32*)(p+0x230)=3;Actor_PlaySound(p,0x3001b,0);
-}break;
-case 4:case 5:
-if(count==4){
-((Tfl2Virtual*)p)->trigger(255,1);Actor_PlaySound(p,0x30009,0);
-{
-x=*(f32*)(p+0xc);
-s32 room=*(s32*)(p+4);
-Tfl2RoomCfg* cfg=fn_802D6A9C();
-Tfl2Rect* source=room<8?&cfg->rectA:&cfg->rectB;
-region=*(JGeometry::TBox2f*)source;
-ry=region.i.y;
-const s32* heights=base+7;
-const s32* widths=base;
-for(i=0;i<widths[*(s32*)(p+0x234)];i++){
-s32 tx=(s32)(x-region.i.x);y=*(f32*)(p+0x10);
-for(s32 j=0;j<heights[*(s32*)(p+0x234)];j++){
-s32 cx;
-s32 ty=(s32)(y-ry);
-cx=tx;if(tx<0)cx=0;else if(tx>=0x200)cx=0x1ff;
-if(ty<0)ty=0;else if(ty>=0x200)ty=0x1ff;
-u32 tile=((ty<<1)&0x200)|(cx&0x100)|(ty&0xf0)|((cx>>4)&0xf);
-fn_802F9974(lbl_8053AB10->x20,*(u32*)(p+4),tile,0x7c);
-y+=lbl_80541488;
-}x+=lbl_80541488;
-}
-}
-*(f32*)(p+0x24c)=lbl_8054148C;*(s32*)(p+0x230)=6;Actor_PlaySound(p,0x3001b,0);
-}break;
-}break;
-case 3:
-*(f32*)(p+0x248)+=lbl_80541490;
-if(*(f32*)(p+0x248)>=lbl_80541494){
-*(f32*)(p+0x248)=lbl_80541498;
-{
-x=*(f32*)(p+0xc);
-s32 room=*(s32*)(p+4);
-Tfl2RoomCfg* cfg=fn_802D6A9C();
-Tfl2Rect* source=room<8?&cfg->rectA:&cfg->rectB;
-region=*(JGeometry::TBox2f*)source;
-ry=region.i.y;
-const s32* heights=base+7;
-const s32* widths=base;
-for(i=0;i<widths[*(s32*)(p+0x234)];i++){
-s32 tx=(s32)(x-region.i.x);y=*(f32*)(p+0x10);
-for(s32 j=0;j<heights[*(s32*)(p+0x234)];j++){
-s32 cx;
-s32 ty=(s32)(y-ry);
-cx=tx;if(tx<0)cx=0;else if(tx>=0x200)cx=0x1ff;
-if(ty<0)ty=0;else if(ty>=0x200)ty=0x1ff;
-u32 tile=((ty<<1)&0x200)|(cx&0x100)|(ty&0xf0)|((cx>>4)&0xf);
-fn_802F9974(lbl_8053AB10->x20,*(u32*)(p+4),tile,*(u16*)(p+0x252));
-y+=lbl_80541488;
-}x+=lbl_80541488;
-}
-}
-*(s32*)(p+0x244)=40;
-if(*(s32*)(p+0x23c)==2)*(s32*)(p+0x230)=8;else *(s32*)(p+0x230)=4;
-}break;
-case 4:
-if(*(s32*)(p+0x244)==0 && player<0 && ball<0){
-Actor_PlaySound(p,0x3001c,0);*(s32*)(p+0x230)=5;
-}else if(*(s32*)(p+0x244)!=0){
---*(s32*)(p+0x244);
-if(*(s32*)(p+0x244)==0 && *(s32*)(p+0x23c)!=0 && ((Tfl2Virtual*)p)->ready()==1)*(s32*)(p+0x244)=1;
-}break;
-case 5:
-*(f32*)(p+0x248)-=lbl_8054149C;
-if(*(f32*)(p+0x248)<lbl_80541440){
-*(f32*)(p+0x248)=lbl_80541440;
-{
-x=*(f32*)(p+0xc);
-s32 room=*(s32*)(p+4);
-Tfl2RoomCfg* cfg=fn_802D6A9C();
-Tfl2Rect* source=room<8?&cfg->rectA:&cfg->rectB;
-region=*(JGeometry::TBox2f*)source;
-ry=region.i.y;
-const s32* heights=base+7;
-const s32* widths=base;
-s32 kind;
-const u16* row=(const u16*)((const u8*)base+0x38);
-for(i=0;i<widths[*(s32*)(p+0x234)];i++,row+=4){
-s32 tx=(s32)(x-region.i.x);y=*(f32*)(p+0x10);
-const u16* cell=row;
-for(s32 j=0;j<heights[kind=*(s32*)(p+0x234)];j++,cell++){
-s32 cx;
-s32 ty=(s32)(y-ry);
-cx=tx;if(tx<0)cx=0;else if(tx>=0x200)cx=0x1ff;
-if(ty<0)ty=0;else if(ty>=0x200)ty=0x1ff;
-u32 tile=((ty<<1)&0x200)|(cx&0x100)|(ty&0xf0)|((cx>>4)&0xf);
-if(kind!=1)fn_802F9974(lbl_8053AB10->x20,*(u32*)(p+4),tile,*(u16*)(p+0x250));else fn_802F9974(lbl_8053AB10->x20,*(u32*)(p+4),tile,*cell);
-y+=lbl_80541488;
-}x+=lbl_80541488;
-}
-}
-*(s32*)(p+0x230)=2;
-tfl2Effect(p,897,1);
-tfl2Effect(p,898,1);
-tfl2Effect(p,899,1);
-tfl2Effect(p,900,1);
-}break;
-case 6:
-*(f32*)(p+0x248)-=*(f32*)(p+0x24c);
-*(f32*)(p+0x24c)-=lbl_805414A0;
-if(*(f32*)(p+0x248)<=lbl_805414A8){*(f32*)(p+0x248)=lbl_805414A8;*(s32*)(p+0x244)=4;*(s32*)(p+0x230)=7;}
-{u8* mgr=*(u8**)((u8*)lbl_8053AB10+0x24);if(!mgr[0x7f4])mgr[0x7f5]=1;}break;
-case 7:
-if(*(s32*)(p+0x244)==0){
-*(f32*)(p+0x248)-=*(f32*)(p+0x24c);*(f32*)(p+0x24c)+=lbl_805414B0;
-if(*(f32*)(p+0x248)<=lbl_805414B8){
-*(f32*)(p+0x248)=lbl_805414B8;*(s32*)(p+0x230)=8;
-fn_802D79E8(fn_802D6A9C(),*(s32*)(p+4),1,lbl_805414BC,lbl_80541440);
-JGeometry::TVec3<f32> v;
-v.x=lbl_80541464+(lbl_80541468+*(f32*)(p+0xc));v.y=lbl_80541464+*(f32*)(p+0x10);v.z=lbl_80541440;
-SpawnParticleEffect(*(u32*)(p+4),&v,0x263,0,0,0,0,1,lbl_80541444);
-if(*(s32*)(p+0x234)==4){
-const char* name=GetStageTypeName(fn_802D6A9C());
-SpawnParticleEffect(*(u32*)(p+4),&v,130,1,0,0,0,1,lbl_80541444);
-SpawnParticleEffect(*(u32*)(p+4),&v,131,1,0,0,0,1,lbl_80541444);
-SpawnParticleEffect(*(u32*)(p+4),&v,132,1,0,0,0,1,lbl_80541444);
-if(*name=='r'||*name=='s'||*name=='y')SpawnParticleEffect(*(u32*)(p+4),&v,0x80,1,0,0,0,1,lbl_80541444);
-else SpawnParticleEffect(*(u32*)(p+4),&v,0x81,1,0,0,0,1,lbl_80541444);
-Actor_PlaySound(p,0x30001,0);
-}else {
-x=lbl_80541468+*(f32*)(p+0xc);
-s32 room=*(s32*)(p+4);
-Tfl2RoomCfg* cfg=fn_802D6A9C();
-Tfl2Rect* source=room<8?&cfg->rectA:&cfg->rectB;
-region=*(JGeometry::TBox2f*)source;
-ry=region.i.y;
-const s32* heights=base+7;
-const s32* widths=base;
-for(i=0;i<widths[*(s32*)(p+0x234)];i++){
-s32 tx=(s32)(x-region.i.x);y=*(f32*)(p+0x10);
-for(s32 j=0;j<heights[*(s32*)(p+0x234)];j++){
-s32 cx;
-s32 ty=(s32)(y-ry);
-cx=tx;if(tx<0)cx=0;else if(tx>=0x200)cx=0x1ff;
-if(ty<0)ty=0;else if(ty>=0x200)ty=0x1ff;
-u32 tile=((ty<<1)&0x200)|(cx&0x100)|(ty&0xf0)|((cx>>4)&0xf);
-fn_802F9974(lbl_8053AB10->x20,*(u32*)(p+4),tile,(u16)*(s32*)(p+0x240));
-y+=lbl_80541488;
-}x+=lbl_80541488;
-}
-}
-p[0x11c]=0;
-}
-}else --*(s32*)(p+0x244);
-{u8* mgr=*(u8**)((u8*)lbl_8053AB10+0x24);if(!mgr[0x7f4])mgr[0x7f5]=1;}
-break;
-default:case 1:p[0x11c]=0;break;
-case 8:break;
-}
+    JGeometry::TVec2<f32> pos2;
+    JGeometry::TBox2f box;
+    JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(p + 0xc);
+    switch (*(s32*)(p + 0x234)) {
+    default:
+    case 6:
+        *(f32*)(p + 0xc) += 32.0f;
+        *(f32*)(p + 0x10) += 32.0f;
+        break;
+    case 2:
+        *(f32*)(p + 0xc) += 64.0f;
+        *(f32*)(p + 0x10) += 40.0f;
+        break;
+    case 3:
+        *(f32*)(p + 0xc) += 32.0f;
+        *(f32*)(p + 0x10) += 40.0f;
+        break;
+    case 4:
+    case 5:
+        *(f32*)(p + 0x80) = -48.0f;
+        *(f32*)(p + 0x84) = -48.0f;
+        *(f32*)(p + 0x88) = 64.0f;
+        *(f32*)(p + 0x8c) = 64.0f;
+        box = *(JGeometry::TBox2f*)(p + 0x80);
+        *(f32*)(p + 0xc) += 64.0f;
+        *(f32*)(p + 0x10) += 64.0f;
+        pos2.set(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
+        box.addPos(pos2);
+        fn_80239914(&box, *(s32*)(p + 4), *(void**)(p + 0x198));
+        *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
+        *(f32*)(p + 0x10) += 64.0f;
+        *(f32*)(p + 0x60) = -16.0f;
+        *(f32*)(p + 0x64) = -50.0f;
+        *(f32*)(p + 0x68) = 24.0f;
+        *(f32*)(p + 0x6c) = 50.0f;
+        break;
+    }
+    pos2.set(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
+    box.set(*(JGeometry::TBox2f*)(p + 0x60));
+    box.addPos(pos2);
+    s32 player = fn_8023AF14(&box, *(s32*)(p + 4), 0, 4.5f);
+    if (player >= 0 && IsPlayerLinked(player) == 1 && player == fn_8022F478(player)) {
+        player = -1;
+    }
+    if (*(s32*)(p + 0x23c) == 1 && player >= 0 && !fn_80234F68(player)) {
+        player = -1;
+    }
+    s32 ball = fn_801F2718(p, 'SBAL');
+    fn_8023A89C(&box, *(s32*)(p + 4), &pos2);
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8023A97C(i, &box, *(s32*)(p + 4), &pos2)) {
+            count++;
+        }
+    }
+    *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
+    switch (*(s32*)(p + 0x230)) {
+    case 0: {
+        f32 x = *(f32*)(p + 0xc);
+        f32 y = *(f32*)(p + 0x10);
+        s32 room = *(s32*)(p + 4);
+        Tfl2RoomCfg* cfg = fn_802D6A9C();
+        Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
+        s32 tx = (s32)(x - r.x0);
+        s32 ty = (s32)(y - r.y0);
+        if (tx < 0) {
+            tx = 0;
+        } else if (tx >= 0x200) {
+            tx = 0x1ff;
+        }
+        if (ty < 0) {
+            ty = 0;
+        } else if (ty >= 0x200) {
+            ty = 0x1ff;
+        }
+        *(u16*)(p + 0x250) = MapData_GetTile(lbl_8053AB10->x20, *(u32*)(p + 4),
+                                             ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf));
+        *(s32*)(p + 0x230) = 2;
+        break;
+    }
+    case 2:
+        switch (*(s32*)(p + 0x234)) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 6:
+            if (((Tfl2Virtual*)p)->ready() && (player >= 0 || ball >= 0)) {
+                tfl2Effect(p, 0x381, 0);
+                tfl2Effect(p, 0x382, 0);
+                tfl2Effect(p, 0x383, 0);
+                tfl2Effect(p, 0x384, 0);
+                tfl2FillTiles(p, *(f32*)(p + 0xc), 6);
+                *(s32*)(p + 0x230) = 3;
+                Actor_PlaySound(p, 0x3001b, 0);
+            }
+            break;
+        case 4:
+        case 5:
+            if (count == 4) {
+                ((Tfl2Virtual*)p)->trigger(255, 1);
+                Actor_PlaySound(p, 0x30009, 0);
+                tfl2FillTiles(p, *(f32*)(p + 0xc), 0x7c);
+                *(f32*)(p + 0x24c) = 0.07f;
+                *(s32*)(p + 0x230) = 6;
+                Actor_PlaySound(p, 0x3001b, 0);
+            }
+            break;
+        }
+        break;
+    case 3:
+        *(f32*)(p + 0x248) += 0.2f;
+        if (*(f32*)(p + 0x248) >= 1.6f) {
+            *(f32*)(p + 0x248) = 1.6384f;
+            f32 x = *(f32*)(p + 0xc);
+            s32 room = *(s32*)(p + 4);
+            Tfl2RoomCfg* cfg = fn_802D6A9C();
+            Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
+            f32 y;
+            f32 ry0 = r.y0;
+            for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+                s32 tx = (s32)(x - r.x0);
+                y = *(f32*)(p + 0x10);
+                for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                    s32 ty = (s32)(y - ry0);
+                    s32 cx = tfl2ClampTile(tx);
+                    if (ty < 0) {
+                        ty = 0;
+                    } else if (ty >= 0x200) {
+                        ty = 0x1ff;
+                    }
+                    s32 cy = ty;
+                    fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4),
+                                ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf),
+                                *(u16*)(p + 0x252));
+                    y += 16.0f;
+                }
+                x += 16.0f;
+            }
+            *(s32*)(p + 0x244) = 40;
+            if (*(s32*)(p + 0x23c) == 2) {
+                *(s32*)(p + 0x230) = 8;
+            } else {
+                *(s32*)(p + 0x230) = 4;
+            }
+        }
+        break;
+    case 4:
+        if (*(s32*)(p + 0x244) == 0 && player < 0 && ball < 0) {
+            Actor_PlaySound(p, 0x3001c, 0);
+            *(s32*)(p + 0x230) = 5;
+        } else if (*(s32*)(p + 0x244) != 0) {
+            --*(s32*)(p + 0x244);
+            if (*(s32*)(p + 0x244) == 0 && *(s32*)(p + 0x23c) != 0 && ((Tfl2Virtual*)p)->ready() == 1) {
+                *(s32*)(p + 0x244) = 1;
+            }
+        }
+        break;
+    case 5:
+        *(f32*)(p + 0x248) -= 0.04f;
+        if (*(f32*)(p + 0x248) < 0.0f) {
+            *(f32*)(p + 0x248) = 0.0f;
+            f32 x = *(f32*)(p + 0xc);
+            s32 room = *(s32*)(p + 4);
+            Tfl2RoomCfg* cfg = fn_802D6A9C();
+            Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
+            f32 y;
+            f32 ry0 = r.y0;
+            for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+                s32 tx = (s32)(x - r.x0);
+                y = *(f32*)(p + 0x10);
+                for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                    s32 ty = (s32)(y - ry0);
+                    s32 cx = tfl2ClampTile(tx);
+                    if (ty < 0) {
+                        ty = 0;
+                    } else if (ty >= 0x200) {
+                        ty = 0x1ff;
+                    }
+                    s32 cy = ty;
+                    u32 tile = ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf);
+                    if (*(s32*)(p + 0x234) != 1) {
+                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, *(u16*)(p + 0x250));
+                    } else {
+                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, tfl2Tiles[i][j]);
+                    }
+                    y += 16.0f;
+                }
+                x += 16.0f;
+            }
+            *(s32*)(p + 0x230) = 2;
+            tfl2Effect(p, 0x381, 1);
+            tfl2Effect(p, 0x382, 1);
+            tfl2Effect(p, 0x383, 1);
+            tfl2Effect(p, 0x384, 1);
+        }
+        break;
+    case 6: {
+        *(f32*)(p + 0x248) -= *(f32*)(p + 0x24c);
+        *(f32*)(p + 0x24c) -= 0.001;
+        if (*(f32*)(p + 0x248) <= -1.6f) {
+            *(f32*)(p + 0x248) = -1.6f;
+            *(s32*)(p + 0x244) = 4;
+            *(s32*)(p + 0x230) = 7;
+        }
+        u8* mgr = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        if (!mgr[0x7f4]) {
+            mgr[0x7f5] = 1;
+        }
+        break;
+    }
+    case 7: {
+        if (*(s32*)(p + 0x244) == 0) {
+            *(f32*)(p + 0x248) -= *(f32*)(p + 0x24c);
+            *(f32*)(p + 0x24c) += 0.0012;
+            if (*(f32*)(p + 0x248) <= -3.2f) {
+                *(f32*)(p + 0x248) = -3.2f;
+                *(s32*)(p + 0x230) = 8;
+                fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 4), 1, 8.0f, 0.0f);
+                JGeometry::TVec3<f32> v;
+                v.x = 64.0f + (48.0f + *(f32*)(p + 0xc));
+                v.y = 64.0f + *(f32*)(p + 0x10);
+                v.z = 0.0f;
+                SpawnParticleEffect(*(u32*)(p + 4), &v, 0x263, 0, 0, 0, 0, 1, 1.0f);
+                if (*(s32*)(p + 0x234) == 4) {
+                    const char* name = GetStageTypeName(fn_802D6A9C());
+                    SpawnParticleEffect(*(u32*)(p + 4), &v, 0x82, 1, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(*(u32*)(p + 4), &v, 0x83, 1, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(*(u32*)(p + 4), &v, 0x84, 1, 0, 0, 0, 1, 1.0f);
+                    if (*name == 'r' || *name == 's' || *name == 'y') {
+                        SpawnParticleEffect(*(u32*)(p + 4), &v, 0x80, 1, 0, 0, 0, 1, 1.0f);
+                    } else {
+                        SpawnParticleEffect(*(u32*)(p + 4), &v, 0x81, 1, 0, 0, 0, 1, 1.0f);
+                    }
+                    Actor_PlaySound(p, 0x30001, 0);
+                } else {
+                    f32 x = 48.0f + *(f32*)(p + 0xc);
+                    s32 room = *(s32*)(p + 4);
+                    Tfl2RoomCfg* cfg = fn_802D6A9C();
+                    Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
+                    f32 y;
+                    f32 ry0 = r.y0;
+                    for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+                        s32 tx = (s32)(x - r.x0);
+                        y = *(f32*)(p + 0x10);
+                        for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                            s32 ty = (s32)(y - ry0);
+                            s32 cx = tfl2ClampTile(tx);
+                            if (ty < 0) {
+                                ty = 0;
+                            } else if (ty >= 0x200) {
+                                ty = 0x1ff;
+                            }
+                            s32 cy = ty;
+                            fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4),
+                                        ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf),
+                                        (u16)*(s32*)(p + 0x240));
+                            y += 16.0f;
+                        }
+                        x += 16.0f;
+                    }
+                }
+                p[0x11c] = 0;
+            }
+        } else {
+            --*(s32*)(p + 0x244);
+        }
+        u8* mgr = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        if (!mgr[0x7f4]) {
+            mgr[0x7f5] = 1;
+        }
+        break;
+    }
+    default:
+    case 1:
+        p[0x11c] = 0;
+        break;
+    case 8:
+        break;
+    }
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
