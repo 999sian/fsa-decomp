@@ -308,9 +308,9 @@ extern "C" void fn_801EF510(void*);
 extern "C" double fabs(double);
 extern "C" void fn_801AB6A8(char* p) {
     HitBox box;
+    s32 player;
     int i;
     s32 innerRoom;
-    s32 room;
     JGeometry::TVec2<f32> offset;
     offset.set(*(f32*)(p+0xc),*(f32*)(p+0x10));
     box.set(*(HitBox*)(p+0x60));
@@ -329,8 +329,8 @@ extern "C" void fn_801AB6A8(char* p) {
     ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x3c));
     if (*(s32*)(p+0x230)!=6) {
         box.i.x=0.5f*(box.i.x-box.f.x)+box.f.x; box.f.y=0.5f*(box.i.y-box.f.y)+box.f.y;
-        for(i=0;i<4;i++) {
-            int player=Actor_FindOverlappingPlayer(p,0,0,0,i);
+        for(int n=0;n<4;n++) {
+            player=Actor_FindOverlappingPlayer(p,0,0,0,n);
             if(player>=0) {
                 s32 index;
                 u16 angle;
@@ -403,18 +403,18 @@ case 3: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=-1.0f; *(f32*)(p+0x26c)=0.0f; br
         *(s32*)(p+0x230)=2;
     case 2:
         if(hit) {
-            innerRoom=*(s32*)(p+4);
+            s32 hitRoom=*(s32*)(p+4);
             u8 turn=0;
-            if(!((u8*)((char*)GetAreaManager()+0x131df))[innerRoom]) turn=1;
+            if(!((u8*)((char*)GetAreaManager()+0x131df))[hitRoom]) turn=1;
             else if(collision.y!=lbl_8053E744) {
                 if((collision.x>lbl_8053E744 && *(f32*)(p+0x3c)<lbl_8053E744) ||
-                   (collision.x<lbl_8053E744 && *(f32*)(p+0x3c)>lbl_8053E744)) turn=1;
+                   (collision.x<0.0f && *(f32*)(p+0x3c)>0.0f)) turn=1;
             }
             if(turn==1) {
                 if(*(s32*)(p+0x238)<5) *(s32*)(p+0x238)=5;
                 if(*(s32*)(p+0x240)==0) {
-                    innerRoom=*(s32*)(p+4);
-                    if(!((u8*)((char*)GetAreaManager()+0x131df))[innerRoom]) {
+                    s32 turnRoom=*(s32*)(p+4);
+                    if(!((u8*)((char*)GetAreaManager()+0x131df))[turnRoom]) {
                         *(s32*)(p+0x98)^=2;
                         if(gnmaRand01()<0.5f) *(s32*)(p+0x98)^=1;
                         box.i.x=*(f32*)(p+0xc); box.f.x=*(f32*)(p+0x10); box.f.y=*(f32*)(p+0x14);
@@ -460,8 +460,8 @@ case 3: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=-1.0f; *(f32*)(p+0x26c)=0.0f; br
         if(*(s32*)(p+0x238)==0) {
             *(s32*)(p+0x98)=(s32)(4.0f*gnmaRand01());
             *(s32*)(p+0x98)&=3;
-            innerRoom=*(s32*)(p+4);
-            if(!((u8*)((char*)GetAreaManager()+0x131df))[innerRoom]) {box.i.x=*(f32*)(p+0xc); box.f.x=*(f32*)(p+0x10); box.f.y=*(f32*)(p+0x14);
+            s32 walkRoom=*(s32*)(p+4);
+            if(!((u8*)((char*)GetAreaManager()+0x131df))[walkRoom]) {box.i.x=*(f32*)(p+0xc); box.f.x=*(f32*)(p+0x10); box.f.y=*(f32*)(p+0x14);
 *(f32*)(p+0x44)=0.0f; *(f32*)(p+0x40)=0.0f; *(f32*)(p+0x3c)=0.0f;
 switch(*(s32*)(p+0x98)) {
 case 0: *(f32*)(p+0x264)=16.0f; *(f32*)(p+0x268)=0.0f; *(f32*)(p+0x26c)=0.0f; break;
