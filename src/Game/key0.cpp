@@ -173,6 +173,19 @@ static inline void key0RecordDropT4(char* p, s32 tile, const Key0Pt& pos, const 
                  (((u32)tile << 16) >> 8) | (*(u32*)(p + 4) & 0xff);
     fn_802D6D70(GetAreaManager(), pos, key, packed, id);
 }
+static inline void key0RecordDropT5(char* p, s32 tile, const Key0Pt& pos, const Key0Pt& key, u8 player) {
+    u32 id = *(u32*)(p + 0x238);
+    u32 kind = *(u32*)(p + 0x280);
+    u32 packed = (player << 30) | (*(u8*)(p + 0x2b5) << 29) | ((kind << 24) & 0x1f000000) |
+                 (((u32)tile << 16) >> 8) | (u8)*(u32*)(p + 4);
+    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+}
+static inline void key0RecordDropT6(char* p, s32 tile, const Key0Pt& pos, const Key0Pt& key, u8 player) {
+    u32 id = *(u32*)(p + 0x238);
+    u32 packed = ((player << 30) | (*(u8*)(p + 0x2b5) << 29)) | (((*(u32*)(p + 0x280) << 24) & 0x1f000000) |
+                 ((((u32)tile << 16) >> 8) | (u8)*(u32*)(p + 4)));
+    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+}
 static inline void key0RecordDropAt(char* p, const Key0Pt& pos, const Key0Pt& key, u8 player) {
     u32 id = *(u32*)(p + 0x238);
     u32 packed = (player << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) << 24) & 0x1f000000) |
