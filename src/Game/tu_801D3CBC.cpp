@@ -128,66 +128,72 @@ extern s32 lbl_8053EE00;
 extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 getMapTileId(void* pos, s32 room);
 #pragma opt_propagation off
-extern "C" void fn_801D41B8(void* __restrict this_) {
+// Player transition overlay (state 0x17): when the player stands on tile 0x9b/0x9c, draws
+// the fading TV-side sprite at the player (heading to a GBA room) or at the stored
+// destination, fading in or out with the transition timer.
+extern "C" void fn_801D41B8(void* __restrict player) {
     f32 pos[3];
-    s32 mode;
+    s32 frame;
     s32 alpha;
-    u8 flag;
-    u16 t;
+    u8 onWarpTile;
+    u16 tile;
 
     pos[0] = 0.0f;
     pos[1] = 0.0f;
     pos[2] = 0.0f;
-    flag = FALSE;
-    if (IsGbaRoom(*(s32*)((u8*)this_ + 0x56c))) {
+    onWarpTile = FALSE;
+    if (IsGbaRoom(*(s32*)((u8*)player + 0x56c))) {
         f32 z, y, x;
-        x = *(f32*)((u8*)this_ + 0xc);
-        y = *(f32*)((u8*)this_ + 0x10);
-        z = *(f32*)((u8*)this_ + 0x14);
-        alpha = (s32)(lbl_8053F0A0 * (f32)*(s32*)((u8*)this_ + 0x24c) * (lbl_8053F0A4 / (f32)lbl_8053EE00));
-        mode = 0x3e;
+        x = *(f32*)((u8*)player + 0xc);
+        y = *(f32*)((u8*)player + 0x10);
+        z = *(f32*)((u8*)player + 0x14);
+        alpha = (s32)(lbl_8053F0A0 * (f32)*(s32*)((u8*)player + 0x24c) * (lbl_8053F0A4 / (f32)lbl_8053EE00));
+        frame = 0x3e;
         pos[0] = x;
         pos[1] = y;
         pos[2] = z;
     } else {
         f32 z, y, x;
-        x = *(f32*)((u8*)this_ + 0x570);
-        y = *(f32*)((u8*)this_ + 0x574);
-        z = *(f32*)((u8*)this_ + 0x578);
-        alpha = (s32)(lbl_8053F0A0 - (lbl_8053F0A0 * (f32)*(s32*)((u8*)this_ + 0x24c)) * (lbl_8053F0A4 / (f32)lbl_8053EE00));
-        mode = 0x3f;
+        x = *(f32*)((u8*)player + 0x570);
+        y = *(f32*)((u8*)player + 0x574);
+        z = *(f32*)((u8*)player + 0x578);
+        alpha = (s32)(lbl_8053F0A0 - (lbl_8053F0A0 * (f32)*(s32*)((u8*)player + 0x24c)) * (lbl_8053F0A4 / (f32)lbl_8053EE00));
+        frame = 0x3f;
         pos[0] = x;
         pos[1] = y;
         pos[2] = z;
     }
 
     if (getMapCellType(pos, 0) == 1) {
-        t = getMapTileId(pos, 0);
-        switch (t) { case 0x9b: case 0x9c:
-            flag = TRUE; break;
+        tile = getMapTileId(pos, 0);
+        switch (tile) {
+        case 0x9b:
+        case 0x9c:
+            onWarpTile = TRUE;
+            break;
         }
     }
 
-    if (flag && (u8)alpha) {
+    if (onWarpTile && (u8)alpha) {
         DrawRec rec;
         s32 room;
-        u8* mgr;
+        u8* roomManager;
 
         rec.w30 = 0xe;
         rec.b2e = 0;
         ((u8*)&rec.w10)[3] = alpha;
-        room = *(s32*)((u8*)this_ + 4);
-        mgr = (u8*)fn_802D6A9C();
-        if (mgr[room + 0x131df] != 0) {
+        room = *(s32*)((u8*)player + 4);
+        roomManager = (u8*)fn_802D6A9C();
+        if (roomManager[room + 0x131df] != 0) {
             rec.b1f = 0;
         }
-        if (*(s32*)((u8*)this_ + 0x560) != 4) {
-            rec.ids[7] = *(s32*)((u8*)this_ + 0x560) + 0xc;
+        if (*(s32*)((u8*)player + 0x560) != 4) {
+            rec.ids[7] = *(s32*)((u8*)player + 0x560) + 0xc;
         }
         {
-            JKRFileLoader* res = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
-            void* name = res->getResource(0x534f4220, (const char*)lbl_80469488);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, name, (void*)mode, &rec, lbl_8053F0A4, lbl_8053F0A4);
+            JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
+            void* spriteResource = resourceLoader->getResource('SOB ', (const char*)lbl_80469488);
+            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, spriteResource, (void*)frame, &rec, lbl_8053F0A4, lbl_8053F0A4);
         }
     }
 }
