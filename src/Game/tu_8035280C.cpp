@@ -57,8 +57,6 @@ struct TurtleGame {
     JMARandFast mRandom; // 0xB4
 
     f32 randf() { return mRandom.get_ufloat_1(); }
-    f32 randf(f32 max) { return randf()*max; }
-    f32 randSpread(f32 width) { return randf()*width-width/2.0f; }
 };
 #define gTurtleGame ((TurtleGame*)lbl_8053AAF8)
 extern "C" u32 __cvt_fp2unsigned(f64);
