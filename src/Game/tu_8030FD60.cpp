@@ -77,7 +77,7 @@ extern "C" void fn_80310E98(void*);
 extern "C" u8 fn_8038BD08(s32, s32, s32, JGeometry::TVec3<f32>, s32);
 extern "C" s32 lbl_804713C0[][3];
 extern "C" const f32 lbl_80541788;
-extern "C" f32 lbl_80541778;
+extern "C" const f32 lbl_80541778;
 #pragma opt_propagation off
 extern "C" void fn_8030FEB8(u8* self) {
     Tu8030FEB8Rect rect;
@@ -223,12 +223,13 @@ extern "C" void fn_8030FEB8(u8* self) {
         *(s32*)(self + 0x248) = fn_8022F340(*(s32*)(self + 0x248));
         {
             f32 one = lbl_8054177C;
+            char* g = lbl_8053AAF8;
             f32 x;
             f32 scale = lbl_80541788;
             u32 bits;
             u32 r;
-            *(u32*)(lbl_8053AAF8 + 0xb4) = *(u32*)(lbl_8053AAF8 + 0xb4) * 0x19660du + 0x3c6ef35fu;
-            bits = (*(u32*)(lbl_8053AAF8 + 0xb4) >> 9) | 0x3f800000u;
+            *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660du + 0x3c6ef35fu;
+            bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000u;
             x = *(f32*)&bits;
             r = (s32)(scale * (x - one));
             if (r <= *(u32*)(self + 0x26c)) {
