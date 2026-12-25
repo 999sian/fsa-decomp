@@ -927,6 +927,10 @@ extern "C" void fn_8030C210(void* a, void* b);
 extern "C" s32 fn_8022F340(s32 a);
 extern "C" void Actor_DetachFromArea(void* a);
 extern "C" u8 Player_IsEnabled(s32 a);
+// Whether a rupee following another one is close enough to merge with it.
+static inline bool rupyIsNear(f32 dx, f32 dy) {
+    return std::sqrtf(dx * dx + dy * dy) < lbl_80541D98;
+}
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 extern "C" void fn_8032C664(u8* p) {
