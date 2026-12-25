@@ -509,7 +509,7 @@ extern "C" void* fn_801AC324(char* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" s32 fn_801F6874(u16 angle);
+extern "C" s32 DirectionToAngle(u16 angle);
 extern const f32 lbl_8053E744;
 extern const f32 lbl_8053E7B0;
 
@@ -537,8 +537,8 @@ extern "C" void fn_801AC1F4(char* p) {
         *(s32*)(p + 0x230) = 12;
     } else {
         u16 ang = (u16)*(u32*)(p + 0x98) + 0x8000;
-        *(f32*)(p + 0x3c) = lbl_8053E7B0 * JMASSin(fn_801F6874(ang));
-        *(f32*)(p + 0x40) = lbl_8053E7B0 * JMASCos(fn_801F6874(ang));
+        *(f32*)(p + 0x3c) = lbl_8053E7B0 * JMASSin(DirectionToAngle(ang));
+        *(f32*)(p + 0x40) = lbl_8053E7B0 * JMASCos(DirectionToAngle(ang));
         *(s32*)(p + 0x230) = 5;
     }
 }

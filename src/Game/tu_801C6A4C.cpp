@@ -9,7 +9,7 @@ extern "C" u8 fn_801D0B44(void* actor, s32 target);
 extern "C" s32 fn_801D0280(void* actor, s32 target);
 extern "C" void fn_801CD930(void* dir, s32 target, s32 speed);
 extern "C" void Slk2_SetState(void* actor, s32 state);
-extern "C" s16 fn_801F6874(s32 v);
+extern "C" s16 DirectionToAngle(s32 v);
 extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 target, void* pos);
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_801D12CC(void* actor);
@@ -99,7 +99,7 @@ extern "C" void fn_801C6BA8(EnemyAiActor* this_) {
             fn_800FEB78(&this_->mAnimMode, 3);
             Actor_PlaySound(this_, 0x400C6, 0);
             this_->mSpeedX = this_->mSpeedY = 2.0f;
-            this_->mAimAngle = fn_801F6874(this_->mFacingDir);
+            this_->mAimAngle = DirectionToAngle(this_->mFacingDir);
             break;
         case 3:
             Slk2_SetState(this_, 0x27);

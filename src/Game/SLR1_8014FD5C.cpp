@@ -19,7 +19,7 @@ s32 Actor_CreateByID(void* pool, u32 type, u32 owner, const Vec* position,
 Actor* ActorPool_GetByHandle(void* pool, s32 id);
 u8 fn_801F2618(Actor* actor, f32* output, u32 flags);
 void* GetAreaManager();
-s16 fn_801F6874(u32 dir);
+s16 DirectionToAngle(u32 dir);
 u16 getMapCellType(void* pos, s32 room);
 u8 fn_802DE9A0(void);
 u8 fn_802DCD0C(void* room);
@@ -497,9 +497,9 @@ extern "C" s32 fn_801535B4(Actor* actor)
     *(f32*)(self + 0x2c0) = *(f32*)(self + 0x14);
     *(f32*)(self + 0x2b8) = (f32)((s32)*(f32*)(self + 0x2b8) & 0xFFF8);
     *(f32*)(self + 0x2bc) = (f32)((s32)*(f32*)(self + 0x2bc) & 0xFFF8);
-    s32 angle = (s16)fn_801F6874(*(u32*)(self + 0x98));
+    s32 angle = (s16)DirectionToAngle(*(u32*)(self + 0x98));
     *(f32*)(self + 0x2b8) = lbl_8053D314 * JMath::sincosTable_.mTable[(u16)angle >> 5].first + *(f32*)(self + 0x2b8);
-    angle = (s16)fn_801F6874(*(u32*)(self + 0x98));
+    angle = (s16)DirectionToAngle(*(u32*)(self + 0x98));
     *(f32*)(self + 0x2bc) = lbl_8053D314 * JMath::sincosTable_.mTable[(u16)angle >> 5].second + *(f32*)(self + 0x2bc);
     s32 k = (u16)getMapCellType(self + 0x2b8, *(s32*)(self + 4));
     if ((u32)(k - 2) <= 1 || k == 0xe) {

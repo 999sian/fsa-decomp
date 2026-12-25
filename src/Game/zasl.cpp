@@ -14,7 +14,7 @@ extern const f32 lbl_8053F9E8;
 extern "C" void ItemBase_Init(void*);
 extern "C" bool fn_801CF144(void*);
 extern "C" s32 fn_801CF720(void*, s32);
-extern "C" s32 fn_801F6874(s32);
+extern "C" s32 DirectionToAngle(s32);
 extern "C" void fn_801D2608(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1D60(void*);
@@ -172,7 +172,7 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
             } else {
                 *(s32*)(p + 0x98) = fn_801CF6B8(this_);
             }
-            *(s16*)(p + 0x2ae) = fn_801F6874(*(s32*)(p + 0x98));
+            *(s16*)(p + 0x2ae) = DirectionToAngle(*(s32*)(p + 0x98));
             *(s32*)(p + 0x24c) = 0;
             *(s32*)(p + 0x248) = 1;
         }
@@ -215,13 +215,13 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
                     } else {
                         *(s32*)(p + 0x98) = fn_801CF6B8(this_);
                     }
-                    *(s16*)(p + 0x2ae) = fn_801F6874(*(s32*)(p + 0x98));
+                    *(s16*)(p + 0x2ae) = DirectionToAngle(*(s32*)(p + 0x98));
                     *(s32*)(p + 0x24c) = 0;
                     *(s32*)(p + 0x248) = 1;
                 }
             }
         }
-        *(s16*)(p + 0x2ae) = fn_801F6874(*(s32*)(p + 0x98));
+        *(s16*)(p + 0x2ae) = DirectionToAngle(*(s32*)(p + 0x98));
         break;
     case 2:
         *(s16*)(p + 0x2ae) = fn_801D0280(this_, *(s32*)(p + 0x2a8)) - 0x8000;
@@ -318,7 +318,7 @@ extern "C" void fn_8020C878(void* this_) {
             *(s32*)(p + 0x98) = fn_801CF720(this_, 3);
         }
     }
-    *(s16*)(p + 0x2ae) = fn_801F6874(*(s32*)(p + 0x98));
+    *(s16*)(p + 0x2ae) = DirectionToAngle(*(s32*)(p + 0x98));
     *(u8*)(p + 0x194) = 1;
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;

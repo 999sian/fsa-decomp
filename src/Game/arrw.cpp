@@ -146,7 +146,7 @@ extern "C" void UpdateEmitterPosition(void*,void*,s32,s32,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" u8 fn_801F2B7C(void*,u32,u32,s32);
 extern "C" u8 fn_801F2A10(void*,u32,s32,s32,s32);
-extern "C" s16 fn_801F6874(s32);
+extern "C" s16 DirectionToAngle(s32);
 extern "C" void fn_802A20F0(void*,void*,u32,s32,s32,s32);
 extern "C" void HitPlayerGroup(s32,s32,void*,s32);
 extern "C" u8 fn_801F2618(void*,void*,s32);
@@ -285,7 +285,7 @@ extern "C" void fn_80165730(char* p) {
                 } else {
                     UpdateEmitterPosition(*(void**)(p + 0x27c), p + 0xc, 0, 1, 1);
                 }
-                index = fn_801F6874(*(s32*)(p + 0x98));
+                index = DirectionToAngle(*(s32*)(p + 0x98));
                 index += 0x2000;
                 for (s32 i = 0; i < 2; i++, index -= 0x4000) {
                     pos.set(*(JGeometry::TVec3<f32>*)(p + 0xc));

@@ -312,7 +312,7 @@ tail:
 	return result;
 }
 
-extern "C" u16 fn_801F6874(u8 dir) {
+extern "C" u16 DirectionToAngle(u8 dir) {
 	return lbl_8053F800[dir & 3];
 }
 

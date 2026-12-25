@@ -105,7 +105,7 @@ extern "C" s32 SpawnParticleEffect(s32,void*,f32,s32,s32,s32,s32,s32,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" u8* fn_8020D58C();
 extern "C" void fn_8020D7D0(void*,s32);
-extern "C" s16 fn_801F6874(s32);
+extern "C" s16 DirectionToAngle(s32);
 extern const f32 lbl_8053D600;
 extern "C" void fn_8015DF7C(char* p) {
  JGeometry::TVec3<f32> pos;
@@ -209,10 +209,10 @@ extern "C" void fn_8015DF7C(char* p) {
  s32 i;s32 count=5;if(*(f32*)(p+0x260)<lbl_8053D5A4)count=1;
  for(i=0;i<count;i++){
  pos.set(*(JGeometry::TVec3<f32>*)(p+0xc));
- s32 a=fn_801F6874(*(s32*)(p+0x98));
+ s32 a=DirectionToAngle(*(s32*)(p+0x98));
  f32 distance=lbl_8053D5F8*(f32)i;
  pos.x+=distance*JMath::sincosTable_.mTable[(u16)a>>5].first;
- a=fn_801F6874(*(s32*)(p+0x98));
+ a=DirectionToAngle(*(s32*)(p+0x98));
  pos.y+=distance*JMath::sincosTable_.mTable[(u16)a>>5].second;
  SpawnParticleEffect(*(s32*)(p+4),&pos,lbl_8053D59C,0x54d,1,1,0,0,1);
  }

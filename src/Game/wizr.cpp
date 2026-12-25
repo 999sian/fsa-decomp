@@ -171,7 +171,7 @@ extern const f32 lbl_8053DBD8;
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, s32 room, void* pos, u32 arg, s32 a, s32 b);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" void UpdateEmitterPosition(void* emitter, void* pos, int a, int b, int c);
-extern "C" s32 fn_801F6874(s32 dir);
+extern "C" s32 DirectionToAngle(s32 dir);
 extern "C" f32 fn_80154378(f32 x);
 extern "C" s32 fn_80236228(s32 player);
 extern "C" void fn_802362C4(s32 player, s32 n);
@@ -534,8 +534,8 @@ extern "C" void fn_80176B88(char* this_) {
                         char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                         Actor_PlaySound(this_, 0x30035, 0);
                         if (other != 0) {
-                            vel.x = lbl_8053DBFC * JMASSin(fn_801F6874(*(s32*)(this_ + 0x98)));
-                            vel.y = lbl_8053DBFC * JMASCos(fn_801F6874(*(s32*)(this_ + 0x98)));
+                            vel.x = lbl_8053DBFC * JMASSin(DirectionToAngle(*(s32*)(this_ + 0x98)));
+                            vel.y = lbl_8053DBFC * JMASCos(DirectionToAngle(*(s32*)(this_ + 0x98)));
                             vel.z = lbl_8053DBB4;
                             *(JGeometry::TVec3<f32>*)(other + 0x3c) = vel;
                             *(s32*)(other + 0x98) = *(s32*)(this_ + 0x98);
@@ -551,8 +551,8 @@ extern "C" void fn_80176B88(char* this_) {
                     if (newId >= 0) {
                         char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                         if (other != 0) {
-                            vel.x = lbl_8053DBFC * JMASSin(fn_801F6874(*(s32*)(this_ + 0x98)));
-                            vel.y = lbl_8053DBFC * JMASCos(fn_801F6874(*(s32*)(this_ + 0x98)));
+                            vel.x = lbl_8053DBFC * JMASSin(DirectionToAngle(*(s32*)(this_ + 0x98)));
+                            vel.y = lbl_8053DBFC * JMASCos(DirectionToAngle(*(s32*)(this_ + 0x98)));
                             vel.z = lbl_8053DBB4;
                             *(JGeometry::TVec3<f32>*)(other + 0x3c) = vel;
                             *(s32*)(other + 0x98) = *(s32*)(this_ + 0x98);

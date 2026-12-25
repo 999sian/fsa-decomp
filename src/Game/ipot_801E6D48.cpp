@@ -353,7 +353,7 @@ extern "C" void fn_801E773C(void* this_) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_80210990(void* this_, s32 type, void* box);
-extern "C" s16 fn_801F6874(s32 type);
+extern "C" s16 DirectionToAngle(s32 type);
 
 #pragma opt_common_subs reset
 extern "C" void fn_801E77A0(void* this_) {
@@ -391,7 +391,7 @@ extern "C" void fn_801E77A0(void* this_) {
     *(u32*)(p + 0x230) |= 0x380;
     *(s32*)(p + 0x108) = 1000;
     *(s32*)(p + 0x244) = *(s32*)(p + 0x108);
-    *(u16*)(p + 0x2b0) = fn_801F6874(*(s32*)(p + 0x98));
+    *(u16*)(p + 0x2b0) = DirectionToAngle(*(s32*)(p + 0x98));
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x250) = -1;

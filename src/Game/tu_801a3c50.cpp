@@ -10,7 +10,7 @@
 extern "C" s32 fn_8023AE34(void*, s32, void*);
 extern "C" s32 fn_8023B2B0(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
-extern "C" s32 fn_801F6874(s32);
+extern "C" s32 DirectionToAngle(s32);
 extern "C" void fn_801F714C(u16*, u16, s32, s32);
 extern "C" f32 fn_801EE4F0();
 
@@ -774,13 +774,13 @@ extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
                 if (h >= 0) {
                     u8* spawned = (u8*)ActorPool_GetByHandle(GetActorPool(), h);
                     if (spawned && *(s32*)(spawned + 0x230) != 4) {
-                        heading = fn_801F6874(*(s32*)(this_ + 0x98));
+                        heading = DirectionToAngle(*(s32*)(this_ + 0x98));
                         f32 x = 0.8f * (*(f32*)(this_ + 0xC) - *(f32*)(spawned + 0xC));
                         f32 y = 0.8f * (*(f32*)(this_ + 0x10) - *(f32*)(spawned + 0x10));
                         *(f32*)(spawned + 0x254) = std::sqrtf(x * x + y * y);
                         f32 radians = JMath::atanTable_.atan2_(-x, -y);
                         u16 angle = (s32)(radians * lbl_8053E5E0);
-                        u16 goal = fn_801F6874(*(s32*)(other + 0x98)) + 0x8000;
+                        u16 goal = DirectionToAngle(*(s32*)(other + 0x98)) + 0x8000;
                         while (getQuadrant(angle) != getQuadrant(goal)) {
                             fn_801F714C(&angle, goal, 1, 0x1000);
                         }

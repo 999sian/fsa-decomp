@@ -166,7 +166,7 @@ extern "C" u8 fn_8022D534(s32 i);
 extern "C" u8 fn_8022F8AC(s32 i, s32 a);
 extern "C" u8 fn_8022F948(s32 i, s32 a);
 extern "C" void fn_8022F820(s32 i, s32 a, void* pos);
-extern "C" s16 fn_801F6874(s32 dir);
+extern "C" s16 DirectionToAngle(s32 dir);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
 
 static inline HinoRect* hinoRoomRect(s32 room) {
@@ -585,7 +585,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
             if (self->mStep == 8) {
                 u8* rock = (u8*)ActorPool_GetByHandle(GetActorPool(), self->mChildId);
                 if (rock != 0) {
-                    s32 ang = fn_801F6874(self->mDir);
+                    s32 ang = DirectionToAngle(self->mDir);
                     f32 speed;
                     speed = lbl_8053D20C + lbl_8053D20C * lbl_8053AAF8->rnd.get_ufloat_1();
                     ang += (s32)(lbl_8053D224 - lbl_8053D228 * lbl_8053AAF8->rnd.get_ufloat_1());
@@ -676,7 +676,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
             self->mCount++;
             self->mCount &= 1;
             if (self->mField25C < 10 && self->mGrabId >= 0 && fn_80236228(self->mGrabId) > 0) {
-                s32 ang = fn_801F6874(self->mDir);
+                s32 ang = DirectionToAngle(self->mDir);
                 s32 n;
                 s32 i = 0;
                 n = (s32)(lbl_8053D234 * lbl_8053AAF8->rnd.get_ufloat_1());

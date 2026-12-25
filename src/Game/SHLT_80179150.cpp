@@ -210,7 +210,7 @@ extern "C" void fn_80179388(Actor* this_) {
 }
 #pragma opt_propagation reset
 
-extern "C" s32 fn_801F6874(u32 x);
+extern "C" s32 DirectionToAngle(u32 x);
 extern "C" u8 sincosTable___5JMath[];
 extern "C" void fn_80179F64(Actor* this_)
 {
@@ -295,7 +295,7 @@ extern "C" void fn_80179F64(Actor* this_)
     if (this_->field_90 >= 4 && this_->field_90 <= 7) {
         *(s32*)(p + 0x30c) = -100;
     }
-    *(u16*)(p + 0x340) = fn_801F6874(*(u32*)(p + 0x98));
+    *(u16*)(p + 0x340) = DirectionToAngle(*(u32*)(p + 0x98));
     if (this_->field_90 == 12) {
         *(s32*)(p + 0x2f8) = 2;
         *(s32*)(p + 0x2fc) = *(s32*)(p + 0x2f8);

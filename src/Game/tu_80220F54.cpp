@@ -36,7 +36,7 @@ extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 
 extern "C" s32 fn_801CD30C(s32 dir);
 extern "C" void fn_801CB434(s32 room, void* pos, s32 c);
 extern "C" void Actor_DetachFromArea(void* this_);
-extern "C" s32 fn_801F6874(s32 dir);
+extern "C" s32 DirectionToAngle(s32 dir);
 extern "C" void fn_801CBB98(void* base, void* pos, s16 ang, void* out, f32 f);
 extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 f);
 extern "C" void ItemBase_Init(void* this_);
@@ -291,7 +291,7 @@ extern "C" void fn_8022149C(void* this_, s32 state) {
         } else {
             base = game + 0xdc;
         }
-        fn_801CBB98(base, pos, fn_801F6874(S32(p, 0x2a8)), p + 0x2b0, lbl_8053FE88);
+        fn_801CBB98(base, pos, DirectionToAngle(S32(p, 0x2a8)), p + 0x2b0, lbl_8053FE88);
         S32(p, 0x98) = S32(p, 0x2a8);
         fn_801D22A0(p + 0x270, S32(p, 0x98), 0);
         break;
@@ -312,7 +312,7 @@ extern "C" void Znlj_GetTargetPosition(void* this_) {
     } else {
         base = game + 0xdc;
     }
-    fn_801CBB98(base, pos, fn_801F6874(S32(p, 0x2a8)), p + 0x2b0, lbl_8053FE88);
+    fn_801CBB98(base, pos, DirectionToAngle(S32(p, 0x2a8)), p + 0x2b0, lbl_8053FE88);
 }
 
 struct ItemFl { u8 pad[0x230]; u32 flags; };

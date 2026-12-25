@@ -167,7 +167,7 @@ extern "C" void fn_8017A4AC(char* this_) {
 }
 
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_801F6874(s32 id);
+extern "C" s32 DirectionToAngle(s32 id);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, s32 c, s32 d);
@@ -186,7 +186,7 @@ extern "C" void fn_8017A68C(char* projectile) {
     *(JGeometry::TVec3<f32>*)(projectile + 0xc) += *(JGeometry::TVec3<f32>*)(projectile + 0x3c);
 
     if (*(s32*)(projectile + 0x25c) == 1) {
-        s16 trailAngle = fn_801F6874(*(s32*)(projectile + 0x98));
+        s16 trailAngle = DirectionToAngle(*(s32*)(projectile + 0x98));
         f32 trailRadius = 8.0f;
         trailAngle += 0x2000;
         for (int trailSide = 0; trailSide < 2; trailSide++) {

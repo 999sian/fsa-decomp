@@ -224,7 +224,7 @@ extern const f32 lbl_80541D4C;
 extern const f32 lbl_80541D50;
 extern const f32 lbl_80541D54;
 
-extern "C" u32 fn_801F6874(void*);
+extern "C" u32 DirectionToAngle(void*);
 
 struct GnldRandomGame {
     u8 pad00[0xb4];
@@ -281,7 +281,7 @@ extern "C" void fn_80329640(u8* this_) {
  u16 angle;
  switch((*(s32*)(p+0x230))){
  case 0:{
-   heading=fn_801F6874((void*)(*(s32*)(p+0x98)));
+   heading=DirectionToAngle((void*)(*(s32*)(p+0x98)));
    zero=0.0f;
    motion.x=motion.y=motion.z=zero;
    s32 remaining;

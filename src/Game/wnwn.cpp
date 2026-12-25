@@ -59,7 +59,7 @@ struct WnwnGame {
     f32 getRandom() { return rnd.get_ufloat_1(); }
 };
 extern WnwnGame* lbl_8053AAF8;
-extern "C" u16 fn_801F6874(s32 dir);
+extern "C" u16 DirectionToAngle(s32 dir);
 
 extern const f32 lbl_8053DF48;
 extern const f32 lbl_8053DF4C;
@@ -158,7 +158,7 @@ extern "C" void fn_80186D24(char* this_) {
     *(s32*)(this_ + 0x244) = 0;
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x98) = (s32)(lbl_8053DFD8 * lbl_8053AAF8->rnd.get_ufloat_1());
-    *(s16*)(this_ + 0x272) = fn_801F6874(*(s32*)(this_ + 0x98));
+    *(s16*)(this_ + 0x272) = DirectionToAngle(*(s32*)(this_ + 0x98));
     *(s32*)(this_ + 0x264) = (*(s32*)(this_ + 0x98) << 1) + *(s32*)(this_ + 0x24c);
     *(f32*)(this_ + 0x288) = *(f32*)(this_ + 0x28c) = *(f32*)(this_ + 0x290) = lbl_8053DF44;
     Wnwn* w = (Wnwn*)this_;
@@ -578,7 +578,7 @@ extern "C" void fn_80184FC0(char* this_) {
                 }
             }
             if (!found) {
-                WN_U16(0x272) = fn_801F6874(WN_S32(0x98));
+                WN_U16(0x272) = DirectionToAngle(WN_S32(0x98));
                 WN_F32(0x288) = lbl_8053DFAC * JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
                 WN_F32(0x28c) = lbl_8053DFAC * JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
                 WN_S32(0x258) = 0;

@@ -172,7 +172,7 @@ u8 fn_8022F478(s32 i);
 u8 fn_80236B50(s32 i);
 u8 fn_8022D534(s32 i);
 extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
-extern "C" s32 fn_801F6874(u32 x);
+extern "C" s32 DirectionToAngle(u32 x);
 extern "C" u8 lbl_8052EBC0[];
 extern "C" f32 lbl_8053F73C;
 extern "C" const f32 lbl_8053F7A4;
@@ -1949,7 +1949,7 @@ fail:
     return 0;
 }
 
-s32 fn_801F6874(u32 x);
+s32 DirectionToAngle(u32 x);
 u8 lbl_8052EBC0[];
 f32 lbl_8053F740;
 
@@ -1966,7 +1966,7 @@ extern "C" int fn_801F11B4(Actor* a) {
             if ((u8)a->v17((int)a->field_04, (f32*)&a->field_0C) != 0) {
                 a->field_0C.x = a->field_18.x;
                 a->field_0C.y = a->field_18.y;
-                s16 angle = fn_801F6874(a->field_98);
+                s16 angle = DirectionToAngle(a->field_98);
                 u32 idx = (u16)(angle - 0x8000) >> 5;
                 f32 cos = sincosTable___5JMath[idx].cos;
                 f32 dx = sincosTable___5JMath[idx].sin;

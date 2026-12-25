@@ -254,7 +254,7 @@ extern "C" f32 fn_80154378(f32);
 extern "C" void fn_801F3D94(void*, s32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void fn_802D79E8(u8*, s32, s32, f32, f32);
-extern "C" s32 fn_801F6874(s32);
+extern "C" s32 DirectionToAngle(s32);
 extern "C" f32 fn_801544FC(s16);
 extern "C" f32 fn_801544E4(s16);
 extern "C" u8 fn_801F2FAC(void*);
@@ -835,7 +835,7 @@ extern "C" void fn_8017FB10(u8* self) {
                 if (id2 >= 0) {
                     a = GrokGetActor(id2);
                     if (a != 0) {
-                        s32 base = fn_801F6874(dir);
+                        s32 base = DirectionToAngle(dir);
                         s16 ang = base + (s32)(12288.0f - 24576.0f * fn_80154744());
                         f32 c = fn_801544FC(ang);
                         f32 s = fn_801544E4(ang);
@@ -1018,7 +1018,7 @@ extern "C" void fn_8017FB10(u8* self) {
             if (id >= 0) {
                 u8* chip = ActorPool_GetByHandle(GetActorPool(), id);
                 if (chip != 0) {
-                    fn_801F6874(*(s32*)(self + 0x98));
+                    DirectionToAngle(*(s32*)(self + 0x98));
                     v5c[0] = fn_80154744();
                     if (*(s32*)(self + 0x98) == 1) {
                         v5c[0] *= -1.0f;

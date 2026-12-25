@@ -274,7 +274,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern s32 GetPlayerLinkTargetIndex(s32 i);
     extern s32 fn_8022F340(s32 i);
     extern s32 Player_GetFacingByIndex(s32 i);
-    extern u16 fn_801F6874(u16 dir);
+    extern u16 DirectionToAngle(u16 dir);
     extern u8 isSamePlayerGroup(s32 i, s32 j);
     extern s32 fn_80236228(s32 i);
     extern s32 fn_80237774(s32 i);
@@ -607,7 +607,7 @@ extern "C" void fn_8032F96C(char* this_) {
             case 8:
                 *(s32*)(this_ + 0x238) = 0;
                 *(s32*)(this_ + 0x240) = 1000;
-                *(u16*)(this_ + 0x29c) = fn_801F6874(Player_GetFacingByIndex(*(s32*)(this_ + 0x25c)));
+                *(u16*)(this_ + 0x29c) = DirectionToAngle(Player_GetFacingByIndex(*(s32*)(this_ + 0x25c)));
                 *(u16*)(this_ + 0x29e) = *(u16*)(this_ + 0x29c);
                 if (*(s32*)(this_ + 0x290) == 2) {
                     *(s32*)(this_ + 0x230) = 4;

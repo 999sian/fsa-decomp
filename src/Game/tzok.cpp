@@ -18,7 +18,7 @@ extern "C" u32 RandomInt(s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 Actor_Spawn(void* reg, u32 id, s32 room, void* pos, s32 kind);
-extern "C" s16 fn_801F6874(void* a);
+extern "C" s16 DirectionToAngle(void* a);
 extern "C" void* TzokManager_Get(void);
 extern "C" u8 fn_802D7F40(void* record, s32 roomIdx);
 extern "C" void* GetAreaManager(void);
@@ -111,7 +111,7 @@ extern "C" void fn_80206538(void* this_) {
     *(f32*)(p + 0x32c) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x330) = *(f32*)(p + 0x10);
     *(f32*)(p + 0x334) = *(f32*)(p + 0x14);
-    *(s16*)(p + 0x33c) = fn_801F6874(*(void**)(p + 0x98));
+    *(s16*)(p + 0x33c) = DirectionToAngle(*(void**)(p + 0x98));
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x250) = -1;
@@ -214,7 +214,7 @@ extern "C" void fn_80204D6C(TzokActor* self) {
 }
 
 extern "C" void* Player_GetFacingByIndex(void* a);
-extern "C" s16 fn_801F6874(void* a);
+extern "C" s16 DirectionToAngle(void* a);
 extern "C" f32* fn_8023E7B0(void* a);
 extern "C" s32 GetPlayerRoom(void* a);
 extern "C" u8 IsPlayerLinked(void* a);
@@ -227,7 +227,7 @@ extern "C" void fn_80204DAC(void* this_) {
     if (*(s32*)(p + 0x248) == 3) {
         if (*(u8*)(p + 0xc4) != 0) {
             *(void**)(p + 0x98) = Player_GetFacingByIndex(*(void**)(p + 0xc8));
-            *(s16*)(p + 0x33c) = fn_801F6874(*(void**)(p + 0x98));
+            *(s16*)(p + 0x33c) = DirectionToAngle(*(void**)(p + 0x98));
             TzokVec3* src = (TzokVec3*)fn_8023E7B0(*(void**)(p + 0xc8));
             *(f32*)(p + 0xc) = src->x;
             *(f32*)(p + 0x10) = src->y;

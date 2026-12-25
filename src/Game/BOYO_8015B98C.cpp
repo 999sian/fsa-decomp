@@ -44,7 +44,7 @@ extern "C" void* fn_8015B98C(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" u16 fn_801F6874(s32 dir);
+extern "C" u16 DirectionToAngle(s32 dir);
 extern const f32 lbl_8053D4B8;
 extern const f32 lbl_8053D518;
 extern const f32 lbl_8053D51C;
@@ -68,7 +68,7 @@ extern "C" void fn_8015C42C(char* this_) {
     *(s32*)(this_ + 0xb8) = 2;
     *(s32*)(this_ + 0x258) = 0;
     *(JGeometry::TVec3<f32>*)(this_ + 0x26c) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-    *(s32*)(this_ + 0x24c) = fn_801F6874(*(s32*)(this_ + 0x98));
+    *(s32*)(this_ + 0x24c) = DirectionToAngle(*(s32*)(this_ + 0x98));
     *(s32*)(this_ + 0x250) = 100;
     *(f32*)(this_ + 0x234) = lbl_8053D4B8;
     if (*(u32*)(this_ + 0x90) == 2 || *(u32*)(this_ + 0x90) == 3) {

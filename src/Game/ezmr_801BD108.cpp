@@ -100,7 +100,7 @@ extern "C" void* fn_801BD640(void* this_) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D0E58(void* this_);
-extern "C" u16 fn_801F6874(s32 dir);
+extern "C" u16 DirectionToAngle(s32 dir);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern const f32 lbl_8053EC80;
 extern const f32 lbl_8053EC84;
@@ -160,7 +160,7 @@ extern "C" void Ezmr_Init(u8* this_) {
         numBalls = 1;
     }
     self->mNumBalls = numBalls;
-    self->mAngle = fn_801F6874(dir);
+    self->mAngle = DirectionToAngle(dir);
     switch (speed) {
     case 0:
         self->mSpeed = 0x80;
