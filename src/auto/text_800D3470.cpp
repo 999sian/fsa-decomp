@@ -2232,10 +2232,11 @@ extern "C" void fn_800DABCC(J3DPEBlockFogOff* block) {
 }
 
 extern u8 j3dZModeTable[96];
-extern "C" void fn_800DB068(u8* p) {
+// J3DPEBlockFogOff::diffBlend(): writes only the block's blend mode and Z mode to the current display list.
+extern "C" void fn_800DB068(J3DPEBlockFogOff* block) {
     GDOverflowCheck(0xf);
-    ((J3DBlend*)(p + 8))->load(p[0xf]);
-    ((J3DZMode*)(p + 0xc))->load();
+    block->mBlend.load(block->mDither);
+    block->mZMode.load();
 }
 
 /**
