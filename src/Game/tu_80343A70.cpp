@@ -131,24 +131,6 @@ struct BEEE : public Actor {
     inline void scatter();
     inline void steer();
     inline s32 findNearestBomb();
-    void resetSegments() {
-        for (s32 i = 0; i < SEGMENT_NUM; i++) {
-            mSegPos[i].zero();
-            mSegVel[i].zero();
-            mSegTargetVel[i].zero();
-            mSpeed[i] = 2.0f + lbl_8053AAF8->rnd.get_ufloat_1();
-            mFacing[i] = 0;
-            mAngle[i] = 0;
-        }
-    }
-    void resetSegment(s32 i) {
-        mSegPos[i].zero();
-        mSegVel[i].zero();
-        mSegTargetVel[i].zero();
-        mSpeed[i] = 2.0f + lbl_8053AAF8->rnd.get_ufloat_1();
-        mFacing[i] = 0;
-        mAngle[i] = 0;
-    }
 };
 
 struct Tu80343Pool {
