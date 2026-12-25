@@ -2038,6 +2038,29 @@ inline bool roomEnabled(char* p) {
 inline int roomOf(char* p) {
     return S32(p, 0x3b4);
 }
+inline bool padActiveV(char* p, s32& v) {
+    bool ok;
+    if (U8(p, 0xc80) == 0) {
+        ok = false;
+    } else if (U8(p, 0xcee) != 0) {
+        ok = false;
+    } else if (U8(p, 0x1215) != 0) {
+        ok = false;
+    } else if (U8(p, 0xca0) == 0) {
+        ok = false;
+    } else if (U8(p, 0xce9) == 0) {
+        ok = false;
+    } else {
+        ok = true;
+    }
+    if (!ok) {
+        return false;
+    }
+    if ((getModeLO(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
+        return false;
+    }
+    return true;
+}
 
 inline u8 roomFlagByte(char* p) {
     int room = S32(p, 0x3b4);
