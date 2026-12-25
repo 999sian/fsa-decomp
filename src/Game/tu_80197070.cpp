@@ -119,7 +119,7 @@ extern "C" void fn_8030C210(void* p, JGeometry::TVec3<f32>* v);
 extern "C" void fn_80198828(u8*);
 extern "C" void fn_80197EB0(u8*);
 extern "C" void fn_801979C4(u8*);
-extern "C" void fn_801976E8(u8*);
+extern "C" void FormationActor_UpdateGcMember(u8*);
 extern "C" void Actor_DrawSprite(u8* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
 extern "C" void Actor_DrawSobSprite(u8* a, void* p2, void* p3, void* p4, void* p5, s32 p6, s32 p7, f32 f8, f32 f9);
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
@@ -228,7 +228,7 @@ extern "C" void fn_80197550(u8* this_) {
         pos.y -= lbl_8053E37C;
         break;
     case 3:
-        fn_801976E8(this_);
+        FormationActor_UpdateGcMember(this_);
         pos.x += lbl_8053E378;
         pos.y -= lbl_8053E37C;
         break;
@@ -242,7 +242,7 @@ extern "C" void fn_80197550(u8* this_) {
     }
 }
 
-extern "C" void fn_801976E8(u8* this_) {
+extern "C" void FormationActor_UpdateGcMember(u8* this_) {
     s32 base = *(u16*)(this_ + 0x94) * 6;
     s32 i;
     u8* p;
