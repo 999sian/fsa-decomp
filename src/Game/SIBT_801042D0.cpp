@@ -88,7 +88,7 @@ struct SibtActor : public Actor {
 
 /* SIBT draw: the entrance backdrop, then its door (slid by mDoorOffsetY) unless the
  * entrance has none, then the overlay drawn on top, all at the actor's position. */
-extern "C" void fn_801042D0(Actor* this_) {
+extern "C" void Sibt_Draw(Actor* this_) {
     SibtActor* actor = (SibtActor*)this_;
     DrawRec rec;
     JGeometry::TVec3<f32> pos(actor->field_0C);
