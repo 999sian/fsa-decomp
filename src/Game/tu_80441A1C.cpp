@@ -83,15 +83,6 @@ static inline void startLeave(Menu80441A1C* menu) {
 static inline void addHoldTo(s32* frames) {
     *frames += 2;
 }
-// Advances the move pane by one frame while it is before frame t.
-static inline BOOL stepMovePaneTo(Menu80441A1C* menu, s32 t) {
-    PaneState* mp = menu->movePane;
-    if (mp->alphaFrame < t) {
-        mp->alphaFrame += 1;
-        return TRUE;
-    }
-    return FALSE;
-}
 // Frame at which the move pane has finished sliding in.
 static inline s32 getSlideEnd() {
     s32 end = sAnimParams.appearFrames + sAnimParams.slideFrames;
