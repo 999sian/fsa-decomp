@@ -311,7 +311,7 @@ extern "C" s32 fn_801D05F8(void*,void*,f32);
 extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
 extern "C" void fn_80134DE4(void*,s32,s32);
 extern "C" void fn_801E6234(void*);
-extern "C" void fn_801D9960(char*);
+extern "C" void t84UpdateWalk(char*);
 extern "C" BOOL fn_801D95F4(char*);
 extern "C" s32 fn_801D0338(void*,JGeometry::TVec3<f32>*,s16);
 extern char* lbl_8053AAF8;
@@ -502,7 +502,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 10:
         if(U(p,0x2bc)&1) {fn_801E6234(p);t84SetState(p,11);}
         break;
-    case 11: fn_801D9960(p);break;
+    case 11: t84UpdateWalk(p);break;
     case 12:
         if(U(p,0x2bc)&1) {U(p,0x230)^=0x2000;t84SetState(p,11);}
         break;
@@ -876,7 +876,7 @@ static inline s32 t84FindPlayer(char*);
 
 #pragma opt_common_subs on
 #pragma opt_propagation on
-extern "C" void fn_801D9960(char* p) {
+extern "C" void t84UpdateWalk(char* p) {
     if (*(u16*)(p + 0x33c) != 0) {
         (*(u16*)(p + 0x33c))--;
     }
