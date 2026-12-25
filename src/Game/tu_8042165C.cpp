@@ -809,65 +809,68 @@ timer[0xf4]--;
 extern const u64 lbl_8048EF20[];
 extern const u64 lbl_8048EF40[];
 extern "C" void fn_80422824(u8* p) {
-    const u64* marks;
     s32 count=0;
     s32 next=0;
-    if (!(p[0x256]&1) && !(p[0x256]&2) && !(p[0x256]&4) && !(p[0x256]&8)) return;
-    if (!p[0x25b]) {p[0x25b]=1;return;}
     s32 rank[4];
     s32 used[4];
-    marks=lbl_8048EF20;
-    for(s32 i=0;i<4;i++) {
-        rank[i]=0;used[i]=0;
-        if (lbl_8053AAF8[0x82] & (u8)(1<<i)) {
-            if(gSaveSlots[*(s32*)(gSaveSlots+0x10)*0xc8+0x89]) GetHeart(*(u8**)(p+0x18),marks[i])[0xb0]=1;
-            else GetHeart(*(u8**)(p+0x18),marks[i])[0xb0]=0;
-            count++;
+    if ((p[0x256]&1) || (p[0x256]&2) || (p[0x256]&4) || (p[0x256]&8)) {
+        if (p[0x25b]==0) {
+            p[0x25b]=1;
+            return;
         }
-    }
-    do {
-        s32 ties;
-        s32 maximum;
-        maximum=-5001;
-        ties=0;
-        for(s32 i=0;i<count;i++) {
-            if(!used[i] && maximum<(s32)fn_80237774(i)) maximum=fn_80237774(i);
-        }
-        for(s32 i=0;i<count;i++) {
-            if(!used[i] && maximum==(s32)fn_80237774(i)) {
-                rank[i]=next;
-                ties++;
-                used[i]=1;
+        for (s32 i=0;i<4;i++) {
+            rank[i]=0;
+            used[i]=0;
+            if (lbl_8053AAF8[0x82] & (u8)(1<<i)) {
+                if (gSaveSlots[*(s32*)(gSaveSlots+0x10)*0xc8+0x89]!=0) GetHeart(*(u8**)(p+0x18),lbl_8048EF20[i])[0xb0]=1;
+                else GetHeart(*(u8**)(p+0x18),lbl_8048EF20[i])[0xb0]=0;
+                count++;
             }
         }
-        next+=ties;
-    }while(next<count);
-    for(s32 i=0;i<count;i++) {
-        switch(rank[i]) {
-        case 0:
-            ((HeartPane*)GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]))->setColor(JUtility::TColor(255,255,255,255));
-            RankColors(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),JUtility::TColor(185,18,18,255),JUtility::TColor(216,58,22,255),JUtility::TColor(185,84,18,255),JUtility::TColor(255,157,16,255));
-            SetHeart(GetHeart(*(u8**)(p+0x18),marks[i]),lbl_80543A4C,lbl_80543A40,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
-            SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),lbl_80543A4C,lbl_80543A40,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
-            break;
-        case 1:
-            ((HeartPane*)GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]))->setColor(JUtility::TColor(255,255,255,255));
-            RankColors(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),JUtility::TColor(242,72,9,255),JUtility::TColor(242,72,9,255),JUtility::TColor(242,171,36,255),JUtility::TColor(252,255,33,255));
-            SetHeart(GetHeart(*(u8**)(p+0x18),marks[i]),lbl_80543A40,lbl_80543A4C,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
-            SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),lbl_80543A40,lbl_80543A4C,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
-            break;
-        case 2:
-            ((HeartPane*)GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]))->setColor(JUtility::TColor(255,255,119,255));
-            RankColors(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255));
-            SetHeart(GetHeart(*(u8**)(p+0x18),marks[i]),lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
-            SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
-            break;
-        case 3:
-            ((HeartPane*)GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]))->setColor(JUtility::TColor(216,255,161,255));
-            RankColors(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255));
-            SetHeart(GetHeart(*(u8**)(p+0x18),marks[i]),lbl_80543A40,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
-            SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),lbl_80543A40,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
-            break;
+        do {
+            s32 ties;
+            s32 maximum;
+            maximum=-5001;
+            ties=0;
+            for (s32 i=0;i<count;i++) {
+                if (used[i]==0 && maximum<(s32)fn_80237774(i)) maximum=(s32)fn_80237774(i);
+            }
+            for (s32 i=0;i<count;i++) {
+                if (used[i]==0 && maximum==(s32)fn_80237774(i)) {
+                    rank[i]=next;
+                    ties++;
+                    used[i]=1;
+                }
+            }
+            next+=ties;
+        } while (next<count);
+        for (s32 i=0;i<count;i++) {
+            switch (rank[i]) {
+            case 0:
+                ((HeartPane*)GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]))->setColor(JUtility::TColor(255,255,255,255));
+                RankColors(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),JUtility::TColor(185,18,18,255),JUtility::TColor(216,58,22,255),JUtility::TColor(185,84,18,255),JUtility::TColor(255,157,16,255));
+                SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF20[i]),lbl_80543A4C,lbl_80543A40,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
+                SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),lbl_80543A4C,lbl_80543A40,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
+                break;
+            case 1:
+                ((HeartPane*)GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]))->setColor(JUtility::TColor(255,255,255,255));
+                RankColors(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),JUtility::TColor(242,72,9,255),JUtility::TColor(242,72,9,255),JUtility::TColor(242,171,36,255),JUtility::TColor(252,255,33,255));
+                SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF20[i]),lbl_80543A40,lbl_80543A4C,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
+                SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),lbl_80543A40,lbl_80543A4C,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
+                break;
+            case 2:
+                ((HeartPane*)GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]))->setColor(JUtility::TColor(255,255,119,255));
+                RankColors(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255));
+                SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF20[i]),lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
+                SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
+                break;
+            case 3:
+                ((HeartPane*)GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]))->setColor(JUtility::TColor(216,255,161,255));
+                RankColors(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255),JUtility::TColor(255,255,255,255));
+                SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF20[i]),lbl_80543A40,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
+                SetHeart(GetHeart(*(u8**)(p+0x18),lbl_8048EF40[i]),lbl_80543A40,lbl_80543A40,lbl_80543A40,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C,lbl_80543A4C);
+                break;
+            }
         }
     }
 }
