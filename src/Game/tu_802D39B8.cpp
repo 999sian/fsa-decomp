@@ -2320,6 +2320,39 @@ static inline void name() { \
         } \
     } \
 }
+#define CLEAR_STAGE_FLAGS_W(name, FIRST) \
+static inline void name() { \
+    FIRST \
+    for (int i = 0; i < 8; i++) { \
+        for (int j = 0; j < 64; j++) { \
+            setRoomValue2948(i, j, 0); \
+        } \
+    } \
+    for (int i = 0; i < 4; i++) { \
+        for (int j = 0; j < 128; j++) { \
+            setRoomFlag2D48(i, j, 0); \
+        } \
+    } \
+    for (int i = 0; i < 10; i++) { \
+        for (int j = 0; j < 10; j++) { \
+            for (int k = 0; k < 32; k++) { \
+                setRoomFlag3548(i, j, k, 0); \
+                setRoomFlag6768(i, j, k, 0); \
+            } \
+            for (int k = 0; k < 256; k++) { \
+                roomArrays()->values9968[i][j][k] = 0; \
+            } \
+        } \
+    } \
+}
+CLEAR_STAGE_FLAGS_W(cswA, for (int i = 0; i < 10; i++) { u64 z = 0; for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = z; } } })
+CLEAR_STAGE_FLAGS_W(cswB, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { u64* f = &roomArrays()->flags1048[i][j][k]; *f = 0; } } })
+CLEAR_STAGE_FLAGS_W(cswC, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { u64* f = roomArrays()->flags1048[i][j]; for (int k = 0; k < 8; k++) { f[k] = 0; } } })
+CLEAR_STAGE_FLAGS_W(cswD, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { (&roomArrays()->flags1048[i][j][0])[k] = 0; } } })
+CLEAR_STAGE_FLAGS_W(cswE, int i; int j; int k; for (i = 0; i < 10; i++) { for (j = 0; j < 10; j++) { for (k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = 0; } } })
+CLEAR_STAGE_FLAGS_W(cswF, int k; int j; int i; for (i = 0; i < 10; i++) { for (j = 0; j < 10; j++) { for (k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = 0; } } })
+CLEAR_STAGE_FLAGS_W(cswG, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = 0ULL; } } })
+CLEAR_STAGE_FLAGS_W(cswH, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->flags1048[i][j][k] = 0; } } })
 CLEAR_STAGE_FLAGS_V(csfA, int, int, int, u64)
 CLEAR_STAGE_FLAGS_V(csfB, u32, int, int, u64)
 CLEAR_STAGE_FLAGS_V(csfC, s32, s32, s32, u64)
@@ -2712,6 +2745,7 @@ extern "C" void fn_8022ADE4();
 extern "C" void fn_8023F6C4();
 extern "C" void fn_8023077C();
 extern "C" void fn_8022F9E4(s32,s32,s32,s32);
+#pragma opt_lifetimes off
 extern "C" void fn_802DBD60(char* p) {
     *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
     *(s32*)(p + 0x18) = *(s32*)(p + 0x28);
@@ -2852,7 +2886,7 @@ extern "C" void fn_802DBD60(char* p) {
         *(f32*)(camera + 0x1d8) = lbl_8054115C;
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" u8 fn_802DCD0C(char*) {
     return *(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1E8);
 }
