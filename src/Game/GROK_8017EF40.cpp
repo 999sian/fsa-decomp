@@ -816,8 +816,8 @@ extern "C" void fn_8017FB10(u8* self) {
             for (i = 0; i < 30; i++) {
                 s32 id2 = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 6, -1, -1);
                 if (id2 >= 0) {
-                    u8* chip = ActorPool_GetByHandle(GetActorPool(), id2);
-                    if (chip != 0) {
+                    a = GrokGetActor(id2);
+                    if (a != 0) {
                         s32 base = fn_801F6874(dir);
                         s16 ang = base + (s32)(12288.0f - 24576.0f * fn_80154744());
                         f32 c = fn_801544FC(ang);
@@ -825,8 +825,8 @@ extern "C" void fn_8017FB10(u8* self) {
                         v5c[0] = c * (3.0f * fn_80154744() + 2.0f);
                         v5c[1] = s * (3.0f * fn_80154744() + 2.0f);
                         v5c[2] = 8.0f * fn_80154744() + 2.0f;
-                        fn_80182674((f32*)(chip + 0x27c), v5c);
-                        fn_8017EAF8(chip, v5c);
+                        fn_80182674((f32*)(a + 0x27c), v5c);
+                        fn_8017EAF8(a, v5c);
                     }
                 }
             }
@@ -984,7 +984,7 @@ extern "C" void fn_8017FB10(u8* self) {
         *(s32*)(self + 0x254) += 1;
         if (lbl_80539F98 <= 0) {
             lbl_80539F98 = 0;
-            count = 4;
+            count += 2;
             Actor_PlaySound(self, 0x40038, 0);
         } else {
             Actor_PlaySound(self, 0x40033, 0);
