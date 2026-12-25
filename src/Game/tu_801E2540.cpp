@@ -25,7 +25,7 @@ extern "C" u8 fn_801CC820(s32 h, void* pos);
 extern "C" u8 fn_801CC538(s32 h, void* a, void* b, s32 c);
 extern "C" s32 fn_801CC640(s32 h, s32 c, void* pos);
 extern "C" u8 fn_801E1DE8(u8* this_);
-extern "C" void fn_801E1594(u8* this_, s32 id);
+extern "C" void Thnk_SetState(u8* this_, s32 id);
 extern "C" u8 fn_801E1CF8(u8* this_);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* p, s32 idx);
@@ -74,7 +74,7 @@ extern "C" u8 fn_80235448(s32 id);
 extern "C" u8 fn_80235310(s32 id);
 extern "C" void fn_801CB688(s32 a, void* b, s32 c, s32 d);
 extern "C" u8 fn_801E1DE8(u8* this_);
-extern "C" void fn_801E1594(u8* this_, s32 a);
+extern "C" void Thnk_SetState(u8* this_, s32 a);
 extern "C" void Actor_PlaySound(u8* this_, s32 a, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
@@ -92,7 +92,7 @@ extern "C" s32 fn_801E2610(u8* this_) {
         if (fn_801E1CF8(this_) && (fn_80235448(id) || fn_80235310(id))) {
             fn_801CB688(*(s32*)(this_ + 4), this_ + 0xc, 0, 0);
             if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
-                fn_801E1594(this_, 0xd);
+                Thnk_SetState(this_, 0xd);
             } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
                 *(u32*)(this_ + 0x230) |= 0x10000;
                 Actor_PlaySound(this_, 0x4003d, 0);
@@ -123,7 +123,7 @@ extern "C" s32 fn_801E2610(u8* this_) {
                 }
             }
             if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
-                fn_801E1594(this_, 0xd);
+                Thnk_SetState(this_, 0xd);
             }
             ret = 1;
         }
@@ -162,7 +162,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
             if ((u8)ok) {
                 p[0x164] = 1;
                 if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
-                    fn_801E1594(this_, 0xd);
+                    Thnk_SetState(this_, 0xd);
                 } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
                     *(u32*)(this_ + 0x230) |= 0x10000;
                     Actor_PlaySound(this_, 0x4003d, 0);
@@ -219,7 +219,7 @@ extern "C" s32 fn_801E2A98(u8* this_) {
     }
     if (b30 || b28 || (u8)b26) {
         if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
-            fn_801E1594(this_, 0xd);
+            Thnk_SetState(this_, 0xd);
         } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
             *(u32*)(this_ + 0x230) |= 0x10000;
             Actor_PlaySound(this_, 0x4003d, 0);

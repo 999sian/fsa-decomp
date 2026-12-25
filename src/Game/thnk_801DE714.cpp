@@ -37,7 +37,7 @@ extern "C" void fn_801CE2BC(void);
 extern "C" void fn_8021835C(void* this_);
 extern "C" u8 fn_801CCF7C(void);
 extern "C" void* GetActorPool();
-extern "C" void fn_801E1594(void* this_, s32 state);
+extern "C" void Thnk_SetState(void* this_, s32 state);
 extern "C" void fn_8021FDB8(void* this_);
 extern "C" const f32 lbl_8053F488;
 extern "C" const f32 lbl_8053F4AC;
@@ -120,7 +120,7 @@ static inline u8 thnkIsLeft(f32 x, s32 room) {
     if (x < lbl_8053F4A8 * (*(f32*)field + *(f32*)(field + 8))) result = 1;
     return result;
 }
-extern "C" void fn_801E1594(void* this_, s32 state);
+extern "C" void Thnk_SetState(void* this_, s32 state);
 extern f32 lbl_8053F4BC;
 extern f32 lbl_8053F490;
 extern f32 lbl_8053F4C0;
@@ -308,14 +308,14 @@ extern "C" void fn_801DEA70(void* this_) {
     case 0:
         if((u8)pause)break;
         if(*(u16*)(p+0x2cc)) {--*(u16*)(p+0x2cc);break;}
-        if(*(s32*)(p+0x2a8)>=0){*(u32*)(p+0x230)|=0x120000;fn_801E1594(this_,1);break;}
+        if(*(s32*)(p+0x2a8)>=0){*(u32*)(p+0x230)|=0x120000;Thnk_SetState(this_,1);break;}
         if(*(u32*)(p+0x230)&0x40000)break;
         idx=*(s32*)(p+0x2ac);
         if(idx<0 || !ActorPool_GetByHandle(GetActorPool(),idx)) {
             idx=*(s32*)(p+0x2b0);
             if(idx<0 || !ActorPool_GetByHandle(GetActorPool(),idx))break;
         }
-        if(!fn_801E3250(*(s32*)(p+4),0))fn_801E1594(this_,1);
+        if(!fn_801E3250(*(s32*)(p+4),0))Thnk_SetState(this_,1);
         break;
     case 1:
         if(*(u32*)(p+0x230)&0x20000) {
@@ -336,7 +336,7 @@ extern "C" void fn_801DEA70(void* this_) {
             if(*(s32*)(p+0x2a8)!=Talk_GetRequestingPlayer(*(s32*)(p+0x198)))break;
             if(!fn_802308E0(*(s32*)(p+0x2a8)))break;
             f32 v[3];v[0]=lbl_8053F480;v[1]=lbl_8053F480;v[2]=lbl_8053F480;
-            if(fn_8038AD24(*(s32*)(p+0x2a8),0xf0,*(s32*)(p+0x198),*(s32*)(p+4),v,4))fn_801E1594(this_,15);
+            if(fn_8038AD24(*(s32*)(p+0x2a8),0xf0,*(s32*)(p+0x198),*(s32*)(p+4),v,4))Thnk_SetState(this_,15);
             else fn_8023061C(*(s32*)(p+0x2a8),0);
         } else {
             if(*(s32*)(p+0x2bc)>=0 || (*(u32*)(p+0x230)&0x4000) || !found)break;
@@ -344,7 +344,7 @@ extern "C" void fn_801DEA70(void* this_) {
             f32 dy=*(f32*)((char*)found+0x10)-*(f32*)(p+0x10);
             f32 xx=dx*dx;
             f32 yy=dy*dy;
-            if(xx+yy<=lbl_8053F49C)fn_801E1594(this_,2);
+            if(xx+yy<=lbl_8053F49C)Thnk_SetState(this_,2);
         }
         break;
     case 2: {
@@ -355,39 +355,39 @@ extern "C" void fn_801DEA70(void* this_) {
             if(i>=0 && ActorPool_GetByHandle(GetActorPool(),i))height=lbl_8053F4A0;
             else {i=*(s32*)(p+0x2b0);if(i>=0 && ActorPool_GetByHandle(GetActorPool(),i))height=lbl_8053F4A0;}
         }
-        if(*(f32*)(p+0x14)<=height){*(f32*)(p+0x14)=height;fn_801E1594(this_,3);}
+        if(*(f32*)(p+0x14)<=height){*(f32*)(p+0x14)=height;Thnk_SetState(this_,3);}
         break;
     }
     case 3:fn_801E002C(this_,found);break;
     case 4: {
         f32 z=*(f32*)(p+0x14);
         const f32 limit=30.0f;
-        if(z>=limit){*(f32*)(p+0x14)=limit;fn_801E1594(this_,1);}break;
+        if(z>=limit){*(f32*)(p+0x14)=limit;Thnk_SetState(this_,1);}break;
     }
     case 5:
         if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270)) {
             *(s32*)(p+0x98)=GetOppositeDir(*(s32*)(p+0x98));
             f32 limit=lbl_8053F4A4;
-            if(*(f32*)(p+0x14)>=limit){*(f32*)(p+0x14)=limit;fn_801E1594(this_,1);}
-            else fn_801E1594(this_,4);
+            if(*(f32*)(p+0x14)>=limit){*(f32*)(p+0x14)=limit;Thnk_SetState(this_,1);}
+            else Thnk_SetState(this_,4);
         }break;
     case 6:
         if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270)){
             *(s32*)(p+0x98)=GetOppositeDir(*(s32*)(p+0x98));
-            if(*(s32*)(p+0x2d0)>=0){fn_801E1594(this_,*(s32*)(p+0x2d0));*(s32*)(p+0x2d0)=-1;}
-            else fn_801E1594(this_,1);
+            if(*(s32*)(p+0x2d0)>=0){Thnk_SetState(this_,*(s32*)(p+0x2d0));*(s32*)(p+0x2d0)=-1;}
+            else Thnk_SetState(this_,1);
         }break;
     case 7:fn_801DF9D8(this_,found);break;
-    case 8:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))fn_801E1594(this_,9);break;
-    case 9:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))fn_801E1594(this_,10);break;
+    case 8:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))Thnk_SetState(this_,9);break;
+    case 9:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))Thnk_SetState(this_,10);break;
     case 10:
         if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270) && fn_801D0DD4(this_)){
-            if(fn_801E2F40(this_))fn_801E1594(this_,14);else fn_801E1594(this_,11);
+            if(fn_801E2F40(this_))Thnk_SetState(this_,14);else Thnk_SetState(this_,11);
         }break;
-    case 11:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))fn_801E1594(this_,12);break;
+    case 11:if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))Thnk_SetState(this_,12);break;
     case 12:
         if((u8)pause || !AnmSeqCtrl_IsEndStop(p+0x270))break;
-        if(*(s32*)(p+0x24c)>=*(s32*)(p+0x250)){fn_801E1594(this_,13);break;}
+        if(*(s32*)(p+0x24c)>=*(s32*)(p+0x250)){Thnk_SetState(this_,13);break;}
         {s32 i=fn_801D05F8(this_,p+0xc,lbl_8053F480);if(i>=0){
             s32 dir=fn_801D0020(this_,p+0xc,i,0);
             if(dir!=*(s32*)(p+0x98)){*(s32*)(p+0x98)=dir;AnmSeqCtrl_SetSeq(p+0x270,*(s32*)(p+0x98)+8,0,0);}
@@ -424,9 +424,9 @@ extern "C" void fn_801DEA70(void* this_) {
                 }
                 if (*(f32*)(p + 0x14) >= 30.0f) {
                     *(f32*)(p + 0x14) = 30.0f;
-                    fn_801E1594(this_, 1);
+                    Thnk_SetState(this_, 1);
                 } else {
-                    fn_801E1594(this_, 4);
+                    Thnk_SetState(this_, 4);
                 }
                 break;
             case 7: {
@@ -448,7 +448,7 @@ extern "C" void fn_801DEA70(void* this_) {
                 } else {
                     *(f32*)(p + 0x2c4) = lower;
                 }
-                fn_801E1594(this_, 5);
+                Thnk_SetState(this_, 5);
                 break;
             }
             default: {
@@ -467,13 +467,13 @@ extern "C" void fn_801DEA70(void* this_) {
                     break;
                 }
                 if (hit) {
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                 } else {
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                 }
                 break;
@@ -485,14 +485,14 @@ extern "C" void fn_801DEA70(void* this_) {
         if(lbl_8053F480!=*(f32*)(p+0x54)){
             fn_801CD950(p+0x54,lbl_8053F480,lbl_8053F4B0);
             *(f32*)(p+0x58)=*(f32*)(p+0x54);*(f32*)(p+0x5c)=*(f32*)(p+0x54);
-        }else fn_801E1594(this_,0);
+        }else Thnk_SetState(this_,0);
         break;
     case 15:
         if(!fn_803865B8(*(s32*)(p+0x2a8)))break;
         if(fn_8037EFB4(*(s32*)(p+0x2a8))==0) {
-            if(fn_80236228(*(s32*)(p+0x2a8))<20){if(fn_8038470C(*(s32*)(p+0x2a8),0xf1))fn_801E1594(this_,17);}
-            else {if(fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))fn_801E1594(this_,18);}
-        }else {if(fn_8038470C(*(s32*)(p+0x2a8),0xf2))fn_801E1594(this_,16);}
+            if(fn_80236228(*(s32*)(p+0x2a8))<20){if(fn_8038470C(*(s32*)(p+0x2a8),0xf1))Thnk_SetState(this_,17);}
+            else {if(fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);}
+        }else {if(fn_8038470C(*(s32*)(p+0x2a8),0xf2))Thnk_SetState(this_,16);}
         break;
     case 16:
         if(fn_803865B8(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198))){
@@ -527,9 +527,9 @@ extern "C" void fn_801DEA70(void* this_) {
                 }
                 if (*(f32*)(p + 0x14) >= 30.0f) {
                     *(f32*)(p + 0x14) = 30.0f;
-                    fn_801E1594(this_, 1);
+                    Thnk_SetState(this_, 1);
                 } else {
-                    fn_801E1594(this_, 4);
+                    Thnk_SetState(this_, 4);
                 }
                 break;
             case 7: {
@@ -551,7 +551,7 @@ extern "C" void fn_801DEA70(void* this_) {
                 } else {
                     *(f32*)(p + 0x2c4) = lower;
                 }
-                fn_801E1594(this_, 5);
+                Thnk_SetState(this_, 5);
                 break;
             }
             default: {
@@ -570,13 +570,13 @@ extern "C" void fn_801DEA70(void* this_) {
                     break;
                 }
                 if (hit) {
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                 } else {
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                 }
                 break;
@@ -585,7 +585,7 @@ extern "C" void fn_801DEA70(void* this_) {
         }
         }break;
     case 17:
-        if(fn_803865B8(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))fn_801E1594(this_,18);
+        if(fn_803865B8(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);
         break;
     case 18:{
         f32 height=lbl_8053F498;
@@ -634,9 +634,9 @@ extern "C" void fn_801DEA70(void* this_) {
                 }
                 if (*(f32*)(p + 0x14) >= 30.0f) {
                     *(f32*)(p + 0x14) = 30.0f;
-                    fn_801E1594(this_, 1);
+                    Thnk_SetState(this_, 1);
                 } else {
-                    fn_801E1594(this_, 4);
+                    Thnk_SetState(this_, 4);
                 }
                 break;
             case 7: {
@@ -658,7 +658,7 @@ extern "C" void fn_801DEA70(void* this_) {
                 } else {
                     *(f32*)(p + 0x2c4) = lower;
                 }
-                fn_801E1594(this_, 5);
+                Thnk_SetState(this_, 5);
                 break;
             }
             default: {
@@ -677,13 +677,13 @@ extern "C" void fn_801DEA70(void* this_) {
                     break;
                 }
                 if (hit) {
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                 } else {
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                 }
                 break;
@@ -724,9 +724,9 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                     break;
                 }
                 if (hit) {
-                    fn_801E1594(this_, 6);
+                    Thnk_SetState(this_, 6);
                 } else {
-                    fn_801E1594(this_, 1);
+                    Thnk_SetState(this_, 1);
                 }
             }
         } else {
@@ -762,9 +762,9 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                     }
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                     break;
                 case 7: {
@@ -786,7 +786,7 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                     } else {
                         *(f32*)(p + 0x2c4) = lower;
                     }
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                     break;
                 }
                 default: {
@@ -805,13 +805,13 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                         break;
                     }
                     if (hit) {
-                        fn_801E1594(this_, 5);
+                        Thnk_SetState(this_, 5);
                     } else {
                         if (*(f32*)(p + 0x14) >= 30.0f) {
                             *(f32*)(p + 0x14) = 30.0f;
-                            fn_801E1594(this_, 1);
+                            Thnk_SetState(this_, 1);
                         } else {
-                            fn_801E1594(this_, 4);
+                            Thnk_SetState(this_, 4);
                         }
                     }
                     break;
@@ -837,9 +837,9 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                 break;
             }
             if (hit) {
-                fn_801E1594(this_, 6);
+                Thnk_SetState(this_, 6);
             } else {
-                fn_801E1594(this_, 1);
+                Thnk_SetState(this_, 1);
             }
         }
     } else {
@@ -873,9 +873,9 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                 }
                 if (*(f32*)(p + 0x14) >= 30.0f) {
                     *(f32*)(p + 0x14) = 30.0f;
-                    fn_801E1594(this_, 1);
+                    Thnk_SetState(this_, 1);
                 } else {
-                    fn_801E1594(this_, 4);
+                    Thnk_SetState(this_, 4);
                 }
                 break;
             case 7: {
@@ -897,7 +897,7 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                 } else {
                     *(f32*)(p + 0x2c4) = lower;
                 }
-                fn_801E1594(this_, 5);
+                Thnk_SetState(this_, 5);
                 break;
             }
             default: {
@@ -916,13 +916,13 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                     break;
                 }
                 if (hit) {
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                 } else {
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                 }
                 break;
@@ -981,7 +981,7 @@ if(!found) {
                     case 0: if(v<*(f32*)(p+0xc)-lbl_8053F4AC)hit=1;break;
                     case 1: if(lbl_8053F4AC+*(f32*)(p+0xc)<v)hit=1;break;
                     }
-                    if(hit)fn_801E1594(this_,6);else fn_801E1594(this_,1);
+                    if(hit)Thnk_SetState(this_,6);else Thnk_SetState(this_,1);
                 } else {
                                 *(u32*)(p + 0x230) |= 0x4000;
             *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
@@ -1015,9 +1015,9 @@ if(!found) {
                     }
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                     break;
                 case 7: {
@@ -1039,7 +1039,7 @@ if(!found) {
                     } else {
                         *(f32*)(p + 0x2c4) = lower;
                     }
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                     break;
                 }
                 default: {
@@ -1058,13 +1058,13 @@ if(!found) {
                         break;
                     }
                     if (hit) {
-                        fn_801E1594(this_, 5);
+                        Thnk_SetState(this_, 5);
                     } else {
                         if (*(f32*)(p + 0x14) >= 30.0f) {
                             *(f32*)(p + 0x14) = 30.0f;
-                            fn_801E1594(this_, 1);
+                            Thnk_SetState(this_, 1);
                         } else {
-                            fn_801E1594(this_, 4);
+                            Thnk_SetState(this_, 4);
                         }
                     }
                     break;
@@ -1103,9 +1103,9 @@ if(!found) {
                 }
                 if (*(f32*)(p + 0x14) >= 30.0f) {
                     *(f32*)(p + 0x14) = 30.0f;
-                    fn_801E1594(this_, 1);
+                    Thnk_SetState(this_, 1);
                 } else {
-                    fn_801E1594(this_, 4);
+                    Thnk_SetState(this_, 4);
                 }
                 break;
             case 7: {
@@ -1127,7 +1127,7 @@ if(!found) {
                 } else {
                     *(f32*)(p + 0x2c4) = lower;
                 }
-                fn_801E1594(this_, 5);
+                Thnk_SetState(this_, 5);
                 break;
             }
             default: {
@@ -1146,13 +1146,13 @@ if(!found) {
                     break;
                 }
                 if (hit) {
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                 } else {
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                 }
                 break;
@@ -1228,9 +1228,9 @@ if(!found) {
                 }
                 if (*(f32*)(p + 0x14) >= 30.0f) {
                     *(f32*)(p + 0x14) = 30.0f;
-                    fn_801E1594(this_, 1);
+                    Thnk_SetState(this_, 1);
                 } else {
-                    fn_801E1594(this_, 4);
+                    Thnk_SetState(this_, 4);
                 }
                 break;
             case 7: {
@@ -1252,7 +1252,7 @@ if(!found) {
                 } else {
                     *(f32*)(p + 0x2c4) = lower;
                 }
-                fn_801E1594(this_, 5);
+                Thnk_SetState(this_, 5);
                 break;
             }
             default: {
@@ -1271,13 +1271,13 @@ if(!found) {
                     break;
                 }
                 if (hit) {
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                 } else {
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                 }
                 break;
@@ -1318,9 +1318,9 @@ if(!found) {
                 }
                 if (*(f32*)(p + 0x14) >= 30.0f) {
                     *(f32*)(p + 0x14) = 30.0f;
-                    fn_801E1594(this_, 1);
+                    Thnk_SetState(this_, 1);
                 } else {
-                    fn_801E1594(this_, 4);
+                    Thnk_SetState(this_, 4);
                 }
                 break;
             case 7: {
@@ -1342,7 +1342,7 @@ if(!found) {
                 } else {
                     *(f32*)(p + 0x2c4) = lower;
                 }
-                fn_801E1594(this_, 5);
+                Thnk_SetState(this_, 5);
                 break;
             }
             default: {
@@ -1361,13 +1361,13 @@ if(!found) {
                     break;
                 }
                 if (hit) {
-                    fn_801E1594(this_, 5);
+                    Thnk_SetState(this_, 5);
                 } else {
                     if (*(f32*)(p + 0x14) >= 30.0f) {
                         *(f32*)(p + 0x14) = 30.0f;
-                        fn_801E1594(this_, 1);
+                        Thnk_SetState(this_, 1);
                     } else {
-                        fn_801E1594(this_, 4);
+                        Thnk_SetState(this_, 4);
                     }
                 }
                 break;
@@ -1449,11 +1449,11 @@ extern "C" void fn_801E0CF4(char* actor) {
         if ((work->mFlags & 0x4000) != 0 &&
             __fabsf(work->mGoal[0] - work->mPosX) < lbl_8053F488 &&
             __fabsf(work->mGoal[1] - work->mPosY) < lbl_8053F488) {
-            fn_801E1594(self, 0);
+            Thnk_SetState(self, 0);
             return;
         }
         if (IsGbaRoom(work->mRoom) && fn_801CD290(work->mRoom) == 0) {
-            fn_801E1594(self, 0);
+            Thnk_SetState(self, 0);
             return;
         }
         if ((*(volatile u32*)(self + 0x230) & 0x10000) != 0) {
@@ -1464,7 +1464,7 @@ extern "C" void fn_801E0CF4(char* actor) {
                 *(s32*)(self + 0x98) = GetOppositeDir(*(s32*)(self + 0x98));
                 *(s32*)(self + 0x2d0) = -1;
             } }
-            fn_801E1594(self, 8);
+            Thnk_SetState(self, 8);
         } else {
             animation = *(s32*)(self + 0x278);
             switch (animation) {case 0xd: case 0xe:
@@ -1482,7 +1482,7 @@ extern "C" void fn_801E0CF4(char* actor) {
                 if (work->mPlayer>=0 && work->mPlayer!=-1) {
                     if (thnkResetCached(self, state, flags, playerFlag)) {
                         work->mPlayer = -1;
-                        fn_801E1594(self, 7);
+                        Thnk_SetState(self, 7);
                     }
                 }
                 break;
@@ -1533,7 +1533,7 @@ extern "C" void fn_801E0CF4(char* actor) {
             }
             if (changeState) {
                 *(s32*)(self + 0x2d0) = work->mState;
-                fn_801E1594(self, 6);
+                Thnk_SetState(self, 6);
             }
         }
 checkInteraction:
@@ -1541,7 +1541,7 @@ checkInteraction:
         switch (work->mState) { case 0xb: case 0xc: changeState = 1; }
         if (changeState) {
             if (fn_801E2F40(self)) {
-                fn_801E1594(self, 0xe);
+                Thnk_SetState(self, 0xe);
             } else {
                 fn_801E2EE4(self);
             }
@@ -1553,7 +1553,7 @@ checkInteraction:
     }
 }
 
-extern "C" void fn_801E1594(void* this_, s32 state);
+extern "C" void Thnk_SetState(void* this_, s32 state);
 extern "C" s32 fn_801F750C(void* mgr, void* a, s32 b);
 extern "C" s32 fn_801F7464(void* mgr, void* a, s32 b);
 extern "C" s32 fn_801F732C(void* mgr, void* a, f32 f, void* p5, void* p6, s32 c);
@@ -1612,11 +1612,11 @@ extern "C" void fn_801E1300(void* this_) {
             *(s32*)(p + 0x2b4) = fn_801F732C(GetActorPool(), *(void**)(p + 4), lbl_8053F4B4, p + 0xc, p + 0xc, *(s32*)(p + 0x2b8));
         }
     }
-    if (thnkShouldReset(this_)) fn_801E1594(this_, 7);
+    if (thnkShouldReset(this_)) Thnk_SetState(this_, 7);
 }
 
 // Initializes the THNK actor's movement, animation, and timer for its next state.
-extern "C" void fn_801E1594(void* actor, s32 nextState) {
+extern "C" void Thnk_SetState(void* actor, s32 nextState) {
     u8 targetOnLeft;
     char* bounds;
     void* targetActor;
