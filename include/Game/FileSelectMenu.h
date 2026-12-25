@@ -10,6 +10,7 @@ enum { FILE_SELECT_SAVE_SIZE = 3 * 0xc8 }; // the three save files, as written t
 // FileSelectMenu::mState; indexes the handler table lbl_804AFD70.
 enum FileSelectState {
     FILE_SELECT_COPY_TRANSITION = 0x14,
+    FILE_SELECT_COPY_CONFIRM = 0x1b, // yes/no buttons after the destination file was chosen
     FILE_SELECT_ERASE_WRITE = 0x21, // waits for the memory card after a file was erased
     FILE_SELECT_ERASE_FILE = 0x22,  // plays the erase animation, then resets the file
     FILE_SELECT_ERASE_COMPLETE = 0x23,
