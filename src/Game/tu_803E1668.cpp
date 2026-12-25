@@ -3143,8 +3143,10 @@ static inline void RowC(u8* p, s32 screen, const u64* names, s32 row, s32 offset
     }
 }
 static inline void RowD(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
-    for (int i = 0; i < n; i++) {
-        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*(const u64*)((const u8*)names + i * 8));
+    int i;
+    const u64* tag = names;
+    for (i = 0; i < n; i++, tag++) {
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*tag);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((p + row * n + i)[offset], factor));
     }
 }
