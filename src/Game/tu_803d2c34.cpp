@@ -221,7 +221,7 @@ void fn_804316EC(void*);
 void fn_80440EE8(void*);
 extern void* lbl_8053AED8;
 extern struct MCGrc { u8 pad[0x10]; const J2DGrafContext* ctx; }* lbl_8053AB10;
-BOOL fn_80431A9C(void*, s32, s32, u8*);
+BOOL MsgWindow_Open(void*, s32, s32, u8*);
 void fn_80382B48(char* dst, u32 id, s32 a, char* yes, char* no);
 void fn_8037EB0C(f32* a, f32* b, f32* c, f32* d, u8* e);
 void fn_804310CC(void*);
@@ -587,7 +587,7 @@ void fn_803D4DB0(MemCardMenu* self) {
             self->f50 = self->f54;
             u32 m = self->f50;
             if (m == 0x6b || m - 0x6c <= 2 || m - 0x70 <= 1 || m == 0x77 || m == 0x7c) {
-                fn_80431A9C(lbl_8053AEC0, m, 0, NULL);
+                MsgWindow_Open(lbl_8053AEC0, m, 0, NULL);
                 self->f2173 = 0;
                 self->f2174 = 2;
                 if (self->f216f != 0) {

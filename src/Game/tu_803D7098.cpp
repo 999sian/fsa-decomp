@@ -330,7 +330,7 @@ extern "C" void fn_803D7098(u8* screen) {
 
 
 extern "C" u32 Pad_IsRepeated(void*, s32, s32);
-extern "C" void fn_80431A9C(void*, s32, s32, void*);
+extern "C" void MsgWindow_Open(void*, s32, s32, void*);
 extern "C" s32 fn_804317AC(void*);
 extern "C" s32 fn_80431740(void*);
 extern "C" void fn_804310BC(void*);
@@ -360,7 +360,7 @@ extern "C" void fn_803D75B0(u8* self) {
    } else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)!=0) {
     *(s16*)(self+0x72)=0;self[0x7a]=2;self[0x79]=self[0x78];
     if(self[0x78]==0) {self[0x76]=8;PlayMenuSound(gSoundMgr,11,-1);}
-    else {fn_80431A9C(lbl_8053AEC0,0x10b,0,self+0x78);self[0x7f]=2;PlayMenuSound(gSoundMgr,12,-1);}
+    else {MsgWindow_Open(lbl_8053AEC0,0x10b,0,self+0x78);self[0x7f]=2;PlayMenuSound(gSoundMgr,12,-1);}
     *(s16*)(self+0x6e)=1;
    } break;
   case 2:

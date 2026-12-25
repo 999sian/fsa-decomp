@@ -213,7 +213,7 @@ extern "C" void fn_80436668(void* p);
 extern "C" void PlayMenuSound(void* mgr, s32 id, s32 a);
 extern void* lbl_8053AEC0;
 extern "C" void fn_8043670C(void* p, s32 a);
-extern "C" void fn_80431A9C(void* mgr, s32 id, u8 v, s32 a);
+extern "C" void MsgWindow_Open(void* mgr, s32 id, u8 v, s32 a);
 extern "C" u8 fn_80402940(void* p, s32 id, f32 a, f32 b, s32 c);
 #include "Game/ItemBase.h"
 extern "C" u8* sManager__8JUTVideo;
@@ -731,9 +731,9 @@ extern "C" void fn_803E3564(u8* p) {
 extern "C" void fn_803E3C00(u8* param_1) {
     s32 n = *(s32*)(param_1 + 0x1bc);
     if (n == 0) {
-        fn_80431A9C(lbl_8053AEC0, 0xa9, (u8)(n + 1), 0);
+        MsgWindow_Open(lbl_8053AEC0, 0xa9, (u8)(n + 1), 0);
     } else {
-        fn_80431A9C(lbl_8053AEC0, 0xc4, (u8)(n + 1), 0);
+        MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(n + 1), 0);
     }
     param_1[0x26c] = 0;
     *(s32*)(param_1 + 0x1d8) = *(s32*)(param_1 + 0x1d4);
@@ -2050,9 +2050,9 @@ extern "C" void fn_803E9EE8(u8* menu) {
 
     if (menu[0x26c] == 0xff) {
         if (*(s32*)(menu + 0x1bc) == 0) {
-            fn_80431A9C(lbl_8053AEC0, 0xa9, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
+            MsgWindow_Open(lbl_8053AEC0, 0xa9, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
         } else {
-            fn_80431A9C(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
+            MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
         }
         menu[0x26c] = 0;
         *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);
@@ -2071,9 +2071,9 @@ extern "C" void fn_803E9EE8(u8* menu) {
             *(s32*)(menu + 0x1d4) = 6;
         } else {
             if (*(s32*)(menu + 0x1bc) == 0) {
-                fn_80431A9C(lbl_8053AEC0, 0xa9, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
+                MsgWindow_Open(lbl_8053AEC0, 0xa9, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
             } else {
-                fn_80431A9C(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
+                MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
             }
             menu[0x26c] = 0;
             *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);

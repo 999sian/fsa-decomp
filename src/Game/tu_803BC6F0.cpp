@@ -4936,7 +4936,7 @@ extern "C" void* lbl_8053AED8;
 extern "C" void fn_80431174(void* a, u8 b);
 extern "C" u8 fn_802B1DCC(void* a);
 extern "C" void fn_80440BF4(void* a, s32 b);
-extern "C" void fn_80431A9C(void* a, u64 b);
+extern "C" void MsgWindow_Open(void* a, u64 b);
 extern "C" s32 fn_804317AC(void* a);
 extern "C" s32 fn_80431740(void* a);
 extern "C" f32 lbl_80543460;
@@ -5035,10 +5035,10 @@ extern "C" void fn_803CE9EC(u8* menuBytes) {
             messageId = *(s32*)(menuBytes + 0x7c);
             if (messageId != 0) {
                 if (messageId == 0x50 || messageId == 0x53 || messageId == 0x57 || messageId == 0x5c || messageId == 0x84 || messageId == 0x256) {
-                    ((void (*)(void*, u32, s32, void*))fn_80431A9C)(lbl_8053AEC0, messageId, 0, menuBytes + 0x114);
+                    ((void (*)(void*, u32, s32, void*))MsgWindow_Open)(lbl_8053AEC0, messageId, 0, menuBytes + 0x114);
                     menuBytes[0x1a3] = 0;
                 } else {
-                    ((void (*)(void*, u32, s32, void*))fn_80431A9C)(lbl_8053AEC0, messageId, 0, 0);
+                    ((void (*)(void*, u32, s32, void*))MsgWindow_Open)(lbl_8053AEC0, messageId, 0, 0);
                     menuBytes[0x1a3] = 0;
                 }
                 menuBytes[0x116] = 2;

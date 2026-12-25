@@ -612,7 +612,7 @@ BOOL fn_80431900(T80431_Owner* self, s32 a, s32 b, u8* out) {
     return FALSE;
 }
 
-BOOL fn_80431A9C(T80431_Owner* self, s32 a, s32 b, u8* out) {
+BOOL MsgWindow_Open(T80431_Owner* self, s32 a, s32 b, u8* out) {
     if (!self->active) {
         fn_8042EF9C(self, ((J2DTextBox*)self->screen->search('Twt01'))->getStringPtr(), a, b);
         if (out != NULL) {

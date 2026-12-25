@@ -102,7 +102,7 @@ extern const f32 lbl_805437CC;
 extern "C" u8 lbl_80529DEC[];
 
 extern "C" void fn_8043670C(void* p, s32 a);
-extern "C" void fn_80431A9C(void* p, s32 a, u8 b, s32 c);
+extern "C" void MsgWindow_Open(void* p, s32 a, u8 b, s32 c);
 extern void* lbl_8053AEC0;
 extern void* gSoundMgr;
 extern "C" void fn_80436668(void* p);
@@ -690,7 +690,7 @@ extern "C" void fn_803F267C(u8* self) {
 }
 
 extern "C" void fn_803F2AEC(u8* p) {
-    fn_80431A9C(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(p + 0x1ac) + 2), 0);
+    MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(p + 0x1ac) + 2), 0);
     *(u8*)(p + 0x25c) = 0;
     *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
     *(s32*)(p + 0x1c4) = 6;
@@ -1991,7 +1991,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
     JGeometry::TVec3f secondEffectPos;
 
     if (menu[0x25c] == 0xff) {
-        fn_80431A9C(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1ac) + 2), 0);
+        MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1ac) + 2), 0);
         menu[0x25c] = 0;
         *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
         *(s32*)(menu + 0x1c4) = 6;
@@ -2012,7 +2012,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
             *(s32*)(menu + 0x1c4) = 4;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
-            fn_80431A9C(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1ac) + 2), 0);
+            MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1ac) + 2), 0);
             menu[0x25c] = 0;
             *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
             *(s32*)(menu + 0x1c4) = 6;

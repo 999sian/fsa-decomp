@@ -62,7 +62,7 @@ extern "C" u32 Pad_IsRepeated(void*, s32, s32);
 extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
-extern "C" void fn_80431A9C(void*, s32, s32, u8*);
+extern "C" void MsgWindow_Open(void*, s32, s32, u8*);
 extern "C" void fn_80431174(void*, u8);
 extern "C" s32 fn_80431740(void*);
 extern "C" s32 fn_804317AC(void*);
@@ -89,7 +89,7 @@ static inline void MenuLayout8045(T80454DEC* self, f32 off) {
         }
     }
 }
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" s32 fn_80453B14(T80454DEC* self) {
     s32 v;
     f32 off;
@@ -171,7 +171,8 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         }
         {
             s16 t = self->field20;
-            v = t >= 5 ? 10 - t : t;
+            v = 10 - t;
+            if (t < 5) v = t;
         }
         off = lbl_80543E48 * (f32)(v * v) / lbl_80543E4C;
         self->screen->search(0x506b656e633031ULL)->move(self->left[self->selected], self->top[self->selected] + off);
@@ -237,7 +238,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
     case 0xd:
         if (fn_80402940(self->panel, 0xa, 0, lbl_80543E44, lbl_80543E50)) {
             self->state = 7;
-            fn_80431A9C(lbl_8053AEC0, 0x10a, 0, ((u8*)self) + 0x55);
+            MsgWindow_Open(lbl_8053AEC0, 0x10a, 0, ((u8*)self) + 0x55);
         }
         break;
     case 7:
@@ -311,7 +312,6 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
     }
     return 0;
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_80454A00(u8* p) {
     fn_8013B490(lbl_8053AB10);
     draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 4), 1.0f, 1.0f, *(void**)((u8*)lbl_8053AB10 + 0x10));
