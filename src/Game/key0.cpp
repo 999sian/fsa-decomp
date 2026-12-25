@@ -619,113 +619,118 @@ extern "C" BOOL Key_IsOnLift(void* unused, u8* p, f32* rect) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void Key_RideLift(u8* p) {
+/* Lets the key ride moving platforms (LIFT, LIF2, CLOD, OBLF, SSLF): while it stays on the
+ * lift held in +0x298 it moves with it, otherwise it looks for another lift under its
+ * (temporarily widened) hit box. Picked-up, high or falling keys ride nothing. */
+extern "C" void Key_RideLift(u8* key) {
     s32 room;
     s32 type;
-    u8* firstObj;
+    u8* lift;
     s32 count;
-    u8* loopObj;
-    s32 idx;
+    u8* candidate;
+    s32 handle;
     s32 i;
-    room = *(s32*)(p + 4);
-    u8* base = (u8*)fn_802D6A9C();
-    if ((base + 0x10000)[room + 0x31df] != 0 || *(f32*)(p + 0x14) > lbl_80540C98 ||
-        *(f32*)(p + 0x44) > lbl_80540C74) {
-        *(s32*)(p + 0x298) = -1;
+    room = *(s32*)(key + 4);
+    u8* stage = (u8*)fn_802D6A9C();
+    if ((stage + 0x10000)[room + 0x31df] != 0 || *(f32*)(key + 0x14) > lbl_80540C98 ||
+        *(f32*)(key + 0x44) > lbl_80540C74) {
+        *(s32*)(key + 0x298) = -1;
         return;
     }
-    if (*(s32*)(p + 0x280) == 0) {
-        *(f32*)(p + 0x60) = lbl_80540C8C;
-        *(f32*)(p + 0x64) = lbl_80540C9C;
-        *(f32*)(p + 0x68) = lbl_80540C98;
-        *(f32*)(p + 0x6c) = lbl_80540C94;
-    } else if (*(s32*)(p + 0x280) == 1 || *(s32*)(p + 0x280) >= 6) {
-        *(f32*)(p + 0x60) = lbl_80540C9C;
-        *(f32*)(p + 0x64) = lbl_80540C9C;
-        *(f32*)(p + 0x68) = lbl_80540C94;
-        *(f32*)(p + 0x6c) = lbl_80540C94;
+    if (*(s32*)(key + 0x280) == 0) {
+        *(f32*)(key + 0x60) = lbl_80540C8C;
+        *(f32*)(key + 0x64) = lbl_80540C9C;
+        *(f32*)(key + 0x68) = lbl_80540C98;
+        *(f32*)(key + 0x6c) = lbl_80540C94;
+    } else if (*(s32*)(key + 0x280) == 1 || *(s32*)(key + 0x280) >= 6) {
+        *(f32*)(key + 0x60) = lbl_80540C9C;
+        *(f32*)(key + 0x64) = lbl_80540C9C;
+        *(f32*)(key + 0x68) = lbl_80540C94;
+        *(f32*)(key + 0x6c) = lbl_80540C94;
     } else {
         f32 b;
         f32 a;
         a = lbl_80540CA0;
         b = lbl_80540C80;
-        *(f32*)(p + 0x60) = a;
-        *(f32*)(p + 0x64) = a;
-        *(f32*)(p + 0x68) = b;
-        *(f32*)(p + 0x6c) = b;
+        *(f32*)(key + 0x60) = a;
+        *(f32*)(key + 0x64) = a;
+        *(f32*)(key + 0x68) = b;
+        *(f32*)(key + 0x6c) = b;
     }
+    /* copy the lift-test box, then restore the normal hit box */
     f32 rect[4];
-    rect[0] = *(f32*)(p+0x60);
-    rect[1] = *(f32*)(p+0x64);
-    rect[2] = *(f32*)(p+0x68);
-    rect[3] = *(f32*)(p+0x6c);
-    if (*(s32*)(p + 0x280) == 0) {
+    rect[0] = *(f32*)(key+0x60);
+    rect[1] = *(f32*)(key+0x64);
+    rect[2] = *(f32*)(key+0x68);
+    rect[3] = *(f32*)(key+0x6c);
+    if (*(s32*)(key + 0x280) == 0) {
         f32 b;
         f32 a;
         a = lbl_80540CA0;
         b = lbl_80540CA4;
-        *(f32*)(p+0x60) = a;
+        *(f32*)(key+0x60) = a;
         a = lbl_80540C80;
-        *(f32*)(p+0x64) = b;
+        *(f32*)(key+0x64) = b;
         b = lbl_80540C84;
-        *(f32*)(p+0x68) = a;
-        *(f32*)(p+0x6c) = b;
-    } else if (*(s32*)(p + 0x280) == 1 || *(s32*)(p + 0x280) >= 6) {
-        *(f32*)(p + 0x60) = lbl_80540CA4;
-        *(f32*)(p + 0x64) = lbl_80540CA4;
-        *(f32*)(p + 0x68) = lbl_80540C84;
-        *(f32*)(p + 0x6c) = lbl_80540C84;
+        *(f32*)(key+0x68) = a;
+        *(f32*)(key+0x6c) = b;
+    } else if (*(s32*)(key + 0x280) == 1 || *(s32*)(key + 0x280) >= 6) {
+        *(f32*)(key + 0x60) = lbl_80540CA4;
+        *(f32*)(key + 0x64) = lbl_80540CA4;
+        *(f32*)(key + 0x68) = lbl_80540C84;
+        *(f32*)(key + 0x6c) = lbl_80540C84;
     } else {
-        *(f32*)(p + 0x60) = lbl_80540CA8;
-        *(f32*)(p + 0x64) = lbl_80540CA8;
-        *(f32*)(p + 0x68) = lbl_80540C88;
-        *(f32*)(p + 0x6c) = lbl_80540C88;
+        *(f32*)(key + 0x60) = lbl_80540CA8;
+        *(f32*)(key + 0x64) = lbl_80540CA8;
+        *(f32*)(key + 0x68) = lbl_80540C88;
+        *(f32*)(key + 0x6c) = lbl_80540C88;
     }
-    ((JGeometry::TBox2<f32>*)rect)->addPos(*(f32*)(p+0xc), *(f32*)(p+0x10));
-    type = *(s32*)(p + 4);
-    base = (u8*)fn_802D6A9C();
-    f32* off;
+    ((JGeometry::TBox2<f32>*)rect)->addPos(*(f32*)(key+0xc), *(f32*)(key+0x10));
+    /* to screen space: subtract the TV (rooms < 8) or GBA scroll */
+    type = *(s32*)(key + 4);
+    stage = (u8*)fn_802D6A9C();
+    f32* scroll;
     if (type < 8) {
-        off = (f32*)(base + 0xcc);
+        scroll = (f32*)(stage + 0xcc);
     } else {
-        off = (f32*)(base + 0xdc);
+        scroll = (f32*)(stage + 0xdc);
     }
-    f32 ox = -off[0];
-    f32 oy = -off[1];
+    f32 ox = -scroll[0];
+    f32 oy = -scroll[1];
     rect[0] += ox;
     rect[1] += oy;
     rect[2] += ox;
     rect[3] += oy;
 
-    JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
-    JGeometry::TVec3<f32>& last = *(JGeometry::TVec3<f32>*)(p + 0x254);
-    idx = *(s32*)(p + 0x298);
-    if (idx != -1) {
-        u32* ent = (u32*)((u8*)GetActorPool() + idx * 4);
-        firstObj = (u8*)ent[2];
-        if ((u8)Key_IsOnLift(p, firstObj, rect)) {
-            JGeometry::TVec3<f32>& opos = *(JGeometry::TVec3<f32>*)(firstObj + 0xc);
+    JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(key + 0xc);
+    JGeometry::TVec3<f32>& lastLiftPos = *(JGeometry::TVec3<f32>*)(key + 0x254);
+    handle = *(s32*)(key + 0x298);
+    if (handle != -1) {
+        u32* entry = (u32*)((u8*)GetActorPool() + handle * 4);
+        lift = (u8*)entry[2];
+        if ((u8)Key_IsOnLift(key, lift, rect)) {
+            JGeometry::TVec3<f32>& liftPos = *(JGeometry::TVec3<f32>*)(lift + 0xc);
             pos.z = lbl_80540C74;
-            JGeometry::TVec3<f32> d(opos);
-            d.sub(last);
-            pos.add(d);
-            last = opos;
+            JGeometry::TVec3<f32> delta(liftPos);
+            delta.sub(lastLiftPos);
+            pos.add(delta);
+            lastLiftPos = liftPos;
             return;
         }
     }
-    *(s32*)(p + 0x298) = -1;
-    u8* mgr = (u8*)GetActorPool();
-    count = *(s32*)(mgr + 0x1008);
+    *(s32*)(key + 0x298) = -1;
+    u8* pool = (u8*)GetActorPool();
+    count = *(s32*)(pool + 0x1008);
     i=0;
-    for (idx = 0; i < count; idx+=4, i++) {
-        if (i == *(s32*)(p + 0x198)) {
+    for (handle = 0; i < count; handle+=4, i++) {
+        if (i == *(s32*)(key + 0x198)) {
             continue;
         }
-        loopObj = (u8*)*(u32*)((u8*)GetActorPool() + 8 + idx);
-        if ((u8)Key_IsOnLift(p, loopObj, rect)) {
-            *(s32*)(p + 0x298) = i;
+        candidate = (u8*)*(u32*)((u8*)GetActorPool() + 8 + handle);
+        if ((u8)Key_IsOnLift(key, candidate, rect)) {
+            *(s32*)(key + 0x298) = i;
             pos.z = lbl_80540C74;
-            last = *(JGeometry::TVec3<f32>*)(loopObj + 0xc);
+            lastLiftPos = *(JGeometry::TVec3<f32>*)(candidate + 0xc);
         }
     }
 }
