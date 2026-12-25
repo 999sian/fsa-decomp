@@ -127,15 +127,16 @@ extern "C" void fn_8033FA00(char* p) {
 
 #if LTZR_VEC_BY_VALUE
 extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans) {
-    f32 sx = sin(rot.x);
-    f32 sy = sin(rot.y);
-    f32 sz = sin(rot.z);
-    f32 cx = cos(rot.x);
-    f32 cy = cos(rot.y);
-    f32 cz = cos(rot.z);
+    f32 sx, sy, sz, cx, cy, cxsz, cxcz, cz;
+    sx = sin(rot.x);
+    sy = sin(rot.y);
+    sz = sin(rot.z);
+    cx = cos(rot.x);
+    cy = cos(rot.y);
+    cz = cos(rot.z);
     f32 sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 cxcz = cx * cz;
+    cxsz = cx * sz;
+    cxcz = cx * cz;
     f32 sxsz = sx * sz;
     f32 sxcz = sx * cz;
     m[0][0] = scale.x * (cy * cz);
