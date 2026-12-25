@@ -2441,47 +2441,6 @@ static inline void addActive(s32 p) {
     gMsgMgr->wfc[gMsgMgr->wf8] = resolvePlayer(p);
     gMsgMgr->wf8++;
 }
-// Opens p's message id at pos with the given request flags.
-static inline u8 openPositioned(s32 p, u32 id, MsgPos pos, u16 flags) {
-    if (!isActive(p)) {
-        u32 request = flags;
-        if (request & 0x11f) {
-            BOOL snd = request & 0x40;
-            if (snd) {
-                setSubFlag(p, 0x40);
-            } else if (request & 0x200) {
-                setSubFlag(p, 0x200);
-            } else if (request & 0x400) {
-                setSubFlag(p, 0x400);
-            }
-            fn_80390E40(getSub(p), id, 0);
-            setSubPos(p, pos, -1);
-            setActive(p, 6);
-            addActive(p);
-            if (request & 2) {
-                setSubFlag(p, 0x80);
-            } else {
-                setSubFlag(p, 0x1);
-            }
-            if (request & 8) {
-                setSubFlag(p, 0x10);
-            } else if (request & 0x10) {
-                setSubFlag(p, 0x20);
-            }
-            if (request & 0x100) {
-                setSubFlag(p, 0x100);
-            }
-            if (request & 0x4000) {
-                setSubFlag(p, 0x2000);
-            }
-            if (!snd) {
-                PlayMenuSound(gSoundMgr, 0x28, -1);
-            }
-            return 1;
-        }
-    }
-    return 0;
-}
 extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags) {
     if (!isActive(p)) {
         u32 request = flags;
