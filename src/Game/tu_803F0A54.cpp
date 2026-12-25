@@ -2904,59 +2904,62 @@ extern "C" void fn_803FC46C(u8* p) {
 
 extern "C" void fn_804310CC(void* a);
 extern "C" void fn_803F267C(u8* p);
-extern "C" void fn_803FC5E4(u8* p, u8 flag) {
-    s32 i;
+// Menu: enter state 4. With `skip`, jumps to sub-state 7 at once; otherwise counts how many
+// players beyond the first two are present (0x1ac), resets the sub-state and timers, and puts
+// the slide-in panes (Pmbabb07, Pnopb08/12/16, Ndata02/05/07) at their off-screen start offsets.
+extern "C" void fn_803FC5E4(u8* menu, u8 skip) {
+    s32 port;
 
     fn_804310CC(lbl_8053AEC0);
-    if (flag) {
-        *(s32*)(p + 0x1c4) = 7;
-        fn_803F267C(p);
+    if (skip) {
+        *(s32*)(menu + 0x1c4) = 7;
+        fn_803F267C(menu);
     } else {
         if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0))) {
             if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(1))) {
-                *(s32*)(p + 0x1ac) = 0;
-                i = 2;
+                *(s32*)(menu + 0x1ac) = 0;
+                port = 2;
                 do {
-                    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+                    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(port))) {
                         break;
                     }
-                    i++;
-                    *(s32*)(p + 0x1ac) += 1;
-                } while (i < 4);
+                    port++;
+                    *(s32*)(menu + 0x1ac) += 1;
+                } while (port < 4);
             }
         }
-        *(s32*)(p + 0x1c4) = 0;
+        *(s32*)(menu + 0x1c4) = 0;
 
-        *(f32*)(p + 0x110) = lbl_80543770;
-        (*(J2DPane**)(p + 4))->search(0x506d626162623037ULL)->move(*(f32*)(p + 0x108), *(f32*)(p + 0x10c) + *(f32*)(p + 0x110));
+        *(f32*)(menu + 0x110) = lbl_80543770;
+        (*(J2DPane**)(menu + 4))->search(0x506d626162623037ULL /* "Pmbabb07" */)->move(*(f32*)(menu + 0x108), *(f32*)(menu + 0x10c) + *(f32*)(menu + 0x110));
 
-        *(f32*)(p + 0x114) = lbl_80543768;
-        PaneState_MoveFromCenter(*(void**)(p + 0x74), lbl_8054372C, *(f32*)(p + 0x114));
+        *(f32*)(menu + 0x114) = lbl_80543768;
+        PaneState_MoveFromCenter(*(void**)(menu + 0x74), lbl_8054372C, *(f32*)(menu + 0x114));
 
-        *(f32*)(p + 0x130) = lbl_80543774;
-        (*(J2DPane**)(p + 4))->search(0x00506e6f70623038ULL)->move(*(f32*)(p + 0x118) + *(f32*)(p + 0x130), *(f32*)(p + 0x124));
+        *(f32*)(menu + 0x130) = lbl_80543774;
+        (*(J2DPane**)(menu + 4))->search(0x00506e6f70623038ULL /* "Pnopb08" */)->move(*(f32*)(menu + 0x118) + *(f32*)(menu + 0x130), *(f32*)(menu + 0x124));
 
-        *(f32*)(p + 0x134) = lbl_80543774;
-        (*(J2DPane**)(p + 4))->search(0x00506e6f70623132ULL)->move(*(f32*)(p + 0x11c) + *(f32*)(p + 0x134), *(f32*)(p + 0x128));
+        *(f32*)(menu + 0x134) = lbl_80543774;
+        (*(J2DPane**)(menu + 4))->search(0x00506e6f70623132ULL /* "Pnopb12" */)->move(*(f32*)(menu + 0x11c) + *(f32*)(menu + 0x134), *(f32*)(menu + 0x128));
 
-        *(f32*)(p + 0x138) = lbl_80543774;
-        (*(J2DPane**)(p + 4))->search(0x00506e6f70623136ULL)->move(*(f32*)(p + 0x120) + *(f32*)(p + 0x138), *(f32*)(p + 0x12c));
+        *(f32*)(menu + 0x138) = lbl_80543774;
+        (*(J2DPane**)(menu + 4))->search(0x00506e6f70623136ULL /* "Pnopb16" */)->move(*(f32*)(menu + 0x120) + *(f32*)(menu + 0x138), *(f32*)(menu + 0x12c));
 
-        *(f32*)(p + 0x144) = lbl_80543778;
-        (*(J2DPane**)(p + 4))->search(0x004e646174613032ULL)->move(*(f32*)(p + 0x13c) + *(f32*)(p + 0x144), *(f32*)(p + 0x140));
+        *(f32*)(menu + 0x144) = lbl_80543778;
+        (*(J2DPane**)(menu + 4))->search(0x004e646174613032ULL /* "Ndata02" */)->move(*(f32*)(menu + 0x13c) + *(f32*)(menu + 0x144), *(f32*)(menu + 0x140));
 
-        *(f32*)(p + 0x158) = lbl_80543778;
-        (*(J2DPane**)(p + 4))->search(0x004e646174613035ULL)->move(*(f32*)(p + 0x148) + *(f32*)(p + 0x158), *(f32*)(p + 0x14c));
+        *(f32*)(menu + 0x158) = lbl_80543778;
+        (*(J2DPane**)(menu + 4))->search(0x004e646174613035ULL /* "Ndata05" */)->move(*(f32*)(menu + 0x148) + *(f32*)(menu + 0x158), *(f32*)(menu + 0x14c));
 
-        (*(J2DPane**)(p + 4))->search(0x004e646174613037ULL)->move(*(f32*)(p + 0x150) + *(f32*)(p + 0x158), *(f32*)(p + 0x154));
+        (*(J2DPane**)(menu + 4))->search(0x004e646174613037ULL /* "Ndata07" */)->move(*(f32*)(menu + 0x150) + *(f32*)(menu + 0x158), *(f32*)(menu + 0x154));
 
-        *(s32*)(p + 0x210) = 0;
-        *(s32*)(p + 0x1d0) = 0;
-        *(s16*)(p + 0x240) = 0;
-        *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
-        *(s32*)(p + 0x1c4) = 0;
+        *(s32*)(menu + 0x210) = 0;
+        *(s32*)(menu + 0x1d0) = 0;
+        *(s16*)(menu + 0x240) = 0;
+        *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
+        *(s32*)(menu + 0x1c4) = 0;
     }
-    *(s32*)(p + 0x350) = 4;
+    *(s32*)(menu + 0x350) = 4;
 }
 
 extern "C" u8 lbl_804B0F10[];
