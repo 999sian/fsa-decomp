@@ -924,12 +924,9 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (*(f32*)(this_ + 0x3c) == lbl_8053DFE8 && *(f32*)(this_ + 0x40) == lbl_8053DFE8) break;
-        {
-            char* q;
-            for (i = 0, q = this_; i < 4; i++, q += 4) {
-                if (*(void**)(q + 0x2f4) != 0) UpdateEmitterPosition(*(void**)(q + 0x2f4), this_ + 0xc, 1, 2, 1);
-                if (*(void**)(q + 0x304) != 0) UpdateEmitterPosition(*(void**)(q + 0x304), this_ + 0xc, 1, 2, 1);
-            }
+        for (i = 0; i < 4; i++) {
+            if (((void**)(this_ + 0x2f4))[i] != 0) UpdateEmitterPosition(((void**)(this_ + 0x2f4))[i], this_ + 0xc, 1, 2, 1);
+            if (((void**)(this_ + 0x304))[i] != 0) UpdateEmitterPosition(((void**)(this_ + 0x304))[i], this_ + 0xc, 1, 2, 1);
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
         hit = 0;
