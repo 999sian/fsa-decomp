@@ -523,7 +523,7 @@ extern "C" void fn_80170450(char* self)
                 y0 += y;
                 x1 += x;
                 y1 += y;
-                if (Slr3_BothOnMap(*(void**)(lbl_8053AB10 + 0x24), a, b, x0, y0, x1, y1)) {
+                if (Slr3_BoxOnMap(a, b, x0, y0, x1, y1)) {
                     if (idx >= 0) {
                         *(JGeometry::TVec3<f32>*)(self + 0x320) = *GetPlayerPosition(idx);
                         s32 id = *(s32*)(self + 0x26c);
