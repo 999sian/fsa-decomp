@@ -5143,25 +5143,6 @@ extern "C" s32 fn_8023EF50(s32);
 extern "C" u8 fn_802341D0(s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" int fn_8022D9CC(int);
-inline s32 countSharingP(const char* p) {
-    s32 c = 0;
-    for (s32 i = 0; i < 4; i++) {
-        if (i == S32(p, 0x4)) {
-            c++;
-        } else if (IsPlayerLinked(i)) {
-            s32 target = S32(p, 0xd60);
-            if (target >= 0) {
-                if (target == GetPlayerLinkTargetIndex(i)) c++;
-            } else {
-                s32 self = S32(p, 0x4);
-                if (self == GetPlayerLinkTargetIndex(i)) c++;
-            }
-        } else if (i == S32(p, 0xd60)) {
-            c++;
-        }
-    }
-    return c;
-}
 static inline bool playerInputBusy(u8* s) {
     for (s32 i = 0; i < 8; i++) {
         if (s[0xb4] == 1 && (i == 2 || (u32)(i - 4) <= 1)) continue;
