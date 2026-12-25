@@ -102,53 +102,6 @@ static inline u8 isTouching(u8* p, u8* e) {
            (u8)((ActorV*)p)->s54(*(f32*)(p + 0x14), v.z, lbl_80540D58);
 }
 
-class ActorB {
-public:
-    virtual void s00();
-    virtual void s04();
-    virtual void s08();
-    virtual void s0C();
-    virtual void s10();
-    virtual void v05();
-    virtual void s18();
-    virtual void s1C();
-    virtual void s20();
-    virtual void s24();
-    virtual void s28();
-    virtual u8 s2C();
-    virtual void s30();
-    virtual u8 v13();
-    virtual void s38();
-    virtual void s3C();
-    virtual void s40();
-    virtual void s44();
-    virtual void s48();
-    virtual void s4C(s32 flag);
-    virtual void s50();
-    virtual bool s54(f32 a, f32 b, f32 c);
-    virtual void s58();
-};
-struct RoomRecord {
-    u8 pad0[0x131df];
-    u8 roomDone[0x10];  // 0x131df
-
-    inline bool isRoomDone(s32 room) { return roomDone[room]; }
-    inline u8 getRoomDone(s32 room) { return roomDone[room]; }
-};
-
-static inline bool useKey(u8* p, u8* key) {
-    if (!fn_802C1970(key, *(s32*)(p + 4), p + 0xc)) {
-        return false;
-    }
-    fn_802C2B64(key);
-    return true;
-}
-
-static inline s32 useKeyAlways(u8* key) {
-    fn_802C2B64(key);
-    return 1;
-}
-
 extern "C" s32 fn_802C8530(u8* p) {
     s32 idx = -1;
     s32 id = *(s32*)(p + 4);
