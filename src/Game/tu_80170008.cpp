@@ -548,19 +548,9 @@ extern "C" void fn_80170450(char* self)
             }
             break;
         case 1: {
-            f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-            f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-            dx = std::fabsf(dx);
-            dy = std::fabsf(dy);
-            dx = 0.1f * dx;
-            dy = 0.1f * dy;
-            ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
-            ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
+            Slr3_FollowTarget(self);
             fn_802A1688(lbl_8053AC98, self + 0x314, *(s32*)(self + 0x4), 0x4e554c4c);
-            dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-            dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-            ApproachClamped((f32*)(self + 0x27c), 2.0f, 0.1f, 0.1f);
-            if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
+            if (Slr3_TipArrived(self, 2.0f)) {
                 *(f32*)(self + 0x27c) = 2.0f;
                 *(JGeometry::TVec3<f32>*)(self + 0x320) = *(JGeometry::TVec3<f32>*)(self + 0xc);
                 *(f32*)(self + 0x320) += *(f32*)(self + 0x284) * JMath::sincosTable_.sinShort(*(s32*)(self + 0x24c)) + offx;
