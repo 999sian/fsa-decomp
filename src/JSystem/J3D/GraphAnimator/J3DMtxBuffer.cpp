@@ -337,11 +337,6 @@ void J3DMtxBuffer::calcWeightEnvelopeMtx()
 	}
 }
 
-static inline Mtx* getWeightDrawMtx(J3DMtxBuffer* buf, u16 idx)
-{
-	return &buf->mDrawMatrices[1][buf->mCurrentViewNumber][idx + buf->mJointTree->getDrawFullWgtMtxNum()];
-}
-
 /**
  * @note Address: 0x8008902C
  * @note Size: 0x304
