@@ -62,11 +62,24 @@ static inline u8 SpawnRadiusZero(f32 value) {
     return zero;
 }
 
-static inline f32 SpawnRandom() {
+struct SpawnGame {
+    u8 pad[0xb4];
+    u32 seed;
+};
+
+static inline f32 SpawnRandomFrom(SpawnGame* game, int multiplier) {
     union { f32 f; u32 s; } out;
-    JMARandFast* rnd=(JMARandFast*)(lbl_8053AAF8+0xb4);
-    out.s=(rnd->get()>>9)|0x3f800000;
+    game->seed=game->seed*multiplier+0x3c6ef35f;
+    out.s=(game->seed>>9)|0x3f800000;
     return out.f-lbl_80540858;
+}
+
+static inline f32 SpawnRandom() {
+    return SpawnRandomFrom((SpawnGame*)lbl_8053AAF8,0x19660d);
+}
+
+static inline f32 SpawnScaled(const f32 scale) {
+    return scale*SpawnRandom();
 }
 
 /* A random offset in (-radius, radius]. */
