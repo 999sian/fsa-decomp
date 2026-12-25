@@ -227,7 +227,7 @@ extern "C" void fn_800F6820(char* this_) {
 extern "C" void Actor_DrawSobSprite(char* this_, void* anim, s32 idx, u8* tbl, s32 frame, s32 a, s32 b, f32 x, f32 y);
 extern const f32 lbl_8053BF3C;
 extern u8 sLplkEnemyBoth2SobFile[];
-extern u8 lbl_80463724[];
+extern u8 sLplkEnemyGcSobFile[];
 // First animation frame of each rupee kind (lbl_8049C518): lying, pulled out of the ground, flying.
 static s32 sLplkGroundFrame[4] = {0x11, 0x15, 0x19, 0x1d};
 static s32 sLplkPullFrame[4] = {0x285, 0x293, 0x28c, 0x29a};
@@ -243,7 +243,7 @@ extern "C" void fn_800F6AB4(char* this_) {
     case 2:
         *(f32*)(this_ + 0xc) += *(f32*)(this_ + 0x260);
         *(f32*)(this_ + 0x10) += *(f32*)(this_ + 0x264);
-        Actor_DrawSobSprite(this_, lbl_80463724, *(u8*)(this_ + 0x235) + sLplkFlyFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, sLplkEnemyGcSobFile, *(u8*)(this_ + 0x235) + sLplkFlyFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
         *(f32*)(this_ + 0xc) -= *(f32*)(this_ + 0x260);
         *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x264);
         break;
@@ -267,7 +267,7 @@ extern "C" void fn_800F6AB4(char* this_) {
         mtx[2][1] = 0.0f;
         mtx[2][2] = scale;
         rec.w18 = mtx;
-        Actor_DrawSobSprite(this_, lbl_80463724, *(u8*)(this_ + 0x235) + sLplkPullFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, sLplkEnemyGcSobFile, *(u8*)(this_ + 0x235) + sLplkPullFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
         break;
     }
     }
