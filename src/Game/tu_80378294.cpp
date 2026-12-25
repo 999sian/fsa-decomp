@@ -258,86 +258,88 @@ static inline void startShake(char* p) {
     }
 }
 
-extern "C" void MeltBlock_Update(void* param_1) {
+/* A block that melts while all four players' fires touch it: its height scale (0x238) drops
+   to half, then it collapses (width scale 0x23c shrinks) and the screen shakes. */
+extern "C" void MeltBlock_Update(void* actor) {
     struct Box {
         f32 x0;
         f32 y0;
         f32 x1;
         f32 y1;
     };
-    char* p = (char*)param_1;
-    Box box;
-    char* q;
-    unsigned char* r;
+    char* self = (char*)actor;
+    Box hitBox;
+    char* progress;
+    unsigned char* list;
     int handle;
-    int n;
+    int meltPercent;
     int state;
 
-    if ((unsigned char)fn_8037845C(param_1) != 1) {
-        box = *(Box*)(p + 0x60);
-        box.x0 += *(f32*)(p + 0xc);
-        box.y0 += *(f32*)(p + 0x10);
-        box.x1 += *(f32*)(p + 0xc);
-        box.y1 += *(f32*)(p + 0x10);
-        fn_80239914(&box, *(int*)(p + 0x4), *(int*)(p + 0x198));
-        handle = *(int*)(p + 0x198);
-        r = (unsigned char*)fn_8020D58C();
-        fn_8020D7D0(r + r[0] * 0x784 + 4, handle);
-        fn_80378680(p);
-        state = *(int*)(p + 0x234);
+    if ((unsigned char)fn_8037845C(actor) != 1) {
+        hitBox = *(Box*)(self + 0x60);
+        hitBox.x0 += *(f32*)(self + 0xc);
+        hitBox.y0 += *(f32*)(self + 0x10);
+        hitBox.x1 += *(f32*)(self + 0xc);
+        hitBox.y1 += *(f32*)(self + 0x10);
+        fn_80239914(&hitBox, *(int*)(self + 0x4), *(int*)(self + 0x198));
+        handle = *(int*)(self + 0x198);
+        list = (unsigned char*)fn_8020D58C();
+        fn_8020D7D0(list + list[0] * 0x784 + 4, handle);
+        fn_80378680(self);
+        state = *(int*)(self + 0x234);
         switch (state) {
-        case 0:
-            *(f32*)(p + 0x60) = lbl_80542FE0;
-            *(f32*)(p + 0x64) = lbl_80542FE4;
-            *(f32*)(p + 0x68) = lbl_80542FE8;
-            *(f32*)(p + 0x6c) = lbl_80542FDC;
-            if ((unsigned char)MeltBlock_IsHeatedByFourFires(p) == 1) {
-                if (*(void**)(p + 0x230) == 0) {
-                    *(int*)(p + 0x230) = SpawnParticleEffect(*(int*)(p + 0x4), p + 0xc, lbl_80542FD8, 0x456, 0, 1, 0, 0, 1);
+        case 0: /* melting while heated */
+            *(f32*)(self + 0x60) = lbl_80542FE0;
+            *(f32*)(self + 0x64) = lbl_80542FE4;
+            *(f32*)(self + 0x68) = lbl_80542FE8;
+            *(f32*)(self + 0x6c) = lbl_80542FDC;
+            if ((unsigned char)MeltBlock_IsHeatedByFourFires(self) == 1) {
+                if (*(void**)(self + 0x230) == 0) {
+                    *(int*)(self + 0x230) = SpawnParticleEffect(*(int*)(self + 0x4), self + 0xc, lbl_80542FD8, 0x456, 0, 1, 0, 0, 1);
                 }
-                *(f32*)(p + 0x238) -= lbl_80542FEC;
-                if (*(f32*)(p + 0x238) < lbl_80542FF0) {
-                    *(int*)(p + 0x234) = 1;
+                *(f32*)(self + 0x238) -= lbl_80542FEC;
+                if (*(f32*)(self + 0x238) < lbl_80542FF0) {
+                    *(int*)(self + 0x234) = 1;
                 }
-                Actor_PlaySound(p, 0x50087, 0);
-            } else if (*(void**)(p + 0x230) != 0) {
-                ReleaseEmitter(*(void**)(p + 0x230));
-                *(int*)(p + 0x230) = 0;
+                Actor_PlaySound(self, 0x50087, 0);
+            } else if (*(void**)(self + 0x230) != 0) {
+                ReleaseEmitter(*(void**)(self + 0x230));
+                *(int*)(self + 0x230) = 0;
             }
             break;
-        case 1:
-            Actor_PlaySound(p, 0x50087, 0);
-            *(f32*)(p + 0x23c) -= lbl_80542FF8;
-            if (*(f32*)(p + 0x23c) < lbl_80543000) {
-                *(f32*)(p + 0x23c) = lbl_80543000;
+        case 1: /* collapsing */
+            Actor_PlaySound(self, 0x50087, 0);
+            *(f32*)(self + 0x23c) -= lbl_80542FF8;
+            if (*(f32*)(self + 0x23c) < lbl_80543000) {
+                *(f32*)(self + 0x23c) = lbl_80543000;
             }
-            *(f32*)(p + 0x238) -= lbl_80542FEC;
-            if (*(f32*)(p + 0x238) < lbl_80542FEC) {
-                *(f32*)(p + 0x238) = lbl_80543000;
+            *(f32*)(self + 0x238) -= lbl_80542FEC;
+            if (*(f32*)(self + 0x238) < lbl_80542FEC) {
+                *(f32*)(self + 0x238) = lbl_80543000;
                 if (fn_8023077C()) {
-                    startShake(p);
+                    startShake(self);
                 }
-                if (*(void**)(p + 0x230) != 0) {
-                    ReleaseEmitter(*(void**)(p + 0x230));
-                    *(int*)(p + 0x230) = 0;
+                if (*(void**)(self + 0x230) != 0) {
+                    ReleaseEmitter(*(void**)(self + 0x230));
+                    *(int*)(self + 0x230) = 0;
                 }
             }
             break;
         }
-        f32 z = *(f32*)(p + 0x238);
-        *(f32*)(p + 0x54) = *(f32*)(p + 0x23c);
-        *(f32*)(p + 0x58) = lbl_80542FD8;
-        *(f32*)(p + 0x5c) = z;
-        n = 100 - (int)(lbl_80543004 * *(f32*)(p + 0x238));
-        q = (char*)fn_801902C0();
-        if (*(void**)(q + 0x7e0) != 0 && *(unsigned char*)(q + 0x7ec) == 0) {
-            *(f32*)(q + 0x7d0) = *(f32*)(p + 0xc);
-            *(f32*)(q + 0x7d4) = *(f32*)(p + 0x10);
-            *(f32*)(q + 0x7d8) = *(f32*)(p + 0x14);
-            *(int*)(q + 0x7dc) = n;
-            *(unsigned char*)(q + 0x7ec) = 1;
+        f32 height = *(f32*)(self + 0x238);
+        *(f32*)(self + 0x54) = *(f32*)(self + 0x23c);
+        *(f32*)(self + 0x58) = lbl_80542FD8;
+        *(f32*)(self + 0x5c) = height;
+        meltPercent = 100 - (int)(lbl_80543004 * *(f32*)(self + 0x238));
+        progress = (char*)fn_801902C0();
+        if (*(void**)(progress + 0x7e0) != 0 && *(unsigned char*)(progress + 0x7ec) == 0) {
+            *(f32*)(progress + 0x7d0) = *(f32*)(self + 0xc);
+            *(f32*)(progress + 0x7d4) = *(f32*)(self + 0x10);
+            *(f32*)(progress + 0x7d8) = *(f32*)(self + 0x14);
+            *(int*)(progress + 0x7dc) = meltPercent;
+            *(unsigned char*)(progress + 0x7ec) = 1;
         }
-        *(unsigned char*)(p + 0x251) = 1;
+        *(unsigned char*)(self + 0x251) = 1;
     }
 }
 #pragma opt_strength_reduction reset
