@@ -211,12 +211,13 @@ extern "C" void HitPlayerGroup(s32,s32,void*,s32);
 extern "C" u8 fn_801F2B20(Actor*,s32);
 extern "C" void fn_801F0D20(Actor*,s32);
 
-static inline f32 Rck2_Dist2D(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b) {
-    f32 dx=a.x-b.x;
-    f32 dy=a.y-b.y;
-    f32 xx=dx*dx;
-    f32 yy=dy*dy;
-    return JGeometry::TUtil<f32>::sqrt(xx+yy);
+static inline f32 Rck2_SqrtSum(f32 xx, f32 yy) {
+    f32 y;
+    f32 v = xx + yy;
+    if (v <= 0.0f) return v;
+    y = __frsqrte(v);
+    y = 0.5f * y * (3.0f - (v * (y * y)));
+    return v * y;
 }
 
 static inline void Rck2_SpawnStored(Rck2State* p) {
