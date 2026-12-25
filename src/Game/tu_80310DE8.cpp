@@ -28,7 +28,7 @@ struct Vec3_FSA {
 
 extern "C" void Actor_DrawSprite(void* this_, void* p, s32 id, u8* ids, s32 flag, f32 a, f32 b);
 extern "C" void Actor_SyncSpriteToGba(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
-static const s32 lbl_80471438[5] = {1, 100, 150, 300, 1000};
+static const s32 sGmblPrizeAmounts[5] = {1, 100, 150, 300, 1000};
 static const s32 lbl_8047144C[5] = {1, 0x11, 0x15, 0x1d, 0x45a};
 static const char lbl_80471460[] = "enemy_gc_sob.bin";
 static const char lbl_80471474[] = "enemy_both2_sob.bin";
@@ -153,7 +153,7 @@ extern "C" void GmblPrize_Update(u8* this_) {
                     *(s32*)(this_ + 0x244) = 0;
                     *(u8*)(this_ + 0x254) = 1;
                     fn_80230498(*(s32*)(this_ + 0x234), &tmp, *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
-                    fn_802362C4(*(s32*)(this_ + 0x234), ((s32*)lbl_80471438)[*(s32*)(this_ + 0x238)]);
+                    fn_802362C4(*(s32*)(this_ + 0x234), ((s32*)sGmblPrizeAmounts)[*(s32*)(this_ + 0x238)]);
                     *(s32*)(this_ + 0x240) = 0x5a;
                     *(s32*)(this_ + 0x230) = 2;
                 }
