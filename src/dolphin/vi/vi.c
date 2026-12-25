@@ -620,10 +620,8 @@ static void calcFbbs(u32 bufAddr, u16 panPosX, u16 panPosY, u8 wordPerLine, VIXF
 	*bfbb = ToPhysical(*bfbb);
 }
 
-/**
- * @note Address: 0x800D1288
- * @note Size: 0x2D4
- */
+// Computes the top/bottom field framebuffer base addresses (and the right-eye ones in 3D mode)
+// and writes them to the shadow VI registers, using shifted addresses when any lies above 16MB.
 static void setFbbRegs(VIPositionInfo* hv, u32* tfbb, u32* bfbb, u32* rtfbb, u32* rbfbb)
 {
 	u32 shifted;
