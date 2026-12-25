@@ -1971,7 +1971,6 @@ extern "C" void fn_80198828(u8* this_) {
     }
 }
 
-#pragma pop
 void fn_8019C4F4(void* thisPtr, f32 a, f32 b) { *(f32*)((char*)thisPtr + 0x0) = a; *(f32*)((char*)thisPtr + 0x4) = b; }
 
 }
