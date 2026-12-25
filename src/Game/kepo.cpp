@@ -343,7 +343,7 @@ static inline bool kepo_IsTalkState(u8* self) {
 #pragma float_expressions on
 #pragma opt_propagation off
 extern "C" void fn_8021923C(u8* self) {
-    void fn_80219AFC(u8* self, s32 state);
+    void Kepo_SetState(u8* self, s32 state);
     void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
     void Actor_PlaySound(void* self, u32 id, s32 c);
     void fn_801F31C4(u8* a, f32* out);
@@ -428,7 +428,7 @@ extern "C" void fn_8021923C(u8* self) {
             v0[1] = lbl_8053FC88;
             v0[2] = lbl_8053FC5C;
             if (fn_8038BD08(*(s32*)(self + 0x2b8), 0x150, *(s32*)(self + 4), v0, 2)) {
-                fn_80219AFC(self, 1);
+                Kepo_SetState(self, 1);
             }
         }
         break;
@@ -436,16 +436,16 @@ extern "C" void fn_8021923C(u8* self) {
         fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
         if (!fn_803865B8(*(s32*)(self + 0x2b8))) break;
         if (!fn_80384C58(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
-        fn_80219AFC(self, 4);
+        Kepo_SetState(self, 4);
         break;
     case 2:
         *(s32*)(self + 0x2b8) = fn_801D05F8(self, (f32*)(self + 0xc), 16.0f * *(f32*)(self + 0x2ac));
         if (*(s32*)(self + 0x2b8) < 0) break;
         if (!fn_8023077C()) break;
         if (*(s32*)(self + 0x2b4) == 0) {
-            fn_80219AFC(self, 4);
+            Kepo_SetState(self, 4);
         } else if (*(s32*)(self + 0x2b4) == 3) {
-            fn_80219AFC(self, 8);
+            Kepo_SetState(self, 8);
         }
         break;
     case 3: {
@@ -485,7 +485,7 @@ extern "C" void fn_8021923C(u8* self) {
         } while(++i < 4);
         if (found) {
             PlayMenuSound(gSoundMgr, 0x47, -1);
-            fn_80219AFC(self, 4);
+            Kepo_SetState(self, 4);
         }
     } break;
     case 4:
@@ -493,7 +493,7 @@ extern "C" void fn_8021923C(u8* self) {
             __fabsf(*(f32*)(self + 0x28) - *(f32*)(self + 0x10)) < lbl_8053FC78) {
             *(f32*)(self + 0xc) = *(f32*)(self + 0x24);
             *(f32*)(self + 0x10) = *(f32*)(self + 0x28);
-            fn_80219AFC(self, 5);
+            Kepo_SetState(self, 5);
             break;
         } else {
             if (fn_801D21F0(self + 0x270)) {
@@ -513,9 +513,9 @@ extern "C" void fn_8021923C(u8* self) {
             *(f32*)(self + 0x14) = 16.0f;
             if (fn_801D21F0(self + 0x270)) {
                 if (*(s32*)(self + 0x2b4) == 0) {
-                    fn_80219AFC(self, 8);
+                    Kepo_SetState(self, 8);
                 } else {
-                    fn_80219AFC(self, 6);
+                    Kepo_SetState(self, 6);
                 }
             }
         }
@@ -529,7 +529,7 @@ extern "C" void fn_8021923C(u8* self) {
                 v6[1] = lbl_8053FC88;
                 v6[2] = lbl_8053FC5C;
                 if (fn_8038C678(*(s32*)(self + 0x2b8), *(s32*)(self + 0x2a8), *(s32*)(self + 0x198), *(s32*)(self + 4), v6, 0)) {
-                    fn_80219AFC(self, 7);
+                    Kepo_SetState(self, 7);
                 }
             }
         }
@@ -538,9 +538,9 @@ extern "C" void fn_8021923C(u8* self) {
         fn_8022FEB8(box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         if (!fn_80388CAC(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
         if (*(u32*)(self + 0x230) & 0x4000) {
-            fn_80219AFC(self, 0xa);
+            Kepo_SetState(self, 0xa);
         } else {
-            fn_80219AFC(self, 6);
+            Kepo_SetState(self, 6);
         }
         break;
     case 8: {
@@ -561,7 +561,7 @@ extern "C" void fn_8021923C(u8* self) {
                 fn_80230498(player, GetPlayerPosition(player), obj + 0x3c, 0xff, -0x80, -0x80, 1);
             }
         }
-        fn_80219AFC(self, 9);
+        Kepo_SetState(self, 9);
         break;
     }
     case 9:
@@ -577,20 +577,20 @@ extern "C" void fn_8021923C(u8* self) {
         }
         fn_80230534(0);
         if (*(u32*)(self + 0x230) & 0x4000) {
-            fn_80219AFC(self, 0xa);
+            Kepo_SetState(self, 0xa);
         } else {
-            fn_80219AFC(self, 6);
+            Kepo_SetState(self, 6);
         }
         break;
     case 10:
         if (*(u16*)(self + 0x2ce) != 0) break;
-        fn_80219AFC(self, 0xb);
+        Kepo_SetState(self, 0xb);
         break;
     case 11:
         if (!(*(f32*)(self + 0x14) >= 35.0f)) break;
         *(f32*)(self + 0x14) = 35.0f;
         if (!fn_801D21F0(self + 0x270)) break;
-        fn_80219AFC(self, 0xc);
+        Kepo_SetState(self, 0xc);
         break;
     case 12:
         if (__fabsf(*(f32*)(self + 0x2bc) - *(f32*)(self + 0xc)) < lbl_8053FC78 &&
@@ -643,7 +643,7 @@ static inline bool kepoIsSwingState(s32 state) {
 #pragma opt_propagation off
 /* KEPO: leave the current state (0x248), run the new state's entry actions, and restart the
  * state timer (0x24C). Entering/leaving a swing state (5, 11) toggles via fn_8021B5C4/fn_8021B5A0. */
-extern "C" void fn_80219AFC(u8* self, s32 state) {
+extern "C" void Kepo_SetState(u8* self, s32 state) {
     s32 oldState = *(s32*)(self + 0x248);
     if (!kepoIsSwingState(oldState) && kepoIsSwingState(state)) {
         fn_8021B5C4(self);
