@@ -1663,6 +1663,21 @@ static inline u32 menuCursorText(register u32* table,const int index) { return t
 #pragma opt_propagation reset
 static inline f32 menuCursorRoot(f32 value) { return std::sqrtf(value); }
 static inline void menuCursorRootInPlace(f32& value) { value=std::sqrtf(value); }
+static inline f32 menuCursorDist(f32 x) {
+    if (x > 0.0f) {
+        double xd = (double)x;
+        double guess = __frsqrte(xd);
+        guess = .5 * guess * (3.0 - guess * guess * xd);
+        guess = .5 * guess * (3.0 - guess * guess * xd);
+        guess = .5 * guess * (3.0 - guess * guess * xd);
+        x = (float)(xd * guess);
+    } else if (x < 0.0) {
+        x = NAN;
+    } else if (isnan(x)) {
+        x = NAN;
+    }
+    return x;
+}
 #pragma opt_common_subs off
 #pragma fp_contract off
 #define menu ((MenuPanes*)self)
@@ -3971,17 +3986,39 @@ extern "C" void fn_80406F68(u8* screen, f32 screenX, f32 screenY) {
 #pragma opt_propagation on
 extern "C" void fn_8040245C(void*,s32,s32,u8,s32);
 extern "C" s32 lbl_8048C8EC[];
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 #pragma opt_propagation on
 #pragma opt_lifetimes on
 extern "C" void fn_8040732C(u8* self){
 u8* p;
 s32 i;
-u8 style;
 s32 idx;
 s32 group;
 s32 slot;
 s32 out=-1;
+struct RoomCheck {
+ static inline BOOL check(s32 bit) {
+  if (lbl_8053AAF8[0x7e]) {
+   u8 f = gSaveSlots[gSaveSlots[0].selfIndex].field7a;
+   return (f & (u8)(1 << bit)) != 0;
+  }
+  return 0;
+ }
+};
+struct StyleHelper {
+ static inline u8 get(s32 idx3, s32& outGroup) {
+  s32 s;
+  s32 g;
+  g=idx3/3;
+  outGroup=g;
+  if(g<0||g>=8) return 255;
+  s=idx3%3;
+  if(s<0||s>=3) return 255;
+  s32 offset=g*3;
+  u8* row=(u8*)lbl_80529DEC+offset;
+  return row[s+0x1fc];
+ }
+};
 if(*(s32*)(self+0x340)<=7){
  if(lbl_8053AAF8[0x7e]==0){
  s32 i=*(s32*)(self+0x340)*4;
@@ -3990,7 +4027,7 @@ if(*(s32*)(self+0x340)<=7){
  s32 room;
  for(;i<(room=*(s32*)(self+0x340))*4+4;p+=4,tags+=2,i++){
  if(*(u32*)(self+0x38c)&(1<<i)){
- if(fn_804045F8(self,room)){
+ if(RoomCheck::check(room)){
  fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
  PaneState_SetChildAlpha(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
  }else if(i!=lbl_8048C8EC[room]&&(u8)fn_80404074(self,i/4,i%4,&out)==0){
@@ -4004,13 +4041,7 @@ if(*(s32*)(self+0x340)<=7){
  i=*(s32*)(self+0x340)*3;
  p=self+i*4;
  for(;i<*(s32*)(self+0x340)*3+3;p+=4,i++){
- group=i/3;
- if(group<0||group>=8)style=255;
- else{
- s32 slot=i%3;
- if(slot<0||slot>=3)style=255;
- else {s32 offset=group*3;u8* row=(u8*)lbl_80529DEC+offset;style=row[slot+0x1fc];}
- }
+ u8 style=StyleHelper::get(i,group);
  slot=i%3;
  if(group==7){if(slot>0)slot++;}
  else if(slot>1)slot++;
@@ -4049,9 +4080,8 @@ case 3: {
  break;
 }
  default:{
- const u64* tags=(const u64*)(lbl_8048C2F8+idx*16);
- ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[0]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
- ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[1]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
+ ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(((const u64(*)[2])lbl_8048C2F8)[idx][0]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
+ ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(((const u64(*)[2])lbl_8048C2F8)[idx][1]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
  break;}
  }
  if(style<4)fn_80402628(*(void**)(p+0x1a8),100,0,(*(PaneRef**)(p+0x128))->alpha);
@@ -4063,7 +4093,7 @@ case 3: {
  s32 room;
  for(;i<(room=*(s32*)(self+0x340))*4+4;p+=4,tags+=2,i++){
  if(*(u32*)(self+0x38c)&(1<<i)){
- if(fn_804045F8(self,room)){
+ if(RoomCheck::check(room)){
  fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
  PaneState_SetChildAlpha(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
  }else if(i!=lbl_8048C8EC[room]&&(u8)fn_80404074(self,i/4,i%4,&out)==0){
@@ -4079,9 +4109,6 @@ case 3: {
  }
 }
 }
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
-#pragma opt_lifetimes reset
 
 #pragma opt_common_subs on
 extern "C" u64 lbl_8048C2B8[];
