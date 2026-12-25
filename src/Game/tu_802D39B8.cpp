@@ -1199,16 +1199,21 @@ extern "C" void fn_802D6BF8(char*, u8 value) {
 extern f32 lbl_80541120;
 extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     for (s32 i = 0; i < 8; i++) {
-        if (roomArrays()->owners13188[i] != id) continue;
-        if (!roomPositionEquals(roomArrays()->positions13148[i], *pos)) continue;
-        roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
-        roomArrays()->owners13128[i] = -1;
-        roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
-        roomArrays()->owners13188[i] = -1;
-        return;
+        if (id == roomArrays()->owners13188[i]) {
+            if (roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
+                roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
+                roomArrays()->owners13128[i] = -1;
+                roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
+                roomArrays()->owners13188[i] = -1;
+                return;
+            }
+        }
     }
 }
 
+static inline bool roomSlotPositionEquals(s32 i, const JGeometry::TVec2<f32>* b) {
+    return roomPositionEquals(roomArrays()->positions13148[i], *(JGeometry::TVec2<f32>*)b);
+}
 extern "C" BOOL fn_802D6D70(void* unused, const JGeometry::TVec2<f32>* a, const JGeometry::TVec2<f32>* b, s32 owner, u32 key) {
     bool found = false;
     for (s32 i = 0; i < 8; i++) {
