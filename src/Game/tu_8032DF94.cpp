@@ -345,92 +345,96 @@ extern "C" u32 fn_8032EB28(char* p, void* a, void* b) {
     return t != 0;
 }
 
-extern "C" void Ry02_Init(Actor* p) {
-    *(u16*)((char*)p + 0x94) = (*(u32*)((char*)p + 0x90) >> 16) & 0xff;
-    *(s32*)((char*)p + 0x264) = *(u32*)((char*)p + 0x90) & 7;
-    *(s32*)((char*)p + 0x284) = 0;
-    *(s32*)((char*)p + 0x24c) = 0;
-    *(s32*)((char*)p + 0x250) = 0;
-    *(s32*)((char*)p + 0x254) = 0;
-    *(s32*)((char*)p + 0x258) = 0;
-    *(s32*)((char*)p + 0x240) = 0;
-    *(s32*)((char*)p + 0x244) = 0;
-    *(s32*)((char*)p + 0x248) = 0;
-    *(u16*)((char*)p + 0x268) = 0;
-    *(s32*)((char*)p + 0x108) = 10000;
-    *(s32*)((char*)p + 0x25c) = 0;
-    *(s32*)((char*)p + 0x260) = -1;
-    *(s32*)((char*)p + 0x98) = 0;
-    *(f32*)((char*)p + 0x278) = *(f32*)((char*)p + 0xc);
-    *(f32*)((char*)p + 0x27c) = *(f32*)((char*)p + 0x10);
-    *(f32*)((char*)p + 0x280) = *(f32*)((char*)p + 0x14);
-    *(s32*)((char*)p + 0x258) = 100;
-    *(f32*)((char*)p + 0x238) = 1.0f;
-    *(f32*)((char*)p + 0x23c) = 0.0f;
+// RY02 init: reads kind and movement from the spawn parameter, clears the timers, remembers the spawn point
+// as the home position and starts the chosen movement (a random direction or circle angle). If v11 says the
+// rupee shouldn't be here, it's detached at once.
+extern "C" void Ry02_Init(Ry02* p) {
+    p->field_94 = (p->field_90 >> 16) & 0xff;
+    p->mKind = p->field_90 & 7;
+    p->mSplashEmitter = 0;
+    p->mFrame = 0;
+    p->mBobAngle = 0;
+    p->mCircleAngle = 0;
+    p->mCircleSpeed = 0;
+    p->mFrameTimer = 0;
+    p->mStateTimer = 0;
+    p->mSinkDelay = 0;
+    p->mFleeAngle = 0;
+    p->field_108 = 10000;
+    p->_25C = 0;
+    p->mPlayer = -1;
+    p->field_98 = 0;
+    p->mHomePos.x = p->mPos.x;
+    p->mHomePos.y = p->mPos.y;
+    p->mHomePos.z = p->mPos.z;
+    p->mCircleSpeed = 100;
+    p->mScale = 1.0f;
+    p->mSpinAngle = 0.0f;
     if ((u8)p->v11()) {
         p->detach();
         return;
     }
-    *(f32*)((char*)p + 0x234) = 30.0f;
-    *(s32*)((char*)p + 0x230) = 0;
+    p->mCircleRadius = 30.0f;
+    p->mState = RY02_FLOATING;
     {
-        char* g = (char*)lbl_8053AAF8;
-        u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(g + 0xb4) = s;
-        u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-        *(s32*)((char*)p + 0x254) = (s32)(65535.0f * (*(f32*)&b - 1.0f));
+        char* game = (char*)lbl_8053AAF8;
+        u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + 0xb4) = seed;
+        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        p->mCircleAngle = (s32)(65535.0f * (*(f32*)&bits - 1.0f));
     }
-    switch (*(u16*)((char*)p + 0x94)) {
-    case 1:
-        *(f32*)((char*)p + 0x14) = 24.0f;
-        *(s32*)((char*)p + 0x98) = 2;
+    switch (p->field_94) {
+    case RY02_MOVE_BACK_FORTH_Y:
+        p->mPos.z = 24.0f;
+        p->field_98 = 2;
         {
-            char* g = (char*)lbl_8053AAF8;
-            u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(g + 0xb4) = s;
-            u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-            *(s32*)((char*)p + 0x98) |= (s32)(1.99f * (*(f32*)&b - 1.0f));
+            char* game = (char*)lbl_8053AAF8;
+            u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(game + 0xb4) = seed;
+            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            *(s32*)&p->field_98 |= (s32)(1.99f * (*(f32*)&bits - 1.0f));
         }
         break;
-    case 2:
-        *(f32*)((char*)p + 0x14) = 24.0f;
+    case RY02_MOVE_BACK_FORTH_X:
+        p->mPos.z = 24.0f;
         {
-            char* g = (char*)lbl_8053AAF8;
-            u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(g + 0xb4) = s;
-            u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-            *(s32*)((char*)p + 0x98) |= (s32)(1.99f * (*(f32*)&b - 1.0f));
+            char* game = (char*)lbl_8053AAF8;
+            u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(game + 0xb4) = seed;
+            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            *(s32*)&p->field_98 |= (s32)(1.99f * (*(f32*)&bits - 1.0f));
         }
         break;
-    case 3:
-        *(s32*)((char*)p + 0x258) = -100;
+    case RY02_MOVE_CIRCLE_CW:
+        p->mCircleSpeed = -100;
         /* fallthrough */
-    case 4:
-        *(f32*)((char*)p + 0x14) = 24.0f;
-        *(f32*)((char*)p + 0xc) = *(f32*)((char*)p + 0x234) * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x254) >> 5].sin + *(f32*)((char*)p + 0x278);
-        *(f32*)((char*)p + 0x10) = *(f32*)((char*)p + 0x234) * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x254) >> 5].cos + *(f32*)((char*)p + 0x27c);
+    case RY02_MOVE_CIRCLE_CCW:
+        p->mPos.z = 24.0f;
+        p->mPos.x = p->mCircleRadius * sincosTable___5JMath[(u16)p->mCircleAngle >> 5].sin + p->mHomePos.x;
+        p->mPos.y = p->mCircleRadius * sincosTable___5JMath[(u16)p->mCircleAngle >> 5].cos + p->mHomePos.y;
         break;
-    case 6:
-        *(s32*)((char*)p + 0x230) = 4;
+    case RY02_MOVE_FLEE:
+        p->mState = RY02_FLEEING;
         break;
-    case 5:
-        *(s32*)((char*)p + 0x230) = 3;
+    case RY02_MOVE_WAIT_FLEE:
+        p->mState = RY02_WAITING;
         break;
     }
-    *(f32*)((char*)p + 0x26c) = 0.0f;
-    *(f32*)((char*)p + 0x270) = 0.0f;
-    *(f32*)((char*)p + 0x274) = 0.0f;
-    *(f32*)((char*)p + 0x3c) = 0.0f;
-    *(f32*)((char*)p + 0x40) = 0.0f;
-    *(f32*)((char*)p + 0x44) = 0.0f;
-    *(f32*)((char*)p + 0x80) = -8.0f;
-    *(f32*)((char*)p + 0x84) = -8.0f;
-    *(f32*)((char*)p + 0x88) = 8.0f;
-    *(f32*)((char*)p + 0x8c) = 8.0f;
-    *(f32*)((char*)p + 0x60) = -4.0f;
-    *(f32*)((char*)p + 0x64) = -4.0f;
-    *(f32*)((char*)p + 0x68) = 4.0f;
-    *(f32*)((char*)p + 0x6c) = 4.0f;
+    p->mTargetVel.x = 0.0f;
+    p->mTargetVel.y = 0.0f;
+    p->mTargetVel.z = 0.0f;
+    p->mVel.x = 0.0f;
+    p->mVel.y = 0.0f;
+    p->mVel.z = 0.0f;
+    // Two boxes: 16x16 at 0x80, 8x8 at 0x60.
+    p->field_7C.y = -8.0f;
+    p->field_7C.z = -8.0f;
+    p->field_88 = 8.0f;
+    p->field_8C = 8.0f;
+    p->field_60 = -4.0f;
+    p->field_64 = -4.0f;
+    p->field_68 = 4.0f;
+    p->field_6C = 4.0f;
 }
 
 extern "C" Actor* fn_8032EEB8(Actor* p, s16 n) {
