@@ -389,10 +389,10 @@ extern "C" void fn_803558A4(Mrta* this_) {
         u8* map = (u8*)fn_8020D58C();
         fn_8020D8C0(map + 4 + map[0] * 0x784, &box, room, handle);
         fn_80354FE8(this_);
-        if (!(this_->mRemaining.isZero() != 0)) {
+        if (this_->mRemaining.isZero() == false) {
             ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
             this_->mRemaining.sub(*(JGeometry::TVec3f*)&this_->mVel);
-            if ((u8)this_->mRemaining.isZero() == 1) {
+            if (this_->isSlideDone() == true) {
                 ((JGeometry::TVec3f*)&this_->mVel)->zero();
                 u8* emitter = (u8*)this_->mEmitter;
                 if (emitter) {
@@ -405,7 +405,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
                 UpdateEmitterPosition(this_->mEmitter, &this_->mPos, 0, -2, 1);
             }
         }
-        if (!(this_->mRemaining.isZero() != 0) || this_->mKind != 0) break;
+        if (this_->mRemaining.isZero() == false || this_->mKind != 0) break;
         this_->mPlayerSides[0] = -1;
         this_->mPlayerSides[1] = -1;
         this_->mPlayerSides[2] = -1;
@@ -493,11 +493,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
                 current = *(JGeometry::TVec3f*)GetPlayerPosition(i);
                 saved = this_->mRecords[i].mPos;
                 if (!this_->mRecords[i].mReleased) {
-                    f32 x = current.x - saved.x;
-                    f32 y = current.y - saved.y;
-                    f32 xSquared = x * x;
-                    f32 ySquared = y * y;
-                    if (JGeometry::TUtilf::sqrt(xSquared + ySquared) > 2.0f) {
+                    if (JGeometry::TUtilf::sqrt(mrtaPlaneDistanceSq(current, saved)) > 2.0f) {
                         fn_8023DFF4(i, saved - current);
                     }
                 }
