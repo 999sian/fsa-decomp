@@ -120,6 +120,12 @@ static inline u8 thnkIsLeft(f32 x, s32 room) {
     if (x < lbl_8053F4A8 * (*(f32*)field + *(f32*)(field + 8))) result = 1;
     return result;
 }
+static inline u8 thnkOnLeft(f32 x, const s32 room) {
+    char* field = thnkFieldAt(room);
+    u8 result = 0;
+    if (x < lbl_8053F4A8 * (*(f32*)field + *(f32*)(field + 8))) result = 1;
+    return result;
+}
 extern "C" void Thnk_SetState(void* this_, s32 state);
 extern f32 lbl_8053F4BC;
 extern f32 lbl_8053F490;
