@@ -3212,24 +3212,12 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     for (int i = 0; i < 22; i++) {
         obj->miscAlpha[i] = *((u8*)MENU_PANE_803EE(4, miscNames[i]) + 0xb2);
     }
-    for (int i = 0; i < 17; i++, panelNames++) {
-        J2DPane* pane = MENU_PANE_803EE(4, *panelNames);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->panelAlpha[i], lbl_80543664));
+    MenuFadePart803E(self, 4, panelNames, 0x26f, 17, lbl_80543664);
+    for (int i = 0; i < 4; i++) {
+        MenuFadePartRow803E(self, 4, rowNames[0], i, 0x280, 6, lbl_80543664);
     }
-    for (int i = 0; i < 4; i++, rowNames++) {
-        for (int j = 0; j < 6; j++) {
-            J2DPane* pane = MENU_PANE_803EE(4, (*rowNames)[j]);
-            ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->rowAlpha[i][j], lbl_80543664));
-        }
-    }
-    for (int i = 0; i < 29; i++, itemNames++) {
-        J2DPane* pane = MENU_PANE_803EE(4, *itemNames);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->itemAlpha[i], lbl_80543664));
-    }
-    for (int i = 0; i < 22; i++, miscNames++) {
-        J2DPane* pane = MENU_PANE_803EE(4, *miscNames);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->miscAlpha[i], lbl_80543664));
-    }
+    MenuFadePart803E(self, 4, itemNames, 0x298, 29, lbl_80543664);
+    MenuFadePart803E(self, 4, miscNames, 0x2b5, 22, lbl_80543664);
 
     *(u8*)(self + 0x268) = 0x9c;
     *(f32*)(self + 0x19c) = MENU_BOUNDS_803EE(4, 0x50736375726f3032ULL)[0];
