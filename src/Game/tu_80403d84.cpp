@@ -976,8 +976,11 @@ extern "C" void fn_804108B4(u8* self) {
 			*(s16*)(self + 0x42e) = *(s16*)(self + 0x42e) + 1;
 			if (*(s16*)(self + 0x42e) >= 0x3c) *(s16*)(self + 0x42e) = 0;
 		}
-		rate = *(s16*)(self + 0x42e) < 0x1e ? (f32)(*(s16*)(self + 0x42e) * *(s16*)(self + 0x42e)) / 900.0f
-			: 1.0f - ((f32)*(s16*)(self + 0x42e) - 30.0f) * ((f32)*(s16*)(self + 0x42e) - 30.0f) / 900.0f;
+		if (*(s16*)(self + 0x42e) < 0x1e) {
+			rate = (f32)(*(s16*)(self + 0x42e) * *(s16*)(self + 0x42e)) / 900.0f;
+		} else {
+			rate = 1.0f - ((f32)*(s16*)(self + 0x42e) - 30.0f) * ((f32)*(s16*)(self + 0x42e) - 30.0f) / 900.0f;
+		}
 		pane = ((Tu80403Pane*)*(void**)(self + 0x10))->search(0x506C766375ULL);
 		((Tu410Pane*)pane)->setAlpha((s32)(156.0f * rate));
 	} else {
