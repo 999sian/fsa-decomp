@@ -1635,6 +1635,7 @@ static inline u8* menuNewPaneState() {
     return state;
 }
 #pragma opt_strength_reduction off
+#pragma opt_lifetimes off
 extern "C" void* fn_8043F504(u8* self) {
     const char* const names = (const char*)lbl_8048F710;
     u8* slot;
