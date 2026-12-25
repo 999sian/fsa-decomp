@@ -656,7 +656,7 @@ static inline bool showMapInfo2(u32 addr, char* const base)
 }
 
 #pragma opt_loop_invariants off
-extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
+extern "C" void JUTException_showGPRMap(JUTException* this_, u32* param_2)
 {
     char* base = lbl_8045E878;
     if (JUTException_sConsole != nullptr) {
@@ -708,7 +708,7 @@ extern "C" void fn_8008B508(JUTException* exception, JUTException::EInfoPage pag
         fn_8008AC7C(exception, context);
         return;
     case JUTException::INFOPAGE_GPRMap:
-        fn_8008B214(exception, (u32*)context);
+        JUTException_showGPRMap(exception, (u32*)context);
         return;
     case JUTException::INFOPAGE_SRR0Map: {
         if (JUTException_sConsole == nullptr)
