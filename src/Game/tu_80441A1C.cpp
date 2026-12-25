@@ -233,6 +233,15 @@ static inline const char* openMenuText(Menu80441A1C* menu, s32 result, s32 idx, 
     return ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(idx, 0x5477743031LL, zero))->getStringPtr();
 }
 
+static inline const char* openMenuTextR(Menu80441A1C* menu, s32 result, s32 idx, const s32& zero) {
+    menu->movePane->field22 = zero;
+    menu->result = result;
+    menu->player = idx;
+    menu->state = 1;
+    menu->timer = zero;
+    return ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(idx, 0x5477743031LL, zero))->getStringPtr();
+}
+
 extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (menu->player << 1)) & 3;
     if (f == 1) {
@@ -402,11 +411,20 @@ extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void FormatMessageAndMeasure(const char*, u32, u32, u32, u32);
 extern "C" void* lbl_8053AAF8;
 extern "C" f32 lbl_80543D44;
+#pragma push
+#pragma opt_propagation off
 extern "C" void fn_80442254(Menu80441A1C* menu, s32 result, s32 player) {
     ((Unk80442254Vt*)menu->alphaPane->pane)->m7(0);
     menu->alphaPane->alphaFrame = 0;
     PaneState_MoveFromCenter(menu->movePane, 0.0f, -480.0f);
-    const char* text = openMenuText(menu, result, player - 1, 0);
+    s32 zero = 0;
+    s32 idx0 = player - 1;
+    menu->movePane->field22 = zero;
+    menu->result = result;
+    menu->player = idx0;
+    menu->state = 1;
+    menu->timer = zero;
+    const char* text = ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(idx0, 0x5477743031LL, zero))->getStringPtr();
     s32 idx = menu->player;
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
     if (f == 1) {
@@ -415,7 +433,7 @@ extern "C" void fn_80442254(Menu80441A1C* menu, s32 result, s32 player) {
         FormatMessageAndMeasure(text, 0x3a, idx + 1, 0, 0);
     }
 }
-
+#pragma pop
 extern "C" void* fn_80442368(void* this_, s16 flag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804B19F0;
