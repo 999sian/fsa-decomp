@@ -1636,14 +1636,19 @@ struct FsaMenuPanes {
     u8 unk_0x0[0x40];
     MenuPaneState* panes[12];
 };
-#pragma opt_strength_reduction off
+// The message manager's font.
+static inline JUTFont* menuGetFont() {
+    return *(JUTFont**)(gMsgMgr + 0x154);
+}
+static inline void menuSetFont(J2DPane* pane, JUTFont* font) {
+    ((J2DTextBox*)pane)->setFont(font);
+}
+#pragma opt_strength_reduction on
 extern "C" void* fn_8043F504(u8* self) {
     const char* const names = (const char*)lbl_8048F710;
+    JUTFont* font;
     u8* slot;
     const ResTIMG* image;
-    s32 i;
-    u8* p;
-    J2DPicture* picture;
     *(u8**)self = lbl_804B1920;
     lbl_8053AED0 = self;
     lbl_80529DEC[0x24a] = 0;
@@ -1666,80 +1671,32 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0x2b8) = 0;
     *(u32*)(self + 0x2bc) = 0;
     if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
-        p = (u8*)__nw__FUl(0x29c);
-        if (p) {
-            fn_80420574(p);
-        }
-        *(u8**)(self + 0x290) = p;
+        *(void**)(self + 0x290) = new MenuPart<0x29c, fn_80420574>();
         if (*(s32*)(lbl_80529DEC + 0x118) == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
-            p = (u8*)__nw__FUl(0x18);
-            if (p) {
-                fn_80443760(p);
-            }
-            *(u8**)(self + 0x298) = p;
+            *(void**)(self + 0x298) = new MenuPart<0x18, fn_80443760>();
         }
         if (*(s32*)(lbl_80529DEC + 0x118) == 8 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
-            p = (u8*)__nw__FUl(0x1c);
-            if (p) {
-                PrologueText_Create(p);
-            }
-            *(u8**)(self + 0x2b8) = p;
+            *(void**)(self + 0x2b8) = new MenuPart<0x1c, PrologueText_Create>();
         }
         if (*(s32*)(lbl_80529DEC + 0x118) == 4 && *(s32*)(lbl_80529DEC + 0x11c) == 1) {
-            p = (u8*)__nw__FUl(0x14);
-            if (p) {
-                fn_8044A4D4(p);
-            }
-            *(u8**)(self + 0x2b0) = p;
+            *(void**)(self + 0x2b0) = new MenuPart<0x14, fn_8044A4D4>();
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
-            p = (u8*)__nw__FUl(0x48);
-            if (p) {
-                fn_804461D0(p);
-            }
-            *(u8**)(self + 0x29c) = p;
+            *(void**)(self + 0x29c) = new MenuPart<0x48, fn_804461D0>();
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 1) {
-            p = (u8*)__nw__FUl(0x30);
-            if (p) {
-                fn_804485C4(p);
-            }
-            *(u8**)(self + 0x2a8) = p;
+            *(void**)(self + 0x2a8) = new MenuPart<0x30, fn_804485C4>();
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
-            p = (u8*)__nw__FUl(0x30);
-            if (p) {
-                fn_80447C30(p);
-            }
-            *(u8**)(self + 0x2a4) = p;
+            *(void**)(self + 0x2a4) = new MenuPart<0x30, fn_80447C30>();
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 2 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
-            p = (u8*)__nw__FUl(0x34);
-            if (p) {
-                fn_8044728C(p);
-            }
-            *(u8**)(self + 0x2a0) = p;
+            *(void**)(self + 0x2a0) = new MenuPart<0x34, fn_8044728C>();
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 4 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
-            p = (u8*)__nw__FUl(0x18);
-            if (p) {
-                fn_8044B4B8(p);
-            }
-            *(u8**)(self + 0x2b4) = p;
+            *(void**)(self + 0x2b4) = new MenuPart<0x18, fn_8044B4B8>();
         } else if (*(s32*)(lbl_80529DEC + 0x118) == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
-            p = (u8*)__nw__FUl(0x34);
-            if (p) {
-                fn_804495B8(p);
-            }
-            *(u8**)(self + 0x2ac) = p;
+            *(void**)(self + 0x2ac) = new MenuPart<0x34, fn_804495B8>();
         }
     } else {
-        p = (u8*)__nw__FUl(0x264);
-        if (p) {
-            fn_80426DEC(p);
-        }
-        *(u8**)(self + 0x294) = p;
+        *(void**)(self + 0x294) = new MenuPart<0x264, fn_80426DEC>();
     }
-    p = (u8*)__nw__FUl(0xa30);
-    if (p) {
-        __ct__7RupyNumFv(p);
-    }
-    *(u8**)(self + 0x2bc) = p;
+    *(void**)(self + 0x2bc) = new MenuPart<0xa30, __ct__7RupyNumFv>();
     self[0x10a] = 0;
     *(u32*)(self + 0xfc) = 0;
     *(u32*)(self + 0xe8) = 0;
@@ -1762,16 +1719,12 @@ extern "C" void* fn_8043F504(u8* self) {
     *(f32*)(self + 0xec) = (*(J2DScreen**)(self + 0x8))->search(0x507730313031ULL)->getBounds()->i.x;
     *(f32*)(self + 0xf0) = (*(J2DScreen**)(self + 0x8))->search(0x507730313031ULL)->getBounds()->i.y;
     *(f32*)(self + 0xf4) = lbl_80543C88; *(f32*)(self + 0xf8) = lbl_80543C88; self[0x10d] = 0;
-    JUTFont* font;
     font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546d6d743032ULL))->setFont(font);
     font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546d6d743031ULL))->setFont(font);
-    slot = self;
-    for (i = 0; i < 12; i++, slot += 4) {
-        u8* q = (u8*)__nw__FUl(0x2c);
-        if (q) *(void**)q = lbl_804AF86C;
-        *(u8**)(slot + 0x40) = q;
+    for (s32 i = 0; i < 12; i++) {
+        ((FsaMenuPanes*)self)->panes[i] = new MenuPaneState();
     }
     PaneState_Init(*(void**)(self + 0x40), (*(J2DScreen**)(self + 0x4))->search(0x506d6d776b3032ULL));
     PaneState_Init(*(void**)(self + 0x44), (*(J2DScreen**)(self + 0x4))->search(0x506d6d776b3031ULL));
@@ -1785,17 +1738,16 @@ extern "C" void* fn_8043F504(u8* self) {
     PaneState_Init(*(void**)(self + 0x64), (*(J2DScreen**)(self + 0x4))->search(0x506d6d773032ULL));
     PaneState_Init(*(void**)(self + 0x68), (*(J2DScreen**)(self + 0x4))->search(0x506d6d773031ULL));
     PaneState_Init(*(void**)(self + 0x6c), (*(J2DScreen**)(self + 0x4))->search(0x506d6d7470ULL));
-    {
-        JUtility::TColor black(0u), white(0u);
-        (*(J2DPicture**)(*(u8**)(self + 0x6c) + 4))->setBlackWhite(black, white);
-    }
-    p = (u8*)__nw__FUl(0x2c); if (p) *(void**)p = lbl_804AF86C; *(u8**)(self + 0x70) = p;
+    (*(J2DPicture**)(*(u8**)(self + 0x6c) + 4))->setBlackWhite(JUtility::TColor(0u), JUtility::TColor(0u));
+    *(MenuPaneState**)(self + 0x70) = new MenuPaneState();
     PaneState_Init(*(void**)(self + 0x70), (*(J2DScreen**)(self + 0x4))->search(0x546d6d743031ULL));
-    p = (u8*)__nw__FUl(0x2c); if (p) *(void**)p = lbl_804AF86C; *(u8**)(self + 0x74) = p;
+    *(MenuPaneState**)(self + 0x74) = new MenuPaneState();
     PaneState_Init(*(void**)(self + 0x74), (*(J2DScreen**)(self + 0x4))->search(0x546d6d743032ULL));
     *(u16*)(self + 0x104) = 0; self[0x10b] = 0; self[0x10c] = 0; self[0x78] = 0;
     slot = self;
-    for (s32 j = 0; j < 12; j++, slot += 4) PaneState_MoveFromCenter(*(void**)(slot + 0x40), lbl_80543C88, lbl_80543CC4);
+    for (s32 i = 0; i < 12; i++, slot += 4) {
+        PaneState_MoveFromCenter(*(void**)(slot + 0x40), lbl_80543C88, lbl_80543CC4);
+    }
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x26c));
     *(J2DPicture**)(self + 0x258) = new J2DPicture(image);
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x280));
@@ -1826,47 +1778,31 @@ extern "C" void* fn_8043F504(u8* self) {
     *(J2DPicture**)(self + 0x28c) = new J2DPicture(image);
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x334));
     *(J2DPicture**)(self + 0x14) = new J2DPicture(image);
-    picture = *(J2DPicture**)(self + 0x14);
-    menuCorner(picture, 0, JUtility::TColor(255,210,0,255));
-    menuCorner(picture, 1, JUtility::TColor(255,210,0,255));
-    menuCorner(picture, 2, JUtility::TColor(212,34,0,255));
-    menuCorner(picture, 3, JUtility::TColor(212,34,0,255));
+    (*(J2DPicture**)(self + 0x14))->setCornerColor(JUtility::TColor(255,210,0,255), JUtility::TColor(255,210,0,255), JUtility::TColor(212,34,0,255), JUtility::TColor(212,34,0,255));
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x344));
     *(J2DPicture**)(self + 0x18) = new J2DPicture(image);
-    picture = *(J2DPicture**)(self + 0x18);
-    menuCorner(picture, 0, JUtility::TColor(255,210,0,255));
-    menuCorner(picture, 1, JUtility::TColor(255,210,0,255));
-    menuCorner(picture, 2, JUtility::TColor(212,34,0,255));
-    menuCorner(picture, 3, JUtility::TColor(212,34,0,255));
+    (*(J2DPicture**)(self + 0x18))->setCornerColor(JUtility::TColor(255,210,0,255), JUtility::TColor(255,210,0,255), JUtility::TColor(212,34,0,255), JUtility::TColor(212,34,0,255));
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x354));
     *(J2DPicture**)(self + 0x1c) = new J2DPicture(image);
-    picture = *(J2DPicture**)(self + 0x1c);
-    menuCorner(picture, 0, JUtility::TColor(255,210,0,255));
-    menuCorner(picture, 1, JUtility::TColor(255,210,0,255));
-    menuCorner(picture, 2, JUtility::TColor(212,34,0,255));
-    menuCorner(picture, 3, JUtility::TColor(212,34,0,255));
+    (*(J2DPicture**)(self + 0x1c))->setCornerColor(JUtility::TColor(255,210,0,255), JUtility::TColor(255,210,0,255), JUtility::TColor(212,34,0,255), JUtility::TColor(212,34,0,255));
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x364));
     *(J2DPicture**)(self + 0x20) = new J2DPicture(image);
-    picture = *(J2DPicture**)(self + 0x20);
-    menuCorner(picture, 0, JUtility::TColor(255,210,0,255));
-    menuCorner(picture, 1, JUtility::TColor(255,210,0,255));
-    menuCorner(picture, 2, JUtility::TColor(212,34,0,255));
-    menuCorner(picture, 3, JUtility::TColor(212,34,0,255));
+    (*(J2DPicture**)(self + 0x20))->setCornerColor(JUtility::TColor(255,210,0,255), JUtility::TColor(255,210,0,255), JUtility::TColor(212,34,0,255), JUtility::TColor(212,34,0,255));
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x374));
     *(J2DPicture**)(self + 0x24) = new J2DPicture(image);
-    picture = *(J2DPicture**)(self + 0x24);
-    menuCorner(picture, 0, JUtility::TColor(255,170,210,255));
-    menuCorner(picture, 1, JUtility::TColor(255,170,210,255));
-    menuCorner(picture, 2, JUtility::TColor(4,36,130,255));
-    menuCorner(picture, 3, JUtility::TColor(4,36,130,255));
+    (*(J2DPicture**)(self + 0x24))->setCornerColor(JUtility::TColor(255,170,210,255), JUtility::TColor(255,170,210,255), JUtility::TColor(4,36,130,255), JUtility::TColor(4,36,130,255));
     GetSharedArchiveResource('TIMG', (names + 0x280));
-    u8 zero = 0;
-    u8* cursor = self;
-    for (s32 k = 0; k < 10; k++, cursor += 4) {
-        *(f32*)(cursor + 0x118) = lbl_80543C88;
-        *(f32*)(cursor + 0x140) = lbl_80543C88;
-        *(f32*)(cursor + 0x168) = lbl_80543CCC;
-        self[0x244+k] = 255; self[0x1f4+k] = zero; self[0x1fe+k] = zero; self[0x208+k] = zero; self[0x23a+k] = zero; self[0x226+k] = zero;
+    FsaMenuNumber* number = (FsaMenuNumber*)self;
+    for (s32 i = 0; i < 10; i++) {
+        number->x[i] = lbl_80543C88;
+        number->y[i] = lbl_80543C88;
+        number->scale[i] = lbl_80543CCC;
+        number->type[i] = 255;
+        number->digits[0][i] = 0;
+        number->digits[1][i] = 0;
+        number->digits[2][i] = 0;
+        number->level[i] = 0;
+        number->count[i] = 0;
     }
     self[0x252] = 0;
     *(f32*)(self + 0x190) = lbl_80543C88;
@@ -1901,7 +1837,6 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0x1ec) = 1; self[0x1f3] = 0;
     return self;
 }
-#pragma opt_strength_reduction reset
 extern "C" void fn_804408F0(const JGeometry::TVec3<f32>* self) {
     ((void (*)(void*, JGeometry::TVec3<f32>))fn_8043E7CC)(lbl_8053AED0, *self);
 }
