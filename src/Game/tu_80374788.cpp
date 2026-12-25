@@ -22,14 +22,19 @@ extern "C" char lbl_80475120[];
 extern "C" const f32 lbl_80542ED8;
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, void* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_80307AC8(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c);
+static inline void drawTypeSprite(Actor* actor, DrawRec* rec, s32 idx) {
+    rec->b1d = -1;
+    Actor_DrawSprite(actor, lbl_80475120, idx + 0x45, rec, 0, lbl_80542ED8, lbl_80542ED8);
+}
 #pragma push
 #pragma optimization_level 3
 extern "C" void fn_803747E8(Actor* this_) {
     DrawRec rec;
     s32 idx = 0;
-    if (*(s32*)((char*)this_ + 0x240) != 0) {
-        rec.b1d = idx - 1;
-        idx = *(s32*)((char*)this_ + 0x240) + 3;
+    s32 type = *(s32*)((char*)this_ + 0x240);
+    if (type != 0) {
+        idx = type + 3;
+        rec.b1d = -1;
         Actor_DrawSprite(this_, lbl_80475120, idx + 0x45, &rec, 0, lbl_80542ED8, lbl_80542ED8);
     }
     fn_80307AC8(*(void**)((char*)this_ + 0x198), this_->field_04, (char*)this_ + 0xc, idx + 0x45, 0, 0, -1);
@@ -50,13 +55,13 @@ extern "C" u8 fn_8023B0F4(s32, void*, u32, s32, f32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_80238CB4(s32);
-#pragma opt_lifetimes off
+#pragma push
+#pragma opt_lifetimes on
 extern "C" u8 fn_80374964(Actor* p, u8 dir) {
-    register int i;
+    int i;
     u8 ok = 0;
     JGeometry::TVec3f& pos = *(JGeometry::TVec3f*)&p->field_0C;
-    JGeometry::TVec3f saved;
-    saved = pos;
+    JGeometry::TVec3f saved(pos);
     const JGeometry::TVec3f& velocity = lbl_804750F0[dir];
     f32 x = velocity.x;
     f32 y = velocity.y;
@@ -96,7 +101,7 @@ extern "C" u8 fn_80374964(Actor* p, u8 dir) {
     p->field_3C.z = lbl_80542EDC;
     return ok;
 }
-#pragma opt_lifetimes reset
+#pragma pop
 extern "C" f32 lbl_80542EE0;
 extern "C" f32 lbl_80542EE4;
 extern "C" f32 lbl_80542EE8;
