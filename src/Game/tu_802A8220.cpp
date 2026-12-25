@@ -55,7 +55,7 @@ extern "C" const f32 lbl_80540840,lbl_80540844,lbl_80540848,lbl_8054084C,lbl_805
 #pragma opt_propagation off
 #pragma bool off
 static inline s32 SpawnRadiusNonZero(f32 value) {
-    return 0.0f!=value;
+    return value!=lbl_80540854;
 }
 
 static inline u8 SpawnRadiusZero(f32 value) {
