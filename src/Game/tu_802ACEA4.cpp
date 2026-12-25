@@ -160,7 +160,7 @@ static inline f32 platformCos(f32 angle) {
 }
 
 #pragma optimization_level 4
-extern "C" void fn_802ACF04(Actor* self) {
+extern "C" void TrapDoor_Draw(Actor* self) {
     DrawRec rec;
     f32 m[3][4];
     Vec center;
