@@ -266,7 +266,9 @@ static inline void startStage(s32 stage, s32 area) {
     *(s32*)(lbl_80529DEC + 0x11c) = area;
 }
 
-extern "C" void DMGF_SetState(u8* this_, s32 state) {
+// Enters DMGFState `state`: does what that step of the cutscene starts with (effects, sounds,
+// fades, the next stage) and records it in mState.
+extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
     extern void EffectRing_Start(void*, s32, void*);
     extern void fn_80134DE4(void*, s32, s32);
     extern void* lbl_8053AAF8;
@@ -285,78 +287,78 @@ extern "C" void DMGF_SetState(u8* this_, s32 state) {
     extern u8 fn_8038BD08(s32, s32, s32, void*, s32);
     extern void fn_80136798(void*, s32, s32);
 
-    u32 t;
+    u32 handle;
     switch (state) {
-    case 0:
-        EffectRing_Start(this_ + 0x2a8, *(s32*)(this_ + 4), this_ + 0x308);
+    case DMGF_STATE_0:
+        EffectRing_Start(self->mEffectRing, self->mRoom, &self->mEffectRingPos);
         break;
-    case 1:
-        *(f32*)(this_ + 0x300) = lbl_8053C6E0;
+    case DMGF_STATE_1:
+        self->mEffectRingTargetAlpha = lbl_8053C6E0;
         fn_80134DE4(lbl_8053AAF8, 5, 0);
         break;
-    case 2:
+    case DMGF_STATE_2:
         GetDemoState();
         DemoState_PauseClock();
         break;
-    case 3:
-        *(f32*)(this_ + 0x40) = 0.0f;
-        for (s32 i = 0; i < 4; i++) {
-            fn_80230FD0(i, 0x10003);
+    case DMGF_SINK:
+        self->mVel.y = 0.0f;
+        for (s32 player = 0; player < 4; player++) {
+            fn_80230FD0(player, 0x10003);
         }
         break;
-    case 4:
-        *(u8*)(this_ + 0x11d) = 1;
-        *(s32*)(this_ + 0x314) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x228, 1, 1, 0, 0, 1);
-        *(s32*)(this_ + 0x318) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x229, 1, 1, 0, 0, 1);
-        Actor_PlaySound(this_, 0x40089, 0);
+    case DMGF_PULL:
+        self->field_11D = 1;
+        *(s32*)&self->mEmitter1 = SpawnParticleEffect(self->mRoom, &self->mPos, 1.0f, 0x228, 1, 1, 0, 0, 1);
+        *(s32*)&self->mEmitter2 = SpawnParticleEffect(self->mRoom, &self->mPos, 1.0f, 0x229, 1, 1, 0, 0, 1);
+        Actor_PlaySound(self, 0x40089, 0);
         break;
-    case 5:
-        Actor_PlaySound(this_, 0x40041, 0);
+    case DMGF_STATE_5:
+        Actor_PlaySound(self, 0x40041, 0);
         break;
-    case 6:
-        *(u8*)(this_ + 0x11d) = 0;
-        ReleaseEmitter(*(void**)(this_ + 0x314));
-        *(s32*)(this_ + 0x314) = 0;
-        ReleaseEmitter(*(void**)(this_ + 0x318));
-        *(s32*)(this_ + 0x318) = 0;
-        *(u8*)(this_ + 0x304) = 1;
-        *(f32*)(this_ + 0x300) = 0.0f;
-        Actor_PlaySound(this_, 0x400ba, 0);
+    case DMGF_FADE_IN:
+        self->field_11D = 0;
+        ReleaseEmitter(self->mEmitter1);
+        *(s32*)&self->mEmitter1 = 0;
+        ReleaseEmitter(self->mEmitter2);
+        *(s32*)&self->mEmitter2 = 0;
+        self->mEffectRingStopping = 1;
+        self->mEffectRingTargetAlpha = 0.0f;
+        Actor_PlaySound(self, 0x400ba, 0);
         break;
-    case 7:
+    case DMGF_FLOAT:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 1, 0, 0, 0x46, 0);
-        t = fn_801F7A08(GetActorPool(), 0x53574556);
-        if (ActorPool_GetByHandle(GetActorPool(), t)) {
+        handle = fn_801F7A08(GetActorPool(), 'SWEV');
+        if (ActorPool_GetByHandle(GetActorPool(), handle)) {
             fn_802B3A3C();
         }
         break;
-    case 8: {
-        *(u8*)(this_ + 0x11d) = 1;
-        JGeometry::TVec3<f32> v(
+    case DMGF_FADE_OUT: {
+        self->field_11D = 1;
+        JGeometry::TVec3<f32> screenCentre(
             (f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
             (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053C6E4,
             0.0f);
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        s32 room = *(s32*)(this_ + 4);
-        JGeometry::TVec3<f32> copy;
-        copy = v;
-        if (fn_8038BD08(0, 0x4b4, room, &copy, 0x62)) {
+        fn_8022FE80(0, self->mRoom, self->mHandle, 1, 0);
+        s32 room = self->mRoom;
+        JGeometry::TVec3<f32> pos;
+        pos = screenCentre;
+        if (fn_8038BD08(0, 0x4b4, room, &pos, 0x62)) {
             GetDemoState();
             DemoState_PauseClock();
-            Actor_PlaySound(this_, 0x4006c, 0);
+            Actor_PlaySound(self, 0x4006c, 0);
         }
         break;
     }
-    case 9:
+    case DMGF_NEXT_STAGE:
         currentSlot()->setFlag(1);
         startStage(0, 0);
         fn_80136798(lbl_8053AAF8, 6, 0);
         break;
-    case 10:
-    case 11:
+    case DMGF_TALK:
+    case DMGF_STATE_11:
         break;
     }
-    *(s32*)(this_ + 0x230) = state;
+    self->mState = state;
 }
 extern "C" s32 fn_801162B8(char* p) {
     switch (*(s32*)(p + 0x230)) {
