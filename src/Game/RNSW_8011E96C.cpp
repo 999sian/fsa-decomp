@@ -213,7 +213,7 @@ extern "C" void fn_8011E9CC(u8* this_) {
         }
         break;
     case 1:
-        if (S32(0x23C) == 0 && (u8)roomHasPlayer(this_)) {
+        if (S32(0x23C) == 0 && isPlayerHere(this_)) {
             S32(0x230) = 0;
             break;
         }
