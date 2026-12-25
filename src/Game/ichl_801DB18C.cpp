@@ -220,7 +220,7 @@ extern "C" void* fn_801DBEF4(void* this_, s16 freeFlag) {
 extern const f32 lbl_8053F33C;
 extern const f32 lbl_8053F2F4;
 extern const f32 lbl_8053F2F8;
-extern "C" void fn_801DB9CC(char* p);
+extern "C" void Ichl_StartCircling(char* p);
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 extern "C" void fn_801D0F40(void* this_);
 extern "C" void fn_801CD950(f32* v, f32 target, f32 step);
@@ -269,7 +269,7 @@ extern "C" void fn_801DB950(char* p, s32 state) {
         *(s32*)(p + 0x250) = -1;
         *(f32*)(p + 0x2a0) = lbl_8053F2E0;
         *(s32*)(p + 0x2ac) = 0;
-        fn_801DB9CC(p);
+        Ichl_StartCircling(p);
         *(s32*)(p + 0x2a8) = fn_801D05F8(p, p + 0x2bc, *(f32*)(p + 0x2b0));
         break;
     }
@@ -463,7 +463,7 @@ extern int __float_epsilon[];
 // radius and start angle; a free-roaming one (no owner at 0x16c) instead aims its orbit along
 // its drift vector, then the orbit centre is set relative to the linked actor and a random
 // search radius is chosen.
-extern "C" void fn_801DB9CC(char* p) {
+extern "C" void Ichl_StartCircling(char* p) {
     if (RandomInt(2) == 0) {
         *(u32*)(p + 0x230) &= ~0x2000;
     } else {
