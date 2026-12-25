@@ -238,11 +238,13 @@ extern "C" void fn_80187530(char* this_) {
     f32 dist;
     s32 quad;
     u16 ang;
-    s32 k;
-    s32 i;
-    char* q;
-    char* o;
     s32 hit;
+    s32 k;
+    char* q;
+    void* e;
+    char* o;
+    const s32* table;
+    s32 i;
     __ct__Q29JGeometry8TVec3_f_Fv(&pos);
     __ct__Q29JGeometry8TVec3_f_Fv(&v54);
     fn_801546F4(box, this_ + 0x60);
