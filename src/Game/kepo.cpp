@@ -18,13 +18,33 @@ static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
 static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
 static inline f32 kepoMaxR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
-static inline f32 kepoMaxE(f32 b, f32 a) { f32 d = a - b; f32 r; if (d >= 0.0f) r = a; else r = b; return r; }
-static inline f32 kepoMaxF(f32 b, f32 a) { f32 r; f32 d = a - b; if (d >= 0.0f) r = a; else r = b; return r; }
-static inline f32 kepoMaxG(f32 b, f32 a) { f32 d = a - b; return d >= 0.0f ? a : b; }
-static inline f32 kepoMaxH(f32 b, f32 a) { f32 d = a; d -= b; if (d >= 0.0f) d = a; else d = b; return d; }
-static inline f32 kepoMaxJ(f32 b, const f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
-static inline f32 kepoMaxK(const f32 b, const f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
-static inline f32 kepoMaxL(f32 b, f32 a, f32 d) { if (d >= 0.0f) d = a; else d = b; return d; }
+static inline bool kepoClampIn(JGeometry::TVec3<f32>& pos, const f32* rect) {
+    bool in = false;
+    f32 d = 0.001f + rect[1] - pos.y;
+    if (d >= 0.0f) {
+        d = 0.001f + rect[1];
+    } else {
+        d = pos.y;
+    }
+    pos.y = d;
+    pos.x = kepoMaxR(pos.x, 0.001f + rect[0]);
+    pos.x = kepoMinR(pos.x, rect[2] - 0.001f);
+    if (pos.x >= rect[0] && pos.y >= rect[1] && pos.x < rect[2] && pos.y < rect[3]) {
+        in = true;
+    }
+    return in;
+}
+static inline bool kepoClampInR(JGeometry::TVec3<f32>& pos, const f32* rect) {
+    bool in = false;
+    pos.y = kepoMaxR(pos.y, 0.001f + rect[1]);
+    pos.x = kepoMaxR(pos.x, 0.001f + rect[0]);
+    pos.x = kepoMinR(pos.x, rect[2] - 0.001f);
+    if (pos.x >= rect[0] && pos.y >= rect[1] && pos.x < rect[2] && pos.y < rect[3]) {
+        in = true;
+    }
+    return in;
+}
+static inline f32 kepoSame(f32 v) { f32 r = v; return r; }
 static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
 static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
