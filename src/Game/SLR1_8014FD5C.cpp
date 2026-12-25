@@ -232,6 +232,13 @@ extern "C" void fn_80154518(JGeometry::TVec3<f32>*, f32, f32, f32);
 extern "C" void fn_8015457C(JGeometry::TVec2<f32>*, const JGeometry::TVec2<f32>*);
 extern "C" void fn_80154558(JGeometry::TVec2<f32>*, const JGeometry::TVec2<f32>*);
 extern "C" void fn_80154528(const JGeometry::TBox2<f32>*, JGeometry::TVec2<f32>*);
+extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
+extern "C" void ApproachClamped(f32* p, f32 target, f32 rate, f32 max);
+extern "C" u8 fn_801F23BC(Actor* a, u32 id, const JGeometry::TVec3<f32>* f0C, const JGeometry::TVec3<f32>* f18, const JGeometry::TBox2<f32>* p80, JGeometry::TVec3<f32>* out1, JGeometry::TVec3<f32>* out2, u32 c);
+extern "C" u8 fn_80154624(s32 index);
+extern "C" f32 fn_801544E4(s16 angle);
+extern "C" f32 fn_801544FC(s16 angle);
+extern const f32 lbl_8053D290, lbl_8053D294, lbl_8053D298, lbl_8053D29C, lbl_8053D2A0, lbl_8053D2A4;
 extern "C" void fn_80150284(Actor* actor)
 {
     u8* base = (u8*)actor;
