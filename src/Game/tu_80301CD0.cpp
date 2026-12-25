@@ -156,6 +156,22 @@ static inline void clearMessageQueue(int* head, int* tail, MsgEntry_80301CD0* en
     int index;
     for (index = 0; index < 32; index++) clearMessageEntry(entries + index, index);
 }
+static inline void clearMessageQueue2(int* head, int* tail, MsgEntry_80301CD0* entries) {
+    int index = 0;
+    *head = index;
+    *tail = index;
+    for (; index < 32; index++) clearMessageEntry(entries + index, index);
+}
+static inline void clearMessageQueue3(int* head, int* tail, MsgEntry_80301CD0* entries) {
+    int index;
+    *head = 0;
+    *tail = 0;
+    clearMessageEntries(entries);
+}
+static inline void clearMessageQueue4(int* head, int* tail, MsgEntry_80301CD0* entries) {
+    *head = *tail = 0;
+    for (int index = 0; index < 32; index++) clearMessageEntry(&entries[index], index);
+}
 extern u8 lbl_8053AD20[4];
 extern const u8 gGbaPacketWordCounts[4];
 
