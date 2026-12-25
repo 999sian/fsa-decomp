@@ -864,60 +864,63 @@ extern "C" void fn_803F358C(u8* p) {
 extern const f32 lbl_80543780;
 extern "C" void* getBounds__7J2DPaneFv(void* p);
 #pragma opt_propagation off
-extern "C" void fn_803F35B0(u8* p) {
-    u8* q;
-    u64* tA = (u64*)((u8*)lbl_80478A60 + 0x978);
-    u64* tB = (u64*)((u8*)lbl_80478A60 + 0x998);
-    u64* tC = (u64*)((u8*)lbl_80478A60 + 0x9b8);
-    u8* sp;
+/* Draw handler for menu states 10-11: for each of the four player rows, pulses the row's
+   panes' alpha (a 60-frame ease in/out), bounces the row's label, then draws the screen. */
+extern "C" void fn_803F35B0(u8* menu) {
+    u8* row;
+    u64* labelTag = (u64*)((u8*)lbl_80478A60 + 0x978);
+    u64* nameTag = (u64*)((u8*)lbl_80478A60 + 0x998);
+    u64* iconTag = (u64*)((u8*)lbl_80478A60 + 0x9b8);
+    u8* bounceTimer;
     s32 i;
     s32 k;
-    s32 n;
-    f32 t;
-    f32 off;
+    s32 frame;
+    f32 fade;
+    f32 bounce;
     f32 square;
     J2DPane* pane;
     i = 0;
-    q = p;
-    sp = p;
-    for (; i < 4; i++, q += 4, tA++, tB++, tC++, sp += 2) {
+    row = menu;
+    bounceTimer = menu;
+    for (; i < 4; i++, row += 4, labelTag++, nameTag++, iconTag++, bounceTimer += 2) {
 
-    n = *(s32*)(q + 0x1d0);
-    if (n < 30) {
-        square = n * n;
-        t = square / 900.0f;
+    frame = *(s32*)(row + 0x1d0);
+    if (frame < 30) {
+        square = frame * frame;
+        fade = square / 900.0f;
     } else {
-        n -= 30;
+        frame -= 30;
         f32 one = 1.0f;
-        square = n * n;
-        t = one - square / 900.0f;
+        square = frame * frame;
+        fade = one - square / 900.0f;
     }
-        if (i <= *(s32*)(p + 0x1ac) + 1) {
-            if (*(s32*)(q + 0x1b0) < 4) {
-                pane = (*(J2DPane**)(p + 0x10))->search(*tA);
-                ((Tu803FVObj*)pane)->v9((s32)(160.0f * t));
+        if (i <= *(s32*)(menu + 0x1ac) + 1) {
+            if (*(s32*)(row + 0x1b0) < 4) {
+                pane = (*(J2DPane**)(menu + 0x10))->search(*labelTag);
+                ((Tu803FVObj*)pane)->v9((s32)(160.0f * fade)); /* alpha */
             }
-            if (*(s32*)(q + 0x1b0) == 3) {
-                pane = (*(J2DPane**)(p + 0x10))->search(*tB);
-                ((Tu803FVObj*)pane)->v9((s32)(t * (f32)p[0x25a]));
-                pane = (*(J2DPane**)(p + 0x10))->search(*tC);
-                ((Tu803FVObj*)pane)->v9((s32)(t * (f32)p[0x25a]));
+            if (*(s32*)(row + 0x1b0) == 3) {
+                pane = (*(J2DPane**)(menu + 0x10))->search(*nameTag);
+                ((Tu803FVObj*)pane)->v9((s32)(fade * (f32)menu[0x25a]));
+                pane = (*(J2DPane**)(menu + 0x10))->search(*iconTag);
+                ((Tu803FVObj*)pane)->v9((s32)(fade * (f32)menu[0x25a]));
             }
         }
-            if (*(s32*)(p + 0x1c4) != 0xa) {
-                k = *(s16*)(sp + 0x240);
+            if (*(s32*)(menu + 0x1c4) != 0xa) {
+                /* a 10-frame hop, highest (5 units) halfway */
+                k = *(s16*)(bounceTimer + 0x240);
                 k = k < 5 ? k : 10 - k;
-                off = (5.0f * (f32)(k * k)) / 25.0f;
-                pane = (*(J2DPane**)(p + 0x10))->search(*tB);
-                t = ((f32*)getBounds__7J2DPaneFv(pane))[0];
-                pane = (*(J2DPane**)(p + 0x10))->search(*tB);
-                pane->move(t, *(f32*)(p + 0x1a0) + off);
-                if (*(s32*)(q + 0x1b0) >= 3) {
-                    PaneState_MoveFromCenter(*(void**)(q + 0x64), 0.0f, off);
+                bounce = (5.0f * (f32)(k * k)) / 25.0f;
+                pane = (*(J2DPane**)(menu + 0x10))->search(*nameTag);
+                fade = ((f32*)getBounds__7J2DPaneFv(pane))[0];
+                pane = (*(J2DPane**)(menu + 0x10))->search(*nameTag);
+                pane->move(fade, *(f32*)(menu + 0x1a0) + bounce);
+                if (*(s32*)(row + 0x1b0) >= 3) {
+                    PaneState_MoveFromCenter(*(void**)(row + 0x64), 0.0f, bounce);
                 }
             }
     }
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0x10), 0.0f, 0.0f, *(void**)((u8*)lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 0x10), 0.0f, 0.0f, *(void**)((u8*)lbl_8053AB10 + 0x10));
     fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_propagation reset
