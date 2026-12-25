@@ -1039,7 +1039,7 @@ static inline void MenuMove803F(J2DPane* screen,u64 tag,f32 x,f32 y) {screen->se
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
-#pragma opt_lifetimes on
+#pragma opt_lifetimes off
 extern "C" void fn_803F4120(void* param_1) {
     u8* p=(u8*)param_1;
     const s32* sequence;
