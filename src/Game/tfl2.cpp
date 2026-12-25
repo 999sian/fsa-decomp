@@ -257,7 +257,7 @@ extern "C" void fn_8023A89C(void*,s32,void*);
 extern "C" u8 fn_8023A97C(s32,void*,s32,void*);
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" u8 fn_80234F68(s32);
-extern "C" u16 MapData_GetTile(void*,u32,u32);
+extern "C" u16 MapData_GetTile(void*,u32,s32);
 extern "C" void SpawnParticleEffect(u32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void Actor_PlaySound(void*,u32,u32);
 extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
