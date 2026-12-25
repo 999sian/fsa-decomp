@@ -308,23 +308,6 @@ static inline s32 platformTileIndex(s32 x, s32 y) {
     }
     return ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
 }
-// Number of players standing in `box`
-static inline s32 platformCountPlayers(JGeometry::TBox2f* box, s32 room, JGeometry::TVec2<f32>* pos) {
-    s32 count = 0;
-    for (s32 i = 0; i < 4; i++) {
-        if (fn_8023A97C(i, box, room, pos)) count++;
-    }
-    return count;
-}
-// Sets one column of the platform's map tiles
-static inline void platformFillColumn(Actor* a, const JGeometry::TBox2f& room, s32 tx, s32 tile) {
-    f32 y = a->field_0C.y;
-    for (s32 j = 0; j < platformTileY[*(s32*)((u8*)a + 0x234)]; j++) {
-        s32 ty = (s32)(y - room.i.y);
-        fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), tile);
-        y += 16.0f;
-    }
-}
 static inline JGeometry::TBox2f& platformRoomTBox(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
     return *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
