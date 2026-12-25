@@ -286,6 +286,44 @@ static inline void drawTitleScreen(u8* self, f32 scale, BOOL showLogo) {
     (*(J2DScreen**)(self + 0x4))->search(0x7072737374727432ULL)->setAlpha((u8)(self[0x14f] * scale));
     (*(J2DScreen**)(self + 0x4))->draw(0.0f, 0.0f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
+struct TitleEmitters { u8 pad_0x0[0x104]; void* emitters[6]; };
+static inline void* titleEmitterManager() { return *(void**)((u8*)GetParticleSystem() + 0xc); }
+static inline void titleMoveEmitters(TitleEmitters* title, Vec* scl, Mtx m) {
+    for (s32 i = 0; i < 6; i++) {
+        void* emitter = title->emitters[i];
+        m[0][0] = 1.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[0][3] = 300.0f;
+        m[1][0] = 0.0f;
+        m[1][1] = 0.0f;
+        m[1][2] = 1.0f;
+        m[1][3] = 250.0f;
+        m[2][0] = 0.0f;
+        m[2][1] = 1.0f;
+        m[2][2] = 0.0f;
+        m[2][3] = -513.0f - 96.0f * i;
+        fn_8013ABCC(emitter, scl, m);
+    }
+}
+static inline void titleDrawParticles(u8* self) {
+    Vec scl;
+    Mtx info[2];
+    Mtx m;
+    scl.x = 7.0f; scl.y = 7.0f; scl.z = 7.0f;
+    void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
+    PSMTXIdentity(info[0]);
+    PSMTXIdentity(info[1]);
+    PSMTXIdentity(m);
+    fn_8013AC54(m);
+    PSMTXCopy(m, info[0]);
+    C_MTXLightOrtho(info[1], 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
+    fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, self + 0x90, self + 0x84, self + 0x88, self + 0x8c, self + 0x11c, self + 0x134, 7.0f);
+    titleMoveEmitters((TitleEmitters*)self, &scl, m);
+    fn_8013AB2C();
+    calc__17JPAEmitterManagerFUc(mgr, 0);
+    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(mgr, info, 0);
+}
 #pragma opt_strength_reduction on
 extern "C" void fn_803A44D8(u8* this_) {
     MtxPtr projection;
