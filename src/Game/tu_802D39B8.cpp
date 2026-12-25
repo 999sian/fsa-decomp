@@ -1211,25 +1211,10 @@ extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     }
 }
 
-static inline bool roomPositionNear(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
-    bool equal = false;
-    bool same = false;
-    f32 eps = 32.0f * FLT_EPSILON;
-    f32 dx = a.x - b.x;
-    if (-eps <= dx && dx <= eps) equal = true;
-    if (equal) {
-        equal = false;
-        f32 dy = a.y - b.y;
-        if (-eps <= dy && dy <= eps) equal = true;
-        if (equal) same = true;
-    }
-    return same;
-}
 extern "C" BOOL fn_802D6D70(void* unused, const JGeometry::TVec2<f32>* a, const JGeometry::TVec2<f32>* b, s32 owner, u32 key) {
-    char* mgr;
     bool found = false;
     for (s32 i = 0; i < 8; i++) {
-        mgr = *(char**)(lbl_8053AAF8 + 4);
+        u32 mgr = *(u32*)(lbl_8053AAF8 + 4);
         if (roomPositionEquals((*(RoomArrays**)(mgr + 0xC))->positions13148[i], *(JGeometry::TVec2<f32>*)b) && key == ((RoomArrays*)*(u32*)(mgr + 0xC))->owners13188[i]) {
             found = true;
             break;
