@@ -34,7 +34,7 @@ struct FileSelectMenu {
     /* 0x060 */ u8 unk_060[4];
     /* 0x064 */ f32 mFileTitleOffsets[3];
     /* 0x070 */ f32 mFileOffsets[3];
-    /* 0x07C */ u8 unk_07C[4];
+    /* 0x07C */ s32 unk_07C;
     /* 0x080 */ s32 mMessageId;
     /* 0x084 */ s32 mPromptId;
     /* 0x088 */ u8 unk_088[0xA0 - 0x88];
