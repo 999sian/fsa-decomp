@@ -837,15 +837,11 @@ J3DAnmVtxColorKey::J3DAnmVtxColorKey()
 	mTable[1] = nullptr;
 }
 
-/**
- * @note Address: 0x80068794
- * @note Size: 0x2F4
- */
-void J3DAnmVtxColorKey::getColor(u8 col, u16 idx, GXColor* outColor) const
+// Evaluates the keyframed vertex color (r, g, b, a channels, each clamped to 0..255) at the current frame.
+void J3DAnmVtxColorKey::getColor(u8 tableIdx, u16 colorIdx, GXColor* outColor) const
 {
-	f32 frame;
-	u16 index                  = idx * 3;
-	J3DAnmColorKeyTable* table = &mTable[col][idx];
+	f32 value;
+	J3DAnmColorKeyTable* table = &mTable[tableIdx][colorIdx];
 	switch (table->mColorInfo[0].mMaxFrame) {
 	case 0:
 		outColor->r = 0;
@@ -854,12 +850,12 @@ void J3DAnmVtxColorKey::getColor(u8 col, u16 idx, GXColor* outColor) const
 		outColor->r = mRedVals[table->mColorInfo[0].mOffset];
 		break;
 	default:
-		frame = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mColorInfo[0],
+		value = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mColorInfo[0],
 		                                         &mRedVals[table->mColorInfo[0].mOffset]);
-		if (frame <= 0.0f) {
+		if (value <= 0.0f) {
 			outColor->r = 0;
-		} else if (frame <= 255.0f) {
-			OSf32tou8(&frame, &outColor->r);
+		} else if (value <= 255.0f) {
+			OSf32tou8(&value, &outColor->r);
 		} else {
 			outColor->r = 255;
 		}
@@ -873,12 +869,12 @@ void J3DAnmVtxColorKey::getColor(u8 col, u16 idx, GXColor* outColor) const
 		outColor->g = mGreenVals[table->mColorInfo[1].mOffset];
 		break;
 	default:
-		frame = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mColorInfo[1],
+		value = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mColorInfo[1],
 		                                         &mGreenVals[table->mColorInfo[1].mOffset]);
-		if (frame <= 0.0f) {
+		if (value <= 0.0f) {
 			outColor->g = 0;
-		} else if (frame <= 255.0f) {
-			OSf32tou8(&frame, &outColor->g);
+		} else if (value <= 255.0f) {
+			OSf32tou8(&value, &outColor->g);
 		} else {
 			outColor->g = 255;
 		}
@@ -892,12 +888,12 @@ void J3DAnmVtxColorKey::getColor(u8 col, u16 idx, GXColor* outColor) const
 		outColor->b = mBlueVals[table->mColorInfo[2].mOffset];
 		break;
 	default:
-		frame = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mColorInfo[2],
+		value = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mColorInfo[2],
 		                                         &mBlueVals[table->mColorInfo[2].mOffset]);
-		if (frame <= 0.0f) {
+		if (value <= 0.0f) {
 			outColor->b = 0;
-		} else if (frame <= 255.0f) {
-			OSf32tou8(&frame, &outColor->b);
+		} else if (value <= 255.0f) {
+			OSf32tou8(&value, &outColor->b);
 		} else {
 			outColor->b = 255;
 		}
@@ -911,12 +907,12 @@ void J3DAnmVtxColorKey::getColor(u8 col, u16 idx, GXColor* outColor) const
 		outColor->a = mAlphaVals[table->mColorInfo[3].mOffset];
 		break;
 	default:
-		frame = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mColorInfo[3],
+		value = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mColorInfo[3],
 		                                         &mAlphaVals[table->mColorInfo[3].mOffset]);
-		if (frame <= 0.0f) {
+		if (value <= 0.0f) {
 			outColor->a = 0;
-		} else if (frame <= 255.0f) {
-			OSf32tou8(&frame, &outColor->a);
+		} else if (value <= 255.0f) {
+			OSf32tou8(&value, &outColor->a);
 		} else {
 			outColor->a = 255;
 		}
