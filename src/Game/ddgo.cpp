@@ -250,7 +250,7 @@ extern "C" void fn_801AC930(void* this_) {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern s32 lbl_8053ABE0;
@@ -263,7 +263,7 @@ extern "C" void* fn_801ACC14(char* this_, s16 freeFlag) {
         *(void**)this_ = lbl_804A3334;
         s32 h;
         for (int i = 0; i < 2; i++) {
-            fn_801EE434(((Handles_ddgo*)this_)->h[i]);
+            ReleaseEmitter(((Handles_ddgo*)this_)->h[i]);
         }
         h = *(s32*)(this_ + 0x260);
         if (h >= 0) {

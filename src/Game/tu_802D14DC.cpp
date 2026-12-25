@@ -408,7 +408,7 @@ extern "C" char lbl_804A9428[];
 extern "C" Vec3f_802D lbl_804C0EA0;
 extern "C" unsigned int lbl_8053AB68;
 extern "C" unsigned int getMapCellType(void*, unsigned int);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void*, int);
 void operator delete(void*);
 extern "C" void* fn_802D26F8(void* this_, short freeFlag) {
@@ -423,7 +423,7 @@ extern "C" void* fn_802D26F8(void* this_, short freeFlag) {
         }
         void* h = *(void**)(p + 0x230);
         if (h != 0) {
-            fn_801EE434(h);
+            ReleaseEmitter(h);
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

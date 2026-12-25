@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Vec.h"
 
 struct ActorE62 { u8 pad0[4]; u32 f4; u8 fC[4]; };
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, f32 scale, u16 kind, s32 a, s32 b, void* c, void* d, u8 e);
 extern "C" void fn_801CB71C(void* a, void* b, u32 c, u32 d);
 extern "C" const f32 lbl_8053F5AC;
@@ -129,8 +129,8 @@ extern "C" void fn_801E631C(const Actor* this_) {
 }
 
 extern "C" void fn_801E6394(char* this_) {
-    fn_801EE434(*(void**)(this_ + 0x2c0));
-    fn_801EE434(*(void**)(this_ + 0x2c4));
+    ReleaseEmitter(*(void**)(this_ + 0x2c0));
+    ReleaseEmitter(*(void**)(this_ + 0x2c4));
     *(u32*)(this_ + 0x2c0) = 0;
     *(u32*)(this_ + 0x2c4) = 0;
 }

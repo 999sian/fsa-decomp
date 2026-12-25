@@ -65,7 +65,7 @@ extern f32 lbl_8053C78C;
 extern "C" char lbl_8049DA0C[];
 extern "C" char lbl_8049CC34[];
 extern "C" f32 lbl_8053C75C;
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" void fn_8010E074(void*);
@@ -629,11 +629,11 @@ extern "C" void* fn_80118018(char* p, s16 flag) {
     if (p != 0) {
         *(void**)p = lbl_8049DA0C;
         for (s32 i = 0; i < 4; i++) {
-            fn_801EE434(*(void**)(p + 0x288 + i * 4));
+            ReleaseEmitter(*(void**)(p + 0x288 + i * 4));
             *(void**)(p + 0x288 + i * 4) = 0;
-            fn_801EE434(*(void**)(p + 0x298 + i * 4));
+            ReleaseEmitter(*(void**)(p + 0x298 + i * 4));
             *(void**)(p + 0x298 + i * 4) = 0;
-            fn_801EE434(*(void**)(p + 0x2a8));
+            ReleaseEmitter(*(void**)(p + 0x2a8));
             *(void**)(p + 0x2a8) = 0;
         }
         if (p + 0x250 != 0 && p + 0x274 != 0) {

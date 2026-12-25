@@ -16,7 +16,7 @@ extern "C" void fn_801D7AFC(u8* this_) {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A4BB0[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
@@ -162,8 +162,8 @@ extern "C" void* fn_801D80F0(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A4BB0;
-        fn_801EE434(*(void**)(p + 0x2a8));
-        fn_801EE434(*(void**)(p + 0x2ac));
+        ReleaseEmitter(*(void**)(p + 0x2a8));
+        ReleaseEmitter(*(void**)(p + 0x2ac));
         if (this_ != 0) {
             *(void**)p = lbl_804A4808;
             if (p + 0x270 != 0) {

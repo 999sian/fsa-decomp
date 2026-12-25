@@ -266,7 +266,7 @@ extern "C" void fn_8037B7EC(JijiWork* w) {
 }
 
 #include "Game/AnimEffectRec.h"
-extern "C" void fn_801EE434(void* h);
+extern "C" void ReleaseEmitter(void* h);
 
 
 extern "C" void __dt__13AnimEffectRecFv(void* p, int flag);
@@ -280,7 +280,7 @@ extern "C" void* fn_8037CD78(void* this_, s16 freeFlag) {
             __dt__13AnimEffectRecFv(*(AnimEffectRec**)((char*)this_ + 0x274), 1);
         }
         if (*(void**)((char*)this_ + 0x278) != 0) {
-            fn_801EE434(*(void**)((char*)this_ + 0x278));
+            ReleaseEmitter(*(void**)((char*)this_ + 0x278));
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

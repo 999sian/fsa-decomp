@@ -67,7 +67,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 extern "C" char lbl_8049F784[];
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void UpdateEmitterPosition(void* a, void* b, s8 c, s32 d, s32 e);
@@ -986,7 +986,7 @@ extern "C" void* fn_8014CF28(u32* this_, s16 freeFlag) {
         s32 i = 0;
         *(char**)this_ = lbl_8049F784;
         do {
-            fn_801EE434((void*)p[0xa4]);
+            ReleaseEmitter((void*)p[0xa4]);
             i++;
             p++;
         } while (i < 3);

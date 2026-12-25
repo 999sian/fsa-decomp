@@ -5,7 +5,7 @@
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A5038[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
@@ -109,8 +109,8 @@ extern "C" void fn_801DCDB4(BoibActor* this_) {
 extern "C" void* fn_801DCE9C(BoibActor* this_, s16 freeFlag) {
     if (this_ != 0) {
         this_->mVtable = lbl_804A5038;
-        fn_801EE434(this_->mEmitterA);
-        fn_801EE434(this_->mEmitterB);
+        ReleaseEmitter(this_->mEmitterA);
+        ReleaseEmitter(this_->mEmitterB);
         if (this_ != 0) {
             this_->mVtable = lbl_804A4808;
             if (&this_->mAnimSub != 0) {

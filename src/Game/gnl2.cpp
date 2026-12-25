@@ -27,7 +27,7 @@ void Gol2_SetField_0x2f4(void* thisPtr, u8 val) { *(u8*)((char*)thisPtr + 0x2f4)
 #define NULL 0
 #define unknown jsys_unknown
 extern "C" {
-void fn_801EE434(void* h);
+void ReleaseEmitter(void* h);
 void __dt__5ActorFv(void* this_, int flag);
 void __dl__FPv(void* p);
 void fn_80457E54(void* p, s32 a);
@@ -41,17 +41,17 @@ extern "C" void* fn_802E3A48(char* this_, s16 freeFlag) {
         char* p = this_;
         for (s32 i = 0; i < 4; i++, p += 4) {
             if (*(void**)(p + 0x2c8) != 0) {
-                fn_801EE434(*(void**)(p + 0x2c8));
+                ReleaseEmitter(*(void**)(p + 0x2c8));
             }
             if (*(void**)(p + 0x2d8) != 0) {
-                fn_801EE434(*(void**)(p + 0x2d8));
+                ReleaseEmitter(*(void**)(p + 0x2d8));
             }
         }
         if (*(void**)(this_ + 0x2e8) != 0) {
-            fn_801EE434(*(void**)(this_ + 0x2e8));
+            ReleaseEmitter(*(void**)(this_ + 0x2e8));
         }
         if (*(void**)(this_ + 0x2ec) != 0) {
-            fn_801EE434(*(void**)(this_ + 0x2ec));
+            ReleaseEmitter(*(void**)(this_ + 0x2ec));
         }
         if (*(s32*)(this_ + 0x238) != 5) {
             fn_80457E54(gSoundMgr, 0);
@@ -245,7 +245,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                 (*(u8**)(this_ + 0x2c8 + i * 4))[0xbb] = this_[0x2c0 + i];
             } else if (st == 3) {
                 if (*(void**)(this_ + 0x2c8 + i * 4) != 0) {
-                    fn_801EE434(*(void**)(this_ + 0x2c8 + i * 4));
+                    ReleaseEmitter(*(void**)(this_ + 0x2c8 + i * 4));
                     *(void**)(this_ + 0x2c8 + i * 4) = 0;
                 }
                 *(s32*)(this_ + 0x288 + i * 4) = 4;

@@ -6,7 +6,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" void fn_8010E074(u8* this_);
@@ -493,11 +493,11 @@ extern "C" void fn_801133C0(u8* this_) {
 extern "C" void* fn_8011342C(char* p, s16 freeFlag) {
     if (p != 0) {
         *(void**)p = lbl_8049D740;
-        fn_801EE434(*(void**)(p + 0x298));
+        ReleaseEmitter(*(void**)(p + 0x298));
         *(s32*)(p + 0x298) = 0;
-        fn_801EE434(*(void**)(p + 0x29c));
+        ReleaseEmitter(*(void**)(p + 0x29c));
         *(s32*)(p + 0x29c) = 0;
-        fn_801EE434(*(void**)(p + 0x2a0));
+        ReleaseEmitter(*(void**)(p + 0x2a0));
         *(s32*)(p + 0x2a0) = 0;
         if (p + 0x260 != 0) {
             if (p + 0x284 != 0) {

@@ -1324,7 +1324,7 @@ extern "C" void fn_8018AFFC(char* this_) {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" void fn_8022ADCC(void);
 extern void* lbl_804A1E50[];
@@ -1375,9 +1375,9 @@ extern "C" void* SpawnParticleEffect(s32 room, f32* pos, f32 scale, s32 kind, s3
 extern "C" void* fn_8018D9D4(char* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A1E50;
-        fn_801EE434(*(void**)(this_ + 0x328));
-        fn_801EE434(*(void**)(this_ + 0x32c));
-        fn_801EE434(*(void**)(this_ + 0x330));
+        ReleaseEmitter(*(void**)(this_ + 0x328));
+        ReleaseEmitter(*(void**)(this_ + 0x32c));
+        ReleaseEmitter(*(void**)(this_ + 0x330));
         if (*(s32*)(this_ + 0x26c) == 0) {
             fn_802D7440(fn_802D6A9C(), 1);
             fn_8022ADCC();

@@ -5,7 +5,7 @@
 void operator delete(void* p);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern void* lbl_804A7960[];
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" u8 fn_80303750(s32 i);
 extern "C" bool fn_8028B850(u8* this_);
 
@@ -111,7 +111,6 @@ extern "C" const u8 lbl_8046C100[12];
 extern "C" const f32 lbl_805404D4;
 #pragma opt_propagation on
 extern "C" void fn_8028AE2C(u8* this_) {
-    u8* tgt;
     s32 idx;
     u8 prev;
     u8 cur;
@@ -379,13 +378,13 @@ extern "C" void fn_8028AE2C(u8* this_) {
         {
             s32 o = (s32)fn_801F26CC(this_, lbl_8046C100);
             if (o < 0) return;
-            tgt = ActorPool_GetByHandle(GetActorPool(), (void*)o);
             f32 f2;
             f32 f3;
             u32 sp;
             u32 ax;
             u32 az;
             u8* tbl;
+            u8* tgt = ActorPool_GetByHandle(GetActorPool(), (void*)o);
             if (platformRoom(*(u32*)(this_ + 0x90)) == 0) {
                 idx = platformRoom(*(u32*)(this_ + 0x90));
                 tbl = fn_802D6A9C();
@@ -584,8 +583,8 @@ extern "C" void fn_8028BB14(u8* this_) {
 extern "C" void* fn_8028BDD0(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A7960;
-        fn_801EE434(*(void**)((u8*)this_ + 0x274));
-        fn_801EE434(*(void**)((u8*)this_ + 0x278));
+        ReleaseEmitter(*(void**)((u8*)this_ + 0x274));
+        ReleaseEmitter(*(void**)((u8*)this_ + 0x278));
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
             operator delete(this_);

@@ -11,7 +11,7 @@ extern "C" u8 fn_802265DC(void* a, void* b, u32 c);
 extern "C" u8* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* obj, void* a, void* b, u32 c, u32 d);
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
@@ -96,7 +96,7 @@ extern "C" BOOL fn_801BEE6C(void* raw, int id, f32* pos) {
 // Advances the bomb and its trail, and queues removal when it hits a tile or leaves the room.
 extern "C" void fn_801BEF40(u8* bomb) {
     if (*(u32*)(bomb + 0x230) & 0x2000) {
-        fn_801EE434(*(void**)(bomb + 0x2a8));
+        ReleaseEmitter(*(void**)(bomb + 0x2a8));
         *(void**)(bomb + 0x2a8) = 0;
         bomb[0x11c] = 0;
         return;
@@ -174,7 +174,7 @@ extern "C" void* fn_801BF50C(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A4188;
-        fn_801EE434(*(void**)(p + 0x2a8));
+        ReleaseEmitter(*(void**)(p + 0x2a8));
         if (this_ != 0) {
             *(void**)p = lbl_804A4808;
             if (p + 0x270 != 0) {

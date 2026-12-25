@@ -8,7 +8,7 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 extern "C" char lbl_804AC250[];
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" f32 lbl_80542178;
 extern "C" f32 lbl_8054218C;
@@ -123,8 +123,8 @@ extern "C" Actor* fn_8033CA4C(Actor* param_1, s16 param_2)
 {
     if (param_1 != 0) {
         *(void**)param_1 = lbl_804AC250;
-        fn_801EE434(*(void**)((u8*)param_1 + 0x254));
-        fn_801EE434(*(void**)((u8*)param_1 + 0x258));
+        ReleaseEmitter(*(void**)((u8*)param_1 + 0x254));
+        ReleaseEmitter(*(void**)((u8*)param_1 + 0x258));
         __dt__5ActorFv(param_1, 0);
         if (param_2 > 0) {
             operator delete(param_1);

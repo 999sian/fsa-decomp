@@ -47,7 +47,7 @@ extern "C" u8 fn_80230534(s32);
 extern "C" u8 fn_80388EEC(s32);
 extern "C" void fn_8038BD08(s32, s32, s32, void*, s32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void fn_80230FD0(s32,s32);
 extern "C" s32 fn_80237810(s32);
 extern "C" void fn_80236554(s32,s32,s32);
@@ -221,7 +221,7 @@ extern "C" void fn_802F0330(u8* p) {
                         else { fn_80230498(i, &point, Swdl_frames[*(s32*)(self+0x24c)]+0x3ba, 255, 2, -128, 1); }
                     } else { fn_80230498(i, &point, Swdl_frames[*(s32*)(self+0x24c)]+0x3b9, 255, 2, -128, 1); }
                     if(*(s32*)(self+0x24c)==11) {
-                        if(*(void**)(q+0x234)) { fn_801EE434(*(void**)(q+0x234)); *(void**)(q+0x234)=0; }
+                        if(*(void**)(q+0x234)) { ReleaseEmitter(*(void**)(q+0x234)); *(void**)(q+0x234)=0; }
                         fn_80230FD0(i,0x10001);
                         if(lbl_8053AAF8[0x82]&(u8)(1<<i)) fn_80236554(i,fn_80237810(i),0);
                     }
@@ -334,7 +334,7 @@ extern "C" void fn_802F0330(u8* p) {
 }
 
 // ---- Swdl_dtor_802F14B4.cpp ----
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void dtor_80084580(void* this_);
 extern void* lbl_804AA590[];
@@ -370,7 +370,7 @@ extern "C" void* fn_802F14B4(void* this_, short how) {
         for (int i = 0; i < 4; i++) {
             void* h = *(void**)((char*)this_ + 0x234 + i * 4);
             if (h) {
-                fn_801EE434(h);
+                ReleaseEmitter(h);
             }
         }
         void* sub = *(void**)((char*)this_ + 0x230);

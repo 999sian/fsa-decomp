@@ -510,7 +510,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
 
 extern "C" char lbl_8049EB8C[];
 extern "C" char lbl_8049CC34[];
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__13Base_8010E074Fv(void*, int);
 extern "C" void fn_8010E074(void*);
 extern "C" void fn_801D267C(void*);
@@ -797,7 +797,7 @@ extern "C" void fn_801334CC(char* p) {
 extern "C" void* fn_80133624(char* p, s16 flag) {
     if (p != 0) {
         *(void**)p = lbl_8049EB8C;
-        fn_801EE434(*(void**)(p + 0x288));
+        ReleaseEmitter(*(void**)(p + 0x288));
         *(void**)(p + 0x288) = 0;
         if (p + 0x250 != 0 && p + 0x274 != 0) {
             *(void**)(p + 0x274) = lbl_8049CC34;

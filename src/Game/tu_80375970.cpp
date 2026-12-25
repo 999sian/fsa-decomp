@@ -44,7 +44,7 @@ struct SwtcActorPool {
 
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* p);
-extern "C" void fn_801EE434(void);
+extern "C" void ReleaseEmitter(void);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(int a, int b);
 extern char lbl_804AE678[];
@@ -175,7 +175,7 @@ extern "C" void* fn_80375DBC(void* param_1, short param_2) {
         *(void**)param_1 = (void*)lbl_804AE678;
         void* val = *(void**)((char*)param_1 + 0x230);
         if (val != 0) {
-            ((void (*)(void*))fn_801EE434)(val);
+            ((void (*)(void*))ReleaseEmitter)(val);
             *(void**)((char*)param_1 + 0x230) = 0;
         }
         __dt__5ActorFv(param_1, 0);

@@ -31,7 +31,7 @@ extern "C" void* fn_802D6A9C(void);
 struct Tu320RoomMgr { u8 flag(u32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 mFlags[1]; };
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void*, short);
 extern "C" s32 Actor_PlaySound(void* a, u32 code, u32 z);
 extern "C" s32 fn_80236228(s32 idx);
@@ -1293,8 +1293,8 @@ extern "C" void fn_80323434(char* p) {
 extern "C" void** fn_80323708(void** p, short del) {
     if (p != 0) {
         *p = lbl_804AB308;
-        fn_801EE434(*(void**)((char*)p + 0x2c4));
-        fn_801EE434(*(void**)((char*)p + 0x2c8));
+        ReleaseEmitter(*(void**)((char*)p + 0x2c4));
+        ReleaseEmitter(*(void**)((char*)p + 0x2c8));
         __dt__5ActorFv(p, 0);
         if (del > 0) {
             operator delete(p);

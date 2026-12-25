@@ -113,7 +113,7 @@ static inline void* DMZLFindTag(u32 tag) {
     void* first = *(void**)((u8*)GetDemoState() + 0x10);
     return fn_8011871C(GetDemoState(), first, tag);
 }
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" char lbl_8049D208[];
@@ -904,17 +904,17 @@ extern "C" void fn_80111E38(u8* this_) {
 extern "C" void* fn_80111F74(char* p, s16 freeFlag) {
     if (p != 0) {
         *(void**)p = lbl_8049D208;
-        fn_801EE434(*(void**)(p + 0x364));
+        ReleaseEmitter(*(void**)(p + 0x364));
         *(s32*)(p + 0x364) = 0;
-        fn_801EE434(*(void**)(p + 0x368));
+        ReleaseEmitter(*(void**)(p + 0x368));
         *(s32*)(p + 0x368) = 0;
-        fn_801EE434(*(void**)(p + 0x36c));
+        ReleaseEmitter(*(void**)(p + 0x36c));
         *(s32*)(p + 0x36c) = 0;
         for (s32 i = 0; i < 4; i++) {
-            fn_801EE434(*(void**)(p + 0x370 + i * 4));
+            ReleaseEmitter(*(void**)(p + 0x370 + i * 4));
             *(s32*)(p + 0x370 + i * 4) = 0;
             if (i < 2) {
-                fn_801EE434(*(void**)(p + 0x380 + i * 4));
+                ReleaseEmitter(*(void**)(p + 0x380 + i * 4));
                 *(s32*)(p + 0x380 + i * 4) = 0;
             }
         }

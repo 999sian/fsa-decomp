@@ -287,7 +287,7 @@ void fn_802101C0(void* this_) {
 }
 }
 
-extern "C" void* fn_801EE434(void* handle);
+extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
@@ -301,7 +301,7 @@ extern "C" void* fn_80210314(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         IbbmActor* p = (IbbmActor*)this_;
         p->mVtable = lbl_804A6100;
-        fn_801EE434(p->mEmitterHandle);
+        ReleaseEmitter(p->mEmitterHandle);
         if (this_ != 0) {
             p->mVtable = lbl_804A61C8;
             if (this_ != 0) {

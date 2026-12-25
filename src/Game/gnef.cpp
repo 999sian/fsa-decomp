@@ -50,7 +50,7 @@ extern "C" u8 fn_802ED7F0(char* p, f32 v) {
 }
 
 // ---- Gnef_dtor_802EE630.cpp ----
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void dtor_80084580(void* this_);
 extern void* lbl_804AA350[];
@@ -60,31 +60,31 @@ extern "C" void* fn_802EE630(void* this_, short how) {
         *(void**)this_ = lbl_804AA350;
         void* h0 = *(void**)((char*)this_ + 0x230);
         if (h0) {
-            fn_801EE434(h0);
+            ReleaseEmitter(h0);
         }
         void* h1 = *(void**)((char*)this_ + 0x234);
         if (h1) {
-            fn_801EE434(h1);
+            ReleaseEmitter(h1);
         }
         void* h2 = *(void**)((char*)this_ + 0x238);
         if (h2) {
-            fn_801EE434(h2);
+            ReleaseEmitter(h2);
         }
         void* h3 = *(void**)((char*)this_ + 0x23c);
         if (h3) {
-            fn_801EE434(h3);
+            ReleaseEmitter(h3);
         }
         void* h4 = *(void**)((char*)this_ + 0x240);
         if (h4) {
-            fn_801EE434(h4);
+            ReleaseEmitter(h4);
         }
         void* h5 = *(void**)((char*)this_ + 0x244);
         if (h5) {
-            fn_801EE434(h5);
+            ReleaseEmitter(h5);
         }
         void* h6 = *(void**)((char*)this_ + 0x248);
         if (h6) {
-            fn_801EE434(h6);
+            ReleaseEmitter(h6);
         }
         __dt__5ActorFv(this_, 0);
         if (how > 0) {

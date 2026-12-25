@@ -9,7 +9,7 @@
 extern "C" char lbl_804A4310[];
 extern "C" char lbl_804A4808[];
 extern "C" char lbl_8049CC34[];
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern "C" void fn_8021FAB8(u8* p, s32 n);
 extern "C" void __dt__5ActorFv(u8* this_, s32 flags);
 extern "C" void __dl__FPv(void* p);
@@ -63,7 +63,7 @@ extern "C" void fn_801C1768(u8* this_) {
     for (i = 0; i < 4; i++) {
         spawnEffect(this_, (&lbl_8053EDB8)[i]);
     }
-    fn_801EE434(((void**)this_)[0xac]);
+    ReleaseEmitter(((void**)this_)[0xac]);
     ((void**)this_)[0xac] = 0;
     Actor_PlaySound(this_, 0x50049, 0);
     *(s32*)(this_ + 0x24c) = 0;
@@ -358,12 +358,12 @@ extern "C" void fn_801C2150(u8* this_) {
 extern "C" void* fn_801C231C(u8* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A4310;
-        fn_801EE434(*(void**)(this_ + 0x2b0));
+        ReleaseEmitter(*(void**)(this_ + 0x2b0));
         for (s32 i = 0; i < 3; i++) {
-            fn_801EE434(*(void**)(this_ + 0x2b4 + i * 4));
+            ReleaseEmitter(*(void**)(this_ + 0x2b4 + i * 4));
         }
         for (s32 i = 0; i < 5; i++) {
-            fn_801EE434(*(void**)(this_ + 0x2c0 + i * 4));
+            ReleaseEmitter(*(void**)(this_ + 0x2c0 + i * 4));
         }
         fn_8021FAB8(this_ + 0x3f8, -1);
         if (this_ != 0) {

@@ -40,7 +40,7 @@ extern "C" void detach__5ActorFv(void*);
 extern "C" void Actor_Spawn(void*, u32, void*, void*, s32);
 extern "C" void Actor_CreateByID(void*, u32, void*, void*, s32, s32, s32);
 
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void fn_8022ADCC(void);
 extern "C" void fn_80134FC4(void*, s32);
 extern "C" void fn_8037AE30(void*);
@@ -394,7 +394,7 @@ extern "C" void* fn_8019DEB4(char* this_, s16 freeFlag) {
         char* p = this_;
         int i = 0;
         do {
-            fn_801EE434(*(void**)(p + 0x260));
+            ReleaseEmitter(*(void**)(p + 0x260));
             i++;
             p += 4;
         } while (i < 2);

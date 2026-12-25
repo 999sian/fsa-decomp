@@ -786,7 +786,7 @@ extern "C" void fn_802BB468(char* p) {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void dtor_80084580(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A89F0[];
 
 extern "C" void* fn_802BBDFC(void* this_, s16 freeFlag) {
@@ -795,11 +795,11 @@ extern "C" void* fn_802BBDFC(void* this_, s16 freeFlag) {
         char* p = (char*)this_;
         void* h1 = *(void**)(p + 0x230);
         if (h1 != 0) {
-            fn_801EE434(h1);
+            ReleaseEmitter(h1);
         }
         void* h2 = *(void**)(p + 0x234);
         if (h2 != 0) {
-            fn_801EE434(h2);
+            ReleaseEmitter(h2);
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

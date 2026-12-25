@@ -363,7 +363,7 @@ extern "C" void fn_80118454(void*);
 extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80230BF4(s32,s32);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
 extern "C" void* lbl_8053AD70;
 extern "C" void fn_8037AD00(void*,s32);
@@ -391,16 +391,16 @@ static inline void notifyActors() {
 }
 
 static inline void deleteEffects(char* self) {
-    if (*(void**)(self + 0x2a0)) { fn_801EE434(*(void**)(self + 0x2a0)); *(void**)(self + 0x2a0) = 0; }
-    if (*(void**)(self + 0x29c)) { fn_801EE434(*(void**)(self + 0x29c)); *(void**)(self + 0x29c) = 0; }
+    if (*(void**)(self + 0x2a0)) { ReleaseEmitter(*(void**)(self + 0x2a0)); *(void**)(self + 0x2a0) = 0; }
+    if (*(void**)(self + 0x29c)) { ReleaseEmitter(*(void**)(self + 0x29c)); *(void**)(self + 0x29c) = 0; }
     for (s32 i = 0; i < 7; i++) {
-        fn_801EE434(*(void**)(self + 0x2a8 + i * 4)); *(void**)(self + 0x2a8 + i * 4) = 0;
-        if (i < 2) { fn_801EE434(*(void**)(self + 0x2e8 + i * 4)); *(void**)(self + 0x2e8 + i * 4) = 0; }
-        if (i < 3) { fn_801EE434(*(void**)(self + 0x2c4 + i * 4)); *(void**)(self + 0x2c4 + i * 4) = 0; }
-        if (i < 5) { fn_801EE434(*(void**)(self + 0x2d0 + i * 4)); *(void**)(self + 0x2d0 + i * 4) = 0; }
+        ReleaseEmitter(*(void**)(self + 0x2a8 + i * 4)); *(void**)(self + 0x2a8 + i * 4) = 0;
+        if (i < 2) { ReleaseEmitter(*(void**)(self + 0x2e8 + i * 4)); *(void**)(self + 0x2e8 + i * 4) = 0; }
+        if (i < 3) { ReleaseEmitter(*(void**)(self + 0x2c4 + i * 4)); *(void**)(self + 0x2c4 + i * 4) = 0; }
+        if (i < 5) { ReleaseEmitter(*(void**)(self + 0x2d0 + i * 4)); *(void**)(self + 0x2d0 + i * 4) = 0; }
     }
-    if (*(void**)(self + 0x2a4)) { fn_801EE434(*(void**)(self + 0x2a4)); *(void**)(self + 0x2a4) = 0; }
-    if (*(void**)(self + 0x2e4)) { fn_801EE434(*(void**)(self + 0x2e4)); *(void**)(self + 0x2e4) = 0; }
+    if (*(void**)(self + 0x2a4)) { ReleaseEmitter(*(void**)(self + 0x2a4)); *(void**)(self + 0x2a4) = 0; }
+    if (*(void**)(self + 0x2e4)) { ReleaseEmitter(*(void**)(self + 0x2e4)); *(void**)(self + 0x2e4) = 0; }
 }
 
 static inline void spawnAppearEffects(char* self) {
@@ -930,7 +930,7 @@ extern "C" void fn_80115248(char* self) {
     ((void (*)(void*, s32))fn_802D7440)(((void* (*)())fn_802D6A9C)(), 0);
 }
 
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dl__FPv(void* p);
 extern "C" void __dt__13Base_8010E074Fv(void* p, s32 how);
 extern "C" void* fn_80115430(char* p, s16 freeFlag) {
@@ -939,38 +939,38 @@ extern "C" void* fn_80115430(char* p, s16 freeFlag) {
     if (p != 0) {
         *(void**)p = lbl_8049D83C;
         if (*(void**)(p + 0x2a0) != 0) {
-            fn_801EE434(*(void**)(p + 0x2a0));
+            ReleaseEmitter(*(void**)(p + 0x2a0));
             *(s32*)(p + 0x2a0) = 0;
         }
         if (*(void**)(p + 0x29c) != 0) {
-            fn_801EE434(*(void**)(p + 0x29c));
+            ReleaseEmitter(*(void**)(p + 0x29c));
             *(s32*)(p + 0x29c) = 0;
         }
         s32 i = 0;
         char* q = p;
         for (; i < 7; i++) {
-            fn_801EE434(*(void**)(q + 0x2a8));
+            ReleaseEmitter(*(void**)(q + 0x2a8));
             *(s32*)(q + 0x2a8) = 0;
             if (i < 2) {
-                fn_801EE434(*(void**)(q + 0x2e8));
+                ReleaseEmitter(*(void**)(q + 0x2e8));
                 *(s32*)(q + 0x2e8) = 0;
             }
             if (i < 3) {
-                fn_801EE434(*(void**)(q + 0x2c4));
+                ReleaseEmitter(*(void**)(q + 0x2c4));
                 *(s32*)(q + 0x2c4) = 0;
             }
             if (i < 5) {
-                fn_801EE434(*(void**)(q + 0x2d0));
+                ReleaseEmitter(*(void**)(q + 0x2d0));
                 *(s32*)(q + 0x2d0) = 0;
             }
             q += 4;
         }
         if (*(void**)(p + 0x2a4) != 0) {
-            fn_801EE434(*(void**)(p + 0x2a4));
+            ReleaseEmitter(*(void**)(p + 0x2a4));
             *(s32*)(p + 0x2a4) = 0;
         }
         if (*(void**)(p + 0x2e4) != 0) {
-            fn_801EE434(*(void**)(p + 0x2e4));
+            ReleaseEmitter(*(void**)(p + 0x2e4));
             *(s32*)(p + 0x2e4) = 0;
         }
         if (p + 0x264 != 0 && p + 0x288 != 0) {

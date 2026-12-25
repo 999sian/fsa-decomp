@@ -32,7 +32,7 @@ extern "C" void fn_801EFD34(Actor* p, void* obj, f32 x, f32 y, f32 z, void* buf,
 
 extern "C" char lbl_804A87A8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void* GetActorPool(void);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void Actor_PlaySound(Actor* a, u32 code, u32 z);
@@ -253,7 +253,7 @@ extern "C" Actor* fn_802B74F4(Actor* p, s16 n) {
     if (p) {
         *(void**)p = lbl_804A87A8;
         if (*(void**)((char*)p + 0x230)) {
-            fn_801EE434(*(void**)((char*)p + 0x230));
+            ReleaseEmitter(*(void**)((char*)p + 0x230));
         }
         __dt__5ActorFv(p, 0);
         if (n > 0) operator delete(p);

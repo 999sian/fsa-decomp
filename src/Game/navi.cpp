@@ -19,7 +19,7 @@ static inline JGeometry::TVec2<f32> navi_add2(const JGeometry::TVec2<f32>& a, co
 #include "JSystem/JParticle/JPAEmitter.h"
 
 // ---- fn_8021ED04_dtor.cpp ----
-extern "C" void* fn_801EE434(void* handle);
+extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void* CompanionRegistry_GetOrInit();
 extern "C" void fn_8021F1F0(void* registry, s32 id);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -34,8 +34,8 @@ extern "C" void* fn_8021ED04(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A6708;
-        fn_801EE434(*(void**)(p + 0x2d0));
-        fn_801EE434(*(void**)(p + 0x2d4));
+        ReleaseEmitter(*(void**)(p + 0x2d0));
+        ReleaseEmitter(*(void**)(p + 0x2d4));
         if (*(u32*)(p + 0x230) & 0x4000) {
             void* registry = CompanionRegistry_GetOrInit();
             fn_8021F1F0(registry, *(s32*)(p + 0x198));

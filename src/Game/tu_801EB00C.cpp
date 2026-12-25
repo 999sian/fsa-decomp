@@ -2,7 +2,7 @@
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry.h"
 
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dl__FPv(void*);
 extern const float lbl_8053F69C;
 extern const float lbl_8053F6A0;
@@ -318,9 +318,9 @@ extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> p
 extern "C" char* dtor_801EB8CC(char* p, s16 freeFlag) {
     if (p != 0) {
         for (s32 i = 0; i < 7; i++) {
-            fn_801EE434(*(void**)(p + 0x34 + i * 4));
+            ReleaseEmitter(*(void**)(p + 0x34 + i * 4));
         }
-        fn_801EE434(*(void**)(p + 0x50));
+        ReleaseEmitter(*(void**)(p + 0x50));
         if (freeFlag > 0) {
             __dl__FPv(p);
         }

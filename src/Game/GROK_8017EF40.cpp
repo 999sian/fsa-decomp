@@ -8,7 +8,7 @@ extern "C" u8* fn_802D6A9C(void);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void fn_802D7440(u8* mgr, s32 p);
 extern "C" void fn_8022ADCC(void);
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern "C" void __dt__5ActorFv(void* this_, s32 p);
 extern "C" void __dl__FPv(void* p);
 extern "C" char __vt__4GROK[];
@@ -1313,7 +1313,7 @@ extern "C" void* fn_80181FFC(void* this_, s16 param_2) {
         for (s32 i = 0; i < 2; i++) {
             void* p = *(void**)((u8*)this_ + 0x318 + i * 4);
             if (p != 0) {
-                fn_801EE434(p);
+                ReleaseEmitter(p);
             }
         }
         __dt__5ActorFv(this_, 0);

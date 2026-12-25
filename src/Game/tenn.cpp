@@ -1217,7 +1217,7 @@ extern "C" void fn_801A17B8(void* this_) {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void fn_8022AF2C(void);
 extern "C" void fn_80138B7C(void* game);
 extern "C" void fn_80458508(void* snd, s32 a);
@@ -1242,7 +1242,7 @@ extern "C" void* fn_801A2F90(char* this_, s16 freeFlag) {
             }
         }
         for (int i = 0; i < 4; i++) {
-            fn_801EE434(((Handles_tenn*)this_)->h[i]);
+            ReleaseEmitter(((Handles_tenn*)this_)->h[i]);
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

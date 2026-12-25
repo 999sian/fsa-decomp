@@ -62,15 +62,15 @@ struct EzryRandom {
 // from src/Game/fn_80161638_dtor.cpp
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A03B8[];
 
 extern "C" void* fn_80161638(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A03B8;
         char* p = (char*)this_;
-        fn_801EE434(*(void**)(p + 0x290));
-        fn_801EE434(*(void**)(p + 0x294));
+        ReleaseEmitter(*(void**)(p + 0x290));
+        ReleaseEmitter(*(void**)(p + 0x294));
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
             __dl__FPv(this_);

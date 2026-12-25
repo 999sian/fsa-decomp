@@ -30,7 +30,7 @@ struct MrtaResMgr {
 
 
 extern "C" char __vt__4MRTA[];
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, u32, u32);
@@ -658,7 +658,7 @@ extern "C" Actor* fn_80356514(Actor* p, s16 n) {
     if (p != 0) {
         *(void**)p = __vt__4MRTA;
         void* emitter = *(void**)((char*)p + 0x2e0);
-        if (emitter != 0) fn_801EE434(emitter);
+        if (emitter != 0) ReleaseEmitter(emitter);
         __dt__5ActorFv(p, 0);
         s32 v = n;
         if (v > 0) operator delete(p);

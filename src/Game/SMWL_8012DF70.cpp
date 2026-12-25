@@ -10,7 +10,7 @@ extern "C" char lbl_8049E8A0[];
 extern "C" const f32 lbl_8053CC3C;
 extern "C" void __ct__5ActorFv(Actor*);
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" const f32 lbl_8053CC50;
 extern "C" const f32 lbl_8053CC58;
 extern "C" const f32 lbl_8053CC5C;
@@ -83,7 +83,7 @@ extern "C" f32 lbl_8053CC40;
 extern "C" f32 lbl_8053CC44;
 extern "C" f32 lbl_8053CC48;
 extern "C" f32 lbl_8053CC4C;
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 #pragma opt_propagation off
 // SMWL update. State 0: idle; while a FIRE actor touches it, it smoulders
 // (smoke effects on the first frame) and after 60 frames it bursts into flame
@@ -141,8 +141,8 @@ extern "C" void Smwl_Update(Actor* this_) {
             *(s32*)(self + 0x234) = *(s32*)(self + 0x234) + 1;
             if (*(s32*)(self + 0x234) >= 60) {
                 *(s32*)(self + 0x230) = 1;
-                fn_801EE434(*(void**)(self + 0x240));
-                fn_801EE434(*(void**)(self + 0x244));
+                ReleaseEmitter(*(void**)(self + 0x240));
+                ReleaseEmitter(*(void**)(self + 0x244));
                 SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x44f, 0, 0, 0, 0, 1, lbl_8053CC3C);
                 SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x450, 0, 0, 0, 0, 1, lbl_8053CC3C);
                 SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x451, 0, 0, 0, 0, 1, lbl_8053CC3C);
@@ -217,11 +217,11 @@ extern "C" Actor* fn_8012E6EC(Actor* p, s16 n) {
     if (p != 0) {
         *(void**)p = lbl_8049E8A0;
         if (*(void**)((char*)p + 0x240) != 0) {
-            fn_801EE434(*(void**)((char*)p + 0x240));
+            ReleaseEmitter(*(void**)((char*)p + 0x240));
             *(s32*)((char*)p + 0x240) = 0;
         }
         if (*(void**)((char*)p + 0x244) != 0) {
-            fn_801EE434(*(void**)((char*)p + 0x244));
+            ReleaseEmitter(*(void**)((char*)p + 0x244));
             *(s32*)((char*)p + 0x244) = 0;
         }
         __dt__5ActorFv(p, 0);

@@ -37,7 +37,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 id, s32 start);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" void* fn_801EE434(void* handle);
+extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* p, u32 se, s32 b);
 extern "C" void fn_802C5284(char* p);
@@ -96,19 +96,19 @@ extern "C" u8 fn_802E7DB8(char* p) {
     *(s32*)(p + 0x24c) = 20;
     JGeometry::TVec3<f32> fx(pos);
     if (*(void**)(p + 0x230) != 0) {
-        fn_801EE434(*(void**)(p + 0x230));
+        ReleaseEmitter(*(void**)(p + 0x230));
     }
     if (*(void**)(p + 0x234) != 0) {
-        fn_801EE434(*(void**)(p + 0x234));
+        ReleaseEmitter(*(void**)(p + 0x234));
     }
     if (*(void**)(p + 0x238) != 0) {
-        fn_801EE434(*(void**)(p + 0x238));
+        ReleaseEmitter(*(void**)(p + 0x238));
     }
     if (*(void**)(p + 0x23c) != 0) {
-        fn_801EE434(*(void**)(p + 0x23c));
+        ReleaseEmitter(*(void**)(p + 0x23c));
     }
     if (*(void**)(p + 0x240) != 0) {
-        fn_801EE434(*(void**)(p + 0x240));
+        ReleaseEmitter(*(void**)(p + 0x240));
     }
     *(s32*)(p + 0x230) = 0;
     *(s32*)(p + 0x234) = 0;
@@ -274,11 +274,11 @@ extern "C" void fn_802E83DC(char* p) {
             Actor_PlaySound(p, 0x30050, 0);
         } else {
             if (*(void**)(p + 0x230) != 0) {
-                fn_801EE434(*(void**)(p + 0x230));
+                ReleaseEmitter(*(void**)(p + 0x230));
                 *(void**)(p + 0x230) = 0;
             }
             if (*(void**)(p + 0x234) != 0) {
-                fn_801EE434(*(void**)(p + 0x234));
+                ReleaseEmitter(*(void**)(p + 0x234));
                 *(void**)(p + 0x234) = 0;
             }
         }
@@ -300,19 +300,19 @@ extern "C" void fn_802E83DC(char* p) {
                         } else {
                             JGeometry::TVec3<f32> fx(kp);
                             if (*(void**)(p + 0x230) != 0) {
-                                fn_801EE434(*(void**)(p + 0x230));
+                                ReleaseEmitter(*(void**)(p + 0x230));
                             }
                             if (*(void**)(p + 0x234) != 0) {
-                                fn_801EE434(*(void**)(p + 0x234));
+                                ReleaseEmitter(*(void**)(p + 0x234));
                             }
                             if (*(void**)(p + 0x238) != 0) {
-                                fn_801EE434(*(void**)(p + 0x238));
+                                ReleaseEmitter(*(void**)(p + 0x238));
                             }
                             if (*(void**)(p + 0x23c) != 0) {
-                                fn_801EE434(*(void**)(p + 0x23c));
+                                ReleaseEmitter(*(void**)(p + 0x23c));
                             }
                             if (*(void**)(p + 0x240) != 0) {
-                                fn_801EE434(*(void**)(p + 0x240));
+                                ReleaseEmitter(*(void**)(p + 0x240));
                             }
                             *(s32*)(p + 0x230) = 0;
                             *(s32*)(p + 0x234) = 0;
@@ -378,19 +378,19 @@ extern "C" void* fn_802E8A64(void* this_, s16 freeFlag) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A9FB0;
         if (*(void**)(p + 0x230) != 0) {
-            fn_801EE434(*(void**)(p + 0x230));
+            ReleaseEmitter(*(void**)(p + 0x230));
         }
         if (*(void**)(p + 0x234) != 0) {
-            fn_801EE434(*(void**)(p + 0x234));
+            ReleaseEmitter(*(void**)(p + 0x234));
         }
         if (*(void**)(p + 0x238) != 0) {
-            fn_801EE434(*(void**)(p + 0x238));
+            ReleaseEmitter(*(void**)(p + 0x238));
         }
         if (*(void**)(p + 0x23c) != 0) {
-            fn_801EE434(*(void**)(p + 0x23c));
+            ReleaseEmitter(*(void**)(p + 0x23c));
         }
         if (*(void**)(p + 0x240) != 0) {
-            fn_801EE434(*(void**)(p + 0x240));
+            ReleaseEmitter(*(void**)(p + 0x240));
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

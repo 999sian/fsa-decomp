@@ -1056,7 +1056,7 @@ extern "C" void fn_8017C40C(char* this_) {
 }
 #pragma opt_propagation reset
 
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void fn_8022ADCC(void);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* mgr, s32 v);
@@ -1071,11 +1071,11 @@ extern "C" void* fn_8017E640(char* this_, s16 freeFlag) {
         void** p = (void**)this_;
         s32 h;
         for (int i = 0; i < 4; i++) {
-            fn_801EE434(p[0xaf]);
-            fn_801EE434(p[0xb3]);
+            ReleaseEmitter(p[0xaf]);
+            ReleaseEmitter(p[0xb3]);
             p++;
         }
-        fn_801EE434(((void**)this_)[0xb7]);
+        ReleaseEmitter(((void**)this_)[0xb7]);
         if (*(u32*)(this_ + 0x90) == 0) {
             u8* q = *(u8**)((char*)lbl_8053AB10 + 0x2c);
             q[4] = 0xff;

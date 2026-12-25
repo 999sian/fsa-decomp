@@ -13,7 +13,7 @@ struct GXColor_CC {
 };
 
 extern "C" char lbl_804A9020[];
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void*, int);
 extern "C" char* lbl_8053AB10;
 extern "C" void* lbl_8053AC98;
@@ -142,16 +142,16 @@ extern "C" void* fn_802CCA10(void* this_, short freeFlag) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A9020;
         if (*(void**)(p + 0x230) != 0) {
-            fn_801EE434(*(void**)(p + 0x230));
+            ReleaseEmitter(*(void**)(p + 0x230));
         }
         if (*(void**)(p + 0x234) != 0) {
-            fn_801EE434(*(void**)(p + 0x234));
+            ReleaseEmitter(*(void**)(p + 0x234));
         }
         if (*(void**)(p + 0x238) != 0) {
-            fn_801EE434(*(void**)(p + 0x238));
+            ReleaseEmitter(*(void**)(p + 0x238));
         }
         if (*(void**)(p + 0x23c) != 0) {
-            fn_801EE434(*(void**)(p + 0x23c));
+            ReleaseEmitter(*(void**)(p + 0x23c));
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

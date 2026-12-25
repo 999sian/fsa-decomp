@@ -8,7 +8,7 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
 #endif
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_8049CFC8[];
 extern void* lbl_8049CC34[];
 
@@ -16,7 +16,7 @@ extern "C" void* fn_8010BF7C(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_8049CFC8;
-        fn_801EE434(*(void**)(p + 0x27c));
+        ReleaseEmitter(*(void**)(p + 0x27c));
         *(s32*)(p + 0x27c) = 0;
         if (p + 0x244 != 0) {
             if (p + 0x268 != 0) {

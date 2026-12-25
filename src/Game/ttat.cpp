@@ -527,7 +527,7 @@ extern "C" void fn_801A9CF4(void* this_) {
 #pragma opt_propagation reset
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void fn_80138B7C(void* game);
 extern void* lbl_804A2FB0[];
 extern char* lbl_8053AAF8;
@@ -537,7 +537,7 @@ extern s32 lbl_8053ABD0;
 extern "C" void* fn_801AA464(char* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A2FB0;
-        fn_801EE434(*(void**)(this_ + 0x2b8));
+        ReleaseEmitter(*(void**)(this_ + 0x2b8));
         if (*(s32*)(this_ + 0x258) == 0 && *(s32*)(lbl_8053AAF8 + 0x4c) != 9) {
             fn_80138B7C(lbl_8053AAF8);
         }

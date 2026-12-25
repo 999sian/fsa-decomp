@@ -46,7 +46,7 @@ extern "C" void fn_8010E074(void*);
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_801EB950(void*);
 extern "C" char lbl_8049CC34[];
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void dtor_801EB8CC(void*, s32);
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
 extern "C" void __dl__FPv(void*);
@@ -275,7 +275,7 @@ extern "C" void DMGF_SetState(u8* this_, s32 state) {
     extern void fn_80230FD0(s32, s32);
     extern s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
     extern void Actor_PlaySound(void*, s32, s32);
-    extern void fn_801EE434(void*);
+    extern void ReleaseEmitter(void*);
     extern s32 getInstance__10ScreenFadeFv(void);
     extern void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
     extern void* GetActorPool(void);
@@ -315,9 +315,9 @@ extern "C" void DMGF_SetState(u8* this_, s32 state) {
         break;
     case 6:
         *(u8*)(this_ + 0x11d) = 0;
-        fn_801EE434(*(void**)(this_ + 0x314));
+        ReleaseEmitter(*(void**)(this_ + 0x314));
         *(s32*)(this_ + 0x314) = 0;
-        fn_801EE434(*(void**)(this_ + 0x318));
+        ReleaseEmitter(*(void**)(this_ + 0x318));
         *(s32*)(this_ + 0x318) = 0;
         *(u8*)(this_ + 0x304) = 1;
         *(f32*)(this_ + 0x300) = 0.0f;
@@ -636,9 +636,9 @@ extern "C" void* fn_80116B08(char* p, s16 freeFlag) {
         *(s32*)(p + 0x324) = 0;
         *(s32*)(p + 0x328) = 0;
         *(s32*)(p + 0x32c) = 0;
-        fn_801EE434(*(void**)(p + 0x314));
+        ReleaseEmitter(*(void**)(p + 0x314));
         *(s32*)(p + 0x314) = 0;
-        fn_801EE434(*(void**)(p + 0x318));
+        ReleaseEmitter(*(void**)(p + 0x318));
         *(s32*)(p + 0x318) = 0;
         dtor_801EB8CC(p + 0x2a8, -1);
         if (p + 0x270 != 0) {

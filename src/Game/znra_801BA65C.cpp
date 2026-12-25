@@ -28,7 +28,7 @@ extern "C" void* fn_801D0F40(void* this_);
 extern void* lbl_804A3D7C[];
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 
@@ -155,7 +155,7 @@ extern "C" void* fn_801BB30C(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A3D7C;
-        fn_801EE434(*(void**)(p + 0x2a8));
+        ReleaseEmitter(*(void**)(p + 0x2a8));
         *(s32*)(p + 0x2a8) = 0;
         if (this_ != 0) {
             *(void**)p = lbl_804A4808;
@@ -346,7 +346,7 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
     case 2:
         zora->m250 = (u32)-1;
         AnmSeqCtrl_SetSeq(zora->m270, 1, 0, 0);
-        fn_801EE434(*(void**)(actorBytes + 0x2a8));
+        ReleaseEmitter(*(void**)(actorBytes + 0x2a8));
         *(void**)(actorBytes + 0x2a8) = 0;
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
         SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);

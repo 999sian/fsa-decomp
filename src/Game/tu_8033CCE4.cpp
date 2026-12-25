@@ -460,7 +460,7 @@ extern f32 lbl_805421E8;
 void* fn_8020D58C(s32);
 extern "C" void fn_8020D7D0(void*, s32);
 extern "C" void fn_80239914(f32*, s32, s32);
-extern "C" void fn_801EE434(s32);
+extern "C" void ReleaseEmitter(s32);
 void fn_801F0D20(void*, s32, s32);
 extern "C" void UpdateEmitterPosition(s32, s32, s32, s32, s32 last = 1);
 s32 fn_80388CAC(s32, s32);
@@ -511,7 +511,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
             this_->mVel.x = 0.0f; this_->mVel.y = 0.0f; this_->mVel.z = 0.0f;
             this_->m272 = 0;
             *(JGeometry::TVec3f*)this_->pad18 = this_->mPos;
-            if ((u32)this_->m230 != 0) fn_801EE434(this_->m230);
+            if ((u32)this_->m230 != 0) ReleaseEmitter(this_->m230);
             if (((this_->mSpawnParam >> 16) & 1) == 0 && PSVECDistance(&this_->mPos, &this_->mAnchor) >= (f32)(this_->m260 * 16) - lbl_805421C8) {
                 this_->m244 = -1;
                 ((Actor*)this_)->v10(0xff, 1);

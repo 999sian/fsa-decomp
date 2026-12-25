@@ -12,7 +12,7 @@ extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(u8* p, u32 handle);
 extern "C" f32 PSVECDistance(const Vec* a, const Vec* b);
 extern "C" f32 fn_8033D4AC(f32 cur, f32 target, f32 speed);
-extern "C" void fn_801EE434(u32 p);
+extern "C" void ReleaseEmitter(u32 p);
 extern "C" u32 SpawnParticleEffect(u32 room, Vec* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(u32 h, Vec* pos, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* self, u32 a, s32 b);
@@ -122,7 +122,6 @@ extern "C" void fn_803771AC(u8* this_) {
             fn_8020D7D0((u8*)&manager->lists[manager->cur], i);
         }
         if (this_[0x264] == 0) {
-            f32 x,z,y;
             f32 dist = PSVECDistance(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x24)));
             f32 speed;
             if (dist < 12.0f) speed = 11.9f;
@@ -145,13 +144,14 @@ extern "C" void fn_803771AC(u8* this_) {
             ((Vec*)(this_ + 0x3c))->y = 0.0f;
             ((Vec*)(this_ + 0x3c))->z = 0.0f;
             if (*(u32*)(this_ + 0x230) != 0) {
-                fn_801EE434(*(u32*)(this_ + 0x230));
+                ReleaseEmitter(*(u32*)(this_ + 0x230));
                 *(u32*)(this_ + 0x230) = 0;
             }
             *(s32*)(this_ + 0x254) = 8;
             JGeometry::setTVec3f((f32*)((Vec*)(this_ + 0xc)), (f32*)(this_ + 0x18));
             if (PSVECDistance(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x24))) >= 63.9) {
                 ((Actor*)this_)->v10(0xff, 1);
+                f32 x,z,y;
                 x = ((Vec*)(this_ + 0xc))->x;
                 y = ((Vec*)(this_ + 0xc))->y;
                 z = ((Vec*)(this_ + 0xc))->z;
@@ -228,7 +228,9 @@ extern "C" void fn_803771AC(u8* this_) {
                     break;
                 }
                 fn_80238E08(*(u32*)(this_ + 0x198));
-                *(Vec*)(this_ + 0x3c) = lbl_80475148[idx];
+                ((Vec*)(this_ + 0x3c))->x = lbl_80475148[idx].x;
+                ((Vec*)(this_ + 0x3c))->y = lbl_80475148[idx].y;
+                ((Vec*)(this_ + 0x3c))->z = lbl_80475148[idx].z;
                 ((Vec*)(this_ + 0x248))->x = ((Vec*)(this_ + 0xc))->x;
                 ((Vec*)(this_ + 0x248))->y = ((Vec*)(this_ + 0xc))->y;
                 ((Vec*)(this_ + 0x248))->z = ((Vec*)(this_ + 0xc))->z;

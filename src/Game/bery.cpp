@@ -4,7 +4,7 @@
 #include "types.h"
 
 // ---- from src/Game/fn_8038F720_dtor.cpp ----
-extern "C" void* fn_801EE434(void* handle);
+extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void fn_803037D4(s32 index, s32 kind);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
@@ -13,8 +13,8 @@ extern void* lbl_804AF338[];
 extern "C" void* fn_8038F720(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804AF338;
-        fn_801EE434(*(void**)((char*)this_ + 0x2a0));
-        fn_801EE434(*(void**)((char*)this_ + 0x2a4));
+        ReleaseEmitter(*(void**)((char*)this_ + 0x2a0));
+        ReleaseEmitter(*(void**)((char*)this_ + 0x2a4));
         if (*(u32*)((char*)this_ + 0x90) != 3) {
             char* q = (char*)this_;
             for (s32 i = 0; i < 4; i++) {

@@ -391,7 +391,8 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     cL[1] = lbl_80469F78[1];
     cL[2] = lbl_80469F78[2];
     i = 0;
-    for (v.y = p->y + r1; v.y < p->y + r3; v.y += 8.0f) {
+    f32 sL = 8.0f;
+    for (v.y = p->y + r1; v.y < p->y + r3; v.y += sL) {
         if ((u8)a->v18(room, (f32*)&v)) {
             cL[i != 0]++;
             dL = (f32)((s32)(0.125f * v.x + 1.0f) << 3) - v.x;
@@ -414,7 +415,8 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     cR[1] = lbl_80469F84[1];
     cR[2] = lbl_80469F84[2];
     i = 0;
-    for (v.y = p->y + r1; v.y < p->y + r3; v.y += 8.0f) {
+    f32 sR = 8.0f;
+    for (v.y = p->y + r1; v.y < p->y + r3; v.y += sR) {
         if ((u8)a->v18(room, (f32*)&v)) {
             cR[i != 0]++;
             dR = (p->x + ((f32*)lim)[2]) - (f32)((s32)(0.125f * v.x) << 3);
@@ -438,7 +440,8 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     cB[1] = lbl_80469F90[1];
     cB[2] = lbl_80469F90[2];
     i = 0;
-    for (v.x = p->x + r0; v.x < p->x + r2; v.x += 8.0f) {
+    f32 sB = 8.0f;
+    for (v.x = p->x + r0; v.x < p->x + r2; v.x += sB) {
         if ((u8)a->v18(room, (f32*)&v)) {
             cB[i != 0]++;
             dB = (f32)((s32)(0.125f * v.y + 1.0f) << 3) - v.y;
@@ -461,7 +464,8 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     cT[1] = lbl_80469F9C[1];
     cT[2] = lbl_80469F9C[2];
     i = 0;
-    for (v.x = p->x + r0; v.x < p->x + r2; v.x += 8.0f) {
+    f32 sT = 8.0f;
+    for (v.x = p->x + r0; v.x < p->x + r2; v.x += sT) {
         if ((u8)a->v18(room, (f32*)&v)) {
             cT[i != 0]++;
             dT = (p->y + ((f32*)lim)[3]) - (f32)((s32)(0.125f * v.y) << 3);
@@ -571,7 +575,7 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
  * it if it is still on-screen).  Operates on the collision object, not the
  * actor; ~Actor inlines this for field_100 and field_104.  Name is a
  * placeholder. */
-extern "C" void fn_801EE434(void* obj) {
+extern "C" void ReleaseEmitter(void* obj) {
     if (obj != 0) {
         u8* c = static_cast<u8*>(obj);
         void* mgr = fn_802D6A9C();
@@ -600,10 +604,10 @@ extern "C" void fn_801EE434(void* obj) {
 /* --- ~Actor (0x801F593C): release the two collision objects, then detach the
  * actor's model from the scene graph.  MWCC synthesises the vtable store and
  * the deleting-destructor tail; the release of field_100/field_104 is the
- * fn_801EE434 helper inlined. */
+ * ReleaseEmitter helper inlined. */
 Actor::~Actor() {
-    fn_801EE434(field_100);
-    fn_801EE434(field_104);
+    ReleaseEmitter(field_100);
+    ReleaseEmitter(field_104);
     fn_801F8448(GetActorPool(), this);
 }
 

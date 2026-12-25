@@ -222,7 +222,7 @@ extern "C" void fn_80166EC4(u8* this_) {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A0668[];
 
 // MOZO init (vtable slot 1)
@@ -274,7 +274,7 @@ extern "C" void fn_8016767C(char* this_) {
 extern "C" void* fn_801676A8(char* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A0668;
-        fn_801EE434(*(void**)(this_ + 0x26c));
+        ReleaseEmitter(*(void**)(this_ + 0x26c));
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
             __dl__FPv(this_);

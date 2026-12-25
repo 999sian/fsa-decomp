@@ -39,7 +39,7 @@ extern "C" const f32 lbl_8053CABC;
 extern "C" void __ct__5ActorFv(void* this_);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void fn_801D267C(void* this_);
 extern void* lbl_8049E424[];
 extern void* lbl_8049CC34[];
@@ -580,8 +580,8 @@ extern "C" void* fn_80127AAC(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_8049E424;
-        fn_801EE434(*(void**)(p + 0x37c));
-        fn_801EE434(*(void**)(p + 0x380));
+        ReleaseEmitter(*(void**)(p + 0x37c));
+        ReleaseEmitter(*(void**)(p + 0x380));
         *(s32*)(p + 0x37c) = 0;
         *(s32*)(p + 0x380) = 0;
         if (p + 0x27c != 0) {

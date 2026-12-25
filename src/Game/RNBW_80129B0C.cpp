@@ -38,11 +38,11 @@ extern "C" void* fn_8012A364(void* this_) {
     return this_;
 }
 
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
 
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 enum RnbwState {
     RNBW_STATE_HIDDEN = 0, /* waiting for the actor's trigger switch */
     RNBW_STATE_ACTIVE = 1  /* visible, carries the players standing on it */
@@ -63,14 +63,14 @@ struct RnbwActor : public Actor {
     /* 0x23C */ void* mEmitters[RNBW_EFFECT_COUNT];
 };
 
-inline void releaseHandle(void*& h) { fn_801EE434(h); h = 0; }
+inline void releaseHandle(void*& h) { ReleaseEmitter(h); h = 0; }
 
 static inline void rnbwReleaseEffects(RnbwActor* actor) {
     void** p;
     s32 i;
     void* none;
     for (i = 0, p = (void**)actor, none = 0; i < RNBW_EFFECT_COUNT; i++, p++) {
-        fn_801EE434(p[0x8f]);
+        ReleaseEmitter(p[0x8f]);
         p[0x8f] = none;
     }
 }

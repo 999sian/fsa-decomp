@@ -24,7 +24,7 @@ class JAISe;
 
 
 extern "C" char __vt__4HOUS[];
-extern "C" void fn_801EE434(s32);
+extern "C" void ReleaseEmitter(s32);
 extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
@@ -2667,13 +2667,13 @@ extern "C" void* fn_8029B484(void* p, s16 flag) {
         *(char**)p = __vt__4HOUS;
         for (i = 0; i < 2; i++) {
             for (j = 0, col = row; j < 2; j++) {
-                fn_801EE434(*(s32*)(col + 0x2fc));
+                ReleaseEmitter(*(s32*)(col + 0x2fc));
                 col += 4;
             }
             row += 8;
         }
         for (k = 0, q = (s32*)p; k < 4; k++) {
-            fn_801EE434(q[0x310 / 4]);
+            ReleaseEmitter(q[0x310 / 4]);
             q++;
         }
         __dt__5ActorFv(p, 0);

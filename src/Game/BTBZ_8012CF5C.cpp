@@ -5,7 +5,7 @@
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
 extern void* lbl_8049E7F0[];
@@ -193,7 +193,7 @@ extern "C" void* fn_8012D7D4(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_8049E7F0;
-        fn_801EE434(*(void**)(p + 0x23C));
+        ReleaseEmitter(*(void**)(p + 0x23C));
         *(void**)(p + 0x23C) = 0;
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

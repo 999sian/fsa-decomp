@@ -17,7 +17,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 
 extern "C" char lbl_804AB4C0[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void* lbl_8053AAF8;
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" char lbl_80471888[];
@@ -275,8 +275,8 @@ extern "C" void fn_803273E0(void* thisPtr) {
 extern "C" Actor* fn_8032742C(Actor* p, s16 n) {
 	if (p) {
 		*(void**)p = lbl_804AB4C0;
-		fn_801EE434(*(void**)((char*)p + 0x264));
-		fn_801EE434(*(void**)((char*)p + 0x268));
+		ReleaseEmitter(*(void**)((char*)p + 0x264));
+		ReleaseEmitter(*(void**)((char*)p + 0x268));
 		__dt__5ActorFv(p, 0);
 		if (n > 0) operator delete(p);
 	}

@@ -4,7 +4,7 @@
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 
-extern "C" void fn_801EE434(u32 handle);
+extern "C" void ReleaseEmitter(u32 handle);
 extern "C" u32 SpawnParticleEffect(u32 id, void* pos, u32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 
 struct SvgtActor {
@@ -37,8 +37,8 @@ extern void* lbl_804ACB98[];
 extern "C" void* fn_80352574(SvgtActor* this_, s16 freeFlag) {
     if (this_ != 0) {
         this_->mVtable = lbl_804ACB98;
-        fn_801EE434(this_->mEmitterA);
-        fn_801EE434(this_->mEmitterB);
+        ReleaseEmitter(this_->mEmitterA);
+        ReleaseEmitter(this_->mEmitterB);
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
             __dl__FPv(this_);

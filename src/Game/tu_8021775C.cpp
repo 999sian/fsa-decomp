@@ -4,7 +4,7 @@
 #include "JSystem/JGeometry.h"
 
 
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dl__FPv(void*);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern const f32 lbl_8053FC38;
@@ -72,15 +72,15 @@ extern "C" void fn_8021798C(void** p) {
 }
 
 extern "C" void fn_802179EC(void** p) {
-    fn_801EE434(p[4]);
-    fn_801EE434(p[5]);
+    ReleaseEmitter(p[4]);
+    ReleaseEmitter(p[5]);
     p[4] = 0;
     p[5] = 0;
 }
 
 extern "C" void fn_80217A30(void** p) {
-    fn_801EE434(p[2]);
-    fn_801EE434(p[3]);
+    ReleaseEmitter(p[2]);
+    ReleaseEmitter(p[3]);
     p[2] = 0;
     p[3] = 0;
 }
@@ -101,8 +101,8 @@ static Vec3fArr lbl_804CD838(lbl_8053F0BC, lbl_8053F0BC, lbl_8053F0BC);
 
 extern "C" void fn_80217A74(void** p)
 {
-    fn_801EE434(p[0]);
-    fn_801EE434(p[1]);
+    ReleaseEmitter(p[0]);
+    ReleaseEmitter(p[1]);
     p[0] = 0;
     p[1] = 0;
 }
@@ -287,16 +287,16 @@ extern "C" void fn_80217ED4(u8* self) {
 #pragma opt_propagation reset
 extern "C" void** dtor_80217F80(void** p, s16 flag) {
     if (p != 0) {
-        fn_801EE434(p[0]);
-        fn_801EE434(p[1]);
+        ReleaseEmitter(p[0]);
+        ReleaseEmitter(p[1]);
         p[0] = 0;
         p[1] = 0;
-        fn_801EE434(p[2]);
-        fn_801EE434(p[3]);
+        ReleaseEmitter(p[2]);
+        ReleaseEmitter(p[3]);
         p[2] = 0;
         p[3] = 0;
-        fn_801EE434(p[4]);
-        fn_801EE434(p[5]);
+        ReleaseEmitter(p[4]);
+        ReleaseEmitter(p[5]);
         p[4] = 0;
         p[5] = 0;
         if (flag > 0) {

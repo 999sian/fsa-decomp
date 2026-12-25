@@ -7,7 +7,7 @@ extern "C" void fn_80221184(void* this_);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* table, s32 id);
 extern "C" void fn_801CDC8C(void* this_, s32 event);
-extern "C" void* fn_801EE434(void* handle);
+extern "C" void* ReleaseEmitter(void* handle);
 
 extern "C" void fn_80223534(void* this_) {
     fn_80221184(this_);
@@ -18,8 +18,8 @@ extern "C" void fn_80223534(void* this_) {
         *(s32*)(p + 0x2b8) = 0;
     }
     fn_801CDC8C(this_, 0x4000E);
-    fn_801EE434(*(void**)(p + 0x2bc));
-    fn_801EE434(*(void**)(p + 0x2c0));
+    ReleaseEmitter(*(void**)(p + 0x2bc));
+    ReleaseEmitter(*(void**)(p + 0x2c0));
     *(s32*)(p + 0x2bc) = 0;
     *(s32*)(p + 0x2c0) = 0;
 }
@@ -28,7 +28,7 @@ extern "C" void fn_80223534(void* this_) {
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* table, s32 id);
 extern "C" void fn_801CDC8C(void* this_, s32 event);
-extern "C" void* fn_801EE434(void* handle);
+extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
@@ -48,8 +48,8 @@ extern "C" void* fn_80223F90(void* this_, s16 freeFlag) {
             *(s32*)(p + 0x2b8) = 0;
         }
         fn_801CDC8C(this_, 0x4000E);
-        fn_801EE434(*(void**)(p + 0x2bc));
-        fn_801EE434(*(void**)(p + 0x2c0));
+        ReleaseEmitter(*(void**)(p + 0x2bc));
+        ReleaseEmitter(*(void**)(p + 0x2c0));
         *(s32*)(p + 0x2bc) = 0;
         *(s32*)(p + 0x2c0) = 0;
         if (this_ != 0) {
@@ -256,8 +256,8 @@ void fn_80223664(void* this_, u8 flag) {
         Actor_PlaySound(this_, se, 0);
         fn_802238CC((const Actor_802238CC*)this_);
         if (*(s32*)(p + 0x24c) > 1 && flag) {
-            fn_801EE434(*(void**)(p + 0x2bc));
-            fn_801EE434(*(void**)(p + 0x2c0));
+            ReleaseEmitter(*(void**)(p + 0x2bc));
+            ReleaseEmitter(*(void**)(p + 0x2c0));
             *(s32*)(p + 0x2bc) = 0;
             *(s32*)(p + 0x2c0) = 0;
             fn_80223AD8(this_, 6);

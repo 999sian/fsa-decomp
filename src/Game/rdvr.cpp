@@ -5,7 +5,7 @@
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A1718[];
 
 extern "C" void* fn_80212AC0(void);
@@ -102,7 +102,7 @@ public:
 extern "C" void* fn_80183100(RDVR* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A1718;
-        fn_801EE434(this_->mSandEmitter);
+        ReleaseEmitter(this_->mSandEmitter);
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
             __dl__FPv(this_);

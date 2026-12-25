@@ -40,7 +40,7 @@ extern "C" s32 fn_801597B8(char* p) {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern void* lbl_804A01D0[];
 extern "C" void fn_80236DB0(void*);
 extern "C" void fn_80236C88(void*);
@@ -652,9 +652,9 @@ extern "C" void fn_8015A374(char* this_) {
 extern "C" void* fn_8015B420(char* this_, short how) {
     if (this_) {
         *(void**)this_ = lbl_804A01D0;
-        fn_801EE434(*(void**)(this_ + 0x2a8));
-        fn_801EE434(*(void**)(this_ + 0x2ac));
-        fn_801EE434(*(void**)(this_ + 0x2b0));
+        ReleaseEmitter(*(void**)(this_ + 0x2a8));
+        ReleaseEmitter(*(void**)(this_ + 0x2ac));
+        ReleaseEmitter(*(void**)(this_ + 0x2b0));
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
             __dl__FPv(this_);

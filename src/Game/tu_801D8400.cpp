@@ -103,7 +103,7 @@ extern "C" void* fn_801D0F40(void* this_);
 extern "C" void fn_801DAA24(void* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" s32* LinkMgr_Get();
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D7440(void* game, s32 a);
@@ -182,7 +182,7 @@ extern "C" void* fn_801DA438(char* p, s16 freeFlag) {
     if (p != 0) {
         *(void**)p = lbl_804A4C58;
         for (s32 i = 0; i < 4; i++) {
-            fn_801EE434(*(void**)(p + 0x2c0 + i * 4));
+            ReleaseEmitter(*(void**)(p + 0x2c0 + i * 4));
             *(void**)(p + 0x2c0 + i * 4) = 0;
         }
         s32* h = LinkMgr_Get();
@@ -548,7 +548,7 @@ extern "C" void fn_801D8B28(char* p) {
         break;
     case 19:
         if(fn_801F68E0(GetActorPool())!=0) {
-            fn_801EE434(*(void**)(p+0x2c8));fn_801EE434(*(void**)(p+0x2cc));
+            ReleaseEmitter(*(void**)(p+0x2c8));ReleaseEmitter(*(void**)(p+0x2cc));
             *(void**)(p+0x2c8)=0;*(void**)(p+0x2cc)=0;
             ((Slot11*)p)->slot8(0,lbl_8053F1CC,lbl_8053F1D0);
             fn_801D9C58(p,20);

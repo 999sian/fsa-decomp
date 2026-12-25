@@ -141,7 +141,7 @@ static inline void fn_80147B50_rotMtx(TWEVMtx m, const f32 ax, const f32 ay, con
 }
 
 extern "C" char __vt__4DGTL[];
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, s32 p);
 extern "C" void __dl__FPv(void* p);
 extern s32 lbl_80539F58;
@@ -799,14 +799,14 @@ extern "C" void* fn_80149A10(char* this_, s16 freeFlag) {
         char* p = this_;
         i = 0;
         do {
-            fn_801EE434(*(void**)(p + 0x798));
+            ReleaseEmitter(*(void**)(p + 0x798));
             i++;
             p += 4;
         } while (i < 10);
         i = 0;
         p = this_;
         do {
-            fn_801EE434(*(void**)(p + 0x7c0));
+            ReleaseEmitter(*(void**)(p + 0x7c0));
             i++;
             p += 4;
         } while (i < 2);

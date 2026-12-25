@@ -35,7 +35,7 @@ extern "C" void fn_80178D24(void* this_) {
 // from src/Game/fn_80178DD0_dtor.cpp
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* table, s32 index);
 extern void* lbl_804A0EDC[];
@@ -44,9 +44,9 @@ extern "C" void* fn_80178DD0(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A0EDC;
         char* p = (char*)this_;
-        fn_801EE434(*(void**)(p + 0x300));
-        fn_801EE434(*(void**)(p + 0x304));
-        fn_801EE434(*(void**)(p + 0x308));
+        ReleaseEmitter(*(void**)(p + 0x300));
+        ReleaseEmitter(*(void**)(p + 0x304));
+        ReleaseEmitter(*(void**)(p + 0x308));
         u16 state = *(u16*)(p + 0x94);
         if (state == 0 || (u16)(state - 4) <= 1 || (u16)(state - 1) <= 1 || state == 3) {
             s32 idx = *(s32*)(p + 0x268);

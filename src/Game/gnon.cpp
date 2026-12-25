@@ -589,7 +589,7 @@ extern "C" void fn_80192090(char* this_) {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 
 struct Handles_gnon { u8 pad[0x328]; void* h[5]; };
 // GNON destructor
@@ -598,7 +598,7 @@ extern "C" void* fn_80196834(char* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A25F0;
         for (int i = 0; i < 5; i++) {
-            fn_801EE434(((Handles_gnon*)this_)->h[i]);
+            ReleaseEmitter(((Handles_gnon*)this_)->h[i]);
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

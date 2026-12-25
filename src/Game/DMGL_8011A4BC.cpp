@@ -41,7 +41,7 @@ extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D7440(void* p, u32 a);
 extern "C" void __dt__13Base_8010E074Fv(void* p, int how);
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern void operator delete(void* p);
 extern f32 lbl_8053C7D0;
 
@@ -99,7 +99,7 @@ extern "C" void AnmSeqCtrl_SetSeq(void* p, u32 a, u32 b, u32 c);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D7440(void* p, u32 a);
 extern "C" void __dt__13Base_8010E074Fv(void* p, int how);
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern void operator delete(void* p);
 extern f32 lbl_8053C7D0;
 
@@ -258,13 +258,13 @@ extern "C" void fn_8011AF9C(u8* param_1) {
 extern "C" void* fn_8011B01C(void* this_, s16 freeFlag) {
     if (this_) {
         *(void**)this_ = lbl_8049DB30;
-        fn_801EE434(*(void**)((u8*)this_ + 0x24c));
+        ReleaseEmitter(*(void**)((u8*)this_ + 0x24c));
         *(void**)((u8*)this_ + 0x24c) = 0;
-        fn_801EE434(*(void**)((u8*)this_ + 0x250));
+        ReleaseEmitter(*(void**)((u8*)this_ + 0x250));
         *(void**)((u8*)this_ + 0x250) = 0;
-        fn_801EE434(*(void**)((u8*)this_ + 0x254));
+        ReleaseEmitter(*(void**)((u8*)this_ + 0x254));
         *(void**)((u8*)this_ + 0x254) = 0;
-        fn_801EE434(*(void**)((u8*)this_ + 0x258));
+        ReleaseEmitter(*(void**)((u8*)this_ + 0x258));
         *(void**)((u8*)this_ + 0x258) = 0;
         if ((void*)((u8*)this_ + 0x25c) != 0 && (void*)((u8*)this_ + 0x280) != 0) {
             *(void**)((u8*)this_ + (unsigned short)0x280) = lbl_8049CC34;

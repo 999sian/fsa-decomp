@@ -68,7 +68,7 @@ extern "C" void fn_80238548(s32 i, s32 b, f32* p, s32 d);
 extern "C" void fn_802F601C(void* obj, f32* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" void* SpawnParticleEffect(s32 room, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void Actor_PlaySound(Actor* a, u32 code, u32 z);
-extern "C" void fn_801EE434(void* obj);
+extern "C" void ReleaseEmitter(void* obj);
 extern "C" void fn_8043E398(void* mgr, Vec* lo, Vec* hi);
 extern "C" void* lbl_8053AED0;
 static inline void bombSetSoundArea(JGeometry::TVec3f lo, JGeometry::TVec3f hi) {
@@ -290,10 +290,11 @@ extern "C" void fn_80342850(Actor* a) {
     }
     switch (*(u32*)(p + 0x230)) {
     case 0: {
+        f32 one = lbl_805422F8;
+        f32 v = *(f32*)(p + 0x254) + one / (f32)*(s32*)(p + 0x244);
         f32 lo = lbl_8054230C;
         f32 hi = lbl_80542308;
-        f32 one = lbl_805422F8;
-        *(f32*)(p + 0x254) += one / (f32)*(s32*)(p + 0x244);
+        *(f32*)(p + 0x254) = v;
         *(f32*)(p + 0x258) = *(f32*)(p + 0x254);
         *(f32*)(p + 0x25c) = *(f32*)(p + 0x254);
         f32 right = hi * *(f32*)(p + 0x254);
@@ -394,8 +395,8 @@ extern "C" void fn_80342850(Actor* a) {
         fn_8020D7D0(g + 4 + g[0] * 0x784, room);
         Actor_PlaySound(a, 0x50026, 0);
         if (*(s32*)(p + 0x234) <= 0) {
-            fn_801EE434(*(void**)(p + 0x264));
-            fn_801EE434(*(void**)(p + 0x268));
+            ReleaseEmitter(*(void**)(p + 0x264));
+            ReleaseEmitter(*(void**)(p + 0x268));
             fn_8034335C(a, *(s32*)(p + 4), (f32*)(p + 0xc));
             *(s32*)(p + 0x230) = 7;
             *(s32*)(p + 0x234) = 3;
@@ -561,14 +562,14 @@ extern "C" void fn_803435F8(Actor* p) {
 }
 
 extern "C" char lbl_804AC588[];
-extern "C" void fn_801EE434(void* obj);
+extern "C" void ReleaseEmitter(void* obj);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void __dt__5ActorFv(Actor* self, s32 flag);
 extern "C" Actor* fn_803437B0(Actor* p, s16 n) {
     if (p != NULL) {
         *(void**)p = lbl_804AC588;
-        fn_801EE434(*(void**)((u8*)p + 0x264));
-        fn_801EE434(*(void**)((u8*)p + 0x268));
+        ReleaseEmitter(*(void**)((u8*)p + 0x264));
+        ReleaseEmitter(*(void**)((u8*)p + 0x268));
         if (((u8*)p)[0x261] == 1) {
             s32 kind = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
             if (kind != 9 && kind != 0xb) {

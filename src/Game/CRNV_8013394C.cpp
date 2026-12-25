@@ -3,7 +3,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JUtility/TColor.h"
 
-extern "C" void fn_801EE434(void* obj);
+extern "C" void ReleaseEmitter(void* obj);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 void operator delete(void* p);
 extern "C" void* __vt__4CRNV[];
@@ -15,7 +15,7 @@ static inline void crnvReleaseEffects(u8* self) {
     s32 i;
     void* none;
     for (i = 0, p = self, none = NULL; i < 2; i++, p += 4) {
-        fn_801EE434(*(void**)(p + 0x278));
+        ReleaseEmitter(*(void**)(p + 0x278));
         *(void**)(p + 0x278) = none;
     }
 }
@@ -64,14 +64,14 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void* pool, s32 type);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 ActorPool_FindNextOfType(void* pool, s32 type, s32 afterId);
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern "C" void detach__5ActorFv(void* actor);
 extern f32 lbl_8053CD34;
 
 #include "Game/CrnvActor.h"
 static inline void releaseHandles(u8* self) {
     for (int i = 0; i < 2; i++) {
-        fn_801EE434(((CrnvActor*)self)->effects[i]);
+        ReleaseEmitter(((CrnvActor*)self)->effects[i]);
         ((CrnvActor*)self)->effects[i] = NULL;
     }
 }

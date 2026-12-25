@@ -5,20 +5,20 @@
 #include "JSystem/JMath/JMath.h"
 
 // ---- Gold_dtor_8032A8E0.cpp ----
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void dtor_80084580(void* this_);
 extern void* lbl_804AB660[];
 
 // GOLD cluster, part 5/6. Destructor - culls 3 handles (this+0x24c/0x250/
-// 0x254) via the confirmed fn_801EE434, then the shared base dtor
+// 0x254) via the confirmed ReleaseEmitter, then the shared base dtor
 // __dt__5ActorFv plus a conditional second-base dtor dtor_80084580.
 extern "C" void* Gold_dtor(void* this_, short how) {
     if (this_) {
         *(void**)this_ = lbl_804AB660;
-        fn_801EE434(*(void**)((char*)this_ + 0x24c));
-        fn_801EE434(*(void**)((char*)this_ + 0x250));
-        fn_801EE434(*(void**)((char*)this_ + 0x254));
+        ReleaseEmitter(*(void**)((char*)this_ + 0x24c));
+        ReleaseEmitter(*(void**)((char*)this_ + 0x250));
+        ReleaseEmitter(*(void**)((char*)this_ + 0x254));
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
             dtor_80084580(this_);
@@ -248,17 +248,10 @@ extern "C" void fn_80329640(u8* this_) {
  case 0:{
    heading=fn_801F6874((void*)(*(s32*)(p+0x98)));
    motion.x=motion.y=motion.z=lbl_80541D10;
-   s32 count, remaining;
+   s32 remaining;
    const s32* costs = lbl_804AB630;
    for(n=0;n<100 && (remaining=*(s32*)(p+0x238))>0;n++){
-     count=(*(s32*)(p+0x240));
-     while(count>0){
-       if(remaining>=costs[count])goto found;
-       --count;
-     }
-     count=0;
-   found:
-     (*(s32*)(p+0x240))=count;
+     (*(s32*)(p+0x240))=gnldPickTier(costs,(*(s32*)(p+0x240)),remaining);
      kind=(u32)((f32)((*(s32*)(p+0x240))+1)*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1());
      if((*(s32*)(p+0x238))<20){
        if((*(s32*)(p+0x238))>5 && kind==2)kind=1;

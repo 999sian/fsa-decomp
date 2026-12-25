@@ -43,7 +43,7 @@ inline void stopWarpEmitter(JPABaseEmitter*& e) {
 
 
 extern void* lbl_804AC0A8[];
-extern "C" void fn_801EE434(void* obj);
+extern "C" void ReleaseEmitter(void* obj);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
 extern "C" void fn_80338AE0(void) {
@@ -261,12 +261,12 @@ extern "C" void fn_80339374(u8* p) {
 extern "C" void* fn_803394F8(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804AC0A8;
-        fn_801EE434(*(void**)((char*)this_ + 0x264));
-        fn_801EE434(*(void**)((char*)this_ + 0x268));
+        ReleaseEmitter(*(void**)((char*)this_ + 0x264));
+        ReleaseEmitter(*(void**)((char*)this_ + 0x268));
         char* p;
         s32 i;
         for (i = 0, p = (char*)this_; i < 4; i++) {
-            fn_801EE434(*(void**)(p + 0x26c));
+            ReleaseEmitter(*(void**)(p + 0x26c));
             p += 4;
         }
         __dt__5ActorFv(this_, 0);

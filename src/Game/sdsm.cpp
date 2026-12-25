@@ -119,7 +119,7 @@ extern "C" void fn_802ECAD8(SdsmActor* p) {
     }
 }
 
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern void* lbl_804AA280[];
 
@@ -146,7 +146,7 @@ extern "C" void* fn_802ECD0C(SdsmActor* this_, short how) {
         this_->mVtable = lbl_804AA280;
         void* handle = this_->mEmitter;
         if (handle) {
-            fn_801EE434(handle);
+            ReleaseEmitter(handle);
         }
         void* sub = this_->mWaveCtrl;
         if (sub) {

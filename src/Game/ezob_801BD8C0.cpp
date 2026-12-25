@@ -21,7 +21,7 @@ extern const u16 lbl_8053EC88[2];
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" JPABaseEmitter* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A4808[];
@@ -116,7 +116,7 @@ extern "C" void* fn_801BDB2C(EZOB* this_, s16 freeFlag) {
     if (this_ != 0) {
         this_->vtbl = lbl_804A4038;
         for (s32 i = 0; i < 2; i++) {
-            fn_801EE434(this_->mEmitters[i]);
+            ReleaseEmitter(this_->mEmitters[i]);
         }
         if (this_ != 0) {
             this_->vtbl = lbl_804A4808;

@@ -29,7 +29,7 @@ extern "C" u8* SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void detach__5ActorFv(void* this_);
 
 // NonMatching: retail keeps a dead float->int conversion (fctiwz + stfd) of
@@ -103,7 +103,7 @@ extern "C" void* fn_802A7F58(u8* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A7FB8;
         if (*(void**)(this_ + 0x238) != NULL) {
-            fn_801EE434(*(void**)(this_ + 0x238));
+            ReleaseEmitter(*(void**)(this_ + 0x238));
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {

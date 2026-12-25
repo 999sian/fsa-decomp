@@ -35,7 +35,7 @@ extern "C" void fn_8013A884(u32*);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" char* fn_8016A3AC(void);
 extern "C" void fn_80128C58(u8);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" u8 fn_802DEBF8(void);
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern void* gSoundMgr;
@@ -152,15 +152,15 @@ extern "C" void fn_802B3A48(char* p) {
     q[0x1ee] = 0;
     void* e = *(void**)(p + 0x234);
     if (e != NULL) {
-        fn_801EE434(e);
+        ReleaseEmitter(e);
     }
     e = *(void**)(p + 0x238);
     if (e != NULL) {
-        fn_801EE434(e);
+        ReleaseEmitter(e);
     }
     e = *(void**)(p + 0x23c);
     if (e != NULL) {
-        fn_801EE434(e);
+        ReleaseEmitter(e);
     }
     p[0x11c] = 0;
 }
@@ -865,11 +865,11 @@ extern "C" void* fn_802B51C0(void* this_, s16 how) {
   *(void**)this_=lbl_804A8638;
   char* p=fn_8016A3AC();p[0x1ee]=0;
   void* h0=*(void**)((char*)this_+0x234);
-  if(h0) fn_801EE434(h0);
+  if(h0) ReleaseEmitter(h0);
   void* h1=*(void**)((char*)this_+0x238);
-  if(h1) fn_801EE434(h1);
+  if(h1) ReleaseEmitter(h1);
   void* h2=*(void**)((char*)this_+0x23c);
-  if(h2) fn_801EE434(h2);
+  if(h2) ReleaseEmitter(h2);
   SubObject* sub=*(SubObject**)((char*)this_+0x230);
   if(sub) delete sub;
   __dt__5ActorFv(this_,0);

@@ -142,7 +142,7 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
 #endif
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void* fn_80204638(void);
 extern "C" void fn_802049E0(void* base, void* this_);
 extern void* lbl_804A5A30[];
@@ -154,7 +154,7 @@ extern "C" void* fn_80206758(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A5A30;
-        fn_801EE434(*(void**)(p + 0x358));
+        ReleaseEmitter(*(void**)(p + 0x358));
         void* base = fn_80204638();
         fn_802049E0(base, this_);
         if (this_ != 0) {

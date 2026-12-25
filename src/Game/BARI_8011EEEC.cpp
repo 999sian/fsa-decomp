@@ -7,7 +7,7 @@ extern "C" void* __ct__5ActorFv(void* this_);
 extern void* lbl_8049DEE8[];
 
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
 
@@ -383,12 +383,12 @@ extern "C" void* fn_8011FC84(Bari* p, s16 flag) {
     if (p != 0) {
         p->vtbl = lbl_8049DEE8;
         for (s32 i = 0; i < 3; i++) {
-            fn_801EE434(p->mEmitters[i]);
+            ReleaseEmitter(p->mEmitters[i]);
             p->mEmitters[i] = 0;
         }
-        fn_801EE434(p->mPostEmitterA);
+        ReleaseEmitter(p->mPostEmitterA);
         p->mPostEmitterA = 0;
-        fn_801EE434(p->mPostEmitterB);
+        ReleaseEmitter(p->mPostEmitterB);
         p->mPostEmitterB = 0;
         __dt__5ActorFv(p, 0);
         if (flag > 0) {

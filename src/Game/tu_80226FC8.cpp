@@ -43,7 +43,7 @@ static inline int gateRoom(const u32 param) { u32 n=(param>>24)&7; int r=n+7; if
 struct GateRoomFlags { u8 pad[0x131df]; u8 flags[1]; u8 flag(s32 room) { return flags[room]; } };
 
 
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern "C" void __dt__5ActorFv(void* p, int how);
 extern void operator delete(void* p);
 extern void* lbl_804A6DC8[];
@@ -538,8 +538,8 @@ done:
 extern "C" void* fn_80228AEC(void* this_, s16 freeFlag) {
     if (this_) {
         *(void**)this_ = lbl_804A6DC8;
-        fn_801EE434(*(void**)((u8*)this_ + 0x24c));
-        fn_801EE434(*(void**)((u8*)this_ + 0x250));
+        ReleaseEmitter(*(void**)((u8*)this_ + 0x24c));
+        ReleaseEmitter(*(void**)((u8*)this_ + 0x250));
         __dt__5ActorFv(this_, 0);
         s32 f = freeFlag;
         if (f > 0) {

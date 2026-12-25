@@ -4,7 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 
 extern "C" s32 lbl_804A35A0[3];
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void* fn_802D6A9C(void);
@@ -665,7 +665,7 @@ extern "C" void* fn_801B22F4(void* this_, short how) {
         int i = 0;
         do {
             void* h = *(void**)(p + 0x2b8);
-            fn_801EE434(h);
+            ReleaseEmitter(h);
             i++;
             p += 4;
         } while (i < 2);

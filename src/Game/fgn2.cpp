@@ -1267,7 +1267,7 @@ extern "C" u16 fn_80189DEC(char* this_) {
 #pragma opt_propagation reset
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" void fn_8022ADCC(void);
@@ -1281,10 +1281,10 @@ extern "C" void* fn_80189F74(char* this_, s16 freeFlag) {
         *(void**)this_ = lbl_804A1A98;
         s32 h;
         for (int i = 0; i < 4; i++) {
-            fn_801EE434(((Handles_fgn2*)this_)->a[i]);
-            fn_801EE434(((Handles_fgn2*)this_)->b[i]);
+            ReleaseEmitter(((Handles_fgn2*)this_)->a[i]);
+            ReleaseEmitter(((Handles_fgn2*)this_)->b[i]);
         }
-        fn_801EE434(((Handles_fgn2*)this_)->c);
+        ReleaseEmitter(((Handles_fgn2*)this_)->c);
         if (*(u32*)(this_ + 0x90) == 0) {
             fn_802D7440(fn_802D6A9C(), 1);
             fn_8022ADCC();

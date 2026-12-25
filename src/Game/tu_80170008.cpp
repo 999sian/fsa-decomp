@@ -9,7 +9,7 @@
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void fn_80138B7C();
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" char __vt__4SLR3[];
@@ -664,7 +664,7 @@ extern "C" void* fn_80171A28(char* self, s16 flag) {
                 }
             }
         }
-        fn_801EE434(*(void**)(self + 0x28c));
+        ReleaseEmitter(*(void**)(self + 0x28c));
         __dt__5ActorFv(self, 0);
         if (flag > 0) {
             __dl__FPv(self);

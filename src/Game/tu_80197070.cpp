@@ -2016,7 +2016,7 @@ extern "C" void fn_8019CECC(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] 
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern u8 lbl_8053AB98;
@@ -2029,7 +2029,7 @@ extern "C" void* fn_8019C7EC(char* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A2944;
         for (int i = 0; i < 13; i++) {
-            fn_801EE434(((Handles_tu_80197070*)this_)->h[i]);
+            ReleaseEmitter(((Handles_tu_80197070*)this_)->h[i]);
         }
         if (*(s32*)(this_ + 0x90) == 0) {
             fn_802D7440(fn_802D6A9C(), 1);

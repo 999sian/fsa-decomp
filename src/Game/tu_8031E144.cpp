@@ -10,7 +10,7 @@
 
 extern "C" char lbl_804AB1F0[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" const f32 lbl_80541A20;
 extern "C" const f32 lbl_80541A24;
 extern "C" const f32 lbl_80541A38;
@@ -300,7 +300,7 @@ extern "C" void fn_8031EB28(Actor* p) {
 extern "C" Actor* fn_8031ECBC(Actor* p, s16 n) {
     if (p) {
         *(void**)p = lbl_804AB1F0;
-        fn_801EE434(*(void**)((char*)p + 0x268));
+        ReleaseEmitter(*(void**)((char*)p + 0x268));
         __dt__5ActorFv(p, 0);
         if (n > 0) operator delete(p);
     }

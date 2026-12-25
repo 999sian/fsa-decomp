@@ -9,7 +9,7 @@
 
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* p);
-extern "C" void fn_801EE434(void* p);
+extern "C" void ReleaseEmitter(void* p);
 extern char lbl_804AE888[];
 extern "C" void* GetActorPool(void);
 extern "C" int ActorPool_FindNextOfType(void* mgr, unsigned int type, int idx);
@@ -301,7 +301,7 @@ extern "C" void fn_80378A24(void* param_1) {
                 }
                 Actor_PlaySound(p, 0x50087, 0);
             } else if (*(void**)(p + 0x230) != 0) {
-                fn_801EE434(*(void**)(p + 0x230));
+                ReleaseEmitter(*(void**)(p + 0x230));
                 *(int*)(p + 0x230) = 0;
             }
             break;
@@ -318,7 +318,7 @@ extern "C" void fn_80378A24(void* param_1) {
                     startShake(p);
                 }
                 if (*(void**)(p + 0x230) != 0) {
-                    fn_801EE434(*(void**)(p + 0x230));
+                    ReleaseEmitter(*(void**)(p + 0x230));
                     *(int*)(p + 0x230) = 0;
                 }
             }
@@ -348,7 +348,7 @@ extern "C" void* fn_80378D18(void* param_1, short param_2) {
         *(void**)param_1 = (void*)lbl_804AE888;
         void* val = *(void**)((char*)param_1 + 0x230);
         if (val != 0) {
-            ((void (*)(void*))fn_801EE434)(val);
+            ((void (*)(void*))ReleaseEmitter)(val);
             *(void**)((char*)param_1 + 0x230) = 0;
         }
         __dt__5ActorFv(param_1, 0);

@@ -8,7 +8,7 @@ extern "C" void fn_801CE4BC(void* this_);
 extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void* LinkMgr_Get(void);
 extern "C" void fn_801DAEAC(void* singleton, s32 id);
 extern void* lbl_804A4EE8[];
@@ -195,7 +195,7 @@ extern "C" void* fn_801DBEF4(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A4EE8;
-        fn_801EE434(*(void**)(p + 0x2e4));
+        ReleaseEmitter(*(void**)(p + 0x2e4));
         *(s32*)(p + 0x2e4) = 0;
         if (*(s32*)(p + 0x16c) == -1) {
             void* singleton = LinkMgr_Get();

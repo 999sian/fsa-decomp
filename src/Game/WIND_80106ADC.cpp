@@ -6,7 +6,7 @@
 
 // ---- shared declarations
 extern "C" void __dt__5ActorFv(void* this_, int flag);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 void operator delete(void* p);
 extern void* lbl_8049CC98[];
 
@@ -231,7 +231,7 @@ extern "C" void* fn_80107014(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_8049CC98;
-        fn_801EE434(*(void**)(p + 0x240));
+        ReleaseEmitter(*(void**)(p + 0x240));
         *(void**)(p + 0x240) = 0;
         WIND_Deletable* d = *(WIND_Deletable**)(p + 0x244);
         if (d != 0) {

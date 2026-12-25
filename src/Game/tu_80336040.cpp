@@ -8,7 +8,7 @@
 
 extern "C" char lbl_804ABA90[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" int fn_80230CFC(int index);
 extern "C" int fn_80230498(int index, const void* pos, s32 a1, u8 a2, s8 a3, s8 a4, u8 a5);
 extern "C" const JGeometry::TVec3<f32> lbl_80471AE0[4][4];
@@ -381,8 +381,8 @@ extern "C" Actor* fn_80337010(Actor* p, s16 n) {
     if (p != 0) {
         *(void**)p = lbl_804ABA90;
         for (int i = 0; i < 4; i++) {
-            fn_801EE434(*(void**)((u8*)p + 0x2a0 + i * 4));
-            fn_801EE434(*(void**)((u8*)p + 0x2b0 + i * 4));
+            ReleaseEmitter(*(void**)((u8*)p + 0x2a0 + i * 4));
+            ReleaseEmitter(*(void**)((u8*)p + 0x2b0 + i * 4));
         }
         __dt__5ActorFv(p, 0);
         if (n > 0) {

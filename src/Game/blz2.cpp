@@ -75,7 +75,7 @@ extern "C" void fn_802E4D20(void* this_) {
 }
 
 // ---- Blz2_dtor_802E5724.cpp ----
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void dtor_80084580(void* this_);
 extern void* lbl_804A9D28[];
@@ -86,15 +86,15 @@ extern "C" void* fn_802E5724(void* this_, short how) {
         for (int i = 0; i < 0x10; i++) {
             void* h0 = *(void**)((char*)this_ + 0x230 + i * 4);
             if (h0) {
-                fn_801EE434(h0);
+                ReleaseEmitter(h0);
             }
             void* h1 = *(void**)((char*)this_ + 0x270 + i * 4);
             if (h1) {
-                fn_801EE434(h1);
+                ReleaseEmitter(h1);
             }
             void* h2 = *(void**)((char*)this_ + 0x2b0 + i * 4);
             if (h2) {
-                fn_801EE434(h2);
+                ReleaseEmitter(h2);
             }
         }
         __dt__5ActorFv(this_, 0);

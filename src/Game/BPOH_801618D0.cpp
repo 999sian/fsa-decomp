@@ -252,7 +252,7 @@ struct BPOHVt {
 extern "C" void Actor_PlaySound(void*, u32, u32);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void*, void*, s32, s32);
-extern "C" void fn_801EE434(void*);
+extern "C" void ReleaseEmitter(void*);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" void fn_8022ADCC(void);
 extern "C" void __dt__5ActorFv(void*, s32);
@@ -1005,7 +1005,7 @@ extern "C" void fn_80163E80(char* p)
 extern "C" void* fn_80164118(char* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = __vt__4BPOH;
-        fn_801EE434(*(void**)(this_ + 0x2e8));
+        ReleaseEmitter(*(void**)(this_ + 0x2e8));
         if (*(s32*)(this_ + 0x268) == 2) {
             fn_802D7440(fn_802D6A9C(), 1);
             fn_8022ADCC();

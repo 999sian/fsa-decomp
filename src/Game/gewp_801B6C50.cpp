@@ -13,7 +13,7 @@ extern const f32 lbl_8053EAE4;
 extern const f32 lbl_8053EAE8;
 extern const f32 lbl_8053EAEC;
 
-extern "C" void fn_801EE434(void* handle);
+extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A39DC[];
@@ -273,7 +273,7 @@ extern "C" void* fn_801B7324(void* this_, short how) {
         int i = 0;
         do {
             void* h = *(void**)(p + 0x294);
-            fn_801EE434(h);
+            ReleaseEmitter(h);
             i++;
             p += 4;
         } while (i < 4);

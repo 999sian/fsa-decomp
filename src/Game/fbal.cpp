@@ -29,7 +29,7 @@ void fn_801D2E70(void* this_);
 void fn_801D2FEC(void* this_);
 void UpdateEmitterPosition(s32 handle, void* pos, s32 a, s32 b, s32 c);
 s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
-void fn_801EE434(s32 handle);
+void ReleaseEmitter(s32 handle);
 void __dt__5ActorFv(void* this_, int flag);
 }
 void operator delete(void* p);
@@ -62,7 +62,7 @@ extern "C" void fn_80220274(FbalActor* this_) {
 extern "C" void* fn_802202CC(FbalActor* this_, s16 freeFlag) {
     if (this_ != 0) {
         this_->mVtable = lbl_804A6828;
-        fn_801EE434(this_->mEmitterHandle);
+        ReleaseEmitter(this_->mEmitterHandle);
         if (this_ != 0) {
             this_->mVtable = lbl_804A48B0;
             if (this_ != 0) {
