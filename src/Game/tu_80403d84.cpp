@@ -2817,12 +2817,12 @@ extern "C" char lbl_805439B0[8];
 extern "C" f32 lbl_805438B8;
 
 // One pane handle of the menu (0x2c bytes, vtable only).
-static inline PaneRef* menuNewRef() {
-	u8* n = (u8*)__nw__FUl(0x2c);
-	if (n != 0) {
-		*(void**)n = lbl_804AF86C;
-	}
-	return (PaneRef*)n;
+struct MenuPaneRef : public PaneRef {
+	MenuPaneRef() { *(void**)this = lbl_804AF86C; }
+};
+static inline PaneRef* menuNewRef() { return new MenuPaneRef(); }
+static inline const ResTIMG* menuDigitPicture(s32 digit) {
+	return (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1260[digit]);
 }
 static inline void menuResetRef(PaneRef*& ref) {
 	PaneState_MoveFromCenter(ref, 0.0f, 0.0f);
