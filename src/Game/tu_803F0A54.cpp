@@ -3274,16 +3274,9 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         }
     }
     const u64 (*playerRows)[9] = (const u64 (*)[9])(base + 0x4d0);
-    {
-        int i;
-        const u64* tag;
-        u8* alphas;
-        for (i = 0; i < 4; i++) {
-            tag = playerRows[i];
-            alphas = self + i * 9;
-            for (int j = 0; j < 9; j++, tag++, alphas++) {
-                alphas[0x2ee] = *((u8*)MENU_PANE_803FC(8, *tag) + 0xb2);
-            }
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 9; j++) {
+            self[0x2ee + i * 9 + j] = *((u8*)MENU_PANE_803FC(8, playerRows[i][j]) + 0xb2);
         }
     }
     self[0x253] = *((u8*)MENU_PANE_803FC(8, ((const u64 (*)[4])(base + 0x7f8))[0][0]) + 0xb2);
