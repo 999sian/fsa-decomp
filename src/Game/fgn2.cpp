@@ -468,10 +468,7 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             if (!lbl_80539FBC) {
                 if (*(s32*)(this_ + 0x234) != 0) break;
-                {
-                    const s32* table = (const s32*)(tbl + 0x48);
-                    *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-                }
+                *(s32*)(this_ + 0x234) = fgn2TurnFrameTimes[*(s32*)(this_ + 0x26c)];
                 *(s32*)(this_ + 0x278) = 1;
                 (*(s32*)(this_ + 0x26c))++;
                 if (*(s32*)(this_ + 0x26c) == 4) *(s32*)(this_ + 0x238) = 40;
