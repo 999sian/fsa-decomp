@@ -690,14 +690,6 @@ static inline u8 tennShowMessage(s32 player, s32 msg, JGeometry::TVec3<f32> pos,
 }
 
 static inline void tennServeBall(Tenn* p) {
-    Tenn* o;
-    s32 id = TENN(0x320);
-    if (id >= 0) {
-        o = (Tenn*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (o != 0) {
-            tennLaunchBall(p, o);
-        }
-    }
     TENN(0x33c) = lbl_8053E578;
     TENN(0x24c) = 1;
     TENN(0x248) = 0;
@@ -1050,8 +1042,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 TENN(0x25c) = 500;
             }
             s32 k;
-            s32 best;
-            best = -1;
+            s32 best = -1;
             bestIdx = -1;
             for (k = 0; k < 4; k++) {
                 wins = p->wins[k];
