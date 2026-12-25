@@ -108,7 +108,7 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     return ret;
 }
 #pragma opt_propagation reset
-extern "C" u8 fn_801E376C(char* this_) {
+extern "C" u8 PushInsideScreenBounds(char* this_) {
     u8 ret = 0;
     s32 state = *(s32*)(this_ + 0x248);
     u8 ok = 1;
