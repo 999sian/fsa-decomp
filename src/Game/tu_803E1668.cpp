@@ -211,7 +211,7 @@ extern "C" u8 fn_8030A308(void* a, s32 b);
 extern "C" int fn_804366B8(void* p);
 extern "C" void fn_80436668(void* p);
 extern "C" void PlayMenuSound(void* mgr, s32 id, s32 a);
-extern void* lbl_8053AEC0;
+extern void* gMsgWindow;
 extern "C" void fn_8043670C(void* p, s32 a);
 extern "C" void MsgWindow_Open(void* mgr, s32 id, u8 v, s32 a);
 extern "C" u8 fn_80402940(void* p, s32 id, f32 a, f32 b, s32 c);
@@ -731,9 +731,9 @@ extern "C" void fn_803E3564(u8* p) {
 extern "C" void fn_803E3C00(u8* param_1) {
     s32 n = *(s32*)(param_1 + 0x1bc);
     if (n == 0) {
-        MsgWindow_Open(lbl_8053AEC0, 0xa9, (u8)(n + 1), 0);
+        MsgWindow_Open(gMsgWindow, 0xa9, (u8)(n + 1), 0);
     } else {
-        MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(n + 1), 0);
+        MsgWindow_Open(gMsgWindow, 0xc4, (u8)(n + 1), 0);
     }
     param_1[0x26c] = 0;
     *(s32*)(param_1 + 0x1d8) = *(s32*)(param_1 + 0x1d4);
@@ -1263,7 +1263,7 @@ extern "C" void fn_803E51C4(void* param_1) {
         }
     }
     fn_8013B490(lbl_8053AB10);
-    if(*(s32*)(p+0x1d4)==8) fn_804316EC(lbl_8053AEC0);
+    if(*(s32*)(p+0x1d4)==8) fn_804316EC(gMsgWindow);
     fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_common_subs reset
@@ -1956,12 +1956,12 @@ extern "C" void fn_803E9A20(FsaPlayerJoinMenu* menu) {
 
     switch (menu->mJoinPromptPhase) {
     case FSA_JOIN_PROMPT_ENTERING:
-        if (fn_804317AC(lbl_8053AEC0)) {
+        if (fn_804317AC(gMsgWindow)) {
             menu->mJoinPromptPhase = FSA_JOIN_PROMPT_WAITING;
         }
         break;
     case FSA_JOIN_PROMPT_LEAVING:
-        if (fn_80431740(lbl_8053AEC0)) {
+        if (fn_80431740(gMsgWindow)) {
             menu->mJoinPromptPhase = FSA_JOIN_PROMPT_ENTERING;
             menu->mPreviousState = menu->mState;
             menu->mState = 7;
@@ -2050,9 +2050,9 @@ extern "C" void fn_803E9EE8(u8* menu) {
 
     if (menu[0x26c] == 0xff) {
         if (*(s32*)(menu + 0x1bc) == 0) {
-            MsgWindow_Open(lbl_8053AEC0, 0xa9, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
+            MsgWindow_Open(gMsgWindow, 0xa9, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
         } else {
-            MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
+            MsgWindow_Open(gMsgWindow, 0xc4, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
         }
         menu[0x26c] = 0;
         *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);
@@ -2071,9 +2071,9 @@ extern "C" void fn_803E9EE8(u8* menu) {
             *(s32*)(menu + 0x1d4) = 6;
         } else {
             if (*(s32*)(menu + 0x1bc) == 0) {
-                MsgWindow_Open(lbl_8053AEC0, 0xa9, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
+                MsgWindow_Open(gMsgWindow, 0xa9, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
             } else {
-                MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
+                MsgWindow_Open(gMsgWindow, 0xc4, (u8)(*(s32*)(menu + 0x1bc) + 1), 0);
             }
             menu[0x26c] = 0;
             *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);
@@ -2954,7 +2954,7 @@ extern "C" void fn_803EDBF0(u8* self, u8 entry) {
     FsaPlayerJoinMenu* menu = (FsaPlayerJoinMenu*)self;
     s32 player;
 
-    fn_804310CC(lbl_8053AEC0); // hides the menu cursor
+    fn_804310CC(gMsgWindow); // hides the menu cursor
     switch (entry) {
     case FSA_JOIN_MENU_ENTRY_OPTIONS:
         menu->mState = FSA_JOIN_MENU_STATE_OPTIONS;

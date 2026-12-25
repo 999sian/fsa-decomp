@@ -138,7 +138,7 @@ extern "C" u8* GetSharedArchiveResource(u32, void*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440BF4(void*, s32);
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
-extern "C" void* lbl_8053AEC0;
+extern "C" void* gMsgWindow;
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AED8;
 extern "C" void* gSoundMgr;
@@ -348,7 +348,7 @@ extern "C" void fn_803D75B0(u8* self) {
  s32 i,j;
  f32 y;
  if(self[0x80]==1) {
-  fn_80431174(lbl_8053AEC0,self[0x78]);
+  fn_80431174(gMsgWindow,self[0x78]);
  }
   switch(self[0x7f]) {
   case 0:fn_803D7098(self);break;
@@ -360,14 +360,14 @@ extern "C" void fn_803D75B0(u8* self) {
    } else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)!=0) {
     *(s16*)(self+0x72)=0;self[0x7a]=2;self[0x79]=self[0x78];
     if(self[0x78]==0) {self[0x76]=8;PlayMenuSound(gSoundMgr,11,-1);}
-    else {MsgWindow_Open(lbl_8053AEC0,0x10b,0,self+0x78);self[0x7f]=2;PlayMenuSound(gSoundMgr,12,-1);}
+    else {MsgWindow_Open(gMsgWindow,0x10b,0,self+0x78);self[0x7f]=2;PlayMenuSound(gSoundMgr,12,-1);}
     *(s16*)(self+0x6e)=1;
    } break;
   case 2:
    if(self[0x81]>72) self[0x81]=80;else self[0x81]+=8;
-   if(fn_804317AC(lbl_8053AEC0)!=0) {self[0x81]=80;self[0x7f]=3;}break;
+   if(fn_804317AC(gMsgWindow)!=0) {self[0x81]=80;self[0x7f]=3;}break;
   case 3:
-   fn_80431174(lbl_8053AEC0,self[0x78]);
+   fn_80431174(gMsgWindow,self[0x78]);
    if(Pad_IsRepeated(lbl_8053AD30,2,-1)!=0) {
     if(self[0x78]==0) {self[0x78]=1;PlayMenuSound(gSoundMgr,0,-1);}
    } else if(Pad_IsRepeated(lbl_8053AD30,1,-1)!=0) {
@@ -375,9 +375,9 @@ extern "C" void fn_803D75B0(u8* self) {
    } else if(Pad_IsTriggered(lbl_8053AD30,0x1100,-1)!=0) {self[0x7f]=4;PlayMenuSound(gSoundMgr,11,-1);}break;
   case 4:
    if(self[0x81]<8) self[0x81]=0;else self[0x81]-=8;
-   if(fn_80431740(lbl_8053AEC0)!=0) {
+   if(fn_80431740(gMsgWindow)!=0) {
     self[0x81]=0;
-    if(self[0x78]==0) {fn_804310BC(lbl_8053AEC0);self[0x76]=7;}
+    if(self[0x78]==0) {fn_804310BC(gMsgWindow);self[0x76]=7;}
     else self[0x7f]=1;
    }break;
   }
@@ -443,10 +443,10 @@ extern "C" void fn_803D75B0(u8* self) {
   }
  if(self[0x80]==2) {
   if(self[0x81]>72) self[0x81]=80;else self[0x81]+=8;
-  if(fn_804317AC(lbl_8053AEC0)!=0) {self[0x81]=80;self[0x80]=1;}
+  if(fn_804317AC(gMsgWindow)!=0) {self[0x81]=80;self[0x80]=1;}
  } else if(self[0x80]==3) {
   if(self[0x81]<8) self[0x81]=0;else self[0x81]-=8;
-  if(fn_80431740(lbl_8053AEC0)!=0) {self[0x81]=0;self[0x80]=0;}
+  if(fn_80431740(gMsgWindow)!=0) {self[0x81]=0;self[0x80]=0;}
  }
  for(s32 i=1;i<3;i++) {
   u8* e=*(u8**)(self+0x4c+i*4);
@@ -514,7 +514,7 @@ extern "C" void fn_803D8364(u8* menu) {
         if (menu[0x7f] == 2 || menu[0x7f] == 3 || menu[0x7f] == 4) {
             (*(FsaSlots**)(menu + 0x20))->v7(menu[0x81]);
             (*(FsaSlots**)(menu + 0x20))->v57(0, 0, 0, lbl_80543578, lbl_80543578, lbl_8054357C, lbl_80543580);
-            fn_804316EC(lbl_8053AEC0);
+            fn_804316EC(gMsgWindow);
             alpha = lbl_80543584;
         } else {
             time = *(s16*)(menu + 0x6c);
@@ -601,7 +601,7 @@ extern "C" void fn_803D87C0(u8* screen) {
     s32 row;
     J2DPane* pane;
 
-    fn_804310CC(lbl_8053AEC0);
+    fn_804310CC(gMsgWindow);
     blackTag = sPlayerBlackTags;
     dataTag = sPlayerDataTags;
     nameTag = sPlayerNameTags;

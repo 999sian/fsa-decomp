@@ -103,7 +103,7 @@ extern "C" u8 lbl_80529DEC[];
 
 extern "C" void fn_8043670C(void* p, s32 a);
 extern "C" void MsgWindow_Open(void* p, s32 a, u8 b, s32 c);
-extern void* lbl_8053AEC0;
+extern void* gMsgWindow;
 extern void* gSoundMgr;
 extern "C" void fn_80436668(void* p);
 extern "C" s32 fn_804366B8(void* p);
@@ -690,7 +690,7 @@ extern "C" void fn_803F267C(u8* self) {
 }
 
 extern "C" void fn_803F2AEC(u8* p) {
-    MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(p + 0x1ac) + 2), 0);
+    MsgWindow_Open(gMsgWindow, 0xc4, (u8)(*(s32*)(p + 0x1ac) + 2), 0);
     *(u8*)(p + 0x25c) = 0;
     *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
     *(s32*)(p + 0x1c4) = 6;
@@ -1211,7 +1211,7 @@ extern "C" void fn_803F4120(void* param_1) {
         }
     }
     fn_8013B490(lbl_8053AB10);
-    if(*(s32*)(p+0x1c4)==6) fn_804316EC(lbl_8053AEC0);
+    if(*(s32*)(p+0x1c4)==6) fn_804316EC(gMsgWindow);
     fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_lifetimes reset
@@ -1991,7 +1991,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
     JGeometry::TVec3f secondEffectPos;
 
     if (menu[0x25c] == 0xff) {
-        MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1ac) + 2), 0);
+        MsgWindow_Open(gMsgWindow, 0xc4, (u8)(*(s32*)(menu + 0x1ac) + 2), 0);
         menu[0x25c] = 0;
         *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
         *(s32*)(menu + 0x1c4) = 6;
@@ -2012,7 +2012,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
             *(s32*)(menu + 0x1c4) = 4;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
-            MsgWindow_Open(lbl_8053AEC0, 0xc4, (u8)(*(s32*)(menu + 0x1ac) + 2), 0);
+            MsgWindow_Open(gMsgWindow, 0xc4, (u8)(*(s32*)(menu + 0x1ac) + 2), 0);
             menu[0x25c] = 0;
             *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
             *(s32*)(menu + 0x1c4) = 6;
@@ -2098,19 +2098,19 @@ extern "C" void fn_803F8FBC(FsaPlayerLinkMenu* menu) {
 
     switch (menu->mMessagePhase) {
     case FSA_LINK_MESSAGE_ENTERING:
-        if (fn_804317AC(lbl_8053AEC0)) {
+        if (fn_804317AC(gMsgWindow)) {
             menu->mMessagePhase = FSA_LINK_MESSAGE_WAITING;
         }
         break;
     case FSA_LINK_MESSAGE_LEAVING:
-        if (fn_80431740(lbl_8053AEC0)) {
+        if (fn_80431740(gMsgWindow)) {
             menu->mMessagePhase = FSA_LINK_MESSAGE_ENTERING;
             menu->mPreviousState = menu->mState;
             menu->mState = FSA_LINK_MENU_STATE_WAIT_FOR_PLAYERS;
         }
         break;
     case FSA_LINK_MESSAGE_LEAVING_MENU:
-        if (fn_80431740(lbl_8053AEC0)) {
+        if (fn_80431740(gMsgWindow)) {
             menu->mMessagePhase = FSA_LINK_MESSAGE_ENTERING;
             menu->mResult = 2;
         }
@@ -2933,7 +2933,7 @@ extern "C" void fn_803F267C(u8* p);
 extern "C" void fn_803FC5E4(u8* menu, u8 skip) {
     s32 port;
 
-    fn_804310CC(lbl_8053AEC0);
+    fn_804310CC(gMsgWindow);
     if (skip) {
         *(s32*)(menu + 0x1c4) = 7;
         fn_803F267C(menu);

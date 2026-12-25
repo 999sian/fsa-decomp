@@ -6,7 +6,7 @@
 
 extern "C" void* lbl_8053AF48;
 extern "C" void* lbl_8053AB10;
-extern "C" void* lbl_8053AEC0;
+extern "C" void* gMsgWindow;
 extern "C" void fn_8013B490(void* a);
 extern "C" void fn_804316EC(void* a);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* self, f32 x, f32 y, void* ctx);
@@ -238,11 +238,11 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
     case 0xd:
         if (fn_80402940(self->panel, 0xa, 0, lbl_80543E44, lbl_80543E50)) {
             self->state = 7;
-            MsgWindow_Open(lbl_8053AEC0, 0x10a, 0, ((u8*)self) + 0x55);
+            MsgWindow_Open(gMsgWindow, 0x10a, 0, ((u8*)self) + 0x55);
         }
         break;
     case 7:
-        if (fn_804317AC(lbl_8053AEC0) != 0) {
+        if (fn_804317AC(gMsgWindow) != 0) {
             self->state = 8;
         }
         break;
@@ -269,10 +269,10 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
                 PlayMenuSound(gSoundMgr, 0xb, -1);
             }
         }
-        fn_80431174(lbl_8053AEC0, ((u8*)self)[0x55]);
+        fn_80431174(gMsgWindow, ((u8*)self)[0x55]);
         break;
     case 9:
-        if (fn_80431740(lbl_8053AEC0) == 0) {
+        if (fn_80431740(gMsgWindow) == 0) {
             break;
         }
         if (((u8*)self)[0x55] == 0) {
@@ -307,7 +307,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
             self->screen->search(0x506b656e633031ULL)->move(self->left[self->selected], self->top[self->selected]);
             self->screen->search(0x506b656e633032ULL)->move(self->right[self->selected], self->bottom[self->selected]);
         }
-        fn_804310BC(lbl_8053AEC0);
+        fn_804310BC(gMsgWindow);
         break;
     }
     return 0;
@@ -316,7 +316,7 @@ extern "C" void fn_80454A00(u8* p) {
     fn_8013B490(lbl_8053AB10);
     draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 4), 1.0f, 1.0f, *(void**)((u8*)lbl_8053AB10 + 0x10));
     if (*(s16*)(p + 0x1e) == 7 || *(s16*)(p + 0x1e) == 8 || *(s16*)(p + 0x1e) == 9) {
-        fn_804316EC(lbl_8053AEC0);
+        fn_804316EC(gMsgWindow);
     }
 }
 
@@ -328,7 +328,7 @@ extern "C" const u32 lbl_80491470[];
 extern "C" void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 extern "C" void fn_80454A6C(void* this_) {
     T80454DEC* self = (T80454DEC*)this_;
-    fn_804310CC(lbl_8053AEC0);
+    fn_804310CC(gMsgWindow);
     self->selected = 0;
     self->state = 2;
     self->field20 = 0;

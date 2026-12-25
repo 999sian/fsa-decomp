@@ -642,7 +642,7 @@ struct T80431C38 {
     Slot0* a[5];
     Slot0* b[5];
 };
-extern s32 lbl_8053AEC0;
+extern s32 gMsgWindow;
 
 extern "C" void* lbl_804AF86C[];
 struct T80431_Res {
@@ -719,7 +719,7 @@ void* fn_80431C38(void* this_, s16 flag) {
             }
             o->b[i] = 0;
         }
-        lbl_8053AEC0 = 0;
+        gMsgWindow = 0;
         if (flag > 0) {
             __dl__FPv(this_);
         }
@@ -734,7 +734,7 @@ extern "C" T80431D84* fn_80431D84(T80431D84* self) {
 self->vt = lbl_804B1634;
 __construct_array(self->c, (void*)__ct__Q29JGeometry8TVec2_s_Fv, 0, 4,16);
 __construct_array(self->d, (void*)__ct__Q29JGeometry8TVec2_s_Fv, 0, 4,16);
-lbl_8053AEC0 = (s32)self;
+gMsgWindow = (s32)self;
 T80431_Helper* h = (T80431_Helper*)__nw__FUl(0x14);
 if(h) {
  h->vt = lbl_804B1600; lbl_8053AEC4 = (s32)h;

@@ -81,7 +81,7 @@ static const u16 sSelectParticlesC[7] = { 0x1ea, 0x1f9, 0x1f0, 0x1ed, 0x1f6, 0x1
 
 
 extern "C" void fn_804316EC(void*);
-extern void* lbl_8053AEC0;
+extern void* gMsgWindow;
 extern void* gCollectMenu;
 extern void* gSoundMgr;
 extern void* sCollectMenuVtbl[];
@@ -1174,7 +1174,7 @@ extern "C" u32 fn_8044F680(u8* self)
                 *(s16*)(*(u8**)(self + 8) + 0x26) = 0;
             } else {
                 *(s16*)(self + 0xfa) = 7;
-                fn_80431900(lbl_8053AEC0, 0x10a, 0, self + 0x136);
+                fn_80431900(gMsgWindow, 0x10a, 0, self + 0x136);
             }
             *(s16*)(self + 0xfc) = 0;
             *(s16*)(*(u8**)(self + 0xc) + 0x22) = 0;
@@ -1259,12 +1259,12 @@ extern "C" u32 fn_8044F680(u8* self)
         }
         if (ok) {
             *(s16*)(self + 0xfa) = 7;
-            fn_80431900(lbl_8053AEC0, 0x10a, 0, self + 0x136);
+            fn_80431900(gMsgWindow, 0x10a, 0, self + 0x136);
         }
         break;
     }
     case 7:
-        if (fn_804317AC(lbl_8053AEC0)) {
+        if (fn_804317AC(gMsgWindow)) {
             *(s16*)(self + 0xfa) = 8;
         }
         break;
@@ -1291,7 +1291,7 @@ extern "C" u32 fn_8044F680(u8* self)
                 PlayMenuSound(gSoundMgr, 11, -1);
             }
         }
-        fn_80431174(lbl_8053AEC0, self[0x136]);
+        fn_80431174(gMsgWindow, self[0x136]);
         break;
     case 9: {
         u8 ok;
@@ -1303,7 +1303,7 @@ extern "C" u32 fn_8044F680(u8* self)
         } else {
             ok = 1;
         }
-        if (ok && fn_80431740(lbl_8053AEC0)) {
+        if (ok && fn_80431740(gMsgWindow)) {
             if (self[0x136] == 0) {
                 if (*(s16*)(self + 0xf8) == 1) {
                     PlayMenuSound(gSoundMgr, 12, -1);
@@ -1357,7 +1357,7 @@ extern "C" u32 fn_8044F680(u8* self)
                     }
                 }
             }
-            fn_804310BC(lbl_8053AEC0);
+            fn_804310BC(gMsgWindow);
         }
         break;
     }
@@ -1512,7 +1512,7 @@ extern "C" u32 fn_8044F680(u8* self)
 
 extern "C" void fn_804522C8(u8* p) {
     if (*(s16*)(p + 0xfa) == 7 || *(s16*)(p + 0xfa) == 8 || *(s16*)(p + 0xfa) == 9) {
-        fn_804316EC(lbl_8053AEC0);
+        fn_804316EC(gMsgWindow);
     }
 }
 
@@ -1542,7 +1542,7 @@ extern f32 lbl_80543E18;
 extern "C" void fn_80452350(u8* menu) {
 	u8* paneSlot;
 	int option;
-	fn_804310CC(lbl_8053AEC0);
+	fn_804310CC(gMsgWindow);
 	*(s16*)(menu + 0xfe) = *(s16*)(menu + 0xf8) = option = 0;
 	paneSlot = menu;
 	do {

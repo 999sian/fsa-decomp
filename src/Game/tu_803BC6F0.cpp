@@ -204,7 +204,7 @@ struct J2DTextBoxVt {
 extern "C" char lbl_8051C1A0[];
 extern "C" char gSaveSlots[];
 extern "C" u8* lbl_8053AAF8;
-extern "C" void* lbl_8053AEC0;
+extern "C" void* gMsgWindow;
 extern "C" void fn_804310BC(void* a);
 extern "C" void fn_80403514(void* a);
 extern "C" int fn_803B9A94(void* a, u32 b, int c, u32 d, int e, int f);
@@ -3929,7 +3929,7 @@ extern "C" void fn_803CABAC(u8* p) {
             *(s32*)(gSaveSlots + 0x10) = *(s32*)(p + 0xa4);
             *(OSTime*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x20) = OSGetTime();
             if (p[0x116] != 0) {
-                fn_804310BC(lbl_8053AEC0);
+                fn_804310BC(gMsgWindow);
                 p[0x1a3] = 0;
             }
             fn_80403514(lbl_80529DEC);
@@ -4546,7 +4546,7 @@ extern "C" void fn_803CC760(MenuSlots24* menu) {
 #pragma opt_loop_invariants reset
 #pragma opt_strength_reduction reset
 #pragma opt_propagation reset
-extern "C" void* lbl_8053AEC0;
+extern "C" void* gMsgWindow;
 extern "C" void fn_803C1734(u8* p);
 extern "C" void fn_803BF9C4(u8* p);
 extern "C" void fn_804310BC(void* a);
@@ -4576,7 +4576,7 @@ extern "C" void fn_803CD2DC(u8* menu) {
         PlayMenuSound(gSoundMgr, 0xb, -1);
     } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
         if (menu[0x116] != 0) {
-            fn_804310BC(lbl_8053AEC0);
+            fn_804310BC(gMsgWindow);
             menu[0x1a3] = 0;
         }
         *(s32*)(menu + 0x1a8) = 2;
@@ -4952,7 +4952,7 @@ extern "C" void fn_803CE9EC(u8* menuBytes) {
 
     *(s32*)(menuBytes + 0x1a8) = 3;
     if (menuBytes[0x116] == 1) {
-        fn_80431174(lbl_8053AEC0, menu->mCursorButton);
+        fn_80431174(gMsgWindow, menu->mCursorButton);
     }
     menuFlags = (u8*)lbl_8051C1A0;
     {
@@ -5035,10 +5035,10 @@ extern "C" void fn_803CE9EC(u8* menuBytes) {
             messageId = *(s32*)(menuBytes + 0x7c);
             if (messageId != 0) {
                 if (messageId == 0x50 || messageId == 0x53 || messageId == 0x57 || messageId == 0x5c || messageId == 0x84 || messageId == 0x256) {
-                    ((void (*)(void*, u32, s32, void*))MsgWindow_Open)(lbl_8053AEC0, messageId, 0, menuBytes + 0x114);
+                    ((void (*)(void*, u32, s32, void*))MsgWindow_Open)(gMsgWindow, messageId, 0, menuBytes + 0x114);
                     menuBytes[0x1a3] = 0;
                 } else {
-                    ((void (*)(void*, u32, s32, void*))MsgWindow_Open)(lbl_8053AEC0, messageId, 0, 0);
+                    ((void (*)(void*, u32, s32, void*))MsgWindow_Open)(gMsgWindow, messageId, 0, 0);
                     menuBytes[0x1a3] = 0;
                 }
                 menuBytes[0x116] = 2;
@@ -5053,7 +5053,7 @@ extern "C" void fn_803CE9EC(u8* menuBytes) {
         } else {
             menuBytes[0x1a3] += 8;
         }
-        if (fn_804317AC(lbl_8053AEC0) != 0) {
+        if (fn_804317AC(gMsgWindow) != 0) {
             menuBytes[0x1a3] = 0x50;
             menuBytes[0x116] = 1;
         }
@@ -5063,7 +5063,7 @@ extern "C" void fn_803CE9EC(u8* menuBytes) {
         } else {
             menuBytes[0x1a3] -= 8;
         }
-        if (fn_80431740(lbl_8053AEC0) != 0) {
+        if (fn_80431740(gMsgWindow) != 0) {
             menuBytes[0x1a3] = 0;
             menuBytes[0x116] = 0;
         }
@@ -5146,7 +5146,7 @@ drawCursor:
     if (*(u8*)(menu + 0x116) != 0) {
         (*(J2DPicture**)(menu + 0x10))->setAlpha(menu[0x1a3]);
         (*(J2DPicture**)(menu + 0x10))->draw(lbl_805434B0, lbl_805434B0, lbl_805434B4, lbl_805434B8, false, false, false);
-        fn_804316EC(lbl_8053AEC0);
+        fn_804316EC(gMsgWindow);
     }
     fn_80440EE8(lbl_8053AED8);
 }
@@ -5155,7 +5155,7 @@ extern "C" void fn_804310CC(void* a);
 extern "C" void fn_803CF504(u8* p) {
     *(s32*)(p + 0x1a8) = 3;
     const u8* tbl = lbl_804765D0;
-    fn_804310CC(lbl_8053AEC0);
+    fn_804310CC(gMsgWindow);
     *(s32*)(p + 0x80) = 0;
     *(s32*)(p + 0x7c) = 0;
     *(u32*)(p + 0x84) = 0x117;

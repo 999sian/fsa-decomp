@@ -237,7 +237,7 @@ u8 fn_80402628(void* p, int a, int b, int c);
 u8 fn_8040271C(void* p, int a, f32 x, f32 y);
 extern u8 lbl_8050DB0C[];
 void fn_804310BC(void*);
-extern void* lbl_8053AEC0;
+extern void* gMsgWindow;
 u32 fn_803B9940(SaveMgr*, s32);
 void fn_803B9B8C(SaveMgr*);
 s32 fn_803B9C5C(SaveMgr*);
@@ -530,7 +530,7 @@ void MemCardMenu::fn_803D4298() {
                 self->f216f = 2;
                 self->f2171 = self->f2170;
                 if (self->f2174) {
-                    fn_804310BC(lbl_8053AEC0);
+                    fn_804310BC(gMsgWindow);
                     self->f2173 = 0;
                 }
                 self->f216d = 0x19;
@@ -587,7 +587,7 @@ void MemCardMenu_UpdateMessage(MemCardMenu* self) {
             self->f50 = self->f54;
             u32 m = self->f50;
             if (m == 0x6b || m - 0x6c <= 2 || m - 0x70 <= 1 || m == 0x77 || m == 0x7c) {
-                MsgWindow_Open(lbl_8053AEC0, m, 0, NULL);
+                MsgWindow_Open(gMsgWindow, m, 0, NULL);
                 self->f2173 = 0;
                 self->f2174 = 2;
                 if (self->f216f != 0) {
@@ -643,7 +643,7 @@ void MemCardMenu_UpdateMessage(MemCardMenu* self) {
 
 void fn_803D5090(MemCardMenu* self) {
     if (self->f2174 == 1) {
-        fn_80431174(lbl_8053AEC0, self->f2170);
+        fn_80431174(gMsgWindow, self->f2170);
     }
     if (self->f216c != 0 && self->f216c != 2 && self->f216c != 1 && self->f216c != 3) {
         if (lbl_8051C1A0.state == 0 || lbl_8051C1A0.state == 1) {
@@ -664,7 +664,7 @@ void fn_803D5090(MemCardMenu* self) {
         } else {
             self->f2173 += 8;
         }
-        if (fn_804317AC(lbl_8053AEC0)) {
+        if (fn_804317AC(gMsgWindow)) {
             self->f2173 = 0x50;
             self->f2174 = 1;
         }
@@ -674,7 +674,7 @@ void fn_803D5090(MemCardMenu* self) {
         } else {
             self->f2173 -= 8;
         }
-        if (fn_80431740(lbl_8053AEC0)) {
+        if (fn_80431740(gMsgWindow)) {
             self->f2173 = 0;
             self->f2174 = 0;
         }
@@ -728,13 +728,13 @@ void MemCardMenu_Draw(MemCardMenu* self) {
     if (self->f2174) {
         self->f08->setAlpha(self->f2173);
         self->f08->draw(-1.0f, -1.0f, 611.0f, 451.0f, false, false, false);
-        fn_804316EC(lbl_8053AEC0);
+        fn_804316EC(gMsgWindow);
     }
     if (self->f2176) fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_propagation reset
 void fn_803D5554(MemCardMenu* self) {
-    fn_804310CC(lbl_8053AEC0);
+    fn_804310CC(gMsgWindow);
     self->f54 = 0;
     self->f50 = 0;
     self->f216e = 0;
@@ -1247,7 +1247,7 @@ void MemCardMenu::fn_803D4068() {
         self->f216f = 2;
         self->f2171 = self->f2170;
         if (self->f2174) {
-            fn_804310BC(lbl_8053AEC0);
+            fn_804310BC(gMsgWindow);
             self->f2173 = 0;
         }
         if (self->f2170 == 0) {
