@@ -786,7 +786,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_801546BC(this_ + 0x274);
         fn_801546BC(this_ + 0x3c);
         *(s32*)(this_ + 0x244) = 0;
-        *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x98) * 8 + *(s32*)(this_ + 0x244);
+        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
         if (*(s32*)(this_ + 0x248) < 0x32) break;
         *(s32*)(this_ + 0x248) = 0;
