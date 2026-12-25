@@ -3633,6 +3633,65 @@ inline s32 countSharing50090R(const char* p, s32& linked, s32& me) {
     return c;
 }
 
+inline s32 countSharingMe(char* p, s32& me) {
+    s32 i;
+    s32 c;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (IsPlayerLinked(i)) {
+            s32 linked = S32(p, 0xd60);
+            if (linked >= 0) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            } else {
+                me = S32(p, 0x4);
+                if (me == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 getModeMe(char* p, s32& me) {
+    if (countSharingMe(p, me) <= 1) {
+        return 5;
+    }
+    s32 linked = S32(p, 0xd60);
+    if (linked >= 0) {
+        return fn_8022CAF8(linked);
+    }
+    return S32(p, 0x120c);
+}
+inline bool padActiveMe(char* p) {
+    bool ok;
+    s32 v;
+    if (U8(p, 0xc80) == 0) {
+        ok = false;
+    } else if (U8(p, 0xcee) != 0) {
+        ok = false;
+    } else if (U8(p, 0x1215) != 0) {
+        ok = false;
+    } else if (U8(p, 0xca0) == 0) {
+        ok = false;
+    } else if (U8(p, 0xce9) == 0) {
+        ok = false;
+    } else {
+        ok = true;
+    }
+    if (!ok) {
+        return false;
+    }
+    if ((getModeMe(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
+        return false;
+    }
+    return true;
+}
 void fn_8024BDBC(char* p) {
     s32 me;
     s32 linked;
