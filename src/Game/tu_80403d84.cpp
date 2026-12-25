@@ -3135,18 +3135,10 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		s32 i = 0;
 		p = self;
 		for (; i < 4; i++, p += 4) {
-			m = __nw__FUl(0x60);
-			if (m != 0) {
-				fn_8045B46C(m, (s8)i, 0, 0, 8);
-			}
-			*(void**)(p + 0x2b8) = m;
+			*(MenuSoundObj**)(p + 0x2b8) = new MenuSoundObj(i, 0, 0, 8);
 		}
 	}
-	m = __nw__FUl(0x5c);
-	if (m != 0) {
-		__ct__14WaveControllerFlll(m, 0, 0, 8);
-	}
-	*(void**)(self + 0x2c8) = m;
+	*(MenuWaveObj**)(self + 0x2c8) = new MenuWaveObj(0, 0, 8);
 
 	{
 		ResTIMG* img = loadMenuPicture(sFirstPicture);
