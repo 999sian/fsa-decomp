@@ -58,17 +58,20 @@ extern const u8 lbl_8053CB60[4];
 extern "C" void Actor_PlaySound(void* self, u32 id, s32 flag);
 extern "C" f32 lbl_8053CB90;
 extern "C" void fn_80239914(void*, u32, u32);
+// Steps the view position (+0x238..) and half-height (+0x248) toward the target for the current
+// phase (+0x230), hands the resulting view rectangle to the global camera object, and returns
+// whether the camera has reached the view position (distance < 0.05).
 extern "C" u8 fn_8012A5EC(void* this_)
 {
     u8* p = (u8*)this_;
-    register f32 b;
-    f32 e;
-    f32 c;
-    f32 a;
-    f32 lim;
-    Vec vec;
-    f32 d;
-    u8* obj;
+    register f32 centerY;
+    f32 bottom;
+    f32 halfHeight;
+    f32 centerX;
+    f32 limit;
+    Vec cameraPos;
+    f32 top;
+    u8* camera;
 
     switch (*(s32*)(p + 0x230)) {
     case 0:
@@ -81,11 +84,11 @@ extern "C" u8 fn_8012A5EC(void* this_)
         *(f32*)(p + 0x248) = 186.0f;
         break;
     case 2:
-        lim = 260.0f + *(f32*)(p + 0x3f4);
-        if (*(f32*)(p + 0x23c) > lim) {
+        limit = 260.0f + *(f32*)(p + 0x3f4);
+        if (*(f32*)(p + 0x23c) > limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
-            *(f32*)(p + 0x23c) = lim;
+            *(f32*)(p + 0x23c) = limit;
         }
         if (*(f32*)(p + 0x248) > 85.0f) {
             *(f32*)(p + 0x248) = *(f32*)(p + 0x248) - *(f32*)(p + 0x24c);
@@ -94,11 +97,11 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
         break;
     case 4:
-        lim = 0.5f + *(f32*)(p + 0x3f4);
-        if (*(f32*)(p + 0x23c) < lim) {
+        limit = 0.5f + *(f32*)(p + 0x3f4);
+        if (*(f32*)(p + 0x23c) < limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
-            *(f32*)(p + 0x23c) = lim;
+            *(f32*)(p + 0x23c) = limit;
         }
         if (*(f32*)(p + 0x248) < 0.0f) {
             *(f32*)(p + 0x248) = *(f32*)(p + 0x248) - *(f32*)(p + 0x24c);
@@ -107,11 +110,11 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
         break;
     case 6:
-        lim = 260.0f + *(f32*)(p + 0x3f4);
-        if (*(f32*)(p + 0x23c) > lim) {
+        limit = 260.0f + *(f32*)(p + 0x3f4);
+        if (*(f32*)(p + 0x23c) > limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
-            *(f32*)(p + 0x23c) = lim;
+            *(f32*)(p + 0x23c) = limit;
         }
         if (*(f32*)(p + 0x248) > 85.0f) {
             *(f32*)(p + 0x248) = *(f32*)(p + 0x248) - *(f32*)(p + 0x24c);
@@ -120,11 +123,11 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
         break;
     case 8:
-        lim = -16.0f + *(f32*)(p + 0x3f4);
-        if (*(f32*)(p + 0x23c) > lim) {
+        limit = -16.0f + *(f32*)(p + 0x3f4);
+        if (*(f32*)(p + 0x23c) > limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
-            *(f32*)(p + 0x23c) = lim;
+            *(f32*)(p + 0x23c) = limit;
         }
         if (*(f32*)(p + 0x248) < 0.0f) {
             *(f32*)(p + 0x248) = *(f32*)(p + 0x248) - *(f32*)(p + 0x24c);
@@ -134,43 +137,43 @@ extern "C" u8 fn_8012A5EC(void* this_)
         break;
     }
 
-    a = *(f32*)(p + 0x238) + *(f32*)(p + 0x3fc);
-    b = *(f32*)(p + 0x23c) + *(f32*)(p + 0x400);
-    c = *(f32*)(p + 0x248);
-    obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-    obj[0x179] = 1;
-    d = b - c;
-    e = c + b;
+    centerX = *(f32*)(p + 0x238) + *(f32*)(p + 0x3fc);
+    centerY = *(f32*)(p + 0x23c) + *(f32*)(p + 0x400);
+    halfHeight = *(f32*)(p + 0x248);
+    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    camera[0x179] = 1;
+    top = centerY - halfHeight;
+    bottom = halfHeight + centerY;
     if (!(*(f32*)(p + 0x3fc) == 0.0f && *(f32*)(p + 0x400) == 0.0f && *(s32*)(p + 0x230) != 0 && *(s32*)(p + 0x230) != 1)) {
-        obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-        if (obj[0x840] == 0) {
-            obj[0x840] = 1;
-            *(f32*)(obj + 0x844) = a;
-            *(f32*)(obj + 0x848) = d;
-            *(f32*)(obj + 0x84c) = a;
-            *(f32*)(obj + 0x850) = e;
-            *(f32*)(obj + 0x854) = 1.0f;
-            *(f32*)(obj + 0x1d4) = 0.0f;
-            *(f32*)(obj + 0x1d8) = 0.0f;
+        camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        if (camera[0x840] == 0) {
+            camera[0x840] = 1;
+            *(f32*)(camera + 0x844) = centerX;
+            *(f32*)(camera + 0x848) = top;
+            *(f32*)(camera + 0x84c) = centerX;
+            *(f32*)(camera + 0x850) = bottom;
+            *(f32*)(camera + 0x854) = 1.0f;
+            *(f32*)(camera + 0x1d4) = 0.0f;
+            *(f32*)(camera + 0x1d8) = 0.0f;
         }
     } else {
-        obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-        if (obj[0x7f5] == 0) {
-            obj[0x7f4] = 1;
-            *(s32*)(obj + 0x7f8) = 5;
-            *(f32*)(obj + 0x808) = a;
-            *(f32*)(obj + 0x80c) = d;
-            *(f32*)(obj + 0x810) = a;
-            *(f32*)(obj + 0x814) = e;
-            obj[0x7f6] = 0;
+        camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        if (camera[0x7f5] == 0) {
+            camera[0x7f4] = 1;
+            *(s32*)(camera + 0x7f8) = 5;
+            *(f32*)(camera + 0x808) = centerX;
+            *(f32*)(camera + 0x80c) = top;
+            *(f32*)(camera + 0x810) = centerX;
+            *(f32*)(camera + 0x814) = bottom;
+            camera[0x7f6] = 0;
         }
     }
 
-    obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-    vec.x = -*(f32*)(obj + 0x10);
-    vec.y = -*(f32*)(obj + 0x20);
-    vec.z = 0.0f;
-    return PSVECDistance((Vec*)(p + 0x238), &vec) < 0.05f;
+    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    cameraPos.x = -*(f32*)(camera + 0x10);
+    cameraPos.y = -*(f32*)(camera + 0x20);
+    cameraPos.z = 0.0f;
+    return PSVECDistance((Vec*)(p + 0x238), &cameraPos) < 0.05f;
 }
 
 extern "C" void fn_8012A8C0__4DMTWFv(char* this_) {
