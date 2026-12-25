@@ -3542,7 +3542,7 @@ inline s32 comboDirCount(char* p) {
     }
     return 4;
 }
-BOOL fn_80275D9C(char* p) {
+BOOL Player_TryStartAttack(char* p) {
     if (S32(p, 0xc9c) > 0) {
         return 0;
     }
@@ -3831,7 +3831,7 @@ void fn_8027BE74(char* p) {
         } else {
             fn_802808E8(p, 1.125f);
         }
-        fn_80275D9C(p);
+        Player_TryStartAttack(p);
         fn_80274CB8(p);
         fn_80268B3C(p);
         if (U8(p, 0x403) < 0xa8) {
@@ -4768,7 +4768,7 @@ extern "C" const f32 lbl_80540298;
 extern "C" const f32 lbl_805402B8;
 extern "C" const f32 lbl_8054028C;
 void fn_8027D5F0(char* p) {
-    fn_80275D9C(p);
+    Player_TryStartAttack(p);
     fn_802756E4(p);
     fn_802A20F0(lbl_8053AC98, p + 0x30c, S32(p, 0x4), PTR(p, 0x3b4), 0, 1);
     fn_80268B3C(p);

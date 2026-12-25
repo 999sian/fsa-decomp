@@ -151,7 +151,7 @@ u8 Player_IsBeingCarried(s32);
 u8 fn_8022DCD8(s32);
 JGeometry::TVec3<f32>* Fairy_GetField_0x11b4Ptr(char*);
 JGeometry::TVec3<f32>* fn_8023E4E4(s32, s32);
-bool fn_80275D9C(char*);
+bool Player_TryStartAttack(char*);
 f32 fn_8022C6AC(s32);
 s32 GetPlayerRoom(s32);
 void fn_8027EEB4(char*);
@@ -2672,7 +2672,7 @@ s32 fn_8024FF84(char*);
 s32 fn_802684A4(char*, f32*, s32);
 bool fn_80250090(char*);
 void* fn_80246B10(char*, s32);
-bool fn_80275D9C(char*);
+bool Player_TryStartAttack(char*);
 void fn_8027EB04(char*);
 void fn_80261480(char*);
 void PlayPlayerSound(char*, s32);
@@ -2711,7 +2711,7 @@ void Player_UpdatePush(char* player) {
         }
     }
     S32(player, 0xd94) = -1;
-    fn_80275D9C(player);
+    Player_TryStartAttack(player);
     if (fn_80246B10(player, 0x40) == 0) {
         dir = S32(player, 0x3dc);
         if (dir == 0 || dir == 1) {
@@ -2764,7 +2764,7 @@ void fn_8028538C(char* p) {
         VEC(p, 0x8) = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
         return;
     }
-    fn_80275D9C(p);
+    Player_TryStartAttack(p);
     if (fn_802486A0(p) == 5 && U8(PTR(p, 0xbf0), 0xb4) != 0) {
         fn_802808E8(p, lbl_80540378);
     } else if (S32(p, 0x122c) <= 0) {
@@ -2803,7 +2803,7 @@ void fn_80285668(char* p) {
     U8(p, 0x458) = 0;
 }
 
-bool fn_80275D9C(char*);
+bool Player_TryStartAttack(char*);
 void fn_8027FA08(char*, f32*);
 u32 fn_8022C5EC(s32, s32);
 u32 fn_8022C52C(s32, s32);
@@ -2820,7 +2820,7 @@ void Player_FaceNearestPlayer(char*);
 extern const f32 lbl_80540378;
 void fn_80285690(char* p) {
     f32 pos[2];
-    if (!fn_80275D9C(p) && Player_IsLinked(p)) {
+    if (!Player_TryStartAttack(p) && Player_IsLinked(p)) {
         s32 linkIdx;
         fn_8027FA08(p, pos);
         if (fn_8022C5EC(Player_GetLinkTargetIndex(p), 0x40)) {
@@ -2892,7 +2892,7 @@ void fn_802859C4(char* p) {
     if (lbl_80540360 != F32(p, 0x10) && U8(p, 0x434) == 0) {
         F32(p, 0x10) = lbl_80540360;
     }
-    if (!fn_80275D9C(p)) {
+    if (!Player_TryStartAttack(p)) {
         if (Player_IsLinked(p)) {
             if (fn_802486A0(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
                 if (fn_80246F28(p) != lbl_80540360) {
