@@ -177,8 +177,11 @@ static inline void DmgaEffect(void* room, JGeometry::TVec3<f32>* pos, s32 id) {
 #pragma opt_propagation on
 #pragma opt_common_subs on
 #pragma opt_strength_reduction on
-extern "C" void Dmga_SetStep(void* this_, s32 state) {
-    s32 next = state;
+// Moves the 'DMGA' cutscene actor to `step` (stored at +0x234) and runs what that step
+// starts: the demo and its music (1), the overlay fade at +0x238 (2-4), rumble, effects
+// and sound around the 'DMLK' actor (6, 7), and at the end (9) the actor detaches.
+extern "C" void Dmga_SetStep(void* dmga, s32 step) {
+    s32 next = step;
     switch (next) {
     case 0:
     case 5:
@@ -187,42 +190,42 @@ extern "C" void Dmga_SetStep(void* this_, s32 state) {
     case 1: {
         fn_801186B0(GetDemoState(), 0x11);
         DmgaRumbleAll(0);
-        u8* mgr = (u8*)GetDemoState();
-        mgr[2] = 1;
+        u8* demo = (u8*)GetDemoState();
+        demo[2] = 1;
         Sound_StartBgm(gSoundMgr, 0x100001B, 0, 0);
         break;
     }
     case 2: {
         s32 pair[2];
-        f32 f = lbl_8053C860;
-        *(f32*)((char*)this_ + 0x23C) = f;
-        *(f32*)((char*)this_ + 0x238) = f;
-        *((char*)this_ + 0x230) = 0;
+        f32 zero = lbl_8053C860;
+        *(f32*)((char*)dmga + 0x23C) = zero;
+        *(f32*)((char*)dmga + 0x238) = zero;
+        *((char*)dmga + 0x230) = 0; // overlay hidden
         pair[0] = 0;
         pair[1] = -1;
         fn_802DCD1C(fn_802D6A9C(), pair);
         break;
     }
     case 3:
-        *(f32*)((char*)this_ + 0x238) = lbl_8053C860;
-        *((char*)this_ + 0x230) = 1;
+        *(f32*)((char*)dmga + 0x238) = lbl_8053C860;
+        *((char*)dmga + 0x230) = 1; // overlay shown, fading in
         break;
     case 4:
-        *(f32*)((char*)this_ + 0x238) = lbl_8053C8A0;
+        *(f32*)((char*)dmga + 0x238) = lbl_8053C8A0;
         break;
     case 6: {
         for (s32 i = 0; i < 4; i++) {
             JGeometry::TVec3<f32> origin;
             fn_80230498(i, DmgaLinkPos(&origin), 0x3f, 0, -0x80, -0x80, 1);
         }
-        JGeometry::TVec3<f32> v;
+        JGeometry::TVec3<f32> linkPos;
         JGeometry::TVec3<f32> origin;
-        v = *DmgaLinkPos(&origin);
-        DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x33f);
-        DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x340);
-        DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x341);
-        DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x342);
-        Actor_PlaySound(this_, 0x30079, 0);
+        linkPos = *DmgaLinkPos(&origin);
+        DmgaEffect(*(void**)((char*)dmga + 0x4), &linkPos, 0x33f);
+        DmgaEffect(*(void**)((char*)dmga + 0x4), &linkPos, 0x340);
+        DmgaEffect(*(void**)((char*)dmga + 0x4), &linkPos, 0x341);
+        DmgaEffect(*(void**)((char*)dmga + 0x4), &linkPos, 0x342);
+        Actor_PlaySound(dmga, 0x30079, 0);
         break;
     }
     case 7:
@@ -233,10 +236,10 @@ extern "C" void Dmga_SetStep(void* this_, s32 state) {
         fn_802D9CB0();
         GetDemoState();
         fn_80118384();
-        ((Actor*)this_)->detach();
+        ((Actor*)dmga)->detach();
         break;
     }
-    *(s32*)((char*)this_ + 0x234) = next;
+    *(s32*)((char*)dmga + 0x234) = next;
 }
 extern "C" u8 fn_8011D4B4(int param_1) {
     return *(int*)(param_1 + 0x234) == 9;
