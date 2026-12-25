@@ -33,7 +33,7 @@ void EmptyHook_802E7DB4(void) {}
 
 extern "C" void* GetAreaManager(void);
 
-// ---- fn_802E7DB8: look for an opened key block (KEY0) overlapping us ----
+// ---- Mjgr_TryUnlockWithKey: look for an opened key block (KEY0) overlapping us ----
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 id, s32 start);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -49,7 +49,7 @@ extern const f32 lbl_8054126C;
 
 // near-match (98.6%): search id copy and float regs in the overlap test differ
 #pragma opt_propagation off
-extern "C" u8 fn_802E7DB8(char* p) {
+extern "C" u8 Mjgr_TryUnlockWithKey(char* p) {
     char* key;
     s32 found;
     s32 id = -1;
@@ -282,7 +282,7 @@ extern "C" void fn_802E83DC(char* p) {
                 *(void**)(p + 0x234) = 0;
             }
         }
-        fn_802E7DB8(p);
+        Mjgr_TryUnlockWithKey(p);
         if (*(s32*)(p + 0x244) != 1) {
             ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_80541260, lbl_8054129C, lbl_80541264, lbl_805412A0);
             b.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
