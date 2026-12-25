@@ -279,8 +279,9 @@ static inline JGeometry::TBox2f& nwokRoomBox(s32 room) {
 }
 /* Adds the actor's hit rectangle to the list. */
 static inline void nwokAddHitRect(JGeometry::TBox2f* box,s32 room,s32 handle) {
+    s32 hitRoom=room;
     u8* list=fn_8020D58C();
-    fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
+    fn_8020D8C0(list+list[0]*0x784+4,box,hitRoom,handle);
 }
 static inline s32 nwokWinner(u8* self,s32* choices){
 s32 best=*(s32*)(self+0x274);s32 count=0;
