@@ -239,7 +239,7 @@ extern "C" void fn_801BE3BC(char* this_) {
 
 extern "C" s32 RandomInt(s32 n);
 extern "C" void Bmst_SetState(char* this_, s32 state);
-extern "C" void fn_801BE86C(char* this_);
+extern "C" void Bmst_LaunchBomb(char* this_);
 
 extern "C" void Bmst_SetState(char* this_, s32 state) {
     switch (state) {
@@ -264,7 +264,7 @@ extern "C" void Bmst_SetState(char* this_, s32 state) {
     }
     case 3:
         *(s32*)(this_ + 0x250) = RandomInt(1) + 90;
-        fn_801BE86C(this_);
+        Bmst_LaunchBomb(this_);
         Actor_PlaySound(this_, 0x30063, 0);
         break;
     }
@@ -363,7 +363,7 @@ static inline void bmstSetupBomb(char* this_, s32 id, const JGeometry::TVec3<f32
 }
 
 #pragma dont_inline on
-extern "C" void fn_801BE86C(char* this_) {
+extern "C" void Bmst_LaunchBomb(char* this_) {
     JGeometry::TVec3<f32> pos;
     bmstGetOrbPos(this_, &pos);
     bmstSetupBomb(this_, Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1), pos);
