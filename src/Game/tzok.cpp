@@ -381,22 +381,26 @@ extern "C" u8 fn_8022F9E4(s32 idx, void* a, s32 b, s32 c);
 extern "C" void Actor_GetHitBox(void* self, void* buf);
 extern "C" void fn_801CE0A4(void* self, s32 param);
 extern "C" void fn_8020FADC(void* self);
-extern "C" void Tzok_Update(char* this_, int param_2) {
-    char* p = this_;
-    s32 room;
-    bool bVar1;
-    if (*(u8*)(p + 0xc4) != 0 && *(s32*)(p + 0xc8) >= 0 && *(s32*)(p + 0xc8) < 4) {
-        if (*(u8*)TzokManager_Get() != 0 || tzokRoomActive(p)) {
-            fn_80230C6C(*(s32*)(p + 0xc8));
+// Per-frame update of the TZOK actor: releases a held player, drops into the
+// "room active" state (9), counts down its target-lock timers, and while on
+// screen grabs the first available player touching it (state 3) before
+// running the common ItemBase tick and post-update.
+extern "C" void Tzok_Update(char* this_, int arg) {
+    char* self = this_;
+    s32 roomIdx;
+    bool roomActive;
+    if (*(u8*)(self + 0xc4) != 0 && *(s32*)(self + 0xc8) >= 0 && *(s32*)(self + 0xc8) < 4) {
+        if (*(u8*)TzokManager_Get() != 0 || tzokRoomActive(self)) {
+            fn_80230C6C(*(s32*)(self + 0xc8));
         }
     }
-    bVar1 = false;
-    room = *(s32*)(p + 0x354);
-    if (room != 0 && fn_802D7F40(GetAreaManager(), room)) {
-        bVar1 = true;
+    roomActive = false;
+    roomIdx = *(s32*)(self + 0x354);
+    if (roomIdx != 0 && fn_802D7F40(GetAreaManager(), roomIdx)) {
+        roomActive = true;
     }
-    if (bVar1) {
-        switch (*(s32*)(p + 0x248)) {
+    if (roomActive) {
+        switch (*(s32*)(self + 0x248)) {
         case 3:
         case 4:
         case 5:
@@ -404,26 +408,26 @@ extern "C" void Tzok_Update(char* this_, int param_2) {
         case 9:
             break;
         default:
-            Tzok_SetState((u8*)p, 9);
+            Tzok_SetState((u8*)self, 9);
         }
     }
-    if (*(u8*)(p + 0x348) != 0) {
-        *(u8*)(p + 0x348) -= 1;
+    if (*(u8*)(self + 0x348) != 0) {
+        *(u8*)(self + 0x348) -= 1;
     }
-    if (*(u8*)(p + 0x349) != 0) {
-        *(u8*)(p + 0x349) -= 1;
+    if (*(u8*)(self + 0x349) != 0) {
+        *(u8*)(self + 0x349) -= 1;
     }
-    s32 r;
+    s32 room;
     bool outside = false;
-    if (*(u16*)(p + 0x94) == 1 && !IsGbaRoom(*(s32*)(p + 4))) {
-        r = *(s32*)(p + 4);
-        u8* g = (u8*)GetAreaManager();
-        f32* box;
-        if (r < 8) box = (f32*)(g + 0xcc);
-        else box = (f32*)(g + 0xdc);
-        f32 x = *(f32*)(p + 0xc);
+    if (*(u16*)(self + 0x94) == 1 && !IsGbaRoom(*(s32*)(self + 4))) {
+        room = *(s32*)(self + 4);
+        u8* area = (u8*)GetAreaManager();
+        f32* bounds;
+        if (room < 8) bounds = (f32*)(area + 0xcc);
+        else bounds = (f32*)(area + 0xdc);
+        f32 x = *(f32*)(self + 0xc);
         bool inside = false;
-        if (x >= box[0] && *(f32*)(p + 0x10) >= box[1] && x < box[2] && *(f32*)(p + 0x10) < box[3]) {
+        if (x >= bounds[0] && *(f32*)(self + 0x10) >= bounds[1] && x < bounds[2] && *(f32*)(self + 0x10) < bounds[3]) {
             inside = true;
         }
         if (!inside) {
@@ -431,30 +435,30 @@ extern "C" void Tzok_Update(char* this_, int param_2) {
         }
     }
     if (!outside) {
-        s32 st = *(s32*)(p + 0x248);
-        switch (st) { case 3: case 4: case 9: break; default: {
-            if (*(u8*)TzokManager_Get() == 0 && !tzokRoomActive(p)) {
-                f32 buf[6];
-                Actor_GetHitBox(p, buf);
-                s32 currentRoom;
-                s32 i = 0;
+        s32 state = *(s32*)(self + 0x248);
+        switch (state) { case 3: case 4: case 9: break; default: {
+            if (*(u8*)TzokManager_Get() == 0 && !tzokRoomActive(self)) {
+                f32 hitBox[6];
+                Actor_GetHitBox(self, hitBox);
+                s32 selfRoom;
+                s32 player = 0;
                 do {
-                    if (Player_IsAvailable(i)) {
-                    currentRoom = *(s32*)(p + 4);
-                    s32 playerRoom = GetPlayerRoom((void*)i);
-                    if (playerRoom == currentRoom &&
-                        fn_80239C00(i, buf, *(s32*)(p + 4)) && fn_8022F9E4(i, *(void**)(p + 0x198), 1, 0)) {
-                        Tzok_SetState((u8*)p, 3);
+                    if (Player_IsAvailable(player)) {
+                    selfRoom = *(s32*)(self + 4);
+                    s32 playerRoom = GetPlayerRoom((void*)player);
+                    if (playerRoom == selfRoom &&
+                        fn_80239C00(player, hitBox, *(s32*)(self + 4)) && fn_8022F9E4(player, *(void**)(self + 0x198), 1, 0)) {
+                        Tzok_SetState((u8*)self, 3);
                         break;
                     }
                     }
-                    i++;
-                } while (i < 4);
+                    player++;
+                } while (player < 4);
             }
         }
         }
-        fn_801CE0A4(p, param_2);
-        fn_8020FADC(p);
+        fn_801CE0A4(self, arg);
+        fn_8020FADC(self);
     }
 }
 
