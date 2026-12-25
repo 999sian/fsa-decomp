@@ -321,6 +321,15 @@ static inline u32 IsPadConnected(int i) {
     return (*(u8*)(lbl_8053AAF8+0x82) & (u8)(1<<i))!=0;
 }
 
+static inline int UpdateAndCountPads() {
+    fn_80134DC0();
+    int count=0;
+    for (int i=0;i<4;++i) {
+        if (IsPadConnected(i)==1) count++;
+    }
+    return count;
+}
+
 static inline int GetConnectedPadCount() {
     int count=0;
     for (int i=0;i<4;++i) {
