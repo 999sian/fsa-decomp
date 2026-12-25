@@ -235,10 +235,12 @@ static inline s32 Tu80390818_clearAll(Tu80390818* t) {
 }
 
 extern "C" s32 fn_803908D0(Tu80390818* t) {
-    for (s32 i = 0; i < 4; i++) {
-        s32 id = t->m48->m180[i];
+    s32 id;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        id = t->m48->m180[i];
         if (id >= 0) {
-            if (Tu80390818_isShared() == true) {
+            if (Tu80390818_s1() == true) {
                 u8* a = Tu80390818_getActor(id);
                 if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
                     return 0;
@@ -246,10 +248,10 @@ extern "C" s32 fn_803908D0(Tu80390818* t) {
             }
             t->m48->m180[i] = -1;
         }
-        s32 id2 = t->m4C->m180[i];
-        if (id2 >= 0) {
-            if (Tu80390818_isShared() == true) {
-                u8* a = Tu80390818_getActor(id2);
+        id = t->m4C->m180[i];
+        if (id >= 0) {
+            if (Tu80390818_s1() == true) {
+                u8* a = Tu80390818_getActor(id);
                 if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
                     return 0;
                 }
