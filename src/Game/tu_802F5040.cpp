@@ -2840,6 +2840,7 @@ extern "C" f32 lbl_805415B8, lbl_805415BC, lbl_805415C0, lbl_805415C8, lbl_80541
 extern "C" f32 lbl_8054151C, lbl_805415A8, lbl_805415B8, lbl_805415BC, lbl_805415C0, lbl_805415C8, lbl_805415C4, lbl_805415E0, lbl_805415CC, lbl_805415D0, lbl_805415D4, lbl_805415D8, lbl_805415DC, lbl_805415E4, lbl_805415E8, lbl_805415EC, lbl_805415F0, lbl_805415F4, lbl_805415F8;
 extern "C" f32 lbl_805415FC, lbl_80541600, lbl_80541604, lbl_80541608, lbl_8054160C;
 #pragma dont_inline reset
+#pragma opt_lifetimes off
 extern "C" void fn_802FDDD4(u8* this_) {
     Vec* v;
     s32 counter;
