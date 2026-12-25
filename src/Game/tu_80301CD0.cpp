@@ -1463,14 +1463,6 @@ extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 GetWorldPosScreenX(void*, s32);
 extern "C" u8 GetWorldPosScreenY(void*, s32);
-
-static inline void setOutTile_803066F0(Out_803066F0* out, u32 tile, u8 pal, u8 flipX, u8 flipY) {
-    out->f1c = tile >> 8;
-    out->b0 = tile;
-    out->f20 = pal;
-    out->f21 = flipX;
-    out->f22 = flipY;
-}
 static inline void setOutPalette_803066F0(Out_803066F0* out, u8 pal) {
     out->f20 = pal;
 }
@@ -1575,11 +1567,11 @@ extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
         dst[i].flag = 1;
         dst[i].f2 = 0x80;
     }
-    dst = base + (side ^ 1) * 19;
-    for (i = 0; i < 19; i++) {
-        if (dst[i].type == 2 && ((dst[i].idHi << 8) | dst[i].id) < 0x45) {
-            dst[i].flag = 1;
-            dst[i].f2 = 0x80;
+    Slot_80301CD0* other = base + (side ^ 1) * 19;
+    for (s32 j = 0; j < 19; j++) {
+        if (other[j].type == 2 && ((other[j].idHi << 8) | other[j].id) < 0x45) {
+            other[j].flag = 1;
+            other[j].f2 = 0x80;
         }
     }
 }
