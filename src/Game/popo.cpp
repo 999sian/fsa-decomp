@@ -61,7 +61,7 @@ static inline f32 popoSin(s16 v) { return JMath::sincosTable_.mTable[(u16)v >> 5
 static inline f32 popoCos(s16 v) { return JMath::sincosTable_.mTable[(u16)v >> 5].second; }
 
 // POPO update (vtable slot 3)
-extern "C" void fn_80172210(PopoActor* this_) {
+extern "C" void Popo_Update(PopoActor* this_) {
     if (this_->mSpawnParam == 1) {
         if (this_->mPos.z > 0.0f) {
             this_->mVel.z = this_->mVel.z - 1.0f;
