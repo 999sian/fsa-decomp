@@ -368,6 +368,20 @@ static inline int kepo_GetPadRoom(s32 i) {
     return fn_8030AAF4(i);
 }
 extern "C" u8 fn_8021A570(void*, bool);
+extern "C" s32 Actor_GetDirToPlayer(u8* self, f32* pos, s32 i, u8 c);
+extern "C" s32 GetOppositeDir(s32);
+extern "C" void fn_80230BF4(s32 player, s32 a);
+extern "C" void fn_80230498(s32 player, void* obj, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" s32 Game_CountActivePlayers(void* game);
+extern void* lbl_8053AAF8;
+static inline void kepo_StartPlayerReaction(u8* self) {
+    s32 n = Game_CountActivePlayers(lbl_8053AAF8);
+    for (s32 player = 0; player < n; player++) {
+        s32 dir = GetOppositeDir(Actor_GetDirToPlayer(self, (f32*)(self + 0xc), player, 0));
+        fn_80230BF4(player, dir);
+        fn_80230498(player, GetPlayerPosition(player), dir + 0x3c, 0xff, -0x80, -0x80, 1);
+    }
+}
 static inline void kepo_UpdateTalkVoice(u8* self) {
     bool play = false;
     if (*(s32*)(self + 0x248) != 10) {
@@ -438,7 +452,6 @@ extern "C" void fn_8021923C(u8* self) {
     void* GetActorPool(void);
     s32 Actor_GetDirToPlayer(u8* self, f32* pos, s32 i, u8 c);
     void fn_80230534(s32);
-    u8 fn_8021A570(void*, bool);
     s32 GetOppositeDir(s32);
     void fn_80138B7C(void* p);
     void PlayMenuSound(void* p, u32 a, s32 b);
@@ -635,16 +648,7 @@ extern "C" void fn_8021923C(u8* self) {
         }
         break;
     }
-    bool play = false;
-    if(*(s32*)(self+0x248)!=10) {
-        if(fn_80219E04(self)) play=true;
-    }
-    if(fn_8021A570(self+0x2c8,play)) {
-        switch(*(s32*)(self+0x2c8)) {
-        case 0: Actor_PlaySound(self,0x4006e,0);break;
-        case 1: Actor_PlaySound(self,0x4006d,0);break;
-        }
-    }
+    kepo_UpdateTalkVoice(self);
 }
 #pragma opt_propagation reset
 #pragma float_expressions reset
