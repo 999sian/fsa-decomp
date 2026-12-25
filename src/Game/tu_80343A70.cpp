@@ -156,18 +156,62 @@ static inline s32 findNearestBomb(Actor* p, s32 i) {
     }
     return id;
 }
-static inline s32 findNearestBomb2(Actor* p) {
-    f32 closest = 1024.0f;
-    s32 i;
-    s32 id = -1;
-    s32 count = ((Tu80343Pool*)GetActorPool())->count;
+inline s32 BEEE::findNearestBomb() {
     Actor* obj;
-    s32 offset;
-    for (i = 0, offset = i; i < count; offset += 4, i++) {
-        obj = *(Actor**)((u8*)GetActorPool() + offset + 8);
+    s32 count;
+    s32 id;
+    s32 i;
+    f32 closest = 1024.0f;
+    id = -1;
+    count = ((Tu80343Pool*)GetActorPool())->count;
+    for (i = 0; i < count; i++) {
+        obj = ((Tu80343Pool*)GetActorPool())->actors[i];
         if (obj && obj->mActorId == 'HBMB' && obj->field_11C == 1 && obj->field_90 != 1 && obj->field_90 != 2
             && obj->field_90 != 4) {
-            f32 distance = PSVECDistance(&p->mPos, &obj->mPos);
+            f32 distance = PSVECDistance(&mPos, &obj->mPos);
+            if (distance < closest) {
+                id = obj->field_198;
+                closest = distance;
+            }
+        }
+    }
+    return id;
+}
+static inline f32 distanceTo(const Actor* a, const Actor* b) { return PSVECDistance(&a->mPos, &b->mPos); }
+static inline s32 findNearestBomb3(Actor* p) {
+    Actor* obj;
+    s32 count;
+    s32 id;
+    s32 i;
+    f32 closest = 1024.0f;
+    id = -1;
+    count = ((Tu80343Pool*)GetActorPool())->count;
+    for (i = 0; i < count; i++) {
+        obj = ((Tu80343Pool*)GetActorPool())->actors[i];
+        if (obj && obj->mActorId == 'HBMB' && obj->field_11C == 1 && obj->field_90 != 1 && obj->field_90 != 2
+            && obj->field_90 != 4) {
+            f32 distance = distanceTo(p, obj);
+            if (distance < closest) {
+                id = obj->field_198;
+                closest = distance;
+            }
+        }
+    }
+    return id;
+}
+static inline s32 findNearestBomb4(const Vec* pos) {
+    Actor* obj;
+    s32 count;
+    s32 id;
+    s32 i;
+    f32 closest = 1024.0f;
+    id = -1;
+    count = ((Tu80343Pool*)GetActorPool())->count;
+    for (i = 0; i < count; i++) {
+        obj = ((Tu80343Pool*)GetActorPool())->actors[i];
+        if (obj && obj->mActorId == 'HBMB' && obj->field_11C == 1 && obj->field_90 != 1 && obj->field_90 != 2
+            && obj->field_90 != 4) {
+            f32 distance = PSVECDistance(pos, &obj->mPos);
             if (distance < closest) {
                 id = obj->field_198;
                 closest = distance;
