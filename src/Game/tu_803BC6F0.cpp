@@ -4631,9 +4631,12 @@ extern "C" void fn_803CD2DC(u8* menu) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_803CD75C(u8* p) {
+    typedef void (*MoveFn)(void* state, s32 frames, s32 c, f32 from, f32 to);
+    typedef void (*FadeFn)(void* state, s32 frames, u8 from, s32 to);
     const u8* timing = lbl_8050DB0C;
     s16 c = *(s16*)(timing + 0x154);
     s32 b = *(s16*)(timing + 0x156);
+    s32 dur = *(s16*)(timing + 0x156);
     s32 a = *(s16*)(timing + 0x158);
     s16 d = *(s16*)(timing + 0x15a);
     s16 e = *(s16*)(timing + 0x15c);
@@ -4647,15 +4650,15 @@ extern "C" void fn_803CD75C(u8* p) {
     tu803C_max(&m, f + g);
     (*(s16*)(p + 0xd8))++;
     if (*(s16*)(p + 0xd8) > c) {
-        setFade(*(void**)(p + 0x50), b, 0, lbl_80543494, lbl_80543458);
+        ((MoveFn)fn_80402B10)(*(void**)(p + 0x50), b, 0, lbl_80543494, lbl_80543458);
     }
     for (s32 i = 0; i < 3; i++) {
         if (*(s16*)(p + 0xd8) > c + i * a) {
-            fn_80402940(*(void**)(p + (2 - i) * 4 + 0x38), b, lbl_805434A0, lbl_80543458, 0);
-            fn_80402628(*(void**)(p + (2 - i) * 4 + 0x38), b, 0, (*(u8**)(p + (2 - i) * 4 + 0x38))[0x28]);
+            fn_80402940(*(void**)(p + (2 - i) * 4 + 0x38), dur, lbl_805434A0, lbl_80543458, 0);
+            ((FadeFn)fn_80402628)(*(void**)(p + (2 - i) * 4 + 0x38), dur, 0, (*(u8**)(p + (2 - i) * 4 + 0x38))[0x28]);
             bindFilePanes(p, 2 - i);
-            setFade(*(void**)(p + i * 4 + 0x44), b, 0, lbl_80543494, lbl_80543458);
-            fn_80402628(*(void**)(p + i * 4 + 0x44), b, 0, (*(u8**)(p + i * 4 + 0x44))[0x28]);
+            ((MoveFn)fn_80402B10)(*(void**)(p + i * 4 + 0x44), dur, 0, lbl_80543494, lbl_80543458);
+            ((FadeFn)fn_80402628)(*(void**)(p + i * 4 + 0x44), dur, 0, (*(u8**)(p + i * 4 + 0x44))[0x28]);
             bindTitlePanes(p, i);
         }
     }
