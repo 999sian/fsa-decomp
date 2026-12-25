@@ -820,6 +820,53 @@ static inline u32 key0RoomBits() {
     u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
     return ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
 }
+static inline u32 key0AddRoomBits(u32 packed) {
+    u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+    return packed | (((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16));
+}
+static inline void key0AddRoomBitsTo(u32& packed) {
+    u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+    packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+}
+static inline u32 key0Mgr18() {
+    return *(u32*)((u8*)GetAreaManager() + 0x18);
+}
+static inline u32 key0Mgr14() {
+    return *(u32*)((u8*)GetAreaManager() + 0x14);
+}
+static inline void key0LinkHereH(char* p) {
+    u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                          *(u32*)(p + 4), 0, 24, 31);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        packed = key0AddRoomBits(packed);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+static inline void key0LinkHereI(char* p) {
+    u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                          *(u32*)(p + 4), 0, 24, 31);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        key0AddRoomBitsTo(packed);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+static inline void key0LinkHereJ(char* p) {
+    u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                          *(u32*)(p + 4), 0, 24, 31);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        packed |= ((key0Mgr18() & 0xff) << 8) | ((key0Mgr14() & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
 static inline void key0LinkHereG(char* p) {
     u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
                           *(u32*)(p + 4), 0, 24, 31);
@@ -1568,11 +1615,11 @@ extern "C" void fn_802C4498(char* p) {
         *(s32*)(p + 0x240) = 4;
         Actor_CreateByID(GetActorPool(), 0x53454e32, *(s32*)(p + 4), p + 0xc, 0x3c00, -1, -1);
         fn_801F355C(p);
-        key0LinkHere(p);
+        key0LinkHereG(p);
         break;
     case 2: {
         Key_RideLift((u8*)p);
-        if (key0InFlaggedRoom(p)) {
+        if (key0HereFlag(p)) {
             if (!*(u8*)(p + 0x2b2)) {
                 vel.y += 0.5f;
                 if (vel.y > 10.0f) {
