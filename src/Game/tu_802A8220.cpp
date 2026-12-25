@@ -104,7 +104,7 @@ static inline u8 SpawnRoomIsSide(s32 room) {
 /* A random point in the air above the box (x0, y0, x1, y1). */
 static inline void SpawnPosInBox(Vec* pos, f32* box) {
     SpawnSetPos(pos,box[0]+(box[2]-box[0])*SpawnRandom(),
-                box[1]+(box[3]-box[1])*SpawnRandom(),lbl_80540864*SpawnRandom()+lbl_80540860);
+                box[1]+(box[3]-box[1])*SpawnRandom(),300.0f+50.0f*SpawnRandom());
 }
 
 /* The bounds of a room: a TV room (0-7) or a GBA room. */
