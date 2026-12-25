@@ -837,7 +837,7 @@ extern "C" void fn_80187530(char* this_) {
         break;
     case 19:
         if (*(s32*)(this_ + 0x234) != 0) {
-            if (fn_801F6758(this_ + 0xc, *(s32*)(this_ + 4), lbl_8053E098)) {
+            if (((u8 (*)(void*, f32, s32))fn_801F6758)(this_ + 0xc, lbl_8053E098, *(s32*)(this_ + 4))) {
                 fn_801546BC(this_ + 0x2b0);
                 fn_801546BC(this_ + 0x3c);
             }
