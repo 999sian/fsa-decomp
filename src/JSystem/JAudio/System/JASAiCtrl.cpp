@@ -167,26 +167,28 @@ void updateDSP() {
     sSubFrameCounter++;
 }
 
+// Moves on to the next mixed DSP buffer and interleaves its left and right halves into the DMA
+// output. If the writer hasn't filled the next one yet, the current buffer is repeated, filled
+// with its last left and right samples so the underrun plays as a held level, not a click.
 void readDspBuffer(s16 *pDmaDac, u32 samples) {
-    int nbuf = sDspDacReadBuffer + 1;
-    if (nbuf == sDspDacBufferCount) {
-        nbuf = 0;
+    int nextBuffer = sDspDacReadBuffer + 1;
+    if (nextBuffer == sDspDacBufferCount) {
+        nextBuffer = 0;
     }
-    if (nbuf == sDspDacWriteBuffer && sDspDacBufferCount >= 3) {
-        s16 l = sDspDacBuffer[sDspDacReadBuffer][(samples / 2) - 1];
-        s16 r = sDspDacBuffer[sDspDacReadBuffer][samples - 1];
+    if (nextBuffer == sDspDacWriteBuffer && sDspDacBufferCount >= 3) {
+        s16 lastLeft = sDspDacBuffer[sDspDacReadBuffer][(samples / 2) - 1];
+        s16 lastRight = sDspDacBuffer[sDspDacReadBuffer][samples - 1];
         for (int i = 0; i < samples; i++) {
-            sDspDacBuffer[sDspDacReadBuffer][i] = l;
+            sDspDacBuffer[sDspDacReadBuffer][i] = lastLeft;
         }
         for (u32 i = samples; i < samples * 2; i++) {
-            sDspDacBuffer[sDspDacReadBuffer][i] = r;
+            sDspDacBuffer[sDspDacReadBuffer][i] = lastRight;
         }
-        //JASReport("readDspBuffer nbuf:%d sWBuf:%d BCount:%d stat:%d", nbuf, sDspDacWriteBuffer, sDspDacBufferCount, sDspStatus);
     } else {
-        sDspDacReadBuffer = nbuf;
-        DCInvalidateRange(sDspDacBuffer[nbuf], samples * 4);
+        sDspDacReadBuffer = nextBuffer;
+        DCInvalidateRange(sDspDacBuffer[nextBuffer], samples * 4);
     }
-    JASCalc::imixcopy(sDspDacBuffer[sDspDacReadBuffer] + samples, sDspDacBuffer[sDspDacReadBuffer], pDmaDac, samples); // Think this requires more temps for TP debug
+    JASCalc::imixcopy(sDspDacBuffer[sDspDacReadBuffer] + samples, sDspDacBuffer[sDspDacReadBuffer], pDmaDac, samples);
 }
 
 void finishDSPFrame() {
