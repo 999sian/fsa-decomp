@@ -19,7 +19,7 @@ extern "C" u8* GetAreaManager(void);
 extern "C" void fn_801AAF44(char* this_);
 extern void* lbl_804A307C[];
 extern char* lbl_8053AAF8;
-extern s32 lbl_8053ABD8;
+extern s32 gGnmaBigCount;
 extern void* lbl_8053AB10;
 extern void* gSoundMgr;
 extern const f32 lbl_8053E794;
@@ -497,7 +497,7 @@ extern "C" void* fn_801AC324(char* this_, s16 freeFlag) {
         }
         s32 kind = *(s32*)(this_ + 0x254);
         if (kind == 2 || kind == 3) {
-            if (--lbl_8053ABD8 == 0 && *(s32*)(lbl_8053AAF8 + 0x4c) != 9) {
+            if (--gGnmaBigCount == 0 && *(s32*)(lbl_8053AAF8 + 0x4c) != 9) {
                 fn_80138B7C(lbl_8053AAF8);
             }
         }
@@ -722,9 +722,9 @@ extern "C" void fn_801AC3F0(char* p) {
             *(f32*)(p + 0x8c) = lbl_8053E794;
         }
         *(s32*)(p + 0x230) = 1;
-        if (*(s32*)(p + 0x254) == 2 && lbl_8053ABD8 == 0) {
+        if (*(s32*)(p + 0x254) == 2 && gGnmaBigCount == 0) {
             fn_80458F9C(gSoundMgr, 0x3c);
-            lbl_8053ABD8++;
+            gGnmaBigCount++;
             *(s32*)(p + 0x230) = 0;
         }
     } else {
@@ -740,9 +740,9 @@ extern "C" void fn_801AC3F0(char* p) {
         *(s32*)(p + 0x98) &= 1;
         *(s32*)(p + 0x250) = 0x13;
         *(s32*)(p + 0x230) = 8;
-        if (*(s32*)(p + 0x254) == 3 && lbl_8053ABD8 == 0) {
+        if (*(s32*)(p + 0x254) == 3 && gGnmaBigCount == 0) {
             fn_80458F9C(gSoundMgr, 0x3c);
-            lbl_8053ABD8++;
+            gGnmaBigCount++;
             *(s32*)(p + 0x230) = 7;
         }
     }
