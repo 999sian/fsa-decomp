@@ -298,6 +298,41 @@ extern const f32 lbl_805414A8;
 extern const f32 lbl_805414B8;
 extern const f32 lbl_805414BC;
 extern const f64 lbl_805414A0,lbl_805414B0;
+static inline s32 tfl2ClampTile(s32 v) {
+    s32 r = v;
+    if (v < 0) {
+        r = 0;
+    } else if (v >= 0x200) {
+        r = 0x1ff;
+    }
+    return r;
+}
+// Fills the platform's area of the room with `tile`
+static inline void tfl2FillTiles(u8* p, f32 x, s32 tile) {
+    s32 room = *(s32*)(p + 0x4);
+    Tfl2RoomCfg* cfg = fn_802D6A9C();
+    Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
+    f32 y;
+    f32 ry0 = r.y0;
+    for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - r.x0);
+        y = *(f32*)(p + 0x10);
+        for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 ty = (s32)(y - ry0);
+            s32 cx = tfl2ClampTile(tx);
+            if (ty < 0) {
+                ty = 0;
+            } else if (ty >= 0x200) {
+                ty = 0x1ff;
+            }
+            s32 cy = ty;
+            fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 0x4),
+                        ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf), tile);
+            y += 16.0f;
+        }
+        x += 16.0f;
+    }
+}
 static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
  JGeometry::TVec3<f32> v(lbl_80541454+*(f32*)(p+0xc),
                          lbl_80541454+*(f32*)(p+0x10),lbl_80541440);
