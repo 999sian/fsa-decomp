@@ -19,14 +19,6 @@ extern "C" const f32 lbl_805422B8;
 extern "C" const f32 lbl_805422BC;
 extern "C" char lbl_80471EC8[];
 extern "C" const f32 lbl_805422C0;
-static inline void tu80340_drawMtx(u8* p, DrawRec* rec, f32 (*m)[4]) {
-    rec->w18 = m;
-    Actor_DrawSprite(p, lbl_80471EC8, *(s32*)(p + 0x23c), rec, 7, lbl_805422C4, lbl_805422C4);
-}
-static inline void tu80340_draw(u8* p, void* rec) {
-    Actor_DrawSprite(p, lbl_80471EC8, *(s32*)(p + 0x23c), rec, 7, lbl_805422C4, lbl_805422C4);
-}
-
 
 extern "C" void fn_80340EC8(u8* p) {
     if (*(s32*)(p + 0x230) == 8 || *(s32*)(p + 0x230) == 0xb) {
