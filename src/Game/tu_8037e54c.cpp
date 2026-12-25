@@ -2123,7 +2123,7 @@ extern "C" s32 Game_CountActivePlayers(void* p);
 extern u8 lbl_8053ACD8;
 #pragma opt_lifetimes on
 #pragma opt_propagation on
-extern "C" void fn_8038D570() {
+extern "C" void MsgMgr_Update() {
     s32 i;
     s32 j;
     s32 k;

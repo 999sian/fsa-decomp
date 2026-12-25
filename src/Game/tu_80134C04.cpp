@@ -1091,7 +1091,7 @@ void fn_8043D644(void*);
 s32 fn_80438E94(void*);
 void fn_8013B4C0(void*);
 void fn_80438E10(void*, s32);
-void fn_8038D570(void);
+void MsgMgr_Update(void);
 void fn_8037A174(void*);
 void fn_80458F9C(void*, s32);
 void fn_802DBD60(void*);
@@ -1475,7 +1475,7 @@ extern "C" void fn_80137300(char* this_) {
         }
         case 12:
             fn_8013BBE0(lbl_8053AB10);
-            fn_8038D570();
+            MsgMgr_Update();
             fn_8037A174(lbl_8053AD68);
             if (fn_8037A120() == 7) {
                 if (lbl_80529DEC[0x24d] != 0) {

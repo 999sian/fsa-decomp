@@ -12,7 +12,7 @@ extern "C" void fn_801F871C(void*);
 extern "C" void fn_80190DC8(void*);
 extern "C" void fn_8016DCEC(void*);
 extern "C" void UpdateBgTileAnimation(void*);
-extern "C" void fn_8038D570(void);
+extern "C" void MsgMgr_Update(void);
 extern "C" void fn_80136364(void*);
 extern "C" void StaffRoll_UpdateLoad(void*);
 extern "C" void fn_80118E20(void);
@@ -167,7 +167,7 @@ extern "C" void fn_80139D9C(u8* scene) {
     fn_80190DC8(*(void**)(scene + 0x20));
     fn_8016DCEC(*(void**)(scene + 0x24));
     UpdateBgTileAnimation(lbl_8053AC98);
-    fn_8038D570();
+    MsgMgr_Update();
     fn_80136364(lbl_8053AAF8);
     if (*(void**)(scene + 0x2c) != 0) {
         StaffRoll_UpdateLoad(*(void**)(scene + 0x2c));
