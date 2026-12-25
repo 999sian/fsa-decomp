@@ -32,6 +32,9 @@ extern "C" void PSMTXIdentity(f32 (*)[4]);
 extern "C" const f32 lbl_80542214, lbl_80542218, lbl_80542220;
 extern "C" const char lbl_80471E98[];
 extern "C" void Actor_DrawSprite(Actor*,const char*,s32,DrawRec*,s32,f32,f32);
+static inline void setLayer(DrawRec* r, s8 layer) { r->mLayer = layer; }
+static inline void setSubLayer(DrawRec* r, s8 sub) { r->mSubLayer = sub; }
+static inline void setLayers(DrawRec* r, s8 layer, s8 sub) { r->mLayer = layer; r->mSubLayer = sub; }
 extern "C" void fn_8033E698(Actor* self) {
  u8* p=(u8*)self;
  if (*(f32*)(p+0x240) <= lbl_80542210) return;
