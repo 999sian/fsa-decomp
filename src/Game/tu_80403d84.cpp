@@ -3718,7 +3718,6 @@ extern "C" void fn_80405FC0(u8* self) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
-    Tbl8048C1F8* tbl = &lbl_8048C1F8;
     DrawRec rec;
     f32 pos[3];
     *(s16*)(self + 0x432) += 1;
@@ -3726,13 +3725,13 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
         *(s16*)(self + 0x432) = 0;
     }
     s32 index = *(s32*)(self + 0x348) + *(s32*)(self + 0x340) * 4;
-    f32 x = tbl->cursorTable()[index][0];
-    f32 y = tbl->cursorTable()[index][1];
-    if (!(u8)enabled) y -= lbl_805438D8;
+    f32 x = sCursorPos[index][0];
+    f32 y = sCursorPos[index][1];
+    if (!(u8)enabled) y -= 50.0f;
     u8* mode = *(u8**)((u8*)sManager__8JUTVideo + 4);
-    pos[0] = x * (lbl_805438C4 / (f32)(s32)*(u16*)(mode + 4)) + *(f32*)(self + 0x3a0);
-    pos[1] = y * (lbl_805438CC / (f32)(s32)*(u16*)(mode + 6)) + *(f32*)(self + 0x3a4);
-    pos[2] = lbl_80543898;
+    pos[0] = x * (384.0f / (f32)(s32)*(u16*)(mode + 4)) + *(f32*)(self + 0x3a0);
+    pos[1] = y * (288.0f / (f32)(s32)*(u16*)(mode + 6)) + *(f32*)(self + 0x3a4);
+    pos[2] = 0.0f;
     GXSetTevDirect(GX_TEVSTAGE0);
     GXSetTevDirect(GX_TEVSTAGE1);
     GXSetTevDirect(GX_TEVSTAGE2);
@@ -3740,33 +3739,28 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     rec.b26 = 0;
     rec.b1d = 1;
     rec.b1c = 1;
-    ((u8*)&rec.w10)[3] = (s32)(lbl_805438DC * *(f32*)(self + 0x400));
+    ((u8*)&rec.w10)[3] = (s32)(255.0f * *(f32*)(self + 0x400));
     if (*(void**)(self + 0x308) == 0) {
-        *(void**)(self + 0x308) = SpawnParticleEffect(0, lbl_805438BC, pos, 0x32c, 1, 0, 0, 0, 1);
-        const u8* colors = tbl->colorTable()[0];
-        u32 color = *(s32*)(self + 0x340) * 3;
+        *(void**)(self + 0x308) = SpawnParticleEffect(0, 1.0f, pos, 0x32c, 1, 0, 0, 0, 1);
+        s32 color = *(s32*)(self + 0x340);
         u8* emitter = *(u8**)(self + 0x308);
-        u8 red = colors[color];
-        color = (u32)colors + color;
-        u8 green = ((const u8*)color)[1];
+        u8 red = sStyleColors[color][0];
+        u8 green = sStyleColors[color][1];
+        u8 blue = sStyleColors[color][2];
         emitter[0xbc] = red;
-        u8 blue = ((const u8*)color)[2];
         emitter[0xbd] = green;
         emitter[0xbe] = blue;
     } else {
         UpdateEmitterPosition(*(void**)(self + 0x308), pos, 1, 0, 1);
     }
     if (*(void**)(self + 0x30c) == 0) {
-        *(void**)(self + 0x30c) = SpawnParticleEffect(0, lbl_805438BC, pos, 0x184, 1, 0, 0, 0, 1);
+        *(void**)(self + 0x30c) = SpawnParticleEffect(0, 1.0f, pos, 0x184, 1, 0, 0, 0, 1);
     } else {
         UpdateEmitterPosition(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
-    s32 counter = *(s16*)(self + 0x432);
-    s32 cycle = counter / 6;
-    s32 offset = style * 4;
-    s32 frame = counter - cycle * 6 + *(const s32*)((const u8*)tbl->styleTable() + offset);
-    void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)tbl + 0xa34);
-    fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, lbl_805438BC, lbl_805438BC);
+    s32 frame = *(s16*)(self + 0x432) % 6 + sStyleFrames[style];
+    void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sEnemyBoth2Sob);
+    fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, 1.0f, 1.0f);
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
