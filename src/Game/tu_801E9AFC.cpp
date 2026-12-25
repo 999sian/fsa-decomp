@@ -383,23 +383,25 @@ static inline void fsaDrawAll(u8* self, u8 both) {
     bool a;
     bool b;
     fsaCheckWork(self, both, a, b);
-    if (!a && !b) return;
-    fsaBeginDraw();
-    fsaDrawOpaque((FsaSlot*)self, both, a);
-    if (b) {
-        fsaBeginTextured((FsaSlotManager*)self);
-        fsaDrawTextured((FsaSlot*)self, both);
+    if (a || b) {
+        fsaBeginDraw();
+        fsaDrawOpaque((FsaSlot*)self, both, a);
+        if (b) {
+            fsaBeginTextured((FsaSlotManager*)self);
+            fsaDrawTextured((FsaSlot*)self, both);
+        }
     }
 }
 static inline void fsaDrawAllB(u8* self, u8 both, bool& b) {
     bool a;
     fsaCheckWork(self, both, a, b);
-    if (!a && !b) return;
-    fsaBeginDraw();
-    fsaDrawOpaque((FsaSlot*)self, both, a);
-    if (b) {
-        fsaBeginTextured((FsaSlotManager*)self);
-        fsaDrawTextured((FsaSlot*)self, both);
+    if (a || b) {
+        fsaBeginDraw();
+        fsaDrawOpaque((FsaSlot*)self, both, a);
+        if (b) {
+            fsaBeginTextured((FsaSlotManager*)self);
+            fsaDrawTextured((FsaSlot*)self, both);
+        }
     }
 }
 extern "C" void fn_801E9C74(u8* param) {
