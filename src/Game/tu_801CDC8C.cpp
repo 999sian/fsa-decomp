@@ -1073,21 +1073,24 @@ extern "C" s16 fn_801D02E0(const u8* this_, const Vec& pos) {
 
 extern const f32 lbl_8053F000;
 extern const f32 lbl_8053F004;
+// Returns the eligible player (same room / reachable, and for some actor kinds not linked to
+// another player) whose bearing from `pos` is closest to `ang`, or -1. Player positions are
+// cached at this+0x1ac (one Vec per player).
 extern "C" s32 Actor_FindPlayerInDirection(u8* this_, f32* pos, s16 ang) {
-    u32 match;
-    u8 ok;
-    u8* cursor;
+    u32 inReach;
+    u8 eligible;
+    u8* playerPos;
     s32 direction;
-    s32 best;
-    u32 i;
-    f32 bestDist = lbl_8053F000;
+    s32 bestPlayer;
+    u32 player;
+    f32 bestScore = lbl_8053F000;
     direction = ang;
-    best = -1;
-    cursor = this_;
-    for (i = 0; (s32)i < 4; i++, cursor += 12) {
-        ok = 0;
-        if (Player_IsAvailable(i)) {
-            match = 0;
+    bestPlayer = -1;
+    playerPos = this_;
+    for (player = 0; (s32)player < 4; player++, playerPos += 12) {
+        eligible = 0;
+        if (Player_IsAvailable(player)) {
+            inReach = 0;
             switch (*(u32*)(this_ + 0x1a0)) {
             case 'KEPO':
             case 'FLOR':
@@ -1099,17 +1102,17 @@ extern "C" s32 Actor_FindPlayerInDirection(u8* this_, f32* pos, s16 ang) {
             case 'NAVI':
             case 'TZOK':
                 { s32 room = *(s32*)(this_ + 4);
-                s32 roomId = GetPlayerRoom(i);
-                if (roomId == room) {
-                    match = TRUE;
+                s32 playerRoom = GetPlayerRoom(player);
+                if (playerRoom == room) {
+                    inReach = TRUE;
                 }
                 }
                 break;
             default:
-                match = fn_801F320C(this_, i);
+                inReach = fn_801F320C(this_, player);
                 break;
             }
-            if ((u8)match) {
+            if ((u8)inReach) {
                 switch (*(u32*)(this_ + 0x1a0)) {
                 case 'NAVI':
                 case 'HRMN':
@@ -1119,33 +1122,33 @@ extern "C" s32 Actor_FindPlayerInDirection(u8* this_, f32* pos, s16 ang) {
                 case 'TNDR':
                 case 'TINK':
                 case 'TZOK':
-                    if (fn_8022CAF8(i) == 4) {
-                        ok = true;
-                    } else if (!IsPlayerLinked(i)) {
-                        ok = true;
+                    if (fn_8022CAF8(player) == 4) {
+                        eligible = true;
+                    } else if (!IsPlayerLinked(player)) {
+                        eligible = true;
                     }
                     break;
                 default:
-                    ok = true;
+                    eligible = true;
                     break;
                 }
             }
         }
-        if (ok) {
-            f32 a = JMath::atanTable_.atan2_(*(f32*)(cursor + 0x1ac) - pos[0], *(f32*)(cursor + 0x1b0) - pos[1]);
-            a *= lbl_8053EFEC;
-            s32 angle = (s32)a;
-            s16 delta = (s16)(direction - angle);
+        if (eligible) {
+            f32 bearing = JMath::atanTable_.atan2_(*(f32*)(playerPos + 0x1ac) - pos[0], *(f32*)(playerPos + 0x1b0) - pos[1]);
+            bearing *= lbl_8053EFEC;
+            s32 bearingAngle = (s32)bearing;
+            s16 delta = (s16)(direction - bearingAngle);
             f32 difference = (f32)delta;
             difference = __fabsf(difference);
             f32 score = lbl_8053F004 * difference;
-            if (score < bestDist) {
-                bestDist = score;
-                best = i;
+            if (score < bestScore) {
+                bestScore = score;
+                bestPlayer = player;
             }
         }
     }
-    return best;
+    return bestPlayer;
 }
 
 #pragma opt_propagation off
