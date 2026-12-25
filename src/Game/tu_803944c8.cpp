@@ -908,6 +908,18 @@ static inline void msgSizes(MsgWindow* w,const f32 scale) {
     { f32 factor=lbl_8054321C; f32 spacing=factor*w->lineSpace; ((J2DTextBox*)w->screen->search('Tm02'))->setLineSpace(spacing); }
 }
 
+static inline void msgApplyScale(MsgWindow* w,const f32& s) {
+    w->scale=s;
+    J2DTextBox::TFontSize fs;
+    fs.x=w->fontW*s;
+    fs.y=w->fontH*s;
+    setTBFontSize((J2DTextBox*)w->screen->search('Tm01'),fs);
+    ((J2DTextBox*)w->screen->search('Tm01'))->setLineSpace(w->lineSpace*s);
+    setTBFontSize((J2DTextBox*)w->screen->search('Tm02'),fs);
+    ((J2DTextBox*)w->screen->search('Tm02'))->setLineSpace(w->lineSpace*s);
+    w->m14->setScale(s,w->fontW);
+}
+
 static inline void msgLineSpace(J2DScreen* screen,u64 tag,f32 spacing) {
     ((J2DTextBox*)screen->search(tag))->setLineSpace(spacing);
 }
