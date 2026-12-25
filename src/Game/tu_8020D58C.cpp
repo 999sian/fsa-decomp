@@ -48,8 +48,7 @@ static inline bool hitRectSearch(const HitRectList* l, s32 kind, const JGeometry
     while (i < n) {
         if (cur->rects[0].kind == kind) {
             id = cur->rects[0].actorId;
-            if (id != exclude && pos.x >= cur->rects[0].box.i.x && pos.y >= cur->rects[0].box.i.y
-                && pos.x < cur->rects[0].box.f.x && pos.y < cur->rects[0].box.f.y) {
+            if (id != exclude && hitContains(cur->rects[0].box, pos)) {
                 hit = true;
                 if (names != 0) {
                     u8* a = ActorPool_GetByHandle(GetActorPool(), id);
