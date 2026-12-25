@@ -221,26 +221,22 @@ activate:
             c[0x284] = 1;
             *(f32*)(c + 0x28c) = lbl_8053E9F8;
         }
-        f32 lowx, highx, x, y;
-        f32 height=lbl_8053E9FC;
+        f32 height;
+        f32 zero;
         box[0] = lbl_8053EA00;
         box[1] = lbl_8053EA00;
         box[2] = lbl_8053E9E8;
         box[3] = lbl_8053E9E8;
-        v.y = lbl_8053E9C0;
-        v.z = lbl_8053E9C0;
-        v.x = lbl_8053E9C0;
-        x = *(f32*)(p+0x26c);
-        lowx = box[0]+x;
-        highx = box[2]+x;
-        box[0]=lowx;
-        y = *(f32*)(p+0x270);
-        f32 lowy=box[1]+y;
-        f32 highy=box[3]+y;
-        box[2]=highx;
-        box[1]=lowy;
-        box[3]=highy;
+        zero = lbl_8053E9C0;
+        v.y = zero;
+        v.z = zero;
+        v.x = zero;
+        height = lbl_8053E9FC;
         v.y = height;
+        box[0] += *(f32*)(p + 0x26c);
+        box[1] += *(f32*)(p + 0x270);
+        box[2] += *(f32*)(p + 0x26c);
+        box[3] += *(f32*)(p + 0x270);
         fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
         *(s32*)(p + 0x248) = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (*(s32*)(p + 0x248) < 0) *(s32*)(p + 0x248) = 0;
@@ -348,6 +344,7 @@ activate:
     if (*(s32*)(p + 0x238) > 0) (*(s32*)(p + 0x238))--;
     if (*(s32*)(p + 0x23c) > 0) (*(s32*)(p + 0x23c))--;
 }
+#pragma opt_lifetimes reset
 
 extern "C" void fn_801B49DC(u8* this_) {
     *(f32*)(this_ + 0x60) = lbl_8053EA08;
