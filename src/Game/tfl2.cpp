@@ -48,7 +48,7 @@ extern "C" f32 sincosTable___5JMath[][2];
 #pragma pool_data on
 extern "C" const s32 tfl2TileX[7]={4,4,6,4,6,6,4};
 extern "C" const s32 tfl2TileY[7]={4,4,5,5,6,6,4};
-extern "C" const u16 tfl2Tiles[16]={0x1b0,0x1b0,0x1b0,0x1b0,0x1b0,0x1d8,0x1da,0x1b0,0x1b0,0x1d9,0x1db,0x1b0,0x1b0,0x1b0,0x1b0,0x1b0};
+extern "C" const u16 tfl2Tiles[4][4]={{0x1b0,0x1b0,0x1b0,0x1b0},{0x1b0,0x1d8,0x1da,0x1b0},{0x1b0,0x1d9,0x1db,0x1b0},{0x1b0,0x1b0,0x1b0,0x1b0}};
 extern "C" const f32 tfl2CenterX[7]={32,32,48,32,64,64,32};
 extern "C" const f32 tfl2CenterY[7]={32,32,40,40,64,64,32};
 extern "C" const f32 tfl2ScaleX[7]={1,1,1.5f,1,1,1,1};
