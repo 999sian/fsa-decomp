@@ -1704,7 +1704,7 @@ static inline void WaveCutTile(const volatile JGeometry::TVec2<f32>* pos, u32 ro
     if(n!=-1)fn_802D7D00(GetAreaManager(),room,n,1);
 }
 #pragma opt_common_subs reset
-extern "C" s32 fn_80226AE0(JGeometry::TVec2<f32>*, u32);
+extern "C" s32 fn_80226AE0(JGeometry::TVec2<f32>*, s32);
 extern "C" u8 fn_802D6AC4(void*, s32);
 extern "C" void fn_802D6B24(void*, s32, s32);
 extern "C" u8 fn_802D72BC(void*, s32);
