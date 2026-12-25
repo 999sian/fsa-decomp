@@ -1834,54 +1834,58 @@ static inline void ResetPlayerSelection(u8* p) {
     *(s32*)(p + 0x1c4) = 9;
 }
 
+// Input for the three-option mode menu: bails out to the "connect controllers" handler
+// when fewer GBAs are connected than players chosen; otherwise A/START confirms the
+// highlighted option, B goes back, and up/down move the cursor (0x1a8) with wraparound.
+// Also steps the cursor-bounce (0x240) and blink (0x210, 0x1d0) timers.
 extern "C" void ModeMenu_HandleInput(u8* p) {
-    s32 t = *(s16*)(p + 0x240);
+    s32 bounce = *(s16*)(p + 0x240);
 
-    if (t != 0) {
-        *(s16*)(p + 0x240) = t + 1;
+    if (bounce != 0) {
+        *(s16*)(p + 0x240) = bounce + 1;
         if (*(s16*)(p + 0x240) > 10) {
             *(s16*)(p + 0x240) = 0;
         }
     }
     *(s32*)(p + 0x210) = *(s32*)(p + 0x210) + 1;
-    if (*(s32*)(p + 0x210) >= 0x1e) {
+    if (*(s32*)(p + 0x210) >= 30) {
         *(s32*)(p + 0x210) = 0;
     }
     if (*(s32*)(p + 0x1c0) != *(s32*)(p + 0x1ac) + 2) {
         *(u8*)(p + 0x25c) = 0xff;
         (((T803FC46C*)p)->*lbl_804B0BDC[3])();
     } else {
-        u8* q = lbl_80529DEC;
-        if (Pad_IsTriggered(lbl_8053AD30, 0x1100, q[0x23d] + 2) != 0) {
+        u8* save = lbl_80529DEC;
+        if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, save[0x23d] + 2) != 0) {
             if (*(s32*)(p + 0x1a8) < 3) {
-                *(s32*)(p + 0x1cc) = 0xd;
+                *(s32*)(p + 0x1cc) = 13;
                 ResetPlayerSelection(p);
             }
             PlayMenuSound(gSoundMgr, 0xb, -1);
-        } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, q[0x23d] + 2) != 0) {
+        } else if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, save[0x23d] + 2) != 0) {
             *(s32*)(p + 0x1cc) = 0;
             (((T803FC46C*)p)->*lbl_804B0BDC[9])();
             PlayMenuSound(gSoundMgr, 0xc, -1);
-        } else if (Pad_IsRepeated(lbl_8053AD30, 4, q[0x23d] + 2) != 0) {
+        } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_DOWN, save[0x23d] + 2) != 0) {
             *(s32*)(p + 0x1a8) = *(s32*)(p + 0x1a8) + 1;
             if (*(s32*)(p + 0x1a8) >= 3) {
                 *(s32*)(p + 0x1a8) = 0;
             }
             *(s16*)(p + 0x240) = 1;
-            *(s32*)(p + 0x1d0) = 0x1e;
+            *(s32*)(p + 0x1d0) = 30;
             PlayMenuSound(gSoundMgr, 0x26, -1);
-        } else if (Pad_IsRepeated(lbl_8053AD30, 8, q[0x23d] + 2) != 0) {
+        } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_UP, save[0x23d] + 2) != 0) {
             *(s32*)(p + 0x1a8) = *(s32*)(p + 0x1a8) - 1;
             if (*(s32*)(p + 0x1a8) < 0) {
                 *(s32*)(p + 0x1a8) = 2;
             }
             *(s16*)(p + 0x240) = 1;
-            *(s32*)(p + 0x1d0) = 0x1e;
+            *(s32*)(p + 0x1d0) = 30;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
     }
     *(s32*)(p + 0x1d0) = *(s32*)(p + 0x1d0) + 1;
-    if (*(s32*)(p + 0x1d0) >= 0x3c) {
+    if (*(s32*)(p + 0x1d0) >= 60) {
         *(s32*)(p + 0x1d0) = 0;
     }
 }
