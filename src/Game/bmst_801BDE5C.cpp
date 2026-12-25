@@ -339,6 +339,16 @@ static inline void bmstGetOrbPos(char* this_, JGeometry::TVec3<f32>* out) {
     out->x = x;
     out->y = y;
 }
+static inline void bmstGetOrbPos2(char* this_, JGeometry::TVec3<f32>* out) {
+    f32 z = *(f32*)(this_ + 0x14);
+    s16 angle = *(s16*)(this_ + 0x2a8);
+    f32 c = JMASCos(angle);
+    f32 y = -15.0f + (6.0f * c + *(f32*)(this_ + 0x10));
+    out->z = z;
+    f32 x = 10.0f * JMASSin(angle) + *(f32*)(this_ + 0xc);
+    out->x = x;
+    out->y = y;
+}
 static inline BOOL bmstIsOrbInFront(char* this_, const JGeometry::TVec3<f32>& pos) {
     BOOL front = FALSE;
     if (pos.y >= -15.0f + *(f32*)(this_ + 0x10)) {
