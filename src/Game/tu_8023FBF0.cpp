@@ -4873,6 +4873,34 @@ inline s32 sharingMode50090R(const char* p, s32& linked, s32& me) {
     return S32(p,0x120c);
 }
 
+#define SHARING_LOOP(p, c, i, linked, me)                      \
+    c = 0;                                                     \
+    for (i = 0; i < 4; i++) {                                  \
+        if (i == S32(p, 4)) c++;                               \
+        else if (IsPlayerLinked(i)) {                          \
+            if ((linked = S32(p, 0xd60)) >= 0) {               \
+                if (linked == GetPlayerLinkTargetIndex(i)) c++; \
+            } else {                                           \
+                me = S32(p, 4);                                \
+                if (me == GetPlayerLinkTargetIndex(i)) c++;    \
+            }                                                  \
+        } else if (i == S32(p, 0xd60)) c++;                    \
+    }
+#define SHARING_MODE(p)                                        \
+    s32 index = S32(p, 0xd60);                                 \
+    if (index >= 0) return fn_8022CAF8(index);                 \
+    return S32(p, 0x120c)
+inline s32 countA(const char* p, s32& me) { s32 c; s32 i; s32 linked; SHARING_LOOP(p, c, i, linked, me) return c; }
+inline s32 countB(const char* p, s32& linked) { s32 c; s32 i; s32 me; SHARING_LOOP(p, c, i, linked, me) return c; }
+inline s32 countC(const char* p, s32& c, s32& i) { s32 linked; s32 me; SHARING_LOOP(p, c, i, linked, me) return c; }
+inline s32 modeA(const char* p, s32& me) { if (countA(p, me) <= 1) return 5; SHARING_MODE(p); }
+inline s32 modeB(const char* p, s32& linked) { if (countB(p, linked) <= 1) return 5; SHARING_MODE(p); }
+inline s32 modeC(const char* p) { s32 me; if (countA(p, me) <= 1) return 5; SHARING_MODE(p); }
+inline s32 modeD(const char* p) { s32 linked; if (countB(p, linked) <= 1) return 5; SHARING_MODE(p); }
+inline s32 modeE(const char* p, s32& me) { s32 linked; if (countSharing50090R(p, linked, me) <= 1) return 5; SHARING_MODE(p); }
+inline s32 modeF(const char* p, s32& linked) { s32 me; if (countSharing50090R(p, linked, me) <= 1) return 5; SHARING_MODE(p); }
+inline s32 modeG(const char* p, s32& c, s32& i) { if (countC(p, c, i) <= 1) return 5; SHARING_MODE(p); }
+
 #pragma opt_strength_reduction off
 u8 fn_80250090(char* p) {
     s32 linked;
