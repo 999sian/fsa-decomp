@@ -14,7 +14,7 @@ extern "C" void __ct__Q29JGeometry8TVec3_f_Fv();
 extern "C" void __construct_array(void*, void*, void*, u32, u32);
 extern "C" u8 lbl_8053AC58;
 extern "C" u8 lbl_804CADE0[];
-extern "C" void* fn_80204638(void)
+extern "C" void* TzokManager_Get(void)
 {
     u8* base;
 

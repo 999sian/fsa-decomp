@@ -1744,7 +1744,7 @@ extern "C" char* fn_802D8228(char* p, s32 index) {
 extern "C" u8* fn_804032E8(u32, const char*);
 extern "C" char* fn_801E9AFC();
 extern "C" void fn_801EA384(char*, u8);
-extern "C" void* fn_80204638();
+extern "C" void* TzokManager_Get();
 extern "C" void fn_80204ABC(void*, u8);
 extern "C" char* fn_80212AC0();
 extern "C" void* fn_8021F064();
@@ -1800,7 +1800,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         count=0;
         s32 ids[1025];
         fn_801EA384(fn_801E9AFC(),reset);
-        fn_80204ABC(fn_80204638(),reset);
+        fn_80204ABC(TzokManager_Get(),reset);
         char* registry=fn_80212AC0();
         *(s32*)(registry+0x80)=0;
         GrowableArray_Reset(fn_8021F064());

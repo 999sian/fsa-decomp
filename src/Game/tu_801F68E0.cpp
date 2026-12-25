@@ -12,7 +12,7 @@ extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D39B8(void* mgr, s32 idx, s32 value);
 extern "C" u8 fn_8023EBB8(s32 idx);
 extern "C" s32 fn_8023EF50(s32 idx);
-extern "C" u8* fn_80204638(void);
+extern "C" u8* TzokManager_Get(void);
 extern "C" void fn_802048F4(void);
 extern "C" void fn_801F6068(void);
 extern "C" void fn_801F6A4C(void* pool);
@@ -391,7 +391,7 @@ extern "C" void fn_801F7B18(ActorPool* pool) {
         }
     }
     Local::deactivate(pool);
-    fn_80204638();
+    TzokManager_Get();
     fn_802048F4();
 }
 
@@ -440,7 +440,7 @@ extern "C" void fn_801F7CAC(ActorPool* pool) {
         }
     }
     Local::hide(pool, cfg);
-    fn_80204638();
+    TzokManager_Get();
     fn_802048F4();
 }
 
@@ -804,7 +804,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
     fn_8020D660();
     fn_8021F064();
     fn_8021F130();
-    u8* o = fn_80204638();
+    u8* o = TzokManager_Get();
     *(s32*)(o + 0x54) = 0;
     if (!bVar8) {
         fn_801C0D70();

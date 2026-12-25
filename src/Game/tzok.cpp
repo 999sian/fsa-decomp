@@ -19,7 +19,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 Actor_Spawn(void* reg, u32 id, s32 room, void* pos, s32 kind);
 extern "C" s16 fn_801F6874(void* a);
-extern "C" void* fn_80204638(void);
+extern "C" void* TzokManager_Get(void);
 extern "C" u8 fn_802D7F40(void* record, s32 roomIdx);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802072E4(void* this_);
@@ -120,7 +120,7 @@ extern "C" void fn_80206538(void* this_) {
     fn_801D2608(p + 0x270, lbl_804A59B0 + (*(s32*)(p + 0x350) << 5), 8);
     AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 2, 0);
     fn_801D1D60(p + 0x270);
-    fn_80204A20(fn_80204638(), this_);
+    fn_80204A20(TzokManager_Get(), this_);
     if (tzokRoomActive(this_)) {
         *(f32*)(p + 0x60) = 1.0f;
         *(f32*)(p + 0x64) = 1.0f;
@@ -132,7 +132,7 @@ extern "C" void fn_80206538(void* this_) {
         *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
         *(s32*)(p + 0xb0) = 0;
         *(u8*)(p + 0x11c) = 0;
-        fn_80204638();
+        TzokManager_Get();
         fn_80204834();
     }
 }
@@ -143,7 +143,7 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 #define dtor_80084580(p) (::operator delete(p))
 #endif
 extern "C" void ReleaseEmitter(void* handle);
-extern "C" void* fn_80204638(void);
+extern "C" void* TzokManager_Get(void);
 extern "C" void fn_802049E0(void* base, void* this_);
 extern void* lbl_804A5A30[];
 extern void* lbl_804A46F4[];
@@ -155,7 +155,7 @@ extern "C" void* fn_80206758(void* this_, s16 freeFlag) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A5A30;
         ReleaseEmitter(*(void**)(p + 0x358));
-        void* base = fn_80204638();
+        void* base = TzokManager_Get();
         fn_802049E0(base, this_);
         if (this_ != 0) {
             *(void**)p = lbl_804A46F4;
@@ -278,7 +278,7 @@ extern "C" void fn_80204EB8(TzokActor* self) {
     default:
         return;
     }
-    if (fn_802046FC(fn_80204638(), (u8*)self + 0x3c, &self->mX) != 0 &&
+    if (fn_802046FC(TzokManager_Get(), (u8*)self + 0x3c, &self->mX) != 0 &&
         (*(u32*)((u8*)self + 0x230) & 0x1000)) {
         fn_801F2618((u8*)self, (u8*)self + 0x264, lbl_8053EFC0);
     }
@@ -386,7 +386,7 @@ extern "C" void Tzok_Update(char* this_, int param_2) {
     s32 room;
     bool bVar1;
     if (*(u8*)(p + 0xc4) != 0 && *(s32*)(p + 0xc8) >= 0 && *(s32*)(p + 0xc8) < 4) {
-        if (*(u8*)fn_80204638() != 0 || tzokRoomActive(p)) {
+        if (*(u8*)TzokManager_Get() != 0 || tzokRoomActive(p)) {
             fn_80230C6C(*(s32*)(p + 0xc8));
         }
     }
@@ -433,7 +433,7 @@ extern "C" void Tzok_Update(char* this_, int param_2) {
     if (!outside) {
         s32 st = *(s32*)(p + 0x248);
         switch (st) { case 3: case 4: case 9: break; default: {
-            if (*(u8*)fn_80204638() == 0 && !tzokRoomActive(p)) {
+            if (*(u8*)TzokManager_Get() == 0 && !tzokRoomActive(p)) {
                 f32 buf[6];
                 fn_801F31C4(p, buf);
                 s32 currentRoom;

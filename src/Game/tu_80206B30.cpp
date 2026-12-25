@@ -12,7 +12,7 @@ extern "C" u8 fn_8020609C(u8* p);
 extern "C" u8 fn_801F2618(u8* p, u8* q, u8 c);
 extern "C" u8 fn_801F2DB4(u8* p, u32 a, u32 b, u32 c);
 extern "C" void Tzok_SetState(u8* p, s32 n);
-extern "C" void* fn_80204638(void);
+extern "C" void* TzokManager_Get(void);
 extern "C" u8 fn_802064E0(u8* p);
 extern "C" u16 getMapCellType(f32* pos, s32 room);
 extern "C" s32 v17__5ActorFiPf(u8* p, s32 a, f32* b);
@@ -56,7 +56,7 @@ extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {
     case 0x39:
         return 0;
     case 0x20:
-        if (*(u8*)fn_80204638() != 0 || (u8)fn_802064E0(p1)) {
+        if (*(u8*)TzokManager_Get() != 0 || (u8)fn_802064E0(p1)) {
             return 1;
         }
         if (*(s32*)(p1 + 0x248) == 4 && *(f32*)(p1 + 0x14) > lbl_8053F8A8) {
