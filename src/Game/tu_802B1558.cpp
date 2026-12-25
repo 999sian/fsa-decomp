@@ -177,6 +177,11 @@ static inline void copyResetBlock(u8* dst, const u8* src) {
         dst[i] = src[i];
     }
 }
+static inline void copyResetBytes(u32 dst, u8* src, int size) {
+    for (int i = 0; i < size; ++i) {
+        *(u8*)(dst + i) = src[i];
+    }
+}
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
@@ -270,13 +275,14 @@ struct ResetGameInfo {
 #pragma opt_dead_code off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1DE8(u8* p) {
-    int i;
+    int i = 0;
     lbl_80529DEC[0x21f] = 0;
     lbl_80529DEC[0x220] = 0;
     p[4] = 0;
     p[5] = 0;
-    for (i = 0; i < 32; ++i) {
+    while (i < 32) {
         *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+        i++;
     }
 }
 #pragma opt_lifetimes reset
