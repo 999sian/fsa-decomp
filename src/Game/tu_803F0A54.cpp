@@ -3297,11 +3297,9 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     {
         int i;
         u8* row;
-        const u64* names;
-        u8* rowAlphas;
-        for (i = 0, rowAlphas = self; i < 4; i++, rowAlphas += 9, playerRows++) {
-            row = rowAlphas;
-            names = *playerRows;
+        for (i = 0; i < 4; i++, playerRows++) {
+            row = self + i * 9;
+            const u64* names = *playerRows;
             MenuFadeRow803F(self, 8, names, 9, row, 0x2ee, lbl_8054372C);
         }
     }
