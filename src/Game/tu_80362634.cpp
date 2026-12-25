@@ -1465,8 +1465,6 @@ extern "C" f32 lbl_80542BF8;
 extern "C" f32 lbl_80542BFC;
 
 extern "C" f32 lbl_80542BE0;
-static const s32 sPoolTestA[4] = {1, 2, 3, 4};
-static const s32 sPoolTestB[4] = {5, 6, 7, 8};
 #pragma opt_common_subs off
 #pragma opt_common_subs off
 extern "C" void fn_80365B5C(Actor* actor){
