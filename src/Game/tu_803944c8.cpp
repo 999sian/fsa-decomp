@@ -1192,6 +1192,9 @@ struct MsgLayout {
         slotX[i] = x;
         slotY[i] = y;
     }
+    u32 setColor(u32 color) { return m154 = color; }
+    void storeColor(u32 color) { m154 = color; }
+    u32 getColor() const { return m154; }
     // Puts a ruby mark in the first free slot.
     void setRuby(u8 tag, f32 x, f32 y) {
         for (int i = 0; i < 12; i++) {
