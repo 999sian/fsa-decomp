@@ -1400,21 +1400,24 @@ extern "C" void fn_803C0018(char* p) {
     p[0x110] = 0x1d;
 }
 
+// Enters menu step 0x1c: shows message 0x116/0x117 (alternate mode or not) in the 'Tft01'
+// text box, hides the 'Pfcur01'-'Pfcur04' and 'Paccur01' cursors, resets the pane
+// animations and remembers the previous step in byte 0x112.
 extern "C" void fn_803C02CC(u8* p) {
-    s32 state = 0x117;
+    s32 messageId = 0x117;
     if (lbl_8053AAF8[0x7f] != 0) {
-        state = 0x116;
+        messageId = 0x116;
     }
-    *(s32*)(p + 0x84) = state;
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+    *(s32*)(p + 0x84) = messageId;
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL /* 'Tft01' */)), *(s32*)(p + 0x84), 0, 0, 0);
     if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
         *(s32*)(p + 0xb0) = 0x5a;
     }
     ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723034ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
+    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL /* 'Pfcur01' */), *(u8*)(*(u8**)(p + 0x50) + 0x28));
+    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL /* 'Pfcur02' */), *(u8*)(*(u8**)(p + 0x50) + 0x28));
+    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723033ULL /* 'Pfcur03' */), *(u8*)(*(u8**)(p + 0x50) + 0x28));
+    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723034ULL /* 'Pfcur04' */), *(u8*)(*(u8**)(p + 0x50) + 0x28));
     *(s16*)(*(u8**)(p + 0x38) + 0x20) = 0;
     *(s16*)(*(u8**)(p + 0x38) + 0x22) = 0;
     *(s16*)(*(u8**)(p + 0x38) + 0x26) = 0;
@@ -1434,7 +1437,7 @@ extern "C" void fn_803C02CC(u8* p) {
     *(s16*)(*(u8**)(p + 0x4c) + 0x22) = 0;
     *(s16*)(*(u8**)(p + 0x4c) + 0x26) = 0;
     ((J2DPane*)*(void**)(*(u8**)(p + 0x34) + 4))->setAlpha(0);
-    fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), *(u8*)(*(u8**)(p + 0x34) + 0x28));
+    fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL /* 'Paccur01' */), *(u8*)(*(u8**)(p + 0x34) + 0x28));
     if (p[0x115] & (u8)(1 << *(s32*)(p + 0xa0))) {
         *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
         *(s16*)(*(u8**)(p + 0x20) + 0x26) = 0;
