@@ -527,7 +527,7 @@ extern "C" s32 fn_80132AE0(char* p) {
 
 /* SPFR cutscene cues: while demo 0xE runs, switch the actor to the state whose start frame
  * the demo clock has just reached (which states apply depends on the actor's script, 0 or 1). */
-extern "C" void fn_80132B10(char* actor)
+extern "C" void Spfr_UpdateDemoCues(char* actor)
 {
     s32 script;
     s32 frame;
