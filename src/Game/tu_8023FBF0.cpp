@@ -5179,9 +5179,30 @@ static inline void playerTrackMotion(f32& acc, f32 motion) {
     else if (acc > lbl_80540034) { if (motion > acc) acc = motion; }
     else if (motion < acc) acc = motion;
 }
+// How many players share this one's link group (itself included).
+static inline s32 playerShareCount(const char* p) {
+    s32 i;
+    s32 count = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            count++;
+        } else if (IsPlayerLinked(i)) {
+            s32 link = S32(p, 0xd60);
+            if (link >= 0) {
+                if (link == GetPlayerLinkTargetIndex(i)) count++;
+            } else {
+                s32 self = S32(p, 0x4);
+                if (self == GetPlayerLinkTargetIndex(i)) count++;
+            }
+        } else if (i == S32(p, 0xd60)) {
+            count++;
+        }
+    }
+    return count;
+}
 // The sharing mode of this player's group: 5 when it is alone.
 static inline s32 playerShareMode(char* p) {
-    if (countSharingH(p) <= 1) return 5;
+    if (playerShareCount(p) <= 1) return 5;
     if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
     return S32(p, 0x120c);
 }
@@ -5206,7 +5227,6 @@ static inline bool playerFollowsLink(char* p) {
     return S32(p, 0xd60) >= 0;
 }
 void Player_Update(char* p) {
-    s32 r;
     if (U8(p, 0x121f)) return;
     if (U8(p, 0xce8)) return;
     if (U8(p, 0x454)) return;
