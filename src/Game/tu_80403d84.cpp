@@ -4359,15 +4359,6 @@ extern "C" void* fn_80403184(u32, const char*);
 extern "C" int snprintf(char*, unsigned long, const char*, ...);
 static inline ResTIMG* getMenuPicture(const char* name) { return (ResTIMG*)fn_80403184('TIMG', name); }
 
-static inline void setPlanPictures(MenuPanes* menu, const ResTIMG* resource) {
-	((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->remove((u8)0);
-	((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->append(resource, 1.0f);
-	((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-	((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->remove((u8)0);
-	((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
-	((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-}
-
 // The world list's input: open a world, leave the menu, or move the selection.
 extern "C" void fn_8040D3D0(u8* self) {
 	MenuPanes* menu = (MenuPanes*)self;
