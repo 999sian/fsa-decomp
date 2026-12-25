@@ -230,14 +230,6 @@ static inline u16 Tu80390818_read16(u8* p) {
     return v;
 }
 
-static inline u16 rdB(u8* p) { return (p[1] & 0xff) | ((p[0] << 8) & 0xff00); }
-static inline u16 rdC(u8* p) { return ((p[0] << 8) & 0xff00) | (p[1] & 0xff); }
-static inline u16 rdE(char* p) { return ((p[0] & 0xff) << 8) | (p[1] & 0xff); }
-static inline u16 rdG(char* p) { return (p[1] & 0xff) | ((p[0] & 0xff) << 8); }
-static inline u16 rdH(u8* p) { u16 v; v = p[1]; v = v | (u16)(p[0] << 8); return v; }
-static inline u16 rdI(u8* p) { u16 v = p[1]; u16 hi = p[0] << 8; v |= hi; return v; }
-static inline u16 rdK(u8* p) { u16 hi = p[0] << 8; u16 v = p[1]; v |= hi; return v; }
-static inline u16 rdL(u8* p) { u16 v = p[1]; v |= (u16)(*p << 8); return v; }
 extern "C" u16 fn_80390C6C(Tu80390818* t) {
     if (t->m24 == 3) {
         switch (t->m41) {
