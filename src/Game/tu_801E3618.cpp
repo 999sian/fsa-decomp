@@ -108,55 +108,59 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     return ret;
 }
 #pragma opt_propagation reset
+// Keeps the object's hit box (+0x80) inside the visible screen area: the GBA room's bounds, or the
+// TV camera view minus a margin. Moves the object back by the overlap, stores the push direction
+// (normalized) at +0x264 and returns whether it had to be pushed. Skipped in states 0-4, 6-8 and
+// 0x15-0x1a, and while flags 0x1000/0x2000 are set.
 extern "C" u8 PushInsideScreenBounds(char* this_) {
-    u8 ret = 0;
+    u8 pushed = 0;
     s32 state = *(s32*)(this_ + 0x248);
-    u8 ok = 1;
+    u8 canPush = 1;
     switch (state) {
     case 0: case 1: case 2: case 3: case 4:
     case 6: case 7: case 8:
     case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1a:
-        ok = 0;
+        canPush = 0;
         break;
     }
-    if (ok && !(*(u32*)(this_ + 0x230) & 0x1000) && !(*(u32*)(this_ + 0x230) & 0x2000)) {
+    if (canPush && !(*(u32*)(this_ + 0x230) & 0x1000) && !(*(u32*)(this_ + 0x230) & 0x2000)) {
         if (*(f32*)(this_ + 0x88) - *(f32*)(this_ + 0x80) > lbl_8053F530 &&
             *(f32*)(this_ + 0x8c) - *(f32*)(this_ + 0x84) > lbl_8053F530) {
-            JGeometry::TBox2f rect;
+            JGeometry::TBox2f screen;
             JGeometry::TBox2f box;
-            f32 d[2];
+            f32 push[2];
             if (IsGbaRoom(*(void**)(this_ + 4))) {
-                rect.set(*(f32*)(this_ + 0x5e0), *(f32*)(this_ + 0x5e4),
+                screen.set(*(f32*)(this_ + 0x5e0), *(f32*)(this_ + 0x5e4),
                     16.0f * (f32)*(u8*)(this_ + 0x5e8) + *(f32*)(this_ + 0x5e0),
                     16.0f * (f32)*(u8*)(this_ + 0x5e9) + *(f32*)(this_ + 0x5e4));
             } else {
-                s32 idx = *(s32*)(this_ + 0x5d8);
-                u8* base = (u8*)GetAreaManager();
-                f32* q;
-                if (idx < 8) {
-                    q = (f32*)(base + 0xcc);
+                s32 room = *(s32*)(this_ + 0x5d8);
+                u8* area = (u8*)GetAreaManager();
+                f32* view;
+                if (room < 8) {
+                    view = (f32*)(area + 0xcc);
                 } else {
-                    q = (f32*)(base + 0xdc);
+                    view = (f32*)(area + 0xdc);
                 }
                 if (*(u32*)(this_ + 0x230) & 0x2000) {
-                    rect.set(160.0f + q[0], 80.0f + q[1], q[2] - 160.0f, q[3] - 112.0f);
+                    screen.set(160.0f + view[0], 80.0f + view[1], view[2] - 160.0f, view[3] - 112.0f);
                 } else {
-                    rect.set(80.0f + q[0], 128.0f + q[1], q[2] - 80.0f, q[3] - 96.0f);
+                    screen.set(80.0f + view[0], 128.0f + view[1], view[2] - 80.0f, view[3] - 96.0f);
                 }
             }
             box.set(*(JGeometry::TBox2f*)(this_ + 0x80));
             box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
-            int result = Box2_GetPushInside((f32*)&rect, (f32*)&box, d);
-            *(f32*)(this_ + 0xc) += d[0];
-            *(f32*)(this_ + 0x10) += d[1];
+            int result = Box2_GetPushInside((f32*)&screen, (f32*)&box, push);
+            *(f32*)(this_ + 0xc) += push[0];
+            *(f32*)(this_ + 0x10) += push[1];
             if (this_ + 0x264 != NULL) {
-                ((JGeometry::TVec2<f32>*)d)->normalize();
-                ((JGeometry::TVec3f*)(this_ + 0x264))->set(d[0], d[1], 0.0f);
+                ((JGeometry::TVec2<f32>*)push)->normalize();
+                ((JGeometry::TVec3f*)(this_ + 0x264))->set(push[0], push[1], 0.0f);
             }
-            ret = result;
+            pushed = result;
         }
     }
-    return ret;
+    return pushed;
 }
 #pragma opt_propagation reset
 extern "C" s32 fn_801E3A4C(u8* p) {
