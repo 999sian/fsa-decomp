@@ -1605,39 +1605,6 @@ static inline void packetHeaderBits(u8* p,s32 owner,int player) {
 
 
 #pragma opt_propagation on
-static inline void tu80301_fillPlayers(u8* p,s32 owner) {
-    Hi_80301CD0* firstFlags=(Hi_80301CD0*)(p+1);
-    for(s32 i=0;i<4;i++) {
-        u32 slot=fn_802340A0(i);
-        if(!Player_IsEnabled(i) || !fn_8023188C(i) || GetPlayerRoom(owner)<8) goto empty;
-        {
-            if(fn_8022BC38(owner,GetPlayerRoom(i),GetPlayerPosition(i))) goto valid;
-            if(GetPlayerRoom(owner)<=8 && GetPlayerRoom(i)<=8) goto valid;
-        }
-empty:
-        ((Ctl4_80301CD0*)(p+slot*4+0xb))->flag=1;
-        p[slot*4+0xa]=0x80;
-        p[slot*4+9]=0xe0;
-        ((Ctl4_80301CD0*)(p+slot*4+0xb))->mode=0;
-        p[slot*4+8]=0;
-        goto nextPlayer;
-valid:
-        if(GetPlayerRoom(i)<8) {
-            firstFlags->y |=1<<slot;
-            ((Ctl4_80301CD0*)(p+slot*4+0xb))->flag=GetPlayerScreenX(i,owner)>>8;
-            p[slot*4+0xa]=GetPlayerScreenX(i,owner);
-            p[slot*4+9]=GetPlayerScreenY(i,owner);
-        } else {
-            ((Ctl4_80301CD0*)(p+slot*4+0xb))->flag=GetPlayerOffsetScreenX(i,owner)>>8;
-            p[slot*4+0xa]=GetPlayerOffsetScreenX(i,owner);
-            p[slot*4+9]=GetPlayerOffsetScreenY(i,owner);
-        }
-        ((Ctl4_80301CD0*)(p+slot*4+0xb))->mode=fn_8023CBC0(i)>>8;
-        p[slot*4+8]=fn_8023CBC0(i);
-nextPlayer:;
-    }
-}
-
 extern "C" void fn_80306A94(void* ctx,int player) {
     if(((u8*)lbl_8053AAF8)[0x82] & (u8)(1<<player))
         ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=5;
