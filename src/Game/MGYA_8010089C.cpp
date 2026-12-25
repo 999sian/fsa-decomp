@@ -319,6 +319,13 @@ static inline void MGYA_StartGame(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
     t->m230 = 1;
     MGYA_FacePlayer(t, dir, dist);
 }
+static inline void MGYA_SpawnTarget(MGYA* t, f32* spawn) {
+    s32 n = lbl_8053C178 * lbl_8053AAF8->randf();
+    spawn[0] = lbl_8053C17C + t->m24C.x + lbl_8053C180 * (n % 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
+    spawn[1] = t->m24C.y - lbl_8053C18C + lbl_8053C180 * (n / 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
+    spawn[2] = lbl_8053C190;
+    Actor_CreateByID(GetActorPool(), 'MGYA', t->m04, spawn, t->m198 + 0x10000, -1, -1);
+}
 static inline void MGYA_RestorePlayers(MGYA* t) {
     for (int i = 0; i < 4; i++) {
         if (!IsPlayerLinked(i)) {
@@ -482,7 +489,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         }
         this_->m234++;
         if (this_->m234 >= lbl_8049C8D8[this_->m244] && this_->m23C >= 120) {
-            s32 n = lbl_8053C178 * lbl_8053AAF8->randf();
+            int n = lbl_8053C178 * lbl_8053AAF8->randf();
             spawn[0] = lbl_8053C17C + this_->m24C.x + lbl_8053C180 * (n % 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
             spawn[1] = this_->m24C.y - lbl_8053C18C + lbl_8053C180 * (n / 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
             spawn[2] = lbl_8053C190;
