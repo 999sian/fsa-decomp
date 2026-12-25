@@ -5169,7 +5169,6 @@ extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void Sound_SetMenuBgmLayer(void* mgr, u32 id, s32 a);
 #pragma push
 #pragma opt_common_subs off
-#pragma opt_loop_invariants off
 extern "C" u8* fn_803D0264(u8* p) {
     const u8* base = lbl_804765D0;
 
