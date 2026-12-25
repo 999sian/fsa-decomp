@@ -2943,8 +2943,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		JUTFont* f;
 		const u64* row;
 		const s32* ids;
-		rows = (const u64*)(base + 0x460);
-		ids = (const s32*)(base + 0x20);
+		rows = sLevelNames[0];
+		ids = (const s32*)sStageTexts;
 		row = rows;
 		for (n = 0; n < 8; n++, row += 3, ids++) {
 			f = *(JUTFont**)(lbl_8053AD78 + 0x154);
