@@ -102,6 +102,16 @@ static inline u8 isTouching(u8* p, u8* e) {
            (u8)((ActorV*)p)->s54(*(f32*)(p + 0x14), v.z, lbl_80540D58);
 }
 
+static inline bool isNear(ActorV* a, f32 x, f32 y) {
+    return a->s54(x, y, lbl_80540D58);
+}
+static inline u8 isNearU8(ActorV* a, f32 x, f32 y) {
+    return a->s54(x, y, lbl_80540D58);
+}
+static inline u8 isRoomDone(u8* mgr, s32 room) {
+    return (mgr + 0x10000)[room + 0x31df];
+}
+
 static inline bool useKey(u8* p, u8* key) {
     if (!fn_802C1970(key, *(s32*)(p + 4), p + 0xc)) {
         return false;
@@ -122,13 +132,14 @@ extern "C" s32 fn_802C8530(u8* p) {
     if (mgr[id + 0x31df] != 0) {
         return 0;
     }
-    for (;;) {
-        do {
-            idx = ActorPool_FindNextOfType(GetActorPool(), 0x4b455930, idx);
-            if (idx < 0) {
-                return 0;
-            }
-        } while (idx == *(s32*)(p + 0x198));
+    while (true) {
+        idx = ActorPool_FindNextOfType(GetActorPool(), 0x4b455930, idx);
+        if (idx < 0) {
+            return 0;
+        }
+        if (idx == *(s32*)(p + 0x198)) {
+            continue;
+        }
         u8* e = ActorPool_GetByHandle(GetActorPool(), idx);
         if (e == NULL) {
             continue;
