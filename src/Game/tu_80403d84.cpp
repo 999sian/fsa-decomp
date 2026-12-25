@@ -1665,7 +1665,6 @@ extern "C" void fn_804096E8(u8* self) {
     u8 itemsDone=0;
     int i;
     const u64* names;
-    f32 fade;
     ++menu->transitionTimer;
     if (menu->selection==7) {
         if (menu->transitionTimer>=0) {
@@ -1673,7 +1672,7 @@ extern "C" void fn_804096E8(u8* self) {
             self[0x640]=1;
             f32 t=(f32)menu->transitionTimer/lbl_8054391C;
             if (t>lbl_805438BC) t=lbl_805438BC;
-            fade=lbl_805438BC-t;
+            f32 fade=lbl_805438BC-t;
             for(i=0,names=sBackNames;i<9;i++,names++) {
                 Pane408* pane=menu->screenAlpha->search(*names);
                 f32 alpha=self[0x642+i];
@@ -1791,6 +1790,7 @@ extern "C" void fn_804096E8(u8* self) {
 #pragma opt_propagation on
 #pragma fp_contract on
 #pragma opt_lifetimes reset
+#undef menu
 
 extern "C" void fn_80409FDC(u8* self){
 f32 tx=lbl_80543898,ty=tx;const ResTIMG* resource;s32 sel=*(s32*)(self+0x340);
