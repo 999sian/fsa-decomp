@@ -3292,8 +3292,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	self[0x658] = self[0x657] = k = 0;
 
 	if (g[0x23f] == 0) {
-		s32 bit;
 		u8 found = 0;
+		s32 bit;
 		s32 i;
 		s32 j;
 		for (i = 0; i < 8; i++, k += 4) {
