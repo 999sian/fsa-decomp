@@ -628,7 +628,7 @@ extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" s32 fn_8022EA0C(s32 a);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" u8 fn_8038AD24(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
+extern "C" u8 fn_8038AD24(s32 a, s32 b, s32 c, s32 d, JGeometry::TVec3<f32> e, s32 f);
 extern "C" u8 fn_80388CAC(s32 a, s32 b);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 Player_IsEnabled(s32 i);
