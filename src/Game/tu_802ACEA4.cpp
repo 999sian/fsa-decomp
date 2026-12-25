@@ -329,19 +329,6 @@ extern "C" const f32 lbl_80540930;
 extern "C" const f64 lbl_80540938;
 extern "C" const f32 lbl_80540940;
 extern "C" const f32 lbl_80540944;
-static inline s32 platformTileIndexYX(s32 y, s32 x) {
-    if (x < 0) {
-        x = 0;
-    } else if (x >= 0x200) {
-        x = 0x1ff;
-    }
-    if (y < 0) {
-        y = 0;
-    } else if (y >= 0x200) {
-        y = 0x1ff;
-    }
-    return ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
-}
 static inline s32 platformTileAt(JGeometry::TBox2f& b, Actor* a) {
     f32 py;
     f32 px = a->field_0C.x;
@@ -349,12 +336,7 @@ static inline s32 platformTileAt(JGeometry::TBox2f& b, Actor* a) {
     s32 room = a->field_04;
     u8* mgr = (u8*)GetAreaManager();
     b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
-    s32 tx = (s32)(px - b.i.x);
-    s32 ty = (s32)(py - b.i.y);
-    if (tx < 0) tx = 0; else if (tx >= 0x200) tx = 0x1ff;
-    if (ty < 0) ty = 0; else if (ty >= 0x200) ty = 0x1ff;
-    s32 res = ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0);
-    return res | ((tx >> 4) & 0xf);
+    return platformTileIndex((s32)(px - b.i.x), (s32)(py - b.i.y));
 }
 static inline void platformFill6(Actor* a, JGeometry::TBox2f& b) {
     f32 bx, step, y, x, by;
