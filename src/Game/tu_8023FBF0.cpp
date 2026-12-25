@@ -5053,11 +5053,43 @@ inline bool padShared(char* p, s32& linked) {
         return 1;                                                                                    \
     }                                                                                                \
     return S32(p, 0xd98) > 0;
-inline u8 pushA(char* p) { PUSH_BODY(padActive(p), padActive6(p), padActive6(p), s32 linked; s32 me;) }
-inline u8 pushB(char* p) { PUSH_BODY(padY1(p, linked, me), padIC(p), padActive6(p), s32 linked; s32 me;) }
-inline u8 pushC(char* p) { PUSH_BODY(padY1(p, linked, me), padActive6(p), padActive6(p), s32 linked; s32 me;) }
-inline BOOL pushD(char* p) { PUSH_BODY(padY1(p, linked, me), padIC(p), padActive6(p), s32 linked; s32 me;) }
-inline u8 pushE(char* p, s32& linked, s32& me) { PUSH_BODY(padY1(p, linked, me), padIC(p), padActive6(p), ;) }
+inline s32 rankInt(char* p, s32& l, s32& c) {
+    int i;
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    for (i = (int)c; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    return c + 1;
+}
+inline s32 countBefore(char* p, s32& l) {
+    s32 c; s32 i;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    return c;
+}
+inline s32 rankW(char* p, s32& l, s32& n) {
+    if (S32(p, 0xd60) < 0) return 0;
+    n = countBefore(p, l);
+    return n + 1;
+}
+inline s32 rankN(char* p, s32& l, s32& n) {
+    s32 c; s32 i;
+    if (S32(p, 0xd60) < 0) return 0;
+    n = 0;
+    c = n;
+    for (i = n; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    return c + 1;
+}
+inline s32 rankInc(char* p, s32& l, s32& n) {
+    s32 c; s32 i;
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) { n = c + 1; c = n; } }
+    return c + 1;
+}
+PADX(padInt, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankInt(p, l, c))
+PADX(padW, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankW(p, l, c))
+PADX(padN, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankN(p, l, c))
+PADX(padInc, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankInc(p, l, c))
 
 #pragma opt_strength_reduction off
 u8 fn_80250090(char* p) {
