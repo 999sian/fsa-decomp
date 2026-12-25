@@ -2830,8 +2830,9 @@ static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const 
 }
 static inline f32 WarpInvSqrt802F(f32 x) {
     if(x<=0.0f) return x;
-    f32 inv=__frsqrte(x);
-    return 0.5f*inv*(3.0f-x*(inv*inv));
+    f32 estimate=__frsqrte(x);
+    f32 inv=0.5f*estimate*(3.0f-x*(estimate*estimate));
+    return inv;
 }
 static inline f32 WarpNormalize802F(JGeometry::TVec3<f32>& vec) {
     f32 squared=vec.squared();
@@ -2872,9 +2873,10 @@ extern "C" void fn_802FDDD4(u8* this_) {
         switch (e.type) {
         case 2: {
             f32 time = e.timer / 60.0f;
-            f32 width = 96.0f * e.a;
-            f32 radius = 4.0f * ((1.0f - time) * width);
-            f32 amp = 0.25f * (e.b * time);
+            f32 radius, width, amp;
+            width = 96.0f * e.a;
+            amp = 0.25f * (e.b * time);
+            radius = 4.0f * ((1.0f - time) * width);
             f32 low = radius - width, high = width + radius;
             if (low > 0.0f) low *= low;
             high *= high;
@@ -2896,9 +2898,8 @@ extern "C" void fn_802FDDD4(u8* this_) {
             break;
         }
         case 1: {
-            f32 s = WarpSqrt802F(e.timer / 5.0f);
+            f32 amp = 8.0f * (e.b * WarpSqrt802F(e.timer / 5.0f));
             f32 radius = 48.0f * e.a;
-            f32 amp = 8.0f * (e.b * s);
             f32 rate = 180.0f / radius;
             f32 limit = radius * radius;
             for (s32 i = 1; i < *(s32*)(this_ + 0x2384); i++) {
@@ -2918,8 +2919,9 @@ extern "C" void fn_802FDDD4(u8* this_) {
             f32 amp = 0.7f * (t * (t * (e.b * WarpSwing802F(3000.0f * WarpSqrt802F(1.0f - t)))));
             if (amp < 0.0f) amp *= 0.5f;
             f32 width = 40.0f * e.a;
-            f32 rate = 180.0f / width;
-            f32 length = 2.0f * width;
+            f32 rate, length;
+            length = 2.0f * width;
+            rate = 180.0f / width;
             JGeometry::TVec3<f32> normal;
             normal.cross(e.direction, JGeometry::TVec3<f32>(0.0f, 0.0f, 1.0f));
             normal.normalize();
@@ -2937,8 +2939,8 @@ extern "C" void fn_802FDDD4(u8* this_) {
                             if (along < length) {
                                 JGeometry::TVec3<f32> shift;
                                 shift.set(e.direction);
-                                shift.scale(amp * ((length - along) * (1.0f + WarpCos802F(side * rate))));
-                                ((JGeometry::TVec3<f32>*)v)->add(shift);
+                                shift *= amp * ((length - along) * (1.0f + WarpCos802F(side * rate)));
+                                *(JGeometry::TVec3<f32>*)v += shift;
                             }
                         }
                     }
@@ -2965,9 +2967,8 @@ extern "C" void fn_802FDDD4(u8* this_) {
             break;
         }
         case 6: {
-            f32 s = WarpSqrt802F(e.timer / 300.0f);
+            f32 amp = 32.0f * (e.b * WarpSqrt802F(e.timer / 300.0f));
             f32 radius = 128.0f * e.a;
-            f32 amp = 32.0f * (e.b * s);
             f32 rate = 90.0f / radius;
             f32 limit = radius * radius;
             f32 low = 0.6f * radius, high = 0.8f * radius;
@@ -3020,9 +3021,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
                 f32 length = WarpSqrt802F(2.0f * (slope * slope + 1.0f));
                 f32 light = (1.0f + slope) / length - 0.70710677f;
                 if (light > 0.0f) light *= 2.0f;
-                f32 value = 56.0f * light + 128.0f;
-                f32 clamped = value < 0.0f ? 0.0f : value > 255.0f ? 255.0f : value;
-                s32 c = clamped;
+                s32 c = JGeometry::TUtilf::clamp(56.0f * light + 128.0f, 0.0f, 255.0f);
                 color[0] = c; color[1] = c; color[2] = c; color[3] = 128;
             } else {
                 color[0] = 128; color[1] = 128; color[2] = 128; color[3] = 128;
