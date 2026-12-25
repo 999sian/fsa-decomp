@@ -674,9 +674,9 @@ static inline void tennLaunchBall(Tenn* p, Tenn* o) {
     if (o->field_0x264 >= 4) {
         o->field_0x264 = TENN(0x268);
     }
-    lbl_8053A0F8 = lbl_8053E570 * (f32)TENN(0x254) + lbl_8053E4F8;
-    if (lbl_8053A0F8 > lbl_8053E574) {
-        lbl_8053A0F8 = lbl_8053E574;
+    lbl_8053A0F8 = 0.25f * (f32)TENN(0x254) + 2.0f;
+    if (lbl_8053A0F8 > 7.0f) {
+        lbl_8053A0F8 = 7.0f;
     }
     Actor_PlaySound(p, 0x40091, 0);
     Actor_FindNearestPlayer(p, TENN(0x198), (s16*)&ang, 0, 0, 0, o->field_0x264, 2);
