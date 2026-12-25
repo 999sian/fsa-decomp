@@ -127,17 +127,6 @@ static inline f32 MenuSlide803F(s32 elapsed, const f32 magnitude, const f32 deno
     f32 square = (f32)(elapsed * elapsed);
     return magnitude * (square / denominator);
 }
-// The tags of one option row's five panes.
-static inline u64* MenuRowTags803F(u8* base, s32 row) {
-    u64* tags = (u64*)(base + 0x690);
-    tags += row * 5;
-    return tags;
-}
-// Moves the cursor next to the selected option.
-static inline void MenuMoveCursor803F(u8* p, f32 y) {
-    J2DPane* pane = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL);
-    pane->move(*(f32*)(p + 0xf4) + ((f32*)(p + 0x184))[*(s32*)(p + 0x1a8)], y);
-}
 // Sets the five panes of one option row to their own alpha times `rate`.
 static inline void MenuFadeRow803F(u8* p, s32 row, u8* base, const f32 rate) {
     s32 first = row * 5;
