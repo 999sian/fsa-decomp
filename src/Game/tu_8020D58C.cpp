@@ -39,17 +39,16 @@ static inline bool hitRectContains(const HitRect& r, const JGeometry::TVec2<f32>
 // NONMATCHING: register allocation (retail gives the params r28-r31).
 #pragma push
 #pragma opt_lifetimes off
-static inline bool hitFirstContains(const HitRectList* l, const JGeometry::TVec2<f32>& p) {
-    return p.x >= l->rects[0].box.i.x && p.y >= l->rects[0].box.i.y && p.x < l->rects[0].box.f.x && p.y < l->rects[0].box.f.y;
+static inline bool hitRowContains(const HitRectList* l, s32 i, const JGeometry::TVec2<f32>& p) {
+    return p.x >= l->rects[i].box.i.x && p.y >= l->rects[i].box.i.y && p.x < l->rects[i].box.f.x && p.y < l->rects[i].box.f.y;
 }
 
 static inline bool hitRectSearch(const HitRectList* l, s32 kind, const JGeometry::TVec2<f32>& pos, s32 exclude, const u32* names) {
     bool hit = false;
-    const HitRectList* cur = l;
-    for (s32 i = 0; i < l->count; i++, cur = (const HitRectList*)((const u8*)cur + sizeof(HitRect))) {
-        if (cur->rects[0].kind == kind) {
-            s32 id = cur->rects[0].actorId;
-            if (id != exclude && hitFirstContains(cur, pos)) {
+    for (s32 i = 0; i < l->count; i++) {
+        if (l->rects[i].kind == kind) {
+            s32 id = l->rects[i].actorId;
+            if (id != exclude && hitRowContains(l, i, pos)) {
                 hit = true;
                 if (names != 0) {
                     u8* a = ActorPool_GetByHandle(GetActorPool(), id);
