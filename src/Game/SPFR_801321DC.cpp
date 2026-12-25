@@ -6,7 +6,7 @@
 
 extern "C" void fn_8010DF58(void);
 extern "C" void* GetDemoState(void);
-extern "C" void fn_80132454(char* a, s32 b);
+extern "C" void Spfr_SetState(char* a, s32 b);
 extern "C" s32 lbl_80465204[];
 extern const char lbl_80465270[];
 extern const f32 lbl_8053CD00;
@@ -317,7 +317,7 @@ extern f32 lbl_8053CD0C;
 extern f32 lbl_8053CD10;
 extern f32 lbl_8053CD24;
 extern "C" void detach__5ActorFv(void* a);
-extern "C" void fn_80132454(char* p, s32 state) {
+extern "C" void Spfr_SetState(char* p, s32 state) {
     s32 sfx;
     s32 id;
     s32 i;
@@ -537,56 +537,56 @@ extern "C" void fn_80132B10(char* p)
         switch (state) {
         case 0:
             if (v == lbl_80465204[5]) {
-                fn_80132454(p, 5);
+                Spfr_SetState(p, 5);
             } else if (v == lbl_80465204[6]) {
-                fn_80132454(p, 6);
+                Spfr_SetState(p, 6);
             } else if (v == lbl_80465204[7]) {
-                fn_80132454(p, 7);
+                Spfr_SetState(p, 7);
             } else if (v == lbl_80465204[8]) {
-                fn_80132454(p, 8);
+                Spfr_SetState(p, 8);
             } else if (v == lbl_80465204[9]) {
-                fn_80132454(p, 9);
+                Spfr_SetState(p, 9);
             } else if (v == lbl_80465204[10]) {
-                fn_80132454(p, 10);
+                Spfr_SetState(p, 10);
             } else if (v == lbl_80465204[11]) {
-                fn_80132454(p, 11);
+                Spfr_SetState(p, 11);
             } else if (v == lbl_80465204[12]) {
-                fn_80132454(p, 12);
+                Spfr_SetState(p, 12);
             } else if (v == lbl_80465204[13]) {
-                fn_80132454(p, 13);
+                Spfr_SetState(p, 13);
             } else if (v == lbl_80465204[14]) {
-                fn_80132454(p, 14);
+                Spfr_SetState(p, 14);
             } else if (v == lbl_80465204[15]) {
-                fn_80132454(p, 15);
+                Spfr_SetState(p, 15);
             } else if (v == lbl_80465204[16]) {
-                fn_80132454(p, 16);
+                Spfr_SetState(p, 16);
             } else if (v == lbl_80465204[17]) {
-                fn_80132454(p, 17);
+                Spfr_SetState(p, 17);
             } else if (v == lbl_80465204[18]) {
-                fn_80132454(p, 18);
+                Spfr_SetState(p, 18);
             } else if (v == lbl_80465204[19]) {
-                fn_80132454(p, 19);
+                Spfr_SetState(p, 19);
             } else if (v == lbl_80465204[20]) {
-                fn_80132454(p, 20);
+                Spfr_SetState(p, 20);
             } else if (v == lbl_80465204[21]) {
-                fn_80132454(p, 21);
+                Spfr_SetState(p, 21);
             }
             break;
         case 1:
             if (v == lbl_80465204[4]) {
-                fn_80132454(p, 4);
+                Spfr_SetState(p, 4);
             } else if (v == lbl_80465204[5]) {
-                fn_80132454(p, 5);
+                Spfr_SetState(p, 5);
             } else if (v == lbl_80465204[6]) {
-                fn_80132454(p, 6);
+                Spfr_SetState(p, 6);
             } else if (v == lbl_80465204[22]) {
-                fn_80132454(p, 0x16);
+                Spfr_SetState(p, 0x16);
             } else if (v == lbl_80465204[23]) {
-                fn_80132454(p, 0x13);
+                Spfr_SetState(p, 0x13);
             } else if (v == lbl_80465204[24]) {
-                fn_80132454(p, 0x14);
+                Spfr_SetState(p, 0x14);
             } else if (v == lbl_80465204[25]) {
-                fn_80132454(p, 0x19);
+                Spfr_SetState(p, 0x19);
             }
             break;
         }
@@ -628,7 +628,7 @@ extern "C" void fn_80132F60(char* event) {
         case 0:
             GetDemoState();
             fn_801183BC();
-            fn_80132454(event, 4);
+            Spfr_SetState(event, 4);
             break;
         case 1:
             if ((u8)((Actor*)event)->v11()) {
@@ -644,7 +644,7 @@ extern "C" void fn_80132F60(char* event) {
             *(s32*)(event + 0x288) = SpawnParticleEffect(*(void**)(event + 4), &effectPosition, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
             *(u8*)(event + 0x11d) = 1;
             Actor_PlaySound(event, 0x40090, 0);
-            fn_80132454(event, 2);
+            Spfr_SetState(event, 2);
         }
         break;
     case 2:
@@ -656,7 +656,7 @@ extern "C" void fn_80132F60(char* event) {
             handle = spfrTrySpawn(event, promptBounds, promptPosition, promptPositionCopy);
             if (handle >= 0) {
                 *(s32*)(event + 0x23c) = handle;
-                fn_80132454(event, 3);
+                Spfr_SetState(event, 3);
             }
             break;
         }
@@ -665,7 +665,7 @@ extern "C" void fn_80132F60(char* event) {
     case 3:
         fn_8022FF8C(*(s32*)(event + 0x23c), &worldBounds, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_80388CAC(*(s32*)(event + 0x23c), *(void**)(event + 0x198))) {
-            fn_80132454(event, 2);
+            Spfr_SetState(event, 2);
         }
         break;
     case 6:
@@ -756,7 +756,7 @@ extern "C" void fn_801D2608(void* a, void* b, s32 c);
 extern "C" void AnmSeqCtrl_SetSeq(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801D1F14(void* a, f32 b);
 extern "C" s32 SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
-extern "C" void fn_80132454(char* a, s32 b);
+extern "C" void Spfr_SetState(char* a, s32 b);
 extern char lbl_8049EB80[];
 extern const f32 lbl_8053CD28;
 extern f32 lbl_8053CCF0;
@@ -789,7 +789,7 @@ extern "C" void fn_801334CC(char* p) {
             *(u8*)(p + 0x11d) = 1;
             pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
             *(s32*)(p + 0x288) = SpawnParticleEffect(*(void**)(p + 0x4), &pos, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
-            fn_80132454(p, 2);
+            Spfr_SetState(p, 2);
         }
     }
 }
