@@ -317,108 +317,110 @@ extern "C" void fn_8014292C(Actor* p) {
 
 
 #pragma opt_lifetimes off
+// Sets up a POOH actor from its spawn parameter (low byte: variant, next 16 bits: angle):
+// hitbox, random timers, home position, then the variant's alpha, speed and starting state.
 extern "C" void Pooh_Init(Actor* this_) {
-    u8* p = (u8*)this_;
+    u8* self = (u8*)this_;
 
-    *(f32*)(p + 0x60) = lbl_8053CF38;
-    *(f32*)(p + 0x64) = lbl_8053CF38;
-    *(f32*)(p + 0x68) = lbl_8053CF94;
-    *(f32*)(p + 0x6c) = lbl_8053CF94;
-    *(u16*)(p + 0x94) = (u8)*(u32*)(p + 0x90);
-    *(s16*)(p + 0x26c) = (s16)((*(u32*)(p + 0x90) >> 8) & 0xffff);
-    *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x23c) = 0;
-    *(s32*)(p + 0x240) = 0;
-    *(s32*)(p + 0x244) = 0;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = 0;
-    *(s32*)(p + 0x254) = 0;
-    *(s32*)(p + 0x258) = 0;
-    *(f32*)(p + 0x270) = lbl_8053CF40;
+    *(f32*)(self + 0x60) = lbl_8053CF38;
+    *(f32*)(self + 0x64) = lbl_8053CF38;
+    *(f32*)(self + 0x68) = lbl_8053CF94;
+    *(f32*)(self + 0x6c) = lbl_8053CF94;
+    *(u16*)(self + 0x94) = (u8)*(u32*)(self + 0x90);
+    *(s16*)(self + 0x26c) = (s16)((*(u32*)(self + 0x90) >> 8) & 0xffff);
+    *(s32*)(self + 0x238) = 0;
+    *(s32*)(self + 0x23c) = 0;
+    *(s32*)(self + 0x240) = 0;
+    *(s32*)(self + 0x244) = 0;
+    *(s32*)(self + 0x248) = 0;
+    *(s32*)(self + 0x24c) = 0;
+    *(s32*)(self + 0x250) = 0;
+    *(s32*)(self + 0x254) = 0;
+    *(s32*)(self + 0x258) = 0;
+    *(f32*)(self + 0x270) = lbl_8053CF40;
     {
-        u8* g = (u8*)lbl_8053AAF8;
-        u32 seed = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(g + 0xb4) = seed;
-        u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+        u8* game = (u8*)lbl_8053AAF8;
+        u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + 0xb4) = seed;
+        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits - lbl_8053CF30;
-        *(s32*)(p + 0x23c) = (s32)(lbl_8053CF60 * random) + 60;
+        *(s32*)(self + 0x23c) = (s32)(lbl_8053CF60 * random) + 60;
     }
-    *(s32*)(p + 0x234) = 0;
-    *(s32*)(p + 0xb0) = 0;
-    *(f32*)(p + 0x260) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x264) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x268) = *(f32*)(p + 0x14);
+    *(s32*)(self + 0x234) = 0;
+    *(s32*)(self + 0xb0) = 0;
+    *(f32*)(self + 0x260) = *(f32*)(self + 0xc);
+    *(f32*)(self + 0x264) = *(f32*)(self + 0x10);
+    *(f32*)(self + 0x268) = *(f32*)(self + 0x14);
 
-    switch (*(u16*)(p + 0x94)) {
+    switch (*(u16*)(self + 0x94)) {
     case 6:
-        *(f32*)(p + 0x270) = lbl_8053CF34;
+        *(f32*)(self + 0x270) = lbl_8053CF34;
     case 2:
         {
-        u8* g = (u8*)lbl_8053AAF8;
-        u32 seed = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(g + 0xb4) = seed;
-        u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+        u8* game = (u8*)lbl_8053AAF8;
+        u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + 0xb4) = seed;
+        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits - lbl_8053CF30;
-        *(s32*)(p + 0x248) = (s32)random;
+        *(s32*)(self + 0x248) = (s32)random;
     }
         {
-        u8* g = (u8*)lbl_8053AAF8;
-        u32 seed = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(g + 0xb4) = seed;
-        u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+        u8* game = (u8*)lbl_8053AAF8;
+        u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + 0xb4) = seed;
+        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits - lbl_8053CF30;
-        *(s32*)(p + 0x238) = (s32)(lbl_8053CF58 * random) + 150;
+        *(s32*)(self + 0x238) = (s32)(lbl_8053CF58 * random) + 150;
     }
-        if (*(u16*)(p + 0x94) == 2) {
-            *(s32*)(p + 0xb0) = 0x201;
+        if (*(u16*)(self + 0x94) == 2) {
+            *(s32*)(self + 0xb0) = 0x201;
         }
-        *(f32*)(p + 0x14) = lbl_8053CF98;
-        *(s32*)(p + 0x230) = 1;
+        *(f32*)(self + 0x14) = lbl_8053CF98;
+        *(s32*)(self + 0x230) = 1;
         break;
     case 10:
         Actor_PlaySound(this_, 0x4001d, 0);
-        *(f32*)(p + 0x270) = lbl_8053CF34;
-        *(f32*)(p + 0x14) = lbl_8053CF98;
-        *(s32*)(p + 0x238) = 30;
-        *(f32*)(p + 0x3c) = lbl_8053CF9C * ((const PoohSinCos*)sincosTable___5JMath)[((u32)*(u16*)(p + 0x26c) & 0xffffU) >> 5].s;
-        *(f32*)(p + 0x40) = lbl_8053CF9C * ((const PoohSinCos*)sincosTable___5JMath)[((u32)*(u16*)(p + 0x26c) & 0xffffU) >> 5].c;
-        *(s32*)(p + 0x230) = 0;
+        *(f32*)(self + 0x270) = lbl_8053CF34;
+        *(f32*)(self + 0x14) = lbl_8053CF98;
+        *(s32*)(self + 0x238) = 30;
+        *(f32*)(self + 0x3c) = lbl_8053CF9C * ((const PoohSinCos*)sincosTable___5JMath)[((u32)*(u16*)(self + 0x26c) & 0xffffU) >> 5].s;
+        *(f32*)(self + 0x40) = lbl_8053CF9C * ((const PoohSinCos*)sincosTable___5JMath)[((u32)*(u16*)(self + 0x26c) & 0xffffU) >> 5].c;
+        *(s32*)(self + 0x230) = 0;
         break;
     case 4:
     case 9:
         Actor_PlaySound(this_, 0x4001d, 0);
-        *(f32*)(p + 0x270) = lbl_8053CF34;
+        *(f32*)(self + 0x270) = lbl_8053CF34;
     case 0:
-        if (*(u16*)(p + 0x94) == 0) {
-            *(s32*)(p + 0xb0) = 0x201;
+        if (*(u16*)(self + 0x94) == 0) {
+            *(s32*)(self + 0xb0) = 0x201;
         }
-        *(f32*)(p + 0x14) = lbl_8053CF98;
-        *(s32*)(p + 0x230) = 1;
+        *(f32*)(self + 0x14) = lbl_8053CF98;
+        *(s32*)(self + 0x230) = 1;
         break;
     case 3:
     case 7:
-        *(f32*)(p + 0x60) = lbl_8053CFA0;
-        *(f32*)(p + 0x64) = lbl_8053CFA0;
-        *(f32*)(p + 0x68) = lbl_8053CFA4;
-        *(f32*)(p + 0x6c) = lbl_8053CFA4;
-        *(f32*)(p + 0x14) = lbl_8053CF98;
-        *(s32*)(p + 0x108) = 100;
-        *(s32*)(p + 0xb0) = 0x4000000;
-        *(s32*)(p + 0x230) = 1;
+        *(f32*)(self + 0x60) = lbl_8053CFA0;
+        *(f32*)(self + 0x64) = lbl_8053CFA0;
+        *(f32*)(self + 0x68) = lbl_8053CFA4;
+        *(f32*)(self + 0x6c) = lbl_8053CFA4;
+        *(f32*)(self + 0x14) = lbl_8053CF98;
+        *(s32*)(self + 0x108) = 100;
+        *(s32*)(self + 0xb0) = 0x4000000;
+        *(s32*)(self + 0x230) = 1;
         break;
     case 1:
     case 5:
-        *(f32*)(p + 0x270) = lbl_8053CF34;
-        *(s32*)(p + 0x230) = 2;
+        *(f32*)(self + 0x270) = lbl_8053CF34;
+        *(s32*)(self + 0x230) = 2;
         break;
     }
 
-    s32 idx = 0;
-    if (*(f32*)(p + 0x3c) < lbl_8053CF34) {
-        idx = 1;
+    s32 facingLeft = 0;
+    if (*(f32*)(self + 0x3c) < lbl_8053CF34) {
+        facingLeft = 1;
     }
-    *(s32*)(p + 0x25c) = sPoohFrameTable[(idx << 3) + *(s32*)(p + 0x258)];
+    *(s32*)(self + 0x25c) = sPoohFrameTable[(facingLeft << 3) + *(s32*)(self + 0x258)];
 }
 #pragma opt_lifetimes on
 void __sinit_POOH_80142624_cpp(void) {}
