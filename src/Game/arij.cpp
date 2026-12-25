@@ -410,69 +410,72 @@ static inline void arijSpawnDust(char* p) {
     }
 }
 
+// Per-frame state machine of the ARIJ: hides on retreat, waits, emerges, stays out,
+// spits an 'ARSH' projectile at the nearest player while attacking, then sinks again.
 extern "C" void Arij_UpdateState(char* p) {
-    switch (AS32(0x248)) {
-    case 0:
-    case 1:
-    case 2:
+    switch (AS32(ARIJ_STATE)) {
+    case ARIJ_STATE_HIDDEN:
+    case ARIJ_STATE_IDLE:
+    case ARIJ_STATE_WAIT:
         break;
     default:
         fn_801F2B20(p, 0);
         break;
     }
-    switch (AS32(0x248)) {
-    case 0:
+    switch (AS32(ARIJ_STATE)) {
+    case ARIJ_STATE_HIDDEN:
         break;
-    case 1:
-        if (AS32(0x230) & 0x4000) {
-            Arij_SetState(p, 0);
+    case ARIJ_STATE_IDLE:
+        if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_RETREAT) {
+            Arij_SetState(p, ARIJ_STATE_HIDDEN);
         }
         break;
-    case 2:
-        if (AS32(0x230) & 0x4000) {
-            Arij_SetState(p, 0);
-        } else if (AS32(0x24c) >= AS32(0x250)) {
-            Arij_SetState(p, 3);
+    case ARIJ_STATE_WAIT:
+        if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_RETREAT) {
+            Arij_SetState(p, ARIJ_STATE_HIDDEN);
+        } else if (AS32(ARIJ_TIMER) >= AS32(ARIJ_WAIT)) {
+            Arij_SetState(p, ARIJ_STATE_EMERGE);
         }
         break;
-    case 3:
-        if (AS32(0x24c) > 1 && AnmSeqCtrl_IsEndStop(p + 0x270)) {
-            if (AS32(0x230) & 0x4000) {
-                Arij_SetState(p, 6);
+    case ARIJ_STATE_EMERGE:
+        if (AS32(ARIJ_TIMER) > 1 && AnmSeqCtrl_IsEndStop(p + ARIJ_ANIM)) {
+            if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_RETREAT) {
+                Arij_SetState(p, ARIJ_STATE_SINK);
             } else {
-                Arij_SetState(p, 4);
+                Arij_SetState(p, ARIJ_STATE_OUT);
             }
         }
         break;
-    case 4:
-        if (AS32(0x230) & 0x4000) {
-            Arij_SetState(p, 6);
-        } else if (AS32(0x24c) >= AS32(0x250) && AnmSeqCtrl_IsEndPass(p + 0x270)) {
+    case ARIJ_STATE_OUT:
+        if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_RETREAT) {
+            Arij_SetState(p, ARIJ_STATE_SINK);
+        } else if (AS32(ARIJ_TIMER) >= AS32(ARIJ_WAIT) && AnmSeqCtrl_IsEndPass(p + ARIJ_ANIM)) {
             Actor_PlaySound(p, 0x50035, 0);
-            Arij_SetState(p, 5);
+            Arij_SetState(p, ARIJ_STATE_ATTACK);
         }
         break;
-    case 5:
-        if (AS32(0x230) & 0x4000) {
-            Arij_SetState(p, 6);
-        } else if (AS32(0x24c) > 1) {
+    case ARIJ_STATE_ATTACK:
+        if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_RETREAT) {
+            Arij_SetState(p, ARIJ_STATE_SINK);
+        } else if (AS32(ARIJ_TIMER) > 1) {
+            // Fire two frames before the attack animation's end frame.
             if (((J3DFrameCtrl*)(p + 0x294))->checkPass(AS32(0x27c) - 2) &&
-                ItemBase_ShootAtNearestPlayer(p, 0x41525348, lbl_8053FB64, lbl_8053FB68)) {
+                ItemBase_ShootAtNearestPlayer(p, 'ARSH', lbl_8053FB64, lbl_8053FB68)) {
                 Actor_PlaySound(p, 0x50031, 0);
             }
-            if (AnmSeqCtrl_IsEndStop(p + 0x270)) {
-                Arij_SetState(p, 6);
+            if (AnmSeqCtrl_IsEndStop(p + ARIJ_ANIM)) {
+                Arij_SetState(p, ARIJ_STATE_SINK);
             }
         }
         break;
-    case 6:
-        if (AS32(0x24c) > 1 && AnmSeqCtrl_IsEndStop(p + 0x270)) {
-            if (AS32(0x230) & 0x4000) {
-                Arij_SetState(p, 0);
+    case ARIJ_STATE_SINK:
+        if (AS32(ARIJ_TIMER) > 1 && AnmSeqCtrl_IsEndStop(p + ARIJ_ANIM)) {
+            if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_RETREAT) {
+                Arij_SetState(p, ARIJ_STATE_HIDDEN);
             } else {
-                Arij_SetState(p, 2);
+                Arij_SetState(p, ARIJ_STATE_WAIT);
             }
-        } else if (AS32(0x24c) == 0x10) {
+        } else if (AS32(ARIJ_TIMER) == 16) {
             arijSpawnDust(p);
             Actor_PlaySound(p, 0x50034, 0);
         }
