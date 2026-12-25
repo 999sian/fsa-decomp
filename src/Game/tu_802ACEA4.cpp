@@ -464,8 +464,7 @@ static inline void platformFillParam(Actor* a, JGeometry::TBox2f& b) {
         s32 tx = (s32)(x - bx);
         y = a->field_0C.y;
         for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
-            s32 ty = (s32)(y - by);
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndexYX(ty, tx), *(s32*)(p + 0x240) & 0xffff);
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, (s32)(y - by)), *(s32*)(p + 0x240) & 0xffff);
             y += step;
         }
         x += step;
@@ -633,8 +632,7 @@ extern "C" void fn_802ADC18(Actor* a) {
             *(f32*)(p + 0x248) = 0.0f;
             platformRestoreTiles(a, b);
             *(s32*)(p + 0x230) = 2;
-            f32 c = lbl_805408DC;
-            JGeometry::TVec3<f32> v0(c + a->field_0C.x, c + a->field_0C.y, lbl_805408C8);
+            JGeometry::TVec3<f32> v0(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
             SpawnParticleEffect(a->field_04, &v0, 0x381, 1, 0, 0, 0, 1, lbl_805408CC);
             JGeometry::TVec3<f32> v1(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
             SpawnParticleEffect(a->field_04, &v1, 0x382, 1, 0, 0, 0, 1, lbl_805408CC);
