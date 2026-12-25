@@ -266,7 +266,7 @@ static inline void startStage(s32 stage, s32 area) {
     *(s32*)(lbl_80529DEC + 0x11c) = area;
 }
 
-extern "C" void fn_80115F9C(u8* this_, s32 state) {
+extern "C" void DMGF_SetState(u8* this_, s32 state) {
     extern void fn_801EB710(void*, s32, void*);
     extern void fn_80134DE4(void*, s32, s32);
     extern void* lbl_8053AAF8;
@@ -373,32 +373,32 @@ extern "C" s32 fn_801162D8(char* p) {
 extern "C" void fn_801162E0(void* this_) {
     extern s32 lbl_804649A4[];
     extern void* GetDemoState(void);
-    extern void fn_80115F9C(void*, s32);
+    extern void DMGF_SetState(void*, s32);
 
     if (*(s32*)((char*)GetDemoState() + 4) == 2) {
         s32 v = *(s32*)((char*)GetDemoState() + 8);
         if (v == lbl_804649A4[1]) {
-            fn_80115F9C(this_, 1);
+            DMGF_SetState(this_, 1);
         } else if (v == lbl_804649A4[2]) {
-            fn_80115F9C(this_, 2);
+            DMGF_SetState(this_, 2);
         } else if (v == lbl_804649A4[3]) {
-            fn_80115F9C(this_, 3);
+            DMGF_SetState(this_, 3);
         } else if (v == lbl_804649A4[4]) {
-            fn_80115F9C(this_, 4);
+            DMGF_SetState(this_, 4);
         } else if (v == lbl_804649A4[5]) {
-            fn_80115F9C(this_, 5);
+            DMGF_SetState(this_, 5);
         } else if (v == lbl_804649A4[6]) {
-            fn_80115F9C(this_, 6);
+            DMGF_SetState(this_, 6);
         } else if (v == lbl_804649A4[7]) {
-            fn_80115F9C(this_, 7);
+            DMGF_SetState(this_, 7);
         } else if (v == lbl_804649A4[8]) {
-            fn_80115F9C(this_, 8);
+            DMGF_SetState(this_, 8);
         } else if (v == lbl_804649A4[9]) {
-            fn_80115F9C(this_, 9);
+            DMGF_SetState(this_, 9);
         } else if (v == lbl_804649A4[10]) {
-            fn_80115F9C(this_, 10);
+            DMGF_SetState(this_, 10);
         } else if (v == lbl_804649A4[11]) {
-            fn_80115F9C(this_, 11);
+            DMGF_SetState(this_, 11);
         }
     }
 }

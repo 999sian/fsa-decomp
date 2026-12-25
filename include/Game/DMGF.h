@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Vec.h"
 
 // What the cutscene actor 'DMGF' is doing. fn_801162E0 goes from one to the next at set times of the
-// cutscene; fn_80115F9C does what each one starts with.
+// cutscene; DMGF_SetState does what each one starts with.
 enum DMGFState {
     DMGF_STATE_0 = 0,
     DMGF_STATE_1 = 1,
