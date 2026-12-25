@@ -1214,7 +1214,7 @@ u8 fn_802518AC(char*, s32);
 void fn_8024BAEC(char*);
 void fn_80231194(s32);
 void fn_8030BD3C(void*, s32);
-s32 fn_80230CFC(s32);
+s32 Player_GetFacingByIndex(s32);
 void fn_802685D4(char*);
 }
 
@@ -1344,7 +1344,7 @@ extern "C" void fn_80261750(Actor* this_) {
                         fn_8024BAEC(p);
                     }
                     fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 4));
-                    S32(p, 0x3e8) = S32(p, 0x3dc) = fn_80230CFC(S32(p, 0xd70));
+                    S32(p, 0x3e8) = S32(p, 0x3dc) = Player_GetFacingByIndex(S32(p, 0xd70));
                 }
                 if (!fn_8022D75C(S32(p, 0xd70))) {
                     if (!fn_80243194(p, S32(p, 0xd70)) && fn_8022C5EC(S32(p, 4), 0xf)) {

@@ -4559,7 +4559,7 @@ extern "C" s32 fn_8022D7F8(s32);
 extern "C" u8 fn_802265DC(JGeometry::TVec3<f32>*, s32, s32);
 extern "C" u8 fn_802684A4(char*, JGeometry::TVec3<f32>*, s32);
 extern "C" u8 fn_8022D894(s32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" s32 fn_80238EDC(s32);
 extern "C" u8 fn_8023B0F4(s32, void*, s32, s32, f32);
 extern "C" u8 fn_8025F590(char*);
@@ -4751,7 +4751,7 @@ u8 fn_8024F63C(char* p) {
             continue;
         }
         direction=S32(p,0x3dc);
-        if (direction != fn_80230CFC(r30)) {
+        if (direction != Player_GetFacingByIndex(r30)) {
             continue;
         }
         found = 0;

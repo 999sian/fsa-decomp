@@ -156,7 +156,7 @@ u8 isSamePlayerGroup(s32, s32);
 s32 fn_8022E970(s32);
 s32 fn_8023AE34(const f32*, u32, f32*);
 s32 fn_8023AB94(const f32*, u32, f32*);
-s32 fn_80230CFC(s32);
+s32 Player_GetFacingByIndex(s32);
 void Actor_FindNearestPlayer(void*, s32, s32*, s32*, f32*, f32*, s32, s32);
 s32 Game_CountActivePlayers(void*);
 u8 fn_80230188(s32);
@@ -609,7 +609,7 @@ extern "C" void fn_80122148(u8* companion) {
     if (activeSlot >= 0 && activeSlot != CompanionPlayerIndex(companion)) {
         targetPosition.z = GetPlayerPosition(activeSlot)->z;
     }
-    *(s32*)(companion + 0x98) = fn_80230CFC(CompanionPlayerIndex(companion));
+    *(s32*)(companion + 0x98) = Player_GetFacingByIndex(CompanionPlayerIndex(companion));
     switch (*(s32*)(companion + 0x98)) {
     case 0:
         targetPosition.x -= lbl_8053C9BC;
@@ -633,7 +633,7 @@ extern "C" void fn_80122148(u8* companion) {
         fn_801CD950((f32*)(companion + 0xc), targetPosition.x, 2.0f);
         fn_801CD950((f32*)(companion + 0x10), targetPosition.y, 2.0f);
     }
-    s32 facing = fn_80230CFC(CompanionPlayerIndex(companion));
+    s32 facing = Player_GetFacingByIndex(CompanionPlayerIndex(companion));
     if (facing < 0) {
         return;
     }
@@ -676,7 +676,7 @@ extern "C" void fn_80122548(u8* self) {
         } else {
             idx = fn_8022EA0C(player);
         }
-        *(s32*)(self + 0x98) = fn_80230CFC(idx);
+        *(s32*)(self + 0x98) = Player_GetFacingByIndex(idx);
         switch (*(s32*)(self + 0x98)) {
         case 0:
             pos.x -= lbl_8053C9BC;
@@ -700,7 +700,7 @@ extern "C" void fn_80122548(u8* self) {
         } else {
             idx = fn_8022EA0C(player);
         }
-        s32 n = fn_80230CFC(idx);
+        s32 n = Player_GetFacingByIndex(idx);
         if (n < 0) {
             return;
         }
@@ -817,7 +817,7 @@ extern "C" void fn_80122A9C(u8* self, f32* x, f32* y, s32* player) {
     if (((CompanionCalls*)self)->v47()) {
         offset = lbl_8053C9BC;
     }
-    switch (fn_80230CFC(*player)) {
+    switch (Player_GetFacingByIndex(*player)) {
     case 0: *x = lbl_8053C9B8 - offset; *y = lbl_8053C9B4; break;
     case 1: *x = lbl_8053C9BC + offset; *y = lbl_8053C9B4; break;
     case 2: *x = lbl_8053C9B4; *y = lbl_8053C9B8 - offset; break;
@@ -847,7 +847,7 @@ extern "C" void fn_80122B98(u8* self, f32* a, f32* b, s32* out) {
   if (((CompanionCalls*)self)->v47()) {
     v = lbl_8053C9BC;
   }
-  switch (fn_80230CFC(*out)) {
+  switch (Player_GetFacingByIndex(*out)) {
     case 0:
       *a = -v;
       break;
@@ -878,7 +878,7 @@ extern "C" void fn_80122D38(u8* self, f32* x, f32* y, s32* player) {
     if (((CompanionCalls*)self)->v47()) {
         offset = lbl_8053C9BC;
     }
-    switch (fn_80230CFC(*player)) {
+    switch (Player_GetFacingByIndex(*player)) {
     case 0: *x = lbl_8053C9B8 - offset; *y = lbl_8053C9B0; break;
     case 1: *x = lbl_8053C9C0 + offset; *y = lbl_8053C9B0; break;
     case 2: *x = lbl_8053C9B0; *y = lbl_8053C9B8 - offset; break;
@@ -894,7 +894,7 @@ extern "C" void fn_80122E34(u8* self, f32* x, f32* y, s32* player) {
     }
     s32 n = fn_8022E970(*player) - 1;
     f32 t = n * lbl_8053C9C4 - lbl_8053C9C4;
-    switch (fn_80230CFC(*player)) {
+    switch (Player_GetFacingByIndex(*player)) {
     case 0:
         *x = lbl_8053C9B8;
         *y = lbl_8053C9BC * t + offset;
@@ -920,7 +920,7 @@ extern "C" void fn_80122F6C(u8* self, f32* x, f32* y, s32* player) {
         offset = lbl_8053C9BC;
     }
     f32 t = 0.5f * (fn_8022E970(*player) - 1) - 0.5f;
-    switch (fn_80230CFC(*player)) {
+    switch (Player_GetFacingByIndex(*player)) {
     case 0:
         *x = lbl_8053C9BC * t + offset;
         *y = lbl_8053C9BC;

@@ -2885,14 +2885,14 @@ if(actor){const JGeometry::TVec3<f32>* att=table->attached;attached.set(att[S32(
 #pragma opt_common_subs reset
 extern "C" void fn_8027221C(void*, s32);
 extern "C" u32 Player_IsButtonHeld(void*, u32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" s32 Player_GetLinkTargetIndex(void*);
 extern "C" const JGeometry::TVec3<f32> lbl_8046AF00[];
 extern "C" void fn_8025E79C(u8* p) {
     fn_8027221C(p, 6);
     U8(p, 0x458) = 1;
     if (Player_IsLinked(p) && Player_GetFormation(p) != 4) {
-        s32 v = fn_80230CFC(Player_GetLinkTargetIndex(p));
+        s32 v = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
         S32(p, 0x3dc) = v;
         S32(p, 0x3e8) = v;
     } else {

@@ -2455,7 +2455,7 @@ void fn_80458F9C(void*, s32);
 extern void* gSoundMgr;
 Vec* fn_8023E7B0(s32);
 s32 GetPlayerRoom(s32);
-s32 fn_80230CFC(s32);
+s32 Player_GetFacingByIndex(s32);
 void fn_80230C6C(s32);
 u8 fn_8023E98C(s32);
 void* Player_IsButtonHeld(char*, s32);
@@ -2685,7 +2685,7 @@ void fn_80277F98(char* p) {
         F32(p, 0xc) += y - by;
         F32(p, 0xc) += lbl_805402B0;
         F32(p, 0x10) += lbl_805402B0;
-        s32 dir = fn_80230CFC(S32(p, 0xd70));
+        s32 dir = Player_GetFacingByIndex(S32(p, 0xd70));
         S32(p, 0x3dc) = dir;
         S32(p, 0x3e8) = dir;
         if (S32(p, 0x3b4) < 8 && S32(p, 0xd70) >= 0 && GetPlayerRoom(S32(p, 0xd70)) > 8) {

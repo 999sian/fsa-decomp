@@ -155,7 +155,7 @@ extern "C" void fn_8020D8C0(void* a, f32* box, s32 room, s32 id);
 extern "C" void* fn_8020D58C();
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" s32 fn_80230CFC(s32 i);
+extern "C" s32 Player_GetFacingByIndex(s32 i);
 extern "C" s32 fn_8022C004(s32 i);
 extern "C" u8 fn_8023E8F0(s32 i);
 extern "C" u8 fn_8023188C(s32 i);
@@ -253,7 +253,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                 JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 f32 x=pos->x;
                 f32 y=pos->y;
-                s32 dir=fn_80230CFC(i);
+                s32 dir=Player_GetFacingByIndex(i);
                 x+=lbl_80472190[dir][0]; y+=lbl_80472190[dir][1];
                 p->active[i]=fn_8022C004(i);
                 if(p->active[i]==1 && fn_8023E8F0(i)==1 && fn_8023188C(i)==1

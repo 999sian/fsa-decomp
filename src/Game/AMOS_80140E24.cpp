@@ -82,7 +82,7 @@ extern "C" s32 GetPlayerRoom(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, s32, s32*, s32, s32*, s32, s32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void fn_801EE8F4(void*, void*, s32, s32);
 extern "C" u8* fn_8020D58C();
 extern "C" void fn_8020D7D0(void*, s32);
@@ -213,7 +213,7 @@ extern "C" void fn_80141064(u8* this_) {
                 Actor_FindNearestPlayer(this_, (*(s32*)(this_+0x198)), 0, &a, 0, &b, 0, 0);
                 bool blocked=false;
                 if (b < 0) blocked=true;
-                else if (a != fn_80230CFC(b)) blocked=true;
+                else if (a != Player_GetFacingByIndex(b)) blocked=true;
                 if (blocked == true) {
                     (*(s32*)(this_+0x304)) = 0;
                     (*(JGeometry::TVec3f*)(this_+0x3c)).zero();
@@ -324,13 +324,13 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
             s32 dir=-1;
             (*(s32*)(this_+0x310)) = fn_80239558(&b, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
             if ((*(s32*)(this_+0x310)) >= 0) {
-                dir = fn_80230CFC((*(s32*)(this_+0x310)));
+                dir = Player_GetFacingByIndex((*(s32*)(this_+0x310)));
                 (*(s32*)(this_+0x314)) = -1;
             } else {
                 (*(s32*)(this_+0x314)) = fn_80239470(&b,(*(s32*)(this_+0x4)),(*(s32*)(this_+0x198)));
                 if ((*(s32*)(this_+0x314)) >= 0) {
                     (*(s32*)(this_+0x310)) = -1;
-                    dir = fn_80230CFC((*(s32*)(this_+0x314)));
+                    dir = Player_GetFacingByIndex((*(s32*)(this_+0x314)));
                     if (dir == 0) dir = 1;
                     else if (dir == 1) dir = 0;
                     else if (dir == 2) dir = 3;

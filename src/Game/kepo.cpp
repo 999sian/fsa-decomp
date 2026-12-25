@@ -354,7 +354,7 @@ u8 IsPlayerLinked(u32 i);
 s32 GetPlayerLinkTargetIndex(u32 i);
 s32 fn_8030AAF4(s32 i);
 u32 fn_80309D6C(void* w, s32 h, s32 flags);
-s32 fn_80230CFC(s32 i);
+s32 Player_GetFacingByIndex(s32 i);
 void* GetPlayerPosition(s32 player);
 }
 extern void* lbl_8053AD30;
@@ -427,8 +427,8 @@ static inline bool kepo_IsPlayerInBox(u8* self) {
     do {
         if (!fn_801D0B44(self, i)) continue;
         if (kepo_PadTrig(kepo_GetPadRoom(i), 0x100) == 0) continue;
-        ay = lbl_8046A640[fn_80230CFC(i) * 2 + 1];
-        ax = lbl_8046A640[fn_80230CFC(i) * 2];
+        ay = lbl_8046A640[Player_GetFacingByIndex(i) * 2 + 1];
+        ax = lbl_8046A640[Player_GetFacingByIndex(i) * 2];
         f32* playerPos = (f32*)GetPlayerPosition(i);
         f32 x = ax + playerPos[0];
         f32 y = ay + playerPos[1];

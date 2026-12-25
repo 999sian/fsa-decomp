@@ -266,7 +266,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern u8 IsPlayerLinked(s32 i);
     extern s32 GetPlayerLinkTargetIndex(s32 i);
     extern s32 fn_8022F340(s32 i);
-    extern s32 fn_80230CFC(s32 i);
+    extern s32 Player_GetFacingByIndex(s32 i);
     extern u16 fn_801F6874(u16 dir);
     extern u8 isSamePlayerGroup(s32 i, s32 j);
     extern s32 fn_80236228(s32 i);
@@ -602,7 +602,7 @@ extern "C" void fn_8032F96C(char* this_) {
             case 8:
                 *(s32*)(this_ + 0x238) = 0;
                 *(s32*)(this_ + 0x240) = 1000;
-                *(u16*)(this_ + 0x29c) = fn_801F6874(fn_80230CFC(*(s32*)(this_ + 0x25c)));
+                *(u16*)(this_ + 0x29c) = fn_801F6874(Player_GetFacingByIndex(*(s32*)(this_ + 0x25c)));
                 *(u16*)(this_ + 0x29e) = *(u16*)(this_ + 0x29c);
                 if (*(s32*)(this_ + 0x290) == 2) {
                     *(s32*)(this_ + 0x230) = 4;
@@ -628,7 +628,7 @@ extern "C" void fn_8032F96C(char* this_) {
             if (*(u8*)(this_ + 0x2a8) == 0) {
                 *(s32*)(this_ + 0x25c) = *(s32*)(this_ + 0xc8);
             }
-            *(s32*)(this_ + 0x98) = fn_80230CFC(*(s32*)(this_ + 0xc8));
+            *(s32*)(this_ + 0x98) = Player_GetFacingByIndex(*(s32*)(this_ + 0xc8));
             pos->set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(*(s32*)(this_ + 0xc8)));
             *(s32*)(this_ + 4) = GetPlayerRoom(*(s32*)(this_ + 0xc8));
             *(u8*)(this_ + 0x288) = fn_8023BCD4(*(s32*)(this_ + 0xc8));

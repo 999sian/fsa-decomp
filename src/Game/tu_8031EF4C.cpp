@@ -132,7 +132,7 @@ extern "C" Actor* fn_8031EF4C(Actor* p, s16 freeFlag) {
 extern "C" s32 fn_8023A89C(void*, s32, void*);
 extern "C" const JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" void fn_8023A654(s32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_Spawn(void*, u32, u32, const void*, s32);
 extern "C" Actor* ActorPool_GetByHandle(void*, s32);
@@ -166,7 +166,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
         JGeometry::TVec3<f32> pos = *GetPlayerPosition(player);
         JGeometry::TVec3<f32> vel;
         fn_8023A654(player);
-        s32 dir = fn_80230CFC(player);
+        s32 dir = Player_GetFacingByIndex(player);
         if (dir == 0) {
             pos.x += 14.0f;
             vel.set(1.0f, 0.0f, 3.0f);
@@ -212,7 +212,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             if (fn_802373EC(i) != 9) continue;
             if (fn_8023725C(i) != 2) continue;
             JGeometry::TVec3<f32> pos = *GetPlayerPosition(i);
-            switch (fn_80230CFC(i)) {
+            switch (Player_GetFacingByIndex(i)) {
             case 0: pos += JGeometry::TVec3<f32>(16.0f, 0.0f, 0.0f); break;
             case 1: pos += JGeometry::TVec3<f32>(-16.0f, 0.0f, 0.0f); break;
             case 2: pos += JGeometry::TVec3<f32>(0.0f, 16.0f, 0.0f); break;

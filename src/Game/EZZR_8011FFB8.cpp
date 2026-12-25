@@ -134,7 +134,7 @@ extern "C" void fn_8012202C(void*);
 extern "C" void fn_80121FA8(void*);
 extern "C" void fn_80121D68(void*);
 extern "C" s32 fn_8012285C(void*);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
@@ -197,10 +197,10 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
         AnmSeqCtrl_SetSeq((u8*)self + 0x230, 2, 2, 0);
         break;
     case 11:
-        AnmSeqCtrl_SetSeq((u8*)self + 0x230, fn_80230CFC(fn_8012285C(self)), 2, 0);
+        AnmSeqCtrl_SetSeq((u8*)self + 0x230, Player_GetFacingByIndex(fn_8012285C(self)), 2, 0);
         break;
     case 12:
-        AnmSeqCtrl_SetSeq((u8*)self + 0x230, fn_80230CFC(fn_8012285C(self)), 2, 0);
+        AnmSeqCtrl_SetSeq((u8*)self + 0x230, Player_GetFacingByIndex(fn_8012285C(self)), 2, 0);
         break;
     case 13: {
         JGeometry::TVec3f nextEnd, curEnd;

@@ -41,7 +41,7 @@ s32 Talk_GetRequestingPlayer(s32);
 f32* GetPlayerPosition(s32);
 bool fn_802300EC(s32);
 bool fn_8038C678(s32, s32, s32, s32, void*, s32);
-s32 fn_80230CFC(s32);
+s32 Player_GetFacingByIndex(s32);
 }
 
 struct UnkObj8033D4CC {
@@ -301,7 +301,7 @@ s32 Talk_GetRequestingPlayer(s32);
 f32* GetPlayerPosition(s32);
 bool fn_802300EC(s32);
 bool fn_8038C678(s32, s32, s32, s32, void*, s32);
-s32 fn_80230CFC(s32);
+s32 Player_GetFacingByIndex(s32);
 extern f32 lbl_805421A0;
 bool fn_8033D264(void*, u8);
 // Handle a coordinated push, return the object toward its anchor, or open its interaction prompt.
@@ -451,7 +451,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
             return;
         }
         object->m234 = 1;
-        object->m254 = fn_80230CFC(object->m258);
+        object->m254 = Player_GetFacingByIndex(object->m258);
         object->m254 ^= 1;
     }
 }
@@ -537,7 +537,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
                         tmp2 = this_->mPos;
                         if (fn_8038C678(this_->m258, this_->m268, handle, room, &tmp2, 0)) {
                             this_->m234 = 1;
-                            this_->m254 = fn_80230CFC(this_->m258);
+                            this_->m254 = Player_GetFacingByIndex(this_->m258);
                             this_->m254 ^= 1;
                         }
                     }
@@ -577,7 +577,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
                             tmp3 = this_->mPos;
                             if (fn_8038C678(this_->m258, this_->m268, handle, room, &tmp3, 0)) {
                                 this_->m234 = 1;
-                                this_->m254 = fn_80230CFC(this_->m258);
+                                this_->m254 = Player_GetFacingByIndex(this_->m258);
                                 this_->m254 ^= 1;
                             }
                         }

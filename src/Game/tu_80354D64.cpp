@@ -330,7 +330,7 @@ extern "C" void* fn_8020D58C();
 extern "C" void fn_8020D8C0(void* a, void* box, s32 room, s32 handle);
 extern "C" void UpdateEmitterPosition(void* emitter, void* pos, s32 a, s32 b, s32 c);
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" u8 fn_8022C004(s32);
 extern "C" u8 fn_8023E8F0(s32);
 extern "C" u8 fn_8023188C(s32);
@@ -417,7 +417,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
                 f32* loc = (f32*)GetPlayerPosition(i);
                 f32 x = loc[0];
                 f32 y = loc[1];
-                s32 side = fn_80230CFC(i);
+                s32 side = Player_GetFacingByIndex(i);
                 x += mrtaSlideStep[side][0];
                 y += mrtaSlideStep[side][1];
                 this_->mTouching[i] = fn_8022C004(i);

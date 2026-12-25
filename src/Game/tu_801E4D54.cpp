@@ -182,7 +182,7 @@ extern "C" s32 fn_802300EC(s32 i);
 extern "C" s32 fn_80236BEC(s32 i);
 extern "C" void fn_80230C6C(s32 i);
 extern "C" void fn_80230AD4(s32 i);
-extern "C" s32 fn_80230CFC(s32 i);
+extern "C" s32 Player_GetFacingByIndex(s32 i);
 extern "C" void fn_8021BD18(u8* p, s32 v);
 extern "C" void fn_8021BCBC(u8* p);
 extern "C" void fn_80230498(s32 i, f32* v, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -256,7 +256,7 @@ clear_slot:
                 fn_80230C6C(j);
                 fn_80230AD4(j);
                 slot->mPlayers[0].mCaught = 1;
-                fn_8021BD18((u8*)&slot->mPlayers[0].mSpinFrame, fn_80230CFC(j));
+                fn_8021BD18((u8*)&slot->mPlayers[0].mSpinFrame, Player_GetFacingByIndex(j));
             }
             if (!(u8)fn_80230188(j)) {
                 if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(u8)fn_80236BEC(j)) {

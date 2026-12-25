@@ -250,7 +250,7 @@ extern const f32 lbl_805413E8;
 #include "Game/ItemBase.h"
 extern "C" s32 fn_8023AF14(void*, s32, s32, f32);
 extern "C" u16 MapData_GetTile(void*, s32, u32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
 extern "C" bool IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
@@ -338,13 +338,13 @@ extern "C" void fn_802EB90C(TkraChest* this_) {
     case TKRA_CLOSED: {
         u8 isFacing = 0;
         if (chest->openingPlayer < 0) break;
-        // fn_80230CFC: the player's direction, 0 right, 1 left, 2 down, 3 up
+        // Player_GetFacingByIndex: the player's direction, 0 right, 1 left, 2 down, 3 up
         if (tkraRoomMode((char*)chest)) {
-            if (fn_80230CFC(chest->openingPlayer) == 3 || fn_80230CFC(chest->openingPlayer) == 0 ||
-                fn_80230CFC(chest->openingPlayer) == 1) {
+            if (Player_GetFacingByIndex(chest->openingPlayer) == 3 || Player_GetFacingByIndex(chest->openingPlayer) == 0 ||
+                Player_GetFacingByIndex(chest->openingPlayer) == 1) {
                 isFacing = 1;
             }
-        } else if (fn_80230CFC(chest->openingPlayer) == 3) {
+        } else if (Player_GetFacingByIndex(chest->openingPlayer) == 3) {
             isFacing = 1;
         }
         if (isFacing == 1) {

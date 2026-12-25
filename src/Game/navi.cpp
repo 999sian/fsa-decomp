@@ -68,7 +68,7 @@ extern "C" void Actor_DetachFromArea(void* p);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void fn_80230FD0(s32 player, s32 id);
-extern "C" s32 fn_80230CFC(s32 i);
+extern "C" s32 Player_GetFacingByIndex(s32 i);
 extern "C" void fn_80230498(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
@@ -170,7 +170,7 @@ static inline void navi_showColors(char* p) {
     for (s32 i = 0; i < 4; i++) {
         if (Player_IsEnabled(i) && GetPlayerRoom(i) == navi_room(p)) {
             NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
-            fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, &v, Player_GetFacingByIndex(i) + 0x3c, 0xff, -0x80, -0x80, 1);
         }
     }
 }
@@ -181,7 +181,7 @@ static inline void navi_assignColors(char* p) {
             if (*(u32*)(p + 0x230) & 0x4000) {
                 c = 3;
             } else if (IsPlayerLinked(i)) {
-                c = fn_80230CFC(GetPlayerLinkTargetIndex(i));
+                c = Player_GetFacingByIndex(GetPlayerLinkTargetIndex(i));
             } else {
                 c = GetOppositeDir(Actor_GetDirToPlayer(p, p + 0xc, i, 0));
             }

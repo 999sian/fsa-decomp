@@ -52,7 +52,7 @@ extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" s32 GetOppositeDir(s32);
 extern "C" void fn_80230C6C(s32);
 extern const f32 lbl_8053C5E8;
@@ -690,7 +690,7 @@ extern "C" void fn_8011093C(void* this_) {
         messagePosArg = messagePos;
         if (!fn_8038AD24(talker, 0x2d2, handle, room, &messagePosArg, 0x20)) { talker = -1; goto checked; }
         self->mTalkingPlayer = talker;
-        s32 talkSeq = GetOppositeDir(fn_80230CFC(self->mTalkingPlayer)) + DMZL_ANM_STAND;
+        s32 talkSeq = GetOppositeDir(Player_GetFacingByIndex(self->mTalkingPlayer)) + DMZL_ANM_STAND;
         AnmSeqCtrl_SetSeq(&self->mAnim, talkSeq, 2, 0);
         fn_801D1F14(&self->mAnim, lbl_8053C55C);
         for (i = 0; i < 4; i++) fn_80230C6C(i);
@@ -756,7 +756,7 @@ pos=*(JGeometry::TVec3<f32>*)(p+0xc);pos.y+=lbl_8053C570;
 s32 handle=*(s32*)(p+0x198),room=*(s32*)(p+4);argPos=pos;
 if(!fn_8038AD24(result,effect,handle,room,&argPos,0x20)){result=-1;goto checked;}
 *(s32*)(p+0x23c)=result;
-s32 anim2=GetOppositeDir(fn_80230CFC(*(s32*)(p+0x23c)))+6;
+s32 anim2=GetOppositeDir(Player_GetFacingByIndex(*(s32*)(p+0x23c)))+6;
 AnmSeqCtrl_SetSeq(p+0x2f4,anim2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);
 for(i=0;i<4;i++)fn_80230C6C(i);
 checked:if(result>=0){switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,2);break;case 2:fn_8010E2D4(p,2);break;case 3:break;} *(s32*)(p+0x238)=2;}break;

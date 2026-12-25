@@ -1178,7 +1178,7 @@ extern const f32 lbl_80540CD8;
 extern const f32 lbl_80540CB8;
 extern const f32 lbl_8046D560[];
 extern "C" u8 fn_80239C00(s32 player, void* rect, s32 room);
-extern "C" s32 fn_80230CFC(s32 player);
+extern "C" s32 Player_GetFacingByIndex(s32 player);
 extern "C" u8 fn_8022F6E8(s32 player, s32 id);
 extern "C" u32 fn_801F2740(char* p, s32 flags);
 extern "C" void detach__5ActorFv(char* p);
@@ -1263,7 +1263,7 @@ create:
                     JGeometry::TVec3<f32> pos(*(Vec*)GetPlayerPosition(i));
                     s32 dx=(s32)(f32)__fabs(*(f32*)(p+0xc)-pos.x);
                     s32 dy=(s32)(f32)__fabs(*(f32*)(p+0x10)-pos.y);
-                    s32 dir=fn_80230CFC(i);
+                    s32 dir=Player_GetFacingByIndex(i);
                     if ((dx>=0 && dx<=15 && dir==0) || dir==1) {
                         if (*(f32*)(p+0xc)>pos.x) {
                             *(f32*)(p+0xc)+=(15-dx)>>1;

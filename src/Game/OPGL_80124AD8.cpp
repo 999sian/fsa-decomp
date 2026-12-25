@@ -157,7 +157,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void Actor_DetachFromArea(void*);
 extern "C" void fn_8012202C(void*);
 extern "C" void fn_80121FA8(void*);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_80121F34(void*);
 extern "C" void fn_801F6884(void*);
@@ -215,12 +215,12 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
         AnmSeqCtrl_SetSeq(p + 0x230, 2, 2, 0);
         break;
     case 7:
-        AnmSeqCtrl_SetSeq(p + 0x230, fn_80230CFC(fn_8012285C(p)), 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, Player_GetFacingByIndex(fn_8012285C(p)), 2, 0);
         *(u8*)(p + 0x333) = 0;
         *(s32*)(p + 0x354) = 0;
         break;
     case 8:
-        AnmSeqCtrl_SetSeq(p + 0x230, fn_80230CFC(fn_8012285C(p)), 2, 0);
+        AnmSeqCtrl_SetSeq(p + 0x230, Player_GetFacingByIndex(fn_8012285C(p)), 2, 0);
         break;
     case 9:
         AnmSeqCtrl_SetSeq(p + 0x230, *(s32*)(p + 0x98) + 0xA, 0, 0);

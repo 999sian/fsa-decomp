@@ -72,7 +72,7 @@ extern void* lbl_8053AC98;
 extern "C" void fn_80239914(FgveBox* box, u32 room, u32 id);
 extern "C" s32 fn_80239558(FgveBox* box, u32 room, u32 id);
 extern "C" s32 fn_8023AF14(FgveBox* box, u32 room, s32 a, f32 f);
-extern "C" s32 fn_80230CFC(s32 player);
+extern "C" s32 Player_GetFacingByIndex(s32 player);
 extern "C" u8 fn_8023513C(s32 player);
 extern "C" void fn_8029E050(void* mgr, JGeometry::TVec3<f32>* pos, u32 room, u16 a, u16 b, u16 c, u16 d);
 extern "C" void fn_802A3948(void* mgr, JGeometry::TVec3<f32>* pos, s32 player, u32 room, s32 id);
@@ -114,11 +114,11 @@ extern "C" void fn_802DFD90(GrveActor* this_) {
     switch (this_->mState) {
     case 0: {
         s32 digger = fn_8023AF14(&box, this_->mRoomId, 0, 0.0f);
-        if (player >= 0 && fn_80230CFC(player) == 3) {
+        if (player >= 0 && Player_GetFacingByIndex(player) == 3) {
             this_->mState = 1;
             this_->mPushingPlayer = player;
             this_->mPushProgress = 0.0f;
-        } else if (digger >= 0 && fn_8023513C(digger) && fn_80230CFC(digger) == 3) {
+        } else if (digger >= 0 && fn_8023513C(digger) && Player_GetFacingByIndex(digger) == 3) {
             this_->mPushingPlayer = digger;
             this_->mPushProgress = 0.0f;
             fgveOpen(this_);
@@ -126,7 +126,7 @@ extern "C" void fn_802DFD90(GrveActor* this_) {
         break;
     }
     case 1:
-        if (player >= 0 && this_->mPushingPlayer == player && fn_80230CFC(player) == 3) {
+        if (player >= 0 && this_->mPushingPlayer == player && Player_GetFacingByIndex(player) == 3) {
             this_->mPushProgress += 1.0f;
             if (this_->mPushProgress >= 25.0f) {
                 fgveOpen(this_);

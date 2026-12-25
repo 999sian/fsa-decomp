@@ -213,7 +213,7 @@ extern "C" void fn_80204D6C(TzokActor* self) {
     }
 }
 
-extern "C" void* fn_80230CFC(void* a);
+extern "C" void* Player_GetFacingByIndex(void* a);
 extern "C" s16 fn_801F6874(void* a);
 extern "C" f32* fn_8023E7B0(void* a);
 extern "C" s32 GetPlayerRoom(void* a);
@@ -226,7 +226,7 @@ extern "C" void fn_80204DAC(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x248) == 3) {
         if (*(u8*)(p + 0xc4) != 0) {
-            *(void**)(p + 0x98) = fn_80230CFC(*(void**)(p + 0xc8));
+            *(void**)(p + 0x98) = Player_GetFacingByIndex(*(void**)(p + 0xc8));
             *(s16*)(p + 0x33c) = fn_801F6874(*(void**)(p + 0x98));
             TzokVec3* src = (TzokVec3*)fn_8023E7B0(*(void**)(p + 0xc8));
             *(f32*)(p + 0xc) = src->x;

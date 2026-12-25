@@ -16,7 +16,7 @@ extern "C" const f32 lbl_80541B40;
 extern "C" const f32 lbl_80541B44;
 extern "C" u8 fn_801F2740(char* p, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" s32 fn_80230CFC(s32 i);
+extern "C" s32 Player_GetFacingByIndex(s32 i);
 extern "C" u8 fn_801F2618(char* p, s32 a, s32 b);
 
 extern "C" const f32 lbl_80541AE0;
@@ -628,7 +628,7 @@ extern "C" void fn_80321200(char* p) {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
-                    I6(p,0x290)=(fn_80230CFC(I6(p,0xc8))&1)<<1;
+                    I6(p,0x290)=(Player_GetFacingByIndex(I6(p,0xc8))&1)<<1;
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
                 } else {
                     F6(p,0x44)+=lbl_80541B1C;
@@ -917,7 +917,7 @@ extern "C" void fn_80322964(char* p) {
                 JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 s32 ix = (f32)__fabs(*(f32*)(p + 0xc) - vec.x);
                 s32 iy = (f32)__fabs(*(f32*)(p + 0x10) - vec.y);
-                s32 mode = fn_80230CFC(i);
+                s32 mode = Player_GetFacingByIndex(i);
                 if ((ix >= 0 && ix <= 15 && mode == 0) || mode == 1) {
                     if (*(f32*)(p + 0xc) > vec.x) {
                         *(f32*)(p + 0xc) += (f32)((15 - ix) >> 1);

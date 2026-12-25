@@ -122,7 +122,7 @@ extern float lbl_80542E30;
 extern const float lbl_80542E34;
 extern const float lbl_80542E3C;
 extern "C" const f32 lbl_80542E38;
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 
 // The formation's four members, as fn_80370200 reads them.
 struct FormationMembers {
@@ -291,7 +291,7 @@ extern "C" s32 fn_80370200(FormationMembers* self) {
         } else {
             if (self->mDirection[i] != 0) continue;
         }
-        if (lbl_80474F4C[self->mDirection[i]] == fn_80230CFC(idx)) {
+        if (lbl_80474F4C[self->mDirection[i]] == Player_GetFacingByIndex(idx)) {
             found[i] = 1;
             any = true;
         }

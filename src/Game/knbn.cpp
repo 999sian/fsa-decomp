@@ -51,7 +51,7 @@ extern "C" void fn_8022FEB8(JGeometry::TBox2<f32>* box, u32 id, u32 p3, int p4, 
 extern "C" s32 Talk_GetRequestingPlayer(u32 p);
 extern "C" Vec* GetPlayerPosition(s32 obj);
 extern "C" u8 fn_8038C678(s32 obj, u32 p2, u32 p3, u32 p4, JGeometry::TVec3<f32>* pos, u32 p6);
-extern "C" s32 fn_80230CFC(s32 obj);
+extern "C" s32 Player_GetFacingByIndex(s32 obj);
 extern "C" u8 fn_80388CAC(s32 obj, u32 p);
 extern "C" u8 fn_80138AB0(void);
 extern u8* lbl_8053AAF8;
@@ -93,7 +93,7 @@ extern "C" void fn_8038FA58(KnbnActor* p) {
                     }
                 }
             } else {
-                if (p->mReaderPlayer >= 0 && fn_80230CFC(p->mReaderPlayer) == 3
+                if (p->mReaderPlayer >= 0 && Player_GetFacingByIndex(p->mReaderPlayer) == 3
                     && p->mPosXY.y <= GetPlayerPosition(p->mReaderPlayer)->y) {
                     u32 a = p->mRoomHandle;
                     u32 b = p->mRoomId;

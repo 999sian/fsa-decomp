@@ -9,7 +9,7 @@
 extern "C" char lbl_804ABA90[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void ReleaseEmitter(void* handle);
-extern "C" int fn_80230CFC(int index);
+extern "C" int Player_GetFacingByIndex(int index);
 extern "C" int fn_80230498(int index, const void* pos, s32 a1, u8 a2, s8 a3, s8 a4, u8 a5);
 extern "C" const JGeometry::TVec3<f32> lbl_80471AE0[4][4];
 extern "C" u8 isSamePlayerGroup(s32 i, s32 b);
@@ -42,7 +42,7 @@ extern "C" s32 fn_80336040(Actor* self) {
         slot = 2;
     }
 
-    idx = fn_80230CFC(*(s32*)(p + 0x24c));
+    idx = Player_GetFacingByIndex(*(s32*)(p + 0x24c));
     if (idx == 0) {
         *(s32*)(p + 0x270) = 0x2b0;
     } else if (idx == 1) {

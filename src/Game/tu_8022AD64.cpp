@@ -1375,7 +1375,7 @@ void fn_80230C6C(int index)
     if (isPlayerEnabled(index)) fn_8025F698(lbl_8053AC90->players[index], 0);
 }
 
-int fn_80230CFC(int index)
+int Player_GetFacingByIndex(int index)
 {
     if (lbl_8053AC90 == NULL) return 2;
     if (isPlayerEnabled(index) == 0) return 2;

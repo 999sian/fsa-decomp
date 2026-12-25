@@ -86,7 +86,7 @@ extern "C" void SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" u8 fn_80230188(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 fn_801F6758(f32*,s32,f32);
 static inline u8 osinRoomCheck(Actor* actor, const f32 margin) {
@@ -154,7 +154,7 @@ extern "C" void fn_803279D0(Osin* p) {
             if(fn_80230188(i) && p->moving==1) {
                 JGeometry::TVec3<f32> pos(*GetPlayerPosition(i));
                 pos+=*(JGeometry::TVec3<f32>*)&p->field_3C;
-                fn_80230498(i,&pos,fn_80230CFC(i)+60,0xff,-128,-128,1);
+                fn_80230498(i,&pos,Player_GetFacingByIndex(i)+60,0xff,-128,-128,1);
             }
         }
     }

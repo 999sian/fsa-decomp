@@ -316,7 +316,7 @@ extern "C" void fn_802C0278(char* p) {
 }
 
 extern "C" u8 fn_801F2740(void* a, s32 b);
-extern "C" s32 fn_80230CFC(s32 a);
+extern "C" s32 Player_GetFacingByIndex(s32 a);
 extern "C" void fn_802C0570(char* p) {
     s32 room;
     *(f32*)(p + 0x60) = -7.0f;
@@ -332,7 +332,7 @@ extern "C" void fn_802C0570(char* p) {
                 JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 s32 ix = (f32)__fabs(*(f32*)(p + 0xc) - vec.x);
                 s32 iy = (f32)__fabs(*(f32*)(p + 0x10) - vec.y);
-                s32 mode = fn_80230CFC(i);
+                s32 mode = Player_GetFacingByIndex(i);
                 if ((ix >= 0 && ix <= 15 && mode == 0) || mode == 1) {
                     if (*(f32*)(p + 0xc) > vec.x) {
                         *(f32*)(p + 0xc) += (f32)((15 - ix) >> 1);

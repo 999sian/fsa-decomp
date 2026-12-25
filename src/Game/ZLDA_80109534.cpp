@@ -38,7 +38,7 @@ extern "C" void AnmSeqCtrl_SetSeq(u8*, s32, s32, s32);
 extern "C" void fn_801D1F14(u8*, f32);
 extern "C" void* GetAreaManager();
 extern "C" void fn_802D7704(void*, s32, u8, s32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void fn_80230AD4(s32);
 extern "C" void fn_80230224(s32, s32);
 extern "C" void fn_8023764C(s32, s32);
@@ -207,10 +207,10 @@ extern "C" s32 fn_801096C8(u8* zelda, u32 nextState) {
         break;
     }
     case 9:
-        AnmSeqCtrl_SetSeq(zelda + 0x33c, fn_80230CFC(*(s32*)(zelda + 0x300)), 2, 0);
+        AnmSeqCtrl_SetSeq(zelda + 0x33c, Player_GetFacingByIndex(*(s32*)(zelda + 0x300)), 2, 0);
         break;
     case 10:
-        AnmSeqCtrl_SetSeq(zelda + 0x33c, fn_80230CFC(*(s32*)(zelda + 0x300)), 2, 0);
+        AnmSeqCtrl_SetSeq(zelda + 0x33c, Player_GetFacingByIndex(*(s32*)(zelda + 0x300)), 2, 0);
         break;
     case 11:
         AnmSeqCtrl_SetSeq(zelda + 0x33c, *(s32*)(zelda + 0x98) + 10, 0, 0);
@@ -477,7 +477,7 @@ extern "C" void fn_80109FA4(u8* p) {
    (*(s32*)(p+0x314))++;if((*(s32*)(p+0x314))>=15){(*(s32*)(p+0x314))=0;fn_801096C8(p,5);}break;
  case 9:
    if((*(s32*)(p+0x300))>=0){
-     (*(u8*)(p+0x339))=0;pos9=*(JGeometry::TVec3<f32>*)GetPlayerPosition((*(s32*)(p+0x300)));(*(s32*)(p+0x98))=fn_80230CFC((*(s32*)(p+0x300)));
+     (*(u8*)(p+0x339))=0;pos9=*(JGeometry::TVec3<f32>*)GetPlayerPosition((*(s32*)(p+0x300)));(*(s32*)(p+0x98))=Player_GetFacingByIndex((*(s32*)(p+0x300)));
      switch((*(s32*)(p+0x98))){case 0:pos9.x-=lbl_8053C3EC;break;case 1:pos9.x+=lbl_8053C3EC;break;case 2:pos9.y-=lbl_8053C3EC;break;case 3:pos9.y+=lbl_8053C3EC;break;}
      (*(f32*)(p+0x330))=lbl_8053C3F0;
      fn_801CD950((f32*)(p+0xc),pos9.x,lbl_8053C3F8);fn_801CD950((f32*)(p+0x10),pos9.y,lbl_8053C3F8);
@@ -486,7 +486,7 @@ extern "C" void fn_80109FA4(u8* p) {
  case 10:
    (*(s32*)(p+4))=GetPlayerRoom((*(s32*)(p+0x300)));
    if((*(s32*)(p+0x300))>=0){
-     (*(u8*)(p+0x339))=0;pos10=*(JGeometry::TVec3<f32>*)GetPlayerPosition((*(s32*)(p+0x300)));(*(s32*)(p+0x98))=fn_80230CFC((*(s32*)(p+0x300)));
+     (*(u8*)(p+0x339))=0;pos10=*(JGeometry::TVec3<f32>*)GetPlayerPosition((*(s32*)(p+0x300)));(*(s32*)(p+0x98))=Player_GetFacingByIndex((*(s32*)(p+0x300)));
      switch((*(s32*)(p+0x98))){case 0:pos10.x-=lbl_8053C3EC;break;case 1:pos10.x+=lbl_8053C3EC;break;case 2:pos10.y-=lbl_8053C3EC;break;case 3:pos10.y+=lbl_8053C3EC;break;}
      (*(f32*)(p+0x330))=lbl_8053C3F0;
      player=fn_8023E10C((*(s32*)(p+0x300)));

@@ -485,7 +485,7 @@ s32 fn_8023E10C(s32 h);
 void Player_RequestState(char* p, s32 state);
 void* fn_8023E32C(s32 h);
 void fn_8030BD3C(void* a, s32 h);
-s32 fn_80230CFC(s32 h);
+s32 Player_GetFacingByIndex(s32 h);
 void* ActorPool_GetByHandle(void* mgr, s32 handle);
 u8 fn_8025EFFC(char* p, s32 handle, s32 a, s32 b);
 void fn_8025F698(char* p, s32 a);
@@ -650,7 +650,7 @@ extern "C" void fn_802870C8(char* p) {
                 if (wasLower) {
                     *(JGeometry::TVec3f*)(p + 0xcb0) = *(JGeometry::TVec3f*)fn_8023E32C(Player_GetLinkTargetIndex(p));
                 }
-                *(s32*)(p + 0x3dc) = *(s32*)(p + 0x3e8) = fn_80230CFC(Player_GetLinkTargetIndex(p));
+                *(s32*)(p + 0x3dc) = *(s32*)(p + 0x3e8) = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
                 fn_8030BD3C(*(void**)(p + 0xbec), *(s32*)(p + 4));
             }
         }

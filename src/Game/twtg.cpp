@@ -138,7 +138,7 @@ void Twtg::update() {
 extern "C" void fn_8022FEB8(TwtgBox*, s32, void*, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" u8 fn_8038AD24(s32, s32, void*, s32, JGeometry::TVec3f, s32);
 extern "C" void fn_8022FF8C(s32, TwtgBox*, s32, void*, s32, s32);
 extern "C" u8 fn_80388CAC(s32, void*);
@@ -158,7 +158,7 @@ extern "C" void fn_80313C20(char* p) {
     if (*(s32*)(p + 0x234) != 1) {
         fn_8022FEB8(&b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
         slot = Talk_GetRequestingPlayer(*(void**)(p + 0x198));
-        if (slot >= 0 && fn_802300EC() && fn_80230CFC(slot) == 3) {
+        if (slot >= 0 && fn_802300EC() && Player_GetFacingByIndex(slot) == 3) {
             msg = *(s32*)(p + 0x268);
             void* room = *(void**)(p + 0x198);
             s32 player = *(s32*)(p + 4);
@@ -345,7 +345,7 @@ extern "C" void fn_80315EE8(char* p) {
         b.max.x += *(f32*)(p + 0xc);
         b.max.y += *(f32*)(p + 0x10);
         for (i = 0; i < 4; i++) {
-            if (Player_IsBeingCarried(i) == 0 && fn_8022F478(i) == 0 && ((u8 (*)(s32))fn_802300EC)(i) != 0 && fn_80230CFC(i) == 2) {
+            if (Player_IsBeingCarried(i) == 0 && fn_8022F478(i) == 0 && ((u8 (*)(s32))fn_802300EC)(i) != 0 && Player_GetFacingByIndex(i) == 2) {
                 JGeometry::TVec3f* pt = GetPlayerPosition(i);
                 f32 py;
                 f32 px = pt->x;

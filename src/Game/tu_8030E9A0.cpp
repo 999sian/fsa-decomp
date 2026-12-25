@@ -320,7 +320,7 @@ extern "C" const f32 lbl_80541768;
 extern "C" const f32 lbl_8054176C;
 extern "C" const f32 lbl_80541770;
 extern "C" const f32 lbl_80541774;
-extern "C" s32 fn_80230CFC(void*);
+extern "C" s32 Player_GetFacingByIndex(void*);
 extern "C" s32 fn_801F2618(void*, s32, s32);
 #pragma opt_propagation off
 extern "C" void fn_8030F9E4(u8* this_) {
@@ -355,7 +355,7 @@ extern "C" void fn_8030F9E4(u8* this_) {
     *(s32*)(this_ + 0x254) = 0;
     s32 i = 0;
     while (fn_801F2618(this_, 0, 0) & 0xff) {
-        f32* v = &lbl_80471368[(fn_80230CFC(*(void**)(this_ + 0x110)) ^ 1) * 3];
+        f32* v = &lbl_80471368[(Player_GetFacingByIndex(*(void**)(this_ + 0x110)) ^ 1) * 3];
         vy = v[1];
         vx = v[0];
         i++;

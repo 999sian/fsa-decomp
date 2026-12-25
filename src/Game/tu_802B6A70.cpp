@@ -128,7 +128,7 @@ extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_80236E3C(s32);
 extern "C" u8 fn_80239C00(s32, void*, u32);
 extern "C" f32* GetPlayerPosition(s32);
-extern "C" s32 fn_80230CFC(s32);
+extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
 extern "C" void fn_802D7584(void*, s32, s32);
 extern "C" s32 fn_8022CAF8(s32);
@@ -167,7 +167,7 @@ extern "C" void fn_802B7044(Actor* tile) {
                 f32* pos = GetPlayerPosition(playerIndex);
                 f32 reachX = pos[0];
                 f32 reachY = pos[1];
-                s32 facing = fn_80230CFC(playerIndex);
+                s32 facing = Player_GetFacingByIndex(playerIndex);
                 f32* reachOffset = (f32*)(lbl_8046CAD0 + facing * 8);
                 reachX += reachOffset[0];
                 reachY += reachOffset[1];

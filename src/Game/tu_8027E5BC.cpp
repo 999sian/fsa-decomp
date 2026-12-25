@@ -94,7 +94,7 @@ u8 isSamePlayerGroup(s32, s32);
 void fn_8022B860(s32, s32);
 void fn_8024EFF8(char*, s32);
 void UpdateEmitterPosition(void*, void*, s32, s32, s32, s32);
-s32 fn_80230CFC(s32);
+s32 Player_GetFacingByIndex(s32);
 s32 fn_80230B70(s32);
 extern u32 lbl_8046C0B8[];
 extern u32 lbl_8046C0C8[];
@@ -301,7 +301,7 @@ void fn_8027EB04(char* p) {
             return;
         }
         if (Player_IsLinked(p) && Player_GetFormation(p) != 5 && Player_GetFormation(p) != 4) {
-            S32(p, 0x3dc) = fn_80230CFC(Player_GetLinkTargetIndex(p));
+            S32(p, 0x3dc) = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
             S32(p, 0x3e8) = fn_80230B70(Player_GetLinkTargetIndex(p));
             return;
         }
@@ -1406,12 +1406,12 @@ void fn_80281A90(char* p) {
 extern const f32 lbl_8046BE78[];
 u8 fn_80240670(char*);
 void* Player_IsButtonHeld(char*, s32);
-s32 fn_80230CFC(s32);
+s32 Player_GetFacingByIndex(s32);
 s32 Player_GetLinkTargetIndex(char*);
 void fn_80281D50(char* p) {
     U8(p, 0x458) = 0;
     if ((u8)fn_80240670(p)) {
-        s32 idx = fn_80230CFC(Player_GetLinkTargetIndex(p));
+        s32 idx = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
         S32(p, 0x3dc) = idx;
         S32(p, 0x3e8) = idx;
     } else if (Player_IsButtonHeld(p, 2)) {
@@ -1822,7 +1822,7 @@ void fn_80282E6C(char* p) {
         PlayPlayerSound(p, 0x2003a);
     }
     if (Player_IsLinked(p)) {
-        s32 target = fn_80230CFC(Player_GetLinkTargetIndex(p));
+        s32 target = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
         S32(p, 0x3e8) = target;
         S32(p, 0x3dc) = target;
     }
