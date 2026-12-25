@@ -1039,7 +1039,7 @@ static inline void MenuMove803F(J2DPane* screen,u64 tag,f32 x,f32 y) {screen->se
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" void fn_803F4120(void* param_1) {
     u8* p=(u8*)param_1;
     const s32* sequence;
@@ -1556,6 +1556,8 @@ extern "C" void fn_803F726C(u8* p) {
     s32 i;
     J2DPane* pane;
     f32 fade;
+    s16 others[3];
+    s16* other;
     if (*(s32*)(p + 0x1ac) != 2) {
         s32 t = *(s32*)(p + 0x210);
         if (t < 100) *(s32*)(p + 0x210) = 0;
@@ -1600,8 +1602,7 @@ extern "C" void fn_803F726C(u8* p) {
             *(f32*)(p + 0x168) = lbl_80543754 * ((f32)(t * t) / lbl_805437B8);
         } else *(f32*)(p + 0x168) = lbl_80543754;
     }
-    s16 others[3];
-    s16* other = others;
+    other = others;
     s16* dest = other;
     for (s32 j = 0; j < 3; j++) {
         if (j != *(s32*)(p + 0x1a8)) *dest++ = j;
@@ -1657,9 +1658,9 @@ extern "C" void fn_803F726C(u8* p) {
         s32 delay;
         group = 0;
         for (; group < 2; group++, other++) {
+            delay = group * 30;
             start = (long)group * 10;
             stop = (int)group * 10 + 10;
-            delay = group * 30;
             if (*(s16*)(p + 0x240) > start) {
                 if (*(s16*)(p + 0x240) < stop) {
                     s32 d = *(s16*)(p + 0x240) - start;
