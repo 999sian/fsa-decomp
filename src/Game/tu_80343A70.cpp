@@ -383,7 +383,7 @@ extern "C" void fn_80343D90(BEEE* p) {
     case 2:
     case 3:
         if (p->mTimer <= 0) {
-            p->mTargetBomb = findNearestBomb(p, 0);
+            p->mTargetBomb = p->findNearestBomb();
             s32 bomb = p->mTargetBomb;
             if (bomb >= 0) {
                 Actor* obj = (Actor*)ActorPool_GetByHandle(GetActorPool(), bomb);
