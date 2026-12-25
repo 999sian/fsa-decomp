@@ -330,13 +330,7 @@ static inline int UpdateAndCountPads() {
     return count;
 }
 
-static inline int GetConnectedPadCount() {
-    int count=0;
-    for (int i=0;i<4;++i) {
-        if (IsPadConnected(i)==1) count++;
-    }
-    return count;
-}
+
 
 
 
@@ -420,8 +414,7 @@ extern "C" void fn_802D3D48(char* p) {
             }
         }
     } else {
-        fn_80134DC0();
-        int count=GetConnectedPadCount();
+        int count=UpdateAndCountPads();
         int shift;
         int two;
         two=0;
