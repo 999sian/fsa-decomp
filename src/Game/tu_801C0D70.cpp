@@ -49,28 +49,32 @@ extern "C" void fn_801C26FC(void* this_);
 extern "C" void fn_801C272C(void* this_);
 extern "C" void fn_801C27A8(void* this_);
 #pragma opt_propagation on
-extern "C" void fn_801C0DCC(u16* this_) {
-	struct Group {
-		u16 flags;
-		u16 goal;
-		u16 x4[4];
-		s32 count;
-		s32 ids[16];
-		s32 target;
-		void* get(s32 i) { return ActorPool_GetByHandle(GetActorPool(), ids[i]); }
-		u16 countFlagged() {
-			s32 n = 0;
-			for (s32 i = 0; i < count; i++) {
-				void* obj = get(i);
-				if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
-					n++;
-				}
+// A set of actors handled together (lbl_804C7E70 holds one).
+struct ActorGroup {
+	/* 0x00 */ u16 flags;
+	/* 0x02 */ u16 goal;
+	/* 0x04 */ u16 x4[4];
+	/* 0x0C */ s32 count;
+	/* 0x10 */ s32 ids[16];
+	/* 0x50 */ s32 target;
+
+	void* get(s32 i) { return ActorPool_GetByHandle(GetActorPool(), ids[i]); }
+
+	u16 countFlagged() {
+		s32 n = 0;
+		for (s32 i = 0; i < count; i++) {
+			void* obj = get(i);
+			if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
+				n++;
 			}
-			return n;
 		}
-		bool isDone() { return (u32)countFlagged() >= (u32)goal; }
-	};
-	Group* self = (Group*)this_;
+		return n;
+	}
+
+	bool isDone() { return (u32)countFlagged() >= (u32)goal; }
+};
+
+extern "C" void fn_801C0DCC(ActorGroup* self) {
 	if (self->flags & 0x100) {
 		if (fn_801186B0(GetDemoState(), 0xf)) {
 			s32 idx = self->target;
