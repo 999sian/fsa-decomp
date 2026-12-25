@@ -399,8 +399,8 @@ extern "C" void fn_80187530(char* this_) {
         fn_8017EB44(&pos);
         fn_8017EB1C(lbl_8053E014);
         if (*(s32*)(this_ + 0x238) != 0) break;
-        {
         i = 1;
+        {
         while (i < 4) {
             s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, (i << 4) | 1, -1, -1);
             if (h < 0) continue;
