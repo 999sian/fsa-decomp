@@ -168,6 +168,22 @@ static inline void clearMessageQueue3(int* head, int* tail, MsgEntry_80301CD0* e
     *tail = 0;
     clearMessageEntries(entries);
 }
+static inline void clearMessageQueue5(int* head, int* tail, MsgEntry_80301CD0* entries) {
+    *head = 0;
+    *tail = 0;
+    for (u32 index = 0; index < 32; index++) clearMessageEntry(entries + index, index);
+}
+static inline void clearMessageQueue6(int* head, int* tail, MsgEntry_80301CD0* entries) {
+    int index = 0;
+    *head = 0;
+    *tail = 0;
+    do { clearMessageEntry(entries + index, index); } while (++index < 32);
+}
+static inline void clearMessageQueue7(MsgEntry_80301CD0* entries, int* head, int* tail) {
+    *head = 0;
+    *tail = 0;
+    for (int index = 0; index < 32; index++) clearMessageEntry(entries + index, index);
+}
 static inline void clearMessageQueue4(int* head, int* tail, MsgEntry_80301CD0* entries) {
     *head = *tail = 0;
     for (int index = 0; index < 32; index++) clearMessageEntry(&entries[index], index);
