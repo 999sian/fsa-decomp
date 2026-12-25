@@ -5007,6 +5007,7 @@ drawCursor:
 }
 
 extern "C" void fn_804310CC(void* a);
+#pragma opt_lifetimes off
 extern "C" void fn_803CF504(u8* p) {
     FileSelectMenu* menu = (FileSelectMenu*)p;
 
