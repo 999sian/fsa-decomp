@@ -322,6 +322,46 @@ static inline f32 cameraBlendAngle(const s32 timer, const f32 speed) {
     f32 a = speed * (180.0f * (f32)timer);
     return 180.0f * (1.0f - (0.5f * cameraCos(a) + 0.5f));
 }
+struct CameraParam {
+    f32 f00;
+    f32 f04;
+    f32 f08;
+    f32 f0c;
+    f32 f10;
+    f32 f14;
+    s32 i18;
+    f32 f1c;
+    u8 b20;
+};
+static inline f32 cameraEaseCos(f32 angle) {
+    if (angle < 0.0f) angle = -angle;
+    return 0.5f * JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second + 0.5f;
+}
+static inline f32 cameraApproach(f32 from, f32 to, f32 rate, f32 lower, f32 upper) {
+    f32 step = rate * (to - from);
+    if (step < 0.0f) {
+        if (step < lower) step = lower;
+    } else {
+        if (step > upper) step = upper;
+    }
+    return from + step;
+}
+static inline f32 cameraApproachMag(f32 from, f32 to, f32 rate, f32 lowerMag, f32 upper) {
+    f32 step = rate * (to - from);
+    if (step < 0.0f) {
+        if (step < -lowerMag) step = -lowerMag;
+    } else {
+        if (step > upper) step = upper;
+    }
+    return from + step;
+}
+static inline f32 cameraMax4(const f32* v) {
+    f32 m = 0.0f;
+    for (s32 k = 0; k < 4; k++) {
+        if (v[k] > m) m = v[k];
+    }
+    return m;
+}
 static inline f32 cameraClampDelta(f32 value, f32 lower, f32 upper) {
     if (value < 0.0f) {
         if (value < lower) value = lower;
@@ -335,8 +375,7 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
     f32* old = (f32*)zero;
     f32* out = (f32*)a;
     f32* center = (f32*)b;
-    f32 previousBottom, previousTop, previousRight, previousLeft;
-    f32 cosine, left, right, bottom, top, minY, maxY;
+    f32 left, right, bottom, top, minY, maxY;
     const GXRenderModeObj* mode;
     u16 videoWidth, videoHeight;
     JUTVideo::getManager()->getBounds(videoWidth, videoHeight);
@@ -473,20 +512,14 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             }
             if (*(s32*)(p + 0x838) > 0) {
                 f32 angle = cameraBlendAngle(*(s32*)(p + 0x838), 1.0f / 70.0f);
-                if (angle < 0.0f) angle = -angle;
-                previousLeft = *(f32*)(p + 0x818);
-                previousTop = *(f32*)(p + 0x81c);
-                previousRight = *(f32*)(p + 0x820);
-                previousBottom = *(f32*)(p + 0x824);
-                cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
-                f32 w = 0.5f * cosine + 0.5f;
-                blended = 1;
-                --*(s32*)(p + 0x838);
+                f32 w = 0.5f * cameraCos(angle) + 0.5f;
                 f32 inv = 1.0f - w;
-                left = previousLeft * inv + left * w;
-                top = previousTop * inv + top * w;
-                right = previousRight * inv + right * w;
-                bottom = previousBottom * inv + bottom * w;
+                left = *(f32*)(p + 0x818) * inv + left * w;
+                top = *(f32*)(p + 0x81c) * inv + top * w;
+                right = *(f32*)(p + 0x820) * inv + right * w;
+                bottom = *(f32*)(p + 0x824) * inv + bottom * w;
+                --*(s32*)(p + 0x838);
+                blended = 1;
             }
         }
         if (!blended && p[0x7f4] && p[0x7f6]) {
@@ -499,20 +532,14 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             }
             if (*(s32*)(p + 0x83c) > 0) {
                 f32 angle = cameraBlendAngle(*(s32*)(p + 0x83c), 1.0f / 40.0f);
-                if (angle < 0.0f) angle = -angle;
-                previousLeft = *(f32*)(p + 0x828);
-                previousTop = *(f32*)(p + 0x82c);
-                previousRight = *(f32*)(p + 0x830);
-                previousBottom = *(f32*)(p + 0x834);
-                cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
-                f32 w = 0.5f * cosine + 0.5f;
+                f32 w = 0.5f * cameraCos(angle) + 0.5f;
                 f32 inv = 1.0f - w;
-                blended = 1;
+                left = *(f32*)(p + 0x828) * inv + left * w;
+                top = *(f32*)(p + 0x82c) * inv + top * w;
+                right = *(f32*)(p + 0x830) * inv + right * w;
+                bottom = *(f32*)(p + 0x834) * inv + bottom * w;
                 --*(s32*)(p + 0x83c);
-                left = previousLeft * inv + left * w;
-                top = previousTop * inv + top * w;
-                right = previousRight * inv + right * w;
-                bottom = previousBottom * inv + bottom * w;
+                blended = 1;
             }
         }
         if (!blended) {
@@ -556,20 +583,12 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
     if (p[0x840]) {
         f32 inv = 1.0f - *(f32*)(p + 0x854);
         f32 w = *(f32*)(p + 0x854);
-        previousTop = *(f32*)(p + 0x848);
-        previousBottom = *(f32*)(p + 0x850);
-        previousLeft = *(f32*)(p + 0x844);
-        previousRight = *(f32*)(p + 0x84c);
-        f32 t = top * inv;
-        f32 b = bottom * inv;
-        f32 l = left * inv;
-        f32 r = right * inv;
-        top = previousTop * w + t;
-        bottom = previousBottom * w + b;
-        left = previousLeft * w + l;
+        left = *(f32*)(p + 0x844) * w + left * inv;
+        right = *(f32*)(p + 0x84c) * w + right * inv;
+        top = *(f32*)(p + 0x848) * w + top * inv;
+        bottom = *(f32*)(p + 0x850) * w + bottom * inv;
         minY = top;
         maxY = bottom;
-        right = previousRight * w + r;
     }
     if (old) { old[0] = left; old[1] = top; old[2] = right; old[3] = bottom; }
     f32 pad = *(f32*)(p + 0x1d4);
@@ -582,17 +601,16 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
     if (right > x1) right = x1;
     f32 y1 = rect[3];
     if (bottom > y1) bottom = y1;
-    f32 minSize = *(f32*)(p + 0x1d8);
-    f32 twice = 2.0f * minSize;
-    if (right - left < twice) {
+    if (right - left < 2.0f * *(f32*)(p + 0x1d8)) {
         f32 mid = 0.5f * (right + left);
+        f32 minSize = *(f32*)(p + 0x1d8);
         left = mid - minSize; right = mid + minSize;
         if (left < x0) { f32 d = x0 - left; left = x0; right += d; }
         if (right > x1) { f32 d = right - x1; right = x1; left -= d; }
     }
-    if (bottom - top < twice * aspect) {
+    if (bottom - top < (2.0f * *(f32*)(p + 0x1d8)) * aspect) {
         f32 mid = 0.5f * (bottom + top);
-        minSize *= aspect;
+        f32 minSize = *(f32*)(p + 0x1d8) * aspect;
         top = mid - minSize; bottom = mid + minSize;
         if (top < y0) { f32 d = y0 - top; top = y0; bottom += d; }
         if (bottom > y1) { f32 d = bottom - y1; bottom = y1; top -= d; }
@@ -600,8 +618,9 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
     mode = JUTVideo::getManager()->getRenderMode();
     s32 height = mode->efbHeight;
     s32 width = mode->fbWidth;
+    f32 curHeight = bottom - top;
     f32 totalWidth = x1 - x0;
-    if ((bottom - top) * (f32)width > totalWidth * (f32)height) {
+    if (curHeight * (f32)width > totalWidth * (f32)height) {
         f32 mid = 0.5f * (top + bottom);
         f32 half = aspect * (0.5f * totalWidth);
         top = mid - half; bottom = mid + half;
