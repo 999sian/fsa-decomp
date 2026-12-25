@@ -1188,42 +1188,46 @@ extern "C" const f32 lbl_80541B64;
 extern "C" const f32 lbl_80541ADC;
 extern "C" u8 fn_8022F9E4(s32 index, s32 a0, u8 a1, u8 a2);
 extern "C" void Roulette_StartSpin(char* p);
+// Roulette init: reads its kind (bits 0-3), forced slot (bits 8-11), owner (bits 16-17) and hiding
+// place (bits 12-15) from the spawn parameter, resets its state and hit boxes, and starts it lying,
+// spinning, holding its chosen item or hidden. In a room seen from the side its height goes into y.
 extern "C" void fn_80323434(char* p) {
-    *(u16*)(p + 0x94) = *(u32*)(p + 0x90) & 0xf;
-    *(s32*)(p + 0x284) = (*(u32*)(p + 0x90) >> 8) & 0xf;
-    *(s32*)(p + 0x23c) = (*(u32*)(p + 0x90) >> 16) & 3;
-    *(s32*)(p + 0x290) = 0;
+    RouletteActor* roulette = (RouletteActor*)p;
+    roulette->field_94 = roulette->field_90 & 0xf;
+    *(s32*)(p + 0x284) = (roulette->field_90 >> 8) & 0xf;
+    roulette->mOwner = (roulette->field_90 >> 16) & 3;
+    roulette->field_290 = 0;
     *(s32*)(p + 0x2c4) = 0;
     *(s32*)(p + 0x2c8) = 0;
     *(s32*)(p + 0x240) = 0;
     *(s32*)(p + 0x244) = 0;
     *(s32*)(p + 0x280) = 0;
-    *(s32*)(p + 0x294) = 0;
+    roulette->mChosenItem = 0;
     *(s32*)(p + 0x288) = 0;
-    *(s32*)(p + 0x298) = 1;
+    roulette->field_298 = 1;
     *(u8*)(p + 0x2a4) = 0;
     *(u8*)(p + 0x2a5) = 0;
     *(u8*)(p + 0x2a6) = 1;
-    *(u8*)(p + 0x2ad) = 0;
+    roulette->mOwnerFarBehind = 0;
     *(s32*)(p + 0x2b4) = 0;
-    *(s32*)(p + 0x248) = 0;
+    roulette->mPictureTimer = 0;
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x250) = 0;
     *(s32*)(p + 0x254) = 0;
     *(s32*)(p + 0x258) = 0;
     *(s32*)(p + 0x25c) = 0;
     *(s32*)(p + 0x260) = 0;
-    *(s32*)(p + 0x264) = 0;
+    roulette->mShownItem = 0;
     *(s32*)(p + 0x268) = 0;
     *(s32*)(p + 0x26c) = 0;
     *(s32*)(p + 0x270) = 0;
     *(s32*)(p + 0x274) = 0;
-    *(s32*)(p + 0x278) = 900;
+    roulette->mLifetime = 900;
     *(s32*)(p + 0x27c) = 0;
-    *(f32*)(p + 0x234) = lbl_80541AEC;
-    *(f32*)(p + 0x238) = lbl_80541AE0;
-    *(u8*)(p + 0x28c) = 0xff;
-    *(s32*)(p + 0x29c) = -1;
+    roulette->mScale = lbl_80541AEC;
+    roulette->mAngle = lbl_80541AE0;
+    roulette->mAlpha = 0xff;
+    roulette->mTouchingPlayer = -1;
     *(f32*)(p + 0x80) = lbl_80541B58;
     *(f32*)(p + 0x84) = lbl_80541B3C;
     *(f32*)(p + 0x88) = lbl_80541B54;
@@ -1236,56 +1240,57 @@ extern "C" void fn_80323434(char* p) {
     *(f32*)(p + 0x74) = lbl_80541B60;
     *(f32*)(p + 0x78) = lbl_80541B64;
     *(f32*)(p + 0x7c) = lbl_80541ADC;
-    *(s32*)(p + 0x2a8) = 0;
-    *(u8*)(p + 0x2ac) = 0;
+    roulette->mFalling = 0;
+    roulette->field_2AC = 0;
     *(f32*)(p + 0x2c0) = lbl_80541AE0;
     *(f32*)(p + 0x2bc) = lbl_80541AE0;
     *(f32*)(p + 0x2b8) = lbl_80541AE0;
-    *(s32*)(p + 0x2a0) = -1;
+    roulette->field_2A0 = -1;
 
-    switch (*(u16*)(p + 0x94)) {
+    switch (roulette->field_94) {
     case 0:
     case 2:
-        *(s32*)(p + 0x248) = 10;
+        roulette->mPictureTimer = 10;
         *(s32*)(p + 0xb0) = 0x2100a;
-        *(s32*)(p + 0x230) = 0;
+        roulette->mState = ROULETTE_STATE_LYING;
         break;
     case 1:
         *(s32*)(p + 0xb0) = 0;
-        if (fn_8022F9E4(*(s32*)(p + 0x23c), *(s32*)(p + 0x198), 0, 0) == 1) {
+        if (fn_8022F9E4(roulette->mOwner, roulette->field_198, 0, 0) == 1) {
             Roulette_StartSpin(p);
         } else {
-            *(s32*)(p + 0x230) = 1;
+            roulette->mState = 1;
         }
         break;
     case 3:
         *(s32*)(p + 0xb0) = 0;
-        *(s32*)(p + 0x294) = 2;
-        *(s32*)(p + 0x264) = 2;
-        if (fn_8022F9E4(*(s32*)(p + 0x23c), *(s32*)(p + 0x198), 0, 0) == 1) {
-            *(s32*)(p + 0x230) = 4;
+        roulette->mChosenItem = 2;
+        roulette->mShownItem = 2;
+        if (fn_8022F9E4(roulette->mOwner, roulette->field_198, 0, 0) == 1) {
+            roulette->mState = ROULETTE_STATE_CHOSEN;
         } else {
-            *(s32*)(p + 0x230) = 3;
+            roulette->mState = 3;
         }
         break;
     }
 
     s32 room = *(s32*)(p + 4);
-    u8* base = (u8*)GetAreaManager();
-    if (*(base + 0x10000 + room + 0x31df) == 1) {
+    u8* areaManager = (u8*)GetAreaManager();
+    // Byte 0x131df + room: the room is seen from the side.
+    if (*(areaManager + 0x10000 + room + 0x31df) == 1) {
         *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
         *(f32*)(p + 0x14) = lbl_80541AE0;
         *(f32*)(p + 0x40) = *(f32*)(p + 0x40) - *(f32*)(p + 0x44);
         *(f32*)(p + 0x44) = lbl_80541AE0;
     }
-    *(s32*)(p + 0x2b0) = (*(u32*)(p + 0x90) >> 12) & 0xf;
-    if (*(s32*)(p + 0x2b0) != 0) {
+    roulette->mHidingPlace = (roulette->field_90 >> 12) & 0xf;
+    if (roulette->mHidingPlace != 0) {
         *(s32*)(p + 0xb0) = 0;
-        *(s32*)(p + 0x230) = 7;
+        roulette->mState = ROULETTE_STATE_HIDDEN;
     }
-    if (*(s32*)(p + 0x230) == 0) {
+    if (roulette->mState == ROULETTE_STATE_LYING) {
         if ((u8)((Actor*)p)->v17(*(s32*)(p + 4), (f32*)(p + 0xc)) == 1) {
-            *(u8*)(p + 0x11c) = 0;
+            roulette->field_11C = 0;
         }
     }
 }
