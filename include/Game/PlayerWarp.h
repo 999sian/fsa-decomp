@@ -131,7 +131,9 @@ struct PlayerAreaTransition {
     /* 0x0008 */ f32 mPos[3];
     /* 0x0014 */ u8 pad_0014[0x3DC - 0x14];
     /* 0x03DC */ s32 mFacing;         // PlayerFacing
-    /* 0x03E0 */ u8 pad_03E0[0x3F8 - 0x3E0];
+    /* 0x03E0 */ u8 pad_03E0[0x3E8 - 0x3E0];
+    /* 0x03E8 */ s32 mDirection;      // PlayerDirection
+    /* 0x03EC */ u8 pad_03EC[0x3F8 - 0x3EC];
     /* 0x03F8 */ u8 mAnimTimer;
     /* 0x03F9 */ u8 mAnimFrame;
     /* 0x03FA */ u8 pad_03FA[0x3FD - 0x3FA];
