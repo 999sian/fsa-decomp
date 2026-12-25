@@ -161,6 +161,8 @@ void JAIStream::prepare_startStream_()
     }
 }
 
+// Mixes the stream's parameters with the manager's and the 3D audience's, applies them to every
+// ARAM stream channel, and pauses or resumes the stream when its paused state changes.
 void JAIStream::JAIStreamMgr_mixOut_(const JASSoundParams &soundParams, JAISoundActivity activity)
 {
     JASSoundParams mixed;
