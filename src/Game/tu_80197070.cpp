@@ -828,7 +828,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x234) = 8;
         *(s32*)(this_ + 0x98) = 3;
         *(s32*)(this_ + 0x244) = 0;
-        *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x98) * 8 + *(s32*)(this_ + 0x244);
+        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
         fn_801546BC(&v);
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
