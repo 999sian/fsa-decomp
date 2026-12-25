@@ -1174,11 +1174,12 @@ static inline s32 tu80301_isForOtherRoom(MsgEntry_80301CD0* entry, s32 owner) {
 static inline u8 tu80301_isPadWaiting(s32 player) {
     return AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(player));
 }
-static inline void tu80301_flushPending(u8* state, s32 player) {
-    if (state[0xdc]) {
-        fn_80303CE4(player);
-        state[0xdc] = 0;
+static inline void tu80301_countActivePads(u8* state) {
+    gGbaPacketSizeIndex = 0;
+    for (s32 k = 0; k < 4; k++, state += 0xe0) {
+        if (state[0xd8] || state[0xd9]) gGbaPacketSizeIndex++;
     }
+    if (gGbaPacketSizeIndex) gGbaPacketSizeIndex = (gGbaPacketSizeIndex - 1) & 3;
 }
 static inline u8 tu80301_padState(s32 player) {
     return fn_80309A38(lbl_8053AD30, fn_8030AAF4(player));
@@ -1209,13 +1210,13 @@ extern "C" void fn_80306A94(void* ctx, int player);
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
     u8* states = lbl_804DB798[0];
+    s32 i;
     gGbaPacketSizeIndex = 0;
-    u8* p = states;
-    for (s32 k = 0; k < 4; k++, p += 0xe0) {
-        if (p[0xd8] || p[0xd9]) gGbaPacketSizeIndex++;
+    for (i = 0; i < 4; i++) {
+        if ((states + i * 0xe0)[0xd8] || (states + i * 0xe0)[0xd9]) gGbaPacketSizeIndex++;
     }
     if (gGbaPacketSizeIndex) gGbaPacketSizeIndex = (gGbaPacketSizeIndex - 1) & 3;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         s32 owner = fn_8022EA0C(i);
         volatile s32 port = i;
         if (tu80301_isPadWaiting(i)) {
