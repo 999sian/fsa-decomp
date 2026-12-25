@@ -806,7 +806,7 @@ static inline int countGroup(int id) {
 }
 u8 fn_8024FFC8(Player*, int);
 typedef JGeometry::TVec2<f32> PVec2;
-u8 fn_802710C8(Player*, int, int, void*, int);
+u8 Player_TakeHit(Player*, int, int, void*, int);
 void fn_80248FF0(Player*);
 u8 HitPlayerGroup(int idx, int a1, const PVec2* dst, int a3) {
     if (lbl_8053AC90 == NULL) return 0;
@@ -824,7 +824,7 @@ u8 HitPlayerGroup(int idx, int a1, const PVec2* dst, int a3) {
             t.set(*p1);
             t.x += dx;
             t.y += dy;
-            if (fn_802710C8(lbl_8053AC90->players[i], idx, a1, &t, a3)) {
+            if (Player_TakeHit(lbl_8053AC90->players[i], idx, a1, &t, a3)) {
                 fn_80248FF0(lbl_8053AC90->players[i]);
                 if (i == idx) found = 1;
             }

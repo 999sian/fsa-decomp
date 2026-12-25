@@ -844,7 +844,7 @@ inline BOOL isHitBusy(char* p) {
     }
     return fn_80270ABC(p);
 }
-bool fn_802710C8(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
+bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
     char* p = p_;
     s32 n = n_;
     u8 ok;
