@@ -517,7 +517,7 @@ extern "C" void fn_800F9170(void* part) {
 
 extern const f32 lbl_8053BFD0;
 extern const f32 lbl_8053BFD4;
-extern f32 lbl_8053C028;
+extern const f32 lbl_8053C028;
 extern const f32 lbl_8053C024;
 extern const f32 lbl_8053C004;
 extern const f32 lbl_8053C000;
