@@ -4,6 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/Nwok.h"
 
 
 extern "C" char __vt__4NWOK[];
