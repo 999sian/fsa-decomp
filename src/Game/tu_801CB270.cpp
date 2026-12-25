@@ -497,16 +497,6 @@ static inline f32 angleDistance(s16 a, s16 b) {
     return lbl_8053EF88 * distance;
 }
 
-static inline s32 dirToAngle32(const JGeometry::TVec2<f32>& v) {
-    f32 radian = JMath::atanTable_.atan2_(v.x, v.y);
-    return (s16)(radian * lbl_8053EF84);
-}
-
-static inline void setFromAngleU(JGeometry::TVec2<f32>& out, u16 angle) {
-    out.set(JMath::sincosTable_.mTable[angle >> 5].first,
-            JMath::sincosTable_.mTable[angle >> 5].second);
-}
-
 static inline void setFromAngle(JGeometry::TVec2<f32>& out, s16 angle) {
     out.set(JMath::sincosTable_.mTable[(u16)angle >> 5].first,
             JMath::sincosTable_.mTable[(u16)angle >> 5].second);
