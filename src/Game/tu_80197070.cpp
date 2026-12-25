@@ -679,7 +679,6 @@ extern "C" void fn_80198828(u8* this_) {
     f32 dy;
     s32 st;
     s32 row;
-    typedef u8 (*MessageFn)(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
     fn_801F3D94(this_, 1);
     if (*(s32*)(this_ + 0x23c) == 0) {
         st = *(s32*)(this_ + 0x230);
