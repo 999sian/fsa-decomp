@@ -733,6 +733,67 @@ static inline f32 tennRandom(void) {
     return gameRandom(lbl_8053AAF8);
 }
 
+static inline f32 tennRandomUnit(void) {
+    return ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
+}
+
+/* Marks the players with the most wins; returns the first of them, -1 when nobody won. */
+static inline s32 tennPickWinners(Tenn* p) {
+    s32 best = -1;
+    s32 bestIdx = -1;
+    s32 k;
+    for (k = 0; k < 4; k++) {
+        s32 wins = p->wins[k];
+        if (wins > 0) {
+            if (best < 0 && wins != 0) {
+                p->ids[k] = k;
+                best = wins;
+                bestIdx = k;
+            } else if (best < wins) {
+                p->ids[k] = k;
+                p->ids[bestIdx] = -1;
+                best = wins;
+                bestIdx = k;
+            }
+        }
+    }
+    for (k = 0; k < 4; k++) {
+        if (p->wins[k] > 0 && bestIdx != k && best == p->wins[k]) {
+            p->ids[k] = k;
+        }
+    }
+    return bestIdx;
+}
+
+/* Scatters rupees worth 40 for every ball returned. */
+static inline void tennScatterRupees(Tenn* p) {
+    s32 amount = TENN(0x26c) * 40;
+    s32 tries = 0;
+    s32 kind;
+    s32 rupee;
+    if (amount > 9999) {
+        amount = 9999;
+    }
+    while (amount > 0 && tries < 200) {
+        kind = (s32)(lbl_8053E590 * tennRandomUnit());
+        if (amount >= lbl_804A2BD0[kind]) {
+            amount -= lbl_804A2BD0[kind];
+            rupee = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), kind | 0x220000);
+            if (rupee >= 0) {
+                char* o = (char*)ActorPool_GetByHandle(GetActorPool(), rupee);
+                if (o != 0) {
+                    JGeometry::TVec3<f32> vel;
+                    vel.x = lbl_8053E4F8 - lbl_8053E51C * tennRandomUnit();
+                    vel.y = lbl_8053E51C - lbl_8053E4F8 * tennRandomUnit();
+                    vel.z = lbl_8053E518 * tennRandomUnit() + lbl_8053E518;
+                    *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel;
+                }
+            }
+        }
+        tries++;
+    }
+}
+
 static inline void tennFocusCamera(const JGeometry::TVec3<f32>& pos) {
     char* cam = *(char**)((char*)lbl_8053AB10 + 0x24);
     if (*(u8*)(cam + 0x7f5) == 0) {
@@ -1206,8 +1267,8 @@ extern "C" void fn_801A17B8(void* this_) {
         } else {
             TENN(0x238) = 10;
         }
-        TENN(0x248) = TENN(0x248) + 1;
-        TENN(0x248) = TENN(0x248) & 3;
+        TENN(0x248)++;
+        TENN(0x248) &= 3;
     }
     if (TENN(0x238) > 0) TENN(0x238)--;
     if (TENN(0x23c) > 0) TENN(0x23c)--;
