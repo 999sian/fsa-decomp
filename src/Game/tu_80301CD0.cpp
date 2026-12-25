@@ -1476,23 +1476,6 @@ static inline void setOutChar_803066F0(Out_803066F0* out, u32 tile) {
     out->f1c = tile >> 8;
     out->b0 = tile;
 }
-static inline void setOut_803066F0(Out_803066F0* out, u32 x, u32 y, u32 tile, u8 pal, u8 flipX, u8 flipY) {
-    out->hi = (u8)((s32)x >> 8);
-    out->b2 = x;
-    out->b1 = y;
-    out->f1c = tile >> 8;
-    out->b0 = tile;
-    out->f20 = pal;
-    out->f21 = flipX;
-    out->f22 = flipY;
-}
-static inline void setOutInt_803066F0(Out_803066F0* out, s32 tile, s32 pal, s32 flipX, s32 flipY) {
-    out->f1c = tile >> 8;
-    out->b0 = tile;
-    out->f20 = pal;
-    out->f21 = flipX;
-    out->f22 = flipY;
-}
 static inline void setOutPos_803066F0(Out_803066F0* out, u32 x, u32 y) {
     out->hi = (u8)((s32)x >> 8);
     out->b2 = x;
