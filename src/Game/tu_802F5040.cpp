@@ -1594,30 +1594,33 @@ static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
 #pragma opt_lifetimes off
 #pragma opt_common_subs on
 #pragma opt_propagation off
-extern "C" void SpriteMgr_LoadScl(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
+// Loads a GBA (BGR555) palette resource into palette slot `slot` at byte offset dstOff,
+// converting it to RGB5A3, then builds the slot's brightened copy (channels rotated when
+// rotateChannels). size 0 means the whole resource (its decompressed size, or 0x200).
+extern "C" void SpriteMgr_LoadScl(u8* this_, u8* res, u32 srcOff, s32 slot, u32 dstOff, u32 size, u8 rotateChannels) {
     s32 len;
     if (size == 0) {
-        s32 r;
-        if (JKRDecomp::checkCompressed(src)) {
-            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+        s32 resSize;
+        if (JKRDecomp::checkCompressed(res)) {
+            resSize = (res[4] << 24) | (res[5] << 16) | (res[6] << 8) | res[7];
         } else {
-            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+            resSize = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(res);
         }
-        if (r < 0) {
+        if (resSize < 0) {
             len = 0x200;
         } else {
-            len = r;
+            len = resSize;
         }
     } else {
         len = size;
     }
-    s32 offset = idx * 4;
-    u8* table = this_ + offset;
-    LoadPaletteRows802F(this_, *(u8**)(table + 0x98) + dstOff, src, srcOff, len);
+    s32 offset = slot * 4;
+    u8* slotEntry = this_ + offset;
+    LoadPaletteRows802F(this_, *(u8**)(slotEntry + 0x98) + dstOff, res, srcOff, len);
     u32 length = len;
-    u8* output = ((u8**)(this_ + 0xc8))[idx] + dstOff;
-    u8* colors = *(u8**)(table + 0x98) + dstOff;
-    BrightenPalette802F(output, colors, length, flag);
+    u8* brightPalette = ((u8**)(this_ + 0xc8))[slot] + dstOff;
+    u8* colors = *(u8**)(slotEntry + 0x98) + dstOff;
+    BrightenPalette802F(brightPalette, colors, length, rotateChannels);
 }
 #pragma opt_propagation on
 #pragma opt_lifetimes on
