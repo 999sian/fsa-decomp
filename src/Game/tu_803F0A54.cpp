@@ -216,13 +216,15 @@ struct MenuTagData803F {
 };
 
 extern "C" void fn_803F0A54(u8* p) {
+    struct Data { u8 pad[0xec0]; u64 tags[3][4]; };
     const u8* base = (const u8*)lbl_80478A60;
+    const Data* d = (const Data*)lbl_80478A60;
     JGeometry::TVec3f pos;
     f32 ratio = (f32)(*(J2DPane**)(p + 0xc))->search(*(u64*)(base + 0x708))->getAlpha() / (f32)p[0x335];
     if (*(s32*)(p + 0x210) < 0x64) {
         f32 alpha = lbl_80543718 * ratio;
         s32 i;
-        u64 (*tags)[4] = (u64 (*)[4])(base + 0xec0);
+        const u64 (&tags)[3][4] = d->tags;
         for (i = 0; i < 4; i++) {
             if (tags[*(s32*)(p + 0x1ac)][i] != 0) {
                 DrawRec rec;
@@ -240,14 +242,15 @@ extern "C" void fn_803F0A54(u8* p) {
                         (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
                 pos.z = lbl_8054372C;
                 rec.ids[7] = i + 12;
-                s32 id = ((s32*)(base + 0x40))[*(s32*)(p + 0x210) % 30] + 0x10;
+                const s32* tbl = (const s32*)(base + 0x40);
+                s32 id = tbl[*(s32*)(p + 0x210) % 30] + 0x10;
                 void* res = (*(Tu803FResMgr**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, base + 0xf20);
                 fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
             }
         }
     } else if (*(s32*)(p + 0x210) < 0x70) {
         f32 alpha = lbl_80543718 * ratio;
-        u64 (*tags)[4] = (u64 (*)[4])(base + 0xec0);
+        const u64 (&tags)[3][4] = d->tags;
         for (s32 i = 3; i >= 0; i--) {
             DrawRec rec;
             rec.b26 = 0;
@@ -302,7 +305,7 @@ extern "C" void fn_803F0A54(u8* p) {
         }
     } else if (*(s32*)(p + 0x210) < 0xd4) {
         f32 alpha = lbl_80543718 * ratio;
-        u64 (*tags)[4] = (u64 (*)[4])(base + 0xec0);
+        const u64 (&tags)[3][4] = d->tags;
         const s32* tbl = (const s32*)(base + 0x40);
         for (s32 i = 0; i < 4; i++) {
             DrawRec rec;
@@ -330,7 +333,7 @@ extern "C" void fn_803F0A54(u8* p) {
         }
     } else {
         f32 alpha = lbl_80543718 * ratio;
-        u64 (*tags)[4] = (u64 (*)[4])(base + 0xec0);
+        const u64 (&tags)[3][4] = d->tags;
         for (s32 i = 3; i >= 0; i--) {
             DrawRec rec;
             rec.b26 = 0;
@@ -1202,6 +1205,7 @@ extern "C" void fn_803F4120(void* param_1) {
     fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_common_subs reset
+#pragma opt_lifetimes reset
 // Draw the menu with a bouncing selection and pulsing cursor and label.
 extern "C" void fn_803F5410(u8* menu) {
     s32 state = *(s32*)(menu + 0x1c4);
