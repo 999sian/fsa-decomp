@@ -1711,7 +1711,7 @@ extern "C" void fn_802D6B24(void*, s32, s32);
 extern "C" u8 fn_802D72BC(void*, s32);
 extern "C" void fn_802D7310(void*, s32, s32);
 extern "C" void fn_80226CA8(s32, u32, JGeometry::TVec3<f32>*);
-extern "C" void fn_802CEC10(void*);
+extern "C" void Breakable_SpawnDrop(void*);
 extern "C" u8 fn_802353AC(s32);
 extern f32 lbl_8054078C;
 #pragma opt_propagation off
@@ -1749,7 +1749,7 @@ if(!fn_802D6AC4(GetAreaManager(),handle)){
 if(*(u16*)(self+0x24)==0x6b){id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+3,-1,-1);
 }else{id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
 }
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)fn_802CEC10(actor);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)Breakable_SpawnDrop(actor);
 
 fn_802D6B24(GetAreaManager(),handle,1);
 }
@@ -1776,7 +1776,7 @@ WaveCutTile(pos,r,90);
 
 if(!fn_802D6AC4(GetAreaManager(),handle)){
 id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+1048576,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)fn_802CEC10(actor);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)Breakable_SpawnDrop(actor);
 
 fn_802D6B24(GetAreaManager(),handle,1);
 }
@@ -1791,7 +1791,7 @@ WaveCutTile(pos,r,327);
 
 if(!fn_802D6AC4(GetAreaManager(),handle)){
 id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+1048576,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)fn_802CEC10(actor);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)Breakable_SpawnDrop(actor);
 
 fn_802D6B24(GetAreaManager(),handle,1);
 }
@@ -1806,7 +1806,7 @@ WaveCutTile(pos,r,90);
 
 if(!fn_802D6AC4(GetAreaManager(),handle)){
 id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+2097152,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)fn_802CEC10(actor);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)Breakable_SpawnDrop(actor);
 
 fn_802D6B24(GetAreaManager(),handle,1);
 }

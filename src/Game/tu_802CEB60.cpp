@@ -14,7 +14,7 @@ extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
 extern "C" u8 fn_802DEBF8();
 extern "C" s32 RandomInt(s32 range);
-extern "C" void fn_802CEC10(char* p);
+extern "C" void Breakable_SpawnDrop(char* p);
 extern "C" BOOL fn_802CF598(char* p);
 extern "C" void* GetActorPool();
 extern "C" void Actor_PlaySound(void* a, u32 code, u32 z);
@@ -56,7 +56,7 @@ extern "C" void fn_802CEBEC(void* this_, void* b, void* c) {
 }
 
 // Spawns the breakable actor's configured reward, then deactivates it.
-extern "C" void fn_802CEC10(char* actor) {
+extern "C" void Breakable_SpawnDrop(char* actor) {
     BreakableDropActor* drop = (BreakableDropActor*)actor;
     if (drop->dropMode == BREAKABLE_SCATTER_DROPS) {
         if (drop->dropKind == BREAKABLE_DROP_CHANCE_HEART) {
@@ -162,12 +162,12 @@ extern "C" void fn_802CF130(char* p) {
             SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E5C, 0x357, 0, 0, 0, 0, 1);
             Actor_PlaySound(p, 0x30006, 0);
             *(s32*)(p + 0x234) = 2;
-            fn_802CEC10(p);
+            Breakable_SpawnDrop(p);
         }
     } else if (*(s32*)(p + 0x238) == 1) {
         SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E5C, 0x358, 0, 0, 0, 0, 1);
         Actor_PlaySound(p, 0x5002f, 0);
-        fn_802CEC10(p);
+        Breakable_SpawnDrop(p);
     }
     *(u8*)(p + 0x11c) = 0;
 }
