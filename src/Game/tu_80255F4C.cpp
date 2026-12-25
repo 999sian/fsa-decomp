@@ -122,7 +122,6 @@ static inline void movePlayers(Actor* a, int count) {
                     v2.x = len * cosine;
                     v2.y = len * sine;
                     v2.z = 0.0f;
-                    (void)0;
                     fn_8023DFF4(i, v2 - v);
                 }
             }
