@@ -47,7 +47,7 @@ struct MGYA_Random {
         return out.f - lbl_8053C140;
     }
 };
-struct MGYA_Game { u8 pad[0xb4]; MGYA_Random rnd; };
+struct MGYA_Game { u8 pad[0xb4]; MGYA_Random rnd; f32 randf() { return rnd.get(); } };
 extern MGYA_Game* lbl_8053AAF8;
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
