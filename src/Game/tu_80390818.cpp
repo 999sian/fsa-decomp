@@ -149,32 +149,6 @@ static inline void Tu80390818_release2(s32 id) {
     }
 }
 
-static inline void Tu80390818_resetState(Tu80390818* t) {
-    t->m08 = 0;
-    t->m20 = 0;
-    t->m24 = 0;
-    t->m25 = t->m24;
-    t->m26 = 0;
-    t->m41 = 0;
-    t->m40 = 1;
-    t->m28 = 0;
-    t->m10 = 0;
-    t->m14 = 0;
-    t->m42 = 0;
-    t->m43 = 0;
-    t->m3C = 0;
-    t->m3E = 0;
-    t->m34 = 0;
-    t->m38 = 0;
-    t->m30 = -1;
-    t->m50 = 0.0f;
-    t->m54 = 0.0f;
-    t->m58 = 0.0f;
-    t->m44 = 0;
-    if (gMsgMgr->mED != 0 && t->m18 == gMsgMgr->m110) {
-        gMsgMgr->mED = 0;
-    }
-}
 
 // The mode tests return u8: its conversion to bool in the caller is what emits the neg/or/srwi.
 static inline u8 Tu80390818_inModeAU8(Tu80390818_Game* g) {
@@ -549,16 +523,49 @@ extern "C" void fn_803913E0(Tu80390818* t) {
 extern "C" void fn_80391678(Tu80390818* t) {
     s32 id;
     s32 i;
-    Tu80390818_resetState(t);
+    t->m08 = 0;
+    t->m20 = 0;
+    t->m24 = 0;
+    t->m25 = t->m24;
+    t->m26 = 0;
+    t->m41 = 0;
+    t->m40 = 1;
+    t->m28 = 0;
+    t->m10 = 0;
+    t->m14 = 0;
+    t->m42 = 0;
+    t->m43 = 0;
+    t->m3C = 0;
+    t->m3E = 0;
+    t->m34 = 0;
+    t->m38 = 0;
+    t->m30 = -1;
+    t->m50 = 0.0f;
+    t->m54 = 0.0f;
+    t->m58 = 0.0f;
+    t->m44 = 0;
+    if (gMsgMgr->mED != 0 && t->m18 == gMsgMgr->m110) {
+        gMsgMgr->mED = 0;
+    }
     for (i = 0; i < 4; i++) {
         id = t->m48->m180[i];
         if (id >= 0) {
-            Tu80390818_release2(id);
+            if (Tu80390818_shared2() == true) {
+                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
+                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
+                    fn_802EB27C(a);
+                }
+            }
             t->m48->m180[i] = -1;
         }
         id = t->m4C->m180[i];
         if (id >= 0) {
-            Tu80390818_release2(id);
+            if (Tu80390818_shared2() == true) {
+                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
+                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
+                    fn_802EB27C(a);
+                }
+            }
             t->m4C->m180[i] = -1;
         }
     }
