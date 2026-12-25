@@ -1801,13 +1801,16 @@ static inline void findGoalActor(void** slot) {
     }
 }
 
+// Init for the goal actor (kind 4 or 5 from the spawn param; any other kind detaches it):
+// sets up its sprite animation, spawns the five corner effects, lays out the five goal
+// points on an ellipse around it and links to the room's 'GOL2' actor.
 extern "C" void GoalActor8036_init(void* this_) {
     extern void fn_8010DF98(void* p);
     extern void detach__5ActorFv(void* p);
-    extern void fn_801D2608(void* p, void* a, s32 b);
-    extern void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-    extern void fn_801D1F14(void* p, f32);
-    extern void fn_802D7440(void* mgr, s32 a);
+    extern void fn_801D2608(void* anim, void* res, s32 b);
+    extern void AnmSeqCtrl_SetSeq(void* anim, s32 seq, s32 mode, s32 c);
+    extern void fn_801D1F14(void* anim, f32 frame);
+    extern void fn_802D7440(void* areaMgr, s32 a);
     extern void* GetAreaManager(void);
     extern char lbl_8053A1C0;
     typedef JGeometry::TVec3<f32> Vec3;
@@ -1815,14 +1818,15 @@ extern "C" void GoalActor8036_init(void* this_) {
         static inline void* spawn(char* self, const s32& flags, u16 id, Vec3* pos) {
             return SpawnParticleEffect(*(s32*)(self + 4), pos, 1.0f, id, 0, flags, 0, 0, 1);
         }
-        static inline void spawnAll(char* self, Vec3* pts) {
-            pts[0] = *(Vec3*)(self + 0xc);
-            pts[1] = Vec3(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
-            pts[2] = Vec3(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
-            pts[3] = Vec3(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
-            pts[4] = Vec3(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
+        // One effect at the actor and one at each corner of the 160x96 box around field_24.
+        static inline void spawnAll(char* self, Vec3* corners) {
+            corners[0] = *(Vec3*)(self + 0xc);
+            corners[1] = Vec3(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
+            corners[2] = Vec3(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
+            corners[3] = Vec3(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
+            corners[4] = Vec3(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
             for (s32 i = 0; i < 5; i++) {
-                *(void**)(self + 0x384 + i * 4) = spawn(self, sCornerEffectFlags[i], sCornerEffects[i], &pts[i]);
+                *(void**)(self + 0x384 + i * 4) = spawn(self, sCornerEffectFlags[i], sCornerEffects[i], &corners[i]);
             }
         }
         static inline s32 actorCount() { return *(s32*)((char*)GetActorPool() + 0x1008); }
@@ -1830,10 +1834,10 @@ extern "C" void GoalActor8036_init(void* this_) {
     };
 
     char* self = (char*)this_;
-    Vec3 pts[5];
+    Vec3 corners[5];
 
     fn_8010DF98(self);
-    *(s32*)(self + 0x23c) = *(s32*)(self + 0x90) & 0x1f;
+    *(s32*)(self + 0x23c) = *(s32*)(self + 0x90) & 0x1f;              /* kind */
     *(s32*)(self + 0x248) = (*(u32*)(self + 0x90) >> 22) & 0x1f;
     if (*(s32*)(self + 0x23c) != 4 && *(s32*)(self + 0x23c) != 5) {
         detach__5ActorFv(self);
@@ -1857,7 +1861,7 @@ extern "C" void GoalActor8036_init(void* this_) {
     }
     fn_801D1F14(self + 0x318, 0.0f);
     *(f32*)(self + 0x10) -= 32.0f;
-    Local::spawnAll(self, pts);
+    Local::spawnAll(self, corners);
     fn_802D7440(GetAreaManager(), 0);
 
     s32 i;
@@ -1867,11 +1871,11 @@ extern "C" void GoalActor8036_init(void* this_) {
             *(f32*)(self + 0x10) + 35.0f * JMath::sincosTable_.sinShort(sGoalAngles[i]) + 32.0f, 0.0f);
     }
     *(Vec3*)(self + 0x2e4) = *(Vec3*)(self + 0xc);
-    s32 n = Local::actorCount();
-    for (i = 0; i < n; i++) {
-        char* a = Local::actorAt(i);
-        if (a && *(s32*)(a + 0x1a0) == 'GOL2') {
-            *(void**)(self + 0x2f4) = a;
+    s32 count = Local::actorCount();
+    for (i = 0; i < count; i++) {
+        char* actor = Local::actorAt(i);
+        if (actor && *(s32*)(actor + 0x1a0) == 'GOL2') {
+            *(void**)(self + 0x2f4) = actor;
             break;
         }
     }
