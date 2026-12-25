@@ -397,7 +397,7 @@ static inline void kepo_UpdateTalkVoice(u8* self) {
     }
 }
 static inline bool kepo_IsPlayerInBox(u8* self) {
-    int room;
+    u32 room;
     bool found;
     s32 i;
     f32 b3;
