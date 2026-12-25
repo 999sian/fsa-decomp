@@ -1626,36 +1626,11 @@ extern "C" void SpriteMgr_LoadScl(u8* this_, u8* res, u32 srcOff, s32 slot, u32 
 #pragma opt_propagation on
 #pragma opt_lifetimes on
 // 4bpp tiles: the GBA stores the left pixel in the low nibble, GX in the high one.
-static inline u8 SwapNibble802F(u8 v) {
-    return ((v >> 4) & 0xf) | ((v & 0xf) << 4);
-}
 static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
-        u8 v = SwapNibble802F(src[i]);
-        dst[i] = v;
-    }
-    DCFlushRange(dst, len);
-}
-static inline void CopySwapB802F(u8* dst, const u8* src, u32 len) {
-    for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        v = ((u32)v >> 4) | ((v & 0xf) << 4);
+        v = ((u32)v >> 4) | ((v << 4) & 0xf0);
         dst[i] = v;
-    }
-    DCFlushRange(dst, len);
-}
-static inline void CopySwapC802F(u8* dst, const u8* src, u32 len) {
-    for (u32 i = 0; i < len; i++) {
-        u8 v = src[i];
-        v = ((u32)v >> 4) | (u8)(v << 4);
-        dst[i] = v;
-    }
-    DCFlushRange(dst, len);
-}
-static inline void CopySwapD802F(u8* dst, const u8* src, u32 len) {
-    for (u32 i = 0; i < len; i++) {
-        u8 v = src[i];
-        dst[i] = ((u32)v >> 4) | ((v & 0xf) << 4);
     }
     DCFlushRange(dst, len);
 }
