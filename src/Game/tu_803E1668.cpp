@@ -3181,7 +3181,7 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     void* resource = fn_804031C4('SCRN', base + 0x10b0);
     void* dataAnm = fn_804031C4('SCRN', base + 0x10c8);
     const u64* playerNames = (u64*)(base + 0x960);
-    for (int i = 0; i < 4; i++, playerNames++) {
+    for (int i = 0; i < 4; i++) {
         *(void**)(self + 0x38 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(resource);
         *(void**)(self + 0x48 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(dataAnm);
         (*(J2DPane**)(self + 0x18 + i * 4))->search(0x4e554c4c5f303031ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x38 + i * 4));
