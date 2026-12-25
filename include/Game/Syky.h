@@ -23,6 +23,9 @@ struct SykyFlyingArrow : Actor {
 enum {
     SYKY_FLIGHT_START = 9,
     SYKY_FLIGHT_ACTIVE = 10,
+    SYKY_DEBRIS_LAUNCH = 11, // pick a random drift and upward speed
+    SYKY_DEBRIS_RISE = 12,   // under gravity until it reaches the ground, then bounce once
+    SYKY_DEBRIS_FALL = 13,   // under gravity until it reaches the ground, then disappear
     SYKY_FLIGHT_CYCLE_MIN_FRAMES = 60,
     SYKY_FLIGHT_TURN_MIN_FRAMES = 80,
     SYKY_SPLIT_ARROW_COUNT = 20,
