@@ -972,6 +972,20 @@ static inline u8 getAreaKind(s32 param) {
     return base[param + 0x131df];
 }
 
+static inline s32 getCountLocal(ActorPool* pool) {
+    s32 count = pool->mCount;
+    return count;
+}
+static inline s32 getCountU(ActorPool* pool) {
+    u8* base = (u8*)pool;
+    return *(s32*)(base + 0x1008);
+}
+static inline bool isAreaOpen(ActorPool* pool, s32 param, u8& kind, s32& count) {
+    kind = getAreaKind(param);
+    count = pool->mCount;
+    return true;
+}
+
 static inline s32 findTypeInList(PoolActor* a, PoolActor* p, u32* types) {
     for (u32* t = types; *t != 'NULL'; t++) {
         if (*t == p->mType) {
