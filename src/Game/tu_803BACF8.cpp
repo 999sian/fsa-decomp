@@ -513,8 +513,8 @@ static inline void saveSetStatus(CARDFileInfo* fileInfo) {
 }
 static inline s32 saveWriteFile(CARDFileInfo* fileInfo, void* src, s32 size) {
     OSCalendarTime cal;
-    CARDStat stat;
     CARDStat tailStat;
+    CARDStat stat;
     s32 result;
     bool valid;
     u32 chk0;
