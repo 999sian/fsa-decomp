@@ -39,7 +39,7 @@ extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_801C5340(void);
 extern "C" void fn_801C5EBC(u8* this_, s32 state, u8 flag);
 extern "C" void Slk2_SetState(void* p, s32 state);
-extern "C" s32 fn_801D05F8(void* p, void* pos, f32 radius);
+extern "C" s32 Actor_FindPlayerInRange(void* p, void* pos, f32 radius);
 extern "C" void fn_801C6260(void* p);
 extern "C" u8 fn_801D0DD4(void* p);
 extern "C" s32 RandomInt(s32 n);
@@ -97,7 +97,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
     } else {
         u8 takeRailAction;
         s32 targetPlayer;
-        s32 nearestPlayer = fn_801D05F8(shadowLink, &shadowLink->mPosX, shadowLink->mSightRadius);
+        s32 nearestPlayer = Actor_FindPlayerInRange(shadowLink, &shadowLink->mPosX, shadowLink->mSightRadius);
         if (nearestPlayer < 0) {
             if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE6C) {
                 Slk2_SetState(shadowLink, 0xf);

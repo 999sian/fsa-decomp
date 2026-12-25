@@ -72,7 +72,7 @@ extern "C" u8 sincosTable___5JMath[];
 extern "C" void AnmSeqCtrl_SetSeq(u8* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D22A0(u8* p, s32 a, s32 b);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
-extern "C" s32 fn_801D05F8(u8* p, u8* pos, f32 f);
+extern "C" s32 Actor_FindPlayerInRange(u8* p, u8* pos, f32 f);
 extern "C" s32 fn_801D0280(u8* p);
 extern "C" s32 RandomInt(s32 a);
 extern "C" void* fn_80209C14(void* this_, s16 freeFlag) {
@@ -633,7 +633,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         slime->mFlags &= ~FOSL_FLAG_DISMISSED;
         AnmSeqCtrl_SetSeq(slime->mAnimation, 1, 0, 0);
         // away from the nearest player, or any way when there's none
-        s32 player = fn_801D05F8(this_, this_ + 0xC, 0.0f);
+        s32 player = Actor_FindPlayerInRange(this_, this_ + 0xC, 0.0f);
         if (player >= 0) {
             angle = ((s16 (*)(u8*, s32))fn_801D0280)(this_, player) - 0x8000;
         } else {
@@ -730,7 +730,7 @@ extern "C" void ItemBase_Init(u8* this_);
 extern "C" void fn_801D2608(u8* p, void* data, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(u8* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
-extern "C" s32 fn_801D05F8(u8* p, u8* pos, f32 f);
+extern "C" s32 Actor_FindPlayerInRange(u8* p, u8* pos, f32 f);
 extern "C" s32 fn_801D0280(u8* p);
 extern "C" s32 RandomInt(s32 a);
 extern "C" u8 lbl_804A5D38[];
@@ -775,7 +775,7 @@ extern "C" void fn_8020AE50(u8* this_) {
         *(s32*)(this_ + 0x248) = 3;
         AnmSeqCtrl_SetSeq(this_ + 0x270, 7, 0, 0);
         Actor_PlaySound(this_, 0x50037, 0);
-        s32 target = fn_801D05F8(this_, this_ + 0xC, 0.0f);
+        s32 target = Actor_FindPlayerInRange(this_, this_ + 0xC, 0.0f);
         if (target >= 0) {
             ang = ((s16 (*)(u8*, s32))fn_801D0280)(this_, target) - 0x8000;
         } else {

@@ -445,7 +445,7 @@ struct FallSound {
 };
 extern "C" FallSound* fn_801F1184(void* this_);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 
 extern "C" f32* GetPlayerPosition(s32 id);
 extern "C" void fn_8023DFF4(s32 id, void* v);
@@ -492,7 +492,7 @@ extern "C" void Fall_UpdateTarget(char* this_) {
     case FALL_DROP:
     case FALL_DROP_LOW: {
         fall->mTargetFrames++;
-        s32 nearest = fn_801D05F8(this_, &fall->mPosX, lbl_8053EC0C);
+        s32 nearest = Actor_FindPlayerInRange(this_, &fall->mPosX, lbl_8053EC0C);
         if (nearest != fall->mTargetPlayer) {
             if (nearest < 0) {
                 if (fall->mState != FALL_DROP || fall->mStateTimer >= 60) {
@@ -741,7 +741,7 @@ extern "C" void fn_801BBA0C(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250) && !(*(u32*)(this_ + 0x230) & 0x2000)) {
-            s32 p = fn_801D05F8(this_, this_ + 0x24, lbl_8053EC28);
+            s32 p = Actor_FindPlayerInRange(this_, this_ + 0x24, lbl_8053EC28);
             if (p >= 0) {
                 *(s32*)(this_ + 0x2b8) = p;
                 Fall_SetState(this_, 1);
@@ -813,7 +813,7 @@ extern "C" void fn_801BBA0C(char* this_) {
         }
         break;
     case 5: {
-        s32 p = fn_801D05F8(this_, this_ + 0x24, lbl_8053EC28);
+        s32 p = Actor_FindPlayerInRange(this_, this_ + 0x24, lbl_8053EC28);
         if (*(s32*)(this_ + 0x24c) >= 100 && !(*(u32*)(this_ + 0x230) & 0x2000) && p >= 0) {
             *(s32*)(this_ + 0x2b8) = p;
             Fall_SetState(this_, 1);
@@ -863,7 +863,7 @@ extern "C" void fn_801BBA0C(char* this_) {
             Fall_SetState(this_, 9);
         } else {
             *(s32*)(this_ + 0x98) = *(s32*)(this_ + 0x2e8);
-            *(s32*)(this_ + 0x2b8) = fn_801D05F8(this_, this_ + 0xc, lbl_8053EC28);
+            *(s32*)(this_ + 0x2b8) = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053EC28);
             s32 player = *(s32*)(this_ + 0x2b8);
             if (player >= 0 && fallTryGrab(this_, &player) && fn_8022DE10(*(s32*)(this_ + 0x2b8), 0)) {
                 *(s32*)(this_ + 0x98) = 2;

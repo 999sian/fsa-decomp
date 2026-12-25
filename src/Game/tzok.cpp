@@ -508,7 +508,7 @@ extern "C" void fn_801F11B4(void);
 extern "C" u8 fn_801CC9B0(void*);
 extern "C" u8 ItemBase_IsPathBlocked(void*,void*,void*,s32);
 extern "C" s32 fn_802063FC(u8*);
-extern "C" s32 fn_801D05F8(void*,void*,f32);
+extern "C" s32 Actor_FindPlayerInRange(void*,void*,f32);
 extern "C" s32 fn_801CCF34(s32);
 extern "C" u8 fn_801D183C(void*,f32);
 extern "C" s16 fn_80217374(void*,s16);
@@ -567,7 +567,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         switch(*(s32*)(p+0x248)) {
         case 3:case 4:case 5:case 7:case 9: *(s32*)(p+0x338)=-1; break;
         case 2:case 6: break;
-        default: *(s32*)(p+0x338)=fn_801D05F8(p,p+0xc,16.0f*p[0x34b]); break;
+        default: *(s32*)(p+0x338)=Actor_FindPlayerInRange(p,p+0xc,16.0f*p[0x34b]); break;
         }
     }
     switch(*(s32*)(p+0x248)) {
@@ -643,8 +643,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
                 if(id>=0) {
                     obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
                     if(obj) {
-                        f32 one=1.0f; f32 two=2.0f; f32 scale=1.2f; f32 six=6.0f; f32 three=3.0f;
-                        v.set(scale*(two*tzokRand01()-one),scale*(two*tzokRand01()-one),three*tzokRand01()+six);
+                        v.set(1.2f*(2.0f*tzokRand01()-1.0f),1.2f*(2.0f*tzokRand01()-1.0f),3.0f*tzokRand01()+6.0f);
                         *(JGeometry::TVec3f*)(obj+0x3c)=v;
                     }
                 }

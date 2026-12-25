@@ -462,7 +462,7 @@ extern "C" void fn_801BFD08(char* this_) {
     }
 }
 
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 f);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 f);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_801D0B44(void* this_, s32 id);
 extern "C" u8 isSamePlayerGroup(u32 i, s32 b);
@@ -476,7 +476,7 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
     switch (tndr->state) {
     case TNDR_WAIT:
         if (tndr->stateFrame >= tndr->stateDuration) {
-            tndr->targetPlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+            tndr->targetPlayer = Actor_FindPlayerInRange((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
             if (tndr->targetPlayer >= 0) {
                 fn_801C0438((char*)tndr, TNDR_RISE);
             }
@@ -499,7 +499,7 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
         s32 targetPlayer = tndr->targetPlayer;
         if (targetPlayer < 0) goto findTarget;
         if (!fn_80230188(targetPlayer) && !fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
-            s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+            s32 candidatePlayer = Actor_FindPlayerInRange((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
             if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                 tndr->targetPlayer = candidatePlayer;
                 fn_801C0438((char*)tndr, TNDR_PURSUE);
@@ -520,7 +520,7 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
         return;
     }
 findTarget:
-        tndr->targetPlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+        tndr->targetPlayer = Actor_FindPlayerInRange((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
         if (tndr->targetPlayer >= 0) {
             fn_801C0438((char*)tndr, TNDR_PURSUE);
         } else {
@@ -530,7 +530,7 @@ findTarget:
     case TNDR_PAUSE_BEFORE_CHARGE:
         if (tndr->stateFrame >= TNDR_CHARGE_PAUSE_FRAMES) {
             if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
-                s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+                s32 candidatePlayer = Actor_FindPlayerInRange((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
                 if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                     tndr->targetPlayer = candidatePlayer;
                     fn_801C0438((char*)tndr, TNDR_PURSUE);
@@ -545,7 +545,7 @@ findTarget:
     case TNDR_CHARGE:
         if (tndr->stateFrame >= TNDR_CHARGE_FRAMES) {
             if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
-                s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+                s32 candidatePlayer = Actor_FindPlayerInRange((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
                 if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                     tndr->targetPlayer = candidatePlayer;
                     fn_801C0438((char*)tndr, TNDR_PURSUE);
@@ -559,7 +559,7 @@ findTarget:
         return;
     case TNDR_RECOVER:
         if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
-            s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+            s32 candidatePlayer = Actor_FindPlayerInRange((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
             if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                 tndr->targetPlayer = candidatePlayer;
                 fn_801C0438((char*)tndr, TNDR_PURSUE);

@@ -221,7 +221,7 @@ extern const f32 lbl_8053F33C;
 extern const f32 lbl_8053F2F4;
 extern const f32 lbl_8053F2F8;
 extern "C" void Ichl_StartCircling(char* p);
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 extern "C" void fn_801D0F40(void* this_);
 extern "C" void fn_801CD950(f32* v, f32 target, f32 step);
 extern "C" void fn_801CD930(s16* v, s32 target, s32 step);
@@ -246,7 +246,7 @@ extern "C" void fn_801DB5C0(char* p) {
             }
             fn_801CD930((s16*)(p + 0x2de), 0x200, step);
         }
-        s32 r = fn_801D05F8(p, p + 0x2bc, *(f32*)(p + 0x2b0));
+        s32 r = Actor_FindPlayerInRange(p, p + 0x2bc, *(f32*)(p + 0x2b0));
         if (r == -1) {
             *(s32*)(p + 0x2a8) = -1;
             *(s32*)(p + 0x2ac) = 0;
@@ -270,7 +270,7 @@ extern "C" void fn_801DB950(char* p, s32 state) {
         *(f32*)(p + 0x2a0) = lbl_8053F2E0;
         *(s32*)(p + 0x2ac) = 0;
         Ichl_StartCircling(p);
-        *(s32*)(p + 0x2a8) = fn_801D05F8(p, p + 0x2bc, *(f32*)(p + 0x2b0));
+        *(s32*)(p + 0x2a8) = Actor_FindPlayerInRange(p, p + 0x2bc, *(f32*)(p + 0x2b0));
         break;
     }
     *(s32*)(p + 0x24c) = 0;

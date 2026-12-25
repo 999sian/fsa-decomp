@@ -58,7 +58,7 @@ extern const f32 lbl_8053FB04;
 
 
 extern "C" u8 isRoomSwitchSet(void* cr, s32 id);
-extern "C" s32 fn_801D05F8(char* p, void* pos, f32 r);
+extern "C" s32 Actor_FindPlayerInRange(char* p, void* pos, f32 r);
 
 static inline void Rusa_Finish(char* p) {
     switch (*(s32*)(p + 0x248)) {
@@ -200,7 +200,7 @@ static inline u8 Rusa_CanStart(char* p) {
     switch (*(s32*)(p + 0x2ac)) {
     case 1:
     case 4:
-        if (fn_801D05F8(p, p + 0xc, *(f32*)(p + 0x39c)) >= 0) {
+        if (Actor_FindPlayerInRange(p, p + 0xc, *(f32*)(p + 0x39c)) >= 0) {
             go = 1;
         }
         break;
@@ -343,7 +343,7 @@ extern "C" void fn_802110A8(char* p) {
         if (*(u8*)(p + 0x3b0) != 0) {
             (*(u8*)(p + 0x3b0))--;
         }
-        s32 id = fn_801D05F8(p, p + 0xc, 0.0f);
+        s32 id = Actor_FindPlayerInRange(p, p + 0xc, 0.0f);
         s32 cur = *(s32*)(p + 0x3ac);
         if (id != cur) {
             if (id < 0) {
@@ -512,7 +512,7 @@ extern "C" void fn_80211C94(char* p) {
             }
         }
         if (*(s32*)(p + 0x2ac) == 4) {
-            if (fn_801D05F8(p, p + 0xc, *(f32*)(p + 0x3a0)) < 0) {
+            if (Actor_FindPlayerInRange(p, p + 0xc, *(f32*)(p + 0x3a0)) < 0) {
                 Rusa_Finish(p);
             }
         }

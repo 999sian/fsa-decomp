@@ -19,7 +19,7 @@ extern "C" u8 fn_8021D020(void* this_);
 extern "C" void fn_8021CDE4(void* this_, s32 state);
 extern "C" void fn_80214AF8(void* this_);
 extern "C" u8 fn_801C11F0(void* rec);
-extern "C" s32 fn_801D05F8(void* this_, f32 r, void* pos);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, f32 r, void* pos);
 extern "C" u8 fn_801D0D50(void* this_, s32 idx, void* pos, f32 r);
 extern "C" void fn_801C1440(void* rec, u32 v);
 extern "C" void dtor_80214F9C(void* p, s32 flag);
@@ -459,7 +459,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     switch (state) {
     case 0:
         if ((*(u32*)(this_ + 0x230) & 0x2000) && fn_801CD228(*(void**)(this_ + 4))) {
-            if (fn_801D05F8(this_, lbl_8053EE18 * (f32)*(u8*)(this_ + 0x55e), this_ + 0xc) >= 0) {
+            if (Actor_FindPlayerInRange(this_, lbl_8053EE18 * (f32)*(u8*)(this_ + 0x55e), this_ + 0xc) >= 0) {
                 Slk2_SetState(this_, 1);
             }
         }
@@ -543,7 +543,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         break;
     case 14:
     case 15:
-        if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250) && fn_801D05F8(this_, *(f32*)(this_ + 0x5a4), this_ + 0xc) >= 0) {
+        if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250) && Actor_FindPlayerInRange(this_, *(f32*)(this_ + 0x5a4), this_ + 0xc) >= 0) {
             if (*(u8*)(this_ + 0x59c) == 0) {
                 fn_80214E50(this_ + 0x4ec);
                 *(u8*)(this_ + 0x59c) = 0x3c;
@@ -624,7 +624,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
                 *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x580);
                 *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x584);
                 *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x588);
-                r = fn_801D05F8(this_, lbl_8053EE24, this_ + 0xc);
+                r = Actor_FindPlayerInRange(this_, lbl_8053EE24, this_ + 0xc);
                 *(s32*)(this_ + 4) = room;
                 ((JGeometry::TVec3f*)(this_ + 0xc))->set(save);
                 if (r >= 0) {
@@ -783,7 +783,7 @@ extern "C" void fn_800FEB78(void* this_, s32 opcode);
 static inline u8 slk2CheckReach(void* this_, f32 r) {
     u8 result = 0;
     char* p = (char*)this_;
-    s32 idx = fn_801D05F8(this_, lbl_8053EE08, p + 0xc);
+    s32 idx = Actor_FindPlayerInRange(this_, lbl_8053EE08, p + 0xc);
     if (idx >= 0) {
         if (fn_801D0D50(this_, idx, p + 0xc, r)) {
             result = 1;
@@ -1402,7 +1402,7 @@ extern "C" int fn_801C5340(void) { return 0; }
 extern "C" u8 fn_801C5348(void* this_, f32 r) {
     u8 result = 0;
     char* p = (char*)this_;
-    s32 idx = fn_801D05F8(this_, lbl_8053EE08, p + 0xc);
+    s32 idx = Actor_FindPlayerInRange(this_, lbl_8053EE08, p + 0xc);
     if (idx >= 0) {
         if (fn_801D0D50(this_, idx, p + 0xc, r)) {
             result = 1;

@@ -189,7 +189,7 @@ skip:
 
 extern "C" s32 Sound_StartBgm(void* mgr, s32 handle, s32 a, s32 b);
 extern "C" void fn_801D5B70(u8* this_);
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 range);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 range);
 extern "C" void fn_801D72C0(void* p, void* pos);
 extern "C" void fn_801D70BC(void* p, void* pos, s32 player);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
@@ -338,7 +338,7 @@ extern "C" void fn_801D5390(u8* this_) {
         if (this_[0x5cf] != 0) {
             this_[0x5cf]--;
             if (this_[0x5cf] == 0) {
-                fn_801D70BC(this_ + 0x4c4, this_ + 0xc, fn_801D05F8(this_, this_ + 0xc, 0.0f));
+                fn_801D70BC(this_ + 0x4c4, this_ + 0xc, Actor_FindPlayerInRange(this_, this_ + 0xc, 0.0f));
                 Actor_PlaySound(this_, 0x40069, 0);
                 fn_801D5D84(this_, 0x10);
             }
@@ -766,7 +766,7 @@ extern const f32 lbl_8053F0D0;
 extern const f32 lbl_8053F120;
 extern const f32 lbl_8053F124;
 extern const f32 lbl_8053F128;
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 range);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 range);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
 static inline void bogfAim(u8* this_, JGeometry::TVec2<f32>* dst, f32 tx, f32 ty) {
@@ -796,7 +796,7 @@ extern "C" void fn_801D5B70(u8* this_) {
         } else {
             if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F120) {
                 bool found = false;
-                s32 player = fn_801D05F8(this_, this_ + 0xc, lbl_8053F124);
+                s32 player = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053F124);
                 if (player >= 0) {
                     JGeometry::TVec3<f32>* target = GetPlayerPosition(player);
                     f32 tx = target->x;

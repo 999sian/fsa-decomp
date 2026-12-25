@@ -1149,7 +1149,7 @@ extern "C" s32 fn_801D0338(u8* this_, f32* pos, s16 ang) {
 }
 
 #pragma opt_propagation off
-extern "C" s32 fn_801D05F8(u8* this_, JGeometry::TVec2<f32>* pos, f32 radius) {
+extern "C" s32 Actor_FindPlayerInRange(u8* this_, JGeometry::TVec2<f32>* pos, f32 radius) {
     u32 match;
     u8 ok;
     u8* cursor;

@@ -341,7 +341,7 @@ extern SlmnGame* lbl_8053AAF8;
 extern const f32 lbl_8053F8FC;
 extern const f32 lbl_8053F908;
 extern const f32 lbl_8053F90C;
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 extern "C" s32 Actor_GetDirToPlayer(void* this_, void* pos, s32 player, u8 flag);
 extern "C" void SlmnPart_RequestMove(void* obj, s32 dir, u8 n);
 extern "C" void SlmnPart_RequestGather(void* obj, f32* pos);
@@ -380,7 +380,7 @@ static inline void slmnCenter(Slmn* this_, f32* out) {
 }
 
 static inline s32 slmnPickDir(char* this_, f32* pos) {
-    s32 player = fn_801D05F8(this_, pos, lbl_8053F8E0);
+    s32 player = Actor_FindPlayerInRange(this_, pos, lbl_8053F8E0);
     if (player < 0) {
         return RandomInt(4);
     }
@@ -483,7 +483,7 @@ extern "C" void Slmn_SetState(char* this_, s32 state) {
         u8 n;
         s32 dir;
         slmnCenter((Slmn*)this_, pos);
-        s32 player = fn_801D05F8(this_, pos, lbl_8053F8E0);
+        s32 player = Actor_FindPlayerInRange(this_, pos, lbl_8053F8E0);
         if (player < 0) {
             dir = RandomInt(4);
         } else {

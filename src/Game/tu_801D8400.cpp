@@ -307,7 +307,7 @@ extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
 extern "C" s32 Sound_StartBgm(void*,s32,s32,s32);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,JGeometry::TVec3<f32>*,s32,s32,s32);
-extern "C" s32 fn_801D05F8(void*,void*,f32);
+extern "C" s32 Actor_FindPlayerInRange(void*,void*,f32);
 extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
 extern "C" void fn_80134DE4(void*,s32,s32);
 extern "C" void fn_801E6234(void*);
@@ -421,7 +421,7 @@ static inline s32 t84NearPlayer(char* p) {
 
 static inline bool t84CanSpawn(char* p) {
     bool can = false;
-    if (fn_801D05F8(p, p + 0xc, lbl_8053F1CC) >= 0 && I(LinkMgr_Get(), 0x80) < 30 && !(H(LinkMgr_Get(), 0x84) & 1)) {
+    if (Actor_FindPlayerInRange(p, p + 0xc, lbl_8053F1CC) >= 0 && I(LinkMgr_Get(), 0x80) < 30 && !(H(LinkMgr_Get(), 0x84) & 1)) {
         can = true;
     }
     return can;

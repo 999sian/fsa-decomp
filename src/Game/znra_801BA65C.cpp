@@ -181,7 +181,7 @@ extern "C" void* fn_801BB3B0(void* this_) {
 }
 
 class J3DFrameCtrl { public: int checkPass(f32); };
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" u8 AnmSeqCtrl_IsEndPass(void* anim);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
@@ -209,7 +209,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
             znraSetBox(actorBytes, -8.4f, 8.4f);
         }
         zora->v40();
-        if (zora->m24C >= (s32)zora->m250 && fn_801D05F8(zora, actorBytes + 0xc, 300.0f) >= 0) {
+        if (zora->m24C >= (s32)zora->m250 && Actor_FindPlayerInRange(zora, actorBytes + 0xc, 300.0f) >= 0) {
             fn_801BACE8(zora, 1);
         }
         break;

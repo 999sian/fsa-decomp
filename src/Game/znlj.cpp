@@ -202,7 +202,7 @@ void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void* fn_802218C8(void* this_);
 void Znlj_GetTargetPosition(void* this_);
-s32 fn_801D05F8(void* this_, void* pos, f32 r);
+s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 void Actor_DetachFromArea(void* this_);
@@ -248,7 +248,7 @@ void fn_802206FC(void* this_) {
             if (p->mPosZ <= 0.0f) {
                 Znlj_SetState(this_, 4);
             }
-        } else if (fn_801D05F8(this_, &p->mPosX, 48.0f) >= 0) {
+        } else if (Actor_FindPlayerInRange(this_, &p->mPosX, 48.0f) >= 0) {
             p->mItemFlags |= 0x4000;
             ZnljRect* r = &p->mBounds60;
             r->x0 = 1.0f;

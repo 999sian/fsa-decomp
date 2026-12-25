@@ -399,7 +399,7 @@ extern "C" void fn_8021DB24(char* p) {
 extern const f32 lbl_8053FD8C;
 extern const f32 lbl_8053FD90;
 extern "C" s32 fn_801CCE3C(void* a, void* b);
-extern "C" s32 fn_801D05F8(char* p, void* pos, f32 scale);
+extern "C" s32 Actor_FindPlayerInRange(char* p, void* pos, f32 scale);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
 extern "C" u8 fn_8023077C(void);
@@ -476,7 +476,7 @@ extern "C" void Navi_UpdateState(char* p) {
         break;
     case NAVI_STATE_HIDDEN: {
         // A player within mRange (in units of lbl_8053FD8C) ...
-        navi->mPlayer = fn_801D05F8(p, &navi->mPos, lbl_8053FD8C * (f32)navi->mRange);
+        navi->mPlayer = Actor_FindPlayerInRange(p, &navi->mPos, lbl_8053FD8C * (f32)navi->mRange);
         if (navi->mPlayer < 0) {
             break;
         }

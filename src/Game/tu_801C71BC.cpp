@@ -107,7 +107,7 @@ extern "C" void fn_801C79A0(char* this_);
 extern "C" u8 fn_801C5340(void);
 extern "C" u8 fn_801C53C4(char* this_);
 extern "C" BOOL Slk2_CheckReachedTarget(char* this_);
-extern "C" s32 fn_801D05F8(void* p, void* pos, f32 radius);
+extern "C" s32 Actor_FindPlayerInRange(void* p, void* pos, f32 radius);
 extern "C" s32 fn_801D0280(void* p, s32 id = -1);
 extern "C" u8 fn_801D0DD4(void* p);
 extern "C" u8 fn_8029E248(void* p, void* pos, s32 room);
@@ -197,7 +197,7 @@ static inline void turnToNeighbourSlot(char* this_) {
 // True when the actor found nearby lies within the facing angle.
 static inline bool isTargetAhead(char* this_) {
     bool ahead = false;
-    s32 target = fn_801D05F8(this_, this_ + 0xc, lbl_8053EEDC);
+    s32 target = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053EEDC);
     if (target >= 0) {
         s16 toTarget = fn_801D0280(this_, target);
         f32 angle = (s16)(*(s16*)(this_ + 0x33c) - toTarget);
@@ -241,12 +241,12 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     }
     stateChangeBlocked = fn_801C53C4(slk2);
     if (!(*(u32*)(slk2 + 0x230) & SLK2_IGNORE_PLAYER_RANGE) && !stateChangeBlocked && *(u8*)(slk2 + 0x55d) == 0 &&
-        fn_801D05F8(slk2, slk2 + 0xc, *(f32*)(slk2 + 0x5a8)) < 0) {
+        Actor_FindPlayerInRange(slk2, slk2 + 0xc, *(f32*)(slk2 + 0x5a8)) < 0) {
         Slk2_SetState(slk2, 0xf);
         return;
     }
     if (!(*(u32*)(slk2 + 0x230) & SLK2_IGNORE_PLAYER_RANGE) && !stateChangeBlocked && *(u8*)(slk2 + 0x598) == 0 &&
-        fn_801D05F8(slk2, slk2 + 0xc, lbl_8053EED0) >= 0) {
+        Actor_FindPlayerInRange(slk2, slk2 + 0xc, lbl_8053EED0) >= 0) {
         Slk2_SetState(slk2, 0x1b);
         return;
     }

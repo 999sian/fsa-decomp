@@ -38,7 +38,7 @@ extern "C" void fn_801CB434(s32 room, void* pos, s32 c);
 extern "C" void Actor_DetachFromArea(void* this_);
 extern "C" s32 fn_801F6874(s32 dir);
 extern "C" void fn_801CBB98(void* base, void* pos, s16 ang, void* out, f32 f);
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 f);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 f);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
 extern "C" void* fn_801D0F40(void* this_);
@@ -325,10 +325,10 @@ extern "C" void fn_802216E8(char* this_, s32 n) {
         if (*(s32*)(this_ + 0x24c) >= n) *(u32*)(this_ + 0x230) |= 0x2000;
         break;
     case 1:
-        if (fn_801D05F8(this_, this_ + 0xc, lbl_8053FE8C) >= 0) *(u32*)(this_ + 0x230) |= 0x2000;
+        if (Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053FE8C) >= 0) *(u32*)(this_ + 0x230) |= 0x2000;
         break;
     case 2:
-        if (fn_801D05F8(this_, this_ + 0xc, lbl_8053FE90) >= 0) *(u32*)(this_ + 0x230) |= 0x2000;
+        if (Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053FE90) >= 0) *(u32*)(this_ + 0x230) |= 0x2000;
         break;
     case 3:
         if (*(s32*)(this_ + 0x24c) >= *(u8*)(this_ + 0x2ad)) *(u32*)(this_ + 0x230) |= 0x2000;

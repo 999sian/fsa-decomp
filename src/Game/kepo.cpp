@@ -363,7 +363,7 @@ extern "C" void fn_8021923C(u8* self) {
     u8 fn_80388CAC(s32 a, s32 h);
     u8 fn_803865B8(s32 a);
     u8 fn_80384C58(s32 a, s32 h);
-    s32 fn_801D05F8(u8* self, f32* pos, f32 speed);
+    s32 Actor_FindPlayerInRange(u8* self, f32* pos, f32 speed);
     u8 fn_8023077C(void);
     u8 fn_801D0B44(u8* self, s32 i);
     u8 IsPlayerLinked(u32 i);
@@ -447,7 +447,7 @@ extern "C" void fn_8021923C(u8* self) {
         Kepo_SetState(self, 4);
         break;
     case 2:
-        *(s32*)(self + 0x2b8) = fn_801D05F8(self, (f32*)(self + 0xc), 16.0f * *(f32*)(self + 0x2ac));
+        *(s32*)(self + 0x2b8) = Actor_FindPlayerInRange(self, (f32*)(self + 0xc), 16.0f * *(f32*)(self + 0x2ac));
         if (*(s32*)(self + 0x2b8) < 0) break;
         if (!fn_8023077C()) break;
         if (*(s32*)(self + 0x2b4) == 0) {

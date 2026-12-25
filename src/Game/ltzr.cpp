@@ -154,7 +154,7 @@ extern "C" s32 fn_8022CAF8(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8022E088(s32, s32, f32*);
 extern "C" void fn_8022DF48(s32);
-extern "C" s32 fn_801D05F8(void*, void*, f32);
+extern "C" s32 Actor_FindPlayerInRange(void*, void*, f32);
 extern "C" u8 AnmSeqCtrl_IsEndPass(void*);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void*);
 extern "C" void fn_801CD950(f32*, f32, f32);
@@ -289,7 +289,7 @@ extern "C" void fn_8033FE04(char* p) {
     case 0:
         ltzrResetBox(p);
         ((Ltzr*)p)->v40();
-        if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250) && fn_801D05F8(p, p + 0xc, lbl_805422A0) >= 0) {
+        if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250) && Actor_FindPlayerInRange(p, p + 0xc, lbl_805422A0) >= 0) {
             fn_801BACE8(p, 1);
         }
         break;

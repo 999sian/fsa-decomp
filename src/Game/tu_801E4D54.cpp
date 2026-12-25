@@ -311,7 +311,7 @@ extern "C" f32 lbl_8053F58C;
 extern "C" f32 lbl_8053F590;
 extern "C" f32 lbl_8053F594;
 extern "C" f32 lbl_8053F598;
-extern "C" s32 fn_801D05F8(u8* this_, u8* pos, f32 range);
+extern "C" s32 Actor_FindPlayerInRange(u8* this_, u8* pos, f32 range);
 extern "C" s16 fn_801D0280(const u8* this_, s32 idx = -1);
 extern "C" void fn_801E5BA8(u8* this_, BombActor* actor, BombThrowDir* dir, u8 flag) {
     JGeometry::TVec2<f32> v;
@@ -329,7 +329,7 @@ extern "C" void fn_801E5BA8(u8* this_, BombActor* actor, BombThrowDir* dir, u8 f
             *(u8*)(this_ + i * 0x14 + 0x30d) = 1;
             return;
         } else {
-            s32 idx = fn_801D05F8(this_, this_ + 0xc, lbl_8053F594);
+            s32 idx = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053F594);
             if (idx >= 0 && this_[idx * 0x18 + 0x2a8] == 0) {
                 u16 ang = fn_801D0280(this_, idx);
                 v.set(JMath::sincosTable_.mTable[ang >> 5].first, JMath::sincosTable_.mTable[ang >> 5].second);

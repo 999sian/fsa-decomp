@@ -141,7 +141,7 @@ extern "C" void fn_801B97C0(char* this_) {
 }
 
 extern "C" s32 fn_801CF1B0(void* this_, s32 flag, f32 a, f32 b);
-extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
+extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
 extern "C" void fn_801CD150(void* src, void* dst);
 extern "C" void* GetActorPool(void);
@@ -324,7 +324,7 @@ static inline bool mira_chk(char* p, u32 f) { return *(s32*)(p + 0x230) & f; }
 static inline void mira_off(char* p, u32 f) { ((volatile ItemBase*)p)->m230 &= ~f; }
 
 static inline void mira_pickNext(char* p) {
-    if (fn_801D05F8(p, p + 0xc, lbl_8053EB74) < 0) {
+    if (Actor_FindPlayerInRange(p, p + 0xc, lbl_8053EB74) < 0) {
         fn_801B9DD4(p, 1);
     } else {
         s32 flag = 0;
@@ -355,7 +355,7 @@ extern "C" void fn_801B9A5C(char* mira, u8 wasHit) {
             s32 facing = fn_801CF1B0(mira, 1, lbl_8053EB74, lbl_8053EB78);
             if (facing == *(s32*)(mira + 0x98)) {
                 *(s32*)(mira + 0x250) += 10;
-            } else if (fn_801D05F8(mira, mira + 0xc, lbl_8053EB74) < 0) {
+            } else if (Actor_FindPlayerInRange(mira, mira + 0xc, lbl_8053EB74) < 0) {
                 *(u32*)(mira + 0x230) |= 0x2000;
                 fn_801B9DD4(mira, 1);
             } else {

@@ -93,7 +93,7 @@ extern "C" void fn_802316C8(s32 id, s32 room, void* v);
 extern "C" void fn_801CD150(void* src, void* dst);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
-extern "C" s32 fn_801D05F8(char* this_, char* pos, f32 f);
+extern "C" s32 Actor_FindPlayerInRange(char* this_, char* pos, f32 f);
 extern "C" u8 fn_8022DD74(s32 player);
 extern "C" u8 fn_8022DCD8(s32 i);
 extern "C" u8 fn_80230188(s32 i);
@@ -271,7 +271,7 @@ extern "C" void fn_8020E438(char* this_) {
         }
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
             *(s32*)(this_ + 0x2bc) = 0;
-            *(s32*)(this_ + 0x2b8) = fn_801D05F8(this_, this_ + 0xc, lbl_8053FA58);
+            *(s32*)(this_ + 0x2b8) = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053FA58);
             if (*(s32*)(this_ + 0x2b8) >= 0) {
                 fn_8020ED5C(this_, 1);
             }
@@ -337,7 +337,7 @@ extern "C" void fn_8020E438(char* this_) {
     case 4:
         if (*(s32*)(this_ + 0x24c) >= 0x78) {
             *(s32*)(this_ + 0x2bc) = 0;
-            *(s32*)(this_ + 0x2b8) = fn_801D05F8(this_, this_ + 0xc, lbl_8053FA58);
+            *(s32*)(this_ + 0x2b8) = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053FA58);
             if (*(s32*)(this_ + 0x2b8) >= 0) {
                 fn_8020ED5C(this_, 3);
             } else {
@@ -435,7 +435,7 @@ extern "C" void fn_8020E438(char* this_) {
 }
 #pragma opt_propagation reset
 extern "C" void UpdateEmitterPosition(void* a, char* b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_801D05F8(char* this_, char* pos, f32 f);
+extern "C" s32 Actor_FindPlayerInRange(char* this_, char* pos, f32 f);
 extern "C" void LerpToward(f32* out, f32 v, f32 lo, f32 hi);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_8023DFF4(s32 i, void* pos);
@@ -471,7 +471,7 @@ extern "C" void fn_8020EB08(char* this_) {
         if (*(s32*)(this_ + 0x2b8) >= 0) {
             *(s32*)(this_ + 0x2bc) += 1;
         }
-        r = fn_801D05F8(this_, this_ + 0xc, lbl_8053FA2C);
+        r = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053FA2C);
         if (r != *(s32*)(this_ + 0x2b8)) {
             if (*(s32*)(this_ + 0x2b8) < 0) {
                 *(s32*)(this_ + 0x2b8) = r;
