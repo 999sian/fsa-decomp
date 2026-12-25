@@ -3152,10 +3152,41 @@ static inline void RowD(u8* p, s32 screen, const u64* names, s32 row, s32 offset
 }
 static inline void RowE(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
     for (int i = 0; i < n; i++) {
-        const u8& alpha = (p + row * n + i)[offset];
-        const u64& name = names[i];
-        J2DPane* pane = (*(J2DPane**)(p + screen))->search(name);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha, factor));
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[row * n + i]);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((p + row * n + i)[offset], factor));
+    }
+}
+static inline void MenuFadePane803E(const u8* alpha, J2DPane* screen, const u64* name, s32 offset, const f32 factor) {
+    J2DPane* pane = screen->search(*name);
+    ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
+}
+static inline void RowF(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
+    for (int i = 0; i < n; i++) {
+        MenuFadePane803E(p + row * n + i, *(J2DPane**)(p + screen), &names[i], offset, factor);
+    }
+}
+static inline void MenuFadePaneB803E(J2DPane* screen, const u64* name, s32 offset, const f32 factor, const u8* alpha) {
+    J2DPane* pane = screen->search(*name);
+    ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
+}
+static inline void RowG(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
+    for (int i = 0; i < n; i++) {
+        MenuFadePaneB803E(*(J2DPane**)(p + screen), &names[i], offset, factor, p + row * n + i);
+    }
+}
+template <int N>
+static inline void RowH(u8* p, s32 screen, const u64 (*names)[N], s32 offset, s32 rows, const f32 factor) {
+    for (int row = 0; row < rows; row++) {
+        for (int i = 0; i < N; i++) {
+            J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[row][i]);
+            ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((p + row * N + i)[offset], factor));
+        }
+    }
+}
+static inline void RowI(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
+    for (int i = 0; i < n; i++, names++) {
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*names);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((p + row * n + i)[offset], factor));
     }
 }
 #pragma push
