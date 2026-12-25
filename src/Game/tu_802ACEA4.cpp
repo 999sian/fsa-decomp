@@ -163,7 +163,7 @@ static inline f32 platformCos(f32 angle) {
 extern "C" void fn_802ACF04(Actor* self) {
     DrawRec rec;
     f32 m[3][4];
-    Vec pos;
+    Vec center;
 
     rec.b1c = -1;
     rec.b1d = -2;
@@ -172,10 +172,10 @@ extern "C" void fn_802ACF04(Actor* self) {
                   platformScaleY[*(s32*)((u8*)self + 0x234)]);
     rec.w18 = m;
     void* texture = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', platformTexture);
-    platformSetVec(&pos, self->field_0C.x + platformCenterX[*(s32*)((u8*)self + 0x234)],
+    platformSetVec(&center, self->field_0C.x + platformCenterX[*(s32*)((u8*)self + 0x234)],
                    self->field_0C.y + platformCenterY[*(s32*)((u8*)self + 0x234)], self->field_0C.z);
     if ((s32)self->field_04 < 8) {
-        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, texture, &rec);
+        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &center, texture, &rec);
     }
 
     platformTranslate(m, 0.0f, 0.0f, 0.0f);
