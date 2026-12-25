@@ -10,7 +10,7 @@ struct Tu80317Vec3 { Tu80317Vec2 xy; f32 z; };
 
 
 extern "C" void fn_80319658(Actor*);
-extern "C" void fn_803190E0(Actor*);
+extern "C" void Snpc_UpdateTalkAndTurn(Actor*);
 extern "C" void fn_80318D74(char*);
 extern "C" void fn_80318B84(Actor*);
 extern "C" void fn_803187F4(Actor*);
@@ -22,7 +22,7 @@ struct StateMethodData80317 { s32 adjustment; s32 offset; void* function; };
 typedef void (Actor::*StateMethod80317)();
 union StateMethodConstant80317 { StateMethodData80317 raw; StateMethod80317 method; };
 StateMethodConstant80317 lbl_804AAE68 = {{0, -1, (void*)fn_80319658}};
-StateMethodConstant80317 stateMethod80317_1 = {{0, -1, (void*)fn_803190E0}};
+StateMethodConstant80317 stateMethod80317_1 = {{0, -1, (void*)Snpc_UpdateTalkAndTurn}};
 StateMethodConstant80317 stateMethod80317_2 = {{0, -1, (void*)fn_80318D74}};
 StateMethodConstant80317 stateMethod80317_3 = {{0, -1, (void*)fn_80318B84}};
 StateMethodConstant80317 stateMethod80317_4 = {{0, -1, (void*)fn_803187F4}};
@@ -540,7 +540,7 @@ extern "C" void fn_80318D74(char* p) {
 extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
 // Update of SNPC behavior 1: talks when a player asks to. With draw type 1, every 20 frames it turns
 // to the nearest player (or the one talking) when within 80 units, and picks the frame for that facing.
-extern "C" void fn_803190E0(Actor* self)
+extern "C" void Snpc_UpdateTalkAndTurn(Actor* self)
 {
     JGeometry::TBox2f box;
     JGeometry::TVec3f pos;
