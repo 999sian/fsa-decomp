@@ -1355,7 +1355,7 @@ extern "C" void fn_80411230(u8* self) {
 	s32 slot = *(s32*)(self + 0x340);
 	s32 st;
 	f32 posX;
-	f32 x;
+	f32 x; // x in the first branch, y in the second: the two share a register
 	if (slot < 7 && !Tu411SlotDone(slot) &&
 	    (Tu411ShowState(st = *(s32*)(self + 0x350)) || st == 0x13)) {
 		f32 y;
