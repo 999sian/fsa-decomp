@@ -1129,9 +1129,11 @@ extern "C" void fn_8037251C(char* self)
 	(((FSAObj*)self)->*((FSAStateUpdateFn*)lbl_804AE420)[*(s32*)(self + 0x230)])();
 }
 #pragma opt_lifetimes reset
+// Initialises a four-segment chain: lays the segments 16 units apart from the actor's position and
+// resets their motion, timers and hit box. When the game flag at 0x7E is set, the 'JIJI' variant is used.
 extern "C" void SegmentChain_Init(char* self)
 {
-	struct VObj { virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09(); virtual void v10(); virtual u8 v11(); };
+	struct ChainCalls { virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09(); virtual void v10(); virtual u8 v11(); };
 	if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) != 0) {
 		SegmentChain_InitWithJijiActors(self);
 		return;
@@ -1143,19 +1145,19 @@ extern "C" void SegmentChain_Init(char* self)
 		JGeometry::TVec3<f32>(32.0f, 0.0f, 0.0f),
 		JGeometry::TVec3<f32>(48.0f, 0.0f, 0.0f),
 	};
-	if (((VObj*)self)->v11()) {
+	if (((ChainCalls*)self)->v11()) {
 		*(s32*)(self + 0x230) = 0xb;
 	} else {
 		*(s32*)(self + 0x230) = 0;
 	}
 	*(s32*)(self + 0x234) = 1;
-	for (s32 i = 0; i < 4; i++) {
-		*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + offsets[i];
-		*(JGeometry::TVec3<f32>*)(self + 0x294 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc);
-		((JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc))->zero();
-		*(s32*)(self + 0x350 + i * 4) = 0x38b;
-		*(s32*)(self + 0x330 + i * 4) = 0;
-		*(s32*)(self + 0x340 + i * 4) = 1;
+	for (s32 seg = 0; seg < 4; seg++) {
+		*(JGeometry::TVec3<f32>*)(self + 0x2c4 + seg * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + offsets[seg];
+		*(JGeometry::TVec3<f32>*)(self + 0x294 + seg * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x2c4 + seg * 0xc);
+		((JGeometry::TVec3<f32>*)(self + 0x2f4 + seg * 0xc))->zero();
+		*(s32*)(self + 0x350 + seg * 4) = 0x38b;
+		*(s32*)(self + 0x330 + seg * 4) = 0;
+		*(s32*)(self + 0x340 + seg * 4) = 1;
 	}
 	*(JGeometry::TVec3<f32>*)(self + 0x3c) = *(JGeometry::TVec3<f32>*)(self + 0x2f4);
 	*(s32*)(self + 0x360) = 8;
@@ -1179,9 +1181,9 @@ extern "C" void SegmentChain_Init(char* self)
 	((JGeometry::TVec3<f32>*)(self + 0x250))->zero();
 	*(f32*)(self + 0x25c) = 0.0f;
 	*(f32*)(self + 0x260) = 0.0f;
-	for (s32 i = 0; i < 4; i++) {
-		*(s32*)(self + 0x374 + i * 4) = 0;
-		*(s32*)(self + 0x384 + i * 4) = 0;
+	for (s32 seg = 0; seg < 4; seg++) {
+		*(s32*)(self + 0x374 + seg * 4) = 0;
+		*(s32*)(self + 0x384 + seg * 4) = 0;
 	}
 }
 
