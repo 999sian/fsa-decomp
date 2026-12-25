@@ -1049,6 +1049,8 @@ bool J2DTevBlock4::insertTexture(u32 id, JUTTexture* tex)
     return true;
 }
 
+// Puts timg in texture slot id (0-3), using the first TLUT no other paletted texture of the block uses; a null
+// timg empties the slot. The slot's palette is dropped and its texture index reset.
 bool J2DTevBlock4::setTexture(u32 id, const ResTIMG* timg)
 {
     if (id >= 4) {
@@ -1057,7 +1059,7 @@ bool J2DTevBlock4::setTexture(u32 id, const ResTIMG* timg)
 
     u8 tlutid = 0;
     if (timg && timg->mPaletteFormat) {
-        u8 local_44 = 0;
+        u8 usedTluts = 0;
         for (int i = 0; i < 4; i++) {
             if (i == id) {
                 continue;
@@ -1073,13 +1075,13 @@ bool J2DTevBlock4::setTexture(u32 id, const ResTIMG* timg)
                 continue;
             }
             GXTlut tlutName = mTextures[i]->getTlutName();
-            u8 bVar1 = tlutName - (tlutName >= GX_BIGTLUT0 ? GX_BIGTLUT0 : GX_TLUT0);
-            if (bVar1 < 4) {
-                local_44 |= 1 << bVar1;
+            u8 tlutNo = tlutName - (tlutName >= GX_BIGTLUT0 ? GX_BIGTLUT0 : GX_TLUT0);
+            if (tlutNo < 4) {
+                usedTluts |= 1 << tlutNo;
             }
         }
         for (u8 i = 0; i < 4; i++) {
-            if ((local_44 & 1 << i) == 0) {
+            if ((usedTluts & 1 << i) == 0) {
                 tlutid = i;
                 break;
             }
