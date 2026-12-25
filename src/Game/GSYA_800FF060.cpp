@@ -49,36 +49,6 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
 
 // Time display at lbl_8053AF00: hundredths at +0x28, seconds at +0x2c, shown flags at +0x30.
 
-static inline void TimeDisplay_Show(s32 slot) {
-    lbl_8053AF00[0x30] |= (u8)(1 << slot);
-}
-static inline void TimeDisplay_Set(s32 slot, s32 seconds, s32 hundredths) {
-    (lbl_8053AF00 + 0x2c)[slot] = seconds;
-    (lbl_8053AF00 + 0x28)[slot] = hundredths;
-}
-static inline void TimeDisplay_SetSeconds(s32 slot, u8 seconds) {
-    (lbl_8053AF00 + 0x2c)[slot] = seconds;
-}
-static inline void TimeDisplay_SetHundredths(s32 slot, u8 hundredths) {
-    (lbl_8053AF00 + 0x28)[slot] = hundredths;
-}
-static inline void TimeDisplay_SetS(s32 slot, s32 seconds) {
-    (lbl_8053AF00 + 0x2c)[slot] = seconds;
-}
-static inline void TimeDisplay_SetH(s32 slot, s32 hundredths) {
-    (lbl_8053AF00 + 0x28)[slot] = hundredths;
-}
-static inline void TimeDisplay_Split(s32 frames, s32& seconds, s32& hundredths) {
-    seconds = frames / 60;
-    hundredths = (s32)((f32)(frames - seconds * 60) / lbl_8053C110);
-}
-static inline void TimeDisplay_SetTime(s32 slot, s32 frames) {
-    s32 seconds = frames / 60;
-    s32 rest = frames - seconds * 60;
-    s32 hundredths = (s32)((f32)rest / lbl_8053C110);
-    (lbl_8053AF00 + 0x2c)[slot] = seconds;
-    (lbl_8053AF00 + 0x28)[slot] = hundredths;
-}
 #pragma opt_common_subs off
 extern "C" void fn_800FF0C0(Actor* this_) {
     s32 minutes;
