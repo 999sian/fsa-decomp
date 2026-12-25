@@ -65,8 +65,11 @@ struct EnemyVirt {
 };
 
 // True when the actor is outside its room by more than `margin`.
-static inline u8 enemyIsOutside(char* this_, f32 margin) {
-    return fn_801F6758(this_ + 0xc, *(s32*)(this_ + 4), margin);
+static inline u8 enemyIsOutside(char* this_, const f32& limit) {
+    f32 margin = limit;
+    void* pos = this_ + 0xc;
+    s32 room = *(s32*)(this_ + 4);
+    return fn_801F6758(pos, room, margin);
 }
 
 // True when the given player stands in `room`.
@@ -813,7 +816,7 @@ extern "C" void fn_8032F96C(char* this_) {
     }
     case 8:
         if (*(s32*)(this_ + 0x290) == 0xffff) {
-            acc->z = acc->z + lbl_80541F00;
+            acc->z += lbl_80541F00;
         }
         if (enemyIsOutside(this_, lbl_80541EEC) || landed) {
             *(u8*)(this_ + 0x11c) = 0;
