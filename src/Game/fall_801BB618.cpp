@@ -473,65 +473,69 @@ struct FallVec {
 
 extern "C" void Fall_SetState(char* this_, s32 state);
 
+// Per-frame work before the state handler: the drop sound, following the nearest player while
+// dropping (retreating when none is left), keeping the held player under the hand, taking 20 of
+// the held player's count every 120 frames, and clearing a pending release once it went through.
 extern "C" void Fall_UpdateTarget(char* this_) {
-    switch (*(s32*)(this_ + 0x248)) {
-    case 1:
-    case 2: {
+    Fall* fall = (Fall*)this_;
+    switch (fall->mState) {
+    case FALL_DROP:
+    case FALL_DROP_LOW: {
         u8 alpha = fallAlpha(this_);
-        FallSound* snd = fn_801F1184(this_);
-        snd->volume = alpha / lbl_8053EC10;
+        FallSound* sound = fn_801F1184(this_);
+        sound->volume = alpha / lbl_8053EC10;
         Actor_PlaySound(this_, 0x400a3, 0);
         break;
     }
     }
-    switch (*(s32*)(this_ + 0x248)) {
-    case 1:
-    case 2: {
-        (*(s32*)(this_ + 0x2bc))++;
-        s32 p = fn_801D05F8(this_, this_ + 0xc, lbl_8053EC0C);
-        if (p != *(s32*)(this_ + 0x2b8)) {
-            if (p < 0) {
-                if (*(s32*)(this_ + 0x248) != 1 || *(s32*)(this_ + 0x24c) >= 0x3c) {
-                    Fall_SetState(this_, 5);
+    switch (fall->mState) {
+    case FALL_DROP:
+    case FALL_DROP_LOW: {
+        fall->mTargetFrames++;
+        s32 nearest = fn_801D05F8(this_, &fall->mPosX, lbl_8053EC0C);
+        if (nearest != fall->mTargetPlayer) {
+            if (nearest < 0) {
+                if (fall->mState != FALL_DROP || fall->mStateTimer >= 60) {
+                    Fall_SetState(this_, FALL_RETREAT);
                 }
-            } else if (*(s32*)(this_ + 0x2bc) >= 0x2d) {
-                *(s32*)(this_ + 0x2b8) = p;
-                *(s32*)(this_ + 0x2bc) = 0;
+            } else if (fall->mTargetFrames >= 45) {
+                fall->mTargetPlayer = nearest;
+                fall->mTargetFrames = 0;
             }
         }
         break;
     }
     }
     if (fallIsMoving(this_)) {
-        if (!fn_8022DCD8(*(s32*)(this_ + 0x2b8))) {
-            Fall_SetState(this_, 5);
+        if (!fn_8022DCD8(fall->mTargetPlayer)) {
+            Fall_SetState(this_, FALL_RETREAT);
         } else {
             f32 y;
             f32 z;
             f32 scale;
             f32 playerX;
-            z = *(f32*)(this_ + 0x14) - GetPlayerPosition(*(s32*)(this_ + 0x2b8))[2] - lbl_8053EC30;
-            y = *(f32*)(this_ + 0x10) - GetPlayerPosition(*(s32*)(this_ + 0x2b8))[1];
-            playerX = GetPlayerPosition(*(s32*)(this_ + 0x2b8))[0];
+            z = fall->mPosZ - GetPlayerPosition(fall->mTargetPlayer)[2] - lbl_8053EC30;
+            y = fall->mPosY - GetPlayerPosition(fall->mTargetPlayer)[1];
+            playerX = GetPlayerPosition(fall->mTargetPlayer)[0];
             scale = lbl_8053EC58;
-            FallVec v(*(f32*)(this_ + 0xc) - playerX, y, z);
-            v.x *= scale;
-            v.y *= scale;
-            fn_8023DFF4(*(s32*)(this_ + 0x2b8), &v);
+            FallVec offset(fall->mPosX - playerX, y, z);
+            offset.x *= scale;
+            offset.y *= scale;
+            fn_8023DFF4(fall->mTargetPlayer, &offset);
         }
     }
     if (fallIsFalling(this_)) {
-        (*(s32*)(this_ + 0x2c0))++;
-        if (*(s32*)(this_ + 0x2c0) >= 0x78) {
-            if (fn_80236228(*(s32*)(this_ + 0x2b8)) >= 0x14) {
-                fn_80236074(*(s32*)(this_ + 0x2b8), 0x14, 1);
+        fall->mHoldFrames++;
+        if (fall->mHoldFrames >= 120) {
+            if (fn_80236228(fall->mTargetPlayer) >= 20) {
+                fn_80236074(fall->mTargetPlayer, 20, 1);
             }
-            *(s32*)(this_ + 0x2c0) = 0;
+            fall->mHoldFrames = 0;
         }
     }
-    if ((*(u32*)(this_ + 0x230) & 0x8000) && fn_8022DD74(*(s32*)(this_ + 0x2c4))) {
-        *(u32*)(this_ + 0x230) &= ~0x8000;
-        *(s32*)(this_ + 0x2c4) = -1;
+    if ((fall->mBehaviorFlags & FALL_FLAG_RELEASE_PENDING) && fn_8022DD74(fall->mReleasedPlayer)) {
+        fall->mBehaviorFlags &= ~FALL_FLAG_RELEASE_PENDING;
+        fall->mReleasedPlayer = -1;
     }
 }
 
