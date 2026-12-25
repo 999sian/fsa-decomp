@@ -2223,7 +2223,7 @@ void fn_80283D2C(char* p) {
 
 extern const f32 lbl_80540364, lbl_805403D4, lbl_805403DC, lbl_805403F8;
 void fn_80134DE4(void*, s32, s32);
-void fn_80283E70(char* p) {
+void Player_UpdateLeapFall(char* p) {
     if (F32(p, 0x10) >= lbl_80540360) {
         VEC(p, 8).add(VEC(p, 8), VEC(p, 0x344));
     }
