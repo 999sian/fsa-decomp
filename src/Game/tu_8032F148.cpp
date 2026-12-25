@@ -537,7 +537,8 @@ extern "C" void fn_8032F96C(char* this_) {
                 char* m = (char*)GetAreaManager();
                 JGeometry::TVec3<f32> p;
                 p.z = lbl_80541EEC;
-                switch ((s32)(enemyRandom() * lbl_80541EF0)) {
+                u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+                switch ((s32)(lbl_80541EF0 * enemyRandUnit(seed))) {
                 case 0:
                     p.x = *(f32*)(m + 0xcc) - lbl_80541EEC;
                     p.y = (lbl_80541EF4 * (*(f32*)(m + 0xd8) - *(f32*)(m + 0xd0)) + *(f32*)(m + 0xd0)) *
