@@ -1471,6 +1471,32 @@ static inline void setOutTile_803066F0(Out_803066F0* out, u32 tile, u8 pal, u8 f
     out->f21 = flipX;
     out->f22 = flipY;
 }
+static inline void setOutAttr_803066F0(Out_803066F0* out, u8 pal, u8 flipX, u8 flipY) {
+    out->f20 = pal;
+    out->f21 = flipX;
+    out->f22 = flipY;
+}
+static inline void setOutChar_803066F0(Out_803066F0* out, u32 tile) {
+    out->f1c = tile >> 8;
+    out->b0 = tile;
+}
+static inline void setOut_803066F0(Out_803066F0* out, u32 x, u32 y, u32 tile, u8 pal, u8 flipX, u8 flipY) {
+    out->hi = (u8)((s32)x >> 8);
+    out->b2 = x;
+    out->b1 = y;
+    out->f1c = tile >> 8;
+    out->b0 = tile;
+    out->f20 = pal;
+    out->f21 = flipX;
+    out->f22 = flipY;
+}
+static inline void setOutInt_803066F0(Out_803066F0* out, s32 tile, s32 pal, s32 flipX, s32 flipY) {
+    out->f1c = tile >> 8;
+    out->b0 = tile;
+    out->f20 = pal;
+    out->f21 = flipX;
+    out->f22 = flipY;
+}
 static inline void setOutPos_803066F0(Out_803066F0* out, u32 x, u32 y) {
     out->hi = (u8)((s32)x >> 8);
     out->b2 = x;
@@ -1541,12 +1567,15 @@ extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
     s32 side = hdr->side;
     Slot_80301CD0* base = (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(hdr->player) * 0x98);
     Slot_80301CD0* dst = base + side * 19;
-    register s32 kind = hdr->kind;
+    s32 kind = hdr->kind;
     u32* src = (u32*)hdr->slots;
     u32* out = (u32*)dst;
-    s32 i;
-    for (i = 0; i < gGbaPacketWordCounts[kind] - 7; i++) {
-        *out++ = *src++;
+    s32 i = 0;
+    while (i < gGbaPacketWordCounts[kind] - 7) {
+        *out = *src;
+        i++;
+        src++;
+        out++;
     }
     for (; i < 19; i++) {
         dst[i].flag = 1;
