@@ -451,57 +451,59 @@ struct SCRE2 {
 };
 
 #pragma opt_propagation off
+// Sets the 'SCRE' popup up from its spawn parameter (low 16 bits: value, next 8: player, top 8: mode):
+// remembers its offset from the player and the player's counter, then starts the mode's motion and lifetime.
 extern "C" void SCRE_Init(SCRE2* arg) {
     s32 mode;
-    u16* tbl;
-    SCRE2* __restrict this_ = arg;
+    u16* playerCounters;
+    SCRE2* __restrict self = arg;
     arg->m23C = arg->m90 & 0xffff;
     arg->mPlayer = (arg->m90 >> 16) & 0xff;
     arg->mMode = arg->m90 >> 24;
-    this_->m248 = this_->mPos.x - GetPlayerPosition(this_->mPlayer)->x;
-    this_->m24C = this_->mPos.y - GetPlayerPosition(this_->mPlayer)->y - lbl_805431C8;
-    tbl = lbl_80529DEC.arr;
-    this_->m240 = this_->m23C;
-    this_->m244 = tbl[this_->mPlayer];
-    mode = this_->mMode;
+    self->m248 = self->mPos.x - GetPlayerPosition(self->mPlayer)->x;
+    self->m24C = self->mPos.y - GetPlayerPosition(self->mPlayer)->y - lbl_805431C8;
+    playerCounters = lbl_80529DEC.arr;
+    self->m240 = self->m23C;
+    self->m244 = playerCounters[self->mPlayer];
+    mode = self->mMode;
     if (mode == 0 || mode == 4) {
         if (lbl_8053AAF8[0x7f] == 0 || fn_802DE814()) {
-            this_->m11C = 0;
+            self->m11C = 0;
         }
-        if (this_->m23C == 0) {
-            this_->m11C = 0;
-        } else if (this_->m23C >= 100) {
-            this_->m23C = 100;
+        if (self->m23C == 0) {
+            self->m11C = 0;
+        } else if (self->m23C >= 100) {
+            self->m23C = 100;
         }
-        if (this_->mMode == 0) {
-            this_->mVel.set(lbl_805431BC, lbl_805431CC, lbl_805431BC);
+        if (self->mMode == 0) {
+            self->mVel.set(lbl_805431BC, lbl_805431CC, lbl_805431BC);
         } else {
-            this_->mVel.set(lbl_805431BC, lbl_805431BC, lbl_805431BC);
+            self->mVel.set(lbl_805431BC, lbl_805431BC, lbl_805431BC);
         }
-        this_->m230 = 0x5a;
-        tbl[this_->mPlayer] = this_->m240;
+        self->m230 = 90;
+        playerCounters[self->mPlayer] = self->m240;
     } else if (mode == 1) {
-        this_->mVel.set(lbl_805431BC, lbl_805431C0, lbl_805431BC);
-        this_->m230 = 0x5a;
-        fn_801F0D20(this_, 0x41);
+        self->mVel.set(lbl_805431BC, lbl_805431C0, lbl_805431BC);
+        self->m230 = 90;
+        fn_801F0D20(self, 0x41);
     } else if (mode == 2) {
-        if (this_->m23C >= 12) {
-            this_->m11C = 0;
+        if (self->m23C >= 12) {
+            self->m11C = 0;
         }
-        this_->mVel.set(lbl_805431BC, lbl_805431CC, lbl_805431BC);
-        this_->m230 = 0x5a;
+        self->mVel.set(lbl_805431BC, lbl_805431CC, lbl_805431BC);
+        self->m230 = 90;
     } else if (mode == 3) {
-        this_->m230 = 0x257;
-        this_->snapToPlayer2();
+        self->m230 = 599;
+        self->snapToPlayer2();
     } else if (mode == 5) {
-        this_->m230 = 0x1a3;
-        this_->snapToPlayer();
+        self->m230 = 419;
+        self->snapToPlayer();
     } else if (mode == 6) {
-        this_->m230 = 0x12b;
-        this_->snapToPlayer();
+        self->m230 = 299;
+        self->snapToPlayer();
     } else if (mode == 7) {
-        this_->m230 = 0xb3;
-        this_->snapToPlayer();
+        self->m230 = 179;
+        self->snapToPlayer();
     }
 }
 #pragma opt_propagation reset
