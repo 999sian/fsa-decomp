@@ -300,8 +300,7 @@ extern "C" s32 fn_8022EA0C(s32);
 extern "C" f32* fn_8023E3B8(s32);
 extern "C" f32* fn_8023E32C(s32);
 
-static inline f32 cameraCos(const f32 x) {
-    f32 angle = x;
+static inline f32 cameraCos(f32 angle) {
     if (angle < 0.0f) angle = -angle;
     return JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
 }
@@ -464,8 +463,7 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 *(f32*)(p + 0x824) = old[3];
             }
             if (*(s32*)(p + 0x838) > 0) {
-                const f32 phase = cameraBlendAngle(*(s32*)(p + 0x838), 1.0f / 70.0f);
-                f32 angle = phase;
+                f32 angle = cameraBlendAngle(*(s32*)(p + 0x838), 1.0f / 70.0f);
                 if (angle < 0.0f) angle = -angle;
                 previousLeft = *(f32*)(p + 0x818);
                 previousTop = *(f32*)(p + 0x81c);
@@ -473,9 +471,9 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 previousBottom = *(f32*)(p + 0x824);
                 cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
                 f32 w = 0.5f * cosine + 0.5f;
+                f32 inv = 1.0f - w;
                 blended = 1;
                 --*(s32*)(p + 0x838);
-                f32 inv = 1.0f - w;
                 left = previousLeft * inv + left * w;
                 top = previousTop * inv + top * w;
                 right = previousRight * inv + right * w;
@@ -491,8 +489,7 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 *(f32*)(p + 0x834) = old[3];
             }
             if (*(s32*)(p + 0x83c) > 0) {
-                const f32 phase = cameraBlendAngle(*(s32*)(p + 0x83c), 1.0f / 40.0f);
-                f32 angle = phase;
+                f32 angle = cameraBlendAngle(*(s32*)(p + 0x83c), 1.0f / 40.0f);
                 if (angle < 0.0f) angle = -angle;
                 previousLeft = *(f32*)(p + 0x828);
                 previousTop = *(f32*)(p + 0x82c);
@@ -500,9 +497,9 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 previousBottom = *(f32*)(p + 0x834);
                 cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
                 f32 w = 0.5f * cosine + 0.5f;
+                f32 inv = 1.0f - w;
                 blended = 1;
                 --*(s32*)(p + 0x83c);
-                f32 inv = 1.0f - w;
                 left = previousLeft * inv + left * w;
                 top = previousTop * inv + top * w;
                 right = previousRight * inv + right * w;
