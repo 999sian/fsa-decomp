@@ -2111,38 +2111,16 @@ extern "C" void load__17J3DPEBlockTexEdgeFv(void)
     J3DGDWriteBPCmd(0x43000000); // Z compare location: after texturing
 }
 
+// J3DPEBlockXlu::load(): writes the fixed translucent PE state to the current display list:
+// alpha test always passes, SRCALPHA/INVSRCALPHA blending, Z test LEQUAL without update, Z compare before texturing.
 extern "C" void load__13J3DPEBlockXluFv(void) {
     GDOverflowCheck(0x1e);
-    __GDWrite(0x61);
-    __GDWrite(0xf3);
-    __GDWrite(0x3f);
-    __GDWrite(0);
-    __GDWrite(0);
-    __GDWrite(0x61);
-    __GDWrite(0xfe);
-    __GDWrite(0);
-    __GDWrite(0xff);
-    __GDWrite(0xe3);
-    __GDWrite(0x61);
-    __GDWrite(0x41);
-    __GDWrite(0);
-    __GDWrite(0x34);
-    __GDWrite(0xa1);
-    __GDWrite(0x61);
-    __GDWrite(0x40);
-    __GDWrite(0);
-    __GDWrite(0);
-    __GDWrite(7);
-    __GDWrite(0x61);
-    __GDWrite(0xfe);
-    __GDWrite(0);
-    __GDWrite(0);
-    __GDWrite(0x40);
-    __GDWrite(0x61);
-    __GDWrite(0x43);
-    __GDWrite(0);
-    __GDWrite(0);
-    __GDWrite(0x40);
+    J3DGDWriteBPCmd(0xF33F0000); // alpha compare: always
+    J3DGDWriteBPCmd(0xFE00FFE3); // BP mask for blend mode
+    J3DGDWriteBPCmd(0x410034A1); // blend mode: blend, src SRCALPHA, dst INVSRCALPHA
+    J3DGDWriteBPCmd(0x40000007); // Z mode: LEQUAL, no update
+    J3DGDWriteBPCmd(0xFE000040); // BP mask for Z compare location
+    J3DGDWriteBPCmd(0x43000040); // Z compare location: before texturing
 }
 
 // Write the fog-disabled pixel engine settings to the current display list.
