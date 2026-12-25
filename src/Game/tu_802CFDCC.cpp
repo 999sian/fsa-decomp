@@ -158,21 +158,23 @@ extern "C" Actor* fn_802CFDCC(Actor* p, s16 n) {
 }
 
 #pragma opt_propagation on
-extern "C" void CF_Draw(Actor* p) {
-    CFActor* self = (CFActor*)p;
+// CF spawner draw: when its marker is shown, cross-fades the current animation frame into the next
+// one (sNextFrame) by the fade alpha at +0x270 and draws a shadow under it.
+extern "C" void CF_Draw(Actor* actor) {
+    CFActor* self = (CFActor*)actor;
     if (*(u8*)&self->field_26c == 1) {
         SobDrawParams drawParams;
 
         drawParams.renderFlags[1] = -1;
         drawParams.primaryColor.rgba.a = 255.0 - self->field_270;
-        drawSobCF(p, JGeometry::TVec3f(p->field_0C.x + 8.0f, p->field_0C.y + 24.0f, p->field_0C.z),
+        drawSobCF(actor, JGeometry::TVec3f(actor->field_0C.x + 8.0f, actor->field_0C.y + 24.0f, actor->field_0C.z),
                   self->field_264 + 0x175, drawParams);
 
         drawParams.primaryColor.rgba.a = self->field_270;
-        drawSobCF(p, JGeometry::TVec3f(p->field_0C.x + 8.0f, p->field_0C.y + 24.0f, p->field_0C.z),
-                  lbl_8046DFD0[self->field_264] + 0x175, drawParams);
+        drawSobCF(actor, JGeometry::TVec3f(actor->field_0C.x + 8.0f, actor->field_0C.y + 24.0f, actor->field_0C.z),
+                  sNextFrame[self->field_264] + 0x175, drawParams);
 
-        drawShadowCF(p->field_04, JGeometry::TVec3f(p->field_0C.x + 8.0f, p->field_0C.y + 24.0f, p->field_0C.z), 30.0f);
+        drawShadowCF(actor->field_04, JGeometry::TVec3f(actor->field_0C.x + 8.0f, actor->field_0C.y + 24.0f, actor->field_0C.z), 30.0f);
     }
 }
 #pragma opt_propagation on
