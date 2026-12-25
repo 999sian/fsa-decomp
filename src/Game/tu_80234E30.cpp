@@ -117,7 +117,7 @@ int fn_8025F500(Player*);
 int fn_8025F534(Player*);
 int fn_8025F55C(Player*);
 int fn_8025F590(Player*);
-int fn_8025F648(Player*);
+int Player_GetCarriedType(Player*);
 int fn_8025F668(Player*);
 int Player_IsCarrying(Player*);
 int fn_8026FC20(Player*);
@@ -1754,7 +1754,7 @@ void fn_8023EE28(int idx) {
 
 int fn_8023EEB4(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
-    if (isPlayerEnabled(idx)) return fn_8025F648(lbl_8053AC90->players[idx]);
+    if (isPlayerEnabled(idx)) return Player_GetCarriedType(lbl_8053AC90->players[idx]);
     return 0;
 }
 
