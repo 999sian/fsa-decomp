@@ -3133,11 +3133,11 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(void**)(self + 0x2c8) = m;
 
 	{
-		const ResTIMG* img = (const ResTIMG*)fn_80403184('TIMG', sFirstPicture);
+		ResTIMG* img = loadMenuPicture(sFirstPicture);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(img, 1.0f);
 	}
 	{
-		const ResTIMG* img = (const ResTIMG*)fn_80403184('TIMG', sFirstPicture);
+		ResTIMG* img = loadMenuPicture(sFirstPicture);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(img, 1.0f);
 	}
 	((J2DPicture*)(*(PaneRef**)(self + 0x23c))->pane)->append((const ResTIMG*)fn_80403184('TIMG', sStickPicture), 1.0f);
