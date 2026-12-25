@@ -305,10 +305,6 @@ static inline void MGYA_ClearScores(MGYA* t) {
         t->m260[i] = 0;
     }
 }
-static inline void MGYA_ResetAll(MGYA* t) {
-    MGYA_ResetPlayers();
-    MGYA_ClearScores(t);
-}
 static inline void MGYA_FacePlayer(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
     Actor_GetNearestPlayerDir(t, dir, dist, t->m238 + 1);
     if (*dist < lbl_8053C150) {
