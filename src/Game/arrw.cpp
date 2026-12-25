@@ -1,100 +1,16 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
-// TU 8016545C-80166BD0 (ARRW). Remaining functions are not yet decompiled.
+// TU 8016545C-80166BD0 (ARRW).
 #include "types.h"
 #include "Game/HitRect.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "JSystem/JMath/JMath.h"
-
-// from src/Game/fn_801662D8_dtor.cpp
-extern "C" void __dt__5ActorFv(void* this_, int flag);
-extern "C" void __dl__FPv(void* this_);
-extern "C" void ReleaseEmitter(void* handle);
-extern void* lbl_804A05E0[];
-
-extern "C" void* fn_801662D8(void* this_, s16 freeFlag) {
-    if (this_ != 0) {
-        *(void**)this_ = lbl_804A05E0;
-        char* p = (char*)this_;
-        for (s32 i = 0; i < 2; i++) {
-            ReleaseEmitter(*(void**)(p + 0x278));
-            p += 4;
-        }
-        __dt__5ActorFv(this_, 0);
-        if (freeFlag > 0) {
-            __dl__FPv(this_);
-        }
-    }
-    return this_;
-}
+#include "JSystem/JUtility/TColor.h"
+#include "dolphin/gx/GXStruct.h"
+#include "Game/actors/SYKY.h"
 
 extern "C" u8 fn_8022B160(void);
 extern "C" s32 fn_8022F340(u32 params);
-#include "Game/actors/SYKY.h"
 
-// ARRW init (vtable slot 1)
-extern "C" void fn_80166814(char* this_) {
-    *(u32*)(this_ + 0x98) = (*(u32*)(this_ + 0x90) >> 4) & 3;
-    *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 8) & 0xf;
-    *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 3;
-    if (fn_8022B160()) {
-        gShotCounts[fn_8022F340(*(u32*)(this_ + 0x90))]++;
-    }
-    *(s32*)(this_ + 0x278) = 0;
-    *(s32*)(this_ + 0x27c) = 0;
-    *(f32*)(this_ + 0x60) = -2.0f;
-    *(f32*)(this_ + 0x64) = -2.0f;
-    *(f32*)(this_ + 0x68) = 2.0f;
-    *(f32*)(this_ + 0x6c) = 2.0f;
-    *(f32*)(this_ + 0x80) = -2.0f;
-    *(f32*)(this_ + 0x84) = -2.0f;
-    *(f32*)(this_ + 0x88) = 2.0f;
-    *(f32*)(this_ + 0x8c) = 2.0f;
-    *(s32*)(this_ + 0x258) = 0;
-    *(s32*)(this_ + 0x25c) = 0;
-    *(s32*)(this_ + 0x260) = 0;
-    *(s32*)(this_ + 0x264) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = 0;
-    *(s32*)(this_ + 0x254) = 0;
-    switch (*(s32*)(this_ + 0x98)) {
-    case 0:
-        *(f32*)(this_ + 0x3c) = 5.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        break;
-    case 1:
-        *(f32*)(this_ + 0x3c) = -5.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        break;
-    case 2:
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 5.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        break;
-    case 3:
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = -5.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        break;
-    }
-    *(f32*)(this_ + 0x234) = 255.0f;
-    *(s32*)(this_ + 0x24c) = 500;
-    *(u8*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x26c) = 0;
-    *(s32*)(this_ + 0x270) = 0;
-    *(s32*)(this_ + 0x108) = 10000;
-    *(s32*)(this_ + 0x268) = *(s32*)(this_ + 0x98);
-    *(s32*)(this_ + 0x230) = 0;
-    *(u8*)(this_ + 0x274) = 0;
-}
-
-#include "JSystem/JUtility/TColor.h"
-#include "dolphin/gx/GXStruct.h"
 // Sprite draw options (same layout as SpriteDrawParam in Game/SpriteDrawParam.h).
 struct ArrwDrawParam {
     ArrwDrawParam() : mColor0(-1), mColor1(-1) {
@@ -147,8 +63,6 @@ struct ArrwResMgr {
 extern const char sArrwSpriteFile[];
 extern char* lbl_8053AAF8;
 extern char* lbl_8053AB10;
-extern const f32 lbl_8053D7C0;
-extern const f32 lbl_8053D7C4;
 extern "C" void fn_802F86CC(void* map, void* pos, void* res, f32 a, f32 b, s32 id, ArrwDrawParam* prm);
 extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* pos, s32 effectRef, s32 flag,
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
@@ -185,7 +99,7 @@ extern "C" void Arrw_Draw(char* arrow) {
         s32 frame = *(s32*)(arrow + 0x268) + 0x4c;
         if (*(s32*)(arrow + 4) < 8) {
             void* sprites = (*(ArrwResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sArrwSpriteFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), arrow + 0xc, sprites, lbl_8053D7C0, lbl_8053D7C0, frame, &prm);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), arrow + 0xc, sprites, 1.0f, 1.0f, frame, &prm);
         }
         s32 gbaFirstFrame = 0x4c;
         if ((*(u16*)(arrow + 0x94) == 0 || *(u16*)(arrow + 0x94) == 4) && *(s32*)(arrow + 0x230) == 0) {
@@ -197,7 +111,7 @@ extern "C" void Arrw_Draw(char* arrow) {
     if ((*(u16*)(arrow + 0x94) == 2 || *(u16*)(arrow + 0x94) == 4) && *(s32*)(arrow + 0x230) != 4) {
         u32 room = *(u32*)(arrow + 4);
         JUtility::TColor shadowColor(0, 0, 0, 0x80);
-        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, arrow + 0xc, shadowColor, lbl_8053D7C4);
+        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, arrow + 0xc, shadowColor, 32.0f);
     }
 }
 
@@ -205,11 +119,6 @@ extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 isSamePlayerGroup(s32 i, u32 a);
 extern "C" u8 fn_8023B190(s32 i, u32 a, void* pos);
 extern "C" void fn_8022E1A0(s32 i, u32 a);
-struct ArrwTables {
-    JGeometry::TVec2<f32> offsets[4];
-    s32 directions[4];
-    s32 frames[32];
-};
 struct ArrwOffset {
     f32 x;
     f32 y;
@@ -228,15 +137,6 @@ static s32 sArrwFrames[32] = {
     14, 15, 14, 15, 7, 14, 7, 0,
 };
 extern const s32 lbl_804662FC[];
-extern const f32 lbl_8053D7C8;
-extern const f32 lbl_8053D7CC;
-extern const f32 lbl_8053D7D0;
-extern const f32 lbl_8053D7D4;
-extern const f32 lbl_8053D7D8;
-extern const f32 lbl_8053D7DC;
-extern const f32 lbl_8053D7E0;
-extern const f32 lbl_8053D7E4;
-extern const f32 lbl_8053D7E8;
 extern void* lbl_8053AC98;
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" void* GetActorPool();
@@ -253,7 +153,6 @@ extern "C" u8 fn_801F2618(void*,void*,s32);
 extern "C" void Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
-extern "C" void JPAGetXYZRotateMtx__FsssPA4_f(s16,s16,s16,void*);
 extern "C" void fn_80165730(char* p) {
     JGeometry::TVec3<f32> pos;
     s32 index;
@@ -283,8 +182,8 @@ extern "C" void fn_80165730(char* p) {
             }
         }
         if (index >= 0) {
-            *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = lbl_8053D7C8;
-            *(void**)(p + 0x278) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0xbd, lbl_8053D7C0, 0, 1, 0, 0, 1);
+            *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = 0.0f;
+            *(void**)(p + 0x278) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0xbd, 1.0f, 0, 1, 0, 0, 1);
             *(s32*)(p + 0x26c) = 2;
             *(s32*)(p + 0x108) = 0;
             *(s32*)(p + 0x258) = 0;
@@ -296,7 +195,7 @@ extern "C" void fn_80165730(char* p) {
     ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
     if ((*(u16*)(p + 0x94) == 2 || *(u16*)(p + 0x94) == 4) && *(s32*)(p + 0x230) != 4) {
         if (*(s32*)(p + 0x260) == 0) {
-            *(void**)(p + 0x278) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0xbd, lbl_8053D7C0, 0, 1, 0, 0, 1);
+            *(void**)(p + 0x278) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0xbd, 1.0f, 0, 1, 0, 0, 1);
             *(s32*)(p + 0x260) = 1;
         }
         if (*(void**)(p + 0x278)) {
@@ -316,14 +215,14 @@ extern "C" void fn_80165730(char* p) {
             (*(JPABaseEmitter**)(p + 0x278))->setGlobalRotation(rot);
         }
         UpdateEmitterPosition(*(void**)(p + 0x27c), p + 0xc, 0, 1, 1);
-        *(f32*)(p + 0x60) = lbl_8053D7CC;
-        *(f32*)(p + 0x64) = lbl_8053D7CC;
-        *(f32*)(p + 0x68) = lbl_8053D7D0;
-        *(f32*)(p + 0x6c) = lbl_8053D7D0;
-        *(f32*)(p + 0x70) = lbl_8053D7CC;
-        *(f32*)(p + 0x74) = lbl_8053D7CC;
-        *(f32*)(p + 0x78) = lbl_8053D7D0;
-        *(f32*)(p + 0x7c) = lbl_8053D7D0;
+        *(f32*)(p + 0x60) = -8.0f;
+        *(f32*)(p + 0x64) = -8.0f;
+        *(f32*)(p + 0x68) = 8.0f;
+        *(f32*)(p + 0x6c) = 8.0f;
+        *(f32*)(p + 0x70) = -8.0f;
+        *(f32*)(p + 0x74) = -8.0f;
+        *(f32*)(p + 0x78) = 8.0f;
+        *(f32*)(p + 0x7c) = 8.0f;
         fn_801F2B7C(p, *(s32*)(p + 0x114), *(s32*)(p + 0x90), 7);
     }
     switch (*(s32*)(p + 0x230)) {
@@ -334,15 +233,15 @@ extern "C" void fn_80165730(char* p) {
         if ((*(u8*)(p + 0x274) == 0 && fn_801F2A10(p, *(s32*)(p + 0x90), *(s32*)(p + 0x98), 1, 1)) ||
             *(s32*)(p + 0x108) == 0) {
             if (*(s32*)(p + 0x98) == 3) {
-                if (((JMath::TRandom_fast_*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053D7D4) {
-                    *(f32*)(p + 0x3c) = lbl_8053D7D8;
+                if (((JMath::TRandom_fast_*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1() < 0.5f) {
+                    *(f32*)(p + 0x3c) = 5.0f;
                 } else {
-                    *(f32*)(p + 0x3c) = lbl_8053D7DC;
+                    *(f32*)(p + 0x3c) = -5.0f;
                 }
             }
-            *(f32*)(p + 0x3c) *= lbl_8053D7E0;
-            *(f32*)(p + 0x40) *= lbl_8053D7E0;
-            *(f32*)(p + 0x44) = lbl_8053D7D8;
+            *(f32*)(p + 0x3c) *= -0.7f;
+            *(f32*)(p + 0x40) *= -0.7f;
+            *(f32*)(p + 0x44) = 5.0f;
             Actor_PlaySound(p, 0x400d1, 0);
             *(s32*)(p + 0x248) = 100;
             switch (*(s32*)(p + 0x98)) {
@@ -361,8 +260,8 @@ extern "C" void fn_80165730(char* p) {
             }
             *(s32*)(p + 0x26c) = 2;
             *(s32*)(p + 0x108) = 0;
-            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x117, lbl_8053D7C0, 0, 1, 0, 0, 1);
-            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x118, lbl_8053D7C0, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x117, 1.0f, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x118, 1.0f, 0, 1, 0, 0, 1);
             *(s32*)(p + 0x230) = 1;
         } else {
             if (*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 4) {
@@ -382,7 +281,7 @@ extern "C" void fn_80165730(char* p) {
                         effect = 0x284;
                         break;
                     }
-                    *(void**)(p + 0x27c) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, effect, lbl_8053D7C0, 0, 1, 0, 0, 1);
+                    *(void**)(p + 0x27c) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, effect, 1.0f, 0, 1, 0, 0, 1);
                 } else {
                     UpdateEmitterPosition(*(void**)(p + 0x27c), p + 0xc, 0, 1, 1);
                 }
@@ -390,8 +289,8 @@ extern "C" void fn_80165730(char* p) {
                 index += 0x2000;
                 for (s32 i = 0; i < 2; i++, index -= 0x4000) {
                     pos.set(*(JGeometry::TVec3<f32>*)(p + 0xc));
-                    pos.x += lbl_8053D7D0 * JMath::sincosTable_.mTable[(u16)index >> 5].first;
-                    pos.y += lbl_8053D7D0 * JMath::sincosTable_.mTable[(u16)index >> 5].second;
+                    pos.x += 8.0f * JMath::sincosTable_.mTable[(u16)index >> 5].first;
+                    pos.y += 8.0f * JMath::sincosTable_.mTable[(u16)index >> 5].second;
                     fn_802A20F0(lbl_8053AC98, &pos, *(s32*)(p + 0x90), *(s32*)(p + 0x4), 0, 0);
                 }
             }
@@ -403,7 +302,7 @@ extern "C" void fn_80165730(char* p) {
                     if (Player_IsEnabled(i) && !isSamePlayerGroup(i, *(s32*)(p + 0x90)) &&
                         ((u8(*)(s32, void*, s32))fn_8023B190)(i, &box, *(s32*)(p + 0x4))) {
                         JGeometry::TVec2<f32> center;
-                        f32 half = lbl_8053D7D4;
+                        f32 half = 0.5f;
                         f32 x = box.f.x;
                         f32 y = box.f.y;
                         center.x = half * (box.i.x - x) + x;
@@ -437,7 +336,7 @@ extern "C" void fn_80165730(char* p) {
                     (*(JPABaseEmitter**)(p + 0x27c))->becomeInvalidEmitter();
                     *(JPABaseEmitter**)(p + 0x27c) = 0;
                 }
-                *(f32*)(p + 0x44) = *(f32*)(p + 0x40) = *(f32*)(p + 0x3c) = lbl_8053D7C8;
+                *(f32*)(p + 0x44) = *(f32*)(p + 0x40) = *(f32*)(p + 0x3c) = 0.0f;
                 *(s32*)(p + 0x258) = 0;
                 *(s32*)(p + 0x244) = 0;
                 *(s32*)(p + 0x230) = 2;
@@ -465,9 +364,9 @@ extern "C" void fn_80165730(char* p) {
                 emitters[k] = 0;
             }
         }
-        ApproachClamped((f32*)(p + 0x234), lbl_8053D7C8, lbl_8053D7D4, lbl_8053D7E4);
-        *(f32*)(p + 0x44) -= lbl_8053D7E8;
-        if (*(f32*)(p + 0x14) < lbl_8053D7C8) {
+        ApproachClamped((f32*)(p + 0x234), 0.0f, 0.5f, 10.0f);
+        *(f32*)(p + 0x44) -= 0.3f;
+        if (*(f32*)(p + 0x14) < 0.0f) {
             *(u8*)(p + 0x11c) = 0;
         }
         break;
@@ -530,9 +429,28 @@ extern "C" void fn_80165730(char* p) {
     }
 }
 
-#pragma opt_strength_reduction reset
-#pragma opt_lifetimes reset
-#pragma opt_propagation reset
+// from src/Game/fn_801662D8_dtor.cpp
+extern "C" void __dt__5ActorFv(void* this_, int flag);
+extern "C" void __dl__FPv(void* this_);
+extern "C" void ReleaseEmitter(void* handle);
+extern void* lbl_804A05E0[];
+
+extern "C" void* fn_801662D8(void* this_, s16 freeFlag) {
+    if (this_ != 0) {
+        *(void**)this_ = lbl_804A05E0;
+        char* p = (char*)this_;
+        for (s32 i = 0; i < 2; i++) {
+            ReleaseEmitter(*(void**)(p + 0x278));
+            p += 4;
+        }
+        __dt__5ActorFv(this_, 0);
+        if (freeFlag > 0) {
+            __dl__FPv(this_);
+        }
+    }
+    return this_;
+}
+
 extern "C" u8* fn_8020D58C();
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, u32 id, const char* ext);
 extern "C" u16 getMapCellType(void* pos, s32 room);
@@ -638,6 +556,68 @@ extern "C" BOOL fn_8016636C(char* arrow, s32 room, void* point) {
         }
     }
     return FALSE;
+}
+
+// ARRW init (vtable slot 1)
+extern "C" void fn_80166814(char* this_) {
+    *(u32*)(this_ + 0x98) = (*(u32*)(this_ + 0x90) >> 4) & 3;
+    *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 8) & 0xf;
+    *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 3;
+    if (fn_8022B160()) {
+        gShotCounts[fn_8022F340(*(u32*)(this_ + 0x90))]++;
+    }
+    *(s32*)(this_ + 0x278) = 0;
+    *(s32*)(this_ + 0x27c) = 0;
+    *(f32*)(this_ + 0x60) = -2.0f;
+    *(f32*)(this_ + 0x64) = -2.0f;
+    *(f32*)(this_ + 0x68) = 2.0f;
+    *(f32*)(this_ + 0x6c) = 2.0f;
+    *(f32*)(this_ + 0x80) = -2.0f;
+    *(f32*)(this_ + 0x84) = -2.0f;
+    *(f32*)(this_ + 0x88) = 2.0f;
+    *(f32*)(this_ + 0x8c) = 2.0f;
+    *(s32*)(this_ + 0x258) = 0;
+    *(s32*)(this_ + 0x25c) = 0;
+    *(s32*)(this_ + 0x260) = 0;
+    *(s32*)(this_ + 0x264) = 0;
+    *(s32*)(this_ + 0x244) = 0;
+    *(s32*)(this_ + 0x248) = 0;
+    *(s32*)(this_ + 0x24c) = 0;
+    *(s32*)(this_ + 0x250) = 0;
+    *(s32*)(this_ + 0x254) = 0;
+    switch (*(s32*)(this_ + 0x98)) {
+    case 0:
+        *(f32*)(this_ + 0x3c) = 5.0f;
+        *(f32*)(this_ + 0x40) = 0.0f;
+        *(f32*)(this_ + 0x44) = 0.0f;
+        break;
+    case 1:
+        *(f32*)(this_ + 0x3c) = -5.0f;
+        *(f32*)(this_ + 0x40) = 0.0f;
+        *(f32*)(this_ + 0x44) = 0.0f;
+        break;
+    case 2:
+        *(f32*)(this_ + 0x3c) = 0.0f;
+        *(f32*)(this_ + 0x40) = 5.0f;
+        *(f32*)(this_ + 0x44) = 0.0f;
+        break;
+    case 3:
+        *(f32*)(this_ + 0x3c) = 0.0f;
+        *(f32*)(this_ + 0x40) = -5.0f;
+        *(f32*)(this_ + 0x44) = 0.0f;
+        break;
+    }
+    *(f32*)(this_ + 0x234) = 255.0f;
+    *(s32*)(this_ + 0x24c) = 500;
+    *(u8*)(this_ + 0x238) = 0;
+    *(s32*)(this_ + 0x23c) = 0;
+    *(s32*)(this_ + 0x240) = 0;
+    *(s32*)(this_ + 0x26c) = 0;
+    *(s32*)(this_ + 0x270) = 0;
+    *(s32*)(this_ + 0x108) = 10000;
+    *(s32*)(this_ + 0x268) = *(s32*)(this_ + 0x98);
+    *(s32*)(this_ + 0x230) = 0;
+    *(u8*)(this_ + 0x274) = 0;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
