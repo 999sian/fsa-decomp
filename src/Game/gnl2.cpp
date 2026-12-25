@@ -223,8 +223,41 @@ static inline BOOL gnl2StageFlag(s32 a, s32 b) {
     return ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
 }
 
+static inline void Gnl2BreakLinks(u8* this_) {
+    for (s32 k = 0; k < 4; k++) {
+        *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(this_ + 0x2d8 + k * 4);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(this_ + 0x2d8 + k * 4) = 0;
+        }
+    }
+}
+
+static inline void Gnl2RunBoxLoop(u8* this_, const f32 (*tbl0)[4], const f32 (*tbl1)[4], s32 flags, s32& j, JGeometry::TBox2<f32>& box, JGeometry::TVec2<f32>& v, JGeometry::TBox2<f32>* r60, JGeometry::TBox2<f32>* r80) {
+    for (j = 0; j < 3; j++) {
+        const f32* b0 = tbl0[j];
+        r60->set(b0[0], b0[1], b0[2], b0[3]);
+        box.set(*r60);
+        v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
+        box.addPos(v);
+        if (!fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, flags)) {
+            const f32* b1 = tbl1[j];
+            r80->set(b1[0], b1[1], b1[2], b1[3]);
+            box.set(*r80);
+            v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
+            box.addPos(v);
+            fn_80239914(&box, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198));
+        }
+    }
+}
+
 extern "C" void fn_802E2C28(u8* this_) {
-    const u8* t = (const u8*)&lbl_8046EA10;
+    s32 k;
     s32 i;
     s32 done;
     JGeometry::TBox2<f32> box;
@@ -251,11 +284,13 @@ extern "C" void fn_802E2C28(u8* this_) {
             *(s32*)(this_ + 0x230) = 0;
         }
     case 0: {
+        s32 j;
         done = 0;
-        if (*(s32*)(this_ + 0x288) == 4) done = 1;
-        if (*(s32*)(this_ + 0x28c) == 4) done++;
-        if (*(s32*)(this_ + 0x290) == 4) done++;
-        if (*(s32*)(this_ + 0x294) == 4) done++;
+        for (i = 0; i < 4; i++) {
+            if (*(s32*)(this_ + 0x288 + i * 4) == 4) {
+                done++;
+            }
+        }
         for (i = 0; i < 4; i++) {
             *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + i * 0xc);
             r60->set(lbl_805411D4, lbl_805411D4, lbl_805411D8, lbl_805411D8);
@@ -325,12 +360,14 @@ extern "C" void fn_802E2C28(u8* this_) {
             switch (*(s32*)(this_ + 0x238)) {
             case 0:
             default: {
-                r60->set(((const JGeometry::TBox2<f32>(*)[4])(t + 0x1b0))[*(s32*)(this_ + 0x238)][i]);
+                const f32* b0 = sHitBox0[*(s32*)(this_ + 0x238)][i];
+                r60->set(b0[0], b0[1], b0[2], b0[3]);
                 box.set(*r60);
                 v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                 box.addPos(v);
                 if (!fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 0x1a)) {
-                    r80->set(((const JGeometry::TBox2<f32>(*)[4])(t + 0x2b0))[*(s32*)(this_ + 0x238)][i]);
+                    const f32* b1 = sHitBox0b[*(s32*)(this_ + 0x238)][i];
+                    r80->set(b1[0], b1[1], b1[2], b1[3]);
                     box.set(*r80);
                     v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                     box.addPos(v);
@@ -339,13 +376,15 @@ extern "C" void fn_802E2C28(u8* this_) {
                 break;
             }
             case 1: {
-                for (s32 j = 0; j < 3; j++) {
-                    r60->set(((const JGeometry::TBox2<f32>(*)[3])(t + 0x3b0))[i][j]);
+                for (j = 0; j < 3; j++) {
+                    const f32* b0 = sHitBox1[i][j];
+                    r60->set(b0[0], b0[1], b0[2], b0[3]);
                     box.set(*r60);
                     v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                     box.addPos(v);
                     if (!fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 0x1a)) {
-                        r80->set(((const JGeometry::TBox2<f32>(*)[3])(t + 0x470))[i][j]);
+                        const f32* b1 = sHitBox1b[i][j];
+                        r80->set(b1[0], b1[1], b1[2], b1[3]);
                         box.set(*r80);
                         v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                         box.addPos(v);
@@ -359,13 +398,15 @@ extern "C" void fn_802E2C28(u8* this_) {
                     break;
                 }
                 if (i != 1) {
-                    for (s32 j = 0; j < 3; j++) {
-                        r60->set(((const JGeometry::TBox2<f32>(*)[3])(t + 0x530))[i][j]);
+                    for (j = 0; j < 3; j++) {
+                        const f32* b0 = sHitBox4[i][j];
+                        r60->set(b0[0], b0[1], b0[2], b0[3]);
                         box.set(*r60);
                         v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                         box.addPos(v);
                         if (!fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 4)) {
-                            r80->set(((const JGeometry::TBox2<f32>(*)[3])(t + 0x5c0))[i][j]);
+                            const f32* b1 = sHitBox4b[i][j];
+                            r80->set(b1[0], b1[1], b1[2], b1[3]);
                             box.set(*r80);
                             v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                             box.addPos(v);
@@ -391,26 +432,24 @@ extern "C" void fn_802E2C28(u8* this_) {
             }
         }
         s32 waiting = 0;
-        if (*(s32*)(this_ + 0x288) != 4) waiting = 1;
-        if (*(s32*)(this_ + 0x28c) != 4) waiting = 1;
-        if (*(s32*)(this_ + 0x290) != 4) waiting = 1;
-        if (*(s32*)(this_ + 0x294) != 4) waiting = 1;
+        for (i = 0; i < 4; i++) {
+            if (*(s32*)(this_ + 0x288 + i * 4) != 4) {
+                waiting = 1;
+            }
+        }
         if (waiting != 0) {
             break;
         }
-        {
-            JGeometry::TVec3<f32>& cur = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-            for (i = 0; i < 4; i++) {
-                cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + i * 0xc);
-                SpawnParticleEffect(*(u32*)(this_ + 4), &cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
-                SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
-                SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
-                u8* emt = *(u8**)(this_ + 0x2d8 + i * 4);
-                if (emt != 0) {
-                    *(u32*)(emt + 0xf4) |= 1;
-                    *(s32*)(emt + 0x24) = 1;
-                    *(u8**)(this_ + 0x2d8 + i * 4) = 0;
-                }
+        for (k = 0; k < 4; k++) {
+            *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+            u8* emt = *(u8**)(this_ + 0x2d8 + k * 4);
+            if (emt != 0) {
+                *(u32*)(emt + 0xf4) |= 1;
+                *(s32*)(emt + 0x24) = 1;
+                *(u8**)(this_ + 0x2d8 + k * 4) = 0;
             }
         }
         if (*(s32*)(this_ + 0x238) == 5) {
@@ -475,8 +514,9 @@ extern "C" void fn_802E2C28(u8* this_) {
     *(f32*)(this_ + 0x10) = y;
     *(f32*)(this_ + 0x14) = z;
     {
-        const f32* offs = ((const f32(*)[2])(t + 0x650))[*(s32*)(this_ + 0x238)];
-        JGeometry::TVec3<f32> at(*(f32*)(this_ + 0xc) + offs[0], *(f32*)(this_ + 0x10) + offs[1], *(f32*)(this_ + 0x14));
+        JGeometry::TVec3<f32> at(*(f32*)(this_ + 0xc) + sCamOffset[*(s32*)(this_ + 0x238)][0],
+                                 *(f32*)(this_ + 0x10) + sCamOffset[*(s32*)(this_ + 0x238)][1],
+                                 *(f32*)(this_ + 0x14));
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &at);
     }
     if (*(u8**)(this_ + 0x2e8) != 0) {
