@@ -2967,11 +2967,45 @@ static inline bool dashScanAhead8025_maxX(u8* p, JGeometry::TVec3<f32>& scan, JG
     }
     return found;
 }
-static inline void dashAddRingHit8025(u8* p, const JGeometry::TVec3<f32>& offset) {
-    s32 room = S32(p, 0x3b4);
-    s32 idx = S32(p, 4);
-    ((void (*)(void*, const JGeometry::TVec3<f32>&, s32, s32, s32, s32))fn_802A20F0)(
-        lbl_8053AC98, V3(p, 8) + offset, idx, room, 0, 1);
+static inline void dashCheckRing8025_v1(u8* p, JGeometry::TVec3<f32>& offset, s32& i) {
+    const Vec* it = dashRingOffsets;
+    for (i = 0; i < 8; i++, it++) {
+        offset.set((const JGeometry::TVec3<f32>&)*it);
+        s32 room = S32(p, 0x3b4);
+        s32 idx = S32(p, 4);
+        ((void (*)(void*, JGeometry::TVec3<f32>, s32, s32, s32, s32))fn_802A20F0)(
+            lbl_8053AC98, V3(p, 8) + offset, idx, room, 0, 1);
+    }
+}
+static inline void dashCheckRing8025_v2(u8* p, JGeometry::TVec3<f32>& offset, s32& i) {
+    const Vec* it = dashRingOffsets;
+    for (i = 0; i < 8; i++, it++) {
+        offset.set((const JGeometry::TVec3<f32>&)*it);
+        ((void (*)(void*, const JGeometry::TVec3<f32>&, s32, s32, s32, s32))fn_802A20F0)(
+            lbl_8053AC98, V3(p, 8) + offset, S32(p, 4), S32(p, 0x3b4), 0, 1);
+    }
+}
+static inline void dashCheckRing8025_v3(u8* p, JGeometry::TVec3<f32>& offset, s32& i) {
+    const Vec* it = dashRingOffsets;
+    for (i = 0; i < 8; i++, it++) {
+        offset.set((const JGeometry::TVec3<f32>&)*it);
+        s32 room = S32(p, 0x3b4);
+        s32 idx = S32(p, 4);
+        const JGeometry::TVec3<f32>& pos = V3(p, 8) + offset;
+        ((void (*)(void*, const JGeometry::TVec3<f32>&, s32, s32, s32, s32))fn_802A20F0)(
+            lbl_8053AC98, pos, idx, room, 0, 1);
+    }
+}
+static inline void dashCheckRing8025_v4(u8* p, JGeometry::TVec3<f32>& offset, s32& i) {
+    const Vec* it = dashRingOffsets;
+    for (i = 0; i < 8; i++, it++) {
+        offset.x = it->x;
+        offset.y = it->y;
+        offset.z = it->z;
+        s32 room = S32(p, 0x3b4);
+        s32 idx = S32(p, 4);
+        fn_802A20F0(lbl_8053AC98, (void*)&(const JGeometry::TVec3<f32>&)(V3(p, 8) + offset), idx, room, 0, 1);
+    }
 }
 static inline void dashCheckRing8025_rit(u8* p, JGeometry::TVec3<f32>& offset, s32& i) {
     const Vec* it = dashRingOffsets;
@@ -3239,10 +3273,8 @@ extern "C" void fn_8025DACC(u8* p) {
         fn_8025D0B0(p);
         direction = V3(p, 8) - V3(p, 0x14);
         direction.normalize();
-        for (s32 i = 0; i < 8; i++) {
-            offset.set((const JGeometry::TVec3<f32>&)dashRingOffsets[i]);
-            dashAddRingHit8025(p, offset);
-        }
+        s32 i;
+        dashCheckRing8025_rit(p, offset, i);
     }
     fn_80268B3C(p);
     if (U8(p, 0x3fa) >= 10) {
