@@ -1824,6 +1824,7 @@ static inline u8 isPlayerActive(Player* player, int index)
 #pragma push
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
+#pragma opt_propagation off
 void Players_CheckPlayerCollisions(void)
 {
 
@@ -1832,8 +1833,9 @@ void Players_CheckPlayerCollisions(void)
     }
 
     for (int i = 0; i < 3; i++) {
-        Player* a = lbl_8053AC90->players[i];
-        if (a == NULL || !isPlayerEnabled(i)) continue;
+        Player* p = lbl_8053AC90->players[i];
+        Player* a = p;
+        if (p == NULL || !isPlayerEnabledP(i, p)) continue;
         if (PF(a, 0x1240, s32) == 3) continue;
         if ((u8)fn_80233EDC(i)) continue;
         if ((u8)fn_8022D75C(i)) continue;
@@ -1858,8 +1860,9 @@ void Players_CheckPlayerCollisions(void)
         boxA.addPos(o);
 
         for (int j = i + 1; j < 4; j++) {
-            Player* b = lbl_8053AC90->players[j];
-            if (b == NULL || !isPlayerEnabled(j)) continue;
+            Player* q = lbl_8053AC90->players[j];
+            Player* b = q;
+            if (q == NULL || !isPlayerEnabledP(j, q)) continue;
             if (PF(b, 0x1240, s32) == 3) continue;
             if (fn_8022CAF8(j) != 4 && (u8)isSamePlayerGroup(i, j)) continue;
             if ((u8)fn_8023EFEC(i) && (u8)isSamePlayerGroup(fn_8023ECF0(i), j) && fn_8022CAF8(j) != 4) continue;
