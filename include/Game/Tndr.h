@@ -10,8 +10,11 @@ struct TndrBehavior {
     f32 x;
     f32 y;
     f32 height;
-    u8 unk_0x018[0x230 - 0x18];
-    u32 flags;
+    u8 unk_0x018[0x24 - 0x18];
+    f32 homeX;                 // where it was placed; circled when it has no target
+    f32 homeY;
+    u8 unk_0x02C[0x230 - 0x2c];
+    u32 flags;                 // TNDR_FLAG_*
     u8 unk_0x234[0x248 - 0x234];
     s32 state;
     s32 stateFrame;
