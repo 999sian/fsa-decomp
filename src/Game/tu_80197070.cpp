@@ -862,8 +862,8 @@ extern "C" void fn_80198828(u8* this_) {
         break;
     case 8:
         if (*(s32*)(this_ + 0x234) != 0) break;
-        *(s32*)(this_ + 0x254) = tbl->t0[*(s32*)(this_ + 0x244)];
-        *(s32*)(this_ + 0x234) = tbl->t1c[*(s32*)(this_ + 0x244)];
+        *(s32*)(this_ + 0x254) = sSummonFrames[*(s32*)(this_ + 0x244)];
+        *(s32*)(this_ + 0x234) = sSummonDelays[*(s32*)(this_ + 0x244)];
         if (*(s32*)(this_ + 0x244) == 3) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
             v.y -= lbl_8053E3FC;
