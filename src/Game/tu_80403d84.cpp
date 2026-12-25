@@ -844,7 +844,7 @@ struct StateMenu {
 	void fn_8040ED20(); void fn_8040E838(); void fn_8040E720(); void fn_8040E700();
 	void fn_8040E3A0(); void fn_8040E298(); void fn_8040E278(); void fn_8040D3D0();
 	void fn_8040CE90(); void fn_8040C950(); void fn_8040BC1C(); void fn_80409FDC();
-	void fn_8040B93C(); void StateMenu_AnimateUnlock(); void fn_8040B388(); void fn_804096E8();
+	void StateMenu_WaitUnlockConfirm(); void StateMenu_AnimateUnlock(); void fn_8040B388(); void fn_804096E8();
 	void fn_80409450(); void fn_80409330();
 	void fn_80403F50(); void fn_80403EAC(); void fn_80403E24(); void fn_80403D84();
 };
@@ -854,7 +854,7 @@ static StateMenuFn sStateFns[22] = {
 	&StateMenu::fn_8040ED20, &StateMenu::fn_8040E838, &StateMenu::fn_8040E720, &StateMenu::fn_8040E700,
 	&StateMenu::fn_8040E3A0, &StateMenu::fn_8040E298, &StateMenu::fn_8040E278, &StateMenu::fn_8040D3D0,
 	&StateMenu::fn_8040CE90, &StateMenu::fn_8040C950, &StateMenu::fn_8040BC1C, &StateMenu::fn_80409FDC,
-	&StateMenu::fn_8040B93C, &StateMenu::StateMenu_AnimateUnlock, &StateMenu::fn_8040B388, &StateMenu::fn_804096E8,
+	&StateMenu::StateMenu_WaitUnlockConfirm, &StateMenu::StateMenu_AnimateUnlock, &StateMenu::fn_8040B388, &StateMenu::fn_804096E8,
 	&StateMenu::fn_80409450, &StateMenu::fn_80409330,
 };
 static StateMenuFn sIntroFns[4] = {
@@ -1967,7 +1967,7 @@ extern "C" void fn_8042EDAC(void*, s32, s32);
 extern "C" u8* getBounds__7J2DPaneFv(void*);
 extern u64 sMenuSlotPaneTags[];
 #pragma opt_lifetimes on
-extern "C" void fn_8040B93C(u8* self) {
+extern "C" void StateMenu_WaitUnlockConfirm(u8* self) {
 	Slots208* sl = (Slots208*)self;
 	if (ConfirmMenu_Update(*(void**)(self + 4))) {
 		if ((*(u8**)(self + 4))[0x4c] == 0) {
