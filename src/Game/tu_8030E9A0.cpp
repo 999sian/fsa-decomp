@@ -208,6 +208,96 @@ static inline void SmriWakePartner(SmriActor* p) {
         break;
     }
 }
+static inline void SmriWakePartnerRef(SmriActor* p, s32& index) {
+    s32 found;
+    index=-1;
+    for(;;){
+        found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
+        index=found;
+        if(found<0) break;
+        SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
+        if(actor->state!=8) continue;
+        if(actor->field_110!=p->field_110) continue;
+        actor->state=9;
+        break;
+    }
+}
+static inline void SmriWakePartnerRef2(SmriActor* p, s32& index) {
+    index=-1;
+    for(;;){
+        s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
+        index=found;
+        if(found<0) break;
+        SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
+        if(actor->state!=8) continue;
+        if(actor->field_110!=p->field_110) continue;
+        actor->state=9;
+        break;
+    }
+}
+static inline void SmriWakePartnerRefBoth(SmriActor* p, s32& index, s32& found) {
+    index=-1;
+    for(;;){
+        found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
+        index=found;
+        if(found<0) break;
+        SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
+        if(actor->state!=8) continue;
+        if(actor->field_110!=p->field_110) continue;
+        actor->state=9;
+        break;
+    }
+}
+struct SmriIter {
+    s32 idx;
+    SmriIter() : idx(-1) {}
+    s32 next(u32 type) {
+        s32 found = ActorPool_FindNextOfType(GetActorPool(), type, idx);
+        idx = found;
+        return found;
+    }
+};
+static inline void SmriWakePartnerIter(SmriActor* p) {
+    SmriIter it;
+    for(;;){
+        s32 found = it.next('SMRI');
+        if(found<0) break;
+        SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
+        if(actor->state!=8) continue;
+        if(actor->field_110!=p->field_110) continue;
+        actor->state=9;
+        break;
+    }
+}
+static inline s32 SmriFindNext(u32 type, s32& idx) {
+    s32 found = ActorPool_FindNextOfType(GetActorPool(), type, idx);
+    idx = found;
+    return found;
+}
+static inline void SmriWakePartnerNested(SmriActor* p) {
+    s32 index = -1;
+    for(;;){
+        s32 found = SmriFindNext('SMRI', index);
+        if(found<0) break;
+        SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
+        if(actor->state!=8) continue;
+        if(actor->field_110!=p->field_110) continue;
+        actor->state=9;
+        break;
+    }
+}
+static inline void SmriWakePartnerNestedRef(SmriActor* p, s32& index) {
+    index = -1;
+    for(;;){
+        s32 found = SmriFindNext('SMRI', index);
+        if(found<0) break;
+        SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
+        if(actor->state!=8) continue;
+        if(actor->field_110!=p->field_110) continue;
+        actor->state=9;
+        break;
+    }
+}
 static inline void SmriPlayerBox(SmriActor* p, JGeometry::TBox2f& box) {
     for(s32 i=0;i<4;i++){
         if(p->players[i]==1){
