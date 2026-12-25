@@ -10,7 +10,7 @@ extern "C" void fn_8008E750(void);
 extern "C" void fn_8008E714(void);
 extern "C" void fn_8008E6F8(void);
 extern "C" void fn_8008E6A4(void);
-extern char lbl_8052E8A0[];
+extern char JUTGamePad_mPadList[];
 extern char lbl_804BA498[];
 extern char JUTGamePad_mPadButton[];
 extern char JUTGamePad_mPadMStick[];
@@ -21,8 +21,8 @@ extern OSTime lbl_8053A948;
 
 extern "C" void fn_8008E594(void)
 {
-    __ct__10JSUPtrListFb(lbl_8052E8A0, 0);
-    __register_global_object(lbl_8052E8A0, (void*)fn_8008E750, lbl_804BA498);
+    __ct__10JSUPtrListFb(JUTGamePad_mPadList, 0);
+    __register_global_object(JUTGamePad_mPadList, (void*)fn_8008E750, lbl_804BA498);
     __construct_array(JUTGamePad_mPadButton, (void*)fn_8008E714, NULL, 0x30, 4);
     __construct_array(JUTGamePad_mPadMStick, (void*)fn_8008E6F8, NULL, 0x10, 4);
     __construct_array(JUTGamePad_mPadSStick, (void*)fn_8008E6F8, NULL, 0x10, 4);

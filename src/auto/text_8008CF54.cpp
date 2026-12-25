@@ -45,7 +45,7 @@ extern "C" u8 lbl_8053A920;
 extern "C" u8 lbl_8053A924[4];
 extern "C" u32 lbl_8053A948;
 extern "C" u32 lbl_8053A94C;
-extern "C" u8 lbl_8052E8A0[];
+extern "C" u8 JUTGamePad_mPadList[];
 extern "C" u32 JUTGamePad_mPadStatus[];
 extern "C" u32 JUTGamePad_mPadButton[];
 extern "C" void initiate__10JSUPtrListFv(void *);
@@ -97,7 +97,7 @@ extern "C" void* fn_8008CF54(void* pad, s32 port) {
         lbl_8053A924[port]++;
     }
     fn_8008D0D4(self);
-    append__10JSUPtrListFP10JSUPtrLink((void*)lbl_8052E8A0, (u8*)pad + 0x80);
+    append__10JSUPtrListFP10JSUPtrLink((void*)JUTGamePad_mPadList, (u8*)pad + 0x80);
     JUTGamePad_update(pad);
     *(u32*)((u8*)pad + 0x90) = 0;
     *(u32*)((u8*)pad + 0x94) = 0;
@@ -117,7 +117,7 @@ extern "C" void* dtor_8008D028(void* this_, s16 freeFlag) {
             lbl_8053A924[idx]--;
             *(s16*)(p + 0x7c) = -1;
         }
-        remove__10JSUPtrListFP10JSUPtrLink(lbl_8052E8A0, p + 0x80);
+        remove__10JSUPtrListFP10JSUPtrLink(JUTGamePad_mPadList, p + 0x80);
         if (p + 0x80 != 0) {
             __dt__10JSUPtrLinkFv(p + 0x80, 0);
         }
@@ -132,7 +132,7 @@ extern "C" void* dtor_8008D028(void* this_, s16 freeFlag) {
 extern "C" void fn_8008D0D4(void* this_)
 {
     if (lbl_8053A920 == 0) {
-        initiate__10JSUPtrListFv((void *)lbl_8052E8A0);
+        initiate__10JSUPtrListFv((void *)JUTGamePad_mPadList);
         lbl_8053A920 = 1;
     }
 }
@@ -203,7 +203,7 @@ extern "C" u32 JUTGamePad_read(void)
         }
     }
 
-    for (u8* link = *(u8**)lbl_8052E8A0; link != 0; link = *(u8**)(link + 0xc)) {
+    for (u8* link = *(u8**)JUTGamePad_mPadList; link != 0; link = *(u8**)(link + 0xc)) {
         JUTGamePadRecordBase* replay = *(JUTGamePadRecordBase**)(*(u8**)link + 0x94);
         if (replay && replay->isActive()) {
             PADStatus status;
@@ -607,7 +607,7 @@ extern "C" void fn_8008E2B8(u32 param_1, s16 param_2) {
 
 extern "C" int fn_8008E328(int param_1)
 {
-    int *p = *(int **)((void *)lbl_8052E8A0);
+    int *p = *(int **)((void *)JUTGamePad_mPadList);
 
     while (p != NULL) {
         int *obj = (int *)*p;
