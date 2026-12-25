@@ -1191,7 +1191,7 @@ extern "C" void Roulette_StartSpin(char* p);
 // Roulette init: reads its kind (bits 0-3), forced slot (bits 8-11), owner (bits 16-17) and hiding
 // place (bits 12-15) from the spawn parameter, resets its state and hit boxes, and starts it lying,
 // spinning, holding its chosen item or hidden. In a room seen from the side its height goes into y.
-extern "C" void fn_80323434(char* p) {
+extern "C" void Roulette_Init(char* p) {
     RouletteActor* roulette = (RouletteActor*)p;
     roulette->field_94 = roulette->field_90 & 0xf;
     *(s32*)(p + 0x284) = (roulette->field_90 >> 8) & 0xf;
