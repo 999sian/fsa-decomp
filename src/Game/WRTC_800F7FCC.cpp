@@ -551,10 +551,10 @@ static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
     else {radius=(f32)(((n>>1)+1)*-20)-20.0f;angle=(s16)*(u16*)(p+0x2b4);}
     s32 index=(u16)angle;
     index >>= 5;
-    register f32 sn=JMath::sincosTable_.mTable[index].first;
+    f32 sn=JMath::sincosTable_.mTable[index].first;
     f32 cs=JMath::sincosTable_.mTable[index].second;
-    f32 x=sn*radius+*(f32*)(p+0xc);
-    f32 y=cs*radius+*(f32*)(p+0x10);
+    f32 x=*(f32*)(p+0xc)+radius*sn;
+    f32 y=*(f32*)(p+0x10)+radius*cs;
     f32 z=lbl_8053BFFC+*(f32*)(p+0x14);
     p[0x2ac]++;
     JGeometry::TVec3f result(x,y,z);
