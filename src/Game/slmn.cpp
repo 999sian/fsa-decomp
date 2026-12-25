@@ -467,10 +467,14 @@ extern "C" void Slmn_GetRetreatPoint(char* this_, f32* out, f32* axis) {
 }
 
 #pragma opt_propagation off
+// Enters a new state and restarts its timer (+0x24C). State 2 waits a random 60-180
+// frames; state 3 picks a direction (towards the nearest player, else random) and moves
+// every live part 1-3 steps that way, adding to the step count (+0x34A); state 4 sends
+// the parts to their retreat points along the line's axis and marks the group gathered.
 extern "C" void Slmn_SetState(char* this_, s32 state) {
-    f32 at[2];
-    f32 step[2];
-    f32 pos[2];
+    f32 target[2];
+    f32 axisStep[2];
+    f32 center[2];
     switch (state) {
     case 1:
         break;
@@ -479,30 +483,30 @@ extern "C" void Slmn_SetState(char* this_, s32 state) {
         break;
     case 3: {
         s32 i;
-        Slmn* s;
-        u8 n;
+        Slmn* walker;
+        u8 steps;
         s32 dir;
-        slmnCenter((Slmn*)this_, pos);
-        s32 player = Actor_FindPlayerInRange(this_, pos, lbl_8053F8E0);
+        slmnCenter((Slmn*)this_, center);
+        s32 player = Actor_FindPlayerInRange(this_, center, lbl_8053F8E0);
         if (player < 0) {
             dir = RandomInt(4);
         } else {
             u8 flag = FALSE;
             if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F8FC) flag = TRUE;
-            dir = Actor_GetDirToPlayer(this_, pos, player, flag);
+            dir = Actor_GetDirToPlayer(this_, center, player, flag);
         }
         {
             u8 amount = RandomInt(3) + 1;
             *(u8*)(this_ + 0x34a) += amount;
-            n = amount;
+            steps = amount;
         }
         i = 0;
-        s = (Slmn*)this_;
-        for (; i < 4; i++, s = (Slmn*)((u8*)s + 0x24)) {
-            if (!s->parts[0].inactive && !s->parts[0].dead) {
-                void* a = ActorPool_GetByHandle(GetActorPool(), s->parts[0].id);
-                if (a != 0) {
-                    SlmnPart_RequestMove(a, dir, n);
+        walker = (Slmn*)this_;
+        for (; i < 4; i++, walker = (Slmn*)((u8*)walker + 0x24)) {
+            if (!walker->parts[0].inactive && !walker->parts[0].dead) {
+                void* part = ActorPool_GetByHandle(GetActorPool(), walker->parts[0].id);
+                if (part != 0) {
+                    SlmnPart_RequestMove(part, dir, steps);
                 }
             }
         }
@@ -510,19 +514,19 @@ extern "C" void Slmn_SetState(char* this_, s32 state) {
     }
     case 4: {
         s32 i;
-        Slmn* s;
-        Slmn_GetRetreatPoint(this_, at, step);
+        Slmn* walker;
+        Slmn_GetRetreatPoint(this_, target, axisStep);
         i = 0;
-        s = (Slmn*)this_;
-        for (; i < 4; i++, s = (Slmn*)((u8*)s + 0x24)) {
-            if (!s->parts[0].inactive && !s->parts[0].dead) {
-                void* a = ActorPool_GetByHandle(GetActorPool(), s->parts[0].id);
-                if (a != 0) {
-                    SlmnPart_RequestGather(a, at);
+        walker = (Slmn*)this_;
+        for (; i < 4; i++, walker = (Slmn*)((u8*)walker + 0x24)) {
+            if (!walker->parts[0].inactive && !walker->parts[0].dead) {
+                void* part = ActorPool_GetByHandle(GetActorPool(), walker->parts[0].id);
+                if (part != 0) {
+                    SlmnPart_RequestGather(part, target);
                 }
             }
-            at[0] += step[0];
-            at[1] += step[1];
+            target[0] += axisStep[0];
+            target[1] += axisStep[1];
         }
         *(u32*)(this_ + 0x230) |= 0x2000;
         break;
