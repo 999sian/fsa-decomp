@@ -149,18 +149,30 @@ static inline void Tu80390818_release2(s32 id) {
     }
 }
 
-static inline void Tu80390818_releaseAll(Tu80390818* t) {
-    for (s32 i = 0; i < 4; i++) {
-        s32 id = t->m48->m180[i];
-        if (id >= 0) {
-            Tu80390818_release2(id);
-            t->m48->m180[i] = -1;
-        }
-        id = t->m4C->m180[i];
-        if (id >= 0) {
-            Tu80390818_release2(id);
-            t->m4C->m180[i] = -1;
-        }
+static inline void Tu80390818_resetState(Tu80390818* t) {
+    t->m08 = 0;
+    t->m20 = 0;
+    t->m24 = 0;
+    t->m25 = t->m24;
+    t->m26 = 0;
+    t->m41 = 0;
+    t->m40 = 1;
+    t->m28 = 0;
+    t->m10 = 0;
+    t->m14 = 0;
+    t->m42 = 0;
+    t->m43 = 0;
+    t->m3C = 0;
+    t->m3E = 0;
+    t->m34 = 0;
+    t->m38 = 0;
+    t->m30 = -1;
+    t->m50 = 0.0f;
+    t->m54 = 0.0f;
+    t->m58 = 0.0f;
+    t->m44 = 0;
+    if (gMsgMgr->mED != 0 && t->m18 == gMsgMgr->m110) {
+        gMsgMgr->mED = 0;
     }
 }
 
