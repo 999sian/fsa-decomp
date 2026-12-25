@@ -116,35 +116,39 @@ extern "C" s32 fn_8034AAA0(u8* self) {
     return count;
 }
 
+/* Players thrown into the pen bounce back out: while a player is carried their position is
+   remembered (NwokActor::mCarryPos), on release the throw direction is worked out from it
+   (mPushDir: 0 +x, 1 -x, 2 +y, 3 -y), and a player who lands inside the pen is knocked back
+   the way they came. */
 extern "C" void Nwok_BounceThrownPlayers(u8* self) {
-    JGeometry::TBox2f box;
-    JGeometry::TVec3f p, w, v;
-    f32 tmp[4];
+    JGeometry::TBox2f pen;
+    JGeometry::TVec3f pos, landPos, knockback;
+    f32 penRect[4];
     s32 i;
 
-    tmp[0] = lbl_80542538;
-    tmp[1] = lbl_8054253C;
-    tmp[2] = lbl_80542540;
-    tmp[3] = lbl_80542544;
-    box = *(JGeometry::TBox2f*)tmp;
+    penRect[0] = lbl_80542538;
+    penRect[1] = lbl_8054253C;
+    penRect[2] = lbl_80542540;
+    penRect[3] = lbl_80542544;
+    pen = *(JGeometry::TBox2f*)penRect;
 
-    box.i.x += *(f32*)(self + 0xc);
-    box.i.y += *(f32*)(self + 0x10);
-    box.f.x += *(f32*)(self + 0xc);
-    box.f.y += *(f32*)(self + 0x10);
+    pen.i.x += *(f32*)(self + 0xc);
+    pen.i.y += *(f32*)(self + 0x10);
+    pen.f.x += *(f32*)(self + 0xc);
+    pen.f.y += *(f32*)(self + 0x10);
 
     for (i = 0; i < 4; i++) {
         if ((u8)Player_IsBeingCarried(i) == 1) {
-            self[0x288 + i] = 1;
+            self[0x288 + i] = 1; /* mWasCarried[i] */
             *(JGeometry::TVec3f*)(self + 0x290 + i * 0xc) = *(JGeometry::TVec3f*)GetPlayerPosition(i);
         } else if (self[0x288 + i] == 1) {
-            p = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-            JGeometry::TVec3f* vec = (JGeometry::TVec3f*)(self + 0x290 + i * 0xc);
-            if (p.x > vec->x) {
+            pos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+            JGeometry::TVec3f* carryPos = (JGeometry::TVec3f*)(self + 0x290 + i * 0xc);
+            if (pos.x > carryPos->x) {
                 *(s32*)(self + 0x260 + i * 4) = 0;
-            } else if (p.x < vec->x) {
+            } else if (pos.x < carryPos->x) {
                 *(s32*)(self + 0x260 + i * 4) = 1;
-            } else if (p.y > vec->y) {
+            } else if (pos.y > carryPos->y) {
                 *(s32*)(self + 0x260 + i * 4) = 2;
             } else {
                 *(s32*)(self + 0x260 + i * 4) = 3;
@@ -152,37 +156,37 @@ extern "C" void Nwok_BounceThrownPlayers(u8* self) {
             self[0x288 + i] = 0;
         }
 
-        w = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-        if (w.z <= 0.0f) {
+        landPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+        if (landPos.z <= 0.0f) {
             u8 inside = 0;
-            if (w.x >= box.i.x && w.y >= box.i.y && w.x < box.f.x && w.y < box.f.y) {
+            if (landPos.x >= pen.i.x && landPos.y >= pen.i.y && landPos.x < pen.f.x && landPos.y < pen.f.y) {
                 inside = 1;
             }
             if (inside == 1) {
                 fn_8043D67C(lbl_8053AED0, 0x410, 0, 0);
                 switch (*(s32*)(self + 0x260 + i * 4)) {
-                case 0:
-                    v.x = lbl_80542548;
-                    v.y = lbl_8054254C;
-                    v.z = lbl_80542550;
+                case 0: /* thrown toward +x: pushed back toward -x */
+                    knockback.x = lbl_80542548;
+                    knockback.y = lbl_8054254C;
+                    knockback.z = lbl_80542550;
                     break;
                 case 1:
-                    v.x = lbl_80542554;
-                    v.y = lbl_8054254C;
-                    v.z = lbl_80542550;
+                    knockback.x = lbl_80542554;
+                    knockback.y = lbl_8054254C;
+                    knockback.z = lbl_80542550;
                     break;
                 case 2:
-                    v.x = lbl_8054254C;
-                    v.y = lbl_80542548;
-                    v.z = lbl_80542550;
+                    knockback.x = lbl_8054254C;
+                    knockback.y = lbl_80542548;
+                    knockback.z = lbl_80542550;
                     break;
                 case 3:
-                    v.x = lbl_8054254C;
-                    v.y = lbl_80542554;
-                    v.z = lbl_80542550;
+                    knockback.x = lbl_8054254C;
+                    knockback.y = lbl_80542554;
+                    knockback.z = lbl_80542550;
                     break;
                 }
-                Player_RequestKnockback(i, v);
+                Player_RequestKnockback(i, knockback);
             }
         }
     }
