@@ -102,13 +102,33 @@ static inline u8 isTouching(u8* p, u8* e) {
            (u8)((ActorV*)p)->s54(*(f32*)(p + 0x14), v.z, lbl_80540D58);
 }
 
-static inline bool isNear(ActorV* a, f32 x, f32 y) {
-    return a->s54(x, y, lbl_80540D58);
-}
-static inline u8 isNearU8(ActorV* a, f32 x, f32 y) {
-    return a->s54(x, y, lbl_80540D58);
-}
-static inline u8 isRoomDone(u8* mgr, s32 room) {
+class ActorB {
+public:
+    virtual void s00();
+    virtual void s04();
+    virtual void s08();
+    virtual void s0C();
+    virtual void s10();
+    virtual void v05();
+    virtual void s18();
+    virtual void s1C();
+    virtual void s20();
+    virtual void s24();
+    virtual void s28();
+    virtual u8 s2C();
+    virtual void s30();
+    virtual u8 v13();
+    virtual void s38();
+    virtual void s3C();
+    virtual void s40();
+    virtual void s44();
+    virtual void s48();
+    virtual void s4C(s32 flag);
+    virtual void s50();
+    virtual bool s54(f32 a, f32 b, f32 c);
+    virtual void s58();
+};
+static inline u8 isRoomDone(s32 room, u8* mgr) {
     return (mgr + 0x10000)[room + 0x31df];
 }
 
