@@ -195,9 +195,10 @@ static inline bool SmriCheckGround(SmriActor* p) {
     return true;
 }
 static inline void SmriWakePartner(SmriActor* p) {
-    int index=-1;
+    s32 found;
+    s32 index=-1;
     for(;;){
-        s32 found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
+        found=ActorPool_FindNextOfType(GetActorPool(),'SMRI',index);
         index=found;
         if(found<0) break;
         SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
