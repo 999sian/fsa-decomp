@@ -1833,7 +1833,7 @@ static inline void ResetPlayerSelection(u8* p) {
     *(s32*)(p + 0x1c4) = 9;
 }
 
-extern "C" void fn_803F8050(u8* p) {
+extern "C" void ModeMenu_HandleInput(u8* p) {
     s32 t = *(s16*)(p + 0x240);
 
     if (t != 0) {
@@ -3449,7 +3449,7 @@ struct T803FC304 {
     void fn_803F5A0C();
     void fn_803F715C();
     void fn_803F726C();
-    void fn_803F8050();
+    void ModeMenu_HandleInput();
     void fn_803F8354();
     void fn_803F8AE4();
     void fn_803F8FBC();
@@ -3487,7 +3487,7 @@ PMF803FC304 lbl_804B0D14[13] = {
     &T803FC304::fn_803F8AE4,
     &T803FC304::fn_803F8FBC,
     &T803FC304::fn_803F8354,
-    &T803FC304::fn_803F8050,
+    &T803FC304::ModeMenu_HandleInput,
     &T803FC304::fn_803F726C,
     &T803FC304::fn_803F715C,
     &T803FC304::fn_803F5A0C,
