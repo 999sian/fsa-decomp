@@ -724,17 +724,11 @@ extern "C" void fn_80187530(char* this_) {
                 *(s32*)(this_ + 0x26c) = 0;
                 *(s32*)(this_ + 0x278) = 2;
             }
-            {
-                const s32* table = (const s32*)(tbl + 0x48);
-                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-            }
+            *(s32*)(this_ + 0x234) = fgn2TurnFrameTimes[*(s32*)(this_ + 0x26c)];
         } else {
             (*(s32*)(this_ + 0x26c))++;
             if (*(s32*)(this_ + 0x26c) > 7) *(s32*)(this_ + 0x26c) = 0;
-            {
-                const s32* table = (const s32*)(tbl + 0x5c);
-                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-            }
+            *(s32*)(this_ + 0x234) = fgn2FloatFrameTimes[*(s32*)(this_ + 0x26c)];
         }
         break;
     case 20:
