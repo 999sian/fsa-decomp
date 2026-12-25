@@ -160,7 +160,7 @@ extern "C" void fn_801BE2D0(char* this_) {
 
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" void fn_801BE6C4(char* this_, s32 state);
+extern "C" void Bmst_SetState(char* this_, s32 state);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
@@ -173,7 +173,7 @@ extern "C" void fn_801BE3BC(char* this_) {
         s32 id = *(s32*)(this_ + 0x2b0);
         if (id != 0 && isRoomSwitchSet(fn_802D6A9C(), id)) {
             *(u32*)(this_ + 0x230) &= ~0x2000;
-            fn_801BE6C4(this_, 0);
+            Bmst_SetState(this_, 0);
         }
     }
     if (!(*(u32*)(this_ + 0x230) & 0x2000)) {
@@ -184,7 +184,7 @@ extern "C" void fn_801BE3BC(char* this_) {
     }
     u32 hidden = *(u32*)(this_ + 0x230) & 0x2000;
     if (hidden) {
-        fn_801BE6C4(this_, 1);
+        Bmst_SetState(this_, 1);
         return;
     }
     if (*(s32*)(this_ + 0x108) <= 0) {
@@ -193,7 +193,7 @@ extern "C" void fn_801BE3BC(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801BE6C4(this_, 1);
+            Bmst_SetState(this_, 1);
         }
         break;
     case 1:
@@ -220,28 +220,28 @@ extern "C" void fn_801BE3BC(char* this_) {
                 }
             }
             if (found >= 0) {
-                fn_801BE6C4(this_, 2);
+                Bmst_SetState(this_, 2);
             }
         }
         break;
     case 2:
         if (*(s32*)(this_ + 0x24c) >= 15) {
-            fn_801BE6C4(this_, 3);
+            Bmst_SetState(this_, 3);
         }
         break;
     case 3:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801BE6C4(this_, 1);
+            Bmst_SetState(this_, 1);
         }
         break;
     }
 }
 
 extern "C" s32 RandomInt(s32 n);
-extern "C" void fn_801BE6C4(char* this_, s32 state);
+extern "C" void Bmst_SetState(char* this_, s32 state);
 extern "C" void fn_801BE86C(char* this_);
 
-extern "C" void fn_801BE6C4(char* this_, s32 state) {
+extern "C" void Bmst_SetState(char* this_, s32 state) {
     switch (state) {
     case 0:
         *(s32*)(this_ + 0x250) = RandomInt(1) + 90;
