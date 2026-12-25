@@ -189,10 +189,12 @@ void J3DTexMtx::calc(const f32 (*mtx)[4])
  * @note Address: 0x80064D14
  * @note Size: 0x2EC
  */
+// Builds mMtx from the texture SRT (Maya or classic convention), the texgen type's
+// bias matrix (qMtx/qMtx2 map -1..1 to 0..1) and the effect matrix, then the model matrix.
 void J3DTexMtx::calcTexMtx(const Mtx mtx)
 {
-	Mtx44 mtx1;
-	Mtx44 mtx2;
+	Mtx44 result;
+	Mtx44 srtMtx;
 
 	static Mtx qMtx = {
 		0.5f, 0.0f, 0.5f, 0.0f, 0.0f, -0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
@@ -201,80 +203,80 @@ void J3DTexMtx::calcTexMtx(const Mtx mtx)
 		0.5f, 0.0f, 0.0f, 0.5f, 0.0f, -0.5f, 0.0f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
 	};
 
-	u8 r28  = mTexMtxInfo.mInfo & 0x3f;
-	u32 r30 = (mTexMtxInfo.mInfo >> 7) & 1;
-	switch (r28) {
+	u8 texMtxType = mTexMtxInfo.mInfo & 0x3f;
+	u32 isMaya    = (mTexMtxInfo.mInfo >> 7) & 1;
+	switch (texMtxType) {
 	case 8:
 	case 9:
 	case 11:
-		if (r30 == 0) {
-			J3DGetTextureMtx(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, mtx2);
-		} else if (r30 == 1) {
-			J3DGetTextureMtxMaya(mTexMtxInfo.mSRT, mtx2);
+		if (isMaya == 0) {
+			J3DGetTextureMtx(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, srtMtx);
+		} else if (isMaya == 1) {
+			J3DGetTextureMtxMaya(mTexMtxInfo.mSRT, srtMtx);
 		}
-		PSMTXConcat(mtx2, qMtx, mtx2);
-		J3DMtxProjConcat(mtx2, mTexMtxInfo.mEffectMtx, mtx1);
-		PSMTXConcat(mtx1, mtx, mMtx);
+		PSMTXConcat(srtMtx, qMtx, srtMtx);
+		J3DMtxProjConcat(srtMtx, mTexMtxInfo.mEffectMtx, result);
+		PSMTXConcat(result, mtx, mMtx);
 		break;
 	case 7:
-		if (r30 == 0) {
-			J3DGetTextureMtx(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, mtx1);
-		} else if (r30 == 1) {
-			J3DGetTextureMtxMaya(mTexMtxInfo.mSRT, mtx1);
+		if (isMaya == 0) {
+			J3DGetTextureMtx(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, result);
+		} else if (isMaya == 1) {
+			J3DGetTextureMtxMaya(mTexMtxInfo.mSRT, result);
 		}
-		PSMTXConcat(mtx1, qMtx, mtx1);
-		PSMTXConcat(mtx1, mtx, mMtx);
+		PSMTXConcat(result, qMtx, result);
+		PSMTXConcat(result, mtx, mMtx);
 		break;
 	case 10:
-		if (r30 == 0) {
-			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, mtx2);
-		} else if (r30 == 1) {
-			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, mtx2);
+		if (isMaya == 0) {
+			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, srtMtx);
+		} else if (isMaya == 1) {
+			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, srtMtx);
 		}
-		PSMTXConcat(mtx2, qMtx2, mtx2);
-		J3DMtxProjConcat(mtx2, mTexMtxInfo.mEffectMtx, mtx1);
-		PSMTXConcat(mtx1, mtx, mMtx);
+		PSMTXConcat(srtMtx, qMtx2, srtMtx);
+		J3DMtxProjConcat(srtMtx, mTexMtxInfo.mEffectMtx, result);
+		PSMTXConcat(result, mtx, mMtx);
 		break;
 	case 6:
-		if (r30 == 0) {
-			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, mtx1);
-		} else if (r30 == 1) {
-			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, mtx1);
+		if (isMaya == 0) {
+			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, result);
+		} else if (isMaya == 1) {
+			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, result);
 		}
-		PSMTXConcat(mtx1, qMtx2, mtx1);
-		PSMTXConcat(mtx1, mtx, mMtx);
+		PSMTXConcat(result, qMtx2, result);
+		PSMTXConcat(result, mtx, mMtx);
 		break;
 	case 1:
-		if (r30 == 0) {
-			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, mtx1);
-		} else if (r30 == 1) {
-			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, mtx1);
+		if (isMaya == 0) {
+			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, result);
+		} else if (isMaya == 1) {
+			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, result);
 		}
-		PSMTXConcat(mtx1, mtx, mMtx);
+		PSMTXConcat(result, mtx, mMtx);
 		break;
 	case 2:
 	case 3:
 	case 5:
-		if (r30 == 0) {
-			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, mtx2);
-		} else if (r30 == 1) {
-			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, mtx2);
+		if (isMaya == 0) {
+			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, srtMtx);
+		} else if (isMaya == 1) {
+			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, srtMtx);
 		}
-		J3DMtxProjConcat(mtx2, mTexMtxInfo.mEffectMtx, mtx1);
-		PSMTXConcat(mtx1, mtx, mMtx);
+		J3DMtxProjConcat(srtMtx, mTexMtxInfo.mEffectMtx, result);
+		PSMTXConcat(result, mtx, mMtx);
 		break;
 	case 4:
-		if (r30 == 0) {
-			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, mtx2);
-		} else if (r30 == 1) {
-			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, mtx2);
+		if (isMaya == 0) {
+			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, srtMtx);
+		} else if (isMaya == 1) {
+			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, srtMtx);
 		}
-		J3DMtxProjConcat(mtx2, mTexMtxInfo.mEffectMtx, mMtx);
+		J3DMtxProjConcat(srtMtx, mTexMtxInfo.mEffectMtx, mMtx);
 		break;
 	default:
-		if (r30 == 0) {
+		if (isMaya == 0) {
 			J3DGetTextureMtxOld(mTexMtxInfo.mSRT, mTexMtxInfo.mCenter, mMtx);
-		} else if (r30 == 1) {
+		} else if (isMaya == 1) {
 			J3DGetTextureMtxMayaOld(mTexMtxInfo.mSRT, mMtx);
 		}
 		break;
@@ -483,7 +485,7 @@ void makeTexCoordTable()
     int j;
     int k;
     u32 iOffset = 0;
-    for (; i < 11; iOffset += 231, i++) {
+    for (; i < 11; i++, iOffset += 231) {
         for (j = 0; j < 21u; j++) {
             for (k = 0; k < 11; k++) {
                 idx = iOffset + j * 11 + k;
