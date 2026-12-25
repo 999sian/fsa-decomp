@@ -3115,6 +3115,40 @@ static inline void MenuFadePartRow803E(u8* p, s32 screen, const u64* names, s32 
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
     }
 }
+static inline void RowA(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
+    u8* alphas = p + row * n;
+    for (int i = 0; i < n; i++) {
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[i]);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((alphas + i)[offset], factor));
+    }
+}
+static inline void RowB(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
+    for (int i = 0; i < n; i++) {
+        int index = row * n + i;
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[i]);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((p + index)[offset], factor));
+    }
+}
+static inline void RowC(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
+    for (int i = 0; i < n; i++) {
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[i]);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((p + i + row * n)[offset], factor));
+    }
+}
+static inline void RowD(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
+    for (int i = 0; i < n; i++) {
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*(const u64*)((const u8*)names + i * 8));
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((p + row * n + i)[offset], factor));
+    }
+}
+static inline void RowE(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
+    for (int i = 0; i < n; i++) {
+        const u8& alpha = (p + row * n + i)[offset];
+        const u64& name = names[i];
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(name);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha, factor));
+    }
+}
 #pragma push
 #pragma opt_loop_invariants off
 extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
