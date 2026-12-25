@@ -1779,7 +1779,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         if (*(u8*)(lbl_8053AAF8+0x7f)==1) data=(u8*)lbl_804A9530[row][col];
         else data=(u8*)lbl_80541128;
         s32 cellIndex=*(s32*)(p+0x18)*10;
-        s32 roomNo=(((u8*)p+cellIndex)+*(s32*)(p+0x14))[0x60];
+        u8* cellp=(u8*)p; cellp+=cellIndex; s32 roomNo=(cellp+*(s32*)(p+0x14))[0x60];
         if (roomNo==255) roomNo=0;
         char buf[32];
         tag=0x42202020;
@@ -3115,7 +3115,6 @@ extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
 extern void* lbl_8053AD30;
-#pragma opt_loop_invariants off
 extern "C" void fn_802DD808(char* p) {
     f32 spawnRank[3];
     f32 spawnGBA[3];
