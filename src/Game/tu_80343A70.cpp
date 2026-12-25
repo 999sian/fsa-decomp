@@ -302,11 +302,13 @@ extern "C" void fn_80343D90(BEEE* p) {
     case 3:
         if (p->mTimer <= 0) {
             f32 closest = 1024.0f;
-            s32 id = -1;
             s32 i;
+            s32 id = -1;
             s32 count = ((Tu80343Pool*)GetActorPool())->count;
-            for (i = 0; i < count; i++) {
-                Actor* obj = ((Tu80343Pool*)GetActorPool())->actors[i];
+            Actor* obj;
+            s32 offset;
+            for (i = 0, offset = i; i < count; offset += 4, i++) {
+                obj = *(Actor**)((u8*)GetActorPool() + offset + 8);
                 if (obj && obj->mActorId == 'HBMB' && obj->field_11C == 1 && obj->field_90 != 1 && obj->field_90 != 2
                     && obj->field_90 != 4) {
                     f32 distance = PSVECDistance(&p->mPos, &obj->mPos);
@@ -434,6 +436,7 @@ extern "C" void fn_80343D90(BEEE* p) {
         p->mTimer--;
     }
 }
+#pragma opt_lifetimes reset
 extern "C" const f32 lbl_8054238C;
 extern "C" const f32 lbl_80542390;
 extern "C" const f32 lbl_80542394;
