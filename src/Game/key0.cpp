@@ -1739,6 +1739,10 @@ static inline u32 key0AddKindRoom(u32 packed, u32 kind, const u8* p) {
     packed = __rlwimi(packed, kind, 24, 3, 7);
     return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
 }
+static inline u32 key0AddRoomOf(u32 packed, const u8* p) { return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31); }
+static inline u32 key0AddKindOf(u32 packed, const u8* p) { return __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7); }
+static inline u32 key0AddBoth(u32 packed, u32 kind, const u8* p) { return key0AddRoom(key0AddKind(packed, kind), *(u32*)(p + 4)); }
+static inline u32 key0AddBoth2(u32 packed, u32 kind, u32 room) { return key0AddRoom(key0AddKind(packed, kind), room); }
 static inline u32 key0AddActor(u32 packed, const u8* p) {
     packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
     return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
