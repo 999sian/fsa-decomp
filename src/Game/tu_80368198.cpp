@@ -518,174 +518,190 @@ static inline void cutsceneBurst(char* self, const JGeometry::TVec3f* at, const 
 }
 
 void Unk8036C300::state1() {
-    typedef void* (*EmitFn)(s32, const JGeometry::TVec3f&, f32, s32, s32, s32, s32, s32, s32);
-    Vec3f v;
-    char* self = (char*)this;
-    char* tbl = (char*)lbl_80474C38;
+    typedef JGeometry::TVec3<f32> Vec3;
+    typedef void* (*SpawnFn)(s32 room, const Vec3& pos, s32 id, s32 a, f32 scale, s32 b, s32 c, s32 d, s32 e);
+    struct Local {
+        static inline void* spawnBurstAt(s32 room, const Vec3& pos, u16 id) {
+            return ((SpawnFn)SpawnParticleEffect)(room, pos, id, 1, 1.0f, 0, 0, 0, 1);
+        }
+        static inline void spawnBurst(u8* self, const Vec3& at, const u16& idA, const u16& idB) {
+            Vec3 pos = at;
+            pos.z += 6.0f;
+            ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), pos, idA, 0, 1.0f, 0, 0, 0, 1);
+            pos.z += 7.0f;
+            ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), pos, idB, 0, 1.0f, 0, 0, 0, 1);
+        }
+        static inline void setColor(u8* emitter, u8 r, u8 g, u8 b) {
+            emitter[0xbc] = r;
+            emitter[0xbd] = g;
+            emitter[0xbe] = b;
+        }
+    };
+    Vec3 pos;
+    s32 i;
+    s32 done;
+    u8* self = (u8*)this;
+
     if (*(s32*)(self + 0x258) != 0) {
-        *(s32*)(self + 0x258) = *(s32*)(self + 0x258) - 1;
+        --*(s32*)(self + 0x258);
     }
     if (*(s32*)(self + 0x26c) != 0) {
-        *(s32*)(self + 0x26c) = *(s32*)(self + 0x26c) - 1;
+        --*(s32*)(self + 0x26c);
         if (*(s32*)(self + 0x26c) == 0) {
-            char* em = *(char**)(self + 0x398);
-            if (em != 0) {
-                *(u32*)(em + 0xf4) |= 1;
-                *(s32*)(em + 0x24) = 1;
-                *(s32*)(self + 0x398) = 0;
+            u8* emitter = *(u8**)(self + 0x398);
+            if (emitter) {
+                *(u32*)(emitter + 0xf4) |= 1;
+                *(s32*)(emitter + 0x24) = 1;
+                *(u8**)(self + 0x398) = 0;
             }
         }
     }
     if (*(s32*)(self + 0x274) != 0) {
-        *(s32*)(self + 0x274) -= 1;
+        --*(s32*)(self + 0x274);
     }
     if (*(s32*)(self + 0x28c) >= 0) {
-        *(s32*)(self + 0x28c) = *(s32*)(self + 0x28c) + 1;
-        if (*(s32*)(self + 0x28c) >= 0x96 && *(f32*)(self + 0x288) < lbl_80542C68) {
-            *(f32*)(self + 0x288) = *(f32*)(self + 0x288) + lbl_80542C58;
-            if (*(f32*)(self + 0x288) >= lbl_80542C68) {
-                *(f32*)(self + 0x288) = lbl_80542C68;
+        ++*(s32*)(self + 0x28c);
+        if (*(s32*)(self + 0x28c) >= 150 && *(f32*)(self + 0x288) < 255.0f) {
+            *(f32*)(self + 0x288) += 1.0f;
+            if (*(f32*)(self + 0x288) >= 255.0f) {
+                *(f32*)(self + 0x288) = 255.0f;
             }
-            if (*(u8**)(self + 0x39c) != 0) (*(u8**)(self + 0x39c))[0xbb] = (s32)*(f32*)(self + 0x288);
-            if (*(u8**)(self + 0x3a0) != 0) (*(u8**)(self + 0x3a0))[0xbb] = (s32)*(f32*)(self + 0x288);
-            if (*(u8**)(self + 0x3a4) != 0) (*(u8**)(self + 0x3a4))[0xbb] = (s32)*(f32*)(self + 0x288);
-            if (*(u8**)(self + 0x3a8) != 0) (*(u8**)(self + 0x3a8))[0xbb] = (s32)*(f32*)(self + 0x288);
-            if (*(u8**)(self + 0x3ac) != 0) (*(u8**)(self + 0x3ac))[0xbb] = (s32)*(f32*)(self + 0x288);
-            if (*(u8**)(self + 0x3b0) != 0) (*(u8**)(self + 0x3b0))[0xbb] = (s32)*(f32*)(self + 0x288);
-        }
-    }
-    fn_8010DF78(self);
-    {
-        s32 idx = *(s32*)(lbl_80529DEC + 0x118);
-        s32 bit = *(s32*)(lbl_80529DEC + 0x11c);
-        s32 vis = cutsceneFlag(idx, bit);
-        if (vis && *(u8*)(self + 0x270) == 0) {
-            s32 st = *(s32*)(self + 0x240);
-            if (st >= 0x18 && st <= 0x23) {
-                *(u8*)((char*)lbl_8053AAF8 + 0x85) = 2;
-                if ((void*)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
-                    *(u8*)(self + 0x270) = 1;
-                    *(f32*)(self + 0x290) = lbl_80542C6C;
-                    fn_80387494(0);
-                    getInstance__10ScreenFadeFv();
-                    fn_80119958();
-                    *(s32*)(self + 0x274) = 0x100;
+            for (i = 0; i < 6; i++) {
+                if (*(u8**)(self + 0x39c + i * 4)) {
+                    (*(u8**)(self + 0x39c + i * 4))[0xbb] = (s32)*(f32*)(self + 0x288);
                 }
             }
         }
     }
-    if (*(s32*)(self + 0x240) <= 0x18 && ((u8*)fn_8016A3AC())[0x1ef] == 0 && *(void**)(self + 0x398) == 0) {
-        *(void**)(self + 0x398) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, lbl_80542C58, 0x54c, 0, 1, 0, 0, 1);
-    }
-    if (*(s32*)(self + 0x240) >= 0x15 && *(s32*)(self + 0x240) != 0x26) {
-        if (((*(s32*)(self + 0x240) >= 0x16 && *(s32*)(self + 0x240) < 0x1a) ||
-             (*(s32*)(self + 0x240) >= 0x1c && *(s32*)(self + 0x240) < 0x24)) &&
-            (*(u8*)(self + 0x270) == 0 || *(s32*)(self + 0x274) >= 0x80)) {
-            u8* p = *(u8**)((char*)lbl_8053AB10 + 0x30);
-            if (p[0x284] == 0) {
-                p[0x284] = 1;
-                *(f32*)(p + 0x28c) = lbl_80542C7C;
+    fn_8010DF78(self);
+    s32 idx = *(s32*)(lbl_80529DEC + 0x118);
+    s32 bit = *(s32*)(lbl_80529DEC + 0x11c);
+    s32 seen = cutsceneFlag(idx, bit);
+    if (seen && self[0x270] == 0) {
+        s32 state = *(s32*)(self + 0x240);
+        if (state >= 24 && state <= 35) {
+            *((u8*)lbl_8053AAF8 + 0x85) = 2;
+            if ((void*)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
+                self[0x270] = 1;
+                *(f32*)(self + 0x290) = 0.0f;
+                fn_80387494(0);
+                getInstance__10ScreenFadeFv();
+                fn_80119958();
+                *(s32*)(self + 0x274) = 256;
             }
         }
-        v = *(Vec3f*)(self + 0xc);
+    }
+    if (*(s32*)(self + 0x240) <= 24 && ((u8*)fn_8016A3AC())[0x1ef] == 0 && *(void**)(self + 0x398) == 0) {
+        *(void**)(self + 0x398) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(self + 0xc), 0x54c, 0, 1.0f, 1, 0, 0, 1);
+    }
+    if (*(s32*)(self + 0x240) >= 21 && *(s32*)(self + 0x240) != 38) {
+        if (((*(s32*)(self + 0x240) >= 22 && *(s32*)(self + 0x240) < 26) ||
+             (*(s32*)(self + 0x240) >= 28 && *(s32*)(self + 0x240) < 36)) &&
+            (self[0x270] == 0 || *(s32*)(self + 0x274) >= 128)) {
+            u8* dimmer = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+            if (dimmer[0x284] == 0) {
+                dimmer[0x284] = 1;
+                *(f32*)(dimmer + 0x28c) = 0.05f;
+            }
+        }
+        *(Vec3f*)&pos = *(Vec3f*)(self + 0xc);
         f32 oldY;
         f32 bottom;
         bottom = *(f32*)(self + 0x28);
         oldY = *(f32*)(self + 0x10);
-        v.y += 16.0f + ((bottom - oldY) - 32.0f);
-        if (*(s32*)(self + 0x240) >= 0x1c) {
-            if (*(s32*)(self + 0x240) <= 0x20) {
-                v.y += 16.0f;
+        pos.y += 16.0f + ((bottom - oldY) - 32.0f);
+        if (*(s32*)(self + 0x240) >= 28) {
+            if (*(s32*)(self + 0x240) <= 32) {
+                pos.y += 16.0f;
             } else {
-                v.y += 32.0f;
+                pos.y += 32.0f;
             }
         }
-        if (*(s32*)(self + 0x240) >= 0x16) {
-            u8* eff = *(u8**)((char*)lbl_8053AB10 + 0x24);
+        if (*(s32*)(self + 0x240) >= 22) {
+            u8* camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+            const f32 radius = 105.0f;
             f32 high;
             f32 low;
             f32 y;
             f32 x;
-            y = v.y;
-            x = v.x;
-            high = lbl_80542C88 + y;
-            low = y - lbl_80542C88;
-            eff[0x179] = 1;
+            y = pos.y;
+            x = pos.x;
+            high = radius + y;
+            low = y - radius;
+            camera[0x179] = 1;
             cutsceneCameraBox(x, low, x, high);
         } else {
-            fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &v);
-            {
-                u8* eff = *(u8**)((char*)lbl_8053AB10 + 0x24);
-                if (eff[0x7f5] == 0) {
-                    eff[0x7f4] = 1;
-                    *(s32*)(eff + 0x7f8) = 4;
-                    *(f32*)(eff + 0x7fc) = v.x;
-                    *(f32*)(eff + 0x800) = v.y;
-                    *(f32*)(eff + 0x804) = v.z;
-                    eff[0x7f6] = 0;
-                }
+            fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), (Vec3f*)&pos);
+            u8* camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+            if (camera[0x7f5] == 0) {
+                camera[0x7f4] = 1;
+                *(s32*)(camera + 0x7f8) = 4;
+                *(f32*)(camera + 0x7fc) = pos.x;
+                *(f32*)(camera + 0x800) = pos.y;
+                *(f32*)(camera + 0x804) = pos.z;
+                camera[0x7f6] = 0;
             }
         }
     }
-    if (*(u8*)(self + 0x270) != 1) {
+    if (self[0x270] != 1) {
         switch (*(s32*)(self + 0x240)) {
-        case 0x13:
+        case 19:
             Sound_StartBgm(gSoundMgr, 0x100001b, 0, 0);
-            ((Sub8036C0EC*)this)->v24(0x14);
+            ((Sub8036C0EC*)this)->v24(20);
             break;
-        case 0x16:
-            for (s32 i = 0; i < 4; i++) {
-                *(JGeometry::TVec3f*)&v = *GetPlayerPosition(i);
+        case 22:
+            for (i = 0; i < 4; i++) {
+                pos = *GetPlayerPosition(i);
                 u16 angle = fn_8023CBC0(i);
-                fn_80230498(i, &v, angle, 0, -128, -128, 1);
+                fn_80230498(i, &pos, angle, 0, -128, -128, 1);
             }
-            if (*(s32*)((char*)GetDemoState() + 8) == 0x1b8) fn_80458F9C(gSoundMgr, 60);
+            if (*(s32*)((u8*)GetDemoState() + 8) == 440) {
+                fn_80458F9C(gSoundMgr, 60);
+            }
             break;
-        case 0x17:
-            fn_801CD950((f32*)(self + 0x284), lbl_80542C8C, lbl_80542C90);
-            fn_801CD950((f32*)(self + 0x27c), lbl_80542C94, lbl_80542C98);
+        case 23:
+            fn_801CD950((f32*)(self + 0x284), 0.02f, 0.0004f);
+            fn_801CD950((f32*)(self + 0x27c), 0.15f, 0.01f);
             *(f32*)(self + 0x10) -= *(f32*)(self + 0x27c);
-            if (*(f32*)(self + 0x10) <= *(f32*)(self + 0x28) - lbl_80542C9C) {
-                *(f32*)(self + 0x10) = *(f32*)(self + 0x28) - lbl_80542C9C;
+            if (*(f32*)(self + 0x10) <= *(f32*)(self + 0x28) - 48.0f) {
+                *(f32*)(self + 0x10) = *(f32*)(self + 0x28) - 48.0f;
             }
             *(s32*)(self + 0x24c) += 2;
-            if (*(s32*)(self + 0x24c) >= 225) *(s32*)(self + 0x24c) = 225;
+            if (*(s32*)(self + 0x24c) >= 225) {
+                *(s32*)(self + 0x24c) = 225;
+            }
             break;
-        case 0x18:
+        case 24:
             *(s32*)(self + 0x24c) = 225;
-            if (!*((u8*)GetDemoState() + 1)) fn_801CD950((f32*)(self + 0x284), lbl_80542C6C, lbl_80542CA0);
+            if (!((u8*)GetDemoState())[1]) {
+                fn_801CD950((f32*)(self + 0x284), 0.0f, -0.0002f);
+            }
             fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             if (fn_803865B8(0)) {
                 fn_80388EEC(0);
-                ((Sub8036C0EC*)this)->v24(0x19);
+                ((Sub8036C0EC*)this)->v24(25);
                 *(s32*)(self + 0x25c) = 0;
                 *(s32*)(self + 0x260) = 0;
                 *(s32*)(self + 0x264) = 0;
             }
             break;
-        case 0x19: {
-            char* objects = self;
-            char* vertices = self;
-            const u8* color = (const u8*)(tbl + 0x14c);
-            const u16* idA = (const u16*)(tbl + 0x134);
-            const u16* idB = (const u16*)(tbl + 0x140);
-            for (s32 i = 0; i < 5; i++, vertices += 0xc, color += 3, idA++, idB++, objects += 4) {
-                if (*(s32*)(objects + 0x294) != 0) {
-                    *(s32*)(objects + 0x294) -= 1;
-                    if (*(s32*)(objects + 0x294) == 0) {
-                        *(void**)(objects + 0x3bc) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(0.0f, 0.0f, 20.0f), lbl_80542C58, 0x32c, 0, -1, 0, 0, 1);
-                        *(void**)(objects + 0x3d4) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(0.0f, 0.0f, 20.0f), lbl_80542C58, 0x184, 0, -1, 0, 0, 1);
-                        u8* e = *(u8**)(objects + 0x3bc);
-                        if (e != 0) {
-                            e[0xbc] = color[0];
-                            e[0xbd] = color[1];
-                            e[0xbe] = color[2];
+        case 25:
+            for (i = 0; i < 5; i++) {
+                if (*(s32*)(self + 0x294 + i * 4) != 0) {
+                    --*(s32*)(self + 0x294 + i * 4);
+                    if (*(s32*)(self + 0x294 + i * 4) == 0) {
+                        *(void**)(self + 0x3bc + i * 4) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(self + 0x2a8 + i * 12) + Vec3(0.0f, 0.0f, 20.0f), 0x32c, 0, 1.0f, -1, 0, 0, 1);
+                        *(void**)(self + 0x3d4 + i * 4) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(self + 0x2a8 + i * 12) + Vec3(0.0f, 0.0f, 20.0f), 0x184, 0, 1.0f, -1, 0, 0, 1);
+                        if (*(u8**)(self + 0x3bc + i * 4)) {
+                            Local::setColor(*(u8**)(self + 0x3bc + i * 4), sGoalColors[i][0], sGoalColors[i][1], sGoalColors[i][2]);
                         }
                     }
                 }
-                if (*(s32*)(objects + 0x294) == 0x28) {
-                    *(void**)(objects + 0x3ec) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(0.0f, 0.0f, 20.0f), lbl_80542C58, *idA, 1, 0, 0, 0, 1);
-                    *(void**)(objects + 0x400) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(0.0f, 0.0f, 20.0f), lbl_80542C58, *idB, 1, 0, 0, 0, 1);
+                if (*(s32*)(self + 0x294 + i * 4) == 40) {
+                    s32 room = *(s32*)(self + 4);
+                    *(void**)(self + 0x3ec + i * 4) = ((SpawnFn)SpawnParticleEffect)(room, *(Vec3*)(self + 0x2a8 + i * 12) + Vec3(0.0f, 0.0f, 20.0f), sGoalBurstEffectsA[i], 1, 1.0f, 0, 0, 0, 1);
+                    room = *(s32*)(self + 4);
+                    *(void**)(self + 0x400 + i * 4) = ((SpawnFn)SpawnParticleEffect)(room, *(Vec3*)(self + 0x2a8 + i * 12) + Vec3(0.0f, 0.0f, 20.0f), sGoalBurstEffectsB[i], 1, 1.0f, 0, 0, 0, 1);
                     Actor_PlaySound(self, 0x400d9, 0);
                 }
             }
@@ -694,174 +710,179 @@ void Unk8036C300::state1() {
                 fn_801183BC();
             }
             break;
-        }
-        case 0x1c:
+        case 28:
             if (*(s32*)(self + 0x258) == 1) {
                 DemoState_PauseClock(GetDemoState());
             } else if (*(s32*)(self + 0x258) == 0) {
-                ((Sub8036C0EC*)this)->v24(0x1d);
+                ((Sub8036C0EC*)this)->v24(29);
             }
             break;
-        case 0x1d:
-            if (*(s32*)(self + 0x258) == 0x32) {
-                u8* mode = *(u8**)((char*)sManager__8JUTVideo + 4);
+        case 29:
+            if (*(s32*)(self + 0x258) == 50) {
+                u8* mode = *(u8**)((u8*)sManager__8JUTVideo + 4);
                 const s32 height = *(u16*)(mode + 6);
                 const s32 width = *(u16*)(mode + 4);
-                v.x = (f32)width * lbl_80542CA4;
-                v.y = (f32)height * lbl_80542CA4;
-                v.z = lbl_80542C6C;
-                v.y += lbl_80542CA8;
+                pos.x = width / 2.0f;
+                pos.y = height / 2.0f;
+                pos.z = 0.0f;
+                pos.y += -16.0f;
                 fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 s32 room = *(s32*)(self + 4);
-                fn_8038BD08(0, 0x848, room, &JGeometry::TVec3f(*(JGeometry::TVec3f*)&v), 0x62);
-            } else if (*(s32*)(self + 0x258) == 0x31) {
+                fn_8038BD08(0, 0x848, room, &Vec3(pos), 0x62);
+            } else if (*(s32*)(self + 0x258) == 49) {
                 fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 if (!fn_803865B8(0)) {
-                    *(s32*)(self + 0x258) += 1;
+                    ++*(s32*)(self + 0x258);
                 } else {
                     fn_80388EEC(0);
                 }
-            } else if (*(s32*)(self + 0x258) != 0xf && *(s32*)(self + 0x258) == 0) {
-                ((Sub8036C0EC*)this)->v24(0x1e);
+            } else if (*(s32*)(self + 0x258) != 15 && *(s32*)(self + 0x258) == 0) {
+                ((Sub8036C0EC*)this)->v24(30);
             }
             break;
-        case 0x1e:
-            if (*(f32*)(self + 0x250) < lbl_80542CAC) {
-                *(f32*)(self + 0x250) += lbl_80542C58;
+        case 30:
+            if (*(f32*)(self + 0x250) < 315.0f) {
+                *(f32*)(self + 0x250) += 1.0f;
             } else {
-                ((Sub8036C0EC*)this)->v24(0x1f);
+                ((Sub8036C0EC*)this)->v24(31);
             }
             *(s32*)(self + 0x24c) = (s32)*(f32*)(self + 0x250);
-            if (*(s32*)(self + 0x24c) >= 0x100) *(s32*)(self + 0x24c) = 0xff;
-            Gol2_SetField_0x2f4(*(void**)(self + 0x2f4), (u8)(0xff - *(s32*)(self + 0x24c)));
+            if (*(s32*)(self + 0x24c) >= 256) {
+                *(s32*)(self + 0x24c) = 255;
+            }
+            Gol2_SetField_0x2f4(*(void**)(self + 0x2f4), (u8)(255 - *(s32*)(self + 0x24c)));
             break;
-        case 0x1f:
+        case 31:
             if (*(s32*)(self + 0x258) != 0) {
                 if (*(s32*)(self + 0x258) == 1) {
-                    u8* mode = *(u8**)((char*)sManager__8JUTVideo + 4);
+                    u8* mode = *(u8**)((u8*)sManager__8JUTVideo + 4);
                     const s32 height = *(u16*)(mode + 6);
                     const s32 width = *(u16*)(mode + 4);
-                    v.x = (f32)width * lbl_80542CA4;
-                    v.y = (f32)height * lbl_80542CA4;
-                    v.z = lbl_80542C6C;
-                    v.y += lbl_80542CA8;
+                    pos.x = width / 2.0f;
+                    pos.y = height / 2.0f;
+                    pos.z = 0.0f;
+                    pos.y += -16.0f;
                     fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                     s32 room = *(s32*)(self + 4);
-                    fn_8038BD08(0, ((s32*)(tbl + 0x30))[*(s32*)(self + 0x268)], room, &JGeometry::TVec3f(*(JGeometry::TVec3f*)&v), 0x62);
-                    *(s32*)(self + 0x268) += 1;
+                    fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
+                    ++*(s32*)(self + 0x268);
                 }
             } else {
                 fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 if (fn_803865B8(0)) {
                     fn_80388EEC(0);
-                    ((Sub8036C0EC*)this)->v24(0x20);
+                    ((Sub8036C0EC*)this)->v24(32);
                 }
             }
             break;
-        case 0x20:
-            if (*(s32*)(self + 0x258) == 0) ((Sub8036C0EC*)this)->v24(0x21);
+        case 32:
+            if (*(s32*)(self + 0x258) == 0) {
+                ((Sub8036C0EC*)this)->v24(33);
+            }
             break;
-        case 0x21:
-            if (*(u8*)getInstance__10ScreenFadeFv() == 0) ((Sub8036C0EC*)this)->v24(0x22);
+        case 33:
+            if (*(u8*)getInstance__10ScreenFadeFv() == 0) {
+                ((Sub8036C0EC*)this)->v24(34);
+            }
             break;
-        case 0x22:
+        case 34:
             fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             if (fn_803865B8(0)) {
                 fn_80388EEC(0);
-                ((Sub8036C0EC*)this)->v24(0x23);
+                ((Sub8036C0EC*)this)->v24(35);
             }
             break;
-        case 0x23:
+        case 35:
             if (*(s32*)(self + 0x258) != 0) {
                 if (*(s32*)(self + 0x258) == 1) {
-                    u8* mode = *(u8**)((char*)sManager__8JUTVideo + 4);
+                    u8* mode = *(u8**)((u8*)sManager__8JUTVideo + 4);
                     const s32 height = *(u16*)(mode + 6);
                     const s32 width = *(u16*)(mode + 4);
-                    v.x = (f32)width * lbl_80542CA4;
-                    v.y = (f32)height * lbl_80542CA4;
-                    v.z = lbl_80542C6C;
-                    v.y += lbl_80542CA8;
+                    pos.x = width / 2.0f;
+                    pos.y = height / 2.0f;
+                    pos.z = 0.0f;
+                    pos.y += -16.0f;
                     fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                     s32 room = *(s32*)(self + 4);
-                    fn_8038BD08(0, ((s32*)(tbl + 0x30))[*(s32*)(self + 0x268)], room, &JGeometry::TVec3f(*(JGeometry::TVec3f*)&v), 0x62);
-                    *(s32*)(self + 0x268) += 1;
+                    fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
+                    ++*(s32*)(self + 0x268);
                 }
             } else {
                 fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 if (fn_803865B8(0)) {
                     fn_80388EEC(0);
-                    ((Sub8036C0EC*)this)->v24(0x24);
+                    ((Sub8036C0EC*)this)->v24(36);
                 }
             }
             break;
-        case 0x24: {
-            char* objects = self;
-            char* vertices = self;
-            const s32* timing = (const s32*)(tbl + 0x15c);
-            const u16* idA = (const u16*)(tbl + 0x1e4);
-            const u16* idB = (const u16*)(tbl + 0x1f0);
-            const u8* color = (const u8*)(tbl + 0x1fc);
-            for (s32 i = 0; i < 6; i++, objects += 4, vertices += 0xc, idA++, idB++, color += 3, timing++) {
-                if (*(s32*)(self + 0x258) == *timing) {
-                    *(s32*)(objects + 0x2f8) = 1;
-                    cutsceneBurst(self, (JGeometry::TVec3f*)(vertices + 0x2a8), idA, idB);
+        case 36:
+            for (i = 0; i < 6; i++) {
+                if (*(s32*)(self + 0x258) == sSpiritAppearTimes[i]) {
+                    *(s32*)(self + 0x2f8 + i * 4) = 1;
+                    Local::spawnBurst(self, *(Vec3*)(self + 0x2a8 + i * 12), sSpiritBurstEffectsA[i], sSpiritBurstEffectsB[i]);
                     Actor_PlaySound(self, 0x400d9, 0);
-                    *(f32*)(vertices + 0x2b0) = lbl_80542C80;
-                } else if (*(s32*)(self + 0x258) == *timing - 0x28) {
-                    *(s32*)(objects + 0x2f8) = 2;
-                    *(void**)(objects + 0x3bc) = SpawnParticleEffect(*(u32*)(self + 4), vertices + 0x2a8, lbl_80542C58, 0x32c, 0, -1, 0, 0, 1);
-                    *(void**)(objects + 0x3d4) = SpawnParticleEffect(*(u32*)(self + 4), vertices + 0x2a8, lbl_80542C58, 0x184, 0, -1, 0, 0, 1);
-                    u8* e = *(u8**)(objects + 0x3bc);
-                    if (e != 0) {
-                        e[0xbc] = color[0];
-                        e[0xbd] = color[1];
-                        e[0xbe] = color[2];
+                    *(f32*)(self + 0x2b0 + i * 12) = 16.0f;
+                } else if (*(s32*)(self + 0x258) == sSpiritAppearTimes[i] - 40) {
+                    *(s32*)(self + 0x2f8 + i * 4) = 2;
+                    *(void**)(self + 0x3bc + i * 4) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(self + 0x2a8 + i * 12), 0x32c, 0, 1.0f, -1, 0, 0, 1);
+                    *(void**)(self + 0x3d4 + i * 4) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(self + 0x2a8 + i * 12), 0x184, 0, 1.0f, -1, 0, 0, 1);
+                    if (*(u8**)(self + 0x3bc + i * 4)) {
+                        Local::setColor(*(u8**)(self + 0x3bc + i * 4), sSpiritColors[i][0], sSpiritColors[i][1], sSpiritColors[i][2]);
                     }
                 }
             }
-            if (*(s32*)(self + 0x258) == 0) ((Sub8036C0EC*)this)->v24(0x25);
+            if (*(s32*)(self + 0x258) == 0) {
+                ((Sub8036C0EC*)this)->v24(37);
+            }
             break;
-        }
-        case 0x25: {
-            char* objects = self;
-            char* vertices = self;
-            const s32* timing = (const s32*)(tbl + 0x174);
-            s32 done = 0;
-            for (s32 i = 0; i < 6; i++, objects += 4, vertices += 0xc, timing++) {
-                if (*(s32*)(self + 0x258) == *timing) *(s32*)(objects + 0x2f8) = 3;
-                if (*(s32*)(objects + 0x2f8) == 3) *(f32*)(vertices + 0x2b0) += lbl_80542CB0;
-                if (*(void**)(objects + 0x3bc) != 0) UpdateEmitterPosition(*(void**)(objects + 0x3bc), (Vec3f*)(vertices + 0x2a8), 0, -1, 1);
-                if (*(void**)(objects + 0x3d4) != 0) UpdateEmitterPosition(*(void**)(objects + 0x3d4), (Vec3f*)(vertices + 0x2a8), 0, -1, 1);
-                if (*(s32*)(objects + 0x2f8) != 4 && *(f32*)(vertices + 0x2b0) >= lbl_80542C68) {
-                    *(s32*)(objects + 0x2f8) = 4;
-                    if (*(void**)(objects + 0x3bc) != 0) {
-                        void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
-                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(objects + 0x3bc));
-                        *(void**)(objects + 0x3bc) = 0;
+        case 37:
+            done = 0;
+            for (i = 0; i < 6; i++) {
+                if (*(s32*)(self + 0x258) == sSpiritLeaveTimes[i]) {
+                    *(s32*)(self + 0x2f8 + i * 4) = 3;
+                }
+                if (*(s32*)(self + 0x2f8 + i * 4) == 3) {
+                    *(f32*)(self + 0x2b0 + i * 12) += 1.5f;
+                }
+                if (*(void**)(self + 0x3bc + i * 4)) {
+                    UpdateEmitterPosition(*(void**)(self + 0x3bc + i * 4), (Vec3f*)(self + 0x2a8 + i * 12), 0, -1, 1);
+                }
+                if (*(void**)(self + 0x3d4 + i * 4)) {
+                    UpdateEmitterPosition(*(void**)(self + 0x3d4 + i * 4), (Vec3f*)(self + 0x2a8 + i * 12), 0, -1, 1);
+                }
+                if (*(s32*)(self + 0x2f8 + i * 4) != 4 && *(f32*)(self + 0x2b0 + i * 12) >= 255.0f) {
+                    *(s32*)(self + 0x2f8 + i * 4) = 4;
+                    if (*(void**)(self + 0x3bc + i * 4)) {
+                        void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
+                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(self + 0x3bc + i * 4));
+                        *(void**)(self + 0x3bc + i * 4) = 0;
                     }
                 }
-                if (*(s32*)(objects + 0x2f8) == 4) done++;
+                if (*(s32*)(self + 0x2f8 + i * 4) == 4) {
+                    done++;
+                }
             }
             if (done >= 6) {
                 GetDemoState();
                 fn_801183BC();
             }
             break;
-        }
-        case 0x26:
-            fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 0, 0, 1, 0, 0);
+        case 38:
+            fn_80119998(getInstance__10ScreenFadeFv(), 120, 0, 0, 0, 1, 0, 0);
             break;
         }
     }
-    if (*(u8*)(self + 0x270) == 1) {
+    if (self[0x270] == 1) {
         void (*update)(Sub8036C0EC*) = fn_80368198;
         update((Sub8036C0EC*)this);
     }
-    if (*((u8*)self + 0x237)) {
+    if (self[0x237]) {
         *(f32*)(self + 0x280) += *(f32*)(self + 0x284);
     }
     fn_801D1C18(self + 0x318);
-    if (*((u8*)self + 0x234)) fn_8036AA60(self);
+    if (self[0x234]) {
+        fn_8036AA60((char*)self);
+    }
 }
 
 #pragma opt_common_subs off
