@@ -664,7 +664,7 @@ extern "C" void* fn_8015B420(char* this_, short how) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_8015B49C(char* this_) {
+extern "C" void Imup_Init(char* this_) {
     s32 id;
     f32 zero = 0.0f;
     *(s32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0xfff;
