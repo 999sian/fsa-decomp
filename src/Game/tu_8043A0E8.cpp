@@ -1615,9 +1615,6 @@ extern u8* gMsgMgr;
 extern u8 lbl_804AF86C[];
 extern const f32 lbl_80543D28;
 #pragma opt_propagation reset
-static inline void menuInitCorner(J2DPicture* picture, const u32 corner, const JUtility::TColor color) {
-    picture->mCornerColors[corner].setRGBA(color);
-}
 // The menu's parts, each built by its own constructor function.
 template <u32 Size, void (*Construct)(void*)>
 struct MenuPart {
