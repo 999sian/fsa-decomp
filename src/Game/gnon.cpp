@@ -87,7 +87,7 @@ extern "C" void fn_80154718(void*);
 extern "C" void fn_8017ECC0();
 extern "C" void fn_801F3D94(void*,s32);
 extern "C" u8 fn_801F2FAC(void*);
-extern "C" s32 fn_801F285C(void*,s32,s32,s32,s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*,s32,s32,s32,s32);
 extern "C" void fn_801F3128(void*,void*);
 extern "C" void HitPlayerGroup(s32,s32,void*,s32);
 extern "C" s32 fn_801F2718(void*,u32);
@@ -857,7 +857,7 @@ else{if(*(s32*)(self+0x2a0)==1)fn_80196D30((void*)2,0);*(s32*)(self+0x230)=9;}
 }}else{Actor_PlaySound(self,0x50000,0);fn_801546BC(self+0x3c);}
 }}
 else if(self[0x2a6]==0){
-s32 player;for(s32 i=0;i<4;i++){player=fn_801F285C(self,0,0,1,i);if(player>=0){JGeometry::TVec2f point;fn_801F3128(self,&point);HitPlayerGroup(player,0,&point,3);}}
+s32 player;for(s32 i=0;i<4;i++){player=Actor_FindOverlappingPlayer(self,0,0,1,i);if(player>=0){JGeometry::TVec2f point;fn_801F3128(self,&point);HitPlayerGroup(player,0,&point,3);}}
 fn_80196D70(&saved.x,(f32*)(self+0xc));*(f32*)(self+0x10)-=*(f32*)(self+0x14);*(f32*)(self+0x14)=lbl_8053E278;s32 id=fn_801F2718(self,'GNON');fn_80196D70((f32*)(self+0xc),&saved.x);
 if(id>=0){void* other=fn_8015445C(id);if(other&&fn_8018A590()==1&&(fn_801544C8(other)==20||fn_801544C8(other)==21||fn_801544C8(other)==22||fn_801544C8(other)==23)){
 *(s32*)(self+0x298)=(f32)*(s32*)(self+0x298)-lbl_8053E2A8;
@@ -1534,7 +1534,7 @@ case 37: {
     }
     fn_80154590(self + 0x60, lbl_8053E320, lbl_8053E320, lbl_8053E324, lbl_8053E324);
     for (s32 i = 0; i < 4; i++) {
-        s32 p = fn_801F285C(self, 0, 0, 1, i);
+        s32 p = Actor_FindOverlappingPlayer(self, 0, 0, 1, i);
         fn_80154590(self + 0x60, lbl_8053E328, lbl_8053E328, lbl_8053E32C, lbl_8053E32C);
         if (p >= 0) {
             if (*(s32*)(self + 0x264) == p || (IsPlayerLinked(p) && *(s32*)(self + 0x264) == GetPlayerLinkTargetIndex(p))) {

@@ -70,7 +70,7 @@ extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void fn_801F2DB4(void* this_, s32 a, s32 b, s32 c);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802379E4(s32 r, f32* pos);
 extern "C" s32 fn_801F2718(void* this_, u32 type);
 extern "C" void* GetActorPool(void);
@@ -105,7 +105,7 @@ extern "C" void Smwl_Update(Actor* this_) {
     case 0:
         Actor_PlaySound(this_, 0x50069, 0);
         fn_801F2DB4(this_, 'NULL', 'NULL', 0);
-        s32 hitPlayer = fn_801F285C(this_, 0, 0, 1, -1);
+        s32 hitPlayer = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
         u8 burning;
         if (hitPlayer >= 0) {
             Actor_PlaySound(this_, 0x400d1, 0);

@@ -89,7 +89,7 @@ extern "C" void fn_801BE0F4(char* this_) {
 }
 
 struct BmstVec2 { f32 x, y; };
-extern "C" s32 fn_801F285C(void* actor, s32 a, s32 b, s32 c, s32 idx);
+extern "C" s32 Actor_FindOverlappingPlayer(void* actor, s32 a, s32 b, s32 c, s32 idx);
 extern "C" void fn_8023B6CC(s32 idx);
 extern "C" u8 fn_8023E854(s32 idx);
 extern "C" void fn_801F3128(void* actor, BmstVec2* out);
@@ -101,7 +101,7 @@ extern "C" u8 fn_801BE19C(char* this_) {
     u8 hit = 0;
     if (*(s32*)(this_ + 0x248) == 2) {
         for (s32 i = 0; i < 4; i++) {
-            if (i == fn_801F285C(this_, 0, 0, 1, i)) {
+            if (i == Actor_FindOverlappingPlayer(this_, 0, 0, 1, i)) {
                 fn_8023B6CC(i);
                 if (!fn_8023E854(i)) {
                     BmstVec2 v;

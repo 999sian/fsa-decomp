@@ -219,7 +219,7 @@ extern "C" u8 fn_801F6758(void*, s32, f32);
 extern "C" void fn_80154590(void*, f32, f32, f32, f32);
 extern "C" s32 fn_80154510(void*);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
-extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
@@ -243,7 +243,6 @@ extern "C" void fn_80187530(char* this_) {
     char* q;
     char* o;
     s32 hit;
-
     __ct__Q29JGeometry8TVec3_f_Fv(&pos);
     __ct__Q29JGeometry8TVec3_f_Fv(&v54);
     fn_801546F4(box, this_ + 0x60);
@@ -983,7 +982,7 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (!hit) {
-            k = fn_801F285C(this_, 0, 0, 1, -1);
+            k = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
             if (k >= 0 &&
                 (*(u16*)(this_ + 0x94) == k || *(u16*)(this_ + 0x94) == GetPlayerLinkTargetIndex(k) || k == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) &&
                 *(u32*)(this_ + 0x90) == 10) {

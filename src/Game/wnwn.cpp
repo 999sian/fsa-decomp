@@ -261,7 +261,7 @@ extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" u16 fn_80226998(const WnwnVec2& pos, s32 room);
 extern "C" void ApproachClamped(f32* value, f32 target, f32 rate, f32 step);
 extern "C" void fn_801EF510(void* this_);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_80237948(s32 a, void* b);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
@@ -320,7 +320,7 @@ extern "C" void fn_80184FC0(char* this_) {
     fn_801EF510(this_);
 
     for (int i = 0; i < 4; i++) {
-        s32 r = fn_801F285C(this_, 0, 0, 0, i);
+        s32 r = Actor_FindOverlappingPlayer(this_, 0, 0, 0, i);
         if (r >= 0 && WN_S32(0x260) != r) {
             f32 cx;
             f32 cy;

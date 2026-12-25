@@ -205,7 +205,7 @@ extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80235448(s32 i);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 i);
 extern "C" JGeometry::TVec3f* fn_8023E578(s32 i);
-extern "C" s32 fn_801F285C(char* p, s32 a, s32* out, s32 b, s32 i);
+extern "C" s32 Actor_FindOverlappingPlayer(char* p, s32 a, s32* out, s32 b, s32 i);
 extern "C" s32 fn_8023B6CC(s32 i);
 extern "C" void fn_801D7638(void* p);
 extern "C" void fn_801D76B4(void* p);
@@ -272,7 +272,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
         }
         if (IsGbaRoom(*(void**)(item + 4))) {
             for (gbaPlayer = 0; gbaPlayer < 4; gbaPlayer++) {
-                if (fn_801F285C(item, 0, &hitType, 1, gbaPlayer) == gbaPlayer) {
+                if (Actor_FindOverlappingPlayer(item, 0, &hitType, 1, gbaPlayer) == gbaPlayer) {
                     if (Actor_ApplyHit(item, fn_8023B6CC(gbaPlayer), GetPlayerPosition(gbaPlayer), 2, hitType, gbaPlayer)) {
                         tookDamage = 1;
                         if (fn_80235448(gbaPlayer)) {
@@ -300,7 +300,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
             }
             if (*(s32*)(item + 0x248) != 9) {
                 for (tvPlayer = 0; tvPlayer < 4; tvPlayer++) {
-                    if (fn_801F285C(item, 0, &hitType, 1, tvPlayer) == tvPlayer && fn_80235448(tvPlayer)) {
+                    if (Actor_FindOverlappingPlayer(item, 0, &hitType, 1, tvPlayer) == tvPlayer && fn_80235448(tvPlayer)) {
                         if (Actor_ApplyHit(item, fn_8023B6CC(tvPlayer), GetPlayerPosition(tvPlayer), 2, hitType, tvPlayer)) {
                             f32 zero = lbl_8053F530;
                             *(u32*)(item + 0x230) |= 0x10000;

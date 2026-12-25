@@ -272,7 +272,7 @@ extern "C" void fn_8010B648(char* p) {
 
 #include "JSystem/JGeometry/Box.h"
 extern "C" void v03__5ActorFv(void* this_);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_8023AA18(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" s32 fn_8023AE34(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" s32 FindPlayerTouchingBox(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
@@ -356,7 +356,7 @@ extern "C" void fn_8010B8B0(char* icicle) {
     case 0:
         if (fn_8010B284(icicle)) {
             fn_8010B40C(icicle, 1);
-        } else if (fn_801F285C(icicle, 0, 0, 1, -1) >= 0) {
+        } else if (Actor_FindOverlappingPlayer(icicle, 0, 0, 1, -1) >= 0) {
             fn_8010B40C(icicle, 1);
         } else if (icclHitPlayer(icicle)) {
             fn_8010B40C(icicle, 1);
@@ -380,7 +380,7 @@ extern "C" void fn_8010B8B0(char* icicle) {
             }
             fn_8010B40C(icicle, 3);
         } else if ((*(s32*)(icicle + 0x234))++, *(s32*)(icicle + 0x234) >= 0x1e) {
-            if (fn_801F285C(icicle, 0, 0, 1, -1) >= 0) {
+            if (Actor_FindOverlappingPlayer(icicle, 0, 0, 1, -1) >= 0) {
                 fn_8010B40C(icicle, 3);
             } else if (icclHitPlayer(icicle)) {
                 fn_8010B40C(icicle, 3);

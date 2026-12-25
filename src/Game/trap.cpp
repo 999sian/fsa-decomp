@@ -104,7 +104,7 @@ extern "C" void fn_80164640(char* this_) {
     }
 }
 
-extern "C" s32 fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(char* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_80237948(s32 r, f32* p);
 extern "C" void SpawnParticleEffect(void* snd, void* pos, f32 vol, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(char* this_, s32 anim, s32 flag);
@@ -157,7 +157,7 @@ extern "C" void fn_80164834(char* this_) {
     p->field_108 = 1000;
     i = 0;
     for (; i < 4; ++i) {
-        s32 hit = fn_801F285C(this_, 0, 0, 0, i);
+        s32 hit = Actor_FindOverlappingPlayer(this_, 0, 0, 0, i);
         if (hit < 0) continue;
         JGeometry::TVec3<f32> pos(p->field_0C);
         JGeometry::TVec2<f32> point;

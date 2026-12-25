@@ -17,7 +17,7 @@ extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void fn_801F3D94(void*, s32);
 extern "C" void fn_801EF510(void*);
 extern "C" u8 fn_801F2618(void*, s32, s32);
-extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" u8 fn_80237948(s32, f32*);
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, s32, s32*, s32, s32, s32, s32);
@@ -473,7 +473,7 @@ extern "C" void fn_801ACFF4(char* t) {
     y=0.5f*(left-right)+right;
     x=0.5f*(top-bottom)+bottom;
     for (s32 i=0;i<4;i++) {
-        s32 id=fn_801F285C(t,0,0,0,i);
+        s32 id=Actor_FindOverlappingPlayer(t,0,0,0,i);
         if (id>=0) {
             f32 pt[2]; pt[0]=y;pt[1]=x;
             if (fn_80237948(id,pt)) {

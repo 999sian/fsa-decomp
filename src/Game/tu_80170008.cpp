@@ -165,7 +165,7 @@ extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8 fn_8030C2A8(void*, void*);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
-extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" u8 fn_80237948(s32, void*);
 extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 fn_801F3D94(void*, s32);
@@ -283,7 +283,7 @@ extern "C" void fn_80170450(char* self)
             Actor_PlaySound(self, 0x40087, 0);
         }
         for (s32 i = 0; i < 4; i++) {
-            idx = fn_801F285C(self, 0, 0, 1, i);
+            idx = Actor_FindOverlappingPlayer(self, 0, 0, 1, i);
             if (idx >= 0) {
                 x0 += x;
                 x1 += x;
@@ -457,10 +457,7 @@ extern "C" void fn_80170450(char* self)
             ApproachClamped((f32*)(self + 0x288), 10.0f, 0.3f, 3.0f);
             ApproachClamped((f32*)(self + 0x27c), 1.0f, 0.2f, 0.2f);
             if (std::fabsf(*(f32*)(self + 0x288) - 10.0f) < 0.1f) {
-                char* random = lbl_8053AAF8;
-                *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
-                *(s32*)(self + 0x23c) = (s32)((*(f32*)&bits - 1.0f) * 50.0f) + 0x32;
+                *(s32*)(self + 0x23c) = (s32)(Slr3_Rand01() * 50.0f) + 0x32;
                 *(f32*)(self + 0x288) = 10.0f;
                 *(f32*)(self + 0x27c) = 1.0f;
                 *(s32*)(self + 0x25c) = 0;
@@ -542,10 +539,7 @@ extern "C" void fn_80170450(char* self)
                 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
                 if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
                     *(f32*)(self + 0x27c) = 1.0f;
-                    char* random = lbl_8053AAF8;
-                    *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
-                    u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
-                    *(s32*)(self + 0x23c) = (s32)((*(f32*)&bits - 1.0f) * 50.0f) + 0x32;
+                    *(s32*)(self + 0x23c) = (s32)(Slr3_Rand01() * 50.0f) + 0x32;
                     *(s32*)(self + 0x250) = 100;
                     *(s32*)(self + 0x260) = 0;
                     *(s32*)(self + 0x25c) = 0;
@@ -585,17 +579,11 @@ extern "C" void fn_80170450(char* self)
         if (quad != -1) {
             *(s32*)(self + 0x230) = 0;
             if (*(u16*)(self + 0x94) == 1) {
-                char* random = lbl_8053AAF8;
-                *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
-                *(s32*)(self + 0x23c) = (s32)((*(f32*)&bits - 1.0f) * 50.0f) + 0x32;
+                *(s32*)(self + 0x23c) = (s32)(Slr3_Rand01() * 50.0f) + 0x32;
                 *(s32*)(self + 0x230) = 1;
             }
             if (*(u16*)(self + 0x94) == 3) {
-                char* random = lbl_8053AAF8;
-                *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
-                *(s32*)(self + 0x23c) = (s32)((*(f32*)&bits - 1.0f) * 50.0f) + 0x32;
+                *(s32*)(self + 0x23c) = (s32)(Slr3_Rand01() * 50.0f) + 0x32;
                 *(s32*)(self + 0x260) = 0;
                 *(s32*)(self + 0x250) = 100;
                 *(f32*)(self + 0x27c) = 1.0f;

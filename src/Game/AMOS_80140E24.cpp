@@ -32,16 +32,18 @@ extern "C" void fn_80140E84(void* this_) {
     m[2][3] = lbl_8053CEA0;
     r.b20 = 0;
     if (*(s32*)((u8*)this_ + 0x31c) != 0) {
-        p5 = 3;
         p6 = 1;
+        p5 = 3;
+    }
+    if (p6) {
         m[0][0] = one;
-        m[0][1] = lbl_8053CEA0;
-        m[0][2] = lbl_8053CEA0;
-        m[1][0] = lbl_8053CEA0;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[1][0] = 0.0f;
         m[1][1] = one;
-        m[1][2] = lbl_8053CEA0;
-        m[2][0] = lbl_8053CEA0;
-        m[2][1] = lbl_8053CEA0;
+        m[1][2] = 0.0f;
+        m[2][0] = 0.0f;
+        m[2][1] = 0.0f;
         m[2][2] = one;
         r.w18 = m;
     }
@@ -61,7 +63,7 @@ extern "C" void fn_80140E84(void* this_) {
 extern "C" int fn_801F3D94(void* this_, int = 1);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F305C(void* this_);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_80237948(s32 a, void* b);
 extern "C" void SpawnParticleEffect(s32 obj, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 v);
@@ -133,7 +135,7 @@ extern "C" void fn_80141064(u8* this_) {
             }
         } else {
             for (room = 0; room < 4; room++) {
-                s32 n = fn_801F285C(this_, 0, 0, 0, room);
+                s32 n = Actor_FindOverlappingPlayer(this_, 0, 0, 0, room);
                 if (n >= 0) {
                     f32 half = 0.5f;
                     center.set(half * (box.i.x - box.f.x) + box.f.x,

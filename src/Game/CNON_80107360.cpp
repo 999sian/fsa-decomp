@@ -160,7 +160,7 @@ extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_8023B0F4(s32, CNON_Box*, s32, s32, f32);
 extern "C" u8 fn_8023162C(s32, void*);
 extern "C" void fn_80231590(s32, void*);
-extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" s32 fn_8023AA18(CNON_Box*, s32, f32*);
 extern "C" s32 fn_8023AE34(CNON_Box*, s32, f32*);
 extern "C" s32 FindPlayerTouchingBox(CNON_Box*, s32, f32*);
@@ -408,7 +408,7 @@ extern "C" void fn_80107660(CNON* this_) {
         }
         JGeometry::TVec3f out;
         CNON_Box wbox;
-        if (fn_801F285C(this_, 0, 0, 1, -1) >= 0) {
+        if (Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1) >= 0) {
             fn_80231590(this_->m26C, this_->m198);
         } else if (CNON_hitWallBox(this_, wbox, &out.x)) {
             fn_80231590(this_->m26C, this_->m198);

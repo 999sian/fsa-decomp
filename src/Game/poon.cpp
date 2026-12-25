@@ -138,7 +138,7 @@ extern "C" u8 fn_802DE9A0(void);
 extern "C" s32 fn_801F3D94(char* this_, s32 a);
 extern "C" u8 fn_801F2DB4(char* this_, u32 a, u32 b, s32 c);
 extern "C" void fn_801F2618(char* this_, s32 a, s32 b);
-extern "C" s32 fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(char* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" void Actor_FindNearestPlayer(char* this_, s32 h, s16* a, s32* b, f32* c, s32 d, s32 e, s32 f);
 extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
@@ -282,7 +282,7 @@ extern "C" void fn_80167C94(char* this_) {
             *(s32*)(this_ + 0x230) = 1;
         } else {
             for (i = 0; i < 4; i++) {
-                r29 = fn_801F285C(this_, 0, 0, 1, i);
+                r29 = Actor_FindOverlappingPlayer(this_, 0, 0, 1, i);
                 if (r29 >= 0) {
                     JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));
                     f32 x0, y0, x1, y1;

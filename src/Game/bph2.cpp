@@ -262,7 +262,7 @@ extern "C" void fn_8017EAF8(void* p, void* v);
 extern "C" s32 fn_801F3D94(void* this_, u8 b);
 extern "C" u8 fn_801F2FAC(void* this_);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void Actor_FindNearestPlayer(void* this_, s32 a, u16* ang, s32* b, f32* dist, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801545C0(void* this_, s32 a, s32 b);
 extern "C" void fn_801545F0(void* pos, void* vel);
@@ -747,7 +747,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_80154590(this_ + 0x60, lbl_8053E168, lbl_8053E16C, lbl_8053E170, lbl_8053E124);
         if (fn_801F2FAC(this_)) {
             for (int i = 0; i < 4; i++) {
-                s32 idx = fn_801F285C(this_, 0, 0, 1, i);
+                s32 idx = Actor_FindOverlappingPlayer(this_, 0, 0, 1, i);
                 *(f32*)(this_ + 0x2ac) = 0.0f;
                 *(f32*)(this_ + 0x2b0) = 0.0f;
                 *(f32*)(this_ + 0x3c) = 0.0f;

@@ -149,7 +149,7 @@ extern "C" void* GetActorPool();
 extern "C" void* Actor_CreateByID(void*,u32,u32,void*,s32,s32,s32);
 extern "C" u8 fn_801F305C(Actor*);
 extern "C" s32 fn_801F2718(Actor*,u32);
-extern "C" s32 fn_801F285C(Actor*,s32,s32,s32,s32);
+extern "C" s32 Actor_FindOverlappingPlayer(Actor*,s32,s32,s32,s32);
 extern "C" void Actor_FindNearestPlayer(Actor*,s32,s16*,s32*,s32,s32,s32,s32);
 extern "C" void fn_801EE8F4(Actor*,void*,void*,s32);
 extern "C" void fn_8030C210(void*,void*);
@@ -247,7 +247,7 @@ extern "C" void fn_8014292C(Actor* p) {
                     return;
                 }
                 for(s32 i=0;i<4;i++) {
-                    if(fn_801F285C(p,0,0,1,i)>=0) {
+                    if(Actor_FindOverlappingPlayer(p,0,0,1,i)>=0) {
                         Actor_PlaySound(p,0x40024,0);
                         POOH_S32(p,0x248)=1;
                         POOH_S32(p,0x238)=20;

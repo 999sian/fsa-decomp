@@ -36,7 +36,7 @@ extern "C" void fn_80348A04(u8* this_) {
 extern "C" void* GetActorPool();
 extern "C" u8* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 fn_801F3D94(void*, s32);
-extern "C" s32 fn_801F285C(void*, void*, void*, s32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*, void*, void*, s32, s32);
 extern "C" u8 fn_802353AC(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
@@ -72,7 +72,7 @@ extern "C" void fn_80348B40(u8* p) {
     if (B(p,0x262)==1) return;
     if (fn_801F3D94(p,0)!=0) return;
     if (I(p,0x230)!=0 && B(p,0x264)==0) {
-        I(p,0x24c)=fn_801F285C(p,0,0,1,-1);
+        I(p,0x24c)=Actor_FindOverlappingPlayer(p,0,0,1,-1);
         if (I(p,0x24c)>=0 && fn_802353AC(I(p,0x24c))==1) {
             B(p,0x264)=1; I(p,0x240)=10;
             if (I(p,0x230)!=4) {

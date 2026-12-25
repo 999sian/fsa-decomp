@@ -166,7 +166,7 @@ extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" u8 fn_801F6758(void* pos, f32 r, s32 room);
-extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" s32 GetPlayerLinkTargetIndex(void);
 extern "C" void fn_8023B6CC(s32);
@@ -859,7 +859,7 @@ extern "C" void fn_8017C40C(char* this_) {
             break;
         }
         Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), 0, &idx, &dist, 0, *(s32*)(this_ + 0x24c), 2);
-        hit = fn_801F285C(this_, 0, 0, 1, -1);
+        hit = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
         if (hit >= 0 && (*(s32*)(this_ + 0x24c) == hit || *(s32*)(this_ + 0x24c) == GetPlayerLinkTargetIndex())) {
             char* b = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x274));
             if (b != 0) {

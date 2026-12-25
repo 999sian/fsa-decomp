@@ -300,7 +300,7 @@ extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" u8 fn_801F6758(void*,s32,f32);
 extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
-extern "C" s32 fn_801F285C(void*,s32,s32*,s32,s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*,s32,s32*,s32,s32);
 extern "C" void* fn_8022F340(s32);
 extern "C" s32 fn_802357E0(void*);
 extern "C" void fn_802359A4(void*,s32);
@@ -441,7 +441,7 @@ if(fn_801F6758(self+0xc,*(s32*)(self + 0x4),lbl_80542114)){*(u8*)(self + 0x11c)=
 else if(collided || fn_801F2B7C(self,*(s32*)(self + 0x114),-1,*(s32*)(self + 0x268))){*(s32*)(self + 0x230)=3;}
 else {
 for(s32 i=0;i<4;i++){
-if(i==fn_801F285C(self,0,&hit,1,-1)){
+if(i==Actor_FindOverlappingPlayer(self,0,&hit,1,-1)){
 if(hit==1){
 s32 value=fn_802357E0(fn_8022F340(i));
 fn_802359A4(fn_8022F340(i),value);

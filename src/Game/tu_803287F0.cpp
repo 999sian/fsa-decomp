@@ -47,7 +47,7 @@ extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, 
 extern "C" void SpawnParticleEffect(u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_80239914(Box* box, u32 room, u32 id);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_8023BB50(Box* box, u32 room, Vec2* pos, s32 a);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void fn_802379E4(s32 player, void* pos);
@@ -89,7 +89,7 @@ extern "C" void fn_803288A0(u8* this_) {
     case 1:
         fn_80239914(&b, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
         s32 hit = fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 1);
-        s32 player = fn_801F285C(this_, 0, 0, 1, -1);
+        s32 player = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
         if (hit > 0 || player >= 0 || *(s32*)(this_ + 0x9c) >= 0 ||
             fn_8023BB50(&a, *(u32*)(this_ + 4), &pos, 1) >= 0) {
             if (*(s32*)(this_ + 0x230) == 0) {

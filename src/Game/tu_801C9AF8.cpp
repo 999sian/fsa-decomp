@@ -360,7 +360,7 @@ extern const f32 lbl_8053EF48;
 extern const f32 lbl_8053EF4C;
 extern const f32 lbl_8053EF50;
 extern const f32 lbl_8053EF54;
-extern "C" s32 fn_801F285C(void* self, JGeometry::TVec2<f32>* hit, s32* kind, s32 c, s32 idx);
+extern "C" s32 Actor_FindOverlappingPlayer(void* self, JGeometry::TVec2<f32>* hit, s32* kind, s32 c, s32 idx);
 extern "C" s32 fn_8023B6CC(s32 idx);
 extern "C" void fn_80237948(s32 idx, void* pos);
 extern "C" u8 fn_801EAC20(void* obj, s32 idx);
@@ -433,7 +433,7 @@ extern "C" u8 fn_801CA564(char* p) {
         *(f32*)(p + 0x68) = *(f32*)(p + 0x534);
         *(f32*)(p + 0x6c) = *(f32*)(p + 0x538);
         for (s32 i = 0; i < 4; i++) {
-            if (i == fn_801F285C(p, &hit, 0, 1, i) && !tuOtherPlayer(p, i)) {
+            if (i == Actor_FindOverlappingPlayer(p, &hit, 0, 1, i) && !tuOtherPlayer(p, i)) {
                 hx = hit.x;
                 hy = hit.y;
                 found = 1;
@@ -506,7 +506,7 @@ extern "C" u8 fn_801CA564(char* p) {
         *(f32*)(p + 0x68) = x1;
         *(f32*)(p + 0x6c) = y1;
         for (s32 i = 0; i < 4; i++) {
-            if (i != fn_801F285C(p, &hit, 0, 1, i)) continue;
+            if (i != Actor_FindOverlappingPlayer(p, &hit, 0, 1, i)) continue;
             int direction = fn_801D0020(p, p + 0xc, i, 0);
             if (direction == *(s32*)(p + 0x98)) {
                 if (held) {
@@ -557,7 +557,7 @@ extern "C" u8 fn_801CA564(char* p) {
         && *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053EF20) {
         u8 other = 0;
         for (i = 0; i < 4; i++) {
-            if (i == fn_801F285C(p, 0, 0, 1, i)) {
+            if (i == Actor_FindOverlappingPlayer(p, 0, 0, 1, i)) {
                 if (held) {
                     fn_8023B6CC(i);
                 fn_80237948(i, p + 0xc);
@@ -579,7 +579,7 @@ extern "C" u8 fn_801CA564(char* p) {
         if (!held) {
             vel = *(JGeometry::TVec3f*)(p + 0x3c);
             for (j = 0; j < 4; j++) {
-                if (j == fn_801F285C(p, 0, &kind, 1, j)) {
+                if (j == Actor_FindOverlappingPlayer(p, 0, &kind, 1, j)) {
                     if (Actor_ApplyHit(p, fn_8023B6CC(j), ((JGeometry::TVec3f*)GetPlayerPosition(j)), 0, kind, j)) {
                         found = 1;
                         *(s32*)(p + 0x338) = j;

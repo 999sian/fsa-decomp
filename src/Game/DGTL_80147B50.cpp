@@ -159,7 +159,7 @@ extern "C" const f32 lbl_8053D0B0;
 extern "C" const f32 lbl_8053D0F8;
 extern "C" const f32 lbl_8053D108;
 extern "C" const f32 lbl_8053D10C;
-extern "C" s32 fn_801F285C(void* a, f32* b, u32* c, u32 e, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" s32 fn_8022EA0C(s32 a);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" void* GetActorPool(void);
@@ -401,7 +401,7 @@ extern "C" void fn_8014821C(char* this_) {
         *(f32*)(this_ + 0x68) = lbl_8053D0D4;
         *(f32*)(this_ + 0x6c) = lbl_8053D0D4;
         for (i = 0; i < 4; i++) {
-            s32 player = fn_801F285C(this_, 0, 0, 0, i);
+            s32 player = Actor_FindOverlappingPlayer(this_, 0, 0, 0, i);
             if (player >= 0) {
                 rect.i.add(ofs);
                 rect.f.add(ofs);
@@ -851,7 +851,7 @@ extern "C" s32 fn_80149AEC(char* this_) {
     ((DgtlObj*)this_)->pos.z = ((DgtlObj*)this_)->joints[7].z;
     ((DgtlObj*)this_)->hitFlags = 0x08040000;
     for (i = 0; i < 4; ++i) {
-        s32 player = fn_801F285C(this_, 0, 0, 1, i);
+        s32 player = Actor_FindOverlappingPlayer(this_, 0, 0, 1, i);
         if (player >= 0 && (player == ((DgtlObj*)this_)->tailColor || fn_8022EA0C(player) == ((DgtlObj*)this_)->tailColor) && fn_801F2FAC(this_) && ((DgtlObj*)this_)->actorHealth != 10000) {
             ((DgtlObj*)this_)->blockedCount = 0;
             ((DgtlObj*)this_)->pos.z = lbl_8053D0B0;

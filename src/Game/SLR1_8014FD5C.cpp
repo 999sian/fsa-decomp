@@ -213,7 +213,7 @@ extern const u8 lbl_8049FA30[];
 extern const f32 lbl_8053D270, lbl_8053D274, lbl_8053D278, lbl_8053D27C, lbl_8053D280, lbl_8053D284, lbl_8053D28C;
 extern "C" void fn_801545A4(JGeometry::TVec3<f32>*, const JGeometry::TVec3<f32>*);
 extern "C" void fn_80154590(JGeometry::TBox2<f32>*, f32, f32, f32, f32);
-extern "C" s32 fn_801F285C(Actor*, s32, s32, s32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(Actor*, s32, s32, s32, s32);
 struct SLR1HitTags {
     u32 tags[17];
 };
@@ -380,7 +380,7 @@ extern "C" void fn_80150284(Actor* actor)
             fn_80154590((JGeometry::TBox2<f32>*)(base + 0x60), bounds[pattern][0], bounds[pattern][1],
                          bounds[pattern][2], bounds[pattern][3]);
             for (s32 i = 0; i < 4; ++i) {
-                player = fn_801F285C(actor, 0, 0, 1, i);
+                player = Actor_FindOverlappingPlayer(actor, 0, 0, 1, i);
                 if (player < 0) continue;
                 f32 pos[2];
                 JGeometry::TVec2<f32> contact;
@@ -423,6 +423,56 @@ extern "C" void fn_80150284(Actor* actor)
         fn_80154590(collision, lbl_8053D284, lbl_8053D274, lbl_8053D280, lbl_8053D288);
     } else {
         fn_80154590(collision, lbl_8053D264, lbl_8053D264, lbl_8053D28C, lbl_8053D28C);
+    }
+    if (*(s32*)(base + 0x230) == 16 || (u32)(*(s32*)(base + 0x230) - 17) <= 2 || *(s32*)(base + 0x230) == 20) {
+        SLR1HitTags tags = lbl_80465D78;
+        if (fn_801F2DB4(actor, 'NULL', 'NULL', &tags) && *(u16*)(base + 0x94) >= 6 && *(u16*)(base + 0x94) <= 9
+            && *(s32*)(base + 0x2a4) >= 0 && fn_8015445C(*(s32*)(base + 0x2a4))) {
+            fn_801544B4(fn_8015445C(*(s32*)(base + 0x2a4)));
+        }
+        for (s32 i = 0; i < 4; ++i) {
+            player = Actor_FindOverlappingPlayer(actor, 0, 0, 1, i);
+            if (player < 0) continue;
+            f32 pos[2];
+            JGeometry::TVec2<f32> contact;
+            f32 nearest[2];
+            f32 bounds[4];
+            fn_801546E8((JGeometry::TVec2<f32>*)&pos, *(f32*)(base + 0xc), *(f32*)(base + 0x10));
+            fn_8015457C((JGeometry::TVec2<f32>*)nearest, (const JGeometry::TVec2<f32>*)pos);
+            fn_801546F4((JGeometry::TBox2<f32>*)bounds, (const JGeometry::TBox2<f32>*)(base + 0x60));
+            fn_80154558((JGeometry::TVec2<f32>*)(bounds), (const JGeometry::TVec2<f32>*)nearest);
+            fn_80154558((JGeometry::TVec2<f32>*)(bounds + 2), (const JGeometry::TVec2<f32>*)nearest);
+            fn_80154528((const JGeometry::TBox2<f32>*)bounds, &contact);
+            if (fn_80237948(player, &contact)) {
+                SpawnParticleEffect(*(u32*)(base + 0x4), (const Vec*)(base + 0xc), 0x473, 0, 1, 0, 0, 1, lbl_8053D25C);
+                SpawnParticleEffect(*(u32*)(base + 0x4), (const Vec*)(base + 0xc), 0x474, 0, 1, 0, 0, 1, lbl_8053D25C);
+                Actor_PlaySound(actor, 0x400d1, 0);
+                if (*(u16*)(base + 0x94) >= 6 && *(u16*)(base + 0x94) <= 9 && *(s32*)(base + 0x2a4) >= 0
+                    && fn_8015445C(*(s32*)(base + 0x2a4))) {
+                    fn_801544B4(fn_8015445C(*(s32*)(base + 0x2a4)));
+                    break;
+                }
+            }
+        }
+    }
+    if (*(u32*)(base + 0x90) == 6 && *(s32*)(base + 0x288) != 1 && *(s32*)(base + 0x288) != 3) {
+        fn_801F2B7C(actor, fn_80154510(actor), -1, 3);
+        for (s32 i = 0; i < 4; ++i) {
+            player = Actor_FindOverlappingPlayer(actor, 0, 0, 1, i);
+            if (player >= 0 && !fn_80235448(player)) {
+                f32 dx = *(f32*)(base + 0xc) - GetPlayerPosition(player)[0];
+                f32 dy = *(f32*)(base + 0x10) - GetPlayerPosition(player)[1];
+                if (ClassifyBamAngleToQuadrant((u16)fn_8015465C(-dx, -dy)) == *(s32*)(base + 0x98)) {
+                    *(s32*)(base + 0x250) = 2;
+                    break;
+                }
+            }
+        }
+    } else {
+        fn_801F2B7C(actor, -100, -1, 1);
+    }
+    if (*(u32*)(base + 0x90) != 6 && *(s32*)(base + 0x250) == 1) {
+        *(s32*)(base + 0xb0) = 0x12205;
     }
 }
 #pragma opt_propagation reset

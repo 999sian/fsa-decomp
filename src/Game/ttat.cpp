@@ -152,7 +152,7 @@ extern "C" void Sound_StartBgm(void* obj, s32 a, s32 b, s32 c);
 extern u8 sincosTable___5JMath[];
 extern u16 sTtatEffectIds[4];
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 Actor_ApplyHit(void* this_, s32 kind, void* pos, s32 a, s32 b, s32 id);
 extern "C" void fn_8023B6CC(s32 idx);
 extern "C" void PlayMenuSound(void* obj, s32 a, s32 b);
@@ -431,7 +431,7 @@ extern "C" void fn_801A9CF4(void* this_) {
                 *(f32*)(t + 0x64) = lbl_8053E710;
                 *(f32*)(t + 0x68) = lbl_8053E714;
                 *(f32*)(t + 0x6c) = lbl_8053E714;
-                s32 r = fn_801F285C(this_, 0, 0, 1, -1);
+                s32 r = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
                 s32 idx = *(s32*)(t + 0x264) * 2;
                 if (r >= 0) {
                     if (r == *(s32*)(t + 0x264)) {

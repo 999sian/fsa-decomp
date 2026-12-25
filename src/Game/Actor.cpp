@@ -111,7 +111,7 @@ u8 fn_801EAC54(void* sub, s32 v);
 s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern const f32 lbl_8053F774;
 void Actor_PlaySound(Actor* a, u32 code, u32 z);
-s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, s32 d);
+s32 Actor_FindOverlappingPlayer(const Actor* a, f32* b, u32* c, u32 e, s32 d);
 void* GetPlayerPosition(u32 i);
 u32 fn_8023B6CC(u32 i);
 u32 Actor_ApplyHit(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i);
@@ -1390,7 +1390,7 @@ extern "C" u8 fn_801F2FAC(Actor* a) {
     u32 i;
     for (i = 0; (s32)i < 4; i++) {
         u32 buf[2];
-        if ((s32)i == (s32)fn_801F285C(a, 0, buf, 1, i)) {
+        if ((s32)i == (s32)Actor_FindOverlappingPlayer(a, 0, buf, 1, i)) {
             acc = (acc | Actor_ApplyHit(a, fn_8023B6CC(i), GetPlayerPosition(i), 0, buf[0], i)) & 0xff;
         }
     }
@@ -1635,7 +1635,7 @@ extern "C" void fn_801F33C4(Actor* a) {
  * exact. */
 
 /* --- 0x801F285C: pick the collision slot overlapping the actor's bounds ------ */
-extern "C" s32 fn_801F285C(const Actor* a, f32* b, u32* c, u32 e, const s32 d) {
+extern "C" s32 Actor_FindOverlappingPlayer(const Actor* a, f32* b, u32* c, u32 e, const s32 d) {
     JGeometry::TBox2<f32> bounds;
     bounds.set(a->field_60 + a->field_0C.x,
                a->field_64 + a->field_0C.y - a->field_0C.z,

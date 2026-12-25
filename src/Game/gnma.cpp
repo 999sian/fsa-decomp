@@ -46,7 +46,7 @@ extern const f32 lbl_8053E798;
 extern const f32 lbl_8053E7A0;
 extern const f32 lbl_8053E7A8;
 extern const f32 lbl_8053E7AC;
-extern "C" int fn_801F285C(void* p, s32 a, s32 b, s32 c, s32 d);
+extern "C" int Actor_FindOverlappingPlayer(void* p, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" s32 fn_801F3D94(void* p, s32 n);
 extern "C" u8 fn_801F2618(void* p, void* a, s32 b);
@@ -330,7 +330,7 @@ extern "C" void fn_801AB6A8(char* p) {
     if (*(s32*)(p+0x230)!=6) {
         box.i.x=0.5f*(box.i.x-box.f.x)+box.f.x; box.f.y=0.5f*(box.i.y-box.f.y)+box.f.y;
         for(i=0;i<4;i++) {
-            int player=fn_801F285C(p,0,0,0,i);
+            int player=Actor_FindOverlappingPlayer(p,0,0,0,i);
             if(player>=0) {
                 s32 index;
                 u16 angle;

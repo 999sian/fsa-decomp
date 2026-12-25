@@ -269,7 +269,7 @@ extern "C" s32 fn_801A4F5C(void* draw, void* box, void* pos);
 extern "C" s32 fn_801A4D1C(void* draw, void* box, void* pos);
 extern "C" s32 fn_801A6108(void* draw, void* box, void* pos);
 extern "C" s32 fn_801A46FC(void* draw, void* box, void* pos);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u16 fn_802265FC(f32* pos, s32 room);
 extern "C" u8 fn_802DEB58(void);
 extern "C" BOOL fn_8014D6DC(u8* this_);
@@ -928,7 +928,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                 }
             }
             for (i = 0; i < 4; i++) {
-                if (!hit && fn_801F285C(this_, 0, 0, 1, i) >= 0) {
+                if (!hit && Actor_FindOverlappingPlayer(this_, 0, 0, 1, i) >= 0) {
                     hit = 2;
                 }
             }

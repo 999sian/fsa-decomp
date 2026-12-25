@@ -245,7 +245,7 @@ extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" u8 fn_801F2740(void*, s32);
 extern "C" s32 GetPlayerLinkTargetIndex(void);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
-extern "C" s32 fn_801F285C(void*, f32*, u32*, u32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*, f32*, u32*, u32, s32);
 extern "C" u16 fn_8023CBC0(s32);
 extern "C" u8 fn_802353AC(s32);
 extern "C" s32 Game_CountActivePlayers(void*);
@@ -339,7 +339,7 @@ L_A8C:
     *(f32*)(p + 0x64) = lbl_8053E554;
     *(f32*)(p + 0x68) = lbl_8053E53C;
     *(f32*)(p + 0x6c) = lbl_8053E53C;
-    *(s32*)(p + 0x278) = fn_801F285C(this_, 0, 0, 1, -1);
+    *(s32*)(p + 0x278) = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
     if (*(s32*)(p + 0x278) < 0) goto L_F58;
     if (*(s32*)(p + 0x264) != *(s32*)(p + 0x278)) {
         s32 t = GetPlayerLinkTargetIndex();

@@ -38,7 +38,7 @@ extern f32 lbl_8053C050;
 extern const f32 lbl_8053BFF0;
 extern f32 lbl_8053BFC0;
 extern const f32 lbl_8053BFC4;
-extern "C" s32 fn_801F285C(void* p, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* p, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern f32 lbl_8053BFC8;
 extern "C" void fn_800FA1A4(void* this_);
@@ -325,7 +325,7 @@ extern "C" void fn_800F8BAC(void* this_) {
     void fn_80239914(void* box, u32 room, u32 handle);
     u8 fn_801F2740(void* this_, s32 a);
     void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-    s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+    s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
     struct WrtcOwner {
         u8 pad0[0xc];
         f32 x, y, z;
@@ -439,7 +439,7 @@ extern "C" void fn_800F8BAC(void* this_) {
         fn_801F2B7C(this_, 2, -1, 1);
     }
     if (__fabsf(self->mVel.x) < 1.0f && __fabsf(self->mVel.y) < 1.0f) {
-        s32 hit = fn_801F285C(this_, 0, 0, 1, -1);
+        s32 hit = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
         if (hit >= 0) {
             JGeometry::TVec3<f32> dir(0.0f, 0.0f, 0.0f);
             dir.x = GetPlayerPosition(hit)[0] - self->mPos.x;
@@ -525,7 +525,7 @@ extern const f32 lbl_8053C000;
 extern "C" s16 lbl_8049C3B8[];
 static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k) {
     if(fn_801F3D94(self,1)==0){
-        s32 idx=fn_801F285C(self,0,0,1,-1);
+        s32 idx=Actor_FindOverlappingPlayer(self,0,0,1,-1);
         if(idx>=0){
             JGeometry::TVec2f pos(*(f32*)(self+0xc),*(f32*)(self+0x10));
             HitPlayerGroup(idx,0,(f32*)&pos,0x10);

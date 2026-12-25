@@ -2,7 +2,7 @@
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
-extern "C" s32 fn_801F285C(void*, void*, s32*, s32, s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*, void*, s32*, s32, s32);
 extern "C" u8 fn_80235448(s32);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
@@ -185,7 +185,7 @@ extern "C" u8 fn_801DD410(u8* p) {
         *(f32*)(p + 0x64) = lbl_8053F3A8;
         *(f32*)(p + 0x68) = lbl_8053F3AC;
         *(f32*)(p + 0x6c) = lbl_8053F3B0;
-        if (fn_801F285C(p, 0, 0, 1, -1) >= 0) t84SetState(p, 5);
+        if (Actor_FindOverlappingPlayer(p, 0, 0, 1, -1) >= 0) t84SetState(p, 5);
         *(f32*)(p + 0x60) = x0;
         *(f32*)(p + 0x64) = y0;
         *(f32*)(p + 0x68) = x1;
@@ -209,7 +209,7 @@ extern "C" u8 fn_801DD410(u8* p) {
             *(f32*)(p + 0x68) = -lo;
         }
         for (i = 0; i < 4; ++i) {
-            if (i == fn_801F285C(p, 0, &hitType, 1, i) && fn_80235448(i) &&
+            if (i == Actor_FindOverlappingPlayer(p, 0, &hitType, 1, i) && fn_80235448(i) &&
                 Actor_ApplyHit(p, 0, GetPlayerPosition(i), 0, hitType, i)) {
                 hit = 1;
                 break;
@@ -227,7 +227,7 @@ extern "C" u8 fn_801DD410(u8* p) {
         if (!hit && *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F38C &&
             *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F38C) {
             for (i = 0; i < 4; ++i) {
-                if (i == fn_801F285C(p, 0, &hitType, 1, i) && canHitPlayer(p, i)) {
+                if (i == Actor_FindOverlappingPlayer(p, 0, &hitType, 1, i) && canHitPlayer(p, i)) {
                     if (Actor_ApplyHit(p, fn_8023B6CC(i), GetPlayerPosition(i), 0, hitType, i)) hit = 1;
                 }
             }
@@ -243,7 +243,7 @@ extern "C" u8 fn_801DD410(u8* p) {
             *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F38C) {
             effect = 0;
             for (i = 0; i < 4; ++i) {
-                if (i == fn_801F285C(p, contact, &hitType, 1, i)) {
+                if (i == Actor_FindOverlappingPlayer(p, contact, &hitType, 1, i)) {
                     fn_8023B6CC(i);
                     if (canHitPlayer(p, i)) {
                         if (Actor_ApplyHit(p, 0, GetPlayerPosition(i), 0, hitType, i)) hit = 1;

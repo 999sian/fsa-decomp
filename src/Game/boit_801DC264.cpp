@@ -202,7 +202,7 @@ struct BoitRupy {
     JGeometry::TVec3<f32> mVel;
 };
 
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32* out, s32 b, s32 player);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32* out, s32 b, s32 player);
 extern "C" void fn_8023B6CC(s32 player);
 extern "C" void* GetPlayerPosition(s32 player);
 extern "C" bool Actor_ApplyHit(void* this_, s32 a, void* pos, s32 b, s32 v, s32 player);
@@ -304,7 +304,7 @@ extern "C" bool fn_801DC3C4(u8* this_) {
         for (s32 i = 0; i < 4; i++) {
             s32 v;
             s32 id;
-            if (fn_801F285C(this_, 0, &v, 1, i) == i) {
+            if (Actor_FindOverlappingPlayer(this_, 0, &v, 1, i) == i) {
                 fn_8023B6CC(i);
                 if (Actor_ApplyHit(this_, 0, GetPlayerPosition(i), 0, v, i)) {
                     result = true;

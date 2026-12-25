@@ -23,7 +23,7 @@ extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
 extern "C" u8 fn_8023E854(void);
 extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 n);
-extern "C" s32 fn_801F285C(void* a, f32* b, u32* c, u32 e, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
 extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
@@ -228,7 +228,7 @@ extern "C" void fn_8014462C(u8* this_) {
                 *(s32*)(this_ + 0x230) = 3;
             }
             for (r = 0; r < 4; r++) {
-                s32 p = fn_801F285C(this_, 0, 0, 1, r);
+                s32 p = Actor_FindOverlappingPlayer(this_, 0, 0, 1, r);
                 if (p >= 0) {
                     if (fn_8023E854() == 0) {
                         f32 y = *(f32*)(this_ + 0x10);
@@ -413,7 +413,7 @@ extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
 extern "C" u8 fn_8023E854(void);
 extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 n);
-extern "C" s32 fn_801F285C(void* a, f32* b, u32* c, u32 e, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
 extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);

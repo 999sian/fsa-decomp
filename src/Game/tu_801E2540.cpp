@@ -68,7 +68,7 @@ extern "C" s32 fn_801E2540(u8* this_) {
     return ret;
 }
 
-extern "C" s32 fn_801F285C(u8* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(u8* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_801E1CF8(u8* this_);
 extern "C" u8 fn_80235448(s32 id);
 extern "C" u8 fn_80235310(s32 id);
@@ -85,7 +85,7 @@ extern "C" u8 lbl_8053AC30;
 #pragma opt_propagation off
 extern "C" s32 fn_801E2610(u8* this_) {
     s32 ret = 0;
-    s32 id = fn_801F285C(this_, 0, 0, 1, -1);
+    s32 id = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
     s32 i;
 
     if (id >= 0) {
@@ -117,7 +117,7 @@ extern "C" s32 fn_801E2610(u8* this_) {
             ret = 1;
         } else if (fn_801E1D7C(this_)) {
             for (i = 0; i < 4; i++) {
-                if (fn_801F285C(this_, 0, 0, 1, i) == i) {
+                if (Actor_FindOverlappingPlayer(this_, 0, 0, 1, i) == i) {
                     fn_8023B6CC(i);
                     fn_802379E4(i, this_ + 0xc);
                 }

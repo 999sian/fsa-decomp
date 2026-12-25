@@ -288,7 +288,7 @@ extern "C" void fn_801B9378(u8* this_) {
 extern "C" s32 fn_801CF6B8(void* this_);
 extern "C" s32 GetOppositeDir(s32 val);
 extern "C" void fn_801CEBD0(void* this_);
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801F2FAC(void* this_);
 extern "C" f32* GetPlayerPosition(s32 idx);
 extern int __float_epsilon[];
@@ -367,7 +367,7 @@ extern "C" s32 fn_801B8518(u8* this_) {
         if (*(u32*)(this_ + 0x230) & 0x2000) {
             fn_801CEBD0(this_);
         } else if (st == 0) {
-            s32 pl = fn_801F285C(this_, 0, 0, 1, -1);
+            s32 pl = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
             if (pl >= 0) {
                 fn_801B91A8(this_, 5);
                 JGeometry::TVec2<f32> d;

@@ -24,7 +24,7 @@ extern const f32 lbl_8053EFE0;
 extern const f32 lbl_8053EFF8;
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JAUSoundObject.h"
-extern "C" s32 fn_801F285C(void* this_, f32* pos, s32* out, s32 a, s32 idx);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, f32* pos, s32* out, s32 a, s32 idx);
 extern "C" void fn_8023B6CC(s32 idx);
 extern "C" void fn_802379E4(s32 idx, void* pos);
 extern "C" u8 fn_801EAC20(void* list, s32 idx);
@@ -498,7 +498,7 @@ extern "C" u8 fn_801CEBD0(u8* this_) {
         for (s32 i = 0; i < 4; i++) {
             f32 pos[2];
             s32 out;
-            if (i == fn_801F285C(this_, pos, &out, 0, i)) {
+            if (i == Actor_FindOverlappingPlayer(this_, pos, &out, 0, i)) {
                 fn_8023B6CC(i);
                 fn_802379E4(i, this_ + 0xc);
                 if (out == 1 && fn_801EAC20(this_ + 0x1dc, i)) {

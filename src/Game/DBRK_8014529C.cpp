@@ -64,7 +64,7 @@ static inline void dbrkGetCenter(const JGeometry::TBox2<f32>* box, JGeometry::TV
     center->y = lbl_8053D024 * (box->i.y - box->f.y) + box->f.y;
 }
 extern "C" void fn_802397B4(void* box, u32 room, s32 h);
-extern "C" s32 fn_801F285C(void* a, s32 b, s32 c, s32 d, s32 e);
+extern "C" s32 Actor_FindOverlappingPlayer(void* a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802379E4(s32 idx, void* pos);
 extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 f, s32 se, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
@@ -88,7 +88,7 @@ extern "C" void fn_80145374(char* this_) {
     if (*(s32*)(this_ + 0x230) == 2 || *(s32*)(this_ + 0x230) == 3 || *(s32*)(this_ + 0x230) == 4) {
         fn_802397B4(&box, *(u32*)(this_ + 4), *(s32*)(this_ + 0x198));
         for (s32 i = 0; i < 4; i++) {
-            s32 p = fn_801F285C(this_, 0, 0, 0, i);
+            s32 p = Actor_FindOverlappingPlayer(this_, 0, 0, 0, i);
             if (p >= 0) {
                 cen.x = 0.5f * (box.i.x - box.f.x) + box.f.x;
                 cen.y = 0.5f * (box.i.y - box.f.y) + box.f.y;
@@ -110,7 +110,7 @@ extern "C" void fn_80145374(char* this_) {
     if (*(s32*)(this_ + 0x230) != 2 && *(s32*)(this_ + 0x230) != 3 && *(s32*)(this_ + 0x230) != 4) {
         *(u32*)(this_ + 0xb0) = 0x08042104;
         for (s32 i = 0; i < 4; i++) {
-            if (fn_801F285C(this_, 0, 0, 1, i) >= 0 ||
+            if (Actor_FindOverlappingPlayer(this_, 0, 0, 1, i) >= 0 ||
                 fn_801A6108(*(s32*)(this_ + 0x198), &box, &pos) != 0 ||
                 fn_801A4D1C(*(s32*)(this_ + 0x198), &box, &pos) != 0 ||
                 fn_801A46FC(*(s32*)(this_ + 0x198), &box, &pos) != 0) {

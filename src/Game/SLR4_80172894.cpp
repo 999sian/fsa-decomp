@@ -83,7 +83,7 @@ extern f32 lbl_804A0AD8[];
 extern Box4 lbl_804A0B10[];
 extern const f32 lbl_8053DAC0;
 extern const f32 lbl_8053DAC8;
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801EF510(void* this_);
 extern "C" u8 fn_80235448(void);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
@@ -302,7 +302,7 @@ extern "C" void fn_80172DC4(void* this_) {
     }
     if((*(s32*)(p+0x230))!=8 && (*(s32*)(p+0x230))!=9 && (*(s32*)(p+0xd8))==0) {
         for(i=0;i<4;i++) {
-            player=fn_801F285C(p,0,0,1,i);
+            player=Actor_FindOverlappingPlayer(p,0,0,1,i);
             if((*(u16*)(p+0x94))!=0) player=(*(u16*)(p+0x94))-1;
             if(player<0) continue;
             if(((u8(*)(s32))fn_80235448)(player)) break;
@@ -600,7 +600,7 @@ extern "C" void fn_80174220(void* this_) {
         *(s32*)(p + 0x108) = 10000;
         fn_801EF510(p);
         for (i = 0; i < 4; i++) {
-            s32 slot = fn_801F285C(p, 0, 0, 1, i);
+            s32 slot = Actor_FindOverlappingPlayer(p, 0, 0, 1, i);
             JGeometry::TVec2f v;
             if (slot < 0) continue;
             if (fn_80235448()) continue;
@@ -642,7 +642,7 @@ extern "C" void Actor_PlaySound(void* this_, u32 id, s32 b);
 extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
 extern void* lbl_8053AAF8;
 extern void* gSoundMgr;
-extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801EF510(void* this_);
 extern "C" u8 fn_80235448(void);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);

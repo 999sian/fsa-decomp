@@ -93,7 +93,7 @@ extern "C" s32 fn_801F2718(void*,u32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" void Actor_ApplyHit(void*,u32,void*,s32,s32,s32);
 extern "C" s32 fn_801F82CC(void*,void*,u8,f32);
-extern "C" s32 fn_801F285C(void*,s32,s32,s32,s32);
+extern "C" s32 Actor_FindOverlappingPlayer(void*,s32,s32,s32,s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 Actor_PlaySound(void*,u32,s32);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
@@ -225,7 +225,7 @@ extern "C" void fn_80343D90(BEEE* p) {
                     }
                 }
                 if (!hit) {
-                    s32 player = fn_801F285C(p, 0, 0, 1, -1);
+                    s32 player = Actor_FindOverlappingPlayer(p, 0, 0, 1, -1);
                     if (player >= 0) {
                         p->mTouchedPlayer = player;
                         p->mTimer = 10;

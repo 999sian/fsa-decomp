@@ -206,7 +206,7 @@ static inline void okamSetBoxD(char* this_, f32 l, f32 t, f32 r, f32 b) {
     *(f32*)(this_ + 0x6c) = b;
 }
 
-extern "C" s32 fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(char* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" void Actor_FindNearestPlayer(char* this_, s32 handle, s32 a, s32* out, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801F305C(char* this_);
@@ -224,7 +224,7 @@ extern "C" void fn_801AF1EC(char* okam) {
 
     for (playerIndex = 0; playerIndex < 4; playerIndex++) {
         if (contactPlayer < 0) {
-            contactPlayer = fn_801F285C(okam, 0, 0, 1, playerIndex);
+            contactPlayer = Actor_FindOverlappingPlayer(okam, 0, 0, 1, playerIndex);
         }
     }
     collisionState = ((OkamCollisionStateFields*)okam)->state;
@@ -284,7 +284,7 @@ extern "C" void fn_801AF1EC(char* okam) {
     f32 actorX = *(f32*)(okam + 0xc);
     f32 actorY = *(f32*)(okam + 0x10);
     for (playerIndex = 0; playerIndex < 4; playerIndex++) {
-        s32 hitPlayer = fn_801F285C(okam, 0, 0, 0, playerIndex);
+        s32 hitPlayer = Actor_FindOverlappingPlayer(okam, 0, 0, 0, playerIndex);
         if (hitPlayer >= 0) {
             left += actorX;
             right += actorX;

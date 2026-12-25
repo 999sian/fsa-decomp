@@ -724,7 +724,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
     }
 }
 #pragma opt_propagation reset
-extern "C" s32 fn_801F285C(void* this_, f32* pos, void* out, s32 a, s32 idx);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, f32* pos, void* out, s32 a, s32 idx);
 extern "C" void fn_8023B6CC(s32 idx);
 extern "C" u8 fn_801EAC20(void* list, s32 idx);
 extern "C" void fn_801CB538(u32 room, f32* pos, s32 a, s32 b);
@@ -736,7 +736,7 @@ extern "C" u8 fn_8020DDFC(char* this_) {
         for (s32 i = 0; i < 4; i++) {
             f32 pos[2];
             u8 tmp[4];
-            if (i == fn_801F285C(this_, pos, tmp, 1, i)) {
+            if (i == Actor_FindOverlappingPlayer(this_, pos, tmp, 1, i)) {
                 fn_8023B6CC(i);
                 if (fn_801EAC20(this_ + 0x1dc, i)) {
                     r = 1;

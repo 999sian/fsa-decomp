@@ -48,7 +48,7 @@ extern "C" s32 FindPlayerTouchingBox(void* box, s32 room, void* vec);
 extern "C" s32 fn_8023AD54(void* box, s32 room, void* vec);
 extern "C" s32 fn_8023AE34(void* box, s32 room, void* vec);
 extern "C" void fn_802379E4(s32 idx, void* vec);
-extern "C" s32 fn_801F285C(void* this_, void* a, void* b, u32 c, s32 d);
+extern "C" s32 Actor_FindOverlappingPlayer(void* this_, void* a, void* b, u32 c, s32 d);
 extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" void fn_801F0D20(void* this_, s32 p);
 extern "C" s32 fn_801F2718(void* this_, u32 code);
@@ -207,7 +207,7 @@ static inline void icwlRelease(u32 handle) {
 }
 
 static inline bool icwlHitPlayer(u8* this_) {
-    s32 idx = fn_801F285C(this_, 0, 0, 1, -1);
+    s32 idx = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
     if (idx >= 0) {
         Actor_PlaySound(this_, 0x400D1, 0);
         ICWLVec2 v(((f32*)(this_ + 0xc))[0], ((f32*)(this_ + 0xc))[1]);
