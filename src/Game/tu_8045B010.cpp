@@ -110,7 +110,7 @@ extern "C" void stop__8JAISoundFUl(void* self, u32 x);
 extern "C" void movePitch__18JAISoundParamsMoveFfUl(void* self, f32 x, u32 y);
 extern "C" void __ct__Q25JMath13TRandom_fast_FUl(void* self, u32 x);
 extern u32 lbl_8053AF8C;
-extern s8 lbl_8053AF88;
+extern s8 sPitchRandomReady;
 extern f32 sPlayerVoicePitch[];
 #include "JSystem/JAudio/JAUSoundObject.h"
 #include "JSystem/JAudio/Interface/JAISeMgr.h"
@@ -183,9 +183,9 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     }
     if (*h == NULL) return h;
     if (soundID != 0x20033 && soundID != 0x20049) {
-        if (lbl_8053AF88 == 0) {
+        if (sPitchRandomReady == 0) {
             __ct__Q25JMath13TRandom_fast_FUl(&lbl_8053AF8C, 0);
-            lbl_8053AF88 = 1;
+            sPitchRandomReady = 1;
         }
         s32 pitchIndex = *(s8*)(p + 0x5c);
         if (pitchIndex >= 0 && pitchIndex < 4) {
