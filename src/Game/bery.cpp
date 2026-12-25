@@ -345,6 +345,8 @@ extern const f32 lbl_80543100;
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, BeryDrawParam* prm, s32 mode, f32 sx, f32 sy);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10);
 
+// Draws the BERY actor on TV and GBA: its normal sprite while visible, and in states 8/10/11/12 for
+// param 3 a sprite drawn at its start position (mirrored in states 11/12) before restoring mPos.
 extern "C" void fn_8038E0A0(BeryFull* this_) {
     if (this_->m248 != 1 && (this_->m240 & 2) && this_->mParam != 3) {
         Actor_DrawSprite(this_, lbl_80475658, this_->m244 + 0x61, NULL, 7, lbl_80543100, lbl_80543100);
@@ -352,25 +354,25 @@ extern "C" void fn_8038E0A0(BeryFull* this_) {
     }
     s32 state = this_->mState;
     if ((state == 8 || state == 10 || state == 11 || state == 12) && this_->m26C == 0 && this_->mParam == 3) {
-        BeryDrawParam prm;
+        BeryDrawParam drawParam;
         s32 mode = 7;
-        prm.reset();
-        JGeometry::TVec3<f32> pos = this_->mPos;
-        s32 id = lbl_80475600.mNormal[this_->mKind - 1];
-        prm.m4D = 0;
-        prm.m4C = 0;
+        drawParam.reset();
+        JGeometry::TVec3<f32> savedPos = this_->mPos;
+        s32 spriteId = lbl_80475600.mNormal[this_->mKind - 1];
+        drawParam.m4D = 0;
+        drawParam.m4C = 0;
         this_->mPos = this_->mStart;
         if (this_->mState == 10 || this_->mState == 11 || this_->mState == 12) {
-            id = lbl_80475600.mAlt[this_->mKind - 1];
+            spriteId = lbl_80475600.mAlt[this_->mKind - 1];
         }
         if (this_->mState == 11 || this_->mState == 12) {
             mode = -1;
-            prm.m4D = 1;
-            prm.m4C = 1;
+            drawParam.m4D = 1;
+            drawParam.m4C = 1;
         }
-        Actor_DrawSprite(this_, lbl_80475658, id, &prm, mode, lbl_80543100, lbl_80543100);
-        Actor_SyncSpriteToGba(this_->m198, this_->mRoom, &this_->mPos, id, 0, 2, -1, 1, 0, 0);
-        this_->mPos = pos;
+        Actor_DrawSprite(this_, lbl_80475658, spriteId, &drawParam, mode, lbl_80543100, lbl_80543100);
+        Actor_SyncSpriteToGba(this_->m198, this_->mRoom, &this_->mPos, spriteId, 0, 2, -1, 1, 0, 0);
+        this_->mPos = savedPos;
     }
 }
 
