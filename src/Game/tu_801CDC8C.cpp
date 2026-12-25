@@ -1073,7 +1073,7 @@ extern "C" s16 fn_801D02E0(const u8* this_, const Vec& pos) {
 
 extern const f32 lbl_8053F000;
 extern const f32 lbl_8053F004;
-extern "C" s32 fn_801D0338(u8* this_, f32* pos, s16 ang) {
+extern "C" s32 Actor_FindPlayerInDirection(u8* this_, f32* pos, s16 ang) {
     u32 match;
     u8 ok;
     u8* cursor;

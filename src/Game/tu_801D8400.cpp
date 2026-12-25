@@ -313,7 +313,7 @@ extern "C" void fn_80134DE4(void*,s32,s32);
 extern "C" void fn_801E6234(void*);
 extern "C" void t84UpdateWalk(char*);
 extern "C" BOOL fn_801D95F4(char*);
-extern "C" s32 fn_801D0338(void*,JGeometry::TVec3<f32>*,s16);
+extern "C" s32 Actor_FindPlayerInDirection(void*,JGeometry::TVec3<f32>*,s16);
 extern char* lbl_8053AAF8;
 extern const f32 lbl_8053F1F0;
 extern const f32 lbl_8053F1F4;
@@ -390,7 +390,7 @@ static inline s32 t84FindPlayer(char* p) {
     JGeometry::TVec3<f32> v;
     t84FrontPos(p, &v);
     s16 ang = t84FaceAngle(p);
-    pl = fn_801D0338(p, &v, ang);
+    pl = Actor_FindPlayerInDirection(p, &v, ang);
     if (pl >= 0) {
         f32 dy = GetPlayerPosition(pl)->y - v.y;
         f32 a = JMAAtan2Radian(GetPlayerPosition(pl)->x - v.x, dy);
@@ -858,7 +858,7 @@ extern "C" void t84SetState(char* boss, s32 nextState) {
 }
 
 #include "JSystem/JMath/JMath.h"
-extern "C" s32 fn_801D0338(void* this_, JGeometry::TVec3<f32>* pos, s16 ang);
+extern "C" s32 Actor_FindPlayerInDirection(void* this_, JGeometry::TVec3<f32>* pos, s16 ang);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" u8 FrameAnim_IsLoopEnding(void* p);
 extern "C" void* GetActorPool();
