@@ -172,7 +172,10 @@ f32 J2DPrint::getWidth(const char* format, ...)
     return size.mWidth;
 }
 
-void J2DPrint::printReturn(const char* str, f32 x, f32 y, J2DTextBoxHBinding hbind, J2DTextBoxVBinding vbind, f32 x2, f32 y2, u8 alpha)
+// Prints str laid out inside a width x height box: a first pass measures each line, the
+// line widths become per-line x offsets for the horizontal binding, the vertical binding
+// shifts the start, then a second pass draws the text.
+void J2DPrint::printReturn(const char* str, f32 boxWidth, f32 boxHeight, J2DTextBoxHBinding hbind, J2DTextBoxVBinding vbind, f32 offsetX, f32 offsetY, u8 alpha)
 {
     if (!mFont) {
         return;
@@ -186,43 +189,43 @@ void J2DPrint::printReturn(const char* str, f32 x, f32 y, J2DTextBoxHBinding hbi
         len              = mStrBuffSize - 1;
         mBufferNotEnough = true;
     }
-    u16 buffer[260]; // needs to be more than 256
+    u16 lineOffsets[260]; // per-line widths, then x offsets; 0xFFFF ends the list
     TSize size;
-    f32 a2     = parse((const u8*)str, len, (int)x, buffer, size, alpha, false);
-    f32 height = mFont->getAscent() * (mGlyphHeight / mFont->getCellHeight());
-    f32 sum    = a2 + height;
+    f32 textHeight  = parse((const u8*)str, len, (int)boxWidth, lineOffsets, size, alpha, false);
+    f32 ascent      = mFont->getAscent() * (mGlyphHeight / mFont->getCellHeight());
+    f32 totalHeight = textHeight + ascent;
 
     switch (vbind) {
     case J2DVBIND_Top:
         break;
     case J2DVBIND_Bottom:
-        y2 += (int)((y - sum) - 0.5f);
+        offsetY += (int)((boxHeight - totalHeight) - 0.5f);
         break;
     case J2DVBIND_Center:
-        y2 += (int)(((y - sum) - 0.5f)) / 2;
+        offsetY += (int)(((boxHeight - totalHeight) - 0.5f)) / 2;
         break;
     default:
         break;
     }
-    for (int i = 0; buffer[i] != 0xFFFF; i++) {
+    for (int line = 0; lineOffsets[line] != 0xFFFF; line++) {
         switch (hbind) {
         case J2DHBIND_Left:
-            buffer[i] = 0;
+            lineOffsets[line] = 0;
             break;
         case J2DHBIND_Right:
-            buffer[i] = int(x - buffer[i]);
+            lineOffsets[line] = int(boxWidth - lineOffsets[line]);
             break;
         case J2DHBIND_Center:
-            buffer[i] = (x - buffer[i]) / 2;
+            lineOffsets[line] = (boxWidth - lineOffsets[line]) / 2;
             break;
         }
     }
     initchar();
-    mCursorX += x2;
-    mCursorY += y2 + height;
+    mCursorX += offsetX;
+    mCursorY += offsetY + ascent;
     mPositionX = mCursorX;
     mPositionY = mCursorY;
-    parse((const u8*)str, len, x, buffer, size, alpha, true);
+    parse((const u8*)str, len, boxWidth, lineOffsets, size, alpha, true);
 }
 
 f32 J2DPrint::parse(const u8* inputString, int inputLength, int maxWidth, u16* outputBuffer, J2DPrint::TSize& textSize, u8 alpha,
