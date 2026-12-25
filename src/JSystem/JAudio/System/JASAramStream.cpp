@@ -347,6 +347,9 @@ bool JASAramStream::headerLoad(u32 p1, int p2) {
 
 #pragma push
 #pragma opt_propagation off
+// Reads the next stream block from DVD and copies each channel's data into its
+// ARAM ring buffer; when the ring wraps, records the per-channel ADPCM history and
+// tells the stream thread whether the end of the data is near.
 bool JASAramStream::load() {
     JAS_CS_START
     mFreeBlockCount--;
@@ -364,13 +367,13 @@ bool JASAramStream::load() {
     if (block > loop_end_block) {
         return false;
     }
-    u32 size = sBlockSize * mChannelNum + sizeof(BlockHeader);
-    u32 offset = block * size + sizeof(Header);
-    u32 size2 = size;
+    u32 block_size = sBlockSize * mChannelNum + sizeof(BlockHeader);
+    u32 offset = block * block_size + sizeof(Header);
+    u32 read_size = block_size;
     if (block == loop_end_block) {
-        size2 = mDvdFileInfo.length - offset;
+        read_size = mDvdFileInfo.length - offset;
     }
-    if (DVDReadPrio(&mDvdFileInfo, sReadBuffer, size2, offset, 1) < 0) {
+    if (DVDReadPrio(&mDvdFileInfo, sReadBuffer, read_size, offset, 1) < 0) {
 #line 506
         JUT_WARNING_F2("%s", "DVDReadPrio Failed");
         sFatalErrorFlag = true;
@@ -383,11 +386,11 @@ bool JASAramStream::load() {
     }
 
     int i;
-    u32 uvar2 = _148 + mAramBlock * sBlockSize;
+    u32 aram_dst = _148 + mAramBlock * sBlockSize;
     for (i = 0; i < mChannelNum; i++) {
         u8* src = sReadBuffer + bhead->_4 * i + sizeof(BlockHeader);
         if (!JKRMainRamToAram(src,
-                                    uvar2 + sBlockSize * mBlockCount * i,
+                                    aram_dst + sBlockSize * mBlockCount * i,
                                     bhead->_4, EXPAND_SWITCH_DEFAULT, 0, NULL, -1, NULL)) {
             JUT_WARNING_F2("%s", "JKRMainRamToAram Failed");
             sFatalErrorFlag = true;
@@ -396,17 +399,17 @@ bool JASAramStream::load() {
     }
     mAramBlock++;
     if (mAramBlock >= mAramBlockCount) {
-        u32 block = mBlock;
-        block += mAramBlockCount - 1;
+        u32 next_block = mBlock;
+        next_block += mAramBlockCount - 1;
         if (mLoop) {
 #line 536
             JUT_ASSERT(loop_start_block < loop_end_block);
-            while (block > loop_end_block) {
-                block -= loop_end_block;
-                block += loop_start_block;
+            while (next_block > loop_end_block) {
+                next_block -= loop_end_block;
+                next_block += loop_start_block;
             }
         }
-        if (block == loop_end_block || block + 2 == loop_end_block) {
+        if (next_block == loop_end_block || next_block + 2 == loop_end_block) {
             mAramBlockCount = mBlockCount;
             OSSendMessage(&_020, (OSMessage)5, OS_MESSAGE_BLOCK);
         } else {
