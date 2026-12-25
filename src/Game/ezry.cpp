@@ -55,6 +55,15 @@ static inline void ezrySightSe(u8* g) {
     fn_8043D67C(lbl_8053AED0, 0x339, 0, g[0x24f]);
 }
 
+static inline BOOL ezryMarkSeen() {
+    u8* e = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
+    if (e[0x87] & 1) {
+        return FALSE;
+    }
+    e[0x87] |= 1;
+    return TRUE;
+}
+
 struct EzryRandom {
     u32 seed;
     u32 get() {
@@ -528,8 +537,7 @@ extern "C" void fn_80161290(char* p) {
             u8* e = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             if (!(e[0x87] & 1)) {
                 e[0x87] |= 1;
-                EzryGameInfo* g = (EzryGameInfo*)lbl_80529DEC;
-                fn_8043D67C(lbl_8053AED0, 0x339, 0, g->count);
+                ezrySightSe(lbl_80529DEC);
             }
         }
     }
