@@ -102,6 +102,7 @@ extern "C" f32 lbl_805400A8;
 // Carries along the players standing on the object: its movement, and its turn for the round kinds.
 #pragma push
 #pragma inline_max_size(1000)
+#pragma inline_max_total_size(10000)
 static inline void movePlayers(Actor* a, int count) {
     u8* p = (u8*)a;
     for (int i = 0; i < count; i++) {
