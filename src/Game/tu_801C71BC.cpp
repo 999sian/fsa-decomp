@@ -5,7 +5,7 @@
 #pragma dont_inline on
 extern "C" void fn_801C8B50(char* this_);
 #pragma dont_inline reset
-extern "C" void fn_801C3B7C(void* this_, s32 state);
+extern "C" void Slk2_SetState(void* this_, s32 state);
 extern "C" u8 fn_800FD4C0(void* ring, u8 a, u8 b);
 extern "C" JGeometry::TVec3<f32> fn_800FE294(void* ring, u8 i);
 extern "C" void fn_800FD818(void* p, s32 n);
@@ -99,7 +99,7 @@ extern "C" void fn_801C71BC(char* this_) {
     t = RandomInt(0x4001) - 0x2000;
     *(s16*)(this_ + 0x33c) += t;
     if (!(*(u32*)(this_ + 0x524) & 0x40)) {
-        fn_801C3B7C(this_, 0x1c);
+        Slk2_SetState(this_, 0x1c);
     }
 }
 
@@ -224,12 +224,12 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     if (!(*(u32*)(slk2 + 0x230) & SLK2_IGNORE_PLAYER_RANGE)) {
         if (fn_801C5340()) {
             *(u32*)(slk2 + 0x230) |= SLK2_IGNORE_PLAYER_RANGE;
-            fn_801C3B7C(slk2, 0x1e);
+            Slk2_SetState(slk2, 0x1e);
             return;
         }
         if (*(volatile u32*)(slk2 + 0x230) & SLK2_REQUEST_STATE_18) {
             *(u32*)(slk2 + 0x230) &= ~SLK2_REQUEST_STATE_18;
-            fn_801C3B7C(slk2, 0x12);
+            Slk2_SetState(slk2, 0x12);
             return;
         }
         if (*(u8*)(slk2 + 0x55c) >= 0x1e && *(u8*)(slk2 + 0x55d) == 1) {
@@ -242,12 +242,12 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     stateChangeBlocked = fn_801C53C4(slk2);
     if (!(*(u32*)(slk2 + 0x230) & SLK2_IGNORE_PLAYER_RANGE) && !stateChangeBlocked && *(u8*)(slk2 + 0x55d) == 0 &&
         fn_801D05F8(slk2, slk2 + 0xc, *(f32*)(slk2 + 0x5a8)) < 0) {
-        fn_801C3B7C(slk2, 0xf);
+        Slk2_SetState(slk2, 0xf);
         return;
     }
     if (!(*(u32*)(slk2 + 0x230) & SLK2_IGNORE_PLAYER_RANGE) && !stateChangeBlocked && *(u8*)(slk2 + 0x598) == 0 &&
         fn_801D05F8(slk2, slk2 + 0xc, lbl_8053EED0) >= 0) {
-        fn_801C3B7C(slk2, 0x1b);
+        Slk2_SetState(slk2, 0x1b);
         return;
     }
     reachedTarget = fn_801C7BD0(slk2);
@@ -266,7 +266,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
             *(u8*)(slk2 + 0x55d) -= 1;
         }
         if ((u8)fn_800FD548(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE)) {
-            fn_801C3B7C(slk2, 0x12);
+            Slk2_SetState(slk2, 0x12);
             return;
         }
         if (fn_801CCB1C((void*)&fn_800FE294(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE).x, *(s32*)(slk2 + 0x4))) {
@@ -282,7 +282,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
                 return;
             }
             turnToNeighbourSlot(slk2);
-            fn_801C3B7C(slk2, 0x1c);
+            Slk2_SetState(slk2, 0x1c);
             return;
         }
     } else {
@@ -360,9 +360,9 @@ extern "C" void fn_801C79A0(char* this_) {
         } else {
             *(s32*)(this_ + 0x58c) = 0;
         }
-        fn_801C3B7C(this_, 0x18);
+        Slk2_SetState(this_, 0x18);
     } else {
-        fn_801C3B7C(this_, 0x17);
+        Slk2_SetState(this_, 0x17);
     }
 }
 

@@ -7,7 +7,7 @@ extern "C" u8 fn_801CAED4(void* actor, s32 target);
 extern "C" u8 fn_801D0B44(void* actor, s32 target);
 extern "C" s32 fn_801D0280(void* actor, s32 target);
 extern "C" void fn_801CD930(void* dir, s32 target, s32 speed);
-extern "C" void fn_801C3B7C(void* actor, s32 state);
+extern "C" void Slk2_SetState(void* actor, s32 state);
 extern "C" s16 fn_801F6874(s32 v);
 extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 target, void* pos);
 extern "C" s32 RandomInt(s32 n);
@@ -86,7 +86,7 @@ extern "C" void fn_801C6A4C(EnemyAiActor* this_) {
             }
         }
         if (this_->mComboCount >= limit) {
-            fn_801C3B7C(this_, 0x28);
+            Slk2_SetState(this_, 0x28);
         }
     }
 }
@@ -101,14 +101,14 @@ extern "C" void fn_801C6BA8(EnemyAiActor* this_) {
             this_->mAimAngle = fn_801F6874(this_->mFacingDir);
             break;
         case 3:
-            fn_801C3B7C(this_, 0x27);
+            Slk2_SetState(this_, 0x27);
             break;
         case 2:
             this_->mAnimFlags &= ~0x20;
             this_->mAnimSubStep = 0;
             this_->mComboCount++;
             if (this_->mComboCount >= 2) {
-                fn_801C3B7C(this_, 0x27);
+                Slk2_SetState(this_, 0x27);
             }
             break;
         }
@@ -129,18 +129,18 @@ extern "C" void fn_801C6C7C(EnemyAiActor* this_) {
                 case 0: {
                     RndGame* g = lbl_8053AAF8;
                     if (g->rnd.get_ufloat_1() < 0.6f) {
-                        fn_801C3B7C(this_, 0x23);
+                        Slk2_SetState(this_, 0x23);
                     } else {
-                        fn_801C3B7C(this_, 0x24);
+                        Slk2_SetState(this_, 0x24);
                     }
                     break;
                 }
                 case 1:
                 case 2:
-                    fn_801C3B7C(this_, 0x25);
+                    Slk2_SetState(this_, 0x25);
                     break;
                 default:
-                    fn_801C3B7C(this_, 0x26);
+                    Slk2_SetState(this_, 0x26);
                     break;
                 }
             } else if (fl & 0x10) {
@@ -148,22 +148,22 @@ extern "C" void fn_801C6C7C(EnemyAiActor* this_) {
                 case 0: {
                     RndGame* g = lbl_8053AAF8;
                     if (g->rnd.get_ufloat_1() < 0.6f) {
-                        fn_801C3B7C(this_, 0x23);
+                        Slk2_SetState(this_, 0x23);
                     } else {
-                        fn_801C3B7C(this_, 0x24);
+                        Slk2_SetState(this_, 0x24);
                     }
                     break;
                 }
                 default:
-                    fn_801C3B7C(this_, 0x25);
+                    Slk2_SetState(this_, 0x25);
                     break;
                 }
             } else if (b8) {
                 RndGame* g = lbl_8053AAF8;
                 if (g->rnd.get_ufloat_1() < 0.6f) {
-                    fn_801C3B7C(this_, 0x23);
+                    Slk2_SetState(this_, 0x23);
                 } else {
-                    fn_801C3B7C(this_, 0x24);
+                    Slk2_SetState(this_, 0x24);
                 }
             }
         } else if (d > lbl_8053EDF4 * lbl_8053EDF4) {
@@ -179,9 +179,9 @@ extern "C" void fn_801C6C7C(EnemyAiActor* this_) {
     if (idle) {
         RndGame* g = lbl_8053AAF8;
         if (g->rnd.get_ufloat_1() < 0.7f) {
-            fn_801C3B7C(this_, 0xF);
+            Slk2_SetState(this_, 0xF);
         } else {
-            fn_801C3B7C(this_, 0x11);
+            Slk2_SetState(this_, 0x11);
         }
     }
 }

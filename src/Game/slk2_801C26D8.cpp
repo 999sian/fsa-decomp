@@ -14,7 +14,7 @@ extern "C" void __dl__FPv(void* this_);
 extern "C" void* fn_801C0D70();
 extern "C" void fn_801C1374(void* subRecord, s32 flag);
 extern "C" void fn_801F4F28(void* this_);
-extern "C" void fn_801C3B7C(void* this_, s32 state);
+extern "C" void Slk2_SetState(void* this_, s32 state);
 extern "C" u8 fn_8021D020(void* this_);
 extern "C" void fn_8021CDE4(void* this_, s32 state);
 extern "C" void fn_80214AF8(void* this_);
@@ -56,22 +56,22 @@ extern "C" void fn_80218A8C(void* p);
 extern "C" void ResetFlagBlock3c_Zero(void* p);
 extern "C" void fn_80217484(void* p);
 
-extern "C" void fn_801C26D8(void* this_) { fn_801C3B7C(this_, 0xd); }
+extern "C" void fn_801C26D8(void* this_) { Slk2_SetState(this_, 0xd); }
 
 extern "C" void fn_801C26FC(void* this_) {
     if (*(s32*)((char*)this_ + 0x248) != 0xe) {
-        fn_801C3B7C(this_, 0xe);
+        Slk2_SetState(this_, 0xe);
     }
 }
 
 extern "C" void fn_801C272C(void* this_) {
     *(u8*)((char*)this_ + 0x11d) = 1;
     if (fn_801C11F0(fn_801C0D70())) {
-        fn_801C3B7C(this_, 6);
+        Slk2_SetState(this_, 6);
     } else if (*(u16*)fn_801C0D70() & 1) {
-        fn_801C3B7C(this_, 7);
+        Slk2_SetState(this_, 7);
     } else {
-        fn_801C3B7C(this_, 9);
+        Slk2_SetState(this_, 9);
     }
 }
 
@@ -80,7 +80,7 @@ extern "C" void fn_801C27A8(void* this_) {
         switch (*(s32*)((char*)this_ + 0x248)) {
         case 0:
         case 1:
-            fn_801C3B7C(this_, 2);
+            Slk2_SetState(this_, 2);
             break;
         }
     }
@@ -163,7 +163,7 @@ extern "C" void fn_801C2960(u8* this_) {
             switch (*(s32*)(this_ + 0x564)) {
             case 0:
                 if (!(*(u32*)(this_ + 0x230) & 0x10000)) {
-                    fn_801C3B7C(this_, 0x29);
+                    Slk2_SetState(this_, 0x29);
                 } else if (*(u32*)(this_ + 0x524) & 0x80) {
                     fn_8021CDE4(this_, 1);
                 } else {
@@ -177,11 +177,11 @@ extern "C" void fn_801C2960(u8* this_) {
                 fn_8021CDE4(this_, 3);
                 break;
             case 3:
-                fn_801C3B7C(this_, 0x29);
+                Slk2_SetState(this_, 0x29);
                 break;
             }
         } else {
-            fn_801C3B7C(this_, 0x1b);
+            Slk2_SetState(this_, 0x1b);
         }
         break;
     }
@@ -434,10 +434,10 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
             if (fn_801C0FEC(fn_801C0D70(), this_ + 0xc, pos)) {
                 if (*(u16*)fn_801C0D70() & 0x800) {
                     ((JGeometry::TVec3f*)(this_ + 0x32c))->set(pos[0], pos[1], lbl_8053EE08);
-                    fn_801C3B7C(this_, 0x1d);
+                    Slk2_SetState(this_, 0x1d);
                 }
             } else {
-                fn_801C3B7C(this_, 0x2f);
+                Slk2_SetState(this_, 0x2f);
             }
             break;
         }
@@ -461,7 +461,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     case 0:
         if ((*(u32*)(this_ + 0x230) & 0x2000) && fn_801CD228(*(void**)(this_ + 4))) {
             if (fn_801D05F8(this_, lbl_8053EE18 * (f32)*(u8*)(this_ + 0x55e), this_ + 0xc) >= 0) {
-                fn_801C3B7C(this_, 1);
+                Slk2_SetState(this_, 1);
             }
         }
         break;
@@ -473,17 +473,17 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         break;
     case 2:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801C3B7C(this_, 3);
+            Slk2_SetState(this_, 3);
         }
         break;
     case 3:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801C3B7C(this_, 4);
+            Slk2_SetState(this_, 4);
         }
         break;
     case 4:
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D0DD4(this_)) {
-            fn_801C3B7C(this_, 5);
+            Slk2_SetState(this_, 5);
         }
         break;
     case 5:
@@ -496,39 +496,39 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
             *(s16*)(this_ + 0x33c) = 0;
             if ((*(u16*)fn_801C0D70() & 1) == 0) {
-                fn_801C3B7C(this_, 9);
+                Slk2_SetState(this_, 9);
             } else {
-                fn_801C3B7C(this_, 7);
+                Slk2_SetState(this_, 7);
             }
         }
         break;
     case 7:
         if (*(s32*)(this_ + 0x24c) >= 0x1e) {
-            fn_801C3B7C(this_, 8);
+            Slk2_SetState(this_, 8);
         }
         break;
     case 8:
         if (*(s32*)(this_ + 0x24c) >= 0x5a) {
-            fn_801C3B7C(this_, 9);
+            Slk2_SetState(this_, 9);
         }
         break;
     case 9:
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
             if (*(u32*)(this_ + 0x524) & 2) {
-                fn_801C3B7C(this_, 0xa);
+                Slk2_SetState(this_, 0xa);
             } else {
-                fn_801C3B7C(this_, 0xc);
+                Slk2_SetState(this_, 0xc);
             }
         }
         break;
     case 10:
         if (*(s32*)(this_ + 0x24c) >= 0x73) {
-            fn_801C3B7C(this_, 0xb);
+            Slk2_SetState(this_, 0xb);
         }
         break;
     case 11:
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
-            fn_801C3B7C(this_, 0xc);
+            Slk2_SetState(this_, 0xc);
         }
         break;
     case 12:
@@ -539,7 +539,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     case 13:
         if (*(s32*)(this_ + 0x24c) >= 0xa0) {
             *(f32*)(this_ + 0x10) += lbl_8053EE1C;
-            fn_801C3B7C(this_, 0x1e);
+            Slk2_SetState(this_, 0x1e);
         }
         break;
     case 14:
@@ -549,11 +549,11 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
                 fn_80214E50(this_ + 0x4ec);
                 *(u8*)(this_ + 0x59c) = 0x3c;
             }
-            fn_801C3B7C(this_, 0x11);
+            Slk2_SetState(this_, 0x11);
         } else {
             u8 r = IsGbaRoom(*(void**)(this_ + 4));
             if ((!r && *(s32*)(this_ + 0x24c) >= *(u16*)(this_ + 0x5a0)) || (r == 1 && *(s32*)(this_ + 0x24c) >= *(u16*)(this_ + 0x5a2))) {
-                fn_801C3B7C(this_, 0x11);
+                Slk2_SetState(this_, 0x11);
                 fn_801C8BC4(this_, 0);
             } else {
                 *(s16*)(this_ + 0x33c) = fn_80217374(this_ + 0x550, *(s16*)(this_ + 0x33c));
@@ -564,9 +564,9 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         s32 t = *(s32*)(this_ + 0x24c);
         if (t >= *(s32*)(this_ + 0x250)) {
             if (*(s32*)(this_ + 0x564) == 3) {
-                fn_801C3B7C(this_, 0x2e);
+                Slk2_SetState(this_, 0x2e);
             } else {
-                fn_801C3B7C(this_, 0xf);
+                Slk2_SetState(this_, 0xf);
             }
         } else if (t % 6 == 0) {
             *(s16*)(this_ + 0x33c) += 0x4000;
@@ -578,14 +578,14 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         break;
     case 18:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250) || fn_802189AC(this_ + 0x540)) {
-            fn_801C3B7C(this_, 0x13);
+            Slk2_SetState(this_, 0x13);
         }
         break;
     case 19:
         if (fn_801D0DD4(this_)) {
             s32 t = *(s32*)(this_ + 0x24c);
             if (t >= *(s32*)(this_ + 0x250) || (t >= 2 && fn_802189AC(this_ + 0x540))) {
-                fn_801C3B7C(this_, 0x14);
+                Slk2_SetState(this_, 0x14);
             }
         }
         break;
@@ -593,22 +593,22 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         slk2ResetHitRect(this_);
         if (*(s32*)(this_ + 0x24c) > 1 && *(f32*)(this_ + 0x14) <= lbl_8053EE08) {
             fn_802144F0(this_ + 0x4ec);
-            fn_801C3B7C(this_, 0x15);
+            Slk2_SetState(this_, 0x15);
         }
         break;
     case 21:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801C3B7C(this_, 0x16);
+            Slk2_SetState(this_, 0x16);
         }
         break;
     case 22:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801C3B7C(this_, 0x11);
+            Slk2_SetState(this_, 0x11);
         }
         break;
     case 23:
         if (*(s32*)(this_ + 0x24c) >= 0x6e) {
-            fn_801C3B7C(this_, 0x11);
+            Slk2_SetState(this_, 0x11);
         }
         break;
     case 24:
@@ -616,7 +616,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     case 26:
         if (*(s32*)(this_ + 0x24c) >= 0x73) {
             if (state == 0x19 || state == 0x1a) {
-                fn_801C3B7C(this_, 0xf);
+                Slk2_SetState(this_, 0xf);
             } else {
                 s32 room = *(s32*)(this_ + 4);
                 JGeometry::TVec3f save(*(JGeometry::TVec3f*)(this_ + 0xc));
@@ -629,9 +629,9 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
                 *(s32*)(this_ + 4) = room;
                 ((JGeometry::TVec3f*)(this_ + 0xc))->set(save);
                 if (r >= 0) {
-                    fn_801C3B7C(this_, 0x1e);
+                    Slk2_SetState(this_, 0x1e);
                 } else {
-                    fn_801C3B7C(this_, 0x11);
+                    Slk2_SetState(this_, 0x11);
                 }
             }
         } else {
@@ -649,17 +649,17 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     case 28:
         slk2ResetHitRect(this_);
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D0DD4(this_)) {
-            fn_801C3B7C(this_, 0x1f);
+            Slk2_SetState(this_, 0x1f);
         }
         break;
     case 29:
         if (fn_801D0DD4(this_)) {
             if (*(u16*)fn_801C0D70() & 0x400) {
                 if (*(s32*)(this_ + 0x24c) > 0x1e) {
-                    fn_801C3B7C(this_, 0x1e);
+                    Slk2_SetState(this_, 0x1e);
                 }
             } else if (*(s32*)(this_ + 0x24c) > 1) {
-                fn_801C3B7C(this_, 0x1e);
+                Slk2_SetState(this_, 0x1e);
             }
         }
         break;
@@ -668,17 +668,17 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
             fn_802144F0(this_ + 0x4ec);
             if (*(u32*)(this_ + 0x230) & 0x1000000) {
                 *(volatile u32*)(this_ + 0x230) &= ~0x1000000;
-                fn_801C3B7C(this_, 0x2c);
+                Slk2_SetState(this_, 0x2c);
             } else if (*(u32*)(this_ + 0x230) & 0x2000000) {
-                fn_801C3B7C(this_, 0x11);
+                Slk2_SetState(this_, 0x11);
             } else {
-                fn_801C3B7C(this_, 0x1f);
+                Slk2_SetState(this_, 0x1f);
             }
         }
         break;
     case 31:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801C3B7C(this_, 0x1b);
+            Slk2_SetState(this_, 0x1b);
         }
         break;
     case 33:
@@ -706,12 +706,12 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
                 *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
                 u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
                 if (*(f32*)&bits - lbl_8053EE28 < lbl_8053EE2C && fn_801D183C(this_, lbl_8053EE30)) {
-                    fn_801C3B7C(this_, 0x22);
+                    Slk2_SetState(this_, 0x22);
                     break;
                 }
             }
             *(u8*)(this_ + 0x597) = 0x3c;
-            fn_801C3B7C(this_, 0x1b);
+            Slk2_SetState(this_, 0x1b);
         }
         break;
     case 41:
@@ -732,20 +732,20 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     case 42:
         if (fn_801D0DD4(this_)) {
             fn_801C6784(this_);
-            fn_801C3B7C(this_, 0x1c);
+            Slk2_SetState(this_, 0x1c);
         }
         break;
     case 43:
         if (*(s32*)(this_ + 0x24c) >= 0x78) {
             *(u32*)(this_ + 0x230) |= 0x1000000;
-            fn_801C3B7C(this_, 0x1d);
+            Slk2_SetState(this_, 0x1d);
         }
         break;
     case 44: {
         s32 prev = *(s32*)(this_ + 0x560);
         if (fn_802153A8(this_ + 0x548)) {
             Actor_PlaySound(this_, 0x400bf, 0);
-            fn_801C3B7C(this_, 0x2d);
+            Slk2_SetState(this_, 0x2d);
         }
         *(s32*)(this_ + 0x560) = *(u8*)(this_ + 0x549);
         if (*(s32*)(this_ + 0x248) == 0x2c) {
@@ -758,7 +758,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     }
     case 45:
         if (*(s32*)(this_ + 0x24c) >= 0x4a) {
-            fn_801C3B7C(this_, 0x1b);
+            Slk2_SetState(this_, 0x1b);
         }
         break;
     case 46:
@@ -768,7 +768,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         break;
     case 47:
         if (!(*(u16*)fn_801C0D70() & 0x400)) {
-            fn_801C3B7C(this_, 0xf);
+            Slk2_SetState(this_, 0xf);
         }
         break;
     }
@@ -845,7 +845,7 @@ extern const f32 lbl_8053EE48;
 extern const f32 lbl_8053EE4C;
 extern const f32 lbl_8053EE54;
 extern const f32 lbl_8053EE58;
-extern "C" void fn_801C3B7C(void* this_, s32 state) {
+extern "C" void Slk2_SetState(void* this_, s32 state) {
     u8* p = (u8*)this_;
     fn_801C50A8(this_, state);
     switch (state) {

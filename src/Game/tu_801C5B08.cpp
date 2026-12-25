@@ -38,7 +38,7 @@ extern "C" u8 fn_801CC9F8(void* p, s32 idx);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_801C5340(void);
 extern "C" void fn_801C5EBC(u8* this_, s32 state, u8 flag);
-extern "C" void fn_801C3B7C(void* p, s32 state);
+extern "C" void Slk2_SetState(void* p, s32 state);
 extern "C" s32 fn_801D05F8(void* p, void* pos, f32 radius);
 extern "C" void fn_801C6260(void* p);
 extern "C" u8 fn_801D0DD4(void* p);
@@ -93,16 +93,16 @@ extern "C" s32 fn_800FE2E4(void* slot, const JGeometry::TVec3f& pos, s32 room);
 extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
     if (fn_801C5340() != 0) {
         shadowLink->mFlags |= 0x2000000;
-        fn_801C3B7C(shadowLink, 0x1e);
+        Slk2_SetState(shadowLink, 0x1e);
     } else {
         u8 takeRailAction;
         s32 targetPlayer;
         s32 nearestPlayer = fn_801D05F8(shadowLink, &shadowLink->mPosX, shadowLink->mSightRadius);
         if (nearestPlayer < 0) {
             if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE6C) {
-                fn_801C3B7C(shadowLink, 0xf);
+                Slk2_SetState(shadowLink, 0xf);
             } else {
-                fn_801C3B7C(shadowLink, 0x11);
+                Slk2_SetState(shadowLink, 0x11);
             }
         } else {
             targetPlayer = nearestPlayer;
@@ -126,7 +126,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                         s32 angleJitter = RandomInt(0x4001) - 0x2000;
                         shadowLink->mMoveAngle += angleJitter;
                     }
-                    fn_801C3B7C(shadowLink, SLK2_STATE_EVADE_HOP);
+                    Slk2_SetState(shadowLink, SLK2_STATE_EVADE_HOP);
                     shadowLink->mEvadeCooldown = 0xb4;
                 } else {
                     takeRailAction = 0;
@@ -161,7 +161,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                     }
                     if (takeRailAction) {
                         shadowLink->mFlags |= 0x200000;
-                        fn_801C3B7C(shadowLink, 0x11);
+                        Slk2_SetState(shadowLink, 0x11);
                         shadowLink->mFlags &= ~0x200000;
                         shadowLink->field_598 = 0x78;
                     } else {
@@ -281,7 +281,7 @@ extern "C" void fn_801C6260(void* p) {
     bool targetCanFightHim = fn_801CAED4(p, self->mTargetPlayer) == 0;
     if (self->mAttackCooldown == 0 && canSeeTarget && (u8)targetCanFightHim && (self->mAbilities & SLK2_CAN_SPIN) &&
         distanceSq <= 30.0f * 30.0f) {
-        fn_801C3B7C(p, SLK2_STATE_CLOSE_IN);
+        Slk2_SetState(p, SLK2_STATE_CLOSE_IN);
         return;
     }
     if (!(distanceSq <= 50.0f * 50.0f)) {
@@ -328,7 +328,7 @@ extern "C" void fn_801C6260(void* p) {
                 s32 spread = RandomInt(0x4001) - 0x2000;
                 self->mMoveAngle += spread;
             }
-            fn_801C3B7C(p, SLK2_STATE_EVADE_HOP);
+            Slk2_SetState(p, SLK2_STATE_EVADE_HOP);
             return;
         }
     }
@@ -337,18 +337,18 @@ extern "C" void fn_801C6260(void* p) {
             if (tuRandStored(spinRoll) < 0.2f) {
                 if (self->mAbilities & SLK2_CAN_MOVING_SPIN) {
                     if (tuRandStored(movingSpinRoll) < 0.67f) {
-                        fn_801C3B7C(p, SLK2_STATE_MOVING_SPIN);
+                        Slk2_SetState(p, SLK2_STATE_MOVING_SPIN);
                     } else {
-                        fn_801C3B7C(p, SLK2_STATE_SPIN_ATTACK);
+                        Slk2_SetState(p, SLK2_STATE_SPIN_ATTACK);
                     }
                 } else {
-                    fn_801C3B7C(p, SLK2_STATE_SPIN_ATTACK);
+                    Slk2_SetState(p, SLK2_STATE_SPIN_ATTACK);
                 }
                 return;
             }
         }
         if (canSeeTarget && (self->mAbilities & SLK2_CAN_CLOSE_IN)) {
-            fn_801C3B7C(p, SLK2_STATE_CLOSE_IN);
+            Slk2_SetState(p, SLK2_STATE_CLOSE_IN);
         }
     }
 }

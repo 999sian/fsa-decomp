@@ -180,7 +180,7 @@ extern "C" s32 fn_8023AD54(void* box, s32 room, void* info);
 extern "C" u8 fn_801CC820(s32 idx, JGeometry::TVec3f* off);
 extern "C" u8 fn_801CC538(s32 idx, void* info, JGeometry::TVec3f* out, s32* id);
 extern "C" void fn_801CC640(s32 idx, s32* id, JGeometry::TVec3f* off);
-extern "C" void fn_801C3B7C(void* p, s32 st);
+extern "C" void Slk2_SetState(void* p, s32 st);
 extern "C" s32 fn_802070B4(u8* p) {
     if (p[0xc4] != 0 || *(s32*)(p + 0x248) == 3 || *(s32*)(p + 0x248) == 4 ||
         *(f32*)(p + 0x78) - *(f32*)(p + 0x70) <= lbl_8053F8AC ||

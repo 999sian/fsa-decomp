@@ -32,7 +32,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F82CC(void* mgr, void* self, u8 room, f32 r);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_801F37AC(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c, s32 e);
-extern "C" void fn_801C3B7C(void* p, s32 st);
+extern "C" void Slk2_SetState(void* p, s32 st);
 
 extern "C" u8 fn_801CA0F8(char* p) {
     if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) <= lbl_8053EF20
@@ -58,7 +58,7 @@ extern "C" u8 fn_801CA0F8(char* p) {
                 if (*(s32*)(p + 0x248) == 0x10) {
                     *(u32*)(p + 0x230) |= 0x800000;
                 } else {
-                    fn_801C3B7C(p, 0x10);
+                    Slk2_SetState(p, 0x10);
                 }
             }
         }
@@ -242,7 +242,7 @@ extern "C" u8 fn_801C9EB8(char* p) {
             if (*(s32*)(p + 0x248) == 0x10) {
                 *(u32*)(p + 0x230) |= 0x800000;
             } else {
-                fn_801C3B7C(p, 0x10);
+                Slk2_SetState(p, 0x10);
             }
         }
     }
@@ -320,7 +320,7 @@ extern "C" u8 fn_801CA274(char* p) {
                             d.scale(lbl_8053EF34);
                             *(f32*)(p + 0x3c) = d.x;
                             *(f32*)(p + 0x40) = d.y;
-                            fn_801C3B7C(p, 0x20);
+                            Slk2_SetState(p, 0x20);
                             *(u32*)(p + 0x230) |= 0x80000;
                         }
                         mask &= ~(1 << i);
@@ -450,7 +450,7 @@ extern "C" u8 fn_801CA564(char* p) {
                 fx1.set(hx, hy, lbl_8053EF20);
                 fn_801CB4A4(*(s32*)(p + 0x4), &fx1, 0, 0);
             }
-            fn_801C3B7C(p, 0x20);
+            Slk2_SetState(p, 0x20);
             *(u32*)(p + 0x230) |= 0x80000;
             return 0;
         }
@@ -544,7 +544,7 @@ extern "C" u8 fn_801CA564(char* p) {
                 fx2.set(hx, hy, lbl_8053EF20);
                 fn_801CB4A4(*(s32*)(p + 0x4), &fx2, 0, 0);
             }
-            fn_801C3B7C(p, 0x20);
+            Slk2_SetState(p, 0x20);
             return 0;
         }
     }
@@ -566,7 +566,7 @@ extern "C" u8 fn_801CA564(char* p) {
         if (other) {
             Actor_PlaySound(p, 0x400c0, 0);
             Actor_PlaySound(p, 0x400c7, 0);
-            fn_801C3B7C(p, 0x2a);
+            Slk2_SetState(p, 0x2a);
             if (*(s32*)(p + 0x564) == 3) {
                 fn_8021CDE4(p, 2);
             }
@@ -601,7 +601,7 @@ extern "C" u8 fn_801CA564(char* p) {
                     *(s32*)(p + 0xd8) = 0x18;
                     *(s32*)(p + 0xdc) = 0x18;
                 }
-                fn_801C3B7C(p, 0x21);
+                Slk2_SetState(p, 0x21);
             }
         }
     }
