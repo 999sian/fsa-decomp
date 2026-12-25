@@ -69,14 +69,28 @@ static inline f32 Slr3_Rand01() {
     return Slr3_NextRandom(lbl_8053AAF8);
 }
 
-/* Count the five timers at 0x234 down to 0. */
-static inline void Slr3_TickTimers(char* self) {
-    for (s32 i = 0; i < 5; i++) {
-        s32* timer = (s32*)(self + 0x234) + i;
-        if (*timer > 0) {
-            *timer -= 1;
-        }
-    }
+/* Move the tip (0x314) a tenth of the way to its target (0x320). */
+static inline void Slr3_StepTip(char* self, f32 stepX, f32 stepY) {
+    ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, stepX);
+    ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, stepY);
+}
+
+static inline void Slr3_FollowTarget(char* self) {
+    f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+    f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+    dx = std::fabsf(dx);
+    dy = std::fabsf(dy);
+    dx = 0.1f * dx;
+    dy = 0.1f * dy;
+    Slr3_StepTip(self, dx, dy);
+}
+
+/* Bring the tip's scale to `scale`; true once the tip is at its target. */
+static inline bool Slr3_TipArrived(char* self, f32 scale) {
+    f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+    f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+    ApproachClamped((f32*)(self + 0x27c), scale, 0.1f, 0.1f);
+    return std::sqrtf(dx * dx + dy * dy) < 2.0f;
 }
 
 /* Random wait of 50 to 99 ticks. */
