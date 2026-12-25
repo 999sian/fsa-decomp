@@ -1699,7 +1699,7 @@ extern "C" void fn_803C0A34(char* menuObject) {
 #pragma opt_propagation reset
 // Restarts the slide/fade-in of the file cursor, the selected file's info (or message-box) panes,
 // the cursor and the first two buttons, then switches the file select menu to state 0x16.
-extern "C" void fn_803C1054(u8* this_) {
+extern "C" void FileSelect_StartCopy(u8* this_) {
     FileSelectMenu* menu = (FileSelectMenu*)this_;
     *((u8*)menu->mMessageBoxPane->pane + 0xb0) = 1;
     PaneState_MoveFromCenter(menu->mFileCursorPane, -300.0f, 0.0f);
@@ -2969,7 +2969,7 @@ extern "C" void fn_803C70B8(u8* p) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_803C1054(u8* p);
+extern "C" void FileSelect_StartCopy(u8* p);
 extern "C" void fn_803C02CC(u8* p);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
@@ -2998,7 +2998,7 @@ extern "C" void fn_803C7CA0(u8* p) {
         } else {
             if (Pad_IsTriggered(lbl_8053AD30, 0x100, 1) != 0) {
                 if (p[0x114] == 0) {
-                    fn_803C1054(p);
+                    FileSelect_StartCopy(p);
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
                     *(s32*)(p + 0x80) = 0;
