@@ -2025,7 +2025,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
         return 1;
     case 0x2001e:
         if (p->cur > p->lineTab[p->layout->m15c] && data[0] < 5) {
-            snprintf(buf, 30, lbl_80475DC8, p->layout->setColor(lbl_80475D64[data[0]]));
+            msgFormatColor(buf, p->layout->m154 = lbl_80475D64[data[0]]);
             strcat(p->str2c0, buf);
             if ((p->layout->font->flags & 0x40) != 0 || *((u8*)p->layout + 0x1a2) == 0) {
                 snprintf(buf, 30, lbl_80475DC8, 0xff);
