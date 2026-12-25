@@ -11,7 +11,7 @@ extern "C" const int lbl_8046C400[][6];
 extern float lbl_80540760;
 extern const float lbl_8054075C;
 extern "C" float* GetPlayerPosition(int i);
-extern "C" unsigned char* fn_802D6A9C(void);
+extern "C" unsigned char* GetAreaManager(void);
 extern "C" void fn_801F0D20(void* this_, int a);
 
 struct TVec3f {
@@ -228,7 +228,7 @@ extern "C" void fn_8029C9AC(void* actorOrCamera)
             char* roomOffset;
             *(int*)(actor + 0x234) -= 1;
             roomOffset = *(char**)(actor + 4);
-            if (*(unsigned char*)(roomOffset + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
+            if (*(unsigned char*)(roomOffset + ((int)GetAreaManager() + 0x10000) + 0x31df) != 0) {
                 if (*(unsigned char*)(actor + 0x24c) != 0) {
                     *(int*)(actor + 0x230) = 0x3f;
                 } else {
@@ -263,7 +263,7 @@ extern "C" void fn_8029C9AC(void* actorOrCamera)
             }
             {
                 char* roomOffset = *(char**)(actor + 4);
-                if (*(unsigned char*)(roomOffset + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
+                if (*(unsigned char*)(roomOffset + ((int)GetAreaManager() + 0x10000) + 0x31df) != 0) {
                     *(int*)(actor + 0x23c) = 5;
                     goto setAnimation;
                 }
@@ -364,7 +364,7 @@ setAnimation:
     }
     {
         char* roomOffset = *(char**)(actor + 4);
-        if (*(unsigned char*)(roomOffset + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
+        if (*(unsigned char*)(roomOffset + ((int)GetAreaManager() + 0x10000) + 0x31df) != 0) {
             if (*(unsigned char*)(actor + 0x24c) != 0) {
                 *(int*)(actor + 0x230) = 0x3f;
             } else {
@@ -405,12 +405,12 @@ extern "C" void fn_8022CF08(int a);
 extern "C" float* GetPlayerPosition(int i);
 extern "C" int fn_8022CAF8(int a);
 extern "C" void fn_801F0D20(void* this_, int a);
-extern "C" unsigned char* fn_802D6A9C(void);
+extern "C" unsigned char* GetAreaManager(void);
 extern "C" int* GetActorPool(void);
 
 // Byte 0x131df + room: the room is seen from the side.
 static inline unsigned char isSideViewRoom(int room) {
-    return *(unsigned char*)(room + ((int)fn_802D6A9C() + 0x10000) + 0x31df);
+    return *(unsigned char*)(room + ((int)GetAreaManager() + 0x10000) + 0x31df);
 }
 
 static inline int getActorCount() {

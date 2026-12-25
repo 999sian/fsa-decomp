@@ -67,7 +67,7 @@ extern "C" void fn_80215BCC(void* q, s32 a);
 extern "C" void fn_803894BC(s32 obj, s32 a);
 extern "C" void fn_8022FE80(s32 obj, u32 a, u32 b, s32 c, s32 d);
 extern "C" void fn_80230534(s32 a);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D7844(u8* cfg, s32 a, s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
@@ -358,7 +358,7 @@ extern "C" void fn_801EBE7C(char* p) {
         if (fn_803865B8(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
             fn_80230534(0);
             for (i = 0; i < 4; i++) {
-                fn_802D7844(fn_802D6A9C(), 0, i);
+                fn_802D7844(GetAreaManager(), 0, i);
             }
             if (*(u32*)(p + 0x230) & 0x2000) {
                 i = *(s32*)(p + 0x2b0);
@@ -416,7 +416,7 @@ extern "C" void* fn_801ED144(char* p) {
     return p;
 }
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_80215E48(void* p, s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
@@ -474,7 +474,7 @@ extern "C" void Hrmn_CheckFinishLine(char* minigame) {
     }
     crossedCount = 0;
     room = *(s32*)(minigame + 0x4);
-    u8* cfg = fn_802D6A9C();
+    u8* cfg = GetAreaManager();
     f32* view;
     if (room < 8) {
         view = (f32*)(cfg + 0xcc);
@@ -602,7 +602,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
     case 7: {
         remainingOrIndex = *(s32*)(minigame + 0x2ac);
         if (remainingOrIndex != 0) {
-            fn_802D8050(fn_802D6A9C(), remainingOrIndex, 1, 0xff);
+            fn_802D8050(GetAreaManager(), remainingOrIndex, 1, 0xff);
         }
         for (remainingOrIndex = 0; remainingOrIndex < *(s32*)(minigame + 0x2a8); remainingOrIndex++) {
             if (fn_80236B50(remainingOrIndex)) {
@@ -611,7 +611,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
         }
         fn_8022B064();
         remainingOrIndex = *(s32*)(minigame + 0x4);
-        u8* roomData = fn_802D6A9C();
+        u8* roomData = GetAreaManager();
         if (remainingOrIndex < 8) {
             roomBounds = (f32*)(roomData + 0xcc);
         } else {
@@ -680,7 +680,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
     case 13: {
         countOrFlag = *(s32*)(minigame + 0x2ac);
         if (countOrFlag != 0) {
-            fn_802D8050(fn_802D6A9C(), countOrFlag, 0, 0xff);
+            fn_802D8050(GetAreaManager(), countOrFlag, 0, 0xff);
         }
         fn_8022AF78();
         for (remainingOrIndex = 0; remainingOrIndex < 4; remainingOrIndex++) {

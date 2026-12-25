@@ -39,7 +39,7 @@ struct Mgr {
     u8 pad[0x6748];
     u32 mCount[8];
 };
-extern "C" Mgr* fn_802D6A9C(void);
+extern "C" Mgr* GetAreaManager(void);
 extern "C" void fn_80138B7C(void* game);
 extern u8* gSoundMgr;
 extern void* lbl_8053AAF8;
@@ -55,10 +55,10 @@ extern "C" void fn_802ABCD8(CountTriggerActor* this_) {
     u32 total = 0;
     if (this_->mScopeMode == 0) {
         for (s32 i = 0; i < 8; i++) {
-            total += fn_802D6A9C()->mCount[i];
+            total += GetAreaManager()->mCount[i];
         }
     } else {
-        total = fn_802D6A9C()->get(this_->mRoomId);
+        total = GetAreaManager()->get(this_->mRoomId);
     }
     if (total >= this_->mTargetCount) {
         ((ActorV*)this_)->s10(0xff, 1);

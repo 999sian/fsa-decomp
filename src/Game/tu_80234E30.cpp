@@ -22,7 +22,7 @@ struct PlayerMgr {
 
 extern "C" PlayerMgr* lbl_8053AC90;
 extern "C" const f32 lbl_80540008;
-extern "C" char* fn_802D6A9C();
+extern "C" char* GetAreaManager();
 extern "C" u8 Player_IsEnabled(int idx);
 extern "C" u8 Player_GetCapabilityFlag(Player* p);
 extern "C" int fn_80247B9C(Player*);
@@ -1513,7 +1513,7 @@ u16 GetPlayerScreenY(int player, int viewer) {
     if (!isPlayerEnabled(player)) return 0xe0;
     if (!isPlayerEnabled(viewer)) return 0xe0;
     int room = get3B4(player);
-    char* stage = fn_802D6A9C();
+    char* stage = GetAreaManager();
     f32* origin;
     if (room < 8) origin = (f32*)(stage + 0xcc);
     else origin = (f32*)(stage + 0xdc);
@@ -1527,7 +1527,7 @@ u16 GetPlayerScreenX(int idx, int view) {
     if (!isPlayerEnabled(idx)) return 0;
     if (!isPlayerEnabled(view)) return 0;
     int k = get3B4(idx);
-    char* room = fn_802D6A9C();
+    char* room = GetAreaManager();
     f32* base;
     if (k < 8) base = (f32*)(room + 0xcc);
     else base = (f32*)(room + 0xdc);

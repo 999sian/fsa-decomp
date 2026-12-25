@@ -97,7 +97,7 @@ struct VActor {
     virtual u8 v11(void);
 };
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void Alce_UpdateKind1(char* p);
 extern "C" void fn_8019D2AC(char* p);
 extern "C" void Alce_HitRoomEnemies(char* p);
@@ -105,7 +105,7 @@ extern "C" void fn_801F0D20(char* p, s32 n);
 extern void* lbl_8053AB10;
 extern "C" void fn_8019D12C(char* this_) {
     s32 n = *(s32*)(this_ + 0x4);
-    char* base = (char*)fn_802D6A9C();
+    char* base = (char*)GetAreaManager();
     u32* src;
     if (n < 8) {
         src = (u32*)(base + 0xcc);
@@ -192,7 +192,7 @@ extern "C" void fn_8019D2AC(char* p) {
             fn_80134DE4(lbl_8053AAF8, 2, 0);
         }
         if (*(s32*)(p + 0x24c) < 0x5a) {
-            fn_802D79E8(fn_802D6A9C(), *(u32*)(p + 4), 0, 8.0f, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(u32*)(p + 4), 0, 8.0f, 0.0f);
             return;
         }
         *(s32*)(p + 0x24c) = 2;
@@ -325,7 +325,7 @@ extern "C" void Alce_UpdateKind1(char* this_) {
         Actor_PlaySound(this_, 0x3005b, 0);
         ++*(s32*)(this_ + 0x24c);
         if (*(s32*)(this_ + 0x24c) == 190) {
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 4), 0, lbl_8053E448, lbl_8053E440);
+            fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 4), 0, lbl_8053E448, lbl_8053E440);
             Actor_PlaySound(this_, 0x3005c, 0);
             Alce_HitRoomEnemies(this_);
         } else {

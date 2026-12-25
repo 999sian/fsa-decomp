@@ -55,7 +55,7 @@ extern "C" void __dt__10JUTTextureFv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" void __dla__FPv(void*);
 extern "C" u8 lbl_804AA858[];
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void load__10JUTTextureF11_GXTexMapID(void*,s32);
 extern "C" void fn_803004C0(void);
 struct Tu802F5040ResMgr {
@@ -1033,7 +1033,7 @@ GXSetNumTexGens(2);
             flag = (*(s32*)(mgr + 0x4c) == 0x7 || *(s32*)(mgr + 0x4c) == 0x8 || *(s32*)(mgr + 0x4c) == 0x9 || *(s32*)(mgr + 0x4c) == 0x16 || *(s32*)(mgr + 0x4c) == 0xa || *(s32*)(mgr + 0x4c) == 0xb || *(s32*)(mgr + 0x4c) == 0xc) ? true : false;
         }
         if (flag && *(void**)(mgr + 0x4) != NULL) {
-            idx = *(s32*)((u8*)fn_802D6A9C() + 0x50);
+            idx = *(s32*)((u8*)GetAreaManager() + 0x50);
         } else {
             idx = 0;
         }
@@ -1180,8 +1180,8 @@ extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr) {
     f27*=lbl_8054152C;
     f26*=lbl_8054152C;
 
-if(ent&&ent[0x23]&&!*(void**)(ent+0x18)&&!fn_802DCD0C(fn_802D6A9C())) {
-f32 x=pos[0],y=pos[1]-pos[2];u8* mgr=(u8*)fn_802D6A9C();
+if(ent&&ent[0x23]&&!*(void**)(ent+0x18)&&!fn_802DCD0C(GetAreaManager())) {
+f32 x=pos[0],y=pos[1]-pos[2];u8* mgr=(u8*)GetAreaManager();
 bool inside=false;if(x>=*(f32*)(mgr+0xcc)&&y>=*(f32*)(mgr+0xd0)&&x<*(f32*)(mgr+0xd4)&&y<*(f32*)(mgr+0xd8))inside=true;
 if(inside){
 f32 unitU=lbl_80541510/w,unitV=lbl_80541510/h;
@@ -1211,7 +1211,7 @@ u8* mgr=(u8*)lbl_8053AAF8;bool flag;
 if(mgr[0x7f]) {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11;flag=v!=0;}
 else {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11||*(s32*)(mgr+0x4c)==12;flag=v!=0;}
 s32 idx;
-if(flag&&*(void**)(mgr+4))idx=*(s32*)((u8*)fn_802D6A9C()+0x50);else idx=0;
+if(flag&&*(void**)(mgr+4))idx=*(s32*)((u8*)GetAreaManager()+0x50);else idx=0;
 load__10JUTTextureF11_GXTexMapID(((void**)(this_+0xe428))[idx],1);
 GXSetTevOrder((GXTevStageID)2,(GXTexCoordID)1,(GXTexMapID)1,(GXChannelID)255);
 GXSetTevColorIn((GXTevStageID)2,(GXTevColorArg)15,(GXTevColorArg)0,(GXTevColorArg)8,(GXTevColorArg)15);
@@ -1256,7 +1256,7 @@ u8* mgr=(u8*)lbl_8053AAF8;bool flag;
 if(mgr[0x7f]) {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11;flag=v!=0;}
 else {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11||*(s32*)(mgr+0x4c)==12;flag=v!=0;}
 s32 idx;
-if(flag&&*(void**)(mgr+4))idx=*(s32*)((u8*)fn_802D6A9C()+0x50);else idx=0;
+if(flag&&*(void**)(mgr+4))idx=*(s32*)((u8*)GetAreaManager()+0x50);else idx=0;
 load__10JUTTextureF11_GXTexMapID(((void**)(this_+0xe428))[idx],1);
 GXSetTevOrder((GXTevStageID)1,(GXTexCoordID)1,(GXTexMapID)1,(GXChannelID)255);
 GXSetTevColorIn((GXTevStageID)1,(GXTevColorArg)15,(GXTevColorArg)0,(GXTevColorArg)8,(GXTevColorArg)15);
@@ -1308,7 +1308,7 @@ u8* mgr=(u8*)lbl_8053AAF8;bool flag;
 if(mgr[0x7f]) {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11;flag=v!=0;}
 else {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11||*(s32*)(mgr+0x4c)==12;flag=v!=0;}
 s32 idx;
-if(flag&&*(void**)(mgr+4))idx=*(s32*)((u8*)fn_802D6A9C()+0x50);else idx=0;
+if(flag&&*(void**)(mgr+4))idx=*(s32*)((u8*)GetAreaManager()+0x50);else idx=0;
 load__10JUTTextureF11_GXTexMapID(((void**)(this_+0xe428))[idx],1);
 GXSetTevOrder((GXTevStageID)1,(GXTexCoordID)1,(GXTexMapID)1,(GXChannelID)4);
 GXSetTevColorIn((GXTevStageID)1,(GXTevColorArg)15,(GXTevColorArg)0,(GXTevColorArg)8,(GXTevColorArg)15);
@@ -1920,7 +1920,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
     u8* base = lbl_8046F940;
 
     k = lbl_80541518;
-    c = (s8)*(u8*)GetStageTypeName(fn_802D6A9C());
+    c = (s8)*(u8*)GetStageTypeName(GetAreaManager());
     res = ((Tu802F5040ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x54494D47, (const char*)(base + 0x1888));
     *(s32*)(tex + 0x28) = 0;
     storeTIMG__10JUTTextureFPC7ResTIMGUc(tex, res, 0);
@@ -2464,7 +2464,7 @@ extern "C" void fn_802FC268(u8* self, JGeometry::TVec3<f32>* pos, s32 a, u16* id
     }
 }
 extern "C" void fn_8013B438(void* mgr);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void load__10JUTTextureF11_GXTexMapID(void* tex, s32 id);
 extern "C" u32 lbl_805414E8;
 extern "C" void fn_802FC80C(u8* this_) {
@@ -2506,7 +2506,7 @@ extern "C" void fn_802FC80C(u8* this_) {
             flag = (*(s32*)(mgr + 0x4c) == 0x7 || *(s32*)(mgr + 0x4c) == 0x8 || *(s32*)(mgr + 0x4c) == 0x9 || *(s32*)(mgr + 0x4c) == 0x16 || *(s32*)(mgr + 0x4c) == 0xa || *(s32*)(mgr + 0x4c) == 0xb || *(s32*)(mgr + 0x4c) == 0xc) ? true : false;
         }
         if (flag && *(void**)(mgr + 0x4) != NULL) {
-            idx = *(s32*)((u8*)fn_802D6A9C() + 0x50);
+            idx = *(s32*)((u8*)GetAreaManager() + 0x50);
         } else {
             idx = 0;
         }
@@ -3125,11 +3125,12 @@ extern "C" void fn_802FF3F0(u8* this_) {
         s32 h = ro->h;
         s32 w = ro->w;
         R rect;
+        rect.v[3] = h;
+        rect.v[2] = w;
         rect.v[0] = 0;
         rect.v[1] = 0;
-        rect.v[2] = w;
-        rect.v[3] = h;
-        *(R*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = rect;
+        u8* mgr = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        *(R*)(mgr + 0x144) = rect;
     }
     fn_802FC80C(this_);
     p = this_;

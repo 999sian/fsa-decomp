@@ -471,7 +471,7 @@ extern "C" void fn_80315EE8(char* p) {
 }
 
 extern "C" s32 Game_CountActivePlayers(void* game);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_8038470C(s32 slot, s32 msg);
 extern "C" void fn_803894BC(s32 slot, s32 v);
 extern "C" u8 fn_803865B8(s32 slot);
@@ -479,7 +479,7 @@ extern void* lbl_8053AED0;
 extern "C" void fn_8043D874(void* mgr, s32 k, s32 a, s32 b);
 
 static inline u8 twtgPlayerFlag(const s32 i) {
-    char* rec = (char*)fn_802D6A9C();
+    char* rec = (char*)GetAreaManager();
     if (i >= 0 && i < 4) {
         return rec[0x131d8 + i];
     }
@@ -1296,7 +1296,7 @@ extern "C" void fn_803167F4(char* p) {
         *(f32*)(p + 0x260) = lbl_805418A8;
         *(f32*)(p + 0x264) = lbl_805418AC;
         for (s32 i = 0; i < 4; i++) {
-            fn_802D7844(fn_802D6A9C(), 0, i);
+            fn_802D7844(GetAreaManager(), 0, i);
         }
     } else if (*(s32*)(p + 0x230) == 3) {
         *(f32*)(p + 0x60) = lbl_805418B0;

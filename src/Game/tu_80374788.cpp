@@ -29,13 +29,12 @@ static inline void drawTypeSprite(Actor* actor, DrawRec* rec, s32 idx) {
 #pragma push
 #pragma optimization_level 3
 extern "C" void fn_803747E8(Actor* this_) {
+    s32 idx;
     DrawRec rec;
-    s32 idx = 0;
-    s32 type = *(s32*)((char*)this_ + 0x240);
-    if (type != 0) {
-        idx = type + 3;
-        rec.b1d = -1;
-        Actor_DrawSprite(this_, lbl_80475120, idx + 0x45, &rec, 0, lbl_80542ED8, lbl_80542ED8);
+    idx = 0;
+    if (*(s32*)((char*)this_ + 0x240) != 0) {
+        idx = *(s32*)((char*)this_ + 0x240) + 3;
+        drawTypeSprite(this_, &rec, idx);
     }
     fn_80307AC8(*(void**)((char*)this_ + 0x198), this_->field_04, (char*)this_ + 0xc, idx + 0x45, 0, 0, -1);
 }
@@ -118,7 +117,7 @@ extern "C" u16 getMapCellType(void*,s32);
 extern "C" s32 CountPlayersStandingOn(s32);
 extern "C" s32 fn_80238BC4(s32);
 extern "C" s32 fn_80239558(void*,s32,s32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D7584(void*,s32,u8);
 extern "C" void fn_80238E08(s32);
 extern "C" void Actor_PlaySound(Actor*,s32,s32);
@@ -226,7 +225,7 @@ extern "C" void fn_80374BAC(Actor* this_) {
     if (direction != (s32)(*(u32*)(p + 0x90) & 3)) return;
     if (!fn_80374964(this_, direction)) return;
     if (*(u8*)(p + 0x248) == 0) {
-        fn_802D7584(fn_802D6A9C(), *(s32*)(p + 0x16c), direction + 1);
+        fn_802D7584(GetAreaManager(), *(s32*)(p + 0x16c), direction + 1);
     }
     (*(JGeometry::TVec3f*)(p + 0xc)).add(step);
     if (fn_801F2618(this_, 0, 0)) {

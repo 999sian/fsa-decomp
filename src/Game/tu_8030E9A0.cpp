@@ -31,7 +31,7 @@ extern "C" char lbl_804AA9F0[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" u16 getMapCellType(f32* pos, u32 room);
 extern "C" u16 getMapTileId(f32* pos, u32 room);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" const f32 lbl_8054173C;
 extern "C" Actor* fn_8030E9A0(Actor* p, s16 n) {
     if (p) {
@@ -67,12 +67,12 @@ extern "C" u32 fn_8030EA2C(Actor* p, s32 room, f32* pos) {
     }
     if (kind != 0 && kind != 4 && kind != 5 && kind != 6 && kind != 7 && kind != 2 && kind != 3 && kind != 0xe && kind != 0x50 && kind != 0xc && kind != 0x27 && kind != 0x28 && kind != 0x29 && kind != 0x2a && kind != 0x2b && kind != 0x2c && kind != 0x2d && kind != 0x2e && kind != 0x2f && kind != 0x20 && kind != 0xd && kind != 0x3b && kind != 0x39 && kind != 0x3a && kind != 0x4c && kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24) {
         if (kind == 0x25) {
-            return fn_802D6A9C()[0x171] == 0;
+            return GetAreaManager()[0x171] == 0;
         }
         if (kind == 0x26) {
-            return fn_802D6A9C()[0x171] == 1;
+            return GetAreaManager()[0x171] == 1;
         }
-        if (kind != 0x22 || fn_802D6A9C()[0x170] == 1) {
+        if (kind != 0x22 || GetAreaManager()[0x170] == 1) {
             return 1;
         }
     }

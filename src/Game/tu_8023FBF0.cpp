@@ -226,7 +226,7 @@ inline s32 countSharingT(const char* p) {
     return c;
 }
 
-extern "C" char* fn_802D6A9C(void);
+extern "C" char* GetAreaManager(void);
 extern "C" s32 fn_80234004(s32);
 extern "C" s32 fn_8022CAF8(s32);
 
@@ -308,7 +308,7 @@ inline bool padCheck(char* p) {
 }
 
 inline f32* roomOffset(s32 room) {
-    char* r = fn_802D6A9C();
+    char* r = GetAreaManager();
     return room < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
 }
 
@@ -505,7 +505,7 @@ bool fn_8026E5F8(char*, JGeometry::TVec2<f32>*);
 void PlayMenuSound(void*, u32, s32);
 s32 fn_8040305C(void*);
 void* fn_804033D4(s32);
-char* fn_802D6A9C(void);
+char* GetAreaManager(void);
 s32 Actor_CreateByID(void* mgr, u32 id, void* owner, void* pos, u32 param, s32 a, s32 b);
 void fn_8024D134(char*);
 s32 fn_8022CAF8(s32);
@@ -559,7 +559,7 @@ void Player_UpdateTrailAndMove(char* player) {
     entry = player;
     for (; i < 0x31; i++, entry += sizeof(TrailPos)) {
         room = S32(player, 0x3b4);
-        SceneRooms* scene = (SceneRooms*)fn_802D6A9C();
+        SceneRooms* scene = (SceneRooms*)GetAreaManager();
         if (scene->getFlag(room) != 0) {
             // Height of trail entry i (pos[i].y) above ground, or two grounded entries in a row.
             if (F32(entry, 0x40) > lbl_80540034) { airborne = 1; break; }
@@ -765,14 +765,14 @@ inline s32 linkOrder(const char* p) {
 }
 inline bool isRoomReady(s32 room) {
     bool r = true;
-    if (room != 8 && !fn_802D7804(fn_802D6A9C(), room, 1)) {
+    if (room != 8 && !fn_802D7804(GetAreaManager(), room, 1)) {
         r = false;
     }
     return r;
 }
 inline bool isOtherRoomGone(char* p) {
     bool r = false;
-    if (inOtherRoom(p) && !fn_802D7804(fn_802D6A9C(), S32(p, 0x3b4), 1)) {
+    if (inOtherRoom(p) && !fn_802D7804(GetAreaManager(), S32(p, 0x3b4), 1)) {
         r = true;
     }
     return r;
@@ -1682,7 +1682,7 @@ void fn_802422D0(char* p) {
         fn_80270948(p, (const TrailPos*)GetPlayerPosition(lbl_8053A190));
     } else {
         JGeometry::TBox2<f32> box;
-        box = *(JGeometry::TBox2<f32>*)(fn_802D6A9C() + 0xcc);
+        box = *(JGeometry::TBox2<f32>*)(GetAreaManager() + 0xcc);
         if (S32(p, 0x3b4) < 8) {
             f32 y;
             f32 x = F32(p, 8);
@@ -2019,14 +2019,14 @@ inline bool padActive(char* p) {
 
 
 inline bool roomFlag(const int& room) {
-    return U8(fn_802D6A9C() + 0x131df, room) != 0;
+    return U8(GetAreaManager() + 0x131df, room) != 0;
 }
 inline bool roomFlagOf(int room, char* m) {
     return U8(m + 0x131df, room) != 0;
 }
 inline bool roomEnabled2(char* p) {
     int room = S32(p, 0x3b4);
-    return roomFlagOf(room, fn_802D6A9C());
+    return roomFlagOf(room, GetAreaManager());
 }
 inline bool roomEnabled3(char* p) {
     int room = S32(p, 0x3b4);
@@ -2110,7 +2110,7 @@ BOOL fn_80245238(char* p) {
         return 1;
     }
     s32 room = S32(p, 0x3b4);
-    if (U8(fn_802D6A9C() + 0x131df, room) != 0 && PADF(fn_80309D6C, 0x200)) {
+    if (U8(GetAreaManager() + 0x131df, room) != 0 && PADF(fn_80309D6C, 0x200)) {
         return 1;
     }
     return 0;
@@ -2723,7 +2723,7 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
     if (sharingCount > 1 && U8(player, 0x1216) != 1 && U8(player, 0xcfe) != 1 &&
         (U8(lbl_8053AAF8, 0x7e) == 0 || U8(player, 0xcfe) != 1)) {
         s32 leaderRoom = GetPlayerRoom(fn_8022EA0C(S32(player, 4)));
-        u8 (*roomData)[0x10000] = (u8(*)[0x10000])fn_802D6A9C();
+        u8 (*roomData)[0x10000] = (u8(*)[0x10000])GetAreaManager();
         if (roomData[1][leaderRoom + 0x31df] != 0 && formation != 4) {
             formation = 5;
         }
@@ -2784,7 +2784,7 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
                         trail->pos[index].z = trailPosition[2];
                         trail->onGround[index] = fn_8023E45C(fn_8022EA0C(S32(player, 4)), 0);
                     }
-                    if (!fn_802DCD0C(fn_802D6A9C())) {
+                    if (!fn_802DCD0C(GetAreaManager())) {
                         U8(player, 0x1216) = 1;
                     }
                 }
@@ -2897,17 +2897,17 @@ void fn_802520C0(char* player, s32* direction) {
         F32(player, TRANSITION_END_Z) = F32(player, TRANSITION_Z);
         F32(player, TRANSITION_END_Z) = 0.0f;
         if (direction[0] == 1 && direction[1] == 0) {
-            char* area = fn_802D6A9C();
+            char* area = GetAreaManager();
             f32 inset = AREA_TRANSITION_INSET;
             F32(player, TRANSITION_END_X) = inset + F32(area, AREA_BOUNDS_MIN_X);
         } else if (direction[0] == -1 && direction[1] == 0) {
-            F32(player, TRANSITION_END_X) = F32(fn_802D6A9C(), AREA_BOUNDS_MAX_X) - AREA_TRANSITION_INSET;
+            F32(player, TRANSITION_END_X) = F32(GetAreaManager(), AREA_BOUNDS_MAX_X) - AREA_TRANSITION_INSET;
         } else if (direction[0] == 0 && direction[1] == 1) {
-            char* area = fn_802D6A9C();
+            char* area = GetAreaManager();
             f32 inset = AREA_TRANSITION_INSET;
             F32(player, TRANSITION_END_Y) = inset + F32(area, AREA_BOUNDS_MIN_Y);
         } else if (direction[0] == 0 && direction[1] == -1) {
-            F32(player, TRANSITION_END_Y) = F32(fn_802D6A9C(), AREA_BOUNDS_MAX_Y) - AREA_TRANSITION_INSET;
+            F32(player, TRANSITION_END_Y) = F32(GetAreaManager(), AREA_BOUNDS_MAX_Y) - AREA_TRANSITION_INSET;
         }
     }
 }
@@ -2938,7 +2938,7 @@ void fn_8025250C(char* p) {
         return;
     }
     JGeometry::TBox2<f32> box;
-    box = *(JGeometry::TBox2<f32>*)(fn_802D6A9C() + 0xcc);
+    box = *(JGeometry::TBox2<f32>*)(GetAreaManager() + 0xcc);
     if (F32(p, 0x8) <= lbl_80540070 + box.i.x) {
         F32(p, 0x8) = lbl_80540070 + box.i.x;
     } else if (F32(p, 0x8) >= box.f.x - lbl_80540070) {
@@ -2961,12 +2961,12 @@ s32 fn_802527B0(char* player, s32* exitDirection) {
     JGeometry::TVec3<f32> position = V3(player, 0x8);
     if (!fn_8025F448(player) && position.z > lbl_80540070) return 0;
     JGeometry::TBox2<f32> roomBounds;
-    roomBounds = *(JGeometry::TBox2<f32>*)(fn_802D6A9C() + 0xcc);
+    roomBounds = *(JGeometry::TBox2<f32>*)(GetAreaManager() + 0xcc);
     if (position.x <= lbl_80540078 + roomBounds.i.x) {
         if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C82C(S32(player, 0x4)) < lbl_80540034 || (u8)fn_80225EF4(&position, 0)) {
             JGeometry::TVec2<f32> tilePosition(lbl_80540050 + roomBounds.i.x, position.y);
             u16 tileType = fn_802265FC(&tilePosition, S32(player, 0x3b4));
-            if (tileType == 1 || (tileType == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
+            if (tileType == 1 || (tileType == 0x22 && U8(GetAreaManager(), 0x170) == 1)) return 0;
             exitDirection[0] = -1; exitDirection[1] = 0; return 1;
         }
     }
@@ -2974,7 +2974,7 @@ s32 fn_802527B0(char* player, s32* exitDirection) {
         if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C82C(S32(player, 0x4)) > lbl_80540034 || (u8)fn_80225EF4(&position, 0)) {
             JGeometry::TVec2<f32> tilePosition(roomBounds.f.x - lbl_80540050, position.y);
             u16 tileType = fn_802265FC(&tilePosition, S32(player, 0x3b4));
-            if (tileType == 1 || (tileType == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
+            if (tileType == 1 || (tileType == 0x22 && U8(GetAreaManager(), 0x170) == 1)) return 0;
             exitDirection[0] = 1; exitDirection[1] = 0; return 1;
         }
     }
@@ -2982,7 +2982,7 @@ s32 fn_802527B0(char* player, s32* exitDirection) {
         if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C76C(S32(player, 0x4)) > lbl_80540034 || (u8)fn_80225EF4(&position, 0)) {
             JGeometry::TVec2<f32> tilePosition(position.x, lbl_80540050 + roomBounds.i.y);
             u16 tileType = fn_802265FC(&tilePosition, S32(player, 0x3b4));
-            if (tileType == 1 || (tileType == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
+            if (tileType == 1 || (tileType == 0x22 && U8(GetAreaManager(), 0x170) == 1)) return 0;
             exitDirection[0] = 0; exitDirection[1] = -1; return 1;
         }
     }
@@ -2990,7 +2990,7 @@ s32 fn_802527B0(char* player, s32* exitDirection) {
         if (U8(lbl_8053AAF8, 0x7e) != 0 || fn_8022C76C(S32(player, 0x4)) < lbl_80540034 || (u8)fn_80225EF4(&position, 0)) {
             JGeometry::TVec2<f32> tilePosition(position.x, roomBounds.f.y - lbl_80540050);
             u16 tileType = fn_802265FC(&tilePosition, S32(player, 0x3b4));
-            if (tileType == 1 || (tileType == 0x22 && U8(fn_802D6A9C(), 0x170) == 1)) return 0;
+            if (tileType == 1 || (tileType == 0x22 && U8(GetAreaManager(), 0x170) == 1)) return 0;
             exitDirection[0] = 0; exitDirection[1] = 1; return 1;
         }
     }
@@ -3648,7 +3648,7 @@ void fn_8024BDBC(char* p) {
         tmp.x=F32(p,8);
         tmp.y=F32(p,0xc);
         tmp.z=F32(p,0x10);
-        char* m=fn_802D6A9C();
+        char* m=GetAreaManager();
         tmp.add(JGeometry::TVec3<f32>(F32(m,0xcc),F32(m,0xd0),lbl_80540034));
         fn_8015F8FC(PTR(lbl_8053AB10,0x30),0,&tmp,5);
     } else {
@@ -3664,7 +3664,7 @@ u8 Player_GetField_0xce8(char* p) { return U8(p, 0xce8); }
 BOOL fn_8024C35C(char* p) { return S32(p, 0x3b4) >= 8 ? 1 : 0; }
 JGeometry::TVec3<f32>* fn_8024C378(char* p) {
     if (S32(p, 0x3b4) == 8) {
-        char* r = fn_802D6A9C();
+        char* r = GetAreaManager();
         f32 x = F32(r, 0xcc);
         f32 y = F32(r, 0xd0);
         f32* o = roomOffset(S32(p, 0x3b4));
@@ -4120,11 +4120,11 @@ updatePosition:
             const char* __restrict q;
             const char* __restrict src;
             if (S32(this_, 0x3B4) == 8) {
-                char* m = fn_802D6A9C();
+                char* m = GetAreaManager();
                 f32 mx = F32(m, 0xCC);
                 f32 my = F32(m, 0xD0);
                 s32 n = S32(this_, 0x3B4);
-                char* r = fn_802D6A9C();
+                char* r = GetAreaManager();
                 q = (n < 8) ? r + 0xCC : r + 0xDC;
                 f32 qx = F32(q, 0);
                 f32 qy = F32(q, 4);
@@ -4477,7 +4477,7 @@ extern "C" void fn_8024F0E8(char* player, s32 soundId) {
         u32 soundRequest = soundId;
         void* soundHandle = PTR(player, 0x1254);
         ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
-    } else if (fn_802D7804(fn_802D6A9C(), S32(player, 0x3b4), 0x800)) {
+    } else if (fn_802D7804(GetAreaManager(), S32(player, 0x3b4), 0x800)) {
         if (S32(player, 0x3b4) < 8) {
             U8(PTR(player, 0x1250), 0x44) = 0;
             U8(PTR(player, 0x1250), 0x45) = 0;
@@ -4493,7 +4493,7 @@ extern "C" void fn_8024F0E8(char* player, s32 soundId) {
         }
     } else if (S32(player, 0x3b4) < 8) {
         U8(PTR(player, 0x1250), 0x44) = 0;
-        if (fn_802D7948(fn_802D6A9C()) == 1) U8(PTR(player, 0x1250), 0x45) = 2;
+        if (fn_802D7948(GetAreaManager()) == 1) U8(PTR(player, 0x1250), 0x45) = 2;
         else U8(PTR(player, 0x1250), 0x45) = 0;
         u32 soundRequest = soundId;
         void* soundHandle = PTR(player, 0x1250);
@@ -4505,10 +4505,10 @@ extern "C" void fn_8024F0E8(char* player, s32 soundId) {
         void* soundHandle = PTR(player, 0x1250);
         ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
     } else {
-        char* roomManager = fn_802D6A9C();
+        char* roomManager = GetAreaManager();
         if (S32(player, 0x3b4) < S32(roomManager, 0x54)) {
             U8(PTR(player, 0x1254), 0x44) = 1;
-            if (fn_802D7948(fn_802D6A9C()) == 1) U8(PTR(player, 0x1254), 0x45) = 2;
+            if (fn_802D7948(GetAreaManager()) == 1) U8(PTR(player, 0x1254), 0x45) = 2;
             else U8(PTR(player, 0x1254), 0x45) = 1;
             u32 soundRequest = soundId;
             void* soundHandle = PTR(player, 0x1254);
@@ -5296,7 +5296,7 @@ void Player_Update(char* p) {
     if (r == 5) return;
     if (fn_80250D30(p)) return;
     s32 room = S32(p, 0x3b4);
-    if (U8((char*)fn_802D6A9C(), 0x131df + room)) return;
+    if (U8((char*)GetAreaManager(), 0x131df + room)) return;
     if (!fn_802341D0(S32(p, 4))) return;
 
     f32 x = lbl_80540034;
@@ -5514,8 +5514,8 @@ void Player_PreUpdate(char* p) {
 #pragma opt_lifetimes reset
 struct PlayerKills { u8 pad[0xc1c]; s32 m[13]; };
 inline void initItemState(char* p) {
-    S32(p, 0xc10) = S32(fn_802D6A9C(), 0x48);
-    S32(p, 0xc14) = S32(fn_802D6A9C(), 0x4c);
+    S32(p, 0xc10) = S32(GetAreaManager(), 0x48);
+    S32(p, 0xc14) = S32(GetAreaManager(), 0x4c);
     S32(p, 0xc18) = 1;
     U8(p, 0xb7a) = 0;
     U8(p, 0xb7b) = 0;
@@ -5584,8 +5584,8 @@ inline BOOL stageCleared(s32 a, s32 b) {
 }
 
 inline BOOL curStageCleared() {
-    s32 a = S32(fn_802D6A9C(), 4);
-    s32 b = S32(fn_802D6A9C(), 8);
+    s32 a = S32(GetAreaManager(), 4);
+    s32 b = S32(GetAreaManager(), 8);
     return stageCleared(a, b);
 }
 
@@ -6153,8 +6153,8 @@ void fn_80254744(char* p) {
     }
     fn_8030BD3C(PTR(p, 0xbec), S32(p, 0x4));
     if (U8(p, 0xcfe) == 1) {
-        s32 row = S32(fn_802D6A9C(), 4);
-        s32 col = S32(fn_802D6A9C(), 8);
+        s32 row = S32(GetAreaManager(), 4);
+        s32 col = S32(GetAreaManager(), 8);
         if (stageCleared(row, col) == FALSE) {
             fn_8024DCD0(p);
             warpTo(p, V3(p, 0x8), 0xc3, 0xff, -0x80, -0x80, 1);

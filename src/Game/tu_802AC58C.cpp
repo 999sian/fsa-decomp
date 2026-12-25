@@ -31,13 +31,13 @@ extern "C" void* fn_802AC58C(SpawnPlacementActor* this_, s16 freeFlag) {
 extern "C" void fn_802AC5EC(void) {}
 extern "C" void fn_802AC5F0(void) {}
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_8023F1D4(int idx, void* pos, int a, int b, u8 c);
 static const s32 lbl_8046C890[4] = {2, 3, 0, 1};
 
 extern "C" void fn_802AC5F4(SpawnPlacementActor* this_) {
     this_->mFormationMode = (this_->mSpawnParam >> 8) & 0xf;
-    if (fn_802D6A9C()[0x131f6] == 0 || fn_802D6A9C()[0x131f9] == 2) {
+    if (GetAreaManager()[0x131f6] == 0 || GetAreaManager()[0x131f9] == 2) {
         this_->mFormationMode = 0;
     }
     u32 params = this_->mSpawnParam;

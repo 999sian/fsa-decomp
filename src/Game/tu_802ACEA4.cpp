@@ -4,7 +4,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern "C" {
-void* fn_802D6A9C();
+void* GetAreaManager();
 void MapData_SetTile(void* mgr, s32 room, u32 key, s32 n);
 }
 
@@ -56,7 +56,7 @@ extern "C" Actor* fn_802ACEA4(Actor* p, s16 n) {
 #include "JSystem/JKernel/JKRFileLoader.h"
 extern "C" void fn_802F745C(void* mgr, Vec* pos, void* resource, DrawRec* rec);
 extern "C" void fn_802F6CF4(void* mgr, Vec* pos, void* resource, DrawRec* rec);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" f64 lbl_805408D0;
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
@@ -291,7 +291,7 @@ void fn_802D79E8(void* mgr, s32 room, s32 n, f32 a, f32 b);
 char* GetStageTypeName(void* mgr);
 }
 static inline Box4 platformRoomBox(s32 room) {
-    u8* mgr = (u8*)fn_802D6A9C();
+    u8* mgr = (u8*)GetAreaManager();
     return *(Box4*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
 }
 // Index of the map tile at (x, y), in pixels from the room's corner
@@ -309,11 +309,11 @@ static inline s32 platformTileIndex(s32 x, s32 y) {
     return ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
 }
 static inline JGeometry::TBox2f& platformRoomTBox(s32 room) {
-    u8* mgr = (u8*)fn_802D6A9C();
+    u8* mgr = (u8*)GetAreaManager();
     return *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
 }
 static inline void platformGetRoomBox(Box4& out, s32 room) {
-    u8* mgr = (u8*)fn_802D6A9C();
+    u8* mgr = (u8*)GetAreaManager();
     out = *(Box4*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
 }
 extern "C" const f32 lbl_805408EC;
@@ -421,7 +421,7 @@ extern "C" void fn_802ADC18(Actor* a) {
     case 1: {
         s32 n = *(s32*)(p + 0x238);
         if (n != 0) {
-            if (isRoomSwitchSet(fn_802D6A9C(), n)) *(s32*)(p + 0x230) = 2;
+            if (isRoomSwitchSet(GetAreaManager(), n)) *(s32*)(p + 0x230) = 2;
         } else {
             *(s32*)(p + 0x230) = 2;
         }
@@ -589,13 +589,13 @@ extern "C" void fn_802ADC18(Actor* a) {
             if (*(f32*)(p + 0x248) <= -3.2f) {
                 *(f32*)(p + 0x248) = -3.2f;
                 *(s32*)(p + 0x230) = 8;
-                fn_802D79E8(fn_802D6A9C(), a->field_04, 1, lbl_80540944, lbl_805408C8);
+                fn_802D79E8(GetAreaManager(), a->field_04, 1, lbl_80540944, lbl_805408C8);
                 v4.x = lbl_805408EC + (lbl_805408F0 + a->field_0C.x);
                 v4.y = lbl_805408EC + a->field_0C.y;
                 v4.z = lbl_805408C8;
                 SpawnParticleEffect(a->field_04, &v4, 0x263, 0, 0, 0, 0, 1, lbl_805408CC);
                 if (*(s32*)(p + 0x234) == 4) {
-                    char* name = GetStageTypeName(fn_802D6A9C());
+                    char* name = GetStageTypeName(GetAreaManager());
                     SpawnParticleEffect(a->field_04, &v4, 0x82, 1, 0, 0, 0, 1, lbl_805408CC);
                     SpawnParticleEffect(a->field_04, &v4, 0x83, 1, 0, 0, 0, 1, lbl_805408CC);
                     SpawnParticleEffect(a->field_04, &v4, 0x84, 1, 0, 0, 0, 1, lbl_805408CC);
@@ -702,7 +702,7 @@ extern "C" void fn_802AEE10(Actor* a) {
     if (*(s32*)(p + 0x234) >= 2) {
         tileX = a->field_0C.x;
         s32 room = a->field_04;
-        u8* mgr = (u8*)fn_802D6A9C();
+        u8* mgr = (u8*)GetAreaManager();
         // map origin of the TV (room < 8) or GBA screen
         Box4 bounds = *(Box4*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
         s32* rows = sBlockTileRows;

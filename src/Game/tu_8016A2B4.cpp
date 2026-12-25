@@ -96,7 +96,7 @@ extern "C" void fn_8016A7DC(void*, void*, const Vec*, s32, u8, u8, f32, f32);
 extern "C" void fn_8016ADE0(void*);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
-extern "C" void fn_802D6A9C();
+extern "C" void GetAreaManager();
 extern "C" u8 fn_802DCD0C();
 extern "C" u8 fn_80239D38();
 extern "C" u8 Player_IsEnabled(s32);
@@ -1420,7 +1420,7 @@ extern "C" void fn_8016DE30(u8* self) {
         if (self[0x1c4] == 0) {
             goto delete138;
         }
-        fn_802D6A9C();
+        GetAreaManager();
         if (fn_802DCD0C() == 0 && self[0x1bc] != 0) {
             goto delete138;
         }
@@ -1487,7 +1487,7 @@ extern "C" void fn_8016DE30(u8* self) {
         sel = flag != 0;
     }
     if (sel) {
-        fn_802D6A9C();
+        GetAreaManager();
         if (fn_802DCD0C() != 0) goto LAB;
     }
     if (lbl_8053AAF8[0x94] != 0 || lbl_8053AAF8[0x96] != 0) goto LAB;
@@ -1521,7 +1521,7 @@ extern "C" void fn_8016DE30(u8* self) {
         self[0x1DD] = 0;
     }
 LAB:
-    fn_802D6A9C();
+    GetAreaManager();
     self[0x1BC] = fn_802DCD0C();
 
     if (lbl_8053AAF8[0x7f] != 0) {

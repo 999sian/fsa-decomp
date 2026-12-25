@@ -3,7 +3,7 @@
 #include "types.h"
 
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -160,7 +160,7 @@ extern "C" void fn_8012CF5C(u8* this_) {
 extern "C" const f32 lbl_8053CC28;
 
 static inline void spawnBTBZInner(u8* this_) {
-    BTBZ_Box box = *(BTBZ_Box*)(fn_802D6A9C() + 0xCC);
+    BTBZ_Box box = *(BTBZ_Box*)(GetAreaManager() + 0xCC);
     f32 pos[3];
     f32 cy = box.y1;
     f32 cx = box.x1;

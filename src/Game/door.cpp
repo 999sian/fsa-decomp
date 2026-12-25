@@ -46,7 +46,7 @@ void Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 param, s32 a, 
 void Actor_PlaySound(char* p, u32 id, s32 a);
 void fn_801F0D20(char* p, s32 a);
 s32 fn_801F2718(char* p, u32 id);
-void* fn_802D6A9C(void);
+void* GetAreaManager(void);
 s32 fn_802D4C10(void* cfg, s32 room, u16 tile);
 void fn_802D7D00(void* cfg, s32 room, s32 idx, s32 open);
 u8 fn_802DCD0C(void* cfg);
@@ -223,9 +223,9 @@ extern "C" void fn_802C59D8(char* p) {
     case 3:
         if (d->type != 5 && (u32)(d->type - 6) > 1) {
             if (state == 3) {
-                idx = fn_802D4C10(fn_802D6A9C(), d->room, d->tile);
+                idx = fn_802D4C10(GetAreaManager(), d->room, d->tile);
                 if (idx != -1) {
-                    fn_802D7D00(fn_802D6A9C(), d->room, idx, 1);
+                    fn_802D7D00(GetAreaManager(), d->room, idx, 1);
                 }
             }
             s32 room = d->room;
@@ -364,7 +364,7 @@ extern "C" void fn_802C59D8(char* p) {
         }
         break;
     case 1:
-        if (!fn_802DCD0C(fn_802D6A9C()) && d->type == 0) {
+        if (!fn_802DCD0C(GetAreaManager()) && d->type == 0) {
             d->state = 4;
         } else {
             d->state = 2;
@@ -502,9 +502,9 @@ extern "C" void fn_802C59D8(char* p) {
         if (d->type == 0 && ((DoorStateVT*)p)->isTriggered()) {
             d->state = 6;
         } else {
-            s32 idx = fn_802D4C10(fn_802D6A9C(), d->room, d->tile);
+            s32 idx = fn_802D4C10(GetAreaManager(), d->room, d->tile);
             if (idx != -1) {
-                fn_802D7D00(fn_802D6A9C(), d->room, idx, 0);
+                fn_802D7D00(GetAreaManager(), d->room, idx, 0);
             }
             switch (d->size) {
             case 0:
@@ -741,7 +741,7 @@ extern "C" void* Actor_SetVec3_0x0(void* thisObj, f32 x, f32 y, f32 z) {
 
 // ---- fn_802C7CC8: DOOR init (vtable slot 1) ----
 extern "C" s32 fn_80226BC4(JGeometry::TVec2<f32>* pos, s32 room);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D49A8(void* cfg, s32 room, u16 tile);
 extern "C" u8 fn_802D4ADC(void* cfg, s32 room, u16 tile);
 extern const f32 lbl_80540D00;
@@ -893,20 +893,20 @@ extern "C" void fn_802C7CC8(DoorActor* door) {
     if ((type >= 1 && type <= 4) || type == 8) {
         s32 room = door->room;
         if (room < 8) {
-            if (fn_802D49A8(fn_802D6A9C(), room, door->tileIndex) == 1) {
+            if (fn_802D49A8(GetAreaManager(), room, door->tileIndex) == 1) {
                 door->state = 3;
                 ((DoorVT*)door)->open();
                 door->state = 5;
             }
         } else {
-            if (fn_802D4ADC(fn_802D6A9C(), room, door->tileIndex) == 1) {
+            if (fn_802D4ADC(GetAreaManager(), room, door->tileIndex) == 1) {
                 door->state = 3;
                 ((DoorVT*)door)->open();
                 door->state = 5;
             }
         }
     } else if (type >= 5) {
-        if (fn_802D4ADC(fn_802D6A9C(), door->room, door->tileIndex) == 1) {
+        if (fn_802D4ADC(GetAreaManager(), door->room, door->tileIndex) == 1) {
             door->state = 5;
         }
     } else {

@@ -75,7 +75,7 @@ extern f32 lbl_8053C4A8;
 extern f32 lbl_8053C4DC;
 extern s32 lbl_80464328[];
 extern "C" void Actor_FindNearestPlayer(void* this_, void* p, u16* a, s32* b, f32* c, s32* d, s32 e, s32 f);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void* GetParticleSystem();
@@ -128,7 +128,7 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
         SHBL_neg2(bounceVelocity, *(JGeometry::TVec3<f32>*)(actor + 0x3c));
         *(JGeometry::TVec3<f32>*)(actor + 0x3c) = bounceVelocity;
         *(f32*)(actor + 0x44) = 1.0f;
-        fn_802D79E8(fn_802D6A9C(), *(s32*)(actor + 4), 0, 4.0f, 0.0f);
+        fn_802D79E8(GetAreaManager(), *(s32*)(actor + 4), 0, 4.0f, 0.0f);
         u8* trailEmitter = *(u8**)(actor + 0x374);
         if (trailEmitter != 0) {
             *(u32*)(trailEmitter + 0xf4) |= 1;

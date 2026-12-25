@@ -88,7 +88,7 @@ struct GnefList8031 {
     u8 pad[8];
     u8* actors[1];
 };
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 v);
 extern "C" void fn_80458F9C(void* obj, s32 v);
 extern void* gSoundMgr;
@@ -166,7 +166,7 @@ extern "C" void fn_803129AC(Actor* p) {
     u8* other;
     switch (*(s32*)(self + 0x230)) {
     case 0:
-        if (!isRoomSwitchSet(fn_802D6A9C(), *(u32*)(self + 0x23c))) {
+        if (!isRoomSwitchSet(GetAreaManager(), *(u32*)(self + 0x23c))) {
             break;
         }
         fn_80458F9C(gSoundMgr, 0x3c);
@@ -519,7 +519,7 @@ extern "C" void fn_803129AC(Actor* p) {
     case 0x16:
         fn_80230534(0);
         fn_8022CC20(*(s32*)(self + 0x248));
-        fn_802D8050(fn_802D6A9C(), (*(u32*)(self + 0x90) >> 20) & 0x1f, 1, 0xff);
+        fn_802D8050(GetAreaManager(), (*(u32*)(self + 0x90) >> 20) & 0x1f, 1, 0xff);
         for (s32 j = 0; j < 4; j++) {
             fn_8022CA6C(j, 5, 1);
         }

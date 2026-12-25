@@ -295,7 +295,7 @@ extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" void Actor_FindNearestPlayer(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" u8 fn_801F6758(void*,s32,f32);
@@ -426,7 +426,7 @@ u8* obj=ActorPool_GetByHandle(GetActorPool(),idx);
 if(obj){JGeometry::TVec3f vel(lbl_805420E8,lbl_805420E8,lbl_8054212C);*(JGeometry::TVec3f*)(obj+0x3c)=vel;}
 }}
 *(u8*)(self + 0x11c)=0;break;
-case 4:if(isRoomSwitchSet(fn_802D6A9C(),*(s32*)(self + 0x250))){*(s32*)(self + 0x230)=0;*(s32*)(self + 0x238)=0;}break;
+case 4:if(isRoomSwitchSet(GetAreaManager(),*(s32*)(self + 0x250))){*(s32*)(self + 0x230)=0;*(s32*)(self + 0x238)=0;}break;
 }
 if(*(s32*)(self + 0x230)!=0 && *(s32*)(self + 0x230)!=4){
 f32 xpos=*(f32*)(self + 0xc); f32 ypos=*(f32*)(self + 0x10)-*(f32*)(self + 0x14); f32 y=ypos; JGeometry::TVec3f pos; pos.set(xpos,y,lbl_805420E8);
@@ -461,7 +461,7 @@ if(*(s32*)(self + 0x230)!=4) (*(s32*)(self + 0x238))++;
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(u8* p, s32 a, f32* b, s32 c, s32 d);
 extern "C" u16 getMapCellType(f32* a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" BOOL fn_8033B7FC(Actor* self, s32 a, f32* b) {
     s32 region = self->field_198;
     u8* base = static_cast<u8*>(fn_8020D58C());
@@ -472,13 +472,13 @@ extern "C" BOOL fn_8033B7FC(Actor* self, s32 a, f32* b) {
     if (code == 0 || code == 2 || code == 0x50) {
         return 0;
     }
-    if (code == 0x22 && static_cast<u8*>(fn_802D6A9C())[0x170] == 0) {
+    if (code == 0x22 && static_cast<u8*>(GetAreaManager())[0x170] == 0) {
         return 0;
     }
     if (code == 0x39) {
         return 0;
     }
-    if (code == 0x25 && static_cast<u8*>(fn_802D6A9C())[0x171] == 0) {
+    if (code == 0x25 && static_cast<u8*>(GetAreaManager())[0x171] == 0) {
         return 0;
     }
     if (code == 4) {
@@ -615,7 +615,7 @@ extern "C" void fn_8033BAC8(Actor* actor) {
         actor->field_68 = lbl_8054214C;
         actor->field_6C = lbl_8054214C;
         *(u16*)((u8*)actor + 0x25c) = 0x800;
-        *(void**)((u8*)actor + 0x288) = GetStageTypeName(fn_802D6A9C());
+        *(void**)((u8*)actor + 0x288) = GetStageTypeName(GetAreaManager());
         actor->field_114 = 2;
         break;
     case 3:
@@ -628,7 +628,7 @@ extern "C" void fn_8033BAC8(Actor* actor) {
         actor->field_68 = lbl_80542154;
         actor->field_6C = lbl_80542154;
         *(u16*)((u8*)actor + 0x25c) = 0x400;
-        *(void**)((u8*)actor + 0x288) = GetStageTypeName(fn_802D6A9C());
+        *(void**)((u8*)actor + 0x288) = GetStageTypeName(GetAreaManager());
         actor->field_114 = 4;
         *(u32*)((u8*)actor + 0x268) = 2;
         break;

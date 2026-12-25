@@ -34,7 +34,7 @@ static inline s32 platformRoom(s32 param) {
     s32 value = (param >> 24) & 7;
     return value == 0 ? value : value + 7;
 }
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 Game_CountActivePlayers(void* game);
 #include "Game/ItemBase.h"
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* = 0, s32 = -1, f32 = 1.0f, f32 = 1.0f);
@@ -387,7 +387,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
             u8* tgt = ActorPool_GetByHandle(GetActorPool(), (void*)o);
             if (platformRoom(*(u32*)(this_ + 0x90)) == 0) {
                 idx = platformRoom(*(u32*)(this_ + 0x90));
-                tbl = fn_802D6A9C();
+                tbl = GetAreaManager();
                 if (idx < 8) {
                     tbl = tbl + 0xcc;
                 } else {
@@ -516,7 +516,7 @@ extern "C" void fn_8028BB14(u8* this_) {
     if (v == 0) {
         n = v;
     }
-    tbl = fn_802D6A9C();
+    tbl = GetAreaManager();
     pt = (f32*)((n < 8) ? tbl + 0xcc : tbl + 0xdc);
     f31 = pt[0];
     f30 = pt[1];
@@ -528,7 +528,7 @@ extern "C" void fn_8028BB14(u8* this_) {
     }
     if (n != 0) {
         n = *(s32*)(this_ + 4);
-        tbl = fn_802D6A9C();
+        tbl = GetAreaManager();
         pt = (f32*)((n < 8) ? tbl + 0xcc : tbl + 0xdc);
         f2 = pt[0];
         f3 = pt[1];

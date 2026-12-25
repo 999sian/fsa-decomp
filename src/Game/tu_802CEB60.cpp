@@ -192,7 +192,7 @@ extern "C" void fn_802CF408(char* p) {
     }
 }
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
@@ -202,7 +202,7 @@ extern f32 lbl_80540E58;
 
 /* Scroll offset of the screen a room is shown on: rooms 0..7 are the TV, 8..15 the GBAs. */
 static inline f32* roomOffset(s32 room) {
-    char* base = (char*)fn_802D6A9C();
+    char* base = (char*)GetAreaManager();
     if (room < 8) {
         return (f32*)(base + 0xcc);
     }
@@ -310,7 +310,7 @@ extern "C" void fn_802CF814(char* p) {
             *(u8*)(p + 0x244) = fn_8023BCD4(*(s32*)(p + 0xc8));
         } else {
             s32 room = *(s32*)(p + 4);
-            char* base = (char*)((u32)fn_802D6A9C() + 0x10000) + room;
+            char* base = (char*)((u32)GetAreaManager() + 0x10000) + room;
             if (*(u8*)(base + 0x31df) == 0) {
                 *(f32*)(p + 0x44) += lbl_80540E60;
                 *(YasiVec*)(p + 0xc) += *(YasiVec*)(p + 0x3c);
@@ -343,7 +343,7 @@ extern "C" void fn_802CF814(char* p) {
         --*(s32*)(p + 0x240);
         if (*(s32*)(p + 0x240) == 0) {
             s32 bit = fn_80226AE0(p + 0xc, *(s32*)(p + 4));
-            fn_802D7310(fn_802D6A9C(), bit, 0);
+            fn_802D7310(GetAreaManager(), bit, 0);
             *(u8*)(p + 0x11c) = 0;
         }
     }

@@ -11,7 +11,7 @@ struct JMathSinCos {
 extern "C" const JMathSinCos sincosTable___5JMath[];
 extern "C" void* lbl_8053AAF8;
 struct ActorRoomModes;
-extern "C" ActorRoomModes* fn_802D6A9C(void);
+extern "C" ActorRoomModes* GetAreaManager(void);
 extern "C" char lbl_804AB098[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_8031A210(Actor* p, s16 n) {
@@ -164,7 +164,7 @@ struct ActorRoomModes {
 };
 
 inline u8 actorRoomMode(u32 room) {
-    ActorRoomModes* g = fn_802D6A9C();
+    ActorRoomModes* g = GetAreaManager();
     return g->mode[room];
 }
 
@@ -241,9 +241,9 @@ extern "C" void fn_8031A6A4(u8* self) {
                 else fn_80230498(player,&playerPos,0xed,255,-128,-128,1);
                 i=player;
                 if(IsPlayerLinked(player)==1) i=GetPlayerLinkTargetIndex(player);
-                if(*(s32*)((u8*)fn_802D6A9C()+4)==0 && *(s32*)((u8*)fn_802D6A9C()+8)==0 && !fn_802D7F40(fn_802D6A9C(),0)) {
+                if(*(s32*)((u8*)GetAreaManager()+4)==0 && *(s32*)((u8*)GetAreaManager()+8)==0 && !fn_802D7F40(GetAreaManager(),0)) {
                     fn_8043D67C(lbl_8053AED0,0x13f,i,0);
-                    fn_802D7F84(fn_802D6A9C(),0,1);
+                    fn_802D7F84(GetAreaManager(),0,1);
                 }
                 Actor_CreateByID(GetActorPool(),0x494d5550,(*(s32*)(self+0x4)),&spawn,(*(s32*)(self+0x270))+0xa00000+(player<<24)+(player<<26)+4,-1,-1);
                 ((Actor*)self)->detach();
@@ -381,9 +381,9 @@ extern "C" void fn_8031A6A4(u8* self) {
         else if((*(s32*)(self+0x270))==4 && (*(s32*)(self+0x278))==3) (*(s32*)(self+0x270))=3;
         s32 player=(*(s32*)(self+0x26c));
         if(IsPlayerLinked((*(s32*)(self+0x26c)))==1) player=GetPlayerLinkTargetIndex((*(s32*)(self+0x26c)));
-        if(*(s32*)((u8*)fn_802D6A9C()+4)==0 && *(s32*)((u8*)fn_802D6A9C()+8)==0 && !fn_802D7F40(fn_802D6A9C(),0)) {
+        if(*(s32*)((u8*)GetAreaManager()+4)==0 && *(s32*)((u8*)GetAreaManager()+8)==0 && !fn_802D7F40(GetAreaManager(),0)) {
             fn_8043D67C(lbl_8053AED0,0x13f,player,0);
-            fn_802D7F84(fn_802D6A9C(),0,1);
+            fn_802D7F84(GetAreaManager(),0,1);
         }
         if((*(s32*)(self+0x270))!=5 && (*(s32*)(self+0x270))!=6 && (*(s32*)(self+0x270))!=7) fn_8043D874(lbl_8053AED0,player,lbl_804AB078[(*(s32*)(self+0x270))],0);
         else { fn_80230FD0(player,0x20011); fn_802362C4(player,lbl_804AB078[(*(s32*)(self+0x270))]); }

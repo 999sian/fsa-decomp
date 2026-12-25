@@ -165,7 +165,7 @@ void fn_802217C8(void* this_);
 void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
 u8 AnmSeqCtrl_IsEndStop(void* anim);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
-char* fn_802D6A9C(void);
+char* GetAreaManager(void);
 void* GetActorPool();
 void* ActorPool_GetByHandle(void* base, s32 id);
 s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, JGeometry::TVec3<f32>* pos, u32 arg2, s32 a, s32 b);
@@ -280,7 +280,7 @@ void fn_80222730(void* this_) {
     f32 height;
     char* p = (char*)this_;
     s32 room = *(s32*)(p + 0x4);
-    char* cfg = fn_802D6A9C();
+    char* cfg = GetAreaManager();
     f32* rect;
     if (room < 8) {
         rect = (f32*)(cfg + 0xcc);

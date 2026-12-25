@@ -86,7 +86,7 @@ tail:
 extern const f32 lbl_80542D4C;
 extern const f32 lbl_80542D50;
 extern const f32 lbl_80542D54;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* GetStageTypeName(void);
 // Sets up a LEAF: keeps only the one on the top-left tile of its 2x2 block (the others
 // remove themselves when they find that tile next to them), remembers which tile to
@@ -153,7 +153,7 @@ extern "C" void Leaf_Init(u8* this_) {
     }
 
 setStyle:
-    fn_802D6A9C();
+    GetAreaManager();
     *(void**)&leaf->mStageType = GetStageTypeName();
     leaf->mSound = -1;
     {

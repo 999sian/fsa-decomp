@@ -16,7 +16,7 @@ public:
 };
 
 extern "C" void fn_801D2608(void*, void*, s32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 
 struct OpgaVT {
@@ -229,7 +229,7 @@ inline void opgaChangeState(u8* p, s32 state) {
         break;
     case 2: {
         s32 n = *(s32*)(p + 0x240);
-        if (n > 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+        if (n > 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
     } break;
     }
 }
@@ -332,7 +332,7 @@ extern "C" void fn_8012639C(u8* this_) {
         case 2: {
             s32 n = *(s32*)(this_ + 0x240);
             if (n > 0) {
-                fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+                fn_802D8050(GetAreaManager(), n, 1, 0xff);
             }
         } break;
         }

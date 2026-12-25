@@ -53,7 +53,7 @@ extern void* lbl_8053AAF8;
 extern u32 lbl_8046D8F8[];
 
 extern "C" void* GetActorPool(void);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" bool isRoomSwitchSet(void* mgr, s32 id);
 extern "C" bool fn_802D7888(void* mgr, s32 bit);
 extern "C" void fn_802D78B4(void* mgr, s32 bit, u8 set);
@@ -130,7 +130,7 @@ extern "C" void fn_802CB230(void* this_) {
                 }
             }
             if (*(s32*)(p + 0x240) == 3 || *(s32*)(p + 0x240) == 4) {
-                fn_802D78B4(fn_802D6A9C(), *(s32*)(p + 0x244), 1);
+                fn_802D78B4(GetAreaManager(), *(s32*)(p + 0x244), 1);
             }
             fn_802A3948(lbl_8053AC98, p + 0xc, 0, *(s32*)(p + 4), 0xbe);
             ((Actor*)p)->v10(0xff, 1);
@@ -153,7 +153,7 @@ extern "C" void fn_802CB230(void* this_) {
             Actor_PlaySound(p, 0x30009, 0);
             *(s32*)(p + 0x254) = 1;
         } else {
-            if (*(s32*)(p + 0x240) == 3 && fn_802D7888(fn_802D6A9C(), *(s32*)(p + 0x244)) == 1) {
+            if (*(s32*)(p + 0x240) == 3 && fn_802D7888(GetAreaManager(), *(s32*)(p + 0x244)) == 1) {
                 fn_802A3948(lbl_8053AC98, p + 0xc, 0, *(s32*)(p + 4), 0xbe);
                 ((Actor*)p)->v10(0xff, 1);
                 if (*(u32*)(p + 0x230) == 0) {
@@ -188,7 +188,7 @@ extern "C" void fn_802CB230(void* this_) {
                     }
                 }
                 if (*(s32*)(p + 0x240) == 3) {
-                    fn_802D78B4(fn_802D6A9C(), *(s32*)(p + 0x244), 0);
+                    fn_802D78B4(GetAreaManager(), *(s32*)(p + 0x244), 0);
                 }
                 fn_802A3884(lbl_8053AC98, p + 0xc, 0, *(s32*)(p + 4), 0xbf);
                 ((Actor*)p)->v10(0xff, 0);
@@ -208,7 +208,7 @@ extern "C" void fn_802CB230(void* this_) {
                     *(u32*)(p + 0x234) = 0;
                 }
             } else {
-                if (*(s32*)(p + 0x240) == 3 && fn_802D7888(fn_802D6A9C(), *(s32*)(p + 0x244)) == 0) {
+                if (*(s32*)(p + 0x240) == 3 && fn_802D7888(GetAreaManager(), *(s32*)(p + 0x244)) == 0) {
                     fn_802A3884(lbl_8053AC98, p + 0xc, 0, *(s32*)(p + 4), 0xbf);
                     ((Actor*)p)->v10(0xff, 0);
                     *(s32*)(p + 0x238) = 3;
@@ -240,7 +240,7 @@ extern "C" void fn_802CB230(void* this_) {
         if (*(s32*)(p + 0x23c) == 0) {
             *(s32*)(p + 0x254) = 0;
             if (*(s32*)(p + 0x240) == 3) {
-                fn_802D78B4(fn_802D6A9C(), *(s32*)(p + 0x244), 0);
+                fn_802D78B4(GetAreaManager(), *(s32*)(p + 0x244), 0);
             }
             fn_802A3884(lbl_8053AC98, p + 0xc, 0, *(s32*)(p + 4), 0xbf);
             ((Actor*)p)->v10(0xff, 0);
@@ -300,7 +300,7 @@ extern "C" void* fn_802CBA78(void* this_, s16 freeFlag) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" bool isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void fn_802A3948(void* g, void* pos, s32 a, s32 kind, s32 b);
 extern "C" s32 SpawnParticleEffect(s32 kind, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
@@ -322,7 +322,7 @@ extern "C" void fn_802CBAFC(u8* this_) {
             for (s32 k = 0; k < 4; k++) {
                 if (*(u32*)(this_ + 0x244) == (((u32)v >> lbl_8046D8F8[k]) & 0x1f)) {
                     *(u32*)(this_ + 0x258) = tag;
-                    if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)(this_ + 0x258))) {
+                    if (isRoomSwitchSet(GetAreaManager(), *(s32*)(this_ + 0x258))) {
                         fn_802A3948(lbl_8053AC98, this_ + 0xc, 0, *(s32*)(this_ + 4), 0xbe);
                         if (*(u32*)(this_ + 0x230) == 0) {
                             *(s32*)(this_ + 0x230) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_80540DC0, 0x428, 1, 0, 0, 0, 1);
@@ -391,7 +391,7 @@ extern "C" void Onof_Init(OnofActor* this_) {
     }
     if (normal == 1) {
         if (this_->mType == 3 || this_->mType == 4) {
-            if (fn_802D7888(fn_802D6A9C(), this_->mSwitchId) == 1) {
+            if (fn_802D7888(GetAreaManager(), this_->mSwitchId) == 1) {
                 fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0xbe);
                 if (this_->mGlowEmitter == 0) {
                     this_->mGlowEmitter = SpawnParticleEffect(this_->field_04, &this_->field_0C, lbl_80540DC0, 0x428, 1, 0, 0, 0, 1);

@@ -11,7 +11,7 @@ extern f32 lbl_8053ED90;
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, s32 idx);
 extern "C" void fn_801C1768(void* obj);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, s32 v);
 extern "C" void fn_802D6BC8(void* p, s32 v);
 extern "C" void fn_80138B7C(void* p);
@@ -50,12 +50,30 @@ extern "C" void fn_801C272C(void* this_);
 extern "C" void fn_801C27A8(void* this_);
 #pragma opt_propagation on
 extern "C" void fn_801C0DCC(u16* this_) {
-	u32 r28;
-	s32 n;
-	s32 i;
-	if (this_[0] & 0x100) {
+	struct Group {
+		u16 flags;
+		u16 goal;
+		u16 x4[4];
+		s32 count;
+		s32 ids[16];
+		s32 target;
+		void* get(s32 i) { return ActorPool_GetByHandle(GetActorPool(), ids[i]); }
+		u16 countFlagged() {
+			s32 n = 0;
+			for (s32 i = 0; i < count; i++) {
+				void* obj = get(i);
+				if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
+					n++;
+				}
+			}
+			return n;
+		}
+		bool isDone() { return (u32)countFlagged() >= (u32)goal; }
+	};
+	Group* self = (Group*)this_;
+	if (self->flags & 0x100) {
 		if (fn_801186B0(GetDemoState(), 0xf)) {
-			s32 idx = *(s32*)((char*)this_ + 0x50);
+			s32 idx = self->target;
 			if (idx >= 0) {
 				void* obj = ActorPool_GetByHandle(GetActorPool(), idx);
 				if (obj != 0) {
@@ -63,51 +81,42 @@ extern "C" void fn_801C0DCC(u16* this_) {
 				}
 			}
 			fn_801F7AB8(GetActorPool(), 0x48424d42, -1);
-			for (i = 0; i < *(s32*)((char*)this_ + 0xc); i++) {
-				void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)((char*)this_ + i * 4 + 0x10));
+			for (s32 i = 0; i < self->count; i++) {
+				void* obj = self->get(i);
 				if (obj != 0) {
 					*(s32*)((char*)obj + 0x568) = 1;
 				}
 			}
-			this_[0] &= ~0x40;
-			this_[0] |= 0x400;
-			this_[0] &= ~0x100;
+			self->flags &= ~0x40;
+			self->flags |= 0x400;
+			self->flags &= ~0x100;
 		}
 	}
-	if (this_[0] & 0x200) {
+	if (self->flags & 0x200) {
 		if (fn_801186B0(GetDemoState(), 0xd)) {
-			this_[0] |= 0x80;
-			this_[0] &= ~0x200;
+			self->flags |= 0x80;
+			self->flags &= ~0x200;
 		}
 	}
-	if (this_[0] & 0x38) {
-		n = 0;
-		for (i = n; i < *(s32*)((char*)this_ + 0xc); i++) {
-			void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)((char*)this_ + i * 4 + 0x10));
-			if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
-				n++;
-			}
-		}
-		u32 a = (u16)n;
-		u32 b = this_[1];
-		r28 = ((a | ~b) - ((a - b) >> 1)) >> 31;
-		for (i = 0; i < *(s32*)((char*)this_ + 0xc); i++) {
-			char* obj = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)((char*)this_ + i * 4 + 0x10));
+	if (self->flags & 0x38) {
+		u32 done = self->isDone();
+		for (s32 i = 0; i < self->count; i++) {
+			void* obj = self->get(i);
 			if (obj != 0) {
-				if (this_[0] & 0x8) {
+				if (self->flags & 0x8) {
 					fn_801C27A8(obj);
 				}
-				if ((this_[0] & 0x10) && r28) {
+				if ((self->flags & 0x10) && done) {
 					fn_801C272C(obj);
 				}
-				if (this_[0] & 0x20) {
+				if (self->flags & 0x20) {
 					fn_801C26FC(obj);
 				}
 			}
 		}
-		this_[0] &= ~0x28;
-		if (r28) {
-			this_[0] &= ~0x10;
+		self->flags &= ~0x28;
+		if (done) {
+			self->flags &= ~0x10;
 		}
 	}
 }
@@ -237,9 +246,9 @@ extern "C" void fn_801C1374(u16* this_, u8 param_2) {
         if (param_2 != 0) {
             this_[0] |= 0x200;
         }
-        fn_802D7440(fn_802D6A9C(), 1);
+        fn_802D7440(GetAreaManager(), 1);
         fn_80138B7C(lbl_8053AAF8);
-        fn_802D6BC8(fn_802D6A9C(), 0);
+        fn_802D6BC8(GetAreaManager(), 0);
         if (!(u8)(((u32)*(s32*)((char*)this_ + 0x50) >> 31) ^ 1)) {
             fn_8022ADCC();
         }
@@ -271,7 +280,7 @@ static inline void removeId(s32* count, s32* ids, s32 id) {
 extern "C" void fn_801C1440(char* this_, s32 param_2) {
     removeId((s32*)(this_ + 0xc), (s32*)(this_ + 0x10), param_2);
 }
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, s32 v);
 extern "C" void fn_802D6BC8(void* p, s32 v);
 extern "C" void fn_80138B7C(void* p);
@@ -283,7 +292,7 @@ extern "C" u16 fn_801C14A8(char* this_, void* param_2) {
     *(s32*)(this_ + 0xc) += 1;
     *(u16*)(this_ + 0x4) += 1;
     if (*(u16*)(this_ + 0x4) == 1) {
-        fn_802D7440(fn_802D6A9C(), 0);
+        fn_802D7440(GetAreaManager(), 0);
     }
     return *(u16*)(this_ + 0x4) - 1;
 }

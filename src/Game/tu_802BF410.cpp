@@ -1,6 +1,6 @@
 #include "Game/Actor.h"
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void MapData_SetTile(void* mgr, s32 id, s32 n, s32 flag);
 extern "C" void* lbl_8053AB10;
 static const u16 sTileFlags[] = {0x20, 0x360, 0x370, 0x361, 0x371};
@@ -82,14 +82,14 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
             if (cell < 8) {
                 layer = 1;
             }
-            pairIndex = fn_802D7B34(fn_802D6A9C(), cell + 1, *(s32*)(self + 0x254));
+            pairIndex = fn_802D7B34(GetAreaManager(), cell + 1, *(s32*)(self + 0x254));
             cell = *(s32*)(self + 0x24c);
             if (pairIndex == 0) {
                 lowerTile = sLowerTiles[*(s32*)(self + 0x240)];
                 if (lowerTile < 0xa0) {
-                    fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), lowerTile - 0x26);
+                    fn_802D7BE8(GetAreaManager(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), lowerTile - 0x26);
                 } else {
-                    fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), lowerTile - 0xa6);
+                    fn_802D7BE8(GetAreaManager(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), lowerTile - 0xa6);
                 }
                 layerOffset = layer;
                 MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
@@ -151,7 +151,7 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D4874(void* cfg, s32 room, u16 tile, void* a, void* b);
 extern "C" void fn_802D4768(void* cfg, s32 room, u16 tile, void* a, void* b);
 extern "C" u8 fn_802D4ADC(void* cfg, s32 room, u16 tile);
@@ -188,14 +188,14 @@ extern "C" void fn_802BF7CC(Actor* this_) {
 
     switch (*(s32*)(self + 0x234)) {
     case 0:
-        fn_802D4874(fn_802D6A9C(), *(s32*)(self + 0x4), (u16)*(s32*)(self + 0x24c), self + 0x250, self + 0x258);
-        if (fn_802D4ADC(fn_802D6A9C(), *(s32*)(self + 0x4), (u16)*(s32*)(self + 0x24c)) == 1) {
+        fn_802D4874(GetAreaManager(), *(s32*)(self + 0x4), (u16)*(s32*)(self + 0x24c), self + 0x250, self + 0x258);
+        if (fn_802D4ADC(GetAreaManager(), *(s32*)(self + 0x4), (u16)*(s32*)(self + 0x24c)) == 1) {
             MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x10);
             self[0x11c] = 0;
         }
         break;
     case 2:
-        fn_802D4768(fn_802D6A9C(), *(s32*)(self + 0x4) + 1, (u16)*(s32*)(self + 0x24c), self + 0x250, self + 0x258);
+        fn_802D4768(GetAreaManager(), *(s32*)(self + 0x4) + 1, (u16)*(s32*)(self + 0x24c), self + 0x250, self + 0x258);
         break;
     case 3:
         if (*(s32*)(self + 0x244) == 0) {

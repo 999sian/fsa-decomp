@@ -38,7 +38,7 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" const f32 lbl_80540B40;
 extern "C" const f32 lbl_80540B10;
 extern "C" const f32 lbl_80540AF0;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32 a, s32 b);
 
@@ -126,7 +126,7 @@ extern "C" void fn_802B8FE0(Actor* self) {
                     if ((dist<38.0f && (*(f32*)(p+0x244)>0.0f || *(f32*)(p+0x248)>0.0f)) || (fn_8023A5B8(i)==1 && dist<50.0f*scale)) {
                             if (*(s32*)(p+0x234)>0 && *(s32*)(p+0x234)<=8) {
                                 spawn=*(JGeometry::TVec3f*)(p+0xc);
-                                if (((s32*)fn_802D6A9C())[1]==2 && ((s32*)fn_802D6A9C())[2]==1) spawn.x-=8.0f;
+                                if (((s32*)GetAreaManager())[1]==2 && ((s32*)GetAreaManager())[2]==1) spawn.x-=8.0f;
                                 s32 kind=*(s32*)(p+0x234);
                                 s32 id;
                                 if (kind<5 || kind==8) {
@@ -142,22 +142,22 @@ extern "C" void fn_802B8FE0(Actor* self) {
                                     Actor* item=ActorPool_GetByHandle(GetActorPool(),id);
                                     if (item!=0) {
                                         if (item->field_1A0=='KEY0') {
-                                            interactionVelocity(keyVelocity,0.35f-interactionRand()*0.7f,0.35f-interactionRand()*0.7f,interactionRand()*2.0f+5.0f);
+                                            interactionVelocity(keyVelocity,0.35f-0.7f*interactionRandB(),0.35f-0.7f*interactionRandB(),2.0f*interactionRandB()+5.0f);
                                             *(JGeometry::TVec3f*)((char*)item+0x3c)=keyVelocity;
                                         } else if (item->field_1A0=='BHRT') {
-                                            s16 angle=65536.0f*interactionRand();
-                                            f32 speed=0.35f*interactionRand()+0.15f;
-                                            interactionVelocity(heartVelocity,speed*JMASinShort(angle),speed*JMACosShort(angle),2.0f*interactionRand()+5.0f);
+                                            s16 angle=65536.0f*interactionRandB();
+                                            f32 speed=0.35f*interactionRandB()+0.15f;
+                                            interactionVelocity(heartVelocity,speed*JMASinShort(angle),speed*JMACosShort(angle),2.0f*interactionRandB()+5.0f);
                                             *(JGeometry::TVec3f*)((char*)item+0x3c)=heartVelocity;
                                         } else {
-                                            interactionVelocity(otherVelocity,0.5f-interactionRand(),0.5f-interactionRand(),2.0f*interactionRand()+5.0f);
+                                            interactionVelocity(otherVelocity,0.5f-interactionRandB(),0.5f-interactionRandB(),2.0f*interactionRandB()+5.0f);
                                             *(JGeometry::TVec3f*)((char*)item+0x3c)=otherVelocity;
                                         }
                                         SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x291,0,0,0,0,1,0.4f);
                                         SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x5c,0,0,0,0,1,0.5f);
                                     }
                                 }
-                                if (((s32*)fn_802D6A9C())[1]==2 && ((s32*)fn_802D6A9C())[2]==1) {
+                                if (((s32*)GetAreaManager())[1]==2 && ((s32*)GetAreaManager())[2]==1) {
                                     spawn.x+=16.0f;
                                     s32 value=0x388;
                                     if (*(s32*)(p+0x234)!=5) value=0x389;
@@ -233,7 +233,7 @@ extern "C" void fn_802B9974(Unk802B9974Src* this_) {
     *(u8*)(p + 0x24c) = 0;
     *(u32*)(p + 0x230) = 0;
     if (this_->m11()) {
-        if (*(s32*)(p + 0x234) > 0 && ((s32*)fn_802D6A9C())[1] == 2 && ((s32*)fn_802D6A9C())[2] == 1) {
+        if (*(s32*)(p + 0x234) > 0 && ((s32*)GetAreaManager())[1] == 2 && ((s32*)GetAreaManager())[2] == 1) {
             u32 id = 0x388;
             if (*(s32*)(p + 0x234) != 5) {
                 id = 0x389;

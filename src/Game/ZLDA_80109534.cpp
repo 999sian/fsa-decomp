@@ -36,7 +36,7 @@ extern "C" void* GetActorPool();
 extern const f32 lbl_8053C3E4;
 extern "C" void AnmSeqCtrl_SetSeq(u8*, s32, s32, s32);
 extern "C" void fn_801D1F14(u8*, f32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D7704(void*, s32, u8, s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" void fn_80230AD4(s32);
@@ -185,7 +185,7 @@ extern "C" s32 fn_801096C8(u8* zelda, u32 nextState) {
         break;
     case 5: {
         actorHandle = actor->field_16C;
-        if (actorHandle != -1) fn_802D7704(fn_802D6A9C(), actorHandle, actor->field_1A8, (s32)actor->mRoom);
+        if (actorHandle != -1) fn_802D7704(GetAreaManager(), actorHandle, actor->field_1A8, (s32)actor->mRoom);
         AnmSeqCtrl_SetSeq(zelda + 0x33c, 2, 2, 0);
         break;
     }
@@ -452,7 +452,7 @@ extern "C" void fn_80109FA4(u8* p) {
    if((u8)((Actor*)p)->v11()){fn_801096C8(p,15);break;}
    player=(*(s32*)(p+0x300));
    if(player<0) break;
-   if(fn_802DCD0C(fn_802D6A9C())){fn_801096C8(p,9);break;}
+   if(fn_802DCD0C(GetAreaManager())){fn_801096C8(p,9);break;}
    if(fn_8022D75C(player)){
       if(fn_8023E10C(player)==8){fn_801096C8(p,7);break;}
       (*(s32*)(p+4))=GetPlayerRoom(player);(*(u8*)(p+0x339))=0;fn_801096C8(p,10);break;
@@ -482,7 +482,7 @@ extern "C" void fn_80109FA4(u8* p) {
      (*(f32*)(p+0x330))=lbl_8053C3F0;
      fn_801CD950((f32*)(p+0xc),pos9.x,lbl_8053C3F8);fn_801CD950((f32*)(p+0x10),pos9.y,lbl_8053C3F8);
    }
-   if(!fn_802DCD0C(fn_802D6A9C())) fn_801096C8(p,5);break;
+   if(!fn_802DCD0C(GetAreaManager())) fn_801096C8(p,5);break;
  case 10:
    (*(s32*)(p+4))=GetPlayerRoom((*(s32*)(p+0x300)));
    if((*(s32*)(p+0x300))>=0){
@@ -545,7 +545,7 @@ extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D2608(u8* a, const char* b, s32 c);
 extern "C" void AnmSeqCtrl_SetSeq(u8* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801D1F14(u8* a, f32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* a, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -581,7 +581,7 @@ extern "C" void fn_8010AE10(u8* this_) {
     }
     AnmSeqCtrl_SetSeq(this_ + 0x33C, 2, 2, 0);
     fn_801D1F14(this_ + 0x33C, lbl_8053C3E0);
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
     s32 id = Actor_CreateByID(GetActorPool(), 0x4C494D54, *(u32*)(this_ + 4), this_ + 0xC, 0, -1, -1);
     *(s32*)(this_ + 0x310) = id;
 }

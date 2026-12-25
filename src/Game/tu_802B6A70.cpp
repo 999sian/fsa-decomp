@@ -43,7 +43,7 @@ extern "C" s32 sWoodBlockRupeeDrops[];
 extern const f32 lbl_80540A7C;
 extern const f32 lbl_80540A80;
 extern const f32 lbl_80540A84;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* GetStageTypeName(void* mgr);
 extern "C" u8 fn_802D7544(void* mgr, void* arg);
 extern "C" void fn_8029D8F0(void* mgr, const Vec3f& pos, s32 room, s32 n, s32 flag);
@@ -176,7 +176,7 @@ extern "C" void fn_802B7044(Actor* tile) {
                     inReach = 1;
                 }
                 if (inReach == 1 && fn_8022F9E4(playerIndex, tile->field_198, 1, 0)) {
-                    fn_802D7584(fn_802D6A9C(), tile->field_16C, 1);
+                    fn_802D7584(GetAreaManager(), tile->field_16C, 1);
                     *(s32*)(tileBytes + TILE_LIFT_TIMER) = 50;
                     *(s32*)(tileBytes + TILE_STATE) = TILE_LIFT_DELAY;
                     break;
@@ -281,11 +281,11 @@ extern "C" void fn_802B7568(u8* p) {
     }
     *(s32*)(p + 0x23c) = 2;
     *(s32*)(p + 0x234) = 0;
-    mgr = fn_802D6A9C();
+    mgr = GetAreaManager();
     *(void**)(p + 0x248) = GetStageTypeName(mgr);
     *(s32*)(p + 0x230) = 0;
     *(s32*)(p + 0x240) = 0;
-    if (fn_802D7544(fn_802D6A9C(), *(void**)(p + 0x16c))) {
+    if (fn_802D7544(GetAreaManager(), *(void**)(p + 0x16c))) {
         n = *(s32*)(p + 0x244);
         room = *(s32*)(p + 4);
         fn_8029D8F0(lbl_8053AC98, Vec3f(*(f32*)(p + 0xc) - 8.0f, *(f32*)(p + 0x10), *(f32*)(p + 0x14)), room, n, 0);

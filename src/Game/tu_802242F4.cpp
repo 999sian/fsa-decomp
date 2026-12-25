@@ -29,7 +29,7 @@ struct Mgr {
     u8 pad[0x131df];
     u8 mFlags[1];
 };
-extern "C" Mgr* fn_802D6A9C(void);
+extern "C" Mgr* GetAreaManager(void);
 extern "C" void fn_801A3C50(void* this_, s32 player);
 
 extern "C" BOOL fn_802242F4(ProximityCheckActor* this_) {
@@ -44,7 +44,7 @@ extern "C" BOOL fn_802242F4(ProximityCheckActor* this_) {
             player = fn_8023A7BC(&box, this_->mRoomId, out);
             if (player >= 0 && player < 4) {
                 id = this_->mRoomId;
-                if (fn_802D6A9C()->flag(id) != 0 ||
+                if (GetAreaManager()->flag(id) != 0 ||
                     !(__fabsf(this_->mPosZ - GetPlayerPosition(player)[2]) > 32.0f)) {
                     fn_801A3C50(this_, player);
                     ret = TRUE;

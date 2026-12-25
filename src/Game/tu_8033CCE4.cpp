@@ -32,7 +32,7 @@ int fn_80238CB4(int);
 s32 CountPlayersStandingOn(s32);
 s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
-void* fn_802D6A9C(void);
+void* GetAreaManager(void);
 void fn_802D7584(void*, s32, u8);
 void Actor_PlaySound(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
@@ -222,22 +222,25 @@ extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
     s32 h;
     bool result = false;
     JGeometry::TVec3f saved = self->mPos;
-    self->mOffset = lbl_80471E28[dir];
+    const JGeometry::TVec3f& off = lbl_80471E28[dir];
+    self->mOffset.x = off.x;
+    self->mOffset.y = off.y;
+    self->mOffset.z = off.z;
     self->mPos.add(self->mOffset);
-    JGeometry::TVec3f out(lbl_805421B0, lbl_805421B0, lbl_805421B0);
+    JGeometry::TVec3f out(0.0f, 0.0f, 0.0f);
     if (fn_801F2618(self, &out, 0)) {
         switch (dir) {
         case 0:
-            if (out.x >= lbl_805421B0) result = true;
+            if (out.x >= 0.0f) result = true;
             break;
         case 1:
-            if (out.x <= lbl_805421B0) result = true;
+            if (out.x <= 0.0f) result = true;
             break;
         case 2:
-            if (out.y >= lbl_805421B0) result = true;
+            if (out.y >= 0.0f) result = true;
             break;
         case 3:
-            if (out.y <= lbl_805421B0) result = true;
+            if (out.y <= 0.0f) result = true;
             break;
         }
     } else {
@@ -250,21 +253,22 @@ extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
         rect[2] = self->mRect[2];
         rect[3] = self->mRect[3];
         rect[0] += self->mPos.x;
-        rect[2] += self->mPos.x;
         rect[1] += self->mPos.y;
+        rect[2] += self->mPos.x;
         rect[3] += self->mPos.y;
         result = true;
         for (int i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, rect, self->unk4, lbl_805421B0, 0)) {
+            if (fn_8023B0F4(i, rect, self->unk4, 0.0f, 0)) {
                 if (fn_8022CAF8(i) != 5 || !fn_8022F478(i)) {
                     h = self->unk198;
-                    if (h != fn_80238CB4(i)) result = false;
+                    s32 r = fn_80238CB4(i);
+                    if (r != h) result = false;
                 }
             }
         }
     }
     self->mPos = saved;
-    self->mOffset.set(lbl_805421B0, lbl_805421B0, lbl_805421B0);
+    self->mOffset.set(0.0f, 0.0f, 0.0f);
     return result;
 }
 
@@ -288,7 +292,7 @@ extern JGeometry::TVec3f lbl_804AC2A8[];
 s32 CountPlayersStandingOn(s32);
 s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
-void* fn_802D6A9C(void);
+void* GetAreaManager(void);
 void fn_802D7584(void*, s32, u8);
 void Actor_PlaySound(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
@@ -334,7 +338,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
                 }
             }
             if (object->m264 == 0) {
-                fn_802D7584(fn_802D6A9C(), object->m16c, (u8)(pushDirection + 1));
+                fn_802D7584(GetAreaManager(), object->m16c, (u8)(pushDirection + 1));
             }
             if (pushDirection >= 0 && pushDirection < 4) {
                 fn_80238E08(object->mHandle);

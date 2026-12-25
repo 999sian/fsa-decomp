@@ -73,7 +73,7 @@ extern "C" s32 fn_801CF0F4(void* this_);
 extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" void fn_801CB538(u32 id, void* pos, u32 a, u32 b);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, u32 c, u32 d);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void fn_801CE4BC(void* this_);
@@ -113,7 +113,7 @@ extern "C" void fn_801D2E70(ProjectileBaseActor* this_) {
         }
     } else {
         s32 idx = this_->mRoomId;
-        u8* mgr = fn_802D6A9C();
+        u8* mgr = GetAreaManager();
         f32* r;
         if (idx < 8) {
             r = (f32*)(mgr + 0xcc);

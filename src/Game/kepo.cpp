@@ -6,7 +6,7 @@ extern const f32 lbl_8053FC94;
 
 struct KepoGlobals;
 extern KepoGlobals* lbl_8053AB10;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_8030C210(void* g, f32* v);
 
 
@@ -47,7 +47,7 @@ extern "C" void fn_80218CF4(u8* self) {
         case 8:
         case 9: {
             s32 room = *(s32*)(self + 4);
-            u8* base = (u8*)fn_802D6A9C();
+            u8* base = (u8*)GetAreaManager();
             f32* ptr;
             bool inside;
 
@@ -166,7 +166,7 @@ extern "C" void fn_80219E4C(u8* self) {
 
     ItemBase_Init(self);
     flag = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area);
-    bVar1 = ((u8*)fn_802D6A9C())[0x131f9];
+    bVar1 = ((u8*)GetAreaManager())[0x131f9];
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
     {
@@ -182,7 +182,7 @@ extern "C" void fn_80219E4C(u8* self) {
     if ((*(u32*)(self + 0x90) >> 19) & 1) {
         *(s32*)(self + 0x2b4) = 2;
     } else {
-        if (flag || bVar1 || ((v2 = *(s32*)(self + 0x2b0)) != 0 && isRoomSwitchSet(fn_802D6A9C(), v2))) {
+        if (flag || bVar1 || ((v2 = *(s32*)(self + 0x2b0)) != 0 && isRoomSwitchSet(GetAreaManager(), v2))) {
             *(s32*)(self + 0x2b4) = 1;
             *(u32*)(self + 0x230) &= ~0x10000;
         } else {
@@ -216,7 +216,7 @@ extern "C" void fn_80219E4C(u8* self) {
 
     {
         s32 room = *(s32*)(self + 4);
-        u8* m = (u8*)fn_802D6A9C();
+        u8* m = (u8*)GetAreaManager();
         f32* ptr;
         if (room < 8) {
             ptr = (f32*)(m + 0xcc);
@@ -660,7 +660,7 @@ extern "C" void Kepo_SetState(u8* self, s32 state) {
     case 9: {
         s32 message = *(s32*)(self + 0x2b0);
         if (message != 0) {
-            fn_802D8050(fn_802D6A9C(), message, 1, 0xff);
+            fn_802D8050(GetAreaManager(), message, 1, 0xff);
         }
         if (*(u32*)(self + 0x230) & 0x10000) {
             fn_8043A0E8(1);
@@ -685,7 +685,7 @@ extern "C" void Kepo_SetState(u8* self, s32 state) {
         f32 out[2];
         *(f32*)(self + 0x258) = lbl_8053FC94;
         room = *(s32*)(self + 4);
-        screen = (u8*)fn_802D6A9C();
+        screen = (u8*)GetAreaManager();
         if (room < 8) {
             screen += 0xcc;
         } else {
@@ -733,7 +733,7 @@ extern "C" void Kepo_SetState(u8* self, s32 state) {
         *(f32*)(self + 0x258) = lbl_8053FC94;
         AnmSeqCtrl_SetSeq(self + 0x270, 1, 0, 0);
         room = *(s32*)(self + 4);
-        screen = (u8*)fn_802D6A9C();
+        screen = (u8*)GetAreaManager();
         if (room < 8) {
             screen += 0xcc;
         } else {

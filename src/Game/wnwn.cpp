@@ -256,7 +256,7 @@ extern "C" void fn_80184DC4(char* this_) {
     Actor_DrawSprite(this_, lbl_80466ED8, *(s32*)(this_ + 0x264) + 0x134, &param, 0, lbl_8053DF40, lbl_8053DF40);
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" u16 fn_80226998(const WnwnVec2& pos, s32 room);
 extern "C" void ApproachClamped(f32* value, f32 target, f32 rate, f32 step);
@@ -307,7 +307,7 @@ extern "C" void fn_80184FC0(char* this_) {
     WN_S32(0x108) = 10000;
 
     if (WN_U16(0x270) == 0xffff) {
-        if (!fn_802DCD0C(fn_802D6A9C())) {
+        if (!fn_802DCD0C(GetAreaManager())) {
             s32 room = WN_S32(4);
             WN_U16(0x270) = fn_80226998(WnwnVec2(WN_F32(0x384), WN_F32(0x388)), room);
         }

@@ -1147,7 +1147,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     }
 }
 
-extern "C" char* fn_802D6A9C() {
+extern "C" char* GetAreaManager() {
     return *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
 }
 

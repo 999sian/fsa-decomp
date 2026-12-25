@@ -154,7 +154,7 @@ extern "C" void fn_801E9C00(s16 param_1, f32* param_2) {
     param_2[1] = fx * sincosTable___5JMath[idx] + param_2[1] * sincosTable___5JMath[idx + 1];
 }
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void);
 extern "C" void fn_8013B438(void* p);
 extern "C" void fn_801E8080(void* actor);
@@ -281,7 +281,7 @@ extern "C" void fn_801E9C74(u8* param) {
     u8* self = param;
     FsaSlot* slots = (FsaSlot*)self;
 
-    fn_802D6A9C();
+    GetAreaManager();
     u8 both = fn_802DCD0C();
     fsaCheckWork(self, both, a, b);
     if (!a && !b) {
@@ -367,6 +367,7 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     f32 u1 = 1.0f;
     f32 px;
     f32 py;
+    s32 a;
 
     ox = u0;
     oy = 2.0f;
@@ -377,34 +378,35 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
         u1 = t;
         oy = -oy;
     }
-    f32 rx = fsaRotXs(oy, ox, -angle);
-    f32 ry = fsaRotYs(oy, ox, -angle);
+    a = -angle;
+    f32 rx = fsaRotXs(oy, ox, a);
+    f32 ry = fsaRotYs(oy, ox, a);
     cy = pos[1] + ry;
     cx = pos[0] + rx;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    px = fsaRotX(-4.0f, -4.0f, -angle);
-    py = fsaRotY(-4.0f, -4.0f, -angle);
+    px = fsaRotX(-4.0f, -4.0f, a);
+    py = fsaRotY(-4.0f, -4.0f, a);
     px = cx + px;
     py = cy + py;
     py = z + py;
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u0, 0.0f);
-    px = fsaRotX(4.0f, -4.0f, -angle);
-    py = fsaRotY(4.0f, -4.0f, -angle);
+    px = fsaRotX(4.0f, -4.0f, a);
+    py = fsaRotY(4.0f, -4.0f, a);
     px = cx + px;
     py = cy + py;
     py = z + py;
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u1, 0.0f);
-    px = fsaRotX(4.0f, 4.0f, -angle);
-    py = fsaRotY(4.0f, 4.0f, -angle);
+    px = fsaRotX(4.0f, 4.0f, a);
+    py = fsaRotY(4.0f, 4.0f, a);
     px = cx + px;
     py = cy + py;
     py = z + py;
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u1, 1.0f);
-    px = fsaRotX(-4.0f, 4.0f, -angle);
-    py = fsaRotY(-4.0f, 4.0f, -angle);
+    px = fsaRotX(-4.0f, 4.0f, a);
+    py = fsaRotY(-4.0f, 4.0f, a);
     px = cx + px;
     py = cy + py;
     py = z + py;

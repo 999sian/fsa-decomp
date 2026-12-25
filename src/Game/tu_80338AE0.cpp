@@ -33,7 +33,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 fn_8022E8D4(s32);
 extern "C" void fn_80230498(s32,void*,s32,u8,s8,s8,s32);
 extern "C" void ApproachClamped(void*,f32,f32,f32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D9FF4(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
 extern "C" u32 SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32, f32);
@@ -190,7 +190,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         Actor_PlaySound(actor,0x5003a,0);
         S32(actor,0x244)--;
         if(S32(actor,0x244)<=0) {
-            fn_802D9FF4(fn_802D6A9C(),S32(actor,0x238),S32(actor,0x23c));
+            fn_802D9FF4(GetAreaManager(),S32(actor,0x238),S32(actor,0x23c));
             fn_80136798(lbl_8053AAF8,15,0);
             stopWarpEmitter(EMIT(actor,0x264));
             stopWarpEmitter(EMIT(actor,0x268));

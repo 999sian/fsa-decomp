@@ -134,7 +134,7 @@ static inline s32 tlwpAnimIndex(char* p) {
     s32 row = *(s32*)(p + 0x98) * 4;
     return row + *(s32*)(p + 0x240);
 }
-extern "C" char* fn_802D6A9C(void);
+extern "C" char* GetAreaManager(void);
 extern "C" s32 SpawnParticleEffect(s32 room, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 
 static inline void tlwpSet(TlwpVec* v, f32 x, f32 y, f32 z) {
@@ -190,7 +190,7 @@ extern "C" void fn_801B6170(char* p) {
     *(s32*)(p + 0x250) = (*(u32*)(p + 0x90) >> 4) & 0xf;
     *(s32*)(p + 0x254) = *(u32*)(p + 0x90) & 0xf;
     if (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x254) == 0) {
-        char* cfg = fn_802D6A9C();
+        char* cfg = GetAreaManager();
         TlwpRect r = *(TlwpRect*)(cfg + 0xcc);
         TlwpVec v;
         TlwpVec* pos = (TlwpVec*)(p + 0xc);

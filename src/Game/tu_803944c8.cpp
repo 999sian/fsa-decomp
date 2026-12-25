@@ -4450,7 +4450,7 @@ extern "C" void fn_8039B3EC(u8* self, u8 kind, s32 flag) {
 }
 
 // ---- small helpers near the end of the TU (0x803A2BC4-0x803A3258) ----
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D7E5C(void* mgr, s32 a, s32 b);
 extern "C" void fn_802D7EB0(void* mgr, s32 a, s32 b, s32 c);
 extern "C" void fn_80138B7C(void* p);
@@ -4706,8 +4706,8 @@ void fn_803A3114(void* p) {
 }
 u8 fn_803A313C(void* p) { return *(u8*)((char*)p + 0x1aa); }
 void fn_803A3144(void) { fn_80138B7C(lbl_8053AAF8); }
-u8 fn_803A3168(s32 a, s32 b) { return fn_802D7E5C(fn_802D6A9C(), a, b); }
-void fn_803A31AC(s32 a, s32 b, s32 c) { fn_802D7EB0(fn_802D6A9C(), a, b, c); }
+u8 fn_803A3168(s32 a, s32 b) { return fn_802D7E5C(GetAreaManager(), a, b); }
+void fn_803A31AC(s32 a, s32 b, s32 c) { fn_802D7EB0(GetAreaManager(), a, b, c); }
 s32 fn_803A3200(void) { return *(s32*)(lbl_80529DEC + 0x11c); }
 s32 fn_803A3210(void) { return *(s32*)(lbl_80529DEC + 0x118); }
 s32 fn_803A3220(void* p) { return *(s32*)((char*)p + 0x280); }

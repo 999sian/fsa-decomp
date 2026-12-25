@@ -6,7 +6,7 @@ extern "C" void fn_802D9FF4(s32, s32, s32);
 extern "C" void fn_80136798(s32, s32, s32);
 extern "C" void GetDemoState(void);
 extern "C" void fn_801183BC(void);
-extern "C" s32 fn_802D6A9C(void);
+extern "C" s32 GetAreaManager(void);
 extern "C" s32 getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119468(s32, s32, s32);
 extern "C" u8 fn_803865B8(s32);
@@ -219,7 +219,7 @@ extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
         char* mgr = *(char**)(lbl_8053AB10 + 0x24);
         mgr[0x17a] = 1;
         mgr[0x179] = 0;
-        fn_802D9FF4(fn_802D6A9C(), 0, 0);
+        fn_802D9FF4(GetAreaManager(), 0, 0);
         fn_80136798(lbl_8053AAF8, 0xd, 0);
         fn_80119468(getInstance__10ScreenFadeFv(), 0, 1);
         *(s32*)(this_ + 0x230) += 1;
@@ -332,7 +332,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
     if (*(s32*)(actor + 0x250) == 0x190) {
         *(f32*)(actor + 0x400) = 0.0f;
         *(f32*)(actor + 0x3fc) = 0.0f;
-        fn_802D8050(fn_802D6A9C(), 1, 1, 0xff);
+        fn_802D8050(GetAreaManager(), 1, 1, 0xff);
         *(s32*)(actor + 0x2c0) = 0x13;
         *(s32*)(actor + 0x2bc) = 4;
     } else if (*(s32*)(actor + 0x250) == 0x1e) {

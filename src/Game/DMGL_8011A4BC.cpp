@@ -38,7 +38,7 @@ extern "C" void fn_8010DF98();
 extern "C" void fn_801D2608(void* p, u32 a, u32 b);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1F14(void* p, f32 f);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D7440(void* p, u32 a);
 extern "C" void __dt__13Base_8010E074Fv(void* p, int how);
 extern "C" void ReleaseEmitter(void* p);
@@ -96,7 +96,7 @@ extern "C" void fn_8010DF58();
 extern "C" void fn_8010DF98();
 extern "C" void fn_801D2608(void* p, u32 a, u32 b);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, u32 a, u32 b, u32 c);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D7440(void* p, u32 a);
 extern "C" void __dt__13Base_8010E074Fv(void* p, int how);
 extern "C" void ReleaseEmitter(void* p);
@@ -126,8 +126,8 @@ extern "C" void fn_8011AAD0(void* self)
     case 3:
         if (*(s32*)((u8*)GetDemoState() + 8) >= 0x78) {
             fn_801184F0(GetDemoState(), 0);
-            fn_802D9FF4(fn_802D6A9C(), *(s32*)(p + 0x238), *(s32*)(p + 0x23c));
-            fn_802D6A9C();
+            fn_802D9FF4(GetAreaManager(), *(s32*)(p + 0x238), *(s32*)(p + 0x23c));
+            GetAreaManager();
             fn_802DA8DC();
             *(s32*)(p + 0x234) = 4;
         }
@@ -251,7 +251,7 @@ extern "C" void fn_8011AF9C(u8* param_1) {
     fn_801D2608(param_1 + 0x25c, (u32)&lbl_80539F18, 1);
     AnmSeqCtrl_SetSeq(param_1 + 0x25c, 0, 2, 0);
     fn_801D1F14(param_1 + 0x25c, lbl_8053C7D0);
-    void* result = fn_802D6A9C();
+    void* result = GetAreaManager();
     fn_802D7440(result, 0);
 }
 

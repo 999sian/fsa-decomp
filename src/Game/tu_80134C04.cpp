@@ -19,7 +19,7 @@ extern "C" void* fn_803D0264(void* p);
 extern "C" void* __ct__13Menu_803A8884Fv(void* p);
 extern "C" void* __ct__13Menu_8039027CFv(void* p);
 extern "C" void fn_8013BE04(void*);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_80139958(void);
 extern u32 lbl_804652F0[];
 extern void* lbl_8053AD80;
@@ -203,13 +203,13 @@ extern "C" void fn_80135020(char* this_, s32 which) {
             if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
                 s32 b = *(s32*)(lbl_80529DEC + 0x11c);
                 s32 a = *(s32*)(lbl_80529DEC + 0x118);
-                char* drive = (char*)fn_802D6A9C();
+                char* drive = (char*)GetAreaManager();
                 *(s32*)(drive + 4) = a;
                 *(s32*)(drive + 8) = b;
             } else {
                 s32 b = *(s32*)(lbl_80529DEC + 0x12c);
                 s32 a = *(s32*)(lbl_80529DEC + 0x128);
-                char* drive = (char*)fn_802D6A9C();
+                char* drive = (char*)GetAreaManager();
                 *(s32*)(drive + 4) = a;
                 *(s32*)(drive + 8) = b;
             }
@@ -372,8 +372,8 @@ static inline u32 tu80134SoundID(const s32 st) {
 }
 
 static inline void tu80134PlayTransition(char* const this_) {
-u32 uVar1 = *(u32*)((char*)fn_802D6A9C() + 0x1328c);
-                    s32 st = *(s32*)((char*)fn_802D6A9C() + 0x34);
+u32 uVar1 = *(u32*)((char*)GetAreaManager() + 0x1328c);
+                    s32 st = *(s32*)((char*)GetAreaManager() + 0x34);
                     if (st != 0x11) {
                         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
                             if (st == 0x14 || st == 0x1e) {
@@ -381,7 +381,7 @@ u32 uVar1 = *(u32*)((char*)fn_802D6A9C() + 0x1328c);
                             } else {
                                 u32 id = tu80134SoundID(st);
                                 Sound_StartBgm(*(void**)(this_ + 0xa0), id, 0, (u8)uVar1);
-                                char* manager = (char*)fn_802D6A9C();
+                                char* manager = (char*)GetAreaManager();
                                 *(u32*)(manager + 0x1328c) = uVar1 + 1;
                             }
                          } else if (st != 0x19) {
@@ -479,12 +479,12 @@ extern "C" void fn_80135494(char* game, s32 command) {
                 globalGame[0xfc] = 0;
                 *(s32*)(globalGame + 0xf8) = 0;
             }
-            if (*(s32*)((char*)fn_802D6A9C() + 0x3c) != 0) {
+            if (*(s32*)((char*)GetAreaManager() + 0x3c) != 0) {
                 *(s32*)(game + 0x60) = 0;
             } else {
                 *(s32*)(game + 0x60) = 4;
-                if (*(s32*)((char*)fn_802D6A9C() + 4) != 0 || *(s32*)((char*)fn_802D6A9C() + 8) != 0 ||
-                    (*(s32*)((char*)fn_802D6A9C() + 4) == 0 && *(s32*)((char*)fn_802D6A9C() + 8) == 0 &&
+                if (*(s32*)((char*)GetAreaManager() + 4) != 0 || *(s32*)((char*)GetAreaManager() + 8) != 0 ||
+                    (*(s32*)((char*)GetAreaManager() + 4) == 0 && *(s32*)((char*)GetAreaManager() + 8) == 0 &&
                      (*(s32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28) & 1) != 0)) {
                     tu80134PlayTransition(game);
                 }
@@ -1053,7 +1053,7 @@ u8 fn_802DCD0C(void*);
 u8 fn_802DEBF8(void*);
 void fn_80458F04(void*, u32);
 void Sound_StartBgm(void*, u32, s32, u8);
-void* fn_802D6A9C(void);
+void* GetAreaManager(void);
 void fn_8030A43C(void*);
 void fn_8008DED8(s16);
 u8 fn_802B1DCC(void*);
@@ -1219,7 +1219,7 @@ extern "C" void fn_80137300(char* this_) {
                     ok = 0;
                 }
             } else if (tu80134IsMenuMode()) {
-                if ((fn_802DCD0C(fn_802D6A9C()) == 1 && *(u8*)(this_ + 0xfc) != 0) ||
+                if ((fn_802DCD0C(GetAreaManager()) == 1 && *(u8*)(this_ + 0xfc) != 0) ||
                     (((u8 (*)(void))fn_802DEBF8)() &&
                      (*(u32*)((char*)gSoundMgr + 0x58) == 0x100002c ||
                       *(u32*)((char*)gSoundMgr + 0x58) == 0x100001d ||
@@ -1524,29 +1524,29 @@ extern "C" void fn_80137300(char* this_) {
             }
             break;
         case 13:
-            fn_802DBD60(fn_802D6A9C());
+            fn_802DBD60(GetAreaManager());
             tu80134SetNext(this_, 7);
             break;
         case 14:
-            fn_802DBD60(fn_802D6A9C());
+            fn_802DBD60(GetAreaManager());
             PlayMenuSound(*(void**)(this_ + 0xa0), 0x38, -1);
             tu80134PlayTransition(this_);
             tu80134SetNext(this_, 7);
             break;
         case 15:
-            fn_802DB6F0(fn_802D6A9C());
+            fn_802DB6F0(GetAreaManager());
             tu80134SetNext(this_, 7);
             break;
         case 16:
-            fn_802DA8DC(fn_802D6A9C());
+            fn_802DA8DC(GetAreaManager());
             tu80134SetNext(this_, 7);
             break;
         case 17:
-            fn_802DA788(fn_802D6A9C());
+            fn_802DA788(GetAreaManager());
             *(s32*)(this_ + 0x4c) = 0x12;
             break;
         case 18:
-            if (!fn_802DA630(fn_802D6A9C())) {
+            if (!fn_802DA630(GetAreaManager())) {
                 *(s32*)(this_ + 0x58) = 4;
                 *(s32*)(this_ + 0x4c) = 7;
             }
@@ -1556,11 +1556,11 @@ extern "C" void fn_80137300(char* this_) {
         case 19:
             fn_8013BBE0(lbl_8053AB10);
             fn_80139D9C(*(void**)(this_ + 4));
-            fn_802DA010(fn_802D6A9C());
+            fn_802DA010(GetAreaManager());
             tu80134SetNext(this_, 7);
             break;
         case 20:
-            if (!fn_802DA000(fn_802D6A9C())) {
+            if (!fn_802DA000(GetAreaManager())) {
                 *(s32*)(this_ + 0x58) = 4;
                 *(s32*)(this_ + 0x4c) = 7;
             }
@@ -1783,7 +1783,7 @@ extern "C" void fn_80136500(u8* this_) {
     }
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void*);
 extern "C" u8 fn_802DEBF8(void*);
 extern "C" void* Pad_IsTriggered(void*, s32, s32);
@@ -1793,7 +1793,7 @@ extern "C" u8 fn_8037ADD8(void*);
 
 extern "C" void fn_80136364(char* this_) {
     if (*(u8*)(this_ + 0xfe) != 1) return;
-    if (fn_802DCD0C(fn_802D6A9C())) return;
+    if (fn_802DCD0C(GetAreaManager())) return;
     if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) return;
     if (Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) == 0) return;
     if (fn_8037AD34(lbl_8053AD70)) return;
@@ -1814,15 +1814,15 @@ extern "C" void fn_80458F04(void*, u32);
 extern "C" void Sound_StartBgm(void*, u32, s32, u8);
 
 extern "C" void fn_80138B7C(char* this_) {
-    s32 cnt = *(s32*)((char*)fn_802D6A9C() + 0x1328c);
-    s32 st = *(s32*)((char*)fn_802D6A9C() + 0x34);
+    s32 cnt = *(s32*)((char*)GetAreaManager() + 0x1328c);
+    s32 st = *(s32*)((char*)GetAreaManager() + 0x34);
     if (st == 0x11) return;
     if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
         if (st == 0x14 || st == 0x1e) {
             fn_80458F04(*(void**)(this_ + 0xa0), lbl_804652F0[st]);
         } else {
             Sound_StartBgm(*(void**)(this_ + 0xa0), lbl_804652F0[st], 0, cnt);
-            char* m = (char*)fn_802D6A9C();
+            char* m = (char*)GetAreaManager();
             *(s32*)(m + 0x1328c) = cnt + 1;
         }
     } else if (st != 0x19) {

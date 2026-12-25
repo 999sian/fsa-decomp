@@ -7,7 +7,7 @@ extern "C" s32 lbl_804A35A0[3];
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* unused, u8 flag);
 extern void* lbl_804A35AC[];
 
@@ -112,7 +112,7 @@ static inline u8 ZLD3_startMessage(s32 id, s32 room, s32 handle, const JGeometry
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_802DBD60(void* mgr);
 extern "C" void fn_801B0A68(u8* this_) {
-    ZLD3_Rect rect = *ZLD3_getRoomRect((u8*)fn_802D6A9C(), *(s32*)(this_ + 4));
+    ZLD3_Rect rect = *ZLD3_getRoomRect((u8*)GetAreaManager(), *(s32*)(this_ + 4));
     JGeometry::TVec3f pos;
     s32 i;
     s32 room;
@@ -121,7 +121,7 @@ extern "C" void fn_801B0A68(u8* this_) {
     s32 state = *(s32*)(this_ + 0x230);
 
     if (state != 0 && state != 1 && state != 2 && state != 3 && state != 4 && state != 5) {
-        fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 4), 0, 1.0f, 0.0f);
+        fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 4), 0, 1.0f, 0.0f);
         pos.set(*mPos);
         mPos->zero();
         mPos->set(pos);
@@ -237,7 +237,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(s32*)(this_ + 0x244) = 0;
         Actor_PlaySound(this_, 0x400B5, 0);
         SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
-        fn_802D8050(fn_802D6A9C(), 1, 1, 0xFF);
+        fn_802D8050(GetAreaManager(), 1, 1, 0xFF);
         *(s32*)(this_ + 0x230) = 6;
     case 6:
         *(s32*)(this_ + 0x244) += 1;
@@ -325,7 +325,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             break;
         }
         fn_80119998(getInstance__10ScreenFadeFv(), 0x64, 0, 1, 0, 0, 0x65, 0);
-        fn_802D8050(fn_802D6A9C(), 0x10, 1, 0xFF);
+        fn_802D8050(GetAreaManager(), 0x10, 1, 0xFF);
         *(s32*)(this_ + 0x244) = 0x64;
         *(s32*)(this_ + 0x230) = 14;
     case 14:
@@ -336,8 +336,8 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x244) >= 0) {
             break;
         }
-        fn_802D9FF4(fn_802D6A9C(), 8, 0);
-        fn_802DBD60(fn_802D6A9C());
+        fn_802D9FF4(GetAreaManager(), 8, 0);
+        fn_802DBD60(GetAreaManager());
         *(u8*)(this_ + 0x11C) = 0;
         break;
     case 15:
@@ -387,8 +387,8 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x234) != 0) {
             break;
         }
-        fn_802D9FF4(fn_802D6A9C(), 9, 0);
-        fn_802DBD60(fn_802D6A9C());
+        fn_802D9FF4(GetAreaManager(), 9, 0);
+        fn_802DBD60(GetAreaManager());
         *(u8*)(this_ + 0x11C) = 0;
         break;
     case 20:
@@ -457,8 +457,8 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             fn_801F6884(GetActorPool());
             Sound_StartBgm(gSoundMgr, 0x1000022, 0, 0);
-            fn_802D9FF4(fn_802D6A9C(), 9, 2);
-            fn_802DBD60(fn_802D6A9C());
+            fn_802D9FF4(GetAreaManager(), 9, 2);
+            fn_802DBD60(GetAreaManager());
             *(u8*)(this_ + 0x11C) = 0;
         } else {
             ZLD3_setCamLock(*home);
@@ -636,15 +636,15 @@ extern "C" void fn_801B2394(u8* this_) {
     *(void**)(this_ + 0x2BC) = 0;
     *(f32*)(this_ + 0x25C) = 0.0f;
     *(f32*)(this_ + 0x260) = 0.0f;
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
     s32 bgm = 0xC8;
     switch (*(s32*)(this_ + 0x90)) {
     case 0:
-        if (!isRoomSwitchSet(fn_802D6A9C(), 0x10)) {
+        if (!isRoomSwitchSet(GetAreaManager(), 0x10)) {
             *(s32*)(this_ + 0x230) = 0;
         } else {
             *(s32*)(this_ + 0x90) = 2;
-            fn_802D8050(fn_802D6A9C(), 1, 1, 0xFF);
+            fn_802D8050(GetAreaManager(), 1, 1, 0xFF);
             *(s32*)(this_ + 0x230) = 0x14;
         }
         break;
@@ -669,7 +669,7 @@ extern "C" void* fn_801B22F4(void* this_, short how) {
             i++;
             p += 4;
         } while (i < 2);
-        fn_802D7440(fn_802D6A9C(), 1);
+        fn_802D7440(GetAreaManager(), 1);
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
             __dl__FPv(this_);

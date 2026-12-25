@@ -141,7 +141,7 @@ extern "C" void fn_8015C8B0(Keth* keth) {
 }
 
 extern "C" u16 fn_80226998(void* pos, s32 room);
-extern "C" char* fn_802D6A9C();
+extern "C" char* GetAreaManager();
 extern "C" u8 fn_802DCD0C();
 extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2FAC(void*);
@@ -177,7 +177,7 @@ extern "C" void fn_8015CCF8(char* this_) {
     }
     if (*(s32*)(this_ + 0x264) == 1) {
         if (*(u16*)(this_ + 0x26a) == 0xffff) {
-            fn_802D6A9C();
+            GetAreaManager();
             if (!fn_802DCD0C()) {
                 JGeometry::TVec2<f32> pos;
                 s32 room = *(s32*)(this_ + 4);
@@ -242,7 +242,7 @@ extern "C" void fn_8015CCF8(char* this_) {
             }
         }
         room = *(s32*)(this_ + 4);
-        if (((u8*)(fn_802D6A9C() + 0x131df))[room] == 0 && *(u8*)(this_ + 0x25e) == 0) {
+        if (((u8*)(GetAreaManager() + 0x131df))[room] == 0 && *(u8*)(this_ + 0x25e) == 0) {
             if (*(s32*)(this_ + 0x238) == 0 && index >= 0 && distance < 60.0f) {
                 *(u16*)(this_ + 0x268) = angle + 0x8000;
                 changed = 1;

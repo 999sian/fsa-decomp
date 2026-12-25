@@ -131,7 +131,7 @@ extern const f32 lbl_805419C0, lbl_805419C4, lbl_805419C8, lbl_805419CC, lbl_805
 extern "C" const s32 lbl_804716E0[];
 extern "C" s32 lbl_804AB160[];
 extern "C" void* lbl_8053AED0;
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void* GetActorPool();
 extern "C" void detach__5ActorFv(Actor* p);
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
@@ -187,7 +187,7 @@ struct ActorRoomModes {
 };
 
 inline u8 actorRoomMode(u32 room) {
-    ActorRoomModes* g = (ActorRoomModes*)fn_802D6A9C();
+    ActorRoomModes* g = (ActorRoomModes*)GetAreaManager();
     return g->mode[room];
 }
 
@@ -208,7 +208,7 @@ struct ActorRectArr {
 };
 
 inline const ActorRectArr& actorRoomRectArr(s32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     return room < 8 ? *(ActorRectArr*)(g + 0xcc) : *(ActorRectArr*)(g + 0xdc);
 }
 

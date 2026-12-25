@@ -21,7 +21,7 @@ extern "C" FdwpVec* GetPlayerPosition(s32 player);
 extern "C" void fn_8023077C(void);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* mgr, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D9FF4(void* rec, u32 a, u32 b);
 extern "C" void fn_80136798(void* obj, int id, int arg);
 void operator delete(void* p);
@@ -125,7 +125,7 @@ extern "C" void fn_8012EA60(FDWP_Actor* this_) {
             case 0:
                 break;
             case 2:
-                fn_802D9FF4(fn_802D6A9C(), this_->mDestArea, this_->mDestRoom);
+                fn_802D9FF4(GetAreaManager(), this_->mDestArea, this_->mDestRoom);
                 fn_80136798(lbl_8053AAF8, 0xF, 0);
                 break;
             }
@@ -144,7 +144,7 @@ extern "C" void fn_8012EA60(FDWP_Actor* this_) {
             case 0:
                 break;
             case 2:
-                fn_802D9FF4(fn_802D6A9C(), this_->mDestArea, this_->mDestRoom);
+                fn_802D9FF4(GetAreaManager(), this_->mDestArea, this_->mDestRoom);
                 fn_80136798(lbl_8053AAF8, 0xF, 0);
                 break;
             }

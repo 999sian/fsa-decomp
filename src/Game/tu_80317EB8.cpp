@@ -45,7 +45,7 @@ extern "C" u8 fn_802300EC(void);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
-extern "C" s32 fn_802D6A9C(void);
+extern "C" s32 GetAreaManager(void);
 extern "C" u8 fn_802D7F40(s32, s32);
 extern "C" s32 sSnpcLinkedA_AnimNextActive[];
 extern "C" s32 sSnpcLinkedA_AnimNextIdle[];
@@ -138,7 +138,7 @@ extern "C" void Snpc_UpdateLinkedTalkB(Actor* this_)
     area.y1 += npc->mPos.y;
     fn_80239914(&area, npc->mRoom, npc->field_198);
 
-    if ((isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0 && npc->mFacing == 2) || isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 1) {
+    if ((isRoomSwitchSet(GetAreaManager(), 0x1e) == 0 && npc->mFacing == 2) || isRoomSwitchSet(GetAreaManager(), 0x1e) == 1) {
         const Tu80317WordPair* __restrict talkBox = (Tu80317WordPair*)npc->mTalkBox;
         ((Tu80317WordPair*)&area)->set(talkBox[0].second, talkBox[0].first);
         ((Tu80317WordPair*)&area + 1)->set(talkBox[1].second, talkBox[1].first);
@@ -153,7 +153,7 @@ extern "C" void Snpc_UpdateLinkedTalkB(Actor* this_)
             if (player >= 0 && fn_802300EC()) {
                 opened = activate80317F18((u8*)npc, player);
                 if (opened) {
-                    if (isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0) {
+                    if (isRoomSwitchSet(GetAreaManager(), 0x1e) == 0) {
                         player = npc->mPartner;
                         if (player >= 0) {
                             u8* partner = (u8*)ActorPool_GetByHandle(GetActorPool(), player);
@@ -176,7 +176,7 @@ extern "C" void Snpc_UpdateLinkedTalkB(Actor* this_)
             if (fn_80388CAC(npc->mTalkingPlayer, npc->field_198)) {
                 npc->mTalkingPlayer = -1;
                 npc->mTalkState = SNPC_IDLE;
-                if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0) {
+                if (isRoomSwitchSet(GetAreaManager(), 0x1f) == 0) {
                     player = npc->mPartner;
                     if (player >= 0) {
                         u8* partner = (u8*)ActorPool_GetByHandle(GetActorPool(), player);
@@ -225,7 +225,7 @@ extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
     area.addPos(*(JGeometry::TVec2<f32>*)(npc + 0xc));
     fn_80239914(&area, *(s32*)(npc + 4), *(s32*)(npc + 0x198));
 
-    if ((isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0 && *(s32*)(npc + 0x264) == 2) || isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 1) {
+    if ((isRoomSwitchSet(GetAreaManager(), 0x1f) == 0 && *(s32*)(npc + 0x264) == 2) || isRoomSwitchSet(GetAreaManager(), 0x1f) == 1) {
         area = *(JGeometry::TBox2f*)(npc + 0x248);
         area.addPos(*(JGeometry::TVec2<f32>*)(npc + 0xc));
 
@@ -234,7 +234,7 @@ extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
             player = Talk_GetRequestingPlayer(*(s32*)(npc + 0x198));
             if (player >= 0 && fn_802300EC()) {
                 if (activate80317F18(npc, player)) {
-                    if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 0) {
+                    if (isRoomSwitchSet(GetAreaManager(), 0x1f) == 0) {
                         setSnpcState(*(s32*)(npc + 0x258), 3);
                     }
                 }
@@ -244,7 +244,7 @@ extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
             if (fn_80388CAC(*(s32*)(npc + 0x234), *(s32*)(npc + 0x198))) {
                 *(s32*)(npc + 0x234) = -1;
                 *(s32*)(npc + 0x230) = 0;
-                if (isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 0) {
+                if (isRoomSwitchSet(GetAreaManager(), 0x1e) == 0) {
                     setSnpcState(*(s32*)(npc + 0x258), 2);
                 }
             }
@@ -296,7 +296,7 @@ extern "C" void fn_803185A8(Actor* this_)
     if ((*(s32*)(self + 0x25c) < 2 && *(s32*)(self + 0x260) >= 0x10) ||
         (*(s32*)(self + 0x25c) >= 2 && *(s32*)(self + 0x260) >= 0xa)) {
         *(s32*)(self + 0x260) = 0;
-        if (fn_802D7F40(fn_802D6A9C(), 2) == 0) {
+        if (fn_802D7F40(GetAreaManager(), 2) == 0) {
             *(s32*)(self + 0x264) = *(s32*)(self + 0x264) + 1;
             if (*(s32*)(self + 0x264) >= 6) {
                 *(s32*)(self + 0x264) = 0;
@@ -362,7 +362,7 @@ extern "C" void fn_803187F4(Actor* this_)
             fn_8022FEB8(&box, npc->mRoom, npc->field_198, 1, 0);
             player = Talk_GetRequestingPlayer(npc->field_198); // who is trying to talk to this actor
             if (player >= 0 && fn_802300EC()) {
-                if (fn_802D7F40(fn_802D6A9C(), 1) == 1) npc->mMessageId = 0x578;
+                if (fn_802D7F40(GetAreaManager(), 1) == 1) npc->mMessageId = 0x578;
                 else npc->mMessageId = 0x577;
                 if (activate80317F18((u8*)npc, player)) {
                     npc->mAnimFrame &= 1;
@@ -466,7 +466,7 @@ extern "C" void fn_80318D74(char* p) {
     box = *(JGeometry::TBox2f*)npc->mTalkBox;
     box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
     if (npc->mTalkState != SNPC_TALKING) {
-        if (fn_802D7F40(fn_802D6A9C(), 2) == 1) {
+        if (fn_802D7F40(GetAreaManager(), 2) == 1) {
             npc->field_11C = 0;
             return;
         }
@@ -880,7 +880,7 @@ extern "C" void fn_80319B4C(Actor* actor)
         *(s32*)(actorBytes + 0x238) = 2;
         *(s32*)(actorBytes + 0x23c) = 1;
         *(s32*)(actorBytes + 0x26c) = 0x12e;
-        if (fn_802D7F40(fn_802D6A9C(), 2) == 1) {
+        if (fn_802D7F40(GetAreaManager(), 2) == 1) {
             *(u8*)(actorBytes + 0x11c) = 0;
         }
         break;
@@ -916,7 +916,7 @@ extern "C" void fn_80319B4C(Actor* actor)
         *(s32*)(actorBytes + 0x26c) = 0x126;
         *(s32*)(actorBytes + 0x244) = 0x591;
         *(s32*)(actorBytes + 0x260) = 10;
-        if (isRoomSwitchSet(fn_802D6A9C(), 0x1f) == 1) {
+        if (isRoomSwitchSet(GetAreaManager(), 0x1f) == 1) {
             *(s32*)(actorBytes + 0x264) = 3;
         }
         break;
@@ -926,7 +926,7 @@ extern "C" void fn_80319B4C(Actor* actor)
         *(s32*)(actorBytes + 0x26c) = 0x120;
         *(s32*)(actorBytes + 0x244) = 0x58e;
         *(s32*)(actorBytes + 0x260) = 20;
-        if (isRoomSwitchSet(fn_802D6A9C(), 0x1e) == 1) {
+        if (isRoomSwitchSet(GetAreaManager(), 0x1e) == 1) {
             *(s32*)(actorBytes + 0x264) = 3;
         }
         break;
@@ -940,7 +940,7 @@ extern "C" void fn_80319B4C(Actor* actor)
         *(s32*)(actorBytes + 0x23c) = 2;
         *(s32*)(actorBytes + 0x26c) = 0x37e;
         *(s32*)(actorBytes + 0x260) = 0x3c;
-        if (fn_802D7F40(fn_802D6A9C(), 2) == 1) {
+        if (fn_802D7F40(GetAreaManager(), 2) == 1) {
             *(u8*)(actorBytes + 0x11c) = 0;
         }
         break;

@@ -16,7 +16,7 @@
 
 class Actor;
 
-// The area manager (fn_802D6A9C), as far as it says where in the game the players are.
+// The area manager (GetAreaManager), as far as it says where in the game the players are.
 struct AreaLocation {
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 mLevel; // 0-7
@@ -96,7 +96,7 @@ int fn_8025F684(char*);
 void fn_803037D4(s32, s32);
 bool Player_IsLinked(char*);
 bool fn_80290070(char*, s32, const JGeometry::TVec3<f32>*, const JGeometry::TVec3<f32>*, s32);
-void* fn_802D6A9C(void);
+void* GetAreaManager(void);
 void ResetPlayerFade(s32);
 bool fn_80303750(s32);
 bool fn_80301CD0(char*);
@@ -131,11 +131,11 @@ bool fn_8028FC2C(char* player) {
     if (S32(player, WARP_RETURN_ROOM) < WARP_TV_ROOM_COUNT) {
         return fn_80290070(player, 0, &VEC(player, WARP_POSITION), &VEC(player, WARP_LAST_TV_POSITION), WARP_KIND_SEND_BACK);
     }
-    s32 level = ((AreaLocation*)fn_802D6A9C())->mLevel;
-    s32 stage = ((AreaLocation*)fn_802D6A9C())->mStage;
-    s32 mapX = ((AreaLocation*)fn_802D6A9C())->mMapX;
-    AreaLocation* area = (AreaLocation*)fn_802D6A9C();
-    AreaMapColumn* column = (AreaMapColumn*)(mapX + (s32)fn_802D6A9C());
+    s32 level = ((AreaLocation*)GetAreaManager())->mLevel;
+    s32 stage = ((AreaLocation*)GetAreaManager())->mStage;
+    s32 mapX = ((AreaLocation*)GetAreaManager())->mMapX;
+    AreaLocation* area = (AreaLocation*)GetAreaManager();
+    AreaMapColumn* column = (AreaMapColumn*)(mapX + (s32)GetAreaManager());
     s32 roomNumber = column->rows[area->mMapY].roomNumber;
     s32 gbaRoomNumber = S32(player, WARP_ROOM) - (WARP_TV_ROOM_COUNT - 1); // from 1
     if (level == 0 && stage == 0) {
@@ -536,10 +536,10 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
             if (S32(p, 0xcf4) == 4 || (u32)(S32(p, 0xcf4) - 7) <= 2 || S32(p, 0xcf4) == 0x20 || S32(p, 0xcf4) == 0x24) {
                 s32 cur = S32(p, 0x3b4);
                 if (cur > 8 && S32(p, 0xce4) > 8) {
-                    u8* base = (u8*)fn_802D6A9C() + 0x10000;
+                    u8* base = (u8*)GetAreaManager() + 0x10000;
                     if (base[cur + 0x31df] != 0) {
                         s32 other = S32(p, 0xce4);
-                        base = (u8*)fn_802D6A9C() + 0x10000;
+                        base = (u8*)GetAreaManager() + 0x10000;
                         if (base[other + 0x31df] != 0 && S32(p, 0xce4) != S32(p, 0x3b4)) {
                             state = 0;
                             goto notify;
@@ -1271,7 +1271,7 @@ void fn_80292944(char* p) {
         s32 actorId = S32(p, 0xd68);
         if (actorId >= 0) {
             Actor* actor = ActorPool_GetByHandle(GetActorPool(), actorId);
-            fn_802D6A9C();
+            GetAreaManager();
             if (actor != NULL) {
                 fn_801F349C(actor, U32(p, 0x3b4), (f32*)(p + 0x2f4));
             }
@@ -1430,7 +1430,7 @@ void fn_802932BC(char* p) {
         s32 actorId = S32(p, 0xd68);
         if (actorId >= 0) {
             Actor* actor = ActorPool_GetByHandle(GetActorPool(), actorId);
-            fn_802D6A9C();
+            GetAreaManager();
             if (actor != NULL) {
                 fn_801F349C(actor, U32(p, 0x3b4), (f32*)(p + 0x2f4));
             }
@@ -1742,7 +1742,7 @@ void Player_UpdateWarpMove(char* player) {
         F32(player, WARP_POSITION_Z) = lbl_80540620;
     } else {
         s32 room = S32(player, WARP_ROOM);
-        u8* roomFlags = (u8*)fn_802D6A9C() + 0x10000;
+        u8* roomFlags = (u8*)GetAreaManager() + 0x10000;
         if (roomFlags[room + 0x31df]) {
             F32(player, WARP_POSITION_Z) = lbl_805405B4;
         } else if (S32(player, WARP_DESTINATION_ROOM) >= WARP_TV_ROOM_COUNT) {
@@ -1762,7 +1762,7 @@ animate:
 
 void fn_80293E8C(char* p) {
     struct Local {
-        static inline u8 flag(s32 i) { u8* base = (u8*)fn_802D6A9C() + 0x10000; return base[i + 0x31df]; }
+        static inline u8 flag(s32 i) { u8* base = (u8*)GetAreaManager() + 0x10000; return base[i + 0x31df]; }
     };
     U8(p, 0x124d) = 1;
     F32(p, 0x10) = lbl_805405B4;
@@ -1834,7 +1834,7 @@ extern "C" void fn_80293FE4(char* player) {
             Player_RequestState(player, 0x33);
         } else if (U8(player, 0xceb) == 1) {
             s32 room = S32(player, WARP_ROOM);
-            u8* areaData = (u8*)fn_802D6A9C() + 0x10000;
+            u8* areaData = (u8*)GetAreaManager() + 0x10000;
             if (areaData[room + 0x31df] != 0) Player_RequestState(player, 0x4b);
             else Player_RequestState(player, 0x4a);
         } else if (U8(player, 0xcec) == 1) {
@@ -1847,7 +1847,7 @@ extern "C" void fn_80293FE4(char* player) {
     }
     if (S32(player, WARP_KIND) == 0x15 || S32(player, WARP_KIND) == 0x23) {
         s32 room = S32(player, WARP_ROOM);
-        u8* areaData = (u8*)fn_802D6A9C() + 0x10000;
+        u8* areaData = (u8*)GetAreaManager() + 0x10000;
         if (areaData[room + 0x31df] != 0) goto animate;
     }
     fn_80268B3C(player);
@@ -1891,7 +1891,7 @@ void fn_80294374(char* player) {
     const s32 transitionType = S32(player, 0xcf4);
     if (transitionType == 0x15) {
         s32 room = S32(player, 0x3b4);
-        u8* roomData = (u8*)fn_802D6A9C() + 0x10000;
+        u8* roomData = (u8*)GetAreaManager() + 0x10000;
         if (roomData[room + 0x31df] != 0) {
             if (S32(player, 0x3b4) < 8) {
                 JGeometry::TVec3<f32> positionOffset(0.0f, lbl_8054064C, 0.0f);
@@ -1924,7 +1924,7 @@ void fn_80294374(char* player) {
         }
     } else if (transitionType == 0x23) {
         s32 room = S32(player, 0x3b4);
-        u8* roomData = (u8*)fn_802D6A9C() + 0x10000;
+        u8* roomData = (u8*)GetAreaManager() + 0x10000;
         if (roomData[room + 0x31df] != 0) {
             if (S32(player, 0x3b4) < 8) {
                 JGeometry::TVec3<f32> positionOffset(0.0f, lbl_80540650, 0.0f);
@@ -2065,7 +2065,7 @@ void fn_80294ADC(char* p) {
     st = S32(p, 0xcf4);
     if (st == 0x15) {
         idx = S32(p, 0x3b4);
-        u8* base = (u8*)fn_802D6A9C() + 0x10000;
+        u8* base = (u8*)GetAreaManager() + 0x10000;
         if (base[idx + 0x31df] != 0) {
             if (S32(p, 0x3b4) < 8) {
                 JGeometry::TVec3<f32> t(0.0f, lbl_8054064C, 0.0f);
@@ -2103,7 +2103,7 @@ void fn_80294ADC(char* p) {
         }
     } else if (st == 0x23) {
         idx = S32(p, 0x3b4);
-        u8* base = (u8*)fn_802D6A9C() + 0x10000;
+        u8* base = (u8*)GetAreaManager() + 0x10000;
         if (base[idx + 0x31df] != 0) {
             if (S32(p, 0x3b4) < 8) {
                 JGeometry::TVec3<f32> t(0.0f, lbl_80540650, 0.0f);

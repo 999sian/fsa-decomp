@@ -58,7 +58,7 @@ extern u8 lbl_8053ACF8[4];
 extern u8 lbl_8053ACFC[4];
 struct Game_80301CD0;
 extern Game_80301CD0* lbl_8053AAF8;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D7804(void* mgr, u32 id, u32 flags);
 extern "C" u8 GbaLink_GetState(s32);
 extern "C" s32 fn_8037EE8C(s32);
@@ -270,7 +270,7 @@ static inline u8 tu80301_roomVisible(s32 owner) {
     u8 active = 0;
     if (fn_8022F5B0(owner)) {
         s32 room = GetPlayerRoom(owner);
-        if (!fn_802D7804(fn_802D6A9C(), room, 2)) active = 1;
+        if (!fn_802D7804(GetAreaManager(), room, 2)) active = 1;
     }
     return active;
 }
@@ -442,16 +442,16 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
     if (b < 8) {
         if (c < 8) {
             gPlayerFadeType[slot] = 0;
-        } else if (c == 8 || fn_802D7804(fn_802D6A9C(), c, 1) != 0) {
+        } else if (c == 8 || fn_802D7804(GetAreaManager(), c, 1) != 0) {
             gPlayerFadeType[slot] = 1;
         } else {
             gPlayerFadeType[slot] = 3;
         }
-    } else if (b == 8 || fn_802D7804(fn_802D6A9C(), b, 1) != 0) {
+    } else if (b == 8 || fn_802D7804(GetAreaManager(), b, 1) != 0) {
         if (c < 8) {
             gPlayerFadeType[slot] = 3;
             lbl_8053ACF8[a] = 1;
-        } else if (c == 8 || fn_802D7804(fn_802D6A9C(), c, 1) != 0) {
+        } else if (c == 8 || fn_802D7804(GetAreaManager(), c, 1) != 0) {
             gPlayerFadeType[slot] = 2;
         } else {
             gPlayerFadeType[slot] = 2;
@@ -460,7 +460,7 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
     } else {
         if (c < 8) {
             gPlayerFadeType[slot] = 3;
-        } else if (c == 8 || fn_802D7804(fn_802D6A9C(), c, 1) != 0) {
+        } else if (c == 8 || fn_802D7804(GetAreaManager(), c, 1) != 0) {
             gPlayerFadeType[slot] = 1;
         } else {
             gPlayerFadeType[slot] = 2;
@@ -869,7 +869,7 @@ extern "C" void GbaLink_QueueStageFiles(s32 player) {
     char fileName[0x20];
     char paletteName[0x20];
 
-    const char* stageType = GetStageTypeName((char*)fn_802D6A9C());
+    const char* stageType = GetStageTypeName((char*)GetAreaManager());
     if (stageType[0] != 'c') {
         sprintf(fileName, "bg_%s_sch.szs", stageType);
         tu80301_pushText(player, fileName, 0x6000000, 1, 0);
@@ -878,7 +878,7 @@ extern "C" void GbaLink_QueueStageFiles(s32 player) {
     }
     sprintf(paletteName, "bg_%s_gb_scl.szs", stageType);
     tu80301_pushText(player, paletteName, 0x5000001, 1, 0);
-    sprintf(fileName, "gb_ch_obj_tr_sch%s.szs", GetStageVariantName((char*)fn_802D6A9C()));
+    sprintf(fileName, "gb_ch_obj_tr_sch%s.szs", GetStageVariantName((char*)GetAreaManager()));
     tu80301_pushText(player, fileName, 0x6017000, 1, 0);
     gGbaStageFilesQueued[player] = 1;
 }
@@ -921,7 +921,7 @@ extern "C" void fn_80303CE4(s32 i) {
 }
 
 // ---- stub_803074a4.cpp ----
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" char* fn_802D8128(void*, s32);
 extern "C" char* fn_802D8228(void*, s32);
 extern "C" s32 fn_80403284(const char*);
@@ -946,7 +946,7 @@ static inline void tu80301_pushMsg(s32 i, char* str, s32 id, s32 color) {
 
 extern "C" u8 fn_803049F0(void* p, s32 id) {
     s32 i = fn_8022F340();
-    char* str = fn_802D8128(fn_802D6A9C(), id);
+    char* str = fn_802D8128(GetAreaManager(), id);
     if (str == NULL) {
         return 0;
     }
@@ -959,7 +959,7 @@ extern "C" u8 fn_803049F0(void* p, s32 id) {
 
 extern "C" u8 fn_80304B00(void* p, s32 id) {
     s32 i = fn_8022F340();
-    char* str = fn_802D8228(fn_802D6A9C(), id);
+    char* str = fn_802D8228(GetAreaManager(), id);
     if (str == NULL) {
         return 0;
     }
@@ -1597,7 +1597,7 @@ static inline void packetHeaderBits(u8* p,s32 owner,int player) {
     active=0;
     if(fn_8022F5B0(owner)) {
         s32 room=GetPlayerRoom(owner);
-        if(!fn_802D7804(fn_802D6A9C(),room,2)) active=1;
+        if(!fn_802D7804(GetAreaManager(),room,2)) active=1;
     }
     header3->x=active!=0;
 }
@@ -1660,7 +1660,7 @@ nextPlayer:;
             if(special) state=3;
             else if(fn_8023CA88(slot)>0) {
                 s32 room=GetPlayerRoom(i);
-                u16 flags=*(u16*)((u8*)fn_802D6A9C()+room*2+0x131b8);
+                u16 flags=*(u16*)((u8*)GetAreaManager()+room*2+0x131b8);
                 if(((flags>>12)&3)==0) state=3;
                 else state=1;
             } else if(Player_IsBeingCarried(i)) state=1;
@@ -1691,20 +1691,20 @@ nextPlayer:;
     }
     if((((s32*)lbl_80506D48)[player]&1)==0) {
         if(GetPlayerRoom(owner)<8) {
-            u32 word=fn_802D7AC4(fn_802D6A9C(),8)&0xffffffffULL;
+            u32 word=fn_802D7AC4(GetAreaManager(),8)&0xffffffffULL;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         } else {
             s32 room=GetPlayerRoom(owner);
-            u32 word=fn_802D7AC4(fn_802D6A9C(),room)&0xffffffffULL;
+            u32 word=fn_802D7AC4(GetAreaManager(),room)&0xffffffffULL;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         }
     } else {
         if(GetPlayerRoom(owner)<8) {
-            u32 word=fn_802D7AC4(fn_802D6A9C(),8)>>32;
+            u32 word=fn_802D7AC4(GetAreaManager(),8)>>32;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         } else {
             s32 room=GetPlayerRoom(owner);
-            u32 word=fn_802D7AC4(fn_802D6A9C(),room)>>32;
+            u32 word=fn_802D7AC4(GetAreaManager(),room)>>32;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         }
     }
@@ -2166,7 +2166,7 @@ chain2:
     if (lbl_8053ACD0 != 0) {
         if (*(s32*)(lbl_80506D48 + i4) == 2) {
             r25 = GetPlayerRoom(r25);
-            ((Rec5_80301CD0*)(e + 5))->flag = fn_802D7804(fn_802D6A9C(), r25, 1);
+            ((Rec5_80301CD0*)(e + 5))->flag = fn_802D7804(GetAreaManager(), r25, 1);
         } else if ((*(s32*)(lbl_80506D48 + i4) & 1) == 1) {
             if (GetPlayerRoom(r25) >= 8) {
                 bool blocked;
@@ -2190,8 +2190,8 @@ chain2:
                         } else if (fn_802366CC(r25) > 0) {
                             r26 = (fn_802366CC(r25) + 59) / 60;
                         } else {
-                            r26 = (*(s32*)((u8*)fn_802D6A9C() + 0xc4) + 59) / 60;
-                            if (*((u8*)fn_802D6A9C() + 0x131f0) == 0 || r26 > 5) {
+                            r26 = (*(s32*)((u8*)GetAreaManager() + 0xc4) + 59) / 60;
+                            if (*((u8*)GetAreaManager() + 0x131f0) == 0 || r26 > 5) {
                                 r26 = 0;
                             }
                         }
@@ -2206,14 +2206,14 @@ chain2:
             if (*(s32*)(lbl_80506D48 + i4) == 3) {
                 Rec5_80301CD0* p5;
                 r26 = GetPlayerRoom(r25);
-                if (fn_802D7804(fn_802D6A9C(), r26, 0xc)) {
+                if (fn_802D7804(GetAreaManager(), r26, 0xc)) {
                     r26 = GetPlayerRoom(r25);
-                    ((Rec5_80301CD0*)(e + 5))->two = (u32)((u16*)((u8*)fn_802D6A9C() + 0x131b8))[r26] >> 2;
+                    ((Rec5_80301CD0*)(e + 5))->two = (u32)((u16*)((u8*)GetAreaManager() + 0x131b8))[r26] >> 2;
                 } else {
                     ((Rec5_80301CD0*)(e + 5))->two = (u8)fn_802351D8(r25) != 0;
                 }
                 r25 = GetPlayerRoom(r25);
-                p4->two = (u32)((u16*)((u8*)fn_802D6A9C() + 0x131b8))[r25] >> 12;
+                p4->two = (u32)((u16*)((u8*)GetAreaManager() + 0x131b8))[r25] >> 12;
                 u8 v = fn_80237060(i) - 1;
                 p5 = (Rec5_80301CD0*)(e + 5);
                 p5->b6 = v;

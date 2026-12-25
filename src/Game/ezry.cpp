@@ -163,7 +163,7 @@ extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr,
 extern "C" void fn_80230FD0(s32 i, s32 v);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* p);
 extern "C" char* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* e);
@@ -343,7 +343,7 @@ extern "C" void fn_8016088C(char* p) {
         }
         *(f32*)(p + 0x278) = *(f32*)(p + 0x26c) * JMath::sincosTable_.sinShort(*(u16*)(p + 0x274));
         *(f32*)(p + 0x27c) = *(f32*)(p + 0x26c) * JMath::sincosTable_.cosShort(*(u16*)(p + 0x274));
-        if (*(s32*)(p + 0x248) > 100 || fn_802DCD0C(fn_802D6A9C())) {
+        if (*(s32*)(p + 0x248) > 100 || fn_802DCD0C(GetAreaManager())) {
             if (*(void**)(p + 0x290) != 0) {
                 void* manager = *(void**)(GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x290));

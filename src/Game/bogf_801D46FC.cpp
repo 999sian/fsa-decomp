@@ -6,7 +6,7 @@
 #include "JSystem/JGeometry.h"
 #include "JSystem/JKernel/JKRArchive.h"
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern u8* lbl_8053AB10;
 extern struct BogfGame* lbl_8053AAF8;
 
@@ -522,7 +522,7 @@ extern "C" void fn_801D6554(u8* p) {
     fn_801D2608(p + 0x270, lbl_8053A138, 2);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
     for (player = 0; player < 4; player++) fn_80304C10(player, lbl_804694C0, 0x6017000, 1, 0);
     void* archive = *(void**)((char*)lbl_8053AAF8 + 0xa4);
     void* schedule = ((JKRArchive*)archive)->getResource('SCH ', lbl_804694C0);
@@ -1196,7 +1196,7 @@ extern "C" void fn_801D4ED4(u8* this_) {
     fn_801E4A18(this_ + 0x554);
 }
 #pragma opt_propagation reset
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_8030C210(void* cam, JGeometry::TVec3<f32>* pos);
 extern u8* lbl_8053AB10;
 extern const f32 lbl_8053F0CC;
@@ -1207,7 +1207,7 @@ extern "C" f32 __fsels(f32, f32, f32);
 #pragma gen_fsel on
 extern "C" void fn_801D47DC(u8* this_) {
     s32 room = *(s32*)(this_ + 0x4);
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     f32* rect;
     if (room < 8) {
         rect = (f32*)(g + 0xcc);

@@ -439,7 +439,7 @@ extern "C" void fn_80230534(s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void fn_8022B194();
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" s32 fn_801F68E0(void*);
@@ -551,7 +551,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    (*(JGeometry::TVec3<f32>*)(p+0xc)).set(spawn);
    for(i=0,count=0;i<4;i++)if(Player_IsEnabled(i) && GetPlayerRoom(i)<8)count=1;
    if(!count){
-     u8* mgr=(u8*)fn_802D6A9C();
+     u8* mgr=(u8*)GetAreaManager();
      camera=*(JGeometry::TBox2<f32>*)(mgr+0xcc);
      u8* c=*(u8**)((u8*)lbl_8053AB10+0x24);
      if(c[0x7f5]==0){

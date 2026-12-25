@@ -4,7 +4,7 @@
 
 extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 getMapTileId(void* pos, s32 room);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 
 #pragma opt_propagation off
 extern "C" u8 fn_801B27DC(void* this_, u32 room, void* pos) {
@@ -15,12 +15,12 @@ extern "C" u8 fn_801B27DC(void* this_, u32 room, void* pos) {
     }
     if (kind != 0 && kind != 4 && kind != 5 && kind != 6 && kind != 7 && kind != 2 && kind != 3 && kind != 0x50 && kind != 0xE && kind != 0xC && kind != 0x27 && kind != 0x28 && kind != 0x29 && kind != 0x2A && kind != 0x2B && kind != 0x2C && kind != 0x2D && kind != 0x2E && kind != 0x2F && kind != 0x20 && kind != 0xD && kind != 0x39 && kind != 0x3A && kind != 0x3B && kind != 0x4C && kind != 0x4D && kind != 0x4E && kind != 0x4F && kind != 0x24) {
         if (kind == 0x25) {
-            return fn_802D6A9C()[0x171] == 0;
+            return GetAreaManager()[0x171] == 0;
         }
         if (kind == 0x26) {
-            return fn_802D6A9C()[0x171] == 1;
+            return GetAreaManager()[0x171] == 1;
         }
-        if (kind != 0x22 || fn_802D6A9C()[0x170] == 1) {
+        if (kind != 0x22 || GetAreaManager()[0x170] == 1) {
             return 1;
         }
     }
@@ -137,7 +137,7 @@ extern "C" void fn_801B29EC(u8* p) {
     s32 out;
     s32 n;
     n = *(s32*)(p + 0x4);
-    u8* m = fn_802D6A9C();
+    u8* m = GetAreaManager();
     u32* b = n < 8 ? (u32*)(m + 0xcc) : (u32*)(m + 0xdc);
     u32 b1 = b[1];
     u32 b2 = b[2];
@@ -151,11 +151,11 @@ extern "C" void fn_801B29EC(u8* p) {
     s.box[2] = b2;
     s.box[3] = b3;
     rm = me;
-    u8* mg = fn_802D6A9C();
+    u8* mg = GetAreaManager();
     fn_802D79E8(mg, *(s32*)(p + 0x4), 0, lbl_8053E930, lbl_8053E934);
     for (i = 0; i < 4; i++) {
         if (Player_IsEnabled(i)) {
-            u8* mg2 = fn_802D6A9C();
+            u8* mg2 = GetAreaManager();
             fn_802D79A4(mg2, i, lbl_8053E938, lbl_8053E930, lbl_8053E930);
         }
     }
@@ -519,7 +519,7 @@ extern "C" void fn_801B29EC(u8* p) {
         break;
     }
     case 10:
-        if (fn_802DCD0C(fn_802D6A9C())) {
+        if (fn_802DCD0C(GetAreaManager())) {
             fn_8022ADE4();
             *(s32*)(p + 0x2f8) = 0;
         }

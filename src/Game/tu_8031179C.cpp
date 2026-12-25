@@ -33,7 +33,7 @@ extern "C" char lbl_80471488[];
 extern "C" void Actor_DrawSprite(void*, void*, s32, s32, s32, f32, f32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void* lbl_8053AED0;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" u8 fn_8023A97C(s32 i, void* area, s32 b, f32* pos);
 extern "C" u16 fn_80226998(f32* pos, s32 room);
@@ -92,7 +92,7 @@ extern "C" void fn_8031179C(u8* actor) {
                 } else if (tileDeltaX > 8) {
                     tuPlayerMessage(actor, 0x830, playerIndex);
                 } else {
-                    fn_802D8050(fn_802D6A9C(), 0x14, 1, 0xff);
+                    fn_802D8050(GetAreaManager(), 0x14, 1, 0xff);
                 }
             }
         }
@@ -132,7 +132,7 @@ extern "C" void fn_80311CD0(Actor* actor) {
         if (!fn_802300EC()) {
             break;
         }
-        if ((u8)isRoomSwitchSet(fn_802D6A9C(), 0x14)) {
+        if ((u8)isRoomSwitchSet(GetAreaManager(), 0x14)) {
             void* completedDialogHandle=*(void**)(((u8*)actor)+0x198);
             s32 completedDialogRoom=*(s32*)(((u8*)actor)+4);
             completedDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
@@ -175,7 +175,7 @@ extern "C" void fn_80311CD0(Actor* actor) {
                     *(f32*)(((u8*)actor) + 0x248) = tilePosition.z;
                     tilePositionCopy = tilePosition;
                     savedTilePosition = tilePositionCopy;
-                    u8* manager = (u8*)fn_802D6A9C()+0x10000;
+                    u8* manager = (u8*)GetAreaManager()+0x10000;
                     *(f32*)(manager+0x3280)=savedTilePosition.x;
                     *(f32*)(manager+0x3284)=savedTilePosition.y;
                     *(f32*)(manager+0x3288)=savedTilePosition.z;
@@ -223,7 +223,7 @@ searchDone:
         }
         break;
     case 2:
-        if ((u8)isRoomSwitchSet(fn_802D6A9C(),0x14)==0) {
+        if ((u8)isRoomSwitchSet(GetAreaManager(),0x14)==0) {
             fn_8031179C(((u8*)actor));
         } else if (((u8*)actor)[0x25a]==0) {
             fn_802A3948(lbl_8053AC98,((u8*)actor)+0x240,0,0,0x7a);
@@ -241,7 +241,7 @@ searchDone:
             }
             s32 message;
             if (isSamePlayerGroup(player,*(s32*)(((u8*)actor)+0x250))) {
-                if ((u8)isRoomSwitchSet(fn_802D6A9C(),0x14)) message=0x834;
+                if ((u8)isRoomSwitchSet(GetAreaManager(),0x14)) message=0x834;
                 else message=0x832;
             } else message=0x833;
             void* followupDialogHandle=*(void**)(((u8*)actor)+0x198);
@@ -280,7 +280,7 @@ extern "C" Actor* fn_803122F8(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
@@ -292,7 +292,7 @@ extern "C" void fn_80312358(Actor* p) {
     *(f32*)((u8*)p + 0x64) = lbl_805417E4;
     *(f32*)((u8*)p + 0x68) = lbl_805417E0;
     *(f32*)((u8*)p + 0x6c) = lbl_805417E0;
-    base = fn_802D6A9C();
+    base = GetAreaManager();
     *(JGeometry::TBox2<f32>*)((u8*)p + 0x230) = *(JGeometry::TBox2<f32>*)((u8*)base + 0xcc);
     *(f32*)((u8*)p + 0x240) = *(f32*)((u8*)p + 0xc);
     *(f32*)((u8*)p + 0x244) = *(f32*)((u8*)p + 0x10);
@@ -303,12 +303,12 @@ extern "C" void fn_80312358(Actor* p) {
     *((u8*)p + 0x258) = 0;
     *((u8*)p + 0x259) = 0;
     *((u8*)p + 0x25a) = 0;
-    base = fn_802D6A9C();
+    base = GetAreaManager();
     if ((u8)isRoomSwitchSet(base, 0x14) != 0) {
-        base = fn_802D6A9C();
+        base = GetAreaManager();
         fn_802A3948(lbl_8053AC98, (u8*)base + 0x13280, 0, 0, 0x7a);
     } else {
-        base = fn_802D6A9C();
+        base = GetAreaManager();
         fn_802D8050(base, 0x15, 0, 0xff);
     }
 }

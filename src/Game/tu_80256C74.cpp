@@ -148,7 +148,7 @@ extern const JGeometry::TVec3<f32> lbl_8046B010[];
 extern const JGeometry::TVec3<f32> lbl_8046B040[];
 extern const f32 lbl_80540130;
 extern const JGeometry::TVec3<f32> lbl_8046AFE0[];
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D79E8(void* mgr, s32 id, s32 a, f32 f1, f32 f2);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void fn_802F601C(void*, JGeometry::TVec3<f32>*, s32, JGeometry::TVec3<f32>*, f32, f32);
@@ -456,7 +456,7 @@ extern "C" u8 lbl_8053ABB8[4];
 extern "C" const JGeometry::TVec3<f32> lbl_8046B220[];
 static inline u8 playerRoomFlag(u8* p) {
     s32 room = S32(p, 0x3b4);
-    return *(u8*)((u32)fn_802D6A9C() + 0x131df + room);
+    return *(u8*)((u32)GetAreaManager() + 0x131df + room);
 }
 static inline s32 playerCountUsed(const s32* ids) {
     s32 n = 0;
@@ -532,7 +532,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* player) {
                     }
                 }
                 room = S32(p, 0x3b4);
-                if (*(u8*)((u32)fn_802D6A9C() + 0x131df + room)) {
+                if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
                     if (!fn_802518AC(p, 1)) {
                         JGeometry::TVec3f pos;
                         fn_8024B298(p, 2, &pos);
@@ -863,7 +863,6 @@ extern "C" void fn_802586D0(u8* p) {
         flags = (fn_802415CC(p) << 12) | ((S32(p, 0x3dc) & 3) << 4) | (owner & 3) | 0x140;
         flags = Actor_CreateByID(GetActorPool(), 0x46495245, S32(p, 0x3b4), &pos, flags, -1, owner);
         if (ActorPool_GetByHandle(GetActorPool(), flags)) {
-            S32(p, 0xb3c) = flags;
             U8(p, 0x3fa)++;
             fn_80268B3C(p);
         }
@@ -1040,7 +1039,7 @@ f32 savedZ = F32(p,0x34c);
  {
  f32 oldHeight=F32(p,0x10);
  s32 room=S32(p,0x3b4);
- u8* rooms=(u8*)fn_802D6A9C();
+ u8* rooms=(u8*)GetAreaManager();
  if(rooms[0x131df+room]) {
  F32(p,8)+=F32(p,0x344);F32(p,0xc)-=F32(p,0x34c);
  F32(p,0x10)=lbl_805400C0;
@@ -1098,7 +1097,7 @@ f32 savedZ = F32(p,0x34c);
  }else U8(p,0x3fb)=7;
  if(U8(p,0x3fa)>=8) {
  s32 room=S32(p,0x3b4);
- u8* rooms=(u8*)fn_802D6A9C();
+ u8* rooms=(u8*)GetAreaManager();
  if(rooms[0x131df+room] && F32(p,0x34c)<lbl_805400C4 && F32(p,0x10)<=lbl_805400D4) {
  JGeometry::TVec3<f32> pos;
  fn_8024B298(p,2,&pos);pos.y+=lbl_805400C8;
@@ -1965,7 +1964,7 @@ extern "C" void fn_8025B3F0(u8* p) {
             } else {
                 SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x3cf, 0, 0, 0, 0, 1, lbl_805400C8);
             }
-            fn_802D79E8(fn_802D6A9C(), S32(p, 0x3b4), 0, lbl_805400E0, lbl_805400C4);
+            fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, lbl_805400C4);
             fn_80134DE4(lbl_8053AAF8, 2, 0);
         } else {
             if (S32(p, 0x3b4) < 8) {
@@ -2702,9 +2701,9 @@ extern "C" void fn_8025D7E4(u8* p) {
     F32(p, 0x34c) = x;
     fn_8024F0E8(p, 0x20010);
     if (*(volatile const f32*)&lbl_805400C4 != F32(p, 0x348)) {
-        fn_802D79E8(fn_802D6A9C(), S32(p, 0x3b4), 0, lbl_805400E0, *(volatile const f32*)&lbl_805400C4);
+        fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, *(volatile const f32*)&lbl_805400C4);
     } else {
-        fn_802D79E8(fn_802D6A9C(), S32(p, 0x3b4), 0, *(volatile const f32*)&lbl_805400C4, lbl_805400E0);
+        fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, *(volatile const f32*)&lbl_805400C4, lbl_805400E0);
     }
     fn_80134DE4(lbl_8053AAF8, 1, 0);
     JGeometry::TVec3<f32> offset;
@@ -2782,7 +2781,7 @@ const Tu80256Tables* table=(const Tu80256Tables*)lbl_8046AF00;
 u16 tile;
 fn_80276E5C(p);fn_802709C8(p);
 s32 room0=S32(p,0x3b4);
-if(((Tu80256RoomState*)fn_802D6A9C())->flags[room0]){
+if(((Tu80256RoomState*)GetAreaManager())->flags[room0]){
 fn_8024B298(p,2,&check);check.y+=lbl_805400C8;tile=getMapCellType(&check,S32(p,0x3b4));
 }else{tile=getMapCellType(p+8,S32(p,0x3b4));}
 if(tile==0x39){if(PTR(p,0x1368)==0){PTR(p,0x1368)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x3d4,0,-1,(s32)(p+0x13a8),0,1,lbl_805400D4);}else{UpdateEmitterPosition(PTR(p,0x1368),p+8,0,-1,1);}{u8* effect=PTR(p,0x1360);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1360)=0;}}{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}
@@ -2792,7 +2791,7 @@ if(fn_8026FC20(p)==2){{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S
 {u8* effect=PTR(p,0x1368);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1368)=0;}}}
 if(fn_802415CC(p)>=2){
 s32 room1=S32(p,0x3b4);
-if(((Tu80256RoomState*)fn_802D6A9C())->flags[room1]==0){
+if(((Tu80256RoomState*)GetAreaManager())->flags[room1]==0){
 if(Player_IsLinked(p)){
 s32 value=fn_8023A1A4(Player_GetLinkTargetIndex(p));
 if(value>0){
@@ -2809,7 +2808,7 @@ if((U8(lbl_8053AAF8,0x82)&(u8)(1<<S32(p,4)))&&U8(PTR(p,0xbf0),0xb8)){
 if(U8(p,0xce8)==0&&S32(p,0xbac)==0){
 scan=V3(p,8);
 bool found=0;
-s32 id=S32(p,0x3b4);u8* mgr=(u8*)fn_802D6A9C();
+s32 id=S32(p,0x3b4);u8* mgr=(u8*)GetAreaManager();
 JGeometry::TBox2<f32>* box;if(id<8)box=(JGeometry::TBox2<f32>*)(mgr+0xcc);else box=(JGeometry::TBox2<f32>*)(mgr+0xdc);bounds=*box;
 bounds.i.x-=lbl_8054012C;bounds.i.y-=lbl_8054012C;bounds.f.x+=lbl_8054012C;bounds.f.y+=lbl_8054012C;minX=bounds.i.x;minY=bounds.i.y;maxX=bounds.f.x;maxY=bounds.f.y;
 while(1){
@@ -2871,7 +2870,7 @@ fn_802A20F0(lbl_8053AC98,(void*)&pos,S32(p,4),S32(p,0x3b4),0,1);
 fn_80268B3C(p);
 if(U8(p,0x3fa)>=10){
 s32 room2=S32(p,0x3b4);
-if(((Tu80256RoomState*)fn_802D6A9C())->flags[room2]||U8(PTR(p,0xbf0),0xb8)==0){
+if(((Tu80256RoomState*)GetAreaManager())->flags[room2]||U8(PTR(p,0xbf0),0xb8)==0){
 if(S32(p,0x3dc)==0){if(U8(PTR(p,0xbf0),0x48))Player_RequestState(p,0x41);}
 else if(S32(p,0x3dc)==1){if(U8(PTR(p,0xbf0),0x49))Player_RequestState(p,0x41);}
 else if(S32(p,0x3dc)==2){if(U8(PTR(p,0xbf0),0x4a))Player_RequestState(p,0x41);}

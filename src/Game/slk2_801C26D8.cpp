@@ -376,7 +376,7 @@ extern "C" void fn_801C6A4C(u8* this_);
 extern u8* lbl_8053AAF8;
 extern "C" u8 fn_801D183C(u8* this_, f32 r);
 extern "C" void fn_801C1224(void* rec, void* p);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" void fn_801C6784(u8* this_);
 extern "C" u8 fn_802153A8(void* p);
@@ -395,7 +395,7 @@ static inline void slk2ResetHitRect(u8* this_) {
     if (*(u8*)(this_ + 0x34d) == 7) {
         *(u32*)(this_ + 0x230) &= ~0x100;
         s32 room = *(s32*)(this_ + 4);
-        if (*(u8*)((u32)fn_802D6A9C() + 0x10000 + room + 0x31df) == 0) {
+        if (*(u8*)((u32)GetAreaManager() + 0x10000 + room + 0x31df) == 0) {
             f32 a;
             f32 b;
             a = lbl_8053EE20;
@@ -721,7 +721,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
             ((Actor*)this_)->v07();
         } else {
             if (*(u32*)(this_ + 0x230) & 0x8010000) {
-                fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 4), 0, lbl_8053EE34, lbl_8053EE38);
+                fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 4), 0, lbl_8053EE34, lbl_8053EE38);
             }
             if (*(s32*)(this_ + 0x24c) % 8 == 0) {
                 *(s16*)(this_ + 0x33c) += 0x4000;
@@ -874,7 +874,7 @@ extern "C" void Slk2_SetState(void* this_, s32 state) {
         Actor_PlaySound(this_, 0x40035, 0);
         {
             s32 room = *(s32*)(p + 4);
-            if (*(u8*)((u32)fn_802D6A9C() + 0x10000 + room + 0x31df) != 0) {
+            if (*(u8*)((u32)GetAreaManager() + 0x10000 + room + 0x31df) != 0) {
                 slk2SetHurtBox(p, lbl_8053EE20, lbl_8053EE14);
             }
         }
@@ -901,7 +901,7 @@ extern "C" void Slk2_SetState(void* this_, s32 state) {
         }
         if (!(*(u32*)(p + 0x230) & 0x4000)) {
             s32 room = *(s32*)(p + 4);
-            if (*(u8*)((u32)fn_802D6A9C() + 0x10000 + room + 0x31df) != 0) {
+            if (*(u8*)((u32)GetAreaManager() + 0x10000 + room + 0x31df) != 0) {
                 slk2SetHurtBox(p, lbl_8053EE20, lbl_8053EE14);
             }
             u8* rec = (u8*)fn_801C0D70();
@@ -950,7 +950,7 @@ extern "C" void Slk2_SetState(void* this_, s32 state) {
         if (*(u32*)(p + 0x230) & 0x2000) {
             fn_8043D67C(lbl_8053AED0, 0x19b, 0, 0);
             Sound_StartBgm(gSoundMgr, 0x100000d, 1, 0);
-            fn_802D6BC8(fn_802D6A9C(), 1);
+            fn_802D6BC8(GetAreaManager(), 1);
         }
         break;
     case 0xd:

@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern "C" u16 getMapTileId(void* a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_801F0D20(void*, s32);
 extern "C" void fn_80138B7C(void*);
@@ -143,7 +143,7 @@ extern "C" void RoomTrigger_FitBoundsToRoom(u8* self) {
     f32* bounds = &trigger->mBounds.x0;
     room = (s32)trigger->mRoom;
     if (room < 8) {
-        u8* mgr = (u8*)fn_802D6A9C();
+        u8* mgr = (u8*)GetAreaManager();
         f32* screenRect;
         if (room < 8) screenRect = (f32*)(mgr + 0xcc);
         else screenRect = (f32*)(mgr + 0xdc);

@@ -165,7 +165,7 @@ extern "C" void fn_80121764(void*);
 extern "C" void fn_80121ABC(void*);
 extern "C" void fn_80121D68(void*);
 extern "C" void fn_801220C4(void*);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" s32 fn_80123E80(u8*, s32);
 extern "C" void* fn_8022EA0C(void);
@@ -251,7 +251,7 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
         *(u8*)(p + 0x331) = 0;
         break;
     case 15:
-        fn_802D8050(fn_802D6A9C(), *(s32*)(p + 0x3CC), 1, 0xFF);
+        fn_802D8050(GetAreaManager(), *(s32*)(p + 0x3CC), 1, 0xFF);
         *(u8*)(p + 0x11C) = 0;
         break;
     case 16:
@@ -444,7 +444,7 @@ extern "C" void fn_80124EA4(u8* this_) {
         break;
     case 7:
         fn_80122548(this_);
-        if (!(u8)fn_802DCD0C(fn_802D6A9C())) {
+        if (!(u8)fn_802DCD0C(GetAreaManager())) {
             self->v1b(4);
         }
         break;

@@ -16,7 +16,7 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 extern "C" void fn_8013CAA4(void* h, f32 angle);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_801CCC78(void* pos, s32 room);
 extern "C" void fn_802A20F0(void* h, void* pos, s32 a, s32 b, u32 c, u32 d);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
@@ -46,7 +46,7 @@ extern "C" void fn_801BEDBC(u8* this_) {
 
 // Visible area of a room: TV rooms (0-7) and GBA rooms have different sizes.
 static inline f32* lnbmRoomBounds(s32 room) {
-    u8* mgr = (u8*)fn_802D6A9C();
+    u8* mgr = (u8*)GetAreaManager();
     return (f32*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
 }
 

@@ -12,7 +12,7 @@ extern "C" const f32 lbl_8053F4D0;
 extern "C" void fn_802397B4(void* rect, u32 id, s32 v);
 extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" const f32 lbl_8053F4D0;
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 
 inline u16 getGroundKind(u8* actor) { return getMapCellType(actor + 0xc, *(s32*)(actor + 4)); }
 extern "C" const f32 lbl_8053F4D4;
@@ -41,7 +41,7 @@ extern "C" s32 fn_801E2540(u8* this_) {
         f32 hi;
 
         kind = *(s32*)(this_ + 4);
-        p = fn_802D6A9C();
+        p = GetAreaManager();
         if (kind < 8) {
             p += 0xcc;
         } else {
@@ -147,7 +147,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
         p = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (p != 0) {
             room = *(s32*)(this_ + 4);
-            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + room) == 0 && *(f32*)(this_ + 0x14) > lbl_8053F4E8 && fn_801CC8E4(p)) {
+            if (*(u8*)((u32)GetAreaManager() + 0x131df + room) == 0 && *(f32*)(this_ + 0x14) > lbl_8053F4E8 && fn_801CC8E4(p)) {
                 ok = 0;
             } else if (!Thnk_CanBeHit(this_)) {
                 ok = 1;

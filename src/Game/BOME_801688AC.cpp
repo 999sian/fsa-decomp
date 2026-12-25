@@ -119,7 +119,7 @@ extern "C" Actor* fn_801688AC(Actor* p, s16 n) {
 }
 
 extern "C" u16 getMapTileId(Vec* p, s32 room);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 #pragma opt_propagation off
 // Writes the box {left, top, right, bottom} around `pos`: walks outward on the 8-unit tile grid
 // until a wall tile (odd id 8..15) or the 512-unit map edge, at most 64 tiles each way.
@@ -130,7 +130,7 @@ extern "C" void Bome_GetWallBounds(void* this_, void* pos, s32 room, void* out) 
     u16 tile;
     f32* bounds = (f32*)out;
     if (room == 0) {
-        u8* stage = (u8*)fn_802D6A9C();
+        u8* stage = (u8*)GetAreaManager();
         f32* box;
         if (room < 8) box = (f32*)(stage + 0xcc);
         else box = (f32*)(stage + 0xdc);

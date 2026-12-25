@@ -9,7 +9,7 @@ extern const f64 lbl_8053C200;
 
 extern void* lbl_8049CB04[];
 extern "C" void* lbl_8053AAF8;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void __dt__5ActorFv(Actor* self, s32 flag);
 extern "C" void Actor_FindNearestPlayer(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
@@ -145,7 +145,7 @@ extern "C" void fn_801045D8(Actor* this_) {
                 *(f32*)((u8*)this_ + 0x240) = -40.0f;
                 *(u8*)((u8*)this_ + 0x245) = 2;
             }
-            fn_802D79E8(fn_802D6A9C(), *(u32*)((u8*)this_ + 4), 0, 1.0f, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(u32*)((u8*)this_ + 4), 0, 1.0f, 0.0f);
             fn_80134DE4(lbl_8053AAF8, 1, 0);
         } else {
             *(f32*)((u8*)this_ + 0x240) = -40.0f;
@@ -183,7 +183,7 @@ extern "C" Actor* fn_80104894(Actor* p, s16 n) {
         if (*(s32*)((u8*)p + 0x234) == 2) {
             s32 kind = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
             if (kind != 9 && kind != 0xb) {
-                u8* mgr = (u8*)fn_802D6A9C();
+                u8* mgr = (u8*)GetAreaManager();
                 *(s32*)(mgr + 0x1328c) = 0;
                 fn_80138B7C(lbl_8053AAF8);
             }
@@ -206,7 +206,7 @@ extern "C" void fn_80104934(Actor* this_) {
  *(u8*)((u8*)this_+0x245)=0;
  *(u8*)((u8*)this_+0x246)=0;
  if (*(s32*)((u8*)this_+0x234)==2) *(u8*)((u8*)this_+0x244)=1;
- if (*(u8*)((u8*)fn_802D6A9C()+0x131f9)!=0) this_->v10(0xff,1);
+ if (*(u8*)((u8*)GetAreaManager()+0x131f9)!=0) this_->v10(0xff,1);
  if (*(s32*)((u8*)this_+0x234)==2) {
   if ((u8)this_->v11()!=0) {
    *(u8*)((u8*)this_+0x245)=2;

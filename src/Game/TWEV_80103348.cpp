@@ -7,7 +7,7 @@
 extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" s32 SpawnParticleEffect(void*, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80134DE4(void*, s32, s32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void*, u32, s32, s32);
 extern void* lbl_8053AAF8;
 extern const f32 lbl_8053C1E8;
@@ -295,7 +295,7 @@ extern "C" void fn_80103A90(TwevFloor* floorActor) {
             if (floor->phaseFrame == 70) {
                 u32 completionFlag = floor->completionFlag;
                 if (completionFlag != 0) {
-                    fn_802D8050(fn_802D6A9C(), completionFlag, 1, 0xff);
+                    fn_802D8050(GetAreaManager(), completionFlag, 1, 0xff);
                     ((Actor*)floorActor)->v10(0xff, 0);
                 }
             }

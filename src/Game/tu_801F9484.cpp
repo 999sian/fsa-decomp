@@ -1536,7 +1536,7 @@ extern "C" void fn_801FF738(ActorSlotLink* l);
 extern "C" void fn_80457840(ActorSlotLink* l, Vec* pos);
 extern "C" void fn_8018A588(Actor* a, s32 v);
 extern "C" s32 fn_801F620C(ActorMgr* mgr, s32 id, u32 tag);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u32 fn_802D39FC(void* room);
 extern const f32 lbl_8053F830;
 
@@ -3014,7 +3014,7 @@ extern "C" Vec4f* fn_801FF654(Actor* a) { return (Vec4f*)((u8*)a + 0x60); }
 extern "C" Vec4f* fn_801FF65C(Actor* a) { return (Vec4f*)((u8*)a + 0x70); }
 extern "C" void fn_801FF664(Actor* a, s32 v) { *(s32*)((u8*)a + 0x110) = v; }
 extern "C" void fn_801FF66C(Actor* a, u32 v) { *(u32*)((u8*)a + 0x170) = v; }
-extern "C" u32 fn_801FF674(void) { return fn_802D39FC(fn_802D6A9C()); }
+extern "C" u32 fn_801FF674(void) { return fn_802D39FC(GetAreaManager()); }
 extern "C" void fn_801FF698(Actor* a, s32 v) { *(s32*)((u8*)a + 0x16C) = v; }
 extern "C" void fn_801FF6A0(Actor* a, s32 v) { *(s32*)((u8*)a + 0x190) = v; }
 extern "C" void fn_801FF6A8(Actor* a, s32 v) { *(s32*)((u8*)a + 0xC0) = v; }

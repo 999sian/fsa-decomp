@@ -131,7 +131,7 @@ extern "C" s32 fn_80236228(s32 i);
 extern "C" u8 fn_80236BEC(s32 i);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F6758(void*, f32, s32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* fn_8022C5EC(s32 i, s32 a);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void fn_802362C4(s32 i, s32 n);
@@ -147,7 +147,7 @@ extern "C" s16 fn_801F6874(s32 dir);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
 
 static inline HinoRect* hinoRoomRect(s32 room) {
-    u8* mgr = (u8*)fn_802D6A9C();
+    u8* mgr = (u8*)GetAreaManager();
     if (room < 8) {
         return (HinoRect*)(mgr + 0xcc);
     }
@@ -155,7 +155,7 @@ static inline HinoRect* hinoRoomRect(s32 room) {
 }
 
 static inline HinoRect hinoGetRoomRect(s32 room) {
-    u8* mgr = (u8*)fn_802D6A9C();
+    u8* mgr = (u8*)GetAreaManager();
     HinoRect* rect;
     if (room < 8) {
         rect = (HinoRect*)(mgr + 0xcc);

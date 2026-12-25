@@ -145,7 +145,7 @@ extern "C" void fn_80239914(void* box, u32 room, u32 handle);
 extern "C" u8 fn_80234CF8(s32 a);
 extern "C" void Actor_PlaySound(void* self, u32 a, u32 b);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, void* pos, u32 flag, s32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void* mgr, u32 v, s32 a, s32 b);
 static inline void blz2CreateGrid(u8* self, JGeometry::TVec3<f32>& pos, s32& i, s32& j) {
     ((ActorSlot21*)self)->slot21();
@@ -230,7 +230,7 @@ extern "C" void fn_802E4FD8(u8* self) {
         break;
     case 2:
         if (*(u16*)(self + 0x94) == 2 || (*(s32*)(self + 0x2fc) == 2 && ((ActorSlot21*)self)->v11() == 1)) {
-            fn_802D8050(fn_802D6A9C(), *(u32*)(self + 0x308), 1, 255);
+            fn_802D8050(GetAreaManager(), *(u32*)(self + 0x308), 1, 255);
             ((ActorSlot21*)self)->slot21();
             const f32 spacing = 16.0f;
             q = self;

@@ -8,7 +8,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D39B8(void* mgr, s32 idx, s32 value);
 extern "C" u8 fn_8023EBB8(s32 idx);
 extern "C" s32 fn_8023EF50(s32 idx);
@@ -262,12 +262,12 @@ extern "C" s32 fn_801F7AB8(ActorPool* pool, u32 type, s32 exceptId) {
 }
 #pragma opt_propagation reset
 static inline void syncPlayerHandles() {
-    fn_802D6A9C();
+    GetAreaManager();
     for (s32 i = 0; i < 4; i++) {
-        fn_802D39B8(fn_802D6A9C(), i, -1);
+        fn_802D39B8(GetAreaManager(), i, -1);
         if (fn_8023EBB8(i)) {
             s32 v = fn_8023EF50(i);
-            fn_802D39B8(fn_802D6A9C(), i, v);
+            fn_802D39B8(GetAreaManager(), i, v);
         }
     }
 }
@@ -282,16 +282,16 @@ static inline void resetPlayerHandles() {
     s32 v;
     s32 i;
     for (i = 0; i < 4; i++) {
-        fn_802D39B8(fn_802D6A9C(), i, -1);
+        fn_802D39B8(GetAreaManager(), i, -1);
         if (fn_8023EBB8(i)) {
             v = fn_8023EF50(i);
-            fn_802D39B8(fn_802D6A9C(), i, v);
+            fn_802D39B8(GetAreaManager(), i, v);
         }
     }
 }
 
 static inline void hideOffscreenActors(u8* mgr) {
-    u8* cfg = fn_802D6A9C();
+    u8* cfg = GetAreaManager();
     s32 i;
     s32 n;
     resetPlayerHandles();
@@ -309,8 +309,8 @@ static inline void hideOffscreenActors(u8* mgr) {
             continue;
         }
         s32 room = *(s32*)(a + 0x198);
-        if (room == *(s32*)(fn_802D6A9C() + 0x131a8) || room == *(s32*)(fn_802D6A9C() + 0x131ac) ||
-            room == *(s32*)(fn_802D6A9C() + 0x131b0) || room == *(s32*)(fn_802D6A9C() + 0x131b4)) {
+        if (room == *(s32*)(GetAreaManager() + 0x131a8) || room == *(s32*)(GetAreaManager() + 0x131ac) ||
+            room == *(s32*)(GetAreaManager() + 0x131b0) || room == *(s32*)(GetAreaManager() + 0x131b4)) {
             continue;
         }
         u8* b = *(u8**)(mgr + i * 4 + 8);
@@ -335,8 +335,8 @@ static inline void deactivateRoomActors(ActorPool* pool) {
     for (i = 0; i < count; i++) {
         if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->mType != 0x545a4f4b) {
             s32 id = pool->mActors[i]->mId;
-            if (id != *(s32*)(fn_802D6A9C() + 0x131a8) && id != *(s32*)(fn_802D6A9C() + 0x131ac) &&
-                id != *(s32*)(fn_802D6A9C() + 0x131b0) && id != *(s32*)(fn_802D6A9C() + 0x131b4))
+            if (id != *(s32*)(GetAreaManager() + 0x131a8) && id != *(s32*)(GetAreaManager() + 0x131ac) &&
+                id != *(s32*)(GetAreaManager() + 0x131b0) && id != *(s32*)(GetAreaManager() + 0x131b4))
             {
                 u32 type = pool->mActors[i]->mType;
                 if (type != 0x52414e4b && type != 0x4742414f && type != 0x454e444d && type != 0x444d4741) {
@@ -364,8 +364,8 @@ extern "C" void fn_801F7B18(ActorPool* pool) {
             for (i = 0; i < count; cur++, i++) {
                 if (cur[2] != NULL && cur[2]->mActive && cur[2]->mType != 'TZOK') {
                     s32 id = cur[2]->mId;
-                    if (id != *(s32*)(fn_802D6A9C() + 0x131a8) && id != *(s32*)(fn_802D6A9C() + 0x131ac) &&
-                        id != *(s32*)(fn_802D6A9C() + 0x131b0) && id != *(s32*)(fn_802D6A9C() + 0x131b4))
+                    if (id != *(s32*)(GetAreaManager() + 0x131a8) && id != *(s32*)(GetAreaManager() + 0x131ac) &&
+                        id != *(s32*)(GetAreaManager() + 0x131b0) && id != *(s32*)(GetAreaManager() + 0x131b4))
                     {
                         u32 type = cur[2]->mType;
                         if (type != 'RANK' && type != 'GBAO' && type != 'ENDM' && type != 'DMGA') {
@@ -382,12 +382,12 @@ extern "C" void fn_801F7B18(ActorPool* pool) {
             }
         }
     };
-    fn_802D6A9C();
+    GetAreaManager();
     for (s32 i = 0; i < 4; i++) {
-        fn_802D39B8(fn_802D6A9C(), i, -1);
+        fn_802D39B8(GetAreaManager(), i, -1);
         if (fn_8023EBB8(i)) {
             s32 v = fn_8023EF50(i);
-            fn_802D39B8(fn_802D6A9C(), i, v);
+            fn_802D39B8(GetAreaManager(), i, v);
         }
     }
     Local::deactivate(pool);
@@ -411,8 +411,8 @@ extern "C" void fn_801F7CAC(ActorPool* pool) {
                     cur[2]->mType != 'TZOK' && cur[2]->mType != 'FAZR' && cur[2]->mType != 'DMGA' &&
                     !rectContains((Rect4*)(cfg + 0xcc), (f32*)((u8*)cur[2] + 0xc))) {
                     s32 room = cur[2]->mId;
-                    if (room != *(s32*)(fn_802D6A9C() + 0x131a8) && room != *(s32*)(fn_802D6A9C() + 0x131ac) &&
-                        room != *(s32*)(fn_802D6A9C() + 0x131b0) && room != *(s32*)(fn_802D6A9C() + 0x131b4)) {
+                    if (room != *(s32*)(GetAreaManager() + 0x131a8) && room != *(s32*)(GetAreaManager() + 0x131ac) &&
+                        room != *(s32*)(GetAreaManager() + 0x131b0) && room != *(s32*)(GetAreaManager() + 0x131b4)) {
                         u32 type = cur[2]->mType;
                         if (type != 'RANK' && type != 'GBAO') {
                             if (type == 'RASN') {
@@ -428,14 +428,14 @@ extern "C" void fn_801F7CAC(ActorPool* pool) {
             }
         }
     };
-    u8* cfg = fn_802D6A9C();
+    u8* cfg = GetAreaManager();
     {
         s32 i;
         for (i = 0; i < 4; i++) {
-            fn_802D39B8(fn_802D6A9C(), i, -1);
+            fn_802D39B8(GetAreaManager(), i, -1);
             if (fn_8023EBB8(i)) {
                 s32 v = fn_8023EF50(i);
-                fn_802D39B8(fn_802D6A9C(), i, v);
+                fn_802D39B8(GetAreaManager(), i, v);
             }
         }
     }
@@ -699,7 +699,7 @@ extern "C" u8 fn_80134CC8(PoolHolder* holder);
 extern "C" void fn_801A3CFC(PoolActor* actor);
 extern "C" void fn_801E9AFC(void);
 extern "C" void fn_801E9C74(void);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_801F31C4(const Actor* a, f32* out);
 extern s32 lbl_8053A168;
 
@@ -810,7 +810,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
         fn_801C0D70();
         fn_801C0DCC();
     }
-    fn_802D6A9C();
+    GetAreaManager();
     if (fn_802DCD0C() != 0) {
         pa = (u8*)base;
         ph = (u8*)base;
@@ -954,7 +954,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
 }
 
 extern "C" void fn_801F7E88(ActorPool* pool) {
-    u8* cfg = fn_802D6A9C();
+    u8* cfg = GetAreaManager();
     s32 count = pool->mCount;
     for (s32 i = 0; i < count; i++) {
         if (pool->mActors[i] != NULL && pool->mActors[i]->mActive) {
@@ -968,7 +968,7 @@ extern "C" void fn_801F7E88(ActorPool* pool) {
 }
 
 static inline u8 getAreaKind(s32 param) {
-    u8* base = (u8*)fn_802D6A9C();
+    u8* base = (u8*)GetAreaManager();
     return base[param + 0x131df];
 }
 
@@ -1011,7 +1011,7 @@ static inline s32 findOverlapInPool3(PoolActor* a, u32* types, s32 excludeId, f3
     s32 result;
     s32 param = a->mParam;
     result = -1;
-    u8* base = (u8*)fn_802D6A9C();
+    u8* base = (u8*)GetAreaManager();
     kind = base[param + 0x131df];
     for (s32 i = 0; i < pool->mCount; i++) {
         PoolActor* p = pool->mActors[i];
@@ -1055,7 +1055,7 @@ extern "C" s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f) {
     s32 result = -1;
     fn_801F31C4(a, (f32*)&pos);
     id = a->field_04;
-    u8* tbl = (u8*)fn_802D6A9C();
+    u8* tbl = (u8*)GetAreaManager();
     u8 kind = tbl[id + 0x131df];
     PoolActor* p = *(PoolActor**)((u8*)mgr + 0x2018);
     while (p != NULL) {

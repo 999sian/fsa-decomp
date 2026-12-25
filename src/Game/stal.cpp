@@ -2,7 +2,7 @@
 // TU 80175684-801769D8 (STAL). Remaining functions are not yet decompiled.
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
 extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
@@ -68,7 +68,7 @@ struct StalRandom {
 struct StalGame { u8 pad[0xb4]; StalRandom rnd; };
 extern StalGame* lbl_8053AAF8;
 struct StalMgr { u8 flag(u32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 mFlags[1]; };
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7818(void* mgr, u32 id, u32 owner, void** out, s32 max);
 
@@ -103,7 +103,7 @@ static inline void stalAnimate(char* p, const s32* frames, const s32* ticks, s32
 
 static inline u8 stalRoomFlag(const char* p) {
     u32 room = *(const u32*)(p+4);
-    return ((StalMgr*)fn_802D6A9C())->flag(room);
+    return ((StalMgr*)GetAreaManager())->flag(room);
 }
 
 
@@ -387,7 +387,7 @@ extern "C" void fn_80176538(char* this_) {
     *(u32*)(this_ + 0xb0) = 0x42205;
     *(s32*)(this_ + 0x98) = (s32)(3.99f * lbl_8053AAF8->rnd.get_ufloat_1());
     u32 room = *(u32*)(this_ + 4);
-    if (((StalMgr*)fn_802D6A9C())->flag(room) != 0) {
+    if (((StalMgr*)GetAreaManager())->flag(room) != 0) {
         *(s32*)(this_ + 0x98) = *(s32*)(this_ + 0x98) & 1;
     }
     *(s32*)(this_ + 0x250) = *(s32*)(this_ + 0x98);

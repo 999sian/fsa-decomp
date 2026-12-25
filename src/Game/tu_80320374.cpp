@@ -27,7 +27,7 @@ extern "C" s32 getMapCellType(f32* pos);
 extern "C" u16 getMapTileId(f32* pos, s32 p2);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802DE9A0(void);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 struct Tu320RoomMgr { u8 flag(u32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 mFlags[1]; };
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void detach__5ActorFv(void* this_);
@@ -67,7 +67,7 @@ extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" const f32 lbl_80541AF0;
 extern "C" const f32 lbl_80541AF4;
 extern "C" const f32 lbl_80541AF8;
-static inline u8 dropRoomFlag320374(s32 room) { return ((u8*)fn_802D6A9C())[room+0x131df]; }
+static inline u8 dropRoomFlag320374(s32 room) { return ((u8*)GetAreaManager())[room+0x131df]; }
 static inline char* droppedActor320374(s32 id) { return (char*)ActorPool_GetByHandle(GetActorPool(),id); }
 static inline void dropDiagonal320374(JGeometry::TVec3f& velocity, const f32 y, const f32 z) {
     const f32 factor = lbl_80541AF8;
@@ -171,7 +171,7 @@ extern "C" void fn_80320374(char* p) {
             if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(*(s32*)(p + 0x23c))) != 16) kind = 6;
         }
         if (kind == 2) {
-            if (fn_802D7948(fn_802D6A9C()) != 0 || *(s32*)(p + 4) >= 8) kind = 6;
+            if (fn_802D7948(GetAreaManager()) != 0 || *(s32*)(p + 4) >= 8) kind = 6;
         }
     }
 
@@ -202,7 +202,7 @@ extern "C" void fn_80320374(char* p) {
     case 5:
         id=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
         kind=*(s32*)(p+4);
-        if (((Tu320RoomMgr*)fn_802D6A9C())->mFlags[kind]) {
+        if (((Tu320RoomMgr*)GetAreaManager())->mFlags[kind]) {
             if (id>=0) {
                 item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if (item!=0) {
@@ -435,7 +435,7 @@ extern "C" void fn_80320D18(RouletteActor* this_) {
                 if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(this_->mOwner)) != 16) picture = ROULETTE_ITEM_RUPEE;
             }
             if (picture == ROULETTE_ITEM_CARROT) {
-                if (fn_802D7948(fn_802D6A9C()) != 0 || (s32)this_->mRoom >= 8) picture = ROULETTE_ITEM_RUPEE;
+                if (fn_802D7948(GetAreaManager()) != 0 || (s32)this_->mRoom >= 8) picture = ROULETTE_ITEM_RUPEE;
             }
         }
         // The pictures of these three aren't in the items' order.
@@ -496,7 +496,7 @@ extern "C" void fn_80321200(char* p) {
     case 0:case 8:
         {
             s32 room=I6(p,4);
-            char* manager=(char*)fn_802D6A9C();
+            char* manager=(char*)GetAreaManager();
             if (((u8*)(manager+0x131df))[room]==0) {
                 if (F6(p,0x14)>lbl_80541AE0) {
                     if (I6(p,0x27c)==0) {Actor_PlaySound(p,0x30048,0);I6(p,0x27c)=1;}
@@ -587,7 +587,7 @@ extern "C" void fn_80321200(char* p) {
     case 2: {
 
             s32 room=I6(p,4);
-            char* manager=(char*)fn_802D6A9C();
+            char* manager=(char*)GetAreaManager();
             if (((u8*)(manager+0x131df))[room]==0) {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
@@ -623,7 +623,7 @@ extern "C" void fn_80321200(char* p) {
     case 4: {
 
             s32 room=I6(p,4);
-            char* manager=(char*)fn_802D6A9C();
+            char* manager=(char*)GetAreaManager();
             if (((u8*)(manager+0x131df))[room]==0) {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
@@ -834,18 +834,18 @@ extern "C" s32 fn_8032221C(char* actor, s32 room, f32* queryPosition) {
             return 0;
         }
         if (tileKind == 0x25) {
-            if (*(s32*)(actor + 0x274) == 0 && *(u8*)((char*)fn_802D6A9C() + 0x171) == 0) {
+            if (*(s32*)(actor + 0x274) == 0 && *(u8*)((char*)GetAreaManager() + 0x171) == 0) {
                 return 1;
             }
             return 0;
         }
         if (tileKind == 0x26) {
-            if (*(s32*)(actor + 0x274) == 0 && *(u8*)((char*)fn_802D6A9C() + 0x171) == 1) {
+            if (*(s32*)(actor + 0x274) == 0 && *(u8*)((char*)GetAreaManager() + 0x171) == 1) {
                 return 1;
             }
             return 0;
         }
-        if (*(s32*)(actor + 0x274) == 0 && (tileKind != 0x22 || *(u8*)((char*)fn_802D6A9C() + 0x170) == 1)) {
+        if (*(s32*)(actor + 0x274) == 0 && (tileKind != 0x22 || *(u8*)((char*)GetAreaManager() + 0x170) == 1)) {
             return 1;
         }
     }
@@ -926,7 +926,7 @@ extern "C" void fn_80322964(char* p) {
                     }
                 }
                 room = *(s32*)(p + 4);
-                u8* mgr = (u8*)fn_802D6A9C();
+                u8* mgr = (u8*)GetAreaManager();
                 if (mgr[room + 0x131df] == 0) {
                     if ((iy >= 0 && iy <= 15 && mode == 3) || mode == 2) {
                         if (*(f32*)(p + 0x10) > vec.y) {
@@ -1143,7 +1143,7 @@ extern "C" const f32 lbl_80541B38;
 extern "C" s32 lbl_80471760[];
 extern "C" s32 sRouletteSlotPrizes[][7];
 extern "C" char* lbl_8053AAF8;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D79E8(void* a, void* b, s32 c, f32 d, f32 e);
 extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_80236074(s32 a, s32 b, s32 c);
@@ -1156,7 +1156,7 @@ extern "C" void fn_803232B8(char* p) {
     *(f32*)(p + 0x64) = lbl_80541B50;
     *(f32*)(p + 0x68) = lbl_80541B20;
     *(f32*)(p + 0x6c) = lbl_80541B20;
-    fn_802D79E8(fn_802D6A9C(), *(void**)(p + 4), 0, lbl_80541B54, lbl_80541AE0);
+    fn_802D79E8(GetAreaManager(), *(void**)(p + 4), 0, lbl_80541B54, lbl_80541AE0);
     s32 flags;
     if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
         flags = fn_801F2B7C(p, 2, -1, 1);
@@ -1271,7 +1271,7 @@ extern "C" void fn_80323434(char* p) {
     }
 
     s32 room = *(s32*)(p + 4);
-    u8* base = (u8*)fn_802D6A9C();
+    u8* base = (u8*)GetAreaManager();
     if (*(base + 0x10000 + room + 0x31df) == 1) {
         *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
         *(f32*)(p + 0x14) = lbl_80541AE0;

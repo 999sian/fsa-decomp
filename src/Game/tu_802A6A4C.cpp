@@ -24,7 +24,7 @@ public:
 extern "C" s32 fn_80226AE0(void*, u32);
 extern "C" u16 MapData_GetTile(void*, u32, s32);
 extern "C" void* GetActorPool(void);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_802A3884(void*, void*, s32, u32, u16);
 extern void* lbl_8053AB10;
@@ -149,7 +149,7 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p
             if (fn_8023513C(player) == 1 || fn_802353AC(player) == 1 ||
                 fn_80233DA4(player) == 1 || fn_80235004(player) == 1) break;
             kind = self->v13();
-            if (!isRoomSwitchSet(fn_802D6A9C(), kind)) {
+            if (!isRoomSwitchSet(GetAreaManager(), kind)) {
                 if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
                     found = false;
                     kind = *(s32*)((u8*)GetActorPool() + 0x1008);
@@ -159,7 +159,7 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p
                         u8* other = *(u8**)((u8*)GetActorPool() + flags + 8);
                         if (other && *(u32*)(other + 0x1a0) == 'SWTH' && *(s32*)(other + 0x198) != *(s32*)(p + 0x198)) {
                             actor = *(u32*)(other + 0x90);
-                            if (player == fn_802D7E1C(fn_802D6A9C(), (u32)actor >> 27) && (((u32)actor & 0x3f) == 0 || ((u32)actor & 0x3f) == 5)) found = true;
+                            if (player == fn_802D7E1C(GetAreaManager(), (u32)actor >> 27) && (((u32)actor & 0x3f) == 0 || ((u32)actor & 0x3f) == 5)) found = true;
                         }
                     }
                     if (found) break;
@@ -197,10 +197,10 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p
             if ((u32)self->field_234 <= 1 || self->field_234 == 5) {
                 sw = self->field_264;
                 if (sw >= 0) {
-                    if (isRoomSwitchSet(fn_802D6A9C(), sw)) { *(u8*)(p + 0x11c) = 0; break; }
+                    if (isRoomSwitchSet(GetAreaManager(), sw)) { *(u8*)(p + 0x11c) = 0; break; }
                 } else {
                     sw2 = self->field_260;
-                    if (sw2 >= 0 && isRoomSwitchSet(fn_802D6A9C(), sw2)) { *(u8*)(p + 0x11c) = 0; break; }
+                    if (sw2 >= 0 && isRoomSwitchSet(GetAreaManager(), sw2)) { *(u8*)(p + 0x11c) = 0; break; }
                 }
                 if (self->field_234 == 0 || self->field_234 == 5) { self->v10(0xff, 0); fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
                 else { fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
@@ -240,7 +240,7 @@ static inline void checkLinkedSwitch(Tu2A6A4CActor* p, u32 param) {
     for (s32 k = 0; k < 4; k++) {
         if (*(u32*)((u8*)p + 0x25c) == ((param >> lbl_8046C828[k]) & 0x1f)) {
             *(u32*)((u8*)p + 0x260) = param >> 27;
-            if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
+            if (isRoomSwitchSet(GetAreaManager(), *(s32*)((u8*)p + 0x260))) {
                 p->v19(-1);
                 *((u8*)p + 0x11c) = 0;
             } else if (*(u16*)((u8*)p + 0x258) == 0x13 || *(u16*)((u8*)p + 0x258) == 0x51) {
@@ -315,7 +315,7 @@ extern "C" void TileSwitch_ResolveTile(Tu2A6A4CActor* self) {
             }
         }
     } else {
-        if (isRoomSwitchSet(fn_802D6A9C(), roomSwitch)) {
+        if (isRoomSwitchSet(GetAreaManager(), roomSwitch)) {
             self->v19(-1);
             self->field_11C = 0;
         } else if (self->field_258 == 0x43 || self->field_258 == 0x68 ||

@@ -180,7 +180,7 @@ extern "C" u16 fn_8023CBC0(s32 i);
 extern "C" void fn_802F601C(void* mgr, WpcnVec* pos, s32 a, s32 b, f32 c, f32 d);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230534(s32 i);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 a, s32 b);
 extern "C" void fn_8023077C(void);
@@ -232,7 +232,7 @@ extern "C" void fn_80130FAC(char* p, s32 state) {
         break;
     case 6:
         fn_80230534(0);
-        fn_802D9FF4(fn_802D6A9C(), *(s32*)(p + 0x270), *(s32*)(p + 0x274));
+        fn_802D9FF4(GetAreaManager(), *(s32*)(p + 0x270), *(s32*)(p + 0x274));
         fn_80136798(lbl_8053AAF8, 0xd, 0);
         fn_8037AE30(lbl_8053AD70);
         break;

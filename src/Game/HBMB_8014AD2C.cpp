@@ -26,7 +26,7 @@ extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, 
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" u16 getMapCellType(s32 a, s32 b);
 extern "C" u16 getMapTileId(s32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void* GetParticleSystem(void);
@@ -101,18 +101,18 @@ extern "C" BOOL fn_8014AD2C(u8* this_, s32 room, f32* pos) {
             return 0;
         }
         if (kind == 0x25) {
-            if (*(s32*)(this_ + 0x264) == 0 && ((u8*)fn_802D6A9C())[0x171] == 0) {
+            if (*(s32*)(this_ + 0x264) == 0 && ((u8*)GetAreaManager())[0x171] == 0) {
                 return 1;
             }
             return 0;
         }
         if (kind == 0x26) {
-            if (*(s32*)(this_ + 0x264) == 0 && ((u8*)fn_802D6A9C())[0x171] == 1) {
+            if (*(s32*)(this_ + 0x264) == 0 && ((u8*)GetAreaManager())[0x171] == 1) {
                 return 1;
             }
             return 0;
         }
-        if (*(s32*)(this_ + 0x264) == 0 && (kind != 0x22 || ((u8*)fn_802D6A9C())[0x170] == 1)) {
+        if (*(s32*)(this_ + 0x264) == 0 && (kind != 0x22 || ((u8*)GetAreaManager())[0x170] == 1)) {
             return 1;
         }
     }
@@ -316,7 +316,7 @@ struct HBMBGame {
 };
 
 static inline u8 HBMB_IsSideView(s32 room) {
-    u8* mgr = (u8*)fn_802D6A9C();
+    u8* mgr = (u8*)GetAreaManager();
     mgr += 0x10000;
     return mgr[room + 0x31df];
 }
@@ -1057,7 +1057,7 @@ extern "C" void fn_8014CFBC(u8* self) {
         *(s32*)(self + 0x230) = 2;
         *(u32*)(self + 0xb0) = 0x73308;
         s32 room = *(s32*)(self + 4);
-        u8* area = (u8*)fn_802D6A9C() + 0x10000;
+        u8* area = (u8*)GetAreaManager() + 0x10000;
         /* flat room: drop the height into y */
         if (area[room + 0x31df] != 0) {
             *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - *(f32*)(self + 0x14);
@@ -1158,7 +1158,7 @@ extern "C" void fn_8014D330(u8* bomb) {
     *(f32*)(bomb + 0x40) = zero;
     *(f32*)(bomb + 0x3c) = zero;
     *(s32*)(bomb + 0xb0) = 0;
-    fn_802D79E8(fn_802D6A9C(), *(u32*)(bomb + 4), 0, lbl_8053D1A4, lbl_8053D128);
+    fn_802D79E8(GetAreaManager(), *(u32*)(bomb + 4), 0, lbl_8053D1A4, lbl_8053D128);
     fn_80134DE4(lbl_8053AAF8, 1, 0);
     *(u16*)(bomb + 0x94) = 1;
     if (*(u32*)(bomb + 0x90) == 8 || *(u32*)(bomb + 0x90) == 9) {

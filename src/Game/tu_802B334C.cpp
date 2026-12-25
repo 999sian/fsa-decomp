@@ -24,7 +24,7 @@ extern "C" void* fn_802B334C(SwitchSfxActor* this_, s16 freeFlag) {
 
 extern "C" void fn_802B33AC(void) {}
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 
@@ -38,7 +38,7 @@ extern "C" void fn_802B33B0(SwitchSfxActor* this_) {
     count = 0;
     for (i = 0; i < 4; i++) {
         bits = this_->mSpawnParam & lbl_8046CA98[i];
-        if (bits != 0 && isRoomSwitchSet(fn_802D6A9C(), bits >> lbl_8046CAA8[i])) {
+        if (bits != 0 && isRoomSwitchSet(GetAreaManager(), bits >> lbl_8046CAA8[i])) {
             count++;
         }
     }

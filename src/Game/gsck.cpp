@@ -49,7 +49,7 @@ void Gsck_EmptyHook(void) {}
 }
 
 extern char* lbl_8053AB10;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D7F40(void* rec, u32 sw);
 extern "C" void fn_802D7F84(void* rec, u32 sw, s32 on);
 extern "C" u8 fn_8023077C();
@@ -74,10 +74,10 @@ extern "C" void fn_802F4B50(GsckActor* p) {
     case 0: {
         sw2 = (params >> 17) & 0x1f;
         sw3 = (params >> 12) & 0x1f;
-        if (fn_802D7F40(fn_802D6A9C(), (params >> 22) & 0x1f) &&
-            fn_802D7F40(fn_802D6A9C(), sw2) &&
-            fn_802D7F40(fn_802D6A9C(), sw3)) {
-            if (!fn_802D7F40(fn_802D6A9C(), swDone)) {
+        if (fn_802D7F40(GetAreaManager(), (params >> 22) & 0x1f) &&
+            fn_802D7F40(GetAreaManager(), sw2) &&
+            fn_802D7F40(GetAreaManager(), sw3)) {
+            if (!fn_802D7F40(GetAreaManager(), swDone)) {
                 if (fn_8023077C()) {
                     p->mState = 2;
                     p->mCountStep = 0;
@@ -124,7 +124,7 @@ extern "C" void fn_802F4B50(GsckActor* p) {
         }
         if (p->mStepTimer == 0) {
             if (fn_80230534(0)) {
-                fn_802D7F84(fn_802D6A9C(), swDone, 1);
+                fn_802D7F84(GetAreaManager(), swDone, 1);
                 fn_801F0D20(p, 3);
                 detach__5ActorFv(p);
             }

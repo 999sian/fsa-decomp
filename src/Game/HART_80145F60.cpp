@@ -14,7 +14,7 @@ extern "C" const f32 lbl_8053D068;
 extern "C" const f32 lbl_8053D06C;
 extern "C" const f32 lbl_8053D070;
 extern "C" const f32 lbl_8053D074;
-extern "C" s32 fn_802D6A9C(void);
+extern "C" s32 GetAreaManager(void);
 extern "C" char lbl_8049F4F0[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_80145F60(Actor* this_, s16 n) {
@@ -55,12 +55,12 @@ extern "C" u32 fn_80145FC0(Actor* a, s32 b, void* c) {
         kind != 0x20 && kind != 0xd && kind != 0x39 && kind != 0x3a && kind != 0x3b && kind != 0x4c &&
         kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24 && kind != 0x23) {
         if (kind == 0x25) {
-            return ((u8*)fn_802D6A9C())[0x171] == 0;
+            return ((u8*)GetAreaManager())[0x171] == 0;
         }
         if (kind == 0x26) {
-            return ((u8*)fn_802D6A9C())[0x171] == 1;
+            return ((u8*)GetAreaManager())[0x171] == 1;
         }
-        if (kind != 0x22 || ((u8*)fn_802D6A9C())[0x170] == 1) {
+        if (kind != 0x22 || ((u8*)GetAreaManager())[0x170] == 1) {
             return 1;
         }
     }
@@ -265,7 +265,7 @@ extern "C" void fn_801468AC(void* this_) {
             *(s32*)((u8*)this_ + 0x230) = zero;
         }
         s32 iVar1 = *(s32*)((u8*)this_ + 0x4);
-        s32 iVar4 = fn_802D6A9C();
+        s32 iVar4 = GetAreaManager();
         if (*(u8*)(iVar4 + 0x10000 + iVar1 + 0x31df) != 0) {
             *(f32*)((u8*)this_ + 0x10) = *(f32*)((u8*)this_ + 0x10) - *(f32*)((u8*)this_ + 0x14);
             *(f32*)((u8*)this_ + 0x14) = lbl_8053D050;

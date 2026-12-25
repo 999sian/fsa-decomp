@@ -115,7 +115,7 @@ extern "C" void fn_80204834(ActorGroups80204638* groups) {
     }
 }
 #pragma opt_strength_reduction reset
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 static inline bool actorInsideBounds(const f32* rect, const f32* pos) {
  return pos[0] >= rect[0] && pos[1] >= rect[1] && pos[0] < rect[2] && pos[1] < rect[3];
 }
@@ -125,7 +125,7 @@ extern "C" void fn_802048F4(u8* param_1) {
  u8* p;
  s32 i;
  s32 j;
- u8* mgr=(u8*)fn_802D6A9C();
+ u8* mgr=(u8*)GetAreaManager();
  i=0;
  row=param_1;
  for(;i<10;i++) {

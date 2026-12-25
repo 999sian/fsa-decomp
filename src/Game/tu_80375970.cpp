@@ -49,7 +49,7 @@ extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(int a, int b);
 extern char lbl_804AE678[];
 extern "C" void* GetActorPool(void);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" unsigned char isRoomSwitchSet(void* mgr, unsigned int kind);
 extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern "C" void fn_802A3884(void* mgr, void* pos, unsigned int room, int value, int kind);
@@ -111,7 +111,7 @@ extern "C" void fn_803759C4(u8* arrowSwitch) {
                     arrowSwitch[0x244] ^= 1;
                     *(s32*)(arrowSwitch + 0x250) = overlappingArrowHandle;
                     if (*(s32*)(arrowSwitch + 0x23c) >= 3) {
-                        void* stage = fn_802D6A9C();
+                        void* stage = GetAreaManager();
                         u8 switchOn = *(volatile u8*)(arrowSwitch + 0x244);
                         fn_802D78B4(stage, *(s32*)(arrowSwitch + 0x248), switchOn);
                     }
@@ -187,7 +187,7 @@ extern "C" void* fn_80375DBC(void* param_1, short param_2) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" unsigned char isRoomSwitchSet(void* mgr, unsigned int kind);
 extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern unsigned int lbl_80475138[];
@@ -199,18 +199,17 @@ static inline u32 GetLockSwitchNo(u32 param, s32 index) {
 
 extern "C" void fn_80375E38(char* param_1) {
     s32 i;
-    u32 bits;
     s32 count = ((SwtcActorPool*)GetActorPool())->getCount();
     for (i = 0; i < count; i++) {
         u8* actor = ((SwtcActorPool*)GetActorPool())->getActor(i);
         if (actor != 0 && (*(u32*)(actor + 0x1a0) == 'SWT4' || *(u32*)(actor + 0x1a0) == 'LOSW')
             && *(s32*)(param_1 + 0x170) == *(s32*)(actor + 0x170)) {
-            bits = *(u32*)(actor + 0x90);
-            u32 kind = bits >> 27;
+            s32 bits = *(s32*)(actor + 0x90);
+            u32 kind = *(u32*)(actor + 0x90) >> 27;
             for (s32 j = 0; j < 4; j++) {
-                if (*(u32*)(param_1 + 0x248) == GetLockSwitchNo(bits, j)) {
+                if (*(u32*)(param_1 + 0x248) == (((u32)bits >> lbl_80475138[j]) & 0x1f)) {
                     *(u32*)(param_1 + 0x254) = kind;
-                    if (isRoomSwitchSet(fn_802D6A9C(), *(u32*)(param_1 + 0x254))) {
+                    if (isRoomSwitchSet(GetAreaManager(), *(u32*)(param_1 + 0x254))) {
                         fn_802A3948(lbl_8053AC98, param_1 + 0xc, 0, *(s32*)(param_1 + 4), 0x35);
                         *(u32*)(param_1 + 0x234) = 2;
                         break;
@@ -271,7 +270,7 @@ extern "C" void fn_80375F3C(int param_1) {
     }
     if (bVar2 == 1) {
         if (*(int*)(param_1 + 0x23c) >= 3) {
-            mgr = fn_802D6A9C();
+            mgr = GetAreaManager();
             if (fn_802D7888(mgr, *(unsigned int*)(param_1 + 0x248)) == 1) {
                 fn_802A3948(lbl_8053AC98, (void*)(param_1 + 0xc), 0, *(int*)(param_1 + 4), 0x35);
                 ((Actor*)param_1)->v10( 0xff, 1);

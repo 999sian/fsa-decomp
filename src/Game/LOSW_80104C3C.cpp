@@ -40,7 +40,7 @@ void fn_80104C9C(void)
 // straight to the tail (already resolved). Otherwise dispatches on
 // this->0x240 (0-3, the "consensus mode"): modes 0/1/2 all loop over
 // LOSW's own 4 group indices (this->0x230-family, stride 4) calling
-// fn_802D6A9C then isRoomSwitchSet(groupIndex) and counting matches
+// GetAreaManager then isRoomSwitchSet(groupIndex) and counting matches
 // (mode 0 ALSO counts a group as a "match" if its own index field is 0,
 // i.e. an unused slot trivially satisfies the unanimous check): mode 0 =
 // ALL 4 flags must be set (unanimous), mode 1 = AT LEAST ONE flag set
@@ -53,7 +53,7 @@ void fn_80104C9C(void)
 // this->0x24e=1 (resolved). If NOT reached: a virtual call through
 // this->vtable[slot 12] (arg 0xff, 0), resets this->0x24c/0x24d, and if
 // this->0x24f was set, clears it, this->0x24a, and calls fn_80230534.
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, u32);
 extern "C" void fn_801F0D20(char* this_, u32 code);
 extern "C" void fn_80230534(s32 a);
@@ -101,7 +101,7 @@ checkMode3:
     goto mode2Body;
 mode0Body:
     for (s32 i = 0; i < 4; i++) {
-        void* config = fn_802D6A9C();
+        void* config = GetAreaManager();
         u32 groupIdx = *(u32*)(t + 0x230 + i * 4);
         if (isRoomSwitchSet(config, groupIdx) || *(s32*)(t + 0x230 + i * 4) == 0) {
             matchCount++;
@@ -113,7 +113,7 @@ mode0Body:
     goto dispatchDone;
 mode1Body:
     for (s32 i = 0; i < 4; i++) {
-        void* config = fn_802D6A9C();
+        void* config = GetAreaManager();
         u32 groupIdx = *(u32*)(t + 0x230 + i * 4);
         if (isRoomSwitchSet(config, groupIdx)) {
             matchCount++;
@@ -125,7 +125,7 @@ mode1Body:
     goto dispatchDone;
 mode2Body:
     for (s32 i = 0; i < 4; i++) {
-        void* config = fn_802D6A9C();
+        void* config = GetAreaManager();
         u32 groupIdx = *(u32*)(t + 0x230 + i * 4);
         if (isRoomSwitchSet(config, groupIdx)) {
             matchCount++;

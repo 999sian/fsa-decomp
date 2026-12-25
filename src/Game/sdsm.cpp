@@ -59,7 +59,7 @@ extern const f32 lbl_805413F8;
 extern const f32 lbl_805413FC;
 extern char* lbl_8053AB10;
 extern char* lbl_8053AAF8;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D9FF4(void* rec, u32 a, u32 b);
 extern "C" void fn_80136798(void* obj, int id, int arg);
 extern "C" void UpdateEmitterPosition(void* handle, f32* pos, s32 a, s32 b, s32 c);
@@ -96,7 +96,7 @@ extern "C" void fn_802ECAD8(SdsmActor* p) {
         if (p->mEndCountdown == 0) {
             fn_80230534(0);
             u32 params = p->mSpawnParam;
-            fn_802D9FF4(fn_802D6A9C(), (params >> 8) & 0xf, (params >> 12) & 0xf);
+            fn_802D9FF4(GetAreaManager(), (params >> 8) & 0xf, (params >> 12) & 0xf);
             fn_80136798(lbl_8053AAF8, 0xd, 0);
         }
     } else {
@@ -105,7 +105,7 @@ extern "C" void fn_802ECAD8(SdsmActor* p) {
             m.id = 0x50079;
             ((SdsmWave*)p->mWaveCtrl)->send(&m);
         }
-        if (p->mIsCleared == 0 && *((u8*)fn_802D6A9C() + 0xc9) != 0) {
+        if (p->mIsCleared == 0 && *((u8*)GetAreaManager() + 0xc9) != 0) {
             p->mIsCleared = 1;
             p->mEmitter->becomeInvalidEmitter();
             p->mEmitter = 0;

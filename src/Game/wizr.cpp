@@ -148,7 +148,7 @@ extern "C" s32 fn_801F3D94(char* a, s32 b);
 extern "C" u8 fn_801F2618(char* a, s32 b, s32 c);
 extern "C" u8 fn_801F2DB4(char* a, u32 b, u32 c, void* buf);
 extern "C" u8 fn_801F2FAC(char* a);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 b, s32 c);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, u32 param);
 extern "C" f32 fn_80154744(void);
@@ -286,7 +286,7 @@ extern "C" void fn_80176B88(char* this_) {
             }
             id = *(s32*)(this_ + 0x2c8);
             if (id != 0) {
-                fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
+                fn_802D8050(GetAreaManager(), id, 1, 0xff);
             }
             if (*(u16*)(this_ + 0x94) == 3) {
                 s32 n = 0;

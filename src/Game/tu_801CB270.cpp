@@ -297,7 +297,7 @@ extern "C" BOOL fn_801CD9F0(f32* value, f32 target, f32 step) {
     return r;
 }
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 extern "C" void* GetParticleSystem();
 class JPABaseEmitter;
@@ -335,8 +335,8 @@ extern "C" void fn_801CB71C(JPABaseEmitter** pe, void* pos, u32 a, u32 b) {
 }
 
 extern "C" void fn_801CD0D0(const f32* src, f32* dst) {
-    u8* a = fn_802D6A9C();
-    u8* b = fn_802D6A9C();
+    u8* a = GetAreaManager();
+    u8* b = GetAreaManager();
     f32 dx = src[0] - *(f32*)(b + 0xdc);
     f32 dy = src[1] - *(f32*)(b + 0xe0);
     f32 x = *(f32*)(a + 0xcc) + dx;
@@ -348,8 +348,8 @@ extern "C" void fn_801CD0D0(const f32* src, f32* dst) {
 }
 
 extern "C" void fn_801CD150(const f32* src, f32* dst) {
-    u8* a = fn_802D6A9C();
-    u8* b = fn_802D6A9C();
+    u8* a = GetAreaManager();
+    u8* b = GetAreaManager();
     f32 dx = src[0] - *(f32*)(a + 0xcc);
     f32 dy = src[1] - *(f32*)(a + 0xd0);
     f32 x = *(f32*)(b + 0xdc) + dx;
@@ -723,7 +723,7 @@ extern "C" s32 fn_801CCB1C(const f32* pos, s32 layer) {
     f32 y = pos[1] - pos[2];
     v[0] = pos[0];
     v[1] = y;
-    u8* mgr = fn_802D6A9C() + 0x10000;
+    u8* mgr = GetAreaManager() + 0x10000;
     if (mgr[layer + 0x31df] != 0) {
         if ((u16)fn_802265FC(v, layer) == 2) {
             f32 w[2];
@@ -966,7 +966,7 @@ extern const f32 lbl_8053EF9C;
 
 extern "C" s32 fn_801CC9F8(const f32* pos, s32 layer) {
     s32 result = 0;
-    u8* mgr = fn_802D6A9C() + 0x10000;
+    u8* mgr = GetAreaManager() + 0x10000;
     if (mgr[layer + 0x31df] != 0 && (u16)fn_802265FC((void*)pos, layer) == 0) {
         if ((u16)fn_802265FC(&JGeometry::TVec2<f32>(lbl_8053EF9C + pos[0], pos[1]), layer) == 0) {
             if ((u16)fn_802265FC(&JGeometry::TVec2<f32>(pos[0] - lbl_8053EF9C, pos[1]), layer) == 0) {

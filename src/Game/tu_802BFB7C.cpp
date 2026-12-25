@@ -23,7 +23,7 @@ extern "C" u8* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(u8* a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 getMapCellType(s32 a, s32 b);
 extern "C" s32 getMapTileId(s32 a, s32 b);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 
 extern "C" f32 lbl_80540C48;
 extern "C" f32 lbl_80540C4C;
@@ -127,14 +127,14 @@ extern "C" s32 fn_802BFBDC(char* p, s32 layer, s32 pos) {
                 return 0;
             }
             if (type == 0x25) {
-                mgr = fn_802D6A9C();
+                mgr = GetAreaManager();
                 return mgr[0x171] == 0;
             }
             if (type == 0x26) {
-                mgr = fn_802D6A9C();
+                mgr = GetAreaManager();
                 return mgr[0x171] == 1;
             }
-            if (type != 0x22 || fn_802D6A9C()[0x170] == 1) {
+            if (type != 0x22 || GetAreaManager()[0x170] == 1) {
                 return 1;
             }
         }
@@ -156,7 +156,7 @@ extern "C" void* GetPlayerPosition(s32 a);
 extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* a, u32 id, void* rec, void* d, s32 e, s32 f, s32 g);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D6F38(void* a, void* b, void* c, s32 d, s32 e);
 
 #pragma opt_strength_reduction off
@@ -270,7 +270,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
         dropPlace = (s32)lsti->mDropPlace;
         dropKey = (void*)lsti->mDropKey;
         Vec2f dropPos = *(Vec2f*)&lsti->mDropX;
-        fn_802D6F38(fn_802D6A9C(), dropKey, &dropPos, dropPlace, 0);
+        fn_802D6F38(GetAreaManager(), dropKey, &dropPos, dropPlace, 0);
     }
     return 1;
 }
@@ -341,7 +341,7 @@ extern "C" void fn_802C0570(char* p) {
                     }
                 }
                 room = *(s32*)(p + 4);
-                u8* mgr = fn_802D6A9C();
+                u8* mgr = GetAreaManager();
                 if (mgr[room + 0x131df] == 0) {
                     if ((iy >= 0 && iy <= 15 && mode == 3) || mode == 2) {
                         if (*(f32*)(p + 0x10) > vec.y) {
@@ -430,7 +430,7 @@ extern "C" void fn_802C07DC(char* p) {
     case 0:
         *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
         room = *(s32*)(p + 4);
-        mgr = fn_802D6A9C();
+        mgr = GetAreaManager();
         if (mgr[0x131df + room] == 0) {
             if (*(f32*)(p + 0x14) > 0.0f) {
                 *(f32*)(p + 0x44) = *(f32*)(p + 0x44) - lbl_80540C60;
@@ -472,7 +472,7 @@ extern "C" void fn_802C07DC(char* p) {
                     if ((u8)IsPlayerLinked(hit)) {
                         *(s32*)(p + 0x260) = GetPlayerLinkTargetIndex(hit);
                     }
-                    if (!(u8)fn_802D46D8(fn_802D6A9C(), *(s32*)(p + 0x260), 0x151, 0) && (u8)fn_802DE7CC()) {
+                    if (!(u8)fn_802D46D8(GetAreaManager(), *(s32*)(p + 0x260), 0x151, 0) && (u8)fn_802DE7CC()) {
                         *(s32*)(p + 0x25c) = hit;
                         if (fn_8022CAF8(hit) != 4) {
                             *(s32*)(p + 0x25c) = *(s32*)(p + 0x260);
@@ -551,7 +551,7 @@ extern "C" void fn_802C07DC(char* p) {
             t1 = *words;
             tmp[0] = t0;
             tmp[1] = t1;
-            fn_802D6F38(fn_802D6A9C(), owner, tmp, item, 0);
+            fn_802D6F38(GetAreaManager(), owner, tmp, item, 0);
         }
         break;
     case 2:
@@ -630,9 +630,9 @@ extern "C" void fn_802C0F20(Lsti* item) {
         item->mDropY = y;
     }
     // The room manager has the current screen's x at 0x14 and its y at 0x18.
-    random = *(u32*)(fn_802D6A9C() + 0x18);
+    random = *(u32*)(GetAreaManager() + 0x18);
     {
-        u8* roomManager = fn_802D6A9C();
+        u8* roomManager = GetAreaManager();
         item->mDropPlace = ((u32)item->mOwner << 24) | ((*(u32*)(roomManager + 0x14) & 0xff) << 16) | ((random & 0xff) << 8) | (item->mRoom & 0xff);
     }
     item->field_60 = -8.0f;
@@ -653,7 +653,7 @@ extern "C" void fn_802C0F20(Lsti* item) {
         // Byte 0x131df + room: the room is seen from the side.
         if (item->mOrigin == LSTI_POPPED_OUT) {
             temp = item->mRoom;
-            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + temp) != 0) {
+            if (*(u8*)((u32)GetAreaManager() + 0x131df + temp) != 0) {
                 temp = RandomInt(2) + 1;
                 JGeometry::TVec3<f32> velocity(0.0f, -(f32)temp, 0.0f);
                 *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
@@ -664,7 +664,7 @@ extern "C" void fn_802C0F20(Lsti* item) {
             }
         } else {
             temp = item->mRoom;
-            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + temp) != 0) {
+            if (*(u8*)((u32)GetAreaManager() + 0x131df + temp) != 0) {
                 temp = RandomInt(3) + 1;
                 random = RandomInt(5) - 2;
                 JGeometry::TVec3<f32> velocity(lbl_80540C6C * (f32)random, 0.0f, (f32)temp);
@@ -688,14 +688,14 @@ extern "C" void fn_802C0F20(Lsti* item) {
         }
         if (item->mOrigin == LSTI_DROPPED) {
             Vec2f pos;
-            screenY = *(u32*)(fn_802D6A9C() + 0x18);
-            u8* roomManager = fn_802D6A9C();
+            screenY = *(u32*)(GetAreaManager() + 0x18);
+            u8* roomManager = GetAreaManager();
             pos.x = item->mPos.x;
             pos.y = item->mPos.y;
             temp = ((u32)item->mOwner << 24) | ((*(u32*)(roomManager + 0x14) & 0xff) << 16) | ((screenY & 0xff) << 8) | (item->mRoom & 0xff);
             random = item->field_90;
             Vec2f dropPos = pos;
-            fn_802D6F38(fn_802D6A9C(), (void*)random, &dropPos, temp, 1);
+            fn_802D6F38(GetAreaManager(), (void*)random, &dropPos, temp, 1);
         }
         item->mBlinkTimer = LSTI_BLINK_FRAMES;
     } else {
@@ -715,7 +715,7 @@ extern "C" void fn_802C0F20(Lsti* item) {
     }
     // Seen from the side, height is part of y.
     screenY = item->mRoom;
-    if (*(u8*)((u32)fn_802D6A9C() + 0x131df + screenY) == 1) {
+    if (*(u8*)((u32)GetAreaManager() + 0x131df + screenY) == 1) {
         item->mPos.y = item->mPos.y - item->mPos.z;
         item->mPos.z = 0.0f;
         item->mVel.y = item->mVel.y - item->mVel.z;

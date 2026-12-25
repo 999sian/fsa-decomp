@@ -51,7 +51,7 @@ extern s32 lbl_80472288[];
 extern const char lbl_80472298[];
 extern f32 lbl_80542750;
 extern "C" void fn_801EBA14(void* p);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void EffectRing_Start(void* a, s32 b, void* c);
 extern "C" void fn_8018330C(s32* p);
 extern const f32 lbl_80542734;
@@ -222,7 +222,7 @@ extern "C" void fn_803545A4(void* this_) {
     char* tugf = (char*)this_;
 
     fn_801EBA14(&rec);
-    p = (char*)fn_802D6A9C();
+    p = (char*)GetAreaManager();
     *(JGeometry::TBox2<f32>*)(tugf + 0x2a8) = *(JGeometry::TBox2<f32>*)(p + 0xcc);
     *(f32*)(tugf + 0xc) = lbl_80542768 + *(f32*)(tugf + 0x2b0);
     *(f32*)(tugf + 0x10) = (*(f32*)(tugf + 0x2ac) + *(f32*)(tugf + 0x2b4)) / 2.0f + lbl_80542734;

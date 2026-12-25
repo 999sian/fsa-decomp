@@ -9,7 +9,7 @@
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void dtor_80084580(void* this_);
 extern void* lbl_804A9BC8[];
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" char* fn_802D9C7C(void* a, u32 b, u32 c);
 extern "C" u32 fn_804032E8(u32 tag, char* buf);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -67,7 +67,7 @@ void fn_802E20D8(u8* generator)
 {
     /* Wait for spawned actors to clear, then spawn the next batch of stage records. */
     s32 room = *(s32*)(generator + 4);
-    u8* stageData = (u8*)fn_802D6A9C();
+    u8* stageData = (u8*)GetAreaManager();
     Box4* bounds;
     if (room < 8) bounds=(Box4*)(stageData+0xcc); else bounds=(Box4*)(stageData+0xdc);
     Box4 spawnBounds = *bounds;
@@ -179,11 +179,11 @@ extern "C" void fn_802E2548(u8* param_1)
   lbl_8053ACB0 = 0;
   *(u32*)(param_1 + 0x234) = (*(u32*)(param_1 + 0x90) >> 23) & 0xf;
   *(u32*)(param_1 + 0x238) = (*(u32*)(param_1 + 0x90) >> 19) & 0xf;
-  u32 uVar7 = *(u32*)((u8*)fn_802D6A9C() + 4);
-  u8* b = (u8*)fn_802D6A9C();
-  char* name = fn_802D9C7C(fn_802D6A9C(), uVar7, *(u32*)(b + 8));
+  u32 uVar7 = *(u32*)((u8*)GetAreaManager() + 4);
+  u8* b = (u8*)GetAreaManager();
+  char* name = fn_802D9C7C(GetAreaManager(), uVar7, *(u32*)(b + 8));
   s32 base = *(s32*)(param_1 + 0x234);
-  u8* t = (u8*)(base + (s32)fn_802D6A9C());
+  u8* t = (u8*)(base + (s32)GetAreaManager());
   s32 raw = t[*(s32*)(param_1 + 0x238) * 10 + 0x60];
   s32 v = raw;
   if (raw == 0xff) {

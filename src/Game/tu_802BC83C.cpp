@@ -31,7 +31,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 flags, s32 a, s32 b);
 
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D73CC(void*, u32, s32);
 extern "C" void ReleaseEmitter(void*);
 extern "C" char lbl_804A8A50[];
@@ -46,7 +46,7 @@ extern "C" void fn_802BC83C(u8* p) {
     };
     ((VObj*)p)->v4C();
     *(u8*)(p + 0x11c) = 0;
-    fn_802D73CC(fn_802D6A9C(), *(u32*)(p + 0x26c), 0);
+    fn_802D73CC(GetAreaManager(), *(u32*)(p + 0x26c), 0);
 }
 
 extern "C" void fn_802BC88C(u8* p) {
@@ -166,7 +166,7 @@ extern "C" void fn_802BC9F8(u8* p) {
                 } else if (*(s32*)(p + 0x274) >= 0x200) {
                     *(s32*)(p + 0x274) = 0x1ff;
                 }
-                void* map=fn_802D6A9C();
+                void* map=GetAreaManager();
                 packed = ((*(u32*)(p + 0x274) & 0x100) << 1) | (*(u32*)(p + 0x270) & 0x100) | (*(u32*)(p + 0x274) & 0xf0) | ((*(u32*)(p + 0x270) >> 4) & 0xf);
                 if (!fn_802D7384(map, packed)) {
                     s32 spawn=*(s32*)(p+0x258);
@@ -239,7 +239,7 @@ extern "C" Actor* fn_802BD1A8(Actor* a, s16 n) {
         if (*(void**)(p + 0x234)) ReleaseEmitter(*(void**)(p + 0x234));
         if (*(void**)(p + 0x238)) ReleaseEmitter(*(void**)(p + 0x238));
         if (*(void**)(p + 0x23c)) ReleaseEmitter(*(void**)(p + 0x23c));
-        fn_802D73CC(fn_802D6A9C(), *(u32*)(p + 0x26c), 0);
+        fn_802D73CC(GetAreaManager(), *(u32*)(p + 0x26c), 0);
         __dt__5ActorFv(a, 0);
         if (n > 0) operator delete(a);
     }
@@ -275,7 +275,7 @@ extern "C" void fn_802BD25C(Actor* actor) {
     *(void**)((u8*)actor + 0x23c) = 0;
 
     room = (s32)actor->mRoom;
-    stage = (u8*)fn_802D6A9C();
+    stage = (u8*)GetAreaManager();
     roomBounds = (BoundsWords*)(room < 8 ? stage + 0xcc : stage + 0xdc);
     *(BoundsWords*)((u8*)actor + 0x25c) = *roomBounds;
 
@@ -293,7 +293,7 @@ extern "C" void fn_802BD25C(Actor* actor) {
     }
     *(u32*)((u8*)actor + 0x26c) = ((*(u32*)((u8*)actor + 0x274) & 0x100) << 1) | (*(u32*)((u8*)actor + 0x270) & 0x100) | (*(u32*)((u8*)actor + 0x274) & 0xf0) | ((*(u32*)((u8*)actor + 0x270) >> 4) & 0xf);
 
-    if (*(s32*)((u8*)actor + 0x250) != 0 || (*(s32*)((u8*)actor + 0x250) == 0 && !fn_802D7384(fn_802D6A9C(), *(u32*)((u8*)actor + 0x26c)))) {
+    if (*(s32*)((u8*)actor + 0x250) != 0 || (*(s32*)((u8*)actor + 0x250) == 0 && !fn_802D7384(GetAreaManager(), *(u32*)((u8*)actor + 0x26c)))) {
         actor->field_60 = -6.0f;
         actor->field_64 = -6.0f;
         actor->field_68 = 6.0f;
@@ -335,9 +335,9 @@ extern "C" void fn_802BD25C(Actor* actor) {
 
             *(u8*)((u8*)actor + 0x278) = 0;
             room = (s32)actor->mRoom;
-            stage = (u8*)fn_802D6A9C();
+            stage = (u8*)GetAreaManager();
             if (stage[room + 0x131df] == 0 && fn_801EE3C0(*(u16*)((u8*)actor + 0x29c)) == 1) {
-                fn_802D73CC(fn_802D6A9C(), *(u32*)((u8*)actor + 0x26c), 1);
+                fn_802D73CC(GetAreaManager(), *(u32*)((u8*)actor + 0x26c), 1);
             }
         } else {
             *(s32*)((u8*)actor + 0x240) = 3;

@@ -1356,7 +1356,7 @@ extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void*,s32,s32,s32);
 extern "C" void fn_8037AD00(void*,s32);
 extern void* lbl_8053AD70;
@@ -1554,7 +1554,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         detach__5ActorFv(self);
         s32 flag = *(s32*)(self + 0x248);
         if (flag > 0) {
-            fn_802D8050(fn_802D6A9C(), flag, 1, 255);
+            fn_802D8050(GetAreaManager(), flag, 1, 255);
             fn_8037AD00(lbl_8053AD70, 4);
         }
         break;
@@ -1687,7 +1687,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         detach__5ActorFv(self);
         s32 flag = *(s32*)(self + 0x248);
         if (flag > 0) {
-            fn_802D8050(fn_802D6A9C(), flag, 1, 255);
+            fn_802D8050(GetAreaManager(), flag, 1, 255);
             fn_8037AD00(lbl_8053AD70, 5);
         }
         break;
@@ -1808,7 +1808,7 @@ extern "C" void GoalActor8036_init(void* this_) {
     extern void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
     extern void fn_801D1F14(void* p, f32);
     extern void fn_802D7440(void* mgr, s32 a);
-    extern void* fn_802D6A9C(void);
+    extern void* GetAreaManager(void);
     extern char lbl_8053A1C0;
     typedef JGeometry::TVec3<f32> Vec3;
     struct Local {
@@ -1858,7 +1858,7 @@ extern "C" void GoalActor8036_init(void* this_) {
     fn_801D1F14(self + 0x318, 0.0f);
     *(f32*)(self + 0x10) -= 32.0f;
     Local::spawnAll(self, pts);
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
 
     s32 i;
     for (i = 0; i < 5; i++) {

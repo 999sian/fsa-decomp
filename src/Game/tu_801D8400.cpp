@@ -105,7 +105,7 @@ extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u
 extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" s32* LinkMgr_Get();
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D7440(void* game, s32 a);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
@@ -187,7 +187,7 @@ extern "C" void* fn_801DA438(char* p, s16 freeFlag) {
         }
         s32* h = LinkMgr_Get();
         *h = -1;
-        fn_802D7440(fn_802D6A9C(), 1);
+        fn_802D7440(GetAreaManager(), 1);
         if (p != 0) {
             *(void**)p = lbl_804A4808;
             if (p + 0x270 != 0) {
@@ -486,7 +486,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 8:
         if(F(p,0x10)>=F(p,0x2d0)) {
             F(p,0x10)=F(p,0x2d0);
-            fn_802D79E8(fn_802D6A9C(),I(p,4),0,lbl_8053F1FC,lbl_8053F1CC);
+            fn_802D79E8(GetAreaManager(),I(p,4),0,lbl_8053F1FC,lbl_8053F1CC);
             fn_80134DE4(lbl_8053AAF8,2,0);
             t84SetState(p,9);
         }
@@ -532,7 +532,7 @@ extern "C" void fn_801D8B28(char* p) {
         Actor_PlaySound(p,0x40059,0);
         if(F(p,0x10)>=F(p,0x2d0)) {
             F(p,0x10)=F(p,0x2d0);
-            fn_802D79E8(fn_802D6A9C(),I(p,4),0,lbl_8053F214,lbl_8053F1CC);
+            fn_802D79E8(GetAreaManager(),I(p,4),0,lbl_8053F214,lbl_8053F1CC);
             fn_80134DE4(lbl_8053AAF8,2,0);
             t84SetState(p,17);
         }
@@ -669,7 +669,7 @@ extern "C" void fn_801DA124(void* self) {
     *(s32*)(item + 0x114) = 0;
     *(u8*)(item + 0x196) = 1;
     room = *(s32*)(item + 4);
-    game = (char*)fn_802D6A9C();
+    game = (char*)GetAreaManager();
     // TV rooms (0..7) and GBA rooms have separate area bounds.
     if (room < 8) {
         area = game + 0xcc;
@@ -708,7 +708,7 @@ extern "C" void fn_801DA124(void* self) {
     fn_801DA9E8(item + 0x2a8, 0, 2);
     fn_801E63D8(item);
     fn_801DAF44(LinkMgr_Get(), *(u32*)(item + 0x198));
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_801DA994(void* p, s32 a, s32 b);

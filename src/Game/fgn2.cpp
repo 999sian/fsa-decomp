@@ -1267,7 +1267,7 @@ extern "C" u16 fn_80189DEC(char* this_) {
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" void fn_8022ADCC(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 handle);
@@ -1285,7 +1285,7 @@ extern "C" void* fn_80189F74(char* this_, s16 freeFlag) {
         }
         ReleaseEmitter(((Handles_fgn2*)this_)->c);
         if (*(u32*)(this_ + 0x90) == 0) {
-            fn_802D7440(fn_802D6A9C(), 1);
+            fn_802D7440(GetAreaManager(), 1);
             fn_8022ADCC();
         }
         if (*(u32*)(this_ + 0x90) == 10) {
@@ -1406,7 +1406,7 @@ extern "C" void fn_8018A070(char* this_) {
         *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) - 80.0f;
         fn_8018A684((f32*)(this_ + 0x2e0), (f32*)(this_ + 0xc));
         fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
-        fn_802D7440(fn_802D6A9C(), 0);
+        fn_802D7440(GetAreaManager(), 0);
         lbl_80539FB8 = 100;
         lbl_8053AB78 = 0;
         lbl_8053AB7C = 0;

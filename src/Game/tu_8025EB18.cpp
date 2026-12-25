@@ -64,7 +64,7 @@ void* GetPlayerPosition(s32);
 void fn_8028414C(char*);
 u16 fn_802265FC(void*, s32);
 s32 GetPlayerRoom(s32);
-char* fn_802D6A9C();
+char* GetAreaManager();
 u16 getMapCellType(JGeometry::TVec3<f32>*, s32);
 u8 fn_802265DC(JGeometry::TVec3<f32>*, s32, s32);
 u8 fn_802684A4(char*, JGeometry::TVec3<f32>*, s32);
@@ -194,7 +194,7 @@ extern "C" bool fn_8025EB18(char* p) {
     if (held && S32(p, 0x3b4) == 8 && GetPlayerRoom(S32(p, 0xd70)) < 8) {
         JGeometry::TVec3<f32> pos = VEC(p, 0x2f4);
         s32 room = GetPlayerRoom(S32(p, 0xd70));
-        char* a = fn_802D6A9C();
+        char* a = GetAreaManager();
         if (room < 8)
             a += 0xcc;
         else
@@ -202,7 +202,7 @@ extern "C" bool fn_8025EB18(char* p) {
         f32 ax = F32(a, 0);
         f32 ay = F32(a, 4);
         s32 id = S32(p, 0x3b4);
-        char* b = fn_802D6A9C();
+        char* b = GetAreaManager();
         if (id < 8)
             b += 0xcc;
         else
@@ -641,16 +641,16 @@ allowed:
 #pragma opt_common_subs reset
 extern "C" char* fn_8023E7B0(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" char* fn_802D6A9C();
+extern "C" char* GetAreaManager();
 extern "C" bool fn_8025FDD0(char* p, const JGeometry::TVec3<f32>* v) {
     *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
     s32 idx = GetPlayerRoom(S32(p, 0xd70));
-    char* r = fn_802D6A9C();
+    char* r = GetAreaManager();
     f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
     f32 ox = o[0];
     f32 oy = o[1];
     s32 idx2 = S32(p, 0x3b4);
-    r = fn_802D6A9C();
+    r = GetAreaManager();
     o = idx2 < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
     f32 x = o[0];
     f32 y = o[1];
@@ -750,7 +750,7 @@ extern "C" u8 fn_8025190C(char*, s32);
 extern "C" u8 fn_802517F8(char*, s32);
 extern "C" u8 fn_8025197C(char*, s32);
 static inline u8 playerRoomFlag(const s32 room) {
-    u8* table = (u8*)fn_802D6A9C() + 0x10000;
+    u8* table = (u8*)GetAreaManager() + 0x10000;
     return table[room + 0x31df];
 }
 #pragma opt_common_subs on
@@ -787,7 +787,7 @@ extern JGeometry::TVec3<f32> lbl_8046B86C[];
 
 static inline char* carryRoomOrigin(s32 room)
 {
-    char* mgr = fn_802D6A9C();
+    char* mgr = GetAreaManager();
     if (room < 8) return mgr + 0xcc;
     return mgr + 0xdc;
 }
@@ -902,7 +902,7 @@ extern "C" u8 fn_802D6AC4(char*, s32);
 extern "C" void fn_802D6B24(char*, s32, u8);
 extern char* lbl_8053AC98;
 static inline u8 carryRoomFlag(const s32 room) {
-    u8* table = (u8*)fn_802D6A9C() + 0x10000;
+    u8* table = (u8*)GetAreaManager() + 0x10000;
     return table[room + 0x31df];
 }
 static inline u8 carryCheckOffsetTile(s32 player, s32 room, f32 x, f32 y, f32 z) {
@@ -960,9 +960,9 @@ extern "C" u8 fn_80260C08(char* p) {
     case 3: {
         s32 act;
         if (r30 == 3) {
-            if (!fn_802D6AC4(fn_802D6A9C(), r29)) {
+            if (!fn_802D6AC4(GetAreaManager(), r29)) {
                 act = Actor_CreateByID(GetActorPool(), 0x47524153, S32(p, 0x3b4), &v, 3, -1, S32(p, 0x4));
-                fn_802D6B24(fn_802D6A9C(), r29, 1);
+                fn_802D6B24(GetAreaManager(), r29, 1);
             } else {
                 act = Actor_CreateByID(GetActorPool(), 0x47524153, S32(p, 0x3b4), &v, 4, -1, S32(p, 0x4));
             }
@@ -1227,12 +1227,12 @@ static inline bool isAttachedPlayer(char* p) {
 }
 
 static inline f32* roomOffset(s32 room) {
-    char* r = fn_802D6A9C();
+    char* r = GetAreaManager();
     return room < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
 }
 
 static inline u8 isSideView(s32 room) {
-    return *(u8*)(fn_802D6A9C() + 0x10000 + room + 0x31df);
+    return *(u8*)(GetAreaManager() + 0x10000 + room + 0x31df);
 }
 
 static inline bool playerBoxContains(const JGeometry::TBox2f& b, const JGeometry::TVec3<f32>& v) {
@@ -1301,12 +1301,12 @@ extern "C" void fn_80261750(Actor* this_) {
                 }
                 VEC(p, 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
                 s32 idx = GetPlayerRoom(S32(p, 0xd70));
-                char* r = fn_802D6A9C();
+                char* r = GetAreaManager();
                 f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
                 f32 ox = o[0];
                 f32 oy = o[1];
                 s32 idx2 = S32(p, 0x3b4);
-                r = fn_802D6A9C();
+                r = GetAreaManager();
                 o = idx2 < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
                 f32 x = o[0];
                 f32 y = o[1];
@@ -1329,7 +1329,7 @@ extern "C" void fn_80261750(Actor* this_) {
                         VEC(p, 0xcd4) = VEC(p, 0x8);
                         S32(p, 0xce4) = S32(p, 0x3b4);
                         s32 room = S32(p, 0x3b4);
-                        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + room + 0x31df)) {
+                        if (*(u8*)((s32)GetAreaManager() + 0x10000 + room + 0x31df)) {
                             if (fn_802486A0(p) != 5 && fn_802486A0(p) != 4) {
                                 fn_80248004(p, 5, 0);
                             }
@@ -1388,7 +1388,7 @@ extern "C" void fn_80261750(Actor* this_) {
         VEC(p, 0x8) += VEC(p, 0xd78);
         F32(p, 0xd80) -= lbl_80540190;
         int area = S32(p, 0x3b4);
-        char* world = fn_802D6A9C();
+        char* world = GetAreaManager();
         JGeometry::TBox2f box;
         JGeometry::TBox2f* bounds = area < 8 ? (JGeometry::TBox2f*)(world + 0xcc) : (JGeometry::TBox2f*)(world + 0xdc);
         ((u32*)&box)[0] = ((u32*)bounds)[0];
@@ -1401,7 +1401,7 @@ extern "C" void fn_80261750(Actor* this_) {
         box.f.x += m;
         box.f.y += m;
         s32 area2 = S32(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + area2 + 0x31df)) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + area2 + 0x31df)) {
             if (!playerBoxContains(box, VEC(p, 0x8))) {
                 F32(p, 0x10) = lbl_80540150;
                 flag31 = true;
@@ -1409,7 +1409,7 @@ extern "C" void fn_80261750(Actor* this_) {
         }
         if (F32(p, 0x10) <= lbl_80540150) {
             s32 area3 = S32(p, 0x3b4);
-            if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + area3 + 0x31df)) {
+            if (*(u8*)((s32)GetAreaManager() + 0x10000 + area3 + 0x31df)) {
                 if (flag31 || fn_802518AC(p, 1)) {
                     F32(p, 0x10) = lbl_80540150;
                 } else {
@@ -1438,7 +1438,7 @@ extern "C" void fn_80261750(Actor* this_) {
             fn_802685D4(p);
         }
         s32 area4 = S32(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + area4 + 0x31df)) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + area4 + 0x31df)) {
             char* bf0 = (char*)S32(p, 0xbf0);
             bool hit;
             if (U8(bf0, 0x49) == 1) {
@@ -1568,7 +1568,7 @@ f32 savedZ = F32(p,0x34c);
  if (F32(p,0x34c) < lbl_805401C0) F32(p,0x34c) = lbl_805401C0;
  {
      s32 room = S32(p,0x3b4);
-     u8* rooms = (u8*)fn_802D6A9C();
+     u8* rooms = (u8*)GetAreaManager();
      if ((rooms + room)[0x131df]) {
          F32(p,8) += F32(p,0x344);
          F32(p,0xc) -= F32(p,0x34c);
@@ -1615,7 +1615,7 @@ f32 savedZ = F32(p,0x34c);
  }
  if(U8(p,0x3fa)>=8) {
      s32 room=S32(p,0x3b4);
-     u8* rooms=(u8*)fn_802D6A9C();
+     u8* rooms=(u8*)GetAreaManager();
      if((rooms + room)[0x131df] && F32(p,0x34c)<lbl_80540150 && F32(p,0x10)<=lbl_80540188) {
          JGeometry::TVec3<f32> pos;
          fn_8024B298(p,2,&pos);
@@ -1802,7 +1802,7 @@ extern "C" void fn_80263078(char* p) {
                     pos.x -= lbl_80540154;
                 }
                 id = S32(p, 0x3b4);
-                char* base = fn_802D6A9C();
+                char* base = GetAreaManager();
                 if (id < 8) {
                     base += 0xcc;
                 } else {

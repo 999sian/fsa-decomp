@@ -272,7 +272,7 @@ extern "C" void fn_80336298(Actor* self) {
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, int a, f32* b, s32 d, int e);
 extern "C" u16 getMapCellType(void* a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802265DC(f32* b, int a, int c);
 #pragma opt_propagation off
 extern "C" u8 fn_80336C44(Actor* a, s32 b, f32* c) {
@@ -282,10 +282,10 @@ extern "C" u8 fn_80336C44(Actor* a, s32 b, f32* c) {
             if (code == 0 || code == 2 || code == 0x50 || code == 0x39 || code == 0xd || code == 0x61) {
                 return 0;
             }
-            if (code == 0x22 && ((u8*)fn_802D6A9C())[0x170] == 0) {
+            if (code == 0x22 && ((u8*)GetAreaManager())[0x170] == 0) {
                 return 0;
             }
-            if (code == 0x25 && ((u8*)fn_802D6A9C())[0x171] == 0) {
+            if (code == 0x25 && ((u8*)GetAreaManager())[0x171] == 0) {
                 return 0;
             }
             if (code == 4) {

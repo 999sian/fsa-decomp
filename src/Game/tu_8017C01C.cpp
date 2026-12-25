@@ -1061,7 +1061,7 @@ extern "C" void fn_8017C40C(char* this_) {
 
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void fn_8022ADCC(void);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* mgr, s32 v);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -1085,7 +1085,7 @@ extern "C" void* fn_8017E640(char* this_, s16 freeFlag) {
             q[5] = 0xff;
             q[6] = 0xff;
             q[7] = 0;
-            fn_802D7440(fn_802D6A9C(), 1);
+            fn_802D7440(GetAreaManager(), 1);
             fn_8022ADCC();
         }
         if (*(u32*)(this_ + 0x90) == 10) {
@@ -1171,7 +1171,7 @@ extern "C" void Fgan_Init(char* this_) {
         *(f32*)(this_ + 0x2b0) = 0.0f;
         *(f32*)(this_ + 0x2ac) = 0.0f;
         *(f32*)(this_ + 0x290) = 0.0f;
-        fn_802D7440(fn_802D6A9C(), 0);
+        fn_802D7440(GetAreaManager(), 0);
         // fallthrough
     case 1:
     default:

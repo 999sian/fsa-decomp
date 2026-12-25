@@ -104,7 +104,7 @@ extern "C" const f32 lbl_8053E42C;
 extern "C" const f32 lbl_8053E430;
 extern "C" void* gSoundMgr;
 extern "C" u8 lbl_804A28C4[];
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" void fn_80458F9C(void* p, s32 a);
 extern "C" void* GetActorPool(void);
@@ -2051,7 +2051,7 @@ extern "C" void fn_8019CECC(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern u8 lbl_8053AB98;
 extern u8 lbl_8053ABA8;
@@ -2066,7 +2066,7 @@ extern "C" void* fn_8019C7EC(char* this_, s16 freeFlag) {
             ReleaseEmitter(((Handles_tu_80197070*)this_)->h[i]);
         }
         if (*(s32*)(this_ + 0x90) == 0) {
-            fn_802D7440(fn_802D6A9C(), 1);
+            fn_802D7440(GetAreaManager(), 1);
             lbl_8053AB98 = 0;
             lbl_8053ABA8 = 0;
         }
@@ -2158,7 +2158,7 @@ extern "C" void fn_8019C8A4(u8* actor) {
         *(s32*)(self + 0x254) = 0x24;
         lbl_8053ABA0 = 0;
         lbl_8053ABA4 = 0;
-        fn_802D7440(fn_802D6A9C(), 0);
+        fn_802D7440(GetAreaManager(), 0);
         fn_80458F9C(gSoundMgr, 0x3c);
         {
             s32 limitHandle = Actor_CreateByID(GetActorPool(), 'LIMT', *(s32*)(self + 4), self + 0xc, 0, -1, -1);

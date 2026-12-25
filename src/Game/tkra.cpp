@@ -27,7 +27,7 @@ extern "C" s32 fn_801597B8(void* a);
 extern "C" void fn_801597C0(void* a);
 #include "JSystem/JGeometry/Vec.h"
 struct TkraG;
-extern "C" TkraG* fn_802D6A9C(void);
+extern "C" TkraG* GetAreaManager(void);
 extern "C" bool IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
@@ -208,9 +208,9 @@ extern "C" u8 fn_802EB314(char* chest) {
         if (*(s32*)(chest + TKRARewardFields::OPEN_MODE) == TKRARewardFields::TILE_CHEST) {
             fn_80230FD0(*(s32*)(chest + TKRARewardFields::OPENING_PLAYER), 0x20013);
             fn_802A3948(lbl_8053AC98, chest + TKRARewardFields::TILE_POSITION_X, 0, *(s32*)(chest + TKRARewardFields::ROOM), 0x10);
-            tileFlagIndex = fn_802D4C10(fn_802D6A9C(), *(s32*)(chest + TKRARewardFields::ROOM), *(u32*)(chest + TKRARewardFields::TILE_ID));
+            tileFlagIndex = fn_802D4C10(GetAreaManager(), *(s32*)(chest + TKRARewardFields::ROOM), *(u32*)(chest + TKRARewardFields::TILE_ID));
             if (tileFlagIndex != -1) {
-                fn_802D7D00(fn_802D6A9C(), *(s32*)(chest + TKRARewardFields::ROOM), tileFlagIndex, 1);
+                fn_802D7D00(GetAreaManager(), *(s32*)(chest + TKRARewardFields::ROOM), tileFlagIndex, 1);
             }
             JGeometry::TVec3f firstEffectPos(lbl_805413B8 + *(f32*)(chest + TKRARewardFields::TILE_POSITION_X), lbl_805413B8 + *(f32*)(chest + TKRARewardFields::TILE_POSITION_Y), lbl_805413BC);
             SpawnParticleEffect(*(s32*)(chest + TKRARewardFields::ROOM), &firstEffectPos, 0xd0, 0, 0, 0, 0, 1, lbl_805413B0);
@@ -232,7 +232,7 @@ void Tkra_EmptyHook(void) {}
 
 #include "JSystem/JGeometry/Vec.h"
 struct TkraG { u8 pad[0x131df]; u8 arr[4]; };
-extern "C" TkraG* fn_802D6A9C(void);
+extern "C" TkraG* GetAreaManager(void);
 extern "C" u32 fn_80226BC4(f32* pos, s32 room);
 extern "C" u8 fn_802D49A8(void* g, s32 room, u16 idx);
 extern const f32 lbl_805413B0;
@@ -289,7 +289,7 @@ struct TKRA {
 
 inline u8 tkraRoomMode(char* p) {
     s32 room = *(s32*)(p + 4);
-    TkraG* g = fn_802D6A9C();
+    TkraG* g = GetAreaManager();
     return g->arr[(u32)room];
 }
 
@@ -436,7 +436,7 @@ extern "C" void fn_802EBDCC(char* this_) {
     *(f32*)(this_ + 0xc) += lbl_805413B8;
     *(f32*)(this_ + 0x10) += lbl_805413B4;
     s32 room = *(s32*)(this_ + 0x4);
-    TkraG* g = fn_802D6A9C();
+    TkraG* g = GetAreaManager();
     if (g->arr[room] != 0) {
         *(f32*)(this_ + 0x60) = lbl_805413C0;
         *(f32*)(this_ + 0x64) = lbl_805413E8;
@@ -450,7 +450,7 @@ extern "C" void fn_802EBDCC(char* this_) {
     }
     JGeometry::TVec2<f32> p(*(f32*)(this_ + 0x25c), *(f32*)(this_ + 0x260));
     *(u32*)(this_ + 0x23c) = fn_80226BC4((f32*)&p, *(s32*)(this_ + 0x4));
-    if (fn_802D49A8(fn_802D6A9C(), *(s32*)(this_ + 0x4), *(u32*)(this_ + 0x23c)) == 1) {
+    if (fn_802D49A8(GetAreaManager(), *(s32*)(this_ + 0x4), *(u32*)(this_ + 0x23c)) == 1) {
         this_[0x11c] = 0;
     }
     if (*(s32*)(this_ + 0x238) == 0) {

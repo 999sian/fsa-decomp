@@ -138,7 +138,7 @@ void fn_8018E964(void* thisPtr, f32 a, f32 b) { *(f32*)((char*)thisPtr + 0x0) = 
 // Small (inline-style) accessors.
 extern void* lbl_8053AAF8;
 extern "C" void* Game_CountActivePlayers(void* game);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void bph2_setAnim(char* this_, s32 state);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 p);
 extern "C" void fn_802D8050(void* mgr, void* a, void* b, void* c);
@@ -148,8 +148,8 @@ extern "C" void fn_8018E890(void) {}
 extern "C" void fn_8018E894(char* this_, s32 v) { *(s32*)(this_ + 0x234) = v; }
 extern "C" void* fn_8018E89C(void) { return Game_CountActivePlayers(lbl_8053AAF8); }
 extern "C" void fn_8018E8C0(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
-extern "C" void fn_8018E8DC(void* a, void* b, void* c) { fn_802D8050(fn_802D6A9C(), a, b, c); }
-extern "C" void fn_8018E930(void* a) { isRoomSwitchSet(fn_802D6A9C(), a); }
+extern "C" void fn_8018E8DC(void* a, void* b, void* c) { fn_802D8050(GetAreaManager(), a, b, c); }
+extern "C" void fn_8018E930(void* a) { isRoomSwitchSet(GetAreaManager(), a); }
 
 struct ActorVt_bph2 {
     virtual void v0();
@@ -1379,7 +1379,7 @@ extern "C" void* fn_8018D9D4(char* this_, s16 freeFlag) {
         ReleaseEmitter(*(void**)(this_ + 0x32c));
         ReleaseEmitter(*(void**)(this_ + 0x330));
         if (*(s32*)(this_ + 0x26c) == 0) {
-            fn_802D7440(fn_802D6A9C(), 1);
+            fn_802D7440(GetAreaManager(), 1);
             fn_8022ADCC();
         }
         __dt__5ActorFv(this_, 0);
@@ -1398,10 +1398,10 @@ extern "C" s32 fn_8018DA6C(char* this_) {
     if (*(u8*)(this_ + 0x27b) == 1) {
         return 0;
     }
-    if (isRoomSwitchSet(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 12) & 0x1f)) &&
-        isRoomSwitchSet(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 17) & 0x1f)) &&
-        isRoomSwitchSet(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 22) & 0x1f)) &&
-        isRoomSwitchSet(fn_802D6A9C(), (void*)(*(u32*)(this_ + 0x90) >> 27))) {
+    if (isRoomSwitchSet(GetAreaManager(), (void*)((*(u32*)(this_ + 0x90) >> 12) & 0x1f)) &&
+        isRoomSwitchSet(GetAreaManager(), (void*)((*(u32*)(this_ + 0x90) >> 17) & 0x1f)) &&
+        isRoomSwitchSet(GetAreaManager(), (void*)((*(u32*)(this_ + 0x90) >> 22) & 0x1f)) &&
+        isRoomSwitchSet(GetAreaManager(), (void*)(*(u32*)(this_ + 0x90) >> 27))) {
         for (i = 0; i < 4; i++) {
             if (Player_IsEnabled(i) && (v = *(s32*)(this_ + 0x4), v == GetPlayerRoom(i)) && !fn_8022F478(i) &&
                 fn_80230188(i) && *(u8*)(this_ + 0x29c) == 1) {
@@ -1847,7 +1847,7 @@ extern "C" void fn_8018E5E4(char* this_) {
         lbl_80539FCC = -1;
         lbl_80539FD0 = 9;
         *(f32*)(this_ + 0x2a4) = *(f32*)(this_ + 0x2a4) + lbl_8053E0E0;
-        fn_802D7440(fn_802D6A9C(), 0);
+        fn_802D7440(GetAreaManager(), 0);
         *(f32*)(this_ + 0x60) = -50.0f;
         *(f32*)(this_ + 0x64) = -40.0f;
         *(f32*)(this_ + 0x68) = 42.0f;

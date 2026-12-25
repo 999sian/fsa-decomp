@@ -877,7 +877,7 @@ extern "C" void fn_8043D644(Fn8043D644_Obj* self) {
     (self->*lbl_804B18D0[idx])();
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D46D8(void* mgr, u32 a, u32 id, u32 b);
 extern "C" void fn_80383E2C(u32 id, char* buf);
 extern "C" void PlayMenuSound(void* p, u32 a, s32 b);
@@ -891,10 +891,10 @@ extern "C" s32 fn_8043D67C(u8* param_1, u32 param_2, u32 param_3, u32 param_4) {
         return 0;
     }
     if (param_2 == 0x199) {
-        if (fn_802D46D8(fn_802D6A9C(), 0, param_2, 0) == 1) {
+        if (fn_802D46D8(GetAreaManager(), 0, param_2, 0) == 1) {
             return 0;
         }
-        fn_802D46D8(fn_802D6A9C(), 0, param_2, 1);
+        fn_802D46D8(GetAreaManager(), 0, param_2, 1);
     } else if (param_2 == 0x1b5) {
         u8 flags = param_1[0xde];
         u8 bit = 1 << param_3;
@@ -905,10 +905,10 @@ extern "C" s32 fn_8043D67C(u8* param_1, u32 param_2, u32 param_3, u32 param_4) {
     }
     fn_80383E2C(param_2, name);
     if (name[0] == '*') {
-        if (fn_802D46D8(fn_802D6A9C(), 0, param_2, 0) == 1) {
+        if (fn_802D46D8(GetAreaManager(), 0, param_2, 0) == 1) {
             return 0;
         }
-        fn_802D46D8(fn_802D6A9C(), 0, param_2, 1);
+        fn_802D46D8(GetAreaManager(), 0, param_2, 1);
     }
     param_1[0x10a] = 1;
     *(u32*)(param_1 + 0xfc) = param_3 + 1;

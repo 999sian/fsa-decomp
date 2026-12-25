@@ -368,7 +368,7 @@ extern "C" void Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
 extern "C" void* lbl_8053AD70;
 extern "C" void fn_8037AD00(void*,s32);
 extern "C" void detach__5ActorFv(void*);
-extern "C" void fn_802D6A9C(void);
+extern "C" void GetAreaManager(void);
 extern "C" void fn_802D8050(void*,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" void AnmSeqCtrl_SetSeq(char*,s32,s32,s32);
@@ -531,7 +531,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         *(s32*)(self + 0x248) = 0;
         detach__5ActorFv(self);
         s32 flag = *(s32*)(self + 0x244);
-        if (flag > 0) fn_802D8050(((void*(*)())fn_802D6A9C)(), flag, 1, 255);
+        if (flag > 0) fn_802D8050(((void*(*)())GetAreaManager)(), flag, 1, 255);
         break;
     }
     case 11:
@@ -580,7 +580,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         detach__5ActorFv(self);
         s32 flag = *(s32*)(self + 0x244);
         if (flag > 0) {
-            fn_802D8050(((void*(*)())fn_802D6A9C)(), flag, 1, 255);
+            fn_802D8050(((void*(*)())GetAreaManager)(), flag, 1, 255);
             spawnVariantActor(self, finalPos);
         }
         break;
@@ -856,7 +856,7 @@ extern "C" void fn_801D2608(char* p, char* s, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(char* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(char* p, ...);
 extern "C" s32 SpawnParticleEffect(void* obj, void* v, u16 a, s32 b, f32 c, u32 d, s32 e, s32 f, s32 g);
-extern "C" void fn_802D6A9C(void);
+extern "C" void GetAreaManager(void);
 extern "C" void fn_802D7440(s32 a);
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_80539F00;
@@ -927,7 +927,7 @@ extern "C" void fn_80115248(char* self) {
     ((void(*)(char*,f32))fn_801D1F14)(self + 0x264, 0.0f);
     *(f32*)(self + 0x10) -= 32.0f;
     Local::spawnAll(self, vec);
-    ((void (*)(void*, s32))fn_802D7440)(((void* (*)())fn_802D6A9C)(), 0);
+    ((void (*)(void*, s32))fn_802D7440)(((void* (*)())GetAreaManager)(), 0);
 }
 
 extern "C" void ReleaseEmitter(void* handle);

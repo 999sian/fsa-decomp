@@ -138,7 +138,7 @@ extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
 extern "C" void fn_8028E1E8(void) {
 }
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D9FF4(u8*, s32, s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" s32 GetPlayerRoom(s32);
@@ -175,7 +175,7 @@ struct RasnRoomModes {
 };
 
 inline u8 rasnRoomMode(u32 room) {
-    RasnRoomModes* g = (RasnRoomModes*)fn_802D6A9C();
+    RasnRoomModes* g = (RasnRoomModes*)GetAreaManager();
     return g->mode[room];
 }
 
@@ -272,9 +272,9 @@ inline s32 rasnSound(u8* self) {
 inline void rasnScroll(JGeometry::TVec2<f32> pt) {
     s32 y;
     s32 x;
-    x = *(s32*)(fn_802D6A9C() + 0x14);
-    y = *(s32*)(fn_802D6A9C() + 0x18);
-    RasnRect rect = *(RasnRect*)(fn_802D6A9C() + 0xcc);
+    x = *(s32*)(GetAreaManager() + 0x14);
+    y = *(s32*)(GetAreaManager() + 0x18);
+    RasnRect rect = *(RasnRect*)(GetAreaManager() + 0xcc);
     if (pt.x < rect.v[0]) {
         x--;
     } else if (pt.x >= rect.v[2]) {
@@ -285,7 +285,7 @@ inline void rasnScroll(JGeometry::TVec2<f32> pt) {
     } else if (pt.y >= rect.v[3]) {
         y++;
     }
-    fn_802D9FF4(fn_802D6A9C(), x, y);
+    fn_802D9FF4(GetAreaManager(), x, y);
 }
 
 extern "C" void fn_8028E1EC(u8* this_) {

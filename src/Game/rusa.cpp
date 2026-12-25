@@ -34,7 +34,7 @@ extern const f32 lbl_8053FB20;
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F76F0(void* mgr, u32 id, void* owner, void* pos, s32 arg);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void* cr, s32 id, s32 on, s32 v);
 extern "C" void Actor_DetachFromArea(char* p);
 extern "C" void fn_80212ECC(char* p);
@@ -72,14 +72,14 @@ static inline void Rusa_Finish(char* p) {
         }
         s32 sw = *(s32*)(p + 0x2b8);
         if (sw != 0) {
-            fn_802D8050(fn_802D6A9C(), sw, 1, 0xff);
+            fn_802D8050(GetAreaManager(), sw, 1, 0xff);
         }
         break;
     }
     case 6: {
         s32 sw = *(s32*)(p + 0x2b8);
         if (sw != 0) {
-            fn_802D8050(fn_802D6A9C(), sw, 0, 0xff);
+            fn_802D8050(GetAreaManager(), sw, 0, 0xff);
         }
         break;
     }
@@ -182,13 +182,13 @@ static inline void Rusa_Exit(char* p) {
         }
         v = *(s32*)(p + 0x2b8);
         if (v != 0) {
-            fn_802D8050(fn_802D6A9C(), v, 1, 0xff);
+            fn_802D8050(GetAreaManager(), v, 1, 0xff);
         }
         break;
     case 6:
         v = *(s32*)(p + 0x2b8);
         if (v != 0) {
-            fn_802D8050(fn_802D6A9C(), v, 0, 0xff);
+            fn_802D8050(GetAreaManager(), v, 0, 0xff);
         }
         break;
     }
@@ -207,7 +207,7 @@ static inline u8 Rusa_CanStart(char* p) {
     case 2:
     case 3:
         sw = *(s32*)(p + 0x2b0);
-        if (sw != 0 && isRoomSwitchSet(fn_802D6A9C(), sw)) {
+        if (sw != 0 && isRoomSwitchSet(GetAreaManager(), sw)) {
             go = 1;
         }
         break;
@@ -246,14 +246,14 @@ extern "C" void fn_80210D90(char* p) {
         }
         s32 sw = *(s32*)(p + 0x2b8);
         if (sw != 0) {
-            fn_802D8050(fn_802D6A9C(), sw, 1, 0xff);
+            fn_802D8050(GetAreaManager(), sw, 1, 0xff);
         }
         break;
     }
     case 6: {
         s32 sw = *(s32*)(p + 0x2b8);
         if (sw != 0) {
-            fn_802D8050(fn_802D6A9C(), sw, 0, 0xff);
+            fn_802D8050(GetAreaManager(), sw, 0, 0xff);
         }
         break;
     }
@@ -487,7 +487,7 @@ extern "C" void fn_8021148C(char* p) {
             if (*(u32*)(p + 0x230) & 0x20000) {
                 s32 sw = *(s32*)(p + 0x2b4);
                 if (sw != 0) {
-                    fn_802D8050(fn_802D6A9C(), sw, 1, 0xff);
+                    fn_802D8050(GetAreaManager(), sw, 1, 0xff);
                 }
                 detach__5ActorFv(p);
             }
@@ -506,7 +506,7 @@ extern "C" void fn_80211C94(char* p) {
     case 5:
         if (*(s32*)(p + 0x2ac) == 3) {
             s32 sw = *(s32*)(p + 0x2b0);
-            if (sw != 0 && !isRoomSwitchSet(fn_802D6A9C(), sw)) {
+            if (sw != 0 && !isRoomSwitchSet(GetAreaManager(), sw)) {
                 Rusa_Finish(p);
                 break;
             }
@@ -673,7 +673,7 @@ extern "C" void fn_80212288(char* rusa) {
         }
         s32 switchId = *(s32*)(rusa + 0x2b8);
         if (switchId != 0) {
-            fn_802D8050(fn_802D6A9C(), switchId, 1, 0xff);
+            fn_802D8050(GetAreaManager(), switchId, 1, 0xff);
         }
         *(f32*)(rusa + 0x398) = lbl_8053FB14;
     } else {

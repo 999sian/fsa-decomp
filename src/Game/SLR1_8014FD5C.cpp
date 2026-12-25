@@ -18,7 +18,7 @@ s32 Actor_CreateByID(void* pool, u32 type, u32 owner, const Vec* position,
                      u32 parameter, s32 arg6, s32 arg7);
 Actor* ActorPool_GetByHandle(void* pool, s32 id);
 u8 fn_801F2618(Actor* actor, f32* output, u32 flags);
-void* fn_802D6A9C();
+void* GetAreaManager();
 s16 fn_801F6874(u32 dir);
 u16 getMapCellType(void* pos, s32 room);
 u8 fn_802DE9A0(void);
@@ -481,7 +481,7 @@ extern "C" s32 fn_801535B4(Actor* actor)
     char* self = (char*)actor;
     s32 room = *(s32*)(self + 0x4);
     {
-        u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
+        u8* tbl = (u8*)GetAreaManager() + 0x10000;
         if (tbl[room + 0x31DF]) {
             return 0;
         }
@@ -725,7 +725,7 @@ extern "C" void fn_80153AA4(Actor* actor)
 
     room = *(s32*)(base + 0x4);
     {
-        u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
+        u8* tbl = (u8*)GetAreaManager() + 0x10000;
         if (tbl[room + 0x31DF]) {
             *(s32*)(base + 0x98) = *(s32*)(base + 0x98) & 1;
         }
@@ -823,7 +823,7 @@ lab_0x62209:
 lab_230:
     *(s32*)(base + 0x230) = 1;
     if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 0 &&
-        *(s32*)((u8*)fn_802D6A9C() + 0x18) == 2 && *(s32*)((u8*)fn_802D6A9C() + 0x14) == 2) {
+        *(s32*)((u8*)GetAreaManager() + 0x18) == 2 && *(s32*)((u8*)GetAreaManager() + 0x14) == 2) {
         if ((s32)(lbl_8053D2D4 * *(f32*)(base + 0xc)) == 0x68 &&
             (s32)(lbl_8053D2D4 * *(f32*)(base + 0x10)) == 0x57) {
             u8* rng = lbl_8053AAF8;
@@ -1096,7 +1096,7 @@ extern "C" u32 fn_8015461C(const Actor* actor)
 
 extern "C" u8 fn_80154624(s32 index)
 {
-    u8* base = (u8*)fn_802D6A9C();
+    u8* base = (u8*)GetAreaManager();
     return base[0x131DF + index];
 }
 
@@ -1108,7 +1108,7 @@ extern "C" s32 fn_8015465C(f32 y, f32 x)
 
 extern "C" u8 fn_80154698()
 {
-    return fn_802DCD0C(fn_802D6A9C());
+    return fn_802DCD0C(GetAreaManager());
 }
 
 extern "C" void fn_801546BC(JGeometry::TVec3<f32>* vector)

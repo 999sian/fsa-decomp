@@ -20,7 +20,7 @@ extern "C" f32 lbl_8053F51C;
 extern "C" f32 lbl_8053F520;
 extern "C" f32 lbl_8053F524;
 extern "C" f64 lbl_8053F528;
-extern "C" char* fn_802D6A9C();
+extern "C" char* GetAreaManager();
 extern "C" u8 IsGbaRoom(void* obj);
 extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
 extern "C" s32 fn_801F2B7C(u8* p, s32 a, s32 b, s32 c);
@@ -78,7 +78,7 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
         y2 = y1 + lbl_8053F510 * h;
     } else {
         idx = *(s32*)(p + 0x5d8);
-        u8* base = (u8*)fn_802D6A9C();
+        u8* base = (u8*)GetAreaManager();
         f32* q;
         if (idx < 8) {
             q = (f32*)(base + 0xcc);
@@ -131,7 +131,7 @@ extern "C" u8 fn_801E376C(char* this_) {
                     16.0f * (f32)*(u8*)(this_ + 0x5e9) + *(f32*)(this_ + 0x5e4));
             } else {
                 s32 idx = *(s32*)(this_ + 0x5d8);
-                u8* base = (u8*)fn_802D6A9C();
+                u8* base = (u8*)GetAreaManager();
                 f32* q;
                 if (idx < 8) {
                     q = (f32*)(base + 0xcc);
@@ -521,7 +521,7 @@ extern "C" void fn_801E4618(const char* param_1, f32* param_2, u8 param_3) {
     } else {
         f32* p;
         s32 idx = *(const s32*)(param_1 + 0x5d8);
-        char* base = fn_802D6A9C();
+        char* base = GetAreaManager();
         if (idx < 8) {
             p = (f32*)(base + 0xcc);
         } else {

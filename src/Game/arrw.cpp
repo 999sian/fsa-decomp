@@ -365,7 +365,7 @@ extern "C" u8* fn_8020D58C();
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, u32 id, const char* ext);
 extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 getMapTileId(void* pos, s32 room);
-extern "C" char* fn_802D6A9C();
+extern "C" char* GetAreaManager();
 extern const char lbl_804662E8[];
 
 static inline BOOL arrwTick(char* p) {
@@ -438,20 +438,20 @@ extern "C" BOOL fn_8016636C(char* arrow, s32 room, void* point) {
             return FALSE;
         }
         if (tileKind == 0x25) {
-            if (*(u8*)(arrow + 0x238) == 0 && *(u8*)(fn_802D6A9C() + 0x171) == 0) {
+            if (*(u8*)(arrow + 0x238) == 0 && *(u8*)(GetAreaManager() + 0x171) == 0) {
                 return TRUE;
             }
             *(u8*)(arrow + 0x238) = 0;
             return FALSE;
         }
         if (tileKind == 0x26) {
-            if (*(u8*)(arrow + 0x238) == 0 && *(u8*)(fn_802D6A9C() + 0x171) == 1) {
+            if (*(u8*)(arrow + 0x238) == 0 && *(u8*)(GetAreaManager() + 0x171) == 1) {
                 return TRUE;
             }
             *(u8*)(arrow + 0x238) = 0;
             return FALSE;
         }
-        if (*(u8*)(arrow + 0x238) == 0 && (tileKind != 0x22 || *(u8*)(fn_802D6A9C() + 0x170) == 1)) {
+        if (*(u8*)(arrow + 0x238) == 0 && (tileKind != 0x22 || *(u8*)(GetAreaManager() + 0x170) == 1)) {
             return TRUE;
         }
         if (*(u8*)(arrow + 0x238) == 1) {

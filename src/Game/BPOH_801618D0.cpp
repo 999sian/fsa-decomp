@@ -250,7 +250,7 @@ struct BPOHVt {
 };
 
 extern "C" void Actor_PlaySound(void*, u32, u32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void*, void*, s32, s32);
 extern "C" void ReleaseEmitter(void*);
 extern "C" void fn_802D7440(void*, s32);
@@ -404,7 +404,7 @@ extern "C" void fn_80161F20(char* this_) {
     ((BPOHV*)this_)->setAnim(7, lbl_8053D6C0, lbl_8053D6D0);
     s32 p = *(s32*)(this_ + 0x270);
     if (p != 0) {
-        fn_802D8050(fn_802D6A9C(), (void*)p, 1, 0xff);
+        fn_802D8050(GetAreaManager(), (void*)p, 1, 0xff);
     }
 }
 
@@ -568,7 +568,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         if (this_->mState == 2 || this_->mState == 4) {
             f32 dx = this_->mTarget.x - this_->mPos.x;
             f32 dy = this_->mTarget.y - this_->mPos.y;
-            if (isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
+            if (isRoomSwitchSet(GetAreaManager(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
                 if (dolsqrtfull(dx * dx + dy * dy) < lbl_8053D720 && this_->mColorIdx != 3) {
                     this_->mColorIdx = 3;
                     this_->mTimers[0] = 10;
@@ -585,7 +585,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             if (fn_801F2FAC(this_)) {
                 this_->mVel.x = this_->mVel.y = this_->mVel.z = lbl_8053D6C0;
                 this_->mLife--;
-                fn_802D7E34(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f);
+                fn_802D7E34(GetAreaManager(), (this_->mSpawnParam >> 7) & 0x1f);
                 this_->mColorIdx = 6;
                 this_->mTimers[0] = 10;
                 if (this_->mLife > 0) {
@@ -614,7 +614,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
 
     switch (this_->mState) {
     case 0:
-        if (isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f)) {
+        if (isRoomSwitchSet(GetAreaManager(), (this_->mSpawnParam >> 7) & 0x1f)) {
             if (bpohInView(ax, ay, bx, by)) {
                 fn_8022ADE4();
                 this_->mState = 1;
@@ -630,7 +630,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             *(u8*)(cam + 0x7f6) = 0;
         }
         if (this_->mColorIdx == 1 && this_->mTimers[0] == 1) {
-            fn_802D8050(fn_802D6A9C(), (void*)((this_->mSpawnParam >> 7) & 0x1f), 0, 0xff);
+            fn_802D8050(GetAreaManager(), (void*)((this_->mSpawnParam >> 7) & 0x1f), 0, 0xff);
         }
         if (this_->mTimers[1] == 0) {
             this_->mColorIdx++;
@@ -740,7 +740,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             Actor_PlaySound(this_, 0x40020, 0);
         }
         if (Game_CountActivePlayers(lbl_8053AAF8) > 1 && this_->mColorIdx == 3 &&
-            !isRoomSwitchSet(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
+            !isRoomSwitchSet(GetAreaManager(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
             this_->mTimers[2] = 0;
             this_->mCount248 = 60;
         }
@@ -984,7 +984,7 @@ extern "C" void fn_80163E80(char* p)
     *(s32*)(p + 0x108) = 10000;
     switch (*(s32*)(p + 0x268)) {
     case 0:
-        fn_802D7440(fn_802D6A9C(), 0);
+        fn_802D7440(GetAreaManager(), 0);
         *(s32*)(p + 0x230) = 0;
         break;
     case 1:
@@ -1007,7 +1007,7 @@ extern "C" void* fn_80164118(char* this_, s16 freeFlag) {
         *(void**)this_ = __vt__4BPOH;
         ReleaseEmitter(*(void**)(this_ + 0x2e8));
         if (*(s32*)(this_ + 0x268) == 2) {
-            fn_802D7440(fn_802D6A9C(), 1);
+            fn_802D7440(GetAreaManager(), 1);
             fn_8022ADCC();
         }
         __dt__5ActorFv(this_, 0);

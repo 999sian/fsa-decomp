@@ -22,7 +22,7 @@ extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern "C" void* fn_801D0F40(void* this_);
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
 extern "C" f32* GetPlayerPosition(s32 player);
@@ -39,7 +39,7 @@ extern "C" void fn_801D7BA0(u8* this_) {
         goto end;
     }
     s32 idx = *(s32*)(this_ + 0x4);
-    u8* mgr = fn_802D6A9C();
+    u8* mgr = GetAreaManager();
     f32* r;
     if (idx < 8) {
         r = (f32*)(mgr + 0xcc);

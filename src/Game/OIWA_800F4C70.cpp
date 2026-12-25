@@ -123,7 +123,7 @@ extern "C" void fn_800F555C(char* this_);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
 
 #define OIWA_POS(p) (*(JGeometry::TVec3<f32>*)((p) + 0xc))
@@ -156,7 +156,7 @@ extern "C" void Oiwa_Update(char* rock) {
             Actor_PlaySound(rock, 0x30075, 0);
             SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
             SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x77, 0, 0, 0, 0, 1, 0.8f);
-            fn_802D79E8(fn_802D6A9C(), *(u32*)(rock + 4), 0, 4.0f, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(u32*)(rock + 4), 0, 4.0f, 0.0f);
             *(u8*)(rock + 0x11c) = 0;
         }
         break;
@@ -342,7 +342,7 @@ static inline void oiwaUpdate(char* this_) {
                 tile->y = tile->y + off[1];
                 s32 t = (u16)((u32(*)(void*, u32))getMapCellType)(tile, *(u32*)(this_ + 4));
                 if ((t == 3 || t == 0xe || t == 2) && !((OiwaActor*)this_)->v11()) {
-                    fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
+                    fn_802D79E8(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
                     *(s32*)(this_ + 0x240) = 1;
                     ((OiwaActor*)this_)->v10(0xff, 1);
@@ -357,7 +357,7 @@ static inline void oiwaUpdate(char* this_) {
         }
     }
     mapRoom = *(s32*)(this_ + 4);
-    if (50.0f + oiwaRoomArea((u8*)fn_802D6A9C(), mapRoom)[3] < *(f32*)(this_ + 0x10)) {
+    if (50.0f + oiwaRoomArea((u8*)GetAreaManager(), mapRoom)[3] < *(f32*)(this_ + 0x10)) {
         *(u8*)(this_ + 0x11c) = 0;
     }
 }
@@ -630,7 +630,7 @@ extern "C" void fn_800F555C(char* this_) {
             fn_800F82CC(this_ + 0x3c, zero, 0.22f);
             f32 z = 0.0f;
             if (z == *(f32*)(this_ + 0x3c) && z == *(f32*)(this_ + 0x40)) {
-                fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
+                fn_802D79E8(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x3cf, 0, 0, 0, 0, 1, 1.2f);
                 Actor_PlaySound(this_, 0x4002c, 0);
                 fn_801F0D20(this_, 3);
@@ -654,7 +654,7 @@ extern "C" void fn_800F555C(char* this_) {
             *(s8*)(this_ + 0x233) = *(s8*)(this_ + 0x232);
             *(s8*)(this_ + 0x232) = -1;
             if (present == 1) {
-                fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 2.0f, 0.0f);
+                fn_802D79E8(GetAreaManager(), *(u32*)(this_ + 4), 0, 2.0f, 0.0f);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x3cf, 0, 0, 0, 0, 1, 1.2f);
                 Actor_PlaySound(this_, 0x4002c, 0);
             }

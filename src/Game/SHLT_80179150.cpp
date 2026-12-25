@@ -79,7 +79,7 @@ extern "C" s32 fn_801F68E0(void*);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,u32,f32,s32,s32,s32,s32,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D9FF4(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
 extern "C" u8 fn_8022B7C4(s32);
@@ -149,7 +149,7 @@ extern "C" void fn_80179388(Actor* this_) {
       }
       Actor_PlaySound(this_,0x50067,0);
      } else {
-      fn_802D9FF4(fn_802D6A9C(),(*(s32*)(p+0x32c)),(*(s32*)(p+0x330)));fn_80136798(lbl_8053AAF8,14,0);
+      fn_802D9FF4(GetAreaManager(),(*(s32*)(p+0x32c)),(*(s32*)(p+0x330)));fn_80136798(lbl_8053AAF8,14,0);
      }
      (*(s32*)(p+0x310))=0;
     }

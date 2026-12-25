@@ -103,7 +103,7 @@ extern "C" void fn_80208EFC(char* this_) {
 
 extern f32 lbl_8053F924;
 extern "C" void fn_80207A60(void* this_);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_8020B500(void* p);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void*, s32);
@@ -131,7 +131,7 @@ extern "C" void fn_80209014(char* this_) {
         break;
     case 1: {
         i = *(s32*)(this_ + 0x4);
-        p = (char*)fn_802D6A9C();
+        p = (char*)GetAreaManager();
         f32* pf;
         if (i < 8) {
             pf = (f32*)(p + 0xcc);
@@ -202,7 +202,7 @@ extern f32 lbl_8053F940;
 extern f32 lbl_8053F944;
 // Path at +0x34c the group follows: enters from the left (0) or right (1) edge of the view
 static inline void initPath(char* path, s32 direction) {
-    char* g = (char*)fn_802D6A9C();
+    char* g = (char*)GetAreaManager();
     JGeometry::TVec2f center;
     center.set(0.5f * (*(f32*)(g + 0xcc) + *(f32*)(g + 0xd4)), 0.5f * (*(f32*)(g + 0xd0) + *(f32*)(g + 0xd8)));
     *(s32*)path = 0;

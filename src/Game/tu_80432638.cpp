@@ -11,7 +11,7 @@
 // 'Ndata01': the pane every other pane of the window is placed from.
 #define PANE_TAG_WINDOW_ORIGIN 0x004E646174613031ULL
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" const u64 lbl_8048F438[6] = {
 	0x00000050746b3031ULL, // Ptk01
 	0x0000000050743031ULL, // Pt01
@@ -312,14 +312,14 @@ extern "C" void fn_80432AF8(char* this_) {
 }
 
 extern "C" void fn_80433718(char* this_) {
-    char* mgr = (char*)fn_802D6A9C();
+    char* mgr = (char*)GetAreaManager();
     if (*(u16*)(this_ + 0xA0) != *(u16*)(mgr + 0x131DC)) {
-        *(u16*)(this_ + 0xA0) = *(u16*)((char*)fn_802D6A9C() + 0x131DC);
-        *(u16*)(this_ + 0x9E) = *(u16*)((char*)fn_802D6A9C() + 0x131DC);
+        *(u16*)(this_ + 0xA0) = *(u16*)((char*)GetAreaManager() + 0x131DC);
+        *(u16*)(this_ + 0x9E) = *(u16*)((char*)GetAreaManager() + 0x131DC);
         if (*(u16*)(this_ + 0x9E) & 0x8000) {
             this_[0xA4] = 1;
             *(u16*)(this_ + 0x9E) = *(u16*)(this_ + 0x9E) & 0x7FFF;
-            void* mgr2 = fn_802D6A9C();
+            void* mgr2 = GetAreaManager();
             fn_802D7870(mgr2, *(u16*)(this_ + 0x9E));
         } else {
             this_[0xA4] = 0;

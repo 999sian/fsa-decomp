@@ -10,7 +10,7 @@ extern "C" void fn_801184F0(void*, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_8022FE80(s32, void*, void*, s32, s32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D9FF4(void*, s32, s32);
 extern "C" void fn_802DA8DC(void*);
 extern "C" void* GetActorPool(void);
@@ -35,7 +35,7 @@ struct Box4 {
     f32 a, b, c, d;
 };
 static inline void spawnCase4Inner(void* p) {
-    Box4 box = *(Box4*)((char*)fn_802D6A9C() + 0xcc);
+    Box4 box = *(Box4*)((char*)GetAreaManager() + 0xcc);
     f32 pos[3];
     f32 cy = box.d;
     f32 cx = box.c;
@@ -144,8 +144,8 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
     }
     case 10:
         fn_801184F0(GetDemoState(), 0);
-        fn_802D9FF4(fn_802D6A9C(), 2, 4);
-        fn_802DA8DC(fn_802D6A9C());
+        fn_802D9FF4(GetAreaManager(), 2, 4);
+        fn_802DA8DC(GetAreaManager());
         // Fall through.
     case 2:
         break;
@@ -192,7 +192,7 @@ extern "C" void* lbl_80539F38;
 extern "C" void fn_8010DF58(void* p);
 extern "C" void fn_8010DF98(void);
 extern "C" void PrologueText_SetScroll(u8* this_, f32 val);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, s32 x);
 extern "C" void fn_80128728(void* p, s32 x);
 extern "C" void fn_80128C58(s32 val) {
@@ -315,7 +315,7 @@ extern "C" void fn_80128F10(char* p) {
     fn_8010DF98();
     DMNRSndObj* obj = *(DMNRSndObj**)((u8*)lbl_8053AAF8 + 0xa4);
     *(s32*)(p + 0x23c) = obj->v06(0x3f3f3f3f, lbl_80539F38);
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
     fn_80128728(p, 0);
 }
 

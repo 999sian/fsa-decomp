@@ -47,7 +47,7 @@ extern "C" void* fn_801643C4(char* this_, s16 freeFlag) {
 extern "C" u8* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, u32 id, const void* ext);
 extern "C" u16 getMapCellType(void* pos, s32 room);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern const char lbl_804662A8[];
 
 // TRAP move check: can the trap move onto pos?
@@ -65,12 +65,12 @@ extern "C" u8 fn_80164424(char* this_, s32 room, void* pos) {
                 return 0;
             }
             if (kind == 0x25) {
-                return fn_802D6A9C()[0x171] == 0;
+                return GetAreaManager()[0x171] == 0;
             }
             if (kind == 0x26) {
-                return fn_802D6A9C()[0x171] == 1;
+                return GetAreaManager()[0x171] == 1;
             }
-            if (kind != 0x22 || fn_802D6A9C()[0x170] == 1) {
+            if (kind != 0x22 || GetAreaManager()[0x170] == 1) {
                 return 1;
             }
         }
@@ -208,7 +208,7 @@ extern "C" void fn_80164834(char* this_) {
             f32 dx, dy;
             if (GetPlayerRoom(player) < 8 && (s32)p->field_04 == 8) {
                 s32 room = GetPlayerRoom(player);
-                u8* mgr = fn_802D6A9C();
+                u8* mgr = GetAreaManager();
                 TrapRoomRect box = *(TrapRoomRect*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
                 dx = (f32)fabs(p->field_0C.x - (GetPlayerPosition(player)->x - box.x));
                 dy = (f32)fabs(p->field_0C.y - (GetPlayerPosition(player)->y - box.y));

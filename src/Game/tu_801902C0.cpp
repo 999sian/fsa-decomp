@@ -46,7 +46,7 @@ static inline f32 calcLayerOffset(f32 z, const u8* e) {
 }
 
 extern "C" void* lbl_8053AAF8;
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void);
 extern "C" u8 fn_80239D38(void);
 extern "C" u8 lbl_80529DEC[];
@@ -228,7 +228,7 @@ extern "C" void fn_801902D0(u8* p) {
         }
     }
     if (*(void**)(p + 0x7ac) != NULL && p[0x7a8] != 0) {
-        u8* o = fn_802D6A9C();
+        u8* o = GetAreaManager();
         Mtx m;
         PSMTXTrans(m, 0.5f * (*(f32*)(o + 0xcc) + *(f32*)(o + 0xd4)),
                    0.5f * (*(f32*)(o + 0xd0) + *(f32*)(o + 0xd8)) + 1024.0f, 1024.0f);
@@ -236,7 +236,7 @@ extern "C" void fn_801902D0(u8* p) {
     }
     if (*(void**)(p + 0x7c4) != NULL && *(s32*)(p + 0x7bc) > 0 &&
         *(s32*)(p + 0x7bc) < *(s16*)(*(u8**)(p + 0x7c8) + 6)) {
-        u8* o = fn_802D6A9C();
+        u8* o = GetAreaManager();
         Mtx m;
         PSMTXTrans(m, 0.5f * (*(f32*)(o + 0xcc) + *(f32*)(o + 0xd4)),
                    0.5f * (*(f32*)(o + 0xd0) + *(f32*)(o + 0xd8)) + 1024.0f, 1024.0f);
@@ -384,7 +384,7 @@ extern "C" void fn_801914C4(u8* p) {
         f = x;
     }
     if (f) {
-        fn_802D6A9C();
+        GetAreaManager();
         if (fn_802DCD0C()) {
             goto end;
         }

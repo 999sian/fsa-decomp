@@ -82,7 +82,7 @@ struct Rec {
 };
 
 extern "C" {
-void* fn_802D6A9C();                        /* returns the area/actor manager */
+void* GetAreaManager();                        /* returns the area/actor manager */
 void fn_802D766C(void* mgr, u8 a, u32 b);
 void fn_802D7704(void* mgr, s32 a, u8 b, u32 c);
 void fn_802D7E04(void* mgr, u32 kind);
@@ -274,7 +274,7 @@ void Actor::v05() { JGeometry::setTVec3f(&field_0C.x, &field_18.x); }
 /* --- slot 12: notify the manager of this actor's kind ---------------------- */
 void Actor::v12() {
     u32 kind = v13();
-    void* mgr = fn_802D6A9C();
+    void* mgr = GetAreaManager();
     fn_802D7E04(mgr, kind);
 }
 
@@ -282,7 +282,7 @@ void Actor::v12() {
 u32 Actor::v11() {
     u32 result;
     if (v13() != 0) {
-        result = reinterpret_cast<u32>(isRoomSwitchSet(fn_802D6A9C(), v13()));
+        result = reinterpret_cast<u32>(isRoomSwitchSet(GetAreaManager(), v13()));
     } else {
         result = 0;
     }
@@ -292,7 +292,7 @@ u32 Actor::v11() {
 /* --- slot 10: register this actor's kind with the manager ------------------ */
 void Actor::v10(u32 a, u32 b) {
     if (v13() != 0) {
-        fn_802D8050(fn_802D6A9C(), v13(), b, a);
+        fn_802D8050(GetAreaManager(), v13(), b, a);
     }
 }
 
@@ -301,9 +301,9 @@ void Actor::detach() {
     field_11C = 0;
     s32 id = field_16C;
     if (id != -1) {
-        fn_802D7704(fn_802D6A9C(), id, field_1A8, field_04);
+        fn_802D7704(GetAreaManager(), id, field_1A8, field_04);
     } else {
-        fn_802D766C(fn_802D6A9C(), field_1A8, field_04);
+        fn_802D766C(GetAreaManager(), field_1A8, field_04);
     }
 }
 
@@ -333,7 +333,7 @@ int Actor::v18(int a, f32* b) {
     f32 x;
     int result;
     f32* rect;
-    void* mgr = fn_802D6A9C();
+    void* mgr = GetAreaManager();
     rect = (a < 8) ? reinterpret_cast<f32*>(static_cast<u8*>(mgr) + 0xcc)
                         : reinterpret_cast<f32*>(static_cast<u8*>(mgr) + 0xdc);
     result = 0;
@@ -578,7 +578,7 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
 extern "C" void ReleaseEmitter(void* obj) {
     if (obj != 0) {
         u8* c = static_cast<u8*>(obj);
-        void* mgr = fn_802D6A9C();
+        void* mgr = GetAreaManager();
         u8* m = static_cast<u8*>(mgr);
         bool ok = false;
         f32 span = *reinterpret_cast<f32*>(c + 0xa8) - *reinterpret_cast<f32*>(c + 0xac);
@@ -1137,7 +1137,7 @@ extern "C" u8 fn_801F36D4(Actor* a, s32 v) {
 extern "C" void fn_801F34DC(Actor* a) {
     s32 id = a->field_16C;
     if (id != -1) {
-        fn_802D7618(fn_802D6A9C(), id);
+        fn_802D7618(GetAreaManager(), id);
     }
 }
 
@@ -1181,7 +1181,7 @@ extern "C" void fn_801F3518(Actor* a) {
     a->field_11C = 0;
     s32 id = a->field_16C;
     if (id != -1) {
-        fn_802D7618(fn_802D6A9C(), id);
+        fn_802D7618(GetAreaManager(), id);
     }
 }
 
@@ -1198,7 +1198,7 @@ extern "C" void fn_801F317C(const Actor* a, f32* out) {
 extern "C" void fn_801F355C(Actor* a) {
     s32 id = a->field_16C;
     if (id != -1) {
-        fn_802D7704(fn_802D6A9C(), id, 0, a->field_04);
+        fn_802D7704(GetAreaManager(), id, 0, a->field_04);
     }
 }
 
@@ -1207,7 +1207,7 @@ extern "C" void fn_801F35AC(Actor* a) {
     a->field_11C = 0;
     s32 id = a->field_16C;
     if (id != -1) {
-        fn_802D7704(fn_802D6A9C(), id, 0, a->field_04);
+        fn_802D7704(GetAreaManager(), id, 0, a->field_04);
     }
 }
 
@@ -1346,9 +1346,9 @@ extern "C" void fn_801EF574(void* a, void* b, f32* v, const void* rec) {
 extern "C" void Actor_DetachFromArea(Actor* a) {
     s32 id = a->field_16C;
     if (id != -1) {
-        fn_802D7704(fn_802D6A9C(), id, a->field_1A8, a->field_04);
+        fn_802D7704(GetAreaManager(), id, a->field_1A8, a->field_04);
     } else {
-        fn_802D766C(fn_802D6A9C(), a->field_1A8, a->field_04);
+        fn_802D766C(GetAreaManager(), a->field_1A8, a->field_04);
     }
 }
 
@@ -1472,7 +1472,7 @@ extern "C" u8 fn_801F2740(const Actor* a, s32 b) {
             continue;
         }
         id = a->field_04;
-        u8* mgr = (u8*)fn_802D6A9C();
+        u8* mgr = (u8*)GetAreaManager();
         if (mgr[id + 0x131df] == 0) {
             if (__fabs(a->field_0C.z - ((f32*)GetPlayerPosition(i))[2]) > lbl_8053F748) {
                 continue;
@@ -1541,7 +1541,7 @@ extern "C" u32 fn_801F2A10(Actor* a, s32 b, u32 p3, u32 p4, u32 p5) {
     for (i = 0; i < 4; i++) {
         u8* buf;
         id = a->field_04;
-        buf = (u8*)fn_802D6A9C();
+        buf = (u8*)GetAreaManager();
         if (buf[id + 0x131df] == 0) {
             volatile f32* p = (f32*)GetPlayerPosition(i);
             f32 z = p[2];
@@ -1662,7 +1662,7 @@ extern "C" s32 Actor_FindOverlappingPlayer(const Actor* a, f32* b, u32* c, u32 e
     }
     if (r != -1) {
         id = a->field_04;
-        u8* manager = (u8*)fn_802D6A9C();
+        u8* manager = (u8*)GetAreaManager();
         if (manager[id + 0x131df] == 0) {
             if (__fabs(a->field_0C.z - ((f32*)GetPlayerPosition(r))[2]) > lbl_8053F748) r = -1;
         }
@@ -1712,12 +1712,12 @@ extern "C" u32 fn_801F132C(Actor* a, s32 b, s32 c, s32* d) {
                 return 0;
             }
             if (kind == 0x25) {
-                return static_cast<u8*>(fn_802D6A9C())[0x171] == 0;
+                return static_cast<u8*>(GetAreaManager())[0x171] == 0;
             }
             if (kind == 0x26) {
-                return static_cast<u8*>(fn_802D6A9C())[0x171] == 1;
+                return static_cast<u8*>(GetAreaManager())[0x171] == 1;
             }
-            if (kind != 0x22 || static_cast<u8*>(fn_802D6A9C())[0x170] == 1) {
+            if (kind != 0x22 || static_cast<u8*>(GetAreaManager())[0x170] == 1) {
                 return 1;
             }
         }
@@ -1892,9 +1892,9 @@ inline void atu5SetVec3f(register const f32* src, register f32* dst) {
 
 /* The manager keeps two 4-float tables: slots 0..7 live at +0xCC and slots
  * 8..15 at +0xDC.  Each call re-reads the manager, i.e. retail calls
- * fn_802D6A9C() once per element it touches. */
+ * GetAreaManager() once per element it touches. */
 inline f32* warpRect(s32 idx) {
-    u8* m = (u8*)fn_802D6A9C();
+    u8* m = (u8*)GetAreaManager();
     return (f32*)(idx < 8 ? m + 0xcc : m + 0xdc);
 }
 
@@ -1936,10 +1936,10 @@ extern "C" u32 fn_801EE24C(Actor* a) {
     if (slot != 0) {
         slot += 7;
     }
-    pos.x -= ((Mgr*)fn_802D6A9C())->rect(a->field_04).x;
-    pos.y -= ((Mgr*)fn_802D6A9C())->rect(a->field_04).y;
-    pos.x += ((Mgr*)fn_802D6A9C())->rect(slot).x;
-    pos.y += ((Mgr*)fn_802D6A9C())->rect(slot).y;
+    pos.x -= ((Mgr*)GetAreaManager())->rect(a->field_04).x;
+    pos.y -= ((Mgr*)GetAreaManager())->rect(a->field_04).y;
+    pos.x += ((Mgr*)GetAreaManager())->rect(slot).x;
+    pos.y += ((Mgr*)GetAreaManager())->rect(slot).y;
     pos.z = 200.0f;
     *(JGeometry::TVec3<f32>*)&a->field_0C = pos;
     a->field_04 = slot;
@@ -2143,10 +2143,10 @@ static s32 slotTail(Actor* a, u32 code, u32 z) {
             *reinterpret_cast<void**>(static_cast<u8*>(lbl_8053AAF8) + 4)) + 8),
         a->field_19C);
     p[0x44] = ((s32)a->field_04 >= 8);
-    if (fn_802D7804(fn_802D6A9C(), a->field_04, 0x800) != 0) {
+    if (fn_802D7804(GetAreaManager(), a->field_04, 0x800) != 0) {
         p[0x45] = 0;
     } else if ((s32)a->field_04 < 8) {
-        if (fn_802D7948(fn_802D6A9C()) == 1) {
+        if (fn_802D7948(GetAreaManager()) == 1) {
             p[0x45] = 2;
         } else {
             p[0x45] = 0;
@@ -2154,9 +2154,9 @@ static s32 slotTail(Actor* a, u32 code, u32 z) {
     } else if ((s32)a->field_04 == 8) {
         p[0x45] = 3;
     } else {
-        void* mgr = fn_802D6A9C();
+        void* mgr = GetAreaManager();
         if ((s32)a->field_04 < *(s32*)(static_cast<u8*>(mgr) + 0x54)) {
-            if (fn_802D7948(fn_802D6A9C()) == 1) {
+            if (fn_802D7948(GetAreaManager()) == 1) {
                 p[0x45] = 2;
             } else {
                 p[0x45] = 1;
@@ -2470,7 +2470,7 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
             dx = a->field_0C.x - ((f32*)GetPlayerPosition(i))[0];
             dy = a->field_0C.y - ((f32*)GetPlayerPosition(i))[1];
         } else {
-            Rect box = ((Mgr*)fn_802D6A9C())->rect(GetPlayerRoom(i));
+            Rect box = ((Mgr*)GetAreaManager())->rect(GetPlayerRoom(i));
             dx = a->field_0C.x - (((f32*)GetPlayerPosition(i))[0] - box.x);
             dy = a->field_0C.y - (((f32*)GetPlayerPosition(i))[1] - box.y);
         }
@@ -2753,7 +2753,7 @@ extern "C" void Actor_DrawShadow(s32 room, const f32* pos, const u8* actorDraw, 
         return;
     }
     // Byte 0x131df + room: the room is seen from the side.
-    u8* roomManager = (u8*)fn_802D6A9C();
+    u8* roomManager = (u8*)GetAreaManager();
     if (roomManager[room + 0x131df] != 0) {
         return;
     }
@@ -3132,9 +3132,9 @@ extern "C" u32 v09__5ActorFv(Actor* actor, f32 offsetX, f32 offsetY, f32 spread)
         actor->field_11C = 0;
         s32 defeatBit = actor->field_16C;
         if (defeatBit != -1) {
-            fn_802D7704(fn_802D6A9C(), defeatBit, actor->field_1A8, actor->mRoom);
+            fn_802D7704(GetAreaManager(), defeatBit, actor->field_1A8, actor->mRoom);
         } else {
-            fn_802D766C(fn_802D6A9C(), actor->field_1A8, actor->mRoom);
+            fn_802D766C(GetAreaManager(), actor->field_1A8, actor->mRoom);
         }
         if ((actor->mActorId == 'BWRT' && actor->field_90 == 1) || actor->mActorId == 'GROK') {
             fn_80138B7C(lbl_8053AAF8);
@@ -3332,7 +3332,7 @@ extern "C" void Actor_DrawSprite(Actor* __restrict actor, void* spriteKey, void*
                         &actor->field_0C, (void*)spriteData, (u32)frame, &drawParams, scaleX, scaleY);
         }
     } else if (static_cast<s32>(actor->field_04) == 8 && static_cast<u8*>(spriteKey)[6] != 'g') {
-        u8* roomManager = static_cast<u8*>(fn_802D6A9C());
+        u8* roomManager = static_cast<u8*>(GetAreaManager());
         JGeometry::TVec3<f32> position(*(JGeometry::TVec3<f32>*)&actor->field_0C);
         position.x += *reinterpret_cast<f32*>(roomManager + 0xCC);
         position.y += *reinterpret_cast<f32*>(roomManager + 0xD0);

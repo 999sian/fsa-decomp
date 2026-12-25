@@ -4,7 +4,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern char* lbl_8053AB10;
 extern char* lbl_8053AAF8;
@@ -44,7 +44,7 @@ extern "C" BOOL fn_80225614(f32* pos, s32 room) {
     };
     struct Lookup {
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-            u8* g = fn_802D6A9C();
+            u8* g = GetAreaManager();
             const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
             f32 x0;
             f32 px = pos[0];
@@ -62,18 +62,18 @@ extern "C" BOOL fn_80225614(f32* pos, s32 room) {
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
             u16 tile = lbl_8046CB88[tileAtOrdered(pos, room)];
-            u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
                 if (tile == 0) return 2;
                 if (tile == 0x61) return 0;
                 return tile;
             }
             if (tile == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) goto special;
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 3) {
-                    s32 x = *(s32*)(fn_802D6A9C() + 0x14);
-                    u8* g2 = fn_802D6A9C();
-                    u8* h = fn_802D6A9C();
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
+                    s32 x = *(s32*)(GetAreaManager() + 0x14);
+                    u8* g2 = GetAreaManager();
+                    u8* h = GetAreaManager();
                     s32 value = ((TileStageMap*)h)->cells[*(s32*)(g2 + 0x18)][x];
                     if (value == 0x10 && pos[1] > lbl_8053FF50) goto special;
                 }
@@ -107,7 +107,7 @@ extern "C" BOOL fn_802258D4(f32* pos, s32 room) {
     struct Lookup {
         // The tile id at pos, from the room's rectangle (TV rooms < 8 and GBA rooms differ).
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-            u8* stage = fn_802D6A9C();
+            u8* stage = GetAreaManager();
             const TileRect rect = *(TileRect*)(((s32)room < 8) ? stage + 0xcc : stage + 0xdc);
             f32 left;
             f32 px = pos[0];
@@ -125,18 +125,18 @@ extern "C" BOOL fn_802258D4(f32* pos, s32 room) {
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
             u16 kind = lbl_8046CB88[tileAtOrdered(pos, room)];
-            u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
                 if (kind == 0) return 2;
                 if (kind == 0x61) return 0;
                 return kind;
             }
             if (kind == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) goto special;
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 3) {
-                    s32 cellX = *(s32*)(fn_802D6A9C() + 0x14);
-                    u8* stage = fn_802D6A9C();
-                    u8* map = fn_802D6A9C();
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
+                    s32 cellX = *(s32*)(GetAreaManager() + 0x14);
+                    u8* stage = GetAreaManager();
+                    u8* map = GetAreaManager();
                     s32 cell = ((TileStageMap*)map)->cells[*(s32*)(stage + 0x18)][cellX];
                     if (cell == 0x10 && pos[1] > lbl_8053FF50) goto special;
                 }
@@ -168,7 +168,7 @@ extern "C" BOOL Tile_IsSwimmable(f32* pos, s32 room) {
     struct Lookup {
         // The tile id at pos, from the room's rectangle (TV rooms < 8 and GBA rooms differ).
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-            u8* stage = fn_802D6A9C();
+            u8* stage = GetAreaManager();
             const TileRect rect = *(TileRect*)(((s32)room < 8) ? stage + 0xcc : stage + 0xdc);
             f32 left;
             f32 px = pos[0];
@@ -186,18 +186,18 @@ extern "C" BOOL Tile_IsSwimmable(f32* pos, s32 room) {
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
             u16 kind = lbl_8046CB88[tileAtOrdered(pos, room)];
-            u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
                 if (kind == 0) return 2;
                 if (kind == 0x61) return 0;
                 return kind;
             }
             if (kind == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) goto special;
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 3) {
-                    s32 cellX = *(s32*)(fn_802D6A9C() + 0x14);
-                    u8* stage = fn_802D6A9C();
-                    u8* map = fn_802D6A9C();
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
+                    s32 cellX = *(s32*)(GetAreaManager() + 0x14);
+                    u8* stage = GetAreaManager();
+                    u8* map = GetAreaManager();
                     s32 cell = ((TileStageMap*)map)->cells[*(s32*)(stage + 0x18)][cellX];
                     if (cell == 0x10 && pos[1] > lbl_8053FF50) goto special;
                 }
@@ -230,7 +230,7 @@ extern "C" u32 fn_802265FC(f32* pos, s32 room) {
     };
     struct Lookup {
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-            u8* g = fn_802D6A9C();
+            u8* g = GetAreaManager();
             const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
             f32 x0;
             f32 px = pos[0];
@@ -248,17 +248,17 @@ extern "C" u32 fn_802265FC(f32* pos, s32 room) {
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
             u16 tile = lbl_8046CB88[tileAtOrdered(pos, room)];
-            u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
                 if (tile == 0) return 2;
                 return tile == 0x61 ? 0 : tile;
             }
             if (tile == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) goto special;
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 3) {
-                    s32 x = *(s32*)(fn_802D6A9C() + 0x14);
-                    u8* g2 = fn_802D6A9C();
-                    u8* h = fn_802D6A9C();
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
+                    s32 x = *(s32*)(GetAreaManager() + 0x14);
+                    u8* g2 = GetAreaManager();
+                    u8* h = GetAreaManager();
                     s32 value = ((TileStageMap*)h)->cells[*(s32*)(g2 + 0x18)][x];
                     if (value == 0x10 && pos[1] > lbl_8053FF50) goto special;
                 }
@@ -276,7 +276,7 @@ extern "C" u32 fn_802265FC(f32* pos, s32 room) {
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 struct TileRect { f32 x0, y0, x1, y1; };
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern char* lbl_8053AB10;
 extern char* lbl_8053AAF8;
@@ -314,7 +314,7 @@ static inline u16 tileRead(s32 room, s32 x, s32 y) {
 }
 
 static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -332,7 +332,7 @@ static inline u16 tileAtOrdered(const f32* pos, u32 room) {
 }
 
 static inline u16 tileAt(const f32* pos, u32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
     if (!tileInRect(r, pos)) {
         return 0xf;
@@ -345,7 +345,7 @@ static inline u16 tileAt(const f32* pos, u32 room) {
 extern "C" BOOL fn_80224A04(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, u32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -366,7 +366,7 @@ extern "C" BOOL fn_80224A04(f32* pos, s32 room) {
         }
     };
     u16 tile = Lookup::get(pos, room);
-    if (room < 8 && fn_802D6A9C()[0x131f1] != 0) {
+    if (room < 8 && GetAreaManager()[0x131f1] != 0) {
         if (tile == 0x1b0 || tile == 0x1bb) return TRUE;
     }
     return FALSE;
@@ -375,7 +375,7 @@ extern "C" BOOL fn_80224A04(f32* pos, s32 room) {
 extern "C" BOOL fn_80224B88(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, u32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -396,7 +396,7 @@ extern "C" BOOL fn_80224B88(f32* pos, s32 room) {
         }
     };
     u16 tile = Lookup::get(pos, room);
-    if (room < 8 && fn_802D6A9C()[0x131f1] != 0) {
+    if (room < 8 && GetAreaManager()[0x131f1] != 0) {
         if (tile == 0x1b0 || tile == 0x1bb) return TRUE;
     }
     return FALSE;
@@ -408,7 +408,7 @@ extern const u16 lbl_8053FF4C[2];
 extern "C" BOOL fn_80224D0C(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, u32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -438,7 +438,7 @@ extern "C" BOOL fn_80224D0C(f32* pos, s32 room) {
 extern "C" BOOL fn_80224E88(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, u32 room) {
-            u8* g = fn_802D6A9C();
+            u8* g = GetAreaManager();
             const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
             f32 x0;
             f32 px = pos[0];
@@ -476,7 +476,7 @@ extern "C" BOOL fn_80224E88(f32* pos, s32 room) {
 extern "C" BOOL fn_80225000(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, u32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -506,7 +506,7 @@ extern "C" BOOL fn_80225000(f32* pos, s32 room) {
 extern "C" BOOL fn_8022517C(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, u32 room) {
-            u8* g = fn_802D6A9C();
+            u8* g = GetAreaManager();
             const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
             f32 x0;
             f32 px = pos[0];
@@ -552,14 +552,14 @@ extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
 
     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
         // area manager +0x4: stage, +0x8: area
-        if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 0) {
+        if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 0) {
             for (i = 0; i < 13; i++) {
                 if (tile == lbl_8046AAE8[i]) return TRUE;
             }
             return FALSE;
         }
-        if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) {
-            u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+        if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) {
+            u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             // byte 0x131DF + room: the room is seen from the side
             if (areaManager[1][room + 0x31df] != 0) {
                 for (i = 0; i < 5; i++) {
@@ -589,7 +589,7 @@ extern const u16 lbl_8046AB2C[0x5e];
 extern "C" BOOL fn_8022486C(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, u32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -620,7 +620,7 @@ extern "C" BOOL fn_8022486C(f32* pos, s32 room) {
 
 
 extern "C" u32 fn_80226AE0(f32* pos, s32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     TileRect r = *(TileRect*)((room < 8) ? g + 0xcc : g + 0xdc);
     s32 x = pos[0] - r.x0;
     s32 y = pos[1] - r.y0;
@@ -638,7 +638,7 @@ extern "C" u32 fn_80226AE0(f32* pos, s32 room) {
 }
 
 extern "C" u32 fn_80226BC4(f32* pos, s32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     TileRect r = *(TileRect*)((room < 8) ? g + 0xcc : g + 0xdc);
     s32 x = pos[0] - r.x0;
     s32 y = pos[1] - r.y0;
@@ -658,7 +658,7 @@ extern "C" u32 fn_80226BC4(f32* pos, s32 room) {
 extern "C" u16 getMapTileId(f32* pos, u32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, s32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)((room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -683,7 +683,7 @@ extern "C" u16 getMapTileId(f32* pos, u32 room) {
 extern "C" u16 fn_80226998(f32* pos, u32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, s32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)((room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -712,7 +712,7 @@ extern const f32 lbl_8053FF54;
 #pragma opt_propagation off
 extern "C" void fn_80226CA8(s32 idx, s32 room, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> v(*out);
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     TileRect* src = (TileRect*)((room < 8) ? g + 0xcc : g + 0xdc);
     s32 iy = ((idx >> 1) & 0x100);
     iy += idx & 0xf0;
@@ -728,7 +728,7 @@ extern "C" void fn_80226CA8(s32 idx, s32 room, JGeometry::TVec3<f32>* out) {
 extern "C" BOOL fn_80225EF4(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 get(const f32* pos, u32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
     f32 x0;
     f32 px = pos[0];
@@ -764,18 +764,18 @@ struct TileStageMap {
 
 static inline u32 tileKindAt(const f32* pos, u32 room) {
     u16 tile = lbl_8046CB88[tileAtOrdered(pos, room)];
-    u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     if (regions[1][room + 0x31df] != 0) {
         if (tile == 0) return 2;
         if (tile == 0x61) return 0;
         return tile;
     }
     if (tile == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
-        if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) goto special;
-        if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 3) {
-            s32 x = *(s32*)(fn_802D6A9C() + 0x14);
-            u8* g2 = fn_802D6A9C();
-            u8* h = fn_802D6A9C();
+        if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
+        if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
+            s32 x = *(s32*)(GetAreaManager() + 0x14);
+            u8* g2 = GetAreaManager();
+            u8* h = GetAreaManager();
             s32 value = ((TileStageMap*)h)->cells[*(s32*)(g2 + 0x18)][x];
             if (value == 0x10 && pos[1] > lbl_8053FF50) goto special;
         }
@@ -791,12 +791,12 @@ normal:
 extern "C" s32 fn_802260DC(f32* position, s32 room, u8 collisionMode) {
     s32 tileKind = tileKindAt(position, room) & 0xffff;
     if (tileKind == 0 || tileKind == 2 || tileKind == 0x50) return 0;
-    if (tileKind == 0x22 && fn_802D6A9C()[0x170] == 0) return 0;
+    if (tileKind == 0x22 && GetAreaManager()[0x170] == 0) return 0;
     if (collisionMode == 1 && (tileKind == 0xc || tileKind == 0x39)) return 0;
     if (collisionMode == 1 && (tileKind == 3 || tileKind == 0xe || tileKind == 0x3a)) return 0;
     if (collisionMode == 1 && tileKind >= 0x4c && tileKind <= 0x4f) return 0;
-    if (tileKind == 0x25) return (u8)(fn_802D6A9C()[0x171] == 0);
-    if (tileKind == 0x26) return (u8)(fn_802D6A9C()[0x171] == 1);
+    if (tileKind == 0x25) return (u8)(GetAreaManager()[0x171] == 0);
+    if (tileKind == 0x26) return (u8)(GetAreaManager()[0x171] == 1);
     if (tileKind == TILE_COLLISION_TOP_HALF) {
         if (((s32)position[1] & (TILE_COLLISION_CELL_SIZE - 1)) >= TILE_COLLISION_CELL_SIZE / 2) return 0;
     } else if (tileKind == TILE_COLLISION_BOTTOM_HALF) {
@@ -829,11 +829,11 @@ extern const u16 lbl_8046CB88[0x400];
 extern char* lbl_8053AAF8;
 extern const f32 lbl_8053FF50;
 
-#define TG() ((Tu8022G*)fn_802D6A9C())
+#define TG() ((Tu8022G*)GetAreaManager())
 extern "C" u32 getMapCellType(f32* pos, s32 room) {
     struct Lookup {
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-            u8* g = fn_802D6A9C();
+            u8* g = GetAreaManager();
             const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
             f32 x0;
             f32 px = pos[0];
@@ -851,18 +851,18 @@ extern "C" u32 getMapCellType(f32* pos, s32 room) {
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
             u16 tile = lbl_8046CB88[tileAtOrdered(pos, room)];
-            u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
                 if (tile == 0) return 2;
                 if (tile == 0x61) return 0;
                 return tile;
             }
             if (tile == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) goto special;
-                if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 3) {
-                    s32 x = *(s32*)(fn_802D6A9C() + 0x14);
-                    u8* g2 = fn_802D6A9C();
-                    u8* h = fn_802D6A9C();
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
+                if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
+                    s32 x = *(s32*)(GetAreaManager() + 0x14);
+                    u8* g2 = GetAreaManager();
+                    u8* h = GetAreaManager();
                     s32 value = ((TileStageMap*)h)->cells[*(s32*)(g2 + 0x18)][x];
                     if (value == 0x10 && pos[1] > lbl_8053FF50) goto special;
                 }

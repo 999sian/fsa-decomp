@@ -83,7 +83,7 @@ extern "C" void Carrot_Draw(Actor* this_) {
 }
 
 extern "C" u8* lbl_8053AAF8;
-extern "C" s32 fn_802D6A9C(void);
+extern "C" s32 GetAreaManager(void);
 extern "C" BOOL fn_801F2618(void* p, s32 a, s32 b);
 extern "C" BOOL fn_80233DA4(s32 id);
 extern "C" BOOL fn_8023B0F4(s32 id, f32 t, f32* box, s32 room, s32 c);
@@ -126,7 +126,7 @@ extern "C" void Carrot_Update(Carrot* self) {
     switch (carrot->state) {
     case Carrot::Available:
         i = *(s32*)((u8*)carrot + 4);
-        if (*(u8*)(fn_802D6A9C() + 0x131df + i) != 0) {
+        if (*(u8*)(GetAreaManager() + 0x131df + i) != 0) {
             carrot->field_0C.z = lbl_80542438;
             carrot->field_3C.z = lbl_80542438;
             carrot->field_3C.y += lbl_80542440;

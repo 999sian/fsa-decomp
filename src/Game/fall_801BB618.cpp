@@ -38,7 +38,7 @@ extern "C" void* fn_801BCC40(void* this_, s16 freeFlag) {
 }
 
 extern "C" void fn_8030C210(void* obj, void* pos);
-extern "C" char* fn_802D6A9C(void);
+extern "C" char* GetAreaManager(void);
 extern "C" void fn_801CEA60(void* this_);
 extern "C" void fn_801CE9F8(void* this_);
 extern "C" u8 fn_8022DCD8(s32 id);
@@ -71,7 +71,7 @@ extern "C" void fn_801BB7F4(char* this_) {
 extern "C" void fn_801BB844(char* this_) {
     struct TndrG { u8 pad[0x131df]; u8 arr[4]; };
     s32 room = *(s32*)(this_ + 0x4);
-    TndrG* g = (TndrG*)fn_802D6A9C();
+    TndrG* g = (TndrG*)GetAreaManager();
     if (g->arr[room] == 0 && *(f32*)(this_ + 0x14) > lbl_8053EC14) {
         fn_801CEA60(this_);
     } else {
@@ -384,7 +384,7 @@ extern "C" void fn_801BC9DC(char* this_) {
         oy = ox = lbl_8053EC0C;
         s32 room = *(s32*)(this_ + 0x2ac);
         if (room == 0) {
-            char* base = fn_802D6A9C();
+            char* base = GetAreaManager();
             f32* r;
             if (room < 8) {
                 r = (f32*)(base + 0xcc);

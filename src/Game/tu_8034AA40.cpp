@@ -227,7 +227,7 @@ extern "C" void fn_8038938C(s32,s32);
 extern "C" void fn_803894BC(s32,s32);
 extern "C" void fn_80389254(s32,s32);
 extern "C" u8 fn_80388CAC(s32,s32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_801F6884(void*);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F0D20(void*,s32);
@@ -279,7 +279,7 @@ static inline void nwokShowScore(s32 i,s32 score) {
 }
 /* The room's rectangle in the world. */
 static inline JGeometry::TBox2f& nwokRoomBox(s32 room) {
-    u8* manager=(u8*)fn_802D6A9C();
+    u8* manager=(u8*)GetAreaManager();
     return *(JGeometry::TBox2f*)(room<8 ? manager+0xcc : manager+0xdc);
 }
 /* Adds the actor's hit rectangle to the list. */
@@ -468,7 +468,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             fn_80138B7C(lbl_8053AAF8);
             nwokTally((u8*)self, tallyTmp, tallyBox);
             for (s32 i = 0; i < 4; i++) {
-                fn_802D7844(fn_802D6A9C(), self->field_284[i], i);
+                fn_802D7844(GetAreaManager(), self->field_284[i], i);
             }
             self->field_254 = nwokBestPlayer(self, choices);
             fn_8022ADCC();

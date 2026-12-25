@@ -61,7 +61,7 @@ extern void* lbl_804A4F90[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern "C" void* fn_801D0F40(void* this_);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D79E8(void* mgr, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern void* lbl_8053AAF8;
@@ -85,7 +85,7 @@ extern "C" void fn_801DC7D0(u8* this_) {
     case 0:
         break;
     case 1:
-        fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 0x4), 0, lbl_8053F360, lbl_8053F364);
+        fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 0x4), 0, lbl_8053F360, lbl_8053F364);
         fn_80134DE4(lbl_8053AAF8, 1, 0);
         if (*(s32*)(this_ + 0x24c) >= 60) {
             Actor_PlaySound(this_, 0x40055, 0);
@@ -313,7 +313,7 @@ extern "C" bool Boit_CheckHit(u8* this_) {
                     hit = true;
                     this_[0x2a8]++;
                     s32 room = *(s32*)(this_ + 0x4);
-                    u8 tossUp = *(u8*)((u8*)fn_802D6A9C() + 0x131df + room);
+                    u8 tossUp = *(u8*)((u8*)GetAreaManager() + 0x131df + room);
                     u32 kind = 'RUPY' & 0xffff0000;
                     handle = Actor_Spawn(GetActorPool(), kind + 0x5059, *(s32*)(this_ + 0x4), this_ + 0xc, 2);
                     if (handle >= 0) {

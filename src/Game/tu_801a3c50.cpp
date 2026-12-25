@@ -14,7 +14,7 @@ extern "C" s32 fn_801F6874(s32);
 extern "C" void fn_801F714C(u16*, u16, s32, s32);
 extern "C" f32 fn_801EE4F0();
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
@@ -182,7 +182,7 @@ extern "C" s32 Saya_HandlePlayerAttack(void* actor, void* hitBox, void* contactP
     playerIndex = fn_8023AD54(hitBox, *(s32*)((u8*)actor+4), contactPosition);
     if (playerIndex < 0) return 0;
     room = *(s32*)((u8*)actor+4);
-    u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     if (areaManager[1][room+0x31df] == 0 && *(f32*)((u8*)actor+0x14)>32.0f) return 0;
     attackHandle = fn_8023B358(playerIndex);
     attack = (u8*)ActorPool_GetByHandle(GetActorPool(), attackHandle);
@@ -373,7 +373,7 @@ extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* box, void* ofs) {
         }
     }
     result = *(s32*)(this_ + 4);
-    u8 (*mgr)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    u8 (*mgr)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     if (mgr[1][result + 0x31df] == 0 && *(f32*)(this_ + 0x14) > 32.0f) return 0;
     player = FindPlayerTouchingBox((void*)player, *(s32*)(this_ + 4), (void*)arg);
     if (player < 0) return 0;
@@ -485,7 +485,7 @@ extern "C" s32 GetPlayerActorHandle(s32 id);
 extern "C" u8 fn_801EAC20(void* list, s32 idx);
 extern "C" s32 IsPlayerLinked(void* a);
 extern "C" s32 GetPlayerLinkTargetIndex(void* a);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_8023AA18(void* a, s32 room, void* b);
 extern "C" s32 fn_8023B520(void);
 extern "C" void* GetPlayerPosition(s32 player);
@@ -499,7 +499,7 @@ extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5) {
         return 0;
     }
     room = *(s32*)(this_ + 4);
-    mgr = fn_802D6A9C();
+    mgr = GetAreaManager();
     if (mgr[room + 0x131DF] == 0 && *(f32*)(this_ + 0x14) > 32.0f) {
         return 0;
     }
@@ -648,7 +648,7 @@ extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
     result = 0;
     id = fn_8023AE34(a4, *(s32*)(this_ + 4), a5);
     s32 room = *(s32*)(this_ + 4);
-    u8 (*mgr)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    u8 (*mgr)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     if (mgr[1][room + 0x31df] == 0 && *(f32*)(this_ + 0x14) > 32.0f) return 0;
     if (*(s32*)(this_ + 0xA0) < 0) {
         if (id < 0) return 0;

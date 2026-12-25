@@ -24,7 +24,7 @@ extern f32 lbl_8053C8A0;
 struct Actor {
     void detach();
 };
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_801186B0(void* a, s32 b);
 extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void* GetPlayerPosition(s32 a);
@@ -203,7 +203,7 @@ extern "C" void Dmga_SetStep(void* dmga, s32 step) {
         *((char*)dmga + 0x230) = 0; // overlay hidden
         pair[0] = 0;
         pair[1] = -1;
-        fn_802DCD1C(fn_802D6A9C(), pair);
+        fn_802DCD1C(GetAreaManager(), pair);
         break;
     }
     case 3:
@@ -232,7 +232,7 @@ extern "C" void Dmga_SetStep(void* dmga, s32 step) {
         DmgaRumbleAll(0xff);
         break;
     case 9:
-        fn_802D6A9C();
+        GetAreaManager();
         fn_802D9CB0();
         GetDemoState();
         fn_80118384();
@@ -292,7 +292,7 @@ extern "C" void fn_8010DF98(void);
 extern "C" void fn_801D2608(void* p, void* a, s32 b);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* p);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, u32 a);
 extern "C" void fn_8011D5F4(void) {
     fn_8010DF58();
@@ -386,6 +386,6 @@ extern "C" void fn_8011D77C(int param_1) {
     ((void (*)(void*, f32))fn_801D1F14)((void*)(param_1 + 0x274), 0.0f);
     *(JGeometry::TVec3f*)(param_1 + 0x240) = *(JGeometry::TVec3f*)(param_1 + 0xc);
     *(f32*)(param_1 + 0x258) = 284.0f;
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
 }
 

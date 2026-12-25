@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
 extern "C" void v03__5ActorFv(void*);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 CLOD_IsPlayerRiding(char*,s32);
 extern "C" void fn_80239914(f32*,s32,s32);
 extern "C" u8 isRoomSwitchSet(void*,s32);
@@ -75,7 +75,7 @@ extern "C" void fn_80105654(char* p) {
 extern "C" void CLOD_Update(char* clod) {
     v03__5ActorFv(clod);
     s32 room = *(s32*)(clod+4);
-    u8* flags = fn_802D6A9C() + 0x10000;
+    u8* flags = GetAreaManager() + 0x10000;
     if(flags[room+0x31df]) {
         JGeometry::TBox2f box;
         box.set(*(JGeometry::TBox2f*)(clod+0x60));
@@ -83,7 +83,7 @@ extern "C" void CLOD_Update(char* clod) {
         fn_80239914((f32*)&box,*(s32*)(clod+4),*(s32*)(clod+0x198));
     }
     s32 vanishSwitch=*(s32*)(clod+0x368);
-    if(vanishSwitch>0 && isRoomSwitchSet(fn_802D6A9C(),vanishSwitch)) {
+    if(vanishSwitch>0 && isRoomSwitchSet(GetAreaManager(),vanishSwitch)) {
         clod[0x11c]=0;
         return;
     }
@@ -277,7 +277,7 @@ extern "C" void* fn_80105368(void* this_, s16 freeFlag) {
 }
 
 extern "C" s32 GetPlayerRoom(s32 arg);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_8023B0F4(s32 arg, f32* box, f32 zero, s32 id, s32 flag);
 extern "C" void fn_8022DF48(s32 arg);
 extern "C" void fn_8022E088(s32 arg, s32 idx, JGeometry::TVec3f* out);
@@ -307,7 +307,7 @@ extern "C" s32 CLOD_IsPlayerRiding(char* p, s32 arg) {
     box[1] = *(f32*)(p + 0x64);
     box[2] = *(f32*)(p + 0x68);
     box[3] = *(f32*)(p + 0x6c);
-    u8* flags = (u8*)fn_802D6A9C() + 0x10000;
+    u8* flags = (u8*)GetAreaManager() + 0x10000;
     if (flags[id + 0x31df] != 0) {
         box[0] += *(f32*)(p + 0xc);
         box[1] += *(f32*)(p + 0x10);

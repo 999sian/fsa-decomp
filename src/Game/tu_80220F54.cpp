@@ -31,7 +31,7 @@ extern "C" void fn_801CE2BC(void* this_);
 extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 f);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_8030C210(void* obj, JGeometry::TVec3<f32> pos);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD30C(s32 dir);
 extern "C" void fn_801CB434(s32 room, void* pos, s32 c);
@@ -151,7 +151,7 @@ extern "C" void fn_80220F54(void* this_) {
     buf[0x2e] = 0x40;
 
     s32 base = S32(this_, 4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
         buf[0x1f] = 0;
     }
 
@@ -284,7 +284,7 @@ extern "C" void fn_8022149C(void* this_, s32 state) {
         F32(p, 0x40) = lbl_8053FE78;
         void* pos = p + 0xc;
         s32 room = S32(p, 4);
-        char* game = (char*)fn_802D6A9C();
+        char* game = (char*)GetAreaManager();
         void* base;
         if (room < 8) {
             base = game + 0xcc;
@@ -305,7 +305,7 @@ extern "C" void Znlj_GetTargetPosition(void* this_) {
     char* p = (char*)this_;
     void* pos = p + 0xc;
     s32 room = S32(p, 4);
-    char* game = (char*)fn_802D6A9C();
+    char* game = (char*)GetAreaManager();
     void* base;
     if (room < 8) {
         base = game + 0xcc;

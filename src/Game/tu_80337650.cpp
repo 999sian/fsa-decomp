@@ -37,7 +37,7 @@ static inline s32 AnimIdleFirst(s32 kind) {
     const AnimKindTbl* __restrict base = (const AnimKindTbl*)lbl_80471BB8;
     return *base[kind].idle;
 }
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void fn_802D79E8(void* mgr, u32 room, s32 a, f32 x, f32 y);
 extern "C" u8 fn_80388CAC(s32 i, s32 id);
@@ -435,7 +435,7 @@ extern "C" void fn_80337DEC(u8* this_) {
             }
         }
     case 2:
-        if ((u8)((Actor*)this_)->v11() == 1 && !fn_802DCD0C(fn_802D6A9C())) {
+        if ((u8)((Actor*)this_)->v11() == 1 && !fn_802DCD0C(GetAreaManager())) {
             *(s32*)(this_ + 0x254) = 1;
             *(s32*)(this_ + 0x23c) = ((*(u32*)(this_ + 0x90) >> 16) & 3) * 0x46 + 0x1e;
             *(V3*)(this_ + 0xc) = *(V3*)(this_ + 0x278);
@@ -474,7 +474,7 @@ extern "C" void fn_80337DEC(u8* this_) {
             *(s32*)(this_ + 0x238) = 0;
             switch (*(s32*)(this_ + 0x250)) {
             case 2:
-                fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
+                fn_802D79E8(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                 *(s32*)(this_ + 0x234) = AnimMoveFirst(*(s32*)(this_ + 0x250));
                 break;
             case 4:

@@ -17,7 +17,7 @@ extern "C" char* lbl_8053AAF8;
 extern "C" char* gSoundMgr;
 extern "C" char lbl_80529DEC[];
 extern "C" s32 fn_802DE814(s32);
-extern "C" char* fn_802D6A9C();
+extern "C" char* GetAreaManager();
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
@@ -29,7 +29,7 @@ struct Slr3RoomFlags {
 };
 
 static inline u8 Slr3_RoomFlag(s32 room) {
-    return ((Slr3RoomFlags*)fn_802D6A9C())->flag[room];
+    return ((Slr3RoomFlags*)GetAreaManager())->flag[room];
 }
 
 static inline u8 Slr3_BothOnMap(void* map, JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& b,
@@ -728,9 +728,9 @@ extern "C" void fn_80171AF8(char* actor) {
     *(s32*)(actor + 0x118) = 0x10;
     ((JGeometry::TVec3<f32>*)(actor + 0x32c))->set(*(JGeometry::TVec3<f32>*)(actor + 0xc));
     if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
-        char* stage = fn_802D6A9C();
+        char* stage = GetAreaManager();
         if (*(s32*)(stage + 0x18) == 3) {
-            char* stageInfo = fn_802D6A9C();
+            char* stageInfo = GetAreaManager();
             if (*(s32*)(stageInfo + 0x14) == 1) {
                 *(s32*)(actor + 0x244) = 0x64;
             }

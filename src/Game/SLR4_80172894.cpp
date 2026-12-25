@@ -89,7 +89,7 @@ extern "C" u8 fn_80235448(void);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
 extern "C" void fn_80230FD0(s32 idx, s32 id);
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern Box4 lbl_804A0A58[];
 extern const f32 lbl_8053DB48;
 
@@ -193,7 +193,7 @@ extern "C" void fn_80172900(void* this_) {
                     mtx[2][2] = lbl_8053DABC;
                     rec.w18 = mtx;
                 }
-                Box4 box = *(Box4*)((char*)fn_802D6A9C() + 0xcc);
+                Box4 box = *(Box4*)((char*)GetAreaManager() + 0xcc);
                 Vec3f v;
                     v.x = *(f32*)(p + 0xc);
                     v.y = *(f32*)(p + 0x10);
@@ -1073,7 +1073,7 @@ extern "C" void fn_80175024(void* this_) {
                             v.z = *(f32*)(p + 0x14);
                         } else {
                             id = *(s32*)((char*)obj + 0x4);
-                            char* base = (char*)fn_802D6A9C();
+                            char* base = (char*)GetAreaManager();
                             Box4* src;
                             if (id < 8) {
                                 src = (Box4*)(base + 0xcc);

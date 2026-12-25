@@ -47,7 +47,7 @@ extern "C" s32 fn_801F7A08(void*,u32);
 extern "C" void fn_8043D67C(void*,s32,s32,s32);
 extern "C" void fn_8043D874(void*,s32,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_8013A884(u32*);
 #pragma auto_inline off
 inline f32 turtleRand() {
@@ -90,7 +90,7 @@ extern "C" void fn_80352870(Actor* self)
     case 1:
         if(I(p,0x234)<=0) {
             JGeometry::TVec3<f32> pos;
-            pos.set(32.0f+F(p,0x288),(F(p,0x280)+F(p,0x28c))*0.5f+32.0f,32.0f);
+            pos.set(32.0f+F(p,0x288),0.5f*(F(p,0x280)+F(p,0x28c))+32.0f,32.0f);
             id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,0x40,-1,-1);
             if(id>=0) {
                 char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
@@ -116,7 +116,7 @@ extern "C" void fn_80352870(Actor* self)
         if(I(p,0x234)<=0) {
             param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|1;
             JGeometry::TVec3<f32> pos;
-            pos.set(32.0f+F(p,0x288),(F(p,0x280)+F(p,0x28c))*0.5f+54.0f,32.0f);
+            pos.set(32.0f+F(p,0x288),0.5f*(F(p,0x280)+F(p,0x28c))+54.0f,32.0f);
             id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,param,-1,-1);
             if(id>=0) {
                 char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
@@ -135,7 +135,7 @@ extern "C" void fn_80352870(Actor* self)
         if(I(p,0x234)<=0) {
             param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|2;
             JGeometry::TVec3<f32> pos;
-            pos.set(32.0f+F(p,0x288),(F(p,0x280)+F(p,0x28c))*0.5f+8.0f,32.0f);
+            pos.set(32.0f+F(p,0x288),0.5f*(F(p,0x280)+F(p,0x28c))+8.0f,32.0f);
             id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,param,-1,-1);
             if(id>=0) {
                 char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
@@ -216,7 +216,7 @@ extern "C" void fn_80352870(Actor* self)
         break;
     case 7:
         if(I(p,0x234)<=0) {
-            if(I(fn_802D6A9C(),4)!=5 || I(fn_802D6A9C(),8)!=0) {
+            if(I(GetAreaManager(),4)!=5 || I(GetAreaManager(),8)!=0) {
                 u32 color=U(p,0x240);fn_8013A884(&color);
             }
             ((Actor*)p)->detach();
@@ -227,14 +227,14 @@ extern "C" void fn_80352870(Actor* self)
         F(p,0x24c)+=F(p,0x25c);
         break;
     }
-    if(I(fn_802D6A9C(),4)!=5 || I(fn_802D6A9C(),8)!=0) {
+    if(I(GetAreaManager(),4)!=5 || I(GetAreaManager(),8)!=0) {
         u32 color=((s32)F(p,0x244)<<24)|((s32)F(p,0x248)<<16)|((s32)F(p,0x24c)<<8)|(s32)F(p,0x250);
         fn_8013A884(&color);
     }
     if(I(p,0x234)>0) I(p,0x234)--;
 }
 #pragma opt_lifetimes reset
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_8018330C(u32* out);
 #pragma peephole reset
 #pragma opt_propagation reset
@@ -247,7 +247,7 @@ extern "C" void fn_8035335C(void* this_) {
     u32 buf;
     *(u32*)(p + 0x234) = 0;
     *(u32*)(p + 0x238) = 0;
-    mgr = (char*)fn_802D6A9C();
+    mgr = (char*)GetAreaManager();
     *(JGeometry::TBox2f*)(p + 0x26c) = *(JGeometry::TBox2f*)(mgr + 0xcc);
     *(u32*)(p + 0x230) = 0;
     fn_8018330C(&buf);

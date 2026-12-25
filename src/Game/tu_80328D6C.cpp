@@ -59,7 +59,7 @@ extern "C" u8 fn_8023B190(s32 idx, f32* rect, s32 room);
 extern "C" u8 HitPlayerGroup(s32 idx, s32 hit, f32* dst, s32 a3);
 extern "C" void fn_802399D8(s32 idx, f32* rect, s32 room, s32 handle);
 extern "C" u8 fn_80239718(s32 idx, s32 handle);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 zero, f32 a, f32 b);
 extern "C" s32 Actor_PlaySound(Actor* a, u32 code, u32 z);
 #pragma opt_propagation off
@@ -116,7 +116,7 @@ extern "C" void CrushBlock_Update(Actor* this_) {
     case 0: break;
     case 1:
         if (landed || hitPlayer == 1) {
-            fn_802D79E8(fn_802D6A9C(),*(s32*)(self+4),0,lbl_80541CF0,lbl_80541CF4);
+            fn_802D79E8(GetAreaManager(),*(s32*)(self+4),0,lbl_80541CF0,lbl_80541CF4);
             Actor_PlaySound(this_,0x3000f,0);
             *(s32*)(self+0x230)=2; *(s32*)(self+0x234)=100;
         }

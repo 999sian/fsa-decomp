@@ -39,7 +39,7 @@ extern "C" char lbl_80529DEC[];
 extern "C" char gSaveSlots[];
 extern "C" f32 lbl_80541438;
 extern "C" f32 lbl_8054143C;
-extern "C" char* fn_802D6A9C();
+extern "C" char* GetAreaManager();
 extern "C" void fn_802D9FF4(void*, s32, s32);
 extern "C" void fn_802D6AAC(void*, s32);
 extern "C" u8 fn_802DE7CC();
@@ -228,7 +228,7 @@ static inline s32 Swdl_isCleared() {
             ++*(s32*)(self+0x24c);
             *(s32*)(self+0x250)=2;
             if(*(s32*)(self+0x24c)>=14) {
-                if(*(u8*)(fn_802D6A9C()+0x131f9)) { *(s32*)(self+0x244)=10; *(s32*)(self+0x250)=1; }
+                if(*(u8*)(GetAreaManager()+0x131f9)) { *(s32*)(self+0x244)=10; *(s32*)(self+0x250)=1; }
                 else { *(s32*)(self+0x244)=8; *(s32*)(self+0x250)=1; }
             }
         }
@@ -300,15 +300,15 @@ static inline s32 Swdl_isCleared() {
     case 13: {
         *(u8*)(*(char**)(lbl_8053AB10+0x20)+0x216)=1;
         fn_80134D14(lbl_8053AAF8,0);
-        s32 layer=*(s32*)(fn_802D6A9C()+8);
-        s32 room=*(s32*)(fn_802D6A9C()+4);
+        s32 layer=*(s32*)(GetAreaManager()+8);
+        s32 room=*(s32*)(GetAreaManager()+4);
         s32 value=*(s32*)((u8*)Swdl_layers+room*16+layer*4);
-        s32 layer2=*(s32*)(fn_802D6A9C()+8);
-        char* map=fn_802D6A9C();
-        char* mgr=fn_802D6A9C();
+        s32 layer2=*(s32*)(GetAreaManager()+8);
+        char* map=GetAreaManager();
+        char* mgr=GetAreaManager();
         fn_802D9FF4(mgr,*(s32*)((u8*)Swdl_rooms+*(s32*)(map+4)*16+layer2*4),value);
         fn_80136798(lbl_8053AAF8,13,0);
-        fn_802D6AAC(fn_802D6A9C(),3);
+        fn_802D6AAC(GetAreaManager(),3);
         fn_8045873C(gSoundMgr,0);
         *(s32*)(self+0x244)=14;
         break;

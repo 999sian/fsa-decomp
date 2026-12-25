@@ -32,7 +32,7 @@ extern "C" void fn_80458F04(void*, u32);
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_802D7970(void*, s32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* gSoundMgr;
 extern "C" u32 lbl_8046F1C8[];
 extern const f32 lbl_80541228;
@@ -289,7 +289,7 @@ extern "C" void fn_802E5CA8(char* p) {
             go = 1;
         }
         if (go == 1) {
-            if (*((u8*)fn_802D6A9C() + 0x131f4) != 0) {
+            if (*((u8*)GetAreaManager() + 0x131f4) != 0) {
                 return;
             }
             if (*(s32*)(p + 0x240) == 4 || (*(s32*)(p + 0x240) != 4 && cur != 0x1000021 && cur != 0x1000019)) {
@@ -302,7 +302,7 @@ extern "C" void fn_802E5CA8(char* p) {
                     }
                     id = *(s32*)(p + 0x234);
                     if (id < 0x11 || id == 0x26) {
-                        fn_802D7970(fn_802D6A9C(), id);
+                        fn_802D7970(GetAreaManager(), id);
                     }
                 } else {
                     fn_80458F9C(gSoundMgr, 0x3c);
@@ -333,7 +333,7 @@ extern "C" void fn_802E5CA8(char* p) {
 
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 // fn_802E6638 - BGMN: setParams(). Area size comes from the spawn params
 // (in 16-unit tiles).
 extern const f32 lbl_80541228;
@@ -343,7 +343,7 @@ extern "C" void fn_802E6638(char* p) {
     *(s32*)(p + 0x23c) = ((*(u32*)(p + 0x90) >> 17) & 0x1f) + 1;
     *(u32*)(p + 0x240) = (*(u32*)(p + 0x90) >> 12) & 0x1f;
     *(u32*)(p + 0x250) = (*(u32*)(p + 0x90) >> 7) & 1;
-    *(s32*)(p + 0x248) = *(s32*)((char*)fn_802D6A9C() + 0x34);
+    *(s32*)(p + 0x248) = *(s32*)((char*)GetAreaManager() + 0x34);
     f32 h = lbl_80541228 * *(s32*)(p + 0x23c);
     f32 w = lbl_80541228 * *(s32*)(p + 0x238);
     *(f32*)(p + 0x60) = -w;

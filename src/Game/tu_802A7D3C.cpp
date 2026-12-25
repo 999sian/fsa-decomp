@@ -24,7 +24,7 @@ struct ActorV {
     virtual u8 s11();
 };
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8* SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
@@ -36,7 +36,7 @@ extern "C" void detach__5ActorFv(void* this_);
 // "y - mgr->0xd0" in case 0 and a 0x30 frame; this version drops it.
 #pragma opt_dead_assignments off
 extern "C" void fn_802A7D40(u8* this_) {
-    u8* mgr = fn_802D6A9C();
+    u8* mgr = GetAreaManager();
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
         (*(s32*)(this_ + 0x234))--;
@@ -77,7 +77,7 @@ extern "C" void fn_802A7D40(u8* this_) {
         }
         break;
     case 3:
-        fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 4), 0, 4.0f, 0.0f);
+        fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 4), 0, 4.0f, 0.0f);
         fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 6);
         (*(s32*)(this_ + 0x234))--;
         if (*(s32*)(this_ + 0x234) == 0) {

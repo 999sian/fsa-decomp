@@ -46,7 +46,7 @@ extern "C" void fn_801D3CBC(void* this_) {
     }
 }
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void fn_801EF574(u8* a, void* b, u8* c, u8* d);
 extern "C" void fn_801CD0D0(void* a, u8* b);
@@ -71,7 +71,7 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
     draw.w30 = 0xe;
     draw.b2e = 0x40;
     room = *(s32*)((u8*)player + 4);
-    roomManager = (u8*)fn_802D6A9C();
+    roomManager = (u8*)GetAreaManager();
     if (roomManager[room + 0x131df] != 0) {
         draw.b1f = 0;
     }
@@ -183,7 +183,7 @@ extern "C" void Player_DrawWarpFade(void* __restrict player) {
         rec.b2e = 0;
         ((u8*)&rec.w10)[3] = alpha;
         room = *(s32*)((u8*)player + 4);
-        roomManager = (u8*)fn_802D6A9C();
+        roomManager = (u8*)GetAreaManager();
         if (roomManager[room + 0x131df] != 0) {
             rec.b1f = 0;
         }

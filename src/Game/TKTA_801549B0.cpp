@@ -10,7 +10,7 @@ extern const f32 lbl_8053D340;
 extern const f32 lbl_8053D344;
 extern const f32 lbl_8053D350;
 extern const f32 lbl_8053D358;
-extern "C" void fn_802D6A9C();
+extern "C" void GetAreaManager();
 extern "C" u8 fn_802DCD0C();
 extern "C" u16 fn_80226998(f32* pos, void* room);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
@@ -153,7 +153,7 @@ extern "C" void fn_80154C30(void* actor) {
 
     if (*(u32*)(hopper + 0x90) == 2 || *(u32*)(hopper + 0x90) == 3) {
         if (*(u16*)(hopper + 0x254) == 0xffff) {
-            fn_802D6A9C();
+            GetAreaManager();
             if (fn_802DCD0C()) {
                 return;
             }

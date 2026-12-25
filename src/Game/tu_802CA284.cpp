@@ -15,7 +15,7 @@ extern "C" u8 fn_802DEBA0(void);
 extern "C" u8 fn_802DE814(void);
 extern "C" s32 fn_80237774(s32);
 typedef f32 Mtx[3][4];
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_8022EA0C(s32 i, void* m);
 extern "C" Vec* GetPlayerPosition(s32 i = 0);
 extern "C" void* GetSharedArchiveResource(u32 tag, const char* name);
@@ -46,7 +46,7 @@ extern "C" void fn_802CA284(u8* actor) {
     iconActor = actor;
     playerSlot = iconActor;
     for (playerIndex = 0; playerIndex < 4; playerIndex++) {
-        if (fn_802D6A9C()[0x131ef] == 0 && *(s32*)(playerSlot + 0x27c) != 0) {
+        if (GetAreaManager()[0x131ef] == 0 && *(s32*)(playerSlot + 0x27c) != 0) {
             DrawRec draw;
             f32 transform[3][4];
             u8* tintBytes = (u8*)&draw.w10;
@@ -300,7 +300,7 @@ extern "C" void fn_802CA7F4(u8* indicator) {
             }
             if (fn_8023BE0C(player)) {
                 if (GetPlayerRoom(player) < 8) {
-                    if (fn_802D46D8(fn_802D6A9C(), player, 0xeb, 0) == 1) {
+                    if (fn_802D46D8(GetAreaManager(), player, 0xeb, 0) == 1) {
                         *(s32*)(playerFields + 0x27c) = 0x1e;
                         *(s32*)(playerFields + 0x28c) = 2;
                     }

@@ -54,7 +54,7 @@ extern int* lbl_8053AB10;
 extern char lbl_8046C878[];
 extern "C" u8* GetActorPool(void);
 extern "C" void LoadBgCharData(int, int, int, int, int, int);
-extern "C" int fn_802D6A9C(void);
+extern "C" int GetAreaManager(void);
 extern "C" void fn_802D7920(int, int);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern "C" void fn_801F0D20(void* this_, s32 id);
@@ -129,7 +129,7 @@ extern "C" void fn_802AAC60(int* param_1)
             JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
             ret = (int)obj->getResource(0x53434820, lbl_8046C878);
             LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0x180, 0, 0x40, 0xc0);
-            fn_802D7920(fn_802D6A9C(), 0);
+            fn_802D7920(GetAreaManager(), 0);
             *((u8*)param_1 + 0x11c) = 0;
         }
         break;
@@ -144,7 +144,7 @@ extern int* lbl_8053AB10;
 extern char lbl_8046C878[];
 u8* GetActorPool(void);
 void LoadBgCharData(int, int, int, int, int, int);
-int fn_802D6A9C(void);
+int GetAreaManager(void);
 void fn_802D7920(int, int);
 extern "C" char lbl_8046C878[];
 extern "C" void fn_802AAEC0(int* param_1)
@@ -155,10 +155,10 @@ extern "C" void fn_802AAEC0(int* param_1)
         JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
         int ret = (int)obj->getResource(0x53434820, lbl_8046C878);
         LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0x180, 0, 0x40, 0xc0);
-        fn_802D7920(fn_802D6A9C(), 0);
+        fn_802D7920(GetAreaManager(), 0);
         *((u8*)param_1 + 0x11c) = 0;
     } else {
-        fn_802D7920(fn_802D6A9C(), 1);
+        fn_802D7920(GetAreaManager(), 1);
         param_1[0x8c] = 0;
         param_1[0x8e] = 0xf;
     }

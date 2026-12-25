@@ -21,7 +21,7 @@ struct TVec3fAdd {
 };
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern const f32 lbl_80541BC8;
 extern const f64 lbl_80541BD8;
 extern const f32 lbl_80541BE0;
@@ -59,7 +59,7 @@ extern "C" void fn_8032506C(Actor* turtle) {
     JGeometry::TVec3f primaryYStep;
     JGeometry::TVec3f secondaryXStep;
     s32 room = turtle->mRoom;
-    u8* roomFlagsBase = (u8*)fn_802D6A9C() + 0x10000;
+    u8* roomFlagsBase = (u8*)GetAreaManager() + 0x10000;
     if (roomFlagsBase[room + 0x31df] == 0) {
         *(JGeometry::TVec3f*)&turtle->mPos += *(JGeometry::TVec3f*)&turtle->mVel;
         if (fn_801F2618(turtle, collisionDelta, 0) != 1) return;
@@ -152,7 +152,7 @@ extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, f32* b, s32 d, s32 e);
 extern "C" u16 getMapCellType(s32 a, s32 b);
 extern "C" u16 getMapTileId(s32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_8029EDB8(void*, void*, s32, s32, void*);
 extern "C" u8 fn_8022F9E4(s32 a, s32 b, s32 c, s32 d);
@@ -203,12 +203,12 @@ extern "C" u32 fn_80325548(Actor* a, s32 b, s32 c) {
             return 0;
         }
         if (kind == 0x25) {
-            return static_cast<u8*>(fn_802D6A9C())[0x171] == 0;
+            return static_cast<u8*>(GetAreaManager())[0x171] == 0;
         }
         if (kind == 0x26) {
-            return static_cast<u8*>(fn_802D6A9C())[0x171] == 1;
+            return static_cast<u8*>(GetAreaManager())[0x171] == 1;
         }
-        if (kind != 0x22 || static_cast<u8*>(fn_802D6A9C())[0x170] == 1) {
+        if (kind != 0x22 || static_cast<u8*>(GetAreaManager())[0x170] == 1) {
             return 1;
         }
     }
@@ -323,7 +323,7 @@ extern "C" void fn_80325A30(Actor* a) {
         case 2: {
             u8* base;
             i = w[1];
-            base = (u8*)fn_802D6A9C() + 0x10000;
+            base = (u8*)GetAreaManager() + 0x10000;
             if (base[i + 0x31df] == 0) {
                 if (b[0xc4] == 0) {
                     if (w[0x98] == 0) {
@@ -504,7 +504,7 @@ extern "C" void fn_80326208(Actor* a) {
     a->field_64 = -16.0f;
     a->field_68 = 16.0f;
     a->field_6C = 16.0f;
-    fn_802D79E8(fn_802D6A9C(), a->field_04, 0, 4.0f, 0.0f);
+    fn_802D79E8(GetAreaManager(), a->field_04, 0, 4.0f, 0.0f);
     fn_80134DE4(lbl_8053AAF8, 1, 0);
     if (((u8*)lbl_8053AAF8)[0x7f] == 0 || ((s32)a->field_90 & 0xf) == 4 || ((s32)a->field_90 & 0xf) == 3) {
         bits = fn_801F2B7C(a, a->field_114, -1, 1);

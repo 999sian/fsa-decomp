@@ -139,7 +139,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 ActorPool_FindNextOfType(void*, u32, s32);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" void fn_80131EE4(void);
 extern "C" void* fn_801283E8(void);
@@ -172,7 +172,7 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
         break;
     case 5:
         *((u8*)self + 0x330) = 1;
-        if (((EzzrMgr*)fn_802D6A9C())->flag(self->field_04) != 0) {
+        if (((EzzrMgr*)GetAreaManager())->flag(self->field_04) != 0) {
             AnmSeqCtrl_SetSeq((u8*)self + 0x230, 6, 2, 0);
         } else {
             AnmSeqCtrl_SetSeq((u8*)self + 0x230, 7, 2, 0);
@@ -242,7 +242,7 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
         *(s32*)((u8*)self + 0x3c8) = 0;
         break;
     case 15:
-        fn_802D8050(fn_802D6A9C(), self->v13(), 1, 0xff);
+        fn_802D8050(GetAreaManager(), self->v13(), 1, 0xff);
         *((u8*)self + 0x11e) = 0;
         *((u8*)self + 0x11d) = 0;
         *((u8*)self + 0x11c) = 0;
@@ -313,7 +313,7 @@ static inline u16 EZZR_AngleTo(const Vec& from, const JGeometry::TVec3f& to) {
 static inline bool EZZR_MoveToGate(EZZR* p) {
     JGeometry::TVec3f t = *GetPlayerPosition(*(s32*)((u8*)p + 0x3cc));
     t.z = 0.0f;
-    if (((EzzrMgr*)fn_802D6A9C())->flag(p->field_04) != 0) {
+    if (((EzzrMgr*)GetAreaManager())->flag(p->field_04) != 0) {
         t.x += 20.0f;
     } else {
         t.y -= 20.0f;
@@ -328,7 +328,7 @@ static inline bool EZZR_MoveToGate(EZZR* p) {
     if (fn_801CD950(&p->field_0C.x, t.x, sx) != 0 && 0.0f != sx) {
         done = false;
     }
-    if (((EzzrMgr*)fn_802D6A9C())->flag(p->field_04) == 0) {
+    if (((EzzrMgr*)GetAreaManager())->flag(p->field_04) == 0) {
         if (fn_801CD950(&p->field_0C.y, t.y, sy) != 0 && 0.0f != sy) {
             done = false;
         }
@@ -480,7 +480,7 @@ extern "C" void fn_80120570(EZZR* p) {
                 }
             }
         }
-        if (near && !fn_802DCD0C(fn_802D6A9C()) && fn_801186B0(GetDemoState(), 0xe)) {
+        if (near && !fn_802DCD0C(GetAreaManager()) && fn_801186B0(GetDemoState(), 0xe)) {
             u8* ctx = GetDemoState();
             ctx[2] = 1;
             DemoState_PauseClock(GetDemoState());
@@ -523,7 +523,7 @@ extern "C" void fn_80120570(EZZR* p) {
         break;
     case 11:
         fn_80122548(p);
-        if (!fn_802DCD0C(fn_802D6A9C())) {
+        if (!fn_802DCD0C(GetAreaManager())) {
             p->v25(7);
         }
         break;

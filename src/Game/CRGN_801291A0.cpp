@@ -3,7 +3,7 @@
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern void* lbl_8053AAF8;
@@ -61,7 +61,7 @@ extern "C" s32 Crgn_Spawn(Actor* self)
     JGeometry::TVec3<f32> pos(self->field_0C);
     CRGNState* crgn = (CRGNState*)self;
     s32 room = self->field_04;
-    u8* __restrict stage = (u8*)fn_802D6A9C() + 0x10000;
+    u8* __restrict stage = (u8*)GetAreaManager() + 0x10000;
     if (stage[room + 0x31df] == 0) {
         pos.z = kCrgnTen;
     }

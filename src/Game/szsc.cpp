@@ -27,7 +27,7 @@ extern "C" void* fn_80347E90(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8022ADCC(void);
@@ -39,7 +39,7 @@ extern "C" void fn_80347EF0(void) {}
 extern "C" void fn_80347EF4(SzscActorV* p) {
     switch (p->mState) {
     case 0:
-        if (!fn_802DCD0C(fn_802D6A9C())) {
+        if (!fn_802DCD0C(GetAreaManager())) {
             fn_8022ADE4();
             p->mState = 1;
         }

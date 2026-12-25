@@ -50,7 +50,7 @@ struct LimtDrawParam {
 extern "C" char lbl_804AE8F4[];
 extern "C" void __dt__5ActorFv(void* p, int flag);
 extern "C" void __dl__FPv(void*);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7584(void* p, s32 room, s32 v);
 extern "C" void fn_80239914(void* box, s32 room, s32 handle);
 extern "C" void* fn_8020D58C(void);
@@ -134,7 +134,7 @@ extern "C" void fn_803792C8(u8* this_) {
             *(u8*)(this_ + 0x242) += 1;
             if (*(u8*)(this_ + 0x242) >= 0x14) {
                 if (!((*(u32*)(this_ + 0x90) >> 4) & 1)) {
-                    fn_802D7584(fn_802D6A9C(), *(s32*)(this_ + 0x16c), (u8)(cur + 1));
+                    fn_802D7584(GetAreaManager(), *(s32*)(this_ + 0x16c), (u8)(cur + 1));
                 }
                 fn_80238E08(*(s32*)(this_ + 0x198));
                 *(u8*)(this_ + 0x243) += 1;
@@ -187,7 +187,7 @@ extern "C" void fn_803792C8(u8* this_) {
     }
 }
 #pragma opt_common_subs reset
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D7544(void*, s32);
 extern "C" void fn_80379584(Actor* param_1) {
     param_1->field_60 = lbl_80543020;
@@ -200,7 +200,7 @@ extern "C" void fn_80379584(Actor* param_1) {
     *(u8*)((u8*)param_1 + 0x242) = 0;
     *(u8*)((u8*)param_1 + 0x241) = 0;
     if (!(((u32)param_1->field_90 >> 4) & 1)) {
-        void* uVar4 = fn_802D6A9C();
+        void* uVar4 = GetAreaManager();
         u8 cVar5 = fn_802D7544(uVar4, param_1->field_16C);
         if (cVar5 != 0) {
             *(u8*)((u8*)param_1 + 0x241) = 3;

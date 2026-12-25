@@ -862,7 +862,7 @@ extern "C" void fn_8010DF98(void*);
 extern "C" void fn_801D2608(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" char lbl_8049D1A0[];
 extern "C" void* lbl_80539EF8;
@@ -881,7 +881,7 @@ extern "C" void fn_80111E38(u8* this_) {
     AnmSeqCtrl_SetSeq(this_ + 0x32c, 0, 2, 0);
     fn_801D1F14(this_ + 0x32c, lbl_8053C55C);
     if (*(s32*)(this_ + 0x234) == 2) {
-        if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)(this_ + 0x250))) {
+        if (isRoomSwitchSet(GetAreaManager(), *(s32*)(this_ + 0x250))) {
             switch (*(s32*)(this_ + 0x234)) {
             case 0:
             case 1:
@@ -1072,7 +1072,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
     case 22: {
         u8* cutscene;
         self->mViewHalfHeight = 96.0f;
-        fn_802D8050(fn_802D6A9C(), self->mSceneFlag, 1, 0xff);
+        fn_802D8050(GetAreaManager(), self->mSceneFlag, 1, 0xff);
         cutscene = (u8*)GetDemoState();
         cutscene[2] = 1;
         GetDemoState();
@@ -1173,7 +1173,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
     case DMZL_STATE_ASIDE:
     case DMZL_STATE_IDLE:
         self->mCheckPlayers = 1;
-        fn_802D8050(fn_802D6A9C(), self->mAsideFlag, 1, 0xff);
+        fn_802D8050(GetAreaManager(), self->mAsideFlag, 1, 0xff);
         self->mPos.x = 64.0f + self->mHomePos.x;
         break;
     }
@@ -1210,7 +1210,7 @@ static inline void DMZLBoxCenter(const JGeometry::TBox2<f32>* box, JGeometry::TV
 static inline void DMZLSpawnEffectAtCenter(u8* p) {
     JGeometry::TBox2<f32> box;
     JGeometry::TVec3<f32> pos;
-    u8* camera = (u8*)fn_802D6A9C();
+    u8* camera = (u8*)GetAreaManager();
     *(u32*)&box.i.x = *(u32*)(camera + 0xcc);
     *(u32*)&box.i.y = *(u32*)(camera + 0xd0);
     *(u32*)&box.f.x = *(u32*)(camera + 0xd4);
@@ -1316,8 +1316,8 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         fn_80119998(getInstance__10ScreenFadeFv(), 90, 0, 2, 0, 0, 60, 0);
         break;
     case 13:
-        fn_802D9FF4(fn_802D6A9C(), *(s32*)(p + 0x244), *(s32*)(p + 0x248));
-        fn_802DA8DC(fn_802D6A9C());
+        fn_802D9FF4(GetAreaManager(), *(s32*)(p + 0x244), *(s32*)(p + 0x248));
+        fn_802DA8DC(GetAreaManager());
         break;
     case 14: {
         u8* mgr = (u8*)GetDemoState();

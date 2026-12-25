@@ -49,7 +49,7 @@ struct OktaBlk {
     s32 i;
 };
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_801EF574(u8* lbl, s32 idx, OktaVec3* pos, u8* arr);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" void fn_801F02BC(u8* this_, u8* lbl, u32 idx, u8* arr, u32 a, s32 b, u8 c, f32 f1, f32 f2);
@@ -127,7 +127,7 @@ extern "C" void fn_8013FA08(u8* self) {
 
     if (*(s32*)(self + 4) == 8) {
         spriteBase = 0;
-        u8* area = (u8*)fn_802D6A9C();
+        u8* area = (u8*)GetAreaManager();
         OktaVec4 camOffset = *(OktaVec4*)(area + 0xcc);
         OktaVec3 pos;
         pos.x = *(f32*)(self + 0xc);

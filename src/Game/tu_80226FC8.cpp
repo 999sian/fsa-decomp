@@ -91,7 +91,7 @@ static inline void gateEffect(const JGeometry::TVec3f& pos, s32 idx, u32 room) {
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 RandomInt(s32 arg);
 extern "C" void fn_802F6CF4(void* obj, void* pos, void* res, void* rec);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
 #pragma opt_common_subs off
 extern "C" void fn_80226FC8(void* this_, s32 idx) {
@@ -145,7 +145,7 @@ extern "C" s32 fn_80227290(void* this_, f32 eps, const u32* types, s32 handle) {
     s32 i;
     s32 room = *(s32*)((u8*)this_ + 4);
     found = -1;
-    flag = ((GateRoomFlags*)fn_802D6A9C())->flag(room);
+    flag = ((GateRoomFlags*)GetAreaManager())->flag(room);
     count = *(s32*)((u8*)GetActorPool() + 0x1008);
     for (i = 0, offset = 0; i < count; offset += 4, i++) {
         u8* a = *(u8**)((u8*)GetActorPool() + offset + 8);
@@ -291,7 +291,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
         if (fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
             s32 mapRoom;
             if (((*(s32*)(gate + 0x90) & 0x7f) == 0x15 || (*(s32*)(gate + 0x90) & 0x7f) == 0x23) &&
-                (mapRoom = *(s32*)(gate + 4), ((GateRoomFlags*)fn_802D6A9C())->flag(mapRoom))) {
+                (mapRoom = *(s32*)(gate + 4), ((GateRoomFlags*)GetAreaManager())->flag(mapRoom))) {
                 if (!fn_8022C5EC(playerIndex, 8) && !fn_8022C5EC(playerIndex, 4) && !fn_8022C46C(playerIndex, 8) && !fn_8022C46C(playerIndex, 4)) continue;
                 if (fn_8022DBA0(playerIndex)) continue;
             } else {
@@ -307,7 +307,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
             if (gateTransition(playerIndex, *(u32*)(gate + 0x90), gate + 0xc, gate + 0x238) &&
                 (*(s32*)(gate + 0x90) & 0x7f) == 4 && IsPlayerLinked(playerIndex)) {
                 s32 linkedRoom = GetPlayerRoom(playerIndex);
-                if (((GateRoomFlags*)fn_802D6A9C())->flag(linkedRoom) || fn_8022CAF8(playerIndex) == 4 || fn_8022CAF8(playerIndex) == 5) continue;
+                if (((GateRoomFlags*)GetAreaManager())->flag(linkedRoom) || fn_8022CAF8(playerIndex) == 4 || fn_8022CAF8(playerIndex) == 5) continue;
                 if (fn_8022BC38(GetPlayerLinkTargetIndex(playerIndex), GetPlayerRoom(playerIndex), GetPlayerPosition(playerIndex))) {
                     fn_802381B8(GetPlayerLinkTargetIndex(playerIndex));
                     fn_802348C4(GetPlayerLinkTargetIndex(playerIndex), GetPlayerRoom(playerIndex), GetPlayerPosition(playerIndex));
@@ -576,13 +576,13 @@ extern "C" void fn_80228B60(void* this_) {
     }
 
     s32 dstRoom = gateRoom(*(s32*)(p + 0x90));
-    u8* m1 = (u8*)fn_802D6A9C();
+    u8* m1 = (u8*)GetAreaManager();
     f32* dstOff = (f32*)(dstRoom < 8 ? m1 + 0xcc : m1 + 0xdc);
     f32 dstX = dstOff[0];
     f32 dstY = dstOff[1];
 
     s32 srcRoom = *(s32*)(p + 4);
-    u8* m2 = (u8*)fn_802D6A9C();
+    u8* m2 = (u8*)GetAreaManager();
     f32* srcOff = (f32*)(srcRoom < 8 ? m2 + 0xcc : m2 + 0xdc);
     f32 srcX = srcOff[0];
     f32 srcY = srcOff[1];
@@ -704,7 +704,7 @@ extern "C" void fn_80228B60(void* this_) {
         *(f32*)(p + 0x6c) = lbl_8053FF70;
     } else if (t2 == 0x15) {
         s32 r15 = *(s32*)(p + 4);
-        u8* m15 = (u8*)fn_802D6A9C();
+        u8* m15 = (u8*)GetAreaManager();
         if (m15[r15 + 0x131df]) {
             *(f32*)(p + 0x60) = lbl_8053FFA8;
             *(f32*)(p + 0x64) = lbl_8053FFA8;
@@ -723,7 +723,7 @@ extern "C" void fn_80228B60(void* this_) {
         }
     } else if (t2 == 0x23) {
         s32 r23 = *(s32*)(p + 4);
-        u8* m23 = (u8*)fn_802D6A9C();
+        u8* m23 = (u8*)GetAreaManager();
         if (m23[r23 + 0x131df]) {
             *(f32*)(p + 0x60) = lbl_8053FFA8;
             *(f32*)(p + 0x64) = lbl_8053FFA8;
@@ -789,8 +789,8 @@ extern "C" void fn_80228B60(void* this_) {
         *(void**)(p + 0x250) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x4ee, 0, 0, 0, 0, 1);
     }
 
-    *(s32*)(p + 0x244) = *(s32*)((u8*)fn_802D6A9C() + 0x14);
-    *(s32*)(p + 0x248) = *(s32*)((u8*)fn_802D6A9C() + 0x18);
+    *(s32*)(p + 0x244) = *(s32*)((u8*)GetAreaManager() + 0x14);
+    *(s32*)(p + 0x248) = *(s32*)((u8*)GetAreaManager() + 0x18);
     *(f32*)(p + 0x258) = lbl_8053FF74;
     *(f32*)(p + 0x268) = lbl_8053FF74;
     *(f32*)(p + 0x25c) = lbl_8053FF74;

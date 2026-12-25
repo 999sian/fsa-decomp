@@ -1580,7 +1580,7 @@ int fn_80231A50(void)
 
 u8 fn_802527B0(Player*, s32*);
 void fn_80248DB8(Player*);
-void* fn_802D6A9C(void);
+void* GetAreaManager(void);
 int fn_80124600(s32*);
 int fn_802DD3D4(void*, s32*);
 void fn_80457F60(void*);
@@ -1675,7 +1675,7 @@ void fn_80231DE4(void) {
     if(playerMgrBusy()) return;
     if(((u8*)lbl_8053AAF8)[0x96]) return;
     if(playerMgrByte(0x73)) return;
-    fn_802D6A9C();
+    GetAreaManager();
     JGeometry::TVec2<s32> best;
     best.set(0,0);
     for(int i=0;i<4;i++) {
@@ -1685,8 +1685,8 @@ void fn_80231DE4(void) {
             if((u8)gate_fn_80240818(i)) return;
             if((u8)gate_Player_GetField_0xce8(i)) {
                 if(!playerGate43f(i)) return;
-                if(*(s32*)((u8*)fn_802D6A9C()+4)!=0) return;
-                switch(*(s32*)((u8*)fn_802D6A9C()+8)) { case 0: break; default: return; }
+                if(*(s32*)((u8*)GetAreaManager()+4)!=0) return;
+                switch(*(s32*)((u8*)GetAreaManager()+8)) { case 0: break; default: return; }
             }
             if((u8)gate_GetBusyLocked(i)) return;
             if((u8)gate_GetField_0xcfe(i)) return;
@@ -1711,10 +1711,10 @@ void fn_80231DE4(void) {
     }
     switch(fn_80124600(&best.x)) {case 0:return;case 1:return;}
     if(best.x*best.x+best.y*best.y<=(s32)(lbl_8054000C*FLT_EPSILON)) return;
-    if(!(u8)fn_802DD3D4(fn_802D6A9C(),&best.x)) return;
+    if(!(u8)fn_802DD3D4(GetAreaManager(),&best.x)) return;
     fn_80457F60(gSoundMgr);
     clearTransitionPlayers();
-    fn_802DCE5C(fn_802D6A9C(),&best.x);
+    fn_802DCE5C(GetAreaManager(),&best.x);
     for(int i=0;i<4;i++) {
         Player* p=lbl_8053AC90->players[i];
         if((u8)gate_fn_8025F590(i)) {
@@ -1834,14 +1834,14 @@ void Players_CheckPlayerCollisions(void)
         if (GetPlayerPosition(i)->z >= lbl_80540010) continue;
         if ((u8)fn_80236AB4(i)) continue;
         int room = GetPlayerRoom(i);
-        if (((RoomFlags8022*)fn_802D6A9C())->flag(room) && (u8)IsPlayerLinked(i)) continue;
+        if (((RoomFlags8022*)GetAreaManager())->flag(room) && (u8)IsPlayerLinked(i)) continue;
         if (!(u8)fn_8023188C(i)) continue;
         if (PF(a, 0xd58, s32) > 0) continue;
         if (PF(a, 0xd08, s32) >= 0) continue;
         JGeometry::TBox2<f32> boxA;
         ((void (*)(JGeometry::TBox2<f32>*, const void*))fn_801546F4)(&boxA, PB(a)->m4c0);
         room = GetPlayerRoom(i);
-        u8* mgr = (u8*)fn_802D6A9C();
+        u8* mgr = (u8*)GetAreaManager();
         f32* off = room < 8 ? (f32*)(mgr + 0xcc) : (f32*)(mgr + 0xdc);
         JGeometry::TVec2<f32> o;
         o.x = -off[0];
@@ -1863,14 +1863,14 @@ void Players_CheckPlayerCollisions(void)
             if (GetPlayerPosition(j)->z >= lbl_80540010) continue;
             if ((u8)fn_80236AB4(j)) continue;
             room = GetPlayerRoom(j);
-            if (((RoomFlags8022*)fn_802D6A9C())->flag(room) && (u8)IsPlayerLinked(j)) continue;
+            if (((RoomFlags8022*)GetAreaManager())->flag(room) && (u8)IsPlayerLinked(j)) continue;
             if (!(u8)fn_8023188C(j)) continue;
             if (PF(b, 0xd58, s32) > 0) continue;
             if (PF(b, 0xd08, s32) >= 0) continue;
             JGeometry::TBox2<f32> boxB;
             ((void (*)(JGeometry::TBox2<f32>*, const void*))fn_801546F4)(&boxB, PB(b)->m4c0);
             room = GetPlayerRoom(j);
-            mgr = (u8*)fn_802D6A9C();
+            mgr = (u8*)GetAreaManager();
             off = room < 8 ? (f32*)(mgr + 0xcc) : (f32*)(mgr + 0xdc);
             o.x = -off[0];
             o.y = -off[1];

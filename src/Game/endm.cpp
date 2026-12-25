@@ -142,7 +142,7 @@ extern "C" void fn_802E94F4(char* actor) {
     fn_8030C7C4(*(void**)(lbl_8053AB10 + 0x24), &viewCenter.x, (f32)(s32)camera->viewWidth);
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 // fn_802E9884 - ENDM: screen-edge check of the scroll position.
 extern "C" void fn_802D9CB0(void* rec);
 extern "C" u8 fn_802E9884(char* p, const f32* __restrict pos) {
@@ -205,7 +205,7 @@ extern "C" u8 fn_802E9884(char* p, const f32* __restrict pos) {
             break;
         }
         if (*(u8*)(p + 0x297) == 0) {
-            fn_802D9CB0(fn_802D6A9C());
+            fn_802D9CB0(GetAreaManager());
         }
     }
     return 0;
@@ -377,7 +377,7 @@ extern "C" void fn_802E9B6C(char* p) {
             u32 n = *(u8*)(p + 0x230);
             if (Endm_effects[n]) {
                 fn_8043A268(lbl_8053AED0, ((u32*)lbl_8046F280)[n], Endm_layers[n],
-                    Endm_times[n], ((f32(*)[2])lbl_804D56A8)[n][0], ((f32(*)[2])lbl_804D56A8)[n][1]);
+                    Endm_times[n], ((f32*)lbl_804D56A8)[n*2], ((f32(*)[2])lbl_804D56A8)[n][1]);
             }
             *(f32*)(p + 0x274) = lbl_80541318;
             f32 cur = *(f32*)(p + 0x270);
@@ -389,17 +389,17 @@ extern "C" void fn_802E9B6C(char* p) {
             }
             u32 a = Endm_paths[*(u8*)(p+0x28c)];
             u32 b = Endm_paths[*(u8*)(p+0x28c)+1];
-            char* rec = (char*)fn_802D6A9C();
+            char* rec = (char*)GetAreaManager();
             *(u32*)(rec+4)=a; *(u32*)(rec+8)=b;
-            fn_802D9CD8(fn_802D6A9C());
+            fn_802D9CD8(GetAreaManager());
             u32 oldB;
             u32 oldA;
             oldA=*(u32*)(p+0x280); oldB=*(u32*)(p+0x284);
-            rec=(char*)fn_802D6A9C();
+            rec=(char*)GetAreaManager();
             *(u32*)(rec+4)=oldB; *(u32*)(rec+8)=oldA;
             s32 count;
-            s32 offset;
             s32 i;
+            s32 offset;
             count=*(s32*)(GetActorPool()+0x1008);
             for (i=0,offset=0;i<count;offset+=4,++i) {
                 *(char**)(p+0x240)=*(char**)(GetActorPool()+8+offset);
@@ -447,16 +447,16 @@ extern "C" void fn_802E9B6C(char* p) {
         u32 b;
         u16 a=Endm_paths[*(u8*)(p+0x28c)];
         b=Endm_paths[*(u8*)(p+0x28c)+1];
-        char* rec=(char*)fn_802D6A9C();
+        char* rec=(char*)GetAreaManager();
         *(u32*)(rec+4)=a; *(u32*)(rec+8)=b;
-        if (*(u8*)(p+0x28d)==0) { s32 v[2]; v[0]=0; v[1]=-1; fn_802DCD1C(fn_802D6A9C(),v); }
-        else if (*(u8*)(p+0x28d)==1) { s32 v[2]; v[0]=0; v[1]=1; fn_802DCD1C(fn_802D6A9C(),v); }
-        else if (*(u8*)(p+0x28d)==2) { s32 v[2]; v[0]=-1; v[1]=0; fn_802DCD1C(fn_802D6A9C(),v); }
-        else if (*(u8*)(p+0x28d)==3) { s32 v[2]; v[0]=1; v[1]=0; fn_802DCD1C(fn_802D6A9C(),v); }
+        if (*(u8*)(p+0x28d)==0) { s32 v[2]; v[0]=0; v[1]=-1; fn_802DCD1C(GetAreaManager(),v); }
+        else if (*(u8*)(p+0x28d)==1) { s32 v[2]; v[0]=0; v[1]=1; fn_802DCD1C(GetAreaManager(),v); }
+        else if (*(u8*)(p+0x28d)==2) { s32 v[2]; v[0]=-1; v[1]=0; fn_802DCD1C(GetAreaManager(),v); }
+        else if (*(u8*)(p+0x28d)==3) { s32 v[2]; v[0]=1; v[1]=0; fn_802DCD1C(GetAreaManager(),v); }
         u32 oldB;
             u32 oldA;
             oldA=*(u32*)(p+0x280); oldB=*(u32*)(p+0x284);
-        rec=(char*)fn_802D6A9C();
+        rec=(char*)GetAreaManager();
         *(u32*)(rec+4)=oldB; *(u32*)(rec+8)=oldA;
         *(s32*)(p+0x23c)=6;
         *(u16*)(p+0x288)=(s32)(*(f32*)(p+0x244)*lbl_80541324);
@@ -555,7 +555,7 @@ extern "C" void fn_802E9B6C(char* p) {
 }
 
 // fn_802EACC8 - ENDM: setParams().
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern const f32 lbl_80541318;
 extern const f32 lbl_805412EC;
 extern void* gSoundMgr;
@@ -563,8 +563,8 @@ extern void* lbl_8053AF30;
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern "C" u8 StaffRoll_RequestPage(void* obj, u8 v);
 extern "C" void fn_802EACC8(char* p) {
-    *(s32*)(p + 0x284) = *(s32*)((char*)fn_802D6A9C() + 0x4);
-    *(s32*)(p + 0x280) = *(s32*)((char*)fn_802D6A9C() + 0x8);
+    *(s32*)(p + 0x284) = *(s32*)((char*)GetAreaManager() + 0x4);
+    *(s32*)(p + 0x280) = *(s32*)((char*)GetAreaManager() + 0x8);
     *(s32*)(p + 0x23c) = 0;
     *(u8*)(p + 0x230) = 0;
     *(u8*)(p + 0x28d) = 0;

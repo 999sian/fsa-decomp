@@ -303,7 +303,7 @@ extern "C" void fn_802AFCE8(YajiActor* arrow) {
     }
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802B0194(u8* this_) {
 	s32 id;
 	u8* mgr;
@@ -320,7 +320,7 @@ extern "C" void fn_802B0194(u8* this_) {
 	*(s32*)(this_ + 0x25c) = 0;
 
 	id = *(s32*)(this_ + 4);
-	mgr = (u8*)fn_802D6A9C();
+	mgr = (u8*)GetAreaManager();
 	if (id < 8) {
 		pfVar5 = (f32*)(mgr + 0xcc);
 	} else {

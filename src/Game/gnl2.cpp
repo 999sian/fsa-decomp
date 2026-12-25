@@ -121,7 +121,7 @@ extern "C" u8 fn_801F2B7C(u8* p, s32 type, s32 a, s32 b);
 extern "C" void fn_80239914(JGeometry::TBox2<f32>* box, s32 room, s32 id);
 extern "C" u8 fn_802DE7CC(void);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D75BC(void* mgr, s32 id);
 extern "C" void fn_801F34DC(u8* p);
 extern "C" void* GetActorPool(void);
@@ -398,12 +398,12 @@ extern "C" void fn_802E2C28(u8* this_) {
                         bonus = 1;
                     }
                 }
-                if (!fn_802D75BC(fn_802D6A9C(), *(s32*)(this_ + 0x16c))) {
+                if (!fn_802D75BC(GetAreaManager(), *(s32*)(this_ + 0x16c))) {
                     fn_801F34DC(this_);
                 } else {
                     bonus = 0;
                 }
-                if (*(s32*)((u8*)fn_802D6A9C() + 4) != 7 || *(s32*)((u8*)fn_802D6A9C() + 8) != 3) {
+                if (*(s32*)((u8*)GetAreaManager() + 4) != 7 || *(s32*)((u8*)GetAreaManager() + 8) != 3) {
                     Actor_CreateByID(GetActorPool(), 0x474f414c, *(u32*)(this_ + 4), this_ + 0xc,
                                      ((bonus << 17) + ((*(s32*)(this_ + 0x238) + 1) << 12)) + 2, -1, -1);
                 }
@@ -444,7 +444,7 @@ struct Gnl2Layout {
 };
 extern const Gnl2Layout lbl_8046EA10;
 extern "C" s32 Game_CountActivePlayers(void* game);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 
@@ -517,7 +517,7 @@ extern "C" void Gnl2_Init(Gnl2Actor* this_) {
     this_->unk_2E8 = 0;
     this_->unk_2EC = 0;
     this_->mAlpha = 0xff;
-    if (!isRoomSwitchSet(fn_802D6A9C(), this_->mFlagId)) {
+    if (!isRoomSwitchSet(GetAreaManager(), this_->mFlagId)) {
         for (i = 0; i < 4; i++) {
             this_->mPointPos[i].x = this_->mPos.x + sPointX[this_->mLayout][i];
             this_->mPointPos[i].y = this_->mPos.y + sPointY[this_->mLayout][i];

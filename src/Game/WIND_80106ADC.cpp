@@ -20,7 +20,7 @@ struct WIND_Deletable : WIND_DeletableHead {
     virtual void v28(); virtual void v2C(); virtual void v30(s32);
 };
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 
 // ---- fn_80106ADC: push every player standing in this actor's room
 extern "C" s32 GetPlayerRoom(s32 player);
@@ -110,12 +110,12 @@ struct WIND_Sound : WIND_DeletableHead {
 static inline u8 WIND_isOn(u8* this_) {
     switch (*(s32*)(this_ + 0x238)) {
     case 1:
-        if (fn_802D6A9C()[0x171] != 0) {
+        if (GetAreaManager()[0x171] != 0) {
             return 1;
         }
         return 0;
     case 2:
-        if (fn_802D6A9C()[0x171] == 0) {
+        if (GetAreaManager()[0x171] == 0) {
             return 1;
         }
         return 0;
@@ -192,7 +192,7 @@ extern "C" const f32 lbl_8053C2A4;
 extern "C" const f32 lbl_8053C2B4;
 
 static inline void spawnWINDInner(u8* this_, s32 state) {
-    WIND_Box box = *(WIND_Box*)(fn_802D6A9C() + 0xCC);
+    WIND_Box box = *(WIND_Box*)(GetAreaManager() + 0xCC);
     f32 pos[3];
     f32 cy = box.y1;
     f32 cx = box.x1;

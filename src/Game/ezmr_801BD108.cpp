@@ -32,7 +32,7 @@ extern "C" void* fn_801BD108(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -42,19 +42,21 @@ extern const f32 lbl_8053EC70;
 static inline s16 ezmrGetSpeed(u8* this_) {
     s32 sw = *(s32*)(this_ + 0x2f0);
     s16 v = *(s16*)(this_ + 0x2f8);
-    if (sw != 0 && isRoomSwitchSet(fn_802D6A9C(), sw)) {
+    if (sw != 0 && isRoomSwitchSet(GetAreaManager(), sw)) {
         v = -v;
     }
     return v;
 }
 
+#pragma push
+#pragma opt_lifetimes off
 extern "C" void fn_801BD198(u8* this_) {
     struct L {
         static inline s16 speed(u8* t) {
             s16 v = *(s16*)(t + 0x2f8);
             s32 sw = *(s32*)(t + 0x2f0);
             if (sw != 0) {
-                if (isRoomSwitchSet(fn_802D6A9C(), sw)) {
+                if (isRoomSwitchSet(GetAreaManager(), sw)) {
                     v = -v;
                 }
             }
@@ -67,11 +69,11 @@ extern "C" void fn_801BD198(u8* this_) {
     } else {
         *(s16*)(this_ + 0x2fc) = *(s16*)(this_ + 0x2fa) + 0x4000;
     }
-    s16 ang = *(s16*)(this_ + 0x2fa);
+    u32 idx = (u16)*(s16*)(this_ + 0x2fa) >> 5;
     JGeometry::TVec3<f32> pos(*(Vec*)(this_ + 0xc));
-    f32 dx = JMASSin(ang);
+    f32 dx = JMath::sincosTable_.mTable[idx].first;
     dx *= lbl_8053EC70;
-    f32 dy = JMASCos(ang) * lbl_8053EC70;
+    f32 dy = JMath::sincosTable_.mTable[idx].second * lbl_8053EC70;
     pos.x += (f32)*(s32*)(this_ + 0x2f4) * dx;
     pos.y += (f32)*(s32*)(this_ + 0x2f4) * dy;
     u8* p = this_;
@@ -82,7 +84,7 @@ extern "C" void fn_801BD198(u8* this_) {
         p += 4;
     }
 }
-
+#pragma pop
 extern "C" void* fn_801BD640(void* this_) {
     fn_801D0F40(this_);
     *(void**)this_ = lbl_804A3F90;
@@ -195,7 +197,7 @@ extern "C" void Ezmr_Init(u8* this_) {
     sw = self->mSwitch;
     turn = self->mSpeed;
     // a set switch reverses the rotation
-    if (sw != 0 && isRoomSwitchSet(fn_802D6A9C(), sw)) {
+    if (sw != 0 && isRoomSwitchSet(GetAreaManager(), sw)) {
         turn = -turn;
     }
     if (turn < 0) {

@@ -45,7 +45,7 @@ extern "C" void* fn_802AB1D4(void* p, s16 d) {
 extern "C" void fn_802AB234(void) {}
 
 extern "C" s32 fn_8023AF14(f32* rect, s32 room, s32 zero, f32 z = 0.0f);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern "C" void MapData_SetTile(void* mgr, s32 room, s32 word, u16 val);
 extern "C" u8 fn_80234F68(void);
@@ -78,7 +78,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
     switch (actor->state) {
     case 0: {
         s32 room = actor->field_04;
-        char* mgr = (char*)fn_802D6A9C();
+        char* mgr = (char*)GetAreaManager();
         f32* origin;
         if (room < 8) origin = (f32*)(mgr + 0xcc);
         else origin = (f32*)(mgr + 0xdc);

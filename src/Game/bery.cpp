@@ -35,7 +35,7 @@ extern "C" void* fn_8038F720(void* this_, s16 freeFlag) {
 
 
 extern "C" s32 fn_8022F340(s32 p);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
 extern "C" s32 fn_802373EC(s32 player);
@@ -229,7 +229,7 @@ extern "C" void fn_8038F464(BeryFull* this_) {
 #pragma opt_common_subs reset
 static inline u8 beryCheckItem(Bery* this_) {
     s32 id = this_->mItemId[fn_8022F340(this_->mPlayer)];
-    return isRoomSwitchSet(fn_802D6A9C(), id);
+    return isRoomSwitchSet(GetAreaManager(), id);
 }
 
 extern "C" void fn_8038DE74(Bery* this_) {
@@ -285,7 +285,7 @@ extern "C" void fn_8038DE74(Bery* this_) {
             this_->mState = 5;
             if (this_->mItemId[fn_8022F340(this_->mPlayer)] != 0) {
                 s32 id = this_->mItemId[fn_8022F340(this_->mPlayer)];
-                fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
+                fn_802D8050(GetAreaManager(), id, 1, 0xff);
             }
         } else {
             this_->mKind = 0;
@@ -416,7 +416,7 @@ extern "C" void fn_802370FC(s32,s32);
 extern "C" void detach__5ActorFv(void*);
 static inline u8 beryCheckFullItem(BeryFull* actor) {
     s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
-    return isRoomSwitchSet(fn_802D6A9C(), id);
+    return isRoomSwitchSet(GetAreaManager(), id);
 }
 static inline void beryGiveFruit(BeryFull* actor) {
     s32 n = fn_80237810(fn_8022F340(actor->mPlayer));
@@ -506,7 +506,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                             this_->mKind = 11; this_->mState = 5;
                             if (this_->mSw[fn_8022F340(this_->mPlayer)] != 0) {
                                 id = this_->mSw[fn_8022F340(this_->mPlayer)];
-                                fn_802D8050(fn_802D6A9C(), id, 1, 255);
+                                fn_802D8050(GetAreaManager(), id, 1, 255);
                             }
                         }
                     }

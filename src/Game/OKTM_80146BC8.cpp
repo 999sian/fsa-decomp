@@ -22,7 +22,7 @@ extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, void* b, s32 d, s32 e);
 extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" u16 getMapTileId(void* a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 
 extern "C" char lbl_8049F5D8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
@@ -100,7 +100,7 @@ extern "C" void Oktm_Draw(char* this_) {
     switch (*(s32*)(this_ + 0x90)) {
     case 0:
         if (*(s32*)(this_ + 0x4) == 8) {
-            void* camera = fn_802D6A9C();
+            void* camera = GetAreaManager();
             Tmp16* scrollPtr = &scroll;
             *scrollPtr = *(Tmp16*)((u8*)camera + 0xcc);
             Vec* actorPos = (Vec*)(this_ + 0xc);
@@ -340,12 +340,12 @@ extern "C" u32 fn_80147620(Actor* a, s32 b, void* c) {
             return 0;
         }
         if (kind == 0x25) {
-            return static_cast<u8*>(fn_802D6A9C())[0x171] == 0;
+            return static_cast<u8*>(GetAreaManager())[0x171] == 0;
         }
         if (kind == 0x26) {
-            return static_cast<u8*>(fn_802D6A9C())[0x171] == 1;
+            return static_cast<u8*>(GetAreaManager())[0x171] == 1;
         }
-        if (kind != 0x22 || static_cast<u8*>(fn_802D6A9C())[0x170] == 1) {
+        if (kind != 0x22 || static_cast<u8*>(GetAreaManager())[0x170] == 1) {
             return 1;
         }
     }

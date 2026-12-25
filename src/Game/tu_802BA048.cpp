@@ -4,7 +4,7 @@
 
 void operator delete(void* p);
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void detach__5ActorFv(void* this_);
 extern void* lbl_804A8998[];
 
@@ -37,7 +37,7 @@ extern "C" void* fn_802BA048(void* this_, s16 freeFlag) {
 extern "C" void fn_802BA0A8(void) {}
 
 extern "C" void fn_802BA0AC(ActorV* this_) {
-    if (fn_802D6A9C()[0x131de] != 0) {
+    if (GetAreaManager()[0x131de] != 0) {
         this_->s10(0xff, 1);
         detach__5ActorFv(this_);
     }

@@ -161,7 +161,7 @@ s32 fn_801CD950(f32* value, f32 target, f32 step);
 void fn_80210990(void* this_, s32 dir, IbbmRect* out);
 u8 fn_80210A6C(void* this_);
 void fn_80341CB0(u32 room, void* pos);
-void* fn_802D6A9C(void);
+void* GetAreaManager(void);
 void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
 void detach__5ActorFv(void* this_);
 f32 fn_80210AF8(s32 dir);
@@ -239,7 +239,7 @@ void fn_80210014(void* this_) {
             fn_80341CB0(p->mRoomId, &p->mPosX);
             s32 flag = p->mSwitchFlagId;
             if (flag != 0) {
-                fn_802D8050(fn_802D6A9C(), flag, 1, 0xff);
+                fn_802D8050(GetAreaManager(), flag, 1, 0xff);
             }
             detach__5ActorFv(this_);
         }

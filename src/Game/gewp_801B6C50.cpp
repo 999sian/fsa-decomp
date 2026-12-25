@@ -75,7 +75,7 @@ extern "C" s32 fn_8037EFB4(s32 p);
 extern "C" void fn_80237524(s32 a, s32 b);
 extern "C" void fn_80384C58(s32 a, void* b);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D9FF4(void* p, s32 a, s32 b);
 extern "C" void fn_802D6AAC(void* p, s32 a);
 extern "C" void fn_802372F8(s32 i, s32 a, s32 b);
@@ -227,9 +227,9 @@ extern "C" void fn_801B6C54(Gewp* p) {
         GEWP_ROOT->request(fn_8022EA0C(0));
         Actor_PlaySound(p, 0x3008e, 0);
         if (p->timers[1] == 0) {
-            fn_802D9FF4(fn_802D6A9C(), p->x250, p->x254);
+            fn_802D9FF4(GetAreaManager(), p->x250, p->x254);
             fn_80119468(getInstance__10ScreenFadeFv(), 0, 1);
-            fn_802D6AAC(fn_802D6A9C(), 2);
+            fn_802D6AAC(GetAreaManager(), 2);
             for (index = 0; index < 4; index++) {
                 fn_802372F8(index, lbl_804A39A0[p->x258], 1);
             }

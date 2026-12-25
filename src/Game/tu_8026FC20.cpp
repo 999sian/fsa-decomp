@@ -88,7 +88,7 @@ u8 Player_RequestState(char*, s32);
 void fn_8024F0E8(char*, s32);
 void fn_80268B3C(char*);
 void fn_802685D4(char*);
-char* fn_802D6A9C(void);
+char* GetAreaManager(void);
 bool fn_802413F0(char*);
 u8 fn_802412CC(char*);
 u8 fn_802411D8(char*);
@@ -970,7 +970,7 @@ bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
             f32 rad = JMath::atanTable_.atan2_(d.y, d.x);
             s32 a = (s32)(rad * lbl_80540294);
             s32 room = S32(p, 0x3b4);
-            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + room)) {
+            if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
                 if ((s16)a < -0x4000) {
                     S32(p, 0x3dc) = 1;
                     S32(p, 0x3e8) = 1;
@@ -1313,7 +1313,7 @@ add:
     return 0;
 }
 inline f32* roomOffset(s32 room) {
-    char* r = fn_802D6A9C();
+    char* r = GetAreaManager();
     return room < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
 }
 u8 fn_80245938(char*);
@@ -1583,7 +1583,7 @@ bool fn_80272224(char* p, const f32* box, s32 room, s32 dir, u8 fx, u8 snd) {
 u8 Player_GetField_0x454(char*);
 inline bool areaTail(char* p, const f32* box, f32 h) {
     char* base = (char*)PTR(p, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) == 0 && F32(p, 0x10) > h) {
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) == 0 && F32(p, 0x10) > h) {
         return 0;
     }
     if (U8(p, 0xcee) != 0) {
@@ -1628,7 +1628,7 @@ inline bool areaCheck(char* p, const f32* box, s32 room, u8 force, f32 h) {
 }
 inline BOOL areaTailB(char* p, const f32* box, f32 h) {
     char* base = (char*)PTR(p, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) == 0 && F32(p, 0x10) > h) {
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) == 0 && F32(p, 0x10) > h) {
         return 0;
     }
     if (U8(p, 0xcee) != 0) {
@@ -2029,7 +2029,7 @@ void Player_UpdateSpinAttackSwing(char* player) {
         break;
     }
     char* room = (char*)PTR(player, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + room + 0x31df) != 0) {
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + room + 0x31df) != 0) {
         S16(player, 0x11c0) = -S16(player, 0x11c0);
     }
     fn_802765C0(player);
@@ -2672,12 +2672,12 @@ void fn_80277F98(char* p) {
         U8(p, 0xcfc) = 0;
         *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
         s32 r = GetPlayerRoom(S32(p, 0xd70));
-        char* m = fn_802D6A9C();
+        char* m = GetAreaManager();
         f32* b = r < 8 ? (f32*)(m + 0xcc) : (f32*)(m + 0xdc);
         f32 bx = b[0];
         f32 by = b[1];
         h = S32(p, 0x3b4);
-        char* m2 = fn_802D6A9C();
+        char* m2 = GetAreaManager();
         f32* b2 = h < 8 ? (f32*)(m2 + 0xcc) : (f32*)(m2 + 0xdc);
         f32 x = b2[0];
         f32 y = b2[1];
@@ -2743,7 +2743,7 @@ void fn_80277F98(char* p) {
                 JGeometry::TVec3<f32> tgt(*GetPlayerPosition(S32(p, 0xd08)));
                 tgt.x += lbl_805402D8;
                 h = S32(p, 0x3b4);
-                if (!*(u8*)((u32)fn_802D6A9C() + 0x131df + h)) {
+                if (!*(u8*)((u32)GetAreaManager() + 0x131df + h)) {
                     tgt.y += lbl_805402C4;
                 }
                 tgt.z = lbl_8054028C;
@@ -2969,7 +2969,7 @@ void fn_8027B304(char* p) {
     switch (S32(p, 0x4)) {
     case 0: {
         char* base = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
             F32(p, 0x11b8) -= 4.0f;
         } else {
             F32(p, 0x11b8) += 16.0f;
@@ -2984,7 +2984,7 @@ void fn_8027B304(char* p) {
         break;
     case 3: {
         char* base = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
             F32(p, 0x11b8) += 4.0f;
         } else {
             F32(p, 0x11b8) -= 16.0f;
@@ -3013,7 +3013,7 @@ void fn_8027BA2C(char* p) {
     switch (S32(p, 0x4)) {
     case 0: {
         char* base = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
             F32(p, 0x11b8) -= 4.0f;
         } else {
             F32(p, 0x11b8) += 16.0f;
@@ -3028,7 +3028,7 @@ void fn_8027BA2C(char* p) {
         break;
     case 3: {
         char* base = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
             F32(p, 0x11b8) += 4.0f;
         } else {
             F32(p, 0x11b8) -= 16.0f;
@@ -3934,7 +3934,7 @@ void fn_8027C6C4(char* player) {
         F32(player, REBOUND_VELOCITY_Z) = -8.0f;
     }
     char* roomIndex = (char*)PTR(player, REBOUND_ROOM);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + roomIndex + 0x31df) != 0) {
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + roomIndex + 0x31df) != 0) {
         F32(player, FORCED_MOVE_X) += F32(player, REBOUND_VELOCITY);
         F32(player, FORCED_MOVE_Y) -= F32(player, REBOUND_VELOCITY_Z);
         F32(player, REBOUND_Z) = 0.5f;
@@ -3984,7 +3984,7 @@ void fn_8027C6C4(char* player) {
     }
     if (U8(player, REBOUND_FRAMES) >= 15) {
         char* roomIndex = (char*)PTR(player, REBOUND_ROOM);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + roomIndex + 0x31df) != 0 && fn_8022C76C(S32(player, FORCED_MOVE_PLAYER_INDEX)) != 0.0f) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + roomIndex + 0x31df) != 0 && fn_8022C76C(S32(player, FORCED_MOVE_PLAYER_INDEX)) != 0.0f) {
             JGeometry::TVec3<f32> floorProbe;
             fn_8024B298(player, 2, &floorProbe.x);
             floorProbe.y += 2.0f;
@@ -4219,7 +4219,7 @@ void fn_8027CC90(char* p) {
             F32(p, 0x34c) = -6.5f;
         }
         char* base = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
             F32(p, 0x8) += F32(p, 0x344);
             F32(p, 0xc) -= F32(p, 0x34c);
             F32(p, 0x10) = 0.5f;
@@ -4254,7 +4254,7 @@ void fn_8027CC90(char* p) {
     } else if (U8(p, 0x3fa) < 12) {
         U8(p, 0x3fb) = 2;
         char* base = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
             S32(p, 0xbf4) = 10;
             U8(p, 0x458) = 1;
         }
@@ -4265,7 +4265,7 @@ void fn_8027CC90(char* p) {
             } else {
                 U8(p, 0x458) = 1;
                 S32(p, 0xbf4) = 10;
-                fn_802D79E8(fn_802D6A9C(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
+                fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
                 void* pp = p + 8;
                 if (S32(p, 0x3b4) < 8) {
@@ -4483,9 +4483,9 @@ void fn_8027A1E0(char* p) {
                 U8(p, 0x3fb) = 0;
                 fn_8024F0E8(p, 0x20010);
                 if (0.0f != F32(p, 0x348)) {
-                    fn_802D79E8(fn_802D6A9C(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
+                    fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
                 } else {
-                    fn_802D79E8(fn_802D6A9C(), S32(p, 0x3b4), 0, 0.0f, 4.0f);
+                    fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, 0.0f, 4.0f);
                 }
                 switch (S32(p, 0x3dc)) {
                 case 0:
@@ -4663,7 +4663,7 @@ void fn_8027CAA8(char* p) {
     U8(p, 0x458) = 0;
     U8(p, 0x436) = 1;
     char* base = (char*)PTR(p, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
         F32(p, 0x348) = 0.0f;
     }
     S32(p, 0xbf4) = 8;
@@ -4723,7 +4723,7 @@ void fn_8027D320(char* p) {
     F32(p, 0x348) = 0.0f;
     F32(p, 0x34c) = -4.0f;
     char* base = (char*)PTR(p, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0 && F32(p, 0x10) < 0.5f) {
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0 && F32(p, 0x10) < 0.5f) {
         F32(p, 0x10) = 0.5f;
     }
     fn_8024F0E8(p, 0x10001);

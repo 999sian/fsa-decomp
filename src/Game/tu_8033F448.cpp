@@ -28,7 +28,7 @@ struct Box {
     f32 x0, y0, x1, y1;
 };
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 id, s32 arg);
 extern "C" s32 fn_80237810(s32 player);
@@ -53,7 +53,7 @@ extern "C" void fn_8033F4AC(u8* this_) {
     u8 hit = 0;
     s32 i;
     if (this_[0x23c] == 1) {
-        fn_802D9FF4(fn_802D6A9C(), *(s32*)(this_ + 0x234), *(s32*)(this_ + 0x238));
+        fn_802D9FF4(GetAreaManager(), *(s32*)(this_ + 0x234), *(s32*)(this_ + 0x238));
         fn_80136798(lbl_8053AAF8, 0x10, 1);
         for (i = 0; i < 4; i++) {
             fn_8023764C(i, fn_80237810(i) - 4);
@@ -80,7 +80,7 @@ extern "C" void fn_8033F4AC(u8* this_) {
         *(s32*)(this_ + 0x230) = 300;
     }
     if (hit) {
-        Box r = *(Box*)(fn_802D6A9C() + 0xcc);
+        Box r = *(Box*)(GetAreaManager() + 0xcc);
         f32 x = 0.5f * (r.x0 - r.x1) + r.x1;
         f32 y = 0.5f * (r.y0 - r.y1) + r.y1;
         Actor_PlaySound(this_, 0x30036, 0);

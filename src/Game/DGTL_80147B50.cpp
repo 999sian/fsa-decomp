@@ -277,7 +277,7 @@ extern "C" s32 Dgtl_UpdateTailChange(char* this_);
 extern "C" void Dgtl_UpdateJoints(char* p, s32 mode);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D7440(void* p, s32 x);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_80237948(s32 a, void* b);
 extern "C" void fn_801EF510(void* this_);
 extern "C" void fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
@@ -594,7 +594,7 @@ extern "C" void fn_8014821C(char* this_) {
             DgtlBox* src;
             char* base;
             s32 room = *(s32*)(this_ + 4);
-            base = (char*)fn_802D6A9C();
+            base = (char*)GetAreaManager();
             if (room < 8) {
                 src = (DgtlBox*)(base + 0xcc);
             } else {
@@ -745,7 +745,7 @@ extern "C" void fn_8014821C(char* this_) {
             }
             fn_80134DE4(lbl_8053AAF8, 2, 0);
             if (--lbl_8053AB30 == 0) {
-                fn_802D7440(fn_802D6A9C(), 1);
+                fn_802D7440(GetAreaManager(), 1);
                 fn_8022ADCC();
             }
             *(u8*)(this_ + 0x11c) = 0;
@@ -1083,7 +1083,7 @@ extern "C" void Dgtl_UpdateJoints(char* p, s32 mode) {
 }
 #pragma opt_propagation on
 extern "C" void fn_802D7440(void* p, s32 x);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_80458F9C(void* p, s32 x);
 extern "C" u8 sincosTable___5JMath[];
 extern "C" const f32 lbl_8053D0D0;
@@ -1281,7 +1281,7 @@ extern "C" void fn_8014A5F4(char* this_) {
     obj->markerHit = 0;
     obj->field_0BC = 2;
     obj->hitFlags = 0x08040004;
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
 
     // lbl_8053AB30: Moldorms alive; lbl_8053AB34: the intro has begun; lbl_8053AB38: the markers' room.
     switch (obj->type) {

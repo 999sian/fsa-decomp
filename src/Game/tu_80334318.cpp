@@ -22,7 +22,7 @@ extern "C" Actor* fn_80334318(Actor* p, s16 n) {
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* m, u32 code, s32 i);
 extern "C" void* ActorPool_GetByHandle(void* m, s32 i);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_801F349C(Actor* a, u32 x, f32* p);
 extern "C" void fn_802F86CC(void*, void*, void*, s32, void*, f32, f32);
 extern "C" void fn_80307AC8(u32, u32, void*, s32, s32, u32, s32);
@@ -80,7 +80,7 @@ extern "C" s32 fn_80334378(Actor* a) {
     f32 fx;
     f32 fy;
     if (idx == 0) {
-        register u8* m = (u8*)fn_802D6A9C();
+        register u8* m = (u8*)GetAreaManager();
         fx = *(f32*)(m + 0xcc);
         fy = *(f32*)(m + 0xd0);
     } else {
@@ -397,9 +397,9 @@ extern "C" void fn_80334A04(u8* p) {
             *(s32*)(p + 0x230) = 0;
             *(s32*)(p + 0x244) = 0x28;
             if (*(u32*)(p + 0x90) & 1) {
-                fn_802D79E8(fn_802D6A9C(), *(u32*)(p + 4), 0, lbl_80541F74, lbl_80541F70);
+                fn_802D79E8(GetAreaManager(), *(u32*)(p + 4), 0, lbl_80541F74, lbl_80541F70);
             } else {
-                fn_802D79E8(fn_802D6A9C(), *(u32*)(p + 4), 0, lbl_80541FB4, lbl_80541F70);
+                fn_802D79E8(GetAreaManager(), *(u32*)(p + 4), 0, lbl_80541FB4, lbl_80541F70);
             }
             Actor_PlaySound(p, 0x3000f, 0);
         }

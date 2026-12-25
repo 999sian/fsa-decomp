@@ -21,7 +21,7 @@ extern "C" s32 Actor_Spawn(void* reg, u32 id, s32 room, void* pos, s32 kind);
 extern "C" s16 fn_801F6874(void* a);
 extern "C" void* fn_80204638(void);
 extern "C" u8 fn_802D7F40(void* record, s32 roomIdx);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802072E4(void* this_);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* base, void* table, s32 n);
@@ -60,22 +60,22 @@ static inline f32 tzokRand01() {
 static inline bool tzokRoomActive(void* self) {
     s32 room = *(s32*)((char*)self + 0x354);
     bool active = false;
-    if (room != 0 && fn_802D7F40(fn_802D6A9C(), room)) active = true;
+    if (room != 0 && fn_802D7F40(GetAreaManager(), room)) active = true;
     return active;
 }
 
 // ---- fn_802064E0.cpp ----
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D7F40(void* record, s32 roomIdx);
 
 // NEW ACTOR (vtable lbl_804A5A30). Room-membership predicate: true
 // when this->0x354 (a room index) is set and matches via the confirmed
-// fn_802D6A9C/fn_802D7F40 pair.
+// GetAreaManager/fn_802D7F40 pair.
 extern "C" bool fn_802064E0(void* this_) {
     bool result = false;
     s32 roomIdx = *(s32*)((char*)this_ + 0x354);
     if (roomIdx != 0) {
-        if (fn_802D7F40(fn_802D6A9C(), roomIdx)) {
+        if (fn_802D7F40(GetAreaManager(), roomIdx)) {
             result = 1;
         }
     }
@@ -255,7 +255,7 @@ extern "C" void fn_80204EB8(TzokActor* self) {
     bool outside = false;
     if (self->m94 == 1 && !IsGbaRoom(self->mRoom)) {
         s32 room = self->mRoom;
-        u8* cfg = (u8*)fn_802D6A9C();
+        u8* cfg = (u8*)GetAreaManager();
         f32* rect = (f32*)(room < 8 ? cfg + 0xcc : cfg + 0xdc);
         f32 x = self->mX;
         bool inside = false;
@@ -326,7 +326,7 @@ extern "C" void fn_80204FEC(TzokActor* self) {
     bool outside = false;
     if (self->m94 == 1 && !IsGbaRoom(self->mRoom)) {
         s32 room = self->mRoom;
-        u8* cfg = (u8*)fn_802D6A9C();
+        u8* cfg = (u8*)GetAreaManager();
         f32* rect = (f32*)(room < 8 ? cfg + 0xcc : cfg + 0xdc);
         f32 x = self->mX;
         bool inside = false;
@@ -392,7 +392,7 @@ extern "C" void fn_802051AC(char* this_, int param_2) {
     }
     bVar1 = false;
     room = *(s32*)(p + 0x354);
-    if (room != 0 && fn_802D7F40(fn_802D6A9C(), room)) {
+    if (room != 0 && fn_802D7F40(GetAreaManager(), room)) {
         bVar1 = true;
     }
     if (bVar1) {
@@ -417,7 +417,7 @@ extern "C" void fn_802051AC(char* this_, int param_2) {
     bool outside = false;
     if (*(u16*)(p + 0x94) == 1 && !IsGbaRoom(*(s32*)(p + 4))) {
         r = *(s32*)(p + 4);
-        u8* g = (u8*)fn_802D6A9C();
+        u8* g = (u8*)GetAreaManager();
         f32* box;
         if (r < 8) box = (f32*)(g + 0xcc);
         else box = (f32*)(g + 0xdc);
@@ -834,7 +834,7 @@ static inline u8 tzokInRect(TzokRect* r, f32* p) {
 }
 
 static inline TzokRect* tzokRoomRect(s32 room) {
-    u8* cfg = (u8*)fn_802D6A9C();
+    u8* cfg = (u8*)GetAreaManager();
     return room < 8 ? (TzokRect*)(cfg + 0xcc) : (TzokRect*)(cfg + 0xdc);
 }
 
@@ -848,7 +848,7 @@ extern "C" BOOL fn_8020609C(const TzokActor* self) {
     if (state == 1) {
         if (!IsGbaRoom(actor->mRoom)) {
             room = actor->mRoom;
-            u8* cfg = (u8*)fn_802D6A9C();
+            u8* cfg = (u8*)GetAreaManager();
             f32* rect = (f32*)(room < 8 ? cfg + 0xcc : cfg + 0xdc);
             f32 x = actor->mX;
             bool inside = false;

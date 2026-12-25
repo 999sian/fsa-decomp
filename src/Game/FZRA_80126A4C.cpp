@@ -12,7 +12,7 @@ extern "C" void* fn_801283E8(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
 extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_800FE3EC(void* a, s32 b, void* c, s32 d);
 extern "C" s32 fn_800FD894(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_800FDC70(void* out, void* a, void* pos, s32 b, u8 c);
@@ -110,7 +110,7 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
             *(void**)(actorBytes + FZRA_EMITTER_B) = SpawnParticleEffect(*(s32*)(actorBytes + 4), &effectPosition, 0x184, 0, -1, 0, 0, 1, lbl_8053CAA4);
         }
         s32 kind = ((ItemBase*)fzra)->v13();
-        void* roomManager = fn_802D6A9C();
+        void* roomManager = GetAreaManager();
         fn_802D8050(roomManager, kind, 1, 0xff);
         fn_801283E8();
         fn_80128228();
@@ -405,7 +405,7 @@ extern "C" void fn_80127088(void* this_) {
             if ((u8)((Actor*)this_)->v11()) {
                 fn_80126A4C(this_, 1);
                 fn_80126A4C(this_, 0xb);
-            } else if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)(p + 0x234))) {
+            } else if (isRoomSwitchSet(GetAreaManager(), *(s32*)(p + 0x234))) {
                 fn_80126A4C(this_, 1);
             }
         }
@@ -523,7 +523,7 @@ extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" void* fn_801283E8(void);
 extern "C" void fn_80128398(void* a, void* b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
 extern "C" void fn_80126A4C(void* this_, s32 flag);
 extern "C" void* lbl_8049E400[];
@@ -568,7 +568,7 @@ extern "C" void fn_80127958(void* this_) {
     fn_80128398(fn_801283E8(), this_);
     if (*(s32*)(p + 0x234) > 0) {
         if (!(u8)((Actor*)this_)->v11()) {
-            void* mgr = fn_802D6A9C();
+            void* mgr = GetAreaManager();
             if (isRoomSwitchSet(mgr, *(s32*)(p + 0x234))) {
                 fn_80126A4C(this_, 1);
             }

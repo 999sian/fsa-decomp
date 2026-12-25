@@ -13,7 +13,7 @@ extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* entry, s32 a, s32 b, void* d, const char* e);
 extern "C" u16 getMapCellType(s32 a, s32 b);
 extern "C" u16 getMapTileId(s32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 struct SinCos {
     f32 first;
     f32 second;
@@ -340,20 +340,20 @@ extern "C" s32 SwordBeam_IsBlockedByTile(char* this_, s32 tile, s32 layer) {
             return 0;
         }
         if (cellType == 0x25) {
-            if (*(u8*)(this_ + 0x234) == 0 && ((u8*)fn_802D6A9C())[0x171] == 0) {
+            if (*(u8*)(this_ + 0x234) == 0 && ((u8*)GetAreaManager())[0x171] == 0) {
                 return 1;
             }
             *(u8*)(this_ + 0x234) = 0;
             return 0;
         }
         if (cellType == 0x26) {
-            if (*(u8*)(this_ + 0x234) == 0 && ((u8*)fn_802D6A9C())[0x171] == 1) {
+            if (*(u8*)(this_ + 0x234) == 0 && ((u8*)GetAreaManager())[0x171] == 1) {
                 return 1;
             }
             *(u8*)(this_ + 0x234) = 0;
             return 0;
         }
-        if (*(u8*)(this_ + 0x234) == 0 && (cellType != 0x22 || ((u8*)fn_802D6A9C())[0x170] == 1)) {
+        if (*(u8*)(this_ + 0x234) == 0 && (cellType != 0x22 || ((u8*)GetAreaManager())[0x170] == 1)) {
             return 1;
         }
         if (*(u8*)(this_ + 0x234) == 1) {

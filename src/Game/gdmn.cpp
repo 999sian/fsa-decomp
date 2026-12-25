@@ -107,7 +107,7 @@ extern "C" void* fn_80212AC0(void);
 extern "C" void fn_80212AF0(void* registry, void* posPtr);
 extern "C" void v04__5ActorFv(void* this_);
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
@@ -126,7 +126,7 @@ static inline f32 gdmnCos(s16 v) {
     return JMath::sincosTable_.mTable[static_cast<u16>(v) >> (16U - 11)].second;
 }
 
-#define GDMN_TINT(E)     if ((((u8*)fn_802D6A9C()) + 0x10000)[0x31f2] == 1) {         (E)->setGlobalPrmColor(this_->mColorR, this_->mColorG, this_->mColorB);     }
+#define GDMN_TINT(E)     if ((((u8*)GetAreaManager()) + 0x10000)[0x31f2] == 1) {         (E)->setGlobalPrmColor(this_->mColorR, this_->mColorG, this_->mColorB);     }
 
 static inline void gdmnFollow(GdmnActor* this_) {
     JPABaseEmitter* e = this_->mSandEmitter;
@@ -325,7 +325,7 @@ extern "C" void fn_80183CF8(GdmnActor* this_) {
     this_->mColorR = 0;
     this_->mColorG = 0;
     this_->mColorB = 0;
-    if (*((u8*)fn_802D6A9C() + 0x131f2) == 1) {
+    if (*((u8*)GetAreaManager() + 0x131f2) == 1) {
         u8 c[4];
         fn_8018330C((u32*)c);
         this_->mColorBytes[0] = c[0];

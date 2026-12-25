@@ -42,7 +42,7 @@ static JGeometry::TVec3<f32> sPlayerPositions[4];
 // Small (inline-style) accessors.
 extern void* lbl_8053AAF8;
 extern "C" void fn_80134DE4(void* game, void* a, void* b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D79E8(void* mgr, void* a, void* b, f32 x, f32 y);
 
 struct GnonVec { f32 x, y, z; };
@@ -61,7 +61,7 @@ extern "C" void fn_80196D24(f32* v, f32 x, f32 y) { v[0] = x; v[1] = y; }
 extern "C" void fn_80196D30(void* a, void* b) { fn_80134DE4(lbl_8053AAF8, a, b); }
 extern "C" f32* fn_80196D60(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; return v; }
 extern "C" void fn_80196D70(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
-extern "C" void fn_80196D8C(void* a, void* b, f32 x, f32 y) { fn_802D79E8(fn_802D6A9C(), a, b, x, y); }
+extern "C" void fn_80196D8C(void* a, void* b, f32 x, f32 y) { fn_802D79E8(GetAreaManager(), a, b, x, y); }
 
 struct ActorVt_gnon {
     virtual void v0();

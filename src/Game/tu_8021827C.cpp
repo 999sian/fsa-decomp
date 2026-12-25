@@ -47,7 +47,7 @@ static DtorChain sChain7;
 static DtorChain sChain8;
 
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_801CE010(void*, void*);
 extern "C" void fn_8030C210(void*, void*);
 extern u8* lbl_8053AB10;
@@ -62,7 +62,7 @@ extern "C" void fn_8021827C(u8* p) {
     u8 buf[0x10];
     if (*(s32*)(p + 0x248) != 0) {
         s32 kind = *(s32*)(p + 4);
-        u8* mgr = fn_802D6A9C();
+        u8* mgr = GetAreaManager();
         f32* b;
         if (kind < 8) b = (f32*)(mgr + 0xcc);
         else b = (f32*)(mgr + 0xdc);

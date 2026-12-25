@@ -51,7 +51,7 @@ extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, s32 id, void* ext);
 extern "C" s32 getMapCellType(void* pos, s32 room);
 extern "C" u16 getMapTileId(void* pos, s32 room);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" s32 lbl_80541B68;
 extern "C" s32 lbl_80541B6C;
 extern "C" const f32 lbl_80541B74;
@@ -107,7 +107,7 @@ static inline void spawnHitMark(char* this_) {
 }
 
 static inline u8 roomMoveFlag(s32 room) {
-    const u8* __restrict state = (u8*)fn_802D6A9C() + 0x10000;
+    const u8* __restrict state = (u8*)GetAreaManager() + 0x10000;
     return state[room + 0x31df];
 }
 
@@ -404,20 +404,20 @@ extern "C" s32 fn_803245DC(char* actor, s32 room, void* position) {
             return 0;
         }
         if (tileKind == 0x25) {
-            if (*(s32*)(actor + 0x250) == 0 && ((u8*)fn_802D6A9C())[0x171] == 0) {
+            if (*(s32*)(actor + 0x250) == 0 && ((u8*)GetAreaManager())[0x171] == 0) {
                 return 1;
             }
             *(s32*)(actor + 0x250) = 0;
             return 0;
         }
         if (tileKind == 0x26) {
-            if (*(s32*)(actor + 0x250) == 0 && ((u8*)fn_802D6A9C())[0x171] == 1) {
+            if (*(s32*)(actor + 0x250) == 0 && ((u8*)GetAreaManager())[0x171] == 1) {
                 return 1;
             }
             *(s32*)(actor + 0x250) = 0;
             return 0;
         }
-        if (*(s32*)(actor + 0x250) == 0 && (tileKind != 0x22 || ((u8*)fn_802D6A9C())[0x170] == 1)) {
+        if (*(s32*)(actor + 0x250) == 0 && (tileKind != 0x22 || ((u8*)GetAreaManager())[0x170] == 1)) {
             return 1;
         }
         if (*(s32*)(actor + 0x250) != 0) {
@@ -434,7 +434,7 @@ extern "C" s32 fn_803245DC(char* actor, s32 room, void* position) {
     return 0;
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" const f32 lbl_80541B74;
 extern "C" const f32 lbl_80541B78;
@@ -505,11 +505,11 @@ extern "C" void Projectile_Init(char* self) {
     *(u32*)(self + 0x240) = 500;
     *(f32*)(self + 0x274) = lbl_80541B78;
     room = *(s32*)(self + 4);
-    const u8* __restrict stage = (u8*)fn_802D6A9C() + 0x10000;
+    const u8* __restrict stage = (u8*)GetAreaManager() + 0x10000;
     *(u8*)(self + 0x278) = stage[room + 0x31df];
     if (*(u16*)(self + 0x94) == 1) {
         room = *(s32*)(self + 4);
-        const u8* __restrict stage2 = (u8*)fn_802D6A9C() + 0x10000;
+        const u8* __restrict stage2 = (u8*)GetAreaManager() + 0x10000;
         if (stage2[room + 0x31df] == 0) {
             {
             /* random [0,1) from the game's LCG */

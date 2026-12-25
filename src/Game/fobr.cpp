@@ -43,7 +43,7 @@ extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_801CC8E4(void* actor);
 extern "C" const f32 lbl_8053F9D4;
 extern "C" const f32 lbl_8053F9D8;
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 struct FobrVec { f32 x, y, z; };
 
 // ---- Fobr_ctor_8020BE40.cpp ----
@@ -186,14 +186,14 @@ extern "C" void fn_8020B74C(u8* this_) {
     v07__5ActorFv(this_);
 }
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_8030C210(void* mgr, f32* pos);
 extern "C" const f32 lbl_8053F9D0;
 #pragma gen_fsel on
 extern "C" void fn_8020B798(u8* param_1) {
     if (*(s32*)(param_1 + 0x248) != 0) {
         s32 room = *(s32*)(param_1 + 0x4);
-        u8* base = (u8*)fn_802D6A9C();
+        u8* base = (u8*)GetAreaManager();
         f32* box;
         if (room < 8) {
             box = (f32*)(base + 0xcc);
@@ -243,7 +243,7 @@ extern "C" s32 fn_8020B918(u8* this_) {
             void* actor = ActorPool_GetByHandle(GetActorPool(), id);
             if (actor != 0) {
                 room = *(s32*)(this_ + 0x4);
-                u8* base = (u8*)fn_802D6A9C() + 0x10000;
+                u8* base = (u8*)GetAreaManager() + 0x10000;
                 if ((base + room)[0x31df] == 0 && *(f32*)(this_ + 0x14) > lbl_8053F9D8 &&
                     fn_801CC8E4(actor)) {
                 } else {
@@ -315,14 +315,14 @@ extern "C" void fn_8020BC2C() {
 }
 
 extern "C" u32 Actor_ApplyHit(void*, u32, void*, u32, u32, u32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" const f32 lbl_8053F9D4;
 extern "C" void fn_8020BC30(void* this_) {
     char* p = (char*)this_;
     switch (*(s32*)(p + 0x248)) {
     case 2: {
         s32 kind = *(s32*)(p + 0x4);
-        char* record = (char*)fn_802D6A9C();
+        char* record = (char*)GetAreaManager();
         f32* r = (f32*)((kind < 8) ? (record + 0xcc) : (record + 0xdc));
         if (*(f32*)(p + 0xc) < r[0] - lbl_8053F9D4 || *(f32*)(p + 0x10) < r[1] - lbl_8053F9D4 ||
             *(f32*)(p + 0xc) > lbl_8053F9D4 + r[2] || *(f32*)(p + 0x10) > lbl_8053F9D4 + r[3]) {
@@ -344,7 +344,7 @@ extern "C" void fn_8020BCE4(char* this_) {
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* p, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" const f32 lbl_8053F9DC;
 extern char lbl_8053A170[8];
 #pragma opt_lifetimes off
@@ -380,7 +380,7 @@ extern "C" void fn_8020BD00(void* this_) {
     fn_801D2608(p + 0x270, lbl_8053A170, 1);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     kind = *(s32*)(p + 0x4);
-    record = (char*)fn_802D6A9C();
+    record = (char*)GetAreaManager();
     r = (f32*)((kind < 8) ? (record + 0xcc) : (record + 0xdc));
     ((JGeometry::TVec3<f32>*)(p + 0xc))->set(0.5f * (r[0] + r[2]), 0.5f * (r[1] + r[3]), 0.0f);
 }

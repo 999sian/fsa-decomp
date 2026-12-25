@@ -39,7 +39,7 @@ extern "C" void fn_802A8280(void)
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
 extern "C" void* gSoundMgr;
-extern "C" u8* fn_802D6A9C();
+extern "C" u8* GetAreaManager();
 extern "C" void fn_801F0D20(void*,s32);
 extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" s32 Game_CountActivePlayers(void*);
@@ -95,7 +95,7 @@ static inline void SpawnPosAround(Vec* pos, ActorExt* a, f32 radius) {
 
 /* Byte 0x131df + room: the room is seen from the side. */
 static inline u8 SpawnRoomIsSide(s32 room) {
-    u8* rooms=fn_802D6A9C();
+    u8* rooms=GetAreaManager();
     return rooms[room+0x131df];
 }
 
@@ -107,7 +107,7 @@ static inline void SpawnPosInBox(Vec* pos, f32* box) {
 
 /* The bounds of a room: a TV room (0-7) or a GBA room. */
 static inline f32* SpawnRoomBox(s32 room) {
-    u8* rooms=fn_802D6A9C();
+    u8* rooms=GetAreaManager();
     return room<8?(f32*)(rooms+0xcc):(f32*)(rooms+0xdc);
 }
 
@@ -237,7 +237,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
         if(a->m244==1){ u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
         SpawnPosInBox(&pos,box);
         s32 room=a->field_04;
-        if(*(u8*)((u32)fn_802D6A9C()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=0.0f;}
+        if(*(u8*)((u32)GetAreaManager()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=0.0f;}
         if((s32)a->m248==0){
             if(a->m244==1){
                 s32 handle=Actor_CreateByID(GetActorPool(),0x48424d42,a->field_04,&pos,3,-1,-1);
@@ -261,7 +261,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
         if((s32)a->m248>0)--a->m248;
         if(a->m24C>0)--a->m24C;
         if(a->m230!=4 && (s32)a->m23C>=a->m240){
-            fn_802D8050(fn_802D6A9C(),(a->field_90>>22)&31,1,255);
+            fn_802D8050(GetAreaManager(),(a->field_90>>22)&31,1,255);
             a->detach();
         }
     }

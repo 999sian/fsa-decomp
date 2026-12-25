@@ -134,7 +134,7 @@ extern "C" void fn_80230534(s32);
 extern "C" void fn_8022B278();
 extern "C" void fn_801F0D20(void*,s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D8050(void*,s32,s32,s32);
 extern "C" u8 fn_8023061C(s32,s32);
 extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
@@ -273,7 +273,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             p->audio=*(s32*)(gSoundMgr+0x58);
             Sound_StartBgm(gSoundMgr,0x1000007,1,0);
             u32 flag=p->flag;
-            if(flag)fn_802D8050(fn_802D6A9C(),flag,1,0xff);
+            if(flag)fn_802D8050(GetAreaManager(),flag,1,0xff);
         }
         break;
     case 4:
@@ -395,7 +395,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
 }
 #pragma opt_lifetimes reset
 extern "C" s32 Game_CountActivePlayers(void* game);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7844(void* mgr, s32 flag, s32 idx);
 extern void* lbl_8053AAF8;
 extern u32 lbl_80543F18;
@@ -405,9 +405,9 @@ extern "C" void fn_801003F4(s32* this_) {
     s32 count = Game_CountActivePlayers(lbl_8053AAF8);
     for (s32 i = 0; i < count; i++) {
         if (this_[0x94 + i] == 0) {
-            fn_802D7844(fn_802D6A9C(), 1, i);
+            fn_802D7844(GetAreaManager(), 1, i);
         } else {
-            fn_802D7844(fn_802D6A9C(), 0, i);
+            fn_802D7844(GetAreaManager(), 0, i);
         }
     }
     for (; k != count; k++) {

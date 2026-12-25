@@ -48,7 +48,7 @@ extern "C" u32 fn_80236100(s32 i);
 extern "C" u32 fn_802375B0(s32 i);
 extern u8* lbl_8053AED0;
 extern u8* lbl_8053AEC8;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_8022AF5C(void);
 extern "C" u8 fn_8022B1AC(void);
 extern "C" u8 fn_8022B160(void);
@@ -1568,7 +1568,7 @@ extern "C" void fn_8041E3B4(u8* this_, u32 idx) {
         this_[0x28f] &= ~mask;
         return;
     }
-    if (((u8*)fn_802D6A9C())[0x131ef] != 0 || fn_8022AF5C() != 0 || fn_8022B1AC() != 0 || fn_8022B160() != 0) {
+    if (((u8*)GetAreaManager())[0x131ef] != 0 || fn_8022AF5C() != 0 || fn_8022B1AC() != 0 || fn_8022B160() != 0) {
         this_[0x28f] &= ~mask;
         this_[0x293] |= (u8)bit;
         return;

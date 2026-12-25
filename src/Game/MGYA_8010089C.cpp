@@ -251,7 +251,7 @@ extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
 extern "C" void fn_8022B22C();
 extern "C" void fn_8043CB24(void*, s32, s32, s32, s32, s32, f32, f32, f32);
 extern "C" void fn_801F0D20(void*, s32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_80458508(void*, s32);
@@ -429,7 +429,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m230 = 5;
             this_->m234 = 0;
             fn_801F0D20(this_, 0x3a);
-            fn_802D8050(fn_802D6A9C(), this_->m248, 1, 0xff);
+            fn_802D8050(GetAreaManager(), this_->m248, 1, 0xff);
             this_->m240 = *(u32*)(gSoundMgr + 0x58);
             Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
         }
@@ -458,7 +458,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m234 = 0;
             fn_801F0D20(this_, 0x3b);
             fn_80458508(gSoundMgr, 0);
-            fn_802D8050(fn_802D6A9C(), this_->m248, 0, 0xff);
+            fn_802D8050(GetAreaManager(), this_->m248, 0, 0xff);
             this_->m247 = 2;
         }
         break;
@@ -538,9 +538,9 @@ extern "C" void fn_80100D28(MGYA* this_) {
                 if (best != 0) {
                     for (int i = 0; i < this_->m244; i++) {
                         if (best == this_->m268[i]) {
-                            fn_802D7844(fn_802D6A9C(), 1, i);
+                            fn_802D7844(GetAreaManager(), 1, i);
                         } else {
-                            fn_802D7844(fn_802D6A9C(), 0, i);
+                            fn_802D7844(GetAreaManager(), 0, i);
                         }
                     }
                 }

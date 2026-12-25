@@ -14,7 +14,7 @@ extern f32 lbl_80540AD8;
 
 extern "C" char lbl_804A886C[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void fn_802D6A9C(void);
+extern "C" void GetAreaManager(void);
 extern "C" void fn_802D9FBC(void);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void Actor_PlaySound(void*, u32, s32);
@@ -98,7 +98,7 @@ extern "C" Actor* fn_802B7C78(Actor* p, s16 n) {
 }
 
 extern "C" void fn_802B7CD8(void* this_) {
-    fn_802D6A9C();
+    GetAreaManager();
     fn_802D9FBC();
     ((ActorSlot9*)this_)->slot9();
 }

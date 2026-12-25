@@ -113,7 +113,7 @@ extern "C" void fn_802A4780(Unk802A4780* this_) {
     }
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 
 struct GoalBox {
     f32 x0;
@@ -329,7 +329,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                     }
                 }
             }
-            fn_802D8050(fn_802D6A9C(), this_->mSwitch, 1, 0xff);
+            fn_802D8050(GetAreaManager(), this_->mSwitch, 1, 0xff);
             this_->mState = 2;
             this_->mFairyTimer = 230;
             this_->mTimer = 300;
@@ -396,7 +396,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 this_->mTimer = 400;
                 this_->mState = 4;
                 lbl_8053AED0[0xdc] |= 0x10;
-                fn_802D7970(fn_802D6A9C(), 30);
+                fn_802D7970(GetAreaManager(), 30);
                 Sound_StartBgm(gSoundMgr, 0x1000001, 1, 0);
                 fn_801365C8(lbl_8053AAF8, 0);
                 pos.z = this_->mPos.z;
@@ -445,7 +445,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                         }
                     }
                     if (ready == 4) {
-                        for (j = 0, next = 0; j < 4; j++) {
+                        for (next = j = 0; j < 4; j++) {
                             if (next == this_->mPlayer[slot]) {
                                 next++;
                             }
@@ -462,7 +462,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                         this_->mTimer = 400;
                         this_->mState = 4;
                         lbl_8053AED0[0xdc] |= 0x10;
-                        fn_802D7970(fn_802D6A9C(), 30);
+                        fn_802D7970(GetAreaManager(), 30);
                         Sound_StartBgm(gSoundMgr, 0x1000001, 1, 0);
                         fn_801365C8(lbl_8053AAF8, 0);
                         pos.z = this_->mPos.z;
@@ -702,7 +702,7 @@ extern "C" void* fn_802A64E8(void* this_, short how) {
     return this_;
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D752C(void*, s32);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" void fn_8022ADE4(void);
@@ -747,8 +747,8 @@ extern "C" void fn_802A6600(Goal* this_) {
     if (offset & 2) {
         this_->mPos.y += 8.0f;
     }
-    fn_802D752C(fn_802D6A9C(), 1);
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D752C(GetAreaManager(), 1);
+    fn_802D7440(GetAreaManager(), 0);
     fn_8022ADE4();
     s32 total = 0;
     for (s32 j = 0; j < 4; j++) {

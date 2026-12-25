@@ -37,7 +37,7 @@ extern "C" int GetPlayerRoom(int);
 extern "C" u8 IsGbaRoom(int);
 extern "C" u8 fn_801ED7B0(void*);
 extern "C" void fn_8043D874(void*, s32, s32, s32);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7844(void*, s32, s32);
 extern "C" void fn_802162B8(void*, s32, s32);
 extern "C" void fn_801ED3DC(void*, s32, s32);
@@ -91,7 +91,7 @@ static inline void Hrmn_stepLineUp(HrmnLineUp* lineUp, s32 player, s32 place) {
             } else if (lineUp->mFramesLeft == HRMN_LINE_UP_FRAMES) {
                 fn_80230498(i, &pos, currentFrame, 0xff, -0x80, -0x80, 1);
             } else {
-                u8* room = (u8*)fn_802D6A9C();
+                u8* room = (u8*)GetAreaManager();
                 f32 targetY = *(f32*)(room + 0xd0) + rowY;
                 f32 targetX = 32.0f + *(f32*)(room + 0xcc);
                 f32 framesLeft = (f32)lineUp->mFramesLeft;
@@ -218,7 +218,7 @@ extern "C" void fn_80215BCC(const HrmnTable* t, int idx) {
         u8 b = t->mEntry[idx].m21;
         base[*(s32*)(base + 0x10) * 0xc8 + 0x79] = a;
         base[*(s32*)(base + 0x10) * 0xc8 + 0x78] = b;
-        fn_802D7844(fn_802D6A9C(), 1, t->mEntry[idx].mA);
+        fn_802D7844(GetAreaManager(), 1, t->mEntry[idx].mA);
     }
 }
 #pragma opt_propagation reset

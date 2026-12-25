@@ -38,7 +38,7 @@ extern "C" int fn_8022EA0C(int);
 extern "C" int GetPlayerRoom(int);
 extern "C" u8 fn_80234950(int id);
 extern "C" u8 fn_80234ECC(int id);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" f32* GetPlayerPosition(int);
 extern "C" void fn_8030B97C(u8*);
 
@@ -207,13 +207,13 @@ extern "C" int fn_8030B570(u8* p, int* outX, int* outY) {
             y -= (int)pos[2];
         }
     } else {
-        u8* a = fn_802D6A9C();
-        u8* b = fn_802D6A9C();
+        u8* a = GetAreaManager();
+        u8* b = GetAreaManager();
         f32* pos = GetPlayerPosition(id);
         f32 d = pos[0] - *(f32*)(a + 0xcc);
         x = (int)(*(f32*)(b + 0xdc) + d);
-        a = fn_802D6A9C();
-        b = fn_802D6A9C();
+        a = GetAreaManager();
+        b = GetAreaManager();
         pos = GetPlayerPosition(id);
         d = pos[1] - *(f32*)(a + 0xd0);
         y = (int)(*(f32*)(b + 0xe0) + d);

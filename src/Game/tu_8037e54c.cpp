@@ -6,7 +6,7 @@
 #include "Game/MessageWindow.h"
 #include "Game/UiConfig.h"
 extern "C" s32 fn_8022EA0C(s32);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void*, u8);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_8022CAF8(s32);
@@ -876,7 +876,7 @@ extern "C" u8 fn_8038C678(s32 a, u32 id, s32 payload, s32 room, const JGeometry:
     u32 index=messageIndexById(id);
 index=fn_80383EB0(p,index);
 id=gMsgMgr->p8->inf.entries[index].id;
-    if(fn_802D46D8(fn_802D6A9C(),p,index,0)==1) {
+    if(fn_802D46D8(GetAreaManager(),p,index,0)==1) {
 s32 q=resolvePlayer(p);
 Inf1* inf=&gMsgMgr->p8->inf;
 char* e=(char*)inf+inf->size+inf->entries[index].offset+8;
@@ -1043,7 +1043,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
         case 7: {
             yes = *(s32*)(cmd + 6);
             no = *(s32*)(cmd + 10);
-            if (isRoomSwitchSet(fn_802D6A9C(), cmd[5])) p = yes;
+            if (isRoomSwitchSet(GetAreaManager(), cmd[5])) p = yes;
             else p = no;
             break;
         }
@@ -1146,7 +1146,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
             u8 which;
             if (index >= 1 && index <= 4) which = index - 1;
             else which = player;
-            if (fn_802D7E5C(fn_802D6A9C(), which, bit)) p = yes; else p = no;
+            if (fn_802D7E5C(GetAreaManager(), which, bit)) p = yes; else p = no;
             break;
         }
         case 42: {
@@ -2114,7 +2114,7 @@ extern "C" void MsgSub_Update(void* p);
 extern "C" s32 fn_8030AAF4(s32 i);
 extern "C" void* fn_80309D6C(void* p, s32 id, s32 mask);
 extern void* lbl_8053AD30;
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void* p, u8 id);
 extern "C" void fn_802D8050(void* p, u8 id, s32 on, s32 v);
 extern "C" s32 Game_CountActivePlayers(void* p);
@@ -2174,14 +2174,14 @@ extern "C" void MsgMgr_Update() {
         }
         if (seconds + minutes * 60 > mgr->w48) {
             if (mgr->beb) {
-                if (!isRoomSwitchSet(fn_802D6A9C(), mgr->bea)) {
+                if (!isRoomSwitchSet(GetAreaManager(), mgr->bea)) {
                     frames = gMsgMgr->bea;
-                    fn_802D8050(fn_802D6A9C(), frames, 1, 0xff);
+                    fn_802D8050(GetAreaManager(), frames, 1, 0xff);
                 }
             } else {
-                if (isRoomSwitchSet(fn_802D6A9C(), mgr->bea) == 1) {
+                if (isRoomSwitchSet(GetAreaManager(), mgr->bea) == 1) {
                     frames = gMsgMgr->bea;
-                    fn_802D8050(fn_802D6A9C(), frames, 0, 0xff);
+                    fn_802D8050(GetAreaManager(), frames, 0, 0xff);
                 }
             }
         }
@@ -2323,10 +2323,10 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
     id = fn_80383EB0(p, id);
     u16 flags16 = (u16)flags;
     if (!(flags & 0x20)) {
-        if (fn_802D46D8(fn_802D6A9C(), p, id, 0) == 1) {
+        if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) {
             return 0;
         }
-    } else if (fn_802D46D8(fn_802D6A9C(), p, id, 0) == 1) {
+    } else if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) {
         s32 q = resolvePlayer(p);
         Inf1* inf = &gMsgMgr->p8->inf;
         s8* e = (s8*)inf + (inf->size + inf->entries[id].offset + 8);
@@ -2577,11 +2577,11 @@ static inline void turnPage(s32 p) {
 }
 // Marks message id as read by p.
 static inline void markRead(s32 p, u32 id) {
-    fn_802D46D8(fn_802D6A9C(), p, id, 1);
+    fn_802D46D8(GetAreaManager(), p, id, 1);
 }
 // Marks the message sub shows as read by p.
 static inline void markSubRead(s32 p, u8* sub) {
-    fn_802D46D8(fn_802D6A9C(), p, *(u32*)(sub + 0x20), 1);
+    fn_802D46D8(GetAreaManager(), p, *(u32*)(sub + 0x20), 1);
 }
 #pragma opt_lifetimes on
 extern "C" u8 fn_80384C58(s32 p, s32 q) {
@@ -2946,8 +2946,8 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
     if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) return 0;
     id = fn_80383EB0(p, id);
     if (id == 0xea || id == 0xeb) {
-        if (fn_802D46D8(fn_802D6A9C(), p, id, 0) == 1) return 0;
-    } else if (fn_802D46D8(fn_802D6A9C(), p, id, 0) == 1) {
+        if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) return 0;
+    } else if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) {
         s32 q = resolvePlayer(p);
         Inf1* inf = &gMsgMgr->p8->inf;
         char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;

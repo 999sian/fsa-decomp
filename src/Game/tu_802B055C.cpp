@@ -51,7 +51,7 @@ extern "C" void fn_802B055C(char* p) {
     LightRenderer_DrawShadow(*(void**)((char*)lbl_8053AB10 + 0x2c), room, &pos, color, size);
 }
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void*, u32);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, u32, s32);
@@ -65,7 +65,7 @@ extern "C" void fn_802B0644(char* p) {
 SwitchFireActor* self = (SwitchFireActor*)p;
 switch (self->mState) {
 case 0:
-if ((u8)self->v11() || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[0]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[1]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[2])) {
+if ((u8)self->v11() || isRoomSwitchSet(GetAreaManager(), self->mSwitchIds[0]) || isRoomSwitchSet(GetAreaManager(), self->mSwitchIds[1]) || isRoomSwitchSet(GetAreaManager(), self->mSwitchIds[2])) {
 self->mBurning = 1;
 if (!self->mEmitters[1]) self->mEmitters[1] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 190, 0, 0, 0, 0, 1);
 if (!self->mEmitters[2]) self->mEmitters[2] = (JPABaseEmitter*)SpawnParticleEffect(self->mRoom, &self->mPos, lbl_805409A0, 191, 0, 0, 0, 0, 1);
@@ -75,7 +75,7 @@ if (!self->mEmitters[4]) self->mEmitters[4] = (JPABaseEmitter*)SpawnParticleEffe
 Actor_PlaySound(self, 0x30005, 0); Actor_PlaySound(self, 0x30023, 0); self->mState = 1;
 } break;
 case 1:
-if (!((u8)self->v11() || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[0]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[1]) || isRoomSwitchSet(fn_802D6A9C(), self->mSwitchIds[2]))) {
+if (!((u8)self->v11() || isRoomSwitchSet(GetAreaManager(), self->mSwitchIds[0]) || isRoomSwitchSet(GetAreaManager(), self->mSwitchIds[1]) || isRoomSwitchSet(GetAreaManager(), self->mSwitchIds[2]))) {
 self->mBurning = 0;
 if (self->mEmitters[1]) { self->mEmitters[1]->becomeInvalidEmitter(); self->mEmitters[1] = 0; }
 if (self->mEmitters[2]) { self->mEmitters[2]->becomeInvalidEmitter(); self->mEmitters[2] = 0; }

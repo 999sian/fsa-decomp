@@ -169,7 +169,7 @@ extern "C" void fn_801A81F4(Hbb2Actor* this_) {
     self->pos.z = savedZ;
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void Actor_FindNearestPlayer(void* self, s32 room, u16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" Hbb2Vec* GetPlayerPosition(s32 idx);
@@ -207,7 +207,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
         }
         this_->mIsActivated = 1;
     }
-    if (fn_802DCD0C(fn_802D6A9C())) {
+    if (fn_802DCD0C(GetAreaManager())) {
         if (this_->mWasUnpaused == 1) {
             this_->mActiveFlag = 0;
             return;

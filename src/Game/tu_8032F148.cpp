@@ -6,7 +6,7 @@
 #include "JSystem/JGeometry/Box.h"
 #include "Game/Cucco.h"
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
@@ -110,7 +110,7 @@ extern "C" void fn_8032F148(void* unused, s32 handle, u16* outAngle, s32* outQua
         } else {
             JGeometry::TBox2<f32> screen;
             s32 playerRoom = GetPlayerRoom(player);
-            char* mgr = (char*)fn_802D6A9C();
+            char* mgr = (char*)GetAreaManager();
             const JGeometry::TBox2<f32>* box;
             if (playerRoom < 8) box = (JGeometry::TBox2<f32>*)(mgr + 0xcc);
             else box = (JGeometry::TBox2<f32>*)(mgr + 0xdc);
@@ -407,7 +407,7 @@ extern "C" void fn_8032F96C(char* this_) {
                         speed = lbl_80541ED0;
                     }
                     s32 room = *(s32*)(this_ + 4);
-                    if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 0 || lbl_80541E9C == *(f32*)(this_ + 0x2b4)) {
+                    if (((RoomMgr131DF*)GetAreaManager())->flag(room) == 0 || lbl_80541E9C == *(f32*)(this_ + 0x2b4)) {
                         acc->x = speed * JMath::sincosTable_.sinShort(ang);
                         acc->y = speed * JMath::sincosTable_.cosShort(ang);
                     } else {
@@ -433,7 +433,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
             }
             s32 room = *(s32*)(this_ + 4);
-            if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 1) {
+            if (((RoomMgr131DF*)GetAreaManager())->flag(room) == 1) {
                 if (*(s32*)(this_ + 0x23c) <= 0) {
                     acc->y += *(f32*)(this_ + 0x2b4);
                 }
@@ -509,7 +509,7 @@ extern "C" void fn_8032F96C(char* this_) {
                     speed = lbl_80541EE8;
                 }
                 s32 room = *(s32*)(this_ + 4);
-                if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 0 || lbl_80541E9C == *(f32*)(this_ + 0x2b4)) {
+                if (((RoomMgr131DF*)GetAreaManager())->flag(room) == 0 || lbl_80541E9C == *(f32*)(this_ + 0x2b4)) {
                     acc->x = speed * JMath::sincosTable_.sinShort(ang);
                     acc->y = speed * JMath::sincosTable_.cosShort(ang);
                 } else {
@@ -529,7 +529,7 @@ extern "C" void fn_8032F96C(char* this_) {
                     fn_8043D67C(lbl_8053AED0, 0x1b6, 0, 0);
                     *(u8*)(this_ + 0x2a0) = 0;
                 }
-                char* m = (char*)fn_802D6A9C();
+                char* m = (char*)GetAreaManager();
                 JGeometry::TVec3<f32> p;
                 p.z = lbl_80541EEC;
                 switch ((s32)(lbl_80541EF0 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)))) {
@@ -557,7 +557,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 Actor_CreateByID(GetActorPool(), 'NIWA', 0, &p, (*(u8*)(this_ + 0x2a1) << 12) | 1, -1, -1);
             }
             s32 room = *(s32*)(this_ + 4);
-            if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 1) {
+            if (((RoomMgr131DF*)GetAreaManager())->flag(room) == 1) {
                 acc->y += *(f32*)(this_ + 0x2b4);
                 if (lbl_80541E9C == *(f32*)(this_ + 0x2b4)) {
                     *(u8*)(this_ + 0x2a9) = 0;
@@ -583,7 +583,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 *(s32*)(this_ + 0x23c) = 0x12;
                 acc->set(*vel);
                 s32 room = *(s32*)(this_ + 4);
-                if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 1) {
+                if (((RoomMgr131DF*)GetAreaManager())->flag(room) == 1) {
                     pos->y -= pos->z;
                     pos->z = lbl_80541E9C;
                     acc->y -= acc->z;
@@ -707,7 +707,7 @@ extern "C" void fn_8032F96C(char* this_) {
                     if (GetPlayerRoom(*(u16*)(this_ + 0x94)) < 8) {
                         *(s32*)(this_ + 4) = GetPlayerRoom(*(u16*)(this_ + 0x94));
                         s32 q = GetPlayerRoom(*(u16*)(this_ + 0x94));
-                        char* m = (char*)fn_802D6A9C();
+                        char* m = (char*)GetAreaManager();
                         f32* box;
                         if (q < 8) box = (f32*)(m + 0xcc);
                         else box = (f32*)(m + 0xdc);
@@ -844,7 +844,7 @@ extern "C" void fn_8032F96C(char* this_) {
             if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c))) {
                 *(s32*)(this_ + 4) = GetPlayerRoom(*(s32*)(this_ + 0x25c));
                 s32 q = GetPlayerRoom(*(s32*)(this_ + 0x25c));
-                char* m = (char*)fn_802D6A9C();
+                char* m = (char*)GetAreaManager();
                 f32* box;
                 if (q < 8) box = (f32*)(m + 0xcc);
                 else box = (f32*)(m + 0xdc);
@@ -1140,7 +1140,7 @@ static inline f32 enemyDistance(const f32* a, const f32* b) {
     dist = JGeometry::TUtil<f32>::sqrt(dist);
     return dist;
 }
-static inline u8 enemyRoomFlag(s32 room) { return ((RoomMgr131DF*)fn_802D6A9C())->flag(room); }
+static inline u8 enemyRoomFlag(s32 room) { return ((RoomMgr131DF*)GetAreaManager())->flag(room); }
 
 struct ActorPool80331 {
     char* get(s32 i) { return mList[i]; }
@@ -1283,7 +1283,7 @@ extern "C" void fn_80331E6C(char* enemy) {
 
 extern "C" unsigned char fn_801F2618(char* a, float* out, unsigned int c);
 extern "C" int fn_801F11B4(char* a);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 #pragma opt_propagation off
 extern "C" unsigned char fn_80332378(char* this_) {
     unsigned char r;
@@ -1294,7 +1294,7 @@ extern "C" unsigned char fn_80332378(char* this_) {
     if (r == 1) {
         fn_801F11B4(p);
         int id = *(int*)(p + 4);
-        if (*(unsigned char*)((int)fn_802D6A9C() + 0x10000 + id + 0x31df) == 1) {
+        if (*(unsigned char*)((int)GetAreaManager() + 0x10000 + id + 0x31df) == 1) {
             float vy = v[1];
             if (vy < lbl_80541E9C) {
                 *(float*)(p + 0x2bc) = lbl_80541E9C;
@@ -1315,7 +1315,7 @@ extern "C" unsigned char fn_80332378(char* this_) {
             }
         }
         int id = *(int*)(p + 4);
-        if (*(unsigned char*)((int)fn_802D6A9C() + 0x10000 + id + 0x31df) == 1 && *(unsigned char*)(p + 0x2a9) == 1 &&
+        if (*(unsigned char*)((int)GetAreaManager() + 0x10000 + id + 0x31df) == 1 && *(unsigned char*)(p + 0x2a9) == 1 &&
             lbl_80541E9C == *(float*)(p + 0x2b4)) {
             *(float*)(p + 0x40) = lbl_80541E9C;
             *(float*)(p + 0x2bc) = lbl_80541E9C;
@@ -1340,7 +1340,7 @@ extern "C" void fn_803324A8(char* actor) {
     extern int Actor_FindNearestPlayer(char* actor, s32 handle, u16* angle, int* quadrant, f32* distance, int, int, int);
     extern void Actor_PlaySound(char* actor, u32 code, u32 c);
     extern s32 SpawnParticleEffect(u32 room, void* pos, f32 scale, u32 effect, u32, u32, u32, u32, u32);
-    extern unsigned char* fn_802D6A9C(void);
+    extern unsigned char* GetAreaManager(void);
 
     Cucco* cucco = (Cucco*)actor;
     f32 distance = 0.0f;
@@ -1415,7 +1415,7 @@ extern "C" void fn_803324A8(char* actor) {
                     speed = lbl_80541EE8;
                 }
                 s32 room = cucco->room;
-                if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 0 || *(f32*)(actor + 0x2b4) == 0.0f) {
+                if (((RoomMgr131DF*)GetAreaManager())->flag(room) == 0 || *(f32*)(actor + 0x2b4) == 0.0f) {
                     f32 bias = lbl_80541EBC;
                     f32 scale = lbl_80541ED0;
                     f32 spread = lbl_80541F24;
@@ -1500,7 +1500,7 @@ extern "C" void fn_80332A60(char* actor) {
                     cucco->fleeTimer = (s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+200;
                 else
                     cucco->fleeTimer = (s32)(100.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+100;
-                if (*(s32*)((char*)fn_802D6A9C()+4) != 1 || *(s32*)((char*)fn_802D6A9C()+8) != 2)
+                if (*(s32*)((char*)GetAreaManager()+4) != 1 || *(s32*)((char*)GetAreaManager()+8) != 2)
                     cucco->hitsUntilSwarm -= 1;
                 if (cucco->variant == 0)
                     SpawnParticleEffect(cucco->room, (char*)&cucco->position, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
@@ -1563,7 +1563,7 @@ extern "C" void fn_80333078(char* this_) {
 extern "C" void fn_80333148(char* actor) {
     // Initialize the enemy from its spawn flags and aim variant 1 toward a player or the center of the bounds.
     extern unsigned char* lbl_8053AAF8;
-    extern char* fn_802D6A9C(void);
+    extern char* GetAreaManager(void);
     extern int Game_CountActivePlayers(unsigned char*);
     extern int Actor_FindNearestPlayer(char*, void*, u16*, int, int, s32*, int, int);
     extern void fn_8023061C(int, int);
@@ -1698,7 +1698,7 @@ extern "C" void fn_80333148(char* actor) {
         Actor_FindNearestPlayer(enemy, *(void**)(enemy + 0x198), &heading, 0, 0, &targetPlayer, 0, *(s32*)(enemy + 0x28c));
         *(s32*)(enemy + 0x240) = 10;
         if (targetPlayer == -1) {
-            char* bounds = fn_802D6A9C();
+            char* bounds = GetAreaManager();
             f32 dx = 0.5f * (*(f32*)(bounds + 0xcc) - *(f32*)(bounds + 0xd4)) + *(f32*)(bounds + 0xd4) - *(f32*)(enemy + 0xc);
             f32 dy = 0.5f * (*(f32*)(bounds + 0xd0) - *(f32*)(bounds + 0xd8)) + *(f32*)(bounds + 0xd8) - *(f32*)(enemy + 0x10);
             heading = enemyAngle(dx, dy);

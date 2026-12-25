@@ -16,7 +16,7 @@ extern "C" void ReleaseEmitter(u32 p);
 extern "C" u32 SpawnParticleEffect(u32 room, Vec* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(u32 h, Vec* pos, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* self, u32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7584(void* a, void* b, u8 c);
 extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void* lbl_8053AC98;
@@ -192,7 +192,7 @@ extern "C" void fn_803771AC(u8* this_) {
                 }
                 Actor_PlaySound(this_, 0x50065, 0);
                 if (this_[0x265] == 0) {
-                    fn_802D7584(fn_802D6A9C(), *(void**)(this_ + 0x16c), (u8)*(u32*)(this_ + 0x258));
+                    fn_802D7584(GetAreaManager(), *(void**)(this_ + 0x16c), (u8)*(u32*)(this_ + 0x258));
                 }
             }
             } else {

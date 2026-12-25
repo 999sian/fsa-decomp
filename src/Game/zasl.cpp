@@ -23,7 +23,7 @@ extern "C" char lbl_8053A178;
 
 extern "C" void fn_801CE32C(void*);
 extern "C" void fn_801CE5D4(void*);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" bool fn_802265DC(void*, void*, s32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" bool fn_8020D6AC(void*, void*, void*, u32, void*);
@@ -116,7 +116,7 @@ extern "C" bool fn_8020C26C(ItemBase* self, void* a, void* b) {
 #pragma opt_propagation reset
 extern "C" void fn_801CE32C(void*);
 extern "C" void fn_801CE5D4(void*);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" bool fn_802265DC(void*, void*, s32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" bool fn_8020D6AC(void*, void*, void*, u32, void*);
@@ -126,7 +126,7 @@ extern "C" void fn_8020C30C(void* p) {
         fn_801CE32C(p);
     } else {
         s32 off = *(s32*)((char*)p + 4);
-        u8* base = fn_802D6A9C();
+        u8* base = GetAreaManager();
         if (*(u8*)((u32)base + 0x10000 + off + 0x31df) != 0) {
             fn_801CE5D4(p);
         }
@@ -226,7 +226,7 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
     case 2:
         *(s16*)(p + 0x2ae) = fn_801D0280(this_, *(s32*)(p + 0x2a8)) - 0x8000;
         room = *(s32*)(p + 4);
-        stage = fn_802D6A9C();
+        stage = GetAreaManager();
         if (*(u8*)((u32)stage + 0x10000 + room + 0x31df) != 0) {
             if (!fn_801D0DD4(this_) || !fn_801CC9F8(p + 0xc, *(s32*)(p + 4))) {
                 if (*(s16*)(p + 0x2ae) > 0) {
@@ -335,7 +335,7 @@ extern "C" void fn_8020C878(void* this_) {
             detach__5ActorFv(this_);
         } else {
             s32 n = *(s32*)(p + 4);
-            u8* base = fn_802D6A9C();
+            u8* base = GetAreaManager();
             f32* pf;
             if (n < 8) {
                 pf = (f32*)(base + 0xcc);

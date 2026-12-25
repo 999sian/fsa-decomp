@@ -12,7 +12,7 @@
 typedef JGeometry::TVec3<f32> GameLowVec;
 
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, s32 x);
 
 // Actor slot 23 call with a result and one argument.
@@ -1009,7 +1009,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
     s32 mapped = CompanionPlayerIndex(self);
     if (PlayerIsHidden(mapped) || !fn_8023BCD4(CompanionPlayerIndex(self))) self[0x11d] = 0;
     else self[0x11d] = 1;
-    if (fn_802DCD0C(fn_802D6A9C())) {
+    if (fn_802DCD0C(GetAreaManager())) {
         ((SeekCalls*)self)->v31();
         return;
     }
@@ -1047,7 +1047,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
         *(f32*)(self + 0x37c) = 1.0f;
     }
     s32 room = *(s32*)(self + 4);
-    u8* rooms = (u8*)fn_802D6A9C() + 0x10000;
+    u8* rooms = (u8*)GetAreaManager() + 0x10000;
     if (rooms[room + 0x31df]) {
         s32 r27 = 0;
         if (((CompanionCalls*)self)->v47()) r27 = 12;
@@ -1349,10 +1349,10 @@ extern "C" void fn_80124278(u8* self) {
 }
 
 void v01__5ActorFv(void*);
-void* fn_802D6A9C(void);
+void* GetAreaManager(void);
 void fn_802D7440(void*, s32);
 extern "C" void v01__5ActorFv(void*);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" void fn_80124448(u8* self) {
     v01__5ActorFv(self);
@@ -1373,7 +1373,7 @@ extern "C" void fn_80124448(u8* self) {
     *(s32*)(self + 0xb8) = 2;
     ((CompanionCalls*)self)->v26();
     ((CompanionCalls*)self)->v27();
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
     if (self[0x332]) {
         ((CompanionCalls*)self)->v29();
         if (self[0x332]) {

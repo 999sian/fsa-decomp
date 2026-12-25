@@ -53,7 +53,7 @@ struct SwbmResMgr {
 };
 
 extern "C" void fn_8010DF58(void);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void Actor_DrawShadow(s32 room, void* pos, SwbmDrawParam* prm, s32 a, void* name, s32 id, s32 e);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, SwbmDrawParam* prm);
 extern u8* lbl_8053AAF8;
@@ -442,7 +442,7 @@ static inline u8 dmswSpreadPlayers(char* this_) {
 }
 
 static inline void dmswSpawnFlash(char* this_) {
-    DmswRect view = *(DmswRect*)((char*)fn_802D6A9C() + 0xcc);
+    DmswRect view = *(DmswRect*)((char*)GetAreaManager() + 0xcc);
     f32 pos[3];
     f32 cy = view.y1;
     f32 cx = view.x1;
@@ -602,7 +602,7 @@ extern "C" void fn_801D2608(void*, void*, s32);
 extern "C" char lbl_8049DA00[];
 struct DMSWBox4 { f32 a, b, c, d; };
 static inline void spawnDMSWInner(char* p) {
-    DMSWBox4 box = *(DMSWBox4*)((char*)fn_802D6A9C() + 0xCC);
+    DMSWBox4 box = *(DMSWBox4*)((char*)GetAreaManager() + 0xCC);
     f32 pos[3];
     f32 cy = box.d;
     f32 cx = box.c;

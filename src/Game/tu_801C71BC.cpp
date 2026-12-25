@@ -24,7 +24,7 @@ extern "C" void* lbl_8053AAF8;
 extern "C" f32 lbl_8053EEF4;
 extern "C" f32 lbl_8053EF04;
 extern "C" f32 lbl_8053EED4;
-extern "C" TndrG* fn_802D6A9C(void);
+extern "C" TndrG* GetAreaManager(void);
 extern "C" u32 fn_800FD548(void* ring, u8 i);
 extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 c);
 extern "C" void* GetCurrentSlotPtr(void* thisPtr);
@@ -430,7 +430,7 @@ extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
         f32 radius = lbl_8053EEF8;
         s32 room = *(s32*)(this_ + 0x4);
         u8 blocked = 0;
-        TndrG* game = fn_802D6A9C();
+        TndrG* game = GetAreaManager();
         if (game->arr[room] != 0) {
             radius = lbl_8053EEF0 + lbl_8053EDF0;
             JGeometry::TVec3<f32> nodePos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
@@ -482,7 +482,7 @@ extern "C" void fn_801C7EE4(char* this_) {
         return;
     }
     id = *(s32*)(this_ + 0x4);
-    g = fn_802D6A9C();
+    g = GetAreaManager();
     if (!(g->arr[id] != 0 && __fabsf(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x330)) > lbl_8053EEC8) && !ItemBase_IsPathBlocked(this_, this_ + 0xc, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
         return;
     }
@@ -686,7 +686,7 @@ extern "C" void fn_801C844C(char* tender) {
     if (*(u32*)(tender + TENDER_RAIL_FLAGS) & 0x200000) return;
     s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
     // Byte 0x131df + room: the room is seen from the side.
-    u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     if (roomManager[1][room + 0x31df]) {
         fn_801C887C(tender);
         return;
@@ -904,7 +904,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
         *(f32*)(tender + 0x330) = nodePosition.y;
         *(f32*)(tender + 0x334) = nodePosition.z;
         room = *(s32*)(tender + 0x4);
-        TndrG* mgr = fn_802D6A9C();
+        TndrG* mgr = GetAreaManager();
         if (mgr->arr[room]) {
             room = *(s32*)(tender + 0x4);
             if (room == fn_800FE25C(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE) &&
@@ -957,7 +957,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
 
     canMove = 1;
     if (*(u8*)(tender + 0x59b) != 0 ||
-        (currentRoom = *(s32*)(tender + 4), tndrFlagAt(fn_802D6A9C(), currentRoom)) ||
+        (currentRoom = *(s32*)(tender + 4), tndrFlagAt(GetAreaManager(), currentRoom)) ||
         ((*(u32*)(tender + 0x524) & 0x100) && fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE))) {
         canMove = 0;
     }

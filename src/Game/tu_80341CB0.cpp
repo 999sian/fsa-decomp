@@ -51,7 +51,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_8034335C(Actor* a, s32 room, f32* pos);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 flag, f32 a, f32 b);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" u8 fn_8022D75C(s32 i);
@@ -323,8 +323,8 @@ extern "C" void fn_80342850(Actor* a) {
         break;
     case 2:
         if ((u8)a->v11() == 1 || a->v13() == 0) {
-            if (*(s32*)(p + 0x24c) == 1 && *(s32*)((u8*)fn_802D6A9C() + 4) == 1 &&
-                *(s32*)((u8*)fn_802D6A9C() + 8) == 0) {
+            if (*(s32*)(p + 0x24c) == 1 && *(s32*)((u8*)GetAreaManager() + 4) == 1 &&
+                *(s32*)((u8*)GetAreaManager() + 8) == 0) {
                 Actor_DetachFromArea(a);
             }
             *(s32*)(p + 0x230) = 4;
@@ -335,7 +335,7 @@ extern "C" void fn_80342850(Actor* a) {
         break;
     case 4:
         if (*(f32*)(p + 0x14) <= 0.0f) {
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 4), 0, lbl_8054231C, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(s32*)(p + 4), 0, lbl_8054231C, 0.0f);
             JGeometry::TVec3f v = *(JGeometry::TVec3f*)(p + 0xc);
             v.y += lbl_80542320;
             SpawnParticleEffect(*(s32*)(p + 4), (f32*)&v, 0x3cf, 0, -1, 0, 0, 1, lbl_80542324);
@@ -419,15 +419,15 @@ extern "C" void fn_80342850(Actor* a) {
         f32 ny;
         ny = -*(f32*)(p + 0x10);
         nx = -*(f32*)(p + 0xc);
-        *(HitBox*)(p + 0x60) = *(HitBox*)((u8*)fn_802D6A9C() + 0xcc);
+        *(HitBox*)(p + 0x60) = *(HitBox*)((u8*)GetAreaManager() + 0xcc);
         *(f32*)(p + 0x60) += nx;
         *(f32*)(p + 0x64) += ny;
         *(f32*)(p + 0x68) += nx;
         *(f32*)(p + 0x6c) += ny;
         fn_801F2B20(a, 5);
         if (*(s32*)(p + 0x234) <= 0) {
-            if (*(s32*)(p + 0x24c) == 1 && *(s32*)((u8*)fn_802D6A9C() + 4) == 1 &&
-                *(s32*)((u8*)fn_802D6A9C() + 8) == 0) {
+            if (*(s32*)(p + 0x24c) == 1 && *(s32*)((u8*)GetAreaManager() + 4) == 1 &&
+                *(s32*)((u8*)GetAreaManager() + 8) == 0) {
                 a->detach();
             } else {
                 *(u8*)(p + 0x11c) = 0;
@@ -456,7 +456,7 @@ extern "C" void fn_8034335C(Actor* p, s32 room, f32* pos) {
     u8 flags[4];
     s32 i;
 
-    fn_802D79E8(fn_802D6A9C(), room, 0, 1.0f, 0.0f);
+    fn_802D79E8(GetAreaManager(), room, 0, 1.0f, 0.0f);
     fn_80134DE4(lbl_8053AAF8, 3, 0);
     flags[0] = 0;
     flags[1] = 0;

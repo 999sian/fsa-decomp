@@ -75,7 +75,7 @@ extern "C" void fn_80230FD0(s32 idx, s32 v);
 extern "C" void fn_80458F9C(void* mgr, s32 v);
 extern "C" void fn_80458F04(void* mgr, s32 v);
 extern "C" void AnmSeqCtrl_SetSeq(void* this_, s32 a, s32 b, s32 c);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
@@ -136,7 +136,7 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
         break;
     case 4:
         if (this_[2] == 0) {
-            void* mgr = fn_802D6A9C();
+            void* mgr = GetAreaManager();
             fn_802D9FF4(mgr, 9, 0);
             fn_80136798(lbl_8053AAF8, 0xd, 0);
         }

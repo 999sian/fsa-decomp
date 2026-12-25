@@ -15,7 +15,7 @@ static inline void GXTexCoord2f32(f32 s, f32 t) {
 }
 
 extern "C" char* lbl_8053AAF8;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* room);
 
 extern "C" char* lbl_8053AB10;
@@ -459,7 +459,7 @@ extern "C" void fn_80159330(char* p) {
         flag = selected;
     }
     if (flag) {
-        if (fn_802DCD0C(fn_802D6A9C())) {
+        if (fn_802DCD0C(GetAreaManager())) {
             goto fin;
         }
     }

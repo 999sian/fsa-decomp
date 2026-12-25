@@ -62,7 +62,7 @@ extern const f32 lbl_8053EA04;
 extern const s32 lbl_804A3740[];
 extern char* lbl_8053AB10;
 extern void* lbl_8053AAF8;
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 extern "C" void fn_8022FEB8(f32*, s32, s32, s32, s32);
@@ -98,7 +98,7 @@ extern "C" void fn_802DBD60(void*);
 
 static inline void zdcoPlaySound(u8* p) {
     int n = *(s32*)(p + 0x254);
-    if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+    if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
 }
 extern "C" void fn_801B3FC4(u8* p) {
     s32 finalIndex;
@@ -110,7 +110,7 @@ extern "C" void fn_801B3FC4(u8* p) {
         if (*(s32*)(p + 0x25c) == 0) break;
         if ((u8)((Actor*)p)->v11()) {
             int n = *(s32*)(p + 0x254);
-            if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+            if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
             *(u16*)(p + 0x94) = 1;
             break;
         }
@@ -147,7 +147,7 @@ extern "C" void fn_801B3FC4(u8* p) {
         if (*(s32*)(p + 0x25c) == 0) break;
         if (!(u8)((Actor*)p)->v11()) {
             int n = *(s32*)(p + 0x254);
-            if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+            if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
             *(u16*)(p + 0x94) = 1;
             break;
         }
@@ -189,7 +189,7 @@ extern "C" void fn_801B3FC4(u8* p) {
 activate:
         if (*(s32*)(p + 0x258) == 0) {
             int n = *(s32*)(p + 0x254);
-            if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+            if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
             p[0x11c] = 0;
             break;
         }
@@ -277,7 +277,7 @@ activate:
                 int n;
                 fn_801F6884(GetActorPool());
                 n = *(s32*)(p + 0x254);
-                if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+                if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
                 p[0x11c] = 0;
                 break;
             }
@@ -288,7 +288,7 @@ activate:
     }
     case 8:
         if (*(s32*)(p + 0x234) != 0) {
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
             fn_801F0D20(p, 0x50);
             if (*(s32*)(p + 0x234) == 1) {
                 ((Actor*)p)->v10(0xff, 1);
@@ -296,11 +296,11 @@ activate:
         } else if (!(u8)((Actor*)p)->v11()) {
             s32 i;
             int n;
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
             fn_801F0D20(p, 0x50);
             fn_801F6884(GetActorPool());
             n = *(s32*)(p + 0x254);
-            if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+            if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
             fn_80119998(getInstance__10ScreenFadeFv(), 0xc8, 0, 2, 0, 0, 0x64, 0);
             Actor_PlaySound(p, 0x400b7, 0);
             for (i = 0; i < 4; i++) fn_80230FD0(i, 0x10003);
@@ -325,7 +325,7 @@ activate:
             c[0x284] = 1;
             *(f32*)(c + 0x28c) = lbl_8053E9F8;
         }
-        fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
+        fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
         fn_801F0D20(p, 0x50);
         if (*(s32*)(p + 0x234) != 0) break;
         {
@@ -337,8 +337,8 @@ activate:
                 }
             }
         }
-        fn_802D9FF4(fn_802D6A9C(), 0, 9);
-        fn_802DBD60(fn_802D6A9C());
+        fn_802D9FF4(GetAreaManager(), 0, 9);
+        fn_802DBD60(GetAreaManager());
         break;
     }
     case 10:

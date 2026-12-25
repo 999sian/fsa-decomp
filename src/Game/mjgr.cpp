@@ -31,7 +31,7 @@ void EmptyHook_802E7DB4(void) {}
 
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 
 // ---- fn_802E7DB8: look for an opened key block (KEY0) overlapping us ----
 extern "C" void* GetActorPool(void);
@@ -265,10 +265,10 @@ extern "C" void fn_802E83DC(char* p) {
                 pos.set(*(f32*)(p + 0xc), *(f32*)(p + 0x10), *(f32*)(p + 0x14));
                 *(void**)(p + 0x234) = SpawnParticleEffect(*(u32*)(p + 0x4), &pos, 0x2a7, 1, 0, 0, 0, 1, lbl_8054126C);
                 fn_80134DE4(lbl_8053AAF8, 9, 0);
-                if (*(s32*)((char*)fn_802D6A9C() + 0x4) == 1 && *(s32*)((char*)fn_802D6A9C() + 0x8) == 1
-                    && !fn_802D46D8(fn_802D6A9C(), *(s32*)(p + 0x250), 0x24e, 0)) {
+                if (*(s32*)((char*)GetAreaManager() + 0x4) == 1 && *(s32*)((char*)GetAreaManager() + 0x8) == 1
+                    && !fn_802D46D8(GetAreaManager(), *(s32*)(p + 0x250), 0x24e, 0)) {
                     fn_8043D67C(lbl_8053AED0, 0x24e, *(s32*)(p + 0x250), 0);
-                    fn_802D46D8(fn_802D6A9C(), *(s32*)(p + 0x250), 0x24e, 1);
+                    fn_802D46D8(GetAreaManager(), *(s32*)(p + 0x250), 0x24e, 1);
                 }
             }
             Actor_PlaySound(p, 0x30050, 0);
@@ -418,7 +418,7 @@ extern "C" void fn_802E8B18(char* p) {
     *(s32*)(p + 0x238) = 0;
     *(s32*)(p + 0x23c) = 0;
     *(s32*)(p + 0x240) = 0;
-    if (!fn_802D75BC(fn_802D6A9C(), *(u32*)(p + 0x16c))) {
+    if (!fn_802D75BC(GetAreaManager(), *(u32*)(p + 0x16c))) {
         *(s32*)(p + 0x244) = 0;
     } else if (*(s32*)(p + 0x248) == 0 || *(s32*)(p + 0x248) == 3) {
         *(s32*)(p + 0x244) = 1;

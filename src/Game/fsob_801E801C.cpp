@@ -234,7 +234,7 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     sk = scale * (u0 / (4.0f * tilt));
     sA = JMath::sincosTable_.mTable[ua >> 5].first;
     cA = JMath::sincosTable_.mTable[ua >> 5].second;
-    f = 2.0f * (u0 / JMath::sincosTable_.mTable[(u16)d >> 5].second);
+    f32 scl = 2.0f * (u0 / JMath::sincosTable_.mTable[(u16)d >> 5].second);
     s16 q = (s16)(d - 0x4000);
     cq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].second;
     sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
@@ -242,8 +242,8 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     f32 cs = cA * sq;
     cA = sA * sq + cA * cq;
     sA = sA * cq - cs;
-    cA *= f;
-    sA *= f;
+    cA *= scl;
+    sA *= scl;
     volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)0xCC008000;
     fifo->f32 = px + sA;
     fifo->f32 = base + (py + cA);
@@ -399,7 +399,7 @@ extern "C" void fn_801E9224(char* p);
 extern "C" void fn_801E6EAC(void);
 extern "C" void UpdateEmitterPosition(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* a, u16 b);
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_GetByHandle(void* a, s32 b);
@@ -408,7 +408,7 @@ extern "C" void fn_801E90C4(char* p) {
     case 0: {
         u16 sVar = *(u16*)(p + 0x94);
         if (sVar != 0) {
-            void* a = fn_802D6A9C();
+            void* a = GetAreaManager();
             if (isRoomSwitchSet(a, sVar) != 0) {
                 *(u32*)(p + 0x230) |= 0x2000;
                 if (*(void**)(p + 0x3c0) != 0) {

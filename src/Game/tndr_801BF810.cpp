@@ -142,7 +142,7 @@ extern "C" void* fn_801C0AD8(char* this_) {
 }
 
 struct TndrG { u8 pad[0x131df]; u8 arr[4]; };
-extern "C" TndrG* fn_802D6A9C(void);
+extern "C" TndrG* GetAreaManager(void);
 extern "C" s32 fn_801CEA60(void* this_);
 extern "C" s32 fn_801CE9F8(void* this_);
 extern "C" const f32 lbl_8053ED38;
@@ -151,7 +151,7 @@ extern "C" s32 fn_801BFA50(char* this_) {
     s32 r = 0;
     if (!(*(u32*)(this_ + 0x230) & 0x4000)) {
         s32 id = *(s32*)(this_ + 0x4);
-        TndrG* g = fn_802D6A9C(); if (g->arr[id] == 0 && *(f32*)(this_ + 0x14) > lbl_8053ED38) {
+        TndrG* g = GetAreaManager(); if (g->arr[id] == 0 && *(f32*)(this_ + 0x14) > lbl_8053ED38) {
             r = fn_801CEA60(this_);
         } else {
             r = fn_801CE9F8(this_);
@@ -548,7 +548,7 @@ findTarget:
         tndr->height = 1.0f;
         u8 riseAgain = 0;
         s32 room = tndr->room;
-        u8 (*roomData)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+        u8 (*roomData)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
         if (roomData[1][room + 0x31df] != 0) {
             if (tndrTileAt(tndr->x, 8.0f + (tndr->y - tndr->height), tndr->room) == 2) {
                 riseAgain = 1;

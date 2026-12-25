@@ -4,7 +4,7 @@
 
 extern "C" void fn_80128C58(u8 a);
 extern "C" void fn_8013A884(u32* color);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 a);
 extern "C" void Sound_StartBgm(void* mgr, s32 a, s32 b, s32 c);
 extern void* gSoundMgr;
@@ -142,7 +142,7 @@ extern "C" void fn_802EF80C(Foev* controller) {
         if (controller->level >= controller->target) {
             controller->level = controller->target;
             controller->state = LTEV_HOLD_LIGHT;
-            if (controller->m244 == LTEV_VISIBILITY_PRESET && !isRoomSwitchSet(fn_802D6A9C(), controller->m240)) {
+            if (controller->m244 == LTEV_VISIBILITY_PRESET && !isRoomSwitchSet(GetAreaManager(), controller->m240)) {
                 Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
             }
         }

@@ -12,7 +12,7 @@ extern void* lbl_8049CC34[];
 extern "C" void* fn_801D0F40(void* this_);
 
 extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void* SpawnParticleEffect(u32 id, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
@@ -63,7 +63,7 @@ extern "C" void fn_801DCC98(BoibActor* this_) {
     UpdateEmitterPosition(this_->mEmitterA, pos, 0, 0, 1);
     UpdateEmitterPosition(this_->mEmitterB, &this_->mPos, 0, 0, 1);
     s32 idx = this_->mRoomId;
-    u8* mgr = fn_802D6A9C();
+    u8* mgr = GetAreaManager();
     f32* r;
     if (idx < 8) {
         r = (f32*)(mgr + 0xcc);

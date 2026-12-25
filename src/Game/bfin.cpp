@@ -102,7 +102,7 @@ struct BfinReg {
 };
 extern "C" BfinReg* GetActorPool();
 extern "C" void fn_802B3A48(void* p);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D7440(void* p, s32 a);
 
 class Bfin {
@@ -312,7 +312,7 @@ void Bfin::state0() {
                 fn_802B3A48(obj);
             }
         }
-        fn_802D7440(fn_802D6A9C(), 0);
+        fn_802D7440(GetAreaManager(), 0);
         lbl_80529DEC.x240 = 1;
         state = 1;
     }

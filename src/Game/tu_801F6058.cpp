@@ -3,7 +3,7 @@
 #include "Game/esd/types.h"
 
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
-extern "C" char* fn_802D6A9C(void);
+extern "C" char* GetAreaManager(void);
 extern "C" void fn_80230224(s32 idx, s32 on);
 extern "C" void fn_8037AE30(void* obj);
 extern "C" s32 fn_80236228(s32 idx);
@@ -262,7 +262,7 @@ extern "C" s32 fn_801F6718(void* mgr, u8 b, s32 owner, void* pos, u16 f, u8 g) {
 }
 
 extern "C" BOOL fn_801F6758(f32* pos, s32 idx, f32 margin) {
-	char* base = fn_802D6A9C();
+	char* base = GetAreaManager();
 	f32* r;
 	if (idx < 8) {
 		r = (f32*)(base + 0xcc);

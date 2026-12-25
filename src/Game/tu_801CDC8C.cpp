@@ -10,7 +10,7 @@ extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
-extern "C" u8* fn_802D6A9C();
+extern "C" u8* GetAreaManager();
 extern const f32 lbl_8053EFC4;
 extern const f32 lbl_8053EFCC;
 extern const f32 lbl_8053EFD0;
@@ -34,7 +34,7 @@ extern "C" u16 fn_802265FC(f32* pos, s32 room);
 
 extern "C" JAUSoundObject* fn_801F1184(void* this_);
 extern "C" void Actor_PlaySound(void* this_, void* arg, u32 c);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_801CCD34(f32* in, f32* out);
 extern const f32 lbl_8053EFC8;
 extern "C" void __ct__5ActorFv(void* this_);
@@ -154,7 +154,7 @@ extern "C" f32 __fsels(f32 a, f32 b, f32 c);
 #pragma gen_fsel on
 extern "C" void fn_801CE010(u8* this_, f32* out) {
     s32 idx = *(s32*)(this_ + 0x4);
-    u8* mgr = fn_802D6A9C();
+    u8* mgr = GetAreaManager();
     f32* r;
     if (idx < 8) {
         r = (f32*)(mgr + 0xcc);
@@ -200,7 +200,7 @@ extern "C" void fn_801CE120(ItemBase* this_) {
         this_->v33();
         if (*(f32*)((u8*)this_ + 0x14) <= lbl_8053EFC4) {
             u32 idx = *(u32*)((u8*)this_ + 0x4);
-            u8* mgr = fn_802D6A9C();
+            u8* mgr = GetAreaManager();
             if (mgr[0x131df + idx]) {
                 this_->v30();
             } else if (*(u32*)((u8*)this_ + 0x230) & 0x40) {
@@ -257,7 +257,7 @@ extern "C" void fn_801CE32C(ItemBase* this_) {
     this_->v33();
     if (*(f32*)(self + 0x14) <= lbl_8053EFC4) {
         u32 idx = *(u32*)(self + 0x4);
-        u8* mgr = fn_802D6A9C();
+        u8* mgr = GetAreaManager();
         if (mgr[0x131df + idx]) {
             this_->v30();
         } else if (*(u32*)(self + 0x230) & 0x40) {
@@ -332,7 +332,7 @@ extern "C" void fn_801CE5D4(u8* this_) {
         *(f32*)(this_ + 0x14) += *(f32*)(this_ + 0x44);
         if (*(f32*)(this_ + 0x14) <= lbl_8053EFC4) {
             u32 base = *(u32*)(this_ + 0x4);
-            u8* p = fn_802D6A9C();
+            u8* p = GetAreaManager();
             if (p[base + 0x131df]) {
                 ((ItemBase*)this_)->v30();
             } else {
@@ -860,7 +860,7 @@ extern "C" u8 ItemBase_IsPathBlocked(ItemBase* this_, const f32* a, const f32* b
 #pragma opt_propagation on
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     JGeometry::TVec3<f32> pos;
-    u8* mgr = fn_802D6A9C();
+    u8* mgr = GetAreaManager();
     int room = idx;
     f32* r;
     if (idx < 8) r = (f32*)(mgr + 0xcc); else r = (f32*)(mgr + 0xdc);
@@ -957,7 +957,7 @@ extern "C" u8 fn_801CFD68(u8* this_, s32 idx, f32 v) {
     y0 += dy;
     y1 += dy;
 
-    u8* mgr = fn_802D6A9C();
+    u8* mgr = GetAreaManager();
     f32* r;
     if (room < 8) {
         r = (f32*)(mgr + 0xcc);
@@ -1384,7 +1384,7 @@ extern "C" f32 Enemy_PlayerDistSqXY(void* thisArg, s32 playerIdx, f32* point) {
 #pragma opt_propagation off
 extern "C" BOOL fn_801D0DD4(const ItemBase* this_) {
     u32 room = *(u32*)this_->mActor;
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     if (g[0x131df + room] != 0) {
         return (this_->m230 & 0x18) != 0;
     }

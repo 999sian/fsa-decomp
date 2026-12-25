@@ -66,7 +66,7 @@ public:
     /* 0x801F3668 - not virtual.  Clears field_11C and detaches the actor from
      * the area manager: if field_16C != -1 calls fn_802D7704(manager, field_16C,
      * field_1A8, field_04), otherwise fn_802D766C(manager, field_1A8, field_04),
-     * where manager = fn_802D6A9C().  153 direct callers in retail.  Name is a
+     * where manager = GetAreaManager().  153 direct callers in retail.  Name is a
      * placeholder. */
     void detach();
 

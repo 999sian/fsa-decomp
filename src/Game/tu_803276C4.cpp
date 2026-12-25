@@ -30,7 +30,7 @@ extern u8* lbl_8053AAF8;
 extern u8* lbl_8053AB10;
 extern const char* lbl_804AB518[];
 extern const char lbl_804718D0[];
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802F86CC(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
 extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
 extern "C" void Actor_SyncSpriteToGba(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
@@ -51,7 +51,7 @@ extern "C" Actor* fn_803276C4(Actor* p, s16 n) {
 
 extern "C" void fn_80327724(u8* this_) {
     if (*(f32*)(this_ + 0x25c) != 0.0f) {
-        if (*(s32*)((u8*)fn_802D6A9C() + 4) != 7 || *(s32*)((u8*)fn_802D6A9C() + 8) != 2) {
+        if (*(s32*)((u8*)GetAreaManager() + 4) != 7 || *(s32*)((u8*)GetAreaManager() + 8) != 2) {
             DrawRec rec;
             f32 mtx[3][4];
             PSMTXIdentity(mtx);
@@ -217,7 +217,7 @@ extern "C" void fn_803279D0(Osin* p) {
     case 2: case 3:
         switch(p->state) {
         case 0:
-            if(!fn_802DCD0C(fn_802D6A9C())) {
+            if(!fn_802DCD0C(GetAreaManager())) {
                 for(s32 i=0;i<4;i++) {
                     if(fn_80233EDC(i)==1) break;
                     if(Player_IsEnabled(i) && !Player_IsBeingCarried(i)) {
@@ -247,19 +247,19 @@ extern "C" void fn_803279D0(Osin* p) {
         case 2:
             p->timer--;
             if(p->field_94==2) {
-                void* bounds=fn_802D6A9C();
+                void* bounds=GetAreaManager();
                 if(p->field_0C.x-OSIN_F32(bounds,0xd4)>40.0f) {
-                    area = OSIN_S32(fn_802D6A9C(),0x18);
-                    void* mgr = fn_802D6A9C();
-                    fn_802D9FE8(fn_802D6A9C(),OSIN_S32(mgr,0x14)+1,area);
+                    area = OSIN_S32(GetAreaManager(),0x18);
+                    void* mgr = GetAreaManager();
+                    fn_802D9FE8(GetAreaManager(),OSIN_S32(mgr,0x14)+1,area);
                     fn_80136798(lbl_8053AAF8,17,0);
                 }
             } else if(p->field_94==3) {
-                void* bounds=fn_802D6A9C();
+                void* bounds=GetAreaManager();
                 if(p->field_0C.x-OSIN_F32(bounds,0xcc)<-40.0f) {
-                    area=OSIN_S32(fn_802D6A9C(),0x18);
-                    void* mgr=fn_802D6A9C();
-                    fn_802D9FE8(fn_802D6A9C(),OSIN_S32(mgr,0x14)-1,area);
+                    area=OSIN_S32(GetAreaManager(),0x18);
+                    void* mgr=GetAreaManager();
+                    fn_802D9FE8(GetAreaManager(),OSIN_S32(mgr,0x14)-1,area);
                     fn_80136798(lbl_8053AAF8,17,0);
                 }
             }

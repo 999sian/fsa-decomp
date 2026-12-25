@@ -189,7 +189,7 @@ extern const f32 lbl_80541DA8;
 extern const f32 lbl_80541DAC;
 extern const f32 lbl_80541DB0;
 extern const f32 lbl_80541DB4;
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_801F0D20(void* this_, s32 a);
 extern "C" u8 fn_802DEBA0(void);
 extern const f32 lbl_80541D8C;
@@ -357,10 +357,10 @@ extern "C" void fn_8032ABE0(void* this_) {
                 i = GetPlayerLinkTargetIndex(collector);
             }
             // Message 0x13f, once: when the room manager's words 4 and 8 are 0 and switch 0 is off.
-            if (*(s32*)((u8*)fn_802D6A9C() + 4) == 0 && *(s32*)((u8*)fn_802D6A9C() + 8) == 0 &&
-                fn_802D7F40(fn_802D6A9C(), 0) == 0) {
+            if (*(s32*)((u8*)GetAreaManager() + 4) == 0 && *(s32*)((u8*)GetAreaManager() + 8) == 0 &&
+                fn_802D7F40(GetAreaManager(), 0) == 0) {
                 fn_8043D67C(lbl_8053AED0, 0x13f, i, 0);
-                fn_802D7F84(fn_802D6A9C(), 0, 1);
+                fn_802D7F84(GetAreaManager(), 0, 1);
             }
             if (rupee->mKind >= RUPY_FIRST_BIG_KIND) {
                 if (fn_8023ED8C(collector) == 0 && fn_8023EBB8(collector) == 0 && fn_80233DA4(collector) == 0) {
@@ -488,7 +488,7 @@ extern "C" s32 fn_8032B0A4(void* this_) {
 extern "C" s32 fn_8032B3F8(void* this_) {
     Rupy* rupee = (Rupy*)this_;
     u32 room = rupee->mRoom;
-    u8* roomManager = (u8*)fn_802D6A9C();
+    u8* roomManager = (u8*)GetAreaManager();
     if (roomManager[room + 0x131df] == 0) {
         if (rupee->mPos.z > lbl_80541D88 || rupee->mVel.z > lbl_80541D88) {
             rupee->mVel.z = rupee->mVel.z - lbl_80541DA8;
@@ -595,7 +595,7 @@ extern "C" void fn_8032B7C0(void* actor) {
     }
     room = *(s32*)(rupee + 4);
     playerNearby = false;
-    u8* roomData = (u8*)fn_802D6A9C() + 0x10000;
+    u8* roomData = (u8*)GetAreaManager() + 0x10000;
     if (roomData[room + 0x31df] == 0) {
         if (*(s32*)(rupee + 0x230) == RUPY_REST || *(s32*)(rupee + 0x230) == RUPY_PLACED) {
             for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
@@ -992,7 +992,7 @@ extern "C" void fn_8032C664(u8* p) {
             }
         }
         room = *(s32*)(p + 4);
-        tbl = (u8*)fn_802D6A9C() + 0x10000;
+        tbl = (u8*)GetAreaManager() + 0x10000;
         if (tbl[room + 0x31df] != 0) {
             if (p[0x27e] == 0 && *(s32*)(p + 0x230) == 1) {
                 *(s32*)(p + 0x230) = 0;
@@ -1025,7 +1025,7 @@ extern "C" void fn_8032C664(u8* p) {
             } else {
                 *(s32*)(p + 0x230) = 0;
                 room = *(s32*)(p + 4);
-                tbl = (u8*)fn_802D6A9C() + 0x10000;
+                tbl = (u8*)GetAreaManager() + 0x10000;
                 if (tbl[room + 0x31df] == 1) {
                     *(f32*)(p + 0x40) = lbl_80541DB4;
                 }
@@ -1124,7 +1124,7 @@ extern "C" void fn_8032C664(u8* p) {
                 *(s32*)(p + 0xb0) = 0x2000a;
             }
             room = *(s32*)(p + 4);
-            tbl = (u8*)fn_802D6A9C() + 0x10000;
+            tbl = (u8*)GetAreaManager() + 0x10000;
             if (tbl[room + 0x31df] != 0 && *(f32*)(p + 0x14) > 0.0f) {
                 *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
                 *(f32*)(p + 0x14) = 0.0f;
@@ -1152,7 +1152,7 @@ extern "C" void fn_8032C664(u8* p) {
 }
         }
         room = *(s32*)(p + 4);
-        tbl = (u8*)fn_802D6A9C() + 0x10000;
+        tbl = (u8*)GetAreaManager() + 0x10000;
         if (tbl[room + 0x31df] != 0 && p[0x27e] == 0) {
             *(s32*)(p + 0x230) = 0;
         }
@@ -1457,7 +1457,7 @@ extern "C" void fn_8032D6C0(void* this_) {
         }
         room = *(s32*)(p + 0x4);
         {
-            u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
+            u8* tbl = (u8*)GetAreaManager() + 0x10000;
             if (tbl[room + 0x31df] == 1) {
                 *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
                 *(f32*)(p + 0x14) = lbl_80541D88;
@@ -1487,7 +1487,7 @@ extern "C" void fn_8032D6C0(void* this_) {
         }
         room = *(s32*)(p + 0x4);
         {
-            u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
+            u8* tbl = (u8*)GetAreaManager() + 0x10000;
             if (tbl[room + 0x31df] == 1) {
                 *(f32*)(p + 0x40) = lbl_80541DB4;
             }
@@ -1605,7 +1605,7 @@ extern "C" void fn_8032D6C0(void* this_) {
         *(s32*)(p + 0x274) = 0xa;
         room = *(s32*)(p + 0x4);
         {
-            u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
+            u8* tbl = (u8*)GetAreaManager() + 0x10000;
             if (tbl[room + 0x31df] == 1) {
                 *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
                 *(f32*)(p + 0x14) = lbl_80541D88;

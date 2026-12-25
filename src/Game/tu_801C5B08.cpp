@@ -35,7 +35,7 @@ struct Unk801C5B08 {
 };
 extern "C" s16 fn_801D0280(void* p, s32 idx);
 extern "C" u8 fn_801CC9F8(void* p, s32 idx);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_801C5340(void);
 extern "C" void fn_801C5EBC(u8* this_, s32 state, u8 flag);
 extern "C" void Slk2_SetState(void* p, s32 state);
@@ -114,7 +114,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                 if (shadowLink->mEvadeCooldown == 0 && shadowLink->mStateTimer >= 0xf0 && fn_801D0DD4(shadowLink) != 0 &&
                     (shadowLink->mAbilities & SLK2_NO_EVADE) == 0) {
                     roomIndex = shadowLink->mRoom;
-                    u8* roomData = fn_802D6A9C();
+                    u8* roomData = GetAreaManager();
                     if (roomData[0x10000 + roomIndex + 0x31df] != 0 && fn_801CC9F8(&shadowLink->mPosX, shadowLink->mRoom) == 0) {
                         if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE70) {
                             shadowLink->mMoveAngle = SLK2_ANGLE_RIGHT;
@@ -176,7 +176,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
 extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
     // Steers Shadow Link while he keeps his distance: every 20 to 40 frames he picks a new heading, mostly away from
     // the target player. With flag set he turns at once instead.
-    extern u8* fn_802D6A9C(void);
+    extern u8* GetAreaManager(void);
     extern u8 fn_801CC9F8(void*, s32);
     extern void fn_801D11FC(void*);
     extern s32 RandomInt(s32);
@@ -191,7 +191,7 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
     Slk2* self = (Slk2*)this_;
     s32 room = self->mRoom;
     // Byte 0x131df + room: the room is seen from the side.
-    u8 isSideView = *(u8*)((u32)fn_802D6A9C() + 0x10000 + room + 0x31df);
+    u8 isSideView = *(u8*)((u32)GetAreaManager() + 0x10000 + room + 0x31df);
     if (flag != 0) {
         self->mTurnTimer = 0;
         if (isSideView != 0 && fn_801CC9F8(&self->mPosX, self->mRoom) == 0) {
@@ -292,7 +292,7 @@ extern "C" void fn_801C6260(void* p) {
         if (!(u8)targetCanFightHim || tuRandStored(hopRoll) < 0.5f) {
             s32 target = self->mTargetPlayer;
             u32 room = self->mRoom;
-            u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             // Byte 0x131df + room: the room is seen from the side.
             if (roomManager[1][room + 0x31df] != 0 && fn_801CC9F8(&self->mPosX, self->mRoom) == 0) {
                 f32* targetPos = (f32*)((u8*)self + target * 0xc + 0x1ac);
@@ -356,7 +356,7 @@ extern "C" void fn_801C6260(void* p) {
 extern "C" void fn_801C6784(void* p) {
     Unk801C5B08* self = (Unk801C5B08*)p;
     s32 off = self->field_04;
-    u8* base = fn_802D6A9C();
+    u8* base = GetAreaManager();
     if (base[0x10000 + off + 0x31df] != 0 && fn_801CC9F8(&self->field_0C, self->field_04) == 0) {
         if (self->field_0C < *(f32*)((char*)p + self->field_590 * 12 + 0x1ac)) {
             self->field_33C = 0x4000;

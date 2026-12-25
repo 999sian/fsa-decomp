@@ -15,7 +15,7 @@ extern "C" void __dl__FPv(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void fn_80138B7C(void* game);
 extern "C" void fn_801AB6A8(char* this_);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void fn_801AAF44(char* this_);
 extern void* lbl_804A307C[];
 extern char* lbl_8053AAF8;
@@ -66,7 +66,7 @@ struct GnmaTimers { u8 pad[0x234]; s32 t[4]; };
 #define GNMA_CFG_DEFINED
 struct GnmaCfg { u8 pad[0x131df]; u8 flags[8]; };
 static inline u8 gnma_cfgFlagId(s32 id) {
-    u8* cfg = fn_802D6A9C();
+    u8* cfg = GetAreaManager();
     return cfg[id + 0x131df];
 }
 #define gnma_cfgFlag(p) gnma_cfgFlagId(*(s32*)((p) + 0x4))
@@ -318,7 +318,7 @@ extern "C" void fn_801AB6A8(char* p) {
     if (fn_801F3D94(p,1)) {fn_801F2618(p,0,0); return;}
     if (*(s32*)(p+0x108)<1000) {((Actor*)p)->v07(); return;}
     i=*(s32*)(p+4);
-    if (((u8*)((char*)fn_802D6A9C()+0x131df))[i]) {
+    if (((u8*)((char*)GetAreaManager()+0x131df))[i]) {
         *(f32*)(p+0x10)-=*(f32*)(p+0x14);
         *(f32*)(p+0x14)=0.0f;
         *(f32*)(p+0x44)=0.0f;
@@ -405,7 +405,7 @@ case 3: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=-1.0f; *(f32*)(p+0x26c)=0.0f; br
         if(hit) {
             innerRoom=*(s32*)(p+4);
             u8 turn=0;
-            if(!((u8*)((char*)fn_802D6A9C()+0x131df))[innerRoom]) turn=1;
+            if(!((u8*)((char*)GetAreaManager()+0x131df))[innerRoom]) turn=1;
             else if(collision.y!=lbl_8053E744) {
                 if((collision.x>lbl_8053E744 && *(f32*)(p+0x3c)<lbl_8053E744) ||
                    (collision.x<lbl_8053E744 && *(f32*)(p+0x3c)>lbl_8053E744)) turn=1;
@@ -414,7 +414,7 @@ case 3: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=-1.0f; *(f32*)(p+0x26c)=0.0f; br
                 if(*(s32*)(p+0x238)<5) *(s32*)(p+0x238)=5;
                 if(*(s32*)(p+0x240)==0) {
                     innerRoom=*(s32*)(p+4);
-                    if(!((u8*)((char*)fn_802D6A9C()+0x131df))[innerRoom]) {
+                    if(!((u8*)((char*)GetAreaManager()+0x131df))[innerRoom]) {
                         *(s32*)(p+0x98)^=2;
                         if(gnmaRand01()<0.5f) *(s32*)(p+0x98)^=1;
                         box.i.x=*(f32*)(p+0xc); box.f.x=*(f32*)(p+0x10); box.f.y=*(f32*)(p+0x14);
@@ -461,7 +461,7 @@ case 3: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=-1.0f; *(f32*)(p+0x26c)=0.0f; br
             *(s32*)(p+0x98)=(s32)(4.0f*gnmaRand01());
             *(s32*)(p+0x98)&=3;
             innerRoom=*(s32*)(p+4);
-            if(!((u8*)((char*)fn_802D6A9C()+0x131df))[innerRoom]) {box.i.x=*(f32*)(p+0xc); box.f.x=*(f32*)(p+0x10); box.f.y=*(f32*)(p+0x14);
+            if(!((u8*)((char*)GetAreaManager()+0x131df))[innerRoom]) {box.i.x=*(f32*)(p+0xc); box.f.x=*(f32*)(p+0x10); box.f.y=*(f32*)(p+0x14);
 *(f32*)(p+0x44)=0.0f; *(f32*)(p+0x40)=0.0f; *(f32*)(p+0x3c)=0.0f;
 switch(*(s32*)(p+0x98)) {
 case 0: *(f32*)(p+0x264)=16.0f; *(f32*)(p+0x268)=0.0f; *(f32*)(p+0x26c)=0.0f; break;
@@ -609,7 +609,7 @@ struct GnmaRandom {
     }
 };
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
 extern void* gSoundMgr;
 extern const f32 lbl_8053E758;
@@ -628,7 +628,7 @@ extern const f32 lbl_8053E7C8;
 #define GNMA_CFG_DEFINED
 struct GnmaCfg { u8 pad[0x131df]; u8 flags[8]; };
 static inline u8 gnma_cfgFlagId(s32 id) {
-    u8* cfg = fn_802D6A9C();
+    u8* cfg = GetAreaManager();
     return cfg[id + 0x131df];
 }
 #define gnma_cfgFlag(p) gnma_cfgFlagId(*(s32*)((p) + 0x4))

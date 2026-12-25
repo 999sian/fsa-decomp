@@ -21,7 +21,7 @@ extern "C" void* fn_803567AC(void* this_, short how) {
 }
 
 extern "C" void fn_801EE558(void* a, void* b, f32* c, s32 d);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" float lbl_805427E8;
 extern "C" float lbl_805427EC;
 extern "C" void MovingActor_UpdateFacing(u8* this_) {
@@ -35,7 +35,7 @@ extern "C" void MovingActor_UpdateFacing(u8* this_) {
         return;
     case 1:
     case 3:
-        if (this_[0x268] == 1 && *(s32*)((u8*)fn_802D6A9C() + 4) == 1 && *(s32*)((u8*)fn_802D6A9C() + 8) == 1) {
+        if (this_[0x268] == 1 && *(s32*)((u8*)GetAreaManager() + 4) == 1 && *(s32*)((u8*)GetAreaManager() + 8) == 1) {
             *(s32*)(this_ + 0x248) = 0;
             return;
         }
@@ -268,7 +268,7 @@ extern "C" void fn_80356B60(char* this_) {
         if ((u8)((Actor*)this_)->v11() != 1) {
             break;
         }
-        fn_802D6A9C();
+        GetAreaManager();
         if ((u8)fn_802DCD0C()) {
             break;
         }

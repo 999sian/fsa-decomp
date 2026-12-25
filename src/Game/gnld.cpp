@@ -199,7 +199,7 @@ extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" s32 Actor_Spawn(void*,u32,s32,void*,u32);
 extern "C" void fn_8032A4FC(s32,s32,u8);
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
@@ -267,7 +267,7 @@ extern "C" void fn_80329640(u8* this_) {
      mode=((*(u32*)(p+0x90))>>16)&15;
      if(mode==0){
        s32 room=(*(s32*)(p+4));
-       u8* manager=(u8*)fn_802D6A9C();
+       u8* manager=(u8*)GetAreaManager();
        u8 plane=*(u8*)(manager+(room+0x131DF));
        if(plane==0){
          v0.set((lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D18-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()),
@@ -281,7 +281,7 @@ extern "C" void fn_80329640(u8* this_) {
        }
      }else if(mode==6){
        s32 room=(*(s32*)(p+4));
-       u8 plane=((u8*)fn_802D6A9C())[0x131DF+room];
+       u8 plane=((u8*)GetAreaManager())[0x131DF+room];
        if(plane==0){
          s32 a=(s32)(lbl_80541D24*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1());
          f32 radius=lbl_80541D2C*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()+lbl_80541D28;

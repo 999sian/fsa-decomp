@@ -14,7 +14,7 @@ extern "C" void fn_801F5790(void* this_);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
 extern void** lbl_8053AB10;
 extern "C" void fn_8018330C(u32* out);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" void fn_801F2618(void* this_, s32, s32);
 extern "C" u8 fn_801F305C(void* this_);
@@ -77,14 +77,14 @@ public:
         JPABaseEmitter* p = mSandEmitter;
         if (p != 0) {
             p->setGlobalTranslation(mPos);
-            if (*((u8*)fn_802D6A9C() + 0x131f2) == 1) {
+            if (*((u8*)GetAreaManager() + 0x131f2) == 1) {
                 mSandEmitter->setGlobalPrmColor(mColorR, mColorG, mColorB);
             }
         }
     }
     JPABaseEmitter* spawn(s32 id) {
         JPABaseEmitter* e = SpawnParticleEffect(mRoomId, &mPos, id, 0, 1, 0, 0, 1, 1.0f);
-        if (*((u8*)fn_802D6A9C() + 0x131f2) == 1) {
+        if (*((u8*)GetAreaManager() + 0x131f2) == 1) {
             e->setGlobalPrmColor(mColorR, mColorG, mColorB);
         }
         return e;
@@ -190,7 +190,7 @@ extern "C" void fn_8018299C(RDVR* this_) {
         if (this_->mSandEmitter == 0) {
             this_->spawn(0x1da);
             this_->mSandEmitter = SpawnParticleEffect(this_->mRoomId, &this_->mPos, 0x1db, 0, 1, 0, 0, 1, 1.0f);
-            if (*((u8*)fn_802D6A9C() + 0x131f2) == 1) {
+            if (*((u8*)GetAreaManager() + 0x131f2) == 1) {
                 this_->syncColor();
             }
         }
@@ -302,7 +302,7 @@ extern "C" void fn_801831E0(RDVR* this_) {
     this_->mColorR = 0;
     this_->mColorG = 0;
     this_->mColorB = 0;
-    if (*((u8*)fn_802D6A9C() + 0x131f2) == 1) {
+    if (*((u8*)GetAreaManager() + 0x131f2) == 1) {
         u8 c[4];
         fn_8018330C((u32*)c);
         this_->mColorBytes[0] = c[0];

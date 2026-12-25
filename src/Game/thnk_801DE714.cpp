@@ -86,9 +86,9 @@ extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801E2F40(void* this_);
 extern "C" void fn_801E2EE4(void* this_);
 extern "C" void fn_801F7AB8(void* base, s32 a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 static inline char* thnkFieldAt(const s32 room) {
-    char* rec = (char*)fn_802D6A9C();
+    char* rec = (char*)GetAreaManager();
     if (room < 8) return rec + 0xcc;
     return rec + 0xdc;
 }
@@ -403,7 +403,7 @@ extern "C" void fn_801DEA70(void* this_) {
             f32 upper;
             f32 pos;
             room = *(s32*)(p + 4);
-            char* rec = (char*)fn_802D6A9C();
+            char* rec = (char*)GetAreaManager();
             char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
             flag = 0;
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
@@ -506,7 +506,7 @@ extern "C" void fn_801DEA70(void* this_) {
             f32 lower;
             f32 upper;
             room = *(s32*)(p + 4);
-            char* rec = (char*)fn_802D6A9C();
+            char* rec = (char*)GetAreaManager();
             char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
             flag = 0;
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
@@ -613,7 +613,7 @@ extern "C" void fn_801DEA70(void* this_) {
             f32 lower;
             f32 upper;
             room = *(s32*)(p + 4);
-            char* rec = (char*)fn_802D6A9C();
+            char* rec = (char*)GetAreaManager();
             char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
             flag = 0;
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
@@ -743,7 +743,7 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
                 pos = *(f32*)(p + 0xc);
                 lower = *(f32*)field - lbl_8053F4A4;
                 room2 = *(s32*)(p + 4);
-                char* rec = (char*)fn_802D6A9C();
+                char* rec = (char*)GetAreaManager();
                 field = (room2 < 8) ? rec + 0xcc : rec + 0xdc;
                 if (pos < lbl_8053F4A8 * (*(f32*)field + *(f32*)(field + 0x8))) {
                     flag = 1;
@@ -852,7 +852,7 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
             f32 lower;
             f32 upper;
             room = *(s32*)(p + 4);
-            char* rec = (char*)fn_802D6A9C();
+            char* rec = (char*)GetAreaManager();
             char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
             flag = 0;
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
@@ -996,7 +996,7 @@ if(!found) {
                 pos = *(f32*)(p + 0xc);
                 lower = *(f32*)field - lbl_8053F4A4;
                 room2 = *(s32*)(p + 4);
-                char* rec = (char*)fn_802D6A9C();
+                char* rec = (char*)GetAreaManager();
                 field = (room2 < 8) ? rec + 0xcc : rec + 0xdc;
                 if (pos < lbl_8053F4A8 * (*(f32*)field + *(f32*)(field + 0x8))) {
                     flag = 1;
@@ -1082,7 +1082,7 @@ if(!found) {
             f32 lower;
             f32 upper;
             room = *(s32*)(p + 4);
-            char* rec = (char*)fn_802D6A9C();
+            char* rec = (char*)GetAreaManager();
             char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
             flag = 0;
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
@@ -1204,14 +1204,14 @@ if(!found) {
             f32 lower;
             f32 upper;
             room = *(s32*)(p + 4);
-            char* rec = (char*)fn_802D6A9C();
+            char* rec = (char*)GetAreaManager();
             char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
             flag = 0;
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
             pos = *(f32*)(p + 0xc);
             lower = *(f32*)field - lbl_8053F4A4;
             idx=*(s32*)(p+4);
-              rec=(char*)fn_802D6A9C();
+              rec=(char*)GetAreaManager();
               field=(idx<8)?rec+0xcc:rec+0xdc;
               if(pos < lbl_8053F4A8 * (*(f32*)field + *(f32*)(field+8))) flag=1;
             if (flag && lower < *(f32*)(p + 0xc)) {
@@ -1294,14 +1294,14 @@ if(!found) {
             f32 lower;
             f32 upper;
             room = *(s32*)(p + 4);
-            char* rec = (char*)fn_802D6A9C();
+            char* rec = (char*)GetAreaManager();
             char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
             flag = 0;
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
             pos = *(f32*)(p + 0xc);
             lower = *(f32*)field - lbl_8053F4A4;
             idx=*(s32*)(p+4);
-              rec=(char*)fn_802D6A9C();
+              rec=(char*)GetAreaManager();
               field=(idx<8)?rec+0xcc:rec+0xdc;
               if(pos < lbl_8053F4A8 * (*(f32*)field + *(f32*)(field+8))) flag=1;
             if (flag && lower < *(f32*)(p + 0xc)) {
@@ -1904,11 +1904,11 @@ extern "C" void fn_801E1E08(void* this_) {
     *(s32*)(p + 0x4) = 0;
     *(s32*)(p + 0x98) = 0;
     s32 kind = *(volatile s32*)(p + 0x4);
-    char* record = (char*)fn_802D6A9C();
+    char* record = (char*)GetAreaManager();
     char* field = (kind < 8) ? (record + 0xcc) : (record + 0xdc);
     *(f32*)(p + 0xc) = *(f32*)field - lbl_8053F4A4;
     kind = *(s32*)(p + 0x4);
-    record = (char*)fn_802D6A9C();
+    record = (char*)GetAreaManager();
     field = (kind < 8) ? (record + 0xcc) : (record + 0xdc);
     f32 zero = lbl_8053F4A4;
     f32 one = lbl_8053F4C0;
@@ -1946,7 +1946,7 @@ extern "C" void fn_801E2004(void* this_) {
     void* base = GetActorPool();
     fn_801F7AB8(base, *(s32*)(p + 0x1a0), *(s32*)(p + 0x198));
     s32 kind = *(s32*)(p + 0x4);
-    char* record = (char*)fn_802D6A9C();
+    char* record = (char*)GetAreaManager();
     char* field = (kind < 8) ? (record + 0xcc) : (record + 0xdc);
     *(f32*)(p + 0xc) = *(f32*)field - lbl_8053F4A4;
     f32 v1 = *(f32*)(p + 0x10);

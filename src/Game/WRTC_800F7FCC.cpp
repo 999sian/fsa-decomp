@@ -30,7 +30,7 @@ extern f32 lbl_8053C0A8;
 extern "C" s32 Actor_FindNearestPlayer(void* a, void* h, s16* p5, s32* p6, f32* p7, s32* p8, s32 p9, s32 p10);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" void HitPlayerGroup(s32 idx, s32 a, f32* pos, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, s32 x);
 extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern f32 lbl_8053C080;
@@ -894,7 +894,7 @@ struct ActorVT11 {
     virtual void v8();
     virtual bool v11(f32 a, f32 b, f32 c);
 };
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" u16 getMapCellType(void*);
 extern "C" s32 fn_802265DC(void*, void*, s32);
@@ -902,7 +902,7 @@ extern "C" void fn_802F601C(void*, void*, s32, s32, f32, f32);
 extern char* lbl_8053AB10;
 
 extern "C" void fn_800FAAE0(char* this_) {
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
     Actor_PlaySound(this_, 0x40006, 0);
     this_[0x2ad] = 2;
     ((ActorVT10*)this_)->v8(0, 0.0f, 1.0f);
@@ -1225,7 +1225,7 @@ extern "C" void fn_800FB32C(void* part) {
             if (roomIndex < 8) {
                 fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), partBytes + 0x290, 2, 0, impactScale, lbl_8053BFCC);
             }
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(partBytes + 4), 0, lbl_8053BFF4, lbl_8053BFAC);
+            fn_802D79E8(GetAreaManager(), *(s32*)(partBytes + 4), 0, lbl_8053BFF4, lbl_8053BFAC);
             fn_80134DE4(lbl_8053AAF8, 2, 0);
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e7, 0, 0, 0, 0, 1);
@@ -1424,7 +1424,7 @@ extern "C" void fn_800FBA14(char* this_) {
         if (room < 8) {
             fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), p + 0x290, 2, 0, scale, lbl_8053BFCC);
         }
-        fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 4), 0, lbl_8053BFA8, lbl_8053BFAC);
+        fn_802D79E8(GetAreaManager(), *(s32*)(p + 4), 0, lbl_8053BFA8, lbl_8053BFAC);
         Actor_PlaySound(this_, 0x4002C, 0);
         fn_80134DE4(lbl_8053AAF8, 2, 0);
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
@@ -1859,7 +1859,7 @@ extern "C" void fn_800FCF80(u8* this_) {
     *(s16*)(this_ + 0x284) = 0;
     *(s16*)(this_ + 0x286) = 0;
     *(s32*)(this_ + 0x98) = 2;
-    fn_802D7440(fn_802D6A9C(), 0);
+    fn_802D7440(GetAreaManager(), 0);
     *(u8*)(this_ + 0x196) = 1;
     if (*(u32*)(this_ + 0x90) == 1) {
         *(u32*)(this_ + 0x238) |= 8;

@@ -116,7 +116,7 @@ extern "C" void fn_802ED834(u8* this_) {
     }
 }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void);
 extern "C" s32 fn_801F68E0(void);
 extern "C" void Sound_StartBgm(void*, int, int, int);
@@ -296,7 +296,7 @@ static inline void gnefDelete(s32& handle) {
 extern "C" void fn_802ED984(GnefSelf* self) {
     switch (self->m24C) {
     case 0:
-        fn_802D6A9C();
+        GetAreaManager();
         if (!fn_802DCD0C()) {
             gnefCamera(self);
             GetActorPool();
@@ -321,7 +321,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         gnefView();
         self->m250--;
         if (self->m250 <= 0) {
-            fn_802D8050(fn_802D6A9C(), self->m90 & 31, 1, 255);
+            fn_802D8050(GetAreaManager(), self->m90 & 31, 1, 255);
             self->m250 = 180;
             self->m24C++;
         }
@@ -339,7 +339,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         }
         break;
     case 4:
-        if (isRoomSwitchSet(fn_802D6A9C(), self->m258)) {
+        if (isRoomSwitchSet(GetAreaManager(), self->m258)) {
             GetActorPool();
             if (fn_801F68E0()) {
                 gnefSetLink(self->m260, 1);
@@ -370,7 +370,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         gnefView();
         self->m250--;
         if (self->m250 <= 0) {
-            fn_802D8050(fn_802D6A9C(), self->m25C, 1, 255);
+            fn_802D8050(GetAreaManager(), self->m25C, 1, 255);
             GetActorPool();
             fn_801F6884();
             s32 i;
@@ -388,7 +388,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
     case 7:
         if (self->m279) {
             if (self->m276) {
-                fn_802D8050(fn_802D6A9C(), self->m25C, 0, 255);
+                fn_802D8050(GetAreaManager(), self->m25C, 0, 255);
                 self->m250 = 124;
                 self->m24C++;
                 Actor_PlaySound(self, 0x5005c, 0);
@@ -464,7 +464,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
     case 13:
         self->m250--;
         if (self->m250 <= 0) {
-            fn_802D8050(fn_802D6A9C(), self->m90 >> 27, 1, 255);
+            fn_802D8050(GetAreaManager(), self->m90 >> 27, 1, 255);
             self->m2CC = 0;
             self->m24C++;
         }

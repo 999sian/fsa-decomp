@@ -39,7 +39,7 @@ extern "C" {
 
 void Swt4_Draw(void) {}
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void*, u32);
 extern "C" s32 fn_802D7E1C(void*, u32);
 extern "C" void fn_802D8050(void*, u32, s32, s32);
@@ -71,18 +71,18 @@ static inline s32 swt4ActorCount() {
     return pool->count;
 }
 extern "C" void fn_802A96B0(Swt4* p) {
+    s32 valid;
     s32 n = 0;
     s32 i;
     s32 j;
     s32 slots[4];
-    s32 valid;
     switch (p->state) {
     case 0: {
         valid = 1;
         for (i = 0; i < 4; i++) {
             slots[i] = 0xff;
-            if (isRoomSwitchSet(fn_802D6A9C(), p->switchId[i])) {
-                slots[i] = fn_802D7E1C(fn_802D6A9C(), p->switchId[i]);
+            if (isRoomSwitchSet(GetAreaManager(), p->switchId[i])) {
+                slots[i] = fn_802D7E1C(GetAreaManager(), p->switchId[i]);
                 n++;
                 if (slots[i] == 0xff) { slots[i] = i+4; valid = -1; }
             }
@@ -93,7 +93,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
             for (i=0;i<3;i++) {
                 if (slots[i] != 0xff) {
                     for (j=i+1;j<4;j++) {
-                        if (slots[j]!=0xff && p->switchId[i]!=p->switchId[j] && slots[i]==slots[j]) conflict=1;
+                        if (slots[j]!=0xff && p->switchId[j]!=p->switchId[i] && slots[i]==slots[j]) conflict=1;
                     }
                 } else conflict=1;
             }
@@ -101,7 +101,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
             for (i=0;i<3;i++) {
                 if (slots[i] != 0xff) {
                     for (j=i+1;j<4;j++) {
-                        if (slots[j]!=0xff && p->switchId[i]!=p->switchId[j] && slots[i]==slots[j]) conflict=1;
+                        if (slots[j]!=0xff && p->switchId[j]!=p->switchId[i] && slots[i]==slots[j]) conflict=1;
                     }
                 } else conflict=1;
             }
@@ -112,7 +112,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
         }
         if(lbl_8053AAF8[0x7f]==0 || valid==-1) {
             fn_8022E2D8(15); p->v10(0xff,1);
-            for(i=0;i<4;i++) fn_802D8050(fn_802D6A9C(),p->switchId[i],1,0xff);
+            for(i=0;i<4;i++) fn_802D8050(GetAreaManager(),p->switchId[i],1,0xff);
             if(p->mode!=0) {
                 if(p->mode==2) fn_801F0D20(p,3);
                 p->field_11C=0;
@@ -131,14 +131,14 @@ extern "C" void fn_802A96B0(Swt4* p) {
         break;
     }
     case 1: case 6: default:
-        if(!isRoomSwitchSet(fn_802D6A9C(),(p->field_90>>22)&31)) {p->v10(0xff,0);p->state=0;break;}
-        if(!isRoomSwitchSet(fn_802D6A9C(),(p->field_90>>17)&31)) {p->v10(0xff,0);p->state=0;break;}
-        if(!isRoomSwitchSet(fn_802D6A9C(),(p->field_90>>12)&31)) {p->v10(0xff,0);p->state=0;break;}
-        if(!isRoomSwitchSet(fn_802D6A9C(),(p->field_90>>7)&31)) {p->v10(0xff,0);p->state=0;}
+        if(!isRoomSwitchSet(GetAreaManager(),(p->field_90>>22)&31)) {p->v10(0xff,0);p->state=0;break;}
+        if(!isRoomSwitchSet(GetAreaManager(),(p->field_90>>17)&31)) {p->v10(0xff,0);p->state=0;break;}
+        if(!isRoomSwitchSet(GetAreaManager(),(p->field_90>>12)&31)) {p->v10(0xff,0);p->state=0;break;}
+        if(!isRoomSwitchSet(GetAreaManager(),(p->field_90>>7)&31)) {p->v10(0xff,0);p->state=0;}
         break;
     case 2:
         if(fn_8023077C()) {
-            s32 count = ((Swt4ActorList*)GetActorPool())->count;
+            s32 count = swt4ActorCount();
             for(i=0;i<4;i++) {
                 for(j=0;j<count;j++) {
                     u8* actor = (u8*)((Swt4ActorList*)GetActorPool())->actors[j];
@@ -192,7 +192,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
         }
         if(p->timer==0) {
             p->v10(0xff,1);
-            for(i=0;i<4;i++) fn_802D8050(fn_802D6A9C(),p->switchId[i],1,0xff);
+            for(i=0;i<4;i++) fn_802D8050(GetAreaManager(),p->switchId[i],1,0xff);
             p->state=5; p->timer=15;
             if(p->mode==2) fn_801F0D20(p,3);
         } else p->timer--;
@@ -212,8 +212,8 @@ extern "C" void fn_802A96B0(Swt4* p) {
     case 7:
         for(i=0;i<4;i++) {
             slots[i]=0xff;
-            if(isRoomSwitchSet(fn_802D6A9C(),p->switchId[i])) {
-                slots[i]=fn_802D7E1C(fn_802D6A9C(),p->switchId[i]); n++;
+            if(isRoomSwitchSet(GetAreaManager(),p->switchId[i])) {
+                slots[i]=fn_802D7E1C(GetAreaManager(),p->switchId[i]); n++;
                 if(slots[i]==0xff) slots[i]=i+4;
             }
         }

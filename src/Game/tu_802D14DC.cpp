@@ -71,7 +71,7 @@ extern "C" u8 fn_8023BCD4(s32);
 extern "C" s32 fn_8023CB24(s32 holder);
 extern "C" s32 fn_8023CA88(s32 holder);
 extern "C" s32 fn_801F02BC(void* p, const char* name, s32 id, void* param, s32 a, s32 b, s32 c, f32 f1, f32 f2);
-extern "C" s32 fn_802D6A9C(void);
+extern "C" s32 GetAreaManager(void);
 extern "C" void LightRenderer_DrawShadow(void* a, u32 b, void* c, Rgba802D d, f32 f);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void*, s32, s32, void*, s32, s32, s32);
@@ -134,8 +134,8 @@ extern "C" void fn_802D152C(char* p) {
         if(room>=8) Actor_CreateByID(GetActorPool(),0x4b4d5249,room,&pos,0,-1,-1);
         if(S32(p,0x240)<=1) {
             s32 random=RandomInt(100);
-            if((S32(fn_802D6A9C(),4)==5 && S32(fn_802D6A9C(),8)==3) ||
-               (S32(fn_802D6A9C(),4)==3 && S32(fn_802D6A9C(),8)==3)) {
+            if((S32(GetAreaManager(),4)==5 && S32(GetAreaManager(),8)==3) ||
+               (S32(GetAreaManager(),4)==3 && S32(GetAreaManager(),8)==3)) {
                 if(random<25) color=0;
                 else if(random<50) color=1;
                 else if(random<75) color=2;
@@ -253,7 +253,7 @@ extern "C" void fn_802D1DB4(char* p) {
         param.palette = fn_8023CA88(*(s32*)(p + 0xc8));
     }
     u32 n = *(u32*)(p + 4);
-    if (((YasiMgr*)fn_802D6A9C())->flag(n) != 0) {
+    if (((YasiMgr*)GetAreaManager())->flag(n) != 0) {
         fn_801F02BC(p, lbl_8046E100, 0x1bb + *(s32*)(p + 0x234) + *(s32*)(p + 0x238), &param, flag, 0, 1, lbl_80540ECC, lbl_80540ECC);
     } else {
         fn_801F02BC(p, lbl_8046E100, 0x21 + *(s32*)(p + 0x234) + *(s32*)(p + 0x238), &param, flag, 0, 1, lbl_80540ECC, lbl_80540ECC);
@@ -337,7 +337,7 @@ extern "C" void fn_802D1FEC(void* this_) {
         s32 mode = *(s32*)(p + 0x114);
         if (lbl_8053AAF8[0x7f] != 0) mode = 0;
         id = *(s32*)(p + 4);
-        if (((YasiMgr*)fn_802D6A9C())->flag(id) == 0) {
+        if (((YasiMgr*)GetAreaManager())->flag(id) == 0) {
             *(f32*)(p + 0x44) += lbl_80540EE4;
             *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
             if (*(f32*)(p + 0x14) < 0.0f || fn_801F2618(p, 0, 0)) {

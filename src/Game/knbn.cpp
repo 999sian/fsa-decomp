@@ -46,7 +46,7 @@ void fn_8038FA54(void) {}
 }
 
 extern "C" u16 getMapTileId(void* pos, u32 id);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_8022FEB8(JGeometry::TBox2<f32>* box, u32 id, u32 p3, int p4, int p5);
 extern "C" s32 Talk_GetRequestingPlayer(u32 p);
 extern "C" Vec* GetPlayerPosition(s32 obj);
@@ -75,7 +75,7 @@ extern "C" void fn_8038FA58(KnbnActor* p) {
     case 0:
         if (kind == 0x71 || kind == 0x3c || kind == 0x1c7) {
             id = p->mRoomId;
-            if (((KnbnMgr*)fn_802D6A9C())->flag(id) != 0) {
+            if (((KnbnMgr*)GetAreaManager())->flag(id) != 0) {
                 fn_8022FEB8(&box, p->mRoomId, p->mRoomHandle, 1, 0);
             } else {
                 fn_8022FEB8(&box, p->mRoomId, p->mRoomHandle, 1, 1);
@@ -83,7 +83,7 @@ extern "C" void fn_8038FA58(KnbnActor* p) {
             p->mReaderPlayer = Talk_GetRequestingPlayer(p->mRoomHandle);
             flag = (kind == 0x71) ? 0x200 : 0x400;
             u32 id2 = p->mRoomId;
-            if (((KnbnMgr*)fn_802D6A9C())->flag(id2) != 0) {
+            if (((KnbnMgr*)GetAreaManager())->flag(id2) != 0) {
                 if (p->mReaderPlayer >= 0) {
                     a = p->mRoomHandle;
                     b = p->mRoomId;

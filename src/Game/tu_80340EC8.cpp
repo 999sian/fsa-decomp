@@ -10,9 +10,9 @@ extern "C" void fn_80138B7C(void* mgr);
 extern "C" void __dt__5ActorFv(Actor* self, s32 flag);
 extern f32 lbl_805422E0;
 extern const f32 lbl_805422C4;
-extern "C" s32 fn_802D6A9C(void);
+extern "C" s32 GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(s32, s32);
-extern "C" s32 fn_802D6A9C();
+extern "C" s32 GetAreaManager();
 extern "C" void PSMTXIdentity(f32 m[3][4]);
 extern "C" void Actor_DrawSprite(u8* p, void* a, s32 b, void* c, s32 d, f32 e, f32 f);
 extern "C" const f32 lbl_805422B8;
@@ -104,7 +104,7 @@ extern "C" void fn_803410DC(u8* p) {
             }
             s32 n = *(s32*)(p + 0x248);
             if (n > 0) {
-                fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+                fn_802D8050(GetAreaManager(), n, 1, 0xff);
             }
         }
         if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
@@ -287,14 +287,14 @@ extern "C" void fn_803418B8(Actor* p) {
     }
     if (((u8*)lbl_8053AAF8)[0x7f] == 0) {
         s32 idx = *(s32*)((u8*)p + 0x4);
-        u8* base = (u8*)fn_802D6A9C();
+        u8* base = (u8*)GetAreaManager();
         if ((base + idx + 0x10000)[0x31df] == 1) {
             *(f32*)((u8*)p + 0x10) = *(f32*)((u8*)p + 0x10) + lbl_805422E0;
             JGeometry::setTVec3f((f32*)((u8*)p + 0xc), (f32*)((u8*)p + 0x24));
         }
     }
     *(f32*)((u8*)p + 0x250) = lbl_805422C4;
-    if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((u8*)p + 0x248)) == 0 && ((u8*)lbl_8053AAF8)[0x7f] == 1) {
+    if (isRoomSwitchSet(GetAreaManager(), *(s32*)((u8*)p + 0x248)) == 0 && ((u8*)lbl_8053AAF8)[0x7f] == 1) {
         *(u8*)((u8*)p + 0x255) = 1;
     } else {
         *(u8*)((u8*)p + 0x255) = 0;

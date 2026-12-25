@@ -29,7 +29,7 @@ extern u8* gMsgMgr;
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
-extern "C" char* fn_802D6A9C(void);
+extern "C" char* GetAreaManager(void);
 extern "C" bool isRoomSwitchSet(char* p, s32 bit);
 extern "C" void fn_8030C058(void* a, void* b);
 extern "C" void* fn_80204638(void);
@@ -63,7 +63,7 @@ extern "C" void fn_80351F28(char* p) {
         } while (actor == NULL);
         if (*(s32*)(p + 4) == *(s32*)(actor + 4) &&
             (*(f32*)(actor + 0x14) < lbl_80542680 || *(s32*)(actor + 0xd8) > 0) && *(u8*)(actor + 0xc4) == 0 &&
-            inArea(actor, p) == true && !isRoomSwitchSet(fn_802D6A9C(), *(s32*)(p + 0x23c)))
+            inArea(actor, p) == true && !isRoomSwitchSet(GetAreaManager(), *(s32*)(p + 0x23c)))
         {
             *(s16*)(actor + 0x94) = 1;
             *(s32*)(p + 0x238) = *(s32*)(p + 0x238) + 1;
@@ -84,7 +84,7 @@ done:
         *flag = 1;
     }
     bit = *(s32*)(p + 0x23c);
-    if (bit > 0 && isRoomSwitchSet(fn_802D6A9C(), bit) == true) {
+    if (bit > 0 && isRoomSwitchSet(GetAreaManager(), bit) == true) {
         if ((u8)((Actor*)p)->v11() == 1) {
             ((Actor*)p)->v10(0xff, 0);
         }

@@ -27,7 +27,7 @@ extern "C" s32 MapData_GetTile(void* a, s32 b, s32 c);
 extern "C" u8 fn_801EE3C0(u16 a);
 extern "C" void fn_80226CA8(s32 a, s32 b, f32* c);
 extern "C" u16 getMapCellType(void* a, s32 b);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern u16 lbl_8046CB88[];
 extern f32 lbl_80540B50;
 extern f32 lbl_80540B54;
@@ -146,13 +146,13 @@ extern "C" u8 fn_802BA558(FireSpreadState* fire, int roomOrCell, JGeometry::TVec
                 return 0;
             }
             if (tileType == 0x25) {
-                return *(u8*)((char*)fn_802D6A9C() + 0x171) == 0;
+                return *(u8*)((char*)GetAreaManager() + 0x171) == 0;
             }
             if (tileType == 0x26) {
-                return *(u8*)((char*)fn_802D6A9C() + 0x171) == 1;
+                return *(u8*)((char*)GetAreaManager() + 0x171) == 1;
             }
             if (tileType == 0x22) {
-                if (*(u8*)((char*)fn_802D6A9C() + 0x170) != 1) {
+                if (*(u8*)((char*)GetAreaManager() + 0x170) != 1) {
                     goto reject;
                 }
             }
@@ -189,17 +189,19 @@ extern "C" s32 fn_802BA9F0(char* p) { return *(s32*)(p + 0x260); }
 extern "C" s32 fn_802BA9F8(char* p) { return *(s32*)(p + 0x264); }
 extern "C" void fn_802BAA00(char* p) { *(u8*)(p + 0x11c) = 0; }
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 #pragma opt_propagation off
 extern "C" void fn_802BAA0C(char* p, const f32* v) {
+    f32 h;
     f32 v3;
     f32 v2;
     f32 v1;
     f32 v0;
-    f32 na;
     f32 nb;
-    f32 x = 0.5f * (v[0] - v[2]) + v[2];
-    f32 y = 0.5f * (v[1] - v[3]) + v[3];
+    f32 na;
+    h = 0.5f;
+    f32 x = h * (v[0] - v[2]) + v[2];
+    f32 y = h * (v[1] - v[3]) + v[3];
     ((JGeometry::TVec3<f32>*)(p + 0xc))->set(x, y, 0.0f);
     f32* w = (f32*)v;
     v0 = w[0];
@@ -227,7 +229,7 @@ extern "C" void fn_802BAA0C(char* p, const f32* v) {
 
     if (*(s32*)(p + 0x268) == 1 || *(s32*)(p + 0x268) == 2) {
         s32 idx = *(s32*)(p + 0x4);
-        u8* m = (u8*)fn_802D6A9C();
+        u8* m = (u8*)GetAreaManager();
         if (m[idx + 0x131df] != 0) {
             if (*(s32*)(p + 0x98) < 2) {
                 *(f32*)(p + 0x84) += lbl_80540B5C;
@@ -825,7 +827,7 @@ extern "C" void fn_802BBE80(char* p) {
     *(u32*)(p + 0x268) = (*(u32*)(p + 0x90) >> 12) & 0xf;
     if (*(s32*)(p + 0x268) < 2) {
         s32 idx = *(s32*)(p + 4);
-        u8* mgr = (u8*)fn_802D6A9C();
+        u8* mgr = (u8*)GetAreaManager();
         if ((mgr + 0x10000)[idx + 0x31df] != 0) {
             if (*(s32*)(p + 0x98) < 2) {
                 *(f32*)(p + 0x80) = -6.0f;

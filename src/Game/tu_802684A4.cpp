@@ -37,7 +37,7 @@ extern "C" void fn_80269574(u8*);
 extern "C" void fn_8026B81C(u8*, u16);
 extern "C" void fn_8026C350(u8*, u16);
 extern "C" void fn_8026E1E0(u8*);
-extern "C" u8* fn_802D6A9C();
+extern "C" u8* GetAreaManager();
 extern "C" u16 fn_802265FC(struct Vec2f*, s32);
 extern "C" u16 getMapTileId(struct Vec2f*, s32);
 extern "C" u8 Player_GetField_0xce8(void*);
@@ -232,7 +232,7 @@ static inline void clearProbeFlags(u8* p) {
     }
 }
 static inline HitRect* roomRect(s32 room) {
-    u8* base = fn_802D6A9C();
+    u8* base = GetAreaManager();
     if (room < 8) return (HitRect*)(base + 0xcc);
     return (HitRect*)(base + 0xdc);
 }
@@ -300,9 +300,9 @@ extern "C" void fn_80268BC4(u8* p) {
         HitRectTable* table = (HitRectTable*)*(u8**)(p + 4);
         if ((u8)fn_802684A4(table, (Vec2f*)(p + 8), tableRoom(table))) {
             p[*(s32*)(p + 0x1c) + 0x28] = 1;
-        } else if (fn_8026FC20(*(void**)(p + 4)) <= 0 && !fn_802DCD0C(fn_802D6A9C())) {
+        } else if (fn_8026FC20(*(void**)(p + 4)) <= 0 && !fn_802DCD0C(GetAreaManager())) {
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
-            u8* base = fn_802D6A9C();
+            u8* base = GetAreaManager();
             HitRect* rect = room < 8 ? (HitRect*)(base + 0xcc) : (HitRect*)(base + 0xdc);
             if (!rectContains(*rect, (Vec2f*)(p + 8))) p[*(s32*)(p + 0x1c) + 0x38] = 1;
             else goto process;
@@ -347,7 +347,7 @@ extern const f32 lbl_8046BA88[][3];
 extern Vec2f lbl_8046BA68[];
 extern "C" s32 fn_80248778(void*);
 
-extern "C" u8* fn_802D6A9C();
+extern "C" u8* GetAreaManager();
 
 struct Obj8026942C {
     void* vtbl;
@@ -366,7 +366,7 @@ extern "C" void fn_8026947C(Obj8026942C* o, JGeometry::TVec3<f32>* out) {
     if (fn_802486A0(o->player) == 2) {
         out->x += lbl_8046BA68[fn_80248778(o->player)].x;
         s32 room = *(s32*)(o->player + 0x3b4);
-        if (*(u8*)((u32)fn_802D6A9C() + 0x131df + room)) {
+        if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
             out->y -= lbl_8046BA68[fn_80248778(o->player)].y;
         } else {
             out->y += lbl_8046BA68[fn_80248778(o->player)].y;
@@ -419,7 +419,7 @@ static inline JGeometry::TVec2<f32> diffXY_69574(f32 x, f32 y, const JGeometry::
 static inline u16 tileAt_69574(const JGeometry::TVec2<f32>& p, s32 room) { return fn_802265FC((Vec2f*)&p, room); }
 static inline u8 roomFlagB_69574(u8* pl) {
     s32 room = *(s32*)(pl + 0x3b4);
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     return g[room + 0x131df];
 }
 extern const JGeometry::TVec3<f32> lbl_8046BA08[];
@@ -427,7 +427,7 @@ extern const JGeometry::TVec3<f32> lbl_8046BA08[];
 static inline u8* owner_69574(u8* p) { return *(u8**)(p + 4); }
 static inline u8 roomFlag_69574(u8* pl) {
     s32 room = *(s32*)(pl + 0x3b4);
-    return *(u8*)((u32)fn_802D6A9C() + 0x131df + room);
+    return *(u8*)((u32)GetAreaManager() + 0x131df + room);
 }
 static inline u8 isBusy_69574(u8* p) {
     u8 r = 0;
@@ -475,7 +475,7 @@ static inline bool sidePushed_69574(u8* p) {
     return false;
 }
 static inline f32* roomOrigin_69574(s32 room) {
-    u8* g = fn_802D6A9C();
+    u8* g = GetAreaManager();
     return room < 8 ? (f32*)(g + 0xcc) : (f32*)(g + 0xdc);
 }
 static inline u8 respawn_69574(u8* pl, s32 kind) {
@@ -485,7 +485,7 @@ static inline u8 respawn_69574(u8* pl, s32 kind) {
     (fn_802486A0(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&                                                \
      fn_80234950(fn_8022F340(*(void**)(owner_69574(p) + 4))))
 #define isRiding_69574(p) (fn_80240F28(owner_69574(p)) && fn_802415CC(owner_69574(p)) >= 2)
-static inline u8 roomFlagAt_69574(s32 idx) { return fn_802D6A9C()[idx]; }
+static inline u8 roomFlagAt_69574(s32 idx) { return GetAreaManager()[idx]; }
 static inline f32 sqrt_69574(f32 x) {
     if (x <= lbl_80540228) return x;
     f32 y = __frsqrte(x);
@@ -629,7 +629,7 @@ warpScan:
                 f32 ox;
                 f32 oy;
                 if (k == 0) {
-                    u8* g = fn_802D6A9C();
+                    u8* g = GetAreaManager();
                     ox = *(f32*)(g + 0xcc);
                     oy = *(f32*)(g + 0xd0);
                 } else {
@@ -960,10 +960,10 @@ extern "C" void fn_8026B81C(u8* p, u16 k) {
         setHit_8026B81C(p);
         break;
     case 0x25:
-        if (fn_802D6A9C()[0x171] == 0) setHit_8026B81C(p);
+        if (GetAreaManager()[0x171] == 0) setHit_8026B81C(p);
         break;
     case 0x26:
-        if (fn_802D6A9C()[0x171] == 1) setHit_8026B81C(p);
+        if (GetAreaManager()[0x171] == 1) setHit_8026B81C(p);
         break;
     case 0x27: case 0x28: case 0x29: case 0x2A: case 0x2B: case 0x2C: case 0x2D: case 0x2E: case 0x2F:
         setHit_8026B81C(p);
@@ -1177,7 +1177,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         setHitAt_8026C350(p, 0x38);
         break;
     case 0x22:
-        if (fn_802D6A9C()[0x170] != 0) setHitAt_8026C350(p, 0x38);
+        if (GetAreaManager()[0x170] != 0) setHitAt_8026C350(p, 0x38);
         break;
     case 0x23:
         if (tileX_8026B81C(p) < 12) {
@@ -1192,10 +1192,10 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         setHitAt_8026C350(p, 0x38);
         break;
     case 0x25:
-        if (fn_802D6A9C()[0x171] == 0) setHitAt_8026C350(p, 0x38);
+        if (GetAreaManager()[0x171] == 0) setHitAt_8026C350(p, 0x38);
         break;
     case 0x26:
-        if (fn_802D6A9C()[0x171] == 1) setHitAt_8026C350(p, 0x38);
+        if (GetAreaManager()[0x171] == 1) setHitAt_8026C350(p, 0x38);
         break;
     case 0x27:
         if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4)))) setHitAt_8026C350(p, 0x38);
@@ -1559,7 +1559,7 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
             landingPos.x += lbl_8046B9C8[direction - 0x10].x;
             landingPos.y += lbl_8046B9C8[direction - 0x10].y;
             s32 room = *(s32*)(*(u8**)(moveContext + 4) + 0x3b4);
-            u8* area = fn_802D6A9C();
+            u8* area = GetAreaManager();
             HitRect* bounds = (room < 8) ? (HitRect*)(area + 0xcc) : (HitRect*)(area + 0xdc);
             if (!rectContains(*bounds, &landingPos)) {
                 break;
@@ -1577,7 +1577,7 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
                     landingPos.x += lbl_8046B9C8[direction - 0x10].x;
                     landingPos.y += lbl_8046B9C8[direction - 0x10].y;
                     s32 room = *(s32*)(*(u8**)(moveContext + 4) + 0x3b4);
-                    u8* area = fn_802D6A9C();
+                    u8* area = GetAreaManager();
                     HitRect* bounds = (room < 8) ? (HitRect*)(area + 0xcc) : (HitRect*)(area + 0xdc);
                     if (!rectContains(*bounds, &landingPos)) {
                         return;

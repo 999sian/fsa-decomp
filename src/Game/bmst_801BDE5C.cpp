@@ -159,7 +159,7 @@ extern "C" void fn_801BE2D0(char* this_) {
 }
 
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void Bmst_SetState(char* this_, s32 state);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
@@ -174,14 +174,14 @@ extern "C" void Bmst_Update(char* this_) {
     s32 target;
     if (*(u32*)(this_ + 0x230) & 0x2000) {
         s32 showSwitch = *(s32*)(this_ + 0x2b0);
-        if (showSwitch != 0 && isRoomSwitchSet(fn_802D6A9C(), showSwitch)) {
+        if (showSwitch != 0 && isRoomSwitchSet(GetAreaManager(), showSwitch)) {
             *(u32*)(this_ + 0x230) &= ~0x2000;
             Bmst_SetState(this_, 0);
         }
     }
     if (!(*(u32*)(this_ + 0x230) & 0x2000)) {
         s32 hideSwitch = *(s32*)(this_ + 0x2b4);
-        if (hideSwitch != 0 && isRoomSwitchSet(fn_802D6A9C(), hideSwitch)) {
+        if (hideSwitch != 0 && isRoomSwitchSet(GetAreaManager(), hideSwitch)) {
             *(u32*)(this_ + 0x230) |= 0x2000;
         }
     }

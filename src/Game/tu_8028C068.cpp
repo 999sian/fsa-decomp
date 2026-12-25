@@ -239,7 +239,7 @@ extern "C" u8 isSamePlayerGroup(s32 n, s32 i);
 extern "C" u8 fn_8023B190(s32 i, void* box, s32 room);
 extern "C" void HitPlayerGroup(s32 i, s32 a, void* pos, s32 b);
 extern "C" f32 fn_8033D4AC(f32 cur, f32 target, f32 step);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 on, s32 c);
 extern "C" void fn_802D7584(void* mgr, void* rec, s32 id);
 extern "C" s32 CountPlayersStandingOn(s32 handle);
@@ -399,24 +399,24 @@ extern "C" void fn_8028C7D0(u8* this_) {
     *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
     if ((*(u32*)(this_ + 0x90) >> 8) & 1) {
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x3c) > 0.0f) {
-            fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 1, 0xff);
+            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 1, 0xff);
         } else {
-            fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 0, 0xff);
+            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 0, 0xff);
         }
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x3c) < 0.0f) {
-            fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 1, 0xff);
+            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 1, 0xff);
         } else {
-            fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 0, 0xff);
+            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 0, 0xff);
         }
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x40) > 0.0f) {
-            fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 1, 0xff);
+            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 1, 0xff);
         } else {
-            fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 0, 0xff);
+            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 0, 0xff);
         }
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x40) < 0.0f) {
-            fn_802D8050(fn_802D6A9C(), *(u32*)(this_ + 0x90) >> 27, 1, 0xff);
+            fn_802D8050(GetAreaManager(), *(u32*)(this_ + 0x90) >> 27, 1, 0xff);
         } else {
-            fn_802D8050(fn_802D6A9C(), *(u32*)(this_ + 0x90) >> 27, 0, 0xff);
+            fn_802D8050(GetAreaManager(), *(u32*)(this_ + 0x90) >> 27, 0, 0xff);
         }
     }
 
@@ -482,7 +482,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
                     return;
                 }
                 if (!((*(u32*)(this_ + 0x90) >> 9) & 1)) {
-                    fn_802D7584(fn_802D6A9C(), *(void**)(this_ + 0x16c), (u8)(dir + 1));
+                    fn_802D7584(GetAreaManager(), *(void**)(this_ + 0x16c), (u8)(dir + 1));
                 }
                 *(f32*)(this_ + 0x3c) = lbl_8046C180[dir][0];
                 *(f32*)(this_ + 0x40) = lbl_8046C180[dir][1];
@@ -542,10 +542,10 @@ extern "C" int fn_8028D470(Actor* this_, int a, float* b) {
 }
 
 extern "C" Vec lbl_8046C150[];
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D7544(void* a, void* b);
 extern "C" u8 fn_8028D4DC(f32* this_, int a, void* c) {
-    u8 r = fn_802D7544(fn_802D6A9C(), c);
+    u8 r = fn_802D7544(GetAreaManager(), c);
     if (r == 0) {
         return 0;
     }

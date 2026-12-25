@@ -146,7 +146,7 @@ extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void fn_8022DF48(s32 player);
 extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3<f32>* v);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 a, s32 b);
 
@@ -236,7 +236,7 @@ extern "C" void fn_8010645C(u8* this_) {
         break;
     }
     case 2:
-        fn_802D9FF4(fn_802D6A9C(), *(s32*)(this_ + 0x29c), *(s32*)(this_ + 0x2a0));
+        fn_802D9FF4(GetAreaManager(), *(s32*)(this_ + 0x29c), *(s32*)(this_ + 0x2a0));
         fn_80136798(lbl_8053AAF8, 13, 0);
         *(s32*)(this_ + 0x290) = 3;
         break;

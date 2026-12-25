@@ -63,7 +63,7 @@ extern "C" u8 fn_802412A4(char*);
 extern "C" u8 fn_80241200(char*);
 extern "C" u8 Player_GetField_0xce8(char*);
 extern "C" u8 Tile_IsSwimmable(void*,s32);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void LightRenderer_DrawShadow(void*,s32,void*,void*);
 extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern const f32 lbl_805401F8,lbl_805401FC,lbl_80540204,lbl_80540208,lbl_8054020C;
@@ -95,7 +95,7 @@ extern "C" void fn_80264998(char* p) {
             shadow.b1d+=2;
         }else pos.set(*(f32*)(self+8),*(f32*)(self+0xc)-lbl_805401F8,lbl_805401FC);
         if(*(s32*)(self+0x3b4)==8) {
-            u8* mgr=fn_802D6A9C();
+            u8* mgr=GetAreaManager();
             pos+=JGeometry::TVec3<f32>(*(f32*)(mgr+0xcc),*(f32*)(mgr+0xd0),lbl_805401F0);
             pos+=JGeometry::TVec3<f32>(lbl_805401F0,-*(f32*)(self+0x10),lbl_805401F0);
         }
@@ -122,7 +122,7 @@ extern "C" void fn_80264998(char* p) {
         }
         if(*(f32*)(self+0x10)>lbl_805401F0 && *(s32*)(self+0x3b4)>=8) {
             s32 room=*(s32*)(self+0x3b4);
-            if(!fn_802D6A9C()[0x131df+room]) {
+            if(!GetAreaManager()[0x131df+room]) {
                 JGeometry::TVec3<f32> pos;
                 if(fn_80240DAC(p))pos.set(*(f32*)(self+8),*(f32*)(self+0x328)-lbl_805401F8,lbl_805401F0);
                 else pos.set(*(f32*)(self+8),*(f32*)(self+0xc)-lbl_805401F8,lbl_805401F0);
@@ -513,7 +513,7 @@ extern "C" void fn_80265E88(char* p)
     case 29:
         if (*(unsigned char*)(p + 0xceb) == 1) {
             int idx = *(int*)(p + 0x3b4);
-            if (((StageMgr80264998*)fn_802D6A9C())->flag(idx) != 0) {
+            if (((StageMgr80264998*)GetAreaManager())->flag(idx) != 0) {
                 fn_802670CC(p);
             } else {
                 fn_802671C8(p);

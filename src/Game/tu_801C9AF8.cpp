@@ -79,11 +79,11 @@ extern "C" u16 getMapCellType(JGeometry::TVec3f* pos, s32 room);
 extern "C" u16 getMapTileId(JGeometry::TVec3f* pos, s32 room);
 extern "C" u8 fn_802265DC(JGeometry::TVec3f* pos, s32 room, s32 zero);
 extern const u32 lbl_8053EF18[2];
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 
 extern "C" u8 fn_801C9AF8(char* p, s32 room, const JGeometry::TVec3f* in) {
     JGeometry::TVec3f pos(*in);
-    u8* cfg = (u8*)fn_802D6A9C() + 0x10000;
+    u8* cfg = (u8*)GetAreaManager() + 0x10000;
     if (cfg[room + 0x31df]) {
         pos.y -= pos.z;
         pos.z = lbl_8053EF20;
@@ -148,7 +148,7 @@ extern "C" u8 fn_801C9CB0(char* p) {
         JGeometry::TVec3f prev(*(JGeometry::TVec3f*)(p + 0x18));
         JGeometry::TVec3f cur(*(JGeometry::TVec3f*)(p + 0xc));
         room = *(s32*)(p + 0x4);
-        u8* cfg = (u8*)fn_802D6A9C() + 0x10000;
+        u8* cfg = (u8*)GetAreaManager() + 0x10000;
         flat = cfg[room + 0x31df];
         u8 adj = 0;
         if (*(s32*)(p + 0x248) == 0x1c) {

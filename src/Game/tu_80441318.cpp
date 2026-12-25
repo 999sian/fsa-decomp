@@ -3,7 +3,7 @@
 
 
 extern "C" char lbl_804B19E0[];
-extern "C" void fn_802D6A9C(void);
+extern "C" void GetAreaManager(void);
 extern "C" u8 fn_802D39CC(void);
 extern "C" int fn_80231A50(void);
 extern "C" s32 fn_8022F340(s32 p);
@@ -61,7 +61,7 @@ void State_80441490::fn_804413F0() {
 
 void State_80441490::fn_80441444() {
     u8* param_1 = (u8*)this;
-    fn_802D6A9C();
+    GetAreaManager();
     if (fn_802D39CC() == 0) {
         param_1[0xe] = 1;
         *(u16*)(param_1 + 0xc) = 0;
@@ -164,7 +164,7 @@ extern "C" void fn_80441490(u8* param_1) {
                 *(s32*)(p + 0x234) = 0;
             }
         } else {
-            fn_802D6A9C();
+            GetAreaManager();
             if (fn_802DCD0C() == 1) {
                 param_1[0xe] = 0;
             }

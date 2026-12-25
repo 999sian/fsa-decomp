@@ -191,7 +191,7 @@ public:
     virtual s32 v19();
 };
 
-extern "C" void fn_802D6A9C(void);
+extern "C" void GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void);
 extern "C" void fn_801583D4(void* thisObj, f32 x, f32 y, f32 z);
 extern "C" void fn_801583E4(f32* dst, const f32* src);
@@ -253,7 +253,7 @@ extern "C" void fn_80155B44(char* actor) {
 
     if (*(u16*)(self + 0x94) == 2) {
         if (*(u16*)(self + 0x2aa) == 0xffff) {
-            fn_802D6A9C();
+            GetAreaManager();
             if (!fn_802DCD0C()) {
                 f32 xy[2];
                 s32 room = *(s32*)(self + 0x4);
@@ -720,24 +720,16 @@ extern "C" void fn_80155B44(char* actor) {
                 if (o != 0) {
                     switch (*(s32*)(self + 0x98)) {
                     case 0:
-                        shotVel.x = 3.0f;
-                        shotVel.y = 0.0f;
-                        shotVel.z = 0.0f;
+                        fn_801583D4(&shotVel, 3.0f, 0.0f, 0.0f);
                         break;
                     case 1:
-                        shotVel.x = -3.0f;
-                        shotVel.y = 0.0f;
-                        shotVel.z = 0.0f;
+                        fn_801583D4(&shotVel, -3.0f, 0.0f, 0.0f);
                         break;
                     case 2:
-                        shotVel.x = 0.0f;
-                        shotVel.y = 3.0f;
-                        shotVel.z = 0.0f;
+                        fn_801583D4(&shotVel, 0.0f, 3.0f, 0.0f);
                         break;
                     case 3:
-                        shotVel.x = 0.0f;
-                        shotVel.y = -3.0f;
-                        shotVel.z = 0.0f;
+                        fn_801583D4(&shotVel, 0.0f, -3.0f, 0.0f);
                         break;
                     }
                     *(s32*)(o + 0x98) = *(s32*)(self + 0x98);
@@ -759,7 +751,7 @@ extern "C" void fn_80155B44(char* actor) {
         *(s32*)(self + 0x274) = lbl_8049FF98[*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x25c)];
         break;
     case 7:
-        if (dist <= 40.0f) { 
+        if (dist <= 40.0f) {
             *(s32*)(self + 0x230) = 3;
         }
         break;

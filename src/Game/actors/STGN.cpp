@@ -2,7 +2,7 @@
 
 #include "Game/actors/STGN.h"
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D7934(void*, u32);
 
 /* Definitions must stay in this order: the retail object emits the
@@ -15,6 +15,6 @@ void STGN::v06() {}
 void STGN::v03() {}
 
 void STGN::v01() {
-    fn_802D7934(fn_802D6A9C(), field_90 & 0xF);
+    fn_802D7934(GetAreaManager(), field_90 & 0xF);
     field_11C = 0;
 }

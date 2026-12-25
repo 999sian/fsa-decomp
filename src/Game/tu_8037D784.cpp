@@ -46,7 +46,7 @@ extern "C" void fn_8037D800(u8* this_) {
     }
 }
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pt, s32 flag);
 extern "C" s32 fn_8023AF14(f32* box, s32 room, f32 r, s32 flag);
 extern "C" s32 fn_80236B50(s32 x);
@@ -59,7 +59,7 @@ extern void* lbl_8053AB10;
 
 // In side-view rooms, up is -y; elsewhere height is z.
 static inline u8 isSideViewRoom(s32 room) {
-    u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     return areaManager[1][room + 0x31df];
 }
 

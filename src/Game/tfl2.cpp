@@ -8,7 +8,7 @@
 struct Tfl2Rect { f32 x0,y0,x1,y1; };
 struct Tfl2RoomCfg { u8 pad[0xcc]; Tfl2Rect rectA,rectB; };
 struct Tfl2Root { u8 pad[0x20]; void* x20; };
-extern "C" Tfl2RoomCfg* fn_802D6A9C();
+extern "C" Tfl2RoomCfg* GetAreaManager();
 extern "C" void MapData_SetTile(void*,u32,s32,s32);
 extern Tfl2Root* lbl_8053AB10;
 extern u8* lbl_8053AAF8;
@@ -314,7 +314,7 @@ static inline s32 tfl2TileIndex(s32 x, s32 y) {
 }
 // The room's rectangle in the world
 static inline JGeometry::TBox2f& tfl2RoomBox(s32 room) {
-    Tfl2RoomCfg* cfg = fn_802D6A9C();
+    Tfl2RoomCfg* cfg = GetAreaManager();
     return *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
 }
 // Index of the map tile at world position `pos`; `box` receives the room's rectangle
@@ -547,14 +547,14 @@ extern "C" void fn_802F25C0(u8* p) {
             if (*(f32*)(p + 0x248) <= -3.2f) {
                 *(f32*)(p + 0x248) = -3.2f;
                 *(s32*)(p + 0x230) = 8;
-                fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 4), 1, 8.0f, 0.0f);
+                fn_802D79E8(GetAreaManager(), *(s32*)(p + 4), 1, 8.0f, 0.0f);
                 JGeometry::TVec3<f32> v;
                 v.x = 64.0f + (48.0f + *(f32*)(p + 0xc));
                 v.y = 64.0f + *(f32*)(p + 0x10);
                 v.z = 0.0f;
                 SpawnParticleEffect(*(u32*)(p + 4), &v, 0x263, 0, 0, 0, 0, 1, 1.0f);
                 if (*(s32*)(p + 0x234) == 4) {
-                    const char* name = GetStageTypeName(fn_802D6A9C());
+                    const char* name = GetStageTypeName(GetAreaManager());
                     SpawnParticleEffect(*(u32*)(p + 4), &v, 0x82, 1, 0, 0, 0, 1, 1.0f);
                     SpawnParticleEffect(*(u32*)(p + 4), &v, 0x83, 1, 0, 0, 0, 1, 1.0f);
                     SpawnParticleEffect(*(u32*)(p + 4), &v, 0x84, 1, 0, 0, 0, 1, 1.0f);
@@ -654,7 +654,7 @@ extern "C" void fn_802F368C(u8* this_) {
     if (*(s32*)(this_ + 0x234) >= 2) {
         f32 x = *(f32*)(this_ + 0xc);
         s32 room = *(s32*)(this_ + 0x4);
-        Tfl2RoomCfg* cfg = fn_802D6A9C();
+        Tfl2RoomCfg* cfg = GetAreaManager();
         Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
         f32 y;
         f32 ry0 = r.y0;

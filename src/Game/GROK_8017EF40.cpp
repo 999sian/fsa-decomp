@@ -4,7 +4,7 @@
 #include "math.h"
 #include "std/math.h"
 
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void fn_802D7440(u8* mgr, s32 p);
 extern "C" void fn_8022ADCC(void);
@@ -121,7 +121,7 @@ extern "C" void fn_8017EF98(u8* p) {
         return;
     }
     s32 room=*(s32*)(p+4);
-    u8* mgr=fn_802D6A9C();
+    u8* mgr=GetAreaManager();
     if((mgr+0x10000)[0x31df+room]!=0) {
         u32 type=*(u32*)(p+0x90);
         if(type==8) {
@@ -829,7 +829,7 @@ extern "C" void fn_8017FB10(u8* self) {
         ApproachClamped(self + 0x14, v50[2], 1.0f, 5.0f);
         if ((f32)fabs(*(f32*)(self + 0xc) - v50[0]) < 2.0f && (f32)fabs(*(f32*)(self + 0x14) - v50[2]) < 1.0f) {
             fn_80182674(v50, (f32*)(target + 0xc));
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
             for (i = 0; i < 30; i++) {
                 s32 id2 = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 6, -1, -1);
                 if (id2 >= 0) {
@@ -956,7 +956,7 @@ extern "C" void fn_8017FB10(u8* self) {
                 *(s32*)(self + 0x238) = 240;
             }
             *(u32*)(self + 0xb0) = 0x9040304;
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
             *(s32*)(self + 0x26c) = 0;
             *(s32*)(self + 0x234) = 0;
             *(s32*)(self + 0x24c) = 0;
@@ -1092,7 +1092,7 @@ extern "C" void fn_8017FB10(u8* self) {
                     }
                 }
             }
-            fn_802D79E8(fn_802D6A9C(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
+            fn_802D79E8(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
         }
         if (*(s32*)(self + 0x234) == 0) {
             f32 off = 80.0f;
@@ -1316,7 +1316,7 @@ extern "C" void* fn_80181FFC(void* this_, s16 param_2) {
     if (this_ != 0) {
         *(void**)this_ = __vt__4GROK;
         if (*(u32*)((u8*)this_ + 0x90) == 0) {
-            u8* mgr = fn_802D6A9C();
+            u8* mgr = GetAreaManager();
             fn_802D7440(mgr, 1);
             fn_8022ADCC();
         }
@@ -1430,7 +1430,7 @@ extern "C" void fn_801820B4(void* actor) {
         *(f32*)(grok + 0x74) = -16.0f;
         *(f32*)(grok + 0x78) = 16.0f;
         *(f32*)(grok + 0x7c) = 16.0f;
-        fn_802D7440(fn_802D6A9C(), 0);
+        fn_802D7440(GetAreaManager(), 0);
         fn_80458F9C(gSoundMgr, 0x3c);
         lbl_8053AB70 = 0;
         lbl_80539F98 = 8;
@@ -1577,7 +1577,7 @@ extern "C" void fn_80182674(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] 
 extern "C" void fn_80182690(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; }
 
 extern "C" u8* fn_801826A4(s32 idx) {
-    u8* mgr = fn_802D6A9C();
+    u8* mgr = GetAreaManager();
     if (idx < 8) {
         return mgr + 0xcc;
     }

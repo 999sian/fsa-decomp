@@ -6,7 +6,7 @@
 #undef Vec
 #include "Game/Actor.h"
 
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* manager, s32 kind);
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
@@ -192,7 +192,7 @@ extern "C" void fn_80129B0C(RnbwActor* this_) {
             this_->mState = RNBW_STATE_ACTIVE;
             switch (this_->mState) {
             case RNBW_STATE_ACTIVE:
-                if (isRoomSwitchSet(fn_802D6A9C(), this_->mAppearedSwitch) == 0) {
+                if (isRoomSwitchSet(GetAreaManager(), this_->mAppearedSwitch) == 0) {
                     SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39f, 0, -1, 0, 0, 1, lbl_8053CB48);
                     rnbwUpdateSpawn(lbl_80465098, actor);
                     SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x3a0, 0, -1, 0, 0, 1, lbl_8053CB48);
@@ -203,7 +203,7 @@ extern "C" void fn_80129B0C(RnbwActor* this_) {
                 } else {
                     rnbwUpdateSpawn(actor, lbl_804650A4);
                 }
-                if (isRoomSwitchSet(fn_802D6A9C(), this_->mAppearedSwitch) == 0) {
+                if (isRoomSwitchSet(GetAreaManager(), this_->mAppearedSwitch) == 0) {
                     Actor_PlaySound(this_, RNBW_SOUND_APPEAR, 0);
                     this_->mSoundTimer = 0;
                 }
@@ -232,7 +232,7 @@ extern "C" void fn_80129B0C(RnbwActor* this_) {
         }
         {
             appearedSwitch = this_->mAppearedSwitch;
-            if (appearedSwitch >= 0) fn_802D8050(fn_802D6A9C(), appearedSwitch, 1, 0xff);
+            if (appearedSwitch >= 0) fn_802D8050(GetAreaManager(), appearedSwitch, 1, 0xff);
         }
         break;
     }
@@ -247,7 +247,7 @@ extern "C" void fn_8012A008(void* this_) {
         *(s32*)((char*)this_ + 0x238) = 1;
         switch (*(s32*)((char*)this_ + 0x238)) {
         case 1:
-            if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((char*)this_ + 0x230)) == 0) {
+            if (isRoomSwitchSet(GetAreaManager(), *(s32*)((char*)this_ + 0x230)) == 0) {
                 SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39f, 0, -1, 0, 0, 1, lbl_8053CB48);
                 rnbwSpawn(lbl_80465098, actor);
                 SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x3a0, 0, -1, 0, 0, 1, lbl_8053CB48);
@@ -258,7 +258,7 @@ extern "C" void fn_8012A008(void* this_) {
             } else {
                 rnbwSpawn(actor, lbl_804650A4);
             }
-            if (isRoomSwitchSet(fn_802D6A9C(), *(s32*)((char*)this_ + 0x230)) == 0) {
+            if (isRoomSwitchSet(GetAreaManager(), *(s32*)((char*)this_ + 0x230)) == 0) {
                 Actor_PlaySound(this_, 0x5004d, 0);
                 *(s32*)((char*)this_ + 0x234) = 0;
             }

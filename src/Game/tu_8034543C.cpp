@@ -371,7 +371,7 @@ extern const f32 lbl_80542420;
 extern const f32 lbl_80542424;
 extern const f32 lbl_80542428;
 extern "C" void fn_801F6758(void* pos, s32 room);
-extern "C" u8* fn_802D6A9C(void);
+extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_802265FC(f32* pos, s32 room);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 room, void* pos, u32 arg, s32 a, s32 b);
@@ -471,7 +471,7 @@ extern "C" void fn_80346704(Actor* this_) {
     count = *(u32*)(self + 0x90);
     if (count != 0) {
         room = *(s32*)(self + 0x4);
-        u8* mgr = fn_802D6A9C();
+        u8* mgr = GetAreaManager();
         f32* box;
         if (room < 8) {
             box = (f32*)(mgr + 0xcc);

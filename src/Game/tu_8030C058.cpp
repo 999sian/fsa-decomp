@@ -15,7 +15,7 @@ extern f32 lbl_8054171C;
 extern f32 lbl_80541718;
 
 extern "C" void fn_8030C5F0(u8* p, s32 a, s32 b, s32 c, f32* out);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802DCDF4(char* p);
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
@@ -225,7 +225,7 @@ extern "C" void fn_8030C85C(u8* self) {
     if ((*(u8**)(lbl_8053AB10 + 0x20))[0x235f] != 0) {
         (*(u8**)(lbl_8053AB10 + 0x20))[0x2363] = zero;
     }
-    fn_802DCDF4((char*)fn_802D6A9C());
+    fn_802DCDF4((char*)GetAreaManager());
     *(f32*)(self + 0x154) = *(f32*)(self + 0x190);
     *(f32*)(self + 0x158) = *(f32*)(self + 0x194);
     *(f32*)(self + 0x15c) = *(f32*)(self + 0x198);
@@ -806,7 +806,7 @@ extern "C" void fn_8030E154(u8* camera) {
                         stage[0x2360 + i] = 0;
                     }
                 }
-                fn_802DCDF4((char*)fn_802D6A9C());
+                fn_802DCDF4((char*)GetAreaManager());
                 *(f32*)(camera + 0x154) = *(f32*)(camera + 0x190);
                 *(f32*)(camera + 0x158) = *(f32*)(camera + 0x194);
                 *(f32*)(camera + 0x15c) = *(f32*)(camera + 0x198);

@@ -55,7 +55,7 @@ struct Bari {
     /* 0x254 */ JPABaseEmitter* mPostEmitterB;
 };
 
-extern "C" void* fn_802D6A9C();
+extern "C" void* GetAreaManager();
 extern "C" void fn_802D8050(void* cfg, s32 id, s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 extern "C" void fn_801F0D20(void* this_, s32 a);
@@ -208,7 +208,7 @@ extern "C" void fn_8011F5C0(Bari* p, s32 state) {
             p->mPostEmitterB->clearStatus(JPAEMIT_StopDraw);
             s32 id = p->mSwitchFlagId;
             if (id > 0) {
-                fn_802D8050(fn_802D6A9C(), id, 0, 0xff);
+                fn_802D8050(GetAreaManager(), id, 0, 0xff);
             }
         }
         break;
@@ -226,7 +226,7 @@ extern "C" void fn_8011F5C0(Bari* p, s32 state) {
         p->mCollisionMask = 0;
         s32 id = p->mSwitchFlagId;
         if (id > 0) {
-            fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
+            fn_802D8050(GetAreaManager(), id, 1, 0xff);
         }
         break;
     }
@@ -245,7 +245,7 @@ extern "C" void fn_8011F5C0(Bari* p, s32 state) {
     case 4: {
         s32 id = p->mSwitchFlagId;
         if (id > 0) {
-            fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
+            fn_802D8050(GetAreaManager(), id, 1, 0xff);
         }
         if (!p->mStrongVariant) {
             fn_801F0D20(p, 3);

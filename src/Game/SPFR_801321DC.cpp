@@ -305,7 +305,7 @@ extern "C" void fn_8037AE30(void* a);
 extern "C" void fn_80230BF4(void* a, s32 b);
 extern "C" void fn_80230498(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" void fn_802303FC(void* a, void* b, s32 c);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void* mgr, void* kind, u32 a, u32 b);
 extern "C" void fn_801F0D20(char* p, s32 n);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
@@ -456,7 +456,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     case 17: {
         void* o = (void*)((Actor*)p)->v13();
-        fn_802D8050(fn_802D6A9C(), o, 1, 0xff);
+        fn_802D8050(GetAreaManager(), o, 1, 0xff);
         break;
     }
     case 18:
@@ -496,7 +496,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         *(u8*)(p + 0x11c) = 0;
         break;
     case 23:
-        fn_802D8050(fn_802D6A9C(), *(void**)(p + 0x248), 1, 0xff);
+        fn_802D8050(GetAreaManager(), *(void**)(p + 0x248), 1, 0xff);
         break;
     case 24:
         GetDemoState();

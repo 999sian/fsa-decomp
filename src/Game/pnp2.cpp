@@ -52,7 +52,7 @@ extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(f32 scale, u32 owner, Pnp2Vec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7584(void* rec, u32 id, s32 flag);
 
 // PNP2 update (vtable slot 3): replaces all matching tiles in the 0x400-tile room map
@@ -79,7 +79,7 @@ extern "C" void fn_802E79B0(Pnp2Actor* this_) {
                 }
             }
         }
-        fn_802D7584(fn_802D6A9C(), (u32)this_->mRoomConfigId, 1);
+        fn_802D7584(GetAreaManager(), (u32)this_->mRoomConfigId, 1);
         this_->mActiveFlag = 0;
     }
 }
@@ -97,7 +97,7 @@ extern "C" void fn_802E7B04(Pnp2Actor* this_) {
     this_->mDestTileId = (this_->mSpawnParam >> 12) & 0xFFF;
     this_->mPlaySfxFlag = (this_->mSpawnParam >> 24) & 0x1;
     this_->mSpawnSmoke = (this_->mSpawnParam >> 25) & 0x1;
-    void* configRecord = fn_802D6A9C();
+    void* configRecord = GetAreaManager();
     if (fn_802D7544(configRecord, this_->mRoomConfigId) != 0) {
         this_->mSpawnSmoke = 0;
         this_->mPlaySfxFlag = 0;

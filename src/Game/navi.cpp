@@ -400,7 +400,7 @@ extern const f32 lbl_8053FD8C;
 extern const f32 lbl_8053FD90;
 extern "C" s32 fn_801CCE3C(void* a, void* b);
 extern "C" s32 fn_801D05F8(char* p, void* pos, f32 scale);
-extern "C" void* fn_802D6A9C(void);
+extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_80230534(s32 a);
@@ -484,7 +484,7 @@ extern "C" void Navi_UpdateState(char* p) {
         u8 canAppear = 0;
         s32 appearSwitch = navi->mAppearSwitch;
         if (appearSwitch != 0) {
-            if (isRoomSwitchSet(fn_802D6A9C(), appearSwitch)) {
+            if (isRoomSwitchSet(GetAreaManager(), appearSwitch)) {
                 canAppear = 1;
             }
         } else {
@@ -933,7 +933,7 @@ extern "C" void fn_8021E8D0(char* actor) {
     if (*(u32*)(actor + 0x230) & 0x4000) {
         GrowableArray_PushBack(fn_8021F064(), *(void**)(actor + 0x198));
     }
-    if (((u8*)fn_802D6A9C())[0x131f9] == 2) {
+    if (((u8*)GetAreaManager())[0x131f9] == 2) {
         detach__5ActorFv(actor);
     } else if (*(u32*)(actor + 0x230) & 0x20000) {
         worldIndex = *(s32*)(hudState + 0x118);
