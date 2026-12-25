@@ -195,9 +195,8 @@ extern "C" void fn_8016088C(char* p) {
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
             u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             if (!(rec[0x87] & 1)) {
-                rec[0x87] ^= 1;
-                u8* g = lbl_80529DEC;
-                fn_8043D67C(lbl_8053AED0, 0x339, 0, *(volatile u8*)(g + 0x24f));
+                ezrySetFlags(&rec[0x87], 1);
+                ezryPlaySe(0x339);
             }
         }
         *(u32*)(p + 0xb0) = 0x20000;
