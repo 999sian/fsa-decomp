@@ -767,7 +767,8 @@ extern "C" void fn_801F0D20(char* p, s32 a);
 
 // KEY0: link the key's home tile to where it is now.
 static inline void key0LinkHere(char* p) {
-    u32 packed = key0PackActorFlags((u8*)p);
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24) |
+                 (*(u32*)(p + 4) & 0xff);
     u32 x18;
     if (!fn_802DCD0C(GetAreaManager())) {
         x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
