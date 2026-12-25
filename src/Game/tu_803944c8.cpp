@@ -2885,45 +2885,47 @@ static inline void fn_clearRes(JMessage::TResourceContainer* r) {
     }
     r->mColor.reset();
 }
-extern "C" MsgSystem* fn_80396FDC(MsgSystem* this_, s16 freeFlag) {
-    if (this_ != 0) {
-        this_->vt = lbl_804AF5A0;
+// MsgDraw destructor: deletes the icon slots, cursor, screens, pictures,
+// message resources and controls, then frees the object if freeFlag > 0.
+extern "C" MsgSystem* fn_80396FDC(MsgSystem* draw, s16 freeFlag) {
+    if (draw != 0) {
+        draw->vt = lbl_804AF5A0;
         for (int i = 0; i < 12; i++) {
-            delete this_->buf[i];
-            this_->buf[i] = 0;
+            delete draw->buf[i];
+            draw->buf[i] = 0;
         }
-        delete this_->m3bc;
-        this_->m3bc = 0;
-        delete this_->m20[0];
-        this_->m20[0] = 0;
-        delete this_->m20[1];
-        this_->m20[1] = 0;
-        delete this_->m20[2];
-        this_->m20[2] = 0;
-        delete this_->m20[3];
-        this_->m20[3] = 0;
+        delete draw->m3bc;
+        draw->m3bc = 0;
+        delete draw->m20[0];
+        draw->m20[0] = 0;
+        delete draw->m20[1];
+        draw->m20[1] = 0;
+        delete draw->m20[2];
+        draw->m20[2] = 0;
+        delete draw->m20[3];
+        draw->m20[3] = 0;
         for (int i = 0; i < 11; i++) {
-            delete this_->m30[i];
-            this_->m30[i] = 0;
+            delete draw->m30[i];
+            draw->m30[i] = 0;
         }
-        delete this_->m5c;
-        this_->m5c = 0;
-        fn_clearRes(this_->res);
-        delete this_->res;
-        this_->res = 0;
-        delete this_->m08[0];
-        this_->m08[0] = 0;
-        delete this_->m08[1];
-        this_->m08[1] = 0;
-        delete this_->m08[2];
-        this_->m08[2] = 0;
-        delete this_->m08[3];
-        this_->m08[3] = 0;
+        delete draw->m5c;
+        draw->m5c = 0;
+        fn_clearRes(draw->res);
+        delete draw->res;
+        draw->res = 0;
+        delete draw->m08[0];
+        draw->m08[0] = 0;
+        delete draw->m08[1];
+        draw->m08[1] = 0;
+        delete draw->m08[2];
+        draw->m08[2] = 0;
+        delete draw->m08[3];
+        draw->m08[3] = 0;
         if (freeFlag > 0) {
-            delete this_;
+            delete draw;
         }
     }
-    return this_;
+    return draw;
 }
 
 // Starts showing a message: clears the layout's slots and output buffers, copies the layout's settings, sets
