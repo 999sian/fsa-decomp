@@ -62,10 +62,8 @@ void SIClearTCInterrupt(void)
 	__SIRegs[SI_CC_STAT] = reg;
 }
 
-/**
- * @note Address: 0x800F4F58
- * @note Size: 0x2FC
- */
+// Finishes the current SI transfer: copies the reply out of the SI I/O buffer into the
+// caller's input buffer, works out the channel's error status and returns it (0 on success).
 static u32 CompleteTransfer(void)
 {
 	u32 sr;
@@ -83,11 +81,13 @@ static u32 CompleteTransfer(void)
 		input = Si.input;
 		rLen  = Si.inputBytes / 4;
 
+		// whole words first
 		for (i = 0; i < rLen; i++) {
 			*(u32*)input = __SIRegs[SI_IO_BUFFER + i];
 			input += 4;
 		}
 
+		// then the remaining bytes, high byte first
 		rLen = Si.inputBytes & 3;
 		if (rLen) {
 			u32 temp = __SIRegs[SI_IO_BUFFER + i];
@@ -97,6 +97,7 @@ static u32 CompleteTransfer(void)
 			}
 		}
 
+		// communication error: take this channel's error bits from SI_STAT
 		if (__SIRegs[SI_CC_STAT] & 0x20000000) {
 			sr >>= 8 * (3 - Si.chan);
 			sr &= 0xf;
