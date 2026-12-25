@@ -18,12 +18,33 @@ static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
 static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
 static inline f32 kepoMaxR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
-static inline f32 kepoMaxA(f32 b, f32 a) { f32 r; if (a >= b) r = a; else r = b; return r; }
-static inline f32 kepoMinA(f32 b, f32 a) { f32 r; if (a >= b) r = b; else r = a; return r; }
-static inline f32 kepoMaxB(f32 b, f32 a) { f32 r = a >= b ? a : b; return r; }
-static inline f32 kepoMinB(f32 b, f32 a) { f32 r = a >= b ? b : a; return r; }
-static inline f32 kepoMaxC(f32 b, f32 a) { b = a >= b ? a : b; return b; }
-static inline f32 kepoMinC(f32 b, f32 a) { b = a >= b ? b : a; return b; }
+static inline f32 kepoClampTop(f32 y, const f32* rect) {
+    f32 d = 0.001f + rect[1] - y;
+    if (d >= 0.0f) {
+        d = 0.001f + rect[1];
+    } else {
+        d = y;
+    }
+    return d;
+}
+static inline f32 kepoClampLeft(f32 x, const f32* rect) {
+    f32 d = 0.001f + rect[0] - x;
+    if (d >= 0.0f) {
+        d = 0.001f + rect[0];
+    } else {
+        d = x;
+    }
+    return d;
+}
+static inline f32 kepoClampRight(f32 x, const f32* rect) {
+    f32 d = rect[2] - 0.001f - x;
+    if (d >= 0.0f) {
+        d = x;
+    } else {
+        d = rect[2] - 0.001f;
+    }
+    return d;
+}
 static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
 static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
