@@ -2844,7 +2844,7 @@ extern "C" void fn_8039D0DC(MsgProc* const p, const u8 tag) {
     p->slot++;
 }
 #pragma opt_propagation reset
-// ---- fn_80396FDC: message-system owner destructor ----
+// ---- MsgDraw_Destroy: message-system owner destructor ----
 struct MsgVObj {
     virtual ~MsgVObj();
 };
@@ -2889,7 +2889,7 @@ static inline void clearResourceContainer(JMessage::TResourceContainer* containe
 }
 // MsgDraw destructor: deletes the icon slots, cursor, screens, pictures,
 // message resources and controls, then frees the object if freeFlag > 0.
-extern "C" MsgSystem* fn_80396FDC(MsgSystem* draw, s16 freeFlag) {
+extern "C" MsgSystem* MsgDraw_Destroy(MsgSystem* draw, s16 freeFlag) {
     if (draw != 0) {
         draw->vt = lbl_804AF5A0;
         for (int i = 0; i < 12; i++) {
