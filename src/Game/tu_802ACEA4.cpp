@@ -294,6 +294,20 @@ static inline Box4 platformRoomBox(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
     return *(Box4*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
 }
+// Index of the map tile at (x, y), in pixels from the room's corner
+static inline s32 platformTileIndex(s32 x, s32 y) {
+    if (x < 0) {
+        x = 0;
+    } else if (x >= 0x200) {
+        x = 0x1ff;
+    }
+    if (y < 0) {
+        y = 0;
+    } else if (y >= 0x200) {
+        y = 0x1ff;
+    }
+    return ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
+}
 static inline JGeometry::TBox2f& platformRoomTBox(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
     return *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
