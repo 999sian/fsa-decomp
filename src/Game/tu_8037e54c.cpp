@@ -2552,11 +2552,6 @@ static inline void setDone(s32 p) {
     s32 i = resolvePlayer(p);
     lbl_8053AD78->be7 |= (u8)(1 << i);
 }
-// Count the player's page delay down; true once it runs out.
-static inline BOOL tickDelay(s32 p) {
-    lbl_8053AD78->hf0[p]--;
-    return lbl_8053AD78->hf0[p] == 0;
-}
 static inline u8 isBusy(s32 p) {
     s32 i = resolvePlayer(p);
     return *((u8*)lbl_8053AD78->sub[i] + 0x40);
