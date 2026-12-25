@@ -517,25 +517,6 @@ extern "C" void fn_8029DB2C(void* p, u32 a, u32 room, s32 flag, u32 v1, u32 v2, 
     }
 }
 #pragma opt_propagation reset
-static inline void setTileColumn4(u32 a1, u32 room, u32 v1, u32 v2, u32 v3, u32 v4) {
-    u32 n;
-    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, room, (u16)v1);
-    n = room + 0x10;
-    if ((s32)(room & 0x100) != (s32)(n & 0x100)) {
-        n = room + 0x110;
-    }
-    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, n, (u16)v2);
-    room = n + 0x10;
-    if ((s32)(n & 0x100) != (s32)(room & 0x100)) {
-        room = n + 0x110;
-    }
-    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, room, (u16)v3);
-    n = room + 0x10;
-    if ((s32)(room & 0x100) != (s32)(n & 0x100)) {
-        n = room + 0x110;
-    }
-    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, n, (u16)v4);
-}
 extern "C" void fn_8029DD50(void* p, s32 a, s32 room, s32 flag, s32 c, s32 v1, s32 v2, s32 v3) {
     s32 rm = room;
     s32 w1 = v1;
