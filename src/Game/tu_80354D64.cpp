@@ -114,7 +114,7 @@ struct Mrta : public Actor {
     /* 0x2D4 */ JGeometry::TVec3f mRemaining;
     /* 0x2E0 */ void* mEmitter;
 
-    u8 isSlideDone() const { return mRemaining.isZero(); }
+    bool isSlideDone() const { return mRemaining.isZero(); }
 };
 
 // Per-side player count at +0x244, given p + side * 4.
