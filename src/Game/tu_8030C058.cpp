@@ -23,6 +23,14 @@ extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 struct Vec3f { f32 x, y, z; };
 extern "C" void GXSetZScaleOffset(f32 scale, f32 offset);
 
+static inline void fn_8030DD8C_setRect(u8* p, const f32* rect) {
+    f32* r = (f32*)(p + 0x164);
+    r[0] = rect[0];
+    r[1] = rect[1];
+    r[2] = rect[2];
+    r[3] = rect[3];
+}
+
 static inline bool fn_8030C210_contains(u8* p, f32 x, f32 y) {
     bool in = false;
     if (x >= *(f32*)(p + 0x154) && y >= *(f32*)(p + 0x158) && x < *(f32*)(p + 0x15c) && y < *(f32*)(p + 0x160)) {
