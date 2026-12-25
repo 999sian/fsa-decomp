@@ -306,7 +306,7 @@ extern "C" u8 fn_804290B4();
 extern "C" void fn_80429120();
 extern "C" s32 fn_804291F0(u8* buffer);
 extern "C" s32 fn_80429400();
-extern "C" u8 fn_80429454(void* fileName, u8 onMemory);
+extern "C" u8 THPPlayerOpen(void* fileName, u8 onMemory);
 extern "C" void fn_80429748();
 extern "C" u8 fn_80429784(s32 audioSystem);
 extern "C" void* fn_80429850();
@@ -656,7 +656,7 @@ extern "C" u8 fn_8042858C(void* p, u32 prio) {
 }
 
 extern "C" void* fn_804285F4(void*, u32) {
-    if (!fn_80429454(lbl_8053AEB4, 0)) {
+    if (!THPPlayerOpen(lbl_8053AEB4, 0)) {
         lbl_8053AEBC = 1;
     }
     return 0;
@@ -1040,7 +1040,7 @@ extern "C" s32 fn_80429400() {
     return 0;
 }
 
-extern "C" u8 fn_80429454(void* fileName, u8 onMemory) {
+extern "C" u8 THPPlayerOpen(void* fileName, u8 onMemory) {
     s32 offset;
     s32 i;
     if (!lbl_8053AE88) {
