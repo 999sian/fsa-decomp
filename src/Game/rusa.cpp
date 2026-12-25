@@ -521,6 +521,7 @@ extern "C" void fn_80211C94(char* p) {
 }
 
 // near-match (~97%): fsel result gets an extra frsp; float regs differ
+#pragma optimization_level 3
 #pragma gen_fsel on
 extern "C" void fn_80211EB0(char* __restrict p) {
     if (*(s32*)(p + 0x248) == 0) {
@@ -535,24 +536,25 @@ extern "C" void fn_80211EB0(char* __restrict p) {
             JGeometry::TVec3f push;
             push.set(0.0f, 0.0f, 0.0f);
             if (v->z <= 0.0f && *(s32*)(p + 0x248) != 0) {
-                f32 scaled = lbl_8053FB00 * *(f32*)(p + 0x54);
-                f32 rad = lbl_8053FAFC * scaled;
-                if (rad > lbl_8053FB04) {
+                f32 rad = 0.9f * (16.0f * *(f32*)(p + 0x54));
+                if (rad > 2.0f) {
                     f32 dx = v->x - *(f32*)(p + 0xc);
                     f32 dy = v->y - *(f32*)(p + 0x10);
                     f32 dx2 = dx * dx;
                     f32 dy2 = dy * dy;
                     f32 d = JMAFastSqrt(dx2 + dy2);
-                    if (*(f32*)&lbl_8053FB04 < d && d <= rad) {
-                        f32 scale;
+                    if (2.0f < d && d <= rad) {
                         push.sub(*(JGeometry::TVec3f*)(p + 0xc), *v);
                         push.z = 0.0f;
                         push.normalize();
-                        f32 m = *(f32*)(p + 0x3a4);
-                        scale = d - lbl_8053FB04;
-                        f32 t = scale - m;
-                        scale = t >= 0.0f ? m : scale;
-                        push.scale(scale);
+                        f32 limit = *(f32*)(p + 0x3a4);
+                        f32 s = d - 2.0f - limit;
+                        if (s >= 0.0f) {
+                            s = limit;
+                        } else {
+                            s = d - 2.0f;
+                        }
+                        push.scale(s);
                     }
                 }
             }
@@ -562,7 +564,7 @@ extern "C" void fn_80211EB0(char* __restrict p) {
         }
     }
 }
-#pragma gen_fsel off
+#pragma optimization_level reset
 extern "C" void fn_80212170(char* p) {
     if ((*(u32*)(p + 0x230) & 0x8000) && *(u8*)(p + 0x2bc) != 0) {
         fn_800FE3EC(p + 0x2c0, *(u8*)(p + 0x2bc), *(JGeometry::TVec3f*)(p + 0xc), *(void**)(p + 0x4));
