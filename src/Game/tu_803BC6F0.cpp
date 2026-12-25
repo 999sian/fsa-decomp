@@ -5007,11 +5007,10 @@ drawCursor:
 }
 
 extern "C" void fn_804310CC(void* a);
-#pragma opt_lifetimes off
 extern "C" void fn_803CF504(u8* p) {
     FileSelectMenu* menu = (FileSelectMenu*)p;
 
-    menu->set1A8(3);
+    menu->unk_1A8 = 3;
     fn_804310CC(gMsgWindow);
     menu->mMessageId = 0;
     menu->unk_07C = 0;
