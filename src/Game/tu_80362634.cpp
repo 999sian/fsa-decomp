@@ -1623,7 +1623,7 @@ case 13:{
 case 14:{
 *(JGeometry::TVec3<f32>*)(self+0x27c)=*(JGeometry::TVec3<f32>*)(self+0xc);*(s16*)(self+0x240)=RandomInt(0x10000);
 *(f32*)(self+0x3c)=0.30000001192092896f*JMACosShort(*(s16*)(self+0x240));*(f32*)(self+0x40)=0.30000001192092896f*JMASinShort(*(s16*)(self+0x240));
-f32 radians=JMath::atanTable_.atan2_(*(f32*)(self+0x40),*(f32*)(self+0x3c));u16 ang=(s32)(radians*10430.3779296875f);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;*(s32*)(self+0x248)=RandomInt(20)+64;*(s32*)(self+0x26c)=sPoolTestB[*(s32*)(self+0x23c)];*(s32*)(self+0x260)=12;*(s32*)(self+0x25c)=12;*(s32*)(self+0x258)=2;break;}
+f32 radians=JMath::atanTable_.atan2_(*(f32*)(self+0x40),*(f32*)(self+0x3c));u16 ang=(s32)(radians*10430.3779296875f);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;*(s32*)(self+0x248)=RandomInt(20)+64;*(s32*)(self+0x26c)=((const s32*)(tables+0x288))[*(s32*)(self+0x23c)];*(s32*)(self+0x260)=12;*(s32*)(self+0x25c)=12;*(s32*)(self+0x258)=2;break;}
 case 16:{
 *(f32*)(self+0xc)-=48.0f;*(s32*)(self+0x238)=0;*(f32*)(self+0x44)=0.0f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x3c)=0.0f;
 *(s32*)(self+0x26c)=0xa3;*(s32*)(self+0x248)=240;*(s32*)(self+0x260)=7;*(s32*)(self+0x258)=2;
