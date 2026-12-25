@@ -347,4 +347,5 @@ extern "C" void fn_803D6D74(void* thisObj) {
 	*(s32*)((u8*)&lbl_80529DEC + 0x1a8) = -1;
 }
 
+// Emits this file's static initializer (__sinit_bfin_cpp): it has no source of its own.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
