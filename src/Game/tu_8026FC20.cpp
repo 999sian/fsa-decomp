@@ -3542,51 +3542,56 @@ inline s32 comboDirCount(char* p) {
     }
     return 4;
 }
-BOOL Player_TryStartAttack(char* p) {
-    if (S32(p, 0xc9c) > 0) {
+// Starts an attack when the attack button is pressed and the player may act. All four
+// combo timers running, or at least three combo directions held, or a pending combo
+// (+0x11D4) start the combined attack (state 9, kind 2/3/4 in +0x11AC); otherwise, with
+// the item flag set, state 7 (launched along the facing direction's table entry) or
+// state 5, else the plain attack (state 4). Returns TRUE if a state was entered.
+BOOL Player_TryStartAttack(char* player) {
+    if (S32(player, 0xc9c) > 0) {
         return 0;
     }
-    if (Player_IsLinked(p) && fn_802486A0(p) == 5) {
+    if (Player_IsLinked(player) && fn_802486A0(player) == 5) {
         return 0;
     }
-    if (Player_IsLinked(p) && Player_IsBeingCarried(Player_GetLinkTargetIndex(p)) && fn_802486A0(p) != 4) {
+    if (Player_IsLinked(player) && Player_IsBeingCarried(Player_GetLinkTargetIndex(player)) && fn_802486A0(player) != 4) {
         return 0;
     }
     if (fn_802DEBF8()) {
         return 0;
     }
-    if (fn_80241544(p) <= 0) {
+    if (fn_80241544(player) <= 0) {
         return 0;
     }
-    if (Player_IsAttackTriggered(p)) {
-        if (comboAllSet(p)) {
-            if (Player_RequestState(p, 9)) {
-                S32(p, 0x11ac) = 2;
+    if (Player_IsAttackTriggered(player)) {
+        if (comboAllSet(player)) {
+            if (Player_RequestState(player, 9)) {
+                S32(player, 0x11ac) = 2;
                 return 1;
             }
         } else {
-            if (comboDirCount(p) >= 3) {
-                if (Player_RequestState(p, 9)) {
-                    S32(p, 0x11ac) = 3;
+            if (comboDirCount(player) >= 3) {
+                if (Player_RequestState(player, 9)) {
+                    S32(player, 0x11ac) = 3;
                     return 1;
                 }
-            } else if (S32(p, 0x11d4) > 0) {
-                if (Player_RequestState(p, 9)) {
-                    S32(p, 0x11ac) = 4;
+            } else if (S32(player, 0x11d4) > 0) {
+                if (Player_RequestState(player, 9)) {
+                    S32(player, 0x11ac) = 4;
                     return 1;
                 }
-            } else if (U8(PTR(p, 0xbf0), 0xb4) != 0) {
-                if (fn_80243234(p)) {
-                    if (Player_RequestState(p, 7)) {
-                        F32(p, 0x344) = lbl_8046BCA8[S32(p, 0x3dc)].x;
-                        F32(p, 0x348) = lbl_8046BCA8[S32(p, 0x3dc)].y;
-                        F32(p, 0x34c) = -4.0f;
+            } else if (U8(PTR(player, 0xbf0), 0xb4) != 0) {
+                if (fn_80243234(player)) {
+                    if (Player_RequestState(player, 7)) {
+                        F32(player, 0x344) = lbl_8046BCA8[S32(player, 0x3dc)].x;
+                        F32(player, 0x348) = lbl_8046BCA8[S32(player, 0x3dc)].y;
+                        F32(player, 0x34c) = -4.0f;
                         return 1;
                     }
-                } else if (Player_RequestState(p, 5)) {
+                } else if (Player_RequestState(player, 5)) {
                     return 1;
                 }
-            } else if (Player_RequestState(p, 4)) {
+            } else if (Player_RequestState(player, 4)) {
                 return 1;
             }
         }
