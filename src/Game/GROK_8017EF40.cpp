@@ -106,7 +106,6 @@ static inline void grokRotation(f32 m[3][4],f32 scaleX,f32 scaleY,f32 scaleZ) {
 #pragma opt_propagation off
 #pragma opt_strength_reduction off
 extern "C" void fn_8017EF98(u8* p) {
-    GrokDrawTable* t=&lbl_804A13E0;
     DrawRec rec;
     f32 m[3][4];
     JGeometry::TVec3<f32> pos=*(JGeometry::TVec3<f32>*)(p+0xc);
@@ -170,17 +169,11 @@ extern "C" void fn_8017EF98(u8* p) {
             if(frame==12) index=28;
             else if(frame==13) index=29;
         }
-        s32 byteIndex=index*4;
-        const char* const* names=t->normal;
-        texture=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));
-        const f32* offsets=t->normalY;
-        offset=*(const f32*)((u32)offsets+byteIndex);
+        texture=fn_804032E8('GROC',sBodyTextures[index]);
+        offset=sBodyTextureY[index];
     } else {
-        s32 byteIndex=index*4;
-        const char* const* names=t->special;
-        texture=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));
-        const f32* offsets=t->specialY;
-        offset=*(const f32*)((u32)offsets+byteIndex);
+        texture=fn_804032E8('GROC',sDamageTextures[index]);
+        offset=sDamageTextureY[index];
     }
     grokRotation(m,1.0f,1.0f,1.0f);
     if(*(s32*)(p+0x98)==0) grokRotation(m,-1.0f,1.0f,1.0f);
@@ -200,14 +193,12 @@ extern "C" void fn_8017EF98(u8* p) {
             if(frame==12) index=28;
             else if(frame==13) index=29;
         }
-        s32 byteIndex=index*4;
-        const char* const* names=t->normal;
-        texture2=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));const f32* offsets=t->normalY;
-        offset=*(const f32*)((u32)offsets+byteIndex);
-    } else { s32 byteIndex=index*4;
-        const char* const* names=t->special;
-        texture2=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));const f32* offsets=t->specialY;
-        offset=*(const f32*)((u32)offsets+byteIndex); }
+        texture2=fn_804032E8('GROC',sBodyTextures[index]);
+        offset=sBodyTextureY[index];
+    } else {
+        texture2=fn_804032E8('GROC',sDamageTextures[index]);
+        offset=sDamageTextureY[index];
+    }
     rec.b1d=1;
     if(*(s32*)(p+0x230)!=15) rec.b1f=0;
     else rec.b1d=0;
