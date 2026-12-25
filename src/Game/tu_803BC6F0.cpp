@@ -5143,6 +5143,14 @@ static inline void setPaneFont(J2DPane* screen, u64 tag) {
     JUTFont* font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)screen->search(tag))->setFont(font);
 }
+struct MenuCell {
+    void* vtable;
+    u8 unk4[0x28];
+    MenuCell() { vtable = lbl_804AF86C; }
+};
+static inline void hideMenuPane(J2DPane* screen, const u64* tags, int index) {
+    screen->search(tags[index])->hide();
+}
 static inline void* newMenuCell() {
     void** cell = (void**)operator new(0x2c);
     if (cell != 0) {
