@@ -227,6 +227,77 @@ static const u64 sPlayerTags[4][9] = {
     { 'Ppln03', 'Pplli03', 'Ppllb21', 'Ppllb22', 'Ppllb23', 'Ppllb24', 'Ppllb25', 'Ppllbk21', 'Ppllbk22' },
     { 'Ppln04', 'Pplli04', 'Ppllb31', 'Ppllb32', 'Ppllb33', 'Ppllb34', 'Ppllb35', 'Ppllbk31', 'Ppllbk32' },
 };
+extern const u64 sRuleTitleTags[17] = {
+    'Pmadbb07', 'Pmadbb06', 'Pmadbb05', 'Pmadbb04', 'Pmadbb03', 'Pmadbb02', 'Pmadbb01', 'Pmadb05', 'Pmadb04',
+    'Pmadb03', 'Pmadb02', 'Pmadb01', 'Pmad02', 'Pmad01', 'Phy03', 'Phy02', 'Phy01',
+};
+extern const u64 sRuleRowTags[3][5] = {
+    { 'Tsta01', 'Pstab01', 'Pstab02', 'Pstab03', 'Pstab04' },
+    { 'Than01', 'Phanb01', 'Phanb02', 'Phanb03', 'Phanb04' },
+    { 'Trule01', 'Prub01', 'Prub02', 'Prub03', 'Prub04' },
+};
+static const u64 sRulePartTags[26] = {
+    'Pcon01', 'Pcon02', 'Pgba01', 'Pgba02', 'Pnop01', 'Pnop02',
+    'Plwa01', 'Plwa02', 'Plwa03', 'Plwa04', 'Plwa05', 'Plwa06', 'Plwa07', 'Plwa08', 'Plwa09', 'Plwa10',
+    'Plibk01', 'Plibk02', 'Plibk03', 'Plibk04', 'Plibk11', 'Plibk12', 'Plibk05',
+    'Plibkk01', 'Plibkk02', 'Plibkk03',
+};
+extern const u64 sSlotTags803E[88] = {
+    'Pplli01', 'Pplli02', 'Pplli03', 'Pplli04',
+    'Pcgbak01', 'Pcgbak02', 'Pcgbak03', 'Pcgbak04',
+    'Pcgba01', 'Pcgba02', 'Pcgba03', 'Pcgba04',
+    'Pcgp01', 'Pcgp02', 'Pcgp03', 'Pcgp04',
+    'Pcgps01', 'Pcgps02', 'Pcgps03', 'Pcgps04',
+    'Ppln01', 'Ppln02', 'Ppln03', 'Ppln04',
+    'Pcc01', 'Pccaa01', 'Pcca01', 'Pcca02',
+    'Pcc02', 'Pccaa02', 'Pcca03', 'Pcca04',
+    'Pcc03', 'Pccaa03', 'Pcca05', 'Pcca06',
+    'Pcc04', 'Pccaa04', 'Pcca07', 'Pcca08',
+    'Par01', 'Par02', 'Par03', 'Par04',
+    'Ndatay01', 'Ndatay02', 'Ndatay03', 'Ndatay04',
+    'Pbcur01', 'Pbcur02', 'Pbcur03', 'Pbcur04',
+    'Pscur01', 'Pscur02', 'Pscur03', 'Pscur04',
+    'Paccur02', 'Paccur04', 'Paccur06', 'Paccur08',
+    'Paccur01', 'Paccur03', 'Paccur05', 'Paccur07',
+    'P1s03', 'P2s03', 'P3s03', 'P4s03',
+    'P1sk03', 'P2sk03', 'P3sk03', 'P4sk03',
+    'P1s02', 'P2s02', 'P3s02', 'P4s02',
+    'P1sk02', 'P2sk02', 'P3sk02', 'P4sk02',
+    'P1s01', 'P2s01', 'P3s01', 'P4s01',
+    'P1sk01', 'P2sk01', 'P3sk01', 'P4sk01',
+};
+extern const char sRupyNumNames803E[10][20] = {
+    "kk_rupyNum_00.bti", "kk_rupyNum_01.bti", "kk_rupyNum_02.bti", "kk_rupyNum_03.bti", "kk_rupyNum_04.bti",
+    "kk_rupyNum_05.bti", "kk_rupyNum_06.bti", "kk_rupyNum_07.bti", "kk_rupyNum_08.bti", "kk_rupyNum_09.bti",
+};
+extern const u64 sLifeAndIconTags803E[111] = {
+    'Pp1lf01', 'Pp1lf02', 'Pp1lf03', 'Pp1lf04', 'Pp1lf05', 'Pp1lf06',
+    'Pp2lf01', 'Pp2lf02', 'Pp2lf03', 'Pp2lf04', 'Pp2lf05', 'Pp2lf06',
+    'Pp3lf01', 'Pp3lf02', 'Pp3lf03', 'Pp3lf04', 'Pp3lf05', 'Pp3lf06',
+    'Pp4lf01', 'Pp4lf02', 'Pp4lf03', 'Pp4lf04', 'Pp4lf05', 'Pp4lf06',
+    'Pp1lfk01', 'Pp1lfk02', 'Pp1lfk03', 'Pp1lfk04', 'Pp1lfk05', 'Pp1lfk06',
+    'Pp2lfk01', 'Pp2lfk02', 'Pp2lfk03', 'Pp2lfk04', 'Pp2lfk05', 'Pp2lfk06',
+    'Pp3lfk01', 'Pp3lfk02', 'Pp3lfk03', 'Pp3lfk04', 'Pp3lfk05', 'Pp3lfk06',
+    'Pp4lfk01', 'Pp4lfk02', 'Pp4lfk03', 'Pp4lfk04', 'Pp4lfk05', 'Pp4lfk06',
+    'Pp1lf09', 'Pp1lf10', 'Pp1lf11', 'Pp1lf12', 'Pp1lf13', 'Pp1lf14',
+    'Pp2lf09', 'Pp2lf10', 'Pp2lf11', 'Pp2lf12', 'Pp2lf13', 'Pp2lf14',
+    'Pp3lf09', 'Pp3lf10', 'Pp3lf11', 'Pp3lf12', 'Pp3lf13', 'Pp3lf14',
+    'Pp4lf09', 'Pp4lf10', 'Pp4lf11', 'Pp4lf12', 'Pp4lf13', 'Pp4lf14',
+    'Pp1lfk09', 'Pp1lfk10', 'Pp1lfk11', 'Pp1lfk12', 'Pp1lfk13', 'Pp1lfk14',
+    'Pp2lfk09', 'Pp2lfk10', 'Pp2lfk11', 'Pp2lfk12', 'Pp2lfk13', 'Pp2lfk14',
+    'Pp3lfk09', 'Pp3lfk10', 'Pp3lfk11', 'Pp3lfk12', 'Pp3lfk13', 'Pp3lfk14',
+    'Pp4lfk09', 'Pp4lfk10', 'Pp4lfk11', 'Pp4lfk12', 'Pp4lfk13', 'Pp4lfk14',
+    'Pnopb04', 'Pnopb08', 'Pnopb12', 'Pnopb16',
+    'Plibl01', 'Plibl02', 'Plibl03', 'Plibl04',
+    'Plili01', 'Plili02', 'Plili03', 'Plili04',
+    'Pblk01', 'Pblk02', 'Pblk03',
+};
+static const u64 sLinkSpriteTags[4][4] = {
+    { 'P1pli01', 0, 0, 0 },
+    { 'P2pli01', 'P2pli02', 0, 0 },
+    { 'P3pli01', 'P3pli02', 'P3pli03', 0 },
+    { 'P4pli01', 'P4pli02', 'P4pli03', 'P4pli04' },
+};
 typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
@@ -1148,7 +1219,6 @@ static inline s32 MenuSequence803E(const s32* sequence, s32 frame) { return sequ
 #pragma opt_lifetimes off
 extern "C" void fn_803E51C4(void* param_1) {
     u8* p=(u8*)param_1;
-    f32 x,y,size;
     JGeometry::TVec3f pos;
     JGeometry::TBox2f box;
     const u8* base=(const u8*)lbl_80477970;
@@ -1172,7 +1242,7 @@ extern "C" void fn_803E51C4(void* param_1) {
                 if(p[0x26b]&(1<<i)) {
                     s16 t=*(s16*)(p+0x25e);
                     if(t<50) {s32 n=t;alpha=((f32)(n*n)/lbl_805436D4)*lbl_805436D0+lbl_80543690;}
-                    else {s32 n=50-(t-50);alpha=((f32)(n*n)/lbl_805436D4)*lbl_805436D0+lbl_80543690;}
+                    else {s32 n=50-(t-50);f32 square=(f32)(n*n);alpha=lbl_805436D0*(square/lbl_805436D4)+lbl_80543690;}
                 } else alpha=150;
             }
             ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*a))->setAlpha(alpha);
@@ -1183,11 +1253,12 @@ extern "C" void fn_803E51C4(void* param_1) {
                 if(!(p[0x26b]&mask)&&*(s16*)(p+0x25c)==50) p[0x26b]|=mask;
                 if(p[0x26b]&mask) {
                     s16 t=*(s16*)(p+0x25c);
-                    if(t<50) {s32 n=t;x=(f32)(n*n)/lbl_805436D4;}
-                    else {s32 n=50-(t-50);f32 r=(f32)(n*n)/lbl_805436D4;x=r;}
-                    ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*b))->setAlpha((f32)p[0x265]*x);
-                    ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*c))->setAlpha((f32)p[0x266]*x);
-                    ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*d))->setAlpha((f32)p[0x267]*x);
+                    f32 rate;
+                    if(t<50) {s32 n=t;rate=(f32)(n*n)/lbl_805436D4;}
+                    else {s32 n=50-(t-50);f32 square=(f32)(n*n);square/=lbl_805436D4;rate=square;}
+                    ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*b))->setAlpha((f32)p[0x265]*rate);
+                    ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*c))->setAlpha((f32)p[0x266]*rate);
+                    ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*d))->setAlpha((f32)p[0x267]*rate);
                 }
             } else if(p[0x26b]&mask) {p[0x26b]&=~mask;MenuRestore803E(p,b,c,d);}
         }
@@ -1207,6 +1278,8 @@ extern "C" void fn_803E51C4(void* param_1) {
         }
     }
     {
+    f32 half=lbl_80543658;
+    f32 size,offset,x;
     u8* q=p;
     const u64* a=(u64*)(base+0x960);
     const u64* b=(u64*)(base+0x980);
@@ -1250,28 +1323,27 @@ extern "C" void fn_803E51C4(void* param_1) {
             }
         }
 
-
         size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        y=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*a))[0];
-        f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))[0];
-        {f32 origin=root+y;f32 delta=pane->getWidth()-size;x=delta*lbl_80543658+origin;}
+        offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*a))[0];
+        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))[0];
+        x=(pane->getWidth()-size)*half+(root+offset);}
         size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        y=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*a))[1];
-        root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))[1];
-        {f32 origin=root+y;f32 delta=pane->getHeight()-size;y=delta*lbl_80543658+origin;}
-        MenuMove803E(*(J2DPane**)(q+0x18),0x4e554c4c5f303031ULL,x,y);
-        y=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*b))[0];
-        root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))[0];
-        x=root+y;
+        offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*a))[1];
+        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))[1];
+        offset=(pane->getHeight()-size)*half+(root+offset);}
+        MenuMove803E(*(J2DPane**)(q+0x18),0x4e554c4c5f303031ULL,x,offset);
+        offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*b))[0];
+        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))[0];
+        x=root+offset;}
         size=getBounds__7J2DPaneFv((*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL))[1];
-        y=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*b))[1];
-        root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))[1];
-        y=root+y;
-        root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(c[1]))[1];
-        y=(root+y)-size;
-        MenuMove803E(*(J2DPane**)(q+0x28),0x4e64617461793030ULL,x,y);
+        offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*b))[1];
+        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))[1];
+        offset=root+offset;}
+        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(c[1]))[1];
+        offset=(root+offset)-size;}
+        MenuMove803E(*(J2DPane**)(q+0x28),0x4e64617461793030ULL,x,offset);
         draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x28),lbl_80543664,lbl_80543664,((void**)lbl_8053AB10)[4]);
         if(*(s32*)(p+0x1d4)!=5 && !(lbl_8053AAF8[0x82]&(u8)(1<<(i+4))))
             draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x18),lbl_80543664,lbl_80543664,((void**)lbl_8053AB10)[4]);
@@ -1284,7 +1356,7 @@ extern "C" void fn_803E51C4(void* param_1) {
     const u64* b=(u64*)(base+0x530);
     u8* q=p;
     s32 i;
-    for(i=0;i<4;i++,a++,q+=4,row+=9,b+=9) {
+    for(i=0;i<4;i++,a++,b+=9,row+=9,q+=4) {
         DrawRec rec;
         rec.b26=0;
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
@@ -1311,7 +1383,7 @@ extern "C" void fn_803E51C4(void* param_1) {
             if(v<=10) MenuSprite803E(pos,0xdb,rec,base);
             else if(v<=36) MenuSprite803E(pos,(v-10)/2+0xdb,rec,base);
             else if(v<100) MenuSprite803E(pos,0xe8,rec,base);
-            else {const s32* sequence=(const s32*)(base+0x40);s32 index=v-100;s32 id=sequence[index]+0x10;MenuSprite803E(pos,id,rec,base);}
+            else {const s32* sequence=(const s32*)(base+0x40);sequence=&sequence[v-100];MenuSprite803E(pos,*sequence+0x10,rec,base);}
         }
     }
     fn_8013B490(lbl_8053AB10);
