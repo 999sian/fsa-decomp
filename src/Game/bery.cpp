@@ -414,6 +414,17 @@ extern "C" void fn_80236ED8(s32,s32);
 extern "C" void fn_80236DB0(s32);
 extern "C" void fn_802370FC(s32,s32);
 extern "C" void detach__5ActorFv(void*);
+static inline u8 beryEq(s32 a, s32 b) {
+    return a == b;
+}
+static inline void berySetSwitch(BeryFull* actor) {
+    s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
+    fn_802D8050(GetAreaManager(), id, 1, 255);
+}
+static inline void beryHealPlayer(BeryFull* actor) {
+    s32 n = fn_80237810(fn_8022F340(actor->mPlayer));
+    fn_80236554(fn_8022F340(actor->mPlayer), n, 0);
+}
 static inline u8 beryCheckFullItem(BeryFull* actor) {
     s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
     return isRoomSwitchSet(GetAreaManager(), id);
@@ -573,8 +584,8 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             fn_80230498(this_->mPlayer, GetPlayerPosition(this_->mPlayer), anim, 255, -128, -128, 1);
             if (this_->m264 >= 10) {
                 this_->mStart += this_->mStep;
-                if (this_->mStart.z <= lbl_80543114) {
-                    this_->mStart.z = lbl_80543114; this_->m264 = 0;
+                if (this_->mStart.z <= 0.0f) {
+                    this_->mStart.z = 0.0f; this_->m264 = 0;
                     s32 room = this_->mRoom;
                     if (room < 8) SpawnParticleEffect(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
                     else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
@@ -690,14 +701,14 @@ state_done:
     if (this_->mParam != 3 && Game_CountActivePlayers(lbl_8053AAF8) > 1) {
         u8 present[4];
         present[0] = 0; present[1] = 0; present[2] = 0; present[3] = 0;
-        for (i = 0; i < 4; i++) {
-            s32 room = this_->mRoom;
-            if (room == GetPlayerRoom(i) && !fn_8022F478(i) && !fn_80236B50(i)) present[fn_8022F340(i)] = 1;
-        }
-        s32* notified = &this_->m24C;
         u8* active = present;
-        for (i = 0; i < Game_CountActivePlayers(lbl_8053AAF8); i++, notified++, active++) {
-            if (!*active && *notified == 1) { fn_803037D4(i, 0x12); *notified = 0; }
+        s32 j;
+        for (j = 0; j < 4; j++) {
+            s32 room = this_->mRoom;
+            if (room == GetPlayerRoom(j) && !fn_8022F478(j) && !fn_80236B50(j)) active[fn_8022F340(j)] = 1;
+        }
+        for (j = 0; j < Game_CountActivePlayers(lbl_8053AAF8); j++, active++) {
+            if (!*active && *(s32*)((u8*)this_ + j * 4 + 0x24c) == 1) { fn_803037D4(j, 0x12); *(s32*)((u8*)this_ + j * 4 + 0x24c) = 0; }
         }
     }
 }
