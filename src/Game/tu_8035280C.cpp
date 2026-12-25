@@ -85,9 +85,10 @@ struct TutlSpawner : public Actor {
 // Removes the rupees, fairies and other pickups that nobody has collected yet.
 static inline void detachIdlePickups()
 {
+    s32 offset;
     s32 count=I(GetActorPool(),0x1008);
     s32 i=0;
-    s32 offset=i;
+    offset=i;
     for(;i<count;offset+=4,i++) {
         Actor* actor=*(Actor**)((char*)GetActorPool()+offset+8);
         if(actor) {
@@ -106,18 +107,10 @@ static inline void detachIdlePickups()
     }
 }
 
-extern "C" void fn_80352870(Actor* self)
+extern "C" void fn_80352870(TutlSpawner* self)
 {
-    int id;
-    char* p=(char*)self;
-    u32 param;
-    s32 offset;
-    s32 count;
-    s32 i;
-    char* sub;
-    s32 state = I(p,0x230);
-    if (state != 0 && state != 7) {
-        sub = *(char**)(lbl_8053AB10 + 0x30);
+    if (self->mState != 0 && self->mState != 7) {
+        char* sub = *(char**)(lbl_8053AB10 + 0x30);
         if (B(sub,0x284) == 0) {
             B(sub,0x284) = 1;
             F(sub,0x28c) = 0.05f;
@@ -125,163 +118,149 @@ extern "C" void fn_80352870(Actor* self)
         B(*(char**)(lbl_8053AB10+0x20),0x216)=1;
         B(*(char**)(lbl_8053AB10+0x24),0x17d)=1;
     }
-    switch(I(p,0x230)) {
+    switch(self->mState) {
     case 0:
         fn_80134FC4(lbl_8053AAF8,1);
         fn_8037AE00(lbl_8053AD70);
         fn_80134FBC(lbl_8053AAF8,1);
-        fn_8030C380(*(void**)(lbl_8053AB10+0x24),p+0x27c);
-        F(p,0x264)=F(p,0x28c)-F(p,0x280);
-        F(p,0x268)=F(p,0x278)-F(p,0x270);
-        F(p,0x260)=F(p,0x264)/F(p,0x268);
-        I(p,0x234)=30;
-        I(p,0x230)=1;
+        fn_8030C380(*(void**)(lbl_8053AB10+0x24),&self->mPathEnd);
+        self->mPathHeight=self->mPathStart.y-self->mPathEnd.y;
+        self->mAreaHeight=self->mAreaBottom-self->mAreaTop;
+        self->mSlope=self->mPathHeight/self->mAreaHeight;
+        self->mTimer=30;
+        self->mState=1;
         break;
     case 1:
-        if(I(p,0x234)<=0) {
+        if(self->mTimer<=0) {
             JGeometry::TVec3<f32> pos;
-            pos.set(32.0f+F(p,0x288),0.5f*(F(p,0x280)+F(p,0x28c))+32.0f,32.0f);
-            id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,0x40,-1,-1);
+            pos.set(32.0f+self->mPathStart.x,(self->mPathEnd.y+self->mPathStart.y)/2.0f+32.0f,32.0f);
+            s32 id=Actor_CreateByID(GetActorPool(),'TUTL',0,(f32*)&pos,0x40,-1,-1);
             if(id>=0) {
                 char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(actor) {
                     JGeometry::TVec3<f32> velocity(-2.0f,0.0f,0.0f);
                     V(actor,0x3c)=velocity;
-                    I(p,0x234)=150;
-                    V(actor,0x254)=V(p,0x27c);
-                    V(actor,0x260)=V(p,0x288);
-                    I(p,0x230)=3;
+                    self->mTimer=150;
+                    V(actor,0x254)=self->mPathEnd;
+                    V(actor,0x260)=self->mPathStart;
+                    self->mState=3;
                 }
             }
-            F(p,0x244)=0.6f*(f32)(U(p,0x23c)>>24);
-            F(p,0x248)=0.6f*(f32)((U(p,0x23c)>>16)&255);
-            F(p,0x24c)=0.6f*(f32)((U(p,0x23c)>>8)&255);
+            self->mRed=0.6f*(f32)(self->mStartColor>>24);
+            self->mGreen=0.6f*(f32)((self->mStartColor>>16)&255);
+            self->mBlue=0.6f*(f32)((self->mStartColor>>8)&255);
         } else {
-            F(p,0x244)+=F(p,0x254);
-            F(p,0x248)+=F(p,0x258);
-            F(p,0x24c)+=F(p,0x25c);
+            self->mRed+=self->mRedStep;
+            self->mGreen+=self->mGreenStep;
+            self->mBlue+=self->mBlueStep;
         }
         break;
     case 3:
-        if(I(p,0x234)<=0) {
-            param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|1;
+        if(self->mTimer<=0) {
+            u32 param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|1;
             JGeometry::TVec3<f32> pos;
-            pos.set(32.0f+F(p,0x288),0.5f*(F(p,0x280)+F(p,0x28c))+54.0f,32.0f);
-            id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,param,-1,-1);
+            pos.set(32.0f+self->mPathStart.x,(self->mPathEnd.y+self->mPathStart.y)/2.0f+54.0f,32.0f);
+            s32 id=Actor_CreateByID(GetActorPool(),'TUTL',0,(f32*)&pos,param,-1,-1);
             if(id>=0) {
                 char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(actor) {
                     JGeometry::TVec3<f32> velocity(-2.2f,-0.2f,0.0f);
                     V(actor,0x3c)=velocity;
-                    I(p,0x234)=15;
-                    V(actor,0x254)=V(p,0x27c);
-                    V(actor,0x260)=V(p,0x288);
-                    I(p,0x230)=4;
+                    self->mTimer=15;
+                    V(actor,0x254)=self->mPathEnd;
+                    V(actor,0x260)=self->mPathStart;
+                    self->mState=4;
                 }
             }
         }
         break;
     case 4:
-        if(I(p,0x234)<=0) {
-            param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|2;
+        if(self->mTimer<=0) {
+            u32 param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|2;
             JGeometry::TVec3<f32> pos;
-            pos.set(32.0f+F(p,0x288),0.5f*(F(p,0x280)+F(p,0x28c))+8.0f,32.0f);
-            id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,param,-1,-1);
+            pos.set(32.0f+self->mPathStart.x,(self->mPathEnd.y+self->mPathStart.y)/2.0f+8.0f,32.0f);
+            s32 id=Actor_CreateByID(GetActorPool(),'TUTL',0,(f32*)&pos,param,-1,-1);
             if(id>=0) {
                 char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(actor) {
                     JGeometry::TVec3<f32> velocity(-2.3f,0.3f,0.0f);
                     V(actor,0x3c)=velocity;
-                    I(p,0x234)=45;
-                    V(actor,0x254)=V(p,0x27c);
-                    V(actor,0x260)=V(p,0x288);
-                    I(p,0x230)=2;
+                    self->mTimer=45;
+                    V(actor,0x254)=self->mPathEnd;
+                    V(actor,0x260)=self->mPathStart;
+                    self->mState=2;
                 }
             }
         }
         break;
     case 2:
-        if(I(p,0x234)<=0) {
-            I(p,0x234)=150;I(p,0x230)=5;
-            count=I(GetActorPool(),0x1008);
-            i=0;
-            offset=i;
-            for(;i<count;offset+=4,i++) {
-                Actor* actor=*(Actor**)((char*)GetActorPool()+offset+8);
-                if(actor) {
-                    u32 kind=actor->field_1A0;
-                    if(kind==0x52555059) {
-                        s32 s=I(actor,0x230);
-                        if(s==0 || (u32)(s-15)<=1 || (u32)(s-1)<=1 || s==9 || s==13) actor->detach();
-                    } else if(kind==0x45535259) {
-                        s32 s=I(actor,0x230);
-                        if(s==0 || (u32)(s-3)<=1 || s==10) actor->detach();
-                    } else if(kind==0x484e5259) {
-                        if((I(actor,0x230)==0 || I(actor,0x230)==3 || I(actor,0x230)==4) && !B(actor,0x281)) actor->detach();
-                    } else if(kind==0x57445259) actor->detach();
-                    else if(kind==0x42525259 && I(actor,0x230)==0) actor->detach();
-                }
-            }
+        if(self->mTimer<=0) {
+            self->mTimer=150;
+            self->mState=5;
+            detachIdlePickups();
         }
         break;
     case 5: {
-        if(I(p,0x234)<=0) {I(p,0x234)=250;I(p,0x230)=6;}
-        param=3;
+        if(self->mTimer<=0) {
+            self->mTimer=250;
+            self->mState=6;
+        }
+        u32 param=3;
         if(turtleRand()>0.8f) param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|3;
         else param|=0x80;
-        f32 rnd=turtleRand();
         JGeometry::TVec3<f32> pos;
-        pos.set(32.0f+F(p,0x288),64.0f+F(p,0x270)+(s32)((F(p,0x278)-F(p,0x270)-48.0f)*rnd),32.0f);
-        id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,param|0x100,-1,-1);
-        I(p,0x238)++;
+        pos.set(32.0f+self->mPathStart.x,64.0f+self->mAreaTop+(s32)((self->mAreaBottom-self->mAreaTop-48.0f)*turtleRand()),32.0f);
+        s32 id=Actor_CreateByID(GetActorPool(),'TUTL',0,(f32*)&pos,param|0x100,-1,-1);
+        self->mSpawnCount++;
         if(id>=0) {
             char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
             if(actor) {
-                JGeometry::TVec3<f32> velocity;
-                velocity.set(-2.5f-turtleRand(),0.5f*turtleRand()-0.25f,0.0f);
+                JGeometry::TVec3<f32> velocity(-2.5f-turtleRand(),0.5f*turtleRand()-0.25f,0.0f);
                 V(actor,0x3c)=velocity;
-                V(actor,0x254)=V(p,0x27c);
-                V(actor,0x260)=V(p,0x288);
+                V(actor,0x254)=self->mPathEnd;
+                V(actor,0x260)=self->mPathStart;
             }
         }
         break;
     }
     case 6:
-        if(fn_801F7A08(GetActorPool(),0x5455544c)<0) {
-            Actor_PlaySound(p,0x5001b,0);
+        if(fn_801F7A08(GetActorPool(),'TUTL')<0) {
+            Actor_PlaySound(self,0x5001b,0);
             fn_80134FC4(lbl_8053AAF8,0);
             fn_8037AE30(lbl_8053AD70);
             fn_8043D67C(lbl_8053AED0,0x148,0,0);
-            for(i=0;i<4;i++) {
+            for(s32 i=0;i<4;i++) {
                 u8 enabled=(B(lbl_8053AAF8,0x82)&(u8)(1<<i))!=0;
                 if(enabled==1 && !IsPlayerLinked(i))
                     fn_8043D874(lbl_8053AED0,i,-300,1);
             }
             fn_80134FBC(lbl_8053AAF8,0);
-            I(p,0x234)=60;I(p,0x230)=7;
-            F(p,0x254)=((f32)(U(p,0x240)>>24)-F(p,0x244))/60.0f;
-            F(p,0x258)=((f32)((U(p,0x240)>>16)&255)-F(p,0x248))/60.0f;
-            F(p,0x25c)=((f32)((U(p,0x240)>>8)&255)-F(p,0x24c))/60.0f;
+            self->mTimer=60;
+            self->mState=7;
+            self->mRedStep=((f32)(self->mEndColor>>24)-self->mRed)/60.0f;
+            self->mGreenStep=((f32)((self->mEndColor>>16)&255)-self->mGreen)/60.0f;
+            self->mBlueStep=((f32)((self->mEndColor>>8)&255)-self->mBlue)/60.0f;
         }
         break;
     case 7:
-        if(I(p,0x234)<=0) {
+        if(self->mTimer<=0) {
             if(I(GetAreaManager(),4)!=5 || I(GetAreaManager(),8)!=0) {
-                u32 color=U(p,0x240);fn_8013A884(&color);
+                u32 color=self->mEndColor;
+                fn_8013A884(&color);
             }
-            ((Actor*)p)->detach();
+            self->detach();
             return;
         }
-        F(p,0x244)+=F(p,0x254);
-        F(p,0x248)+=F(p,0x258);
-        F(p,0x24c)+=F(p,0x25c);
+        self->mRed+=self->mRedStep;
+        self->mGreen+=self->mGreenStep;
+        self->mBlue+=self->mBlueStep;
         break;
     }
     if(I(GetAreaManager(),4)!=5 || I(GetAreaManager(),8)!=0) {
-        u32 color=((s32)F(p,0x244)<<24)|((s32)F(p,0x248)<<16)|((s32)F(p,0x24c)<<8)|(s32)F(p,0x250);
+        u32 color=((s32)self->mRed<<24)|((s32)self->mGreen<<16)|((s32)self->mBlue<<8)|(s32)self->mAlpha;
         fn_8013A884(&color);
     }
-    if(I(p,0x234)>0) I(p,0x234)--;
+    if(self->mTimer>0) self->mTimer--;
 }
 #pragma opt_lifetimes reset
 extern "C" void* GetAreaManager(void);
