@@ -13,13 +13,6 @@ extern const f32 lbl_80541D88;
 extern const f32 lbl_80541DFC;
 
 union RupyRandomBits { u32 word; f32 value; };
-static inline f32 rupyRandUnit(void* game) {
-    RupyRandomBits bits;
-    u32* rng = (u32*)game;
-    rng[45] = rng[45] * 0x19660dU + 0x3c6ef35fU;
-    bits.word = (rng[45] >> 9) | 0x3f800000U;
-    return bits.value;
-}
 
 struct RupyTbl {
     s32 frame[12];
