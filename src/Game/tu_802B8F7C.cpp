@@ -24,34 +24,12 @@ extern const f32 lbl_80540B20;
 extern const f32 lbl_80540B24;
 extern const f32 lbl_80540B28;
 static inline void interactionVelocity(JGeometry::TVec3f& v, f32 x, f32 y, f32 z) { v.set(x,y,z); }
-static inline f32 interactionRand() { char* manager = lbl_8053AAF8; JMARandFast* random = (JMARandFast*)(manager + 0xb4); return random->get_ufloat_1(); }
-static inline f32 interactionRandB() {
-    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
-    *seed = *seed * 0x19660d + 0x3c6ef35f;
-    union { f32 f; u32 s; } out;
-    out.s = (*seed >> 9) | 0x3f800000;
-    return out.f - 1.0f;
-}
 struct InteractionRng { u8 pad[0xb4]; u32 seed; };
 static inline f32 interactionRandStruct() {
     InteractionRng* r = (InteractionRng*)lbl_8053AAF8;
     r->seed = r->seed * 1664525u + 1013904223u;
     u32 bits = (r->seed >> 9) | 0x3f800000u;
     return *(f32*)&bits - 1.0f;
-}
-static inline f32 interactionRandRaw() {
-    u8* s = (u8*)lbl_8053AAF8;
-    *(u32*)(s + 0xb4) = *(u32*)(s + 0xb4) * 0x19660du + 0x3c6ef35fu;
-    u32 a = (*(u32*)(s + 0xb4) >> 9) | 0x3f800000u;
-    return *(f32*)&a - 1.0f;
-}
-static inline void interactionSetPtr(JGeometry::TVec3f* v, f32 x, f32 y, f32 z) {
-    v->x = x; v->y = y; v->z = z;
-}
-static inline f32 interactionSqrt(f32 x) {
-    if (x <= 0.0f) return x;
-    f32 y = __frsqrte(x);
-    return x * (0.5f * y * (3.0f - (x * (y * y))));
 }
 static inline f32 interactionSqrtSum(f32 xx, f32 yy) {
     f32 y;
