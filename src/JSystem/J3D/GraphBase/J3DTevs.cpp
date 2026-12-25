@@ -465,6 +465,13 @@ void loadNBTScale(J3DNBTScale& scale)
  * @note Address: 0x80065598
  * @note Size: 0x160
  */
+static inline void setTexCoordEntry(u8* entry, u32 texCoord, u32 texGenSrc, u8 texMtx)
+{
+    entry[0] = texCoord;
+    entry[1] = texGenSrc;
+    entry[2] = texMtx;
+}
+
 void makeTexCoordTable()
 {
     u32 i = 0;
@@ -476,7 +483,7 @@ void makeTexCoordTable()
     int j;
     int k;
     u32 iOffset = 0;
-    for (; i < 11; i++, iOffset += 231) {
+    for (; i < 11; iOffset += 231, i++) {
         for (j = 0; j < 21u; j++) {
             for (k = 0; k < 11; k++) {
                 idx = iOffset + j * 11 + k;
