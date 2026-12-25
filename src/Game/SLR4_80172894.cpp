@@ -257,7 +257,7 @@ extern "C" void fn_801752D8(void* this_);
 extern "C" void fn_80175024(void* this_);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" void fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" void fn_80174220(void* this_);
+extern "C" void Slr4_UpdateTriggerHit(void* this_);
 extern void* lbl_8053AED0;
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
@@ -295,7 +295,7 @@ extern "C" void fn_80172DC4(void* this_) {
     fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xc);
     JGeometry::TVec3f save((*(JGeometry::TVec3f*)(p+0xc)));
     ((void(*)(void*,JGeometry::TVec3f))fn_8043E7CC)(lbl_8053AED0,(*(JGeometry::TVec3f*)(p+0xc)));
-    if((s32)((*(u32*)(p+0x90))&0xff)==7 || (s32)((*(u32*)(p+0x90))&0xff)==8) { fn_80174220(p);return; }
+    if((s32)((*(u32*)(p+0x90))&0xff)==7 || (s32)((*(u32*)(p+0x90))&0xff)==8) { Slr4_UpdateTriggerHit(p);return; }
     if((*(s32*)(p+0x230))!=8 && (*(s32*)(p+0x230))!=9) fn_801752D8(p);
     fn_80175024(p);
     if(fn_801F3D94(p,1)) {
@@ -572,7 +572,7 @@ extern "C" void fn_80172DC4(void* this_) {
 #pragma opt_common_subs reset
 // SLR4 trigger collision (spawn types 7/8): shifts the actor by its direction offset, sets its
 // hit box, notifies the linked actor when it's touched, and flags every player standing on it.
-extern "C" void fn_80174220(void* this_) {
+extern "C" void Slr4_UpdateTriggerHit(void* this_) {
 #define p ((char*)this_)
     s32 boxIndex = *(s32*)(p + 0x98);
     s32 handle;
