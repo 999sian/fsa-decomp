@@ -1349,6 +1349,7 @@ extern "C" void fn_804111C4(u8* self) {
 
 extern "C" void fn_80406F68(u8* self, f32 a, f32 b);
 #pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_80411230(u8* self) {
 	fn_8013B490(lbl_8053AB10);
 	s32 slot = *(s32*)(self + 0x340);
