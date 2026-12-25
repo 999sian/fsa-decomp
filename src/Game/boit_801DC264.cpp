@@ -296,41 +296,44 @@ static inline void BoitScatter(JGeometry::TVec3<f32>& vel) {
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
+// Rupee box hit check: for each player whose attack hits the box, spawn a rupee
+// (tossed up or scattered, by a per-room flag); on any hit, stop the box, play its
+// hit animation and sound. Returns whether it was hit.
 extern "C" bool Boit_CheckHit(u8* this_) {
-    bool result = false;
+    bool hit = false;
     if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053F344
         && *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053F344)
     {
-        for (s32 i = 0; i < 4; i++) {
-            s32 v;
-            s32 id;
-            if (Actor_FindOverlappingPlayer(this_, 0, &v, 1, i) == i) {
-                fn_8023B6CC(i);
-                if (Actor_ApplyHit(this_, 0, GetPlayerPosition(i), 0, v, i)) {
-                    result = true;
+        for (s32 player = 0; player < 4; player++) {
+            s32 hitType;
+            s32 handle;
+            if (Actor_FindOverlappingPlayer(this_, 0, &hitType, 1, player) == player) {
+                fn_8023B6CC(player);
+                if (Actor_ApplyHit(this_, 0, GetPlayerPosition(player), 0, hitType, player)) {
+                    hit = true;
                     this_[0x2a8]++;
                     s32 room = *(s32*)(this_ + 0x4);
-                    u8 flag = *(u8*)((u8*)fn_802D6A9C() + 0x131df + room);
+                    u8 tossUp = *(u8*)((u8*)fn_802D6A9C() + 0x131df + room);
                     u32 kind = 'RUPY' & 0xffff0000;
-                    id = Actor_Spawn(GetActorPool(), kind + 0x5059, *(s32*)(this_ + 0x4), this_ + 0xc, 2);
-                    if (id >= 0) {
-                        BoitRupy* rupy = (BoitRupy*)ActorPool_GetByHandle(GetActorPool(), id);
+                    handle = Actor_Spawn(GetActorPool(), kind + 0x5059, *(s32*)(this_ + 0x4), this_ + 0xc, 2);
+                    if (handle >= 0) {
+                        BoitRupy* rupy = (BoitRupy*)ActorPool_GetByHandle(GetActorPool(), handle);
                         if (rupy != NULL) {
-                            JGeometry::TVec3<f32> v2;
-                            JGeometry::TVec3<f32> v1;
-                            if (flag) {
-                                BoitTossUp(v1);
-                                rupy->mVel = v1;
+                            JGeometry::TVec3<f32> scatterVel;
+                            JGeometry::TVec3<f32> tossVel;
+                            if (tossUp) {
+                                BoitTossUp(tossVel);
+                                rupy->mVel = tossVel;
                             } else {
-                                BoitScatter(v2);
-                                rupy->mVel = v2;
+                                BoitScatter(scatterVel);
+                                rupy->mVel = scatterVel;
                             }
                         }
                     }
                 }
             }
         }
-        if (result) {
+        if (hit) {
             *(s32*)(this_ + 0xf8) = 0;
             *(f32*)(this_ + 0x3c) = lbl_8053F344;
             *(f32*)(this_ + 0x40) = lbl_8053F344;
@@ -341,7 +344,7 @@ extern "C" bool Boit_CheckHit(u8* this_) {
             fn_801DADD0(LinkMgr_Get());
         }
     }
-    return result;
+    return hit;
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
