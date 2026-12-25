@@ -2572,7 +2572,8 @@ extern "C" void fn_80432AF8(void*);
 extern "C" const f32 sincosTable___5JMath[];
 extern "C" void* gSoundMgr;
 extern "C" void PlayMenuSound(void*,s32,s32);
-extern "C" f32 lbl_8054159C, lbl_805415A0, lbl_805415A4, lbl_805415A8;
+extern "C" const f32 lbl_8054159C, lbl_805415A0, lbl_805415A4;
+extern "C" f32 lbl_805415A8;
 extern "C" f32 lbl_805415AC, lbl_805415B0, lbl_805415B4, lbl_80541530;
 #pragma dont_inline reset
 static inline void WarpBounds802F(s32* dst, u8* pane, s32 off, s32 tx, s32 ty, f32 x, f32 y, f32 sx, f32 sy, const Vec& pos) {
@@ -2621,12 +2622,12 @@ extern "C" void fn_802FCE74(u8* this_) {
         p[0x12c+i]=0;
     }
     p[0x216]=0;
-    s32 current=*(s32*)(p+0x230);
-    s32 next=*(s32*)(p+0x22c);
-    if(*(s32*)(p+0x230)==-1 && next!=-1 && ((*(u8*)((u8*)lbl_8053AAF8+0x83)>>(next*2))&3)==1)
-        *(s32*)(p+0x138+next*4)=0;
-    if(*(s32*)(p+0x230)==-1 || *(s32*)(p+0x138+*(s32*)(p+0x230)*4)<=0) {
-        if(next==-1 || *(s32*)(p+0x138+next*4)<=0) *(s32*)(p+0x230)=next;
+    HudTimers* hud=(HudTimers*)p;
+    if(*(s32*)(p+0x230)==-1 && *(s32*)(p+0x22c)!=-1 && (u32)((*(u8*)((u8*)lbl_8053AAF8+0x83)>>(*(s32*)(p+0x22c)*2))&3)==1)
+        hud->timer[*(s32*)(p+0x22c)]=0;
+    if(*(s32*)(p+0x230)==-1 || hud->timer[*(s32*)(p+0x230)]<=0) {
+        s32 next=*(s32*)(p+0x22c);
+        if(next==-1 || hud->timer[next]<=0) *(s32*)(p+0x230)=next;
     }
     *(s32*)(p+0x22c)=-1;
     p[0x248]=0;
@@ -2656,30 +2657,35 @@ extern "C" void fn_802FCE74(u8* this_) {
                     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10+0x24),&pos,0,0,&out);
                     f32 x=pos.x-lbl_80541580*(f32)(s32)(lbl_80541530*pos.x)<lbl_805415AC ? lbl_80541574 : lbl_805414F8;
                     f32 y=pos.y-lbl_805415B0*(f32)(s32)(lbl_805415B4*pos.y)<lbl_805414FC ? lbl_80541574 : lbl_805414F8;
-                    u8* pane=*(u8**)(p+0xfc);
-                    s32 tx=((s16*)(table+0x40))[*(s32*)(p+0x234)];
-                    s32 ty=((s16*)(table+0x54))[*(s32*)(p+0x234)];
-                    p[0x214]=1;
                     {
+    u8* pane=*(u8**)(p+0xfc);
     s32 w = *(f32*)((pane)+(0x70+pane[0xa4]*4)) * (scale[i]);
     s32 h = *(f32*)((pane)+(0x70+pane[0xa4]*4)+8) * (other[i]);
+    p[0x214]=1;
+    pane=*(u8**)(p+0xfc);
+    s32 tx=((s16*)(table+0x40))[*(s32*)(p+0x234)];
+    s32 ty=((s16*)(table+0x54))[*(s32*)(p+0x234)];
     s32 cx = ((s32)*(f32*)((pane)+(0x70+pane[0xa4]*4))-w)>>1;
     s32 cy = ((s32)*(f32*)((pane)+(0x70+pane[0xa4]*4)+8)-h)>>1;
-    u8* point = (pane) + 0x40 + (pane)[0xa4]*12 + ((0x70+pane[0xa4]*4)<0x80 ? 0 : 0x18);
+    u8* point = (pane) + 0x40 + (pane)[0xa4]*12;
     ((s32*)(p+0x21c))[0] = ((out).x+(f32)w*(x))*(lbl_80541518-(scale[i])) + (scale[i])*((f32)(tx)+((f32)cx+*(f32*)point));
     ((s32*)(p+0x21c))[1] = ((out).y+(f32)h*(y))*(lbl_80541518-(other[i])) + (other[i])*((f32)(ty)+((f32)cy+*(f32*)(point+4)));
     ((s32*)(p+0x21c))[2] = w;
     ((s32*)(p+0x21c))[3] = h;
 }
-                    p[0x148+i]=1;
-                    *(s32*)(p+0x150+i*16)=0;*(s32*)(p+0x154+i*16)=0;
-                    *(s32*)(p+0x158+i*16)=width;*(s32*)(p+0x15c+i*16)=height;
                     {
+    u8* pane=*(u8**)(p+0xfc);
     s32 w = *(f32*)((pane)+(0x80+pane[0xa4]*4)) * (scale[i]);
     s32 h = *(f32*)((pane)+(0x80+pane[0xa4]*4)+8) * (other[i]);
+    p[0x148+i]=1;
+    *(s32*)(p+0x150+i*16)=0;*(s32*)(p+0x154+i*16)=0;
+    *(s32*)(p+0x158+i*16)=width;*(s32*)(p+0x15c+i*16)=height;
+    pane=*(u8**)(p+0xfc);
+    s32 tx=((s16*)(table+0x40))[*(s32*)(p+0x234)];
+    s32 ty=((s16*)(table+0x54))[*(s32*)(p+0x234)];
     s32 cx = ((s32)*(f32*)((pane)+(0x80+pane[0xa4]*4))-w)>>1;
     s32 cy = ((s32)*(f32*)((pane)+(0x80+pane[0xa4]*4)+8)-h)>>1;
-    u8* point = (pane) + 0x40 + (pane)[0xa4]*12 + ((0x80+pane[0xa4]*4)<0x80 ? 0 : 0x18);
+    u8* point = (pane) + 0x58 + (pane)[0xa4]*12;
     ((s32*)(p+0x190+i*16))[0] = ((out).x+(f32)w*(x))*(lbl_80541518-(scale[i])) + (scale[i])*((f32)(tx)+((f32)cx+*(f32*)point));
     ((s32*)(p+0x190+i*16))[1] = ((out).y+(f32)h*(y))*(lbl_80541518-(other[i])) + (other[i])*((f32)(ty)+((f32)cy+*(f32*)(point+4)));
     ((s32*)(p+0x190+i*16))[2] = w;
@@ -2733,7 +2739,7 @@ extern "C" void fn_802FCE74(u8* this_) {
     s32 h = *(f32*)((pane)+(0x70+pane[0xa4]*4)+8) * (other[0]);
     s32 cx = ((s32)*(f32*)((pane)+(0x70+pane[0xa4]*4))-w)>>1;
     s32 cy = ((s32)*(f32*)((pane)+(0x70+pane[0xa4]*4)+8)-h)>>1;
-    u8* point = (pane) + 0x40 + (pane)[0xa4]*12 + ((0x70+pane[0xa4]*4)<0x80 ? 0 : 0x18);
+    u8* point = (pane) + 0x40 + (pane)[0xa4]*12;
     ((s32*)(p+0x21c))[0] = ((out).x+(f32)w*(x))*(lbl_80541518-(scale[0])) + (scale[0])*((f32)(tx)+((f32)cx+*(f32*)point));
     ((s32*)(p+0x21c))[1] = ((out).y+(f32)h*(y))*(lbl_80541518-(other[0])) + (other[0])*((f32)(ty)+((f32)cy+*(f32*)(point+4)));
     ((s32*)(p+0x21c))[2] = w;
@@ -2746,7 +2752,7 @@ extern "C" void fn_802FCE74(u8* this_) {
     s32 h = *(f32*)((pane)+(0x80+pane[0xa4]*4)+8) * (other[0]);
     s32 cx = ((s32)*(f32*)((pane)+(0x80+pane[0xa4]*4))-w)>>1;
     s32 cy = ((s32)*(f32*)((pane)+(0x80+pane[0xa4]*4)+8)-h)>>1;
-    u8* point = (pane) + 0x40 + (pane)[0xa4]*12 + ((0x80+pane[0xa4]*4)<0x80 ? 0 : 0x18);
+    u8* point = (pane) + 0x58 + (pane)[0xa4]*12;
     ((s32*)(p+0x190))[0] = ((out).x+(f32)w*(x))*(lbl_80541518-(scale[0])) + (scale[0])*((f32)(tx)+((f32)cx+*(f32*)point));
     ((s32*)(p+0x190))[1] = ((out).y+(f32)h*(y))*(lbl_80541518-(other[0])) + (other[0])*((f32)(ty)+((f32)cy+*(f32*)(point+4)));
     ((s32*)(p+0x190))[2] = w;
