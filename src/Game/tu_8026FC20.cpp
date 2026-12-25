@@ -3507,7 +3507,7 @@ void fn_80279CFC(char* p) {
 extern const Vec2f lbl_8046BCA8[];
 u8 Player_IsBeingCarried(s32);
 u8 fn_802DEBF8(void);
-u8 fn_802466B4(char*);
+u8 Player_IsAttackTriggered(char*);
 u8 fn_80243234(char*);
 struct PlayerCombo {
     u8 pad0[0x117c];
@@ -3558,7 +3558,7 @@ BOOL Player_TryStartAttack(char* p) {
     if (fn_80241544(p) <= 0) {
         return 0;
     }
-    if (fn_802466B4(p)) {
+    if (Player_IsAttackTriggered(p)) {
         if (comboAllSet(p)) {
             if (Player_RequestState(p, 9)) {
                 S32(p, 0x11ac) = 2;

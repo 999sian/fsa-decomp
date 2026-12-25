@@ -147,7 +147,7 @@ extern "C" void fn_8027FA08(char*, JGeometry::TVec3<f32>*);
 extern "C" u8 fn_8022C13C(s32);
 extern "C" s32 fn_802416C4(char*);
 extern "C" u8 fn_8024B24C(char*);
-extern "C" u8 fn_802466B4(char*);
+extern "C" u8 Player_IsAttackTriggered(char*);
 extern "C" u8 fn_8022C0A0(s32);
 extern const f32 lbl_8054017C;
 extern const f32 lbl_805401E4;
@@ -1429,7 +1429,7 @@ extern "C" void fn_80261750(Actor* this_) {
                     Player_RequestState(p, 0);
                 }
             }
-        } else if (fn_802466B4(p) && Player_RequestState(p, 7)) {
+        } else if (Player_IsAttackTriggered(p) && Player_RequestState(p, 7)) {
             VEC(p, 0x344).set(VEC(p, 0xd78));
             VEC(p, 0x368).set(F32(p, 0xd78), F32(p, 0xd7c), lbl_80540150);
             F32(p, 0xd78) = lbl_80540150;
@@ -2098,7 +2098,7 @@ play16:
         }
     } else if (fn_8022C0A0(S32(p, 4))) {
         Player_RequestState(p, 0x16);
-    } else if (fn_802466B4(p)) {
+    } else if (Player_IsAttackTriggered(p)) {
         if (!actor || S32(actor, 0x1a4) < 2)
             Player_RequestState(p, 0x15);
     }

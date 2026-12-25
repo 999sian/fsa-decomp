@@ -91,7 +91,7 @@ int fn_80240B70(Player*);
 int fn_80240D50(Player*);
 int fn_80240628(Player*);
 int Player_GetLinkTargetIndex(Player*);
-int fn_802466B4(Player*);
+int Player_IsAttackTriggered(Player*);
 int fn_80247534(Player*);
 int fn_80247564(Player*);
 int fn_80246904(Player*, int);
@@ -579,7 +579,7 @@ int fn_8022C3AC(int index)
     if (lbl_8053AC90 == NULL) return 0;
     if (index < 0) return 0;
     if (index >= 4) return 0;
-    if (isPlayerEnabled(index)) return fn_802466B4(lbl_8053AC90->players[index]);
+    if (isPlayerEnabled(index)) return Player_IsAttackTriggered(lbl_8053AC90->players[index]);
     return 0;
 }
 

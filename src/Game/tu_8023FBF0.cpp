@@ -2434,7 +2434,7 @@ BOOL fn_80246464(char* p) {
     }
     return PADF(fn_80309D24, 0x200) != 0;
 }
-BOOL fn_802466B4(char* p) {
+BOOL Player_IsAttackTriggered(char* p) {
     if (!padActive5(p)) {
         return 0;
     }

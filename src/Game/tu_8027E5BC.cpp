@@ -1329,13 +1329,13 @@ void fn_80281A18(char* p) {
     }
 }
 
-bool fn_802466B4(char*);
+bool Player_IsAttackTriggered(char*);
 bool fn_802DEBF8();
 void fn_80281A90(char* p) {
     s32 area;
     s32 base;
     if (U8(p, 0x3fa) >= 5) {
-        if (fn_802466B4(p)) {
+        if (Player_IsAttackTriggered(p)) {
             if (!fn_802DEBF8() && Player_RequestState(p, 9)) {
                 S32(p, 0x11ac) = 4;
             }
@@ -1939,7 +1939,7 @@ void fn_80282FE0(char* this_) {
         }
     } else {
         if (S32(p, 0x430) <= 0) {
-            if (fn_802466B4(p)) {
+            if (Player_IsAttackTriggered(p)) {
                 if (U8(p, 0x42c) == 1) {
                     U8(p, 0x42c) = 0;
                     S32(p, 0xbe0) = 0;
