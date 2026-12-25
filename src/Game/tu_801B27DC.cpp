@@ -47,6 +47,9 @@ struct LimtTable {
     s32 time[5];
 };
 LimtTable lbl_804A3660 = {{0, 2, 1, 3}, {0x20, 0x21, 0x22, 0x23, 0x24}, {3, 5, 6, 7, 0x1e}};
+s32 sLimtDir[4] = {0, 2, 1, 3};
+s32 sLimtAnim[5] = {0x20, 0x21, 0x22, 0x23, 0x24};
+s32 sLimtTime[5] = {3, 5, 6, 7, 0x1e};
 extern u8 lbl_8053ABE8;
 extern s32 lbl_8053ABEC;
 extern u8 lbl_8053ABF0;
@@ -518,7 +521,7 @@ extern "C" void fn_801B29EC(u8* p) {
         *(s32*)(p + 0x2f8) = 0xa;
         break;
     }
-    case 10: 
+    case 10:
         if (fn_802DCD0C(fn_802D6A9C())) {
             fn_8022ADE4();
             *(s32*)(p + 0x2f8) = 0;
