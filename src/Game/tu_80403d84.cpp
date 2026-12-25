@@ -3447,7 +3447,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	prev = *(s32*)(g2 + 0x1c0);
 	if (prev != 0 && prev != (s32)(*(JKRHeap**)(g + 8))->getTotalFreeSize()) {
 		prev = *(s32*)(g2 + 0x1c0);
-		OSReport(base + 0xb28, prev - (*(JKRHeap**)(g + 8))->getTotalFreeSize());
+		OSReport(sHeapLeakText, prev - (*(JKRHeap**)(g + 8))->getTotalFreeSize());
 	}
 	*(s32*)(g2 + 0x1c0) = (*(JKRHeap**)(g + 8))->getTotalFreeSize();
 	return self;
