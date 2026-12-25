@@ -2289,6 +2289,7 @@ static inline void MaskVertex802F(f32 x, f32 y, f32 u, f32 v) {
     GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;
     GXWGFifo.f32=u;GXWGFifo.f32=v;
 }
+#pragma opt_strength_reduction off
 extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData, u8* viewportData, bool enabled, s32 effect, u8 opacity) {
     struct BgRegs {
         u8 pad0[2];
