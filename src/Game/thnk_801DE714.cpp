@@ -288,6 +288,20 @@ static inline u8 thnkPlayerValid(s32 player) {
 }
 #pragma opt_common_subs reset
 #pragma opt_common_subs reset
+extern f32 lbl_8053F498, lbl_8053F4A0;
+static inline u8 thnkHasTarget(char* p) {
+    s32 idx = *(s32*)(p + 0x2ac);
+    if (idx >= 0 && ActorPool_GetByHandle(GetActorPool(), idx)) return 1;
+    idx = *(s32*)(p + 0x2b0);
+    if (idx >= 0 && ActorPool_GetByHandle(GetActorPool(), idx)) return 1;
+    return 0;
+}
+static inline f32 thnkCarryHeight(char* p) {
+    f32 height = lbl_8053F498;
+    if (*(u32*)(p + 0x230) & 0x20000) height = lbl_8053F4A0;
+    else if (thnkHasTarget(p)) height = lbl_8053F4A0;
+    return height;
+}
 extern "C" void fn_801DEA70(void* this_) {
     char* const p = (char*)this_;
     u32 active;
@@ -299,10 +313,8 @@ extern "C" void fn_801DEA70(void* this_) {
     void* found;
     if (*(u16*)(p+0x2cc)==0) fn_801E0CF4(p);
     pause=((s32 (*)(void))fn_801CCF7C)();
-    s32 idx=*(s32*)(p+0x2ac); found=0;
-    if(idx>=0)found=ActorPool_GetByHandle(GetActorPool(),idx);
-    if(!found){idx=*(s32*)(p+0x2b0);if(idx>=0)found=ActorPool_GetByHandle(GetActorPool(),idx);}
-    if(!found){idx=*(s32*)(p+0x2b4);if(idx>=0)found=ActorPool_GetByHandle(GetActorPool(),idx);}
+    found=thnkFindTarget((ThnkWork*)this_);
+    s32 idx;
     state=*(s32*)(p+0x248);
     switch(state) {
     case 0:
