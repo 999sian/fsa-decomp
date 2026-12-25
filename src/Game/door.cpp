@@ -195,10 +195,10 @@ struct DoorPos : DoorVec3 {
 };
 
 // Write a door's 2, 4 or 6 map tiles; doors facing left/right are laid out vertically.
-static inline void doorTiles2(s32 room, s32 tile, s32 dir, u16 a, u16 b) {
+static inline void doorTiles2(s32 room, s32 tile, u32 dir, u16 a, u16 b) {
     fn_8029DEBC(lbl_8053AC98, room, tile, (dir >> 1) & 1, a, b);
 }
-static inline void doorTiles4(s32 room, s32 tile, s32 dir, u16 a, u16 b, u16 c, u16 e) {
+static inline void doorTiles4(s32 room, s32 tile, u32 dir, u16 a, u16 b, u16 c, u16 e) {
     fn_8029DD50(lbl_8053AC98, room, tile, (dir >> 1) & 1, a, b, c, e);
 }
 static inline void doorTiles6(s32 room, s32 tile, u32 dir, u16 a, u16 b, u16 c, u16 e, u16 f, u16 g) {
