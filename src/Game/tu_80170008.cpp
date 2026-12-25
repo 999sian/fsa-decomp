@@ -45,6 +45,14 @@ static inline u8 Slr3_BothOnMap(void* map, JGeometry::TVec3<f32>& a, JGeometry::
     return ok;
 }
 
+/* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
+static inline f32 Slr3_Rand01() {
+    char* random = lbl_8053AAF8;
+    *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
+    return *(f32*)&bits - 1.0f;
+}
+
 struct Slr3VT {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
@@ -190,7 +198,8 @@ extern "C" void fn_80170450(char* self)
     f32 y0 = *(f32*)(self + 0x64);
     f32 x1 = *(f32*)(self + 0x68);
     f32 y1 = *(f32*)(self + 0x6c);
-    f32 offx, offy;
+    f32 offx;
+    f32 offy;
     if (*(u16*)(self + 0x94) == 5) {
         *(s32*)(self + 0x108) = 10000;
         fn_801F2B20(self, 0);
@@ -521,7 +530,7 @@ extern "C" void fn_80170450(char* self)
         case 2:
             if (*(s32*)(self + 0x23c) == 0) {
                 f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-            f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+                f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
                 dx = std::fabsf(dx);
                 dy = std::fabsf(dy);
                 dx = 0.1f * dx;
@@ -564,7 +573,8 @@ extern "C" void fn_80170450(char* self)
                 if (e == 0) {
                     *(void**)(self + 0x28c) = SpawnParticleEffect(*(s32*)(self + 0x4), self + 0x314, 0.3f, 0x19f, 0, 2, 0, 0, 1);
                 } else {
-                    ((JGeometry::TVec3<f32>*)(e + 0xa4))->set(*(f32*)(self + 0x314), 16.0f + *(f32*)(self + 0x318), *(f32*)(self + 0x31c));
+                    f32 ty = *(f32*)(self + 0x318);
+                    ((JGeometry::TVec3<f32>*)(e + 0xa4))->set(*(f32*)(self + 0x314), ty + 16.0f, *(f32*)(self + 0x31c));
                 }
                 Actor_CreateByID(GetActorPool(), 0x424c5a45, *(s32*)(self + 0x4), self + 0x314, 0xe0c0, -1, -1);
                 *(s32*)(self + 0x23c) = 2;
@@ -622,12 +632,11 @@ extern "C" void fn_80170450(char* self)
         }
     }
     {
-        s32* t = (s32*)(self + 0x234);
         for (s32 i = 0; i < 5; i++) {
+            s32* t = (s32*)(self + 0x234) + i;
             if (*t > 0) {
                 *t = *t - 1;
             }
-            t++;
         }
     }
 }
