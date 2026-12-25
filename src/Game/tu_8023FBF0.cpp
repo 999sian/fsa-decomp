@@ -5313,10 +5313,10 @@ void Player_Update(char* p) {
             return;
         }
         const JGeometry::TVec2<f32> motion = fn_8022DFD4(i);
-        if (x == lbl_80540034) x = motion.x;
+        if (lbl_80540034 == x) x = motion.x;
         else if (x > lbl_80540034) { if (motion.x > x) x = motion.x; }
         else if (motion.x < x) x = motion.x;
-        if (y == lbl_80540034) y = motion.y;
+        if (lbl_80540034 == y) y = motion.y;
         else if (y > lbl_80540034) { if (motion.y > y) y = motion.y; }
         else if (motion.y < y) y = motion.y;
     }
@@ -5595,6 +5595,12 @@ inline s32 linkRankLive(char* p) {
         }
     }
     return c + 1;
+}
+
+inline void offsetFrom(JGeometry::TVec3<f32>& out, const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b) {
+    JGeometry::TVec3<f32> t(a);
+    t -= b;
+    out = t;
 }
 
 inline void warpTo(char* p, const JGeometry::TVec3<f32>& v, s32 frame, u8 a, s8 b, s8 c, u8 check) {
