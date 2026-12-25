@@ -313,102 +313,104 @@ extern "C" void HideLimitMarkers(u8* self) {
 }
 
 extern const f32 lbl_8053C9D8;
-extern "C" void UpdateLimitMarkers(u8* self, s32 flag) {
+// Spawns any missing 'LIMT' marker actors in a row left of this actor, then sets each marker's
+// visibility, room and displayed level (0..4) from the actor's priority and its timed states.
+extern "C" void UpdateLimitMarkers(u8* self, s32 show) {
     if (self[0x332]) {
         if (self[0x332]) {
         s32 i = 0;
-        u8* p = self;
+        u8* slot = self;
         for (; i < *(s32*)(self + 0x360); i++) {
-            if (*(s32*)(p + 0x364) < 0 && self[0x332] && i < *(s32*)(self + 0x360) && i >= 0) {
+            if (*(s32*)(slot + 0x364) < 0 && self[0x332] && i < *(s32*)(self + 0x360) && i >= 0) {
                 GameLowVec pos(*(GameLowVec*)(self + 0xC));
                 pos.x -= lbl_8053C9B0 * (f32)i + lbl_8053C9BC;
-                *(s32*)(p + 0x364) = Actor_CreateByID(GetActorPool(), 'LIMT', *(u32*)(self + 4), &pos, 0, -1, -1);
-                s32 handle = *(s32*)(p + 0x364);
+                *(s32*)(slot + 0x364) = Actor_CreateByID(GetActorPool(), 'LIMT', *(u32*)(self + 4), &pos, 0, -1, -1);
+                s32 handle = *(s32*)(slot + 0x364);
                 if (handle >= 0) {
-                    u8* actor = ActorPool_GetByHandle(GetActorPool(), handle);
-                    if (actor) {
-                        actor[0x11D] = 0;
+                    u8* marker = ActorPool_GetByHandle(GetActorPool(), handle);
+                    if (marker) {
+                        marker[0x11D] = 0;
                     }
                 }
             }
-            p += 4;
+            slot += 4;
         }
         }
-        u8* q;
-        s32 off;
+        u8* slot;
+        s32 levelOffset;
         s32 i;
-        q = self;
+        slot = self;
         i = 0;
-        off = 0;
+        levelOffset = 0;
         for (; i < *(s32*)(self + 0x360); i++) {
-            u8* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x364));
-            if (!actor) {
-                *(s32*)(q + 0x364) = -1;
+            u8* marker = ActorPool_GetByHandle(GetActorPool(), *(s32*)(slot + 0x364));
+            if (!marker) {
+                *(s32*)(slot + 0x364) = -1;
             } else {
-                if (self[0x333] != 0 || (u8)flag != 0 || self[0x335] != 0) {
-                    actor[0x11D] = 1;
+                if (self[0x333] != 0 || (u8)show != 0 || self[0x335] != 0) {
+                    marker[0x11D] = 1;
                 } else {
-                    actor[0x11D] = 0;
+                    marker[0x11D] = 0;
                 }
-                if ((u8)flag != 0) {
+                if ((u8)show != 0) {
                     if (*(s32*)(self + 0x24C) < 8) {
-                        s32 n = *(s32*)(self + 0x108) + 2 - off;
-                        if (n < 0) {
-                            n = 0;
+                        s32 level = *(s32*)(self + 0x108) + 2 - levelOffset;
+                        if (level < 0) {
+                            level = 0;
                         }
-                        if (n >= 4) {
-                            n = 4;
+                        if (level >= 4) {
+                            level = 4;
                         }
-                        *(u32*)(actor + 0x250) = *(u32*)(self + 0x198);
-                        *(f32*)(actor + 0x254) = lbl_8053C9D8;
-                        *(s32*)(actor + 0x24C) = n;
+                        *(u32*)(marker + 0x250) = *(u32*)(self + 0x198);
+                        *(f32*)(marker + 0x254) = lbl_8053C9D8;
+                        *(s32*)(marker + 0x24C) = level;
                     } else if (*(s32*)(self + 0x24C) < 0xC) {
-                        s32 v = *(s32*)(self + 0x108);
-                        *(u32*)(actor + 0x250) = *(u32*)(self + 0x198);
-                        *(f32*)(actor + 0x254) = lbl_8053C9D8;
-                        *(s32*)(actor + 0x24C) = v;
+                        s32 level = *(s32*)(self + 0x108);
+                        *(u32*)(marker + 0x250) = *(u32*)(self + 0x198);
+                        *(f32*)(marker + 0x254) = lbl_8053C9D8;
+                        *(s32*)(marker + 0x24C) = level;
                     } else {
-                        actor[0x11D] = 0;
+                        marker[0x11D] = 0;
                     }
                 } else if (self[0x335] != 0) {
-                    s32 n = *(s32*)(self + 0x108) - off;
-                    if (n < 0) {
-                        n = 0;
+                    s32 level = *(s32*)(self + 0x108) - levelOffset;
+                    if (level < 0) {
+                        level = 0;
                     }
-                    if (n >= 4) {
-                        n = 4;
+                    if (level >= 4) {
+                        level = 4;
                     }
-                    *(u32*)(actor + 0x250) = *(u32*)(self + 0x198);
-                    *(f32*)(actor + 0x254) = lbl_8053C9D8;
-                    *(s32*)(actor + 0x24C) = n;
+                    *(u32*)(marker + 0x250) = *(u32*)(self + 0x198);
+                    *(f32*)(marker + 0x254) = lbl_8053C9D8;
+                    *(s32*)(marker + 0x24C) = level;
                 } else if (self[0x333] != 0) {
                     if (*(s32*)(self + 0x354) < 0x2D) {
-                        s32 n = *(s32*)(self + 0x108) + 2 - off;
-                        if (n < 0) {
-                            n = 0;
+                        s32 level = *(s32*)(self + 0x108) + 2 - levelOffset;
+                        if (level < 0) {
+                            level = 0;
                         }
-                        if (n >= 4) {
-                            n = 4;
+                        if (level >= 4) {
+                            level = 4;
                         }
-                        *(u32*)(actor + 0x250) = *(u32*)(self + 0x198);
-                        *(f32*)(actor + 0x254) = lbl_8053C9D8;
-                        *(s32*)(actor + 0x24C) = n;
+                        *(u32*)(marker + 0x250) = *(u32*)(self + 0x198);
+                        *(f32*)(marker + 0x254) = lbl_8053C9D8;
+                        *(s32*)(marker + 0x24C) = level;
                     } else {
-                        s32 n = *(s32*)(self + 0x108) - off;
-                        if (n < 0) {
-                            n = 0;
+                        s32 level = *(s32*)(self + 0x108) - levelOffset;
+                        if (level < 0) {
+                            level = 0;
                         }
-                        if (n >= 4) {
-                            n = 4;
+                        if (level >= 4) {
+                            level = 4;
                         }
-                        *(u32*)(actor + 0x250) = *(u32*)(self + 0x198);
-                        *(f32*)(actor + 0x254) = lbl_8053C9D8;
-                        *(s32*)(actor + 0x24C) = n;
+                        *(u32*)(marker + 0x250) = *(u32*)(self + 0x198);
+                        *(f32*)(marker + 0x254) = lbl_8053C9D8;
+                        *(s32*)(marker + 0x24C) = level;
                     }
                 }
             }
-            q += 4;
-            off += 4;
+            slot += 4;
+            levelOffset += 4;
         }
     }
 }
