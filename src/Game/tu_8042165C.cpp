@@ -20,7 +20,12 @@ public:
         JGeometry::TBox2<f32> ortho(l, t, l + w, t + h);
         setOrtho(ortho, n, f);
     }
+
+    u8 data[0xd0];
 };
+// The video manager's render mode sizes.
+static inline s32 HudVideoWidth(u8* video) { return *(u16*)(*(u8**)(video + 4) + 4); }
+static inline s32 HudVideoHeight(u8* video) { return *(u16*)(*(u8**)(video + 4) + 6); }
 
 class J2DGrafContext;
 class J2DScreen {
