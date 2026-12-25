@@ -2276,6 +2276,9 @@ extern "C" void Menu_SpinRoulette(void* this_) {
 
 
 #pragma opt_lifetimes off
+// Menu state 0xB: the banner pane (0x8c) slides down from 150 units above its place over 12 frames,
+// then the sound plays at frame 0x80. A skips it. When the timer runs out, the roulette spin (state 0xC)
+// is set up with a random length of 150 + (sum of the players' scores % 9) + 0..99 frames.
 extern "C" void Menu_ShowRouletteBanner(Menu_Slide* p) {
     p->timer--;
     if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
@@ -2286,31 +2289,31 @@ extern "C" void Menu_ShowRouletteBanner(Menu_Slide* p) {
         }
         p->timer = 0;
     }
-    s32 t = p->timer;
-    if (t == 0) {
-        s32 sum = 0;
+    s32 frame = p->timer;
+    if (frame == 0) {
+        s32 scoreSum = 0;
         for (s32 i = 0; i < p->count; i++) {
-            sum += p->disp[i];
+            scoreSum += p->disp[i];
         }
-        union { f32 f; u32 s; } out;
-        MsgGame* game=lbl_8053AAF8;
-        game->rnd.seed=game->rnd.seed*0x19660d+0x3c6ef35f;
-        out.s=(game->rnd.seed>>9)|0x3f800000;
-        p->timer=0x96+sum%9+(s32)(100.0f*(out.f-1.0f));
+        union { f32 f; u32 bits; } random;
+        MsgGame* game = lbl_8053AAF8;
+        game->rnd.seed = game->rnd.seed * 0x19660d + 0x3c6ef35f;
+        random.bits = (game->rnd.seed >> 9) | 0x3f800000;
+        p->timer = 0x96 + scoreSum % 9 + (s32)(100.0f * (random.f - 1.0f));
         p->m4c4 = 0;
         p->m4c6 = 0;
         for (s32 i = 0; i < p->count; i++) {
             p->state[i] = 0x3e;
         }
         p->m4c1 = 0xc;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
-        { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8) + off); }
+    } else if (frame >= 0x8a) {
+        f32 slideOffset = -150.0f * ((f32)(12 - (frame - 0x8a)) / 12.0f);
+        { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8) + slideOffset); }
         if (p->timer == 0x8a) {
             PANE(0x8c)->hide();
         }
-    } else if (t >= 0x80) {
-        if (t == 0x80) {
+    } else if (frame >= 0x80) {
+        if (frame == 0x80) {
             { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
