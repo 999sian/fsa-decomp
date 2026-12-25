@@ -84,10 +84,12 @@ static inline f32 SpawnScaled(const f32 scale) {
 
 /* A random point in the air around the actor. */
 static inline void SpawnPosAround(Vec* pos, ActorExt* a, f32 radius) {
-    ((JGeometry::TVec3<f32>*)pos)->set(
-        a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom()),
-        a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom()),
-        lbl_80540864*SpawnRandom()+lbl_80540860);
+    f32 z=SpawnScaled(lbl_80540864)+lbl_80540860;
+    f32 y=a->field_0C.y+(radius-SpawnScaled(lbl_8054085C*radius));
+    f32 x=a->field_0C.x+(radius-SpawnScaled(lbl_8054085C*radius));
+    pos->x=x;
+    pos->y=y;
+    pos->z=z;
 }
 
 /* Byte 0x131df + room: the room is seen from the side. */
@@ -152,7 +154,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
                     pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;pos.z=lbl_80540848;
                 } else if(a->m244==11||a->m244==13) {
                     f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
-                    s32 isSet=radius!=lbl_80540854;
+                    s32 isSet=(radius==lbl_80540854)^1;
                     if((u8)!isSet)radius=lbl_80540850;
                     SpawnPosAround(&pos,a,radius);
                 } else {
@@ -161,8 +163,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
                     f32 x=lbl_80540868*sincosTable___5JMath[idx*2]+a->field_0C.x;
                     pos.z=lbl_80540844;pos.x=x;pos.y=y;
                 }
-                s32 room=a->field_04;
-                if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
+                if(SpawnRoomIsSide(a->field_04)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
                 s32 handle=Actor_CreateByID(GetActorPool(),id,a->field_04,&pos,param,-1,-1);
                 if(handle>=0) {
                     Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
@@ -194,8 +195,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
         pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;
         s32 i;
         for(i=0;i<2;i++) {
-            s32 room=a->field_04;
-            if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {
+            if(SpawnRoomIsSide(a->field_04)) {
                 if(a->m244==6||a->m244==7||a->m244==12){
                     f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
                     if(SpawnRadiusZero(radius))radius=lbl_80540850;
@@ -219,8 +219,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
         if((s32)a->m23C>=a->m240) {
             for(s32 j=0;j<(s32)a->m234;j++) {
                 pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;
-                s32 room=a->field_04;
-                if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
+                if(SpawnRoomIsSide(a->field_04)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
                 else if(a->m244==6||a->m244==7||a->m244==12) {
                     f32 radius=lbl_8054084C*(f32)((a->field_90>>8)&15);
                     if(SpawnRadiusZero(radius))radius=lbl_80540850;
