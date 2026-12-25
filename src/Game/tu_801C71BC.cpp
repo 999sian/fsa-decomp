@@ -15,7 +15,7 @@ extern "C" s32 RandomInt(s32 n);
 struct TndrG { u8 pad[0x131df]; u8 arr[4]; };
 struct TndrMotion { u8 pad[0x2a8]; s32 state; JGeometry::TVec2<f32> points[2]; };
 extern "C" u8 fn_800FD5E8(void* ring, u8 i);
-extern "C" s32 fn_800FE25C(void* ring, u8 i);
+extern "C" s32 Rail_GetNodeRoom(void* ring, u8 i);
 extern "C" u8 fn_801CC9F8(void* p, s32 room);
 extern "C" u16 getMapCellType(void* p, s32 room);
 extern "C" u8 fn_801CAEF4(char* this_, void* p, s32 room);
@@ -132,12 +132,12 @@ static inline void getSlotNeighbours(char* this_, u8* prev, u8* next) {
 
 static inline bool isRailSlotInRoom(char* this_, u8 slot) {
     s32 room = *(s32*)(this_ + 0x4);
-    return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), slot);
+    return room == Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), slot);
 }
 
 static inline bool isNeighbourInRoom(char* this_, const u8& slot) {
     s32 room = *(s32*)(this_ + 0x4);
-    return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), slot);
+    return room == Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), slot);
 }
 
 static inline bool isCurrentSlotInRoom(char* this_) {
@@ -303,7 +303,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
 #pragma opt_lifetimes reset
 extern "C" u8 fn_800FD594(void* ring, u8 i);
 extern "C" u8 IsGbaRoom(s32 p);
-extern "C" s32 fn_800FE25C(void* ring, u8 i);
+extern "C" s32 Rail_GetNodeRoom(void* ring, u8 i);
 extern "C" void fn_801C79A0(char* this_) {
     u8 buf[0x30];
     s32 r;
@@ -318,7 +318,7 @@ extern "C" void fn_801C79A0(char* this_) {
     *(f32*)(this_ + 0x570) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x574) = *(f32*)(this_ + 0x10);
     *(f32*)(this_ + 0x578) = *(f32*)(this_ + 0x14);
-    *(s32*)(this_ + 0x4) = fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+    *(s32*)(this_ + 0x4) = Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), 0xff);
     *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x32c);
     *(JGeometry::TVec3<f32>*)(this_ + 0x18) = *(JGeometry::TVec3<f32>*)(this_ + 0x32c);
     *(s32*)(this_ + 0x57c) = *(s32*)(this_ + 0x4);
@@ -441,7 +441,7 @@ extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
                 blocked = 1;
             }
             room = *(s32*)(this_+4);
-            if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), 0xff) && !(u8)fn_800FD548(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
+            if (room == Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), 0xff) && !(u8)fn_800FD548(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
                 tndrUpdateTarget(this_);
             }
         }
@@ -535,13 +535,13 @@ extern "C" void fn_801C7F98(char* tender) {
     }
     if (*(u32*)(tender + TENDER_RAIL_FLAGS) & 0x2000000) {
         s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
-        if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
+        if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
             railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
             railSlot[TENDER_RAIL_DIRECTION] = 1;
             return;
         }
         s32 forwardRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
-        if (forwardRoom != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
+        if (forwardRoom != Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
             railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
             railSlot[TENDER_RAIL_DIRECTION] = 0;
             return;
@@ -575,13 +575,13 @@ extern "C" void fn_801C7F98(char* tender) {
         if (rnd->get_ufloat_1() < 0.5f) {
             candidateNode = forwardCandidate;
             s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
-            if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), candidateNode)) {
+            if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), candidateNode)) {
                 candidateNode = backwardCandidate;
             }
         } else {
             candidateNode = backwardCandidate;
             s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
-            if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), candidateNode)) {
+            if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), candidateNode)) {
                 candidateNode = forwardCandidate;
             }
         }
@@ -604,7 +604,7 @@ extern "C" void fn_801C7F98(char* tender) {
     f32 forwardAngleError = __fabsf((f32)(s16)(heading - (s32)(forwardAngle * lbl_8053EEFC)));
     if (0.000030517578f * forwardAngleError < 0.000030517578f * backwardAngleError) {
         s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
-        if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
+        if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
             railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
             railSlot[TENDER_RAIL_DIRECTION] = 1;
         } else {
@@ -613,7 +613,7 @@ extern "C" void fn_801C7F98(char* tender) {
         }
     } else {
         s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
-        if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
+        if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
             railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
             railSlot[TENDER_RAIL_DIRECTION] = 0;
         } else {
@@ -672,11 +672,11 @@ extern "C" void fn_801C844C(char* tender) {
             if (tndrRandom() < 0.5f) {
                 chosenNode = forwardCandidate;
                 s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
-                if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), chosenNode)) chosenNode = backwardCandidate;
+                if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), chosenNode)) chosenNode = backwardCandidate;
             } else {
                 chosenNode = backwardCandidate;
                 s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
-                if (room != fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), chosenNode)) chosenNode = forwardCandidate;
+                if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), chosenNode)) chosenNode = forwardCandidate;
             }
             railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
             if ((u8)(s8)chosenNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = chosenNode;
@@ -708,7 +708,7 @@ extern "C" void fn_801C844C(char* tender) {
 
     if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < 0.5f) {
         s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
-        if (curRoom == fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
+        if (curRoom == Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
             backwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
             if (!ItemBase_IsPathBlocked(tender, tender + TENDER_RAIL_POSITION, &backwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
                 node = backwardNode;
@@ -718,7 +718,7 @@ extern "C" void fn_801C844C(char* tender) {
         }
     } else {
         s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
-        if (curRoom == fn_800FE25C(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
+        if (curRoom == Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
             forwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode);
             if (!ItemBase_IsPathBlocked(tender, tender + TENDER_RAIL_POSITION, &forwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
                 node = forwardNode;
@@ -766,7 +766,7 @@ extern "C" void fn_801C887C(char* this_) {
             b8 = b;
         }
         room = *(s32*)(this_ + 4);
-        if (room != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), ba)) {
+        if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), ba)) {
             a = b8;
             s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
             if (a < s[2]) {
@@ -774,7 +774,7 @@ extern "C" void fn_801C887C(char* this_) {
             }
         } else {
             room = *(s32*)(this_ + 4);
-            if (room != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), b8)) {
+            if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), b8)) {
             a = ba;
             s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
             if (a < s[2]) {
@@ -808,7 +808,7 @@ extern "C" void fn_801C887C(char* this_) {
         }
         }
         room = *(s32*)(this_ + 4);
-        if (room != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
+        if (room != Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
             a = b9;
             s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
             if (a < s[2]) {
@@ -907,7 +907,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
         TndrG* mgr = GetAreaManager();
         if (mgr->arr[room]) {
             room = *(s32*)(tender + 0x4);
-            if (room == fn_800FE25C(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE) &&
+            if (room == Rail_GetNodeRoom(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE) &&
                 !(u8)fn_800FD548(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE)) {
                 tndrUpdateTarget(tender);
             }
@@ -1100,7 +1100,7 @@ extern "C" void Tender_FindSidestep(char* tender, f32* dir) {
 
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_800FD818(void* p, s32 n);
-extern "C" s32 fn_800FE25C(void* p, u8 n);
+extern "C" s32 Rail_GetNodeRoom(void* p, u8 n);
 extern "C" u8 fn_801C976C(char* this_) {
     u8 prev;
     u8 next;
@@ -1110,13 +1110,13 @@ extern "C" u8 fn_801C976C(char* this_) {
     if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EED8) {
         x = next;
         cur = *(s32*)(this_ + 4);
-        if (cur != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), x)) {
+        if (cur != Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), x)) {
             x = prev;
         }
     } else {
         x = prev;
         cur = *(s32*)(this_ + 4);
-        if (cur != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), x)) {
+        if (cur != Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), x)) {
             x = next;
         }
     }

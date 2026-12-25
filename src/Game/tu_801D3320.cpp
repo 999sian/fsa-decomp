@@ -10,7 +10,7 @@ extern "C" void* GetCurrentSlotPtr(void* thisPtr);
 extern "C" u8 fn_800FD894(void* ring, s32 id, u8* buf, s32 n);
 extern "C" u8 fn_800FD5E8(void* ring, u32 i);
 extern "C" u8 fn_800FD4C0(void* ring, u32 a, u32 b);
-extern "C" s32 fn_800FE25C(void* ring, u32 i);
+extern "C" s32 Rail_GetNodeRoom(void* ring, u32 i);
 extern "C" Vec3f fn_800FE294(void* ring, u32 i);
 extern "C" u8 fn_801CCBD0(const void* pos, s32 room);
 extern "C" u8 fn_801CCB1C(const void* pos, s32 room);
@@ -64,7 +64,7 @@ static inline s8& tu801D3320_pickPoint(u8* list, int n) {
 }
 
 static inline bool tu801D3320_isPointInRoom(char* this_, u32 i, s32 room) {
-    return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), i);
+    return room == Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), i);
 }
 
 static inline bool tu801D3320_isInCurrentRoom(char* this_, u32 i) {

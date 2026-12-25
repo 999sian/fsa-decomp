@@ -325,7 +325,7 @@ extern "C" u8 fn_800FE21C(RailRing* ring, u8 i) {
     return ring->mNodes[i]->mFlags >> 24;
 }
 
-extern "C" s32 fn_800FE25C(RailRing* ring, u8 i) {
+extern "C" s32 Rail_GetNodeRoom(RailRing* ring, u8 i) {
     if (i == 0xff) {
         return ring->mNodes[ring->mCur]->mId;
     }
