@@ -127,6 +127,17 @@ static inline f32 MenuSlide803F(s32 elapsed, const f32 magnitude, const f32 deno
     f32 square = (f32)(elapsed * elapsed);
     return magnitude * (square / denominator);
 }
+// The tags of one option row's five panes.
+static inline u64* MenuRowTags803F(u8* base, s32 row) {
+    u64* tags = (u64*)(base + 0x690);
+    tags += row * 5;
+    return tags;
+}
+// Moves the cursor next to the selected option.
+static inline void MenuMoveCursor803F(u8* p, f32 y) {
+    J2DPane* pane = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL);
+    pane->move(*(f32*)(p + 0xf4) + ((f32*)(p + 0x184))[*(s32*)(p + 0x1a8)], y);
+}
 // Sets the five panes of one option row to their own alpha times `rate`.
 static inline void MenuFadeRow803F(u8* p, s32 row, u8* base, const f32 rate) {
     s32 first = row * 5;
@@ -1667,16 +1678,7 @@ extern "C" void fn_803F726C(u8* p) {
                 } else {
                     s32 row = *other;
                     ((f32*)p)[row + 0x61] = lbl_8054375C;
-                    s32 first = row * 5;
-                    u8* alpha = p + first;
-                    u64* tag = (u64*)(base + 0x690);
-                    tag += row * 5;
-                    for (s32 j = 0; j < 5; j++, alpha++, tag++) {
-                        pane = (*(J2DPane**)(p + 0xc))->search(*tag);
-                        f32 value = alpha[0x326];
-                        value *= lbl_8054372C;
-                        ((Tu803FVObj*)pane)->v9((s32)value);
-                    }
+                    MenuFadeRow803F(p, row, base, lbl_8054372C);
                 }
             }
         }
