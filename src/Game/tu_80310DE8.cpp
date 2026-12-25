@@ -111,7 +111,7 @@ extern "C" void fn_802308E0(s32 h);
 extern "C" void fn_80230FD0(s32 h, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
-extern "C" void fn_8030FDC0(void* a, s32 b);
+extern "C" void Gmbl_OnPrizeCollected(void* a, s32 b);
 extern "C" void* GetPlayerPosition(s32 h);
 extern "C" void fn_80230498(s32 h, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802362C4(s32 h, s32 id);
@@ -142,7 +142,7 @@ extern "C" void GmblPrize_Update(u8* this_) {
                     fn_80230FD0(*(s32*)(this_ + 0x234), 0x20013);
                     void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x23c));
                     if (obj != 0 && *(s32*)((u8*)obj + 0x1a0) == 0x474d424c) {
-                        fn_8030FDC0(obj, *(s32*)(this_ + 0x238));
+                        Gmbl_OnPrizeCollected(obj, *(s32*)(this_ + 0x238));
                     }
                     JGeometry::TVec3f tmp(*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x234)));
                     f32 y = tmp.y - lbl_805417A4;
