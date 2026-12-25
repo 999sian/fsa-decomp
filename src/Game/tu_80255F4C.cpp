@@ -222,9 +222,6 @@ static inline f32 planeSquaredD(const JGeometry::TVec3<f32>& v) {
 static inline f32 planeLengthD(const JGeometry::TVec3<f32>& v) {
     return JGeometry::TUtilf::sqrt(planeSquaredD(v));
 }
-static inline f32 planeLengthC(const JGeometry::TVec3<f32>& v) {
-    return JGeometry::TUtilf::sqrt(planeSquared(v));
-}
 #pragma opt_common_subs off
 // Byte-pair offset of a texel in an 8x8-tiled CI4 image.
 static inline s32 ci4TexelOffset(s32 x, s32 y, s32 width) {
