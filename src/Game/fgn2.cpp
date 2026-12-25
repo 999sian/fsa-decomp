@@ -520,8 +520,8 @@ extern "C" void fn_80187530(char* this_) {
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DFFC) {
             s32 rnd = (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
-            s32 a = (s16)(fn_8015465C(dx, dy) + rnd);
-            if (*(s32*)(this_ + 0x250) != 0) a = fn_8015465C(dx, dy);
+            s16 a = fn_8015465C(dx, dy) + rnd;
+            if (*(s32*)(this_ + 0x250) != 0) a = ((s16 (*)(f32, f32))fn_8015465C)(dx, dy);
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;
                 *(f32*)(this_ + 0x2b0) = lbl_8053E010 * fn_801544FC(a);
