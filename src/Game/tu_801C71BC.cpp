@@ -390,61 +390,65 @@ static inline void tndrUpdateTarget(char* this_) {
 #pragma opt_lifetimes off
 #pragma opt_propagation off
 #pragma fp_contract off
+// Checks whether the rail walker has reached its target point (+0x32c). In motion
+// state 2 it returns to its motion start point; otherwise it walks to the current rail
+// node, and on arrival records the node's flag and steps to the next node along its
+// direction (or re-targets when the node is blocked). Returns nonzero once arrived.
 extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
     BOOL result = 0;
-    int state = *(s32*)(this_ + 0x2a8);
-    if (state == 2) {
+    int motionState = *(s32*)(this_ + 0x2a8);
+    if (motionState == 2) {
         f32 dz;
         f32 dx;
         dx = *(f32*)(this_ + 0x32c) - *(f32*)(this_ + 0xc);
         dz = *(f32*)(this_ + 0x330) - *(f32*)(this_ + 0x10);
-        f32 r = lbl_8053EEF0 + lbl_8053EDF0;
-        if (dx * dx + dz * dz <= r * r) {
+        f32 radius = lbl_8053EEF0 + lbl_8053EDF0;
+        if (dx * dx + dz * dz <= radius * radius) {
             f32 z;
             f32 x;
             f32 y;
-            s32 i = 1;
-            if (state <= 1) {
-                i = 0;
+            s32 yPoint = 1;
+            if (motionState <= 1) {
+                yPoint = 0;
             }
-            TndrMotion* __restrict py = (TndrMotion*)(this_ + i * 8);
-            y = py->points[0].y;
-            s32 j = 1;
-            if (state <= 1) {
-                j = 0;
+            TndrMotion* __restrict yMotion = (TndrMotion*)(this_ + yPoint * 8);
+            y = yMotion->points[0].y;
+            s32 xPoint = 1;
+            if (motionState <= 1) {
+                xPoint = 0;
             }
-            TndrMotion* __restrict px = (TndrMotion*)(this_ + j * 8);
+            TndrMotion* __restrict xMotion = (TndrMotion*)(this_ + xPoint * 8);
             z = lbl_8053EEF4;
-            x = px->points[0].x;
+            x = xMotion->points[0].x;
             ((JGeometry::TVec3<f32>*)(this_+0x32c))->set(x, y, z);
             *(s32*)(this_ + 0x2a8) = 0;
             *(u32*)(this_ + 0x230) &= 0xffffefff;
         }
     } else {
-        f32 tx = *(f32*)(this_ + 0x32c);
-        f32 ty = *(f32*)(this_ + 0x330);
-        f32 r = lbl_8053EEF8;
+        f32 targetX = *(f32*)(this_ + 0x32c);
+        f32 targetY = *(f32*)(this_ + 0x330);
+        f32 radius = lbl_8053EEF8;
         s32 room = *(s32*)(this_ + 0x4);
-        u8 k = 0;
-        TndrG* g = fn_802D6A9C();
-        if (g->arr[room] != 0) {
-            r = lbl_8053EEF0 + lbl_8053EDF0;
-            JGeometry::TVec3<f32> p = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
-            if (!fn_801CCB1C(&p, *(s32*)(this_+4))) {
-                tx = p.x;
-                ty = p.y;
+        u8 blocked = 0;
+        TndrG* game = fn_802D6A9C();
+        if (game->arr[room] != 0) {
+            radius = lbl_8053EEF0 + lbl_8053EDF0;
+            JGeometry::TVec3<f32> nodePos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+            if (!fn_801CCB1C(&nodePos, *(s32*)(this_+4))) {
+                targetX = nodePos.x;
+                targetY = nodePos.y;
             } else {
-                k = 1;
+                blocked = 1;
             }
             room = *(s32*)(this_+4);
             if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), 0xff) && !(u8)fn_800FD548(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
                 tndrUpdateTarget(this_);
             }
         }
-        f32 dx = tx - *(f32*)(this_ + 0xc);
-        f32 dz = ty - *(f32*)(this_ + 0x10);
-        if (dx * dx + dz * dz <= r * r) {
-            if (k) {
+        f32 dx = targetX - *(f32*)(this_ + 0xc);
+        f32 dz = targetY - *(f32*)(this_ + 0x10);
+        if (dx * dx + dz * dz <= radius * radius) {
+            if (blocked) {
                 fn_801C8B50(this_);
             } else {
                 if (fn_800FD594(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
@@ -452,6 +456,7 @@ extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
                 } else {
                     *(u32*)(this_ + 0x230) &= 0xfffdffff;
                 }
+                // Step one node forward, or back when walking the rail in reverse.
                 result = 1;
                 if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
                     result = -1;
