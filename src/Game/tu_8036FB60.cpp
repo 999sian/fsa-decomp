@@ -187,7 +187,7 @@ extern "C" void fn_8036FB60(char* self) {
  }
 }
 
-extern "C" void fn_8036FDAC(char* self)
+extern "C" void SegmentChain_InitWithJijiActors(char* self)
 {
 	*(s32*)(self + 0x238) = 0x50;
 	static JGeometry::TVec3<f32> offsets[4] = {
@@ -1133,7 +1133,7 @@ extern "C" void SegmentChain_Init(char* self)
 {
 	struct VObj { virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09(); virtual void v10(); virtual u8 v11(); };
 	if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) != 0) {
-		fn_8036FDAC(self);
+		SegmentChain_InitWithJijiActors(self);
 		return;
 	}
 	*(s32*)(self + 0x238) = 0x50;
