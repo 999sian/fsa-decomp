@@ -1979,7 +1979,7 @@ extern "C" void fn_802C4498(char* p) {
     if (*(s32*)(p + 0x294) < 0x2c88) {
         return;
     }
-    key0ReturnHomeI(p);
+    key0ReturnHome(p);
 }
 #pragma opt_lifetimes reset
 
