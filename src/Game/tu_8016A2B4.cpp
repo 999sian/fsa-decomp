@@ -638,6 +638,40 @@ static inline void screenTexRectH(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f
     size.z = 0.0f;
 }
 
+static inline void screenTexRectI(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict mode;
+    const u8* __restrict camera;
+    const u8* __restrict screen;
+    screen = *(u8**)(lbl_8053AB10 + 0x20);
+    camera = *(u8**)(lbl_8053AB10 + 0x24);
+    mode = *(u8**)(sManager__8JUTVideo + 4);
+    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
+    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    f32 camX = *(f32*)(camera + 0x10);
+    f32 camY = *(f32*)(camera + 0x20);
+    f32 k = lbl_8053D93C / *(f32*)(camera + 0x858);
+    f32 w = (f32)(int)*(u16*)(mode + 4);
+    f32 h = (f32)(int)*(u16*)(mode + 6);
+    pos.x = -camX * sx;
+    pos.y = -camY * sy;
+    size.x = k * (lbl_8053D940 * (sx * w));
+    size.y = k * (lbl_8053D940 * (sy * h));
+    size.z = lbl_8053D944;
+}
+
+// Full-screen quad with the texture window centred on pos.
+static inline void drawScreenQuad(f32 w, f32 h, const JGeometry::TVec3<f32>& pos, const JGeometry::TVec3<f32>& size) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(lbl_8053D944, lbl_8053D944, lbl_8053D944);
+    GXTexCoord2f32(pos.x - size.x, pos.y - size.y);
+    GXPosition3f32(w, lbl_8053D944, lbl_8053D944);
+    GXTexCoord2f32(pos.x + size.x, pos.y - size.y);
+    GXPosition3f32(w, h, lbl_8053D944);
+    GXTexCoord2f32(pos.x + size.x, pos.y + size.y);
+    GXPosition3f32(lbl_8053D944, h, lbl_8053D944);
+    GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
+}
+
 static inline void screenTexRectD(f32& x, f32& y, JGeometry::TVec3<f32>& size) {
     const u8* __restrict screen = *(u8**)(lbl_8053AB10 + 0x20);
     const u8* __restrict camera = *(u8**)(lbl_8053AB10 + 0x24);
