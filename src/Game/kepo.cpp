@@ -166,6 +166,7 @@ static inline BOOL kepoStageFlag(s32 a, s32 b) {
 }
 struct KepoProgress { u8 pad[0x118]; s32 stage; s32 area; };
 static inline KepoProgress* kepoProgress() { KepoProgress* p = (KepoProgress*)lbl_80529DEC; return p; }
+static inline void kepoGetStageFlag(bool& f) { f = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area); }
 #pragma opt_propagation on
 #pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
