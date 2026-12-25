@@ -448,18 +448,24 @@ extern "C" void SpriteMgr_LoadSch(void*, void*, s32, s32, s32, s32);
 extern const char lbl_8053A138[8];
 extern const char lbl_804694C0[];
 #pragma opt_propagation off
+// BOGF init: decodes the spawn parameter (+0x90) into its area rectangle and sizes, sets up
+// collision/priority, the effect ring, the animation sequence, and loads the GBA sprite schedule
+// "gb_ch_obj_tr_sch5.szs" for all four players.
 extern "C" void fn_801D6554(u8* p) {
-    char rec[0x28];
-    s32 i;
+    char ringParams[0x28];
+    s32 player;
     ItemBase_Init(p);
+    // low nibble of the spawn parameter: variant (0, or 8 and up)
     *(s32*)(p + 0x5dc) = *(u32*)(p + 0x90) & 0xf;
     if (*(s32*)(p + 0x5dc) != 0) *(s32*)(p + 0x5dc) += 7;
-    u32 bits = *(u32*)(p + 0x90);
-    f32 unit = 8.0f;
-    f32 y = (f32)((bits >> 13) & 0x1f8);
-    f32 x = (f32)((bits >> 21) & 0x1f8);
-    *(f32*)(p + 0x5e0) = unit + x;
-    *(f32*)(p + 0x5e4) = unit + y;
+    // area origin in 8-pixel tiles, plus a half-tile offset
+    u32 spawnParam = *(u32*)(p + 0x90);
+    f32 tileSize = 8.0f;
+    f32 originY = (f32)((spawnParam >> 13) & 0x1f8);
+    f32 originX = (f32)((spawnParam >> 21) & 0x1f8);
+    *(f32*)(p + 0x5e0) = tileSize + originX;
+    *(f32*)(p + 0x5e4) = tileSize + originY;
+    // area size in tiles
     *(u8*)(p + 0x5e8) = (*(u32*)(p + 0x90) >> 10) & 0x3f;
     *(u8*)(p + 0x5e9) = (*(u32*)(p + 0x90) >> 4) & 0x3f;
     fn_801E4790(p, 0);
@@ -467,43 +473,47 @@ extern "C" void fn_801D6554(u8* p) {
     *(s32*)(p + 0xb0) = 0;
     *(s32*)(p + 0x98) = 2;
     *(u32*)(p + 0x230) |= 0x320;
-    *(s32*)(p + 0x114) = 2;
-    *(s32*)(p + 0x108) = 1000;
+    *(s32*)(p + 0x114) = 2;      // hit type
+    *(s32*)(p + 0x108) = 1000;   // priority
     *(s32*)(p + 0x244) = *(s32*)(p + 0x108);
     *(u8*)(p + 0x196) = 1;
-    *(f32*)(p + 0x54) = 1.7f;
+    *(f32*)(p + 0x54) = 1.7f;    // scale
     *(f32*)(p + 0x58) = 1.7f;
     *(f32*)(p + 0x5c) = 1.7f;
+    // remember the spawn position, then lift the actor
     *(f32*)(p + 0x60c) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x610) = *(f32*)(p + 0x10);
     *(f32*)(p + 0x614) = *(f32*)(p + 0x14);
     *(f32*)(p + 0x14) = 500.0f;
-    fn_801EBA14(rec);
-    *(s32*)(rec + 0) = 1;
-    *(s32*)(rec + 4) = 1;
+    // effect ring at +0x464: default parameters with both modes set to 1
+    fn_801EBA14(ringParams);
+    *(s32*)(ringParams + 0) = 1;
+    *(s32*)(ringParams + 4) = 1;
     *(s32*)(p + 0x470) = 1;
-    *(s32*)(p + 0x474) = *(s32*)(rec + 4);
-    *(f32*)(p + 0x478) = *(f32*)(rec + 8);
-    *(f32*)(p + 0x47c) = *(f32*)(rec + 12);
-    *(f32*)(p + 0x480) = *(f32*)(rec + 16);
-    *(f32*)(p + 0x484) = *(f32*)(rec + 20);
-    *(f32*)(p + 0x488) = *(f32*)(rec + 24);
-    *(f32*)(p + 0x48c) = *(f32*)(rec + 28);
-    *(f32*)(p + 0x490) = *(f32*)(rec + 32);
-    *(s16*)(p + 0x494) = *(s16*)(rec + 36);
+    *(s32*)(p + 0x474) = *(s32*)(ringParams + 4);
+    *(f32*)(p + 0x478) = *(f32*)(ringParams + 8);
+    *(f32*)(p + 0x47c) = *(f32*)(ringParams + 12);
+    *(f32*)(p + 0x480) = *(f32*)(ringParams + 16);
+    *(f32*)(p + 0x484) = *(f32*)(ringParams + 20);
+    *(f32*)(p + 0x488) = *(f32*)(ringParams + 24);
+    *(f32*)(p + 0x48c) = *(f32*)(ringParams + 28);
+    *(f32*)(p + 0x490) = *(f32*)(ringParams + 32);
+    *(s16*)(p + 0x494) = *(s16*)(ringParams + 36);
     EffectRing_Start(p + 0x464, *(s32*)(p + 4), p + 0xc);
     *(s32*)(p + 0x5d8) = *(s32*)(p + 4);
     *(s32*)(p + 0x5b8) = RandomInt(4);
     *(f32*)(p + 0x5bc) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x5c0) = *(f32*)(p + 0x10);
-    f32 top = *(f32*)(p + 0x5e4);
+    // exit point: right of the area at its top, and the same x 32 units higher
+    f32 areaTop = *(f32*)(p + 0x5e4);
     *(f32*)(p + 0x5ec) = 32.0f + (8.0f * (f32)*(u8*)(p + 0x5e8) + *(f32*)(p + 0x5e0));
-    *(f32*)(p + 0x5f0) = top;
-    f32 bottom = -32.0f + *(f32*)(p + 0x5e4);
+    *(f32*)(p + 0x5f0) = areaTop;
+    f32 exitTop = -32.0f + *(f32*)(p + 0x5e4);
     *(f32*)(p + 0x5f4) = *(f32*)(p + 0x5ec);
-    *(f32*)(p + 0x5f8) = bottom;
+    *(f32*)(p + 0x5f8) = exitTop;
     if (((u8*)lbl_8053AAF8)[0x7e]) *(u8*)(p + 0x5cc) = 6;
     else *(u8*)(p + 0x5cc) = 3;
+    // state machine: state 0, no pending state
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x250) = -1;
@@ -513,10 +523,10 @@ extern "C" void fn_801D6554(u8* p) {
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
     fn_802D7440(fn_802D6A9C(), 0);
-    for (i = 0; i < 4; i++) fn_80304C10(i, lbl_804694C0, 0x6017000, 1, 0);
-    void* mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
-    void* resource = ((JKRArchive*)mgr)->getResource('SCH ', lbl_804694C0);
-    SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), resource, 0, 0, 0x7000, 0);
+    for (player = 0; player < 4; player++) fn_80304C10(player, lbl_804694C0, 0x6017000, 1, 0);
+    void* archive = *(void**)((char*)lbl_8053AAF8 + 0xa4);
+    void* schedule = ((JKRArchive*)archive)->getResource('SCH ', lbl_804694C0);
+    SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), schedule, 0, 0, 0x7000, 0);
 }
 #pragma opt_propagation reset
 extern "C" void* dtor_801D69FC(void* this_, s16 freeFlag) {
