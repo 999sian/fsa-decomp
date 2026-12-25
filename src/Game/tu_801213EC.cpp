@@ -1267,33 +1267,37 @@ extern "C" s32 fn_80123E9C(u8* self, s32 arg, f32* data) {
 
 extern "C" void v06__5ActorFv(void*);
 extern "C" void Actor_DrawSobSprite(void*, void*, s32, DrawRec*, s32, s32, s32, f32, f32);
+// Draws the actor. When its child actors are shown (+0x332), they are lined up in a row
+// 28 units above it, 12 units apart and centred (handles at +0x364, count at +0x360);
+// a child that no longer exists has its handle cleared. While flashing (+0x333) the
+// sprite's alpha follows a sine of the flash timer (+0x354), 60 degrees per frame.
 extern "C" void ChildRowActor_Draw(u8* self) {
     v06__5ActorFv(self);
     if (self[0x332]) {
         GameLowVec pos(*(GameLowVec*)(self + 0xc));
         pos.y += -28.0f;
         pos.x -= 6.0f * (f32)(*(s32*)(self + 0x360) - 1);
-        u8* p = self;
+        u8* handles = self;
         s32 i = 0;
         for (; i < *(s32*)(self + 0x360); ++i) {
-            u8* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x364));
-            if (!actor) {
-                *(s32*)(p + 0x364) = -1;
+            u8* child = ActorPool_GetByHandle(GetActorPool(), *(s32*)(handles + 0x364));
+            if (!child) {
+                *(s32*)(handles + 0x364) = -1;
             } else {
                 if (i > 0) pos.x += 12.0f;
-                *(GameLowVec*)(actor + 0xc) = pos;
+                *(GameLowVec*)(child + 0xc) = pos;
             }
-            p += 4;
+            handles += 4;
         }
     }
     DrawRec rec;
     if (self[0x333]) {
-        f32 angle = (f32)(*(s32*)(self + 0x354) * 60);
+        f32 degrees = (f32)(*(s32*)(self + 0x354) * 60);
         f32 alpha;
-        if (angle < 0.0f) {
-            alpha = -JMath::sincosTable_.mTable[(u16)(- (2048.0f / 360.0f) * angle) & 2047].first;
+        if (degrees < 0.0f) {
+            alpha = -JMath::sincosTable_.mTable[(u16)(- (2048.0f / 360.0f) * degrees) & 2047].first;
         } else {
-            alpha = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].first;
+            alpha = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * degrees) & 2047].first;
         }
         *((u8*)&rec.w10 + 3) = (u8)(255.0f * alpha);
     }
