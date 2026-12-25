@@ -11,6 +11,9 @@ struct Unk8035DA78 {
     void state5();
 };
 typedef void (Unk8035DA78::*Unk8035DA78Func)();
+// State handlers indexed by the state at 0x230. Being member-function pointers, they are filled in
+// at startup by the compiler-generated __sinit_tu_8035DED8_cpp, together with the JAudio pools
+// from the JASFakeMatchFSA.h include at the end of the file.
 static Unk8035DA78Func sUnk8035DA78StateFuncs[] = {
     &Unk8035DA78::state0, &Unk8035DA78::state1, &Unk8035DA78::state2,
     &Unk8035DA78::state3, &Unk8035DA78::state4, &Unk8035DA78::state5,
