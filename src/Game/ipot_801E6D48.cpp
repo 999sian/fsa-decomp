@@ -329,7 +329,6 @@ extern "C" void Ipot_SetState(char* pot, s32 state) {
     *(s32*)(pot + 0x24c) = 0;
     *(s32*)(pot + 0x248) = state;
 }
-#pragma opt_propagation reset
 extern "C" void fn_801E722C(char* p) {
     switch (*(s32*)(p + 0x248)) {
     case 1:
