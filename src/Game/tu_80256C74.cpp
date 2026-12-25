@@ -1772,8 +1772,20 @@ extern "C" void fn_8025B218(u8* p) {
     U8(p, 0x458) = 0;
 }
 
+static inline void Player_SetAnimSpeedLevel(u8* p) {
+    if (U8(p, 0x3fa) < 2) {
+        U8(p, 0x3fb) = 0;
+    } else if (U8(p, 0x3fa) < 4) {
+        U8(p, 0x3fb) = 1;
+    } else if (U8(p, 0x3fa) < 6) {
+        U8(p, 0x3fb) = 2;
+    } else {
+        U8(p, 0x3fb) = 3;
+    }
+}
+
 #pragma opt_propagation off
-extern "C" void fn_8025B22C(u8* p) {
+extern "C" void fn_8025B22C(char* p) {
     if (U8(p, 0x3fa) < 2) {
         U8(p, 0x3fb) = 0;
     } else if (U8(p, 0x3fa) < 4) {
@@ -1784,16 +1796,18 @@ extern "C" void fn_8025B22C(u8* p) {
         U8(p, 0x3fb) = 3;
     }
     if (U8(p, 0x3fa) == 6) {
-        if (fn_802415CC(p) >= 2) {
-            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (U32(p, 0x4) & 3) | 0x100, -1, U32(p, 0x4));
+        if (fn_802415CC((u8*)p) >= 2) {
+            u32 owner = U32(p, 0x4);
+            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), (u8*)p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3) | 0x100, -1, owner);
         } else {
-            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (U32(p, 0x4) & 3), -1, U32(p, 0x4));
+            u32 owner = U32(p, 0x4);
+            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), (u8*)p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3), -1, owner);
         }
     } else if (U8(p, 0x3fa) == 0x10) {
-        Player_RequestState(p, 0);
+        Player_RequestState((u8*)p, 0);
     }
     U8(p, 0x3fa)++;
-    fn_80268B3C(p);
+    fn_80268B3C((u8*)p);
 }
 #pragma opt_propagation reset
 extern "C" void fn_8025B35C(u8* p) {
