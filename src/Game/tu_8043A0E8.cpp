@@ -1632,6 +1632,10 @@ struct MenuPaneState {
     u8 data[0x28];
     MenuPaneState() { vtable = lbl_804AF86C; }
 };
+struct FsaMenuPanes {
+    u8 unk_0x0[0x40];
+    MenuPaneState* panes[12];
+};
 #pragma opt_strength_reduction off
 extern "C" void* fn_8043F504(u8* self) {
     const char* const names = (const char*)lbl_8048F710;
