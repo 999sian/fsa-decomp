@@ -87,11 +87,11 @@ static inline s32 ftglPickTarget(char* p) {
     int n;
     s32 room;
     s32 side;
-    s32 best;
     s32 room0;
+    s32 best;
     f32 bestD;
-    s32 id;
     s32 i;
+    s32 id;
     int j;
     for (i = 0; i < 4; i++) {
         room0 = *(s32*)(p + 0x4);
