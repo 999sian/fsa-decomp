@@ -119,6 +119,7 @@ inline BOOL t34IsSet(s32 a, s32 b) {
     return (1 << (b + a * 4)) & gSaveSlots[gSaveSlots[0].cur].flags ? TRUE : FALSE;
 }
 
+inline BOOL t34SlotHas(const T34SaveSlot* s, int mask) { return (mask & s->flags) != 0; }
 #pragma opt_loop_invariants off
 #pragma opt_propagation off
 extern "C" void fn_80403514(T34Mgr* p) {
