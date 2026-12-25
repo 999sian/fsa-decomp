@@ -1267,7 +1267,7 @@ extern "C" s32 fn_80123E9C(u8* self, s32 arg, f32* data) {
 
 extern "C" void v06__5ActorFv(void*);
 extern "C" void Actor_DrawSobSprite(void*, void*, s32, DrawRec*, s32, s32, s32, f32, f32);
-extern "C" void fn_80123F9C(u8* self) {
+extern "C" void ChildRowActor_Draw(u8* self) {
     v06__5ActorFv(self);
     if (self[0x332]) {
         GameLowVec pos(*(GameLowVec*)(self + 0xc));
