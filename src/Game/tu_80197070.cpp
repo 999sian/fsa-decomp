@@ -1289,7 +1289,7 @@ extern "C" void fn_80198828(u8* this_) {
         break;
     case 0x1b:
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x254) = tbl->tc4[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x254) = sSummon2LoopFrames[*(s32*)(this_ + 0x244)];
             *(s32*)(this_ + 0x234) = 5;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             if (*(s32*)(this_ + 0x244) > 2) *(s32*)(this_ + 0x244) = 0;
