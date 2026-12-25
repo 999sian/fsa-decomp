@@ -40,7 +40,7 @@ static inline void poohDrawShadow(Actor* p) {
     LightRenderer_DrawShadow(*(void**)((u8*)lbl_8053AB10+0x2c), *(s32*)((u8*)p+4), lbl_8053CF28, (u8*)p+0xc, JUtility::TColor(0,0,0,0x80));
 }
 extern "C" void Actor_PlaySound(Actor* this_, s32 id, s32 flag);
-extern "C" s32 lbl_8049F2B8[];
+extern "C" s32 sPoohFrameTable[];
 extern "C" const f32 sincosTable___5JMath[];
 
 extern const f32 lbl_8053CF30;
@@ -304,7 +304,7 @@ extern "C" void fn_8014292C(Actor* p) {
         result=0;
         if(p->field_3C.x<0.0f) result=1;
         POOH_S32(p,0x244)=lbl_8049F2F8[POOH_S32(p,0x258)];
-        POOH_S32(p,0x25c)=lbl_8049F2B8[(result<<3)+POOH_S32(p,0x258)];
+        POOH_S32(p,0x25c)=sPoohFrameTable[(result<<3)+POOH_S32(p,0x258)];
         POOH_S32(p,0x258)++;
         POOH_S32(p,0x258)&=7;
     }
@@ -418,7 +418,7 @@ extern "C" void Pooh_Init(Actor* this_) {
     if (*(f32*)(p + 0x3c) < lbl_8053CF34) {
         idx = 1;
     }
-    *(s32*)(p + 0x25c) = lbl_8049F2B8[(idx << 3) + *(s32*)(p + 0x258)];
+    *(s32*)(p + 0x25c) = sPoohFrameTable[(idx << 3) + *(s32*)(p + 0x258)];
 }
 #pragma opt_lifetimes on
 void __sinit_POOH_80142624_cpp(void) {}
