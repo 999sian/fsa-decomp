@@ -99,8 +99,8 @@ extern "C" void fn_80179388(Actor* this_) {
  case 0: if((*(s32*)(p+0x300))==0){(*(s32*)(p+0x300))=300;(*(f32*)(p+0x370))*=lbl_8053DC30;(*(f32*)(p+0x374))*=lbl_8053DC30;} break;
  case 1:
   (*(u16*)(p+0x340))+=(u16)(*(s32*)(p+0x30c));
-  (*(f32*)(p+0xc))=(*(f32*)(p+0x348))*JMath::sincosTable_.sinShort((*(u16*)(p+0x340)))+(*(f32*)(p+0x34c));
-  (*(f32*)(p+0x10))=(*(f32*)(p+0x348))*JMath::sincosTable_.cosShort((*(u16*)(p+0x340)))+(*(f32*)(p+0x350)); break;
+  (*(f32*)(p+0xc))=(*(f32*)(p+0x348))*JMath::sincosTable_.mTable[(u16)(s16)(*(u16*)(p+0x340))>>5].first+(*(f32*)(p+0x34c));
+  (*(f32*)(p+0x10))=(*(f32*)(p+0x348))*JMath::sincosTable_.mTable[(u16)(s16)(*(u16*)(p+0x340))>>5].second+(*(f32*)(p+0x350)); break;
  case 2:
   if(fn_800FE3EC(p+0x230,(*(s32*)(p+0x334)),*(JGeometry::TVec3<f32>*)(p+0xc),(*(s32*)(p+0x4)))){
    (*(s32*)(p+0x338))=fn_800FE21C(p+0x230,0xff); (*(s32*)(p+0x338))*=60;
@@ -121,9 +121,9 @@ extern "C" void fn_80179388(Actor* this_) {
   break;
  case 4:
   (*(s32*)(p+0x2f8))=5;
+ case 5:
   Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),NULL,NULL,&distance,&player,0,0);
   break;
- case 5: break;
  case 6:
   if((*(s32*)(p+0x328))!=0)PlayMenuSound(gSoundMgr,0x36,-1);
   if(lbl_80539F80<0) goto releasePlayer;
@@ -132,10 +132,12 @@ extern "C" void fn_80179388(Actor* this_) {
    f32 dx=GetPlayerPosition(lbl_80539F80)->x-(*(f32*)(p+0xc));
    f32 dy=GetPlayerPosition(lbl_80539F80)->y-(*(f32*)(p+0x10));
    if(std::sqrtf(dx*dx+dy*dy)>lbl_8053DC50) {
-    f32 yawX = JMath::atanTable_.atan2_(dx,dy);
-    (*(f32*)(p+0x370))=JMath::sincosTable_.sinShort((s16)(yawX * lbl_8053DC54))*lbl_8053DC50;
-    f32 yawY = JMath::atanTable_.atan2_(dx,dy);
-    (*(f32*)(p+0x374))=JMath::sincosTable_.cosShort((s16)(yawY * lbl_8053DC54))*lbl_8053DC50;
+    f32 yawX=JMath::atanTable_.atan2_(dx,dy);
+    s16 angleX=(s32)(yawX*lbl_8053DC54);
+    (*(f32*)(p+0x370))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angleX>>5].first;
+    f32 yawY=JMath::atanTable_.atan2_(dx,dy);
+    s16 angleY=(s32)(yawY*lbl_8053DC54);
+    (*(f32*)(p+0x374))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angleY>>5].second;
    } else {
     Vec* v=GetPlayerPosition(lbl_80539F80);
     (*(f32*)(p+0xc))=v->x;(*(f32*)(p+0x10))=v->y;(*(f32*)(p+0x14))=v->z;
@@ -165,7 +167,8 @@ extern "C" void fn_80179388(Actor* this_) {
   if(lbl_80539F84>=0 && lbl_8053AB68==(*(s32*)(p+0x4))) {
    f32 dx=(*(f32*)(p+0xc))-lbl_804C0EA0.x;
    f32 dy=(*(f32*)(p+0x10))-lbl_804C0EA0.y;
-   s16 angle=(s32)(JMath::atanTable_.atan2_(-dx,-dy)*(*(f32*)&lbl_8053DC54));
+   f32 yaw=JMath::atanTable_.atan2_(-dx,-dy);
+   s16 angle=(s32)(yaw*lbl_8053DC54);
    (*(f32*)(p+0x370))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].first;
    (*(f32*)(p+0x374))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].second;
    if(std::sqrtf(dx*dx+dy*dy)<lbl_8053DC5C) {(*(f32*)(p+0x378))=lbl_8053DC28;(*(f32*)(p+0x374))=lbl_8053DC28;(*(f32*)(p+0x370))=lbl_8053DC28;(*(f32*)(p+0x44))=lbl_8053DC28;(*(f32*)(p+0x40))=lbl_8053DC28;(*(f32*)(p+0x3c))=lbl_8053DC28; (*(s32*)(p+0x31c))++;}
@@ -177,9 +180,10 @@ extern "C" void fn_80179388(Actor* this_) {
   break;
  case 8: {
   f32 dx=(*(f32*)(p+0xc))-(*(f32*)(p+0x364));f32 dy=(*(f32*)(p+0x10))-(*(f32*)(p+0x368));
-  s16 angle=(s32)(JMath::atanTable_.atan2_(-dx,-dy)*10430.378f);
-  (*(f32*)(p+0x370))=JMath::sincosTable_.mTable[(u16)angle>>5].first*lbl_8053DC50;
-  (*(f32*)(p+0x374))=JMath::sincosTable_.mTable[(u16)angle>>5].second*lbl_8053DC50;
+  f32 yaw=JMath::atanTable_.atan2_(-dx,-dy);
+  s16 angle=(s32)(yaw*lbl_8053DC54);
+  (*(f32*)(p+0x370))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].first;
+  (*(f32*)(p+0x374))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].second;
   if(std::sqrtf(dx*dx+dy*dy)<lbl_8053DC5C){(*(f32*)(p+0x378))=lbl_8053DC28;(*(f32*)(p+0x374))=lbl_8053DC28;(*(f32*)(p+0x370))=lbl_8053DC28;(*(s32*)(p+0x2f8))=(*(s32*)(p+0x2fc));}
   break;
  }
