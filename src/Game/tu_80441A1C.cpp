@@ -83,6 +83,15 @@ static inline void startLeave(Menu80441A1C* menu) {
 static inline void addHoldTo(s32* frames) {
     *frames += 2;
 }
+// Advances the move pane by one frame while it is before frame t.
+static inline BOOL stepMovePaneTo(Menu80441A1C* menu, s32 t) {
+    PaneState* mp = menu->movePane;
+    if (mp->alphaFrame < t) {
+        mp->alphaFrame += 1;
+        return TRUE;
+    }
+    return FALSE;
+}
 // Frame at which the move pane has finished sliding in.
 static inline s32 getSlideEnd() {
     s32 end = sAnimParams.appearFrames + sAnimParams.slideFrames;
@@ -417,20 +426,20 @@ extern "C" void fn_80442254(Menu80441A1C* menu, s32 result, s32 player) {
     ((Unk80442254Vt*)menu->alphaPane->pane)->m7(0);
     menu->alphaPane->alphaFrame = 0;
     PaneState_MoveFromCenter(menu->movePane, 0.0f, -480.0f);
-    s32 zero = 0;
     s32 idx0 = player - 1;
-    menu->movePane->field22 = zero;
+    s32 z = 0;
+    menu->movePane->field22 = z;
     menu->result = result;
     menu->player = idx0;
     menu->state = 1;
-    menu->timer = zero;
-    const char* text = ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(idx0, 0x5477743031LL, zero))->getStringPtr();
+    menu->timer = z;
+    const char* text = ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(idx0, 0x5477743031LL, z))->getStringPtr();
     s32 idx = menu->player;
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
     if (f == 1) {
-        FormatMessageAndMeasure(text, 0x3b, idx + 1, 0, 0);
+        FormatMessageAndMeasure(text, 0x3b, idx + 1, z, z);
     } else if (f == 2) {
-        FormatMessageAndMeasure(text, 0x3a, idx + 1, 0, 0);
+        FormatMessageAndMeasure(text, 0x3a, idx + 1, z, z);
     }
 }
 #pragma pop
