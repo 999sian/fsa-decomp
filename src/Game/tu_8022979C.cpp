@@ -453,7 +453,7 @@ extern "C" const f32 lbl_8053FFEC;
 extern "C" const f32 lbl_8053FFF0;
 extern "C" const f32 lbl_8053FFF4;
 extern "C" const f32 lbl_8053FFF8;
-extern "C" void fn_8022A83C(u8* p) {
+extern "C" void Peff_Init(u8* p) {
     s32 mode;
     u32 flags = *(u32*)(p + 0x90);
     mode = (flags >> 2) & 0x3f;
