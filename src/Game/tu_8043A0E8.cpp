@@ -1621,6 +1621,19 @@ extern const f32 lbl_80543D28;
 static inline void menuInitCorner(J2DPicture* picture, const u32 corner, const JUtility::TColor color) {
     picture->mCornerColors[corner].setRGBA(color);
 }
+// Loads a texture from the shared archive and makes a picture of it.
+static inline J2DPicture* menuNewPicture(const char* name) {
+    const ResTIMG* image = (const ResTIMG*)GetSharedArchiveResource('TIMG', name);
+    return new J2DPicture(image);
+}
+// Makes an empty pane state.
+static inline u8* menuNewPaneState() {
+    u8* state = (u8*)__nw__FUl(0x2c);
+    if (state) {
+        *(void**)state = lbl_804AF86C;
+    }
+    return state;
+}
 #pragma opt_strength_reduction off
 extern "C" void* fn_8043F504(u8* self) {
     const char* const names = (const char*)lbl_8048F710;
