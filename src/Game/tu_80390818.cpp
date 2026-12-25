@@ -225,7 +225,7 @@ extern "C" s32 fn_80390C38(Tu80390818* t) {
 }
 
 static inline u16 Tu80390818_read16(u8* p) {
-    return ((p[0] & 0xff) << 8) | (p[1] & 0xff);
+    return (p[0] << 8) | (p[1] & 0xff);
 }
 
 extern "C" u16 fn_80390C6C(Tu80390818* t) {
