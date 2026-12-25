@@ -5127,6 +5127,7 @@ extern "C" void fn_803CF504(u8* p) {
     menu->mCursorFrame = 0;
 }
 
+#pragma opt_propagation reset
 extern "C" u8* fn_803CFFBC(u8* p, s16 flags) {
     void** q;
     void** r;
