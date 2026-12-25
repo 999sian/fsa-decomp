@@ -3122,111 +3122,112 @@ static inline void setRoomTileValue(char* p, int i, u8 value) {
     p[i + 0x131DF] = value;
 }
 extern "C" void fn_802DD808(char* p) {
-    f32 spawnRank[3];
-    f32 spawnGBA[3];
-    JGeometry::TVec3<f32> camera;
-    f32 points[3];
-    int j; int i; int k;
-    *(s32*)((char*)roomArrays()+0x1328C)=0;
+    *(s32*)((char*)roomArrays() + 0x1328C) = 0;
     fn_802DEE2C();
-    for(i=0;i<10;i++) for(j=0;j<80;j++) roomArrays()->roomFlags1048[i][j]=0;
-    for(i=0;i<8;i++) for(j=0;j<64;j++) roomArrays()->values2948[i][j]=0;
-    for(i=0;i<4;i++) for(j=0;j<128;j++) roomArrays()->flags2D48[i][j]=0;
-    for(i=0;i<10;i++) for(j=0;j<10;j++){
-      for(k=0;k<32;k+=4){roomArrays()->flags3548[i][j][k+0]=0;roomArrays()->flags6768[i][j][k+0]=0;roomArrays()->flags3548[i][j][k+1]=0;roomArrays()->flags6768[i][j][k+1]=0;roomArrays()->flags3548[i][j][k+2]=0;roomArrays()->flags6768[i][j][k+2]=0;roomArrays()->flags3548[i][j][k+3]=0;roomArrays()->flags6768[i][j][k+3]=0;}
-      for(k=0;k<256;k++) roomArrays()->values9968[i][j][k]=0;
+    clearStageFlags();
+    clearStageOwners();
+    for (int i = 0; i < 16; i++) {
+        ((JGeometry::TVec2<f32>*)(p + 0xF0))[i].set(0.0f, 0.0f);
     }
-    for(i=0;i<8;i++){
-      roomArrays()->keys13068[i]=0;
-      roomArrays()->positions13088[i].set(lbl_8054111C,lbl_8054111C);
-      roomArrays()->owners130C8[i]=-1;
-    }
-    for(i=0;i<8;i++){
-      roomArrays()->positions130E8[i].set(lbl_8054111C,lbl_8054111C);
-      roomArrays()->owners13128[i]=-1;
-      roomArrays()->positions13148[i].set(lbl_8054111C,lbl_8054111C);
-      roomArrays()->owners13188[i]=-1;
-    }
-    for(i=0;i<16;i++) ((JGeometry::TVec2<f32>*)(p+0xF0))[i].set(lbl_8054111C,lbl_8054111C);
     fn_802D3D48(p);
-    for(i=0;i<4;i++){
-      u32 active=((u8)(1<<i)&*(u8*)(lbl_8053AAF8+0x82))!=0;
-      if(active==1 && fn_8030A308(lbl_8053AD30,fn_8030AAF4(i))==1){
-        if(*(u8*)(lbl_8053AAF8+0x7F)==0 || *(s32*)(lbl_80529DEC+0x118)!=10 || *(s32*)(lbl_80529DEC+0x11C)!=2) GbaLink_QueueStageFiles(i);
-      }
-      ((RoomArrays*)p)->owners131A8[i]=-1;
+    for (int i = 0; i < 4; i++) {
+        if (IsPadConnected(i) == 1 && fn_8030A308(lbl_8053AD30, fn_8030AAF4(i)) == 1) {
+            if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0 || *(s32*)(lbl_80529DEC + 0x118) != 10
+                || *(s32*)(lbl_80529DEC + 0x11C) != 2) {
+                GbaLink_QueueStageFiles(i);
+            }
+        }
+        ((RoomArrays*)p)->owners131A8[i] = -1;
     }
-    ((u8*)roomArrays())[0x170]=1;
-    ((u8*)roomArrays())[0x171]=1;
-    *(s32*)((char*)roomArrays()+0x174)=0;
-    for(i=0;i<16;i+=8){((RoomArrays*)p)->flags131B8[i+0]=0;*((u8*)p+(i+0+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+1]=0;*((u8*)p+(i+1+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+2]=0;*((u8*)p+(i+2+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+3]=0;*((u8*)p+(i+3+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+4]=0;*((u8*)p+(i+4+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+5]=0;*((u8*)p+(i+5+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+6]=0;*((u8*)p+(i+6+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+7]=0;*((u8*)p+(i+7+0x131DF))=0;}
-    ((u8*)roomArrays())[0x131DE]=0;
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
-        u8 v;
+    ((u8*)roomArrays())[0x170] = 1;
+    ((u8*)roomArrays())[0x171] = 1;
+    *(s32*)((char*)roomArrays() + 0x174) = 0;
+    for (int i = 0; i < 16; i++) {
+        setRoomTileFlags(p, i, 0);
+        setRoomTileValue(p, i, 0);
+    }
+    ((u8*)roomArrays())[0x131DE] = 0;
+    ((u8*)roomArrays())[0x131EF] = 0;
+    u8 v;
+    if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+        v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
+    } else {
+        v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
+    }
+    u32 t = v == 1;
+    if (t == 1) {
+        u8 v2;
         if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-            v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
+            v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
         } else {
-            v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
+            v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
         }
-        u32 t = v == 1;
-        if (t == 1) {
-            u8 v2;
-            if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-                v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
+        if (v2 != 1) {
+            ((u8*)roomArrays())[0x131F0] = 0;
+        } else if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+            if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
+                ((u8*)roomArrays())[0x131F0] = 1;
             } else {
-                v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
-            }
-            if (v2 != 1) {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
-            } else if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-                if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
-                    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
-                } else {
-                    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
-                }
-            } else {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
+                ((u8*)roomArrays())[0x131F0] = 0;
             }
         } else {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+            ((u8*)roomArrays())[0x131F0] = 1;
         }
-    ((u8*)roomArrays())[0x131F1]=0;
-    ((u8*)roomArrays())[0x131F2]=0;
-    ((u8*)roomArrays())[0x131F3]=0;
-    ((u8*)roomArrays())[0x131F4]=0;
-    ((u8*)roomArrays())[0x131F9]=0;
-    ((u8*)roomArrays())[0x131F5]=0;
-    fn_80134D14(lbl_8053AAF8,0);
+    } else {
+        ((u8*)roomArrays())[0x131F0] = 0;
+    }
+    ((u8*)roomArrays())[0x131F1] = 0;
+    ((u8*)roomArrays())[0x131F2] = 0;
+    ((u8*)roomArrays())[0x131F3] = 0;
+    ((u8*)roomArrays())[0x131F4] = 0;
+    ((u8*)roomArrays())[0x131F9] = 0;
+    ((u8*)roomArrays())[0x131F5] = 0;
+    fn_80134D14(lbl_8053AAF8, 0);
     fn_802D92F0(p);
-    fn_802D8D50(p,0);
-    for(i=0;i<4;i++){
-
-      points[0]=lbl_8046E148[i*3];points[1]=lbl_8046E148[i*3+1];points[2]=lbl_8046E148[i*3+2];
-      points[0]+=*(f32*)(p+0xCC);points[1]+=*(f32*)(p+0xD0);
-      fn_8023F1D4(i,points,2,0,0);
+    fn_802D8D50(p, 0);
+    placeRoomPlayers(p);
+    fn_802D8328(p, 1, 1);
+    f32 spawnRank[3];
+    spawnRank[0] = 0.0f;
+    spawnRank[1] = 0.0f;
+    spawnRank[2] = 0.0f;
+    Actor_CreateByID(GetActorPool(), 'RANK', 0, spawnRank, 0, -1, -1);
+    f32 spawnGBA[3];
+    spawnGBA[0] = 0.0f;
+    spawnGBA[1] = 0.0f;
+    spawnGBA[2] = 0.0f;
+    Actor_CreateByID(GetActorPool(), 'GBAO', 0, spawnGBA, 0, -1, -1);
+    char* m = *(char**)(lbl_8053AB10 + 0x24);
+    *(f32*)(m + 0x154) = *(f32*)(p + 0xCC);
+    *(f32*)(m + 0x158) = *(f32*)(p + 0xD0);
+    *(f32*)(m + 0x15C) = *(f32*)(p + 0xD4);
+    *(f32*)(m + 0x160) = *(f32*)(p + 0xD8);
+    JGeometry::TVec3<f32> camera(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), 0.0f);
+    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = camera;
+    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
+        *(s32*)(p + 0xC4) = 10 * 60 * 60;
+    } else {
+        *(s32*)(p + 0xC4) = 3 * 60 * 60;
     }
-    fn_802D8328(p,1,1);
-    spawnRank[0]=lbl_8054111C;spawnRank[1]=lbl_8054111C;spawnRank[2]=lbl_8054111C;Actor_CreateByID(GetActorPool(),0x52414E4B,0,spawnRank,0,-1,-1);
-    spawnGBA[0]=lbl_8054111C;spawnGBA[1]=lbl_8054111C;spawnGBA[2]=lbl_8054111C;Actor_CreateByID(GetActorPool(),0x4742414F,0,spawnGBA,0,-1,-1);
-    char* m=*(char**)(lbl_8053AB10+0x24);
-    *(f32*)(m+0x154)=*(f32*)(p+0xCC);*(f32*)(m+0x158)=*(f32*)(p+0xD0);
-    *(f32*)(m+0x15C)=*(f32*)(p+0xD4);*(f32*)(m+0x160)=*(f32*)(p+0xD8);
-    camera.set(*(f32*)(p+0xCC),*(f32*)(p+0xD0),lbl_8054111C);
-    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10+0x20)+0x2368)=camera;
-    if(*(u8*)(lbl_8053AAF8+0x7F)==1) *(s32*)(p+0xC4)=36000;
-    else *(s32*)(p+0xC4)=0x2A30;
-    for(i=0;i<4;i++){
-      *(f32*)(p+0x1323C+i*4)=lbl_8054111C;*(f32*)(p+0x1324C+i*4)=lbl_8054111C;
-      *(f32*)(p+0x1325C+i*4)=lbl_8054111C;*(f32*)(p+0x1326C+i*4)=lbl_8054111C;
-      *(u8*)(p+0x1327C+i)=0;
+    for (int i = 0; i < 4; i++) {
+        *(f32*)(p + 0x1323C + i * 4) = 0.0f;
+        ((RoomArrays*)p)->values1324C[i] = 0.0f;
+        ((RoomArrays*)p)->values1325C[i] = 0.0f;
+        ((RoomArrays*)p)->values1326C[i] = 0.0f;
+        ((RoomArrays*)p)->values1327C[i] = 0;
     }
-    fn_80134FE0(lbl_8053AAF8,0);fn_80134FBC(lbl_8053AAF8,0);
-    for(i=0;i<4;i++) *(u8*)(p+0x131D8+i)=0;
-    if(*(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*0xC8+0x28)&0x1000) *(u8*)(p+0x131F7)|=1;
-    if(*(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*0xC8+0x28)&0x20000) *(u8*)(p+0x131F7)|=2;
-    if(*(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*0xC8+0x28)&0x100000) *(u8*)(p+0x131F7)|=4;
-    if(*(u32*)(gSaveSlots+*(s32*)(gSaveSlots+0x10)*0xC8+0x28)&0x1000000) *(u8*)(p+0x131F7)|=8;
-    for(i=0;i<8;i++) if(fn_803B8EBC(i)) *(u8*)(p+0x131F8)|=(u8)(1<<i);
+    fn_80134FE0(lbl_8053AAF8, 0);
+    fn_80134FBC(lbl_8053AAF8, 0);
+    for (int i = 0; i < 4; i++) {
+        ((RoomArrays*)p)->values131D8[i] = 0;
+    }
+    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x1000) *(u8*)(p + 0x131F7) |= 1;
+    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x20000) *(u8*)(p + 0x131F7) |= 2;
+    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x100000) *(u8*)(p + 0x131F7) |= 4;
+    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x1000000) *(u8*)(p + 0x131F7) |= 8;
+    for (int i = 0; i < 8; i++) {
+        if (fn_803B8EBC(i)) *(u8*)(p + 0x131F8) |= (u8)(1 << i);
+    }
 }
 #pragma opt_loop_invariants reset
 extern "C" void* fn_802DE604(void* p, s16 freeFlag) {
