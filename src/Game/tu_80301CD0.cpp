@@ -482,38 +482,30 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
 }
 
 extern "C" void fn_80302F9C(u8*, u8, u8, f32);
-// Ranks of the entry a merge index points at; 255 once that list is used up.
-static inline s32 tu80301_listRank(const Slot_80301CD0* list, s32 index) {
-    return index >= 0 ? tu80301_slotRank(&list[index]) : 0xff;
-}
-static inline s32 tu80301_orderRank(s32 mask, s32 player, const s32* order, s32 index) {
-    return index >= 0 ? tu80301_rank(mask, player, order[index]) : 0xff;
-}
-
 #pragma opt_common_subs on
 #pragma opt_propagation off
 extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
+    s32* cur;
     order[0] = 0;
     order[1] = 1;
     order[2] = 2;
     order[3] = 3;
-    s32* cur = &order[3];
     tu80301_sortPlayers(order, (PlayerRow_80301CD0*)in, slot);
     SpriteLists_80301CD0* lists = (SpriteLists_80301CD0*)(lbl_80506F88 + slot * 0x98);
     s32 left = 18;
     s32 right = 18;
     s32 count = 3;
-    Slot_80301CD0* last = &lists->left[18];
-    Slot_80301CD0* s = last;
-    for (; left >= 0; s--, left--) {
-        if (s->flag != 1 || s->f2 != 0x80) break;
+    Slot_80301CD0* s = &lists->left[18];
+    Slot_80301CD0* last = s;
+    for (; left >= 0; last--, left--) {
+        if (last->flag != 1 || last->f2 != 0x80) break;
     }
-    for (; right >= 0; last--, right--) {
-        if (last[19].flag != 1 || last[19].f2 != 0x80) break;
+    for (; right >= 0; s--, right--) {
+        if (s[19].flag != 1 || s[19].f2 != 0x80) break;
     }
     if (((PlayerRow_80301CD0*)in)->count <= 1) m0 = 1;
-    while (left >= 0 || right >= 0 || count >= 0) {
+    for (cur = (s32*)((u8*)order + 12); left >= 0 || right >= 0 || count >= 0;) {
         s32 rank = count >= 0 ? tu80301_rank(((PlayerRow_80301CD0*)in)->mask, slot, *cur) : 255;
         s32 lr = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 255;
         s32 rr = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 255;
@@ -586,9 +578,8 @@ extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0,
     }
 
     while (left >= 0 || right >= 0 || count >= 0) {
-        s32 leftRank;
         s32 rank = count >= 0 ? tu80301_rank(row->mask, slot, order[count]) : 0xff;
-        leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
+        s32 leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
         s32 rightRank = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 0xff;
         if (right >= 0 &&
             (count < 0 || rightRank < rank ||
