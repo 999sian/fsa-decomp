@@ -149,21 +149,12 @@ static inline void platformRotationY(f32 m[3][4], const f32 ry) {
     m[1][2]=czsx*sy-szcx;
     m[2][2]=cz*cy;
 }
-static inline f32 platformSinA(f32 angle) {
-    if(angle<0.0f) return -sincosTable___5JMath[((u16)(s32)(-325.9493f * angle)&0x7ff)*2];
-    return sincosTable___5JMath[((u16)(s32)(angle*325.9493f)&0x7ff)*2];
-}
-static inline f32 platformCosA(f32 angle) {
-    if(angle<0.0f)angle=-angle;
-    return sincosTable___5JMath[((u16)(s32)(325.9493f * angle)&0x7ff)*2+1];
-}
 static inline f32 platformSin(f32 angle) {
-    if(angle<0.0f) return -sincosTable___5JMath[((u16)(s32)(angle * -325.9493f)&0x7ff)*2];
-    return sincosTable___5JMath[((u16)(s32)(325.9493f*angle)&0x7ff)*2];
+    return JMASinRadian(angle);
 }
 static inline f32 platformCos(f32 angle) {
-    if(angle<0.0f)angle=-angle;
-    return sincosTable___5JMath[((u16)(s32)(angle * 325.9493f)&0x7ff)*2+1];
+    if (angle < 0.0f) angle = -angle;
+    return JMath::sincosTable_.mTable[static_cast<u16>(2048.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG360() * angle) & 0x7ff].second;
 }
 
 #pragma optimization_level 4
@@ -189,7 +180,7 @@ extern "C" void fn_802ACF04(Actor* self) {
     m[0][3] = 0.0f;
     m[1][3] = 0.0f;
     m[2][3] = 0.0f;
-    platformRotation(m, *(f32*)((u8*)self + 0x248));
+    platformRotationY(m, *(f32*)((u8*)self + 0x248));
     rec.b1c = -1;
     rec.b1d = -1;
     rec.b21 = 1;
@@ -229,39 +220,24 @@ extern "C" void fn_802ACF04(Actor* self) {
     default: {
         Vec v0;
         f32 angle = *(f32*)((u8*)self + 0x248);
-        f32 z = self->field_0C.z;
-        f32 x;
-        f32 y = 32.0f * platformSin(angle) + self->field_0C.y;
-        x = (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle);
-        v0.y = y;
-        v0.z = z;
-        v0.x = x;
+        platformSetVec(&v0, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
+                       32.0f * platformSin(angle) + self->field_0C.y, self->field_0C.z);
         platformDrawModel(self, &v0, platformFloor, &rec);
         break;
     }
     case 1: {
         Vec v1;
         f32 angle = *(f32*)((u8*)self + 0x248);
-        f32 z = self->field_0C.z;
-        f32 x;
-        f32 y = 32.0f * platformSin(angle) + self->field_0C.y;
-        x = (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle);
-        v1.y = y;
-        v1.z = z;
-        v1.x = x;
+        platformSetVec(&v1, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
+                       32.0f * platformSin(angle) + self->field_0C.y, self->field_0C.z);
         platformDrawModel(self, &v1, platformSwordRight, &rec);
         break;
     }
     case 2: {
         Vec v2;
         f32 angle = *(f32*)((u8*)self + 0x248);
-        f32 z = self->field_0C.z;
-        f32 x;
-        f32 y = 48.0f * platformSin(angle) + self->field_0C.y;
-        x = (96.0f + self->field_0C.x) - 48.0f * platformCos(-angle);
-        v2.y = y;
-        v2.z = z;
-        v2.x = x;
+        platformSetVec(&v2, (96.0f + self->field_0C.x) - 48.0f * platformCos(-angle),
+                       48.0f * platformSin(angle) + self->field_0C.y, self->field_0C.z);
         platformDrawModel(self, &v2, platformHouseRight, &rec);
         break;
     }
@@ -291,13 +267,8 @@ extern "C" void fn_802ACF04(Actor* self) {
     case 6: {
         Vec v7;
         f32 angle = *(f32*)((u8*)self + 0x248);
-        f32 z = self->field_0C.z;
-        f32 x;
-        f32 y = 32.0f * platformSin(angle) + self->field_0C.y;
-        x = (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle);
-        v7.y = y;
-        v7.z = z;
-        v7.x = x;
+        platformSetVec(&v7, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
+                       32.0f * platformSin(angle) + self->field_0C.y, self->field_0C.z);
         platformDrawModel(self, &v7, platformField, &rec);
         break;
     }
