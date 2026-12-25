@@ -226,6 +226,15 @@ static inline f32 planeLengthC(const JGeometry::TVec3<f32>& v) {
     return JGeometry::TUtilf::sqrt(planeSquared(v));
 }
 #pragma opt_common_subs off
+// Byte-pair offset of a texel in an 8x8-tiled CI4 image.
+static inline s32 ci4TexelOffset(s32 x, s32 y, s32 width) {
+    s32 blockX = x >> 3;
+    s32 blockY = y >> 3;
+    s32 offset = (blockX + blockY * (width >> 3)) << 6;
+    offset = ((y & 7) << 3) + offset;
+    offset = (x & 7) + offset;
+    return offset;
+}
 // Whether the CI4 texture is opaque at a point.
 static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
     u8 hit = 0;
@@ -294,7 +303,7 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
         }
         if (inside) {
             const ResTIMG* image = *(ResTIMG**)(p + 0x23c);
-            u8 hit = textureHit(*(ResTIMG**)(p + 0x23c), (s32)d.x + *(u16*)((u8*)image + 2) / 2, (s32)d.y + *(u16*)((u8*)image + 4) / 2);
+            u8 hit = textureHit(image, (s32)d.x + *(u16*)((u8*)image + 2) / 2, (s32)d.y + *(u16*)((u8*)image + 4) / 2);
             if (hit) {
                 fn_8022DF48(arg);
                 return 1;
