@@ -76,7 +76,7 @@ extern "C" void fn_80310E48(void*);
 extern "C" void fn_80310E98(void*);
 extern "C" u8 fn_8038BD08(s32, s32, s32, JGeometry::TVec3<f32>, s32);
 extern "C" s32 lbl_804713C0[][3];
-extern "C" f32 lbl_80541788;
+extern "C" const f32 lbl_80541788;
 extern "C" f32 lbl_80541778;
 #pragma opt_propagation off
 extern "C" void fn_8030FEB8(u8* self) {
