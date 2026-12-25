@@ -500,6 +500,13 @@ static const u16 sLinkEffect[6][4] = {
     {0x10d, 0x10f, 0x10f, 0x10d}, {0x10c, 0x10b, 0x10b, 0x10c}, {0x10e, 0x10e, 0x10e, 0},
     {0x110, 0x110, 0x110, 0},     {0x10b, 0x10d, 0x10c, 0},     {0x106, 0x107, 0x108, 0x109},
 };
+static const f32 sHitBox0[4][4][4] = {{{1.0f}}};
+static const f32 sHitBox0b[4][4][4] = {{{1.0f}}};
+static const f32 sHitBox1[4][3][4] = {{{1.0f}}};
+static const f32 sHitBox1b[4][3][4] = {{{1.0f}}};
+static const f32 sHitBox4[3][3][4] = {{{1.0f}}};
+static const f32 sHitBox4b[3][3][4] = {{{1.0f}}};
+static const f32 sCamOffset[6][2] = {{1.0f}};
 
 // Sets up the point puzzle from its spawn parameter: layout (bits 0-4) and completion flag
 // (bits 22-26). Unless the flag is already set, it places the four points and their link
