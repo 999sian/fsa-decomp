@@ -99,9 +99,6 @@ static inline f32 poohSqrtf(f32 mag) {
         return mag;
     }
 }
-static inline f32 poohAbsDist(f32 d) {
-    return poohSqrtf(d * d);
-}
 #pragma opt_lifetimes off
 extern "C" void fn_80142684(Actor* this_) {
     s32 idx;
