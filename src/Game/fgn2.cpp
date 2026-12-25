@@ -1105,13 +1105,10 @@ extern "C" void fn_80187530(char* this_) {
         if (h < 0) return;
         o = fn_8015445C(h);
         if (o == 0) return;
-        if (*(u16*)(this_ + 0x94) != fn_8018A590(o)) {
-            if (*(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(fn_8018A590(o))) {
-                if (fn_8018A590(o) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) return;
-            }
-        }
-        if (fn_801544C8(o) == 10) {
-        } else {
+        if ((*(u16*)(this_ + 0x94) != fn_8018A590(o) &&
+             *(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(fn_8018A590(o)) &&
+             fn_8018A590(o) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) ||
+            fn_801544C8(o) != 10) {
             return;
         }
         char* partner = o;
