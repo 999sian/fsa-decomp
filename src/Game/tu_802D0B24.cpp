@@ -182,7 +182,7 @@ extern "C" void fn_802D0E28(char* p) {
     Actor_DrawSobSprite(p, lbl_8046E058, 0x29, &param, flag, 0, 1, lbl_80540EAC, lbl_80540EAC);
 }
 
-extern "C" void fn_802D0FAC(char* p) {
+extern "C" void Throwable_Update(char* p) {
     *(u8*)(p + 0x234) = 0xff;
     if (*(u8*)(p + 0xc4) != 0) {
         YasiVec* h = GetPlayerPos(*(s32*)(p + 0xc8));
