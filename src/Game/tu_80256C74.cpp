@@ -830,12 +830,6 @@ extern "C" void fn_802586CC(void) {
 
 extern "C" u8 fn_80247594(void*, s32);
 #pragma opt_lifetimes off
-struct PlayerFireState {
-    u8 pad0[0x3fa];
-    u8 state;
-    u8 pad3fb[0xb3c - 0x3fb];
-    s32 fireHandle;
-};
 extern "C" void fn_802586D0(u8* p) {
     u8 state = U8(p, 0x3fa);
     if (state < 2) {
