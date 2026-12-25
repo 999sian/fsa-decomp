@@ -3793,7 +3793,7 @@ void fn_8024CAC8(char* p, s32 a2, s32 a3, u8 a4, u8 a5) {
 
 extern const JGeometry::TVec3<f32> gPlayerTileAheadOffsets[];
 #pragma opt_lifetimes off
-void fn_8024CD20(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 a4, u8 a5) {
+void Player_OfferInteractionInArea(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 a4, u8 a5) {
     if (S32(p, 0xd50) <= 0 && (S32(p, 0xd44) < 0 || S32(p, 0xd44) == a3) && S32(p, 0xd3c) < 0) {
         if (!(u8)isLinkOwner3(p) && a2 == S32(p, 0x3b4) && !fn_8025F448(p) && U8(p, 0xce8) == 0) {
             if (U8(p, 0x454) == 0) {

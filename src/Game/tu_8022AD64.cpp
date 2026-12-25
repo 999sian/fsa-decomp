@@ -160,7 +160,7 @@ const JGeometry::TVec2<f32>& fn_802422C4(Player*);
 u8 GbaLink_GetState(int);
 u8 fn_8024CA0C(Player*, int);
 void fn_8024CAC8(Player*, int, int, u8, u8);
-void fn_8024CD20(Player*, const JGeometry::TBox2<f32>&, int, int, u8, u8);
+void Player_OfferInteractionInArea(Player*, const JGeometry::TBox2<f32>&, int, int, u8, u8);
 u8 fn_8024D058(Player*, u8);
 void fn_8037AE30(void*);
 void fn_8025F698(Player*, int);
@@ -1225,14 +1225,14 @@ void fn_8022FEB8(const JGeometry::TBox2<f32>& bounds, int room, int handle, u8 m
 {
     if (lbl_8053AC90 == NULL) return;
     for (int index = 0; index < 4; index++) {
-        if (isPlayerEnabled(index)) fn_8024CD20(lbl_8053AC90->players[index], bounds, room, handle, mode, flags);
+        if (isPlayerEnabled(index)) Player_OfferInteractionInArea(lbl_8053AC90->players[index], bounds, room, handle, mode, flags);
     }
 }
 
 void fn_8022FF8C(int index, const JGeometry::TBox2<f32>& bounds, int room, int handle, u8 mode, u8 flags)
 {
     if (lbl_8053AC90 == NULL) return;
-    fn_8024CD20(lbl_8053AC90->players[index], bounds, room, handle, mode, flags);
+    Player_OfferInteractionInArea(lbl_8053AC90->players[index], bounds, room, handle, mode, flags);
 }
 
 void fn_8022FFC4(int index, const JGeometry::TVec3<f32>& a0)
