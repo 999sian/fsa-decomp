@@ -1681,43 +1681,46 @@ extern "C" void fn_803C0A34(char* menuObject) {
     PlayMenuSound(gSoundMgr, 0x5b, -1);
 }
 #pragma opt_propagation reset
-extern "C" void fn_803C1054(u8* p) {
-    *(u8*)(*(u8**)(*(u8**)(p + 0x20) + 4) + 0xb0) = 1;
-    PaneState_MoveFromCenter(*(void**)(p + 0x50), -300.0f, 0.0f);
-    *(s16*)(*(u8**)(p + 0x50) + 0x20) = 0;
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
-    PaneState_SetChildAlpha(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723034ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
+// Starts the erase-confirmation animation: hides and slides in the file cursor, the info or
+// message-box panes and the button panes, then switches the file select menu to state 0x16.
+extern "C" void fn_803C1054(u8* this_) {
+    FileSelectMenu* menu = (FileSelectMenu*)this_;
+    *((u8*)menu->mMessageBoxPane->pane + 0xb0) = 1;
+    PaneState_MoveFromCenter(menu->mFileCursorPane, -300.0f, 0.0f);
+    menu->mFileCursorPane->field20 = 0;
+    menu->mFileCursorPane->pane->setAlpha(0);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search('Pfcur01'), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search('Pfcur02'), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search('Pfcur03'), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search('Pfcur04'), menu->mFileCursorPane->alpha);
 
-    if (p[0x115] & (u8)(1 << *(s32*)(p + 0xa0))) {
-        *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x20) + 0x26) = 0;
+    if (menu->mMessageFiles & (u8)(1 << menu->mCursorFile)) {
+        menu->mMessageBoxPane->field20 = 0;
+        menu->mMessageBoxPane->alphaFrame = 0;
     } else {
-        *(s16*)(*(u8**)(p + 0x14) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x14) + 0x26) = 0;
-        *(s16*)(*(u8**)(p + 0x18) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x18) + 0x26) = 0;
-        *(s16*)(*(u8**)(p + 0x1c) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x1c) + 0x26) = 0;
-        PaneState_MoveFromCenter(*(void**)(p + 0x20), 600.0f, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
-        *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
-        ((J2DPane*)*(void**)(*(u8**)(p + 0x20) + 4))->setAlpha(0);
-        setKeyedAt(p, 4, 0x20, (u8*)lbl_80476938, 9, 0x196);
-        *(s16*)(*(u8**)(p + 0x20) + 0x26) = 0;
+        menu->mInfoPanes[0]->field20 = 0;
+        menu->mInfoPanes[0]->alphaFrame = 0;
+        menu->mInfoPanes[1]->field20 = 0;
+        menu->mInfoPanes[1]->alphaFrame = 0;
+        menu->mInfoPanes[2]->field20 = 0;
+        menu->mInfoPanes[2]->alphaFrame = 0;
+        PaneState_MoveFromCenter(menu->mMessageBoxPane, 600.0f, menu->mFilePanes[1]->y - menu->mFilePanes[0]->y);
+        menu->mMessageBoxPane->field20 = 0;
+        menu->mMessageBoxPane->pane->setAlpha(0);
+        setKeyedAt(this_, 4, 0x20, (u8*)lbl_80476938, 9, 0x196);
+        menu->mMessageBoxPane->alphaFrame = 0;
     }
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x34) + 4))->setAlpha(0);
-    PaneState_SetChildAlpha(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), *(u8*)(*(u8**)(p + 0x34) + 0x28));
-    *(s16*)(*(u8**)(p + 0x34) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x24) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x24) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x28) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x28) + 0x26) = 0;
-    *(s16*)(p + 0xd8) = 0;
-    *(s16*)(p + 0xda) = 0;
-    p[0x112] = p[0x110];
-    p[0x110] = 0x16;
+    menu->mCursorPane->pane->setAlpha(0);
+    PaneState_SetChildAlpha(menu->mCursorPane, menu->mMainScreen->search('Paccur01'), menu->mCursorPane->alpha);
+    menu->mCursorPane->alphaFrame = 0;
+    menu->mButtonPanes[0]->field22 = 0;
+    menu->mButtonPanes[0]->alphaFrame = 0;
+    menu->mButtonPanes[1]->field22 = 0;
+    menu->mButtonPanes[1]->alphaFrame = 0;
+    menu->mFrame = 0;
+    menu->mCursorFrame = 0;
+    menu->mPreviousState = menu->mState;
+    menu->mState = 0x16;
 }
 
 extern "C" void fn_803C1340(u8* menuData) {
