@@ -320,10 +320,8 @@ DSError TRKDoWriteMemory(MessageBuffer* b)
 	return TRKSendACK(b);
 }
 
-/**
- * @note Address: 0x800BCC34
- * @note Size: 0x2E0
- */
+// Handles the debugger's ReadRegisters command: replies with the default, FP and extended
+// register sets of the target, or a NAK with the reason when reading one of them fails.
 DSError TRKDoReadRegisters(MessageBuffer* b)
 {
 	int error;
@@ -331,7 +329,7 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
 	u16 firstRegister;
 	u16 lastRegister;
 	size_t registersLength;
-	CommandReply local_50;
+	CommandReply reply;
 
 	options       = b->data[8];
 	firstRegister = *(u16*)(b->data + 12);
@@ -341,13 +339,13 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
 		return TRKStandardACK(b, DSMSG_ReplyACK, DSREPLY_InvalidRegisterRange);
 	}
 
-	local_50.commandID.b = DSMSG_ReplyACK;
-	local_50._00         = 0x468;
+	reply.commandID.b = DSMSG_ReplyACK;
+	reply._00         = 0x468;
 
 	TRKResetBuffer(b, 0);
 	MWTRACE(4, "DoReadRegisters : Buffer length 0x%08x\n", b->length);
 
-	TRKAppendBuffer_ui8(b, (u8*)&local_50, sizeof(CommandReply));
+	TRKAppendBuffer_ui8(b, (u8*)&reply, sizeof(CommandReply));
 	MWTRACE(4, "DoReadRegisters : Buffer length 0x%08x\n", b->length);
 
 	error = TRKTargetAccessDefault(0, 36, b, &registersLength, TRUE);
@@ -370,7 +368,6 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
 	MWTRACE(4, "DoReadRegisters : Error extended2 regs 0x%08x\n", error);
 	MWTRACE(4, "DoReadRegisters : Buffer length 0x%08x\n", b->length);
 
-	// Check if there was an error, and respond accordingly
 	if (error != DS_NoError) {
 		int replyError;
 		switch (error) {
@@ -398,7 +395,6 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
 
 		return TRKStandardACK(b, DSMSG_ReplyACK, replyError);
 	} else {
-		// No error, send ack
 		return TRKSendACK(b);
 	}
 }
