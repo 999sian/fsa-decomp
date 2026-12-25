@@ -48,6 +48,19 @@ extern "C" f32 fn_80210B34(void* p);
 extern "C" f32 fn_80210AF8(void* p);
 extern "C" void fn_801EA108(void* mgr, f32* pos, s32 a, f32 r);
 extern "C" u8 fn_80210A6C(void* this_);
+// IPOT (pot) states, at +0x248.
+enum IpotState {
+    IPOT_STATE_IDLE = 0,
+    IPOT_STATE_BROKEN = 1,
+    IPOT_STATE_BURNING = 2,
+};
+
+// IPOT flags, at +0x230.
+#define IPOT_FLAG_HAS_RUPEES 0x2000
+#define IPOT_FLAG_BOMB 0x4000
+#define IPOT_FLAG_INACTIVE 0x8000
+#define IPOT_FLAG_BURNED_OUT 0x10000
+
 extern "C" void Ipot_SetState(char* p, s32 type);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void* cfg, s32 id, s32 a, s32 b);
