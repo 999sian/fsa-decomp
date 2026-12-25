@@ -320,6 +320,8 @@ extern "C" void* fn_801189B0(PtrVector* vector, void* position, u32 count) {
     return result;
 }
 
+// Per-frame demo update: while a demo runs (and isn't paused), updates its actors;
+// once all report finished, ends the demo and clears the actor list.
 extern "C" void fn_80118E20(u8* self)
 {
     extern u8* lbl_8053AED0;
@@ -329,7 +331,7 @@ extern "C" void fn_80118E20(u8* self)
     extern u8 lbl_804BC504[];
     extern u8 lbl_804BC4F8[];
     extern s8 lbl_8053AA91;
-    struct VElem {
+    struct DemoActor {
         virtual void v00(void);
         virtual void v01(void);
         virtual void v02(void);
@@ -349,64 +351,66 @@ extern "C" void fn_80118E20(u8* self)
         virtual void v16(void);
         virtual void v17(void);
         virtual void v18(void);
-        virtual void v19(void);
+        virtual void demoUpdate(void);
         virtual void v20(void);
-        virtual u8 v21(void);
+        virtual u8 isDemoDone(void);
     };
-    u8 ok;
+    StaticVec* demo = (StaticVec*)self;
+    u8 allDone;
     u8** it;
-    VElem* elem;
-    u8 c;
+    DemoActor* actor;
+    u8 done;
     u8** dst;
     u8** src;
     u8** end;
     u32 count;
     u32 n;
 
-    if (self[0] != 0) {
+    if (demo->mActive != 0) {
         lbl_8053AED0[0xdd] &= 0xfe;
         lbl_8053AED0[0xdd] &= ~0x02;
         lbl_8053AED0[0xdd] &= ~0x04;
         lbl_8053AED0[0xdd] &= ~0x08;
-        if (self[2] != 0) {
-            u8* p = *(u8**)(lbl_8053AB10 + 0x30);
-            if (p[0x284] == 0) {
-                p[0x284] = 1;
-                *(f32*)(p + 0x28c) = 1.0f;
+        if (demo->mForceFadeFlag != 0) {
+            u8* camera = *(u8**)(lbl_8053AB10 + 0x30);
+            if (camera[0x284] == 0) {
+                camera[0x284] = 1;
+                *(f32*)(camera + 0x28c) = 1.0f;
             }
         }
-        if (self[1] == 0) {
-            ok = 1;
-            for (it = *(u8***)(self + 0x10); it != *(u8***)(self + 0x14); it++) {
-                elem = (VElem*)*it;
-                if (elem != 0) {
-                    elem->v19();
-                    c = elem->v21();
-                    if (c == 0) {
-                        ok = 0;
+        if (demo->mPaused == 0) {
+            allDone = 1;
+            for (it = (u8**)demo->mActorsBegin; it != (u8**)demo->mActorsEnd; it++) {
+                actor = (DemoActor*)*it;
+                if (actor != 0) {
+                    actor->demoUpdate();
+                    done = actor->isDemoDone();
+                    if (done == 0) {
+                        allDone = 0;
                     }
                 }
             }
-            if (ok && *(s32*)(self + 4) < 0xe) {
+            if (allDone && demo->mDemoId < 0xe) {
                 GetActorPool();
                 fn_801F6884();
-                self[0] = 0;
+                demo->mActive = 0;
                 ScreenFade::getInstance()->reset();
 
-                end = *(u8***)(self + 0x14);
-                src = *(u8***)(self + 0x14);
-                dst = *(u8***)(self + 0x10);
+                // clear the actor list
+                end = (u8**)demo->mActorsEnd;
+                src = (u8**)demo->mActorsEnd;
+                dst = (u8**)demo->mActorsBegin;
                 dst = copyActorPointers(src, end, dst);
-                for (it = dst; it != *(u8***)(self + 0x14); it++) {
+                for (it = dst; it != (u8**)demo->mActorsEnd; it++) {
                 }
-                *(u8***)(self + 0x14) = dst;
-                self[0] = 0;
-                self[1] = 0;
-                self[2] = 0;
-                *(u32*)(self + 0x4) = 0x13;
-                *(u32*)(self + 0x8) = 0;
+                demo->mActorsEnd = (s32)dst;
+                demo->mActive = 0;
+                demo->mPaused = 0;
+                demo->mForceFadeFlag = 0;
+                demo->mDemoId = 0x13;
+                demo->mFrame = 0;
             }
-            *(u32*)(self + 0x8) = *(u32*)(self + 0x8) + 1;
+            demo->mFrame = demo->mFrame + 1;
         }
     }
 }
