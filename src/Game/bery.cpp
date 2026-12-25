@@ -441,19 +441,19 @@ static inline void beryGiveFruit(BeryFull* actor) {
 }
 #pragma peephole off
 extern "C" void fn_8038E368(BeryFull* this_) {
+    s32 tailRoom;
+    u8* p;
+    u8* active;
     s32 i;
     s32 anim;
-    s32 id;
     s32 index;
     s32 current;
-    s32 n;
     JGeometry::TVec3f playerPos;
     if (this_->m248 != 1) {
         if (this_->mParam != 3) {
             if (Game_CountActivePlayers(lbl_8053AAF8) > 1 && this_->mRoom >= 8) {
                 for (i = 0; i < 4; i++) {
-                    n = this_->mRoom;
-                    if (n == (s32)GetPlayerRoom(i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
+                    if (beryInRoom(this_, i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
                         fn_803037D4(fn_8022F340(i), 0x11);
                         (&this_->m24C)[fn_8022F340(i)] = 1;
                     }
@@ -470,14 +470,14 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         JGeometry::TBox2f farBox(-36.0f, -36.0f, 36.0f, 36.0f);
         farBox.addPos(*(JGeometry::TVec2f*)((u8*)this_ + 0x24));
         switch (this_->mState) {
-        case 0:
-            for (i = 0; i < 4; i++) {
-                if (this_->m238 != i && lbl_80543114 == GetPlayerPosition(i)->z && !IsPlayerCarrying(i) && !Player_IsBeingCarried(i) && !fn_80236B50(i)) {
-                    if (!((u8*)lbl_8053AAF8)[0x7f] && fn_80237060(fn_8022F340(i)) >= 2) {
-                        if (fn_8023725C(fn_8022F340(i)) >= 2 || fn_8023725C(fn_8022F340(i)) == 0) continue;
+        case 0: {
+            for (s32 k = 0; k < 4; k++) {
+                if (this_->m238 != k && lbl_80543114 == GetPlayerPosition(k)->z && !IsPlayerCarrying(k) && !Player_IsBeingCarried(k) && !fn_80236B50(k)) {
+                    if (!((u8*)lbl_8053AAF8)[0x7f] && fn_80237060(fn_8022F340(k)) >= 2) {
+                        if (fn_8023725C(fn_8022F340(k)) >= 2 || fn_8023725C(fn_8022F340(k)) == 0) continue;
                     }
-                    fn_8022FF8C(i, &nearBox, this_->mRoom, this_->m198, 0, 1);
-                } else if (!fn_8023B0F4(i, &farBox, this_->mRoom, 0, lbl_80543118)) {
+                    fn_8022FF8C(k, &nearBox, this_->mRoom, this_->m198, 0, 1);
+                } else if (!fn_8023B0F4(k, &farBox, this_->mRoom, 0, lbl_80543118)) {
                     this_->m238 = -1;
                 }
             }
@@ -498,15 +498,18 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 }
             }
             break;
+        }
         case 1:
             fn_8022FEB8(&nearBox, this_->mRoom, this_->m198, 0, 1);
             if (fn_803865B8(this_->mPlayer)) {
                 switch ((s32)this_->mParam) {
                 case 0:
                     if (Talk_IsFinished(this_->mPlayer, this_->m198)) {
-                beryGiveFruit(this_);
-                Actor_PlaySound(this_, 0x40090, 0);
-                this_->mState = 3;
+                        beryHealPlayer(this_);
+                        tailRoom = this_->mRoom;
+                        if (tailRoom >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', tailRoom, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
+                        Actor_PlaySound(this_, 0x40090, 0);
+                        this_->mState = 3;
                     }
                     break;
                 case 1: fn_8038DE74((Bery*)this_); break;
@@ -520,8 +523,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                         if (this_->mChildId >= 0) {
                             this_->mKind = 11; this_->mState = 5;
                             if (this_->mSw[fn_8022F340(this_->mPlayer)] != 0) {
-                                id = this_->mSw[fn_8022F340(this_->mPlayer)];
-                                fn_802D8050(GetAreaManager(), id, 1, 255);
+                                berySetSwitch(this_);
                             }
                         }
                     }
@@ -533,7 +535,9 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         case 2:
             fn_8022FEB8(&nearBox, this_->mRoom, this_->m198, 0, 1);
             if (Talk_IsFinished(this_->mPlayer, this_->m198)) {
-                beryGiveFruit(this_);
+                beryHealPlayer(this_);
+                tailRoom = this_->mRoom;
+                if (tailRoom >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', tailRoom, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
                 Actor_PlaySound(this_, 0x40090, 0);
                 this_->mState = 3;
             }
@@ -558,15 +562,16 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 else { this_->mKind = 0; this_->mState = 6; }
             }
             break;
-        case 6:
-            for (i = 0; i < 4; i++) {
-                if (i == this_->mPlayer) {
-                    if (!fn_8023B0F4(i, &farBox, this_->mRoom, 0, lbl_80543118)) { this_->mState = 0; goto state_done; }
-                } else if (fn_8023B0F4(i, &farBox, this_->mRoom, 0, lbl_80543118) && !fn_8022F478(i)) {
-                    if (!isSamePlayerGroup(i, this_->mPlayer) || fn_8022CAF8(this_->mPlayer) == 4) { this_->mState = 0; goto state_done; }
+        case 6: {
+            for (s32 k = 0; k < 4; k++) {
+                if (k == this_->mPlayer) {
+                    if (!fn_8023B0F4(k, &farBox, this_->mRoom, 0, lbl_80543118)) { this_->mState = 0; goto state_done; }
+                } else if (fn_8023B0F4(k, &farBox, this_->mRoom, 0, lbl_80543118) && !fn_8022F478(k)) {
+                    if (!isSamePlayerGroup(k, this_->mPlayer) || fn_8022CAF8(this_->mPlayer) == 4) { this_->mState = 0; goto state_done; }
                 }
             }
             break;
+        }
         case 7:
             if (this_->m264 >= 60 && this_->mParam == 3) {
                 JGeometry::TVec3f* pos = GetPlayerPosition(this_->mPlayer);
@@ -590,9 +595,9 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 this_->mStart += this_->mStep;
                 if (this_->mStart.z <= 0.0f) {
                     this_->mStart.z = 0.0f; this_->m264 = 0;
-                    s32 room = this_->mRoom;
-                    if (room < 8) SpawnParticleEffect(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
-                    else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
+                    tailRoom = this_->mRoom;
+                    if (tailRoom < 8) SpawnParticleEffect(tailRoom, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
+                    else Actor_CreateByID(GetActorPool(), 'PEFF', tailRoom, &this_->mStart, 0x2c, -1, -1);
                     Actor_PlaySound(this_, 0x30022, 0);
                     this_->mStart.x = this_->mPos.x; this_->mStart.y = this_->mPos.y; this_->mStart.z = this_->mPos.z;
                     this_->mStart.x = GetPlayerPosition(this_->mPlayer)->x;
@@ -607,9 +612,9 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             if (this_->m264 >= 120) {
                 this_->m264 = 0;
                 if (this_->mKind != 11) {
-                    s32 room = this_->mRoom;
-                    if (room < 8) SpawnParticleEffect(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
-                    else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
+                    tailRoom = this_->mRoom;
+                    if (tailRoom < 8) SpawnParticleEffect(tailRoom, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
+                    else Actor_CreateByID(GetActorPool(), 'PEFF', tailRoom, &this_->mStart, 0x2c, -1, -1);
                     this_->mState = 10;
                 } else { this_->m264 = 3; this_->m268 = 7; this_->m26C = 3; this_->mState = 10; }
             } else this_->m264++;
@@ -632,17 +637,18 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 11: {
+            s32 a11;
             JGeometry::TVec3f* pos = GetPlayerPosition(this_->mPlayer);
             playerPos.x = pos->x; playerPos.y = pos->y; playerPos.z = pos->z;
-            if (this_->m264 < 10) anim = 0;
+            if (this_->m264 < 10) a11 = 0;
             else if (this_->m264 < 14) {
-                anim = 1;
+                a11 = 1;
                 this_->mStart.x = lbl_8054311C + playerPos.x;
                 this_->mStart.y = playerPos.y - lbl_80543120;
                 this_->mStart.z = playerPos.z;
                 if (this_->m264 == 10) fn_80230F44(fn_8022F340(this_->mPlayer), 0x1000002);
             } else {
-                anim = 2;
+                a11 = 2;
                 this_->mStart.x = lbl_80543138 + playerPos.x;
                 this_->mStart.y = playerPos.y - lbl_8054313C;
                 this_->mStart.z = playerPos.z;
@@ -660,7 +666,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     } else this_->m264 = 100;
                 }
             }
-            fn_80230498(this_->mPlayer, &playerPos, anim + 0xe9, 255, -128, -128, 1);
+            fn_80230498(this_->mPlayer, &playerPos, a11 + 0xe9, 255, -128, -128, 1);
             this_->m264++;
             break;
         }
@@ -678,7 +684,9 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     if (!((u8*)lbl_8053AAF8)[0x7f]) detach__5ActorFv(this_);
                     else {
                         this_->mState = 13; Actor_PlaySound(this_, 0x40090, 0);
-                beryGiveFruit(this_);
+                        beryHealPlayer(this_);
+                        tailRoom = this_->mRoom;
+                        if (tailRoom >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', tailRoom, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
                     }
                 }
             }
@@ -705,14 +713,14 @@ state_done:
     if (this_->mParam != 3 && Game_CountActivePlayers(lbl_8053AAF8) > 1) {
         u8 present[4];
         present[0] = 0; present[1] = 0; present[2] = 0; present[3] = 0;
-        u8* active = present;
-        s32 j;
-        for (j = 0; j < 4; j++) {
-            s32 room = this_->mRoom;
-            if (room == GetPlayerRoom(j) && !fn_8022F478(j) && !fn_80236B50(j)) active[fn_8022F340(j)] = 1;
+        active = present;
+        for (s32 j = 0; j < 4; j++) {
+            tailRoom = this_->mRoom;
+            if (beryEq(tailRoom, GetPlayerRoom(j)) && !fn_8022F478(j) && !fn_80236B50(j)) active[fn_8022F340(j)] = 1;
         }
-        for (j = 0; j < Game_CountActivePlayers(lbl_8053AAF8); j++, active++) {
-            if (!*active && *(s32*)((u8*)this_ + j * 4 + 0x24c) == 1) { fn_803037D4(j, 0x12); *(s32*)((u8*)this_ + j * 4 + 0x24c) = 0; }
+        p = (u8*)this_;
+        for (s32 k = 0; k < Game_CountActivePlayers(lbl_8053AAF8); active++, p += 4, k++) {
+            if (!*active && *(s32*)(p + 0x24c) == 1) { fn_803037D4(k, 0x12); *(s32*)(p + 0x24c) = 0; }
         }
     }
 }
