@@ -22,7 +22,7 @@ extern "C" f32 lbl_8053F524;
 extern "C" f64 lbl_8053F528;
 extern "C" char* GetAreaManager();
 extern "C" u8 IsGbaRoom(void* obj);
-extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
+extern "C" s32 Box2_GetPushInside(const f32* a, const f32* b, f32* out);
 extern "C" s32 fn_801F2B7C(u8* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
 extern "C" void fn_801D5D84(char* this_, s32 a);
@@ -146,7 +146,7 @@ extern "C" u8 fn_801E376C(char* this_) {
             }
             box.set(*(JGeometry::TBox2f*)(this_ + 0x80));
             box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
-            int result = fn_801CC29C((f32*)&rect, (f32*)&box, d);
+            int result = Box2_GetPushInside((f32*)&rect, (f32*)&box, d);
             *(f32*)(this_ + 0xc) += d[0];
             *(f32*)(this_ + 0x10) += d[1];
             if (this_ + 0x264 != NULL) {
@@ -497,13 +497,13 @@ extern "C" s32 fn_801E4348(char* this_) {
 extern "C" f32 lbl_8053F534;
 extern "C" f32 lbl_8053F538;
 extern "C" f32 lbl_8053F53C;
-extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
+extern "C" s32 Box2_GetPushInside(const f32* a, const f32* b, f32* out);
 extern "C" u8 fn_801E44CC(const f32* p, const f32* a, f32* b, f32* n) {
     JGeometry::TBox2<f32> box;
     JGeometry::TVec2<f32> d;
     box.set(*(const JGeometry::TBox2<f32>*)(p + 0x20));
     box.addPos(*(JGeometry::TVec2<f32>*)b);
-    s32 ret = fn_801CC29C(a, (f32*)&box, (f32*)&d);
+    s32 ret = Box2_GetPushInside(a, (f32*)&box, (f32*)&d);
     b[0] += d.x;
     b[1] += d.y;
     if (n != NULL) {

@@ -662,7 +662,7 @@ extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::T
     }
 }
 #pragma opt_dead_code reset
-extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out) {
+extern "C" s32 Box2_GetPushInside(const f32* a, const f32* b, f32* out) {
     s32 result = 0;
     out[0] = lbl_8053EF7C;
     out[1] = lbl_8053EF7C;
