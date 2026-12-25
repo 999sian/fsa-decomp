@@ -914,6 +914,13 @@ static inline void t84Normalize(JGeometry::TVec2<f32>& vec) {
     vec.scale(t84InvSqrt(squared));
 }
 
+// Spawns the thrown ball ('BOIB') in front of the boss and returns its handle.
+static inline int t84SpawnBall(char* p, JGeometry::TVec3<f32>* pos) {
+    t84FrontPos(p, pos);
+    int handle = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), pos, 0, -1, -1);
+    return handle;
+}
+
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 extern "C" BOOL fn_801D95F4(char* p) {
