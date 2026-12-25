@@ -156,7 +156,7 @@ extern "C" void fn_8008D148(int param_1)
 
 extern "C" s32 JUTGamePad_CStick_update(f32* self, s8 x, s8 y, s32 r6, s32 isY, u32 mask);
 extern "C" void fn_8008D94C(u32* self, u16* padStatus, u32 stickStatus);
-extern "C" void fn_8008D424(int);
+extern "C" void JUTGamePad_assign(int);
 extern "C" void JUTGamePad_update(void*);
 extern "C" void JUTGamePad_checkResetSwitch(void);
 extern "C" u32 JUTGamePad_mPadMStick[];
@@ -213,7 +213,7 @@ extern "C" u32 JUTGamePad_read(void)
             fn_8008D94C((u32*)(*(u8**)link + 0x18), (u16*)&status, packed);
         } else {
             if (*(s16*)(*(u8**)link + 0x7c) == -1) {
-                fn_8008D424((int)*(u8**)link);
+                JUTGamePad_assign((int)*(u8**)link);
             }
             JUTGamePad_update(*(u8**)link);
         }
@@ -232,7 +232,7 @@ extern "C" u32 JUTGamePad_read(void)
     JUTGamePad_checkResetSwitch();
     return lbl_8053A930;
 }
-extern "C" void fn_8008D424(int param_1)
+extern "C" void JUTGamePad_assign(int param_1)
 {
     extern void fn_8008DE64(int, int);
     
