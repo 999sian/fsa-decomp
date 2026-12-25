@@ -58,6 +58,59 @@ static inline void rotProducts(f32 m[3][4], f32 sx, f32 sy, f32 sz, f32 cx, f32 
     m[1][2] = scale * (cxsz * sy - sxcz);
     m[2][2] = scale * (cx * cy);
 }
+static inline void rotG(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 cx, cy, cz, sx, sy, sz;
+    sx = JMath::sincosTable_.mTable[(u16)rx >> 5].first;
+    sy = JMath::sincosTable_.mTable[(u16)ry >> 5].first;
+    sz = JMath::sincosTable_.mTable[(u16)rz >> 5].first;
+    cx = JMath::sincosTable_.mTable[(u16)rx >> 5].second;
+    cy = JMath::sincosTable_.mTable[(u16)ry >> 5].second;
+    cz = JMath::sincosTable_.mTable[(u16)rz >> 5].second;
+    rotProducts(m, sx, sy, sz, cx, cy, cz, scale);
+}
+static inline void rotH(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 sx = JMath::sincosTable_.mTable[(u16)rx >> 5].first;
+    f32 sy = JMASinShort(ry);
+    f32 sz = JMASinShort(rz);
+    f32 cx = JMACosShort(rx);
+    f32 cy = JMACosShort(ry);
+    f32 cz = JMACosShort(rz);
+    rotProducts(m, sx, sy, sz, cx, cy, cz, scale);
+}
+static inline void rotI(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 sx = JMASinShort(rx);
+    f32 sy = JMASinShort(ry);
+    f32 sz = JMASinShort(rz);
+    f32 cx = JMath::sincosTable_.mTable[(u16)rx >> 5].second;
+    f32 cy = JMACosShort(ry);
+    f32 cz = JMACosShort(rz);
+    rotProducts(m, sx, sy, sz, cx, cy, cz, scale);
+}
+static inline void rotJ(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 sy = JMASinShort(ry);
+    f32 cy = JMACosShort(ry);
+    f32 sz = JMASinShort(rz);
+    f32 cz = JMACosShort(rz);
+    rotProducts(m, JMASinShort(rx), sy, sz, JMACosShort(rx), cy, cz, scale);
+}
+static inline void rotK(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 sx = JMASinShort(rx);
+    f32 sy = JMASinShort(ry);
+    f32 sz = JMASinShort(rz);
+    rotProducts(m, sx, sy, sz, JMACosShort(rx), JMACosShort(ry), JMACosShort(rz), scale);
+}
+static inline void rotL(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 cx = JMACosShort(rx);
+    f32 cy = JMACosShort(ry);
+    f32 cz = JMACosShort(rz);
+    rotProducts(m, JMASinShort(rx), JMASinShort(ry), JMASinShort(rz), cx, cy, cz, scale);
+}
 static inline void rotA(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
 {
     f32 sx = JMASinShort(rx);
