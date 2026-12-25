@@ -81,9 +81,6 @@ static inline f32 poohRand01() {
     PoohGame* g = (PoohGame*)lbl_8053AAF8;
     return g->rnd.get_ufloat_1();
 }
-static inline f32 poohSin(s32 angle) {
-    return ((const PoohSinCos*)sincosTable___5JMath)[(u16)angle >> 5].s;
-}
 static inline f64 poohSqrtStep(f64 tmpd, f32 mag) {
     return tmpd * 0.5 * (3.0 - mag * (tmpd * tmpd));
 }
