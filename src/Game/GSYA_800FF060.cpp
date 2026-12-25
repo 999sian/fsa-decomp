@@ -120,7 +120,7 @@ extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_802308E0(s32);
-extern "C" void fn_801EE558(void*,void*,f32*,s32);
+extern "C" void Actor_GetNearestPlayerDir(void*,void*,f32*,s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
@@ -191,7 +191,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             if(fn_8038AD24(p->player,0x26b,handle,room,(temp0=pos,temp0),0)){
                 for(int i=0;i<4;i++)fn_802308E0(i);
                 p->state=1;
-                fn_801EE558(this_,&dir,&dist,p->player+1);
+                Actor_GetNearestPlayerDir(this_,&dir,&dist,p->player+1);
         if(dist<lbl_8053C12C){
             f32 radians=JMath::atanTable_.atan2_(-dir.x,-dir.y);
             u32 angle=(u16)(s32)(radians*lbl_8053C130);
@@ -375,7 +375,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             s32 room=p->field_04;
             if(fn_8038AD24(p->player,0x370,handle,room,(temp2=pos,temp2),0)){
                 p->state=9;p->timer=0;
-                fn_801EE558(this_,&dir2,&dist2,p->player+1);
+                Actor_GetNearestPlayerDir(this_,&dir2,&dist2,p->player+1);
         if(dist2<lbl_8053C12C){
             f32 radians=JMath::atanTable_.atan2_(-dir2.x,-dir2.y);
             u32 angle=(u16)(s32)(radians*lbl_8053C130);

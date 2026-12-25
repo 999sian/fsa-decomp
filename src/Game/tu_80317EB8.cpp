@@ -56,7 +56,7 @@ extern "C" s32 lbl_804AAF40[];
 extern "C" u8 lbl_8053A1B0[2];
 extern "C" u8 fn_8038C678(s32, s32, s32, s32, void*, s32);
 extern "C" s32 GetPlayerRoom(s32 player = 0);
-extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
+extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
 struct Tu80317WordPair {
     u32 first, second;
     void set(u32 b, u32 a) { first = a; second = b; }
@@ -335,11 +335,11 @@ extern "C" void fn_803187F4(Actor* this_)
             npc->mTurnTimer = SNPC_TURN_INTERVAL;
             if (npc->mTalkingPlayer < 0 || (room = npc->mRoom, playerRoom = GetPlayerRoom(npc->mTalkingPlayer), playerRoom != room))
             {
-                fn_801EE558(this_, &toPlayer, &distance, 0); // the nearest of all players
+                Actor_GetNearestPlayerDir(this_, &toPlayer, &distance, 0); // the nearest of all players
             }
             else
             {
-                fn_801EE558(this_, &toPlayer, &distance, npc->mTalkingPlayer + 1);
+                Actor_GetNearestPlayerDir(this_, &toPlayer, &distance, npc->mTalkingPlayer + 1);
             }
             if (distance < lbl_805418F8) { // 80.0f
                 f32 angleFloat = JMath::atanTable_.atan2_(-toPlayer.x, -toPlayer.y);
@@ -509,10 +509,10 @@ extern "C" void fn_80318D74(char* p) {
             s32 playerRoom = GetPlayerRoom(player);
             if (playerRoom == room) goto talker;
         nearest:
-            fn_801EE558(p, &toPlayer, &distance, 0);  // the nearest of all players
+            Actor_GetNearestPlayerDir(p, &toPlayer, &distance, 0);  // the nearest of all players
             goto looked;
         talker:
-            fn_801EE558(p, &toPlayer, &distance, npc->mTalkingPlayer + 1);
+            Actor_GetNearestPlayerDir(p, &toPlayer, &distance, npc->mTalkingPlayer + 1);
         looked:;
             if (distance < 80.0f) {
                 f32 radians = JMath::atanTable_.atan2_(-toPlayer.x, -toPlayer.y);
@@ -537,7 +537,7 @@ extern "C" void fn_80318D74(char* p) {
     }
 }
 
-extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
+extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
 extern "C" void fn_803190E0(Actor* self)
 {
     JGeometry::TBox2f rect;
@@ -581,9 +581,9 @@ extern "C" void fn_803190E0(Actor* self)
             s32 room;
             s32 playerRoom;
             if (*(s32*)(p + 0x234) < 0 || ((room = *(s32*)(p + 4)), ((playerRoom = GetPlayerRoom(*(s32*)(p + 0x234))), playerRoom != room))) {
-                fn_801EE558(self, &dir, &dist, 0);
+                Actor_GetNearestPlayerDir(self, &dir, &dist, 0);
             } else {
-                fn_801EE558(self, &dir, &dist, *(s32*)(p + 0x234) + 1);
+                Actor_GetNearestPlayerDir(self, &dir, &dist, *(s32*)(p + 0x234) + 1);
             }
             if (dist < 80.0f) {
                 f32 radians = JMath::atanTable_.atan2_(-dir.x, -dir.y);

@@ -39,7 +39,7 @@ extern "C" s32 ActorPool_FindNextOfType(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" void Actor_DrawSprite(void*, const char*, s32, f32, f32, s32, s32);
 extern "C" void* GetPlayerPosition(s32 idx);
-extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
+extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
 extern "C" f32 lbl_8054254C;
 extern "C" f32 lbl_80542558;
 extern "C" f32 lbl_80542568;
@@ -663,7 +663,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         break;
     }
 
-    fn_801EE558(self, &delta, &distance, 0);
+    Actor_GetNearestPlayerDir(self, &delta, &distance, 0);
     if (distance < lbl_80542558) {
         f32 radians = JMath::atanTable_.atan2_(-delta.x, -delta.y);
         radians *= lbl_8054255C;
@@ -771,7 +771,7 @@ extern "C" void fn_8034C464(NwokActor* self) {
 
     Vec d;
     f32 len;
-    fn_801EE558(self, &d, &len, 0);
+    Actor_GetNearestPlayerDir(self, &d, &len, 0);
     if (len < 100.0f) {
         f32 angle = JMath::atanTable_.atan2_(-d.x, -d.y);
         angle *= lbl_8054255C;

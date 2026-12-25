@@ -343,7 +343,7 @@ static inline void jijiBoxTranslate(JGeometry::TBox2<f32>* b,u8* p) {
 }
 
 extern f32 lbl_8054304C;
-extern "C" void fn_801EE558(void*, JGeometry::TVec3<f32>*, f32*, s32);
+extern "C" void Actor_GetNearestPlayerDir(void*, JGeometry::TVec3<f32>*, f32*, s32);
 
 extern "C" void fn_80239914(void*, s32, s32);
 extern "C" u8 fn_80303750(s32);
@@ -375,7 +375,7 @@ static inline void jijiFace(u8* p,s32 player) {
         *(s32*)(p+0x24c)=20;
         JGeometry::TVec3<f32> dir;
         f32 dist;
-        fn_801EE558(p,&dir,&dist,player);
+        Actor_GetNearestPlayerDir(p,&dir,&dist,player);
         if(dist<100.0f) {
             f32 rad=JMAAtan2Radian(-dir.x,-dir.y);
             u16 ang=(u16)(s32)(rad*lbl_8054304C);
@@ -573,7 +573,7 @@ extern "C" void fn_8037BC30(u8* p) {
     }
     if(*(s32*)(p+0x258)==18 || *(s32*)(p+0x258)==19 || *(s32*)(p+0x258)==20) {
         f32 dist;
-        fn_801EE558(p,0,&dist,0);
+        Actor_GetNearestPlayerDir(p,0,&dist,0);
         if(*(s32*)(p+0x230)==5) {
             *(u8*)(p+0x270)+=2;
             if(*(u8*)(p+0x270)>=200) *(u8*)(p+0x270)=200;
@@ -600,7 +600,7 @@ extern "C" void fn_8037BC30(u8* p) {
 
 #pragma opt_propagation reset
 struct JijiAnimEntry { u16 a, b; };
-extern "C" void fn_801EE558(void* this_, JGeometry::TVec3<f32>* dir, f32* dist, s32 p);
+extern "C" void Actor_GetNearestPlayerDir(void* this_, JGeometry::TVec3<f32>* dir, f32* dist, s32 p);
 
 extern f32 lbl_8054304C;
 
@@ -658,7 +658,7 @@ extern "C" void fn_8037C788(u8* jiji) {
         turnTimer = turnTimer - 1;
     } else {
         turnTimer = 20;
-        fn_801EE558(jiji, &playerDirection, &playerDistance, 0);
+        Actor_GetNearestPlayerDir(jiji, &playerDirection, &playerDistance, 0);
         if (playerDistance < 100.0f) {
             f32 radians = JMAAtan2Radian(-playerDirection.x, -playerDirection.y);
             u16 facingAngle = (u16)(s32)(radians * lbl_8054304C);

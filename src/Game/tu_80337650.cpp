@@ -57,7 +57,7 @@ extern f32 lbl_8054205C;
 
 extern "C" char lbl_804AC010[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
+extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
 extern f32 lbl_80542060;
 extern f32 lbl_80542064;
 extern "C" Actor* fn_80337650(Actor* p, s16 n) {
@@ -231,7 +231,7 @@ extern "C" void fn_80337A08(u8* this_) {
             return;
         }
         *(s32*)(this_ + 0x244) = 0x14;
-        fn_801EE558(this_, v, &len, 0);
+        Actor_GetNearestPlayerDir(this_, v, &len, 0);
         if (len < lbl_80542060) {
             f32 angle = JMath::atanTable_.atan2_(-v[0], -v[1]);
             u16 ang = (s32)(angle * lbl_80542064);

@@ -60,7 +60,7 @@ extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
+extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
 extern "C" f32 lbl_80541780;
 extern "C" f32 lbl_80541784;
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
@@ -118,9 +118,9 @@ extern "C" void fn_8030FEB8(u8* self) {
                 player = fn_8022EA0C(cur);
             }
             if (player < 0 || (room = *(s32*)(self + 4), playerRoom = GetPlayerRoom(player), playerRoom != room)) {
-                fn_801EE558(self, ang, &len, 0);
+                Actor_GetNearestPlayerDir(self, ang, &len, 0);
             } else {
-                fn_801EE558(self, ang, &len, player + 1);
+                Actor_GetNearestPlayerDir(self, ang, &len, player + 1);
             }
             if (len >= lbl_80541780) {
                 *(s32*)(self + 0x238) = 2;

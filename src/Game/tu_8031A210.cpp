@@ -145,7 +145,7 @@ extern "C" void fn_8030C210(void*,void*);
 extern "C" u8 fn_80233D20(s32);
 extern "C" s32 ActorPool_FindNextOfType(void*,u32,s32);
 extern "C" u8* ActorPool_GetByHandle(void*,s32);
-extern "C" void fn_801EE558(void*,void*,void*,s32);
+extern "C" void Actor_GetNearestPlayerDir(void*,void*,void*,s32);
 extern "C" void* lbl_8053AED0;
 extern "C" u8* lbl_8053AB10;
 extern "C" u8 lbl_80471678[];
@@ -288,7 +288,7 @@ extern "C" void fn_8031A6A4(u8* self) {
             }
             JGeometry::TVec3f toPlayer;
             f32 distance;
-            if(!near) fn_801EE558((Actor*)self,&toPlayer,&distance,0);
+            if(!near) Actor_GetNearestPlayerDir((Actor*)self,&toPlayer,&distance,0);
             if(near==true || distance<lbl_8054192C)
                 ApproachClamped(self+0x248,lbl_80541930,lbl_80541934,lbl_80541938);
             else ApproachClamped(self+0x248,0.0f,lbl_8054193C,lbl_80541940);

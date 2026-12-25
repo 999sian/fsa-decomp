@@ -20,7 +20,7 @@ extern "C" void* fn_803567AC(void* this_, short how) {
     return this_;
 }
 
-extern "C" void fn_801EE558(void* a, void* b, f32* c, s32 d);
+extern "C" void Actor_GetNearestPlayerDir(void* a, void* b, f32* c, s32 d);
 extern "C" void* GetAreaManager(void);
 extern "C" float lbl_805427E8;
 extern "C" float lbl_805427EC;
@@ -54,7 +54,7 @@ extern "C" void MovingActor_UpdateFacing(u8* this_) {
                 f32 v[3];
                 f32 len;
                 *(s32*)(this_ + 0x244) = 0x14;
-                fn_801EE558(this_, v, &len, 0);
+                Actor_GetNearestPlayerDir(this_, v, &len, 0);
                 if (len < lbl_805427E8) {
                     f32 a = JMath::atanTable_.atan2_(-v[0], -v[1]);
                     u16 ang = (s32)(a * lbl_805427EC);

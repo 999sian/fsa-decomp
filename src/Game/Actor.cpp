@@ -949,7 +949,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 	u32 id;
     V3 old, randomPos, effectPos, d;
     V3* trailPos;
-    f32 t, s, dist, ratio;
+    f32 t, s, dist;
     s32 result = 0;
 	if ((s32)a->field_D8 != 0) {
 		u8 removed = 0;
@@ -992,12 +992,11 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 				break;
 			}
 			if (0.0f == a->field_0C.z && 1.0f < ((V3*)&a->field_3C)->squared()) {
-				ratio = lbl_8053F784;
+				f32 ratio = lbl_8053F784;
                 if (a->field_1A0 == 0x534c4b32) {
 					s = a->field_3C.z;
 				} else {
-					s = lbl_8046A00C[a->field_C0];
-					s = ratio * s;
+					s = ratio * lbl_8046A00C[a->field_C0];
 				}
 				if (s > 0.0f) {
 					d.sub(*(V3*)&a->field_0C, old);
@@ -2067,7 +2066,7 @@ static inline u8 ee8f4_t(Actor* a, s32 i) {
 }
 
 #pragma opt_common_subs on
-extern "C" void fn_801EE558(Actor* actor, Vec* outDirection, f32* outDistance, int onlyPlayer) {
+extern "C" void Actor_GetNearestPlayerDir(Actor* actor, Vec* outDirection, f32* outDistance, int onlyPlayer) {
     // Finds the player nearest to the actor, and gives the flat unit direction and the distance to them.
     // onlyPlayer is a player number from 1 to 4 to look at just that one, or 0 for all.
     // Either output may be null. If no player qualifies, the direction is +y and the distance 1.

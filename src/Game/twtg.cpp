@@ -182,7 +182,7 @@ extern const f32 lbl_80541884;
 extern const f32 lbl_80541888;
 extern char* lbl_8053AAF8;
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" void fn_801EE558(void* p, JGeometry::TVec3f* out, f32* dist, s32 idx);
+extern "C" void Actor_GetNearestPlayerDir(void* p, JGeometry::TVec3f* out, f32* dist, s32 idx);
 extern "C" void fn_8013665C(void* game, s32 a, s32 b);
 extern u8 lbl_8053ABF8;
 extern u8 lbl_80529DEC[];
@@ -204,9 +204,9 @@ static inline void twtgUpdateDir(char* p, JGeometry::TVec3f& v, f32& dist) {
         s32 room;
         s32 owner;
         if (*(s32*)(p + 0x254) < 0 || (room = *(s32*)(p + 0x4), owner = GetPlayerRoom(*(s32*)(p + 0x254)), owner != room)) {
-            fn_801EE558(p, &v, &dist, 0);
+            Actor_GetNearestPlayerDir(p, &v, &dist, 0);
         } else {
-            fn_801EE558(p, &v, &dist, *(s32*)(p + 0x254) + 1);
+            Actor_GetNearestPlayerDir(p, &v, &dist, *(s32*)(p + 0x254) + 1);
         }
         if (dist < lbl_80541880) {
             f32 ang = JMAAtan2Radian(-v.x, -v.y);
@@ -237,9 +237,9 @@ extern "C" void fn_80315C84(char* p) {
         s32 room;
         s32 cur;
         if (*(s32*)(p + 0x254) < 0 || (room = *(s32*)(p + 0x4), cur = GetPlayerRoom(*(s32*)(p + 0x254)), cur != room)) {
-            fn_801EE558(p, &v, &dist, 0);
+            Actor_GetNearestPlayerDir(p, &v, &dist, 0);
         } else {
-            fn_801EE558(p, &v, &dist, *(s32*)(p + 0x254) + 1);
+            Actor_GetNearestPlayerDir(p, &v, &dist, *(s32*)(p + 0x254) + 1);
         }
         if (dist < lbl_80541880) {
             f32 ang = JMAAtan2Radian(-v.x, -v.y);
@@ -310,9 +310,9 @@ extern "C" void fn_80315EE8(char* p) {
         s32 room;
         s32 owner;
         if (*(s32*)(p + 0x254) < 0 || (room = *(s32*)(p + 0x4), owner = GetPlayerRoom(*(s32*)(p + 0x254)), owner != room)) {
-            fn_801EE558(p, &v, &dist, 0);
+            Actor_GetNearestPlayerDir(p, &v, &dist, 0);
         } else {
-            fn_801EE558(p, &v, &dist, *(s32*)(p + 0x254) + 1);
+            Actor_GetNearestPlayerDir(p, &v, &dist, *(s32*)(p + 0x254) + 1);
         }
         if (dist < lbl_80541880) {
             f32 ang = JMAAtan2Radian(-v.x, -v.y);
@@ -520,9 +520,9 @@ extern "C" void fn_80313D7C(char* actor) {
         
         s32 playerRoom;
         if (*(s32*)(actor + 0x254) < 0 || (playerSlot = *(s32*)(actor + 0x4), playerRoom = GetPlayerRoom(*(s32*)(actor + 0x254)), playerRoom != playerSlot)) {
-            fn_801EE558(actor, &playerDirection, &playerDistance, 0);
+            Actor_GetNearestPlayerDir(actor, &playerDirection, &playerDistance, 0);
         } else {
-            fn_801EE558(actor, &playerDirection, &playerDistance, *(s32*)(actor + 0x254) + 1);
+            Actor_GetNearestPlayerDir(actor, &playerDirection, &playerDistance, *(s32*)(actor + 0x254) + 1);
         }
         if (playerDistance < lbl_80541880) {
             f32 x = -playerDirection.x;
@@ -791,9 +791,9 @@ extern "C" void fn_80315460(TwtgStateData* actor) {
         s32 room;
         s32 playerRoom;
         if (actor->talkingPlayer < 0 || (room = actor->room, playerRoom = GetPlayerRoom(actor->talkingPlayer), playerRoom != room)) {
-            fn_801EE558((char*)actor, &direction, &playerDistance, 0);
+            Actor_GetNearestPlayerDir((char*)actor, &direction, &playerDistance, 0);
         } else {
-            fn_801EE558((char*)actor, &direction, &playerDistance, actor->talkingPlayer + 1);
+            Actor_GetNearestPlayerDir((char*)actor, &direction, &playerDistance, actor->talkingPlayer + 1);
         }
         if (playerDistance < lbl_80541880) {
             f32 radians = JMAAtan2Radian(-direction.x, -direction.y);
@@ -898,9 +898,9 @@ extern "C" void fn_803146DC(TwtgStateData* actor) {
         s32 actorRoom;
         s32 playerRoom;
         if (actor->talkingPlayer < 0 || (actorRoom = actor->room, (playerRoom = GetPlayerRoom(actor->talkingPlayer), playerRoom != actorRoom))) {
-            fn_801EE558(actor, &direction, &playerDistance, 0);
+            Actor_GetNearestPlayerDir(actor, &direction, &playerDistance, 0);
         } else {
-            fn_801EE558(actor, &direction, &playerDistance, actor->talkingPlayer + 1);
+            Actor_GetNearestPlayerDir(actor, &direction, &playerDistance, actor->talkingPlayer + 1);
         }
         if (playerDistance < lbl_80541880) {
             f32 radians = JMAAtan2Radian(-direction.x, -direction.y);
@@ -1018,9 +1018,9 @@ extern "C" void fn_80314B1C(TwtgStateData* actor) {
         
         s32 playerRoom;
         if (actor->talkingPlayer < 0 || (slot = actor->room, playerRoom = GetPlayerRoom(actor->talkingPlayer), playerRoom != slot)) {
-            fn_801EE558(actor, &direction, &playerDistance, 0);
+            Actor_GetNearestPlayerDir(actor, &direction, &playerDistance, 0);
         } else {
-            fn_801EE558(actor, &direction, &playerDistance, actor->talkingPlayer + 1);
+            Actor_GetNearestPlayerDir(actor, &direction, &playerDistance, actor->talkingPlayer + 1);
         }
         if (playerDistance < lbl_80541880) {
             f32 x = -direction.x;
