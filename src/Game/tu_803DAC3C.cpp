@@ -1322,93 +1322,96 @@ static inline void fn_803DFF40_child(u8* self, s32 off, s32 scrOff, u64 key) {
     PaneState_Init(*(void**)(self + off), (*(J2DScreen**)(self + scrOff))->search(key));
 }
 void __dl__FPv(void*);
-extern "C" void* FsaModeMenu_Destroy(u8* self, s16 param_2) {
+// Mode-select menu destructor: stops its voice if one is playing, deletes its two helpers (+0x60,
+// +0x64), its two screens, its pane states and its picture, resets the shared object at
+// lbl_80529DEC + 0x2c and clears gFsaModeMenu.
+extern "C" void* FsaModeMenu_Destroy(u8* menu, s16 freeFlag) {
     void* obj;
     s32 i;
 
-    if (self != 0) {
-        *(void**)self = __vt_FsaModeMenu;
-        getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
-        if (self[0xa0] == 2) {
-            fn_80427D94(*(SeqVoice**)(self + 0x64));
-            self[0xa0] = 0;
+    if (menu != 0) {
+        *(void**)menu = __vt_FsaModeMenu;
+        getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8)); // left over from a debug report
+        if (menu[0xa0] == 2) { // voice playing
+            fn_80427D94(*(SeqVoice**)(menu + 0x64));
+            menu[0xa0] = 0;
         }
-        obj = *(void**)(self + 0x60);
+        obj = *(void**)(menu + 0x60);
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(self + 0x60) = 0;
-        obj = *(void**)(self + 0x64);
+        *(void**)(menu + 0x60) = 0;
+        obj = *(void**)(menu + 0x64); // the voice
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(self + 0x64) = 0;
-        obj = *(void**)(self + 0x4);
+        *(void**)(menu + 0x64) = 0;
+        obj = *(void**)(menu + 0x4); // screens
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(self + 0x4) = 0;
-        obj = *(void**)(self + 0x8);
+        *(void**)(menu + 0x4) = 0;
+        obj = *(void**)(menu + 0x8);
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(self + 0x8) = 0;
-        for (int i = 0; i < 7; i++) {
-            obj = *(void**)(self + 0x14 + i * 4);
+        *(void**)(menu + 0x8) = 0;
+        for (int pane = 0; pane < 7; pane++) { // backdrop panes
+            obj = *(void**)(menu + 0x14 + pane * 4);
             if (obj != 0) {
                 ((FsaDisposable*)obj)->del(1);
             }
-            *(void**)(self + 0x14 + i * 4) = 0;
+            *(void**)(menu + 0x14 + pane * 4) = 0;
         }
-        obj = *(void**)(self + 0x30);
+        obj = *(void**)(menu + 0x30); // prompt pane
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(self + 0x30) = 0;
-        for (int i = 0; i < 2; i++) {
-            obj = *(void**)(self + 0x34 + i * 4);
+        *(void**)(menu + 0x30) = 0;
+        for (int pane = 0; pane < 2; pane++) { // choice panes
+            obj = *(void**)(menu + 0x34 + pane * 4);
             if (obj != 0) {
                 ((FsaDisposable*)obj)->del(1);
             }
-            *(void**)(self + 0x34 + i * 4) = 0;
+            *(void**)(menu + 0x34 + pane * 4) = 0;
         }
-        obj = *(void**)(self + 0x40);
+        obj = *(void**)(menu + 0x40);
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(self + 0x40) = 0;
-        for (int i = 0; i < 2; i++) {
-            obj = *(void**)(self + 0x44 + i * 4);
+        *(void**)(menu + 0x40) = 0;
+        for (int pane = 0; pane < 2; pane++) { // choice overlay panes
+            obj = *(void**)(menu + 0x44 + pane * 4);
             if (obj != 0) {
                 ((FsaDisposable*)obj)->del(1);
             }
-            *(void**)(self + 0x44 + i * 4) = 0;
+            *(void**)(menu + 0x44 + pane * 4) = 0;
         }
-        for (int i = 0; i < 2; i++) {
-            obj = *(void**)(self + 0x50 + i * 4);
+        for (int pane = 0; pane < 2; pane++) { // footer panes
+            obj = *(void**)(menu + 0x50 + pane * 4);
             if (obj != 0) {
                 ((FsaDisposable*)obj)->del(1);
             }
-            *(void**)(self + 0x50 + i * 4) = 0;
+            *(void**)(menu + 0x50 + pane * 4) = 0;
         }
-        obj = *(void**)(self + 0x58);
+        obj = *(void**)(menu + 0x58); // cursor pane
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(self + 0x58) = 0;
-        obj = *(void**)(self + 0x10);
+        *(void**)(menu + 0x58) = 0;
+        obj = *(void**)(menu + 0x10); // picture
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(self + 0x10) = 0;
+        *(void**)(menu + 0x10) = 0;
         obj = *(void**)(lbl_80529DEC + 0x2c);
         ((FsaDisposable*)obj)->v3();
         gFsaModeMenu = 0;
-        if (param_2 > 0) {
-            __dl__FPv(self);
+        if (freeFlag > 0) {
+            __dl__FPv(menu);
         }
     }
-    return self;
+    return menu;
 }
 
 extern "C" void fn_80158B3C(void*);
