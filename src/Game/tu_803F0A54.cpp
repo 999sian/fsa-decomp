@@ -118,6 +118,15 @@ extern const f32 lbl_80543730;
 extern const f64 lbl_80543738;
 extern const f64 lbl_80543740;
 static inline f32 MenuSquare803F(s32 n) { return n * n; }
+// How far a part has slid out: `magnitude` once `elapsed` reaches the end of its movement.
+static inline f32 MenuSlideExit803F(s32 elapsed, const f32 magnitude, const f32 multiplier) {
+    f32 square = (f32)(elapsed * elapsed);
+    return magnitude * (square * multiplier);
+}
+static inline f32 MenuSlide803F(s32 elapsed, const f32 magnitude, const f32 denominator) {
+    f32 square = (f32)(elapsed * elapsed);
+    return magnitude * (square / denominator);
+}
 static inline s32 MenuDelayIndex803F(const s32 index) { return index * 5; }
 static inline f32 MenuSelectionOffset803F(const u8* p) { return *(const f32*)(p + 0x130); }
 extern const f32 lbl_80543784;
