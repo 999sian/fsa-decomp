@@ -308,7 +308,6 @@ extern const f32 lbl_8053DE8C;
 extern "C" void fn_8017FB10(u8* self) {
     struct Pair { f32 x; f32 y; };
     u8* a;
-    u8* b;
     f32 v5c[3];
     f32 v50[3];
     f32 box[4];
@@ -322,6 +321,7 @@ extern "C" void fn_8017FB10(u8* self) {
     f32* bounds;
     u8* other;
     s32 room;
+    s32 id;
 
     fn_801546F4(box, self + 0x60);
     ((f32* (*)(f32*, f32, f32))fn_801826E4)(pos2, *(f32*)(self + 0xc), *(f32*)(self + 0x10));
@@ -401,7 +401,7 @@ extern "C" void fn_8017FB10(u8* self) {
         }
     }
     {
-        s32 id = *(s32*)(self + 0x270);
+        id = *(s32*)(self + 0x270);
         if (id >= 0) {
             a = GrokGetActor(id);
             if (a != 0) {
@@ -787,9 +787,9 @@ extern "C" void fn_8017FB10(u8* self) {
         Actor_PlaySound(self, 0x40034, 0);
         *(s32*)(self + 0x230) = 11;
     case 11: {
+        s32 i;
         u8* target;
         s32 dir;
-        s32 i;
         f32 reach;
         dir = *(s32*)(self + 0x274);
         if (dir < 0) {
@@ -816,8 +816,8 @@ extern "C" void fn_8017FB10(u8* self) {
             for (i = 0; i < 30; i++) {
                 s32 id2 = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 6, -1, -1);
                 if (id2 >= 0) {
-                    a = GrokGetActor(id2);
-                    if (a != 0) {
+                    u8* chip = ActorPool_GetByHandle(GetActorPool(), id2);
+                    if (chip != 0) {
                         s32 base = fn_801F6874(dir);
                         s16 ang = base + (s32)(12288.0f - 24576.0f * fn_80154744());
                         f32 c = fn_801544FC(ang);
@@ -825,8 +825,8 @@ extern "C" void fn_8017FB10(u8* self) {
                         v5c[0] = c * (3.0f * fn_80154744() + 2.0f);
                         v5c[1] = s * (3.0f * fn_80154744() + 2.0f);
                         v5c[2] = 8.0f * fn_80154744() + 2.0f;
-                        fn_80182674((f32*)(a + 0x27c), v5c);
-                        fn_8017EAF8(a, v5c);
+                        fn_80182674((f32*)(chip + 0x27c), v5c);
+                        fn_8017EAF8(chip, v5c);
                     }
                 }
             }
@@ -914,7 +914,6 @@ extern "C" void fn_8017FB10(u8* self) {
                 fn_801F2B7C(self, *(s32*)(self + 0x114), -1, 6);
             }
         } else if (lbl_80539F98 > 0) {
-            s32 id;
             *(s32*)(self + 0x274) = fn_801F2718(self, 'GROK');
             id = *(s32*)(self + 0x274);
             if (id >= 0) {
@@ -954,7 +953,6 @@ extern "C" void fn_8017FB10(u8* self) {
         u8 hit;
         s32 count;
         s32 i;
-        const f32* offs;
         if (*(s32*)(self + 0x238) == 0) {
             *(s32*)(self + 0x234) = 2;
             *(s32*)(self + 0x230) = 20;
@@ -964,7 +962,7 @@ extern "C" void fn_8017FB10(u8* self) {
             const s32* frames;
             *(s32*)(self + 0x234) = sDelays[0];
             frames = (const s32*)sFramesA;
-            *(s32*)(self + 0x26c) = ((const s32(*)[4])frames)[0][*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x24c)];
+            *(s32*)(self + 0x26c) = ((const s32*)sFramesA)[*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x24c)];
             *(s32*)(self + 0x24c) += 1;
             *(s32*)(self + 0x24c) &= 3;
         }
@@ -993,18 +991,16 @@ extern "C" void fn_8017FB10(u8* self) {
         } else {
             Actor_PlaySound(self, 0x40033, 0);
         }
-        offs = (const f32*)sSpawnOffs;
         for (i = 0; i < count; i++) {
-            s32 id;
             fn_80182674(v50, (f32*)(self + 0xc));
-            v50[0] += offs[*(s32*)(self + 0x98) * 2];
+            v50[0] += sSpawnOffs[*(s32*)(self + 0x98)][0];
             v50[0] += 4.0f - 8.0f * fn_80154744();
-            v50[1] += offs[*(s32*)(self + 0x98) * 2 + 1];
+            v50[1] += sSpawnOffs[*(s32*)(self + 0x98)][1];
             v50[1] += 4.0f - 8.0f * fn_80154744();
             id = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 10, -1, -1);
             if (id >= 0) {
-                b = GrokGetActor(id);
-                if (b != 0) {
+                u8* chip = ActorPool_GetByHandle(GetActorPool(), id);
+                if (chip != 0) {
                     fn_801F6874(*(s32*)(self + 0x98));
                     v5c[0] = fn_80154744();
                     if (*(s32*)(self + 0x98) == 1) {
@@ -1012,8 +1008,8 @@ extern "C" void fn_8017FB10(u8* self) {
                     }
                     v5c[1] = -(1.0f + fn_80154744());
                     v5c[2] = 0.0f;
-                    fn_8017EAF8(b, v5c);
-                    *(s32*)(b + 0x98) = *(s32*)(self + 0x98);
+                    fn_8017EAF8(chip, v5c);
+                    *(s32*)(chip + 0x98) = *(s32*)(self + 0x98);
                 }
             }
         }
@@ -1030,14 +1026,13 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         *(s32*)(self + 0x234) = lbl_80539FB0;
         frames = (const s32*)sFramesB;
-        *(s32*)(self + 0x26c) = frames[*(s32*)(self + 0x98) * 2 + *(s32*)(self + 0x24c)];
+        *(s32*)(self + 0x26c) = ((const s32*)sFramesB)[*(s32*)(self + 0x98) * 2 + *(s32*)(self + 0x24c)];
         *(s32*)(self + 0x24c) += 1;
         *(s32*)(self + 0x24c) &= 1;
         if (*(s32*)(self + 0x24c) != 0) {
             break;
         }
         if (lbl_80539F98 <= 0) {
-            s32 id;
             *(s32*)(self + 0x234) = 100;
             id = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), self + 0xc, 9, -1, -1);
             if (id >= 0) {
@@ -1067,16 +1062,16 @@ extern "C" void fn_8017FB10(u8* self) {
                 v50[1] += 16.0f - 32.0f * fn_80154744();
                 id = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 8, -1, -1);
                 if (id >= 0) {
-                    b = GrokGetActor(id);
-                    if (b != 0) {
+                    u8* chip = ActorPool_GetByHandle(GetActorPool(), id);
+                    if (chip != 0) {
                         v5c[0] = 1.0f + fn_80154744();
                         if (*(s32*)(self + 0x98) == 1) {
                             v5c[0] *= -1.0f;
                         }
                         v5c[1] = -(3.0f * fn_80154744() + 3.0f);
                         v5c[2] = 0.0f;
-                        fn_8017EAF8(b, v5c);
-                        *(s32*)(b + 0x98) = *(s32*)(self + 0x98);
+                        fn_8017EAF8(chip, v5c);
+                        *(s32*)(chip + 0x98) = *(s32*)(self + 0x98);
                     }
                 }
             }
