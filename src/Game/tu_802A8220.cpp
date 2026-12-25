@@ -100,12 +100,8 @@ static inline u8 SpawnRoomIsSide(s32 room) {
 
 /* A random point in the air above the box (x0, y0, x1, y1). */
 static inline void SpawnPosInBox(Vec* pos, f32* box) {
-    f32 z=300.0f+50.0f*SpawnRandom();
-    f32 y=box[1]+(box[3]-box[1])*SpawnRandom();
-    f32 x=box[0]+(box[2]-box[0])*SpawnRandom();
-    pos->x=x;
-    pos->y=y;
-    pos->z=z;
+    SpawnSetPos(pos,box[0]+(box[2]-box[0])*SpawnRandom(),
+                box[1]+(box[3]-box[1])*SpawnRandom(),300.0f+50.0f*SpawnRandom());
 }
 
 extern "C" void fn_802A8284(ActorExt* a) {
