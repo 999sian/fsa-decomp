@@ -771,6 +771,11 @@ extern "C" void fn_804310BC(void*);
 extern "C" void fn_8013665C(u8*, s32, s32);
 extern "C" void fn_80178EB8(void*, void*);
 extern "C" void* fn_80453874(void*, f32, f32, f32);
+struct EmitPos_8044F680 {
+    f32 x, y, z;
+    EmitPos_8044F680(f32 a, f32 b, f32 c) { fn_80453874(this, a, b, c); }
+};
+static inline void* emitPos_8044F680(const EmitPos_8044F680& p) { return (void*)&p; }
 extern "C" void fn_80453884(J2DWindow* window, const JUtility::TColor* colors);
 extern "C" u8 fn_80453848(u8* p);
 extern void* lbl_8053AD30;
@@ -831,7 +836,7 @@ extern "C" u32 fn_8044F680(u8* self)
     s32 speed;
     s16 step;
     f32 f;
-    *(s32*)(self + 0x184) = 9;
+    *(s32*)(self + 0x184) = 9; 
     delay = *(s16*)(lbl_8050DB0C + 0x238);
     done = 0;
     speed = *(s16*)(lbl_8050DB0C + 0x23c);
