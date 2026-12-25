@@ -36,41 +36,7 @@ extern "C" void fn_802D7790(void* rec, u32 room, u32 mask);
 extern "C" void fn_802D77BC(void* rec, u32 room, u32 mask);
 extern "C" void fn_802D77E4(void* rec, u32 room, u32 mask);
 
-static inline bool isSwitchOn(s32 id) {
-    return isRoomSwitchSet(fn_802D6A9C(), id);
-}
-
-static inline bool isSwitchOnOrNone(s32 id) {
-    return id != 0 && isRoomSwitchSet(fn_802D6A9C(), id);
-}
-
 struct Vwmd {
-    // Flags under `mask` follow the switch, if there is one.
-    inline void updateMask(u32 mask) {
-        if (params & mask) {
-            s32 id = switchId;
-            if (id != 0) {
-                if (isRoomSwitchSet(fn_802D6A9C(), id)) {
-                    fn_802D77BC(fn_802D6A9C(), room, params & mask);
-                } else {
-                    fn_802D7790(fn_802D6A9C(), room, mask);
-                }
-            }
-        }
-    }
-    inline void updateMaskById(s32 id, u32 mask) {
-        if (id != 0) {
-            if (isRoomSwitchSet(fn_802D6A9C(), id)) {
-                fn_802D77BC(fn_802D6A9C(), room, params & mask);
-            } else {
-                fn_802D7790(fn_802D6A9C(), room, mask);
-            }
-        }
-    }
-    inline u32 getFlags(u32 mask) { return params & mask; }
-    inline s32 getRoom() { return room; }
-    inline s32 getSwitchId() { return switchId; }
-
     u8 pad0[4];
     s32 room;           // 0x4
     u8 pad8[0x90 - 0x8];
