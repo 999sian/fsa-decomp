@@ -27,7 +27,6 @@ static inline void drawTypeSprite(Actor* actor, DrawRec* rec, s32 idx) {
     Actor_DrawSprite(actor, lbl_80475120, idx + 0x45, rec, 0, lbl_80542ED8, lbl_80542ED8);
 }
 #pragma push
-#pragma optimization_level 3
 extern "C" void fn_803747E8(Actor* this_) {
     s32 idx;
     DrawRec rec;
