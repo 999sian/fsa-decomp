@@ -1020,11 +1020,13 @@ extern "C" void fn_8017FB10(u8* self) {
         *(s32*)(self + 0x230) = 19;
     }
     case 19: {
+        s32 row;
         if (*(s32*)(self + 0x234) != 0) {
             break;
         }
         *(s32*)(self + 0x234) = lbl_80539FB0;
-        *(s32*)(self + 0x26c) = ((const s32*)sFramesB)[*(s32*)(self + 0x24c) + *(s32*)(self + 0x98) * 2];
+        row = *(s32*)(self + 0x98) * 2;
+        *(s32*)(self + 0x26c) = ((const s32*)sFramesB)[row + *(s32*)(self + 0x24c)];
         *(s32*)(self + 0x24c) += 1;
         *(s32*)(self + 0x24c) &= 1;
         if (*(s32*)(self + 0x24c) != 0) {
