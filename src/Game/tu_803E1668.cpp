@@ -2169,11 +2169,7 @@ extern "C" void fn_803E9EE8(u8* menu) {
 extern const f32 lbl_8054369C;
 extern const f32 lbl_805436E8;
 extern "C" void fn_803EA3F8(u8* p) {
-    u8* base = (u8*)lbl_80477970;
-    u64* names;
-    int j;
-    int i;
-    J2DPane* pane;
+    Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
     f32 t;
     s32 frame;
     *(s16*)(p + 0x254) += 1;
@@ -2185,40 +2181,16 @@ extern "C" void fn_803EA3F8(u8* p) {
             t = (f32)(8 - *(s16*)(p + 0x254)) / 8.0f;
             if (t < 0.0f) t = 0.0f;
             else if (t > 1.0f) t = 1.0f;
-            names = (u64*)(base + 0x420);
-            for (i = 0; i < 34; i++, names++) {
-                pane = (*(J2DPane**)(p + 8))->search(*names);
-                f32 value = p[0x2dc + i];
-                value *= t;
-                pane->setAlpha((u8)value);
-            }
+            MenuFadeLinkPanes803E(p, sBodyTags, menu->bodyAlpha, 34, t);
             t = (f32)(8 - *(s16*)(p + 0x254)) / 8.0f;
             if (t < 0.0f) t = 0.0f;
             else if (t > 1.0f) t = 1.0f;
-            names = (u64*)(base + 0x398);
-            for (i = 0; i < 11; i++, names++) {
-                pane = (*(J2DPane**)(p + 8))->search(*names);
-                f32 value = p[0x2cb + i];
-                value *= t;
-                pane->setAlpha((u8)value);
-            }
+            MenuFadeLinkPanes803E(p, sFrameTags, menu->frameAlpha, 11, t);
         } else {
             *(f32*)(p + 0xa0) = lbl_8054369C;
             *(f32*)(p + 0xac) = lbl_805436A0;
-            names = (u64*)(base + 0x420);
-            for (i = 0; i < 34; i++, names++) {
-                pane = (*(J2DPane**)(p + 8))->search(*names);
-                f32 value = p[0x2dc + i];
-                value *= lbl_80543664;
-                pane->setAlpha((u8)value);
-            }
-            names = (u64*)(base + 0x398);
-            for (i = 0; i < 11; i++, names++) {
-                pane = (*(J2DPane**)(p + 8))->search(*names);
-                f32 value = p[0x2cb + i];
-                value *= lbl_80543664;
-                pane->setAlpha((u8)value);
-            }
+            MenuFadeLinkPanes803E(p, sBodyTags, menu->bodyAlpha, 34, 0.0f);
+            MenuFadeLinkPanes803E(p, sFrameTags, menu->frameAlpha, 11, 0.0f);
         }
     }
     frame = *(s16*)(p + 0x254);
@@ -2229,71 +2201,39 @@ extern "C" void fn_803EA3F8(u8* p) {
             t = (f32)(8 - *(s16*)(p + 0x254)) / 8.0f;
             if (t < 0.0f) t = 0.0f;
             else if (t > 1.0f) t = 1.0f;
-            names = (u64*)(base + 0x3f0);
-            for (i = 0; i < 6; i++, names++) {
-                pane = (*(J2DPane**)(p + 8))->search(*names);
-                f32 value = p[0x2d6 + i];
-                value *= t;
-                pane->setAlpha((u8)value);
-            }
+            MenuFadeLinkPanes803E(p, sHeadTags, menu->headAlpha, 6, t);
         } else {
             *(f32*)(p + 0xb8) = lbl_8054368C;
             *(f32*)(p + 0xbc) = lbl_8054368C;
-            names = (u64*)(base + 0x3f0);
-            for (i = 0; i < 6; i++, names++) {
-                pane = (*(J2DPane**)(p + 8))->search(*names);
-                f32 value = p[0x2d6 + i];
-                value *= lbl_80543664;
-                pane->setAlpha((u8)value);
-            }
+            MenuFadeLinkPanes803E(p, sHeadTags, menu->headAlpha, 6, 0.0f);
         }
     }
-    int lo;
-    i = 0;
-    for (lo = 0; i < 4; lo += 5) {
-        if (*(s16*)(p + 0x254) > i * 5) {
-            if (*(s16*)(p + 0x254) < i * 5 + 8) {
-                s32 idx = 3 - i;
-                *(f32*)(p + 0xe0 + idx * 4) = MenuSlide803E(*(s16*)(p + 0x254) - lo, lbl_805436A4, 64.0f);
-                t = (f32)(8 - (*(s16*)(p + 0x254) - lo)) / 8.0f;
+    for (s32 k = 0; k < 4; k++) {
+        if (*(s16*)(p + 0x254) > (int)k * 5) {
+            if (*(s16*)(p + 0x254) < k * 5 + 8) {
+                s32 idx = 3 - k;
+                *(f32*)(p + 0xe0 + idx * 4) = MenuSlide803E(*(s16*)(p + 0x254) - k * 5, lbl_805436A4, 64.0f);
+                t = (f32)(8 - (*(s16*)(p + 0x254) - k * 5)) / 8.0f;
                 if (t < 0.0f) t = 0.0f;
                 else if (t > 1.0f) t = 1.0f;
-                u8* alpha = p + idx * 9;
-                names = (u64*)(base + 0x530);
-                names += idx * 9;
-                for (int k = 0; k < 9; k++, alpha++, names++) {
-                    pane = (*(J2DPane**)(p + 8))->search(*names);
-                    f32 value = alpha[0x2fe];
-                    value *= t;
-                    pane->setAlpha((u8)value);
-                }
+                MenuFadeLinkPanes803E(p, sPlayerTags[idx], menu->playerAlpha[idx], 9, t);
             } else {
-                s32 idx = 3 - i;
+                s32 idx = 3 - k;
                 *(f32*)(p + 0xe0 + idx * 4) = lbl_805436A4;
-                u8* alpha = p + idx * 9;
-                names = (u64*)(base + 0x530);
-                names += idx * 9;
-                for (int k = 0; k < 9; k++, alpha++, names++) {
-                    pane = (*(J2DPane**)(p + 8))->search(*names);
-                    f32 value = alpha[0x2fe];
-                    value *= lbl_80543664;
-                    pane->setAlpha((u8)value);
-                }
+                MenuFadeLinkPanes803E(p, sPlayerTags[idx], menu->playerAlpha[idx], 9, 0.0f);
             }
         }
-        i++;
     }
     if (*(s16*)(p + 0x254) >= 23) {
-        int j;
-        for (j = 0, i = 0; i < 4; i++, j += 2) {
+        for (s32 i = 0; i < 4; i++) {
             if (i < *(s32*)(p + 0x1bc) + 1) {
                 lbl_8053AAF8[0x82] |= (u8)(1 << i);
                 u8* q = lbl_8053AAF8;
-                q[0x83] &= ~(u8)(3 << j);
-                q[0x83] |= (u8)(1 << j);
+                q[0x83] &= ~(u8)(3 << (i * 2));
+                q[0x83] |= (u8)(1 << (i * 2));
             } else {
                 lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
-                lbl_8053AAF8[0x83] &= ~(u8)(3 << j);
+                lbl_8053AAF8[0x83] &= ~(u8)(3 << (i * 2));
             }
         }
         if (*(s32*)(p + 0x1d0) == *(s32*)(p + 0x1bc) + 1) {
