@@ -2,7 +2,7 @@
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
 
-extern "C" void fn_801D9C58(char* this_, s32 newState);
+extern "C" void t84SetState(char* this_, s32 newState);
 extern "C" {
 }
 extern const f32 lbl_8053F1CC;
@@ -53,7 +53,7 @@ extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
 extern "C" void fn_801D8400(void* this_) {
     s32 state = *(s32*)((char*)this_ + 0x248);
     if (state < 8) {
-        fn_801D9C58((char*)this_, 8);
+        t84SetState((char*)this_, 8);
     }
 }
 
@@ -447,21 +447,21 @@ extern "C" void fn_801D8B28(char* p) {
     switch(I(p,0x248)) {
     case 0:
         if(fn_801CD228((void*)I(p,4))) {
-            if(t84NearPlayer(p)<4 && fn_801F68E0(GetActorPool())!=0) fn_801D9C58(p,1);
+            if(t84NearPlayer(p)<4 && fn_801F68E0(GetActorPool())!=0) t84SetState(p,1);
         }
         break;
     case 1:
-        if(I(p,0x24c)>=180) fn_801D9C58(p,2);
+        if(I(p,0x24c)>=180) t84SetState(p,2);
         break;
     case 2:
-        if(U(p,0x2bc)&1) fn_801D9C58(p,3);
+        if(U(p,0x2bc)&1) t84SetState(p,3);
         break;
     case 3:
         if(U(p,0x2bc)&1) {
             fn_801F6884(GetActorPool());
             Sound_StartBgm(gSoundMgr,0x1000004,1,0);
             H(p,0x33a)=RandomInt(481)+600;
-            fn_801D9C58(p,4);
+            t84SetState(p,4);
         } else if(I(p,0x24c)==6) {
             U(p,0x230)&=~0x4000;
             t84SpawnIchlMin(p);
@@ -471,14 +471,14 @@ extern "C" void fn_801D8B28(char* p) {
         H(p,0x33a)--;
         if(H(p,0x33a)==0) {
             H(p,0x33a)=RandomInt(481)+600;
-            if(t84CanSpawn(p)) fn_801D9C58(p,6);
+            if(t84CanSpawn(p)) t84SetState(p,6);
         }
         break;
     case 5:case 6:
-        if(U(p,0x2bc)&1) fn_801D9C58(p,7);
+        if(U(p,0x2bc)&1) t84SetState(p,7);
         break;
     case 7:
-        if(U(p,0x2bc)&1) fn_801D9C58(p,4);
+        if(U(p,0x2bc)&1) t84SetState(p,4);
         else if(I(p,0x24c)==6) {
             t84SpawnIchlMin(p);
         }
@@ -488,7 +488,7 @@ extern "C" void fn_801D8B28(char* p) {
             F(p,0x10)=F(p,0x2d0);
             fn_802D79E8(fn_802D6A9C(),I(p,4),0,lbl_8053F1FC,lbl_8053F1CC);
             fn_80134DE4(lbl_8053AAF8,2,0);
-            fn_801D9C58(p,9);
+            t84SetState(p,9);
         }
         break;
     case 9:
@@ -496,26 +496,26 @@ extern "C" void fn_801D8B28(char* p) {
             t84PickTarget(p);
             if(t84TargetLeft(p)) U(p,0x230)|=0x2000;
             else U(p,0x230)&=~0x2000;
-            fn_801D9C58(p,10);
+            t84SetState(p,10);
         }
         break;
     case 10:
-        if(U(p,0x2bc)&1) {fn_801E6234(p);fn_801D9C58(p,11);}
+        if(U(p,0x2bc)&1) {fn_801E6234(p);t84SetState(p,11);}
         break;
     case 11: fn_801D9960(p);break;
     case 12:
-        if(U(p,0x2bc)&1) {U(p,0x230)^=0x2000;fn_801D9C58(p,11);}
+        if(U(p,0x2bc)&1) {U(p,0x230)^=0x2000;t84SetState(p,11);}
         break;
     case 13:
-        if(U(p,0x2bc)&1) fn_801D9C58(p,14);
+        if(U(p,0x2bc)&1) t84SetState(p,14);
         break;
     case 14:
         if(U(p,0x2bc)&1) {
             if(t84FindPlayer(p)>=0) {
-                if(B(p,0x33e)<2 || (B(p,0x33e)<3 && t84Random()<lbl_8053F210)) {fn_801D9C58(p,14);break;}
+                if(B(p,0x33e)<2 || (B(p,0x33e)<3 && t84Random()<lbl_8053F210)) {t84SetState(p,14);break;}
             }
             t84PickTarget(p);
-            if(t84NeedTurn(p)) fn_801D9C58(p,12);else fn_801D9C58(p,11);
+            if(t84NeedTurn(p)) t84SetState(p,12);else t84SetState(p,11);
             B(p,0x33e)=0;
         } else if(I(p,0x24c)==10) {
             u8 spawned = fn_801D95F4(p);
@@ -526,7 +526,7 @@ extern "C" void fn_801D8B28(char* p) {
         }
         break;
     case 15:
-        if(U(p,0x2bc)&1) fn_801D9C58(p,16);
+        if(U(p,0x2bc)&1) t84SetState(p,16);
         break;
     case 16:
         Actor_PlaySound(p,0x40059,0);
@@ -534,16 +534,16 @@ extern "C" void fn_801D8B28(char* p) {
             F(p,0x10)=F(p,0x2d0);
             fn_802D79E8(fn_802D6A9C(),I(p,4),0,lbl_8053F214,lbl_8053F1CC);
             fn_80134DE4(lbl_8053AAF8,2,0);
-            fn_801D9C58(p,17);
+            t84SetState(p,17);
         }
         break;
     case 17:
-        if(H(p,0x336)==0) fn_801D9C58(p,18);
+        if(H(p,0x336)==0) t84SetState(p,18);
         break;
     case 18:
         if(U(p,0x2bc)&1) {
             t84PickTarget(p);
-            if(t84NeedTurn(p)) fn_801D9C58(p,12);else fn_801D9C58(p,11);
+            if(t84NeedTurn(p)) t84SetState(p,12);else t84SetState(p,11);
         }
         break;
     case 19:
@@ -551,7 +551,7 @@ extern "C" void fn_801D8B28(char* p) {
             ReleaseEmitter(*(void**)(p+0x2c8));ReleaseEmitter(*(void**)(p+0x2cc));
             *(void**)(p+0x2c8)=0;*(void**)(p+0x2cc)=0;
             ((Slot11*)p)->slot8(0,lbl_8053F1CC,lbl_8053F1D0);
-            fn_801D9C58(p,20);
+            t84SetState(p,20);
         }
         break;
     case 20:break;
@@ -575,9 +575,9 @@ extern "C" void fn_801D85B0(char* p) {
         } else {
             t84PickTarget(p);
             if (t84NeedTurn(p)) {
-                fn_801D9C58(p, 0xc);
+                t84SetState(p, 0xc);
             } else {
-                fn_801D9C58(p, 0xb);
+                t84SetState(p, 0xb);
             }
         }
         break;
@@ -723,7 +723,7 @@ static inline void t84ResetTarget(char* p, f32 v) {
 }
 
 // Enters a boss state, applying its animation, sound, effects, and timer resets.
-extern "C" void fn_801D9C58(char* boss, s32 nextState) {
+extern "C" void t84SetState(char* boss, s32 nextState) {
     *(u16*)(boss + 0x336) = 0;
     if (*(s32*)(boss + 0x248) == 0x11) {
         *(u32*)(boss + 0x230) &= ~0x80;
@@ -882,7 +882,7 @@ extern "C" void fn_801D9960(char* p) {
     }
     if (*(u16*)(p + 0x33c) == 0) {
         if (t84FindPlayer(p) >= 0 && FrameAnim_IsLoopEnding(p + 0x2a8)) {
-            fn_801D9C58(p, 0xd);
+            t84SetState(p, 0xd);
         }
     }
     if (*(s32*)(p + 0x248) == 0xb) {
@@ -890,7 +890,7 @@ extern "C" void fn_801D9960(char* p) {
         if (*(u16*)(p + 0x338) == 0) {
             t84PickTarget(p);
             if (t84NeedTurn(p)) {
-                fn_801D9C58(p, 0xc);
+                t84SetState(p, 0xc);
             }
         }
     }

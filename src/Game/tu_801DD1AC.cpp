@@ -10,7 +10,7 @@ extern "C" void fn_80237948(s32, void*);
 extern "C" u8 fn_801EAC20(void*, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_801E62D4(void*);
-extern "C" void fn_801D9C58(void*, s32);
+extern "C" void t84SetState(void*, s32);
 extern const u8 lbl_8053F1C8;
 extern const f32 lbl_8053F38C;
 extern const f32 lbl_8053F3B4;
@@ -64,7 +64,7 @@ static inline void onPlayerHit(u8* p) {
             f32 scale = 2.0f;
             *(f32*)(p + 0x3c) = vx * scale;
             *(f32*)(p + 0x40) *= scale;
-            fn_801D9C58(p, 15);
+            t84SetState(p, 15);
         }
     }
 }
@@ -72,7 +72,7 @@ extern const f32 lbl_8053F3A4;
 extern const f32 lbl_8053F3A8;
 extern const f32 lbl_8053F3AC;
 extern const f32 lbl_8053F3B0;
-extern "C" void fn_801D9C58(void*, s32);
+extern "C" void t84SetState(void*, s32);
 
 extern const f32 lbl_8053F388;
 extern const f32 lbl_8053F38C;
@@ -185,7 +185,7 @@ extern "C" u8 fn_801DD410(u8* p) {
         *(f32*)(p + 0x64) = lbl_8053F3A8;
         *(f32*)(p + 0x68) = lbl_8053F3AC;
         *(f32*)(p + 0x6c) = lbl_8053F3B0;
-        if (fn_801F285C(p, 0, 0, 1, -1) >= 0) fn_801D9C58(p, 5);
+        if (fn_801F285C(p, 0, 0, 1, -1) >= 0) t84SetState(p, 5);
         *(f32*)(p + 0x60) = x0;
         *(f32*)(p + 0x64) = y0;
         *(f32*)(p + 0x68) = x1;
@@ -218,7 +218,7 @@ extern "C" u8 fn_801DD410(u8* p) {
         if (hit) {
             *(s32*)(p + 0x108) = 0;
             onPlayerHit(p);
-            fn_801D9C58(p, 19);
+            t84SetState(p, 19);
         }
         *(f32*)(p + 0x60) = x0;
         *(f32*)(p + 0x64) = y0;
@@ -233,7 +233,7 @@ extern "C" u8 fn_801DD410(u8* p) {
             }
             if (hit) {
                 onPlayerHit(p);
-                if (*(s32*)(p + 0x108) <= 0) fn_801D9C58(p, 19);
+                if (*(s32*)(p + 0x108) <= 0) t84SetState(p, 19);
             }
         }
         break;
@@ -320,7 +320,7 @@ extern "C" u8 fn_801DDBE4(u8* boss) {
         *(f32*)(boss + 0x68) = 40.0f;
         *(f32*)(boss + 0x6c) = 50.0f;
         s32 overlapHandle = fn_801F82CC(GetActorPool(), boss, boss[0x195], lbl_8053F3CC);
-        if (overlapHandle >= 0 && overlapHandle != *(s32*)(boss + 0x198)) fn_801D9C58(boss, 5);
+        if (overlapHandle >= 0 && overlapHandle != *(s32*)(boss + 0x198)) t84SetState(boss, 5);
         *(f32*)(boss + 0x60) = savedMinX;
         *(f32*)(boss + 0x64) = savedMinY;
         *(f32*)(boss + 0x68) = savedMaxX;
@@ -355,10 +355,10 @@ extern "C" u8 fn_801DDBE4(u8* boss) {
                         f32 scale = 2.0f;
                         *(f32*)(boss + 0x3c) = horizontalVelocity * scale;
                         *(f32*)(boss + 0x40) *= scale;
-                        fn_801D9C58(boss, 15);
+                        t84SetState(boss, 15);
                     }
                 }
-                if (*(s32*)(boss + 0x108) <= 0) fn_801D9C58(boss, 19);
+                if (*(s32*)(boss + 0x108) <= 0) t84SetState(boss, 19);
             } else if (fn_801EAC54(boss + 0x1dc, *(s32*)(overlappingActor + 0x198))) {
                 Actor_PlaySound(boss, 0x400d1, 0);
                 switch (*(u32*)(overlappingActor + 0x1a0)) {
@@ -379,7 +379,7 @@ extern "C" s32 fn_8023AE34(f32* pos, s32 arg, f32* out);
 extern "C" s32 fn_8023AA18(f32* pos, s32 arg, f32* out);
 extern "C" s32 FindPlayerTouchingBox(f32* pos, s32 arg, f32* out);
 extern "C" s32 fn_8023AD54(f32* pos, s32 arg, f32* out);
-extern "C" void fn_801D9C58(void* this_, s32 state);
+extern "C" void t84SetState(void* this_, s32 state);
 extern const f32 lbl_8053F3B0;
 extern const f32 lbl_8053F3A8;
 extern const f32 lbl_8053F3AC;
@@ -413,7 +413,7 @@ extern "C" s32 fn_801DE018(char* this_) {
             }
         }
         if (res >= 0) {
-            fn_801D9C58(this_, 5);
+            t84SetState(this_, 5);
             r = 1;
         }
     }
