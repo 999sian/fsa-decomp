@@ -14,45 +14,25 @@ extern "C" void fn_8030C210(void* g, f32* v);
 // NEW ACTOR (vtable lbl_804A6550). Two trivial vtable-slot stubs, both return 0.
 extern "C" {
 #pragma gen_fsel on
-static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
-static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
-static inline f32 kepoMaxR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
-static inline f32 kepoMinR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
-static inline bool kepoClampIn(JGeometry::TVec3<f32>& pos, const f32* rect) {
-    bool in = false;
-    f32 d = 0.001f + rect[1] - pos.y;
+static inline f32 kepoMaxR(f32 value, f32 limit) {
+    f32 d = limit - value;
     if (d >= 0.0f) {
-        d = 0.001f + rect[1];
+        d = limit;
     } else {
-        d = pos.y;
+        d = value;
     }
-    pos.y = d;
-    pos.x = kepoMaxR(pos.x, 0.001f + rect[0]);
-    pos.x = kepoMinR(pos.x, rect[2] - 0.001f);
-    if (pos.x >= rect[0] && pos.y >= rect[1] && pos.x < rect[2] && pos.y < rect[3]) {
-        in = true;
-    }
-    return in;
+    return d;
 }
-static inline bool kepoClampInR(JGeometry::TVec3<f32>& pos, const f32* rect) {
-    bool in = false;
-    pos.y = kepoMaxR(pos.y, 0.001f + rect[1]);
-    pos.x = kepoMaxR(pos.x, 0.001f + rect[0]);
-    pos.x = kepoMinR(pos.x, rect[2] - 0.001f);
-    if (pos.x >= rect[0] && pos.y >= rect[1] && pos.x < rect[2] && pos.y < rect[3]) {
-        in = true;
+static inline f32 kepoMinR(f32 value, f32 limit) {
+    f32 d = limit - value;
+    if (d >= 0.0f) {
+        d = value;
+    } else {
+        d = limit;
     }
-    return in;
+    return d;
 }
-static inline f32 kepoMaxN(f32 b, f32 a) { return kepoMaxR(b, a); }
-static inline f32 kepoMaxM(f32 b, f32 a) { f32 r = kepoMaxR(b, a); return r; }
-static inline f32 kepoDiff(f32 a, f32 b) { return a - b; }
-static inline f32 kepoMaxP(f32 b, f32 a) { f32 d = kepoDiff(a, b); if (d >= 0.0f) d = a; else d = b; return d; }
-static inline f32 kepoMaxQ(f32 b, f32 a) { if (kepoDiff(a, b) >= 0.0f) b = a; return b; }
-static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
-static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
-static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
-static inline void kepoSetMin(f32& v, f32 a) { v = a >= v ? v : a; }
+static inline f32 kepoMaxN(f32 value, f32 limit) { return kepoMaxR(value, limit); }
 #pragma opt_propagation off
 extern "C" void fn_80218CF4(u8* self) {
     if (*(s32*)(self + 0x2b4) == 0 || *(s32*)(self + 0x2b4) == 3) {
@@ -189,13 +169,13 @@ static inline KepoProgress* kepoProgress() { KepoProgress* p = (KepoProgress*)lb
 #pragma opt_propagation on
 #pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
-    ItemBase_Init(self);
-    KepoProgress* cur = kepoProgress();
-    s32 a = cur->stage;
-    s32 b = cur->area;
-    bool flag = kepoStageFlag(a, b);
-    bool bVar1 = ((u8*)GetAreaManager())[0x131f9];
     s32 v2;
+    u8 bVar1;
+    u32 flag;
+
+    ItemBase_Init(self);
+    flag = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area) != 0;
+    bVar1 = ((u8*)GetAreaManager())[0x131f9] != 0;
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
     {
@@ -205,7 +185,7 @@ extern "C" void fn_80219E4C(u8* self) {
     }
     *(s32*)(self + 0x2b0) = (*(u32*)(self + 0x90) >> 25) & 0x1f;
 
-    if (cur->stage == 0 && cur->area == 0 && (*(u32*)(self + 0x90) >> 31) != 0) {
+    if (kepoProgress()->stage == 0 && kepoProgress()->area == 0 && (*(u32*)(self + 0x90) >> 31) != 0) {
         *(u32*)(self + 0x230) |= 0x10000;
     }
     if ((*(u32*)(self + 0x90) >> 19) & 1) {
