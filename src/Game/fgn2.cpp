@@ -619,6 +619,7 @@ extern "C" void fn_80187530(char* this_) {
     case 12: {
         s32 kind;
         s32 sel;
+        char* o;
         Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
         pos.x -= lbl_8053E07C;
         pos.y -= lbl_8053E080;
