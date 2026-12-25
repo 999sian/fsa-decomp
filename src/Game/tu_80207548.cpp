@@ -183,8 +183,8 @@ extern const u8 lbl_8053F8C8[4];
 
 // Removes v from the first `count` entries of pool, shrinking count when it was there.
 static inline void tu80207548_removeFromPool(s32* pool, s32& count, s32 v) {
-    bool found = false;
     s32* q = pool;
+    bool found = false;
     if (count > 0) {
         for (s32 j = 0; j < count; j++, q++) {
             if (!found) {
