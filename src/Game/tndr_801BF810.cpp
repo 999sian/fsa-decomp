@@ -302,7 +302,14 @@ extern "C" void fn_801C0634(char* this_) {
     typedef JGeometry::TVec2<f32> Vec2;
     Vec2 delta;
     Vec2 target;
-    delta = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
+    f32 offset[2];
+    f32* dp = offset;
+    dp[0] = *(f32*)(this_ + 0x2b8);
+    dp[1] = *(f32*)(this_ + 0x2bc);
+    dp[0] -= *(f32*)(this_ + 0x2c0);
+    dp[1] -= *(f32*)(this_ + 0x2c4);
+    delta.x = dp[0];
+    delta.y = dp[1];
     delta.normalize();
     delta.scale(*(f32*)(this_ + 0x2ac));
 
@@ -313,12 +320,24 @@ extern "C" void fn_801C0634(char* this_) {
     }
     fn_801CD8E4((f32*)(this_ + 0x2c0), target.x, lbl_8053ED30, lbl_8053ED34);
     fn_801CD8E4((f32*)(this_ + 0x2c4), target.y, lbl_8053ED30, lbl_8053ED34);
-    target = *(Vec2*)(this_ + 0x2c0) + delta;
+    f32 next[2];
+    f32* np = next;
+    np[0] = *(f32*)(this_ + 0x2c0);
+    np[1] = *(f32*)(this_ + 0x2c4);
+    np[0] += delta.x;
+    np[1] += delta.y;
+    target.x = np[0];
+    target.y = np[1];
     fn_801CD8E4((f32*)(this_ + 0x2b8), target.x, lbl_8053ED78, lbl_8053ED34);
     fn_801CD8E4((f32*)(this_ + 0x2bc), target.y, lbl_8053ED78, lbl_8053ED34);
 
-    Vec2 diff = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
-    f32 dy = diff.y;
+    f32 diff[2];
+    f32* fp = diff;
+    fp[0] = *(f32*)(this_ + 0x2b8);
+    fp[1] = *(f32*)(this_ + 0x2bc);
+    fp[0] -= *(f32*)(this_ + 0x2c0);
+    fp[1] -= *(f32*)(this_ + 0x2c4);
+    f32 dy = fp[1];
     f32 dist;
     if (*(s32*)(this_ + 0x2a8) >= 0) {
         dist = JMAFastSqrt(Enemy_PlayerDistSqXY(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc));
@@ -348,10 +367,20 @@ extern "C" void fn_801C0634(char* this_) {
     if (*(u32*)(this_ + 0x230) & 0x2000) {
         ang = -ang;
     }
-    s16 na = -ang;
-    f32 sn = JMASSin(na);
-    f32 cs = JMASCos(na);
-    *(Vec2*)(this_ + 0x2b8) = *(Vec2*)(this_ + 0x2c0) + Vec2(diff.x * cs - dy * sn, diff.x * sn + dy * cs);
+    f32 cs;
+    f32 sn;
+    sn = JMath::sincosTable_.mTable[(u16)-ang >> 5].first;
+    cs = JMath::sincosTable_.mTable[(u16)-ang >> 5].second;
+    f32 out[2];
+    f32* op = out;
+    f32 rx = fp[0] * cs - dy * sn;
+    f32 ry = fp[0] * sn + dy * cs;
+    op[0] = *(f32*)(this_ + 0x2c0);
+    op[1] = *(f32*)(this_ + 0x2c4);
+    op[0] += rx;
+    op[1] += ry;
+    *(f32*)(this_ + 0x2b8) = op[0];
+    *(f32*)(this_ + 0x2bc) = op[1];
 }
 #pragma opt_dead_code reset
 extern "C" void fn_801D01A0(void* this_, void* target, f32 maxd, f32* out);
