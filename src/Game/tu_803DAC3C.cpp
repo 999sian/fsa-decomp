@@ -451,7 +451,6 @@ extern "C" void fn_803DD93C(void* self_)
 // These are the pieces of lbl_804774C8 (+0x000, +0x190, +0x1c0, +0x248, +0x2e8, +0x368, +0x390).
 // Only its first 0x200 bytes are transcribed: every tag after 'Pmadb05' is still 0 here
 // and must be read from the game before this file can be linked.
-#define FSA_PANE_TAGS_DEFINED
 static const u64 sWindowPaneTags[50] = {
     'Pmov01', 'Pexbk02', 'Pexbk01', 'Pexb07', 'Pexb06', 'Pexb05', 'Pexb04', 'Pexb03', 'Pexb02', 'Pexb01',
     'Pmf06', 'Pmf05', 'Pmf04', 'Pmf03', 'Pmf02', 'Pmf01', 'Wgbco01', 'Pogb02', 'Pogb01', 'Tagb02',
@@ -491,18 +490,17 @@ static inline void animateMenuPaneRow(u8* self) {
         fn_80402B10(*(void**)(cur + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
     }
 }
+#pragma opt_propagation off
 extern "C" void fn_803DD970(u8* self)
 {
-    u64* tbl;
+    u8* cur;
+    int index;
     s32 k;
     void** q;
     u8 r28 = 0;
     u8 r27 = 0;
     s32 j;
     s32 i;
-    void** pp;
-    s32 n;
-    u64* pair;
     s32 buf[2];
     s32* p;
     s32 v;
@@ -512,17 +510,13 @@ extern "C" void fn_803DD970(u8* self)
     f32 phase;
     void* obj;
 
-    s16 frame = *(s16*)(self + 0x9c);
-    tbl = lbl_804774C8;
-    *(s16*)(self + 0x9c) = frame + 1;
+    *(s16*)(self + 0x9c) = *(s16*)(self + 0x9c) + 1;
     p = buf;
     for (v = 0; v < 2; v++) {
         if (self[0x9e] != v) *p++ = v;
     }
     if (*(s16*)(self + 0x9c) > 0) {
         r28 = fn_80402B10(*(void**)(self + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
-        u8* cur;
-        int index;
         cur = self + 4;
         for (index = 1; index < 7; index++, cur += 4) {
             fn_80402B10(*(void**)(cur + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
@@ -532,7 +526,7 @@ extern "C" void fn_803DD970(u8* self)
             t = 20;
         }
         f31 = 1.0f - (f32)(t * t) / lbl_80543618;
-        u64* pair = tbl;
+        const u64* pair = sWindowPaneTags;
         for (s32 n = 0; n < 50; n++) {
             if (n == 0) {
                 obj = *(void**)(self + 0x8);
@@ -557,7 +551,7 @@ extern "C" void fn_803DD970(u8* self)
             phase = (f32)(t * t) / lbl_80543618;
             if (j == 0) {
                 f30 = lbl_805435E8 - phase;
-                u64* pair = tbl + 109;
+                const u64* pair = sStartPaneTags;
                 for (i = 0; i < 5; i++) {
                     obj = *(void**)(self + 0x4);
                     obj = ((J2DScreen*)obj)->search(*pair);
@@ -566,7 +560,7 @@ extern "C" void fn_803DD970(u8* self)
                 }
             } else {
                 f30 = lbl_805435E8 - phase;
-                u64* pair = tbl + 114;
+                const u64* pair = sBackPaneTags;
                 for (i = 0; i < 5; i++) {
                     obj = *(void**)(self + 0x4);
                     obj = ((J2DScreen*)obj)->search(*pair);
@@ -590,7 +584,7 @@ extern "C" void fn_803DD970(u8* self)
         f30 = (f32)(t * t) / lbl_80543618;
         switch (buf[0]) {
         case 0: {
-            u64* pair = tbl + 56;
+            const u64* pair = sAdventurePaneTags;
             for (s32 i = 0; i < 17; i++) {
                 obj = *(void**)(self + 0x4);
                 obj = ((J2DScreen*)obj)->search(*pair);
@@ -600,7 +594,7 @@ extern "C" void fn_803DD970(u8* self)
             break;
         }
         case 1: {
-            u64* pair = tbl + 73;
+            const u64* pair = sBattlePaneTags;
             for (s32 i = 0; i < 20; i++) {
                 obj = *(void**)(self + 0x4);
                 obj = ((J2DScreen*)obj)->search(*pair);
@@ -618,7 +612,7 @@ extern "C" void fn_803DD970(u8* self)
             t = 15;
         }
         f30 = (f32)(t * t) / lbl_80543624;
-        u64* pair = tbl + 50;
+        const u64* pair = sModePaneTags;
         for (s32 i = 0; i < 6; i++) {
             obj = *(void**)(self + 0x4);
             obj = ((J2DScreen*)obj)->search(*pair);
@@ -643,7 +637,7 @@ extern "C" void fn_803DD970(u8* self)
         *(s32*)(self + 0x90) = 1;
     }
 }
-
+#pragma opt_propagation reset
 extern "C" s32 lbl_8053AD30;
 extern "C" s32 lbl_8053AAF8;
 extern "C" s32 gSoundMgr;
