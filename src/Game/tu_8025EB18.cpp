@@ -42,7 +42,7 @@ u8 fn_801F36D4(char*, s32);
 s32 fn_8022F340(u32);
 bool Player_IsLinked(char*);
 s32 fn_802486A0(char*);
-void fn_80248FF0(char*);
+void Player_ReleaseHeld(char*);
 void fn_8024F0E8(char*, s32);
 u8 Player_RequestState(char*, s32);
 void fn_80258BBC(char*);
@@ -703,7 +703,7 @@ extern "C" bool fn_80260048(char* p, s32 id) {
     if (!(u8)fn_80270A8C(p))
         return false;
     S32(p, 0xd70) = id;
-    fn_80248FF0(p);
+    Player_ReleaseHeld(p);
     return true;
 }
 
@@ -736,7 +736,7 @@ extern "C" u8 fn_802600A0(char* p, u32 id) {
     } else {
         return 0;
     }
-    fn_80248FF0(p);
+    Player_ReleaseHeld(p);
     return 1;
 }
 

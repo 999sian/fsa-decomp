@@ -3265,7 +3265,7 @@ void fn_80248E94(char* p, u8 on) {
         U8(p, 0x1217) = 0;
     }
 }
-void fn_80248FF0(char* p) {
+void Player_ReleaseHeld(char* p) {
     void* base = GetActorPool();
     char* found = (char*)ActorPool_GetByHandle(base, S32(p, 0x1230));
     if (found != 0) {

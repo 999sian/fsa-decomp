@@ -207,7 +207,7 @@ extern "C" u8 fn_8025FCC8(char*);
 extern "C" u8 fn_8022F478(s32);
 extern "C" void fn_803020C8(s32, s32, s32, u8);
 extern "C" void fn_80230E1C(s32, s32);
-extern "C" void fn_80248FF0(char*);
+extern "C" void Player_ReleaseHeld(char*);
 
 inline void fn_80290070_warpTo(char* p, const JGeometry::TVec3<f32>* b) {
     S32(p, 0xce0) = S32(p, 0x3b4);
@@ -586,7 +586,7 @@ notify:
     if (S32(p, 0xcf4) == 0x1f) {
         fn_80248004(p, 5, 1);
     }
-    fn_80248FF0(p);
+    Player_ReleaseHeld(p);
     return true;
 }
 #pragma opt_common_subs reset

@@ -102,7 +102,7 @@ f32 fn_8024712C(Player*);
 f32 fn_80247330(Player*);
 void fn_8024B9E8(Player*);
 void fn_8024BAEC(Player*);
-void fn_80248FF0(Player*);
+void Player_ReleaseHeld(Player*);
 void fn_8024B274(Player*);
 void fn_8023FBF0(Player*);
 void IncrementField_0x1224(Player*);
@@ -690,7 +690,7 @@ int fn_8022CCAC(int index)
 void fn_8022CD48(int index)
 {
     if (lbl_8053AC90 == NULL) return;
-    if (isPlayerEnabled(index)) fn_80248FF0(lbl_8053AC90->players[index]);
+    if (isPlayerEnabled(index)) Player_ReleaseHeld(lbl_8053AC90->players[index]);
 }
 
 int fn_80241380(Player*);
