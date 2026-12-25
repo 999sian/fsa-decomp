@@ -329,10 +329,10 @@ static inline int GetConnectedPadCount() {
     return count;
 }
 
-static inline int GetConnectedPadCountOf(char* sys) {
-    int count=0;
+static inline u8 GetConnectedPadCountU8() {
+    u8 count=0;
     for (int i=0;i<4;++i) {
-        if (((*(u8*)(sys+0x82) & (u8)(1<<i))!=0)==1) count++;
+        if (IsPadConnected(i)==1) count++;
     }
     return count;
 }
