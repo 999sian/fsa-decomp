@@ -2576,37 +2576,6 @@ static inline void IntroSetAlphasC(Menu_Intro* p, const u64* tags, const u8* alp
     }
 }
 
-static inline void IntroSetAlphasD(Menu_Intro* p, const u64* tags, const u8* alpha, const s32 count, const f32 factor) {
-    if (p->cur < 2) {
-        for (s32 k = 0; k < count; k++) {
-            p->screens[p->cur]->search(tags[k])->setAlpha((u8)((f32)alpha[k] * factor));
-        }
-    }
-}
-
-static inline f32 IntroPanelX(Menu_Intro* p, const u64* tags) {
-    return p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
-}
-
-static inline void IntroMovePanel(Menu_Intro* p, const u64* tags, const f32 x, const f32 offset) {
-    p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
-}
-
-static inline void IntroMovePanelV(Menu_Intro* p, const u64* tags, f32 x, f32 offset) {
-    p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
-}
-
-static inline void IntroSlideOutAll(Menu_Intro* p, const f32 offset) {
-    for (s32 i = 0; i < p->count; i++) {
-        IntroMovePanel(p, sIntroPanelTags[i], IntroPanelX(p, sIntroPanelTags[i]), offset);
-    }
-}
-
-static inline void IntroSlideOut(Menu_Intro* p, const u64* tags, const f32& offset) {
-    f32 x = p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
-    p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
-}
-
 extern TagPair lbl_804762D0[];
 extern u8 lbl_8050DB0C[];
 extern "C" u8 fn_80389BF0(s32 idx, s32 id);
