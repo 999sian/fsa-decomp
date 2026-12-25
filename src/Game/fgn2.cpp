@@ -1023,18 +1023,17 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (hit || *(s32*)(this_ + 0x108) == 0) {
-            char* q;
             char* o = fn_8015445C(*(s32*)(this_ + 0x274));
-            for (i = 0, q = this_; i < 4; i++, q += 4) {
-                void* e = *(void**)(q + 0x2f4);
+            for (i = 0; i < 4; i++) {
+                void* e = ((void**)(this_ + 0x2f4))[i];
                 if (e != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                    *(void**)(q + 0x2f4) = 0;
+                    ((void**)(this_ + 0x2f4))[i] = 0;
                 }
-                e = *(void**)(q + 0x304);
+                e = ((void**)(this_ + 0x304))[i];
                 if (e != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                    *(void**)(q + 0x304) = 0;
+                    ((void**)(this_ + 0x304))[i] = 0;
                 }
             }
             if (*(u32*)(this_ + 0x90) == 10) {
