@@ -225,6 +225,19 @@ extern const f32 lbl_80541D50;
 extern const f32 lbl_80541D54;
 
 extern "C" u32 fn_801F6874(void*);
+
+struct GnldRandomGame {
+    u8 pad00[0xb4];
+    GnldRandom mRandom; // 0xB4
+
+    f32 randf() { return mRandom.get_ufloat_1(); }
+};
+#define gGnldGame ((GnldRandomGame*)lbl_8053AAF8)
+
+// How hard the rupees are thrown, from the spawn parameter's strength.
+static inline f32 gnldThrowScale(u8* p) {
+    return lbl_80541D1C * (f32)*(s32*)(p + 0x23c) + lbl_80541D18;
+}
 // Highest reward tier (from `tier` down) whose cost still fits in `remaining`.
 static inline s32 gnldPickTier(const s32* costs, s32 tier, s32 remaining) {
     for (s32 i = tier; i > 0; i--) {
