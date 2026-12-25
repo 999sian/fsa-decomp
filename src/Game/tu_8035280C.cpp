@@ -49,9 +49,6 @@ extern "C" void fn_8043D874(void*,s32,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" void* GetAreaManager();
 extern "C" void fn_8013A884(u32*);
-inline f32 turtleRand() {
-    return ((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_1();
-}
 struct TurtleGame {
     u8 pad00[0xB4];
     JMARandFast mRandom; // 0xB4
