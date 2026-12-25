@@ -2289,6 +2289,45 @@ static inline void clearStageFlagsTail() {
         }
     }
 }
+#define CLEAR_STAGE_FLAGS_V(name, TI, TJ, TK, TV) \
+static inline void name() { \
+    for (TI i = 0; i < 10; i++) { \
+        for (TJ j = 0; j < 10; j++) { \
+            for (TK k = 0; k < 8; k++) { \
+                roomArrays()->flags1048[i][j][k] = (TV)0; \
+            } \
+        } \
+    } \
+    for (int i = 0; i < 8; i++) { \
+        for (int j = 0; j < 64; j++) { \
+            setRoomValue2948(i, j, 0); \
+        } \
+    } \
+    for (int i = 0; i < 4; i++) { \
+        for (int j = 0; j < 128; j++) { \
+            setRoomFlag2D48(i, j, 0); \
+        } \
+    } \
+    for (int i = 0; i < 10; i++) { \
+        for (int j = 0; j < 10; j++) { \
+            for (int k = 0; k < 32; k++) { \
+                setRoomFlag3548(i, j, k, 0); \
+                setRoomFlag6768(i, j, k, 0); \
+            } \
+            for (int k = 0; k < 256; k++) { \
+                roomArrays()->values9968[i][j][k] = 0; \
+            } \
+        } \
+    } \
+}
+CLEAR_STAGE_FLAGS_V(csfA, int, int, int, u64)
+CLEAR_STAGE_FLAGS_V(csfB, u32, int, int, u64)
+CLEAR_STAGE_FLAGS_V(csfC, s32, s32, s32, u64)
+CLEAR_STAGE_FLAGS_V(csfD, int, int, int, u32)
+CLEAR_STAGE_FLAGS_V(csfE, int, int, int, s64)
+CLEAR_STAGE_FLAGS_V(csfF, int, u32, u32, u64)
+CLEAR_STAGE_FLAGS_V(csfG, int, int, int, int)
+CLEAR_STAGE_FLAGS_V(csfH, u8, u8, u8, u64)
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
     for (int i = 0; i < 10; i++) {
