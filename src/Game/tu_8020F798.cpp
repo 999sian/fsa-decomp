@@ -31,7 +31,7 @@ struct Tu8020F80CResMgr {
     virtual void* get(u32 type, const char* name);
 };
 
-extern "C" void fn_8020F798(char* self)
+extern "C" void CarryItem_Draw(char* self)
 {
     JGeometry::TVec3f v(*(JGeometry::TVec3f*)(self + 0xc));
     CarryItem_DrawFrame(self, lbl_8046A238[*(int*)(self + 0x350)].p + *(int*)(self + 0x280));
