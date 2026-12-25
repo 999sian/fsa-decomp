@@ -297,7 +297,7 @@ static inline void MGYA_SavePlayers(MGYA* t) {
     }
 }
 static inline void MGYA_ResetAll(MGYA* t) {
-    for (int i = 0; i < 4; i++) fn_802308E0(i);
+    MGYA_ResetPlayers();
     for (int i = 0; i < 4; i++) {
         t->m25C[i] = 0;
         t->m260[i] = 0;
@@ -354,11 +354,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             s32 handle0 = this_->m198;
             s32 room0 = this_->m04;
             if (fn_8038AD24(this_->m238, id0, handle0, room0, (temp0 = pos, temp0), 0)) {
-                MGYA_ResetPlayers();
-                for (int i = 0; i < 4; i++) {
-                    this_->m25C[i] = 0;
-                    this_->m260[i] = 0;
-                }
+                MGYA_ResetAll(this_);
                 this_->m230 = 1;
                 Actor_GetNearestPlayerDir(this_, &dir, &dist, this_->m238 + 1);
                 if (dist < lbl_8053C150) {
@@ -559,19 +555,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
                     fn_802362C4(0, 500);
                 }
             } else {
-                s32 best = -1;
-                for (int i = 0; i < this_->m244; i++) {
-                    if (best < this_->m268[i]) best = this_->m268[i];
-                }
-                if (best != 0) {
-                    for (int i = 0; i < this_->m244; i++) {
-                        if (best == this_->m268[i]) {
-                            fn_802D7844(GetAreaManager(), 1, i);
-                        } else {
-                            fn_802D7844(GetAreaManager(), 0, i);
-                        }
-                    }
-                }
+                MGYA_AwardBest(this_);
             }
             this_->v30(0xff, 1);
         }
