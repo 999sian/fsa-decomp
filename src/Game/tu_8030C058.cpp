@@ -48,31 +48,6 @@ static inline bool fn_8030C058_inY(u8* p, f32* v) {
     return in;
 }
 
-static inline bool fn_8030C058_inX(u8* p, f32* v) {
-    bool in = false;
-    f32 x = v[0];
-    if (x >= *(f32*)(p + 0x154) && v[1] >= *(f32*)(p + 0x158) && x < *(f32*)(p + 0x15c) && v[1] < *(f32*)(p + 0x160)) {
-        in = true;
-    }
-    return in;
-}
-
-static inline bool fn_8030C058_inV(u8* p, const JGeometry::TVec2<f32>& v) {
-    bool in = false;
-    if (v.x >= *(f32*)(p + 0x154) && v.y >= *(f32*)(p + 0x158) && v.x < *(f32*)(p + 0x15c) && v.y < *(f32*)(p + 0x160)) {
-        in = true;
-    }
-    return in;
-}
-
-static inline bool fn_8030C058_inR(u8* p, const f32& x, const f32& y) {
-    bool in = false;
-    if (x >= *(f32*)(p + 0x154) && y >= *(f32*)(p + 0x158) && x < *(f32*)(p + 0x15c) && y < *(f32*)(p + 0x160)) {
-        in = true;
-    }
-    return in;
-}
-
 static inline bool fn_8030C058_add(u8* p, f32 x, f32 y) {
     bool ret = false;
     s32 n = *(s32*)(p + 0x7f0);
