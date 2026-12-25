@@ -3115,6 +3115,12 @@ extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
 extern void* lbl_8053AD30;
+static inline void setRoomTileFlags(char* p, int i, u16 value) {
+    ((RoomArrays*)p)->flags131B8[i] = value;
+}
+static inline void setRoomTileValue(char* p, int i, u8 value) {
+    p[i + 0x131DF] = value;
+}
 extern "C" void fn_802DD808(char* p) {
     f32 spawnRank[3];
     f32 spawnGBA[3];
