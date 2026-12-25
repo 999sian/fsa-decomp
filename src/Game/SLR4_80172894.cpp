@@ -161,8 +161,11 @@ extern "C" void fn_80172894(void* this_) {
     v07__5ActorFv(this_);
 }
 
+// Draws the SLR4 actor's sprite: variants 7/8 use Slr4_DrawScaled; on a GBA room
+// the sprite is drawn offset by the area's GBA view origin (with an identity
+// matrix in mode 1) and synced to the GBA, otherwise it is drawn on the TV.
 extern "C" void Slr4_Draw(void* this_) {
-    register char* p = (char*)this_;
+    register char* self = (char*)this_;
     DrawRec rec;
     f32 mtx[3][4];
 
@@ -170,18 +173,18 @@ extern "C" void Slr4_Draw(void* this_) {
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
     if (lbl_8053AB60 != 1) {
-        s32 mode = *(u32*)(p + 0x90) & 0xff;
-        if (mode == 7 || mode == 8) {
+        s32 variant = *(u32*)(self + 0x90) & 0xff;
+        if (variant == 7 || variant == 8) {
             Slr4_DrawScaled(this_);
         } else {
-            BOOL bVar1 = 0;
-            rec.ids[1] = *(u8*)(p + 0x234);
-            if (*(s32*)(p + 0x230) == 6 && *(s32*)(p + 0x264) >= 3) {
+            BOOL useMtx = 0;
+            rec.ids[1] = *(u8*)(self + 0x234);
+            if (*(s32*)(self + 0x230) == 6 && *(s32*)(self + 0x264) >= 3) {
                 rec.w30 = 0x11;
             }
-            if (*(s32*)(p + 0x4) >= 8) {
-                if (*(s32*)(p + 0x23c) == 1) {
-                    bVar1 = 1;
+            if (*(s32*)(self + 0x4) >= 8) {
+                if (*(s32*)(self + 0x23c) == 1) {
+                    useMtx = 1;
                     mtx[0][0] = lbl_8053DABC;
                     mtx[0][1] = lbl_8053DAB8;
                     mtx[0][2] = lbl_8053DAB8;
@@ -193,19 +196,19 @@ extern "C" void Slr4_Draw(void* this_) {
                     mtx[2][2] = lbl_8053DABC;
                     rec.w18 = mtx;
                 }
-                Box4 box = *(Box4*)((char*)GetAreaManager() + 0xcc);
-                Vec3f v;
-                    v.x = *(f32*)(p + 0xc);
-                    v.y = *(f32*)(p + 0x10);
-                    v.z = *(f32*)(p + 0x14);
-                    v.x += box.a;
-                    v.y += box.b;
-                if ((s32)(*(u32*)(p + 0x90) & 0xff) != 6) {
-                    fn_801EF574(lbl_80466808, (void*)(*(s32*)(p + 0x280) + 0x226), (f32*)&v, &rec);
+                Box4 view = *(Box4*)((char*)GetAreaManager() + 0xcc);
+                Vec3f pos;
+                    pos.x = *(f32*)(self + 0xc);
+                    pos.y = *(f32*)(self + 0x10);
+                    pos.z = *(f32*)(self + 0x14);
+                    pos.x += view.a;
+                    pos.y += view.b;
+                if ((s32)(*(u32*)(self + 0x90) & 0xff) != 6) {
+                    fn_801EF574(lbl_80466808, (void*)(*(s32*)(self + 0x280) + 0x226), (f32*)&pos, &rec);
                 }
-                Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x280) + 0x318, (bool)bVar1, 2, -1, 0, 0, 0);
+                Actor_SyncSpriteToGba(*(void**)(self + 0x198), *(s32*)(self + 0x4), self + 0xc, *(s32*)(self + 0x280) + 0x318, (bool)useMtx, 2, -1, 0, 0, 0);
             } else {
-                Actor_DrawSobSprite(this_, lbl_80466808, *(s32*)(p + 0x280) + 0x226, &rec, 7, 0, 0, lbl_8053DAC0, lbl_8053DAC0);
+                Actor_DrawSobSprite(this_, lbl_80466808, *(s32*)(self + 0x280) + 0x226, &rec, 7, 0, 0, lbl_8053DAC0, lbl_8053DAC0);
             }
         }
     }
