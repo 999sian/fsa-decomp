@@ -962,13 +962,11 @@ extern "C" void fn_80187530(char* this_) {
                     s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, 0xc, -1, -1);
                     if (h >= 0) {
                         Actor_PlaySound(this_, 0x30037, 0);
-                        char* o = fn_8015445C(h);
+                        o = fn_8015445C(h);
                         if (o != 0) {
-                            s32 a3;
                             fn_8018A5A8(o, *(u16*)(this_ + 0x94));
-                            a3 = (s16)a2;
-                            v54.x = lbl_8053E018 * fn_801544FC(a3);
-                            v54.y = lbl_8053E018 * fn_801544E4(a3);
+                            v54.x = lbl_8053E018 * fn_801544FC((s16)a2);
+                            v54.y = lbl_8053E018 * fn_801544E4((s16)a2);
                             fn_8017EAF8(o, &v54);
                         }
                     }
