@@ -45,25 +45,10 @@ struct Vwmd {
     s32 switchId;       // 0x230
 
     void update();
-    // Flag 2 follows the switch, or a player of kind 2 in this room.
-    inline void updatePlayerFlag() {
-        bool found = false;
-        for (s32 i = 0; i < 4; i++) {
-            if (room == GetPlayerRoom(i) && fn_802373EC(i) == 2) {
-                found = true;
-                break;
-            }
-        }
-        if (isRoomSwitchSet(fn_802D6A9C(), switchId) || found) {
-            fn_802D7790(fn_802D6A9C(), room, 2);
-        } else {
-            fn_802D77BC(fn_802D6A9C(), room, 2);
-        }
-    }
     void setParams();
 };
 
-// NONMATCHING (96.5%): retail keeps this in r31 and found/i in r30/r29.
+// Flag 2 follows the switch, or a player of kind 2 in this room.
 void Vwmd::update() {
     bool found;
     s32 id;
