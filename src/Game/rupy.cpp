@@ -792,7 +792,7 @@ extern "C" void fn_802F86CC(void* a, void* pos, void* obj, s32 id, DrawRec* rec,
 extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_DrawSprite(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" s32 fn_8023CB24(s32 i);
-extern "C" s8 fn_8023CA88(s32 i);
+extern "C" s8 GetPlayerDrawLayer(s32 i);
 extern const f32 lbl_80541DC4;
 extern const f32 lbl_80541DC8;
 extern const f32 lbl_80541DCC;
@@ -888,7 +888,7 @@ extern "C" void fn_8032BFB0(char* p) {
     } else if (*(s32*)(p + 0x230) == 3 || *(s32*)(p + 0x230) == 4) {
         if (*(s32*)(p + 0x264) >= 0 && *(s32*)(p + 0x264) <= 3) {
             rec.b1d = fn_8023CB24(*(s32*)(p + 0x264)) + 1;
-            rec.b1c = fn_8023CA88(*(s32*)(p + 0x264));
+            rec.b1c = GetPlayerDrawLayer(*(s32*)(p + 0x264));
         }
         mode = -1;
     }

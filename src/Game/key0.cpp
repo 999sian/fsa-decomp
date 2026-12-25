@@ -340,7 +340,7 @@ extern "C" void fn_802C1DFC(char* p) {
 
 extern "C" void Actor_DrawSobSprite(void* p, void* lbl, s32 idx, DrawRec* rec, s32 n, s32 zero, u8 flag, f32 a, f32 b);
 extern "C" s32 fn_8023CB24(s32 id);
-extern "C" s32 fn_8023CA88(s32 id);
+extern "C" s32 GetPlayerDrawLayer(s32 id);
 extern char lbl_8046D580[];
 extern "C" void fn_802C1EC4(char* p) {
     if (*(s32*)(p + 0x27c) != 8 && *(u8*)(p + 0x2b4) != 0 && *(s32*)(p + 0x280) < 0x10 && *(s32*)(p + 0x240) >= 2) {
@@ -367,7 +367,7 @@ extern "C" void fn_802C1EC4(char* p) {
         if (*(u8*)(p + 0xc4) != 0) {
             rec.b20 = 0;
             rec.b1d = fn_8023CB24(*(s32*)(p + 0xc8)) + 1;
-            rec.b1c = fn_8023CA88(*(s32*)(p + 0xc8));
+            rec.b1c = GetPlayerDrawLayer(*(s32*)(p + 0xc8));
         } else {
             rec.b1c = *(u8*)(p + 0x2ac);
         }

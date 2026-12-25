@@ -49,7 +49,7 @@ struct YasiDrawParam {
 };
 extern const char lbl_8046E058[];
 extern "C" s32 fn_8023CB24(s32 holder);
-extern "C" s32 fn_8023CA88(s32 holder);
+extern "C" s32 GetPlayerDrawLayer(s32 holder);
 extern "C" s32 Actor_DrawSobSprite(void* p, const char* name, s32 id, void* param, s32 a, s32 b, s32 c, f32 f1, f32 f2);
 extern "C" const f32 lbl_80540EAC;
 extern "C" const f32 lbl_80540EA8;
@@ -158,7 +158,7 @@ extern "C" void fn_802D0E28(char* p) {
         param.f20 = 0;
         flag = -1;
         param.color = fn_8023CB24(*(s32*)(p + 0xc8)) + 1;
-        param.palette = fn_8023CA88(*(s32*)(p + 0xc8));
+        param.palette = GetPlayerDrawLayer(*(s32*)(p + 0xc8));
     }
     Actor_DrawSobSprite(p, lbl_8046E058, 0x29, &param, flag, 0, 1, lbl_80540EAC, lbl_80540EAC);
 }

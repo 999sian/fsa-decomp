@@ -366,6 +366,7 @@ static inline JGeometry::TBox2f* ScrollBoundsOf(char* self) {
 extern "C" u8 fn_802957CC(void* p, u8 mode) {
     char* self = (char*)p;
     u8 ok = 1;
+    s32 room;
 
     JGeometry::TVec3f save(*(JGeometry::TVec3f*)(self + 0xc));
     f32 dx = lbl_8046C268[mode].x;
@@ -379,7 +380,8 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
     *(f32*)(self + 0x6c) = 44.0f;
 
     JGeometry::TBox2f area;
-    area = *ScrollBoundsOf(self);
+    room = RoomOf(self);
+    area = *((ScreenScroll*)GetAreaManager())->bounds(room);
     area.i.x -= -32.0f;
     area.i.y -= -32.0f;
     area.f.x += -32.0f;
@@ -402,7 +404,7 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         pos.y += 8.0f;
         for (s32 i = 0; i < 6; i++) {
             if (!fn_802A1490(lbl_8053AC98, &pos) ||
-                ((RectLists*)fn_8020D58C())->hits(*(s32*)(self + 4), &pos, *(void**)(self + 0x198)) == 1) {
+                ((RectLists*)fn_8020D58C())->hits(room = RoomOf(self), &pos, *(void**)(self + 0x198)) == 1) {
                 ok = 0;
                 break;
             }
@@ -657,7 +659,7 @@ extern "C" void fn_802961AC(void* house) {
 extern "C" u8* lbl_8053AAF8;
 extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
 extern "C" s32 fn_8023CB24(s32);
-extern "C" u8 fn_8023CA88(s32);
+extern "C" u8 GetPlayerDrawLayer(s32);
 // HOUS draw (vtable slot 6): draws the house on the TV, while its tiles are in the room map
 // or it's being pushed. A HOUS_ROOM is drawn as a top half and a bottom half; each door has
 // its own models for open and shut.
@@ -684,7 +686,7 @@ extern "C" void fn_802965BC(HousObj* house)
             // Just in front of the player holding it.
             rec.b20 = 0;
             rec.mSubLayer = fn_8023CB24(self->carrier) + 1;
-            rec.mLayer = fn_8023CA88(self->carrier);
+            rec.mLayer = GetPlayerDrawLayer(self->carrier);
         }
         JGeometry::TVec3f pos = self->pos;
         if (self->type == HOUS_HOUSE) {

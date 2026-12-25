@@ -1569,7 +1569,7 @@ extern "C" u32 GetPlayerOffsetScreenX(s32,s32);
 extern "C" u8 GetPlayerOffsetScreenY(s32,s32);
 extern "C" u32 fn_8023CBC0(s32);
 extern "C" s32 fn_8022BECC();
-extern "C" s8 fn_8023CA88(s32);
+extern "C" s8 GetPlayerDrawLayer(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u8 fn_8023BCD4(s32);
 extern "C" u32 fn_8023CE10(s32);
@@ -1657,7 +1657,7 @@ nextPlayer:;
             if(*(s32*)(game+0x4c)==11) special=true;
             else special=game[0x88]==2;
             if(special) state=3;
-            else if(fn_8023CA88(slot)>0) {
+            else if(GetPlayerDrawLayer(slot)>0) {
                 s32 room=GetPlayerRoom(i);
                 u16 flags=*(u16*)((u8*)GetAreaManager()+room*2+0x131b8);
                 if(((flags>>12)&3)==0) state=3;

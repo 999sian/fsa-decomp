@@ -56,7 +56,7 @@ extern "C" s32 Player_GetLinkTargetIndex(char*);
 extern "C" s32 fn_80241544(char*);
 extern "C" u32 fn_80246B10(char*,s32);
 extern "C" s32 fn_8023CB24(s32);
-extern "C" s32 fn_8023CA88(s32);
+extern "C" s32 GetPlayerDrawLayer(s32);
 extern "C" u8 fn_8022517C(void*,s32);
 extern "C" u8 fn_80270A8C(char*);
 extern "C" u8 fn_802412A4(char*);
@@ -154,7 +154,7 @@ extern "C" void fn_80264998(char* p) {
     rec.w18=scale;rec.b20=0;
     if(fn_8025F418(p)&&!Player_GetField_0x454(p)){
         rec.b1d=fn_8023CB24(*(s32*)(self+0xd70))+1;
-        rec.b1c=fn_8023CA88(*(s32*)(self+0xd70));
+        rec.b1c=GetPlayerDrawLayer(*(s32*)(self+0xd70));
     }else if(*(f32*)(self+0x10)>=lbl_8054020C){rec.b1d++;rec.b1c++;}
     else if(*(f32*)(self+0x10)>lbl_805401F0)rec.b1d++;
     else if(fn_80240818(p))rec.b1d++;

@@ -265,7 +265,7 @@ extern "C" void fn_803554B8(void* this_)
 
 extern u8* lbl_8053AAF8;
 extern "C" u8 fn_8023CB24(s32);
-extern "C" u8 fn_8023CA88(s32);
+extern "C" u8 GetPlayerDrawLayer(s32);
 extern "C" void Actor_DrawTexture(void* this_, void* res, void* rec, s32 a, f32 x, f32 y, f32 z);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, void* rec, s32 a, f32 sx, f32 sy);
 extern "C" void fn_80355610(char* this_) {
@@ -290,7 +290,7 @@ extern "C" void fn_80355610(char* this_) {
         if (*(u8*)(this_ + 0xc4) == 1) {
             rec.b20 = 0;
             rec.b1d = fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
-            rec.b1c = fn_8023CA88(*(s32*)(this_ + 0xc8));
+            rec.b1c = GetPlayerDrawLayer(*(s32*)(this_ + 0xc8));
         }
         PSMTXIdentity(mtx);
         if (*(s32*)(this_ + 0x2c0) == 1) {

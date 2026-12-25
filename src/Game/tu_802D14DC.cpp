@@ -69,7 +69,7 @@ extern "C" f32* fn_8023E7B0(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_8023BCD4(s32);
 extern "C" s32 fn_8023CB24(s32 holder);
-extern "C" s32 fn_8023CA88(s32 holder);
+extern "C" s32 GetPlayerDrawLayer(s32 holder);
 extern "C" s32 Actor_DrawSobSprite(void* p, const char* name, s32 id, void* param, s32 a, s32 b, s32 c, f32 f1, f32 f2);
 extern "C" s32 GetAreaManager(void);
 extern "C" void LightRenderer_DrawShadow(void* a, u32 b, void* c, Rgba802D d, f32 f);
@@ -250,7 +250,7 @@ extern "C" void fn_802D1DB4(char* p) {
         param.f20 = 0;
         flag = -1;
         param.color = fn_8023CB24(*(s32*)(p + 0xc8)) + 1;
-        param.palette = fn_8023CA88(*(s32*)(p + 0xc8));
+        param.palette = GetPlayerDrawLayer(*(s32*)(p + 0xc8));
     }
     u32 n = *(u32*)(p + 4);
     if (((YasiMgr*)GetAreaManager())->flag(n) != 0) {

@@ -19,7 +19,7 @@ extern "C" s32 lbl_8049F760[];
 extern "C" char lbl_80465D48[];
 extern "C" bool fn_80236B50(s32 idx);
 extern "C" s32 fn_8023CB24(s32 v);
-extern "C" s32 fn_8023CA88(s32 v);
+extern "C" s32 GetPlayerDrawLayer(s32 v);
 extern "C" void Actor_DrawSprite(u8* this_, void* p, s32 idx, DrawRec* rec, s32 mode, f32 x, f32 y);
 extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
@@ -223,7 +223,7 @@ extern "C" void fn_8014AFB4(u8* bomb) {
     if (*(u8*)(bomb + 0xc4) != 0) {
         draw.b20 = 0;
         draw.b1d = fn_8023CB24(*(s32*)(bomb + 0xc8)) + 1;
-        draw.b1c = fn_8023CA88(*(s32*)(bomb + 0xc8));
+        draw.b1c = GetPlayerDrawLayer(*(s32*)(bomb + 0xc8));
     }
     shadowMode = -1;
     if (*(s32*)(bomb + 0x24c) < 2) {
@@ -403,7 +403,7 @@ extern "C" void fn_8014B49C(u8* this_) {
     case 1:
         if (this_[0xc4] != 0) {
             colB = (s8)fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
-            colA = fn_8023CA88(*(s32*)(this_ + 0xc8));
+            colA = GetPlayerDrawLayer(*(s32*)(this_ + 0xc8));
         }
         UpdateEmitterPosition(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
         UpdateEmitterPosition(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);
@@ -498,7 +498,7 @@ extern "C" void fn_8014B49C(u8* this_) {
     case 2:
         if (this_[0xc4] != 0) {
             colB = (s8)fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
-            colA = fn_8023CA88(*(s32*)(this_ + 0xc8));
+            colA = GetPlayerDrawLayer(*(s32*)(this_ + 0xc8));
         }
         UpdateEmitterPosition(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
         UpdateEmitterPosition(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);
@@ -570,7 +570,7 @@ extern "C" void fn_8014B49C(u8* this_) {
     case 3:
         if (this_[0xc4] != 0) {
             colB = (s8)fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
-            colA = fn_8023CA88(*(s32*)(this_ + 0xc8));
+            colA = GetPlayerDrawLayer(*(s32*)(this_ + 0xc8));
         }
         UpdateEmitterPosition(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
         UpdateEmitterPosition(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);

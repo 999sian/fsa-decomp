@@ -1465,7 +1465,7 @@ int fn_8023C830(int idx) {
     return Player_StartTimedState(lbl_8053AC90->players[idx]);
 }
 
-int fn_8023CA88(int idx) {
+int GetPlayerDrawLayer(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(idx)) return fn_8024EE14(lbl_8053AC90->players[idx]);
     return 0;

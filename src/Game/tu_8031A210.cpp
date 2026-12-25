@@ -27,7 +27,7 @@ extern "C" Actor* fn_8031A210(Actor* p, s16 n) {
 
 extern "C" void PSMTXIdentity(f32 (*)[4]);
 extern "C" s32 fn_8023CB24(s32);
-extern "C" s32 fn_8023CA88(s32);
+extern "C" s32 GetPlayerDrawLayer(s32);
 extern "C" void Actor_DrawSprite(void*, void*, s32, DrawRec*, s32, f32, f32);
 extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, s32, void*, s32, s32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
@@ -70,7 +70,7 @@ extern "C" void fn_8031A270(Actor* actor) {
         spriteVariant += Hnry::PICKUP_SPRITE_OFFSET;
         if (self->mCollectingPlayer >= 0 && self->mCollectingPlayer <= 3) {
             draw.b1d = fn_8023CB24(self->mCollectingPlayer) + 1;
-            draw.b1c = fn_8023CA88(self->mCollectingPlayer);
+            draw.b1c = GetPlayerDrawLayer(self->mCollectingPlayer);
         }
         Actor_DrawSprite(actor, lbl_804716C8, self->mSpriteFrame + lbl_804AB038[spriteVariant], &draw, -1, 1.0f, 1.0f);
         Actor_SyncSpriteToGba((void*)actor->field_198, (s32)actor->mRoom, &actor->mPos, self->mSpriteFrame + lbl_804AB038[spriteVariant], 0, 2, -1, 1, 0, 0);
