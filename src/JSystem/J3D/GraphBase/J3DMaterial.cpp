@@ -267,10 +267,7 @@ void J3DMaterial::makeDisplayList()
 	}
 }
 
-/**
- * @note Address: 0x80062BE4
- * @note Size: 0x2D4
- */
+// Builds this material's display list into its shared display list object.
 void J3DMaterial::makeSharedDisplayList()
 {
 	makeDisplayList_private(mSharedDLObj);
