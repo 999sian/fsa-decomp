@@ -767,6 +767,7 @@ extern const float lbl_805435E0;
 // These are the pieces of lbl_804774C8 (+0x000, +0x190, +0x1c0, +0x248, +0x2e8, +0x368, +0x390).
 // Only its first 0x200 bytes are transcribed: every tag after 'Pmadb05' is still 0 here
 // and must be read from the game before this file can be linked.
+#ifndef FSA_PANE_TAGS_DEFINED
 static const u64 sWindowPaneTags[50] = {
     'Pmov01', 'Pexbk02', 'Pexbk01', 'Pexb07', 'Pexb06', 'Pexb05', 'Pexb04', 'Pexb03', 'Pexb02', 'Pexb01',
     'Pmf06', 'Pmf05', 'Pmf04', 'Pmf03', 'Pmf02', 'Pmf01', 'Wgbco01', 'Pogb02', 'Pogb01', 'Tagb02',
@@ -784,6 +785,7 @@ static const u64 sBattlePaneTags[20] = { 0 };
 static const u64 sUnusedPaneTags[16] = { 0 };
 static const u64 sStartPaneTags[5] = { 0 };
 static const u64 sBackPaneTags[5] = { 0 };
+#endif
 
 #pragma opt_lifetimes off
 extern "C" void fn_803DE58C(u8* self)
