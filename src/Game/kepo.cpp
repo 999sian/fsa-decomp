@@ -44,7 +44,11 @@ static inline bool kepoClampInR(JGeometry::TVec3<f32>& pos, const f32* rect) {
     }
     return in;
 }
-static inline f32 kepoSame(f32 v) { f32 r = v; return r; }
+static inline f32 kepoMaxN(f32 b, f32 a) { return kepoMaxR(b, a); }
+static inline f32 kepoMaxM(f32 b, f32 a) { f32 r = kepoMaxR(b, a); return r; }
+static inline f32 kepoDiff(f32 a, f32 b) { return a - b; }
+static inline f32 kepoMaxP(f32 b, f32 a) { f32 d = kepoDiff(a, b); if (d >= 0.0f) d = a; else d = b; return d; }
+static inline f32 kepoMaxQ(f32 b, f32 a) { if (kepoDiff(a, b) >= 0.0f) b = a; return b; }
 static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
 static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
@@ -185,13 +189,13 @@ static inline KepoProgress* kepoProgress() { KepoProgress* p = (KepoProgress*)lb
 #pragma opt_propagation on
 #pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
-    s32 v2;
-    bool bVar1;
-    bool flag;
-
     ItemBase_Init(self);
-    flag = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area);
-    bVar1 = ((u8*)GetAreaManager())[0x131f9];
+    KepoProgress* cur = kepoProgress();
+    s32 a = cur->stage;
+    s32 b = cur->area;
+    bool flag = kepoStageFlag(a, b);
+    bool bVar1 = ((u8*)GetAreaManager())[0x131f9];
+    s32 v2;
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
     {
@@ -201,7 +205,7 @@ extern "C" void fn_80219E4C(u8* self) {
     }
     *(s32*)(self + 0x2b0) = (*(u32*)(self + 0x90) >> 25) & 0x1f;
 
-    if (kepoProgress()->stage == 0 && kepoProgress()->area == 0 && (*(u32*)(self + 0x90) >> 31) != 0) {
+    if (cur->stage == 0 && cur->area == 0 && (*(u32*)(self + 0x90) >> 31) != 0) {
         *(u32*)(self + 0x230) |= 0x10000;
     }
     if ((*(u32*)(self + 0x90) >> 19) & 1) {
