@@ -2368,6 +2368,42 @@ CLEAR_STAGE_FLAGS_W(cspC, fill1048r(0);)
 CLEAR_STAGE_FLAGS_W(cspD, u64 zero = 0; fill1048(zero);)
 CLEAR_STAGE_FLAGS_W(cspE, int zero = 0; for (int i = zero; i < 10; i++) { for (int j = zero; j < 10; j++) { for (int k = zero; k < 8; k++) { roomArrays()->flags1048[i][j][k] = zero; } } })
 CLEAR_STAGE_FLAGS_W(cspF, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = (u64)j * 0; } } })
+static inline void cschA() {
+    int i;
+    for (i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { setRoomFlags1048(i, j, k, 0); } } }
+    for (i = 0; i < 8; i++) { for (int j = 0; j < 64; j++) { setRoomValue2948(i, j, 0); } }
+    for (int i2 = 0; i2 < 4; i2++) { for (int j = 0; j < 128; j++) { setRoomFlag2D48(i2, j, 0); } }
+    for (int i3 = 0; i3 < 10; i3++) { for (int j = 0; j < 10; j++) {
+        for (int k = 0; k < 32; k++) { setRoomFlag3548(i3, j, k, 0); setRoomFlag6768(i3, j, k, 0); }
+        for (int k = 0; k < 256; k++) { roomArrays()->values9968[i3][j][k] = 0; } } }
+}
+static inline void cschB() {
+    for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { setRoomFlags1048(i, j, k, 0); } } }
+    int i;
+    for (i = 0; i < 8; i++) { for (int j = 0; j < 64; j++) { setRoomValue2948(i, j, 0); } }
+    for (i = 0; i < 4; i++) { for (int j = 0; j < 128; j++) { setRoomFlag2D48(i, j, 0); } }
+    for (int i3 = 0; i3 < 10; i3++) { for (int j = 0; j < 10; j++) {
+        for (int k = 0; k < 32; k++) { setRoomFlag3548(i3, j, k, 0); setRoomFlag6768(i3, j, k, 0); }
+        for (int k = 0; k < 256; k++) { roomArrays()->values9968[i3][j][k] = 0; } } }
+}
+static inline void cschC() {
+    int i;
+    for (i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { setRoomFlags1048(i, j, k, 0); } } }
+    for (int i1 = 0; i1 < 8; i1++) { for (int j = 0; j < 64; j++) { setRoomValue2948(i1, j, 0); } }
+    for (i = 0; i < 4; i++) { for (int j = 0; j < 128; j++) { setRoomFlag2D48(i, j, 0); } }
+    for (int i3 = 0; i3 < 10; i3++) { for (int j = 0; j < 10; j++) {
+        for (int k = 0; k < 32; k++) { setRoomFlag3548(i3, j, k, 0); setRoomFlag6768(i3, j, k, 0); }
+        for (int k = 0; k < 256; k++) { roomArrays()->values9968[i3][j][k] = 0; } } }
+}
+static inline void cschD() {
+    int j;
+    for (int i = 0; i < 10; i++) { for (j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { setRoomFlags1048(i, j, k, 0); } } }
+    for (int i = 0; i < 8; i++) { for (j = 0; j < 64; j++) { setRoomValue2948(i, j, 0); } }
+    for (int i = 0; i < 4; i++) { for (j = 0; j < 128; j++) { setRoomFlag2D48(i, j, 0); } }
+    for (int i = 0; i < 10; i++) { for (j = 0; j < 10; j++) {
+        for (int k = 0; k < 32; k++) { setRoomFlag3548(i, j, k, 0); setRoomFlag6768(i, j, k, 0); }
+        for (int k = 0; k < 256; k++) { roomArrays()->values9968[i][j][k] = 0; } } }
+}
 CLEAR_STAGE_FLAGS_V(csfA, int, int, int, u64)
 CLEAR_STAGE_FLAGS_V(csfB, u32, int, int, u64)
 CLEAR_STAGE_FLAGS_V(csfC, s32, s32, s32, u64)
@@ -2807,7 +2843,9 @@ extern "C" void fn_802DBD60(char* p) {
     u8 mode = ((u8*)roomArrays())[0x131F9];
     if (mode == 2) {
         fn_802DEE2C();
+        {
         clearStageFlags();
+        }
         clearStageOwners();
         ((u8*)roomArrays())[0x170] = 1;
         ((u8*)roomArrays())[0x171] = 1;
