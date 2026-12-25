@@ -121,7 +121,6 @@ extern "C" void fn_8033FA00(char* p) {
     Actor_DrawSprite(p, lbl_80471EB0, 0x173, &rec, -1, lbl_8054227C, lbl_8054227C);
 }
 
-#if LTZR_VEC_BY_VALUE
 extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans) {
     f32 sx, sy, sz, cx, cy, cxsz, cxcz, cz;
     sx = sin(rot.x);
@@ -148,7 +147,6 @@ extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans) {
     m[1][3] = trans.y;
     m[2][3] = trans.z;
 }
-#endif
 
 extern "C" void fn_802399D8(s32, f32*, s32, u32);
 extern "C" u8 fn_8023B0F4(s32, f32*, s32, f32, s32);
