@@ -3294,10 +3294,16 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     MenuFadePanes803F(self, 8, frameNames, 11, 0x2af, lbl_8054372C);
     MenuFadePanes803F(self, 8, headNames, 6, 0x2ba, lbl_8054372C);
     MenuFadePanes803F(self, 8, bodyNames, 34, 0x2c4, lbl_8054372C);
-    for (int i = 0; i < 4; i++, playerRows++) {
-        u8* row = self + i * 9;
-        const u64* names = *playerRows;
-        MenuFadeRow803F(self, 8, names, 9, row, 0x2ee, lbl_8054372C);
+    {
+        int i;
+        u8* row;
+        const u64* names;
+        u8* rowAlphas;
+        for (i = 0, rowAlphas = self; i < 4; i++, rowAlphas += 9, playerRows++) {
+            row = rowAlphas;
+            names = *playerRows;
+            MenuFadeRow803F(self, 8, names, 9, row, 0x2ee, lbl_8054372C);
+        }
     }
     ((J2DTextBox*)MENU_PANE_803FC(8, 0x5474656e3032ULL))->setFont(MenuFont803F());
     ((J2DTextBox*)MENU_PANE_803FC(8, 0x5474656e3031ULL))->setFont(MenuFont803F());
