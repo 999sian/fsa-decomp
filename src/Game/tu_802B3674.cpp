@@ -176,7 +176,7 @@ extern "C" void* SpawnParticleEffect(u32, void*, u32, u32, u32, u32, u32, u32, f
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D6BE0(void*, s32);
 extern "C" u8 isRoomSwitchSet(void*, s32);
-extern "C" void fn_801F34DC(void*);
+extern "C" void Actor_SetClearFlag(void*);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern char* lbl_8053AAF8;
 extern char lbl_80529DEC[];
@@ -496,7 +496,7 @@ extern "C" void fn_802B3AB8(char* this_) {
             if (*(s32*)(this_ + 0x248) == 0) {
                 ((TU2B3_Actor*)this_)->setFade(0xff, 0xff, 0xff, 0, 0xff, 0);
                 *(s32*)(this_ + 0x240) = 8;
-                fn_801F34DC(this_);
+                Actor_SetClearFlag(this_);
             }
             break;
         case 8:

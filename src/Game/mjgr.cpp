@@ -41,7 +41,7 @@ extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* p, u32 se, s32 b);
 extern "C" void fn_802C5284(char* p);
-extern "C" void fn_801F34DC(char* p);
+extern "C" void Actor_SetClearFlag(char* p);
 extern const f32 lbl_80541260;
 extern const f32 lbl_80541264;
 extern const f32 lbl_80541268;
@@ -121,7 +121,7 @@ extern "C" u8 fn_802E7DB8(char* p) {
     Actor_PlaySound(p, 0x30069, 0);
     fn_802C5284(key);
     *(u8*)(key + 0x11c) = 0;
-    fn_801F34DC(p);
+    Actor_SetClearFlag(p);
     return 1;
 }
 #pragma opt_propagation reset
@@ -326,7 +326,7 @@ extern "C" void fn_802E83DC(char* p) {
                         }
                         fn_802C5284(key);
                         fn_8023EE28(i);
-                        fn_801F34DC(p);
+                        Actor_SetClearFlag(p);
                         break;
                     }
                 }

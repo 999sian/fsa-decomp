@@ -1134,7 +1134,7 @@ extern "C" u8 fn_801F36D4(Actor* a, s32 v) {
 }
 
 /* --- 0x801F34DC: detach the actor's area slot ----------------------------- */
-extern "C" void fn_801F34DC(Actor* a) {
+extern "C" void Actor_SetClearFlag(Actor* a) {
     s32 id = a->field_16C;
     if (id != -1) {
         AreaManager_SetActorClearFlag(GetAreaManager(), id);
