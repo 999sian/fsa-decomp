@@ -344,7 +344,11 @@ case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32
     }
 }
 #pragma opt_lifetimes reset
+// OKTA (Octorok) init: sets the hit boxes, clears the timers, picks a random facing and the
+// variant's settings from spawnParam (0 normal, 1 big/growing, 2 player-tracking shooter, 3 passive),
+// then starts walking in the facing direction.
 extern "C" void OKTA_Init(u8* this_) {
+    // hit boxes (+0x60, +0x80)
     *(f32*)(this_ + 0x60) = lbl_8053CE80;
     *(f32*)(this_ + 0x64) = lbl_8053CE80;
     *(f32*)(this_ + 0x68) = lbl_8053CE84;
@@ -353,33 +357,39 @@ extern "C" void OKTA_Init(u8* this_) {
     *(f32*)(this_ + 0x84) = lbl_8053CE28;
     *(f32*)(this_ + 0x88) = lbl_8053CE84;
     *(f32*)(this_ + 0x8c) = lbl_8053CE84;
+    // shot frame and counters
     *(s32*)(this_ + 0x24c) = 0;
     *(s32*)(this_ + 0x250) = 0;
     *(s32*)(this_ + 0x254) = 0;
     *(s32*)(this_ + 0x258) = 0;
+    // countdown timers
     *(s32*)(this_ + 0x234) = 0;
     *(s32*)(this_ + 0x238) = 0;
     *(s32*)(this_ + 0x23c) = 0;
     *(s32*)(this_ + 0x240) = 0;
     *(s32*)(this_ + 0x244) = 0;
     *(s32*)(this_ + 0x248) = 0;
+    // scale, target scale, base scale, scale step
     *(f32*)(this_ + 0x260) = lbl_8053CE2C;
     *(f32*)(this_ + 0x264) = lbl_8053CE2C;
     *(f32*)(this_ + 0x268) = lbl_8053CE2C;
     *(f32*)(this_ + 0x26c) = lbl_8053CE50;
+    // each Octorok gets its own spawn index (0..31)
     *(s32*)(this_ + 0x274) = lbl_8053AB28 & 31;
     lbl_8053AB28++;
     *(u32*)(this_ + 0x90) &= 0xff;
+    // random facing: 0 right, 1 left, 2 down, 3 up
     *(s32*)(this_ + 0x98) = (s32)(lbl_8053CE88 * oktaRand()) & 3;
     *(u32*)(this_ + 0xb0) = 0x11101;
     *(s32*)(this_ + 0x270) = 0;
-    *(f32*)(this_ + 0x25c) = lbl_8053CE2C;
-    this_[0x278] = 3;
+    *(f32*)(this_ + 0x25c) = lbl_8053CE2C;  // walk speed
+    this_[0x278] = 3;                         // sprite palette
     *(s32*)(this_ + 0x234) = (s32)(lbl_8053CE54 * oktaRand()) + 0x32;
     *(s32*)(this_ + 0x238) = (s32)(lbl_8053CE54 * oktaRand()) + 0x64;
     switch (*(s32*)(this_ + 0x90)) {
     case 0: break;
     case 1: {
+        // big Octorok: slower, more health, larger boxes
         *(f32*)(this_ + 0x25c) = lbl_8053CE8C;
         *(s32*)(this_ + 0xc0) = 3;
         *(s32*)(this_ + 0x108) = 0x30;
@@ -397,6 +407,7 @@ extern "C" void OKTA_Init(u8* this_) {
         *(f32*)(this_ + 0x8c) = lbl_8053CE98;
     } break;
     case 2: {
+        // shooter: fires every 400 frames instead of on a random timer
         *(s32*)(this_ + 0x238) = 10000;
         *(s32*)(this_ + 0x270) = 400;
         *(u32*)(this_ + 0xb8) = 1;
@@ -405,6 +416,7 @@ extern "C" void OKTA_Init(u8* this_) {
     case 3:
     default: break;
     }
+    // walk velocity (+0x27c) from the facing
     switch (*(s32*)(this_ + 0x98)) {
     case 0:
         *(f32*)(this_ + 0x27c) = *(f32*)(this_ + 0x25c);
@@ -431,7 +443,7 @@ extern "C" void OKTA_Init(u8* this_) {
         break;
     }
     }
-    *(s32*)(this_ + 0x230) = 0;
+    *(s32*)(this_ + 0x230) = 0;  // state: walking
 }
 #pragma opt_common_subs reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
