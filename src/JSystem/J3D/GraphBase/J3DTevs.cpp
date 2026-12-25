@@ -525,6 +525,8 @@ void makeAlphaCmpTable()
  * @note Address: 0x80065828
  * @note Size: 0x138
  */
+static inline u32 calcZModeIdx(u32 compare, u32 func, u32 update) { return func * 2 + compare * 16 + update; }
+
 void makeZModeTable()
 {
 	int i = 0;
@@ -532,14 +534,12 @@ void makeZModeTable()
 	u32 iOffset;
 	for (; i < 2; i++) {
 		iOffset = i * 16;
-		j = 0;
-		for (; j < 8; j++) {
+		for (j = 0; j < 8; j++) {
 			u32 jOffset = j << 1;
 			for (u32 k = 0; k < 2; k++) {
-				int idx = iOffset + jOffset + k;
-				((u8 (*)[3])j3dZModeTable)[idx][0]     = i;
-				((u8 (*)[3])j3dZModeTable)[idx][1] = j;
-				((u8 (*)[3])j3dZModeTable)[idx][2] = k;
+				((u8 (*)[3])j3dZModeTable)[iOffset + jOffset + k][0] = i;
+				((u8 (*)[3])j3dZModeTable)[iOffset + jOffset + k][1] = j;
+				((u8 (*)[3])j3dZModeTable)[iOffset + jOffset + k][2] = k;
 			}
 		}
 	}
