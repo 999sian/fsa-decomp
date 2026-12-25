@@ -512,6 +512,58 @@ static inline void screenTexRect(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f3
     size.z = 0.0f;
 }
 
+static inline void screenTexRectB(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict screen = *(u8**)(lbl_8053AB10 + 0x20);
+    const u8* __restrict camera = *(u8**)(lbl_8053AB10 + 0x24);
+    const u8* __restrict mode = *(u8**)(sManager__8JUTVideo + 4);
+    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
+    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    f32 k = lbl_8053D93C / *(f32*)(camera + 0x858);
+    size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
+    size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
+    size.z = lbl_8053D944;
+    pos.x = -*(f32*)(camera + 0x10) * sx;
+    pos.y = -*(f32*)(camera + 0x20) * sy;
+    pos.z = lbl_8053D944;
+}
+
+static inline void screenTexRectC(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict camera;
+    const u8* __restrict screen;
+    const u8* __restrict mode;
+    f32 sy, sx, k;
+    screen = *(u8**)(lbl_8053AB10 + 0x20);
+    camera = *(u8**)(lbl_8053AB10 + 0x24);
+    mode = *(u8**)(sManager__8JUTVideo + 4);
+    sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
+    sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    k = lbl_8053D93C / *(f32*)(camera + 0x858);
+    pos.y = -*(f32*)(camera + 0x20) * sy;
+    pos.x = -*(f32*)(camera + 0x10) * sx;
+    pos.z = lbl_8053D944;
+    size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
+    size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
+    size.z = lbl_8053D944;
+}
+
+static inline void screenTexRectD(f32& x, f32& y, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict screen = *(u8**)(lbl_8053AB10 + 0x20);
+    const u8* __restrict camera = *(u8**)(lbl_8053AB10 + 0x24);
+    const u8* __restrict mode = *(u8**)(sManager__8JUTVideo + 4);
+    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
+    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    f32 camX = *(f32*)(camera + 0x10);
+    f32 camY = *(f32*)(camera + 0x20);
+    f32 k = lbl_8053D93C / *(f32*)(camera + 0x858);
+    f32 w = (f32)(int)*(u16*)(mode + 4);
+    f32 h = (f32)(int)*(u16*)(mode + 6);
+    x = -camX * sx;
+    y = -camY * sy;
+    size.x = k * (lbl_8053D940 * (sx * w));
+    size.y = k * (lbl_8053D940 * (sy * h));
+    size.z = lbl_8053D944;
+}
+
 #pragma opt_propagation off
 extern "C" void fn_8016B248(u8* self) {
     if (*(void**)(self + 0x120) != 0 && self[0x1ce] != 0) {
@@ -720,7 +772,7 @@ extern "C" void fn_8016B910(u8* self) {
 }
 #pragma opt_propagation off
 extern "C" void fn_8016C2FC(u8* self) {
-    extern f32 lbl_8053D980;
+    extern const f32 lbl_8053D980;
     extern const f32 lbl_8053D984;
     extern const f32 lbl_8053D99C;
     extern const f32 lbl_8053D9A0;
