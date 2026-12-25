@@ -149,10 +149,6 @@ extern "C" const f32 lbl_80542D8C;
 extern "C" const f32 lbl_80542D90;
 extern "C" const f32 lbl_80542D94;
 extern "C" const f32 lbl_80542D98;
-// The actor pool's i-th slot.
-static inline char* poolActor(s32 i) {
-    return *(char**)((char*)GetActorPool() + (i * 4 + 8));
-}
 #pragma opt_common_subs off
 extern "C" void fn_8036E5E8(void* this_) {
     char* q;
