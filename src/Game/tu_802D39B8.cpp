@@ -193,7 +193,7 @@ s32 fn_80230498(s32, const void*, s32, s32, s32, s32, s32);
   void fn_8023F78C(void);
   void fn_8023F728(void);
       void fn_8043D834(void*);
-          u16 MapData_GetTile(void*, s32, s32);
+          u32 MapData_GetTile(void*, s32, s32);
     u32 fn_802DED40(s32, s32);
     void LoadBgCharData(void*, void*, int, int, int, int);
   }
