@@ -2390,14 +2390,14 @@ static inline void bgEmitQuad(JGeometry::TVec3<f32>* pos, int px, int py, u16 ti
     u16 vertex=py*65+px;
     u16 b=vertex+1;
     u16 c=b+65;
-    u16 d=c-1;
     GXWGFifo.u16=vertex; GXWGFifo.u16=vertex; GXWGFifo.u16=flags;
     GXWGFifo.f32=tx; GXWGFifo.f32=ty;
     GXWGFifo.u16=b; GXWGFifo.u16=b; GXWGFifo.u16=flags^0x400;
     GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=ty;
     GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0xc00;
     GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=0.0625f+ty;
-    GXWGFifo.u16=d; GXWGFifo.u16=d; GXWGFifo.u16=flags^0x800;
+    c--;
+    GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0x800;
     GXWGFifo.f32=tx; GXWGFifo.f32=0.0625f+ty;
 }
 static inline void bgDrawTile(u8* self, JGeometry::TVec3<f32>* pos, u16 id, int pal, int px0, int py0) {
