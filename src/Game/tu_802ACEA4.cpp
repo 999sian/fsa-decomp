@@ -451,7 +451,11 @@ static inline void platformFillParam(Actor* a, JGeometry::TBox2f& b) {
         y = a->field_0C.y;
         for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
             s32 ty = (s32)(y - by);
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), (u16)*(s32*)(p + 0x240));
+            s32 cx = clampTileCoordinate(tx);
+            s32 cy = clampTileCoordinate(ty);
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04,
+                            ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf),
+                            (u16)*(s32*)(p + 0x240));
             y += step;
         }
         x += step;
