@@ -4946,7 +4946,7 @@ inline s32 rankRC(char* p, s32& l, s32& c) {
     s32 i;
     if (S32(p, 0xd60) < 0) return 0;
     c = 0;
-    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    for (i = c; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
     return c + 1;
 }
 PADX(padY1, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankRC(p, l, c))
