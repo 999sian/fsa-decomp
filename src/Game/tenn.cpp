@@ -1098,10 +1098,7 @@ extern "C" void fn_801A17B8(void* this_) {
         fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), at);
         fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
         if (fn_803865B8(0) && fn_80384C58(0, TENN(0x198))) {
-            s32 wins;
             s32 bestIdx;
-            s32 k;
-            s32 best;
             if (TENN(0x26c) == 0) {
                 fn_801F6884(GetActorPool());
                 TENN(0x270) = 1;
