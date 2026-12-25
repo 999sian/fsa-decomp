@@ -365,7 +365,7 @@ static inline void DdgoDropBomb(char* t, s32 param) {
 /* DDGO flame (kind 1): spawn the flame emitter facing the actor's direction (step 12), then keep
  * it attached; once lit, set the hitbox for that direction and, the first time, light a BLZE fire
  * on every grass/burnable cell of an 8x8 grid over the box. Dies with its emitters at 0 HP. */
-extern "C" void fn_801ACCF0(char* t) {
+extern "C" void Ddgo_UpdateFlame(char* t) {
     s32 col;
     s32 row;
     f32 stepY;
@@ -732,7 +732,7 @@ extern "C" void fn_801ACB50(char* this_) {
         fn_801ACFF4(this_);
         break;
     case 1:
-        fn_801ACCF0(this_);
+        Ddgo_UpdateFlame(this_);
         break;
     }
     for (int i = 0; i < 5; i++) {
