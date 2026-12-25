@@ -111,11 +111,17 @@ struct MsgRenderingSubE {
         *(s32*)(data+0x1d8)=0;*(s32*)(data+0x1dc)=0;data[0x1e8]=0;
     }
 };
-struct MsgRenderingInitE {
+struct MsgRenderingBaseE {
     u8 data[0x38];
+    MsgRenderingBaseE(void* reference) {
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
+        *(void**)this=lbl_804AF72C;
+    }
+};
+struct MsgRenderingInitE : MsgRenderingBaseE {
     MsgRenderingSubE sub;
     u8 tail[0x2dc-0x38-0x1ec];
-    MsgRenderingInitE(u8* owner) : sub(*(void**)(owner+0xc)) {}
+    MsgRenderingInitE(void* reference) : MsgRenderingBaseE(reference), sub(reference) {}
 };
 struct MsgRenderingInitC {
     u8 data[0x2dc];
