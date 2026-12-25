@@ -3056,11 +3056,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		}
 	}
 	{
-		u8* p = self;
-		const u64* row = (const u64*)(base + 0x340);
-		for (s32 i = 0; i < 8; i++, p += 4, row++) {
-			*(PaneRef**)(p + 0x208) = menuNewRef();
-			PaneState_Init(*(void**)(p + 0x208), menuSearch(*(J2DPane**)(self + 0x10), *row));
+		for (s32 i = 0; i < 8; i++) {
+			((PaneRef**)(self + 0x208))[i] = menuNewRef();
+			PaneState_Init(((PaneRef**)(self + 0x208))[i], menuSearch(*(J2DPane**)(self + 0x10), ((const u64*)(base + 0x340))[i]));
 		}
 	}
 
