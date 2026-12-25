@@ -434,7 +434,6 @@ extern "C" void fn_80343D90(BEEE* p) {
         p->mTimer--;
     }
 }
-#pragma opt_propagation reset
 extern "C" const f32 lbl_8054238C;
 extern "C" const f32 lbl_80542390;
 extern "C" const f32 lbl_80542394;
