@@ -94,7 +94,7 @@ static inline void detachIdlePickups()
             u32 kind=actor->mActorId;
             if(kind=='RUPY') {
                 s32 state=I(actor,0x230);
-                if(state==0 || (state>=15 && state<=16) || (state>=1 && state<=2) || state==9 || state==13) actor->detach();
+                if(state==0 || (u32)(state-15)<=1 || (u32)(state-1)<=1 || state==9 || state==13) actor->detach();
             } else if(kind=='ESRY') {
                 s32 state=I(actor,0x230);
                 if(state==0 || (state>=3 && state<=4) || state==10) actor->detach();
