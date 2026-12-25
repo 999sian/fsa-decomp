@@ -4328,6 +4328,130 @@ extern "C" void HighlightSelectedEntry(u8* self) {
 	}
 }
 #pragma opt_common_subs reset
+
+// Writes the selected world's title into the title panes and gives them their transparency.
+static inline void updateWorldTitle(u8* self) {
+	s32 selection = ((MenuPanes*)self)->selection;
+	if (selection < 8) {
+		FormatMessageAndMeasure(self + 0x438, sStageTitles[selection], 0, 0, 0);
+	} else if (selection == 8) {
+		strcpy((char*)(self + 0x438), lbl_80543920);
+	} else if (selection == 9) {
+		strcpy((char*)(self + 0x438), lbl_80543928);
+	} else if (selection == 10) {
+		strcpy((char*)(self + 0x438), lbl_80543930);
+	} else if (selection == 11) {
+		strcpy((char*)(self + 0x438), lbl_80543934);
+	} else if (selection == 12) {
+		strcpy((char*)(self + 0x438), lbl_8054393C);
+	} else {
+		self[0x438] = 0;
+	}
+	strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self + 0x10))->search(0x54746c763133ULL)), (char*)(self + 0x438));
+	strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self + 0x10))->search(0x54746c763134ULL)), (char*)(self + 0x438));
+	(*(Screen408**)(self + 0x10))->search(0x54746c763131ULL)->setAlpha((s32)((f32)self[0x64b] * lbl_805438BC));
+	(*(Screen408**)(self + 0x10))->search(0x54746c763132ULL)->setAlpha((s32)((f32)self[0x64c] * lbl_805438BC));
+	(*(Screen408**)(self + 0x10))->search(0x54746c763133ULL)->setAlpha((s32)((f32)self[0x64b] * lbl_80543898));
+	(*(Screen408**)(self + 0x10))->search(0x54746c763134ULL)->setAlpha((s32)((f32)self[0x64c] * lbl_80543898));
+}
+
+extern "C" void* fn_80403184(u32, const char*);
+extern "C" int snprintf(char*, unsigned long, const char*, ...);
+// The world list's input: open a world, leave the menu, or move the selection.
+extern "C" void fn_8040D3D0(u8* self) {
+	MenuPanes* menu = (MenuPanes*)self;
+	if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) || self[0x657]) {
+		menu->subSelection = 0;
+		*(s32*)(self + 0x34c) = 0;
+		resetMenuFrames(&menu->cells[0]);
+		resetMenuFrames(&menu->cells[1]);
+		resetMenuFrames(&menu->cells[2]);
+		for (int i = 0; i < 18; i++) {
+			resetMenuFrames(&menu->cells[3 + i]);
+		}
+		menu->footer[0]->frame22 = 0;
+		menu->footer[1]->frame22 = 0;
+		menu->footer[2]->frame22 = 0;
+		menu->footer[3]->frame22 = 0;
+		menu->footer[4]->frame22 = 0;
+		menu->footer[5]->frame22 = 0;
+		menu->transitionTimer = 0;
+		if (menu->selection != 8 && menu->selection != 9 && menu->selection != 10 && menu->selection != 11 && menu->selection != 12) {
+			char name[11];
+			snprintf(name, 11, sPictureFormat, menu->selection + 1, menu->subSelection + 1);
+			ResTIMG* resource = (ResTIMG*)fn_80403184('TIMG', name);
+			((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->remove((u8)0);
+			((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->append(resource, 1.0f);
+			((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+			((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->remove((u8)0);
+			((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
+			((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+			FormatMessageAndMeasure(self + 0x564, sLevelTexts0[menu->selection], 0, 0, 0);
+			FormatMessageAndMeasure(self + 0x582, sLevelTexts1[menu->selection], 0, 0, 0);
+			FormatMessageAndMeasure(self + 0x5a0, sLevelTexts2[menu->selection], 0, 0, 0);
+			FormatMessageAndMeasure(self + 0x5be, sLevelTexts3[menu->selection], 0, 0, 0);
+		}
+		if (!self[0x657]) {
+			PlayMenuSound(gSoundMgr, MENU_SOUND_CONFIRM, -1);
+		} else {
+			HighlightSelectedEntry(self);
+			updateWorldTitle(self);
+		}
+		if (!self[0x65d] && !self[0x657]) {
+			for (int i = 0; i < 15; i++) {
+				(*(Obj240**)(self + 0x278 + i * 4))->f26 = 0;
+				self[0x65d] = 1;
+			}
+		}
+		for (int i = 0; i < 8; i++) {
+			PaneState_MoveFromCenter(menu->rows[i][0], lbl_80543898, lbl_80543898);
+			menu->rows[i][0]->frame20 = 0;
+			for (int j = 0; j < 3; j++) {
+				menu->rows[i][j]->pane->setAlpha(menu->rows[i][j]->alpha);
+				menu->rows[i][j]->frame26 = 0;
+			}
+		}
+		menu->state = 14;
+	} else if (Pad_IsTriggered(lbl_8053AD30, 0x1000, -1)) {
+		if (lbl_8053AAF8[0x7e] == 1) {
+			lbl_80529DEC[0x237] = 3;
+			menu->result = MENU_RESULT_LEAVE;
+			*(s32*)(lbl_80529DEC + 0x118) = menu->selection;
+			*(s32*)(lbl_80529DEC + 0x11c) = menu->subSelection;
+			PlayMenuSound(gSoundMgr, MENU_SOUND_CONFIRM, -1);
+		}
+	} else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1)) {
+		menu->result = MENU_RESULT_LEAVE;
+		PlayMenuSound(gSoundMgr, MENU_SOUND_CONFIRM, -1);
+	} else if (fn_80309B74(lbl_8053AD30, 4, -1) || fn_80309B74(lbl_8053AD30, 1, -1)) {
+		*(s32*)(self + 0x344) = menu->selection;
+		menu->selection--;
+		if (menu->selection < 0) {
+			menu->selection = *(s32*)(self + 0x370);
+		}
+		HighlightSelectedEntry(self);
+		if (*(s32*)(self + 0x370) > 0) {
+			updateWorldTitle(self);
+			*(s16*)(self + 0x426) = 0;
+			menu->state = 12;
+			PlayMenuSound(gSoundMgr, 38, -1);
+		}
+	} else if (fn_80309B74(lbl_8053AD30, 8, -1) || fn_80309B74(lbl_8053AD30, 2, -1)) {
+		*(s32*)(self + 0x344) = menu->selection;
+		menu->selection++;
+		if (menu->selection >= *(s32*)(self + 0x370) + 1) {
+			menu->selection = 0;
+		}
+		HighlightSelectedEntry(self);
+		if (*(s32*)(self + 0x370) > 0) {
+			updateWorldTitle(self);
+			*(s16*)(self + 0x426) = 0;
+			menu->state = 13;
+			PlayMenuSound(gSoundMgr, 38, -1);
+		}
+	}
+}
+
 #pragma opt_propagation off
 static inline f32 menuScaledOffset(const f32 factor, const f32 value, const f32 origin, const s16 offset) {
     f32 delta = value - origin;
