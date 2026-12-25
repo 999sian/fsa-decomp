@@ -1522,18 +1522,21 @@ u16 GetPlayerScreenY(int player, int viewer) {
     return 0xe0;
 }
 
-u16 GetPlayerScreenX(int idx, int view) {
+// Screen X of player `player` on player `viewer`'s screen: the player's x relative to
+// its room's origin (TV rooms 0-7 or GBA rooms) minus the viewer's horizontal scroll.
+// 0x180 means off screen; 0 means no such player.
+u16 GetPlayerScreenX(int player, int viewer) {
     if (lbl_8053AC90 == NULL) return 0;
-    if (!isPlayerEnabled(idx)) return 0;
-    if (!isPlayerEnabled(view)) return 0;
-    int k = get3B4(idx);
-    char* room = GetAreaManager();
-    f32* base;
-    if (k < 8) base = (f32*)(room + 0xcc);
-    else base = (f32*)(room + 0xdc);
-    f32* pos = getPosPtr(idx);
-    int d = (int)(pos[0] - base[0]) - getFairy290(view);
-    if (d >= -0x40 && d < 0x140) return d;
+    if (!isPlayerEnabled(player)) return 0;
+    if (!isPlayerEnabled(viewer)) return 0;
+    int room = get3B4(player);
+    char* stage = GetAreaManager();
+    f32* origin;
+    if (room < 8) origin = (f32*)(stage + 0xcc);
+    else origin = (f32*)(stage + 0xdc);
+    f32* pos = getPosPtr(player);
+    int screenX = (int)(pos[0] - origin[0]) - getFairy290(viewer);
+    if (screenX >= -0x40 && screenX < 0x140) return screenX;
     return 0x180;
 }
 
