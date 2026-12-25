@@ -1689,9 +1689,9 @@ extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::T
 
 #pragma opt_common_subs off
 static inline void WaveCutTile(const volatile JGeometry::TVec2<f32>* pos, s32 room, u16 param) {
-    void* mgr;
     s32 n;
     s32 tile;
+    void* mgr;
     JGeometry::TVec2<f32> t;
     f32 y,x;
     y=pos->y;x=pos->x;t.y=y;t.x=x;
@@ -1715,39 +1715,38 @@ extern "C" u8 fn_802353AC(s32);
 extern f32 lbl_8054078C;
 #pragma opt_propagation off
 #pragma opt_common_subs on
-extern "C" void fn_802A20F0(WaveTileState* tileState, const volatile JGeometry::TVec2<f32>* pos, s32 who, int room, s32 param, s32 extra) {
+extern "C" void fn_802A20F0(WaveTileState* tileState, const volatile JGeometry::TVec2<f32>* pos, s32 who, u32 room, s32 param, s32 extra) {
     s32 handle;
-    u32 r = room;
     f32 x, y;
     y = pos->y;
     x = pos->x;
     JGeometry::TVec2<f32> samplePosition;
     samplePosition.y = y;
     samplePosition.x = x;
-    tileState->mTileIndex = fn_80226BC4(&samplePosition, r);
-    tileState->mTileId = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), r, tileState->mTileIndex);
-    handle = fn_80226AE0((JGeometry::TVec2<f32>*)pos, r);
+    tileState->mTileIndex = fn_80226BC4(&samplePosition, room);
+    tileState->mTileId = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), (s32)room, tileState->mTileIndex);
+    handle = fn_80226AE0((JGeometry::TVec2<f32>*)pos, room);
     u16 tileId = tileState->mTileId;
     if (tileId == 0x69) {
-        WaveCutTile(pos, r, 0x7a);
+        fn_802A3164_sub(pos, room, 0x7a, 1);
         void* id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param, -1, -1);
         ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor) actor->activate();
         PlayMenuSound(gSoundMgr, 3, -1);
     } else if (tileId == 0x68) {
-        WaveCutTile(pos, r, 0x12);
+        fn_802A3164_sub(pos, room, 0x12, 1);
         void* id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param, -1, -1);
         ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor) actor->activate();
     } else if (tileId == 0x6a) {
-        WaveCutTile(pos, r, 0x50);
+        fn_802A3164_sub(pos, room, 0x50, 1);
         void* id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param, -1, -1);
         ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor) actor->activate();
     } else if (tileId == 0x70 || tileId == 0x75 || tileId == 0x6b) {
         void* id;
         if (param == 0x10000) {
-            WaveCutTile(pos, r, 0x5a);
+            fn_802A3164_sub(pos, room, 0x5a, 1);
             if (!fn_802D6AC4(GetAreaManager(), handle)) {
                 if (tileState->mTileId == 0x6b) {
                     id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param + 3, -1, -1);
@@ -1759,7 +1758,7 @@ extern "C" void fn_802A20F0(WaveTileState* tileState, const volatile JGeometry::
                 fn_802D6B24(GetAreaManager(), handle, 1);
             }
         } else {
-            WaveCutTile(pos, r, 0x79);
+            fn_802A3164_sub(pos, room, 0x79, 1);
             if (tileState->mTileId == 0x70) {
                 id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param, -1, -1);
             } else if (tileState->mTileId == 0x75) {
@@ -1777,7 +1776,7 @@ extern "C" void fn_802A20F0(WaveTileState* tileState, const volatile JGeometry::
         }
     } else if (tileId == 0x74) {
         if (param == 0x10000) {
-            WaveCutTile(pos, r, 0x5a);
+            fn_802A3164_sub(pos, room, 0x5a, 1);
             if (!fn_802D6AC4(GetAreaManager(), handle)) {
                 void* id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param + 0x100000, -1, -1);
                 ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -1785,14 +1784,14 @@ extern "C" void fn_802A20F0(WaveTileState* tileState, const volatile JGeometry::
                 fn_802D6B24(GetAreaManager(), handle, 1);
             }
         } else {
-            WaveCutTile(pos, r, 0x7d);
+            fn_802A3164_sub(pos, room, 0x7d, 1);
             void* id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param + 0x100000, -1, -1);
             ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
             if (actor) actor->activate();
         }
     } else if (tileId == 0x146) {
         if (param == 0x10000) {
-            WaveCutTile(pos, r, 0x147);
+            fn_802A3164_sub(pos, room, 0x147, 1);
             if (!fn_802D6AC4(GetAreaManager(), handle)) {
                 void* id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param + 0x100000, -1, -1);
                 ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -1800,14 +1799,14 @@ extern "C" void fn_802A20F0(WaveTileState* tileState, const volatile JGeometry::
                 fn_802D6B24(GetAreaManager(), handle, 1);
             }
         } else {
-            WaveCutTile(pos, r, 0x7d);
+            fn_802A3164_sub(pos, room, 0x7d, 1);
             void* id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param + 0x100000, -1, -1);
             ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
             if (actor) actor->activate();
         }
     } else if (tileId == 0xfa) {
         if (param == 0x10000) {
-            WaveCutTile(pos, r, 0x5a);
+            fn_802A3164_sub(pos, room, 0x5a, 1);
             if (!fn_802D6AC4(GetAreaManager(), handle)) {
                 void* id = Actor_CreateByID(GetActorPool(), 0x47524153, room, (JGeometry::TVec2<f32>*)pos, param + 0x200000, -1, -1);
                 ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -1825,12 +1824,12 @@ extern "C" void fn_802A20F0(WaveTileState* tileState, const volatile JGeometry::
     } else if (tileId == 0x71) {
         if (param == 0) {
             if (fn_802353AC(who) == 1) {
-                WaveCutTile(pos, r, 0x7b);
+                fn_802A3164_sub(pos, room, 0x7b, 1);
             } else {
-                WaveCutTile(pos, r, 0x7b);
+                fn_802A3164_sub(pos, room, 0x7b, 1);
             }
         } else {
-            WaveCutTile(pos, r, 0x5a);
+            fn_802A3164_sub(pos, room, 0x5a, 1);
         }
         void* id = Actor_CreateByID(GetActorPool(), 0x424f5244, room, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
         ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -1838,22 +1837,22 @@ extern "C" void fn_802A20F0(WaveTileState* tileState, const volatile JGeometry::
         SpawnParticleEffect(room, (JGeometry::TVec2<f32>*)pos, 0x24a, 1, 0, 0, 0, 1, lbl_80540790);
         SpawnParticleEffect(room, (JGeometry::TVec2<f32>*)pos, 0x24b, 1, 0, 0, 0, 1, lbl_80540790);
     }
-    fn_802A3164((char*)tileState, (JGeometry::TVec2<f32>*)pos, who, r);
+    fn_802A3164((char*)tileState, pos, who, (s32)room);
     if (extra) {
         if (tileState->mTileId == 0xea) {
-            WaveCutTile(pos, r, 0x252);
+            fn_802A3164_sub(pos, room, 0x252, 1);
             fn_80230FD0(who, 0x30006);
         } else if (tileState->mTileId == 0xeb) {
-            WaveCutTile(pos, r, 0x253);
+            fn_802A3164_sub(pos, room, 0x253, 1);
             fn_80230FD0(who, 0x30006);
         } else if (tileState->mTileId == 0xec) {
-            WaveCutTile(pos, r, 0x254);
+            fn_802A3164_sub(pos, room, 0x254, 1);
             fn_80230FD0(who, 0x30006);
         } else if (tileState->mTileId == 0xf9) {
-            WaveCutTile(pos, r, 0x25b);
+            fn_802A3164_sub(pos, room, 0x25b, 1);
             fn_80230FD0(who, 0x30006);
         } else if (tileState->mTileId == 0x159 && param == 0x10000) {
-            WaveCutTile(pos, r, 0x5a);
+            fn_802A3164_sub(pos, room, 0x5a, 1);
         }
     }
 }
