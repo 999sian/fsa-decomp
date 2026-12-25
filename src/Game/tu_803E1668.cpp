@@ -3325,8 +3325,8 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
         obj->rulePartAlpha[i] = *((u8*)MENU_PANE_803EE(0xc, ruleParts[i]) + 0xb2);
     }
     MenuFadePart803E(self, 0xc, ruleNames, 0x322, 17, lbl_80543664);
-    for (int i = 0; i < 3; i++) {
-        MenuFadePartRow803E(self, 0xc, ruleRows[0], i, 0x333, 5, lbl_80543664);
+    for (int i = 0; i < 3; i++, ruleRows++) {
+        MenuFadePartRow803E(self, 0xc, *ruleRows, i, 0x333, 5, lbl_80543664);
     }
     MenuFadePart803E(self, 0xc, ruleParts, 0x342, 26, lbl_80543664);
     *(f32*)(self + 0x15c) = MENU_BOUNDS_803EE(0xc, 0x506d616462623037ULL)[0];
