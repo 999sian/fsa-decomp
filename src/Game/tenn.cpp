@@ -726,6 +726,20 @@ static inline f32 tennRandom(void) {
     return gameRandom(lbl_8053AAF8);
 }
 
+/* Spawns a rupee of the given kind and throws it down in a random direction. */
+static inline void tennThrowRupee(Tenn* p, s32 kind, JGeometry::TVec3<f32>& vel) {
+    s32 id = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), kind | 0x220000);
+    if (id >= 0) {
+        char* o = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+        if (o != 0) {
+            vel.x = 2.0f - 3.0f * tennRandom();
+            vel.y = 3.0f - 2.0f * tennRandom();
+            vel.z = 5.0f * tennRandom() + 5.0f;
+            *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel;
+        }
+    }
+}
+
 static inline void tennFocusCamera(const JGeometry::TVec3<f32>& pos) {
     char* cam = *(char**)((char*)lbl_8053AB10 + 0x24);
     if (*(u8*)(cam + 0x7f5) == 0) {
@@ -1036,6 +1050,7 @@ extern "C" void fn_801A17B8(void* this_) {
         fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), at);
         fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
         if (fn_803865B8(0) && fn_80384C58(0, TENN(0x198))) {
+            s32 best;
             s32 wins;
             s32 bestIdx;
             if (TENN(0x26c) == 0) {
@@ -1049,7 +1064,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 TENN(0x25c) = 500;
             }
             s32 k;
-            s32 best = -1;
+            best = -1;
             bestIdx = -1;
             for (k = 0; k < 4; k++) {
                 wins = p->wins[k];
