@@ -724,62 +724,66 @@ extern "C" char sEnemyGcSpriteFile[];
 extern "C" const u16 sOwlYawOffsets[4];
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 mask, const char* name, s32 id, s32 e);
-extern "C" void Owl_DrawTurned(u8* param_1) {
+// Draws the owl's sprite (frame +0x23C of enemy_gc) turned about Y by its yaw (+0x254) minus the offset for
+// its facing (+0x274). The draw layer depends on the scene (+0x250) and, in scene 1, on its height: between
+// y 740 and 952 it's drawn behind with a sprite shadow copy (0x407) on the TV.
+extern "C" void Owl_DrawTurned(u8* owl) {
     DrawRec rec;
-    f32 mtx[3][4];
-    u8 sel = 0;
-    s32 iVar2 = *(s32*)(param_1 + 0x250);
+    f32 rotMtx[3][4];
+    u8 withShadow = 0;
+    s32 scene = *(s32*)(owl + 0x250);
 
-    if (iVar2 == 1) {
-        f32 y = *(f32*)(param_1 + 0x10);
+    if (scene == 1) {
+        f32 y = *(f32*)(owl + 0x10);
         if (y >= 580.0f && y < 740.0f) {
             rec.b1c = 0;
             rec.b1d = 1;
-            sel = 0;
+            withShadow = 0;
         } else if (y >= 740.0f && y < 952.0f) {
             rec.b1c = 1;
             rec.b1d = 2;
-            sel = 1;
+            withShadow = 1;
         } else {
             rec.b1c = 1;
             rec.b1d = 2;
-            sel = 0;
+            withShadow = 0;
         }
-    } else if (iVar2 == 0x10) {
+    } else if (scene == 0x10) {
         rec.b1d = 2;
-    } else if (iVar2 == 0) {
+    } else if (scene == 0) {
         rec.b1c = 1;
         rec.b1d = 2;
     }
 
     rec.b1f = 0;
-    u32 d = (u16)*(s16*)(param_1 + 0x254) - sOwlYawOffsets[*(s32*)(param_1 + 0x274)];
+    // Y-axis rotation matrix
+    u32 yaw = (u16)*(s16*)(owl + 0x254) - sOwlYawOffsets[*(s32*)(owl + 0x274)];
     f32 cos;
-    f32 sin = sincosTable___5JMath[(d >> 5) & 0x7ff].sin;
-    cos = sincosTable___5JMath[(d >> 5) & 0x7ff].cos;
-    mtx[1][1] = 1.0f;
-    mtx[0][2] = sin;
-    mtx[0][0] = cos;
-    mtx[2][0] = -sin;
-    mtx[2][2] = cos;
-    mtx[2][1] = 0.0f;
-    mtx[1][2] = 0.0f;
-    mtx[1][0] = 0.0f;
-    mtx[0][1] = 0.0f;
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    rec.w18 = mtx;
+    f32 sin = sincosTable___5JMath[(yaw >> 5) & 0x7ff].sin;
+    cos = sincosTable___5JMath[(yaw >> 5) & 0x7ff].cos;
+    rotMtx[1][1] = 1.0f;
+    rotMtx[0][2] = sin;
+    rotMtx[0][0] = cos;
+    rotMtx[2][0] = -sin;
+    rotMtx[2][2] = cos;
+    rotMtx[2][1] = 0.0f;
+    rotMtx[1][2] = 0.0f;
+    rotMtx[1][0] = 0.0f;
+    rotMtx[0][1] = 0.0f;
+    rotMtx[0][3] = 0.0f;
+    rotMtx[1][3] = 0.0f;
+    rotMtx[2][3] = 0.0f;
+    rec.w18 = rotMtx;
 
-    if (sel == 0) {
-        Actor_DrawSprite(param_1, sEnemyGcSpriteFile, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, 7, 1.0f, 1.0f);
+    if (withShadow == 0) {
+        Actor_DrawSprite(owl, sEnemyGcSpriteFile, *(s32*)(owl + 0x23c) + 0x3e0, &rec, 7, 1.0f, 1.0f);
     } else {
-        Actor_DrawSprite(param_1, sEnemyGcSpriteFile, *(s32*)(param_1 + 0x23c) + 0x3e0, &rec, -1, 1.0f, 1.0f);
+        Actor_DrawSprite(owl, sEnemyGcSpriteFile, *(s32*)(owl + 0x23c) + 0x3e0, &rec, -1, 1.0f, 1.0f);
         rec.b1c = 0;
         rec.b1d = 0xff;
-        s32 id = *(s32*)(param_1 + 0x23c) + 0x3e0;
-        if (*(u32*)(param_1 + 0x138) == 0) {
-            Actor_DrawShadow(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, sEnemyGcSpriteFile, id, 0);
+        s32 frame = *(s32*)(owl + 0x23c) + 0x3e0;
+        if (*(u32*)(owl + 0x138) == 0) {
+            Actor_DrawShadow(*(s32*)(owl + 4), owl + 0xc, &rec, 0x407, sEnemyGcSpriteFile, frame, 0);
         }
     }
 }
