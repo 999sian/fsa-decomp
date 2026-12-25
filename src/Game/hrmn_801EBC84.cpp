@@ -548,7 +548,7 @@ extern "C" void Hrmn_CheckFinishLine(char* minigame) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void* fn_801D0020(void* p, void* pos, s32 a, s32 b);
+extern "C" void* Actor_GetDirToPlayer(void* p, void* pos, s32 a, s32 b);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void fn_80458F9C(void* a, s32 b);
@@ -593,7 +593,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
         break;
     case 1:
     case 2:
-        *(void**)(minigame + 0x98) = fn_801D0020(minigame, minigame + 0xc, *(s32*)(minigame + 0x2b0), 0);
+        *(void**)(minigame + 0x98) = Actor_GetDirToPlayer(minigame, minigame + 0xc, *(s32*)(minigame + 0x2b0), 0);
         break;
     case 6:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 0, 0, 0);

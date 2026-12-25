@@ -72,7 +72,7 @@ extern "C" s32 fn_80230CFC(s32 i);
 extern "C" void fn_80230498(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
-extern "C" s32 fn_801D0020(void* p, void* pos, s32 i, s32 d);
+extern "C" s32 Actor_GetDirToPlayer(void* p, void* pos, s32 i, s32 d);
 extern "C" s32 GetOppositeDir(s32 a);
 extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
@@ -183,7 +183,7 @@ static inline void navi_assignColors(char* p) {
             } else if (IsPlayerLinked(i)) {
                 c = fn_80230CFC(GetPlayerLinkTargetIndex(i));
             } else {
-                c = GetOppositeDir(fn_801D0020(p, p + 0xc, i, 0));
+                c = GetOppositeDir(Actor_GetDirToPlayer(p, p + 0xc, i, 0));
             }
             fn_80230BF4(i, c);
             NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);

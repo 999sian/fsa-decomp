@@ -17,7 +17,7 @@ extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
 extern "C" void fn_8023061C(s32,s32);
 extern "C" u8 fn_801D0DD4(void*);
 extern "C" s32 fn_801D05F8(void*,void*,f32);
-extern "C" s32 fn_801D0020(void*,void*,s32,s32);
+extern "C" s32 Actor_GetDirToPlayer(void*,void*,s32,s32);
 extern "C" void fn_801CD950(void*,f32,f32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" s32 fn_8037EFB4(s32);
@@ -389,7 +389,7 @@ extern "C" void fn_801DEA70(void* this_) {
         if((u8)pause || !AnmSeqCtrl_IsEndStop(p+0x270))break;
         if(*(s32*)(p+0x24c)>=*(s32*)(p+0x250)){Thnk_SetState(this_,13);break;}
         {s32 i=fn_801D05F8(this_,p+0xc,lbl_8053F480);if(i>=0){
-            s32 dir=fn_801D0020(this_,p+0xc,i,0);
+            s32 dir=Actor_GetDirToPlayer(this_,p+0xc,i,0);
             if(dir!=*(s32*)(p+0x98)){*(s32*)(p+0x98)=dir;AnmSeqCtrl_SetSeq(p+0x270,*(s32*)(p+0x98)+8,0,0);}
         }}break;
     case 13:

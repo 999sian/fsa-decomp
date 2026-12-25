@@ -171,12 +171,12 @@ static inline void kepoGetStageFlag(bool& f) { f = kepoStageFlag(kepoProgress()-
 #pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
     s32 v2;
-    u8 bVar1;
-    u32 flag;
+    bool bVar1;
+    bool flag;
 
     ItemBase_Init(self);
-    flag = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area) != 0;
-    bVar1 = ((u8*)GetAreaManager())[0x131f9] != 0;
+    kepoGetStageFlag(flag);
+    bVar1 = ((u8*)GetAreaManager())[0x131f9];
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
     {
@@ -373,7 +373,7 @@ extern "C" void fn_8021923C(u8* self) {
     s32 fn_80230CFC(s32 i);
     u8 AnmSeqCtrl_IsEndStop(void* anim);
     void* GetActorPool(void);
-    s32 fn_801D0020(u8* self, f32* pos, s32 i, u8 c);
+    s32 Actor_GetDirToPlayer(u8* self, f32* pos, s32 i, u8 c);
     void fn_80230534(s32);
     u8 fn_8021A570(void*, bool);
     s32 GetOppositeDir(s32);
@@ -563,7 +563,7 @@ extern "C" void fn_8021923C(u8* self) {
             fn_80138B7C(lbl_8053AAF8);
             n = Game_CountActivePlayers(lbl_8053AAF8);
             for (player = 0; player < n; player++) {
-                s32 dir = fn_801D0020(self, (f32*)(self + 0xc), player, 0);
+                s32 dir = Actor_GetDirToPlayer(self, (f32*)(self + 0xc), player, 0);
                 obj = GetOppositeDir(dir);
                 fn_80230BF4(player, obj);
                 fn_80230498(player, GetPlayerPosition(player), obj + 0x3c, 0xff, -0x80, -0x80, 1);

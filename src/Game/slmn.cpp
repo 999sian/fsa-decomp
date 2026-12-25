@@ -342,7 +342,7 @@ extern const f32 lbl_8053F8FC;
 extern const f32 lbl_8053F908;
 extern const f32 lbl_8053F90C;
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
-extern "C" s32 fn_801D0020(void* this_, void* pos, s32 player, u8 flag);
+extern "C" s32 Actor_GetDirToPlayer(void* this_, void* pos, s32 player, u8 flag);
 extern "C" void SlmnPart_RequestMove(void* obj, s32 dir, u8 n);
 extern "C" void SlmnPart_RequestGather(void* obj, f32* pos);
 
@@ -388,7 +388,7 @@ static inline s32 slmnPickDir(char* this_, f32* pos) {
     if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F8FC) {
         flag = TRUE;
     }
-    return fn_801D0020(this_, pos, player, flag);
+    return Actor_GetDirToPlayer(this_, pos, player, flag);
 }
 
 // Middle of the parts that are still alive, as slmnCenter.
@@ -489,7 +489,7 @@ extern "C" void Slmn_SetState(char* this_, s32 state) {
         } else {
             u8 flag = FALSE;
             if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F8FC) flag = TRUE;
-            dir = fn_801D0020(this_, pos, player, flag);
+            dir = Actor_GetDirToPlayer(this_, pos, player, flag);
         }
         {
             u8 amount = RandomInt(3) + 1;

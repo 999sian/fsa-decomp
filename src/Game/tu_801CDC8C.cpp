@@ -1006,7 +1006,7 @@ extern "C" u8 fn_801CFD68(u8* this_, s32 idx, f32 v) {
     return 0;
 }
 
-extern "C" s32 fn_801D0020(u8* this_, f32* pos, s32 idx, u8 flag) {
+extern "C" s32 Actor_GetDirToPlayer(u8* this_, f32* pos, s32 idx, u8 flag) {
     f32* rec = (f32*)(this_ + idx * 0xc + 0x1ac);
     f32 ax = __fabsf(rec[0] - pos[0]);
     f32 az = __fabsf(rec[1] - pos[1]);

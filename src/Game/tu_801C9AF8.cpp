@@ -366,7 +366,7 @@ extern "C" void fn_80237948(s32 idx, void* pos);
 extern "C" u8 fn_801EAC20(void* obj, s32 idx);
 extern "C" void fn_80230FD0(s32 idx, u32 flag);
 extern "C" void fn_801CB4A4(s32 room, JGeometry::TVec3f* pos, s32 a, s32 b);
-extern "C" s32 fn_801D0020(void* self, void* pos, s32 idx, s32 a);
+extern "C" s32 Actor_GetDirToPlayer(void* self, void* pos, s32 idx, s32 a);
 extern "C" void fn_8021CDE4(void* self, s32 a);
 extern "C" u8 fn_8021D020(void* self);
 extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
@@ -507,7 +507,7 @@ extern "C" u8 fn_801CA564(char* p) {
         *(f32*)(p + 0x6c) = y1;
         for (s32 i = 0; i < 4; i++) {
             if (i != Actor_FindOverlappingPlayer(p, &hit, 0, 1, i)) continue;
-            int direction = fn_801D0020(p, p + 0xc, i, 0);
+            int direction = Actor_GetDirToPlayer(p, p + 0xc, i, 0);
             if (direction == *(s32*)(p + 0x98)) {
                 if (held) {
                     fn_8023B6CC(i);
