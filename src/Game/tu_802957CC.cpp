@@ -525,6 +525,9 @@ extern "C" void fn_80295C40(void* p) {
 }
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
+// House blown away (isBlownAway): for its first 60 frames it flies off along the blow
+// direction, slowing down, with its four smoke emitters following; then the emitters stop.
+// Every frame it hits the players in its room; when the timer runs out the house is removed.
 extern "C" void fn_80295EE8(char* this_) {
     char* self = this_;
     s32 i;
@@ -536,9 +539,11 @@ extern "C" void fn_80295EE8(char* this_) {
         return;
     }
     if (*(s32*)(self + 0x2c8) - *(s32*)(self + 0x2c4) < 60) {
+        // vel = blowDir * 2 * (frames left of the 60) / 60
         *(JGeometry::TVec3f*)(self + 0x3c) = *(JGeometry::TVec3f*)(self + 0x2d0);
         ((JGeometry::TVec3f*)(self + 0x3c))->scale(2.0f * ((f32)(*(s32*)(self + 0x2c4) + 60 - *(s32*)(self + 0x2c8)) / 60.0f));
         ((JGeometry::TVec3f*)(self + 0xc))->add(*(JGeometry::TVec3f*)(self + 0x3c));
+        // the emitters sit at the corners (+-25, +-25), scaled
         for (i = 0; i < 2; i++) {
             f32 x = 50.0f * i - 25.0f;
             for (j = 0; j < 2; j++) {
@@ -567,6 +572,7 @@ extern "C" void fn_80295EE8(char* this_) {
         ((JGeometry::TVec3f*)(self + 0x3c))->zero();
     }
     for (k = 0; k < 4; k++) {
+        // GBA room from the spawn param: 0, or 8 + (n - 1)
         n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
         n = n == 0 ? 0 : n + 7;
         s32 room = GetPlayerRoom(k);
