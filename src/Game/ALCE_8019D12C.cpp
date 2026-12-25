@@ -100,7 +100,7 @@ struct VActor {
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_8019D958(char* p);
 extern "C" void fn_8019D2AC(char* p);
-extern "C" void fn_8019DC5C(char* p);
+extern "C" void Alce_HitRoomEnemies(char* p);
 extern "C" void fn_801F0D20(char* p, s32 n);
 extern void* lbl_8053AB10;
 extern "C" void fn_8019D12C(char* this_) {
@@ -133,7 +133,7 @@ extern "C" void fn_8019D12C(char* this_) {
         case 0:
             if (((VActor*)this_)->v11()) {
                 fn_801F0D20(this_, 0x42);
-                fn_8019DC5C(this_);
+                Alce_HitRoomEnemies(this_);
                 *(u8*)(this_ + 0x11c) = 0;
             }
             break;
@@ -182,7 +182,7 @@ extern "C" void fn_8019D2AC(char* p) {
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x64, 1, 7, 0, 0, 1);
         ((AlceEmitters*)p)->mEmitters[0] = (AlceEmitter*)SpawnParticleEffect(*(u32*)(p + 4), pos, 1.0f, 0x45c, 1, 7, 0, 0, 1);
         ((AlceEmitters*)p)->mEmitters[1] = (AlceEmitter*)SpawnParticleEffect(*(u32*)(p + 4), pos, 1.0f, 0x45d, 1, 7, 0, 0, 1);
-        fn_8019DC5C(p);
+        Alce_HitRoomEnemies(p);
         *(s32*)(p + 0x230) = 4;
         return;
     case 4:
@@ -324,7 +324,7 @@ extern "C" void fn_8019D958(char* this_) {
         if (*(s32*)(this_ + 0x24c) == 0xbe) {
             fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 4), 0, lbl_8053E448, lbl_8053E440);
             Actor_PlaySound(this_, 0x3005c, 0);
-            fn_8019DC5C(this_);
+            Alce_HitRoomEnemies(this_);
         } else {
             fn_801F0D20(this_, 0x4f);
             if (*(s32*)(this_ + 0x24c) >= 0x104) {
@@ -340,7 +340,7 @@ extern "C" void fn_8019D958(char* this_) {
     }
 }
 
-extern "C" void fn_8019DC5C(char* this_) {
+extern "C" void Alce_HitRoomEnemies(char* this_) {
     char* actor;
     s32 room;
     s32 n = ((AlceActorList*)GetActorPool())->getCount();
