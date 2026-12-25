@@ -2238,6 +2238,16 @@ extern "C" s32 fn_8022CAF8(s32 p);
 extern "C" s32 fn_8022EA0C(s32 p);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
 static inline void copyFlag(u8& out, u8 value) { out = value; }
+static inline void resolveInto3(u32& out, s32 p) {
+    if (isShared()) {
+        s32 r = fn_8022F340(p);
+        if (r >= 0 && r < 4) {
+            out = r;
+            return;
+        }
+    }
+    out = p;
+}
 static inline void resolveInto2(s32& out, s32 p) {
     if (isShared()) {
         s32 r = fn_8022F340(p);
@@ -2249,21 +2259,28 @@ static inline void resolveInto2(s32& out, s32 p) {
     out = p;
 }
 extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
-    s32 orig = p;
+    s32 orig;
+    u8 cc;
+    u8 bb;
+    s32 aa;
     s32 self;
+    orig = p;
+    aa = a;
+    copyFlag(bb, b);
+    copyFlag(cc, c);
     resolveInto2(self, p);
     for (p = 0; p < 4; p++) {
         if (isActive(p) == 9) {
-            if (c) {
+            if (cc) {
                 if (p == self) {
-                    fn_8022FB1C(orig, a);
+                    fn_8022FB1C(orig, aa);
                 } else if (fn_8022CAF8(p) == 4) {
-                    fn_8022FB1C(fn_8022EA0C(p), a);
+                    fn_8022FB1C(fn_8022EA0C(p), aa);
                 } else {
-                    fn_8022FB1C(p, a);
+                    fn_8022FB1C(p, aa);
                 }
             }
-            if (b) fn_8023061C(p, 0);
+            if (bb) fn_8023061C(p, 0);
             *((u8*)gMsgMgr->sub[resolvePlayer(p)] + 0x24) = 0;
         }
     }
