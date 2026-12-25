@@ -1371,6 +1371,25 @@ extern const f32 lbl_8053E128;
 extern s32 bph2_animFrameDurations[];
 extern "C" void* SpawnParticleEffect(s32 room, f32* pos, f32 scale, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e);
 
+// The bph2 fields its animation code uses (an Actor, 0x230 bytes, comes first).
+struct Bph2 {
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ s32 mRoom;
+    /* 0x008 */ u8 pad8[4];
+    /* 0x00C */ f32 mPos[3];
+    /* 0x018 */ u8 pad18[0x234 - 0x18];
+    /* 0x234 */ s32 mFrameTimer;    /* frames left on the current animation frame */
+    /* 0x238 */ u8 pad238[0x264 - 0x238];
+    /* 0x264 */ s32 mAnimFrame;     /* frame within the current animation */
+    /* 0x268 */ s32 mAnim;          /* current animation */
+    /* 0x26C */ s32 mOnGba;         /* nonzero: drawn on a GBA; animations aren't changed */
+    /* 0x270 */ s32 mAnimBase;      /* first entry of the animation in bph2_animFrameDurations */
+    /* 0x274 */ u8 pad274[0x27A - 0x274];
+    /* 0x27A */ u8 mAnimDone;       /* set when a non-looping animation reaches its last frame */
+    /* 0x27B */ u8 pad27B[0x328 - 0x27B];
+    /* 0x328 */ void* mEmitters[2]; /* JPABaseEmitter* of the current animation's effect */
+};
+
 // BPH2 destructor
 extern "C" void* fn_8018D9D4(char* this_, s16 freeFlag) {
     if (this_ != 0) {
