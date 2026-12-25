@@ -474,23 +474,6 @@ static inline s32 playerCountUsed(const s32* ids) {
 static inline s32 playerCountIds(void* p, s32 offset) {
     return playerCountUsed((s32*)((u8*)p + offset));
 }
-static inline void playerSyncLinkKind(u8* p) {
-    if (Player_IsLinked(p)) {
-        s32 cur = fn_802416C4(p);
-        s32 linkedKind = fn_802373EC(Player_GetLinkTargetIndex(p));
-        if (linkedKind != cur) {
-            fn_80241618(p, fn_802373EC(Player_GetLinkTargetIndex(p)), 1);
-        }
-    }
-}
-static inline BOOL playerAnyHasRck(u8* p) {
-    for (s32 j = 0; j < 4; j++) {
-        if (fn_80243194(p, j) && fn_8023EEB4(j) == 0x52434b32) {
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
 #pragma opt_propagation off
 extern "C" void fn_8025785C(PlayerArrowPosition* player) {
     PlayerArrowPosition* q;
