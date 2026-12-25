@@ -161,7 +161,7 @@ extern "C" void fn_80172894(void* this_) {
     v07__5ActorFv(this_);
 }
 
-extern "C" void fn_80172900(void* this_) {
+extern "C" void Slr4_Draw(void* this_) {
     register char* p = (char*)this_;
     DrawRec rec;
     f32 mtx[3][4];
