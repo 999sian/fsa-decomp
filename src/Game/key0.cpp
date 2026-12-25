@@ -119,7 +119,7 @@ static inline void key0LinkPoints(const Key0Pt& key, const Key0Pt& pos, u32 pack
     fn_802D6D70(GetAreaManager(), pos, key, packed, id);
 }
 extern "C" u8 fn_8022F478(s32 player);
-extern "C" s32 fn_8023EF50(s32 player);
+extern "C" s32 GetPlayerCarriedHandle(s32 player);
 
 static inline void key0RecordDropPoints(char* p, u16 tile, u32 player, const Key0Pt& key, const Key0Pt& pos) {
     u32 id = *(u32*)(p + 0x238);
@@ -200,7 +200,7 @@ extern "C" void fn_802C1778(char* p) {
     }
     if (fn_8022F478(*(s32*)(p + 0x23c)) == 1) {
         s32 me = *(s32*)(p + 0x198);
-        s32 owner = fn_8023EF50(*(s32*)(p + 0x23c));
+        s32 owner = GetPlayerCarriedHandle(*(s32*)(p + 0x23c));
         if (owner != me) {
             return;
         }

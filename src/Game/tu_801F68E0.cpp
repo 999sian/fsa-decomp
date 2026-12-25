@@ -11,7 +11,7 @@
 extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D39B8(void* mgr, s32 idx, s32 value);
 extern "C" u8 fn_8023EBB8(s32 idx);
-extern "C" s32 fn_8023EF50(s32 idx);
+extern "C" s32 GetPlayerCarriedHandle(s32 idx);
 extern "C" u8* TzokManager_Get(void);
 extern "C" void fn_802048F4(void);
 extern "C" void fn_801F6068(void);
@@ -266,7 +266,7 @@ static inline void syncPlayerHandles() {
     for (s32 i = 0; i < 4; i++) {
         fn_802D39B8(GetAreaManager(), i, -1);
         if (fn_8023EBB8(i)) {
-            s32 v = fn_8023EF50(i);
+            s32 v = GetPlayerCarriedHandle(i);
             fn_802D39B8(GetAreaManager(), i, v);
         }
     }
@@ -284,7 +284,7 @@ static inline void resetPlayerHandles() {
     for (i = 0; i < 4; i++) {
         fn_802D39B8(GetAreaManager(), i, -1);
         if (fn_8023EBB8(i)) {
-            v = fn_8023EF50(i);
+            v = GetPlayerCarriedHandle(i);
             fn_802D39B8(GetAreaManager(), i, v);
         }
     }
@@ -386,7 +386,7 @@ extern "C" void fn_801F7B18(ActorPool* pool) {
     for (s32 i = 0; i < 4; i++) {
         fn_802D39B8(GetAreaManager(), i, -1);
         if (fn_8023EBB8(i)) {
-            s32 v = fn_8023EF50(i);
+            s32 v = GetPlayerCarriedHandle(i);
             fn_802D39B8(GetAreaManager(), i, v);
         }
     }
@@ -397,7 +397,7 @@ extern "C" void fn_801F7B18(ActorPool* pool) {
 
 extern "C" void fn_802D39B8(void*, s32, s32);
 extern "C" u8 fn_8023EBB8(s32);
-extern "C" s32 fn_8023EF50(s32);
+extern "C" s32 GetPlayerCarriedHandle(s32);
 extern "C" void fn_801F7CAC(ActorPool* pool) {
     struct Local {
         static inline void hide(ActorPool* pool, u8* cfg) {
@@ -434,7 +434,7 @@ extern "C" void fn_801F7CAC(ActorPool* pool) {
         for (i = 0; i < 4; i++) {
             fn_802D39B8(GetAreaManager(), i, -1);
             if (fn_8023EBB8(i)) {
-                s32 v = fn_8023EF50(i);
+                s32 v = GetPlayerCarriedHandle(i);
                 fn_802D39B8(GetAreaManager(), i, v);
             }
         }

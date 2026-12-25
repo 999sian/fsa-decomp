@@ -1758,7 +1758,7 @@ int GetPlayerCarriedType(int idx) {
     return 0;
 }
 
-int fn_8023EF50(int idx) {
+int GetPlayerCarriedHandle(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(idx)) return Player_GetCarriedHandle(lbl_8053AC90->players[idx]);
     return 0;

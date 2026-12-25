@@ -3096,7 +3096,7 @@ extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 GetPlayerCarriedType(s32);
 extern "C" s32 fn_8023ECF0(s32);
 extern "C" void fn_8023EE28(s32);
-extern "C" s32 fn_8023EF50(s32);
+extern "C" s32 GetPlayerCarriedHandle(s32);
 extern "C" u8 IsPlayerCarrying(s32);
 extern "C" s32 fn_803846A4(s32);
 extern "C" s32 fn_803846BC(s32);
@@ -3269,7 +3269,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             switch (byte0) {
             case 0: case 1: case 2: case 16:
                 if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
-                    obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
+                    obj = fn_8015445C(GetPlayerCarriedHandle(fn_8022EA0C(fn_803A30BC(p->m60))));
                     if ((fn_803A3220(obj) == 0 && byte0 == 0) || (fn_803A3220(obj) == 1 && byte0 == 1) ||
                         (fn_803A3220(obj) == 2 && byte0 == 2) || (fn_803A3220(obj) == 9 && byte0 == 16)) {
                         args[2] = args[0];
@@ -3309,7 +3309,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 break;
             case 8: case 9: case 10:
                 if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
-                    obj = fn_8015445C(fn_8022EA0C(fn_8023EF50(fn_803A30BC(p->m60))));
+                    obj = fn_8015445C(fn_8022EA0C(GetPlayerCarriedHandle(fn_803A30BC(p->m60))));
                     if ((((fn_801544C8(obj) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(obj) >> 7) & 31) == 1 && byte0 == 8) ||
                         (((fn_801544C8(obj) >> 7) & 31) == 2 && byte0 == 9)) {
                         args[2] = args[0];
@@ -3683,7 +3683,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             switch (byte0) {
             case 0: case 1: case 2: case 16:
                 if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
-                    obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
+                    obj = fn_8015445C(GetPlayerCarriedHandle(fn_8022EA0C(fn_803A30BC(p->m60))));
                     if ((fn_803A3220(obj) == 0 && byte0 == 0) || (fn_803A3220(obj) == 1 && byte0 == 1) ||
                         (fn_803A3220(obj) == 2 && byte0 == 2) || (fn_803A3220(obj) == 9 && byte0 == 16)) {
                         args[2] = args[0];
@@ -3723,7 +3723,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 break;
             case 8: case 9: case 10:
                 if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
-                    obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
+                    obj = fn_8015445C(GetPlayerCarriedHandle(fn_8022EA0C(fn_803A30BC(p->m60))));
                     if ((((fn_801544C8(obj) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(obj) >> 7) & 31) == 1 && byte0 == 8) ||
                         (((fn_801544C8(obj) >> 7) & 31) == 2 && byte0 == 9)) {
                         args[2] = args[0];

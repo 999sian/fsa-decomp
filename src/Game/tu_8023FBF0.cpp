@@ -5163,7 +5163,7 @@ extern "C" void Player_GetFormationTarget(char*, JGeometry::TVec3<f32>*);
 extern "C" void fn_8027F854(char*, JGeometry::TVec3<f32>*, s32);
 extern "C" const JGeometry::TVec2<f32>& fn_8022DFD4(int);
 extern "C" u8 fn_8023EBB8(s32);
-extern "C" s32 fn_8023EF50(s32);
+extern "C" s32 GetPlayerCarriedHandle(s32);
 extern "C" u8 fn_802341D0(s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" int fn_8022D9CC(int);
@@ -5297,7 +5297,7 @@ void Player_Update(char* p) {
     }
     for (s32 i = 0; i < 4; ++i) {
         if (i != S32(p, 4) && isSamePlayerGroup(i, S32(p, 4)) && fn_8023EBB8(i)) {
-            s32 handle = fn_8023EF50(i);
+            s32 handle = GetPlayerCarriedHandle(i);
             char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
             if (actor && S32(actor, 0x1a4)) {
                 pos.set(*(JGeometry::TVec3<f32>*)(p + 0x14));

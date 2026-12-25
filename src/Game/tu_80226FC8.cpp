@@ -83,7 +83,7 @@ extern const f32 lbl_8053FFC4;
 extern "C" s32 Actor_CreateByID(void* mgr, u32 type, s32 room, void* pos, u32 param, s32 a, s32 b);
 extern "C" u8 IsPlayerCarrying(s32 idx);
 extern "C" u32 GetPlayerCarriedType(s32 idx);
-extern "C" s32 fn_8023EF50(s32 idx);
+extern "C" s32 GetPlayerCarriedHandle(s32 idx);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_802A3948(void* mgr, f32* pos, s32 idx, u32 room, s32 n);
 static inline void gateEffect(const JGeometry::TVec3f& pos, s32 idx, u32 room) {
@@ -102,7 +102,7 @@ extern "C" void fn_80226FC8(void* this_, s32 idx) {
         void* a = *(void**)(p + 0x27c);
         if (a == 0) {
             if (IsPlayerCarrying(idx) && GetPlayerCarriedType(idx) == 0x59415349) {
-                s32 id = fn_8023EF50(idx);
+                s32 id = GetPlayerCarriedHandle(idx);
                 void* mgr = GetActorPool();
                 *(void**)(p + 0x27c) = ActorPool_GetByHandle(mgr, id);
             }

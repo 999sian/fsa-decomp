@@ -213,7 +213,7 @@ extern "C" u8 fn_802D46D8(void* cfg, s32 a, s32 b, s32 c);
 extern "C" void fn_8043D67C(void* mgr, s32 a, s32 b, s32 c);
 extern "C" u8 fn_8023B0F4(s32 idx, JGeometry::TBox2<f32>* box, u32 room, f32 f, s32 a);
 extern "C" u32 GetPlayerCarriedType(s32 idx);
-extern "C" s32 fn_8023EF50(s32 idx);
+extern "C" s32 GetPlayerCarriedHandle(s32 idx);
 extern "C" void fn_8023EE28(s32 idx);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
 extern "C" void fn_801F0D20(void* self, u32 id);
@@ -293,7 +293,7 @@ extern "C" void fn_802E83DC(char* p) {
             b.addPos(px, py);
             for (i = 0; i < 4; i++) {
                 if (fn_8023B0F4(i, &b, *(u32*)(p + 0x4), lbl_80541268, 0) == 1 && GetPlayerCarriedType(i) == 'KEY0') {
-                    key = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
+                    key = ActorPool_GetByHandle(GetActorPool(), GetPlayerCarriedHandle(i));
                     if (key != 0 && *(s32*)(key + 0x280) == 6) {
                         kp = *(JGeometry::TVec3<f32>*)(key + 0xc);
                         *(s32*)(p + 0x244) = 1;

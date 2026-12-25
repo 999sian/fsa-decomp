@@ -138,7 +138,7 @@ allowed:
 
 extern "C" s32 fn_8024189C(char*);
 extern "C" void fn_80230D80(s32, JGeometry::TVec3<f32>*);
-extern "C" s32 fn_8023EF50(s32);
+extern "C" s32 GetPlayerCarriedHandle(s32);
 extern "C" u8 isSamePlayerGroup(s32, u32);
 extern "C" void fn_80230C6C(s32);
 extern "C" void Player_WalkWithStick(char*, f32);
@@ -608,7 +608,7 @@ extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
     if (notifyLinkedPlayers == 1 && Player_GetFormation(player) != 4 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 4)))) {
         for (s32 i = 0; i < 4; i++) {
             if (isSamePlayerGroup(S32(player, 4), i) && i != S32(player, 4)) {
-                char* linkedCarriedActor = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
+                char* linkedCarriedActor = ActorPool_GetByHandle(GetActorPool(), GetPlayerCarriedHandle(i));
                 if (linkedCarriedActor && S32(linkedCarriedActor, 0x1a4) <= 0)
                     fn_80230C6C(i);
             }
