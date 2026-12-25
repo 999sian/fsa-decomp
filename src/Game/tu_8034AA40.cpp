@@ -292,8 +292,10 @@ static inline void nwokAddRect(s32 room,JGeometry::TBox2f* box,s32 handle) {
     fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
 }
 static inline void nwokAddOwnRect(u8* self,JGeometry::TBox2f* box) {
-    s32 handle=*(s32*)(self+0x198);
-    s32 room=*(s32*)(self+4);
+    s32 room;
+    s32 handle;
+    handle=*(s32*)(self+0x198);
+    room=*(s32*)(self+4);
     u8* list=fn_8020D58C();
     fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
 }
@@ -373,7 +375,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
     box.f.y = self->field_6C;
     box.addPos(*(JGeometry::TVec2<f32>*)&self->field_0C);
     fn_80239914(&box, self->field_04, self->field_198);
-    nwokAddHitRect(&box, self->field_04, self->field_198);
+    nwokAddActorRect(&box, self->field_198, self->field_04);
     fn_8034ACF4((u8*)self);
 
     s32 state = self->mState;
