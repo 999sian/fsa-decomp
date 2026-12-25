@@ -2787,18 +2787,18 @@ extern "C" void fn_802FCE74(u8* p) {
 #pragma dont_inline reset
 extern "C" f32 lbl_80541524;
 static inline f32 WarpSqrt802F(f32 x) {
-    f32 result;
+    f32 y;
     if(x>0.0f) {
         // The estimate is used in single precision, without a rounding step.
-        f32 estimate=((f32 (*)(f32))__frsqrte)(x);
-        f32 product=estimate*x;
-        estimate=3.0f-product*estimate;
-        estimate=estimate*product;
-        result=estimate*0.5f;
+        y=((f32 (*)(f32))__frsqrte)(x);
+        x=y*x;
+        y=3.0f-x*y;
+        y=y*x;
+        y=y*0.5f;
     } else {
-        result=x;
+        y=x;
     }
-    return result;
+    return y;
 }
 static inline f32 WarpCos802F(f32 angle) {
     if(angle<0.0f) angle=-angle;
