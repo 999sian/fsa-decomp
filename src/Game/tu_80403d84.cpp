@@ -2917,7 +2917,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066733031ULL))->changeTexture(img, 0);
 		}
 		{
-			const ResTIMG* img = (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1260[ones]);
+			const ResTIMG* img = menuDigitPicture(ones);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066736b3032ULL))->changeTexture(img, 0);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066733032ULL))->changeTexture(img, 0);
 		}
