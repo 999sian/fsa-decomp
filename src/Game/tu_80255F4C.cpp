@@ -206,6 +206,14 @@ static inline f32 planeLengthA(const JGeometry::TVec3<f32>& v) {
 static inline f32 planeLengthB(const JGeometry::TVec3<f32>* v) {
     return JGeometry::TUtilf::sqrt(v->x * v->x + v->y * v->y);
 }
+static inline f32 planeSquared(const JGeometry::TVec3<f32>& v) {
+    const f32 xx = v.x * v.x;
+    const f32 yy = v.y * v.y;
+    return xx + yy;
+}
+static inline f32 planeLengthC(const JGeometry::TVec3<f32>& v) {
+    return JGeometry::TUtilf::sqrt(planeSquared(v));
+}
 #pragma opt_common_subs off
 // Whether the CI4 texture is opaque at a point.
 static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
@@ -260,9 +268,7 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
         angle *= 10430.378f;
         s32 ang = (s32)angle;
         ang -= *(s16*)(p + 0x238);
-        const f32 squareX = d.x * d.x;
-        const f32 squareY = d.y * d.y;
-        f32 len = JGeometry::TUtilf::sqrt(squareX + squareY);
+        f32 len = planeLengthA(d);
         d.z = 0.0f;
         const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
         d.x = len * trig[1];
