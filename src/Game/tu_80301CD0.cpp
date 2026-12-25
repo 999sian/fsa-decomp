@@ -1580,14 +1580,15 @@ extern "C" u64 fn_802D7AC4(void*,s32);
 #pragma opt_lifetimes on
 #pragma opt_propagation off
 static inline void packetHeaderBits(u8* p,s32 owner,int player) {
+    Ctl4_80301CD0* header;
     ((Ctl4_80301CD0*)(p+0xb))->y=fn_8023CE10(owner)>>5;
-    Ctl4_80301CD0* header0=(Ctl4_80301CD0*)(p+0xb);
-    header0->x=fn_8023CE10(owner)>>4;
+    header=(Ctl4_80301CD0*)(p+0xb);
+    header->x=fn_8023CE10(owner)>>4;
     ((Ctl4_80301CD0*)(p+0xf))->y=fn_8023CE10(owner);
     Ctl4_80301CD0* header1=(Ctl4_80301CD0*)(p+0xf);
     ((Ctl4_80301CD0*)(p+0x13))->y=fn_8023CD74(owner)>>5;
-    Ctl4_80301CD0* header2=(Ctl4_80301CD0*)(p+0x13);
-    header2->x=fn_8023CD74(owner)>>4;
+    header=(Ctl4_80301CD0*)(p+0x13);
+    header->x=fn_8023CD74(owner)>>4;
     ((Ctl4_80301CD0*)(p+0x17))->y=fn_8023CD74(owner);
     Ctl4_80301CD0* header3=(Ctl4_80301CD0*)(p+0x17);
     u8 active=0;
@@ -1643,7 +1644,8 @@ valid:
         p[slot*4+8]=fn_8023CBC0(i);
 nextPlayer:;
     }
-    if((((s32*)lbl_80506D48)[player]&1)==1) {
+    s32* modes=(s32*)lbl_80506D48;
+    if((modes[player]&1)==1) {
         Hi_80301CD0* flags7=(Hi_80301CD0*)(p+7);
         u8* state6=p+6;
         for(s32 i=0;i<4;i++) {
@@ -1688,7 +1690,7 @@ nextPlayer:;
             }
         }
     }
-    if((((s32*)lbl_80506D48)[player]&1)==0) {
+    if((modes[player]&1)==0) {
         if(GetPlayerRoom(owner)<8) {
             u32 word=fn_802D7AC4(GetAreaManager(),8)&0xffffffffULL;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
