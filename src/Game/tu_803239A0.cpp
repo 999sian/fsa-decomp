@@ -448,99 +448,103 @@ extern "C" const f32 lbl_80541BB8;
 extern "C" const f32 lbl_80541BBC;
 extern "C" const f32 lbl_80541BC0;
 extern "C" const f32 lbl_80541BC4;
-extern "C" void Projectile_Init(char* this_) {
+/* Initialises the projectile from its spawn parameter (+0x90): bits 4-6 pick one of eight
+ * flight directions (velocity at +0x3c), bits 8-9 the kind (+0x94), bits 0-1 stay as the
+ * parameter. Kind 1 gets a random height or fall speed, kind 0 a trail particle. */
+extern "C" void Projectile_Init(char* self) {
     s32 room;
     f32 b;
     f32 a;
-    f32 fb = lbl_80541B90;
-    f32 fa = lbl_80541BB0;
-    *(u32*)(this_ + 0x98) = (*(u32*)(this_ + 0x90) >> 4) & 7;
-    *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 8) & 3;
-    *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 3;
-    *(u8*)(this_ + 0x268) = 0;
-    *(u8*)(this_ + 0x269) = 0;
-    *(void**)(this_ + 0x26c) = 0;
-    *(f32*)(this_ + 0x80) = fa;
-    *(f32*)(this_ + 0x84) = fa;
-    *(f32*)(this_ + 0x88) = fb;
-    *(f32*)(this_ + 0x8c) = fb;
-    *(u32*)(this_ + 0x24c) = 0;
-    *(u32*)(this_ + 0x250) = 0;
-    *(u32*)(this_ + 0x254) = 0;
-    *(u32*)(this_ + 0x238) = 0;
-    *(u32*)(this_ + 0x23c) = 0;
-    *(u32*)(this_ + 0x240) = 0;
-    *(u32*)(this_ + 0x244) = 0;
-    *(u32*)(this_ + 0x248) = 0;
-    switch (*(u32*)(this_ + 0x98)) {
+    f32 boxMax = lbl_80541B90;
+    f32 boxMin = lbl_80541BB0;
+    *(u32*)(self + 0x98) = (*(u32*)(self + 0x90) >> 4) & 7;
+    *(u16*)(self + 0x94) = (*(u32*)(self + 0x90) >> 8) & 3;
+    *(u32*)(self + 0x90) = *(u32*)(self + 0x90) & 3;
+    *(u8*)(self + 0x268) = 0;
+    *(u8*)(self + 0x269) = 0;
+    *(void**)(self + 0x26c) = 0;
+    *(f32*)(self + 0x80) = boxMin;
+    *(f32*)(self + 0x84) = boxMin;
+    *(f32*)(self + 0x88) = boxMax;
+    *(f32*)(self + 0x8c) = boxMax;
+    *(u32*)(self + 0x24c) = 0;
+    *(u32*)(self + 0x250) = 0;
+    *(u32*)(self + 0x254) = 0;
+    *(u32*)(self + 0x238) = 0;
+    *(u32*)(self + 0x23c) = 0;
+    *(u32*)(self + 0x240) = 0;
+    *(u32*)(self + 0x244) = 0;
+    *(u32*)(self + 0x248) = 0;
+    switch (*(u32*)(self + 0x98)) {
     case 0:
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_80541B74, lbl_80541B78, lbl_80541B78);
+        ((JGeometry::TVec3f*)(self + 0x3c))->set(lbl_80541B74, lbl_80541B78, lbl_80541B78);
         break;
     case 1:
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_80541B7C, lbl_80541B78, lbl_80541B78);
+        ((JGeometry::TVec3f*)(self + 0x3c))->set(lbl_80541B7C, lbl_80541B78, lbl_80541B78);
         break;
     case 2:
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_80541B78, lbl_80541B74, lbl_80541B78);
+        ((JGeometry::TVec3f*)(self + 0x3c))->set(lbl_80541B78, lbl_80541B74, lbl_80541B78);
         break;
     case 3:
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_80541B78, lbl_80541B7C, lbl_80541B78);
+        ((JGeometry::TVec3f*)(self + 0x3c))->set(lbl_80541B78, lbl_80541B7C, lbl_80541B78);
         break;
     case 4:
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_80541B80, lbl_80541B80, lbl_80541B78);
+        ((JGeometry::TVec3f*)(self + 0x3c))->set(lbl_80541B80, lbl_80541B80, lbl_80541B78);
         break;
     case 5:
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_80541B84, lbl_80541B80, lbl_80541B78);
+        ((JGeometry::TVec3f*)(self + 0x3c))->set(lbl_80541B84, lbl_80541B80, lbl_80541B78);
         break;
     case 6:
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_80541B80, lbl_80541B84, lbl_80541B78);
+        ((JGeometry::TVec3f*)(self + 0x3c))->set(lbl_80541B80, lbl_80541B84, lbl_80541B78);
         break;
     case 7:
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_80541B84, lbl_80541B84, lbl_80541B78);
+        ((JGeometry::TVec3f*)(self + 0x3c))->set(lbl_80541B84, lbl_80541B84, lbl_80541B78);
         break;
     }
-    *(f32*)(this_ + 0x234) = lbl_80541BB4;
-    *(u32*)(this_ + 0x240) = 500;
-    *(f32*)(this_ + 0x274) = lbl_80541B78;
-    room = *(s32*)(this_ + 4);
-    const u8* __restrict state = (u8*)fn_802D6A9C() + 0x10000;
-    *(u8*)(this_ + 0x278) = state[room + 0x31df];
-    if (*(u16*)(this_ + 0x94) == 1) {
-        room = *(s32*)(this_ + 4);
-        const u8* __restrict state2 = (u8*)fn_802D6A9C() + 0x10000;
-        if (state2[room + 0x31df] == 0) {
+    *(f32*)(self + 0x234) = lbl_80541BB4;
+    *(u32*)(self + 0x240) = 500;
+    *(f32*)(self + 0x274) = lbl_80541B78;
+    room = *(s32*)(self + 4);
+    const u8* __restrict stage = (u8*)fn_802D6A9C() + 0x10000;
+    *(u8*)(self + 0x278) = stage[room + 0x31df];
+    if (*(u16*)(self + 0x94) == 1) {
+        room = *(s32*)(self + 4);
+        const u8* __restrict stage2 = (u8*)fn_802D6A9C() + 0x10000;
+        if (stage2[room + 0x31df] == 0) {
             {
-            char* sys = (char*)lbl_8053AAF8;
-            *(u32*)(sys + 0xb4) = *(u32*)(sys + 0xb4) * 0x19660d + 0x3c6ef35f;
-            u32 bits = (*(u32*)(sys + 0xb4) >> 9) | 0x3f800000;
-            f32 frac = *(f32*)&bits - lbl_80541B70;
-            *(f32*)(this_ + 0x44) = lbl_80541BB8 + lbl_80541BBC * frac;
+            /* random [0,1) from the game's LCG */
+            char* game = (char*)lbl_8053AAF8;
+            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            f32 rand = *(f32*)&bits - lbl_80541B70;
+            *(f32*)(self + 0x44) = lbl_80541BB8 + lbl_80541BBC * rand;
             }
         } else {
             u32 multiplier = 0x19660d;
             {
-            char* sys = (char*)lbl_8053AAF8;
-            *(u32*)(sys + 0xb4) = *(u32*)(sys + 0xb4) * multiplier + 0x3c6ef35f;
-            u32 bits = (*(u32*)(sys + 0xb4) >> 9) | 0x3f800000;
-            f32 frac = *(f32*)&bits - lbl_80541B70;
-            *(f32*)(this_ + 0x270) = lbl_80541BB8 + lbl_80541BBC * frac;
+            char* game = (char*)lbl_8053AAF8;
+            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
+            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            f32 rand = *(f32*)&bits - lbl_80541B70;
+            *(f32*)(self + 0x270) = lbl_80541BB8 + lbl_80541BBC * rand;
             }
             {
-            char* sys = (char*)lbl_8053AAF8;
-            *(u32*)(sys + 0xb4) = *(u32*)(sys + 0xb4) * multiplier + 0x3c6ef35f;
-            u32 bits = (*(u32*)(sys + 0xb4) >> 9) | 0x3f800000;
-            f32 frac = *(f32*)&bits - lbl_80541B70;
-            *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x40) - (lbl_80541BC0 + lbl_80541BC4 * frac);
+            char* game = (char*)lbl_8053AAF8;
+            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
+            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            f32 rand = *(f32*)&bits - lbl_80541B70;
+            *(f32*)(self + 0x40) = *(f32*)(self + 0x40) - (lbl_80541BC0 + lbl_80541BC4 * rand);
             }
         }
-    } else if (*(u16*)(this_ + 0x94) == 0 && *(void**)(this_ + 0x26c) == 0) {
-        *(void**)(this_ + 0x26c) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_80541B70, 0x35d, 0, 1, 0, 0, 1);
+    } else if (*(u16*)(self + 0x94) == 0 && *(void**)(self + 0x26c) == 0) {
+        *(void**)(self + 0x26c) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_80541B70, 0x35d, 0, 1, 0, 0, 1);
     }
-    *(u32*)(this_ + 0x25c) = 0;
-    *(u32*)(this_ + 0x260) = 0;
-    *(u32*)(this_ + 0x264) = 0;
-    *(u32*)(this_ + 0x108) = 10000;
-    *(u32*)(this_ + 0x230) = 0;
-    *(u8*)(this_ + 0x26a) = 0;
+    *(u32*)(self + 0x25c) = 0;
+    *(u32*)(self + 0x260) = 0;
+    *(u32*)(self + 0x264) = 0;
+    *(u32*)(self + 0x108) = 10000;
+    *(u32*)(self + 0x230) = 0;
+    *(u8*)(self + 0x26a) = 0;
 }
 
 
