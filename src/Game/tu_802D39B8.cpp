@@ -2245,6 +2245,20 @@ static inline void setRoomFlags1048(int y, int x, int index, u64 flags) {
     roomArrays()->flags1048[y][x][index] = flags;
 }
 
+#define CSF_NEST1(D, I) for (D = 0; I < 10; I++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { setRoomFlags1048(I, j, k, 0); } } }
+#define CSF_NEST2(D, I) for (D = 0; I < 8; I++) { for (int j = 0; j < 64; j++) { setRoomValue2948(I, j, 0); } }
+#define CSF_NEST3(D, I) for (D = 0; I < 4; I++) { for (int j = 0; j < 128; j++) { setRoomFlag2D48(I, j, 0); } }
+#define CSF_NEST4(D, I) for (D = 0; I < 10; I++) { for (int j = 0; j < 10; j++) { \
+        for (int k = 0; k < 32; k++) { setRoomFlag3548(I, j, k, 0); setRoomFlag6768(I, j, k, 0); } \
+        for (int k = 0; k < 256; k++) { roomArrays()->values9968[I][j][k] = 0; } } }
+static inline void xcsf0() { CSF_NEST1(int a, a) CSF_NEST2(int b, b) CSF_NEST3(int c, c) CSF_NEST4(int d, d) }
+static inline void xcsf1() { int a; CSF_NEST1(a, a) CSF_NEST2(a, a) CSF_NEST3(int c, c) CSF_NEST4(int d, d) }
+static inline void xcsf2() { CSF_NEST1(int a, a) int b; CSF_NEST2(b, b) CSF_NEST3(b, b) CSF_NEST4(int d, d) }
+static inline void xcsf3() { int a; CSF_NEST1(a, a) CSF_NEST2(int b, b) CSF_NEST3(a, a) CSF_NEST4(a, a) }
+static inline void xcsf4() { int a; CSF_NEST1(a, a) CSF_NEST2(a, a) CSF_NEST3(a, a) CSF_NEST4(a, a) }
+static inline void xcsf5() { int a; CSF_NEST1(a, a) int b; CSF_NEST2(b, b) CSF_NEST3(a, a) CSF_NEST4(b, b) }
+static inline void xcsf6() { int a; CSF_NEST1(a, a) CSF_NEST2(int b, b) CSF_NEST3(int c, c) CSF_NEST4(a, a) }
+static inline void xcsf7() { CSF_NEST1(int a, a) int b; CSF_NEST2(b, b) CSF_NEST3(int c, c) CSF_NEST4(b, b) }
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
     int i;
