@@ -5135,6 +5135,39 @@ inline s32 rankInc(char* p, s32& l, s32& n) {
     for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) { n = c + 1; c = n; } }
     return c + 1;
 }
+inline s32 zeroOf() { s32 z = 0; return z; }
+inline void countFrom(char* p, s32& l, s32& c, s32 i) {
+    for (; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+}
+inline void countAll(char* p, s32& l, s32& c) {
+    s32 i;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+}
+inline s32 rankP1(char* p, s32& l, s32& c) {
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    countFrom(p, l, c, c);
+    return c + 1;
+}
+inline s32 rankP2(char* p, s32& l, s32& c) {
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    countFrom(p, l, c, 0);
+    return c + 1;
+}
+inline s32 rankP4(char* p, s32& l, s32& c) {
+    if (S32(p, 0xd60) < 0) return 0;
+    countAll(p, l, c);
+    return c + 1;
+}
+RANKZ(rankP3, s32 i;, c = zeroOf();, i = c, return c + 1;)
+RANKZ(rankP5, s32 i; s32 z = zeroOf();, c = z;, i = z, return c + 1;)
+PADX(padP1, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankP1(p, l, c))
+PADX(padP2, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankP2(p, l, c))
+PADX(padP3, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankP3(p, l, c))
+PADX(padP4, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankP4(p, l, c))
+PADX(padP5, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankP5(p, l, c))
 PADX(padInt, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankInt(p, l, c))
 PADX(padW, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankW(p, l, c))
 PADX(padN, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankN(p, l, c))
