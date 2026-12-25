@@ -158,7 +158,7 @@ extern "C" Actor* fn_802CFDCC(Actor* p, s16 n) {
 }
 
 #pragma opt_propagation on
-extern "C" void fn_802CFE2C(Actor* p) {
+extern "C" void CF_Draw(Actor* p) {
     CFActor* self = (CFActor*)p;
     if (*(u8*)&self->field_26c == 1) {
         SobDrawParams drawParams;
