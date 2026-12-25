@@ -160,30 +160,33 @@ static inline f32 platformCos(f32 angle) {
 }
 
 #pragma optimization_level 4
+// Draws a trapdoor (kind at +0x234): the pit texture beneath it, then its two halves,
+// each rotated open by the angle at +0x248 (the right half mirrored around its hinge).
 extern "C" void TrapDoor_Draw(Actor* self) {
     DrawRec rec;
-    f32 m[3][4];
-    Vec center;
+    f32 mtx[3][4];
+    Vec pitCenter;
 
     rec.b1c = -1;
     rec.b1d = -2;
-    platformTranslate(m, 0.0f, 0.0f, 0.0f);
-    platformSet33(m, platformScaleX[*(s32*)((u8*)self + 0x234)], 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+    platformTranslate(mtx, 0.0f, 0.0f, 0.0f);
+    platformSet33(mtx, platformScaleX[*(s32*)((u8*)self + 0x234)], 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
                   platformScaleY[*(s32*)((u8*)self + 0x234)]);
-    rec.w18 = m;
-    void* texture = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', platformTexture);
-    platformSetVec(&center, self->field_0C.x + platformCenterX[*(s32*)((u8*)self + 0x234)],
+    rec.w18 = mtx;
+    void* pitTexture = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', platformTexture);
+    platformSetVec(&pitCenter, self->field_0C.x + platformCenterX[*(s32*)((u8*)self + 0x234)],
                    self->field_0C.y + platformCenterY[*(s32*)((u8*)self + 0x234)], self->field_0C.z);
     if ((s32)self->field_04 < 8) {
-        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &center, texture, &rec);
+        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pitCenter, pitTexture, &rec);
     }
 
-    platformTranslate(m, 0.0f, 0.0f, 0.0f);
-    platformRotationY(m, *(f32*)((u8*)self + 0x248));
+    // Left half.
+    platformTranslate(mtx, 0.0f, 0.0f, 0.0f);
+    platformRotationY(mtx, *(f32*)((u8*)self + 0x248));
     rec.b1c = -1;
     rec.b1d = -1;
     rec.b21 = 1;
-    rec.w18 = m;
+    rec.w18 = mtx;
     switch (*(s32*)((u8*)self + 0x234)) {
     default:
         platformDrawModel(self, &self->field_0C, platformFloor, &rec);
@@ -206,45 +209,46 @@ extern "C" void TrapDoor_Draw(Actor* self) {
         break;
     }
 
-    platformTranslate(m, 0.0f, 0.0f, 0.0f);
+    // Right half.
+    platformTranslate(mtx, 0.0f, 0.0f, 0.0f);
     if (*(s32*)((u8*)self + 0x234) == 3 || *(s32*)((u8*)self + 0x234) == 4 || *(s32*)((u8*)self + 0x234) == 5) {
-        platformRotation(m, 3.1415927f - *(f32*)((u8*)self + 0x248));
+        platformRotation(mtx, 3.1415927f - *(f32*)((u8*)self + 0x248));
     } else {
-        platformRotation(m, -*(f32*)((u8*)self + 0x248));
+        platformRotation(mtx, -*(f32*)((u8*)self + 0x248));
     }
-    rec.w18 = m;
+    rec.w18 = mtx;
     switch (*(s32*)((u8*)self + 0x234)) {
     default: {
-        Vec v0;
+        Vec floorPos;
         f32 angle = *(f32*)((u8*)self + 0x248);
-        platformSetVec(&v0, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
+        platformSetVec(&floorPos, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
                        32.0f * platformSin(angle) + self->field_0C.y, self->field_0C.z);
-        platformDrawModel(self, &v0, platformFloor, &rec);
+        platformDrawModel(self, &floorPos, platformFloor, &rec);
         break;
     }
     case 1: {
-        Vec v1;
+        Vec swordPos;
         f32 angle = *(f32*)((u8*)self + 0x248);
-        platformSetVec(&v1, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
+        platformSetVec(&swordPos, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
                        32.0f * platformSin(angle) + self->field_0C.y, self->field_0C.z);
-        platformDrawModel(self, &v1, platformSwordRight, &rec);
+        platformDrawModel(self, &swordPos, platformSwordRight, &rec);
         break;
     }
     case 2: {
-        Vec v2;
+        Vec housePos;
         f32 angle = *(f32*)((u8*)self + 0x248);
-        platformSetVec(&v2, (96.0f + self->field_0C.x) - 48.0f * platformCos(-angle),
+        platformSetVec(&housePos, (96.0f + self->field_0C.x) - 48.0f * platformCos(-angle),
                        48.0f * platformSin(angle) + self->field_0C.y, self->field_0C.z);
-        platformDrawModel(self, &v2, platformHouseRight, &rec);
+        platformDrawModel(self, &housePos, platformHouseRight, &rec);
         break;
     }
     case 3: {
-        Vec v3;
-        platformSetVec(&v3, 64.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
-        platformDrawModel(self, &v3, platformTree0, &rec);
-        Vec v4;
-        platformSetVec(&v4, 64.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
-        platformDrawModel(self, &v4, platformTree1, &rec);
+        Vec tree0Pos;
+        platformSetVec(&tree0Pos, 64.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
+        platformDrawModel(self, &tree0Pos, platformTree0, &rec);
+        Vec tree1Pos;
+        platformSetVec(&tree1Pos, 64.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
+        platformDrawModel(self, &tree1Pos, platformTree1, &rec);
         break;
     }
     case 4:
@@ -252,21 +256,21 @@ extern "C" void TrapDoor_Draw(Actor* self) {
         rec.b1c = 1;
         rec.b1d = -1;
         if (*(s32*)((u8*)self + 0x230) == 7) {
-            Vec v5;
-            platformSetVec(&v5, 96.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
-            platformDrawModel(self, &v5, platformGround, &rec);
+            Vec groundPos;
+            platformSetVec(&groundPos, 96.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
+            platformDrawModel(self, &groundPos, platformGround, &rec);
         } else if (*(s32*)((u8*)self + 0x230) != 8) {
-            Vec v6;
-            platformSetVec(&v6, 96.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
-            platformDrawModel(self, &v6, platformHouse, &rec);
+            Vec housePos;
+            platformSetVec(&housePos, 96.0f + self->field_0C.x, self->field_0C.y, self->field_0C.z);
+            platformDrawModel(self, &housePos, platformHouse, &rec);
         }
         break;
     case 6: {
-        Vec v7;
+        Vec fieldPos;
         f32 angle = *(f32*)((u8*)self + 0x248);
-        platformSetVec(&v7, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
+        platformSetVec(&fieldPos, (64.0f + self->field_0C.x) - 32.0f * platformCos(-angle),
                        32.0f * platformSin(angle) + self->field_0C.y, self->field_0C.z);
-        platformDrawModel(self, &v7, platformField, &rec);
+        platformDrawModel(self, &fieldPos, platformField, &rec);
         break;
     }
     }
