@@ -49,7 +49,7 @@ extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32
 extern "C" void fn_8022FE80(int, int, int, u8, u8);
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
 extern "C" void GetDemoState();
-extern "C" void fn_80118454();
+extern "C" void DemoState_PauseClock();
 extern "C" void fn_801183BC();
 extern "C" u8 fn_803865B8(s32);
 extern "C" void fn_80388EEC(s32);
@@ -350,7 +350,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
         }
         *(s32*)(actor + 0x254) += 1;
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         *(s32*)(actor + 0x230) += 1;
     }
     cameraCenterY = *(f32*)(actor + 0x23c);
@@ -416,7 +416,7 @@ extern "C" void fn_8012B0D8__4DMTWFv(char* this_) {
         if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {
             ++*(s32*)(this_ + 0x254);
             GetDemoState();
-            fn_80118454();
+            DemoState_PauseClock();
             ++*(s32*)(this_ + 0x230);
         }
     }
@@ -542,7 +542,7 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
             if (!dmtwDialog(owner,lbl_804650C8[*(s32*)(p+0x254)],JGeometry::TVec3<f32>(pos))) return;
             ++*(s32*)(p+0x254);
             GetDemoState();
-            fn_80118454();
+            DemoState_PauseClock();
             *(s32*)(p+0x230)+=2;
         }
         break;
@@ -629,7 +629,7 @@ extern "C" void fn_8012C030__4DMTWFv(char* this_) {
         if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {
             ++*(s32*)(this_ + 0x254);
             GetDemoState();
-            fn_80118454();
+            DemoState_PauseClock();
             ++*(s32*)(this_ + 0x230);
         }
     }
@@ -675,7 +675,7 @@ extern "C" void fn_8012C170__4DMTWFv(char* this_) {
     if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {
         ++*(s32*)(this_ + 0x254);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         *(s32*)(this_ + 0x230) += 2;
     }
 }

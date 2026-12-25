@@ -91,7 +91,7 @@ extern "C" void fn_801183BC(u8* self)
     ScreenFade::getInstance()->mPaused = 0;
 }
 
-extern "C" void fn_80118454(u8* self)
+extern "C" void DemoState_PauseClock(u8* self)
 {
     self[1] = 1;
     ScreenFade::getInstance()->mPaused = 1;

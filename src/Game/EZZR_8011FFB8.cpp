@@ -275,7 +275,7 @@ extern "C" s32 fn_801F778C(void*, u32, Vec*, f32*);
 extern "C" u8 fn_802DCD0C(u8*);
 extern "C" u8* GetDemoState(void);
 extern "C" u8 fn_801186B0(u8*, s32);
-extern "C" void fn_80118454(u8*);
+extern "C" void DemoState_PauseClock(u8*);
 extern "C" void fn_8037AE00(void*);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" u8 fn_8022D75C(s32);
@@ -483,7 +483,7 @@ extern "C" void fn_80120570(EZZR* p) {
         if (near && !fn_802DCD0C(fn_802D6A9C()) && fn_801186B0(GetDemoState(), 0xe)) {
             u8* ctx = GetDemoState();
             ctx[2] = 1;
-            fn_80118454(GetDemoState());
+            DemoState_PauseClock(GetDemoState());
             fn_8037AE00(lbl_8053AD70);
             for (i = 0; i < *(s32*)fn_80131F0C(); i++) {
                 EZZR* a = (EZZR*)fn_80131E30(fn_80131F0C(), i);

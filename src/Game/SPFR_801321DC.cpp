@@ -310,7 +310,7 @@ extern "C" void fn_802D8050(void* mgr, void* kind, u32 a, u32 b);
 extern "C" void fn_801F0D20(char* p, s32 n);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_8038BD08(s32 a, s32 b, s32 c, void* d, s32 e);
-extern "C" void fn_80118454(void);
+extern "C" void DemoState_PauseClock(void);
 extern "C" void fn_80118384(void);
 extern void* gSoundMgr;
 extern f32 lbl_8053CD0C;
@@ -371,7 +371,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         vv6.z = lbl_8053CCF0;
         fn_8038BD08(0, (u16)sfx, *(s32*)(p + 4), &vv6, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     }
     case 7:
@@ -388,7 +388,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         vv9.z = lbl_8053CCF0;
         fn_8038BD08(0, 0x2b0, *(s32*)(p + 4), &vv9, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     }
     case 10:
@@ -446,7 +446,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         vv15.z = lbl_8053CCF0;
         fn_8038BD08(0, 0x2b8, *(s32*)(p + 4), &vv15, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     }
     case 16:
@@ -474,7 +474,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         vv20.z = lbl_8053CCF0;
         fn_8038BD08(0, 0x2b9, *(s32*)(p + 4), &vv20, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     }
     case 21:

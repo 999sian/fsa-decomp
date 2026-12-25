@@ -271,7 +271,7 @@ extern "C" void DMGF_SetState(u8* this_, s32 state) {
     extern void fn_80134DE4(void*, s32, s32);
     extern void* lbl_8053AAF8;
     extern void* GetDemoState(void);
-    extern void fn_80118454(void);
+    extern void DemoState_PauseClock(void);
     extern void fn_80230FD0(s32, s32);
     extern s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
     extern void Actor_PlaySound(void*, s32, s32);
@@ -296,7 +296,7 @@ extern "C" void DMGF_SetState(u8* this_, s32 state) {
         break;
     case 2:
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     case 3:
         *(f32*)(this_ + 0x40) = 0.0f;
@@ -342,7 +342,7 @@ extern "C" void DMGF_SetState(u8* this_, s32 state) {
         copy = v;
         if (fn_8038BD08(0, 0x4b4, room, &copy, 0x62)) {
             GetDemoState();
-            fn_80118454();
+            DemoState_PauseClock();
             Actor_PlaySound(this_, 0x4006c, 0);
         }
         break;

@@ -5,7 +5,7 @@
 
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_80118454(void*);
+extern "C" void DemoState_PauseClock(void*);
 extern "C" void fn_801184F0(void*, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
@@ -93,7 +93,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
     }
     case 1: {
         Sound_StartBgm(gSoundMgr, 0x100002c, 0, 0);
-        fn_80118454(GetDemoState());
+        DemoState_PauseClock(GetDemoState());
         u8* screenFade = (u8*)getInstance__10ScreenFadeFv();
         screenFade[1] = 0;
         break;
@@ -112,7 +112,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
         fn_8022FE80(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
         if (requestMessage(0, 0x231, *(u32*)((u8*)actor + 4), messagePosition, 0x62)) {
-            fn_80118454(GetDemoState());
+            DemoState_PauseClock(GetDemoState());
         }
         break;
     }
@@ -124,7 +124,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
         fn_8022FE80(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
         if (requestMessage(0, 0x23c, *(u32*)((u8*)actor + 4), messagePosition, 0x62)) {
-            fn_80118454(GetDemoState());
+            DemoState_PauseClock(GetDemoState());
         }
         break;
     }

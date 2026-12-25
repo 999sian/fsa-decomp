@@ -89,7 +89,7 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80230FD0(s32 player, s32 id);
 extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80118454(void*);
+extern "C" void DemoState_PauseClock(void*);
 extern "C" void fn_801183BC(void*);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
@@ -239,7 +239,7 @@ extern "C" void fn_80117074(char* actor, s32 nextState) {
             fn_80230FD0(cuePlayer, 0x20048);
         }
         *(f32*)(actor + 0x23c) = lbl_8053C75C;
-        fn_80118454(GetDemoState());
+        DemoState_PauseClock(GetDemoState());
         break;
     }
     case 6:

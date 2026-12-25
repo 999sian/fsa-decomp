@@ -359,7 +359,7 @@ extern "C" void fn_802B3A3C(void*);
 extern "C" void Sev2_ClearField_0x280(void*);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" u8 fn_8038BD08(s32,s32,s32,const JGeometry::TVec3f&,s32);
-extern "C" void fn_80118454(void*);
+extern "C" void DemoState_PauseClock(void*);
 extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80230BF4(s32,s32);
@@ -486,7 +486,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         screenPos.y += -16.0f;
         fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
         if (stateMessage(self, sMessageIds, screenPos, screenArg))
-            fn_80118454(GetDemoState());
+            DemoState_PauseClock(GetDemoState());
         break;
     }
     case 6: {
@@ -549,7 +549,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         fixedPos.set(0.0f, -16.0f, 0.0f);
         fn_8038BD08(0, 0x14b, *(s32*)(self + 4), fixedPos, 0x4022);
-        fn_80118454(GetDemoState());
+        DemoState_PauseClock(GetDemoState());
         break;
     case 15:
         self[0x11d] = 0;

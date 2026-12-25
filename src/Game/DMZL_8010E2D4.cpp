@@ -86,7 +86,7 @@ extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s
 extern "C" void* fn_801C0D70(void);
 extern "C" void fn_801C11A4(void);
 extern "C" void fn_801C115C(void);
-extern "C" void fn_80118454(void);
+extern "C" void DemoState_PauseClock(void);
 extern "C" void fn_80118384(void);
 extern "C" void fn_801183BC(void);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
@@ -984,7 +984,7 @@ extern "C" void* fn_80112070(u8* this_) {
 
 // Does what a type 2 DMZL (Zelda) has to do once on entering a state: changes her animation, opens the
 // state's message, shows an effect or sets up the camera. The caller stores the state itself. When a message
-// opens, fn_80118454 pauses the cutscene's clock; fn_801183BC starts it again and fn_80118384 ends the cutscene.
+// opens, DemoState_PauseClock pauses the cutscene's clock; fn_801183BC starts it again and fn_80118384 ends the cutscene.
 extern "C" void fn_8010E2D4(void* this_, s32 state) {
     DmzlActor* self = (DmzlActor*)this_;
     switch ((u32)state) {
@@ -1028,7 +1028,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         messageOffset.z = 0.0f;
         if (fn_8038BD08(0, 0x2d4, self->mRoomId, &messageOffset, 0x4002)) {
             GetDemoState();
-            fn_80118454();
+            DemoState_PauseClock();
         }
         break;
     }
@@ -1056,7 +1056,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         messageOffset.z = 0.0f;
         if (fn_8038BD08(0, 0x2d3, self->mRoomId, &messageOffset, 0x4002)) {
             GetDemoState();
-            fn_80118454();
+            DemoState_PauseClock();
         }
         break;
     }
@@ -1076,7 +1076,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         cutscene = (u8*)GetDemoState();
         cutscene[2] = 1;
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     }
     case 23:
@@ -1095,7 +1095,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         messageOffset.z = 0.0f;
         fn_8038BD08(0, 0x2d1, self->mRoomId, &messageOffset, 0x22);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     }
     case 26:
@@ -1112,7 +1112,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         messageOffset.z = 0.0f;
         if (fn_8038BD08(0, 0x2d5, self->mRoomId, &messageOffset, 0x4002)) {
             GetDemoState();
-            fn_80118454();
+            DemoState_PauseClock();
         }
         break;
     }
@@ -1266,7 +1266,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         v0.set(lbl_8053C55C, lbl_8053C570, lbl_8053C55C);
         fn_8038BD08(0, lbl_8053C548[*(s32*)(p + 0x234)], *(s32*)(p + 4), &v0, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     case 6:
         *(f32*)(p + 0x278) = lbl_8053C5A0;
@@ -1280,7 +1280,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         v1.set(lbl_8053C55C, lbl_8053C5A4, lbl_8053C55C);
         fn_8038BD08(0, 0x233, *(s32*)(p + 4), &v1, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     case 8:
         AnmSeqCtrl_SetSeq(p + 0x2f4, 12, 0, 0);
@@ -1294,7 +1294,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         v2.set(lbl_8053C55C, lbl_8053C570, lbl_8053C55C);
         fn_8038BD08(0, 0x234, *(s32*)(p + 4), &v2, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     case 10:
         AnmSeqCtrl_SetSeq(p + 0x2f4, 13, 0, 0);
@@ -1372,7 +1372,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         v9.set(lbl_8053C55C, lbl_8053C570, lbl_8053C55C);
         fn_8038BD08(0, 0x4b0, *(s32*)(p + 4), &v9, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     case 18: {
         JGeometry::setTVec3f((f32*)(p + 0xc), &dest10.x);
@@ -1425,7 +1425,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         v11.set(lbl_8053C55C, lbl_8053C570, lbl_8053C55C);
         fn_8038BD08(0, 0x239, *(s32*)(p + 4), &v11, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     case 28:
         DMZLSpawnEffect33B(p);
@@ -1443,7 +1443,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         v14.set(lbl_8053C55C, lbl_8053C570, lbl_8053C55C);
         fn_8038BD08(0, 0x4b1, *(s32*)(p + 4), &v14, 0x4022);
         GetDemoState();
-        fn_80118454();
+        DemoState_PauseClock();
         break;
     case 33:
         Sound_StartBgm(gSoundMgr, 0x100002b, 1, 0);
