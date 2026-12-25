@@ -1299,7 +1299,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_801544DC(a);
         if (fn_8018A590(a) != 3) break;
         fn_8019CECC((f32*)(this_ + 0x28c), (f32*)(this_ + 0xc));
-        fn_80154590(this_ + 0x80, lbl_8053E40C, lbl_8053E40C, lbl_8053E38C, lbl_8053E38C);
+        fn_80154590(this_ + 0x80, -16.0f, -16.0f, 16.0f, 16.0f);
         *(s32*)(this_ + 0x230) = 0x1c;
         break;
     case 0x1c:
