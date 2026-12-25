@@ -574,6 +574,70 @@ static inline void screenTexRectE(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f
     size.z = lbl_8053D944;
 }
 
+static inline void screenTexRectF(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict mode;
+    const u8* __restrict camera;
+    const u8* __restrict screen;
+    f32 camX, camY, h, w, k, sy, sx;
+    screen = *(u8**)(lbl_8053AB10 + 0x20);
+    camera = *(u8**)(lbl_8053AB10 + 0x24);
+    mode = *(u8**)(sManager__8JUTVideo + 4);
+    sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
+    sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    k = 1.0f / *(f32*)(camera + 0x858);
+    w = (f32)(int)*(u16*)(mode + 4);
+    h = (f32)(int)*(u16*)(mode + 6);
+    camY = *(f32*)(camera + 0x20);
+    camX = *(f32*)(camera + 0x10);
+    pos.x = -camX * sx;
+    pos.y = -camY * sy;
+    size.x = k * (0.5f * (sx * w));
+    size.y = k * (0.5f * (sy * h));
+    size.z = 0.0f;
+}
+
+static inline void screenTexRectG(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict mode;
+    const u8* __restrict camera;
+    const u8* __restrict screen;
+    screen = *(u8**)(lbl_8053AB10 + 0x20);
+    camera = *(u8**)(lbl_8053AB10 + 0x24);
+    mode = *(u8**)(sManager__8JUTVideo + 4);
+    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
+    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    f32 camX = *(f32*)(camera + 0x10);
+    f32 camY = *(f32*)(camera + 0x20);
+    f32 k = 1.0f / *(f32*)(camera + 0x858);
+    f32 w = (f32)(int)*(u16*)(mode + 4);
+    f32 h = (f32)(int)*(u16*)(mode + 6);
+    pos.x = -camX * sx;
+    pos.y = -camY * sy;
+    size.x = k * (0.5f * (sx * w));
+    size.y = k * (0.5f * (sy * h));
+    size.z = 0.0f;
+}
+
+static inline void screenTexRectH(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+    const u8* __restrict mode;
+    const u8* __restrict camera;
+    const u8* __restrict screen;
+    screen = *(u8**)(lbl_8053AB10 + 0x20);
+    camera = *(u8**)(lbl_8053AB10 + 0x24);
+    mode = *(u8**)(sManager__8JUTVideo + 4);
+    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
+    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+    f32 w = sx * (f32)(int)*(u16*)(mode + 4);
+    f32 h = sy * (f32)(int)*(u16*)(mode + 6);
+    f32 k = 1.0f / *(f32*)(camera + 0x858);
+    f32 camY = -*(f32*)(camera + 0x20);
+    f32 camX = -*(f32*)(camera + 0x10);
+    pos.x = camX * sx;
+    pos.y = camY * sy;
+    size.x = k * (0.5f * w);
+    size.y = k * (0.5f * h);
+    size.z = 0.0f;
+}
+
 static inline void screenTexRectD(f32& x, f32& y, JGeometry::TVec3<f32>& size) {
     const u8* __restrict screen = *(u8**)(lbl_8053AB10 + 0x20);
     const u8* __restrict camera = *(u8**)(lbl_8053AB10 + 0x24);
@@ -817,7 +881,7 @@ extern "C" void fn_8016C2FC(u8* self) {
     f32 fw = (f32)(int)*(u16*)(mode + 4);
     f32 fh = (f32)(int)*(u16*)(mode + 6);
 
-    screenTexRect(pos, size);
+    screenTexRectC(pos, size);
     size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, 1.5f, lbl_8053D9AC));
     fn_8013B460(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
@@ -827,7 +891,7 @@ extern "C" void fn_8016C2FC(u8* self) {
 
     {
         f32 offset = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-        screenTexRect(pos, size);
+        screenTexRectC(pos, size);
         pos.x -= offset;
         pos.y -= offset;
         size.mul(JGeometry::TVec3<f32>(lbl_8053D984, lbl_8053D99C, lbl_8053D984));
@@ -844,7 +908,7 @@ extern "C" void fn_8016C2FC(u8* self) {
     {
         f32 offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
         f32 offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
-        screenTexRect(pos, size);
+        screenTexRectC(pos, size);
         pos.x -= offX;
         pos.y -= offY;
         size.mul(JGeometry::TVec3<f32>(lbl_8053D9A0, lbl_8053D9A4, lbl_8053D9A0));
@@ -854,7 +918,7 @@ extern "C" void fn_8016C2FC(u8* self) {
 
     {
         f32 offX = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
-        screenTexRect(pos, size);
+        screenTexRectC(pos, size);
         f32 offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
         pos.x -= offX;
         pos.y -= offY;
