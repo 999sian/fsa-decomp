@@ -202,114 +202,14 @@ extern "C" void fn_802D79E8(void* cfg, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" u32 SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 
-static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
-    u32* seed = (u32*)&game->rnd;
-    *seed = *seed * multiplier + 0x3c6ef35f;
-    return (*seed >> 9) | 0x3f800000;
-}
-
-// Throws a rupee up in a random direction.
-static inline void ipotScatter(char* rupy) {
-    f32 z;
-    f32 random;
-    f32 two;
-    f32 scale;
-    f32 one;
-    union { f32 f; u32 bits; } rz, ry, rx;
-    JGeometry::TVec3<f32> vel;
-    one = 1.0f;
-    two = 2.0f;
-    scale = 0.6f;
-    z = 6.0f;
-    rz.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-    ry.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-    rx.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-    random = rz.f;
-    random = random - one;
-    vel.set(scale * (two * (rx.f - one) - one),
-            scale * (two * (ry.f - one) - one),
-            z + z * random);
-    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
-}
-static inline void ipotScatterCtor(char* rupy) {
-    JGeometry::TVec3<f32> vel(0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f),
-                              0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f),
-                              6.0f * lbl_8053AAF8->rnd.get_ufloat_1() + 6.0f);
-    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
-}
-// Spawns the rupees of the drop table.
-static inline void ipotDropA(char* p) {
-    s32 j;
-    s32 i;
-    s32 n;
-    for (i = 0; i < 4; i++) {
-        n = lbl_80469C40[i].count;
-        for (j = 0; j < n; j++) {
-            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
-            if (idx >= 0) {
-                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
-                if (rupy != 0) ipotScatter(rupy);
-            }
-        }
-    }
-}
-static inline void ipotDropB(char* p) {
-    s32 j;
-    s32 i;
-    s32 n;
-    for (i = 0; i < 4; i++) {
-        n = lbl_80469C40[i].count;
-        for (j = 0; j < n; j++) {
-            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
-            if (idx >= 0) {
-                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
-                if (rupy != 0) ipotScatterCtor(rupy);
-            }
-        }
-    }
-}
-static inline void ipotDropC(char* p) {
-    s32 j;
-    s32 i;
-    s32 n;
-    for (i = 0; i < 4; i++) {
-        n = lbl_80469C40[i].count;
-        for (j = 0; j < n; j++) {
-            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
-            if (idx >= 0) {
-                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
-                if (rupy != 0) {
-                    f32 z;
-                    f32 random;
-                    f32 two;
-                    f32 scale;
-                    f32 one;
-                    union { f32 f; u32 bits; } rz, ry, rx;
-                    JGeometry::TVec3<f32> vel;
-                    one = 1.0f;
-                    two = 2.0f;
-                    scale = 0.6f;
-                    z = 6.0f;
-                    rz.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-                    ry.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-                    rx.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-                    random = rz.f;
-                    random = random - one;
-                    vel.set(scale * (two * (rx.f - one) - one),
-                            scale * (two * (ry.f - one) - one),
-                            z + z * random);
-                    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
-                }
-            }
-        }
-    }
-}
-static inline u32 ipotBitsH() {
+// Next number of the game's generator, as the bits of a float in [1, 2).
+static inline u32 ipotRandomBits() {
     IpotGame* game = lbl_8053AAF8;
     u32 seed = *(u32*)&game->rnd * 0x19660d + 0x3c6ef35f;
     *(u32*)&game->rnd = seed;
     return (*(u32*)&game->rnd >> 9) | 0x3f800000;
 }
+#define ipotBitsH ipotRandomBits
 // Throws a rupee up in a random direction.
 static inline void ipotScatterRupee(char* rupy) {
     f32 z;
