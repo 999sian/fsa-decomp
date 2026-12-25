@@ -2817,12 +2817,6 @@ struct WarpLine802F {
         start.set(origin);
         dir.set(direction);
     }
-    f32 distance(const JGeometry::TVec3<f32>& point) const {
-        JGeometry::TVec3<f32> delta;delta.sub(point,start);
-        f32 length=dir.squared();
-        f32 projection=dir.dot(delta);
-        return JGeometry::TUtilf::sqrt((length*delta.squared()-projection*projection)/length);
-    }
     JGeometry::TVec3<f32> start;
     JGeometry::TVec3<f32> dir;
 };
