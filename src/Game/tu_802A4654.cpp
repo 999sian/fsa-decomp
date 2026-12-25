@@ -247,6 +247,101 @@ static inline void setGoalPos(Goal* goal, JGeometry::TVec3f& pos, s32 i) {
     pos.y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
 }
 
+static inline void spawnGoalStartEffects(Goal* this_, JGeometry::TVec3f& pos) {
+    pos.z = this_->mPos.z;
+    for (s32 i = 0; i < 4; i++) {
+        setGoalPos(this_, pos, i);
+        SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
+        SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
+        this_->mIdleDelay = 60;
+        this_->mIdleOn = 0;
+    }
+    this_->mTimer = 10;
+    this_->mState = 1;
+}
+
+static inline void checkGoalMultiPlayer(Goal* this_, GoalBox& box, u8* found, u8 num, u8& count) {
+    s32 i;
+    s32 j;
+    for (i = 0; i < 4; i++) {
+        found[i] = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        f32 px = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+        f32 py = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+        box = this_->mBox;
+        box.add(px, py);
+        this_->mPlayer[i] = -1;
+        for (j = 0; j < num; j++) {
+            if (fn_8023B0F4(fn_8022EA0C(j), &box, this_->mRoom, 0, 0.0f)) {
+                this_->mPlayer[i] = fn_8022EA0C(j);
+                found[fn_8022EA0C(j)] = 1;
+                setGoalPos(this_, this_->mPlayerPos[i], i);
+                this_->mPlayerPos[i].z = 0.0f;
+                count++;
+                break;
+            }
+        }
+    }
+}
+
+static inline void fillGoalEmptySlots(Goal* this_, u8* found) {
+    s32 i;
+    s32 k;
+    for (i = 0, k = 0; i < 4; i++) {
+        if (found[i] == 0) {
+            for (; k < 4; k++) {
+                if (this_->mPlayer[k] < 0) {
+                    break;
+                }
+            }
+            this_->mPlayer[k] = i;
+            setGoalPos(this_, this_->mPlayerPos[k], k);
+            this_->mPlayerPos[k].z = this_->mPos.z;
+            k++;
+        }
+    }
+}
+
+static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot) {
+    s32 j;
+    s32 next;
+    for (j = 0, next = 0; j < 4; j++) {
+        if (next == this_->mPlayer[slot]) {
+            next++;
+        }
+        if (j != slot) {
+            this_->mPlayer[j] = next;
+            setGoalPos(this_, this_->mPlayerPos[j], j);
+            this_->mPlayerPos[j].z = this_->mPos.z;
+            next++;
+        }
+        fn_80230AD4(this_->mPlayer[j]);
+        fn_80230498(this_->mPlayer[j], &this_->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
+    }
+}
+
+static inline void spawnGoalRingEffects(Goal* this_, JGeometry::TVec3f& pos, s32 b0, s32 b1, s32 b2) {
+    pos.z = this_->mPos.z;
+    for (s32 i = 0; i < 4; i++) {
+        if (this_->mIdleEmitA[i] != NULL) {
+            this_->mIdleEmitA[i]->becomeInvalidEmitter();
+            this_->mIdleEmitA[i] = NULL;
+        }
+        if (this_->mIdleEmitB[i] != NULL) {
+            this_->mIdleEmitB[i]->becomeInvalidEmitter();
+            this_->mIdleEmitB[i] = NULL;
+        }
+        setGoalPos(this_, pos, i);
+        this_->mRingEmitA[i] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][0], 1, b0, 0, 0, 1);
+        this_->mRingEmitB[i] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][1], 1, b1, 0, 0, 1);
+        this_->mRingEmitC[i] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][2], 1, b2, 0, 0, 1);
+        fn_8023EE28(i);
+    }
+}
+
 extern "C" void fn_802A4A4C(Goal* this_) {
     s32 i;
     int next;
