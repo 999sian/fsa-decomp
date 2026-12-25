@@ -5646,11 +5646,12 @@ inline BOOL curStageClearedA() {
     s32 b = curCol();
     return stageCleared(a, b);
 }
-inline BOOL curStageClearedB() {
-    s32 b;
-    s32 a;
-    a = S32(fn_802D6A9C(), 4);
-    b = S32(fn_802D6A9C(), 8);
+inline bool isDoneInClearedStage(char* p) { return S32(p, 0xd00) >= 2 && curStageCleared(); }
+inline BOOL curStageClearedB() { return curStageCleared(); }
+inline BOOL curStageClearedC() { return stageCleared(curRow(), curCol()); }
+inline BOOL stageClearedAt(void* stage) {
+    s32 a = S32(stage, 4);
+    s32 b = S32(fn_802D6A9C(), 8);
     return stageCleared(a, b);
 }
 
@@ -5769,9 +5770,9 @@ void fn_80254744(char* p) {
     if (S32(p, 0xd60) >= 0 && U8(p, 0xcfe) == 0) {
         V3(p, 0x2c4) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(p, 0xd60));
         if (U8(p, 0xd04) != 0) {
-            F32(p, 0x2c8) += lbl_80540070 * linkRankLive(p);
+            F32(p, 0x2c8) += lbl_80540070 * linkRankA(p);
         } else {
-            F32(p, 0x2c4) += lbl_80540070 * linkRankLive(p);
+            F32(p, 0x2c4) += lbl_80540070 * linkRankA(p);
         }
     }
     U8(p, 0x11ea) = 1;
