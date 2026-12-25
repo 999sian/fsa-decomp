@@ -260,7 +260,6 @@ extern "C" void fn_80352870(TutlSpawner* self)
     }
     if(self->mTimer>0) self->mTimer--;
 }
-#pragma opt_common_subs reset
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_8018330C(u32* out);
 #pragma peephole reset
