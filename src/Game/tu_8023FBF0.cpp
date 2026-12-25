@@ -2612,58 +2612,63 @@ void fn_8024762C(char* player) {
     }
 }
 
-BOOL Player_StartTimedState(char* p) {
+// Puts the player in timed state 0xB: (re)starts its timer at +0x48C (720 frames in
+// adventure mode, 360 otherwise) and requests the state, starting its music when the
+// timer was idle. Returns whether the state was started or refreshed.
+BOOL Player_StartTimedState(char* player) {
     s32 linked;
     s32 idx;
-    s32 r;
+    s32 mode;
     s32 n;
     s32 i;
 
     if (fn_8022AF5C()) {
-        S32(p, 0xbc0) = 0x3c;
+        S32(player, 0xbc0) = 0x3c;
         return 1;
     }
     if (fn_8022ADFC()) {
         return 0;
     }
-    if (S32(p, 0x1240) == 0xb) {
+    // already in the state: only refresh the timer
+    if (S32(player, 0x1240) == 0xb) {
         if (U8(lbl_8053AAF8, 0x7f) != 0) {
-            S32(p, 0x48c) = 0x2d0;
+            S32(player, 0x48c) = 0x2d0;
         } else {
-            S32(p, 0x48c) = 0x168;
+            S32(player, 0x48c) = 0x168;
         }
-        S32(p, 0xbc0) = 0x3c;
+        S32(player, 0xbc0) = 0x3c;
         return 1;
     }
-    if (!Player_CanRequestState(p, 0xb)) {
+    if (!Player_CanRequestState(player, 0xb)) {
         return 0;
     }
-    r = getMode3(p);
-    if (r == 4) {
-        fn_80248004(p, 5, 1);
+    mode = getMode3(player);
+    if (mode == 4) {
+        fn_80248004(player, 5, 1);
     }
-    r = getMode2(p);
-    if (r == 4) {
+    mode = getMode2(player);
+    if (mode == 4) {
         return 0;
     }
-    if (S32(p, 0x48c) == 0) {
-        U8(p, 0x490) = 1;
+    if (S32(player, 0x48c) == 0) {
+        U8(player, 0x490) = 1;
     }
     if (U8(lbl_8053AAF8, 0x7f) != 0) {
-        S32(p, 0x48c) = 0x2d0;
+        S32(player, 0x48c) = 0x2d0;
     } else {
-        S32(p, 0x48c) = 0x168;
+        S32(player, 0x48c) = 0x168;
     }
-    if (S32(p, 0xd60) < 0) {
-        if (Player_CanRequestState(p, 0xb)) {
-            S32(p, 0x1244) = 0xb;
-            U8(p, 0x124c) = 1;
-            U8(p, 0x124d) = 1;
-            if (S32(p, 0xd60) < 0 && U8(p, 0xcfe) == 1 && S32(p, 0x1244) != 0) {
-                U8(p, 0xcfe) = 0;
+    // not linked to another player
+    if (S32(player, 0xd60) < 0) {
+        if (Player_CanRequestState(player, 0xb)) {
+            S32(player, 0x1244) = 0xb;
+            U8(player, 0x124c) = 1;
+            U8(player, 0x124d) = 1;
+            if (S32(player, 0xd60) < 0 && U8(player, 0xcfe) == 1 && S32(player, 0x1244) != 0) {
+                U8(player, 0xcfe) = 0;
             }
         }
-        if (U8(p, 0x490) == 1) {
+        if (U8(player, 0x490) == 1) {
             PlayTimedStateMusic();
         }
     }
