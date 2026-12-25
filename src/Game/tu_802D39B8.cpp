@@ -608,7 +608,7 @@ extern "C" s32 fn_802D4C10(char*, s32 index, u16 value) {
     return -1;
 }
 
-extern "C" void fn_802F9974(void* mgr, s32 room, s32 idx, u16 value);
+extern "C" void MapData_SetTile(void* mgr, s32 room, s32 idx, u16 value);
 extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value);
 extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6);
 extern "C" void fn_8029DEBC(void* p, u32 a, s32 room, s32 flag, s32 c, s32 value);
@@ -678,41 +678,41 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 if ((flags & bit) != 0) {
                     switch (t) {
                     case 0x30:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
                         break;
                     case 0xaa:
                         fn_8029DEBC(lbl_8053AC98, room, i, 0, 0xbc, 0xbd);
                         break;
                     case 0x68:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x12);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x12);
                         break;
                     case 0x19c:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19e);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19e);
                         break;
                     case 0x19d:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19f);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19f);
                         break;
                     case 0x80:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
                         break;
                     case 0x81:
                     case 0xe5:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9d);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9d);
                         break;
                     case 0x9b:
                         fn_8029DF80(lbl_8053AC98, (i & 0x100) != ((i - 0x10) & 0x100) ? i - 0x110 : i - 0x10, room, 0x6e, 0x6f, 0x7e, 0x7f);
                         break;
                     case 0xfa:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x5a);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x5a);
                         break;
                     case 0xdc:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
                         break;
                     case 0xdd:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
                         break;
                     case 0x3eb:
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e0);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e0);
                         break;
                     }
                 }
@@ -794,8 +794,8 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 }
                 (roomValueColumn(m) + 1)[(room - 7) * 64] = other;
                 if ((flags & bit) != 0) {
-                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, other));
-                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, other, 0x20);
+                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, other));
+                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, other, 0x20);
                 }
                 bit <<= 2;
                 m += 2;
@@ -893,44 +893,44 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                         case 0x6b:
                         case 0x70:
                         case 0x75:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x79);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x79);
                             break;
                         case 0x68:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x12);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x12);
                             break;
                         case 0x6a:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x50);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x50);
                             break;
                         case 0x71:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7b);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7b);
                             break;
                         case 0x72:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7c);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7c);
                             break;
                         case 0x5f:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x83);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x83);
                             break;
                         case 0xfa:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x5a);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x5a);
                             break;
                         case 0x74:
                         case 0x146:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7d);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7d);
                             break;
                         case 0xae:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xaf);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xaf);
                             break;
                         case 0x19c:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19e);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19e);
                             break;
                         case 0x19d:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19f);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19f);
                             break;
                         case 0x30:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
                             break;
                         case 0x10:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
                             break;
                         case 0xaa:
                             fn_8029DEBC(lbl_8053AC98, room, i, 0, 0xbc, 0xbd);
@@ -940,81 +940,81 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                         case 0x44:
                         case 0x4e:
                         case 0x4f:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x11);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x11);
                             break;
                         case 0x43:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x50);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x50);
                             break;
                         case 0x45:
                         case 0x47:
                         case 0x49:
                         case 0x99:
                         case 0x9a:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x15);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x15);
                             break;
                         case 0x46:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x14);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x14);
                             break;
                         case 0x48:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x52);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x52);
                             break;
                         case 1:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e0);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e0);
                             break;
                         case 0x20:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
                             break;
                         case 0x12:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x13);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x13);
                             break;
                         case 0x14:
                         case 0x52:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x15);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x15);
                             break;
                         case 0x50:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x51);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x51);
                             break;
                         case 0x76:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x77);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x77);
                             break;
                         case 0x3a:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3b);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3b);
                             break;
                         case 0x3f:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e);
                             break;
                         case 0xbf:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xbe);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xbe);
                             break;
                         case 0xac:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x35);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x35);
                             break;
                         case 2:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xb8);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xb8);
                             break;
                         case 0x81:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9d);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9d);
                             break;
                         case 0x80:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
                             break;
                         case 0xdc:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
                             break;
                         case 0xdd:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
                             break;
                         case 0xea:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x252);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x252);
                             break;
                         case 0xeb:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x253);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x253);
                             break;
                         case 0xec:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x254);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x254);
                             break;
                         case 0xf9:
-                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x25b);
+                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x25b);
                             break;
                         case 0x2e0:
                         case 0x348:

@@ -44,7 +44,7 @@ extern "C" s32 fn_8023AF14(f32* box, u32 room, s32 flag, f32 z);
 extern "C" u16 fn_80226998(f32* pos, u32 room);
 extern "C" void fn_802A3884(u8* mgr, f32* pos, s32 flag, u32 room, u16 n);
 extern "C" void fn_802A3948(u8* mgr, f32* pos, s32 flag, u32 room, u32 anim);
-extern "C" void fn_802F9974(void* mgr, s32 room, s32 id, u16 frame);
+extern "C" void MapData_SetTile(void* mgr, s32 room, s32 id, u16 frame);
 
 extern "C" s32 fn_802C8500(f32 a, f32 b, f32 c) {
     f32 d = a - b;
@@ -273,7 +273,7 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
             {
                 s32 activeTile = *(s32*)(tileSwitch + 0x234);
                 if (activeTile == 0x30 || activeTile == 0x10) {
-                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
+                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
                 } else {
                     u16 currentTile = fn_80226998((f32*)(tileSwitch + 0xc), *(u32*)(tileSwitch + 0x4));
                     if (currentTile == 2) {
@@ -309,7 +309,7 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
             if (((ActorV*)tileSwitch)->s2C() == 1) {
                 s32 activeTile = *(s32*)(tileSwitch + 0x234);
                 if (activeTile == 0x30 || activeTile == 0x10) {
-                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
+                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
                 } else {
                     u16 currentTile = fn_80226998((f32*)(tileSwitch + 0xc), *(u32*)(tileSwitch + 0x4));
                     if (currentTile == 2) {
@@ -380,7 +380,7 @@ extern "C" u8 fn_802D4ADC(void* mgr, s32 room, u16 id);
 extern "C" void fn_802D4874(void* mgr, s32 room, u16 id, void* a, void* b);
 extern "C" u8 fn_802D49A8(void* mgr, s32 room, u16 id);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 id);
-extern "C" void fn_802F9974(void* mgr, s32 room, s32 id, u16 frame);
+extern "C" void MapData_SetTile(void* mgr, s32 room, s32 id, u16 frame);
 extern u8* lbl_8053AAF8;
 extern u8* lbl_8053AB10;
 static inline void key0InitialCheck(char* this_, u32 n, s32& go) {
@@ -444,12 +444,12 @@ extern "C" void TileSwitch_Init(char* tileSwitch) {
             fn_802D4874(fn_802D6A9C(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250), tileInfoA, tileInfoB);
             if (fn_802D4ADC(fn_802D6A9C(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250)) == 1) {
                 *(s32*)(tileSwitch + 0x234) = 0x10;
-                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
+                MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
                 *(u8*)(tileSwitch + 0x11c) = 0;
             }
         } else if (*(s32*)(tileSwitch + 0x234) >= 0x8b && *(s32*)(tileSwitch + 0x234) <= 0x8e) {
             if (fn_802D49A8(fn_802D6A9C(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250)) == 1) {
-                fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
+                MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
                 *(s32*)(tileSwitch + 0x230) = 1;
             }
         } else if (*(s32*)(tileSwitch + 0x234) == 0x17 || *(s32*)(tileSwitch + 0x234) == 0x16) {

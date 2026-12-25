@@ -9,7 +9,7 @@ struct Tfl2Rect { f32 x0,y0,x1,y1; };
 struct Tfl2RoomCfg { u8 pad[0xcc]; Tfl2Rect rectA,rectB; };
 struct Tfl2Root { u8 pad[0x20]; void* x20; };
 extern "C" Tfl2RoomCfg* fn_802D6A9C();
-extern "C" void fn_802F9974(void*,u32,s32,s32);
+extern "C" void MapData_SetTile(void*,u32,s32,s32);
 extern Tfl2Root* lbl_8053AB10;
 extern u8* lbl_8053AAF8;
 extern const s32 lbl_8046F788[];
@@ -342,7 +342,7 @@ static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
  SpawnParticleEffect(*(u32*)(p+4),&v,id,mode,0,0,0,1,lbl_80541444);
 }
 extern "C" void fn_802F25C0(u8* p) {
-    s32 i, j;
+    s32 player, ball, count, i, j;
     JGeometry::TVec2<f32> pos2;
     JGeometry::TBox2f region;
     JGeometry::TBox2f box;
@@ -384,16 +384,16 @@ extern "C" void fn_802F25C0(u8* p) {
     pos2.set(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
     box.set(*(JGeometry::TBox2f*)(p + 0x60));
     box.addPos(pos2);
-    s32 player = fn_8023AF14(&box, *(s32*)(p + 4), 0, 4.5f);
+    player = fn_8023AF14(&box, *(s32*)(p + 4), 0, 4.5f);
     if (player >= 0 && IsPlayerLinked(player) == 1 && player == fn_8022F478(player)) {
         player = -1;
     }
     if (*(s32*)(p + 0x23c) == 1 && player >= 0 && !fn_80234F68(player)) {
         player = -1;
     }
-    s32 ball = fn_801F2718(p, 'SBAL');
+    ball = fn_801F2718(p, 'SBAL');
     fn_8023A89C(&box, *(s32*)(p + 4), &pos2);
-    s32 count = 0;
+    count = 0;
     for (i = 0; i < 4; i++) {
         if (fn_8023A97C(i, &box, *(s32*)(p + 4), &pos2)) {
             count++;
@@ -426,7 +426,7 @@ extern "C" void fn_802F25C0(u8* p) {
                     y = *(f32*)(p + 0x10);
                     for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
                         s32 ty = (s32)(y - region.i.y);
-                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), 6);
+                        MapData_SetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), 6);
                         y += 16.0f;
                     }
                     x += 16.0f;
@@ -448,7 +448,7 @@ extern "C" void fn_802F25C0(u8* p) {
                     y = *(f32*)(p + 0x10);
                     for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
                         s32 ty = (s32)(y - region.i.y);
-                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), 0x7c);
+                        MapData_SetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), 0x7c);
                         y += 16.0f;
                     }
                     x += 16.0f;
@@ -472,7 +472,7 @@ extern "C" void fn_802F25C0(u8* p) {
                 y = *(f32*)(p + 0x10);
                 for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
                     s32 ty = (s32)(y - region.i.y);
-                    fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), *(u16*)(p + 0x252));
+                    MapData_SetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), *(u16*)(p + 0x252));
                     y += 16.0f;
                 }
                 x += 16.0f;
@@ -511,9 +511,9 @@ extern "C" void fn_802F25C0(u8* p) {
                     s32 ty = (s32)(y - region.i.y);
                     s32 tile = tfl2TileIndex(tx, ty);
                     if (kind != 1) {
-                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, *(u16*)(p + 0x250));
+                        MapData_SetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tile, *(u16*)(p + 0x250));
                     } else {
-                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, tfl2Tiles[i][j]);
+                        MapData_SetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tile, tfl2Tiles[i][j]);
                     }
                     y += 16.0f;
                 }
@@ -573,7 +573,7 @@ extern "C" void fn_802F25C0(u8* p) {
                         y = *(f32*)(p + 0x10);
                         for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
                             s32 ty = (s32)(y - region.i.y);
-                            fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), (u16)*(s32*)(p + 0x240));
+                            MapData_SetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), (u16)*(s32*)(p + 0x240));
                             y += 16.0f;
                         }
                         x += 16.0f;
@@ -670,7 +670,7 @@ extern "C" void fn_802F368C(u8* this_) {
                     ty = 0x1ff;
                 }
                 s32 cy = ty;
-                fn_802F9974(lbl_8053AB10->x20, *(u32*)(this_ + 0x4),
+                MapData_SetTile(lbl_8053AB10->x20, *(u32*)(this_ + 0x4),
                             ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf), 6);
                 y += 16.0f;
             }

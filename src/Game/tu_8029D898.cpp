@@ -91,7 +91,7 @@ struct BgTileAnim {
 static const char sBgAnimBSch[] = "bg_anim_b_sch.bin";
 static const char sBgAnimSch[] = "bg_anim_sch.bin";
 extern "C" s32 fn_80226BC4(JGeometry::TVec2<f32>* pos, s32 room);
-extern "C" void fn_802F9974(void* mgr, u32 room, s32 idx, u16 value);
+extern "C" void MapData_SetTile(void* mgr, u32 room, s32 idx, u16 value);
 
 extern "C" void* fn_802D6A9C(void);
 class Actor {
@@ -127,7 +127,7 @@ static inline s32 fn_802A02A8_Refresh(JGeometry::TVec2<f32>* pos, u32 room, u16 
     void* mgr = lbl_8053AC98;
     *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)mgr + 0x20), value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)mgr + 0x20), value);
     s32 idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
     if (idx != -1) {
         fn_802D7D00(fn_802D6A9C(), room, idx, 1);
@@ -144,7 +144,7 @@ static inline void fn_8029E9EC_sub(const JGeometry::TVec2<f32>* pos, s32 room, u
     *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
     s32 tile = *(s32*)((u8*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
     s32 idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
     if (idx != -1) {
         fn_802D7D00(fn_802D6A9C(), room, idx, 1);
@@ -166,7 +166,7 @@ static inline void fn_802A3164_clear(const volatile JGeometry::TVec2<f32>* pos, 
     *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
     tile = *(s32*)((u8*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
     idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
     if (idx != -1) {
         fn_802D7D00(fn_802D6A9C(), room, idx, 0);
@@ -186,7 +186,7 @@ static inline void fn_802A3164_sub(const volatile JGeometry::TVec2<f32>* pos, s3
     *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
     tile = *(s32*)((u8*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
     idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
     if (idx != -1) {
         fn_802D7D00(fn_802D6A9C(), room, idx, flag);
@@ -207,7 +207,7 @@ static inline void WaveRetileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 
     *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
     tile = *(s32*)((u8*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
     idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
     if (idx != -1) {
         fn_802D7D00(fn_802D6A9C(), room, idx, 1);
@@ -219,7 +219,7 @@ static inline void WaveMgrSetTile(char* mgr, JGeometry::TVec2<f32>* pos, s32 roo
     *(s32*)(mgr + 0x20) = fn_80226BC4(pos, room & 0xfe);
     s32 tile = *(s32*)(mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
     s32 idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(mgr + 0x20));
     if (idx != -1) {
         fn_802D7D00(fn_802D6A9C(), room, idx, 1);
@@ -243,7 +243,7 @@ static inline void WaveSetTile(const JGeometry::TVec2<f32>* pos, s32 room, u32 v
     *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
     tile = *(s32*)((u8*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
     tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
     if (tile != -1) {
         fn_802D7D00(fn_802D6A9C(), room, tile, 1);
@@ -261,7 +261,7 @@ static inline void WaveSetTile2(const JGeometry::TVec2<f32>* pos, s32 room, u32 
     *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
     tile = *(s32*)((u8*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
     tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
     if (tile != -1) {
         fn_802D7D00(fn_802D6A9C(), room, tile, 1);
@@ -280,7 +280,7 @@ static inline void WaveSetTileXY(f32 x, f32 y, s32 room, u16 value) {
     *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
     tile = *(s32*)((u8*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
     idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
     if (idx != -1) {
         fn_802D7D00(fn_802D6A9C(), room, idx, 1);
@@ -298,7 +298,7 @@ static inline void WaveLiftRetile(const JGeometry::TVec3<f32>* pos, u32 room, u1
     *(s32*)((u8*)mgr+0x20)=fn_80226BC4(&t,room&0xfe);
     tile=*(s32*)((u8*)mgr+0x20);
     fn_802D782C(fn_802D6A9C(),1);
-    fn_802F9974(*(void**)(lbl_8053AB10+0x20),room,tile,value);
+    MapData_SetTile(*(void**)(lbl_8053AB10+0x20),room,tile,value);
     s32 n=fn_802D4C10(fn_802D6A9C(),room,(u16)*(s32*)((u8*)mgr+0x20));
     if(n!=-1)fn_802D7D00(fn_802D6A9C(),room,n,flag);
 }
@@ -313,7 +313,7 @@ static inline void WaveLiftRetileIn(const JGeometry::TVec3<f32>* pos, s32 area, 
     *(s32*)((u8*)mgr+0x20)=fn_80226BC4(&t,area&0xfe);
     tile=*(s32*)((u8*)mgr+0x20);
     fn_802D782C(fn_802D6A9C(),1);
-    fn_802F9974(*(void**)(lbl_8053AB10+0x20),room,tile,value);
+    MapData_SetTile(*(void**)(lbl_8053AB10+0x20),room,tile,value);
     s32 n=fn_802D4C10(fn_802D6A9C(),room,(u16)*(s32*)((u8*)mgr+0x20));
     if(n!=-1)fn_802D7D00(fn_802D6A9C(),room,n,flag);
 }
@@ -329,7 +329,7 @@ static inline void SetTile0(JGeometry::TVec2<f32>* pos, u16 value) {
     *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&t, 0);
     s32 idx = *(s32*)((char*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), 0, idx, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), 0, idx, value);
     s32 n = fn_802D4C10(fn_802D6A9C(), 0, (u16)*(s32*)((char*)mgr + 0x20));
     if (n != -1) {
         fn_802D7D00(fn_802D6A9C(), 0, n, 1);
@@ -339,7 +339,7 @@ static inline void SetTile0(JGeometry::TVec2<f32>* pos, u16 value) {
 // Sets tile `idx` of room to `value` and refreshes it.
 static inline void SetTileAt(u32 room, s32 idx, u16 value) {
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
     idx = fn_802D4C10(fn_802D6A9C(), room, idx);
     if (idx != -1) {
         fn_802D7D00(fn_802D6A9C(), room, idx, 1);
@@ -419,7 +419,7 @@ extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 l
         for (j = 0; j < 4; j++) {
             value = *cursor;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), upper, column, value);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), upper, column, value);
             column++;
             if ((column & 0xf) == 0) {
                 column += 0xf0;
@@ -441,7 +441,7 @@ extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 l
         for (lowerJ = 0; lowerJ < 4; lowerJ++) {
             lowerValue = *lowerCursor;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), lower, lowerColumn, lowerValue);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), lower, lowerColumn, lowerValue);
             lowerColumn++;
             if ((lowerColumn & 0xf) == 0) {
                 lowerColumn += 0xf0;
@@ -460,60 +460,60 @@ extern "C" void fn_8029DB2C(void* p, u32 a, u32 room, s32 flag, u32 v1, u32 v2, 
     u32 a0;
     if (flag == 0) {
         a0 = a;
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a0, room, (u16)v1);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a0, room, (u16)v1);
         room += 1;
         if ((room & 0xf) == 0) {
             room += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a0, room, (u16)v2);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a0, room, (u16)v2);
         room += 1;
         if ((room & 0xf) == 0) {
             room += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a0, room, (u16)v3);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a0, room, (u16)v3);
         room += 1;
         if ((room & 0xf) == 0) {
             room += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a0, room, (u16)v4);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a0, room, (u16)v4);
         room += 1;
         if ((room & 0xf) == 0) {
             room += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a0, room, v5);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a0, room, v5);
         room += 1;
         if ((room & 0xf) == 0) {
             room += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a0, room, v6);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a0, room, v6);
     } else {
         a1 = a;
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a1, room, (u16)v1);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, room, (u16)v1);
         n = room + 0x10;
         if ((s32)(room & 0x100) != (s32)(n & 0x100)) {
             n = room + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a1, n, (u16)v2);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, n, (u16)v2);
         room = n + 0x10;
         if ((s32)(n & 0x100) != (s32)(room & 0x100)) {
             room = n + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a1, room, (u16)v3);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, room, (u16)v3);
         n = room + 0x10;
         if ((s32)(room & 0x100) != (s32)(n & 0x100)) {
             n = room + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a1, n, (u16)v4);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, n, (u16)v4);
         room = n + 0x10;
         if ((s32)(n & 0x100) != (s32)(room & 0x100)) {
             room = n + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a1, room, v5);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, room, v5);
         n = room + 0x10;
         if ((s32)(room & 0x100) != (s32)(n & 0x100)) {
             n = room + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a1, n, v6);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, n, v6);
     }
 }
 #pragma opt_propagation reset
@@ -524,57 +524,57 @@ extern "C" void fn_8029DD50(void* p, s32 a, s32 room, s32 flag, s32 c, s32 v1, s
     s32 w3 = v3;
     if (flag == 0) {
         s32 base = a;
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), base, rm, c);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), base, rm, c);
         rm++;
         if ((rm & 0xf) == 0) {
             rm += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), base, rm, w1);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), base, rm, w1);
         rm++;
         if ((rm & 0xf) == 0) {
             rm += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), base, rm, w2);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), base, rm, w2);
         rm++;
         if ((rm & 0xf) == 0) {
             rm += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), base, rm, w3);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), base, rm, w3);
     } else {
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a, rm, c);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a, rm, c);
         s32 idx = rm + 0x10;
         if ((rm & 0x100) != (idx & 0x100)) {
             idx = rm + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a, idx, w1);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a, idx, w1);
         rm = idx + 0x10;
         if ((idx & 0x100) != (rm & 0x100)) {
             rm = idx + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a, rm, w2);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a, rm, w2);
         idx = rm + 0x10;
         if ((rm & 0x100) != (idx & 0x100)) {
             idx = rm + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a, idx, w3);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a, idx, w3);
     }
 }
 
 extern "C" void fn_8029DEBC(void* p, s32 a, s32 room, s32 flag, s32 c, s32 value) {
     if (flag == 0) {
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a, room, c);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a, room, c);
         room += 1;
         if ((room & 0xf) == 0) {
             room += 0xf0;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a, room, value);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a, room, value);
     } else {
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a, room, c);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a, room, c);
         s32 idx = room + 0x10;
         if ((room & 0x100) != (idx & 0x100)) {
             idx = room + 0x110;
         }
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), a, idx, value);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a, idx, value);
     }
 }
 
@@ -587,16 +587,16 @@ extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d) {
     s32 xx;
     s32 n;
     xx = x; yy = y; bb = b; cc = c; dd = d; n = xx;
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), yy, n, (u16)a);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), yy, n, (u16)a);
     n++;
     if ((n & 0xf) == 0) n += 0xf0;
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), yy, n, (u16)bb);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), yy, n, (u16)bb);
     n = xx + 0x10;
     if ((xx & 0x100) != (n & 0x100)) n = xx + 0x110;
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), yy, n, (u16)cc);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), yy, n, (u16)cc);
     s32 last = n + 1;
     if ((last & 0xf) == 0) last += 0xf0;
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), yy, last, (u16)dd);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), yy, last, (u16)dd);
 }
 #pragma opt_propagation reset
 #pragma opt_propagation off
@@ -687,7 +687,7 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
         if (*(u16*)(self + 0x24) == 0x19d) {
             s32 idx = *(s32*)(self + 0x20);
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), area, idx, 0x19f);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), area, idx, 0x19f);
             s32 n = fn_802D4C10(fn_802D6A9C(), area, (u16)idx);
             if (n != -1) {
                 fn_802D7D00(fn_802D6A9C(), area, n, 1);
@@ -702,7 +702,7 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
             *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&q, area & 0xfe);
             s32 idx2 = *(s32*)((char*)mgr + 0x20);
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), area, idx2, 0x19e);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), area, idx2, 0x19e);
             s32 n2 = fn_802D4C10(fn_802D6A9C(), area, (u16)*(s32*)((char*)mgr + 0x20));
             if (n2 != -1) {
                 fn_802D7D00(fn_802D6A9C(), area, n2, 1);
@@ -710,7 +710,7 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
         } else {
             s32 idx = *(s32*)(self + 0x20);
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), area, idx, 0x19e);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), area, idx, 0x19e);
             s32 n = fn_802D4C10(fn_802D6A9C(), area, (u16)idx);
             if (n != -1) {
                 fn_802D7D00(fn_802D6A9C(), area, n, 1);
@@ -725,7 +725,7 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
             *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&q, area & 0xfe);
             s32 idx2 = *(s32*)((char*)mgr + 0x20);
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), area, idx2, 0x19f);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), area, idx2, 0x19f);
             s32 n2 = fn_802D4C10(fn_802D6A9C(), area, (u16)*(s32*)((char*)mgr + 0x20));
             if (n2 != -1) {
                 fn_802D7D00(fn_802D6A9C(), area, n2, 1);
@@ -765,7 +765,7 @@ extern "C" void fn_8029E928(void* self, JGeometry::TVec2<f32> const* pos, u32 ro
     *(s32*)((char*)mgr + 0x20) = r;
     s32 idx = *(s32*)((char*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
     s32 n = fn_802D4C10(fn_802D6A9C(), room, *(s32*)((char*)mgr + 0x20));
     if (n != -1) {
         fn_802D7D00(fn_802D6A9C(), room, n, 1);
@@ -803,13 +803,13 @@ extern "C" void fn_802D7BE8(void* mgr, s32 room, u32 value, s32 x);
 extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
     u32 room = p3 + p4;
     s32 idx = p2;
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, (u16)p6);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, idx, (u16)p6);
     if ((idx & 0x100) != ((idx - 0x10) & 0x100)) {
         idx -= 0x110;
     } else {
         idx -= 0x10;
     }
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, (u16)p5);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, idx, (u16)p5);
     void* mgr = fn_802D6A9C();
     u32 col = (u32)p3;
     u32 val = *(u32*)((u8*)lbl_8046C4C8 + (fn_802D4C10(mgr, col, (u16)p2) & ~3));
@@ -921,12 +921,12 @@ fn_80226CA8(cellCopy,room,&lifted);*out=lifted;result=1;
  s32 c=*(s32*)(self+0x20);
  fn_802D782C(fn_802D6A9C(),1);
  next+=idx;
- fn_802F9974(*(void**)(lbl_8053AB10+0x20),next,c,0x6c);
+ MapData_SetTile(*(void**)(lbl_8053AB10+0x20),next,c,0x6c);
  s32 n=fn_802D4C10(fn_802D6A9C(),next,(u16)c);
  if(n!=-1)fn_802D7D00(fn_802D6A9C(),next,n,1);
  c++;if(!(c&15))c+=0xf0;
  fn_802D782C(fn_802D6A9C(),1);
- fn_802F9974(*(void**)(lbl_8053AB10+0x20),next,c,0x6d);
+ MapData_SetTile(*(void**)(lbl_8053AB10+0x20),next,c,0x6d);
  n=fn_802D4C10(fn_802D6A9C(),next,(u16)c);
  if(n!=-1)fn_802D7D00(fn_802D6A9C(),next,n,1);
  Actor_CreateByID(GetActorPool(),0x53454e32,room,(JGeometry::TVec2<f32>*)&lifted,0x3c00,-1,-1);
@@ -992,7 +992,7 @@ extern "C" s32 fn_802A02A8(char* waveController, const volatile JGeometry::TVec2
         *(s32*)(waveController + 0x20) = fn_80226BC4(&flagPosition, room & 0xfe);
         tileIndexOrActor = *(s32*)(waveController + 0x20);
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x7a);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x7a);
         flagSlotOrActorCount = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(waveController + 0x20));
         if (flagSlotOrActorCount != -1) {
             fn_802D7D00(fn_802D6A9C(), room, flagSlotOrActorCount, 1);
@@ -1018,7 +1018,7 @@ extern "C" s32 fn_802A02A8(char* waveController, const volatile JGeometry::TVec2
         *(s32*)(waveController + 0x20) = fn_80226BC4(&flagPosition, room & 0xfe);
         tileIndexOrActor = *(s32*)(waveController + 0x20);
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x12);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x12);
         flagSlotOrActorCount = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(waveController + 0x20));
         if (flagSlotOrActorCount != -1) {
             fn_802D7D00(fn_802D6A9C(), room, flagSlotOrActorCount, 1);
@@ -1043,7 +1043,7 @@ extern "C" s32 fn_802A02A8(char* waveController, const volatile JGeometry::TVec2
         *(s32*)(waveController + 0x20) = fn_80226BC4(&flagPosition, room & 0xfe);
         tileIndexOrActor = *(s32*)(waveController + 0x20);
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x50);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x50);
         flagSlotOrActorCount = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(waveController + 0x20));
         if (flagSlotOrActorCount != -1) {
             fn_802D7D00(fn_802D6A9C(), room, flagSlotOrActorCount, 1);
@@ -1189,10 +1189,10 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     if(kind!=0) {
         if(kind>=0 && kind<14) {
         s32 idx=*(s32*)(self+0x20);
-        fn_802F9974(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,idx,14);
+        MapData_SetTile(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,idx,14);
         s32 next=idx-16;
         if((idx&0x100)!=(next&0x100))next=idx-0x110;
-        fn_802F9974(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,next,14);
+        MapData_SetTile(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,next,14);
         s32 bits=*(u32*)((u8*)lbl_8046C4C8+(fn_802D4C10(fn_802D6A9C(),roomIndex,(u16)idx)&~3));
         fn_802D7BE8(fn_802D6A9C(),roomIndex,bits,1);
         if(tile==0) {
@@ -1204,10 +1204,10 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
         }
     } else {
         s32 idx=*(s32*)(self+0x20);
-        fn_802F9974(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,idx,0);
+        MapData_SetTile(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,idx,0);
         s32 next=idx-16;
         if((idx&0x100)!=(next&0x100))next=idx-0x110;
-        fn_802F9974(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,next,0);
+        MapData_SetTile(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,next,0);
         s32 bits=*(u32*)((u8*)lbl_8046C4C8+(fn_802D4C10(fn_802D6A9C(),roomIndex,(u16)idx)&~3));
         fn_802D7BE8(fn_802D6A9C(),roomIndex,bits,1);
 
@@ -1447,7 +1447,7 @@ extern "C" s32 fn_802A1844(WaveTileState* tileState, const JGeometry::TVec2<f32>
             sharedTileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
             tileIndex = sharedTileState->mTileIndex;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_SPECIAL_REPLACEMENT);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_SPECIAL_REPLACEMENT);
             persistentFlag = fn_802D4C10(fn_802D6A9C(), roomId, (u16)sharedTileState->mTileIndex);
             if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
                 fn_802D7D00(fn_802D6A9C(), roomId, persistentFlag, 1);
@@ -1459,7 +1459,7 @@ extern "C" s32 fn_802A1844(WaveTileState* tileState, const JGeometry::TVec2<f32>
             sharedTileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
             tileIndex = sharedTileState->mTileIndex;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_ALTERNATE_REPLACEMENT);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_ALTERNATE_REPLACEMENT);
             persistentFlag = fn_802D4C10(fn_802D6A9C(), roomId, (u16)sharedTileState->mTileIndex);
             if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
                 fn_802D7D00(fn_802D6A9C(), roomId, persistentFlag, 1);
@@ -1471,7 +1471,7 @@ extern "C" s32 fn_802A1844(WaveTileState* tileState, const JGeometry::TVec2<f32>
             sharedTileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
             tileIndex = sharedTileState->mTileIndex;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_DEFAULT_REPLACEMENT);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_DEFAULT_REPLACEMENT);
             persistentFlag = fn_802D4C10(fn_802D6A9C(), roomId, (u16)sharedTileState->mTileIndex);
             if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
                 fn_802D7D00(fn_802D6A9C(), roomId, persistentFlag, 1);
@@ -1483,7 +1483,7 @@ extern "C" s32 fn_802A1844(WaveTileState* tileState, const JGeometry::TVec2<f32>
             sharedTileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
             tileIndex = sharedTileState->mTileIndex;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_DEFAULT_REPLACEMENT);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_DEFAULT_REPLACEMENT);
             persistentFlag = fn_802D4C10(fn_802D6A9C(), roomId, (u16)sharedTileState->mTileIndex);
             if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
                 fn_802D7D00(fn_802D6A9C(), roomId, persistentFlag, 1);
@@ -1550,7 +1550,7 @@ extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::T
         tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
         tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x77);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x77);
         persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
         if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
             fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
@@ -1567,7 +1567,7 @@ extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::T
         tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
         tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x3b);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x3b);
         persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
         if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
             fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
@@ -1584,7 +1584,7 @@ extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::T
         tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
         tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x3e);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x3e);
         persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
         if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
             fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
@@ -1601,7 +1601,7 @@ extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::T
         tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
         tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, WAVE_TILE_STRUCK_ONCE);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, WAVE_TILE_STRUCK_ONCE);
         persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
         if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
             fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
@@ -1618,7 +1618,7 @@ extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::T
         tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
         tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, WAVE_TILE_STRUCK_TWICE);
+        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, WAVE_TILE_STRUCK_TWICE);
         persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
         if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
             fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
@@ -1644,7 +1644,7 @@ static inline void WaveCutTile(const JGeometry::TVec2<f32>* pos, s32 room, u16 p
     *(s32*)((u8*)mgr+0x20)=fn_80226BC4(&t,room&0xfe);
     tile=*(s32*)((u8*)mgr+0x20);
     fn_802D782C(fn_802D6A9C(),1);
-    fn_802F9974(*(void**)(lbl_8053AB10+0x20),room,tile,param);
+    MapData_SetTile(*(void**)(lbl_8053AB10+0x20),room,tile,param);
     n=fn_802D4C10(fn_802D6A9C(),room,(u16)*(s32*)((u8*)mgr+0x20));
     if(n!=-1)fn_802D7D00(fn_802D6A9C(),room,n,1);
 }
@@ -1869,7 +1869,7 @@ extern "C" void fn_802A381C(void* self, const JGeometry::TVec2<f32>* pos, u32 ro
     JGeometry::TVec2<f32> p;
     p.set(pos->x, pos->y);
     s32 r = fn_80226BC4(&p, room & 0xfe);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, r, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, r, value);
 }
 
 #pragma opt_propagation off
@@ -1885,7 +1885,7 @@ extern "C" void fn_802A3884(char* self, const JGeometry::TVec2<f32>* __restrict 
     *(s32*)(self + 0x20) = r;
     s32 idx = *(s32*)(self + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
     s32 n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
     if (n != -1) {
         fn_802D7D00(fn_802D6A9C(), room, n, 0);
@@ -1904,7 +1904,7 @@ extern "C" void fn_802A3948(char* self, const JGeometry::TVec2<f32>* __restrict 
     *(s32*)(self + 0x20) = r;
     s32 idx = *(s32*)(self + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
     s32 n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
     if (n != -1) {
         fn_802D7D00(fn_802D6A9C(), room, n, 1);

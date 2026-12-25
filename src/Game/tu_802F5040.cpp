@@ -1709,7 +1709,7 @@ extern "C" u16 MapData_GetTile(Tu802F5040Tbl* base, s32 idx, s32 off) {
     return (u16)v;
 }
 
-extern "C" void fn_802F9974(Tu802F5040Tbl* base, s32 idx, s32 off, u16 val) {
+extern "C" void MapData_SetTile(Tu802F5040Tbl* base, s32 idx, s32 off, u16 val) {
     if (idx >= 0 && idx < 4) {
         *(u16*)(base->m_tbl[idx] + off * 2) = val;
     } else if (idx >= 4 && idx < 8) {

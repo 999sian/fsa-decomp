@@ -33,7 +33,7 @@ void Tbgn_EmptyHook2(void) {}
 
 extern char* lbl_8053AB10;
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
-extern "C" void fn_802F9974(void* mgr, s32 room, s32 idx, u16 value);
+extern "C" void MapData_SetTile(void* mgr, s32 room, s32 idx, u16 value);
 extern "C" void fn_80226CA8(s32 idx, s32 room, TbgnVec* out);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, s32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
@@ -56,7 +56,7 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
                     fn_80226CA8(p->mTileScanIndex, 0, &pos);
                     Actor_CreateByID(GetActorPool(), 'TBO2', 0, &pos, tile, sw, -1);
                 } else {
-                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), 0, p->mTileScanIndex, 0x12);
+                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), 0, p->mTileScanIndex, 0x12);
                 }
                 sw++;
             }
@@ -74,7 +74,7 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
                         fn_80226CA8(p->mTileScanIndex, room, &pos);
                         Actor_CreateByID(GetActorPool(), 'TBO2', room, &pos, tile, sw, -1);
                     } else {
-                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, p->mTileScanIndex, 0x12);
+                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, p->mTileScanIndex, 0x12);
                     }
                     sw++;
                 }

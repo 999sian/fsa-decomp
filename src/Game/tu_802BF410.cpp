@@ -1,7 +1,7 @@
 #include "Game/Actor.h"
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" void fn_802F9974(void* mgr, s32 id, s32 n, s32 flag);
+extern "C" void MapData_SetTile(void* mgr, s32 id, s32 n, s32 flag);
 extern "C" void* lbl_8053AB10;
 static const u16 sTileFlags[] = {0x20, 0x360, 0x370, 0x361, 0x371};
 static const u16 sUpperTiles[] = {0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0xa0, 0xa1, 0xa2, 0xa3, 0xfff};
@@ -70,10 +70,10 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
     if (*(s32*)(self + 0x248) == 0) {
         switch (*(s32*)(self + 0x234)) {
         case 0:
-            fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x30);
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x30);
             break;
         case 1:
-            fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c),
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c),
                         sTileFlags[*(s32*)(self + 0x23c)]);
             break;
         case 2: {
@@ -92,7 +92,7 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
                     fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), lowerTile - 0xa6);
                 }
                 layerOffset = layer;
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
+                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
                             sLowerTiles[*(s32*)(self + 0x240)]);
                 // the cell above, across the 16x16 block boundary if needed
                 if ((cell & 0x100) != ((cell - 0x10) & 0x100)) {
@@ -100,20 +100,20 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
                 } else {
                     cell -= 0x10;
                 }
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
+                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
                             sUpperTiles[*(s32*)(self + 0x240)]);
             } else {
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
+                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
                             sTilePairs[pairIndex][1]);
                 if ((cell & 0x100) != ((cell - 0x10) & 0x100)) {
                     cell -= 0x110;
                 } else {
                     cell -= 0x10;
                 }
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
+                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
                             sTilePairs[pairIndex][0]);
             }
-            fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x17);
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x17);
             break;
         }
         case 3:
@@ -155,7 +155,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D4874(void* cfg, s32 room, u16 tile, void* a, void* b);
 extern "C" void fn_802D4768(void* cfg, s32 room, u16 tile, void* a, void* b);
 extern "C" u8 fn_802D4ADC(void* cfg, s32 room, u16 tile);
-extern "C" void fn_802F9974(void* mgr, s32 id, s32 n, s32 flag);
+extern "C" void MapData_SetTile(void* mgr, s32 id, s32 n, s32 flag);
 extern "C" s32 fn_80226BC4(f32* pos, s32 n);
 extern "C" void* lbl_8053AB10;
 extern "C" f32 lbl_80540C30;
@@ -190,7 +190,7 @@ extern "C" void fn_802BF7CC(Actor* this_) {
     case 0:
         fn_802D4874(fn_802D6A9C(), *(s32*)(self + 0x4), (u16)*(s32*)(self + 0x24c), self + 0x250, self + 0x258);
         if (fn_802D4ADC(fn_802D6A9C(), *(s32*)(self + 0x4), (u16)*(s32*)(self + 0x24c)) == 1) {
-            fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x10);
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x10);
             self[0x11c] = 0;
         }
         break;

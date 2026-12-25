@@ -47,7 +47,7 @@ extern "C" void fn_802AB234(void) {}
 extern "C" s32 fn_8023AF14(f32* rect, s32 room, s32 zero, f32 z = 0.0f);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
-extern "C" void fn_802F9974(void* mgr, s32 room, s32 word, u16 val);
+extern "C" void MapData_SetTile(void* mgr, s32 room, s32 word, u16 val);
 extern "C" u8 fn_80234F68(void);
 extern "C" void fn_802A3884(void* a, f32* pos, s32 zero, s32 room, s32 id);
 extern "C" void* GetActorPool(void);
@@ -171,7 +171,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             if (actor->timer == 0) {
                 void* manager = *(void**)(lbl_8053AB10 + 0x20);
                 u32 tile = actor->tile;
-                fn_802F9974(manager, actor->field_04, actor->index, tile);
+                MapData_SetTile(manager, actor->field_04, actor->index, tile);
                 actor->state = 1;
             }
             break;
@@ -215,7 +215,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             if (actor->timer == 0) {
                 void* manager = *(void**)(lbl_8053AB10 + 0x20);
                 u32 tile = actor->tile;
-                fn_802F9974(manager, actor->field_04, actor->index, tile);
+                MapData_SetTile(manager, actor->field_04, actor->index, tile);
                 actor->state = 1;
             }
             break;
