@@ -180,7 +180,9 @@ JKRAramBlock *JKRAram::mainRamToAram(u8 *buf, u32 bufSize, u32 alignedSize, JKRE
     return block;
 }
 
-u8 *JKRAram::aramToMainRam(u32 address, u8 *buf, u32 p3, JKRExpandSwitch expandSwitch, u32 p5, JKRHeap *heap, int id, u32 *pSize)
+// Copies size bytes from ARAM to main RAM (allocating the buffer from heap if none is given),
+// decompressing Yaz0/Yay0 data when asked; returns the buffer and stores the result size in pSize.
+u8 *JKRAram::aramToMainRam(u32 address, u8 *buf, u32 size, JKRExpandSwitch expandSwitch, u32 maxExpandSize, JKRHeap *heap, int id, u32 *pSize)
 {
     int compression = JKRCOMPRESSION_NONE;
     if (pSize != nullptr)
@@ -191,17 +193,17 @@ u8 *JKRAram::aramToMainRam(u32 address, u8 *buf, u32 p3, JKRExpandSwitch expandS
     u32 expandSize;
     if (expandSwitch == EXPAND_SWITCH_DECOMPRESS)
     {
-        u8 buffer[64];
-        u8 *bufPtr = (u8 *)ALIGN_NEXT((u32)buffer, 32);
-        JKRAramPcs(1, address, (u32)bufPtr, sizeof(buffer) / 2, nullptr); // probably change sizeof(buffer) / 2 to 32
-        compression = JKRCheckCompressed_noASR(bufPtr);
-        expandSize = JKRDecompExpandSize(bufPtr);
+        u8 header[64];
+        u8 *alignedHeader = (u8 *)ALIGN_NEXT((u32)header, 32);
+        JKRAramPcs(1, address, (u32)alignedHeader, sizeof(header) / 2, nullptr);
+        compression = JKRCheckCompressed_noASR(alignedHeader);
+        expandSize = JKRDecompExpandSize(alignedHeader);
     }
 
-    if (compression == JKRCOMPRESSION_YAZ0) // SZS
-    { 
-        if (p5 != 0 && p5 < expandSize)
-            expandSize = p5;
+    if (compression == JKRCOMPRESSION_YAZ0)
+    {
+        if (maxExpandSize != 0 && maxExpandSize < expandSize)
+            expandSize = maxExpandSize;
 
         if (buf == nullptr)
             buf = (u8 *)JKRAllocFromHeap(heap, expandSize, 32);
@@ -210,22 +212,22 @@ u8 *JKRAram::aramToMainRam(u32 address, u8 *buf, u32 p3, JKRExpandSwitch expandS
         else
         {
             changeGroupIdIfNeed(buf, id);
-            JKRDecompressFromAramToMainRam(address, buf, p3, expandSize, 0, pSize);
+            JKRDecompressFromAramToMainRam(address, buf, size, expandSize, 0, pSize);
             return buf;
         }
     }
-    else if (compression == JKRCOMPRESSION_YAY0) // SZP
+    else if (compression == JKRCOMPRESSION_YAY0)
     {
-        u8 *szpSpace = (u8 *)JKRAllocFromHeap(heap, p3, -32);
+        u8 *szpSpace = (u8 *)JKRAllocFromHeap(heap, size, -32);
         if (szpSpace == nullptr)
         {
             return nullptr;
         }
         else
         {
-            JKRAramPcs(1, address, (u32)szpSpace, p3, nullptr);
-            if (p5 != 0 && p5 < expandSize)
-                expandSize = p5;
+            JKRAramPcs(1, address, (u32)szpSpace, size, nullptr);
+            if (maxExpandSize != 0 && maxExpandSize < expandSize)
+                expandSize = maxExpandSize;
 
             if (buf == nullptr)
             {
@@ -250,10 +252,10 @@ u8 *JKRAram::aramToMainRam(u32 address, u8 *buf, u32 p3, JKRExpandSwitch expandS
             }
         }
     }
-    else // Not compressed or ASR
-    { 
+    else // not compressed (or ASR)
+    {
         if (buf == nullptr)
-            buf = (u8 *)JKRAllocFromHeap(heap, p3, 32);
+            buf = (u8 *)JKRAllocFromHeap(heap, size, 32);
         if (buf == nullptr)
         {
             return nullptr;
@@ -261,10 +263,10 @@ u8 *JKRAram::aramToMainRam(u32 address, u8 *buf, u32 p3, JKRExpandSwitch expandS
         else
         {
             changeGroupIdIfNeed(buf, id);
-            JKRAramPcs(1, address, (u32)buf, p3, nullptr);
+            JKRAramPcs(1, address, (u32)buf, size, nullptr);
             if (pSize != nullptr)
             {
-                *pSize = p3;
+                *pSize = size;
             }
             return buf;
         }
