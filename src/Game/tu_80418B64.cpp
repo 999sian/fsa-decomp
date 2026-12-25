@@ -689,7 +689,8 @@ struct HudFade8041 {
     SubObj* screen;       // 0x004
     u8 pad008[0x10];
     SubObj* subScreen;    // 0x018
-    u8 pad01c[0x58];
+    u8 pad01c[0x38];
+    u8* mainPanes[8];     // 0x054
     u8* panes[8][4];      // 0x074
     u8 pad0f4[4];
     f32 offsets[8];       // 0x0f8
@@ -1369,13 +1370,13 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
             }
         }
         if (fn_80236E3C(index)) {
-            const u64* t = hudRowTags8041[index] + 2;
+            const u64* t = &hudRowTags8041[index][2];
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 0) {
                 SetScreenPaneVisible(self, t[0], 1);
                 SetScreenPaneVisible(self, hudRowTags8041[index][3], 1);
             }
         } else {
-            const u64* t = hudRowTags8041[index] + 2;
+            const u64* t = &hudRowTags8041[index][2];
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 1) {
                 SetScreenPaneVisible(self, t[0], 0);
                 SetScreenPaneVisible(self, hudRowTags8041[index][3], 0);
