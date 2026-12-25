@@ -345,39 +345,13 @@ static inline s32 tfl2TileIndexAt(JGeometry::TBox2f& box, const Vec* pos, s32 ro
     }
     return ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf);
 }
-// Fills the platform's area of the room with `tile`
-static inline void tfl2FillTiles(u8* p, f32 x, s32 tile) {
-    s32 room = *(s32*)(p + 0x4);
-    Tfl2RoomCfg* cfg = fn_802D6A9C();
-    Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
-    f32 y;
-    f32 ry0 = r.y0;
-    for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
-        s32 tx = (s32)(x - r.x0);
-        y = *(f32*)(p + 0x10);
-        for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
-            s32 ty = (s32)(y - ry0);
-            s32 cx = tfl2ClampTile(tx);
-            if (ty < 0) {
-                ty = 0;
-            } else if (ty >= 0x200) {
-                ty = 0x1ff;
-            }
-            s32 cy = ty;
-            fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 0x4),
-                        ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf), tile);
-            y += 16.0f;
-        }
-        x += 16.0f;
-    }
-}
 static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
  JGeometry::TVec3<f32> v(lbl_80541454+*(f32*)(p+0xc),
                          lbl_80541454+*(f32*)(p+0x10),lbl_80541440);
  SpawnParticleEffect(*(u32*)(p+4),&v,id,mode,0,0,0,1,lbl_80541444);
 }
 extern "C" void fn_802F25C0(u8* p) {
-    f32 x, y;
+    s32 i, j;
     JGeometry::TVec2<f32> pos2;
     JGeometry::TBox2f region;
     JGeometry::TBox2f box;
@@ -429,34 +403,18 @@ extern "C" void fn_802F25C0(u8* p) {
     s32 ball = fn_801F2718(p, 'SBAL');
     fn_8023A89C(&box, *(s32*)(p + 4), &pos2);
     s32 count = 0;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (fn_8023A97C(i, &box, *(s32*)(p + 4), &pos2)) {
             count++;
         }
     }
     *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
     switch (*(s32*)(p + 0x230)) {
-    case 0: {
-        f32 startX = *(f32*)(p + 0xc);
-        f32 startY = *(f32*)(p + 0x10);
-        region = tfl2RoomBox(*(s32*)(p + 4));
-        s32 tx = (s32)(startX - region.i.x);
-        s32 ty = (s32)(startY - region.i.y);
-        if (tx < 0) {
-            tx = 0;
-        } else if (tx >= 0x200) {
-            tx = 0x1ff;
-        }
-        if (ty < 0) {
-            ty = 0;
-        } else if (ty >= 0x200) {
-            ty = 0x1ff;
-        }
-        s32 tile = ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf);
-        *(u16*)(p + 0x250) = MapData_GetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tile);
+    case 0:
+        *(u16*)(p + 0x250) = MapData_GetTile(lbl_8053AB10->x20, *(u32*)(p + 4),
+                                             tfl2TileIndexAt(region, (Vec*)(p + 0xc), *(s32*)(p + 4)));
         *(s32*)(p + 0x230) = 2;
         break;
-    }
     case 2:
         switch (*(s32*)(p + 0x234)) {
         case 0:
@@ -469,12 +427,13 @@ extern "C" void fn_802F25C0(u8* p) {
                 tfl2Effect(p, 0x382, 0);
                 tfl2Effect(p, 0x383, 0);
                 tfl2Effect(p, 0x384, 0);
-                x = *(f32*)(p + 0xc);
+                f32 y;
+                f32 x = *(f32*)(p + 0xc);
                 region = tfl2RoomBox(*(s32*)(p + 4));
-                for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+                for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
                     s32 tx = (s32)(x - region.i.x);
                     y = *(f32*)(p + 0x10);
-                    for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                    for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
                         s32 ty = (s32)(y - region.i.y);
                         fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), 6);
                         y += 16.0f;
@@ -490,12 +449,13 @@ extern "C" void fn_802F25C0(u8* p) {
             if (count == 4) {
                 ((Tfl2Virtual*)p)->trigger(255, 1);
                 Actor_PlaySound(p, 0x30009, 0);
-                x = *(f32*)(p + 0xc);
+                f32 y;
+                f32 x = *(f32*)(p + 0xc);
                 region = tfl2RoomBox(*(s32*)(p + 4));
-                for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+                for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
                     s32 tx = (s32)(x - region.i.x);
                     y = *(f32*)(p + 0x10);
-                    for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                    for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
                         s32 ty = (s32)(y - region.i.y);
                         fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), 0x7c);
                         y += 16.0f;
@@ -513,14 +473,15 @@ extern "C" void fn_802F25C0(u8* p) {
         *(f32*)(p + 0x248) += 0.2f;
         if (*(f32*)(p + 0x248) >= 1.6f) {
             *(f32*)(p + 0x248) = 1.6384f;
-            x = *(f32*)(p + 0xc);
+            f32 y;
+            f32 x = *(f32*)(p + 0xc);
             region = tfl2RoomBox(*(s32*)(p + 4));
-            for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+            for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
                 s32 tx = (s32)(x - region.i.x);
                 y = *(f32*)(p + 0x10);
-                for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
                     s32 ty = (s32)(y - region.i.y);
-                    fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), (u16)*(s16*)(p + 0x252));
+                    fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), *(u16*)(p + 0x252));
                     y += 16.0f;
                 }
                 x += 16.0f;
@@ -548,17 +509,18 @@ extern "C" void fn_802F25C0(u8* p) {
         *(f32*)(p + 0x248) -= 0.04f;
         if (*(f32*)(p + 0x248) < 0.0f) {
             *(f32*)(p + 0x248) = 0.0f;
-            x = *(f32*)(p + 0xc);
+            f32 y;
+            f32 x = *(f32*)(p + 0xc);
             region = tfl2RoomBox(*(s32*)(p + 4));
             s32 kind;
-            for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+            for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
                 s32 tx = (s32)(x - region.i.x);
                 y = *(f32*)(p + 0x10);
-                for (s32 j = 0; j < tfl2TileY[kind = *(s32*)(p + 0x234)]; j++) {
+                for (j = 0; j < tfl2TileY[kind = *(s32*)(p + 0x234)]; j++) {
                     s32 ty = (s32)(y - region.i.y);
                     s32 tile = tfl2TileIndex(tx, ty);
                     if (kind != 1) {
-                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, (u16)*(s16*)(p + 0x250));
+                        fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, *(u16*)(p + 0x250));
                     } else {
                         fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tile, tfl2Tiles[i][j]);
                     }
@@ -612,12 +574,13 @@ extern "C" void fn_802F25C0(u8* p) {
                     }
                     Actor_PlaySound(p, 0x30001, 0);
                 } else {
-                    x = 48.0f + *(f32*)(p + 0xc);
+                    f32 y;
+                    f32 x = 48.0f + *(f32*)(p + 0xc);
                     region = tfl2RoomBox(*(s32*)(p + 4));
-                    for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+                    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
                         s32 tx = (s32)(x - region.i.x);
                         y = *(f32*)(p + 0x10);
-                        for (s32 j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
                             s32 ty = (s32)(y - region.i.y);
                             fn_802F9974(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), (u16)*(s32*)(p + 0x240));
                             y += 16.0f;
