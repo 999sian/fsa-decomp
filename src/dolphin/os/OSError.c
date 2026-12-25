@@ -120,10 +120,8 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler)
 	return oldHandler;
 }
 
-/**
- * @note Address: 0x800EDAB0
- * @note Size: 0x2E8
- */
+// Default exception handler: dispatches FP exceptions and errors to __OSErrorTable handlers,
+// otherwise dumps the context and the fault details, then halts.
 void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsisr, u32 dar)
 {
 	OSTime now;
