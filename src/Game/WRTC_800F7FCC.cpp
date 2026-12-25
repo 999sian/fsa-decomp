@@ -529,9 +529,9 @@ static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k)
             JGeometry::TVec2f pos(*(f32*)(self+0xc),*(f32*)(self+0x10));
             HitPlayerGroup(idx,0,(f32*)&pos,0x10);
         }
-        *(f32*)(self+0xc)=((f32)(s32)(10000.0f*(out.x-*(f32*)(self+0xc)))*0.0001f)*k+*(f32*)(self+0xc);
-        *(f32*)(self+0x10)=((f32)(s32)(10000.0f*(out.y-*(f32*)(self+0x10)))*0.0001f)*k+*(f32*)(self+0x10);
-        *(f32*)(self+0x14)=((f32)(s32)(10000.0f*(out.z-*(f32*)(self+0x14)))*0.0001f)*k+*(f32*)(self+0x14);
+        *(f32*)(self+0xc)+=((f32)(s32)(10000.0f*(out.x-*(f32*)(self+0xc)))*0.0001f)*k;
+        *(f32*)(self+0x10)+=((f32)(s32)(10000.0f*(out.y-*(f32*)(self+0x10)))*0.0001f)*k;
+        *(f32*)(self+0x14)+=((f32)(s32)(10000.0f*(out.z-*(f32*)(self+0x14)))*0.0001f)*k;
         fn_801F2B7C(self,2,-1,1);
     }
 }
@@ -563,8 +563,8 @@ extern "C" void fn_800F953C(void* this_) {
     u8* p=*(u8**)(self+0x240);
     int state=*(s32*)(p+0x230);
     if(state==3){
-        k=lbl_8053BFC0;
         const JGeometry::TVec3f& v=WRTC_circlePosition(p);
+        k=lbl_8053BFC0;
         out=v;
         *(u8*)(self+0x249)=1;
     }else if(state==4){
@@ -575,13 +575,13 @@ extern "C" void fn_800F953C(void* this_) {
         k=(0.001f*(f32)lbl_8049C3B8[8]+0.36f)-(0.001f*(f32)lbl_8049C3B8[9]+0.032f)*(f32)half;
         *(u8*)(self+0x249)=1;
     }else if(state==1){
-        k=lbl_8053C028;
         const JGeometry::TVec3f& v=WRTC_circlePosition(p);
+        k=lbl_8053C028;
         out=v;
         *(u8*)(self+0x249)=1;
     }else{
-        k=lbl_8053C00C;
         const JGeometry::TVec3f& v=WRTC_circlePosition(p);
+        k=lbl_8053C00C;
         out=v;
         *(u8*)(self+0x249)=0;
     }
