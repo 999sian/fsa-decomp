@@ -1293,102 +1293,105 @@ extern "C" void fn_80267E18(char* p)
     *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
 }
 
-extern "C" void fn_80267ECC(char* p)
+// Picks the player's sprite (0x3c4) for player state 4 from its sprite facing (0x3dc): late frames
+// (0x3fb >= 8) show a fixed pose (a different one for a Link that isn't the one being moved in the
+// single formation); earlier frames add the frame to a base chosen by the 0x45c variant.
+extern "C" void fn_80267ECC(char* player)
 {
-    int t;
-    if (*(unsigned char*)(p + 0x3fb) >= 8) {
-        if (Player_GetFormation(p) == 4) {
-            int a = fn_80248778(p);
-            int b = fn_80240888(p);
-            if (b != a) {
-                t = *(int*)(p + 0x3dc);
-                if (t == 0) {
-                    *(short*)(p + 0x3c4) = 0x1bf;
-                } else if (t == 1) {
-                    *(short*)(p + 0x3c4) = 0x1c1;
-                } else if (t == 2) {
-                    *(short*)(p + 0x3c4) = 0x1c3;
+    int facing;
+    if (*(unsigned char*)(player + 0x3fb) >= 8) {
+        if (Player_GetFormation(player) == SWIM_FORMATION_SINGLE) {
+            int slot = fn_80248778(player);
+            int movedSlot = fn_80240888(player);
+            if (movedSlot != slot) {
+                facing = *(int*)(player + SWIM_SPRITE_FACING);
+                if (facing == 0) {
+                    *(short*)(player + 0x3c4) = 0x1bf;
+                } else if (facing == 1) {
+                    *(short*)(player + 0x3c4) = 0x1c1;
+                } else if (facing == 2) {
+                    *(short*)(player + 0x3c4) = 0x1c3;
                 } else {
-                    *(short*)(p + 0x3c4) = 0x1c3;
+                    *(short*)(player + 0x3c4) = 0x1c3;
                 }
                 return;
             }
         }
-        t = *(int*)(p + 0x3dc);
-        if (t == 0) {
-            *(short*)(p + 0x3c4) = 0x3c;
-        } else if (t == 1) {
-            *(short*)(p + 0x3c4) = 0x3d;
-        } else if (t == 2) {
-            *(short*)(p + 0x3c4) = 0x3e;
+        facing = *(int*)(player + SWIM_SPRITE_FACING);
+        if (facing == 0) {
+            *(short*)(player + 0x3c4) = 0x3c;
+        } else if (facing == 1) {
+            *(short*)(player + 0x3c4) = 0x3d;
+        } else if (facing == 2) {
+            *(short*)(player + 0x3c4) = 0x3e;
         } else {
-            *(short*)(p + 0x3c4) = 0x3f;
+            *(short*)(player + 0x3c4) = 0x3f;
         }
     } else {
-        switch (*(int*)(p + 0x45c)) {
+        switch (*(int*)(player + 0x45c)) {
         case 0:
-            t = *(int*)(p + 0x3dc);
-            if (t == 0) {
-                *(short*)(p + 0x3c4) = 0x20;
-            } else if (t == 1) {
-                *(short*)(p + 0x3c4) = 0x27;
-            } else if (t == 2) {
-                *(short*)(p + 0x3c4) = 0x2e;
+            facing = *(int*)(player + SWIM_SPRITE_FACING);
+            if (facing == 0) {
+                *(short*)(player + 0x3c4) = 0x20;
+            } else if (facing == 1) {
+                *(short*)(player + 0x3c4) = 0x27;
+            } else if (facing == 2) {
+                *(short*)(player + 0x3c4) = 0x2e;
             } else {
-                *(short*)(p + 0x3c4) = 0x35;
+                *(short*)(player + 0x3c4) = 0x35;
             }
             break;
         case 1:
-            t = *(int*)(p + 0x3dc);
-            if (t == 0) {
-                *(short*)(p + 0x3c4) = 0x232;
-            } else if (t == 1) {
-                *(short*)(p + 0x3c4) = 0x23a;
-            } else if (t == 2) {
-                *(short*)(p + 0x3c4) = 0x242;
+            facing = *(int*)(player + SWIM_SPRITE_FACING);
+            if (facing == 0) {
+                *(short*)(player + 0x3c4) = 0x232;
+            } else if (facing == 1) {
+                *(short*)(player + 0x3c4) = 0x23a;
+            } else if (facing == 2) {
+                *(short*)(player + 0x3c4) = 0x242;
             } else {
-                *(short*)(p + 0x3c4) = 0x24a;
+                *(short*)(player + 0x3c4) = 0x24a;
             }
             break;
         case 2:
-            t = *(int*)(p + 0x3dc);
-            if (t == 0) {
-                *(short*)(p + 0x3c4) = 0x252;
-            } else if (t == 1) {
-                *(short*)(p + 0x3c4) = 0x256;
-            } else if (t == 2) {
-                *(short*)(p + 0x3c4) = 0x25a;
+            facing = *(int*)(player + SWIM_SPRITE_FACING);
+            if (facing == 0) {
+                *(short*)(player + 0x3c4) = 0x252;
+            } else if (facing == 1) {
+                *(short*)(player + 0x3c4) = 0x256;
+            } else if (facing == 2) {
+                *(short*)(player + 0x3c4) = 0x25a;
             } else {
-                *(short*)(p + 0x3c4) = 0x25e;
+                *(short*)(player + 0x3c4) = 0x25e;
             }
             break;
         case 3:
-            t = *(int*)(p + 0x3dc);
-            if (t == 0) {
-                *(short*)(p + 0x3c4) = 0x27a;
-            } else if (t == 1) {
-                *(short*)(p + 0x3c4) = 0x27e;
-            } else if (t == 2) {
-                *(short*)(p + 0x3c4) = 0x282;
+            facing = *(int*)(player + SWIM_SPRITE_FACING);
+            if (facing == 0) {
+                *(short*)(player + 0x3c4) = 0x27a;
+            } else if (facing == 1) {
+                *(short*)(player + 0x3c4) = 0x27e;
+            } else if (facing == 2) {
+                *(short*)(player + 0x3c4) = 0x282;
             } else {
-                *(short*)(p + 0x3c4) = 0x286;
+                *(short*)(player + 0x3c4) = 0x286;
             }
             break;
         case 4:
-            t = *(int*)(p + 0x3dc);
-            if (t == 0) {
-                *(short*)(p + 0x3c4) = 0x262;
-            } else if (t == 1) {
-                *(short*)(p + 0x3c4) = 0x268;
-            } else if (t == 2) {
-                *(short*)(p + 0x3c4) = 0x26e;
+            facing = *(int*)(player + SWIM_SPRITE_FACING);
+            if (facing == 0) {
+                *(short*)(player + 0x3c4) = 0x262;
+            } else if (facing == 1) {
+                *(short*)(player + 0x3c4) = 0x268;
+            } else if (facing == 2) {
+                *(short*)(player + 0x3c4) = 0x26e;
             } else {
-                *(short*)(p + 0x3c4) = 0x274;
+                *(short*)(player + 0x3c4) = 0x274;
             }
-            *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3fb);
+            *(unsigned short*)(player + 0x3c4) += *(unsigned char*)(player + 0x3fb);
             return;
         }
-        *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3fb);
+        *(unsigned short*)(player + 0x3c4) += *(unsigned char*)(player + 0x3fb);
     }
 }
 
