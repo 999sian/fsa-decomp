@@ -145,61 +145,65 @@ extern "C" void fn_802E94F4(char* actor) {
 extern "C" void* GetAreaManager(void);
 // Endm_checkScreenEdge - ENDM: screen-edge check of the scroll position.
 extern "C" void fn_802D9CB0(void* rec);
+// ENDM (ending): checks the followed position against the 512x384 screen it is in.
+// While walking, returns 1 once it reaches the edge in the route's current direction
+// (0 up, 1 down, 2 left, 3 right; 0xff ends the route). While still entering a screen
+// (0x297), waits until it is fully inside from the entry side, then clears the flag.
 extern "C" u8 Endm_checkScreenEdge(char* p, const f32* __restrict pos) {
-    s32 xm = (s32)pos[0] % 512;
-    s32 ym = (s32)pos[1] % 384 - 30;
+    s32 screenX = (s32)pos[0] % 512;
+    s32 screenY = (s32)pos[1] % 384 - 30;
     if (*(u8*)(p + 0x297) == 0) {
-        u8 d = **(u8**)(p + 0x290);
-        if (d == 0xff) {
+        u8 dir = **(u8**)(p + 0x290);
+        if (dir == 0xff) {
             *(s32*)(p + 0x23c) = 7;
             return 0;
         }
-        switch (d) {
+        switch (dir) {
         case 0:
-            if (ym - ((s32)*(f32*)(p + 0x270) * 3 / 4) / 2 < 0x10) {
+            if (screenY - ((s32)*(f32*)(p + 0x270) * 3 / 4) / 2 < 0x10) {
                 return 1;
             }
             break;
         case 1:
-            if (ym + ((s32)*(f32*)(p + 0x270) * 3 / 4) / 2 > 0x170) {
+            if (screenY + ((s32)*(f32*)(p + 0x270) * 3 / 4) / 2 > 0x170) {
                 return 1;
             }
             break;
         case 2:
-            if (xm - (s32)*(f32*)(p + 0x270) / 2 < 0x10) {
+            if (screenX - (s32)*(f32*)(p + 0x270) / 2 < 0x10) {
                 return 1;
             }
             break;
         case 3:
-            if (xm + (s32)*(f32*)(p + 0x270) / 2 > 0x1f0) {
+            if (screenX + (s32)*(f32*)(p + 0x270) / 2 > 0x1f0) {
                 return 1;
             }
             break;
         }
     } else {
-        s32 v;
+        s32 edge;
         switch (*(u8*)(p + 0x28d)) {
         case 0:
-            v = ym + ((s32)*(f32*)(p + 0x270) * 3 / 4) / 2;
-            if (v < 0x170 && v > 0x160) {
+            edge = screenY + ((s32)*(f32*)(p + 0x270) * 3 / 4) / 2;
+            if (edge < 0x170 && edge > 0x160) {
                 *(u8*)(p + 0x297) = 0;
             }
             break;
         case 1:
-            v = ym - ((s32)*(f32*)(p + 0x270) * 3 / 4) / 2;
-            if (v > 0x20 && v < 0x30) {
+            edge = screenY - ((s32)*(f32*)(p + 0x270) * 3 / 4) / 2;
+            if (edge > 0x20 && edge < 0x30) {
                 *(u8*)(p + 0x297) = 0;
             }
             break;
         case 2:
-            v = xm + (s32)*(f32*)(p + 0x270) / 2;
-            if (v < 0x1f0 && v > 0x1e0) {
+            edge = screenX + (s32)*(f32*)(p + 0x270) / 2;
+            if (edge < 0x1f0 && edge > 0x1e0) {
                 *(u8*)(p + 0x297) = 0;
             }
             break;
         case 3:
-            v = xm - (s32)*(f32*)(p + 0x270) / 2;
-            if (v > 0x10 && v < 0x20) {
+            edge = screenX - (s32)*(f32*)(p + 0x270) / 2;
+            if (edge > 0x10 && edge < 0x20) {
                 *(u8*)(p + 0x297) = 0;
             }
             break;
