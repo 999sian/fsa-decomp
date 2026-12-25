@@ -777,6 +777,8 @@ void J2DTevBlock2::shiftDeleteFlag(u8 p1, bool p2)
     mUndeleteFlag = mUndeleteFlag | fontFlag;
 }
 
+// Loads this two-texture TEV block into GX: textures, TEV orders, colour registers,
+// per-stage colour/alpha combiners, konstant colours, swap modes and indirect stages.
 void J2DTevBlock2::setGX()
 {
     for (int i = 0; i < 2; i++) {
