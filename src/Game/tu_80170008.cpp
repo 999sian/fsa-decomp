@@ -29,7 +29,8 @@ struct Slr3RoomFlags {
 };
 
 static inline u8 Slr3_RoomFlag(s32 room) {
-    return ((Slr3RoomFlags*)GetAreaManager())->flag[room];
+    u8* flags = ((Slr3RoomFlags*)GetAreaManager())->flag;
+    return flags[room];
 }
 
 static inline u8 Slr3_BothOnMap(void* map, JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& b,
@@ -619,12 +620,10 @@ extern "C" void fn_80170450(char* self)
             }
         }
     }
-    {
-        for (s32 i = 0; i < 5; i++) {
-            s32* t = (s32*)(self + 0x234) + i;
-            if (*t > 0) {
-                *t = *t - 1;
-            }
+    for (s32 i = 0; i < 5; i++) {
+        s32* timer = (s32*)(self + 0x234) + i;
+        if (*timer > 0) {
+            *timer = *timer - 1;
         }
     }
 }
