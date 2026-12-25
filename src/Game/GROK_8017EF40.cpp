@@ -74,8 +74,6 @@ static f32 sDamageTextureY[28] = {
     -32, 0, 0, 32, 32, 0, 0, 0, -32, -32, 32, 32, 32, 0,
     -32, 0, 0, 32, 32, 0, 0, 0, -32, -32, 32, 32, 32, 0,
 };
-static inline const char* grokTexture(const char* const* table,s32 index) {return table[index];}
-static inline f32 grokYOffset(const f32* table,s32 index) {return table[index];}
 extern const f32 lbl_8053DDD8;
 static inline void grokRotation(f32 m[3][4],f32 scaleX,f32 scaleY,f32 scaleZ) {
     f32 cz,cy,cx,sz,sy,sx;
