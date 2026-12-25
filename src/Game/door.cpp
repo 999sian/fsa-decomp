@@ -61,7 +61,7 @@ s32 fn_8022CAF8(s32 player);
 u8 fn_8022F478(s32 player);
 u8 IsPlayerLinked(s32 player);
 s32 GetPlayerLinkTargetIndex(s32 player);
-u32 fn_8023EEB4(s32 player);
+u32 GetPlayerCarriedType(s32 player);
 s32 fn_8023EF50(s32 player);
 void fn_8023EE28(s32 player);
 JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
@@ -388,7 +388,7 @@ extern "C" void fn_802C59D8(char* p) {
             d->player = fn_8023AF14(&d->box, d->room, 0, lbl_80540D04);
             if (d->player >= 0) {
                 if (fn_8022CAF8(d->player) == 4) {
-                    if (!fn_8022F478(d->player) && fn_8023EEB4(d->player) == 'KEY0') {
+                    if (!fn_8022F478(d->player) && GetPlayerCarriedType(d->player) == 'KEY0') {
                         s32 handle = fn_8023EF50(d->player);
                         char* key = ActorPool_GetByHandle(GetActorPool(), handle);
                         if (key != 0 && (*(u32*)(key + 0x90) & 0x1f) == 0) {
@@ -402,7 +402,7 @@ extern "C" void fn_802C59D8(char* p) {
                     char* key;
                     for (s32 i = 0; i < 4; i++) {
                         if (i == d->player || (IsPlayerLinked(i) == 1 && d->player == GetPlayerLinkTargetIndex(i))) {
-                            if (fn_8023EEB4(i) == 'KEY0') {
+                            if (GetPlayerCarriedType(i) == 'KEY0') {
                                 handle = fn_8023EF50(i);
                                 key = ActorPool_GetByHandle(GetActorPool(), handle);
                                 if (key != 0 && (*(u32*)(key + 0x90) & 0x1f) == 0) {
@@ -467,7 +467,7 @@ extern "C" void fn_802C59D8(char* p) {
             break;
         case 7:
             d->player = fn_8023AF14(&d->box, d->room, 0, lbl_80540D04);
-            if (d->player >= 0 && fn_8023EEB4(d->player) == 'KEY0') {
+            if (d->player >= 0 && GetPlayerCarriedType(d->player) == 'KEY0') {
                 s32 handle = fn_8023EF50(d->player);
                 char* key = ActorPool_GetByHandle(GetActorPool(), handle);
                 if (key != 0 && (*(u32*)(key + 0x90) & 0xf) == 1) {

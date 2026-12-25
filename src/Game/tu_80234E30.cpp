@@ -1752,7 +1752,7 @@ void fn_8023EE28(int idx) {
     if (isPlayerEnabled(idx)) fn_8025F5CC(lbl_8053AC90->players[idx]);
 }
 
-int fn_8023EEB4(int idx) {
+int GetPlayerCarriedType(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(idx)) return Player_GetCarriedType(lbl_8053AC90->players[idx]);
     return 0;

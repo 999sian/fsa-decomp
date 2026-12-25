@@ -348,7 +348,7 @@ extern "C" Actor* fn_80358460(Actor* p, s16 n) {
 
 extern "C" s8 fn_8035AC84(u8* self, s32 i);
 extern "C" bool IsPlayerCarrying(s32 i);
-extern "C" u32 fn_8023EEB4(s32 i);
+extern "C" u32 GetPlayerCarriedType(s32 i);
 extern "C" s32 fn_8023EF50(s32 i);
 extern "C" void* GetActorPool(void);
 extern "C" Actor* ActorPool_GetByHandle(void*, s32);
@@ -420,7 +420,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         self[0x24a + i] = r;
         Actor* h = *(Actor**)(self + 0x25c + i * 4);
         if (h == 0) {
-            if (IsPlayerCarrying(i) && fn_8023EEB4(i) == 'YASI') {
+            if (IsPlayerCarrying(i) && GetPlayerCarriedType(i) == 'YASI') {
                 *(Actor**)(self + 0x25c + i * 4) = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
             }
         } else if (h->field_11C == 0) {

@@ -447,7 +447,7 @@ extern "C" u8 fn_8022B334(s32);
 extern "C" u8 fn_8022B160(void*);
 extern "C" void fn_80241618(void*, s32, s32);
 extern "C" s32 fn_802373EC(s32);
-extern "C" s32 fn_8023EEB4(s32);
+extern "C" s32 GetPlayerCarriedType(s32);
 extern "C" void fn_8024B298(void*, s32, void*);
 extern "C" u8 fn_8025F500(void*);
 extern "C" u8 fn_802518AC(void*, s32);
@@ -527,7 +527,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* player) {
                     }
                 }
                 for (j = 0; j < 4; j++) {
-                    if (fn_80243194(p, j) && fn_8023EEB4(j) == 0x52434b32) {
+                    if (fn_80243194(p, j) && GetPlayerCarriedType(j) == 0x52434b32) {
                         goto end;
                     }
                 }

@@ -3093,7 +3093,7 @@ extern "C" void fn_80237524(s32,s32);
 extern "C" s32 fn_80237810(s32);
 extern "C" Vec* GetPlayerPosition(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u32 fn_8023EEB4(s32);
+extern "C" u32 GetPlayerCarriedType(s32);
 extern "C" s32 fn_8023ECF0(s32);
 extern "C" void fn_8023EE28(s32);
 extern "C" s32 fn_8023EF50(s32);
@@ -3268,7 +3268,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             args[2] = second;
             switch (byte0) {
             case 0: case 1: case 2: case 16:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
                     obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
                     if ((fn_803A3220(obj) == 0 && byte0 == 0) || (fn_803A3220(obj) == 1 && byte0 == 1) ||
                         (fn_803A3220(obj) == 2 && byte0 == 2) || (fn_803A3220(obj) == 9 && byte0 == 16)) {
@@ -3278,37 +3278,37 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 }
                 break;
             case 3:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 4:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 5:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 6:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 7:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 8: case 9: case 10:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
                     obj = fn_8015445C(fn_8022EA0C(fn_8023EF50(fn_803A30BC(p->m60))));
                     if ((((fn_801544C8(obj) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(obj) >> 7) & 31) == 1 && byte0 == 8) ||
                         (((fn_801544C8(obj) >> 7) & 31) == 2 && byte0 == 9)) {
@@ -3318,7 +3318,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 }
                 break;
             case 11: case 12: case 13: case 14:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
                     if ((fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 0 && byte0 == 11) ||
                         (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 1 && byte0 == 12) ||
                         (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 2 && byte0 == 13) ||
@@ -3682,7 +3682,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             args[2] = second;
             switch (byte0) {
             case 0: case 1: case 2: case 16:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
                     obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
                     if ((fn_803A3220(obj) == 0 && byte0 == 0) || (fn_803A3220(obj) == 1 && byte0 == 1) ||
                         (fn_803A3220(obj) == 2 && byte0 == 2) || (fn_803A3220(obj) == 9 && byte0 == 16)) {
@@ -3692,37 +3692,37 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 }
                 break;
             case 3:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 4:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 5:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 6:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 7:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
                     args[2] = args[0];
                     if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
                 }
                 break;
             case 8: case 9: case 10:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
                     obj = fn_8015445C(fn_8023EF50(fn_8022EA0C(fn_803A30BC(p->m60))));
                     if ((((fn_801544C8(obj) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(obj) >> 7) & 31) == 1 && byte0 == 8) ||
                         (((fn_801544C8(obj) >> 7) & 31) == 2 && byte0 == 9)) {
@@ -3732,7 +3732,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 }
                 break;
             case 11: case 12: case 13: case 14:
-                if (fn_8023EEB4(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
+                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
                     if ((fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 0 && byte0 == 11) ||
                         (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 1 && byte0 == 12) ||
                         (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 2 && byte0 == 13) ||

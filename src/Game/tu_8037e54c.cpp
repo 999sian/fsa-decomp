@@ -10,7 +10,7 @@ extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void*, u8);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_8022CAF8(s32);
-extern "C" u32 fn_8023EEB4(s32);
+extern "C" u32 GetPlayerCarriedType(s32);
 extern "C" s32 fn_8023EF50(s32);
 extern "C" void fn_8023EE28(s32);
 extern "C" s32 fn_8023ECF0(s32);
@@ -1003,7 +1003,7 @@ extern "C" s8* fn_80383E2C(s32 idx, s8* out) {
     return 0;
 }
 
-extern "C" u32 fn_8023EEB4(s32 p);
+extern "C" u32 GetPlayerCarriedType(s32 p);
 extern "C" s32 fn_8023EF50(s32 p);
 extern "C" void fn_8023EE28(s32 p);
 extern "C" s32 fn_8023ECF0(s32 p);
@@ -1050,20 +1050,20 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
             s32 no = *(s32*)(cmd + 10);
             switch (kind) {
             case 0: case 1: case 2: case 16:
-                if (fn_8023EEB4(original) == 'KEY0') {
+                if (GetPlayerCarriedType(original) == 'KEY0') {
                     s32 handle = fn_8023EF50(original);
                     s32 k = *(s32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x280);
                     if ((k == 0 && kind == 0) || (k == 1 && kind == 1) || (k == 2 && kind == 2) || (k == 9 && kind == 16)) {
                         no = yes; if (consume) fn_8023EE28(original);
                     }
                 } break;
-            case 3: if (fn_8023EEB4(original) == 'BORD') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 4: if (fn_8023EEB4(original) == 'STON') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 5: if (fn_8023EEB4(original) == 'HBMB') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 6: if (fn_8023EEB4(original) == 'NIWA') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 7: if (fn_8023EEB4(original) == 'GRAS') { no = yes; if (consume) fn_8023EE28(original); } break;
+            case 3: if (GetPlayerCarriedType(original) == 'BORD') { no = yes; if (consume) fn_8023EE28(original); } break;
+            case 4: if (GetPlayerCarriedType(original) == 'STON') { no = yes; if (consume) fn_8023EE28(original); } break;
+            case 5: if (GetPlayerCarriedType(original) == 'HBMB') { no = yes; if (consume) fn_8023EE28(original); } break;
+            case 6: if (GetPlayerCarriedType(original) == 'NIWA') { no = yes; if (consume) fn_8023EE28(original); } break;
+            case 7: if (GetPlayerCarriedType(original) == 'GRAS') { no = yes; if (consume) fn_8023EE28(original); } break;
             case 8: case 9: case 10:
-                if (fn_8023EEB4(original) == 'TUBO') {
+                if (GetPlayerCarriedType(original) == 'TUBO') {
                     s32 handle = fn_8023EF50(original);
                     u32 k = (*(u32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x90) >> 7) & 31;
                     if ((k == 0 && kind == 10) || (k == 1 && kind == 8) || (k == 2 && kind == 9)) {
@@ -1071,7 +1071,7 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
                     }
                 } break;
             case 11: case 12: case 13: case 14:
-                if (fn_8023EEB4(original) == 'PLAY') {
+                if (GetPlayerCarriedType(original) == 'PLAY') {
                     if ((fn_8023ECF0(player) == 0 && kind == 11) ||
                         (fn_8023ECF0(original) == 1 && kind == 12) ||
                         (fn_8023ECF0(original) == 2 && kind == 13) ||
