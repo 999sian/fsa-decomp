@@ -155,6 +155,22 @@ static inline s32 Tu80390818_getHandle(Tu80390818_Sub* s, s32 i) {
 static inline void Tu80390818_clearHandle(Tu80390818_Sub* s, s32 i) {
     s->m180[i] = -1;
 }
+static inline s32 Tu80390818_isFree(s32 id) {
+    if (Tu80390818_isShared() == true) {
+        u8* a = Tu80390818_getActor(id);
+        if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+static inline u8* Tu80390818_findActor(s32 id) {
+    s32 handle = id;
+    return ActorPool_GetByHandle(GetActorPool(), handle);
+}
+static inline u8* Tu80390818_actorAt(Tu80390818_Sub* s, s32 id) {
+    return Tu80390818_getActor(id);
+}
 static inline s32 Tu80390818_clearAll(Tu80390818* t) {
     for (s32 i = 0; i < 4; i++) {
         s32 id = Tu80390818_getHandle(t->m48, i);
