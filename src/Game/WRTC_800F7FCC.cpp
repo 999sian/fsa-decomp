@@ -547,14 +547,14 @@ static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k)
 static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
     s16 angle;
     register f32 radius;
-    if(n&1){radius=20.0f+(f32)(((n>>1)+1)*20);angle=(s16)*(u16*)(p+0x2b2);}
-    else {radius=(f32)(((n>>1)+1)*-20)-20.0f;angle=(s16)*(u16*)(p+0x2b4);}
+    if(n&1){angle=(s16)*(u16*)(p+0x2b2);radius=20.0f+(f32)(((n>>1)+1)*20);}
+    else {angle=(s16)*(u16*)(p+0x2b4);radius=(f32)(((n>>1)+1)*-20)-20.0f;}
     s32 index=(u16)angle;
     index >>= 5;
     f32 sn=JMath::sincosTable_.mTable[index].first;
     f32 cs=JMath::sincosTable_.mTable[index].second;
-    f32 x=*(f32*)(p+0xc)+radius*sn;
-    f32 y=*(f32*)(p+0x10)+radius*cs;
+    f32 x=sn*radius+*(f32*)(p+0xc);
+    f32 y=cs*radius+*(f32*)(p+0x10);
     f32 z=lbl_8053BFFC+*(f32*)(p+0x14);
     p[0x2ac]++;
     JGeometry::TVec3f result(x,y,z);
