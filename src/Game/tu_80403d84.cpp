@@ -1649,7 +1649,6 @@ static inline void menuCursorRootInPlace(f32& value) { value=std::sqrtf(value); 
 #pragma opt_common_subs off
 #pragma opt_propagation off
 extern "C" void fn_804096E8(u8* self) {
-    Tbl8048C1F8* tbl = &lbl_8048C1F8;
     u8 scaleDone=0;
     u8 delayDone=0;
     u8 rowsDone=0;
@@ -1663,7 +1662,7 @@ extern "C" void fn_804096E8(u8* self) {
             f32 t=(f32)*(s16*)(self+0x41e)/lbl_8054391C;
             if (t>lbl_805438BC) t=lbl_805438BC;
             f32 fade=lbl_805438BC-t;
-            u64* names=tbl->alphaNames;
+            const u64* names=sBackNames;
             for(i=0;i<9;i++,names++) {
                 Pane408* pane=(*(Screen408**)(self+0x14))->search(*names);
                 f32 alpha=self[0x642+i];
@@ -1683,45 +1682,34 @@ extern "C" void fn_804096E8(u8* self) {
     } else {
         if (*(s32*)(self+0x340)<7) {
             if (*(s16*)(self+0x41e)>=0) {
-                s16* px=tbl->posX;
-                fn_80402B10(*(void**)(self+0xc8),20,(f32)px[*(s32*)(self+0x340)],lbl_80543898,0);
-                s16* py=tbl->posY;
-                fn_80402940(*(void**)(self+0xc8),20,(f32)py[*(s32*)(self+0x340)],lbl_80543898,0);
-                f32* sz=tbl->sizes;
-                scaleDone=fn_8040271C(*(void**)(self+0xc8),20,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
-                sz=tbl->sizes;
-                f32 factor=sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18))-lbl_805438BC;
+                fn_80402B10(*(void**)(self+0xc8),20,(f32)sMapX[*(s32*)(self+0x340)],lbl_80543898,0);
+                fn_80402940(*(void**)(self+0xc8),20,(f32)sMapY[*(s32*)(self+0x340)],lbl_80543898,0);
+                scaleDone=fn_8040271C(*(void**)(self+0xc8),20,sMapSizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
+                f32 factor=sMapSizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18))-lbl_805438BC;
                 {
                     u8* anchor=*(u8**)(self+0xc8);
                     u8* pane=*(u8**)(self+0xcc);
                     f32 dx=factor*(*(f32*)(pane+0x10)-*(f32*)(anchor+0x10));
                     f32 dy=factor*(*(f32*)(pane+0x14)-*(f32*)(anchor+0x14));
-                    px=tbl->posX;
-                    fn_80402B10(pane,20,dx+(f32)px[*(s32*)(self+0x340)],lbl_80543898,0);
-                    py=tbl->posY;
-                    fn_80402940(*(void**)(self+0xcc),20,dy+(f32)py[*(s32*)(self+0x340)],lbl_80543898,0);
-                    sz=tbl->sizes;
-                    fn_8040271C(*(void**)(self+0xcc),20,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
+                    fn_80402B10(pane,20,dx+(f32)sMapX[*(s32*)(self+0x340)],lbl_80543898,0);
+                    fn_80402940(*(void**)(self+0xcc),20,dy+(f32)sMapY[*(s32*)(self+0x340)],lbl_80543898,0);
+                    fn_8040271C(*(void**)(self+0xcc),20,sMapSizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
                 }
                 {
                     u8* anchor=*(u8**)(self+0xc8);
                     u8* pane=*(u8**)(self+0xd0);
                     f32 dx=factor*(*(f32*)(pane+0x10)-*(f32*)(anchor+0x10));
                     f32 dy=factor*(*(f32*)(pane+0x14)-*(f32*)(anchor+0x14));
-                    px=tbl->posX;
-                    fn_80402B10(pane,20,dx+(f32)px[*(s32*)(self+0x340)],lbl_80543898,0);
-                    py=tbl->posY;
-                    fn_80402940(*(void**)(self+0xd0),20,dy+(f32)py[*(s32*)(self+0x340)],lbl_80543898,0);
-                    sz=tbl->sizes;
-                    fn_8040271C(*(void**)(self+0xd0),20,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
+                    fn_80402B10(pane,20,dx+(f32)sMapX[*(s32*)(self+0x340)],lbl_80543898,0);
+                    fn_80402940(*(void**)(self+0xd0),20,dy+(f32)sMapY[*(s32*)(self+0x340)],lbl_80543898,0);
+                    fn_8040271C(*(void**)(self+0xd0),20,sMapSizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
                 }
                 u8* cursor=self;
-                f32* sizes=tbl->sizes;
                 for(i=0;i<18;i++,cursor+=4) {
                     u8* pane=*(u8**)(cursor+0xd4);
                     f32 x=*(f32*)(pane+0x10);
                     f32 dy=factor**(f32*)(pane+0x14);
-                    fn_8040271C(pane,20,sizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
+                    fn_8040271C(pane,20,sMapSizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)),lbl_805438BC);
                     fn_80402B10(*(void**)(cursor+0xd4),20,factor*x,lbl_80543898,0);
                     fn_80402940(*(void**)(cursor+0xd4),20,dy,lbl_80543898,0);
                 }
@@ -1770,8 +1758,7 @@ extern "C" void fn_804096E8(u8* self) {
             *(s32*)(self+0x340)=*(s32*)(self+0x364);
             *(s32*)(self+0x348)=0;
             s32 state=*(s32*)(self+0x340);
-            u32* texts;
-            if(state<8) { texts=(u32*)&tbl->pad[0]; FormatMessageAndMeasure(self+0x438,texts[state],0,0,0); }
+            if(state<8) FormatMessageAndMeasure(self+0x438,sStageTitles[state],0,0,0);
             else if(state==8) strcpy((char*)(self+0x438),lbl_80543920);
             else if(state==9) strcpy((char*)(self+0x438),lbl_80543928);
             else if(state==10) strcpy((char*)(self+0x438),lbl_80543930);
@@ -1782,7 +1769,7 @@ extern "C" void fn_804096E8(u8* self) {
             strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self+0x10))->search(0x000054746c763132ULL)),(char*)(self+0x438));
             {
             s32 state=*(s32*)(self+0x340);
-            if(state<8) { texts=(u32*)&tbl->pad[0]; FormatMessageAndMeasure(self+0x438,texts[state],0,0,0); }
+            if(state<8) FormatMessageAndMeasure(self+0x438,sStageTitles[state],0,0,0);
             else if(state==8) strcpy((char*)(self+0x438),lbl_80543920);
             else if(state==9) strcpy((char*)(self+0x438),lbl_80543928);
             else if(state==10) strcpy((char*)(self+0x438),lbl_80543930);
@@ -1799,6 +1786,7 @@ extern "C" void fn_804096E8(u8* self) {
     if (*(s16*)(self+0x41e)>=0) PlayMenuSound(gSoundMgr,0x54,-1);
 }
 #pragma opt_propagation on
+#pragma fp_contract on
 
 extern "C" void fn_80409FDC(u8* self){
 f32 tx=lbl_80543898,ty=tx;const ResTIMG* resource;s32 sel=*(s32*)(self+0x340);
