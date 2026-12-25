@@ -872,6 +872,8 @@ void J2DPicture::setTexCoord(const JUTTexture* texture, J2DBinding binding, J2DM
     setTexCoord(mTexCoords, texture, binding, mirror, doRotate90);
 }
 
+// Computes the four corner texture coordinates (s16 fixed point, 8 fractional bits) of the picture's
+// rectangle from the texture size, the edges the texture is bound to, mirroring and 90-degree rotation.
 void J2DPicture::setTexCoord(JGeometry::TVec2s* texCoords, const JUTTexture* texture, J2DBinding binding, J2DMirror mirror, bool doRotate90)
 {
     bool bindLeft;
