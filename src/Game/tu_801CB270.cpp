@@ -401,13 +401,6 @@ static inline void lerpTo(f32* from, f32 to, f32 t) {
     *from += (to - *from) * r;
 }
 
-static inline bool lerpReached(f32* a, const f32* b) {
-    bool eq = false;
-    if (a[0] == b[0] && a[1] == b[1]) {
-        eq = true;
-    }
-    return eq;
-}
 
 extern "C" int fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
     f32 len;
