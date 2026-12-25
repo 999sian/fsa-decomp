@@ -243,6 +243,14 @@ struct GnldSpawnGame {
 };
 #define gGnldSpawnGame ((GnldSpawnGame*)lbl_8053AAF8)
 
+// Brings an actor to a stop.
+static inline void gnldClearVelocity(JGeometry::TVec3<f32>* velocity) {
+    f32 zero = lbl_80541D10;
+    velocity->x = zero;
+    velocity->y = zero;
+    velocity->z = zero;
+}
+
 // Whether the actor's room is a side-view one, where things fall down the screen.
 static inline u8 gnldIsSideView(u8* p) {
     u32 room = *(u32*)(p + 4);
@@ -265,7 +273,8 @@ extern "C" void fn_80329640(u8* this_) {
  u8* p=this_;
  s32 n,id,heading,mode;
  u32 room;
- u16 a;
+ s32 a;
+ f32 zero;
  JGeometry::TVec3<f32> motion;
  JGeometry::TVec3<f32> fx1,probe,fx4;
  JGeometry::TVec3<f32> v0,vPlane,vCircle,vSide,v5;
@@ -273,7 +282,8 @@ extern "C" void fn_80329640(u8* this_) {
  switch((*(s32*)(p+0x230))){
  case 0:{
    heading=fn_801F6874((void*)(*(s32*)(p+0x98)));
-   motion.x=motion.y=motion.z=0.0f;
+   zero=0.0f;
+   motion.x=motion.y=motion.z=zero;
    s32 remaining;
    const s32* costs = lbl_804AB630;
    for(n=0;n<100 && (remaining=*(s32*)(p+0x238))>0;n++){
@@ -309,7 +319,7 @@ extern "C" void fn_80329640(u8* this_) {
        room=*(u32*)(p+4);
        u8* manager=(u8*)GetAreaManager();
        if(manager[room+0x131df]==0){
-         a=lbl_80541D24*gGnldGame->randf();
+         s16 a=(s16)(lbl_80541D24*gGnldGame->randf());
          f32 radius=0.7f+0.3f*gGnldGame->randf();
          vCircle.set((1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(radius*JMASSin(a)),
                      (1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(radius*JMASCos(a)),
@@ -323,8 +333,7 @@ extern "C" void fn_80329640(u8* this_) {
          *(JGeometry::TVec3<f32>*)(obj+0x3c)=vSide;
        }
      }else{
-       a=heading;
-       a+=8192.0f-16384.0f*gGnldGame->randf();
+       a=(s32)((f32)(u16)heading+(lbl_80541D34-16384.0f*gGnldGame->randf()));
        motion.x=(1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(1.0f+gGnldGame->randf());
        motion.x*=JMASSin(a);
        motion.y=(1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(1.0f+gGnldGame->randf());
@@ -353,7 +362,7 @@ extern "C" void fn_80329640(u8* this_) {
      {u8* effect=*(u8**)(p+596);if(effect){*(u32*)(effect+0xf4)|=1;*(s32*)(effect+0x24)=1;}}
      detach__5ActorFv(p);
    }break;
- case 3:
+ case 3:{
    (*(s32*)(p+0x108))=1000;
    if((*(s32*)(p+0x234))!=0){
      (*(s32*)(p+0x234))--;
@@ -369,8 +378,11 @@ extern "C" void fn_80329640(u8* this_) {
      if((*(s32*)(p+0xe4))!=1 || (*(s32*)(p+0xe8))==0)break;
    }
    if(!((*(s32*)(p+0xe4))==1 && (*(s32*)(p+0xe8))>0) && !fn_801F305C(p))break;
-   probe=(*(JGeometry::TVec3<f32>*)(p+0xc));probe.x+=8.0f;probe.y+=12.0f;angle=0;
-   (*(s32*)(p+0xd8))=20;(*(s32*)(p+0xdc))=20;(*(JGeometry::TVec3<f32>*)(p+0x3c)).setAll(0.0f);(*(f32*)(p+0x248))=2.0f;
+   zero=lbl_80541D10;
+   probe=(*(JGeometry::TVec3<f32>*)(p+0xc));
+   probe.x+=8.0f;probe.y+=12.0f;angle=0;
+   (*(s32*)(p+0xd8))=20;(*(s32*)(p+0xdc))=20;
+   *(f32*)(p+0x44)=*(f32*)(p+0x40)=*(f32*)(p+0x3c)=zero;(*(f32*)(p+0x248))=2.0f;
    if((*(s32*)(p+0x238))==0){
      (*(s32*)(p+0x238))++;(*(s32*)(p+0x234))=500;
      ((GnldVBase*)p)->v10(0xff,1);
@@ -379,7 +391,7 @@ extern "C" void fn_80329640(u8* this_) {
    Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),(s16*)&angle,0,0,0,0,0);
    (*(JGeometry::TVec3<f32>*)(p+0xc))=probe;
    fn_8032A4FC((*(s32*)(p+0x198)),(u16)(angle+0x8000),1);
-   break;
+   break;}
  case 4:
    if((*(s32*)(p+0x234))==0){
      fx4=(*(JGeometry::TVec3<f32>*)(p+0xc));fx4.x+=8.0f;fx4.y+=12.0f;(*(s32*)(p+0x234))=200;
@@ -397,7 +409,7 @@ extern "C" void fn_80329640(u8* this_) {
    if(rupee>=0){
      u8* obj=(u8*)ActorPool_GetByHandle(GetActorPool(),rupee);
      if(obj){
-       v5.set(1.0f-2.0f*gGnldGame->randf(),1.0f-2.0f*gGnldGame->randf(),2.0f+2.0f*gGnldGame->randf());
+       v5.set(lbl_80541D18-2.0f*gGnldSpawnGame->randf(),lbl_80541D18-2.0f*gGnldSpawnGame->randf(),2.0f+2.0f*gGnldSpawnGame->randf());
        *(JGeometry::TVec3<f32>*)(obj+0x3c)=v5;
      }
    }
