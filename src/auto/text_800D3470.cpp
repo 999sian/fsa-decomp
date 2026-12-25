@@ -2494,7 +2494,7 @@ extern "C" void fn_800DC574(u8* param_1, Unk800DC574Src* param_2) {
     *(u32*)(param_1 + 0x18) = *param_2->m47(0);
 }
 
-extern "C" void fn_800DC64C(u8* p, Unk800DC64CSrc* src) {
+extern "C" void reset__12J3DTevBlock2FP11J3DTevBlock(u8* p, Unk800DC64CSrc* src) {
     p[0x34] = src->m38();
     *(s16*)(p + 8) = src->m20(0);
     *(s16*)(p + 10) = src->m20(1);
