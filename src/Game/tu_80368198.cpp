@@ -1616,15 +1616,27 @@ extern "C" void fn_8036C3AC(void* this_) {
     extern void fn_802D7440(void* mgr, s32 a);
     extern void* fn_802D6A9C(void);
     extern char lbl_8053A1C0;
-    extern u8 sincosTable___5JMath[];
+    typedef JGeometry::TVec3<f32> Vec3;
+    struct Local {
+        static inline void* spawn(char* self, const s32& flags, u16 id, Vec3* pos) {
+            return SpawnParticleEffect(*(s32*)(self + 4), pos, 1.0f, id, 0, flags, 0, 0, 1);
+        }
+        static inline void spawnAll(char* self, Vec3* pts) {
+            pts[0] = *(Vec3*)(self + 0xc);
+            pts[1] = Vec3(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
+            pts[2] = Vec3(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
+            pts[3] = Vec3(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
+            pts[4] = Vec3(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
+            for (s32 i = 0; i < 5; i++) {
+                *(void**)(self + 0x384 + i * 4) = spawn(self, sCornerEffectFlags[i], sCornerEffects[i], &pts[i]);
+            }
+        }
+        static inline s32 actorCount() { return *(s32*)((char*)GetActorPool() + 0x1008); }
+        static inline char* actorAt(s32 i) { return *(char**)((char*)GetActorPool() + i * 4 + 8); }
+    };
 
     char* self = (char*)this_;
-    char* tbl = (char*)lbl_80474C38;
-    const s32* __restrict delays;
-    s32 i;
-    const u16* __restrict ids;
-    JGeometry::TVec3<f32>* pt;
-    char* dst;
+    Vec3 pts[5];
 
     fn_8010DF98(self);
     *(s32*)(self + 0x23c) = *(s32*)(self + 0x90) & 0x1f;
@@ -1651,40 +1663,24 @@ extern "C" void fn_8036C3AC(void* this_) {
     }
     fn_801D1F14(self + 0x318, 0.0f);
     *(f32*)(self + 0x10) -= 32.0f;
-
-    JGeometry::TVec3<f32> pts[5];
-    JGeometry::TVec3<f32> t4, t3, t2, t1;
-    f32 bottom;
-    f32 top;
-    pt = pts;
-    *pt = *(JGeometry::TVec3<f32>*)(self + 0xc);
-    top = *(f32*)(self + 0x28) - 48.0f;
-    t1.set(*(f32*)(self + 0x24) - 80.0f, top, 0.0f);
-    pts[1] = t1;
-    t2.set(*(f32*)(self + 0x24) + 80.0f, top, 0.0f);
-    pts[2] = t2;
-    bottom = *(f32*)(self + 0x28) + 48.0f;
-    t3.set(*(f32*)(self + 0x24) - 80.0f, bottom, 0.0f);
-    pts[3] = t3;
-    t4.set(*(f32*)(self + 0x24) + 80.0f, bottom, 0.0f);
-    pts[4] = t4;
-
-    dst = self;
-    delays = (s32*)(tbl + 0xb4);
-    ids = (u16*)(tbl + 0xa8);
-    for (i = 0; i < 5; i++, delays++, ids++, pt++, dst += 4) {
-        u16 id = *ids;
-        *(void**)(dst + 0x384) = SpawnParticleEffect(*(s32*)(self + 4), pt, 1.0f, id, 0, *delays, 0, 0, 1);
-    }
+    Local::spawnAll(self, pts);
     fn_802D7440(fn_802D6A9C(), 0);
 
+    s32 i;
     for (i = 0; i < 5; i++) {
-        f32* sc = (f32*)(sincosTable___5JMath + ((u16)((s16*)(tbl + 0x6c))[i] >> 5) * 8);
-        f32 sn = sc[0];
-        ((GoalActor8036*)self)->points[i].set(*(f32*)(self + 0xc) + 55.0f * sc[1], 32.0f + (*(f32*)(self + 0x10) + 35.0f * sn), 0.0f);
+        ((GoalActor8036*)self)->points[i].set(
+            *(f32*)(self + 0xc) + 55.0f * JMath::sincosTable_.cosShort(sGoalAngles[i]),
+            *(f32*)(self + 0x10) + 35.0f * JMath::sincosTable_.sinShort(sGoalAngles[i]) + 32.0f, 0.0f);
     }
-    *(JGeometry::TVec3<f32>*)(self + 0x2e4) = *(JGeometry::TVec3<f32>*)(self + 0xc);
-    findGoalActor((void**)(self + 0x2f4));
+    *(Vec3*)(self + 0x2e4) = *(Vec3*)(self + 0xc);
+    s32 n = Local::actorCount();
+    for (i = 0; i < n; i++) {
+        char* a = Local::actorAt(i);
+        if (a && *(s32*)(a + 0x1a0) == 'GOL2') {
+            *(void**)(self + 0x2f4) = a;
+            break;
+        }
+    }
 }
 
 extern "C" void* fn_8036C69C(void* this_, short how) {
