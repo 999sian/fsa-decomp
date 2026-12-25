@@ -3404,7 +3404,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 
 	{
 		s32 i = 0;
-		const u64* row = (const u64*)(base + 0xc0);
+		const u64* row = sAreaNames;
 		for (; i < 8; i++, row++) {
 			(*(J2DPane**)(self + 0xc))->search(*row)->setAlpha(0);
 		}
