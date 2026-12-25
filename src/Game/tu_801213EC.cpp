@@ -942,57 +942,61 @@ extern "C" void fn_80122F6C(u8* self, f32* x, f32* y, s32* player) {
 
 #pragma opt_lifetimes off
 #pragma opt_propagation off
-extern "C" void fn_8012309C(u8* self, u16* ang, s32* quad, f32* z, s32* outIdx, s32 e) {
+// Aims the companion at its target player: a pending forced retarget (+0x334) goes through
+// Actor_FindNearestPlayer; otherwise it measures the distance and BAM angle from this actor to the
+// player's position plus the form-specific follow offset (vtable slots 39-44), and the angle's quadrant.
+extern "C" void fn_8012309C(u8* self, u16* angleOut, s32* quadrantOut, f32* distOut, s32* playerOut, s32 player) {
     if (self[0x334] != 0) {
-        Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), (s32*)ang, quad, z, (f32*)outIdx, e, 2);
+        Actor_FindNearestPlayer(self, *(s32*)(self + 0x198), (s32*)angleOut, quadrantOut, distOut, (f32*)playerOut, player, 2);
         self[0x334] = 0;
         return;
     }
-    s32 original = e;
-    s32 idx = original;
-    f32 ox = 0.0f;
-    f32 oy = 0.0f;
-    switch (fn_8022CAF8(original)) {
+    s32 target = player;
+    s32 idx = target;
+    f32 offsetX = 0.0f;
+    f32 offsetY = 0.0f;
+    switch (fn_8022CAF8(target)) {
     case 0:
-        ((CompanionCalls*)self)->v39(&ox, &oy, &idx);
+        ((CompanionCalls*)self)->v39(&offsetX, &offsetY, &idx);
         break;
     case 1:
-        ((CompanionCalls*)self)->v40(&ox, &oy, &idx);
+        ((CompanionCalls*)self)->v40(&offsetX, &offsetY, &idx);
         break;
     case 2:
-        ((CompanionCalls*)self)->v41(&ox, &oy, &idx);
+        ((CompanionCalls*)self)->v41(&offsetX, &offsetY, &idx);
         break;
     case 3:
-        ((CompanionCalls*)self)->v42(&ox, &oy, &idx);
+        ((CompanionCalls*)self)->v42(&offsetX, &offsetY, &idx);
         break;
     case 5:
-        ((CompanionCalls*)self)->v43(&ox, &oy, &idx);
+        ((CompanionCalls*)self)->v43(&offsetX, &offsetY, &idx);
         break;
     case 4:
     default:
-        ((CompanionCalls*)self)->v44(&ox, &oy, &idx);
+        ((CompanionCalls*)self)->v44(&offsetX, &offsetY, &idx);
         break;
     }
-    f32 dx = *(f32*)(self + 0xC) - (ox + GetPlayerPosition(idx)->x);
-    f32 len;
-    f32 dy = *(f32*)(self + 0x10) - (oy + GetPlayerPosition(idx)->y);
-    len = dx * dx + dy * dy;
-    if (len > 0.0f) {
-        double guess = __frsqrte((double)len);
-        guess = 0.5 * guess * (3.0 - guess * guess * len);
-        guess = 0.5 * guess * (3.0 - guess * guess * len);
-        len = (f32)(len * (0.5 * guess * (3.0 - guess * guess * len)));
-    } else if (len < 0.0) {
-        len = NAN;
-    } else if (isnan(len)) {
-        len = NAN;
+    f32 dx = *(f32*)(self + 0xC) - (offsetX + GetPlayerPosition(idx)->x);
+    f32 dist;
+    f32 dy = *(f32*)(self + 0x10) - (offsetY + GetPlayerPosition(idx)->y);
+    dist = dx * dx + dy * dy;
+    // dist = sqrtf(dist), via three Newton steps on the reciprocal square root
+    if (dist > 0.0f) {
+        double guess = __frsqrte((double)dist);
+        guess = 0.5 * guess * (3.0 - guess * guess * dist);
+        guess = 0.5 * guess * (3.0 - guess * guess * dist);
+        dist = (f32)(dist * (0.5 * guess * (3.0 - guess * guess * dist)));
+    } else if (dist < 0.0) {
+        dist = NAN;
+    } else if (isnan(dist)) {
+        dist = NAN;
     }
     {
-        *z = len;
-        f32 a = JMath::atanTable_.atan2_(-dx, -dy);
-        *ang = (u16)(a * lbl_8053C9F0);
-        *quad = ClassifyBamAngleToQuadrant(*ang);
-        *outIdx = original;
+        *distOut = dist;
+        f32 radians = JMath::atanTable_.atan2_(-dx, -dy);
+        *angleOut = (u16)(radians * lbl_8053C9F0); // radians to BAM
+        *quadrantOut = ClassifyBamAngleToQuadrant(*angleOut);
+        *playerOut = target;
     }
 }
 #pragma opt_propagation reset
