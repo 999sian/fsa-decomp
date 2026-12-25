@@ -895,7 +895,7 @@ extern "C" void fn_8016C2FC(u8* self) {
 
     {
         f32 offX = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
-        screenTexRectJ(pos, size);
+        screenTexRect(pos, size);
         f32 offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
         pos.x -= offX;
         pos.y -= offY;
