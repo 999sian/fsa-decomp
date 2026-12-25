@@ -110,7 +110,7 @@ extern "C" void fn_80458F9C(void* p, s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" const u16 lbl_804A28FC[];
+extern "C" const u16 gFormationGcEffectIds[];
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
@@ -261,10 +261,10 @@ extern "C" void fn_801976E8(u8* this_) {
             for (i = 0, p = this_; i < 6; i++, p += 4) {
                 if ((u32)i <= 1 || i == 5) {
                     if (*(u32*)(p + 0x304) == 0) {
-                        *(s32*)(p + 0x304) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, lbl_804A28FC[base + i], 0, 5, 0, 0, 1);
+                        *(s32*)(p + 0x304) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, gFormationGcEffectIds[base + i], 0, 5, 0, 0, 1);
                     }
                 } else {
-                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, lbl_804A28FC[base + i], 0, 5, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, gFormationGcEffectIds[base + i], 0, 5, 0, 0, 1);
                 }
             }
             *(s32*)(this_ + 0x238) = 0x1e0;
