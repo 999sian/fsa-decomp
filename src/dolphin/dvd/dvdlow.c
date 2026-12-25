@@ -75,10 +75,9 @@ static BOOL ProcessNextCommand()
 	return FALSE;
 }
 
-/**
- * @note Address: 0x800DB2F0
- * @note Size: 0x2E0
- */
+// DI interrupt: acknowledges the transfer-complete, error and break interrupts (and the cover
+// interrupt while waiting for it), starts the next queued low-level command, or else reports
+// the cause to the pending low-level callback.
 WEAKFUNC void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 {
 	DVDLowCallback cb;
