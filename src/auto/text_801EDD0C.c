@@ -10,7 +10,7 @@ extern "C" void* fn_804032E8(u32, const void*);
 extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, u32, void*, u32, void*);
 extern "C" void fn_801EFD34(void*, void*, DrawRec*, s32, f32, f32, f32);
 extern "C" f32 fn_802F5FF4(f32);
-extern "C" const void* lbl_804A5760[];
+extern "C" const void* gGufuTextureNames[];
 extern "C" f32 lbl_8053F0B8;
 extern "C" f32 lbl_8053F0BC;
 #pragma opt_propagation on
@@ -20,7 +20,7 @@ extern "C" f32 lbl_8053F720;
 extern "C" const f32 lbl_8053F724; // -12.0f
 #pragma gen_fsel on
 extern "C" void Gufu_DrawTV(u8* __restrict self) {
-    void* res = fn_804032E8('TIMG', lbl_804A5760[*(s32*)(self + 0x280)]);
+    void* res = fn_804032E8('TIMG', gGufuTextureNames[*(s32*)(self + 0x280)]);
     DrawRec rec;
     f32 m[3][4];
     rec.b1f = 0;
