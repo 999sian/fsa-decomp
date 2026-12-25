@@ -445,7 +445,7 @@ static inline u8 ltzrTouches(char* p, s32 i) {
     return 0;
 }
 
-extern "C" void fn_803408BC(char* p) {
+extern "C" void Ltzr_UpdatePlayerContact(char* p) {
     if (*(u8*)(p + 0x2b0)) {
         *(u16*)(p + 0x2b2) += 0x800;
         *(f32*)(p + 0x10) = *(f32*)(p + 0x28) + JMath::sincosTable_.mTable[(u32)(*(u16*)(p + 0x2b2) & 0xffe0) >> 5].first;
