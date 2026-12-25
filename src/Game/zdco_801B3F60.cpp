@@ -100,6 +100,7 @@ static inline void zdcoPlaySound(u8* p) {
     int n = *(s32*)(p + 0x254);
     if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
 }
+#pragma opt_lifetimes off
 extern "C" void fn_801B3FC4(u8* p) {
     s32 finalIndex;
     s32 quad = -1;
