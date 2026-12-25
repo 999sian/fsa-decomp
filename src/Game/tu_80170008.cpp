@@ -23,14 +23,10 @@ extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" u8 fn_8030C2A8(void*, void*);
 
-struct Slr3RoomFlags {
-    u8 pad[0x131df];
-    u8 flag[16];
-};
-
+// Byte 0x131df + room: the room is seen from the side.
 static inline u8 Slr3_RoomFlag(s32 room) {
-    u8* flags = ((Slr3RoomFlags*)GetAreaManager())->flag;
-    return flags[room];
+    u8* rooms = (u8*)GetAreaManager();
+    return rooms[room + 0x131df];
 }
 
 static inline u8 Slr3_BothOnMap(void* mapArg, JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& b,
