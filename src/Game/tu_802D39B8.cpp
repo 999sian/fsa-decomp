@@ -1385,7 +1385,7 @@ extern "C" bool fn_802D75BC(char* p, s32 bit) {
     return false;
 }
 
-extern "C" void fn_802D7618(char* p, s32 bit) {
+extern "C" void AreaManager_SetActorClearFlag(char* p, s32 bit) {
     u32 (*flags)[10][32] = (u32 (*)[10][32])(p + 0x6768);
     flags[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][bit / 32] |= 1 << (bit % 32);
 }

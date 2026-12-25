@@ -139,7 +139,7 @@ extern u32 lbl_80469F38[];
 extern "C" f32 lbl_8046A00C[];
 extern "C" f32 lbl_8053F748;
 extern "C" void fn_801F8108(void* a, u32 b, u32 c, f32 d);
-extern "C" void fn_802D7618(void* mgr, s32 id);
+extern "C" void AreaManager_SetActorClearFlag(void* mgr, s32 id);
 u16 getMapCellType(s32 a, s32 b);
 u16 getMapTileId(s32 a, s32 b);
 s32 fn_801F7A6C(void* a);
@@ -1137,7 +1137,7 @@ extern "C" u8 fn_801F36D4(Actor* a, s32 v) {
 extern "C" void fn_801F34DC(Actor* a) {
     s32 id = a->field_16C;
     if (id != -1) {
-        fn_802D7618(GetAreaManager(), id);
+        AreaManager_SetActorClearFlag(GetAreaManager(), id);
     }
 }
 
@@ -1181,7 +1181,7 @@ extern "C" void fn_801F3518(Actor* a) {
     a->field_11C = 0;
     s32 id = a->field_16C;
     if (id != -1) {
-        fn_802D7618(GetAreaManager(), id);
+        AreaManager_SetActorClearFlag(GetAreaManager(), id);
     }
 }
 
