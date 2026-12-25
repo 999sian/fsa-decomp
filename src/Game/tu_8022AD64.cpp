@@ -29,6 +29,15 @@ static inline u8 isPlayerEnabled(int index)
     return *((u8*)lbl_8053AC90->players[index] + 0xcac);
 }
 
+static inline u8 isPlayerEnabledP(int index, Player* player)
+{
+    if (lbl_8053AC90 == NULL) return 0;
+    if (index < 0) return 0;
+    if (index >= 4) return 0;
+    if (player == NULL) return 0;
+    return *((u8*)player + 0xcac);
+}
+
 extern "C" {
 int fn_80240AF0(Player*);
 int Player_GetFormation(Player*);
