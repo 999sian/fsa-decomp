@@ -224,52 +224,55 @@ extern "C" void PSMTXIdentity(f32 m[12]);
 extern "C" double sin(double);
 extern "C" double cos(double);
 #pragma opt_propagation off
-extern "C" void Turtle_Draw(Actor* a) {
-    s32 flag;
-    u8* p = (u8*)a;
-    s32 mode;
+// Draws the turtle from enemy_both2_sob.bin, turned about the Y axis by its spin angle (+0x27c),
+// on the TV and on the GBA. While a player carries it (+0xc4, carrier at +0xc8) it is drawn on
+// that player's layer; in state 3 (+0x230) it is only shown on the GBA, with a different frame.
+extern "C" void Turtle_Draw(Actor* turtle) {
+    s32 carried;
+    u8* p = (u8*)turtle;
+    s32 drawMode;
     DrawRec rec;
-    f32 m[12];
-    f32 ang;
-    f32 sn;
-    f32 cs;
+    f32 rotation[12];
+    f32 angle;
+    f32 sinAngle;
+    f32 cosAngle;
 
-    flag = 0;
-    mode = 7;
+    carried = 0;
+    drawMode = 7;
     if (*(f32*)(p + 0x14) == 0.0f && (s32)getMapCellType((s32)(p + 0xc), *(s32*)(p + 4)) == 0x39) {
-        mode = 0;
+        drawMode = 0;
     }
-    PSMTXIdentity(m);
-    ang = *(f32*)(p + 0x27c);
-    sn = sin(ang);
-    cs = cos(ang);
-    m[5] = 1.0f;
-    m[0] = cs;
-    m[2] = sn;
-    m[8] = -sn;
-    m[10] = cs;
-    m[1] = m[4] = m[6] = m[9] = 0.0f;
-    rec.w18 = m;
-    rec.b1d = 1;
-    rec.b1c = 1;
+    PSMTXIdentity(rotation);
+    angle = *(f32*)(p + 0x27c);
+    sinAngle = sin(angle);
+    cosAngle = cos(angle);
+    rotation[5] = 1.0f;
+    rotation[0] = cosAngle;
+    rotation[2] = sinAngle;
+    rotation[8] = -sinAngle;
+    rotation[10] = cosAngle;
+    rotation[1] = rotation[4] = rotation[6] = rotation[9] = 0.0f;
+    rec.mMatrix = rotation;
+    rec.mSubLayer = 1;
+    rec.mLayer = 1;
     if (*(s32*)(p + 0x230) == 0) {
-        rec.b1d = 0;
-        rec.b1c = 0;
+        rec.mSubLayer = 0;
+        rec.mLayer = 0;
     }
     if (*(u8*)(p + 0xc4) != 0) {
         rec.b20 = 0;
-        rec.b1d = GetPlayerDrawSubLayer(*(s32*)(p + 0xc8)) + 1;
-        rec.b1c = GetPlayerDrawLayer(*(s32*)(p + 0xc8));
-        flag = 1;
-        mode = -1;
+        rec.mSubLayer = GetPlayerDrawSubLayer(*(s32*)(p + 0xc8)) + 1;
+        rec.mLayer = GetPlayerDrawLayer(*(s32*)(p + 0xc8));
+        carried = 1;
+        drawMode = -1;
     }
     if (*(s32*)(p + 0x230) != 3) {
-        Actor_DrawSprite((Actor*)p, sEnemyBoth2SobName, *(s32*)(p + 0x250) + 0x8c, &rec, mode, 1.0f, 1.0f);
+        Actor_DrawSprite((Actor*)p, sEnemyBoth2SobName, *(s32*)(p + 0x250) + 0x8c, &rec, drawMode, 1.0f, 1.0f);
     }
     if (*(s32*)(p + 0x230) != 3) {
         Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x250) + 0x8c, 0, 2, -1, 0, 0, 0);
     } else {
-        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x250) + 0xe8, 0, 2, -1, flag, 0, 0);
+        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x250) + 0xe8, 0, 2, -1, carried, 0, 0);
     }
 }
 #pragma opt_propagation reset
