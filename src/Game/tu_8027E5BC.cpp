@@ -2677,7 +2677,7 @@ void fn_8027EB04(char*);
 void fn_80261480(char*);
 void PlayPlayerSound(char*, s32);
 void fn_80268B3C(char*);
-void fn_80285098(char* p) {
+void Player_UpdatePush(char* p) {
     s32 mode;
     s32 kind;
     JGeometry::TVec3<f32> tmp;

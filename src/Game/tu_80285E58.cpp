@@ -451,7 +451,7 @@ void fn_8027D5F0(char*); void fn_8027CC90(char*); void fn_8027CB44(char*); void 
 void fn_8027BE74(char*); void fn_8027B648(char*); void fn_8027AAD0(char*); void fn_8027A1E0(char*);
 void fn_80279FE8(char*); void Player_UpdateLift(char*); void fn_80263C64(char*); void fn_80263860(char*);
 void fn_802636D4(char*); void fn_802635D8(char*); void Player_StatePutDown(char*); void fn_80262BAC(char*);
-void fn_80262254(char*); void fn_80261750(char*); void fn_80285098(char*); void fn_80284E04(char*);
+void fn_80262254(char*); void fn_80261750(char*); void Player_UpdatePush(char*); void fn_80284E04(char*);
 void fn_80279824(char*); void fn_802791B0(char*); void fn_80284978(char*); void fn_802844F8(char*);
 void fn_802948C0(char*); void fn_80293FE4(char*); void Player_UpdateWarpMove(char*); void fn_80293900(char*);
 void fn_80293774(char*); void fn_802935A4(char*); void fn_80293398(char*); void fn_80292ECC(char*);
@@ -897,7 +897,7 @@ extern "C" void fn_802870C8(char* p) {
             case 19: fn_80262BAC(p); break;
             case 20: fn_80262254(p); break;
             case 25: fn_80261750(p); break;
-            case 13: fn_80285098(p); break;
+            case 13: Player_UpdatePush(p); break;
             case 14: fn_80284E04(p); break;
             case 15: fn_80279824(p); break;
             case 16: fn_802791B0(p); break;
