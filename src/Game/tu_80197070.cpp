@@ -904,7 +904,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x230) = 0xb;
     case 0xb:
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x254) = tbl->t38[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x254) = sSummonLoopFrames[*(s32*)(this_ + 0x244)];
             *(s32*)(this_ + 0x234) = 5;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             if (*(s32*)(this_ + 0x244) > 2) *(s32*)(this_ + 0x244) = 0;
