@@ -58,7 +58,7 @@ extern u8* lbl_8053AAF8;
 extern "C" u8 IsPlayerLinked(s32 idx);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u16 fn_8023CBC0(s32 v);
-extern "C" u8 fn_8022E438(s32 idx, s32 other);
+extern "C" u8 isSamePlayerGroup(s32 idx, s32 other);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802308E0(s32 idx);
@@ -84,7 +84,7 @@ static inline void Hrmn_stepLineUp(HrmnLineUp* lineUp, s32 player, s32 place) {
     currentFrame = fn_8023CBC0(leader);
     f32 rowY = 16.0f * (17.5f + (f32)place);
     for (i = 0; i < 4; i++) {
-        if (fn_8022E438(i, player)) {
+        if (isSamePlayerGroup(i, player)) {
             JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(player));
             if (place < 0) {
                 fn_80230498(i, &pos, currentFrame, 0xff, -0x80, -0x80, 1);

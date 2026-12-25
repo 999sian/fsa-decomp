@@ -89,7 +89,7 @@ bool Player_GetField_0x454(char*);
 u8 fn_802341D0(s32);
 s32 fn_802487FC(char*);
 u8 fn_80241284(char*);
-u8 fn_8022E438(s32, s32);
+u8 isSamePlayerGroup(s32, s32);
 void fn_8022B860(s32, s32);
 void fn_8024EFF8(char*, s32);
 void UpdateEmitterPosition(void*, void*, s32, s32, s32, s32);
@@ -559,7 +559,7 @@ void fn_8027F1C8(char* p) {
                     break;
                 }
                 for (i = 0; i < 4; i++) {
-                    if (fn_8022E438(S32(p, 0x4), i)) {
+                    if (isSamePlayerGroup(S32(p, 0x4), i)) {
                         fn_8022B860(i, 5);
                     }
                 }

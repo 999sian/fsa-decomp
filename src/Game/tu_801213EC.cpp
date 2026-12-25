@@ -152,7 +152,7 @@ u8 fn_8023BCD4(s32);
 s32 fn_8023DE58(s32);
 s32 fn_8023E10C(s32);
 s32 fn_8022CAF8(s32);
-u8 fn_8022E438(s32, s32);
+u8 isSamePlayerGroup(s32, s32);
 s32 fn_8022E970(s32);
 s32 fn_8023AE34(const f32*, u32, f32*);
 s32 fn_8023AB94(const f32*, u32, f32*);
@@ -825,7 +825,7 @@ extern "C" void fn_80122A9C(u8* self, f32* x, f32* y, s32* player) {
     }
 }
 
-extern "C" u8 fn_8022E438(s32, s32);
+extern "C" u8 isSamePlayerGroup(s32, s32);
 extern "C" void fn_80122B98(u8* self, f32* a, f32* b, s32* out) {
   *a = lbl_8053C9B4;
   *b = lbl_8053C9B4;
@@ -837,7 +837,7 @@ extern "C" void fn_80122B98(u8* self, f32* a, f32* b, s32* out) {
   } else {
     sel = idx;
     for (i = 0; i < 4; ++i) {
-      if (fn_8022E438(i, idx)) {
+      if (isSamePlayerGroup(i, idx)) {
         sel = i;
       }
     }

@@ -134,7 +134,7 @@ extern "C" void fn_80230AD4(s32);
 extern "C" void fn_8037AE00(void*);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
-extern "C" u8 fn_8022E438(s32, s32);
+extern "C" u8 isSamePlayerGroup(s32, s32);
 extern "C" void fn_8029D898(void*, s32);
 extern "C" void fn_8045815C(void*, s32);
 extern "C" void fn_802303FC(s32, void*, s32);
@@ -239,7 +239,7 @@ extern "C" void fn_803129AC(Actor* p) {
         fn_80230498(*(s32*)(self + 0x244), vec, 0x3f, 0xff, -0x80, -0x80, 1);
         fn_80230BF4(*(s32*)(self + 0x244), 3);
         for (s32 j = 0; j < 4; j++) {
-            if (j != *(s32*)(self + 0x244) && fn_8022E438(j, *(s32*)(self + 0x244))) {
+            if (j != *(s32*)(self + 0x244) && isSamePlayerGroup(j, *(s32*)(self + 0x244))) {
                 f32* pos = (f32*)GetPlayerPosition(j);
                 vec[0] = pos[0];
                 vec[1] = pos[1];
@@ -510,7 +510,7 @@ extern "C" void fn_803129AC(Actor* p) {
             fn_8037AD70(lbl_8053AD70, *(s32*)(self + 0x234));
             *(s32*)(self + 0x230) = 0x16;
             for (s32 j = 0; j < 4; j++) {
-                if (j != *(s32*)(self + 0x244) && fn_8022E438(j, *(s32*)(self + 0x244))) {
+                if (j != *(s32*)(self + 0x244) && isSamePlayerGroup(j, *(s32*)(self + 0x244))) {
                     fn_80230498(j, GetPlayerPosition(*(s32*)(self + 0x244)), 0x3f, 0xff, -0x80, -0x80, 1);
                 }
             }

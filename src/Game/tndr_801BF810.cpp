@@ -433,7 +433,7 @@ extern "C" void fn_801BFD08(char* this_) {
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 f);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_801D0B44(void* this_, s32 id);
-extern "C" u8 fn_8022E438(u32 i, s32 b);
+extern "C" u8 isSamePlayerGroup(u32 i, s32 b);
 extern "C" s32 fn_802265FC(void* a, s32 b);
 static inline u16 tndrTileAt(f32 x, f32 y, s32 room) {
     JGeometry::TVec2<f32> pos(x, y);
@@ -468,7 +468,7 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
         if (targetPlayer < 0) goto findTarget;
         if (!fn_80230188(targetPlayer) && !fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
             s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
-            if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && fn_8022E438(candidatePlayer, tndr->targetPlayer)) {
+            if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                 tndr->targetPlayer = candidatePlayer;
                 fn_801C0438((char*)tndr, TNDR_PURSUE);
             } else {
@@ -499,7 +499,7 @@ findTarget:
         if (tndr->stateFrame >= TNDR_CHARGE_PAUSE_FRAMES) {
             if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
                 s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
-                if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && fn_8022E438(candidatePlayer, tndr->targetPlayer)) {
+                if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                     tndr->targetPlayer = candidatePlayer;
                     fn_801C0438((char*)tndr, TNDR_PURSUE);
                 } else {
@@ -514,7 +514,7 @@ findTarget:
         if (tndr->stateFrame >= TNDR_CHARGE_FRAMES) {
             if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
                 s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
-                if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && fn_8022E438(candidatePlayer, tndr->targetPlayer)) {
+                if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                     tndr->targetPlayer = candidatePlayer;
                     fn_801C0438((char*)tndr, TNDR_PURSUE);
                 } else {
@@ -528,7 +528,7 @@ findTarget:
     case TNDR_RECOVER:
         if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
             s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
-            if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && fn_8022E438(candidatePlayer, tndr->targetPlayer)) {
+            if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                 tndr->targetPlayer = candidatePlayer;
                 fn_801C0438((char*)tndr, TNDR_PURSUE);
             } else {

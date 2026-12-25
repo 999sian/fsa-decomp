@@ -672,7 +672,7 @@ inline void addLife(char* p, s32 n, u8 flag) {
     U8(p, 0xd35) = flag;
 }
 u8 fn_80236890(void);
-u8 fn_8022E438(s32, s32);
+u8 isSamePlayerGroup(s32, s32);
 s32 fn_802417CC(char*);
 u8 fn_80243194(char*, s32);
 void fn_802363DC(s32);
@@ -729,7 +729,7 @@ void fn_8027057C(char* player) {
                 } else {
                     U8(player, 0xcfc) = 0;
                     for (s32 i = 0; i < 4; i++) {
-                        if (fn_8022E438(S32(player, 0x4), i) && fn_80236B50(i) && !fn_80236AB4(i)) {
+                        if (isSamePlayerGroup(S32(player, 0x4), i) && fn_80236B50(i) && !fn_80236AB4(i)) {
                             fn_80236350(i);
                         }
                     }
@@ -3693,7 +3693,7 @@ void fn_8027BC90(char* p) {
     }
     if (U8(p, 0xcae) == 1) {
         for (s32 i = 0; i < 4; i++) {
-            if (i != S32(p, 0x4) && fn_8022E438(S32(p, 0x4), i)) {
+            if (i != S32(p, 0x4) && isSamePlayerGroup(S32(p, 0x4), i)) {
                 fn_802356B8(i);
             }
         }

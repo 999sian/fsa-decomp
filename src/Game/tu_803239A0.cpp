@@ -89,7 +89,7 @@ extern "C" u8 fn_80225000(void*, s32);
 extern "C" u8 fn_80224D0C(void*, s32);
 extern "C" u8 fn_80224A04(void*, s32);
 extern "C" u8 fn_8023F264(s32);
-extern "C" u8 fn_8022E438(s32, u32);
+extern "C" u8 isSamePlayerGroup(s32, u32);
 extern "C" u8 fn_8023B190(s32, void*, s32);
 extern "C" void HitPlayerGroup(s32, s32, void*, s32);
 extern "C" void fn_8030C210(void*, void*);
@@ -258,7 +258,7 @@ extern "C" void fn_80323B68(char* this_) {
         box.addPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
         if (*(u8*)(this_ + 0x26a) == 0) {
             for (s32 i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && !fn_8022E438(i, *(u32*)(this_ + 0x90)) && fn_8023B190(i, &box, *(s32*)(this_ + 4))) {
+                if (fn_8023F264(i) && !isSamePlayerGroup(i, *(u32*)(this_ + 0x90)) && fn_8023B190(i, &box, *(s32*)(this_ + 4))) {
                     JGeometry::TVec2<f32> center;
                     center.x = box.f.x + 0.5f * (box.i.x - box.f.x);
                     center.y = box.f.y + 0.5f * (box.i.y - box.f.y);

@@ -99,7 +99,7 @@ extern "C" u8 fn_8023EA28(s32);
 extern "C" u8 fn_8023B0F4(s32,void*,s32,s32,f32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" s32 fn_8022E970(s32);
-extern "C" u8 fn_8022E438(s32,s32);
+extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" u8 fn_8023ED8C(s32);
 extern "C" u8 fn_8023EBB8(s32);
 extern "C" u8 fn_802DCD0C(void*);
@@ -177,7 +177,7 @@ extern "C" void fn_803279D0(Osin* p) {
                     if(fn_8022CAF8(i)==4) p->weight++;
                     else p->weight+=fn_8022E970(i);
                     for(s32 j=0;j<4;j++) {
-                        if(p->players[j]==0 && fn_8022CAF8(j)!=4 && i!=j && fn_8022E438(i,j)==1) p->players[j]=1;
+                        if(p->players[j]==0 && fn_8022CAF8(j)!=4 && i!=j && isSamePlayerGroup(i,j)==1) p->players[j]=1;
                     }
                 }
             }

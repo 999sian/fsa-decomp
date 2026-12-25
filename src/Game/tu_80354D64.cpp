@@ -328,7 +328,7 @@ extern "C" u8 fn_802319B4(s32, s32);
 extern "C" u8 fn_80234D94(s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
-extern "C" u8 fn_8022E438(s32,s32);
+extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" void fn_80230C6C(s32);
 extern "C" void fn_8023DFF4(s32,const JGeometry::TVec3f&);
 extern "C" void* fn_8023E7B0(s32);
@@ -462,7 +462,7 @@ extern "C" void fn_803558A4(u8* p) {
         if(*(s32*)(p+0x230)==1) {
             player=p;
             for(loopIndex=0;loopIndex<4;loopIndex++,player+=0x14) {
-                if(fn_8022E438(*(s32*)(p+0x254),loopIndex)==1 || fn_8022E438(*(s32*)(p+0x258),loopIndex)==1)
+                if(isSamePlayerGroup(*(s32*)(p+0x254),loopIndex)==1 || isSamePlayerGroup(*(s32*)(p+0x258),loopIndex)==1)
                     player[0x268]=0;
             }
         }
@@ -519,7 +519,7 @@ extern "C" void fn_803558A4(u8* p) {
                     player=p;
                     for(hitIndex=0;hitIndex<4;hitIndex++,player+=4) {
                         if(*(s32*)(player+0x234)!=*(s32*)(p+0x2d0) && (s32)(mask&(1<<hitIndex))>0 &&
-                           !fn_8022E438(*(s32*)(p+0x254),hitIndex) && !fn_8022E438(*(s32*)(p+0x258),hitIndex)) {
+                           !isSamePlayerGroup(*(s32*)(p+0x254),hitIndex) && !isSamePlayerGroup(*(s32*)(p+0x258),hitIndex)) {
                             HitPlayerGroup(hitIndex,0,p+0xc,5);hit=1;
                         }
                     }

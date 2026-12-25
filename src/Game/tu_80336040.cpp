@@ -12,7 +12,7 @@ extern "C" void ReleaseEmitter(void* handle);
 extern "C" int fn_80230CFC(int index);
 extern "C" int fn_80230498(int index, const void* pos, s32 a1, u8 a2, s8 a3, s8 a4, u8 a5);
 extern "C" const JGeometry::TVec3<f32> lbl_80471AE0[4][4];
-extern "C" u8 fn_8022E438(s32 i, s32 b);
+extern "C" u8 isSamePlayerGroup(s32 i, s32 b);
 extern "C" s32 fn_8022CAF8(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
@@ -106,7 +106,7 @@ extern "C" void fn_80336298(Actor* self) {
             *(s32*)(p + 0x230) = 1;
             for (i = 0; i < 4; i++) {
                 if (i == *(s32*)(p + 0x24c) || i == *(s32*)(p + 0x250) ||
-                    (fn_8022E438(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
+                    (isSamePlayerGroup(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
                     *(s32*)(p + 0x278) = *(s32*)(p + 0x278) + 1;
                 }
             }
@@ -114,7 +114,7 @@ extern "C" void fn_80336298(Actor* self) {
             p[0x285] = 1;
             for (i = 0; i < 4; i++) {
                 if (i == *(s32*)(p + 0x24c) || i == *(s32*)(p + 0x250) ||
-                    (fn_8022E438(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
+                    (isSamePlayerGroup(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
                     if (!fn_802300EC(i)) {
                         p[0x285] = 0;
                         break;
@@ -124,7 +124,7 @@ extern "C" void fn_80336298(Actor* self) {
             if (p[0x285] == 1) {
                 for (i = 0; i < 4; i++) {
                     if (i == *(s32*)(p + 0x24c) || i == *(s32*)(p + 0x250) ||
-                        (fn_8022E438(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
+                        (isSamePlayerGroup(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
                         fn_80230AD4(i);
                     }
                 }
@@ -135,7 +135,7 @@ extern "C" void fn_80336298(Actor* self) {
         if ((u8)fn_80336040(self) == 1) {
             for (i = 0; i < 4; i++) {
                 if (i == *(s32*)(p + 0x24c) || i == *(s32*)(p + 0x250) ||
-                    (fn_8022E438(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
+                    (isSamePlayerGroup(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
                     if (*(JPABaseEmitter**)(p + 0x2a0 + i * 4) == 0) {
                         switch (i) {
                         case 0:
@@ -194,7 +194,7 @@ extern "C" void fn_80336298(Actor* self) {
         j = 0;
         for (k = 0; k < 4; k++) {
             if (k == *(s32*)(p + 0x24c) || k == *(s32*)(p + 0x250) ||
-                (fn_8022E438(k, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(k) != 4 || !fn_8022F478(k)))) {
+                (isSamePlayerGroup(k, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(k) != 4 || !fn_8022F478(k)))) {
                 JGeometry::TVec3<f32> tmp(
                     *(f32*)(p + 0x294) + *(f32*)(p + 0x27c) * ((f32)j - ((f32)*(s32*)(p + 0x278) - 1.0f) / 2.0f),
                     *(f32*)(p + 0x298), *(f32*)(p + 0x29c));
@@ -236,7 +236,7 @@ extern "C" void fn_80336298(Actor* self) {
             i = 1;
             for (k = 0; k < 4; k++) {
                 if (k == *(s32*)(p + 0x24c) || k == *(s32*)(p + 0x250) ||
-                    (fn_8022E438(k, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(k) != 4 || !fn_8022F478(k)))) {
+                    (isSamePlayerGroup(k, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(k) != 4 || !fn_8022F478(k)))) {
                     if (!fn_80230224(k, 0)) {
                         i = 0;
                         break;
@@ -318,7 +318,7 @@ extern "C" u8 fn_80336C44(Actor* a, s32 b, f32* c) {
 #pragma opt_propagation reset
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" u8 fn_8022E438(s32 i, s32 b);
+extern "C" u8 isSamePlayerGroup(s32 i, s32 b);
 extern "C" s32 fn_8022CAF8(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
@@ -347,7 +347,7 @@ extern "C" void fn_80336E08(Actor* self) {
     p[0x285] = 1;
     for (i = 0; i < 4; i++) {
         if (i == *(s32*)(p + 0x24c) || i == *(s32*)(p + 0x250) ||
-            (fn_8022E438(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
+            (isSamePlayerGroup(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
             if (!fn_802300EC(i)) {
                 p[0x285] = 0;
                 break;
@@ -357,7 +357,7 @@ extern "C" void fn_80336E08(Actor* self) {
     if (p[0x285] == 1) {
         for (i = 0; i < 4; i++) {
             if (i == *(s32*)(p + 0x24c) || i == *(s32*)(p + 0x250) ||
-                (fn_8022E438(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
+                (isSamePlayerGroup(i, *(s32*)(p + 0x24c)) == 1 && (fn_8022CAF8(i) != 4 || !fn_8022F478(i)))) {
                 fn_80230AD4(i);
             }
         }

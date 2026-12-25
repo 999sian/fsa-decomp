@@ -139,7 +139,7 @@ allowed:
 extern "C" s32 fn_8024189C(char*);
 extern "C" void fn_80230D80(s32, JGeometry::TVec3<f32>*);
 extern "C" s32 fn_8023EF50(s32);
-extern "C" u8 fn_8022E438(s32, u32);
+extern "C" u8 isSamePlayerGroup(s32, u32);
 extern "C" void fn_80230C6C(s32);
 extern "C" void fn_802808E8(char*, f32);
 extern "C" void fn_8027EB04(char*);
@@ -605,7 +605,7 @@ extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
     S32(player, 0xd74) = 3;
     if (notifyLinkedPlayers == 1 && fn_802486A0(player) != 4 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 4)))) {
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8022E438(S32(player, 4), i) && i != S32(player, 4)) {
+            if (isSamePlayerGroup(S32(player, 4), i) && i != S32(player, 4)) {
                 char* linkedCarriedActor = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
                 if (linkedCarriedActor && S32(linkedCarriedActor, 0x1a4) <= 0)
                     fn_80230C6C(i);
@@ -715,7 +715,7 @@ extern "C" u8 fn_802600A0(char* p, u32 id) {
     if ((u8)fn_80270A8C(p)) {
         return 0;
     }
-    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) == 0 && !fn_8022E438(S32(p, 4), id) &&
+    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) == 0 && !isSamePlayerGroup(S32(p, 4), id) &&
         (U8(lbl_8053AAF8, 0x7e) == 0 || fn_802486A0(p) != 4) &&
         (fn_8023DE58(id) != 8 || S32(p, 0x3b4) >= 8)) {
         S32(p, 0xd60) = fn_8022F340(id);
@@ -828,7 +828,7 @@ extern "C" u8 fn_802604CC(char* p) {
             if (i == S32(p, 4) || !fn_8023F264(i) || fn_8023EFEC(i) || fn_8023EA28(i) ||
                 fn_80233DA4(i) || fn_80230188(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
             if (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8 && fn_8022CAF8(i) != 4 && IsPlayerLinked(i)) continue;
-            if (fn_802486A0(p) != 4 && fn_8022E438(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;
+            if (fn_802486A0(p) != 4 && isSamePlayerGroup(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;
             char* a = carryRoomOrigin(fn_8023DE58(i));
             char* b = carryRoomOrigin(S32(p, 0x3b4));
             JGeometry::TVec2f v = (*(JGeometry::TVec2f*)(p + 8) - *(JGeometry::TVec2f*)b) + *(JGeometry::TVec2f*)a;
@@ -857,7 +857,7 @@ extern "C" u8 fn_802604CC(char* p) {
             }
             if (!carryPointOverlaps(i, S32(p, 0x3b4), base)) continue;
             if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) ||
-                fn_8022E438(S32(p, 4), i) ||
+                isSamePlayerGroup(S32(p, 4), i) ||
                 (U8(lbl_8053AAF8, 0x7e) && fn_8022CAF8(i) == 4) ||
                 (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8)) {
                 if (!fn_80236B50(i) && !Player_CanRequestState(p, 0x19)) continue;

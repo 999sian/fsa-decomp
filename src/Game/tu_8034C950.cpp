@@ -192,7 +192,7 @@ struct Rck2State : Actor {
 extern const f32 lbl_80472190[4][2];
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
-extern "C" u8 fn_8022E438(s32,s32);
+extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" u8 fn_8022C310(s32);
@@ -313,7 +313,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
         }
         if(p->state==1) {
             for(s32 i=0;i<4;i++) {
-                if(fn_8022E438(p->players[0],i)==1 || fn_8022E438(p->players[1],i)==1)
+                if(isSamePlayerGroup(p->players[0],i)==1 || isSamePlayerGroup(p->players[1],i)==1)
                     p->playerStates[i].field_00=0;
             }
         }
@@ -375,7 +375,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                 if(hits>0) {
                     for(s32 i=0;i<4;i++) {
                         if(p->directions[i]!=p->direction && (hits&(1<<i))>0
-                            && !fn_8022E438(p->players[0],i) && !fn_8022E438(p->players[1],i)) {
+                            && !isSamePlayerGroup(p->players[0],i) && !isSamePlayerGroup(p->players[1],i)) {
                             HitPlayerGroup(i,0,&p->field_0C,5);pushed=1;
                         }
                     }

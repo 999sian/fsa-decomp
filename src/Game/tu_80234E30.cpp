@@ -51,7 +51,7 @@ static inline Player* getPlayer(int idx) {
     return lbl_8053AC90->players[idx];
 }
 extern "C" {
-u8 fn_8022E438(int, int);
+u8 isSamePlayerGroup(int, int);
 void fn_80270D34(Player*, int);
 void fn_80270DDC(Player*, int, int);
 u8 fn_8024157C(Player*, int);
@@ -488,7 +488,7 @@ void fn_80236468(int idx, int a1) {
     if (lbl_8053AC90 == NULL) return;
     if (!isPlayerEnabled(idx)) return;
     for (int i = 0; i < 4; i++) {
-        if (idx == i || fn_8022E438(idx, i)) fn_80270D34(lbl_8053AC90->players[i], a1);
+        if (idx == i || isSamePlayerGroup(idx, i)) fn_80270D34(lbl_8053AC90->players[i], a1);
     }
 }
 
@@ -496,7 +496,7 @@ void fn_80236554(int idx, int a1, int a2) {
     if (lbl_8053AC90 == NULL) return;
     if (!isPlayerEnabled(idx)) return;
     for (int i = 0; i < 4; i++) {
-        if (idx == i || fn_8022E438(idx, i)) fn_80270DDC(lbl_8053AC90->players[i], a1, a2);
+        if (idx == i || isSamePlayerGroup(idx, i)) fn_80270DDC(lbl_8053AC90->players[i], a1, a2);
     }
 }
 
@@ -591,7 +591,7 @@ u8 fn_80236ED8(int idx, int a1) {
     if (!isPlayerEnabled(idx)) return 0;
     if (*(u8*)((char*)lbl_8053AAF8 + 0x7f)) {
         for (int i = 0; i < 4; i++) {
-            if (isPlayerEnabled(i) && fn_8022E438(idx, i)) {
+            if (isPlayerEnabled(i) && isSamePlayerGroup(idx, i)) {
                 if (!fn_80241514(lbl_8053AC90->players[i], a1)) return 0;
             }
         }
@@ -610,7 +610,7 @@ u8 fn_802370FC(int idx, int a1) {
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(idx)) return 0;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && fn_8022E438(idx, i)) {
+        if (isPlayerEnabled(i) && isSamePlayerGroup(idx, i)) {
             if (!fn_8024157C(lbl_8053AC90->players[i], a1)) return 0;
         }
     }
@@ -627,7 +627,7 @@ u8 fn_80241618(Player*, int, int);
 u8 fn_802372F8(int idx, int a1, int a2) {
     if (lbl_8053AC90 == NULL) return 0;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && fn_8022E438(idx, i)) {
+        if (isPlayerEnabled(i) && isSamePlayerGroup(idx, i)) {
             if (!fn_80241618(lbl_8053AC90->players[i], a1, a2)) return 0;
         }
     }
@@ -747,12 +747,12 @@ u8 fn_80237A80(int idx) {
         for (int j = 0; j < 4; j++) fn_80248B9C(lbl_8053AC90->players[j]);
     } else {
         for (int i = 0; i < 4; i++) {
-            if (isPlayerEnabled(i) && !p0AF0(i) && fn_8022E438(idx, i)) {
+            if (isPlayerEnabled(i) && !p0AF0(i) && isSamePlayerGroup(idx, i)) {
                 if (!Player_CanRequestState(lbl_8053AC90->players[i], 0x38)) return 0;
             }
         }
         for (int j = 0; j < 4; j++) {
-            if (isPlayerEnabled(j) && !p0AF0(j) && fn_8022E438(idx, j)) fn_80248B9C(lbl_8053AC90->players[j]);
+            if (isPlayerEnabled(j) && !p0AF0(j) && isSamePlayerGroup(idx, j)) fn_80248B9C(lbl_8053AC90->players[j]);
         }
     }
     return 1;
@@ -774,7 +774,7 @@ void fn_802382D0(int idx, int a1) {
     if (!isPlayerEnabled(idx)) return;
     if (!(*(u8*)((char*)lbl_8053AAF8 + 0x82) & (u8)(1 << idx))) return;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && (idx == i || fn_8022E438(idx, i))) {
+        if (isPlayerEnabled(i) && (idx == i || isSamePlayerGroup(idx, i))) {
             fn_80248E94(lbl_8053AC90->players[i], a1);
         }
     }
@@ -813,7 +813,7 @@ u8 HitPlayerGroup(int idx, int a1, const PVec2* dst, int a3) {
     if (!isPlayerEnabled(idx)) return 0;
     BOOL found = 0;
     for (int i = 0; i < 4; i++) {
-        if (fn_8022E438(i, idx)) {
+        if (isSamePlayerGroup(i, idx)) {
             PVec2 t, d;
             PVec2* p0 = (PVec2*)getPosPtr(idx);
             PVec2* pd = &d;
@@ -1712,7 +1712,7 @@ u8 fn_8025F484(Player*);
 u8 fn_8023EAC4(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && fn_8022E438(idx, i) && fn_8025F484(lbl_8053AC90->players[i])) return 1;
+        if (isPlayerEnabled(i) && isSamePlayerGroup(idx, i) && fn_8025F484(lbl_8053AC90->players[i])) return 1;
     }
     return 0;
 }

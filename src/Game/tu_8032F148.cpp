@@ -268,7 +268,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern s32 fn_8022F340(s32 i);
     extern s32 fn_80230CFC(s32 i);
     extern u16 fn_801F6874(u16 dir);
-    extern u8 fn_8022E438(s32 i, s32 j);
+    extern u8 isSamePlayerGroup(s32 i, s32 j);
     extern s32 fn_80236228(s32 i);
     extern s32 fn_80237774(s32 i);
     extern void fn_802362C4(s32 i, s32 n);
@@ -639,7 +639,7 @@ extern "C" void fn_8032F96C(char* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             *(u16*)(this_ + 0x94) = 0xffff;
             for (s32 i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && i != *(s32*)(this_ + 0x25c) && !fn_8022E438(i, *(s32*)(this_ + 0x25c)) &&
+                if (fn_8023F264(i) && i != *(s32*)(this_ + 0x25c) && !isSamePlayerGroup(i, *(s32*)(this_ + 0x25c)) &&
                     !IsPlayerLinked(i) && (u8)((lbl_8053AAF8[0x82] & (u8)(1 << i)) != 0) == 1 &&
                     (*(s32*)(this_ + 4) == fn_8023DE58(i) || fn_8023DE58(i) < 8) && !fn_80236B50(i)) {
                     if (lbl_8053AAF8[0x7f] == 1) {
@@ -684,7 +684,7 @@ extern "C" void fn_8032F96C(char* this_) {
         }
     case 6:
         if (*(u16*)(this_ + 0x94) <= 3 && *(s32*)(this_ + 0x230) == 6 && *(s32*)(this_ + 0x238) == 0) {
-            if (!IsPlayerLinked(*(u16*)(this_ + 0x94)) && !fn_8022E438(*(u16*)(this_ + 0x94), *(s32*)(this_ + 0x25c))) {
+            if (!IsPlayerLinked(*(u16*)(this_ + 0x94)) && !isSamePlayerGroup(*(u16*)(this_ + 0x94), *(s32*)(this_ + 0x25c))) {
                 fn_8032F148(this_, *(s32*)(this_ + 0x198), (u16*)(this_ + 0x29e), &quad, &dist, &who,
                             *(u16*)(this_ + 0x94));
             }

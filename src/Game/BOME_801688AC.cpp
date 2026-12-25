@@ -42,7 +42,7 @@ extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" {
 void* GetPlayerPosition(s32 idx);
 u8 fn_8023EA28(s32 idx);
-u8 fn_8022E438(s32 idx, s32 other);
+u8 isSamePlayerGroup(s32 idx, s32 other);
 u8 fn_80235580(s32 idx);
 u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
 s32 fn_8022CAF8(s32 idx);
@@ -218,10 +218,10 @@ extern "C" s32 fn_80168C38(char* this_) {
     box[3] = box[3] + margin;
     for (i = 0; i < 4; i++) {
         if (fn_8023EA28(i) != 1) {
-            if (fn_8022E438(i, *(s32*)(this_ + 0x90)) == 0) {
+            if (isSamePlayerGroup(i, *(s32*)(this_ + 0x90)) == 0) {
                 goto hit;
             }
-            if (fn_8022E438(i, *(s32*)(this_ + 0x90)) == 1 && i != *(s32*)(this_ + 0x90) &&
+            if (isSamePlayerGroup(i, *(s32*)(this_ + 0x90)) == 1 && i != *(s32*)(this_ + 0x90) &&
                 fn_80235580(i) == 1) {
                 goto hit;
             }
@@ -235,7 +235,7 @@ extern "C" s32 fn_80168C38(char* this_) {
     if (found >= 0) {
         if (fn_8022CAF8(found) != 4) {
     for (i = 0; i < 4; i++) {
-        if (fn_8022E438(i, found) == 1) {
+        if (isSamePlayerGroup(i, found) == 1) {
             *(u8*)(this_ + 0x261) = 1;
             fn_8022E23C(i, *(void**)(this_ + 0x198));
             fn_8022CC20(i);

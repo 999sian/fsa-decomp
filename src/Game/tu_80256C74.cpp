@@ -2792,7 +2792,7 @@ extern "C" void fn_80248004(void*,s32,s32);
 extern "C" u8 fn_80224B88(void*,s32);
 extern "C" u8 fn_80224E88(void*,s32);
 extern "C" void fn_802A20F0(void*,void*,s32,s32,s32,s32);
-extern "C" u8 fn_8022E438(s32,s32);
+extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" u8 fn_802350A0(s32);
 #pragma opt_common_subs off
 extern "C" void fn_8025DACC(u8* p) {
@@ -2907,7 +2907,7 @@ else if(S32(p,0x3dc)==2){if(U8(PTR(p,0xbf0),0x4a))Player_RequestState(p,0x41);}
 else if(S32(p,0x3dc)==3){if(U8(PTR(p,0xbf0),0x4b))Player_RequestState(p,0x41);}
 }
 }
-for(s32 i=0;i<4;i++){if(fn_8022E438(S32(p,4),i)&&fn_802350A0(i))Player_RequestState(p,0x41);}
+for(s32 i=0;i<4;i++){if(isSamePlayerGroup(S32(p,4),i)&&fn_802350A0(i))Player_RequestState(p,0x41);}
 if(Player_IsLinked(p)&&fn_802350A0(Player_GetLinkTargetIndex(p)))Player_RequestState(p,0x41);
 u8* actor=ActorPool_GetByHandle(GetActorPool(),S32(p,0xbb4));
 if(actor){const JGeometry::TVec3<f32>* att=table->attached;attached.set(att[S32(p,0x3dc)]);attached.add(V3(p,8));V3(actor,0xc)=attached;}

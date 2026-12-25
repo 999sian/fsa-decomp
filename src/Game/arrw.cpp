@@ -196,7 +196,7 @@ extern "C" void fn_8016545C(char* p) {
 }
 
 extern "C" u8 fn_8023F264(s32 i);
-extern "C" u8 fn_8022E438(s32 i, u32 a);
+extern "C" u8 isSamePlayerGroup(s32 i, u32 a);
 extern "C" u8 fn_8023B190(s32 i, u32 a, void* pos);
 extern "C" void fn_8022E1A0(s32 i, u32 a);
 struct ArrwTables {
@@ -239,7 +239,7 @@ extern "C" void fn_80165730(char* p) {
  s32 index;
  if((*(u16*)(p+0x94))==3) {
    HitBox box; box.set(*(HitBox*)(p+0x60)); box.addPos((*(f32*)(p+0xc)),(*(f32*)(p+0x10)));
-   for(index=0;index<4;index++) if(fn_8023F264(index) && !fn_8022E438(index,(*(s32*)(p+0x90))) && ((u8(*)(s32,void*,s32))fn_8023B190)(index,&box,(*(s32*)(p+0x4)))) fn_8022E1A0(index,(*(s32*)(p+0x198)));
+   for(index=0;index<4;index++) if(fn_8023F264(index) && !isSamePlayerGroup(index,(*(s32*)(p+0x90))) && ((u8(*)(s32,void*,s32))fn_8023B190)(index,&box,(*(s32*)(p+0x4)))) fn_8022E1A0(index,(*(s32*)(p+0x198)));
    return;
  }
  if((*(s32*)(p+0x230))!=4) {
@@ -301,7 +301,7 @@ extern "C" void fn_80165730(char* p) {
      }
      HitBox box; box.set(*(HitBox*)(p+0x60)); box.addPos((*(f32*)(p+0xc)),(*(f32*)(p+0x10)));
      if((*(u8*)(p+0x274))==0) {
-       for(s32 i=0;i<4;i++) if(fn_8023F264(i) && !fn_8022E438(i,(*(s32*)(p+0x90))) && ((u8(*)(s32,void*,s32))fn_8023B190)(i,&box,(*(s32*)(p+0x4)))) {
+       for(s32 i=0;i<4;i++) if(fn_8023F264(i) && !isSamePlayerGroup(i,(*(s32*)(p+0x90))) && ((u8(*)(s32,void*,s32))fn_8023B190)(i,&box,(*(s32*)(p+0x4)))) {
          JGeometry::TVec2<f32> center;
          f32 half=lbl_8053D7D4; f32 x=box.f.x; f32 y=box.f.y; center.x=half*(box.i.x-x)+x; center.y=half*(box.i.y-y)+y;
          if((*(u16*)(p+0x94))==0 || (*(u16*)(p+0x94))==4) {

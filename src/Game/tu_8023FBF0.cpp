@@ -628,7 +628,7 @@ s32 fn_80237488(s32);
 s32 fn_8023BEA8(s32);
 s32 fn_8023C36C(s32);
 u8 fn_8030B110(void*, s32, JGeometry::TVec3<f32>);
-u8 fn_8022E438(s32, s32);
+u8 isSamePlayerGroup(s32, s32);
 s32 fn_8030AAF4(s32);
 s32 fn_8030A308(void*, s32);
 s32 fn_8030A3B0(void*, s32);
@@ -1542,7 +1542,7 @@ u8 fn_80241964(char* p) {
         return 1;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (i != S32(p, 0x4) && fn_8022E438(S32(p, 0x4), i) && !fn_802349EC(i)) {
+        if (i != S32(p, 0x4) && isSamePlayerGroup(S32(p, 0x4), i) && !fn_802349EC(i)) {
             return 0;
         }
     }
@@ -1907,10 +1907,10 @@ void fn_80242DAC(char* player) {
     V3(player, WARP_POSITION) += V3(player, DRIFT_VELOCITY);
 }
 #pragma opt_common_subs on
-u8 fn_80243194(char* p, s32 i) { return fn_8022E438(S32(p, 0x4), i); }
+u8 fn_80243194(char* p, s32 i) { return isSamePlayerGroup(S32(p, 0x4), i); }
 BOOL fn_802431B8(char* p) {
     for (int i = 0; i < 4; i++) {
-        if (fn_8023697C(i) >= 0 && ((u8(*)(s32, s32))fn_8022E438)(fn_8023697C(i), S32(p, 0x4))) {
+        if (fn_8023697C(i) >= 0 && ((u8(*)(s32, s32))isSamePlayerGroup)(fn_8023697C(i), S32(p, 0x4))) {
             return 1;
         }
     }
@@ -2784,7 +2784,7 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
                 }
             }
             for (index = 0; index < 4; index++) {
-                if (fn_8022E438(S32(player, 4), index) && fn_8023ED8C(index) &&
+                if (isSamePlayerGroup(S32(player, 4), index) && fn_8023ED8C(index) &&
                     (fn_8022F478(index) || (S32(player, 0x120c) == 4 && formation != 4))) {
                     fn_8023ECF0(index);
                     fn_8023105C();
@@ -2816,7 +2816,7 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
                     }
                     if (S32(player, 0x1210) == 4) {
                         for (index = 0; index < 4; index++) {
-                            if (fn_8022E438(S32(player, 4), index)) {
+                            if (isSamePlayerGroup(S32(player, 4), index)) {
                                 if ((u8)playFeedback == 1) {
                                     fn_80230FD0(index, 0x10011);
                                 }
@@ -3246,13 +3246,13 @@ void fn_80248E94(char* p, u8 on) {
     if (on != 1 && U8(p, 0x121e) != 1 && S32(p, 0xbac) <= 0 && (on != 0 || !fn_8022AF5C())) {
         if (on == 1) {
             for (s32 i = 0; i < 4; i++) {
-                if (((u8(*)(s32, s32))fn_8022E438)(S32(p, 0x4), i) && fn_8023EFEC(i)) {
+                if (((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 0x4), i) && fn_8023EFEC(i)) {
                     return;
                 }
             }
         }
         for (s32 i = 0; i < 4; i++) {
-            if (((u8(*)(s32, s32))fn_8022E438)(S32(p, 0x4), i) && fn_8023EA28(i)) {
+            if (((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 0x4), i) && fn_8023EA28(i)) {
                 return;
             }
         }
@@ -3313,8 +3313,8 @@ extern "C" void fn_802490A8(char* p) {
     if (GetPlayerPosition(player)[2] > lbl_80540034) return;
     if (fn_8023EA28(player)) return;
     for (s32 i = 0; i < 4; ++i) {
-        if (!((u8(*)(s32, s32))fn_8022E438)(S32(p, 4), i)) continue;
-        if (fn_8023E98C(i) && !((u8(*)(s32, s32))fn_8022E438)(i, fn_8023EC54(i))) return;
+        if (!((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 4), i)) continue;
+        if (fn_8023E98C(i) && !((u8(*)(s32, s32))isSamePlayerGroup)(i, fn_8023EC54(i))) return;
         if (fn_8022DEAC(i) && getMode6(p) != 4) return;
         if (fn_8022D930(i)) return;
         if (fn_8022D894(i)) return;
@@ -3369,7 +3369,7 @@ extern "C" void fn_802490A8(char* p) {
     }
     bool blocked = false;
     for (s32 i = 0; i < 4; ++i) {
-        if (((u8(*)(s32, s32))fn_8022E438)(S32(p, 4), i) && fn_8022DEAC(i)) {
+        if (((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 4), i) && fn_8022DEAC(i)) {
             blocked = true;
             break;
         }
@@ -3500,7 +3500,7 @@ void fn_8024B2E0(char* p) {
         k = 1;
         j = S32(p, 0x4) + 1;
         while (k < countSharingNested(p)) {
-            while (!fn_8022E438(S32(p, 0x4), j)) {
+            while (!isSamePlayerGroup(S32(p, 0x4), j)) {
                 if (j >= 4) {
                     break;
                 }
@@ -3586,7 +3586,7 @@ void fn_8024BBB8(char* p) {
     }
     if (U8(p, 0xb9a) == 0 && U8(p, 0xcf0) == 0 && S32(p, 0x1240) != 0x3c && S32(p, 0x1244) != 0x3c) {
         for (s32 i = 0; i < 4; i++) {
-            if (!fn_8022E438(S32(p, 0x4), i) && fn_8023A51C(i) && getRoom(p) == fn_8023DE58(i)) {
+            if (!isSamePlayerGroup(S32(p, 0x4), i) && fn_8023A51C(i) && getRoom(p) == fn_8023DE58(i)) {
                 f32 range = 50.0f;
                 if (fn_8022B244()) {
                     range = 80.0f;
@@ -5274,7 +5274,7 @@ void Player_Update(char* p) {
         return;
     }
     for (s32 i = 0; i < 4; ++i) {
-        if (i != S32(p, 4) && fn_8022E438(i, S32(p, 4)) && fn_8023EBB8(i)) {
+        if (i != S32(p, 4) && isSamePlayerGroup(i, S32(p, 4)) && fn_8023EBB8(i)) {
             s32 handle = fn_8023EF50(i);
             char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
             if (actor && S32(actor, 0x1a4)) {
@@ -5295,7 +5295,7 @@ void Player_Update(char* p) {
     f32 x = lbl_80540034;
     f32 y = x;
     for (s32 i = 0; i < 4; ++i) {
-        if (!fn_8023F264(i) || !fn_8022E438(i, S32(p, 4))) continue;
+        if (!fn_8023F264(i) || !isSamePlayerGroup(i, S32(p, 4))) continue;
         if (fn_8022D930(i) || fn_8022D894(i) || (u8)fn_8022D9CC(i)) {
             JGeometry::TVec3<f32> target;
             fn_8027F854(p, &target, i);

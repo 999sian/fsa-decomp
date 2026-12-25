@@ -405,7 +405,7 @@ extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 fn_8023061C(s32,s32);
 extern "C" void fn_80230EB8(s32,s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
-extern "C" u8 fn_8022E438(s32,s32);
+extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" void* SpawnParticleEffect(s32,void*,f32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80230F44(s32,s32);
@@ -548,7 +548,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 if (i == this_->mPlayer) {
                     if (!fn_8023B0F4(i, &farBox, this_->mRoom, 0, lbl_80543118)) { this_->mState = 0; goto state_done; }
                 } else if (fn_8023B0F4(i, &farBox, this_->mRoom, 0, lbl_80543118) && !fn_8022F478(i)) {
-                    if (!fn_8022E438(i, this_->mPlayer) || fn_8022CAF8(this_->mPlayer) == 4) { this_->mState = 0; goto state_done; }
+                    if (!isSamePlayerGroup(i, this_->mPlayer) || fn_8022CAF8(this_->mPlayer) == 4) { this_->mState = 0; goto state_done; }
                 }
             }
             break;

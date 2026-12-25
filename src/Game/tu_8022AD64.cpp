@@ -154,7 +154,7 @@ void fn_80248E94(Player*, int);
 u8 fn_80241BA0(Player*, int, const JGeometry::TVec3<f32>&, u8);
 int fn_80241DD0(Player*, int, const JGeometry::TVec3<f32>&);
 void fn_8023FF90(Player*, const JGeometry::TVec3<f32>&);
-bool fn_8022E438(int, int);
+bool isSamePlayerGroup(int, int);
 void SetBusyLocked(Player*);
 const JGeometry::TVec2<f32>& fn_802422C4(Player*);
 u8 GbaLink_GetState(int);
@@ -433,7 +433,7 @@ int fn_8022B334(int playerIndex)
         if (!(u8)fn_80257DB4(lbl_8053AC90->players[playerIndex])) return 0;
     } else {
         for (int linkedIndex = 0; linkedIndex < 4; linkedIndex++) {
-            if (isPlayerEnabled(linkedIndex) && (playerIndex == linkedIndex || fn_8022E438(playerIndex, linkedIndex))) {
+            if (isPlayerEnabled(linkedIndex) && (playerIndex == linkedIndex || isSamePlayerGroup(playerIndex, linkedIndex))) {
                 if (!(u8)p40AF0(linkedIndex) && !(u8)fn_80257DB4(lbl_8053AC90->players[linkedIndex])) return 0;
             }
         }
@@ -714,7 +714,7 @@ void fn_8022CDD4(int index)
     if (lbl_8053AC90 == NULL) return;
     if (isPlayerEnabled(index)) {
         for (int i = 0; i < 4; i++) {
-            if (isPlayerEnabled(i) && (index == i || fn_8022E438(index, i))) {
+            if (isPlayerEnabled(i) && (index == i || isSamePlayerGroup(index, i))) {
                 ClearBusyLocked(lbl_8053AC90->players[i]);
             }
         }
@@ -725,7 +725,7 @@ void fn_8022CF08(int owner)
 {
     if (lbl_8053AC90 == NULL) return;
     for (int index = 0; index < 4; index++) {
-        if (isPlayerEnabled(index) && (owner == index || fn_8022E438(owner, index))) {
+        if (isPlayerEnabled(index) && (owner == index || isSamePlayerGroup(owner, index))) {
             SetBusyLocked(lbl_8053AC90->players[index]);
         }
     }
@@ -737,7 +737,7 @@ f32 fn_8022CFE8(int index)
     if (lbl_8053AC90 == NULL) return lbl_80540008;
     f32 maximum = lbl_80540008;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && (u8)pIsLinked(i) && (u8)playerLinkReady(i) && fn_8022E438(index, i)) {
+        if (isPlayerEnabled(i) && (u8)pIsLinked(i) && (u8)playerLinkReady(i) && isSamePlayerGroup(index, i)) {
             JGeometry::TVec3<f32> pos;
             fn_8027FA08(lbl_8053AC90->players[i], &pos);
             if ((playerPosition(i) - pos).length() > maximum) {
@@ -754,7 +754,7 @@ void fn_8022D36C(int index)
     if (lbl_8053AC90 == NULL) return;
     if (isPlayerEnabled(index)) {
         for (int i = 0; i < 4; i++) {
-            if (isPlayerEnabled(i) && fn_8022E438(index, i)) {
+            if (isPlayerEnabled(i) && isSamePlayerGroup(index, i)) {
                 fn_8024BB88(lbl_8053AC90->players[i]);
             }
         }
@@ -842,7 +842,7 @@ static inline int lastLinkedPlayer(int target)
             while (count < fn_80234004(target)) {
                 ++count;
                 ++scan;
-                while (!fn_8022E438(scan, target)) ++scan;
+                while (!isSamePlayerGroup(scan, target)) ++scan;
             }
             target = scan;
             break;
@@ -1038,7 +1038,7 @@ int fn_8022E39C(int index, int a0)
 
 // Whether two players belong to the same linked group: they're the same player, one is linked to the
 // other, or both are linked to the same player. False when either isn't playing.
-extern "C" bool fn_8022E438(int playerA, int playerB)
+extern "C" bool isSamePlayerGroup(int playerA, int playerB)
 {
     if (lbl_8053AC90 == NULL) return false;
     if (playerA < 0) return false;
@@ -1314,7 +1314,7 @@ int fn_8023061C(int index, int a1)
     if (!isPlayerEnabled(index)) return 0;
     u8 flag = a1;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && fn_8022E438(index, i) && !fn_8024D058(lbl_8053AC90->players[i], flag)) return 0;
+        if (isPlayerEnabled(i) && isSamePlayerGroup(index, i) && !fn_8024D058(lbl_8053AC90->players[i], flag)) return 0;
     }
     return 1;
 }
@@ -1338,10 +1338,10 @@ int fn_802308E0(int index)
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(index)) return 0;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && fn_8022E438(index, i) && !(u8)fn_8024E060(lbl_8053AC90->players[i])) return 0;
+        if (isPlayerEnabled(i) && isSamePlayerGroup(index, i) && !(u8)fn_8024E060(lbl_8053AC90->players[i])) return 0;
     }
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && fn_8022E438(index, i) && !(u8)fn_8024DCD0(lbl_8053AC90->players[i])) return 0;
+        if (isPlayerEnabled(i) && isSamePlayerGroup(index, i) && !(u8)fn_8024DCD0(lbl_8053AC90->players[i])) return 0;
     }
     return 1;
 }
@@ -1667,7 +1667,7 @@ void fn_80231DE4(void) {
             s32 local[2]; local[0]=0;local[1]=0;
             if(fn_802527B0(p,local)) {
                 for(int j=0;j<4;j++) {
-                    if((u8)fn_8022E438(i,j) && lbl_8053AC90!=NULL && isPlayerEnabled(j)) fn_80248DB8(lbl_8053AC90->players[j]);
+                    if((u8)isSamePlayerGroup(i,j) && lbl_8053AC90!=NULL && isPlayerEnabled(j)) fn_80248DB8(lbl_8053AC90->players[j]);
                 }
             }
         }
@@ -1852,9 +1852,9 @@ void Players_CheckPlayerCollisions(void)
             Player* b = lbl_8053AC90->players[j];
             if (b == NULL || !isPlayerEnabled(j)) continue;
             if (PF(b, 0x1240, s32) == 3) continue;
-            if (fn_8022CAF8(j) != 4 && (u8)fn_8022E438(i, j)) continue;
-            if ((u8)fn_8023EFEC(i) && (u8)fn_8022E438(fn_8023ECF0(i), j) && fn_8022CAF8(j) != 4) continue;
-            if ((u8)fn_8023EFEC(j) && (u8)fn_8022E438(fn_8023ECF0(j), i) && fn_8022CAF8(i) != 4) continue;
+            if (fn_8022CAF8(j) != 4 && (u8)isSamePlayerGroup(i, j)) continue;
+            if ((u8)fn_8023EFEC(i) && (u8)isSamePlayerGroup(fn_8023ECF0(i), j) && fn_8022CAF8(j) != 4) continue;
+            if ((u8)fn_8023EFEC(j) && (u8)isSamePlayerGroup(fn_8023ECF0(j), i) && fn_8022CAF8(i) != 4) continue;
             if ((u8)fn_80233EDC(j)) continue;
             if ((u8)fn_8022D75C(j)) continue;
             if ((u8)fn_802349EC(j)) continue;
@@ -1950,7 +1950,7 @@ void Players_CheckPlayerCollisions(void)
         if (PF(a, 0xbd4, u8)) continue;
         for (int j = 0; j < 4; j++) {
             if (i == j) continue;
-            if ((u8)fn_8022E438(i, j)) continue;
+            if ((u8)isSamePlayerGroup(i, j)) continue;
             Player* b = lbl_8053AC90->players[j];
             if (b == NULL || !isPlayerEnabled(j)) continue;
             if ((u8)Player_GetField_0x454(b)) continue;
@@ -1993,7 +1993,7 @@ void Players_CheckPlayerCollisions(void)
                 }
                 continue;
             }
-            if (!((u8)fn_8025F590(a) && (u8)fn_8022E438(fn_8025F55C(a), PF(b, 4, s32))) &&
+            if (!((u8)fn_8025F590(a) && (u8)isSamePlayerGroup(fn_8025F55C(a), PF(b, 4, s32))) &&
                 (u8)fn_80273518(a, PB(b)->m4c0, PB(b)->m3b4, &hit)) {
                 JGeometry::TBox2<f32> box;
                 fn_80233BA0(box, PB(b)->m5ec);
@@ -2132,7 +2132,7 @@ u8 fn_802341D0(int idx)
     if (!isPlayerEnabled(idx)) return 0;
     if (!(*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << idx))) return 0;
     for (int i = 0; i < 4; i++) {
-        if (isPlayerEnabled(i) && idx != i && fn_8022E438(idx, i)) {
+        if (isPlayerEnabled(i) && idx != i && isSamePlayerGroup(idx, i)) {
             if (!fn_802408C0(lbl_8053AC90->players[i])) return 0;
         }
     }

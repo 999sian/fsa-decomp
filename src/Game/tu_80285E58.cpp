@@ -26,7 +26,7 @@ extern "C" s32 fn_8023DE58(void* p);
 extern "C" s32 fn_8030AAF4(s32 i);
 extern "C" void* fn_8008E328(s32 slot);
 extern "C" u8 fn_80247534(void* p);
-extern "C" u8 fn_8022E438(s32 h, s32 i);
+extern "C" u8 isSamePlayerGroup(s32 h, s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_8022D75C(s32 i);
 extern "C" u8 Player_IsLinked(char* p);
@@ -316,7 +316,7 @@ extern "C" void fn_80286E10(u8* p) {
         return;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8022E438(*(s32*)(p + 0x4), i)) {
+        if (isSamePlayerGroup(*(s32*)(p + 0x4), i)) {
             if (fn_80236B50(i)) {
                 return;
             }

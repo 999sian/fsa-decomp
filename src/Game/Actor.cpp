@@ -117,7 +117,7 @@ u32 fn_8023B6CC(u32 i);
 u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i);
 void fn_801CD150(void* src, f32* dst);
 u8 fn_801F23BC(Actor* a, u32 id, const JGeometry::TVec3f& f0C, const JGeometry::TVec3f& f18, const JGeometry::TBox2f& p80, f32* out1, f32* out2, u32 c);
-u8 fn_8022E438(u32 i, s32 b);
+u8 isSamePlayerGroup(u32 i, s32 b);
 u8 fn_8022D75C(u32 i);
 u8 fn_8023B190(u32 i, f32* rect, u32 id);
 u8 fn_8022BB48(u32 id, void* f0C);
@@ -1478,7 +1478,7 @@ extern "C" u8 fn_801F2740(const Actor* a, s32 b) {
                 continue;
             }
         }
-        if (fn_8022E438(i, b) != 0) {
+        if (isSamePlayerGroup(i, b) != 0) {
             continue;
         }
         if (fn_8022D75C(i) != 0) {
@@ -1549,7 +1549,7 @@ extern "C" u32 fn_801F2A10(Actor* a, s32 b, u32 p3, u32 p4, u32 p5) {
                 continue;
             }
         }
-        if (fn_8022E438(i, b) != 0) {
+        if (isSamePlayerGroup(i, b) != 0) {
             continue;
         }
         if (fn_80239B64(i, (f32*)&bounds, a->field_04, p3, p4, p5) == 0) {

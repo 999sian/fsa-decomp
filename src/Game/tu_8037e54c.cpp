@@ -2192,7 +2192,7 @@ extern "C" void fn_8038D570() {
 }
 extern "C" u8 fn_8022FA80(s32 p);
 extern "C" u8 fn_80230188(s32 p);
-extern "C" u8 fn_8022E438(s32 p, s32 q);
+extern "C" u8 isSamePlayerGroup(s32 p, s32 q);
 extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags) {
     u8 st[4];
     for (s32 i = 0; i < 4; i++) {
@@ -2203,7 +2203,7 @@ extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags) {
                     if (fn_80230188(i)) {
                         st[i] = 1;
                         for (s32 j = 0; j < 4; j++) {
-                            if (fn_8022E438(i, j) && !fn_80230188(j)) {
+                            if (isSamePlayerGroup(i, j) && !fn_80230188(j)) {
                                 st[i] = 0;
                             }
                         }
@@ -2212,7 +2212,7 @@ extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags) {
                     if (fn_802300EC(i)) {
                         st[i] = 1;
                         for (s32 j = 0; j < 4; j++) {
-                            if (fn_8022E438(i, j) && !fn_802300EC(j)) {
+                            if (isSamePlayerGroup(i, j) && !fn_802300EC(j)) {
                                 st[i] = 0;
                             }
                         }
