@@ -361,6 +361,19 @@ static inline s32 getFileIcon(u32 slot, const u8* base = lbl_804765D0) {
     return ((const s32*)(base + 0x730))[7];
 }
 
+static inline s32 getFileLevelText(u32 slot) {
+    u32 k = 0;
+    s32 j;
+    for (j = 0; j < 8; j++) {
+        if (fn_803B8CAC(slot, j)) {
+            k++;
+        } else {
+            return sLevelTextIds[k];
+        }
+    }
+    return sLevelTextIds[7];
+}
+
 static inline void startObj(char* this_, s32 off) {
     f32 d = *(f32*)(*(char**)(this_ + 0x3c) + 0xc) - *(f32*)(*(char**)(this_ + 0x38) + 0xc);
     PaneState_MoveFromCenter(*(void**)(this_ + off), lbl_80543458, d);
