@@ -766,7 +766,7 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(s32*)(this_ + 0x98) = 0;
         *(s32*)(this_ + 0x234) = 3;
-        *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x98) * 8 + *(s32*)(this_ + 0x244);
+        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
         *(s32*)(this_ + 0x230) = 3;
         break;
     case 3:
