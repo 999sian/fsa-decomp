@@ -512,23 +512,6 @@ static inline void setFromAngle(JGeometry::TVec2<f32>& out, s16 angle) {
             JMath::sincosTable_.mTable[(u16)angle >> 5].second);
 }
 
-static inline void turnTowardA(JGeometry::TVec2<f32>& dir, s16 facing, s16 target) {
-    s16 plus = facing + 0x4000;
-    facing -= 0x4000;
-    f32 minusDist = __fabsf((f32)(s16)(target - facing));
-    f32 plusDist = __fabsf((f32)(s16)(target - plus));
-    if (lbl_8053EF88 * plusDist < lbl_8053EF88 * minusDist) {
-        setFromAngle(dir, plus);
-    } else {
-        setFromAngle(dir, facing);
-    }
-}
-
-static inline s16 plusAngle(s16 a) {
-    s16 r = a + 0x4000;
-    return r;
-}
-
 extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
     const JGeometry::TVec2<f32>& center = *(const JGeometry::TVec2<f32>*)a;
     const JGeometry::TVec2<f32>& facing = *(const JGeometry::TVec2<f32>*)b;
