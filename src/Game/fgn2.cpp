@@ -230,11 +230,14 @@ struct Fgn2Emitters {
     /* 0x2F4 */ void* glow[4];
     /* 0x304 */ void* trail[4];
 };
-#pragma opt_propagation off
-// How long animation frame `frame` of `table` lasts.
-static inline s32 fgn2FrameTime(const s32* table, s32 frame) {
-    return table[frame];
-}
+// How long each animation frame lasts, per animation, and the effects of each player's orb.
+f32 fgn2Colors[4][3] = {{0.0f, 255.0f, 0.0f}, {255.0f, 0.0f, 0.0f}, {0.0f, 128.0f, 255.0f}, {200.0f, 0.0f, 200.0f}};
+s32 fgn2HurtFrameTimes[6] = {4, 4, 4, 4, 2, 4};
+s32 fgn2TurnFrameTimes[5] = {2, 2, 2, 2, 5};
+s32 fgn2FloatFrameTimes[8] = {4, 4, 4, 4, 4, 4, 4, 4};
+s32 fgn2FallFrameTimes[5] = {4, 4, 4, 8, 4};
+u16 fgn2OrbEffects[4][2] = {{0x374, 0x375}, {0x378, 0x379}, {0x372, 0x373}, {0x376, 0x377}};
+u16 fgn2BurstEffects[4][2] = {{0x368, 0x369}, {0x36c, 0x36d}, {0x366, 0x367}, {0x36a, 0x36b}};
 extern "C" void fn_80187530(char* this_) {
     const char* tbl = lbl_804A1960;
     Vec pos;
