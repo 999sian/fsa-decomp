@@ -4942,6 +4942,18 @@ PADX(padX5, (char* p, s32& l, s32& v), , getModeLO(p, v), v, rankR(p, l))
 PADX(padX6, (char* p, s32& l), s32 v;, sharingMode50090R(p, l, v), v, rankR(p, l))
 PADX(padX7, (char* p, s32& l, s32& v), , sharingMode50090R(p, l, v), v, rankR(p, l))
 PADX(padX8, (char* p), s32 v;, getModeLO(p, v), v, rankS(p))
+inline bool padShared(char* p, s32& linked) {
+    bool ok;
+    if (U8(p, 0xc80) == 0) ok = false;
+    else if (U8(p, 0xcee) != 0) ok = false;
+    else if (U8(p, 0x1215) != 0) ok = false;
+    else if (U8(p, 0xca0) == 0) ok = false;
+    else if (U8(p, 0xce9) == 0) ok = false;
+    else ok = true;
+    if (!ok) return false;
+    if ((sharingMode50090R(p, linked, linked) == 4 && linkIdx(p) != rankR(p, linked)) || U8(p, 0x11ea) == 0) return false;
+    return true;
+}
 
 #pragma opt_strength_reduction off
 u8 fn_80250090(char* p) {
