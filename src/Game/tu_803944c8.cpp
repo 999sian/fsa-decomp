@@ -1845,7 +1845,7 @@ extern "C" void fn_8039D30C(MsgProc* p, u8 tag) {
     p->slot++;
 }
 #pragma opt_common_subs reset
-extern "C" void fn_8039CDF8(MsgProc*, u8);
+extern "C" void MsgProc_PutRubyMark(MsgProc*, u8);
 extern "C" void fn_8039D0DC(MsgProc*, u8);
 extern "C" void fn_8039D30C(MsgProc*, u8);
 extern "C" void fn_8039C9A0(MsgProc&, s32);
@@ -1875,37 +1875,37 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x0:
         return 1;
     case 0x10000:
-        fn_8039CDF8(p, 0);
+        MsgProc_PutRubyMark(p, 0);
         return 1;
     case 0x10001:
-        fn_8039CDF8(p, 1);
+        MsgProc_PutRubyMark(p, 1);
         return 1;
     case 0x10002:
-        fn_8039CDF8(p, 2);
+        MsgProc_PutRubyMark(p, 2);
         return 1;
     case 0x10003:
-        fn_8039CDF8(p, 3);
+        MsgProc_PutRubyMark(p, 3);
         return 1;
     case 0x10007:
-        fn_8039CDF8(p, 7);
+        MsgProc_PutRubyMark(p, 7);
         return 1;
     case 0x10008:
-        fn_8039CDF8(p, 8);
+        MsgProc_PutRubyMark(p, 8);
         return 1;
     case 0x10009:
-        fn_8039CDF8(p, 9);
+        MsgProc_PutRubyMark(p, 9);
         return 1;
     case 0x1000a:
-        fn_8039CDF8(p, 10);
+        MsgProc_PutRubyMark(p, 10);
         return 1;
     case 0x10004:
-        fn_8039CDF8(p, 4);
+        MsgProc_PutRubyMark(p, 4);
         return 1;
     case 0x10005:
-        fn_8039CDF8(p, 5);
+        MsgProc_PutRubyMark(p, 5);
         return 1;
     case 0x10006:
-        fn_8039CDF8(p, 6);
+        MsgProc_PutRubyMark(p, 6);
         return 1;
     case 0x1000b:
     case 0x1000c:
@@ -2784,7 +2784,7 @@ extern "C" s32 fn_803997B8(MsgMeasure* m, s32 id, u8* data) {
 extern "C" const char lbl_805432B8[3];
 
 
-extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
+extern "C" void MsgProc_PutRubyMark(MsgProc* const p, const u8 tag) {
     if (p->cur > p->lineTab[p->layout->m15c]) {
         strcat(p->str2c0, lbl_805432B8);
         strcat(p->str2c4, lbl_805432B8);
