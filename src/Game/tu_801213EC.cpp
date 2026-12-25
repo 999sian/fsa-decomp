@@ -313,7 +313,7 @@ extern "C" void fn_80121764(u8* self) {
 }
 
 extern const f32 lbl_8053C9D8;
-extern "C" void fn_801217EC(u8* self, s32 flag) {
+extern "C" void UpdateLimitMarkers(u8* self, s32 flag) {
     if (self[0x332]) {
         if (self[0x332]) {
         s32 i = 0;
@@ -1305,7 +1305,7 @@ extern "C" void ChildRowActor_Draw(u8* self) {
 }
 
 extern "C" void v03__5ActorFv(void* this_);
-extern "C" void fn_801217EC(u8* self, s32 flag);
+extern "C" void UpdateLimitMarkers(u8* self, s32 flag);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_80239914(void* box, s32 player, void* room);
 extern "C" void fn_801F2618(u8* self, GameLowVec* out, s32 mode);
@@ -1347,7 +1347,7 @@ extern "C" void fn_80124278(u8* self) {
     }
     *(f32*)(self + 0x260) = *(f32*)(self + 0x37c);
     fn_801D1C18(self + 0x230);
-    fn_801217EC(self, *(s32*)(self + 0x108) ? 0 : 1);
+    UpdateLimitMarkers(self, *(s32*)(self + 0x108) ? 0 : 1);
     fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), self + 0xC);
     ((CompanionCalls*)self)->v34();
 }
