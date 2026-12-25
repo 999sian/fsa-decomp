@@ -1252,138 +1252,141 @@ extern "C" void* fn_801A2F90(char* this_, s16 freeFlag) {
     return this_;
 }
 
+// TENN init: clears the rally/score state and sets up the actor for its kind
+// (spawn parameter & 0xF): 0 = the court/ball controller, 1 and 2 = overlay sprites.
 extern "C" void fn_801A3068(char* this_) {
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = 0;
-    *(s32*)(this_ + 0x254) = 0;
-    *(s32*)(this_ + 0x258) = 0;
-    *(s32*)(this_ + 0x25c) = 0;
-    *(s32*)(this_ + 0x260) = 0;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x2c8) = 0;
-    *(s32*)(this_ + 0x2cc) = 0;
-    *(s32*)(this_ + 0x2d0) = 0;
-    *(s32*)(this_ + 0x2d4) = 0;
-    *(s32*)(this_ + 0x2d8) = 0;
-    *(s32*)(this_ + 0x2dc) = 0;
-    *(s32*)(this_ + 0x2e0) = 0;
-    *(s32*)(this_ + 0x2e4) = 0;
-    *(s32*)(this_ + 0x2e8) = 0;
-    *(s32*)(this_ + 0x2ec) = 0;
-    *(s32*)(this_ + 0x2f0) = 0;
-    *(s32*)(this_ + 0x2f4) = 0;
-    *(s32*)(this_ + 0x2f8) = 0;
-    *(s32*)(this_ + 0x2fc) = 0;
-    *(s32*)(this_ + 0x300) = 0;
-    *(s32*)(this_ + 0x304) = 0;
-    *(s32*)(this_ + 0x308) = 0;
-    *(s32*)(this_ + 0x30c) = 0;
-    *(s32*)(this_ + 0x310) = 0;
-    *(s32*)(this_ + 0x314) = 0;
-    *(s32*)(this_ + 0x28c) = 0;
-    *(s32*)(this_ + 0x27c) = -1;
-    *(s32*)(this_ + 0x29c) = 0;
-    *(s32*)(this_ + 0x2ac) = 0;
-    *(u8*)(this_ + 0x2bc) = 0;
-    *(s32*)(this_ + 0x344) = 0;
-    *(s32*)(this_ + 0x290) = 0;
-    *(s32*)(this_ + 0x280) = -1;
-    *(s32*)(this_ + 0x2a0) = 0;
-    *(s32*)(this_ + 0x2b0) = 0;
-    *(u8*)(this_ + 0x2bd) = 0;
-    *(s32*)(this_ + 0x348) = 0;
-    *(s32*)(this_ + 0x294) = 0;
-    *(s32*)(this_ + 0x284) = -1;
-    *(s32*)(this_ + 0x2a4) = 0;
-    *(s32*)(this_ + 0x2b4) = 0;
-    *(u8*)(this_ + 0x2be) = 0;
-    *(s32*)(this_ + 0x34c) = 0;
-    *(s32*)(this_ + 0x298) = 0;
-    *(s32*)(this_ + 0x288) = -1;
-    *(s32*)(this_ + 0x2a8) = 0;
-    *(s32*)(this_ + 0x2b8) = 0;
-    *(u8*)(this_ + 0x2bf) = 0;
-    *(s32*)(this_ + 0x350) = 0;
-    *(s32*)(this_ + 0x31c) = 0;
-    *(s32*)(this_ + 0x2c4) = -1;
-    *(s32*)(this_ + 0x318) = 0;
-    *(s32*)(this_ + 0x264) = 0;
-    *(s32*)(this_ + 0x268) = 0;
-    *(f32*)(this_ + 0x33c) = lbl_8053E4F0;
-    *(f32*)(this_ + 0x324) = lbl_8053E4FC;
-    *(f32*)(this_ + 0x328) = lbl_8053E4FC;
-    *(f32*)(this_ + 0x32c) = lbl_8053E4FC;
-    *(f32*)(this_ + 0x330) = lbl_8053E4FC;
-    *(f32*)(this_ + 0x334) = lbl_8053E4FC;
-    *(f32*)(this_ + 0x338) = lbl_8053E4FC;
-    *(f32*)(this_ + 0x340) = lbl_8053E594;
-    *(s32*)(this_ + 0x278) = -1;
-    *(s32*)(this_ + 0x2c0) = 0;
-    *(s32*)(this_ + 0x320) = -1;
-    *(s32*)(this_ + 0x26c) = 0;
-    *(u8*)(this_ + 0x270) = 0;
-    *(s32*)(this_ + 0x274) = *(s32*)(this_ + 0x90) & 0xf;
+    Tenn* p = (Tenn*)this_;
+    TENN(0x248) = 0;
+    TENN(0x24c) = 0;
+    TENN(0x250) = 0;
+    TENN(0x254) = 0;
+    TENN(0x258) = 0;
+    TENN(0x25c) = 0;
+    TENN(0x260) = 0;
+    TENN(0x238) = 0;
+    TENN(0x23c) = 0;
+    TENN(0x240) = 0;
+    TENN(0x244) = 0;
+    p->scores[0] = 0;
+    p->scores[1] = 0;
+    p->scores[2] = 0;
+    p->scores[3] = 0;
+    p->scores[4] = 0;
+    p->scores[5] = 0;
+    p->scores[6] = 0;
+    p->scores[7] = 0;
+    p->scores[8] = 0;
+    p->scores[9] = 0;
+    p->scores[10] = 0;
+    p->scores[11] = 0;
+    p->scores[12] = 0;
+    p->scores[13] = 0;
+    p->scores[14] = 0;
+    p->scores[15] = 0;
+    p->scores[16] = 0;
+    p->scores[17] = 0;
+    p->scores[18] = 0;
+    p->scores[19] = 0;
+    p->wins[0] = 0;
+    p->ids[0] = -1;
+    p->flags[0] = 0;
+    p->counts[0] = 0;
+    p->steps[0] = 0;
+    p->emitters[0] = 0;
+    p->wins[1] = 0;
+    p->ids[1] = -1;
+    p->flags[1] = 0;
+    p->counts[1] = 0;
+    p->steps[1] = 0;
+    p->emitters[1] = 0;
+    p->wins[2] = 0;
+    p->ids[2] = -1;
+    p->flags[2] = 0;
+    p->counts[2] = 0;
+    p->steps[2] = 0;
+    p->emitters[2] = 0;
+    p->wins[3] = 0;
+    p->ids[3] = -1;
+    p->flags[3] = 0;
+    p->counts[3] = 0;
+    p->steps[3] = 0;
+    p->emitters[3] = 0;
+    TENN(0x31c) = 0;
+    TENN(0x2c4) = -1;
+    TENN(0x318) = 0;
+    TENN(0x264) = 0;
+    TENN(0x268) = 0;
+    TENN(0x33c) = lbl_8053E4F0;
+    TENN(0x324) = lbl_8053E4FC;
+    TENN(0x328) = lbl_8053E4FC;
+    TENN(0x32c) = lbl_8053E4FC;
+    TENN(0x330) = lbl_8053E4FC;
+    TENN(0x334) = lbl_8053E4FC;
+    TENN(0x338) = lbl_8053E4FC;
+    TENN(0x340) = lbl_8053E594;
+    TENN(0x278) = -1;
+    TENN(0x2c0) = 0;
+    TENN(0x320) = -1;
+    TENN(0x26c) = 0;
+    TENN(0x270) = 0;
+    TENN(0x274) = TENN(0x90) & 0xf;
 
-    switch (*(s32*)(this_ + 0x274)) {
+    switch (TENN(0x274)) {
     case 0:
-        if (*(s32*)(this_ + 0x238) == 0) {
-            *(s32*)(this_ + 0x264) = lbl_804A2B90[(*(u32*)(this_ + 0x98) << 2) + *(u32*)(this_ + 0x248)];
-            if ((*(s32*)(this_ + 0x248) & 1) == 0) {
-                *(s32*)(this_ + 0x238) = 12;
+        if (TENN(0x238) == 0) {
+            TENN(0x264) = lbl_804A2B90[((u32)TENN(0x98) << 2) + (u32)TENN(0x248)];
+            if ((TENN(0x248) & 1) == 0) {
+                TENN(0x238) = 12;
             } else {
-                *(s32*)(this_ + 0x238) = 10;
+                TENN(0x238) = 10;
             }
-            *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-            *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) & 3;
+            TENN(0x248) = TENN(0x248) + 1;
+            TENN(0x248) = TENN(0x248) & 3;
         }
-        *(s32*)(this_ + 0xb0) = 0xa040004;
-        *(f32*)(this_ + 0x60) = lbl_8053E598;
-        *(f32*)(this_ + 0x64) = lbl_8053E59C;
-        *(f32*)(this_ + 0x68) = lbl_8053E5A0;
-        *(f32*)(this_ + 0x6c) = lbl_8053E5A4;
-        *(f32*)(this_ + 0x70) = lbl_8053E5A8;
-        *(f32*)(this_ + 0x74) = lbl_8053E554;
-        *(f32*)(this_ + 0x78) = lbl_8053E5AC;
-        *(f32*)(this_ + 0x7c) = lbl_8053E53C;
-        *(s32*)(this_ + 0x98) = 2;
+        TENN(0xb0) = 0xa040004;
+        TENN(0x60) = lbl_8053E598;
+        TENN(0x64) = lbl_8053E59C;
+        TENN(0x68) = lbl_8053E5A0;
+        TENN(0x6c) = lbl_8053E5A4;
+        TENN(0x70) = lbl_8053E5A8;
+        TENN(0x74) = lbl_8053E554;
+        TENN(0x78) = lbl_8053E5AC;
+        TENN(0x7c) = lbl_8053E53C;
+        TENN(0x98) = 2;
         lbl_8053ABC0 = 0;
         lbl_8053ABC5 = 0;
         lbl_8053ABC4 = 0;
         lbl_8053A0F8 = lbl_8053E4F8;
-        u8 cVar4 = ((Actor*)this_)->v11();
-        if (cVar4 != 0) {
-            *(s32*)(this_ + 0x230) = 0xb;
+        u8 skipIntro = ((Actor*)this_)->v11();
+        if (skipIntro != 0) {
+            TENN(0x230) = 0xb;
         } else {
-            *(s32*)(this_ + 0x230) = 0;
+            TENN(0x230) = 0;
         }
         break;
     case 1:
-        *(s32*)(this_ + 0x108) = 10000;
-        *(f32*)(this_ + 0x60) = lbl_8053E554;
-        *(f32*)(this_ + 0x64) = lbl_8053E554;
-        *(f32*)(this_ + 0x68) = lbl_8053E53C;
-        *(f32*)(this_ + 0x6c) = lbl_8053E53C;
-        *(f32*)(this_ + 0x80) = lbl_8053E504;
-        *(f32*)(this_ + 0x84) = lbl_8053E504;
-        *(f32*)(this_ + 0x88) = lbl_8053E4F8;
-        *(f32*)(this_ + 0x8c) = lbl_8053E4F8;
-        *(s32*)(this_ + 0x230) = 0xe;
+        TENN(0x108) = 10000;
+        TENN(0x60) = lbl_8053E554;
+        TENN(0x64) = lbl_8053E554;
+        TENN(0x68) = lbl_8053E53C;
+        TENN(0x6c) = lbl_8053E53C;
+        TENN(0x80) = lbl_8053E504;
+        TENN(0x84) = lbl_8053E504;
+        TENN(0x88) = lbl_8053E4F8;
+        TENN(0x8c) = lbl_8053E4F8;
+        TENN(0x230) = 0xe;
         break;
     case 2:
-        *(s32*)(this_ + 0x108) = 10000;
-        *(f32*)(this_ + 0x60) = lbl_8053E554;
-        *(f32*)(this_ + 0x64) = lbl_8053E554;
-        *(f32*)(this_ + 0x68) = lbl_8053E53C;
-        *(f32*)(this_ + 0x6c) = lbl_8053E53C;
-        *(f32*)(this_ + 0x80) = lbl_8053E504;
-        *(f32*)(this_ + 0x84) = lbl_8053E504;
-        *(f32*)(this_ + 0x88) = lbl_8053E4F8;
-        *(f32*)(this_ + 0x8c) = lbl_8053E4F8;
-        *(s32*)(this_ + 0x230) = 0x12;
+        TENN(0x108) = 10000;
+        TENN(0x60) = lbl_8053E554;
+        TENN(0x64) = lbl_8053E554;
+        TENN(0x68) = lbl_8053E53C;
+        TENN(0x6c) = lbl_8053E53C;
+        TENN(0x80) = lbl_8053E504;
+        TENN(0x84) = lbl_8053E504;
+        TENN(0x88) = lbl_8053E4F8;
+        TENN(0x8c) = lbl_8053E4F8;
+        TENN(0x230) = 0x12;
         break;
     }
 }
