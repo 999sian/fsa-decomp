@@ -1104,7 +1104,7 @@ extern "C" void fn_8041B69C(u8* self) {
 }
 
 #pragma opt_lifetimes on
-extern "C" void fn_8041C0C0(u8* self, s32 idx) {
+extern "C" void fn_8041C0C0(u8* self, u32 idx) {
     if (self[0x28b] & (u8)(1 << idx)) {
         s32 n;
         s32 which = 0;
@@ -1117,17 +1117,16 @@ extern "C" void fn_8041C0C0(u8* self, s32 idx) {
             n = 9999;
         }
         if (n < 0) {
-            const HudTimerRow8041* row = (const HudTimerRow8041*)hudTimerTagsA8041 + idx;
             for (i = 0; i < 5; i++) {
-                GetPicture(self, row->tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
+                GetPicture(self, hudTimerTagsA8041[idx][i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
             if (n < -5000) {
                 n = -5000;
             }
             n *= -1;
             tex = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName8041);
-            GetPicture(self, row->tags[0])->changeTexture((ResTIMG*)tex, 0);
-            GetPicture(self, hudTimerTagsB8041[idx][0])->changeTexture((ResTIMG*)tex, 0);
+            GetPicture(self, hudTimerTagsA8041[idx][which])->changeTexture((ResTIMG*)tex, 0);
+            GetPicture(self, hudTimerTagsB8041[idx][which])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudTimerTagsA8041[idx][4])->show();
             GetPicture(self, hudTimerTagsB8041[idx][4])->show();
             which = 1;
