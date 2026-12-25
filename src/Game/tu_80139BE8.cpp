@@ -15,7 +15,7 @@ extern "C" void UpdateBgTileAnimation(void*);
 extern "C" void MsgMgr_Update(void);
 extern "C" void fn_80136364(void*);
 extern "C" void StaffRoll_UpdateLoad(void*);
-extern "C" void fn_80118E20(void);
+extern "C" void DemoState_Update(void);
 extern "C" void* fn_80236100(s32);
 extern "C" void* fn_80237774(s32);
 extern "C" void* fn_80235A30(s32);
@@ -178,7 +178,7 @@ UPDATE_CORE_ONLY:
     UpdateBgTileAnimation(lbl_8053AC98);
 UPDATE_PLAYER_STATE:
     GetDemoState();
-    fn_80118E20();
+    DemoState_Update();
     *(s32*)(scene + 0x34) += 1;
     u8* stateBase = lbl_80529DEC;
     u8* playerStateSlot = lbl_80529DEC;

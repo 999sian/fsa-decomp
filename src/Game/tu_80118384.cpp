@@ -322,7 +322,7 @@ extern "C" void* fn_801189B0(PtrVector* vector, void* position, u32 count) {
 
 // Per-frame demo update: while a demo runs (and isn't paused), updates its actors;
 // once all report finished, ends the demo and clears the actor list.
-extern "C" void fn_80118E20(u8* self)
+extern "C" void DemoState_Update(u8* self)
 {
     extern u8* lbl_8053AED0;
     extern u32 lbl_8053AB10;
