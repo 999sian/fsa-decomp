@@ -785,11 +785,8 @@ static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 pack
 }
 
 static inline void key0LinkHereB(char* p) {
-    u32 player = *(u32*)(p + 0x23c);
-    u32 flag = *(u8*)(p + 0x2b5);
-    u32 type = *(u32*)(p + 0x280);
-    u32 room = *(u32*)(p + 4);
-    u32 packed = (player << 30) | (flag << 29) | ((type & 0x1f) << 24) | (room & 0xff);
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24);
+    packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
     if (!fn_802DCD0C(GetAreaManager())) {
         u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
         packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
@@ -1473,6 +1470,7 @@ extern "C" void fn_802C4498(char* p) {
     s32 idx;
     s32 kind;
     s32 room;
+    s32 i;
     u8* o;
     switch (*(s32*)(p + 0x240)) {
     case 0:
@@ -1656,7 +1654,6 @@ extern "C" void fn_802C4498(char* p) {
         }
         break;
     case 9: {
-        s32 i;
         *(s32*)(p + 0x294) = i = 0;
         for (; i < 4; i++) {
             if ((u8)fn_8023A51C(i) == 1) {
