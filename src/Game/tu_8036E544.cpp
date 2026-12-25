@@ -336,18 +336,21 @@ static inline void findEndm(void** slot) {
     }
 }
 extern "C" const f32 lbl_80542DBC;
+// Init: clear the state, timers and the 20 bubble emitter slots, drift upward, pose player 0
+// (others hidden), start the screen-centred effect, and find the 'EOWL' and 'ENDM' actors.
 extern "C" void EndBubbles_Init(void* this_) {
-    *(s32*)((char*)this_ + 0x230) = 0;
-    *(s32*)((char*)this_ + 0x234) = 0;
+    *(s32*)((char*)this_ + 0x230) = 0;  // state
+    *(s32*)((char*)this_ + 0x234) = 0;  // timer
     *(s32*)((char*)this_ + 0x238) = -1;
-    *(s32*)((char*)this_ + 0x23c) = 0;
+    *(s32*)((char*)this_ + 0x23c) = 0;  // timer
     *(s32*)((char*)this_ + 0x240) = 0;
-    *(s32*)((char*)this_ + 0x244) = 0;
+    *(s32*)((char*)this_ + 0x244) = 0;  // player animation frame
     *(s32*)((char*)this_ + 0x248) = 0;
-    *(s32*)((char*)this_ + 0x24c) = 0;
-    *(s32*)((char*)this_ + 0x2a8) = 0;
+    *(s32*)((char*)this_ + 0x24c) = 0;  // player animation base
+    *(s32*)((char*)this_ + 0x2a8) = 0;  // screen effect emitter
     *(s32*)((char*)this_ + 0x2ac) = 0;
-    *(s32*)((char*)this_ + 0x2b0) = 0;
+    *(s32*)((char*)this_ + 0x2b0) = 0;  // timer
+    // bubble emitters [20]
     *(s32*)((char*)this_ + 0x258) = 0;
     *(s32*)((char*)this_ + 0x25c) = 0;
     *(s32*)((char*)this_ + 0x260) = 0;
@@ -369,9 +372,10 @@ extern "C" void EndBubbles_Init(void* this_) {
     *(s32*)((char*)this_ + 0x2a0) = 0;
     *(s32*)((char*)this_ + 0x2a4) = 0;
     *(s32*)((char*)this_ + 0x2b4) = 0;
-    *(s32*)((char*)this_ + 0x254) = 0;
-    *(s32*)((char*)this_ + 0x250) = 0;
+    *(s32*)((char*)this_ + 0x254) = 0;  // 'ENDM' actor
+    *(s32*)((char*)this_ + 0x250) = 0;  // 'EOWL' actor
     *(s32*)((char*)this_ + 0x230) = 0;
+    // velocity
     *(f32*)((char*)this_ + 0x3c) = 0.0f;
     *(f32*)((char*)this_ + 0x40) = -0.35f;
     *(f32*)((char*)this_ + 0x44) = 0.0f;
@@ -382,13 +386,13 @@ extern "C" void EndBubbles_Init(void* this_) {
 
     fn_8023077C();
     fn_80230498(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x24c) + *(s32*)((char*)this_ + 0x244), 0xff, -0x80, -0x80, 1);
-    for (s32 i = 1; i < 4; i++) {
-        fn_80230498(i, (char*)this_ + 0xc, 0, 0, -0x80, -0x80, 1);
+    for (s32 player = 1; player < 4; player++) {
+        fn_80230498(player, (char*)this_ + 0xc, 0, 0, -0x80, -0x80, 1);
     }
 
-    JGeometry::TVec3f center;
-    getScreenCenter(center, *(JGeometry::TVec3f*)((char*)this_ + 0xc));
-    *(void**)((char*)this_ + 0x2a8) = SpawnParticleEffect(*(s32*)((char*)this_ + 4), &center, 1.0f, 0x274, 0, 0, 0, 0, 1);
+    JGeometry::TVec3f screenCenter;
+    getScreenCenter(screenCenter, *(JGeometry::TVec3f*)((char*)this_ + 0xc));
+    *(void**)((char*)this_ + 0x2a8) = SpawnParticleEffect(*(s32*)((char*)this_ + 4), &screenCenter, 1.0f, 0x274, 0, 0, 0, 0, 1);
 
     findActiveActor((void**)((char*)this_ + 0x250), 'EOWL');
     findEndm((void**)((char*)this_ + 0x254));
