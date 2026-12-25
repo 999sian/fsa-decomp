@@ -2804,15 +2804,33 @@ static inline u16 dashGetTile8025(u8* p, JGeometry::TVec3<f32>& check) {
     }
     return tile;
 }
-static inline u16 dashGetTile8025_ret(u8* p, JGeometry::TVec3<f32>& check) {
-    if (playerRoomFlag(p)) {
+static inline u16 dashGetTile8025_r1(u8* p, JGeometry::TVec3<f32>& check) {
+    u16 tile;
+    s32 room = S32(p, 0x3b4);
+    if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
         fn_8024B298(p, 2, &check);
         check.y += lbl_805400C8;
-        return getMapCellType(&check, S32(p, 0x3b4));
+        tile = getMapCellType(&check, S32(p, 0x3b4));
+    } else {
+        tile = getMapCellType(p + 8, S32(p, 0x3b4));
     }
-    return getMapCellType(p + 8, S32(p, 0x3b4));
+    return tile;
 }
-static inline bool dashScanAhead8025_xy(u8* p, JGeometry::TVec3<f32>& scan, JGeometry::TBox2<f32>& bounds) {
+static inline u16 dashGetTile8025_r2(u8* p, JGeometry::TVec3<f32>& check) {
+    s32 room = S32(p, 0x3b4);
+    u16 tile;
+    if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
+        fn_8024B298(p, 2, &check);
+        check.y += lbl_805400C8;
+        tile = getMapCellType(&check, S32(p, 0x3b4));
+    } else {
+        tile = getMapCellType(p + 8, S32(p, 0x3b4));
+    }
+    return tile;
+}
+static inline bool dashScanAhead8025_mm1(u8* p, JGeometry::TVec3<f32>& scan, JGeometry::TBox2<f32>& bounds) {
+    f32 minY;
+    f32 maxX;
     scan = V3(p, 8);
     bool found = 0;
     s32 id = S32(p, 0x3b4);
@@ -2824,8 +2842,10 @@ static inline bool dashScanAhead8025_xy(u8* p, JGeometry::TVec3<f32>& scan, JGeo
         box = (JGeometry::TBox2<f32>*)(mgr + 0xdc);
     bounds = *box;
     bounds.i.x -= lbl_8054012C;
-    bounds.i.y -= lbl_8054012C;
-    bounds.f.x += lbl_8054012C;
+    minY = bounds.i.y - lbl_8054012C;
+    bounds.i.y = minY;
+    maxX = bounds.f.x + lbl_8054012C;
+    bounds.f.x = maxX;
     bounds.f.y += lbl_8054012C;
     while (1) {
         switch (S32(p, 0x3dc)) {
@@ -2850,7 +2870,54 @@ static inline bool dashScanAhead8025_xy(u8* p, JGeometry::TVec3<f32>& scan, JGeo
         f32 x;
         f32 y;
         bool inside = 0;
-        if ((x = scan.x) >= bounds.i.x && (y = scan.y) >= bounds.i.y && x < bounds.f.x && y < bounds.f.y) inside = 1;
+        if ((x = scan.x) >= bounds.i.x && (y = scan.y) >= minY && x < maxX && y < bounds.f.y) inside = 1;
+        if (!inside) break;
+    }
+    return found;
+}
+static inline bool dashScanAhead8025_mm2(u8* p, JGeometry::TVec3<f32>& scan, JGeometry::TBox2<f32>& bounds) {
+    f32 maxX;
+    f32 minY;
+    scan = V3(p, 8);
+    bool found = 0;
+    s32 id = S32(p, 0x3b4);
+    u8* mgr = (u8*)GetAreaManager();
+    JGeometry::TBox2<f32>* box;
+    if (id < 8)
+        box = (JGeometry::TBox2<f32>*)(mgr + 0xcc);
+    else
+        box = (JGeometry::TBox2<f32>*)(mgr + 0xdc);
+    bounds = *box;
+    bounds.i.x -= lbl_8054012C;
+    minY = bounds.i.y - lbl_8054012C;
+    bounds.i.y = minY;
+    maxX = bounds.f.x + lbl_8054012C;
+    bounds.f.x = maxX;
+    bounds.f.y += lbl_8054012C;
+    while (1) {
+        switch (S32(p, 0x3dc)) {
+        case 0:
+            scan.x += lbl_805400DC;
+            if ((u16)getMapCellType(&scan, S32(p, 0x3b4)) == 0x12) found = 1;
+            break;
+        case 1:
+            scan.x -= lbl_805400DC;
+            if ((u16)getMapCellType(&scan, S32(p, 0x3b4)) == 0x13) found = 1;
+            break;
+        case 2:
+            scan.y += lbl_805400DC;
+            if ((u16)getMapCellType(&scan, S32(p, 0x3b4)) == 0x10) found = 1;
+            break;
+        case 3:
+            scan.y -= lbl_805400DC;
+            if ((u16)getMapCellType(&scan, S32(p, 0x3b4)) == 0x11) found = 1;
+            break;
+        }
+        if (found) break;
+        f32 x;
+        f32 y;
+        bool inside = 0;
+        if ((x = scan.x) >= bounds.i.x && (y = scan.y) >= minY && x < maxX && y < bounds.f.y) inside = 1;
         if (!inside) break;
     }
     return found;
@@ -3086,7 +3153,7 @@ extern "C" void fn_8025DACC(u8* p) {
             } else {
                 if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && U8(PTR(p, 0xbf0), 0xb8)) {
                     if (U8(p, 0xce8) == 0 && S32(p, 0xbac) == 0) {
-                        if (dashScanAhead8025_xy(p, scan, bounds)) {
+                        if (dashScanAhead8025_maxX(p, scan, bounds)) {
                             U8(p, 0xce8) = 1;
                             fn_80248004(p, 5, 1);
                             S32(p, 0xbac)++;
