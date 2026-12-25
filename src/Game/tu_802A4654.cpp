@@ -61,12 +61,6 @@ struct GoalDrawView {
     s32 mPlayer[4];          // 0x254
     JGeometry::TVec3f mPlayerPos[4]; // 0x264
 };
-typedef GoalDrawView Unk802A4780;
-#define m230 mState
-#define m234 mType
-#define m250 mAnimFrame
-#define m254 mPlayer
-#define m264 mPlayerPos
 
 // Draws one frame of the goal sprite sheet at `pos` on the TV screen (room < 8).
 static inline void drawGoalSprite(GoalDrawView* goal, const JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
