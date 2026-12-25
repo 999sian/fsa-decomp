@@ -495,9 +495,10 @@ void J2DAnmVtxColorFull::getColor(u8 tableIdx, u16 idx, GXColor *color) const
     }
 }
 
-void J2DAnmVtxColorKey::getColor(u8 tableIdx, u16 idx, GXColor *color) const
+// Evaluates the keyframed vertex color (r, g, b, a channels, each clamped to 0..255) at the current frame.
+void J2DAnmVtxColorKey::getColor(u8 tableIdx, u16 colorIdx, GXColor *color) const
 {
-    J3DAnmColorKeyTable *info = &mInfoTables[tableIdx][idx];
+    J3DAnmColorKeyTable *info = &mInfoTables[tableIdx][colorIdx];
     f32 val;
     switch (info->mColorInfo[0].mMaxFrame)
     {
