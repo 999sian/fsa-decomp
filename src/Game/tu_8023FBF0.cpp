@@ -3793,31 +3793,34 @@ void Player_OfferInteraction(char* p, s32 a2, s32 a3, u8 a4, u8 a5) {
 
 extern const JGeometry::TVec3<f32> gPlayerTileAheadOffsets[];
 #pragma opt_lifetimes off
-void Player_OfferInteractionInArea(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 a4, u8 a5) {
-    if (S32(p, 0xd50) <= 0 && (S32(p, 0xd44) < 0 || S32(p, 0xd44) == a3) && S32(p, 0xd3c) < 0) {
-        if (!(u8)isLinkOwner3(p) && a2 == S32(p, 0x3b4) && !fn_8025F448(p) && U8(p, 0xce8) == 0) {
+// Offers the player an interaction (handle) for this frame when the tile in front of them lies in area:
+// only when no cooldown is running, nothing else is offered or held, the player is in that room, free to act
+// and not busy (states 0xB); faceUpOnly requires facing up (direction 3).
+void Player_OfferInteractionInArea(char* p, const JGeometry::TBox2<f32>* area, s32 room, s32 handle, u8 needsCheck, u8 faceUpOnly) {
+    if (S32(p, 0xd50) <= 0 && (S32(p, 0xd44) < 0 || S32(p, 0xd44) == handle) && S32(p, 0xd3c) < 0) {
+        if (!(u8)isLinkOwner3(p) && room == S32(p, 0x3b4) && !fn_8025F448(p) && U8(p, 0xce8) == 0) {
             if (U8(p, 0x454) == 0) {
-                bool bVar1 = false;
-                if (S32(p, 0x1240) == 0xb || S32(p, 0x1244) == 0xb) bVar1 = true;
-                if (bVar1) return;
+                bool busy = false;
+                if (S32(p, 0x1240) == 0xb || S32(p, 0x1244) == 0xb) busy = true;
+                if (busy) return;
             }
-            if (a5 != 1 || S32(p, 0x3dc) == 3) {
-                JGeometry::TVec3<f32> pos;
-                pos.set(gPlayerTileAheadOffsets[S32(p, 0x3dc)]);
-                pos += V3(p, 8);
-                pos.z = 0.0f;
+            if (faceUpOnly != 1 || S32(p, 0x3dc) == 3) {
+                JGeometry::TVec3<f32> ahead;
+                ahead.set(gPlayerTileAheadOffsets[S32(p, 0x3dc)]);
+                ahead += V3(p, 8);
+                ahead.z = 0.0f;
                 JGeometry::TBox2<f32> box;
                 box.i.setAll(0.0f);
-                box.i.y = pos.y;
-                box.i.x = pos.x;
-                box.f.x = pos.x;
-                box.f.y = pos.y;
+                box.i.y = ahead.y;
+                box.i.x = ahead.x;
+                box.f.x = ahead.x;
+                box.f.y = ahead.y;
                 if (box.i.x <= area->i.x) box.i.x = area->i.x;
-                if (pos.y <= area->i.y) box.i.y = area->i.y;
+                if (ahead.y <= area->i.y) box.i.y = area->i.y;
                 box.f.setMin(area->f);
                 if (box.isValid()) {
-                    S32(p, 0xd3c) = a3;
-                    U8(p, 0xd4e) = a4;
+                    S32(p, 0xd3c) = handle;
+                    U8(p, 0xd4e) = needsCheck;
                 }
             }
         }
