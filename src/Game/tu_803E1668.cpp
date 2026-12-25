@@ -3278,8 +3278,8 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     MenuFadePart803E(self, 8, frameNames, 0x2cb, 11, lbl_80543664);
     MenuFadePart803E(self, 8, headNames, 0x2d6, 6, lbl_80543664);
     MenuFadePart803E(self, 8, bodyNames, 0x2dc, 34, lbl_80543664);
-    for (int i = 0; i < 4; i++) {
-        MenuFadePartRow803E(self, 8, playerRows[0], i, 0x2fe, 9, lbl_80543664);
+    for (int i = 0; i < 4; i++, playerRows++) {
+        MenuFadePartRow803E(self, 8, *playerRows, i, 0x2fe, 9, lbl_80543664);
     }
     ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3032ULL))->setFont(MenuFont803E());
     ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3031ULL))->setFont(MenuFont803E());
