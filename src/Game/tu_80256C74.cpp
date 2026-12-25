@@ -78,7 +78,7 @@ s32 fn_802415CC(void*);
 u8 Player_IsLinked(void*);
 s32 Player_GetLinkTargetIndex(void*);
 u8 fn_80230188(s32);
-u8 fn_8025F684(void*);
+u8 Player_IsCarrying(void*);
 u8 fn_8025F448(void*);
 u8 fn_802412A4(void*);
 u8 fn_8024C448(void*);
@@ -546,7 +546,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* player) {
                     goto end;
                 }
             chooseAction:
-                if (fn_8025F684(p)) {
+                if (Player_IsCarrying(p)) {
                     Player_RequestState(p, 0x14);
                 } else {
                     Player_RequestState(p, 0x46);
@@ -604,7 +604,7 @@ extern "C" BOOL fn_80257DB4(u8* p) {
     if (fn_80270A8C(p)) {
         return FALSE;
     }
-    if (fn_8025F684(p) && fn_802416C4(p) != 7) {
+    if (Player_IsCarrying(p) && fn_802416C4(p) != 7) {
         return FALSE;
     }
     if (fn_8025F448(p)) {

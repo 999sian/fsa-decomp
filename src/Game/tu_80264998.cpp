@@ -333,7 +333,7 @@ extern "C" void fn_80265DB0(char* p)
 extern "C" u8 Player_GetField_0x454(char* p);
 extern "C" u8 fn_80241230(char* p);
 extern "C" void fn_80268194(char* p);
-extern "C" u8 fn_8025F684(char* p);
+extern "C" u8 Player_IsCarrying(char* p);
 extern "C" void fn_80267018(char* p);
 extern "C" void fn_802670CC(char* p);
 extern "C" void fn_802671C8(char* p);
@@ -494,7 +494,7 @@ extern "C" void fn_80265E88(char* p)
         break;
     case 27:
         if (*(unsigned char*)(p + 0x43f) != 0) break;
-        if (fn_8025F684(p)) {
+        if (Player_IsCarrying(p)) {
             PLAYER_ANIM4(p, 0x2c0, 0x2c4, 0x2c8, 0x2cf);
             *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
         } else if (*(unsigned char*)(p + 0x3fd) == 0) {
@@ -521,7 +521,7 @@ extern "C" void fn_80265E88(char* p)
         } else if (*(unsigned char*)(p + 0xcec) == 1) {
             PLAYER_ANIM4(p, 0x33a, 0x33d, 0x340, 0x343);
             *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
-        } else if (fn_8025F684(p)) {
+        } else if (Player_IsCarrying(p)) {
             PLAYER_ANIM4(p, 0x2c0, 0x2c4, 0x2c8, 0x2cf);
             *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
         } else {
@@ -537,7 +537,7 @@ extern "C" void fn_80265E88(char* p)
         break;
     case 32:
     case 33:
-        if (fn_8025F684(p)) {
+        if (Player_IsCarrying(p)) {
             PLAYER_ANIM4(p, 0x2c0, 0x2c4, 0x2c8, 0x2cf);
             *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
         } else if (*(unsigned char*)(p + 0x3fd) == 1) {
@@ -550,7 +550,7 @@ extern "C" void fn_80265E88(char* p)
         break;
     case 34:
     case 35:
-        if (fn_8025F684(p)) {
+        if (Player_IsCarrying(p)) {
             PLAYER_ANIM4(p, 0x2c0, 0x2c4, 0x2c8, 0x2cf);
             *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
         } else {
@@ -575,7 +575,7 @@ extern "C" void fn_80265E88(char* p)
         fn_802671C8(p);
         break;
     case 36:
-        if (fn_8025F684(p)) {
+        if (Player_IsCarrying(p)) {
             PLAYER_ANIM4(p, 0x2c0, 0x2c4, 0x2c8, 0x2cf);
             *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
         } else if (*(unsigned char*)(p + 0x3fd) == 1) {
@@ -585,7 +585,7 @@ extern "C" void fn_80265E88(char* p)
         }
         break;
     case 37:
-        if (fn_8025F684(p)) {
+        if (Player_IsCarrying(p)) {
             PLAYER_ANIM4(p, 0x2c0, 0x2c4, 0x2c8, 0x2cf);
             *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
         } else {
@@ -721,7 +721,7 @@ extern "C" void fn_80265E88(char* p)
     case 77:
         if (*(unsigned char*)(p + 0x3fc) != 0) {
             *(unsigned short*)(p + 0x3c4) = 0x121;
-        } else if (fn_8025F684(p)) {
+        } else if (Player_IsCarrying(p)) {
             PLAYER_ANIM4(p, 0x36d, 0x36f, 0x371, 0x373);
             *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
         } else {

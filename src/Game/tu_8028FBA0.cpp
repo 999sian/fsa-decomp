@@ -92,7 +92,7 @@ void fn_8024BAEC(char*);
 s32 fn_8024EFA0(char*, u8);
 void PlayPlayerSound(char*, s32);
 bool Player_RequestState(char*, s32);
-int fn_8025F684(char*);
+int Player_IsCarrying(char*);
 void fn_803037D4(s32, s32);
 bool Player_IsLinked(char*);
 bool fn_80290070(char*, s32, const JGeometry::TVec3<f32>*, const JGeometry::TVec3<f32>*, s32);
@@ -1243,7 +1243,7 @@ void fn_80292820(char* p) {
                 r = Player_RequestState(p, 0x33);
             } else if (U8(p, 0xcf0) == 1) {
                 r = Player_RequestState(p, 0x3e);
-            } else if ((u8)fn_8025F684(p)) {
+            } else if ((u8)Player_IsCarrying(p)) {
                 r = Player_RequestState(p, 0x12);
             } else {
                 r = Player_RequestState(p, 0);
@@ -1267,7 +1267,7 @@ void fn_80292944(char* p) {
     F32(p, 0x2f8) = F32(p, 0xc);
     F32(p, 0x2fc) = F32(p, 0x10);
     F32(p, 0x2fc) += lbl_805405A8;
-    if ((u8)fn_8025F684(p)) {
+    if ((u8)Player_IsCarrying(p)) {
         s32 actorId = S32(p, 0xd68);
         if (actorId >= 0) {
             Actor* actor = ActorPool_GetByHandle(GetActorPool(), actorId);
@@ -1402,7 +1402,7 @@ extern "C" void fn_80292ECC(char* player) {
         if (U8(player, WARP_FRAMES) >= WARP_ARRIVE_RESUME_FRAME) {
             F32(player, WARP_POSITION_Z) = lbl_805405B4;
             U8(player, WARP_STATE_LOCKED) = 0;
-            if ((u8)fn_8025F684(player)) Player_RequestState(player, 0x12);
+            if ((u8)Player_IsCarrying(player)) Player_RequestState(player, 0x12);
             else Player_RequestState(player, 0);
             S32(player, 0x3dc) = 2;
             S32(player, 0x3e8) = 2;
@@ -1426,7 +1426,7 @@ void fn_802932BC(char* p) {
     F32(p, 0x2f8) = F32(p, 0xc);
     F32(p, 0x2fc) = F32(p, 0x10);
     F32(p, 0x2fc) += lbl_805405A8;
-    if ((u8)fn_8025F684(p)) {
+    if ((u8)Player_IsCarrying(p)) {
         s32 actorId = S32(p, 0xd68);
         if (actorId >= 0) {
             Actor* actor = ActorPool_GetByHandle(GetActorPool(), actorId);
@@ -1519,7 +1519,7 @@ extern "C" void fn_802935A4(char* self)
 		r = Player_RequestState(self, 0x33);
 	} else if (*(u8*)(self + 0xcf0) == 1) {
 		r = Player_RequestState(self, 0x3e);
-	} else if ((u8)fn_8025F684(self)) {
+	} else if ((u8)Player_IsCarrying(self)) {
 		r = Player_RequestState(self, 0x12);
 	} else {
 		r = Player_RequestState(self, 0);
@@ -1638,7 +1638,7 @@ void fn_80293900(char* p) {
       }
       if (r <= 0) {
         Player_RequestState(p, 0x33);
-      } else if ((u8)fn_8025F684(p)) {
+      } else if ((u8)Player_IsCarrying(p)) {
         if (Player_RequestState(p, 0x12) && S32(p, 0xcf4) == 9) {
           S32(p, 0x464) = 0xb4;
         }
@@ -1839,7 +1839,7 @@ extern "C" void fn_80293FE4(char* player) {
             else Player_RequestState(player, 0x4a);
         } else if (U8(player, 0xcec) == 1) {
             Player_RequestState(player, 0xb);
-        } else if ((u8)fn_8025F684(player)) {
+        } else if ((u8)Player_IsCarrying(player)) {
             Player_RequestState(player, 0x12);
         } else {
             Player_RequestState(player, 0);
@@ -1870,7 +1870,7 @@ animate:
         } else {
             ((PlayerAreaTransition*)player)->mAnimFrame = 2;
         }
-    } else if ((u8)fn_8025F684(player)) {
+    } else if ((u8)Player_IsCarrying(player)) {
         fn_8026152C(player, 0);
     } else {
         fn_8027EE84(player);
@@ -2029,7 +2029,7 @@ void fn_802948C0(char* p) {
         } else {
             U8(p, 0x3f9) = 2;
         }
-    } else if ((u8)fn_8025F684(p)) {
+    } else if ((u8)Player_IsCarrying(p)) {
         fn_8026152C(p, 0);
     } else {
         fn_8027EE84(p);

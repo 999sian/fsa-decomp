@@ -704,7 +704,7 @@ s32 fn_8023725C(s32);
 void fn_8023764C(s32, s32);
 s32 fn_80230E1C(s32, u8);
 u8 fn_8025F448(char*);
-u8 fn_8025F684(char*);
+u8 Player_IsCarrying(char*);
 u8 fn_8024F63C(char*);
 u8 fn_80250D30(char*);
 u8 fn_80250090(char*);
@@ -4015,7 +4015,7 @@ set_down:
             } else {
                 U16(player, 0x450) = 0x1f4;
             }
-        } else if (fn_8025F684(player)) {
+        } else if (Player_IsCarrying(player)) {
             s32 dir = S32(player, 0x3dc);
             if (dir == 0) {
                 U16(player, 0x450) = 0x2c0;
@@ -5226,10 +5226,10 @@ void Player_Update(char* p) {
     if (S32(p, 0x1240) == 0xe) {
         return;
     }
-    JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
     if (playerShareMode(p) == 4) {
         return;
     }
+    JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
     if ((S32(p, 0xd60) >= 0 && S32(p, 0xd9c) < 0 && S32(p, 0xdac) < 0) || U8(p, 0x1216)) {
         bool blocked;
         if (playerFollowsLink(p)) {
@@ -5311,8 +5311,8 @@ void Player_Update(char* p) {
     if (U8((char*)GetAreaManager(), 0x131df + room)) return;
     if (!fn_802341D0(S32(p, 4))) return;
 
-    f32 x = 0.0f;
-    f32 y = 0.0f;
+    f32 x = lbl_80540034;
+    f32 y = x;
     for (s32 i = 0; i < 4; ++i) {
         if (!Player_IsEnabled(i) || !isSamePlayerGroup(i, S32(p, 4))) continue;
         if (fn_8022D930(i) || fn_8022D894(i) || (u8)fn_8022D9CC(i)) {

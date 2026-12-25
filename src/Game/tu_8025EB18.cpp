@@ -530,7 +530,7 @@ extern "C" s32 fn_8025F668(char* p) {
     return -1;
 }
 
-extern "C" int fn_8025F684(char* p) {
+extern "C" int Player_IsCarrying(char* p) {
     return (u8)(U8(p, 0xd64) == 1);
 }
 

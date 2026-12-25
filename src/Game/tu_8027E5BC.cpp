@@ -1523,7 +1523,7 @@ extern "C" const f32 lbl_805403C4, lbl_805403C8, lbl_805403CC, lbl_805403D0, lbl
 extern "C" bool fn_80301CD0(s32);
 extern "C" void ResetPlayerFade(s32);
 extern "C" bool fn_8025190C(char*, u8);
-extern "C" bool fn_8025F684(char*);
+extern "C" bool Player_IsCarrying(char*);
 extern "C" bool fn_8022C3AC(s32);
 extern "C" void fn_80290D58(char*);
 extern "C" void fn_80282178(char* p) {
@@ -1587,7 +1587,7 @@ Player_RequestState(p,0x4e);
 F32(p,0x10)=lbl_80540360;
 } else {
 if(F32(p,0x348)>=lbl_80540360 && (fn_802518AC(p,1) || !playerBoxContains(box,VEC(p,8)))) {
-if(fn_8025F684(p)) Player_RequestState(p,0x12); else Player_RequestState(p,0);
+if(Player_IsCarrying(p)) Player_RequestState(p,0x12); else Player_RequestState(p,0);
 F32(p,0x10)=lbl_80540360;
 } else F32(p,0x10)=1.25f;
 }
@@ -1597,7 +1597,7 @@ F32(p,0x34c)-=0.25f;
 if(F32(p,0x34c)<limit) F32(p,0x34c)=limit;
 }
 if(F32(p,0x10)<lbl_80540360) {
-if(fn_8025F684(p)) Player_RequestState(p,0x12); else Player_RequestState(p,0);
+if(Player_IsCarrying(p)) Player_RequestState(p,0x12); else Player_RequestState(p,0);
 F32(p,0x10)=lbl_80540360;
 }
 }
@@ -1645,7 +1645,7 @@ if(F32(p,0x384) > -0.1f) F32(p,0x384)=-0.1f;
 if(!U8(p,0xce8) && fn_8022C3AC(S32(p,4))) Player_RequestState(p,5);
 }
 fn_802685D4(p);
-if(fn_8025F684(p)) {
+if(Player_IsCarrying(p)) {
 F32(p,0x2f4)=lbl_80540360;
 F32(p,0x2f8)=lbl_80540360;
 F32(p,0x2fc)=18.0f;
@@ -2443,7 +2443,7 @@ void fn_802844F8(char* p) {
             fn_80248A24(p);
             if (lbl_8053A190 == player->mPlayerIndex) fn_80231368();
         } else {
-            if (fn_8025F684(p)) Player_RequestState(p, PLAYER_STATE_CARRY);
+            if (Player_IsCarrying(p)) Player_RequestState(p, PLAYER_STATE_CARRY);
             else if (player->mMoveKind == TRANSITION_MOVE_SWIM) Player_RequestState(p, PLAYER_STATE_SWIM);
             else if (player->mMoveKind == TRANSITION_MOVE_SWIM_SIDE_VIEW) Player_RequestState(p, PLAYER_STATE_SWIM_SIDE_VIEW);
             else if (player->mMoveKind == TRANSITION_MOVE_STATE_0B) Player_RequestState(p, PLAYER_STATE_0B);
@@ -2452,7 +2452,7 @@ void fn_802844F8(char* p) {
         }
     }
     if (!player->mFalling) {
-        if (fn_8025F684(p)) fn_8026152C(p, 0);
+        if (Player_IsCarrying(p)) fn_8026152C(p, 0);
         else if (player->mMoveKind == TRANSITION_MOVE_WALK) {
             player->mAnimTimer++;
             if (player->mAnimTimer >= TRANSITION_WALK_FRAMES) player->mAnimTimer = 0;
