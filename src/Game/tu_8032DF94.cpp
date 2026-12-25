@@ -122,16 +122,9 @@ extern "C" void fn_8032DF94(Ry02* p) {
         p->mFrame + lbl_804AB810[p->mKind], 0, 2, -1, 0, 0, 0);
 }
 
-extern "C" const f32 lbl_80541E54;
-extern "C" const f32 lbl_80541E50;
-extern "C" const f32 lbl_80541E48;
-static inline f32 bobOne() { return 1.0f; }
-static inline f32 bobRate() { return lbl_80541E48; }
-static inline f32 bobMax() { return lbl_80541E44; }
-static inline void bobRef(void* z, const s32& angle, const f32& amp, const f32& base, const f32& rate, const f32& max) {
-    ApproachClamped(z, amp * sincosTable___5JMath[(u16)angle >> 5].sin + base, rate, max);
-}
-#pragma opt_lifetimes off
+extern "C" f32 lbl_80541E54;
+extern "C" f32 lbl_80541E50;
+extern "C" f32 lbl_80541E48;
 extern "C" void fn_8032E3BC(Actor* p) {
     struct H {
         static inline void bob(Actor* p) {
