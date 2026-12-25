@@ -210,7 +210,23 @@ struct ArrwTables {
     s32 directions[4];
     s32 frames[32];
 };
-extern const u8 lbl_804A0530[];
+struct ArrwOffset {
+    f32 x;
+    f32 y;
+};
+static ArrwOffset lbl_804A0530[4] = {
+    { 12.0f, 0.0f },
+    { -12.0f, 0.0f },
+    { 0.5f, 12.0f },
+    { 0.5f, -12.0f },
+};
+static s32 sArrwDirections[4] = { 0, 2, 1, 3 };
+static s32 sArrwFrames[4][8] = {
+    { 8, 9, 8, 9, 4, 8, 4, 0 },
+    { 10, 11, 10, 11, 5, 11, 5, 0 },
+    { 12, 13, 12, 13, 6, 12, 6, 0 },
+    { 14, 15, 14, 15, 7, 14, 7, 0 },
+};
 extern const s32 lbl_804662FC[];
 extern const f32 lbl_8053D7C8;
 extern const f32 lbl_8053D7CC;
@@ -238,7 +254,6 @@ extern "C" void Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void JPAGetXYZRotateMtx__FsssPA4_f(s16,s16,s16,void*);
-#pragma opt_propagation off
 extern "C" void fn_80165730(char* p) {
  const ArrwTables* table=(const ArrwTables*)lbl_804A0530;
  JGeometry::TVec3<f32> pos;
