@@ -1354,10 +1354,11 @@ extern "C" void fn_80411230(u8* self) {
 	fn_8013B490(lbl_8053AB10);
 	s32 slot = *(s32*)(self + 0x340);
 	s32 st;
+	f32 posX;
+	f32 x;
 	if (slot < 7 && !Tu411SlotDone(slot) &&
 	    (Tu411ShowState(st = *(s32*)(self + 0x350)) || st == 0x13)) {
 		f32 y;
-		f32 x;
 		if ((*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->visible == 0) {
 			(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->show();
 		}
@@ -1373,8 +1374,6 @@ extern "C" void fn_80411230(u8* self) {
 		(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->move(x, y);
 	} else if (slot == 10 && *(s32*)(self + 0x348) == 2 && *(s32*)(lbl_80529DEC + 0x120) < 7 &&
 	           !Tu411SlotDone(*(s32*)(lbl_80529DEC + 0x120)) && Tu411ShowState(*(s32*)(self + 0x350))) {
-		f32 x;
-		f32 y;
 		if ((*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->visible == 0) {
 			(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->show();
 		}
@@ -1384,12 +1383,12 @@ extern "C" void fn_80411230(u8* self) {
 		f32 h = p->y1 - p->y0;
 		s32 sx = *(s32*)(lbl_80529DEC + 0x120);
 		p = (*(Screen411**)(self + 0x10))->search(0x507068753031ULL);
-		f32 w = p->x1 - p->x0;
-		y = ((f32)lbl_8048C9DC[sy].y -
+		posX = p->x1 - p->x0;
+		x = ((f32)lbl_8048C9DC[sy].y -
 		     ((f32*)getBounds__7J2DPaneFv((*(Screen411**)(self + 0x10))->search(0x4E646174613036ULL)))[1]) - h * lbl_805438C8;
-		x = ((f32)lbl_8048C9DC[sx].x -
-		     ((f32*)getBounds__7J2DPaneFv((*(Screen411**)(self + 0x10))->search(0x4E646174613036ULL)))[0]) - w * lbl_805438C8;
-		(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->move(x, y);
+		posX = ((f32)lbl_8048C9DC[sx].x -
+		        ((f32*)getBounds__7J2DPaneFv((*(Screen411**)(self + 0x10))->search(0x4E646174613036ULL)))[0]) - posX * lbl_805438C8;
+		(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->move(posX, x);
 	} else if ((*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->visible == 1) {
 		(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->hide();
 	}
