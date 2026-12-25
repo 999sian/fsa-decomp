@@ -352,7 +352,7 @@ extern "C" void fn_80267BA8(char* p);
 extern "C" void fn_80267C6C(char* p);
 extern "C" void fn_80267D30(char* p);
 extern "C" void fn_80267E18(char* p);
-extern "C" void fn_80267ECC(char* p);
+extern "C" void Player_SetState4Sprite(char* p);
 
 struct StageMgr80264998 {
     u8 flag(u32 i) { return mFlags[i]; }
@@ -414,7 +414,7 @@ extern "C" void fn_80265E88(char* p)
         *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3f9);
         break;
     case 4:
-        fn_80267ECC(p);
+        Player_SetState4Sprite(p);
         break;
     case 5:
     case 6:
@@ -644,7 +644,7 @@ extern "C" void fn_80265E88(char* p)
         *(unsigned short*)(p + 0x3c4) += *(unsigned char*)(p + 0x3fd);
         break;
     case 54:
-        fn_80267ECC(p);
+        Player_SetState4Sprite(p);
         break;
     case 57:
         fn_80267A54(p);
@@ -1296,7 +1296,7 @@ extern "C" void fn_80267E18(char* p)
 // Picks the player's sprite (0x3c4) for player state 4 from its sprite facing (0x3dc): late frames
 // (0x3fb >= 8) show a fixed pose (a different one for a Link that isn't the one being moved in the
 // single formation); earlier frames add the frame to a base chosen by the 0x45c variant.
-extern "C" void fn_80267ECC(char* player)
+extern "C" void Player_SetState4Sprite(char* player)
 {
     int facing;
     if (*(unsigned char*)(player + 0x3fb) >= 8) {
