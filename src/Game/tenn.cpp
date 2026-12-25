@@ -1048,9 +1048,10 @@ extern "C" void fn_801A17B8(void* this_) {
             if (TENN(0x25c) > 500) {
                 TENN(0x25c) = 500;
             }
-            s32 best = -1;
+            s32 best;
             s32 wins;
             s32 k;
+            best = -1;
             bestIdx = -1;
             for (k = 0; k < 4; k++) {
                 wins = p->wins[k];
