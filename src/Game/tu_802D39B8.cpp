@@ -322,8 +322,9 @@ static inline u32 IsPadConnected(int i) {
 }
 
 static inline int GetConnectedPadCount() {
+    int i;
     int count=0;
-    for (int i=0;i<4;++i) {
+    for (i=0;i<4;++i) {
         if (IsPadConnected(i)==1) count++;
     }
     return count;
@@ -410,10 +411,7 @@ extern "C" void fn_802D3D48(char* p) {
         }
     } else {
         fn_80134DC0();
-        int count=0;
-        for (int i=0;i<4;++i) {
-            if (IsPadConnected(i)==1) count++;
-        }
+        int count=GetConnectedPadCount();
         int shift;
         int two;
         two=0;
