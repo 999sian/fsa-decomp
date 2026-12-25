@@ -49,19 +49,22 @@ extern const f32 lbl_8054126C;
 
 // near-match (98.6%): search id copy and float regs in the overlap test differ
 #pragma opt_propagation off
-extern "C" u8 Mjgr_TryUnlockWithKey(char* p) {
+// MJGR: looks for a KEY0 actor in state 6 on the same plane whose hitbox overlaps ours.
+// If one is found, kills our emitters, plays the unlock effects and sound, uses up the key
+// and sets our clear flag; returns 1 then, 0 if no key overlaps.
+extern "C" u8 Mjgr_TryUnlockWithKey(char* self) {
     char* key;
     s32 found;
-    s32 id = -1;
-    JGeometry::TVec2<f32> org(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-    JGeometry::TBox2<f32>* hb = (JGeometry::TBox2<f32>*)(p + 0x60);
-    hb->set(lbl_80541260, lbl_80541260, lbl_80541264, lbl_80541264);
-    JGeometry::TBox2<f32> me(*hb);
-    me.addPos(org);
-    JGeometry::TVec3<f32> pos;
+    s32 handle = -1;
+    JGeometry::TVec2<f32> origin(*(f32*)(self + 0xc), *(f32*)(self + 0x10));
+    JGeometry::TBox2<f32>* hitbox = (JGeometry::TBox2<f32>*)(self + 0x60);
+    hitbox->set(lbl_80541260, lbl_80541260, lbl_80541264, lbl_80541264);
+    JGeometry::TBox2<f32> myBox(*hitbox);
+    myBox.addPos(origin);
+    JGeometry::TVec3<f32> keyPos;
     while (true) {
-        found = ActorPool_FindNextOfType(GetActorPool(), 'KEY0', id);
-        id = found;
+        found = ActorPool_FindNextOfType(GetActorPool(), 'KEY0', handle);
+        handle = found;
         if (found < 0) {
             return 0;
         }
@@ -69,59 +72,60 @@ extern "C" u8 Mjgr_TryUnlockWithKey(char* p) {
         if (key == 0 || *(s32*)(key + 0x280) != 6) {
             continue;
         }
-        pos = *(JGeometry::TVec3<f32>*)(key + 0xc);
-        if (pos.z != lbl_80541268) {
+        keyPos = *(JGeometry::TVec3<f32>*)(key + 0xc);
+        if (keyPos.z != lbl_80541268) {
             continue;
         }
+        // Intersect the key's hitbox with ours.
         f32 x0, y0, x1, y1, px, py;
         x0 = *(f32*)(key + 0x60);
         y0 = *(f32*)(key + 0x64);
         x1 = *(f32*)(key + 0x68);
         y1 = *(f32*)(key + 0x6c);
-        px = pos.x;
-        py = pos.y;
+        px = keyPos.x;
+        py = keyPos.y;
         x0 += px;
         x1 += px;
         y0 += py;
         y1 += py;
-        if (x0 <= me.i.x) x0 = me.i.x;
-        if (y0 <= me.i.y) y0 = me.i.y;
-        if (x1 >= me.f.x) x1 = me.f.x;
-        if (y1 >= me.f.y) y1 = me.f.y;
+        if (x0 <= myBox.i.x) x0 = myBox.i.x;
+        if (y0 <= myBox.i.y) y0 = myBox.i.y;
+        if (x1 >= myBox.f.x) x1 = myBox.f.x;
+        if (y1 >= myBox.f.y) y1 = myBox.f.y;
         bool overlap = false;
         if (x1 >= x0 && y1 >= y0) overlap = true;
         if (overlap) break;
     }
-    *(s32*)(p + 0x244) = 1;
-    *(s32*)(p + 0x24c) = 20;
-    JGeometry::TVec3<f32> fx(pos);
-    if (*(void**)(p + 0x230) != 0) {
-        ReleaseEmitter(*(void**)(p + 0x230));
+    *(s32*)(self + 0x244) = 1;
+    *(s32*)(self + 0x24c) = 20;
+    JGeometry::TVec3<f32> effectPos(keyPos);
+    if (*(void**)(self + 0x230) != 0) {
+        ReleaseEmitter(*(void**)(self + 0x230));
     }
-    if (*(void**)(p + 0x234) != 0) {
-        ReleaseEmitter(*(void**)(p + 0x234));
+    if (*(void**)(self + 0x234) != 0) {
+        ReleaseEmitter(*(void**)(self + 0x234));
     }
-    if (*(void**)(p + 0x238) != 0) {
-        ReleaseEmitter(*(void**)(p + 0x238));
+    if (*(void**)(self + 0x238) != 0) {
+        ReleaseEmitter(*(void**)(self + 0x238));
     }
-    if (*(void**)(p + 0x23c) != 0) {
-        ReleaseEmitter(*(void**)(p + 0x23c));
+    if (*(void**)(self + 0x23c) != 0) {
+        ReleaseEmitter(*(void**)(self + 0x23c));
     }
-    if (*(void**)(p + 0x240) != 0) {
-        ReleaseEmitter(*(void**)(p + 0x240));
+    if (*(void**)(self + 0x240) != 0) {
+        ReleaseEmitter(*(void**)(self + 0x240));
     }
-    *(s32*)(p + 0x230) = 0;
-    *(s32*)(p + 0x234) = 0;
-    *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x23c) = 0;
-    *(s32*)(p + 0x240) = 0;
-    SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x85, 0, 0, 0, 0, 1, lbl_8054126C);
-    SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x86, 0, 0, 0, 0, 1, lbl_8054126C);
-    SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x87, 0, 0, 0, 0, 1, lbl_8054126C);
-    Actor_PlaySound(p, 0x30069, 0);
+    *(s32*)(self + 0x230) = 0;
+    *(s32*)(self + 0x234) = 0;
+    *(s32*)(self + 0x238) = 0;
+    *(s32*)(self + 0x23c) = 0;
+    *(s32*)(self + 0x240) = 0;
+    SpawnParticleEffect(*(u32*)(self + 0x4), &effectPos, 0x85, 0, 0, 0, 0, 1, lbl_8054126C);
+    SpawnParticleEffect(*(u32*)(self + 0x4), &effectPos, 0x86, 0, 0, 0, 0, 1, lbl_8054126C);
+    SpawnParticleEffect(*(u32*)(self + 0x4), &effectPos, 0x87, 0, 0, 0, 0, 1, lbl_8054126C);
+    Actor_PlaySound(self, 0x30069, 0);
     Key0_RegisterUsed(key);
-    *(u8*)(key + 0x11c) = 0;
-    Actor_SetClearFlag(p);
+    *(u8*)(key + 0x11c) = 0; // deactivate the key
+    Actor_SetClearFlag(self);
     return 1;
 }
 #pragma opt_propagation reset
