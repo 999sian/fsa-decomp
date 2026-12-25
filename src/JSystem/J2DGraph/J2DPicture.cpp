@@ -534,7 +534,8 @@ void J2DPicture::drawFullSet(f32 x, f32 y, f32 width, f32 height, Mtx* texMtx)
     }
 }
 
-void J2DPicture::draw(f32 x, f32 y, f32 width, f32 height, bool a1, bool a2, bool a3)
+// Draws the picture's textures as one quad at (x, y), size width x height, optionally mirrored and rotated.
+void J2DPicture::draw(f32 x, f32 y, f32 width, f32 height, bool mirrorX, bool mirrorY, bool rotate90)
 {
     if (isVisible() && mTextureCount != 0 && mTextures[0]) {
 
@@ -556,7 +557,7 @@ void J2DPicture::draw(f32 x, f32 y, f32 width, f32 height, bool a1, bool a2, boo
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
 
         JGeometry::TVec2<s16> coords[4];
-        setTexCoord(coords, (mTextures[0]), J2DBIND_Unk15, J2DMirror(a1 << 1 | a2), a3);
+        setTexCoord(coords, (mTextures[0]), J2DBIND_Unk15, J2DMirror(mirrorX << 1 | mirrorY), rotate90);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_POS_XYZ, GX_S16, 8);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
