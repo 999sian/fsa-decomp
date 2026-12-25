@@ -409,6 +409,21 @@ static inline void platformFillPit(Actor* a, JGeometry::TBox2f& b) {
         x += step;
     }
 }
+static inline void platformRestoreCol(Actor* a, s32 tx, f32 by, f32 step, f32& y, const u16* row) {
+    u8* p = (u8*)a;
+    s32 kind;
+    y = a->field_0C.y;
+    for (s32 j = 0; j < platformTileY[kind = *(s32*)(p + 0x234)]; j++) {
+        s32 ty = (s32)(y - by);
+        s32 tile = platformTileIndex(tx, ty);
+        if (kind != 1) {
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, (u16)(*(u16*)(p + 0x250) & 0xffff));
+        } else {
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, row[j]);
+        }
+        y += step;
+    }
+}
 static inline void platformRestoreTiles(Actor* a, JGeometry::TBox2f& b) {
     f32 bx, step, by, x, y;
     u8* p = (u8*)a;
@@ -419,21 +434,9 @@ static inline void platformRestoreTiles(Actor* a, JGeometry::TBox2f& b) {
     by = b.i.y;
     step = 16.0f;
     bx = b.i.x;
-    s32 kind;
     for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
         s32 tx = (s32)(x - bx);
-        y = a->field_0C.y;
-        const u16* row = ((const u16(*)[4])platformTiles)[i];
-        for (s32 j = 0; j < platformTileY[kind = *(s32*)(p + 0x234)]; j++) {
-            s32 ty = (s32)(y - by);
-            s32 tile = platformTileIndex(tx, ty);
-            if (kind != 1) {
-                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, (u16)(*(u16*)(p + 0x250) & 0xffff));
-            } else {
-                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, row[j]);
-            }
-            y += step;
-        }
+        platformRestoreCol(a, tx, by, step, y, ((const u16(*)[4])platformTiles)[i]);
         x += step;
     }
 }
