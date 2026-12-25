@@ -358,6 +358,7 @@ static inline int kepo_GetPadRoom(s32 i) {
 
 #pragma float_expressions on
 #pragma opt_propagation off
+#pragma optimization_level 3
 extern "C" void fn_8021923C(u8* self) {
     void Kepo_SetState(u8* self, s32 state);
     void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
@@ -475,7 +476,8 @@ extern "C" void fn_8021923C(u8* self) {
         f32 b2;
         f32 b3;
         fn_8022FEB8(box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        i = found = false;
+        found = false;
+        i = found;
         k = lbl_8053FC84;
         yOrigin = *(f32*)(self+0x10);
         xOrigin = *(f32*)(self+0xc);
@@ -620,9 +622,16 @@ extern "C" void fn_8021923C(u8* self) {
         }
         break;
     }
-    bool play = 0;
+    bool play = false;
     if(*(s32*)(self+0x248)!=10) {
-        if(kepo_IsTalkState(self)) play=true;
+        bool active = play;
+        switch (*(s32*)(self + 0x248)) {
+        case 2:
+            if (*(s32*)(self + 0x2b4) == 3) active = true;
+            break;
+        case 6: case 7: case 8: case 9: case 10: active = true; break;
+        }
+        if(active) play=true;
     }
     if(fn_8021A570(self+0x2c8,play)) {
         switch(*(s32*)(self+0x2c8)) {
