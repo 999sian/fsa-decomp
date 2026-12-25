@@ -939,6 +939,32 @@ extern "C" void fn_801E1AB4(void*, u8);
 
 
 #pragma opt_propagation off
+static inline u8 thnkCanDropAtTarget(char* p, f32& height) {
+    u8 flag = 0;
+    void* found = thnkFindTarget((ThnkWork*)p);
+    if (*(s32*)(p + 0x248) == 3 && found && *(s32*)(p + 0x2ac) == -1 &&
+        __fabsf(*(f32*)((char*)found + 0xc) - *(f32*)(p + 0xc)) < lbl_8053F4B8 &&
+        __fabsf(*(f32*)((char*)found + 0x10) - *(f32*)(p + 0x10)) < lbl_8053F4B8) {
+        height = lbl_8053F498;
+        if (*(u32*)(p + 0x230) & 0x20000) {
+            height = lbl_8053F4A0;
+        } else {
+            s32 idx = *(s32*)(p + 0x2ac);
+            if (idx >= 0 && ActorPool_GetByHandle(GetActorPool(), idx)) {
+                height = lbl_8053F4A0;
+            } else {
+                idx = *(s32*)(p + 0x2b0);
+                if (idx >= 0 && ActorPool_GetByHandle(GetActorPool(), idx)) {
+                    height = lbl_8053F4A0;
+                }
+            }
+        }
+        if (__fabsf(height - *(f32*)(p + 0x14)) < lbl_8053F488) {
+            flag = 1;
+        }
+    }
+    return flag;
+}
 extern "C" void fn_801E002C(void* this_, void* obj) {
     s32 period;
     s32 timer;
