@@ -47,6 +47,35 @@ static f32 sSpawnOffs[2][2] = {{24, -8}, {-24, -8}};
 static s32 sFramesA[2][4] = {{0, 1, 0, 1}, {8, 9, 8, 9}};
 static s32 sDelays[4] = {30, 10, 10, 10};
 static s32 sFramesB[2][2] = {{2, 3}, {10, 11}};
+// The first player frame of each pose: standing, then knocked back (6 frames each).
+static s32 sPlayerFrames[8] = {60, 61, 62, 63, 770, 776, 782, 788};
+// Body textures and their height offsets; the second half of each table is the weakened look.
+static const char* sBodyTextures[30] = {
+    "fly_0001.bti",  "fly_0003.bti",  "fly_0005.bti",  "fly_0007.bti",  "fly_0009.bti",
+    "fly_0011.bti",  "fly_0013.bti",  "fly_0015.bti",  "fly_0017.bti",  "fly_0019.bti",
+    "fly_0021.bti",  "fly_0023.bti",  "fly_0025.bti",  "fly_0027.bti",  "fly2_0001.bti",
+    "fly2_0003.bti", "fly2_0005.bti", "fly2_0007.bti", "fly2_0009.bti", "fly2_0011.bti",
+    "fly2_0013.bti", "fly2_0015.bti", "fly2_0017.bti", "fly2_0019.bti", "fly2_0021.bti",
+    "fly2_0023.bti", "fly2_0025.bti", "fly2_0027.bti", "fly_0025_geki.bti", "fly_0027_geki.bti",
+};
+static f32 sBodyTextureY[30] = {
+    -32, -32, -32, 0, 32, 32, 32, 32, 32, 32, 32, 0, 0, 0,
+    -32, -32, -32, 0, 32, 32, 32, 32, 32, 32, 32, 0, 0, 0,
+    0, 0,
+};
+static const char* sDamageTextures[28] = {
+    "damage1_1_0001.bti", "damage1_1_0003.bti", "damage1_1_0005.bti", "damage1_1_0007.bti",
+    "damage1_1_0009.bti", "damage1_1_0011.bti", "damage1_1_0013.bti", "damage1_1_0015.bti",
+    "damage1_1_0017.bti", "damage1_1_0019.bti", "damage1_1_0021.bti", "damage1_1_0023.bti",
+    "damage1_1_0025.bti", "damage1_1_0027.bti", "damage1_2_0001.bti", "damage1_2_0003.bti",
+    "damage1_2_0005.bti", "damage1_2_0007.bti", "damage1_2_0009.bti", "damage1_2_0011.bti",
+    "damage1_2_0013.bti", "damage1_2_0015.bti", "damage1_2_0017.bti", "damage1_2_0019.bti",
+    "damage1_2_0021.bti", "damage1_2_0023.bti", "damage1_2_0025.bti", "damage1_2_0027.bti",
+};
+static f32 sDamageTextureY[28] = {
+    -32, 0, 0, 32, 32, 0, 0, 0, -32, -32, 32, 32, 32, 0,
+    -32, 0, 0, 32, 32, 0, 0, 0, -32, -32, 32, 32, 32, 0,
+};
 static inline const char* grokTexture(const char* const* table,s32 index) {return table[index];}
 static inline f32 grokYOffset(const f32* table,s32 index) {return table[index];}
 extern const f32 lbl_8053DDD8;
