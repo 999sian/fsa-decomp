@@ -80,8 +80,17 @@ extern "C" void* fn_8002F294(const void* data, JKRHeap* heap) {
 }
 
 #pragma opt_common_subs off
+static inline void SetPerc8002F34C(JASDrumSet* drum, int index, JASDrumSet::TPerc* perc) {
+    drum->setPerc(index, perc);
+}
+
+static inline JASDrumSet* NewDrumSet8002F34C(JKRHeap* heap) {
+    return new (heap, 0) JASDrumSet;
+}
+
 extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
     char* base = (char*)data;
+    JASDrumSet* drum;
     if (heap == 0) {
         heap = JASDram;
     }
@@ -101,7 +110,7 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
     envt = osct + 3;
     JASOscillator::Data* oscs = (JASOscillator::Data*)new (heap, 0) char[count * 0x18];
     JASOscillator::Data* dst = oscs;
-    for (unsigned long n = count; n != 0; n--) {
+    for (unsigned long n = 0; n < count; n++, dst++) {
         dst->mTarget = *(unsigned char*)((char*)envt + 4);
         dst->_04 = *(f32*)((char*)envt + 8);
         dst->mScale = *(f32*)((char*)envt + 0x14);
@@ -109,7 +118,6 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
         dst->mTable = (JASOscillator::Point*)(copy + *(unsigned long*)((char*)envt + 0xc));
         dst->rel_table = (JASOscillator::Point*)(copy + *(unsigned long*)((char*)envt + 0x10));
         (char*)envt += 0x1c;
-        dst++;
     }
 
     envt = list;
@@ -178,7 +186,7 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
                 break;
             }
             case 0x50657263: {
-                JASDrumSet* drum = new (heap, 0) JASDrumSet;
+                drum = new (heap, 0) JASDrumSet;
                 long percCount = *p++;
                 for (unsigned long j = 0; j < percCount; j++) {
                     unsigned long percOff = *p++;
