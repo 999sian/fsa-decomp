@@ -181,9 +181,6 @@ static inline BOOL roomHasPlayer(u8* this_) {
     return FALSE;
 }
 
-static inline BOOL canRestart(u8* this_) {
-    return S32(0x23C) == 0 && (u8)roomHasPlayer(this_);
-}
 static inline u8 isPlayerHere(u8* this_) {
     return roomHasPlayer(this_);
 }
