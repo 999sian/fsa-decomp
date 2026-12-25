@@ -79,7 +79,7 @@ extern "C" Actor* fn_80146BC8(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801EF574(const char* name, s32 id, Vec* pos, DrawRec* rec);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
@@ -110,9 +110,9 @@ extern "C" void Oktm_Draw(char* this_) {
             pos.x += *(f32*)&scrollPtr->x;
             pos.y += *(f32*)&scrollPtr->y;
             fn_801EF574(lbl_80465BD8, 0x25, &pos, &rec);
-            fn_801F02BC(this_, lbl_80465BEC, 0x317, &rec, 1, 0, 0, 1.0f, 1.0f);
+            Actor_DrawSobSprite(this_, lbl_80465BEC, 0x317, &rec, 1, 0, 0, 1.0f, 1.0f);
         } else {
-            fn_801F02BC(this_, lbl_80465BD8, 0x25, &rec, 1, 0, 0, 1.0f, 1.0f);
+            Actor_DrawSobSprite(this_, lbl_80465BD8, 0x25, &rec, 1, 0, 0, 1.0f, 1.0f);
         }
         break;
     case 4:
@@ -129,10 +129,10 @@ extern "C" void Oktm_Draw(char* this_) {
         break;
     }
     case 2:
-        fn_801F02BC(this_, lbl_80465BEC, *(s32*)(this_ + 0x24c) + 0x170, &rec, 7, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_80465BEC, *(s32*)(this_ + 0x24c) + 0x170, &rec, 7, 0, 0, 1.0f, 1.0f);
         break;
     case 3:
-        fn_801F02BC(this_, lbl_80465BEC, 0x1ba, 0, 0, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_80465BEC, 0x1ba, 0, 0, 0, 0, 1.0f, 1.0f);
         break;
     }
 }

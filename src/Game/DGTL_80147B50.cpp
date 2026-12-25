@@ -168,7 +168,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s
 extern "C" void fn_80134DE4(u8* a, s32 b, s32 c);
 extern "C" u32 fn_804032E8(u32 tag, void* name);
 extern "C" void Actor_DrawTexture(void* this_, u32 id, void* param, s32 n, f32 a, f32 b, f32 c);
-extern "C" void fn_801F02BC(void* this_, void* name, s32 id, f32 a, f32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Actor_DrawSobSprite(void* this_, void* name, s32 id, f32 a, f32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" char lbl_80465D30[];
 extern "C" void* lbl_8049F698[];
 extern "C" u8 lbl_80539F60[4];
@@ -224,7 +224,7 @@ extern "C" void fn_80147B50(void* this_) {
     mode = *(u32*)(p + 0x90);
     if (mode == 2 || mode == 3) {
         if (lbl_8053AB34 == 1) {
-            fn_801F02BC(this_, lbl_80465D30, 0x176, lbl_8053D0B4, lbl_8053D0B4, 0, -1, 1, 0);
+            Actor_DrawSobSprite(this_, lbl_80465D30, 0x176, lbl_8053D0B4, lbl_8053D0B4, 0, -1, 1, 0);
         }
     } else {
         f32 x0 = *(f32*)(p + 0xc);

@@ -22,7 +22,7 @@ extern "C" const f32 lbl_80540F3C;
 extern "C" char lbl_8046E130[];
 extern "C" s32 fn_8023CB24(s32 holder);
 extern "C" u8 fn_8023CA88(s32 holder);
-extern "C" void fn_801F02BC(void* this_, void* table, u32 size, void* buf, s32 flag, f32 f1, f32 f2, u32 a, u32 b);
+extern "C" void Actor_DrawSobSprite(void* this_, void* table, u32 size, void* buf, s32 flag, f32 f1, f32 f2, u32 a, u32 b);
 
 struct YasiDrawKey {
     s32 a, b;
@@ -135,7 +135,7 @@ extern "C" void fn_802D3488(u8* param_1) {
         param.color = fn_8023CB24(*(s32*)(param_1 + 0xc8)) + 1;
         param.palette = fn_8023CA88(*(s32*)(param_1 + 0xc8));
     }
-    fn_801F02BC(param_1, lbl_8046E130, 0x28, &param, flag, lbl_80540F3C, lbl_80540F3C, 0, 1);
+    Actor_DrawSobSprite(param_1, lbl_8046E130, 0x28, &param, flag, lbl_80540F3C, lbl_80540F3C, 0, 1);
 }
 
 extern "C" const f32 lbl_80540F38;

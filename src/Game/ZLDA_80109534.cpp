@@ -68,7 +68,7 @@ extern const f32 lbl_8053C424;
 extern const f32 lbl_8053C3E8;
 extern "C" const char lbl_804642C0[];
 extern "C" void v06__5ActorFv(void* self);
-extern "C" void fn_801F02BC(void* self, const char* p, s32 a, void* tbl, s32 b, s32 c, s32 d, f32 e, f32 f);
+extern "C" void Actor_DrawSobSprite(void* self, const char* p, s32 a, void* tbl, s32 b, s32 c, s32 d, f32 e, f32 f);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 struct ZldaDrawParam {
     ZldaDrawParam() : m40(-1), m44(-1) {
@@ -310,9 +310,9 @@ extern "C" void fn_80109D78(u8* this_) {
         ((u8*)&prm.m40)[3] = (u8)(s32)(lbl_8053C41C * JMath::sincosTable_.sinLap(x));
     }
     if (*(s32*)(this_ + 0x320) == 0) {
-        fn_801F02BC(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x218, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
+        Actor_DrawSobSprite(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x218, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
     } else {
-        fn_801F02BC(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x9b, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
+        Actor_DrawSobSprite(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x9b, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
     }
 }
 

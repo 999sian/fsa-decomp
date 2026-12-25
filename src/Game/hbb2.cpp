@@ -88,7 +88,7 @@ extern "C" void* fn_801A8194(Hbb2Actor* this_, s16 freeFlag) {
 }
 
 extern const char lbl_80468518[];
-extern "C" void fn_801F02BC(void* actor, const char* file, s32 idx, f32 sx, f32 sy, DrawRec* rec, s32 a, s32 b, s32 c);
+extern "C" void Actor_DrawSobSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, DrawRec* rec, s32 a, s32 b, s32 c);
 
 struct Hbb2Mtx {
     Hbb2Mtx() {
@@ -131,7 +131,7 @@ extern "C" void fn_801A81F4(Hbb2Actor* this_) {
     rec.b1d = 2;
     mtx.setScale(this_->mScale);
     rec.w18 = &mtx;
-    fn_801F02BC(this_, lbl_80468518, this_->mAnimFrame + 0x155, 1.0f, 1.0f, &rec, 7, 0, 0);
+    Actor_DrawSobSprite(this_, lbl_80468518, this_->mAnimFrame + 0x155, 1.0f, 1.0f, &rec, 7, 0, 0);
     f32 savedX, savedY, savedZ;
     f32 scale = this_->mScale;
     f32 alpha = this_->mTrailAlpha;
@@ -161,7 +161,7 @@ extern "C" void fn_801A81F4(Hbb2Actor* this_) {
             self->pos.x = self->trail[i].x;
             self->pos.y = self->trail[i].y;
             self->pos.z = self->trail[i].z;
-            fn_801F02BC(this_, lbl_80468518, frame + 0x155, 1.0f, 1.0f, &rec, 7, 0, 0);
+            Actor_DrawSobSprite(this_, lbl_80468518, frame + 0x155, 1.0f, 1.0f, &rec, 7, 0, 0);
         }
     }
     self->pos.x = savedX;

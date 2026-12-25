@@ -320,7 +320,7 @@ static inline void fzraBob(u8* p) {
 }
 
 extern "C" void v06__5ActorFv(void* this_);
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 idx, u8* buf, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 idx, u8* buf, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern const char lbl_80464FAC[];
 extern "C" void fn_80126F1C(void* this_) {
     u8 buf[0x40];
@@ -362,7 +362,7 @@ extern "C" void fn_80126F1C(void* this_) {
         buf[0x16] = *(s32*)((char*)this_ + 0x254);
     }
 
-    fn_801F02BC(this_, lbl_80464FAC, *(s32*)((char*)this_ + 0x28c) + 0x242, buf, 0x407, 0, 0, lbl_8053CAA4, lbl_8053CAA4);
+    Actor_DrawSobSprite(this_, lbl_80464FAC, *(s32*)((char*)this_ + 0x28c) + 0x242, buf, 0x407, 0, 0, lbl_8053CAA4, lbl_8053CAA4);
 }
 
 extern "C" void v03__5ActorFv(void* this_);

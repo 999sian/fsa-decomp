@@ -84,7 +84,7 @@ extern u8* lbl_8053AB10;
 extern const char lbl_804662BC[];
 extern const char lbl_804662D0[];
 extern "C" void fn_802F86CC(void* p, void* pos, void* res, s32 id, DrawRec* rec, f32 a, f32 b);
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 
 // TRAP draw (vtable slot 6)
 extern "C" void fn_80164640(char* this_) {
@@ -98,9 +98,9 @@ extern "C" void fn_80164640(char* this_) {
             void* res = lbl_8053AAF8->res->vf18('SOB ', lbl_804662BC);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xC, res, 0x154, &rec, 1.0f, 1.0f);
         }
-        fn_801F02BC(this_, lbl_804662BC, 0x154, &rec, 0, flag, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_804662BC, 0x154, &rec, 0, flag, 0, 1.0f, 1.0f);
     } else {
-        fn_801F02BC(this_, lbl_804662D0, *(s32*)(this_ + 0x260) + 0x17A, &rec, 0, flag, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_804662D0, *(s32*)(this_ + 0x260) + 0x17A, &rec, 0, flag, 0, 1.0f, 1.0f);
     }
 }
 

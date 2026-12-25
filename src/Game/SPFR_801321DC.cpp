@@ -10,7 +10,7 @@ extern "C" void Spfr_SetState(char* a, s32 b);
 extern "C" s32 SpfrStateStartFrames[];
 extern const char lbl_80465270[];
 extern const f32 lbl_8053CD00;
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, struct SPFR_DrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, struct SPFR_DrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void fn_8022FE80(s32 a, s32 b, void* c, s32 d, s32 e);
 extern "C" void fn_8022FEB8(void* box, s32 room, void* handle, s32 a, s32 b);
 extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, void* handle, s32 b, s32 c);
@@ -598,7 +598,7 @@ extern "C" void Spfr_UpdateDemoCues(char* actor)
 extern "C" void fn_80132E18(void* param_1) {
     fn_8010DF58();
     SPFR_DrawParam param;
-    fn_801F02BC(param_1, lbl_80465270, *(s32*)((char*)param_1 + 0x260) + 0x2fb, &param, 0x407, 0, 0, lbl_8053CD00, lbl_8053CD00);
+    Actor_DrawSobSprite(param_1, lbl_80465270, *(s32*)((char*)param_1 + 0x260) + 0x2fb, &param, 0x407, 0, 0, lbl_8053CD00, lbl_8053CD00);
 }
 
 // Updates the SPFR event, including its player prompts, actor spawns, and attached effects.

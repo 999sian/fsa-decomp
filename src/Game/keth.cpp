@@ -63,7 +63,7 @@ static inline f32 kethRandFrom(void* __restrict game, int multiplier = 0x19660d)
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 a, f32 sx, f32 sy);
-extern "C" void fn_801F02BC(void* actor, const char* res, u32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 sx, f32 sy);
+extern "C" void Actor_DrawSobSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 sx, f32 sy);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern const char lbl_804660F8[];
 
@@ -136,7 +136,7 @@ extern "C" void fn_8015C8B0(Keth* keth) {
         Actor_DrawSprite(keth, lbl_804660F8, keth->mWingFrame + KETH_FIRST_IMAGE, &rec, -1, 1.0f, 1.0f);
         Actor_SyncSpriteToGba(keth->mGbaHandle, keth->mRoom, &keth->mPos, KETH_BIG_GBA_IMAGE, 0, 2, -1, 0, 0, 0);
     } else {
-        fn_801F02BC(keth, lbl_804660F8, keth->mWingFrame + KETH_FIRST_IMAGE, &rec, -1, big, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(keth, lbl_804660F8, keth->mWingFrame + KETH_FIRST_IMAGE, &rec, -1, big, 0, 1.0f, 1.0f);
     }
 }
 

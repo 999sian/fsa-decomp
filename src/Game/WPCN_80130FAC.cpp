@@ -135,7 +135,7 @@ struct WpcnDrawParam {
 extern const char lbl_8046513C[];
 extern const f32 lbl_8053CCC0;
 extern const f32 lbl_8053CCA8;
-extern "C" void fn_801F02BC(void* this_, const char* name, void* id, WpcnDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, void* id, WpcnDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 
 extern "C" void fn_8013123C(char* p) {
     WpcnDrawParam param;
@@ -156,7 +156,7 @@ extern "C" void fn_8013123C(char* p) {
     m[2][1] = zero;
     m[2][2] = one;
     param.c = m;
-    fn_801F02BC(p, lbl_8046513C, *(char**)(p + 0x240) + 0x14c, &param, 0x407, 1, 0, lbl_8053CCA8, lbl_8053CCA8);
+    Actor_DrawSobSprite(p, lbl_8046513C, *(char**)(p + 0x240) + 0x14c, &param, 0x407, 1, 0, lbl_8053CCA8, lbl_8053CCA8);
 }
 
 #include "JSystem/JGeometry/Vec.h"

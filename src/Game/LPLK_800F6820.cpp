@@ -224,7 +224,7 @@ extern "C" void fn_800F6820(char* this_) {
     v07__5ActorFv(this_);
 }
 #pragma opt_propagation reset
-extern "C" void fn_801F02BC(char* this_, void* anim, s32 idx, u8* tbl, s32 frame, s32 a, s32 b, f32 x, f32 y);
+extern "C" void Actor_DrawSobSprite(char* this_, void* anim, s32 idx, u8* tbl, s32 frame, s32 a, s32 b, f32 x, f32 y);
 extern const f32 lbl_8053BF3C;
 extern u8 lbl_80463710[];
 extern u8 lbl_80463724[];
@@ -238,12 +238,12 @@ extern "C" void fn_800F6AB4(char* this_) {
     f32 mtx[3][4];
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        fn_801F02BC(this_, lbl_80463710, *(u8*)(this_ + 0x235) + sLplkGroundFrame[*(u8*)(this_ + 0x234)], rec.ids, 0, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_80463710, *(u8*)(this_ + 0x235) + sLplkGroundFrame[*(u8*)(this_ + 0x234)], rec.ids, 0, 0, 0, 1.0f, 1.0f);
         break;
     case 2:
         *(f32*)(this_ + 0xc) += *(f32*)(this_ + 0x260);
         *(f32*)(this_ + 0x10) += *(f32*)(this_ + 0x264);
-        fn_801F02BC(this_, lbl_80463724, *(u8*)(this_ + 0x235) + sLplkFlyFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_80463724, *(u8*)(this_ + 0x235) + sLplkFlyFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
         *(f32*)(this_ + 0xc) -= *(f32*)(this_ + 0x260);
         *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x264);
         break;
@@ -267,7 +267,7 @@ extern "C" void fn_800F6AB4(char* this_) {
         mtx[2][1] = 0.0f;
         mtx[2][2] = scale;
         rec.w18 = mtx;
-        fn_801F02BC(this_, lbl_80463724, *(u8*)(this_ + 0x235) + sLplkPullFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_80463724, *(u8*)(this_ + 0x235) + sLplkPullFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
         break;
     }
     }

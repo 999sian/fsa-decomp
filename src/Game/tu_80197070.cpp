@@ -121,7 +121,7 @@ extern "C" void fn_80197EB0(u8*);
 extern "C" void fn_801979C4(u8*);
 extern "C" void fn_801976E8(u8*);
 extern "C" void Actor_DrawSprite(u8* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
-extern "C" void fn_801F02BC(u8* a, void* p2, void* p3, void* p4, void* p5, s32 p6, s32 p7, f32 f8, f32 f9);
+extern "C" void Actor_DrawSobSprite(u8* a, void* p2, void* p3, void* p4, void* p5, s32 p6, s32 p7, f32 f8, f32 f9);
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 
 struct UnkDrawRec {
@@ -181,7 +181,7 @@ extern "C" void fn_80197070(u8* enemy) {
             drawParams.b1d = 5;
             drawParams.w30 = 0x11;
             s32 spriteFrame = *(s32*)(enemy + 0x254) + drawIndices0[*(u16*)(enemy + 0x94)];
-            fn_801F02BC(enemy, (u8*)drawName0, (void*)spriteFrame, &drawParams, (void*)-1, 0, 0, lbl_8053E370, lbl_8053E370);
+            Actor_DrawSobSprite(enemy, (u8*)drawName0, (void*)spriteFrame, &drawParams, (void*)-1, 0, 0, lbl_8053E370, lbl_8053E370);
             ((u8*)&drawParams.w10)[3] = (u8)(s32)*(f32*)(enemy + 0x270);
             spriteFrame = *(s32*)(enemy + 0x254) + drawIndices0[*(u16*)(enemy + 0x94)];
             if (*(u32*)(enemy + 0x138) == 0) {

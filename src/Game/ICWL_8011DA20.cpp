@@ -3,7 +3,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JKernel/JKRArchive.h"
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
-extern "C" void fn_801F02BC(void* a, const char* name, s32 id, DrawRec* rec, s32 p5, s32 p6, s32 p7, f32 f6, f32 f7);
+extern "C" void Actor_DrawSobSprite(void* a, const char* name, s32 id, DrawRec* rec, s32 p5, s32 p6, s32 p7, f32 f6, f32 f7);
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
 extern char lbl_80464C30[];
@@ -171,11 +171,11 @@ extern "C" void fn_8011DA20(u8* wall) {
             break;
         }
         }
-    fn_801F02BC(wall, lbl_80464C44, *(s32*)(wall + 0x254) + 0x1ca, &wallDraw, 7, 0, 0, lbl_8053C8BC, lbl_8053C8BC);
+    Actor_DrawSobSprite(wall, lbl_80464C44, *(s32*)(wall + 0x254) + 0x1ca, &wallDraw, 7, 0, 0, lbl_8053C8BC, lbl_8053C8BC);
     if (*(s32*)(wall + 0x230) == 0) {
         wallDraw.b1c = 1;
     }
-    fn_801F02BC(wall, lbl_80464C44, *(s32*)(wall + 0x254) + 0x1cb, &wallDraw, 7, 0, 0, lbl_8053C8BC, lbl_8053C8BC);
+    Actor_DrawSobSprite(wall, lbl_80464C44, *(s32*)(wall + 0x254) + 0x1cb, &wallDraw, 7, 0, 0, lbl_8053C8BC, lbl_8053C8BC);
 }
 
 static inline void icwlGetBox(u8* this_, ICWLBox* box) {

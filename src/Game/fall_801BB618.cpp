@@ -196,7 +196,7 @@ struct FallDrawParam {
     }
 };
 
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, FallDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, FallDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern const char lbl_804693C4[];
 extern const f32 lbl_8053EC00;
 extern const f32 lbl_8053EC04;
@@ -276,7 +276,7 @@ extern "C" void fn_801BB618(char* this_) {
     }
     ((u8*)&param.key.a)[3] = alpha;
     f32 s = *(f32*)&lbl_8053EC08;
-    fn_801F02BC(this_, lbl_804693C4, *(s32*)(this_ + 0x280) + 0x8a, &param, 0x407, 0, 0, s, lbl_8053EC08);
+    Actor_DrawSobSprite(this_, lbl_804693C4, *(s32*)(this_ + 0x280) + 0x8a, &param, 0x407, 0, 0, s, lbl_8053EC08);
 }
 
 // Picks the route from the spawn parameter: a short leg, a long one, and a short one back.

@@ -25,7 +25,7 @@ extern "C" void* fn_80102278(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 idx, s32, s32, s32, s32, f32, f32);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 idx, s32, s32, s32, s32, f32, f32);
 extern "C" void fn_8043CB24(void* mgr, s32 t, s32 a, s32 b, s32 c, s32 d, f32, f32, f32);
 extern char lbl_80463BB8[];
 extern void* lbl_8053AED0;
@@ -35,7 +35,7 @@ extern const f32 lbl_8053C1B0;
 extern const f32 lbl_8053C1B4;
 
 extern "C" void fn_801022D8(char* p) {
-    fn_801F02BC(p, lbl_80463BB8, 0x311 + ((u8*)p)[0x235] * 2 + *(s32*)(p + 0x238), 0, 0, 0, 0, lbl_8053C1A8, lbl_8053C1A8);
+    Actor_DrawSobSprite(p, lbl_80463BB8, 0x311 + ((u8*)p)[0x235] * 2 + *(s32*)(p + 0x238), 0, 0, 0, 0, lbl_8053C1A8, lbl_8053C1A8);
     if (*(s32*)(p + 0x230) == 4 || *(s32*)(p + 0x230) == 5 || *(s32*)(p + 0x230) == 6) {
         fn_8043CB24(lbl_8053AED0, *(s32*)(p + 0x240) / 60, 0xff, 0, 2, 1, lbl_8053C1AC, lbl_8053C1B0, lbl_8053C1B4);
     }

@@ -70,7 +70,7 @@ extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_8023BCD4(s32);
 extern "C" s32 fn_8023CB24(s32 holder);
 extern "C" s32 fn_8023CA88(s32 holder);
-extern "C" s32 fn_801F02BC(void* p, const char* name, s32 id, void* param, s32 a, s32 b, s32 c, f32 f1, f32 f2);
+extern "C" s32 Actor_DrawSobSprite(void* p, const char* name, s32 id, void* param, s32 a, s32 b, s32 c, f32 f1, f32 f2);
 extern "C" s32 GetAreaManager(void);
 extern "C" void LightRenderer_DrawShadow(void* a, u32 b, void* c, Rgba802D d, f32 f);
 extern "C" void* GetActorPool(void);
@@ -254,9 +254,9 @@ extern "C" void fn_802D1DB4(char* p) {
     }
     u32 n = *(u32*)(p + 4);
     if (((YasiMgr*)GetAreaManager())->flag(n) != 0) {
-        fn_801F02BC(p, lbl_8046E100, 0x1bb + *(s32*)(p + 0x234) + *(s32*)(p + 0x238), &param, flag, 0, 1, lbl_80540ECC, lbl_80540ECC);
+        Actor_DrawSobSprite(p, lbl_8046E100, 0x1bb + *(s32*)(p + 0x234) + *(s32*)(p + 0x238), &param, flag, 0, 1, lbl_80540ECC, lbl_80540ECC);
     } else {
-        fn_801F02BC(p, lbl_8046E100, 0x21 + *(s32*)(p + 0x234) + *(s32*)(p + 0x238), &param, flag, 0, 1, lbl_80540ECC, lbl_80540ECC);
+        Actor_DrawSobSprite(p, lbl_8046E100, 0x21 + *(s32*)(p + 0x234) + *(s32*)(p + 0x238), &param, flag, 0, 1, lbl_80540ECC, lbl_80540ECC);
     }
     if (*(s32*)(p + 0x234) == 1) {
         u32 id = *(u32*)(p + 4);

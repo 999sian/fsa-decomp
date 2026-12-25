@@ -51,7 +51,7 @@ struct TlwpSave { u8 pad[0x10]; s32 cur; u8 pad2[0x7a - 0x14]; u8 mask; };
 extern TlwpSave gSaveSlots;
 extern const char lbl_804690F8[];
 extern const f32 lbl_8053EA10;
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, f32 s0, f32 s1);
 extern "C" void fn_801B4EC8(char* p);
 extern "C" void fn_801B56A0(char* p);
@@ -65,7 +65,7 @@ extern "C" void fn_801B4D0C(char* p) {
             TlwpDrawParam param;
             *(s8*)&param.color = -1;
             Actor_DrawSprite(p, lbl_804690F8, 0x431, &param, -1, lbl_8053EA10, lbl_8053EA10);
-            fn_801F02BC(p, lbl_804690F8, 0x431, &param, -1, 0, 0, lbl_8053EA10, lbl_8053EA10);
+            Actor_DrawSobSprite(p, lbl_804690F8, 0x431, &param, -1, 0, 0, lbl_8053EA10, lbl_8053EA10);
         }
         break;
     }

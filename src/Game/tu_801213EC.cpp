@@ -1266,7 +1266,7 @@ extern "C" s32 fn_80123E9C(u8* self, s32 arg, f32* data) {
 }
 
 extern "C" void v06__5ActorFv(void*);
-extern "C" void fn_801F02BC(void*, void*, s32, DrawRec*, s32, s32, s32, f32, f32);
+extern "C" void Actor_DrawSobSprite(void*, void*, s32, DrawRec*, s32, s32, s32, f32, f32);
 extern "C" void fn_80123F9C(u8* self) {
     v06__5ActorFv(self);
     if (self[0x332]) {
@@ -1297,7 +1297,7 @@ extern "C" void fn_80123F9C(u8* self) {
         }
         *((u8*)&rec.w10 + 3) = (u8)(255.0f * alpha);
     }
-    fn_801F02BC(self, self + 0x384, *(s32*)(self + 0x338) + *(s32*)(self + 0x240), &rec, 0x407, 0, 0, 1.0f, 1.0f);
+    Actor_DrawSobSprite(self, self + 0x384, *(s32*)(self + 0x338) + *(s32*)(self + 0x240), &rec, 0x407, 0, 0, 1.0f, 1.0f);
 }
 
 extern "C" void v03__5ActorFv(void* this_);

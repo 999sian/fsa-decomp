@@ -71,7 +71,7 @@ extern const f32 lbl_8053F2E4;
 extern const f32 lbl_8053F2E8;
 extern const f32 lbl_8053F2EC;
 extern const f32 lbl_8053F2F0;
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, IchlDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, IchlDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" u8 fn_801F2740(void* this_, s32 id);
 extern "C" void fn_801F3128(void* this_, IchlVec2* out);
 extern "C" u8 fn_801F329C(void* this_, s32 i);
@@ -99,7 +99,7 @@ extern "C" void fn_801DB18C(char* p) {
     IchlDrawParam param;
     param.palette = 1;
     param.color = 0;
-    fn_801F02BC(p, lbl_80469AA4, *(s32*)(p + 0x280) + 0xe3, &param, -1, 0, 0, lbl_8053F2E0, lbl_8053F2E0);
+    Actor_DrawSobSprite(p, lbl_80469AA4, *(s32*)(p + 0x280) + 0xe3, &param, -1, 0, 0, lbl_8053F2E0, lbl_8053F2E0);
 }
 
 extern "C" u8 fn_801DB2C8(char* p) {

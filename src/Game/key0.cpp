@@ -338,7 +338,7 @@ extern "C" void fn_802C1DFC(char* p) {
     *(u8*)(p + 0x11c) = 0;
 }
 
-extern "C" void fn_801F02BC(void* p, void* lbl, s32 idx, DrawRec* rec, s32 n, s32 zero, u8 flag, f32 a, f32 b);
+extern "C" void Actor_DrawSobSprite(void* p, void* lbl, s32 idx, DrawRec* rec, s32 n, s32 zero, u8 flag, f32 a, f32 b);
 extern "C" s32 fn_8023CB24(s32 id);
 extern "C" s32 fn_8023CA88(s32 id);
 extern char lbl_8046D580[];
@@ -386,7 +386,7 @@ extern "C" void fn_802C1EC4(char* p) {
         if (*(u8*)(p + 0xc4) != 0) {
             n = -1;
         }
-        fn_801F02BC(p, lbl_8046D580, iVar2 + 0x2d, &rec, n, 0, flag, lbl_80540C7C, lbl_80540C7C);
+        Actor_DrawSobSprite(p, lbl_8046D580, iVar2 + 0x2d, &rec, n, 0, flag, lbl_80540C7C, lbl_80540C7C);
         if (*(s32*)(p + 0x240) == 7) {
             *(u8*)(p + 0xc4) = 0;
         }

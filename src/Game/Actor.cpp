@@ -2962,7 +2962,7 @@ extern "C" void Actor_DrawTexture(Actor* __restrict actor, void* texture, const 
 
 #pragma opt_propagation off
 // Draw the actor sprite on the TV and update its GBA sprite with hit-stun flicker and offset.
-extern "C" void fn_801F02BC(const Actor* actor, char* spriteKey, void* frame, const Rec* drawOptions, void* shadowOptions, s32 transformMode, u8 spriteKind, f32 scaleX, f32 scaleY) {
+extern "C" void Actor_DrawSobSprite(const Actor* actor, char* spriteKey, void* frame, const Rec* drawOptions, void* shadowOptions, s32 transformMode, u8 spriteKind, f32 scaleX, f32 scaleY) {
     if (drawOptions != 0 && ((u8*)drawOptions)[0x13] == 0) {
         return;
     }

@@ -217,7 +217,7 @@ extern "C" bool fn_8021D794(char* p) {
     return *(s32*)(p + 0x248) == 5;
 }
 
-extern "C" void fn_801F02BC(char* this_, char* name, s32 id, u8* buf, s32 flags, s32 a6, s32 a7, f32 a8, f32 a9);
+extern "C" void Actor_DrawSobSprite(char* this_, char* name, s32 id, u8* buf, s32 flags, s32 a6, s32 a7, f32 a8, f32 a9);
 extern s32 lbl_8046A7C0[];
 extern char lbl_8046A7D8[];
 
@@ -278,7 +278,7 @@ extern "C" void fn_8021D7A8(char* p) {
         prm.m50 = naviIsState9(p);
         s32 id = lbl_8046A7C0[*(u8*)(p + 0x2ac)];
         id += *(s32*)(p + 0x280);
-        fn_801F02BC(p, lbl_8046A7D8, id, prm.mIdx, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
+        Actor_DrawSobSprite(p, lbl_8046A7D8, id, prm.mIdx, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
     }
 }
 

@@ -101,7 +101,7 @@ static inline bool changeState(u8* self, s32 state) {
 extern "C" s32 fn_80133B58(void) {
     struct Result {
         s32 ret;
-    } r;
+    } r, s;
     r.ret = 1;
     s32 id = fn_801F7A08(GetActorPool(), 0x43524e56);
     while (id != -1) {
@@ -112,21 +112,21 @@ extern "C" s32 fn_80133B58(void) {
         if (!changeState(actor, 2)) {
             r.ret = 0;
         }
-        r.ret = (int)r.ret;
         id = ActorPool_FindNextOfType(GetActorPool(), 0x43524e56, id);
     }
-    return (int)r.ret;
+    s = r;
+    return s.ret;
 }
 #pragma pop
 extern "C" void v06__5ActorFv(void* this_);
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, void* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, void* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern const char lbl_804652D8[];
 extern s32 lbl_804652C0[];
 extern "C" void fn_80133C6C(u8* this_) {
     v06__5ActorFv(this_);
     DrawRec rec;
     s32 frame = lbl_804652C0[*(s32*)(this_ + 0x234)];
-    fn_801F02BC(this_, lbl_804652D8, frame += *(s32*)(this_ + 0x250), &rec, 7, 0, 0, lbl_8053CD30, lbl_8053CD30);
+    Actor_DrawSobSprite(this_, lbl_804652D8, frame += *(s32*)(this_ + 0x250), &rec, 7, 0, 0, lbl_8053CD30, lbl_8053CD30);
 }
 
 extern "C" void v03__5ActorFv(void*);

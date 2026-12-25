@@ -109,13 +109,13 @@ struct SHTM_DrawParam {
 };
 extern const char lbl_8046404C[];
 extern const f32 lbl_8053C368;
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, SHTM_DrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, SHTM_DrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 
 // SHTM draw (vtable slot 6)
 extern "C" void fn_80108AEC(ShtmActor* this_) {
     v06__5ActorFv(this_);
     SHTM_DrawParam param;
-    fn_801F02BC(this_, lbl_8046404C, this_->mAnimSub.mAnimOffset + 0x17B, &param, 7, 0, 0, lbl_8053C368, lbl_8053C368);
+    Actor_DrawSobSprite(this_, lbl_8046404C, this_->mAnimSub.mAnimOffset + 0x17B, &param, 7, 0, 0, lbl_8053C368, lbl_8053C368);
 }
 
 extern "C" void v03__5ActorFv(void* this_);

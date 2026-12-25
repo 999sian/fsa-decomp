@@ -52,7 +52,7 @@ extern void* lbl_8053AB10;
 extern const f32 lbl_8053CA80;
 extern const f32 lbl_8053CA84;
 extern const f32 lbl_8053CA88;
-extern "C" void fn_801F02BC(void*, void*, s32, void*, s32, f32, f32, s32, s32);
+extern "C" void Actor_DrawSobSprite(void*, void*, s32, void*, s32, f32, f32, s32, s32);
 extern "C" void fn_802F86CC(void*, void*, s32, void*, f32, f32, s32);
 extern "C" void* fn_80125B58(u8* this_, s16 freeFlag) {
     if (this_ != 0) {
@@ -157,7 +157,7 @@ extern "C" void fn_80125CDC(u8* this_) {
         iVar1 = 0x2e6;
         break;
     }
-    fn_801F02BC(this_, lbl_80464EE8, iVar1 + *(s32*)(this_ + 0x254), local.idx, 0x407, lbl_8053CA7C, lbl_8053CA7C, 0, 0);
+    Actor_DrawSobSprite(this_, lbl_80464EE8, iVar1 + *(s32*)(this_ + 0x254), local.idx, 0x407, lbl_8053CA7C, lbl_8053CA7C, 0, 0);
 
     if (this_[0x231] != 0) {
         JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));

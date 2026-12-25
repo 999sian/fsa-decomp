@@ -1974,7 +1974,7 @@ extern "C" s8 fn_800F82CC(f32* p1, const f32* p2, f32 step) {
 extern "C" const f32 sincosTable___5JMath[];
 extern "C" const u32 lbl_8049C648[];
 extern "C" u8 lbl_80463A58[];
-extern "C" void fn_801F02BC(void* a, void* p2, void* p3, void* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7);
+extern "C" void Actor_DrawSobSprite(void* a, void* p2, void* p3, void* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7);
 extern "C" void Actor_DrawTexture(void* a, void* res, f32 x, f32 y, f32 z, void* rec, s32 n);
 extern "C" void* fn_804032E8(u32 fourcc, u32 id);
 extern "C" void fn_800F8548(void* this_) {
@@ -2036,7 +2036,7 @@ extern "C" void fn_800F8548(void* this_) {
         m[2][1] = 0.0f;
         m[2][2] = 1.5f;
         *(u32*)(rec + 0x18) = (u32)m;
-        fn_801F02BC(this_, lbl_80463A58, (void*)0x25, rec, 0, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_80463A58, (void*)0x25, rec, 0, 0, 0, 1.0f, 1.0f);
     } else {
         m[0][1] = 0.0f;
         m[0][2] = 0.0f;

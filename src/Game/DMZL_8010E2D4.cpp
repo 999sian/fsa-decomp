@@ -164,7 +164,7 @@ struct SwbmDrawParam {
     s32 m64;
     s32 m68;
 };
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 idx, SwbmDrawParam* prm, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 idx, SwbmDrawParam* prm, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 
 /* Sprite animation player (AnmSeqCtrl in tu_801D1C18.cpp). */
 struct DmzlAnim {
@@ -1594,9 +1594,9 @@ extern "C" void fn_8010F7EC(u8* this_, s32 param) {
         prm.mMtx = m;
     }
     if (param == 0x21b) {
-        fn_801F02BC(this_, lbl_8046464C, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_8046464C, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, 1.0f, 1.0f);
     } else {
-        fn_801F02BC(this_, lbl_80464660, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_80464660, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, 1.0f, 1.0f);
     }
 }
 

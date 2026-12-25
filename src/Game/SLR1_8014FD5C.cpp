@@ -48,7 +48,7 @@ extern "C" void __dt__5ActorFv(Actor*, s16);
 extern "C" void __dl__FPv(void*);
 extern u8 lbl_8049FCA0[];
 extern const f32 lbl_8053D268;
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern char lbl_80465DBC[];
 extern char lbl_80465DD0[];
 
@@ -112,10 +112,10 @@ extern "C" void fn_8014FD5C(Actor* actor)
             slr1RotMtx(transform, zero, angle, zero, scale);
             drawRecord.w18 = transform;
             if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
-                fn_801F02BC(actor, lbl_80465DBC, draw->spriteOffset + SLR1_ENEMY_BOTH2_SPRITE_BASE, &drawRecord, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
+                Actor_DrawSobSprite(actor, lbl_80465DBC, draw->spriteOffset + SLR1_ENEMY_BOTH2_SPRITE_BASE, &drawRecord, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
                 return;
             }
-            fn_801F02BC(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_SPRITE_BASE, &drawRecord, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
+            Actor_DrawSobSprite(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_SPRITE_BASE, &drawRecord, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
             return;
         }
     }
@@ -180,11 +180,11 @@ extern "C" void fn_8014FD5C(Actor* actor)
         gbaScaleMode = 1;
     }
     if (draw->variant == 1 || draw->variant == 3) {
-        fn_801F02BC(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_VARIANT_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
+        Actor_DrawSobSprite(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_VARIANT_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
     } else if (*(u32*)(base + 0x90) != 2 && *(u32*)(base + 0x90) != 3 && *(u32*)(base + 0x90) != 1) {
-        fn_801F02BC(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
+        Actor_DrawSobSprite(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
     } else {
-        fn_801F02BC(actor, lbl_80465DBC, draw->spriteOffset + SLR1_ENEMY_BOTH2_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
+        Actor_DrawSobSprite(actor, lbl_80465DBC, draw->spriteOffset + SLR1_ENEMY_BOTH2_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
     }
 }
 

@@ -11,7 +11,7 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern "C" void Actor_DrawTexture(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, f32* pos, JUtility::TColor color, f32 size);
 extern "C" void fn_80158624(void* mgr, f32* pos, void* b, GXColor color, f32 scale);
 extern u8* lbl_8053AB10;
@@ -244,7 +244,7 @@ extern "C" void fn_8018A930(char* this_) {
         if (lbl_80539FCC >= 0) {
             rec.b1d = 0;
             rec.b1c = 1;
-            fn_801F02BC(this_, lbl_804674DC, *(s32*)(this_ + 0x264) + 0x1b1, 0, 0, 0, 0, lbl_8053E0D0, lbl_8053E0D0);
+            Actor_DrawSobSprite(this_, lbl_804674DC, *(s32*)(this_ + 0x264) + 0x1b1, 0, 0, 0, 0, lbl_8053E0D0, lbl_8053E0D0);
         }
     }
 }

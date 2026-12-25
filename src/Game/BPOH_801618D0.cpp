@@ -3,7 +3,7 @@
 extern const f32 lbl_8053D6E0;
 extern const f32 lbl_8053D6E4;
 extern const char lbl_80466274[];
-extern "C" void fn_801F02BC(void*, const char*, s32, TlwpDrawParam*, s32, s32, s32, f32, f32);
+extern "C" void Actor_DrawSobSprite(void*, const char*, s32, TlwpDrawParam*, s32, s32, s32, f32, f32);
 #include "Game/SinitPoolChain.h"
 struct BPOHV {
     virtual void v0();
@@ -447,7 +447,7 @@ extern "C" void fn_80162208(BpohActor* ghost) {
         if (ghost->mType == 2) {
             drawParam.color = 3;
             drawParam.palette = 1;
-            fn_801F02BC(ghost, lbl_80466274, ghost->mColorIdx + 0x1b1, &drawParam, 0, 0, 0, lbl_8053D6C4, lbl_8053D6C4);
+            Actor_DrawSobSprite(ghost, lbl_80466274, ghost->mColorIdx + 0x1b1, &drawParam, 0, 0, 0, lbl_8053D6C4, lbl_8053D6C4);
         } else {
             drawParam.palette = 1;
             if (ghost->mColorIdx >= 3) drawParam.color = 2;

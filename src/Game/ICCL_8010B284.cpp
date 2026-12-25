@@ -235,7 +235,7 @@ struct IcclDrawParam {
     s32 m68;
 };
 extern "C" void v06__5ActorFv(void* this_);
-extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, IcclDrawParam* prm, s32 a, s32 b, s32 c, f32 s0, f32 s1);
+extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, IcclDrawParam* prm, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern const char lbl_804642F0[];
 
 extern "C" void fn_8010B648(char* p) {
@@ -264,7 +264,7 @@ extern "C" void fn_8010B648(char* p) {
     if (((JGeometry::TVec3<f32>*)(p + 0x54))->isZero()) {
         *(u8*)(p + 0x11d) = 0;
     }
-    fn_801F02BC(p, lbl_804642F0, *(s32*)(p + 0x254) + 0x19c, &prm, 7, 0, 0, lbl_8053C478, lbl_8053C478);
+    Actor_DrawSobSprite(p, lbl_804642F0, *(s32*)(p + 0x254) + 0x19c, &prm, 7, 0, 0, lbl_8053C478, lbl_8053C478);
     if (((JGeometry::TVec3<f32>*)(p + 0x54))->isZero()) {
         *(u8*)(p + 0x11d) = 1;
     }
