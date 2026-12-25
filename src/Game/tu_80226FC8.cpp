@@ -40,6 +40,13 @@ struct GateBox {
     void expand(f32 v) { f32 a=x0-v, b=y0-v, c=x1+v, d=y1+v; x0=a; y0=b; x1=c; y1=d; }
 };
 static inline int gateRoom(const u32 param) { u32 n=(param>>24)&7; int r=n+7; if (!n) r=n; return r; }
+static inline bool gateWrongDir(s32 kind, u8* actor) {
+    if ((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(actor + 0x40) >= 0.0f) return true;
+    if ((kind == 1 || kind == 2) && *(f32*)(actor + 0x40) <= 0.0f) return true;
+    if (kind == 0x17 && *(f32*)(actor + 0x3c) <= 0.0f) return true;
+    if (kind == 0x18 && *(f32*)(actor + 0x3c) >= 0.0f) return true;
+    return false;
+}
 static inline int gateDestRoom(const u32 param) { u32 n=(param>>24)&7; return !n ? (int)n : (int)(n+7); }
 struct GateRoomFlags { u8 pad[0x131df]; u8 flags[1]; u8 flag(s32 room) { return flags[room]; } };
 
@@ -381,7 +388,7 @@ static inline GateBox makeGateBox(f32 x0, f32 y0, f32 x1, f32 y1) {
 extern "C" void fn_80227F50(void* this_) {
     u8* p=(u8*)this_;
     s32 i;
-    u8* cursor=(u8*)this_;
+    u8* cursor=p;
     JGeometry::TVec3f delta;
     JGeometry::TVec3f dest;
     GateBox boxA;
@@ -457,20 +464,15 @@ extern "C" void fn_80227F50(void* this_) {
             }
             if(fn_8023B0F4(j,(f32*)&playerBox,(*(u32*)(p+0x4)),0,8.0f))
                 {
-                    int mapRoom,rawRoom;
                     u32 param=(*(u32*)(p+0x90));
-                    rawRoom=(param>>24)&7;
                     u32 kind=param&0x7f;
-                    mapRoom=rawRoom+7; if(!rawRoom) mapRoom=rawRoom;
-                    fn_802317F0(j,mapRoom,p+0xc,p+0x238,kind);
+                    fn_802317F0(j,gateDestRoom(param),p+0xc,p+0x238,kind);
                 }
         }
     } else {
         boxB.x0=x0; boxB.y0=y0; boxB.x1=x1; boxB.y1=y1; ((void(*)(u8*,GateBox*))fn_802278A8)(p,&boxB);
     }
-    int rawRoom=((*(u32*)(p+0x90))>>24)&7;
-    int mapRoom=rawRoom+7; if(!rawRoom) mapRoom=rawRoom;
-    s32 t=(u16)getMapTileId(p+0x238,mapRoom);
+    s32 t=(u16)getMapTileId(p+0x238,gateDestRoom(*(u32*)(p+0x90)));
     if(t==0x19c || t==0x19d) return;
     s32 id;
     s32 kind=(*(u32*)(p+0x90))&0x7f;
@@ -512,7 +514,7 @@ extern "C" void fn_80227F50(void* this_) {
         dest=*(JGeometry::TVec3f*)(p+0x238);
         delta.x-=(*(f32*)(p+0xc)); delta.y-=(*(f32*)(p+0x10));
         dest.add(delta);
-        fn_801F349C(actor,gateRoom((*(u32*)(p+0x90))),&dest);
+        fn_801F349C(actor,gateDestRoom((*(u32*)(p+0x90))),&dest);
     } else {
         if((*(u32*)(actor+0x1a0))==0x45535259) {
             kind=(*(u32*)(p+0x90))&0x7f;
@@ -531,7 +533,7 @@ extern "C" void fn_80227F50(void* this_) {
             }
         }
         if((*(u32*)(actor+0x1a0))==0x46495245 && (((*(u32*)(actor+0x90))>>6)&3)==1) return;
-        if(actor[0xc4]==0) fn_801F349C(actor,gateRoom((*(u32*)(p+0x90))),p+0x238);
+        if(actor[0xc4]==0) fn_801F349C(actor,gateDestRoom((*(u32*)(p+0x90))),p+0x238);
     }
 done:
     return;
