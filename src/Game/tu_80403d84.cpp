@@ -3454,6 +3454,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	return self;
 }
 #pragma opt_propagation on
+#pragma opt_common_subs reset
 #pragma opt_lifetimes reset
 
 struct T5B10 {
