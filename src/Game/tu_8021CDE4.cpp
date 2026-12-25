@@ -43,7 +43,7 @@ struct Slk2RailActor {
 
 extern "C" {
 extern const StateInfo_8021CDE4 lbl_8046A748[];
-u8 fn_801CD2F8(u32 id);
+u8 IsGbaRoom(u32 id);
 void fn_801CD150(const Vec_8021CDE4& src, void* dst);
 void fn_801CD0D0(void* src, void* dst);
 void fn_801C3B7C(void* actor, s32 anim);
@@ -62,7 +62,7 @@ void fn_8021CDE4(void* this_, s32 state) {
     p->mStateDuration = lbl_8046A748[state].mDuration;
     switch (state) {
     case 1: {
-        if (fn_801CD2F8(p->mRoomId)) {
+        if (IsGbaRoom(p->mRoomId)) {
             p->mGoalMode = 2;
             SetTarget_8021CDE4(p);
         } else {

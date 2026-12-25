@@ -9,7 +9,7 @@
 
 extern "C" void fn_801D41B8(void* this_);
 extern "C" void fn_801D3DAC(void* this_, void* p2);
-extern "C" bool fn_801CD2F8(s32 id);
+extern "C" bool IsGbaRoom(s32 id);
 extern "C" void fn_801CD150(void* src, void* dst);
 extern "C" void fn_803075AC(s32 a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" void fn_801D3CBC(void* this_) {
@@ -40,7 +40,7 @@ extern "C" void fn_801D3CBC(void* this_) {
         break;
     }
     fn_801D3DAC(this_, (void*)arg);
-    if ((*(u32*)((u8*)this_ + 0x230) & 0x10000) != 0 && !fn_801CD2F8(*(s32*)((u8*)this_ + 4))) {
+    if ((*(u32*)((u8*)this_ + 0x230) & 0x10000) != 0 && !IsGbaRoom(*(s32*)((u8*)this_ + 4))) {
         fn_801CD150((u8*)this_ + 0xc, buf);
         fn_803075AC(*(s32*)((u8*)this_ + 0x198), 8, buf, 0x176, 0, 2, -1, 0, 0, 0);
     }
@@ -139,7 +139,7 @@ extern "C" void fn_801D41B8(void* __restrict this_) {
     pos[1] = 0.0f;
     pos[2] = 0.0f;
     flag = FALSE;
-    if (fn_801CD2F8(*(s32*)((u8*)this_ + 0x56c))) {
+    if (IsGbaRoom(*(s32*)((u8*)this_ + 0x56c))) {
         f32 z, y, x;
         x = *(f32*)((u8*)this_ + 0xc);
         y = *(f32*)((u8*)this_ + 0x10);

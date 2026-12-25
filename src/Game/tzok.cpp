@@ -10,7 +10,7 @@ extern "C" s32 fn_801D0280(u8* this_, s32 idx);
 extern "C" void fn_80217484(void* p);
 extern "C" void fn_8021BA30(void* p, s16 tag);
 
-extern "C" bool fn_801CD2F8(s32 id);
+extern "C" bool IsGbaRoom(s32 id);
 extern "C" u8 fn_802046FC(void* base, void* a, void* b);
 extern "C" u8 fn_801F2618(u8* p, u8* q, u8 c);
 extern "C" u8 lbl_8053EFC0;
@@ -253,7 +253,7 @@ extern "C" void fn_80204DAC(void* this_) {
 
 extern "C" void fn_80204EB8(TzokActor* self) {
     bool outside = false;
-    if (self->m94 == 1 && !fn_801CD2F8(self->mRoom)) {
+    if (self->m94 == 1 && !IsGbaRoom(self->mRoom)) {
         s32 room = self->mRoom;
         u8* cfg = (u8*)fn_802D6A9C();
         f32* rect = (f32*)(room < 8 ? cfg + 0xcc : cfg + 0xdc);
@@ -324,7 +324,7 @@ extern "C" void fn_80204FEC(TzokActor* self) {
     struct SinCos { f32 s; f32 c; };
     ((TzokVt*)self)->v31();
     bool outside = false;
-    if (self->m94 == 1 && !fn_801CD2F8(self->mRoom)) {
+    if (self->m94 == 1 && !IsGbaRoom(self->mRoom)) {
         s32 room = self->mRoom;
         u8* cfg = (u8*)fn_802D6A9C();
         f32* rect = (f32*)(room < 8 ? cfg + 0xcc : cfg + 0xdc);
@@ -415,7 +415,7 @@ extern "C" void fn_802051AC(char* this_, int param_2) {
     }
     s32 r;
     bool outside = false;
-    if (*(u16*)(p + 0x94) == 1 && !fn_801CD2F8(*(s32*)(p + 4))) {
+    if (*(u16*)(p + 0x94) == 1 && !IsGbaRoom(*(s32*)(p + 4))) {
         r = *(s32*)(p + 4);
         u8* g = (u8*)fn_802D6A9C();
         f32* box;
@@ -825,7 +825,7 @@ extern "C" void* fn_80206810(u8* self) {
     return self;
 }
 
-extern "C" bool fn_801CD2F8(s32 id);
+extern "C" bool IsGbaRoom(s32 id);
 
 struct TzokRect { f32 x0, y0, x1, y1; };
 
@@ -846,7 +846,7 @@ extern "C" BOOL fn_8020609C(const TzokActor* self) {
     const TzokActor* actor = self;
     r = FALSE;
     if (state == 1) {
-        if (!fn_801CD2F8(actor->mRoom)) {
+        if (!IsGbaRoom(actor->mRoom)) {
             room = actor->mRoom;
             u8* cfg = (u8*)fn_802D6A9C();
             f32* rect = (f32*)(room < 8 ? cfg + 0xcc : cfg + 0xdc);
@@ -933,7 +933,7 @@ extern "C" void fn_80206168(char* p) {
     bool b;
 
     if (*(u32*)(p + 0x344) != 0) {
-        b = fn_801CD2F8(*(s32*)(p + 4));
+        b = IsGbaRoom(*(s32*)(p + 4));
         {
             u32 lim = RandomInt(0x1f) + 0x14;
             x = *(u32*)(p + 0x344);

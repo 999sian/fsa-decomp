@@ -84,7 +84,7 @@ extern "C" void fn_801CDCD0(u8* this_, u32 id, const JGeometry::TVec3<f32>& pos,
 }
 
 extern "C" s32 fn_801F3D94(void* this_, u8 flag);
-extern "C" s32 fn_801CD2F8(s32 room);
+extern "C" s32 IsGbaRoom(s32 room);
 #pragma opt_propagation off
 extern "C" void fn_801CDD58(ItemBase* this_) {
     s32 oldD8;
@@ -143,7 +143,7 @@ extern "C" void fn_801CDD58(ItemBase* this_) {
         }
         this_->v37(flag2);
     }
-    if (!(u8)fn_801CD2F8(*(s32*)((u8*)this_ + 4))) {
+    if (!(u8)IsGbaRoom(*(s32*)((u8*)this_ + 4))) {
         this_->v38();
     }
 }

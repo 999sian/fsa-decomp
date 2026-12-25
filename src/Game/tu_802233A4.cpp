@@ -343,7 +343,7 @@ void fn_802238CC(const Actor_802238CC* this_) {
 
 extern "C" void fn_801D22A0(void* anim, s32 idx, s32 a);
 extern "C" s32 SpawnParticleEffect(u32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" u8 fn_801CD2F8(s32 room);
+extern "C" u8 IsGbaRoom(s32 room);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7884(void* mgr, u32 kind, s32 room);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -378,7 +378,7 @@ extern "C" void fn_80223AD8(void* actor, s32 nextState) {
         velocity->scale(1.2f);
         *(f32*)(actorBytes + 0x44) = 4.0f;
         AnmSeqCtrl_SetSeq(actorBytes + 0x270, *(s32*)(actorBytes + 0x98) + 0xc, 0, 0);
-        if (!fn_801CD2F8(*(s32*)(actorBytes + 0x4))) {
+        if (!IsGbaRoom(*(s32*)(actorBytes + 0x4))) {
             s32 leafHandle = fn_801F7884(GetActorPool(), 'LFGN', *(s32*)(actorBytes + 0x4));
             if (leafHandle >= 0) {
                 void* leafActor = ActorPool_GetByHandle(GetActorPool(), leafHandle);

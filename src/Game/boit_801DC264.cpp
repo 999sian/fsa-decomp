@@ -2,7 +2,7 @@
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
 #include "JSystem/JGeometry.h"
-extern "C" bool fn_801CD2F8(s32 id);
+extern "C" bool IsGbaRoom(s32 id);
 extern "C" void fn_80307AC8(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c);
 extern "C" void fn_801F02BC(void* actor, void* res, u32 id, void* rec, s32 p5, u32 p6, u32 p7, f32 a, f32 b);
 extern "C" void fn_801F2DB4(void* actor, u32 a, u32 b, u32 c);
@@ -167,7 +167,7 @@ extern "C" void fn_801DC758(void* thisPtr)
 }
 
 extern "C" void fn_801DC2D4(u8* this_) {
-    if (fn_801CD2F8(*(s32*)(this_ + 0x4))) {
+    if (IsGbaRoom(*(s32*)(this_ + 0x4))) {
         fn_80307AC8(*(void**)(this_ + 0x198), *(u32*)(this_ + 0x4), this_ + 0xc, *(s32*)(this_ + 0x280) + 0xe3, 0, 0, -1);
     } else {
         fn_801F02BC(this_, lbl_80469AE4, *(s32*)(this_ + 0x280) + 0xe3, 0, -1, 0, 0, lbl_8053F340, lbl_8053F340);

@@ -91,7 +91,7 @@ extern "C" void fn_801F6884(void* p);
 extern "C" u8 fn_801D0B44(u8* this_, s32 i);
 extern "C" void fn_801D4C70(u8* this_);
 extern "C" void fn_801E4D74(void* this_);
-extern "C" bool fn_801CD2F8(s32 id);
+extern "C" bool IsGbaRoom(s32 id);
 extern "C" void fn_801D5D84(u8* this_, s32 state);
 extern "C" void fn_80217CD8(void* p);
 
@@ -101,19 +101,19 @@ extern "C" void fn_801D4A84(u8* this_) {
     }
     if (*(u32*)(this_ + 0x230) & 0x8000) {
         *(volatile u32*)(this_ + 0x230) &= 0xFFFF7FFF;
-        if (fn_801CD2F8(*(s32*)(this_ + 0x4))) {
+        if (IsGbaRoom(*(s32*)(this_ + 0x4))) {
             fn_801D5D84(this_, 0x15);
         } else {
             fn_801D5D84(this_, 0x17);
         }
     } else if (*(s32*)(this_ + 0x248) == 0xb) {
-        if (fn_801CD2F8(*(s32*)(this_ + 0x4))) {
+        if (IsGbaRoom(*(s32*)(this_ + 0x4))) {
             fn_801D5D84(this_, 0xf);
         } else {
             fn_80217CD8(this_ + 0x448);
             fn_801D5D84(this_, 0xc);
         }
-    } else if (fn_801CD2F8(*(s32*)(this_ + 0x4))) {
+    } else if (IsGbaRoom(*(s32*)(this_ + 0x4))) {
         switch (*(s32*)(this_ + 0x248)) {
         case 0x11:
             break;
@@ -301,7 +301,7 @@ extern "C" void fn_801D5390(u8* this_) {
         break;
     case 11:
         if (*(s32*)(this_ + 0x24c) >= 0xb4) {
-            if (fn_801CD2F8(*(s32*)(this_ + 0x4))) {
+            if (IsGbaRoom(*(s32*)(this_ + 0x4))) {
                 fn_801D5D84(this_, 0xf);
             } else {
                 fn_80217CD8(this_ + 0x448);
@@ -395,8 +395,8 @@ extern "C" void fn_801D5390(u8* this_) {
             *(s32*)(this_ + 0x4) = *(s32*)(this_ + 0x5fc);
             *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x600);
             *(JGeometry::TVec3<f32>*)(this_ + 0x18) = *(JGeometry::TVec3<f32>*)(this_ + 0x600);
-            fn_801E4790(this_, fn_801CD2F8(*(s32*)(this_ + 0x4)));
-            if (fn_801CD2F8(*(s32*)(this_ + 0x4))) {
+            fn_801E4790(this_, IsGbaRoom(*(s32*)(this_ + 0x4)));
+            if (IsGbaRoom(*(s32*)(this_ + 0x4))) {
                 this_[0x5d0] = RandomInt(4) + 3;
                 fn_80217A30(this_ + 0x448);
             } else {
@@ -406,7 +406,7 @@ extern "C" void fn_801D5390(u8* this_) {
                 fn_80217CD8(this_ + 0x448);
             }
             fn_801D5D84(this_, 0xa);
-        } else if (fn_801CD2F8(*(s32*)(this_ + 0x5fc))) {
+        } else if (IsGbaRoom(*(s32*)(this_ + 0x5fc))) {
             fn_80217874(this_ + 0x448, (f32)(0x32 - *(s32*)(this_ + 0x24c)));
         } else {
             fn_8021775C(this_ + 0x448, (f32)(0x32 - *(s32*)(this_ + 0x24c)));
@@ -780,7 +780,7 @@ extern "C" void fn_801D5B70(u8* this_) {
     if (*(s32*)(this_ + 0x24c) < *(s32*)(this_ + 0x250)) {
         return;
     }
-    if (fn_801CD2F8(*(s32*)(this_ + 0x4))) {
+    if (IsGbaRoom(*(s32*)(this_ + 0x4))) {
         if (this_[0x5d0] == 0) {
             fn_801D5D84(this_, 0x15);
         } else {
@@ -856,7 +856,7 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
         *(u32*)(p + 0x230) &= 0xFFFFFCFF;
         *(s32*)(p + 0x5b0) = -1;
         *(s32*)(p + 0xb0) = 3;
-        fn_801E4618(p, box, fn_801CD2F8(*(s32*)(p + 0x4)));
+        fn_801E4618(p, box, IsGbaRoom(*(s32*)(p + 0x4)));
         f32 dx=box[1].x-box[0].x;
         f32 dy=box[1].y-box[0].y;
         f32 cx=box[0].x+0.5f*dx;
@@ -874,7 +874,7 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
         *(f32*)(p + 0x258) = lbl_8053F0C8;
         break;
     case 10:
-        if (fn_801CD2F8(*(s32*)(p + 0x4))) {
+        if (IsGbaRoom(*(s32*)(p + 0x4))) {
             *(f32*)(p + 0x258) = lbl_8053F104;
             *(s32*)(p + 0x250) = RandomInt(0xb5) + 0xb4;
             break;
@@ -940,11 +940,11 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
         JGeometry::TVec2<f32> box[2];
         *(s32*)(p + 0x5fc) = *(s32*)(p + 0x5dc);
         *(f32*)(p + 0x608) = lbl_8053F0C8;
-        if (fn_801CD2F8(*(s32*)(p + 0x4))) {
+        if (IsGbaRoom(*(s32*)(p + 0x4))) {
             *(s32*)(p + 0x5fc) = *(s32*)(p + 0x5d8);
             *(f32*)(p + 0x608) = lbl_8053F110;
         }
-            fn_801E4618(p, box, fn_801CD2F8(*(s32*)(p + 0x5fc)));
+            fn_801E4618(p, box, IsGbaRoom(*(s32*)(p + 0x5fc)));
             *(f32*)(p + 0x600) = box[0].x + (box[1].x - box[0].x) * bogfRandFrom(lbl_8053AAF8,0x19660d);
             *(f32*)(p + 0x604) = box[0].y + (box[1].y - box[0].y) * bogfRandFrom(lbl_8053AAF8,0x19660d);
             fn_801E44CC(p, box, p + 0x600, 0);
@@ -954,7 +954,7 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
         *(f32*)(p + 0x40) = lbl_8053F0C8;
         *(f32*)(p + 0x44) = lbl_8053F0C8;
         *(u8*)(p + 0x5d1) = 0;
-        if (!fn_801CD2F8(*(s32*)(p + 0x4))) {
+        if (!IsGbaRoom(*(s32*)(p + 0x4))) {
             fn_80217A74(p + 0x448);
             fn_80217DE8(p + 0x448);
             fn_80217BC8(p + 0x448);
@@ -1171,7 +1171,7 @@ extern "C" void fn_801D4ED4(u8* this_) {
         }
     } break;
     default:
-    if (!fn_801CD2F8(*(s32*)(this_ + 0x4))) {
+    if (!IsGbaRoom(*(s32*)(this_ + 0x4))) {
         f32 v = *(f32*)(this_ + 0x14);
         if (v > lbl_8053F108) {
             v = lbl_8053F108;

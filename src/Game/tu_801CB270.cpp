@@ -172,7 +172,7 @@ extern "C" s32 fn_801CD290(s32 groupID) {
     return result;
 }
 
-extern "C" bool fn_801CD2F8(s32 id) {
+extern "C" bool IsGbaRoom(s32 id) {
     bool r = false;
     if (id >= 8) {
         r = true;

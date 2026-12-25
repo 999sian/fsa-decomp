@@ -30,7 +30,7 @@ extern f32 lbl_8053F498, lbl_8053F49C, lbl_8053F4A0, lbl_8053F4B0;
 
 
 extern "C" void fn_801CE694(void* this_);
-extern "C" u8 fn_801CD2F8(s32 owner);
+extern "C" u8 IsGbaRoom(s32 owner);
 extern "C" void* fn_80212AC0(void);
 extern "C" void fn_80212AF0(void* registry, void* posPtr);
 extern "C" void fn_801CE2BC(void);
@@ -45,7 +45,7 @@ extern "C" s32 fn_801F750C(void* mgr, void* a, s32 b);
 extern "C" s32 fn_801F7464(void* mgr, void* a, s32 b);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 RandomInt(s32 n);
-extern "C" u8 fn_801CD2F8(s32 owner);
+extern "C" u8 IsGbaRoom(s32 owner);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 static inline u8 thnk_isIdleSub(void* this_) {
@@ -145,7 +145,7 @@ extern "C" void fn_801DE740(void* this_) {
     if (flag == 0) {
         return;
     }
-    if (fn_801CD2F8(*(s32*)((char*)this_ + 0x4)) != 0) {
+    if (IsGbaRoom(*(s32*)((char*)this_ + 0x4)) != 0) {
         return;
     }
     {
@@ -1383,7 +1383,7 @@ static inline s32 thnkCollectRooms(s32* rooms) {
     s32 room;
     for(s32 i=count;i<4;++i) {
         room=fn_8023DE58(i);
-        if(fn_801CD2F8(room) && room!=8 && !fn_801E3250(room,0)) {
+        if(IsGbaRoom(room) && room!=8 && !fn_801E3250(room,0)) {
             if(fn_801F750C(GetActorPool(),(void*)room,-1)>=0 ||
                fn_801F7464(GetActorPool(),(void*)room,-1)>=0) {
                 *rooms++=room;
@@ -1452,7 +1452,7 @@ extern "C" void fn_801E0CF4(char* actor) {
             fn_801E1594(self, 0);
             return;
         }
-        if (fn_801CD2F8(work->mRoom) && fn_801CD290(work->mRoom) == 0) {
+        if (IsGbaRoom(work->mRoom) && fn_801CD290(work->mRoom) == 0) {
             fn_801E1594(self, 0);
             return;
         }

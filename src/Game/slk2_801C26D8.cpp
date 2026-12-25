@@ -191,7 +191,7 @@ extern "C" void fn_801CE32C(void* this_);
 extern "C" void fn_801CE5D4(void* this_);
 extern "C" void fn_80214CE4(void* this_);
 extern "C" void fn_80214994(void* this_);
-extern "C" u8 fn_801CD2F8(void* this_);
+extern "C" u8 IsGbaRoom(void* this_);
 extern "C" u16 getMapCellType(void* p, void* a);
 extern "C" u16 getMapTileId(void* p, void* a);
 extern "C" void fn_802A381C(void* a, void* b, void* c, s32 d);
@@ -228,7 +228,7 @@ extern "C" void fn_801C2A84(u8* this_) {
     }
     fn_80214CE4(this_ + 0x4ec);
     fn_80214994(this_ + 0x4ec);
-    if ((*(u32*)(this_ + 0x524) & 1) && !fn_801CD2F8(*(void**)(this_ + 4)) && *(f32*)(this_ + 0x14) <= lbl_8053EE08) {
+    if ((*(u32*)(this_ + 0x524) & 1) && !IsGbaRoom(*(void**)(this_ + 4)) && *(f32*)(this_ + 0x14) <= lbl_8053EE08) {
         state = *(s32*)(this_ + 0x248);
         switch (state) {
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
@@ -551,7 +551,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
             }
             fn_801C3B7C(this_, 0x11);
         } else {
-            u8 r = fn_801CD2F8(*(void**)(this_ + 4));
+            u8 r = IsGbaRoom(*(void**)(this_ + 4));
             if ((!r && *(s32*)(this_ + 0x24c) >= *(u16*)(this_ + 0x5a0)) || (r == 1 && *(s32*)(this_ + 0x24c) >= *(u16*)(this_ + 0x5a2))) {
                 fn_801C3B7C(this_, 0x11);
                 fn_801C8BC4(this_, 0);

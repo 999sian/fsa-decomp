@@ -9,7 +9,7 @@
 extern "C" void* SpatialRegistry_GetBase();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void* GetActorPool(void);
-extern "C" u8 fn_801CD2F8(void* p);
+extern "C" u8 IsGbaRoom(void* p);
 extern "C" f32 fn_802F5E9C(void*, const f32*);
 extern "C" void UpdateEmitterPosition(void* a, JGeometry::TVec3f* b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053FBBC;
@@ -68,7 +68,7 @@ extern "C" void fn_80214994(void* this_)
 
 	v = *(JGeometry::TVec3f*)(q + 0xc);
 	v.y += lbl_8053FBBC;
-	if (fn_801CD2F8(*(void**)(q + 0x4))) {
+	if (IsGbaRoom(*(void**)(q + 0x4))) {
 		s32 id = *(s32*)(p + 0x30);
 		if (id >= 0) {
 			char* found = (char*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -115,7 +115,7 @@ extern "C" void fn_80214AF8(void* this_)
 
 	v = *(JGeometry::TVec3f*)(q + 0xc);
 	v.y += lbl_8053FBBC;
-	if (fn_801CD2F8(*(void**)(q + 0x4))) {
+	if (IsGbaRoom(*(void**)(q + 0x4))) {
 		*(s32*)(p + 0x30) = Actor_CreateByID(GetActorPool(), 'SLEF', *(u32*)(*(char**)(p + 0x34) + 0x4), &v, 0, -1, -1);
 	} else {
 		f32 off = calcLayerOffset(v.z, 1, 0);

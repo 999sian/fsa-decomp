@@ -4,11 +4,11 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 
-extern "C" bool fn_801CD2F8(s32 id);
+extern "C" bool IsGbaRoom(s32 id);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 
 extern "C" void fn_801D7AFC(u8* this_) {
-    if (((JGeometry::TVec3<f32>*)(this_ + 0x54))->isZero() == false && fn_801CD2F8(*(s32*)(this_ + 4))) {
+    if (((JGeometry::TVec3<f32>*)(this_ + 0x54))->isZero() == false && IsGbaRoom(*(s32*)(this_ + 4))) {
         fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xC,
                     *(s32*)(this_ + 0x280) + 0x1C7, 0, 2, -1, 1, 0, 0);
     }
@@ -52,7 +52,7 @@ extern "C" void fn_801D7BA0(u8* this_) {
         goto end;
     }
     mode = 1;
-    if (!fn_801CD2F8(*(s32*)(this_ + 4))) {
+    if (!IsGbaRoom(*(s32*)(this_ + 4))) {
         mode = 3;
     }
     u8 mask = fn_801F2740(this_, -1);
@@ -72,7 +72,7 @@ extern "C" void fn_801D7BA0(u8* this_) {
         this_[0x11c] = 0;
         goto end;
     }
-    if (fn_801CD2F8(*(s32*)(this_ + 4))) {
+    if (IsGbaRoom(*(s32*)(this_ + 4))) {
         fn_801D1C18(this_ + 0x270);
     }
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
@@ -144,14 +144,14 @@ extern "C" void fn_801D7E6C(u8* this_) {
     *(u32*)(this_ + 0x230) |= 0x300;
     *(s32*)(this_ + 0x114) = 2;
     *(u8*)(this_ + 0x194) = 1;
-    if (fn_801CD2F8(*(s32*)(this_ + 4))) {
+    if (IsGbaRoom(*(s32*)(this_ + 4))) {
         fn_801D2608(this_ + 0x270, lbl_8053A140, 1);
         AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 2, 0);
     } else {
         *(void**)(this_ + 0x2A8) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x226, 1, 2, 0, 0, 1, 1.0f);
         *(void**)(this_ + 0x2AC) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x227, 1, 2, 0, 0, 1, 1.0f);
     }
-    if (fn_801CD2F8(*(s32*)(this_ + 4))) {
+    if (IsGbaRoom(*(s32*)(this_ + 4))) {
         BGBL_setScale(this_, 1.0f);
     } else {
         BGBL_setScale(this_, 0.0f);

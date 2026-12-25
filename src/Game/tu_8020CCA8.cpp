@@ -10,7 +10,7 @@ extern "C" u16 getMapCellType(void* p, u32 b);
 static inline u16 getGroundType(u32 room, void* pos) {
     return getMapCellType(pos, room);
 }
-extern "C" u8 fn_801CD2F8(u32 o);
+extern "C" u8 IsGbaRoom(u32 o);
 extern "C" u8 fn_802DEB58();
 extern "C" void Actor_PlaySound(void* a, u32 code, u32 z);
 
@@ -100,7 +100,7 @@ extern "C" void fn_8020CFC4(const Actor* o) {
         Actor_PlaySound((void*)o, 0x30022, 0);
         break;
     case 0xe:
-        if (fn_801CD2F8(o->field_04)) {
+        if (IsGbaRoom(o->field_04)) {
             Actor_PlaySound((void*)o, 0x4003e, 0);
         } else {
             SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x2a9, -1, 0, 0, 0, 1);

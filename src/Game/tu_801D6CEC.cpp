@@ -85,7 +85,7 @@ extern "C" void fn_801D789C(void* child) {
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
-extern "C" u8 fn_801CD2F8(s32 id);
+extern "C" u8 IsGbaRoom(s32 id);
 extern "C" void __dl__FPv(void* p);
 extern const f32 lbl_8053F16C;
 extern const f32 lbl_8053F170;
@@ -182,11 +182,11 @@ extern "C" void fn_801D74E0(Tu6CECGroup* g, Tu6CECVec p, s32 kind) {
     g->init3();
     g->m40 = kind;
     tu6cec_set(g->pos, p.x, lbl_8053F16C + p.y, p.z);
-    if (fn_801CD2F8(g->m40)) {
+    if (IsGbaRoom(g->m40)) {
         g->pos[1] = lbl_8053F170 + p.y;
     }
     s32 n;
-    if (fn_801CD2F8(g->m40)) {
+    if (IsGbaRoom(g->m40)) {
         g->m44 = 1;
         n = 1;
     } else {
@@ -303,7 +303,7 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
     s32 id;
     int i;
     tu6cec_set(g->pos, src[0], lbl_8053F16C + src[1], src[2]);
-    if (fn_801CD2F8(g->m40)) {
+    if (IsGbaRoom(g->m40)) {
         g->pos[1] = lbl_8053F170 + src[1];
     }
     switch (g->m44) {
@@ -396,7 +396,7 @@ static inline void tu6cec_orbit(JGeometry::TVec3<f32>& out, const f32* center, f
 
 extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
     tu6cec_set(g->pos, p.x, lbl_8053F16C + p.y, p.z);
-    if (fn_801CD2F8(g->m40)) {
+    if (IsGbaRoom(g->m40)) {
         g->pos[1] = lbl_8053F170 + p.y;
     }
     s32 id = g->ids[0];
@@ -446,7 +446,7 @@ extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
     s32 id;
     int i;
     tu6cec_set(g->pos, p.x, lbl_8053F16C + p.y, p.z);
-    if (fn_801CD2F8(g->m40)) {
+    if (IsGbaRoom(g->m40)) {
         g->pos[1] = lbl_8053F170 + p.y;
     }
     i = 0;

@@ -663,7 +663,7 @@ extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern "C" u8 fn_801D21F0(void* p);
-extern "C" u8 fn_801CD2F8(s32 room);
+extern "C" u8 IsGbaRoom(s32 room);
 extern "C" u8 fn_801CD1D0(s32 id);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
 extern "C" u8 fn_8022DE10(s32 id, s32 a);
@@ -687,7 +687,7 @@ static inline u8 fallTryGrab(char* this_, const s32* player = 0) {
     if (st == 10 || (st == 3 && *(s32*)(this_ + 0x280) == 1)) {
     s32 id = player ? *player : *(s32*)(this_ + 0x2b8);
     if (id >= 0 && !fn_8022DCD8(id) &&
-        (fn_801CD2F8(*(s32*)(this_ + 0x4)) || !fn_801CD2F8(*(s32*)(this_ + 0x2ac)) || !fn_801CD1D0(*(s32*)(this_ + 0x2b8)))) {
+        (IsGbaRoom(*(s32*)(this_ + 0x4)) || !IsGbaRoom(*(s32*)(this_ + 0x2ac)) || !fn_801CD1D0(*(s32*)(this_ + 0x2b8)))) {
         *(f32*)(this_ + 0x60) = lbl_8053EC34;
         *(f32*)(this_ + 0x64) = lbl_8053EC38;
         *(f32*)(this_ + 0x68) = lbl_8053EC3C;

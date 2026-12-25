@@ -21,7 +21,7 @@ extern "C" f32 lbl_8053F520;
 extern "C" f32 lbl_8053F524;
 extern "C" f64 lbl_8053F528;
 extern "C" char* fn_802D6A9C();
-extern "C" u8 fn_801CD2F8(void* obj);
+extern "C" u8 IsGbaRoom(void* obj);
 extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
 extern "C" s32 fn_801F2B7C(u8* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
@@ -67,7 +67,7 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     f32 x1;
     f32 y1;
 
-    u8 inRoom = fn_801CD2F8(obj);
+    u8 inRoom = IsGbaRoom(obj);
     flag = 1;
     if (inRoom) {
         x1 = *(f32*)(p + 0x5e0);
@@ -123,7 +123,7 @@ extern "C" u8 fn_801E376C(char* this_) {
             JGeometry::TBox2f rect;
             JGeometry::TBox2f box;
             f32 d[2];
-            if (fn_801CD2F8(*(void**)(this_ + 4))) {
+            if (IsGbaRoom(*(void**)(this_ + 4))) {
                 rect.set(*(f32*)(this_ + 0x5e0), *(f32*)(this_ + 0x5e4),
                     16.0f * (f32)*(u8*)(this_ + 0x5e8) + *(f32*)(this_ + 0x5e0),
                     16.0f * (f32)*(u8*)(this_ + 0x5e9) + *(f32*)(this_ + 0x5e4));
@@ -179,7 +179,7 @@ extern "C" s32 fn_801E3A4C(u8* p) {
         ok = 0;
         break;
     }
-    if (ok && (*(u32*)(p + 0x230) & 0x2000) && fn_801CD2F8(*(void**)(p + 4))) {
+    if (ok && (*(u32*)(p + 0x230) & 0x2000) && IsGbaRoom(*(void**)(p + 4))) {
         if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F530 &&
             *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F530) {
             ret = fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 1);
@@ -241,7 +241,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
     if (canTakeHit && state != 0x13 && (*(u32*)(item + 0x230) & 0x2000) &&
         *(f32*)(item + 0x68) - *(f32*)(item + 0x60) > lbl_8053F530 &&
         *(f32*)(item + 0x6c) - *(f32*)(item + 0x64) > lbl_8053F530) {
-        if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && !fn_801CD2F8(*(void**)(item + 4)) &&
+        if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && !IsGbaRoom(*(void**)(item + 4)) &&
             *(s32*)(item + 0x248) != 0xb && *(u8*)(item + 0x5d1) == 0) {
             fn_801F31C4(item, proximityBox);
             proximityBox[0] -= lbl_8053F540;
@@ -268,7 +268,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
                 }
             }
         }
-        if (fn_801CD2F8(*(void**)(item + 4))) {
+        if (IsGbaRoom(*(void**)(item + 4))) {
             for (gbaPlayer = 0; gbaPlayer < 4; gbaPlayer++) {
                 if (fn_801F285C(item, 0, &hitType, 1, gbaPlayer) == gbaPlayer) {
                     if (fn_801F37AC(item, fn_8023B6CC(gbaPlayer), GetPlayerPosition(gbaPlayer), 2, hitType, gbaPlayer)) {

@@ -302,7 +302,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
 }
 #pragma opt_lifetimes reset
 extern "C" u8 fn_800FD594(void* ring, u8 i);
-extern "C" u8 fn_801CD2F8(s32 p);
+extern "C" u8 IsGbaRoom(s32 p);
 extern "C" s32 fn_800FE25C(void* ring, u8 i);
 extern "C" void fn_801C79A0(char* this_) {
     u8 buf[0x30];
@@ -355,7 +355,7 @@ extern "C" void fn_801C79A0(char* this_) {
         *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x570);
         *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x574);
         *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x578);
-        if (fn_801CD2F8(*(s32*)(this_ + 0x56c))) {
+        if (IsGbaRoom(*(s32*)(this_ + 0x56c))) {
             *(s32*)(this_ + 0x58c) = 1;
         } else {
             *(s32*)(this_ + 0x58c) = 0;

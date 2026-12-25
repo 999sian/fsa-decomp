@@ -34,7 +34,7 @@ extern "C" void* Hrmn_ActivateSlotA(void* obj);
 
 // ---- HRMN slot table (count + 4 entries of 0x24) ----
 extern "C" int fn_8023DE58(int);
-extern "C" u8 fn_801CD2F8(int);
+extern "C" u8 IsGbaRoom(int);
 extern "C" u8 fn_801ED7B0(void*);
 extern "C" void fn_8043D874(void*, s32, s32, s32);
 extern "C" void* fn_802D6A9C(void);
@@ -189,7 +189,7 @@ extern "C" int fn_80215A94(const HrmnTable* t) {
         p = t;
         for (int i = 0; i < n; i++) {
             if ((u8)(1 ^ ((u32)p->mEntry[0].mId >> 31)) == 0) {
-                if (fn_801CD2F8(fn_8023DE58(i))) {
+                if (IsGbaRoom(fn_8023DE58(i))) {
                     result = i;
                     break;
                 }
