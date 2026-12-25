@@ -220,10 +220,9 @@ extern "C" void fn_801C2A84(u8* this_) {
         return;
     }
     u32 flags = *(u32*)(this_ + 0x230);
-    BOOL moving = (flags & 7) != 0;
-    if (!moving) {
+    if (!((-(flags & 7) | (flags & 7)) >> 31)) {
         fn_801CE32C(this_);
-    } else if (moving && !(flags & 2)) {
+    } else if (!(flags & 2)) {
         fn_801CE5D4(this_);
     }
     fn_80214CE4(this_ + 0x4ec);
