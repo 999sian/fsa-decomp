@@ -522,6 +522,9 @@ extern const f32 lbl_8053C024;
 extern const f32 lbl_8053C004;
 extern const f32 lbl_8053C000;
 extern "C" s16 lbl_8049C3B8[];
+static inline f32 WRTC_approach(f32 cur,f32 target,f32 k) {
+    return ((f32)(s32)(10000.0f*(target-cur))*0.0001f)*k+cur;
+}
 static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k) {
     if(fn_801F3D94(self,1)==0){
         s32 idx=Actor_FindOverlappingPlayer(self,0,0,1,-1);
