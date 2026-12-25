@@ -224,6 +224,12 @@ extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" u32 fn_801544C8(char*);
+// FGN2's effect handles: one glow and one trail emitter per player.
+struct Fgn2Emitters {
+    /* 0x000 */ u8 pad0[0x2f4];
+    /* 0x2F4 */ void* glow[4];
+    /* 0x304 */ void* trail[4];
+};
 #pragma opt_propagation off
 extern "C" void fn_80187530(char* this_) {
     const char* tbl = lbl_804A1960;
@@ -240,6 +246,10 @@ extern "C" void fn_80187530(char* this_) {
     u16 ang;
     s32 hit;
     s32 k;
+    char* q;
+    void* e;
+    char* o;
+    const s32* table;
     s32 i;
     __ct__Q29JGeometry8TVec3_f_Fv(&pos);
     __ct__Q29JGeometry8TVec3_f_Fv(&v54);
@@ -394,7 +404,6 @@ extern "C" void fn_80187530(char* this_) {
         i = 1;
         flags = 0x10;
         while (i < 4) {
-            char* o;
             s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, flags | 1, -1, -1);
             if (h < 0) continue;
             o = fn_8015445C(h);
@@ -409,6 +418,7 @@ extern "C" void fn_80187530(char* this_) {
             } else {
                 *(s32*)(o + 0x264) = 1;
             }
+            flags += 0x10;
             i++;
         }
         }
@@ -520,8 +530,8 @@ extern "C" void fn_80187530(char* this_) {
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DFFC) {
             s32 rnd = (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
-            s16 a = fn_8015465C(dx, dy) + rnd;
-            if (*(s32*)(this_ + 0x250) != 0) a = ((s16 (*)(f32, f32))fn_8015465C)(dx, dy);
+            s32 a = (s16)(fn_8015465C(dx, dy) + rnd);
+            if (*(s32*)(this_ + 0x250) != 0) a = fn_8015465C(dx, dy);
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;
                 *(f32*)(this_ + 0x2b0) = lbl_8053E010 * fn_801544FC(a);
@@ -914,20 +924,20 @@ extern "C" void fn_80187530(char* this_) {
         break;
     case 29:
         if (*(u32*)(this_ + 0x90) != 11) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0, q = this_; i < 4; i++, q += 4) {
                 if (i != *(u16*)(this_ + 0x94)) {
-                    if (((char**)(this_ + 0x2f4))[i] != 0) fn_8018A5E0(((char**)(this_ + 0x2f4))[i]);
-                    if (((char**)(this_ + 0x304))[i] != 0) fn_8018A5E0(((char**)(this_ + 0x304))[i]);
+                    if (*(char**)(q + 0x2f4) != 0) fn_8018A5E0(*(char**)(q + 0x2f4));
+                    if (*(char**)(q + 0x304) != 0) fn_8018A5E0(*(char**)(q + 0x304));
                 } else {
-                    if (((char**)(this_ + 0x2f4))[i] != 0) fn_8018A5D0(((char**)(this_ + 0x2f4))[i]);
-                    if (((char**)(this_ + 0x304))[i] != 0) fn_8018A5D0(((char**)(this_ + 0x304))[i]);
+                    if (*(char**)(q + 0x2f4) != 0) fn_8018A5D0(*(char**)(q + 0x2f4));
+                    if (*(char**)(q + 0x304) != 0) fn_8018A5D0(*(char**)(q + 0x304));
                 }
             }
         }
         if (*(f32*)(this_ + 0x3c) == lbl_8053DFE8 && *(f32*)(this_ + 0x40) == lbl_8053DFE8) break;
-        for (i = 0; i < 4; i++) {
-            if (((void**)(this_ + 0x2f4))[i] != 0) UpdateEmitterPosition(((void**)(this_ + 0x2f4))[i], this_ + 0xc, 1, 2, 1);
-            if (((void**)(this_ + 0x304))[i] != 0) UpdateEmitterPosition(((void**)(this_ + 0x304))[i], this_ + 0xc, 1, 2, 1);
+        for (i = 0, q = this_; i < 4; i++, q += 4) {
+            if (*(void**)(q + 0x2f4) != 0) UpdateEmitterPosition(*(void**)(q + 0x2f4), this_ + 0xc, 1, 2, 1);
+            if (*(void**)(q + 0x304) != 0) UpdateEmitterPosition(*(void**)(q + 0x304), this_ + 0xc, 1, 2, 1);
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
         hit = 0;
@@ -939,16 +949,16 @@ extern "C" void fn_80187530(char* this_) {
             hit = 1;
             if (*(u32*)(this_ + 0x90) == 10 && *(u8*)(this_ + 0x2f0) != 0) {
                 s32 a2;
-                for (i = 0; i < 4; i++) {
-                    void* e = ((void**)(this_ + 0x2f4))[i];
+                for (i = 0, q = this_; i < 4; i++, q += 4) {
+                    e = *(void**)(q + 0x2f4);
                     if (e != 0) {
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                        ((void**)(this_ + 0x2f4))[i] = 0;
+                        *(void**)(q + 0x2f4) = 0;
                     }
-                    e = ((void**)(this_ + 0x304))[i];
+                    e = *(void**)(q + 0x304);
                     if (e != 0) {
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                        ((void**)(this_ + 0x304))[i] = 0;
+                        *(void**)(q + 0x304) = 0;
                     }
                 }
                 {
@@ -1023,17 +1033,17 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (hit || *(s32*)(this_ + 0x108) == 0) {
-            char* o = fn_8015445C(*(s32*)(this_ + 0x274));
-            for (i = 0; i < 4; i++) {
-                void* e = ((void**)(this_ + 0x2f4))[i];
+            o = fn_8015445C(*(s32*)(this_ + 0x274));
+            for (i = 0, q = this_; i < 4; i++, q += 4) {
+                e = *(void**)(q + 0x2f4);
                 if (e != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                    ((void**)(this_ + 0x2f4))[i] = 0;
+                    *(void**)(q + 0x2f4) = 0;
                 }
-                e = ((void**)(this_ + 0x304))[i];
+                e = *(void**)(q + 0x304);
                 if (e != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                    ((void**)(this_ + 0x304))[i] = 0;
+                    *(void**)(q + 0x304) = 0;
                 }
             }
             if (*(u32*)(this_ + 0x90) == 10) {
