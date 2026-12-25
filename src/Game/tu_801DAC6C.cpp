@@ -28,7 +28,7 @@ struct LinkMgr {
     }
 };
 
-extern "C" LinkMgr* fn_801DAC6C(void) {
+extern "C" LinkMgr* LinkMgr_Get(void) {
     static LinkMgr sMgr;
     return &sMgr;
 }

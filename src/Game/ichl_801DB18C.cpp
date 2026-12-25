@@ -9,7 +9,7 @@ extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void fn_801EE434(void* handle);
-extern "C" void* fn_801DAC6C(void);
+extern "C" void* LinkMgr_Get(void);
 extern "C" void fn_801DAEAC(void* singleton, s32 id);
 extern void* lbl_804A4EE8[];
 extern void* lbl_804A4808[];
@@ -198,7 +198,7 @@ extern "C" void* fn_801DBEF4(void* this_, s16 freeFlag) {
         fn_801EE434(*(void**)(p + 0x2e4));
         *(s32*)(p + 0x2e4) = 0;
         if (*(s32*)(p + 0x16c) == -1) {
-            void* singleton = fn_801DAC6C();
+            void* singleton = LinkMgr_Get();
             fn_801DAEAC(singleton, *(s32*)(p + 0x198));
         }
         if (this_ != 0) {
@@ -357,7 +357,7 @@ extern "C" void fn_801DBCEC(char* p) {
     fn_801D1D60(p + 0x270);
     *(s32*)(p + 0x2e4) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_8053F2E0, 0x258, 1, 0, 0, 0, 1);
     if (*(s32*)(p + 0x16c) == -1) {
-        fn_801DAF14(fn_801DAC6C(), *(s32*)(p + 0x198));
+        fn_801DAF14(LinkMgr_Get(), *(s32*)(p + 0x198));
     }
 }
 
@@ -377,7 +377,7 @@ extern "C" void fn_801DB6C8(char* p) {
     f32 ty;
     if (*(s32*)(p + 0x16c) == -1) {
         IchlV2 tmp;
-        if (fn_801DACAC(fn_801DAC6C(), &tmp)) {
+        if (fn_801DACAC(LinkMgr_Get(), &tmp)) {
             *(f32*)(p + 0x2c4) = tmp.x;
             *(f32*)(p + 0x2c8) = tmp.y;
             *(f32*)(p + 0x2c4) += *(f32*)(p + 0x2cc);
@@ -518,7 +518,7 @@ extern "C" void Ichl_StartCircling(char* p) {
     *(f32*)(p + 0x2c8) = *(f32*)(p + 0x2c0);
     if (*(s32*)(p + 0x16c) == -1) {
         IchlVec3 leaderPos;
-        if (fn_801DACAC(fn_801DAC6C(), &leaderPos)) {
+        if (fn_801DACAC(LinkMgr_Get(), &leaderPos)) {
             *(f32*)(p + 0x2cc) = *(f32*)(p + 0x2c4);
             *(f32*)(p + 0x2d0) = *(f32*)(p + 0x2c8);
             *(f32*)(p + 0x2cc) -= leaderPos.x;

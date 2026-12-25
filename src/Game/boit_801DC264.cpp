@@ -56,7 +56,7 @@ struct ActorSlot37 {
 };
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void* fn_801DAC6C(void);
+extern "C" void* LinkMgr_Get(void);
 extern void* lbl_804A4F90[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
@@ -89,8 +89,8 @@ extern "C" void fn_801DC7D0(u8* this_) {
         fn_80134DE4(lbl_8053AAF8, 1, 0);
         if (*(s32*)(this_ + 0x24c) >= 60) {
             Actor_PlaySound(this_, 0x40055, 0);
-            *(u16*)((u8*)fn_801DAC6C() + 0x84) &= ~1;
-            fn_801DAD88(fn_801DAC6C());
+            *(u16*)((u8*)LinkMgr_Get() + 0x84) &= ~1;
+            fn_801DAD88(LinkMgr_Get());
             *(s32*)(this_ + 0x24c) = 0;
             *(s32*)(this_ + 0x248) = 2;
         }
@@ -128,7 +128,7 @@ extern "C" void fn_801DC89C(u8* this_) {
     fn_801D2608(this_ + 0x270, lbl_8053A150, 2);
     AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 2, false);
     fn_801D1D60(this_ + 0x270);
-    fn_801DAF3C(fn_801DAC6C(), *(void**)(this_ + 0x198));
+    fn_801DAF3C(LinkMgr_Get(), *(void**)(this_ + 0x198));
 }
 
 
@@ -338,7 +338,7 @@ extern "C" bool fn_801DC3C4(u8* this_) {
             *(f32*)(this_ + 0x14) = lbl_8053F344;
             AnmSeqCtrl_SetSeq(this_ + 0x270, 1, 0, false);
             Actor_PlaySound(this_, 0x40054, 0);
-            fn_801DADD0(fn_801DAC6C());
+            fn_801DADD0(LinkMgr_Get());
         }
     }
     return result;
@@ -357,7 +357,7 @@ extern "C" void fn_801DC6B4(u8* this_) {
         *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
         *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
         *(u32*)(this_ + 0xb0) = 0;
-        *(u16*)((u8*)fn_801DAC6C() + 0x84) |= 1;
+        *(u16*)((u8*)LinkMgr_Get() + 0x84) |= 1;
         *(s32*)(this_ + 0x24c) = 0;
         *(s32*)(this_ + 0x248) = 1;
     }
@@ -376,7 +376,7 @@ extern "C" void* fn_801DC990(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A4F90;
-        void* singleton = fn_801DAC6C();
+        void* singleton = LinkMgr_Get();
         *(s32*)((char*)singleton + 0x4) = -1;
         if (this_ != 0) {
             *(void**)p = lbl_804A4808;

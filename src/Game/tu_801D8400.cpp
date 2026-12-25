@@ -104,7 +104,7 @@ extern "C" void fn_801DAA24(void* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
 extern "C" void fn_801EE434(void* handle);
-extern "C" s32* fn_801DAC6C();
+extern "C" s32* LinkMgr_Get();
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D7440(void* game, s32 a);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -185,7 +185,7 @@ extern "C" void* fn_801DA438(char* p, s16 freeFlag) {
             fn_801EE434(*(void**)(p + 0x2c0 + i * 4));
             *(void**)(p + 0x2c0 + i * 4) = 0;
         }
-        s32* h = fn_801DAC6C();
+        s32* h = LinkMgr_Get();
         *h = -1;
         fn_802D7440(fn_802D6A9C(), 1);
         if (p != 0) {
@@ -421,15 +421,15 @@ static inline s32 t84NearPlayer(char* p) {
 
 static inline bool t84CanSpawn(char* p) {
     bool can = false;
-    if (fn_801D05F8(p, p + 0xc, lbl_8053F1CC) >= 0 && I(fn_801DAC6C(), 0x80) < 30 && !(H(fn_801DAC6C(), 0x84) & 1)) {
+    if (fn_801D05F8(p, p + 0xc, lbl_8053F1CC) >= 0 && I(LinkMgr_Get(), 0x80) < 30 && !(H(LinkMgr_Get(), 0x84) & 1)) {
         can = true;
     }
     return can;
 }
 
 static inline void t84SpawnIchlMin(char* p) {
-    if (!(U(p, 0x230) & 0x4000) && !(H(fn_801DAC6C(), 0x84) & 1)) {
-        s32 remaining = 30 - I(fn_801DAC6C(), 0x80);
+    if (!(U(p, 0x230) & 0x4000) && !(H(LinkMgr_Get(), 0x84) & 1)) {
+        s32 remaining = 30 - I(LinkMgr_Get(), 0x80);
         s32 n = remaining < 10 ? remaining : 10;
         if (n > 0) {
             JGeometry::TVec3<f32> pos(F(p, 0xc), lbl_8053F1F8 + F(p, 0x10), F(p, 0x14));
@@ -703,7 +703,7 @@ extern "C" void fn_801DA124(void* self) {
     *(f32*)(a + 0x258) = lbl_8053F1CC;
     fn_801DA9E8(a + 0x2a8, 0, 2);
     fn_801E63D8(a);
-    fn_801DAF44(fn_801DAC6C(), *(u32*)(a + 0x198));
+    fn_801DAF44(LinkMgr_Get(), *(u32*)(a + 0x198));
     fn_802D7440(fn_802D6A9C(), 0);
 }
 #pragma opt_lifetimes reset
@@ -846,7 +846,7 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
         Actor_PlaySound(boss, 0x4005a, 0);
         break;
     case 20:
-        fn_801DAE24(fn_801DAC6C());
+        fn_801DAE24(LinkMgr_Get());
         break;
     }
     *(s32*)(boss + 0x24c) = 0;

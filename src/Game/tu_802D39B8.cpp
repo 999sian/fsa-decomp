@@ -1739,7 +1739,7 @@ extern "C" void fn_80204ABC(void*, u8);
 extern "C" char* fn_80212AC0();
 extern "C" void* fn_8021F064();
 extern "C" void GrowableArray_Reset(void*);
-extern "C" void* fn_801DAC6C();
+extern "C" void* LinkMgr_Get();
 extern "C" void fn_801DAF4C(void*);
 extern "C" void* fn_801C0D70();
 extern "C" void fn_801C151C(void*);
@@ -1797,7 +1797,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         char* registry=fn_80212AC0();
         *(s32*)(registry+0x80)=0;
         GrowableArray_Reset(fn_8021F064());
-        fn_801DAF4C(fn_801DAC6C());
+        fn_801DAF4C(LinkMgr_Get());
         fn_801C151C(fn_801C0D70());
         fn_8020D690(fn_8020D58C());
         fn_801283BC(fn_801283E8());
