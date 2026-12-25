@@ -191,33 +191,36 @@ extern "C" s32 fn_801E284C(u8* this_) {
 }
 
 #pragma opt_propagation off
+// Tests the actor's hit box against each kind of player attack. A hit while vulnerable
+// marks it as hit (sound, counter, drops anything it holds); then the hit is applied
+// from the attacking player's position. Returns whether damage was applied.
 extern "C" s32 Thnk_CheckPlayerHit(u8* this_) {
-    f32 a50[3];
-    JGeometry::TVec3<f32> a44;
-    u8 buf34[0x10];
-    JGeometry::TVec3<f32> v28;
-    s32 buf8[2];
-    s32 h;
-    u8 b30 = 0;
-    u8 b29 = 0;
-    u8 b28 = 0;
-    s32 b26 = 0;
+    f32 touchPos[3];
+    JGeometry::TVec3<f32> offset;
+    u8 box[0x10];
+    JGeometry::TVec3<f32> sourcePos;
+    s32 contact[2];
+    s32 player;
+    u8 hitA = 0;
+    u8 hitB = 0;
+    u8 hitTouch = 0;
+    s32 result = 0;
 
-    a44.x = lbl_8053F4D4;
-    a44.y = lbl_8053F4D4;
-    a44.z = lbl_8053F4D4;
-    fn_801F317C(this_, buf34);
-    h = fn_8023AE34(buf34, *(s32*)(this_ + 4), buf8);
-    if (h >= 0) {
-        b30 = fn_801CC820(h, &a44);
-    } else if ((h = fn_8023AA18(buf34, *(s32*)(this_ + 4), buf8)) >= 0) {
-        b29 = 1;
-    } else if ((h = FindPlayerTouchingBox(buf34, *(s32*)(this_ + 4), buf8)) >= 0) {
-        b28 = fn_801CC538(h, buf8, a50, 0);
-    } else if ((h = fn_8023AD54(buf34, *(s32*)(this_ + 4), buf8)) >= 0) {
-        b26 = fn_801CC640(h, 0, &a44);
+    offset.x = lbl_8053F4D4;
+    offset.y = lbl_8053F4D4;
+    offset.z = lbl_8053F4D4;
+    fn_801F317C(this_, box);
+    player = fn_8023AE34(box, *(s32*)(this_ + 4), contact);
+    if (player >= 0) {
+        hitA = fn_801CC820(player, &offset);
+    } else if ((player = fn_8023AA18(box, *(s32*)(this_ + 4), contact)) >= 0) {
+        hitB = 1;
+    } else if ((player = FindPlayerTouchingBox(box, *(s32*)(this_ + 4), contact)) >= 0) {
+        hitTouch = fn_801CC538(player, contact, touchPos, 0);
+    } else if ((player = fn_8023AD54(box, *(s32*)(this_ + 4), contact)) >= 0) {
+        result = fn_801CC640(player, 0, &offset);
     }
-    if (b30 || b28 || (u8)b26) {
+    if (hitA || hitTouch || (u8)result) {
         if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
             Thnk_SetState(this_, 0xd);
         } else if (Thnk_CanBeHit(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
@@ -229,12 +232,12 @@ extern "C" s32 Thnk_CheckPlayerHit(u8* this_) {
             }
             *(u32*)(this_ + 0x230) &= ~0x100000;
             if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
-                void* p;
+                void* held;
                 Actor_PlaySound(this_, 0x5001a, 0);
-                p = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
-                if (p != 0) {
-                    *(u16*)((u8*)p + 0x94) = 0;
-                    *(u8*)((u8*)p + 0x194) = 0;
+                held = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
+                if (held != 0) {
+                    *(u16*)((u8*)held + 0x94) = 0;
+                    *(u8*)((u8*)held + 0x194) = 0;
                 }
                 *(s32*)(this_ + 0x2bc) = -1;
                 *(s32*)(this_ + 0x2c0) = 0;
@@ -242,29 +245,29 @@ extern "C" s32 Thnk_CheckPlayerHit(u8* this_) {
             }
         }
     }
-    b26 = 0;
-    if (h >= 0) {
-        s32 mode;
+    result = 0;
+    if (player >= 0) {
+        s32 hitType;
 
-        v28 = *(JGeometry::TVec3<f32>*)GetPlayerPosition(h);
-        mode = 0;
-        if (b29) {
-            mode = 4;
-        } else if (b28) {
-            v28.x = a50[0];
-            v28.y = a50[1];
-            v28.z = a50[2];
+        sourcePos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(player);
+        hitType = 0;
+        if (hitB) {
+            hitType = 4;
+        } else if (hitTouch) {
+            sourcePos.x = touchPos[0];
+            sourcePos.y = touchPos[1];
+            sourcePos.z = touchPos[2];
         } else {
-            v28.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc) - a44);
-            if (b30) {
-                mode = 3;
+            sourcePos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc) - offset);
+            if (hitA) {
+                hitType = 3;
             }
         }
         if (*(u32*)(this_ + 0x230) & 0x10000) {
-            b26 = Actor_ApplyHit(this_, 0, &v28, 0, mode, h);
+            result = Actor_ApplyHit(this_, 0, &sourcePos, 0, hitType, player);
         }
     }
-    return b26;
+    return result;
 }
 #pragma opt_propagation reset
 extern "C" u8 fn_801E1DB4(u8* this_);
