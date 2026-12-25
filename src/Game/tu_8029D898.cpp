@@ -356,10 +356,12 @@ static inline s32 NextTileRow(s32 tile) {
 }
 
 // Writes a 4x4 block of tiles from `row` into room, starting at rowTile.
-static inline void PutTileBlock(u32 room, s32 rowTile, const u16* row) {
+static inline void PutTileBlock(u32 room, s32 startTile, const u16* src) {
     s32 j;
     s32 i;
     s32 column;
+    s32 rowTile = startTile;
+    const u16* row = src;
     const u16* cursor;
     u16 value;
 
