@@ -1191,34 +1191,8 @@ if(!found) {
             if(timer>=0 && timer%period==0)fn_8020CF7C(this_);
         }
     } else {
-        flag=0;
-        found = reinterpret_cast<void*>((unsigned long)flag);
-idx=*(s32*)(p+0x2ac);
-if(idx>=0) found=ActorPool_GetByHandle(GetActorPool(),idx);
-if(!found) {
- idx=*(s32*)(p+0x2b0);
- if(idx>=0) found=ActorPool_GetByHandle(GetActorPool(),idx);
-}
-if(!found) {
- idx=*(s32*)(p+0x2b4);
- if(idx>=0) found=ActorPool_GetByHandle(GetActorPool(),idx);
-}
-        if(*(s32*)(p+0x248)==3 && found && *(s32*)(p+0x2ac)==-1 &&
-           __fabsf(*(f32*)((char*)found+0xc)-*(f32*)(p+0xc))<lbl_8053F4B8 &&
-           __fabsf(*(f32*)((char*)found+0x10)-*(f32*)(p+0x10))<lbl_8053F4B8) {
-            f32 height=lbl_8053F498;
-            if(*(u32*)(p+0x230)&0x20000)height=lbl_8053F4A0;
-            else {
-                idx=*(s32*)(p+0x2ac);
-                if(idx>=0 && ActorPool_GetByHandle(GetActorPool(),idx))height=lbl_8053F4A0;
-                else {
-                    idx=*(s32*)(p+0x2b0);
-                    if(idx>=0 && ActorPool_GetByHandle(GetActorPool(),idx))height=lbl_8053F4A0;
-                }
-            }
-            if(__fabsf(height-*(f32*)(p+0x14))<lbl_8053F488)flag=1;
-        }
-        if(flag) {
+        f32 height;
+        if (thnkCanDropAtTarget(p, height)) {
             if((fn_801CCF7C()&0xff)==0)Actor_PlaySound(this_,0x50019,0);
             fn_801E1AB4(this_,0);
                     *(u32*)(p + 0x230) |= 0x4000;
