@@ -944,7 +944,6 @@ inline void ActorMotionTrail(Actor* a, const JGeometry::TVec3<f32>& old,
 }
 
 inline s32 ActorClampTimer(s32 value) { return value <= 0 ? 0 : value; }
-inline bool ActorIsMoving(const JGeometry::TVec3<f32>& v, f32 limit) { return v.squared() > limit; }
 extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 	typedef JGeometry::TVec3<f32> V3;
 	u32 id;
@@ -997,7 +996,8 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
                 if (a->field_1A0 == 0x534c4b32) {
 					s = a->field_3C.z;
 				} else {
-					s = ratio * lbl_8046A00C[a->field_C0];
+					s = lbl_8046A00C[a->field_C0];
+					s = ratio * s;
 				}
 				if (s > 0.0f) {
 					d.sub(*(V3*)&a->field_0C, old);
