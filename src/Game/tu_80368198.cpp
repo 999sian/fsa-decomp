@@ -834,7 +834,7 @@ void Unk8036C300::state1() {
             break;
         case 37:
             done = 0;
-            for (i = 0; i < 6; i++) {
+            for (s32 i = 0; i < 6; i++) {
                 if (*(s32*)(self + 0x258) == sSpiritLeaveTimes[i]) {
                     *(s32*)(self + 0x2f8 + i * 4) = 3;
                 }
