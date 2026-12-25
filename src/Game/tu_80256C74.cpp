@@ -1204,9 +1204,38 @@ static inline bool tu8025_eq3(u8* a, u8* b, f32 eps) {
 }
 
 #pragma pool_data on
-static const u8 fireTablePrefix[0x190] = {
-#include "Game/fireTablePrefix.inc"
+extern const Vec dashInitialOffsets[4] = {
+    { -8.0f, 0.0f, -10.0f },
+    { 8.0f, 0.0f, -10.0f },
+    { 0.0f, -8.0f, -10.0f },
+    { 0.0f, 0.0f, -10.0f },
 };
+extern const u8 dashAnimationFrames[4][8] = {
+    { 0, 1, 2, 3, 0, 1, 2, 3 },
+    { 0, 1, 2, 3, 0, 1, 2, 3 },
+    { 0, 1, 2, 3, 0, 4, 5, 6 },
+    { 0, 1, 2, 3, 0, 4, 5, 6 },
+};
+extern const Vec dashRingOffsets[8] = {
+    { 7.999f, 0.0f, 0.0f },
+    { -7.999f, 0.0f, 0.0f },
+    { 0.0f, 7.999f, 0.0f },
+    { 0.0f, -7.999f, 0.0f },
+    { 6.0f, 6.0f, 0.0f },
+    { -6.0f, 6.0f, 0.0f },
+    { 6.0f, -6.0f, 0.0f },
+    { -6.0f, -6.0f, 0.0f },
+};
+extern const Vec dashAttachedOffsets[4] = {
+    { 34.0f, 0.0f, 0.0f },
+    { -34.0f, 0.0f, 0.0f },
+    { 0.0f, 34.0f, 0.0f },
+    { 0.0f, -34.0f, 0.0f },
+};
+extern const u8 fireTablePrefixTail[0xb0] = {
+#include "Game/fireTablePrefixTail.inc"
+};
+static const Vec* const fireTablePrefix = dashInitialOffsets;
 static const Vec blastStartPositions[4] = {
     { -16.0f, -2.0f, 16.0f },
     { 16.0f, -2.0f, 16.0f },
