@@ -2955,7 +2955,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	{
 		const s32* ids;
 		u8* p = self;
-		ids = (const s32*)&lbl_8048C1F8;
+		ids = (const s32*)(base + 0);
 		for (s32 i = 0; i < 8; i++, ids++, p += 0x1e) {
 			FormatMessageAndMeasure(p + 0x474, *ids, 0, 0, 0);
 		}
