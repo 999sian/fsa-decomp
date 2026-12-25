@@ -157,7 +157,7 @@ extern "C" BOOL fn_802258D4(f32* pos, s32 room) {
     return FALSE;
 }
 
-extern "C" BOOL fn_80225BE4(f32* pos, s32 room) {
+extern "C" BOOL Tile_IsSwimmable(f32* pos, s32 room) {
     struct TileRect { f32 x0, y0, x1, y1; };
     struct TileStageMap {
         u8 pad[0x60];

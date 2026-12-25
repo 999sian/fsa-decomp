@@ -1725,7 +1725,7 @@ void fn_80282AA8(char* p) {
 }
 
 extern "C" s32 fn_8024189C(char*);
-extern "C" bool fn_80225BE4(char*, s32);
+extern "C" bool Tile_IsSwimmable(char*, s32);
 extern "C" void fn_80242DAC(char*);
 extern "C" const f32 lbl_805403D4, lbl_805403A8, lbl_805403F4;
 #pragma opt_common_subs off
@@ -1795,7 +1795,7 @@ sink:
     F32(player, SWIM_Y) += F32(player, SWIM_SINK_SPEED);
     F32(player, SWIM_SINK_SPEED) += lbl_805403A8;
     if (F32(player, SWIM_SINK_SPEED) >= lbl_805403F4) F32(player, SWIM_SINK_SPEED) = lbl_805403F4;
-    if (!fn_80225BE4(player + SWIM_POSITION, S32(player, SWIM_ROOM))) Player_RequestState(player, PLAYER_STATE_NORMAL); // out of the water
+    if (!Tile_IsSwimmable(player + SWIM_POSITION, S32(player, SWIM_ROOM))) Player_RequestState(player, PLAYER_STATE_NORMAL); // out of the water
     fn_80268B3C(player);
 }
 #pragma opt_common_subs on
@@ -1855,7 +1855,7 @@ void fn_80282FC8(char* p) {
 void fn_80231928(s32);
 void fn_8022EA0C(s32);
 bool fn_8022B7C4();
-bool fn_80225BE4(char*, s32);
+bool Tile_IsSwimmable(char*, s32);
 bool fn_8024B24C(char*);
 void fn_80242DAC(char*);
 extern const f32 lbl_805403B8;
@@ -1988,7 +1988,7 @@ tail:
     }
     fn_8027EB04(p);
 tail2:
-    if (!fn_80225BE4(p + 8, S32(p, 0x3b4)) || fn_8024B24C(p)) {
+    if (!Tile_IsSwimmable(p + 8, S32(p, 0x3b4)) || fn_8024B24C(p)) {
         Player_RequestState(p, 0);
     }
     fn_80268B3C(p);

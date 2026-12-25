@@ -13,7 +13,7 @@ extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802412CC(char* p);
 extern "C" void fn_8024F0E8(char* p, s32 msg);
 extern "C" u32 getMapCellType(char* p, s32 a);
-extern "C" u8 fn_80225BE4(char* p, s32 a);
+extern "C" u8 Tile_IsSwimmable(char* p, s32 a);
 extern "C" u8 Player_GetField_0x454(char* p);
 extern "C" u8 fn_80240B84(char* p);
 extern "C" u8 fn_80240D50(char* p);
@@ -122,7 +122,7 @@ extern "C" void fn_80285F44(char* p) {
                 if (*(s32*)(p + 0x1240) != 4 || *(s32*)(p + 0x45c) != 4) {
                     JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(p + 8);
                     pos.y += lbl_80540414;
-                    if (!fn_8024B24C(p) && ((u16)kind == 0xe || (fn_802DEB58() && fn_80225BE4(p + 8, *(s32*)(p + 0x3b4)))) && fn_802412CC(p)) {
+                    if (!fn_8024B24C(p) && ((u16)kind == 0xe || (fn_802DEB58() && Tile_IsSwimmable(p + 8, *(s32*)(p + 0x3b4)))) && fn_802412CC(p)) {
                         SpawnParticleEffect(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x4f7, -1, 0, 0, 0, 1);
                         SpawnParticleEffect(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x4f8, 0, 0, 0, 0, 1);
                         SpawnParticleEffect(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x4f9, 0, 0, 0, 0, 1);
@@ -131,7 +131,7 @@ extern "C" void fn_80285F44(char* p) {
                     if (fn_8024B24C(p)) {
                         SpawnParticleEffect(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x3cf, 0, 0, 0, 0, 1);
                     } else if ((u16)kind != 0xe && (u16)kind != 3) {
-                        if (fn_80225BE4(p + 8, *(s32*)(p + 0x3b4))) {
+                        if (Tile_IsSwimmable(p + 8, *(s32*)(p + 0x3b4))) {
                             if (fn_802412CC(p)) {
                                 SpawnParticleEffect(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x4f3, -1, 0, 0, 0, 1);
                                 SpawnParticleEffect(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x4f4, 0, 0, 0, 0, 1);

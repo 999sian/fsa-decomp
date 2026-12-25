@@ -62,7 +62,7 @@ extern "C" u8 fn_80270A8C(char*);
 extern "C" u8 fn_802412A4(char*);
 extern "C" u8 fn_80241200(char*);
 extern "C" u8 Player_GetField_0xce8(char*);
-extern "C" u8 fn_80225BE4(void*,s32);
+extern "C" u8 Tile_IsSwimmable(void*,s32);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void LightRenderer_DrawShadow(void*,s32,void*,void*);
 extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
@@ -202,7 +202,7 @@ extern "C" void fn_80264998(char* p) {
             if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3ca),&water);
             else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
         }
-    }else if(*(f32*)(self+0x10)<=lbl_805401F0&&(!fn_802412A4(p)||fn_80241200(p))&&!Player_GetField_0xce8(p)&&(tile==0x39||fn_80225BE4(self+8,*(s32*)(self+0x3b4)))){
+    }else if(*(f32*)(self+0x10)<=lbl_805401F0&&(!fn_802412A4(p)||fn_80241200(p))&&!Player_GetField_0xce8(p)&&(tile==0x39||Tile_IsSwimmable(self+8,*(s32*)(self+0x3b4)))){
         if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3ca),&water);
         else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
     }
