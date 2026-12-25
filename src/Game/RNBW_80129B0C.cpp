@@ -178,7 +178,7 @@ static inline void rnbwUpdateSpawn(Actor* actor, const u16* ids) {
  * player standing on it by the distance it moved this frame, ends the appearing sound after 420 frames,
  * and keeps its "has appeared" room switch on.
  */
-extern "C" void fn_80129B0C(RnbwActor* this_) {
+extern "C" void Rnbw_Update(RnbwActor* this_) {
     JGeometry::TVec3f movement;
     JGeometry::TVec3f testPos;
     JGeometry::TVec3f delta;
