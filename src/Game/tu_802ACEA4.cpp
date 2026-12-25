@@ -539,6 +539,81 @@ static inline void platformFillParam(Actor* a, JGeometry::TBox2f& b, s32& i) {
     }
 }
 #pragma opt_lifetimes off
+static inline void platformFill6(Actor* a, JGeometry::TBox2f& b, s32& tx, s32& i) {
+    f32 bx, step, y, x, by;
+    u8* p = (u8*)a;
+    x = a->field_0C.x;
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
+    by = b.i.y;
+    step = 16.0f;
+    bx = b.i.x;
+    for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+        tx = (s32)(x - bx);
+        platformFillCol(a, tx, by, step, y, 6);
+        x += step;
+    }
+}
+static inline void platformFillConst(Actor* a, JGeometry::TBox2f& b, s32 tile, s32& tx, s32& i) {
+    f32 bx, step, by, x, y;
+    u8* p = (u8*)a;
+    x = a->field_0C.x;
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
+    by = b.i.y;
+    step = 16.0f;
+    bx = b.i.x;
+    for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+        tx = (s32)(x - bx);
+        platformFillCol(a, tx, by, step, y, tile);
+        x += step;
+    }
+}
+static inline void platformFillPit(Actor* a, JGeometry::TBox2f& b, s32& tx, s32& i) {
+    f32 bx, step, by, x, y;
+    u8* p = (u8*)a;
+    x = a->field_0C.x;
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
+    by = b.i.y;
+    step = 16.0f;
+    bx = b.i.x;
+    for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+        tx = (s32)(x - bx);
+        platformFillColPit(a, tx, by, step, y);
+        x += step;
+    }
+}
+static inline void platformFillParam(Actor* a, JGeometry::TBox2f& b, s32& i, const s32* tableX) {
+    f32 step, bx, by, x, y;
+    s32 j;
+    u8* p = (u8*)a;
+    x = lbl_805408F0 + a->field_0C.x;
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
+    by = b.i.y;
+    step = 16.0f;
+    bx = b.i.x;
+    for (i = 0; i < tableX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - bx);
+        y = a->field_0C.y;
+        for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+            s32 cx = tx;
+            s32 ty = (s32)(y - by);
+            if (cx < 0) cx = 0; else if (cx >= 0x200) cx = 0x1ff;
+            if (ty < 0) ty = 0; else if (ty >= 0x200) ty = 0x1ff;
+            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04,
+                            ((ty << 1) & 0x200) | (cx & 0x100) | (ty & 0xf0) | ((cx >> 4) & 0xf),
+                            *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
 extern "C" void fn_802ADC18(Actor* a) {
     u8* p = (u8*)a;
     s32 hit, sbal, k, count;
