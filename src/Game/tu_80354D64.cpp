@@ -117,9 +117,6 @@ struct Mrta : public Actor {
     bool isSlideDone() const { return mRemaining.isZero(); }
 };
 
-// Per-side player count at +0x244, given p + side * 4.
-static inline s32 mrtaSideCount(u8* sideBase) { return *(s32*)(sideBase + 0x244); }
-
 // Side the block is pulled towards (opposite of the side being touched), -1 if none.
 static inline s32 mrtaPullSide(void* this_, void* box) {
     Mrta* p = (Mrta*)this_;
