@@ -210,6 +210,8 @@ extern "C" void fn_80170450(char* self)
     f32 y1 = *(f32*)(self + 0x6c);
     f32 offx;
     f32 offy;
+    f32 dx;
+    f32 dy;
     if (*(u16*)(self + 0x94) == 5) {
         *(s32*)(self + 0x108) = 10000;
         fn_801F2B20(self, 0);
@@ -262,8 +264,8 @@ extern "C" void fn_80170450(char* self)
         ApproachClamped((f32*)(self + 0x284), *(f32*)(self + 0x288), 0.7f, 3.0f);
     }
     {
-        f32 dx = (*(f32*)(self + 0xc) + offx - *(f32*)(self + 0x314)) / 10.0f;
-        f32 dy = (*(f32*)(self + 0x10) + offy - *(f32*)(self + 0x318)) / 10.0f;
+        dx = (*(f32*)(self + 0xc) + offx - *(f32*)(self + 0x314)) / 10.0f;
+        dy = (*(f32*)(self + 0x10) + offy - *(f32*)(self + 0x318)) / 10.0f;
         char* p = self;
         for (s32 i = 0; i < 10; i++) {
             *(JGeometry::TVec3<f32>*)(p + 0x29c) = *(JGeometry::TVec3<f32>*)(self + 0xc);
@@ -318,10 +320,10 @@ extern "C" void fn_80170450(char* self)
             *(f32*)(self + 0x328) = *(f32*)(self + 0x14);
             *(f32*)(self + 0x320) += *(f32*)(self + 0x284) * JMath::sincosTable_.sinShort(*(s32*)(self + 0x24c)) + offx;
             *(f32*)(self + 0x324) += *(f32*)(self + 0x284) * JMath::sincosTable_.cosShort(*(s32*)(self + 0x24c)) + offy;
-            f32 adx = std::fabsf(*(f32*)(self + 0x314) - *(f32*)(self + 0x320));
-            f32 ady = std::fabsf(*(f32*)(self + 0x318) - *(f32*)(self + 0x324));
-            ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, 0.1f * adx);
-            ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, 0.1f * ady);
+            dx = std::fabsf(*(f32*)(self + 0x314) - *(f32*)(self + 0x320));
+            dy = std::fabsf(*(f32*)(self + 0x318) - *(f32*)(self + 0x324));
+            ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, 0.1f * dx);
+            ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, 0.1f * dy);
             s32 id = *(s32*)(self + 0x26c);
             if (id != 0) {
                 char* p = (char*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -511,8 +513,8 @@ extern "C" void fn_80170450(char* self)
             }
             break;
         case 1: {
-            f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-            f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+            dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+            dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
             dx = std::fabsf(dx);
             dy = std::fabsf(dy);
             dx = 0.1f * dx;
@@ -535,8 +537,8 @@ extern "C" void fn_80170450(char* self)
         }
         case 2:
             if (*(s32*)(self + 0x23c) == 0) {
-                f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-                f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+                dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+                dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
                 dx = std::fabsf(dx);
                 dy = std::fabsf(dy);
                 dx = 0.1f * dx;
