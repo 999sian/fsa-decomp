@@ -395,7 +395,7 @@ extern "C" u8 fn_80240D50(void*);
 extern "C" u8 fn_80270A8C(void*);
 extern "C" u8 fn_80240B34(void*);
 extern "C" u8 GetField_0x436(void*);
-extern "C" void fn_8024F0E8(void*, s32);
+extern "C" void PlayPlayerSound(void*, s32);
 extern "C" u8 fn_802265DC(void*, s32, s32);
 extern "C" u8 fn_802DEB58(void*);
 extern "C" u8 fn_80241230(void*);
@@ -806,7 +806,7 @@ pushed:
     if (!isRiding_69574(self) && !fn_80240B34(owner_69574(self)) && !fn_80240D64(owner_69574(self)) &&
         !GetField_0x436(owner_69574(self))) {
         *(f32*)(owner_69574(self) + 0xc) += lbl_80540268;
-        fn_8024F0E8(owner_69574(self), 0x20045);
+        PlayPlayerSound(owner_69574(self), 0x20045);
     }
     self[0xb9] = 1;
     self[0x9a] = 1;

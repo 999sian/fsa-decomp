@@ -537,7 +537,7 @@ extern const f32 lbl_80540094;
 f32 fn_80309D90(void*, s32);
 void fn_8015F8FC(void*, s32, void*, s32);
 void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
-void fn_8024F0E8(char*, s32);
+void PlayPlayerSound(char*, s32);
 void fn_8043A170(s32, s32);
 void fn_80270D08(char*);
 void fn_80286688(char*);
@@ -2809,7 +2809,7 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
             if (S32(player, 0xd60) < 0) {
                 if (formation == 4) {
                     if ((u8)playFeedback == 1) {
-                        fn_8024F0E8(player, 0x10010);
+                        PlayPlayerSound(player, 0x10010);
                     }
                     S32(player, 0x123c) = 1;
                 } else {
@@ -2833,7 +2833,7 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
                         }
                     } else if ((u8)playFeedback == 1) {
                         if (formation != 5) {
-                            fn_8024F0E8(player, 0x20037);
+                            PlayPlayerSound(player, 0x20037);
                         }
                         for (index = 0; index < 4; index++) {
                             if (formation == 0) {
@@ -4435,7 +4435,7 @@ void fn_8024EFF8(char* p, u32 se) {
 extern "C" bool fn_8022BC38(s32, s32, void*);
 extern "C" s32 fn_802D7948(void*);
 // Route a player sound to eligible handhelds or play it through the room's sound handle.
-extern "C" void fn_8024F0E8(char* player, s32 soundId) {
+extern "C" void PlayPlayerSound(char* player, s32 soundId) {
     if ((soundId == 0x20024 || soundId == 0x2002b) && fn_8022B244()) soundId = 0x20046;
     if ((u8)fn_8030A308(lbl_8053AD30, fn_8030AAF4(S32(player, 0x11ec))) &&
         (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 4))) && fn_8030381C(S32(player, 4))) {
@@ -5433,10 +5433,10 @@ void Player_PreUpdate(char* p) {
                 SpawnParticleEffect(S32(p, 0x3b4), p + 0x8, lbl_80540030, 0x418, 0, 1, 0, 0, 1);
                 SpawnParticleEffect(S32(p, 0x3b4), p + 0x8, lbl_80540030, 0x419, 0, 1, 0, 0, 1);
                 SpawnParticleEffect(S32(p, 0x3b4), p + 0x8, lbl_80540030, 0x41a, 0, 1, 0, 0, 1);
-                fn_8024F0E8(p, 0x4004e);
+                PlayPlayerSound(p, 0x4004e);
             } else if (S32(p, 0xd38) == 0x83) {
                 U8(p, 0xc80) = 1;
-                fn_8024F0E8(p, 0x20043);
+                PlayPlayerSound(p, 0x20043);
             }
             if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) != 0) {
                 switch (S32(p, 0x4)) {

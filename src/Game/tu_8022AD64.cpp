@@ -112,7 +112,7 @@ void fn_8024B2BC(Player*, JGeometry::TVec3<f32>*);
 void fn_8024E020(Player*, const JGeometry::TVec3<f32>&);
 void fn_8024EFF8(Player*, int);
 void fn_8024F54C(Player*, int);
-void fn_8024F0E8(Player*, int);
+void PlayPlayerSound(Player*, int);
 int fn_80241E28(Player*, int, const JGeometry::TVec3<f32>&);
 int fn_8025EDD4(Player*, int, const JGeometry::TVec3<f32>&);
 int fn_8024DA64(Player*, int, u8);
@@ -1411,7 +1411,7 @@ void fn_80230F44(int index, int a0)
 void fn_80230FD0(int index, int a0)
 {
     if (lbl_8053AC90 == NULL) return;
-    if (isPlayerEnabled(index)) fn_8024F0E8(lbl_8053AC90->players[index], a0);
+    if (isPlayerEnabled(index)) PlayPlayerSound(lbl_8053AC90->players[index], a0);
 }
 
 int fn_8023105C(int index)
@@ -1962,9 +1962,9 @@ void Players_CheckPlayerCollisions(void)
                 (fn_80233C9C(PB(a)->m4a0, PB(b)->m4a0) || fn_80233C9C(PB(a)->m4a0, PB(b)->m4b0) ||
                  fn_80233C9C(PB(a)->m4b0, PB(b)->m4a0))) {
                 HitPlayerGroup(i, 0, PB(b)->m8, 0x10);
-                fn_8024F0E8(a, 0x20002);
+                PlayPlayerSound(a, 0x20002);
                 HitPlayerGroup(j, 0, PB(a)->m8, 0x10);
-                fn_8024F0E8(b, 0x20002);
+                PlayPlayerSound(b, 0x20002);
                 *(PlainVec8022*)&PB(a)->m35c = ((PlainVec8022 (*)(JGeometry::TVec3<f32>&, const JGeometry::TVec3<f32>&))fn_80233BC4)(*GetPlayerPosition(i), *GetPlayerPosition(j));
                 fn_80233C08(PB(a)->m35c);
                 PB(a)->m35c.scale(lbl_80540028);
@@ -1998,7 +1998,7 @@ void Players_CheckPlayerCollisions(void)
                 JGeometry::TBox2<f32> box;
                 fn_80233BA0(box, PB(b)->m5ec);
                 if ((u8)fn_80272224(b, &box, PB(a)->m3b4, PB(a)->m3dc, 1, 0)) {
-                    fn_8024F0E8(b, 0x20003);
+                    PlayPlayerSound(b, 0x20003);
                     fn_802379E4(i, &hit);
                 } else {
                     HitPlayerGroup(j, 0, GetPlayerPosition(i), 0xb);

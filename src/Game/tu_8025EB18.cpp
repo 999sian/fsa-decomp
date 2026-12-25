@@ -43,7 +43,7 @@ s32 fn_8022F340(u32);
 bool Player_IsLinked(char*);
 s32 fn_802486A0(char*);
 void Player_ReleaseHeld(char*);
-void fn_8024F0E8(char*, s32);
+void PlayPlayerSound(char*, s32);
 u8 Player_RequestState(char*, s32);
 void fn_80258BBC(char*);
 void fn_80259660(char*);
@@ -397,7 +397,7 @@ search:
         fn_801F3744(actor, S32(p, 4));
         S32(p, 0xd74) = 3;
         U8(p, 0x1174) = 1;
-        fn_8024F0E8(p, 0x20022);
+        PlayPlayerSound(p, 0x20022);
         return true;
     }
     }
@@ -579,7 +579,7 @@ extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
         }
         fn_80230D80(S32(player, 0xd70), &releaseVelocity);
         S32(player, 0xd70) = -1;
-        fn_8024F0E8(player, 0x20014);
+        PlayPlayerSound(player, 0x20014);
     } else {
         char* actor = ActorPool_GetByHandle(GetActorPool(), S32(player, 0xd68));
         if (actor) {
@@ -596,7 +596,7 @@ extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
                 throwVelocity *= lbl_80540164;
             }
             fn_801F3708(actor, &throwVelocity);
-            fn_8024F0E8(player, 0x20014);
+            PlayPlayerSound(player, 0x20014);
         }
         S32(player, 0xd68) = -1;
     }
@@ -868,7 +868,7 @@ extern "C" u8 fn_802604CC(char* p) {
                 U8(p, 0xd64) = 1;
                 S32(p, 0xd70) = i;
                 U32(p, 0xd6c) = 'PLAY';
-                fn_8024F0E8(p, 0x20022);
+                PlayPlayerSound(p, 0x20022);
                 fn_802702A4(p);
                 return 1;
             } else {
@@ -879,7 +879,7 @@ extern "C" u8 fn_802604CC(char* p) {
                         U8(p, 0xd64) = 1;
                         S32(p, 0xd70) = i;
                         U32(p, 0xd6c) = 'PLAY';
-                        fn_8024F0E8(p, 0x20022);
+                        PlayPlayerSound(p, 0x20022);
                         fn_802702A4(p);
                     }
                 } else fn_802312CC(i, S32(p, 4));
@@ -1291,7 +1291,7 @@ extern "C" void fn_80261750(Actor* this_) {
                     F32(p, 0xd7c) = y;
                     F32(p, 0xd80) = z;
                 }
-                fn_8024F0E8(p, 0x20014);
+                PlayPlayerSound(p, 0x20014);
                 S32(p, 0xd70) = -1;
                 S32(p, 0xd58) = 5;
             } else {
@@ -1480,7 +1480,7 @@ extern "C" void fn_80261750(Actor* this_) {
 extern "C" void fn_80262188(char* p) {
     p[0x458] = 0;
     if (S32(p, 0x1248) != 0x33 && U8(p, 0xcfe) == 0)
-        fn_8024F0E8(p, 0x10007);
+        PlayPlayerSound(p, 0x10007);
     s32 id = S32(p, 0xd70);
     if (id >= 0 && U8(lbl_8053AAF8, 0x7e) != 0 &&
         !((u8)lbl_8053AAF8[0x82] & (u8)(1U << U32(p, 4))) && S32(p, 0xd60) < 0) {
@@ -1773,8 +1773,8 @@ extern "C" void fn_80262BAC(char* player) {
     F32(player,0x2fc) = z;
     VEC(player, 0x2f4).add(VEC(player, 0x8));
     if (U8(player, 0x440) != 0 && F32(player, 0x34c) < lbl_80540150) {
-        fn_8024F0E8(player, 0x1000d);
-        fn_8024F0E8(player, 0x2003e);
+        PlayPlayerSound(player, 0x1000d);
+        PlayPlayerSound(player, 0x2003e);
     }
 updateFallFrame:
     if (F32(player, 0x34c) < lbl_805401E0) {
@@ -2050,7 +2050,7 @@ extern "C" void fn_80263BA0(char* p) {
         else
             fn_8027221C(p, 0);
     }
-    fn_8024F0E8(p, 0x1000e);
+    PlayPlayerSound(p, 0x1000e);
 }
 
 static inline void updateCarrySnap(char* p) {

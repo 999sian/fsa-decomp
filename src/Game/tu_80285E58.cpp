@@ -11,7 +11,7 @@ extern "C" u8 fn_80270A8C(char* p);
 extern "C" u8 fn_8024B24C(char* p);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802412CC(char* p);
-extern "C" void fn_8024F0E8(char* p, s32 msg);
+extern "C" void PlayPlayerSound(char* p, s32 msg);
 extern "C" u32 getMapCellType(char* p, s32 a);
 extern "C" u8 Tile_IsSwimmable(char* p, s32 a);
 extern "C" u8 Player_GetField_0x454(char* p);
@@ -108,16 +108,16 @@ extern "C" void fn_80285F44(char* p) {
                 s32 kind = getMapCellType(p + 8, *(s32*)(p + 0x3b4));
                 if (fn_8024B24C(p)) {
                     if (fn_802DEB58()) {
-                        if (fn_802412CC(p)) fn_8024F0E8(p, 0x20065);
-                        else fn_8024F0E8(p, 0x20055);
-                    } else fn_8024F0E8(p, 0x2001f);
+                        if (fn_802412CC(p)) PlayPlayerSound(p, 0x20065);
+                        else PlayPlayerSound(p, 0x20055);
+                    } else PlayPlayerSound(p, 0x2001f);
                 } else if ((u16)kind != 0xe && (u16)kind != 3) {
-                    if ((u16)kind == 0x39) fn_8024F0E8(p, 0x20055);
-                    else if ((u16)kind == 0xd) fn_8024F0E8(p, 0x2003a);
-                    else if (fn_80224B88(p + 8, *(s32*)(p + 0x3b4))) fn_8024F0E8(p, 0x20056);
-                    else if (fn_8022517C(p + 8, *(s32*)(p + 0x3b4))) fn_8024F0E8(p, 0x20054);
-                    else if (fn_80224E88(p + 8, *(s32*)(p + 0x3b4))) fn_8024F0E8(p, 0x2005f);
-                    else fn_8024F0E8(p, 0x2001f);
+                    if ((u16)kind == 0x39) PlayPlayerSound(p, 0x20055);
+                    else if ((u16)kind == 0xd) PlayPlayerSound(p, 0x2003a);
+                    else if (fn_80224B88(p + 8, *(s32*)(p + 0x3b4))) PlayPlayerSound(p, 0x20056);
+                    else if (fn_8022517C(p + 8, *(s32*)(p + 0x3b4))) PlayPlayerSound(p, 0x20054);
+                    else if (fn_80224E88(p + 8, *(s32*)(p + 0x3b4))) PlayPlayerSound(p, 0x2005f);
+                    else PlayPlayerSound(p, 0x2001f);
                 }
                 if (*(s32*)(p + 0x1240) != 4 || *(s32*)(p + 0x45c) != 4) {
                     JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(p + 8);
@@ -163,8 +163,8 @@ extern "C" void fn_80285F44(char* p) {
             if (distance >= lbl_80540424) {
                 s32 kind = getMapCellType(p + 8, *(s32*)(p + 0x3b4));
                 if ((u16)kind != 0xe && (u16)kind != 3 && (u16)kind != 0xd) {
-                    if ((u16)kind == 0x39) fn_8024F0E8(p, 0x2001e);
-                    else if (fn_8022517C(p + 8, *(s32*)(p + 0x3b4))) fn_8024F0E8(p, 0x2001c);
+                    if ((u16)kind == 0x39) PlayPlayerSound(p, 0x2001e);
+                    else if (fn_8022517C(p + 8, *(s32*)(p + 0x3b4))) PlayPlayerSound(p, 0x2001c);
                 }
             }
         }

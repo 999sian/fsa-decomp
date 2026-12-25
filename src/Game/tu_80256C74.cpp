@@ -98,7 +98,7 @@ s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32
         s32 fn_8026FC20(void*);
 s32 fn_802A1844(void*, void*, s32, s32);
 u16 getMapCellType(void*, s32);
-void fn_8024F0E8(void*, s32);
+void PlayPlayerSound(void*, s32);
 u8* SpawnParticleEffect(s32, void*, u16, s32, s32, s32, void*, s32, f32);
 u8 fn_8022C274(u32);
 u8 fn_8022B160(void*);
@@ -570,7 +570,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* player) {
                         }
                         if (ActorPool_GetByHandle(GetActorPool(), id) != NULL) {
                             player->bombs[i] = id;
-                            fn_8024F0E8(p, 0x20006);
+                            PlayPlayerSound(p, 0x20006);
                             goto end;
                         }
                     }
@@ -935,17 +935,17 @@ extern "C" void fn_80258890(u8* p) {
             S32(p, 0xba0) = fn_802A1844(lbl_8053AC98, &ahead, S32(p, 0x4), S32(p, 0x3b4));
             s32 hitKind = S32(p, 0xba0);
             if ((hitKind > 0 && hitKind <= 4) || U8(p, 0xb9f) != 0) {
-                fn_8024F0E8(p, 0x20044);
+                PlayPlayerSound(p, 0x20044);
             } else {
                 // nothing to hit: recoil, with a sound depending on the surface
                 U8(p, 0x3fb) = 0;
                 U8(p, 0x3fd) = 1;
                 if (getMapCellType(&ahead, S32(p, 0x3b4)) == 0x39) {
-                    fn_8024F0E8(p, 0x20040);
+                    PlayPlayerSound(p, 0x20040);
                 } else if (S32(p, 0xba0) == 8) {
-                    fn_8024F0E8(p, 0x2004f);
+                    PlayPlayerSound(p, 0x2004f);
                 } else {
-                    fn_8024F0E8(p, 0x20066);
+                    PlayPlayerSound(p, 0x20066);
                 }
             }
             U8(p, 0xb9e) = 0;
@@ -1113,7 +1113,7 @@ f32 savedZ = F32(p,0x34c);
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
 extern "C" void fn_8027EB04(void*);
-extern "C" void fn_8024F0E8(void*, s32);
+extern "C" void PlayPlayerSound(void*, s32);
 extern "C" u8 fn_8024B24C(void*);
 extern "C" s32 fn_802486A0(void*);
 extern "C" u8 Player_IsLinked(void*);
@@ -1127,7 +1127,7 @@ extern "C" void fn_80259660(u8* p) {
     F32(p, 0x348) = lbl_805400C4;
     F32(p, 0x34c) = lbl_805400C4;
     F32(p, 0x34c) = lbl_8054010C;
-    fn_8024F0E8(p, 0x10002);
+    PlayPlayerSound(p, 0x10002);
     F32(p, 0x368) = lbl_805400C4;
     F32(p, 0x36c) = lbl_805400C4;
     F32(p, 0x370) = lbl_805400C4;
@@ -1377,7 +1377,7 @@ extern "C" void fn_80259830(u8* p0) {
             ((JPABaseEmitter*)PTR(p, 0x12c8))->setGlobalRotation(JGeometry::TVec3<s16>((s16)0, (s16)0, (s16)fireChargeRotationB[S32(p, 0x3dc)]));
             UpdateEmitterPosition(PTR(p, 0x12c8), &pos, -1, 0, 1);
         }
-        fn_8024F0E8(p, 0x30011);
+        PlayPlayerSound(p, 0x30011);
         } else {
             U8(p,0x3fa)++;
     if (PTR(p, 0x12c8) != 0) {
@@ -1564,7 +1564,7 @@ extern "C" void fn_8025A15C(u8* p) {
                 ((JPABaseEmitter*)PTR(p, 0x12c8))->setGlobalRotation(JGeometry::TVec3<s16>((s16)0, (s16)0, (s16)fireRotationB[S32(p, 0x3dc)]));
                 UpdateEmitterPosition(PTR(p, 0x12c8), &pos, -1, 0, 1);
             }
-            fn_8024F0E8(p, 0x30011);
+            PlayPlayerSound(p, 0x30011);
         } else {
             if (PTR(p, 0x12c8)) {
                 U32(PTR(p, 0x12c8), 0xf4) |= 1;
@@ -1824,7 +1824,7 @@ extern "C" void fn_8025B3F0(u8* p) {
             } else {
                 Actor_CreateByID(GetActorPool(), 0x50454646, room, p + 0x12a4, (U32(p, 0x4) & 3) | 8, -1, -1);
             }
-            fn_8024F0E8(p, 0x2000D);
+            PlayPlayerSound(p, 0x2000D);
         } else if (U8(p, 0x3fc) >= (u8)(limit + 1)) {
             U8(p, 0x3fc) = limit + 1;
         }
@@ -1952,7 +1952,7 @@ extern "C" void fn_8025B3F0(u8* p) {
             if (S32(p, 0x3b4) < 8) {
                 fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), (JGeometry::TVec3<f32>*)(p + 0x5c0), 2, 0, lbl_805400D4, lbl_805400C8 * scale);
             }
-            fn_8024F0E8(p, 0x2002B);
+            PlayPlayerSound(p, 0x2002B);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23b, 0, 0, 0, 0, 1, lbl_805400D4);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23c, 0, 0, 0, 0, 1, lbl_805400D4);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23d, 0, 0, 0, 0, 1, lbl_80540134);
@@ -1970,7 +1970,7 @@ extern "C" void fn_8025B3F0(u8* p) {
             if (S32(p, 0x3b4) < 8) {
                 fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), (JGeometry::TVec3<f32>*)(p + 0x5c0), 1, 0, lbl_805400C8, scale);
             }
-            fn_8024F0E8(p, 0x20024);
+            PlayPlayerSound(p, 0x20024);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23d, 0, 0, 0, 0, 1, lbl_805400D4);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23e, 0, 0, 0, 0, 1, lbl_805400D4);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23f, 0, 0, 0, 0, 1, lbl_805400D4);
@@ -2101,7 +2101,7 @@ extern "C" void fn_8025BEB0(u8* p) {
                 if (S32(p, 0x12c0) < 0) {
                     S32(p, 0x12c0) = Actor_CreateByID(GetActorPool(), 0x50454646, S32(p, 0x3b4), &arrow->pos, (U32(p, 0x4) & 3) | 8, -1, -1);
                 }
-                fn_8024F0E8(p, 0x2000d);
+                PlayPlayerSound(p, 0x2000d);
             }
         } else {
             s32 idx = S32(p, 0x3dc);
@@ -2154,7 +2154,7 @@ extern "C" void fn_8025BEB0(u8* p) {
                     F32(p, 0x348) += lbl_80540140 * -fn_8024712C(p);
                 }
                 F32(p, 0x34c) = lbl_80540144;
-                fn_8024F0E8(p, 0x10002);
+                PlayPlayerSound(p, 0x10002);
             } else {
                 fn_802808E8(p, lbl_80540124);
             }
@@ -2202,7 +2202,7 @@ extern "C" void fn_8025BEB0(u8* p) {
                 }
                 if (arrow->ids[i] >= 0) {
                     arrow->rooms[i] = S32(p,0x3b4);
-                    fn_8024F0E8(p, 0x20004);
+                    PlayPlayerSound(p, 0x20004);
                 }
                 if (spread == 1) {
                     if (arrow->ids[1] < 0) {
@@ -2336,7 +2336,7 @@ extern "C" void fn_8025C894(u8* p) {
                 if (S32(p, 0x12c0) < 0) {
                     S32(p, 0x12c0) = Actor_CreateByID(GetActorPool(), 0x50454646, S32(p, 0x3b4), &arrow->pos, (U32(p, 0x4) & 3) | 8, -1, -1);
                 }
-                fn_8024F0E8(p, 0x2000d);
+                PlayPlayerSound(p, 0x2000d);
             }
         } else {
             s32 idx = S32(p, 0x3dc);
@@ -2387,7 +2387,7 @@ extern "C" void fn_8025C894(u8* p) {
                     F32(p, 0x348) += lbl_80540140 * -fn_8024712C(p);
                 }
                 F32(p, 0x34c) = lbl_80540144;
-                fn_8024F0E8(p, 0x10002);
+                PlayPlayerSound(p, 0x10002);
             } else {
                 fn_802808E8(p, lbl_80540124);
             }
@@ -2426,7 +2426,7 @@ extern "C" void fn_8025C894(u8* p) {
                 }
                 if (arrow->ids[i] >= 0) {
                     arrow->rooms[i] = S32(p,0x3b4);
-                    fn_8024F0E8(p, 0x20004);
+                    PlayPlayerSound(p, 0x20004);
                     if (((u8(*)(void))fn_8022B160)()) S32(p,0xb74) = 60;
                     else Player_IsLinked(p);
                 }
@@ -2699,7 +2699,7 @@ extern "C" void fn_8025D7E4(u8* p) {
     x = e->z;
     F32(p, 0x348) = y;
     F32(p, 0x34c) = x;
-    fn_8024F0E8(p, 0x20010);
+    PlayPlayerSound(p, 0x20010);
     if (*(volatile const f32*)&lbl_805400C4 != F32(p, 0x348)) {
         fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, *(volatile const f32*)&lbl_805400C4);
     } else {
@@ -2844,7 +2844,7 @@ else if(count==3){S32(p,0xbac)=count+1;S32(p,0xba8)=1;U8(p,0xce8)=0;}
 }
 fn_8024BAEC(p);
 if(U8(p,0x3fa)<10){
-if(tile==0x39||tile==0xd){fn_8024F0E8(p,0x2005a);}else if(fn_80224B88(p+8,S32(p,0x3b4))){fn_8024F0E8(p,0x2005b);}else if(fn_80224E88(p+8,S32(p,0x3b4))){fn_8024F0E8(p,0x2005e);}else{fn_8024F0E8(p,0x20030);}
+if(tile==0x39||tile==0xd){PlayPlayerSound(p,0x2005a);}else if(fn_80224B88(p+8,S32(p,0x3b4))){PlayPlayerSound(p,0x2005b);}else if(fn_80224E88(p+8,S32(p,0x3b4))){PlayPlayerSound(p,0x2005e);}else{PlayPlayerSound(p,0x20030);}
 U8(p,0x3fa)++;U8(p,0x3fb)=0;U8(p,0x3f8)++;
 if(U8(p,0x3f8)>=16)U8(p,0x3f8)=0;
 U8(p,0x3f9)=(u32)U8(p,0x3f8)>>1;
@@ -2854,7 +2854,7 @@ s32 timer=S32(p,0xba8);
 if(timer<=0){if(S32(p,0xbac)==0&&!fn_8022C274(U32(p,4)))S32(p,0xba8)=1;}
 else{S32(p,0xba8)=timer-1;if(S32(p,0xba8)==0)Player_RequestState(p,0);}
 u16 terrain=getMapCellType(p+8,S32(p,0x3b4));
-if(terrain==0x39||terrain==0xd){fn_8024F0E8(p,0x20052);}else if(fn_80224B88(p+8,S32(p,0x3b4))){fn_8024F0E8(p,0x20058);}else if(fn_80224E88(p+8,S32(p,0x3b4))){fn_8024F0E8(p,0x2005d);}else{fn_8024F0E8(p,0x20051);}
+if(terrain==0x39||terrain==0xd){PlayPlayerSound(p,0x20052);}else if(fn_80224B88(p+8,S32(p,0x3b4))){PlayPlayerSound(p,0x20058);}else if(fn_80224E88(p+8,S32(p,0x3b4))){PlayPlayerSound(p,0x2005d);}else{PlayPlayerSound(p,0x20051);}
 U8(p,0x3fb)=1;U8(p,0x3f8)++;if(U8(p,0x3f8)>=16)U8(p,0x3f8)=0;
 {const u8 (*frames)[8]=table->frames;U8(p,0x3f9)=frames[S32(p,0x3dc)][(u32)U8(p,0x3f8)>>1];}
 fn_8025D0B0(p);

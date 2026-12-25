@@ -103,7 +103,7 @@ bool Player_RequestState(char*, s32);
 void fn_802416FC(char*, s32);
 void fn_8024BAEC(char*);
 void fn_8024E3D8(char*);
-void fn_8024F0E8(char*, s32);
+void PlayPlayerSound(char*, s32);
 void fn_802685D4(char*);
 void fn_80268B3C(char*);
 void fn_80248604(char*);
@@ -779,7 +779,7 @@ extern "C" void fn_80280074(char* player) {
         if (U8(player, SWIM_STROKE_FRAME) == 0) {
             if (fn_80245238(player)) {
                 U8(player, SWIM_STROKE_FRAME) = 1;
-                fn_8024F0E8(player, SWIM_STROKE_SOUND);
+                PlayPlayerSound(player, SWIM_STROKE_SOUND);
             }
         } else {
             U8(player, SWIM_STROKE_FRAME)++;
@@ -796,7 +796,7 @@ extern "C" void fn_80280074(char* player) {
     if (U8(player, SWIM_STROKE_FRAME) == 0) {
         if (fn_80245238(player)) {
             U8(player, SWIM_STROKE_FRAME) = 1;
-            fn_8024F0E8(player, SWIM_STROKE_SOUND);
+            PlayPlayerSound(player, SWIM_STROKE_SOUND);
             return;
         }
         // Slow down to a speed that depends on the stroke button and the stick
@@ -877,7 +877,7 @@ void fn_802804E0(char* player) {
         if (U8(player, 0x3ff) == 0) {
             if (fn_80245238(player)) {
                 U8(player, 0x3ff) = 1;
-                fn_8024F0E8(player, 0x20039);
+                PlayPlayerSound(player, 0x20039);
             }
         } else {
             U8(player, 0x3ff)++;
@@ -899,7 +899,7 @@ void fn_802804E0(char* player) {
     } else if (U8(player, 0x3ff) == 0) {
         if (fn_80245238(player)) {
             U8(player, 0x3ff) = 1;
-            fn_8024F0E8(player, 0x20039);
+            PlayPlayerSound(player, 0x20039);
         } else if (fn_80244FFC(player)) {
             speed -= lbl_8054038C;
             if (speed < 1.2f) {
@@ -1024,7 +1024,7 @@ void fn_80280B30(char* p) {
                 F32(p, 0x368) += lbl_805403A4 * (F32(p, 0x38c) * fn_8022C82C(S32(p, 0x4)));
                 F32(p, 0x36c) += lbl_805403A4 * (F32(p, 0x390) * -fn_8022C76C(S32(p, 0x4)));
                 if (PSVECMag((JGeometry::TVec3<f32>*)(p + 0x368)) < before) {
-                    fn_8024F0E8(p, 0x20059);
+                    PlayPlayerSound(p, 0x20059);
                 }
             }
         } else {
@@ -1094,7 +1094,7 @@ void fn_80280E44(char* p) {
  if(S32(p,0x46c)==0 && Player_RequestState(p,0)) {
  SpawnParticleEffect(S32(p,0x3b4),p+8,0x28b,0,1,0,0,1,lbl_8054036C);
  SpawnParticleEffect(S32(p,0x3b4),p+8,0x28c,0,1,0,0,1,lbl_8054036C);
- fn_8024F0E8(p,0x2003c);
+ PlayPlayerSound(p,0x2003c);
  }
  }
  fn_80268B3C(p);
@@ -1113,7 +1113,7 @@ void fn_802810E4(char* p) {
     F32(p, 0x474) = lbl_80540360;
     F32(p, 0x478) = lbl_80540360;
     F32(p, 0x47c) = lbl_80540360;
-    fn_8024F0E8(p, 0x2003b);
+    PlayPlayerSound(p, 0x2003b);
 }
 
 void fn_802811C0(char* p) {
@@ -1307,8 +1307,8 @@ void fn_80281760(char* p) {
         S32(p, 0xb28) = Actor_CreateByID(mgr, 'FIRE', S32(p, 0x3b4), p + 8, (((S32(p, 0x3dc) & 3) << 4) | 0x180) | (room & 3), -1, room);
     }
     S32(p, 0x408) = 0;
-    fn_8024F0E8(p, 0x10014);
-    fn_8024F0E8(p, 0x2004c);
+    PlayPlayerSound(p, 0x10014);
+    PlayPlayerSound(p, 0x2004c);
 }
 #pragma opt_lifetimes reset
 void fn_80281A18(char* p) {
@@ -1432,7 +1432,7 @@ void fn_80281D50(char* p) {
         F32(p, 0x348) = v[1];
         F32(p, 0x34c) = v[2];
     }
-    fn_8024F0E8(p, 0x1000c);
+    PlayPlayerSound(p, 0x1000c);
     F32(p, 0x368) = lbl_80540360;
     F32(p, 0x36c) = lbl_80540360;
     F32(p, 0x370) = lbl_80540360;
@@ -1524,7 +1524,7 @@ extern "C" void fn_80290D58(char*);
 extern "C" void fn_80282178(char* p) {
 int area;
 S32(p,0x394)++;
-if(S32(p,0x394)==0x48) fn_8024F0E8(p,0x10003);
+if(S32(p,0x394)==0x48) PlayPlayerSound(p,0x10003);
 if(U8(p,0x3fc)) {
 if(!fn_80301CD0(S32(p,4))) {
 if(U8(p,0xcea)==1) {
@@ -1818,7 +1818,7 @@ void fn_80282E6C(char* p) {
     F32(p, 0x10) = lbl_80540360;
     s32 state = S32(p, 0x1248);
     if (state != 0x1b && state != 0x3 && state != 0x1d) {
-        fn_8024F0E8(p, 0x2003a);
+        PlayPlayerSound(p, 0x2003a);
     }
     if (Player_IsLinked(p)) {
         s32 target = fn_80230CFC(Player_GetLinkTargetIndex(p));
@@ -1906,8 +1906,8 @@ void fn_80282FE0(char* this_) {
             player->velocity.z = lbl_80540360;
             SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
             SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
-            fn_8024F0E8(p, 0x20041);
-            fn_8024F0E8(p, 0x1000f);
+            PlayPlayerSound(p, 0x20041);
+            PlayPlayerSound(p, 0x1000f);
         } else {
             if (fn_802486A0(p) == 4) {
                 if (fn_80240888(p) != fn_80248778(p)) {
@@ -1927,14 +1927,14 @@ void fn_80282FE0(char* this_) {
                     S32(p, 0xbe0) = 0;
                     SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
                     SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
-                    fn_8024F0E8(p, 0x20041);
+                    PlayPlayerSound(p, 0x20041);
                 }
             } else if (U8(p, 0x42c) == 0) {
                 U8(p, 0x42c) = 1;
                 S32(p, 0xbe0) = 300;
                 SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
                 SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
-                fn_8024F0E8(p, 0x20040);
+                PlayPlayerSound(p, 0x20040);
             }
         }
     } else {
@@ -1945,13 +1945,13 @@ void fn_80282FE0(char* this_) {
                     S32(p, 0xbe0) = 0;
                     SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
                     SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
-                    fn_8024F0E8(p, 0x20041);
+                    PlayPlayerSound(p, 0x20041);
                 } else {
                     U8(p, 0x42c) = 1;
                     S32(p, 0xbe0) = 0x12c;
                     SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
                     SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
-                    fn_8024F0E8(p, 0x20040);
+                    PlayPlayerSound(p, 0x20040);
                 }
             }
         } else if (U8(p, 0x400) == 0) {
@@ -1967,8 +1967,8 @@ void fn_80282FE0(char* this_) {
                 player->velocity.z = lbl_80540360;
                 SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
                 SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
-                fn_8024F0E8(p, 0x20041);
-                fn_8024F0E8(p, 0x1000f);
+                PlayPlayerSound(p, 0x20041);
+                PlayPlayerSound(p, 0x1000f);
                 for (i = 0; i < 4; i++) {
                     if (i != S32(p, 4) && fn_80243194(p, i)) {
                         fn_80231928(i);
@@ -2056,7 +2056,7 @@ void fn_80283848(char* p) {
         S32(p, 0x1248) != 3 && S32(p, 0x1248) != 0x1d) {
         SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
         SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
-        fn_8024F0E8(p, 0x2003a);
+        PlayPlayerSound(p, 0x2003a);
         S32(p, 0x44c) = 5;
     }
 }
@@ -2282,8 +2282,8 @@ void fn_80283E70(char* p) {
         }
     }
     if (U8(p, 0x440) && F32(p, 0x34c) < lbl_80540360) {
-        fn_8024F0E8(p, 0x1000d);
-        fn_8024F0E8(p, 0x2003e);
+        PlayPlayerSound(p, 0x1000d);
+        PlayPlayerSound(p, 0x2003e);
     }
 }
 
@@ -2317,9 +2317,9 @@ void fn_8028414C(char* p) {
     }
     if (S32(p, 0x1248) != 0x1b) {
         if (!U8(p, 0x440)) {
-            fn_8024F0E8(p, 0x10002);
+            PlayPlayerSound(p, 0x10002);
         }
-        fn_8024F0E8(p, 0x20008);
+        PlayPlayerSound(p, 0x20008);
     }
 }
 
@@ -2369,7 +2369,7 @@ void fn_80284430(char* p) {
     F32(p, 0x344) = lbl_80540360;
     F32(p, 0x348) = lbl_80540360;
     F32(p, 0x34c) = lbl_80540384;
-    fn_8024F0E8(p, 0x2002f);
+    PlayPlayerSound(p, 0x2002f);
 }
 
 void fn_8028447C(char* p) {
@@ -2457,8 +2457,8 @@ void fn_802844F8(char* p) {
         }
     }
     if (player->mFallingOffArea) {
-        fn_8024F0E8(p, TRANSITION_FALL_SOUND_1);
-        fn_8024F0E8(p, TRANSITION_FALL_SOUND_2);
+        PlayPlayerSound(p, TRANSITION_FALL_SOUND_1);
+        PlayPlayerSound(p, TRANSITION_FALL_SOUND_2);
     }
 }
 
@@ -2570,7 +2570,7 @@ void fn_80284978(char* player) {
     if (fn_8024FEFC(player) || movedWithActor) {
         U8(player, 0x3f8) += 1;
         if (U8(player, 0x3f8) == 0x10) {
-            fn_8024F0E8(player, 0x10012);
+            PlayPlayerSound(player, 0x10012);
         } else if (U8(player, 0x3f8) >= 0x40) {
             U8(player, 0x3f8) = 0;
         }
@@ -2635,7 +2635,7 @@ void fn_80284E04(char* p) {
                     U8(p,0x3f9) = (lbl_8046C098 + S32(p,0x3dc)*8)[(U8(p,0x3f8)-0x40)/8];
                 else
                     U8(p,0x3f9) = (lbl_8046C098 + S32(p,0x3dc)*8)[U8(p,0x3f8)/8];
-                if (U8(p,0x3f8)==0x10) fn_8024F0E8(p,0x10012);
+                if (U8(p,0x3f8)==0x10) PlayPlayerSound(p,0x10012);
                 goto tail;
             }
         }
@@ -2675,7 +2675,7 @@ void* fn_80246B10(char*, s32);
 bool fn_80275D9C(char*);
 void fn_8027EB04(char*);
 void fn_80261480(char*);
-void fn_8024F0E8(char*, s32);
+void PlayPlayerSound(char*, s32);
 void fn_80268B3C(char*);
 void fn_80285098(char* p) {
     s32 mode;
@@ -2738,7 +2738,7 @@ void fn_80285098(char* p) {
         U8(p, 0x3f9) = (lbl_8046C098 + S32(p,0x3dc)*8)[U8(p,0x3f8)/8];
     }
     if (U8(p, 0x3f8) == 0x10) {
-        fn_8024F0E8(p, 0x10012);
+        PlayPlayerSound(p, 0x10012);
     }
 tail:
     fn_80268B3C(p);

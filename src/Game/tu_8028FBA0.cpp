@@ -90,7 +90,7 @@ void fn_80248004(char*, s32, s32);
 s32 fn_802486A0(const char*);
 void fn_8024BAEC(char*);
 s32 fn_8024EFA0(char*, u8);
-void fn_8024F0E8(char*, s32);
+void PlayPlayerSound(char*, s32);
 bool Player_RequestState(char*, s32);
 int fn_8025F684(char*);
 void fn_803037D4(s32, s32);
@@ -720,9 +720,9 @@ void fn_80290FC0(char* p) {
     }
     if (U8(p, 0x3fc) >= 0x3a) {
         if (U8(p, 0x3fb) == 0) {
-            fn_8024F0E8(p, 0x1000a);
+            PlayPlayerSound(p, 0x1000a);
             if (S32(p, 0xcf4) == 0xc && fn_802DE9A0()) {
-                fn_8024F0E8(p, 0x20031);
+                PlayPlayerSound(p, 0x20031);
             }
             U8(p, 0x3fb) = 1;
             if (S32(p, 0xcf4) == 0xc && fn_802DE9A0() && PTR(p, 0x135c) == NULL) {
@@ -830,9 +830,9 @@ void fn_80290FC0(char* p) {
 void fn_8029185C(char* p) {
     U8(p, 0x124d) = 1;
     U8(p, 0x458) = 0;
-    fn_8024F0E8(p, 0x10003);
+    PlayPlayerSound(p, 0x10003);
     if (S32(p, 0xcf4) == 0xd) {
-        fn_8024F0E8(p, 0x20067);
+        PlayPlayerSound(p, 0x20067);
         U8(p, 0x3fc) = 0x28;
     } else if (S32(p, 0xcf4) == 0x26) {
         U8(p, 0x3fc) = 0x3a;
@@ -863,10 +863,10 @@ void fn_80291910(char* p) {
             position.y += 32.0f;
             position.z += 16.0f;
             SpawnParticleEffect(S32(p, 0x3b4), &position, 0x17d, 1, 0, 0, NULL, 1, 1.0f);
-            fn_8024F0E8(p, 0x20020);
+            PlayPlayerSound(p, 0x20020);
         }
-        fn_8024F0E8(p, 0x2002f);
-        fn_8024F0E8(p, 0x20021);
+        PlayPlayerSound(p, 0x2002f);
+        PlayPlayerSound(p, 0x20021);
         fn_80241454(p, 1);
     }
     VEC(p, 0x8) += VEC(p, 0x344);
@@ -954,7 +954,7 @@ void fn_80291CB8(char* p) {
     U8(p, 0x124d) = 1;
     F32(p, 0x10) = lbl_805405B4;
     U8(p, 0x458) = 0;
-    fn_8024F0E8(p, 0x2002e);
+    PlayPlayerSound(p, 0x2002e);
     if (S32(p, 0x3b4) >= 8 && S32(p, 0xce4) < 8) {
         fn_8024EFA0(p, 0);
     }
@@ -999,8 +999,8 @@ void fn_80291E44(char* p) {
     if (S32(p, 0xce4) < 8) {
         SpawnParticleEffect(S32(p, 0x3b4), p + 0x8, 0x15b, 0, 1, 0, NULL, 1, lbl_80540600);
         SpawnParticleEffect(S32(p, 0x3b4), p + 0x8, 0x15c, -1, 0, 0, NULL, 1, lbl_80540600);
-        fn_8024F0E8(p, 0x20041);
-        fn_8024F0E8(p, 0x1000f);
+        PlayPlayerSound(p, 0x20041);
+        PlayPlayerSound(p, 0x1000f);
         S32(p, 0x430) = 0x5c;
     }
 }
@@ -1227,7 +1227,7 @@ void fn_802927B0(char* p) {
     U8(p, 0x124d) = 1;
     U8(p, 0x458) = 0;
     U8(p, 0x3fb) = 0;
-    fn_8024F0E8(p, 0x20060);
+    PlayPlayerSound(p, 0x20060);
     SpawnParticleEffect(S32(p, 0x3b4), p + 0x8, 0x547, -1, 0, 0, NULL, 1, lbl_80540600);
 }
 
@@ -1354,7 +1354,7 @@ void fn_80292E90(char* p) {
     U8(p, 0x124d) = 1;
     U8(p, 0x458) = 0;
     U8(p, 0x3fd) = 1;
-    fn_8024F0E8(p, 0x2000c);
+    PlayPlayerSound(p, 0x2000c);
 }
 
 // Play the player's warp-in effects, then release the state lock and resume control.
@@ -1393,10 +1393,10 @@ extern "C" void fn_80292ECC(char* player) {
                     break;
                 }
                 SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_END, 1, 1, 0, 0, 1, lbl_80540600);
-                fn_8024F0E8(player, 0x20020);
+                PlayPlayerSound(player, 0x20020);
             }
-            fn_8024F0E8(player, 0x2002f);
-            fn_8024F0E8(player, 0x20021);
+            PlayPlayerSound(player, 0x2002f);
+            PlayPlayerSound(player, 0x20021);
         }
         U8(player, WARP_FRAMES)++;
         if (U8(player, WARP_FRAMES) >= WARP_ARRIVE_RESUME_FRAME) {
@@ -1491,7 +1491,7 @@ void fn_80293534(char* p) {
     U8(p, 0x124d) = 1;
     F32(p, 0x10) = lbl_805405B4;
     U8(p, 0x458) = 0;
-    fn_8024F0E8(p, 0x2002e);
+    PlayPlayerSound(p, 0x2002e);
     if (S32(p, 0x3b4) >= 8 && S32(p, 0xce4) < 8) {
         fn_8024EFA0(p, 0);
     }
@@ -1533,8 +1533,8 @@ extern "C" void fn_802935A4(char* self)
 			pos.y += lbl_80540614;
 			pos.z += lbl_805405A8;
 			SpawnParticleEffect(*(s32*)(self + 0x3b4), &pos, 0x17d, 1, 0, 0, 0, 1, lbl_80540600);
-			fn_8024F0E8(self, 0x20020);
-			fn_8024F0E8(self, 0x20021);
+			PlayPlayerSound(self, 0x20020);
+			PlayPlayerSound(self, 0x20021);
 		} else {
 			fn_803037D4(*(s32*)(self + 0x4), 0xd);
 		}
@@ -1583,7 +1583,7 @@ void fn_802938B8(char* p) {
     U8(p, 0x458) = 0;
     U8(p, 0x3fd) = 1;
     if (S32(p, 0xcf4) != 0x1d) {
-        fn_8024F0E8(p, 0x2000c);
+        PlayPlayerSound(p, 0x2000c);
     }
 }
 
@@ -1609,7 +1609,7 @@ void fn_80293900(char* p) {
   }
   if (U8(p, 0x3fc) == 0x3c) {
     if (S32(p, 0x3b4) < 8) {
-      fn_8024F0E8(p, 0x20021);
+      PlayPlayerSound(p, 0x20021);
     } else {
       fn_803037D4(S32(p, 0x4), 0xd);
     }
@@ -1767,8 +1767,8 @@ void fn_80293E8C(char* p) {
     U8(p, 0x124d) = 1;
     F32(p, 0x10) = lbl_805405B4;
     U8(p, 0x458) = 0;
-    fn_8024F0E8(p, 0x10003);
-    fn_8024F0E8(p, 0x2002d);
+    PlayPlayerSound(p, 0x10003);
+    PlayPlayerSound(p, 0x2002d);
     s32 cur = S32(p, 0x3b4);
     if (cur > 8 && S32(p, 0xce4) > 8) {
         if (Local::flag(cur) != 0) {
@@ -1810,15 +1810,15 @@ extern "C" void fn_80293FE4(char* player) {
     if (U8(player, WARP_FRAMES) == 0x1e) {
         if (F32(player, TRANSITION_END_Y) > F32(player, TRANSITION_START_Y)) {
             if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
-                if (U8(player, 0xceb) == 0) fn_8024F0E8(player, 0x2001b);
-                fn_8024F0E8(player, 0x20021);
+                if (U8(player, 0xceb) == 0) PlayPlayerSound(player, 0x2001b);
+                PlayPlayerSound(player, 0x20021);
             } else {
                 fn_803037D4(S32(player, WARP_PLAYER_INDEX), 0xd);
             }
         } else {
             if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
-                if (U8(player, 0xceb) == 0) fn_8024F0E8(player, 0x20019);
-                fn_8024F0E8(player, 0x20021);
+                if (U8(player, 0xceb) == 0) PlayPlayerSound(player, 0x20019);
+                PlayPlayerSound(player, 0x20021);
             } else {
                 fn_803037D4(S32(player, WARP_PLAYER_INDEX), 0xd);
             }
@@ -2072,13 +2072,13 @@ void fn_80294ADC(char* p) {
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 3;
                 S32(p, 0x3e8) = 3;
-                fn_8024F0E8(p, 0x20018);
+                PlayPlayerSound(p, 0x20018);
             } else {
                 JGeometry::TVec3<f32> t(0.0f, lbl_80540650, 0.0f);
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 2;
                 S32(p, 0x3e8) = 2;
-                fn_8024F0E8(p, 0x2001a);
+                PlayPlayerSound(p, 0x2001a);
             }
         } else {
             if (S32(p, 0x3b4) < 8) {
@@ -2086,19 +2086,19 @@ void fn_80294ADC(char* p) {
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 3;
                 S32(p, 0x3e8) = 3;
-                fn_8024F0E8(p, 0x20018);
+                PlayPlayerSound(p, 0x20018);
             } else if (S32(p, 0xce4) < 8) {
                 JGeometry::TVec3<f32> t(0.0f, lbl_805405F4, 0.0f);
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 2;
                 S32(p, 0x3e8) = 2;
-                fn_8024F0E8(p, 0x2001a);
+                PlayPlayerSound(p, 0x2001a);
             } else {
                 JGeometry::TVec3<f32> t(0.0f, lbl_80540654, 0.0f);
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 3;
                 S32(p, 0x3e8) = 3;
-                fn_8024F0E8(p, 0x20018);
+                PlayPlayerSound(p, 0x20018);
             }
         }
     } else if (st == 0x23) {
@@ -2110,13 +2110,13 @@ void fn_80294ADC(char* p) {
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 2;
                 S32(p, 0x3e8) = 2;
-                fn_8024F0E8(p, 0x2001a);
+                PlayPlayerSound(p, 0x2001a);
             } else {
                 JGeometry::TVec3<f32> t(0.0f, lbl_8054064C, 0.0f);
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 3;
                 S32(p, 0x3e8) = 3;
-                fn_8024F0E8(p, 0x20018);
+                PlayPlayerSound(p, 0x20018);
             }
         } else {
             if (S32(p, 0x3b4) < 8) {
@@ -2124,19 +2124,19 @@ void fn_80294ADC(char* p) {
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 2;
                 S32(p, 0x3e8) = 2;
-                fn_8024F0E8(p, 0x2001a);
+                PlayPlayerSound(p, 0x2001a);
             } else if (S32(p, 0xce4) < 8) {
                 JGeometry::TVec3<f32> t(0.0f, lbl_80540654, 0.0f);
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 3;
                 S32(p, 0x3e8) = 3;
-                fn_8024F0E8(p, 0x20018);
+                PlayPlayerSound(p, 0x20018);
             } else {
                 JGeometry::TVec3<f32> t(0.0f, lbl_805405F4, 0.0f);
                 VEC(p, 0x3a4) += t;
                 S32(p, 0x3dc) = 2;
                 S32(p, 0x3e8) = 2;
-                fn_8024F0E8(p, 0x2001a);
+                PlayPlayerSound(p, 0x2001a);
             }
         }
     } else if (st == 0x17) {
@@ -2145,7 +2145,7 @@ void fn_80294ADC(char* p) {
         S32(p, 0x3dc) = 0;
         S32(p, 0x3e8) = 0;
         if (U8(p, 0xceb) == 0) {
-            fn_8024F0E8(p, 0x2001a);
+            PlayPlayerSound(p, 0x2001a);
         }
     } else if (st == 0x18) {
         JGeometry::TVec3<f32> t(lbl_80540654, 0.0f, 0.0f);
@@ -2153,7 +2153,7 @@ void fn_80294ADC(char* p) {
         S32(p, 0x3dc) = 1;
         S32(p, 0x3e8) = 1;
         if (U8(p, 0xceb) == 0) {
-            fn_8024F0E8(p, 0x2001a);
+            PlayPlayerSound(p, 0x2001a);
         }
     } else if (st == 1 || st == 2) {
         JGeometry::TVec3<f32> t(0.0f, lbl_805405F4, 0.0f);
@@ -2161,7 +2161,7 @@ void fn_80294ADC(char* p) {
         S32(p, 0x3dc) = 2;
         S32(p, 0x3e8) = 2;
         if (U8(p, 0xceb) == 0) {
-            fn_8024F0E8(p, 0x2001a);
+            PlayPlayerSound(p, 0x2001a);
         }
     } else {
         JGeometry::TVec3<f32> t(0.0f, lbl_80540654, 0.0f);
@@ -2169,7 +2169,7 @@ void fn_80294ADC(char* p) {
         S32(p, 0x3dc) = 3;
         S32(p, 0x3e8) = 3;
         if (U8(p, 0xceb) == 0) {
-            fn_8024F0E8(p, 0x20018);
+            PlayPlayerSound(p, 0x20018);
         }
     }
 
