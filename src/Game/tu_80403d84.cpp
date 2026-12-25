@@ -1474,10 +1474,13 @@ extern "C" void fn_80408F38(u8* self, f32 scale) {
 }
 
 #pragma opt_propagation off
+// Every 15 frames swaps which of two pane pairs (0x228/0x230 vs 0x22c/0x234) is visible, and runs the
+// picture at 0x23c through a 180-frame cycle of four 45-frame cross-fades, turned 90 then 270 degrees.
 extern "C" void Menu_AnimateIndicators(u8* self) {
 	(*(s16*)(self + 0x422))++;
 	if (*(s16*)(self + 0x422) >= 15) {
 		*(s16*)(self + 0x422) = 0;
+		// +4: the wrapper's J2DPane, +0xb0: its mIsVisible
 		if (*(u8*)(*(u8**)(*(u8**)(self + 0x228) + 4) + 0xb0)) {
 			*(u8*)(*(u8**)(*(u8**)(self + 0x228) + 4) + 0xb0) = 0;
 			*(u8*)(*(u8**)(*(u8**)(self + 0x22c) + 4) + 0xb0) = 1;
@@ -1490,51 +1493,51 @@ extern "C" void Menu_AnimateIndicators(u8* self) {
 			*(u8*)(*(u8**)(*(u8**)(self + 0x234) + 4) + 0xb0) = 0;
 		}
 	}
-	J2DPicture* pane = *(J2DPicture**)(*(u8**)(self + 0x23c) + 4);
+	J2DPicture* picture = *(J2DPicture**)(*(u8**)(self + 0x23c) + 4);
 	(*(s16*)(self + 0x420))++;
 	if (*(s16*)(self + 0x420) >= 180) {
 		*(s16*)(self + 0x420) = 0;
 	}
-	s16 c = *(s16*)(self + 0x420);
-	if (c < 45) {
-		f32 t = (f32)(c * c) / 2025.0f;
-		pane->setBlendRatio(1.0f - t, t, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-		f32 scale = 0.5f;
-        f32 y = *(f32*)(*(u8**)(self + 0x23c) + 0x1c);
-        f32 x = *(f32*)(*(u8**)(self + 0x23c) + 0x18);
-        y *= scale;
-        x *= scale;
-        pane->rotate(x, y, J2DROTATE_Z, 90.0f);
-	} else if (c < 90) {
-		s32 j = c - 45;
-		f32 t = (f32)(j * j) / 2025.0f;
-		pane->setBlendRatio(t, 1.0f - t, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-		f32 scale = 0.5f;
-        f32 y = *(f32*)(*(u8**)(self + 0x23c) + 0x1c);
-        f32 x = *(f32*)(*(u8**)(self + 0x23c) + 0x18);
-        y *= scale;
-        x *= scale;
-        pane->rotate(x, y, J2DROTATE_Z, 90.0f);
-	} else if (c < 135) {
-		s32 j = c - 90;
-		f32 t = (f32)(j * j) / 2025.0f;
-		pane->setBlendRatio(1.0f - t, t, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-		f32 scale = 0.5f;
-        f32 y = *(f32*)(*(u8**)(self + 0x23c) + 0x1c);
-        f32 x = *(f32*)(*(u8**)(self + 0x23c) + 0x18);
-        y *= scale;
-        x *= scale;
-        pane->rotate(x, y, J2DROTATE_Z, 270.0f);
+	s16 frame = *(s16*)(self + 0x420);
+	if (frame < 45) {
+		f32 fade = (f32)(frame * frame) / 2025.0f;
+		picture->setBlendRatio(1.0f - fade, fade, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+		f32 half = 0.5f;
+        f32 centreY = *(f32*)(*(u8**)(self + 0x23c) + 0x1c);
+        f32 centreX = *(f32*)(*(u8**)(self + 0x23c) + 0x18);
+        centreY *= half;
+        centreX *= half;
+        picture->rotate(centreX, centreY, J2DROTATE_Z, 90.0f);
+	} else if (frame < 90) {
+		s32 step = frame - 45;
+		f32 fade = (f32)(step * step) / 2025.0f;
+		picture->setBlendRatio(fade, 1.0f - fade, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+		f32 half = 0.5f;
+        f32 centreY = *(f32*)(*(u8**)(self + 0x23c) + 0x1c);
+        f32 centreX = *(f32*)(*(u8**)(self + 0x23c) + 0x18);
+        centreY *= half;
+        centreX *= half;
+        picture->rotate(centreX, centreY, J2DROTATE_Z, 90.0f);
+	} else if (frame < 135) {
+		s32 step = frame - 90;
+		f32 fade = (f32)(step * step) / 2025.0f;
+		picture->setBlendRatio(1.0f - fade, fade, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+		f32 half = 0.5f;
+        f32 centreY = *(f32*)(*(u8**)(self + 0x23c) + 0x1c);
+        f32 centreX = *(f32*)(*(u8**)(self + 0x23c) + 0x18);
+        centreY *= half;
+        centreX *= half;
+        picture->rotate(centreX, centreY, J2DROTATE_Z, 270.0f);
 	} else {
-		s32 j = c - 135;
-		f32 t = (f32)(j * j) / 2025.0f;
-		pane->setBlendRatio(t, 1.0f - t, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-		f32 scale = 0.5f;
-        f32 y = *(f32*)(*(u8**)(self + 0x23c) + 0x1c);
-        f32 x = *(f32*)(*(u8**)(self + 0x23c) + 0x18);
-        y *= scale;
-        x *= scale;
-        pane->rotate(x, y, J2DROTATE_Z, 270.0f);
+		s32 step = frame - 135;
+		f32 fade = (f32)(step * step) / 2025.0f;
+		picture->setBlendRatio(fade, 1.0f - fade, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+		f32 half = 0.5f;
+        f32 centreY = *(f32*)(*(u8**)(self + 0x23c) + 0x1c);
+        f32 centreX = *(f32*)(*(u8**)(self + 0x23c) + 0x18);
+        centreY *= half;
+        centreX *= half;
+        picture->rotate(centreX, centreY, J2DROTATE_Z, 270.0f);
 	}
 }
 #pragma opt_propagation on
