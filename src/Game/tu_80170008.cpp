@@ -42,6 +42,22 @@ static inline u8 Slr3_BothOnMap(void* map, JGeometry::TVec3<f32>& a, JGeometry::
     return ok;
 }
 
+extern "C" char* lbl_8053AB10;
+/* The two corners of a box are both on the map. */
+static inline u8 Slr3_BoxOnMap(JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& b,
+                               f32 x0, f32 y0, f32 x1, f32 y1) {
+    u8 ok = 0;
+    void* map = *(void**)(lbl_8053AB10 + 0x24);
+    a.set(x0, y0, 0.0f);
+    if (fn_8030C2A8(map, &a)) {
+        b.set(x1, y1, 0.0f);
+        if (fn_8030C2A8(map, &b)) {
+            ok = 1;
+        }
+    }
+    return ok;
+}
+
 /* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
 static inline f32 Slr3_NextRandom(char* random) {
     *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
