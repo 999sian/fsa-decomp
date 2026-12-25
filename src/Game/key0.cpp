@@ -1451,7 +1451,7 @@ static inline void key0ReturnHome(char* p) {
     *(s32*)(p + 0x294) = 0;
     *(u8*)(p + 0x2b0) = 1;
     key0RegisterRef(p);
-    key0LinkHereH(p);
+    key0LinkHere(p);
 }
 static inline void key0ReturnHomeI(char* p) {
     *(s32*)(p + 0x294) = 0;
