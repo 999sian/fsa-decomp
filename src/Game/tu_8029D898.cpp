@@ -355,6 +355,32 @@ static inline s32 NextTileRow(s32 tile) {
     return next;
 }
 
+// Writes a 4x4 block of tiles from `row` into room, starting at rowTile.
+static inline void PutTileBlock(u32 room, s32 rowTile, const u16* row) {
+    s32 j;
+    s32 i;
+    s32 column;
+    const u16* cursor;
+    u16 value;
+
+    for (i = 0; i < 4; i++) {
+        column = rowTile;
+        cursor = row;
+        for (j = 0; j < 4; j++) {
+            value = *cursor;
+            fn_802D782C(GetAreaManager(), 1);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, column, value);
+            column++;
+            if ((column & 0xf) == 0) {
+                column += 0xf0;
+            }
+            cursor++;
+        }
+        rowTile = NextTileRow(rowTile);
+        row += 4;
+    }
+}
+
 
 
 
