@@ -672,81 +672,84 @@ struct GnmaActor {
     /* 0x27C */ void* mEmitters[2];
 };
 
-extern "C" void fn_801AC3F0(char* p) {
-    *(f32*)(p + 0x60) = lbl_8053E7B0;
-    *(f32*)(p + 0x64) = lbl_8053E7C0;
-    *(f32*)(p + 0x68) = lbl_8053E7C4;
-    *(f32*)(p + 0x6c) = lbl_8053E794;
-    *(f32*)(p + 0x80) = lbl_8053E770;
-    *(f32*)(p + 0x84) = lbl_8053E7C0;
-    *(f32*)(p + 0x88) = lbl_8053E774;
-    *(f32*)(p + 0x8c) = lbl_8053E794;
-    *(f32*)(p + 0x70) = lbl_8053E778;
-    *(f32*)(p + 0x74) = lbl_8053E778;
-    *(f32*)(p + 0x78) = lbl_8053E77C;
-    *(f32*)(p + 0x7c) = lbl_8053E77C;
-    *(s32*)(p + 0x254) = *(u32*)(p + 0x90) & 0xf;
-    *(s32*)(p + 0x244) = 0;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = 0;
+// GNMA init: sets its hit boxes, clears its state, picks a random variant and sets up the small or big
+// kind from the spawn parameter; the first big one alive starts its music.
+extern "C" void fn_801AC3F0(char* this_) {
+    GnmaActor* gnma = (GnmaActor*)this_;
+    gnma->mHitBox[0][0] = lbl_8053E7B0;
+    gnma->mHitBox[0][1] = lbl_8053E7C0;
+    gnma->mHitBox[0][2] = lbl_8053E7C4;
+    gnma->mHitBox[0][3] = lbl_8053E794;
+    gnma->mHitBox[2][0] = lbl_8053E770;
+    gnma->mHitBox[2][1] = lbl_8053E7C0;
+    gnma->mHitBox[2][2] = lbl_8053E774;
+    gnma->mHitBox[2][3] = lbl_8053E794;
+    gnma->mHitBox[1][0] = lbl_8053E778;
+    gnma->mHitBox[1][1] = lbl_8053E778;
+    gnma->mHitBox[1][2] = lbl_8053E77C;
+    gnma->mHitBox[1][3] = lbl_8053E77C;
+    gnma->mKind = gnma->mSpawnParam & 0xf;
+    gnma->field_244 = 0;
+    gnma->field_248 = 0;
+    gnma->field_24C = 0;
     for (int i = 0; i < 4; i++) {
-        ((GnmaTimers*)p)->t[i] = 0;
+        gnma->mTimers[i] = 0;
     }
-    *(s32*)(p + 0x27c) = 0;
-    *(s32*)(p + 0x280) = 0;
-    *(s32*)(p + 0xb8) = 1;
-    *(s32*)(p + 0x98) = (s32)(lbl_8053E7B8 * ((GnmaRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1());
-    *(s32*)(p + 0x98) &= 3;
-    if (gnma_cfgFlag(p)) {
-        *(s32*)(p + 0x98) &= 1;
+    gnma->mEmitters[0] = 0;
+    gnma->mEmitters[1] = 0;
+    gnma->field_B8 = 1;
+    gnma->mVariant = (s32)(lbl_8053E7B8 * ((GnmaRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1());
+    gnma->mVariant &= 3;
+    if (gnma_cfgFlag(this_)) {
+        gnma->mVariant &= 1;
     }
-    *(s32*)(p + 0x250) = (*(s32*)(p + 0x98) << 2) + *(s32*)(p + 0x244);
-    *(f32*)(p + 0x26c) = lbl_8053E744;
-    *(f32*)(p + 0x268) = lbl_8053E744;
-    *(f32*)(p + 0x264) = lbl_8053E744;
-    *(s32*)(p + 0x108) = 0x3ef;
-    *(s32*)(p + 0x258) = 3;
-    *(s32*)(p + 0x260) = *(s32*)(p + 0x98);
-    *(u32*)(p + 0xb0) = 0x0a040010;
-    s32 mode = *(s32*)(p + 0x254);
-    if (mode == 0 || mode == 2) {
-        *(s32*)(p + 0x258) = 2;
-        *(s32*)(p + 0xbc) = 2;
-        *(f32*)(p + 0x270) = lbl_8053E754;
-        *(f32*)(p + 0x274) = lbl_8053E754;
-        *(f32*)(p + 0x278) = lbl_8053E754;
-        if (gnma_cfgFlag(p)) {
-            *(f32*)(p + 0x80) = lbl_8053E7C8;
-            *(f32*)(p + 0x84) = lbl_8053E7C0;
-            *(f32*)(p + 0x88) = lbl_8053E7B8;
-            *(f32*)(p + 0x8c) = lbl_8053E794;
+    gnma->mAnimFrame = (gnma->mVariant << 2) + gnma->field_244;
+    gnma->field_264[2] = lbl_8053E744;
+    gnma->field_264[1] = lbl_8053E744;
+    gnma->field_264[0] = lbl_8053E744;
+    gnma->mPriority = 0x3ef;
+    gnma->field_258 = 3;
+    gnma->field_260 = gnma->mVariant;
+    gnma->mHitFlags = 0x0a040010;
+    s32 kind = gnma->mKind;
+    if (kind == GNMA_KIND_SMALL_A || kind == GNMA_KIND_BIG_A) {
+        gnma->field_258 = 2;
+        gnma->field_BC = 2;
+        gnma->field_270[0] = lbl_8053E754;
+        gnma->field_270[1] = lbl_8053E754;
+        gnma->field_270[2] = lbl_8053E754;
+        if (gnma_cfgFlag(this_)) {
+            gnma->mHitBox[2][0] = lbl_8053E7C8;
+            gnma->mHitBox[2][1] = lbl_8053E7C0;
+            gnma->mHitBox[2][2] = lbl_8053E7B8;
+            gnma->mHitBox[2][3] = lbl_8053E794;
         }
-        *(s32*)(p + 0x230) = 1;
-        if (*(s32*)(p + 0x254) == 2 && gGnmaBigCount == 0) {
+        gnma->mState = 1;
+        if (gnma->mKind == GNMA_KIND_BIG_A && gGnmaBigCount == 0) {
             fn_80458F9C(gSoundMgr, 0x3c);
             gGnmaBigCount++;
-            *(s32*)(p + 0x230) = 0;
+            gnma->mState = 0;
         }
     } else {
-        *(s32*)(p + 0xbc) = 3;
-        *(s32*)(p + 0x108) = 0x3f2;
-        *(s32*)(p + 0x260) = *(s32*)(p + 0x98) & 1;
-        *(s32*)(p + 0x98) = 2;
-        *(u32*)(p + 0xb0) = 0x0a040004;
-        *(f32*)(p + 0x270) = lbl_8053E758;
-        *(f32*)(p + 0x274) = lbl_8053E75C;
-        *(f32*)(p + 0x278) = lbl_8053E75C;
-        *(s32*)(p + 0xc0) = 3;
-        *(s32*)(p + 0x98) &= 1;
-        *(s32*)(p + 0x250) = 0x13;
-        *(s32*)(p + 0x230) = 8;
-        if (*(s32*)(p + 0x254) == 3 && gGnmaBigCount == 0) {
+        gnma->field_BC = 3;
+        gnma->mPriority = 0x3f2;
+        gnma->field_260 = gnma->mVariant & 1;
+        gnma->mVariant = 2;
+        gnma->mHitFlags = 0x0a040004;
+        gnma->field_270[0] = lbl_8053E758;
+        gnma->field_270[1] = lbl_8053E75C;
+        gnma->field_270[2] = lbl_8053E75C;
+        gnma->field_C0 = 3;
+        gnma->mVariant &= 1;
+        gnma->mAnimFrame = 0x13;
+        gnma->mState = 8;
+        if (gnma->mKind == GNMA_KIND_BIG_B && gGnmaBigCount == 0) {
             fn_80458F9C(gSoundMgr, 0x3c);
             gGnmaBigCount++;
-            *(s32*)(p + 0x230) = 7;
+            gnma->mState = 7;
         }
     }
-    *(s32*)(p + 0x25c) = *(s32*)(p + 0x108);
+    gnma->mBasePriority = gnma->mPriority;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
