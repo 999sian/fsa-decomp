@@ -691,10 +691,7 @@ extern "C" void fn_80187530(char* this_) {
     case 14:
         if (*(s32*)(this_ + 0x26c) >= 4) break;
         if (*(s32*)(this_ + 0x234) != 0) break;
-        {
-            const s32* table = (const s32*)(tbl + 0x48);
-            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-        }
+        *(s32*)(this_ + 0x234) = fgn2TurnFrameTimes[*(s32*)(this_ + 0x26c)];
         (*(s32*)(this_ + 0x26c))++;
         if (*(s32*)(this_ + 0x26c) == 4) {
             *(s32*)(this_ + 0x234) = 20;
