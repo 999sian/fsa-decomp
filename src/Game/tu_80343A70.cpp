@@ -138,8 +138,43 @@ struct Tu80343Pool {
     s32 count;
 };
 
-static inline s32 getActorCount() { return ((Tu80343Pool*)GetActorPool())->count; }
-static inline Actor* getActorAt(s32 i) { return ((Tu80343Pool*)GetActorPool())->actors[i]; }
+static inline s32 findNearestBomb(Actor* p, s32 i) {
+    f32 closest = 1024.0f;
+    s32 id = -1;
+    s32 count = ((Tu80343Pool*)GetActorPool())->count;
+    for (i = 0; i < count; i++) {
+        Actor* obj = ((Tu80343Pool*)GetActorPool())->actors[i];
+        if (obj && obj->mActorId == 'HBMB' && obj->field_11C == 1 && obj->field_90 != 1 && obj->field_90 != 2
+            && obj->field_90 != 4) {
+            f32 distance = PSVECDistance(&p->mPos, &obj->mPos);
+            if (distance < closest) {
+                id = obj->field_198;
+                closest = distance;
+            }
+        }
+    }
+    return id;
+}
+static inline s32 findNearestBomb2(Actor* p) {
+    f32 closest = 1024.0f;
+    s32 i;
+    s32 id = -1;
+    s32 count = ((Tu80343Pool*)GetActorPool())->count;
+    Actor* obj;
+    s32 offset;
+    for (i = 0, offset = i; i < count; offset += 4, i++) {
+        obj = *(Actor**)((u8*)GetActorPool() + offset + 8);
+        if (obj && obj->mActorId == 'HBMB' && obj->field_11C == 1 && obj->field_90 != 1 && obj->field_90 != 2
+            && obj->field_90 != 4) {
+            f32 distance = PSVECDistance(&p->mPos, &obj->mPos);
+            if (distance < closest) {
+                id = obj->field_198;
+                closest = distance;
+            }
+        }
+    }
+    return id;
+}
 static inline f32 square(f32 v) { return v * v; }
 static inline f32 squaredLength(f32 x, f32 y) { return square(x) + square(y); }
 static inline s16 vecToAngle(f32 x, f32 y) {
