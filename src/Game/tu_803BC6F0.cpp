@@ -20,7 +20,7 @@ struct Tu803CE9ECObj {
     void fn_803C6690();
     void fn_803C6798();
     void fn_803C70B8();
-    void fn_803C7CA0();
+    void FileSelect_UpdateCopyConfirm();
     void fn_803C7F7C();
     void fn_803C8B80();
     void fn_803C92B8();
@@ -80,7 +80,7 @@ Tu803CE9ECFn lbl_804AFD70[40] = {
     &Tu803CE9ECObj::fn_803C92B8,
     &Tu803CE9ECObj::fn_803C8B80,
     &Tu803CE9ECObj::fn_803C7F7C,
-    &Tu803CE9ECObj::fn_803C7CA0,
+    &Tu803CE9ECObj::FileSelect_UpdateCopyConfirm,
     &Tu803CE9ECObj::fn_803C70B8,
     &Tu803CE9ECObj::fn_803C6798,
     &Tu803CE9ECObj::fn_803C6690,
@@ -2975,7 +2975,7 @@ extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
 extern "C" f32 lbl_805434A4;
 extern "C" f32 lbl_805434A8;
-extern "C" void fn_803C7CA0(u8* p) {
+extern "C" void FileSelect_UpdateCopyConfirm(u8* p) {
     f32 zero;
     f32 v;
     s32 i;
