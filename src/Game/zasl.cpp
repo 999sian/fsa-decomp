@@ -143,16 +143,20 @@ extern "C" void fn_8020C374(void* p) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_8020C3D0(void* this_, bool b) {
+// ZASL movement update. State 0 (stand): when the timer runs out, pick a direction and start
+// walking. State 1 (walk): turn on `blocked`, otherwise when the timer runs out either stop
+// (40% chance) or pick a new direction. State 2: face away from the target actor. Plays the
+// step sound on animation keyframes while moving on screen.
+extern "C" void fn_8020C3D0(void* this_, bool blocked) {
     char* p = (char*)this_;
-    char* g;
+    char* game;
     s32 state;
-    s32 h;
-    s32 off;
-    u8* base;
+    s32 dir;
+    s32 room;
+    u8* stage;
     u32 seed;
     u32 bits;
-    f32 r;
+    f32 roll;
 
     fn_8020C6E8(this_);
     state = *(s32*)(p + 0x248);
@@ -174,13 +178,13 @@ extern "C" void fn_8020C3D0(void* this_, bool b) {
         }
         break;
     case 1:
-        if (b) {
+        if (blocked) {
             if (fn_801CF144(this_)) {
-                h = *(s32*)(p + 0x98);
-                if (h == 3) {
+                dir = *(s32*)(p + 0x98);
+                if (dir == 3) {
                     *(s32*)(p + 0x98) = fn_801CF720(this_, 3);
                 } else {
-                    *(s32*)(p + 0x98) = fn_801CF798(this_, 3, h);
+                    *(s32*)(p + 0x98) = fn_801CF798(this_, 3, dir);
                 }
             } else {
                 *(s32*)(p + 0x98) = fn_801CF720(this_, *(s32*)(p + 0x98));
@@ -188,12 +192,13 @@ extern "C" void fn_8020C3D0(void* this_, bool b) {
             *(s32*)(p + 0x250) += 10;
         } else {
             if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250)) {
-                g = lbl_8053AAF8;
-                seed = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-                *(u32*)(g + 0xb4) = seed;
-                bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-                r = *(f32*)&bits - lbl_8053F9E8;
-                if (r < lbl_8053F9F0) {
+                // inline LCG random float in [0, 1)
+                game = lbl_8053AAF8;
+                seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+                *(u32*)(game + 0xb4) = seed;
+                bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                roll = *(f32*)&bits - lbl_8053F9E8;
+                if (roll < lbl_8053F9F0) {
                     *(s32*)(p + 0x250) = RandomInt(0x3d) + 0x28;
                     *(f32*)(p + 0x258) = lbl_8053F9F4;
                     *(s32*)(p + 0x2a8) = -1;
@@ -220,9 +225,9 @@ extern "C" void fn_8020C3D0(void* this_, bool b) {
         break;
     case 2:
         *(s16*)(p + 0x2ae) = fn_801D0280(this_, *(s32*)(p + 0x2a8)) - 0x8000;
-        off = *(s32*)(p + 4);
-        base = fn_802D6A9C();
-        if (*(u8*)((u32)base + 0x10000 + off + 0x31df) != 0) {
+        room = *(s32*)(p + 4);
+        stage = fn_802D6A9C();
+        if (*(u8*)((u32)stage + 0x10000 + room + 0x31df) != 0) {
             if (!fn_801D0DD4(this_) || !fn_801CC9F8(p + 0xc, *(s32*)(p + 4))) {
                 if (*(s16*)(p + 0x2ae) > 0) {
                     *(s16*)(p + 0x2ae) = 0x4000;
