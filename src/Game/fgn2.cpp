@@ -517,10 +517,7 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x234) == 0) {
             (*(s32*)(this_ + 0x26c))++;
             if (*(s32*)(this_ + 0x26c) > 7) *(s32*)(this_ + 0x26c) = 0;
-            {
-                const s32* table = (const s32*)(tbl + 0x5c);
-                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-            }
+            *(s32*)(this_ + 0x234) = fgn2FloatFrameTimes[*(s32*)(this_ + 0x26c)];
         }
         dx = *(f32*)(this_ + 0x2bc) - *(f32*)(this_ + 0xc);
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
