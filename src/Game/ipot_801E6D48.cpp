@@ -223,9 +223,9 @@ static inline void ipotScatterRupee(char* rupy) {
     two = 2.0f;
     scale = 0.6f;
     z = 6.0f;
-    rz.bits = ipotBitsH();
-    ry.bits = ipotBitsH();
-    rx.bits = ipotBitsH();
+    rz.bits = ipotRandomBits();
+    ry.bits = ipotRandomBits();
+    rx.bits = ipotRandomBits();
     random = rz.f;
     random = random - one;
     vel.set(scale * (two * (rx.f - one) - one),
