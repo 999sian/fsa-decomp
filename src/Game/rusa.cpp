@@ -523,44 +523,46 @@ extern "C" void fn_80211C94(char* p) {
 // near-match (~97%): fsel result gets an extra frsp; float regs differ
 #pragma optimization_level 3
 #pragma gen_fsel on
-extern "C" void Rusa_PushPlayers(char* __restrict p) {
-    if (*(s32*)(p + 0x248) == 0) {
+// Pushes every enabled player standing inside the active RUSA's radius away from
+// its centre (in the XY plane), capped by the push limit at 0x3A4, and makes them drop what they hold.
+extern "C" void Rusa_PushPlayers(char* __restrict rusa) {
+    if (*(s32*)(rusa + 0x248) == 0) {
         return;
     }
-    for (s32 i = 0; i < 4; i++) {
-        if (fn_801D0B44(p, i) && Rusa_Contains(p, GetPlayerPosition(i))) {
-            if (fn_802373EC(i) == 1 && fn_8023725C(i) == 2 && fn_8023513C(i)) {
+    for (s32 player = 0; player < 4; player++) {
+        if (fn_801D0B44(rusa, player) && Rusa_Contains(rusa, GetPlayerPosition(player))) {
+            if (fn_802373EC(player) == 1 && fn_8023725C(player) == 2 && fn_8023513C(player)) {
                 continue;
             }
-            const JGeometry::TVec3f* v = GetPlayerPosition(i);
+            const JGeometry::TVec3f* pos = GetPlayerPosition(player);
             JGeometry::TVec3f push;
             push.set(0.0f, 0.0f, 0.0f);
-            if (v->z <= 0.0f && *(s32*)(p + 0x248) != 0) {
-                f32 rad = 0.9f * (16.0f * *(f32*)(p + 0x54));
-                if (rad > 2.0f) {
-                    f32 dx = v->x - *(f32*)(p + 0xc);
-                    f32 dy = v->y - *(f32*)(p + 0x10);
+            if (pos->z <= 0.0f && *(s32*)(rusa + 0x248) != 0) {
+                f32 radius = 0.9f * (16.0f * *(f32*)(rusa + 0x54));
+                if (radius > 2.0f) {
+                    f32 dx = pos->x - *(f32*)(rusa + 0xc);
+                    f32 dy = pos->y - *(f32*)(rusa + 0x10);
                     f32 dx2 = dx * dx;
                     f32 dy2 = dy * dy;
-                    f32 d = JMAFastSqrt(dx2 + dy2);
-                    if (2.0f < d && d <= rad) {
-                        push.sub(*(JGeometry::TVec3f*)(p + 0xc), *v);
+                    f32 dist = JMAFastSqrt(dx2 + dy2);
+                    if (2.0f < dist && dist <= radius) {
+                        push.sub(*(JGeometry::TVec3f*)(rusa + 0xc), *pos);
                         push.z = 0.0f;
                         push.normalize();
-                        f32 limit = *(f32*)(p + 0x3a4);
-                        f32 s = d - 2.0f - limit;
-                        if (s >= 0.0f) {
-                            s = limit;
+                        f32 limit = *(f32*)(rusa + 0x3a4);
+                        f32 strength = dist - 2.0f - limit;
+                        if (strength >= 0.0f) {
+                            strength = limit;
                         } else {
-                            s = d - 2.0f;
+                            strength = dist - 2.0f;
                         }
-                        push.scale(s);
+                        push.scale(strength);
                     }
                 }
             }
-            fn_8023DFF4(i, &push);
-            ReleasePlayerHeld(i);
-            fn_80230FD0(i, 0x20045);
+            fn_8023DFF4(player, &push);
+            ReleasePlayerHeld(player);
+            fn_80230FD0(player, 0x20045);
         }
     }
 }
