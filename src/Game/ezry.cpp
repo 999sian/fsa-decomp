@@ -46,20 +46,6 @@ static inline void ezryFirstSighting() {
     }
 }
 
-struct EzryGameInfo {
-    u8 pad[0x24f];
-    u8 count;
-};
-
-static inline void ezrySightSe(u8* g) {
-    fn_8043D67C(lbl_8053AED0, 0x339, 0, g[0x24f]);
-}
-
-struct EzrySaveRec {
-    u8 pad[0x87];
-    u8 flags;
-};
-
 struct EzryRandom {
     u32 seed;
     u32 get() {
@@ -460,8 +446,6 @@ struct EzryTimers { u8 pad[0x234]; s32 t[4]; };
 
 
 extern "C" void fn_80161290(char* p) {
-    u8* g;
-    u8* e;
     *(f32*)(p + 0x60) = lbl_8053D6A4;
     *(f32*)(p + 0x64) = lbl_8053D6A4;
     *(f32*)(p + 0x68) = lbl_8053D6A8;
@@ -532,11 +516,10 @@ extern "C" void fn_80161290(char* p) {
     s32 st = *(s32*)(p + 0x230);
     if (st == 0 || st == 5) {
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-            e = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
+            u8* e = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             if (!(e[0x87] & 1)) {
                 e[0x87] |= 1;
-                g = lbl_80529DEC;
-                fn_8043D67C(lbl_8053AED0, 0x339, 0, g[0x24f]);
+                fn_8043D67C(lbl_8053AED0, 0x339, 0, lbl_80529DEC[0x24f]);
             }
         }
     }
