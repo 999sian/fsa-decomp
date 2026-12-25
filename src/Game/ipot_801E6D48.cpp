@@ -48,7 +48,7 @@ extern "C" f32 fn_80210B34(void* p);
 extern "C" f32 fn_80210AF8(void* p);
 extern "C" void fn_801EA108(void* mgr, f32* pos, s32 a, f32 r);
 extern "C" u8 fn_80210A6C(void* this_);
-extern "C" void fn_801E728C(char* p, s32 type);
+extern "C" void Ipot_SetState(char* p, s32 type);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D8050(void* cfg, s32 id, s32 a, s32 b);
 extern "C" void detach__5ActorFv(void* this_);
@@ -78,7 +78,7 @@ extern "C" void fn_801E6EAC(char* p) {
         }
         detach__5ActorFv(p);
     } else if (*(s32*)(p + 0x248) != 1) {
-        fn_801E728C(p, 1);
+        Ipot_SetState(p, 1);
     }
 }
 
@@ -134,7 +134,7 @@ extern "C" s32 fn_801E6FAC(char* p) {
         *(f32*)(p + 0x6c) += off[1];
         hit = fn_801E9B58(p);
         if (hit >= 0) {
-            fn_801E728C(p, 1);
+            Ipot_SetState(p, 1);
         }
         *(f32*)(p + 0x60) = x0;
         *(f32*)(p + 0x64) = y0;
@@ -148,7 +148,7 @@ extern "C" s32 fn_801E6FAC(char* p) {
             if (other != 0) {
                 if (*(u32*)(other + 0x1a0) == 'FIRE' && fn_802BA9F8(other, *(u32*)(other + 0x1a0)) == 1) {
                     if (*(s32*)(p + 0x248) == 0) {
-                        fn_801E728C(p, 2);
+                        Ipot_SetState(p, 2);
                     }
                 } else if (*(u32*)(other + 0x1a0) == 'SWBM') {
                     fn_801CB538(*(s32*)(p + 0x4), other + 0xc, 0, 0);
@@ -381,7 +381,7 @@ static inline void ipotBurn(char* p) {
 }
 
 #pragma opt_propagation on
-extern "C" void fn_801E728C(char* p, s32 type) {
+extern "C" void Ipot_SetState(char* p, s32 type) {
     switch (type) {
     case 1:
         if ((*(u32*)(p + 0x230) & 0x4000) && !(*(u32*)(p + 0x230) & 0x10000)) {
@@ -442,7 +442,7 @@ extern "C" void fn_801E722C(char* p) {
     case 2:
         if (fn_80210A6C(p)) {
             *(u32*)(p + 0x230) |= 0x10000;
-            fn_801E728C(p, 1);
+            Ipot_SetState(p, 1);
         }
         break;
     }
