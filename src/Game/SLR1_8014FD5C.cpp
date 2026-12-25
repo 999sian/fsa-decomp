@@ -253,6 +253,7 @@ extern "C" s32 fn_801544AC(const Actor* actor);
 extern "C" void fn_8015449C(Actor* actor);
 extern "C" u32 fn_801544C8(const Actor* actor);
 extern "C" void fn_80154490(Actor* actor);
+extern "C" s32 fn_801542AC(u32 type, s32 owner, Actor** output, s32 excludedID);
 extern const f32 lbl_8053D2CC, lbl_8053D2D0, lbl_8053D2D4, lbl_8053D2D8, lbl_8053D2DC, lbl_8053D2E0, lbl_8053D2E4;
 extern "C" void fn_80150284(Actor* actor)
 {
