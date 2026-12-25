@@ -68,7 +68,7 @@ extern "C" void* lbl_8053AAF8;
 extern "C" u8 fn_800FE3EC(void*,s32,JGeometry::TVec3<f32>,s32);
 extern "C" s32 fn_800FE21C(void*,u8);
 extern "C" u8 fn_800FD894(void*,s32,u8*,s32);
-extern "C" JGeometry::TVec3<f32> fn_800FD998(void*,JGeometry::TVec3<f32>,s32,s32,u8);
+extern "C" JGeometry::TVec3<f32> Rail_GetArcStep(void*,JGeometry::TVec3<f32>,s32,s32,u8);
 extern "C" void Actor_FindNearestPlayer(void*,s32,void*,void*,f32*,s32*,s32,s32);
 extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" s32 GetPlayerRoom(s32);
@@ -108,7 +108,7 @@ extern "C" void fn_80179388(Actor* this_) {
    (*(s32*)(p+0x314))=0;(*(s32*)(p+0x318))=0;(*(s32*)(p+0x2f8))=3;(*(s32*)(p+0x2fc))=(*(s32*)(p+0x2f8));
   }else break;
  case 3:
-  *(JGeometry::TVec3<f32>*)(p+0x3c)=fn_800FD998(p+0x230,*(JGeometry::TVec3<f32>*)(p+0x358),(*(s32*)(p+0x314)),(*(s32*)(p+0x338)),0xff);
+  *(JGeometry::TVec3<f32>*)(p+0x3c)=Rail_GetArcStep(p+0x230,*(JGeometry::TVec3<f32>*)(p+0x358),(*(s32*)(p+0x314)),(*(s32*)(p+0x338)),0xff);
   (*(s32*)(p+0x314))++;
   if((*(s32*)(p+0x314))>(*(s32*)(p+0x338))) {
    (*(s32*)(p+0x314))=0;(*(s32*)(p+0x318))++;

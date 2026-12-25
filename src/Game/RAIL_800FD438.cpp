@@ -58,7 +58,7 @@ extern "C" void* fn_800FD438(void* this_, s16 freeFlag) {
 extern "C" {
 
 /* fn_800FDE38(ringArray): a "ping-pong" direction stepper for the same
- * ring struct documented in oscluster_800fd498.c/fn_800FD894/fn_800FD998
+ * ring struct documented in oscluster_800fd498.c/fn_800FD894/Rail_GetArcStep
  * (`+0x1`=direction mode, `+0x2`=ring size, `+0x3`=accumulator index).
  * Toggles the direction mode, then increments or decrements the
  * accumulator index accordingly, and reverses direction automatically
@@ -476,7 +476,7 @@ extern "C" u8 fn_800FD894(RailRing* ring, s32 id, u8* out, s32 max) {
     return n;
 }
 
-extern "C" RailVec fn_800FD998(RailRing* ring, RailVec* pos, s32 X, s32 n, u8 i) {
+extern "C" RailVec Rail_GetArcStep(RailRing* ring, RailVec* pos, s32 X, s32 n, u8 i) {
     RailVec d;
     RailVec prev;
     RailVec mid;
