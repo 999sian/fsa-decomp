@@ -1434,6 +1434,7 @@ extern "C" void fn_80411230(u8* self) {
 	}
 }
 #pragma opt_propagation on
+#pragma opt_lifetimes reset
 extern "C" {
 
 
