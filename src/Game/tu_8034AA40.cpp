@@ -288,8 +288,6 @@ static inline void nwokAddOwnRect(u8* self,JGeometry::TBox2f* box) {
 }
 #pragma opt_propagation reset
 
-struct NwokScoreView {u8 field_000[0x274]; s32 scores[4];};
-
 struct NwokActor : Actor {
     /* 0x230 */ s32 mState;
     /* 0x234 */ void* mResName;
