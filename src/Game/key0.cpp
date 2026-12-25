@@ -1520,17 +1520,89 @@ static inline void key0ReturnHomeI(char* p) {
     key0RegisterRef(p);
     key0LinkHereI(p);
 }
-static inline void key0ReturnHomeE(char* p) {
-    *(s32*)(p + 0x294) = 0;
-    *(u8*)(p + 0x2b0) = 1;
-    key0RegisterRef(p);
-    key0LinkHereE(p);
+static inline void key0LinkHereK(char* p) {
+    u32 x18;
+    u32 packed = key0PackHere(p);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
 }
-static inline void key0ReturnHomeC(char* p) {
+static inline void key0LinkHereM(char* p) {
+    u32 packed = key0PackHere(p);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        key0AddRoomBitsTo(packed);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+static inline void key0PackInto(char* p, u32& packed) {
+    packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                      *(u32*)(p + 4), 0, 24, 31);
+}
+static inline void key0LinkHereN(char* p) {
+    u32 packed;
+    key0PackInto(p, packed);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+static inline void key0ReturnHomeK(char* p) {
     *(s32*)(p + 0x294) = 0;
     *(u8*)(p + 0x2b0) = 1;
     key0RegisterRef(p);
-    key0LinkHereC(p);
+    key0LinkHereK(p);
+}
+static inline void key0ReturnHomeM(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    key0LinkHereM(p);
+}
+static inline void key0ReturnHomeN(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    key0LinkHereN(p);
+}
+static inline void key0ReturnHomeT(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    u32 packed = key0PackHere(p);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+static inline void key0ReturnHomeU(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    u32 packed;
+    key0PackInto(p, packed);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        key0AddRoomBitsTo(packed);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
 }
 
 // KEY0's view of the actor vtable: only slot 0x34 is called here.
@@ -1633,7 +1705,7 @@ extern "C" void fn_802C4498(char* p) {
         *(s32*)(p + 0x240) = 4;
         Actor_CreateByID(GetActorPool(), 0x53454e32, *(s32*)(p + 4), p + 0xc, 0x3c00, -1, -1);
         fn_801F355C(p);
-        key0LinkHereG(p);
+        key0LinkHereI(p);
         break;
     case 2: {
         Key_RideLift((u8*)p);
@@ -1892,7 +1964,7 @@ extern "C" void fn_802C4498(char* p) {
     if (*(s32*)(p + 0x294) < 0x2c88) {
         return;
     }
-    key0ReturnHome(p);
+    key0ReturnHomeI(p);
 }
 #pragma opt_lifetimes reset
 
