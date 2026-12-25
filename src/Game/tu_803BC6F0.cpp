@@ -2868,7 +2868,7 @@ extern "C" void fn_803C70B8(u8* p) {
     u8* base = (u8*)lbl_804765D0;
     s32 t1b8 = *(s16*)(lbl_8050DB0C + 0x1b8);
     s32 t1ba = *(s16*)(lbl_8050DB0C + 0x1ba);
-    s32 t1be=*(s16*)(lbl_8050DB0C+0x1be);
+    s16 t1be=*(s16*)(lbl_8050DB0C+0x1be);
     s32 t1c0=*(s16*)(lbl_8050DB0C+0x1c0);
     s32 t1bc=*(s16*)(lbl_8050DB0C+0x1bc);
     s16 t1c2 = *(s16*)(lbl_8050DB0C + 0x1c2);
@@ -2880,12 +2880,11 @@ extern "C" void fn_803C70B8(u8* p) {
     tu803C_max(&m, t1c2 + t1c4);
     (*(s16*)(p + 0xd8))++;
     if (*(s16*)(p + 0xd8) > t1b8) {
-        s32 j;
         if (p[0x115] & (u8)(1 << *(u32*)(p + 0xa0))) {
             PaneState_MoveFromCenter(*(void**)(p+0x20),lbl_80543458,*(f32*)(*(u8**)(p+0x3c)+0xc)-*(f32*)(*(u8**)(p+0x38)+0xc));
             setFade(*(void**)(p+0x20),t1ba,0,lbl_80543458,lbl_80543498);
             fn_80402628(*(void**)(p+0x20),t1ba,(*(u8**)(p+0x20))[0x28],0);
-            for(j=0,kq=base+0x368;j<9;j++,kq+=8) PaneState_SetChildAlpha(*(void**)(p+0x20),keyObj(*(void**)(p+4),*(u64*)kq),p[0x196+j]);
+            tu803C_bindKeyed(p, base, 4, 0x20, 0x368, 9, 0x196);
         } else {
         PaneState_MoveFromCenter(*(void**)(p + 0x14), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         setFade(*(void**)(p + 0x14), t1ba, 0, lbl_80543458, lbl_80543498);
@@ -2896,12 +2895,8 @@ extern "C" void fn_803C70B8(u8* p) {
         PaneState_MoveFromCenter(*(void**)(p + 0x1c), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         setFade(*(void**)(p + 0x1c), t1ba, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x1c), t1ba, (*(u8**)(p + 0x1c))[0x28], 0);
-        for (j = 0, kq = base + 0x48; j < 0x51; j++, kq += 8) {
-            PaneState_SetChildAlpha(*(void**)(p + 0x14), keyObj(*(void**)(p + 4), *(u64*)kq), p[0x132 + j]);
-        }
-        for (j = 0, kq = base + 0x2d0; j < 0x13; j++, kq += 8) {
-            PaneState_SetChildAlpha(*(void**)(p + 0x14), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x183 + j]);
-        }
+        tu803C_bindKeyed(p, base, 4, 0x14, 0x48, 0x51, 0x132);
+        tu803C_bindKeyed(p, base, 8, 0x14, 0x2d0, 0x13, 0x183);
         }
     }
     {
@@ -5166,6 +5161,7 @@ extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void Sound_SetMenuBgmLayer(void* mgr, u32 id, s32 a);
 #pragma push
 #pragma opt_common_subs off
+#pragma opt_loop_invariants off
 extern "C" u8* fn_803D0264(u8* p) {
     const u8* base = lbl_804765D0;
 
