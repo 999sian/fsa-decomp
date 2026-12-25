@@ -482,80 +482,84 @@ struct EzryActor {
 #define EZRY_RND() (((EzryRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1())
 
 
+// EZRY init: sets its hit box, timers and random wander, reads kind, switch and target player from the
+// spawn parameter, sets up the rising and fading kinds, and (once visible) spawns its two sparkle effects,
+// noting the first sighting in the save file.
 extern "C" void fn_80161290(char* p) {
-    *(f32*)(p + 0x60) = lbl_8053D6A4;
-    *(f32*)(p + 0x64) = lbl_8053D6A4;
-    *(f32*)(p + 0x68) = lbl_8053D6A8;
-    *(f32*)(p + 0x6c) = lbl_8053D6A8;
-    *(s32*)(p + 0x244) = 0;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = 0;
+    EzryActor* ezry = (EzryActor*)p;
+    ezry->mHitBox[0] = lbl_8053D6A4;
+    ezry->mHitBox[1] = lbl_8053D6A4;
+    ezry->mHitBox[2] = lbl_8053D6A8;
+    ezry->mHitBox[3] = lbl_8053D6A8;
+    ezry->mWavePhase = 0;
+    ezry->mAngle = 0;
+    ezry->mPaused = 0;
     for (int i = 0; i < 4; i++) {
         ((EzryTimers*)p)->t[i] = 0;
     }
-    *(s32*)(p + 0x250) = 0;
-    *(f32*)(p + 0x26c) = lbl_8053D68C;
-    *(f32*)(p + 0x278) = lbl_8053D68C;
-    *(f32*)(p + 0x27c) = lbl_8053D68C;
-    *(f32*)(p + 0x280) = lbl_8053D68C;
-    *(s32*)(p + 0x234) = 0x400;
-    *(f32*)(p + 0x280) = lbl_8053D6AC;
-    *(s32*)(p + 0x23c) = 10;
-    *(s32*)(p + 0x240) = (s32)(lbl_8053D688 * EZRY_RND()) + 0x1e;
-    *(s32*)(p + 0x260) = (*(u32*)(p + 0x90) >> 22) & 0x1f;
-    *(s32*)(p + 0x258) = (*(u32*)(p + 0x90) >> 4) & 0xf;
-    *(s32*)(p + 0x25c) = *(u32*)(p + 0x90) & 0xf;
-    *(s32*)(p + 0x264) = 0;
-    *(u8*)(p + 0x268) = 0;
-    *(f32*)(p + 0x270) = lbl_8053D6B0;
-    if (*(s32*)(p + 0x25c) > 0) {
-        (*(s32*)(p + 0x25c))--;
+    ezry->mAnimFrame = 0;
+    ezry->mSpeed = lbl_8053D68C;
+    ezry->mTargetVelX = lbl_8053D68C;
+    ezry->mTargetVelY = lbl_8053D68C;
+    ezry->mTargetZ = lbl_8053D68C;
+    ezry->mLifeTimer = 0x400;
+    ezry->mTargetZ = lbl_8053D6AC;
+    ezry->mWaitTimer = 10;
+    ezry->mWanderTimer = (s32)(lbl_8053D688 * EZRY_RND()) + 0x1e;
+    ezry->mSwitch = (ezry->mSpawnParam >> 22) & 0x1f;
+    ezry->mKind = (ezry->mSpawnParam >> 4) & 0xf;
+    ezry->mTargetPlayer = ezry->mSpawnParam & 0xf;
+    ezry->mCaughtRoom = 0;
+    ezry->mAppeared = 0;
+    ezry->mAlpha = lbl_8053D6B0;
+    if (ezry->mTargetPlayer > 0) {
+        ezry->mTargetPlayer--;
     } else {
-        *(s32*)(p + 0x25c) = -1;
+        ezry->mTargetPlayer = -1;
     }
-    *(s32*)(p + 0x248) = (s32)(lbl_8053D690 * EZRY_RND());
-    *(s32*)(p + 0x230) = 0;
-    *(u32*)(p + 0xb0) = 0x20000;
-    *(s32*)(p + 0x254) = -1;
-    if (*(s32*)(p + 0x258) == 2) {
-        *(u8*)(p + 0x11f) = 1;
+    ezry->mAngle = (s32)(lbl_8053D690 * EZRY_RND());
+    ezry->mState = 0;
+    ezry->mHitFlags = 0x20000;
+    ezry->mTargetHandle = -1;
+    if (ezry->mKind == EZRY_KIND_RISE) {
+        ezry->field_11F = 1;
     }
-    *(void**)(p + 0x290) = 0;
-    *(void**)(p + 0x294) = 0;
-    *(f32*)(p + 0x284) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x288) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x28c) = *(f32*)(p + 0x14);
-    if (*(s32*)(p + 0x258) == 2) {
-        *(s32*)(p + 0x234) = 0;
-        *(s32*)(p + 0x238) = 0;
-        *(s32*)(p + 0x248) = 0;
-        *(s32*)(p + 0x230) = 4;
+    ezry->mEmitters[0] = 0;
+    ezry->mEmitters[1] = 0;
+    ezry->mTargetPos[0] = ezry->mPos[0];
+    ezry->mTargetPos[1] = ezry->mPos[1];
+    ezry->mTargetPos[2] = ezry->mPos[2];
+    if (ezry->mKind == EZRY_KIND_RISE) {
+        ezry->mLifeTimer = 0;
+        ezry->mAnimTimer = 0;
+        ezry->mAngle = 0;
+        ezry->mState = 4;
     }
-    if (*(s32*)(p + 0x258) == 3) {
-        *(s32*)(p + 0x234) = 10000;
-        *(f32*)(p + 0x280) = lbl_8053D6B4;
-        u8* cnt = &lbl_80529DEC[0x24f];
-        if (*cnt < 99) {
-            (*cnt)++;
+    if (ezry->mKind == EZRY_KIND_FADE) {
+        ezry->mLifeTimer = 10000;
+        ezry->mTargetZ = lbl_8053D6B4;
+        u8* count = &lbl_80529DEC[0x24f];
+        if (*count < 99) {
+            (*count)++;
         } else {
-            *cnt = 99;
+            *count = 99;
         }
-        *(s32*)(p + 0x23c) = 0x1e;
+        ezry->mWaitTimer = 0x1e;
         Actor_PlaySound(p, 0x400e5, 0);
-        *(s32*)(p + 0x230) = 5;
+        ezry->mState = 5;
     }
-    if ((*(u32*)(p + 0x90) >> 27) != 0 && !((EzryVis*)p)->isVisible()) {
-        *(u32*)(p + 0xb0) = 0;
+    if ((ezry->mSpawnParam >> 27) != 0 && !((EzryVis*)p)->isVisible()) {
+        ezry->mHitFlags = 0;
         return;
     }
-    *(void**)(p + 0x290) = SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x183, 0, 0, 0, 0, 1, lbl_8053D670);
-    *(void**)(p + 0x294) = SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x184, 0, 0, 0, 0, 1, lbl_8053D670);
-    s32 st = *(s32*)(p + 0x230);
-    if (st == 0 || st == 5) {
+    ezry->mEmitters[0] = SpawnParticleEffect(ezry->mRoom, ezry->mPos, 0x183, 0, 0, 0, 0, 1, lbl_8053D670);
+    ezry->mEmitters[1] = SpawnParticleEffect(ezry->mRoom, ezry->mPos, 0x184, 0, 0, 0, 0, 1, lbl_8053D670);
+    s32 state = ezry->mState;
+    if (state == 0 || state == 5) {
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-            u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
-            if (!(rec[0x87] & 1)) {
-                ezrySetFlags(&rec[0x87], 1);
+            u8* save = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
+            if (!(save[0x87] & 1)) {
+                ezrySetFlags(&save[0x87], 1);
                 ezryPlaySe(0x339);
             }
         }
