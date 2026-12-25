@@ -868,7 +868,7 @@ extern "C" void fn_8016C2FC(u8* self) {
 
     {
         f32 offset = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-        screenTexRectJ(pos, size);
+        screenTexRect(pos, size);
         pos.x -= offset;
         pos.y -= offset;
         size.mul(JGeometry::TVec3<f32>(lbl_8053D984, lbl_8053D99C, lbl_8053D984));
