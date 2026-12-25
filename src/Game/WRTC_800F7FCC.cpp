@@ -544,7 +544,7 @@ static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
     s16 angle;
     f32 sn;
     f32 cs;
-    register f32 radius;
+    f32 radius;
     if(n&1){radius=20.0f+(f32)(((n>>1)+1)*20);angle=(s16)*(u16*)(p+0x2b2);}
     else {radius=(f32)(((n>>1)+1)*-20)-20.0f;angle=(s16)*(u16*)(p+0x2b4);}
     s32 index=(u16)angle;
