@@ -821,7 +821,7 @@ extern "C" void fn_803717CC(char* self)
 extern const f32 lbl_80542E40;
 extern const f32 lbl_80542DE4;
 extern const s32 lbl_80474F00[];
-extern "C" void fn_80371A2C(void* self_) {
+extern "C" void Formation_FacePlayersAndTalk(void* self_) {
     char* self=(char*)self_;
     char* tp;
     Vec* p;
@@ -978,7 +978,7 @@ extern "C" void fn_80371D50(void* actor, s32 layout)
 }
 
 extern "C" const f32 lbl_80542DC0;
-extern "C" void fn_80371A2C(void*);
+extern "C" void Formation_FacePlayersAndTalk(void*);
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_803721F4(char* self) {
  s32 k;
@@ -998,7 +998,7 @@ extern "C" void fn_803721F4(char* self) {
  }
  if (found==1) {
   ++*(s32*)(self+0x238);
-  fn_80371A2C(self);
+  Formation_FacePlayersAndTalk(self);
  } else {
   s32 state=*(s32*)(self+0x230);
   if (state==0 || state==3 || state==11 || *(u8*)(self+0x398)!=1) {
