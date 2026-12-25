@@ -1104,50 +1104,52 @@ extern "C" void fn_8041B69C(u8* self) {
 }
 
 #pragma opt_lifetimes on
-extern "C" void Hud8041_UpdatePlayerForceGemCounter(u8* self, u32 idx) {
-    if (self[0x28b] & (u8)(1 << idx)) {
-        s32 n;
-        s32 which = 0;
-        s32 value = ((s32*)(lbl_80529DEC + 0xe8))[idx];
+// Draws player `player`'s Force Gem count as four digits, clamped to 9999; a negative count
+// (down to -5000) is drawn in red with a minus sign in front.
+extern "C" void Hud8041_UpdatePlayerForceGemCounter(u8* self, u32 player) {
+    if (self[0x28b] & (u8)(1 << player)) {
+        s32 count;
+        s32 slot = 0;
+        s32 value = ((s32*)(lbl_80529DEC + 0xe8))[player];
         s32 i;
         s32 digit;
         u32 tex;
-        n = value;
+        count = value;
         if (value > 9999) {
-            n = 9999;
+            count = 9999;
         }
-        if (n < 0) {
+        if (count < 0) {
             for (i = 0; i < 5; i++) {
-                GetPicture(self, hudTimerTagsA8041[idx][i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
+                GetPicture(self, hudTimerTagsA8041[player][i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
-            if (n < -5000) {
-                n = -5000;
+            if (count < -5000) {
+                count = -5000;
             }
-            n *= -1;
+            count *= -1;
             tex = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName8041);
-            GetPicture(self, hudTimerTagsA8041[idx][which])->changeTexture((ResTIMG*)tex, 0);
-            GetPicture(self, hudTimerTagsB8041[idx][which])->changeTexture((ResTIMG*)tex, 0);
-            GetPicture(self, hudTimerTagsA8041[idx][4])->show();
-            GetPicture(self, hudTimerTagsB8041[idx][4])->show();
-            which = 1;
+            GetPicture(self, hudTimerTagsA8041[player][slot])->changeTexture((ResTIMG*)tex, 0);
+            GetPicture(self, hudTimerTagsB8041[player][slot])->changeTexture((ResTIMG*)tex, 0);
+            GetPicture(self, hudTimerTagsA8041[player][4])->show();
+            GetPicture(self, hudTimerTagsB8041[player][4])->show();
+            slot = 1;
         } else {
             for (i = 0; i < 5; i++) {
-                GetPicture(self, hudTimerTagsA8041[idx][i])->setBlackWhite(*(JUtility::TColor*)(self + 0x248), *(JUtility::TColor*)(self + 0x244));
+                GetPicture(self, hudTimerTagsA8041[player][i])->setBlackWhite(*(JUtility::TColor*)(self + 0x248), *(JUtility::TColor*)(self + 0x244));
             }
-            GetPicture(self, hudTimerTagsA8041[idx][4])->hide();
-            GetPicture(self, hudTimerTagsB8041[idx][4])->hide();
+            GetPicture(self, hudTimerTagsA8041[player][4])->hide();
+            GetPicture(self, hudTimerTagsB8041[player][4])->hide();
         }
-        digit = n / 1000;
-        n %= 1000;
+        digit = count / 1000;
+        count %= 1000;
         tex = GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]);
-        SetTimerDigit8041(self, tex, idx, which);
-        digit = n / 100;
-        n %= 100;
-        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]), idx, which + 1);
-        digit = n / 10;
-        n %= 10;
-        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]), idx, which + 2);
-        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[n]), idx, which + 3);
+        SetTimerDigit8041(self, tex, player, slot);
+        digit = count / 100;
+        count %= 100;
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]), player, slot + 1);
+        digit = count / 10;
+        count %= 10;
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[digit]), player, slot + 2);
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, hudDigitTextureNames8041[count]), player, slot + 3);
     }
 }
 #pragma opt_lifetimes reset
