@@ -75,7 +75,7 @@ extern "C" double sin(double);
 extern "C" double cos(double);
 extern char* lbl_8053AAF8;
 extern char* lbl_8053AB10;
-extern const char lbl_80466338[];
+extern const char sEnemyGcSobFile[];
 extern "C" void fn_802F86CC(void* map, void* pos, void* res, s32 id, PoonDrawParam* prm, f32 a, f32 b);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
 
@@ -120,11 +120,11 @@ extern "C" void Poon_Draw(char* this_) {
         prm.mMtx = mtx;
         s32 id = *(s32*)(this_ + 0x250) + 0x92;
         if (*(s32*)(this_ + 0x4) < 8) {
-            void* res = (*(PoonResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_80466338);
+            void* res = (*(PoonResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sEnemyGcSobFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, &prm, 1.0f, 1.0f);
         }
     } else {
-        Actor_DrawSprite(this_, lbl_80466338, *(s32*)(this_ + 0x250) + 0x92, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, sEnemyGcSobFile, *(s32*)(this_ + 0x250) + 0x92, 0, 0, 1.0f, 1.0f);
     }
 }
 #pragma opt_strength_reduction reset
