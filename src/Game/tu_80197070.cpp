@@ -1593,7 +1593,7 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(u32*)(this_ + 0x308) == 0) {
             *(s32*)(this_ + 0x308) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x40e, 0, 6, 0, 0, 1);
         }
-        *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x98) * 8 + *(s32*)(this_ + 0x244);
+        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
         fn_8019C500((C500Arg*)this_, 1);
         *(s32*)(this_ + 0x244) = 0;
         *(s32*)(this_ + 0x248) = 0;
