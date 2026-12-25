@@ -52,7 +52,7 @@ extern "C" void* fn_80207D84(void* this_, s16 freeFlag) {
 }
 
 extern "C" void Slmn_SetState(char* this_, s32 state);
-extern "C" void fn_80208520(char* this_, f32* out, f32* step);
+extern "C" void Slmn_GetRetreatPoint(char* this_, f32* out, f32* step);
 
 extern "C" void fn_80207E24(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
@@ -429,7 +429,7 @@ static inline s32 slmnPickCenterDir(char* this_) {
     return slmnPickDir(this_, pos);
 }
 
-extern "C" void fn_80208520(char* this_, f32* out, f32* step) {
+extern "C" void Slmn_GetRetreatPoint(char* this_, f32* out, f32* step) {
     if (*(s32*)(this_ + 0x2ac) == 0) {
         step[0] = lbl_8053F8E0;
         step[1] = lbl_8053F8E4;
@@ -508,7 +508,7 @@ extern "C" void Slmn_SetState(char* this_, s32 state) {
     case 4: {
         s32 i;
         Slmn* s;
-        fn_80208520(this_, at, step);
+        Slmn_GetRetreatPoint(this_, at, step);
         i = 0;
         s = (Slmn*)this_;
         for (; i < 4; i++, s = (Slmn*)((u8*)s + 0x24)) {
