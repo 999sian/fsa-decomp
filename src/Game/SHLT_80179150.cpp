@@ -212,9 +212,6 @@ extern "C" void fn_80179388(Actor* this_) {
 
 extern "C" s32 fn_801F6874(u32 x);
 extern "C" u8 sincosTable___5JMath[];
-extern "C" s32 lbl_8053AB68;
-extern "C" s32 lbl_80539F80;
-extern "C" s32 lbl_80539F84;
 extern "C" void fn_80179F64(Actor* this_)
 {
     struct SinCosTable {
