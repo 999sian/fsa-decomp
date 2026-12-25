@@ -2939,11 +2939,9 @@ static inline u8 isPartyMessage(s32 p, u32 id) {
     return 0;
 }
 
-static inline u8 showMessageAt(s32 p, s32 a, u32 id, s32 p3, const JGeometry::TVec3<f32>* pos, u16 flags) {
-    JGeometry::TVec3<f32> v;
-    v = *pos;
-    return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
-}
+// Rooms below 8 are shown on the TV, the others on the players' Game Boy Advances.
+static inline bool isTvRoom(s32 room) { return room < 8; }
+static inline bool isGbaRoom(const int room) { return room >= 8; }
 
 static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     s32 q = resolvePlayer(a);
