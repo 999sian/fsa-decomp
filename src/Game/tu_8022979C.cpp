@@ -453,43 +453,49 @@ extern "C" const f32 lbl_8053FFEC;
 extern "C" const f32 lbl_8053FFF0;
 extern "C" const f32 lbl_8053FFF4;
 extern "C" const f32 lbl_8053FFF8;
+// Sets up a PEFF (player effect sprite) from its spawn parameter: bits 0-1 are the
+// player, bits 2-7 the effect kind. Kills effects that make no sense where they were
+// spawned, offsets the position per kind (random jitter, next to the player) and picks
+// the first sprite frame of the effect's animation.
 extern "C" void Peff_Init(u8* p) {
-    s32 mode;
-    u32 flags = *(u32*)(p + 0x90);
-    mode = (flags >> 2) & 0x3f;
-    f32* src;
-    if (mode != 5) {
-        if (mode == 1) {
-            if (IsPlayerLinked(flags & 3)) {
-                *(u8*)(p + 0x11c) = 0;
+    s32 kind;
+    u32 spawnParam = *(u32*)(p + 0x90);
+    kind = (spawnParam >> 2) & 0x3f;
+    f32* playerPos;
+    if (kind != 5) {
+        if (kind == 1) {
+            if (IsPlayerLinked(spawnParam & 3)) {
+                *(u8*)(p + 0x11c) = 0; // inactive
                 return;
             }
-        } else if (mode != 6 && mode != 7 && mode != 8 && mode != 9 && *(s32*)(p + 0x4) < 8) {
+        } else if (kind != 6 && kind != 7 && kind != 8 && kind != 9 && *(s32*)(p + 0x4) < 8) {
+            // Only GBA-side rooms show these effects.
             *(u8*)(p + 0x11c) = 0;
             return;
         }
     }
-    mode = (*(u32*)(p + 0x90) >> 2) & 0x3f;
-    if (mode == 3) {
-        u8* rng = lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-        *(f32*)(p + 0xc) += (f32)(s32)(lbl_8053FFEC * (*(f32*)&bits - lbl_8053FFD8)) - lbl_8053FFE0;
-        rng = lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 bits2 = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-        *(f32*)(p + 0x10) += (f32)(s32)(lbl_8053FFEC * (*(f32*)&bits2 - lbl_8053FFD8)) - lbl_8053FFF8;
-    } else if (mode == 4) {
+    kind = (*(u32*)(p + 0x90) >> 2) & 0x3f;
+    if (kind == 3) {
+        // Random jitter of the position (inline linear congruential RNG returning [1,2)).
+        u8* game = lbl_8053AAF8;
+        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        u32 randBitsX = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(f32*)(p + 0xc) += (f32)(s32)(lbl_8053FFEC * (*(f32*)&randBitsX - lbl_8053FFD8)) - lbl_8053FFE0;
+        game = lbl_8053AAF8;
+        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        u32 randBitsY = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(f32*)(p + 0x10) += (f32)(s32)(lbl_8053FFEC * (*(f32*)&randBitsY - lbl_8053FFD8)) - lbl_8053FFF8;
+    } else if (kind == 4) {
         *(f32*)(p + 0x14) += lbl_8053FFE8;
-    } else if (mode == 0xe) {
+    } else if (kind == 14) {
         *(f32*)(p + 0xc) -= lbl_8053FFEC;
         *(f32*)(p + 0x14) += lbl_8053FFE8;
     }
-    *(u32*)(p + 0x108) = 0;
-    *(u32*)(p + 0x230) = 0;
-    *(u32*)(p + 0x234) = 0;
-    mode = (*(u32*)(p + 0x90) >> 2) & 0x3f;
-    switch (mode) {
+    *(u32*)(p + 0x108) = 0; // priority
+    *(u32*)(p + 0x230) = 0; // frame counter
+    *(u32*)(p + 0x234) = 0; // sprite id
+    kind = (*(u32*)(p + 0x90) >> 2) & 0x3f;
+    switch (kind) {
         case 0:
             *(s32*)(p + 0x234) = 0x85;
             break;
@@ -508,16 +514,18 @@ extern "C" void Peff_Init(u8* p) {
             break;
         case 6:
         case 8:
-            src = GetPlayerPosition(*(u32*)(p + 0x90) & 3);
-            JGeometry::setTVec3f(src, (f32*)(p + 0xc));
+            // To the player's right.
+            playerPos = GetPlayerPosition(*(u32*)(p + 0x90) & 3);
+            JGeometry::setTVec3f(playerPos, (f32*)(p + 0xc));
             *(f32*)(p + 0xc) += lbl_8053FFF0;
             *(f32*)(p + 0x14) += lbl_8053FFF4;
             *(s32*)(p + 0x234) = 0x2a3;
             break;
         case 7:
         case 9:
-            src = GetPlayerPosition(*(u32*)(p + 0x90) & 3);
-            JGeometry::setTVec3f(src, (f32*)(p + 0xc));
+            // To the player's left.
+            playerPos = GetPlayerPosition(*(u32*)(p + 0x90) & 3);
+            JGeometry::setTVec3f(playerPos, (f32*)(p + 0xc));
             *(f32*)(p + 0xc) -= lbl_8053FFF0;
             *(f32*)(p + 0x14) += lbl_8053FFF4;
             *(s32*)(p + 0x234) = 0x2a3;
