@@ -133,7 +133,7 @@ static inline bool oiwaIsZero(const JGeometry::TVec3<f32>& v) {
 }
 #define OIWA_VEL(p) (*(JGeometry::TVec3<f32>*)((p) + 0x3c))
 
-extern "C" void fn_800F5248(char* this_) {
+extern "C" void Oiwa_Update(char* this_) {
     switch (*(u8*)(this_ + 0x230)) {
     case 0:
     case 4:
