@@ -116,7 +116,7 @@ extern "C" void* GetPlayerPosition(s32 h);
 extern "C" void fn_80230498(s32 h, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802362C4(s32 h, s32 id);
 extern void* lbl_8053AD30;
-extern "C" void fn_80311214(u8* this_) {
+extern "C" void GmblPrize_Update(u8* this_) {
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
         break;
