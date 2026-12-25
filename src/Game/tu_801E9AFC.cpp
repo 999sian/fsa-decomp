@@ -274,40 +274,6 @@ static inline bool fsaCheckWork4(u8* self, u8 both, int& entries) {
     }
     return work;
 }
-static inline void fsaCheckWork5(u8* self, u8 both, bool& entries, bool& out) {
-    FsaSlot* slots = (FsaSlot*)self;
-    if (both) {
-        entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
-        out = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
-    } else {
-        FsaSlot* s = &slots[self[0xf0]];
-        entries = fsaHasEntries(s);
-        out = (u8)(entries || s->unk74 > 0);
-    }
-}
-static inline bool fsaCheckWork6(u8* self, u8 both, bool& out) {
-    bool entries;
-    fsaCheckWork5(self, both, entries, out);
-    return entries;
-}
-static inline bool fsaCheckWork7(u8* self, u8 both, bool& out) {
-    bool entries;
-    fsaCheckWork(self, both, entries, out);
-    return entries;
-}
-static inline void fsaCheckWork8(u8* self, u8 both, bool& a, bool& out) {
-    bool entries;
-    fsaCheckWork5(self, both, entries, out);
-    a = entries;
-}
-static inline bool fsaAnyWork(FsaSlot* slots, const bool& entries) {
-    bool work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
-    return work;
-}
-static inline bool fsaSlotWork(FsaSlot* s, const bool& entries) {
-    bool work = (u8)(entries || s->unk74 > 0);
-    return work;
-}
 static inline void fsaDrawSlot(FsaSlot* s, bool textured) {
     s32 i;
     for (i = 0; i < s->count; i++) {
