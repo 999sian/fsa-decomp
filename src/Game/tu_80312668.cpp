@@ -134,7 +134,7 @@ extern "C" void fn_80230AD4(s32);
 extern "C" void fn_8037AE00(void*);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
-extern "C" u8 fn_8022E438(s32);
+extern "C" u8 fn_8022E438(s32, s32 = 0);
 extern "C" void fn_8029D898(void*, s32);
 extern "C" void fn_8045815C(void*, s32);
 extern "C" void fn_802303FC(s32, void*, s32);
