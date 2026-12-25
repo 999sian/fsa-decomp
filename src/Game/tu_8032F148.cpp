@@ -64,6 +64,12 @@ struct EnemyVirt {
     virtual u8 v11();
 };
 
+// Random value in [0, 1) from the game's shared generator.
+static inline f32 enemyRandom() {
+    extern unsigned char* lbl_8053AAF8;
+    return enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+}
+
 // True when the actor is outside its room by more than `margin`.
 static inline u8 enemyIsOutside(char* this_, f32 margin) {
     typedef u8 (*OutsideCheck)(void* pos, f32 margin, s32 room);
@@ -394,8 +400,8 @@ extern "C" void fn_8032F96C(char* this_) {
                     *(u8*)(this_ + 0x2a5) = 1;
                 }
                 if (*(s32*)(this_ + 0x258) == 0) {
-                    f32 dy = pos->y - home->y;
                     f32 dx = pos->x - home->x;
+                    f32 dy = pos->y - home->y;
                     if (fn_80154378(dx * dx + dy * dy) > lbl_80541ED8 && *(s32*)(this_ + 0x290) == 0) {
                         ang = enemyAngle(-dx, -dy);
                     } else {
@@ -422,9 +428,8 @@ extern "C" void fn_8032F96C(char* this_) {
             if (pos->z > lbl_80541E9C) {
                 vel->z -= lbl_80541EBC;
             }
-            f32 ground = lbl_80541E9C;
-            if (pos->z <= ground) {
-                pos->z = ground;
+            if (pos->z <= lbl_80541E9C) {
+                pos->z = lbl_80541E9C;
                 home->set(*pos);
                 *(s32*)(this_ + 0xb8) = 2;
                 fn_803319B8(this_);
