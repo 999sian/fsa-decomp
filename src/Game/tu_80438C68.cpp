@@ -514,12 +514,6 @@ static inline void deleteEmitterSlot(void** slot) {
     }
 }
 
-static inline void deleteIfFlagged(void* p, s16 flag) {
-    if (flag > 0) {
-        __dl__FPv(p);
-    }
-}
-
 static inline void* getEmitterManager() {
     return *(void**)((u8*)GetParticleSystem() + 0xc);
 }
@@ -574,10 +568,10 @@ static inline void fn_80439B28_body(u8* p) {
 }
 
 extern "C" void** fn_80439B28(void** this_, s16 flag) {
-    int i;
-    u8* q;
-    u8* p = (u8*)this_;
-    if (p != 0) {
+    if (this_ != 0) {
+        u8* p = (u8*)this_;
+        int i;
+        u8* q;
         *(void**)p = lbl_804B17A0;
         void* p1 = *(void**)(p + 4);
         if (p1 != 0) {
