@@ -7,7 +7,7 @@
 extern "C" void fn_8010DF58(void);
 extern "C" void* GetDemoState(void);
 extern "C" void Spfr_SetState(char* a, s32 b);
-extern "C" s32 lbl_80465204[];
+extern "C" s32 SpfrStateStartFrames[];
 extern const char lbl_80465270[];
 extern const f32 lbl_8053CD00;
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, struct SPFR_DrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
@@ -536,56 +536,56 @@ extern "C" void fn_80132B10(char* p)
         v = *(s32*)(ret + 8);
         switch (state) {
         case 0:
-            if (v == lbl_80465204[5]) {
+            if (v == SpfrStateStartFrames[5]) {
                 Spfr_SetState(p, 5);
-            } else if (v == lbl_80465204[6]) {
+            } else if (v == SpfrStateStartFrames[6]) {
                 Spfr_SetState(p, 6);
-            } else if (v == lbl_80465204[7]) {
+            } else if (v == SpfrStateStartFrames[7]) {
                 Spfr_SetState(p, 7);
-            } else if (v == lbl_80465204[8]) {
+            } else if (v == SpfrStateStartFrames[8]) {
                 Spfr_SetState(p, 8);
-            } else if (v == lbl_80465204[9]) {
+            } else if (v == SpfrStateStartFrames[9]) {
                 Spfr_SetState(p, 9);
-            } else if (v == lbl_80465204[10]) {
+            } else if (v == SpfrStateStartFrames[10]) {
                 Spfr_SetState(p, 10);
-            } else if (v == lbl_80465204[11]) {
+            } else if (v == SpfrStateStartFrames[11]) {
                 Spfr_SetState(p, 11);
-            } else if (v == lbl_80465204[12]) {
+            } else if (v == SpfrStateStartFrames[12]) {
                 Spfr_SetState(p, 12);
-            } else if (v == lbl_80465204[13]) {
+            } else if (v == SpfrStateStartFrames[13]) {
                 Spfr_SetState(p, 13);
-            } else if (v == lbl_80465204[14]) {
+            } else if (v == SpfrStateStartFrames[14]) {
                 Spfr_SetState(p, 14);
-            } else if (v == lbl_80465204[15]) {
+            } else if (v == SpfrStateStartFrames[15]) {
                 Spfr_SetState(p, 15);
-            } else if (v == lbl_80465204[16]) {
+            } else if (v == SpfrStateStartFrames[16]) {
                 Spfr_SetState(p, 16);
-            } else if (v == lbl_80465204[17]) {
+            } else if (v == SpfrStateStartFrames[17]) {
                 Spfr_SetState(p, 17);
-            } else if (v == lbl_80465204[18]) {
+            } else if (v == SpfrStateStartFrames[18]) {
                 Spfr_SetState(p, 18);
-            } else if (v == lbl_80465204[19]) {
+            } else if (v == SpfrStateStartFrames[19]) {
                 Spfr_SetState(p, 19);
-            } else if (v == lbl_80465204[20]) {
+            } else if (v == SpfrStateStartFrames[20]) {
                 Spfr_SetState(p, 20);
-            } else if (v == lbl_80465204[21]) {
+            } else if (v == SpfrStateStartFrames[21]) {
                 Spfr_SetState(p, 21);
             }
             break;
         case 1:
-            if (v == lbl_80465204[4]) {
+            if (v == SpfrStateStartFrames[4]) {
                 Spfr_SetState(p, 4);
-            } else if (v == lbl_80465204[5]) {
+            } else if (v == SpfrStateStartFrames[5]) {
                 Spfr_SetState(p, 5);
-            } else if (v == lbl_80465204[6]) {
+            } else if (v == SpfrStateStartFrames[6]) {
                 Spfr_SetState(p, 6);
-            } else if (v == lbl_80465204[22]) {
+            } else if (v == SpfrStateStartFrames[22]) {
                 Spfr_SetState(p, 0x16);
-            } else if (v == lbl_80465204[23]) {
+            } else if (v == SpfrStateStartFrames[23]) {
                 Spfr_SetState(p, 0x13);
-            } else if (v == lbl_80465204[24]) {
+            } else if (v == SpfrStateStartFrames[24]) {
                 Spfr_SetState(p, 0x14);
-            } else if (v == lbl_80465204[25]) {
+            } else if (v == SpfrStateStartFrames[25]) {
                 Spfr_SetState(p, 0x19);
             }
             break;
