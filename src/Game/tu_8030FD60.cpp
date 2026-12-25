@@ -29,7 +29,7 @@ extern "C" void* GetActorPool(void);
 extern char* lbl_8053AAF8;
 extern f32 lbl_8054178C;
 extern "C" char lbl_80471420[];
-extern "C" f32 lbl_8054177C;
+extern "C" const f32 lbl_8054177C;
 extern "C" void Actor_DrawSprite(void* a, void* p2, s32 idx, void* p4, s32 p5, f32 f1, f32 f2);
 extern "C" void fn_80307AC8(void* obj, u32 id, void* pos, u32 kind, u32 a, u32 b, s32 c);
 #pragma opt_propagation off
@@ -84,8 +84,17 @@ extern "C" void fn_8030FEB8(u8* self) {
     f32 ang[3];
     f32 len;
     s32 slot;
-    s32 room;
+    s32 prizeId;
+    s32 actorId;
+    u8* entry;
+    s32* tb;
+    s32 msg;
+    s32 talker;
+    s32 talkRoom;
     s32 player;
+    s32 room, playerRoom;
+    s32 i;
+    u32* counts;
     u16 u;
 
     rect = *(Tu8030FEB8Rect*)(self + 0x60);
@@ -108,7 +117,7 @@ extern "C" void fn_8030FEB8(u8* self) {
             if (cur >= 0) {
                 player = fn_8022EA0C(cur);
             }
-            if (player < 0 || (room = *(s32*)(self + 4), GetPlayerRoom(player) != room)) {
+            if (player < 0 || (room = *(s32*)(self + 4), playerRoom = GetPlayerRoom(player), playerRoom != room)) {
                 fn_801EE558(self, ang, &len, 0);
             } else {
                 fn_801EE558(self, ang, &len, player + 1);
@@ -145,7 +154,8 @@ extern "C" void fn_8030FEB8(u8* self) {
         slot = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         if (slot < 0) break;
         if (!fn_802300EC(slot)) break;
-        if (((Tu8030FEB8Counts*)((u32*)self + fn_8022F340(slot)))->cnt[0] < *(u32*)(self + 0x268)) {
+        counts = (u32*)self + fn_8022F340(slot);
+        if (counts[0x278 / 4] < *(u32*)(self + 0x268)) {
             if (self[0x288] != 0) {
                 id = 0x583;
             } else if (*(u32*)(self + 0x264) != 0) {
@@ -207,23 +217,18 @@ extern "C" void fn_8030FEB8(u8* self) {
         }
         break;
     case 3: {
-        u8* q;
-        s32 id;
-        s32* tb;
-        s32 k;
         s32 sel;
         fn_8022FF8C(*(s32*)(self + 0x248), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         if (!fn_80388CAC(*(s32*)(self + 0x248), *(s32*)(self + 0x198))) break;
         *(s32*)(self + 0x248) = fn_8022F340(*(s32*)(self + 0x248));
         {
             f32 one = lbl_8054177C;
-            char* g = lbl_8053AAF8;
             f32 x;
             f32 scale = lbl_80541788;
             u32 bits;
             u32 r;
-            *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660du + 0x3c6ef35fu;
-            bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000u;
+            *(u32*)(lbl_8053AAF8 + 0xb4) = *(u32*)(lbl_8053AAF8 + 0xb4) * 0x19660du + 0x3c6ef35fu;
+            bits = (*(u32*)(lbl_8053AAF8 + 0xb4) >> 9) | 0x3f800000u;
             x = *(f32*)&bits;
             r = (s32)(scale * (x - one));
             if (r <= *(u32*)(self + 0x26c)) {
@@ -238,30 +243,31 @@ extern "C" void fn_8030FEB8(u8* self) {
         }
         sel |= *(u32*)(self + 0x264) << 2;
         tb = lbl_804713C0[sel];
-        q = self;
-        for (k = 0; k < *(s32*)(self + 0x24c); q += 4, tb++, k++) {
-            id = *(s32*)(q + 0x250);
-            u8* a = *(u8**)((u8*)GetActorPool() + id * 4 + 8);
+        entry = self;
+        for (i = 0; i < *(s32*)(self + 0x24c); entry += 4, tb++, i++) {
+            prizeId = *(s32*)(entry + 0x250);
+            u8* a = *(u8**)((u8*)GetActorPool() + prizeId * 4 + 8);
             if (a != 0 && *(s32*)(a + 0x1a0) == 0x474d5442) {
                 fn_80310F50(a, *(s32*)(self + 0x248), *tb, *(s32*)(self + 0x198));
             }
         }
-        ((Tu8030FEB8Counts*)((u32*)self + *(s32*)(self + 0x248)))->cnt[0]++;
+        counts = (u32*)self + *(s32*)(self + 0x248);
+        counts[0x278 / 4]++;
         *(s32*)(self + 0x230) = 4;
         break;
     }
     case 4: {
-        s32 n;
-        u8* q;
         s32 k;
+        u8* q;
         s32 id;
-        player = fn_8022EA0C(*(s32*)(self + 0x248));
-        room = *(s32*)(self + 4);
-        if (GetPlayerRoom(player) != room) {
+        talker = fn_8022EA0C(*(s32*)(self + 0x248));
+        talkRoom = *(s32*)(self + 4);
+        playerRoom = GetPlayerRoom(talker);
+        if (playerRoom != talkRoom) {
             q = self;
             for (k = 0; k < *(s32*)(self + 0x24c); q += 4, k++) {
-                n = *(s32*)(q + 0x250);
-                u8* a = *(u8**)((u8*)GetActorPool() + n * 4 + 8);
+                actorId = *(s32*)(q + 0x250);
+                u8* a = *(u8**)((u8*)GetActorPool() + actorId * 4 + 8);
                 if (a != 0 && *(s32*)(a + 0x1a0) == 0x474d5442) {
                     fn_80310E48(a);
                 }
@@ -270,17 +276,17 @@ extern "C" void fn_8030FEB8(u8* self) {
             *(s32*)(self + 0x230) = 0;
             break;
         }
-        fn_8022FF8C(player, &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        if (player != Talk_GetRequestingPlayer(*(s32*)(self + 0x198))) break;
-        if (!fn_802300EC(player)) break;
+        fn_8022FF8C(talker, &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+        if (talker != Talk_GetRequestingPlayer(*(s32*)(self + 0x198))) break;
+        if (!fn_802300EC(talker)) break;
         id = 0x700;
         if (self[0x288] != 0) {
             id = 0x5ac;
         }
         s32 h = *(s32*)(self + 0x198);
         s32 rm = *(s32*)(self + 4);
-        if (fn_8038AD24(player, id, h, rm, *(JGeometry::TVec3<f32>*)(self + 0xc), 0x28)) {
-            *(s32*)(self + 0x248) = player;
+        if (fn_8038AD24(talker, id, h, rm, *(JGeometry::TVec3<f32>*)(self + 0xc), 0x28)) {
+            *(s32*)(self + 0x248) = talker;
             *(s32*)(self + 0x230) = 5;
         }
         break;
@@ -293,35 +299,34 @@ extern "C" void fn_8030FEB8(u8* self) {
         }
         break;
     case 6: {
-        s32 n;
-        u8* q;
         s32 k;
-        s32 id;
+        u8* q;
+        s32 n;
         if (*(s32*)(self + 0x234) > 0) {
             *(s32*)(self + 0x234) = *(s32*)(self + 0x234) - 1;
             break;
         }
         if (*(u32*)(self + 0x264) != 0) {
             switch (*(s32*)(self + 0x25c)) {
-            case 1: id = 0x6f8; break;
-            case 3: id = 0x6f9; break;
-            case 4: id = 0x6fa; break;
+            case 1: msg = 0x6f8; break;
+            case 3: msg = 0x6f9; break;
+            case 4: msg = 0x6fa; break;
             case 0:
             case 2:
-            default: id = 0x6f7; break;
+            default: msg = 0x6f7; break;
             }
         } else {
             switch (*(s32*)(self + 0x25c)) {
-            case 1: id = 0x704; break;
-            case 2: id = 0x705; break;
-            case 3: id = 0x706; break;
+            case 1: msg = 0x704; break;
+            case 2: msg = 0x705; break;
+            case 3: msg = 0x706; break;
             case 0:
-            default: id = 0x703; break;
+            default: msg = 0x703; break;
             }
         }
         slot = fn_8022EA0C(*(s32*)(self + 0x248));
         s32 rm = *(s32*)(self + 4);
-        if (!fn_8038BD08(slot, id, rm, *(JGeometry::TVec3<f32>*)(self + 0xc), 0x21)) break;
+        if (!fn_8038BD08(slot, msg, rm, *(JGeometry::TVec3<f32>*)(self + 0xc), 0x21)) break;
         q = self;
         for (k = 0; k < *(s32*)(self + 0x24c); q += 4, k++) {
             n = *(s32*)(q + 0x250);
@@ -336,9 +341,9 @@ extern "C" void fn_8030FEB8(u8* self) {
         break;
     }
     case 7: {
-        s32 n;
-        u8* q;
         s32 k;
+        u8* q;
+        s32 n;
         fn_8022FF8C(*(s32*)(self + 0x248), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         if (*(s32*)(self + 0x234) > 0) {
             *(s32*)(self + 0x234) = *(s32*)(self + 0x234) - 1;
@@ -356,9 +361,9 @@ extern "C" void fn_8030FEB8(u8* self) {
         {
             f32 one = lbl_8054177C;
             char* g = lbl_8053AAF8;
+            f32 x;
             f32 scale = lbl_80541778;
             u32 bits;
-            f32 x;
             s32 sel;
             *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660du + 0x3c6ef35fu;
             bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000u;
