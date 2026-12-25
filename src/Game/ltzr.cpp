@@ -125,6 +125,33 @@ extern "C" void fn_8033FA00(char* p) {
     Actor_DrawSprite(p, lbl_80471EB0, 0x173, &rec, -1, lbl_8054227C, lbl_8054227C);
 }
 
+#if LTZR_VEC_BY_VALUE
+extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans) {
+    f32 sx = sin(rot.x);
+    f32 sy = sin(rot.y);
+    f32 sz = sin(rot.z);
+    f32 cx = cos(rot.x);
+    f32 cy = cos(rot.y);
+    f32 cz = cos(rot.z);
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 cxcz = cx * cz;
+    f32 sxsz = sx * sz;
+    f32 sxcz = sx * cz;
+    m[0][0] = scale.x * (cy * cz);
+    m[1][0] = scale.x * (cy * sz);
+    m[2][0] = scale.x * -sy;
+    m[0][1] = scale.y * (sxsy * cz - cxsz);
+    m[1][1] = scale.y * (sxsy * sz + cxcz);
+    m[2][1] = scale.y * (sx * cy);
+    m[0][2] = scale.z * (cxcz * sy + sxsz);
+    m[1][2] = scale.z * (cxsz * sy - sxcz);
+    m[2][2] = scale.z * (cx * cy);
+    m[0][3] = trans.x;
+    m[1][3] = trans.y;
+    m[2][3] = trans.z;
+}
+#else
 extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans) {
     f32 s2, s1, s0;
     f32 sx, sy, sz, cx, cy;
@@ -164,6 +191,7 @@ extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans) {
     m[1][3] = t1;
     m[2][3] = t2;
 }
+#endif
 
 extern "C" void fn_802399D8(s32, f32*, s32, u32);
 extern "C" u8 fn_8023B0F4(s32, f32*, s32, f32, s32);
