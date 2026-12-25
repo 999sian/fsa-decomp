@@ -7,8 +7,12 @@
 
 // Slk2::mState, as far as the combat code uses it.
 enum Slk2State {
+    SLK2_STATE_0F = 0xf,              // one of the two states he falls back to without a target
+    SLK2_STATE_11 = 0x11,             // the other one
     SLK2_STATE_EVADE_HOP = 0x1c,      // hops along mMoveAngle
     SLK2_STATE_CLOSE_IN = 0x22,       // runs at the target until it is in attack range
+    SLK2_STATE_ATTACK_23 = 0x23,      // close-range attacks (SLK2_CAN_CLOSE_IN), picked 60/40
+    SLK2_STATE_ATTACK_24 = 0x24,
     SLK2_STATE_SPIN_ATTACK = 0x25,    // attack loop on the spot, 5 animation cycles
     SLK2_STATE_MOVING_SPIN = 0x26     // the same loop for 20 cycles while homing in on the target
 };
