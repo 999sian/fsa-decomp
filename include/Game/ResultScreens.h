@@ -7,7 +7,7 @@
 // is created, depending on the bytes 0x7E and 0x7F of lbl_8053AAF8.
 struct ResultScreens {
     /* 0x00 */ void* vtable;
-    /* 0x04 */ void* mMenuMain;      // Menu_Main, also lbl_8053ADA0: 0x7F and 0x7E set
+    /* 0x04 */ void* mMenuMain;      // Menu_Main, also gMenuMain: 0x7F and 0x7E set
     /* 0x08 */ void* mStageScreen;   // also gStageScreen: 0x7F set, 0x7E clear
     /* 0x0C */ void* mTotalScreen;   // TotalScreen, also lbl_8053ADC0: 0x7F clear
     /* 0x10 */ void* mMemCardMenu;   // also gMemCardMenu

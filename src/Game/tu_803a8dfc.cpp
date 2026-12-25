@@ -3833,7 +3833,7 @@ struct Menu_Dtor {
 };
 
 extern void* lbl_804AF9A0[];
-extern void* lbl_8053ADA0;
+extern void* gMenuMain;
 extern "C" void* GetParticleSystem(void);
 
 static inline void killEmitter(JPABaseEmitter*& e) {
@@ -3906,7 +3906,7 @@ extern "C" Menu_Dtor* fn_803B6D04(Menu_Dtor* p, s16 freeFlag) {
         }
         delete p->m184;
         p->m184 = 0;
-        lbl_8053ADA0 = 0;
+        gMenuMain = 0;
         if (freeFlag > 0) {
             __dl__FPv(p);
         }
@@ -3946,7 +3946,7 @@ extern "C" void* fn_803B6FD8(u8* p) {
     __construct_array(p + 0x2f0, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 4);
     __construct_array(p + 0x46c, (void*)fn_803B7B90, 0, 0x10, 4);
     ((JKRHeap*)*(void**)(lbl_80529DEC + 8))->getTotalFreeSize();
-    lbl_8053ADA0 = p;
+    gMenuMain = p;
     *(s32*)(p + 0x1c8) = 0;
     *(s32*)(p + 0x1cc) = 0;
     *(s32*)(p + 0x1d0) = 0;

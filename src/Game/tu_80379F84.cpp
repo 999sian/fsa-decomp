@@ -19,7 +19,7 @@ extern "C" void __dl__FPv(void* p);
 extern void* gMemCardMenu;
 extern "C" void* fn_803D5090(void* game);
 extern void* lbl_8053AD68;
-extern void* lbl_8053ADA0;
+extern void* gMenuMain;
 extern void* gStageScreen;
 extern void* lbl_8053ADC0;
 extern "C" void fn_803B6768(void* p);
@@ -40,7 +40,7 @@ extern void* lbl_8053AAF8;
 extern "C" BOOL fn_80379F84(void* this_) {
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 1 && *((u8*)lbl_8053AAF8 + 0x7e) == 1 && lbl_8053AD68 != 0 &&
         *(void**)((u8*)this_ + 4) != 0) {
-        u32 v = *((u8*)lbl_8053ADA0 + 0x4c0);
+        u32 v = *((u8*)gMenuMain + 0x4c0);
         u8 c = v;
         if (c != 5 && c != 8 && c != 7 && c != 9) {
             return TRUE;
@@ -81,7 +81,7 @@ extern "C" void fn_80379FF4(void* this_) {
 
 extern "C" u8 fn_8037A120(void) {
     if (*(void**)((u8*)lbl_8053AD68 + 4) != 0) {
-        return *((u8*)lbl_8053ADA0 + 0x4c0);
+        return *((u8*)gMenuMain + 0x4c0);
     }
     if (*(void**)((u8*)lbl_8053AD68 + 8) != 0) {
         return *((u8*)gStageScreen + 0x294);
@@ -115,11 +115,11 @@ extern "C" void fn_803D8718(void*);      // updates mTotalScreen
 // early or is an extra one (after stage 10, area 2, it's back to the stage before it).
 extern "C" void fn_8037A174(ResultScreens* screens) {
     if (screens->mMenuMain != 0) {
-        if (MENU_MAIN_STATE_OF(lbl_8053ADA0) == RESULT_SAVE) {
+        if (MENU_MAIN_STATE_OF(gMenuMain) == RESULT_SAVE) {
             if (screens->mState != RESULT_SAVE) fn_8037AA58();
             fn_8037AA34();
             if (fn_8037AA28() == MEM_CARD_MENU_CONTINUE) {
-                MENU_MAIN_STATE_OF(lbl_8053ADA0) = RESULT_CONTINUE;
+                MENU_MAIN_STATE_OF(gMenuMain) = RESULT_CONTINUE;
                 if (STAGE_IS_EXTRA() || SELECTED_STAGE->mStartMode == STAGE_START_LEFT) {
                     if (STAGE_IS(10, 2)) {
                         SELECTED_STAGE->mStage = SELECTED_STAGE->mReturnStage;
@@ -129,12 +129,12 @@ extern "C" void fn_8037A174(ResultScreens* screens) {
                     fn_80379FF4(screens);
                 }
             } else if (fn_8037AA28() == MEM_CARD_MENU_QUIT) {
-                MENU_MAIN_STATE_OF(lbl_8053ADA0) = RESULT_QUIT;
+                MENU_MAIN_STATE_OF(gMenuMain) = RESULT_QUIT;
             }
         }
-        screens->mState = MENU_MAIN_STATE_OF(lbl_8053ADA0);
-        fn_803A9830(lbl_8053ADA0);
-        if (MENU_MAIN_STATE_OF(lbl_8053ADA0) == RESULT_CONTINUE_UNSAVED) {
+        screens->mState = MENU_MAIN_STATE_OF(gMenuMain);
+        fn_803A9830(gMenuMain);
+        if (MENU_MAIN_STATE_OF(gMenuMain) == RESULT_CONTINUE_UNSAVED) {
             if (STAGE_IS_EXTRA() || SELECTED_STAGE->mStartMode == STAGE_START_LEFT) {
                 if (STAGE_IS(10, 2)) {
                     SELECTED_STAGE->mStage = SELECTED_STAGE->mReturnStage;
@@ -170,13 +170,13 @@ extern "C" void fn_8037A174(ResultScreens* screens) {
 
 extern "C" void fn_8037A580(u8* p) {
     if (*(void**)(p + 4) != 0) {
-        u32 v = *((u8*)lbl_8053ADA0 + 0x4c0);
+        u32 v = *((u8*)gMenuMain + 0x4c0);
         u8 c = v;
         if (c != 5 && c != 8 && c != 7) {
-            fn_803A8F5C(lbl_8053ADA0);
+            fn_803A8F5C(gMenuMain);
         } else {
             fn_8037AA7C();
-            fn_803B31AC(lbl_8053ADA0);
+            fn_803B31AC(gMenuMain);
         }
     }
     if (*(void**)(p + 8) != 0) {
@@ -199,10 +199,10 @@ extern "C" void fn_8037A580(u8* p) {
 
 extern "C" void fn_8037A664(u8* p) {
     if (*(void**)(p + 4) != 0) {
-        u32 v = *((u8*)lbl_8053ADA0 + 0x4c0);
+        u32 v = *((u8*)gMenuMain + 0x4c0);
         u8 c = v;
         if (c != 5 && c != 8 && c != 7) {
-            fn_803A97A0(lbl_8053ADA0);
+            fn_803A97A0(gMenuMain);
         }
     }
     if (*(void**)(p + 8) != 0) {
