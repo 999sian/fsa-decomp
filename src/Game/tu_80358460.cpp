@@ -1015,9 +1015,9 @@ extern "C" void fn_80359E18(u8* self)
     mtx[1][3] = lbl_8054286C;
     mtx[2][3] = lbl_8054286C;
     if ((s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) == 4 && *(s16*)(self + 0x230) == 0) {
-        rotationEuler80359E18(mtx, *(s16*)(self + 0x23c), 0, 0, lbl_80542878);
+        rotG1(mtx, *(s16*)(self + 0x23c), 0, 0, 1.0f);
     } else {
-        rotationEuler80359E18(mtx, *(s16*)(self + 0x230), 0, 0, lbl_80542878);
+        rotG1(mtx, *(s16*)(self + 0x230), 0, 0, 1.0f);
     }
     rec.w18 = mtx;
     rec.b21 = 1;
