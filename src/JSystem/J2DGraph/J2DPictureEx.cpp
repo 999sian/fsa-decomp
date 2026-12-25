@@ -727,20 +727,48 @@ void J2DPictureEx::setTevStage(u8 p1, u8 p2, bool p3)
     }
 }
 
-void J2DPictureEx::setStage(J2DTevStage* tevStage, J2DPictureEx::stage_enum i)
+// Configures one TEV stage for the picture's blending mode `stage`: the color and alpha
+// inputs (texture, rasterized color, konst, previous stage, color registers) and the
+// add operation, clamped for most modes, writing to GX_TEVPREV.
+void J2DPictureEx::setStage(J2DTevStage* tevStage, J2DPictureEx::stage_enum stage)
 {
-    const u8 colorABCDs[8][4] = { { 15, 8, 10, 15 }, { 15, 8, 10, 15 }, { 15, 8, 14, 15 }, { 15, 8, 14, 0 },
-                            { 15, 10, 0, 15 }, { 2, 4, 8, 15 },   { 2, 4, 8, 15 },   { 2, 4, 0, 15 } };
-    const u8 alphaABCDs[8][4] = { { 7, 4, 5, 7 }, { 5, 7, 7, 7 }, { 7, 4, 6, 7 }, { 7, 4, 6, 0 },
-                            { 7, 5, 0, 7 }, { 1, 2, 4, 7 }, { 7, 7, 7, 2 }, { 1, 2, 0, 7 } };
-    const u8 ops[8][5]        = { { 0, 0, 0, 1, 0 }, { 0, 0, 0, 1, 0 }, { 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0 },
-                     { 0, 0, 0, 1, 0 }, { 0, 0, 0, 1, 0 }, { 0, 0, 0, 1, 0 }, { 0, 0, 0, 0, 0 } };
+    const u8 colorABCDs[8][4] = {
+        { GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO },
+        { GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO },
+        { GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, GX_CC_ZERO },
+        { GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, GX_CC_CPREV },
+        { GX_CC_ZERO, GX_CC_RASC, GX_CC_CPREV, GX_CC_ZERO },
+        { GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO },
+        { GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO },
+        { GX_CC_C0, GX_CC_C1, GX_CC_CPREV, GX_CC_ZERO },
+    };
+    const u8 alphaABCDs[8][4] = {
+        { GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO },
+        { GX_CA_RASA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO },
+        { GX_CA_ZERO, GX_CA_TEXA, GX_CA_KONST, GX_CA_ZERO },
+        { GX_CA_ZERO, GX_CA_TEXA, GX_CA_KONST, GX_CA_APREV },
+        { GX_CA_ZERO, GX_CA_RASA, GX_CA_APREV, GX_CA_ZERO },
+        { GX_CA_A0, GX_CA_A1, GX_CA_TEXA, GX_CA_ZERO },
+        { GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A1 },
+        { GX_CA_A0, GX_CA_A1, GX_CA_APREV, GX_CA_ZERO },
+    };
+    // op, bias, scale, clamp, output register
+    const u8 ops[8][5] = {
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV },
+    };
 
-    tevStage->setTevColorAB(colorABCDs[i][0], colorABCDs[i][1]);
-    tevStage->setTevColorCD(colorABCDs[i][2], colorABCDs[i][3]);
-    tevStage->setTevColorOp(ops[i][0], ops[i][1], ops[i][2], ops[i][3], ops[i][4]);
-    tevStage->setAlphaABCD(alphaABCDs[i][0], alphaABCDs[i][1], alphaABCDs[i][2], alphaABCDs[i][3]);
-    tevStage->setTevAlphaOp(ops[i][0], ops[i][1], ops[i][2], ops[i][3], ops[i][4]);
+    tevStage->setTevColorAB(colorABCDs[stage][0], colorABCDs[stage][1]);
+    tevStage->setTevColorCD(colorABCDs[stage][2], colorABCDs[stage][3]);
+    tevStage->setTevColorOp(ops[stage][0], ops[stage][1], ops[stage][2], ops[stage][3], ops[stage][4]);
+    tevStage->setAlphaABCD(alphaABCDs[stage][0], alphaABCDs[stage][1], alphaABCDs[stage][2], alphaABCDs[stage][3]);
+    tevStage->setTevAlphaOp(ops[stage][0], ops[stage][1], ops[stage][2], ops[stage][3], ops[stage][4]);
 }
 
 // Normalize the texture blend weights and pack them into the TEV konst color registers.
