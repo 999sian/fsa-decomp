@@ -11,7 +11,7 @@ extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" u8 lbl_80529DEC[];
 extern "C" u8 lbl_8050DB0C[];
-extern "C" const u16 lbl_80543C00[4];
+extern "C" const u16 sGbaOutMarkerEffectIds[4];
 extern "C" void* lbl_8053AB10;
 extern "C" void* lbl_8053AED0;
 extern "C" void* sManager__8JUTVideo;
@@ -131,7 +131,7 @@ extern "C" void UpdateGbaOutMarkers(u8* p) {
                 fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), cfg + 0x1c4);
             }
             if (*(void**)(p + 0x230 + i * 4) == 0) {
-                *(void**)(p + 0x230 + i * 4) = SpawnParticleEffect(*(u32*)(p + 4), cfg + 0x1c4, lbl_80543C00[i], 1, 1, 0, 0, 1, *(f32*)(lbl_8050DB0C + 0x30));
+                *(void**)(p + 0x230 + i * 4) = SpawnParticleEffect(*(u32*)(p + 4), cfg + 0x1c4, sGbaOutMarkerEffectIds[i], 1, 1, 0, 0, 1, *(f32*)(lbl_8050DB0C + 0x30));
                 *(u32*)((u8*)*(void**)(p + 0x230 + i * 4) + 0xf4) |= 0x40;
             } else {
                 UpdateEmitterPosition(*(void**)(p + 0x230 + i * 4), cfg + 0x1c4, 1, 1, 1);
