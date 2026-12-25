@@ -29,19 +29,6 @@ static inline u8 Slr3_RoomFlag(s32 room) {
     return rooms[room + 0x131df];
 }
 
-static inline u8 Slr3_BothOnMap(void* map, JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& b,
-                                  f32 x0, f32 y0, f32 x1, f32 y1) {
-    u8 ok = 0;
-    a.set(x0, y0, 0.0f);
-    if (fn_8030C2A8(map, &a)) {
-        b.set(x1, y1, 0.0f);
-        if (fn_8030C2A8(map, &b)) {
-            ok = 1;
-        }
-    }
-    return ok;
-}
-
 extern "C" char* lbl_8053AB10;
 /* The two corners of a box are both on the map. */
 static inline u8 Slr3_BoxOnMap(JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& b,
