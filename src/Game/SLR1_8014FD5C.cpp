@@ -239,6 +239,11 @@ extern "C" u8 fn_80154624(s32 index);
 extern "C" f32 fn_801544E4(s16 angle);
 extern "C" f32 fn_801544FC(s16 angle);
 extern const f32 lbl_8053D290, lbl_8053D294, lbl_8053D298, lbl_8053D29C, lbl_8053D2A0, lbl_8053D2A4;
+extern const f32 lbl_8053D2A8, lbl_8053D2AC, lbl_8053D2B4, lbl_8053D2B8, lbl_8053D2BC, lbl_8053D2C0, lbl_8053D2C4, lbl_8053D2C8;
+extern "C" f32 fn_8015436C(f32 value);
+extern "C" f32 fn_80154378(f32 value);
+extern "C" Vec* fn_801544DC(Actor* actor);
+extern "C" s32 Player_GetFacingByIndex(s32 player);
 extern "C" void fn_80150284(Actor* actor)
 {
     u8* base = (u8*)actor;
@@ -252,6 +257,8 @@ extern "C" void fn_80150284(Actor* actor)
     s32 player = -1;
     s32 hit = 0;
     f32 height = lbl_8053D258;
+    u8 moved = 0;
+    u8 active = 1;
 
     fn_801546F4(&box, (const JGeometry::TBox2<f32>*)(base + 0x80));
     fn_801546E8(&pos2, *(f32*)(base + 0xc), *(f32*)(base + 0x10));
@@ -331,8 +338,8 @@ extern "C" void fn_80150284(Actor* actor)
 
     if (*(u32*)(base + 0x90) == 6 && *(s32*)(base + 0x108) > 0) {
         fn_80154718((const Vec*)(base + 0xc));
+        active = 0;
     }
-    u8 active = 0;
     if (fn_801F3D94(actor, active)) {
         fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
         if (*(s32*)(base + 0x230) != 12 && *(s32*)(base + 0x288) != 1 && *(s32*)(base + 0x288) != 3 && (s32)fn_801545E0(actor) >= 0) {
@@ -480,6 +487,329 @@ extern "C" void fn_80150284(Actor* actor)
     }
     if (*(u32*)(base + 0x90) != 6 && *(s32*)(base + 0x250) == 1) {
         *(s32*)(base + 0xb0) = 0x12205;
+    }
+    if (*(s32*)(base + 0x230) != 13 && *(s32*)(base + 0x230) != 14) {
+        Actor_FindNearestPlayer(actor, fn_801545E8(actor), &angle, &hit, &height, &player, 0, 0);
+        if (hit < 0 && (*(s32*)(base + 0x230) == 4 || *(s32*)(base + 0x230) == 5 || *(s32*)(base + 0x230) == 6)) {
+            s32* slot = lbl_804BF850;
+            for (s32 i = 0; i < 4; ++i, ++slot) {
+                if (*slot == fn_801545E8(actor)) {
+                    *slot = -1;
+                    *(s32*)(base + 0xbc) = 2;
+                }
+            }
+            *(s32*)(base + 0x230) = 1;
+        }
+        if (fn_80154624(fn_8015461C(actor))) {
+            *(f32*)(base + 0x10) -= *(f32*)(base + 0x14);
+            *(f32*)(base + 0x14) = lbl_8053D258;
+            *(f32*)(base + 0x44) = lbl_8053D258;
+            *(f32*)(base + 0x2b0) = lbl_8053D290;
+        }
+        ApproachClamped((f32*)(base + 0x3c), *(f32*)(base + 0x2ac), lbl_8053D294, lbl_8053D25C);
+        ApproachClamped((f32*)(base + 0x40), *(f32*)(base + 0x2b0), lbl_8053D294, lbl_8053D25C);
+        if (*(s32*)(base + 0x284) != 0 && player >= 0 && height < lbl_8053D298) {
+            s32 me = fn_801545E8(actor);
+            s32 owner = lbl_804BF850[player];
+            if (owner != me) {
+                if (owner >= 0) {
+                    if (*(s32*)(base + 0x230) == 6) {
+                        *(f32*)(base + 0x2ac) = *(f32*)(base + 0x28c) * fn_801544FC((s16)(angle + 0x7000));
+                        *(f32*)(base + 0x2b0) = *(f32*)(base + 0x28c) * fn_801544E4((s16)(angle + 0x7000));
+                    }
+                } else if (*(s32*)(base + 0x230) == 6 && (s32)fn_801545E0(actor) < 0) {
+                    if ((lbl_80539F68 -= lbl_8053AB48) > 0) {
+                        *(f32*)(base + 0x2ac) = *(f32*)(base + 0x28c) * fn_801544FC((s16)(angle + 0x7000));
+                        *(f32*)(base + 0x2b0) = *(f32*)(base + 0x28c) * fn_801544E4((s16)(angle + 0x7000));
+                    } else {
+                        if (lbl_804BF850[player] != fn_801545E8(actor)) {
+                            if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
+                                Actor_PlaySound(actor, 0x40066, 0);
+                            } else {
+                                Actor_PlaySound(actor, 0x40065, 0);
+                            }
+                        }
+                        lbl_80539F68 = 200;
+                        lbl_804BF850[player] = fn_801545E8(actor);
+                        *(s32*)(base + 0xbc) = 3;
+                    }
+                }
+            }
+        }
+        fn_801545F0((JGeometry::TVec3<f32>*)(base + 0xc), (JGeometry::TVec3<f32>*)(base + 0x3c));
+        if (*(s32*)(base + 0x230) != 12 && *(s32*)(base + 0x288) != 1 && *(s32*)(base + 0x288) != 3 && (s32)fn_801545E0(actor) >= 0) {
+            Actor_PlaySound(actor, 0x40010, 0);
+        }
+        fn_801546BC(&velocity);
+        moved = fn_801545C0(actor, (f32*)&velocity, 0);
+    }
+    if (*(s32*)(base + 0x254) != 0) {
+        ((void (*)(Actor*))(*(void***)actor)[21])(actor);
+    }
+    switch (*(s32*)(base + 0x230)) {
+    case 0:
+        fn_80154718((const Vec*)(base + 0xc));
+        if (*(s32*)(base + 0x23c) == 0) {
+            *(s32*)(base + 0x280) = 0;
+            *(s32*)(base + 0x23c) = (s32)(lbl_8053D29C * fn_80154744()) + 150;
+            *(s32*)(base + 0x240) = (s32)((f32)(*(s32*)(base + 0x278) & 7) * fn_80154744()) + 20;
+            *(f32*)(base + 0x290) = lbl_8053D2A0;
+            *(f32*)(base + 0x28c) = lbl_8053D268 * *(f32*)(base + 0x290) + lbl_8053D26C * fn_80154744();
+            *(s32*)(base + 0x230) = 6;
+            break;
+        }
+        {
+            f32 range = lbl_8053D29C;
+            if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
+                range = lbl_8053D2A4;
+            }
+            if (hit == *(s32*)(base + 0x98) && height <= range) {
+                JGeometry::TVec3<f32> a;
+                JGeometry::TVec3<f32> b;
+                if (!fn_801F23BC(actor, *(u32*)(base + 0x4), (const JGeometry::TVec3<f32>*)(base + 0xc),
+                                 (const JGeometry::TVec3<f32>*)GetPlayerPosition(player),
+                                 (const JGeometry::TBox2<f32>*)(base + 0x80), &a, &b, 0)) {
+                    *(f32*)(base + 0x290) = lbl_8053D2A0;
+                    *(s32*)(base + 0x230) = 4;
+                }
+            }
+        }
+        if (*(s32*)(base + 0x238) == 0) {
+            *(s32*)(base + 0x258) += 1;
+            *(s32*)(base + 0x258) &= 7;
+            *(s32*)(base + 0x238) = ((const s32*)(table + 0xc8))[*(s32*)(base + 0x258)];
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                if (!(*(s32*)(base + 0x258) & 1)) {
+                    *(s32*)(base + 0x238) = 4;
+                } else {
+                    *(s32*)(base + 0x238) = 6;
+                }
+            }
+        }
+        *(s32*)(base + 0x274) = ((const s32*)(table + 0x48))[*(s32*)(base + 0x98) * 8 + *(s32*)(base + 0x258)];
+        if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+            *(s32*)(base + 0x274) = *(s32*)(base + 0x98) * 4 + (*(s32*)(base + 0x258) & 3);
+        }
+        break;
+    case 1:
+        if (moved && *(s32*)(base + 0x244) == 0 && (!fn_80154624(fn_8015461C(actor)) || velocity.x != lbl_8053D258)) {
+            fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x3c));
+            fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+            *(s32*)(base + 0x238) = 8;
+            *(s32*)(base + 0x98) ^= 1;
+            *(s32*)(base + 0x274) = ((const s32*)(table + 0xe8))[*(s32*)(base + 0x98)];
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                *(s32*)(base + 0x274) = ((const s32*)(table + 0xf8))[*(s32*)(base + 0x98)];
+            }
+            *(s32*)(base + 0x230) = 2;
+            break;
+        }
+        if (hit >= 0 && (*(s32*)(base + 0x280) != 0 || *(s32*)(base + 0x270) != 0)) {
+            *(s32*)(base + 0x23c) = (s32)(lbl_8053D29C * fn_80154744()) + 150;
+            *(s32*)(base + 0x240) = (s32)((f32)(*(s32*)(base + 0x278) & 7) * fn_80154744()) + 20;
+            *(f32*)(base + 0x28c) = lbl_8053D268 * *(f32*)(base + 0x290) + lbl_8053D26C * fn_80154744();
+            *(s32*)(base + 0x230) = 6;
+            *(s32*)(base + 0x280) = 0;
+            break;
+        }
+        if (*(s32*)(base + 0x23c) == 0) {
+            extern const f32 lbl_8053D2A8, lbl_8053D2AC;
+            fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+            *(s32*)(base + 0x258) = 0;
+            *(s32*)(base + 0x25c) = (s32)(lbl_8053D2A8 * fn_80154744()) + 1;
+            *(s32*)(base + 0x238) = 8;
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                *(s32*)(base + 0x238) = (s32)(lbl_8053D2AC * fn_80154744()) + 20;
+                *(s32*)(base + 0x25c) = 0;
+            }
+            *(s32*)(base + 0x230) = 3;
+            break;
+        }
+        if (*(s32*)(base + 0x238) == 0) {
+            *(s32*)(base + 0x258) += 1;
+            *(s32*)(base + 0x258) &= 7;
+            *(s32*)(base + 0x238) = ((const s32*)(table + 0xc8))[*(s32*)(base + 0x258)];
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                if (!(*(s32*)(base + 0x258) & 1)) {
+                    *(s32*)(base + 0x238) = 4;
+                } else {
+                    *(s32*)(base + 0x238) = 6;
+                }
+            }
+        }
+        *(s32*)(base + 0x274) = ((const s32*)(table + 0x48))[*(s32*)(base + 0x98) * 8 + *(s32*)(base + 0x258)];
+        if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+            *(s32*)(base + 0x274) = *(s32*)(base + 0x98) * 4 + (*(s32*)(base + 0x258) & 3);
+        }
+        {
+            f32 range = lbl_8053D29C;
+            if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
+                range = lbl_8053D2A4;
+            }
+            if (*(s32*)(base + 0x2a4) >= 0 && *(s32*)(base + 0x27c) == 1) {
+                *(s32*)(base + 0x230) = 4;
+            }
+            if (*(s32*)(base + 0x240) == 0 && hit == *(s32*)(base + 0x98) && height <= range) {
+                *(s32*)(base + 0x230) = 4;
+            }
+        }
+        break;
+    case 2:
+        if (*(s32*)(base + 0x238) == 0) {
+            extern const f32 lbl_8053D2AC;
+            switch (*(s32*)(base + 0x98)) {
+            case 0: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), *(f32*)(base + 0x290), lbl_8053D258, lbl_8053D258); break;
+            case 1: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), -*(f32*)(base + 0x290), lbl_8053D258, lbl_8053D258); break;
+            case 2: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), lbl_8053D258, *(f32*)(base + 0x290), lbl_8053D258); break;
+            case 3: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), lbl_8053D258, -*(f32*)(base + 0x290), lbl_8053D258); break;
+            }
+            *(s32*)(base + 0x258) = 0;
+            *(s32*)(base + 0x238) = 20;
+            if (*(s32*)(base + 0x23c) < 10) *(s32*)(base + 0x23c) = 10;
+            *(s32*)(base + 0x244) = (s32)(lbl_8053D2AC * fn_80154744() + lbl_8053D2AC);
+            *(s32*)(base + 0x230) = 1;
+        }
+        break;
+    case 3:
+        if (*(s32*)(base + 0x238) == 0) {
+            extern const f32 lbl_8053D2B4;
+            *(s32*)(base + 0x258) += 1;
+            *(s32*)(base + 0x258) &= 3;
+            *(s32*)(base + 0x238) = 15;
+            s32 wait = *(s32*)(base + 0x25c);
+            if (wait <= 0) {
+                if (!fn_80154624(fn_8015461C(actor))) {
+                    if (!(*(s32*)(base + 0x98) & 2)) {
+                        if (fn_80154744() < lbl_8053D2B0) {
+                            *(s32*)(base + 0x98) = 2;
+                        } else {
+                            *(s32*)(base + 0x98) = 3;
+                        }
+                    } else {
+                        if (fn_80154744() < lbl_8053D2B0) {
+                            *(s32*)(base + 0x98) = 0;
+                        } else {
+                            *(s32*)(base + 0x98) = 1;
+                        }
+                    }
+                } else {
+                    *(s32*)(base + 0x98) &= 1;
+                    *(s32*)(base + 0x98) ^= 1;
+                }
+                switch (*(s32*)(base + 0x98)) {
+                case 0: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), *(f32*)(base + 0x290), lbl_8053D258, lbl_8053D258); break;
+                case 1: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), -*(f32*)(base + 0x290), lbl_8053D258, lbl_8053D258); break;
+                case 2: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), lbl_8053D258, *(f32*)(base + 0x290), lbl_8053D258); break;
+                case 3: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), lbl_8053D258, -*(f32*)(base + 0x290), lbl_8053D258); break;
+                }
+                *(s32*)(base + 0x23c) = (s32)(lbl_8053D2B4 * fn_80154744()) + 50;
+                *(s32*)(base + 0x258) = 0;
+                *(s32*)(base + 0x238) = 8;
+                *(s32*)(base + 0x230) = 1;
+            } else if (*(s32*)(base + 0x258) == 0) {
+                *(s32*)(base + 0x25c) = wait - 1;
+            }
+            break;
+        }
+        if (*(s32*)(base + 0x240) == 0 && height <= lbl_8053D29C) {
+            if (*(s32*)(base + 0x288) != 1 && *(s32*)(base + 0x288) != 3) {
+                if (hit == ((const s32*)(table + 0x148))[*(s32*)(base + 0x98) * 4 + *(s32*)(base + 0x258)]) {
+                    *(s32*)(base + 0x230) = 4;
+                }
+                *(s32*)(base + 0x274) = ((const s32*)(table + 0x108))[*(s32*)(base + 0x98) * 4 + *(s32*)(base + 0x258)];
+            } else {
+                *(s32*)(base + 0x274) = *(s32*)(base + 0x98) * 4;
+            }
+        }
+        break;
+    case 4: {
+        extern const f32 lbl_8053D2B8;
+        fn_801545A4(&start, (JGeometry::TVec3<f32>*)(base + 0xc));
+        start.y -= lbl_8053D2B8;
+        SpawnParticleEffect(*(u32*)(base + 0x4), (const Vec*)&start, 0x33b, 0, 1, 0, 0, 1, lbl_8053D25C);
+        if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
+            Actor_PlaySound(actor, 0x40064, 0);
+        } else {
+            Actor_PlaySound(actor, 0x40063, 0);
+        }
+        lbl_8053AB44 = 1;
+        fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+        *(s32*)(base + 0x238) = 0;
+        *(s32*)(base + 0x23c) = 20;
+        Actor_PlaySound(actor, 0x40009, 0);
+        *(s32*)(base + 0x230) = 5;
+        if (*(s32*)(base + 0x2a4) >= 0 && *(s32*)(base + 0x27c) == 1) {
+            *(s32*)(base + 0x23c) = 0;
+        }
+    }
+    case 5:
+        if (hit != -1) {
+            if (!fn_80154624(fn_8015461C(actor))) {
+                *(s32*)(base + 0x98) = hit;
+            } else if (!(hit & 2)) {
+                *(s32*)(base + 0x98) = hit;
+            } else if (angle < 0x8000) {
+                *(s32*)(base + 0x98) = 0;
+            } else {
+                *(s32*)(base + 0x98) = 1;
+            }
+        }
+        if (*(s32*)(base + 0x23c) == 0) {
+            extern const f32 lbl_8053D2BC;
+            *(s32*)(base + 0x23c) = (s32)(lbl_8053D2BC * fn_80154744()) + 50;
+            *(s32*)(base + 0x240) = (s32)((f32)(*(s32*)(base + 0x278) & 7) * fn_80154744()) + 20;
+            if (*(s32*)(base + 0x284) == 0) {
+                if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
+                    Actor_PlaySound(actor, 0x40066, 0);
+                } else {
+                    Actor_PlaySound(actor, 0x40065, 0);
+                }
+            }
+            *(f32*)(base + 0x28c) = lbl_8053D268 * *(f32*)(base + 0x290) + lbl_8053D26C * fn_80154744();
+            *(s32*)(base + 0x230) = 6;
+        }
+        break;
+    case 6: break;
+    case 7: break;
+    case 8: break;
+    case 9: break;
+    case 10: break;
+    case 11: break;
+    case 12: break;
+    case 13: break;
+    case 14: break;
+    case 15: break;
+    case 16: break;
+    case 17: break;
+    case 18: break;
+    case 19: break;
+    case 20: break;
+    }
+    if (*(s32*)(base + 0x238) > 0) *(s32*)(base + 0x238) -= 1;
+    if (*(s32*)(base + 0x23c) > 0) *(s32*)(base + 0x23c) -= 1;
+    if (*(s32*)(base + 0x240) > 0) *(s32*)(base + 0x240) -= 1;
+    if (*(s32*)(base + 0x244) > 0) *(s32*)(base + 0x244) -= 1;
+    if (*(s32*)(base + 0x248) > 0) *(s32*)(base + 0x248) -= 1;
+    if (*(s32*)(base + 0x24c) > 0) *(s32*)(base + 0x24c) -= 1;
+    if (*(s32*)(base + 0x250) > 0) *(s32*)(base + 0x250) -= 1;
+    if (*(s32*)(base + 0x254) > 0) *(s32*)(base + 0x254) -= 1;
+    {
+        s32 state = *(s32*)(base + 0x230);
+        if (state != 14 && ((u32)(state - 4) <= 2 || state == 8) && (!moved || state != 8)
+            && *(s32*)(base + 0x238) == 0) {
+            *(s32*)(base + 0x258) += 1;
+            *(s32*)(base + 0x258) &= 7;
+            *(s32*)(base + 0x238) = (s32)(lbl_8053D2B0 * (f32)((const s32*)(table + 0xc8))[*(s32*)(base + 0x258)]);
+            *(s32*)(base + 0x274) = ((const s32*)(table + 0x48))[*(s32*)(base + 0x98) * 8 + *(s32*)(base + 0x258)];
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                if (!(*(s32*)(base + 0x258) & 1)) {
+                    *(s32*)(base + 0x238) = 4;
+                } else {
+                    *(s32*)(base + 0x238) = 6;
+                }
+                *(s32*)(base + 0x274) = *(s32*)(base + 0x98) * 4 + (*(s32*)(base + 0x258) & 3);
+            }
+        }
     }
 }
 #pragma opt_propagation reset
