@@ -80,8 +80,10 @@ static inline f32 SpawnRandom() {
     return SpawnRandomFrom((SpawnGame*)lbl_8053AAF8,0x19660d);
 }
 
-static inline f32 SpawnScaled(const f32 scale) {
-    return scale*SpawnRandom();
+static inline void SpawnSetPos(Vec* pos, f32 x, f32 y, f32 z) {
+    pos->x=x;
+    pos->y=y;
+    pos->z=z;
 }
 
 /* A random point in the air around the actor. */
