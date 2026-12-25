@@ -333,11 +333,9 @@ static inline s32 nwokBestPlayer(NwokActor* self, s32* choices) {
             best = self->mScores[i];
         }
     }
-    s32* next = choices;
     for (s32 i = 0; i < 4; i++) {
         if (best == self->mScores[i]) {
-            *next++ = i;
-            count++;
+            choices[count++] = i;
         }
     }
     if (count == 1) {
@@ -346,114 +344,386 @@ static inline s32 nwokBestPlayer(NwokActor* self, s32* choices) {
     return choices[(s32)((f32)count * nwokRandom())];
 }
 
-extern "C" void fn_8034B088(u8* self){
-JGeometry::TBox2f box;JGeometry::TVec3f msg0,msg4,msg6,msg9,msg11,camera;
-JGeometry::TBox2f queryTmp,queryBox,tallyTmp,tallyBox;
-s32 choices[4];JGeometry::TVec3f delta;f32 distance;
-s32 count=0;
-if(*(s32*)(self+0x230)==6||*(s32*)(self+0x230)==7){
-u8* playerScores=self;for(s32 i=0;i<4;playerScores+=4,i++){if(nwokEnabled(i)==1){u8 mask=1<<i;lbl_8053AF08[0x28+i]=*(s32*)(playerScores+0x274);lbl_8053AF08[0x2c]|=mask;}}
-count=fn_8034AAA0(self);
-}
-box.i.x=*(f32*)(self+0x60);box.i.y=*(f32*)(self+0x64);box.f.x=*(f32*)(self+0x68);box.f.y=*(f32*)(self+0x6c);box.addPos(*(JGeometry::TVec2<f32>*)(self+0xc));
-fn_80239914(&box,*(s32*)(self+0x4),*(s32*)(self+0x198));
-s32 room; s32 roomHandle; roomHandle=*(s32*)(self+0x198);room=*(s32*)(self+0x4);u8* collisions=fn_8020D58C();fn_8020D8C0(collisions+collisions[0]*0x784+4,&box,room,roomHandle);
-fn_8034ACF4(self);
-s32 state=*(s32*)(self+0x230);switch(state){
-case 0:
-if(nwokHasChicken(self,queryTmp,queryBox)==1){*(s32*)(self+0x230)=4;break;}
-fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));
-if(*(s32*)(self+0x240)>=0&&fn_802300EC(*(s32*)(self+0x240))){
-s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),*(s32*)(self+0x2c0),roomHandle,room,(msg0=*(JGeometry::TVec3f*)(self+0xc),msg0),0))*(s32*)(self+0x230)=1;}break;
-case 1:
-fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_803865B8(*(s32*)(self+0x240))){
-switch(fn_8037EFB4(*(s32*)(self+0x240))){
-case 0:switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x425;break;case 1:*(s32*)(self+0x2c0)=0x429;break;}fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x24c));if(fn_8038470C(*(s32*)(self+0x240),*(s32*)(self+0x2c0)))*(s32*)(self+0x230)=3;break;
-case 1:switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x424;break;case 1:*(s32*)(self+0x2c0)=0x428;break;}if(fn_8038470C(*(s32*)(self+0x240),*(s32*)(self+0x2c0)))*(s32*)(self+0x230)=2;break;
-}}break;
-case 2:case 3:case 5:case 12:{
-if(state==5){s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;}
-fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(!fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198)))break;fn_801F6884(GetActorPool());
-switch(*(s32*)(self+0x230)){
-case 3:case 5:fn_801F0D20(self,0x3a);Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022ADE4();*(s32*)(self+0x230)=6;break;
-case 2:switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x423;break;case 1:*(s32*)(self+0x2c0)=0x427;break;}*(s32*)(self+0x230)=0;break;
-case 12:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=11;}break;
-}break;}
-case 4:{
-if(fn_801F68E0(GetActorPool())!=1)break;s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);
-*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x24c));
-s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),0x42f,roomHandle,room,(msg4=*(JGeometry::TVec3f*)(self+0xc),msg4),0x112))*(s32*)(self+0x230)=5;break;}
-case 6:
-if(count>=*(s32*)(self+0x24c)){
-fn_801F0D20(self,0x3b);fn_80458508(gSoundMgr,0);fn_80138B7C(lbl_8053AAF8);nwokTally(self,tallyTmp,tallyBox);
-for(s32 i=0;i<4;i++)fn_802D7844(fn_802D6A9C(),self[0x284+i],i);
-*(s32*)(self+0x254)=nwokWinner(self,choices);fn_8022ADCC();*(bool*)(self+0x28f)=fn_801F68E0(GetActorPool())!=0;*(s32*)(self+0x230)=9;
-}else{
-*(s32*)(self+0x270)=count;*(s32*)(self+0x248)+=1;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));
-if(*(s32*)(self+0x240)>=0&&fn_802300EC(*(s32*)(self+0x240))){
-fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x270));switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x42c;break;case 1:*(s32*)(self+0x2c0)=0x42a;break;}
-if(fn_802300EC(*(s32*)(self+0x240))){s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),*(s32*)(self+0x2c0),roomHandle,room,(msg6=*(JGeometry::TVec3f*)(self+0xc),msg6),1))*(s32*)(self+0x230)=7;}
-}}break;
-case 7:case 8:
-if(count<*(s32*)(self+0x24c))*(s32*)(self+0x248)+=1;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_803865B8(*(s32*)(self+0x240))){
-switch(*(s32*)(self+0x230)){
-case 7:fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x24c)-*(s32*)(self+0x270));switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x42e;break;case 1:*(s32*)(self+0x2c0)=0x42d;break;}if(fn_8038470C(*(s32*)(self+0x240),*(s32*)(self+0x2c0)))*(s32*)(self+0x230)=8;break;
-case 8:if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=6;}break;
-}}break;
-case 9:{
-if(self[0x28f]==0)*(bool*)(self+0x28f)=fn_801F68E0(GetActorPool())!=0;
-if(*(s32*)(self+0x250)>0){*(s32*)(self+0x250)-=1;break;}
-if(!self[0x28f])break;s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;
-switch(*(s32*)(self+0x244)){case 0:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);break;case 1:fn_8022FF8C(*(s32*)(self+0x254),&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);break;}
-*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;
-switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x426;break;case 1:*(s32*)(self+0x2c0)=0x42b;fn_803894BC(*(s32*)(self+0x240),*(s32*)(self+0x254));break;}
-s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),*(s32*)(self+0x2c0),roomHandle,room,(msg9=*(JGeometry::TVec3f*)(self+0xc),msg9),0x112))*(s32*)(self+0x230)=10;break;}
-case 10:{
-NwokScoreView* actor=(NwokScoreView*)self;
-s32 restrictArea=1;if(*(s32*)(self+0x244)==0){s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;restrictArea=0;}
-fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),restrictArea,0);
-if(!fn_803865B8(*(s32*)(self+0x240)))break;
-switch(*(s32*)(self+0x244)){
-case 0:
-if(*(s32*)(self+0x258)<Game_CountActivePlayers(lbl_8053AAF8)){
-fn_803894BC(*(s32*)(self+0x240),*(s32*)(self+0x258)+1);
-fn_8038938C(*(s32*)(self+0x240),actor->scores[*(s32*)(self+0x258)]);
-fn_80389254(*(s32*)(self+0x240),actor->scores[*(s32*)(self+0x258)]*100);
-if(actor->scores[*(s32*)(self+0x258)]>0){
-if(fn_8038470C(*(s32*)(self+0x240),0x427)==1){fn_8043D874(lbl_8053AED0,*(s32*)(self+0x258),actor->scores[*(s32*)(self+0x258)]*100,0);*(s32*)(self+0x258)+=1;}
-}else{if(fn_8038470C(*(s32*)(self+0x240),0x428)==1)*(s32*)(self+0x258)+=1;}
-}else if(*(s32*)(self+0x258)==Game_CountActivePlayers(lbl_8053AAF8)){
-if(fn_8038470C(*(s32*)(self+0x240),0x429)==1)*(s32*)(self+0x258)+=1;
-}else if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);}
-break;
-case 1:
-if(!fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198)))break;fn_801F6884(GetActorPool());
-if(fn_802308E0(*(s32*)(self+0x254))!=1)break;
-s32 winner;void* position;s32 i;u32 shift=0;
-for(i=0;i<4;i++,shift+=0x1000000){
-winner=*(s32*)(self+0x254);
-if(winner==i){position=GetPlayerPosition(winner);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,(winner<<26)|(winner<<24)|0x1000a,-1,-1);}
-else if(!fn_80236B50(i)&&IsPlayerLinked(i)==1&&*(s32*)(self+0x254)==GetPlayerLinkTargetIndex(i)){
-winner=*(s32*)(self+0x254);position=GetPlayerPosition(i);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,((winner<<26)|0x10000000)|shift|0x1000a,-1,-1);}
-}
-*(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);break;
-}break;}
-case 11:
-fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=Talk_GetRequestingPlayer(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x435;break;case 1:*(s32*)(self+0x2c0)=0x430;break;}
-if(fn_802300EC(*(s32*)(self+0x240))){s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),*(s32*)(self+0x2c0),roomHandle,room,(msg11=*(JGeometry::TVec3f*)(self+0xc),msg11),0))*(s32*)(self+0x230)=12;}break;
-case 13:
-if(*(s32*)(self+0x250)<=0)*(f32*)(self+0xc)-=lbl_80542560;else *(s32*)(self+0x250)-=1;
-if(*(f32*)(self+0x24)-*(f32*)(self+0xc)>=lbl_80542564)*(s32*)(self+0x230)=11;break;
-}
-fn_801EE558(self,&delta,&distance,0);
-if(distance<lbl_80542558){f32 radians=JMath::atanTable_.atan2_(-delta.x,-delta.y);radians*=lbl_8054255C;u16 angle=(s32)radians;
-if(angle<0x2000||angle>=0xe000)*(s32*)(self+0x23c)=3;else if(angle>=0x2000&&angle<0x6000)*(s32*)(self+0x23c)=1;else if(angle>=0x6000&&angle<=0xa000)*(s32*)(self+0x23c)=2;else *(s32*)(self+0x23c)=0;
-}else if(*(s32*)(self+0x230)==13)*(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=2;
-*(s32*)(self+0x234)-=1;if(*(s32*)(self+0x234)<=0){*(s32*)(self+0x238)+=1;switch(*(s32*)(self+0x244)){
-case 0:*(s32*)(self+0x238)&=3;*(s32*)(self+0x234)=((s32*)lbl_804720E8)[*(s32*)(self+0x238)];break;
-case 1:*(s32*)(self+0x238)&=1;*(s32*)(self+0x234)=((s32*)&lbl_80542510)[*(s32*)(self+0x238)];break;}}
-if(*(s32*)(self+0x230)>=6&&*(s32*)(self+0x230)<=10){
-f32 x;f32 y;y=*(f32*)(self+0x10);y-=*(f32*)(self+0x14);x=*(f32*)(self+0xc);camera.set(x,y,lbl_8054254C);fn_8030C210(((void**)lbl_8053AB10)[9],&camera);}
+extern "C" void fn_8034B088(NwokActor* self) {
+    JGeometry::TBox2f box;
+    JGeometry::TVec3f msg0, msg4, msg6, msg9, msg11, camera;
+    JGeometry::TBox2f queryTmp, queryBox, tallyTmp, tallyBox;
+    s32 choices[4];
+    JGeometry::TVec3f delta;
+    f32 distance;
+    s32 count = 0;
+
+    if (self->mState == 6 || self->mState == 7) {
+        for (s32 i = 0; i < 4; i++) {
+            if (nwokEnabled(i) == 1) {
+                nwokShowScore(i, self->mScores[i]);
+            }
+        }
+        count = fn_8034AAA0((u8*)self);
+    }
+    box.i.x = self->field_60;
+    box.i.y = self->field_64;
+    box.f.x = self->field_68;
+    box.f.y = self->field_6C;
+    box.addPos(*(JGeometry::TVec2<f32>*)&self->field_0C);
+    fn_80239914(&box, self->field_04, self->field_198);
+    nwokAddHitRect(&box, self->field_04, self->field_198);
+    fn_8034ACF4((u8*)self);
+
+    s32 state = self->mState;
+    switch (state) {
+    case 0:
+        if (nwokHasChicken((u8*)self, queryTmp, queryBox) == 1) {
+            self->mState = 4;
+            break;
+        }
+        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
+        if (self->mPlayer >= 0 && fn_802300EC(self->mPlayer)) {
+            s32 handle = self->field_198;
+            s32 room = self->field_04;
+            if (fn_8038AD24(self->mPlayer, self->mMessage, handle, room, (msg0 = *(JGeometry::TVec3f*)&self->field_0C, msg0), 0)) {
+                self->mState = 1;
+            }
+        }
+        break;
+    case 1:
+        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        if (fn_803865B8(self->mPlayer)) {
+            switch (fn_8037EFB4(self->mPlayer)) {
+            case 0:
+                switch (self->mKind) {
+                case 0:
+                    self->mMessage = 0x425;
+                    break;
+                case 1:
+                    self->mMessage = 0x429;
+                    break;
+                }
+                fn_8038938C(self->mPlayer, self->mGoal);
+                if (fn_8038470C(self->mPlayer, self->mMessage)) {
+                    self->mState = 3;
+                }
+                break;
+            case 1:
+                switch (self->mKind) {
+                case 0:
+                    self->mMessage = 0x424;
+                    break;
+                case 1:
+                    self->mMessage = 0x428;
+                    break;
+                }
+                if (fn_8038470C(self->mPlayer, self->mMessage)) {
+                    self->mState = 2;
+                }
+                break;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+    case 5:
+    case 12:
+        if (state == 5) {
+            box = nwokRoomBox(self->field_04);
+        }
+        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        if (!fn_80388CAC(self->mPlayer, self->field_198)) {
+            break;
+        }
+        fn_801F6884(GetActorPool());
+        switch (self->mState) {
+        case 3:
+        case 5:
+            fn_801F0D20(self, 0x3a);
+            Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
+            fn_8022ADE4();
+            self->mState = 6;
+            break;
+        case 2:
+            switch (self->mKind) {
+            case 0:
+                self->mMessage = 0x423;
+                break;
+            case 1:
+                self->mMessage = 0x427;
+                break;
+            }
+            self->mState = 0;
+            break;
+        case 12:
+            fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+            if (fn_80388CAC(self->mPlayer, self->field_198)) {
+                fn_801F6884(GetActorPool());
+                self->mState = 11;
+            }
+            break;
+        }
+        break;
+    case 4: {
+        if (fn_801F68E0(GetActorPool()) != 1) {
+            break;
+        }
+        box = nwokRoomBox(self->field_04);
+        fn_8022FEB8(&box, self->field_04, self->field_198, 0, 0);
+        self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
+        if (self->mPlayer < 0) {
+            break;
+        }
+        fn_8038938C(self->mPlayer, self->mGoal);
+        s32 handle = self->field_198;
+        s32 room = self->field_04;
+        if (fn_8038AD24(self->mPlayer, 0x42f, handle, room, (msg4 = *(JGeometry::TVec3f*)&self->field_0C, msg4), 0x112)) {
+            self->mState = 5;
+        }
+        break;
+    }
+    case 6:
+        if (count >= self->mGoal) {
+            fn_801F0D20(self, 0x3b);
+            fn_80458508(gSoundMgr, 0);
+            fn_80138B7C(lbl_8053AAF8);
+            nwokTally((u8*)self, tallyTmp, tallyBox);
+            for (s32 i = 0; i < 4; i++) {
+                fn_802D7844(fn_802D6A9C(), self->field_284[i], i);
+            }
+            self->field_254 = nwokBestPlayer(self, choices);
+            fn_8022ADCC();
+            *(bool*)&self->field_28C[3] = fn_801F68E0(GetActorPool()) != 0;
+            self->mState = 9;
+        } else {
+            self->field_270 = count;
+            self->field_248++;
+            fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+            self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
+            if (self->mPlayer >= 0 && fn_802300EC(self->mPlayer)) {
+                fn_8038938C(self->mPlayer, self->field_270);
+                switch (self->mKind) {
+                case 0:
+                    self->mMessage = 0x42c;
+                    break;
+                case 1:
+                    self->mMessage = 0x42a;
+                    break;
+                }
+                if (fn_802300EC(self->mPlayer)) {
+                    s32 handle = self->field_198;
+                    s32 room = self->field_04;
+                    if (fn_8038AD24(self->mPlayer, self->mMessage, handle, room, (msg6 = *(JGeometry::TVec3f*)&self->field_0C, msg6), 1)) {
+                        self->mState = 7;
+                    }
+                }
+            }
+        }
+        break;
+    case 7:
+    case 8:
+        if (count < self->mGoal) {
+            self->field_248++;
+        }
+        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        if (fn_803865B8(self->mPlayer)) {
+            switch (self->mState) {
+            case 7:
+                fn_8038938C(self->mPlayer, self->mGoal - self->field_270);
+                switch (self->mKind) {
+                case 0:
+                    self->mMessage = 0x42e;
+                    break;
+                case 1:
+                    self->mMessage = 0x42d;
+                    break;
+                }
+                if (fn_8038470C(self->mPlayer, self->mMessage)) {
+                    self->mState = 8;
+                }
+                break;
+            case 8:
+                if (fn_80388CAC(self->mPlayer, self->field_198)) {
+                    fn_801F6884(GetActorPool());
+                    self->mState = 6;
+                }
+                break;
+            }
+        }
+        break;
+    case 9: {
+        if (self->field_28C[3] == 0) {
+            *(bool*)&self->field_28C[3] = fn_801F68E0(GetActorPool()) != 0;
+        }
+        if (self->field_250 > 0) {
+            self->field_250--;
+            break;
+        }
+        if (!self->field_28C[3]) {
+            break;
+        }
+        box = nwokRoomBox(self->field_04);
+        switch (self->mKind) {
+        case 0:
+            fn_8022FEB8(&box, self->field_04, self->field_198, 0, 0);
+            break;
+        case 1:
+            fn_8022FF8C(self->field_254, &box, self->field_04, self->field_198, 0, 0);
+            break;
+        }
+        self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
+        if (self->mPlayer < 0) {
+            break;
+        }
+        switch (self->mKind) {
+        case 0:
+            self->mMessage = 0x426;
+            break;
+        case 1:
+            self->mMessage = 0x42b;
+            fn_803894BC(self->mPlayer, self->field_254);
+            break;
+        }
+        s32 handle = self->field_198;
+        s32 room = self->field_04;
+        if (fn_8038AD24(self->mPlayer, self->mMessage, handle, room, (msg9 = *(JGeometry::TVec3f*)&self->field_0C, msg9), 0x112)) {
+            self->mState = 10;
+        }
+        break;
+    }
+    case 10: {
+        s32 restrictArea = 1;
+        if (self->mKind == 0) {
+            box = nwokRoomBox(self->field_04);
+            restrictArea = 0;
+        }
+        fn_8022FEB8(&box, self->field_04, self->field_198, restrictArea, 0);
+        if (!fn_803865B8(self->mPlayer)) {
+            break;
+        }
+        switch (self->mKind) {
+        case 0:
+            if (self->field_258 < Game_CountActivePlayers(lbl_8053AAF8)) {
+                fn_803894BC(self->mPlayer, self->field_258 + 1);
+                fn_8038938C(self->mPlayer, self->mScores[self->field_258]);
+                fn_80389254(self->mPlayer, self->mScores[self->field_258] * 100);
+                if (self->mScores[self->field_258] > 0) {
+                    if (fn_8038470C(self->mPlayer, 0x427) == 1) {
+                        fn_8043D874(lbl_8053AED0, self->field_258, self->mScores[self->field_258] * 100, 0);
+                        self->field_258++;
+                    }
+                } else if (fn_8038470C(self->mPlayer, 0x428) == 1) {
+                    self->field_258++;
+                }
+            } else if (self->field_258 == Game_CountActivePlayers(lbl_8053AAF8)) {
+                if (fn_8038470C(self->mPlayer, 0x429) == 1) {
+                    self->field_258++;
+                }
+            } else if (fn_80388CAC(self->mPlayer, self->field_198)) {
+                fn_801F6884(GetActorPool());
+                self->mState = 11;
+                self->v10(0xff, 1);
+            }
+            break;
+        case 1:
+            if (!fn_80388CAC(self->mPlayer, self->field_198)) {
+                break;
+            }
+            fn_801F6884(GetActorPool());
+            if (fn_802308E0(self->field_254) != 1) {
+                break;
+            }
+            for (s32 i = 0; i < 4; i++) {
+                s32 winner = self->field_254;
+                if (winner == i) {
+                    void* pos = GetPlayerPosition(winner);
+                    Actor_CreateByID(GetActorPool(), 'IMUP', self->field_04, pos, (winner << 26) | (winner << 24) | 0x1000a, -1, -1);
+                } else if (!fn_80236B50(i) && IsPlayerLinked(i) == 1 && self->field_254 == GetPlayerLinkTargetIndex(i)) {
+                    s32 leader = self->field_254;
+                    void* pos = GetPlayerPosition(i);
+                    Actor_CreateByID(GetActorPool(), 'IMUP', self->field_04, pos, (leader << 26) | 0x10000000 | (i << 24) | 0x1000a, -1, -1);
+                }
+            }
+            self->mState = 11;
+            self->v10(0xff, 1);
+            break;
+        }
+        break;
+    }
+    case 11:
+        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
+        if (self->mPlayer < 0) {
+            break;
+        }
+        switch (self->mKind) {
+        case 0:
+            self->mMessage = 0x435;
+            break;
+        case 1:
+            self->mMessage = 0x430;
+            break;
+        }
+        if (fn_802300EC(self->mPlayer)) {
+            s32 handle = self->field_198;
+            s32 room = self->field_04;
+            if (fn_8038AD24(self->mPlayer, self->mMessage, handle, room, (msg11 = *(JGeometry::TVec3f*)&self->field_0C, msg11), 0)) {
+                self->mState = 12;
+            }
+        }
+        break;
+    case 13:
+        if (self->field_250 <= 0) {
+            self->field_0C.x -= lbl_80542560;
+        } else {
+            self->field_250--;
+        }
+        if (self->field_24.x - self->field_0C.x >= lbl_80542564) {
+            self->mState = 11;
+        }
+        break;
+    }
+
+    fn_801EE558(self, &delta, &distance, 0);
+    if (distance < lbl_80542558) {
+        f32 radians = JMath::atanTable_.atan2_(-delta.x, -delta.y);
+        radians *= lbl_8054255C;
+        u16 angle = (s32)radians;
+        if (angle < 0x2000 || angle >= 0xe000) {
+            self->mDirection = 3;
+        } else if (angle >= 0x2000 && angle < 0x6000) {
+            self->mDirection = 1;
+        } else if (angle >= 0x6000 && angle <= 0xa000) {
+            self->mDirection = 2;
+        } else {
+            self->mDirection = 0;
+        }
+    } else if (self->mState == 13) {
+        self->mDirection = 1;
+    } else {
+        self->mDirection = 2;
+    }
+
+    *(s32*)&self->mResName -= 1;
+    if (*(s32*)&self->mResName <= 0) {
+        self->mFrame++;
+        switch (self->mKind) {
+        case 0:
+            self->mFrame &= 3;
+            *(s32*)&self->mResName = lbl_804720E8[self->mFrame];
+            break;
+        case 1:
+            self->mFrame &= 1;
+            *(s32*)&self->mResName = ((s32*)&lbl_80542510)[self->mFrame];
+            break;
+        }
+    }
+    if (self->mState >= 6 && self->mState <= 10) {
+        f32 x;
+        f32 y;
+        y = self->field_0C.y;
+        y -= self->field_0C.z;
+        x = self->field_0C.x;
+        camera.set(x, y, lbl_8054254C);
+        fn_8030C210(((void**)lbl_8053AB10)[9], &camera);
+    }
 }
 #pragma opt_propagation reset
 extern "C" void* GetActorPool(void);
