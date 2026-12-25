@@ -370,10 +370,21 @@ static inline void nwokRewardWinner(NwokActor* self) {
     }
 }
 
-/* Drops a prize for player `to`, won by player `from`. */
+/* Drops the winner's prize on themselves. */
+static inline void nwokDropOwnPrize(NwokActor* self, s32 winner) {
+    void* pos = GetPlayerPosition(winner);
+    Actor_CreateByID(GetActorPool(), 'IMUP', self->field_04, pos, (winner << 26) | (winner << 24) | 0x1000a, -1, -1);
+}
+
+/* Drops the prize `winner` shares with the linked `player`. */
 static inline void nwokDropPrize(NwokActor* self, s32 player, s32 param) {
     void* pos = GetPlayerPosition(player);
     Actor_CreateByID(GetActorPool(), 'IMUP', self->field_04, pos, param, -1, -1);
+}
+
+static inline void nwokDropSharedPrize(NwokActor* self, s32 winner, s32 player) {
+    void* pos = GetPlayerPosition(player);
+    Actor_CreateByID(GetActorPool(), 'IMUP', self->field_04, pos, (winner << 26) | 0x10000000 | (player << 24) | 0x1000a, -1, -1);
 }
 
 extern "C" void fn_8034B088(NwokActor* self) {
