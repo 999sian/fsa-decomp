@@ -34,14 +34,17 @@ extern "C" Actor* fn_80312668(Actor* p, s16 n) {
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
+// Draw: in states 6..12, and in states 13+ while visible, bobs the actor up and down (its z
+// speed flips between two limits) and draws its sprite; while bobbing in states 14..16 it also
+// moves the linked 'GNEF' actor to its height.
 extern "C" void fn_803126C8(Actor* p) {
     DrawRec rec;
-    s32 t;
-    s32 idx;
-    s32 p5;
+    s32 state;
+    s32 linkedHandle;
+    s32 layer;
     rec.b1f = 0;
-    t = *(s32*)((u8*)p + 0x230);
-    if (t >= 6 && t < 0xd) {
+    state = *(s32*)((u8*)p + 0x230);
+    if (state >= 6 && state < 0xd) {
         *(f32*)((u8*)p + 0x14) += *(f32*)((u8*)p + 0x44);
         *(f32*)((u8*)p + 0x44) += *(f32*)((u8*)p + 0x284);
         if (*(f32*)((u8*)p + 0x44) <= lbl_805417E8 || *(f32*)((u8*)p + 0x44) >= lbl_805417EC) {
@@ -53,32 +56,32 @@ extern "C" void fn_803126C8(Actor* p) {
         rec.b20 = 0;
         rec.b2d = 1;
         Actor_DrawSprite(p, lbl_804714C0, *(s32*)((u8*)p + 0x234) + 0x27b, &rec, -1, lbl_805417F0, lbl_805417F0);
-    } else if (t >= 0xd && *((u8*)p + 0x27c) == 1) {
-        if ((t >= 0xe && t < 0x10) || (t == 0x10 && *(s32*)((u8*)p + 0x238) > 0x3c)) {
+    } else if (state >= 0xd && *((u8*)p + 0x27c) == 1) {
+        if ((state >= 0xe && state < 0x10) || (state == 0x10 && *(s32*)((u8*)p + 0x238) > 0x3c)) {
             *(f32*)((u8*)p + 0x14) += *(f32*)((u8*)p + 0x44);
             *(f32*)((u8*)p + 0x44) += *(f32*)((u8*)p + 0x284);
             if (*(f32*)((u8*)p + 0x44) <= lbl_805417F4 || *(f32*)((u8*)p + 0x44) >= lbl_805417F8) {
                 *(f32*)((u8*)p + 0x284) = -*(f32*)((u8*)p + 0x284);
             }
-            idx = *(s32*)((u8*)p + 0x278);
-            if (idx >= 0) {
-                u8* mgr = GetActorPool();
-                u8** slots = (u8**)mgr;
-                u8* other = (slots + idx)[2];
-                if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
-                    fn_802ED7F0((char*)other, *(f32*)((u8*)p + 0x14));
+            linkedHandle = *(s32*)((u8*)p + 0x278);
+            if (linkedHandle >= 0) {
+                u8* pool = GetActorPool();
+                u8** slots = (u8**)pool;
+                u8* linked = (slots + linkedHandle)[2];
+                if (linked != 0 && *(u32*)(linked + 0x1a0) == 'GNEF') {
+                    fn_802ED7F0((char*)linked, *(f32*)((u8*)p + 0x14));
                 }
             }
         }
         if (*(s32*)((u8*)p + 0x230) < 0x14) {
             rec.b20 = 0;
-            p5 = 7;
+            layer = 7;
         } else {
             rec.b1d = 1;
             rec.b1c = 1;
-            p5 = -1;
+            layer = -1;
         }
-        Actor_DrawSprite(p, lbl_804714C0, *(s32*)((u8*)p + 0x234) + 0x27f, &rec, p5, lbl_805417F0, lbl_805417F0);
+        Actor_DrawSprite(p, lbl_804714C0, *(s32*)((u8*)p + 0x234) + 0x27f, &rec, layer, lbl_805417F0, lbl_805417F0);
     }
 }
 #pragma opt_propagation reset
