@@ -2782,7 +2782,6 @@ extern "C" void fn_802FCE74(u8* this_) {
 extern "C" f32 lbl_80541524;
 static inline f32 WarpSqrt802F(f32 x) {
     if(x>lbl_805414F8) {
-        extern f32 __frsqrte(f32);
         f32 estimate=__frsqrte(x);
         f32 product=estimate*x;
         estimate=lbl_80541524-product*estimate;
