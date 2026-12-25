@@ -846,7 +846,7 @@ extern "C" void fn_80198828(u8* this_) {
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         {
-            if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2d8, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
+            if (!fn_8038AD24(fn_8022EA0C(0), 0x2d8, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         }
         for (i = 0; i < 4; i++) {
             if (Player_IsEnabled(i)) {
