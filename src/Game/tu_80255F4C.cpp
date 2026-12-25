@@ -138,7 +138,6 @@ extern "C" void fn_802561D0(Actor* a) {
     }
     movePlayers(a, 4);
 }
-#pragma pop
 
 extern "C" u8 sincosTable___5JMath[];
 extern "C" f32 lbl_805400AC;
