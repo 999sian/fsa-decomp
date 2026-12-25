@@ -2237,16 +2237,7 @@ extern "C" u8 fn_8022FB1C(s32 p, s32 a);
 extern "C" s32 fn_8022CAF8(s32 p);
 extern "C" s32 fn_8022EA0C(s32 p);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
-static inline s32 windowSlotFor(s32 p) { return resolvePlayer(p); }
-static inline void resolveInto(s32& out, s32 p) { out = resolvePlayer(p); }
-static inline void resolveInPlace(s32& p) {
-    if (isShared()) {
-        s32 r = fn_8022F340(p);
-        if (r >= 0 && r < 4) {
-            p = r;
-        }
-    }
-}
+static inline void copyFlag(u8& out, u8 value) { out = value; }
 static inline void resolveInto2(s32& out, s32 p) {
     if (isShared()) {
         s32 r = fn_8022F340(p);
@@ -2257,9 +2248,10 @@ static inline void resolveInto2(s32& out, s32 p) {
     }
     out = p;
 }
-extern "C" void fn_803895EC(s32 self, s32 p, s32 a, u8 b, u8 c) {
+extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
     s32 orig = p;
-    self = resolvePlayer(p);
+    s32 self;
+    resolveInto2(self, p);
     for (p = 0; p < 4; p++) {
         if (isActive(p) == 9) {
             if (c) {
