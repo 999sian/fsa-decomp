@@ -2817,6 +2817,17 @@ static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const 
     inv=0.5f*inv*(3.0f-squared*(inv*inv));
     return squared*inv;
 }
+struct WarpLine802F {
+    WarpLine802F(const JGeometry::TVec3<f32>& origin,const JGeometry::TVec3<f32>& direction) {
+        start.set(origin);
+        dir.set(direction);
+    }
+    JGeometry::TVec3<f32> start;
+    JGeometry::TVec3<f32> dir;
+};
+static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const WarpLine802F& line) {
+    return WarpLineDistance802F(point,line.start,line.dir);
+}
 #pragma dont_inline on
 extern "C" f32 lbl_805415FC, lbl_80541600, lbl_80541604, lbl_80541608, lbl_8054160C, lbl_805415DC;
 extern "C" f32 lbl_805415B8, lbl_805415BC, lbl_805415C0, lbl_805415C8, lbl_805415C4, lbl_805415E0;
