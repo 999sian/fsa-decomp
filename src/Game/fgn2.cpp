@@ -1159,6 +1159,7 @@ extern "C" void fn_80187530(char* this_) {
     if (*(s32*)(this_ + 0x230) == 15 || *(s32*)(this_ + 0x230) == 16 || *(s32*)(this_ + 0x230) == 18 || *(s32*)(this_ + 0x230) == 19) {
         z = *(f32*)(this_ + 0x14);
         s32 h;
+        char* o;
         *(f32*)(this_ + 0x10) -= z;
         *(f32*)(this_ + 0x14) = lbl_8053DFE8;
         h = fn_801F2718(this_, 'FGN2');
