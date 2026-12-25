@@ -60,7 +60,8 @@ extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 static inline f32 popoSin(s16 v) { return JMath::sincosTable_.mTable[(u16)v >> 5].first; }
 static inline f32 popoCos(s16 v) { return JMath::sincosTable_.mTable[(u16)v >> 5].second; }
 
-// POPO update (vtable slot 3)
+// POPO update (vtable slot 3): falls to the ground when spawned airborne, then drifts
+// toward a random target velocity that it re-picks (or stops) every 10-20 frames.
 extern "C" void Popo_Update(PopoActor* this_) {
     if (this_->mSpawnParam == 1) {
         if (this_->mPos.z > 0.0f) {
@@ -90,15 +91,15 @@ extern "C" void Popo_Update(PopoActor* this_) {
     switch (this_->mState) {
     case 0:
         if (this_->mTimers[1] == 0) {
-            PopoGame* g = lbl_8053AAF8;
-            this_->mTimers[1] = (s32)(10.0f * g->rnd.get_ufloat_1()) + 10;
+            PopoGame* game = lbl_8053AAF8;
+            this_->mTimers[1] = (s32)(10.0f * game->rnd.get_ufloat_1()) + 10;
             this_->mMoveToggle = this_->mMoveToggle + 1;
             this_->mMoveToggle = this_->mMoveToggle & 1;
             if (this_->mMoveToggle == 0) {
-                PopoGame* g1 = lbl_8053AAF8;
-                this_->mTargetVel.x = 0.5f * popoSin((s16)(s32)(65536.0f * g1->rnd.get_ufloat_1()));
-                PopoGame* g2 = lbl_8053AAF8;
-                this_->mTargetVel.y = 0.5f * popoCos((s16)(s32)(65536.0f * g2->rnd.get_ufloat_1()));
+                PopoGame* gameX = lbl_8053AAF8;
+                this_->mTargetVel.x = 0.5f * popoSin((s16)(s32)(65536.0f * gameX->rnd.get_ufloat_1()));
+                PopoGame* gameY = lbl_8053AAF8;
+                this_->mTargetVel.y = 0.5f * popoCos((s16)(s32)(65536.0f * gameY->rnd.get_ufloat_1()));
             } else {
                 this_->mTargetVel.x = 0.0f;
                 this_->mTargetVel.y = 0.0f;
