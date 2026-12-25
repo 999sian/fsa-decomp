@@ -296,6 +296,85 @@ static inline u8 thnkHasTarget(char* p) {
     if (idx >= 0 && ActorPool_GetByHandle(GetActorPool(), idx)) return 1;
     return 0;
 }
+static inline void thnkStartWander(void* this_) {
+    char* p = (char*)this_;
+    *(u32*)(p + 0x230) |= 0x4000;
+    *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
+    s32 room;
+    u8 flag;
+    f32 lower;
+    f32 upper;
+    f32 pos;
+    room = *(s32*)(p + 4);
+    char* rec = (char*)GetAreaManager();
+    char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
+    flag = 0;
+    upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
+    pos = *(f32*)(p + 0xc);
+    lower = *(f32*)field - lbl_8053F4A4;
+    flag = thnkIsLeft(pos, *(s32*)(p + 4));
+    if (flag && lower < *(f32*)(p + 0xc)) {
+        *(f32*)(p + 0x2c4) = upper;
+    } else {
+        *(f32*)(p + 0x2c4) = lower;
+    }
+    switch (*(s32*)(p + 0x248)) {
+    case 0xd:
+        if (*(f32*)(p + 0xc) < *(f32*)(p + 0x2c4)) {
+            *(s32*)(p + 0x98) = 0;
+        } else {
+            *(s32*)(p + 0x98) = 1;
+        }
+        if (*(f32*)(p + 0x14) >= 30.0f) {
+            *(f32*)(p + 0x14) = 30.0f;
+            Thnk_SetState(this_, 1);
+        } else {
+            Thnk_SetState(this_, 4);
+        }
+        break;
+    case 7: {
+        u8 hit = 0;
+        switch (*(s32*)(p + 0x98)) {
+        case 0:
+            if (upper < *(f32*)(p + 0xc) - lbl_8053F4AC) hit = 1;
+            break;
+        case 1:
+            if (lbl_8053F4AC + *(f32*)(p + 0xc) < upper) hit = 1;
+            break;
+        }
+        if (hit) {
+            *(f32*)(p + 0x2c4) = upper;
+        } else {
+            *(f32*)(p + 0x2c4) = lower;
+        }
+        Thnk_SetState(this_, 5);
+        break;
+    }
+    default: {
+        f32 cur = *(f32*)(p + 0x2c4);
+        u8 hit = 0;
+        switch (*(s32*)(p + 0x98)) {
+        case 0:
+            if (cur < *(f32*)(p + 0xc) - lbl_8053F4AC) hit = 1;
+            break;
+        case 1:
+            if (lbl_8053F4AC + *(f32*)(p + 0xc) < cur) hit = 1;
+            break;
+        }
+        if (hit) {
+            Thnk_SetState(this_, 5);
+        } else {
+            if (*(f32*)(p + 0x14) >= 30.0f) {
+                *(f32*)(p + 0x14) = 30.0f;
+                Thnk_SetState(this_, 1);
+            } else {
+                Thnk_SetState(this_, 4);
+            }
+        }
+        break;
+    }
+    }
+}
 static inline f32 thnkCarryHeight(char* p) {
     f32 height = lbl_8053F498;
     if (*(u32*)(p + 0x230) & 0x20000) height = lbl_8053F4A0;
