@@ -765,21 +765,6 @@ extern const f32 lbl_80540CD0;
 extern "C" void fn_801F2B20(char* p, s32 a);
 extern "C" void fn_801F0D20(char* p, s32 a);
 
-// KEY0: link the key's home tile to where it is now.
-static inline u32 key0PackWord(char* p) {
-    u32 flag;
-    u32 player;
-    u32 type;
-    player = *(u32*)(p + 0x23c);
-    flag = *(u8*)(p + 0x2b5);
-    player <<= 30;
-    type = *(u32*)(p + 0x280);
-    flag <<= 29;
-    u32 packed = player | flag;
-    packed = __rlwimi(packed, type, 24, 3, 7);
-    return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
-}
-
 static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 packed, u32 id) {
     fn_802D6D70(GetAreaManager(), pos, key, packed, id);
 }
