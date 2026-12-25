@@ -124,13 +124,17 @@ static inline f32 ezmrScale(f32 value, f32 scale) {
 }
 
 #pragma opt_propagation off
+// EZMR init: decodes the spawn parameter (ball count, start direction, speed, rotation sense, gap,
+// switch, keep flag), sets the hit boxes and spawns the chain of 'FBOB' balls along the start angle.
 extern "C" void Ezmr_Init(u8* this_) {
     EzmrActor* self = (EzmrActor*)this_;
-    u32 cw;
+    u32 clockwise;
     ItemBase_Init(this_);
     if (!((*(u32*)(this_ + 0x90) >> 17) & 1)) {
         fn_801D0E58(this_);
     }
+    // spawn parameter: bit 31 = !keep balls, 26-30 switch, 24-25 speed, 20-23 gap - 1,
+    // bit 16 clockwise, 8-15 start direction, 0-7 ball count
     self->mKeepBalls = (*(u32*)(this_ + 0x90) >> 31) ^ 1;
     self->mSwitch = (*(u32*)(this_ + 0x90) >> 26) & 0x1f;
     s32 speed = (*(u32*)(this_ + 0x90) >> 24) & 3;
@@ -141,19 +145,19 @@ extern "C" void Ezmr_Init(u8* this_) {
     }
     self->mGap = ((*(u32*)(this_ + 0x90) >> 20) & 0xf) + 1;
     s32 dir = (*(u32*)(this_ + 0x90) >> 8) & 0xff;
-    cw = (*(u32*)(this_ + 0x90) >> 16) & 1;
+    clockwise = (*(u32*)(this_ + 0x90) >> 16) & 1;
     if (dir > 3) {
         dir = 3;
     } else if (dir < 0) {
         dir = 0;
     }
-    s32 n = *(u32*)(this_ + 0x90) & 0xff;
-    if (n > 16) {
-        n = 16;
-    } else if (n < 1) {
-        n = 1;
+    s32 numBalls = *(u32*)(this_ + 0x90) & 0xff;
+    if (numBalls > 16) {
+        numBalls = 16;
+    } else if (numBalls < 1) {
+        numBalls = 1;
     }
-    self->mNumBalls = n;
+    self->mNumBalls = numBalls;
     self->mAngle = fn_801F6874(dir);
     switch (speed) {
     case 0:
@@ -166,7 +170,7 @@ extern "C" void Ezmr_Init(u8* this_) {
         self->mSpeed = 0x40;
         break;
     }
-    if (cw == 0) {
+    if (clockwise == 0) {
         self->mSpeed = -self->mSpeed;
     }
     *(f32*)(this_ + 0x60) = 1.0f;
@@ -185,11 +189,12 @@ extern "C" void Ezmr_Init(u8* this_) {
     *(s32*)(this_ + 0x98) = 2;
     s16 turn;
     s32 i;
-    int flag;
-    u8* p;
+    int dropOnDeath;
+    u8* ballSlot;
     s32 sw;
     sw = self->mSwitch;
     turn = self->mSpeed;
+    // a set switch reverses the rotation
     if (sw != 0 && isRoomSwitchSet(fn_802D6A9C(), sw)) {
         turn = -turn;
     }
@@ -199,20 +204,20 @@ extern "C" void Ezmr_Init(u8* this_) {
         self->mBallAngle = self->mAngle + 0x4000;
     }
     f32 cosine = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].second;
-    f32 dx = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].first;
-    dx *= 16.0f;
-    f32 dy = ezmrScale(cosine, 16.0f);
+    f32 stepX = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].first;
+    stepX *= 16.0f;
+    f32 stepY = ezmrScale(cosine, 16.0f);
     JGeometry::TVec3<f32> pos = self->mPos;
-    pos.x += (f32)self->mGap * dx;
-    pos.y += (f32)self->mGap * dy;
-    p = this_;
+    pos.x += (f32)self->mGap * stepX;
+    pos.y += (f32)self->mGap * stepY;
+    ballSlot = this_;
     for (i = 0; i < self->mNumBalls; i++) {
-        flag = self->mKeepBalls ? 0 : 1;
-        *(s32*)(p + 0x2ac) = Actor_CreateByID(GetActorPool(), 'FBOB', self->mRoom, &pos, flag, -1, -1);
-        fn_801BD8C0(ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x2ac)), pos, self->mBallAngle);
-        pos.x += dx;
-        pos.y += dy;
-        p += 4;
+        dropOnDeath = self->mKeepBalls ? 0 : 1;
+        *(s32*)(ballSlot + 0x2ac) = Actor_CreateByID(GetActorPool(), 'FBOB', self->mRoom, &pos, dropOnDeath, -1, -1);
+        fn_801BD8C0(ActorPool_GetByHandle(GetActorPool(), *(s32*)(ballSlot + 0x2ac)), pos, self->mBallAngle);
+        pos.x += stepX;
+        pos.y += stepY;
+        ballSlot += 4;
     }
 }
 #pragma opt_propagation reset
