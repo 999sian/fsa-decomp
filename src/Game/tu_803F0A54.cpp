@@ -1034,7 +1034,7 @@ struct MenuFrame803F {u8 _00[0x220];MenuFrameValue803F frame220[4];MenuFrameValu
 static inline void MenuMove803F(J2DPane* screen,u64 tag,f32 x,f32 y) {screen->search(tag)->move(x,y);}
 
 #pragma opt_common_subs off
-#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" void fn_803F4120(void* param_1) {
     u8* p=(u8*)param_1;
     f32 x,y,size;
@@ -1060,8 +1060,8 @@ extern "C" void fn_803F4120(void* param_1) {
                 if(*(s16*)(p+0x248)==0) p[0x25b]|=1<<i;
                 if(p[0x25b]&(1<<i)) {
                     s16 t=*(s16*)(p+0x248);
-                    if(t<50) {s32 n=t;alpha=105.0f*((f32)(n*n)/2500.0f)+150.0f;}
-                    else {s32 n=50-(t-50);x=(f32)(n*n)/2500.0f;alpha=105.0f*x+150.0f;}
+                    if(t<50) alpha=105.0f*((f32)(t*t)/2500.0f)+150.0f;
+                    else {s32 n=50-(t-50);f32 rate=(f32)(n*n)/2500.0f;alpha=105.0f*rate+150.0f;}
                 } else alpha=150;
             }
             ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*a))->v9(alpha);
@@ -1072,8 +1072,8 @@ extern "C" void fn_803F4120(void* param_1) {
                 if(!(p[0x25b]&mask)&&*(s16*)(p+0x24a)==50) p[0x25b]|=mask;
                 if(p[0x25b]&mask) {
                     s16 t=*(s16*)(p+0x24a);
-                    if(t<50) {s32 n=t;x=(f32)(n*n)/2500.0f;}
-                    else {s32 n=50-(t-50);y=(f32)(n*n)/2500.0f;x=y;}
+                    if(t<50) x=(f32)(t*t)/2500.0f;
+                    else {s32 n=50-(t-50);f32 rate=(f32)(n*n)/2500.0f;x=rate;}
                     ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*b))->v9((f32)p[0x253]*x);
                     ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*c))->v9((f32)p[0x254]*x);
                     ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*d))->v9((f32)p[0x255]*x);
@@ -1140,25 +1140,27 @@ extern "C" void fn_803F4120(void* param_1) {
 
         size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        y=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.x;
+        f32 near=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.x;
         f32 root=((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))->getBounds()->i.x;
-        x=(root+y)+(pane->getWidth()-size)/2.0f;
+        f32 origin=root+near;
+        x=(pane->getWidth()-size)/2.0f+origin;
         size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        y=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.y;
+        near=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.y;
         root=((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))->getBounds()->i.y;
-        y=(root+y)+(pane->getHeight()-size)/2.0f;
-        MenuMove803F(*(J2DPane**)(q+0x18),0x4e554c4c5f303031ULL,x,y);
-        y=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.x;
+        origin=root+near;
+        y=(pane->getHeight()-size)/2.0f+origin;
+        (*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->move(x,y);
+        near=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.x;
         root=((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))->getBounds()->i.x;
-        x=root+y;
+        x=root+near;
         size=((*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL))->getBounds()->i.y;
-        y=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.y;
+        near=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.y;
         root=((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))->getBounds()->i.y;
-        y=root+y;
+        y=root+near;
         root=((*(J2DPane**)(p+8))->search(c[1]))->getBounds()->i.y;
         y=(root+y)-size;
-        MenuMove803F(*(J2DPane**)(q+0x28),0x4e64617461793030ULL,x,y);
+        (*(J2DPane**)(q+0x28))->search(0x4e64617461793030ULL)->move(x,y);
         draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x28),0.0f,0.0f,((void**)lbl_8053AB10)[4]);
         if(*(s32*)(p+0x1c4)!=3 && !(lbl_8053AAF8[0x82]&(u8)(1<<(i+4))))
             draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x18),0.0f,0.0f,((void**)lbl_8053AB10)[4]);
@@ -1198,13 +1200,14 @@ extern "C" void fn_803F4120(void* param_1) {
             if(v<=10) MenuSprite803F(pos,0xdb,rec,base);
             else if(v<=36) MenuSprite803F(pos,(v-10)/2+0xdb,rec,base);
             else if(v<100) MenuSprite803F(pos,0xe8,rec,base);
-            else MenuSprite803F(pos,((const MenuFrameValue803F*)(base+0x40))[v-100].frame+0x10,rec,base);
+            else {s32 index=v;const s32* sequence=(const s32*)(base+0x40);s32 id=sequence[index-100]+0x10;MenuSprite803F(pos,id,rec,base);}
         }
     }
     fn_8013B490(lbl_8053AB10);
     if(*(s32*)(p+0x1c4)==6) fn_804316EC(lbl_8053AEC0);
     fn_80440EE8(lbl_8053AED8);
 }
+#pragma opt_propagation reset
 #pragma opt_common_subs reset
 #pragma opt_lifetimes reset
 // Draw the menu with a bouncing selection and pulsing cursor and label.
