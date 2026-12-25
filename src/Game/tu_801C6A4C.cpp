@@ -1,5 +1,6 @@
 // tu_801C6A4C: .text 0x801C6A4C-0x801C71BC — Enemy Attack-State & AI Decision Helpers.
 #include "types.h"
+#include "Game/Slk2.h"
 
 extern "C" void fn_800FEB78(void* anim, s32 mode);
 extern "C" void Actor_PlaySound(void* actor, u32 id, s32 arg);
