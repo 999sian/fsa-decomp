@@ -482,60 +482,63 @@ extern "C" f32 lbl_80543588;
 extern "C" void fn_804316EC(void*);
 extern "C" void fn_80440EE8(void*);
 #pragma opt_propagation off
-extern "C" void fn_803D8364(u8* param_1) {
-    f32 f31;
-    f32 f30;
-    s32 k;
-    s32 t;
+// Animates a menu's selection cursor ('Paccur01'): it pulses its alpha over a 60-frame cycle,
+// hops for 10 frames after a move and then settles on the newly selected choice (0x78);
+// in modes 2-4 it is shown at full alpha instead.
+extern "C" void fn_803D8364(u8* menu) {
+    f32 hop;
+    f32 alpha;
+    s32 dist;
+    s32 time;
 
-    if (param_1[0x7f] == 1 || (u8)(param_1[0x7f] - 2) <= 1 || param_1[0x7f] == 4) {
-        f31 = lbl_80543534;
-        if (*(s16*)(param_1 + 0x6e) > 0) {
-            if (*(s16*)(param_1 + 0x6e) == 1) {
-                *(s16*)(param_1 + 0x6c) = 0x1e;
+    if (menu[0x7f] == 1 || (u8)(menu[0x7f] - 2) <= 1 || menu[0x7f] == 4) {
+        hop = lbl_80543534;
+        if (*(s16*)(menu + 0x6e) > 0) {
+            if (*(s16*)(menu + 0x6e) == 1) {
+                *(s16*)(menu + 0x6c) = 0x1e;
             }
-            t = *(s16*)(param_1 + 0x6e);
-            k = t < 5 ? t : 10 - t;
-            f31 = lbl_80543570 * (f32)(k * k) / lbl_80543574;
-            if (t < 10) {
-                *(s16*)(param_1 + 0x6e) += 1;
+            time = *(s16*)(menu + 0x6e);
+            dist = time < 5 ? time : 10 - time;
+            hop = lbl_80543570 * (f32)(dist * dist) / lbl_80543574;
+            if (time < 10) {
+                *(s16*)(menu + 0x6e) += 1;
             } else {
-                *(s16*)(param_1 + 0x6e) = 0;
+                *(s16*)(menu + 0x6e) = 0;
             }
         }
-        *(s16*)(param_1 + 0x6c) += 1;
-        if (*(s16*)(param_1 + 0x6c) >= 0x3c) {
-            *(s16*)(param_1 + 0x6c) = 0;
+        *(s16*)(menu + 0x6c) += 1;
+        if (*(s16*)(menu + 0x6c) >= 0x3c) {
+            *(s16*)(menu + 0x6c) = 0;
         }
 
-        if (param_1[0x7f] == 2 || param_1[0x7f] == 3 || param_1[0x7f] == 4) {
-            (*(FsaSlots**)(param_1 + 0x20))->v7(param_1[0x81]);
-            (*(FsaSlots**)(param_1 + 0x20))->v57(0, 0, 0, lbl_80543578, lbl_80543578, lbl_8054357C, lbl_80543580);
+        if (menu[0x7f] == 2 || menu[0x7f] == 3 || menu[0x7f] == 4) {
+            (*(FsaSlots**)(menu + 0x20))->v7(menu[0x81]);
+            (*(FsaSlots**)(menu + 0x20))->v57(0, 0, 0, lbl_80543578, lbl_80543578, lbl_8054357C, lbl_80543580);
             fn_804316EC(lbl_8053AEC0);
-            f30 = lbl_80543584;
+            alpha = lbl_80543584;
         } else {
-            t = *(s16*)(param_1 + 0x6c);
-            if (t < 30) {
-                f30 = lbl_80543584 * ((f32)(t * t) / lbl_80543588);
+            time = *(s16*)(menu + 0x6c);
+            if (time < 30) {
+                alpha = lbl_80543584 * ((f32)(time * time) / lbl_80543588);
             } else {
-                k = t - 30;
-                f30 = lbl_80543584 * (lbl_80543548 - (f32)(k * k) / lbl_80543588);
+                dist = time - 30;
+                alpha = lbl_80543584 * (lbl_80543548 - (f32)(dist * dist) / lbl_80543588);
             }
-            if (param_1[0x79] == 0) {
-                PaneState_MoveFromCenter(*(void**)(param_1 + 0x2c), lbl_80543534, f31);
-                PaneState_MoveFromCenter(*(void**)(param_1 + 0x24), lbl_80543534, f31);
-                PaneState_MoveFromCenter(*(void**)(param_1 + 0x28), lbl_80543534, lbl_80543534);
+            if (menu[0x79] == 0) {
+                PaneState_MoveFromCenter(*(void**)(menu + 0x2c), lbl_80543534, hop);
+                PaneState_MoveFromCenter(*(void**)(menu + 0x24), lbl_80543534, hop);
+                PaneState_MoveFromCenter(*(void**)(menu + 0x28), lbl_80543534, lbl_80543534);
             } else {
-                PaneState_MoveFromCenter(*(void**)(param_1 + 0x2c), *(f32*)(*(u8**)(param_1 + 0x28) + 8) - *(f32*)(*(u8**)(param_1 + 0x24) + 8), f31);
-                PaneState_MoveFromCenter(*(void**)(param_1 + 0x24), lbl_80543534, lbl_80543534);
-                PaneState_MoveFromCenter(*(void**)(param_1 + 0x28), lbl_80543534, f31);
+                PaneState_MoveFromCenter(*(void**)(menu + 0x2c), *(f32*)(*(u8**)(menu + 0x28) + 8) - *(f32*)(*(u8**)(menu + 0x24) + 8), hop);
+                PaneState_MoveFromCenter(*(void**)(menu + 0x24), lbl_80543534, lbl_80543534);
+                PaneState_MoveFromCenter(*(void**)(menu + 0x28), lbl_80543534, hop);
             }
-            if (lbl_80543534 == f31 && param_1[0x79] != param_1[0x78]) {
-                param_1[0x79] = param_1[0x78];
+            if (lbl_80543534 == hop && menu[0x79] != menu[0x78]) {
+                menu[0x79] = menu[0x78];
             }
         }
-        ((J2DPane*)*(void**)(*(u8**)(param_1 + 0x2c) + 4))->setAlpha((u8)f30);
-        ((J2DPane*)(*(J2DPane**)(param_1 + 4))->search(0x5061636375723031ULL))->setAlpha((u8)f30);
+        ((J2DPane*)*(void**)(*(u8**)(menu + 0x2c) + 4))->setAlpha((u8)alpha);
+        ((J2DPane*)(*(J2DPane**)(menu + 4))->search(0x5061636375723031ULL /* 'Paccur01' */))->setAlpha((u8)alpha);
         fn_80440EE8(lbl_8053AED8);
     }
 }
