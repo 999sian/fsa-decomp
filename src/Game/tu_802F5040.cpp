@@ -2410,58 +2410,6 @@ static inline void bgDrawTile(u8* self, JGeometry::TVec3<f32>* pos, u16 id, int 
         }
     }
 }
-static inline void bgEmitVertex(u16 index, u16 tex, f32 s, f32 t) {
-    GXWGFifo.u16=index; GXWGFifo.u16=index; GXWGFifo.u16=tex;
-    GXWGFifo.f32=s; GXWGFifo.f32=t;
-}
-static inline void bgEmitQuadV(JGeometry::TVec3<f32>* pos, int px, int py, u16 tile) {
-    f32 tx=(pos->x+(f32)(px*8))/128.0f;
-    f32 ty=(pos->y+(f32)(py*8))/128.0f;
-    u16 flags=tile&0xfff;
-    u16 vertex=py*65+px;
-    u16 b=vertex+1;
-    u16 c=b+65;
-    u16 d=c-1;
-    bgEmitVertex(vertex,flags,tx,ty);
-    bgEmitVertex(b,flags^0x400,0.0625f+tx,ty);
-    bgEmitVertex(c,flags^0xc00,0.0625f+tx,0.0625f+ty);
-    bgEmitVertex(d,flags^0x800,tx,0.0625f+ty);
-}
-static inline void bgDrawTileV(u8* self, JGeometry::TVec3<f32>* pos, u16 id, int pal, int px0, int py0) {
-    for(int sy=0;sy<2;sy++) {
-        for(int sx=0;sx<2;sx++) {
-            u16 tile=(*(u16**)(self+0x24))[id*4+sy*2+sx];
-            if(((tile>>12)&15)==pal) bgEmitQuadV(pos, px0+sx, py0+sy, tile);
-        }
-    }
-}
-static inline void bgDrawTileW(u8* self, JGeometry::TVec3<f32>* pos, u16 id, int pal, int px0, int py0) {
-    for(int sy=0;sy<2;sy++) {
-        for(int sx=0;sx<2;sx++) {
-            u16 tile=(*(u16**)(self+0x24))[id*4+sy*2+sx];
-            if(((tile>>12)&15)==pal) {
-                int px=px0+sx;
-                int py=py0+sy;
-                u16 flags=tile&0xfff;
-                f32 tx=(pos->x+(f32)(px*8))/128.0f;
-                f32 ty=(pos->y+(f32)(py*8))/128.0f;
-                u16 vertex=py*65+px;
-                u16 b=vertex+1;
-                u16 c=b+65;
-                u16 d=c-1;
-                GXWGFifo.u16=vertex; GXWGFifo.u16=vertex; GXWGFifo.u16=flags;
-                GXWGFifo.f32=tx; GXWGFifo.f32=ty;
-                GXWGFifo.u16=b; GXWGFifo.u16=b; GXWGFifo.u16=flags^0x400;
-                GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=ty;
-                GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0xc00;
-                GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=0.0625f+ty;
-                c--;
-                GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0x800;
-                GXWGFifo.f32=tx; GXWGFifo.f32=0.0625f+ty;
-            }
-        }
-    }
-}
 #pragma opt_lifetimes on
 extern "C" void fn_802FC268(u8* self, JGeometry::TVec3<f32>* pos, s32 a, u16* idx) {
     JGeometry::TVec3<f32> trans;
