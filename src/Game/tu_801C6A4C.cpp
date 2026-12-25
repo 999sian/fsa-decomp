@@ -115,7 +115,7 @@ extern "C" void fn_801C6BA8(EnemyAiActor* this_) {
     }
 }
 
-extern "C" void fn_801C6C7C(EnemyAiActor* this_) {
+extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
     u8 idle = FALSE;
     if (this_->mStateTimer >= this_->mStateDuration) {
         idle = TRUE;

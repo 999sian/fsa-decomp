@@ -371,7 +371,7 @@ extern "C" u8 fn_802189AC(void* p);
 extern "C" void fn_802144F0(void* p);
 extern "C" void fn_801C5B08(u8* this_, u8 flag);
 extern "C" void fn_802146A4(void* p);
-extern "C" void fn_801C6C7C(u8* this_);
+extern "C" void Slk2_UpdateCloseIn(u8* this_);
 extern "C" void fn_801C6BA8(u8* this_);
 extern "C" void fn_801C6A4C(u8* this_);
 extern u8* lbl_8053AAF8;
@@ -687,7 +687,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         }
         break;
     case 34:
-        fn_801C6C7C(this_);
+        Slk2_UpdateCloseIn(this_);
         break;
     case 35:
     case 36:
