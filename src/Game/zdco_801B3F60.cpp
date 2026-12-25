@@ -181,7 +181,7 @@ extern "C" void fn_801B3FC4(u8* p) {
                         !fn_8022DCD8(i) && !fn_80236B50(i) && !fn_8022D534(i)) {
                         f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
                         f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
-                        if (std::sqrtf(dx * dx + dy * dy) < lbl_8053E9E8) cnt++;
+                        if (zdcoSqrt(dx * dx + dy * dy) < lbl_8053E9E8) cnt++;
                     }
                 }
             }
@@ -224,18 +224,22 @@ activate:
             c[0x284] = 1;
             *(f32*)(c + 0x28c) = lbl_8053E9F8;
         }
+        f32 height;
+        f32 zero;
         box[0] = lbl_8053EA00;
         box[1] = lbl_8053EA00;
         box[2] = lbl_8053E9E8;
         box[3] = lbl_8053E9E8;
-        v.y = lbl_8053E9C0;
-        v.z = lbl_8053E9C0;
-        v.x = lbl_8053E9C0;
-        v.y = lbl_8053E9FC;
+        zero = lbl_8053E9C0;
+        v.y = zero;
+        v.z = zero;
+        v.x = zero;
+        height = *(f32*)&lbl_8053E9FC;
         box[0] += *(f32*)(p + 0x26c);
         box[1] += *(f32*)(p + 0x270);
         box[2] += *(f32*)(p + 0x26c);
         box[3] += *(f32*)(p + 0x270);
+        v.y = height;
         fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
         *(s32*)(p + 0x248) = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (*(s32*)(p + 0x248) < 0) *(s32*)(p + 0x248) = 0;
