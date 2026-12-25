@@ -2891,7 +2891,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(J2DScreen**)(self + 0x14) = new J2DScreen();
 	(*(J2DScreen**)(self + 0x14))->setPriority(sTenScreen, 0x1100000, *(JKRArchive**)(arc + 0x34));
 	*(J2DScreen**)(self + 0x18) = new J2DScreen();
-	(*(J2DScreen**)(self + 0x18))->setPriority(base + 0xac8, 0x1100000, *(JKRArchive**)((u8*)lbl_80529DEC + 0x20));
+	(*(J2DScreen**)(self + 0x18))->setPriority(sMessageScreen, 0x1100000, *(JKRArchive**)((u8*)lbl_80529DEC + 0x20));
 
 	(*(J2DPane**)(self + 0x10))->search(0x004e646174613130ULL)->hide();
 	(*(J2DPane**)(self + 0x10))->search(0x506c693031ULL)->hide();
