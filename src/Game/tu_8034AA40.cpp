@@ -115,7 +115,7 @@ extern "C" s32 fn_8034AAA0(u8* self) {
     return count;
 }
 
-extern "C" void fn_8034ACF4(u8* self) {
+extern "C" void Nwok_BounceThrownPlayers(u8* self) {
     JGeometry::TBox2f box;
     JGeometry::TVec3f p, w, v;
     f32 tmp[4];
@@ -367,7 +367,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
     box.addPos(*(JGeometry::TVec2<f32>*)&self->field_0C);
     fn_80239914(&box, self->field_04, self->field_198);
     nwokAddOwnRect((u8*)self, &box);
-    fn_8034ACF4((u8*)self);
+    Nwok_BounceThrownPlayers((u8*)self);
 
     s32 state = self->mState;
     switch (state) {
