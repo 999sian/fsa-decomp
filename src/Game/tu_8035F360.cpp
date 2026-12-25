@@ -724,7 +724,7 @@ extern "C" char sEnemyGcSpriteFile[];
 extern "C" const u16 sOwlYawOffsets[4];
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 mask, const char* name, s32 id, s32 e);
-extern "C" void fn_80361424(u8* param_1) {
+extern "C" void Owl_DrawTurned(u8* param_1) {
     DrawRec rec;
     f32 mtx[3][4];
     u8 sel = 0;
@@ -873,7 +873,7 @@ extern "C" void Owl_Draw(u8* owl) {
             if (*(s32*)(owl + 0x278) == 1) {
                 fn_803616FC(owl);
             } else if (*(s32*)(owl + 0x278) == 0) {
-                fn_80361424(owl);
+                Owl_DrawTurned(owl);
             } else {
                 drawOwlDefault(owl);
             }
