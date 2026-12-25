@@ -286,15 +286,18 @@ extern "C" void fn_8019D2AC(char* p) {
     }
 }
 
+/* ALCE (room-wide attack) of kind 1: on start (step 1) pause the game, burst effects at the
+ * actor, the screen origin and every player in the room; then (step 2) shake the screen, hit
+ * every enemy in the room at frame 190 and end the attack at frame 260. */
 extern "C" void fn_8019D958(char* this_) {
     s32 room;
-    s32 i;
+    s32 player;
     f32 zero = 0.0f;
-    char* st = *(char**)((char*)lbl_8053AB10 + 0x24);
-    f32 pos[3];
-    pos[0] = -*(f32*)(st + 0x10);
-    pos[1] = -*(f32*)(st + 0x20);
-    pos[2] = zero;
+    char* camera = *(char**)((char*)lbl_8053AB10 + 0x24);
+    f32 screenPos[3];
+    screenPos[0] = -*(f32*)(camera + 0x10);
+    screenPos[1] = -*(f32*)(camera + 0x20);
+    screenPos[2] = zero;
     switch (*(s32*)(this_ + 0x230)) {
     case 1:
         fn_80134FC4(lbl_8053AAF8, 1);
@@ -305,29 +308,29 @@ extern "C" void fn_8019D958(char* this_) {
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053E444, 0x421, 1, 7, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053E444, 0x422, 1, 7, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053E444, 0x423, 1, 7, 0, 0, 1);
-        SpawnParticleEffect(*(s32*)(this_ + 4), pos, lbl_8053E444, 0x425, 1, 7, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(this_ + 4), screenPos, lbl_8053E444, 0x425, 1, 7, 0, 0, 1);
         Actor_PlaySound(this_, 0x30001, 0);
         fn_80134DE4(lbl_8053AAF8, 3, 0);
-        for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i)) {
+        for (player = 0; player < 4; player++) {
+            if (Player_IsEnabled(player)) {
                 room = *(s32*)(this_ + 4);
-                if (room != GetPlayerRoom(i)) continue;
-                SpawnParticleEffect(*(s32*)(this_ + 4), GetPlayerPosition(i), lbl_8053E444, 0x424, 1, 4, 0, 0, 1);
+                if (room != GetPlayerRoom(player)) continue;
+                SpawnParticleEffect(*(s32*)(this_ + 4), GetPlayerPosition(player), lbl_8053E444, 0x424, 1, 4, 0, 0, 1);
             }
         }
-        SpawnParticleEffect(*(s32*)(this_ + 4), pos, lbl_8053E444, 0x550, 1, 7, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(this_ + 4), screenPos, lbl_8053E444, 0x550, 1, 7, 0, 0, 1);
         *(s32*)(this_ + 0x230) = 2;
         break;
     case 2:
         Actor_PlaySound(this_, 0x3005b, 0);
         ++*(s32*)(this_ + 0x24c);
-        if (*(s32*)(this_ + 0x24c) == 0xbe) {
+        if (*(s32*)(this_ + 0x24c) == 190) {
             fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 4), 0, lbl_8053E448, lbl_8053E440);
             Actor_PlaySound(this_, 0x3005c, 0);
             Alce_HitRoomEnemies(this_);
         } else {
             fn_801F0D20(this_, 0x4f);
-            if (*(s32*)(this_ + 0x24c) >= 0x104) {
+            if (*(s32*)(this_ + 0x24c) >= 260) {
                 *(u8*)(this_ + 0x11c) = 0;
                 fn_80134FC4(lbl_8053AAF8, 0);
                 fn_8022ADCC();
