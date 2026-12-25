@@ -71,6 +71,8 @@ struct FileSelectMenu {
     /* 0x1A4 */ u8 unk_1A4[3];
     /* 0x1A7 */ u8 unk_1A7;
     /* 0x1A8 */ s32 unk_1A8;
+
+    void set1A8(s32 value) { unk_1A8 = value; }
 };
 
 #endif
