@@ -239,7 +239,6 @@ s32 fgn2FallFrameTimes[5] = {4, 4, 4, 8, 4};
 u16 fgn2OrbEffects[4][2] = {{0x374, 0x375}, {0x378, 0x379}, {0x372, 0x373}, {0x376, 0x377}};
 u16 fgn2BurstEffects[4][2] = {{0x368, 0x369}, {0x36c, 0x36d}, {0x366, 0x367}, {0x36a, 0x36b}};
 extern "C" void fn_80187530(char* this_) {
-    const char* tbl = lbl_804A1960;
     Vec pos;
     Vec v54;
     f32 box[4];
