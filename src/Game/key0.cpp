@@ -619,7 +619,7 @@ extern "C" BOOL Key_IsOnLift(void* unused, u8* p, f32* rect) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_802C2840(u8* p) {
+extern "C" void Key_RideLift(u8* p) {
     s32 room;
     s32 type;
     u8* firstObj;
@@ -1426,7 +1426,7 @@ extern "C" void fn_802C4498(char* p) {
         key0LinkHere(p);
         break;
     case 2: {
-        fn_802C2840((u8*)p);
+        Key_RideLift((u8*)p);
         if (key0RoomFlag(*(s32*)(p + 4))) {
             if (!*(u8*)(p + 0x2b2)) {
                 vel.y += lbl_80540CD0;
@@ -1454,7 +1454,7 @@ extern "C" void fn_802C4498(char* p) {
         }
         break;
     case 4:
-        fn_802C2840((u8*)p);
+        Key_RideLift((u8*)p);
         *(u8*)(p + 0x2ad) = 0xff;
         if (*(u8*)(p + 0xc4) != 0) {
             *(s32*)(p + 0xb0) = 0;
