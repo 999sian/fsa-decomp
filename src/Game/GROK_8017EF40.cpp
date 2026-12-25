@@ -1334,7 +1334,7 @@ extern "C" void* fn_80181FFC(void* this_, s16 param_2) {
     return this_;
 }
 
-extern "C" void fn_80458F9C(void* p, s32 n);
+extern "C" void Sound_StopBgm(void* p, s32 n);
 extern "C" s32 Game_CountActivePlayers(u8* p);
 extern "C" void fn_80304C10(s32 i, void* p, u32 a, s32 b, s32 c);
 extern "C" void SpriteMgr_LoadSch(void* a, void* b, s32 c, s32 d, s32 e, s32 f);
@@ -1431,7 +1431,7 @@ extern "C" void fn_801820B4(void* actor) {
         *(f32*)(grok + 0x78) = 16.0f;
         *(f32*)(grok + 0x7c) = 16.0f;
         fn_802D7440(GetAreaManager(), 0);
-        fn_80458F9C(gSoundMgr, 0x3c);
+        Sound_StopBgm(gSoundMgr, 0x3c);
         lbl_8053AB70 = 0;
         lbl_80539F98 = 8;
         lbl_80539F9C = 0xb4;

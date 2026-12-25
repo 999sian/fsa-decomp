@@ -83,7 +83,7 @@ extern "C" void fn_801367E0(void* game, s32 a);
 extern "C" void fn_801365C8(void* game, s32 a);
 extern "C" void PlayMenuSound(void* obj, s32 id, s32 a);
 extern "C" void Sound_StartBgm(void* obj, s32 id, s32 a, s32 b);
-extern "C" void fn_80458F9C(void* obj, s32 a);
+extern "C" void Sound_StopBgm(void* obj, s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -248,7 +248,7 @@ void Bfin::state2() {
     if (timer <= 0) {
         if (player == -1) {
             state = 4;
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
             fn_801365C8(lbl_8053AAF8, 0);
             timer = 1;
         } else {
@@ -260,7 +260,7 @@ void Bfin::state2() {
                 }
             }
             state = 3;
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
             fn_801365C8(lbl_8053AAF8, 0);
             timer = 1;
         }

@@ -880,7 +880,7 @@ extern "C" void* fn_802B51C0(void* this_, s16 how) {
 
 extern "C" u8 fn_802DEBA0(void);
 extern "C" void fn_80138B7C(void*);
-extern "C" void fn_80458F9C(void*, s32);
+extern "C" void Sound_StopBgm(void*, s32);
 extern "C" u8 fn_801B7550(void);
 extern "C" s32 RandomInt(s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u32, u32, u32, u32, u32, u32, f32);
@@ -1001,7 +1001,7 @@ extern "C" void fn_802B5360(char* p) {
         Sound_StartBgm(gSoundMgr, 0x1000004, 0, 0);
         break;
     case 3:
-        fn_80458F9C(gSoundMgr, 0x78);
+        Sound_StopBgm(gSoundMgr, 0x78);
         break;
     }
     if (*(s32*)(p + 0x264) != 0) {

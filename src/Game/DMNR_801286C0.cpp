@@ -8,7 +8,7 @@ extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void DemoState_PauseClock(void*);
 extern "C" void fn_801184F0(void*, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
-extern "C" void fn_80458F9C(void*, s32);
+extern "C" void Sound_StopBgm(void*, s32);
 extern "C" void fn_8022FE80(s32, void*, void*, s32, s32);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D9FF4(void*, s32, s32);
@@ -52,7 +52,7 @@ static inline void spawnCase4Inner(void* p) {
     SpawnParticleEffect(*(s32*)((u8*)p + 4), pos, lbl_8053CAE8, 0x33d, 1, 2, 0, 0, 1);
 }
 static inline void spawnCase4(void* p) {
-    fn_80458F9C(gSoundMgr, 0x3c);
+    Sound_StopBgm(gSoundMgr, 0x3c);
     u8* obj = (u8*)getInstance__10ScreenFadeFv();
     obj[1] = 0;
     spawnCase4Inner(p);
@@ -130,7 +130,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
     }
     case 8:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x10e, 0, 2, 0, 0, 0x3c, 0);
-        fn_80458F9C(gSoundMgr, 0x96);
+        Sound_StopBgm(gSoundMgr, 0x96);
         break;
     case 9: {
         s32 eventHandle = fn_801F7A08(GetActorPool(), 'SEV2');
@@ -215,7 +215,7 @@ extern "C" void fn_801183BC(void* p);
 extern "C" void fn_8022FE80(s32 a, void* b, void* c, s32 d, s32 e);
 extern "C" s32 fn_803865B8(s32 a);
 extern "C" void fn_80388EEC(s32 a);
-extern "C" void fn_80458F9C(void* p, s32 x);
+extern "C" void Sound_StopBgm(void* p, s32 x);
 extern "C" void fn_801186B0(void* p, s32 x);
 extern "C" void* gSoundMgr;
 extern "C" const f32 lbl_8053CAF8;
@@ -262,7 +262,7 @@ extern "C" void fn_80128CCC(char* p) {
     switch (*(s32*)(p + 0x230)) {
     case 0:
         if (*(u8*)GetDemoState() == 0) {
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
             fn_801186B0(GetDemoState(), 0xc);
         }
         break;

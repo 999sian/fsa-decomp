@@ -30,7 +30,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_80458F04(void*, u32);
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
-extern "C" void fn_80458F9C(void*, s32);
+extern "C" void Sound_StopBgm(void*, s32);
 extern "C" void fn_802D7970(void*, s32);
 extern "C" void* GetAreaManager(void);
 extern "C" void* gSoundMgr;
@@ -227,9 +227,9 @@ extern "C" void fn_802E5CA8(char* p) {
         }
     } else if (*(s32*)(p + 0x254) != *(s32*)(p + 4)) {
         s32 free = 1;
-        n = ((BgmnActorList*)GetActorPool())->mCount;
-        for (j = 0; j < n; j++) {
-            char* o = ((BgmnActorList*)GetActorPool())->mActors[j];
+        s32 n2 = ((BgmnActorList*)GetActorPool())->mCount;
+        for (j = 0; j < n2; j++) {
+            char* o = ((BgmnActorList*)GetActorPool())->mActors[(int)j];
             if (o != 0 && j != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
                 if (*(u16*)(o + 0x94) != 0xffff) {
                     free = 0;
@@ -308,7 +308,7 @@ extern "C" void fn_802E5CA8(char* p) {
                         fn_802D7970(GetAreaManager(), id);
                     }
                 } else {
-                    fn_80458F9C(gSoundMgr, 0x3c);
+                    Sound_StopBgm(gSoundMgr, 0x3c);
                 }
                 if (*(s32*)(p + 0x240) == 3 || *(s32*)(p + 0x240) == 4) {
                     *(u8*)(p + 0x11c) = 0;

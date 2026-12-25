@@ -814,7 +814,7 @@ extern "C" void fn_8017EC70(f32*, f32);
 extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
 extern const f32 lbl_8053E2FC, lbl_8053E300, lbl_8053E304, lbl_8053E308, lbl_8053E30C, lbl_8053E310, lbl_8053E314, lbl_8053E318;
-extern "C" void fn_80458F9C(void*, s32);
+extern "C" void Sound_StopBgm(void*, s32);
 extern "C" void* fn_8018A5F0();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void fn_803B8C74(u8);
@@ -1121,7 +1121,7 @@ case 13:
     for (s32 player = 0; player < 4; ++player) fn_80230C6C(player);
     self[0x2a5] = 1;
     fn_80196E00();
-    fn_80458F9C(fn_8018A6AC(), 60);
+    Sound_StopBgm(fn_8018A6AC(), 60);
     SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x6d, 0, 0, 0, 0, 1, lbl_8053E298);
     *(s32*)(self + 0x238) = 0;
     *(s32*)(self + 0x264) = 0;

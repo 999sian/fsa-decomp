@@ -553,7 +553,7 @@ extern "C" void* fn_801AA464(char* this_, s16 freeFlag) {
 }
 
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
-extern "C" void fn_80458F9C(void*,s32);
+extern "C" void Sound_StopBgm(void*,s32);
 
 struct TtatBox {
     f32 left, top, right, bottom;
@@ -707,7 +707,7 @@ extern "C" void fn_801AA508(TtatWork* actor) {
         if (actor->kind == 0 || lbl_8053ABD0 != 0) {
             actor->state = TTAT_PICK_DIRECTION;
         } else if (lbl_8053ABD0 == 0) {
-            fn_80458F9C(gSoundMgr, 60);
+            Sound_StopBgm(gSoundMgr, 60);
             actor->state = TTAT_INIT;
             lbl_8053ABD0++;
         }

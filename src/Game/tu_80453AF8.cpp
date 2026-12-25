@@ -61,7 +61,7 @@ extern "C" u8 fn_80402940(void*, s32, s32, f32, f32);
 extern "C" u32 Pad_IsRepeated(void*, s32, s32);
 extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" void PlayMenuSound(void*, s32, s32);
-extern "C" void fn_80458F9C(void*, s32);
+extern "C" void Sound_StopBgm(void*, s32);
 extern "C" void MsgWindow_Open(void*, s32, s32, u8*);
 extern "C" void fn_80431174(void*, u8);
 extern "C" s32 fn_80431740(void*);
@@ -278,13 +278,13 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         if (((u8*)self)[0x55] == 0) {
             if (self->selected == 1) {
                 PlayMenuSound(gSoundMgr, 0xc, -1);
-                fn_80458F9C(gSoundMgr, 0);
+                Sound_StopBgm(gSoundMgr, 0);
                 Sound_Resume(gSoundMgr);
                 *(s32*)(((u8*)self) + 0x58) = 6;
             } else {
                 *(s32*)(((u8*)self) + 0x58) = 2;
                 PlayMenuSound(gSoundMgr, 0xc, -1);
-                fn_80458F9C(gSoundMgr, 0);
+                Sound_StopBgm(gSoundMgr, 0);
                 Sound_Resume(gSoundMgr);
             }
         } else {

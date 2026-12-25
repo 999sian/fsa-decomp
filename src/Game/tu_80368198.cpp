@@ -9,7 +9,7 @@
 #include "JSystem/JUtility/JUTVideo.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
 extern "C" void Sound_StartBgm(void*,u32,s32,s32);
-extern "C" void fn_80458F9C(void*,int);
+extern "C" void Sound_StopBgm(void*,int);
 extern void* gSoundMgr;
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s16 fn_8023CBC0(s32);
@@ -653,7 +653,7 @@ void Unk8036C300::state1() {
                 fn_80230498(i, &pos, angle, 0, -128, -128, 1);
             }
             if (*(s32*)((u8*)GetDemoState() + 8) == 440) {
-                fn_80458F9C(gSoundMgr, 60);
+                Sound_StopBgm(gSoundMgr, 60);
             }
             break;
         case 23:
@@ -992,7 +992,7 @@ void Unk8036C300::state0() {
             u16 angle=fn_8023CBC0(i);
             fn_80230498(i,&loopPos,angle,0,-128,-128,1);
         }
-        if(*(s32*)((char*)GetDemoState()+8)==0x1b8)fn_80458F9C(gSoundMgr,60);
+        if(*(s32*)((char*)GetDemoState()+8)==0x1b8)Sound_StopBgm(gSoundMgr,60);
         break;
     case 4:
         fn_801CD950((f32*)(self+0x284),0.02f,0.0004f);
@@ -1905,7 +1905,7 @@ extern "C" void* fn_8036C69C(void* this_, short how) {
 
 extern "C" void fn_8010E074(void* this_);
 extern "C" void fn_801D267C(void* p);
-extern "C" void fn_80458F9C(void* p, int n);
+extern "C" void Sound_StopBgm(void* p, int n);
 extern void* gSoundMgr;
 extern "C" void __ct__Q29JGeometry8TVec3_f_Fv();
 #include "PowerPC_EABI_Support/Runtime/MWCPlusPlusLib.h"
@@ -1987,7 +1987,7 @@ extern "C" u8* fn_8036C750(u8* this_)
             *(void**)(this_ + k) = z2;
         }
     }
-    fn_80458F9C(gSoundMgr, 0x3c);
+    Sound_StopBgm(gSoundMgr, 0x3c);
     return this_;
 }
 #pragma opt_propagation reset

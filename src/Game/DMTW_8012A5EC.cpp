@@ -848,7 +848,7 @@ extern f32 lbl_8053CC10;
 extern f32 lbl_8053CC14;
 extern f32 lbl_8053CC18;
 extern "C" void fn_8037AE00(s32);
-extern "C" s32 fn_80458F9C(s32 mgr, s32 handle);
+extern "C" s32 Sound_StopBgm(s32 mgr, s32 handle);
 extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 
 static inline void clearDmtwEffects(char* p) {
@@ -913,7 +913,7 @@ extern "C" void fn_8012C914(char* this_) {
     *(f32*)(this_ + 0x6c) = 8.0f;
     u32 bgm = *(u32*)(gSoundMgr + 0x58);
     if (bgm != 0x100001c) {
-        fn_80458F9C(gSoundMgr, 0x3c);
+        Sound_StopBgm(gSoundMgr, 0x3c);
         *(s32*)(this_ + 0x258) = 0x3c;
     }
     clearDmtwEffects(this_);

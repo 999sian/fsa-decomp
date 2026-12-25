@@ -48,7 +48,7 @@ static const u16 sVariantEffectsC[7] = {0x2af, 0x2be, 0x2b5, 0x2b2, 0x2bb, 0x2b8
 static const u16 sVariantEffectsD[7] = {0x2b0, 0x2bf, 0x2b6, 0x2b3, 0x2bc, 0x2b9, 0x2c2};
 static const u16 sVariantEffectsE[7] = {0x2b1, 0x2c0, 0x2b7, 0x2b4, 0x2bd, 0x2ba, 0x2c3};
 extern "C" s32 gSoundMgr;
-extern "C" void fn_80458F9C(s32, s32);
+extern "C" void Sound_StopBgm(s32, s32);
 extern "C" f32 lbl_8053C680;
 extern "C" f32 lbl_8053C6B8;
 extern "C" f32 lbl_8053C6BC;
@@ -746,7 +746,7 @@ extern "C" void fn_80114C98(char* actor) {
             fn_80230498(playerIndex, &playerPosition, (u16)fn_8023CBC0(playerIndex), (u8)emitterIndex, -0x80, -0x80, 1);
         }
         if (*(s32*)((char*)GetDemoState() + 8) == 0x1b8) {
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
         }
         emitter = (char*)fn_8016A3AC();
         if (*(u8*)(emitter + 0x1ef) == 0 && *(u32*)(actor + 0x2e4) == 0) {
@@ -997,7 +997,7 @@ struct fn_80115590_Arrays {
     s32 a2e8[2];
 };
 extern "C" void fn_801D267C(void*);
-extern "C" void fn_80458F9C(s32, s32);
+extern "C" void Sound_StopBgm(s32, s32);
 static inline void clearEffectSlots(char* self, s32& i) {
     s32 offset = 0;
     for (i = 0; i < 7; offset += 4, i++) {
@@ -1044,7 +1044,7 @@ extern "C" void* fn_80115590(char* self) {
     *(s32*)(self + 0x2a4) = 0;
     *(s32*)(self + 0x2e4) = 0;
     clearEffectSlots(self, i);
-    fn_80458F9C(gSoundMgr, 0x3c);
+    Sound_StopBgm(gSoundMgr, 0x3c);
     return self;
 }
 #pragma pop

@@ -59,7 +59,7 @@ extern "C" const s16 gWartPartFormationOffsets[48 * 2];
 extern "C" const s16 gWartArmOffsets[];
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void fn_800FA6B0(void* p);
-extern "C" void fn_80458F9C(void* p, s32 x);
+extern "C" void Sound_StopBgm(void* p, s32 x);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern void* gSoundMgr;
@@ -1890,7 +1890,7 @@ extern "C" void fn_800FCF80(u8* this_) {
     Actor_PlaySound(this_, 0x40026, 0);
     *(s32*)(this_ + 0x280) = 9;
     fn_800FA6B0(this_);
-    fn_80458F9C(gSoundMgr, 0x3c);
+    Sound_StopBgm(gSoundMgr, 0x3c);
     s32 off;
     s32 n;
     n = 0;

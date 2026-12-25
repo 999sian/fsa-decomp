@@ -72,7 +72,7 @@ extern "C" u8 fn_802349EC(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_80230FD0(s32 idx, s32 v);
-extern "C" void fn_80458F9C(void* mgr, s32 v);
+extern "C" void Sound_StopBgm(void* mgr, s32 v);
 extern "C" void fn_80458F04(void* mgr, s32 v);
 extern "C" void AnmSeqCtrl_SetSeq(void* this_, s32 a, s32 b, s32 c);
 extern "C" void* GetAreaManager();
@@ -107,7 +107,7 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
                 fn_80230498(k, (s32)GetPlayerPosition(k), 0x3e, 0xff, -0x80, -0x80, 1);
             }
         }
-        fn_80458F9C(gSoundMgr, 0);
+        Sound_StopBgm(gSoundMgr, 0);
         fn_80458F04(gSoundMgr, 0x1000001);
         break;
     case 2:

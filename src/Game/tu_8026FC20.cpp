@@ -2451,7 +2451,7 @@ s32 fn_80236228(s32);
 s32 Game_CountActivePlayers(void*);
 s32 fn_801F6718(void*, s32, s32, void*, s32, s32);
 void* fn_80246D1C(char*, s32);
-void fn_80458F9C(void*, s32);
+void Sound_StopBgm(void*, s32);
 extern void* gSoundMgr;
 Vec* fn_8023E7B0(s32);
 s32 GetPlayerRoom(s32);
@@ -2660,7 +2660,7 @@ void fn_80277F98(char* p) {
                     U8(lbl_80529DEC, 0x253) = 1;
                 }
                 if (PTR(gSoundMgr, 0x58) != NULL) {
-                    fn_80458F9C(gSoundMgr, 0x14);
+                    Sound_StopBgm(gSoundMgr, 0x14);
                 }
             }
         }

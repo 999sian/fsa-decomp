@@ -360,7 +360,7 @@ extern "C" u8 fn_801C0FEC(void* rec, void* pos, f32* out);
 extern "C" u8 fn_801CD228(void* room);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
-extern "C" void fn_80458F9C(void* p, s32 x);
+extern "C" void Sound_StopBgm(void* p, s32 x);
 extern void* gSoundMgr;
 extern "C" void fn_80214E50(void* p);
 extern "C" void fn_801C8BC4(u8* this_, s32 a);
@@ -466,7 +466,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         break;
     case 1:
         if (fn_801F68E0(GetActorPool()) != 0) {
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
             *(u16*)fn_801C0D70() |= 8;
         }
         break;

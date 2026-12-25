@@ -1084,7 +1084,7 @@ extern "C" void Dgtl_UpdateJoints(char* p, s32 mode) {
 #pragma opt_propagation on
 extern "C" void fn_802D7440(void* p, s32 x);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_80458F9C(void* p, s32 x);
+extern "C" void Sound_StopBgm(void* p, s32 x);
 extern "C" u8 sincosTable___5JMath[];
 extern "C" const f32 lbl_8053D0D0;
 extern "C" const f32 lbl_8053D0D4;
@@ -1294,7 +1294,7 @@ extern "C" void fn_8014A5F4(char* this_) {
         lbl_80539F5C = -1;
         lbl_8053AB34 = 0;
         lbl_8053AB38 = obj->room;
-        fn_80458F9C(gSoundMgr, 60);
+        Sound_StopBgm(gSoundMgr, 60);
         lbl_8053AB30 = 0;
         obj->state = DGTL_STATE_INTRO_START;
         lbl_8053AB30 = lbl_8053AB30 + 1;

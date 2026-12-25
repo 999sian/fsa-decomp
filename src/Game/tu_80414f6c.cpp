@@ -55,7 +55,7 @@ extern "C" char* getStringPtr__10J2DTextBoxCFv(void*);
 extern "C" JGeometry::TBox2f* getBounds__7J2DPaneFv(void*);
 extern "C" char* strcpy(char*,const char*);
 extern "C" void PlayMenuSound(void*,s32,s32);
-extern "C" void fn_80458F9C(void*,s32);
+extern "C" void Sound_StopBgm(void*,s32);
 extern "C" void* Pad_IsRepeated(void*,s32,s32);
 extern "C" void fn_8042EDAC(void*,s32,s32);
 
@@ -314,7 +314,7 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=5)gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=1;else gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=0;
 *(s32*)(lbl_80529DEC+0x128)=selected/4;*(s32*)(lbl_80529DEC+0x12c)=selected%4;
-fn_80458F9C(gSoundMgr,10);PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0xe0)=7;
+Sound_StopBgm(gSoundMgr,10);PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0xe0)=7;
 lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=1;
 
         return;
@@ -328,7 +328,7 @@ lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=1;
 
         if(selected<10){
             if(*(u16*)(p+0x106)&(u16)(1<<selected)){*(s32*)(lbl_80529DEC+0x128)=selected/4;*(s32*)(lbl_80529DEC+0x12c)=selected%4;
-fn_80458F9C(gSoundMgr,10);PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0xe0)=7;
+Sound_StopBgm(gSoundMgr,10);PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0xe0)=7;
 lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=0;
 }
             else {fn_8042EDAC(lbl_8053AEC4,0x102,0);p[0x10a]=0;p[0x109]=2;}

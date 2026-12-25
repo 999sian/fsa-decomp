@@ -1363,7 +1363,7 @@ extern s32 lbl_80539FC8;
 extern s32 lbl_80539FCC;
 extern s32 lbl_80539FD0;
 extern void* gSoundMgr;
-extern "C" void fn_80458F9C(void* a, s32 b);
+extern "C" void Sound_StopBgm(void* a, s32 b);
 extern u8 lbl_804C18B8[0xC];
 extern const f32 lbl_8053E190;
 extern const f32 lbl_8053E1C4;
@@ -1875,7 +1875,7 @@ extern "C" void fn_8018E5E4(char* this_) {
         *(f32*)(this_ + 0x64) = -40.0f;
         *(f32*)(this_ + 0x68) = 42.0f;
         *(f32*)(this_ + 0x6c) = 40.0f;
-        fn_80458F9C(gSoundMgr, 0x3c);
+        Sound_StopBgm(gSoundMgr, 0x3c);
         *(s32*)(this_ + 0x230) = 0;
     } else {
         *(f32*)(this_ + 0x60) = -8.0f;

@@ -106,7 +106,7 @@ extern "C" void* gSoundMgr;
 extern "C" u8 lbl_804A28C4[];
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
-extern "C" void fn_80458F9C(void* p, s32 a);
+extern "C" void Sound_StopBgm(void* p, s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -2166,7 +2166,7 @@ extern "C" void fn_8019C8A4(u8* actor) {
         gFormationReadyCount = 0;
         gFormationPhase = 0;
         fn_802D7440(GetAreaManager(), 0);
-        fn_80458F9C(gSoundMgr, 0x3c);
+        Sound_StopBgm(gSoundMgr, 0x3c);
         {
             s32 limitHandle = Actor_CreateByID(GetActorPool(), 'LIMT', *(s32*)(self + 4), self + 0xc, 0, -1, -1);
             *(s32*)(self + 0x260) = limitHandle;

@@ -1095,7 +1095,7 @@ void fn_8013B4C0(void*);
 void fn_80438E10(void*, s32);
 void MsgMgr_Update(void);
 void fn_8037A174(void*);
-void fn_80458F9C(void*, s32);
+void Sound_StopBgm(void*, s32);
 void fn_802DBD60(void*);
 void fn_802DB6F0(void*);
 void fn_802DA8DC(void*);
@@ -1491,7 +1491,7 @@ extern "C" void fn_80137300(char* this_) {
                 } else {
                     tu80134SetNext(this_, 1);
                     fn_8013B4C0(lbl_8053AB10);
-                    fn_80458F9C(*(void**)(this_ + 0xa0), 10);
+                    Sound_StopBgm(*(void**)(this_ + 0xa0), 10);
                 }
             } else if (fn_8037A120() == 8 || fn_8037A120() == 9) {
                 if (*(u8*)(lbl_8053AAF8 + 0x7e) != 0) {
@@ -1512,7 +1512,7 @@ extern "C" void fn_80137300(char* this_) {
                     }
                     tu80134SetNext(this_, 6);
                     fn_8013B4C0(lbl_8053AB10);
-                    fn_80458F9C(*(void**)(this_ + 0xa0), 10);
+                    Sound_StopBgm(*(void**)(this_ + 0xa0), 10);
                 } else {
                     if (lbl_80529DEC[0x237] == 8) {
                         lbl_80529DEC[0x237] = 7;
@@ -1521,7 +1521,7 @@ extern "C" void fn_80137300(char* this_) {
                     }
                     tu80134SetNext(this_, 6);
                     fn_8013B4C0(lbl_8053AB10);
-                    fn_80458F9C(*(void**)(this_ + 0xa0), 10);
+                    Sound_StopBgm(*(void**)(this_ + 0xa0), 10);
                 }
             }
             break;
@@ -1610,7 +1610,7 @@ extern "C" void fn_80137300(char* this_) {
         } else if (st == 4) {
             *(s32*)(this_ + 0x58) = 0;
         } else if (st == 5) {
-            fn_80458F9C(*(void**)(this_ + 0xa0), 10);
+            Sound_StopBgm(*(void**)(this_ + 0xa0), 10);
             if (fn_802B1DB0(lbl_8053ACA8)) {
                 fn_804595E4(*(void**)(this_ + 0xa0), 0);
             } else {

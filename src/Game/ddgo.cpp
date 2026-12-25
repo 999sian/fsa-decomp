@@ -616,7 +616,7 @@ extern "C" void fn_801ACFF4(char* t) {
 }
 extern "C" void fn_801AE5AC(void* this_);
 extern void* gSoundMgr;
-extern "C" void fn_80458F9C(void* a, u32 b);
+extern "C" void Sound_StopBgm(void* a, u32 b);
 extern "C" void fn_801AE32C(void* this_) {
     char* t = (char*)this_;
     u32* seed;
@@ -711,7 +711,7 @@ extern "C" void fn_801AE32C(void* this_) {
         break;
     case 2:
         if (lbl_8053ABE0 == 0) {
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
             *(s32*)(t + 0x230) = 0;
             lbl_8053ABE0++;
         } else {

@@ -590,7 +590,7 @@ extern "C" void fn_801B2138(void* thisObj, s32 param) {
 }
 
 extern char* gSoundMgr;
-extern "C" s32 fn_80458F9C(void* mgr, s32 id);
+extern "C" s32 Sound_StopBgm(void* mgr, s32 id);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
 extern "C" void* getInstance__10ScreenFadeFv(void);
@@ -620,7 +620,7 @@ extern "C" void fn_801B2394(u8* this_) {
     *(s32*)(this_ + 0x23C) = 0;
     *(s32*)(this_ + 0x250) = 0;
     *(s32*)(this_ + 0x254) = -1;
-    fn_80458F9C(gSoundMgr, 0x3C);
+    Sound_StopBgm(gSoundMgr, 0x3C);
     *(s32*)(this_ + 0x98) = 2;
     fn_801B2138(this_, *(s32*)(this_ + 0x250));
     ZLD3_copyPos(this_, 0x264);

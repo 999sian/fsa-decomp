@@ -3058,7 +3058,7 @@ extern "C" void fn_802F601C(void* handle, f32* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" void fn_801F6884();
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void fn_80138B7C(void* mgr);
-extern "C" void fn_80458F9C(void* a, u32 b);
+extern "C" void Sound_StopBgm(void* a, u32 b);
 
 struct V09Rng { u8 pad[0xB4]; u32 seed; };
 inline void v09Set(Vec* v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
@@ -3139,7 +3139,7 @@ extern "C" u32 v09__5ActorFv(Actor* actor, f32 offsetX, f32 offsetY, f32 spread)
         if ((actor->mActorId == 'BWRT' && actor->field_90 == 1) || actor->mActorId == 'GROK') {
             fn_80138B7C(lbl_8053AAF8);
         } else {
-            fn_80458F9C(gSoundMgr, 0x3C);
+            Sound_StopBgm(gSoundMgr, 0x3C);
         }
     }
     return 1;

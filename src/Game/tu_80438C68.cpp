@@ -88,7 +88,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, s32 id, void* pos, u32 arg5
 extern "C" u8 fn_8022ADB0(void);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8043D67C(void* a, s32 b, s32 c, u8 d);
-extern "C" void fn_80458F9C(void* a, u32 b);
+extern "C" void Sound_StopBgm(void* a, u32 b);
 extern "C" void fn_802B7CD8(void* p);
 extern "C" void* lbl_8053AED0;
 extern "C" void* gSoundMgr;
@@ -146,7 +146,7 @@ extern "C" void fn_80438C68(u8* p) {
             *(s32*)(p + 0x38) += 1;
             p[0x58] = 3;
             p[0x40] = 5;
-            fn_80458F9C(gSoundMgr, 0x14);
+            Sound_StopBgm(gSoundMgr, 0x14);
             n = *(s32*)((u8*)GetActorPool() + 0x1008);
             i = 0;
             for (off = 0; i < n; off += 4, i++) {
@@ -235,7 +235,7 @@ extern "C" u32 fn_80438E94(u8* p) {
                 ((J2DPane*)*(void**)(p + 4))->search('Pblk')->setAlpha(c);
                 p[0x40] = 1;
                 *(s16*)(p + 0x56) = 1;
-                fn_80458F9C(gSoundMgr, 0x14);
+                Sound_StopBgm(gSoundMgr, 0x14);
             }
         }
         break;
@@ -568,10 +568,11 @@ static inline void fn_80439B28_body(u8* p) {
 }
 
 extern "C" void** fn_80439B28(void** this_, s16 flag) {
-    if (this_ != 0) {
-        u8* p = (u8*)this_;
-        int i;
-        u8* q;
+    int i;
+    u8* q;
+    void* zero;
+    u8* p = (u8*)this_;
+    if (p != 0) {
         *(void**)p = lbl_804B17A0;
         void* p1 = *(void**)(p + 4);
         if (p1 != 0) {
@@ -587,11 +588,12 @@ extern "C" void** fn_80439B28(void** this_, s16 flag) {
         if (p3 != 0) {
             ((Slot0*)p3)->slot0(1);
         }
-        *(void**)(p + 0x34) = 0;
+        zero = 0;
+        *(void**)(p + 0x34) = zero;
         for (i = 0, q = p; i < 8; i++, q += 4) {
             if (*(void**)(q + 0xc) != 0) {
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(getEmitterManager(), *(void**)(q + 0xc));
-                *(void**)(q + 0xc) = 0;
+                *(void**)(q + 0xc) = zero;
             }
         }
         if (*(void**)(p + 0x2c) != 0) {

@@ -83,7 +83,7 @@ extern "C" void* GetAreaManager();
 extern "C" void fn_802D9FF4(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
 extern "C" u8 fn_8022B7C4(s32);
-extern "C" void fn_80458F9C(void*,s32);
+extern "C" void Sound_StopBgm(void*,s32);
 #pragma opt_propagation off
 extern "C" void fn_80179388(Actor* this_) {
  u8* p=(u8*)this_;
@@ -200,7 +200,7 @@ extern "C" void fn_80179388(Actor* this_) {
     if(!fn_801F68E0(GetActorPool())) {(*(s32*)(p+0x320))=1;return;}
     (*(s32*)(p+0x320))=0;(*(s32*)(p+0x310))=1;
    }
-   if((*(s32*)(p+0x328))!=0){fn_80458F9C(gSoundMgr,60);(*(s32*)(p+0x300))=0x104;}else (*(s32*)(p+0x300))=100;
+   if((*(s32*)(p+0x328))!=0){Sound_StopBgm(gSoundMgr,60);(*(s32*)(p+0x300))=0x104;}else (*(s32*)(p+0x300))=100;
    (*(s32*)(p+0x2f8))=6;
   }else if((*(s32*)(p+0x2f8))!=7 && (*(s32*)(p+0x2f8))!=8 && lbl_8053AB68==(*(s32*)(p+0x4)) && (lbl_80539F84>=0 || lbl_804C0EA0.x!=lbl_8053DC28 || lbl_804C0EA0.y!=lbl_8053DC28)) {
    lbl_80539F84=1;(*(f32*)(p+0x364))=(*(f32*)(p+0xc));(*(f32*)(p+0x368))=(*(f32*)(p+0x10));(*(f32*)(p+0x36c))=(*(f32*)(p+0x14));(*(s32*)(p+0x31c))=0;(*(s32*)(p+0x2f8))=7;

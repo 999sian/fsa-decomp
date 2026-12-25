@@ -610,7 +610,7 @@ struct GnmaRandom {
 };
 
 extern "C" u8* GetAreaManager(void);
-extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
+extern "C" s32 Sound_StopBgm(void* mgr, s32 handle);
 extern void* gSoundMgr;
 extern const f32 lbl_8053E758;
 extern const f32 lbl_8053E75C;
@@ -726,7 +726,7 @@ extern "C" void Gnma_Init(char* this_) {
         }
         gnma->mState = 1;
         if (gnma->mKind == GNMA_KIND_BIG_A && gGnmaBigCount == 0) {
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
             gGnmaBigCount++;
             gnma->mState = 0;
         }
@@ -744,7 +744,7 @@ extern "C" void Gnma_Init(char* this_) {
         gnma->mAnimFrame = 0x13;
         gnma->mState = 8;
         if (gnma->mKind == GNMA_KIND_BIG_B && gGnmaBigCount == 0) {
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
             gGnmaBigCount++;
             gnma->mState = 7;
         }

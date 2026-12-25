@@ -22,7 +22,7 @@ extern "C" {
 }
 extern "C" void fn_801D1C18(void* subObj);
 extern void* gSoundMgr;
-extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
+extern "C" s32 Sound_StopBgm(void* mgr, s32 handle);
 extern "C" void fn_801D7874(void* slot);
 extern "C" void fn_8021BD18(void* subObj, s32 arg);
 extern "C" void fn_801D789C(void* child);
@@ -433,7 +433,7 @@ extern "C" void fn_801D5390(u8* this_) {
 }
 
 extern "C" s32 fn_801D652C(void) {
-    return fn_80458F9C(gSoundMgr, 0x3c);
+    return Sound_StopBgm(gSoundMgr, 0x3c);
 }
 
 extern "C" void ItemBase_Init(void*);

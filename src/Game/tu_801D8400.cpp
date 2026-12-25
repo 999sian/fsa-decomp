@@ -48,7 +48,7 @@ struct ActorSlot37 {
     virtual void slot37();
 };
 extern void* gSoundMgr;
-extern "C" s32 fn_80458F9C(void* mgr, s32 handle);
+extern "C" s32 Sound_StopBgm(void* mgr, s32 handle);
 
 extern "C" void fn_801D8400(void* this_) {
     s32 state = *(s32*)((char*)this_ + 0x248);
@@ -87,7 +87,7 @@ extern "C" void fn_801D89BC(void* this_) {
 }
 
 extern "C" s32 fn_801DA0FC(void) {
-    return fn_80458F9C(gSoundMgr, 0x3c);
+    return Sound_StopBgm(gSoundMgr, 0x3c);
 }
 
 #include "JSystem/JGeometry/Vec.h"

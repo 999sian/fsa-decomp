@@ -3645,7 +3645,7 @@ extern "C" void fn_803B5378(u8* p) {
     m->screens[m->cur]->search(0x00506d6d776b3032ULL)->hide();
 }
 
-extern "C" void fn_80458F9C(void* mgr, s32 handle);
+extern "C" void Sound_StopBgm(void* mgr, s32 handle);
 extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
 extern void* sManager__8JUTVideo;
 #pragma opt_propagation off
@@ -3779,7 +3779,7 @@ extern "C" void fn_803B6768(u8* screen) {
     *(u8*)(screen + 0x4c1) = 1;
     *(s32*)(screen + 0x440) = 0x80;
     if (*(s32*)(lbl_80529DEC + 0x118) == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
-        fn_80458F9C(gSoundMgr, 0x3c);
+        Sound_StopBgm(gSoundMgr, 0x3c);
     } else if (*(u8*)(screen + 0x4c0) == 5) {
         Sound_StartBgm(gSoundMgr, 0x100002f, 0, 0);
     } else {

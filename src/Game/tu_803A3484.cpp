@@ -14,7 +14,7 @@ extern "C" u8 fn_802B1DCC(void*);
 extern "C" void* lbl_8053ACA8;
 extern "C" void OSSetProgressiveMode(u32);
 extern "C" void PlayMenuSound(void*,s32,s32);
-extern "C" void fn_80458F9C(void*,s32);
+extern "C" void Sound_StopBgm(void*,s32);
 extern "C" void* SpawnParticleEffect(s32,Vec*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" f32 lbl_805432E4,lbl_805432F0,lbl_805432F4,lbl_805432DC,lbl_805432F8;
 extern "C" s32 fn_8030AAF4(s32);
@@ -131,10 +131,10 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+0x58)!=0x1000006)Sound_StartBgm(gSoun
     if(lbl_80529DEC[0x238]==255){
         if(lbl_80529DEC[0x249]!=0) {
             if((fn_8030A308(lbl_8053AD30,fn_8030AAF4(0))||fn_8030A388(lbl_8053AD30,fn_8030AAF4(0))) && *(s16*)(p+0x82)<=0 && Pad_IsTriggered(lbl_8053AD30,0x1100,1)){
-                PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0x154)=2;fn_80458F9C(gSoundMgr,60);*(s32*)(lbl_80529DEC+0x1a0)=60;*(s16*)(p+0x6e)=3;
+                PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0x154)=2;Sound_StopBgm(gSoundMgr,60);*(s32*)(lbl_80529DEC+0x1a0)=60;*(s16*)(p+0x6e)=3;
             }else{
                 ++*(s32*)(p+0x60);
-                if(*(s32*)(p+0x60)==*(s16*)(lbl_8050DB0C+0x236)+7440)fn_80458F9C(gSoundMgr,60);
+                if(*(s32*)(p+0x60)==*(s16*)(lbl_8050DB0C+0x236)+7440)Sound_StopBgm(gSoundMgr,60);
                 else if(*(s32*)(p+0x60)>=*(s16*)(lbl_8050DB0C+0x236)+7500){
                     if(fn_80427DB4(*(void**)(p+0x48),*(s32*)(p+0x58)))*(s16*)(p+0x6c)=1;
                     else {fn_80427D94(*(void**)(p+0x48));

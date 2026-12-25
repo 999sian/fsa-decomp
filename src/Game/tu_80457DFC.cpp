@@ -771,7 +771,7 @@ extern "C" void fn_80458F04(Unk80458F04* self, u32 id)
     }
 }
 
-extern "C" void fn_80458F9C(Unk80458F9C* self, u32 fadeout)
+extern "C" void Sound_StopBgm(Unk80458F9C* self, u32 fadeout)
 {
     if (self->m80 != 0) {
         self->m80->stop(fadeout);

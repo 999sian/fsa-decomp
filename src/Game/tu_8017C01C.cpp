@@ -156,7 +156,7 @@ extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
-extern "C" void fn_80458F9C(void*, s32);
+extern "C" void Sound_StopBgm(void*, s32);
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
@@ -299,7 +299,7 @@ extern "C" void fn_8017C40C(char* this_) {
             if (!(u8)fn_8017EB94(box)) {
                 break;
             }
-            fn_80458F9C(gSoundMgr, 0x3c);
+            Sound_StopBgm(gSoundMgr, 0x3c);
             *(s32*)(this_ + 0x250) = 1;
         }
         if (fn_801F68E0(GetActorPool()) == 0) {

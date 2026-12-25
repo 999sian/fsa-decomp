@@ -97,7 +97,7 @@ extern "C" s32 fn_8030AAF4(s32);
 extern "C" u8 AnimTable_IsField0xdcLessThan3(void*, s32);
 extern "C" u8 AnimTable_IsField0xe0LessThan3(void*, s32);
 extern "C" void* Pad_IsTriggered(void*, s32, s32);
-extern "C" void fn_80458F9C(void*, s32);
+extern "C" void Sound_StopBgm(void*, s32);
 extern "C" void Sound_Resume(void*);
 struct Unk80441A1CVt {
     virtual void m0();
@@ -277,13 +277,11 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         break;
     }
     case 2: {
-        PaneState* mp;
-        s32 t;
         menu->timer++;
-        mp = menu->movePane;
-        t = sAnimParams.appearFrames + 2;
-        if ((s32)mp->alphaFrame < t) {
-            mp->alphaFrame++;
+        PaneState* mp = menu->movePane;
+        s32 t = sAnimParams.appearFrames + 2;
+        if (mp->alphaFrame < t) {
+            mp->alphaFrame += 1;
             PaneState_MoveFromCenter(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         }
         if (menu->movePane->alphaFrame >= t) {
@@ -292,13 +290,11 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         break;
     }
     case 3: {
-        PaneState* mp;
-        s32 t;
         menu->timer++;
-        mp = menu->movePane;
-        t = sAnimParams.appearFrames + 2 + sAnimParams.slideFrames;
+        PaneState* mp = menu->movePane;
+        s32 t = sAnimParams.appearFrames + 2 + sAnimParams.slideFrames;
         if (mp->alphaFrame < t) {
-            mp->alphaFrame++;
+            mp->alphaFrame += 1;
             PaneState_MoveFromCenter(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)((t - menu->movePane->alphaFrame) * (t - menu->movePane->alphaFrame)) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
         }
         if (menu->movePane->alphaFrame >= t) {
@@ -392,7 +388,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         if (menu->movePane->alphaFrame > 0) {
             break;
         }
-        fn_80458F9C(gSoundMgr, 0);
+        Sound_StopBgm(gSoundMgr, 0);
         Sound_Resume(gSoundMgr);
         return 1;
     }

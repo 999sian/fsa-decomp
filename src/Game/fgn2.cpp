@@ -192,7 +192,7 @@ extern "C" void* fn_8017EC5C(void*, f32, f32, f32, f32);
 extern "C" void fn_8017EC38(void*, void*);
 extern "C" void fn_80154558(void*, void*);
 extern "C" u8 fn_8017EB94(void*);
-extern "C" void fn_80458F9C(void*, s32);
+extern "C" void Sound_StopBgm(void*, s32);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8017EB44(void*);
 extern "C" void fn_8017EB1C(f32);
@@ -318,7 +318,7 @@ extern "C" void fn_80187530(char* this_) {
             if (!fn_8017EB94(box)) break;
         }
         if ((s32)fn_8018A660() == 0) break;
-        if (!lbl_80539FBC) fn_80458F9C(fn_8018A6AC(), 0x3c);
+        if (!lbl_80539FBC) Sound_StopBgm(fn_8018A6AC(), 0x3c);
         fn_8022ADE4();
         *(f32*)(this_ + 0x280) = lbl_8053E010;
         *(s32*)(this_ + 0x26c) = 0;

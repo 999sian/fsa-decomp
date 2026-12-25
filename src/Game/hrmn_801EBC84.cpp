@@ -551,7 +551,7 @@ extern "C" void Hrmn_CheckFinishLine(char* minigame) {
 extern "C" void* Actor_GetDirToPlayer(void* p, void* pos, s32 a, s32 b);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-extern "C" void fn_80458F9C(void* a, s32 b);
+extern "C" void Sound_StopBgm(void* a, s32 b);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_802D8050(void* cfg, s32 id, s32 a, s32 b);
 extern "C" u8 fn_80236B50(s32 i);
@@ -597,7 +597,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
         break;
     case 6:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 0, 0, 0);
-        fn_80458F9C(gSoundMgr, 0x3c);
+        Sound_StopBgm(gSoundMgr, 0x3c);
         break;
     case 7: {
         remainingOrIndex = *(s32*)(minigame + 0x2ac);
@@ -675,7 +675,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
     }
     case 12:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 0, 0, 0);
-        fn_80458F9C(gSoundMgr, 0x3c);
+        Sound_StopBgm(gSoundMgr, 0x3c);
         break;
     case 13: {
         countOrFlag = *(s32*)(minigame + 0x2ac);

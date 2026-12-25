@@ -650,7 +650,7 @@ extern "C" const f32 lbl_8054361C;
 extern "C" s32 Pad_IsTriggered(s32 a, s32 b, s32 c);
 extern "C" s32 Pad_IsRepeated(s32 a, s32 b, s32 c);
 extern "C" void PlayMenuSound(s32 a, s32 b, s32 c);
-extern "C" void fn_80458F9C(s32 a, s32 b);
+extern "C" void Sound_StopBgm(s32 a, s32 b);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 // Handle mode confirmation and cancellation, updating the choice panes and cursor timers.
 extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
@@ -680,7 +680,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             } else if (menu->selectedMode == 2) {
                 menu->transitionProgress = lbl_80543604;
                 menu->transitionState = FSA_MODE_MENU_THIRD_MODE_TRANSITION;
-                fn_80458F9C(gSoundMgr, 0x3c);
+                Sound_StopBgm(gSoundMgr, 0x3c);
             }
             u8* savedSettings = lbl_80529DEC;
             savedSettings[FSA_MODE_MENU_SAVED_MODE_OFFSET] = menu->selectedMode;

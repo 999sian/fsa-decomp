@@ -208,7 +208,7 @@ extern "C" void fn_803B7F6C(u8* this_) {
 
 extern "C" void fn_8013A884(u32* color);
 extern "C" void fn_80128C58(s32 val);
-extern "C" void fn_80458F9C(void* obj, s32 a);
+extern "C" void Sound_StopBgm(void* obj, s32 a);
 extern "C" void Sound_StartBgm(void* obj, s32 id, s32 a, s32 b);
 extern void* gSoundMgr;
 extern "C" void fn_803B8188(u8* this_) {
@@ -252,7 +252,7 @@ extern "C" void fn_803B8188(u8* this_) {
     this_[0x295] = 1;
     *(s32*)(this_ + 0x280) = 0x80;
     if (*(s32*)(lbl_80529DEC + 0x118) == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
-        fn_80458F9C(gSoundMgr, 0x3c);
+        Sound_StopBgm(gSoundMgr, 0x3c);
     } else {
         Sound_StartBgm(gSoundMgr, 0x100002f, 1, 0);
     }
