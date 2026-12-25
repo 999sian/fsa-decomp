@@ -873,8 +873,7 @@ extern "C" u8 fn_8038C678(s32 a, u32 id, s32 payload, s32 room, const JGeometry:
     p = resolvePlayer(a);
     s32 p3=payload;
     if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) return 0;
-    u32 index=messageIndexById(id);
-index=fn_80383EB0(p,index);
+    u32 index=fn_80383EB0(p,messageIndexById(id));
 id=gMsgMgr->p8->inf.entries[index].id;
     if(fn_802D46D8(GetAreaManager(),p,index,0)==1) {
 s32 q=resolvePlayer(p);
@@ -2712,7 +2711,7 @@ extern "C" u8 fn_80390894(void* sub, u32 v);
 extern "C" void fn_80390B64(void* sub);
 extern "C" u8 fn_802D46D8(void* cfg, s32 index, u32 bit, u8 set);
 extern "C" void OSReport(const char* fmt, ...);
-#pragma opt_lifetimes on
+#pragma push
 extern "C" u8 fn_803865B8(s32 p) {
     s32 i = resolvePlayer(p);
     BOOL done = (gMsgMgr->be7 & (u8)(1 << resolvePlayer(i))) != 0;
@@ -2742,7 +2741,7 @@ extern "C" u8 fn_803865B8(s32 p) {
             }
         }
         if (isBusy(i) == 0) {
-            if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
+            if (((isPressed(i) || isPressedByOther(i)) && !needsPress) ||
                 (((getSubFlags(i) >> 5) & 1) && !(getSubFlags(i) & 0x1000)) || timedOut == 1) {
                 if (((getSubFlags(i) >> 12) & 1) == 1) {
                     return 1;
@@ -2758,8 +2757,7 @@ extern "C" u8 fn_803865B8(s32 p) {
                 gMsgMgr->hf0[i] = 2;
                 return 0;
             }
-        } else if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
-                   timedOut == 1) {
+        } else if (((isPressed(i) || isPressedByOther(i)) && !needsPress) || timedOut == 1) {
             OSReport("====>%d, %d\n", i, (getSubFlags(i) >> 8) & 1);
             fn_80390B64(getSub(i));
             turnPage(i);
@@ -2773,8 +2771,7 @@ extern "C" u8 fn_803865B8(s32 p) {
     }
     return 0;
 }
-
-#pragma opt_lifetimes on
+#pragma pop
 extern "C" u8 fn_80387494(s32 p) {
     s32 slot = resolvePlayer(p);
     if (isActive(slot) == 0) {
