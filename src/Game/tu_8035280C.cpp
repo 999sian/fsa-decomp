@@ -52,6 +52,17 @@ extern "C" void fn_8013A884(u32*);
 inline f32 turtleRand() {
     return ((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_1();
 }
+struct TurtleGame {
+    u8 pad00[0xB4];
+    JMARandFast mRandom; // 0xB4
+
+    f32 randf() { return mRandom.get_ufloat_1(); }
+};
+#define gTurtleGame ((TurtleGame*)lbl_8053AAF8)
+inline f32 turtleRandVar() {
+    JMARandFast* random=(JMARandFast*)(lbl_8053AAF8+0xb4);
+    return random->get_ufloat_1();
+}
 extern "C" u32 __cvt_fp2unsigned(f64);
 
 // Spawns the 'TUTL' actors one after another while the screen is tinted, then
