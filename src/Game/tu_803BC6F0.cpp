@@ -10,7 +10,7 @@ struct Tu803CE9ECObj {
 
     void fn_803C2E24();
     void fn_803C3904();
-    void fn_803C4054();
+    void FileSelect_UpdateEraseConfirm();
     void fn_803C4330();
     void fn_803C4628();
     void fn_803C5190();
@@ -90,7 +90,7 @@ Tu803CE9ECFn lbl_804AFD70[40] = {
     &Tu803CE9ECObj::fn_803C5190,
     &Tu803CE9ECObj::fn_803C4628,
     &Tu803CE9ECObj::fn_803C4330,
-    &Tu803CE9ECObj::fn_803C4054,
+    &Tu803CE9ECObj::FileSelect_UpdateEraseConfirm,
     &Tu803CE9ECObj::fn_803C3904,
     &Tu803CE9ECObj::fn_803C2E24,
 };
@@ -2306,7 +2306,7 @@ static inline f32 cursorPulse(u8* p) {
     return v;
 }
 #pragma opt_propagation on
-extern "C" void fn_803C4054(u8* p) {
+extern "C" void FileSelect_UpdateEraseConfirm(u8* p) {
     f32 zero;
     f32 v;
     s32 i;
