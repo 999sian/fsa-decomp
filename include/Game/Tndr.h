@@ -25,6 +25,18 @@ struct TndrBehavior {
     s16 turnStep;
     s16 chargeAngle;
     u8 searchRangeInTiles;
+    u8 unk_0x2b5[3];
+    f32 orbitX;                // the point it flies to, circling orbitCenter
+    f32 orbitY;
+    f32 orbitCenterX;          // eases toward the target player (or home)
+    f32 orbitCenterY;
+    f32 recoilVelX;            // velocity kept from the charge, fading out while recovering
+    f32 recoilVelY;
+};
+
+enum {
+    TNDR_FLAG_ORBIT_CLOCKWISE = 0x2000,
+    TNDR_FLAG_STATIONARY = 0x4000  // spawn parameter bit 31
 };
 
 enum TndrState {
