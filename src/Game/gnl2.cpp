@@ -223,12 +223,87 @@ static inline BOOL gnl2StageFlag(s32 a, s32 b) {
     return ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
 }
 
-static inline void Gnl2BreakLinks(u8* this_) {
+static inline void Gnl2BreakLinksFwd(u8* this_) {
+    u8* pPos = this_;
+    u8* cur = this_ + 0xc;
+    u8* pEmt = this_;
+    s32 k;
+    for (k = 0; k < 4; k++, pPos += 0xc, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(pPos + 0x258);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksRev(u8* this_) {
+    s32 k;
+    u8* pEmt = this_;
+    u8* cur = this_ + 0xc;
+    u8* pPos = this_;
+    for (k = 0; k < 4; k++, pPos += 0xc, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(pPos + 0x258);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksCurEmt(u8* this_) {
+    u8* cur = this_ + 0xc;
+    u8* pEmt = this_;
+    s32 k;
+    for (k = 0; k < 4; k++, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksEmtCur(u8* this_) {
+    u8* pEmt = this_;
+    u8* cur = this_ + 0xc;
+    s32 k;
+    for (k = 0; k < 4; k++, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksCurOnly(u8* this_) {
+    u8* cur = this_ + 0xc;
     for (s32 k = 0; k < 4; k++) {
-        *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
-        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
-        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
-        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
         u8* emt = *(u8**)(this_ + 0x2d8 + k * 4);
         if (emt != 0) {
             *(u32*)(emt + 0xf4) |= 1;
@@ -238,20 +313,51 @@ static inline void Gnl2BreakLinks(u8* this_) {
     }
 }
 
-static inline void Gnl2RunBoxLoop(u8* this_, const f32 (*tbl0)[4], const f32 (*tbl1)[4], s32 flags, s32& j, JGeometry::TBox2<f32>& box, JGeometry::TVec2<f32>& v, JGeometry::TBox2<f32>* r60, JGeometry::TBox2<f32>* r80) {
-    for (j = 0; j < 3; j++) {
-        const f32* b0 = tbl0[j];
-        r60->set(b0[0], b0[1], b0[2], b0[3]);
-        box.set(*r60);
-        v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
-        box.addPos(v);
-        if (!fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, flags)) {
-            const f32* b1 = tbl1[j];
-            r80->set(b1[0], b1[1], b1[2], b1[3]);
-            box.set(*r80);
-            v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
-            box.addPos(v);
-            fn_80239914(&box, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198));
+static inline void Gnl2BreakLinksEmtOnly(u8* this_) {
+    u8* pEmt = this_;
+    for (s32 k = 0; k < 4; k++, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksKFirst(u8* this_) {
+    s32 k;
+    u8* cur = this_ + 0xc;
+    u8* pEmt = this_;
+    for (k = 0; k < 4; k++, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksRefK(u8* this_, s32& k) {
+    for (k = 0; k < 4; k++) {
+        *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(this_ + 0x2d8 + k * 4);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(this_ + 0x2d8 + k * 4) = 0;
         }
     }
 }
