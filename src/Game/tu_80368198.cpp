@@ -1213,19 +1213,13 @@ extern "C" void fn_8036A894(void* this_) {
     }
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_8036AA60(char* self) {
     extern void* fn_801902C0(void);
-    char* tbl = (char*)lbl_80474C38;
     Mtx m1;
     Mtx m2;
     Vec3f v1;
     Vec3f v2;
-    char* entry;
-    s32 idx;
-    s32 cnt;
-    s32 st;
-    s32* wordTable;
 
     PSMTXTrans(m1, *(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
     v1.x = 1.0f;
@@ -1240,26 +1234,25 @@ extern "C" void fn_8036AA60(char* self) {
     PSMTXConcat(m1, m2, m1);
 
     if (*(u8*)(self + 0x238) != 0) {
-        *(s32*)(self + 0x254) = *(s32*)(self + 0x254) + 1;
+        (*(s32*)(self + 0x254))++;
     }
-    st = *(s32*)(self + 0x244);
-    switch (st) {
+    switch (*(s32*)(self + 0x244)) {
     case 0:
     case 2:
-        if (*(s32*)(self + 0x254) >= (wordTable = (s32*)(tbl + 0x60), *(s32*)((st << 2) + (char*)wordTable))) {
-            *(s32*)(self + 0x254) = (wordTable = (s32*)(tbl + 0x54), wordTable[st]);
+        if (*(s32*)(self + 0x254) >= sPhaseEnd[*(s32*)(self + 0x244)]) {
+            *(s32*)(self + 0x254) = sPhaseStart[*(s32*)(self + 0x244)];
         }
         break;
     case 1:
-        if (*(s32*)(self + 0x254) >= (wordTable = (s32*)(tbl + 0x60), *(s32*)((st << 2) + (char*)wordTable))) {
+        if (*(s32*)(self + 0x254) >= sPhaseEnd[*(s32*)(self + 0x244)]) {
             *(s32*)(self + 0x244) = 2;
         }
         break;
     }
 
-    cnt = *(s32*)(self + 0x254);
-    idx = (wordTable = (s32*)(tbl + 0x8c), wordTable[*(s32*)(self + 0x23c)]);
-    entry = (char*)fn_801902C0() + idx * 0x60 + 8;
+    s32 idx = sModelIds[*(s32*)(self + 0x23c)];
+    s32 cnt = *(s32*)(self + 0x254);
+    char* entry = (char*)fn_801902C0() + idx * 0x60 + 8;
     if (*(u32*)(entry + 0x3c) != 0 && *(u8*)(entry + 0x5c) == 0) {
         *(u8*)(entry + 0x5c) = 1;
         *(f32*)(entry + 0x0) = 0.5f;
