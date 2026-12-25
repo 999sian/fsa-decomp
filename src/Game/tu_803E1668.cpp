@@ -906,56 +906,59 @@ extern "C" void fn_803E462C(u8* param_1) {
 
 #pragma opt_common_subs reset
 #pragma opt_propagation off
+// Draws the four-slot J2D screen: each slot's panes fade in and out over a 60-frame cycle
+// (t rises with the square of the frame up to 30, then falls), the highlighted pane bobs
+// on a 10-frame cycle, then the screen is drawn and the frame is finished.
 extern "C" void fn_803E4650(u8* p) {
-    u8* q;
-    u64* tA = (u64*)(lbl_80477970 + 0x9c0);
-    u64* tB = (u64*)(lbl_80477970 + 0x9e0);
-    u64* tC = (u64*)(lbl_80477970 + 0xa00);
-    u8* sp;
+    u8* slot;
+    u64* frameTag = (u64*)(lbl_80477970 + 0x9c0);
+    u64* cursorTag = (u64*)(lbl_80477970 + 0x9e0);
+    u64* labelTag = (u64*)(lbl_80477970 + 0xa00);
+    u8* bobSlot;
     s32 i;
-    s32 k;
-    s32 n;
+    s32 bob;
+    s32 frame;
     f32 t;
     f32 off;
     f32 square;
     J2DPane* pane;
     i = 0;
-    q = p;
-    sp = p;
-    for (; i < 4; i++, q += 4, tA++, tB++, tC++, sp += 2) {
+    slot = p;
+    bobSlot = p;
+    for (; i < 4; i++, slot += 4, frameTag++, cursorTag++, labelTag++, bobSlot += 2) {
 
-    n = *(s32*)(q + 0x1e0);
-    if (n < 30) {
-        square = n * n;
+    frame = *(s32*)(slot + 0x1e0);
+    if (frame < 30) {
+        square = frame * frame;
         t = square / 900.0f;
     } else {
-        n -= 30;
+        frame -= 30;
         f32 one = 1.0f;
-        square = n * n;
+        square = frame * frame;
         t = one - square / 900.0f;
     }
         if (i <= *(s32*)(p + 0x1bc)) {
-            if (*(s32*)(q + 0x1c0) < 4) {
-                pane = (*(J2DPane**)(p + 0x10))->search(*tA);
+            if (*(s32*)(slot + 0x1c0) < 4) {
+                pane = (*(J2DPane**)(p + 0x10))->search(*frameTag);
                 ((Pane803E4650*)pane)->setAlpha((s32)(160.0f * t));
             }
-            if (*(s32*)(q + 0x1c0) == 3) {
-                pane = (*(J2DPane**)(p + 0x10))->search(*tB);
+            if (*(s32*)(slot + 0x1c0) == 3) {
+                pane = (*(J2DPane**)(p + 0x10))->search(*cursorTag);
                 ((Pane803E4650*)pane)->setAlpha((s32)(t * (f32)p[0x26a]));
-                pane = (*(J2DPane**)(p + 0x10))->search(*tC);
+                pane = (*(J2DPane**)(p + 0x10))->search(*labelTag);
                 ((Pane803E4650*)pane)->setAlpha((s32)(t * (f32)p[0x26a]));
             }
         }
             if (*(s32*)(p + 0x1d4) != 0xc) {
-                k = *(s16*)(sp + 0x254);
-                k = k < 5 ? k : 10 - k;
-                off = (5.0f * (f32)(k * k)) / 25.0f;
-                pane = (*(J2DPane**)(p + 0x10))->search(*tB);
+                bob = *(s16*)(bobSlot + 0x254);
+                bob = bob < 5 ? bob : 10 - bob;
+                off = (5.0f * (f32)(bob * bob)) / 25.0f;
+                pane = (*(J2DPane**)(p + 0x10))->search(*cursorTag);
                 t = getBounds__7J2DPaneFv(pane)[0];
-                pane = (*(J2DPane**)(p + 0x10))->search(*tB);
+                pane = (*(J2DPane**)(p + 0x10))->search(*cursorTag);
                 pane->move(t, *(f32*)(p + 0x1b0) + off);
-                if (*(s32*)(q + 0x1c0) >= 3) {
-                    PaneState_MoveFromCenter(*(void**)(q + 0x68), 0.0f, off);
+                if (*(s32*)(slot + 0x1c0) >= 3) {
+                    PaneState_MoveFromCenter(*(void**)(slot + 0x68), 0.0f, off);
                 }
             }
     }
