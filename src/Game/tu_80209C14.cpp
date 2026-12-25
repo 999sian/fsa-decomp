@@ -101,7 +101,7 @@ extern "C" void fn_80209CA4(ItemBase* this_, u32 index, u32 value, void* pos, u3
     }
 }
 
-extern "C" void fn_80209CF4(u8* this_, const JGeometry::TVec2<f32>* pos) {
+extern "C" void SlmnPart_RequestGather(u8* this_, const JGeometry::TVec2<f32>* pos) {
     if ((*(volatile u32*)(this_ + 0x230) & 0x2000) != 0) {
         return;
     }

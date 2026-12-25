@@ -344,7 +344,7 @@ extern const f32 lbl_8053F90C;
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 extern "C" s32 fn_801D0020(void* this_, void* pos, s32 player, u8 flag);
 extern "C" void SlmnPart_RequestMove(void* obj, s32 dir, u8 n);
-extern "C" void fn_80209CF4(void* obj, f32* pos);
+extern "C" void SlmnPart_RequestGather(void* obj, f32* pos);
 
 static inline BOOL slmnPartAlive(SlmnPart* part) {
     return !part->inactive && !part->dead;
@@ -518,7 +518,7 @@ extern "C" void Slmn_SetState(char* this_, s32 state) {
             if (!s->parts[0].inactive && !s->parts[0].dead) {
                 void* a = ActorPool_GetByHandle(GetActorPool(), s->parts[0].id);
                 if (a != 0) {
-                    fn_80209CF4(a, at);
+                    SlmnPart_RequestGather(a, at);
                 }
             }
             at[0] += step[0];
