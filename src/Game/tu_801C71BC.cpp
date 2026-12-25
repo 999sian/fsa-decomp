@@ -106,7 +106,7 @@ extern "C" void fn_801C71BC(char* this_) {
 extern "C" void fn_801C79A0(char* this_);
 extern "C" u8 fn_801C5340(void);
 extern "C" u8 fn_801C53C4(char* this_);
-extern "C" BOOL fn_801C7BD0(char* this_);
+extern "C" BOOL Slk2_CheckReachedTarget(char* this_);
 extern "C" s32 fn_801D05F8(void* p, void* pos, f32 radius);
 extern "C" s32 fn_801D0280(void* p, s32 id = -1);
 extern "C" u8 fn_801D0DD4(void* p);
@@ -250,7 +250,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
         Slk2_SetState(slk2, 0x1b);
         return;
     }
-    reachedTarget = fn_801C7BD0(slk2);
+    reachedTarget = Slk2_CheckReachedTarget(slk2);
     if (*(u32*)(slk2 + 0x524) & 0x1000) {
         if (fn_800FD5E8(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE) &&
             !fn_8029E248(lbl_8053AC98, slk2 + 0xc, *(s32*)(slk2 + 0x4))) {
@@ -390,7 +390,7 @@ static inline void tndrUpdateTarget(char* this_) {
 #pragma opt_lifetimes off
 #pragma opt_propagation off
 #pragma fp_contract off
-extern "C" BOOL fn_801C7BD0(char* this_) {
+extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
     BOOL result = 0;
     int state = *(s32*)(this_ + 0x2a8);
     if (state == 2) {
