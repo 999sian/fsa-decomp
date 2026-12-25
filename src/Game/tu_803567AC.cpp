@@ -386,9 +386,12 @@ extern "C" void fn_80356B60(char* this_) {
     }
 }
 
+// Initialises the NPC from its spawn parameter: home position jittered by up to 3 units,
+// a destination offset in 16-unit tiles (bits 18-25), message id (bits 0-11), kind
+// (bits 12-15) and whether it starts away from home (bit 26).
 extern "C" void MovingActor_Init(char* this_) {
-    union { f32 f; u32 s; } out;
-    u8* g;
+    union { f32 f; u32 s; } rnd;
+    u8* game;
     *(s32*)(this_ + 0x230) = 0;
     *(s32*)(this_ + 0xb0) = 0;
     *(f32*)(this_ + 0x3c) = 0.0f;
@@ -397,14 +400,14 @@ extern "C" void MovingActor_Init(char* this_) {
     *(s32*)(this_ + 0x108) = 10000;
     *(s32*)(this_ + 0x23c) = 0;
     *(JGeometry::TVec3f*)(this_ + 0x26c) = *(JGeometry::TVec3f*)(this_ + 0x24);
-    g = lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    out.s = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-    *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) + (f32)((s32)(7.0f * (out.f - 1.0f)) - 3);
-    g = lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    out.s = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-    *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + (f32)((s32)(7.0f * (out.f - 1.0f)) - 3);
+    game = lbl_8053AAF8;
+    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+    rnd.s = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) + (f32)((s32)(7.0f * (rnd.f - 1.0f)) - 3);
+    game = lbl_8053AAF8;
+    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+    rnd.s = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + (f32)((s32)(7.0f * (rnd.f - 1.0f)) - 3);
     *(JGeometry::TVec3f*)(this_ + 0x24) = *(JGeometry::TVec3f*)(this_ + 0xc);
     *(s32*)(this_ + 0x238) = 0;
     *(s32*)(this_ + 0x234) = 0;
