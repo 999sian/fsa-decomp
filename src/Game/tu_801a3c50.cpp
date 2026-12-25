@@ -560,7 +560,7 @@ extern "C" f32* fn_8023A478(s32 player);
 extern "C" void fn_801F3780(void* this_, s32 a);
 
 // Checks for a player trigger, then advances the actor's hop until it lands.
-extern "C" s32 fn_801A4FB4(u8* work) {
+extern "C" s32 Saya_UpdateHop(u8* work) {
     Actor* actor = (Actor*)work;
     enum { Grounded, LaunchPending, Airborne };
     s32 room;
@@ -1011,7 +1011,7 @@ extern "C" s32 Saya_Update(u8* this_) {
     if (r == 0xFF) {
         return 0;
     }
-    if (res <= 1 && fn_801A4FB4(this_)) {
+    if (res <= 1 && Saya_UpdateHop(this_)) {
         res = 2;
     }
     s32 a4 = *(s32*)(this_ + 0xA4);
