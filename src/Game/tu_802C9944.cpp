@@ -186,6 +186,10 @@ extern "C" void fn_802C9BCC(u8* this_) {
 
 extern const f32 lbl_80540D84;
 extern const f64 lbl_80540D78;
+static inline f32 halfExtentK(s32 n, f32 k) {
+    return (f32)((n << 3) >> 1) - k;
+}
+
 static inline f32 halfExtent(s32 n) {
     return (f32)((n << 3) >> 1) - lbl_80540D84;
 }
@@ -204,16 +208,10 @@ extern "C" void fn_802C9F48(u8* this_) {
     } else {
         this_[0x241] = 0;
     }
-    s32 h = (*(s32*)(this_ + 0x23c) << 3) >> 1;
-    s32 w = (*(s32*)(this_ + 0x238) << 3) >> 1;
-    f32 fy = h;
-    f32 fx = w;
-    fx = fx - lbl_80540D84;
-    fy = fy - lbl_80540D84;
-    f32 nx = -fx;
-    f32 ny = -fy;
-    *(f32*)(this_ + 0x60) = nx;
-    *(f32*)(this_ + 0x64) = ny;
+    f32 fy = halfExtent(*(s32*)(this_ + 0x23c));
+    f32 fx = halfExtent(*(s32*)(this_ + 0x238));
+    *(f32*)(this_ + 0x60) = -fx;
+    *(f32*)(this_ + 0x64) = -fy;
     *(f32*)(this_ + 0x68) = fx;
     *(f32*)(this_ + 0x6c) = fy;
     if (*(u32*)(this_ + 0x90) & 0x4000000) {
