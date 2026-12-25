@@ -80,8 +80,8 @@ extern "C" void* fn_8002F294(const void* data, JKRHeap* heap) {
 }
 
 #pragma opt_common_subs off
-static inline void SetPerc8002F34C(JASDrumSet* drum, int index, JASDrumSet::TPerc* perc) {
-    drum->setPerc(index, perc);
+static inline JASDrumSet::TPerc* NewPerc8002F34C(JKRHeap* heap) {
+    return new (heap, 0) JASDrumSet::TPerc;
 }
 
 static inline JASDrumSet* NewDrumSet8002F34C(JKRHeap* heap) {
