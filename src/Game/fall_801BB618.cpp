@@ -471,7 +471,7 @@ struct FallVec {
     FallVec(f32 x_, f32 y_, f32 z_) { x = x_; y = y_; z = z_; }
 };
 
-extern "C" void fn_801BC554(char* this_, s32 state);
+extern "C" void Fall_SetState(char* this_, s32 state);
 
 extern "C" void fn_801BC244(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
@@ -492,7 +492,7 @@ extern "C" void fn_801BC244(char* this_) {
         if (p != *(s32*)(this_ + 0x2b8)) {
             if (p < 0) {
                 if (*(s32*)(this_ + 0x248) != 1 || *(s32*)(this_ + 0x24c) >= 0x3c) {
-                    fn_801BC554(this_, 5);
+                    Fall_SetState(this_, 5);
                 }
             } else if (*(s32*)(this_ + 0x2bc) >= 0x2d) {
                 *(s32*)(this_ + 0x2b8) = p;
@@ -504,7 +504,7 @@ extern "C" void fn_801BC244(char* this_) {
     }
     if (fallIsMoving(this_)) {
         if (!fn_8022DCD8(*(s32*)(this_ + 0x2b8))) {
-            fn_801BC554(this_, 5);
+            Fall_SetState(this_, 5);
         } else {
             f32 y;
             f32 z;
@@ -573,7 +573,7 @@ static inline void fallSetBoxHold(char* this_) {
 }
 
 // Enters a state: sets the hit boxes, animation and timers it needs, and how the hand collides.
-extern "C" void fn_801BC554(char* this_, s32 state) {
+extern "C" void Fall_SetState(char* this_, s32 state) {
     Fall* fall = (Fall*)this_;
     switch (state) {
     case FALL_WAIT_ABOVE:
@@ -740,15 +740,15 @@ extern "C" void fn_801BBA0C(char* this_) {
             s32 p = fn_801D05F8(this_, this_ + 0x24, lbl_8053EC28);
             if (p >= 0) {
                 *(s32*)(this_ + 0x2b8) = p;
-                fn_801BC554(this_, 1);
+                Fall_SetState(this_, 1);
             }
         }
         break;
     case 1:
         if (*(s32*)(this_ + 0x24c) >= 0x3c && fallLost(this_)) {
-            fn_801BC554(this_, 5);
+            Fall_SetState(this_, 5);
         } else if (*(f32*)(this_ + 0x14) <= lbl_8053EC28) {
-            fn_801BC554(this_, 2);
+            Fall_SetState(this_, 2);
         } else if (*(s32*)(this_ + 0x24c) >= 0x10) {
             switch (*(s32*)(this_ + 0x278)) {
             case 0: {
@@ -779,10 +779,10 @@ extern "C" void fn_801BBA0C(char* this_) {
         break;
     case 2:
         if (fallLost(this_)) {
-            fn_801BC554(this_, 5);
+            Fall_SetState(this_, 5);
         } else if (*(f32*)(this_ + 0x14) <= 10.0f) {
             *(f32*)(this_ + 0x14) = 10.0f;
-            fn_801BC554(this_, 3);
+            Fall_SetState(this_, 3);
         } else if (*(s32*)(this_ + 0x278) == 3 && fn_801D21F0(this_ + 0x270)) {
             AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
         }
@@ -790,21 +790,21 @@ extern "C" void fn_801BBA0C(char* this_) {
     case 3:
         if (fallTryGrab(this_)) {
             if (fn_8022DE10(*(s32*)(this_ + 0x2b8), 0)) {
-                fn_801BC554(this_, 4);
+                Fall_SetState(this_, 4);
             } else if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
-                fn_801BC554(this_, 5);
+                Fall_SetState(this_, 5);
             }
         } else if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
-            fn_801BC554(this_, 5);
+            Fall_SetState(this_, 5);
         }
         break;
     case 4:
         if (*(f32*)(this_ + 0x14) >= 30.0f) {
             if (*(s32*)(this_ + 0x2ac) != *(s32*)(this_ + 0x4)) {
-                fn_801BC554(this_, 7);
+                Fall_SetState(this_, 7);
             } else {
                 *(f32*)(this_ + 0x14) = 30.0f;
-                fn_801BC554(this_, 6);
+                Fall_SetState(this_, 6);
             }
         }
         break;
@@ -812,12 +812,12 @@ extern "C" void fn_801BBA0C(char* this_) {
         s32 p = fn_801D05F8(this_, this_ + 0x24, lbl_8053EC28);
         if (*(s32*)(this_ + 0x24c) >= 100 && !(*(u32*)(this_ + 0x230) & 0x2000) && p >= 0) {
             *(s32*)(this_ + 0x2b8) = p;
-            fn_801BC554(this_, 1);
+            Fall_SetState(this_, 1);
         } else if (*(f32*)(this_ + 0x14) >= 100.0f) {
             if (*(s32*)(this_ + 0x2a8) == 0) {
-                fn_801BC554(this_, 0);
+                Fall_SetState(this_, 0);
             } else {
-                fn_801BC554(this_, 9);
+                Fall_SetState(this_, 9);
             }
         }
         break;
@@ -826,7 +826,7 @@ extern "C" void fn_801BBA0C(char* this_) {
         if (__fabsf(*(f32*)(this_ + 0x2b0) - *(f32*)(this_ + 0xc)) < lbl_8053EC54 &&
             __fabsf(*(f32*)(this_ + 0x2b4) - *(f32*)(this_ + 0x10)) < lbl_8053EC54) {
             fallRelease(this_);
-            fn_801BC554(this_, 5);
+            Fall_SetState(this_, 5);
         }
         break;
     case 7:
@@ -836,34 +836,34 @@ extern "C" void fn_801BBA0C(char* this_) {
             *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x2b0);
             *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x2b4);
             fallMovePlayer(this_);
-            fn_801BC554(this_, 8);
+            Fall_SetState(this_, 8);
         }
         break;
     case 8:
         if (*(f32*)(this_ + 0x14) <= 30.0f) {
             *(f32*)(this_ + 0x14) = 30.0f;
             fallRelease(this_);
-            fn_801BC554(this_, 5);
+            Fall_SetState(this_, 5);
         }
         break;
     case 9:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
             Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(s32*)(this_ + 0x4), this_ + 0xc, 3, -1, -1);
-            fn_801BC554(this_, 10);
+            Fall_SetState(this_, 10);
         }
         break;
     case 10: {
         u8 done = fallAdvanceRoute(this_);
         if (done) {
             Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(s32*)(this_ + 0x4), this_ + 0xc, 3, -1, -1);
-            fn_801BC554(this_, 9);
+            Fall_SetState(this_, 9);
         } else {
             *(s32*)(this_ + 0x98) = *(s32*)(this_ + 0x2e8);
             *(s32*)(this_ + 0x2b8) = fn_801D05F8(this_, this_ + 0xc, lbl_8053EC28);
             s32 player = *(s32*)(this_ + 0x2b8);
             if (player >= 0 && fallTryGrab(this_, &player) && fn_8022DE10(*(s32*)(this_ + 0x2b8), 0)) {
                 *(s32*)(this_ + 0x98) = 2;
-                fn_801BC554(this_, 4);
+                Fall_SetState(this_, 4);
             }
         }
         break;
