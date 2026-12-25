@@ -54,6 +54,16 @@ static inline f32 Slr3_Rand01() {
     return Slr3_NextRandom(lbl_8053AAF8);
 }
 
+/* Count the five timers at 0x234 down to 0. */
+static inline void Slr3_TickTimers(char* self) {
+    for (s32 i = 0; i < 5; i++) {
+        s32* timer = (s32*)(self + 0x234) + i;
+        if (*timer > 0) {
+            *timer -= 1;
+        }
+    }
+}
+
 /* Random wait of 50 to 99 ticks. */
 static inline s32 Slr3_RandomWait() {
     return (s32)(Slr3_Rand01() * 50.0f) + 0x32;
@@ -190,7 +200,9 @@ extern "C" void fn_80170450(char* self)
     f32 dist = 0.0f;
     s32 idx = 0;
     s32 quad = 0;
-    s32* tbl = lbl_804A07D8;
+    static s32 directions[4] = { 0, 1, 2, 1 };
+    static s32 delays[4] = { 10, 2, 10, 10 };
+    static f32 offs[3][2] = { { -8.0f, 1.0f }, { -9.0f, 2.0f }, { -9.0f, 4.0f } };
     JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(self + 0xc);
     Box4 bigBox;
     Box4 smallBox;
@@ -230,7 +242,6 @@ extern "C" void fn_80170450(char* self)
     fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), self + 0xc);
     *(f32*)(self + 0x278) += 0.2f;
     {
-        f32 (*offs)[2] = (f32 (*)[2])(tbl + 8);
         s32 n = *(s32*)(self + 0x258);
         offx = offs[n][0];
         offy = offs[n][1];
@@ -463,7 +474,7 @@ extern "C" void fn_80170450(char* self)
             ApproachClamped((f32*)(self + 0x288), 10.0f, 0.3f, 3.0f);
             ApproachClamped((f32*)(self + 0x27c), 1.0f, 0.2f, 0.2f);
             if (std::fabsf(*(f32*)(self + 0x288) - 10.0f) < 0.1f) {
-                *(s32*)(self + 0x23c) = (s32)(Slr3_Rand01() * 50.0f) + 0x32;
+                *(s32*)(self + 0x23c) = Slr3_RandomWait();
                 *(f32*)(self + 0x288) = 10.0f;
                 *(f32*)(self + 0x27c) = 1.0f;
                 *(s32*)(self + 0x25c) = 0;
@@ -545,7 +556,7 @@ extern "C" void fn_80170450(char* self)
                 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
                 if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
                     *(f32*)(self + 0x27c) = 1.0f;
-                    *(s32*)(self + 0x23c) = (s32)(Slr3_Rand01() * 50.0f) + 0x32;
+                    *(s32*)(self + 0x23c) = Slr3_RandomWait();
                     *(s32*)(self + 0x250) = 100;
                     *(s32*)(self + 0x260) = 0;
                     *(s32*)(self + 0x25c) = 0;
@@ -574,7 +585,8 @@ extern "C" void fn_80170450(char* self)
                     *(void**)(self + 0x28c) = SpawnParticleEffect(*(s32*)(self + 0x4), self + 0x314, 0.3f, 0x19f, 0, 2, 0, 0, 1);
                 } else {
                     f32 ty = *(f32*)(self + 0x318);
-                    ((JGeometry::TVec3<f32>*)(e + 0xa4))->set(*(f32*)(self + 0x314), ty + 16.0f, *(f32*)(self + 0x31c));
+                    ty += 16.0f;
+                    ((JGeometry::TVec3<f32>*)(e + 0xa4))->set(*(f32*)(self + 0x314), ty, *(f32*)(self + 0x31c));
                 }
                 Actor_CreateByID(GetActorPool(), 0x424c5a45, *(s32*)(self + 0x4), self + 0x314, 0xe0c0, -1, -1);
                 *(s32*)(self + 0x23c) = 2;
@@ -585,11 +597,11 @@ extern "C" void fn_80170450(char* self)
         if (quad != -1) {
             *(s32*)(self + 0x230) = 0;
             if (*(u16*)(self + 0x94) == 1) {
-                *(s32*)(self + 0x23c) = (s32)(Slr3_Rand01() * 50.0f) + 0x32;
+                *(s32*)(self + 0x23c) = Slr3_RandomWait();
                 *(s32*)(self + 0x230) = 1;
             }
             if (*(u16*)(self + 0x94) == 3) {
-                *(s32*)(self + 0x23c) = (s32)(Slr3_Rand01() * 50.0f) + 0x32;
+                *(s32*)(self + 0x23c) = Slr3_RandomWait();
                 *(s32*)(self + 0x260) = 0;
                 *(s32*)(self + 0x250) = 100;
                 *(f32*)(self + 0x27c) = 1.0f;
@@ -614,21 +626,25 @@ extern "C" void fn_80170450(char* self)
             } else if (*(s32*)(self + 0x270) == 1) {
                 f32 dx = *(f32*)(self + 0x32c) - *(f32*)(self + 0xc);
                 f32 dy = *(f32*)(self + 0x330) - *(f32*)(self + 0x10);
-                *(f32*)(self + 0x290) = *(f32*)(self + 0x280) * JMath::sincosTable_.sinShort((s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f));
-                *(f32*)(self + 0x294) = *(f32*)(self + 0x280) * JMath::sincosTable_.cosShort((s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f));
+                f32 angle = JMath::atanTable_.atan2_(dx, dy);
+                angle *= 10430.378f;
+                *(f32*)(self + 0x290) = *(f32*)(self + 0x280) * JMath::sincosTable_.sinShort((s32)angle);
+                angle = JMath::atanTable_.atan2_(dx, dy);
+                angle *= 10430.378f;
+                *(f32*)(self + 0x294) = *(f32*)(self + 0x280) * JMath::sincosTable_.cosShort((s32)angle);
             }
             if (*(s32*)(self + 0x238) == 0) {
                 *(s32*)(self + 0x248) = *(s32*)(self + 0x248) + 1;
                 *(s32*)(self + 0x248) = *(s32*)(self + 0x248) & 3;
-                *(s32*)(self + 0x238) = tbl[4 + *(s32*)(self + 0x248)];
-                *(s32*)(self + 0x258) = tbl[*(s32*)(self + 0x248)];
+                *(s32*)(self + 0x238) = delays[*(s32*)(self + 0x248)];
+                *(s32*)(self + 0x258) = directions[*(s32*)(self + 0x248)];
             }
         }
     }
     for (s32 i = 0; i < 5; i++) {
-        s32* timer = (s32*)(self + 0x234) + i;
-        if (*timer > 0) {
-            *timer = *timer - 1;
+        char* p = self + i * 4;
+        if (*(s32*)(p + 0x234) > 0) {
+            *(s32*)(p + 0x234) -= 1;
         }
     }
 }
