@@ -428,8 +428,8 @@ extern "C" void fn_8032F96C(char* this_) {
             if (pos->z > lbl_80541E9C) {
                 vel->z -= lbl_80541EBC;
             }
-            if (pos->z <= lbl_80541E9C) {
-                pos->z = lbl_80541E9C;
+            if (pos->z <= 0.0f) {
+                pos->z = 0.0f;
                 home->set(*pos);
                 *(s32*)(this_ + 0xb8) = 2;
                 fn_803319B8(this_);
