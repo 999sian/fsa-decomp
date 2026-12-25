@@ -1353,7 +1353,7 @@ int fn_80230AD4(int index)
     return 0;
 }
 
-int fn_80230B70(int index)
+int Player_GetDirectionByIndex(int index)
 {
     if (lbl_8053AC90 == NULL) return 2;
     if (isPlayerEnabled(index) == 0) return 2;

@@ -95,7 +95,7 @@ void fn_8022B860(s32, s32);
 void fn_8024EFF8(char*, s32);
 void UpdateEmitterPosition(void*, void*, s32, s32, s32, s32);
 s32 Player_GetFacingByIndex(s32);
-s32 fn_80230B70(s32);
+s32 Player_GetDirectionByIndex(s32);
 extern u32 lbl_8046C0B8[];
 extern u32 lbl_8046C0C8[];
 bool fn_80245FEC(char*);
@@ -302,7 +302,7 @@ void fn_8027EB04(char* p) {
         }
         if (Player_IsLinked(p) && Player_GetFormation(p) != 5 && Player_GetFormation(p) != 4) {
             S32(p, 0x3dc) = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
-            S32(p, 0x3e8) = fn_80230B70(Player_GetLinkTargetIndex(p));
+            S32(p, 0x3e8) = Player_GetDirectionByIndex(Player_GetLinkTargetIndex(p));
             return;
         }
     }
