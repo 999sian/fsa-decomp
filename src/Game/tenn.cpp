@@ -16,6 +16,17 @@ extern "C" void ApproachClamped(f32*, f32, f32, f32);
 
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const char lbl_804684E8[];
+static inline void TennSetScale(f32 (*m)[4], f32 x, f32 y, f32 z) {
+    m[0][0] = x;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = y;
+    m[1][2] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = z;
+}
 extern const f32 lbl_8053E4F0;
 extern const f32 lbl_8053E4F4;
 extern const f32 lbl_8053E4F8;
