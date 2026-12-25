@@ -100,22 +100,24 @@ extern "C" void fn_802A4654(Unk802A4654* this_) {
     this_->mPos.z = z;
 }
 
-extern "C" void Goal_Draw(Unk802A4780* this_) {
+// Draws the GOAL actor while it is shown (states 2-8): its four tiles laid out by
+// type, then a marker on each player that has reached it.
+extern "C" void Goal_Draw(GoalDrawView* goal) {
     s32 i;
-    if (this_->m230 >= 2 && this_->m230 < 9) {
+    if (goal->mState >= 2 && goal->mState < 9) {
         DrawRec rec;
         for (i = 0; i < 4; i++) {
             rec.b1d = -1;
-            drawGoalSprite(this_,
-                           JGeometry::TVec3f(this_->mPos.x + (f32)sGoalOffsX[this_->m234][i],
-                                             this_->mPos.y + (f32)sGoalOffsY[this_->m234][i], this_->mPos.z),
-                           this_->m250 + 0x10d, rec);
+            drawGoalSprite(goal,
+                           JGeometry::TVec3f(goal->mPos.x + (f32)sGoalOffsX[goal->mType][i],
+                                             goal->mPos.y + (f32)sGoalOffsY[goal->mType][i], goal->mPos.z),
+                           goal->mAnimFrame + 0x10d, rec);
         }
         for (i = 0; i < 4; i++) {
-            if (this_->m254[i] >= 0) {
+            if (goal->mPlayer[i] >= 0) {
                 rec.b1d = -1;
-                drawGoalSprite(this_, JGeometry::TVec3f(this_->m264[i].x, this_->m264[i].y, this_->m264[i].z),
-                               this_->m250 + 0x10a, rec);
+                drawGoalSprite(goal, JGeometry::TVec3f(goal->mPlayerPos[i].x, goal->mPlayerPos[i].y, goal->mPlayerPos[i].z),
+                               goal->mAnimFrame + 0x10a, rec);
             }
         }
     }
