@@ -32,6 +32,22 @@ static inline f32 interactionRandB() {
     out.s = (*seed >> 9) | 0x3f800000;
     return out.f - 1.0f;
 }
+struct InteractionRng { u8 pad[0xb4]; u32 seed; };
+static inline f32 interactionRandStruct() {
+    InteractionRng* r = (InteractionRng*)lbl_8053AAF8;
+    r->seed = r->seed * 1664525u + 1013904223u;
+    u32 bits = (r->seed >> 9) | 0x3f800000u;
+    return *(f32*)&bits - 1.0f;
+}
+static inline f32 interactionRandRaw() {
+    u8* s = (u8*)lbl_8053AAF8;
+    *(u32*)(s + 0xb4) = *(u32*)(s + 0xb4) * 0x19660du + 0x3c6ef35fu;
+    u32 a = (*(u32*)(s + 0xb4) >> 9) | 0x3f800000u;
+    return *(f32*)&a - 1.0f;
+}
+static inline void interactionSetPtr(JGeometry::TVec3f* v, f32 x, f32 y, f32 z) {
+    v->x = x; v->y = y; v->z = z;
+}
 
 extern "C" char lbl_804A88E8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
