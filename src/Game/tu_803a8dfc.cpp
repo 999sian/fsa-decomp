@@ -2276,7 +2276,7 @@ extern "C" void Menu_SpinRoulette(void* this_) {
 
 
 #pragma opt_lifetimes off
-extern "C" void fn_803AF79C(Menu_Slide* p) {
+extern "C" void Menu_ShowRouletteBanner(Menu_Slide* p) {
     p->timer--;
     if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
@@ -4312,7 +4312,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803AFA78((Menu_Join*)p);
         break;
     case 0x0B:
-        fn_803AF79C((Menu_Slide*)p);
+        Menu_ShowRouletteBanner((Menu_Slide*)p);
         break;
     case 0x0C:
         Menu_SpinRoulette(p);
