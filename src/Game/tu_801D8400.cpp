@@ -914,9 +914,27 @@ static inline void t84Normalize(JGeometry::TVec2<f32>& vec) {
     vec.scale(t84InvSqrt(squared));
 }
 
+static inline s32 t84FindPlayerB(char* p) {
+    JGeometry::TVec3<f32> v;
+    t84FrontPos(p, &v);
+    s16 ang = t84FaceAngle(p);
+    s32 pl = fn_801D0338(p, &v, ang);
+    s32 found = -1;
+    if (pl >= 0) {
+        f32 dy = GetPlayerPosition(pl)->y - v.y;
+        f32 a = JMAAtan2Radian(GetPlayerPosition(pl)->x - v.x, dy);
+        s16 d = ang - (s16)(a * lbl_8053F208);
+        if (lbl_8053F20C * JGeometry::TUtilf::abs(d) <= lbl_8053F1F0) {
+            found = pl;
+        }
+    }
+    return found;
+}
+
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 extern "C" BOOL fn_801D95F4(char* p) {
+    s32 pl;
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec2<f32> dir;
     f32 rx, ry;
@@ -925,9 +943,9 @@ extern "C" BOOL fn_801D95F4(char* p) {
     t84FrontPos(p, &pos);
     int id = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), &pos, 0, -1, -1);
     if (id >= 0 && (a = ActorPool_GetByHandle(GetActorPool(), id)) != NULL) {
-        id = t84FindPlayer(p);
-        if (id >= 0) {
-            dir.set(GetPlayerPosition(id)->x - pos.x, GetPlayerPosition(id)->y - pos.y);
+        pl = t84FindPlayer(p);
+        if (pl >= 0) {
+            dir.set(GetPlayerPosition(pl)->x - pos.x, GetPlayerPosition(pl)->y - pos.y);
             if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
                 dir.set(1.0f, 0.0f);
             } else {
