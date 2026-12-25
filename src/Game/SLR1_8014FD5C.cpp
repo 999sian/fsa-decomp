@@ -244,6 +244,8 @@ extern "C" f32 fn_8015436C(f32 value);
 extern "C" f32 fn_80154378(f32 value);
 extern "C" Vec* fn_801544DC(Actor* actor);
 extern "C" s32 Player_GetFacingByIndex(s32 player);
+extern "C" u8 fn_801F6758(void* pos, s32 room, f32 margin);
+extern const f32 lbl_8053D2CC, lbl_8053D2D0, lbl_8053D2D4, lbl_8053D2D8, lbl_8053D2DC, lbl_8053D2E0, lbl_8053D2E4;
 extern "C" void fn_80150284(Actor* actor)
 {
     u8* base = (u8*)actor;
@@ -769,7 +771,104 @@ extern "C" void fn_80150284(Actor* actor)
             *(s32*)(base + 0x230) = 6;
         }
         break;
-    case 6: break;
+    case 6:
+        if (*(s32*)(base + 0x2a4) >= 0
+            && (*(s32*)(base + 0x27c) == 1
+                || (player >= 0
+                    && !fn_801F23BC(actor, *(u32*)(base + 0x4), (const JGeometry::TVec3<f32>*)(base + 0xc),
+                                    (const JGeometry::TVec3<f32>*)GetPlayerPosition(player),
+                                    (const JGeometry::TBox2<f32>*)(base + 0x80), 0, 0, 0)))) {
+            *(s32*)(base + 0x23c) = 20;
+        }
+        if (*(s32*)(base + 0x270) != 0) *(s32*)(base + 0x23c) = 10;
+        if (*(s32*)(base + 0x23c) == 0) {
+            s32* slot = lbl_804BF850;
+            for (s32 i = 0; i < 4; ++i, ++slot) {
+                if (*slot == fn_801545E8(actor)) {
+                    *slot = -1;
+                    *(s32*)(base + 0xbc) = 2;
+                }
+            }
+            if (*(u32*)(base + 0x90) == 6) {
+                *(s32*)(base + 0x230) = 11;
+                break;
+            }
+            fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), lbl_8053D258, lbl_8053D258, lbl_8053D258);
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                *(s32*)(base + 0x230) = 19;
+                break;
+            }
+            *(s32*)(base + 0x258) = 0;
+            *(s32*)(base + 0x25c) = 0;
+            *(s32*)(base + 0x238) = 20;
+            *(s32*)(base + 0x23c) = (s32)(lbl_8053D2B4 * fn_80154744()) + 50;
+            *(s32*)(base + 0x240) = (s32)((f32)(*(s32*)(base + 0x278) & 7) * fn_80154744()) + 30;
+            *(s32*)(base + 0x230) = 1;
+            break;
+        }
+        if (*(s32*)(base + 0x240) != 0) break;
+        *(s32*)(base + 0x240) = (s32)((f32)(*(s32*)(base + 0x278) & 7) * fn_80154744()) + 13;
+        if (player >= 0) {
+            *(u16*)(base + 0x29e) = (s32)((f32)angle + (lbl_8053D2C0 - lbl_8053D2C4 * fn_80154744()));
+        }
+        if (hit >= 0) {
+            if (!fn_80154624(fn_8015461C(actor))) {
+                *(s32*)(base + 0x98) = hit;
+            } else if (!(hit & 2)) {
+                *(s32*)(base + 0x98) = hit;
+            } else if (angle < 0x8000) {
+                *(s32*)(base + 0x98) = 0;
+            } else {
+                *(s32*)(base + 0x98) = 1;
+            }
+        }
+        if (*(s32*)(base + 0x2a4) >= 0) {
+            Actor* linked = fn_8015445C(*(s32*)(base + 0x2a4));
+            if (linked) {
+                if (*(s32*)(base + 0x27c) == 1) {
+                    *(u16*)(base + 0x2a0) = 0;
+                    f32 dx = fn_801544DC(linked)->x - *(f32*)(base + 0xc);
+                    f32 dy = fn_801544DC(linked)->y - *(f32*)(base + 0x10);
+                    if (fn_80154378(dx * dx + dy * dy) > lbl_8053D2C8) {
+                        *(u16*)(base + 0x29e) = fn_8015465C(dx, dy);
+                        *(u16*)(base + 0x29e) += (s32)(lbl_8053D2C0 - lbl_8053D2C4 * fn_80154744());
+                    }
+                } else {
+                    *(s32*)(base + 0x240) = (s32)((f32)(*(s32*)(base + 0x278) & 7) * fn_80154744()) + *(s32*)(base + 0x240) + 10;
+                }
+            }
+        }
+        if ((*(s32*)(base + 0x2a4) < 0 || *(s32*)(base + 0x27c) != 1) && *(u16*)(base + 0x94) == 4 && player >= 0) {
+            fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+            if (*(u16*)(base + 0x2a0) == 0) *(u16*)(base + 0x2a0) = angle + 0x8000;
+            if (!(*(s32*)(base + 0x278) & 1)) {
+                *(u16*)(base + 0x2a0) += 0x100;
+            } else {
+                *(u16*)(base + 0x2a0) -= 0x100;
+            }
+            if (fn_8015436C((f32)(*(u16*)(base + 0x2a0) - (u16)(DirectionToAngle(Player_GetFacingByIndex(player)) + 0x8000))) < lbl_8053D2C0) {
+                height = lbl_8053D258;
+                *(u16*)(base + 0x2a0) = angle + 0x8000;
+            }
+            ApproachClamped((f32*)(base + 0xc), GetPlayerPosition(player)[0] + height * fn_801544FC(*(s16*)(base + 0x2a0)), lbl_8053D26C, lbl_8053D25C);
+            ApproachClamped((f32*)(base + 0x10), GetPlayerPosition(player)[1] + height * fn_801544E4(*(s16*)(base + 0x2a0)), lbl_8053D26C, lbl_8053D25C);
+            *(s32*)(base + 0x240) = 0;
+            break;
+        }
+        if (*(s32*)(base + 0x254) == 0) {
+            *(f32*)(base + 0x2ac) = *(f32*)(base + 0x28c) * fn_801544FC(*(s16*)(base + 0x29e));
+            *(f32*)(base + 0x2b0) = *(f32*)(base + 0x28c) * fn_801544E4(*(s16*)(base + 0x29e));
+        }
+        if (*(s32*)(base + 0x2a4) != -2
+            && (*(u32*)(base + 0x90) == 6 || *(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1)
+            && *(s32*)(base + 0x2a4) <= 0) {
+            if (!(*(s32*)(base + 0x98) & 2)) {
+                *(f32*)(base + 0x2b0) *= lbl_8053D2B0;
+            } else {
+                *(f32*)(base + 0x2ac) *= lbl_8053D2B0;
+            }
+        }
+        break;
     case 7: break;
     case 8: break;
     case 9: break;
