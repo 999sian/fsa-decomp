@@ -398,42 +398,45 @@ extern "C" void fn_801F7B18(ActorPool* pool) {
 extern "C" void fn_802D39B8(void*, s32, s32);
 extern "C" u8 fn_8023EBB8(s32);
 extern "C" s32 fn_8023EF50(s32);
-extern "C" void fn_801F7CAC(u8* mgr) {
-    u8* cfg = fn_802D6A9C();
-    s32 i;
-    s32 n;
-    resetPlayerHandles();
-    n = *(s32*)(mgr + 0x1008);
-    for (i = 0; i < n; i++) {
-        u8* a = *(u8**)(mgr + i * 4 + 8);
-        if (a == NULL || a[0x11c] == 0 || *(s32*)(a + 4) != 0) {
-            continue;
-        }
-        u32 id = *(u32*)(a + 0x1a0);
-        if (id == 'TZOK' || id == 'FAZR' || id == 'DMGA') {
-            continue;
-        }
-        if (rectContains((Rect4*)(cfg + 0xcc), (f32*)(a + 0xc))) {
-            continue;
-        }
-        s32 room = *(s32*)(a + 0x198);
-        if (room == *(s32*)(fn_802D6A9C() + 0x131a8) || room == *(s32*)(fn_802D6A9C() + 0x131ac) ||
-            room == *(s32*)(fn_802D6A9C() + 0x131b0) || room == *(s32*)(fn_802D6A9C() + 0x131b4)) {
-            continue;
-        }
-        u8* b = *(u8**)(mgr + i * 4 + 8);
-        id = *(u32*)(b + 0x1a0);
-        if (id == 'RANK' || id == 'GBAO') {
-            continue;
-        }
-        if (id == 'RASN') {
-            if (*(s32*)(b + 0x230) == 0) {
-                b[0x11c] = 0;
+extern "C" void fn_801F7CAC(ActorPool* pool) {
+    struct Local {
+        static inline void hide(ActorPool* pool, u8* cfg) {
+            s32 count;
+            s32 i;
+            PoolActor** cur;
+            count = pool->mCount;
+            cur = (PoolActor**)pool;
+            for (i = 0; i < count; cur++, i++) {
+                if (cur[2] != NULL && cur[2]->mActive && *(s32*)((u8*)cur[2] + 4) == 0 &&
+                    cur[2]->mType != 'TZOK' && cur[2]->mType != 'FAZR' && cur[2]->mType != 'DMGA' &&
+                    !rectContains((Rect4*)(cfg + 0xcc), (f32*)((u8*)cur[2] + 0xc))) {
+                    s32 room = cur[2]->mId;
+                    if (room != *(s32*)(fn_802D6A9C() + 0x131a8) && room != *(s32*)(fn_802D6A9C() + 0x131ac) &&
+                        room != *(s32*)(fn_802D6A9C() + 0x131b0) && room != *(s32*)(fn_802D6A9C() + 0x131b4)) {
+                        u32 type = cur[2]->mType;
+                        if (type != 'RANK' && type != 'GBAO') {
+                            if (type == 'RASN') {
+                                if (*(s32*)((u8*)cur[2] + 0x230) == 0) {
+                                    cur[2]->mActive = 0;
+                                }
+                            } else {
+                                cur[2]->mActive = 0;
+                            }
+                        }
+                    }
+                }
             }
-        } else {
-            b[0x11c] = 0;
+        }
+    };
+    u8* cfg = fn_802D6A9C();
+    for (s32 i = 0; i < 4; i++) {
+        fn_802D39B8(fn_802D6A9C(), i, -1);
+        if (fn_8023EBB8(i)) {
+            s32 v = fn_8023EF50(i);
+            fn_802D39B8(fn_802D6A9C(), i, v);
         }
     }
+    Local::hide(pool, cfg);
     fn_80204638();
     fn_802048F4();
 }
