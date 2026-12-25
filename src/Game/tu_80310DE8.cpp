@@ -116,6 +116,8 @@ extern "C" void* GetPlayerPosition(s32 h);
 extern "C" void fn_80230498(s32 h, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802362C4(s32 h, s32 id);
 extern void* lbl_8053AD30;
+// Prize from the gambling game: waits until its owner touches it (state 1), then the
+// player holds it up for 90 frames while it rises (state 2), paying out the prize amount.
 extern "C" void GmblPrize_Update(u8* this_) {
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
@@ -130,31 +132,31 @@ extern "C" void GmblPrize_Update(u8* this_) {
         box[1] += *(f32*)(this_ + 0x10);
         box[2] += *(f32*)(this_ + 0xc);
         box[3] += *(f32*)(this_ + 0x10);
-        s32 id = fn_8022EA0C(*(s32*)(this_ + 0x234));
-        if (id == fn_8023AF14(box, *(u32*)(this_ + 4), lbl_805417A0, 0)) {
-            if (fn_80230CFC(id) == 3 && fn_8023EFEC(id) == 0) {
-                fn_8022F340(id);
-                void* p = fn_80309D6C(lbl_8053AD30, fn_8030AAF4(), 0x100);
-                if (p != 0 && fn_802300EC(id) == 1) {
-                    *(s32*)(this_ + 0x234) = id;
+        s32 player = fn_8022EA0C(*(s32*)(this_ + 0x234));
+        if (player == fn_8023AF14(box, *(u32*)(this_ + 4), lbl_805417A0, 0)) {
+            if (fn_80230CFC(player) == 3 && fn_8023EFEC(player) == 0) {
+                fn_8022F340(player);
+                void* slot = fn_80309D6C(lbl_8053AD30, fn_8030AAF4(), 0x100);
+                if (slot != 0 && fn_802300EC(player) == 1) {
+                    *(s32*)(this_ + 0x234) = player;
                     fn_802308E0(*(s32*)(this_ + 0x234));
                     fn_802A3948(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), 0x10);
                     fn_80230FD0(*(s32*)(this_ + 0x234), 0x20013);
-                    void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x23c));
-                    if (obj != 0 && *(s32*)((u8*)obj + 0x1a0) == 0x474d424c) {
-                        Gmbl_OnPrizeCollected(obj, *(s32*)(this_ + 0x238));
+                    void* gmbl = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x23c));
+                    if (gmbl != 0 && *(s32*)((u8*)gmbl + 0x1a0) == 'GMBL') {
+                        Gmbl_OnPrizeCollected(gmbl, *(s32*)(this_ + 0x238));
                     }
-                    JGeometry::TVec3f tmp(*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x234)));
-                    f32 y = tmp.y - lbl_805417A4;
-                    f32 z = tmp.z;
-                    *(f32*)(this_ + 0x248) = tmp.x;
+                    JGeometry::TVec3f playerPos(*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x234)));
+                    f32 y = playerPos.y - lbl_805417A4;
+                    f32 z = playerPos.z;
+                    *(f32*)(this_ + 0x248) = playerPos.x;
                     *(f32*)(this_ + 0x24c) = y;
                     *(f32*)(this_ + 0x250) = z;
                     *(s32*)(this_ + 0x244) = 0;
                     *(u8*)(this_ + 0x254) = 1;
-                    fn_80230498(*(s32*)(this_ + 0x234), &tmp, *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
+                    fn_80230498(*(s32*)(this_ + 0x234), &playerPos, *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
                     fn_802362C4(*(s32*)(this_ + 0x234), ((s32*)sGmblPrizeAmounts)[*(s32*)(this_ + 0x238)]);
-                    *(s32*)(this_ + 0x240) = 0x5a;
+                    *(s32*)(this_ + 0x240) = 90;
                     *(s32*)(this_ + 0x230) = 2;
                 }
             }
