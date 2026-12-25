@@ -45,7 +45,97 @@ extern const f32 lbl_80541458;
 extern const f32 lbl_8054145C;
 extern const f32 lbl_80541460;
 extern "C" f32 sincosTable___5JMath[][2];
-#pragma opt_common_subs off
+#pragma pool_data on
+extern "C" const s32 tfl2TileX[7]={4,4,6,4,6,6,4};
+extern "C" const s32 tfl2TileY[7]={4,4,5,5,6,6,4};
+extern "C" const u16 tfl2Tiles[16]={0x1b0,0x1b0,0x1b0,0x1b0,0x1b0,0x1d8,0x1da,0x1b0,0x1b0,0x1d9,0x1db,0x1b0,0x1b0,0x1b0,0x1b0,0x1b0};
+extern "C" const f32 tfl2CenterX[7]={32,32,48,32,64,64,32};
+extern "C" const f32 tfl2CenterY[7]={32,32,40,40,64,64,32};
+extern "C" const f32 tfl2ScaleX[7]={1,1,1.5f,1,1,1,1};
+extern "C" const f32 tfl2ScaleY[7]={1,1,1.3f,1.3f,1,1,1};
+extern "C" const char tfl2Texture[20]="otosiana_bg_s.bti";
+extern "C" const char tfl2Floor[16]="floor_smp.bin";
+extern "C" const char tfl2SwordLeft[28]="mastersword_left_smp.bin";
+extern "C" const char tfl2HouseLeft[20]="house_left_smp.bin";
+extern "C" const char tfl2Tree0[16]="tree0_smp.bin";
+extern "C" const char tfl2Tree1[16]="tree1_smp.bin";
+extern "C" const char tfl2Field[16]="field_smp.bin";
+extern "C" const char tfl2SwordRight[28]="mastersword_right_smp.bin";
+extern "C" const char tfl2HouseRight[20]="house_right_smp.bin";
+extern "C" const char tfl2Ground[16]="jimen_smp.bin";
+extern "C" const char tfl2House[16]="house_smp.bin";
+#pragma pool_data reset
+
+static inline void tfl2Translate(f32 m[3][4], f32 x, f32 y, f32 z) {
+    m[0][3] = x; m[1][3] = y; m[2][3] = z;
+}
+static inline void tfl2Set33(f32 m[3][4], f32 xx, f32 xy, f32 xz, f32 yx, f32 yy, f32 yz, f32 zx, f32 zy, f32 zz) {
+    m[0][0] = xx; m[0][1] = xy; m[0][2] = xz;
+    m[1][0] = yx; m[1][1] = yy; m[1][2] = yz;
+    m[2][0] = zx; m[2][1] = zy; m[2][2] = zz;
+}
+static inline void tfl2SetVec(Vec* v, f32 x, f32 y, f32 z) {
+    v->x = x; v->y = y; v->z = z;
+}
+// Draws the platform model called `name` at `pos`
+static inline void tfl2DrawModel(u8* p, void* pos, const char* name, DrawRec* rec) {
+    if (*(s32*)(p + 4) < 8) {
+        void* model = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource('SMP ', name);
+        fn_802F6CF4(lbl_8053AB10->x20, pos, model, rec);
+    }
+}
+static inline void tfl2Rotation(f32 m[3][4], const f32 ry) {
+    f32 sz, sy, sx, cz, cy, cx;
+    cx = cos(0.0);
+    cy = cos(ry);
+    cz = cos(0.0);
+    sx = sin(0.0);
+    sy = sin(ry);
+    sz = sin(0.0);
+    m[0][0] = cy * cx;
+    m[1][0] = cy * sx;
+    m[2][0] = -sy;
+    f32 czcx = cz * cx;
+    f32 szsy = sz * sy;
+    f32 czsx = cz * sx;
+    f32 szsx = sz * sx;
+    f32 szcx = sz * cx;
+    m[0][1] = szsy * cx - czsx;
+    m[1][1] = szsy * sx + czcx;
+    m[2][1] = sz * cy;
+    m[0][2] = czcx * sy + szsx;
+    m[1][2] = czsx * sy - szcx;
+    m[2][2] = cz * cy;
+}
+// Same matrix as tfl2Rotation, with sy declared last (it takes the angle's register)
+static inline void tfl2RotationY(f32 m[3][4], const f32 ry) {
+    f32 sz, sx, cz, cy, cx, sy;
+    cx = cos(0.0);
+    cy = cos(ry);
+    cz = cos(0.0);
+    sx = sin(0.0);
+    sy = sin(ry);
+    sz = sin(0.0);
+    m[0][0] = cy * cx;
+    m[1][0] = cy * sx;
+    m[2][0] = -sy;
+    f32 czcx = cz * cx;
+    f32 szsy = sz * sy;
+    f32 czsx = cz * sx;
+    f32 szsx = sz * sx;
+    f32 szcx = sz * cx;
+    m[0][1] = szsy * cx - czsx;
+    m[1][1] = szsy * sx + czcx;
+    m[2][1] = sz * cy;
+    m[0][2] = czcx * sy + szsx;
+    m[1][2] = czsx * sy - szcx;
+    m[2][2] = cz * cy;
+}
+static inline f32 tfl2Cos(f32 angle) {
+    if (angle < 0.0f) angle = -angle;
+    return JMath::sincosTable_.mTable[static_cast<u16>(2048.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG360() * angle) & 0x7ff].second;
+}
+
 extern "C" void fn_802F18AC(u8* p) {
     const f32* table = (const f32*)lbl_8046F788;
     DrawRec rec;
