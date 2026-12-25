@@ -106,7 +106,6 @@ static inline void detachIdlePickups()
     }
 }
 
-#pragma opt_lifetimes off
 extern "C" void fn_80352870(Actor* self)
 {
     int id;
