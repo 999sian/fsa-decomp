@@ -215,7 +215,7 @@ void fn_8022AD64()
     fn_80138B7C(lbl_8053AAF8);
 }
 
-void fn_8022AD88()
+void PlayTimedStateMusic()
 {
     fn_8029D898(lbl_8053AC98, 0x19);
 }

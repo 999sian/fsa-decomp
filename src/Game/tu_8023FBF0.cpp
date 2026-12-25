@@ -491,7 +491,7 @@ extern char* lbl_8053AAF8;
 extern void* gSoundMgr;
 bool fn_8022AF5C(void);
 bool fn_8022ADFC(void);
-void fn_8022AD88(void);
+void PlayTimedStateMusic(void);
 bool fn_8023EFEC(s32);
 bool fn_8023EA28(s32);
 bool fn_80270C88(char*);
@@ -2664,7 +2664,7 @@ BOOL Player_StartTimedState(char* p) {
             }
         }
         if (U8(p, 0x490) == 1) {
-            fn_8022AD88();
+            PlayTimedStateMusic();
         }
     }
     return 1;
