@@ -261,6 +261,10 @@ extern "C" Vec* GetPlayerPosition(s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8 fn_801F6758(void*, f32, s32);
+struct TennScoreSlot {
+    u8 pad[0x28c];
+    s32 mCount;
+};
 struct TennTimerPair {
     u8 pad[0x238];
     s32 mTimerA;
