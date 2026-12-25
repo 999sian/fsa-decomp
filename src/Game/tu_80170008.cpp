@@ -183,7 +183,6 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" void fn_802A1688(void*, void*, s32, u32);
-#pragma opt_lifetimes off
 extern "C" void fn_80170450(char* self)
 {
     struct Box4 {
