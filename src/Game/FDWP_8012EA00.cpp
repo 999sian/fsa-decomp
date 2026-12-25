@@ -67,7 +67,7 @@ extern "C" void* fn_8012EA00(void* this_, s16 freeFlag) {
 }
 
 // FDWP update (vtable slot 3)
-extern "C" void fn_8012EA60(FDWP_Actor* this_) {
+extern "C" void FDWP_Update(FDWP_Actor* this_) {
     v03__5ActorFv(this_);
     switch (this_->mState) {
     case 0: {
