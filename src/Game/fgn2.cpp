@@ -917,6 +917,7 @@ extern "C" void fn_80187530(char* this_) {
         break;
     case 29:
         if (*(u32*)(this_ + 0x90) != 11) {
+            char* q;
             for (i = 0, q = this_; i < 4; i++, q += 4) {
                 if (i != *(u16*)(this_ + 0x94)) {
                     if (*(char**)(q + 0x2f4) != 0) fn_8018A5E0(*(char**)(q + 0x2f4));
