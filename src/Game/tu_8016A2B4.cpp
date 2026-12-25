@@ -410,21 +410,19 @@ extern "C" void fn_8016ADE0(void* param_1) {
     };
     u8* p = (u8*)param_1;
     if (p[0x1ec] != 0) {
-        f32 f31, f30, f29, f28, fw, fh, f4;
+        f32 f31, f30, f29, f28, fw, fh;
         f32 k, sy, sx;
         u8* r7_20 = *(u8**)(lbl_8053AB10 + 0x20);
         u8* r7 = *(u8**)(sManager__8JUTVideo + 0x4);
-        fw = (f32)(s32)*(u16*)(r7 + 0x4);
-        fh = (f32)(s32)*(u16*)(r7 + 0x6);
-        f4 = lbl_8053D964 * (f32)(*(s32*)(p + 0x1c0) & 0x7ff);
+        fw = (f32)(int)*(u16*)(r7 + 0x4);
+        fh = (f32)(int)*(u16*)(r7 + 0x6);
+        f32 f4 = (f32)(*(s32*)(p + 0x1c0) & 0x7ff) * lbl_8053D964;
         sx = lbl_8053D938 / (f32)*(s32*)(r7_20 + 0x2380);
         sy = lbl_8053D938 / (f32)*(s32*)(r7_20 + 0x2384);
         u8* r8 = *(u8**)(lbl_8053AB10 + 0x24);
         k = lbl_8053D93C / *(f32*)(r8 + 0x858);
-        f32 a = lbl_8053D940 * (sx * (f32)(s32)*(u16*)(r7 + 0x4));
-        f32 b = lbl_8053D940 * (sy * (f32)(s32)*(u16*)(r7 + 0x6));
-        f31 = k * a;
-        f30 = k * b;
+        f31 = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(r7 + 0x4)));
+        f30 = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(r7 + 0x6)));
         f29 = -*(f32*)(r8 + 0x10) * sx;
         f28 = -*(f32*)(r8 + 0x20) * sy;
         f29 -= f4;
@@ -506,12 +504,10 @@ static inline void screenTexRect(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f3
     f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
     f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
     f32 k = 1.0f / *(f32*)(camera + 0x858);
-    size.x = k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4)));
-    size.y = k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6)));
-    size.z = 0.0f;
-    pos.x = -*(f32*)(camera + 0x10) * sx;
-    pos.y = -*(f32*)(camera + 0x20) * sy;
-    pos.z = 0.0f;
+    f32 w = k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4)));
+    f32 h = k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6)));
+    pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
+    size.set(w, h, 0.0f);
 }
 
 #pragma opt_propagation off
@@ -528,14 +524,12 @@ extern "C" void fn_8016B248(u8* self) {
         u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
         u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
         u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-        fw = (f32)(s32)*(u16*)(mode + 4);
-        fh = (f32)(s32)*(u16*)(mode + 6);
         sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
         pos.x = -*(f32*)(camera + 0x10) * sx;
         pos.z = lbl_8053D944;
-        size.x = (lbl_8053D93C / *(f32*)(camera + 0x858)) * (lbl_8053D940 * (sx * (f32)(s32)*(u16*)(mode + 4)));
         {
             f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
+            size.x = (lbl_8053D93C / *(f32*)(camera + 0x858)) * (lbl_8053D940 * (sx * (f32)(s32)*(u16*)(mode + 4)));
             pos.y = -*(f32*)(camera + 0x20) * sy;
             size.y = (lbl_8053D93C / *(f32*)(camera + 0x858)) * (lbl_8053D940 * (sy * (f32)(s32)*(u16*)(mode + 6)));
         }
@@ -546,6 +540,8 @@ extern "C" void fn_8016B248(u8* self) {
         pos.x += lbl_8053D940;
         pos.y += lbl_8053D978;
         size.mul(sizeScale);
+        fw = (f32)(s32)*(u16*)(mode + 4);
+        fh = (f32)(s32)*(u16*)(mode + 6);
         fn_8013B460(lbl_8053AB10);
         fn_8013B1E8(lbl_8053AB10);
         load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0x120), 0);
@@ -900,11 +896,11 @@ extern "C" void fn_8016CB14(void* param_1) {
     sizeB.y = sizeA.y;
     sizeC.x = sizeA.x;
     sizeC.y = sizeA.y;
-    posA.z = lbl_8053D944;
+    posA.z = sizeA.z;
     posB.z = posA.z;
     posC.z = posA.z;
     sizeB.z = sizeA.z;
-    sizeC.z = sizeA.z;
+    sizeC.z = sizeB.z;
     scalePA.set(lbl_8053D9B0, lbl_8053D984, lbl_8053D93C);
     posA.mul(scalePA);
     scaleSA.set(lbl_8053D9B0, lbl_8053D984, lbl_8053D93C);
