@@ -109,7 +109,7 @@ extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const f32 lbl_8053D4AC;
 extern "C" f32 lbl_8053D480;
 extern "C" u8* lbl_8053AED0;
-extern "C" void* lbl_804A0170[];
+extern "C" void* sImupValues[];
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" void* GetPlayerLinkTargetIndex(s32 i);
 extern "C" void fn_802362C4(void* p, void* v);
@@ -710,7 +710,7 @@ extern "C" void Imup_Init(char* this_) {
     case 2:
     case 3:
         if (*(s32*)(this_ + 0x25c) == 0) {
-            fn_802362C4(*(void**)(this_ + 0x274), lbl_804A0170[id]);
+            fn_802362C4(*(void**)(this_ + 0x274), sImupValues[id]);
         }
         break;
     case 4:
@@ -722,7 +722,7 @@ extern "C" void Imup_Init(char* this_) {
     case 10:
     case 11:
         if (*(s32*)(this_ + 0x25c) == 0) {
-            fn_8043D874(lbl_8053AED0, *(void**)(this_ + 0x274), lbl_804A0170[id], 0);
+            fn_8043D874(lbl_8053AED0, *(void**)(this_ + 0x274), sImupValues[id], 0);
         }
         if (*(s32*)(this_ + 0x270) != 0) {
             *(s32*)(this_ + 0x28c) = 2;
