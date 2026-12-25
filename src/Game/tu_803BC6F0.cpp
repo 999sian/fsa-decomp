@@ -849,7 +849,7 @@ void fn_803BC6F0(char* this_, u32 a, f32 k) {
     self->setFileBackColor(idx, black, white);
 }
 
-extern "C" void fn_803BD5E0(u8* p, s32 idx) {
+extern "C" void FileSelect_SetFileGrayedColors(u8* p, s32 idx) {
     FileMenuColors* self = (FileMenuColors*)p;
     ((J2DPicture*)self->screen->search(sTitle01[idx]))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0x80, 0x80, 0x80, 0xff));
     self->setTitleFrameColor(idx, JUtility::TColor(0x82, 0x82, 0x82, 0), JUtility::TColor(0xb4, 0xb4, 0xb4, 0xff));
@@ -4916,7 +4916,7 @@ extern "C" void FileSelect_RefreshFiles(char* p) {
                 ((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])->show();
                 ((J2DPane*)*(void**)(p + 8))->search(sDateTextNames[i])->hide();
                 p[0x115] |= (u8)(1 << i);
-                fn_803BD5E0((u8*)p, i);
+                FileSelect_SetFileGrayedColors((u8*)p, i);
             }
         } else {
             FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])), 0x6a, 0, 0, 0);
