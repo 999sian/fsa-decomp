@@ -171,7 +171,7 @@ static u32 lbl_8052AAA0[3];
 static u32 lbl_8052AAAC[3];
 static u32 lbl_8052AAB8[6];
 static THPPlayerState ActivePlayer;
-static u32 lbl_8052ACA0[0x10] __attribute__((aligned(32)));
+static u32 WorkBuffer[0x10] __attribute__((aligned(32)));
 static OSMessageQueue lbl_8052ACE0;
 static OSMessageQueue lbl_8052AD00;
 static OSMessage lbl_8052AD20[8];
@@ -805,8 +805,8 @@ extern "C" u8 fn_80428AC8(s32 frameNum, s32 playFlag, s32 audioTrack) {
                 return 0;
             }
             if (ActivePlayer.header.numFrames > (u32)frameNum) {
-                u32 a = lbl_8052ACA0[0];
-                u32 b = lbl_8052ACA0[1];
+                u32 a = WorkBuffer[0];
+                u32 b = WorkBuffer[1];
                 ActivePlayer.initReadFrame = frameNum;
                 ActivePlayer.initOffset = ActivePlayer.header.movieDataOffsets + a;
                 ActivePlayer.initReadSize = b - a;
@@ -1054,11 +1054,11 @@ extern "C" u8 fn_80429454(void* fileName, u8 onMemory) {
     if (!DVDOpen((char*)fileName, &ActivePlayer.fileInfo)) {
         return 0;
     }
-    if (DVDReadPrio(&ActivePlayer.fileInfo, lbl_8052ACA0, 0x40, 0, 2) < 0) {
+    if (DVDReadPrio(&ActivePlayer.fileInfo, WorkBuffer, 0x40, 0, 2) < 0) {
         DVDClose(&ActivePlayer.fileInfo);
         return 0;
     }
-    memcpy(&ActivePlayer.header, lbl_8052ACA0, sizeof(THPHeader));
+    memcpy(&ActivePlayer.header, WorkBuffer, sizeof(THPHeader));
     if (strcmp(ActivePlayer.header.magic, "THP") != 0) {
         DVDClose(&ActivePlayer.fileInfo);
         return 0;
@@ -1068,29 +1068,29 @@ extern "C" u8 fn_80429454(void* fileName, u8 onMemory) {
         return 0;
     }
     offset = ActivePlayer.header.compInfoDataOffsets;
-    if (DVDReadPrio(&ActivePlayer.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
+    if (DVDReadPrio(&ActivePlayer.fileInfo, WorkBuffer, 0x20, offset, 2) < 0) {
         DVDClose(&ActivePlayer.fileInfo);
         return 0;
     }
-    memcpy(&ActivePlayer.compInfo, lbl_8052ACA0, sizeof(THPFrameCompInfo));
+    memcpy(&ActivePlayer.compInfo, WorkBuffer, sizeof(THPFrameCompInfo));
     offset += sizeof(THPFrameCompInfo);
     ActivePlayer.audioExist = 0;
     for (i = 0; i < ActivePlayer.compInfo.numComponents; i++) {
         switch (ActivePlayer.compInfo.frameComp[i]) {
         case 0:
-            if (DVDReadPrio(&ActivePlayer.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
+            if (DVDReadPrio(&ActivePlayer.fileInfo, WorkBuffer, 0x20, offset, 2) < 0) {
                 DVDClose(&ActivePlayer.fileInfo);
                 return 0;
             }
-            memcpy(&ActivePlayer.videoInfo, lbl_8052ACA0, sizeof(ActivePlayer.videoInfo));
+            memcpy(&ActivePlayer.videoInfo, WorkBuffer, sizeof(ActivePlayer.videoInfo));
             offset += sizeof(ActivePlayer.videoInfo);
             break;
         case 1:
-            if (DVDReadPrio(&ActivePlayer.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
+            if (DVDReadPrio(&ActivePlayer.fileInfo, WorkBuffer, 0x20, offset, 2) < 0) {
                 DVDClose(&ActivePlayer.fileInfo);
                 return 0;
             }
-            memcpy(&ActivePlayer.audioInfo, lbl_8052ACA0, sizeof(ActivePlayer.audioInfo));
+            memcpy(&ActivePlayer.audioInfo, WorkBuffer, sizeof(ActivePlayer.audioInfo));
             ActivePlayer.audioExist = 1;
             offset += sizeof(ActivePlayer.audioInfo);
             break;
