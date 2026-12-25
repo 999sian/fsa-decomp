@@ -858,7 +858,7 @@ extern "C" void fn_8016C2FC(u8* self) {
     f32 fw = (f32)(int)*(u16*)(mode + 4);
     f32 fh = (f32)(int)*(u16*)(mode + 6);
 
-    screenTexRectJ(pos, size);
+    screenTexRect(pos, size);
     size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, 1.5f, lbl_8053D9AC));
     fn_8013B460(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
