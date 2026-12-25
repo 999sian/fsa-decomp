@@ -4357,6 +4357,17 @@ static inline void updateWorldTitle(u8* self) {
 
 extern "C" void* fn_80403184(u32, const char*);
 extern "C" int snprintf(char*, unsigned long, const char*, ...);
+static inline ResTIMG* getMenuPicture(const char* name) { return (ResTIMG*)fn_80403184('TIMG', name); }
+
+static inline void setPlanPictures(MenuPanes* menu, const ResTIMG* resource) {
+	((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->remove((u8)0);
+	((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->append(resource, 1.0f);
+	((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+	((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->remove((u8)0);
+	((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
+	((J2DPicture*)menu->screen->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+}
+
 // The world list's input: open a world, leave the menu, or move the selection.
 extern "C" void fn_8040D3D0(u8* self) {
 	MenuPanes* menu = (MenuPanes*)self;
@@ -4366,8 +4377,9 @@ extern "C" void fn_8040D3D0(u8* self) {
 		resetMenuFrames(&menu->cells[0]);
 		resetMenuFrames(&menu->cells[1]);
 		resetMenuFrames(&menu->cells[2]);
-		for (int i = 0; i < 18; i++) {
-			resetMenuFrames(&menu->cells[3 + i]);
+		u8* p = self;
+		for (int i = 0; i < 18; i++, p += 4) {
+			resetMenuFrames((PaneRef**)(p + 0xd4));
 		}
 		menu->footer[0]->frame22 = 0;
 		menu->footer[1]->frame22 = 0;
