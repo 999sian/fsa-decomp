@@ -3670,7 +3670,6 @@ inline s32 getModeMe(char* p, s32& me) {
 }
 inline bool padActiveMe(char* p) {
     bool ok;
-    s32 v;
     if (U8(p, 0xc80) == 0) {
         ok = false;
     } else if (U8(p, 0xcee) != 0) {
@@ -3687,7 +3686,7 @@ inline bool padActiveMe(char* p) {
     if (!ok) {
         return false;
     }
-    s32 me;
+    s32 v;
     if ((getModeMe(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) {
         return false;
     }
