@@ -5173,6 +5173,30 @@ static inline bool playerInputBusy(u8* s) {
     }
     return false;
 }
+// Whether this player moves with the one it is linked to.
+static inline bool playerFollowsLink(char* p) {
+    if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) return true;
+    s32 mode;
+    if (countSharingH(p) <= 1) mode = 5;
+    else if (S32(p, 0xd60) >= 0) mode = fn_8022CAF8(S32(p, 0xd60));
+    else mode = S32(p, 0x120c);
+    if (mode == 4) {
+        s32 index = S32(p, 0xd60) >= 0 ? fn_80234004(S32(p, 0xd60)) : S32(p, 0x1224);
+        s32 position;
+        if (S32(p, 0xd60) < 0) {
+            position = 0;
+        } else {
+            position = 0;
+            for (s32 i = 0; i < S32(p, 4); ++i) {
+                s32 target = S32(p, 0xd60);
+                if (target == GetPlayerLinkTargetIndex(i)) ++position;
+            }
+            ++position;
+        }
+        return index != position;
+    }
+    return S32(p, 0xd60) >= 0;
+}
 void Player_Update(char* p) {
     s32 r;
     if (U8(p, 0x121f)) return;
