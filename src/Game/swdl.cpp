@@ -71,6 +71,17 @@ static inline s32 Swdl_isCleared() {
     if(layer<0 || layer>3) return 0;
     return (*(u32*)(gSaveSlots + 0x28 + 200**(s32*)(gSaveSlots+0x10)) & (1 << (room*4+layer))) != 0;
 }
+static inline void Swdl_blink(u8* self, JGeometry::TVec3<f32>& pos, s32 on, s32 off) {
+    s32 i;
+    u8* q;
+    for (i=0, q=self; i<4; ++i,q+=4) {
+        pos=*GetPlayerPosition(i);
+        if (fn_8023DE58(i)>=8) {
+            if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, on, 255, 2, -128, 1); }
+            else { fn_80230498(i, &pos, off, 255, 2, -128, 1); }
+        } else { fn_80230498(i, &pos, on, 255, 2, -128, 1); }
+    }
+}
 
 extern "C" void fn_802F0330(u8* p) {
     JGeometry::TVec3<f32> pos;
