@@ -313,7 +313,12 @@ struct Slk2EffectCallback {
 
 // The effects SLK2 owns at +0x4ec.
 struct Slk2EffectGroup {
-    ~Slk2EffectGroup();
+    ~Slk2EffectGroup() {
+        killEmitter(&mEmitter0);
+        releaseActor();
+        killEmitter(&mEmitter1);
+        fn_801CDC8C(mOwner, 0x4000e);
+    }
 
     void releaseActor() {
         s32 id = mActorId;
