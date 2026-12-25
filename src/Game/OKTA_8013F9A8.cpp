@@ -188,7 +188,7 @@ extern "C" void fn_8013FD50(u8* p) {
     f32 distance = lbl_8053CE28;
     u16 angle = 0;
     int flag;
-    if ((*(u32*)(p+0x90))==2) fn_8030C210(*(void**)(lbl_8053AB10+0x24));
+    if ((*(u32*)(p+0x90))==2) ((u8(*)(void*, void*))fn_8030C210)(*(void**)(lbl_8053AB10+0x24), p+0xc);
     ApproachClamped(p+0x260,(*(f32*)(p+0x264)),lbl_8053CE30,(*(f32*)(p+0x26c)));
     flag=1;
     if ((*(u32*)(p+0x90))==1 && (*(s32*)(p+0x108))>0) flag=0;
