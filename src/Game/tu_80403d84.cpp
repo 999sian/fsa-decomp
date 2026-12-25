@@ -2821,6 +2821,23 @@ struct MenuPaneRef : public PaneRef {
 	MenuPaneRef() { *(void**)this = lbl_804AF86C; }
 };
 static inline PaneRef* menuNewRef() { return new MenuPaneRef(); }
+// Objects the menu creates whose constructors live in other files.
+struct MenuPointerObj {
+	u8 pad[0x50];
+	MenuPointerObj() { fn_80444B68(this); }
+};
+struct MenuCardObj {
+	u8 pad[0x2180];
+	MenuCardObj(void* archive, s32 mode) { MemCardMenu_Init(this, archive, mode); }
+};
+struct MenuSoundObj {
+	u8 pad[0x60];
+	MenuSoundObj(s8 port, void* owner, s32 a, s32 b) { fn_8045B46C(this, port, owner, a, b); }
+};
+struct MenuWaveObj {
+	u8 pad[0x5c];
+	MenuWaveObj(s32 a, s32 b, s32 c) { __ct__14WaveControllerFlll(this, a, b, c); }
+};
 static inline const ResTIMG* menuDigitPicture(s32 digit) {
 	return (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1260[digit]);
 }
@@ -2854,7 +2871,6 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	const u64* pairs;
 	s32 k;
 	s32 prev;
-	f32 y;
 
 	*(u8**)self = lbl_804B1288;
 	__construct_array(self + 0x310, (void*)__ct__Q28JUtility6TColorFv, 0, 4, 6);
@@ -2971,9 +2987,13 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	(*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)->setAlpha(0);
 
 	{
-		f32 top = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0]));
-		f32 y = (menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6])) + top) * 0.5f;
-		menuSearch(*(J2DPane**)(self + 0x10), tags[3])->move(menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0])), y);
+		f32 x;
+		f32 y;
+		x = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0]));
+		y = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6])) + x;
+		y *= 0.5f;
+		x = menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0]));
+		menuSearch(*(J2DPane**)(self + 0x10), tags[3])->move(x, y);
 	}
 	menuSearch(*(J2DPane**)(self + 0x10), tags[4])->move(
 		menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), tags[1])),
