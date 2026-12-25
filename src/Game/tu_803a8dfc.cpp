@@ -3938,7 +3938,6 @@ extern "C" void* GetSharedArchiveResource(u32,const char*);
 extern "C" void fn_8045B46C(void*,s8,s32,s32,s32);
 extern "C" void __ct__14WaveControllerFlll(void*,s32,s32,s32);
 #pragma opt_propagation off
-#pragma opt_common_subs off
 extern "C" void* fn_803B6FD8(u8* p) {
  const char* base=(const char*)lbl_80476208;
  f32 b,a,height;
@@ -4055,7 +4054,11 @@ b=getBounds__7J2DPaneFv((*(J2DScreen**)(p+4))->search(0x004e646174613034ULL))[1]
 (*(u8**)(p+164))[0xb0]=0;
 (*(u8**)(p+160))[0xb0]=0;
 *(f32*)(p+0x244)=lbl_805433C8;*(f32*)(p+0x248)=lbl_805433C8;*(f32*)(p+0x24c)=lbl_805433C8;
-{u8* row=p; s32 i; for(i=0;i<4;i++,row+=4){obj=operator new(0x60);if(obj)fn_8045B46C(obj,(s8)i,0,0,8);*(void**)(row+0x174)=obj;}}
+struct Cursor {
+    u8 pad0[0x60];
+    inline Cursor(s8 index, s32 a, s32 b, s32 c) { fn_8045B46C(this, index, a, b, c); }
+};
+{u8* row=p; s32 i; for(i=0;i<4;i++,row+=4) *(Cursor**)(row+0x174)=new Cursor(i,0,0,8);}
 *(WaveController**)(p+0x184)=new WaveController((s32)(p+0x244),0,8);
 ((JGeometry::TVec3f*)(p+0x250))[0].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+712)=-1;
 ((JGeometry::TVec3f*)(p+0x250))[1].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+716)=-1;
