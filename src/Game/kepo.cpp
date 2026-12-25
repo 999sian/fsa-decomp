@@ -160,7 +160,7 @@ static inline BOOL kepoStageFlag(s32 a, s32 b) {
     return ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
 }
 struct KepoProgress { u8 pad[0x118]; s32 stage; s32 area; };
-static inline KepoProgress* kepoProgress() { return (KepoProgress*)lbl_80529DEC; }
+static inline KepoProgress* kepoProgress() { KepoProgress* p = (KepoProgress*)lbl_80529DEC; return p; }
 #pragma opt_propagation on
 #pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
@@ -169,7 +169,11 @@ extern "C" void fn_80219E4C(u8* self) {
     bool flag;
 
     ItemBase_Init(self);
-    flag = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area);
+    {
+        s32 a = kepoProgress()->stage;
+        s32 b = kepoProgress()->area;
+        flag = kepoStageFlag(a, b);
+    }
     bVar1 = ((u8*)GetAreaManager())[0x131f9];
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
@@ -253,8 +257,6 @@ extern "C" void fn_80219E4C(u8* self) {
         g[0xc] = (u8)(s32)*(f32*)(self + 0x2d8);
     }
 }
-#pragma gen_fsel off
-#pragma opt_lifetimes on
 // ---- fn_8021A234_dtor.cpp ----
 extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
