@@ -366,6 +366,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
     JGeometry::TVec3f dir2;
     f32 dist;
     f32 dist2;
+    int i;
     box[0] = this_->m60;
     box[1] = this_->m64;
     box[2] = this_->m68;
@@ -390,7 +391,10 @@ extern "C" void fn_80100D28(MGYA* this_) {
             s32 handle0 = this_->m198;
             s32 room0 = this_->m04;
             if (fn_8038AD24(this_->m238, id0, handle0, room0, (temp0 = pos, temp0), 0)) {
-                MGYA_StartGame(this_, &dir, &dist); 
+                for (i = 0; i < 4; i++) fn_802308E0(i);
+                MGYA_ClearScores(this_);
+                this_->m230 = 1;
+                MGYA_FacePlayer(this_, &dir, &dist);
             }
         }
         break;
