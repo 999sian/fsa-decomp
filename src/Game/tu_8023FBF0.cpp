@@ -3791,7 +3791,7 @@ void fn_8024CAC8(char* p, s32 a2, s32 a3, u8 a4, u8 a5) {
     }
 }
 
-extern const JGeometry::TVec3<f32> lbl_8046AE78[];
+extern const JGeometry::TVec3<f32> gPlayerTileAheadOffsets[];
 #pragma opt_lifetimes off
 void fn_8024CD20(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 a4, u8 a5) {
     if (S32(p, 0xd50) <= 0 && (S32(p, 0xd44) < 0 || S32(p, 0xd44) == a3) && S32(p, 0xd3c) < 0) {
@@ -3803,7 +3803,7 @@ void fn_8024CD20(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 
             }
             if (a5 != 1 || S32(p, 0x3dc) == 3) {
                 JGeometry::TVec3<f32> pos;
-                pos.set(lbl_8046AE78[S32(p, 0x3dc)]);
+                pos.set(gPlayerTileAheadOffsets[S32(p, 0x3dc)]);
                 pos += V3(p, 8);
                 pos.z = 0.0f;
                 JGeometry::TBox2<f32> box;
