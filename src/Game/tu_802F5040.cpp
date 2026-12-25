@@ -2241,6 +2241,48 @@ static inline void FillScreenRect802F(const JUtility::TColor& color, f32 left, f
     JGeometry::TBox2<f32> box(left,top,right,bottom);
     fn_8013B004(&box,&color);
 }
+// Redraws the viewport as points of `step` pixels, each with the colour already in the frame buffer.
+static inline void DrawMosaic802F(const s32* viewport, s32 step) {
+    fn_8013B3F0(lbl_8053AB10);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0,GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_POS,GX_POS_XYZ,GX_F32,0);
+    GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_CLR0,(GXCompCnt)0,(GXCompType)5,0);
+    GXSetChanCtrl((GXChannelID)4,GX_FALSE,GX_SRC_REG,GX_SRC_VTX,0,GX_DF_NONE,GX_AF_NONE);
+    GXSetNumChans(1);
+    GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD_NULL,GX_TEXMAP_NULL,(GXChannelID)4);
+    GXSetTevColorIn(GX_TEVSTAGE0,GX_CC_ZERO,GX_CC_ZERO,GX_CC_ZERO,(GXTevColorArg)10);
+    GXSetTevAlphaIn(GX_TEVSTAGE0,GX_CA_ZERO,GX_CA_ZERO,GX_CA_ZERO,(GXTevAlphaArg)6);
+    GXSetNumTevStages(1);
+    GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_ZERO,(GXLogicOp)5);
+    GXSetZMode(GX_FALSE,GX_LEQUAL,GX_FALSE);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetAlphaCompare(GX_ALWAYS,0,GX_AOP_AND,GX_ALWAYS,0);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetCullMode(GX_CULL_NONE);
+    ((void(*)(s32,s32))GXSetPointSize)((s32)((f32)(viewport[2]*step*6)/lbl_80541584),(GXTexOffset)0);
+    GXDrawDone();
+    GXBegin((GXPrimitive)0xb8,GX_VTXFMT0,
+        (s32)(lbl_80541588+lbl_8054158C/(f32)step)*(s32)(lbl_80541588+lbl_80541584/(f32)step));
+    s32 half=step>>1;
+    s32 left=viewport[0],top=viewport[1],width=viewport[2],height=viewport[3];
+    s32 endX=half+240;
+    s32 endY=half+160;
+    for (s32 y=half;y<endY;y+=step) {
+        s32 sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
+        for (s32 x=half;x<endX;x+=step) {
+            u8 pixel[4];
+            s32 sampleX=(s32)(lbl_80541594*(f32)(width*x)+(f32)left);
+            ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)pixel);
+            GXWGFifo.f32=(f32)x;
+            GXWGFifo.f32=(f32)y;
+            GXWGFifo.f32=0.0f;
+            GXWGFifo.u8=pixel[1];GXWGFifo.u8=pixel[2];GXWGFifo.u8=pixel[3];GXWGFifo.u8=pixel[0];
+        }
+    }
+}
 static inline void MaskVertex802F(f32 x, f32 y, f32 u, f32 v) {
     GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;
     GXWGFifo.f32=u;GXWGFifo.f32=v;
@@ -2259,6 +2301,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         u8 blend : 2;
         u8 pad5b : 4;
     };
+    u8 pixel[4];
     void* controller;
     s32 x,sampleY,y,step,scrollX,half,scrollY,endY,endX,height,width,top,left;
     s32* wave;
@@ -2278,18 +2321,22 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         if (((((((u8*)registerPtr)[2]>>2)&7)-1)&7)==0 || self[0x134+player]!=0) special=1;
         u16 color=((u16*)(self+0x114))[special ? 1 : 2];
         fn_8013B3F0(lbl_8053AB10);
-        f32 bottom=(f32)(rect[1]+rect[3]);
-        f32 right=(f32)(rect[0]+rect[2]);
-        f32 bgLeft=(f32)rect[0];
-        f32 bgTop=(f32)rect[1];
-        fn_8013B004(&JGeometry::TBox2<f32>(bgLeft,bgTop,right,bottom),&JUtility::TColor(((color&0x7c00)>>7)|((color&0x7c00)>>12),((color&0x3e0)>>2)|((color&0x3e0)>>7),((color&0x1f)<<3)|((color&0x1f)>>2),255));
+        f32 bgTop,bgLeft,right,bottom;
+        bottom=(f32)(rect[1]+rect[3]);
+        right=(f32)(rect[0]+rect[2]);
+        bgLeft=(f32)rect[0];
+        bgTop=(f32)rect[1];
+        JGeometry::TBox2<f32> bg;
+        JUtility::TColor bgColor(((color&0x7c00)>>7)|((color&0x7c00)>>12),((color&0x3e0)>>2)|((color&0x3e0)>>7),((color&0x1f)<<3)|((color&0x1f)>>2),255);
+        bg.set(bgLeft,bgTop,right,bottom);
+        fn_8013B004(&bg,&bgColor);
         if ((((u8*)registerPtr)[0x17]>>3)&1) {
             u8* game=(u8*)lbl_8053AAF8;
             if ((!(u8)((u32)__cntlzw(11 - *(s32*)(game + 0x4c)) >> 5) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
-                s32 mode=(((u8*)registerPtr)[2]>>2)&7;
-                u32 selector=6;
-                if ((u32)mode<=1 || self[0x134+player]) selector=5;
-                else if (((BgRegs*)registerPtr)->type==3) selector=((BgRegs*)registerPtr)->blend;
+                u32 mode=((BgRegs*)registerPtr)->plane;
+                u8 selector=6;
+                if (mode<=1 || self[0x134+player]) selector=5;
+                else if (((BgRegs*)registerPtr)->type==3) selector=(((u8*)registerPtr)[5]>>4)&3;
                 if (controller) wave=fn_8030B1E8(controller,mode,selector,(u16)scrollY);
                 fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)-1,scrollX,scrollY,self[0x134+player],255,255,wave);
             }
@@ -2304,15 +2351,16 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_ZERO,(GXLogicOp)5);
         GXSetTevColor(GX_TEVREG0,lbl_805414EC);
         GXBegin(GX_QUADS,GX_VTXFMT0,4);
-        s32 maskLeft=rect[0],maskTop=rect[1],maskRight=rect[0]+rect[2],maskBottom=rect[1]+rect[3];
-        f32 my,mx;
-        my=(f32)maskTop;mx=(f32)maskLeft;
+        s32 maskX=rect[0],maskY=rect[1];
+        s32 maskRight=maskX+rect[2],maskBottom=maskY+rect[3];
+        f32 mx,my;
+        my=(f32)maskY;mx=(f32)maskX;
         MaskVertex802F(mx,my,-1.0f,-1.0f);
-        my=(f32)maskTop;mx=(f32)maskRight;
+        my=(f32)maskY;mx=(f32)maskRight;
         MaskVertex802F(mx,my,1.0f,-1.0f);
         my=(f32)maskBottom;mx=(f32)maskRight;
         MaskVertex802F(mx,my,1.0f,1.0f);
-        my=(f32)maskBottom;mx=(f32)maskLeft;
+        my=(f32)maskBottom;mx=(f32)maskX;
         MaskVertex802F(mx,my,-1.0f,1.0f);
         GXSetColorUpdate(GX_TRUE);
         GXSetAlphaUpdate(GX_FALSE);
@@ -2372,13 +2420,12 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         for (y=half;y<endY;y+=step) {
             sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
             for (x=half;x<endX;x+=step) {
-                u8 color[4];
                 s32 sampleX=(s32)(lbl_80541594*(f32)(width*x)+(f32)left);
-                ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)color);
+                ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)pixel);
                 GXWGFifo.f32=(f32)x;
                 GXWGFifo.f32=(f32)y;
                 GXWGFifo.f32=0.0f;
-                GXWGFifo.u8=color[1];GXWGFifo.u8=color[2];GXWGFifo.u8=color[3];GXWGFifo.u8=color[0];
+                GXWGFifo.u8=pixel[1];GXWGFifo.u8=pixel[2];GXWGFifo.u8=pixel[3];GXWGFifo.u8=pixel[0];
             }
         }
     }
