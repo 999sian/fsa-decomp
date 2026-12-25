@@ -333,9 +333,12 @@ static inline s32 nwokBestPlayer(NwokActor* self, s32* choices) {
             best = self->mScores[i];
         }
     }
-    for (s32 i = 0; i < 4; i++) {
+    s32 i;
+    s32* next = choices;
+    for (i = 0; i < 4; i++) {
         if (best == self->mScores[i]) {
-            choices[count++] = i;
+            *next++ = i;
+            count++;
         }
     }
     if (count == 1) {
