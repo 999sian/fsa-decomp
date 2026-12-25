@@ -525,8 +525,6 @@ void makeAlphaCmpTable()
  * @note Address: 0x80065828
  * @note Size: 0x138
  */
-static inline u32 calcZModeIdx(u32 compare, u32 func, u32 update) { return func * 2 + compare * 16 + update; }
-
 void makeZModeTable()
 {
 	int i = 0;
