@@ -636,9 +636,9 @@ extern "C" void fn_80170450(char* self)
         }
     }
     for (s32 i = 0; i < 5; i++) {
-        char* p = self + i * 4;
-        if (*(s32*)(p + 0x234) > 0) {
-            *(s32*)(p + 0x234) -= 1;
+        s32& timer = *(s32*)(self + 0x234 + i * 4);
+        if (timer > 0) {
+            timer--;
         }
     }
 }
