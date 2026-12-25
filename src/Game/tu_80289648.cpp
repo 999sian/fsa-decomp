@@ -96,16 +96,14 @@ static inline void tuBoxCenterZ2(const JGeometry::TBox2f* box, JGeometry::TVec3f
 }
 
 static inline void tuBoxCenterZ3(const JGeometry::TBox2f* box, JGeometry::TVec3f& c, const f32 z) {
-    f32 y1, x1, y, x;
+    f32 y1, x1, dy, dx;
     x1 = box->f.x;
-    x = box->i.x;
+    dx = box->i.x - x1;
     y1 = box->f.y;
-    y = box->i.y;
-    x = 0.5f * (x - x1) + x1;
-    y = 0.5f * (y - y1) + y1;
+    dy = box->i.y - y1;
     c.z = z;
-    c.x = x;
-    c.y = y;
+    c.x = 0.5f * dx + x1;
+    c.y = 0.5f * dy + y1;
 }
 
 static inline bool tuInBox4(const JGeometry::TVec3f& v, const f32* box) {
@@ -266,7 +264,7 @@ extern "C" void fn_80289A88(Actor* this_) {
     }
 
     JGeometry::TVec3f oldC;
-    tuBoxCenterZ((JGeometry::TBox2f*)(self + 0x60), oldC, 0.0f);
+    tuBoxCenterZ3((JGeometry::TBox2f*)(self + 0x60), oldC, 0.0f);
     switch ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f)) {
     case 0:
         tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
