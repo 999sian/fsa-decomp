@@ -28,7 +28,7 @@ extern "C" const f32 lbl_8053E390;
 extern "C" const f32 lbl_8053E394;
 extern "C" const f64 lbl_8053E398;
 extern "C" s32 lbl_8053ABA0;
-extern "C" s32 lbl_8053ABA4;
+extern "C" s32 gFormationPhase;
 extern "C" u8 lbl_8053ABA8;
 extern "C" u8 lbl_8053AB98;
 extern "C" s32 lbl_8053AB9C;
@@ -257,7 +257,7 @@ extern "C" void fn_801976E8(u8* this_) {
             *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x254) + 1;
             if (*(s32*)(this_ + 0x254) > 5) *(s32*)(this_ + 0x254) = 0;
         }
-        if (lbl_8053ABA4 == 2) {
+        if (gFormationPhase == 2) {
             for (i = 0, p = this_; i < 6; i++, p += 4) {
                 if ((u32)i <= 1 || i == 5) {
                     if (*(u32*)(p + 0x304) == 0) {
@@ -278,12 +278,12 @@ extern "C" void fn_801976E8(u8* this_) {
             if (*(s32*)(this_ + 0x254) > 5) *(s32*)(this_ + 0x254) = 0;
         }
         if (*(s32*)(this_ + 0x238) == 0) {
-            lbl_8053ABA4 = 3;
+            gFormationPhase = 3;
             *(s32*)(this_ + 0x230) = 0x52;
         }
         break;
     case 0x52:
-        if (lbl_8053ABA4 == 4) {
+        if (gFormationPhase == 4) {
             *(f32*)(this_ + 0x26c) = lbl_8053E388;
             *(f32*)(this_ + 0x14) = lbl_8053E388;
             for (i = 0; i < 6; i++) {
@@ -294,7 +294,7 @@ extern "C" void fn_801976E8(u8* this_) {
                 }
             }
         }
-        if (lbl_8053ABA4 == 5) {
+        if (gFormationPhase == 5) {
             *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x284) - lbl_8053E38C;
             *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x280);
             *(f32*)(this_ + 0xc) = lbl_8053E390 * (lbl_8053E394 - (f32)*(u16*)(this_ + 0x94)) + *(f32*)(this_ + 0xc);
@@ -375,7 +375,7 @@ extern "C" void fn_801979C4(u8* formationActor) {
         break;
     }
     case 0x4d:
-        if (lbl_8053ABA4 == 1) {
+        if (gFormationPhase == 1) {
             s32 effectOffset = *(u16*)(formationActor + 0x94) * 3;
             SpawnParticleEffect(*(u32*)(formationActor + 4), formationActor + 0xc, lbl_8053E370, ((const u16*)((const u8*)lbl_804A28D8 + 0))[effectOffset], 0, 5, 0, 0, 1);
             SpawnParticleEffect(*(u32*)(formationActor + 4), formationActor + 0xc, lbl_8053E370, ((const u16*)((const u8*)lbl_804A28D8 + 2))[effectOffset], 0, 5, 0, 0, 1);
@@ -1677,7 +1677,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(u8*)(this_ + 0x268) = 1;
         *(s32*)(this_ + 0x254) = sCarryFrames[*(s32*)(this_ + 0x98) * 8];
         lbl_8053ABA0 = 0;
-        lbl_8053ABA4 = 1;
+        gFormationPhase = 1;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 0x36;
         break;
@@ -1687,7 +1687,7 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x248) <= 0x3c) break;
         lbl_8053ABA0 = 0;
         *(s32*)(this_ + 0x248) = 0;
-        lbl_8053ABA4 = 2;
+        gFormationPhase = 2;
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
         Actor_PlaySound(this_, 0x5000c, 0);
@@ -1696,7 +1696,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x230) = 0x37;
         break;
     case 0x37:
-        if (lbl_8053ABA4 != 3) break;
+        if (gFormationPhase != 3) break;
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(u8*)(this_ + 0x268) = 0;
         st = *(s32*)(this_ + 0x98);
@@ -1880,7 +1880,7 @@ extern "C" void fn_80198828(u8* this_) {
             fn_80196D30(0x14a, 0);
         }
         if (*(s32*)(this_ + 0x248) == 0x3de) {
-            lbl_8053ABA4 = 4;
+            gFormationPhase = 4;
             Actor_PlaySound(this_, 0x5000f, 0);
             fn_8018E8DC(1, 1, 0xff);
         }
@@ -1899,7 +1899,7 @@ extern "C" void fn_80198828(u8* this_) {
         break;
     case 0x42:
         if (*(s32*)(this_ + 0x238) == 0x32) {
-            lbl_8053ABA4 = 5;
+            gFormationPhase = 5;
             fn_8019CECC(&v.x, (f32*)(this_ + 0x280));
             v.y += lbl_8053E38C;
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
@@ -2157,7 +2157,7 @@ extern "C" void fn_8019C8A4(u8* actor) {
         lbl_8053AB98 = 0;
         *(s32*)(self + 0x254) = 0x24;
         lbl_8053ABA0 = 0;
-        lbl_8053ABA4 = 0;
+        gFormationPhase = 0;
         fn_802D7440(GetAreaManager(), 0);
         fn_80458F9C(gSoundMgr, 0x3c);
         {
