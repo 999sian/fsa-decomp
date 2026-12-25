@@ -1802,6 +1802,16 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right);
 f32 fn_80233C08(JGeometry::TVec3<f32>& value);
 bool fn_80233C9C(const JGeometry::TBox2<f32>& left, const JGeometry::TBox2<f32>& right);
+
+static inline u8 isPlayerActive(Player* player, int index)
+{
+    if (lbl_8053AC90 == NULL) return 0;
+    if (index < 0) return 0;
+    if (index >= 4) return 0;
+    if (player == NULL) return 0;
+    return *((u8*)player + 0xcac);
+}
+
 #pragma push
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
@@ -1867,7 +1877,7 @@ void Players_CheckPlayerCollisions(void)
             boxB.addPos(o);
 
             for (int k = 0;; k++) {
-                if (fn_8023DE58(j) != fn_8023DE58(i)) break;
+                if (fn_8023DE58(i) != fn_8023DE58(j)) break;
                 if (!fn_80233C9C(boxA, boxB)) break;
                 if (PF(a, 0xd70, s32) == j) break;
                 if (PF(b, 0xd70, s32) == i) break;
@@ -1879,7 +1889,9 @@ void Players_CheckPlayerCollisions(void)
                 push.x = (boxA.f.x + lbl_80540014 * (boxA.i.x - boxA.f.x)) - (boxB.f.x + lbl_80540014 * (boxB.i.x - boxB.f.x));
                 push.y = (boxA.f.y + lbl_80540014 * (boxA.i.y - boxA.f.y)) - (boxB.f.y + lbl_80540014 * (boxB.i.y - boxB.f.y));
                 push.z = lbl_80540008;
-                if (!(push.x * push.x + push.y * push.y >= lbl_80540018) && PF(a, 0xd54, s32) <= 0 && PF(b, 0xd54, s32) <= 0) break;
+                f32 xx = push.x * push.x;
+                f32 yy = push.y * push.y;
+                if (!(xx + yy >= lbl_80540018) && PF(a, 0xd54, s32) <= 0 && PF(b, 0xd54, s32) <= 0) break;
                 if (PF(a, 0xd54, s32) > 0) PF(a, 0xd54, s32)--;
                 if (PF(b, 0xd54, s32) > 0) PF(b, 0xd54, s32)--;
                 fn_80233C08(push);
@@ -1961,7 +1973,7 @@ void Players_CheckPlayerCollisions(void)
                 PB(b)->m35c.scale(lbl_80540028);
                 continue;
             }
-            JGeometry::TVec3<f32> hit;
+            JGeometry::TVec2<f32> hit;
             if ((u8)fn_80273E7C(a, PB(b)->m4c0, PB(b)->m3b4, &hit, 1)) {
                 JGeometry::TBox2<f32> box;
                 fn_80233BA0(box, PB(b)->m5ec);
