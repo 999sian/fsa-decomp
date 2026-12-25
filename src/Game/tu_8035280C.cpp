@@ -105,6 +105,7 @@ static inline void detachIdlePickups()
     }
 }
 
+#pragma opt_common_subs off
 extern "C" void fn_80352870(TutlSpawner* self)
 {
     if (self->mState != 0 && self->mState != 7) {
