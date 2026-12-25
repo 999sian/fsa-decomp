@@ -108,7 +108,6 @@ static inline void AMOSsetDirection(JGeometry::TVec3f* dst, const JGeometry::TVe
 }
 static inline void AMOSnormalize(JGeometry::TVec3f* v) { v->normalize(); }
 static inline f32 AMOSsquared(const JGeometry::TVec3f* v) { return v->squared(); }
-#pragma peephole off
 extern "C" void fn_80141064(u8* this_) {
     s32 room;
     s32 i;
@@ -338,15 +337,16 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
                 }
             }
             if (dir >= 0 && dir < 4) {
-const JGeometry::TVec3f& direction = lbl_80465A98[dir];
-f32 x = ((const f32*)lbl_80465A98)[3 * dir];
+const JGeometry::TVec3f* table = lbl_80465A98;
+const f32* direction = (const f32*)&table[dir];
 *(s32*)(this_+0x30c) = 0;
-*(f32*)(this_+0x3c) = x;
-f32* dst = (f32*)(this_+0x40);
-f32 y = direction.y;
-f32 z = direction.z;
-dst[0] = y;
-dst[1] = z;
+*(f32*)(this_+0x3c) = table[dir].x;
+direction++;
+f32 z;
+f32 y = *direction++;
+z = *direction;
+*(f32*)(this_+0x40) = y;
+*(f32*)(this_+0x44) = z;
                 (*(JGeometry::TVec3f*)(this_+0x320)).set((*(JGeometry::TVec3f*)(this_+0xc)));
             }
         }
