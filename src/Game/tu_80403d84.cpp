@@ -1647,9 +1647,11 @@ static inline f32 menuLayoutSize(const f32* table, s32 index) { return table[ind
 static inline s16 menuLayoutCoord(const s16* table, s32 index) { return table[index]; }
 static inline u32 menuLayoutText(const u32* table, s32 index) { return table[index]; }
 static inline u8 menuLayoutKey(const u8* table, s32 index) { return table[index]; }
-// Gives the background panes their transparency, scaled by `fade`.
+// How far a pane at `center` moves from `origin` when the map is scaled.
 static inline f32 mapPaneOffset(f32 factor, f32 center, f32 origin) { return factor * (center - origin); }
-static inline void fadeBackPanes(u8* self, const f32 fade) {
+// Fades the background panes out; `t` runs from 0 to 1.
+static inline void fadeBackPanes(u8* self, f32 t) {
+	f32 fade = lbl_805438BC - t;
 	for (int i = 0; i < 9; i++) {
 		Pane408* pane = ((MenuPanes*)self)->screenAlpha->search(sBackNames[i]);
 		f32 alpha = self[0x642 + i];
