@@ -169,21 +169,21 @@ struct Mgr {
     f32 f64;
     f32 f68;
     f32 f6c;
-    f32 f70;
-    f32 f74;
-    f32 f78;
-    s32 w7c;
+    f32 f70;        // 0x70 scrolling banner text: x
+    f32 f74;        //      y
+    f32 f78;        //      x step per frame
+    s32 w7c;        //      frames of scrolling left (0: stays until dismissed)
     u8 pad80[0xe4 - 0x80];
-    u8 be4;         // 0xe4
-    u8 be5;
+    u8 be4;         // 0xe4 banner shown
+    u8 be5;         //      players (bit mask) whose button 0x100 dismisses it
     u8 be6;         // 0xe6
-    u8 be7;
-    u8 be8;         // 0xe8
-    u8 be9;
-    u8 bea;
-    u8 beb;
+    u8 be7;         //      per-player bits, cleared each frame
+    u8 be8;         // 0xe8 per-player bits, cleared each frame
+    u8 be9;         //      timer state: 0 off, 1 counting, else paused
+    u8 bea;         //      room switch the timer drives
+    u8 beb;         //      value the switch takes once the limit is passed
     u8 bec;
-    u8 bed;
+    u8 bed;         //      sets lbl_8053ACD8[player] for every active player each frame
     u8 padee[0xf0 - 0xee];
     s16 hf0[4];     // 0xf0
     s32 wf8;        // 0xf8
