@@ -2840,6 +2840,7 @@ static inline J2DPane* menuSearch(J2DPane* screen, u64 tag) { return screen->sea
 static inline f32 menuBoundsX(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 0); }
 static inline f32 menuBoundsY(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 4); }
 #pragma opt_lifetimes on
+#pragma opt_propagation off
 extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	u8* g;
 	u8* arc;
