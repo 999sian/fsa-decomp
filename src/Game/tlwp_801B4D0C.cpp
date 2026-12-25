@@ -241,9 +241,10 @@ extern const f32 lbl_8053EA14;
 
 
 
+// Draws the warp sprite for states 1-3, with a palette chosen by the state, spun about Y by the angle at 0x260.
 extern "C" void Tlwp_DrawRotatingSprite(char* p) {
     TlwpDrawParam param;
-    f32 m[3][4];
+    f32 rot[3][4];
     switch (*(s32*)(p + 0x250)) {
     case 2:
         param.color = 1;
@@ -258,8 +259,8 @@ extern "C" void Tlwp_DrawRotatingSprite(char* p) {
         param.map[2] = 4;
         break;
     }
-    tlwpRotMtx(m, lbl_8053EA18, (f32)*(u16*)(p + 0x260) / lbl_8053EA14, lbl_8053EA18, lbl_8053EA10);
-    param.c = m;
+    tlwpRotMtx(rot, lbl_8053EA18, (f32)*(u16*)(p + 0x260) / lbl_8053EA14, lbl_8053EA18, lbl_8053EA10);
+    param.c = rot;
     Actor_DrawSprite(p, lbl_8046910C, *(s32*)(p + 0x24c) + 0xc0, &param, 7, lbl_8053EA10, lbl_8053EA10);
 }
 
