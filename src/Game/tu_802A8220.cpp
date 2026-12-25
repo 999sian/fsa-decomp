@@ -86,9 +86,9 @@ static inline f32 SpawnScaled(const f32 scale) {
 
 /* A random point in the air around the actor. */
 static inline void SpawnPosAround(Vec* pos, ActorExt* a, f32 radius) {
-    f32 z=SpawnScaled(lbl_80540864)+lbl_80540860;
-    f32 y=a->field_0C.y+(radius-SpawnScaled(lbl_8054085C*radius));
-    f32 x=a->field_0C.x+(radius-SpawnScaled(lbl_8054085C*radius));
+    f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
+    f32 y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
+    f32 x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
     pos->x=x;
     pos->y=y;
     pos->z=z;
