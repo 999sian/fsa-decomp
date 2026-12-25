@@ -287,7 +287,10 @@ static inline void drawTitleScreen(u8* self, f32 scale, BOOL showLogo) {
     (*(J2DScreen**)(self + 0x4))->draw(0.0f, 0.0f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
 struct TitleEmitters { u8 pad_0x0[0x104]; void* emitters[6]; };
-static inline void* titleEmitterManager() { return *(void**)((u8*)GetParticleSystem() + 0xc); }
+static inline void* titleEmitterManager() {
+    void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
+    return mgr;
+}
 static inline void titleMoveEmitters(TitleEmitters* title, Vec* scl, Mtx m) {
     for (s32 i = 0; i < 6; i++) {
         void* emitter = title->emitters[i];
