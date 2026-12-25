@@ -524,7 +524,7 @@ extern "C" u32 Player_GetCarriedType(char* p) {
     return 'NULL';
 }
 
-extern "C" s32 fn_8025F668(char* p) {
+extern "C" s32 Player_GetCarriedHandle(char* p) {
     if (U8(p, 0xd64) == 1)
         return S32(p, 0xd68);
     return -1;
