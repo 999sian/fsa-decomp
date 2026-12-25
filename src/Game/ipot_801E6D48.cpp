@@ -293,13 +293,15 @@ static inline void ipotDropC(char* p) {
 }
 // Sets the 3x3 tiles around the pot on fire.
 static inline void ipotBurn(char* p) {
-    JGeometry::TVec2<f32> pos;
     JGeometry::TVec2<f32> center;
+    JGeometry::TVec2<f32> pos;
+    s32 j;
+    s32 i;
     fn_801F3128(p, &center);
     pos.y = center.y - 16.0f;
-    for (s32 i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++) {
         pos.x = center.x - 16.0f;
-        for (s32 j = 0; j < 3; j++) {
+        for (j = 0; j < 3; j++) {
             if (fn_801EE3C0(fn_80226998(&pos, *(s32*)(p + 0x4)))) {
                 JGeometry::TVec3<f32> spawn;
                 spawn.x = pos.x;
