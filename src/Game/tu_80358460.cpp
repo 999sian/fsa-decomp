@@ -13,7 +13,7 @@ public:
 extern "C" unsigned char sincosTable___5JMath[];
 extern "C" void* lbl_8053AB10;
 extern "C" u32 gFormationLiftTextures[2];
-extern "C" char lbl_804724E0[];
+extern "C" char sFormationLiftHoleTexture[];
 extern "C" void fn_802F745C(void*, const void*, void*, DrawRec*);
 #include "JSystem/JMath/JMath.h"
 static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
@@ -843,7 +843,7 @@ extern "C" void FormationLift_Draw(u8* self)
         mtx[2][1] = lbl_8054286C;
         mtx[2][2] = 1.5f;
         rec.w18 = mtx;
-        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', (u32)lbl_804724E0);
+        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', (u32)sFormationLiftHoleTexture);
         JGeometry::TVec3<f32> pos;
         pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10), lbl_8054286C);
         if (*(s32*)(self + 4) < 8) {
