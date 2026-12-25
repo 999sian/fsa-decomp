@@ -4881,11 +4881,9 @@ extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 extern "C" u8 fn_803BADAC(void* a);
 #pragma opt_lifetimes off
 extern "C" void FileSelect_RefreshFiles(char* p) {
-    const u8* base;
     s32 i;
     OSCalendarTime cal;
 
-    base = lbl_804765D0;
     for (i = 0; i < 3; i++) {
         u8* rec = (u8*)gSaveSlots + i * 0xc8;
         p[0x115] &= ~(u8)(1 << i);
@@ -4894,37 +4892,37 @@ extern "C" void FileSelect_RefreshFiles(char* p) {
                 s64 t = *(s64*)(rec + 0x20);
                 if (isTimeSet(t)) {
                     OSTicksToCalendarTime(t, &cal);
-                    snprintf(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])), 0x1e, (const char*)(base + 0x868), cal.mon + 1, cal.mday, cal.year, cal.hour, cal.min, cal.sec);
-                    ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x0))[i])->show();
-                    ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])->hide();
-                    ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])->show();
+                    snprintf(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(sDateTextNames[i])), 0x1e, "%02d/%02d/%04d %02d:%02d:%02d", cal.mon + 1, cal.mday, cal.year, cal.hour, cal.min, cal.sec);
+                    ((J2DPane*)*(void**)(p + 8))->search(sLevelTextNames[i])->show();
+                    ((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])->hide();
+                    ((J2DPane*)*(void**)(p + 8))->search(sDateTextNames[i])->show();
                     s32 icon;
-                    icon = getFileIcon(0);
+                    icon = getFileLevelText(0);
                     FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466316c76ULL)), icon, 0, 0, 0);
-                    icon = getFileIcon(1);
+                    icon = getFileLevelText(1);
                     FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466326c76ULL)), icon, 0, 0, 0);
-                    icon = getFileIcon(2);
+                    icon = getFileLevelText(2);
                     FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466336c76ULL)), icon, 0, 0, 0);
                 } else {
-                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x6a, 0, 0, 0);
-                    ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x0))[i])->hide();
-                    ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])->show();
-                    ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])->hide();
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])), 0x6a, 0, 0, 0);
+                    ((J2DPane*)*(void**)(p + 8))->search(sLevelTextNames[i])->hide();
+                    ((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])->show();
+                    ((J2DPane*)*(void**)(p + 8))->search(sDateTextNames[i])->hide();
                 }
                 fn_803BDD44((u8*)p, i);
             } else {
-                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x11d, 0, 0, 0);
-                ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x0))[i])->hide();
-                ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])->show();
-                ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])->hide();
+                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])), 0x11d, 0, 0, 0);
+                ((J2DPane*)*(void**)(p + 8))->search(sLevelTextNames[i])->hide();
+                ((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])->show();
+                ((J2DPane*)*(void**)(p + 8))->search(sDateTextNames[i])->hide();
                 p[0x115] |= (u8)(1 << i);
                 fn_803BD5E0((u8*)p, i);
             }
         } else {
-            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x6a, 0, 0, 0);
-            ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x0))[i])->hide();
-            ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])->show();
-            ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])->hide();
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])), 0x6a, 0, 0, 0);
+            ((J2DPane*)*(void**)(p + 8))->search(sLevelTextNames[i])->hide();
+            ((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])->show();
+            ((J2DPane*)*(void**)(p + 8))->search(sDateTextNames[i])->hide();
             fn_803BDD44((u8*)p, i);
         }
     }
