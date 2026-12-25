@@ -1088,7 +1088,11 @@ extern const f32 lbl_80543A6C;
 extern "C" void fn_8037EB4C(void);
 // Window fades: step an alpha down to `lo`, up to `hi`, or toward `to`.
 static inline void HudFadeOut(f32* alpha, f32 step, f32 lo) {
-    if (*alpha > step) *alpha -= step; else *alpha = lo;
+    if (*alpha > step) {
+        *alpha = *alpha - step;
+    } else {
+        *alpha = lo;
+    }
 }
 static inline void HudFadeIn(f32* alpha, f32 step, f32 lim, f32 hi) {
     if (*alpha < lim) *alpha += step; else *alpha = hi;
@@ -1136,35 +1140,23 @@ extern "C" void fn_80424148(u8* this_, s32 i, u8 flag) {
     if ((lbl_8053AED0[0xdc] >> 4) & 1) lbl_8053AED0[0xdc] &= ~(u8)(1 << i);
     u32 shown = this_[0x25d] & (u8)(1 << i);
     if (!((-shown | shown) >> 31) || (lbl_8053AED0[0xdc] & (u8)(1 << i)) || (*(u8**)(lbl_8053AB10 + 0x30))[0x284] || lbl_8053AAF8[0x85]) {
-        if (((f32*)(this_ + 0x108))[i] > lbl_80543A44) ((f32*)(this_ + 0x108))[i] -= lbl_80543A44; else ((f32*)(this_ + 0x108))[i] = lbl_80543A40;
-        if (((f32*)(this_ + 0x128))[i] > lbl_80543A44) ((f32*)(this_ + 0x128))[i] -= lbl_80543A44; else ((f32*)(this_ + 0x128))[i] = lbl_80543A40;
-        if (((f32*)(this_ + 0x138))[i] > lbl_80543A44) ((f32*)(this_ + 0x138))[i] -= lbl_80543A44; else ((f32*)(this_ + 0x138))[i] = lbl_80543A40;
+        HudFadeOut(&((f32*)(this_ + 0x108))[i], lbl_80543A44, lbl_80543A40);
+        HudFadeOut(&((f32*)(this_ + 0x128))[i], lbl_80543A44, lbl_80543A40);
+        HudFadeOut(&((f32*)(this_ + 0x138))[i], lbl_80543A44, lbl_80543A40);
         (*(u8**)(lbl_8053AB10 + 0x20))[0x217 + i] = 1;
     } else if (HudCounts()[0x36 + i] == 0) {
-        if (((f32*)(this_ + 0x108))[i] > lbl_80543A48) {
-            ((f32*)(this_ + 0x108))[i] -= lbl_80543A44;
-            if (((f32*)(this_ + 0x108))[i] <= lbl_80543A48) ((f32*)(this_ + 0x108))[i] = lbl_80543A48;
-        } else if (((f32*)(this_ + 0x108))[i] < lbl_80543A48) {
-            ((f32*)(this_ + 0x108))[i] += lbl_80543A44;
-            if (((f32*)(this_ + 0x108))[i] >= lbl_80543A48) ((f32*)(this_ + 0x108))[i] = lbl_80543A48;
-        }
+        HudFadeToward(&((f32*)(this_ + 0x108))[i], lbl_80543A44, lbl_80543A48);
         if ((*(u8**)(lbl_8053AB10 + 0x20))[0x148 + i]) {
-            if (((f32*)(this_ + 0x128))[i] < lbl_80543A6C) ((f32*)(this_ + 0x128))[i] += lbl_80543A44; else ((f32*)(this_ + 0x128))[i] = lbl_80543A4C;
-            if (((f32*)(this_ + 0x138))[i] > lbl_80543A48) {
-                ((f32*)(this_ + 0x138))[i] -= lbl_80543A44;
-                if (((f32*)(this_ + 0x138))[i] <= lbl_80543A48) ((f32*)(this_ + 0x138))[i] = lbl_80543A48;
-            } else if (((f32*)(this_ + 0x138))[i] < lbl_80543A48) {
-                ((f32*)(this_ + 0x138))[i] += lbl_80543A44;
-                if (((f32*)(this_ + 0x138))[i] >= lbl_80543A48) ((f32*)(this_ + 0x138))[i] = lbl_80543A48;
-            }
+            HudFadeIn(&((f32*)(this_ + 0x128))[i], lbl_80543A44, lbl_80543A6C, lbl_80543A4C);
+            HudFadeToward(&((f32*)(this_ + 0x138))[i], lbl_80543A44, lbl_80543A48);
         } else {
-            if (((f32*)(this_ + 0x128))[i] > lbl_80543A44) ((f32*)(this_ + 0x128))[i] -= lbl_80543A44; else ((f32*)(this_ + 0x128))[i] = lbl_80543A40;
-            if (((f32*)(this_ + 0x138))[i] > lbl_80543A44) ((f32*)(this_ + 0x138))[i] -= lbl_80543A44; else ((f32*)(this_ + 0x138))[i] = lbl_80543A40;
+            HudFadeOut(&((f32*)(this_ + 0x128))[i], lbl_80543A44, lbl_80543A40);
+            HudFadeOut(&((f32*)(this_ + 0x138))[i], lbl_80543A44, lbl_80543A40);
         }
     } else {
-        if (((f32*)(this_ + 0x108))[i] < lbl_80543A6C) ((f32*)(this_ + 0x108))[i] += lbl_80543A44; else ((f32*)(this_ + 0x108))[i] = lbl_80543A4C;
-        if (((f32*)(this_ + 0x128))[i] < lbl_80543A6C) ((f32*)(this_ + 0x128))[i] += lbl_80543A44; else ((f32*)(this_ + 0x128))[i] = lbl_80543A4C;
-        if (((f32*)(this_ + 0x138))[i] < lbl_80543A6C) ((f32*)(this_ + 0x138))[i] += lbl_80543A44; else ((f32*)(this_ + 0x138))[i] = lbl_80543A4C;
+        HudFadeIn(&((f32*)(this_ + 0x108))[i], lbl_80543A44, lbl_80543A6C, lbl_80543A4C);
+        HudFadeIn(&((f32*)(this_ + 0x128))[i], lbl_80543A44, lbl_80543A6C, lbl_80543A4C);
+        HudFadeIn(&((f32*)(this_ + 0x138))[i], lbl_80543A44, lbl_80543A6C, lbl_80543A4C);
     }
     if (a == ((f32*)(this_ + 0x108))[i] && b == ((f32*)(this_ + 0x128))[i] && c == ((f32*)(this_ + 0x138))[i] && !flag) return;
     for (s32 j = 0; j < 4; j++)
