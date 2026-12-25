@@ -125,11 +125,11 @@ public:
     u32 mOutput;                      // _58
     JUtility::TColor _5C;             // _5C
     JUtility::TColor _60;             // _60
-    int _64;                          // _64
+    int _64;                          // _64, tab width
     bool mIsVisible;                  // _68
     bool _69;                         // _69
-    bool _6A;                         // _6A
-    bool _6B;                         // _6B
+    bool _6A;                         // _6A, stop printing when the buffer is full
+    bool _6B;                         // _6B, print at most one line per call
 }; // Size: 0x6C
 
 class JUTConsoleManager
