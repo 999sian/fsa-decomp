@@ -231,7 +231,6 @@ static inline void Rck2_SpawnStored(Rck2State* p) {
 extern "C" void fn_8034CEB0(Rck2State* p) {
     s32 handle;
     u8* mgr;
-    u8* chosen;
     s32 count;
     JGeometry::TBox2<f32> box;
     JGeometry::TBox2<f32> bounds;
@@ -294,13 +293,12 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
             }
         }
         if(p->counts[p->direction]>=2) {
-            chosen=(u8*)p;
             for(s32 i=0;i<4;i++) {
                 p->playerStates[i].position=*(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 p->playerStates[i].mode=fn_8022CAF8(i);
                 if(p->directions[i]==p->direction && count<2) {
                     if(fn_8022F9E4(i,p->field_198,1,0)) {
-                        *(s32*)(chosen+0x254)=i;chosen+=4; count++;
+                        p->players[count]=i; count++;
                         if(count>=2) {
                             if(p->v13()>0) p->v10(0xff,1);
                             p->state=1;
@@ -341,7 +339,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                     f32 dy=current.y-previous.y;
                     f32 xx=dx*dx;
                     f32 yy=dy*dy;
-                    if(JGeometry::TUtil<f32>::sqrt(xx+yy)>2.0f)
+                    if(Rck2_SqrtSum(xx,yy)>2.0f)
                         fn_8023DFF4(i, &(previous-current));
                 }
                 if(p->directions[i]==p->direction) *out++=*fn_8023E7B0(i);
