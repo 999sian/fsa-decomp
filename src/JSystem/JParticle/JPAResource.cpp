@@ -855,6 +855,8 @@ void JPAResource::drawP(JPAEmitterWorkData *data)
     }
 }
 
+/* Draws the emitter's child particles: sets up the work data from the child shape
+   (scale, direction/rotation/plane types, TEV) and runs the child draw callbacks. */
 void JPAResource::drawC(JPAEmitterWorkData *data)
 {
     data->mEmitter->setFlag(JPAEMIT_DrawChild);
@@ -866,25 +868,25 @@ void JPAResource::drawC(JPAEmitterWorkData *data)
         data->mGlobalPtclScl.y = data->mEmitter->mGlobalPScl.y * pCsp->mData->mScaleY;
     }
 
-    u32 flag = pCsp->mData->mFlags & 0xf;
-    if (flag == 0) {
+    u32 shapeType = pCsp->mData->mFlags & 0xf;
+    if (shapeType == 0) { /* point */
         data->mGlobalPtclScl.x *= 1.02f;
-    } else if (flag == 1) {
+    } else if (shapeType == 1) { /* line */
         data->mGlobalPtclScl.x *= 1.02f;
         data->mGlobalPtclScl.y *= 0.4f;
     }
 
-    bool test      = true;
+    bool isCross   = true;
     data->mPivot.y = 0.0f;
     data->mPivot.x = 0.0f;
     data->mDirType = pCsp->mData->mFlags >> 4 & 7;
     data->mRotType = pCsp->mData->mFlags >> 7 & 7;
 
-    flag = pCsp->mData->mFlags & 15;
-    if (flag != 4 && flag != 8) {
-        test = false;
+    shapeType = pCsp->mData->mFlags & 15;
+    if (shapeType != 4 && shapeType != 8) {
+        isCross = false;
     }
-    data->mDLType         = test;
+    data->mDLType         = isCross;
     data->mPlaneType      = ((u32)data->mDLType) ? 2 : pCsp->mData->mFlags >> 10 & 1;
     data->mProjectionType = 0;
     data->mpAlivePtcl     = &data->mEmitter->mAlivePtclChld;
@@ -894,7 +896,7 @@ void JPAResource::drawC(JPAEmitterWorkData *data)
         mDrawEmitterChildFuncList[i](data);
     }
 
-    if (pBsp->pBsd->mFlags & 0x200000) {
+    if (pBsp->pBsd->mFlags & 0x200000) { /* draw newest first */
         for (JPANode<JPABaseParticle>* node = data->mEmitter->mAlivePtclChld.getLast(); node; node = node->getPrev()) {
             data->mpCurNode = node;
             if (mDrawParticleChildFuncList) {
