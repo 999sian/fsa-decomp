@@ -678,6 +678,7 @@ extern "C" void fn_80198828(u8* this_) {
     f32 dx;
     f32 dy;
     s32 st;
+    s32 row;
     typedef u8 (*MessageFn)(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
     fn_801F3D94(this_, 1);
     if (*(s32*)(this_ + 0x23c) == 0) {
@@ -773,7 +774,8 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(s32*)(this_ + 0x98) = 0;
         *(s32*)(this_ + 0x234) = 3;
-        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+        row = *(s32*)(this_ + 0x98) * 8;
+        *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
         *(s32*)(this_ + 0x230) = 3;
         break;
     case 3:
@@ -784,7 +786,8 @@ extern "C" void fn_80198828(u8* this_) {
         }
         if (*(s32*)(this_ + 0x234) == 0) {
             *(s32*)(this_ + 0x98) = 3;
-            *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+            row = *(s32*)(this_ + 0x98) * 8;
+            *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
             *(s32*)(this_ + 0x234) = 3;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) & 7;
@@ -793,7 +796,8 @@ extern "C" void fn_80198828(u8* this_) {
         fn_801546BC(this_ + 0x274);
         fn_801546BC(this_ + 0x3c);
         *(s32*)(this_ + 0x244) = 0;
-        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+        row = *(s32*)(this_ + 0x98) * 8;
+        *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
         if (*(s32*)(this_ + 0x248) < 0x32) break;
         *(s32*)(this_ + 0x248) = 0;
@@ -824,7 +828,8 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EB1C(lbl_8053E3F0);
         *(f32*)(this_ + 0x278) = lbl_8053E3F8;
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+            row = *(s32*)(this_ + 0x98) * 8;
+            *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
             *(s32*)(this_ + 0x234) = 3;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) & 7;
@@ -835,7 +840,8 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x234) = 8;
         *(s32*)(this_ + 0x98) = 3;
         *(s32*)(this_ + 0x244) = 0;
-        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+        row = *(s32*)(this_ + 0x98) * 8;
+        *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
         fn_801546BC(&v);
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
@@ -854,7 +860,8 @@ extern "C" void fn_80198828(u8* this_) {
         if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
         *(s32*)(this_ + 0x98) = 0;
         *(s32*)(this_ + 0x244) = 0;
-        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+        row = *(s32*)(this_ + 0x98) * 8;
+        *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
         *(s32*)(this_ + 0x234) = 8;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 7;
@@ -933,7 +940,7 @@ extern "C" void fn_80198828(u8* this_) {
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         {
-            if (!fn_8038AD24(fn_8022EA0C(0), 0x2da, fn_801545E8(this_), fn_8015461C(this_), VecCopy_8019().set(&v), 0x4102)) break;
+            if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2da, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         }
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 0xd;
@@ -990,7 +997,8 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x248) < 0x14) break;
         *(s32*)(this_ + 0x244) = 0;
         *(u8*)(this_ + 0x268) = 0;
-        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+        row = *(s32*)(this_ + 0x98) * 8;
+        *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
         *(s32*)(this_ + 0x234) = 0x14;
         *(s32*)(this_ + 0x230) = 0x10;
         break;
@@ -1195,12 +1203,12 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x254) = sLandFrames[*(s32*)(this_ + 0x244)];
         *(s32*)(this_ + 0x234) = sLandDelays[*(s32*)(this_ + 0x244)];
         if (*(s32*)(this_ + 0x244) == 1) {
+            void* e;
             for (s32 n = 0; n < 13; n++) {
-                i = n;
-                void* e = *(void**)(this_ + 0x304 + i * 4);
+                e = *(void**)(this_ + 0x304 + n * 4);
                 if (e) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), e);
-                    *(void**)(this_ + 0x304 + i * 4) = 0;
+                    *(void**)(this_ + 0x304 + n * 4) = 0;
                 }
             }
             SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x29e, 0, 0, 0, 0, 1);
@@ -1226,7 +1234,7 @@ extern "C" void fn_80198828(u8* this_) {
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         {
-            if (!fn_8038AD24(fn_8022EA0C(0), 0x2db, fn_801545E8(this_), fn_8015461C(this_), VecCopy_8019().set(&v), 0x4102)) break;
+            if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2db, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         }
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 0x18;
@@ -1270,7 +1278,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_801546BC(&v);
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
-        if (!fn_8038AD24(fn_8022EA0C(0), 0x2dc, fn_801545E8(this_), fn_8015461C(this_), VecCopy_8019().set(&v), 0x4102)) break;
+        if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2dc, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 0x1a;
         break;
@@ -1335,7 +1343,8 @@ extern "C" void fn_80198828(u8* this_) {
             }
         }
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x254) = sCarryFrames[FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244))];
+            row = *(s32*)(this_ + 0x98) * 8;
+            *(s32*)(this_ + 0x254) = sCarryFrames[row + *(s32*)(this_ + 0x244)];
             *(s32*)(this_ + 0x234) = 3;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) & 7;
@@ -1366,7 +1375,8 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x230) = 0x1f;
     case 0x1f:
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x254) = sCarryFrames[FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244))];
+            row = *(s32*)(this_ + 0x98) * 8;
+            *(s32*)(this_ + 0x254) = sCarryFrames[row + *(s32*)(this_ + 0x244)];
             *(s32*)(this_ + 0x234) = 3;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) & 7;
@@ -1407,8 +1417,9 @@ extern "C" void fn_80198828(u8* this_) {
             }
         }
         if (lbl_8053E418 + *(f32*)(this_ + 0x290) > *(f32*)(this_ + 0x10) || *(s32*)(this_ + 0x238) == 1) {
+            s16 heading;
             s32 r = lbl_8053E424 - lbl_8053E428 * fn_80154744();
-            s16 heading = r;
+            heading = r;
             *(s32*)(this_ + 0x238) = 10;
             *(f32*)(this_ + 0x274) = lbl_8053E41C * fn_801544FC(heading);
             *(f32*)(this_ + 0x278) = lbl_8053E41C * fn_801544E4(heading);
@@ -1599,7 +1610,8 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(u32*)(this_ + 0x308) == 0) {
             *(s32*)(this_ + 0x308) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x40e, 0, 6, 0, 0, 1);
         }
-        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+        row = *(s32*)(this_ + 0x98) * 8;
+        *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
         fn_8019C500((C500Arg*)this_, 1);
         *(s32*)(this_ + 0x244) = 0;
         *(s32*)(this_ + 0x248) = 0;
@@ -1628,13 +1640,14 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x238) != 0) break;
         {
             s32 k;
+            ScenePositions_8019* scene = (ScenePositions_8019*)this_;
             s32 id;
             fn_8019CECC(&v.x, (f32*)(this_ + 0x2a4));
             v.y -= lbl_8053E38C;
-            k = (*(s32*)(this_ + 0x248) & 3) * 0xc;
-            if (0.0f != *(f32*)(this_ + k + 0x2a4) || 0.0f != *(f32*)(this_ + k + 0x2a8)) {
-                k += 0x2a4;
-                fn_8019CECC(&v.x, (f32*)(this_ + k));
+            k = *(s32*)(this_ + 0x248) & 3;
+            f32 zero = 0.0f;
+            if (scene->start[k].x != zero || scene->start[k].y != zero) {
+                fn_8019CECC(&v.x, &scene->start[k].x);
             }
             id = fn_80154310(0x5a4c4432, fn_8015461C(this_), &v, (*(s32*)(this_ + 0x248) << 4) | 2, -1, -1);
             if (id < 0) break;
@@ -1710,7 +1723,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         fn_801546BC(&v);
         v.y = lbl_8053E3D0;
-        if (!fn_8038AD24(fn_8022EA0C(0), 0x2de, fn_801545E8(this_), fn_8015461C(this_), VecCopy_8019().set(&v), 0x4102)) break;
+        if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2de, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         *(s32*)(this_ + 0x230) = 0x39;
     case 0x39:
         fn_8017EC70(this_ + 0xc, lbl_8053E370);
@@ -1737,22 +1750,23 @@ extern "C" void fn_80198828(u8* this_) {
                 *(s32*)(this_ + 0x244) = 0;
                 *(s32*)(this_ + 0x98) = 2;
                 *(s32*)(this_ + 0x238) = 0x1e;
-                for (i = 0, p = this_; i < 4; i++, p += 0xc) {
-                    fn_8019CECC((f32*)(p + 0x2d4), (f32*)(p + 0x2a4));
+                for (i = 0; i < 4; i++) {
+                    fn_8019CECC(&((ScenePositions_8019*)this_)->shown[i].x, &((ScenePositions_8019*)this_)->start[i].x);
                 }
                 *(s32*)(this_ + 0x230) = 0x3b;
             }
         }
-        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+        row = *(s32*)(this_ + 0x98) * 8;
+        *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
         break;
     case 0x3b:
         fn_8019CECC(&v.x, (f32*)(this_ + 0x2a4));
         v.x = *(f32*)(this_ + 0x280) - lbl_8053E430;
-        for (i = 0, p = this_; i < 4; i++, p += 0xc) {
-            if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i)) {
-                ApproachClamped((f32*)(p + 0x2d4), v.x, lbl_8053E374, lbl_8053E370);
-                ApproachClamped((f32*)(p + 0x2d8), v.y, lbl_8053E374, lbl_8053E370);
-                fn_80230498(i, (Vec_8019*)(p + 0x2d4), 0x3f, 0xff, -0x80, -0x80, 1);
+        for (s32 n = 0; n < 4; n++) {
+            if (Player_IsEnabled(n) && fn_8015461C(this_) == GetPlayerRoom(n)) {
+                ApproachClamped(&((ScenePositions_8019*)this_)->shown[n].x, v.x, lbl_8053E374, lbl_8053E370);
+                ApproachClamped(&((ScenePositions_8019*)this_)->shown[n].y, v.y, lbl_8053E374, lbl_8053E370);
+                fn_80230498(n, (Vec_8019*)&((ScenePositions_8019*)this_)->shown[n], 0x3f, 0xff, -0x80, -0x80, 1);
             }
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
@@ -1815,7 +1829,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         fn_801546BC(&v);
         v.y = lbl_8053E3D0;
-        if (!fn_8038AD24(fn_8022EA0C(0), 0x2df, fn_801545E8(this_), fn_8015461C(this_), VecCopy_8019().set(&v), 0x4102)) break;
+        if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2df, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         *(s32*)(this_ + 0x230) = 0x40;
         break;
     case 0x40:
@@ -1917,7 +1931,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         fn_801546BC(&v);
         v.y = lbl_8053E3D0;
-        if (!fn_8038AD24(fn_8022EA0C(0), 0x2e0, fn_801545E8(this_), fn_8015461C(this_), VecCopy_8019().set(&v), 0x4102)) break;
+        if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2e0, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         *(s32*)(this_ + 0x230) = 0x44;
         break;
     case 0x44:
@@ -1951,7 +1965,8 @@ extern "C" void fn_80198828(u8* this_) {
     if (*(s32*)(this_ + 0x230) == 3) {
         *(u8*)(this_ + 0x268) = 0;
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
+            row = *(s32*)(this_ + 0x98) * 8;
+            *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
             *(s32*)(this_ + 0x234) = 3;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) & 7;
