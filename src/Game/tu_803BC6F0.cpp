@@ -5169,6 +5169,7 @@ extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void Sound_SetMenuBgmLayer(void* mgr, u32 id, s32 a);
 #pragma push
 #pragma opt_common_subs off
+#pragma opt_propagation off
 extern "C" u8* fn_803D0264(u8* p) {
     const u8* base = lbl_804765D0;
 
@@ -5249,7 +5250,7 @@ extern "C" u8* fn_803D0264(u8* p) {
         int i = 0;
         const u64* k = (const u64*)(base + 0x6e0);
         for (; i < 4; i++, k++) {
-            *(void**)(p + 0x24 + i * 4) = newMenuCell();
+            *(MenuCell**)(p + 0x24 + i * 4) = new MenuCell();
             PaneState_Init(*(void**)(p + 0x24 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k));
         }
     }
