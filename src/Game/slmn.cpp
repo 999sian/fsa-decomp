@@ -121,7 +121,8 @@ struct Slmn {
     f32 pos[3]; // 0xc
     u8 pad18[0x248 - 0x18];
     s32 state; // 0x248
-    u8 pad24c[0x2b0 - 0x24c];
+    u8 pad24c[0x2ac - 0x24c];
+    s32 horizontal; // 0x2ac: nonzero when the parts line up along x
     SlmnPart parts[4]; // 0x2b0
 };
 
