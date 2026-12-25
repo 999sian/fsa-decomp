@@ -312,17 +312,16 @@ static inline void titleDrawParticles(u8* self) {
     Mtx m;
     s32 i;
     u8* p;
-    MtxPtr projection;
     void* mgr;
     scl.x = 7.0f; scl.y = 7.0f; scl.z = 7.0f;
     mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
     PSMTXIdentity(info[0]);
-    projection = info[1];
-    PSMTXIdentity(projection);
+    p = (u8*)info[1];
+    PSMTXIdentity((MtxPtr)p);
     PSMTXIdentity(m);
     fn_8013AC54(m);
     PSMTXCopy(m, info[0]);
-    C_MTXLightOrtho(projection, 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
+    C_MTXLightOrtho((MtxPtr)p, 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
     fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, self + 0x90, self + 0x84, self + 0x88, self + 0x8c, self + 0x11c, self + 0x134, 7.0f);
     p = self;
     for (i = 0; i < 6; i++, p += 4) {
@@ -347,7 +346,6 @@ static inline void titleDrawParticles(u8* self) {
 }
 #pragma opt_strength_reduction on
 extern "C" void fn_803A44D8(u8* this_) {
-    MtxPtr projection;
     f32 scale = 0.0f;
     JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
     if (*(s32*)(lbl_80529DEC + 0x1a0) > 0) {
@@ -360,7 +358,7 @@ extern "C" void fn_803A44D8(u8* this_) {
         fn_80427D2C(*(void**)(this_ + 0x48), 0, 0, 0, 0);
         if (lbl_80529DEC[0x249] != 0 && *(s16*)(this_ + 0x80) != 0) {
             if ((fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) || fn_8030A388(lbl_8053AD30, fn_8030AAF4(0))) && *(s16*)(this_ + 0x82) == 0) {
-                titleFadePulse(this_,scale);
+                titleFadePulse(this_, scale);
             }
             fn_8013B490(lbl_8053AB10);
             drawTitleScreen(this_, scale, FALSE);
@@ -370,40 +368,7 @@ extern "C" void fn_803A44D8(u8* this_) {
         u8 mode = lbl_80529DEC[0x238];
         if (mode == 0xff && lbl_80529DEC[0x249] != 0) {
             if (*(s32*)(this_ + 0x154) == 1) {
-                Vec scl;
-                Mtx info[2];
-                Mtx m;
-                scl.x=7.0f; scl.y=7.0f; scl.z=7.0f;
-                void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
-                PSMTXIdentity(info[0]);
-                projection = info[1];
-                PSMTXIdentity(projection);
-                PSMTXIdentity(m);
-                fn_8013AC54(m);
-                PSMTXCopy(m, info[0]);
-                C_MTXLightOrtho(projection, 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
-                fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, this_ + 0x90, this_ + 0x84, this_ + 0x88, this_ + 0x8c, this_ + 0x11c, this_ + 0x134, 7.0f);
-                u8* p = this_;
-                for (s32 i = 0; i < 6; i++) {
-                    void* emitter=*(void**)(p+0x104);
-                    m[0][0] = 1.0f;
-                    m[0][1] = 0.0f;
-                    m[0][2] = 0.0f;
-                    m[0][3] = 300.0f;
-                    m[1][0] = 0.0f;
-                    m[1][1] = 0.0f;
-                    m[1][2] = 1.0f;
-                    m[1][3] = 250.0f;
-                    m[2][0] = 0.0f;
-                    m[2][1] = 1.0f;
-                    m[2][2] = 0.0f;
-                    m[2][3] = -513.0f - 96.0f * i;
-                    fn_8013ABCC(emitter, &scl, m);
-                    p += 4;
-                }
-                fn_8013AB2C();
-                calc__17JPAEmitterManagerFUc(mgr, 0);
-                draw__17JPAEmitterManagerFPC11JPADrawInfoUc(mgr, info, 0);
+                titleDrawParticles(this_);
             }
             if (this_[0x150] == 1) {
                 fn_8013B490(lbl_8053AB10);
@@ -412,7 +377,7 @@ extern "C" void fn_803A44D8(u8* this_) {
             }
             if (*(s16*)(this_ + 0x6e) == 1) {
                 if ((fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) || fn_8030A388(lbl_8053AD30, fn_8030AAF4(0))) && *(s16*)(this_ + 0x82) == 0) {
-                    titleFadePulse(this_,scale);
+                    titleFadePulse(this_, scale);
                 }
             }
             drawTitleScreen(this_, scale, TRUE);
@@ -424,7 +389,7 @@ extern "C" void fn_803A44D8(u8* this_) {
             case 2:
             case 3:
             case 4: {
-                setTitleAlpha(*(J2DPicture**)(this_ + 0xc),*(f32*)(this_+0x50));
+                setTitleAlpha(*(J2DPicture**)(this_ + 0xc), *(f32*)(this_ + 0x50));
                 (*(J2DPicture**)(this_ + 0xc))->draw(113.0f, 281.0f, false, false, false);
                 s16 t = *(s16*)(this_ + 0x72);
                 f32 r;
@@ -442,9 +407,9 @@ extern "C" void fn_803A44D8(u8* this_) {
                     (*(J2DPicture**)(this_ + 0x18))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0xa0, 0xa0, 0xa0, 0xff));
                     (*(J2DPicture**)(this_ + 0x1c))->setBlackWhite(JUtility::TColor(g, b, 0, 0), JUtility::TColor(0xff, 0xc8, 0, 0xff));
                 }
-                setTitleAlpha(*(J2DPicture**)(this_ + 0x18),*(f32*)(this_+0x50));
+                setTitleAlpha(*(J2DPicture**)(this_ + 0x18), *(f32*)(this_ + 0x50));
                 (*(J2DPicture**)(this_ + 0x18))->draw(211.0f, 372.0f, false, false, false);
-                setTitleAlpha(*(J2DPicture**)(this_ + 0x1c),*(f32*)(this_+0x50));
+                setTitleAlpha(*(J2DPicture**)(this_ + 0x1c), *(f32*)(this_ + 0x50));
                 (*(J2DPicture**)(this_ + 0x1c))->draw(350.0f, 372.0f, false, false, false);
                 break;
             }
@@ -460,10 +425,10 @@ extern "C" void fn_803A44D8(u8* this_) {
             case 10:
             case 11:
                 if (this_[0x14c] == 0) {
-                    setTitleAlpha(*(J2DPicture**)(this_ + 0x14),*(f32*)(this_+0x50));
+                    setTitleAlpha(*(J2DPicture**)(this_ + 0x14), *(f32*)(this_ + 0x50));
                     (*(J2DPicture**)(this_ + 0x14))->draw(153.0f, 309.0f, false, false, false);
                 } else {
-                    setTitleAlpha(*(J2DPicture**)(this_ + 0x10),*(f32*)(this_+0x50));
+                    setTitleAlpha(*(J2DPicture**)(this_ + 0x10), *(f32*)(this_ + 0x50));
                     (*(J2DPicture**)(this_ + 0x10))->draw(153.0f, 309.0f, false, false, false);
                 }
                 break;
