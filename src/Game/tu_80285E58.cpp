@@ -446,7 +446,7 @@ void fn_80258880(char*); void fn_80283CEC(char*); void fn_80283848(char*); void 
 void fn_80282A24(char*); void fn_8028286C(char*); void fn_80282094(char*); void fn_80281D50(char*);
 void fn_80281760(char*); void fn_802810E4(char*);
 // state update handlers
-void fn_802859C4(char*); void fn_802857F0(char*); void fn_80285690(char*); void fn_8028538C(char*);
+void fn_802859C4(char*); void fn_802857F0(char*); void fn_80285690(char*); void Player_UpdateFollow(char*);
 void fn_8027D5F0(char*); void fn_8027CC90(char*); void fn_8027CB44(char*); void fn_8027C6C4(char*);
 void fn_8027BE74(char*); void fn_8027B648(char*); void fn_8027AAD0(char*); void fn_8027A1E0(char*);
 void fn_80279FE8(char*); void Player_UpdateLift(char*); void fn_80263C64(char*); void fn_80263860(char*);
@@ -878,7 +878,7 @@ extern "C" void fn_802870C8(char* p) {
             case 0: fn_802859C4(p); break;
             case 1: fn_802857F0(p); break;
             case 2: fn_80285690(p); break;
-            case 3: fn_8028538C(p); break;
+            case 3: Player_UpdateFollow(p); break;
             case 4: fn_8027D5F0(p); break;
             case 5: fn_8027CC90(p); break;
             case 6: fn_8027CB44(p); break;

@@ -2760,7 +2760,7 @@ void fn_8028537C(char* p) { U8(p, 0x458) = 0; }
 void fn_80285388(void) {
 }
 
-void fn_8028538C(char* p) {
+void Player_UpdateFollow(char* p) {
     f32 inv; f32 scale;
     JGeometry::TVec3<f32> tmp;
     Player_GetFormationTarget(p, (f32*)&tmp);
