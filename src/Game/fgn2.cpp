@@ -1164,16 +1164,10 @@ extern "C" void fn_80187530(char* this_) {
                 if (fn_8018A590(o) != t) return;
             }
         }
-        switch (fn_801544C8(o)) {
-        case 10: break;
-        default: return;
-        }
+        if (fn_801544C8(o) != 10) return;
         char* partner = o;
-        switch (*(s32*)(this_ + 0x230)) {
-        case 0x12:
-        case 0x13: return;
-        }
-        if (*(u8*)(partner + 0x2ef) == 1) {
+        if (*(s32*)(this_ + 0x230) == 0x12 || *(s32*)(this_ + 0x230) == 0x13) return;
+        if (*(u8*)(o + 0x2ef) == 1) {
             f32 lim = lbl_8053E018;
             if (lbl_8053AB78 > 1) lim = lbl_8053E0A4;
             *(s32*)(partner + 0x238) = 0;
