@@ -357,12 +357,11 @@ struct J3DCurrentMtxInfo {
     u32 mMtxIdxRegB; // _04
 };
 
-struct J3DCurrentMtx : public J3DCurrentMtxInfo {
-    J3DCurrentMtx()
-    {
-        mMtxIdxRegA = 0x3CF3CF00;
-        mMtxIdxRegB = 0x00F3CF3C;
-    }
+struct J3DCurrentMtx {
+    J3DCurrentMtx() : mMtxIdxRegA(0x3CF3CF00), mMtxIdxRegB(0x00F3CF3C) {}
+
+    u32 mMtxIdxRegA; // _00
+    u32 mMtxIdxRegB; // _04
 
     void setCurrentTexMtx(u8 mtx0, u8 mtx1, u8 mtx2, u8 mtx3, u8 mtx4, u8 mtx5, u8 mtx6, u8 mtx7)
     {
