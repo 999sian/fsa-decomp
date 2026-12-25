@@ -1560,10 +1560,6 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     return count;
 }
 
-static inline Slot_80301CD0* tu80301_msgSlots(s32 player) {
-    return (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(player) * 0x98);
-}
-
 extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
     if (hdr->count == 0) {
         return;
