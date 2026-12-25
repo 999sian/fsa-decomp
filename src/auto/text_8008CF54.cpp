@@ -164,7 +164,7 @@ extern "C" u32 JUTGamePad_mPadSStick[];
 extern "C" u32 JUTGamePad_sRumbleSupported;
 extern "C" s32 JUTGamePad_sClampMode;
 extern "C" s32 JUTGamePad_sStickMode;
-extern "C" u32 lbl_8053A928;
+extern "C" u32 JUTGamePad_sSuppressPadReset;
 #pragma opt_strength_reduction on
 extern "C" u32 JUTGamePad_read(void)
 {
@@ -193,7 +193,7 @@ extern "C" u32 JUTGamePad_read(void)
             JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadMStick[i * 4], 0, 0, JUTGamePad_sStickMode, 0, 0);
             JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadSStick[i * 4], 0, 0, JUTGamePad_sStickMode, 1, 0);
             JUTGamePad_CButton_update(&JUTGamePad_mPadButton[i * 12], 0, 0);
-            if ((lbl_8053A928 & mask) == 0) {
+            if ((JUTGamePad_sSuppressPadReset & mask) == 0) {
                 reset |= mask;
             }
         } else {
@@ -649,7 +649,7 @@ extern "C" u32 fn_8008E4A4(u32 mask) {
     u32* p = lbl_80499480;
     u32 disabled;
     u32 value;
-    disabled = lbl_8053A928;
+    disabled = JUTGamePad_sSuppressPadReset;
     for (int i = 0; i < 4; ++i, ++p) {
         value = *p;
         if (disabled & value) {
