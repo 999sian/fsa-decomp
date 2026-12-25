@@ -138,6 +138,8 @@ struct Tu80343Pool {
     s32 count;
 };
 
+static inline s32 getActorCount() { return ((Tu80343Pool*)GetActorPool())->count; }
+static inline Actor* getActorAt(s32 i) { return ((Tu80343Pool*)GetActorPool())->actors[i]; }
 static inline f32 square(f32 v) { return v * v; }
 static inline f32 squaredLength(f32 x, f32 y) { return square(x) + square(y); }
 static inline s16 vecToAngle(f32 x, f32 y) {
