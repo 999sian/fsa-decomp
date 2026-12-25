@@ -1634,37 +1634,6 @@ static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
     }
     DCFlushRange(dst, len);
 }
-static inline void CopySwapE802F(u8* dst, const u8* src, u32 len) {
-    for (u32 i = 0; i < len; i++) {
-        u8 v = src[i];
-        v = ((u32)v >> 4) | ((v << 4) & 0xf0);
-        dst[i] = v;
-    }
-    DCFlushRange(dst, len);
-}
-static inline void CopySwapF802F(u8* dst, const u8* src, u32 len) {
-    for (u32 i = 0; i < len; i++) {
-        u8 v = src[i];
-        dst[i] = ((u32)v >> 4) | (v << 4);
-    }
-    DCFlushRange(dst, len);
-}
-static inline void CopySwapG802F(u8* dst, const u8* src, u32 len) {
-    for (u32 i = 0; i < len; i++) {
-        u8 v = src[i];
-        v = ((u32)v >> 4) | ((u32)(v & 0xf) << 4);
-        dst[i] = v;
-    }
-    DCFlushRange(dst, len);
-}
-static inline void CopySwapH802F(u8* dst, const u8* src, u32 len) {
-    for (u32 i = 0; i < len; i++) {
-        u8 v = src[i];
-        v = ((v >> 4) & 0xf) | (u8)(v << 4);
-        dst[i] = v;
-    }
-    DCFlushRange(dst, len);
-}
 static inline const u8* UnpackResource802F(u8* this_, const u8* src) {
     const u8* data;
     if (JKRDecomp::checkCompressed((u8*)src)) {
