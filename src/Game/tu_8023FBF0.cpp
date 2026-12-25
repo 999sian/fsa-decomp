@@ -990,7 +990,7 @@ inline BOOL isLinkOwnerCached(char*);
 inline s32 getModeCached(const char*);
 inline s32 getModeConst(const s32* p);
 inline BOOL isLinkOwnerConst(const s32* p);
-extern "C" u8 fn_8023FC5C(const s32* p) {
+extern "C" u8 Player_GetDrawAlpha(const s32* p) {
     bool ok;
     if (U8(p, 0xc80) == 0) ok = false;
     else if (U8(p, 0xcee) != 0) ok = false;

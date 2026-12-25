@@ -69,7 +69,7 @@ int Player_CheckField_0xc9c(Player*);
 int Player_GetField_0xb9b(Player*);
 int Player_HasAnyStatusFlagSet(Player*);
 int fn_8023FC2C(Player*);
-int fn_8023FC5C(Player*);
+int Player_GetDrawAlpha(Player*);
 int fn_8023FF50(Player*);
 int fn_8023FF88(Player*);
 int fn_8023FFC4(Player*);
@@ -1347,7 +1347,7 @@ int fn_8023BC38(int idx) {
 
 int fn_8023BCD4(int idx) {
     if (lbl_8053AC90 == NULL) return 255;
-    if (isPlayerEnabled(idx)) return fn_8023FC5C(lbl_8053AC90->players[idx]);
+    if (isPlayerEnabled(idx)) return Player_GetDrawAlpha(lbl_8053AC90->players[idx]);
     return 255;
 }
 

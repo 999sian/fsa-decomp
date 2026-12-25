@@ -25,7 +25,7 @@ static f32 fnDist(char* p, Vec* dst) {
     return PSVECMag(dst);
 }
 
-extern "C" u32 fn_8023FC5C(u8* p);
+extern "C" u32 Player_GetDrawAlpha(u8* p);
 extern "C" s32 GetPtrField_0x4(void* p);
 #include "Game/ItemBase.h"
 struct PlayerSpriteRes64998 {
@@ -74,7 +74,7 @@ extern "C" void fn_80264998(char* p) {
     if(!self[0xcac])return;
     if(self[0xcee]==1)return;
     if(self[0x1215] && !((u8)lbl_8053AAF8[0x82] & (u8)(1<<*(s32*)(self+4))))return;
-    u32 alpha=fn_8023FC5C(self);
+    u32 alpha=Player_GetDrawAlpha(self);
     s32 player=GetPtrField_0x4(self);
     if(*(u16*)(self+0x3c4)>=0x3d5)*(u16*)(self+0x3c4)=0x3d4;
     if(*(f32*)(self+0xb90)>lbl_805401F0) {
