@@ -418,6 +418,12 @@ static inline u8 beryCheckFullItem(BeryFull* actor) {
     s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
     return isRoomSwitchSet(fn_802D6A9C(), id);
 }
+static inline void beryGiveFruit(BeryFull* actor) {
+    s32 n = fn_80237810(fn_8022F340(actor->mPlayer));
+    fn_80236554(fn_8022F340(actor->mPlayer), n, 0);
+    s32 room = actor->mRoom;
+    if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &actor->mPos, (actor->mPlayer & 3) | 4, -1, -1);
+}
 #pragma peephole off
 extern "C" void fn_8038E368(BeryFull* this_) {
     s32 i;
