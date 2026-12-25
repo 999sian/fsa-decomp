@@ -533,7 +533,18 @@ extern "C" void fn_802E2C28(u8* this_) {
         if (waiting != 0) {
             break;
         }
-        Gnl2BreakLinksB(this_);
+        for (i = 0; i < 4; i++) {
+            *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + i * 0xc);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+            u8* emt = *(u8**)(this_ + 0x2d8 + i * 4);
+            if (emt != 0) {
+                *(u32*)(emt + 0xf4) |= 1;
+                *(s32*)(emt + 0x24) = 1;
+                *(u8**)(this_ + 0x2d8 + i * 4) = 0;
+            }
+        }
         if (*(s32*)(this_ + 0x238) == 5) {
             ((Gnl2Self*)this_)->vf30(0xff, 1);
         } else if (*(s32*)(this_ + 0x244) != 0) {
