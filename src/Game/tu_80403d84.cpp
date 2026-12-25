@@ -3454,6 +3454,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(s32*)(g2 + 0x1c0) = (*(JKRHeap**)(g + 8))->getTotalFreeSize();
 	return self;
 }
+#pragma opt_loop_invariants reset
 #pragma opt_propagation on
 #pragma opt_common_subs reset
 #pragma opt_lifetimes reset
