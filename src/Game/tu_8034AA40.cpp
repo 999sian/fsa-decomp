@@ -737,6 +737,8 @@ extern "C" void fn_8034C358(void) {
     }
 }
 
+// Initialises an NWOK actor: clears its state and per-player records, snaps it to the centre of its
+// 16-unit tile, faces it towards a nearby player (or a default way), and picks its resource and message by kind.
 extern "C" void fn_8034C464(NwokActor* self) {
     self->mState = 0;
     self->field_B0 = 0x1000;
@@ -759,21 +761,21 @@ extern "C" void fn_8034C464(NwokActor* self) {
     for (int j = 0; j < 3; j++) {
         self->field_28C[j] = 0;
     }
-    for (s32 i = 0; i < 4; i++) {
-        self->mScores[i] = 0;
-        self->field_284[i] = 0;
-        self->mPushDir[i] = -1;
-        self->mWasCarried[i] = 0;
-        self->mCarryPos[i] = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+    for (s32 player = 0; player < 4; player++) {
+        self->mScores[player] = 0;
+        self->field_284[player] = 0;
+        self->mPushDir[player] = -1;
+        self->mWasCarried[player] = 0;
+        self->mCarryPos[player] = *(JGeometry::TVec3f*)GetPlayerPosition(player);
     }
     self->field_0C.x = (f32)((s32)self->field_0C.x / 16) * 16.0f + 8.0f;
     self->field_0C.y = (f32)((s32)self->field_0C.y / 16) * 16.0f + 8.0f;
 
-    Vec d;
-    f32 len;
-    Actor_GetNearestPlayerDir(self, &d, &len, 0);
-    if (len < 100.0f) {
-        f32 angle = JMath::atanTable_.atan2_(-d.x, -d.y);
+    Vec toPlayer;
+    f32 distance;
+    Actor_GetNearestPlayerDir(self, &toPlayer, &distance, 0);
+    if (distance < 100.0f) {
+        f32 angle = JMath::atanTable_.atan2_(-toPlayer.x, -toPlayer.y);
         angle *= lbl_8054255C;
         u32 ang = (u16)angle;
         if (ang < 0x2000 || ang >= 0xe000) {
