@@ -634,6 +634,44 @@ static inline u8 gnma_cfgFlagId(s32 id) {
 #define gnma_cfgFlag(p) gnma_cfgFlagId(*(s32*)((p) + 0x4))
 #endif
 
+enum GnmaKind {
+    GNMA_KIND_SMALL_A = 0,
+    GNMA_KIND_SMALL_B = 1,
+    GNMA_KIND_BIG_A = 2, /* the first big one alive starts music 0x3C */
+    GNMA_KIND_BIG_B = 3
+};
+
+// GNMA actor fields used by its init (an Actor, 0x230 bytes, comes first).
+struct GnmaActor {
+    /* 0x000 */ u8 pad0[0x60];
+    /* 0x060 */ f32 mHitBox[3][4];  /* x0, y0, x1, y1 */
+    /* 0x090 */ u32 mSpawnParam;
+    /* 0x094 */ u8 pad94[4];
+    /* 0x098 */ s32 mVariant;
+    /* 0x09C */ u8 pad9C[0xB0 - 0x9C];
+    /* 0x0B0 */ u32 mHitFlags;
+    /* 0x0B4 */ u8 padB4[4];
+    /* 0x0B8 */ s32 field_B8;
+    /* 0x0BC */ s32 field_BC;
+    /* 0x0C0 */ s32 field_C0;
+    /* 0x0C4 */ u8 padC4[0x108 - 0xC4];
+    /* 0x108 */ s32 mPriority;
+    /* 0x10C */ u8 pad10C[0x230 - 0x10C];
+    /* 0x230 */ s32 mState;
+    /* 0x234 */ s32 mTimers[4];
+    /* 0x244 */ s32 field_244;
+    /* 0x248 */ s32 field_248;
+    /* 0x24C */ s32 field_24C;
+    /* 0x250 */ s32 mAnimFrame;
+    /* 0x254 */ s32 mKind;          /* GnmaKind, from the spawn parameter */
+    /* 0x258 */ s32 field_258;
+    /* 0x25C */ s32 mBasePriority;
+    /* 0x260 */ s32 field_260;
+    /* 0x264 */ f32 field_264[3];
+    /* 0x270 */ f32 field_270[3];
+    /* 0x27C */ void* mEmitters[2];
+};
+
 extern "C" void fn_801AC3F0(char* p) {
     *(f32*)(p + 0x60) = lbl_8053E7B0;
     *(f32*)(p + 0x64) = lbl_8053E7C0;
