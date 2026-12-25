@@ -242,15 +242,22 @@ extern "C" void fn_80197550(u8* this_) {
     }
 }
 
+// Update for a formation member of kind 3 (the GC-sprite one). It checks in once
+// (gFormationReadyCount), loops its 6-frame animation every 9 ticks, and follows the
+// shared gFormationPhase: at phase 2 it spawns its effects (members 0, 1 and 5 keep
+// their emitters at +0x304) and waits 480 ticks before moving the scene on to phase 3;
+// at phase 4 it lands and drops its emitters; at phase 5 it takes its place beside
+// the anchor (+0x280) and shows frame 8.
 extern "C" void FormationActor_UpdateGcMember(u8* this_) {
-    s32 base = *(u16*)(this_ + 0x94) * 6;
+    s32 effectBase = *(u16*)(this_ + 0x94) * 6;
     s32 i;
-    u8* p;
+    u8* emitters;
     ApproachClamped((f32*)(this_ + 0x270), lbl_8053E380, lbl_8053E374, lbl_8053E384);
     switch (*(s32*)(this_ + 0x230)) {
     case 0x4f:
         gFormationReadyCount++;
         *(s32*)(this_ + 0x230) = 0x4f;
+        // fall through
     case 0x50:
         if (*(s32*)(this_ + 0x234) == 0) {
             *(s32*)(this_ + 0x234) = 9;
@@ -258,13 +265,13 @@ extern "C" void FormationActor_UpdateGcMember(u8* this_) {
             if (*(s32*)(this_ + 0x254) > 5) *(s32*)(this_ + 0x254) = 0;
         }
         if (gFormationPhase == 2) {
-            for (i = 0, p = this_; i < 6; i++, p += 4) {
+            for (i = 0, emitters = this_; i < 6; i++, emitters += 4) {
                 if ((u32)i <= 1 || i == 5) {
-                    if (*(u32*)(p + 0x304) == 0) {
-                        *(s32*)(p + 0x304) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, gFormationGcEffectIds[base + i], 0, 5, 0, 0, 1);
+                    if (*(u32*)(emitters + 0x304) == 0) {
+                        *(s32*)(emitters + 0x304) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, gFormationGcEffectIds[effectBase + i], 0, 5, 0, 0, 1);
                     }
                 } else {
-                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, gFormationGcEffectIds[base + i], 0, 5, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, gFormationGcEffectIds[effectBase + i], 0, 5, 0, 0, 1);
                 }
             }
             *(s32*)(this_ + 0x238) = 0x1e0;
