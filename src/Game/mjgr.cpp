@@ -40,7 +40,7 @@ extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* p, u32 se, s32 b);
-extern "C" void fn_802C5284(char* p);
+extern "C" void Key0_RegisterUsed(char* p);
 extern "C" void Actor_SetClearFlag(char* p);
 extern const f32 lbl_80541260;
 extern const f32 lbl_80541264;
@@ -119,7 +119,7 @@ extern "C" u8 fn_802E7DB8(char* p) {
     SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x86, 0, 0, 0, 0, 1, lbl_8054126C);
     SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x87, 0, 0, 0, 0, 1, lbl_8054126C);
     Actor_PlaySound(p, 0x30069, 0);
-    fn_802C5284(key);
+    Key0_RegisterUsed(key);
     *(u8*)(key + 0x11c) = 0;
     Actor_SetClearFlag(p);
     return 1;
@@ -324,7 +324,7 @@ extern "C" void fn_802E83DC(char* p) {
                             SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x87, 0, 0, 0, 0, 1, lbl_8054126C);
                             Actor_PlaySound(p, 0x30069, 0);
                         }
-                        fn_802C5284(key);
+                        Key0_RegisterUsed(key);
                         fn_8023EE28(i);
                         Actor_SetClearFlag(p);
                         break;

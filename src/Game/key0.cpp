@@ -1724,7 +1724,7 @@ extern "C" void fn_802C4498(char* p) {
     key0ReturnHome(p);
 }
 
-extern "C" void fn_802C5284(char* p) {
+extern "C" void Key0_RegisterUsed(char* p) {
     key0Register(p);
 }
 
