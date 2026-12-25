@@ -3193,7 +3193,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 	{
 		s32 i = 0;
-		const u64* row = (const u64*)(base + 0x380);
+		const u64* row = sTitleNames;
 		for (; i < 0xb; i++, row++) {
 			self[0x64b + i] = ((u8*)(*(J2DPane**)(self + 0x10))->search(*row))[0xb2];
 		}
