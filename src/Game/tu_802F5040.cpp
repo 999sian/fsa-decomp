@@ -2926,9 +2926,9 @@ extern "C" void fn_802FDDD4(u8* this_) {
                     JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(point, center);
                     if (delta.dot(e.direction) > 0.0f) {
-                        f32 side = line1.distance(point);
+                        f32 side = WarpLineDistance802F(point, line1);
                         if (side < width) {
-                            f32 along = line2.distance(point);
+                            f32 along = WarpLineDistance802F(point, line2);
                             if (along < length) {
                                 JGeometry::TVec3<f32> shift;
                                 shift.set(e.direction);
