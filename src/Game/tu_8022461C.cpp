@@ -542,11 +542,16 @@ extern "C" BOOL fn_8022517C(f32* pos, s32 room) {
 }
 
 #pragma opt_common_subs off
+// Whether the map tile under `pos` in `room` is one where the player's steps raise
+// effect 0xD7. Only some stages have such tiles: in adventure mode (lbl_8053AAF8's byte
+// 0x7F) stage 7 areas 0 and 2 (side-view rooms use their own list there); otherwise the
+// stages whose stage * 4 + area (lbl_80529DEC +0x128/+0x12C) is 4 or 9.
 extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
     u16 tile = tileAtOrdered(pos, room);
     s32 i;
 
     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+        // area manager +0x4: stage, +0x8: area
         if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 0) {
             for (i = 0; i < 13; i++) {
                 if (tile == lbl_8046AAE8[i]) return TRUE;
@@ -554,8 +559,9 @@ extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
             return FALSE;
         }
         if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) {
-            u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
-            if (regions[1][room + 0x31df] != 0) {
+            u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            // byte 0x131DF + room: the room is seen from the side
+            if (areaManager[1][room + 0x31df] != 0) {
                 for (i = 0; i < 5; i++) {
                     if (tile == lbl_8046AB20[i]) return TRUE;
                 }
@@ -568,8 +574,8 @@ extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
         }
         return FALSE;
     }
-    s32 n = *(s32*)(lbl_80529DEC + 0x12c) + *(s32*)(lbl_80529DEC + 0x128) * 4;
-    if (n == 4 || n == 9) {
+    s32 stageIndex = *(s32*)(lbl_80529DEC + 0x12c) + *(s32*)(lbl_80529DEC + 0x128) * 4;
+    if (stageIndex == 4 || stageIndex == 9) {
         for (i = 0; i < 13; i++) {
             if (tile == lbl_8046AAE8[i]) return TRUE;
         }
