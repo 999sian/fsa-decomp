@@ -992,7 +992,7 @@ extern "C" void fn_80187530(char* this_) {
             if (k >= 0 &&
                 (*(u16*)(this_ + 0x94) == k || *(u16*)(this_ + 0x94) == GetPlayerLinkTargetIndex(k) || k == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) &&
                 *(u32*)(this_ + 0x90) == 10) {
-                o = fn_8015445C(*(s32*)(this_ + 0x274));
+                char* o = fn_8015445C(*(s32*)(this_ + 0x274));
                 if (o != 0) {
                     f32 dx;
                     f32 dz;
