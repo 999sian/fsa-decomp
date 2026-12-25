@@ -1540,19 +1540,12 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
                     }
                     big++;
                 }
-                out->hi = (u8)((s32)v >> 8);
-                u8 d = e->f22;
-                u8 b = e->f21;
-                u8 a = e->f20;
-                u32 c = e->f1c;
-                out->b2 = v;
-                out->b1 = w;
-                out->f1c = c >> 8;
+                setOutPos_803066F0(out, v, w);
+                setOutChar_803066F0(out, e->f1c);
+                setOutPalette_803066F0(out, e->f20);
+                setOutFlipX_803066F0(out, e->f21);
+                setOutFlipY_803066F0(out, e->f22);
                 e->f25 = 1;
-                out->b0 = c;
-                out->f20 = a;
-                out->f21 = b;
-                out->f22 = d;
                 if (++count >= max) {
                     return count;
                 }
