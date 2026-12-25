@@ -185,7 +185,7 @@ extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" u8 AnmSeqCtrl_IsEndPass(void* anim);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
-extern "C" u8 fn_801CECF4(void* this_, u32 id, f32 a, f32 b);
+extern "C" u8 ItemBase_ShootAtNearestPlayer(void* this_, u32 id, f32 a, f32 b);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void fn_801BACE8(ZNRA* this_, s32 state);
 
@@ -242,7 +242,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
         if (zora->m24C > 1) {
             if (*(u32*)(actorBytes + 0x1a0) == 'ZORA' &&
                 ((J3DFrameCtrl*)(zora->m270 + 0x24))->checkPass(*(s32*)(actorBytes + 0x27c) - 2) &&
-                fn_801CECF4(zora, 'ZOSH', 1.5f, 300.0f)) {
+                ItemBase_ShootAtNearestPlayer(zora, 'ZOSH', 1.5f, 300.0f)) {
                 Actor_PlaySound(zora, 0x50030, 0);
             }
             if (AnmSeqCtrl_IsEndStop(zora->m270)) {

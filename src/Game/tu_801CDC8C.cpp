@@ -535,7 +535,7 @@ static inline f32 DirectionInvSqrt(f32 lengthSquared) {
 }
 #pragma opt_lifetimes off
 #pragma fp_contract off
-extern "C" s32 fn_801CECF4(u8* shooter, u32 projectileId, f32 speed, f32 range) {
+extern "C" s32 ItemBase_ShootAtNearestPlayer(u8* shooter, u32 projectileId, f32 speed, f32 range) {
     // Spawn a projectile aimed at the closest eligible player within range.
     f32 nearestDistanceSq = *(f32*)__float_max;
     f32 rangeSq = range * range;
