@@ -5613,9 +5613,7 @@ inline void warpTo(char* p, const JGeometry::TVec3<f32>& v, s32 frame, u8 a, s8 
     *(s8*)(p + 0xca4) = c;
     if (check == 1) {
         JGeometry::TVec3<f32> d;
-        JGeometry::TVec3<f32> t(*(JGeometry::TVec3<f32>*)(p + 0x8));
-        t -= v;
-        d = t;
+        offsetFrom(d, *(JGeometry::TVec3<f32>*)(p + 0x8), v);
         if (PSVECMag((Vec*)&d) >= 0.1f) {
             fn_8024B2E0(p);
         }
