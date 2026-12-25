@@ -23,7 +23,7 @@ static inline void drawShadow802B(u32 room, JGeometry::TVec3<f32>* pos, f32 size
 // actor is off (0x24c == 0), and grows back to full size (0x254) when on. Modes 0/2 draw a faint
 // shadow offset by (8, 8) only while 0x248 is set; modes 1/3 always draw one under the actor.
 // Modes 2/3 also mark the light renderer as used this frame.
-extern "C" void fn_802B0CD8(void* this_) {
+extern "C" void Actor802B_DrawShadow(void* this_) {
     char* p = (char*)this_;
     if (*((u8*)GetAreaManager() + 0x131f5) != 0) {
         if (*(f32*)(p + 0x250) > 0.0f) {
