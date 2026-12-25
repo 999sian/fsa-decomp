@@ -29,7 +29,7 @@ static inline u8 isPlayerEnabled(int index)
     return *((u8*)lbl_8053AC90->players[index] + 0xcac);
 }
 
-static inline f32 lerp8022(f32 from, f32 to, f32 t)
+static inline f32 lerp8022(f32 t, f32 to, f32 from)
 {
     return from + t * (to - from);
 }
