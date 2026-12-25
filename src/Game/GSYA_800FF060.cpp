@@ -56,12 +56,21 @@ static inline void TimeDisplay_Set(s32 slot, s32 seconds, s32 hundredths) {
     (lbl_8053AF00 + 0x2c)[slot] = seconds;
     (lbl_8053AF00 + 0x28)[slot] = hundredths;
 }
-static inline s32 TimeDisplay_Seconds(s32 frames) { return frames / 60; }
-static inline s32 TimeDisplay_Hundredths(s32 frames, s32 seconds) {
-    return (s32)((f32)(frames - seconds * 60) / lbl_8053C110);
+static inline void TimeDisplay_SetSeconds(s32 slot, u8 seconds) {
+    (lbl_8053AF00 + 0x2c)[slot] = seconds;
 }
-static inline s32 TimeDisplay_Frames(Actor* actor, s32 slot) {
-    return ((s32*)((u8*)actor + 0x250))[slot];
+static inline void TimeDisplay_SetHundredths(s32 slot, u8 hundredths) {
+    (lbl_8053AF00 + 0x28)[slot] = hundredths;
+}
+static inline void TimeDisplay_SetS(s32 slot, s32 seconds) {
+    (lbl_8053AF00 + 0x2c)[slot] = seconds;
+}
+static inline void TimeDisplay_SetH(s32 slot, s32 hundredths) {
+    (lbl_8053AF00 + 0x28)[slot] = hundredths;
+}
+static inline void TimeDisplay_Split(s32 frames, s32& seconds, s32& hundredths) {
+    seconds = frames / 60;
+    hundredths = (s32)((f32)(frames - seconds * 60) / lbl_8053C110);
 }
 static inline void TimeDisplay_SetTime(s32 slot, s32 frames) {
     s32 seconds = frames / 60;
