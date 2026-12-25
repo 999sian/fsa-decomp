@@ -430,35 +430,38 @@ static inline s32 slmnPickCenterDir(char* this_) {
     return slmnPickDir(this_, pos);
 }
 
-extern "C" void Slmn_GetRetreatPoint(char* this_, f32* out, f32* step) {
-    if (*(s32*)(this_ + 0x2ac) == 0) {
-        step[0] = lbl_8053F8E0;
-        step[1] = lbl_8053F8E4;
+// Works out where the parts should move to: from the middle of the live parts, one offset
+// in the direction opposite the one picked towards the player, then back along the line's
+// axis (also returned in axis: (0,1) for a vertical line, (1,0) for a horizontal one).
+extern "C" void Slmn_GetRetreatPoint(char* this_, f32* out, f32* axis) {
+    if (((Slmn*)this_)->horizontal == 0) {
+        axis[0] = lbl_8053F8E0;
+        axis[1] = lbl_8053F8E4;
     } else {
-        step[0] = lbl_8053F8E4;
-        step[1] = lbl_8053F8E0;
+        axis[0] = lbl_8053F8E4;
+        axis[1] = lbl_8053F8E0;
     }
-    f32 c[2];
-    slmnCenter((Slmn*)this_, c);
-    s32 d = GetOppositeDir(slmnPickCenterDir(this_));
-    f32 ox, oy;
-    oy = ox = lbl_8053F8E0;
-    switch (d) {
+    f32 center[2];
+    slmnCenter((Slmn*)this_, center);
+    s32 dir = GetOppositeDir(slmnPickCenterDir(this_));
+    f32 offsetX, offsetY;
+    offsetY = offsetX = lbl_8053F8E0;
+    switch (dir) {
     case 0:
-        ox += lbl_8053F908;
+        offsetX += lbl_8053F908;
         break;
     case 1:
-        ox -= lbl_8053F908;
+        offsetX -= lbl_8053F908;
         break;
     case 2:
-        oy += lbl_8053F908;
+        offsetY += lbl_8053F908;
         break;
     case 3:
-        oy -= lbl_8053F908;
+        offsetY -= lbl_8053F908;
         break;
     }
-    f32 x = (c[0] + ox) - lbl_8053F90C * step[0];
-    f32 y = (c[1] + oy) - lbl_8053F90C * step[1];
+    f32 x = (center[0] + offsetX) - lbl_8053F90C * axis[0];
+    f32 y = (center[1] + offsetY) - lbl_8053F90C * axis[1];
     out[0] = x;
     out[1] = y;
 }
