@@ -1266,7 +1266,7 @@ struct MsgProc {
         str2c0[m2d0++] = col + base;
         str2c0[m2d0++] = -2;
         if (layout->m1a1 != 0) {
-            if (lineRow(getLineTab(layout->m15c), slotLine[slot]) == 0) {
+            if (lineByte(slotLine[slot]) - lineTab[layout->m15c] - 1 == 0) {
                 str2c0[m2d0++] = slotLine[slot] + (base + 0x20) - lineTab[layout->m15c];
                 return;
             }
