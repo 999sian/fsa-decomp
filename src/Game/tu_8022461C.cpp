@@ -30,10 +30,10 @@ static inline BOOL tileTableHas5(u16 tile, const u16* p) {
     }
     return FALSE;
 }
-extern "C" BOOL fn_802252F4(f32* pos, s32 room);
+extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room);
 
 extern "C" s32 fn_802255F4(f32* pos, s32 room) {
-return fn_802252F4(pos, room);
+return IsFootstepEffectTileAt(pos, room);
 }
 
 extern "C" BOOL fn_80225614(f32* pos, s32 room) {
@@ -542,7 +542,7 @@ extern "C" BOOL fn_8022517C(f32* pos, s32 room) {
 }
 
 #pragma opt_common_subs off
-extern "C" BOOL fn_802252F4(f32* pos, s32 room) {
+extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
     u16 tile = tileAtOrdered(pos, room);
     s32 i;
 
