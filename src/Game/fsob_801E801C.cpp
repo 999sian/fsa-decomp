@@ -106,6 +106,7 @@ static inline void fsobCalcPoint(FsobPath* path, u8 seg, u8 step, JGeometry::TVe
 }
 
 static inline void fsobCalcPointRef(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    // unused experiment
     f32 x, y;
     switch (step) {
     case 0: {
