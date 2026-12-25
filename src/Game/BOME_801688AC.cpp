@@ -447,7 +447,7 @@ if(!((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,0.0f,*(s32*)(p+4)))fn_802A20F0(lbl
 
 // Bome (boomerang) init: decodes the spawn param (owner player, throw direction, fast flag),
 // resets the flight path to the start position, and launches it along the throw direction.
-extern "C" void fn_80169DCC(char* this_) {
+extern "C" void Bome_Init(char* this_) {
     BomeMovement* bome = (BomeMovement*)this_;
     char* target;
     s32 i;
