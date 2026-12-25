@@ -2781,14 +2781,17 @@ extern "C" void fn_802FCE74(u8* this_) {
 #pragma dont_inline reset
 extern "C" f32 lbl_80541524;
 static inline f32 WarpSqrt802F(f32 x) {
+    f32 result;
     if(x>lbl_805414F8) {
         f32 estimate=__frsqrte(x);
         f32 product=estimate*x;
         estimate=lbl_80541524-product*estimate;
         estimate=estimate*product;
-        return estimate*lbl_80541520;
+        result=estimate*lbl_80541520;
+    } else {
+        result=x;
     }
-    return x;
+    return result;
 }
 static inline f32 WarpCos802F(f32 angle) {
     if(angle<lbl_805414F8) angle=-angle;
