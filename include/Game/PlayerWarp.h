@@ -152,6 +152,18 @@ enum PlayerFacing {
     PLAYER_FACING_UP = 3,
 };
 
+// Values of the player's 8-way direction (0x3e8): the four PlayerFacing values, then the diagonals.
+enum PlayerDirection {
+    PLAYER_DIR_RIGHT = 0,
+    PLAYER_DIR_LEFT = 1,
+    PLAYER_DIR_DOWN = 2,
+    PLAYER_DIR_UP = 3,
+    PLAYER_DIR_DOWN_RIGHT = 4,
+    PLAYER_DIR_DOWN_LEFT = 5,
+    PLAYER_DIR_UP_RIGHT = 6,
+    PLAYER_DIR_UP_LEFT = 7,
+};
+
 // States a player can go back to once it has walked into the new area.
 enum PlayerAreaTransitionNextState {
     PLAYER_STATE_NORMAL = 0x0,
