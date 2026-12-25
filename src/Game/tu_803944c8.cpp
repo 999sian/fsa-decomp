@@ -1276,9 +1276,6 @@ struct MsgProc {
     s32 slotCol(s32 x) {
         return x + (s8)slotLine[slot + 0x10];
     }
-    static s32 lineByte(const s8 line) {
-        return (u8)line;
-    }
     static s32 lineRow(const s8 top, const int line) {
         return (u8)line - top - 1;
     }
@@ -1828,9 +1825,9 @@ extern "C" void fn_80398EF4(MsgMeasure* measure, s32 minutes, s32 seconds) {
 #pragma opt_common_subs on
 extern "C" void fn_8039D30C(MsgProc* p, u8 tag) {
     s32 x = 0;
-    if (!p->testBit(p->getCur())) {
-        if (p->layout->m16c == 0 || !p->testBit(p->getCur())) {
-            x = (0x1c - p->lineTab[p->getCur() + 0x2b]) / 2;
+    if (!p->testBit(p->cur)) {
+        if (p->layout->m16c == 0 || !p->testBit(p->cur)) {
+            x = (0x1c - p->lineTab[p->cur + 0x2b]) / 2;
         }
     }
     switch (p->slot) {
