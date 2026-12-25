@@ -937,21 +937,21 @@ void J2DPicture::setTexCoord(JGeometry::TVec2s* texCoords, const JUTTexture* tex
         swap(t0, t1);
     }
 
-    s16 temp_r27 = J2DCast_F32_to_S16(s0, 8);
-    s16 temp_r28 = J2DCast_F32_to_S16(s1, 8);
-    s16 temp_r30 = J2DCast_F32_to_S16(t0, 8);
-    s16 temp_r31 = J2DCast_F32_to_S16(t1, 8);
+    s16 left   = J2DCast_F32_to_S16(s0, 8);
+    s16 right  = J2DCast_F32_to_S16(s1, 8);
+    s16 top    = J2DCast_F32_to_S16(t0, 8);
+    s16 bottom = J2DCast_F32_to_S16(t1, 8);
 
     if (!doRotate90) {
-        texCoords[0].set(temp_r27, temp_r30);
-        texCoords[1].set(temp_r28, temp_r30);
-        texCoords[2].set(temp_r27, temp_r31);
-        texCoords[3].set(temp_r28, temp_r31);
+        texCoords[0].set(left, top);
+        texCoords[1].set(right, top);
+        texCoords[2].set(left, bottom);
+        texCoords[3].set(right, bottom);
     } else {
-        texCoords[0].set(temp_r27, temp_r31);
-        texCoords[1].set(temp_r27, temp_r30);
-        texCoords[2].set(temp_r28, temp_r31);
-        texCoords[3].set(temp_r28, temp_r30);
+        texCoords[0].set(left, bottom);
+        texCoords[1].set(left, top);
+        texCoords[2].set(right, bottom);
+        texCoords[3].set(right, top);
     }
 }
 
