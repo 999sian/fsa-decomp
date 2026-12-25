@@ -340,7 +340,31 @@ struct NwokActor : Actor {
     /* 0x2C0 */ s32 mMessage;
 };
 
-#pragma opt_propagation off
+/* The player with the most chickens, a random one of them when several do. */
+static inline s32 nwokBestPlayer(NwokActor* self, s32* choices) {
+    s32 best = self->mScores[0];
+    s32 count = 0;
+    if (Game_CountActivePlayers(lbl_8053AAF8) == 1) {
+        return 0;
+    }
+    for (s32 i = 1; i < 4; i++) {
+        if (best < self->mScores[i]) {
+            best = self->mScores[i];
+        }
+    }
+    s32* next = choices;
+    for (s32 i = 0; i < 4; i++) {
+        if (best == self->mScores[i]) {
+            *next++ = i;
+            count++;
+        }
+    }
+    if (count == 1) {
+        return choices[0];
+    }
+    return choices[(s32)((f32)count * nwokRandom())];
+}
+
 extern "C" void fn_8034B088(u8* self){
 JGeometry::TBox2f box;JGeometry::TVec3f msg0,msg4,msg6,msg9,msg11,camera;
 JGeometry::TBox2f queryTmp,queryBox,tallyTmp,tallyBox;
