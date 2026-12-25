@@ -37,7 +37,7 @@ struct EgolResMgr {
     virtual void v03();
     virtual void* getRes(u32 type, const char* name);
 };
-extern "C" void fn_801EFD34(void* this_, void* res, void* data, s32 mode, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(void* this_, void* res, void* data, s32 mode, f32 a, f32 b, f32 c);
 extern const char* lbl_804A34F8[];
 
 extern "C" void fn_801AFB98(char* this_) {
@@ -61,7 +61,7 @@ extern "C" void fn_801AFB98(char* this_) {
     mtx[2][3] = 0.0f;
     rec.w18 = mtx;
     void* res = ((EgolResMgr*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->getRes('TIMG', lbl_804A34F8[*(s32*)(this_ + 0x250)]);
-    fn_801EFD34(this_, res, &rec, 3, 0.0f, -9.0f, 0.0f);
+    Actor_DrawTexture(this_, res, &rec, 3, 0.0f, -9.0f, 0.0f);
 }
 
 struct EgolActorVt {

@@ -36,7 +36,7 @@ extern "C" void Actor_DrawSprite(void*,const char*,s32,DrawRec*,s32,f32,f32);
 extern "C" void fn_803075AC(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80307AC8(s32,s32,void*,s32,s32,s32,s32);
 extern "C" void* fn_804032E8(int,const char*);
-extern "C" void fn_801EFD34(void*,void*,DrawRec*,s32,f32,f32,f32);
+extern "C" void Actor_DrawTexture(void*,void*,DrawRec*,s32,f32,f32,f32);
 extern "C" u32 lbl_8053AB70;
 extern "C" s32 lbl_80539F98;
 extern const char lbl_80466E50[],lbl_80466E60[];
@@ -93,7 +93,7 @@ extern "C" void fn_8017EF98(u8* p) {
         void* texture=fn_804032E8(0x47524f43,lbl_80466E50);
         rec.b1d=-2;
         rec.b1c=1;
-        fn_801EFD34(p,texture,&rec,-1,offset,-6.0f,0.0f);
+        Actor_DrawTexture(p,texture,&rec,-1,offset,-6.0f,0.0f);
         return;
     }
     s32 room=*(s32*)(p+4);
@@ -159,7 +159,7 @@ extern "C" void fn_8017EF98(u8* p) {
     ((u8*)&rec.w10)[0]=0;((u8*)&rec.w10)[1]=0;((u8*)&rec.w10)[2]=0;((u8*)&rec.w10)[3]=100;
     *(f32*)(p+0x14)=0.0f;
     rec.b1d=-1;rec.b1c=1;
-    fn_801EFD34(p,texture,&rec,-1,0.0f,-8.0f+offset,0.0f);
+    Actor_DrawTexture(p,texture,&rec,-1,0.0f,-8.0f+offset,0.0f);
     ((JGeometry::TVec3<f32>*)(p+0xc))->set(pos);
     ((u8*)&rec.w10)[0]=255;((u8*)&rec.w10)[1]=255;((u8*)&rec.w10)[2]=255;((u8*)&rec.w10)[3]=255;
     grokRotation(m,1.0f,1.0f,1.0f);
@@ -185,7 +185,7 @@ extern "C" void fn_8017EF98(u8* p) {
     if(*(s32*)(p+0x98)==0) grokRotation(m,-1.0f,1.0f,1.0f);
     rec.w18=m;
     if(lbl_80539F98<=0) rec.w30=17;
-    fn_801EFD34(p,texture2,&rec,-1,0.0f,-8.0f+offset,0.0f);
+    Actor_DrawTexture(p,texture2,&rec,-1,0.0f,-8.0f+offset,0.0f);
 }
 #pragma opt_strength_reduction reset
 #pragma opt_propagation reset

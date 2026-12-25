@@ -76,7 +76,7 @@ extern void* lbl_8049CA40[];
 
 extern "C" void fn_80103348(void* this_);
 extern "C" u32 fn_804032E8(u32 tag, void* name);
-extern "C" void fn_801EFD34(void* this_, u32 id, void* param, s32 n, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(void* this_, u32 id, void* param, s32 n, f32 a, f32 b, f32 c);
 extern "C" void fn_80103348(void* floorActor) {
     // Draw the broken floor and its three rotating pieces, then restore the actor position.
     char* actor = (char*)floorActor;
@@ -126,7 +126,7 @@ extern "C" void fn_80103348(void* floorActor) {
     savedPos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
     draw.d[1] = -3;
     u32 texture = fn_804032E8('TIMG', textureNames + 0xc);
-    fn_801EFD34(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
+    Actor_DrawTexture(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
 
     position->x = pieces[0].x;
     position->y = pieces[0].y;
@@ -138,7 +138,7 @@ extern "C" void fn_80103348(void* floorActor) {
     draw.c = rotation;
     draw.d[1] = 1;
     texture = fn_804032E8('TIMG', textureNames + 0x20);
-    fn_801EFD34(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
+    Actor_DrawTexture(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
 
     position->x = pieces[1].x;
     position->y = pieces[1].y;
@@ -149,7 +149,7 @@ extern "C" void fn_80103348(void* floorActor) {
     fn_80103348_rotMtx(rotation, zero, *(s32*)(actor + 0x268) / lbl_8053C1D4, zero, 1.0f);
     draw.c = rotation;
     texture = fn_804032E8('TIMG', textureNames + 0x34);
-    fn_801EFD34(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
+    Actor_DrawTexture(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
 
     position->x = pieces[2].x;
     position->y = pieces[2].y;
@@ -160,7 +160,7 @@ extern "C" void fn_80103348(void* floorActor) {
     fn_80103348_rotMtx(rotation, zero, *(s32*)(actor + 0x26c) / lbl_8053C1D4, zero, 1.0f);
     draw.c = rotation;
     texture = fn_804032E8('TIMG', textureNames + 0x48);
-    fn_801EFD34(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
+    Actor_DrawTexture(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
 
     position->x = savedPos.x;
     position->y = savedPos.y;
@@ -212,7 +212,7 @@ extern "C" void fn_80103914(void* this_) {
             param.h = 0;
             param.i = 2;
             u32 id = fn_804032E8(0x54494d47, lbl_80463BD0);
-            fn_801EFD34(this_, id, &param, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
+            Actor_DrawTexture(this_, id, &param, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
         }
         break;
     case 2:

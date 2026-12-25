@@ -266,7 +266,7 @@ extern "C" void fn_803554B8(void* this_)
 extern u8* lbl_8053AAF8;
 extern "C" u8 fn_8023CB24(s32);
 extern "C" u8 fn_8023CA88(s32);
-extern "C" void fn_801EFD34(void* this_, void* res, void* rec, s32 a, f32 x, f32 y, f32 z);
+extern "C" void Actor_DrawTexture(void* this_, void* res, void* rec, s32 a, f32 x, f32 y, f32 z);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, void* rec, s32 a, f32 sx, f32 sy);
 extern "C" void fn_80355610(char* this_) {
           char* tbl = (char*)mrtaSlideStep;
@@ -306,7 +306,7 @@ extern "C" void fn_80355610(char* this_) {
         rec.w18 = mtx;
         saved = *(JGeometry::TVec3f*)(this_ + 0xc);
         *(f32*)(this_ + 0x10) += 1.0f;
-        fn_801EFD34(this_, (*(MrtaResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('TIMG', name), &rec, 7, 0.0f, -1.0f, 0.0f);
+        Actor_DrawTexture(this_, (*(MrtaResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('TIMG', name), &rec, 7, 0.0f, -1.0f, 0.0f);
         *(JGeometry::TVec3f*)(this_ + 0xc) = saved;
         break;
     case 1:

@@ -27,7 +27,7 @@ static inline f32 rand01() {
     return *(f32*)&a - 1.0f;
 }
 extern "C" u8 lbl_8046CAD0[];
-extern "C" void fn_801EFD34(Actor* p, void* obj, f32 x, f32 y, f32 z, void* buf, s32 n);
+extern "C" void Actor_DrawTexture(Actor* p, void* obj, f32 x, f32 y, f32 z, void* buf, s32 n);
 
 
 extern "C" char lbl_804A87A8[];
@@ -107,19 +107,19 @@ extern "C" void fn_802B6DAC(Actor* p) {
         if ((s16)c == 'r' || c == 's' || c == 'y') {
             mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
             obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x30);
-            fn_801EFD34(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
+            Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
         } else if (c == 'l' || c == 'x' || c == 'p') {
             mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
             obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x40);
-            fn_801EFD34(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
+            Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
         } else if (c == 'u') {
             mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
             obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x50);
-            fn_801EFD34(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
+            Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
         } else {
             mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
             obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x60);
-            fn_801EFD34(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
+            Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
         }
     }
 }

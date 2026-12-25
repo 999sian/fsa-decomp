@@ -355,7 +355,7 @@ extern "C" void fn_80192038(ActorVt_gnon* this_) {
 
 #include "JSystem/JUtility/JUTTexture.h"
 #include "Game/ItemBase.h"
-extern "C" void fn_801EFD34(void* this_, const ResTIMG* tex, DrawRec* rec, s32 mode, f32 x, f32 y, f32 z);
+extern "C" void Actor_DrawTexture(void* this_, const ResTIMG* tex, DrawRec* rec, s32 mode, f32 x, f32 y, f32 z);
 extern "C" const ResTIMG* fn_804032E8(u32 type, const char* name);
 extern u8 lbl_804A1FF8[];
 extern const char lbl_80467F8C[];
@@ -478,7 +478,7 @@ extern "C" void fn_80192090(char* this_) {
             rec.w18 = m;
             ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x2b0);
             rec.w30 = -1;
-            fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
+            Actor_DrawTexture(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
         }
         return;
     }
@@ -491,7 +491,7 @@ extern "C" void fn_80192090(char* this_) {
         ((u8*)&rec.w10)[3] = 100;
         rec.b1d = -2;
         const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
-        fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
+        Actor_DrawTexture(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
         JUTTexture shadow(tex, 0);
         f32 w = shadow.getWidth();
         f32 h = shadow.getHeight();
@@ -526,7 +526,7 @@ extern "C" void fn_80192090(char* this_) {
         *(f32*)(this_ + 0x2c8) += offY;
         if ((u8)this_[0x2a5] == 0 && (*(s32*)(this_ + 0x28c) != 7 ||
                                       (*(s32*)(this_ + 0x28c) == 7 && *(s32*)(this_ + 0x25c) < 6))) {
-            fn_801EFD34(this_, tex, &rec, -1, offX, 0.0f, -offY);
+            Actor_DrawTexture(this_, tex, &rec, -1, offX, 0.0f, -offY);
         }
     }
     *(f32*)(this_ + 0xc) = x;
@@ -548,7 +548,7 @@ extern "C" void fn_80192090(char* this_) {
         rec.w30 = 0x11;
     }
     const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
-    fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
+    Actor_DrawTexture(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
     JUTTexture head(tex, 0);
     f32 w = head.getWidth();
     f32 h = head.getHeight();
@@ -583,7 +583,7 @@ extern "C" void fn_80192090(char* this_) {
     *(f32*)(this_ + 0x2c8) += offY;
     if ((u8)this_[0x2a5] == 0 && (*(s32*)(this_ + 0x28c) != 7 ||
                                   (*(s32*)(this_ + 0x28c) == 7 && *(s32*)(this_ + 0x25c) < 6))) {
-        fn_801EFD34(this_, tex, &rec, -1, offX, 0.0f, -offY);
+        Actor_DrawTexture(this_, tex, &rec, -1, offX, 0.0f, -offY);
     }
 }
 

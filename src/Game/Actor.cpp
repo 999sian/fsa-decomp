@@ -2884,7 +2884,7 @@ extern "C" void Actor_DrawShadow(s32 room, const f32* pos, const u8* actorDraw, 
 }
 
 #pragma opt_lifetimes on
-extern "C" void fn_801EFD34(Actor* __restrict actor, void* texture, const void* drawSettings, u32 mask, f32 dx, f32 dy, f32 dz) {
+extern "C" void Actor_DrawTexture(Actor* __restrict actor, void* texture, const void* drawSettings, u32 mask, f32 dx, f32 dy, f32 dz) {
     // Draw the TV texture at an offset with the current hit flash or defeat tint.
     if ((s32)actor->mRoom >= ACTOR_TV_ROOM_COUNT) return;
     if (actor->field_138 == 0) Actor_DrawShadow(actor->mRoom, (f32*)&actor->mPos, (u8*)drawSettings, mask, 0, 0, (u8*)texture);

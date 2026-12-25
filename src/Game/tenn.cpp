@@ -118,7 +118,7 @@ extern const f64 lbl_8053E510;
 extern s32 lbl_8053AF28;
 extern const char* lbl_804A2BE4[];
 extern "C" void* fn_804032E8(u32 type, const char* name);
-extern "C" void fn_801EFD34(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
 extern "C" void fn_801A0910(void* this_) {
     DrawRec rec;
     f32 m[3][4];
@@ -144,7 +144,7 @@ extern "C" void fn_801A0910(void* this_) {
     rec.w18 = m;
 
     *(f32*)((char*)this_ + 0x10) = saved + (*(f32*)((char*)this_ + 0x33c) - lbl_8053E500);
-    fn_801EFD34(this_, fn_804032E8(0x54494D47, lbl_804A2BE4[*(s32*)((char*)this_ + 0x264)]), &rec, 7, 0.0f, lbl_8053E504, 0.0f);
+    Actor_DrawTexture(this_, fn_804032E8(0x54494D47, lbl_804A2BE4[*(s32*)((char*)this_ + 0x264)]), &rec, 7, 0.0f, lbl_8053E504, 0.0f);
     *(f32*)((char*)this_ + 0x10) = saved;
 
     if (*(s32*)((char*)this_ + 0x2c4) >= 0) {

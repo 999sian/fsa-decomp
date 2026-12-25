@@ -10,7 +10,7 @@
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" void* fn_804032E8(u32 type, const char* name);
-extern "C" void fn_801EFD34(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, f32* pos, JUtility::TColor color, f32 size);
 extern "C" void fn_80158624(void* mgr, f32* pos, void* b, GXColor color, f32 scale);
@@ -187,7 +187,7 @@ extern "C" void fn_8018A930(char* this_) {
         bph2_drawMtx(mtx, rec, a, 1.0f);
         ((JUtility::TColor*)&rec.w10)->a = *(f32*)(this_ + 0x288);
         rec.w18 = mtx;
-        fn_801EFD34(this_, res, &rec, -1, lbl_8053E0D4, lbl_8053E0D8, lbl_8053E0C8);
+        Actor_DrawTexture(this_, res, &rec, -1, lbl_8053E0D4, lbl_8053E0D8, lbl_8053E0C8);
         GXColor col2;
         f32 pos[3];
         pos[0] = *(f32*)(this_ + 0xc);
@@ -232,13 +232,13 @@ extern "C" void fn_8018A930(char* this_) {
         bph2_billboardMtx(mtx, scale);
         rec.w18 = mtx;
         res = fn_804032E8(0x42494750, lbl_804A1D24[*(s32*)(this_ + 0x270) + *(s32*)(this_ + 0x264)]);
-        fn_801EFD34(this_, res, &rec, -1, lbl_8053E0C8, lbl_8053E104, lbl_8053E0C8);
+        Actor_DrawTexture(this_, res, &rec, -1, lbl_8053E0C8, lbl_8053E104, lbl_8053E0C8);
         if (*(s32*)(this_ + 0x268) == 2) {
             res = fn_804032E8(0x42494750, lbl_804A1D24[0x3a]);
             rec.b26 = 1;
             rec.b1d = 1;
             rec.b1c = 0;
-            fn_801EFD34(this_, res, &rec, -1, lbl_8053E0C8, lbl_8053E104, lbl_8053E0C8);
+            Actor_DrawTexture(this_, res, &rec, -1, lbl_8053E0C8, lbl_8053E104, lbl_8053E0C8);
         }
     } else if (*(s32*)(this_ + 0x26c) == 1) {
         if (lbl_80539FCC >= 0) {

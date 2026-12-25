@@ -123,7 +123,7 @@ static inline void rotYcs_80339AEC(Mtx m, f32 c, f32 s) {
     m[1][0] = 0.0f;
     m[0][1] = 0.0f;
 }
-extern "C" void fn_801EFD34(u8* a, void* res, void* rec, s32 n, f32 x, f32 y, f32 z);
+extern "C" void Actor_DrawTexture(u8* a, void* res, void* rec, s32 n, f32 x, f32 y, f32 z);
 extern "C" void PSMTXIdentity(f32 m[3][4]);
 struct ResMgr_80339AEC {
     virtual void v0();
@@ -196,11 +196,11 @@ extern "C" void fn_80339AEC(u8* self) {
             rec.w18 = rot;
             s32 kind = **(s8**)(self + 0x288);
             if (kind == 'r' || (int)kind == 's' || kind == 'y') {
-                fn_801EFD34(self, getRes_80339AEC(0x54494d47, "wood_ura.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
+                Actor_DrawTexture(self, getRes_80339AEC(0x54494d47, "wood_ura.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
             } else if (kind == 'l' || kind == 'x' || kind == 'p') {
-                fn_801EFD34(self, getRes_80339AEC(0x54494d47, "wood_yasi.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
+                Actor_DrawTexture(self, getRes_80339AEC(0x54494d47, "wood_yasi.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
             } else {
-                fn_801EFD34(self, getRes_80339AEC(0x54494d47, "wood_omote.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
+                Actor_DrawTexture(self, getRes_80339AEC(0x54494d47, "wood_omote.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
             }
             break;
         }

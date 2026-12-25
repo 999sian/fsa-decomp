@@ -50,7 +50,7 @@ extern "C" void fn_8017C01C(ActorVt_tu8017C01C* this_) {
 extern const f32 lbl_8053DD2C;
 extern const f32 lbl_8053DD30;
 extern "C" void* fn_804032E8(u32, const char*);
-extern "C" void fn_801EFD34(void*, void*, DrawRec*, s32, f32, f32, f32);
+extern "C" void Actor_DrawTexture(void*, void*, DrawRec*, s32, f32, f32, f32);
 #pragma opt_propagation off
 // Draws the FGAN sprite and, for spawn variant zero, its translucent shadow.
 extern "C" void fn_8017C078(char* actor) {
@@ -115,7 +115,7 @@ extern "C" void fn_8017C078(char* actor) {
         spriteMatrix[2][1] = lbl_8053DD28;
         spriteMatrix[2][2] = spriteMatrix[1][1];
         draw.mMatrix = spriteMatrix;
-        fn_801EFD34(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DD28);
+        Actor_DrawTexture(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DD28);
     }
     *(Vec*)(actor + 0xc) = savedPosition;
     draw.mSubLayer = *(u8*)(actor + 0x2ba);
@@ -135,7 +135,7 @@ extern "C" void fn_8017C078(char* actor) {
     tint[1] = 0xff;
     tint[2] = 0xff;
     tint[3] = (u8)*(f32*)(actor + 0x290);
-    fn_801EFD34(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DD28);
+    Actor_DrawTexture(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DD28);
 }
 
 #pragma opt_propagation reset

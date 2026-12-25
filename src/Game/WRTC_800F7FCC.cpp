@@ -3,7 +3,7 @@
 #include "types.h"
 #include "Game/ItemBase.h"
 extern "C" void* fn_804032E8(u32 fourcc, u32 id);
-extern "C" void fn_801EFD34(void*, void*, f32, f32, f32, void*, s32);
+extern "C" void Actor_DrawTexture(void*, void*, f32, f32, f32, void*, s32);
 extern const f32 lbl_8053C038;
 extern const f32 lbl_8053C03C;
 extern const f32 lbl_8053C040;
@@ -683,7 +683,7 @@ extern "C" void fn_800F9F54(u8* self) {
     if (*(u32*)(self + 0x238) & 2) r.w30 = 13;
     else if (*(u32*)(self + 0x238) & 4) r.w30 = 17;
     void* res = fn_804032E8(0x57415254, lbl_8049C5D0[self[0x278]]);
-    fn_801EFD34(self, res, 0.0f, lbl_8053C040 * (*(f32*)(self + 0x26c) + z), 0.0f, &r, 5);
+    Actor_DrawTexture(self, res, 0.0f, lbl_8053C040 * (*(f32*)(self + 0x26c) + z), 0.0f, &r, 5);
 }
 #pragma opt_propagation reset
 // Keeps the boss's two arm parts apart: if they touch they swap velocities and
@@ -1972,7 +1972,7 @@ extern "C" const f32 sincosTable___5JMath[];
 extern "C" const u32 lbl_8049C648[];
 extern "C" u8 lbl_80463A58[];
 extern "C" void fn_801F02BC(void* a, void* p2, void* p3, void* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7);
-extern "C" void fn_801EFD34(void* a, void* res, f32 x, f32 y, f32 z, void* rec, s32 n);
+extern "C" void Actor_DrawTexture(void* a, void* res, f32 x, f32 y, f32 z, void* rec, s32 n);
 extern "C" void* fn_804032E8(u32 fourcc, u32 id);
 extern "C" void fn_800F8548(void* this_) {
     char* p = (char*)this_;
@@ -2056,7 +2056,7 @@ extern "C" void fn_800F8548(void* this_) {
             s32 n = *(s32*)(p + 0x23c);
             res = fn_804032E8(0x57415254, lbl_8049C648[(n + 1) * 2]);
         }
-        fn_801EFD34(this_, res, 0.0f, 0.0f, 0.0f, rec, 0);
+        Actor_DrawTexture(this_, res, 0.0f, 0.0f, 0.0f, rec, 0);
     }
 }
 

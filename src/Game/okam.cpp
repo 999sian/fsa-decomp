@@ -358,13 +358,13 @@ struct OkamGame {
 };
 
 extern const char* lbl_804A33D0[];
-extern "C" void fn_801EFD34(void* self, void* tex, f32 sx, f32 sy, f32 z, OkamDrawParam* prm, s32 a);
+extern "C" void Actor_DrawTexture(void* self, void* tex, f32 sx, f32 sy, f32 z, OkamDrawParam* prm, s32 a);
 
 extern "C" void fn_801AEA24(u8* self) {
     OkamDrawParam prm;
     prm.reset();
     void* tex = ((OkamGame*)lbl_8053AAF8)->mRes->getRes('TIMG', lbl_804A33D0[*(s32*)(self + 0x24c)]);
-    fn_801EFD34(self, tex, *(f32*)(self + 0x26c), *(f32*)(self + 0x270), 0.0f, &prm, -1);
+    Actor_DrawTexture(self, tex, *(f32*)(self + 0x26c), *(f32*)(self + 0x270), 0.0f, &prm, -1);
 }
 
 extern "C" s32 fn_801F3D94(char* this_, s32 a);

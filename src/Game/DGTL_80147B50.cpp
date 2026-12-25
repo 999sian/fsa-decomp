@@ -167,7 +167,7 @@ extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_80134DE4(u8* a, s32 b, s32 c);
 extern "C" u32 fn_804032E8(u32 tag, void* name);
-extern "C" void fn_801EFD34(void* this_, u32 id, void* param, s32 n, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(void* this_, u32 id, void* param, s32 n, f32 a, f32 b, f32 c);
 extern "C" void fn_801F02BC(void* this_, void* name, s32 id, f32 a, f32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" char lbl_80465D30[];
 extern "C" void* lbl_8049F698[];
@@ -237,7 +237,7 @@ extern "C" void fn_80147B50(void* this_) {
         fn_80147B50_rotMtx(mtx, zero, ang, zero, 1.0f);
         param.c = mtx;
         u32 id = fn_804032E8(0x44454754, lbl_8049F698[8 + *(s32*)(p + 0x278)]);
-        fn_801EFD34(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
+        Actor_DrawTexture(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
 
         char* pa = p + 0x30;
         char* pb = p + 8;
@@ -254,7 +254,7 @@ extern "C" void fn_80147B50(void* this_) {
             fn_80147B50_rotMtx(mtx, zero, a2, zero, sc);
             param.c = mtx;
             id = fn_804032E8(0x44454754, lbl_8049F698[3 + *(s32*)(p + 0x25c)]);
-            fn_801EFD34(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
+            Actor_DrawTexture(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
         }
 
         *(f32*)(p + 0xc) = x0;
@@ -268,7 +268,7 @@ extern "C" void fn_80147B50(void* this_) {
         fn_80147B50_rotMtx(mtx, zero, ang2, zero, 1.0f);
         param.c = mtx;
         id = fn_804032E8(0x44454754, lbl_8049F698[lbl_80539F60[*(s32*)(p + 0x258)]]);
-        fn_801EFD34(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
+        Actor_DrawTexture(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
     }
 }
 

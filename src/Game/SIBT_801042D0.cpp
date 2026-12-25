@@ -29,7 +29,7 @@ extern const f32 lbl_8053C218;
 extern const f32 lbl_8053C21C;
 extern const f32 lbl_8053C220;
 extern const f32 lbl_8053C224;
-extern "C" void fn_801EFD34(Actor* this_, void* res, u8* idx, s32 n, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(Actor* this_, void* res, u8* idx, s32 n, f32 a, f32 b, f32 c);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern const char* lbl_8049CA98[];
 
@@ -81,20 +81,20 @@ extern "C" void fn_801042D0(Actor* this_) {
     rec.b24 = 1;
     rec.b21 = 1;
     void* tex = fn_804032E8(0x54494D47, sBaseTextures[*(s32*)((u8*)this_ + 0x238)]);
-    fn_801EFD34(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
+    Actor_DrawTexture(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
     if (*(s32*)((u8*)this_ + 0x234) != 1) {
         this_->field_0C.y += lbl_8053C1FC * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[*(s32*)((u8*)this_ + 0x238)]) + *(f32*)((u8*)this_ + 0x240);
         if (*(f32*)((u8*)this_ + 0x240) < lbl_8053C200) rec.b1d = 1;
         else rec.b1d = 0;
         tex = fn_804032E8(0x54494D47, sDoorTextures[*(s32*)((u8*)this_ + 0x238)]);
-        fn_801EFD34(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
+        Actor_DrawTexture(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
         this_->field_0C.y = pos.y;
     }
     if (*(s32*)((u8*)this_ + 0x238) == 5 && *(s32*)((u8*)this_ + 0x234) == 0) rec.b1d = 0;
     else rec.b1d = 2;
     this_->field_0C.y += lbl_8053C1FC * ((f32)lbl_8049C3B8[1] + sTopOffsetY[*(s32*)((u8*)this_ + 0x238)]);
     tex = fn_804032E8(0x54494D47, sTopTextures[*(s32*)((u8*)this_ + 0x238)]);
-    fn_801EFD34(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
+    Actor_DrawTexture(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
     this_->field_0C.y = pos.y;
 }
 #pragma opt_propagation reset

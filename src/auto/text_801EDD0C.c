@@ -8,7 +8,7 @@
 extern "C" f64 __fsel(f64, f64, f64);
 extern "C" void* fn_804032E8(u32, const void*);
 extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, u32, void*, u32, void*);
-extern "C" void fn_801EFD34(void*, void*, DrawRec*, s32, f32, f32, f32);
+extern "C" void Actor_DrawTexture(void*, void*, DrawRec*, s32, f32, f32, f32);
 extern "C" f32 fn_802F5FF4(f32);
 extern "C" const void* gGufuTextureNames[];
 extern "C" f32 lbl_8053F0B8;
@@ -59,9 +59,9 @@ extern "C" void Gufu_DrawTV(u8* __restrict self) {
         m[1][3] *= scale;
         m[2][3] *= scale;
         rec.w18 = &m;
-        fn_801EFD34(self, res, &rec, -1, 0.0f, lbl_8053F724 * lbl_8053F0BC, 0.0f);
+        Actor_DrawTexture(self, res, &rec, -1, 0.0f, lbl_8053F724 * lbl_8053F0BC, 0.0f);
     } else {
-        fn_801EFD34(self, res, &rec, mask, 0.0f, lbl_8053F724 * lbl_8053F0BC, 0.0f);
+        Actor_DrawTexture(self, res, &rec, mask, 0.0f, lbl_8053F724 * lbl_8053F0BC, 0.0f);
     }
 }
 #pragma gen_fsel off

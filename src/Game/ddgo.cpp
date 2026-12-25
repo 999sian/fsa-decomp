@@ -195,7 +195,7 @@ extern "C" void fn_801AC8EC(char* this_) {
 }
 
 extern "C" void* fn_804032E8(u32 type, const char* name);
-extern "C" void fn_801EFD34(void* this_, void* res, void* rec, s32 n, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(void* this_, void* res, void* rec, s32 n, f32 a, f32 b, f32 c);
 extern const char* lbl_804A3208[];
 extern void* lbl_8053AAF8;
 
@@ -245,7 +245,7 @@ extern "C" void fn_801AC930(void* this_) {
     } else {
         res = (*(DdgoResMgr**)((char*)lbl_8053AAF8 + 0xa4))->getRes('TIMG', lbl_804A3208[frame]);
     }
-    fn_801EFD34(this_, res, &rec, 7, 0.0f, -2.0f, 0.0f);
+    Actor_DrawTexture(this_, res, &rec, 7, 0.0f, -2.0f, 0.0f);
 }
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);

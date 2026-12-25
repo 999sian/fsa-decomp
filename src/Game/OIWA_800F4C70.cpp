@@ -368,7 +368,7 @@ extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801F02BC(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, u32 p6, u32 p7, f32 a, f32 b);
-extern "C" void fn_801EFD34(void* actor, void* tex, DrawRec* rec, s32 p, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(void* actor, void* tex, DrawRec* rec, s32 p, f32 a, f32 b, f32 c);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern const char lbl_804636E8[];
 extern const char lbl_804636FC[];
@@ -480,7 +480,7 @@ extern "C" void fn_800F4C70(char* rock) {
         transform[1][2] = scale * (cosXSinZ * sinY - sinXCosZ);
         transform[2][2] = scale * (cosX * cosY);
         draw.w18 = transform;
-        fn_801EFD34(rock, fn_804032E8('TIMG', lbl_8049C458[*(s32*)(rock + 0x240)]), &draw, -1, 0.0f, 0.0f, 0.0f);
+        Actor_DrawTexture(rock, fn_804032E8('TIMG', lbl_8049C458[*(s32*)(rock + 0x240)]), &draw, -1, 0.0f, 0.0f, 0.0f);
         return;
     }
     }

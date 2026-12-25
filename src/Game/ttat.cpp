@@ -718,7 +718,7 @@ extern "C" void fn_801AA508(TtatWork* actor) {
 
 extern "C" double sin(double);
 extern "C" double cos(double);
-extern "C" void fn_801EFD34(void* this_, void* res, void* rec, f32 a, f32 b, f32 c, s32 d);
+extern "C" void Actor_DrawTexture(void* this_, void* res, void* rec, f32 a, f32 b, f32 c, s32 d);
 extern const f32 lbl_8053E6E0;
 extern const f32 lbl_8053E6E4;
 extern const f32 lbl_8053E6E8;
@@ -769,7 +769,7 @@ extern "C" void fn_801A90D4(void* this_) {
     ttatRotScale(m, lbl_8053E6E0, (f32*)(t + 0x2b4), lbl_8053E6E0, &lbl_8053E6E8);
     r.w18 = m;
     void* res = (*(TtatResMgr**)(lbl_8053AAF8 + 0xa4))->get('TIMG', lbl_804A2F2C[0x20]);
-    fn_801EFD34(this_, res, &r, lbl_8053E6E0, lbl_8053E6E0, lbl_8053E6E0, -1);
+    Actor_DrawTexture(this_, res, &r, lbl_8053E6E0, lbl_8053E6E0, lbl_8053E6E0, -1);
 }
 
 extern "C" void fn_801A9374(void* this_) {
@@ -783,7 +783,7 @@ extern "C" void fn_801A9374(void* this_) {
     ttatRotScale(m, lbl_8053E6E0, (f32*)(t + 0x2b4), lbl_8053E6E0, &lbl_8053E6E8);
     r.w18 = m;
     void* res = (*(TtatResMgr**)(lbl_8053AAF8 + 0xa4))->get('TIMG', lbl_804A2F2C[*(s32*)(t + 0x24c)]);
-    fn_801EFD34(this_, res, &r, lbl_8053E6E0, lbl_8053E6E0, lbl_8053E6E0, -1);
+    Actor_DrawTexture(this_, res, &r, lbl_8053E6E0, lbl_8053E6E0, lbl_8053E6E0, -1);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

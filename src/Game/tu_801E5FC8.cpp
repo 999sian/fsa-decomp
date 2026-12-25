@@ -14,7 +14,7 @@ extern "C" void* fn_804032E8(u32 id, u32 v);
 extern "C" u8 fn_801DA904(void* p);
 extern "C" void LinkMgr_Get();
 extern "C" u8 fn_801DAD2C();
-extern "C" void fn_801EFD34(void* a, void* p, u8* buf, s32 id, f32 x, f32 y, f32 z);
+extern "C" void Actor_DrawTexture(void* a, void* p, u8* buf, s32 id, f32 x, f32 y, f32 z);
 extern "C" const f32 lbl_8053F5A0;
 extern "C" f32 lbl_8053F5A4;
 extern "C" const f32 lbl_8053F5A8;
@@ -91,7 +91,7 @@ extern "C" void fn_801E5FC8(u8* this_) {
         ((u8*)&prm.m44)[2] += r;
         f32 x = lbl_8053F5A0;
         f32 y = *(s32*)(this_ + 0x248) < 8 ? x : lbl_8053F5AC;
-        fn_801EFD34(this_, p, prm.mIdx, -1, x, y, *(f32*)&lbl_8053F5A0);
+        Actor_DrawTexture(this_, p, prm.mIdx, -1, x, y, *(f32*)&lbl_8053F5A0);
     }
 }
 

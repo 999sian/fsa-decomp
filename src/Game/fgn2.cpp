@@ -62,7 +62,7 @@ extern "C" void fn_80187144(ActorVt_fgn2* this_) {
 }
 
 extern "C" void* fn_804032E8(u32, const char*);
-extern "C" void fn_801EFD34(void*, void*, DrawRec*, s32, f32, f32, f32);
+extern "C" void Actor_DrawTexture(void*, void*, DrawRec*, s32, f32, f32, f32);
 extern const char lbl_804A1960[];
 extern const f32 lbl_8053DFE8, lbl_8053DFEC, lbl_8053DFF0, lbl_8053DFF4, lbl_8053DFF8;
 #pragma opt_propagation off
@@ -126,7 +126,7 @@ extern "C" void fn_801871A0(char* actor) {
     matrix[2][1] = lbl_8053DFE8;
     matrix[2][2] = matrix[1][1];
     draw.mMatrix = matrix;
-    fn_801EFD34(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DFE8);
+    Actor_DrawTexture(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DFE8);
     *(Vec*)(actor + 0xc) = originalPosition;
     draw.mSubLayer = *(u8*)(actor + 0x2ee);
     draw.w30 = 14;
@@ -145,7 +145,7 @@ extern "C" void fn_801871A0(char* actor) {
     tint[1] = 0xff;
     tint[2] = 0xff;
     tint[3] = (u8)*(f32*)(actor + 0x290);
-    fn_801EFD34(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DFE8);
+    Actor_DrawTexture(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DFE8);
 }
 #pragma opt_propagation reset
 static u8 lbl_804C17A8[0x10];

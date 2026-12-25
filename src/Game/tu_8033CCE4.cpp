@@ -124,7 +124,7 @@ extern "C" void PSMTXIdentity(Mtx m);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 mode, f32 a, f32 b);
 extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void* fn_804032E8(u32 tag, const char* name);
-extern "C" void fn_801EFD34(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
+extern "C" void Actor_DrawTexture(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
 extern "C" s32 lbl_804ABCA0[][4];
 extern "C" f32 lbl_805421A0;
 extern "C" f32 lbl_805421A4;
@@ -210,7 +210,7 @@ extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
     }
     case 4: {
         void* texture = fn_804032E8('TIMG', (const char*)(resourceData + PYRAMID_DECORATION_TEXTURE_NAME));
-        fn_801EFD34(decoration, texture, NULL, 7, 0.0f, 0.0f, 0.0f);
+        Actor_DrawTexture(decoration, texture, NULL, 7, 0.0f, 0.0f, 0.0f);
         return;
     }
     default:
