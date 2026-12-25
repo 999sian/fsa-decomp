@@ -3119,18 +3119,30 @@ extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
 extern void* lbl_8053AD30;
-static inline u32 getSaveRoomFlags() {
-    return *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28);
+// Forgets everything the rooms of the stage remember.
+static inline void clearStageRooms() {
+    clearStageFlags();
+    clearStageOwners();
 }
-static inline void setRoomBits131F7(char* p, u8 bits) {
-    *(u8*)(p + 0x131F7) |= bits;
-}
-static inline void clearRoomTile(char* p, int i, u8 value) {
-    int plane = i + 0x131DF;
-    for (int k = 0; k < 8; k++) {
-        ((u16*)(p + 0x131B8 + i * 2))[k] = value;
-        (&p[plane])[k] = value;
+static inline void clearRoomTiles(char* p) {
+    int tile = 0;
+    for (int i = 0; i < 16; i += 8, tile += 8) {
+        int plane = tile + 0x131DF;
+        for (int k = 0; k < 8; k++) {
+            ((u16*)(p + 0x131B8 + i * 2))[k] = 0;
+            (&p[plane])[k] = 0;
+        }
     }
+}
+// Takes over the stage switches kept in the current save slot.
+static inline void loadSavedSwitches(char* p) {
+    for (int i = 0; i < 4; i++) {
+        ((RoomArrays*)p)->values131D8[i] = 0;
+    }
+    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x1000) *(u8*)(p + 0x131F7) |= 1;
+    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x20000) *(u8*)(p + 0x131F7) |= 2;
+    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x100000) *(u8*)(p + 0x131F7) |= 4;
+    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x1000000) *(u8*)(p + 0x131F7) |= 8;
 }
 extern "C" void fn_802DD808(char* p) {
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
