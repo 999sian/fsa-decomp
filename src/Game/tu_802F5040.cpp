@@ -2241,8 +2241,9 @@ static inline void FillScreenRect802F(const JUtility::TColor& color, f32 left, f
     JGeometry::TBox2<f32> box(left,top,right,bottom);
     fn_8013B004(&box,&color);
 }
-// Redraws the viewport as points of `step` pixels, each with the colour already in the frame buffer.
-static inline void DrawMosaic802F(const s32* viewport, s32 step) {
+// Redraws the viewport as points of `size` + 1 pixels, each with the colour already in the frame buffer.
+static inline void DrawMosaic802F(const s32* viewport, s32 size) {
+    s32 step=size+1;
     fn_8013B3F0(lbl_8053AB10);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
