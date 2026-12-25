@@ -830,9 +830,6 @@ extern "C" void fn_802586CC(void) {
 
 extern "C" u8 fn_80247594(void*, s32);
 #pragma opt_lifetimes off
-static inline void setFireHandle(u8* p, s32 handle) {
-    S32(p, 0xb3c) = handle;
-}
 extern "C" void fn_802586D0(u8* p) {
     u8 state = U8(p, 0x3fa);
     if (state < 2) {
