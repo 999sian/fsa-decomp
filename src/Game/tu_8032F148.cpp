@@ -64,12 +64,6 @@ struct EnemyVirt {
     virtual u8 v11();
 };
 
-// Random value in [0, 1) from the game's shared generator.
-static inline f32 enemyRandom() {
-    extern unsigned char* lbl_8053AAF8;
-    return enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
-}
-
 // True when the actor is outside its room by more than `margin`.
 static inline u8 enemyIsOutside(char* this_, f32 margin) {
     typedef u8 (*OutsideCheck)(void* pos, f32 margin, s32 room);
