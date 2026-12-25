@@ -2,7 +2,6 @@
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
 #include "JSystem/JGeometry/Vec.h"
-#include "JSystem/JGeometry/Box.h"
 
 // ---- Bgmn_dtor_802E5C44.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int how);
@@ -276,9 +275,9 @@ extern "C" void fn_802E5CA8(char* p) {
         }
     } else if (*(s32*)(p + 0x254) != *(s32*)(p + 4)) {
         s32 free = 1;
-        n = ((BgmnActorList*)GetActorPool())->getCount();
+        n = ((BgmnActorList*)GetActorPool())->mCount;
         for (j = 0; j < n; j++) {
-            char* o = ((BgmnActorList*)GetActorPool())->getActor(j);
+            char* o = ((BgmnActorList*)GetActorPool())->mActors[j];
             if (o != 0 && j != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
                 if (*(u16*)(o + 0x94) != 0xffff) {
                     free = 0;
