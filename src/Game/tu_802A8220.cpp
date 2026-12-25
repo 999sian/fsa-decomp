@@ -69,6 +69,25 @@ static inline f32 SpawnRandom() {
     return out.f-lbl_80540858;
 }
 
+/* A random offset in (-radius, radius]. */
+static inline f32 SpawnSpread(f32 radius) {
+    return radius-lbl_8054085C*radius*SpawnRandom();
+}
+
+static inline f32 SpawnRange(f32 lo, f32 hi) {
+    return lo+(hi-lo)*SpawnRandom();
+}
+
+static inline f32 SpawnHeight() {
+    return lbl_80540864*SpawnRandom()+lbl_80540860;
+}
+
+static inline void SpawnSetPos(Vec* pos, f32 x, f32 y, f32 z) {
+    pos->x=x;
+    pos->y=y;
+    pos->z=z;
+}
+
 extern "C" void fn_802A8284(ActorExt* a) {
     s32 room=a->field_04;
     u8* manager=fn_802D6A9C();
