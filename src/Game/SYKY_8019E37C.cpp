@@ -212,54 +212,57 @@ extern "C" void fn_8019E7A4(u8* p) {
 }
 
 #pragma opt_common_subs off
-extern "C" void fn_8019E910(u8* p) {
-    switch (*(s32*)(p + 0x268)) {
+// SYKY update: dispatches on the actor's kind; kind 4 is a piece of debris that drifts, spins, bounces on the ground and fades out.
+extern "C" void fn_8019E910(u8* actor) {
+    switch (*(s32*)(actor + 0x268)) {
     case 0:
-        fn_8019F3AC(p);
+        fn_8019F3AC(actor);
         break;
     case 1:
     case 2:
-        fn_8019EE74(p);
+        fn_8019EE74(actor);
         break;
     case 3:
-        fn_8019EC04(p);
+        fn_8019EC04(actor);
         break;
     case 4:
-        ApproachClamped(p + 0x3c, *(f32*)(p + 0x2a0), lbl_8053E46C, lbl_8053E460);
-        ApproachClamped(p + 0x40, *(f32*)(p + 0x2a4), lbl_8053E46C, lbl_8053E460);
-        JMathInlineVEC::PSVECAdd((Vec*)(p + 0xc), (Vec*)(p + 0x3c), (Vec*)(p + 0xc));
-        if (!(*(s32*)(p + 0x198) & 1)) {
-            *(f32*)(p + 0x294) += lbl_8053E470;
+        // ease the velocity toward the drift target, then move
+        ApproachClamped(actor + 0x3c, *(f32*)(actor + 0x2a0), lbl_8053E46C, lbl_8053E460);
+        ApproachClamped(actor + 0x40, *(f32*)(actor + 0x2a4), lbl_8053E46C, lbl_8053E460);
+        JMathInlineVEC::PSVECAdd((Vec*)(actor + 0xc), (Vec*)(actor + 0x3c), (Vec*)(actor + 0xc));
+        // spin direction alternates with the handle's low bit
+        if (!(*(s32*)(actor + 0x198) & 1)) {
+            *(f32*)(actor + 0x294) += lbl_8053E470;
         } else {
-            *(f32*)(p + 0x294) -= lbl_8053E470;
+            *(f32*)(actor + 0x294) -= lbl_8053E470;
         }
-        switch (*(s32*)(p + 0x230)) {
-        case 11:
-            *(f32*)(p + 0x2a0) = lbl_8053E474 - lbl_8053E478 * sykyRandFrom(lbl_8053AAF8);
-            *(f32*)(p + 0x2a4) = lbl_8053E474 - lbl_8053E478 * sykyRandFrom(lbl_8053AAF8);
-            *(f32*)(p + 0x44) = lbl_8053E47C + lbl_8053E480 * sykyRandFrom(lbl_8053AAF8);
-            *(f32*)(p + 0x290) = lbl_8053E484 + lbl_8053E46C * sykyRandFrom(lbl_8053AAF8);
-            *(s32*)(p + 0x230) = 0xc;
+        switch (*(s32*)(actor + 0x230)) {
+        case SYKY_DEBRIS_LAUNCH:
+            *(f32*)(actor + 0x2a0) = lbl_8053E474 - lbl_8053E478 * sykyRandFrom(lbl_8053AAF8);
+            *(f32*)(actor + 0x2a4) = lbl_8053E474 - lbl_8053E478 * sykyRandFrom(lbl_8053AAF8);
+            *(f32*)(actor + 0x44) = lbl_8053E47C + lbl_8053E480 * sykyRandFrom(lbl_8053AAF8);
+            *(f32*)(actor + 0x290) = lbl_8053E484 + lbl_8053E46C * sykyRandFrom(lbl_8053AAF8);
+            *(s32*)(actor + 0x230) = SYKY_DEBRIS_RISE;
             break;
-        case 12:
-            *(f32*)(p + 0x44) -= lbl_8053E460;
-            if (*(f32*)(p + 0x14) <= lbl_8053E464) {
-                *(f32*)(p + 0x14) = lbl_8053E464;
-                *(f32*)(p + 0x44) = lbl_8053E474 + lbl_8053E488 * sykyRandFrom(lbl_8053AAF8);
-                *(s32*)(p + 0x230) = 0xd;
+        case SYKY_DEBRIS_RISE:
+            *(f32*)(actor + 0x44) -= lbl_8053E460; // gravity
+            if (*(f32*)(actor + 0x14) <= lbl_8053E464) {
+                *(f32*)(actor + 0x14) = lbl_8053E464;
+                *(f32*)(actor + 0x44) = lbl_8053E474 + lbl_8053E488 * sykyRandFrom(lbl_8053AAF8);
+                *(s32*)(actor + 0x230) = SYKY_DEBRIS_FALL;
             }
             break;
-        case 13:
-            *(f32*)(p + 0x44) -= lbl_8053E460;
-            if (*(f32*)(p + 0x14) <= lbl_8053E464) {
-                *(f32*)(p + 0x14) = lbl_8053E464;
-                *(u8*)(p + 0x11c) = 0;
+        case SYKY_DEBRIS_FALL:
+            *(f32*)(actor + 0x44) -= lbl_8053E460; // gravity
+            if (*(f32*)(actor + 0x14) <= lbl_8053E464) {
+                *(f32*)(actor + 0x14) = lbl_8053E464;
+                *(u8*)(actor + 0x11c) = 0; // deactivate
             }
             break;
         }
-        ApproachClamped(p + 0x298, lbl_8053E460, lbl_8053E46C, lbl_8053E480);
-        if (*(f32*)(p + 0x298) < lbl_8053E460) {
-            *(u8*)(p + 0x11c) = 0;
+        ApproachClamped(actor + 0x298, lbl_8053E460, lbl_8053E46C, lbl_8053E480);
+        if (*(f32*)(actor + 0x298) < lbl_8053E460) {
+            *(u8*)(actor + 0x11c) = 0; // deactivate
         }
         break;
     }
