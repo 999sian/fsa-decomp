@@ -747,7 +747,6 @@ static inline void tennFocusCamera(const JGeometry::TVec3<f32>& pos) {
 
 extern "C" void fn_801A17B8(void* this_) {
     Tenn* p = (Tenn*)this_;
-    int best;
     s32 i;
     s32 j;
     s32 id;
