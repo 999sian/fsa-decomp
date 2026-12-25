@@ -81,6 +81,27 @@ struct MsgRenderingInit {
     }
 };
 
+struct MsgRenderingInitB {
+    u8 data[0x2dc];
+    MsgRenderingInitB(u8* owner) {
+        void* reference=*(void**)(owner+0xc);
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
+        *(void**)this=lbl_804AF72C;
+        msgRenderingSub(data+0x38,reference);
+    }
+};
+struct MsgRenderingInitC {
+    u8 data[0x2dc];
+    MsgRenderingInitC(u8* owner) {
+        void* reference=*(void**)(owner+0xc);
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
+        *(void**)this=lbl_804AF72C;
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(data+0x38,reference);
+        *(void**)(data+0x38)=lbl_804AF6E4;
+        *(s32*)(data+0x38+0x1d8)=0;*(s32*)(data+0x38+0x1dc)=0;data[0x38+0x1e8]=0;
+    }
+};
+
 static inline void* msgNewCursor(s8 player,void* pos) {
     void* cursor=__nw__FUl(0x60);
     if(cursor) fn_8045B46C(cursor,player,pos,0,8);
@@ -1048,16 +1069,8 @@ extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     *(void**)(*(u8**)(p+0x14)+0x2d8)=*(void**)(p+0x3c0);
     { J2DTextBox* tb=(J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm01'); (*(f32*)(p+0x60))=tb->mFontSize.x; (*(f32*)(p+0x64))=tb->mFontSize.y; }
     f32 lineSpace=((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm01'))->mLineSpacing;
-    f32 scale=lbl_8054321C;
     (*(f32*)(p+0xb0))=lineSpace;
-    (*(f32*)(p+0xb4))=scale;
-    J2DTextBox::TFontSize fs;
-    fs.x=(*(f32*)(p+0x60))*scale;fs.y=(*(f32*)(p+0x64))*scale;
-    setTBFontSize((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm01'),fs);
-    ((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm01'))->setLineSpace((*(f32*)(p+0xb0))*1.0f);
-    setTBFontSize((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm02'),fs);
-    ((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm02'))->setLineSpace((*(f32*)(p+0xb0))*1.0f);
-    ((MsgPrint*)*(void**)(p+0x14))->setScale(1.0f,(*(f32*)(p+0x60)));
+    msgApplyScale((MsgWindow*)p,1.0f);
     *(void**)(*(u8**)(p+0xc)+4)=*(void**)(p+4);
     *(void**)(*(u8**)(p+8)+4)=*(void**)(p+0x10);
     *(void**)(*(u8**)(p+8)+8)=*(void**)(p+0x14);
