@@ -43,8 +43,8 @@ static inline bool hitRectSearch(const HitRectList* l, s32 kind, const JGeometry
     s32 n;
     n = l->count;
     cur = l;
-    hit = false;
     i = 0;
+    hit = false;
     while (i < n) {
         if (cur->rects[0].kind == kind) {
             id = cur->rects[0].actorId;
