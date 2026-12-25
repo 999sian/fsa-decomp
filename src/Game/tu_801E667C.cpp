@@ -7,7 +7,7 @@ struct State_801E667C {
     s32 unk_0x8;
     u8 active[4];
 };
-extern "C" void fn_801E67C4(s32* this_, s32 flag);
+extern "C" void PlayerFanfare_SetState(s32* this_, s32 flag);
 extern "C" void fn_801D1C18(s32* this_);
 extern "C" u8 AnmSeqCtrl_IsEndStop(s32* this_);
 extern "C" s32 GetPlayerPosition(s32 idx);
@@ -30,7 +30,7 @@ extern "C" s32 fn_801E667C(s32* this_)
         break;
     case 1:
         if (this_[1] >= 400) {
-            fn_801E67C4(this_, 2);
+            PlayerFanfare_SetState(this_, 2);
         }
         break;
     case 2:
@@ -43,12 +43,12 @@ extern "C" s32 fn_801E667C(s32* this_)
             }
         }
         if (AnmSeqCtrl_IsEndStop(this_ + 4) != 0) {
-            fn_801E67C4(this_, 3);
+            PlayerFanfare_SetState(this_, 3);
         }
         break;
     case 3:
         if (this_[1] >= 0x82) {
-            fn_801E67C4(this_, 4);
+            PlayerFanfare_SetState(this_, 4);
         }
         break;
     case 4:
@@ -80,7 +80,7 @@ extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" void fn_801E67C4(s32* this_, s32 flag)
+extern "C" void PlayerFanfare_SetState(s32* this_, s32 flag)
 {
     s32 j;
     s32 i;
@@ -151,7 +151,7 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
 extern "C" void fn_801E6A84(s32* this_, s32 val) {
     if (this_[0] == 0) {
         this_[2] = val;
-        fn_801E67C4(this_, 1);
+        PlayerFanfare_SetState(this_, 1);
     }
 }
 
