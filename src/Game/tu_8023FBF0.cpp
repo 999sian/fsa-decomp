@@ -2500,7 +2500,7 @@ s32 fn_80247594(char* p, s32 amount) {
     return 0;
 }
 
-void fn_8022AD64(void);
+void ResumeStageMusic(void);
 inline s32 timer476(char* p) {
  s32 linked = S32(p, 0xd60);
  if (linked >= 0) return fn_8023C36C(linked);
@@ -2608,7 +2608,7 @@ void fn_8024762C(char* player) {
                 return;
             }
         }
-        fn_8022AD64();
+        ResumeStageMusic();
     }
 }
 

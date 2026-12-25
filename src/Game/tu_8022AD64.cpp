@@ -210,7 +210,7 @@ static inline int linkTarget3(int i) {
     return Player_GetLinkTargetIndex(lbl_8053AC90->players[i]);
 }
 
-void fn_8022AD64()
+void ResumeStageMusic()
 {
     fn_80138B7C(lbl_8053AAF8);
 }
