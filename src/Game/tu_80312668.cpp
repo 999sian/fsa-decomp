@@ -627,8 +627,6 @@ extern "C" void fn_803129AC(Actor* p) {
 }
 #pragma opt_propagation reset
 extern "C" u8* GetActorPool(void);
-extern f32 lbl_80541800;
-extern f32 lbl_80541804;
 extern const f32 lbl_8054185C;
 extern const f32 lbl_80541860;
 extern const f32 lbl_80541864;
