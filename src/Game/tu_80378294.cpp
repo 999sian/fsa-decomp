@@ -192,7 +192,7 @@ extern "C" int fn_80378680(char* p) {
     return 0;
 }
 
-extern "C" unsigned char fn_80378880(void* param_1) {
+extern "C" unsigned char MeltBlock_IsHeatedByFourFires(void* param_1) {
     char* p = (char*)param_1;
     float x0 = *(float*)(p + 0x60);
     float y0 = *(float*)(p + 0x64);
@@ -291,7 +291,7 @@ extern "C" void MeltBlock_Update(void* param_1) {
             *(f32*)(p + 0x64) = lbl_80542FE4;
             *(f32*)(p + 0x68) = lbl_80542FE8;
             *(f32*)(p + 0x6c) = lbl_80542FDC;
-            if ((unsigned char)fn_80378880(p) == 1) {
+            if ((unsigned char)MeltBlock_IsHeatedByFourFires(p) == 1) {
                 if (*(void**)(p + 0x230) == 0) {
                     *(int*)(p + 0x230) = SpawnParticleEffect(*(int*)(p + 0x4), p + 0xc, lbl_80542FD8, 0x456, 0, 1, 0, 0, 1);
                 }
