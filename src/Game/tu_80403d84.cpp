@@ -3152,7 +3152,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		u8* c;
 		u8* p = self;
 		u8* q = self;
-		for (n = 0; n < 2; n++, p += 0x14, q += 0xc) {
+		for (s32 n = 0; n < 2; n++, p += 0x14, q += 0xc) {
 			e = p;
 			c = q;
 			for (j = 0; j < 2; j++, e += 4, c += 4) {
