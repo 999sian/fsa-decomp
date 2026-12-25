@@ -2839,6 +2839,7 @@ static inline void menuCopyColor(u8* dst, const JUtility::TColor& color) {
 static inline J2DPane* menuSearch(J2DPane* screen, u64 tag) { return screen->search(tag); }
 static inline f32 menuBoundsX(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 0); }
 static inline f32 menuBoundsY(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 4); }
+#pragma opt_lifetimes on
 extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	u8* g;
 	u8* arc;
@@ -2849,7 +2850,6 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	const u64* rows;
 	const u64* tags;
 	const u64* pairs;
-	s32 n;
 	s32 k;
 	s32 prev;
 	f32 y;
