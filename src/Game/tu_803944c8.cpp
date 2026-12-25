@@ -2863,27 +2863,29 @@ struct MsgVObj8 : MsgPad8 {
     virtual ~MsgVObj8();
 };
 extern void* lbl_804AF5A0[];
+// Destructor view of MsgDraw (built by fn_803973E8): the objects it owns.
 struct MsgSystem {
-    void* vt;                          // 0x00
-    JMessage::TResourceContainer* res; // 0x04
-    MsgVObj* m08[4];                   // 0x08
+    void* vt;                                // 0x00
+    JMessage::TResourceContainer* resources; // 0x04
+    MsgVObj* controls[4];                    // 0x08
     u8 pad18[0x20 - 0x18];
-    MsgVObj* m20[4];                   // 0x20
-    MsgVObj* m30[11];                  // 0x30
-    MsgVObj* m5c;                      // 0x5c
+    MsgVObj* screens[4];                     // 0x20 J2DScreens
+    MsgVObj* pictures[11];                   // 0x30 J2DPictures
+    MsgVObj* cursor;                         // 0x5c
     u8 pad60[0x68 - 0x60];
-    void* buf[12];                     // 0x68
+    void* icons[12];                         // 0x68 12-byte icon slots
     u8 pad98[0x3bc - 0x98];
-    MsgVObj8* m3bc;                    // 0x3bc
+    MsgVObj8* cursorAnim;                    // 0x3bc MsgCursorInit
 };
 
-static inline void fn_clearRes(JMessage::TResourceContainer* r) {
-    while (!r->mContainer.empty()) {
-        JGadget::TLinkList<JMessage::TResource, 0>::iterator it = r->mContainer.begin();
-        r->mContainer.erase(JGadget::TNodeLinkList::iterator(it.mIt));
-        r->mContainer.Do_destroy(&*it);
+// Destroys every resource in the container and resets its colour table.
+static inline void clearResourceContainer(JMessage::TResourceContainer* container) {
+    while (!container->mContainer.empty()) {
+        JGadget::TLinkList<JMessage::TResource, 0>::iterator it = container->mContainer.begin();
+        container->mContainer.erase(JGadget::TNodeLinkList::iterator(it.mIt));
+        container->mContainer.Do_destroy(&*it);
     }
-    r->mColor.reset();
+    container->mColor.reset();
 }
 // MsgDraw destructor: deletes the icon slots, cursor, screens, pictures,
 // message resources and controls, then frees the object if freeFlag > 0.
@@ -2891,36 +2893,36 @@ extern "C" MsgSystem* fn_80396FDC(MsgSystem* draw, s16 freeFlag) {
     if (draw != 0) {
         draw->vt = lbl_804AF5A0;
         for (int i = 0; i < 12; i++) {
-            delete draw->buf[i];
-            draw->buf[i] = 0;
+            delete draw->icons[i];
+            draw->icons[i] = 0;
         }
-        delete draw->m3bc;
-        draw->m3bc = 0;
-        delete draw->m20[0];
-        draw->m20[0] = 0;
-        delete draw->m20[1];
-        draw->m20[1] = 0;
-        delete draw->m20[2];
-        draw->m20[2] = 0;
-        delete draw->m20[3];
-        draw->m20[3] = 0;
+        delete draw->cursorAnim;
+        draw->cursorAnim = 0;
+        delete draw->screens[0];
+        draw->screens[0] = 0;
+        delete draw->screens[1];
+        draw->screens[1] = 0;
+        delete draw->screens[2];
+        draw->screens[2] = 0;
+        delete draw->screens[3];
+        draw->screens[3] = 0;
         for (int i = 0; i < 11; i++) {
-            delete draw->m30[i];
-            draw->m30[i] = 0;
+            delete draw->pictures[i];
+            draw->pictures[i] = 0;
         }
-        delete draw->m5c;
-        draw->m5c = 0;
-        fn_clearRes(draw->res);
-        delete draw->res;
-        draw->res = 0;
-        delete draw->m08[0];
-        draw->m08[0] = 0;
-        delete draw->m08[1];
-        draw->m08[1] = 0;
-        delete draw->m08[2];
-        draw->m08[2] = 0;
-        delete draw->m08[3];
-        draw->m08[3] = 0;
+        delete draw->cursor;
+        draw->cursor = 0;
+        clearResourceContainer(draw->resources);
+        delete draw->resources;
+        draw->resources = 0;
+        delete draw->controls[0];
+        draw->controls[0] = 0;
+        delete draw->controls[1];
+        draw->controls[1] = 0;
+        delete draw->controls[2];
+        draw->controls[2] = 0;
+        delete draw->controls[3];
+        draw->controls[3] = 0;
         if (freeFlag > 0) {
             delete draw;
         }
