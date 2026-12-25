@@ -274,7 +274,8 @@ extern "C" void fn_80187530(char* this_) {
                 *(s32*)(this_ + 0x26c) = 5;
                 *(f32*)(this_ + 0x280) = lbl_8053DFE8;
                 const s32* table = (const s32*)(tbl + 0x30);
-                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+                s32 frame = *(s32*)(this_ + 0x26c);
+                *(s32*)(this_ + 0x234) = table[frame];
                 *(s32*)(this_ + 0x230) = 0x17;
                 return;
             }
