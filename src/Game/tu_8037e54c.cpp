@@ -161,8 +161,8 @@ struct Mgr {
     u8 padc[0x3c - 0xc];
     u32 w3c;        // 0x3c
     s32 w40;
-    u32 w44;        // 0x44
-    u32 w48;        // 0x48
+    u32 w44;        // 0x44 timer: frames counted while be9 is 1, up to 100 minutes
+    u32 w48;        // 0x48 timer limit in minutes: past it, switch bea is set to beb
     s32 w4c[4];     // 0x4c
     f32 f5c;        // 0x5c
     f32 f60;
