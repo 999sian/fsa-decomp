@@ -1311,7 +1311,7 @@ extern "C" u8* getBounds__7J2DPaneFv(void*);
 extern "C" void fn_8013B414(void* obj, f32* box, s32 flag);
 extern "C" void fn_804069E8(u8* self);
 extern "C" void fn_80405FC0(u8* self);
-extern "C" void fn_80406634(u8* self, s32 slot, s32 flag);
+extern "C" void MapMenu_DrawStageMarker(u8* self, s32 slot, s32 flag);
 extern "C" f32 lbl_80543898;
 extern "C" f32 lbl_805438C4;
 extern "C" f32 lbl_805438CC;
@@ -1408,11 +1408,11 @@ extern "C" void fn_80411230(u8* self) {
 			fn_804069E8(self);
 			if (*(s32*)(self + 0x350) != 0x13) {
 				if (self[0x663]) {
-					fn_80406634(self, *(s32*)(self + 0x340) - 1, 1);
+					MapMenu_DrawStageMarker(self, *(s32*)(self + 0x340) - 1, 1);
 				} else {
 					fn_80405FC0(self);
 					if (*(s32*)(self + 0x350) == 4) {
-						fn_80406634(self, *(s32*)(self + 0x340), 0);
+						MapMenu_DrawStageMarker(self, *(s32*)(self + 0x340), 0);
 					}
 				}
 			}
@@ -3717,7 +3717,7 @@ extern "C" void fn_80405FC0(u8* self) {
 	}
 }
 #pragma opt_propagation reset
-extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
+extern "C" void MapMenu_DrawStageMarker(u8* self, s32 style, s32 enabled) {
     DrawRec rec;
     f32 pos[3];
     *(s16*)(self + 0x432) += 1;
