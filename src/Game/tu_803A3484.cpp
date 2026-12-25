@@ -310,17 +310,23 @@ static inline void titleDrawParticles(u8* self) {
     Vec scl;
     Mtx info[2];
     Mtx m;
+    s32 i;
+    u8* p;
+    MtxPtr projection;
+    void* mgr;
     scl.x = 7.0f; scl.y = 7.0f; scl.z = 7.0f;
-    void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
+    mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
     PSMTXIdentity(info[0]);
-    PSMTXIdentity(info[1]);
+    projection = info[1];
+    PSMTXIdentity(projection);
     PSMTXIdentity(m);
     fn_8013AC54(m);
     PSMTXCopy(m, info[0]);
-    C_MTXLightOrtho(info[1], 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
+    C_MTXLightOrtho(projection, 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
     fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, self + 0x90, self + 0x84, self + 0x88, self + 0x8c, self + 0x11c, self + 0x134, 7.0f);
-    for (s32 i = 0; i < 6; i++) {
-        void* emitter = ((TitleEmitters*)self)->emitters[i];
+    p = self;
+    for (i = 0; i < 6; i++, p += 4) {
+        void* emitter = *(void**)(p + 0x104);
         m[0][0] = 1.0f;
         m[0][1] = 0.0f;
         m[0][2] = 0.0f;
