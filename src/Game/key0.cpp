@@ -1421,7 +1421,7 @@ static inline bool key0Respawn(char* p) {
     *(u8*)(p + 0x2b0) = 0;
     return true;
 }
-#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" void fn_802C4498(char* p) {
     *(u8*)(p + 0x2ad) = 0xff;
     *(u8*)(p + 0x2ac) = 0;
