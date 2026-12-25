@@ -908,7 +908,7 @@ static inline void msgSizes(MsgWindow* w,const f32 scale) {
     { f32 factor=lbl_8054321C; f32 spacing=factor*w->lineSpace; ((J2DTextBox*)w->screen->search('Tm02'))->setLineSpace(spacing); }
 }
 
-static inline void msgApplyScale(MsgWindow* w,const f32& s) {
+static inline void msgApplyScale(MsgWindow* w,f32 s) {
     w->scale=s;
     J2DTextBox::TFontSize fs;
     fs.x=w->fontW*s;
