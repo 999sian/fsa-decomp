@@ -296,7 +296,7 @@ static inline void BoitScatter(JGeometry::TVec3<f32>& vel) {
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" bool fn_801DC3C4(u8* this_) {
+extern "C" bool Boit_CheckHit(u8* this_) {
     bool result = false;
     if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053F344
         && *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053F344)
