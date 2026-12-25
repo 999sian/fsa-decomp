@@ -135,7 +135,7 @@ extern "C" s32 fn_801F3D94(char* this_, s32 a);
 extern "C" u8 fn_801F2DB4(char* this_, u32 a, u32 b, s32 c);
 extern "C" void fn_801F2618(char* this_, s32 a, s32 b);
 extern "C" s32 fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" void Actor_FindNearestPlayer(char* this_, s32 h, s16* a, s32* b, f32* c, s32 d, s32 e, s32 f);
 extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_80237948(s32 a, void* v);
@@ -224,8 +224,8 @@ extern "C" void fn_80167C94(char* this_) {
             fn_801F2618(this_, 0, 0);
             return;
         } else {
-            fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x26c), 0.1f, *(f32*)(this_ + 0x278));
-            fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x270), 0.1f, *(f32*)(this_ + 0x27c));
+            ApproachClamped(this_ + 0x3c, *(f32*)(this_ + 0x26c), 0.1f, *(f32*)(this_ + 0x278));
+            ApproachClamped(this_ + 0x40, *(f32*)(this_ + 0x270), 0.1f, *(f32*)(this_ + 0x27c));
             ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
             Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), (s16*)&ang, &flag, &fv, 0, 0, 0);
             if (fn_801F2B7C(this_, -100, -1, 1) && *(s32*)(this_ + 0x230) == 0) {
@@ -324,8 +324,8 @@ extern "C" void fn_80167C94(char* this_) {
         }
     } break;
     case 2: {
-        fn_801F71A4(this_ + 0xc, *(f32*)(this_ + 0x260), 0.2f, 1.0f);
-        fn_801F71A4(this_ + 0x10, *(f32*)(this_ + 0x264), 0.2f, 1.0f);
+        ApproachClamped(this_ + 0xc, *(f32*)(this_ + 0x260), 0.2f, 1.0f);
+        ApproachClamped(this_ + 0x10, *(f32*)(this_ + 0x264), 0.2f, 1.0f);
         {
             f32 dx = *(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x260);
             f32 dy = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x264);

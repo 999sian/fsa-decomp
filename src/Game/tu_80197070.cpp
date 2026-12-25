@@ -15,7 +15,7 @@ extern "C" const f32 lbl_8053E3EC;
 // (0x0/0x4), no extab.
 extern "C" {
 
-extern "C" void fn_801F71A4(f32* p, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
 extern "C" const f32 lbl_8053E370;
 extern "C" const f32 lbl_8053E374;
 extern "C" const f32 lbl_8053E378;
@@ -185,9 +185,9 @@ extern "C" void fn_80197070(u8* enemy) {
 extern "C" void fn_80197550(u8* this_) {
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
     *(s32*)(this_ + 0x108) = 10000;
-    fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x274), lbl_8053E374, lbl_8053E370);
-    fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x278), lbl_8053E374, lbl_8053E370);
-    fn_801F71A4((f32*)(this_ + 0x14), *(f32*)(this_ + 0x26c), lbl_8053E374, lbl_8053E370);
+    ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x274), lbl_8053E374, lbl_8053E370);
+    ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x278), lbl_8053E374, lbl_8053E370);
+    ApproachClamped((f32*)(this_ + 0x14), *(f32*)(this_ + 0x26c), lbl_8053E374, lbl_8053E370);
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
     switch (*(s32*)(this_ + 0x90)) {
     case 0:
@@ -220,7 +220,7 @@ extern "C" void fn_801976E8(u8* this_) {
     s32 base = *(u16*)(this_ + 0x94) * 6;
     s32 i;
     u8* p;
-    fn_801F71A4((f32*)(this_ + 0x270), lbl_8053E380, lbl_8053E374, lbl_8053E384);
+    ApproachClamped((f32*)(this_ + 0x270), lbl_8053E380, lbl_8053E374, lbl_8053E384);
     switch (*(s32*)(this_ + 0x230)) {
     case 0x4f:
         lbl_8053ABA0++;
@@ -361,7 +361,7 @@ extern "C" void fn_801979C4(u8* formationActor) {
     case 0x4e:
         *(s32*)(formationActor + 0x248) += 1;
         Actor_PlaySound(formationActor, 0x5000b, 0);
-        fn_801F71A4((f32*)(formationActor + 0x270), lbl_8053E388, lbl_8053E374, lbl_8053E384);
+        ApproachClamped((f32*)(formationActor + 0x270), lbl_8053E388, lbl_8053E374, lbl_8053E384);
         if (*(s32*)(formationActor + 0x248) == 60) {
             *(s32*)(formationActor + 0x24c) = 1;
             JPABaseEmitter* emitter = *(JPABaseEmitter**)(formationActor + 0x304);
@@ -519,10 +519,10 @@ extern "C" void fn_80197EB0(u8* p)
                 break;
             }
             if (*(s32*)(p + 0x250) == 0) {
-                fn_801F71A4((f32*)(p + 0xc),
+                ApproachClamped((f32*)(p + 0xc),
                     *(f32*)(target + 0xc) + (f32)*(s32*)(p + 0x24c)*JMASinShort(*(s32*)(p + 0x248)),
                     lbl_8053E3D8, lbl_8053E384);
-                fn_801F71A4((f32*)(p + 0x10),
+                ApproachClamped((f32*)(p + 0x10),
                     *(f32*)(target + 0x10) + (f32)*(s32*)(p + 0x24c)*JMACosShort(*(s32*)(p + 0x248)),
                     lbl_8053E3D8, lbl_8053E384);
                 *(s32*)(p + 0x248) += 0x150;
@@ -1719,8 +1719,8 @@ extern "C" void fn_80198828(u8* this_) {
         v.x = *(f32*)(this_ + 0x280) - lbl_8053E430;
         for (i = 0, p = this_; i < 4; i++, p += 0xc) {
             if (fn_8023F264(i) && fn_8015461C(this_) == fn_8023DE58(i)) {
-                fn_801F71A4((f32*)(p + 0x2d4), v.x, lbl_8053E374, lbl_8053E370);
-                fn_801F71A4((f32*)(p + 0x2d8), v.y, lbl_8053E374, lbl_8053E370);
+                ApproachClamped((f32*)(p + 0x2d4), v.x, lbl_8053E374, lbl_8053E370);
+                ApproachClamped((f32*)(p + 0x2d8), v.y, lbl_8053E374, lbl_8053E370);
                 fn_80230498(i, (Vec_8019*)(p + 0x2d4), 0x3f, 0xff, -0x80, -0x80, 1);
             }
         }
@@ -1736,7 +1736,7 @@ extern "C" void fn_80198828(u8* this_) {
         break;
     case 0x3c:
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
-        fn_801F71A4((f32*)(this_ + 0x2d8), *(f32*)(this_ + 0x29c), lbl_8053E374, lbl_8053E370);
+        ApproachClamped((f32*)(this_ + 0x2d8), *(f32*)(this_ + 0x29c), lbl_8053E374, lbl_8053E370);
         fn_80230BF4(0, 3);
         fn_802303FC(0, this_ + 0x2d4, 0xff);
         if (fn_8015436C(*(f32*)(this_ + 0x29c) - *(f32*)(this_ + 0x2d8)) > lbl_8053E370) break;

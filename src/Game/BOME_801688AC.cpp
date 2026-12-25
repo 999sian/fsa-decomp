@@ -270,7 +270,7 @@ extern "C" void fn_80168E78(char* this_) {
 }
 
 extern "C" u8 fn_8022F478(s32 idx);
-extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u8 fn_8022BC38(s32, s32, void*);
 static inline u8 bomePathCheck(JGeometry::TVec3<f32>* point, s32 room, s32 index) { return fn_8022BC38(index, room, point); }
@@ -307,8 +307,8 @@ BomeMovement* a=(BomeMovement*)p;
 s32 idx=*(s32*)(p+0x90);
 if(fn_8022F478(*(s32*)(p+0x90))==1&&IsPlayerLinked(*(s32*)(p+0x90))==1)idx=GetPlayerLinkTargetIndex(*(s32*)(p+0x90));
 if(*(s32*)(p+0x23c)==0){
-if((f32)__fabs(*(f32*)(p+0x3c)-*(f32*)(p+0x364))>lbl_8053D8C8)fn_801F71A4(p+0x3c,*(f32*)(p+0x364),lbl_8053D8CC,lbl_8053D8D0);else *(f32*)(p+0x364)=*(f32*)(p+0x3c);
-if((f32)__fabs(*(f32*)(p+0x40)-*(f32*)(p+0x368))>lbl_8053D8C8)fn_801F71A4(p+0x40,*(f32*)(p+0x368),lbl_8053D8CC,lbl_8053D8D0);else *(f32*)(p+0x368)=*(f32*)(p+0x40);
+if((f32)__fabs(*(f32*)(p+0x3c)-*(f32*)(p+0x364))>lbl_8053D8C8)ApproachClamped(p+0x3c,*(f32*)(p+0x364),lbl_8053D8CC,lbl_8053D8D0);else *(f32*)(p+0x364)=*(f32*)(p+0x3c);
+if((f32)__fabs(*(f32*)(p+0x40)-*(f32*)(p+0x368))>lbl_8053D8C8)ApproachClamped(p+0x40,*(f32*)(p+0x368),lbl_8053D8CC,lbl_8053D8D0);else *(f32*)(p+0x368)=*(f32*)(p+0x40);
 }
 if(((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,lbl_8053D8D4,*(s32*)(p+4)))p[0x11c]=0;
 if(*(s32*)(p+0x268)<5){

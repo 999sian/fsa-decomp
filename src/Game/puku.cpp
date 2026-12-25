@@ -77,7 +77,7 @@ extern "C" void fn_8017B1A0(char* this_) {
                 *(s32*)(this_ + 0x250) + 0x143, scaled != 0, 2, -1, 0, 0, 0);
 }
 
-extern "C" void fn_801F71A4(f32* p, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
 extern "C" u8 fn_801F2618(void* this_, JGeometry::TVec3<f32>* out, s32 b);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, s32 c);
 extern "C" u8 fn_801F6758(JGeometry::TVec3<f32>* pos, f32 r, u32 room);
@@ -123,8 +123,8 @@ extern "C" void fn_8017B3B4(Puku* p) {
     s32 player = -1;
     s32 dir;
     u8 far = 0;
-    fn_801F71A4(&p->vel.x, p->target.x, 0.1f, 0.1f);
-    fn_801F71A4(&p->vel.y, p->target.y, 0.1f, 0.1f);
+    ApproachClamped(&p->vel.x, p->target.x, 0.1f, 0.1f);
+    ApproachClamped(&p->vel.y, p->target.y, 0.1f, 0.1f);
     p->pos += p->vel;
     JGeometry::TVec3<f32> push;
     push.x = push.y = push.z = 0.0f;

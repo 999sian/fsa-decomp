@@ -47,7 +47,7 @@ extern "C" void fn_801791B0(Actor* this_) {
     }
 }
 
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" f32 lbl_8053DC2C;
 extern "C" f32 lbl_8053DC20;
 // Retail keeps this at the start of the TU's .bss (before the __sinit chain records),
@@ -90,8 +90,8 @@ extern "C" void fn_80179388(Actor* this_) {
  f32 distance=lbl_8053DC28;
  u8 points[32];
  if((*(s32*)(p+0x2f8))!=3) {
-  fn_801F71A4(&(*(f32*)(p+0x3c)),(*(f32*)(p+0x370)),lbl_8053DC2C,lbl_8053DC20);
-  fn_801F71A4(&(*(f32*)(p+0x40)),(*(f32*)(p+0x374)),lbl_8053DC2C,lbl_8053DC20);
+  ApproachClamped(&(*(f32*)(p+0x3c)),(*(f32*)(p+0x370)),lbl_8053DC2C,lbl_8053DC20);
+  ApproachClamped(&(*(f32*)(p+0x40)),(*(f32*)(p+0x374)),lbl_8053DC2C,lbl_8053DC20);
  }
  ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x3c));
  switch((*(s32*)(p+0x2f8))) {

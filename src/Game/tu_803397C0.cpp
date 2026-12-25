@@ -281,7 +281,7 @@ extern "C" void fn_80339AEC(u8* self) {
         }
     }
 }
-extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
 extern "C" bool fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" const f32 lbl_80542110;
 extern "C" void* lbl_8053AC98;
@@ -322,8 +322,8 @@ s32 player;
 s32 hit;
 bool collided=false;
 u8* self=this_;
-fn_801F71A4(self+0x3c, *(f32*)(self + 0x27c), lbl_80542110, lbl_805420EC);
-fn_801F71A4(self+0x40, *(f32*)(self + 0x280), lbl_80542110, lbl_805420EC);
+ApproachClamped(self+0x3c, *(f32*)(self + 0x27c), lbl_80542110, lbl_805420EC);
+ApproachClamped(self+0x40, *(f32*)(self + 0x280), lbl_80542110, lbl_805420EC);
 *(JGeometry::TVec3f*)(self+0xc) += *(JGeometry::TVec3f*)(self+0x3c);
 if (*(s32*)(self + 0x230)==2 && *(s32*)(self + 0x238)>=*(s32*)(self + 0x264)) collided=fn_801F2618(self,0,0);
 switch(*(s32*)(self + 0x230)) {

@@ -15,7 +15,7 @@ extern "C" const f32 lbl_80540A00;
 extern "C" const f32 lbl_80540A04;
 extern "C" const f32 lbl_80540A08;
 extern "C" u8 sincosTable___5JMath[];
-extern "C" void fn_801F71A4(void* p, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(void* p, f32 target, f32 a, f32 b);
 extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
 
 struct Color4 {
@@ -308,9 +308,9 @@ timerReset:
         } else { *(s32*)(p+0x254)-=1; }
         break;
     case 1:
-        fn_801F71A4(p + 0x3c, *(f32*)(p + 0x260), lbl_805409F8, *(f32*)(p + 0x26c));
-        fn_801F71A4(p + 0x40, *(f32*)(p + 0x264), lbl_805409F8, *(f32*)(p + 0x26c));
-        fn_801F71A4(p + 0x26c, lbl_805409D8, lbl_805409FC, lbl_805409FC);
+        ApproachClamped(p + 0x3c, *(f32*)(p + 0x260), lbl_805409F8, *(f32*)(p + 0x26c));
+        ApproachClamped(p + 0x40, *(f32*)(p + 0x264), lbl_805409F8, *(f32*)(p + 0x26c));
+        ApproachClamped(p + 0x26c, lbl_805409D8, lbl_805409FC, lbl_805409FC);
         *pos += *vel;
         if (fn_801F2618(param_1, &hit, 0)) {
             if (hit.x != lbl_805409DC) {

@@ -52,7 +52,7 @@ extern "C" void* fn_801B6634(SafuActor* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_801F71A4(f32* v, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* v, f32 a, f32 b, f32 c);
 extern const f32 lbl_8053EA98;
 extern const f32 lbl_8053EA9C;
 extern const f32 lbl_8053EAA0;
@@ -97,10 +97,10 @@ extern "C" void fn_801B6694(SafuActor* this_) {
 
 // SAFU update (vtable slot 3)
 extern "C" void fn_801B6854(SafuActor* this_) {
-    fn_801F71A4(&this_->mVel.x, this_->mTargetVelX, lbl_8053EAA0, lbl_8053EA9C);
-    fn_801F71A4(&this_->mVel.y, this_->mTargetVelY, lbl_8053EAA0, lbl_8053EA9C);
-    fn_801F71A4(&this_->mScaleX, this_->mTargetScaleX, lbl_8053EAA4, lbl_8053EAA8);
-    fn_801F71A4(&this_->mScaleY, this_->mTargetScaleY, lbl_8053EAA4, lbl_8053EAA8);
+    ApproachClamped(&this_->mVel.x, this_->mTargetVelX, lbl_8053EAA0, lbl_8053EA9C);
+    ApproachClamped(&this_->mVel.y, this_->mTargetVelY, lbl_8053EAA0, lbl_8053EA9C);
+    ApproachClamped(&this_->mScaleX, this_->mTargetScaleX, lbl_8053EAA4, lbl_8053EAA8);
+    ApproachClamped(&this_->mScaleY, this_->mTargetScaleY, lbl_8053EAA4, lbl_8053EAA8);
     this_->mPos.add(this_->mVel);
     switch (this_->mState) {
     case 2:

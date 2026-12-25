@@ -17,7 +17,7 @@ extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_801F71A4(void* vec, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* vec, f32 a, f32 b, f32 c);
 
 // ---- from Game/fn_801549B0_dtor.cpp
 
@@ -188,8 +188,8 @@ extern "C" void fn_80154C30(void* actor) {
     if (*(s32*)(hopper + 0x23c) > 0) {
         *(s32*)(hopper + 0x23c) -= 1;
     }
-    fn_801F71A4(hopper + 0x3c, *(f32*)(hopper + 0x258), lbl_8053D338, lbl_8053D334);
-    fn_801F71A4(hopper + 0x40, *(f32*)(hopper + 0x25c), lbl_8053D338, lbl_8053D334);
+    ApproachClamped(hopper + 0x3c, *(f32*)(hopper + 0x258), lbl_8053D338, lbl_8053D334);
+    ApproachClamped(hopper + 0x40, *(f32*)(hopper + 0x25c), lbl_8053D338, lbl_8053D334);
     ((JGeometry::TVec3<f32>*)(hopper + 0xc))->add(*(JGeometry::TVec3<f32>*)(hopper + 0x3c));
     fn_801F2B7C(actor, -100, -1, 1);
     hitWall = fn_801F2618(actor, 0, 0);

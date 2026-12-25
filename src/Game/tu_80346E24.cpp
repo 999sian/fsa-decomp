@@ -109,7 +109,7 @@ extern "C" BOOL fn_8023C830(s32 id);
 extern "C" void fn_80230FD0(s32 id, s32 v);
 extern "C" BOOL fn_8023F264(s32 id);
 extern "C" s32 GetActorPool(void);
-extern "C" void fn_801F71A4(f32* v, f32 cur, f32 target, f32 step);
+extern "C" void ApproachClamped(f32* v, f32 cur, f32 target, f32 step);
 extern "C" void Actor_CreateByID(s32 mgr, s32 name, s32 room, f32* pos, s32 a, s32 b, s32 c);
 extern "C" void detach__5ActorFv(Actor* p);
 extern "C" void Carrot_Update(Carrot* self) {
@@ -236,8 +236,8 @@ extern "C" void Carrot_Update(Carrot* self) {
         }
         break;
     case Carrot::Shrinking:
-        fn_801F71A4((f32*)&carrot->field_0C, carrot->shrinkTarget.x, lbl_80542450, lbl_8054243C);
-        fn_801F71A4(&carrot->field_0C.y, carrot->shrinkTarget.y, lbl_80542450, lbl_8054243C);
+        ApproachClamped((f32*)&carrot->field_0C, carrot->shrinkTarget.x, lbl_80542450, lbl_8054243C);
+        ApproachClamped(&carrot->field_0C.y, carrot->shrinkTarget.y, lbl_80542450, lbl_8054243C);
         carrot->angle += lbl_80542450;
         carrot->scale -= lbl_80542454;
         if (carrot->scale < lbl_80542450) {

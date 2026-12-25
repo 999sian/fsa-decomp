@@ -67,7 +67,7 @@ void fn_802D79A4(u8*, s32, f32, f32, f32);
 u8 fn_8023F264(s32);
 void fn_800FDEA0(void*, void*, void*, s32*, void*, s32, f32);
 void fn_801F3D94(void*, s32);
-void fn_801F71A4(void*, f32, f32, f32);
+void ApproachClamped(void*, f32, f32, f32);
 void Actor_FindNearestPlayer(void*, s32, s32, s32*, f32*, s32, s32, s32);
 void fn_801F2618(void*, void*, s32);
 s32 fn_801F2718(void*, u32);
@@ -164,8 +164,8 @@ extern "C" void fn_801B29EC(u8* p) {
         fn_800FDEA0(p + 0x230, &pos, &s, &rm, &out, 0x200, lbl_8053E93C);
     }
     fn_801F3D94(p, 1);
-    fn_801F71A4(p + 0x3c, *(f32*)(p + 0x334), lbl_8053E940, lbl_8053E930);
-    fn_801F71A4(p + 0x40, *(f32*)(p + 0x338), lbl_8053E940, lbl_8053E930);
+    ApproachClamped(p + 0x3c, *(f32*)(p + 0x334), lbl_8053E940, lbl_8053E930);
+    ApproachClamped(p + 0x40, *(f32*)(p + 0x338), lbl_8053E940, lbl_8053E930);
     *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
     Actor_FindNearestPlayer(p, *(s32*)(p + 0x198), 0, &hit, &hitf, 0, 0, 0);
     v2.x = v2.y = v2.z = lbl_8053E934;
@@ -358,7 +358,7 @@ extern "C" void fn_801B29EC(u8* p) {
             q.z = *(f32*)(a + 0x14);
             q.x += lbl_8053E94C;
             if ((f32)__fabs(*(f32*)(p + 0xc) - q.x) > lbl_8053E97C) {
-                fn_801F71A4(p + 0xc, q.x, lbl_8053E980, lbl_8053E984);
+                ApproachClamped(p + 0xc, q.x, lbl_8053E980, lbl_8053E984);
                 *(s32*)(p + 0x98) = 0;
                 if (*(f32*)(p + 0xc) > q.x) {
                     *(s32*)(p + 0x98) = 1;
@@ -490,7 +490,7 @@ extern "C" void fn_801B29EC(u8* p) {
         q.z = *(f32*)(a + 0x14);
         q.x += lbl_8053E94C;
         if ((f32)__fabs(*(f32*)(p + 0xc) - q.x) > lbl_8053E97C) {
-            fn_801F71A4(p + 0xc, q.x, lbl_8053E980, lbl_8053E984);
+            ApproachClamped(p + 0xc, q.x, lbl_8053E980, lbl_8053E984);
             *(s32*)(p + 0x98) = 0;
             if (*(f32*)(p + 0xc) > q.x) {
                 *(s32*)(p + 0x98) = 1;

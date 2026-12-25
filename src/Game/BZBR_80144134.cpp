@@ -30,7 +30,7 @@ extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern const f32 lbl_8053CFDC;
 extern const f32 lbl_8053CFD8;
 struct BzbrRandom {
@@ -306,8 +306,8 @@ extern "C" void fn_8014462C(u8* this_) {
         *(s32*)(this_ + 0x230) = 2;
     case 2:
         if (*(s32*)(this_ + 0x240) != 0) {
-            fn_801F71A4((f32*)(this_ + 0x258), lbl_8053CFF4, lbl_8053CFF8, lbl_8053CFFC);
-            fn_801F71A4((f32*)(this_ + 0x25c), lbl_8053D000, lbl_8053CFF8, lbl_8053CFFC);
+            ApproachClamped((f32*)(this_ + 0x258), lbl_8053CFF4, lbl_8053CFF8, lbl_8053CFFC);
+            ApproachClamped((f32*)(this_ + 0x25c), lbl_8053D000, lbl_8053CFF8, lbl_8053CFFC);
             if (*(s32*)(this_ + 0x240) == 1) {
                 switch (*(s32*)(this_ + 0x98)) {
                 case 0:
@@ -333,8 +333,8 @@ extern "C" void fn_8014462C(u8* this_) {
                 }
             }
         } else {
-            fn_801F71A4((f32*)(this_ + 0x258), lbl_8053CFDC, lbl_8053CFF8, lbl_8053CFFC);
-            fn_801F71A4((f32*)(this_ + 0x25c), lbl_8053CFDC, lbl_8053CFF8, lbl_8053CFFC);
+            ApproachClamped((f32*)(this_ + 0x258), lbl_8053CFDC, lbl_8053CFF8, lbl_8053CFFC);
+            ApproachClamped((f32*)(this_ + 0x25c), lbl_8053CFDC, lbl_8053CFF8, lbl_8053CFFC);
             f32 zero = lbl_8053CFD8;
         f32 h = *(f32*)(this_ + 0x14);
             if (h > zero) {
@@ -420,7 +420,7 @@ extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 
 
 extern "C" void fn_80144F9C(u8* this_) {

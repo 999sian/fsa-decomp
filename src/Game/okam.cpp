@@ -368,7 +368,7 @@ extern "C" void fn_801AEA24(u8* self) {
 }
 
 extern "C" s32 fn_801F3D94(char* this_, s32 a);
-extern "C" void fn_801F71A4(f32* v, f32 target, f32 step, f32 limit);
+extern "C" void ApproachClamped(f32* v, f32 target, f32 step, f32 limit);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_80235580(s32 i);
@@ -388,10 +388,10 @@ extern "C" void fn_801AEB8C(char* okam) {
         fn_801F2618(okam, 0, 0);
         return;
     }
-    fn_801F71A4((f32*)(okam + 0x3c), *(f32*)(okam + 0x260), 0.3f, 1.0f);
-    fn_801F71A4((f32*)(okam + 0x40), *(f32*)(okam + 0x264), 0.3f, 1.0f);
-    fn_801F71A4((f32*)(okam + 0x26c), *(f32*)(okam + 0x278), 0.5f, 1.0f);
-    fn_801F71A4((f32*)(okam + 0x270), *(f32*)(okam + 0x27c), 0.5f, 1.0f);
+    ApproachClamped((f32*)(okam + 0x3c), *(f32*)(okam + 0x260), 0.3f, 1.0f);
+    ApproachClamped((f32*)(okam + 0x40), *(f32*)(okam + 0x264), 0.3f, 1.0f);
+    ApproachClamped((f32*)(okam + 0x26c), *(f32*)(okam + 0x278), 0.5f, 1.0f);
+    ApproachClamped((f32*)(okam + 0x270), *(f32*)(okam + 0x27c), 0.5f, 1.0f);
     *(JGeometry::TVec3f*)(okam + 0xc) += *(JGeometry::TVec3f*)(okam + 0x3c);
     fn_801AF1EC(okam);
     u8 hitWall = fn_801F2618(okam, 0, 0);

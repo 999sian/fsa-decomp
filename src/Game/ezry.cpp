@@ -26,7 +26,7 @@ extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
 extern "C" void* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
 extern "C" void UpdateEmitterPosition(void* emitter, f32* pos, u32 a, u32 b, u32 c);
-extern "C" void fn_801F71A4(void* obj, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* obj, f32 a, f32 b, f32 c);
 
 static inline u8 ezryCount() {
     return lbl_80529DEC[0x24f];
@@ -195,9 +195,9 @@ extern "C" void fn_8016088C(char* p) {
         }
     }
     if (*(s32*)(p + 0x258) != 2) {
-        fn_801F71A4(p + 0x3c, *(f32*)(p + 0x278), lbl_8053D674, lbl_8053D678);
-        fn_801F71A4(p + 0x40, *(f32*)(p + 0x27c), lbl_8053D674, lbl_8053D678);
-        fn_801F71A4(p + 0x14, *(f32*)(p + 0x280), lbl_8053D67C, lbl_8053D678);
+        ApproachClamped(p + 0x3c, *(f32*)(p + 0x278), lbl_8053D674, lbl_8053D678);
+        ApproachClamped(p + 0x40, *(f32*)(p + 0x27c), lbl_8053D674, lbl_8053D678);
+        ApproachClamped(p + 0x14, *(f32*)(p + 0x280), lbl_8053D67C, lbl_8053D678);
         *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
     }
     UpdateEmitterPosition(*(void**)(p + 0x290), (f32*)(p + 0xc), 0, 0, 1);
@@ -367,7 +367,7 @@ extern "C" void fn_8016088C(char* p) {
                 }
                 if (*(s32*)(p + 0x25c) >= 0) {
                     f32 y = GetPlayerPosition(*(s32*)(p + 0x25c))[1];
-                    fn_801F71A4(p + 0x10, y, lbl_8053D67C, lbl_8053D684);
+                    ApproachClamped(p + 0x10, y, lbl_8053D67C, lbl_8053D684);
                     if ((f32)__fabs(*(f32*)(p + 0x10) - y) < lbl_8053D670) {
                         *(s32*)(p + 0x250) = 0;
                         *(s32*)(p + 0x248) = 1;
@@ -385,7 +385,7 @@ extern "C" void fn_8016088C(char* p) {
         break;
     case 5:
         if (*(s32*)(p + 0x23c) == 0) {
-            fn_801F71A4(p + 0x270, lbl_8053D68C, lbl_8053D67C, lbl_8053D6A0);
+            ApproachClamped(p + 0x270, lbl_8053D68C, lbl_8053D67C, lbl_8053D6A0);
             if (*(f32*)(p + 0x270) < lbl_8053D670) {
                 *(u8*)(p + 0x11c) = 0;
             }

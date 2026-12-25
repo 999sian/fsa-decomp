@@ -202,7 +202,7 @@ extern "C" void fn_8032A4FC(s32,s32,u8);
 extern "C" void* fn_802D6A9C();
 extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
-extern "C" void fn_801F71A4(f32*,f32,f32,f32);
+extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" s32 fn_801F3D94(void*,s32);
 extern "C" u8 fn_801F305C(void*);
 extern "C" void Actor_FindNearestPlayer(void*,s32,s16*,s32*,f32*,s32*,s32,s32);
@@ -315,7 +315,7 @@ extern "C" void fn_80329640(u8* this_) {
    if((*(s32*)(p+0x234))!=0){(*(s32*)(p+0x234))--;if((*(s32*)(p+0x234))<=0){(*(f32*)(p+0x244))=lbl_80541D48;(*(s32*)(p+0x230))=2;}}
    break;
  case 2:
-   fn_801F71A4((f32*)(p+0x244),lbl_80541D10,lbl_80541D1C,lbl_80541D4C);
+   ApproachClamped((f32*)(p+0x244),lbl_80541D10,lbl_80541D1C,lbl_80541D4C);
    if((*(f32*)(p+0x244))<lbl_80541D18){
      {u8* effect=*(u8**)(p+588);if(effect){*(u32*)(effect+0xf4)|=1;*(s32*)(effect+0x24)=1;}}
 {u8* effect=*(u8**)(p+592);if(effect){*(u32*)(effect+0xf4)|=1;*(s32*)(effect+0x24)=1;}}
@@ -332,7 +332,7 @@ extern "C" void fn_80329640(u8* this_) {
        detach__5ActorFv(p);break;
      }
    }
-   fn_801F71A4((f32*)(p+0x248),lbl_80541D18,lbl_80541D50,lbl_80541D54);
+   ApproachClamped((f32*)(p+0x248),lbl_80541D18,lbl_80541D50,lbl_80541D54);
    if(fn_801F3D94(p,1)!=0){
      (*(JGeometry::TVec3<f32>*)(p+0x3c)).setAll(lbl_80541D10);
      if((*(s32*)(p+0xe4))!=1 || (*(s32*)(p+0xe8))==0)break;

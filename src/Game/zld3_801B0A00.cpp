@@ -30,7 +30,7 @@ extern "C" u8 fn_8023F264(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" ZLD3_Vec* GetPlayerPosition(s32 player);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void fn_801B2000(u8* this_, s32 mode, f32 depth);
 extern "C" void fn_801B2138(void* thisObj, s32 param);
@@ -305,7 +305,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(s32*)(this_ + 0x230) = 12;
     case 12:
         fn_801B2000(this_, 1, 32.0f);
-        fn_801F71A4((f32*)(this_ + 0x10), 16.0f + *(f32*)(this_ + 0x10), 0.3f, 1.0f);
+        ApproachClamped((f32*)(this_ + 0x10), 16.0f + *(f32*)(this_ + 0x10), 0.3f, 1.0f);
         *(s32*)(this_ + 0x244) += 1;
         if (*(s32*)(this_ + 0x244) < 0xF0) {
             pos.set(*(JGeometry::TVec3f*)(this_ + 0x270));
@@ -443,8 +443,8 @@ extern "C" void fn_801B0A68(u8* this_) {
         }
         *(s32*)(this_ + 0x244) += 1;
         f32 ty = 500.0f + *(f32*)(this_ + 0x268);
-        fn_801F71A4((f32*)(this_ + 0x27C), *(f32*)(this_ + 0x264) - 500.0f, 0.1f, 0.7f);
-        fn_801F71A4((f32*)(this_ + 0x280), ty, 0.1f, 0.7f);
+        ApproachClamped((f32*)(this_ + 0x27C), *(f32*)(this_ + 0x264) - 500.0f, 0.1f, 0.7f);
+        ApproachClamped((f32*)(this_ + 0x280), ty, 0.1f, 0.7f);
         if (*(s32*)(this_ + 0x244) < 0x2BC) {
             break;
         }
@@ -486,7 +486,7 @@ extern "C" u8 fn_8023F264(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" ZLD3_Vec* GetPlayerPosition(s32 player);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void fn_802303FC(s32 player, void* pos, s32 a);
 
@@ -508,7 +508,7 @@ extern "C" void fn_801B2000(u8* this_, s32 mode, f32 depth) {
                     }
                     fn_80230498(i, q + 0x288, 0x3E, 0xFF, -0x80, -0x80, 1);
                 } else {
-                    fn_801F71A4((f32*)(q + 0x28C), y, 0.3f, 1.0f);
+                    ApproachClamped((f32*)(q + 0x28C), y, 0.3f, 1.0f);
                     fn_80230BF4(i, 2);
                     fn_802303FC(i, q + 0x288, 0xFF);
                     if ((f32)__fabs(GetPlayerPosition(i)->y - y) < 1.0f) {

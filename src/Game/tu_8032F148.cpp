@@ -257,7 +257,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern const float lbl_80541F08;
     extern unsigned char fn_8022F9E4(int idx, int a0, unsigned char a1, unsigned char a2);
     extern u8 fn_801F2B7C(char* a, s32 b, s32 c, s32 d);
-    extern void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
+    extern void ApproachClamped(void* p, f32 a, f32 b, f32 c);
     extern f32 fn_80154378(f32 x);
     extern int Actor_FindNearestPlayer(char* a, void* h, u16* ang, s32* quad, f32* dist, s32* who, int g, int i);
     extern void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
@@ -332,9 +332,9 @@ extern "C" void fn_8032F96C(char* this_) {
             fn_803324A8(this_);
         }
     }
-    fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x2b8), lbl_80541EC0, lbl_80541EBC);
-    fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x2bc), lbl_80541EC0, lbl_80541EBC);
-    fn_801F71A4(this_ + 0x44, *(f32*)(this_ + 0x2c0), lbl_80541EC4, lbl_80541EBC);
+    ApproachClamped(this_ + 0x3c, *(f32*)(this_ + 0x2b8), lbl_80541EC0, lbl_80541EBC);
+    ApproachClamped(this_ + 0x40, *(f32*)(this_ + 0x2bc), lbl_80541EC0, lbl_80541EBC);
+    ApproachClamped(this_ + 0x44, *(f32*)(this_ + 0x2c0), lbl_80541EC4, lbl_80541EBC);
     pos->add(*vel);
 
     u8 landed = 0;

@@ -203,7 +203,7 @@ extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, 
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
 extern "C" void fn_802D7E34(void* mgr, u32 id);
@@ -560,7 +560,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
         }
         if (this_->mLife > 0 && this_->mState != 6 && this_->mState != 7) {
-            fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D704, this_->mScaleStep);
+            ApproachClamped(&this_->mScale, this_->mScaleTarget, lbl_8053D704, this_->mScaleStep);
         }
         if (fn_801F3D94(this_, 0) != 0) {
             return;
@@ -604,10 +604,10 @@ extern "C" void fn_80162628(BpohActor* this_) {
             }
         }
         if (this_->mState != 3) {
-            fn_801F71A4(&this_->mSpeed, this_->mSpeedTarget, lbl_8053D72C, lbl_8053D72C);
-            fn_801F71A4(&this_->mPos.x, this_->mTarget.x, lbl_8053D730,
+            ApproachClamped(&this_->mSpeed, this_->mSpeedTarget, lbl_8053D72C, lbl_8053D72C);
+            ApproachClamped(&this_->mPos.x, this_->mTarget.x, lbl_8053D730,
                         this_->mSpeed * (f32)__fabs(this_->mPos.x - this_->mTarget.x));
-            fn_801F71A4(&this_->mPos.y, this_->mTarget.y, lbl_8053D730,
+            ApproachClamped(&this_->mPos.y, this_->mTarget.y, lbl_8053D730,
                         this_->mSpeed * (f32)__fabs(this_->mPos.y - this_->mTarget.y));
         }
     }
@@ -714,7 +714,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 other->mAngle = this_->mAngle + 0x8000;
                 if (this_->mTimers[2] != 0) {
                     this_->mAngle += (s32)this_->mAngleF;
-                    fn_801F71A4(&this_->mAngleF, lbl_8053D748, lbl_8053D730, lbl_8053D724);
+                    ApproachClamped(&this_->mAngleF, lbl_8053D748, lbl_8053D730, lbl_8053D724);
                 }
                 other->mHome.x += lbl_8053D724 * (f32)this_->mLife * JMASSin(this_->mAngle);
                 other->mHome.y += lbl_8053D724 * (f32)this_->mLife * JMASCos(this_->mAngle);
@@ -722,7 +722,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             fn_801F2B7C(this_, this_->mHitType, -1, 9);
             if (this_->mTimers[2] == 0) {
                 this_->mAngleF = this_->mAngle;
-                fn_801F71A4(&this_->mAngleF, lbl_8053D6C0, lbl_8053D730, lbl_8053D74C);
+                ApproachClamped(&this_->mAngleF, lbl_8053D6C0, lbl_8053D730, lbl_8053D74C);
                 this_->mAngle = this_->mAngleF;
                 if (this_->mAngle < 0x10) {
                     this_->mAngle = 0;
@@ -778,7 +778,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 6: {
         f32 dx = this_->mTarget.x - this_->mPos.x;
         f32 dy = this_->mTarget.y - this_->mPos.y;
-        fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D6BC, lbl_8053D6C4);
+        ApproachClamped(&this_->mScale, this_->mScaleTarget, lbl_8053D6BC, lbl_8053D6C4);
         if (dolsqrtfull(dx * dx + dy * dy) < lbl_8053D738 &&
             (f32)__fabs(this_->mScaleTarget - this_->mScale) < lbl_8053D72C) {
             this_->mScaleTarget = lbl_8053D704 * (f32)this_->mLife;
@@ -787,7 +787,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         break;
     }
     case 7:
-        fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D6BC, lbl_8053D6C4);
+        ApproachClamped(&this_->mScale, this_->mScaleTarget, lbl_8053D6BC, lbl_8053D6C4);
         if (this_->mScale < lbl_8053D704 * (f32)this_->mLife + lbl_8053D72C) {
             if (this_->mRoom < 8) {
                 fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), &this_->mPos, lbl_8053D6C4, lbl_8053D6C4, 2, 0);
@@ -834,7 +834,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         this_->mAnimIdx = 0;
         this_->mState = 10;
     case 10:
-        fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D72C, this_->mScaleStep);
+        ApproachClamped(&this_->mScale, this_->mScaleTarget, lbl_8053D72C, this_->mScaleStep);
         if ((f32)__fabs(this_->mScale - this_->mScaleTarget) < lbl_8053D72C) {
             s32 count = fn_801F7818(GetActorPool(), 'POOH', this_->mRoom, list, -1);
             for (int i = 0; i < count; i++) {
@@ -905,8 +905,8 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 this_->mActiveFlag = 0;
             }
         }
-        fn_801F71A4(&this_->mVel.x, this_->mVelTargetX, lbl_8053D730, lbl_8053D6C4);
-        fn_801F71A4(&this_->mVel.y, this_->mVelTargetY, lbl_8053D730, lbl_8053D6C4);
+        ApproachClamped(&this_->mVel.x, this_->mVelTargetX, lbl_8053D730, lbl_8053D6C4);
+        ApproachClamped(&this_->mVel.y, this_->mVelTargetY, lbl_8053D730, lbl_8053D6C4);
         ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
         break;
     }

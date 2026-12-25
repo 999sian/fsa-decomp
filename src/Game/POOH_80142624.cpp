@@ -141,7 +141,7 @@ extern "C" void fn_80142684(Actor* this_) {
     }
 }
 
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" u8 fn_801F37AC(Actor*,s32,void*,s32,s32,s32);
 extern "C" s32 fn_801F3D94(Actor*,s32);
 extern "C" void SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
@@ -204,7 +204,7 @@ extern "C" void fn_8014292C(Actor* p) {
     }
     switch(POOH_S32(p,0x230)) {
     case 0:
-        fn_801F71A4(&POOH_F32(p,0x270),lbl_8053CF40,lbl_8053CF44,lbl_8053CF48);
+        ApproachClamped(&POOH_F32(p,0x270),lbl_8053CF40,lbl_8053CF44,lbl_8053CF48);
         *(JGeometry::TVec3<f32>*)&p->field_0C += *(JGeometry::TVec3<f32>*)&p->field_3C;
         if(POOH_S32(p,0x238)!=0) break;
         p->field_3C.z=0.0f;
@@ -214,7 +214,7 @@ extern "C" void fn_8014292C(Actor* p) {
     case 1:
         {
         f32 rate = lbl_8053CF30;
-        fn_801F71A4(&p->field_0C.z,lbl_8053CF50*((const PoohSinCos*)sincosTable___5JMath)[(u16)POOH_S32(p,0x24c)>>5].s+lbl_8053CF4C,lbl_8053CF44,rate);
+        ApproachClamped(&p->field_0C.z,lbl_8053CF50*((const PoohSinCos*)sincosTable___5JMath)[(u16)POOH_S32(p,0x24c)>>5].s+lbl_8053CF4C,lbl_8053CF44,rate);
         }
         POOH_S32(p,0x24c) += (s32)(lbl_8053CF54*poohRand01())+0x200;
         if((p->field_94==2 || p->field_94==6) && POOH_S32(p,0x238)==0) {
@@ -224,9 +224,9 @@ extern "C" void fn_8014292C(Actor* p) {
             if(POOH_S32(p,0x248)==0) Actor_PlaySound(p,0x4001d,0);
         }
         if(POOH_S32(p,0x248)==0) {
-            fn_801F71A4(&POOH_F32(p,0x270),lbl_8053CF40,lbl_8053CF44,lbl_8053CF48);
+            ApproachClamped(&POOH_F32(p,0x270),lbl_8053CF40,lbl_8053CF44,lbl_8053CF48);
         } else {
-            fn_801F71A4(&POOH_F32(p,0x270),0.0f,lbl_8053CF44,lbl_8053CF48);
+            ApproachClamped(&POOH_F32(p,0x270),0.0f,lbl_8053CF44,lbl_8053CF48);
             if((p->field_94==3 || p->field_94==7) && POOH_S32(p,0x238)==0) {
                 POOH_S32(p,0x248)=0;
                 Actor_PlaySound(p,0x4001d,0);

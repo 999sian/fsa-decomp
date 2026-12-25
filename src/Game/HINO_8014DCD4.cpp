@@ -125,7 +125,7 @@ extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32,
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, void* c);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_80237774(s32 i);
 extern "C" s32 fn_80236228(s32 i);
 extern "C" u8 fn_80236BEC(s32 i);
@@ -379,8 +379,8 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         self->mMove.x = lbl_8053D1D4;
     }
 
-    fn_801F71A4(&self->mVel.x, self->mMove.x, lbl_8053D1F0, lbl_8053D1D0);
-    fn_801F71A4(&self->mVel.y, self->mMove.y, lbl_8053D1F0, lbl_8053D1D0);
+    ApproachClamped(&self->mVel.x, self->mMove.x, lbl_8053D1F0, lbl_8053D1D0);
+    ApproachClamped(&self->mVel.y, self->mMove.y, lbl_8053D1F0, lbl_8053D1D0);
     self->mPos.add(self->mVel);
 
     if (self->mTimer3 == 0 && self->mTargetId >= 0 && dist < lbl_8053D1F4 &&

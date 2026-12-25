@@ -25,7 +25,7 @@ extern "C" s32 fn_80237774(s32 id);
 extern "C" u8 fn_8023F264(s32 id);
 extern "C" u8 fn_80236B50(s32 id);
 extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_801F71A4(void* v, f32 x, f32 y, f32 z);
+extern "C" void ApproachClamped(void* v, f32 x, f32 y, f32 z);
 extern void* lbl_8053AAF8;
 extern s32 lbl_804A8858[];
 extern int __float_epsilon[];
@@ -130,11 +130,11 @@ extern "C" void Chaser_ChaseTargetPlayer(char* chaser, s32 speedIdx, s32 nextSta
         char* params=chaser+speedIdx;
         *(f32*)(chaser+0x254)=*(f32*)(chaser+0x284) * *(f32*)(params+0x268);
         *(f32*)(chaser+0x258)=*(f32*)(chaser+0x288) * *(f32*)(params+0x268);
-        fn_801F71A4(chaser+0x3c,*(f32*)(chaser+0x254),0.3f,*(f32*)(params+0x260));
-        fn_801F71A4(chaser+0x40,*(f32*)(chaser+0x258),0.3f,*(f32*)(params+0x260));
+        ApproachClamped(chaser+0x3c,*(f32*)(chaser+0x254),0.3f,*(f32*)(params+0x260));
+        ApproachClamped(chaser+0x40,*(f32*)(chaser+0x258),0.3f,*(f32*)(params+0x260));
         char* accel=(char*)(speedIdx+0x260);
         accel=chaser+(s32)accel;
-        fn_801F71A4(accel,lbl_80540ACC,lbl_80540AD0,lbl_80540AD0);
+        ApproachClamped(accel,lbl_80540ACC,lbl_80540AD0,lbl_80540AD0);
         *(JGeometry::TVec3f*)(chaser+0xc)+=*(JGeometry::TVec3f*)(chaser+0x3c);
         s32 hitFlags=0x12;
         s32 hitKind=*(s32*)(chaser+0x114);
@@ -388,9 +388,9 @@ L156:
             ((JGeometry::TVec2f*)(this_+0x284))->normalize();
             *(f32*)(this_ + 0x254) = *(f32*)(this_ + 0x284) * *(f32*)(this_ + 0x26c);
             *(f32*)(this_ + 0x258) = *(f32*)(this_ + 0x288) * *(f32*)(this_ + 0x26c);
-            fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x254), lbl_80540AC8, *(f32*)(this_ + 0x264));
-            fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x258), lbl_80540AC8, *(f32*)(this_ + 0x264));
-            fn_801F71A4(this_ + 0x264, lbl_80540ACC, lbl_80540AD0, lbl_80540AD0);
+            ApproachClamped(this_ + 0x3c, *(f32*)(this_ + 0x254), lbl_80540AC8, *(f32*)(this_ + 0x264));
+            ApproachClamped(this_ + 0x40, *(f32*)(this_ + 0x258), lbl_80540AC8, *(f32*)(this_ + 0x264));
+            ApproachClamped(this_ + 0x264, lbl_80540ACC, lbl_80540AD0, lbl_80540AD0);
             *(JGeometry::TVec3f*)(this_+0xc) += *(JGeometry::TVec3f*)(this_+0x3c);
             *(s32*)(this_ + 0x280) -= 1;
             if (*(s32*)(this_ + 0x280) == 0) {

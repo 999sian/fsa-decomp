@@ -208,7 +208,7 @@ extern "C" void* GetActorPool(void) {
     return lbl_8053AAF8->m4->m8;
 }
 
-extern "C" void fn_801F71A4(f32* value, f32 target, f32 rate, f32 maxStep) {
+extern "C" void ApproachClamped(f32* value, f32 target, f32 rate, f32 maxStep) {
     if (*value == target) {
         return;
     }

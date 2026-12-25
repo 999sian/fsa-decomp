@@ -248,7 +248,7 @@ extern "C" void fn_8018EB94(void* this_) {
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F305C(void* a);
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
-extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F2B7C(void* a, s32 hit, s32 b, s32 c);
 extern "C" void Actor_PlaySound(void* a, s32 flags, s32 b);
 extern "C" s32 SpawnParticleEffect(s32 room, void* v, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
@@ -304,8 +304,8 @@ extern "C" void fn_8018F2DC(void* this_) {
         if (found == 0) {
             *(JGeometry::TVec3<f32>*)(p + 0xc) = pos0;
             *(f32*)(p + 0x14) = z0;
-            fn_801F71A4(p + 0x3c, *(f32*)(p + 0x27c), *(f32*)(p + 0x268), *(f32*)(p + 0x26c));
-            fn_801F71A4(p + 0x40, *(f32*)(p + 0x280), *(f32*)(p + 0x268), *(f32*)(p + 0x26c));
+            ApproachClamped(p + 0x3c, *(f32*)(p + 0x27c), *(f32*)(p + 0x268), *(f32*)(p + 0x26c));
+            ApproachClamped(p + 0x40, *(f32*)(p + 0x280), *(f32*)(p + 0x268), *(f32*)(p + 0x26c));
 
             ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
 

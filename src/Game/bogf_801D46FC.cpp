@@ -1005,7 +1005,7 @@ extern const f32 lbl_8053F0F4;
 extern const f32 lbl_8053F0F8;
 extern const f32 lbl_8053F100;
 extern "C" void fn_801D01A0(void* this_, void* target, JGeometry::TVec2<f32>* out, f32 speed);
-extern "C" void fn_801F71A4(f32* p, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
 
 extern "C" void fn_801D4C70(u8* this_) {
     switch (*(s32*)(this_ + 0x248)) {
@@ -1078,8 +1078,8 @@ extern "C" void fn_801D4C70(u8* this_) {
             vel.scale(*(f32*)(this_ + 0x254));
         }
     }
-    fn_801F71A4((f32*)(this_ + 0x3c), vel.x, lbl_8053F100, lbl_8053F0D8);
-    fn_801F71A4((f32*)(this_ + 0x40), vel.y, lbl_8053F100, lbl_8053F0D8);
+    ApproachClamped((f32*)(this_ + 0x3c), vel.x, lbl_8053F100, lbl_8053F0D8);
+    ApproachClamped((f32*)(this_ + 0x40), vel.y, lbl_8053F100, lbl_8053F0D8);
 }
 
 extern const f32 lbl_8053F104;

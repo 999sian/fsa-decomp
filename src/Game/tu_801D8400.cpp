@@ -228,7 +228,7 @@ extern "C" s32 fn_801DA96C(void* p);
 extern "C" void fn_801DA7C0(void* p);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801DE12C(void* this_);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern const f32 lbl_8053F1F0;
 extern f32 gZnljGravity;
 
@@ -242,8 +242,8 @@ extern "C" void fn_801D882C(char* p) {
         JGeometry::TVec2<f32> dir(tgt->x - *(f32*)(p + 0xc), tgt->y - *(f32*)(p + 0x10));
         dir.normalize();
         dir.scale(*(f32*)(p + 0x254));
-        fn_801F71A4((f32*)(p + 0x3c), dir.x, lbl_8053F1F0, lbl_8053F1D8);
-        fn_801F71A4((f32*)(p + 0x40), dir.y, lbl_8053F1F0, lbl_8053F1D8);
+        ApproachClamped((f32*)(p + 0x3c), dir.x, lbl_8053F1F0, lbl_8053F1D8);
+        ApproachClamped((f32*)(p + 0x40), dir.y, lbl_8053F1F0, lbl_8053F1D8);
         break;
     }
     default:

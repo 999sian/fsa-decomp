@@ -231,7 +231,7 @@ extern "C" void fn_80159C28(char* this_) {
     }
 }
 
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_8043D67C(u8* p, s32 id, void* h, s32 zero);
 extern "C" u8 fn_8038BD08(s32, s32, s32, JGeometry::TVec3<f32>*, s32);
 static inline u8 requestMessage(s32 player, s32 id, s32 room, const JGeometry::TVec3<f32>& pos, s32 flags) {
@@ -296,8 +296,8 @@ static inline void* findGbaLink() {
 extern "C" void fn_8015A374(char* this_) {
     typedef u8 (*MsgFn)(s32, s32, s32, JGeometry::TVec3f, s32);
     typedef void* (*SpawnFn)(s32, const JGeometry::TVec3f&, f32, s32, s32, s32, s32, s32, s32);
-    fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x29c), lbl_8053D464, lbl_8053D460);
-    fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x2a0), lbl_8053D464, lbl_8053D460);
+    ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x29c), lbl_8053D464, lbl_8053D460);
+    ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x2a0), lbl_8053D464, lbl_8053D460);
     ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
     switch (*(s32*)(this_ + 0x230)) {
     case 0:

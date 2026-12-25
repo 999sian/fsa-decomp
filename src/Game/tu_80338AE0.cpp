@@ -32,7 +32,7 @@ extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 fn_8022E8D4(s32);
 extern "C" void fn_80230498(s32,void*,s32,u8,s8,s8,s32);
-extern "C" void fn_801F71A4(void*,f32,f32,f32);
+extern "C" void ApproachClamped(void*,f32,f32,f32);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D9FF4(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
@@ -99,7 +99,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
             firstPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(j);
             if(S32(actor,0x230)!=1) {
                 firstPos += V3(actor,0x3c);
-                fn_801F71A4(&firstPos,16.0f*(f32)actor->rank[j]+(F32(actor,0xc)-24.0f),0.02f,10.0f);
+                ApproachClamped(&firstPos,16.0f*(f32)actor->rank[j]+(F32(actor,0xc)-24.0f),0.02f,10.0f);
             }
             if(S32(actor,0x230)==3)
                 fn_80230498(j,&firstPos,0x3cf,(u8)(S32(actor,0x244)*255/50),-128,-128,1);

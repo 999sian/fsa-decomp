@@ -112,7 +112,7 @@ extern "C" void* GetActorPool();
 extern "C" void SpawnParticleEffect(s32=0,void* =0,f32=1,s32=0,s32=0,s32=0,s32=0,s32=0,s32=1);
 extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void Actor_PlaySound(void*,s32,s32);
-extern "C" void fn_801F71A4(void*, f32, f32, f32);
+extern "C" void ApproachClamped(void*, f32, f32, f32);
 extern "C" s32 fn_8023AF14(void*,s32,s32,f32);
 extern "C" u8 fn_801F2618(void*,s32,s32);
 extern "C" void* Actor_CreateByID(void* =0,u32=0,s32=0,void* =0,s32=0,s32=-1,s32=-1);
@@ -188,14 +188,14 @@ extern "C" void fn_8031A6A4(u8* self) {
     JGeometry::TVec2f old2((*(f32*)(self+0xc)),(*(f32*)(self+0x10)));
     if((*(u16*)(self+0x94))==0) { (*(u8*)(self+0x17c))=0; (*(s32*)(self+0x174))=50; }
     if((*(s32*)(self+0x230))==0) {
-        fn_801F71A4(self+0x3c,(*(f32*)(self+0x28c)),lbl_80541934,1.0f);
-        fn_801F71A4(self+0x40,(*(f32*)(self+0x290)),lbl_80541934,1.0f);
-        fn_801F71A4(self+0x44,(*(f32*)(self+0x294)),lbl_80541934,1.0f);
+        ApproachClamped(self+0x3c,(*(f32*)(self+0x28c)),lbl_80541934,1.0f);
+        ApproachClamped(self+0x40,(*(f32*)(self+0x290)),lbl_80541934,1.0f);
+        ApproachClamped(self+0x44,(*(f32*)(self+0x294)),lbl_80541934,1.0f);
     }
     if((*(s32*)(self+0x230))!=1 && (*(s32*)(self+0x230))!=2) (*(JGeometry::TVec3f*)(self+0xc)).add((*(JGeometry::TVec3f*)(self+0x3c)));
     if((*(s32*)(self+0x230))!=5 && (*(s32*)(self+0x230))!=6) {
         (*(s32*)(self+0x27c)) += (s32)(lbl_80541944*actorRandomUnit())+0x200;
-        fn_801F71A4(self+0x2b8,lbl_80541928*sincosTable___5JMath[(u16)(*(s32*)(self+0x27c))>>5].sin+lbl_80541928,lbl_8054194C,lbl_80541940);
+        ApproachClamped(self+0x2b8,lbl_80541928*sincosTable___5JMath[(u16)(*(s32*)(self+0x27c))>>5].sin+lbl_80541928,lbl_8054194C,lbl_80541940);
     }
     JGeometry::TBox2f box;
     box.set((*(JGeometry::TBox2f*)(self+0x60)));
@@ -283,8 +283,8 @@ extern "C" void fn_8031A6A4(u8* self) {
             f32 distance;
             if(!near) fn_801EE558((Actor*)self,&toPlayer,&distance,0);
             if(near==true || distance<lbl_8054192C)
-                fn_801F71A4(self+0x248,lbl_80541930,lbl_80541934,lbl_80541938);
-            else fn_801F71A4(self+0x248,0.0f,lbl_8054193C,lbl_80541940);
+                ApproachClamped(self+0x248,lbl_80541930,lbl_80541934,lbl_80541938);
+            else ApproachClamped(self+0x248,0.0f,lbl_8054193C,lbl_80541940);
         }
         (*(s32*)(self+0x260))+=(s32)(lbl_80541944*actorRandomUnit())+0x200;
         switch((int)(*(u16*)(self+0x94))) {

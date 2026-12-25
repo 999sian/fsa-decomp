@@ -36,15 +36,15 @@ extern "C" f32 lbl_8054217C;
 extern "C" f32 lbl_80542180;
 extern "C" f32 lbl_80542184;
 extern "C" f32 lbl_80542188;
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" f32* GetPlayerPosition(void* p);
 extern "C" void detach__5ActorFv(void* p);
 extern "C" void fn_8033C720(u8* this_) {
     f32 dx;
     f32 dy;
-    fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x248), lbl_8054217C, lbl_80542180);
-    fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x24c), lbl_8054217C, lbl_80542180);
-    fn_801F71A4((f32*)(this_ + 0x14), *(f32*)(this_ + 0x250), lbl_80542184, lbl_80542180);
+    ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x248), lbl_8054217C, lbl_80542180);
+    ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x24c), lbl_8054217C, lbl_80542180);
+    ApproachClamped((f32*)(this_ + 0x14), *(f32*)(this_ + 0x250), lbl_80542184, lbl_80542180);
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
     if (*(u8**)(this_ + 0x254) != 0) {
         u8* e = *(u8**)(this_ + 0x254);

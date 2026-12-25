@@ -12,7 +12,7 @@ extern "C" void fn_801F0D20(void*,s32);
 extern const f32 lbl_8053D5A4;
 extern "C" s32 fn_8023B004(void*,s32);
 extern "C" void fn_80230FD0(s32,u32);
-extern "C" void fn_801F71A4(f32*,f32,f32,f32);
+extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void fn_801F2B20(void*,s32);
 extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
 extern "C" u8 fn_8023F264(s32);
@@ -126,7 +126,7 @@ extern "C" void fn_8015DF7C(char* p) {
  }
  if(*(s32*)(p+0x240)!=0){
  f32 target=lbl_8053D59C;if(*(u16*)(p+0x94)==4)target=lbl_8053D5A0;
- fn_801F71A4((f32*)(p+0x260),target,lbl_8053D5A4,1.0f);
+ ApproachClamped((f32*)(p+0x260),target,lbl_8053D5A4,1.0f);
  if(*(u16*)(p+0x94)!=4&&*(u16*)(p+0x94)!=5){
  {s32 k=*(s32*)(p+0x98);((JGeometry::TBox2f*)(p+0x60))->i.set(sFlmeHitBox[k][0],sFlmeHitBox[k][1]);((JGeometry::TBox2f*)(p+0x60))->f.set(sFlmeHitBox[k][2],sFlmeHitBox[k][3]);}
  if(*(s32*)(p+0x258)==1){((JGeometry::TVec2<f32>*)(p+0x60))->scale(lbl_8053D5A8);((JGeometry::TVec2<f32>*)(p+0x68))->scale(lbl_8053D5A8);}
@@ -161,7 +161,7 @@ extern "C" void fn_8015DF7C(char* p) {
  }}}
  }
  }else{
- fn_801F71A4((f32*)(p+0x260),lbl_8053D5EC,lbl_8053D5A4,lbl_8053D59C);
+ ApproachClamped((f32*)(p+0x260),lbl_8053D5EC,lbl_8053D5A4,lbl_8053D59C);
  ((JGeometry::TBox2f*)(p+0x60))->set(lbl_8053D59C,lbl_8053D5FC,lbl_8053D59C,lbl_8053D5FC);
  ((JGeometry::TBox2f*)(p+0x80))->set(lbl_8053D59C,lbl_8053D5FC,lbl_8053D59C,lbl_8053D5FC);
  }

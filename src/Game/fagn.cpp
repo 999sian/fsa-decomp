@@ -55,7 +55,7 @@ extern FagnGame* lbl_8053AAF8;
 extern "C" s32 fn_801F3D94(void* self, s32 a);
 extern "C" u8 fn_801F305C(void* self);
 extern "C" u8 fn_801F2618(void* self, void* a, u8 b);
-extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 step);
+extern "C" void ApproachClamped(f32* v, f32 target, f32 rate, f32 step);
 extern "C" u8 fn_801F2B7C(void* self, s32 a, s32 holder, s32 b);
 extern "C" void Actor_FindNearestPlayer(void* self, s32 room, s16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" u16 fn_802265FC(JGeometry::TVec2<f32>* pos, s32 room);
@@ -124,8 +124,8 @@ extern "C" void fn_801840E0(char* this_) {
         fagnFall(this_);
         return;
     }
-    fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x258), 0.1f, *(f32*)(this_ + 0x250));
-    fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x25c), 0.1f, *(f32*)(this_ + 0x250));
+    ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x258), 0.1f, *(f32*)(this_ + 0x250));
+    ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x25c), 0.1f, *(f32*)(this_ + 0x250));
     ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
     fn_80212AF0(fn_80212AC0(), this_ + 0xc);
     fn_801F2B7C(this_, -100, -1, 1);
@@ -296,8 +296,8 @@ extern "C" void fn_801840E0(char* this_) {
         if (*(f32*)(this_ + 0x14) > 0.0f) {
             *(f32*)(this_ + 0x44) -= 1.0f;
         }
-        fn_801F71A4((f32*)(this_ + 0x258), 0.0f, 0.1f, rate);
-        fn_801F71A4((f32*)(this_ + 0x25c), 0.0f, 0.1f, rate);
+        ApproachClamped((f32*)(this_ + 0x258), 0.0f, 0.1f, rate);
+        ApproachClamped((f32*)(this_ + 0x25c), 0.0f, 0.1f, rate);
         if (*(f32*)(this_ + 0x14) <= 0.0f) {
             *(f32*)(this_ + 0x44) = 0.0f;
             if (hitWall

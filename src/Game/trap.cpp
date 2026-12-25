@@ -108,7 +108,7 @@ extern "C" s32 fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_80237948(s32 r, f32* p);
 extern "C" void SpawnParticleEffect(void* snd, void* pos, f32 vol, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(char* this_, s32 anim, s32 flag);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
 extern "C" void Actor_FindNearestPlayer(char* this_, void* a, s32 b, void* c, s32 d, void* e, s32 f, s32 g);
@@ -174,8 +174,8 @@ extern "C" void fn_80164834(char* this_) {
         p->field_3C.y = vel.y;
         p->field_3C.z = vel.z;
     }
-    fn_801F71A4(&p->field_3C.x, p->target.x, 0.3f, 1.0f);
-    fn_801F71A4(&p->field_3C.y, p->target.y, 0.3f, 1.0f);
+    ApproachClamped(&p->field_3C.x, p->target.x, 0.3f, 1.0f);
+    ApproachClamped(&p->field_3C.y, p->target.y, 0.3f, 1.0f);
     (*(JGeometry::TVec3<f32>*)&p->field_0C) += *(JGeometry::TVec3<f32>*)&p->field_3C;
     fn_801F2B7C(this_, -100, -1, 1);
     if (p->a258 != 0 && p->timers[1] == 0) {
@@ -230,8 +230,8 @@ extern "C" void fn_80164834(char* this_) {
         break;
     case 2:
         if (!blocked) {
-            fn_801F71A4(&p->field_0C.x, p->home.x, 0.3f, 0.5f);
-            fn_801F71A4(&p->field_0C.y, p->home.y, 0.3f, 0.5f);
+            ApproachClamped(&p->field_0C.x, p->home.x, 0.3f, 0.5f);
+            ApproachClamped(&p->field_0C.y, p->home.y, 0.3f, 0.5f);
             f32 dy = p->field_0C.y - p->home.y;
             f32 dx = p->field_0C.x - p->home.x;
             if (std::sqrtf(dx*dx + dy*dy) < 1.0f || blocked) {

@@ -32,7 +32,7 @@ extern "C" s32 fn_801F2718(void*,u32);
 extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
-extern "C" void fn_801F71A4(void*,f32,f32,f32);
+extern "C" void ApproachClamped(void*,f32,f32,f32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" int fn_8022EA0C(int);
 extern "C" void fn_8022FE80(int,int,int,int,int);
@@ -203,7 +203,7 @@ ryyaSetCycle(p,5);Actor_PlaySound(p,0x4005c,0);SpawnParticleEffect(*(s32*)(p+0x4
 }else{
 ryyaStop(obj,zero2);
 fishPos.x=*(f32*)(obj+0xc);fishPos.y=*(f32*)(obj+0x10);fishPos.z=*(f32*)(obj+0x14);
-fn_801F71A4(&fishPos.x,*(f32*)(p+0xc),lbl_8053E684,lbl_8053E628);fn_801F71A4(&fishPos.y,*(f32*)(p+0x10),lbl_8053E684,lbl_8053E628);
+ApproachClamped(&fishPos.x,*(f32*)(p+0xc),lbl_8053E684,lbl_8053E628);ApproachClamped(&fishPos.y,*(f32*)(p+0x10),lbl_8053E684,lbl_8053E628);
 *(JGeometry::TVec3f*)(obj+0xc)=fishPos;
 }
 }else *(s32*)(p+0x26c)=-1;

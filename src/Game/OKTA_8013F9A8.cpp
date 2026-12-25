@@ -160,7 +160,7 @@ extern "C" void fn_8013FA08(u8* self) {
 extern const f32 lbl_8053CE30;
 extern u8* lbl_8053AB10;
 extern "C" void fn_8030C210(void* p);
-extern "C" void fn_801F71A4(u8* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(u8* p, f32 a, f32 b, f32 c);
 extern "C" u8 fn_801F2618(u8* this_, s32 a, s32 b);
 extern "C" void fn_801F2B7C(u8* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F3D94(void*,u8);
@@ -181,8 +181,7 @@ extern "C" double fabs(double);
 extern "C" void fn_8013FD50(u8* p) {
     f32 negSize;
     f32 size;
-    JGeometry::TVec3<f32> oldPos;
-    JGeometry::setTVec3f((f32*)(p+0xc), &oldPos.x);
+    JGeometry::TVec3<f32> oldPos(*(Vec*)(p+0xc));
     JGeometry::TVec3<f32> velocity;
     JGeometry::TVec3<f32> pos;
     s32 quad = -1;
@@ -190,7 +189,7 @@ extern "C" void fn_8013FD50(u8* p) {
     u16 angle = 0;
     int flag;
     if ((*(u32*)(p+0x90))==2) fn_8030C210(*(void**)(lbl_8053AB10+0x24));
-    fn_801F71A4(p+0x260,(*(f32*)(p+0x264)),lbl_8053CE30,(*(f32*)(p+0x26c)));
+    ApproachClamped(p+0x260,(*(f32*)(p+0x264)),lbl_8053CE30,(*(f32*)(p+0x26c)));
     flag=1;
     if ((*(u32*)(p+0x90))==1 && (*(s32*)(p+0x108))>0) flag=0;
     if ((*(u32*)(p+0x90))==1) {
@@ -226,8 +225,8 @@ if((*(s32*)(p+0x23c))>0) (*(s32*)(p+0x23c))--;
 if((*(s32*)(p+0x240))>0) (*(s32*)(p+0x240))--;
 if((*(s32*)(p+0x244))>0) (*(s32*)(p+0x244))--;
 if((*(s32*)(p+0x248))>0) (*(s32*)(p+0x248))--;
-    fn_801F71A4(p+0x3c,(*(f32*)(p+0x27c)),lbl_8053CE50,lbl_8053CE2C);
-    fn_801F71A4(p+0x40,(*(f32*)(p+0x280)),lbl_8053CE50,lbl_8053CE2C);
+    ApproachClamped(p+0x3c,(*(f32*)(p+0x27c)),lbl_8053CE50,lbl_8053CE2C);
+    ApproachClamped(p+0x40,(*(f32*)(p+0x280)),lbl_8053CE50,lbl_8053CE2C);
     ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x3c));
     fn_801F2B7C(p,-100,-1,1);
     u8 collision=fn_801F2618(p,0,0);
@@ -307,8 +306,8 @@ case 2: { f32 speed=(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32*
 case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32*)(p+0x280))=speed; (*(f32*)(p+0x284))=lbl_8053CE28; } break;
 }
                     f32 scale = lbl_8053CE54;
-                    (*(s32*)(p+0x234))=(s32)(scale*lbl_8053AAF8->rnd.get_ufloat_1())+50;
-                    (*(s32*)(p+0x238))=(s32)(scale*lbl_8053AAF8->rnd.get_ufloat_1())+100;
+                    (*(s32*)(p+0x234))=(s32)(scale*oktaRand())+50;
+                    (*(s32*)(p+0x238))=(s32)(scale*oktaRand())+100;
                     (*(s32*)(p+0x23c))=(s32)(lbl_8053CE68*(*(s32*)(p+0x238)));
                     if((*(u32*)(p+0x90))==2) (*(s32*)(p+0x238))=10000;
                     (*(s32*)(p+0x230))=0;

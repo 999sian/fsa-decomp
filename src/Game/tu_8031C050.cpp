@@ -139,7 +139,7 @@ extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s3
 extern "C" void Actor_FindNearestPlayer(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
 extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void Actor_PlaySound(Actor*, s32, s32);
-extern "C" void fn_801F71A4(void*, f32, f32, f32);
+extern "C" void ApproachClamped(void*, f32, f32, f32);
 extern "C" u8 fn_801F2618(Actor*, s32, s32);
 extern "C" void Actor_DetachFromArea(Actor*);
 extern "C" s32 fn_8023AF14(void*, s32, s32, f32);
@@ -225,7 +225,7 @@ inline void actorBob9(Actor* p) {
         step = lbl_805419C0;
         *(s32*)(self + 0x26c) = (0x200 + actorRandomInt(lbl_805419F0)) + *(s32*)(self + 0x26c);
     }
-    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
+    ApproachClamped(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
 }
 
 inline bool actorEpsilonEquals(f32 a, f32 b, f32 eps) {
@@ -277,8 +277,8 @@ extern "C" void fn_8031C598(Actor* p) {
     box.addPos(old2);
 
     if (*(u16*)(self + 0x94) != 1 && *(s32*)(self + 0x250) == 0) {
-        fn_801F71A4(self + 0x3c, *(f32*)(self + 0x27c), lbl_805419C0, lbl_805419BC);
-        fn_801F71A4(self + 0x40, *(f32*)(self + 0x280), lbl_805419C0, lbl_805419BC);
+        ApproachClamped(self + 0x3c, *(f32*)(self + 0x27c), lbl_805419C0, lbl_805419BC);
+        ApproachClamped(self + 0x40, *(f32*)(self + 0x280), lbl_805419C0, lbl_805419BC);
     }
     if (*(u16*)(self + 0x94) != 0) {
         (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(*(JGeometry::TVec3<f32>*)(self + 0x3c));

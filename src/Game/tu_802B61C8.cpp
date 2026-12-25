@@ -24,7 +24,7 @@ extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s
 extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8023AF14(void* a, void* b, f32 c, s32 d);
-extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
@@ -109,8 +109,8 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
         break;
     }
     case SSTNWork::Retreating: {
-        fn_801F71A4(&actor->mVel.x, actor->mTargetVelocity.x, lbl_80540A4C, lbl_80540A3C);
-        fn_801F71A4(&actor->mVel.y, actor->mTargetVelocity.y, lbl_80540A4C, lbl_80540A3C);
+        ApproachClamped(&actor->mVel.x, actor->mTargetVelocity.x, lbl_80540A4C, lbl_80540A3C);
+        ApproachClamped(&actor->mVel.y, actor->mTargetVelocity.y, lbl_80540A4C, lbl_80540A3C);
         f32 zero = 0.0f;
         actor->mPos += actor->mVel;
         if (actor->mPos.z > zero) {
@@ -151,9 +151,9 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
         f32 unitX = unitDirection.x, unitY = unitDirection.y;
         actor->mTargetVelocity.x = unitX * actor->mPursuitSpeed;
         actor->mTargetVelocity.y = unitY * actor->mPursuitSpeed;
-        fn_801F71A4(&actor->mVel.x, actor->mTargetVelocity.x, lbl_80540A4C, actor->mMaxSteeringStep);
-        fn_801F71A4(&actor->mVel.y, actor->mTargetVelocity.y, lbl_80540A4C, actor->mMaxSteeringStep);
-        fn_801F71A4(&actor->mMaxSteeringStep, lbl_80540A3C, lbl_80540A64, lbl_80540A64);
+        ApproachClamped(&actor->mVel.x, actor->mTargetVelocity.x, lbl_80540A4C, actor->mMaxSteeringStep);
+        ApproachClamped(&actor->mVel.y, actor->mTargetVelocity.y, lbl_80540A4C, actor->mMaxSteeringStep);
+        ApproachClamped(&actor->mMaxSteeringStep, lbl_80540A3C, lbl_80540A64, lbl_80540A64);
         actor->mVel.z -= lbl_80540A64;
         actor->mPos += actor->mVel;
         JGeometry::TVec3f positionBeforeCollision;

@@ -284,7 +284,7 @@ extern "C" void fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
 extern "C" s32 Game_CountActivePlayers(void*);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801F714C(void* p, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
 extern "C" s32 fn_801F68E0(void*);
@@ -436,8 +436,8 @@ extern "C" void fn_8014821C(char* this_) {
                 }
             }
             for (i = 1; i <= 7; i++) {
-                fn_801F71A4(&obj->joints[i].x, *(f32*)(this_ + 0xc), lbl_8053D0B4, lbl_8053D0DC);
-                fn_801F71A4(&obj->joints[i].y, *(f32*)(this_ + 0x10), lbl_8053D0B4, lbl_8053D0DC);
+                ApproachClamped(&obj->joints[i].x, *(f32*)(this_ + 0xc), lbl_8053D0B4, lbl_8053D0DC);
+                ApproachClamped(&obj->joints[i].y, *(f32*)(this_ + 0x10), lbl_8053D0B4, lbl_8053D0DC);
             }
             *(s32*)(this_ + 0x23c) = 0;
             *(s32*)(this_ + 0x238) = 0;
@@ -513,7 +513,7 @@ extern "C" void fn_8014821C(char* this_) {
         *(s32*)(this_ + 0x26c) += 1;
         if (*(s32*)(this_ + 0x26c) < 0x32) break;
     case 3:
-        fn_801F71A4((f32*)(this_ + 0x294), lbl_8053D0E4, lbl_8053D0D8, lbl_8053D0DC);
+        ApproachClamped((f32*)(this_ + 0x294), lbl_8053D0E4, lbl_8053D0D8, lbl_8053D0DC);
         if (*(s32*)(this_ + 0x244) == 0) {
             *(s32*)(this_ + 0x244) = 9;
             *(s32*)(this_ + 0x25c) += 1;
@@ -539,8 +539,8 @@ extern "C" void fn_8014821C(char* this_) {
         *(f32*)(this_ + 0x2a0) = *(f32*)(this_ + 0x290) * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x284));
         *(f32*)(this_ + 0x2a4) = *(f32*)(this_ + 0x290) * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x284));
         *(s32*)(this_ + 0x98) = dgtlIndexFromAngle(*(u16*)(this_ + 0x284));
-        fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x2a0), *(f32*)(this_ + 0x288), *(f32*)(this_ + 0x28c));
-        fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x2a4), *(f32*)(this_ + 0x288), *(f32*)(this_ + 0x28c));
+        ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x2a0), *(f32*)(this_ + 0x288), *(f32*)(this_ + 0x28c));
+        ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x2a4), *(f32*)(this_ + 0x288), *(f32*)(this_ + 0x28c));
         ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
         if (fn_801F2618(this_, 0, 0)) {
             *(u16*)(this_ + 0x284) += 0x8000;
@@ -654,7 +654,7 @@ extern "C" void fn_8014821C(char* this_) {
             *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - lbl_8053D0B4;
         }
         ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
-        fn_801F71A4((f32*)(this_ + 0x294), lbl_8053D0B0, lbl_8053D0D8, lbl_8053D0DC);
+        ApproachClamped((f32*)(this_ + 0x294), lbl_8053D0B0, lbl_8053D0D8, lbl_8053D0DC);
         Dgtl_UpdateJoints(this_, 1);
         if (*(s32*)(this_ + 0x248) != 0) break;
         if (*(s32*)(this_ + 0x90) == 1) {

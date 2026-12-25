@@ -29,7 +29,7 @@ extern "C" float lbl_80541E40;
 struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" const JMathSinCos sincosTable___5JMath[];
 extern "C" void* lbl_8053AAF8;
-extern "C" void fn_801F71A4(void* v, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(void* v, f32 target, f32 a, f32 b);
 extern "C" s32 fn_8023AF14(f32* box, u32 room, f32 z, u32 c);
 extern "C" void Actor_FindNearestPlayer(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
 extern "C" u8 fn_801F2618(Actor* p, u32 a, u32 b);
@@ -129,7 +129,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
     struct H {
         static inline void bob(Actor* p) {
             f32 h = 4.0f * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin + 24.0f;
-            fn_801F71A4((char*)p + 0x14, h, 0.3f, 1.0f);
+            ApproachClamped((char*)p + 0x14, h, 0.3f, 1.0f);
         }
     };
     s32 i1c = 0;
@@ -144,8 +144,8 @@ extern "C" void fn_8032E3BC(Actor* p) {
     y = p->field_0C.y;
     x = p->field_0C.x;
     if (*(u16*)((char*)p + 0x94) != 6) {
-        fn_801F71A4((char*)p + 0x3c, *(f32*)((char*)p + 0x26c), 0.3f, 1.0f);
-        fn_801F71A4((char*)p + 0x40, *(f32*)((char*)p + 0x270), 0.3f, 1.0f);
+        ApproachClamped((char*)p + 0x3c, *(f32*)((char*)p + 0x26c), 0.3f, 1.0f);
+        ApproachClamped((char*)p + 0x40, *(f32*)((char*)p + 0x270), 0.3f, 1.0f);
     }
     ((JGeometry::TVec3<f32>*)&p->field_0C)->add(*(JGeometry::TVec3<f32>*)&p->field_3C);
     f32 b2, b1, b0;

@@ -230,7 +230,7 @@ extern "C" void fn_80238548(s32,s32,void*,s32);
 extern "C" u8 fn_801F2618(void*,void*,s32);
 extern "C" void Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
 extern "C" void fn_8030C210(void*,void*);
-extern "C" void fn_801F71A4(f32*,f32,f32,f32);
+extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void JPAGetXYZRotateMtx__FsssPA4_f(s16,s16,s16,void*);
 #pragma opt_propagation off
 extern "C" void fn_80165730(char* p) {
@@ -330,7 +330,7 @@ extern "C" void fn_80165730(char* p) {
    if(!((*(s32*)(p+0x248))&1)){(*(s32*)(p+0x258))++;const s32* directions=table->directions;(*(s32*)(p+0x258))&=3;(*(s32*)(p+0x98))=directions[(*(s32*)(p+0x258))];}
    s32 one=1; u32 zero=0;
    if((*(void**)(p+0x278))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x278)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x278))=(void*)zero;} if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;}
-   fn_801F71A4(&(*(f32*)(p+0x234)),lbl_8053D7C8,lbl_8053D7D4,lbl_8053D7E4);
+   ApproachClamped(&(*(f32*)(p+0x234)),lbl_8053D7C8,lbl_8053D7D4,lbl_8053D7E4);
    (*(f32*)(p+0x44))-=lbl_8053D7E8;
    if((*(f32*)(p+0x14))<lbl_8053D7C8) (*(u8*)(p+0x11c))=0;
    break;

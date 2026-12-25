@@ -451,7 +451,7 @@ extern "C" u8 fn_8022F9E4(s32,s32,u8,u8);
 extern "C" void Roulette_StartSpin(char*);
 extern "C" void fn_80322964(char*);
 extern "C" void fn_80322BC4(char*);
-extern "C" void fn_801F71A4(f32*,f32,f32,f32);
+extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" u8 fn_80239C00(s32,void*,s32);
 extern "C" u8 fn_8023ED8C(s32);
 extern "C" u8 fn_8023EBB8(s32);
@@ -485,8 +485,8 @@ extern "C" void fn_80321200(char* p) {
     }
     V6(p,0xc)+=V6(p,0x3c);
     if (I6(p,0x2a8)>0) {
-        fn_801F71A4(&F6(p,0xc),F6(p,0x2b8),lbl_80541AD8,lbl_80541AEC);
-        fn_801F71A4(&F6(p,0x10),F6(p,0x2bc),lbl_80541AD8,lbl_80541AEC);
+        ApproachClamped(&F6(p,0xc),F6(p,0x2b8),lbl_80541AD8,lbl_80541AEC);
+        ApproachClamped(&F6(p,0x10),F6(p,0x2bc),lbl_80541AD8,lbl_80541AEC);
         F6(p,0x238)+=lbl_80541AD8;
         F6(p,0x234)-=lbl_80541B08;
         if (F6(p,0x234)<lbl_80541AD8) detach__5ActorFv(p);

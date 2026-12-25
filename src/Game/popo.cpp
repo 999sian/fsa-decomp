@@ -55,7 +55,7 @@ extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 
 static inline f32 popoSin(s16 v) { return JMath::sincosTable_.mTable[(u16)v >> 5].first; }
 static inline f32 popoCos(s16 v) { return JMath::sincosTable_.mTable[(u16)v >> 5].second; }
@@ -82,8 +82,8 @@ extern "C" void fn_80172210(PopoActor* this_) {
         fn_801F2618(this_, 0, 0);
         return;
     }
-    fn_801F71A4(&this_->mVel.x, this_->mTargetVel.x, 0.3f, 1.0f);
-    fn_801F71A4(&this_->mVel.y, this_->mTargetVel.y, 0.3f, 1.0f);
+    ApproachClamped(&this_->mVel.x, this_->mTargetVel.x, 0.3f, 1.0f);
+    ApproachClamped(&this_->mVel.y, this_->mTargetVel.y, 0.3f, 1.0f);
     this_->mPos.add(this_->mVel);
     fn_801F2B7C(this_, -100, -1, 1);
     fn_801F2618(this_, 0, 0);

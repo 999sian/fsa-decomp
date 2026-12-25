@@ -97,7 +97,7 @@ extern "C" u32 fn_801544C8(void*);
 extern "C" void fn_801F37AC(void*,s32,void*,s32,s32,s32);
 extern "C" void fn_801544D0(void*,s32);
 extern "C" void fn_8018A5A8(void*,s32);
-extern "C" void fn_801F71A4(void*,f32,f32,f32);
+extern "C" void ApproachClamped(void*,f32,f32,f32);
 extern "C" void fn_801545F0(void*,void*);
 extern "C" void fn_801F2B20(void*,s32);
 extern "C" void fn_80154590(void*,f32,f32,f32,f32);
@@ -852,7 +852,7 @@ if(*(s32*)(self+0x250)>0)--*(s32*)(self+0x250);
 if(*(s32*)(self+0x254)>0)--*(s32*)(self+0x254);
 if(*(s32*)(self+0x258)>0)--*(s32*)(self+0x258);
 if(*(s32*)(self+0x28c)==15){if(self[0x2a4]==0)return;*(s32*)(self+0x230)=3;}
-if(*(u32*)(self+0x90)!=30){fn_801F71A4(self+0x3c,*(f32*)(self+0x2b8),lbl_8053E2AC,lbl_8053E298);fn_801F71A4(self+0x40,*(f32*)(self+0x2bc),lbl_8053E2AC,lbl_8053E298);}
+if(*(u32*)(self+0x90)!=30){ApproachClamped(self+0x3c,*(f32*)(self+0x2b8),lbl_8053E2AC,lbl_8053E298);ApproachClamped(self+0x40,*(f32*)(self+0x2bc),lbl_8053E2AC,lbl_8053E298);}
 fn_801545F0(self+0xc,self+0x3c);
 if(*(u32*)(self+0x90)==0||(u32)(*(u32*)(self+0x90)-20)<=2||*(u32*)(self+0x90)==23)fn_801F2B20(self,0);
 
@@ -867,9 +867,9 @@ state=*(s32*)(self+0x230);
 if(state!=12&&state!=11&&state!=16&&state!=17&&state!=18)hit=fn_801545C0(self,0,0);
 state=*(s32*)(self+0x230);
 if(state!=14&&state!=15){
-if(state==4){if(*(s32*)(self+0x2a0)!=3)fn_801F71A4(self+0x2ac,lbl_8053E298,lbl_8053E284,lbl_8053E2C4);fn_801F71A4(self+0x14,lbl_8053E2C8,lbl_8053E284,lbl_8053E2C4);*(s32*)(self+0x26c)=0;}
-else if(*(u16*)(self+0x94)>=1){if(*(s32*)(self+0x2a0)!=3)fn_801F71A4(self+0x2ac,lbl_8053E2B0,lbl_8053E284,lbl_8053E2C4);fn_801F71A4(self+0x14,lbl_8053E278,lbl_8053E284,lbl_8053E2C4);}
-if(*(s32*)(self+0x2a0)==3)fn_801F71A4(self+0x2ac,lbl_8053E2B0,lbl_8053E284,lbl_8053E2C4);
+if(state==4){if(*(s32*)(self+0x2a0)!=3)ApproachClamped(self+0x2ac,lbl_8053E298,lbl_8053E284,lbl_8053E2C4);ApproachClamped(self+0x14,lbl_8053E2C8,lbl_8053E284,lbl_8053E2C4);*(s32*)(self+0x26c)=0;}
+else if(*(u16*)(self+0x94)>=1){if(*(s32*)(self+0x2a0)!=3)ApproachClamped(self+0x2ac,lbl_8053E2B0,lbl_8053E284,lbl_8053E2C4);ApproachClamped(self+0x14,lbl_8053E278,lbl_8053E284,lbl_8053E2C4);}
+if(*(s32*)(self+0x2a0)==3)ApproachClamped(self+0x2ac,lbl_8053E2B0,lbl_8053E284,lbl_8053E2C4);
 if(*(f32*)(self+0x2ac)>lbl_8053E2CC)*(f32*)(self+0x2ac)=lbl_8053E2B0;
 if(*(u16*)(self+0x94)>=1&&*(s32*)(self+0x26c)==0&&*(f32*)(self+0x14)<lbl_8053E2D0){
 *(f32*)(self+0x14)=lbl_8053E278;SpawnParticleEffect(*(u32*)(self+4),self+0xc,0x1c8,0,3,0,0,1,lbl_8053E298);SpawnParticleEffect(*(u32*)(self+4),self+0xc,0x1c9,0,3,0,0,1,lbl_8053E298);Actor_PlaySound(self,0x50028,0);fn_80196D8C((void*)*(u32*)(self+4),0,lbl_8053E2D4,lbl_8053E278);*(s32*)(self+0x26c)=1;}}

@@ -259,7 +259,7 @@ extern "C" void fn_80184DC4(char* this_) {
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" u16 fn_80226998(const WnwnVec2& pos, s32 room);
-extern "C" void fn_801F71A4(f32* value, f32 target, f32 rate, f32 step);
+extern "C" void ApproachClamped(f32* value, f32 target, f32 rate, f32 step);
 extern "C" void fn_801EF510(void* this_);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_80237948(s32 a, void* b);
@@ -314,8 +314,8 @@ extern "C" void fn_80184FC0(char* this_) {
         return;
     }
 
-    fn_801F71A4(&WN_F32(0x3c), WN_F32(0x288), lbl_8053DF48, lbl_8053DF40);
-    fn_801F71A4(&WN_F32(0x40), WN_F32(0x28c), lbl_8053DF48, lbl_8053DF40);
+    ApproachClamped(&WN_F32(0x3c), WN_F32(0x288), lbl_8053DF48, lbl_8053DF40);
+    ApproachClamped(&WN_F32(0x40), WN_F32(0x28c), lbl_8053DF48, lbl_8053DF40);
     WN_VEC(0xc).add(WN_VEC(0x3c));
     fn_801EF510(this_);
 
@@ -743,8 +743,8 @@ const f32 rand = wnwnRandom();
             }
         }
         for (i = 1; i < 9; i++) {
-            fn_801F71A4(&w->trail[i].x, w->trail2[i].x, lbl_8053DF4C, lbl_8053DFC0);
-            fn_801F71A4(&w->trail[i].y, w->trail2[i].y, lbl_8053DF4C, lbl_8053DFC0);
+            ApproachClamped(&w->trail[i].x, w->trail2[i].x, lbl_8053DF4C, lbl_8053DFC0);
+            ApproachClamped(&w->trail[i].y, w->trail2[i].y, lbl_8053DF4C, lbl_8053DFC0);
             w->trail[i].z = w->trail2[i].z * (lbl_8053DFC4 * (f32)i);
         }
     }
@@ -778,12 +778,12 @@ const f32 rand = wnwnRandom();
             ang = (s16)rad;
             if ((f32)__fabs(w->trail[j].x - (WN_F32(0x26c) * JMath::sincosTable_.sinShort(ang) + w->trail[j - 1].x)) >=
                 lbl_8053DF94) {
-                fn_801F71A4(&w->trail[j].x, WN_F32(0x26c) * JMath::sincosTable_.sinShort(ang) + w->trail[j - 1].x,
+                ApproachClamped(&w->trail[j].x, WN_F32(0x26c) * JMath::sincosTable_.sinShort(ang) + w->trail[j - 1].x,
                             lbl_8053DF4C, lbl_8053DF54);
             }
             if ((f32)__fabs(w->trail[j].y - (WN_F32(0x26c) * JMath::sincosTable_.cosShort(ang) + w->trail[j - 1].y)) >=
                 lbl_8053DF94) {
-                fn_801F71A4(&w->trail[j].y, WN_F32(0x26c) * JMath::sincosTable_.cosShort(ang) + w->trail[j - 1].y,
+                ApproachClamped(&w->trail[j].y, WN_F32(0x26c) * JMath::sincosTable_.cosShort(ang) + w->trail[j - 1].y,
                             lbl_8053DF4C, lbl_8053DF54);
             }
             w->trail[j].z = w->trail2[j + 1].z * (lbl_8053DFC4 * (f32)j);

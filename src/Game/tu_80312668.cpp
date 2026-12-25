@@ -142,7 +142,7 @@ extern "C" void fn_8022FE80(s32, u32, u32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(u32);
 extern "C" u8 fn_8038AD24(s32, u32, u32, u32, f32*, s32);
 extern "C" u8 fn_80388CAC(s32, u32);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void Gnef_SetCueFlag(u8*);
 extern "C" u8 fn_8038BD08(s32, u32, u32, f32*, s32);
 extern "C" void fn_80138B7C(void*);
@@ -363,7 +363,7 @@ extern "C" void fn_803129AC(Actor* p) {
             if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
                 if (fn_802ED7F0((char*)other, *(f32*)(self + 0x14))) {
                     *(f32*)(self + 0x14) += *(f32*)(self + 0x44);
-                    fn_801F71A4((f32*)(self + 0x44), lbl_80541820, lbl_80541824, lbl_80541828);
+                    ApproachClamped((f32*)(self + 0x44), lbl_80541820, lbl_80541824, lbl_80541828);
                     self[0x27c] = 1;
                 }
             }
@@ -410,7 +410,7 @@ extern "C" void fn_803129AC(Actor* p) {
         if (*(s32*)(self + 0x238) >= 0x3c) {
             break;
         }
-        fn_801F71A4((f32*)(self + 0x44), lbl_8054182C, lbl_80541830, lbl_80541820);
+        ApproachClamped((f32*)(self + 0x44), lbl_8054182C, lbl_80541830, lbl_80541820);
         *(f32*)(self + 0x14) += *(f32*)(self + 0x44);
         idx = *(s32*)(self + 0x278);
         if (idx >= 0) {
@@ -456,9 +456,9 @@ extern "C" void fn_803129AC(Actor* p) {
             }
         }
         if (self[0x27d] == 1) {
-            fn_801F71A4((f32*)(self + 0x44), lbl_8054183C, lbl_80541830, lbl_805417EC);
+            ApproachClamped((f32*)(self + 0x44), lbl_8054183C, lbl_80541830, lbl_805417EC);
         } else {
-            fn_801F71A4((f32*)(self + 0x44), lbl_8054182C, lbl_80541830, lbl_80541820);
+            ApproachClamped((f32*)(self + 0x44), lbl_8054182C, lbl_80541830, lbl_80541820);
         }
         break;
     }

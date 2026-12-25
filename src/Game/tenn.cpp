@@ -12,7 +12,7 @@ extern "C" Vec* GetPlayerPosition(s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const char lbl_804684E8[];
@@ -235,7 +235,7 @@ extern "C" void fn_801A0BE4(void* actor) {
         }
         break;
     case 0x13:
-        fn_801F71A4((f32*)(tenn+0x340),lbl_8053E4F0,lbl_8053E544,lbl_8053E518);
+        ApproachClamped((f32*)(tenn+0x340),lbl_8053E4F0,lbl_8053E544,lbl_8053E518);
         if (*(f32*)(tenn+0x14) <= lbl_8053E4F0) {
             Actor_PlaySound(tenn,0x3004c,0);
             *(f32*)(tenn+0x14) = lbl_8053E4F0;
@@ -249,7 +249,7 @@ extern "C" void fn_801A0BE4(void* actor) {
 }
 
 extern "C" void Actor_PlaySound(void*, s32, s32);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" u8 fn_801F2740(void*, s32);
 extern "C" s32 GetPlayerLinkTargetIndex(void);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
@@ -315,7 +315,7 @@ L_974:
     } else {
         *(f32*)(p + 0x44) = *(f32*)(p + 0x44) - lbl_8053E548;
     }
-    fn_801F71A4((f32*)(p + 0x14), lbl_8053E500, lbl_8053E548, lbl_8053E4F8);
+    ApproachClamped((f32*)(p + 0x14), lbl_8053E500, lbl_8053E548, lbl_8053E4F8);
     if (*(s32*)(p + 0x23c) != 0) goto L_F58;
     *(f32*)(p + 0x60) = lbl_8053E54C;
     *(f32*)(p + 0x64) = lbl_8053E54C;
@@ -453,7 +453,7 @@ L_E38:
     *(s32*)(p + 0x230) = 0xe;
     goto L_F58;
 L_ED4:
-    fn_801F71A4((f32*)(p + 0x340), 0.0f, lbl_8053E544, lbl_8053E518);
+    ApproachClamped((f32*)(p + 0x340), 0.0f, lbl_8053E544, lbl_8053E518);
     if (*(f32*)(p + 0x14) <= 0.0f) {
         Actor_PlaySound(this_, 0x3004c, 0);
         *(f32*)(p + 0x14) = 0.0f;
@@ -745,9 +745,9 @@ extern "C" void fn_801A17B8(void* this_) {
     pos2.x = TENN(0xc);
     pos2.y = TENN(0x10);
     pos2.z = *(volatile f32*)&TENN(0x14);
-    fn_801F71A4(&TENN(0x33c), lbl_8053E4F0, lbl_8053E548, lbl_8053E4FC);
-    fn_801F71A4(&TENN(0x324), TENN(0x330), lbl_8053E560, lbl_8053E564);
-    fn_801F71A4(&TENN(0x328), TENN(0x334), lbl_8053E560, lbl_8053E564);
+    ApproachClamped(&TENN(0x33c), lbl_8053E4F0, lbl_8053E548, lbl_8053E4FC);
+    ApproachClamped(&TENN(0x324), TENN(0x330), lbl_8053E560, lbl_8053E564);
+    ApproachClamped(&TENN(0x328), TENN(0x334), lbl_8053E560, lbl_8053E564);
 
     if (TENN(0x230) == 0xb || TENN(0x230) == 0xc) {
         for (i = 0; i < 4; i++) {

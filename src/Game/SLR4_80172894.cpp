@@ -258,7 +258,7 @@ extern "C" void fn_80174220(void* this_);
 extern void* lbl_8053AED0;
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
-extern "C" void fn_801F71A4(void*,f32,f32,f32);
+extern "C" void ApproachClamped(void*,f32,f32,f32);
 extern "C" void Actor_FindNearestPlayer(void*,s32,void*,void*,void*,s32,s32,s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*,u32,u32,s32);
@@ -393,8 +393,8 @@ extern "C" void fn_80172DC4(void* this_) {
             fn_801F2618(p,0,0);
             if((*(s32*)(p+0x23c))==0) return;
         }
-    fn_801F71A4(p+0x3c,(*(f32*)(p+0x2a8)),lbl_8053DAD4,lbl_8053DAC0);
-    fn_801F71A4(p+0x40,(*(f32*)(p+0x2ac)),lbl_8053DAD4,lbl_8053DAC0);
+    ApproachClamped(p+0x3c,(*(f32*)(p+0x2a8)),lbl_8053DAD4,lbl_8053DAC0);
+    ApproachClamped(p+0x40,(*(f32*)(p+0x2ac)),lbl_8053DAD4,lbl_8053DAC0);
     (*(JGeometry::TVec3f*)(p+0xc)).add((*(JGeometry::TVec3f*)(p+0x3c)));
     Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),&angle,&direction,&distance,0,0,0);
     if((*(s32*)(p+0x29c))!=2 || (*(s32*)(p+0x264))<4) fn_801F2B7C(p,-100,-1,1);

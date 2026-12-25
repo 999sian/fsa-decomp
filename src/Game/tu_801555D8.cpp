@@ -213,7 +213,7 @@ extern "C" u8 fn_802DEB58(void);
 extern "C" s32 fn_801F7818(void* pool, u32 type, s32 room, char** out, s32 exceptId);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
@@ -393,8 +393,8 @@ extern "C" void fn_80155B44(char* actor) {
                 *(s32*)(self + 0x230) = 0xb;
             }
         }
-        fn_801F71A4((f32*)(self + 0x3c), *(f32*)(self + 0x2ac), 0.3f, 1.0f);
-        fn_801F71A4((f32*)(self + 0x40), *(f32*)(self + 0x2b0), 0.3f, 1.0f);
+        ApproachClamped((f32*)(self + 0x3c), *(f32*)(self + 0x2ac), 0.3f, 1.0f);
+        ApproachClamped((f32*)(self + 0x40), *(f32*)(self + 0x2b0), 0.3f, 1.0f);
         ((JGeometry::TVec3<f32>*)(self + 0xc))->add(*(JGeometry::TVec3<f32>*)(self + 0x3c));
         if (*(f32*)(self + 0x298) > 0.2f) {
             fn_801F2B7C(self, -100, -1, 1);
@@ -784,7 +784,7 @@ extern "C" void fn_80155B44(char* actor) {
         }
         break;
     case 0xa:
-        fn_801F71A4((f32*)(self + 0x298), 1.0f, 0.3f, 1.0f);
+        ApproachClamped((f32*)(self + 0x298), 1.0f, 0.3f, 1.0f);
         if (*(f32*)(self + 0x298) > 0.9f) {
             *(f32*)(self + 0x298) = 1.0f;
             *(s32*)(self + 0x270) = 0;
@@ -793,7 +793,7 @@ extern "C" void fn_80155B44(char* actor) {
         break;
     case 0xb:
         *(u32*)(self + 0xb0) = 0x4000000;
-        fn_801F71A4((f32*)(self + 0x298), 0.0f, 0.3f, 1.0f);
+        ApproachClamped((f32*)(self + 0x298), 0.0f, 0.3f, 1.0f);
         if (*(f32*)(self + 0x298) < 0.1f) {
             SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x358, 0, 1, 0, 0, 1, 0.15f);
             Actor_PlaySound(self, 0x40067, 0);
@@ -814,8 +814,8 @@ extern "C" void fn_80155B44(char* actor) {
     case 0xd: {
         *(s32*)(self + 0xd8) = 0;
         *(s32*)(self + 0xdc) = 0;
-        fn_801F71A4((f32*)(self + 0xc), *(f32*)(self + 0x2b8), 0.1f, 0.5f);
-        fn_801F71A4((f32*)(self + 0x10), *(f32*)(self + 0x2bc), 0.1f, 0.5f);
+        ApproachClamped((f32*)(self + 0xc), *(f32*)(self + 0x2b8), 0.1f, 0.5f);
+        ApproachClamped((f32*)(self + 0x10), *(f32*)(self + 0x2bc), 0.1f, 0.5f);
         f32 dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x2b8);
         f32 dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x2bc);
         if (*(s32*)(self + 0x23c) == 0 && fn_80154378(dx * dx + dy * dy) < 2.0f) {

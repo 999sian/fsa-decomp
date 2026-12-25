@@ -96,7 +96,7 @@ extern "C" s32 fn_801F82CC(void*,void*,u8,f32);
 extern "C" s32 fn_801F285C(void*,s32,s32,s32,s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 Actor_PlaySound(void*,u32,s32);
-extern "C" void fn_801F71A4(f32*,f32,f32,f32);
+extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void fn_801F714C(u16*,u16,s32,s32);
 extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
 extern "C" u8 fn_8023A51C(s32);
@@ -158,13 +158,13 @@ extern "C" void fn_80343D90(char* p) {
     }
     {
         Actor_PlaySound(p,0x4007e,0);
-        fn_801F71A4(&F7(p,0x2f8),F7(p,0x34c),lbl_80542354,lbl_80542368);
-        fn_801F71A4(&F7(p,0x2fc),F7(p,0x350),lbl_80542354,lbl_80542368);
+        ApproachClamped(&F7(p,0x2f8),F7(p,0x34c),lbl_80542354,lbl_80542368);
+        ApproachClamped(&F7(p,0x2fc),F7(p,0x350),lbl_80542354,lbl_80542368);
         V7(p,0x2a4)+=V7(p,0x2f8);
         for(s32 i=1;i<7;i++) {
             char* segment=p+i*12;
-            fn_801F71A4(&F7(segment,0x2f8),F7(segment,0x34c),lbl_80542354,lbl_80542368);
-            fn_801F71A4(&F7(segment,0x2fc),F7(segment,0x350),lbl_80542354,lbl_80542368);
+            ApproachClamped(&F7(segment,0x2f8),F7(segment,0x34c),lbl_80542354,lbl_80542368);
+            ApproachClamped(&F7(segment,0x2fc),F7(segment,0x350),lbl_80542354,lbl_80542368);
             V7(segment,0x2a4)+=V7(segment,0x2f8);
         }
         fn_801F714C(&H7(p,0x294),H7(p,0x2a2),4,0x400);

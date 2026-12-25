@@ -271,7 +271,7 @@ extern const f32 lbl_8053EA34;
 extern const f32 lbl_8053EA38;
 extern const f32 lbl_8053EA5C;
 extern const f32 lbl_8053EA60;
-extern "C" void fn_801F71A4(f32* v, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
 extern "C" u8 fn_8023F264(s32 id);
 extern "C" s32 fn_8023DE58(s32 id);
 extern "C" TlwpVec* GetPlayerPosition(s32 id);
@@ -284,7 +284,7 @@ extern "C" void fn_801B5228(char* warpActor) {
     char* exitCursor;
     char* captureCursor;
     s32 actorRoom;
-    fn_801F71A4((f32*)(warpActor + 0x14), *(f32*)(warpActor + 0x258), lbl_8053EA28, *(f32*)(warpActor + 0x25c));
+    ApproachClamped((f32*)(warpActor + 0x14), *(f32*)(warpActor + 0x258), lbl_8053EA28, *(f32*)(warpActor + 0x25c));
     switch (*(s32*)(warpActor + 0x230)) {
     case 8: {
         *(s32*)(warpActor + 0x98) = sTlwpDirs[*(s32*)(warpActor + 0x250) - 1];
@@ -319,7 +319,7 @@ extern "C" void fn_801B5228(char* warpActor) {
             targetX += lbl_8053EA38;
             *(f32*)(warpActor + 0x258) = lbl_8053EA3C;
         }
-        fn_801F71A4((f32*)(warpActor + 0xc), targetX, lbl_8053EA28, *(f32*)(warpActor + 0x25c));
+        ApproachClamped((f32*)(warpActor + 0xc), targetX, lbl_8053EA28, *(f32*)(warpActor + 0x25c));
         *(f32*)(warpActor + 0x10) = leaderY;
         f32 remainingX = fabs(*(f32*)(warpActor + 0xc) - targetX);
         f32 remainingZ = fabs(*(f32*)(warpActor + 0x14) - *(f32*)(warpActor + 0x258));
@@ -353,7 +353,7 @@ extern "C" void fn_801B5228(char* warpActor) {
                     if (fn_8023F264(playerIndex)) {
                         actorRoom = *(s32*)(warpActor + 0x4);
                         if (actorRoom == fn_8023DE58(playerIndex)) {
-                            fn_801F71A4((f32*)(exitCursor + 0x26c), warpZ, lbl_8053EA28, *(f32*)(warpActor + 0x25c));
+                            ApproachClamped((f32*)(exitCursor + 0x26c), warpZ, lbl_8053EA28, *(f32*)(warpActor + 0x25c));
                             fn_80230498(playerIndex, (TlwpVec*)(exitCursor + 0x264), 0xb0, 0xff, -0x80, -0x80, 1);
                         }
                     }
@@ -418,8 +418,8 @@ static inline u8 tlwpReady() {
 }
 // Moves a player towards the target; true once it has arrived.
 static inline bool tlwpApproach(char* q, const TlwpVec& target) {
-    fn_801F71A4((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
-    fn_801F71A4((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
+    ApproachClamped((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
+    ApproachClamped((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
     f32 dx = fabs(*(f32*)(q + 0x264) - target.x);
     f32 dy = fabs(*(f32*)(q + 0x268) - target.y);
     if (std::sqrtf(dx * dx + dy * dy) < lbl_8053EA60) return true;
@@ -532,8 +532,8 @@ extern "C" void fn_801B56A0(char* p) {
         for (q = p; i < 4; i++, q += 0xc) {
             if (fn_8023F264(i)) {
                 if (i != 0) target.y -= lbl_8053EA6C;
-                fn_801F71A4((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
-                fn_801F71A4((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
+                ApproachClamped((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
+                ApproachClamped((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
                 f32 dx = *(f32*)(q + 0x264) - target.x;
                 f32 dy = *(f32*)(q + 0x268) - target.y;
                 if (std::sqrtf(dx * dx + dy * dy) < lbl_8053EA10) {
@@ -563,8 +563,8 @@ extern "C" void fn_801B56A0(char* p) {
                 room = *(s32*)(p + 4);
                 if (room == fn_8023DE58(i)) {
                     if (i != 0) target.y -= lbl_8053EA6C;
-                    fn_801F71A4((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
-                    fn_801F71A4((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
+                    ApproachClamped((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
+                    ApproachClamped((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
                     f32 ex = *(f32*)(q + 0x264) - target.x;
                     f32 ey = *(f32*)(q + 0x268) - target.y;
                     f32 dx = fabs(ex);

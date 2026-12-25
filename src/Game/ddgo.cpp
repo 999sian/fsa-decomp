@@ -13,7 +13,7 @@ extern void* lbl_8053AB10;
 extern void* gSoundMgr;
 extern u16 lbl_8053A110[4];
 extern "C" void fn_8030C210(void*, void*);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void fn_801F3D94(void*, s32);
 extern "C" void fn_801EF510(void*);
 extern "C" u8 fn_801F2618(void*, s32, s32);
@@ -342,9 +342,9 @@ static inline void DdgoSwallowBomb(char* t, f32* p, f32* q, f32& size) {
             p[0]+=scale*sBombOffset[*(s32*)(t+0x98)][0];
             p[1]+=scale*sBombOffset[*(s32*)(t+0x98)][1];
             if (!(*(u32*)(t+0x98)&2)) p[1]+=12.0f*scale;
-            fn_801F71A4(&q[0],p[0],0.3f,2.0f);
-            fn_801F71A4(&q[1],p[1],0.3f,2.0f);
-            fn_801F71A4(&size,0.0f,0.5f,0.5f);
+            ApproachClamped(&q[0],p[0],0.3f,2.0f);
+            ApproachClamped(&q[1],p[1],0.3f,2.0f);
+            ApproachClamped(&size,0.0f,0.5f,0.5f);
             *(JGeometry::TVec3f*)(bomb+0xc)=*(JGeometry::TVec3f*)q;
             *(f32*)(bomb+0x274)=size;
         }
@@ -456,9 +456,9 @@ extern "C" void fn_801ACFF4(char* t) {
     if (*(s32*)(t+0x294)==1) bodyScale=1.75f;
     DdgoSetBox(t,sBodyBox,bodyScale);
     *(JGeometry::TBox2<f32>*)(t+0x80)=*(JGeometry::TBox2<f32>*)(t+0x60);
-    fn_801F71A4((f32*)(t+0x3c),*(f32*)(t+0x268),0.3f,1.0f);
-    fn_801F71A4((f32*)(t+0x40),*(f32*)(t+0x26c),0.3f,1.0f);
-    fn_801F71A4((f32*)(t+0x274),*(f32*)(t+0x280),0.1f,0.1f);
+    ApproachClamped((f32*)(t+0x3c),*(f32*)(t+0x268),0.3f,1.0f);
+    ApproachClamped((f32*)(t+0x40),*(f32*)(t+0x26c),0.3f,1.0f);
+    ApproachClamped((f32*)(t+0x274),*(f32*)(t+0x280),0.1f,0.1f);
     fn_801F3D94(t,0);
     *(f32*)(t+0x278)=*(f32*)(t+0x274);
     ((JGeometry::TVec3f*)(t+0xc))->add(*(JGeometry::TVec3f*)(t+0x3c));

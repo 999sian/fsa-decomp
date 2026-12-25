@@ -66,7 +66,7 @@ extern "C" s32 fn_801F68E0(void* reg);
 extern "C" void* fn_801F6884(void* reg);
 extern "C" JPABaseEmitter* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" s32 fn_8022EA0C(s32 p);
-extern "C" void fn_801F71A4(f32* p, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
 extern "C" void fn_8022FE80(s32 a, u32 room, void* b, s32 c, s32 d);
 extern "C" u8 fn_8038AD24(s32 a, u32 b, void* c, u32 d, JGeometry::TVec3<f32> pos, s32 flags);
 extern "C" u8 fn_803865B8(s32 p);
@@ -151,7 +151,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
         p->state = 1;
     case 1:
         GEWP_ROOT->request(fn_8022EA0C(0));
-        fn_801F71A4(&p->x260, 136.0f, 0.5f, 5.0f);
+        ApproachClamped(&p->x260, 136.0f, 0.5f, 5.0f);
         if (p->timers[1] == 0) {
             JGeometry::TVec3<f32> v;
             v.x = v.y = v.z = 0.0f;
@@ -213,7 +213,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
     case 3:
         GEWP_ROOT->request(fn_8022EA0C(0));
         if (p->timers[1] == 0) {
-            fn_801F71A4(&p->x260, p->x25c, 0.5f, 5.0f);
+            ApproachClamped(&p->x260, p->x25c, 0.5f, 5.0f);
             if ((f32)__fabs(p->x260 - p->x25c) < 1.0f) {
                 p->x260 = p->x25c;
                 fn_801F6884(GetActorPool());

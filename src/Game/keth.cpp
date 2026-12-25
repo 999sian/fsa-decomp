@@ -152,7 +152,7 @@ extern "C" s32 fn_801F2718(void*, u32);
 extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, void*, u16*, s32*, f32*, s32*, s32, s32);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" void fn_801F714C(u16*, u16, s32, s32);
 extern "C" f32* GetPlayerPosition(s32);
@@ -222,8 +222,8 @@ extern "C" void fn_8015CCF8(char* this_) {
     index = 0;
     player = -1;
     Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), &angle, &index, &distance, &player, 0, 0);
-    fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x274), 0.3f, 1.0f);
-    fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x278), 0.3f, 1.0f);
+    ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x274), 0.3f, 1.0f);
+    ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x278), 0.3f, 1.0f);
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
     fn_801F2B7C(this_, -100, -1, 1);
     switch (*(s32*)(this_ + 0x230)) {
@@ -323,8 +323,8 @@ extern "C" void fn_8015CCF8(char* this_) {
         }
         break;
     case 3: {
-        fn_801F71A4((f32*)(this_ + 0x26c), *(f32*)(this_ + 0x270), 0.3f, 0.5f);
-        kethOrbit((f32*)(this_ + 0xc), (f32*)(this_ + 0x280), *(f32*)(this_ + 0x26c), *(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244));
+        ApproachClamped((f32*)(this_ + 0x26c), *(f32*)(this_ + 0x270), 0.3f, 0.5f);
+        kethOrbit((f32*)(this_ + 0xc), (f32*)(this_ + 0x280), *(f32*)(this_ + 0x26c), (u16)(*(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244)));
         *(s32*)(this_ + 0x244) += 0x200;
         if (*(s32*)(this_ + 0x234) <= 0) {
             ++*(s32*)(this_ + 0x258);

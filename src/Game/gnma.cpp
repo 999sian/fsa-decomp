@@ -51,7 +51,7 @@ extern "C" void fn_8030C210(void* a, void* b);
 extern "C" s32 fn_801F3D94(void* p, s32 n);
 extern "C" u8 fn_801F2618(void* p, void* a, s32 b);
 extern "C" u8 fn_801F2DB4(void* p, u32 a, u32 b, s32 c);
-extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_FindNearestPlayer(void* p, void* h, u16* out, s32* a, void* b, void* c, s32 d, s32 e);
 extern "C" void* GetActorPool(void);
@@ -163,8 +163,8 @@ extern "C" void fn_801AAF44(char* p) {
         *(s32*)(p + 0xd8) = 0;
         *(s32*)(p + 0xdc) = 0;
     }
-    fn_801F71A4(p + 0x3c, *(f32*)(p + 0x264), lbl_8053E750, lbl_8053E754);
-    fn_801F71A4(p + 0x40, *(f32*)(p + 0x268), lbl_8053E750, lbl_8053E754);
+    ApproachClamped(p + 0x3c, *(f32*)(p + 0x264), lbl_8053E750, lbl_8053E754);
+    ApproachClamped(p + 0x40, *(f32*)(p + 0x268), lbl_8053E750, lbl_8053E754);
     *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
     fn_801F2B7C(p, -100, -1, 1);
     blocked = fn_801F2618(p, 0, 0);
@@ -309,7 +309,6 @@ extern "C" double fabs(double);
 extern "C" void fn_801AB6A8(char* p) {
     HitBox box;
     int i;
-    int player;
     s32 innerRoom;
     s32 room;
     JGeometry::TVec2<f32> offset;
@@ -325,13 +324,14 @@ extern "C" void fn_801AB6A8(char* p) {
         *(f32*)(p+0x44)=0.0f;
         *(f32*)(p+0x268)=5.0f;
     }
-    fn_801F71A4(p+0x3c,*(f32*)(p+0x264),0.3f,1.0f);
-    fn_801F71A4(p+0x40,*(f32*)(p+0x268),0.3f,1.0f);
+    ApproachClamped(p+0x3c,*(f32*)(p+0x264),0.3f,1.0f);
+    ApproachClamped(p+0x40,*(f32*)(p+0x268),0.3f,1.0f);
     ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x3c));
     if (*(s32*)(p+0x230)!=6) {
         box.i.x=0.5f*(box.i.x-box.f.x)+box.f.x; box.f.y=0.5f*(box.i.y-box.f.y)+box.f.y;
         for(i=0;i<4;i++) {
-            if((player=fn_801F285C(p,0,0,0,i))>=0) {
+            int player=fn_801F285C(p,0,0,0,i);
+            if(player>=0) {
                 s32 index;
                 u16 angle;
                 Actor_FindNearestPlayer(p,*(void**)(p+0x198),&angle,&index,0,0,player,2);
@@ -384,7 +384,7 @@ extern "C" void fn_801AB6A8(char* p) {
     fn_801EF510(p);
     JGeometry::TVec3<f32> collision;
     collision.zero();
-    u32 hit=fn_801F2618(p,&collision,0);
+    u8 hit=fn_801F2618(p,&collision,0);
     switch(*(s32*)(p+0x230)) {
     case 0:
         Sound_StartBgm(gSoundMgr,0x1000004,0,0);
@@ -402,15 +402,15 @@ case 3: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=-1.0f; *(f32*)(p+0x26c)=0.0f; br
         *(s32*)(p+0x244)=0;
         *(s32*)(p+0x230)=2;
     case 2:
-        if((u8)hit) {
+        if(hit) {
             innerRoom=*(s32*)(p+4);
-            u32 turn=0;
+            u8 turn=0;
             if(!((u8*)((char*)fn_802D6A9C()+0x131df))[innerRoom]) turn=1;
             else if(collision.y!=lbl_8053E744) {
-                if((collision.x>0.0f && *(f32*)(p+0x3c)<0.0f) ||
-                   (collision.x<0.0f && *(f32*)(p+0x3c)>0.0f)) turn=1;
+                if((collision.x>lbl_8053E744 && *(f32*)(p+0x3c)<lbl_8053E744) ||
+                   (collision.x<lbl_8053E744 && *(f32*)(p+0x3c)>lbl_8053E744)) turn=1;
             }
-            if((u8)turn==1) {
+            if(turn==1) {
                 if(*(s32*)(p+0x238)<5) *(s32*)(p+0x238)=5;
                 if(*(s32*)(p+0x240)==0) {
                     innerRoom=*(s32*)(p+4);

@@ -7,7 +7,7 @@ extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
 extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u32 fn_801F305C(void* a);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_8023F264(s32 i);
@@ -207,8 +207,8 @@ extern "C" void fn_801757D4(char* this_) {
         if (stalRoomFlag(this_) != 0) {
             *(f32*)(this_ + 0x270) = 3.0f;
         }
-        fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x26c), 0.3f, 1.0f);
-        fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x270), 0.3f, 1.0f);
+        ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x26c), 0.3f, 1.0f);
+        ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x270), 0.3f, 1.0f);
         *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
     }
     if (*(s32*)(this_ + 0x240) == 0 && *(s32*)(this_ + 0x230) != 4 && *(s32*)(this_ + 0x230) != 8) {

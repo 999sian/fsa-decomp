@@ -20,7 +20,7 @@ extern "C" s32 fn_802DE814(s32);
 extern "C" char* fn_802D6A9C();
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" u8 fn_8030C2A8(void*, void*);
 
 struct Slr3RoomFlags {
@@ -156,7 +156,7 @@ extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8 fn_8030C2A8(void*, void*);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
 extern "C" u8 fn_80237948(s32, void*);
 extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
@@ -241,7 +241,7 @@ extern "C" void fn_80170450(char* self)
         }
     }
     if (*(s32*)(self + 0x244) == 0) {
-        fn_801F71A4((f32*)(self + 0x284), *(f32*)(self + 0x288), 0.7f, 3.0f);
+        ApproachClamped((f32*)(self + 0x284), *(f32*)(self + 0x288), 0.7f, 3.0f);
     }
     {
         f32 dx = (*(f32*)(self + 0xc) + offx - *(f32*)(self + 0x314)) / 10.0f;
@@ -302,8 +302,8 @@ extern "C" void fn_80170450(char* self)
             *(f32*)(self + 0x324) += *(f32*)(self + 0x284) * JMath::sincosTable_.cosShort(*(s32*)(self + 0x24c)) + offy;
             f32 adx = std::fabsf(*(f32*)(self + 0x314) - *(f32*)(self + 0x320));
             f32 ady = std::fabsf(*(f32*)(self + 0x318) - *(f32*)(self + 0x324));
-            fn_801F71A4((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, 0.1f * adx);
-            fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, 0.1f * ady);
+            ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, 0.1f * adx);
+            ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, 0.1f * ady);
             s32 id = *(s32*)(self + 0x26c);
             if (id != 0) {
                 char* p = (char*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -338,8 +338,8 @@ extern "C" void fn_80170450(char* self)
         *(f32*)(self + 0x44) = 0.0f;
         *(f32*)(self + 0x294) = 3.0f;
     }
-    fn_801F71A4((f32*)(self + 0x3c), *(f32*)(self + 0x290), 0.3f, 1.0f);
-    fn_801F71A4((f32*)(self + 0x40), *(f32*)(self + 0x294), 0.3f, 1.0f);
+    ApproachClamped((f32*)(self + 0x3c), *(f32*)(self + 0x290), 0.3f, 1.0f);
+    ApproachClamped((f32*)(self + 0x40), *(f32*)(self + 0x294), 0.3f, 1.0f);
     ((JGeometry::TVec3<f32>*)(self + 0xc))->add(*(JGeometry::TVec3<f32>*)(self + 0x3c));
     if (*(s32*)(self + 0x230) != 4) {
         u8 hit = 0;
@@ -438,15 +438,15 @@ extern "C" void fn_80170450(char* self)
             }
             break;
         case 2:
-            fn_801F71A4((f32*)(self + 0x288), 100.0f, 0.3f, 3.0f);
-            fn_801F71A4((f32*)(self + 0x27c), 2.0f, 0.2f, 0.2f);
+            ApproachClamped((f32*)(self + 0x288), 100.0f, 0.3f, 3.0f);
+            ApproachClamped((f32*)(self + 0x27c), 2.0f, 0.2f, 0.2f);
             if (*(s32*)(self + 0x23c) == 0) {
                 *(s32*)(self + 0x25c) = *(s32*)(self + 0x25c) + 1;
             }
             break;
         case 3:
-            fn_801F71A4((f32*)(self + 0x288), 10.0f, 0.3f, 3.0f);
-            fn_801F71A4((f32*)(self + 0x27c), 1.0f, 0.2f, 0.2f);
+            ApproachClamped((f32*)(self + 0x288), 10.0f, 0.3f, 3.0f);
+            ApproachClamped((f32*)(self + 0x27c), 1.0f, 0.2f, 0.2f);
             if (std::fabsf(*(f32*)(self + 0x288) - 10.0f) < 0.1f) {
                 char* random = lbl_8053AAF8;
                 *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
@@ -502,12 +502,12 @@ extern "C" void fn_80170450(char* self)
             dy = std::fabsf(dy);
             dx = 0.1f * dx;
             dy = 0.1f * dy;
-            fn_801F71A4((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
-            fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
+            ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
+            ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
             fn_802A1688(lbl_8053AC98, self + 0x314, *(s32*)(self + 0x4), 0x4e554c4c);
             dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
             dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-            fn_801F71A4((f32*)(self + 0x27c), 2.0f, 0.1f, 0.1f);
+            ApproachClamped((f32*)(self + 0x27c), 2.0f, 0.1f, 0.1f);
             if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
                 *(f32*)(self + 0x27c) = 2.0f;
                 *(JGeometry::TVec3<f32>*)(self + 0x320) = *(JGeometry::TVec3<f32>*)(self + 0xc);
@@ -526,9 +526,9 @@ extern "C" void fn_80170450(char* self)
                 dy = std::fabsf(dy);
                 dx = 0.1f * dx;
                 dy = 0.1f * dy;
-                fn_801F71A4((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
-                fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
-                fn_801F71A4((f32*)(self + 0x27c), 1.0f, 0.1f, 0.1f);
+                ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
+                ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
+                ApproachClamped((f32*)(self + 0x27c), 1.0f, 0.1f, 0.1f);
                 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
                 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
                 if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {

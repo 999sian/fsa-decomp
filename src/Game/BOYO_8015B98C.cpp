@@ -203,7 +203,7 @@ extern "C" s32 fn_801A4F5C(s32, f32*, f32*);
 extern "C" void fn_80134DE4(void*, s32, s32);
 extern "C" void fn_802378AC(s32, f32*);
 extern "C" void Actor_PlaySound(void*, s32, s32);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern void* lbl_8053AAF8;
 extern s32 lbl_804A0228[];
 extern s32 lbl_804A0244[];
@@ -359,8 +359,8 @@ extern "C" void fn_8015BC7C(char* this_) {
             }
             *(s32*)(this_ + 0x98) = *(s32*)(this_ + 0x98) ^ 1;
         }
-        fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x260), 0.3f, 1.0f);
-        fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x264), 0.3f, 1.0f);
+        ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x260), 0.3f, 1.0f);
+        ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x264), 0.3f, 1.0f);
         *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
         break;
     case 2:

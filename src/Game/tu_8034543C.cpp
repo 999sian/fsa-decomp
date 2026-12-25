@@ -66,7 +66,7 @@ extern "C" void fn_8034549C(char* this_) {
     Actor_DrawSprite(this_, lbl_80471FF8, *(s32*)(this_ + 0x24c) + 0x283, &param, -1, sc, sc);
 }
 
-extern "C" void fn_801F71A4(f32* value, f32 target, f32 rate, f32 limit);
+extern "C" void ApproachClamped(f32* value, f32 target, f32 rate, f32 limit);
 extern "C" u8 fn_801F2618(Actor* this_, Vec* push, s32 flag);
 extern "C" u8 fn_802265DC(f32* pos, s32 room, s32 flag);
 extern "C" s32 fn_80346330(u8* this_);
@@ -105,8 +105,8 @@ static inline void tuSetSwimVel(u8* self, f32 speed) {
     *(f32*)(self + 0x40) = speed * JMACosShort(*(u16*)(self + 0x250));
 }
 extern "C" void fn_80345744(u8* self) {
-    fn_801F71A4((f32*)(self + 0x3c), *(f32*)(self + 0x254), lbl_805423B8, *(f32*)(self + 0x260));
-    fn_801F71A4((f32*)(self + 0x40), *(f32*)(self + 0x258), lbl_805423B8, *(f32*)(self + 0x260));
+    ApproachClamped((f32*)(self + 0x3c), *(f32*)(self + 0x254), lbl_805423B8, *(f32*)(self + 0x260));
+    ApproachClamped((f32*)(self + 0x40), *(f32*)(self + 0x258), lbl_805423B8, *(f32*)(self + 0x260));
     ((JGeometry::TVec3f*)(self + 0xc))->add(*(JGeometry::TVec3f*)(self + 0x3c));
     Vec push;
     push.x = push.y = push.z = lbl_805423A0;

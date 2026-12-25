@@ -93,7 +93,7 @@ extern "C" u8 fn_8022E438(s32, u32);
 extern "C" u8 fn_8023B190(s32, void*, s32);
 extern "C" void fn_80238548(s32, s32, void*, s32);
 extern "C" void fn_8030C210(void*, void*);
-extern "C" void fn_801F71A4(void*, f32, f32, f32);
+extern "C" void ApproachClamped(void*, f32, f32, f32);
 extern "C" char lbl_80471840[];
 
 // The mark left where the projectile hits: a particle on the TV, an actor on a GBA.
@@ -276,7 +276,7 @@ extern "C" void fn_80323B68(char* this_) {
         break;
     }
     case 1: {
-        fn_801F71A4(this_ + 0x234, lbl_80541B78, 0.5f, 10.0f);
+        ApproachClamped(this_ + 0x234, lbl_80541B78, 0.5f, 10.0f);
         if (*(u16*)(this_ + 0x94) == 0) {
             u8* emitter = *(u8**)(this_ + 0x26c);
             if (emitter) {

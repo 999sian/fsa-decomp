@@ -43,7 +43,7 @@ extern "C" s32 fn_8023B6CC(s32);
 extern "C" void fn_801F37AC(void*, s32, const JGeometry::TVec3<f32>*, s32, s32, s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" s32 fn_8022E970(s32);
 extern "C" s32 fn_8022CAF8(s32);
@@ -95,9 +95,9 @@ extern "C" void fn_80348B40(u8* p) {
         return;
     }
     if (B(p,0x264)==1 && I(p,0x240)>0) {I(p,0x240)--;return;}
-    fn_801F71A4(&F(p,0x3c),F(p,0x298),lbl_80542488,lbl_80542480);
-    fn_801F71A4(&F(p,0x40),F(p,0x29c),lbl_80542488,lbl_80542480);
-    fn_801F71A4(&F(p,0x44),F(p,0x2a0),lbl_8054248C,lbl_80542490);
+    ApproachClamped(&F(p,0x3c),F(p,0x298),lbl_80542488,lbl_80542480);
+    ApproachClamped(&F(p,0x40),F(p,0x29c),lbl_80542488,lbl_80542480);
+    ApproachClamped(&F(p,0x44),F(p,0x2a0),lbl_8054248C,lbl_80542490);
     if (I(p,0x230)!=2 && I(p,0x230)!=3) V(p,0xc)+=V(p,0x3c);
     if (I(p,0x230)!=4) {
         if (I(p,0x230)!=0) {
@@ -144,8 +144,8 @@ extern "C" void fn_80348B40(u8* p) {
     F(p,0x280)=x;
     F(p,0x284)=F(p,0x25c)*JMath::sincosTable_.cosShort(angle)+F(p,0x26c);
     if (I(p,0x230)==2 || I(p,0x230)==3) {
-        fn_801F71A4(&F(p,0xc),F(p,0x280),lbl_80542488,lbl_8054249C);
-        fn_801F71A4(&F(p,0x10),F(p,0x284),lbl_80542488,lbl_8054249C);
+        ApproachClamped(&F(p,0xc),F(p,0x280),lbl_80542488,lbl_8054249C);
+        ApproachClamped(&F(p,0x10),F(p,0x284),lbl_80542488,lbl_8054249C);
         if (V(p,0x3c).squared()<lbl_805424A0) V(p,0x3c).zero();
     }
     if ((I(p,0x230)==2 || I(p,0x230)==3) && fn_801F2B7C(p,0,-1,1)) {

@@ -185,7 +185,7 @@ extern "C" void fn_80154718(void*);
 extern "C" void fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" void fn_801546BC(void*);
-extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void fn_801545F0(void*, void*);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void* fn_8017EC5C(void*, f32, f32, f32, f32);
@@ -299,9 +299,9 @@ extern "C" void fn_80187530(char* this_) {
         }
     }
     if (*(u32*)(this_ + 0x90) == 0 || *(u32*)(this_ + 0x90) == 1) {
-        fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x2b0), lbl_8053E004, lbl_8053DFF4);
-        fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x2b4), lbl_8053E004, lbl_8053DFF4);
-        fn_801F71A4((f32*)(this_ + 0x14), *(f32*)(this_ + 0x288), lbl_8053E004, *(f32*)(this_ + 0x280));
+        ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x2b0), lbl_8053E004, lbl_8053DFF4);
+        ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x2b4), lbl_8053E004, lbl_8053DFF4);
+        ApproachClamped((f32*)(this_ + 0x14), *(f32*)(this_ + 0x288), lbl_8053E004, *(f32*)(this_ + 0x280));
     }
     fn_801545F0(this_ + 0xc, this_ + 0x3c);
     if (*(void**)(this_ + 0x314) != 0) {
@@ -371,9 +371,9 @@ extern "C" void fn_80187530(char* this_) {
         pos.y -= lbl_8053DFFC;
         fn_8017EB44(&pos);
         fn_8017EB1C(lbl_8053E014);
-        fn_801F71A4((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053E020, lbl_8053E018);
-        fn_801F71A4((f32*)(this_ + 0x2cc), lbl_8053DFF4, lbl_8053E004, lbl_8053E024);
-        fn_801F71A4((f32*)(this_ + 0x2c8), lbl_8053DFF4, lbl_8053E004, lbl_8053E028);
+        ApproachClamped((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053E020, lbl_8053E018);
+        ApproachClamped((f32*)(this_ + 0x2cc), lbl_8053DFF4, lbl_8053E004, lbl_8053E024);
+        ApproachClamped((f32*)(this_ + 0x2c8), lbl_8053DFF4, lbl_8053E004, lbl_8053E028);
         if (*(f32*)(this_ + 0x2c8) >= lbl_8053E02C && *(f32*)(this_ + 0x290) >= lbl_8053E030) {
             fn_8018A684((f32*)(this_ + 0x2c8), fn_8018A5B8(&one.x, lbl_8053DFF4, lbl_8053DFF4, lbl_8053DFF4));
             *(f32*)(this_ + 0x290) = lbl_8053E01C;
@@ -449,9 +449,9 @@ extern "C" void fn_80187530(char* this_) {
                 break;
             }
         }
-        fn_801F71A4((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053E020, lbl_8053E018);
-        fn_801F71A4((f32*)(this_ + 0xc), *(f32*)(this_ + 0x2d4), lbl_8053E020, lbl_8053E018);
-        fn_801F71A4((f32*)(this_ + 0x2ac), lbl_8053DFF4, lbl_8053E028, lbl_8053E028);
+        ApproachClamped((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053E020, lbl_8053E018);
+        ApproachClamped((f32*)(this_ + 0xc), *(f32*)(this_ + 0x2d4), lbl_8053E020, lbl_8053E018);
+        ApproachClamped((f32*)(this_ + 0x2ac), lbl_8053DFF4, lbl_8053E028, lbl_8053E028);
         if (lbl_8053AB80 != 2) break;
         if (*(s32*)(this_ + 0x238) == 0) {
             if (!lbl_80539FBC) {
@@ -510,7 +510,7 @@ extern "C" void fn_80187530(char* this_) {
     case 9: {
         f32 dy;
         f32 dx;
-        fn_801F71A4((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053DFF4, lbl_8053E040);
+        ApproachClamped((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053DFF4, lbl_8053E040);
         if (*(s32*)(this_ + 0x234) == 0) {
             (*(s32*)(this_ + 0x26c))++;
             if (*(s32*)(this_ + 0x26c) > 7) *(s32*)(this_ + 0x26c) = 0;
@@ -609,8 +609,8 @@ extern "C" void fn_80187530(char* this_) {
         fn_801546BC(this_ + 0x3c);
         *(s32*)(this_ + 0x230) = 11;
     case 11:
-        fn_801F71A4((f32*)(this_ + 0xc), *(f32*)(this_ + 0x2d4), lbl_8053E020, lbl_8053E078 * fn_8015436C(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2d4)));
-        fn_801F71A4((f32*)(this_ + 0x10), *(f32*)(this_ + 0x2d8), lbl_8053E020, lbl_8053E078 * fn_8015436C(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x2d8)));
+        ApproachClamped((f32*)(this_ + 0xc), *(f32*)(this_ + 0x2d4), lbl_8053E020, lbl_8053E078 * fn_8015436C(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2d4)));
+        ApproachClamped((f32*)(this_ + 0x10), *(f32*)(this_ + 0x2d8), lbl_8053E020, lbl_8053E078 * fn_8015436C(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x2d8)));
         if (fn_8015436C(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2d4)) > lbl_8053E010) break;
         if (fn_8015436C(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x2d8)) > lbl_8053E010) break;
         *(s32*)(this_ + 0x26c) = 0;
@@ -905,8 +905,8 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x230) = 0x18;
         break;
     case 24:
-        fn_801F71A4((f32*)(this_ + 0x2cc), lbl_8053E018, lbl_8053E004, lbl_8053E024);
-        fn_801F71A4((f32*)(this_ + 0x2c8), lbl_8053DFE8, lbl_8053E004, lbl_8053E028);
+        ApproachClamped((f32*)(this_ + 0x2cc), lbl_8053E018, lbl_8053E004, lbl_8053E024);
+        ApproachClamped((f32*)(this_ + 0x2c8), lbl_8053DFE8, lbl_8053E004, lbl_8053E028);
         if (*(f32*)(this_ + 0x2c8) < lbl_8053E028) {
             fn_8018A684((f32*)(this_ + 0xc), (f32*)(this_ + 0x2e0));
             fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
@@ -1093,7 +1093,7 @@ extern "C" void fn_80187530(char* this_) {
             break;
         }
         if (*(s32*)(this_ + 0x234) != 0 && lbl_8053AB84 != 1) break;
-        fn_801F71A4((f32*)(this_ + 0x290), lbl_8053DFE8, lbl_8053E020, lbl_8053E018);
+        ApproachClamped((f32*)(this_ + 0x290), lbl_8053DFE8, lbl_8053E020, lbl_8053E018);
         if (*(f32*)(this_ + 0x290) < lbl_8053E040) fn_8018A598(this_, 0);
         break;
     case 25:
@@ -1119,8 +1119,8 @@ extern "C" void fn_80187530(char* this_) {
         }
         break;
     case 28:
-        fn_801F71A4((f32*)(this_ + 0x2cc), lbl_8053E018, lbl_8053E004, lbl_8053E024);
-        fn_801F71A4((f32*)(this_ + 0x2c8), lbl_8053DFE8, lbl_8053E004, lbl_8053E028);
+        ApproachClamped((f32*)(this_ + 0x2cc), lbl_8053E018, lbl_8053E004, lbl_8053E024);
+        ApproachClamped((f32*)(this_ + 0x2c8), lbl_8053DFE8, lbl_8053E004, lbl_8053E028);
         if (*(f32*)(this_ + 0x2c8) < lbl_8053E028) {
             if (*(void**)(this_ + 0x314) != 0) {
                 fn_8017EAB4(*(void**)(this_ + 0x314));

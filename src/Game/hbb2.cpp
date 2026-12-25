@@ -174,7 +174,7 @@ extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void Actor_FindNearestPlayer(void* self, s32 room, u16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" Hbb2Vec* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_801F2B7C(void* self, s32 a, s32 holder, s32 b);
-extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 step);
+extern "C" void ApproachClamped(f32* v, f32 target, f32 rate, f32 step);
 extern "C" s32 fn_801F3D94(void* self, s32 a);
 extern "C" s32 fn_801F285C(void* self, s32 a, s32 b, s32 c, s32 idx);
 extern "C" s32 Game_CountActivePlayers(void* game);
@@ -259,7 +259,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
         h->pos.z = sz;
     }
     if (this_->mState == 2) {
-        fn_801F71A4(&this_->mTrailAlpha, 0.0f, 0.3f, 5.0f);
+        ApproachClamped(&this_->mTrailAlpha, 0.0f, 0.3f, 5.0f);
     }
     if (fn_801F3D94(this_, 0) != 0) {
         return;
@@ -284,11 +284,11 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
         }
     }
     if (this_->mHealth > 0 && this_->mState != 0) {
-        fn_801F71A4(&h->pos.x, h->prev.x, 1.0f, this_->mMoveStep);
-        fn_801F71A4(&h->pos.y, h->prev.y, 1.0f, this_->mMoveStep);
-        fn_801F71A4(&this_->mMoveStep, 10.0f, 0.3f, 1.0f);
+        ApproachClamped(&h->pos.x, h->prev.x, 1.0f, this_->mMoveStep);
+        ApproachClamped(&h->pos.y, h->prev.y, 1.0f, this_->mMoveStep);
+        ApproachClamped(&this_->mMoveStep, 10.0f, 0.3f, 1.0f);
     }
-    fn_801F71A4(&h->pos.z, h->prev.z, 0.3f, 1.0f);
+    ApproachClamped(&h->pos.z, h->prev.z, 0.3f, 1.0f);
     h->prev.z = 16.0f;
     fn_801F2B7C(this_, -100, -1, 1);
     Actor_PlaySound(this_, 0x400ec, 0);

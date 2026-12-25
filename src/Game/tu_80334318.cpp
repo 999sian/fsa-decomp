@@ -229,7 +229,7 @@ extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" Vec* GetPlayerPosition();
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
-extern "C" void fn_801F71A4(f32* v, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
 extern "C" void fn_802D79E8(void* m, u32 room, s32 a, f32 b, f32 c);
 extern "C" void Actor_PlaySound(void* a, u32 b, s32 c);
 extern const f32 lbl_80541F90;
@@ -369,8 +369,8 @@ extern "C" void fn_80334A04(u8* p) {
     case 4:
         *(s32*)(p + 0x244) -= 1;
         if (((JGeometry::TVec3<f32>*)(p + 0x3c))->squared() > lbl_80541FA0) {
-            fn_801F71A4((f32*)(p + 0x3c), lbl_80541F70, lbl_80541FA4, lbl_80541FA4);
-            fn_801F71A4((f32*)(p + 0x40), lbl_80541F70, lbl_80541FA4, lbl_80541FA4);
+            ApproachClamped((f32*)(p + 0x3c), lbl_80541F70, lbl_80541FA4, lbl_80541FA4);
+            ApproachClamped((f32*)(p + 0x40), lbl_80541F70, lbl_80541FA4, lbl_80541FA4);
         }
         if (*(s32*)(p + 0x244) <= 0) {
             *(s32*)(p + 0x230) = 0;

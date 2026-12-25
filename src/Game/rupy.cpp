@@ -921,7 +921,7 @@ extern const f32 lbl_80541E18;
 extern "C" u8 fn_801F6758(void* pos, s32 room, f32 r);
 extern "C" void fn_8032B7C0(void* p);
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
-extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F714C(void* a, u16 b, s32 c, s32 d);
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" s32 fn_8022F340(s32 a);
@@ -979,7 +979,7 @@ extern "C" void fn_8032C664(u8* p) {
         if ((u8)fn_8032B0A4(p) != 0) {
             break;
         }
-        fn_801F71A4(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
+        ApproachClamped(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
 { RupyRandomBits bits1; u32* rng=(u32*)lbl_8053AAF8;
  rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
  bits1.word=(rng[45]>>9)|0x3f800000U;
@@ -1144,7 +1144,7 @@ extern "C" void fn_8032C664(u8* p) {
             (*(s32*)(p + 0x274))--;
         }
         if (*(u16*)(p + 0x94) != 0x23 && *(u16*)(p + 0x94) != 0x24) {
-            fn_801F71A4(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
+            ApproachClamped(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
 { RupyRandomBits bits2; u32* rng=(u32*)lbl_8053AAF8;
  rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
  bits2.word=(rng[45]>>9)|0x3f800000U;
@@ -1232,7 +1232,7 @@ extern "C" void fn_8032C664(u8* p) {
  bits5.word=(rng[45]>>9)|0x3f800000U;
             *(s32*)(p + 0x258) += (s32)(lbl_80541DF4 * (bits5.value-1.0f)) + 0x200;
 }
-            fn_801F71A4(p + 0x14, lbl_80541D98 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x258) >> 5].first + lbl_80541DF8, lbl_80541DAC, lbl_80541DBC);
+            ApproachClamped(p + 0x14, lbl_80541D98 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x258) >> 5].first + lbl_80541DF8, lbl_80541DAC, lbl_80541DBC);
             if (*(f32*)(p + 0x14) < lbl_80541DF8) {
                 break;
             }

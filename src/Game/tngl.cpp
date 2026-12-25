@@ -53,7 +53,7 @@ extern "C" s32 fn_80237810(s32 i);
 extern "C" s32 fn_80237774(s32 i);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
-extern "C" void fn_801F71A4(void* box, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* box, f32 a, f32 b, f32 c);
 extern "C" s32 fn_80388CAC(s32 handle, void* room);
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void fn_80384C58(s32 handle, void* room);
@@ -117,7 +117,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
             int i;
             for (i = 0; i < 4; i++) {
                 for (i = 0, q = this_; i < 4; i++, q += 0xc) {
-                    fn_801F71A4(q + 0x264, GetPlayerPosition(i)->y, lbl_80543594, lbl_80543590);
+                    ApproachClamped(q + 0x264, GetPlayerPosition(i)->y, lbl_80543594, lbl_80543590);
                 }
             }
         }

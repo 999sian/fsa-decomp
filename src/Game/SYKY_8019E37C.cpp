@@ -63,7 +63,7 @@ extern const f32 lbl_8053E494;
 extern const f32 lbl_8053E498;
 extern const f32 lbl_8053E49C;
 extern const f32 lbl_8053E4A0;
-extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern const f32 lbl_8053E4AC;
 extern const f32 lbl_8053E4B0;
 extern const f32 lbl_8053E4B4;
@@ -225,8 +225,8 @@ extern "C" void fn_8019E910(u8* p) {
         fn_8019EC04(p);
         break;
     case 4:
-        fn_801F71A4(p + 0x3c, *(f32*)(p + 0x2a0), lbl_8053E46C, lbl_8053E460);
-        fn_801F71A4(p + 0x40, *(f32*)(p + 0x2a4), lbl_8053E46C, lbl_8053E460);
+        ApproachClamped(p + 0x3c, *(f32*)(p + 0x2a0), lbl_8053E46C, lbl_8053E460);
+        ApproachClamped(p + 0x40, *(f32*)(p + 0x2a4), lbl_8053E46C, lbl_8053E460);
         JMathInlineVEC::PSVECAdd((Vec*)(p + 0xc), (Vec*)(p + 0x3c), (Vec*)(p + 0xc));
         if (!(*(s32*)(p + 0x198) & 1)) {
             *(f32*)(p + 0x294) += lbl_8053E470;
@@ -257,7 +257,7 @@ extern "C" void fn_8019E910(u8* p) {
             }
             break;
         }
-        fn_801F71A4(p + 0x298, lbl_8053E460, lbl_8053E46C, lbl_8053E480);
+        ApproachClamped(p + 0x298, lbl_8053E460, lbl_8053E46C, lbl_8053E480);
         if (*(f32*)(p + 0x298) < lbl_8053E460) {
             *(u8*)(p + 0x11c) = 0;
         }
@@ -266,8 +266,8 @@ extern "C" void fn_8019E910(u8* p) {
 }
 #pragma opt_common_subs reset
 extern "C" void fn_8019EC04(u8* p) {
-    fn_801F71A4(p + 0x3c, *(f32*)(p + 0x2a0), lbl_8053E46C, lbl_8053E460);
-    fn_801F71A4(p + 0x40, *(f32*)(p + 0x2a4), lbl_8053E46C, lbl_8053E460);
+    ApproachClamped(p + 0x3c, *(f32*)(p + 0x2a0), lbl_8053E46C, lbl_8053E460);
+    ApproachClamped(p + 0x40, *(f32*)(p + 0x2a4), lbl_8053E46C, lbl_8053E460);
     *(s32*)(p + 0x108) = 10000;
     JMathInlineVEC::PSVECAdd((Vec*)(p + 0xc), (Vec*)(p + 0x3c), (Vec*)(p + 0xc));
     if (*(s32*)(p + 0x98) == 0) {
@@ -293,8 +293,8 @@ extern "C" void fn_8019EC04(u8* p) {
         }
         break;
     case 15:
-        fn_801F71A4(p + 0x290, lbl_8053E460, lbl_8053E49C, lbl_8053E4A0);
-        fn_801F71A4(p + 0x10, *(f32*)(p + 0x29c), lbl_8053E46C, lbl_8053E474);
+        ApproachClamped(p + 0x290, lbl_8053E460, lbl_8053E49C, lbl_8053E4A0);
+        ApproachClamped(p + 0x10, *(f32*)(p + 0x29c), lbl_8053E46C, lbl_8053E474);
         if (*(s32*)(p + 0x238) == 0) {
             *(s32*)(p + 0x238) = 2;
             *(s32*)(p + 0x264) += 1;
@@ -333,8 +333,8 @@ extern "C" void fn_8019EE74(u8* actor) {
     hitBox.set(*(JGeometry::TBox2<f32>*)(arrow + 0x60));
     contactPosition.set(*(f32*)(arrow + 0xc), *(f32*)(arrow + 0x10));
     hitBox.addPos(*(JGeometry::TVec2<f32>*)(arrow + 0xc));
-    fn_801F71A4(arrow + 0x3c, *(f32*)(arrow + 0x2a0), lbl_8053E46C, lbl_8053E460);
-    fn_801F71A4(arrow + 0x40, *(f32*)(arrow + 0x2a4), lbl_8053E46C, lbl_8053E460);
+    ApproachClamped(arrow + 0x3c, *(f32*)(arrow + 0x2a0), lbl_8053E46C, lbl_8053E460);
+    ApproachClamped(arrow + 0x40, *(f32*)(arrow + 0x2a4), lbl_8053E46C, lbl_8053E460);
     JMathInlineVEC::PSVECAdd((Vec*)(arrow + 0xc), (Vec*)(arrow + 0x3c), (Vec*)(arrow + 0xc));
     switch (*(s32*)(arrow + 0x230)) {
     case SYKY_FLIGHT_START:

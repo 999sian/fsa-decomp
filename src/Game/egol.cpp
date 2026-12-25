@@ -76,7 +76,7 @@ static inline f32 egolLerp(f32 a, f32 b, f32 t) {
 extern "C" int fn_801F3D94(char* this_, s32 flag);
 extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
 extern "C" void fn_801EF510(char* this_);
-extern "C" void fn_801F71A4(void* vec, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* vec, f32 a, f32 b, f32 c);
 extern "C" int fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 idx);
 extern "C" u8 fn_80237948(s32 idx, f32* pt);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
@@ -102,8 +102,8 @@ extern "C" void fn_801AFD54(char* this_) {
         return;
     }
     fn_801EF510(this_);
-    fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x25c), 0.3f, 1.0f);
-    fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x260), 0.3f, 1.0f);
+    ApproachClamped(this_ + 0x3c, *(f32*)(this_ + 0x25c), 0.3f, 1.0f);
+    ApproachClamped(this_ + 0x40, *(f32*)(this_ + 0x260), 0.3f, 1.0f);
     *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
     for (i = 0; i < 4; i++) {
         s32 r = fn_801F285C(this_, 0, 0, 0, i);

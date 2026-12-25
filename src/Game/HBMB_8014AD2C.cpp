@@ -249,7 +249,7 @@ extern "C" void fn_8014AFB4(u8* bomb) {
 extern "C" f32* fn_8023E7B0(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
-extern "C" void fn_801F71A4(f32* p, f32 target, f32 rate, f32 max);
+extern "C" void ApproachClamped(f32* p, f32 target, f32 rate, f32 max);
 extern "C" void fn_80230FD0(s32 player, s32 code);
 extern "C" u8 fn_8023F264(s32 player);
 extern "C" u8 fn_80239C00(s32 player, void* box, s32 room);
@@ -486,7 +486,7 @@ extern "C" void fn_8014B49C(u8* this_) {
         break;
     case 10:
         if (*(s32*)(this_ + 0x258) == 0 && *(f32*)(this_ + 0x274) < 0.98f) {
-            fn_801F71A4((f32*)(this_ + 0x274), 1.0f, 0.4f, 0.4f);
+            ApproachClamped((f32*)(this_ + 0x274), 1.0f, 0.4f, 0.4f);
             break;
         }
         if (*(s32*)(this_ + 0x258) == 0) {
@@ -511,8 +511,8 @@ extern "C" void fn_8014B49C(u8* this_) {
                 *(f32*)(this_ + 0x40) = 0.0f;
                 *(f32*)(this_ + 0x3c) = 0.0f;
             } else {
-                fn_801F71A4((f32*)(this_ + 0x3c), 0.0f, 0.3f, 0.2f);
-                fn_801F71A4((f32*)(this_ + 0x40), 0.0f, 0.3f, 0.2f);
+                ApproachClamped((f32*)(this_ + 0x3c), 0.0f, 0.3f, 0.2f);
+                ApproachClamped((f32*)(this_ + 0x40), 0.0f, 0.3f, 0.2f);
                 if ((f32)__fabs(*(f32*)(this_ + 0x3c)) < 0.1f && (f32)__fabs(*(f32*)(this_ + 0x40)) < 0.1f) {
                     *(f32*)(this_ + 0x3c) = 0.0f;
                     *(f32*)(this_ + 0x40) = 0.0f;
@@ -744,9 +744,9 @@ extern "C" void fn_8014B49C(u8* this_) {
             (*(HBMBEmitter**)(this_ + 0x298))->becomeInvalidEmitter();
             *(s32*)(this_ + 0x298) = 0;
         }
-        fn_801F71A4((f32*)(this_ + 0xc), *(f32*)(this_ + 0x284), 0.1f, 1.0f);
-        fn_801F71A4((f32*)(this_ + 0x10), *(f32*)(this_ + 0x288), 0.1f, 1.0f);
-        fn_801F71A4((f32*)(this_ + 0x274), 0.0f, 0.1f, 0.1f);
+        ApproachClamped((f32*)(this_ + 0xc), *(f32*)(this_ + 0x284), 0.1f, 1.0f);
+        ApproachClamped((f32*)(this_ + 0x10), *(f32*)(this_ + 0x288), 0.1f, 1.0f);
+        ApproachClamped((f32*)(this_ + 0x274), 0.0f, 0.1f, 0.1f);
         *(f32*)(this_ + 0x278) += 0.5f;
         if (*(f32*)(this_ + 0x274) < 0.1f) {
             if (*(u32*)(this_ + 0x290) != 0) {

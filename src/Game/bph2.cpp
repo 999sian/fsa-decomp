@@ -251,7 +251,7 @@ extern "C" void fn_8018A930(char* this_) {
 
 extern "C" void fn_8017EC5C(void* p, f32 l, f32 t, f32 r, f32 b);
 extern "C" void fn_8017ECC0(void);
-extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_8018E964(void* thisPtr, f32 a, f32 b);
 extern "C" void fn_8017EC70(void* p, f32 a);
 extern "C" void fn_8017EC38(void* dst, void* src);
@@ -405,7 +405,7 @@ extern "C" void fn_8018AFFC(char* this_) {
 
     spC = -1;
     flag = 0;
-    fn_801F71A4(this_ + 0x294, *(f32*)(this_ + 0x298), lbl_8053E110, lbl_8053E114);
+    ApproachClamped(this_ + 0x294, *(f32*)(this_ + 0x298), lbl_8053E110, lbl_8053E114);
     *(s32*)(this_ + 0x108) = 0x2710;
     if (*(s32*)(this_ + 0x26c) == 0) {
         fn_8017ECC0();
@@ -446,19 +446,19 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x230) = 0x1f;
         return;
     }
-    fn_801F71A4(this_ + 0x2d0, *(f32*)(this_ + 0x2dc), lbl_8053E12C, lbl_8053E130);
-    fn_801F71A4(this_ + 0x2d4, *(f32*)(this_ + 0x2e0), lbl_8053E12C, lbl_8053E130);
-    fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x2ac), lbl_8053E134, *(f32*)(this_ + 0x2b8));
-    fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x2b0), lbl_8053E134, *(f32*)(this_ + 0x2bc));
-    fn_801F71A4(this_ + 0x2b8, lbl_8053E0D0, lbl_8053E134, lbl_8053E134);
-    fn_801F71A4(this_ + 0x2bc, lbl_8053E0D0, lbl_8053E134, lbl_8053E134);
+    ApproachClamped(this_ + 0x2d0, *(f32*)(this_ + 0x2dc), lbl_8053E12C, lbl_8053E130);
+    ApproachClamped(this_ + 0x2d4, *(f32*)(this_ + 0x2e0), lbl_8053E12C, lbl_8053E130);
+    ApproachClamped(this_ + 0x3c, *(f32*)(this_ + 0x2ac), lbl_8053E134, *(f32*)(this_ + 0x2b8));
+    ApproachClamped(this_ + 0x40, *(f32*)(this_ + 0x2b0), lbl_8053E134, *(f32*)(this_ + 0x2bc));
+    ApproachClamped(this_ + 0x2b8, lbl_8053E0D0, lbl_8053E134, lbl_8053E134);
+    ApproachClamped(this_ + 0x2bc, lbl_8053E0D0, lbl_8053E134, lbl_8053E134);
     if (*(s32*)(this_ + 0x26c) == 0) {
         *(f32*)(this_ + 0x2b4) = lbl_8053E138 * fn_801544E4(*(s16*)(this_ + 0x278)) + lbl_8053E128;
         *(s16*)(this_ + 0x278) += 0x300;
         *(f32*)(this_ + 0x28c) = fn_801544FC((s16)*(s32*)(this_ + 0x250));
         *(s32*)(this_ + 0x250) += *(s32*)(this_ + 0x274);
-        fn_801F71A4(this_ + 0x280, *(f32*)(this_ + 0x284), lbl_8053E0E8, lbl_8053E130);
-        fn_801F71A4(this_ + 0x14, *(f32*)(this_ + 0x2b4), lbl_8053E12C, *(f32*)(this_ + 0x2c0));
+        ApproachClamped(this_ + 0x280, *(f32*)(this_ + 0x284), lbl_8053E0E8, lbl_8053E130);
+        ApproachClamped(this_ + 0x14, *(f32*)(this_ + 0x2b4), lbl_8053E12C, *(f32*)(this_ + 0x2c0));
     }
     fn_801545F0(this_ + 0xc, this_ + 0x3c);
     if (*(s32*)(this_ + 0x26c) == 0) {
@@ -572,7 +572,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x230) = 2;
     case 2:
         dx = *(f32*)(this_ + 0x2a4) - lbl_8053E14C;
-        fn_801F71A4(this_ + 0x10, dx, lbl_8053E110, lbl_8053E0D0);
+        ApproachClamped(this_ + 0x10, dx, lbl_8053E110, lbl_8053E0D0);
         if (fn_8015436C(*(f32*)(this_ + 0x10) - dx) > lbl_8053E0D0) {
             *(s32*)(this_ + 0x238) = 0x28;
             break;
@@ -866,8 +866,8 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0xd:
         if (fn_8018DA6C(this_) != 0) break;
         dy = *(f32*)(this_ + 0x2a4) - lbl_8053E14C;
-        fn_801F71A4(this_ + 0x10, dy, lbl_8053E110, lbl_8053E0D0);
-        fn_801F71A4(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E110, lbl_8053E0D0);
+        ApproachClamped(this_ + 0x10, dy, lbl_8053E110, lbl_8053E0D0);
+        ApproachClamped(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E110, lbl_8053E0D0);
         if (fn_8015436C(*(f32*)(this_ + 0x10) - dy) > lbl_8053E0D0 ||
             fn_8015436C(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2a0)) > lbl_8053E0D0) {
             *(s32*)(this_ + 0x238) = 0x28;
@@ -912,8 +912,8 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x230) = 0x10;
     case 0x10:
         dy = *(f32*)(this_ + 0x2a4) - lbl_8053E14C;
-        fn_801F71A4(this_ + 0x10, dy, lbl_8053E0E8, lbl_8053E188);
-        fn_801F71A4(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E0E8, lbl_8053E188);
+        ApproachClamped(this_ + 0x10, dy, lbl_8053E0E8, lbl_8053E188);
+        ApproachClamped(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E0E8, lbl_8053E188);
         if (fn_8015436C(*(f32*)(this_ + 0x10) - dy) > lbl_8053E0D0) break;
         if (fn_8015436C(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2a0)) > lbl_8053E0D0) break;
         bph2_setAnim(this_, 5);
@@ -980,9 +980,9 @@ extern "C" void fn_8018AFFC(char* this_) {
                 fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
                 sp44.x -= lbl_8053E190;
                 sp44.y -= lbl_8053E11C;
-                fn_801F71A4(this_ + 0x2c4, sp44.x, lbl_8053E134, *(f32*)(this_ + 0x290));
-                fn_801F71A4(this_ + 0x2c8, sp44.y, lbl_8053E134, *(f32*)(this_ + 0x290));
-                fn_801F71A4(this_ + 0x2cc, sp44.z, lbl_8053E134, *(f32*)(this_ + 0x290));
+                ApproachClamped(this_ + 0x2c4, sp44.x, lbl_8053E134, *(f32*)(this_ + 0x290));
+                ApproachClamped(this_ + 0x2c8, sp44.y, lbl_8053E134, *(f32*)(this_ + 0x290));
+                ApproachClamped(this_ + 0x2cc, sp44.z, lbl_8053E134, *(f32*)(this_ + 0x290));
                 dy = *(f32*)(this_ + 0x2c8) - sp44.y;
                 dx = *(f32*)(this_ + 0x2c4) - sp44.x;
                 dz = *(f32*)(this_ + 0x2cc) - sp44.z;
@@ -994,9 +994,9 @@ extern "C" void fn_8018AFFC(char* this_) {
                     if (fn_8023F264(i) && fn_8015461C(this_) == fn_8023DE58(i) && IsPlayerLinked(i) &&
                         *(s32*)(this_ + 0x254) == GetPlayerLinkTargetIndex(i)) {
                         fn_8018E8C0(&sp38.x, GetPlayerPosition(i));
-                        fn_801F71A4(&sp38.x, sp44.x, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
-                        fn_801F71A4(&sp38.y, sp44.y, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
-                        fn_801F71A4(&sp38.z, sp44.z, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
+                        ApproachClamped(&sp38.x, sp44.x, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
+                        ApproachClamped(&sp38.y, sp44.y, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
+                        ApproachClamped(&sp38.z, sp44.z, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                         fn_80230498(i, &sp38, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
                     }
                 }
@@ -1046,9 +1046,9 @@ extern "C" void fn_8018AFFC(char* this_) {
             if (i != *(s32*)(this_ + 0x254) && fn_8023F264(i) && IsPlayerLinked(i) &&
                 *(s32*)(this_ + 0x254) == GetPlayerLinkTargetIndex(i)) {
                 fn_8018E8C0(&sp38.x, GetPlayerPosition(i));
-                fn_801F71A4(&sp38.x, *(f32*)(this_ + 0x2c4), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
-                fn_801F71A4(&sp38.y, *(f32*)(this_ + 0x2c8), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
-                fn_801F71A4(&sp38.z, *(f32*)(this_ + 0x2cc), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
+                ApproachClamped(&sp38.x, *(f32*)(this_ + 0x2c4), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
+                ApproachClamped(&sp38.y, *(f32*)(this_ + 0x2c8), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
+                ApproachClamped(&sp38.z, *(f32*)(this_ + 0x2cc), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                 fn_80230498(i, &sp38, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
             }
         }
@@ -1058,8 +1058,8 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x230) = 0x17;
     case 0x17:
         if (*(s32*)(this_ + 0x258) == 0) {
-            fn_801F71A4(this_ + 0x10, *(f32*)(this_ + 0x2a4), lbl_8053E12C, lbl_8053E18C);
-            fn_801F71A4(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E12C, lbl_8053E18C);
+            ApproachClamped(this_ + 0x10, *(f32*)(this_ + 0x2a4), lbl_8053E12C, lbl_8053E18C);
+            ApproachClamped(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E12C, lbl_8053E18C);
             if (fn_8015436C(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x2a4)) > lbl_8053E0D0) break;
             if (fn_8015436C(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2a0)) > lbl_8053E0D0) break;
             *(s32*)(this_ + 0x258) = 1;
@@ -1095,8 +1095,8 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x230) = 0x18;
         break;
     case 0x18:
-        fn_801F71A4(this_ + 0x10, *(f32*)(this_ + 0x2a4) - lbl_8053E0CC, lbl_8053E12C, lbl_8053E18C);
-        fn_801F71A4(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E12C, lbl_8053E18C);
+        ApproachClamped(this_ + 0x10, *(f32*)(this_ + 0x2a4) - lbl_8053E0CC, lbl_8053E12C, lbl_8053E18C);
+        ApproachClamped(this_ + 0xc, *(f32*)(this_ + 0x2a0), lbl_8053E12C, lbl_8053E18C);
         if (fn_8015436C(*(f32*)(this_ + 0x10) - (*(f32*)(this_ + 0x2a4) - lbl_8053E0CC)) > lbl_8053E0D0) break;
         if (fn_8015436C(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2a0)) > lbl_8053E0D0) break;
         if (lbl_80539FCC == 0xa) {

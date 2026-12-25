@@ -130,7 +130,7 @@ extern "C" void* GetActorPool(void);
 extern "C" LimtActor* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_8023F264(s32 id);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 id);
-extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 
 static inline void limtKill(LimtActor* p) { p->mActiveFlag = 0; }
 
@@ -194,7 +194,7 @@ extern "C" void fn_8043875C(LimtActor* this_) {
                 this_->mBaseScaleY = 0.5f;
                 this_->mBaseScaleZ = 0.5f;
             }
-            fn_801F71A4(&this_->mScaleX, this_->mBaseScaleX, 0.2f, 0.4f);
+            ApproachClamped(&this_->mScaleX, this_->mBaseScaleX, 0.2f, 0.4f);
             this_->mScaleY = this_->mScaleX;
         }
         this_->mPos.x = x;

@@ -82,9 +82,7 @@ extern "C" void fn_8017EF98(u8* p) {
     f32 m[3][4];
     JGeometry::TVec3<f32> pos=*(JGeometry::TVec3<f32>*)(p+0xc);
     m[0][3]=0.0f;m[1][3]=0.0f;m[2][3]=0.0f;
-    if(*(s32*)(p+0x230)!=0 && *(s32*)(p+0x230)!=1 && *(s32*)(p+0x230)!=23) {
-    if(*(u32*)(p+0x90)==1) {} else {
-    
+    if(*(s32*)(p+0x230)==0 || *(s32*)(p+0x230)==1 || *(s32*)(p+0x230)==23 || *(u32*)(p+0x90)==1) return;
     f32 offset;
     if(*(u32*)(p+0x90)==2 || *(u32*)(p+0x90)==3) {
         if(*(u16*)(p+0x94)==0) return;
@@ -167,6 +165,7 @@ extern "C" void fn_8017EF98(u8* p) {
     grokRotation(m,1.0f,1.0f,1.0f);
     frame=*(s32*)(p+0x26c);index=frame;
     if(lbl_80539F98<=0) index=frame+14;
+    void* texture2;
     if(*(s32*)(p+0x230)!=9 && *(s32*)(p+0x230)!=15) {
         if(*(s32*)(p+0x230)==12) {
             if(frame==12) index=28;
@@ -174,11 +173,11 @@ extern "C" void fn_8017EF98(u8* p) {
         }
         s32 byteIndex=index*4;
         const char* const* names=t->normal;
-        texture=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));const f32* offsets=t->normalY;
+        texture2=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));const f32* offsets=t->normalY;
         offset=*(const f32*)((u32)offsets+byteIndex);
     } else { s32 byteIndex=index*4;
         const char* const* names=t->special;
-        texture=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));const f32* offsets=t->specialY;
+        texture2=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));const f32* offsets=t->specialY;
         offset=*(const f32*)((u32)offsets+byteIndex); }
     rec.b1d=1;
     if(*(s32*)(p+0x230)!=15) rec.b1f=0;
@@ -186,8 +185,7 @@ extern "C" void fn_8017EF98(u8* p) {
     if(*(s32*)(p+0x98)==0) grokRotation(m,-1.0f,1.0f,1.0f);
     rec.w18=m;
     if(lbl_80539F98<=0) rec.w30=17;
-    fn_801EFD34(p,texture,&rec,-1,0.0f,-8.0f+offset,0.0f);
-}}
+    fn_801EFD34(p,texture2,&rec,-1,0.0f,-8.0f+offset,0.0f);
 }
 #pragma opt_strength_reduction reset
 #pragma opt_propagation reset
@@ -207,7 +205,7 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
-extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" s32 Game_CountActivePlayers(u8* p);
 extern "C" void fn_80182640(void* thisObj, f32 x, f32 y, f32 z);
 extern "C" void fn_80182650(void* thisObj, f32 x, f32 y, f32 z);
@@ -362,9 +360,9 @@ extern "C" void fn_8017FB10(u8* self) {
         *(s32*)(self + 0x230) = 8;
     }
     if (*(s32*)(self + 0x230) != 9 && *(s32*)(self + 0x230) != 11 && *(s32*)(self + 0x230) != 12 && *(s32*)(self + 0x230) != 21 && *(s32*)(self + 0x230) != 15 && *(s32*)(self + 0x230) != 25) {
-        fn_801F71A4(self + 0x3c, *(f32*)(self + 0x27c), 0.3f, 1.0f);
-        fn_801F71A4(self + 0x40, *(f32*)(self + 0x280), 0.3f, 1.0f);
-        fn_801F71A4(self + 0x14, *(f32*)(self + 0x308), 0.5f, 6.0f);
+        ApproachClamped(self + 0x3c, *(f32*)(self + 0x27c), 0.3f, 1.0f);
+        ApproachClamped(self + 0x40, *(f32*)(self + 0x280), 0.3f, 1.0f);
+        ApproachClamped(self + 0x14, *(f32*)(self + 0x308), 0.5f, 6.0f);
     }
     fn_801545F0(self + 0xc, self + 0x3c);
     if (*(u32*)(self + 0x90) == 0) {
@@ -704,12 +702,12 @@ extern "C" void fn_8017FB10(u8* self) {
                 } else {
                     *(f32*)(self + 0x27c) = -3.5f;
                 }
-                fn_801F71A4(self + 0x3c, *(f32*)(self + 0x27c), 0.1f, 1.0f);
+                ApproachClamped(self + 0x3c, *(f32*)(self + 0x27c), 0.1f, 1.0f);
             }
         }
         if (*(s32*)(self + 0x238) != 0) {
-            fn_801F71A4(self + 0x3c, 0.0f, 0.1f, 1.0f);
-            fn_801F71A4(self + 0x40, 0.0f, 0.1f, 1.0f);
+            ApproachClamped(self + 0x3c, 0.0f, 0.1f, 1.0f);
+            ApproachClamped(self + 0x40, 0.0f, 0.1f, 1.0f);
         }
         if (lbl_80539F98 > 0 && *(f32*)(self + 0x3c)) {
             s32 id = *(s32*)(self + 0x274);
@@ -809,9 +807,9 @@ extern "C" void fn_8017FB10(u8* self) {
         v50[0] = (*(s32*)(self + 0x98) != 0) ? v50[0] + reach : v50[0] - reach;
         v50[1] += 16.0f;
         v50[2] += 10.0f;
-        fn_801F71A4(self + 0xc, v50[0], 1.0f, 5.0f);
-        fn_801F71A4(self + 0x10, v50[1], 1.0f, 5.0f);
-        fn_801F71A4(self + 0x14, v50[2], 1.0f, 5.0f);
+        ApproachClamped(self + 0xc, v50[0], 1.0f, 5.0f);
+        ApproachClamped(self + 0x10, v50[1], 1.0f, 5.0f);
+        ApproachClamped(self + 0x14, v50[2], 1.0f, 5.0f);
         if ((f32)fabs(*(f32*)(self + 0xc) - v50[0]) < 2.0f && (f32)fabs(*(f32*)(self + 0x14) - v50[2]) < 1.0f) {
             fn_80182674(v50, (f32*)(a + 0xc));
             fn_802D79E8(fn_802D6A9C(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
@@ -896,9 +894,9 @@ extern "C" void fn_8017FB10(u8* self) {
                 *(f32*)(self + 0x314) = 0.1f;
             }
         }
-        fn_801F71A4(self + 0xc, *(f32*)(self + 0x288), *(f32*)(self + 0x314), 10.0f);
-        fn_801F71A4(self + 0x10, *(f32*)(self + 0x28c), *(f32*)(self + 0x314), 10.0f);
-        fn_801F71A4(self + 0x14, *(f32*)(self + 0x308), *(f32*)(self + 0x314), 10.0f);
+        ApproachClamped(self + 0xc, *(f32*)(self + 0x288), *(f32*)(self + 0x314), 10.0f);
+        ApproachClamped(self + 0x10, *(f32*)(self + 0x28c), *(f32*)(self + 0x314), 10.0f);
+        ApproachClamped(self + 0x14, *(f32*)(self + 0x308), *(f32*)(self + 0x314), 10.0f);
         break;
     case 16:
         if (lbl_8053AB74 == 1) {
@@ -1090,7 +1088,7 @@ extern "C" void fn_8017FB10(u8* self) {
             if (*(s32*)(self + 0x98) == 0) {
                 off = -80.0f;
             }
-            fn_801F71A4(self + 0xc, *(f32*)(self + 0x288) + off, 1.0f, 10.0f);
+            ApproachClamped(self + 0xc, *(f32*)(self + 0x288) + off, 1.0f, 10.0f);
             if ((f32)fabs(*(f32*)(self + 0xc) - (*(f32*)(self + 0x288) + off)) < 1.0f) {
                 lbl_8053AB70 = *(s32*)(self + 0x250);
                 *(s32*)(self + 0x230) = 17;
@@ -1110,7 +1108,7 @@ extern "C" void fn_8017FB10(u8* self) {
             }
         }
         if (*(s32*)(self + 0x238) != 0) {
-            fn_801F71A4(self + 0x310, 255.0f, 0.3f, 10.0f);
+            ApproachClamped(self + 0x310, 255.0f, 0.3f, 10.0f);
         }
         if (*(s32*)(self + 0x238) == 1) {
             self[0x11c] = 0;
@@ -1194,7 +1192,7 @@ extern "C" void fn_8017FB10(u8* self) {
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
-extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
+extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 lbl_804A1440[];
 
@@ -1281,7 +1279,7 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 direction, s32 mode) {
                         frame = 0;
                         pose = GROK_PLAYER_UP;
                     }
-                    fn_801F71A4(&self->pos[i].y, self->dest[i].y, 0.3f, 1.0f);
+                    ApproachClamped(&self->pos[i].y, self->dest[i].y, 0.3f, 1.0f);
                     if (self->active[i] == 0) {
                         f32 dx = GetPlayerPosition(i)[0] - self->x;
                         if (std::sqrtf(dx * dx) < 128.0f) {

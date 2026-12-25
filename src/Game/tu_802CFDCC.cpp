@@ -122,7 +122,7 @@ extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801F7A08(void* a, u32 b);
 extern "C" void fn_801F35AC(Actor* a);
-extern "C" void fn_801F71A4(void* a, f32 b, f32 c, f32 d);
+extern "C" void ApproachClamped(void* a, f32 b, f32 c, f32 d);
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
@@ -293,7 +293,7 @@ extern "C" void fn_802D010C(Actor* actor) {
                 spawner->field_268--;
             }
         }
-        fn_801F71A4(&spawner->field_270, 255.0f, 0.9f, 20.0f);
+        ApproachClamped(&spawner->field_270, 255.0f, 0.9f, 20.0f);
         break;
     case SPAWNER_TRACKING:
         for (spawnIndex = 0; spawnIndex < spawner->field_244 + 1; spawnIndex++) {

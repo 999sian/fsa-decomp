@@ -519,7 +519,7 @@ extern char* lbl_8053AAF8;
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
-extern "C" void fn_801F71A4(f32* v, f32 target, f32 a, f32 b);
+extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
 extern "C" s32 fn_80239A74(f32* box, s32 room, s32 dir, s32 a, s32 b);
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" void fn_80230FD0(s32 i, s32 v);
@@ -640,11 +640,11 @@ extern "C" void fn_802BB468(char* p) {
         t = *(s32*)(p + 0x264);
         if (t == 0 || t == 3 || t == 4) {
             if (*(u8*)(p + 0x293) == 0) {
-                fn_801F71A4((f32*)(p + 0x3c), *(f32*)(p + 0x23c), lbl_80540B88, lbl_80540B68);
-                fn_801F71A4((f32*)(p + 0x40), *(f32*)(p + 0x240), lbl_80540B88, lbl_80540B68);
+                ApproachClamped((f32*)(p + 0x3c), *(f32*)(p + 0x23c), lbl_80540B88, lbl_80540B68);
+                ApproachClamped((f32*)(p + 0x40), *(f32*)(p + 0x240), lbl_80540B88, lbl_80540B68);
             } else {
-                fn_801F71A4((f32*)(p + 0x3c), lbl_80540B58, lbl_80540B8C, lbl_80540B88);
-                fn_801F71A4((f32*)(p + 0x40), lbl_80540B58, lbl_80540B8C, lbl_80540B88);
+                ApproachClamped((f32*)(p + 0x3c), lbl_80540B58, lbl_80540B8C, lbl_80540B88);
+                ApproachClamped((f32*)(p + 0x40), lbl_80540B58, lbl_80540B8C, lbl_80540B88);
             }
             *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
         }

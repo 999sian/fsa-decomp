@@ -7,7 +7,7 @@
 struct Actor;
 extern "C" f32 sincosTable___5JMath[];
 extern const f32 lbl_80541C28, lbl_80541C30, lbl_80541C34, lbl_80541C38, lbl_80541C3C, lbl_80541C40, lbl_80541C44, lbl_80541C48, lbl_80541C4C, lbl_80541C50, lbl_80541C54, lbl_80541C58;
-extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 limit);
+extern "C" void ApproachClamped(f32* v, f32 target, f32 rate, f32 limit);
 extern "C" s32 fn_8023AF14(f32* box, s32 room, f32 f, s32 flag);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_8023C830(s32 i);
@@ -73,9 +73,9 @@ extern "C" void fn_80326C5C(char* self) {
     s32 room;
     u32* rng;
 
-    fn_801F71A4((f32*)(actor + 0x3c), motion->targetVX, lbl_80541C34, lbl_80541C38);
-    fn_801F71A4((f32*)(actor + 0x40), motion->targetVY, lbl_80541C34, lbl_80541C38);
-    fn_801F71A4((f32*)(actor + 0x14), motion->targetZ, lbl_80541C3C, lbl_80541C38);
+    ApproachClamped((f32*)(actor + 0x3c), motion->targetVX, lbl_80541C34, lbl_80541C38);
+    ApproachClamped((f32*)(actor + 0x40), motion->targetVY, lbl_80541C34, lbl_80541C38);
+    ApproachClamped((f32*)(actor + 0x14), motion->targetZ, lbl_80541C3C, lbl_80541C38);
     *(JGeometry::TVec3<f32>*)(actor + 0xc) += *(JGeometry::TVec3<f32>*)(actor + 0x3c);
 
     emitter = *(char**)(actor + 0x264);
