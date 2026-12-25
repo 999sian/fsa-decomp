@@ -51,6 +51,10 @@ struct EzryGameInfo {
     u8 count;
 };
 
+static inline void ezrySightSe(u8* g) {
+    fn_8043D67C(lbl_8053AED0, 0x339, 0, g[0x24f]);
+}
+
 struct EzryRandom {
     u32 seed;
     u32 get() {
@@ -522,11 +526,10 @@ extern "C" void fn_80161290(char* p) {
     if (st == 0 || st == 5) {
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
             u8* e = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
-            u8 f = e[0x87];
-            if (!(f & 1)) {
-                u8* g = lbl_80529DEC;
-                e[0x87] = f | 1;
-                fn_8043D67C(lbl_8053AED0, 0x339, 0, g[0x24f]);
+            if (!(e[0x87] & 1)) {
+                e[0x87] |= 1;
+                EzryGameInfo* g = (EzryGameInfo*)lbl_80529DEC;
+                fn_8043D67C(lbl_8053AED0, 0x339, 0, g->count);
             }
         }
     }
