@@ -894,8 +894,7 @@ extern "C" void fn_80122E34(u8* self, f32* x, f32* y, s32* player) {
     if (((CompanionCalls*)self)->v47()) {
         offset = lbl_8053C9BC;
     }
-    s32 n = fn_8022E970(*player) - 1;
-    f32 t = n * lbl_8053C9C4 - lbl_8053C9C4;
+    f32 t = 0.5f * (fn_8022E970(*player) - 1) - 0.5f;
     switch (Player_GetFacingByIndex(*player)) {
     case 0:
         *x = lbl_8053C9B8;
