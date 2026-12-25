@@ -1657,6 +1657,7 @@ static inline void menuCursorRootInPlace(f32& value) { value=std::sqrtf(value); 
 #pragma opt_common_subs off
 #pragma fp_contract off
 #pragma opt_lifetimes off
+#define menu ((MenuPanes*)self)
 extern "C" void fn_804096E8(u8* self) {
 #define menu ((MenuPanes*)self)
     u8 scaleDone=0;
