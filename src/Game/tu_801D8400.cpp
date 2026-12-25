@@ -876,21 +876,24 @@ static inline s32 t84FindPlayer(char*);
 
 #pragma opt_common_subs on
 #pragma opt_propagation on
-extern "C" void t84UpdateWalk(char* p) {
-    if (*(u16*)(p + 0x33c) != 0) {
-        (*(u16*)(p + 0x33c))--;
+// State 11 (moving toward its target spot): once the attack cooldown (+0x33c) runs out and a player
+// stands in front at the end of an animation loop, attacks (state 13); when the move timer (+0x338)
+// expires, picks a new target spot and turns around (state 12) if it lies behind.
+extern "C" void t84UpdateWalk(char* boss) {
+    if (*(u16*)(boss + 0x33c) != 0) {
+        (*(u16*)(boss + 0x33c))--;
     }
-    if (*(u16*)(p + 0x33c) == 0) {
-        if (t84FindPlayer(p) >= 0 && FrameAnim_IsLoopEnding(p + 0x2a8)) {
-            t84SetState(p, 0xd);
+    if (*(u16*)(boss + 0x33c) == 0) {
+        if (t84FindPlayer(boss) >= 0 && FrameAnim_IsLoopEnding(boss + 0x2a8)) {
+            t84SetState(boss, 0xd);
         }
     }
-    if (*(s32*)(p + 0x248) == 0xb) {
-        (*(u16*)(p + 0x338))--;
-        if (*(u16*)(p + 0x338) == 0) {
-            t84PickTarget(p);
-            if (t84NeedTurn(p)) {
-                t84SetState(p, 0xc);
+    if (*(s32*)(boss + 0x248) == 0xb) {
+        (*(u16*)(boss + 0x338))--;
+        if (*(u16*)(boss + 0x338) == 0) {
+            t84PickTarget(boss);
+            if (t84NeedTurn(boss)) {
+                t84SetState(boss, 0xc);
             }
         }
     }
