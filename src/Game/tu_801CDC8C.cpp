@@ -816,23 +816,8 @@ extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir) {
 
 extern const f32 lbl_8053EFF4;
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx);
-static inline f32 Vec2Squared(const JGeometry::TVec2f& v) {
-    return v.x * v.x + v.y * v.y;
-}
-static inline f32 Vec2Epsilon() {
-    return lbl_8053EFE0 * *(f32*)__float_epsilon;
-}
 static inline bool Vec2IsZero(const JGeometry::TVec2f& v) {
     return v.squared() <= JGeometry::TUtilf::epsilon();
-}
-static inline f32 Vec2Normalize(JGeometry::TVec2f& v) {
-    f32 sq = Vec2Squared(v);
-    if (sq <= Vec2Epsilon()) {
-        return lbl_8053EFC4;
-    }
-    f32 inv = DirectionInvSqrt(sq);
-    v.scale(inv);
-    return inv * sq;
 }
 #pragma fp_contract on
 #pragma opt_lifetimes on
