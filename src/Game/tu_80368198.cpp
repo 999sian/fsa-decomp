@@ -1413,7 +1413,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
     Vec3 pos, playerPos, talkPos;
 
     switch (state) {
-    case 0: break;
+    case 0:
     case 1: break;
     case 2:
         self[0x238] = 0;
@@ -1521,8 +1521,8 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         *(s32*)(self + 0x24c) = 1;
         for (s32 i = 0; i < 4; i++) {
             playerPos = *GetPlayerPosition(i);
-            u16 angle = ((u32 (*)(s32))fn_8023CBC0)(i);
-            fn_80230498(i, &playerPos, angle, 255, -128, -128, 1);
+            s32 angle = ((s32 (*)(s32))fn_8023CBC0)(i);
+            ((void (*)(s32, void*, u16, s32, s32, s32, s32))fn_80230498)(i, &playerPos, angle, 255, -128, -128, 1);
         }
         fn_8036A65C(self);
         playerPos.x = *(f32*)(self + 0x24);
