@@ -150,7 +150,7 @@ extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
-extern "C" u16 lbl_8049F630[][2];
+extern "C" u16 gDgtlTailColorEffects[][2];
 extern "C" const f32 lbl_8053D0B4;
 extern "C" const f32 lbl_8053D110;
 extern "C" const f32 lbl_8053D114;
@@ -982,8 +982,8 @@ extern "C" s32 Dgtl_UpdateTailChange(char* this_) {
     *(s32*)(this_ + 0x27c) = *(s32*)(this_ + 0x278);
     dgtlDeleteEffects((DgtlObj*)this_);
     s32 idx = *(s32*)(this_ + 0x278);
-    ((DgtlObj*)this_)->eff[0] = (JPABaseEmitter*)SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8049F630[idx][0], 0, 0, 0, 0, 1, lbl_8053D0B4);
-    ((DgtlObj*)this_)->eff[1] = (JPABaseEmitter*)SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8049F630[idx][1], 0, 0, 0, 0, 1, lbl_8053D0B4);
+    ((DgtlObj*)this_)->eff[0] = (JPABaseEmitter*)SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, gDgtlTailColorEffects[idx][0], 0, 0, 0, 0, 1, lbl_8053D0B4);
+    ((DgtlObj*)this_)->eff[1] = (JPABaseEmitter*)SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, gDgtlTailColorEffects[idx][1], 0, 0, 0, 0, 1, lbl_8053D0B4);
     if (*(s32*)(this_ + 0x230) != 1 && *(s32*)(this_ + 0x230) != 2) {
         Actor_PlaySound(this_, 0x400bf, 0);
     }
