@@ -18,18 +18,18 @@ static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
 static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
 static inline f32 kepoMaxR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
-static inline f32 kepoMaxD(f32 a, f32 b) { f32 d = a - b; d = d >= 0.0f ? a : b; return d; }
-static inline f32 kepoMinD(f32 a, f32 b) { f32 d = a - b; d = d >= 0.0f ? b : a; return d; }
-static inline void kepoSetMaxI(f32& v, f32 a) { f32 d = a - v; if (d >= 0.0f) d = a; else d = v; v = d; }
-static inline void kepoSetMinI(f32& v, f32 a) { f32 d = a - v; if (d >= 0.0f) d = v; else d = a; v = d; }
+static inline f32 kepoLow(f32 v, f32 edge) { f32 d = 0.001f + edge - v; if (d >= 0.0f) d = 0.001f + edge; else d = v; return d; }
+static inline f32 kepoHigh(f32 v, f32 edge) { f32 d = edge - 0.001f - v; if (d >= 0.0f) d = v; else d = edge - 0.001f; return d; }
+static inline f32 kepoLowN(f32 v, f32 edge) { f32 lim = 0.001f + edge; f32 d = lim - v; if (d >= 0.0f) d = lim; else d = v; return d; }
+static inline f32 kepoHighN(f32 v, f32 edge) { f32 lim = edge - 0.001f; f32 d = lim - v; if (d >= 0.0f) d = v; else d = lim; return d; }
+static inline f32 kepoLowT(f32 v, f32 edge) { f32 d; f32 lim = 0.001f + edge; d = lim - v; if (d >= 0.0f) d = lim; else d = v; return d; }
+static inline f32 kepoHighT(f32 v, f32 edge) { f32 d; f32 lim = edge - 0.001f; d = lim - v; if (d >= 0.0f) d = v; else d = lim; return d; }
 static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
 static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
 static inline void kepoSetMin(f32& v, f32 a) { v = a >= v ? v : a; }
 #pragma opt_propagation off
 extern "C" void fn_80218CF4(u8* self) {
-    f32 pos[3];
-
     if (*(s32*)(self + 0x2b4) == 0 || *(s32*)(self + 0x2b4) == 3) {
         switch (*(s32*)(self + 0x248)) {
         case 4:
@@ -70,15 +70,11 @@ extern "C" void fn_80218CF4(u8* self) {
                 ptr = (f32*)(base + 0xdc);
             }
             inside = false;
-            f32 y = *(f32*)(self + 0x10) - *(f32*)(self + 0x14);
-            f32 x = *(f32*)(self + 0xc);
-            pos[0] = x;
-            pos[1] = y;
-            pos[2] = 0.0f;
-            pos[1] = kepoMaxI(0.001f + ptr[1], pos[1]);
-            pos[0] = kepoMaxI(0.001f + ptr[0], pos[0]);
-            pos[0] = kepoMinI(ptr[2] - 0.001f, pos[0]);
-            if (pos[0] >= ptr[0] && pos[1] >= ptr[1] && pos[0] < ptr[2] && pos[1] < ptr[3]) {
+            JGeometry::TVec3<f32> pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - *(f32*)(self + 0x14), 0.0f);
+            pos.y = kepoMaxI(0.001f + ptr[1], pos.y);
+            pos.x = kepoMaxI(0.001f + ptr[0], pos.x);
+            pos.x = kepoMinI(ptr[2] - 0.001f, pos.x);
+            if (pos.x >= ptr[0] && pos.y >= ptr[1] && pos.x < ptr[2] && pos.y < ptr[3]) {
                 inside = true;
             }
             if (inside) {
@@ -87,20 +83,20 @@ extern "C" void fn_80218CF4(u8* self) {
                     if (g[0x7f5] == 0) {
                         g[0x7f4] = 1;
                         *(s32*)(g + 0x7f8) = 4;
-                        *(f32*)(g + 0x7fc) = pos[0];
-                        *(f32*)(g + 0x800) = pos[1];
-                        *(f32*)(g + 0x804) = pos[2];
+                        *(f32*)(g + 0x7fc) = pos.x;
+                        *(f32*)(g + 0x800) = pos.y;
+                        *(f32*)(g + 0x804) = pos.z;
                         g[0x7f6] = 0;
                     }
                 } else {
-                    fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), pos);
+                    fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &pos.x);
                     switch (*(s32*)(self + 0x248)) {
                     case 8:
                     case 9: {
                         f32 lowerY = 0.001f + ptr[1];
-                        f32 value = pos[1] - 24.0f;
-                        pos[1] = lowerY >= value ? lowerY : value;
-                        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), pos);
+                        f32 value = pos.y - 24.0f;
+                        pos.y = lowerY >= value ? lowerY : value;
+                        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &pos.x);
                     } break;
                     }
                 }
