@@ -52,7 +52,7 @@ static inline Player* getPlayer(int idx) {
 }
 extern "C" {
 u8 isSamePlayerGroup(int, int);
-void fn_80270D34(Player*, int);
+void Player_ApplyDamage(Player*, int);
 void fn_80270DDC(Player*, int, int);
 u8 fn_8024157C(Player*, int);
 int Player_GetLinkedHandleOrInvalid(Player*);
@@ -488,7 +488,7 @@ void fn_80236468(int idx, int a1) {
     if (lbl_8053AC90 == NULL) return;
     if (!isPlayerEnabled(idx)) return;
     for (int i = 0; i < 4; i++) {
-        if (idx == i || isSamePlayerGroup(idx, i)) fn_80270D34(lbl_8053AC90->players[i], a1);
+        if (idx == i || isSamePlayerGroup(idx, i)) Player_ApplyDamage(lbl_8053AC90->players[i], a1);
     }
 }
 
@@ -831,7 +831,7 @@ u8 HitPlayerGroup(int idx, int a1, const PVec2* dst, int a3) {
         }
     }
     for (int j = 0; j < 4; j++) {
-        if (pIsLinked(j)) fn_80270D34(lbl_8053AC90->players[j], a1);
+        if (pIsLinked(j)) Player_ApplyDamage(lbl_8053AC90->players[j], a1);
     }
     return found;
 }

@@ -632,7 +632,7 @@ void fn_80270D08(char* p) {
         S32(p, 0x468)--;
     }
 }
-void fn_80270D34(char* p, s32 n) {
+void Player_ApplyDamage(char* p, s32 n) {
     if (Player_IsLinked(p)) {
         S32(p, 0xbfc) = fn_80237774(Player_GetLinkTargetIndex(p));
     } else {
