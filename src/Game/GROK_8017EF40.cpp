@@ -1319,7 +1319,7 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 direction, s32 mode) {
                     break;
                 }
                 if (mode == GROK_POSE_WATCH || self->active[i] == 1) {
-                    fn_80230498(i, &self->pos[i], frame + lbl_804A1440[pose], 0xff, -0x80, -0x80, 1);
+                    fn_80230498(i, &self->pos[i], frame + sPlayerFrames[pose], 0xff, -0x80, -0x80, 1);
                 }
             }
         }
