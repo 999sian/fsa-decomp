@@ -36,7 +36,7 @@ extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern f32 lbl_8053C080;
 extern f32 lbl_8053C050;
 extern const f32 lbl_8053BFF0;
-extern f32 lbl_8053BFC0;
+extern const f32 lbl_8053BFC0;
 extern const f32 lbl_8053BFC4;
 extern "C" s32 Actor_FindOverlappingPlayer(void* p, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
