@@ -3,6 +3,25 @@
 
 typedef JGeometry::TVec3<f32> YasiVec;
 
+// Carryable/throwable object actor (sprites from enemy_both2_sob.bin); same layout as YASI.
+struct ThrowableActor {
+    /* 0x000 */ void* mVtable;
+    /* 0x004 */ s32 mRoomId;
+    /* 0x008 */ u32 mField08;
+    /* 0x00C */ YasiVec mPos;
+    /* 0x018 */ u8 _pad18[0x3C - 0x18];
+    /* 0x03C */ YasiVec mVel;
+    /* 0x048 */ u8 _pad48[0xC4 - 0x48];
+    /* 0x0C4 */ u8 mIsCarried;
+    /* 0x0C5 */ u8 _padC5[3];
+    /* 0x0C8 */ s32 mCarrierPlayer;
+    /* 0x0CC */ u8 _padCC[0x114 - 0xCC];
+    /* 0x114 */ s32 mHitType;
+    /* 0x118 */ u8 _pad118[0x234 - 0x118];
+    /* 0x234 */ u8 mDrawAlpha;
+    /* 0x235 */ u8 mLandedSideView; // side-view room: height folded into y once
+};
+
 struct YasiDrawKey {
     s32 a, b;
     YasiDrawKey() { a = -1; b = -1; }
