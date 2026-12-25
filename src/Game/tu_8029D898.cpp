@@ -517,6 +517,25 @@ extern "C" void fn_8029DB2C(void* p, u32 a, u32 room, s32 flag, u32 v1, u32 v2, 
     }
 }
 #pragma opt_propagation reset
+static inline void setTileColumn4(u32 a1, u32 room, u32 v1, u32 v2, u32 v3, u32 v4) {
+    u32 n;
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, room, (u16)v1);
+    n = room + 0x10;
+    if ((s32)(room & 0x100) != (s32)(n & 0x100)) {
+        n = room + 0x110;
+    }
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, n, (u16)v2);
+    room = n + 0x10;
+    if ((s32)(n & 0x100) != (s32)(room & 0x100)) {
+        room = n + 0x110;
+    }
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, room, (u16)v3);
+    n = room + 0x10;
+    if ((s32)(room & 0x100) != (s32)(n & 0x100)) {
+        n = room + 0x110;
+    }
+    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), a1, n, (u16)v4);
+}
 extern "C" void fn_8029DD50(void* p, s32 a, s32 room, s32 flag, s32 c, s32 v1, s32 v2, s32 v3) {
     s32 rm = room;
     s32 w1 = v1;
@@ -813,18 +832,19 @@ extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
     void* mgr = fn_802D6A9C();
     u32 col = (u32)p3;
     u32 val = *(u32*)((u8*)lbl_8046C4C8 + (fn_802D4C10(mgr, col, (u16)p2) & ~3));
-    switch ((s32)(u16)p5) {
+    room = (u16)p5;
+    switch ((s32)room) {
     case 0:
     default:
         fn_802D7BE8(fn_802D6A9C(), col, val, 1);
-        return;
+        break;
     case 0x18: case 0x19: case 0x1a: case 0x1b:
     case 0x1c: case 0x1d: case 0x1e: case 0x1f:
-        fn_802D7BE8(fn_802D6A9C(), p3, val, (s32)(u16)p5 - 0x16);
-        return;
+        fn_802D7BE8(fn_802D6A9C(), p3, val, (s32)room - 0x16);
+        break;
     case 0xa0: case 0xa1: case 0xa2: case 0xa3: case 0xfff:
-        fn_802D7BE8(fn_802D6A9C(), col, val, (s32)(u16)p5 - 0x96);
-        return;
+        fn_802D7BE8(fn_802D6A9C(), col, val, (s32)room - 0x96);
+        break;
     }
 }
 
