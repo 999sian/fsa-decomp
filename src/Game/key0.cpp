@@ -874,8 +874,8 @@ static inline void key0LinkHomeRef(char* p) {
     } else {
         packed = *(u16*)(p + 0x2aa) << 8;
     }
-    const Key0Pt& key = Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234));
     const Key0Pt& pos = Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
+    const Key0Pt& key = Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234));
     u32 id = *(u32*)(p + 0x238);
     key0LinkPoints(key, pos, packed, id);
 }
@@ -1452,7 +1452,7 @@ extern "C" void fn_802C4498(char* p) {
         *(s32*)(p + 0x240) = 4;
         Actor_CreateByID(GetActorPool(), 0x53454e32, *(s32*)(p + 4), p + 0xc, 0x3c00, -1, -1);
         fn_801F355C(p);
-        key0LinkHere(p);
+        key0LinkHome(p);
         break;
     case 2: {
         Key_RideLift((u8*)p);
