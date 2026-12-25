@@ -341,41 +341,38 @@ public:
     virtual void* get(u32, const void*);
 };
 extern "C" void fn_802F86CC(void* a, s32 b, s32 c, s32 d, s32 e, s32 f);
-#pragma opt_loop_invariants off
-extern "C" void fn_803E1668(u8* self) {
-    u8* base = (u8*)lbl_80477970;
-    u8* p = (u8*)self;
+#pragma opt_loop_invariants on
+extern "C" void fn_803E1668(u8* p) {
     JGeometry::TVec3f pos;
-    f32 ratio = (f32)(*(J2DPane**)(p + 0xc))->search(*(u64*)(base + 0x750))->getAlpha() / (f32)p[0x342];
+    f32 ratio = (f32)(*(J2DPane**)(p + 0xc))->search(sRulePartTags[0])->getAlpha() / (f32)p[0x342];
     if (*(s32*)(p + 0x220) < 0x64) {
         f32 alpha = lbl_80543650 * ratio;
         s32 i;
-        u64 (*tags)[4] = (u64 (*)[4])(base + 0xf20);
+        s32 id;
         for (i = 0; i < 4; i++) {
-            if (tags[*(s32*)(p + 0x1bc)][i] != 0) {
+            if (sLinkSpriteTags[*(s32*)(p + 0x1bc)][i] != 0) {
                 DrawRec rec;
                 rec.b26 = 0;
                 ((u8*)&rec)[0x13] = alpha;
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i]);
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
                 f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
                 pos.x = (lbl_80543654 * (span * lbl_80543658 + *(f32*)((u8*)r + 0x30))) /
                         (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
                 span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
                 pos.y = (lbl_8054365C * (lbl_80543660 + (span * lbl_80543658 + *(f32*)((u8*)r + 0x34)))) /
                         (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
                 pos.z = lbl_80543664;
                 rec.ids[7] = i + 12;
-                s32 id = ((s32*)(base + 0x40))[*(s32*)(p + 0x220) % 30] + 0x10;
-                void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+                id = sMenuPartIds[*(s32*)(p + 0x220) % 30] + 0x10;
+                void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
                 ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
             }
         }
     } else if (*(s32*)(p + 0x220) < 0x70) {
         f32 alpha = lbl_80543650 * ratio;
-        u64 (*tags)[4] = (u64 (*)[4])(base + 0xf20);
         for (s32 i = 3; i >= 0; i--) {
             DrawRec rec;
             rec.b26 = 0;
@@ -383,44 +380,45 @@ extern "C" void fn_803E1668(u8* self) {
             f32 x0, x1;
             switch (*(s32*)(p + 0x1bc)) {
             case 0: {
- J2DPane* r=(*(J2DPane**)(p+0xc))->search(tags[*(s32*)(p+0x1bc)][0]);
- f32 span=*(f32*)((u8*)r+0x28)-*(f32*)((u8*)r+0x20);
- r=(*(J2DPane**)(p+0xc))->search(tags[*(s32*)(p+0x1bc)][0]);
- x0=span*lbl_80543658+*(f32*)((u8*)r+0x30);
- r=(*(J2DPane**)(p+0xc))->search(tags[3][i]);
- span=*(f32*)((u8*)r+0x28)-*(f32*)((u8*)r+0x20);
- r=(*(J2DPane**)(p+0xc))->search(tags[3][i]);
- x1=span*lbl_80543658+*(f32*)((u8*)r+0x30); break;
- }
-case 1: {
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i % 2]);
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][0]);
                 f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i % 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][0]);
                 x0 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[3][i / 2 + (i % 2) * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[3][i / 2 + (i % 2) * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
+                x1 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
+                break;
+            }
+            case 1: {
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i % 2]);
+                f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i % 2]);
+                x0 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + (i % 2) * 2]);
+                span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + (i % 2) * 2]);
                 x1 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
                 break;
             }
             case 2: {
                 if (i != 3) {
-                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i]);
+                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
                     f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
                     x0 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                     span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                     x1 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
                 } else {
-                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][2]);
+                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][2]);
                     f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][2]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][2]);
                     x0 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                     span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                     x1 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
                 }
                 break;
@@ -428,33 +426,31 @@ case 1: {
             }
             pos.x = (lbl_80543654 * ((x1 - x0) * ((f32)(*(s32*)(p + 0x220) - 0x64) / lbl_8054366C) + x0)) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
             f32 span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
             pos.y = (lbl_8054365C * (lbl_80543660 + (span * lbl_80543658 + *(f32*)((u8*)r + 0x34)))) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
         }
     } else if (*(s32*)(p + 0x220) < 0xd4) {
         f32 alpha = lbl_80543650 * ratio;
-        u64 (*tags)[4] = (u64 (*)[4])(base + 0xf20);
-        s32* tbl = (s32*)(base + 0x40);
         for (s32 i = 0; i < 4; i++) {
             DrawRec rec;
             rec.b26 = 0;
             ((u8*)&rec)[0x13] = alpha;
-            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
             f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
             pos.x = (lbl_80543654 * (span * lbl_80543658 + *(f32*)((u8*)r + 0x30))) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
-            span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
-            pos.y = (lbl_8054365C * (lbl_80543660 + (span * lbl_80543658 + *(f32*)((u8*)r + 0x34)))) /
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
+            f32 spanY = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
+            pos.y = (lbl_8054365C * (lbl_80543660 + (spanY * lbl_80543658 + *(f32*)((u8*)r + 0x34)))) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             if (*(s32*)(p + 0x1bc) == 1) {
@@ -462,13 +458,12 @@ case 1: {
             } else {
                 rec.ids[7] = i + 12;
             }
-            s32 id = tbl[*(s32*)(p + 0x220) % 30] + 0x10;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            s32 id = sMenuPartIds[*(s32*)(p + 0x220) % 30] + 0x10;
+            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
         }
     } else {
         f32 alpha = lbl_80543650 * ratio;
-        u64 (*tags)[4] = (u64 (*)[4])(base + 0xf20);
         for (s32 i = 3; i >= 0; i--) {
             DrawRec rec;
             rec.b26 = 0;
@@ -476,44 +471,46 @@ case 1: {
             f32 x1, x0;
             switch (*(s32*)(p + 0x1bc)) {
             case 0: {
- J2DPane* r=(*(J2DPane**)(p+0xc))->search(tags[3][i]);
- f32 span=*(f32*)((u8*)r+0x28)-*(f32*)((u8*)r+0x20);
- r=(*(J2DPane**)(p+0xc))->search(tags[3][i]);
- x0=span*lbl_80543658+*(f32*)((u8*)r+0x30);
- r=(*(J2DPane**)(p+0xc))->search(tags[*(s32*)(p+0x1bc)][0]);
- span=*(f32*)((u8*)r+0x28)-*(f32*)((u8*)r+0x20);
- r=(*(J2DPane**)(p+0xc))->search(tags[*(s32*)(p+0x1bc)][0]);
- x1=span*lbl_80543658+*(f32*)((u8*)r+0x30); break;
- }
-case 1: {
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[3][i / 2 + (i % 2) * 2]);
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                 f32 s0 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[3][i / 2 + (i % 2) * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                 x0 = s0 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i % 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][0]);
                 f32 s1 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i % 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][0]);
+                x1 = s1 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
+                break;
+            }
+            case 1: {
+                s32 col = i % 2;
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + col * 2]);
+                f32 s0 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + col * 2]);
+                x0 = s0 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][col]);
+                f32 s1 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][col]);
                 x1 = s1 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
                 break;
             }
             case 2: {
                 if (i != 3) {
-                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                     f32 s0 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                     x0 = s0 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
                     f32 s1 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
                     x1 = s1 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
                 } else {
-                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                     f32 s0 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
                     x0 = s0 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][2]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][2]);
                     f32 s1 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1bc)][2]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][2]);
                     x1 = s1 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
                 }
                 break;
@@ -521,14 +518,14 @@ case 1: {
             }
             pos.x = (lbl_80543654 * ((x1 - x0) * ((f32)(*(s32*)(p + 0x220) - 0xd4) / lbl_8054366C) + x0)) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
             f32 span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[3][i]);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i]);
             pos.y = (lbl_8054365C * (lbl_80543660 + (span * lbl_80543658 + *(f32*)((u8*)r + 0x34)))) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
         }
     }
@@ -1209,10 +1206,7 @@ struct MenuFrame803E {u8 _00[0x230];MenuFrameValue803E frame230[4];MenuFrameValu
 
 static inline void MenuMove803E(J2DPane* screen,u64 tag,f32 x,f32 y) { screen->search(tag)->move(x,y); }
 
-static inline f32 MenuPulse803E(s32 remaining, const f32 denominator) {
-    s32 n=remaining;
-    return (f32)(n*n)/denominator;
-}
+static inline f32 MenuCenter803E(f32 origin, f32 outer, f32 inner) { return origin+(outer-inner)*lbl_80543658; }
 static inline s32 MenuSequence803E(const s32* sequence, s32 frame) { return sequence[frame-100]+0x10; }
 #pragma peephole off
 #pragma opt_common_subs off
