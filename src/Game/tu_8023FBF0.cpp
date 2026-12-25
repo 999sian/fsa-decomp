@@ -5771,9 +5771,9 @@ void fn_80254744(char* p) {
     if (S32(p, 0xd60) >= 0 && U8(p, 0xcfe) == 0) {
         V3(p, 0x2c4) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(p, 0xd60));
         if (U8(p, 0xd04) != 0) {
-            F32(p, 0x2c8) += lbl_80540070 * linkRankA(p);
+            F32(p, 0x2c8) += lbl_80540070 * linkRankLive(p);
         } else {
-            F32(p, 0x2c4) += lbl_80540070 * linkRankA(p);
+            F32(p, 0x2c4) += lbl_80540070 * linkRankLive(p);
         }
     }
     U8(p, 0x11ea) = 1;
