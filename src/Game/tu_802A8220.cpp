@@ -64,8 +64,11 @@ static inline u8 SpawnRadiusZero(f32 value) {
 }
 #pragma bool reset
 
-static inline bool SpawnIsSet(f32 value) { return value!=0.0f; }
-static inline bool SpawnIsUnset(f32 value) { return !SpawnIsSet(value); }
+/* The radius to use: 64 when the spawner has none of its own. */
+static inline f32 SpawnRadiusOrDefault(f32 radius) {
+    if(SpawnRadiusZero(radius))return 64.0f;
+    return radius;
+}
 
 struct SpawnGame {
     u8 pad[0xb4];
