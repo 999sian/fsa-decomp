@@ -972,7 +972,7 @@ extern "C" void fn_80187530(char* this_) {
                     s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, 0xc, -1, -1);
                     if (h >= 0) {
                         Actor_PlaySound(this_, 0x30037, 0);
-                        o = fn_8015445C(h);
+                        char* o = fn_8015445C(h);
                         if (o != 0) {
                             fn_8018A5A8(o, *(u16*)(this_ + 0x94));
                             v54.x = lbl_8053E018 * fn_801544FC((s16)a2);
