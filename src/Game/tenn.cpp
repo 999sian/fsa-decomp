@@ -1254,7 +1254,7 @@ extern "C" void* fn_801A2F90(char* this_, s16 freeFlag) {
 
 // TENN init: clears the rally/score state and sets up the actor for its kind
 // (spawn parameter & 0xF): 0 = the court/ball controller, 1 and 2 = overlay sprites.
-extern "C" void fn_801A3068(char* this_) {
+extern "C" void Tenn_Init(char* this_) {
     Tenn* p = (Tenn*)this_;
     TENN(0x248) = 0;
     TENN(0x24c) = 0;
