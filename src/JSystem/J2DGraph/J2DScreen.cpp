@@ -343,11 +343,13 @@ J2DResReference* J2DScreen::getResReference(JSURandomInputStream* input, u32 fla
     return (J2DResReference*)data;
 }
 
+/* Reads the screen's MAT1 block: creates its materials and, when the flags ask for it,
+   keeps a copy of the material name table. */
 bool J2DScreen::createMaterial(JSURandomInputStream* input, u32 flags, JKRArchive* archive)
 {
-    int initialPosition = input->getPosition();
-    u32 blank[2];
-    input->read(blank, 8);
+    int blockStart = input->getPosition();
+    u32 blockHeader[2]; /* type, size */
+    input->read(blockHeader, 8);
     mMaterialCount = input->readU16();
     input->skip(2);
 
@@ -357,11 +359,11 @@ bool J2DScreen::createMaterial(JSURandomInputStream* input, u32 flags, JKRArchiv
         mMaterials = new (-4) J2DMaterial[mMaterialCount];
     }
 
-    u8* blockbuf = new (-4) u8[blank[1]];
+    u8* blockbuf = new (-4) u8[blockHeader[1]];
     if (mMaterials && blockbuf) {
         J2DMaterialBlock* blocks = (J2DMaterialBlock*)blockbuf;
-        input->seek(initialPosition, SEEK_SET);
-        input->read(blockbuf, blank[1]);
+        input->seek(blockStart, SEEK_SET);
+        input->read(blockbuf, blockHeader[1]);
 
         J2DMaterialFactory factory(blocks[0]);
         for (u16 i = 0; i < mMaterialCount; i++) {
@@ -373,22 +375,23 @@ bool J2DScreen::createMaterial(JSURandomInputStream* input, u32 flags, JKRArchiv
             u16 entry = nameTab->mEntryNum;
             u16 offset = nameTab->mEntries[entry-1].mOffs;
             const char *strTable = (const char *)nameTab;
-            u16 strSize = offset;
-            for (; strTable[strSize] != 0; strSize++) {}
-            
-            strSize++;
-            u8* tab = new u8[strSize];
+            /* the table ends after the last name's terminator */
+            u16 tabSize = offset;
+            for (; strTable[tabSize] != 0; tabSize++) {}
+
+            tabSize++;
+            u8* tab = new u8[tabSize];
             if (!tab)
                 goto ret_fail;
-            
-            for (u16 i = 0; i < strSize; i++) {
+
+            for (u16 i = 0; i < tabSize; i++) {
                 tab[i] = blockbuf[nameTabIdx+i];
             }
-            
+
             mNameTab = new JUTNameTab((ResNTAB*)tab);
             if (!mNameTab) {
                 delete[] tab;
-                goto ret_fail; 
+                goto ret_fail;
             }
         }
 
@@ -396,7 +399,7 @@ bool J2DScreen::createMaterial(JSURandomInputStream* input, u32 flags, JKRArchiv
         return true;
     }
 
-ret_fail: 
+ret_fail:
     delete[] blockbuf;
     clean();
     return false;
