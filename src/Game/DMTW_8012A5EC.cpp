@@ -875,7 +875,7 @@ static inline void initDmtwCamera(f32 x, f32 lo, f32 hi) {
     }
 }
 
-extern "C" void fn_8012C914(char* this_) {
+extern "C" void DMTW_InitScene(char* this_) {
     f32 x;
     f32 r;
     f32 y;
