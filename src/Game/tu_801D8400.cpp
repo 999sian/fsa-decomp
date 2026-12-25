@@ -914,23 +914,6 @@ static inline void t84Normalize(JGeometry::TVec2<f32>& vec) {
     vec.scale(t84InvSqrt(squared));
 }
 
-static inline s32 t84FindPlayerB(char* p) {
-    JGeometry::TVec3<f32> v;
-    t84FrontPos(p, &v);
-    s16 ang = t84FaceAngle(p);
-    s32 pl = fn_801D0338(p, &v, ang);
-    s32 found = -1;
-    if (pl >= 0) {
-        f32 dy = GetPlayerPosition(pl)->y - v.y;
-        f32 a = JMAAtan2Radian(GetPlayerPosition(pl)->x - v.x, dy);
-        s16 d = ang - (s16)(a * lbl_8053F208);
-        if (lbl_8053F20C * JGeometry::TUtilf::abs(d) <= lbl_8053F1F0) {
-            found = pl;
-        }
-    }
-    return found;
-}
-
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 extern "C" BOOL fn_801D95F4(char* p) {
