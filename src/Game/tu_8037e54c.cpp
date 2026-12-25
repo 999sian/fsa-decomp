@@ -2771,7 +2771,6 @@ extern "C" u8 fn_803865B8(s32 p) {
     }
     return 0;
 }
-#pragma pop
 extern "C" u8 fn_80387494(s32 p) {
     s32 slot = resolvePlayer(p);
     if (isActive(slot) == 0) {
