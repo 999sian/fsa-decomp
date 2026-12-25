@@ -74,7 +74,7 @@ u8 fn_8022B1F8(char*);
 u8 fn_8022AF10();
 u8 fn_8022C0A0(s32);
 u8 Player_IsEnabled(s32);
-u8 fn_8023EFEC(s32);
+u8 IsPlayerCarrying(s32);
 u8 Player_IsBeingCarried(s32);
 u8 fn_80233DA4(s32);
 u8 fn_80230188(s32);
@@ -827,7 +827,7 @@ extern "C" u8 fn_802604CC(char* p) {
         base += VEC(p, 8);
         base.z = lbl_80540150;
         for (s32 i = 0; i < 4; i++) {
-            if (i == S32(p, 4) || !Player_IsEnabled(i) || fn_8023EFEC(i) || Player_IsBeingCarried(i) ||
+            if (i == S32(p, 4) || !Player_IsEnabled(i) || IsPlayerCarrying(i) || Player_IsBeingCarried(i) ||
                 fn_80233DA4(i) || fn_80230188(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
             if (S32(p, 0x3b4) == 8 && GetPlayerRoom(i) < 8 && fn_8022CAF8(i) != 4 && IsPlayerLinked(i)) continue;
             if (Player_GetFormation(p) != 4 && isSamePlayerGroup(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;
@@ -1278,7 +1278,7 @@ extern "C" void fn_80261750(Actor* this_) {
         else
             attachedPlayer = false;
         if (attachedPlayer) {
-            if (!fn_8023EFEC(id)) {
+            if (!IsPlayerCarrying(id)) {
                 if (F32(p, 0x10) <= lbl_80540164) {
                     f32 zero = lbl_80540150;
                     F32(p, 0xd78) = zero;

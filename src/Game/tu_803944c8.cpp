@@ -3097,7 +3097,7 @@ extern "C" u32 fn_8023EEB4(s32);
 extern "C" s32 fn_8023ECF0(s32);
 extern "C" void fn_8023EE28(s32);
 extern "C" s32 fn_8023EF50(s32);
-extern "C" u8 fn_8023EFEC(s32);
+extern "C" u8 IsPlayerCarrying(s32);
 extern "C" s32 fn_803846A4(s32);
 extern "C" s32 fn_803846BC(s32);
 extern "C" void fn_8045B030(s32,u8,s32);
@@ -3326,7 +3326,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 }
                 break;
             case 15:
-                if (!fn_8023EFEC(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2] = args[0];
+                if (!IsPlayerCarrying(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2] = args[0];
                 break;
             }
             fn_803A30DC(p->m60, args[2]);
@@ -3740,7 +3740,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 }
                 break;
             case 15:
-                if (!fn_8023EFEC(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2] = args[0];
+                if (!IsPlayerCarrying(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2] = args[0];
                 break;
             }
             fn_803A30DC(p->m60, args[2]);

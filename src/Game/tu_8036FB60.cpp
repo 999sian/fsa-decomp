@@ -567,7 +567,7 @@ extern "C" void fn_80370C18(void* this_)
 
 extern "C" u8 fn_80230188(int);
 extern "C" u8 fn_80230AD4(int);
-extern "C" u8 fn_8023EFEC(s32 idx);
+extern "C" u8 IsPlayerCarrying(s32 idx);
 extern f32 lbl_80542DC8;
 extern void* lbl_8053AD70;
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* v, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -595,7 +595,7 @@ extern "C" void fn_80370C84(void* this_)
     }
     if (*(s32*)(self + 0x240) <= 0x23) {
         for (int i = 0; i < 4; i++) {
-            if (fn_8023EFEC(i)) {
+            if (IsPlayerCarrying(i)) {
                 ((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))fn_80230498)(i,
                     JGeometry::TVec3<f32>(lbl_80542DE8, lbl_80542DEC, 0.0f) + JGeometry::TVec3<f32>(16.0f * i, 0.0f, 0.0f),
                     0x2c8, 0xff, -0x80, -0x80, 1);
@@ -688,7 +688,7 @@ extern "C" void fn_803711F0(char* self)
 	}
 }
 
-extern "C" u8 fn_8023EFEC(s32 idx);
+extern "C" u8 IsPlayerCarrying(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern f32 lbl_80542DD8;
@@ -702,7 +702,7 @@ static inline void drawPlayerFrames803712(char* self, char* p, s32 i)
 				if (*(s32*)(p + 0x374) == 0) {
 					*(s32*)(p + 0x374) = 6;
 					*(s32*)(p + 0x384) += 1;
-					if (fn_8023EFEC(i) && *(s32*)(p + 0x384) >= 7) {
+					if (IsPlayerCarrying(i) && *(s32*)(p + 0x384) >= 7) {
 						*(s32*)(p + 0x384) = 0;
 					} else if (Player_IsBeingCarried(i) && *(s32*)(p + 0x384) >= 4) {
 						*(s32*)(p + 0x384) = 0;
@@ -712,7 +712,7 @@ static inline void drawPlayerFrames803712(char* self, char* p, s32 i)
 				}
 				if (fn_80230188(i) || *(s32*)(self + 0x230) == 1) {
 
-					if (fn_8023EFEC(i)) {
+					if (IsPlayerCarrying(i)) {
 						((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))fn_80230498)(i, *(JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264) - JGeometry::TVec3<f32>(lbl_80542DC4, lbl_80542DD8, lbl_80542DC4), *(s32*)(p + 0x384) + 0x2cf, 0xff, -0x80, -0x80, 1);
 					} else {
 						((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))fn_80230498)(i, *(JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264) - JGeometry::TVec3<f32>(lbl_80542DC4, lbl_80542DD8, lbl_80542DC4), *(s32*)(p + 0x384) + 0x18, 0xff, -0x80, -0x80, 1);

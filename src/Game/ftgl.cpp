@@ -45,7 +45,7 @@ extern "C" void fn_803172DC(char* p) {
 
 extern "C" void fn_80239914(f32* box, s32 room, s32 h);
 extern "C" s32 GetPlayerRoom(s32 i);
-extern "C" u8 fn_8023EFEC(s32 i);
+extern "C" u8 IsPlayerCarrying(s32 i);
 extern "C" void fn_80230C6C(s32 i);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void* gSoundMgr;
@@ -163,7 +163,7 @@ extern "C" void fn_80317378(char* p) {
             for (s32 i = 0; i < 4; i++) {
                 s32 room = *(s32*)(p + 0x4);
                 s32 r = GetPlayerRoom(i);
-                if (r == room && fn_8023EFEC(i)) {
+                if (r == room && IsPlayerCarrying(i)) {
                     fn_80230C6C(i);
                 }
             }

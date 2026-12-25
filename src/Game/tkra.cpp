@@ -254,7 +254,7 @@ extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
 extern "C" bool IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
-extern "C" bool fn_8023EFEC(s32);
+extern "C" bool IsPlayerCarrying(s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" u32 fn_80309D6C(void*, s32, u32);
@@ -361,7 +361,7 @@ extern "C" void fn_802EB90C(TkraChest* this_) {
             chest->openingLeader = GetPlayerLinkTargetIndex(chest->openingPlayer);
         }
         // 0x100: the A button
-        if (isFacing == 1 && !fn_8023EFEC(chest->openingPlayer) &&
+        if (isFacing == 1 && !IsPlayerCarrying(chest->openingPlayer) &&
             chest->openingPlayer == fn_8022EA0C(chest->openingPlayer) &&
             fn_80309D6C(lbl_8053AD30, fn_8030AAF4(chest->openingLeader), 0x100) != 0 &&
             ((TKRA*)chest)->open()) {

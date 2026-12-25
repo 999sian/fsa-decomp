@@ -492,7 +492,7 @@ extern void* gSoundMgr;
 bool fn_8022AF5C(void);
 bool fn_8022ADFC(void);
 void PlayTimedStateMusic(void);
-bool fn_8023EFEC(s32);
+bool IsPlayerCarrying(s32);
 bool Player_IsBeingCarried(s32);
 bool fn_80270C88(char*);
 void fn_80248004(char*, s32, s32);
@@ -3262,7 +3262,7 @@ void fn_80248E94(char* p, u8 on) {
     if (on != 1 && U8(p, 0x121e) != 1 && S32(p, 0xbac) <= 0 && (on != 0 || !fn_8022AF5C())) {
         if (on == 1) {
             for (s32 i = 0; i < 4; i++) {
-                if (((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 0x4), i) && fn_8023EFEC(i)) {
+                if (((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 0x4), i) && IsPlayerCarrying(i)) {
                     return;
                 }
             }

@@ -102,7 +102,7 @@ extern "C" void fn_80310FC8(u8* this_) {
 extern "C" s32 fn_8022EA0C(s32 h);
 extern "C" s32 fn_8023AF14(f32* box, u32 room, f32 f, s32 flag);
 extern "C" s32 Player_GetFacingByIndex(s32 h);
-extern "C" u8 fn_8023EFEC(s32 h);
+extern "C" u8 IsPlayerCarrying(s32 h);
 extern "C" void fn_8022F340(s32 h);
 extern "C" u32 fn_8030AAF4(void);
 extern "C" void* fn_80309D6C(void* a, u32 b, s32 c);
@@ -134,7 +134,7 @@ extern "C" void GmblPrize_Update(u8* this_) {
         box[3] += *(f32*)(this_ + 0x10);
         s32 player = fn_8022EA0C(*(s32*)(this_ + 0x234));
         if (player == fn_8023AF14(box, *(u32*)(this_ + 4), lbl_805417A0, 0)) {
-            if (Player_GetFacingByIndex(player) == 3 && fn_8023EFEC(player) == 0) {
+            if (Player_GetFacingByIndex(player) == 3 && IsPlayerCarrying(player) == 0) {
                 fn_8022F340(player);
                 void* slot = fn_80309D6C(lbl_8053AD30, fn_8030AAF4(), 0x100);
                 if (slot != 0 && fn_802300EC(player) == 1) {

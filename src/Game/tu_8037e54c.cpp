@@ -14,7 +14,7 @@ extern "C" u32 fn_8023EEB4(s32);
 extern "C" s32 fn_8023EF50(s32);
 extern "C" void fn_8023EE28(s32);
 extern "C" s32 fn_8023ECF0(s32);
-extern "C" u8 fn_8023EFEC(s32);
+extern "C" u8 IsPlayerCarrying(s32);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 fn_80236100(s32);
@@ -1007,7 +1007,7 @@ extern "C" u32 fn_8023EEB4(s32 p);
 extern "C" s32 fn_8023EF50(s32 p);
 extern "C" void fn_8023EE28(s32 p);
 extern "C" s32 fn_8023ECF0(s32 p);
-extern "C" u8 fn_8023EFEC(s32 p);
+extern "C" u8 IsPlayerCarrying(s32 p);
 extern "C" s32 fn_80236100(s32 p);
 extern "C" s32 fn_802373EC(s32 p);
 extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
@@ -1077,7 +1077,7 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
                         (fn_8023ECF0(original) == 2 && kind == 13) ||
                         (fn_8023ECF0(original) == 3 && kind == 14)) no = yes;
                 } break;
-            case 15: if (!fn_8023EFEC(original)) no = yes; break;
+            case 15: if (!IsPlayerCarrying(original)) no = yes; break;
             }
             p = no; break;
         }

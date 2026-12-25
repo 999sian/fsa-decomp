@@ -1764,7 +1764,7 @@ int fn_8023EF50(int idx) {
     return 0;
 }
 
-int fn_8023EFEC(int idx) {
+int IsPlayerCarrying(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(idx)) return Player_IsCarrying(lbl_8053AC90->players[idx]);
     return 0;

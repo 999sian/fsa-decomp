@@ -347,7 +347,7 @@ extern "C" Actor* fn_80358460(Actor* p, s16 n) {
 }
 
 extern "C" s8 fn_8035AC84(u8* self, s32 i);
-extern "C" bool fn_8023EFEC(s32 i);
+extern "C" bool IsPlayerCarrying(s32 i);
 extern "C" u32 fn_8023EEB4(s32 i);
 extern "C" s32 fn_8023EF50(s32 i);
 extern "C" void* GetActorPool(void);
@@ -420,7 +420,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         self[0x24a + i] = r;
         Actor* h = *(Actor**)(self + 0x25c + i * 4);
         if (h == 0) {
-            if (fn_8023EFEC(i) && fn_8023EEB4(i) == 'YASI') {
+            if (IsPlayerCarrying(i) && fn_8023EEB4(i) == 'YASI') {
                 *(Actor**)(self + 0x25c + i * 4) = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
             }
         } else if (h->field_11C == 0) {
@@ -590,12 +590,12 @@ turn:
 }
 #pragma opt_lifetimes reset
 extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
+    u32 idx;
     Vec8035A860 cv;
     f32 box[4];
     f32 v8[2];
     f32 d;
     f32 py;
-    s32 k;
     s8 r;
 
     if (self[0x245] != 0) {
@@ -643,7 +643,8 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         lbl_8054286C != *(f32*)(self + 0x240)) {
         fn_801F0D20(self, 3);
     }
-    applyRotationCounter803597EC(self, k);
+    s32 rot;
+    applyRotationCounter803597EC(self, rot);
     for (s32 a = 0; a < 4; a++) {
         if ((s8)self[0x24a + a] != 0) {
             for (s32 b = 0; b < 4; b++) {
@@ -710,8 +711,8 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
         self[0x245] = 1;
-        k = lbl_80542868[1];
-        spawnGridIndex(self, k, 1);
+        idx = lbl_80542868[1];
+        spawnGridIndex(self, idx, 1);
     }
 }
 extern "C" void fn_801F0D20(u8* self, s32 i);
