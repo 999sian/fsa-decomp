@@ -800,10 +800,7 @@ extern "C" void fn_80187530(char* this_) {
                 *(f32*)(this_ + 0x40) = lbl_8053E094 * fn_801544E4((s16)ang);
             }
             (*(s32*)(this_ + 0x26c))++;
-            {
-                const s32* table = (const s32*)(tbl + 0x48);
-                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-            }
+            *(s32*)(this_ + 0x234) = fgn2TurnFrameTimes[*(s32*)(this_ + 0x26c)];
             if (*(s32*)(this_ + 0x26c) == 4) {
                 *(s32*)(this_ + 0x234) = 50;
                 *(s32*)(this_ + 0x230) = 0x13;
