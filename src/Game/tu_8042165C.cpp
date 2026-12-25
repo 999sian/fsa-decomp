@@ -267,7 +267,7 @@ static inline bool HudHasFlag(u8* self, u32 mask) {
 // TODO: only the layout is right so far. hudMarkTags has its real values; every table initialised
 // with a lone 1 is a PLACEHOLDER whose contents still have to be copied from the original.
 // Texture names (the strings are 0x000-0x147) and the HUD's vtable, in .data.
-extern "C" void* fn_80426AD4(void* this_, s16 how);
+extern "C" void* MainHud_Destroy(void* this_, s16 how);
 static const char* hudHeartTextures[3] = { "kk_heart_01.bti", "kk_heart_02.bti", "kk_heart_03.bti" };
 static const char* hudRupyTextures[10] = {
     "kk_rupyNum_00.bti", "kk_rupyNum_01.bti", "kk_rupyNum_02.bti", "kk_rupyNum_03.bti", "kk_rupyNum_04.bti",
@@ -276,7 +276,7 @@ static const char* hudRupyTextures[10] = {
 static const char* hudRankTextures[4] = {
     "kk_mainRank_01.bti", "kk_mainRank_02.bti", "kk_mainRank_03.bti", "kk_mainRank_04.bti",
 };
-static void* hudVtable[3] = { 0, 0, (void*)fn_80426AD4 };
+static void* hudVtable[3] = { 0, 0, (void*)MainHud_Destroy };
 extern const u64 hudMeterTags[4][4] = {           // 0x148
     { 0x00005070316d3031ULL, 0x00005070316d3032ULL, 0x00005070316d3033ULL, 0x00005070316d3034ULL }, // Pp1m01...
     { 0x00005070326d3031ULL, 0x00005070326d3032ULL, 0x00005070326d3033ULL, 0x00005070326d3034ULL }, // Pp2m01...
@@ -1844,7 +1844,7 @@ extern "C" void fn_804263A8(HudPlayers* hud) {
     }
     fn_8044172C(*(void**)(this_ + 0xf0));
 }
-extern "C" void* fn_80426AD4(void* this_, s16 how) {
+extern "C" void* MainHud_Destroy(void* this_, s16 how) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804B146C;
         ReleaseSlot((void**)((u8*)this_ + 0x4c));
