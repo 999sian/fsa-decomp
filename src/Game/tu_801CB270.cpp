@@ -428,19 +428,19 @@ extern "C" int fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
         } else if (len * t > limit) {
             t = clampf(limit * (lbl_8053EF60 / len), lbl_8053EF7C, t);
         }
+        f32 bx = b[0];
+        f32 r = t;
+        if (r > lbl_8053EF60) {
+            r = lbl_8053EF60;
+        }
+        f32 by = b[1];
+        f32 ax = a[0];
+        bx -= ax;
+        bx = r * bx + ax;
+        a[0] = bx;
+        lerpTo(&a[1], by, t);
     }
-    f32 bx = b[0];
-    f32 r = t;
-    if (r > lbl_8053EF60) {
-        r = lbl_8053EF60;
-    }
-    f32 by = b[1];
-    f32 ax = a[0];
-    bx -= ax;
-    bx = r * bx + ax;
-    a[0] = bx;
-    lerpTo(&a[1], by, t);
-    bool eq = false;
+    u8 eq = false;
     if (a[0] == b[0] && a[1] == b[1]) {
         eq = true;
     }
