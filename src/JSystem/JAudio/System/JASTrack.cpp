@@ -215,6 +215,8 @@ void JASTrack::start() {
     mStatus = 1;
 }
 
+// Stops the track: closes its child tracks (deleting those marked auto-delete), releases the
+// channels of every channel manager and detaches it from its parent.
 void JASTrack::close() {
     for (int i = 0; i < 16; i++) {
         JASTrack *child = mChildren[i];
@@ -232,7 +234,7 @@ void JASTrack::close() {
         }
     }
     mParent = NULL;
-    mStatus = 2;
+    mStatus = STATUS_STOPPED;
 }
 
 bool JASTrack::connectChild(u32 track_no, JASTrack *child) {
