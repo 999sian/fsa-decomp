@@ -273,7 +273,7 @@ extern "C" void fn_80147B50(void* this_) {
 }
 
 extern "C" s32 fn_80149AEC(char* p);
-extern "C" s32 fn_80149FDC(char* this_);
+extern "C" s32 Dgtl_UpdateTailChange(char* this_);
 extern "C" void Dgtl_UpdateJoints(char* p, s32 mode);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D7440(void* p, s32 x);
@@ -395,7 +395,7 @@ extern "C" void fn_8014821C(char* this_) {
                 q += 4;
             } while (i < 2);
         }
-        fn_80149FDC(this_);
+        Dgtl_UpdateTailChange(this_);
         *(f32*)(this_ + 0x60) = lbl_8053D0D0;
         *(f32*)(this_ + 0x64) = lbl_8053D0D0;
         *(f32*)(this_ + 0x68) = lbl_8053D0D4;
@@ -935,7 +935,7 @@ static inline void dgtlDeleteEffects(DgtlObj* obj) {
     }
 }
 
-extern "C" s32 fn_80149FDC(char* this_) {
+extern "C" s32 Dgtl_UpdateTailChange(char* this_) {
     s32 i;
     if (*(s32*)(this_ + 0x250) == 0) {
         return 1;
