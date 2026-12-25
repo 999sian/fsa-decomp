@@ -53,7 +53,7 @@ extern const char lbl_804690F8[];
 extern const f32 lbl_8053EA10;
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, TlwpDrawParam* param, s32 a, f32 s0, f32 s1);
-extern "C" void fn_801B4EC8(char* p);
+extern "C" void Tlwp_DrawRotatingSprite(char* p);
 extern "C" void fn_801B56A0(char* p);
 extern "C" void fn_801B5228(char* p);
 
@@ -72,7 +72,7 @@ extern "C" void fn_801B4D0C(char* p) {
     case 1:
     case 2:
     case 3:
-        fn_801B4EC8(p);
+        Tlwp_DrawRotatingSprite(p);
         break;
     }
 }
@@ -241,7 +241,7 @@ extern const f32 lbl_8053EA14;
 
 
 
-extern "C" void fn_801B4EC8(char* p) {
+extern "C" void Tlwp_DrawRotatingSprite(char* p) {
     TlwpDrawParam param;
     f32 m[3][4];
     switch (*(s32*)(p + 0x250)) {
