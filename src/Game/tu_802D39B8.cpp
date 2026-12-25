@@ -329,13 +329,7 @@ static inline int GetConnectedPadCount() {
     return count;
 }
 
-static inline u8 GetConnectedPadCountU8() {
-    u8 count=0;
-    for (int i=0;i<4;++i) {
-        if (IsPadConnected(i)==1) count++;
-    }
-    return count;
-}
+
 
 extern "C" void fn_802D3D48(char* p) {
     s32 index;
