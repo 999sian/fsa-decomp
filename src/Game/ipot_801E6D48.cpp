@@ -396,7 +396,7 @@ extern "C" void Ipot_SetState(char* p, s32 type) {
         SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x5c, 0, 0, 0, 0, 1, 1.0f);
         if (*(u32*)(p + 0x230) & 0x2000) {
             SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x262, 0, 0, 0, 0, 1, 1.0f);
-            ipotDrop2(p);
+            ipotDropRupees(p);
         } else {
             SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x261, 0, 0, 0, 0, 1, 1.0f);
         }
