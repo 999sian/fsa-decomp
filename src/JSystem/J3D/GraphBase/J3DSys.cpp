@@ -296,6 +296,9 @@ void J3DSys::reinitTexture()
 }
 
 /**
+ * Resets all 16 TEV stages, TEV color registers, swap tables and alpha compare to J3D's defaults
+ * (pass-through rasterized color/alpha, white registers).
+ *
  * @note Address: 0x8005E6C0
  * @note Size: 0x308
  */
@@ -324,14 +327,14 @@ void J3DSys::reinitTevStages()
 	GXSetTevKColor(GX_KCOLOR1, ColorWhite);
 	GXSetTevKColor(GX_KCOLOR2, ColorWhite);
 	GXSetTevKColor(GX_KCOLOR3, ColorWhite);
-	for (u32 i = 0; i < 0x10; i++) {
-		GXSetTevColorIn((GXTevStageID)i, GX_CC_RASC, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
-		GXSetTevColorOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-		GXSetTevAlphaIn((GXTevStageID)i, GX_CA_RASA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
-		GXSetTevAlphaOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-		GXSetTevKColorSel((GXTevStageID)i, GX_TEV_KCSEL_1_4);
-		GXSetTevKAlphaSel((GXTevStageID)i, GX_TEV_KASEL_1);
-		GXSetTevSwapMode((GXTevStageID)i, GX_TEV_SWAP0, GX_TEV_SWAP0);
+	for (u32 stage = 0; stage < GX_MAX_TEVSTAGE; stage++) {
+		GXSetTevColorIn((GXTevStageID)stage, GX_CC_RASC, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+		GXSetTevColorOp((GXTevStageID)stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+		GXSetTevAlphaIn((GXTevStageID)stage, GX_CA_RASA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+		GXSetTevAlphaOp((GXTevStageID)stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+		GXSetTevKColorSel((GXTevStageID)stage, GX_TEV_KCSEL_1_4);
+		GXSetTevKAlphaSel((GXTevStageID)stage, GX_TEV_KASEL_1);
+		GXSetTevSwapMode((GXTevStageID)stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
 	}
 	GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
 	GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_ALPHA);
