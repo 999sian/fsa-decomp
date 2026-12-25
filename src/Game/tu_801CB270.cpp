@@ -833,7 +833,7 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
     return bestIdx;
 }
 
-extern "C" s32 fn_801CCFE4(s32 i) {
+extern "C" s32 Player_IsAvailable(s32 i) {
     s32 result = 0;
     if (Player_IsEnabled(i) && !fn_80236B50(i) && !fn_8022DCD8(i) && !fn_80234C5C(i) && !Player_IsBeingCarried(i)
         && !fn_80230188(i) && !fn_8022D534(i) && !fn_802349EC(i)) {

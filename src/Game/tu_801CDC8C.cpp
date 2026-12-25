@@ -4,7 +4,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/JMath.h"
 extern "C" void fn_801D1C18(void* obj);
-extern "C" u8 fn_801CCFE4(u32 id);
+extern "C" u8 Player_IsAvailable(u32 id);
 extern "C" u32 fn_801F320C(u8* this_, u32 id);
 extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
@@ -550,7 +550,7 @@ extern "C" s32 ItemBase_ShootAtNearestPlayer(u8* shooter, u32 projectileId, f32 
     playerPositionSlot = shooter;
     for (playerIndex = 0; playerIndex < 4; playerIndex++, playerPositionSlot += 0xc) {
         canTargetPlayer = 0;
-        if (fn_801CCFE4(playerIndex)) {
+        if (Player_IsAvailable(playerIndex)) {
             roomMatches = 0;
             switch (*(u32*)(shooter + 0x1a0)) {
             case 'KEPO':
@@ -681,7 +681,7 @@ extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance,
 
     for (playerIdx = 0; playerIdx < 4; playerIdx++, positionCursor += 12) {
         canTarget = 0;
-        if (fn_801CCFE4(playerIdx)) {
+        if (Player_IsAvailable(playerIdx)) {
             roomMatches = 0;
             switch (*(u32*)(actor + 0x1a0)) {
             case 'KEPO':
@@ -1086,7 +1086,7 @@ extern "C" s32 fn_801D0338(u8* this_, f32* pos, s16 ang) {
     cursor = this_;
     for (i = 0; (s32)i < 4; i++, cursor += 12) {
         ok = 0;
-        if (fn_801CCFE4(i)) {
+        if (Player_IsAvailable(i)) {
             match = 0;
             switch (*(u32*)(this_ + 0x1a0)) {
             case 'KEPO':
@@ -1161,7 +1161,7 @@ extern "C" s32 Actor_FindPlayerInRange(u8* this_, JGeometry::TVec2<f32>* pos, f3
     cursor = this_;
     for (i = 0; (s32)i < 4; i++, cursor += 12) {
         ok = 0;
-        if (fn_801CCFE4(i)) {
+        if (Player_IsAvailable(i)) {
             match = 0;
             switch (*(u32*)(this_ + 0x1a0)) {
             case 'KEPO':
@@ -1235,7 +1235,7 @@ extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
     result = 0;
     if ((s32)id >= 0 && (s32)id < 4) {
         flag = 0;
-        if (fn_801CCFE4(id)) {
+        if (Player_IsAvailable(id)) {
             ok = 0;
             switch (*(s32*)(this_ + 0x1a0)) {
             case 0x4b45504f:
@@ -1299,7 +1299,7 @@ extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
 }
 #pragma opt_lifetimes reset
 
-extern "C" u8 fn_801CCFE4(u32 id);
+extern "C" u8 Player_IsAvailable(u32 id);
 extern "C" u32 fn_801F320C(u8* this_, u32 id);
 extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
@@ -1309,7 +1309,7 @@ extern "C" s32 fn_8022CAF8(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
     s32 result = 0;
-    if (fn_801CCFE4(id)) {
+    if (Player_IsAvailable(id)) {
         s32 ok = 0;
         switch (*(s32*)(this_ + 0x1a0)) {
         case 0x4b45504f:

@@ -8,7 +8,7 @@ extern "C" void fn_801E002C(void*, void*);
 extern "C" void fn_801E1AB4(void*, u8);
 extern "C" void fn_801E2D88(void*);
 extern "C" s32 fn_802375B0(s32);
-extern "C" s32 fn_801CCFE4(s32);
+extern "C" s32 Player_IsAvailable(s32);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern void* lbl_8053AAF8;
 extern "C" s32 Talk_GetRequestingPlayer(s32);
@@ -278,7 +278,7 @@ extern "C" void fn_801E0CF4(char* this_);
 #pragma opt_common_subs off
 static inline u8 thnkPlayerActive(s32 player) {
     u8 active = 0;
-    if (fn_802375B0(player) == 0 && (u8)fn_801CCFE4(player)) active = 1;
+    if (fn_802375B0(player) == 0 && (u8)Player_IsAvailable(player)) active = 1;
     return active;
 }
 static inline u8 thnkPlayerValid(s32 player) {
@@ -383,17 +383,12 @@ static inline f32 thnkCarryHeight(char* p) {
 }
 extern "C" void fn_801DEA70(void* this_) {
     char* const p = (char*)this_;
-    u32 active;
-    s32 room;
-    u8 valid;
-    s32 player;
     s32 state;
     s32 pause;
     void* found;
     if (*(u16*)(p+0x2cc)==0) fn_801E0CF4(p);
     pause=((s32 (*)(void))fn_801CCF7C)();
     found=thnkFindTarget((ThnkWork*)this_);
-    int idx;
     state=*(s32*)(p+0x248);
     switch(state) {
     case 0:
@@ -410,12 +405,16 @@ extern "C" void fn_801DEA70(void* this_) {
         break;
     case 1:
         if(*(u32*)(p+0x230)&0x20000) {
+            u32 active;
+            s32 room;
+            u8 valid;
+            s32 player;
             if(*(u32*)(p+0x230)&0x4000)break;
             player=*(s32*)(p+0x2a8);
             if(player<0)break;
             valid=0;
             active=0;
-            if(fn_802375B0(player)==0 && (u8)fn_801CCFE4(player))active=1;
+            if(fn_802375B0(player)==0 && (u8)Player_IsAvailable(player))active=1;
             if((u8)(active & 0xff) && player<Game_CountActivePlayers(lbl_8053AAF8))valid=1;
             if(!valid)break;
             room=*(s32*)(p+4);
@@ -488,20 +487,14 @@ extern "C" void fn_801DEA70(void* this_) {
         *(u32*)(p + 0x230) |= 0x4000;
         *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
         {
-            s32 room;
-            u8 flag;
             f32 lower;
             f32 upper;
             f32 pos;
-            room = *(s32*)(p + 4);
-            char* rec = (char*)GetAreaManager();
-            char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
-            flag = 0;
+            char* field = thnkFieldAt(*(s32*)(p + 4));
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
             pos = *(f32*)(p + 0xc);
             lower = *(f32*)field - lbl_8053F4A4;
-            flag=thnkIsLeft(pos,*(s32*)(p+4));
-            if (flag && lower < *(f32*)(p + 0xc)) {
+            if (thnkIsLeft(pos,*(s32*)(p+4)) && lower < *(f32*)(p + 0xc)) {
                 *(f32*)(p + 0x2c4) = upper;
             } else {
                 *(f32*)(p + 0x2c4) = lower;
@@ -591,20 +584,14 @@ extern "C" void fn_801DEA70(void* this_) {
         *(u32*)(p + 0x230) |= 0x4000;
         *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
         {
-            s32 room;
-            u8 flag;
             f32 pos;
             f32 lower;
             f32 upper;
-            room = *(s32*)(p + 4);
-            char* rec = (char*)GetAreaManager();
-            char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
-            flag = 0;
+            char* field = thnkFieldAt(*(s32*)(p + 4));
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
             pos = *(f32*)(p + 0xc);
             lower = *(f32*)field - lbl_8053F4A4;
-            flag=thnkIsLeft(pos,*(s32*)(p+4));
-            if (flag && lower < *(f32*)(p + 0xc)) {
+            if (thnkIsLeft(pos,*(s32*)(p+4)) && lower < *(f32*)(p + 0xc)) {
                 *(f32*)(p + 0x2c4) = upper;
             } else {
                 *(f32*)(p + 0x2c4) = lower;
@@ -684,7 +671,7 @@ extern "C" void fn_801DEA70(void* this_) {
         else {
             s32 i=*(s32*)(p+0x2ac);
             if(i>=0 && ActorPool_GetByHandle(GetActorPool(),i))height=lbl_8053F4A0;
-            else {i=*(s32*)(p+0x2b0);if(i>=0 && ActorPool_GetByHandle(GetActorPool(),i))height=lbl_8053F4A0;}
+            else {s32 j=*(s32*)(p+0x2b0);if(j>=0 && ActorPool_GetByHandle(GetActorPool(),j))height=lbl_8053F4A0;}
         }
         if(*(f32*)(p+0x14)<=height) {
             *(f32*)(p+0x14)=height;
@@ -698,20 +685,14 @@ extern "C" void fn_801DEA70(void* this_) {
         *(u32*)(p + 0x230) |= 0x4000;
         *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
         {
-            s32 room;
-            u8 flag;
             f32 pos;
             f32 lower;
             f32 upper;
-            room = *(s32*)(p + 4);
-            char* rec = (char*)GetAreaManager();
-            char* field = (room < 8) ? rec + 0xcc : rec + 0xdc;
-            flag = 0;
+            char* field = thnkFieldAt(*(s32*)(p + 4));
             upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
             pos = *(f32*)(p + 0xc);
             lower = *(f32*)field - lbl_8053F4A4;
-            flag=thnkIsLeft(pos,*(s32*)(p+4));
-            if (flag && lower < *(f32*)(p + 0xc)) {
+            if (thnkIsLeft(pos,*(s32*)(p+4)) && lower < *(f32*)(p + 0xc)) {
                 *(f32*)(p + 0x2c4) = upper;
             } else {
                 *(f32*)(p + 0x2c4) = lower;

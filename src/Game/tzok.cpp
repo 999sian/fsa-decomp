@@ -375,7 +375,7 @@ extern "C" void fn_80204FEC(TzokActor* self) {
 
 extern "C" void fn_80230C6C(s32 id);
 extern "C" void Tzok_SetState(u8* self, s32 n);
-extern "C" u8 fn_801CCFE4(s32 idx);
+extern "C" u8 Player_IsAvailable(s32 idx);
 extern "C" u8 fn_80239C00(s32 idx, void* buf, s32 room);
 extern "C" u8 fn_8022F9E4(s32 idx, void* a, s32 b, s32 c);
 extern "C" void Actor_GetHitBox(void* self, void* buf);
@@ -439,7 +439,7 @@ extern "C" void Tzok_Update(char* this_, int param_2) {
                 s32 currentRoom;
                 s32 i = 0;
                 do {
-                    if (fn_801CCFE4(i)) {
+                    if (Player_IsAvailable(i)) {
                     currentRoom = *(s32*)(p + 4);
                     s32 playerRoom = GetPlayerRoom((void*)i);
                     if (playerRoom == currentRoom &&
