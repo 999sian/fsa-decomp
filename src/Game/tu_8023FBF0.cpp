@@ -4953,6 +4953,49 @@ PADX(padY1, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankRC(p, l, 
 PADX(padY2, (char* p, s32& l, s32& c), s32 v;, modeA(p, v), v, rankRC(p, l, c))
 PADX(padY3, (char* p, s32& l, s32& c), s32 v;, sharingMode50090R(p, l, v), v, rankRC(p, l, c))
 PADX(padY4, (char* p, s32& c), s32 v; s32 l;, sharingMode50090R(p, l, v), v, rankRC(p, l, c))
+inline s32 rankIC(char* p) {
+    s32 l;
+    s32 i;
+    s32 c;
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    return c + 1;
+}
+PADX(padIC, (char* p), s32 v;, getModeB(p), v, rankIC(p))
+#define RANKZ(name, decls, init, first, tail)                                   \
+    inline s32 name(char* p, s32& l, s32& c) {                                  \
+        decls                                                                   \
+        if (S32(p, 0xd60) < 0) return 0;                                        \
+        init                                                                    \
+        for (first; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; } \
+        tail                                                                    \
+    }
+RANKZ(rankZ1, s32 i; s32 n;, n = 0; c = n;, i = n, return c + 1;)
+RANKZ(rankZ2, s32 i;, i = c = 0;, , return c + 1;)
+RANKZ(rankZ3, s32 i; s32 n = 0;, c = n;, i = 0, return c + 1;)
+RANKZ(rankZ4, s32 i;, , (c = 0, i = c), return c + 1;)
+inline s32 rankZ5(char* p, s32& l, s32& n) {
+    s32 c; s32 i;
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); if (l == GetPlayerLinkTargetIndex(i)) c++; }
+    n = c;
+    return n + 1;
+}
+inline s32 rankZ6(char* p, s32& l, s32& n) {
+    s32 c; s32 i;
+    if (S32(p, 0xd60) < 0) return 0;
+    c = 0;
+    for (i = 0; i < S32(p, 4); i++) { l = S32(p, 0xd60); n = GetPlayerLinkTargetIndex(i); if (l == n) c++; }
+    return c + 1;
+}
+PADX(padZ1, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankZ1(p, l, c))
+PADX(padZ2, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankZ2(p, l, c))
+PADX(padZ3, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankZ3(p, l, c))
+PADX(padZ4, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankZ4(p, l, c))
+PADX(padZ5, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankZ5(p, l, c))
+PADX(padZ6, (char* p, s32& l, s32& c), s32 v;, getModeLO(p, v), v, rankZ6(p, l, c))
 inline bool padShared(char* p, s32& linked) {
     bool ok;
     if (U8(p, 0xc80) == 0) ok = false;
