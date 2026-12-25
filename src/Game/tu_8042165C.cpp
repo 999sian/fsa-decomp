@@ -1956,12 +1956,8 @@ extern "C" void* fn_80426DEC(u8* this_) {
     p[0x261] = 0;
     lbl_8053AED0[0x10e] |= 1;
 
-    u8* graph = (u8*)__nw__FUl(0xd4);
-    if (graph) {
-        __ct__13J2DOrthoGraphFffffff(graph, 0.0f, 0.0f, (s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4),
-                                     (s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6), -10000.0f, 10000.0f);
-    }
-    *(u8**)(p + 0x4c) = graph;
+    *(J2DOrthoGraph**)(p + 0x4c) = new J2DOrthoGraph(0.0f, 0.0f, HudVideoWidth(sManager__8JUTVideo),
+                                                     HudVideoHeight(sManager__8JUTVideo), -10000.0f, 10000.0f);
     u8* animator = (u8*)__nw__FUl(0x10);
     if (animator) {
         ((void (*)(void*))fn_80441778)(animator);
