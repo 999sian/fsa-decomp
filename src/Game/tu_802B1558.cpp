@@ -177,6 +177,26 @@ static inline void copyResetBlock(u8* dst, const u8* src) {
         dst[i] = src[i];
     }
 }
+struct ResetByte {
+    u8 mValue;
+    ResetByte& operator=(const ResetByte& other) {
+        mValue = other.mValue;
+        return *this;
+    }
+};
+
+// What is kept at 0x80700000 over a reset.
+struct ResetData {
+    ResetByte mBytes[32];
+};
+
+struct ResetGameInfo {
+    u8 m000[0x216];
+    ResetData mResetData;
+
+    ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
+};
+
 static inline void copyResetBytes(u32 dst, u8* src, int size) {
     for (int i = 0; i < size; ++i) {
         *(u8*)(dst + i) = src[i];
