@@ -2882,16 +2882,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	heap = *(JKRHeap**)(g + 8);
 	OSReport(sHeapCheckText, (f32)(s32)heap->getFreeSize() / 1024.0f, (f32)(s32)heap->getTotalFreeSize() / 1024.0f);
 
-	m = __nw__FUl(0x50);
-	if (m != 0) {
-		fn_80444B68(m);
-	}
-	*(void**)(self + 4) = m;
-	m = __nw__FUl(0x2180);
-	if (m != 0) {
-		MemCardMenu_Init(m, *(void**)((u8*)lbl_80529DEC + 0x34), 0);
-	}
-	*(void**)(self + 8) = m;
+	*(MenuPointerObj**)(self + 4) = new MenuPointerObj();
+	*(MenuCardObj**)(self + 8) = new MenuCardObj(*(void**)((u8*)lbl_80529DEC + 0x34), 0);
 
 	*(J2DScreen**)(self + 0xc) = new J2DScreen();
 	arc = (u8*)lbl_80529DEC;
