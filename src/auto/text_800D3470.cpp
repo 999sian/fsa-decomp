@@ -2098,7 +2098,7 @@ extern "C" void fn_800DA35C(void) {
     __GDWrite(0x40);
 }
 
-extern "C" void fn_800DA624(void)
+extern "C" void load__17J3DPEBlockTexEdgeFv(void)
 {
     GDOverflowCheck(0x1e);
     __GDWrite(0x61);
