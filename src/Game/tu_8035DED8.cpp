@@ -11,7 +11,7 @@ struct Unk8035DA78 {
     void state5();
 };
 typedef void (Unk8035DA78::*Unk8035DA78Func)();
-static Unk8035DA78Func lbl_804AD6A8[] = {
+static Unk8035DA78Func sUnk8035DA78StateFuncs[] = {
     &Unk8035DA78::state0, &Unk8035DA78::state1, &Unk8035DA78::state2,
     &Unk8035DA78::state3, &Unk8035DA78::state4, &Unk8035DA78::state5,
 };
@@ -194,7 +194,7 @@ extern "C" void fn_8035E57C(Unk8035DA78* self) {
     char* p = (char*)self;
     if (*(int*)(p + 0x234) != 0) *(int*)(p + 0x234) -= 1;
     if (*(int*)(p + 0x244) != 0) *(int*)(p + 0x244) -= 1;
-    (self->*lbl_804AD6A8[*(int*)(p + 0x230)])();
+    (self->*sUnk8035DA78StateFuncs[*(int*)(p + 0x230)])();
 }
 
 extern "C" void fn_8035E5DC(int param_1) {
