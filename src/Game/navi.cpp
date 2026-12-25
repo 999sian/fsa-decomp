@@ -270,6 +270,15 @@ static inline bool naviIsState9(char* p) {
     }
     return flag;
 }
+// Sprite of the shadow: one row of frames per player colour.
+static inline s32 naviShadowRow(char* p) { return lbl_8046A7C0[*(u8*)(p + 0x2ac)]; }
+static inline s32 naviShadowId(char* p) {
+    s32 id = lbl_8046A7C0[*(u8*)(p + 0x2ac)];
+    return id + *(s32*)(p + 0x280);
+}
+static inline void naviDrawShadow(char* p, s32 id, LimtDrawParam* prm) {
+    fn_801F02BC(p, lbl_8046A7D8, id, prm->mIdx, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
+}
 extern "C" void fn_8021D7A8(char* p) {
     if (*(s32*)(p + 0x248) != 3 && *(f32*)(p + 0x2b8) > lbl_8053FD58) {
         LimtDrawParam prm;
