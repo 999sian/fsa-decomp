@@ -166,11 +166,15 @@ extern "C" s32 JUTGamePad_sClampMode;
 extern "C" s32 JUTGamePad_sStickMode;
 extern "C" u32 JUTGamePad_sSuppressPadReset;
 #pragma opt_strength_reduction on
+// JUTGamePad::read: polls all four ports, clamps the sticks, updates the shared
+// per-port button/stick state (resetting unplugged ports), then updates every
+// registered pad (from its replay if one is playing) and feeds its recorder.
+// Called once per frame; returns PADRead's result.
 extern "C" u32 JUTGamePad_read(void)
 {
-    u32 reset;
-    u32 mask;
-    s32 i;
+    u32 resetMask;
+    u32 portBit;
+    s32 port;
 
     JUTGamePad_sRumbleSupported = PADRead((PADStatus*)JUTGamePad_mPadStatus);
     switch (JUTGamePad_sClampMode) {
@@ -182,52 +186,56 @@ extern "C" u32 JUTGamePad_read(void)
         break;
     }
 
-    reset = 0;
-    for (i = 0; i < 4; i++) {
-        mask = 0x80000000 >> i;
-        if (((PADStatus*)JUTGamePad_mPadStatus)[i].err == 0) {
-            u32 packed = JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadMStick[i * 4], ((PADStatus*)JUTGamePad_mPadStatus)[i].stickX, ((PADStatus*)JUTGamePad_mPadStatus)[i].stickY, JUTGamePad_sStickMode, 0, JUTGamePad_mPadButton[i * 12]) << 24;
-            packed |= JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadSStick[i * 4], ((PADStatus*)JUTGamePad_mPadStatus)[i].substickX, ((PADStatus*)JUTGamePad_mPadStatus)[i].substickY, JUTGamePad_sStickMode, 1, JUTGamePad_mPadButton[i * 12]) << 16;
-            JUTGamePad_CButton_update(&JUTGamePad_mPadButton[i * 12], (u16*)&((PADStatus*)JUTGamePad_mPadStatus)[i], packed);
-        } else if (((PADStatus*)JUTGamePad_mPadStatus)[i].err == -1) {
-            JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadMStick[i * 4], 0, 0, JUTGamePad_sStickMode, 0, 0);
-            JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadSStick[i * 4], 0, 0, JUTGamePad_sStickMode, 1, 0);
-            JUTGamePad_CButton_update(&JUTGamePad_mPadButton[i * 12], 0, 0);
-            if ((JUTGamePad_sSuppressPadReset & mask) == 0) {
-                reset |= mask;
+    resetMask = 0;
+    for (port = 0; port < 4; port++) {
+        portBit = 0x80000000 >> port;
+        if (((PADStatus*)JUTGamePad_mPadStatus)[port].err == 0) {
+            u32 stickStatus = JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadMStick[port * 4], ((PADStatus*)JUTGamePad_mPadStatus)[port].stickX, ((PADStatus*)JUTGamePad_mPadStatus)[port].stickY, JUTGamePad_sStickMode, 0, JUTGamePad_mPadButton[port * 12]) << 24;
+            stickStatus |= JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadSStick[port * 4], ((PADStatus*)JUTGamePad_mPadStatus)[port].substickX, ((PADStatus*)JUTGamePad_mPadStatus)[port].substickY, JUTGamePad_sStickMode, 1, JUTGamePad_mPadButton[port * 12]) << 16;
+            JUTGamePad_CButton_update(&JUTGamePad_mPadButton[port * 12], (u16*)&((PADStatus*)JUTGamePad_mPadStatus)[port], stickStatus);
+        } else if (((PADStatus*)JUTGamePad_mPadStatus)[port].err == -1) {
+            // PAD_ERR_NO_CONTROLLER: clear the port and reset it unless suppressed.
+            JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadMStick[port * 4], 0, 0, JUTGamePad_sStickMode, 0, 0);
+            JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadSStick[port * 4], 0, 0, JUTGamePad_sStickMode, 1, 0);
+            JUTGamePad_CButton_update(&JUTGamePad_mPadButton[port * 12], 0, 0);
+            if ((JUTGamePad_sSuppressPadReset & portBit) == 0) {
+                resetMask |= portBit;
             }
         } else {
-            JUTGamePad_mPadButton[i * 12 + 1] = 0;
-            JUTGamePad_mPadButton[i * 12 + 2] = 0;
-            JUTGamePad_mPadButton[i * 12 + 6] = 0;
+            // Transient error: no trigger, release or repeat this frame.
+            JUTGamePad_mPadButton[port * 12 + 1] = 0;
+            JUTGamePad_mPadButton[port * 12 + 2] = 0;
+            JUTGamePad_mPadButton[port * 12 + 6] = 0;
         }
     }
 
+    // Each link's first word is its JUTGamePad: +0x18 buttons, +0x48/+0x58 sticks,
+    // +0x7c port, +0x90 recorder, +0x94 replay.
     for (u8* link = *(u8**)JUTGamePad_mPadList; link != 0; link = *(u8**)(link + 0xc)) {
         JUTGamePadRecordBase* replay = *(JUTGamePadRecordBase**)(*(u8**)link + 0x94);
         if (replay && replay->isActive()) {
             PADStatus status;
             replay->read(&status);
-            u32 packed = JUTGamePad_CStick_update((f32*)(*(u8**)link + 0x48), status.stickX, status.stickY, JUTGamePad_sStickMode, 0, *(u32*)(*(u8**)link + 0x18)) << 24;
-            packed |= JUTGamePad_CStick_update((f32*)(*(u8**)link + 0x58), status.substickX, status.substickY, JUTGamePad_sStickMode, 1, *(u32*)(*(u8**)link + 0x18)) << 16;
-            JUTGamePad_CButton_update((u32*)(*(u8**)link + 0x18), (u16*)&status, packed);
+            u32 stickStatus = JUTGamePad_CStick_update((f32*)(*(u8**)link + 0x48), status.stickX, status.stickY, JUTGamePad_sStickMode, 0, *(u32*)(*(u8**)link + 0x18)) << 24;
+            stickStatus |= JUTGamePad_CStick_update((f32*)(*(u8**)link + 0x58), status.substickX, status.substickY, JUTGamePad_sStickMode, 1, *(u32*)(*(u8**)link + 0x18)) << 16;
+            JUTGamePad_CButton_update((u32*)(*(u8**)link + 0x18), (u16*)&status, stickStatus);
         } else {
             if (*(s16*)(*(u8**)link + 0x7c) == -1) {
                 JUTGamePad_assign((int)*(u8**)link);
             }
             JUTGamePad_update(*(u8**)link);
         }
-        JUTGamePadRecordBase* record = *(JUTGamePadRecordBase**)(*(u8**)link + 0x90);
-        if (record && record->isActive()) {
-            s16 port = *(s16*)(*(u8**)link + 0x7c);
-            if (port >= 0 && ((PADStatus*)JUTGamePad_mPadStatus)[port].err == 0) {
-                record->write(&((PADStatus*)JUTGamePad_mPadStatus)[port]);
+        JUTGamePadRecordBase* recorder = *(JUTGamePadRecordBase**)(*(u8**)link + 0x90);
+        if (recorder && recorder->isActive()) {
+            s16 padPort = *(s16*)(*(u8**)link + 0x7c);
+            if (padPort >= 0 && ((PADStatus*)JUTGamePad_mPadStatus)[padPort].err == 0) {
+                recorder->write(&((PADStatus*)JUTGamePad_mPadStatus)[padPort]);
             }
         }
     }
 
-    if (reset) {
-        PADReset(reset);
+    if (resetMask) {
+        PADReset(resetMask);
     }
     JUTGamePad_checkResetSwitch();
     return JUTGamePad_sRumbleSupported;
