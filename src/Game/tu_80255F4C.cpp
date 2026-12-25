@@ -244,7 +244,7 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
                 offset = (x & 7) + offset;
                 u8 packed = ((u8*)image)[image->mImageDataOffset + (offset >> 1)];
                 index = (packed >> 4) & 7;
-                if (odd) {
+                if (x & 1) {
                     index = packed & 7;
                 }
                 u16 color = *(u16*)((u8*)image + image->mPaletteOffset + index * 2);
