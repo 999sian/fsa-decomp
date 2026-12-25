@@ -1153,17 +1153,8 @@ extern "C" void fn_801A17B8(void* this_) {
             kind = (s32)(4.5f * tennRandom());
             if (amount >= lbl_804A2BD0[kind]) {
                 amount -= lbl_804A2BD0[kind];
-                s32 rupee = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), kind | 0x220000);
-                if (rupee >= 0) {
-                    char* o = (char*)ActorPool_GetByHandle(GetActorPool(), rupee);
-                    if (o != 0) {
-                        JGeometry::TVec3<f32> vel;
-                        vel.x = 2.0f - 3.0f * tennRandom();
-                        vel.y = 3.0f - 2.0f * tennRandom();
-                        vel.z = 5.0f * tennRandom() + 5.0f;
-                        *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel;
-                    }
-                }
+                JGeometry::TVec3<f32> vel;
+                tennThrowRupee(p, kind, vel);
             }
             tries++;
         }
