@@ -319,7 +319,22 @@ static inline void titleDrawParticles(u8* self) {
     PSMTXCopy(m, info[0]);
     C_MTXLightOrtho(info[1], 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
     fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, self + 0x90, self + 0x84, self + 0x88, self + 0x8c, self + 0x11c, self + 0x134, 7.0f);
-    titleMoveEmitters((TitleEmitters*)self, &scl, m);
+    for (s32 i = 0; i < 6; i++) {
+        void* emitter = ((TitleEmitters*)self)->emitters[i];
+        m[0][0] = 1.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[0][3] = 300.0f;
+        m[1][0] = 0.0f;
+        m[1][1] = 0.0f;
+        m[1][2] = 1.0f;
+        m[1][3] = 250.0f;
+        m[2][0] = 0.0f;
+        m[2][1] = 1.0f;
+        m[2][2] = 0.0f;
+        m[2][3] = -513.0f - 96.0f * i;
+        fn_8013ABCC(emitter, &scl, m);
+    }
     fn_8013AB2C();
     calc__17JPAEmitterManagerFUc(mgr, 0);
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(mgr, info, 0);
