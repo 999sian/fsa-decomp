@@ -292,48 +292,51 @@ extern u8 lbl_8050DB0C[];
 
 // NONMATCHING: integer temporary registers.
 #pragma opt_propagation on
+// Draws a message window: renders pending text, then copies the text and its shadow into the
+// 'Tm01'/'Tm02' text boxes (with the fading suffix appended), centres them vertically for the
+// line count and draws the screen.
 extern "C" void fn_80394690(MsgDraw* w) {
     if (w->dirty) {
         render__Q28JMessage8TControlFv(w->control);
         w->dirty = 0;
     }
-    J2DTextBox* tb = (J2DTextBox*)w->screen->search('Tm01');
-    f32 n = 3.0f - (f32)w->m164;
-    f32 spacing = tb->mLineSpacing;
-    f32 off = n * spacing;
-    off = 0.5f * off + 60.0f;
+    J2DTextBox* textBox = (J2DTextBox*)w->screen->search('Tm01');
+    f32 emptyLines = 3.0f - (f32)w->m164;
+    f32 lineSpacing = textBox->mLineSpacing;
+    f32 yOffset = emptyLines * lineSpacing;
+    yOffset = 0.5f * yOffset + 60.0f;
     if (w->hidden == 0) {
-        char buf1[0x100];
-        char buf2[0x100];
-        char tmp[0x20];
-        strcpy(buf1, w->text1);
-        strcpy(buf2, w->text2);
+        char text[0x100];
+        char shadowText[0x100];
+        char colorTag[0x20];
+        strcpy(text, w->text1);
+        strcpy(shadowText, w->text2);
         if (strlen(w->suffix) != 0) {
-            s32 c2;
-            s32 max;
-            s32 cur;
-            cur = *(s32*)(w->m10 + 0x4c);
-            buf1[w->len] = 0;
-            buf2[w->len] = 0;
-            max = *(s16*)(lbl_8050DB0C + 0x4c);
-            c2 = cur;
-            if (cur > max) {
-                c2 = 0;
+            s32 fadeTime;
+            s32 fadeLength;
+            s32 timer;
+            timer = *(s32*)(w->m10 + 0x4c);
+            text[w->len] = 0;
+            shadowText[w->len] = 0;
+            fadeLength = *(s16*)(lbl_8050DB0C + 0x4c);
+            fadeTime = timer;
+            if (timer > fadeLength) {
+                fadeTime = 0;
             }
-            u8 alpha = (u8)(255.0f * (f32)(max - c2) / (f32)max);
+            u8 alpha = (u8)(255.0f * (f32)(fadeLength - fadeTime) / (f32)fadeLength);
             u32 color = (w->col1 & 0xffffff00) | alpha;
-            snprintf(tmp, 0x1e, "\x1b" "CC[%08x]\x1b" "GM[0]", color);
-            strcat(buf1, tmp);
-            strcat(buf1, w->suffix);
+            snprintf(colorTag, 0x1e, "\x1b" "CC[%08x]\x1b" "GM[0]", color);
+            strcat(text, colorTag);
+            strcat(text, w->suffix);
             color = (w->col2 & 0xffffff00) | alpha;
-            snprintf(tmp, 0x1e, "\x1b" "CC[%08x]\x1b" "GM[0]", color);
-            strcat(buf2, tmp);
-            strcat(buf2, w->suffix);
+            snprintf(colorTag, 0x1e, "\x1b" "CC[%08x]\x1b" "GM[0]", color);
+            strcat(shadowText, colorTag);
+            strcat(shadowText, w->suffix);
         }
-        strcpy(((J2DTextBox*)w->screen->search('Tm01'))->getStringPtr(), buf1);
-        strcpy(((J2DTextBox*)w->screen->search('Tm02'))->getStringPtr(), buf2);
-        ((J2DTextBox*)w->screen->search('Tm01'))->move(w->xd8, *(f32*)(lbl_8050DB0C + 0x3c) + (w->y9c + off));
-        ((J2DTextBox*)w->screen->search('Tm02'))->move(w->xd8 + w->xe0, w->ye4 + (*(f32*)(lbl_8050DB0C + 0x3c) + (w->y9c + off)));
+        strcpy(((J2DTextBox*)w->screen->search('Tm01'))->getStringPtr(), text);
+        strcpy(((J2DTextBox*)w->screen->search('Tm02'))->getStringPtr(), shadowText);
+        ((J2DTextBox*)w->screen->search('Tm01'))->move(w->xd8, *(f32*)(lbl_8050DB0C + 0x3c) + (w->y9c + yOffset));
+        ((J2DTextBox*)w->screen->search('Tm02'))->move(w->xd8 + w->xe0, w->ye4 + (*(f32*)(lbl_8050DB0C + 0x3c) + (w->y9c + yOffset)));
         fn_8013B490(lbl_8053AB10);
         w->screen->draw(0.0f, 0.0f, *(const J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
     }
