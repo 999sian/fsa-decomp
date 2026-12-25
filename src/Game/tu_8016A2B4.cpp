@@ -525,7 +525,7 @@ static inline void screenTexRect(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f3
     f32 h = (f32)(int)*(u16*)(mode + 6);
     size.x = k * (lbl_8053D940 * (sx * w));
     size.y = k * (lbl_8053D940 * (sy * h));
-    size.z = lbl_8053D944;
+    size.z = 0.0f;
     pos.x = -camX * sx;
     pos.y = -camY * sy;
 }
