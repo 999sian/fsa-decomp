@@ -363,6 +363,10 @@ extern f32 lbl_8053FC84;
 
 #pragma float_expressions on
 #pragma opt_propagation off
+static inline int kepo_GetPadRoom(s32 i) {
+    if (IsPlayerLinked(i)) return GetPlayerLinkTargetIndex(i);
+    return fn_8030AAF4(i);
+}
 static inline bool kepo_IsPlayerInBox(u8* self) {
     int room;
     bool found;
@@ -418,12 +422,6 @@ extern "C" void fn_8021923C(u8* self) {
     u8 fn_80384C58(s32 a, s32 h);
     s32 Actor_FindPlayerInRange(u8* self, f32* pos, f32 speed);
     u8 fn_8023077C(void);
-    u8 fn_801D0B44(u8* self, s32 i);
-    u8 IsPlayerLinked(u32 i);
-    int GetPlayerLinkTargetIndex(u32 i);
-    int fn_8030AAF4(s32 i);
-    u32 fn_80309D6C(void* w, s32 h, s32 flags);
-    s32 fn_80230CFC(s32 i);
     u8 AnmSeqCtrl_IsEndStop(void* anim);
     void* GetActorPool(void);
     s32 Actor_GetDirToPlayer(u8* self, f32* pos, s32 i, u8 c);
@@ -433,29 +431,22 @@ extern "C" void fn_8021923C(u8* self) {
     void fn_80138B7C(void* p);
     void PlayMenuSound(void* p, u32 a, s32 b);
     void fn_80230BF4(s32 player, s32 a);
-    void* GetPlayerPosition(s32 player);
     void fn_80230498(s32 player, void* obj, s32 a, s32 b, s32 c, s32 d, s32 e);
     s32 Game_CountActivePlayers(void* game);
     extern f32 lbl_8053FC5C;
     extern f32 lbl_8053FC78;
-    extern f32 lbl_8053FC84;
     extern f32 lbl_8053FC88;
     extern f32 lbl_8053FC8C;
     extern f32 lbl_8053FC90;
     extern void* lbl_8053AAF8;
-    extern void* lbl_8053AD30;
     extern void* gSoundMgr;
-    extern f32 lbl_8046A640[];
 
     f32 box[4];
     f32 v0[3];
     f32 v6[3];
     f32 v8[3];
     s32 n;
-    s32 i;
-    bool found;
     s32 obj;
-    int room;
 
     if (*(s32*)(self + 0x248) == 3) {
         f32 k;
@@ -509,47 +500,13 @@ extern "C" void fn_8021923C(u8* self) {
             Kepo_SetState(self, 8);
         }
         break;
-    case 3: {
-        f32 k;
-        f32 yOrigin;
-        f32 xOrigin;
-        f32 ax;
-        f32 ay;
-        f32 b0;
-        f32 b1;
-        f32 b2;
-        f32 b3;
+    case 3:
         fn_8022FEB8(box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        found = false;
-        i = found;
-        k = lbl_8053FC84;
-        yOrigin = *(f32*)(self+0x10);
-        xOrigin = *(f32*)(self+0xc);
-        b3 = k+yOrigin;
-        b2 = k+xOrigin;
-        b1 = yOrigin-k;
-        b0 = xOrigin-k;
-        do {
-            if (!fn_801D0B44(self, i)) continue;
-            if (IsPlayerLinked(i)) room = GetPlayerLinkTargetIndex(i);
-            else room = fn_8030AAF4(i);
-            if (fn_80309D6C(lbl_8053AD30,room,0x100)==0) continue;
-            ay = ((f32*)lbl_8046A640)[fn_80230CFC(i) * 2 + 1];
-            ax = ((f32*)lbl_8046A640)[fn_80230CFC(i) * 2];
-            f32* playerPos = (f32*)GetPlayerPosition(i);
-            f32 x = ax + playerPos[0];
-            f32 y = ay + playerPos[1];
-            bool inside = false;
-            if(x >= b0 && y >= b1 && x < b2 && y < b3) inside = true;
-            if(!inside) continue;
-            found = true;
-            break;
-        } while(++i < 4);
-        if (found) {
+        if (kepo_IsPlayerInBox(self)) {
             PlayMenuSound(gSoundMgr, 0x47, -1);
             Kepo_SetState(self, 4);
         }
-    } break;
+        break;
     case 4:
         if (__fabsf(*(f32*)(self + 0x24) - *(f32*)(self + 0xc)) < lbl_8053FC78 &&
             __fabsf(*(f32*)(self + 0x28) - *(f32*)(self + 0x10)) < lbl_8053FC78) {
@@ -668,14 +625,7 @@ extern "C" void fn_8021923C(u8* self) {
     }
     bool play = false;
     if(*(s32*)(self+0x248)!=10) {
-        bool active = play;
-        switch (*(s32*)(self + 0x248)) {
-        case 2:
-            if (*(s32*)(self + 0x2b4) == 3) active = true;
-            break;
-        case 6: case 7: case 8: case 9: case 10: active = true; break;
-        }
-        if(active) play=true;
+        if(kepo_IsTalkState(self)) play=true;
     }
     if(fn_8021A570(self+0x2c8,play)) {
         switch(*(s32*)(self+0x2c8)) {
