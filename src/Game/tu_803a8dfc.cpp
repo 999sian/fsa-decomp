@@ -3832,7 +3832,7 @@ struct Menu_Dtor {
     JPABaseEmitter* emitters[30]; // 0x1c8
 };
 
-extern void* lbl_804AF9A0[];
+extern void* __vt_MenuMain[];
 extern void* gMenuMain;
 extern "C" void* GetParticleSystem(void);
 
@@ -3845,7 +3845,7 @@ static inline void killEmitter(JPABaseEmitter*& e) {
 
 extern "C" Menu_Dtor* MenuMain_Destroy(Menu_Dtor* p, s16 freeFlag) {
     if (p != 0) {
-        p->vt = lbl_804AF9A0;
+        p->vt = __vt_MenuMain;
         for (s32 i = 0; i < 30; i++) {
             killEmitter(p->emitters[i]);
         }
@@ -3941,7 +3941,7 @@ extern "C" void* fn_803B6FD8(u8* p) {
  const char* base=(const char*)lbl_80476208;
  f32 height;
  void* obj; J2DPicture* picture;
-    *(void**)p = lbl_804AF9A0;
+    *(void**)p = __vt_MenuMain;
     __construct_array(p + 0x250, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 0xa);
     __construct_array(p + 0x2f0, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 4);
     __construct_array(p + 0x46c, (void*)fn_803B7B90, 0, 0x10, 4);
