@@ -202,6 +202,10 @@ static inline bool wizrPlayerInRoom(s32 room, s32 player) { return room == fn_80
 
 static inline char* wizrFindActor(s32 id) { return (char*)ActorPool_GetByHandle(GetActorPool(), id); }
 
+static inline s32 wizrCreateActor(char* this_, u32 name, void* pos, u32 arg) {
+    return Actor_CreateByID(GetActorPool(), name, *(s32*)(this_ + 4), pos, arg, -1, -1);
+}
+
 static inline void wizrSetEmitterRotation(char* emitter, const s16* rot) {
     JPAGetXYZRotateMtx(rot[0], rot[1], rot[2], (f32(*)[4])(emitter + 0x68));
 }
@@ -687,13 +691,13 @@ extern "C" void fn_80176B88(char* this_) {
                 } else {
                     s16 rot[3];
                     fn_80178ED4(rot, 0, wizrFacingAngles[*(s32*)(this_ + 0x98)], 0);
-                    JPAGetXYZRotateMtx(rot[0], rot[1], rot[2], (f32(*)[4])(*(char**)(this_ + 0x300) + 0x68));
+                    wizrSetEmitterRotation(*(char**)(this_ + 0x300), rot);
                 }
             }
             if (wizrKind(this_) == 11 && *(char**)(this_ + 0x304) != 0) {
                 s16 rot[3];
                 fn_80178ED4(rot, 0, wizrFacingAngles[*(s32*)(this_ + 0x98)], 0);
-                JPAGetXYZRotateMtx(rot[0], rot[1], rot[2], (f32(*)[4])(*(char**)(this_ + 0x304) + 0x68));
+                wizrSetEmitterRotation(*(char**)(this_ + 0x304), rot);
             }
         } else {
             UpdateEmitterPosition(*(char**)(this_ + 0x300), this_ + 0xc, 1, 1, 1);
