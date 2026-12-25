@@ -366,7 +366,7 @@ extern "C" void state0__4ENPCFv(u8* p) {
     *(s32*)(p + 0x230) = 1;
 }
 #pragma opt_lifetimes reset
-extern "C" u32 fn_8035C15C(u8 *param_1, s32 param_2) {
+extern "C" u32 AnimSeq_Advance(u8 *param_1, s32 param_2) {
   if (*(s32 *)(param_1 + 0x244) == 0) {
     s32 idx = *(s32 *)(param_1 + 0x24c);
     struct Entry {
@@ -388,7 +388,7 @@ extern "C" void fn_8035C1C4(u8 *param_1, s32 param_2, u32 param_3) {
   *(u32 *)(param_1 + 0x250) = param_3;
   *(u32 *)(param_1 + 0x244) = 0;
   *(u32 *)(param_1 + 0x24c) = 0;
-  fn_8035C15C(param_1, param_2);
+  AnimSeq_Advance(param_1, param_2);
 }
 
 extern "C" void Actor_DrawSprite(void* mgr, u32* tbl, s32 id, void* buf, s32 n, f32 x, f32 y);

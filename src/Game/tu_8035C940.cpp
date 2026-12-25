@@ -46,7 +46,7 @@ f32 m25C;
 };
 
 extern "C" void UpdateEmitterPosition(void* a, void* b, s32 c, s32 d, s32 e);
-extern "C" u8 fn_8035C15C(char* p, s32 x);
+extern "C" u8 AnimSeq_Advance(char* p, s32 x);
 extern "C" void fn_8035C1C4(char* p, s32 x, u32 y);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 arg);
@@ -70,7 +70,7 @@ extern "C" void fn_8035C940(char* p) {
     if (*(u32*)(p + 0x278) != 0) {
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
-    if (fn_8035C15C(p, 10) == 1) {
+    if (AnimSeq_Advance(p, 10) == 1) {
         fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
     }
     if (*(s32*)(p + 0x234) == 0) {
@@ -134,7 +134,7 @@ extern "C" void fn_8035CAF8(char* p)
     if (*(u32*)(p + 0x278) != 0) {
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
-    if (fn_8035C15C(p, 10) == 1) {
+    if (AnimSeq_Advance(p, 10) == 1) {
         fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
     }
     Unk8035CD00* q = (Unk8035CD00*)p;
@@ -251,7 +251,7 @@ extern "C" void fn_8035CF50(Unk8035CD00* self) {
     if (*(u32*)(p + 0x278) != 0) {
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
-    if (fn_8035C15C(p, 10) == 1) {
+    if (AnimSeq_Advance(p, 10) == 1) {
         fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
     }
     if (((u32)*(s16*)(p + 0x270) & 0xc000) == 0xc000) {
@@ -311,7 +311,7 @@ extern "C" void fn_8035D1CC(char* p) {
         if (*(u32*)(p + 0x278) != 0) {
             UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
         }
-        if (fn_8035C15C(p, 10) == 1) {
+        if (AnimSeq_Advance(p, 10) == 1) {
             const u32* __restrict frames = ((T35Tables*)base)->frames;
         fn_8035C1C4(p, 10, frames[*(u32*)(p + 0x90) & 7]);
         }
@@ -342,7 +342,7 @@ extern "C" void fn_8035D1CC(char* p) {
     if (*(u32*)(p + 0x278) != 0) {
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
-    if (fn_8035C15C(p, 10) == 1) {
+    if (AnimSeq_Advance(p, 10) == 1) {
         const u32* __restrict frames = ((T35Tables*)base)->frames;
         fn_8035C1C4(p, 10, frames[*(u32*)(p + 0x90) & 7]);
     }
@@ -354,23 +354,23 @@ extern "C" void fn_8035D1CC(char* p) {
 }
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
-extern "C" u8 fn_8035C15C(char* p, s32 id);
+extern "C" u8 AnimSeq_Advance(char* p, s32 id);
 extern "C" void fn_8035C1C4(char* p, s32 id, u32 arg);
 extern "C" u32 RandomInt(s32 id);
 extern const u32 lbl_80472780[];
 extern "C" void fn_8035D4B8(char* p) {
     s32 state = *(s32*)(p + 0x238);
     if (state == 0) {
-        if (fn_8035C15C(p, 7) == 1) {
+        if (AnimSeq_Advance(p, 7) == 1) {
             fn_8035C1C4(p, 7, lbl_80472718[*(u32*)(p + 0x90) & 7]);
         }
     } else if (state == 1) {
-        if (fn_8035C15C(p, 9) == 1) {
+        if (AnimSeq_Advance(p, 9) == 1) {
             *(s32*)(p + 0x24c) = 0;
             *(s32*)(p + 0x238) = 2;
         }
     } else if (state == 2) {
-        if (fn_8035C15C(p, 8) == 1) {
+        if (AnimSeq_Advance(p, 8) == 1) {
             fn_8035C1C4(p, 8, lbl_80472718[*(u32*)(p + 0x90) & 7]);
         }
     } else if (state == 3) {

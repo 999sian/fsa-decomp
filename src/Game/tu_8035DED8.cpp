@@ -21,7 +21,7 @@ extern "C" void fn_8035C1C4(void* self, int a, int b);
 extern "C" char lbl_804AD6F0[];
 extern "C" char lbl_804A5958[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" u8 fn_8035C15C(void* self, int a);
+extern "C" u8 AnimSeq_Advance(void* self, int a);
 extern const f32 lbl_80542988;
 extern float lbl_8054298C;
 extern "C" Actor* fn_8035DED8(Actor* p, s16 n) {
@@ -39,7 +39,7 @@ extern "C" Actor* fn_8035DED8(Actor* p, s16 n) {
 extern "C" void state5__11Unk8035DA78Fv(Actor* a) {
     char* p = (char*)a;
     if (*(f32*)(p + 0x10) < lbl_80542988) {
-        if (fn_8035C15C(p, 6) == 1) {
+        if (AnimSeq_Advance(p, 6) == 1) {
             fn_8035C1C4(p, 6, 0x9b);
         }
         *(f32*)(p + 0x10) += lbl_8054298C;
@@ -82,7 +82,7 @@ extern "C" void state3__11Unk8035DA78Fv(int param_1) {
         }
     } else {
         if (*(int*)(p + 0x238) == 0) {
-            if (fn_8035C15C(p, 5) == 1) {
+            if (AnimSeq_Advance(p, 5) == 1) {
                 fn_8035C1C4(p, 5, 0x9b);
             }
             if (*(f32*)(p + 0xc) >= lbl_80542990) {
@@ -94,7 +94,7 @@ extern "C" void state3__11Unk8035DA78Fv(int param_1) {
                 *(int*)(p + 0x234) = 0x10;
             }
         } else if (*(int*)(p + 0x238) == 1) {
-            if (fn_8035C15C(p, 6) == 1) {
+            if (AnimSeq_Advance(p, 6) == 1) {
                 fn_8035C1C4(p, 6, 0x9b);
             }
             if (*(f32*)(p + 0x10) < lbl_80542998) {
@@ -106,7 +106,7 @@ extern "C" void state3__11Unk8035DA78Fv(int param_1) {
                 *(int*)(p + 0x234) = 0x10;
             }
         } else {
-            if (fn_8035C15C(p, 4) == 1) {
+            if (AnimSeq_Advance(p, 4) == 1) {
                 fn_8035C1C4(p, 4, 0x9b);
             }
             if (*(f32*)(p + 0xc) < lbl_8054299C) {
@@ -137,13 +137,13 @@ extern "C" void state1__11Unk8035DA78Fv(int param_1) {
     char* p = (char*)param_1;
     int iVar1 = *(int*)(p + 0x238);
     if (iVar1 == 0) {
-        if (fn_8035C15C(p, 0) == 1) {
+        if (AnimSeq_Advance(p, 0) == 1) {
             fn_8035C1C4(p, 1, 0x21b);
             *(int*)(p + 0x240) = 0;
             *(int*)(p + 0x238) = 4;
         }
     } else if (iVar1 == 4) {
-        if (fn_8035C15C(p, 1) == 1) {
+        if (AnimSeq_Advance(p, 1) == 1) {
             fn_8035C1C4(p, 1, 0x21b);
         }
     } else if (iVar1 == 1) {
@@ -151,7 +151,7 @@ extern "C" void state1__11Unk8035DA78Fv(int param_1) {
         *(int*)(p + 0x240) = 1;
         *(int*)(p + 0x238) = 2;
     } else if (iVar1 == 2) {
-        if (fn_8035C15C(p, 2) == 1) {
+        if (AnimSeq_Advance(p, 2) == 1) {
             fn_8035C1C4(p, 2, 0x274);
         }
     } else if (iVar1 == 3) {
