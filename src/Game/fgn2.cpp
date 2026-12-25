@@ -981,7 +981,7 @@ extern "C" void fn_80187530(char* this_) {
                         }
                     }
                 }
-                o = fn_8015445C(*(s32*)(this_ + 0x274));
+                char* o = fn_8015445C(*(s32*)(this_ + 0x274));
                 if (o != 0 && fn_8018A5B0(o) == 1) *(s32*)(o + 0x274) = -1;
                 fn_8018A598(this_, 0);
                 return;
