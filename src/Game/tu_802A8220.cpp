@@ -105,7 +105,7 @@ static inline u8 SpawnRoomIsSide(s32 room) {
 
 /* A random point in the air above the box (x0, y0, x1, y1). */
 static inline void SpawnPosInBox(Vec* pos, f32* box) {
-    f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
+    f32 z=300.0f+50.0f*SpawnRandom();
     f32 y=box[1]+(box[3]-box[1])*SpawnRandom();
     f32 x=box[0]+(box[2]-box[0])*SpawnRandom();
     pos->x=x;
