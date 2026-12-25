@@ -230,14 +230,14 @@ static inline u16 Tu80390818_read16(u8* p) {
     return v;
 }
 
-static inline u16 rdB(u8* p) { u32 v = p[1]; v |= p[0] << 8; return v; }
-static inline u16 rdC(u8* p) { u16 v = 0; v |= p[1]; v |= p[0] << 8; return v; }
-static inline void rdE(u16* out, u8* p) { *out = (p[0] << 8) | p[1]; }
-static inline u16 rdG(u8 hi, u8 lo) { return (hi << 8) | lo; }
-static inline u16 rdH(u8 lo, u8 hi) { return lo | (hi << 8); }
-static inline u16 rdI(u8* p) { u32 hi = p[0]; u32 lo = p[1]; return (hi << 8) | lo; }
-static inline u16 rdK(u32 hi, u32 lo) { return (hi << 8) | lo; }
-static inline int rdL(u8* p) { int v = p[1]; int hi = p[0]; v |= hi << 8; return v; }
+static inline u16 rdB(u8* p) { u16 lo = p[1]; u16 v = p[0] << 8; v |= lo; return v; }
+static inline u16 rdC(u8* p) { u16 lo = p[1]; u16 v = p[0] << 8; return lo | v; }
+static inline u16 rdE(u8* p) { u16 lo = p[1]; u16 hi = p[0]; hi <<= 8; hi |= lo; return hi; }
+static inline u16 rdG(u8* p) { u16 lo = p[1]; u16 hi = p[0]; return (hi << 8) | lo; }
+static inline u16 rdH(u8* p) { u16 lo = p[1]; u16 hi = p[0]; return lo | (hi << 8); }
+static inline u16 rdI(u8* p) { u8 lo = p[1]; u8 hi = p[0]; return lo | (hi << 8); }
+static inline u16 rdK(u8* p) { u8 lo = p[1]; u8 hi = p[0]; return (hi << 8) | lo; }
+static inline u16 rdL(u8* p) { u8 lo = p[1]; u16 v = p[0] << 8; return v | lo; }
 extern "C" u16 fn_80390C6C(Tu80390818* t) {
     if (t->m24 == 3) {
         switch (t->m41) {
