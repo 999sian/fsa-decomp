@@ -303,6 +303,17 @@ static inline void MGYA_ResetAll(MGYA* t) {
         t->m260[i] = 0;
     }
 }
+static inline void MGYA_FacePlayer(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
+    Actor_GetNearestPlayerDir(t, dir, dist, t->m238 + 1);
+    if (*dist < lbl_8053C150) {
+        f32 radians = JMath::atanTable_.atan2_(-dir->x, -dir->y);
+        u32 angle = (u16)(radians * lbl_8053C164);
+        if (angle < 0x2000 || angle >= 0xE000) t->m247 = 3;
+        else if (angle >= 0x2000 && angle < 0x6000) t->m247 = 1;
+        else if (angle >= 0x6000 && angle <= 0xA000) t->m247 = 2;
+        else t->m247 = 0;
+    }
+}
 static inline void MGYA_AwardBest(MGYA* t) {
     s32 best = -1;
     for (int i = 0; i < t->m244; i++) {
@@ -354,7 +365,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             s32 handle0 = this_->m198;
             s32 room0 = this_->m04;
             if (fn_8038AD24(this_->m238, id0, handle0, room0, (temp0 = pos, temp0), 0)) {
-                MGYA_ResetAll(this_);
+                MGYA_ResetAll(this_); 
                 this_->m230 = 1;
                 Actor_GetNearestPlayerDir(this_, &dir, &dist, this_->m238 + 1);
                 if (dist < lbl_8053C150) {
