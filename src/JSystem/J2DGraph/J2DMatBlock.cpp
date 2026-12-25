@@ -478,6 +478,8 @@ bool J2DTevBlock2::prepareTexture(u8 count)
     return true;
 }
 
+// Inserts a texture made from timg at slot id (0 or 1), shifting slot 0 up when inserting at 0, and
+// picks a free TLUT for a paletted image. Returns false if the slot is out of range or the block is full.
 bool J2DTevBlock2::insertTexture(u32 id, const ResTIMG* timg, JUTPalette* tlut)
 {
     if (id >= 2 || timg == nullptr) {
@@ -538,22 +540,22 @@ bool J2DTevBlock2::insertTexture(u32 id, const ResTIMG* timg, JUTPalette* tlut)
             tex->storeTIMG(timg, tlut);
         }
 
-        bool local_28[2];
+        bool owned[2];
         for (u8 i = 0; i < 2; i++) {
-            local_28[i] = mUndeleteFlag & (1 << i);
+            owned[i] = mUndeleteFlag & (1 << i);
         }
 
         if (id == 0 && texNo == 1) {
             mTextures[1]   = mTextures[0];
             mPalettes[1]   = mPalettes[0];
             mTexIndices[1] = mTexIndices[0];
-            local_28[1]    = local_28[0];
+            owned[1]       = owned[0];
         }
         mTextures[id] = tex;
         mUndeleteFlag &= 0x80;
 
         for (u8 i = 0; i < 2; i++) {
-            if (local_28[i]) {
+            if (owned[i]) {
                 mUndeleteFlag |= (1 << i);
             }
         }
