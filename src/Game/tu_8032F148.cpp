@@ -394,12 +394,8 @@ extern "C" void fn_8032F96C(char* this_) {
                     *(u8*)(this_ + 0x2a5) = 1;
                 }
                 if (*(s32*)(this_ + 0x258) == 0) {
-                    f32 y = pos->y;
-                    f32 x = pos->x;
-                    f32 dx;
-                    f32 dy;
-                    dy = y - home->y;
-                    dx = x - home->x;
+                    f32 dy = pos->y - home->y;
+                    f32 dx = pos->x - home->x;
                     if (fn_80154378(dx * dx + dy * dy) > lbl_80541ED8 && *(s32*)(this_ + 0x290) == 0) {
                         ang = enemyAngle(-dx, -dy);
                     } else {
