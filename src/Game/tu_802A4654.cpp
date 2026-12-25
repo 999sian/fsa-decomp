@@ -268,9 +268,44 @@ static inline void fillGoalEmptySlots(Goal* this_, u8* found) {
     }
 }
 
+static inline void fillGoalEmptySlotsK(Goal* this_, u8* found) {
+    s32 k;
+    s32 i;
+    for (i = 0, k = 0; i < 4; i++) {
+        if (found[i] == 0) {
+            for (; k < 4; k++) {
+                if (this_->mPlayer[k] < 0) {
+                    break;
+                }
+            }
+            this_->mPlayer[k] = i;
+            setGoalPos(this_, this_->mPlayerPos[k], k);
+            this_->mPlayerPos[k].z = this_->mPos.z;
+            k++;
+        }
+    }
+}
+
 static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot) {
     s32 next;
     s32 j;
+    for (j = 0, next = 0; j < 4; j++) {
+        if (next == this_->mPlayer[slot]) {
+            next++;
+        }
+        if (j != slot) {
+            this_->mPlayer[j] = next;
+            setGoalPos(this_, this_->mPlayerPos[j], j);
+            this_->mPlayerPos[j].z = this_->mPos.z;
+            next++;
+        }
+        fn_80230AD4(this_->mPlayer[j]);
+        fn_80230498(this_->mPlayer[j], &this_->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
+    }
+}
+
+static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot, s32& j) {
+    s32 next;
     for (j = 0, next = 0; j < 4; j++) {
         if (next == this_->mPlayer[slot]) {
             next++;
@@ -413,8 +448,7 @@ void GOAL::update() {
                 fillGoalEmptySlots(this, found);
                 for (i = 0; i < 4; i++) {
                     s32 player = mPlayer[i];
-                    u32 bit = lbl_8053AAF8[0x82] & (u8)(1 << player);
-                    if (((-bit | bit) >> 31) == 1) {
+                    if ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << player)) == true) {
                         fn_802382D0(player, 0);
                     }
                     fn_80230498(mPlayer[i], &mPlayerPos[i], 0x3e, 0xff, -0x80, -0x80, 1);
@@ -462,12 +496,12 @@ void GOAL::update() {
                 if (mPlayer[i] == fn_8022EA0C(0)) {
                     setGoalPos(this, mPlayerPos[i], i);
                     mPlayerPos[i].z = 0.0f;
-                    u8 ready;
                     u8 slot = i;
+                    u8 ready;
                     fn_802382D0(mPlayer[i], 0);
                     ready = 0;
                     for (i = 0; i < 4; i++) {
-                        if (fn_802300EC(i) == 1) {
+                        if (fn_802300EC(i) == true) {
                             ready++;
                         }
                     }
