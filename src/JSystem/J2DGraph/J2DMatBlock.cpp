@@ -2137,6 +2137,8 @@ void J2DTevBlock16::shiftDeleteFlag(u8 flag, bool direction)
     }
 }
 
+// Loads this sixteen-stage TEV block into GX: textures, TEV orders, colour registers,
+// per-stage colour/alpha combiners, konstant colours, swap modes and indirect stages.
 void J2DTevBlock16::setGX()
 {
     for (int i = 0; i < 8; i++) {
