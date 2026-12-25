@@ -410,7 +410,7 @@ static inline void arijSpawnDust(char* p) {
     }
 }
 
-extern "C" void fn_80213470(char* p) {
+extern "C" void Arij_UpdateState(char* p) {
     switch (AS32(0x248)) {
     case 0:
     case 1:
