@@ -68,20 +68,7 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A03B8[];
-
-extern "C" void* fn_80161638(void* this_, s16 freeFlag) {
-    if (this_ != 0) {
-        *(void**)this_ = lbl_804A03B8;
-        char* p = (char*)this_;
-        ReleaseEmitter(*(void**)(p + 0x290));
-        ReleaseEmitter(*(void**)(p + 0x294));
-        __dt__5ActorFv(this_, 0);
-        if (freeFlag > 0) {
-            __dl__FPv(this_);
-        }
-    }
-    return this_;
-}
+#define EZRY_DTOR_LAST
 
 // from src/Game/Fary_SyncEmberEffectPosition.cpp
 // FARY actor cluster, part 4/5. If this->0x290 is set, copies this->0xc/
