@@ -29,7 +29,7 @@ struct CCA8ResMgr {
     virtual void* get(u32 type, void* name);
 };
 extern "C" void Actor_SyncSpriteToGba(s32 x, s32 y, u8* v, s32 p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern "C" u8 lbl_8046A3C0[];
+extern "C" u8 sEnemyBoth2SobFile_8020CCA8[];
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
 extern "C" const f32 lbl_8053FA00;
@@ -72,15 +72,15 @@ extern "C" void fn_8020CCA8(u8* o0) {
             mask = 0;
         }
         if (*(u32*)(o + 0x138) == 0) {
-            Actor_DrawShadow(*(s32*)(o + 4), (f32*)(o + 0xc), l.ids, mask, lbl_8046A3C0, iv, 0);
+            Actor_DrawShadow(*(s32*)(o + 4), (f32*)(o + 0xc), l.ids, mask, sEnemyBoth2SobFile_8020CCA8, iv, 0);
         }
         if (*(s32*)(o + 4) < 8) {
-            void* res = ((CCA8ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->get(0x534F4220, lbl_8046A3C0);
+            void* res = ((CCA8ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->get(0x534F4220, sEnemyBoth2SobFile_8020CCA8);
             fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), o + 0xc, res, iv, lbl_8053FA08, lbl_8053FA08, l.ids);
         }
         if (*(s32*)(o + 4) == 8) {
             fn_801CD0D0((f32*)(o + 0xc), vec);
-            fn_801EF574(lbl_8046A3C0, iv, vec, l.ids);
+            fn_801EF574(sEnemyBoth2SobFile_8020CCA8, iv, vec, l.ids);
         }
         Actor_SyncSpriteToGba(*(s32*)(o + 0x198), *(s32*)(o + 4), o + 0xc, iv, 0, 2, -1, 1, 0, 0);
     }
