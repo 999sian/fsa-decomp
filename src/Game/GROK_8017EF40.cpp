@@ -322,6 +322,7 @@ extern "C" void fn_8017FB10(u8* self) {
     u8* other;
     s32 room;
     s32 id;
+    s32 handle;
 
     fn_801546F4(box, self + 0x60);
     ((f32* (*)(f32*, f32, f32))fn_801826E4)(pos2, *(f32*)(self + 0xc), *(f32*)(self + 0x10));
@@ -787,16 +788,16 @@ extern "C" void fn_8017FB10(u8* self) {
         Actor_PlaySound(self, 0x40034, 0);
         *(s32*)(self + 0x230) = 11;
     case 11: {
-        s32 i;
-        u8* target;
         s32 dir;
+        u8* target;
+        s32 i;
         f32 reach;
-        dir = *(s32*)(self + 0x274);
-        if (dir < 0) {
+        id = *(s32*)(self + 0x274);
+        if (id < 0) {
             *(s32*)(self + 0x230) = 13;
             break;
         }
-        target = GrokGetActor(dir);
+        target = GrokGetActor(id);
         if (target == 0) {
             *(s32*)(self + 0x230) = 13;
             break;
@@ -1034,9 +1035,9 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         if (lbl_80539F98 <= 0) {
             *(s32*)(self + 0x234) = 100;
-            id = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), self + 0xc, 9, -1, -1);
-            if (id >= 0) {
-                a = GrokGetActor(id);
+            handle = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), self + 0xc, 9, -1, -1);
+            if (handle >= 0) {
+                a = GrokGetActor(handle);
                 if (a != 0) {
                     *(s32*)(a + 0x98) = *(s32*)(self + 0x98);
                 }
