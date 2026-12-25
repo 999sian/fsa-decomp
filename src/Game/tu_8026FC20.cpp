@@ -1015,15 +1015,11 @@ bool fn_802710C8(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
         return true;
     }
     JGeometry::TVec2<f32> d = hitDelta(p, pt);
-    const f32 sq = d.x * d.x + d.y * d.y;
-    f32 eps = lbl_80540298 * FLT_EPSILON;
-    if (sq <= eps) {
+    if (d.squared() <= JGeometry::TUtil<f32>::epsilon()) {
         d.x = lbl_8054028C;
         d.y = lbl_80540288;
-    } else if (!(sq <= eps)) {
-        f32 inv = hitInvSqrt(sq);
-        d.x *= inv;
-        d.y *= inv;
+    } else {
+        d.normalize();
     }
     JGeometry::TVec3<f32> dir(d.x, d.y, lbl_8054028C);
     if (action == 1 || action == 0x19 || action == 0x1c) {
@@ -1057,11 +1053,11 @@ bool fn_802710C8(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
         dir *= lbl_805402A4;
         dir.z = lbl_805402A8;
     } else if (action == 0x14 || action == 0x15) {
-        dir.set(lbl_8054028C, lbl_8054028C, lbl_8054028C);
+        dir.set(0.0f, 0.0f, 0.0f);
     } else if (action == 0x1b) {
         dir *= lbl_80540290;
     } else if (action == 0xb || action == 0xc) {
-        dir.set(lbl_8054028C, lbl_8054028C, lbl_8054028C);
+        dir.set(0.0f, 0.0f, 0.0f);
     } else if (action == 0x1a) {
         dir *= lbl_8054029C;
         dir.z = lbl_805402B0;
