@@ -3202,9 +3202,10 @@ static inline void MenuFadePart803E(u8* p, s32 screen, const u64*& names, s32 of
 }
 // The same for one row of a part.
 static inline void MenuFadePartRow803E(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
-    for (int i = 0; i < n; i++, names++) {
-        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*names);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(p[offset + row * n + i], factor));
+    for (int i = 0; i < n; i++) {
+        u8* alpha = p + row * n + i;
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[i]);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
     }
 }
 #pragma push
