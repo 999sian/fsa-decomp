@@ -523,8 +523,8 @@ extern "C" void fn_80211C94(char* p) {
 // near-match (~97%): fsel result gets an extra frsp; float regs differ
 #pragma optimization_level 3
 #pragma gen_fsel on
-// Pushes every enabled player standing inside the active RUSA's radius away from
-// its centre (in the XY plane), capped by the push limit at 0x3A4, and makes them drop what they hold.
+// Pulls every enabled player standing inside the active RUSA's radius toward
+// its centre (in the XY plane), capped by the pull limit at 0x3A4, and makes them drop what they hold.
 extern "C" void Rusa_PushPlayers(char* __restrict rusa) {
     if (*(s32*)(rusa + 0x248) == 0) {
         return;
@@ -535,8 +535,8 @@ extern "C" void Rusa_PushPlayers(char* __restrict rusa) {
                 continue;
             }
             const JGeometry::TVec3f* pos = GetPlayerPosition(player);
-            JGeometry::TVec3f push;
-            push.set(0.0f, 0.0f, 0.0f);
+            JGeometry::TVec3f pull;
+            pull.set(0.0f, 0.0f, 0.0f);
             if (pos->z <= 0.0f && *(s32*)(rusa + 0x248) != 0) {
                 f32 radius = 0.9f * (16.0f * *(f32*)(rusa + 0x54));
                 if (radius > 2.0f) {
@@ -546,9 +546,9 @@ extern "C" void Rusa_PushPlayers(char* __restrict rusa) {
                     f32 dy2 = dy * dy;
                     f32 dist = JMAFastSqrt(dx2 + dy2);
                     if (2.0f < dist && dist <= radius) {
-                        push.sub(*(JGeometry::TVec3f*)(rusa + 0xc), *pos);
-                        push.z = 0.0f;
-                        push.normalize();
+                        pull.sub(*(JGeometry::TVec3f*)(rusa + 0xc), *pos);
+                        pull.z = 0.0f;
+                        pull.normalize();
                         f32 limit = *(f32*)(rusa + 0x3a4);
                         f32 strength = dist - 2.0f - limit;
                         if (strength >= 0.0f) {
@@ -556,11 +556,11 @@ extern "C" void Rusa_PushPlayers(char* __restrict rusa) {
                         } else {
                             strength = dist - 2.0f;
                         }
-                        push.scale(strength);
+                        pull.scale(strength);
                     }
                 }
             }
-            fn_8023DFF4(player, &push);
+            fn_8023DFF4(player, &pull);
             ReleasePlayerHeld(player);
             fn_80230FD0(player, 0x20045);
         }
