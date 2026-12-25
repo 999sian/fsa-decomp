@@ -90,6 +90,19 @@ static inline void platformScale33(f32 m[3][4], const f32 x, const f32 y, const 
     m[2][0]=0.0f; m[2][1]=0.0f; m[2][2]=z;
 }
 
+static inline void platformScaleB(f32 m[3][4], f32 x, f32 y, f32 z) {
+    m[0][0]=x; m[0][1]=0.0f; m[0][2]=0.0f;
+    m[1][0]=0.0f; m[1][1]=y; m[1][2]=0.0f;
+    m[2][0]=0.0f; m[2][1]=0.0f; m[2][2]=z;
+}
+static inline void platformTranslate(f32 m[3][4], f32 x, f32 y, f32 z) {
+    m[0][3]=x; m[1][3]=y; m[2][3]=z;
+}
+static inline void platformSet33(f32 m[3][4], f32 xx, f32 xy, f32 xz, f32 yx, f32 yy, f32 yz, f32 zx, f32 zy, f32 zz) {
+    m[0][0]=xx; m[0][1]=xy; m[0][2]=xz;
+    m[1][0]=yx; m[1][1]=yy; m[1][2]=yz;
+    m[2][0]=zx; m[2][1]=zy; m[2][2]=zz;
+}
 static inline void platformSetVec(Vec* v, f32 x, f32 y, f32 z) {
     v->x=x; v->y=y; v->z=z;
 }
