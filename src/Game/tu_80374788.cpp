@@ -55,7 +55,6 @@ extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_80238CB4(s32);
 #pragma push
-#pragma opt_lifetimes on
 extern "C" u8 fn_80374964(Actor* p, u8 dir) {
     int i;
     u8 ok = 0;
