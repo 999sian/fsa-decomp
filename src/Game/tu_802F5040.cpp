@@ -1639,30 +1639,30 @@ static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
 static inline void CopySwapB802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        dst[i] = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+        v = ((u32)v >> 4) | ((v & 0xf) << 4);
+        dst[i] = v;
     }
     DCFlushRange(dst, len);
 }
 static inline void CopySwapC802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        u8 r = (v & 0xf) << 4;
-        r |= (v >> 4) & 0xf;
-        dst[i] = r;
+        v = ((u32)v >> 4) | (u8)(v << 4);
+        dst[i] = v;
     }
     DCFlushRange(dst, len);
 }
 static inline void CopySwapD802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        dst[i] = (u8)(v << 4) | ((u32)v >> 4);
+        dst[i] = ((u32)v >> 4) | ((v & 0xf) << 4);
     }
     DCFlushRange(dst, len);
 }
 static inline void CopySwapE802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        v = ((u32)v >> 4) | (v << 4);
+        v = ((u32)v >> 4) | ((v << 4) & 0xf0);
         dst[i] = v;
     }
     DCFlushRange(dst, len);
@@ -1670,22 +1670,23 @@ static inline void CopySwapE802F(u8* dst, const u8* src, u32 len) {
 static inline void CopySwapF802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        u8 w = v;
-        dst[i] = ((v >> 4) & 0xf) | ((w & 0xf) << 4);
+        dst[i] = ((u32)v >> 4) | (v << 4);
     }
     DCFlushRange(dst, len);
 }
 static inline void CopySwapG802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
         u8 v = src[i];
-        dst[i] = ((v & 0xf0) >> 4) | ((v & 0xf) << 4);
+        v = ((u32)v >> 4) | ((u32)(v & 0xf) << 4);
+        dst[i] = v;
     }
     DCFlushRange(dst, len);
 }
 static inline void CopySwapH802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
-        dst[i] = src[i];
-        dst[i] = ((dst[i] >> 4) & 0xf) | ((dst[i] & 0xf) << 4);
+        u8 v = src[i];
+        v = ((v >> 4) & 0xf) | (u8)(v << 4);
+        dst[i] = v;
     }
     DCFlushRange(dst, len);
 }
