@@ -5202,7 +5202,7 @@ static inline s32 playerShareCount(const char* p) {
 }
 // The sharing mode of this player's group: 5 when it is alone.
 static inline s32 playerShareMode(char* p) {
-    if (playerShareCount(p) <= 1) return 5;
+    if (countSharingH(p) <= 1) return 5;
     if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
     return S32(p, 0x120c);
 }
