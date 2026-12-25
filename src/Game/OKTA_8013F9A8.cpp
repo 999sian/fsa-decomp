@@ -344,7 +344,7 @@ case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_80140920(u8* this_) {
+extern "C" void OKTA_Init(u8* this_) {
     *(f32*)(this_ + 0x60) = lbl_8053CE80;
     *(f32*)(this_ + 0x64) = lbl_8053CE80;
     *(f32*)(this_ + 0x68) = lbl_8053CE84;
