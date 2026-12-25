@@ -639,7 +639,6 @@ extern "C" void fn_80230FD0(s32 a, s32 b);
 extern "C" void fn_80239914(void* box, s32 a, s32 b);
 extern "C" void Actor_FindNearestPlayer(u8* a, s32 b, u16* ang, s32* quad, f32* dist, s32* idx, s32 c, s32 d);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 a);
-extern "C" Tbl_8019 lbl_804A2700;
 extern "C" s32 lbl_8053A0E8[2];
 extern "C" s32 lbl_8053A0F0[2];
 extern "C" void fn_8019CECC(f32* dst, const f32* src);
