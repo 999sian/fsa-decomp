@@ -38,7 +38,7 @@ extern "C" void* fn_802F184C(void* this_, short how) {
 extern "C" double cos(double);
 extern "C" double sin(double);
 extern "C" void fn_802F6CF4(void*,void*,void*,void*);
-extern "C" void fn_802F745C(void*,void*,void*,void*,void*);
+extern "C" void fn_802F745C(void*,void*,void*,void*);
 extern const f64 lbl_80541448;
 extern const f32 lbl_80541450;
 extern const f32 lbl_80541458;
