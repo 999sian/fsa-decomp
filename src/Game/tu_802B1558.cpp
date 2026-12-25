@@ -182,6 +182,11 @@ static inline void copyResetBytes(u32 dst, u8* src, int size) {
         *(u8*)(dst + i) = src[i];
     }
 }
+static inline void saveResetBlock() {
+    for (int i = 0; i < 32; ++i) {
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+    }
+}
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
@@ -211,9 +216,7 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     }
     LCDisable();
     lbl_80529DEC[0x21b] = 0xa5;
-    for (int i = 0; i < 32; ++i) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
-    }
+    copyResetBytes(0x80700000, lbl_80529DEC + 0x216, 32);
     OSResetSystem(reset, code, forceMenu);
     do {
         VIWaitForRetrace();
