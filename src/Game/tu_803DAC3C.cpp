@@ -76,7 +76,7 @@ struct FsaDisposable {
 };
 
 extern "C" {
-extern void* lbl_8053ADD0;
+extern void* gFsaModeMenu;
 extern const float lbl_8054360C;
 extern const float lbl_80543610;
 extern const float lbl_80543604;
@@ -113,8 +113,8 @@ void fn_803DAC58(void*, s32, f32);
 
 extern "C" int fn_803DAC3C(void)
 {
-    if (lbl_8053ADD0 != 0) {
-        return *(int*)((u8*)lbl_8053ADD0 + 0x68);
+    if (gFsaModeMenu != 0) {
+        return *(int*)((u8*)gFsaModeMenu + 0x68);
     }
     return 2;
 }
@@ -493,8 +493,6 @@ static inline void animateMenuPaneRow(u8* self) {
 #pragma opt_propagation off
 extern "C" void fn_803DD970(u8* self)
 {
-    u8* cur;
-    int index;
     s32 k;
     void** q;
     u8 r28 = 0;
@@ -502,8 +500,6 @@ extern "C" void fn_803DD970(u8* self)
     s32 j;
     s32 i;
     s32 buf[2];
-    s32* p;
-    s32 v;
     s32 t;
     f32 f31;
     f32 f30;
@@ -511,12 +507,19 @@ extern "C" void fn_803DD970(u8* self)
     void* obj;
 
     *(s16*)(self + 0x9c) = *(s16*)(self + 0x9c) + 1;
-    p = buf;
-    for (v = 0; v < 2; v++) {
-        if (self[0x9e] != v) *p++ = v;
+    {
+        s32* p = buf;
+        for (s32 v = 0; v < 2; v++) {
+            if (self[0x9e] != v) {
+                *p = v;
+                p++;
+            }
+        }
     }
     if (*(s16*)(self + 0x9c) > 0) {
         r28 = fn_80402B10(*(void**)(self + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
+        u8* cur;
+        int index;
         cur = self + 4;
         for (index = 1; index < 7; index++, cur += 4) {
             fn_80402B10(*(void**)(cur + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
@@ -1181,7 +1184,7 @@ int fn_80427D60(SeqVoice*);
 u8 fn_804286A0(void);
 u8 fn_802B1DCC(void*);
 extern "C" void fn_803DF624(u8* self) {
-    (((FsaMenu*)lbl_8053ADD0)->*(lbl_804B0628[*(s32*)(self + 0x84)]))();
+    (((FsaMenu*)gFsaModeMenu)->*(lbl_804B0628[*(s32*)(self + 0x84)]))();
     fn_8013B490(lbl_8053AB10);
     ((J2DScreen*)*(void**)(self + 0x8))->draw(lbl_80543604, lbl_80543604, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
     if (self[0xa0] == 2) {
@@ -1221,7 +1224,7 @@ extern "C" void fn_803DF810(u8* self) {
         Sound_SetMenuBgmLayer((void*)gSoundMgr, 0x100001a, 0);
         lbl_80529DEC[0x248] = 0;
     }
-    (((FsaMenu*)lbl_8053ADD0)->*(lbl_804B0568[*(s32*)(self + 0x84)]))();
+    (((FsaMenu*)gFsaModeMenu)->*(lbl_804B0568[*(s32*)(self + 0x84)]))();
     fn_803DCCA4(self);
     if (self[0xa0] == 1) {
         if (fn_80427DB4(*(SeqVoice**)(self + 0x64), self[0x9e]) != 0) {
@@ -1400,7 +1403,7 @@ extern "C" void* fn_803DFC6C(u8* self, s16 param_2) {
         *(void**)(self + 0x10) = 0;
         obj = *(void**)(lbl_80529DEC + 0x2c);
         ((FsaDisposable*)obj)->v3();
-        lbl_8053ADD0 = 0;
+        gFsaModeMenu = 0;
         if (param_2 > 0) {
             __dl__FPv(self);
         }
@@ -1579,7 +1582,7 @@ extern "C" void* fn_803DFF40(u8* self) {
     }
     *(s32*)(self + 0x94) = 1;
     fn_803DAC58(self, self[0x9e], lbl_80543604);
-    lbl_8053ADD0 = self;
+    gFsaModeMenu = self;
     return self;
 }
 
