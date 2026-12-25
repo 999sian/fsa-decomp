@@ -1269,20 +1269,21 @@ extern "C" u8 fn_80236D14(s32);
 extern "C" u8 fn_80236E3C(s32);
 extern "C" u32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
+#pragma opt_lifetimes off
 extern "C" void fn_8041D18C(u8* self, s32 index) {
+    s32 i;
     s32 sel = -1;
     if (lbl_8053AAF8[0x7e] == 0) {
-        u8 mask = (u8)(1 << index);
-        s32 on = (self[0x28d] & mask) != 0;
+        s32 on = (self[0x28d] & (u8)(1 << index)) != 0;
         if (on == 0 && fn_80230188(index) == 0) {
             fn_8022EA0C(index);
-            if (fn_8023BE0C() != 0 && (lbl_8053AED0[0x255] & mask) == 0) {
+            if (fn_8023BE0C() != 0 && (lbl_8053AED0[0x255] & (u8)(1 << index)) == 0) {
                 self[0x28d] |= (u8)(1 << index);
                 SetScreenPaneVisible(self, 0x506870316e693032ULL, 1);
             }
         } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(index), 0x100) == 0 ||
-                   (lbl_8053AED0[0x255] & mask) != 0 || fn_80230188(index) != 0) {
-            self[0x28d] &= ~mask;
+                   (lbl_8053AED0[0x255] & (u8)(1 << index)) != 0 || fn_80230188(index) != 0) {
+            self[0x28d] &= ~(u8)(1 << index);
             SetScreenPaneVisible(self, 0x506870316e693032ULL, 0);
         }
         if (fn_80236D14(index)) {
@@ -1308,44 +1309,35 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
             }
         }
     } else {
-        u8 mask = (u8)(1 << index);
-        s32 on = (self[0x28d] & mask) != 0;
+        s32 on = (self[0x28d] & (u8)(1 << index)) != 0;
         if (on == 0 && fn_80230188(index) == 0) {
             fn_8022EA0C(index);
-            if (fn_8023BE0C() != 0 && (lbl_8053AED0[0x255] & mask) == 0) {
+            if (fn_8023BE0C() != 0 && (lbl_8053AED0[0x255] & (u8)(1 << index)) == 0) {
                 self[0x28d] |= (u8)(1 << index);
                 SetScreenPaneVisible(self, hudNoi02Tags8041[index], 1);
             }
         } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(index), 0x100) == 0 ||
-                   (lbl_8053AED0[0x255] & mask) != 0 || fn_80230188(index) != 0) {
-            self[0x28d] &= ~mask;
+                   (lbl_8053AED0[0x255] & (u8)(1 << index)) != 0 || fn_80230188(index) != 0) {
+            self[0x28d] &= ~(u8)(1 << index);
             SetScreenPaneVisible(self, hudNoi02Tags8041[index], 0);
         }
         if (fn_80236D14(index)) {
-            const u64* t = hudRowTags8041[index];
-            if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 0) {
-                SetScreenPaneVisible(self, t[0], 1);
+            if (((u8*)(*(J2DScreen**)(self + 4))->search(hudRowTags8041[index][0]))[0xb0] == 0) {
+                SetScreenPaneVisible(self, hudRowTags8041[index][0], 1);
                 SetScreenPaneVisible(self, hudRowTags8041[index][1], 1);
             }
-        } else {
-            const u64* t = hudRowTags8041[index];
-            if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 1) {
-                SetScreenPaneVisible(self, t[0], 0);
-                SetScreenPaneVisible(self, hudRowTags8041[index][1], 0);
-            }
+        } else if (((u8*)(*(J2DScreen**)(self + 4))->search(hudRowTags8041[index][0]))[0xb0] == 1) {
+            SetScreenPaneVisible(self, hudRowTags8041[index][0], 0);
+            SetScreenPaneVisible(self, hudRowTags8041[index][1], 0);
         }
         if (fn_80236E3C(index)) {
-            const u64* t = &hudRowTags8041[index][2];
-            if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 0) {
-                SetScreenPaneVisible(self, t[0], 1);
+            if (((u8*)(*(J2DScreen**)(self + 4))->search(hudRowTags8041[index][2]))[0xb0] == 0) {
+                SetScreenPaneVisible(self, hudRowTags8041[index][2], 1);
                 SetScreenPaneVisible(self, hudRowTags8041[index][3], 1);
             }
-        } else {
-            const u64* t = &hudRowTags8041[index][2];
-            if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 1) {
-                SetScreenPaneVisible(self, t[0], 0);
-                SetScreenPaneVisible(self, hudRowTags8041[index][3], 0);
-            }
+        } else if (((u8*)(*(J2DScreen**)(self + 4))->search(hudRowTags8041[index][2]))[0xb0] == 1) {
+            SetScreenPaneVisible(self, hudRowTags8041[index][2], 0);
+            SetScreenPaneVisible(self, hudRowTags8041[index][3], 0);
         }
     }
     switch (fn_802373EC(index)) {
@@ -1368,93 +1360,65 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
         return;
     }
     *cur = sel;
-    const u64* a0 = hudMainIconTagsA8041;
-    const u64* b0 = hudMainIconTagsB8041;
-    const u64* a1 = hudIconTagsA8041[index];
-    const u64* b1 = hudIconTagsB8041[index];
-    const u64* pa0 = a0;
-    const u64* pb0 = b0;
-    const u64* pa1 = a1;
-    const u64* pb1 = b1;
-    s32 i;
     for (i = 0; i < 12; i++) {
         if (lbl_8053AAF8[0x7e] == 0) {
             if (i == sel) {
-                SetScreenPaneVisible(self, *pa0, 1);
-                SetScreenPaneVisible(self, *pb0, 1);
+                SetScreenPaneVisible(self, hudMainIconTagsA8041[i], 1);
+                SetScreenPaneVisible(self, hudMainIconTagsB8041[i], 1);
             } else {
-                SetScreenPaneVisible(self, *pa0, 0);
-                SetScreenPaneVisible(self, *pb0, 0);
+                SetScreenPaneVisible(self, hudMainIconTagsA8041[i], 0);
+                SetScreenPaneVisible(self, hudMainIconTagsB8041[i], 0);
             }
         } else {
             if (i == sel) {
-                SetScreenPaneVisible(self, *pa1, 1);
-                SetScreenPaneVisible(self, *pb1, 1);
+                SetScreenPaneVisible(self, hudIconTagsA8041[index][i], 1);
+                SetScreenPaneVisible(self, hudIconTagsB8041[index][i], 1);
             } else {
-                SetScreenPaneVisible(self, *pa1, 0);
-                SetScreenPaneVisible(self, *pb1, 0);
+                SetScreenPaneVisible(self, hudIconTagsA8041[index][i], 0);
+                SetScreenPaneVisible(self, hudIconTagsB8041[index][i], 0);
             }
         }
-        pb0++;
-        pa1++;
-        pb1++;
-        pa0++;
     }
     if (lbl_8053AAF8[0x7e] == 0) {
         for (i = 0; i < 12; i++) {
             if (i == sel) {
-                SetScreenPaneVisible(self, *a0, 1);
-                SetScreenPaneVisible(self, *b0, 1);
+                SetScreenPaneVisible(self, hudMainIconTagsA8041[i], 1);
+                SetScreenPaneVisible(self, hudMainIconTagsB8041[i], 1);
             } else {
-                SetScreenPaneVisible(self, *a0, 0);
-                SetScreenPaneVisible(self, *b0, 0);
+                SetScreenPaneVisible(self, hudMainIconTagsA8041[i], 0);
+                SetScreenPaneVisible(self, hudMainIconTagsB8041[i], 0);
             }
-            b0++;
-            a0++;
         }
         if (fn_8023725C(index) == 2) {
-            const u64* t = hudMainLeafTags8041;
             for (s32 j = 0; j < 3; j++) {
-                SetScreenPaneVisible(self, *t, 1);
-                t++;
+                SetScreenPaneVisible(self, hudMainLeafTags8041[j], 1);
             }
         } else {
-            const u64* t = hudMainLeafTags8041;
             for (s32 j = 0; j < 3; j++) {
-                SetScreenPaneVisible(self, *t, 0);
-                t++;
+                SetScreenPaneVisible(self, hudMainLeafTags8041[j], 0);
             }
         }
     } else {
         for (i = 0; i < 12; i++) {
             if (i == sel) {
-                SetScreenPaneVisible(self, *a1, 1);
-                SetScreenPaneVisible(self, *b1, 1);
+                SetScreenPaneVisible(self, hudIconTagsA8041[index][i], 1);
+                SetScreenPaneVisible(self, hudIconTagsB8041[index][i], 1);
             } else {
-                SetScreenPaneVisible(self, *a1, 0);
-                SetScreenPaneVisible(self, *b1, 0);
+                SetScreenPaneVisible(self, hudIconTagsA8041[index][i], 0);
+                SetScreenPaneVisible(self, hudIconTagsB8041[index][i], 0);
             }
-            b1++;
-            a1++;
         }
         if (fn_8023725C(index) == 2) {
-            const u64* t = hudLeafTags8041[index];
             for (s32 j = 0; j < 3; j++) {
-                SetScreenPaneVisible(self, *t, 1);
-                t++;
+                SetScreenPaneVisible(self, hudLeafTags8041[index][j], 1);
             }
         } else {
-            const u64* t = hudLeafTags8041[index];
             for (s32 j = 0; j < 3; j++) {
-                SetScreenPaneVisible(self, *t, 0);
-                t++;
+                SetScreenPaneVisible(self, hudLeafTags8041[index][j], 0);
             }
         }
     }
 }
-
-#pragma opt_lifetimes off
-#pragma dont_inline reset
 extern "C" void fn_8041DD24(void* this_) {
     s32 cnt;
     u8* self = (u8*)this_;
