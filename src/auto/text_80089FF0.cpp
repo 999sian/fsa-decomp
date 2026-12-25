@@ -656,24 +656,24 @@ static inline bool showMapInfo2(u32 addr, char* const base)
 }
 
 #pragma opt_loop_invariants off
-// Lists the general-purpose registers that hold what looks like a code/data address, with the map-file symbol for each.
+// Lists the general-purpose registers that hold what looks like an address, with the map-file symbol for each.
 extern "C" void JUTException_showGPRMap(JUTException* exception, u32* gpr)
 {
     char* messages = lbl_8045E878;
     if (JUTException_sConsole != nullptr) {
         bool found = false;
-        JUTException_sConsole->print(messages + 0x3bc); // "GPR map" header
+        JUTException_sConsole->print(messages + MSG_GPRMAP_HEADER);
         for (int i = 0; i < 0x1f; i++) {
             u32 addr = gpr[i];
             if (addr >= 0x80000000 && addr <= 0x82ffffff) {
                 found = true;
-                JUTException_sConsole->print_f(messages + 0x3e8, i, addr); // "R%02d: %08XH"
-                if (!showMapInfo2(addr, messages)) JUTException_sConsole->print(messages + 0x3f8); // "no information"
+                JUTException_sConsole->print_f(messages + MSG_GPRMAP_REGISTER, i, addr);
+                if (!showMapInfo2(addr, messages)) JUTException_sConsole->print(messages + MSG_NO_INFORMATION);
                 JUTConsoleManager::sManager->drawDirect(true);
                 JUTException_waitTime(exception->mPrintWaitTime1);
             }
         }
-        if (!found) JUTException_sConsole->print(messages + 0x40c); // "no register which seem address value"
+        if (!found) JUTException_sConsole->print(messages + MSG_GPRMAP_NONE);
     }
 }
 #pragma opt_loop_invariants reset
