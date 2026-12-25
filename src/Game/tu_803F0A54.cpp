@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/pad.h"
 #include "Game/FsaMenuAction.h"
 #include "Game/ItemBase.h"
 #include "JSystem/J2D/J2DPane.h"
