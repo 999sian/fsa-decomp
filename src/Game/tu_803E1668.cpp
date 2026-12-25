@@ -344,32 +344,32 @@ extern "C" void fn_802F86CC(void* a, s32 b, s32 c, s32 d, s32 e, s32 f);
 #pragma opt_loop_invariants on
 extern "C" void fn_803E1668(u8* p) {
     JGeometry::TVec3f pos;
+    s32 col;
     f32 ratio = (f32)(*(J2DPane**)(p + 0xc))->search(sRulePartTags[0])->getAlpha() / (f32)p[0x342];
     if (*(s32*)(p + 0x220) < 0x64) {
         f32 alpha = lbl_80543650 * ratio;
-        s32 i;
-        s32 id;
-        for (i = 0; i < 4; i++) {
-            if (sLinkSpriteTags[*(s32*)(p + 0x1bc)][i] != 0) {
-                DrawRec rec;
-                rec.b26 = 0;
-                ((u8*)&rec)[0x13] = alpha;
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
-                f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
-                pos.x = (lbl_80543654 * (span * lbl_80543658 + *(f32*)((u8*)r + 0x30))) /
-                        (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
-                span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
-                pos.y = (lbl_8054365C * (lbl_80543660 + (span * lbl_80543658 + *(f32*)((u8*)r + 0x34)))) /
-                        (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
-                pos.z = lbl_80543664;
-                rec.ids[7] = i + 12;
-                id = sMenuPartIds[*(s32*)(p + 0x220) % 30] + 0x10;
-                void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
-                ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
+        for (s32 i = 0; i < 4; i++) {
+            if (sLinkSpriteTags[*(s32*)(p + 0x1bc)][i] == 0) {
+                continue;
             }
+            DrawRec rec;
+            rec.b26 = 0;
+            ((u8*)&rec)[0x13] = alpha;
+            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
+            f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
+            pos.x = (lbl_80543654 * (span * lbl_80543658 + *(f32*)((u8*)r + 0x30))) /
+                    (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
+            span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i]);
+            pos.y = (lbl_8054365C * (lbl_80543660 + (span * lbl_80543658 + *(f32*)((u8*)r + 0x34)))) /
+                    (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
+            pos.z = lbl_80543664;
+            rec.ids[7] = i + 12;
+            s32 id = sMenuPartIds[*(s32*)(p + 0x220) % 30] + 0x10;
+            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
+            ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
         }
     } else if (*(s32*)(p + 0x220) < 0x70) {
         f32 alpha = lbl_80543650 * ratio;
@@ -391,13 +391,14 @@ extern "C" void fn_803E1668(u8* p) {
                 break;
             }
             case 1: {
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i % 2]);
+                col = i % 2;
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][col]);
                 f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][i % 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][col]);
                 x0 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + (i % 2) * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + col * 2]);
                 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + (i % 2) * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + col * 2]);
                 x1 = span * lbl_80543658 + *(f32*)((u8*)r + 0x30);
                 break;
             }
@@ -482,14 +483,14 @@ extern "C" void fn_803E1668(u8* p) {
                 break;
             }
             case 1: {
-                s32 col = i % 2;
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + col * 2]);
+                s32 col4 = i % 2;
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + col4 * 2]);
                 f32 s0 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + col * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[3][i / 2 + col4 * 2]);
                 x0 = s0 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][col]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][col4]);
                 f32 s1 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][col]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags[*(s32*)(p + 0x1bc)][col4]);
                 x1 = s1 * lbl_80543658 + *(f32*)((u8*)r + 0x30);
                 break;
             }
@@ -1206,8 +1207,6 @@ struct MenuFrame803E {u8 _00[0x230];MenuFrameValue803E frame230[4];MenuFrameValu
 
 static inline void MenuMove803E(J2DPane* screen,u64 tag,f32 x,f32 y) { screen->search(tag)->move(x,y); }
 
-static inline f32 MenuCenter803E(f32 origin, f32 outer, f32 inner) { return origin+(outer-inner)*lbl_80543658; }
-static inline s32 MenuSequence803E(const s32* sequence, s32 frame) { return sequence[frame-100]+0x10; }
 #pragma peephole off
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
@@ -1236,7 +1235,7 @@ extern "C" void fn_803E51C4(void* param_1) {
                 if(p[0x26b]&(1<<i)) {
                     s16 t=*(s16*)(p+0x25e);
                     if(t<50) {s32 n=t;alpha=((f32)(n*n)/lbl_805436D4)*lbl_805436D0+lbl_80543690;}
-                    else {s32 n=50-(t-50);f32 square=(f32)(n*n);alpha=lbl_805436D0*(square/lbl_805436D4)+lbl_80543690;}
+                    else {s32 n=50-(t-50);f32 square=(f32)(n*n);f32 pulse=square/lbl_805436D4;pulse=lbl_805436D0*pulse+lbl_80543690;alpha=pulse;}
                 } else alpha=150;
             }
             ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*a))->setAlpha(alpha);
@@ -1249,7 +1248,7 @@ extern "C" void fn_803E51C4(void* param_1) {
                     s16 t=*(s16*)(p+0x25c);
                     f32 rate;
                     if(t<50) {s32 n=t;rate=(f32)(n*n)/lbl_805436D4;}
-                    else {s32 n=50-(t-50);f32 square=(f32)(n*n);square/=lbl_805436D4;rate=square;}
+                    else {s32 n=50-(t-50);f32 pulse=(f32)(n*n);pulse/=lbl_805436D4;rate=pulse;}
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*b))->setAlpha((f32)p[0x265]*rate);
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*c))->setAlpha((f32)p[0x266]*rate);
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*d))->setAlpha((f32)p[0x267]*rate);
@@ -1272,8 +1271,7 @@ extern "C" void fn_803E51C4(void* param_1) {
         }
     }
     {
-    f32 half=lbl_80543658;
-    f32 size,offset,x;
+    f32 x,offset,size;
     u8* q=p;
     const u64* a=(u64*)(base+0x960);
     const u64* b=(u64*)(base+0x980);
@@ -1321,12 +1319,16 @@ extern "C" void fn_803E51C4(void* param_1) {
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
         offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*a))[0];
         {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))[0];
-        x=(pane->getWidth()-size)*half+(root+offset);}
+        f32 delta=pane->getWidth()-size;
+        x=(root+offset)+delta*lbl_80543658;}
         size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
         offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*a))[1];
         {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))[1];
-        offset=(pane->getHeight()-size)*half+(root+offset);}
+        f32 delta=pane->getHeight();
+        delta-=size;
+        f32 origin=root+offset;
+        offset=origin+delta*lbl_80543658;}
         MenuMove803E(*(J2DPane**)(q+0x18),0x4e554c4c5f303031ULL,x,offset);
         offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*b))[0];
         {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))[0];
