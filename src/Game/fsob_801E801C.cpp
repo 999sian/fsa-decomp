@@ -109,42 +109,47 @@ static inline void fsobCalcPointRef(FsobPath* path, u8 seg, u8 step, JGeometry::
     f32 x, y;
     switch (step) {
     case 0: {
-        const JGeometry::TVec2<f32>& c = path->points[seg];
-        x = c.x;
-        y = c.y;
+        const f32& cx = path->points[seg].x;
+        const f32& cy = path->points[seg].y;
+        x = cx;
+        y = cy;
         break;
     }
     case 16: {
-        const JGeometry::TVec2<f32>& c = path->points[seg + 1];
-        x = c.x;
-        y = c.y;
+        const f32& cx = path->points[seg + 1].x;
+        const f32& cy = path->points[seg + 1].y;
+        x = cx;
+        y = cy;
         break;
     }
     default: {
         f32 x0, y0;
         if (seg == 0) {
-            const JGeometry::TVec2<f32>& c = path->points[0];
-            x0 = c.x;
-            y0 = c.y;
+            x0 = path->points[0].x;
+            y0 = path->points[0].y;
         } else {
-            const JGeometry::TVec2<f32>& c = path->points[seg - 1];
-            x0 = c.x;
-            y0 = c.y;
+            const f32& cx = path->points[seg - 1].x;
+            const f32& cy = path->points[seg - 1].y;
+            x0 = cx;
+            y0 = cy;
         }
-        const JGeometry::TVec2<f32>& c2 = path->points[seg + 1];
-        f32 x2 = c2.x;
-        f32 y2 = c2.y;
-        const JGeometry::TVec2<f32>& c1 = path->points[seg];
-        f32 x1 = c1.x;
-        f32 y1 = c1.y;
+        const f32& cx2 = path->points[seg + 1].x;
+        const f32& cy2 = path->points[seg + 1].y;
+        f32 x2 = cx2;
+        f32 y2 = cy2;
+        const f32& cx1 = path->points[seg].x;
+        const f32& cy1 = path->points[seg].y;
+        f32 x1 = cx1;
+        f32 y1 = cy1;
         f32 x3, y3;
         if (seg == path->pointCount - 2) {
             x3 = x2;
             y3 = y2;
         } else {
-            const JGeometry::TVec2<f32>& c3 = path->points[seg + 2];
-            x3 = c3.x;
-            y3 = c3.y;
+            const f32& cx3 = path->points[seg + 2].x;
+            const f32& cy3 = path->points[seg + 2].y;
+            x3 = cx3;
+            y3 = cy3;
         }
         f32 t = 0.0625f * (f32)step;
         y = fn_801CD6D8(y0, y1, y2, y3, t);
