@@ -122,7 +122,9 @@ extern "C" void fn_80179388(Actor* this_) {
   }
   break;
  case 4:
-  ((void (*)(Actor*,s32,void*,void*,f32*,s32*,s32,s32))Actor_FindNearestPlayer)(this_,((*(s32*)(p+0x2f8))=5, (*(s32*)(p+0x198))),0,0,&distance,&player,0,0);break;
+  (*(s32*)(p+0x2f8))=5;
+  Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),NULL,NULL,&distance,&player,0,0);
+  break;
  case 5: break;
  case 6:
   if((*(s32*)(p+0x328))!=0)PlayMenuSound(gSoundMgr,0x36,-1);
@@ -165,7 +167,7 @@ extern "C" void fn_80179388(Actor* this_) {
   if(lbl_80539F84>=0 && lbl_8053AB68==(*(s32*)(p+0x4))) {
    f32 dx=(*(f32*)(p+0xc))-lbl_804C0EA0.x;
    f32 dy=(*(f32*)(p+0x10))-lbl_804C0EA0.y;
-   s16 angle=(s32)(lbl_8053DC54*JMath::atanTable_.atan2_(-dx,-dy));
+   s16 angle=(s32)(JMath::atanTable_.atan2_(-dx,-dy)*(*(f32*)&lbl_8053DC54));
    (*(f32*)(p+0x370))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].first;
    (*(f32*)(p+0x374))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].second;
    if(std::sqrtf(dx*dx+dy*dy)<lbl_8053DC5C) {(*(f32*)(p+0x378))=lbl_8053DC28;(*(f32*)(p+0x374))=lbl_8053DC28;(*(f32*)(p+0x370))=lbl_8053DC28;(*(f32*)(p+0x44))=lbl_8053DC28;(*(f32*)(p+0x40))=lbl_8053DC28;(*(f32*)(p+0x3c))=lbl_8053DC28; (*(s32*)(p+0x31c))++;}
@@ -177,15 +179,15 @@ extern "C" void fn_80179388(Actor* this_) {
   break;
  case 8: {
   f32 dx=(*(f32*)(p+0xc))-(*(f32*)(p+0x364));f32 dy=(*(f32*)(p+0x10))-(*(f32*)(p+0x368));
-  s16 angle=(s32)(lbl_8053DC54*JMath::atanTable_.atan2_(-dx,-dy));
-  (*(f32*)(p+0x370))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].first;
-  (*(f32*)(p+0x374))=lbl_8053DC50*JMath::sincosTable_.mTable[(u16)angle>>5].second;
+  s16 angle=(s32)(JMath::atanTable_.atan2_(-dx,-dy)*10430.378f);
+  (*(f32*)(p+0x370))=JMath::sincosTable_.mTable[(u16)angle>>5].first*lbl_8053DC50;
+  (*(f32*)(p+0x374))=JMath::sincosTable_.mTable[(u16)angle>>5].second*lbl_8053DC50;
   if(std::sqrtf(dx*dx+dy*dy)<lbl_8053DC5C){(*(f32*)(p+0x378))=lbl_8053DC28;(*(f32*)(p+0x374))=lbl_8053DC28;(*(f32*)(p+0x370))=lbl_8053DC28;(*(s32*)(p+0x2f8))=(*(s32*)(p+0x2fc));}
   break;
  }
  }
  if((*(s32*)(p+0x2f8))==0 || (*(s32*)(p+0x2f8))==1 || (*(s32*)(p+0x2f8))==3 || (*(s32*)(p+0x2f8))==7 || (*(s32*)(p+0x2f8))==8) {
-  ((void (*)(Actor*,s32,void*,void*,f32*,s32*,s32,s32))Actor_FindNearestPlayer)(this_,(*(s32*)(p+0x198)),0,0,&distance,&player,0,0);
+  Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),NULL,NULL,&distance,&player,0,0);
   if((*(s32*)(p+0x320))!=0) {
    if(!fn_801F68E0(GetActorPool()))return;
    (*(s32*)(p+0x310))=1;(*(s32*)(p+0x320))=0;
@@ -204,6 +206,7 @@ extern "C" void fn_80179388(Actor* this_) {
  }
  if((*(s32*)(p+0x300))>0)(*(s32*)(p+0x300))--;if((*(s32*)(p+0x304))>0)(*(s32*)(p+0x304))--;if((*(s32*)(p+0x308))>0)(*(s32*)(p+0x308))--;
 }
+#pragma opt_propagation reset
 
 extern "C" s32 fn_801F6874(u32 x);
 extern "C" u8 sincosTable___5JMath[];
