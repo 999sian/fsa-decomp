@@ -112,7 +112,6 @@ static inline void SpawnPosInBox(Vec* pos, f32* box) {
     pos->z=z;
 }
 
-#pragma opt_propagation on
 extern "C" void fn_802A8284(ActorExt* a) {
     s32 room=a->field_04;
     u8* manager=fn_802D6A9C();
