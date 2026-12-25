@@ -856,72 +856,11 @@ static inline void key0LinkHereI(char* p) {
     key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
                    packed, *(u32*)(p + 0x238));
 }
-static inline void key0LinkHereJ(char* p) {
-    u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
-                          *(u32*)(p + 4), 0, 24, 31);
-    if (!fn_802DCD0C(GetAreaManager())) {
-        packed |= ((key0Mgr18() & 0xff) << 8) | ((key0Mgr14() & 0xff) << 16);
-    } else {
-        packed = *(u16*)(p + 0x2aa) << 8;
-    }
-    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                   packed, *(u32*)(p + 0x238));
-}
-static inline void key0LinkHereG(char* p) {
-    u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
-                          *(u32*)(p + 4), 0, 24, 31);
-    if (!fn_802DCD0C(GetAreaManager())) {
-        packed |= key0RoomBits();
-    } else {
-        packed = *(u16*)(p + 0x2aa) << 8;
-    }
-    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                   packed, *(u32*)(p + 0x238));
-}
-static inline void key0LinkHereC(char* p) {
-    u32 packed = key0PackHere(p);
-    if (!fn_802DCD0C(GetAreaManager())) {
-        packed |= key0RoomBits();
-    } else {
-        packed = *(u16*)(p + 0x2aa) << 8;
-    }
-    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                   packed, *(u32*)(p + 0x238));
-}
-
-static inline void key0LinkHereD(char* p) {
-    u32 word = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
-                        *(u32*)(p + 4), 0, 24, 31);
-    u32 packed;
-    if (!fn_802DCD0C(GetAreaManager())) {
-        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
-        packed = word | (((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16));
-    } else {
-        packed = *(u16*)(p + 0x2aa) << 8;
-    }
-    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                   packed, *(u32*)(p + 0x238));
-}
-
-static inline void key0LinkHereB(char* p) {
-    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24);
-    packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
-    if (!fn_802DCD0C(GetAreaManager())) {
-        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
-        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
-    } else {
-        packed = *(u16*)(p + 0x2aa) << 8;
-    }
-    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                   packed, *(u32*)(p + 0x238));
-}
-
 static inline void key0LinkHere(char* p) {
     u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
                           *(u32*)(p + 4), 0, 24, 31);
     if (!fn_802DCD0C(GetAreaManager())) {
-        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
-        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+        key0AddRoomBitsTo(packed);
     } else {
         packed = *(u16*)(p + 0x2aa) << 8;
     }
