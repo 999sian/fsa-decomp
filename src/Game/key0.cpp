@@ -784,9 +784,41 @@ static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 pack
     fn_802D6D70(GetAreaManager(), pos, key, packed, id);
 }
 
+static inline u32 key0PackHere(char* p) {
+    return __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                    *(u32*)(p + 4), 0, 24, 31);
+}
+static inline u32 key0PackHere2(char* p) {
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
+    packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
+    return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+}
+static inline void key0LinkHereE(char* p) {
+    u32 packed = key0PackHere2(p);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+static inline void key0LinkHereF(char* p) {
+    u32 packed = key0PackActorFlags((u8*)p);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+
 static inline void key0LinkHereC(char* p) {
-    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24) |
-                 (u8) * (u32*)(p + 4);
+    u32 packed = key0PackHere(p);
+
     if (!fn_802DCD0C(GetAreaManager())) {
         u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
         packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
