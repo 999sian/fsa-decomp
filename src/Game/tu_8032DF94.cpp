@@ -125,27 +125,11 @@ extern "C" void fn_8032DF94(Ry02* p) {
 extern "C" const f32 lbl_80541E54;
 extern "C" const f32 lbl_80541E50;
 extern "C" const f32 lbl_80541E48;
-static inline f32 bobSin(s32 angle) {
-    return sincosTable___5JMath[(u16)angle >> 5].sin;
-}
-static inline void bobA(void* z, s32 angle, f32 amp, f32 base, f32 rate, f32 max) {
+static inline f32 bobOne() { return 1.0f; }
+static inline f32 bobRate() { return lbl_80541E48; }
+static inline f32 bobMax() { return lbl_80541E44; }
+static inline void bobRef(void* z, const s32& angle, const f32& amp, const f32& base, const f32& rate, const f32& max) {
     ApproachClamped(z, amp * sincosTable___5JMath[(u16)angle >> 5].sin + base, rate, max);
-}
-static inline void bobB(void* z, s32 angle, f32 amp, f32 base, f32 rate, f32 max) {
-    ApproachClamped(z, amp * bobSin(angle) + base, rate, max);
-}
-static inline f32 bobC(s32 angle, f32 amp, f32 base) {
-    return amp * sincosTable___5JMath[(u16)angle >> 5].sin + base;
-}
-static inline f32 bobD(s32 angle, f32 amp, f32 base) {
-    return amp * bobSin(angle) + base;
-}
-static inline f32 bobE(f32 base, f32 amp, s32 angle) {
-    return base + bobSin(angle) * amp;
-}
-static inline void bobF(void* z, f32 max, f32 rate, f32 base, f32 amp, s32 angle) {
-    f32 s = bobSin(angle);
-    ApproachClamped(z, amp * s + base, rate, max);
 }
 #pragma opt_lifetimes off
 extern "C" void fn_8032E3BC(Actor* p) {
