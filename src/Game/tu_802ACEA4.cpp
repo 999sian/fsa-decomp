@@ -333,7 +333,9 @@ static inline s32 platformTileAt(JGeometry::TBox2f& b, Actor* a) {
     f32 py;
     f32 px = a->field_0C.x;
     py = a->field_0C.y;
-    b = platformRoomTBox(a->field_04);
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
     s32 tx = (s32)(px - b.i.x);
     s32 ty = (s32)(py - b.i.y);
     if (tx < 0) tx = 0; else if (tx >= 0x200) tx = 0x1ff;
@@ -342,12 +344,13 @@ static inline s32 platformTileAt(JGeometry::TBox2f& b, Actor* a) {
 }
 static inline void platformFillConst(Actor* a, JGeometry::TBox2f& b, s32 tile) {
     u8* p = (u8*)a;
-    f32 y;
     f32 x = a->field_0C.x;
-    b = platformRoomTBox(a->field_04);
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
     for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
         s32 tx = (s32)(x - b.i.x);
-        y = a->field_0C.y;
+        f32 y = a->field_0C.y;
         for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
             s32 ty = (s32)(y - b.i.y);
             MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), tile);
@@ -358,12 +361,13 @@ static inline void platformFillConst(Actor* a, JGeometry::TBox2f& b, s32 tile) {
 }
 static inline void platformFillPit(Actor* a, JGeometry::TBox2f& b) {
     u8* p = (u8*)a;
-    f32 y;
     f32 x = a->field_0C.x;
-    b = platformRoomTBox(a->field_04);
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
     for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
         s32 tx = (s32)(x - b.i.x);
-        y = a->field_0C.y;
+        f32 y = a->field_0C.y;
         for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
             s32 ty = (s32)(y - b.i.y);
             MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), (u16)(*(u16*)(p + 0x252) & 0xffff));
@@ -374,13 +378,14 @@ static inline void platformFillPit(Actor* a, JGeometry::TBox2f& b) {
 }
 static inline void platformRestoreTiles(Actor* a, JGeometry::TBox2f& b) {
     u8* p = (u8*)a;
-    f32 y;
     f32 x = a->field_0C.x;
-    b = platformRoomTBox(a->field_04);
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
     s32 kind;
     for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
         s32 tx = (s32)(x - b.i.x);
-        y = a->field_0C.y;
+        f32 y = a->field_0C.y;
         for (s32 j = 0; j < platformTileY[kind = *(s32*)(p + 0x234)]; j++) {
             s32 ty = (s32)(y - b.i.y);
             s32 tile = platformTileIndex(tx, ty);
@@ -396,12 +401,13 @@ static inline void platformRestoreTiles(Actor* a, JGeometry::TBox2f& b) {
 }
 static inline void platformFillParam(Actor* a, JGeometry::TBox2f& b) {
     u8* p = (u8*)a;
-    f32 y;
     f32 x = lbl_805408F0 + a->field_0C.x;
-    b = platformRoomTBox(a->field_04);
+    s32 room = a->field_04;
+    u8* mgr = (u8*)GetAreaManager();
+    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
     for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
         s32 tx = (s32)(x - b.i.x);
-        y = a->field_0C.y;
+        f32 y = a->field_0C.y;
         for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
             s32 ty = (s32)(y - b.i.y);
             MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), (u16)*(s32*)(p + 0x240));
@@ -412,21 +418,8 @@ static inline void platformFillParam(Actor* a, JGeometry::TBox2f& b) {
 }
 #pragma opt_lifetimes off
 extern "C" void fn_802ADC18(Actor* a) {
-    struct H {
-        static inline s32 tileAt(JGeometry::TBox2f& b, Actor* a) {
-            f32 py;
-            f32 px = a->field_0C.x;
-            py = a->field_0C.y;
-            b = platformRoomTBox(a->field_04);
-            s32 tx = (s32)(px - b.i.x);
-            s32 ty = (s32)(py - b.i.y);
-            if (tx < 0) tx = 0; else if (tx >= 0x200) tx = 0x1ff;
-            if (ty < 0) ty = 0; else if (ty >= 0x200) ty = 0x1ff;
-            return ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf);
-        }
-    };
     u8* p = (u8*)a;
-    s32 hit, sbal, count, i;
+    s32 hit, sbal, count;
     JGeometry::TBox2f b;
     JGeometry::TVec2<f32> pt;
     JGeometry::TBox2f box;
@@ -493,7 +486,7 @@ extern "C" void fn_802ADC18(Actor* a) {
 
     switch (*(s32*)(p + 0x230)) {
     case 0: {
-        *(u16*)(p + 0x250) = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, H::tileAt(b, a));
+        *(u16*)(p + 0x250) = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileAt(b, a));
         *(s32*)(p + 0x230) = 1;
         break;
     }
@@ -537,19 +530,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                 a->v10(0xff, 1);
                 Actor_PlaySound(a, 0x30009, 0);
             }
-            f32 y;
-            f32 x = a->field_0C.x;
-            b = platformRoomTBox(a->field_04);
-            for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-                s32 tx = (s32)(x - b.i.x);
-                y = a->field_0C.y;
-                for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
-                    s32 ty = (s32)(y - b.i.y);
-                    MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), 6);
-                    y += 16.0f;
-                }
-                x += 16.0f;
-            }
+            platformFillConst(a, b, 6);
             *(s32*)(p + 0x230) = 3;
             Actor_PlaySound(a, 0x3001b, 0);
             break;
@@ -559,19 +540,7 @@ extern "C" void fn_802ADC18(Actor* a) {
             if (count == 4) {
                 a->v10(0xff, 1);
                 Actor_PlaySound(a, 0x30009, 0);
-                f32 y;
-                f32 x = a->field_0C.x;
-                b = platformRoomTBox(a->field_04);
-                for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-                    s32 tx = (s32)(x - b.i.x);
-                    y = a->field_0C.y;
-                    for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
-                        s32 ty = (s32)(y - b.i.y);
-                        MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), 0x7c);
-                        y += 16.0f;
-                    }
-                    x += 16.0f;
-                }
+                platformFillConst(a, b, 0x7c);
                 *(f32*)(p + 0x24c) = lbl_80540910;
                 *(s32*)(p + 0x230) = 6;
                 Actor_PlaySound(a, 0x3001b, 0);
@@ -583,19 +552,7 @@ extern "C" void fn_802ADC18(Actor* a) {
         *(f32*)(p + 0x248) += lbl_80540914;
         if (*(f32*)(p + 0x248) >= lbl_80540918) {
             *(f32*)(p + 0x248) = lbl_8054091C;
-            f32 y;
-            f32 x = a->field_0C.x;
-            b = platformRoomTBox(a->field_04);
-            for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-                s32 tx = (s32)(x - b.i.x);
-                y = a->field_0C.y;
-                for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
-                    s32 ty = (s32)(y - b.i.y);
-                    MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), (u16)(*(u16*)(p + 0x252) & 0xffff));
-                    y += 16.0f;
-                }
-                x += 16.0f;
-            }
+            platformFillPit(a, b);
             *(s32*)(p + 0x244) = 0x28;
             if (*(s32*)(p + 0x23c) == 2) {
                 *(s32*)(p + 0x230) = 8;
@@ -619,25 +576,7 @@ extern "C" void fn_802ADC18(Actor* a) {
         *(f32*)(p + 0x248) -= 0.04f;
         if (*(f32*)(p + 0x248) < 0.0f) {
             *(f32*)(p + 0x248) = 0.0f;
-            f32 y;
-            f32 x = a->field_0C.x;
-            b = platformRoomTBox(a->field_04);
-            s32 kind;
-            for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-                s32 tx = (s32)(x - b.i.x);
-                y = a->field_0C.y;
-                for (s32 j = 0; j < platformTileY[kind = *(s32*)(p + 0x234)]; j++) {
-                    s32 ty = (s32)(y - b.i.y);
-                    s32 tile = platformTileIndex(tx, ty);
-                    if (kind != 1) {
-                        MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, (u16)(*(u16*)(p + 0x250) & 0xffff));
-                    } else {
-                        MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, ((const u16(*)[4])platformTiles)[i][j]);
-                    }
-                    y += 16.0f;
-                }
-                x += 16.0f;
-            }
+            platformRestoreTiles(a, b);
             *(s32*)(p + 0x230) = 2;
             JGeometry::TVec3<f32> v0(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
             SpawnParticleEffect(a->field_04, &v0, 0x381, 1, 0, 0, 0, 1, lbl_805408CC);
@@ -685,19 +624,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                     }
                     Actor_PlaySound(a, 0x30001, 0);
                 } else {
-                    f32 y;
-                    f32 x = lbl_805408F0 + a->field_0C.x;
-                    b = platformRoomTBox(a->field_04);
-                    for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-                        s32 tx = (s32)(x - b.i.x);
-                        y = a->field_0C.y;
-                        for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
-                            s32 ty = (s32)(y - b.i.y);
-                            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), (u16)*(s32*)(p + 0x240));
-                            y += 16.0f;
-                        }
-                        x += 16.0f;
-                    }
+                    platformFillParam(a, b);
                 }
                 *(u8*)(p + 0x11c) = 0;
             }
