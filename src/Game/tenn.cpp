@@ -1128,18 +1128,22 @@ extern "C" void fn_801A17B8(void* this_) {
             p->emitters[0] = SpawnParticleEffect(TENN(0x4), &pos2, 0x565, 0, 1, 0, 0, 1, lbl_8053E58C);
         }
         fn_801F6884(GetActorPool());
-        j = 0;
-        i = TENN(0x26c) * 40;
-        if (i > 9999) {
-            i = 9999;
+        s32 kind;
+        s32 rupee;
+        s32 tries;
+        s32 amount;
+        tries = 0;
+        amount = TENN(0x26c) * 40;
+        if (amount > 9999) {
+            amount = 9999;
         }
-        while (i > 0 && j < 200) {
-            id = (s32)(4.5f * tennRandom());
-            if (i >= lbl_804A2BD0[id]) {
-                i -= lbl_804A2BD0[id];
-                rupy = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), id | 0x220000);
-                if (rupy >= 0) {
-                    char* o = (char*)ActorPool_GetByHandle(GetActorPool(), rupy);
+        while (amount > 0 && tries < 200) {
+            kind = (s32)(4.5f * tennRandom());
+            if (amount >= lbl_804A2BD0[kind]) {
+                amount -= lbl_804A2BD0[kind];
+                rupee = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), kind | 0x220000);
+                if (rupee >= 0) {
+                    char* o = (char*)ActorPool_GetByHandle(GetActorPool(), rupee);
                     if (o != 0) {
                         JGeometry::TVec3<f32> vel;
                         vel.x = 2.0f - 3.0f * tennRandom();
