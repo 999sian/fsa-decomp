@@ -447,6 +447,29 @@ extern "C" void fn_803DD93C(void* self_)
     }
 }
 #pragma opt_propagation reset
+// Panes of each menu part, in the order of their saved alphas (self + 0xa3 and on).
+// These are the pieces of lbl_804774C8 (+0x000, +0x190, +0x1c0, +0x248, +0x2e8, +0x368, +0x390).
+// Only its first 0x200 bytes are transcribed: every tag after 'Pmadb05' is still 0 here
+// and must be read from the game before this file can be linked.
+#define FSA_PANE_TAGS_DEFINED
+static const u64 sWindowPaneTags[50] = {
+    'Pmov01', 'Pexbk02', 'Pexbk01', 'Pexb07', 'Pexb06', 'Pexb05', 'Pexb04', 'Pexb03', 'Pexb02', 'Pexb01',
+    'Pmf06', 'Pmf05', 'Pmf04', 'Pmf03', 'Pmf02', 'Pmf01', 'Wgbco01', 'Pogb02', 'Pogb01', 'Tagb02',
+    'Tagb01', 'Wnop01', 'Tnop02', 'Tnop01', 'Pexpb09', 'Pexpb08', 'Pexpb07', 'Pexpb06', 'Pexpb05', 'Pexpb04',
+    'Pexpb03', 'Pexpb02', 'Pexpb01', 'Texp01', 'Wnop02', 'Pcon04', 'Pcon03', 'Pgba04', 'Pgba03', 'Psls04',
+    'Psls03', 'Tnop04', 'Tnop03', 'Wgbco02', 'Pogb03', 'Pogb04', 'Tagb03', 'Tagb04', 'Tnop05', 'Tnop06',
+};
+static const u64 sModePaneTags[6] = {
+    'Pmopb04', 'Pmopb03', 'Pmopb02', 'Pmopb01', 'Pmop02', 'Pmop01',
+};
+static const u64 sAdventurePaneTags[17] = {
+    'Pmadbb07', 'Pmadbb06', 'Pmadbb05', 'Pmadbb04', 'Pmadbb03', 'Pmadbb02', 'Pmadbb01', 'Pmadb05',
+};
+static const u64 sBattlePaneTags[20] = { 0 };
+static const u64 sUnusedPaneTags[16] = { 0 };
+static const u64 sStartPaneTags[5] = { 0 };
+static const u64 sBackPaneTags[5] = { 0 };
+
 // Layout of lbl_804774C8: the pane tags of each menu part.
 struct FsaPaneTagTable {
     /* 0x000 */ u64 window[50];
