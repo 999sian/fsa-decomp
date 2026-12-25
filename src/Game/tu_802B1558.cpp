@@ -216,7 +216,7 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     }
     LCDisable();
     lbl_80529DEC[0x21b] = 0xa5;
-    copyResetBytes(0x80700000, lbl_80529DEC + 0x216, 32);
+    saveResetBlock();
     OSResetSystem(reset, code, forceMenu);
     do {
         VIWaitForRetrace();
@@ -251,26 +251,6 @@ extern "C" u32 fn_802B1DB0(void) {
 extern "C" u32 fn_802B1DCC(void) {
     return lbl_80529DEC[0x21f] != 0;
 }
-
-struct ResetByte {
-    u8 mValue;
-    ResetByte& operator=(const ResetByte& other) {
-        mValue = other.mValue;
-        return *this;
-    }
-};
-
-// What is kept at 0x80700000 over a reset.
-struct ResetData {
-    ResetByte mBytes[32];
-};
-
-struct ResetGameInfo {
-    u8 m000[0x216];
-    ResetData mResetData;
-
-    ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
-};
 
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
