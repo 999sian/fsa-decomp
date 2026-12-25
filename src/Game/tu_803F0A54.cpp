@@ -3278,11 +3278,9 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         int i;
         const u64* tag;
         u8* alphas;
-        const u64 (*rows)[9];
-        u8* rowAlphas;
-        for (rowAlphas = self, rows = playerRows, i = 0; i < 4; i++, rows++, rowAlphas += 9) {
-            tag = *rows;
-            alphas = rowAlphas;
+        for (i = 0; i < 4; i++) {
+            tag = playerRows[i];
+            alphas = self + i * 9;
             for (int j = 0; j < 9; j++, tag++, alphas++) {
                 alphas[0x2ee] = *((u8*)MENU_PANE_803FC(8, *tag) + 0xb2);
             }
