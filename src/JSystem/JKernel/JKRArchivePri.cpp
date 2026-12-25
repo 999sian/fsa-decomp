@@ -56,21 +56,25 @@ JKRArchive::SDIDirEntry *JKRArchive::findResType(u32 type) const
     return nullptr;
 }
 
-JKRArchive::SDIDirEntry *JKRArchive::findDirectory(const char *path, u32 index) const
+// Walks `path` one '/'-separated component at a time from directory dirIndex, recursing
+// into each matching subdirectory; returns the final directory, or nullptr if a component
+// is missing or names a file.
+JKRArchive::SDIDirEntry *JKRArchive::findDirectory(const char *path, u32 dirIndex) const
 {
     if (path == nullptr)
     {
-        return &mDirectories[index];
+        return &mDirectories[dirIndex];
     }
 
     CArcName arcName(&path, '/');
-    SDIDirEntry *dirEntry = &mDirectories[index];
+    SDIDirEntry *dirEntry = &mDirectories[dirIndex];
     SDIFileEntry *entry = &mFileEntries[dirEntry->mFirstIdx];
 
     for (int i = 0; i < dirEntry->mNum; entry++, i++)
     {
         if (isSameName(arcName, entry->mFlag & 0xFFFFFF, entry->mHash))
         {
+            // flag 0x02: the entry is a directory; its data offset is the directory index
             if ((entry->mFlag >> 24) & 0x02)
             {
                 return findDirectory(path, entry->mDataOffset);
