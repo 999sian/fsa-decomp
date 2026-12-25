@@ -38,18 +38,20 @@ extern "C" void CarryItem_Draw(char* self)
     ((JGeometry::TVec3f*)(self + 0xc))->set(v);
 }
 
-extern "C" void CarryItem_DrawFrame(void* self, char* p)
+// Draws a carriable item's 'SOB ' sprite frame on TV or GBA with its shadow; while held, it uses the
+// holder's alpha and draw layer, is flipped in Z and lifted by the item kind's carry height.
+extern "C" void CarryItem_DrawFrame(void* self, char* frame)
 {
     char* this_ = (char*)self;
     DrawRec rec;
     f32 mtx[3][4];
-    u32 mode;
-    f32 buf[3];
+    u32 gbaMode;
+    f32 gbaPos[3];
 
     if (*(u8*)(this_ + 0xc4) != 0) {
-        u8 r = fn_8023BCD4(*(s32*)(this_ + 0xc8));
-        ((u8*)&rec.w10)[3] = r;
-        if (r == 0) {
+        u8 alpha = fn_8023BCD4(*(s32*)(this_ + 0xc8));
+        ((u8*)&rec.w10)[3] = alpha;
+        if (alpha == 0) {
             return;
         }
     }
@@ -58,7 +60,7 @@ extern "C" void CarryItem_DrawFrame(void* self, char* p)
         if (*(u32*)(this_ + 0x138) == 0) {
             Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, &rec, 0, lbl_8046A448, 0, 0);
         }
-        mode = 0;
+        gbaMode = 0;
         rec.b1f = 0;
         if (*(u8*)(this_ + 0xc4) != 0) {
             rec.b20 = 0;
@@ -77,18 +79,18 @@ extern "C" void CarryItem_DrawFrame(void* self, char* p)
             mtx[2][1] = 0.0f;
             mtx[2][2] = -1.0f;
             rec.w18 = mtx;
-            mode = 2;
+            gbaMode = 2;
             *(f32*)(this_ + 0x14) -= lbl_8046A238[*(s32*)(this_ + 0x350)].f;
         }
     if (*(s32*)(this_ + 4) < 8) {
         void* res = (*(Tu8020F80CResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_8046A458);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, (s32)p, 1.0f, 1.0f, &rec);
+        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, (s32)frame, 1.0f, 1.0f, &rec);
     }
     if (*(s32*)(this_ + 4) == 8) {
-        fn_801CD0D0((f32*)(this_ + 0xc), buf);
-        fn_801EF574(lbl_8046A458, p, buf, &rec);
+        fn_801CD0D0((f32*)(this_ + 0xc), gbaPos);
+        fn_801EF574(lbl_8046A458, frame, gbaPos, &rec);
     }
-    fn_80307AC8(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, (s32)p, 0, mode, -1);
+    fn_80307AC8(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, (s32)frame, 0, gbaMode, -1);
 }
 
 extern "C" void fn_8020FADC(char* self)
