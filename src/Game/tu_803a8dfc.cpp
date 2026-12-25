@@ -2567,14 +2567,7 @@ static inline f32 IntroPanelY(Menu_Intro* p, const f32 offset) {
     return p->y420 - 40.0f + offset;
 }
 
-static inline void IntroSetAlphas(Menu_Intro* p, const u64* tags, const s32 count, const u32 alphaOffset, f32 factor) {
-    if (p->cur < 2) {
-        for (s32 k = 0; k < count; k++) {
-            p->screens[p->cur]->search(tags[k])->setAlpha(IntroScaleAlpha(((u8*)p)[alphaOffset + k], factor));
-        }
-    }
-}
-
+// Same as IntroApplyAlpha, with a factor that isn't copied
 static inline void IntroSetAlphasC(Menu_Intro* p, const u64* tags, const u8* alpha, const s32 count, const f32 factor) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
