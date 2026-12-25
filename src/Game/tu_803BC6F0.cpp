@@ -1681,8 +1681,8 @@ extern "C" void fn_803C0A34(char* menuObject) {
     PlayMenuSound(gSoundMgr, 0x5b, -1);
 }
 #pragma opt_propagation reset
-// Starts the erase-confirmation animation: hides and slides in the file cursor, the info or
-// message-box panes and the button panes, then switches the file select menu to state 0x16.
+// Restarts the slide/fade-in of the file cursor, the selected file's info (or message-box) panes,
+// the cursor and the first two buttons, then switches the file select menu to state 0x16.
 extern "C" void fn_803C1054(u8* this_) {
     FileSelectMenu* menu = (FileSelectMenu*)this_;
     *((u8*)menu->mMessageBoxPane->pane + 0xb0) = 1;
