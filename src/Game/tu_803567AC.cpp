@@ -386,7 +386,7 @@ extern "C" void fn_80356B60(char* this_) {
     }
 }
 
-extern "C" void fn_803573C4(char* this_) {
+extern "C" void MovingActor_Init(char* this_) {
     union { f32 f; u32 s; } out;
     u8* g;
     *(s32*)(this_ + 0x230) = 0;
