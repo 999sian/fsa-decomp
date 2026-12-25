@@ -372,9 +372,7 @@ extern "C" void fn_803E1668(u8* p) {
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            s32 id = sMenuPartIds[*(s32*)(p + 0x220) % 30] + 0x10;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
-            ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
+            MenuDrawLink803E(pos, sMenuPartIds[*(s32*)(p + 0x220) % 30] + 0x10, rec);
         }
     } else if (*(s32*)(p + 0x220) < 0x70) {
         f32 alpha = lbl_80543650 * ratio;
@@ -439,8 +437,7 @@ extern "C" void fn_803E1668(u8* p) {
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
-            ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
+            MenuDrawLink803E(pos, 0x10, rec);
         }
     } else if (*(s32*)(p + 0x220) < 0xd4) {
         f32 alpha = lbl_80543650 * ratio;
@@ -464,9 +461,7 @@ extern "C" void fn_803E1668(u8* p) {
             } else {
                 rec.ids[7] = i + 12;
             }
-            s32 id = sMenuPartIds[*(s32*)(p + 0x220) % 30] + 0x10;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
-            ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
+            MenuDrawLink803E(pos, sMenuPartIds[*(s32*)(p + 0x220) % 30] + 0x10, rec);
         }
     } else {
         f32 alpha = lbl_80543650 * ratio;
@@ -531,8 +526,7 @@ extern "C" void fn_803E1668(u8* p) {
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
-            ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
+            MenuDrawLink803E(pos, 0x10, rec);
         }
     }
 }
