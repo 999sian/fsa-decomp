@@ -346,7 +346,6 @@ static inline void MenuDrawLink803E(const JGeometry::TVec3f& pos, s32 id, DrawRe
     ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(
         *(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
 }
-#pragma opt_loop_invariants on
 extern "C" void fn_803E1668(u8* p) {
     JGeometry::TVec3f pos;
     s32 col;
