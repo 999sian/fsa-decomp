@@ -55,53 +55,6 @@ extern "C" s32 fn_802C8500(f32 a, f32 b, f32 c) {
 }
 
 // Uses up the 'KEY0' actor touching this one, if there is one.
-static inline s32 useTouchingKey(u8* p) {
-    s32 idx = -1;
-    while (true) {
-        idx = ActorPool_FindNextOfType(GetActorPool(), 0x4b455930 /* 'KEY0' */, idx);
-        if (idx < 0) {
-            return 0;
-        }
-        if (idx == *(s32*)(p + 0x198)) {
-            continue;
-        }
-        u8* e = ActorPool_GetByHandle(GetActorPool(), idx);
-        if (e == NULL) {
-            continue;
-        }
-        JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(e + 0xc);
-        if (*(s32*)(p + 4) == *(s32*)(e + 4) &&
-            (u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0xc), v.x, lbl_80540D58) &&
-            (u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0x10), v.y, lbl_80540D58) &&
-            (u8)((ActorV*)p)->s54(*(f32*)(p + 0x14), v.z, lbl_80540D58) &&
-            fn_802C1970(e, *(s32*)(p + 4), p + 0xc)) {
-            fn_802C2B64(e);
-            return 1;
-        }
-    }
-}
-
-// Same search, with the search position kept by the caller.
-static inline u8* nextKey(u8* p, s32& idx) {
-    while (true) {
-        idx = ActorPool_FindNextOfType(GetActorPool(), 0x4b455930 /* 'KEY0' */, idx);
-        if (idx < 0) {
-            return NULL;
-        }
-        if (idx != *(s32*)(p + 0x198)) {
-            return ActorPool_GetByHandle(GetActorPool(), idx);
-        }
-    }
-}
-
-static inline u8 isTouching(u8* p, u8* e) {
-    JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(e + 0xc);
-    return *(s32*)(p + 4) == *(s32*)(e + 4) &&
-           (u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0xc), v.x, lbl_80540D58) &&
-           (u8)((ActorV*)p)->s54(lbl_80540D58 + *(f32*)(p + 0x10), v.y, lbl_80540D58) &&
-           (u8)((ActorV*)p)->s54(*(f32*)(p + 0x14), v.z, lbl_80540D58);
-}
-
 extern "C" s32 fn_802C8530(u8* p) {
     s32 idx = -1;
     s32 id = *(s32*)(p + 4);
