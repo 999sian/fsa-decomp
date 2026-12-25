@@ -67,6 +67,10 @@ struct FileSelectMenu {
     /* 0x183 */ u8 mPanelFrontAlphas[19];
     /* 0x196 */ u8 mMessageBoxAlphas[9];
     /* 0x19F */ u8 mButtonAlphas[4];
+    /* 0x1A3 */ u8 unk_1A3;
+    /* 0x1A4 */ u8 unk_1A4[3];
+    /* 0x1A7 */ u8 unk_1A7;
+    /* 0x1A8 */ s32 unk_1A8;
 };
 
 #endif
