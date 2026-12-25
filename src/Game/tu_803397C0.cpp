@@ -43,52 +43,55 @@ extern "C" Actor* fn_803397C0(Actor* p, s16 n) {
 
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
-extern "C" void FieldObj_SpawnDrop(u8* this_) {
-    JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));
-    bool skip = false;
+// Spawns the item a destroyed field object leaves behind at its ground position:
+// the drop code at +0x260 (remapped first for kinds 1 and 5) picks a heart, a fairy,
+// or a random rupee / fairy / heart / nothing.
+extern "C" void FieldObj_SpawnDrop(u8* self) {
+    JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(self + 0xc));
+    bool noDrop = false;
     pos.y -= pos.z;
     pos.z = lbl_805420E8;
-    switch (*(s32*)(this_ + 0x24c)) {
+    switch (*(s32*)(self + 0x24c)) {
     case 1:
-        switch (*(s32*)(this_ + 0x260)) {
+        switch (*(s32*)(self + 0x260)) {
         case 0x75:
-            *(s32*)(this_ + 0x260) = 2;
+            *(s32*)(self + 0x260) = 2;
             break;
         case 0x6b:
-            *(s32*)(this_ + 0x260) = 4;
+            *(s32*)(self + 0x260) = 4;
             break;
         default:
-            *(s32*)(this_ + 0x260) = 1;
+            *(s32*)(self + 0x260) = 1;
             break;
         }
         break;
     case 5:
-        if (*(s32*)(this_ + 0x260) >= 0x45) {
-            *(s32*)(this_ + 0x260) -= 0x45;
+        if (*(s32*)(self + 0x260) >= 0x45) {
+            *(s32*)(self + 0x260) -= 0x45;
         } else {
-            *(s32*)(this_ + 0x260) -= 0x40;
+            *(s32*)(self + 0x260) -= 0x40;
         }
         break;
     }
-    if (*(s32*)(this_ + 0x260) <= 1) {
+    if (*(s32*)(self + 0x260) <= 1) {
         if (rand_80339820() < lbl_805420F0) {
             if (rand_80339820() < lbl_805420F4) {
-                Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(this_ + 4), (f32*)&pos, 0x261400, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'RUPY', *(u32*)(self + 4), (f32*)&pos, 0x261400, -1, -1);
             } else {
-                if (rand_80339820() < lbl_805420F8) skip = true;
-                if (skip) return;
+                if (rand_80339820() < lbl_805420F8) noDrop = true;
+                if (noDrop) return;
                 if (rand_80339820() < lbl_805420F0) {
-                    Actor_CreateByID(GetActorPool(), 0x46415259, *(u32*)(this_ + 4), (f32*)&pos, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'FARY', *(u32*)(self + 4), (f32*)&pos, 0, -1, -1);
                 } else {
-                    Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(this_ + 4), (f32*)&pos, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'HART', *(u32*)(self + 4), (f32*)&pos, 0, -1, -1);
                 }
             }
         }
-    } else if (*(s32*)(this_ + 0x260) == 2) {
-        Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(this_ + 4), (f32*)&pos, 0, -1, -1);
-    } else if (*(s32*)(this_ + 0x260) == 3) {
-    } else if (*(s32*)(this_ + 0x260) == 4) {
-        Actor_CreateByID(GetActorPool(), 0x46415259, *(u32*)(this_ + 4), (f32*)&pos, 0, -1, -1);
+    } else if (*(s32*)(self + 0x260) == 2) {
+        Actor_CreateByID(GetActorPool(), 'HART', *(u32*)(self + 4), (f32*)&pos, 0, -1, -1);
+    } else if (*(s32*)(self + 0x260) == 3) {
+    } else if (*(s32*)(self + 0x260) == 4) {
+        Actor_CreateByID(GetActorPool(), 'FARY', *(u32*)(self + 4), (f32*)&pos, 0, -1, -1);
     }
 }
 #include "Game/ItemBase.h"
