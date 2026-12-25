@@ -111,6 +111,7 @@ extern "C" void fn_80218CF4(u8* self) {
         }
     }
 }
+#pragma optimization_level reset
 #pragma gen_fsel off
 int ReturnZero_80218F80(void) { return 0; }
 int ReturnZero_80218F88(void) { return 0; }
