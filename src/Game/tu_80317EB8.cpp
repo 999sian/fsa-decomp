@@ -538,73 +538,76 @@ extern "C" void fn_80318D74(char* p) {
 }
 
 extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
+// Update of SNPC behavior 1: talks when a player asks to. With draw type 1, every 20 frames it turns
+// to the nearest player (or the one talking) when within 80 units, and picks the frame for that facing.
 extern "C" void fn_803190E0(Actor* self)
 {
-    JGeometry::TBox2f rect;
+    JGeometry::TBox2f box;
     JGeometry::TVec3f pos;
-    JGeometry::TVec3f dir;
-    f32 dist;
-    s32 r;
-    u32 ang;
+    JGeometry::TVec3f toPlayer;
+    f32 distance;
+    s32 player;
+    u32 angle;
 
-    u8* p = (u8*)self;
-    rect.set(*(JGeometry::TBox2f*)(p + 0x60));
-    rect.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
-    fn_80239914(&rect, *(s32*)(p + 4), *(s32*)(p + 0x198));
-    rect = *(JGeometry::TBox2f*)(p + 0x248);
-    rect.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
+    Snpc* npc = (Snpc*)self;
+    // Its body, then the area to talk to it from.
+    box.set(*(JGeometry::TBox2f*)&npc->field_60);
+    box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
+    fn_80239914(&box, npc->mRoom, npc->field_198);
+    box = *(JGeometry::TBox2f*)npc->mTalkBox;
+    box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
 
-    if (*(s32*)(p + 0x230) != 1) {
-        fn_8022FEB8(&rect, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        r = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
-        if (r >= 0 && fn_802300EC()) {
-            s32 kind = *(s32*)(p + 0x244);
-            s32 handle = *(s32*)(p + 0x198);
-            s32 room = *(s32*)(p + 4);
-            pos = *(JGeometry::TVec3f*)(p + 0xc);
-            if (fn_8038C678(r, kind, handle, room, &pos, 0x10)) {
-                *(s32*)(p + 0x234) = r;
-                *(s32*)(p + 0x230) = 1;
+    if (npc->mTalkState != SNPC_TALKING) {
+        fn_8022FEB8(&box, npc->mRoom, npc->field_198, 1, 0);
+        player = Talk_GetRequestingPlayer(npc->field_198);
+        if (player >= 0 && fn_802300EC()) {
+            s32 messageId = npc->mMessageId;
+            s32 handle = npc->field_198;
+            s32 room = npc->mRoom;
+            pos = *(JGeometry::TVec3f*)&npc->mPos;
+            if (fn_8038C678(player, messageId, handle, room, &pos, 0x10)) {
+                npc->mTalkingPlayer = player;
+                npc->mTalkState = SNPC_TALKING;
             }
         }
     } else {
-        fn_8022FF8C(*(s32*)(p + 0x234), &rect, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        if (Talk_IsFinished(*(s32*)(p + 0x234), *(s32*)(p + 0x198))) {
-            *(s32*)(p + 0x234) = -1;
-            *(s32*)(p + 0x230) = 0;
+        fn_8022FF8C(npc->mTalkingPlayer, &box, npc->mRoom, npc->field_198, 1, 0);
+        if (Talk_IsFinished(npc->mTalkingPlayer, npc->field_198)) {
+            npc->mTalkingPlayer = -1;
+            npc->mTalkState = SNPC_IDLE;
         }
     }
 
-    if (*(u32*)(p + 0x23c) == 1) {
-        if (*(s32*)(p + 0x268) <= 0) {
-            *(s32*)(p + 0x268) = 0x14;
+    if (npc->mDrawType == 1) {
+        if (npc->mTurnTimer <= 0) {
+            npc->mTurnTimer = SNPC_TURN_INTERVAL;
             s32 room;
             s32 playerRoom;
-            if (*(s32*)(p + 0x234) < 0 || ((room = *(s32*)(p + 4)), ((playerRoom = GetPlayerRoom(*(s32*)(p + 0x234))), playerRoom != room))) {
-                Actor_GetNearestPlayerDir(self, &dir, &dist, 0);
+            if (npc->mTalkingPlayer < 0 || ((room = npc->mRoom), ((playerRoom = GetPlayerRoom(npc->mTalkingPlayer)), playerRoom != room))) {
+                Actor_GetNearestPlayerDir(self, &toPlayer, &distance, 0);
             } else {
-                Actor_GetNearestPlayerDir(self, &dir, &dist, *(s32*)(p + 0x234) + 1);
+                Actor_GetNearestPlayerDir(self, &toPlayer, &distance, npc->mTalkingPlayer + 1);
             }
-            if (dist < 80.0f) {
-                f32 radians = JMath::atanTable_.atan2_(-dir.x, -dir.y);
-                radians *= 10430.378f;
-                ang = (s32)radians & 0xffff;
-                if (ang < 0x2000 || ang >= 0xe000) {
-                    *(s32*)(p + 0x264) = 3;
-                } else if (ang >= 0x2000 && ang < 0x6000) {
-                    *(s32*)(p + 0x264) = 1;
-                } else if (ang >= 0x6000 && ang <= 0xa000) {
-                    *(s32*)(p + 0x264) = 2;
+            if (distance < 80.0f) {
+                f32 radians = JMath::atanTable_.atan2_(-toPlayer.x, -toPlayer.y);
+                radians *= 10430.378f; // radians to s16 angle
+                angle = (s32)radians & 0xffff;
+                if (angle < 0x2000 || angle >= 0xe000) {
+                    npc->mFacing = SNPC_FACE_UP;
+                } else if (angle >= 0x2000 && angle < 0x6000) {
+                    npc->mFacing = SNPC_FACE_LEFT;
+                } else if (angle >= 0x6000 && angle <= 0xa000) {
+                    npc->mFacing = SNPC_FACE_DOWN;
                 } else {
-                    *(s32*)(p + 0x264) = 0;
+                    npc->mFacing = SNPC_FACE_RIGHT;
                 }
             } else {
-                *(s32*)(p + 0x264) = 2;
+                npc->mFacing = SNPC_FACE_DOWN;
             }
         } else {
-            *(s32*)(p + 0x268) -= 1;
+            npc->mTurnTimer -= 1;
         }
-        *(s32*)(p + 0x25c) = *(s32*)(p + 0x264) << 3;
+        *(s32*)&npc->mAnimFrame = npc->mFacing << 3;
     }
 }
 
