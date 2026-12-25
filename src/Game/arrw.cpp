@@ -255,128 +255,279 @@ extern "C" void fn_8030C210(void*,void*);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void JPAGetXYZRotateMtx__FsssPA4_f(s16,s16,s16,void*);
 extern "C" void fn_80165730(char* p) {
- const ArrwTables* table=(const ArrwTables*)lbl_804A0530;
- JGeometry::TVec3<f32> pos;
- s32 index;
- if((*(u16*)(p+0x94))==3) {
-   HitBox box; box.set(*(HitBox*)(p+0x60)); box.addPos((*(f32*)(p+0xc)),(*(f32*)(p+0x10)));
-   for(index=0;index<4;index++) if(Player_IsEnabled(index) && !isSamePlayerGroup(index,(*(s32*)(p+0x90))) && ((u8(*)(s32,void*,s32))fn_8023B190)(index,&box,(*(s32*)(p+0x4)))) fn_8022E1A0(index,(*(s32*)(p+0x198)));
-   return;
- }
- if((*(s32*)(p+0x230))!=4) {
-   index=fn_801F2718(p,'FLME');
-   if(index<0) {
-     index=fn_801F2718(p,'BLZ2');
-     if(index>=0) {char* a=ActorPool_GetByHandle(GetActorPool(),index); if(!a) index=-1; else if(*(u16*)(a+0x94)==0) index=-1;}
-   }
-   if(index>=0) {
-     (*(f32*)(p+0x3c))=(*(f32*)(p+0x40))=(*(f32*)(p+0x44))=lbl_8053D7C8;
-     (*(void**)(p+0x278))=SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,0xbd,lbl_8053D7C0,0,1,0,0,1);
-     (*(s32*)(p+0x26c))=2; (*(s32*)(p+0x108))=0; (*(s32*)(p+0x258))=0; (*(s32*)(p+0x244))=20; Actor_PlaySound(p,0x30005,0); (*(s32*)(p+0x230))=4;
-   }
- }
- ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x3c));
- if(((*(u16*)(p+0x94))==2 || (*(u16*)(p+0x94))==4) && (*(s32*)(p+0x230))!=4) {
-   if((*(s32*)(p+0x260))==0) {(*(void**)(p+0x278))=SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,0xbd,lbl_8053D7C0,0,1,0,0,1); (*(s32*)(p+0x260))=1;}
-   if((*(void**)(p+0x278))) {
-     pos.set(*(JGeometry::TVec3<f32>*)(p+0xc));
-     pos.x+=table->offsets[(*(s32*)(p+0x98))].x; pos.y+=table->offsets[(*(s32*)(p+0x98))].y;
-     UpdateEmitterPosition((*(void**)(p+0x278)),&pos,0,2,1);
-     s32 dir=(*(s32*)(p+0x98)); s32 rot=0; if(dir==2) rot=lbl_804662FC[dir];
-     s16 zrot=lbl_804662FC[dir]; JPAGetXYZRotateMtx__FsssPA4_f(-1,rot,zrot,(char*)(*(void**)(p+0x278))+0x68);
-   }
-   UpdateEmitterPosition((*(void**)(p+0x27c)),p+0xc,0,1,1);
-   (*(f32*)(p+0x60))=lbl_8053D7CC; (*(f32*)(p+0x64))=lbl_8053D7CC; (*(f32*)(p+0x68))=lbl_8053D7D0; (*(f32*)(p+0x6c))=lbl_8053D7D0;
-   (*(f32*)(p+0x70))=lbl_8053D7CC; (*(f32*)(p+0x74))=lbl_8053D7CC; (*(f32*)(p+0x78))=lbl_8053D7D0; (*(f32*)(p+0x7c))=lbl_8053D7D0;
-   fn_801F2B7C(p,(*(s32*)(p+0x114)),(*(s32*)(p+0x90)),7);
- }
- switch((*(s32*)(p+0x230))) {
- case 0:
-   if((*(s32*)(p+0x24c))==0) (*(u8*)(p+0x11c))=0;
-   if(((*(u8*)(p+0x274))==0 && fn_801F2A10(p,(*(s32*)(p+0x90)),(*(s32*)(p+0x98)),1,1)) || (*(s32*)(p+0x108))==0) {
-     if((*(s32*)(p+0x98))==3) {
-       if(((JMath::TRandom_fast_*)(lbl_8053AAF8+0xb4))->get_ufloat_1()<lbl_8053D7D4) (*(f32*)(p+0x3c))=lbl_8053D7D8;
-       else (*(f32*)(p+0x3c))=lbl_8053D7DC;
-     }
-     (*(f32*)(p+0x3c))*=lbl_8053D7E0; (*(f32*)(p+0x40))*=lbl_8053D7E0; (*(f32*)(p+0x44))=lbl_8053D7D8;
-     Actor_PlaySound(p,0x400d1,0); (*(s32*)(p+0x248))=100;
-     switch((*(s32*)(p+0x98))) {case 0:(*(s32*)(p+0x258))=3;break;case 1:(*(s32*)(p+0x258))=1;break;case 2:(*(s32*)(p+0x258))=0;break;case 3:(*(s32*)(p+0x258))=2;break;}
-     (*(s32*)(p+0x26c))=2;(*(s32*)(p+0x108))=0;
-     SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,0x117,lbl_8053D7C0,0,1,0,0,1);
-     SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,0x118,lbl_8053D7C0,0,1,0,0,1);
-     (*(s32*)(p+0x230))=1;
-   } else {
-     if((*(u16*)(p+0x94))==0 || (*(u16*)(p+0x94))==4) {
-       if(!(*(void**)(p+0x27c))) {
-         s32 effect=0; switch((*(s32*)(p+0x98))){case 0:effect=0x283;break;case 1:effect=0x282;break;case 2:effect=0x281;break;case 3:effect=0x284;break;}
-         (*(void**)(p+0x27c))=SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,effect,lbl_8053D7C0,0,1,0,0,1);
-       } else UpdateEmitterPosition((*(void**)(p+0x27c)),p+0xc,0,1,1);
-       index=fn_801F6874((*(s32*)(p+0x98)));
-       index+=0x2000;
-       for(s32 i=0;i<2;i++,index-=0x4000) {
-         pos.set(*(JGeometry::TVec3<f32>*)(p+0xc));
-         pos.x+=lbl_8053D7D0*JMath::sincosTable_.mTable[(u16)index>>5].first;
-         pos.y+=lbl_8053D7D0*JMath::sincosTable_.mTable[(u16)index>>5].second;
-         fn_802A20F0(lbl_8053AC98,&pos,(*(s32*)(p+0x90)),(*(s32*)(p+0x4)),0,0);
-       }
-     }
-     HitBox box; box.set(*(HitBox*)(p+0x60)); box.addPos((*(f32*)(p+0xc)),(*(f32*)(p+0x10)));
-     if((*(u8*)(p+0x274))==0) {
-       for(s32 i=0;i<4;i++) if(Player_IsEnabled(i) && !isSamePlayerGroup(i,(*(s32*)(p+0x90))) && ((u8(*)(s32,void*,s32))fn_8023B190)(i,&box,(*(s32*)(p+0x4)))) {
-         JGeometry::TVec2<f32> center;
-         f32 half=lbl_8053D7D4; f32 x=box.f.x; f32 y=box.f.y; center.x=half*(box.i.x-x)+x; center.y=half*(box.i.y-y)+y;
-         if((*(u16*)(p+0x94))==0 || (*(u16*)(p+0x94))==4) {
-           if(((u8*)lbl_8053AAF8)[0x7f]) HitPlayerGroup(i,0,&center,0); else HitPlayerGroup(i,2,&center,0);
-           fn_8022E1A0(i,(*(s32*)(p+0x198)));
-         } else {
-           if(((u8*)lbl_8053AAF8)[0x7f]) HitPlayerGroup(i,0,&center,1); else HitPlayerGroup(i,1,&center,1);
-           (*(u8*)(p+0x11c))=0;
-         }
-         (*(u8*)(p+0x274))=1;
-       }
-     }
-     if(fn_801F2618(p,0,0)) {
-       if((*(u16*)(p+0x94))==2 || (*(u16*)(p+0x94))==4) Actor_CreateByID(GetActorPool(),'BLZE',(*(s32*)(p+0x4)),p+0xc,(*(s32*)(p+0x90))&3,-1,-1);
-       s32 one=1; u32 zero=0;
-       (*(s32*)(p+0x26c))=one;(*(s32*)(p+0x108))=zero;
-       if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;}
-       (*(f32*)(p+0x44))=(*(f32*)(p+0x40))=(*(f32*)(p+0x3c))=lbl_8053D7C8; (*(s32*)(p+0x258))=0;(*(s32*)(p+0x244))=0;(*(s32*)(p+0x230))=2;
-     } else {
-       if((*(s32*)(p+0x258))!=(*(s32*)(p+0x270))){(*(s32*)(p+0x258))=(*(s32*)(p+0x270));Actor_PlaySound(p,0x3001d,0);}
-       if((*(s32*)(p+0x4))<8) fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xc);
-     }
-   }
-   break;
- case 1: {
-   if(!((*(s32*)(p+0x248))&1)){(*(s32*)(p+0x258))++;const s32* directions=table->directions;(*(s32*)(p+0x258))&=3;(*(s32*)(p+0x98))=directions[(*(s32*)(p+0x258))];}
-   s32 one=1; u32 zero=0;
-   if((*(void**)(p+0x278))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x278)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x278))=(void*)zero;} if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;}
-   ApproachClamped(&(*(f32*)(p+0x234)),lbl_8053D7C8,lbl_8053D7D4,lbl_8053D7E4);
-   (*(f32*)(p+0x44))-=lbl_8053D7E8;
-   if((*(f32*)(p+0x14))<lbl_8053D7C8) (*(u8*)(p+0x11c))=0;
-   break;
- }
- case 2:
-   Actor_PlaySound(p,0x30000,0); (*(s32*)(p+0x230))=3;
- case 3:
-   if((*(s32*)(p+0x4))<8) fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xc);
-   if((*(s32*)(p+0x244))==0) {(*(s32*)(p+0x244))=1;(*(s32*)(p+0x258))++;if((*(s32*)(p+0x258))==6)(*(s32*)(p+0x244))=30;else if((*(s32*)(p+0x258))>=7)(*(u8*)(p+0x11c))=0;}
-   if((*(s32*)(p+0x258))==6 && (*(s32*)(p+0x244))<3)(*(s32*)(p+0x26c))=2;
-   break;
- case 4:
-   if((*(s32*)(p+0x244))==0){s32 one=1; u32 zero=0; if((*(void**)(p+0x278))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x278)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x278))=(void*)zero;} if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;} (*(u8*)(p+0x11c))=0;}
-   break;
- }
- if((*(s32*)(p+0x244))>0) (*(s32*)(p+0x244))--; if((*(s32*)(p+0x248))>0) (*(s32*)(p+0x248))--; if((*(s32*)(p+0x24c))>0) (*(s32*)(p+0x24c))--; if((*(s32*)(p+0x250))>0) (*(s32*)(p+0x250))--; if((*(s32*)(p+0x254))>0) (*(s32*)(p+0x254))--;
- if((*(s32*)(p+0x230))!=4) {
-   if((*(s32*)(p+0x230))==0 || (*(s32*)(p+0x230))==1) {
-     (*(s32*)(p+0x268))=(*(s32*)(p+0x98));
-     if((*(s32*)(p+0x4))>=8 && ((*(u16*)(p+0x94))==0 || (*(u16*)(p+0x94))==4)) {
-       (*(s32*)(p+0x268))=(*(s32*)(p+0x98))*3;(*(s32*)(p+0x268))+=(*(s32*)(p+0x264));
-       if((*(s32*)(p+0x244))==0){(*(s32*)(p+0x244))=2;(*(s32*)(p+0x264))++;if((*(s32*)(p+0x264))>2)(*(s32*)(p+0x264))=0;}
-     }
-   }else {s32 dir=(*(s32*)(p+0x98)); const s32* frames=table->frames; s32 frame=(*(s32*)(p+0x258)); (*(s32*)(p+0x268))=frames[dir*8+frame];}
- }
+    JGeometry::TVec3<f32> pos;
+    s32 index;
+    if (*(u16*)(p + 0x94) == 3) {
+        HitBox box;
+        box.set(*(HitBox*)(p + 0x60));
+        box.addPos(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
+        for (index = 0; index < 4; index++) {
+            if (Player_IsEnabled(index) && !isSamePlayerGroup(index, *(s32*)(p + 0x90)) &&
+                ((u8(*)(s32, void*, s32))fn_8023B190)(index, &box, *(s32*)(p + 0x4))) {
+                fn_8022E1A0(index, *(s32*)(p + 0x198));
+            }
+        }
+        return;
+    }
+    if (*(s32*)(p + 0x230) != 4) {
+        index = fn_801F2718(p, 'FLME');
+        if (index < 0) {
+            index = fn_801F2718(p, 'BLZ2');
+            if (index >= 0) {
+                char* a = ActorPool_GetByHandle(GetActorPool(), index);
+                if (!a) {
+                    index = -1;
+                } else if (*(u16*)(a + 0x94) == 0) {
+                    index = -1;
+                }
+            }
+        }
+        if (index >= 0) {
+            *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = lbl_8053D7C8;
+            *(void**)(p + 0x278) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0xbd, lbl_8053D7C0, 0, 1, 0, 0, 1);
+            *(s32*)(p + 0x26c) = 2;
+            *(s32*)(p + 0x108) = 0;
+            *(s32*)(p + 0x258) = 0;
+            *(s32*)(p + 0x244) = 20;
+            Actor_PlaySound(p, 0x30005, 0);
+            *(s32*)(p + 0x230) = 4;
+        }
+    }
+    ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
+    if ((*(u16*)(p + 0x94) == 2 || *(u16*)(p + 0x94) == 4) && *(s32*)(p + 0x230) != 4) {
+        if (*(s32*)(p + 0x260) == 0) {
+            *(void**)(p + 0x278) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0xbd, lbl_8053D7C0, 0, 1, 0, 0, 1);
+            *(s32*)(p + 0x260) = 1;
+        }
+        if (*(void**)(p + 0x278)) {
+            pos.set(*(JGeometry::TVec3<f32>*)(p + 0xc));
+            pos.x += lbl_804A0530[*(s32*)(p + 0x98)].x;
+            pos.y += lbl_804A0530[*(s32*)(p + 0x98)].y;
+            UpdateEmitterPosition(*(void**)(p + 0x278), &pos, 0, 2, 1);
+            s32 dir = *(s32*)(p + 0x98);
+            s32 rotY = 0;
+            if (dir == 2) {
+                rotY = lbl_804662FC[dir];
+            }
+            JGeometry::TVec3s rot;
+            rot.x = -1;
+            rot.y = rotY;
+            rot.z = lbl_804662FC[dir];
+            (*(JPABaseEmitter**)(p + 0x278))->setGlobalRotation(rot);
+        }
+        UpdateEmitterPosition(*(void**)(p + 0x27c), p + 0xc, 0, 1, 1);
+        *(f32*)(p + 0x60) = lbl_8053D7CC;
+        *(f32*)(p + 0x64) = lbl_8053D7CC;
+        *(f32*)(p + 0x68) = lbl_8053D7D0;
+        *(f32*)(p + 0x6c) = lbl_8053D7D0;
+        *(f32*)(p + 0x70) = lbl_8053D7CC;
+        *(f32*)(p + 0x74) = lbl_8053D7CC;
+        *(f32*)(p + 0x78) = lbl_8053D7D0;
+        *(f32*)(p + 0x7c) = lbl_8053D7D0;
+        fn_801F2B7C(p, *(s32*)(p + 0x114), *(s32*)(p + 0x90), 7);
+    }
+    switch (*(s32*)(p + 0x230)) {
+    case 0:
+        if (*(s32*)(p + 0x24c) == 0) {
+            *(u8*)(p + 0x11c) = 0;
+        }
+        if ((*(u8*)(p + 0x274) == 0 && fn_801F2A10(p, *(s32*)(p + 0x90), *(s32*)(p + 0x98), 1, 1)) ||
+            *(s32*)(p + 0x108) == 0) {
+            if (*(s32*)(p + 0x98) == 3) {
+                if (((JMath::TRandom_fast_*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053D7D4) {
+                    *(f32*)(p + 0x3c) = lbl_8053D7D8;
+                } else {
+                    *(f32*)(p + 0x3c) = lbl_8053D7DC;
+                }
+            }
+            *(f32*)(p + 0x3c) *= lbl_8053D7E0;
+            *(f32*)(p + 0x40) *= lbl_8053D7E0;
+            *(f32*)(p + 0x44) = lbl_8053D7D8;
+            Actor_PlaySound(p, 0x400d1, 0);
+            *(s32*)(p + 0x248) = 100;
+            switch (*(s32*)(p + 0x98)) {
+            case 0:
+                *(s32*)(p + 0x258) = 3;
+                break;
+            case 1:
+                *(s32*)(p + 0x258) = 1;
+                break;
+            case 2:
+                *(s32*)(p + 0x258) = 0;
+                break;
+            case 3:
+                *(s32*)(p + 0x258) = 2;
+                break;
+            }
+            *(s32*)(p + 0x26c) = 2;
+            *(s32*)(p + 0x108) = 0;
+            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x117, lbl_8053D7C0, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x118, lbl_8053D7C0, 0, 1, 0, 0, 1);
+            *(s32*)(p + 0x230) = 1;
+        } else {
+            if (*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 4) {
+                if (!*(void**)(p + 0x27c)) {
+                    s32 effect = 0;
+                    switch (*(s32*)(p + 0x98)) {
+                    case 0:
+                        effect = 0x283;
+                        break;
+                    case 1:
+                        effect = 0x282;
+                        break;
+                    case 2:
+                        effect = 0x281;
+                        break;
+                    case 3:
+                        effect = 0x284;
+                        break;
+                    }
+                    *(void**)(p + 0x27c) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, effect, lbl_8053D7C0, 0, 1, 0, 0, 1);
+                } else {
+                    UpdateEmitterPosition(*(void**)(p + 0x27c), p + 0xc, 0, 1, 1);
+                }
+                index = fn_801F6874(*(s32*)(p + 0x98));
+                index += 0x2000;
+                for (s32 i = 0; i < 2; i++, index -= 0x4000) {
+                    pos.set(*(JGeometry::TVec3<f32>*)(p + 0xc));
+                    pos.x += lbl_8053D7D0 * JMath::sincosTable_.mTable[(u16)index >> 5].first;
+                    pos.y += lbl_8053D7D0 * JMath::sincosTable_.mTable[(u16)index >> 5].second;
+                    fn_802A20F0(lbl_8053AC98, &pos, *(s32*)(p + 0x90), *(s32*)(p + 0x4), 0, 0);
+                }
+            }
+            HitBox box;
+            box.set(*(HitBox*)(p + 0x60));
+            box.addPos(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
+            if (*(u8*)(p + 0x274) == 0) {
+                for (s32 i = 0; i < 4; i++) {
+                    if (Player_IsEnabled(i) && !isSamePlayerGroup(i, *(s32*)(p + 0x90)) &&
+                        ((u8(*)(s32, void*, s32))fn_8023B190)(i, &box, *(s32*)(p + 0x4))) {
+                        JGeometry::TVec2<f32> center;
+                        f32 half = lbl_8053D7D4;
+                        f32 x = box.f.x;
+                        f32 y = box.f.y;
+                        center.x = half * (box.i.x - x) + x;
+                        center.y = half * (box.i.y - y) + y;
+                        if (*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 4) {
+                            if (((u8*)lbl_8053AAF8)[0x7f]) {
+                                HitPlayerGroup(i, 0, &center, 0);
+                            } else {
+                                HitPlayerGroup(i, 2, &center, 0);
+                            }
+                            fn_8022E1A0(i, *(s32*)(p + 0x198));
+                        } else {
+                            if (((u8*)lbl_8053AAF8)[0x7f]) {
+                                HitPlayerGroup(i, 0, &center, 1);
+                            } else {
+                                HitPlayerGroup(i, 1, &center, 1);
+                            }
+                            *(u8*)(p + 0x11c) = 0;
+                        }
+                        *(u8*)(p + 0x274) = 1;
+                    }
+                }
+            }
+            if (fn_801F2618(p, 0, 0)) {
+                if (*(u16*)(p + 0x94) == 2 || *(u16*)(p + 0x94) == 4) {
+                    Actor_CreateByID(GetActorPool(), 'BLZE', *(s32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x90) & 3, -1, -1);
+                }
+                *(s32*)(p + 0x26c) = 1;
+                *(s32*)(p + 0x108) = 0;
+                if (*(JPABaseEmitter**)(p + 0x27c) != 0) {
+                    (*(JPABaseEmitter**)(p + 0x27c))->becomeInvalidEmitter();
+                    *(JPABaseEmitter**)(p + 0x27c) = 0;
+                }
+                *(f32*)(p + 0x44) = *(f32*)(p + 0x40) = *(f32*)(p + 0x3c) = lbl_8053D7C8;
+                *(s32*)(p + 0x258) = 0;
+                *(s32*)(p + 0x244) = 0;
+                *(s32*)(p + 0x230) = 2;
+            } else {
+                if (*(s32*)(p + 0x258) != *(s32*)(p + 0x270)) {
+                    *(s32*)(p + 0x258) = *(s32*)(p + 0x270);
+                    Actor_PlaySound(p, 0x3001d, 0);
+                }
+                if (*(s32*)(p + 0x4) < 8) {
+                    fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
+                }
+            }
+        }
+        break;
+    case 1: {
+        if (!(*(s32*)(p + 0x248) & 1)) {
+            (*(s32*)(p + 0x258))++;
+            *(s32*)(p + 0x258) &= 3;
+            *(s32*)(p + 0x98) = sArrwDirections[*(s32*)(p + 0x258)];
+        }
+        for (s32 k = 0; k < 2; k++) {
+            JPABaseEmitter** emitters = (JPABaseEmitter**)(p + 0x278);
+            if (emitters[k] != 0) {
+                emitters[k]->becomeInvalidEmitter();
+                emitters[k] = 0;
+            }
+        }
+        ApproachClamped((f32*)(p + 0x234), lbl_8053D7C8, lbl_8053D7D4, lbl_8053D7E4);
+        *(f32*)(p + 0x44) -= lbl_8053D7E8;
+        if (*(f32*)(p + 0x14) < lbl_8053D7C8) {
+            *(u8*)(p + 0x11c) = 0;
+        }
+        break;
+    }
+    case 2:
+        Actor_PlaySound(p, 0x30000, 0);
+        *(s32*)(p + 0x230) = 3;
+    case 3:
+        if (*(s32*)(p + 0x4) < 8) {
+            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
+        }
+        if (*(s32*)(p + 0x244) == 0) {
+            *(s32*)(p + 0x244) = 1;
+            (*(s32*)(p + 0x258))++;
+            if (*(s32*)(p + 0x258) == 6) {
+                *(s32*)(p + 0x244) = 30;
+            } else if (*(s32*)(p + 0x258) >= 7) {
+                *(u8*)(p + 0x11c) = 0;
+            }
+        }
+        if (*(s32*)(p + 0x258) == 6 && *(s32*)(p + 0x244) < 3) {
+            *(s32*)(p + 0x26c) = 2;
+        }
+        break;
+    case 4:
+        if (*(s32*)(p + 0x244) == 0) {
+            for (s32 k = 0; k < 2; k++) {
+                JPABaseEmitter** emitters = (JPABaseEmitter**)(p + 0x278);
+                if (emitters[k] != 0) {
+                    emitters[k]->becomeInvalidEmitter();
+                    emitters[k] = 0;
+                }
+            }
+            *(u8*)(p + 0x11c) = 0;
+        }
+        break;
+    }
+    if (*(s32*)(p + 0x244) > 0) (*(s32*)(p + 0x244))--;
+    if (*(s32*)(p + 0x248) > 0) (*(s32*)(p + 0x248))--;
+    if (*(s32*)(p + 0x24c) > 0) (*(s32*)(p + 0x24c))--;
+    if (*(s32*)(p + 0x250) > 0) (*(s32*)(p + 0x250))--;
+    if (*(s32*)(p + 0x254) > 0) (*(s32*)(p + 0x254))--;
+    if (*(s32*)(p + 0x230) != 4) {
+        if (*(s32*)(p + 0x230) == 0 || *(s32*)(p + 0x230) == 1) {
+            *(s32*)(p + 0x268) = *(s32*)(p + 0x98);
+            if (*(s32*)(p + 0x4) >= 8 && (*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 4)) {
+                *(s32*)(p + 0x268) = *(s32*)(p + 0x98) * 3;
+                *(s32*)(p + 0x268) += *(s32*)(p + 0x264);
+                if (*(s32*)(p + 0x244) == 0) {
+                    *(s32*)(p + 0x244) = 2;
+                    (*(s32*)(p + 0x264))++;
+                    if (*(s32*)(p + 0x264) > 2) {
+                        *(s32*)(p + 0x264) = 0;
+                    }
+                }
+            }
+        } else {
+            *(s32*)(p + 0x268) = sArrwFrames[(*(s32*)(p + 0x98) << 3) + *(s32*)(p + 0x258)];
+        }
+    }
 }
 
 #pragma opt_strength_reduction reset
