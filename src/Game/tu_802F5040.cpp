@@ -2825,8 +2825,10 @@ static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const 
     f32 length=line.dir.squared(), projection=line.dir.dot(delta), distance=delta.squared();
     f32 squared=(length*distance-projection*projection)/length;
     if(squared<=0.0f) return squared;
-    f32 inv=__frsqrte(squared);
-    return squared*(0.5f*inv*(3.0f-squared*(inv*inv)));
+    f32 estimate=__frsqrte(squared);
+    f32 inv=3.0f-squared*(estimate*estimate);
+    inv=0.5f*estimate*inv;
+    return squared*inv;
 }
 static inline f32 WarpInvSqrt802F(f32 x) {
     if(x<=0.0f) return x;
