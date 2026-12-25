@@ -473,7 +473,7 @@ struct FallVec {
 
 extern "C" void Fall_SetState(char* this_, s32 state);
 
-extern "C" void fn_801BC244(char* this_) {
+extern "C" void Fall_UpdateTarget(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 1:
     case 2: {
@@ -733,7 +733,7 @@ static inline void fallMovePlayer(char* p) {
     fn_802316C8(*(s32*)(p+0x2b8), *(s32*)(p+0x2ac), v);
 }
 extern "C" void fn_801BBA0C(char* this_) {
-    fn_801BC244(this_);
+    Fall_UpdateTarget(this_);
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250) && !(*(u32*)(this_ + 0x230) & 0x2000)) {
