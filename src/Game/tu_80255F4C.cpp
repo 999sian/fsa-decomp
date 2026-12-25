@@ -211,6 +211,17 @@ static inline f32 planeSquared(const JGeometry::TVec3<f32>& v) {
     const f32 yy = v.y * v.y;
     return xx + yy;
 }
+static inline f32 planeDot(const JGeometry::TVec3<f32>& v, const JGeometry::TVec3<f32>& o) {
+    const f32 xx = v.x * o.x;
+    const f32 yy = v.y * o.y;
+    return xx + yy;
+}
+static inline f32 planeSquaredD(const JGeometry::TVec3<f32>& v) {
+    return planeDot(v, v);
+}
+static inline f32 planeLengthD(const JGeometry::TVec3<f32>& v) {
+    return JGeometry::TUtilf::sqrt(planeSquaredD(v));
+}
 static inline f32 planeLengthC(const JGeometry::TVec3<f32>& v) {
     return JGeometry::TUtilf::sqrt(planeSquared(v));
 }
@@ -268,7 +279,7 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
         angle *= 10430.378f;
         s32 ang = (s32)angle;
         ang -= *(s16*)(p + 0x238);
-        f32 len = planeLengthA(d);
+        f32 len = planeLengthC(d);
         d.z = 0.0f;
         const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
         d.x = len * trig[1];
