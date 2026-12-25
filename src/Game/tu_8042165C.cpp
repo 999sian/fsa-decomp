@@ -2062,7 +2062,6 @@ extern "C" void* fn_80426DEC(u8* this_) {
     }
     return p;
 }
-#pragma opt_loop_invariants reset
 
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
