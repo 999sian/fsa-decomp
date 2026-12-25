@@ -1739,7 +1739,7 @@ extern "C" void fn_80198828(u8* this_) {
                 *(s32*)(this_ + 0x230) = 0x3b;
             }
         }
-        *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x98) * 8 + *(s32*)(this_ + 0x244);
+        *(s32*)(this_ + 0x254) = FrameOf(*(s32*)(this_ + 0x98), *(s32*)(this_ + 0x244));
         break;
     case 0x3b:
         fn_8019CECC(&v.x, (f32*)(this_ + 0x2a4));
