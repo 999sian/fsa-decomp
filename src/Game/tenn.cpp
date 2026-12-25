@@ -1188,7 +1188,29 @@ extern "C" void fn_801A17B8(void* this_) {
             p->emitters[0] = SpawnParticleEffect(TENN(0x4), &pos2, 0x565, 0, 1, 0, 0, 1, lbl_8053E58C);
         }
         fn_801F6884(GetActorPool());
-        tennScatterRupees(p);
+        j = 0;
+        i = TENN(0x26c) * 40;
+        if (i > 9999) {
+            i = 9999;
+        }
+        while (i > 0 && j < 200) {
+            id = (s32)(4.5f * tennRandom());
+            if (i >= lbl_804A2BD0[id]) {
+                i -= lbl_804A2BD0[id];
+                rupy = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), id | 0x220000);
+                if (rupy >= 0) {
+                    char* o = (char*)ActorPool_GetByHandle(GetActorPool(), rupy);
+                    if (o != 0) {
+                        JGeometry::TVec3<f32> vel;
+                        vel.x = 2.0f - 3.0f * tennRandom();
+                        vel.y = 3.0f - 2.0f * tennRandom();
+                        vel.z = 5.0f * tennRandom() + 5.0f;
+                        *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel;
+                    }
+                }
+            }
+            j++;
+        }
         ((Actor*)p)->v10(0xff, 1);
         TENN(0x230) = 0xb;
         break;
