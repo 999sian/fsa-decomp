@@ -341,6 +341,11 @@ public:
     virtual void* get(u32, const void*);
 };
 extern "C" void fn_802F86CC(void* a, s32 b, s32 c, s32 d, s32 e, s32 f);
+static inline void MenuDrawLink803E(const JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
+    void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, "player_sob.bin");
+    ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(
+        *(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
+}
 #pragma opt_loop_invariants on
 extern "C" void fn_803E1668(u8* p) {
     JGeometry::TVec3f pos;
