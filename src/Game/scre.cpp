@@ -195,33 +195,6 @@ extern "C" void fn_80391F58(void* this_) {
 static inline void screScore(int n, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
     screRupyInner(n, pos, color);
 }
-static inline void screScoreRGB(int n, const JGeometry::TVec3f pos, u8 r, u8 g, u8 b, u8 a) {
-    screRupyInner(n, pos, JUtility::TColor(r, g, b, a));
-}
-static inline void screScoreFor(int n, const JGeometry::TVec3f pos, s32 player, f32 alpha) {
-    u8 b = lbl_80543178[player];
-    u8 r = lbl_80543170[player];
-    u8 g = lbl_80543174[player];
-    screRupyInner(n, pos, JUtility::TColor(r, g, b, (u8)alpha));
-}
-static inline u8 screRed(s32 player) { return lbl_80543170[player]; }
-static inline u8 screGreen(s32 player) { return lbl_80543174[player]; }
-static inline u8 screBlue(s32 player) { return lbl_80543178[player]; }
-static inline s32 screPlayer(u8* p) { return *(s32*)(p + 0x238); }
-static inline void screScoreB(const JGeometry::TVec3f pos, const JUtility::TColor& color, int n) {
-    screRupyInner(n, pos, color);
-}
-static inline void screScoreC(const JUtility::TColor& color, const JGeometry::TVec3f pos, int n) {
-    screRupyInner(n, pos, color);
-}
-static inline void screScoreD(int digit, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
-    s32 n = digit;
-    RupyNum* num = lbl_8053AF50;
-    add__7RupyNumFUcifQ28JUtility6TColor(num, n, (int)&pos, lbl_8054318C, color);
-}
-static inline void screScoreE(RupyNum* num, int digit, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
-    screScoreD(digit, pos, color);
-}
 #pragma opt_propagation off
 extern "C" void fn_80393228(void* this_) {
     u8* p = (u8*)this_;
