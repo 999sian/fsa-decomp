@@ -305,52 +305,55 @@ extern "C" void fn_8017A68C(char* projectile) {
     }
 }
 #pragma opt_common_subs on
-extern "C" s32 SwordBeam_IsBlockedByTile(char* this_, s32 p1, s32 p2) {
+// Map collision test for the sword beam: returns 1 if the tile stops it. Water-like
+// cells and tiles 0x140-0x15F start a 12-frame pass-through window (+0x234/+0x238)
+// during which blocking tiles are ignored.
+extern "C" s32 SwordBeam_IsBlockedByTile(char* this_, s32 tile, s32 layer) {
     void* handle = *(void**)(this_ + 0x198);
     u8* base = (u8*)fn_8020D58C();
-    int roomLater = p1;
-    if (fn_8020D6AC(base + 4 + base[1] * 0x784, p1, p2, handle, lbl_80466880) == 1) {
+    int tileAgain = tile;
+    if (fn_8020D6AC(base + 4 + base[1] * 0x784, tile, layer, handle, lbl_80466880) == 1) {
         return 1;
     }
-    s32 kind = getMapCellType(p2, p1);
-    s32 sub = getMapTileId(p2, p1);
-    if ((u32)(kind - 0x10) <= 7 || (sub >= 0x140 && sub <= 0x15f)) {
+    s32 cellType = getMapCellType(layer, tile);
+    s32 tileId = getMapTileId(layer, tile);
+    if ((u32)(cellType - 0x10) <= 7 || (tileId >= 0x140 && tileId <= 0x15f)) {
         *(s32*)(this_ + 0x238) = 0;
         *(u8*)(this_ + 0x234) = 1;
         return 0;
     }
-    if ((u32)(sub - 0x230) <= 1 || sub == 0x234) {
+    if ((u32)(tileId - 0x230) <= 1 || tileId == 0x234) {
         *(u8*)(this_ + 0x234) = 0;
         return 0;
     }
-    if (kind != 0x0 && kind != 0x4 && kind != 0x5 && kind != 0x6 && kind != 0x7 && kind != 0x2 && kind != 0x3 &&
-        kind != 0x50 && kind != 0xe && kind != 0xc && kind != 0x27 && kind != 0x28 && kind != 0x29 &&
-        kind != 0x2a && kind != 0x2b && kind != 0x2c && kind != 0x2d && kind != 0x2e && kind != 0x2f &&
-        kind != 0x20 && kind != 0xd && kind != 0x39 && kind != 0x3a && kind != 0x3b && kind != 0x4c &&
-        kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24) {
-        if (getMapTileId(p2, roomLater) == 0x3a || getMapTileId(p2, roomLater) == 0x3d) {
+    if (cellType != 0x0 && cellType != 0x4 && cellType != 0x5 && cellType != 0x6 && cellType != 0x7 && cellType != 0x2 && cellType != 0x3 &&
+        cellType != 0x50 && cellType != 0xe && cellType != 0xc && cellType != 0x27 && cellType != 0x28 && cellType != 0x29 &&
+        cellType != 0x2a && cellType != 0x2b && cellType != 0x2c && cellType != 0x2d && cellType != 0x2e && cellType != 0x2f &&
+        cellType != 0x20 && cellType != 0xd && cellType != 0x39 && cellType != 0x3a && cellType != 0x3b && cellType != 0x4c &&
+        cellType != 0x4d && cellType != 0x4e && cellType != 0x4f && cellType != 0x24) {
+        if (getMapTileId(layer, tileAgain) == 0x3a || getMapTileId(layer, tileAgain) == 0x3d) {
             *(u8*)(this_ + 0x234) = 0;
             return 0;
         }
-        if (sub == 0x14) {
+        if (tileId == 0x14) {
             *(u8*)(this_ + 0x234) = 0;
             return 0;
         }
-        if (kind == 0x25) {
+        if (cellType == 0x25) {
             if (*(u8*)(this_ + 0x234) == 0 && ((u8*)fn_802D6A9C())[0x171] == 0) {
                 return 1;
             }
             *(u8*)(this_ + 0x234) = 0;
             return 0;
         }
-        if (kind == 0x26) {
+        if (cellType == 0x26) {
             if (*(u8*)(this_ + 0x234) == 0 && ((u8*)fn_802D6A9C())[0x171] == 1) {
                 return 1;
             }
             *(u8*)(this_ + 0x234) = 0;
             return 0;
         }
-        if (*(u8*)(this_ + 0x234) == 0 && (kind != 0x22 || ((u8*)fn_802D6A9C())[0x170] == 1)) {
+        if (*(u8*)(this_ + 0x234) == 0 && (cellType != 0x22 || ((u8*)fn_802D6A9C())[0x170] == 1)) {
             return 1;
         }
         if (*(u8*)(this_ + 0x234) == 1) {
