@@ -8,7 +8,7 @@ extern "C" void fn_801C8B50(char* this_);
 extern "C" void Slk2_SetState(void* this_, s32 state);
 extern "C" u8 fn_800FD4C0(void* ring, u8 a, u8 b);
 extern "C" JGeometry::TVec3<f32> Rail_GetNodePos(void* ring, u8 i);
-extern "C" void fn_800FD818(void* p, s32 n);
+extern "C" void Rail_Step(void* p, s32 n);
 extern "C" void* GetCurrentSlotPtr(void* thisPtr);
 extern "C" s32 RandomInt(s32 n);
 
@@ -59,13 +59,13 @@ extern "C" void fn_801C71BC(char* this_) {
     if (!(*(u32*)(this_ + 0x230) & 0x2000000)) {
         done = 0;
         a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-        fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
+        Rail_Step(GetCurrentSlotPtr(this_ + 0x358), 1);
         b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
         s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
         if (a < s[2]) {
             s[3] = a;
         }
-        fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
+        Rail_Step(GetCurrentSlotPtr(this_ + 0x358), -1);
         c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
         s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
         if ((u8)(s8)a < s[2]) {
@@ -118,11 +118,11 @@ static inline void getSlotNeighbours(char* this_, u8* prev, u8* next) {
     u32 c;
     u32 b;
     u32 a = ((u8*)GetCurrentSlotPtr(this_+0x358))[3];
-    fn_800FD818(GetCurrentSlotPtr(this_+0x358),1);
+    Rail_Step(GetCurrentSlotPtr(this_+0x358),1);
     b = ((u8*)GetCurrentSlotPtr(this_+0x358))[3];
     u8* s = (u8*)GetCurrentSlotPtr(this_+0x358);
     if(a<s[2]) s[3]=a;
-    fn_800FD818(GetCurrentSlotPtr(this_+0x358),-1);
+    Rail_Step(GetCurrentSlotPtr(this_+0x358),-1);
     c = ((u8*)GetCurrentSlotPtr(this_+0x358))[3];
     s=(u8*)GetCurrentSlotPtr(this_+0x358);
     if((u8)(s8)a<s[2]) s[3]=a;
@@ -334,7 +334,7 @@ extern "C" void fn_801C79A0(char* this_) {
     if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
         n = -1;
     }
-    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), n);
+    Rail_Step(GetCurrentSlotPtr(this_ + 0x358), n);
     fn_801C8C84(this_, 0, 1);
     r = fn_800FD894(GetCurrentSlotPtr(this_ + 0x358), *(s32*)(this_ + 0x4), buf, 0x30);
     if (r <= 3) {
@@ -461,7 +461,7 @@ extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
                 if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
                     result = -1;
                 }
-                fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), result);
+                Rail_Step(GetCurrentSlotPtr(this_ + 0x358), result);
                 fn_801C8C84(this_, 0, 0);
             }
             result = 1;
@@ -515,13 +515,13 @@ extern "C" void fn_801C7F98(char* tender) {
     heading = (s16)(*(s16*)(tender + TENDER_RAIL_HEADING) = fn_801D02E0(tender, tender + TENDER_RAIL_TARGET_X));
     *(u32*)(tender + TENDER_RAIL_FLAGS) &= 0xfffdffff;
     originalNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
-    fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
+    Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
     forwardIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
     railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
     if (originalNode < railSlot[TENDER_RAIL_NODE_COUNT]) {
         railSlot[TENDER_RAIL_CURRENT_NODE] = originalNode;
     }
-    fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
+    Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
     backwardIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
     railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
     if ((u8)(s8)originalNode < railSlot[TENDER_RAIL_NODE_COUNT]) {
@@ -553,13 +553,13 @@ extern "C" void fn_801C7F98(char* tender) {
     railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
     if (fn_800FD5E8(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), railSlot[TENDER_RAIL_CURRENT_NODE])) {
         savedNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
-        fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
+        Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
         nextIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
         railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
         if (savedNode < railSlot[TENDER_RAIL_NODE_COUNT]) {
             railSlot[TENDER_RAIL_CURRENT_NODE] = savedNode;
         }
-        fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
+        Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
         candidateNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
         railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
         if ((u8)(s8)savedNode < railSlot[TENDER_RAIL_NODE_COUNT]) {
@@ -658,11 +658,11 @@ extern "C" void fn_801C844C(char* tender) {
         railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
         if (fn_800FD5E8(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), railSlot[TENDER_RAIL_CURRENT_NODE])) {
             chosenNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
-            fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
+            Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
             forwardIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
             railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
             if (chosenNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = chosenNode;
-            fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
+            Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
             backwardIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
             railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
             if ((u8)(s8)chosenNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = chosenNode;
@@ -695,11 +695,11 @@ extern "C" void fn_801C844C(char* tender) {
     if (!(rnd->get_ufloat_1() < 0.4f)) return;
 
     originalNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
-    fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
+    Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
     nextIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
     railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
     if (originalNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = originalNode;
-    fn_800FD818(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
+    Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), -1);
     node = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
     railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
     if ((u8)(s8)originalNode < railSlot[TENDER_RAIL_NODE_COUNT]) railSlot[TENDER_RAIL_CURRENT_NODE] = originalNode;
@@ -744,13 +744,13 @@ extern "C" void fn_801C887C(char* this_) {
 
     if (fn_801CCB1C((void*)&v28, *(s32*)(this_ + 4))) {
         a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-        fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
+        Rail_Step(GetCurrentSlotPtr(this_ + 0x358), 1);
         b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
         s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
         if (a < s[2]) {
             s[3] = a;
         }
-        fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
+        Rail_Step(GetCurrentSlotPtr(this_ + 0x358), -1);
         c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
         s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
         if ((u8)(s8)a < s[2]) {
@@ -922,11 +922,11 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
             keepRailPosition = 1;
         } else if (*(u32*)(tender + 0x524) & 0x100) {
             currentNode = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
-            fn_800FD818(GetCurrentSlotPtr(tender + 0x358), 1);
+            Rail_Step(GetCurrentSlotPtr(tender + 0x358), 1);
             nextNode = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
             u8* slot = (u8*)GetCurrentSlotPtr(tender + 0x358);
             if (currentNode < slot[2]) slot[3] = currentNode;
-            fn_800FD818(GetCurrentSlotPtr(tender + 0x358), -1);
+            Rail_Step(GetCurrentSlotPtr(tender + 0x358), -1);
             previousNode = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
             slot = (u8*)GetCurrentSlotPtr(tender + 0x358);
             if ((u8)(s8)currentNode < slot[2]) slot[3] = currentNode;
@@ -968,11 +968,11 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
     if ((*(u32*)(tender + 0x524) & 0x800) && !(*(u32*)(tender + 0x230) & 0x2000000) && !(*(u32*)(tender + 0x230) & 0x100000) && ItemBase_IsPathBlocked(tender, nextPosition, tender + 0x32c, *(s32*)(tender + 4))) {
         stoppedAtRail = 0;
         currentNodeIndex = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
-        fn_800FD818(GetCurrentSlotPtr(tender + 0x358), 1);
+        Rail_Step(GetCurrentSlotPtr(tender + 0x358), 1);
         nextNodeIndex = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
         u8* slot = (u8*)GetCurrentSlotPtr(tender + 0x358);
         if (currentNodeIndex < slot[2]) slot[3] = currentNodeIndex;
-        fn_800FD818(GetCurrentSlotPtr(tender + 0x358), -1);
+        Rail_Step(GetCurrentSlotPtr(tender + 0x358), -1);
         previousNodeIndex = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
         slot = (u8*)GetCurrentSlotPtr(tender + 0x358);
         if ((u8)(s8)currentNodeIndex < slot[2]) slot[3] = currentNodeIndex;
@@ -1099,7 +1099,7 @@ extern "C" void Tender_FindSidestep(char* tender, f32* dir) {
 }
 
 extern "C" void* lbl_8053AAF8;
-extern "C" void fn_800FD818(void* p, s32 n);
+extern "C" void Rail_Step(void* p, s32 n);
 extern "C" s32 Rail_GetNodeRoom(void* p, u8 n);
 extern "C" u8 fn_801C976C(char* this_) {
     u8 prev;

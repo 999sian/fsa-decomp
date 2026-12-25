@@ -64,7 +64,7 @@ extern "C" {
  * accumulator index accordingly, and reverses direction automatically
  * when the accumulator underflows (`0xFF`) or reaches the ring size -
  * i.e. this steps the accumulator back and forth between `0` and
- * `size-1` rather than wrapping around like `fn_800FD818`'s plain
+ * `size-1` rather than wrapping around like `Rail_Step`'s plain
  * stepper. A natural fit for animating a wave/oscillation traveling
  * back and forth along a chain of ring segments. No extab content of
  * its own, landed via the ordinary ASM/nofralloc convention. Caller
@@ -429,7 +429,7 @@ static inline u32 railLoopMode(RailRing* ring, u8 n) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_800FD818(RailRing* ring, s8 step) {
+extern "C" void Rail_Step(RailRing* ring, s8 step) {
     u8 size;
     u32 mode;
     s32 idx;
