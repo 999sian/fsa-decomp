@@ -414,8 +414,8 @@ extern "C" void fn_80236ED8(s32,s32);
 extern "C" void fn_80236DB0(s32);
 extern "C" void fn_802370FC(s32,s32);
 extern "C" void detach__5ActorFv(void*);
-static inline u8 beryEq(s32 a, s32 b) {
-    return a == b;
+static inline u8 beryEq(s32 room, s32 playerRoom) {
+    return playerRoom == room;
 }
 static inline void berySetSwitch(BeryFull* actor) {
     s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
