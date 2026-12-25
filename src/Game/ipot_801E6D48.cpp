@@ -241,9 +241,9 @@ static inline void ipotDropA(char* p) {
     }
 }
 static inline void ipotDropB(char* p) {
-    s32 n;
-    s32 i;
     s32 j;
+    s32 i;
+    s32 n;
     for (i = 0; i < 4; i++) {
         n = lbl_80469C40[i].count;
         for (j = 0; j < n; j++) {
