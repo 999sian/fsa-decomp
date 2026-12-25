@@ -303,7 +303,7 @@ extern "C" s32 fn_801A41D8(void* actor, void* hitBox, void* contactPosition) {
 // SAYA cluster, part 4/18 (88B). Vtable-slot wrapper that directly
 // invokes state-handler fn_801A41D8 (an external "force-run this
 // specific behavior" entry point, separate from the update() dispatch
-// chain through fn_801A6160). Return value is passed through to callers
+// chain through Saya_Update). Return value is passed through to callers
 // that check it (e.g. extab_80145f60.s).
 extern "C" s32 fn_801A46FC(void* this_, void* a4, void* a5) {
     void* base = GetActorPool();
@@ -966,7 +966,7 @@ inline void SayaBox::add(const SayaOfs& o) {
 }
 
 // SAYA update
-extern "C" s32 fn_801A6160(u8* this_) {
+extern "C" s32 Saya_Update(u8* this_) {
     s32 cnt;
     s32 res = 0;
     SayaBox box;

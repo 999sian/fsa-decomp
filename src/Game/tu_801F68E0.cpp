@@ -26,7 +26,7 @@ extern "C" void fn_801C0DCC(void);
 extern "C" u8 fn_802DCD0C(void);
 extern "C" void fn_801F32F4(void* actor);
 extern "C" void fn_801EAB0C(void* p);
-extern "C" s32 fn_801A6160(void* actor);
+extern "C" s32 Saya_Update(void* actor);
 extern "C" void fn_801F33C4(void* actor);
 extern "C" void fn_801EE508(void* actor);
 extern "C" void fn_80456154(void* handle);
@@ -880,7 +880,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
                         updateActor: {
                             fn_801F32F4(a);
                             fn_801EAB0C((*(u8**)(liveSlot + 8)) + 0x1dc);
-                            if (fn_801A6160(*(u8**)(liveSlot + 8)) == 0) {
+                            if (Saya_Update(*(u8**)(liveSlot + 8)) == 0) {
                                 ((Actor*)*(u8**)(liveSlot + 8))->v05();
                                 fn_801F33C4(*(u8**)(liveSlot + 8));
                                 ((Actor*)*(u8**)(liveSlot + 8))->v03();
