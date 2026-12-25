@@ -122,9 +122,9 @@ extern "C" void fn_8032DF94(Ry02* p) {
         p->mFrame + lbl_804AB810[p->mKind], 0, 2, -1, 0, 0, 0);
 }
 
-extern "C" f32 lbl_80541E54;
-extern "C" f32 lbl_80541E50;
-extern "C" f32 lbl_80541E48;
+extern "C" const f32 lbl_80541E54;
+extern "C" const f32 lbl_80541E50;
+extern "C" const f32 lbl_80541E48;
 #pragma opt_lifetimes off
 extern "C" void fn_8032E3BC(Actor* p) {
     struct H {
