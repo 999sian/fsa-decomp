@@ -1967,70 +1967,76 @@ extern "C" void fn_8042EDAC(void*, s32, s32);
 extern "C" u8* getBounds__7J2DPaneFv(void*);
 extern u64 sMenuSlotPaneTags[];
 #pragma opt_lifetimes on
-extern "C" void StateMenu_WaitUnlockConfirm(u8* self) {
-	Slots208* sl = (Slots208*)self;
-	if (ConfirmMenu_Update(*(void**)(self + 4))) {
-		if ((*(u8**)(self + 4))[0x4c] == 0) {
-			*(s32*)(self + 0x380) = 0;
-			*(s16*)(self + 0x428) = 0;
+// Menu state: runs the confirmation window (+0x4) until it closes. On "yes" the selected
+// slot's pane (+0x340) is lifted 400 units for the unlock animation (state 0x11), or, when
+// the animation is skipped (+0x662), the slot is unlocked at once (save flags field7a and
+// +0x38c), a message is shown and the menu goes to state 0x12. On "no" it returns to
+// state 0x15 (+0x658 set) or re-arms the slot panes and goes back to state 0xf.
+extern "C" void StateMenu_WaitUnlockConfirm(u8* menu) {
+	Slots208* slots = (Slots208*)menu;
+	if (ConfirmMenu_Update(*(void**)(menu + 4))) {
+		if ((*(u8**)(menu + 4))[0x4c] == 0) {
+			*(s32*)(menu + 0x380) = 0;
+			*(s16*)(menu + 0x428) = 0;
 			{
-				u8* x = sl->slot[*(s32*)(self + 0x340)];
-				(*(u8**)(x + 4))[0xb0] = 1;
+				u8* slot = slots->slot[*(s32*)(menu + 0x340)];
+				(*(u8**)(slot + 4))[0xb0] = 1;
 			}
 			{
-				u8* x = sl->slot[*(s32*)(self + 0x340)];
-				u8* y = *(u8**)(x + 4);
-				((Pane408*)y)->setAlpha(x[0x28]);
+				u8* slot = slots->slot[*(s32*)(menu + 0x340)];
+				u8* pane = *(u8**)(slot + 4);
+				((Pane408*)pane)->setAlpha(slot[0x28]);
 			}
 			{
-				u8* x = sl->slot[*(s32*)(self + 0x340)];
-				*(f32*)(self + 0x3b8) = *(f32*)(x + 0xc) - 400.0f;
+				u8* slot = slots->slot[*(s32*)(menu + 0x340)];
+				*(f32*)(menu + 0x3b8) = *(f32*)(slot + 0xc) - 400.0f;
 			}
 			{
-				u8* x = sl->slot[*(s32*)(self + 0x340)];
-				f32 delta = *(f32*)(x + 0xc);
-				delta = *(f32*)(self + 0x3b8) - delta;
-				PaneState_MoveFromCenter(x, 0.0f, delta);
-				x = sl->slot[*(s32*)(self + 0x340)];
-				J2DPane* y = *(J2DPane**)(x + 4);
-				f32 width = y->getWidth();
-				width = width * lbl_805438C8 + *(f32*)((u8*)y + 0x30);
-				*(f32*)(self + 0x3ac) = width;
-				y = *(J2DPane**)(sl->slot[*(s32*)(self + 0x340)] + 4);
-				u8* bounds = getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(sMenuSlotPaneTags[*(s32*)(self + 0x340)]));
+				// Move the pane up and keep the cursor at its centre.
+				u8* slot = slots->slot[*(s32*)(menu + 0x340)];
+				f32 delta = *(f32*)(slot + 0xc);
+				delta = *(f32*)(menu + 0x3b8) - delta;
+				PaneState_MoveFromCenter(slot, 0.0f, delta);
+				slot = slots->slot[*(s32*)(menu + 0x340)];
+				J2DPane* pane = *(J2DPane**)(slot + 4);
+				f32 width = pane->getWidth();
+				width = width * lbl_805438C8 + *(f32*)((u8*)pane + 0x30);
+				*(f32*)(menu + 0x3ac) = width;
+				pane = *(J2DPane**)(slots->slot[*(s32*)(menu + 0x340)] + 4);
+				u8* bounds = getBounds__7J2DPaneFv((*(Screen408**)(menu + 0x10))->search(sMenuSlotPaneTags[*(s32*)(menu + 0x340)]));
 				f32 base = *(f32*)(bounds + 4);
-				base = *(f32*)(self + 0x3b8) + base;
-				f32 height = y->getHeight();
-				*(f32*)(self + 0x3b0) = delta + (height * lbl_805438C8 + base);
+				base = *(f32*)(menu + 0x3b8) + base;
+				f32 height = pane->getHeight();
+				*(f32*)(menu + 0x3b0) = delta + (height * lbl_805438C8 + base);
 			}
-			if (self[0x662] == 0) {
-				*(s32*)(self + 0x350) = 0x11;
+			if (menu[0x662] == 0) {
+				*(s32*)(menu + 0x350) = 0x11;
 			} else {
 				{
-					u8* x = sl->slot[*(s32*)(self + 0x340)];
-					PaneState_MoveFromCenter(x, 0.0f, 0.0f);
+					u8* slot = slots->slot[*(s32*)(menu + 0x340)];
+					PaneState_MoveFromCenter(slot, 0.0f, 0.0f);
 				}
-				u8* rec = (u8*)gSaveSlots + *(s32*)((u8*)gSaveSlots + 0x10) * 0xc8;
-				rec[0x7a] |= (u8)(1 << *(s32*)(self + 0x340));
-				if (*(s32*)(self + 0x340) == 7) {
-					*(u32*)(self + 0x38c) |= 1 << (*(s32*)(self + 0x340) * 4 + 1);
+				u8* save = (u8*)gSaveSlots + *(s32*)((u8*)gSaveSlots + 0x10) * 0xc8;
+				save[0x7a] |= (u8)(1 << *(s32*)(menu + 0x340));
+				if (*(s32*)(menu + 0x340) == 7) {
+					*(u32*)(menu + 0x38c) |= 1 << (*(s32*)(menu + 0x340) * 4 + 1);
 				} else {
-					*(u32*)(self + 0x38c) |= 1 << (*(s32*)(self + 0x340) * 4 + 2);
+					*(u32*)(menu + 0x38c) |= 1 << (*(s32*)(menu + 0x340) * 4 + 2);
 				}
 				fn_8042EDAC(lbl_8053AEC4, 0x24f, 0);
-				*(s32*)(self + 0x350) = 0x12;
+				*(s32*)(menu + 0x350) = 0x12;
 			}
-		} else if (self[0x658]) {
-			self[0x658] = 0;
-			*(s32*)(self + 0x350) = 0x15;
+		} else if (menu[0x658]) {
+			menu[0x658] = 0;
+			*(s32*)(menu + 0x350) = 0x15;
 		} else {
-			if (self[0x65d] == 0) {
+			if (menu[0x65d] == 0) {
 			for (int i = 0; i < 15; i++) {
-				(*(Obj240**)(self + 0x278 + i * 4))->f26 = 0;
-				self[0x65d] = 1;
+				(*(Obj240**)(menu + 0x278 + i * 4))->f26 = 0;
+				menu[0x65d] = 1;
 			}
 			}
-			*(s32*)(self + 0x350) = 0xf;
+			*(s32*)(menu + 0x350) = 0xf;
 		}
 	}
 }
