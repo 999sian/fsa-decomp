@@ -152,7 +152,7 @@ extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* pos, s32 
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 extern "C" void LightRenderer_DrawShadow(void* obj, u32 id, void* pos, GXColor color, f32 f);
 
-extern "C" void fn_8016545C(char* p) {
+extern "C" void Arrw_Draw(char* p) {
     if (*(u16*)(p + 0x94) == 3) {
         return;
     }
