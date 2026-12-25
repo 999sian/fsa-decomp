@@ -4,7 +4,7 @@
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
-extern "C" char lbl_804720A0[];
+extern "C" char sCarrotSobName[];
 
 extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" const f32 lbl_80542438;
@@ -75,7 +75,7 @@ extern "C" void Carrot_Draw(Actor* this_) {
     if(state==0 || state==3 || state==4) {
         if(*(s32*)(p+0x24c)<0x100 && (*(s32*)(p+0x24c)&2)) return;
         if(state==4) rec.b1d=3;
-        Actor_DrawSprite(this_,lbl_804720A0,0x2aa,rec.ids,mode,lbl_8054243C,lbl_8054243C);
+        Actor_DrawSprite(this_,sCarrotSobName,0x2aa,rec.ids,mode,lbl_8054243C,lbl_8054243C);
         Actor_SyncSpriteToGba(*(void**)(p+0x198),*(s32*)(p+4),p+0xc,0x2aa,0,2,-1,0,0,0);
     }
 }
