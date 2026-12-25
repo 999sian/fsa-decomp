@@ -157,6 +157,8 @@ extern "C" BOOL fn_802258D4(f32* pos, s32 room) {
     return FALSE;
 }
 
+// Whether the map tile kind under `pos` in `room` is water the player can swim in
+// (one of sSwimmableTileKinds); the swim state leaves swimming when this is false.
 extern "C" BOOL Tile_IsSwimmable(f32* pos, s32 room) {
     struct TileRect { f32 x0, y0, x1, y1; };
     struct TileStageMap {
@@ -164,16 +166,17 @@ extern "C" BOOL Tile_IsSwimmable(f32* pos, s32 room) {
         u8 cells[10][10];
     };
     struct Lookup {
+        // The tile id at pos, from the room's rectangle (TV rooms < 8 and GBA rooms differ).
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-            u8* g = fn_802D6A9C();
-            const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
-            f32 x0;
+            u8* stage = fn_802D6A9C();
+            const TileRect rect = *(TileRect*)(((s32)room < 8) ? stage + 0xcc : stage + 0xdc);
+            f32 left;
             f32 px = pos[0];
-            x0 = r.x0;
-            u8 in = (px >= x0 && pos[1] >= r.y0 && px < r.x1 && pos[1] < r.y1);
-            if (!in) return 0xf;
-            s32 x = px - x0;
-            s32 y = pos[1] - r.y0;
+            left = rect.x0;
+            u8 inside = (px >= left && pos[1] >= rect.y0 && px < rect.x1 && pos[1] < rect.y1);
+            if (!inside) return 0xf;
+            s32 x = px - left;
+            s32 y = pos[1] - rect.y0;
             if (x < 0) x = 0;
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
@@ -182,33 +185,33 @@ extern "C" BOOL Tile_IsSwimmable(f32* pos, s32 room) {
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
-            u16 tile = lbl_8046CB88[tileAtOrdered(pos, room)];
+            u16 kind = lbl_8046CB88[tileAtOrdered(pos, room)];
             u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
             if (regions[1][room + 0x31df] != 0) {
-                if (tile == 0) return 2;
-                if (tile == 0x61) return 0;
-                return tile;
+                if (kind == 0) return 2;
+                if (kind == 0x61) return 0;
+                return kind;
             }
-            if (tile == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
+            if (kind == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
                 if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) goto special;
                 if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 3) {
-                    s32 x = *(s32*)(fn_802D6A9C() + 0x14);
-                    u8* g2 = fn_802D6A9C();
-                    u8* h = fn_802D6A9C();
-                    s32 value = ((TileStageMap*)h)->cells[*(s32*)(g2 + 0x18)][x];
-                    if (value == 0x10 && pos[1] > lbl_8053FF50) goto special;
+                    s32 cellX = *(s32*)(fn_802D6A9C() + 0x14);
+                    u8* stage = fn_802D6A9C();
+                    u8* map = fn_802D6A9C();
+                    s32 cell = ((TileStageMap*)map)->cells[*(s32*)(stage + 0x18)][cellX];
+                    if (cell == 0x10 && pos[1] > lbl_8053FF50) goto special;
                 }
             }
             goto normal;
         special:
             return 0x51;
         normal:
-            return tile;
+            return kind;
         }
     };
-    u32 tile = Lookup::tileKindAt(pos, room);
+    u32 kind = Lookup::tileKindAt(pos, room);
     for (s32 i = 0; i < 9; i++) {
-        if ((u16)tile == sSwimmableTileKinds[i]) {
+        if ((u16)kind == sSwimmableTileKinds[i]) {
             return TRUE;
         }
     }
