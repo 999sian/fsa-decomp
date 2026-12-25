@@ -214,6 +214,14 @@ extern const f32 lbl_8053D270, lbl_8053D274, lbl_8053D278, lbl_8053D27C, lbl_805
 extern "C" void fn_801545A4(JGeometry::TVec3<f32>*, const JGeometry::TVec3<f32>*);
 extern "C" void fn_80154590(JGeometry::TBox2<f32>*, f32, f32, f32, f32);
 extern "C" s32 fn_801F285C(Actor*, s32, s32, s32, s32);
+struct SLR1HitTags {
+    u32 tags[17];
+};
+extern SLR1HitTags lbl_80465D78;
+extern "C" u8 fn_801F2DB4(Actor* actor, u32 a, u32 b, void* tags);
+extern "C" u8 fn_80235448(s32 player);
+extern "C" f32* GetPlayerPosition(s32 player);
+extern "C" s32 ClassifyBamAngleToQuadrant(u32 angle);
 extern "C" u8 fn_80237948(s32, JGeometry::TVec2<f32>*);
 extern "C" void fn_80230FD0(s32, u32);
 extern "C" u8 fn_801F2B7C(Actor*, s32, s32, s32);
