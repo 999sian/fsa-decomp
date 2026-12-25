@@ -532,9 +532,9 @@ static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k)
             JGeometry::TVec2f pos(*(f32*)(self+0xc),*(f32*)(self+0x10));
             HitPlayerGroup(idx,0,(f32*)&pos,0x10);
         }
-        *(f32*)(self+0xc)=*(f32*)(self+0xc)+((f32)(s32)(10000.0f*(out.x-*(f32*)(self+0xc)))*0.0001f)*k;
-        *(f32*)(self+0x10)=*(f32*)(self+0x10)+((f32)(s32)(10000.0f*(out.y-*(f32*)(self+0x10)))*0.0001f)*k;
-        *(f32*)(self+0x14)=*(f32*)(self+0x14)+((f32)(s32)(10000.0f*(out.z-*(f32*)(self+0x14)))*0.0001f)*k;
+        *(f32*)(self+0xc)=WRTC_approach(*(f32*)(self+0xc),out.x,k);
+        *(f32*)(self+0x10)=WRTC_approach(*(f32*)(self+0x10),out.y,k);
+        *(f32*)(self+0x14)=WRTC_approach(*(f32*)(self+0x14),out.z,k);
         fn_801F2B7C(self,2,-1,1);
     }
 }
