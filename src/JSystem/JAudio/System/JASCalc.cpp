@@ -174,47 +174,49 @@ namespace JASCalc
         }
     }
 
-    void bcopy(const void *src, void *dest, u32 size)
+// Copies size bytes from src to dest: word-aligned copies use bcopyfast or a word loop,
+// mismatched alignments fall back to a byte loop.
+void bcopy(const void *src, void *dest, u32 size)
     {
-        u32 *usrc;
-        u32 *udest;
+        u32 *wordSrc;
+        u32 *wordDest;
 
-        u8 *bsrc = (u8 *)src;
-        u8 *bdest = (u8 *)dest;
+        u8 *byteSrc = (u8 *)src;
+        u8 *byteDest = (u8 *)dest;
 
-        u8 endbitsSrc = (reinterpret_cast<u32>(bsrc) & 0x03);
-        u8 enbitsDst = (reinterpret_cast<u32>(bdest) & 0x03);
-        if ((endbitsSrc) == (enbitsDst) && (size & 0x0f) == 0)
+        u8 srcAlign = (reinterpret_cast<u32>(byteSrc) & 0x03);
+        u8 destAlign = (reinterpret_cast<u32>(byteDest) & 0x03);
+        if ((srcAlign) == (destAlign) && (size & 0x0f) == 0)
         {
             bcopyfast(src, dest, size);
         }
-        else if ((endbitsSrc == enbitsDst) && (size >= 16))
+        else if ((srcAlign == destAlign) && (size >= 16))
         {
-            if (endbitsSrc != 0)
+            if (srcAlign != 0)
             {
-                for (endbitsSrc = 4 - endbitsSrc; endbitsSrc != 0; endbitsSrc--)
+                for (srcAlign = 4 - srcAlign; srcAlign != 0; srcAlign--)
                 {
-                    *bdest++ = (u32)*bsrc++;
+                    *byteDest++ = (u32)*byteSrc++;
                     size--;
                 }
             }
 
-            udest = (u32 *)bdest;
-            usrc = (u32 *)bsrc;
+            wordDest = (u32 *)byteDest;
+            wordSrc = (u32 *)byteSrc;
 
             for (; size >= 4; size -= 4)
             {
-                *udest++ = *usrc++;
+                *wordDest++ = *wordSrc++;
             }
 
             if (size != 0)
             {
-                bdest = (u8 *)udest;
-                bsrc = (u8 *)usrc;
+                byteDest = (u8 *)wordDest;
+                byteSrc = (u8 *)wordSrc;
 
                 for (; size != 0; size--)
                 {
-                    *bdest++ = (u32)*bsrc++;
+                    *byteDest++ = (u32)*byteSrc++;
                 }
             }
         }
@@ -222,7 +224,7 @@ namespace JASCalc
         {
             for (; size != 0; size--)
             {
-                *bdest++ = (u32)*bsrc++;
+                *byteDest++ = (u32)*byteSrc++;
             }
         }
     }
