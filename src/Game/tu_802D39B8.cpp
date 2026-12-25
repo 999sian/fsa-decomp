@@ -3226,6 +3226,7 @@ static inline void clearStageRoomsC() {
         }
     }
 }
+#pragma opt_lifetimes off
 extern "C" void fn_802DD808(char* p) {
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
     fn_802DEE2C();
@@ -3247,14 +3248,7 @@ extern "C" void fn_802DD808(char* p) {
     ((u8*)roomArrays())[0x170] = 1;
     ((u8*)roomArrays())[0x171] = 1;
     *(s32*)((char*)roomArrays() + 0x174) = 0;
-    int tile = 0;
-    for (int i = 0; i < 16; i += 8, tile += 8) {
-        int plane = tile + 0x131DF;
-        for (int k = 0; k < 8; k++) {
-            ((u16*)(p + 0x131B8 + i * 2))[k] = 0;
-            (&p[plane])[k] = 0;
-        }
-    }
+    clearRoomTilesA(p);
     ((u8*)roomArrays())[0x131DE] = 0;
     ((u8*)roomArrays())[0x131EF] = 0;
     u8 v;
