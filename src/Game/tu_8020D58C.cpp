@@ -45,8 +45,8 @@ static inline bool hitFirstContains(const HitRectList* l, const JGeometry::TVec2
 
 static inline bool hitRectSearch(const HitRectList* l, s32 kind, const JGeometry::TVec2<f32>& pos, s32 exclude, const u32* names) {
     bool hit = false;
-    for (s32 i = 0; i < l->count; i++) {
-        const HitRectList* cur = (const HitRectList*)((const u8*)l + i * sizeof(HitRect));
+    const HitRectList* cur = l;
+    for (s32 i = 0; i < l->count; i++, cur = (const HitRectList*)((const u8*)cur + sizeof(HitRect))) {
         if (cur->rects[0].kind == kind) {
             s32 id = cur->rects[0].actorId;
             if (id != exclude && hitFirstContains(cur, pos)) {
