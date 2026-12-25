@@ -766,48 +766,39 @@ extern "C" void fn_801F2B20(char* p, s32 a);
 extern "C" void fn_801F0D20(char* p, s32 a);
 
 // KEY0: link the key's home tile to where it is now.
-static inline u32 key0PackBits(u32 player, u8 flag, u32 type, u32 room) {
-    return (player << 30) | (flag << 29) | ((type & 0x1f) << 24) | (room & 0xff);
-}
-
-static inline void key0LinkHereB(char* p) {
-    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) |
-                 ((*(u32*)(p + 0x280) << 24) & 0x1f000000) | (*(u32*)(p + 4) & 0xff);
-    if (!fn_802DCD0C(GetAreaManager())) {
-        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
-        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
-    } else {
-        packed = *(u16*)(p + 0x2aa) << 8;
-    }
-    fn_802D6D70(GetAreaManager(), Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)),
-                Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)), packed, *(u32*)(p + 0x238));
-}
-
-static inline void key0LinkHere(char* p) {
-    u32 packed;
-    u32 type;
+static inline u32 key0PackWord(char* p) {
     u32 flag;
     u32 player;
+    u32 type;
     player = *(u32*)(p + 0x23c);
     flag = *(u8*)(p + 0x2b5);
     player <<= 30;
     type = *(u32*)(p + 0x280);
     flag <<= 29;
-    packed = player | flag;
+    u32 packed = player | flag;
     packed = __rlwimi(packed, type, 24, 3, 7);
-    packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+    return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+}
+
+static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 packed, u32 id) {
+    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+}
+
+static inline void key0LinkHere(char* p) {
+    u32 packed = key0PackWord(p);
     if (!fn_802DCD0C(GetAreaManager())) {
         u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
         packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
     } else {
         packed = *(u16*)(p + 0x2aa) << 8;
     }
-    fn_802D6D70(GetAreaManager(), Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)),
-                Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)), packed, *(u32*)(p + 0x238));
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
 }
 
-static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 packed, u32 id) {
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+// KEY0: the room flag of the room the key is in.
+static inline u8 key0InFlaggedRoom(char* p) {
+    return key0RoomFlag(*(s32*)(p + 4));
 }
 
 static inline u32 key0MgrBits() {
