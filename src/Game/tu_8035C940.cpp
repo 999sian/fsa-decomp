@@ -553,5 +553,7 @@ PathMethodConstant pathMethod0 = {{0, -1, (void*)fn_8035CD00}};
 PathMethodConstant pathMethod1 = {{0, -1, (void*)fn_8035CDC0}};
 PathMethodConstant pathMethod2 = {{0, -1, (void*)fn_8035CE78}};
 Unk8035CD00Func lbl_804AD594[3] = {pathMethod0.method, pathMethod1.method, pathMethod2.method};
+// Emits this TU's __sinit_tu_8035C940_cpp: the JAudio memory-pool constructors and
+// their destructor registration, which every FSA game TU carries.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
