@@ -664,8 +664,11 @@ extern "C" void* fn_8015B420(char* this_, short how) {
 }
 
 #pragma opt_propagation off
+/* Sets up the IMUP collect popup from its spawn parameter (kind in the low 12 bits, players in bits 24-27, option flags
+   in bits 21-23 and 28-31), credits small amounts (kinds 0-3) or big ones (4-11) from sImupValues to the target player,
+   and spawns the 'BBMB' (kind 0x2E) or 'STPN' helper actor. */
 extern "C" void Imup_Init(char* this_) {
-    s32 id;
+    s32 kind;
     f32 zero = 0.0f;
     *(s32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0xfff;
     *(s32*)(this_ + 0x250) = (*(u32*)(this_ + 0x90) >> 24) & 3;
@@ -692,9 +695,9 @@ extern "C" void Imup_Init(char* this_) {
     *(f32*)(this_ + 0x40) = zero;
     *(f32*)(this_ + 0x44) = zero;
     if (lbl_8053AAF8[0x7f] == 1) {
-        *(s32*)(this_ + 0x238) = 0x5a;
+        *(s32*)(this_ + 0x238) = 90;
     } else {
-        *(s32*)(this_ + 0x238) = 0x2d;
+        *(s32*)(this_ + 0x238) = 45;
     }
     *(s32*)(this_ + 0x288) = 0;
     JGeometry::setTVec3f((const f32*)GetPlayerPosition(*(void**)(this_ + 0x250)), (f32*)(this_ + 0x27c));
@@ -702,15 +705,15 @@ extern "C" void Imup_Init(char* this_) {
     if (IsPlayerLinked(*(s32*)(this_ + 0x250))) {
         *(void**)(this_ + 0x274) = GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x250));
     }
-    *(s32*)(this_ + 0x28c) = 0xa;
-    id = *(s32*)(this_ + 0x234);
-    switch (id) {
+    *(s32*)(this_ + 0x28c) = 10;
+    kind = *(s32*)(this_ + 0x234);
+    switch (kind) {
     case 0:
     case 1:
     case 2:
     case 3:
         if (*(s32*)(this_ + 0x25c) == 0) {
-            fn_802362C4(*(void**)(this_ + 0x274), sImupValues[id]);
+            fn_802362C4(*(void**)(this_ + 0x274), sImupValues[kind]);
         }
         break;
     case 4:
@@ -722,28 +725,35 @@ extern "C" void Imup_Init(char* this_) {
     case 10:
     case 11:
         if (*(s32*)(this_ + 0x25c) == 0) {
-            fn_8043D874(lbl_8053AED0, *(void**)(this_ + 0x274), sImupValues[id], 0);
+            fn_8043D874(lbl_8053AED0, *(void**)(this_ + 0x274), sImupValues[kind], 0);
         }
         if (*(s32*)(this_ + 0x270) != 0) {
             *(s32*)(this_ + 0x28c) = 2;
         }
         break;
     case 0x2e:
-    *(f32*)(this_ + 0x14) = lbl_8053D480 + *(f32*)(this_ + 0x284);
-    *(s32*)(this_ + 0x290) = Actor_CreateByID(GetActorPool(), 0x42424d42, *(void**)(this_ + 4), this_ + 0xc, 0x20000, -1, -1);
+        *(f32*)(this_ + 0x14) = lbl_8053D480 + *(f32*)(this_ + 0x284);
+        *(s32*)(this_ + 0x290) = Actor_CreateByID(GetActorPool(), 'BBMB', *(void**)(this_ + 4), this_ + 0xc, 0x20000, -1, -1);
         break;
     }
     *(s32*)(this_ + 0x230) = 0;
     if (*(s32*)(this_ + 0x258) == 0) {
         if (*(s32*)(this_ + 0x28c) != 2) {
-            *(s32*)(this_ + 0x260) = Actor_CreateByID(GetActorPool(), 0x5354504e, *(void**)(this_ + 4), this_ + 0xc, 0, -1, -1);
-            if (lbl_8053AAF8[0x96] == 0) *(s32*)(this_ + 0x260) = 0;
+            *(s32*)(this_ + 0x260) = Actor_CreateByID(GetActorPool(), 'STPN', *(void**)(this_ + 4), this_ + 0xc, 0, -1, -1);
+            if (lbl_8053AAF8[0x96] == 0) {
+                *(s32*)(this_ + 0x260) = 0;
+            }
         } else {
-            if(lbl_8053AAF8[0x7e] == 0) *(s32*)(this_ + 0x238) = 0x2d;
-            else *(s32*)(this_ + 0x28c) = 0xa;
+            if (lbl_8053AAF8[0x7e] == 0) {
+                *(s32*)(this_ + 0x238) = 45;
+            } else {
+                *(s32*)(this_ + 0x28c) = 10;
+            }
             *(s32*)(this_ + 0x260) = 0;
         }
-    } else *(s32*)(this_ + 0x260) = 0;
+    } else {
+        *(s32*)(this_ + 0x260) = 0;
+    }
     *(s32*)(this_ + 0x278) = -1;
     *(s32*)(this_ + 0x294) = -1;
 }
