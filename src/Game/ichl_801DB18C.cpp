@@ -459,6 +459,10 @@ extern const f32 lbl_8053F2FC;
 extern int __float_epsilon[];
 #pragma opt_lifetimes off
 #pragma opt_propagation on
+// ICHL: picks a new circling path. Chooses a random turn direction (flag 0x2000), target
+// radius and start angle; a free-roaming one (no owner at 0x16c) instead aims its orbit along
+// its drift vector, then the orbit centre is set relative to the linked actor and a random
+// search radius is chosen.
 extern "C" void fn_801DB9CC(char* p) {
     if (RandomInt(2) == 0) {
         *(u32*)(p + 0x230) &= ~0x2000;
@@ -469,54 +473,56 @@ extern "C" void fn_801DB9CC(char* p) {
     *(s16*)(p + 0x2de) = 0;
     *(s16*)(p + 0x2dc) = RandomInt(0x10000);
     if (*(s32*)(p + 0x16c) == -1) {
-        const IchlV2& v = *(IchlV2*)(p + 0x2b4);
-        if (ichlIsZero(v) == false) {
-            f32 rx, ry;
-            if (v.x < lbl_8053F2E4) {
+        const IchlV2& drift = *(IchlV2*)(p + 0x2b4);
+        if (ichlIsZero(drift) == false) {
+            f32 dirX, dirY;
+            if (drift.x < lbl_8053F2E4) {
+                // rotate the drift by 270 degrees
                 f32 c = JMath::sincosTable_.mTable[0x600].second;
-                f32 sn = JMath::sincosTable_.mTable[0x600].first;
-                rx = __fmsubs(v.x, c, v.y * sn);
-                ry = __fmadds(v.x, sn, v.y * c);
+                f32 s = JMath::sincosTable_.mTable[0x600].first;
+                dirX = __fmsubs(drift.x, c, drift.y * s);
+                dirY = __fmadds(drift.x, s, drift.y * c);
                 *(u32*)(p + 0x230) |= 0x2000;
             } else {
+                // rotate the drift by 90 degrees
                 f32 c = JMath::sincosTable_.mTable[0x200].second;
-                f32 sn = JMath::sincosTable_.mTable[0x200].first;
-                rx = __fmsubs(v.x, c, v.y * sn);
-                ry = __fmadds(v.x, sn, v.y * c);
+                f32 s = JMath::sincosTable_.mTable[0x200].first;
+                dirX = __fmsubs(drift.x, c, drift.y * s);
+                dirY = __fmadds(drift.x, s, drift.y * c);
                 *(u32*)(p + 0x230) &= ~0x2000;
             }
             if (RandomInt(2) == 0) {
                 *(u32*)(p + 0x230) ^= 0x2000;
-                rx = -rx;
-                ry = -ry;
+                dirX = -dirX;
+                dirY = -dirY;
             }
-            f32 angle = JMAAtan2Radian(rx, ry);
+            f32 angle = JMAAtan2Radian(dirX, dirY);
             angle *= lbl_8053F308;
             *(s16*)(p + 0x2dc) = angle;
             *(s16*)(p + 0x2de) = lbl_8053F30C * (lbl_8053F310 * ichlLen(*(IchlV2*)(p + 0x2b4)));
         }
     }
-    s16 ang = *(s16*)(p + 0x2dc);
-    f32 sx = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
+    s16 orbitAngle = *(s16*)(p + 0x2dc);
+    f32 offsetX = JMath::sincosTable_.mTable[(u16)orbitAngle >> 5].first;
     f32 radius = *(f32*)(p + 0x2d4);
-    f32 sy = JMath::sincosTable_.mTable[(u16)ang >> 5].second;
-    sx = -sx;
-    sy = -sy;
-    sx *= radius;
-    sy *= radius;
+    f32 offsetY = JMath::sincosTable_.mTable[(u16)orbitAngle >> 5].second;
+    offsetX = -offsetX;
+    offsetY = -offsetY;
+    offsetX *= radius;
+    offsetY *= radius;
     *(f32*)(p + 0x2bc) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x2c0) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x2bc) += sx;
-    *(f32*)(p + 0x2c0) += sy;
+    *(f32*)(p + 0x2bc) += offsetX;
+    *(f32*)(p + 0x2c0) += offsetY;
     *(f32*)(p + 0x2c4) = *(f32*)(p + 0x2bc);
     *(f32*)(p + 0x2c8) = *(f32*)(p + 0x2c0);
     if (*(s32*)(p + 0x16c) == -1) {
-        IchlVec3 tmp;
-        if (fn_801DACAC(fn_801DAC6C(), &tmp)) {
+        IchlVec3 leaderPos;
+        if (fn_801DACAC(fn_801DAC6C(), &leaderPos)) {
             *(f32*)(p + 0x2cc) = *(f32*)(p + 0x2c4);
             *(f32*)(p + 0x2d0) = *(f32*)(p + 0x2c8);
-            *(f32*)(p + 0x2cc) -= tmp.x;
-            *(f32*)(p + 0x2d0) -= tmp.y;
+            *(f32*)(p + 0x2cc) -= leaderPos.x;
+            *(f32*)(p + 0x2d0) -= leaderPos.y;
         }
         switch (RandomInt(3)) {
         case 0:
