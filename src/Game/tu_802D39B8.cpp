@@ -2778,10 +2778,8 @@ extern "C" void fn_802DBD60(char* p) {
     u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
     if (!camera[0x840]) {
         camera[0x840] = 1;
-        *(f32*)(camera + 0x84c) = player[0];
-        *(f32*)(camera + 0x844) = player[0];
-        *(f32*)(camera + 0x850) = player[1];
-        *(f32*)(camera + 0x848) = player[1];
+        *(f32*)(camera + 0x844) = *(f32*)(camera + 0x84c) = player[0];
+        *(f32*)(camera + 0x848) = *(f32*)(camera + 0x850) = player[1];
         *(f32*)(camera + 0x854) = lbl_80541158;
         *(f32*)(camera + 0x1d4) = lbl_8054115C;
         *(f32*)(camera + 0x1d8) = lbl_8054115C;
