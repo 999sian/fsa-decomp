@@ -236,6 +236,7 @@ void JPAFieldBlock::init_jpa(const u8*, JKRHeap*)
     // UNUSED FUNCTION
 }
 
+// Precomputes the field's fade-in/out rates and initial vectors, then allocates the field object for its type.
 void JPAFieldBlock::init(JKRHeap* heap)
 {
     mFadeInRate = getFadeInTime() - getEnTime();
