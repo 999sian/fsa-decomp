@@ -2944,7 +2944,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		rows = sLevelNames[0];
 		ids = (const s32*)sStageTexts;
 		row = rows;
-		for (n = 0; n < 8; n++, row += 3, ids++) {
+		for (s32 n = 0; n < 8; n++, row += 3, ids++) {
 			f = *(JUTFont**)(lbl_8053AD78 + 0x154);
 			((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->setFont(f);
 			FormatMessageAndMeasure((u8*)((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->getStringPtr(), *ids, 0, 0, 0);
