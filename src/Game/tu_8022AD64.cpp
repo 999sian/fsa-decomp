@@ -1824,7 +1824,6 @@ static inline u8 isPlayerActive(Player* player, int index)
 #pragma push
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
-#pragma opt_propagation off
 void Players_CheckPlayerCollisions(void)
 {
 
