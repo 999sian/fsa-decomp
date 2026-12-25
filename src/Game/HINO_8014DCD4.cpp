@@ -565,11 +565,11 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                 if (rock != 0) {
                     s32 ang = fn_801F6874(self->mDir);
                     f32 speed;
-                    vel.z = lbl_8053D1EC;
                     speed = lbl_8053D20C + lbl_8053D20C * lbl_8053AAF8->rnd.get_ufloat_1();
                     ang += (s32)(lbl_8053D224 - lbl_8053D228 * lbl_8053AAF8->rnd.get_ufloat_1());
                     vel.x = speed * JMath::sincosTable_.sinShort(ang);
                     vel.y = speed * JMath::sincosTable_.cosShort(ang);
+                    vel.z = 3.0f;
                     *(JGeometry::TVec3f*)(rock + 0x3c) = vel;
                     Actor_PlaySound(self, 0x40093, 0);
                     Actor_PlaySound(self, 0x40008, 0);
