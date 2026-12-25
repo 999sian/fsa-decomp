@@ -909,25 +909,6 @@ static inline s32 key0FirstPlayer(u8 hit, u8& mask) {
     return player;
 }
 
-static inline s32 key0FirstPlayerB(u32 hit, u8& mask) {
-    s32 player;
-    for (player = 0; player < 4; player++, mask <<= 1) {
-        if ((u8)hit & mask) {
-            break;
-        }
-    }
-    return player;
-}
-
-static inline s32 key0FirstPlayerC(u8 hit, u8& mask) {
-    s32 player = 0;
-    while (player < 4 && !(hit & mask)) {
-        player++;
-        mask <<= 1;
-    }
-    return player;
-}
-
 static inline void key0RegisterId(const Key0Pt& pt, const u32& id) {
     fn_802D6C10(GetAreaManager(), pt, id);
 }
