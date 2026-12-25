@@ -617,9 +617,10 @@ extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict 
     SetTileAt(rm, v, b);
 
     v = *(s32*)((char*)self + 0x20);
-    next = v + 0x10;
-    if ((v & 0x100) != (next & 0x100)) {
+    if ((v & 0x100) != ((v + 0x10) & 0x100)) {
         next = v + 0x110;
+    } else {
+        next = v + 0x10;
     }
     SetTileAt(rm, next, c);
 
