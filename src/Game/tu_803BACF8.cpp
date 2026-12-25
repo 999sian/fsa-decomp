@@ -511,10 +511,10 @@ static inline void saveSetStatus(CARDFileInfo* fileInfo) {
     CARDSetIconSpeed(&stat, 7, 0);
     CARDSetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &stat);
 }
-static inline s32 saveWriteFile(CARDFileInfo* fileInfo, s32 size, void* src) {
+static inline s32 saveWriteFile(CARDFileInfo* fileInfo, void*& src, s32& size) {
     OSCalendarTime cal;
-    CARDStat tailStat;
     CARDStat stat;
+    CARDStat tailStat;
     s32 result;
     bool valid;
     u32 chk0;
@@ -656,7 +656,7 @@ static inline s32 saveWriteFile(CARDFileInfo* fileInfo, s32 size, void* src) {
     CARDSetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &tailStat);
     return result;
 }
-extern "C" s32 fn_803BBF08(CARDFileInfo* file, void* src, s32 unused, s32 size) {
+extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 size) {
     OSCalendarTime cal;
     CARDStat stat;
     CARDStat tailStat;
@@ -664,7 +664,6 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* file, void* src, s32 unused, s32 size) 
     bool valid;
     u32 chk0;
     u32 chk1;
-    CARDFileInfo* fileInfo = file;
 
     snprintf((char*)saveBanner + 0x1c00, 0x20, "Four Swords Adventures");
     OSTicksToCalendarTime(OSGetTime(), &cal);
@@ -718,9 +717,9 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* file, void* src, s32 unused, s32 size) 
     ((u8*)buf0)[4] = ((u8*)buf1)[4] = lbl_80529DEC[0x246];
 
     {
-        const u16* p = buf0;
-        chk0 = 0;
         s32 sum = 0;
+        chk0 = 0;
+        const u16* p = buf0;
         for (s32 i = 0xffe; i > 0; i--) {
             u16 value = *p++;
             sum += value;
@@ -730,9 +729,9 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* file, void* src, s32 unused, s32 size) 
         *(u32*)((u8*)buf0 + 0x1ffc) = chk0;
     }
     {
-        const u16* p = buf1;
-        chk1 = 0;
         s32 sum = 0;
+        chk1 = 0;
+        const u16* p = buf1;
         for (s32 i = 0xffe; i > 0; i--) {
             u16 value = *p++;
             sum += value;
