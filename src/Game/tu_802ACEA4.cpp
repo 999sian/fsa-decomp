@@ -5,21 +5,8 @@
 
 extern "C" {
 void* GetAreaManager();
-void MapData_SetTile(void* mgr, s32 room, s32 key, u16 n);
+void MapData_SetTile(void* mgr, s32 room, u32 key, s32 n);
 }
-
-struct TrapDoor : public Actor {
-    s32 mState;       // 0x230
-    s32 mType;        // 0x234
-    s32 mSwitchId;    // 0x238
-    s32 mMode;        // 0x23c
-    s32 mTileParam;   // 0x240
-    s32 mTimer;       // 0x244
-    f32 mAngle;       // 0x248
-    f32 mSpeed;       // 0x24c
-    u16 mOrigTile;    // 0x250
-    u16 mPitTile;     // 0x252
-};
 
 static inline s32 clampTileCoordinate(s32 v) {
     s32 r = v;
