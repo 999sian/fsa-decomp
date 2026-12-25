@@ -303,6 +303,21 @@ static inline void WaveLiftRetile(const JGeometry::TVec3<f32>* pos, u32 room, u1
     if(n!=-1)fn_802D7D00(fn_802D6A9C(),room,n,flag);
 }
 
+// Same, with the tile picked in the area's base room `area` (room & ~1 there).
+static inline void WaveLiftRetileIn(const JGeometry::TVec3<f32>* pos, s32 area, u32 room, u16 value, s32 flag) {
+    JGeometry::TVec2<f32> t;
+    s32 tile;
+    void* mgr;
+    t.x=pos->x; t.y=pos->y;
+    mgr=lbl_8053AC98;
+    *(s32*)((u8*)mgr+0x20)=fn_80226BC4(&t,area&0xfe);
+    tile=*(s32*)((u8*)mgr+0x20);
+    fn_802D782C(fn_802D6A9C(),1);
+    fn_802F9974(*(void**)(lbl_8053AB10+0x20),room,tile,value);
+    s32 n=fn_802D4C10(fn_802D6A9C(),room,(u16)*(s32*)((u8*)mgr+0x20));
+    if(n!=-1)fn_802D7D00(fn_802D6A9C(),room,n,flag);
+}
+
 // Replaces the room-0 tile at pos with tile `value` and refreshes it.
 static inline void SetTile0(JGeometry::TVec2<f32>* pos, u16 value) {
     JGeometry::TVec2<f32> t;
