@@ -5188,11 +5188,7 @@ static inline s32 playerShareMode(char* p) {
 // Whether this player moves with the one it is linked to.
 static inline bool playerFollowsLink(char* p) {
     if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) return true;
-    s32 mode;
-    if (countSharingH(p) <= 1) mode = 5;
-    else if (S32(p, 0xd60) >= 0) mode = fn_8022CAF8(S32(p, 0xd60));
-    else mode = S32(p, 0x120c);
-    if (mode == 4) {
+    if (playerShareMode(p) == 4) {
         s32 index = S32(p, 0xd60) >= 0 ? fn_80234004(S32(p, 0xd60)) : S32(p, 0x1224);
         s32 position;
         if (S32(p, 0xd60) < 0) {
@@ -5230,14 +5226,7 @@ void Player_Update(char* p) {
     if (S32(p, 0x1240) == 0xe) {
         return;
     }
-    if (countSharingH(p) <= 1) {
-        r = 5;
-    } else if (S32(p, 0xd60) >= 0) {
-        r = fn_8022CAF8(S32(p, 0xd60));
-    } else {
-        r = S32(p, 0x120c);
-    }
-    if (r == 4) {
+    if (playerShareMode(p) == 4) {
         return;
     }
     JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
@@ -5316,10 +5305,7 @@ void Player_Update(char* p) {
             }
         }
     }
-    if (countSharingH(p) <= 1) r = 5;
-    else if (S32(p, 0xd60) >= 0) r = fn_8022CAF8(S32(p, 0xd60));
-    else r = S32(p, 0x120c);
-    if (r == 5) return;
+    if (playerShareMode(p) == 5) return;
     if (fn_80250D30(p)) return;
     s32 room = S32(p, 0x3b4);
     if (U8((char*)GetAreaManager(), 0x131df + room)) return;
