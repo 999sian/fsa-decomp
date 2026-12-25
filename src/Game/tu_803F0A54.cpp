@@ -127,6 +127,19 @@ static inline f32 MenuSlide803F(s32 elapsed, const f32 magnitude, const f32 deno
     f32 square = (f32)(elapsed * elapsed);
     return magnitude * (square / denominator);
 }
+// Sets the five panes of one option row to their own alpha times `rate`.
+static inline void MenuFadeRow803F(u8* p, s32 row, u8* base, const f32 rate) {
+    s32 first = row * 5;
+    u8* alpha = p + first;
+    u64* tag = (u64*)(base + 0x690);
+    tag += row * 5;
+    for (s32 i = 0; i < 5; i++, alpha++, tag++) {
+        J2DPane* pane = (*(J2DPane**)(p + 0xc))->search(*tag);
+        f32 value = alpha[0x326];
+        value *= rate;
+        ((Tu803FVObj*)pane)->v9((s32)value);
+    }
+}
 static inline s32 MenuDelayIndex803F(const s32 index) { return index * 5; }
 static inline f32 MenuSelectionOffset803F(const u8* p) { return *(const f32*)(p + 0x130); }
 extern const f32 lbl_80543784;
@@ -1523,93 +1536,269 @@ extern const f32 lbl_80543748;
 #pragma opt_common_subs off
 #pragma opt_propagation on
 #pragma opt_lifetimes on
-extern "C" void fn_803F726C(u8* p){
-u8* base = (u8*)lbl_80478A60;
-f32 fade;
-f32 y;
-s16 buf[3];s16* order;s16* dest;
-s32 start,stop,offset,j,i;
-T803FC46C* const obj=(T803FC46C*)p;
-if(*(s32*)(p+0x1ac)!=2){
-s32 t=*(s32*)(p+0x210);
-if(t<100)*(s32*)(p+0x210)=0;
-else if(t<112)*(s32*)(p+0x210)=t+1;
-else if(t<212)*(s32*)(p+0x210)=112;
-else{*(s32*)(p+0x210)=t+1;if(*(s32*)(p+0x210)>=224)*(s32*)(p+0x210)=0;}
-}
-++*(s16*)(p+0x240);
-if(*(s16*)(p+0x240)>20){
-if(*(s16*)(p+0x240)<28){
-s32 d=*(s16*)(p+0x240)-20;*(f32*)(p+0x164)=lbl_80543754*(MenuSquare803F(d)*lbl_805437B0);
-fade=(f32)(8-(*(s16*)(p+0x240)-20))*lbl_805437B4;
-if(fade<lbl_8054372C)fade=lbl_8054372C;else if(fade>lbl_80543730)fade=lbl_80543730;
-{const u64* tags=(const u64*)(base+0x5f0);s32 i;for(i=0;i<20;i++,tags++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=p[0x312+i];value*=fade;((Tu803FVObj*)pane)->v9((s32)value);}}
-}else{*(f32*)(p+0x164)=lbl_80543754;
-{const u64* tags=(const u64*)(base+0x5f0);s32 i;for(i=0;i<20;i++,tags++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=p[0x312+i];value*=lbl_8054372C;((Tu803FVObj*)pane)->v9((s32)value);}}
-}}
-if(*(s16*)(p+0x240)>0){if(*(s16*)(p+0x240)<10){s32 d=*(s16*)(p+0x240);*(f32*)(p+0x168)=lbl_80543754*(MenuSquare803F(d)/lbl_805437B8);}else *(f32*)(p+0x168)=lbl_80543754;}
-order=buf;dest=order;
-for(i=0;i<3;i++)if(i!=*(s32*)(p+0x1a8))*dest++=i;
-if(*(s32*)(p+0x1cc)==0){
- 
- for(j=0;j<3;j++){
- start=(long)j*10;stop=(int)j*10+10;offset=j*30;
- if(*(s16*)(p+0x240)>start){if(*(s16*)(p+0x240)<stop){s32 g=j;s32 d=*(s16*)(p+0x240)-start;
-obj->groupMotion[g]=lbl_8054375C*(MenuSquare803F(d)/lbl_805437B8);
-fade=(f32)(10-(*(s16*)(p+0x240)-offset))/lbl_805437BC;
-if(fade<lbl_8054372C)fade=lbl_8054372C;else if(fade>lbl_80543730)fade=lbl_80543730;
-{u8* bytes=p+g*5;const u64* tags=(const u64*)(base+0x690);tags+=g*5;s32 i;for(i=0;i<5;i++,tags++,bytes++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=bytes[0x326];value*=fade;((Tu803FVObj*)pane)->v9((s32)value);}}}else{s32 g=j;obj->groupMotion[g]=lbl_8054375C;{u8* bytes=p+g*5;const u64* tags=(const u64*)(base+0x690);tags+=g*5;s32 i;for(i=0;i<5;i++,tags++,bytes++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=bytes[0x326];value*=lbl_8054372C;((Tu803FVObj*)pane)->v9((s32)value);}}}}
-}
-}else{
- 
- for(j=0;j<2;j++,order++){
- start=(long)j*10;stop=(int)j*10+10;offset=j*30;
- if(*(s16*)(p+0x240)>start){if(*(s16*)(p+0x240)<stop){s16 g=*order;s32 d=*(s16*)(p+0x240)-start;
-obj->groupMotion[g]=lbl_8054375C*(MenuSquare803F(d)/lbl_805437B8);
-fade=(f32)(10-(*(s16*)(p+0x240)-offset))/lbl_805437BC;
-if(fade<lbl_8054372C)fade=lbl_8054372C;else if(fade>lbl_80543730)fade=lbl_80543730;
-{u8* bytes=p+g*5;const u64* tags=(const u64*)(base+0x690);tags+=g*5;s32 i;for(i=0;i<5;i++,tags++,bytes++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=bytes[0x326];value*=fade;((Tu803FVObj*)pane)->v9((s32)value);}}}else{s16 g=*order;obj->groupMotion[g]=lbl_8054375C;{u8* bytes=p+g*5;const u64* tags=(const u64*)(base+0x690);tags+=g*5;s32 i;for(i=0;i<5;i++,tags++,bytes++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=bytes[0x326];value*=lbl_8054372C;((Tu803FVObj*)pane)->v9((s32)value);}}}}
- }
- if(*(s16*)(p+0x240)>15){if(*(s16*)(p+0x240)<23){s32 g=*(s32*)(p+0x1a8);s32 d=*(s16*)(p+0x240)-15;
-obj->groupMotion[g]=lbl_8054375C*(MenuSquare803F(d)*lbl_805437B0);
-g=*(s32*)(p+0x1a8);
-fade=(f32)(8-(*(s16*)(p+0x240)-15))*lbl_805437B4;
-if(fade<lbl_8054372C)fade=lbl_8054372C;else if(fade>lbl_80543730)fade=lbl_80543730;
-{u8* bytes=p+g*5;const u64* tags=(const u64*)(base+0x690);tags+=g*5;s32 i;for(i=0;i<5;i++,tags++,bytes++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=bytes[0x326];value*=fade;((Tu803FVObj*)pane)->v9((s32)value);}}}else{s32 g=*(s32*)(p+0x1a8);obj->groupMotion[g]=lbl_8054375C;g=*(s32*)(p+0x1a8);{u8* bytes=p+g*5;const u64* tags=(const u64*)(base+0x690);tags+=g*5;s32 i;for(i=0;i<5;i++,tags++,bytes++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=bytes[0x326];value*=lbl_8054372C;((Tu803FVObj*)pane)->v9((s32)value);}}}}
-}
-if(*(s16*)(p+0x240)>15){if(*(s16*)(p+0x240)<23){
-s32 d=*(s16*)(p+0x240)-15;*(f32*)(p+0x198)=lbl_80543760*(MenuSquare803F(d)*lbl_805437B0);
-fade=(f32)(8-(*(s16*)(p+0x240)-15))*lbl_805437B4;if(fade<lbl_8054372C)fade=lbl_8054372C;else if(fade>lbl_80543730)fade=lbl_80543730;
-{const u64* tags=(const u64*)(base+0x708);s32 i;for(i=0;i<26;i++,tags++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=p[0x335+i];value*=fade;((Tu803FVObj*)pane)->v9((s32)value);}}
-}else{*(f32*)(p+0x198)=lbl_80543760;{const u64* tags=(const u64*)(base+0x708);s32 i;for(i=0;i<26;i++,tags++){J2DPane* pane=(*(J2DPane**)(p+0xc))->search(*tags);f32 value=p[0x335+i];value*=lbl_8054372C;((Tu803FVObj*)pane)->v9((s32)value);}}}}
-if(*(s16*)(p+0x240)>=48){
-if(*(s32*)(p+0x1cc)==0){*(s32*)(p+0x1c8)=*(s32*)(p+0x1c4);*(s32*)(p+0x1c4)=13;*(s32*)(p+0x350)=6;
-u8* data=lbl_80529DEC;data[0x23e]=0;
-if(*(s32*)(p+0x1ac)==1&&*(s32*)(data+0x64)==-1){
-union{u32 bits;f32 value;}random;u8* game=lbl_8053AAF8;
-*(u32*)(game+0xb4)=*(u32*)(game+0xb4)*0x19660d+0x3c6ef35f;random.bits=(*(u32*)(game+0xb4)>>9)|0x3f800000;
-s32 choice=(s32)(lbl_80543748*(random.value-lbl_80543730));if(choice>=3)choice=2;*(s32*)(data+0x64)=choice;
-}}
-else if(*(s32*)(p+0x1a8)==0){*(s32*)(p+0x1c8)=*(s32*)(p+0x1c4);*(s32*)(p+0x1c4)=13;*(s32*)(p+0x350)=6;
-u8* data=lbl_80529DEC;data[0x23e]=0;
-if(*(s32*)(p+0x1ac)==1&&*(s32*)(data+0x64)==-1){
-union{u32 bits;f32 value;}random;u8* game=lbl_8053AAF8;
-*(u32*)(game+0xb4)=*(u32*)(game+0xb4)*0x19660d+0x3c6ef35f;random.bits=(*(u32*)(game+0xb4)>>9)|0x3f800000;
-s32 choice=(s32)(lbl_80543748*(random.value-lbl_80543730));if(choice>=3)choice=2;*(s32*)(data+0x64)=choice;
-}}
-else if(*(s32*)(p+0x1a8)==1){if(p[0x25e]==0){*(s32*)(p+0x1cc)=10;p[0x25e]=1;}}
-else if(p[0x25e]==0){*(s32*)(p+0x1cc)=12;p[0x25e]=1;}
-*(s16*)(p+0x240)=0;
-}
-++*(s32*)(p+0x1d0);if(*(s32*)(p+0x1d0)>=30)*(s32*)(p+0x1d0)=0;
-(*(J2DPane**)(p+0xc))->search(0x506d626162623037ULL)->move(*(f32*)(p+0x15c),*(f32*)(p+0x160)+*(f32*)(p+0x164));
-PaneState_MoveFromCenter(*(void**)(p+0x74),lbl_8054372C,*(f32*)(p+0x168));
-(*(J2DPane**)(p+0xc))->search(0x0050737461623034ULL)->move(*(f32*)(p+0x16c)+*(f32*)(p+0x184),*(f32*)(p+0x178));
-(*(J2DPane**)(p+0xc))->search(0x005068616e623034ULL)->move(*(f32*)(p+0x170)+*(f32*)(p+0x188),*(f32*)(p+0x17c));
-(*(J2DPane**)(p+0xc))->search(0x0000507275623034ULL)->move(*(f32*)(p+0x174)+*(f32*)(p+0x18c),*(f32*)(p+0x180));
-(*(J2DPane**)(p+0xc))->search(0x506c69626b6b3033ULL)->move(*(f32*)(p+0x190)+*(f32*)(p+0x198),*(f32*)(p+0x194));
-y=(*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
-(*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p+0xf4)+obj->groupMotion[*(s32*)(p+0x1a8)],y);
+extern "C" void fn_803F726C(u8* p) {
+    u8* base = (u8*)lbl_80478A60;
+    s32 i;
+    J2DPane* pane;
+    f32 fade;
+    if (*(s32*)(p + 0x1ac) != 2) {
+        s32 t = *(s32*)(p + 0x210);
+        if (t < 100) *(s32*)(p + 0x210) = 0;
+        else if (t < 112) *(s32*)(p + 0x210) = t + 1;
+        else if (t < 212) *(s32*)(p + 0x210) = 112;
+        else {
+            *(s32*)(p + 0x210) = t + 1;
+            if (*(s32*)(p + 0x210) >= 224) *(s32*)(p + 0x210) = 0;
+        }
+    }
+    ++*(s16*)(p + 0x240);
+    if (*(s16*)(p + 0x240) > 20) {
+        if (*(s16*)(p + 0x240) < 28) {
+            s32 d = *(s16*)(p + 0x240) - 20;
+            *(f32*)(p + 0x164) = MenuSlideExit803F(d, lbl_80543754, lbl_805437B0);
+            fade = (f32)(8 - (*(s16*)(p + 0x240) - 20)) * lbl_805437B4;
+            if (fade < lbl_8054372C) fade = lbl_8054372C;
+            else if (fade > lbl_80543730) fade = lbl_80543730;
+            u64* tags = (u64*)(base + 0x5f0);
+            s32 j;
+            for (j = 0; j < 20; j++, tags++) {
+                pane = (*(J2DPane**)(p + 0xc))->search(*tags);
+                f32 value = p[0x312 + j];
+                value *= fade;
+                ((Tu803FVObj*)pane)->v9((s32)value);
+            }
+        } else {
+            *(f32*)(p + 0x164) = lbl_80543754;
+            u64* tags = (u64*)(base + 0x5f0);
+            s32 j;
+            for (j = 0; j < 20; j++, tags++) {
+                pane = (*(J2DPane**)(p + 0xc))->search(*tags);
+                f32 value = p[0x312 + j];
+                value *= lbl_8054372C;
+                ((Tu803FVObj*)pane)->v9((s32)value);
+            }
+        }
+    }
+    if (*(s16*)(p + 0x240) > 0) {
+        if (*(s16*)(p + 0x240) < 10) {
+            s32 t = *(s16*)(p + 0x240);
+            *(f32*)(p + 0x168) = lbl_80543754 * ((f32)(t * t) / lbl_805437B8);
+        } else *(f32*)(p + 0x168) = lbl_80543754;
+    }
+    s16 others[3];
+    s16* other = others;
+    s16* dest = other;
+    for (s32 j = 0; j < 3; j++) {
+        if (j != *(s32*)(p + 0x1a8)) *dest++ = j;
+    }
+    if (*(s32*)(p + 0x1cc) == 0) {
+        long start;
+        int stop;
+        u8* motion;
+        s32 delay;
+        u8* alphas;
+        u64* rowTags;
+        s32 group;
+        group = 0;
+        for (; group < 3; group++) {
+            start = (long)group * 10;
+            stop = (int)group * 10 + 10;
+            motion = p + group * 4;
+            delay = group * 30;
+            alphas = p + group * 5;
+            rowTags = (u64*)(base + 0x690) + group * 5;
+            if (*(s16*)(p + 0x240) > start) {
+                if (*(s16*)(p + 0x240) < stop) {
+                    s32 d = *(s16*)(p + 0x240) - start;
+                    *(f32*)(motion + 0x184) = MenuSlide803F(d, lbl_8054375C, lbl_805437B8);
+                    fade = (f32)(10 - (*(s16*)(p + 0x240) - delay)) / lbl_805437BC;
+                    if (fade < lbl_8054372C) fade = lbl_8054372C;
+                    else if (fade > lbl_80543730) fade = lbl_80543730;
+                    u8* alpha = alphas;
+                    u64* tag = rowTags;
+                    for (i = 0; i < 5; i++, alpha++, tag++) {
+                        pane = (*(J2DPane**)(p + 0xc))->search(*tag);
+                        f32 value = alpha[0x326];
+                        value *= fade;
+                        ((Tu803FVObj*)pane)->v9((s32)value);
+                    }
+                } else {
+                    *(f32*)(motion + 0x184) = lbl_8054375C;
+                    u8* alpha = alphas;
+                    u64* tag = rowTags;
+                    for (i = 0; i < 5; i++, alpha++, tag++) {
+                        pane = (*(J2DPane**)(p + 0xc))->search(*tag);
+                        f32 value = alpha[0x326];
+                        value *= lbl_8054372C;
+                        ((Tu803FVObj*)pane)->v9((s32)value);
+                    }
+                }
+            }
+        }
+    } else {
+        s32 group;
+        long start;
+        int stop;
+        s32 delay;
+        group = 0;
+        for (; group < 2; group++, other++) {
+            start = (long)group * 10;
+            stop = (int)group * 10 + 10;
+            delay = group * 30;
+            if (*(s16*)(p + 0x240) > start) {
+                if (*(s16*)(p + 0x240) < stop) {
+                    s32 d = *(s16*)(p + 0x240) - start;
+                    s32 row = *other;
+                    ((f32*)p)[row + 0x61] = MenuSlide803F(d, lbl_8054375C, lbl_805437B8);
+                    fade = (f32)(10 - (*(s16*)(p + 0x240) - delay)) / lbl_805437BC;
+                    if (fade < lbl_8054372C) fade = lbl_8054372C;
+                    else if (fade > lbl_80543730) fade = lbl_80543730;
+                    s32 first = row * 5;
+                    u8* alpha;
+                    u64* tag = (u64*)(base + 0x690);
+                    alpha = p + first;
+                    tag += row * 5;
+                    for (s32 j = 0; j < 5; j++, alpha++, tag++) {
+                        pane = (*(J2DPane**)(p + 0xc))->search(*tag);
+                        f32 value = alpha[0x326];
+                        value *= fade;
+                        ((Tu803FVObj*)pane)->v9((s32)value);
+                    }
+                } else {
+                    s32 row = *other;
+                    ((f32*)p)[row + 0x61] = lbl_8054375C;
+                    s32 first = row * 5;
+                    u8* alpha = p + first;
+                    u64* tag = (u64*)(base + 0x690);
+                    tag += row * 5;
+                    for (s32 j = 0; j < 5; j++, alpha++, tag++) {
+                        pane = (*(J2DPane**)(p + 0xc))->search(*tag);
+                        f32 value = alpha[0x326];
+                        value *= lbl_8054372C;
+                        ((Tu803FVObj*)pane)->v9((s32)value);
+                    }
+                }
+            }
+        }
+        if (*(s16*)(p + 0x240) > 15) {
+            if (*(s16*)(p + 0x240) < 23) {
+                s32 d = *(s16*)(p + 0x240) - 15;
+                ((f32*)(p + 0x184))[*(s32*)(p + 0x1a8)] = MenuSlideExit803F(d, lbl_8054375C, lbl_805437B0);
+                s32 row = *(s32*)(p + 0x1a8);
+                fade = (f32)(8 - (*(s16*)(p + 0x240) - 15)) * lbl_805437B4;
+                if (fade < lbl_8054372C) fade = lbl_8054372C;
+                else if (fade > lbl_80543730) fade = lbl_80543730;
+                s32 first = row * 5;
+                u8* alpha = p + first;
+                u64* tag = (u64*)(base + 0x690);
+                tag += row * 5;
+                for (s32 j = 0; j < 5; j++, alpha++, tag++) {
+                    pane = (*(J2DPane**)(p + 0xc))->search(*tag);
+                    f32 value = alpha[0x326];
+                    value *= fade;
+                    ((Tu803FVObj*)pane)->v9((s32)value);
+                }
+            } else {
+                s32 row = *(s32*)(p + 0x1a8);
+                ((f32*)(p + 0x184))[row] = lbl_8054375C;
+                row = *(s32*)(p + 0x1a8);
+                s32 first = row * 5;
+                u8* alpha = p + first;
+                u64* tag = (u64*)(base + 0x690);
+                tag += row * 5;
+                for (s32 j = 0; j < 5; j++, alpha++, tag++) {
+                    pane = (*(J2DPane**)(p + 0xc))->search(*tag);
+                    f32 value = alpha[0x326];
+                    value *= lbl_8054372C;
+                    ((Tu803FVObj*)pane)->v9((s32)value);
+                }
+            }
+        }
+    }
+    if (*(s16*)(p + 0x240) > 15) {
+        if (*(s16*)(p + 0x240) < 23) {
+            s32 d = *(s16*)(p + 0x240) - 15;
+            *(f32*)(p + 0x198) = MenuSlideExit803F(d, lbl_80543760, lbl_805437B0);
+            fade = (f32)(8 - (*(s16*)(p + 0x240) - 15)) * lbl_805437B4;
+            if (fade < lbl_8054372C) fade = lbl_8054372C;
+            else if (fade > lbl_80543730) fade = lbl_80543730;
+            u64* tags = (u64*)(base + 0x708);
+            for (i = 0; i < 26; i++, tags++) {
+                pane = (*(J2DPane**)(p + 0xc))->search(*tags);
+                f32 value = p[0x335 + i];
+                value *= fade;
+                ((Tu803FVObj*)pane)->v9((s32)value);
+            }
+        } else {
+            *(f32*)(p + 0x198) = lbl_80543760;
+            u64* tags = (u64*)(base + 0x708);
+            for (i = 0; i < 26; i++, tags++) {
+                pane = (*(J2DPane**)(p + 0xc))->search(*tags);
+                f32 value = p[0x335 + i];
+                value *= lbl_8054372C;
+                ((Tu803FVObj*)pane)->v9((s32)value);
+            }
+        }
+    }
+    if (*(s16*)(p + 0x240) >= 48) {
+        if (*(s32*)(p + 0x1cc) == 0) {
+            *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
+            *(s32*)(p + 0x1c4) = 13;
+            *(s32*)(p + 0x350) = 6;
+            u8* data = lbl_80529DEC;
+            data[0x23e] = 0;
+            if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(data + 0x64) == -1) {
+                union { u32 bits; f32 value; } random;
+                u8* game = lbl_8053AAF8;
+                *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+                random.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                s32 choice = (s32)(lbl_80543748 * (random.value - lbl_80543730));
+                if (choice >= 3) choice = 2;
+                *(s32*)(data + 0x64) = choice;
+            }
+        } else if (*(s32*)(p + 0x1a8) == 0) {
+            *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
+            *(s32*)(p + 0x1c4) = 13;
+            *(s32*)(p + 0x350) = 6;
+            u8* data = lbl_80529DEC;
+            data[0x23e] = 0;
+            if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(data + 0x64) == -1) {
+                union { u32 bits; f32 value; } random;
+                u8* game = lbl_8053AAF8;
+                *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+                random.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                s32 choice = (s32)(lbl_80543748 * (random.value - lbl_80543730));
+                if (choice >= 3) choice = 2;
+                *(s32*)(data + 0x64) = choice;
+            }
+        } else if (*(s32*)(p + 0x1a8) == 1) {
+            if (p[0x25e] == 0) {
+                *(s32*)(p + 0x1cc) = 10;
+                p[0x25e] = 1;
+            }
+        } else if (p[0x25e] == 0) {
+            *(s32*)(p + 0x1cc) = 12;
+            p[0x25e] = 1;
+        }
+        *(s16*)(p + 0x240) = 0;
+    }
+    ++*(s32*)(p + 0x1d0);
+    if (*(s32*)(p + 0x1d0) >= 30) *(s32*)(p + 0x1d0) = 0;
+    pane = (*(J2DPane**)(p + 0xc))->search(0x506d626162623037ULL);
+    pane->move(*(f32*)(p + 0x15c), *(f32*)(p + 0x160) + *(f32*)(p + 0x164));
+    PaneState_MoveFromCenter(*(void**)(p + 0x74), lbl_8054372C, *(f32*)(p + 0x168));
+    pane = (*(J2DPane**)(p + 0xc))->search(0x0050737461623034ULL);
+    pane->move(*(f32*)(p + 0x16c) + *(f32*)(p + 0x184), *(f32*)(p + 0x178));
+    pane = (*(J2DPane**)(p + 0xc))->search(0x005068616e623034ULL);
+    pane->move(*(f32*)(p + 0x170) + *(f32*)(p + 0x188), *(f32*)(p + 0x17c));
+    pane = (*(J2DPane**)(p + 0xc))->search(0x0000507275623034ULL);
+    pane->move(*(f32*)(p + 0x174) + *(f32*)(p + 0x18c), *(f32*)(p + 0x180));
+    pane = (*(J2DPane**)(p + 0xc))->search(0x506c69626b6b3033ULL);
+    pane->move(*(f32*)(p + 0x190) + *(f32*)(p + 0x198), *(f32*)(p + 0x194));
+    pane = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL);
+    f32 y = pane->getBounds()->i.y;
+    pane = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL);
+    pane->move(*(f32*)(p + 0xf4) + ((f32*)(p + 0x184))[*(s32*)(p + 0x1a8)], y);
 }
 #pragma opt_common_subs reset
 #pragma fp_contract reset
