@@ -99,10 +99,12 @@ struct Vwmd {
 
 // NONMATCHING (96.5%): retail keeps this in r31 and found/i in r30/r29.
 void Vwmd::update() {
+    bool found;
+    s32 id;
+    s32 i;
     if (params & 2) {
-        bool found = false;
-        s32 i;
-        for (i = 0; (short)i < 4; i++) {
+        found = false;
+        for (i = 0; i < 4; i++) {
             if (room == GetPlayerRoom(i) && fn_802373EC(i) == 2) {
                 found = true;
                 break;
@@ -115,20 +117,20 @@ void Vwmd::update() {
         }
     }
     if (params & 0xC) {
-        s32 id = switchId;
-        if ((s32)id != 0) {
+        id = switchId;
+        if (id != 0) {
             if (isRoomSwitchSet(fn_802D6A9C(), id)) {
-                fn_802D77BC(fn_802D6A9C(), room, params & 0xC);
+                fn_802D77BC(fn_802D6A9C(), room, (u16)(params & 0xC));
             } else {
                 fn_802D7790(fn_802D6A9C(), room, 0xC);
             }
         }
     }
     if (params & 0x3000) {
-        s32 id = switchId;
+        id = switchId;
         if (id != 0) {
             if (isRoomSwitchSet(fn_802D6A9C(), id)) {
-                fn_802D77BC(fn_802D6A9C(), room, params & 0x3000);
+                fn_802D77BC(fn_802D6A9C(), room, (u16)(params & 0x3000));
             } else {
                 fn_802D7790(fn_802D6A9C(), room, 0x3000);
             }
