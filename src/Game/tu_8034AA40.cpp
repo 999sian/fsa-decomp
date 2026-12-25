@@ -288,28 +288,7 @@ static inline void nwokAddOwnRect(u8* self,JGeometry::TBox2f* box) {
 }
 #pragma opt_propagation reset
 
-struct NwokActor : Actor {
-    /* 0x230 */ s32 mState;
-    /* 0x234 */ void* mResName;
-    /* 0x238 */ s32 mFrame;
-    /* 0x23C */ s32 mDirection;
-    /* 0x240 */ s32 mPlayer;
-    /* 0x244 */ s32 mKind;
-    /* 0x248 */ s32 field_248;
-    /* 0x24C */ s32 mGoal;
-    /* 0x250 */ s32 field_250;
-    /* 0x254 */ s32 field_254;
-    /* 0x258 */ s32 field_258;
-    /* 0x25C */ s32 mLevel;
-    /* 0x260 */ s32 mPushDir[4];
-    /* 0x270 */ s32 field_270;
-    /* 0x274 */ s32 mScores[4];
-    /* 0x284 */ u8 field_284[4];
-    /* 0x288 */ union { u8 field_288[4]; u8 mWasCarried[4]; };
-    /* 0x28C */ u8 field_28C[4];
-    /* 0x290 */ union { JGeometry::TVec3f mPlayerPos[4]; JGeometry::TVec3f mCarryPos[4]; };
-    /* 0x2C0 */ s32 mMessage;
-};
+#include "Game/Nwok.h"
 
 /* The player with the most chickens, a random one of them when several do. */
 static inline s32 nwokBestPlayer(NwokActor* self, s32* choices) {
