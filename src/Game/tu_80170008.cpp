@@ -183,6 +183,7 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" void fn_802A1688(void*, void*, s32, u32);
+#pragma opt_lifetimes off
 extern "C" void fn_80170450(char* self)
 {
     struct Box4 {
@@ -210,6 +211,7 @@ extern "C" void fn_80170450(char* self)
     f32 y1 = *(f32*)(self + 0x6c);
     f32 offx;
     f32 offy;
+    f32 vx, vy, vz;
     f32 dx;
     f32 dy;
     if (*(u16*)(self + 0x94) == 5) {
@@ -412,9 +414,9 @@ extern "C" void fn_80170450(char* self)
         }
         if ((u8)lbl_8053AAF8[0x7f] == 0) {
             s32 hp = *(s32*)(self + 0x108);
-            f32 vx = *(f32*)(self + 0x3c);
-            f32 vy = *(f32*)(self + 0x40);
-            f32 vz = *(f32*)(self + 0x44);
+            vx = *(f32*)(self + 0x3c);
+            vy = *(f32*)(self + 0x40);
+            vz = *(f32*)(self + 0x44);
             if (fn_801F2DB4(self, 0x48424d42, 0x4e554c4c, 0) && hp != *(s32*)(self + 0x108)) {
                 *(f32*)(self + 0x3c) = vx;
                 *(f32*)(self + 0x40) = vy;
@@ -515,8 +517,8 @@ extern "C" void fn_80170450(char* self)
         case 1: {
             dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
             dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-            dx = std::fabsf(dx);
             dy = std::fabsf(dy);
+            dx = std::fabsf(dx);
             dx = 0.1f * dx;
             dy = 0.1f * dy;
             ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
@@ -539,8 +541,8 @@ extern "C" void fn_80170450(char* self)
             if (*(s32*)(self + 0x23c) == 0) {
                 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
                 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-                dx = std::fabsf(dx);
                 dy = std::fabsf(dy);
+                dx = std::fabsf(dx);
                 dx = 0.1f * dx;
                 dy = 0.1f * dy;
                 ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
