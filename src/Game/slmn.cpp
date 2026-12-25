@@ -421,7 +421,7 @@ static inline void slmnAimCenter(Slmn* this_, f32* out) {
     }
 }
 
-extern "C" s32 GetOppositeDir(void);
+extern "C" s32 GetOppositeDir(s32 dir);
 
 // Picks a direction from the middle of the parts that are still alive.
 static inline s32 slmnPickCenterDir(char* this_) {
@@ -440,8 +440,7 @@ extern "C" void Slmn_GetRetreatPoint(char* this_, f32* out, f32* step) {
     }
     f32 c[2];
     slmnCenter((Slmn*)this_, c);
-    slmnPickCenterDir(this_);
-    s32 d = GetOppositeDir();
+    s32 d = GetOppositeDir(slmnPickCenterDir(this_));
     f32 ox, oy;
     oy = ox = lbl_8053F8E0;
     switch (d) {
