@@ -2887,7 +2887,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	(*(J2DScreen**)(self + 0xc))->setAnimation(*(J2DAnmColor**)(self + 0x20));
 
 	*(J2DScreen**)(self + 0x10) = new J2DScreen();
-	(*(J2DScreen**)(self + 0x10))->setPriority(base + 0xaac, 0x1100000, *(JKRArchive**)(arc + 0x34));
+	(*(J2DScreen**)(self + 0x10))->setPriority(sAreaScreen, 0x1100000, *(JKRArchive**)(arc + 0x34));
 	*(J2DScreen**)(self + 0x14) = new J2DScreen();
 	(*(J2DScreen**)(self + 0x14))->setPriority(base + 0xabc, 0x1100000, *(JKRArchive**)(arc + 0x34));
 	*(J2DScreen**)(self + 0x18) = new J2DScreen();
