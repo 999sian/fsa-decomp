@@ -886,44 +886,48 @@ extern "C" void fn_8025888C(void) {
 }
 
 #pragma opt_lifetimes off
+// Player tool-use action, one frame: steps the animation frame (+0x3fb) from the action timer
+// (+0x3fa); on frame 11 it opens a hit box one step ahead of the player in the facing direction,
+// on frame 12 it checks what was hit there and plays the matching sound, on frame 28 it spawns the
+// hit effect. A recoil (+0x3fd == 1) uses its own short frame table. Ends by returning to state 0.
 extern "C" void fn_80258890(u8* p) {
-    JGeometry::TVec3<f32> pos = V3(p, 0x8);
-    pos.z = lbl_805400C4;
-    switch (S32(p, 0x3dc)) {
+    JGeometry::TVec3<f32> ahead = V3(p, 0x8);
+    ahead.z = lbl_805400C4;
+    switch (S32(p, 0x3dc)) { // facing direction
     case 0:
-        pos.x += lbl_805400DC;
+        ahead.x += lbl_805400DC;
         break;
     case 1:
-        pos.x -= lbl_805400DC;
+        ahead.x -= lbl_805400DC;
         break;
     case 2:
-        pos.y += lbl_805400DC;
+        ahead.y += lbl_805400DC;
         break;
     case 3:
-        pos.y -= lbl_805400DC;
+        ahead.y -= lbl_805400DC;
         break;
     }
     if (U8(p, 0x3fd) == 1) {
-        u8 s = U8(p, 0x3fa);
-        if (s < 0x10) {
+        u8 timer = U8(p, 0x3fa);
+        if (timer < 0x10) {
             U8(p, 0x3fb) = 4;
-        } else if (s < 0x13) {
+        } else if (timer < 0x13) {
             U8(p, 0x3fb) = 5;
-        } else if (s < 0x16) {
+        } else if (timer < 0x16) {
             U8(p, 0x3fb) = 6;
         } else {
             U8(p, 0x3fb) = 6;
             Player_RequestState(p, 0);
         }
     } else {
-        u8 s = U8(p, 0x3fa);
-        if (s < 0xc) {
+        u8 timer = U8(p, 0x3fa);
+        if (timer < 0xc) {
             U8(p, 0x3fb) = 0;
-        } else if (s < 0x1c) {
+        } else if (timer < 0x1c) {
             U8(p, 0x3fb) = 1;
-        } else if (s < 0x20) {
+        } else if (timer < 0x20) {
             U8(p, 0x3fb) = 2;
-        } else if (s < 0x28) {
+        } else if (timer < 0x28) {
             U8(p, 0x3fb) = 3;
         } else {
             U8(p, 0x3fb) = 3;
@@ -931,20 +935,21 @@ extern "C" void fn_80258890(u8* p) {
         }
         if (U8(p, 0x3fa) == 0xb) {
             U8(p, 0xb9e) = 1;
-            f32 y = pos.y;
+            f32 y = ahead.y;
             f32 bottom = lbl_805400E0 + y;
-            f32 right = lbl_805400E0 + pos.x;
-            BOX(p, 0x5cc).set(pos.x - lbl_805400E0, y - lbl_805400E0, right, bottom);
+            f32 right = lbl_805400E0 + ahead.x;
+            BOX(p, 0x5cc).set(ahead.x - lbl_805400E0, y - lbl_805400E0, right, bottom);
         }
         if (U8(p, 0x3fa) == 0xc) {
-            S32(p, 0xba0) = fn_802A1844(lbl_8053AC98, &pos, S32(p, 0x4), S32(p, 0x3b4));
-            s32 r = S32(p, 0xba0);
-            if ((r > 0 && r <= 4) || U8(p, 0xb9f) != 0) {
+            S32(p, 0xba0) = fn_802A1844(lbl_8053AC98, &ahead, S32(p, 0x4), S32(p, 0x3b4));
+            s32 hitKind = S32(p, 0xba0);
+            if ((hitKind > 0 && hitKind <= 4) || U8(p, 0xb9f) != 0) {
                 fn_8024F0E8(p, 0x20044);
             } else {
+                // nothing to hit: recoil, with a sound depending on the surface
                 U8(p, 0x3fb) = 0;
                 U8(p, 0x3fd) = 1;
-                if (getMapCellType(&pos, S32(p, 0x3b4)) == 0x39) {
+                if (getMapCellType(&ahead, S32(p, 0x3b4)) == 0x39) {
                     fn_8024F0E8(p, 0x20040);
                 } else if (S32(p, 0xba0) == 8) {
                     fn_8024F0E8(p, 0x2004f);
@@ -956,11 +961,12 @@ extern "C" void fn_80258890(u8* p) {
             U8(p, 0xb9f) = 0;
         }
         if (U8(p, 0x3fa) == 0x1c && U8(p, 0x3fd) == 0) {
-            s32 r = S32(p, 0xba0);
-            if (r > 0 && r <= 4) {
-                const u16 (*table)[4] = lbl_8046B200;
+            s32 hitKind = S32(p, 0xba0);
+            if (hitKind > 0 && hitKind <= 4) {
+                // effect id per hit kind and facing direction
+                const u16 (*effectTable)[4] = lbl_8046B200;
                 f32 alpha = lbl_805400D4;
-                SpawnParticleEffect(S32(p, 0x3b4), p + 0x8, table[r - 1][S32(p, 0x3dc)], 0, 0, 0, 0, 1, alpha);
+                SpawnParticleEffect(S32(p, 0x3b4), p + 0x8, effectTable[hitKind - 1][S32(p, 0x3dc)], 0, 0, 0, 0, 1, alpha);
             }
         }
     }
@@ -2880,7 +2886,7 @@ else{S32(p,0xba8)=timer-1;if(S32(p,0xba8)==0)Player_RequestState(p,0);}
 u16 terrain=getMapCellType(p+8,S32(p,0x3b4));
 if(terrain==0x39||terrain==0xd){fn_8024F0E8(p,0x20052);}else if(fn_80224B88(p+8,S32(p,0x3b4))){fn_8024F0E8(p,0x20058);}else if(fn_80224E88(p+8,S32(p,0x3b4))){fn_8024F0E8(p,0x2005d);}else{fn_8024F0E8(p,0x20051);}
 U8(p,0x3fb)=1;U8(p,0x3f8)++;if(U8(p,0x3f8)>=16)U8(p,0x3f8)=0;
-U8(p,0x3f9)=table->frames[S32(p,0x3dc)][(u32)U8(p,0x3f8)>>1];
+{const u8 (*frames)[8]=table->frames;U8(p,0x3f9)=frames[S32(p,0x3dc)][(u32)U8(p,0x3f8)>>1];}
 fn_8025D0B0(p);
 direction=V3(p,8)-V3(p,0x14);
 direction.normalize();
@@ -2904,7 +2910,7 @@ else if(S32(p,0x3dc)==3){if(U8(PTR(p,0xbf0),0x4b))Player_RequestState(p,0x41);}
 for(s32 i=0;i<4;i++){if(fn_8022E438(S32(p,4),i)&&fn_802350A0(i))Player_RequestState(p,0x41);}
 if(Player_IsLinked(p)&&fn_802350A0(Player_GetLinkTargetIndex(p)))Player_RequestState(p,0x41);
 u8* actor=ActorPool_GetByHandle(GetActorPool(),S32(p,0xbb4));
-if(actor){attached.set(table->attached[S32(p,0x3dc)]);attached.add(V3(p,8));V3(actor,0xc)=attached;}
+if(actor){const JGeometry::TVec3<f32>* att=table->attached;attached.set(att[S32(p,0x3dc)]);attached.add(V3(p,8));V3(actor,0xc)=attached;}
 }
 #pragma opt_common_subs reset
 extern "C" void fn_8027221C(void*, s32);
