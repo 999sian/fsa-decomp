@@ -408,7 +408,6 @@ extern "C" void fn_80187530(char* this_) {
             } else {
                 *(s32*)(o + 0x264) = 1;
             }
-            flags += 0x10;
             i++;
         }
         }
