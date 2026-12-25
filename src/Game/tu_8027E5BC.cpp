@@ -14,6 +14,7 @@ static inline bool playerBoxContains(const JGeometry::TBox2f& b, const JGeometry
 #include "Game/PlayerSwim.h"
 #include "Game/PlayerWarp.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "Game/PlayerFollow.h"
 extern "C" JGeometry::TVec3<f32> lbl_8046BF38[];
 
 #define U8(p, o) (*(u8*)((char*)(p) + (o)))
@@ -2760,47 +2761,50 @@ void fn_8028537C(char* p) { U8(p, 0x458) = 0; }
 void fn_80285388(void) {
 }
 
-void Player_UpdateFollow(char* p) {
-    f32 inv; f32 scale;
-    JGeometry::TVec3<f32> tmp;
-    Player_GetFormationTarget(p, (f32*)&tmp);
-    if (lbl_80540360 == tmp.z && lbl_80540360 != F32(p, 0x10) && U8(p, 0x434) == 0) {
-        F32(p, 0x10) = lbl_80540360;
+// Player state 3: walk to the player's place in the formation (Player_GetFormationTarget) at 0.5 units
+// a frame. When carried by its link target it just takes that player's room and position; in the trail
+// formation it is steered with the stick instead. Once there, it goes back to idle (0) or walking (2).
+void Player_UpdateFollow(char* player) {
+    f32 invLen; f32 speed;
+    JGeometry::TVec3<f32> target;
+    Player_GetFormationTarget(player, (f32*)&target);
+    if (lbl_80540360 == target.z && lbl_80540360 != F32(player, SWIM_Z) && U8(player, 0x434) == 0) {
+        F32(player, SWIM_Z) = lbl_80540360;
     }
-    if (Player_IsLinked(p) && U8(p, 0x1215) != 0) {
-        S32(p, 0x3b4) = GetPlayerRoom(Player_GetLinkTargetIndex(p));
-        VEC(p, 0x8) = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
+    if (Player_IsLinked(player) && U8(player, SWIM_CARRIED_BY_LINK) != 0) {
+        S32(player, SWIM_ROOM) = GetPlayerRoom(Player_GetLinkTargetIndex(player));
+        VEC(player, SWIM_POSITION) = *GetPlayerPosition(Player_GetLinkTargetIndex(player));
         return;
     }
-    Player_TryStartAttack(p);
-    if (Player_GetFormation(p) == 5 && U8(PTR(p, 0xbf0), 0xb4) != 0) {
-        Player_WalkWithStick(p, lbl_80540378);
-    } else if (S32(p, 0x122c) <= 0) {
-        JGeometry::TVec3<f32> diff;
-        JGeometry::TVec3<f32> dir;
-        JGeometry::TVec3<f32> tmp2;
-        Player_GetFormationTarget(p, (f32*)&tmp2);
-        { JGeometry::TVec3<f32> work(tmp2); work.sub(VEC(p,0x8)); diff=work; }
-        dir=diff;
-        dir.z = lbl_80540360;
-        if (dir.length() >= 0.5f) {
-            f32 sq=dir.squared();
-            if (!(sq <= JGeometry::TUtilf::epsilon())) { inv=JGeometry::TUtilf::inv_sqrt(sq);dir.scale(inv); }
-            scale=0.5f;
-            dir.scale(scale);
-            VEC(p, 0x8) += dir;
+    Player_TryStartAttack(player);
+    if (Player_GetFormation(player) == PLAYER_FORMATION_TRAIL && U8(PTR(player, 0xbf0), 0xb4) != 0) {
+        Player_WalkWithStick(player, lbl_80540378);
+    } else if (S32(player, 0x122c) <= 0) {
+        JGeometry::TVec3<f32> toTarget;
+        JGeometry::TVec3<f32> step;
+        JGeometry::TVec3<f32> dest;
+        Player_GetFormationTarget(player, (f32*)&dest);
+        { JGeometry::TVec3<f32> work(dest); work.sub(VEC(player, SWIM_POSITION)); toTarget = work; }
+        step = toTarget;
+        step.z = lbl_80540360;
+        if (step.length() >= 0.5f) {
+            f32 lenSq = step.squared();
+            if (!(lenSq <= JGeometry::TUtilf::epsilon())) { invLen = JGeometry::TUtilf::inv_sqrt(lenSq); step.scale(invLen); }
+            speed = 0.5f;
+            step.scale(speed);
+            VEC(player, SWIM_POSITION) += step;
         } else {
-            VEC(p, 0x8).set(tmp2);
-            if(Player_GetFormation(p)!=5) {
-                if(0.0f!=fn_8022C6AC(S32(p,4))) Player_RequestState(p,2);
-                else Player_RequestState(p,0);
-            } else if(!Player_IsLinked(p)) Player_RequestState(p,0);
+            VEC(player, SWIM_POSITION).set(dest);
+            if (Player_GetFormation(player) != PLAYER_FORMATION_TRAIL) {
+                if (0.0f != fn_8022C6AC(S32(player, 4))) Player_RequestState(player, 2);
+                else Player_RequestState(player, 0);
+            } else if (!Player_IsLinked(player)) Player_RequestState(player, 0);
         }
     }
-    fn_8027EB04(p);
-    fn_8027EEB4(p);
-    fn_80261480(p);
-    fn_80268B3C(p);
+    fn_8027EB04(player);
+    fn_8027EEB4(player);
+    fn_80261480(player);
+    fn_80268B3C(player);
 }
 
 void fn_80285668(char* p) {
