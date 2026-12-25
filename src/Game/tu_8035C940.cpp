@@ -281,75 +281,77 @@ extern "C" void fn_8035CF50(Unk8035CD00* self) {
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" void fn_8035D1CC(char* p) {
-    char* base = (char*)lbl_80472718;
+// Timer-driven update: at tick 0x128 bursts two colour effects and a sound, at 0xFF spawns the
+// following emitters tinted by the actor's colour, and below that keeps them on the actor until done.
+extern "C" void fn_8035D1CC(char* actor) {
+    char* tables = (char*)lbl_80472718;
 
-    if (*(s32*)(p + 0x234) > 0x128) {
+    if (*(s32*)(actor + 0x234) > 0x128) {
         return;
     }
-    if (*(s32*)(p + 0x234) == 0x128) {
-        const u16* __restrict first = ((T35Tables*)base)->first;
-        *(s32*)(p + 0x240) = 3;
-        JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(p + 0xc);
-        *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + lbl_80542968;
-        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, first[*(u32*)(p + 0x90) & 7], 0, 0, 0, 0, 1);
-        const u16* __restrict second = ((T35Tables*)base)->second;
-        *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + lbl_8054296C;
-        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, second[*(u32*)(p + 0x90) & 7], 0, 0, 0, 0, 1);
-        *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
-        Actor_PlaySound(p, 0x400d9, 0);
+    if (*(s32*)(actor + 0x234) == 0x128) {
+        const u16* __restrict burstEffects = ((T35Tables*)tables)->first;
+        *(s32*)(actor + 0x240) = 3;
+        JGeometry::TVec3<f32> savedPos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
+        *(f32*)(actor + 0x14) = *(f32*)(actor + 0x14) + lbl_80542968;
+        SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_80542954, burstEffects[*(u32*)(actor + 0x90) & 7], 0, 0, 0, 0, 1);
+        const u16* __restrict sparkEffects = ((T35Tables*)tables)->second;
+        *(f32*)(actor + 0x14) = *(f32*)(actor + 0x14) + lbl_8054296C;
+        SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_80542954, sparkEffects[*(u32*)(actor + 0x90) & 7], 0, 0, 0, 0, 1);
+        *(JGeometry::TVec3<f32>*)(actor + 0xc) = savedPos;
+        Actor_PlaySound(actor, 0x400d9, 0);
         return;
     }
-    if (*(s32*)(p + 0x234) >= 0x100) {
+    if (*(s32*)(actor + 0x234) >= 0x100) {
         return;
     }
-    if (*(s32*)(p + 0x234) == 0xff) {
-        *(s32*)(p + 0x240) = 2;
-        if (*(u32*)(p + 0x274) != 0) {
-            UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
+    if (*(s32*)(actor + 0x234) == 0xff) {
+        *(s32*)(actor + 0x240) = 2;
+        if (*(u32*)(actor + 0x274) != 0) {
+            UpdateEmitterPosition(*(void**)(actor + 0x274), actor + 0xc, -1, -1, 1);
         }
-        if (*(u32*)(p + 0x278) != 0) {
-            UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
+        if (*(u32*)(actor + 0x278) != 0) {
+            UpdateEmitterPosition(*(void**)(actor + 0x278), actor + 0xc, -1, -1, 1);
         }
-        if (AnimSeq_Advance(p, 10) == 1) {
-            const u32* __restrict frames = ((T35Tables*)base)->frames;
-        AnimSeq_Start(p, 10, frames[*(u32*)(p + 0x90) & 7]);
+        if (AnimSeq_Advance(actor, 10) == 1) {
+            const u32* __restrict frames = ((T35Tables*)tables)->frames;
+            AnimSeq_Start(actor, 10, frames[*(u32*)(actor + 0x90) & 7]);
         }
-        *(f32*)(p + 0x14) = lbl_80542970;
-        *(s32*)(p + 0x274) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, 0x32c, -1, -1, 0, 0, 1);
-        *(s32*)(p + 0x278) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, 0x184, -1, -1, 0, 0, 1);
-        const u8* t;
-        char* obj = *(char**)(p + 0x274);
-        if (obj != 0) {
-            const u8* __restrict colors = (u8*)(base + 0x54);
-            s32 index = (*(u32*)(p + 0x90) & 7) * 3;
+        *(f32*)(actor + 0x14) = lbl_80542970;
+        *(s32*)(actor + 0x274) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_80542954, 0x32c, -1, -1, 0, 0, 1);
+        *(s32*)(actor + 0x278) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_80542954, 0x184, -1, -1, 0, 0, 1);
+        const u8* rgb;
+        char* emitter = *(char**)(actor + 0x274);
+        if (emitter != 0) {
+            const u8* __restrict colors = (u8*)(tables + 0x54);
+            s32 index = (*(u32*)(actor + 0x90) & 7) * 3;
             u8 red = colors[index];
-            t = colors + index;
-            u8 green = t[1];
-            u8 blue = t[2];
-            obj[0xbc] = red;
-            obj[0xbd] = green;
-            obj[0xbe] = blue;
+            rgb = colors + index;
+            u8 green = rgb[1];
+            u8 blue = rgb[2];
+            emitter[0xbc] = red;
+            emitter[0xbd] = green;
+            emitter[0xbe] = blue;
         }
-        const u32* __restrict frames = ((T35Tables*)base)->frames;
-        *(s32*)(p + 0x248) = 0;
-        *(u32*)(p + 0x250) = frames[*(u32*)(p + 0x90) & 7];
+        const u32* __restrict frames = ((T35Tables*)tables)->frames;
+        *(s32*)(actor + 0x248) = 0;
+        *(u32*)(actor + 0x250) = frames[*(u32*)(actor + 0x90) & 7];
         return;
     }
-    if (*(u32*)(p + 0x274) != 0) {
-        UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
+    if (*(u32*)(actor + 0x274) != 0) {
+        UpdateEmitterPosition(*(void**)(actor + 0x274), actor + 0xc, -1, -1, 1);
     }
-    if (*(u32*)(p + 0x278) != 0) {
-        UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
+    if (*(u32*)(actor + 0x278) != 0) {
+        UpdateEmitterPosition(*(void**)(actor + 0x278), actor + 0xc, -1, -1, 1);
     }
-    if (AnimSeq_Advance(p, 10) == 1) {
-        const u32* __restrict frames = ((T35Tables*)base)->frames;
-        AnimSeq_Start(p, 10, frames[*(u32*)(p + 0x90) & 7]);
+    if (AnimSeq_Advance(actor, 10) == 1) {
+        const u32* __restrict frames = ((T35Tables*)tables)->frames;
+        AnimSeq_Start(actor, 10, frames[*(u32*)(actor + 0x90) & 7]);
     }
-    if (*(s32*)(p + 0x238) == 1) {
-        *(s32*)(p + 0x230) = 3;
-        *(s32*)(p + 0x234) = 0xa0;
-        *(s32*)(p + 0x238) = 0;
+    if (*(s32*)(actor + 0x238) == 1) {
+        *(s32*)(actor + 0x230) = 3;
+        *(s32*)(actor + 0x234) = 0xa0;
+        *(s32*)(actor + 0x238) = 0;
     }
 }
 #pragma opt_propagation reset
