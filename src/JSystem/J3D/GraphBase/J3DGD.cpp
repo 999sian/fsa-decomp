@@ -432,51 +432,53 @@ void J3DGDLoadTlut(void* tex, u32 addr, GXTlutSize size)
 }
 
 /**
- * @note Address: 0x80075F38
- * @note Size: 0x2D8
+ * Writes an indirect texture matrix to the display list as three BP commands:
+ * each entry is converted to signed 1.10 fixed point and the scale exponent
+ * (biased by 17) is split two bits per command.
  */
-void J3DGDSetIndTexMtx(GXIndTexMtxID id, Mtx23 mtx, s8 exp)
+void J3DGDSetIndTexMtx(GXIndTexMtxID id, Mtx23 mtx, s8 scaleExp)
 {
-	s32 mtx32[6];
-	u32 idx;
+	s32 fixedMtx[6];
+	u32 mtxIndex;
 
 	switch (id) {
 	case GX_ITM_0:
 	case GX_ITM_1:
 	case GX_ITM_2:
-		idx = (u32)(id - GX_ITM_0);
+		mtxIndex = (u32)(id - GX_ITM_0);
 		break;
 	case GX_ITM_S0:
 	case GX_ITM_S1:
 	case GX_ITM_S2:
-		idx = (u32)(id - GX_ITM_S0);
+		mtxIndex = (u32)(id - GX_ITM_S0);
 		break;
 	case GX_ITM_T0:
 	case GX_ITM_T1:
 	case GX_ITM_T2:
-		idx = (u32)(id - GX_ITM_T0);
+		mtxIndex = (u32)(id - GX_ITM_T0);
 		break;
 	default:
-		idx = 0;
+		mtxIndex = 0;
 		break;
 	}
 
-	exp += 17;
+	scaleExp += 17;
 
-	mtx32[0] = (s32)(mtx[0][0] * 1024.0f) & 0x7FF;
-	mtx32[1] = (s32)(mtx[1][0] * 1024.0f) & 0x7FF;
+	fixedMtx[0] = (s32)(mtx[0][0] * 1024.0f) & 0x7FF;
+	fixedMtx[1] = (s32)(mtx[1][0] * 1024.0f) & 0x7FF;
 
-	mtx32[2] = (s32)(mtx[0][1] * 1024.0f) & 0x7FF;
-	mtx32[3] = (s32)(mtx[1][1] * 1024.0f) & 0x7FF;
+	fixedMtx[2] = (s32)(mtx[0][1] * 1024.0f) & 0x7FF;
+	fixedMtx[3] = (s32)(mtx[1][1] * 1024.0f) & 0x7FF;
 
-	mtx32[4] = (s32)(mtx[0][2] * 1024.0f) & 0x7FF;
-	mtx32[5] = (s32)(mtx[1][2] * 1024.0f) & 0x7FF;
+	fixedMtx[4] = (s32)(mtx[0][2] * 1024.0f) & 0x7FF;
+	fixedMtx[5] = (s32)(mtx[1][2] * 1024.0f) & 0x7FF;
 
 	GDOverflowCheck(15);
 
-	J3DGDWriteBPCmd((mtx32[0] << 0) | (mtx32[1] << 11) | (((exp >> 0) & 0x03) << 22) | (0x06 + idx * 3) << 24);
-	J3DGDWriteBPCmd((mtx32[2] << 0) | (mtx32[3] << 11) | (((exp >> 2) & 0x03) << 22) | (0x07 + idx * 3) << 24);
-	J3DGDWriteBPCmd((mtx32[4] << 0) | (mtx32[5] << 11) | (((exp >> 4) & 0x03) << 22) | (0x08 + idx * 3) << 24);
+	// BP registers IND_MTXA/B/C (0x06..0x08) for each matrix
+	J3DGDWriteBPCmd((fixedMtx[0] << 0) | (fixedMtx[1] << 11) | (((scaleExp >> 0) & 0x03) << 22) | (0x06 + mtxIndex * 3) << 24);
+	J3DGDWriteBPCmd((fixedMtx[2] << 0) | (fixedMtx[3] << 11) | (((scaleExp >> 2) & 0x03) << 22) | (0x07 + mtxIndex * 3) << 24);
+	J3DGDWriteBPCmd((fixedMtx[4] << 0) | (fixedMtx[5] << 11) | (((scaleExp >> 4) & 0x03) << 22) | (0x08 + mtxIndex * 3) << 24);
 }
 
 /**
