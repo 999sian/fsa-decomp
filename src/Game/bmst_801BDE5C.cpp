@@ -415,6 +415,15 @@ static inline void bmstSetupBomb4(char* this_, s32 id, const JGeometry::TVec3<f3
         }
     }
 }
+static inline void bmstSetupBomb5(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
+    if (id >= 0) {
+        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+        if (bomb != 0) {
+            BOOL front = bmstIsOrbInFront(this_, pos);
+            bmstLaunchBomb3(bomb, front, *(s16*)(this_ + 0x2a8));
+        }
+    }
+}
 static inline void bmstSetupBomb2(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
     if (id >= 0) {
         char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -436,7 +445,7 @@ static inline void bmstSetupBomb(char* this_, s32 id, const JGeometry::TVec3<f32
 extern "C" void Bmst_LaunchBomb(char* this_) {
     JGeometry::TVec3<f32> pos;
     bmstGetOrbPos(this_, &pos);
-    bmstSetupBomb(this_, Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1), pos);
+    bmstSetupBomb4(this_, Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1), pos);
 }
 #pragma dont_inline reset
 
