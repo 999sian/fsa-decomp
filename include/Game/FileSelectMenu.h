@@ -12,7 +12,8 @@ enum FileSelectState {
     FILE_SELECT_COPY_TRANSITION = 0x14,
     FILE_SELECT_ERASE_WRITE = 0x21, // waits for the memory card after a file was erased
     FILE_SELECT_ERASE_FILE = 0x22,  // plays the erase animation, then resets the file
-    FILE_SELECT_ERASE_COMPLETE = 0x23
+    FILE_SELECT_ERASE_COMPLETE = 0x23,
+    FILE_SELECT_ERASE_CONFIRM = 0x25 // "erase this file?" yes/no buttons
 };
 
 // The save file selection screen.
