@@ -2633,12 +2633,13 @@ extern "C" void fn_802FCE74(u8* this_) {
     p[0x248]=0;
     p[0x214]=0;
     f32 scale[4],other[4];
+    const f32 kAngle=lbl_805415A8, kZero=lbl_805414F8;
     for(int i=0;i<4;i++) {
         f32 t=lbl_8054159C*(f32)(*(s32*)(p+0x138+i*4)-20);
-        if(lbl_805414F8>=t) t=lbl_805414F8;
-        f32 angle=lbl_805415A8*t;
+        if(kZero>=t) t=kZero;
+        f32 angle=kAngle*t;
         f32 v;
-        if(angle<lbl_805414F8) v=-sincosTable___5JMath[((s32)(lbl_805415A0*angle)&0x7ff)*2];
+        if(angle<kZero) v=-sincosTable___5JMath[((s32)(lbl_805415A0*angle)&0x7ff)*2];
         else v=sincosTable___5JMath[((s32)(lbl_805415A4*angle)&0x7ff)*2];
         scale[i]=v; other[i]=scale[i];
         p[0x148+i]=0; p[0x14c+i]=0; p[0x210+i]=0;
@@ -2722,49 +2723,56 @@ extern "C" void fn_802FCE74(u8* this_) {
         f32 x=pos.x-lbl_80541580*(f32)(s32)(lbl_80541530*pos.x)<lbl_805415AC ? lbl_80541574 : lbl_805414F8;
         f32 y=pos.y-lbl_805415B0*(f32)(s32)(lbl_805415B4*pos.y)<lbl_805414FC ? lbl_80541574 : lbl_805414F8;
         fn_80433718(*(void**)(p+0xfc));
-        u8* pane=*(u8**)(p+0xfc);
         p[0x214]=1;
+        {
+        u8* pane=*(u8**)(p+0xfc);
+        s32 w = *(f32*)((pane)+(0x70+pane[0xa4]*4)) * (scale[0]);
+        s32 h = *(f32*)((pane)+(0x70+pane[0xa4]*4)+8) * (other[0]);
         u16 tag=0;
         s32 stage=*(s32*)((u8*)lbl_8053AAF8+0x4c);
         bool sel;
-        if(*(u8*)((u8*)lbl_8053AAF8+0x7f)) {u8 flag=stage==7||stage==8||stage==9||stage==22||stage==10||stage==11;sel=flag!=0;}
-        else {u8 flag=stage==7||stage==8||stage==9||stage==22||stage==10||stage==11||stage==12;sel=flag!=0;}
-        if(sel)tag=*(u16*)(pane+0x9e);
+        if(*(u8*)((u8*)lbl_8053AAF8+0x7f)) {u8 flag=0;if(stage==7||stage==8||stage==9||stage==22||stage==10||stage==11)flag=1;sel=flag!=0;}
+        else {u8 flag=0;if(stage==7||stage==8||stage==9||stage==22||stage==10||stage==11||stage==12)flag=1;sel=flag!=0;}
+        if(sel)tag=*(u16*)(*(u8**)(p+0xfc)+0x9e);
         u8* camera=*(u8**)((u8*)lbl_8053AB10+0x24);
         if(!camera[0x7f4])camera[0x7f5]=1;
+        pane=*(u8**)(p+0xfc);
         s32 tx=*(s16*)(table+0x68+pane[0xa4]*18+tag*2);
         s32 ty=*(s16*)(table+0x8c+pane[0xa4]*18+tag*2);
+        s32 cx = ((s32)*(f32*)((pane)+(0x70+pane[0xa4]*4))-w)>>1;
+        s32 cy = ((s32)*(f32*)((pane)+(0x70+pane[0xa4]*4)+8)-h)>>1;
+        u8* point = (pane) + 0x40 + (pane)[0xa4]*12;
+        ((s32*)(p+0x21c))[0] = ((out).x+(f32)w*(x))*(lbl_80541518-(scale[0])) + (scale[0])*((f32)(tx)+((f32)cx+*(f32*)point));
+        ((s32*)(p+0x21c))[1] = ((out).y+(f32)h*(y))*(lbl_80541518-(other[0])) + (other[0])*((f32)(ty)+((f32)cy+*(f32*)(point+4)));
+        ((s32*)(p+0x21c))[2] = w;
+        ((s32*)(p+0x21c))[3] = h;
         {
-    s32 w = *(f32*)((pane)+(0x70+pane[0xa4]*4)) * (scale[0]);
-    s32 h = *(f32*)((pane)+(0x70+pane[0xa4]*4)+8) * (other[0]);
-    s32 cx = ((s32)*(f32*)((pane)+(0x70+pane[0xa4]*4))-w)>>1;
-    s32 cy = ((s32)*(f32*)((pane)+(0x70+pane[0xa4]*4)+8)-h)>>1;
-    u8* point = (pane) + 0x40 + (pane)[0xa4]*12;
-    ((s32*)(p+0x21c))[0] = ((out).x+(f32)w*(x))*(lbl_80541518-(scale[0])) + (scale[0])*((f32)(tx)+((f32)cx+*(f32*)point));
-    ((s32*)(p+0x21c))[1] = ((out).y+(f32)h*(y))*(lbl_80541518-(other[0])) + (other[0])*((f32)(ty)+((f32)cy+*(f32*)(point+4)));
-    ((s32*)(p+0x21c))[2] = w;
-    ((s32*)(p+0x21c))[3] = h;
-}
+        pane=*(u8**)(p+0xfc);
+        s32 w = *(f32*)((pane)+(0x80+pane[0xa4]*4)) * (scale[0]);
+        s32 h = *(f32*)((pane)+(0x80+pane[0xa4]*4)+8) * (other[0]);
         p[0x148]=1;*(s32*)(p+0x150)=0;*(s32*)(p+0x154)=0;
         *(s32*)(p+0x158)=(s32)lbl_80541584;*(s32*)(p+0x15c)=(s32)lbl_8054158C;
-        {
-    s32 w = *(f32*)((pane)+(0x80+pane[0xa4]*4)) * (scale[0]);
-    s32 h = *(f32*)((pane)+(0x80+pane[0xa4]*4)+8) * (other[0]);
-    s32 cx = ((s32)*(f32*)((pane)+(0x80+pane[0xa4]*4))-w)>>1;
-    s32 cy = ((s32)*(f32*)((pane)+(0x80+pane[0xa4]*4)+8)-h)>>1;
-    u8* point = (pane) + 0x58 + (pane)[0xa4]*12;
-    ((s32*)(p+0x190))[0] = ((out).x+(f32)w*(x))*(lbl_80541518-(scale[0])) + (scale[0])*((f32)(tx)+((f32)cx+*(f32*)point));
-    ((s32*)(p+0x190))[1] = ((out).y+(f32)h*(y))*(lbl_80541518-(other[0])) + (other[0])*((f32)(ty)+((f32)cy+*(f32*)(point+4)));
-    ((s32*)(p+0x190))[2] = w;
-    ((s32*)(p+0x190))[3] = h;
-}
+        pane=*(u8**)(p+0xfc);
+        s32 tx=*(s16*)(table+0x68+pane[0xa4]*18+tag*2);
+        s32 ty=*(s16*)(table+0x8c+pane[0xa4]*18+tag*2);
+        s32 cx = ((s32)*(f32*)((pane)+(0x80+pane[0xa4]*4))-w)>>1;
+        s32 cy = ((s32)*(f32*)((pane)+(0x80+pane[0xa4]*4)+8)-h)>>1;
+        u8* point = (pane) + 0x58 + (pane)[0xa4]*12;
+        ((s32*)(p+0x190))[0] = ((out).x+(f32)w*(x))*(lbl_80541518-(scale[0])) + (scale[0])*((f32)(tx)+((f32)cx+*(f32*)point));
+        ((s32*)(p+0x190))[1] = ((out).y+(f32)h*(y))*(lbl_80541518-(other[0])) + (other[0])*((f32)(ty)+((f32)cy+*(f32*)(point+4)));
+        ((s32*)(p+0x190))[2] = w;
+        ((s32*)(p+0x190))[3] = h;
+        }
+        }
         p[0x210]=1;
     }
     if(p[0x214])fn_80432AF8(*(void**)(p+0xfc));
     else {u8* pane=*(u8**)(p+0xfc);*(u16*)(pane+0xa0)=0xffff;pane[0xa4]=0;}
-    if(++*(s32*)(p+0x2394)>=10) {
+    *(s32*)(p+0x2394)+=1;
+    if(*(s32*)(p+0x2394)>=10) {
         *(s32*)(p+0x2394)=0;
-        if(++*(s32*)(p+0x2390)>=4)*(s32*)(p+0x2390)=0;
+        *(s32*)(p+0x2390)+=1;
+        if(*(s32*)(p+0x2390)>=4)*(s32*)(p+0x2390)=0;
         u8* dest=*(u8**)(p+8)+0x200;
         u8* src=*(u8**)(p+0x238c)+*(s32*)(p+0x2390)*64;
         for(int i=0;i<64;i++)*dest++=*src++;
@@ -2774,6 +2782,7 @@ extern "C" void fn_802FCE74(u8* this_) {
 extern "C" f32 lbl_80541524;
 static inline f32 WarpSqrt802F(f32 x) {
     if(x>lbl_805414F8) {
+        extern f32 __frsqrte(f32);
         f32 estimate=__frsqrte(x);
         f32 product=estimate*x;
         estimate=lbl_80541524-product*estimate;
@@ -2821,7 +2830,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
         for (j = 0; j <= *(s32*)(this_ + 0x2380); j++, v++) {
             v->x = lbl_80541510 * j;
             v->y = y;
-            v->z = lbl_805414F8;
+            v->z = 0.0f;
         }
     }
     *(s32*)(this_ + 0xc21c) = 0;
