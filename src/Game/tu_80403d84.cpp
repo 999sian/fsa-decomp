@@ -3145,7 +3145,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	((J2DPicture*)(*(PaneRef**)(self + 0x23c))->pane)->append((const ResTIMG*)fn_80403184('TIMG', sStickPicture), 1.0f);
 	((J2DPicture*)(*(PaneRef**)(self + 0x23c))->pane)->setBlendRatio(1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
 	*(void**)(self + 0x2b4) = *(void**)((u8*)lbl_8053AED8 + 8);
-	fn_80440D78(lbl_8053AED8, GetSharedArchiveResource('TIMG', base + 0xb00));
+	fn_80440D78(lbl_8053AED8, GetSharedArchiveResource('TIMG', sDecidePicture));
 	fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', base + 0xb14));
 
 	{
