@@ -1104,7 +1104,7 @@ extern "C" void fn_8041B69C(u8* self) {
 }
 
 #pragma opt_lifetimes on
-extern "C" void fn_8041C0C0(u8* self, u32 idx) {
+extern "C" void Hud8041_UpdatePlayerForceGemCounter(u8* self, u32 idx) {
     if (self[0x28b] & (u8)(1 << idx)) {
         s32 n;
         s32 which = 0;
@@ -1851,7 +1851,7 @@ extern "C" void fn_8041EDB0(u8* self) {
                     (*(J2DPane**)(self+4))->search(*c)->show();
                 }
                 fn_8041D18C(self,i);
-                fn_8041C0C0(self,i);
+                Hud8041_UpdatePlayerForceGemCounter(self,i);
             }
         }
         fn_8041B69C(self);
