@@ -312,7 +312,6 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  }
 }
 
-extern "C" f32 lbl_80471368[];
 extern "C" const f32 lbl_80541740;
 extern "C" const f32 lbl_8054174C;
 extern "C" const f32 lbl_80541760;
@@ -355,7 +354,7 @@ extern "C" void fn_8030F9E4(u8* this_) {
     *(s32*)(this_ + 0x254) = 0;
     s32 i = 0;
     while (fn_801F2618(this_, 0, 0) & 0xff) {
-        f32* v = &lbl_80471368[(Player_GetFacingByIndex(*(void**)(this_ + 0x110)) ^ 1) * 3];
+        const f32* v = &lbl_80471368[(Player_GetFacingByIndex(*(void**)(this_ + 0x110)) ^ 1) * 3];
         vy = v[1];
         vx = v[0];
         i++;
