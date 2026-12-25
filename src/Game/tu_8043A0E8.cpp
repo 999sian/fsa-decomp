@@ -13,9 +13,6 @@ extern const f32 lbl_80543D10;
 #include "JSystem/J2D/J2DPane.h"
 #include "JSystem/J2D/J2DScreen.h"
 #include "JSystem/J2D/J2DPicture.h"
-static inline void menuCorner(J2DPicture* picture, u32 corner, JUtility::TColor color) {
-    picture->mCornerColors[corner].setRGBA(color);
-}
 
 struct FsaMenuNumber {
     u8 unk_0x0[0x118];
