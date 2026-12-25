@@ -3115,15 +3115,8 @@ extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
 extern void* lbl_8053AD30;
-static inline void setRoomTileFlags(char* p, int i, u16 value) {
-    ((RoomArrays*)p)->flags131B8[i] = value;
-}
-static inline void setRoomTileValue(char* p, int i, u8 value) {
-    int slot = i + 0x131DF;
-    p[slot] = value;
-}
-static inline void setRoomByte(char* p, int offset, u8 value) {
-    p[offset] = value;
+static inline void setRoomOwner131A8(char* p, int i, s32 owner) {
+    ((RoomArrays*)p)->owners131A8[i] = owner;
 }
 extern "C" void fn_802DD808(char* p) {
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
