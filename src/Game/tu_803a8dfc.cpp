@@ -3937,7 +3937,6 @@ extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void*);
 extern "C" void* GetSharedArchiveResource(u32,const char*);
 extern "C" void fn_8045B46C(void*,s8,s32,s32,s32);
 extern "C" void __ct__14WaveControllerFlll(void*,s32,s32,s32);
-#pragma opt_propagation off
 extern "C" void* fn_803B6FD8(u8* p) {
  const char* base=(const char*)lbl_80476208;
  f32 b,a,height;
