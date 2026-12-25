@@ -4,6 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "Game/PlayerSwim.h"
 
 
 extern "C" int Player_GetFormation(void*);
