@@ -584,9 +584,9 @@ static inline s32 saveWriteFile(CARDFileInfo* fileInfo, void*& src, s32& size) {
         *(u32*)((u8*)buf0 + 0x1ffc) = chk0;
     }
     {
-        const u16* p = buf1;
-        chk1 = 0;
         s32 sum = 0;
+        chk1 = 0;
+        const u16* p = buf1;
         for (s32 i = 0xffe; i > 0; i--) {
             u16 value = *p++;
             sum += value;
