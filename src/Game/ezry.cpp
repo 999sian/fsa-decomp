@@ -68,7 +68,6 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_804A03B8[];
-#define EZRY_DTOR_LAST
 
 // from src/Game/Fary_SyncEmberEffectPosition.cpp
 // FARY actor cluster, part 4/5. If this->0x290 is set, copies this->0xc/
