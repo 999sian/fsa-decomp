@@ -104,8 +104,8 @@ extern "C" void fn_80154590(void*,f32,f32,f32,f32);
 extern "C" s32 fn_80154510(void*);
 extern "C" s32 fn_801545C0(void*,s32,s32);
 extern "C" f32 fn_80154744();
-extern "C" f32 fn_801544FC(s32);
-extern "C" f32 fn_801544E4(s32);
+extern "C" f32 fn_801544FC(s16);
+extern "C" f32 fn_801544E4(s16);
 extern const f32 lbl_8053E2E0,lbl_8053E2E4,lbl_8053E2E8;
 extern u8 lbl_8053AB90,lbl_8053AB91;
 extern const f32 lbl_8053E29C,lbl_8053E2A0,lbl_8053E2A4,lbl_8053E2A8,lbl_8053E2AC,lbl_8053E2B0,lbl_8053E2B4,lbl_8053E2B8,lbl_8053E2BC,lbl_8053E2C0,lbl_8053E2C4,lbl_8053E2C8,lbl_8053E2CC,lbl_8053E2D0,lbl_8053E2D4;
@@ -839,7 +839,7 @@ extern "C" u8 fn_8022F478(s32);
 extern "C" void fn_80196020(char* this_, s32 idx);
 extern "C" void fn_80192D98(void* this_){u8* self=(u8*)this_;
 JGeometry::TVec3f saved,pos;
-u8 box[16];fn_8018E890(box);u8 hit=0;fn_801546BC(&pos);
+f32 box[4];fn_8018E890(box);u8 hit=0;fn_801546BC(&pos);
 *(s32*)(self+0x108)=10000;
 if(*(u32*)(self+0x90)==31){fn_80192BD8((char*)self);return;}
 if(*(u32*)(self+0x90)==0)fn_8017ECC0();
@@ -1334,7 +1334,407 @@ case 25:
     fn_801546BC(self + 0x3c);
     *(s32*)(self + 0x28c) = 2;
     *(s32*)(self + 0x230) = 26;
+case 26:
+    if (self[0x2a4] == 0) break;
+    if (fn_8018A660() == 0) break;
+    for (s32 player = 0; player < 4; ++player) fn_80230C6C(player);
+    fn_80196D70(&saved.x, (f32*)(self + 0xc));
+    saved.x += lbl_8053E310;
+    saved.y += lbl_8053E314;
+    fn_801F0D20(self, 0x44);
+    Actor_PlaySound(self, 0x400b3, 0);
+    SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c5, 1, 7, 0, 0, 1, lbl_8053E298);
+    for (s32 i = 0; i < 10; i++) SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c7, 1, 7, 0, 0, 1, lbl_8053E298);
+    fn_80119998(getInstance__10ScreenFadeFv(), 60, 0, 2, 0, 1, 0, 0);
+    *(s32*)(self + 0x23c) = 30;
+    *(s32*)(self + 0x240) = 60;
+    *(s32*)(self + 0x318) = -1;
+    *(s32*)(self + 0x31c) = -1;
+    *(s32*)(self + 0x320) = -1;
+    *(s32*)(self + 0x324) = -1;
+    *(s32*)(self + 0x300) = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (Player_IsEnabled(i) && !IsPlayerLinked(i) && GetPlayerRoom(i) == fn_8015461C(self)) {
+            ((s32*)(self + 0x308))[*(s32*)(self + 0x300)] = i;
+            (*(s32*)(self + 0x300))++;
+        }
+    }
+    *(s32*)(self + 0x230) = 27;
+case 27:
+    if (*(s32*)(self + 0x23c) <= 3 && *(s32*)(self + 0x23c) >= 1) {
+        if (*(s32*)(self + 0x23c) == 3 && *(s32*)(self + 0x300) > 1) {
+            for (s32 i = 1; i < *(s32*)(self + 0x300); i++) {
+                fn_80230498(((s32*)(self + 0x308))[i], GetPlayerPosition(((s32*)(self + 0x308))[i - 1]), 0xaf, 0xff, -0x80, -0x80, 1);
+            }
+            fn_80230498(((s32*)(self + 0x308))[0], GetPlayerPosition(((s32*)(self + 0x308))[*(s32*)(self + 0x300) - 1]), 0xaf, 0xff, -0x80, -0x80, 1);
+        }
+        if (*(s32*)(self + 0x23c) == 2 && *(s32*)(self + 0x300) > 0) {
+            fn_80196D70(&saved.x, (f32*)(self + 0xc));
+            s32 k = (f32)*(s32*)(self + 0x300) * fn_80154744();
+            if (k >= *(s32*)(self + 0x300)) k = 0;
+            fn_80196D70((f32*)(self + 0xc), (f32*)GetPlayerPosition(((s32*)(self + 0x308))[k]));
+            fn_8017EC38(box, fn_801826A4(fn_8015461C(self)));
+            if (*(f32*)(self + 0x10) < box[1] + lbl_8053E2E0) *(f32*)(self + 0x10) = box[1] + lbl_8053E2E0;
+            if (*(f32*)(self + 0x10) > box[3] - lbl_8053E2E0) *(f32*)(self + 0x10) = box[3] - lbl_8053E2E0;
+            if (*(f32*)(self + 0xc) < box[0] + lbl_8053E2E0) *(f32*)(self + 0xc) = box[0] + lbl_8053E2E0;
+            if (*(f32*)(self + 0xc) > box[2] - lbl_8053E2E0) *(f32*)(self + 0xc) = box[2] - lbl_8053E2E0;
+            fn_80230498(((s32*)(self + 0x308))[k], &saved, 0xaf, 0xff, -0x80, -0x80, 1);
+        }
+        if (*(s32*)(self + 0x23c) == 1) {
+            for (s32 i = 0; i < 4; i++) {
+                if (IsPlayerLinked(i) && GetPlayerRoom(i) == fn_8015461C(self) && GetPlayerLinkTargetIndex(i) >= 0) {
+                    fn_80230498(i, GetPlayerPosition(GetPlayerLinkTargetIndex(i)), 0xaf, 0xff, -0x80, -0x80, 1);
+                }
+            }
+        }
+        void* emitter = *(void**)(self + 0x328);
+        if (emitter) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), emitter);
+            *(void**)(self + 0x328) = 0;
+        }
+        emitter = *(void**)(self + 0x32c);
+        if (emitter) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), emitter);
+            *(void**)(self + 0x32c) = 0;
+        }
+    }
+    if (*(s32*)(self + 0x240) != 0) break;
+    fn_8018A63C();
+    self[0x2a6] = 0;
+    *(s32*)(self + 0x28c) = 7;
+    *(s32*)(self + 0x230) = 28;
     break;
+case 28:
+    if (*(s32*)(self + 0x25c) == 6 && *(s32*)(self + 0x294) < 0) {
+        fn_80196D70(&saved.x, (f32*)(self + 0x2c4));
+        *(s32*)(self + 0x294) = fn_80154310('GNON', fn_8015461C(self), &saved, 30, -1, -1);
+        if (*(s32*)(self + 0x294) < 0) break;
+        u8* child = (u8*)fn_8015445C(*(s32*)(self + 0x294));
+        if (!child) {
+            *(s32*)(self + 0x294) = -1;
+            break;
+        }
+        Actor_PlaySound(self, 0x400b4, 0);
+        self[0x2a5] = 1;
+        fn_801546BC(self + 0x2d0);
+        *(s32*)(child + 0x25c) = 0x1000;
+        *(s16*)(child + 0x2b6) = 0x1000;
+        *(s32*)(child + 0x294) = fn_801545E8(self);
+    }
+    if (self[0x2a4] != 1) break;
+    *(s16*)(self + 0x2b6) = fn_8015465C(*(f32*)(self + 0x2dc) - *(f32*)(self + 0xc), *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10));
+    *(s32*)(self + 0x250) = 50;
+    *(s32*)(self + 0x230) = 3;
+    break;
+case 29: {
+    *(s32*)(self + 0x264) = 0;
+    fn_801546BC(self + 0x2b8);
+    fn_801546BC(self + 0x3c);
+    f32 scale[3];
+    fn_80196D70((f32*)(self + 0x2d0), fn_80196D60(scale, lbl_8053E298, lbl_8053E298, lbl_8053E298));
+    *(s32*)(self + 0x28c) = 8;
+    *(s32*)(self + 0x230) = 30;
+}
+case 30:
+    if (self[0x2a4] != 1) break;
+    *(s32*)(self + 0x240) = 0;
+    *(s16*)(self + 0x2b6) = fn_8015465C(*(f32*)(self + 0x2dc) - *(f32*)(self + 0xc), *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10));
+    *(s32*)(self + 0x230) = 3;
+    break;
+case 31:
+    if (!*(s32*)(self + 0x328)) *(s32*)(self + 0x328) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1cf, 1, 7, 0, 0, 1, lbl_8053E298);
+    if (!*(s32*)(self + 0x32c)) *(s32*)(self + 0x32c) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1d0, 1, 7, 0, 0, 1, lbl_8053E298);
+    if (!*(s32*)(self + 0x328) || !*(s32*)(self + 0x32c)) break;
+    if (*(u32*)(self + 0x90) != 14) *(u16*)(self + 0x2b6) += ((*(u32*)(self + 0x90) - 10) & 0xf) << 12;
+    *(f32*)(self + 0x3c) = lbl_8053E2C4 * fn_801544FC(*(s16*)(self + 0x2b6));
+    *(f32*)(self + 0x40) = lbl_8053E2C4 * fn_801544E4(*(s16*)(self + 0x2b6));
+    fn_80196D70((f32*)(self + 0x2b8), (f32*)(self + 0x3c));
+    *(s32*)(self + 0x268) = -1;
+    *(s32*)(self + 0x238) = 20;
+    *(s32*)(self + 0x234) = 100;
+    *(s32*)(self + 0x230) = 32;
+    UpdateEmitterPosition(*(s32*)(self + 0x328), self + 0xc, 1, 7, 1);
+    UpdateEmitterPosition(*(s32*)(self + 0x32c), self + 0xc, 1, 7, 1);
+    if (*(u32*)(self + 0x90) == 14) {
+        if (fn_801F2B7C(self, fn_80154510(self), -1, 7)) *(s32*)(self + 0x234) = 0;
+        else if (fn_801F2A10(self, -1, -1, 1, 1)) *(s32*)(self + 0x234) = 0;
+        else if (fn_801F6758(self + 0xc, fn_8015461C(self), lbl_8053E29C)) *(s32*)(self + 0x234) = 0;
+    }
+case 32: {
+    f32 hitBox[4];
+    f32 offset2[2];
+    fn_801546F4(hitBox, self + 0x60);
+    fn_80196D24(offset2, *(f32*)(self + 0xc), *(f32*)(self + 0x10));
+    fn_80154558(&hitBox[0], offset2);
+    fn_80154558(&hitBox[2], offset2);
+    s32 player = fn_8023B004(hitBox, *(s32*)(self + 4));
+    if (player >= 0) {
+        fn_80196020((char*)self, player);
+        *(s32*)(self + 0x268) = player;
+        break;
+    }
+    if (*(s32*)(self + 0x238) == 0) hit = fn_801545C0(self, 0, 0);
+    if (hit == 0 && *(s32*)(self + 0x234) != 0) break;
+    for (s32 i = 0; i < 5; i++) {
+        if (((void**)(self + 0x328))[i]) {
+            fn_8017EAB4(((void**)(self + 0x328))[i]);
+            ((void**)(self + 0x328))[i] = 0;
+        }
+    }
+    *(s32*)(self + 0x328) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x57, 1, 7, 0, 0, 1, lbl_8053E298);
+    *(s32*)(self + 0x32c) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1cc, 1, 7, 0, 0, 1, lbl_8053E298);
+    *(s32*)(self + 0x330) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1cd, 1, 7, 0, 0, 1, lbl_8053E298);
+    Actor_PlaySound(self, 0x50002, 0);
+    *(f32*)(self + 0x2a8) = lbl_8053E298;
+    *(s32*)(self + 0x234) = 50;
+    *(s32*)(self + 0x230) = 34;
+    break;
+}
+case 33:
+    fn_80196020((char*)self, *(s32*)(self + 0x268));
+    break;
+case 34:
+    if (*(s32*)(self + 0x234) == 0) ApproachClamped(self + 0x2a8, lbl_8053E278, lbl_8053E2D0, lbl_8053E2D0);
+    if (*(char**)(self + 0x328)) fn_80196D18(*(char**)(self + 0x328), *(f32*)(self + 0x2a8), *(f32*)(self + 0x2a8));
+    if (*(char**)(self + 0x32c)) fn_80196D18(*(char**)(self + 0x32c), *(f32*)(self + 0x2a8), *(f32*)(self + 0x2a8));
+    if (*(char**)(self + 0x330)) fn_80196D18(*(char**)(self + 0x330), *(f32*)(self + 0x2a8), *(f32*)(self + 0x2a8));
+    if (*(f32*)(self + 0x2a8) < lbl_8053E2D0) {
+        for (s32 i = 0; i < 5; i++) {
+            if (((void**)(self + 0x328))[i]) {
+                fn_8017EAB4(((void**)(self + 0x328))[i]);
+                ((void**)(self + 0x328))[i] = 0;
+            }
+        }
+        fn_8018A598(self, 0);
+    }
+    break;
+case 35:
+    *(s32*)(self + 0x264) = *(u32*)(self + 0x90) - 20;
+    for (s32 i = 0; i < 4; i++) {
+        if (!((s32*)(self + 0x328))[i]) ((s32*)(self + 0x328))[i] = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, ((u16*)lbl_804A2318)[(*(u32*)(self + 0x90) - 20) * 4 + i], 1, 7, 0, 0, 1, lbl_8053E298);
+    }
+    *(s32*)(self + 0x234) = 40;
+    *(s32*)(self + 0x230) = 36;
+case 36: {
+    fn_80196D70((f32*)(self + 0xc), (f32*)(self + 0x2dc));
+    *(f32*)(self + 0xc) += *(f32*)(self + 0x2f4) * fn_801544FC(*(s16*)(self + 0x2b6));
+    *(f32*)(self + 0x10) += *(f32*)(self + 0x2f4) * fn_801544E4(*(s16*)(self + 0x2b6));
+    for (s32 i = 0; i < 4; i++) UpdateEmitterPosition(((s32*)(self + 0x328))[i], self + 0xc, 1, 7, 1);
+    ApproachClamped(self + 0x2f4, lbl_8053E29C, lbl_8053E300, lbl_8053E2F4);
+    *(u16*)(self + 0x2b6) += 0x1000;
+    if (*(s32*)(self + 0x234) != 0) break;
+    s32 n = *(s32*)(self + 0x294);
+    if (n < 0) n = 0;
+    if (n == 0) Actor_PlaySound(self, 0x50001, 0);
+    *(s16*)(self + 0x2b6) = fn_8015465C(*(f32*)(self + 0x2e8) - *(f32*)(self + 0xc), *(f32*)(self + 0x2ec) - *(f32*)(self + 0x10));
+    *(u16*)(self + 0x2b6) += 0x2000 - (n << 12);
+    *(f32*)(self + 0x2b8) = lbl_8053E31C * fn_801544FC(*(s16*)(self + 0x2b6));
+    *(f32*)(self + 0x2bc) = lbl_8053E31C * fn_801544E4(*(s16*)(self + 0x2b6));
+    *(s32*)(self + 0x234) = 200;
+    Actor_PlaySound(self, 0x5001e, 0);
+    *(s32*)(self + 0x230) = 37;
+}
+case 37: {
+    if (*(s32*)(self + 0x234) == 0 || lbl_8053AB90 == 1) {
+        fn_801546BC(self + 0x2b8);
+        fn_801546BC(self + 0x3c);
+        *(s32*)(self + 0x230) = 39;
+        break;
+    }
+    fn_80154590(self + 0x60, lbl_8053E320, lbl_8053E320, lbl_8053E324, lbl_8053E324);
+    for (s32 i = 0; i < 4; i++) {
+        s32 p = fn_801F285C(self, 0, 0, 1, i);
+        fn_80154590(self + 0x60, lbl_8053E328, lbl_8053E328, lbl_8053E32C, lbl_8053E32C);
+        if (p >= 0) {
+            if (*(s32*)(self + 0x264) == p || (IsPlayerLinked(p) && *(s32*)(self + 0x264) == GetPlayerLinkTargetIndex(p))) {
+                *(u16*)(self + 0x94) = 1;
+                *(f32*)(self + 0x3c) = lbl_8053E2C4 * fn_801544FC(-0x8000);
+                *(f32*)(self + 0x40) = lbl_8053E2C4 * fn_801544E4(-0x8000);
+                fn_80196D70((f32*)(self + 0x2b8), (f32*)(self + 0x3c));
+                Actor_PlaySound(self, 0x30037, 0);
+                *(s32*)(self + 0x234) = 100;
+                *(s32*)(self + 0x230) = 38;
+            } else {
+                fn_801546BC(self + 0x2b8);
+                fn_801546BC(self + 0x3c);
+                *(s32*)(self + 0x230) = 39;
+            }
+            break;
+        }
+    }
+    fn_801F2B20(self, 0);
+    if (*(s32*)(self + 0x2f8) >= 0) {
+        void* child = fn_8015445C(*(s32*)(self + 0x2f8));
+        if (child) {
+            f32 dx = fn_801544DC(child)[0] - *(f32*)(self + 0xc);
+            f32 dy = fn_801544DC(child)[1] - *(f32*)(self + 0x10);
+            if (fn_80154378(dx * dx + dy * dy) < lbl_8053E32C) {
+                fn_801546BC(self + 0x2b8);
+                fn_801546BC(self + 0x3c);
+                *(s32*)(self + 0x230) = 39;
+                break;
+            }
+        }
+    }
+    if (fn_801F2B7C(self, fn_80154510(self), -1, 6)) {
+        *(s32*)(self + 0x234) = 0;
+        fn_801546BC(self + 0x2b8);
+        fn_801546BC(self + 0x3c);
+        *(s32*)(self + 0x230) = 39;
+        break;
+    }
+    for (s32 i = 0; i < 4; i++) UpdateEmitterPosition(((s32*)(self + 0x328))[i], self + 0xc, 1, 7, 1);
+    break;
+}
+case 38: {
+    if (*(f32*)(self + 0x54) > lbl_8053E2D0) {
+        ApproachClamped(self + 0x54, lbl_8053E278, lbl_8053E2D0, lbl_8053E2D8);
+        *(f32*)(self + 0x58) = *(f32*)(self + 0x54);
+        *(f32*)(self + 0x5c) = *(f32*)(self + 0x54);
+    }
+    for (s32 i = 0; i < 4; i++) UpdateEmitterPosition(((s32*)(self + 0x328))[i], self + 0xc, 1, 7, 1);
+    u16 stage = *(u16*)(self + 0x94);
+    if (stage != 0 && *(s32*)(self + 0x234) != 0 && lbl_8053AB90 != 1) break;
+    if (stage == 0) {
+        SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0xff, 1, 7, 0, 0, 1, lbl_8053E330);
+        SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x100, 1, 7, 0, 0, 1, lbl_8053E330);
+        SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x101, 1, 7, 0, 0, 1, lbl_8053E330);
+    }
+    fn_801546BC(self + 0x2b8);
+    fn_801546BC(self + 0x3c);
+    *(s32*)(self + 0x230) = 39;
+    break;
+}
+case 39:
+    if (*(f32*)(self + 0x54) > lbl_8053E2D0) {
+        ApproachClamped(self + 0x54, lbl_8053E278, lbl_8053E2D0, lbl_8053E2D8);
+        *(f32*)(self + 0x58) = *(f32*)(self + 0x54);
+        *(f32*)(self + 0x5c) = *(f32*)(self + 0x54);
+        for (s32 i = 0; i < 4; i++) {
+            UpdateEmitterPosition(((s32*)(self + 0x328))[i], self + 0xc, 1, 7, 1);
+            fn_80196CF4(((char**)(self + 0x328))[i], (GnonVec*)(self + 0x54));
+        }
+        break;
+    }
+    for (s32 i = 0; i < 5; i++) {
+        if (((void**)(self + 0x328))[i]) {
+            fn_8017EAB4(((void**)(self + 0x328))[i]);
+            ((void**)(self + 0x328))[i] = 0;
+        }
+    }
+    fn_8018A598(self, 0);
+    break;
+case 40:
+    if (fn_8022F478(*(s32*)(self + 0x25c))) break;
+    if (GetPlayerRoom(*(s32*)(self + 0x25c)) != fn_8015461C(self)) break;
+    if (fn_8022D75C(*(s32*)(self + 0x25c)) == 1) break;
+    *(s32*)(self + 0x260) = 0;
+    *(s32*)(self + 0x264) = 0;
+    *(s32*)(self + 0x238) = 0;
+    *(s32*)(self + 0x318) = -1;
+    *(s32*)(self + 0x31c) = -1;
+    *(s32*)(self + 0x320) = -1;
+    *(s32*)(self + 0x324) = -1;
+    *(s32*)(self + 0x230) = 41;
+case 41: {
+    if (*(s32*)(self + 0x264) >= 5 || lbl_8053AB91 == 1) {
+        fn_8022CA6C(*(s32*)(self + 0x25c), 5, 0);
+        s32 p = *(s32*)(self + 0x25c);
+        if (fn_802317F0(*(s32*)(self + 0x25c), lbl_80539FE8, GetPlayerPosition(p), &sPlayerTargets[p], 6)) {
+            for (s32 i = 0; i < 4; i++) {
+                if (((s32*)(self + 0x318))[i] >= 0) {
+                    void* bomb = fn_8015445C(((s32*)(self + 0x318))[i]);
+                    if (bomb) fn_8018A598(bomb, 0);
+                }
+            }
+            *(s32*)(self + 0x230) = 40;
+        }
+        break;
+    }
+    if (*(s32*)(self + 0x238) != 0) break;
+    for (s32 i = 0; i < 4; i++) {
+        if (*(s32*)(self + 0x260) < 4) {
+            if (((s32*)(self + 0x318))[i] == -1) {
+                fn_80196D70(&saved.x, (f32*)(self + 0xc));
+                if (*(s32*)(self + 0x264) >= 4) *(s32*)(self + 0x260) = 4;
+                saved.x += lbl_804A2370[*(s32*)(self + 0x260)][0];
+                saved.y += lbl_804A2370[*(s32*)(self + 0x260)][1];
+                ((s32*)(self + 0x318))[i] = fn_80154310(lbl_804A2348[*(s32*)(self + 0x260)], fn_8015461C(self), &saved, lbl_804A235C[*(s32*)(self + 0x260)], -1, -1);
+                if (((s32*)(self + 0x318))[i] >= 0) {
+                    fn_80154310('HBMB', fn_8015461C(self), &saved, 11, -1, -1);
+                    if (++*(s32*)(self + 0x260) > 5) *(s32*)(self + 0x260) = 5;
+                }
+            }
+        } else if (((s32*)(self + 0x318))[i] >= 0 && !fn_8015445C(((s32*)(self + 0x318))[i])) {
+            ((s32*)(self + 0x318))[i] = -1;
+            if (++*(s32*)(self + 0x264) >= 4) *(s32*)(self + 0x260) = 3;
+        }
+    }
+    *(s32*)(self + 0x238) = 8;
+    break;
+}
+case 42:
+    *(u16*)(self + 0x2b4) += 0x900;
+    Actor_PlaySound(self, 0x30055, 0);
+    fn_801F2B7C(self, fn_80154510(self), -1, 3);
+    ApproachClamped(self + 0x3c, *(f32*)(self + 0x2b8), lbl_8053E300, lbl_8053E2F4);
+    ApproachClamped(self + 0x40, *(f32*)(self + 0x2bc), lbl_8053E300, lbl_8053E2F4);
+    pos.x = lbl_8053E31C * fn_801544FC(*(s16*)(self + 0x2b6));
+    pos.y = lbl_8053E31C * fn_801544E4(*(s16*)(self + 0x2b6));
+    fn_80196D70((f32*)(self + 0x2b8), &pos.x);
+    ApproachClamped(self + 0x2a8, lbl_8053E334, lbl_8053E338, lbl_8053E2F8);
+    *(s32*)(self + 0x25c) += (s32)*(f32*)(self + 0x2a8);
+    *(u16*)(self + 0x2b6) += (s32)*(f32*)(self + 0x2a8);
+    fn_80196D70(&saved.x, (f32*)(self + 0xc));
+    saved.x += lbl_8053E33C * fn_801544FC((s16)(*(u16*)(self + 0x2b4) + 0xa000));
+    saved.y += lbl_8053E33C * fn_801544E4((s16)(*(u16*)(self + 0x2b4) + 0xa000));
+    if (*(s32*)(self + 0x238) == 0) {
+        if (!fn_801F6758(&saved, *(s32*)(self + 4), lbl_8053E29C)) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
+        *(s32*)(self + 0x238) = 1;
+    }
+    if (*(s32*)(self + 0x25c) > 0xc000) {
+        *(s32*)(self + 0x25c) = 0;
+        *(s32*)(self + 0x230) = 43;
+    }
+    break;
+case 43: {
+    *(u16*)(self + 0x2b4) += 0x900;
+    Actor_PlaySound(self, 0x30055, 0);
+    fn_80196D70(&saved.x, (f32*)(self + 0xc));
+    saved.x += lbl_8053E33C * fn_801544FC((s16)(*(u16*)(self + 0x2b4) + 0xa000));
+    saved.y += lbl_8053E33C * fn_801544E4((s16)(*(u16*)(self + 0x2b4) + 0xa000));
+    if (*(s32*)(self + 0x238) == 0) {
+        if (!fn_801F6758(&saved, *(s32*)(self + 4), lbl_8053E29C)) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
+        *(s32*)(self + 0x238) = 1;
+    }
+    fn_801F2B7C(self, fn_80154510(self), -1, 3);
+    ApproachClamped(self + 0x3c, *(f32*)(self + 0x2b8), lbl_8053E300, lbl_8053E2F4);
+    ApproachClamped(self + 0x40, *(f32*)(self + 0x2bc), lbl_8053E300, lbl_8053E2F4);
+    u8* child = (u8*)fn_8015445C(*(s32*)(self + 0x294));
+    if (!child) break;
+    f32 dx = *(f32*)(child + 0x2c4) - *(f32*)(self + 0xc);
+    f32 dy = *(f32*)(child + 0x2c8) - *(f32*)(self + 0x10);
+    s32 childState = *(s32*)(child + 0x230);
+    if ((childState == 4 || childState == 6 || childState == 9) && fn_80154378(dx * dx + dy * dy) < lbl_8053E2A8) *(s32*)(child + 0x230) = 29;
+    *(s16*)(self + 0x2b6) = fn_8015465C(dx, dy);
+    pos.x = lbl_8053E31C * fn_801544FC(*(s16*)(self + 0x2b6));
+    pos.y = lbl_8053E31C * fn_801544E4(*(s16*)(self + 0x2b6));
+    fn_80196D70((f32*)(self + 0x2b8), &pos.x);
+    if (fn_80154378(dx * dx + dy * dy) > lbl_8053E340) break;
+    if (*(s32*)(child + 0x230) != 30) break;
+    *(s32*)(child + 0x264) = 1;
+    void* emitter = *(void**)(self + 0x328);
+    if (emitter) {
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), emitter);
+        *(void**)(self + 0x328) = 0;
+    }
+    *(s32*)(child + 0x25c) = 3;
+    *(s32*)(child + 0x234) = 0;
+    *(s32*)(child + 0x260) = 3;
+    *(s32*)(child + 0x238) = 0;
+    fn_8018A598(self, 0);
+    break;
+}
 }
 }
 
