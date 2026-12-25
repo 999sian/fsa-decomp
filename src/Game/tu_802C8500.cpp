@@ -128,9 +128,13 @@ public:
     virtual bool s54(f32 a, f32 b, f32 c);
     virtual void s58();
 };
-static inline u8 isRoomDone(s32 room, u8* mgr) {
-    return (mgr + 0x10000)[room + 0x31df];
-}
+struct RoomRecord {
+    u8 pad0[0x131df];
+    u8 roomDone[0x10];  // 0x131df
+
+    inline bool isRoomDone(s32 room) { return roomDone[room]; }
+    inline u8 getRoomDone(s32 room) { return roomDone[room]; }
+};
 
 static inline bool useKey(u8* p, u8* key) {
     if (!fn_802C1970(key, *(s32*)(p + 4), p + 0xc)) {
