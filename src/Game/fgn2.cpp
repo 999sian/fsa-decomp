@@ -1362,12 +1362,8 @@ extern "C" void fn_8018A070(char* this_) {
     *(u8*)(this_ + 0x196) = 1;
     *(u32*)(this_ + 0x26c) = 0;
     *(f32*)(this_ + 0x2ac) = 0.0f;
-    *(f32*)(this_ + 0x2b8) = 0.0f;
-    *(f32*)(this_ + 0x2b4) = 0.0f;
-    *(f32*)(this_ + 0x2b0) = 0.0f;
-    *(f32*)(this_ + 0x44) = 0.0f;
-    *(f32*)(this_ + 0x40) = 0.0f;
-    *(f32*)(this_ + 0x3c) = 0.0f;
+    *(f32*)(this_ + 0x2b0) = *(f32*)(this_ + 0x2b4) = *(f32*)(this_ + 0x2b8) = 0.0f;
+    *(f32*)(this_ + 0x3c) = *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x44) = 0.0f;
     for (s32 n = 0; n < 4; n++) {
         ((Handles_fgn2*)this_)->a[n] = 0;
         ((Handles_fgn2*)this_)->b[n] = 0;
