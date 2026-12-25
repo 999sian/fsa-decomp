@@ -58,25 +58,27 @@ static inline void setDrawRotation(Mtx m, f32& angle, f32& scale) {
 
 extern "C" void Actor_DrawSprite(Actor* a, void* p2, s32 idx, u8* ids, s32 p5, f32 f6, f32 f7);
 extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+// Draws the carrot sprite (enemy_both2_sob.bin, frame 0x2aa) rotated by its angle and scaled, on the
+// TV and the GBA; it blinks while its lifetime is short and is hidden once collected and shown.
 extern "C" void Carrot_Draw(Actor* this_) {
-    u8* p=(u8*)this_;
-    if(*(s32*)(p+0x230)==4 && *(s32*)(p+0x260)==0) return;
+    Carrot* carrot = (Carrot*)this_;
+    if (carrot->state == Carrot::Collected && carrot->displayTimer == 0) return;
     DrawRec rec;
-    Mtx m;
-    s32 mode=7;
-    rec.b2d=1;
-    PSMTXIdentity(m);
-    f32 angle=*(f32*)(p+0x268);
-    f32 scale=*(f32*)(p+0x26c);
-    setDrawRotation(m,angle,scale);
-    rec.w18=m;
-    s32 state=*(s32*)(p+0x230);
-    if(state==3) mode=-1;
-    if(state==0 || state==3 || state==4) {
-        if(*(s32*)(p+0x24c)<0x100 && (*(s32*)(p+0x24c)&2)) return;
-        if(state==4) rec.b1d=3;
-        Actor_DrawSprite(this_,sCarrotSobName,0x2aa,rec.ids,mode,lbl_8054243C,lbl_8054243C);
-        Actor_SyncSpriteToGba(*(void**)(p+0x198),*(s32*)(p+4),p+0xc,0x2aa,0,2,-1,0,0,0);
+    Mtx mtx;
+    s32 mode = 7;
+    rec.b2d = 1;
+    PSMTXIdentity(mtx);
+    f32 angle = carrot->angle;
+    f32 scale = carrot->scale;
+    setDrawRotation(mtx, angle, scale);
+    rec.w18 = mtx;
+    s32 state = carrot->state;
+    if (state == Carrot::Shrinking) mode = -1;
+    if (state == Carrot::Available || state == Carrot::Shrinking || state == Carrot::Collected) {
+        if (carrot->lifetime < 0x100 && (carrot->lifetime & 2)) return;
+        if (state == Carrot::Collected) rec.b1d = 3;
+        Actor_DrawSprite(this_, sCarrotSobName, 0x2aa, rec.ids, mode, lbl_8054243C, lbl_8054243C);
+        Actor_SyncSpriteToGba(*(void**)((u8*)carrot + 0x198), *(s32*)((u8*)carrot + 4), (u8*)carrot + 0xc, 0x2aa, 0, 2, -1, 0, 0, 0);
     }
 }
 
