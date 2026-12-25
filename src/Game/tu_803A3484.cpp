@@ -522,7 +522,7 @@ struct TSysObj {
     virtual void m7();
 };
 #pragma opt_common_subs off
-extern "C" u8* fn_803A56C4(u8* p, s16 n) {
+extern "C" u8* TitleScreen_dtor(u8* p, s16 n) {
     if (p != NULL) {
         *(void**)p = lbl_804AF820;
         getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
