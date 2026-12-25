@@ -23,11 +23,11 @@ static inline f32 fsaRotY(const f32 x, const f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
-static inline f32 fsaRotXsc(f32 x, f32 y, f32 s, f32 c) {
-    return x * c - y * s;
+static inline f32 fsaRotXi(f32 x, f32 y, u32 idx) {
+    return x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx];
 }
-static inline f32 fsaRotYsc(f32 x, f32 y, f32 s, f32 c) {
-    return x * s + y * c;
+static inline f32 fsaRotYi(f32 x, f32 y, u32 idx) {
+    return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
 static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
     GXPosition3f32(cx + fsaRotX(x, y, a), z + (cy + fsaRotY(x, y, a)), z);
