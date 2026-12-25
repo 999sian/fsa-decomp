@@ -28,7 +28,7 @@ extern "C" u16 getMapTileId(f32* pos, s32 p2);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" void* GetAreaManager(void);
-struct Tu320RoomMgr { u8 flag(u32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 mFlags[1]; };
+struct Tu320RoomMgr { u8 flag(u32 i) { return mFlags[i]; } u8 isSet(s32 i) const { return mFlags[i] != 0; } u8 pad[0x131df]; u8 mFlags[1]; };
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void ReleaseEmitter(void*);
