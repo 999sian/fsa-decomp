@@ -1974,7 +1974,7 @@ extern "C" void* fn_80426DEC(u8* this_) {
     for (s32 i = 0; i < 4; i++, screens += 4) {
         *(J2DScreen**)(screens + 8) = new J2DScreen();
         setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 8), "main_hubuki.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
-        *(u8**)(screens + 0x2c) = hudCtorScreen();
+        *(J2DScreen**)(screens + 0x2c) = new J2DScreen();
         setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 0x2c), "main_diving.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x20));
     }
     *(u8**)(p + 0x18) = hudCtorScreen();
