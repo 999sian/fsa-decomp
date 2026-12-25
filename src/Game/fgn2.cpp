@@ -1016,12 +1016,8 @@ extern "C" void fn_80187530(char* this_) {
         break;
     case 30:
         *(u16*)(this_ + 0x94) &= 3;
-        {
-            const u16 (*table)[2] = (const u16 (*)[2])(tbl + 0x90);
-            *(s32*)(this_ + 0x2f4) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][0], lbl_8053E020, 1, 2, 0, 0, 1);
-            table = (const u16 (*)[2])(tbl + 0x90);
-            *(s32*)(this_ + 0x304) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][1], lbl_8053E020, 1, 2, 0, 0, 1);
-        }
+        *(s32*)(this_ + 0x2f4) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2OrbEffects[*(u16*)(this_ + 0x94)][0], lbl_8053E020, 1, 2, 0, 0, 1);
+        *(s32*)(this_ + 0x304) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2OrbEffects[*(u16*)(this_ + 0x94)][1], lbl_8053E020, 1, 2, 0, 0, 1);
         *(s32*)(this_ + 0x230) = 0x1f;
     case 31:
         if (*(char**)(this_ + 0x2f4) != 0) {
