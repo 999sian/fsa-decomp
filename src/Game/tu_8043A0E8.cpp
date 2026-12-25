@@ -1646,7 +1646,6 @@ static inline void menuSetFont(J2DPane* pane, JUTFont* font) {
 #pragma opt_strength_reduction on
 extern "C" void* fn_8043F504(u8* self) {
     const char* const names = (const char*)lbl_8048F710;
-    JUTFont* font;
     u8* slot;
     const ResTIMG* image;
     *(u8**)self = lbl_804B1920;
@@ -1719,10 +1718,8 @@ extern "C" void* fn_8043F504(u8* self) {
     *(f32*)(self + 0xec) = (*(J2DScreen**)(self + 0x8))->search(0x507730313031ULL)->getBounds()->i.x;
     *(f32*)(self + 0xf0) = (*(J2DScreen**)(self + 0x8))->search(0x507730313031ULL)->getBounds()->i.y;
     *(f32*)(self + 0xf4) = lbl_80543C88; *(f32*)(self + 0xf8) = lbl_80543C88; self[0x10d] = 0;
-    font = *(JUTFont**)(gMsgMgr + 0x154);
-    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546d6d743032ULL))->setFont(font);
-    font = *(JUTFont**)(gMsgMgr + 0x154);
-    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546d6d743031ULL))->setFont(font);
+    menuSetFont((*(J2DScreen**)(self + 0x4))->search(0x546d6d743032ULL), menuGetFont());
+    menuSetFont((*(J2DScreen**)(self + 0x4))->search(0x546d6d743031ULL), menuGetFont());
     for (s32 i = 0; i < 12; i++) {
         ((FsaMenuPanes*)self)->panes[i] = new MenuPaneState();
     }
