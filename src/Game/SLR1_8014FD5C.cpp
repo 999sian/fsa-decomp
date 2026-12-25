@@ -247,6 +247,12 @@ extern "C" s32 Player_GetFacingByIndex(s32 player);
 extern "C" u8 fn_801F6758(void* pos, s32 room, f32 margin);
 extern "C" void detach__5ActorFv(Actor*);
 extern "C" s32 fn_80154310(u32 type, u32 owner, const Vec* position, u32 parameter, s32 arg6, s32 arg7);
+extern "C" void fn_801544D0(Actor* actor, u32 value);
+extern "C" u8 fn_802DEB58(void);
+extern "C" s32 fn_801544AC(const Actor* actor);
+extern "C" void fn_8015449C(Actor* actor);
+extern "C" u32 fn_801544C8(const Actor* actor);
+extern "C" void fn_80154490(Actor* actor);
 extern const f32 lbl_8053D2CC, lbl_8053D2D0, lbl_8053D2D4, lbl_8053D2D8, lbl_8053D2DC, lbl_8053D2E0, lbl_8053D2E4;
 extern "C" void fn_80150284(Actor* actor)
 {
@@ -871,12 +877,167 @@ extern "C" void fn_80150284(Actor* actor)
             }
         }
         break;
-    case 7: break;
-    case 8: break;
-    case 9: break;
-    case 10: break;
-    case 11: break;
-    case 12: break;
+    case 7:
+        *(s32*)(base + 0x248) = 300;
+        *(s32*)(base + 0x24c) = 0;
+        *(s32*)(base + 0x230) = 8;
+    case 8:
+        if (moved) {
+            fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x3c));
+            *(u16*)(base + 0x29e) = DirectionToAngle(*(u32*)(base + 0x98));
+            *(s32*)(base + 0x24c) = 40;
+            if (*(s32*)(base + 0x264) == 0) {
+                if (fn_80154744() < lbl_8053D2B0) {
+                    *(u16*)(base + 0x29e) -= 0x4000;
+                } else {
+                    *(u16*)(base + 0x29e) += 0x4000;
+                }
+                *(s32*)(base + 0x264) += 1;
+            } else {
+                *(s32*)(base + 0x264) = 0;
+                *(u16*)(base + 0x29e) += 0x8000;
+            }
+            *(s32*)(base + 0x238) = 8;
+        }
+        if (*(s32*)(base + 0x24c) == 0) {
+            *(u16*)(base + 0x29e) = angle + 0x8000;
+            *(s32*)(base + 0x264) = 0;
+        }
+        *(s32*)(base + 0x98) = ClassifyBamAngleToQuadrant(*(u16*)(base + 0x29e));
+        *(f32*)(base + 0x2ac) = lbl_8053D268 * fn_801544FC(*(s16*)(base + 0x29e));
+        *(f32*)(base + 0x2b0) = lbl_8053D268 * fn_801544E4(*(s16*)(base + 0x29e));
+        fn_80154558((JGeometry::TVec2<f32>*)&box, &pos2);
+        fn_80154558((JGeometry::TVec2<f32>*)&box + 1, &pos2);
+        fn_80154528(&box, &v68);
+        if (*(s32*)(base + 0x248) != 0 && !fn_801F6758(base + 0xc, fn_8015461C(actor), lbl_8053D2CC)) break;
+        fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+        fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x3c));
+        *(s32*)(base + 0x238) = 2;
+        *(s32*)(base + 0x23c) = 30;
+        if (*(s32*)(base + 0x248) == 0) {
+            *(s32*)(base + 0x230) = 10;
+        } else {
+            *(s32*)(base + 0x230) = 9;
+        }
+        for (s32 i = 0; i < 4; ++i) {
+            if (*(s32*)(base + 0x98) == ((const s32*)table)[i]) {
+                *(s32*)(base + 0x258) = i;
+                break;
+            }
+        }
+        break;
+    case 9:
+        if (*(s32*)(base + 0x238) == 0) {
+            *(s32*)(base + 0x238) = 2;
+            *(s32*)(base + 0x98) = ((const s32*)table)[*(s32*)(base + 0x258)];
+            *(s32*)(base + 0x258) += 1;
+            *(s32*)(base + 0x258) &= 3;
+            *(s32*)(base + 0x274) = ((const s32*)(table + 0x48))[*(s32*)(base + 0x98) * 8];
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                *(s32*)(base + 0x274) = *(s32*)(base + 0x98) * 4;
+            }
+        }
+        if (*(s32*)(base + 0x23c) == 0) {
+            ApproachClamped((f32*)(base + 0x58), lbl_8053D2D0, lbl_8053D294, lbl_8053D290);
+            ApproachClamped((f32*)(base + 0x54), lbl_8053D258, lbl_8053D294, lbl_8053D2D4);
+            if (*(f32*)(base + 0x54) < lbl_8053D2D4) {
+                detach__5ActorFv(actor);
+            }
+        }
+        break;
+    case 10:
+        if (*(s32*)(base + 0x238) == 0) {
+            *(s32*)(base + 0x238) = 2;
+            *(s32*)(base + 0x98) = ((const s32*)table)[*(s32*)(base + 0x258)];
+            *(s32*)(base + 0x258) += 1;
+            *(s32*)(base + 0x258) &= 3;
+            *(s32*)(base + 0x274) = ((const s32*)(table + 0x48))[*(s32*)(base + 0x98) * 8];
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                *(s32*)(base + 0x274) = *(s32*)(base + 0x98) * 4;
+            }
+        }
+        if (*(s32*)(base + 0x23c) == 0) {
+            fn_80154310('HBMB', fn_8015461C(actor), (const Vec*)(base + 0xc), 7, -1, -1);
+            detach__5ActorFv(actor);
+        }
+        break;
+    case 11:
+        if (*(s32*)(base + 0x2a4) >= 0 && *(s32*)(base + 0x27c) == 1) {
+            *(s32*)(base + 0x230) = 4;
+        }
+        if (moved || *(s32*)(base + 0x23c) == 0) {
+            u8 turn = moved;
+            fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x3c));
+            fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
+            *(s32*)(base + 0x23c) = (s32)(lbl_8053D29C * fn_80154744()) + 50;
+            if (!moved) {
+                if (fn_80154744() < lbl_8053D2A0) {
+                    if (hit >= 0) {
+                        if (*(s32*)(base + 0x98) == hit) break;
+                        if (!fn_80154624(fn_8015461C(actor))) {
+                            *(s32*)(base + 0x98) = hit;
+                        } else if (!(hit & 2)) {
+                            *(s32*)(base + 0x98) = hit;
+                        } else if (angle < 0x8000) {
+                            *(s32*)(base + 0x98) = 0;
+                        } else {
+                            *(s32*)(base + 0x98) = 1;
+                        }
+                    }
+                } else {
+                    turn = 1;
+                }
+            }
+            if (turn) {
+                if (!fn_80154624(fn_8015461C(actor))) {
+                    if (!(*(s32*)(base + 0x98) & 2)) {
+                        if (fn_80154744() < lbl_8053D2B0) {
+                            *(s32*)(base + 0x98) = 2;
+                        } else {
+                            *(s32*)(base + 0x98) = 3;
+                        }
+                    } else {
+                        if (fn_80154744() < lbl_8053D2B0) {
+                            *(s32*)(base + 0x98) = 0;
+                        } else {
+                            *(s32*)(base + 0x98) = 1;
+                        }
+                    }
+                } else {
+                    *(s32*)(base + 0x98) &= 1;
+                    *(s32*)(base + 0x98) ^= 1;
+                }
+                *(s32*)(base + 0x238) = 8;
+            }
+        }
+        switch (*(s32*)(base + 0x98)) {
+        case 0: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), *(f32*)(base + 0x290), lbl_8053D258, lbl_8053D258); break;
+        case 1: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), -*(f32*)(base + 0x290), lbl_8053D258, lbl_8053D258); break;
+        case 2: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), lbl_8053D258, *(f32*)(base + 0x290), lbl_8053D258); break;
+        case 3: fn_80154518((JGeometry::TVec3<f32>*)(base + 0x2ac), lbl_8053D258, -*(f32*)(base + 0x290), lbl_8053D258); break;
+        }
+        if (*(s32*)(base + 0x238) == 0) {
+            *(s32*)(base + 0x258) += 1;
+            *(s32*)(base + 0x258) &= 7;
+            *(s32*)(base + 0x238) = ((const s32*)(table + 0xc8))[*(s32*)(base + 0x258)];
+            *(s32*)(base + 0x274) = ((const s32*)(table + 0x48))[*(s32*)(base + 0x98) * 8 + *(s32*)(base + 0x258)];
+            if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
+                if (!(*(s32*)(base + 0x258) & 1)) {
+                    *(s32*)(base + 0x238) = 4;
+                } else {
+                    *(s32*)(base + 0x238) = 6;
+                }
+                *(s32*)(base + 0x274) = *(s32*)(base + 0x98) * 4 + (*(s32*)(base + 0x258) & 3);
+            }
+        }
+        break;
+    case 12:
+        if ((player >= 0 && height <= lbl_8053D2C8) || lbl_8053AB44 != 0) {
+            lbl_8053AB44 = 1;
+            fn_80154614(actor, 1);
+            *(s32*)(base + 0x230) = 4;
+        }
+        break;
     case 13: break;
     case 14: break;
     case 15: break;
