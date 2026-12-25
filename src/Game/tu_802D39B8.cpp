@@ -3143,7 +3143,7 @@ extern "C" void fn_802DD808(char* p) {
     for (int i = 0; i < 16; i += 8, tile += 8) {
         int plane = tile + 0x131DF;
         for (int k = 0; k < 8; k++) {
-            (&((RoomArrays*)p)->flags131B8[i])[k] = 0;
+            ((u16*)(p + 0x131B8 + i * 2))[k] = 0;
             (&p[plane])[k] = 0;
         }
     }
