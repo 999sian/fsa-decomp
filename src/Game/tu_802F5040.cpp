@@ -2782,32 +2782,32 @@ extern "C" void fn_802FCE74(u8* this_) {
 extern "C" f32 lbl_80541524;
 static inline f32 WarpSqrt802F(f32 x) {
     f32 result;
-    if(x>lbl_805414F8) {
+    if(x>0.0f) {
         f32 estimate=__frsqrte(x);
         f32 product=estimate*x;
-        estimate=lbl_80541524-product*estimate;
+        estimate=3.0f-product*estimate;
         estimate=estimate*product;
-        result=estimate*lbl_80541520;
+        result=estimate*0.5f;
     } else {
         result=x;
     }
     return result;
 }
 static inline f32 WarpCos802F(f32 angle) {
-    if(angle<lbl_805414F8) angle=-angle;
-    return sincosTable___5JMath[(((s32)(lbl_805415A4*angle))&0x7ff)*2+1];
+    if(angle<0.0f) angle=-angle;
+    return sincosTable___5JMath[(((s32)(5.688889f*angle))&0x7ff)*2+1];
 }
 static inline f32 WarpSin802F(f32 angle) {
-    if(angle<lbl_805414F8) return -sincosTable___5JMath[(((s32)(lbl_805415A0*angle))&0x7ff)*2];
-    return sincosTable___5JMath[(((s32)(lbl_805415A4*angle))&0x7ff)*2];
+    if(angle<0.0f) return -sincosTable___5JMath[(((s32)(-5.688889f*angle))&0x7ff)*2];
+    return sincosTable___5JMath[(((s32)(5.688889f*angle))&0x7ff)*2];
 }
 static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const JGeometry::TVec3<f32>& start,const JGeometry::TVec3<f32>& dir) {
     JGeometry::TVec3<f32> delta;delta.sub(point,start);
     f32 length=dir.squared(), projection=dir.dot(delta), distance=delta.squared();
     f32 squared=(length*distance-projection*projection)/length;
-    if(squared<=lbl_805414F8) return squared;
+    if(squared<=0.0f) return squared;
     f32 inv=__frsqrte(squared);
-    inv=lbl_80541520*inv*(lbl_80541524-squared*(inv*inv));
+    inv=0.5f*inv*(3.0f-squared*(inv*inv));
     return squared*inv;
 }
 #pragma dont_inline on
@@ -2841,7 +2841,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
         if (!e.type) continue;
         JGeometry::TVec3<f32> center;
         center.sub(e.pos, *(JGeometry::TVec3<f32>*)(this_ + 0x2368));
-        v = ((Vec**)(this_ + 0x100))[*(s32*)(this_ + 0x2388)] + 65;
+        v = *(Vec**)(this_ + *(s32*)(this_ + 0x2388) * 4 + 0x100) + 65;
         switch (e.type) {
         case 2: {
             f32 time = e.timer / lbl_805415B8;
@@ -2849,16 +2849,16 @@ extern "C" void fn_802FDDD4(u8* this_) {
             amp = lbl_805415BC * (e.b * time);
             radius = lbl_80541548 * ((lbl_80541518 - time) * width);
             f32 low = radius - width, high = width + radius;
-            if (low > lbl_805414F8) low *= low;
+            if (low > 0.0f) low *= low;
             high *= high;
             for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
                 for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
-                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(center, point);
                     f32 d = delta.squared();
                     if (low < d && d < high) {
-                        if (d > lbl_805414F8) d = WarpSqrt802F(d);
+                        if (d > 0.0f) d = WarpSqrt802F(d);
                         f32 x = width - __fabsf(d - radius);
                         v->z += x * amp * -WarpCos802F(lbl_805415C0 * x / lbl_80541500);
                     }
@@ -2875,7 +2875,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
             for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
                 for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
-                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(center, point);
                     f32 d = delta.squared();
                     if (d < radius) v->z += amp * (lbl_80541574 - WarpCos802F(rate * WarpSqrt802F(d)));
@@ -2888,11 +2888,11 @@ extern "C" void fn_802FDDD4(u8* this_) {
             f32 t = e.timer / lbl_805415CC;
             amp = e.b * WarpSin802F(lbl_805415D0 * WarpSqrt802F(lbl_80541518 - t));
             amp = lbl_805415D4 * (t * (t * amp));
-            if (amp < lbl_805414F8) amp *= lbl_80541520;
+            if (amp < 0.0f) amp *= lbl_80541520;
             f32 width = lbl_805415D8 * e.a;
             f32 rate = lbl_805415C0 / width;
             f32 length = lbl_805415DC * width;
-            JGeometry::TVec3<f32> up(lbl_805414F8, lbl_805414F8, lbl_80541518), normal;
+            JGeometry::TVec3<f32> up(0.0f, 0.0f, lbl_80541518), normal;
             PSVECCrossProduct(&e.direction, &up, &normal);
             normal.normalize();
             JGeometry::TVec3<f32> start1 = center, dir1 = e.direction;
@@ -2900,9 +2900,9 @@ extern "C" void fn_802FDDD4(u8* this_) {
             for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
                 for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
-                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(point, center);
-                    if (delta.dot(e.direction) <= lbl_805414F8) continue;
+                    if (delta.dot(e.direction) <= 0.0f) continue;
                     f32 side = WarpLineDistance802F(point, start1, dir1);
                     if (!(side < width)) continue;
                     f32 along = WarpLineDistance802F(point, start2, dir2);
@@ -2923,7 +2923,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
             for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
                 for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
-                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(center, point);
                     f32 d = delta.squared();
                     if (d < radius) v->z += amp * (lbl_80541518 + WarpCos802F(rate * WarpSqrt802F(d)));
@@ -2941,7 +2941,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
             for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
                 for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
-                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(center, point);
                     f32 d = delta.squared();
                     if (!(d < radius * radius)) continue;
@@ -2983,9 +2983,9 @@ extern "C" void fn_802FDDD4(u8* this_) {
             if (slope >= lbl_805415FC || slope <= lbl_80541600) {
                 f32 length = WarpSqrt802F(lbl_805415DC * (slope * slope + lbl_80541518));
                 f32 light = (lbl_80541518 + slope) / length - lbl_80541604;
-                if (light > lbl_805414F8) light *= lbl_805415DC;
+                if (light > 0.0f) light *= lbl_805415DC;
                 f32 value = lbl_80541608 * light + lbl_80541544;
-                s32 c = value < lbl_805414F8 ? lbl_805414F8 : value > lbl_8054160C ? lbl_8054160C : value;
+                s32 c = value < 0.0f ? 0.0f : value > lbl_8054160C ? lbl_8054160C : value;
                 color[0] = c; color[1] = c; color[2] = c; color[3] = 128;
             } else {
                 color[0] = 128; color[1] = 128; color[2] = 128; color[3] = 128;
