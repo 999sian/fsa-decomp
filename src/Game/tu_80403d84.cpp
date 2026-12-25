@@ -1786,7 +1786,6 @@ extern "C" void fn_804096E8(u8* self) {
         } else menu->state=11;
     }
     if (menu->transitionTimer>=0) PlayMenuSound(gSoundMgr,0x54,-1);
-#undef menu
 }
 #pragma opt_propagation on
 #pragma fp_contract on
