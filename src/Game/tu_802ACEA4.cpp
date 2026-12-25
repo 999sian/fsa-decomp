@@ -336,74 +336,13 @@ static inline s32 platformTileAt(JGeometry::TBox2f& b, Actor* a) {
     s32 room = a->field_04;
     u8* mgr = (u8*)GetAreaManager();
     b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
+    s32 ty;
     s32 tx = (s32)(px - b.i.x);
-    s32 ty = (s32)(py - b.i.y);
+    ty = (s32)(py - b.i.y);
     if (tx < 0) tx = 0; else if (tx >= 0x200) tx = 0x1ff;
     if (ty < 0) ty = 0; else if (ty >= 0x200) ty = 0x1ff;
-    return ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf);
-}
-static inline void platformFill6(Actor* a, JGeometry::TBox2f& b, s32& j) {
-    f32 bx, step, y, x, by;
-    u8* p = (u8*)a;
-    x = a->field_0C.x;
-    s32 room = a->field_04;
-    u8* mgr = (u8*)GetAreaManager();
-    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
-    by = b.i.y;
-    step = 16.0f;
-    bx = b.i.x;
-    for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-        s32 tx = (s32)(x - bx);
-        y = a->field_0C.y;
-        for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
-            s32 ty = (s32)(y - by);
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), 6);
-            y += step;
-        }
-        x += step;
-    }
-}
-static inline void platformFillConst(Actor* a, JGeometry::TBox2f& b, s32 tile, s32& j) {
-    f32 bx, step, by, x, y;
-    u8* p = (u8*)a;
-    x = a->field_0C.x;
-    s32 room = a->field_04;
-    u8* mgr = (u8*)GetAreaManager();
-    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
-    by = b.i.y;
-    step = 16.0f;
-    bx = b.i.x;
-    for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-        s32 tx = (s32)(x - bx);
-        y = a->field_0C.y;
-        for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
-            s32 ty = (s32)(y - by);
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), tile);
-            y += step;
-        }
-        x += step;
-    }
-}
-static inline void platformFillPit(Actor* a, JGeometry::TBox2f& b, s32& j) {
-    f32 bx, step, by, x, y;
-    u8* p = (u8*)a;
-    x = a->field_0C.x;
-    s32 room = a->field_04;
-    u8* mgr = (u8*)GetAreaManager();
-    b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
-    by = b.i.y;
-    step = 16.0f;
-    bx = b.i.x;
-    for (s32 i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-        s32 tx = (s32)(x - bx);
-        y = a->field_0C.y;
-        for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
-            s32 ty = (s32)(y - by);
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), (u16)(*(u16*)(p + 0x252) & 0xffff));
-            y += step;
-        }
-        x += step;
-    }
+    s32 res = ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0);
+    return res | ((tx >> 4) & 0xf);
 }
 static inline void platformFill6(Actor* a, JGeometry::TBox2f& b) {
     f32 bx, step, y, x, by;
