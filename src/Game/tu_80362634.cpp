@@ -554,7 +554,7 @@ extern "C" void fn_80362C44(char* self) {
 extern "C" void fn_8036335C(void) {
 }
 
-extern "C" void fn_80363360(char* self) {
+extern "C" void Etc_WanderAroundHome(char* self) {
     if (*(s32*)(self + 0x248) == 0) {
         s32 r = RandomInt(3);
         if (r == 0) {
