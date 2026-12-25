@@ -386,7 +386,7 @@ extern "C" void fn_80184FC0(char* this_) {
     case 0:
         WN_S32(0x234) = 0;
         WN_S32(0x24c) = 0;
-const f32 rand = wnwnRandom();
+        const f32 rand = wnwnRandom();
         WN_S32(0x238) = (s32)(lbl_8053DF5C * rand) + 30;
         WN_F32(0x26c) = lbl_8053DF60;
         WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
@@ -422,7 +422,7 @@ const f32 rand = wnwnRandom();
         }
         if (WN_S32(0x23c) == 1) {
             WN_S32(0x238) = (s32)(lbl_8053DF5C * wnwnRandom()) + 30;
-            WN_U16(0x272) += (s32)(lbl_8053DF88 * wnwnRandom());
+            WN_U16(0x272) += (u16)(lbl_8053DF88 * wnwnRandom());
             Actor_PlaySound(this_, 0x400b0, 0);
         }
         if (WN_F32(0x14) > lbl_8053DF44) {
@@ -555,9 +555,8 @@ const f32 rand = wnwnRandom();
         }
         if (WN_S32(0x240) == 0 && WN_S32(0x25c) == 0) {
             WN_S32(0x254) = fn_801F7664(GetActorPool(), this_ + 0xc, 0);
-            s32 id = wnwnTargetId(this_);
-            if (id >= 0) {
-                char* a = ActorPool_GetByHandle(GetActorPool(), id);
+            if (wnwnTargetId(this_) >= 0) {
+                char* a = ActorPool_GetByHandle(GetActorPool(), wnwnTargetId(this_));
                 if (WN_S32(4) == *(s32*)(a + 4)) {
                     WN_S32(0x258) = 1;
                     WN_S32(0x25c) = 0;
