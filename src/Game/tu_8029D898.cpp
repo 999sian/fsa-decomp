@@ -813,7 +813,7 @@ extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
     }
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" u32 fn_8029EDB8(u8* self,JGeometry::TVec3<f32>* pos,s32 h,s32 idx,JGeometry::TVec3<f32>* out) {
 f32 baseX, half, startX, baseY;
 s32 result=0;
@@ -835,7 +835,7 @@ s32 x=(s32)(p.x-baseX),y=(s32)(p.y-baseY);
 if(x<0)x=0;else if(x>=512)x=511;
 if(y<0)y=0;else if(y>=512)y=511;
 s32 cell=((y&0x100)<<1)|(x&0x100)|(y&0xf0)|((x>>4)&0xf);
-u32 cellCopy=cell;
+u32 cellCopy=cell; 
 u32 tile=MapData_GetTile(*(void**)(lbl_8053AB10+0x20),room,cell);
 JGeometry::TVec3<f32> center;
 JGeometry::TVec3<f32> actorPos;
