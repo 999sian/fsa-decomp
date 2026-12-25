@@ -154,9 +154,9 @@ extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* pos, s32 
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 extern "C" void LightRenderer_DrawShadow(void* obj, u32 id, void* pos, GXColor color, f32 f);
 
-// Draws the arrow: its sprite on the TV (frame +0x268, faded by +0x234, blinking while the
-// +0x24c timer runs out, tinted with the owner's color in some modes), its GBA copy, and for
-// fire arrows (kind 2 and 4) a shadow while they still burn.
+// Draws an arrow (ARRW): its sprite from enemy_both2_sob.bin on the TV (frame +0x268, alpha
+// +0x234, blinking once the +0x24c life timer is low, tinted with the owner's color in some
+// modes), its copy on the GBA, and for fire arrows (kinds 2 and 4) a shadow until burnt out.
 extern "C" void Arrw_Draw(char* arrow) {
     if (*(u16*)(arrow + 0x94) == 3) {
         return;
