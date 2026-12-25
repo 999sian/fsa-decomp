@@ -50,6 +50,14 @@ static inline void MenuFadeFilePanes803E(u8* p, u64* tags, u8* alphas, s32 n, f3
 		(*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
 	}
 }
+
+// The same for the panes of the screen at 0x8.
+static inline void MenuFadeLinkPanes803E(u8* p, u64* tags, u8* alphas, s32 n, f32 rate) {
+	for (s32 i = 0; i < n; i++) {
+		f32 alpha = alphas[i];
+		(*(J2DPane**)(p + 8))->search(tags[i])->setAlpha((u8)(alpha * rate));
+	}
+}
 static inline u64* MenuSpriteTags803E(u8* base, s32 row) { return (u64*)(base + 0xf20) + row * 4; }
 static inline int MenuFadeAlpha803E(u8 alpha, const f32 factor) { return (f32)alpha * factor; }
 static inline void MenuSetSlide803E(u8* entry, f32 value) { *(f32*)(entry + 0x120) = value; }
