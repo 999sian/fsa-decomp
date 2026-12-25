@@ -1869,23 +1869,6 @@ extern "C" u8 fn_801E1DE8(void* this_) {
     return ((u8 (*)(void))fn_801CCF7C)();
 }
 
-static inline f32* thnkRoomRect(char* p) {
-    s32 kind = *(s32*)(p + 0x4);
-    char* record = (char*)fn_802D6A9C();
-    return (f32*)((kind < 8) ? (record + 0xcc) : (record + 0xdc));
-}
-
-static inline void thnkResetShape(char* p, f32 one, f32 negOne) {
-    *(f32*)(p + 0x54) = one;
-    *(f32*)(p + 0x58) = one;
-    *(f32*)(p + 0x5c) = one;
-    ((JGeometry::TBox2f*)(p + 0x60))->set(one, one, negOne, negOne);
-    *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-    *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-    *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-    *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-}
-
 extern "C" void fn_801E1E08(void* this_) {
     extern u8 gSaveSlots[];
     extern f32 lbl_8053F4A4;
