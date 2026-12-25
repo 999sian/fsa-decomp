@@ -1463,6 +1463,19 @@ extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 GetWorldPosScreenX(void*, s32);
 extern "C" u8 GetWorldPosScreenY(void*, s32);
+
+static inline void setOutTile_803066F0(Out_803066F0* out, u32 tile, u8 pal, u8 flipX, u8 flipY) {
+    out->f1c = tile >> 8;
+    out->b0 = tile;
+    out->f20 = pal;
+    out->f21 = flipX;
+    out->f22 = flipY;
+}
+static inline void setOutPos_803066F0(Out_803066F0* out, u32 x, u32 y) {
+    out->hi = (u8)((s32)x >> 8);
+    out->b2 = x;
+    out->b1 = y;
+}
 extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     Out_803066F0* out = (Out_803066F0*)(gGbaLinkPackets + idx * 0x68 + 0x18);
     s32 count = 0;
