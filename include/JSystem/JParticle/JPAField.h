@@ -125,9 +125,9 @@ struct JPAFieldVortex : public JPAFieldBase
 
     // _00     = VTBL
     // _00-_10 = JPAFieldBase
-    JGeometry::TVec3f _10; // _10
-    f32 _1C;               // _1C
-    f32 _20;               // _20
+    JGeometry::TVec3f _10; // _10, vortex axis (normalized, in emitter space)
+    f32 _1C;               // _1C, squared radius (pos.z^2)
+    f32 _20;               // _20, 1 / squared radius
 };
 
 #endif
