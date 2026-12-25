@@ -275,7 +275,7 @@ struct HousObj {
     u8 topDoorOpen;            // 0x2B7
     u8 pushed;                 // 0x2B8
     u8 field_2B9;
-    u8 isBlownAway;            // 0x2BA: see fn_80295EE8
+    u8 isBlownAway;            // 0x2BA: see Hous_UpdateBlownAway
     u8 isDestroyed;            // 0x2BB: set by fn_80295C40
     u8 pad2BC[0x2c0 - 0x2bc];
     u8 pushJustEnded;          // 0x2C0: no new push in the first frame after one
@@ -528,7 +528,7 @@ extern "C" void fn_80295C40(void* p) {
 // House blown away (isBlownAway): for its first 60 frames it flies off along the blow
 // direction, slowing down, with its four smoke emitters following; then the emitters stop.
 // Every frame it hits the players in its room; when the timer runs out the house is removed.
-extern "C" void fn_80295EE8(char* this_) {
+extern "C" void Hous_UpdateBlownAway(char* this_) {
     char* self = this_;
     s32 i;
     s32 j;
@@ -1179,7 +1179,7 @@ extern "C" void fn_80296A84(u8* this_) {
                 fn_802961AC(self);
             }
             if (*(u8*)(self + 0x2ba) == 1) {
-                fn_80295EE8(self);
+                Hous_UpdateBlownAway(self);
             }
             if (*(u8*)(self + 0x2ba) != 0) {
                 break;
