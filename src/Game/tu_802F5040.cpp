@@ -2237,9 +2237,9 @@ extern "C" void fn_8030DFE8(void*,s32);
 static inline void FillRect802F(f32 left, f32 top, f32 right, f32 bottom, u8 r, u8 g, u8 b, u8 a) {
     fn_8013B004(&JGeometry::TBox2<f32>(left,top,right,bottom),&JUtility::TColor(r,g,b,a));
 }
-static inline void FillScreenRect802F(const JUtility::TColor& color, f32 left, f32 top, f32 right, f32 bottom) {
-    JGeometry::TBox2<f32> box(left,top,right,bottom);
-    fn_8013B004(&box,&color);
+static inline void ShadeScreen802F(const s32* rect, u8 alpha) {
+    fn_8013B004(&JGeometry::TBox2<f32>((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3])),
+        &JUtility::TColor(0,0,0,alpha));
 }
 // Redraws the viewport as points of `size` + 1 pixels, each with the colour already in the frame buffer.
 static inline void DrawMosaic802F(const s32* viewport, s32 size) {
