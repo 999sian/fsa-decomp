@@ -297,65 +297,46 @@ static inline u32 ipotBitsH() {
     *(u32*)&game->rnd = seed;
     return (*(u32*)&game->rnd >> 9) | 0x3f800000;
 }
-static inline u32 ipotBitsI(JMARandFast& rnd) { return (rnd.get_bit32() >> 9) | 0x3f800000; }
-static inline f32 ipotRandF() { return lbl_8053AAF8->rnd.get_ufloat_1(); }
-static inline f32 ipotRandPM(f32 s) { return s * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f); }
-#define IPOT_SCATTER(name, EXPR) \
-static inline void name(char* rupy) { \
-    f32 z; f32 random; f32 two; f32 scale; f32 one; \
-    union { f32 f; u32 bits; } rx, ry, rz; \
-    JGeometry::TVec3<f32> vel; \
-    one = 1.0f; two = 2.0f; scale = 0.6f; z = 6.0f; \
-    rz.bits = EXPR; ry.bits = EXPR; rx.bits = EXPR; \
-    random = rz.f; \
-    random = random - one; \
-    vel.set(scale * (two * (rx.f - one) - one), scale * (two * (ry.f - one) - one), z + z * random); \
-    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel; \
-}
-IPOT_SCATTER(ipotScatter1, ipotRandomBits(lbl_8053AAF8, 0x19660d))
-IPOT_SCATTER(ipotScatter2, ipotBitsH())
-IPOT_SCATTER(ipotScatter3, ipotBitsI(lbl_8053AAF8->rnd))
-IPOT_SCATTER(ipotScatter4, (lbl_8053AAF8->rnd.get_bit32() >> 9) | 0x3f800000)
-static inline void ipotScatter5(char* rupy) {
-    JGeometry::TVec3<f32> vel(0.6f * (2.0f * ipotRandF() - 1.0f),
-                              0.6f * (2.0f * ipotRandF() - 1.0f),
-                              6.0f + 6.0f * ipotRandF());
-    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
-}
-static inline void ipotScatter6(char* rupy) {
-    JGeometry::TVec3<f32> vel(ipotRandPM(0.6f), ipotRandPM(0.6f), 6.0f + 6.0f * ipotRandF());
-    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
-}
-static inline void ipotScatter7(char* rupy) {
+// Throws a rupee up in a random direction.
+static inline void ipotScatterRupee(char* rupy) {
+    f32 z;
+    f32 random;
+    f32 two;
+    f32 scale;
+    f32 one;
+    union { f32 f; u32 bits; } rx, ry, rz;
     JGeometry::TVec3<f32> vel;
-    vel.set(0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f),
-            0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f),
-            6.0f + 6.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+    one = 1.0f;
+    two = 2.0f;
+    scale = 0.6f;
+    z = 6.0f;
+    rz.bits = ipotBitsH();
+    ry.bits = ipotBitsH();
+    rx.bits = ipotBitsH();
+    random = rz.f;
+    random = random - one;
+    vel.set(scale * (two * (rx.f - one) - one),
+            scale * (two * (ry.f - one) - one),
+            z + z * random);
     *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
 }
-#define IPOT_DROP(name, scatter) \
-static inline void name(char* p) { \
-    s32 j; \
-    s32 i; \
-    s32 n; \
-    for (i = 0; i < 4; i++) { \
-        n = lbl_80469C40[i].count; \
-        for (j = 0; j < n; j++) { \
-            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param); \
-            if (idx >= 0) { \
-                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx); \
-                if (rupy != 0) scatter(rupy); \
-            } \
-        } \
-    } \
+// Spawns the rupees of the drop table.
+static inline void ipotDropRupees(char* p) {
+    s32 j;
+    s32 i;
+    s32 n;
+    for (i = 0; i < 4; i++) {
+        n = lbl_80469C40[i].count;
+        for (j = 0; j < n; j++) {
+            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
+            if (idx >= 0) {
+                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
+                if (rupy != 0) ipotScatterRupee(rupy);
+            }
+        }
+    }
 }
-IPOT_DROP(ipotDrop1, ipotScatter1)
-IPOT_DROP(ipotDrop2, ipotScatter2)
-IPOT_DROP(ipotDrop3, ipotScatter3)
-IPOT_DROP(ipotDrop4, ipotScatter4)
-IPOT_DROP(ipotDrop5, ipotScatter5)
-IPOT_DROP(ipotDrop6, ipotScatter6)
-IPOT_DROP(ipotDrop7, ipotScatter7)
+#define ipotDrop2 ipotDropRupees
 // Sets the 3x3 tiles around the pot on fire.
 static inline void ipotBurn(char* p) {
     JGeometry::TVec2<f32> center;
