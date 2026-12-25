@@ -182,55 +182,58 @@ extern "C" void fn_802D0E28(char* p) {
     Actor_DrawSobSprite(p, lbl_8046E058, 0x29, &param, flag, 0, 1, lbl_80540EAC, lbl_80540EAC);
 }
 
-extern "C" void Throwable_Update(char* p) {
-    *(u8*)(p + 0x234) = 0xff;
-    if (*(u8*)(p + 0xc4) != 0) {
-        YasiVec* h = GetPlayerPos(*(s32*)(p + 0xc8));
-        YasiVec* pos = (YasiVec*)(p + 0xc);
-        pos->x = h->x;
-        pos->y = h->y;
-        pos->z = h->z;
-        *(s32*)(p + 0x4) = GetPlayerRoom(*(s32*)(p + 0xc8));
-        *(u8*)(p + 0x234) = fn_8023BCD4(*(s32*)(p + 0xc8));
+// Update: follow the carrying player, otherwise fly under gravity (along y in side-view rooms)
+// and break up on landing or on hitting something.
+extern "C" void Throwable_Update(ThrowableActor* p) {
+    p->mDrawAlpha = 0xff;
+    if (p->mIsCarried != 0) {
+        YasiVec* playerPos = GetPlayerPos(p->mCarrierPlayer);
+        YasiVec* pos = &p->mPos;
+        pos->x = playerPos->x;
+        pos->y = playerPos->y;
+        pos->z = playerPos->z;
+        p->mRoomId = GetPlayerRoom(p->mCarrierPlayer);
+        p->mDrawAlpha = fn_8023BCD4(p->mCarrierPlayer);
         return;
     }
-    s32 room = *(s32*)(p + 0x4);
-    char* base = (char*)((u32)GetAreaManager() + 0x10000) + room;
-    if (*(u8*)(base + 0x31df) == 0) {
-        *(f32*)(p + 0x44) += lbl_80540EB0;
-        *(YasiVec*)(p + 0xc) += *(YasiVec*)(p + 0x3c);
-        s32 hit = *(s32*)(p + 0x114);
+    s32 room = p->mRoomId;
+    // Byte 0x131df + room: the room is seen from the side.
+    char* roomFlags = (char*)((u32)GetAreaManager() + 0x10000) + room;
+    if (*(u8*)(roomFlags + 0x31df) == 0) {
+        p->mVel.z += lbl_80540EB0;
+        p->mPos += p->mVel;
+        s32 hit = p->mHitType;
         if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
             hit = 0;
         }
-        if (((YasiVec*)(p + 0xc))->z < lbl_80540EA8 || fn_801F2618(p, 0, 0)) {
-            if (((YasiVec*)(p + 0xc))->z < lbl_80540EA8) {
-                if (getMapTileId((YasiVec*)(p + 0xc), *(s32*)(p + 0x4)) == 0x90) {
-                    fn_802A381C(lbl_8053AC98, (YasiVec*)(p + 0xc), *(s32*)(p + 0x4), 0x91);
-                } else if (getMapTileId((YasiVec*)(p + 0xc), *(s32*)(p + 0x4)) == 0x91) {
-                    fn_802A381C(lbl_8053AC98, (YasiVec*)(p + 0xc), *(s32*)(p + 0x4), 0x92);
+        if (p->mPos.z < lbl_80540EA8 || fn_801F2618(p, 0, 0)) {
+            if (p->mPos.z < lbl_80540EA8) {
+                if (getMapTileId(&p->mPos, p->mRoomId) == 0x90) {
+                    fn_802A381C(lbl_8053AC98, &p->mPos, p->mRoomId, 0x91);
+                } else if (getMapTileId(&p->mPos, p->mRoomId) == 0x91) {
+                    fn_802A381C(lbl_8053AC98, &p->mPos, p->mRoomId, 0x92);
                 }
             }
             ((YasiVT*)p)->breakUp();
-        } else if (fn_801F2B7C(p, hit, *(s32*)(p + 0xc8), 4) || fn_801F2B20(p, 0)) {
+        } else if (fn_801F2B7C(p, hit, p->mCarrierPlayer, 4) || fn_801F2B20(p, 0)) {
             ((YasiVT*)p)->breakUp();
         }
     } else {
-        if (*(u8*)(p + 0x235) == 0) {
-            ((YasiVec*)(p + 0xc))->y = ((YasiVec*)(p + 0xc))->y - ((YasiVec*)(p + 0xc))->z;
-            ((YasiVec*)(p + 0xc))->z = lbl_80540EA8;
-            ((YasiVec*)(p + 0x3c))->z = lbl_80540EA8;
-            *(u8*)(p + 0x235) = 1;
+        if (p->mLandedSideView == 0) {
+            p->mPos.y = p->mPos.y - p->mPos.z;
+            p->mPos.z = lbl_80540EA8;
+            p->mVel.z = lbl_80540EA8;
+            p->mLandedSideView = 1;
         }
-        *(f32*)(p + 0x40) += lbl_80540EB4;
-        *(YasiVec*)(p + 0xc) += *(YasiVec*)(p + 0x3c);
-        s32 hit = *(s32*)(p + 0x114);
+        p->mVel.y += lbl_80540EB4;
+        p->mPos += p->mVel;
+        s32 hit = p->mHitType;
         if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
             hit = 0;
         }
         if (fn_801F2618(p, 0, 0)) {
             ((YasiVT*)p)->breakUp();
-        } else if (fn_801F2B7C(p, hit, *(s32*)(p + 0xc8), 4) || fn_801F2B20(p, 0)) {
+        } else if (fn_801F2B7C(p, hit, p->mCarrierPlayer, 4) || fn_801F2B20(p, 0)) {
             ((YasiVT*)p)->breakUp();
         }
     }
