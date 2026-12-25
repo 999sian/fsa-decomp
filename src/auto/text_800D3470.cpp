@@ -2063,7 +2063,7 @@ extern "C" void fn_800DA280(u8* this_, u32 flags) {
     }
 }
 
-extern "C" void fn_800DA35C(void) {
+extern "C" void load__13J3DPEBlockOpaFv(void) {
     GDOverflowCheck(0x1e);
 
     __GDWrite(0x61);
