@@ -637,73 +637,77 @@ static inline void t84InitTable(char* p) {
 }
 
 #pragma opt_lifetimes off
+// Init: sets up the item's hit boxes and flags, scans down from its position in steps
+// until the map reports ground (keeping that height at +0x2d0), then lays out a grid
+// of 3 rows x 4 points between the item's origin (+0x24) and that ground height.
 extern "C" void fn_801DA124(void* self) {
-    char* a = (char*)self;
+    char* item = (char*)self;
     char* game;
     char* area;
     s32 room;
     f32 x;
-    f32 y0;
-    f32 x0;
-    ItemBase_Init(a);
-    *(f32*)(a + 0x60) = lbl_8053F1D8;
-    *(f32*)(a + 0x64) = lbl_8053F1D8;
-    *(f32*)(a + 0x68) = lbl_8053F1DC;
-    *(f32*)(a + 0x6c) = lbl_8053F1DC;
-    *(f32*)(a + 0x70) = *(f32*)(a + 0x60);
-    *(f32*)(a + 0x74) = *(f32*)(a + 0x64);
-    *(f32*)(a + 0x78) = *(f32*)(a + 0x68);
-    *(f32*)(a + 0x7c) = *(f32*)(a + 0x6c);
-    *(f32*)(a + 0x80) = lbl_8053F1D8;
-    *(f32*)(a + 0x84) = lbl_8053F1D8;
-    *(f32*)(a + 0x88) = lbl_8053F1DC;
-    *(f32*)(a + 0x8c) = lbl_8053F1DC;
-    *(s32*)(a + 0xb0) = 0x40004;
-    *(s32*)(a + 0x98) = 2;
-    *(u32*)(a + 0x230) |= 0x2a0;
-    *(s32*)(a + 0x108) = 0x8c;
-    *(s32*)(a + 0x244) = *(s32*)(a + 0x108);
-    *(s32*)(a + 0x114) = 0;
-    *(u8*)(a + 0x196) = 1;
-    room = *(s32*)(a + 4);
+    f32 rowY0;
+    f32 colX0;
+    ItemBase_Init(item);
+    *(f32*)(item + 0x60) = lbl_8053F1D8;
+    *(f32*)(item + 0x64) = lbl_8053F1D8;
+    *(f32*)(item + 0x68) = lbl_8053F1DC;
+    *(f32*)(item + 0x6c) = lbl_8053F1DC;
+    *(f32*)(item + 0x70) = *(f32*)(item + 0x60);
+    *(f32*)(item + 0x74) = *(f32*)(item + 0x64);
+    *(f32*)(item + 0x78) = *(f32*)(item + 0x68);
+    *(f32*)(item + 0x7c) = *(f32*)(item + 0x6c);
+    *(f32*)(item + 0x80) = lbl_8053F1D8;
+    *(f32*)(item + 0x84) = lbl_8053F1D8;
+    *(f32*)(item + 0x88) = lbl_8053F1DC;
+    *(f32*)(item + 0x8c) = lbl_8053F1DC;
+    *(s32*)(item + 0xb0) = 0x40004;
+    *(s32*)(item + 0x98) = 2;
+    *(u32*)(item + 0x230) |= 0x2a0;
+    *(s32*)(item + 0x108) = 0x8c; // draw priority
+    *(s32*)(item + 0x244) = *(s32*)(item + 0x108);
+    *(s32*)(item + 0x114) = 0;
+    *(u8*)(item + 0x196) = 1;
+    room = *(s32*)(item + 4);
     game = (char*)fn_802D6A9C();
+    // TV rooms (0..7) and GBA rooms have separate area bounds.
     if (room < 8) {
         area = game + 0xcc;
     } else {
         area = game + 0xdc;
     }
-    JGeometry::TVec2<f32> v(*(f32*)(a + 0xc), *(f32*)(a + 0x10));
-    while (v.y < *(f32*)(area + 0xc)) {
-        JGeometry::TVec3<f32> pos(v.x, v.y, lbl_8053F1CC);
-        if (((T84Slot19*)a)->v17(*(u32*)(a + 4), &pos)) {
-            fn_801CCCC4(&v);
-            v.y += lbl_8053F228;
+    JGeometry::TVec2<f32> probe(*(f32*)(item + 0xc), *(f32*)(item + 0x10));
+    while (probe.y < *(f32*)(area + 0xc)) {
+        JGeometry::TVec3<f32> pos(probe.x, probe.y, lbl_8053F1CC);
+        if (((T84Slot19*)item)->v17(*(u32*)(item + 4), &pos)) {
+            fn_801CCCC4(&probe);
+            probe.y += lbl_8053F228;
             break;
         }
-        v.y += lbl_8053F1F8;
+        probe.y += lbl_8053F1F8;
     }
-    *(f32*)(a + 0x2d0) = v.y;
-    x0 = *(f32*)(a + 0x24) - lbl_8053F22C;
-    y0 = lbl_8053F1E4 + *(f32*)(a + 0x28);
-    f32 dy = lbl_8053F1E8 * ((*(f32*)(a + 0x2d0) - lbl_8053F230) - y0);
-    f32 y = y0;
-    for (s32 i = 0; i < 3; i++) {
-        x = x0;
-        for (s32 j = 0; j < 4; j++, x += lbl_8053F1F4) {
-            JGeometry::TVec2<f32>* e = &((T84*)a)->mTbl[i * 4 + j];
-            e->x = x;
-            e->y = y;
+    *(f32*)(item + 0x2d0) = probe.y;
+    colX0 = *(f32*)(item + 0x24) - lbl_8053F22C;
+    rowY0 = lbl_8053F1E4 + *(f32*)(item + 0x28);
+    f32 rowStep = lbl_8053F1E8 * ((*(f32*)(item + 0x2d0) - lbl_8053F230) - rowY0);
+    f32 y = rowY0;
+    for (s32 row = 0; row < 3; row++) {
+        x = colX0;
+        for (s32 col = 0; col < 4; col++, x += lbl_8053F1F4) {
+            JGeometry::TVec2<f32>* point = &((T84*)item)->mTbl[row * 4 + col];
+            point->x = x;
+            point->y = y;
         }
-        y += dy;
+        y += rowStep;
     }
-    *(s32*)(a + 0x248) = 0;
-    *(s32*)(a + 0x24c) = 0;
-    *(s32*)(a + 0x250) = -1;
-    *(f32*)(a + 0x254) = lbl_8053F1CC;
-    *(f32*)(a + 0x258) = lbl_8053F1CC;
-    fn_801DA9E8(a + 0x2a8, 0, 2);
-    fn_801E63D8(a);
-    fn_801DAF44(LinkMgr_Get(), *(u32*)(a + 0x198));
+    *(s32*)(item + 0x248) = 0;
+    *(s32*)(item + 0x24c) = 0;
+    *(s32*)(item + 0x250) = -1;
+    *(f32*)(item + 0x254) = lbl_8053F1CC;
+    *(f32*)(item + 0x258) = lbl_8053F1CC;
+    fn_801DA9E8(item + 0x2a8, 0, 2);
+    fn_801E63D8(item);
+    fn_801DAF44(LinkMgr_Get(), *(u32*)(item + 0x198));
     fn_802D7440(fn_802D6A9C(), 0);
 }
 #pragma opt_lifetimes reset
