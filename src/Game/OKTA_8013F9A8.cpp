@@ -159,7 +159,7 @@ extern "C" void fn_8013FA08(u8* self) {
 #pragma opt_common_subs reset
 extern const f32 lbl_8053CE30;
 extern u8* lbl_8053AB10;
-extern "C" void fn_8030C210(void* p);
+extern "C" u8 fn_8030C210(void* p, void* v);
 extern "C" void ApproachClamped(u8* p, f32 a, f32 b, f32 c);
 extern "C" u8 fn_801F2618(u8* this_, s32 a, s32 b);
 extern "C" void fn_801F2B7C(u8* this_, s32 a, s32 b, s32 c);
@@ -188,7 +188,7 @@ extern "C" void fn_8013FD50(u8* p) {
     f32 distance = lbl_8053CE28;
     u16 angle = 0;
     int flag;
-    if ((*(u32*)(p+0x90))==2) ((u8(*)(void*, void*))fn_8030C210)(*(void**)(lbl_8053AB10+0x24), p+0xc);
+    if ((*(u32*)(p+0x90))==2) fn_8030C210(*(void**)(lbl_8053AB10+0x24), p+0xc);
     ApproachClamped(p+0x260,(*(f32*)(p+0x264)),lbl_8053CE30,(*(f32*)(p+0x26c)));
     flag=1;
     if ((*(u32*)(p+0x90))==1 && (*(s32*)(p+0x108))>0) flag=0;
