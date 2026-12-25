@@ -1885,6 +1885,10 @@ struct Tu802FA3FCDecal {
     f32 vx;
     f32 vy;
 };
+static inline u8 DecalAlpha802F(const u8* ent, f32 scale) {
+    return (u8)((f32)ent[0xb] * scale);
+}
+
 static inline void DecalTevColor802F(GXColor color, u8 alpha) {
     color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
@@ -1913,11 +1917,15 @@ extern "C" void fn_802FA3FC(void* mgr) {
     void* res;
     char tex[0x40];
     u8* p = (u8*)mgr;
-    u8* base = lbl_8046F940;
+    u8* base;
 
+    base = lbl_8046F940;
+    tileSize = 16.0f;
+    offset = 614.4f;
     k = lbl_80541518;
     c = (s8)*(u8*)GetStageTypeName(GetAreaManager());
-    res = ((Tu802F5040ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x54494D47, (const char*)(base + 0x1888));
+    const char* name = (const char*)(base + 0x1888);
+    res = ((Tu802F5040ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x54494D47, name);
     *(s32*)(tex + 0x28) = 0;
     storeTIMG__10JUTTextureFPC7ResTIMGUc(tex, res, 0);
     tex[0x3b] &= 2;
@@ -1955,8 +1963,6 @@ extern "C" void fn_802FA3FC(void* mgr) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
     load__10JUTTextureF11_GXTexMapID(tex, GX_TEXMAP0);
-    tileSize = 16.0f;
-    offset = 614.4f;
     for (n = 0; n < 2; n++) {
         if (n == 0) {
             ox = *(f32*)(p + 0x2368);
