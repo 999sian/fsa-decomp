@@ -98,6 +98,18 @@ public:
     virtual class Pane803E4650* v3C(s32 a, s32 b, s32 c);
 };
 extern "C" const u8 lbl_80477970[];
+// Fades the five panes of file slot id on the link screen.
+static inline void MenuSlotAlpha803E(u8* p, s32 id, u8* base, const f32 factor) {
+    u8* alpha = p + id * 5;
+    u64* names = (u64*)(base + 0x6d8);
+    names += id * 5;
+    for (int i = 0; i < 5; i++, alpha++, names++) {
+        J2DPane* pane = (*(J2DPane**)(p + 0xc))->search(*names);
+        f32 value = alpha[0x333];
+        value *= factor;
+        ((Pane803E4650*)pane)->setAlpha((int)value);
+    }
+}
 static inline void MenuRowAlpha803E(u8* p, s32 id, u8* base, const f32 factor) {
     u8* alpha = p + id * 6;
     u64* names = (u64*)(base + 0x140);
@@ -1729,7 +1741,7 @@ lo=(long)group*10;hi=(int)group*10+10;lo2=group*30;
  if(*(s16*)(p+0x254)>lo){
  if(*(s16*)(p+0x254)<hi){
  s32 d=*(s16*)(p+0x254)-lo;
- s32 idx=*id; s32 cell=idx*4+0x184;
+ s16 idx=*id;
  ((f32*)p)[idx+0x61]=MenuSlide803E(d,lbl_80543694,lbl_805436F0);
  v=(f32)(10-(*(s16*)(p+0x254)-lo2))/lbl_805436F4;
  if(v<lbl_80543664)v=lbl_80543664;else if(v>lbl_80543668)v=lbl_80543668;
@@ -2307,8 +2319,8 @@ t=(f32)(*(s16*)(p+0x254)-25)/lbl_80543708;if(t<lbl_80543664)t=lbl_80543664; else
 }else{
 *(f32*)(p+0xbc)=lbl_80543664; *(f32*)(p+0xb8)=lbl_80543664;{ u64* names=(u64*)(base+0x3f0); s32 i; for(i=0;i<6;i++,names++){ J2DPane* pane=(*(J2DPane**)(p+8))->search(*names); f32 value=p[0x2d6+i]; value*=lbl_80543668; ((Pane803E4650*)pane)->setAlpha((int)value); }}
 }}
-{ int lo; s32 hi; s32 lo2; u8* offsets; u8* bytes; u64* group; s32 k;
-lo=0;offsets=p;lo2=(s32)lo;bytes=p;group=(u64*)(base+0x530);k=0;hi=15;
+{ s32 lo; s32 hi; int lo2; u8* offsets; u8* bytes; u64* group; s32 k;
+k=0;lo=k;offsets=p;lo2=lo;bytes=p;group=(u64*)(base+0x530);hi=15;
 for(;k<4;k++,lo+=5,hi+=5,lo2+=5,offsets+=4,bytes+=9,group+=9){
 time=*(s16*)(p+0x254); if(time>lo){if(time<hi){
 {s32 d=15-(time-lo2); t=(f32)(d*d)/lbl_805436C4; *(f32*)(offsets+0xe0)=lbl_805436A4*t;}
