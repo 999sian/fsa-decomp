@@ -250,22 +250,29 @@ static inline void setGoalPos(Goal* goal, JGeometry::TVec3f& pos, s32 i) {
     pos.y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
 }
 
-static inline void fillGoalEmptySlots(Goal* this_, u8* found) {
-    s32 i;
-    s32 k;
-    for (i = 0, k = 0; i < 4; i++) {
-        if (found[i] == 0) {
-            for (; k < 4; k++) {
-                if (this_->mPlayer[k] < 0) {
-                    break;
-                }
+static inline u8 scanGoalMultiPlayer(Goal* this_, GoalBox& box, u8 (&found)[4], s32& i, s32& j, u8& count) {
+    u8 num = Game_CountActivePlayers(lbl_8053AAF8);
+    for (i = 0; i < 4; i++) {
+        found[i] = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        f32 px = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+        f32 py = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+        box = this_->mBox;
+        box.add(px, py);
+        this_->mPlayer[i] = -1;
+        for (j = 0; j < num; j++) {
+            if (fn_8023B0F4(fn_8022EA0C(j), &box, this_->mRoom, 0, 0.0f)) {
+                this_->mPlayer[i] = fn_8022EA0C(j);
+                found[fn_8022EA0C(j)] = 1;
+                setGoalPos(this_, this_->mPlayerPos[i], i);
+                this_->mPlayerPos[i].z = 0.0f;
+                count++;
+                break;
             }
-            this_->mPlayer[k] = i;
-            setGoalPos(this_, this_->mPlayerPos[k], k);
-            this_->mPlayerPos[k].z = this_->mPos.z;
-            k++;
         }
     }
+    return num;
 }
 
 static inline void fillGoalEmptySlotsK(Goal* this_, u8* found) {
@@ -286,9 +293,25 @@ static inline void fillGoalEmptySlotsK(Goal* this_, u8* found) {
     }
 }
 
-static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot) {
+static inline void fillGoalEmptySlotsRef(Goal* this_, u8 (&found)[4], s32& i) {
+    s32 k;
+    for (i = 0, k = 0; i < 4; i++) {
+        if (found[i] == 0) {
+            for (; k < 4; k++) {
+                if (this_->mPlayer[k] < 0) {
+                    break;
+                }
+            }
+            this_->mPlayer[k] = i;
+            setGoalPos(this_, this_->mPlayerPos[k], k);
+            this_->mPlayerPos[k].z = this_->mPos.z;
+            k++;
+        }
+    }
+}
+
+static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot, s32& j) {
     s32 next;
-    s32 j;
     for (j = 0, next = 0; j < 4; j++) {
         if (next == this_->mPlayer[slot]) {
             next++;
@@ -304,7 +327,7 @@ static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot) {
     }
 }
 
-static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot, s32& j) {
+static inline void assignGoalSinglePlayerSlotsRef(Goal* this_, u8& slot, s32& j) {
     s32 next;
     for (j = 0, next = 0; j < 4; j++) {
         if (next == this_->mPlayer[slot]) {
@@ -445,7 +468,7 @@ void GOAL::update() {
                 }
             }
             if (num == count && fn_8023077C()) {
-                fillGoalEmptySlots(this, found);
+                fillGoalEmptySlotsK(this, found);
                 for (i = 0; i < 4; i++) {
                     s32 player = mPlayer[i];
                     if ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << player)) == true) {
@@ -506,7 +529,7 @@ void GOAL::update() {
                         }
                     }
                     if (ready == 4) {
-                        assignGoalSinglePlayerSlots(this, slot);
+                        assignGoalSinglePlayerSlots(this, slot, j);
                         mStep = 0;
                         mTimer = 400;
                         mState = 4;
