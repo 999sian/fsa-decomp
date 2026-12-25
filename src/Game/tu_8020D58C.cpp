@@ -40,7 +40,8 @@ static inline bool hitRectSearch(const HitRectList* l, s32 kind, const JGeometry
     for (s32 i = 0; i < l->count; i++) {
         if (l->rects[i].kind == kind) {
             s32 id = l->rects[i].actorId;
-            if (id != exclude && hitContains(l->rects[i].box, pos)) {
+            if (id != exclude && (u8)(pos.x >= l->rects[i].box.i.x && pos.y >= l->rects[i].box.i.y
+                                      && pos.x < l->rects[i].box.f.x && pos.y < l->rects[i].box.f.y)) {
                 hit = true;
                 if (names != 0) {
                     u8* a = ActorPool_GetByHandle(GetActorPool(), id);
