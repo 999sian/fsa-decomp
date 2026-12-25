@@ -264,7 +264,7 @@ extern "C" void fn_80289A88(Actor* this_) {
     }
 
     JGeometry::TVec3f oldC;
-    tuBoxCenterZ3((JGeometry::TBox2f*)(self + 0x60), oldC, 0.0f);
+    tuBoxCenterZ((JGeometry::TBox2f*)(self + 0x60), oldC, 0.0f);
     switch ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f)) {
     case 0:
         tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
