@@ -1648,7 +1648,6 @@ static inline s16 menuLayoutCoord(const s16* table, s32 index) { return table[in
 static inline u32 menuLayoutText(const u32* table, s32 index) { return table[index]; }
 static inline u8 menuLayoutKey(const u8* table, s32 index) { return table[index]; }
 // How far a pane at `center` moves from `origin` when the map is scaled.
-static inline f32 mapPaneOffset(f32 factor, f32 center, f32 origin) { return factor * (center - origin); }
 // Fades the background panes out; `t` runs from 0 to 1.
 static inline void fadeBackPanes(u8* self, f32 t) {
 	f32 fade = lbl_805438BC - t;
@@ -1672,8 +1671,6 @@ extern "C" void fn_804096E8(u8* self) {
     u8 delayDone=0;
     u8 rowsDone=0;
     u8 itemsDone=0;
-    int i;
-    const u64* names;
     ++menu->transitionTimer;
     if (menu->selection==7) {
         if (menu->transitionTimer>=0) {
@@ -1681,13 +1678,7 @@ extern "C" void fn_804096E8(u8* self) {
             self[0x640]=1;
             f32 t=(f32)menu->transitionTimer/lbl_8054391C;
             if (t>lbl_805438BC) t=lbl_805438BC;
-            f32 fade=lbl_805438BC-t;
-            for(i=0,names=sBackNames;i<9;i++,names++) {
-                Pane408* pane=menu->screenAlpha->search(*names);
-                f32 alpha=self[0x642+i];
-                alpha*=fade;
-                pane->setAlpha((s32)alpha);
-            }
+            fadeBackPanes(self,t);
             if (menu->transitionTimer>=20) scaleDone=1;
         }
         if (menu->transitionTimer==1) {
@@ -1711,12 +1702,16 @@ extern "C" void fn_804096E8(u8* self) {
                 scale=menu->cells[0]->w;
                 scale=sMapSizes[menu->selection]/scale;
                 f32 factor=scale-lbl_805438BC;
-                x=factor*(menu->cells[1]->centerX-menu->cells[0]->centerX);
+                x=menu->cells[1]->centerX;
+                x=factor*(x-menu->cells[0]->centerX);
                 y=factor*(menu->cells[1]->centerY-menu->cells[0]->centerY);
                 fn_80402B10(menu->cells[1],20,x+(f32)sMapX[menu->selection],lbl_80543898,0);
                 fn_80402940(menu->cells[1],20,y+(f32)sMapY[menu->selection],lbl_80543898,0);
                 fn_8040271C(menu->cells[1],20,sMapSizes[menu->selection]/menu->cells[0]->w,lbl_805438BC);
-                x=factor*(menu->cells[2]->centerX-menu->cells[0]->centerX);
+                x=menu->cells[0]->centerX;
+                scale=menu->cells[2]->centerX;
+                scale=scale-x;
+                x=factor*scale;
                 y=factor*(menu->cells[2]->centerY-menu->cells[0]->centerY);
                 fn_80402B10(menu->cells[2],20,x+(f32)sMapX[menu->selection],lbl_80543898,0);
                 fn_80402940(menu->cells[2],20,y+(f32)sMapY[menu->selection],lbl_80543898,0);
