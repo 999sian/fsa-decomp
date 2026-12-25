@@ -322,12 +322,22 @@ static inline u32 IsPadConnected(int i) {
 }
 
 static inline int GetConnectedPadCount() {
-    int i;
     int count=0;
-    for (i=0;i<4;++i) {
+    for (int i=0;i<4;++i) {
         if (IsPadConnected(i)==1) count++;
     }
     return count;
+}
+
+static inline int CountPadsOfType2(int count) {
+    int shift;
+    int two;
+    two=0;
+    shift=0;
+    for (int i=0;i<count;i++,shift+=2) {
+        if (((*(u8*)(lbl_8053AAF8+0x83)>>shift)&3u)==2u) two++;
+    }
+    return two;
 }
 
 extern "C" void fn_802D3D48(char* p) {
