@@ -66,22 +66,18 @@ extern "C" void fn_801E5FC8(u8* this_) {
         prm.reset();
         if ((*(u32*)(this_ + 0x230) & 0x2000) != 0 && fn_801DA904(this_ + 0x2a8)) {
             f32 mtx[3][4];
-            f32 zero = lbl_8053F5A0;
-            mtx[0][3] = zero;
-            mtx[1][3] = zero;
-            mtx[2][3] = zero;
-            f32 vy = *(f32*)&lbl_8053F5A8;
-            f32 vz = *(f32*)&lbl_8053F5A8;
-            f32 vx = *(f32*)&lbl_8053F5A4;
-            mtx[0][0] = vx;
-            mtx[0][1] = zero;
-            mtx[0][2] = zero;
-            mtx[1][0] = zero;
-            mtx[1][1] = vy;
-            mtx[1][2] = zero;
-            mtx[2][0] = zero;
-            mtx[2][1] = zero;
-            mtx[2][2] = vz;
+            mtx[0][3] = 0.0f;
+            mtx[1][3] = 0.0f;
+            mtx[2][3] = 0.0f;
+            mtx[0][0] = -1.0f;
+            mtx[0][1] = 0.0f;
+            mtx[0][2] = 0.0f;
+            mtx[1][0] = 0.0f;
+            mtx[1][1] = 1.0f;
+            mtx[1][2] = 0.0f;
+            mtx[2][0] = 0.0f;
+            mtx[2][1] = 0.0f;
+            mtx[2][2] = 1.0f;
             prm.mMtx = mtx;
         }
         LinkMgr_Get();
