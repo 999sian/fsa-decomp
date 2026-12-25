@@ -931,6 +931,13 @@ extern "C" void fn_801A17B8(void* this_) {
         }
         if (TENN(0x23c) != 0) {
             if (TENN(0x23c) == 1) {
+                s32 id = TENN(0x320);
+                if (id >= 0) {
+                    Tenn* o = (Tenn*)ActorPool_GetByHandle(GetActorPool(), id);
+                    if (o != 0) {
+                        tennLaunchBall(p, o);
+                    }
+                }
                 tennServeBall(p);
             }
         } else if (TENN(0x258) == 0) {
