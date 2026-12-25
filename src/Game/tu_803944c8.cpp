@@ -39,6 +39,12 @@ static inline f32 msgRandomUnit() {
     return *(f32*)&bits-1.0f;
 }
 static inline f32 msgRandom() { return msgRandomUnit(); }
+static inline f32 msgRandomScaledL(f32 range) {
+    char* rng=(char*)lbl_8053AAF8;
+    *(u32*)(rng+0xb4)=*(u32*)(rng+0xb4)*0x19660d+0x3c6ef35f;
+    u32 bits=(*(u32*)(rng+0xb4)>>9)|0x3f800000;
+    return range*(*(f32*)&bits-lbl_8054321C);
+}
 static inline f32 msgRandomScaled(f32 range) { return range*msgRandomUnit(); }
 struct MsgCursorInit {
     u8 data[0x60];
