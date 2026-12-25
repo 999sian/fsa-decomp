@@ -111,7 +111,7 @@ extern "C" void movePitch__18JAISoundParamsMoveFfUl(void* self, f32 x, u32 y);
 extern "C" void __ct__Q25JMath13TRandom_fast_FUl(void* self, u32 x);
 extern u32 lbl_8053AF8C;
 extern s8 lbl_8053AF88;
-extern f32 lbl_80491680[];
+extern f32 sPlayerVoicePitch[];
 #include "JSystem/JAudio/JAUSoundObject.h"
 #include "JSystem/JAudio/Interface/JAISeMgr.h"
 static inline f32 randomWavePitch8045(JMath::TRandom_fast_* random, f32 half, f32 width) {
@@ -190,7 +190,7 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
         s32 pitchIndex = *(s8*)(p + 0x5c);
         if (pitchIndex >= 0 && pitchIndex < 4) {
             if (waveGroup(kind) == 1) {
-                movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48, lbl_80491680[pitchIndex], 0);
+                movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48, sPlayerVoicePitch[pitchIndex], 0);
             } else if (waveGroup(kind) == 2) {
                 movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48,
                     randomWavePitch8045((JMath::TRandom_fast_*)&lbl_8053AF8C, 0.015f, 0.03f), 0);
