@@ -5,7 +5,7 @@
 #include "Game/Ry02.h"
 extern "C" double sin(double);
 extern "C" double cos(double);
-extern "C" f32 lbl_80541E44;
+extern "C" const f32 lbl_80541E44;
 extern "C" s32 lbl_804AB810[];
 extern "C" char lbl_80471A50[];
 extern "C" void* lbl_8053AB10;
