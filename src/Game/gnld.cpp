@@ -225,6 +225,16 @@ extern const f32 lbl_80541D50;
 extern const f32 lbl_80541D54;
 
 extern "C" u32 fn_801F6874(void*);
+// Highest reward tier (from `tier` down) whose cost still fits in `remaining`.
+static inline s32 gnldPickTier(const s32* costs, s32 tier, s32 remaining) {
+    for (s32 i = tier; i > 0; i--) {
+        if (remaining >= costs[i]) {
+            return i;
+        }
+    }
+    return 0;
+}
+
 extern "C" void fn_80329640(u8* this_) {
  u8* p=this_;
  s32 n,id,heading,mode;
