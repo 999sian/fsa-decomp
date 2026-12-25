@@ -244,9 +244,9 @@ static inline void deleteFinishedSlots(u8* p) {
 }
 #pragma opt_strength_reduction off
 extern "C" u32 fn_80438E94(u8* p) {
+    u8* q;
     s32 id;
     u16 c;
-    u8* q;
     int i;
     f32 pos[3];
     id = *(s32*)(p + 0x44);
@@ -442,7 +442,17 @@ extern "C" u32 fn_80438E94(u8* p) {
     }
         *(f32*)(*(u8**)(p + 8) + 8) = (f32)*(s32*)(p + 0x3c);
         ((J2DPane*)*(void**)(p + 4))->search(0x004e646174613031ULL)->animationTransform();
-        deleteFinishedSlots(p);
+        {
+            int i2;
+            u8* q2;
+            for (i2 = 0, q2 = p; i2 < 8; i2++, q2 += 4) {
+                if (*(void**)(q2 + 0xc) != 0 && (*(JPABaseEmitter**)(q2 + 0xc))->isEnableDeleteEmitter()) {
+                    void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
+                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(q2 + 0xc));
+                    *(void**)(q2 + 0xc) = 0;
+                }
+            }
+        }
     if (*(JPABaseEmitter**)(p + 0x2c) && (*(JPABaseEmitter**)(p + 0x2c))->isEnableDeleteEmitter()) {
         void* manager=*(void**)((u8*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x2c));
