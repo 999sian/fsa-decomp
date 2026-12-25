@@ -575,4 +575,21 @@ extern "C" void fn_80161290(char* p) {
     }
 }
 #pragma opt_lifetimes reset
+
+#ifdef EZRY_DTOR_LAST
+extern "C" void* fn_80161638(void* this_, s16 freeFlag) {
+    if (this_ != 0) {
+        *(void**)this_ = lbl_804A03B8;
+        char* p = (char*)this_;
+        ReleaseEmitter(*(void**)(p + 0x290));
+        ReleaseEmitter(*(void**)(p + 0x294));
+        __dt__5ActorFv(this_, 0);
+        if (freeFlag > 0) {
+            __dl__FPv(this_);
+        }
+    }
+    return this_;
+}
+#endif
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
