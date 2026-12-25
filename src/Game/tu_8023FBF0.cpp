@@ -3069,7 +3069,7 @@ BOOL fn_8024DA64(char* p, s32 anim, u8 flag) {
     return 1;
 }
 #pragma opt_lifetimes reset
-s32 fn_802486A0(const char* p) {
+s32 Player_GetFormation(const char* p) {
     if (countSharing(p) <= 1) {
         return 5;
     }

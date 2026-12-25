@@ -24,7 +24,7 @@ struct PlayerFollow {
     /* 0x1238 */ s32 mFollowTimer;                 // 180 when started (fn_80248DCC), runs while catching up
 };
 
-// Result of fn_802486A0.
+// Result of Player_GetFormation.
 enum PlayerFormation {
     PLAYER_FORMATION_ROW = 0,
     PLAYER_FORMATION_COLUMN = 1,

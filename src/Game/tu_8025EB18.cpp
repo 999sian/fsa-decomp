@@ -41,7 +41,7 @@ char* ActorPool_GetByHandle(void*, s32);
 u8 fn_801F36D4(char*, s32);
 s32 fn_8022F340(u32);
 bool Player_IsLinked(char*);
-s32 fn_802486A0(char*);
+s32 Player_GetFormation(char*);
 void Player_ReleaseHeld(char*);
 void PlayPlayerSound(char*, s32);
 u8 Player_RequestState(char*, s32);
@@ -375,7 +375,7 @@ zero:
         good = 0;
         goto eligibility;
     }
-    if (S32(p, 0xd88) < 0 && Player_IsLinked(p) && fn_802486A0(p) == 5) {
+    if (S32(p, 0xd88) < 0 && Player_IsLinked(p) && Player_GetFormation(p) == 5) {
         good = 0;
         goto eligibility;
     }
@@ -440,7 +440,7 @@ extern "C" bool fn_8025F2CC(char* p) {
     if (F32(p, 0x10) > lbl_80540150) {
         return false;
     }
-    if (S32(p, 0xd88) < 0 && Player_IsLinked(p) && fn_802486A0(p) == 5) {
+    if (S32(p, 0xd88) < 0 && Player_IsLinked(p) && Player_GetFormation(p) == 5) {
         return false;
     }
     return true;
@@ -603,7 +603,7 @@ extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
     player[0xd64] = 0;
     U32(player, 0xd6c) = 'NULL';
     S32(player, 0xd74) = 3;
-    if (notifyLinkedPlayers == 1 && fn_802486A0(player) != 4 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 4)))) {
+    if (notifyLinkedPlayers == 1 && Player_GetFormation(player) != 4 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 4)))) {
         for (s32 i = 0; i < 4; i++) {
             if (isSamePlayerGroup(S32(player, 4), i) && i != S32(player, 4)) {
                 char* linkedCarriedActor = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
@@ -716,7 +716,7 @@ extern "C" u8 fn_802600A0(char* p, u32 id) {
         return 0;
     }
     if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) == 0 && !isSamePlayerGroup(S32(p, 4), id) &&
-        (U8(lbl_8053AAF8, 0x7e) == 0 || fn_802486A0(p) != 4) &&
+        (U8(lbl_8053AAF8, 0x7e) == 0 || Player_GetFormation(p) != 4) &&
         (GetPlayerRoom(id) != 8 || S32(p, 0x3b4) >= 8)) {
         S32(p, 0xd60) = fn_8022F340(id);
         S32(p, 0x11ec) = fn_8022F340(id);
@@ -726,7 +726,7 @@ extern "C" u8 fn_802600A0(char* p, u32 id) {
         }
     } else if (Player_RequestState(p, 0x19)) {
         S32(p, 0xd70) = id;
-        if (fn_802486A0(p) != 4) {
+        if (Player_GetFormation(p) != 4) {
             for (s32 i = 0; i < 4; i++) {
                 if (fn_80243194(p, i) && i != S32(p, 4)) {
                     fn_80230C6C(i);
@@ -817,8 +817,8 @@ static inline JGeometry::TVec2f carrySub(const JGeometry::TVec2f& a, const JGeom
 extern "C" u8 fn_802604CC(char* p) {
     if (fn_8022B1F8(p)) return 0;
     if (fn_8022AF10()) return 0;
-    if (fn_802486A0(p) != 4 && Player_IsLinked(p)) return 0;
-    if (U8(lbl_8053AAF8, 0x7e) == 0 && fn_802486A0(p) != 4) return 0;
+    if (Player_GetFormation(p) != 4 && Player_IsLinked(p)) return 0;
+    if (U8(lbl_8053AAF8, 0x7e) == 0 && Player_GetFormation(p) != 4) return 0;
     if (fn_8022C0A0(S32(p, 4))) {
         JGeometry::TVec3<f32> base;
         base.set(lbl_8046B86C[S32(p, 0x3dc)]);
@@ -828,7 +828,7 @@ extern "C" u8 fn_802604CC(char* p) {
             if (i == S32(p, 4) || !Player_IsEnabled(i) || fn_8023EFEC(i) || Player_IsBeingCarried(i) ||
                 fn_80233DA4(i) || fn_80230188(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
             if (S32(p, 0x3b4) == 8 && GetPlayerRoom(i) < 8 && fn_8022CAF8(i) != 4 && IsPlayerLinked(i)) continue;
-            if (fn_802486A0(p) != 4 && isSamePlayerGroup(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;
+            if (Player_GetFormation(p) != 4 && isSamePlayerGroup(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;
             char* a = carryRoomOrigin(GetPlayerRoom(i));
             char* b = carryRoomOrigin(S32(p, 0x3b4));
             JGeometry::TVec2f v = (*(JGeometry::TVec2f*)(p + 8) - *(JGeometry::TVec2f*)b) + *(JGeometry::TVec2f*)a;
@@ -1103,7 +1103,7 @@ extern "C" void fn_80261480(char* p) {
         return;
     if (S32(p, 0xd74) != 0)
         return;
-    if (Player_IsLinked(p) && fn_802486A0(p) == 5)
+    if (Player_IsLinked(p) && Player_GetFormation(p) == 5)
         return;
     if (fn_80260C08(p)) {
         S32(p, 0xd74) = 3;
@@ -1330,7 +1330,7 @@ extern "C" void fn_80261750(Actor* this_) {
                         S32(p, 0xce4) = S32(p, 0x3b4);
                         s32 room = S32(p, 0x3b4);
                         if (*(u8*)((s32)GetAreaManager() + 0x10000 + room + 0x31df)) {
-                            if (fn_802486A0(p) != 5 && fn_802486A0(p) != 4) {
+                            if (Player_GetFormation(p) != 5 && Player_GetFormation(p) != 4) {
                                 fn_80248004(p, 5, 0);
                             }
                         }

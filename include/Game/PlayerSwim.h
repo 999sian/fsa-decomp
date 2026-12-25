@@ -37,7 +37,7 @@ enum {
     SWIM_BUBBLE_ACTOR = 0x50454646, // 'PEFF'
     PLAYER_STATE_NO_HEALTH = 0x33,
 
-    // fn_802486A0: the formation in which only one Link of the group is moved at a time
+    // Player_GetFormation: the formation in which only one Link of the group is moved at a time
     SWIM_FORMATION_SINGLE = 4,
 };
 

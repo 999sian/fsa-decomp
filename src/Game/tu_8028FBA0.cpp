@@ -87,7 +87,7 @@ BOOL fn_80240D64(char*);
 void fn_80248604(char*);
 s32 fn_8024189C(char*);
 void fn_80248004(char*, s32, s32);
-s32 fn_802486A0(const char*);
+s32 Player_GetFormation(const char*);
 void fn_8024BAEC(char*);
 s32 fn_8024EFA0(char*, u8);
 void PlayPlayerSound(char*, s32);
@@ -256,7 +256,7 @@ inline void fn_80290D58_inline(char* p) {
     U8(p, 0x1216) = 0;
     fn_8024BAEC(p);
     fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
-    if (fn_802486A0(p) != 4 && fn_802486A0(p) != 5) {
+    if (Player_GetFormation(p) != 4 && Player_GetFormation(p) != 5) {
         fn_80248004(p, 5, 1);
     }
     fn_80248604(p);
@@ -324,7 +324,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
             U8(p, 0x1216) = 0;
             fn_8024BAEC(p);
             fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
-            if (fn_802486A0(p) != 4 && fn_802486A0(p) != 5) {
+            if (Player_GetFormation(p) != 4 && Player_GetFormation(p) != 5) {
                 fn_80248004(p, 5, 1);
             }
             fn_80248604(p);
@@ -611,7 +611,7 @@ void fn_80290D58(char* p) {
     U8(p, 0x1216) = 0;
     fn_8024BAEC(p);
     fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
-    if (fn_802486A0(p) != 4 && fn_802486A0(p) != 5) {
+    if (Player_GetFormation(p) != 4 && Player_GetFormation(p) != 5) {
         fn_80248004(p, 5, 1);
     }
     fn_80248604(p);
@@ -647,7 +647,7 @@ void fn_80290F20(char* p) {
         U32(emitter, 0x24) = 1;
         PTR(p, 0x135c) = NULL;
     }
-    if (fn_802486A0(p) != 4 && Player_IsLinked(p)) {
+    if (Player_GetFormation(p) != 4 && Player_IsLinked(p)) {
         fn_80238244(S32(p, 0x4));
     }
 }
@@ -837,7 +837,7 @@ void fn_8029185C(char* p) {
     } else if (S32(p, 0xcf4) == 0x26) {
         U8(p, 0x3fc) = 0x3a;
     }
-    if (fn_802486A0(p) != 4 && fn_802486A0(p) != 5) {
+    if (Player_GetFormation(p) != 4 && Player_GetFormation(p) != 5) {
         fn_80248004(p, 5, 1);
     }
     fn_8024BAEC(p);
@@ -1710,7 +1710,7 @@ void Player_UpdateWarpMove(char* player) {
             goto animate;
         }
     if ((u8)fn_80241E28(player, S32(player, WARP_DESTINATION_ROOM), (JGeometry::TVec3<f32>*)(player + WARP_DESTINATION_POSITION))) {
-        if (fn_802486A0(player) == 5 && Player_IsLinked(player)) {
+        if (Player_GetFormation(player) == 5 && Player_IsLinked(player)) {
             f32* target = (f32*)GetPlayerPosition(Player_GetLinkTargetIndex(player));
             F32(player, WARP_DESTINATION_POSITION + 0) = target[0];
             F32(player, WARP_DESTINATION_POSITION + 4) = target[1];
@@ -1784,8 +1784,8 @@ void fn_80293E8C(char* p) {
     if (S32(p, 0xcf4) == 0x24 && S32(p, 0x3b4) >= 8 && S32(p, 0xce4) < 8) {
         fn_8024EFA0(p, 0);
     }
-    if (fn_802486A0(p) != 4) {
-        if (fn_802486A0(p) != 5) {
+    if (Player_GetFormation(p) != 4) {
+        if (Player_GetFormation(p) != 5) {
             fn_80248004(p, 5, 1);
         }
         fn_8024BAEC(p);

@@ -6,7 +6,7 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
-extern "C" int fn_802486A0(void*);
+extern "C" int Player_GetFormation(void*);
 extern "C" int fn_80248778(void*);
 extern "C" int fn_80240888(void*);
 extern "C" unsigned char fn_8025F448(char* p);
@@ -180,7 +180,7 @@ extern "C" void fn_80264998(char* p) {
     }
     self[0x3d8]=rec.b1c;self[0x3d9]=rec.b1d;
     if(fn_802413F0(p) && (u8)alpha>=32) {
-    if(Player_IsLinked(p)&&fn_802486A0(p)!=4&&!fn_8023188C(Player_GetLinkTargetIndex(p)))return;
+    if(Player_IsLinked(p)&&Player_GetFormation(p)!=4&&!fn_8023188C(Player_GetLinkTargetIndex(p)))return;
     u16 sprite=*(u16*)(self+0x3c4);
     if(sprite==0x121)return;
     JGeometry::TVec3<f32> draw=*(JGeometry::TVec3<f32>*)(self+8)+*(JGeometry::TVec3<f32>*)(self+0x2b8);
@@ -775,7 +775,7 @@ extern "C" void fn_80267018(char* p)
 
 extern "C" void fn_802670CC(char* p)
 {
-    if (fn_802486A0(p) == 4) {
+    if (Player_GetFormation(p) == 4) {
         int a = fn_80248778(p);
         int b = fn_80240888(p);
         if (b != a) {
@@ -810,7 +810,7 @@ extern "C" void fn_802671C8(char* p)
     int t;
     int r;
     int s;
-    if (fn_802486A0(p) == 4) {
+    if (Player_GetFormation(p) == 4) {
         r = fn_80248778(p);
         t = fn_80240888(p);
         if (t != r) {
@@ -868,7 +868,7 @@ extern "C" void fn_802671C8(char* p)
 
 extern "C" void fn_80267384(char* p)
 {
-    if (fn_802486A0(p) == 4) {
+    if (Player_GetFormation(p) == 4) {
         int a = fn_80248778(p);
         int b = fn_80240888(p);
         if (b != a) {
@@ -904,7 +904,7 @@ extern "C" void fn_80267470(char* p)
     if ((((unsigned char)lbl_8053AAF8[0x82]) & (unsigned char)(1 << *(int*)(p + 4))) == 0 && Player_IsLinked(p) == 0) {
         *(short*)(p + 0x3c4) = 0x31d;
     } else {
-        if (fn_802486A0(p) == 4) {
+        if (Player_GetFormation(p) == 4) {
             int a = fn_80248778(p);
             int b = fn_80240888(p);
             if (b != a) {
@@ -936,7 +936,7 @@ extern "C" void fn_80267470(char* p)
 
 extern "C" void fn_80267598(char* p)
 {
-    if (fn_802486A0(p) == 4) {
+    if (Player_GetFormation(p) == 4) {
         int a = fn_80248778(p);
         int b = fn_80240888(p);
         if (b != a) {
@@ -1296,7 +1296,7 @@ extern "C" void fn_80267ECC(char* p)
 {
     int t;
     if (*(unsigned char*)(p + 0x3fb) >= 8) {
-        if (fn_802486A0(p) == 4) {
+        if (Player_GetFormation(p) == 4) {
             int a = fn_80248778(p);
             int b = fn_80240888(p);
             if (b != a) {
@@ -1393,7 +1393,7 @@ extern "C" void fn_80267ECC(char* p)
 
 extern "C" void fn_80268194(char* p)
 {
-    if (fn_802486A0(p) == 4) {
+    if (Player_GetFormation(p) == 4) {
         int a = fn_80248778(p);
         int b = fn_80240888(p);
         if (b != a) {

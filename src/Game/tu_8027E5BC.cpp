@@ -118,7 +118,7 @@ void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 void fn_802BAA00(void*);
 void fn_802D79E8(void*, s32, s32, f32, f32);
 void fn_802F601C(void*, void*, s32, s32, f32, f32);
-s32 fn_802486A0(char*);
+s32 Player_GetFormation(char*);
 s32 GetPlayerLinkTargetIndex(s32);
 void fn_802384BC(s32);
 u32 getMapCellType(char*, s32);
@@ -236,7 +236,7 @@ keepTarget:
         if (i == S32(player, 0x4)) {
             continue;
         }
-        if (fn_802486A0(player) == 4) {
+        if (Player_GetFormation(player) == 4) {
             s32 state = fn_80248778(player);
             s32 current = fn_80240888(player);
             if (current != state) continue;
@@ -277,12 +277,12 @@ keepTarget:
 #pragma opt_propagation off
 void fn_8027EB04(char* p) {
     if (!fn_80241230() && !fn_802412A4(p) && !U8(p, 0x1214)) {
-        if (fn_802486A0(p) != 4 && Player_IsLinked(p)) {
+        if (Player_GetFormation(p) != 4 && Player_IsLinked(p)) {
             if (fn_8022D75C(Player_GetLinkTargetIndex(p))) {
                 return;
             }
         }
-        if (fn_802486A0(p) == 3 && fn_80248970(p) >= 2) {
+        if (Player_GetFormation(p) == 3 && fn_80248970(p) >= 2) {
             u32 base = S32(p, 0x3b4);
             u32 ofs = (u32)GetAreaManager();
             ofs += 0x10000;
@@ -299,7 +299,7 @@ void fn_8027EB04(char* p) {
             }
             return;
         }
-        if (Player_IsLinked(p) && fn_802486A0(p) != 5 && fn_802486A0(p) != 4) {
+        if (Player_IsLinked(p) && Player_GetFormation(p) != 5 && Player_GetFormation(p) != 4) {
             S32(p, 0x3dc) = fn_80230CFC(Player_GetLinkTargetIndex(p));
             S32(p, 0x3e8) = fn_80230B70(Player_GetLinkTargetIndex(p));
             return;
@@ -469,7 +469,7 @@ void fn_8027F1C8(char* p) {
             pos.y = F32(p, 0xc);
             pos.z = F32(p, 0x10);
             pos.z = lbl_80540360;
-            switch (fn_802486A0(p)) {
+            switch (Player_GetFormation(p)) {
             case 0:
                 pos.x += lbl_80540364 * (f32)(fn_802487FC(p) - 1);
                 break;
@@ -508,7 +508,7 @@ void fn_8027F1C8(char* p) {
                     if (PTR(p, 0x1388)) {
                         ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x1388), &pos, 0, -1, 1);
                     } else {
-                        switch (fn_802486A0(p)) {
+                        switch (Player_GetFormation(p)) {
                         case 0:
                             PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35e, 0, -1, 0, 0, 1, lbl_8054036C);
                             break;
@@ -534,7 +534,7 @@ void fn_8027F1C8(char* p) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)mgr + 0xc), PTR(p, 0x1388));
                     PTR(p, 0x1388) = 0;
                 }
-                switch (fn_802486A0(p)) {
+                switch (Player_GetFormation(p)) {
                 case 0:
                     PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35e, 0, -1, 0, 0, 1, lbl_8054036C);
                     SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1ba, 0, -1, 0, 0, 1, lbl_8054036C);
@@ -564,7 +564,7 @@ void fn_8027F1C8(char* p) {
                     }
                 }
                 U8(p, 0x121d) = 0;
-                if (fn_802486A0(p) != 5 && fn_802486A0(p) != 4) {
+                if (Player_GetFormation(p) != 5 && Player_GetFormation(p) != 4) {
                     fn_8024EFF8(p, 0x37);
                 }
             }
@@ -582,7 +582,7 @@ void fn_8027F854(char* p, JGeometry::TVec3<f32>* out, s32 i) {
     out->x = v->x;
     out->y = v->y;
     out->z = v->z;
-    switch (fn_802486A0(p)) {
+    switch (Player_GetFormation(p)) {
     case 3:
         out->x += lbl_8046BF98[i][S32(p, 0x4)][0];
         out->y += lbl_8046BF98[i][S32(p, 0x4)][1];
@@ -625,19 +625,19 @@ void fn_8027FA08(char* p, f32* outp) {
             return;
         }
         out = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
-        if (fn_802486A0(p) == 5) {
+        if (Player_GetFormation(p) == 5) {
             out.z = F32(p, 0x10);
         }
     } else {
         out = VEC(p, 0x8);
     }
-    if (fn_802486A0(p) != 4 && Player_IsLinked(p) && Player_IsBeingCarried(Player_GetLinkTargetIndex(p))) {
+    if (Player_GetFormation(p) != 4 && Player_IsLinked(p) && Player_IsBeingCarried(Player_GetLinkTargetIndex(p))) {
         return;
     }
     if (U8(p, 0x1214) != 0) {
         return;
     }
-    switch (fn_802486A0(p)) {
+    switch (Player_GetFormation(p)) {
     case 3:
         if (fn_80241284(p) && fn_80248970(p) >= 2) {
             JGeometry::TVec3<f32> tmp(*Fairy_GetField_0x11b4Ptr(p));
@@ -759,7 +759,7 @@ extern "C" void fn_80280074(char* player) {
     JGeometry::TVec3<f32> target;
     JGeometry::TVec3<f32> step;
     bool linked = Player_IsLinked(player);
-    if (fn_802486A0(player) == SWIM_FORMATION_SINGLE && fn_80240888(player) == fn_80248778(player)) {
+    if (Player_GetFormation(player) == SWIM_FORMATION_SINGLE && fn_80240888(player) == fn_80248778(player)) {
         linked = false;
     }
     if (linked) {
@@ -857,7 +857,7 @@ void fn_802804E0(char* player) {
     JGeometry::TVec3<f32> linkPosition;
     JGeometry::TVec3<f32> linkStep;
     bool followingLink = Player_IsLinked(player);
-    if (fn_802486A0(player) == 4 && fn_80240888(player) == fn_80248778(player)) {
+    if (Player_GetFormation(player) == 4 && fn_80240888(player) == fn_80248778(player)) {
         followingLink = false;
     }
     if (followingLink) {
@@ -1781,7 +1781,7 @@ extern "C" void fn_80282ACC(char* player) {
         S32(player, SWIM_SPRITE_FACING) = PLAYER_FACING_DOWN;
         S32(player, SWIM_FACING) = PLAYER_FACING_DOWN;
     } else {
-        if (fn_802486A0(player) == SWIM_FORMATION_SINGLE) {
+        if (Player_GetFormation(player) == SWIM_FORMATION_SINGLE) {
             s32 target = fn_80248778(player);
             s32 current = fn_80240888(player);
             if (current != target) {
@@ -1909,7 +1909,7 @@ void fn_80282FE0(char* this_) {
             PlayPlayerSound(p, 0x20041);
             PlayPlayerSound(p, 0x1000f);
         } else {
-            if (fn_802486A0(p) == 4) {
+            if (Player_GetFormation(p) == 4) {
                 if (fn_80240888(p) != fn_80248778(p)) {
                     if (U8(p, 0x42c) == 1) {
                         U8(p, 0x42c) = 0;
@@ -1980,7 +1980,7 @@ void fn_80282FE0(char* this_) {
 tail:
     fn_802804E0(p);
     fn_80242DAC(p);
-    if (fn_802486A0(p) == 4) {
+    if (Player_GetFormation(p) == 4) {
         if (fn_80240888(p) != fn_80248778(p)) {
             Player_FaceNearestPlayer(p);
             goto tail2;
@@ -2194,7 +2194,7 @@ void fn_80283D2C(char* p) {
     if (S32(p, 0xcf4) != 0x24) {
         U8(p, 0xce8) = 0;
         if (U8(p, 0x43f) == 0) {
-            if (fn_802486A0(p) != 4 && !Player_IsLinked(p)) {
+            if (Player_GetFormation(p) != 4 && !Player_IsLinked(p)) {
                 s32 id;
                 s32 i = 0;
                 do {
@@ -2773,7 +2773,7 @@ void fn_8028538C(char* p) {
         return;
     }
     Player_TryStartAttack(p);
-    if (fn_802486A0(p) == 5 && U8(PTR(p, 0xbf0), 0xb4) != 0) {
+    if (Player_GetFormation(p) == 5 && U8(PTR(p, 0xbf0), 0xb4) != 0) {
         fn_802808E8(p, lbl_80540378);
     } else if (S32(p, 0x122c) <= 0) {
         JGeometry::TVec3<f32> diff;
@@ -2791,7 +2791,7 @@ void fn_8028538C(char* p) {
             VEC(p, 0x8) += dir;
         } else {
             VEC(p, 0x8).set(tmp2);
-            if(fn_802486A0(p)!=5) {
+            if(Player_GetFormation(p)!=5) {
                 if(0.0f!=fn_8022C6AC(S32(p,4))) Player_RequestState(p,2);
                 else Player_RequestState(p,0);
             } else if(!Player_IsLinked(p)) Player_RequestState(p,0);
@@ -2902,7 +2902,7 @@ void fn_802859C4(char* p) {
     }
     if (!Player_TryStartAttack(p)) {
         if (Player_IsLinked(p)) {
-            if (fn_802486A0(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
+            if (Player_GetFormation(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
                 if (fn_80246F28(p) != lbl_80540360) {
                     Player_RequestState(p, 2);
                 }
@@ -2924,7 +2924,7 @@ void fn_802859C4(char* p) {
                 }
             }
         } else {
-            if (fn_802486A0(p) == 3) {
+            if (Player_GetFormation(p) == 3) {
                 if (fn_80246F28(p) != lbl_80540360) {
                     if (fn_80246B10(p, 0x40)) {
                         Player_RequestState(p, 3);
@@ -2939,7 +2939,7 @@ void fn_802859C4(char* p) {
             }
         }
     }
-    if (fn_802486A0(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
+    if (Player_GetFormation(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
         Player_FaceNearestPlayer(p);
     } else {
         fn_8027EB04(p);

@@ -30,7 +30,7 @@ extern "C" u8 isSamePlayerGroup(s32 h, s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_8022D75C(s32 i);
 extern "C" u8 Player_IsLinked(char* p);
-extern "C" s32 fn_802486A0(char* p);
+extern "C" s32 Player_GetFormation(char* p);
 extern "C" s32 fn_8022EA0C(s32 h);
 extern "C" u8 fn_80230188(s32 h);
 extern "C" void* GetPlayerPosition(s32 h);
@@ -248,7 +248,7 @@ extern "C" void fn_8028676C(char* p) {
                 if (player->mFollowTimer > 0) --player->mFollowTimer;
                 if ((!fn_80240DAC(p) && !fn_80240D8C(p) && !player->mFormationChanged &&
                      fn_8025197C(p, 1)) ||
-                    (fn_802486A0(p) == PLAYER_FORMATION_TRAIL && fn_80240B84(p)) ||
+                    (Player_GetFormation(p) == PLAYER_FORMATION_TRAIL && fn_80240B84(p)) ||
                     player->mCatchUpFrames > PLAYER_CATCH_UP_LIMIT) {
                     f32* leaderPos = (f32*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
                     player->mPos.x = leaderPos[0];
@@ -267,7 +267,7 @@ extern "C" void fn_8028676C(char* p) {
 
 checkArrival:
     if (fn_80234E30(Player_GetLinkTargetIndex(p))) player->mCatchUpFrames = 0;
-    if (fn_802486A0(p) == PLAYER_FORMATION_SINGLE) {
+    if (Player_GetFormation(p) == PLAYER_FORMATION_SINGLE) {
         player->mFollowTimer = 0;
     } else {
         // Within 8 units, it's there.
@@ -329,7 +329,7 @@ extern "C" void fn_80286E10(u8* p) {
         return;
     }
     h = *(s32*)(p + 0x4);
-    if (fn_802486A0((char*)p) == 4) {
+    if (Player_GetFormation((char*)p) == 4) {
         h = fn_8022EA0C(*(s32*)(p + 0x4));
     }
     if (fn_80230188(h)) {
@@ -377,7 +377,7 @@ extern "C" void fn_80286E10(u8* p) {
     if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(*(s32*)(p + 0x11ec)), 0x400) == 0) {
         return;
     }
-    if (fn_802486A0((char*)p) == 4) {
+    if (Player_GetFormation((char*)p) == 4) {
         start = *(s32*)(p + 0x1224);
         h28 = fn_8022EA0C(*(s32*)(p + 0x4));
         do {
@@ -581,7 +581,7 @@ extern "C" void fn_802870C8(char* p) {
         *(u8*)(p + 0x1202) = 0;
         *(s32*)(p + 0xca8) = 0;
     } else {
-        if (fn_802486A0(p) == 4) {
+        if (Player_GetFormation(p) == 4) {
             if (*(s32*)(p + 0x123c) == 1) {
                 if (fn_80240888(p) != fn_80248778(p)) {
                     *(s32*)(p + 0x123c) = 0;
@@ -600,7 +600,7 @@ extern "C" void fn_802870C8(char* p) {
             *(s32*)(p + 0x123c) = 0;
         }
 
-        if (fn_802486A0(p) != 4 && Player_IsLinked(p) && (!fn_8025F418(p) || fn_8022F478(*(s32*)(p + 0xd70)))) {
+        if (Player_GetFormation(p) != 4 && Player_IsLinked(p) && (!fn_8025F418(p) || fn_8022F478(*(s32*)(p + 0xd70)))) {
             if (fn_8022D75C(Player_GetLinkTargetIndex(p)) && !fn_80234ECC(Player_GetLinkTargetIndex(p)) &&
                 fn_8022D498(Player_GetLinkTargetIndex(p)) != 0xc && fn_8022D498(Player_GetLinkTargetIndex(p)) != 0xd &&
                 fn_8022D498(Player_GetLinkTargetIndex(p)) != 0x26) {
@@ -1134,7 +1134,7 @@ extern "C" void fn_802870C8(char* p) {
     }
     fn_80286B74(p);
     fn_8028676C(p);
-    if (Player_IsLinked(p) && *(u8*)(p + 0xcfe) == 1 && fn_802486A0(p) != 4) {
+    if (Player_IsLinked(p) && *(u8*)(p + 0xcfe) == 1 && Player_GetFormation(p) != 4) {
         *(u8*)(p + 0xcfe) = 0;
     }
     if (!Player_GetField_0x454(p) && !fn_802DEBF8() && !fn_802DEBA0() && *((u8*)lbl_8053AAF8 + 0x7e) == 0 &&
@@ -1161,14 +1161,14 @@ extern "C" void fn_802870C8(char* p) {
             *(u8*)(p + 0xca0) = fn_8023BCD4(*(s32*)(p + 0xd70));
         }
     } else if (!Player_GetField_0xce8(p)) {
-        if (fn_802486A0(p) == 4 && fn_80240888(p) != fn_80248778(p)) {
+        if (Player_GetFormation(p) == 4 && fn_80240888(p) != fn_80248778(p)) {
             fn_80265D8C(p);
         } else if (Player_IsLinked(p) && fn_8022D75C(Player_GetLinkTargetIndex(p)) &&
                    fn_8022D498(Player_GetLinkTargetIndex(p)) != 0x27 &&
                    !fn_8022BC38(Player_GetLinkTargetIndex(p), fn_8023E10C(Player_GetLinkTargetIndex(p)),
                                 fn_8023E214(Player_GetLinkTargetIndex(p)))) {
             *(u8*)(p + 0xca0) = 0;
-        } else if (fn_802486A0(p) != 4 && Player_IsLinked(p) && Player_IsBeingCarried(Player_GetLinkTargetIndex(p)) &&
+        } else if (Player_GetFormation(p) != 4 && Player_IsLinked(p) && Player_IsBeingCarried(Player_GetLinkTargetIndex(p)) &&
                    !fn_80236B50(Player_GetLinkTargetIndex(p)) && !fn_80270A8C(p)) {
             fn_80265D68(p);
         } else {
@@ -1183,7 +1183,7 @@ extern "C" void fn_802870C8(char* p) {
             *(char**)(p + 0x138c) = 0;
         }
         if (Player_GetField_0x454(p) || *(u8*)(p + 0x456) != 0 || fn_80270A8C(p) || fn_802412A4(p) || !playerCanAct(p) ||
-            (fn_802486A0(p) == 4 && fn_80240670(p))) {
+            (Player_GetFormation(p) == 4 && fn_80240670(p))) {
             playerStopEffect((char**)(p + 0x138c));
         } else if (*(char**)(p + 0x138c) == 0) {
             switch (*(s32*)(p + 0x3dc)) {

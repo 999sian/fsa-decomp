@@ -13,7 +13,7 @@ static inline JGeometry::TVec2<f32> playerDifferenceXY(f32 x, f32 y, const JGeom
 }
 
 extern "C" void __dl__FPv(void*);
-extern "C" s32 fn_802486A0(void*);
+extern "C" s32 Player_GetFormation(void*);
 extern "C" bool Player_IsLinked(void*);
 extern "C" u8 Player_RequestState(void*, s32);
 extern const f32 lbl_80540228;
@@ -209,7 +209,7 @@ applyFloorDrift:
 }
 #pragma opt_dead_code reset
 extern "C" void fn_80268B3C(u8* p) {
-    if (fn_802486A0(p) == 5 && Player_IsLinked(p)) {
+    if (Player_GetFormation(p) == 5 && Player_IsLinked(p)) {
         fn_802685D4(p);
     } else {
         f32 saved = *(f32*)(p + 0x10);
@@ -363,7 +363,7 @@ extern "C" void fn_8026942C(Obj8026942C* o, s32 idx, JGeometry::TVec3<f32>* out)
 
 extern "C" void fn_8026947C(Obj8026942C* o, JGeometry::TVec3<f32>* out) {
     *out = *(JGeometry::TVec3<f32>*)(o->player + 8);
-    if (fn_802486A0(o->player) == 2) {
+    if (Player_GetFormation(o->player) == 2) {
         out->x += lbl_8046BA68[fn_80248778(o->player)].x;
         s32 room = *(s32*)(o->player + 0x3b4);
         if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
@@ -482,7 +482,7 @@ static inline u8 respawn_69574(u8* pl, s32 kind) {
     return fn_80290070(pl, *(s32*)(pl + 0x3b4), pl + 8, pl + 0xd1c, kind);
 }
 #define isCarried_69574(p)                                                                                             \
-    (fn_802486A0(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&                                                \
+    (Player_GetFormation(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&                                                \
      fn_80234950(fn_8022F340(*(void**)(owner_69574(p) + 4))))
 #define isRiding_69574(p) (fn_80240F28(owner_69574(p)) && fn_802415CC(owner_69574(p)) >= 2)
 static inline u8 roomFlagAt_69574(s32 idx) { return GetAreaManager()[idx]; }
@@ -535,7 +535,7 @@ copyProbes:
 probesDone:
     if (!isRiding_69574(self) && !roomFlag_69574(owner_69574(self)) && isBusy_69574(self) != 1 &&
         owner_69574(self)[0x1216] != 1 && *(s32*)(owner_69574(self) + 0x1228) <= 0 && !isCarried_69574(self) &&
-        Player_IsLinked(owner_69574(self)) && fn_802486A0(owner_69574(self)) != 4) {
+        Player_IsLinked(owner_69574(self)) && Player_GetFormation(owner_69574(self)) != 4) {
         for (i = 0; i < 8; i++) {
             if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto linkDone;
         }
@@ -584,7 +584,7 @@ linkDone:
         *(s32*)(self + 0xbc) += 1;
     }
 warpScan:
-    if (fn_802486A0(owner_69574(self)) == 4) {
+    if (Player_GetFormation(owner_69574(self)) == 4) {
         s32 n = fn_80248778(owner_69574(self));
         s32 m = fn_80240888(owner_69574(self));
         if (m != n) {
@@ -692,7 +692,7 @@ relink:
     if (owner_69574(self)[0x1216] == 1) goto afterRelink;
     if (*(s32*)(owner_69574(self) + 0x1228) > 0) goto afterRelink;
     if (isCarried_69574(self)) goto afterRelink;
-    if (Player_IsLinked(owner_69574(self)) && fn_802486A0(owner_69574(self)) != 4) {
+    if (Player_IsLinked(owner_69574(self)) && Player_GetFormation(owner_69574(self)) != 4) {
         for (i = 0; i < 8; i++) {
             if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto afterRelink;
         }
@@ -780,7 +780,7 @@ dropDone:
         for (i = 0; i < 8; i++) {
             if (!self[0x38 + i] && !self[0x58 + i] && !self[0x78 + i]) goto ledgeDone;
         }
-        if (fn_802486A0(owner_69574(self)) == 4 || !Player_IsLinked(owner_69574(self)) || fn_80270A8C(owner_69574(self))) {
+        if (Player_GetFormation(owner_69574(self)) == 4 || !Player_IsLinked(owner_69574(self)) || fn_80270A8C(owner_69574(self))) {
             self[0xb4] = 1;
             self[0xb6] = 1;
             if (!(isRiding_69574(self) && (*(s32*)(owner_69574(self) + 0x3dc) == 0 || *(s32*)(owner_69574(self) + 0x3dc) == 1))) {
@@ -1055,7 +1055,7 @@ static inline s32 playerNo_8026C350(u8* o) { return *(s32*)(o + 4); }
 static inline BOOL canGrab_8026C350(u8* p) {
     void* o = *(void**)(p + 4);
     return (!fn_8025F448(o) && *(f32*)((u8*)o + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) ||
-           (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4)));
+           (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4)));
 }
 static inline void tileCheck0_8026C350(u8* p) {
     u16 t = getMapTileId((Vec2f*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4));
@@ -1198,34 +1198,34 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         if (GetAreaManager()[0x171] == 1) setHitAt_8026C350(p, 0x38);
         break;
     case 0x27:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4)))) setHitAt_8026C350(p, 0x38);
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4)))) setHitAt_8026C350(p, 0x38);
         break;
     case 0x28:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) < 8) setHitAt_8026C350(p, 0x38);
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) < 8) setHitAt_8026C350(p, 0x38);
         break;
     case 0x29:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) > 8) setHitAt_8026C350(p, 0x38);
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) > 8) setHitAt_8026C350(p, 0x38);
         break;
     case 0x2A:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) < 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 3 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) < 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 3 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
             setHitAt_8026C350(p, 0x38);
         break;
     case 0x2B:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) > 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 3 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) > 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 3 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
             setHitAt_8026C350(p, 0x38);
         break;
     case 0x2C:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) < 8) setHitAt_8026C350(p, 0x38);
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) < 8) setHitAt_8026C350(p, 0x38);
         break;
     case 0x2D:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) > 8) setHitAt_8026C350(p, 0x38);
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) > 8) setHitAt_8026C350(p, 0x38);
         break;
     case 0x2E:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) < 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 2 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) < 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 2 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
             setHitAt_8026C350(p, 0x38);
         break;
     case 0x2F:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) > 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 2 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
+        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) > 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 2 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
             setHitAt_8026C350(p, 0x38);
         break;
     case 0x30:
@@ -1289,8 +1289,8 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         setHitAt_8026C350(p, 0x38);
         break;
     case 0x4C: case 0x4D: case 0x4E: case 0x4F:
-        if ((fn_802486A0(*(void**)(p + 4)) != 4 && ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << *(s32*)(*(u8**)(p + 4) + 4))) == true)) ||
-            (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80240888(*(void**)(p + 4)) == fn_80248778(*(void**)(p + 4)))) {
+        if ((Player_GetFormation(*(void**)(p + 4)) != 4 && ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << *(s32*)(*(u8**)(p + 4) + 4))) == true)) ||
+            (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240888(*(void**)(p + 4)) == fn_80248778(*(void**)(p + 4)))) {
             if (k - 0x4c != playerNo_8026C350(*(u8**)(p + 4)) && !fn_80270A8C(*(void**)(p + 4)) &&
                 !fn_80241230(*(void**)(p + 4)) && fn_802413F0(*(void**)(p + 4)) &&
                 !(*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540254) && !Player_GetField_0xce8(*(void**)(p + 4)) && *(s32*)(p + 0xb0) <= 1)

@@ -31,7 +31,7 @@ static inline u8 isPlayerEnabled(int index)
 
 extern "C" {
 int fn_80240AF0(Player*);
-int fn_802486A0(Player*);
+int Player_GetFormation(Player*);
 int fn_80257DB4(Player*);
 int fn_802416C4(Player*);
 int fn_80257DB4(Player*);
@@ -46,7 +46,7 @@ int fn_80245DB0(Player*);
 int fn_80245FEC(Player*);
 int fn_80246228(Player*);
 u8 fn_802408C0(Player*);
-int fn_802486A0(Player*);
+int Player_GetFormation(Player*);
 int GetBusyLocked(Player*);
 int fn_8024BB94(Player*);
 int Player_GetField_0xce8(Player*);
@@ -406,7 +406,7 @@ static inline int p40AF0(int i) {
 static inline int p486A0(int i) {
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(i)) return 0;
-    return fn_802486A0(lbl_8053AC90->players[i]);
+    return Player_GetFormation(lbl_8053AC90->players[i]);
 }
 static inline int pIsLinkedU8(int i) {
     if (lbl_8053AC90 == NULL) return 0;
@@ -664,7 +664,7 @@ void fn_8022CA6C(int index, int a0, int a1)
 int fn_8022CAF8(int index)
 {
     if (lbl_8053AC90 == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_802486A0(lbl_8053AC90->players[index]);
+    if (isPlayerEnabled(index)) return Player_GetFormation(lbl_8053AC90->players[index]);
     return 0;
 }
 
@@ -775,7 +775,7 @@ int fn_80234004(int);
 static inline int linkMode3(int i) {
     if (lbl_8053AC90 == NULL) return 0;
     if (!Player_IsEnabled(i)) return 0;
-    return fn_802486A0(lbl_8053AC90->players[i]);
+    return Player_GetFormation(lbl_8053AC90->players[i]);
 }
 static inline int linkCount3(int i) {
     if (lbl_8053AC90 == NULL) return 0;

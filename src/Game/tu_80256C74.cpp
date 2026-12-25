@@ -12,7 +12,7 @@ extern "C" void fn_802685D4(void*);
 extern "C" f32 fn_8022C6AC(u32);
 extern "C" u8 fn_8022C310(u32);
 extern "C" u8 fn_8024B24C(void*);
-extern "C" s32 fn_802486A0(void*);
+extern "C" s32 Player_GetFormation(void*);
 extern "C" u8 fn_80243194(void*, s32);
 extern "C" void fn_8023E690(s32, void*);
 extern "C" void fn_8024BAEC(void*);
@@ -507,7 +507,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* player) {
             } else if (fn_802416C4(p) == 4) {
                 if (S32(p, 0xb18) < 0 && S32(p, 0xb74) <= 0) {
                     if (((u8 (*)(void))fn_8022B160)() == 0 ||
-                        ((Player_IsLinked(p) == 0 || fn_802486A0(p) == 4) && lbl_8053ABB8[S32(p, 0x4)] == 0)) {
+                        ((Player_IsLinked(p) == 0 || Player_GetFormation(p) == 4) && lbl_8053ABB8[S32(p, 0x4)] == 0)) {
                         Player_RequestState(p, 0x3a);
                     }
                 }
@@ -1047,7 +1047,7 @@ f32 savedZ = F32(p,0x34c);
  V3(p,0x368).set(F32(p,0x344),F32(p,0x348),lbl_805400C4);
  F32(p,0x344)=lbl_805400C4;F32(p,0x348)=lbl_805400C4;F32(p,0x34c)=lbl_805400C4;F32(p,0x10)=lbl_805400C4;
  if (oldHeight > lbl_805400C4) {
- if ((fn_8024B24C(p) || U8(p, 0x1204)) && fn_802486A0(p) == 5 && !Player_IsLinked(p)) {
+ if ((fn_8024B24C(p) || U8(p, 0x1204)) && Player_GetFormation(p) == 5 && !Player_IsLinked(p)) {
  for (s32 i = 0; i < 4; ++i) {
  if (fn_80243194(p, i) && i != S32(p, 4)) fn_8023E690(i, p + 8);
  } fn_8024BAEC(p);
@@ -1060,7 +1060,7 @@ f32 savedZ = F32(p,0x34c);
  V3(p,0x368).set(F32(p,0x344),F32(p,0x348),lbl_805400C4);
  F32(p,0x344)=lbl_805400C4;F32(p,0x348)=lbl_805400C4;F32(p,0x34c)=lbl_805400C4;
  if (oldHeight > lbl_805400C4) {
- if ((fn_8024B24C(p) || U8(p, 0x1204)) && fn_802486A0(p) == 5 && !Player_IsLinked(p)) {
+ if ((fn_8024B24C(p) || U8(p, 0x1204)) && Player_GetFormation(p) == 5 && !Player_IsLinked(p)) {
  for (s32 i = 0; i < 4; ++i) {
  if (fn_80243194(p, i) && i != S32(p, 4)) fn_8023E690(i, p + 8);
  } fn_8024BAEC(p);
@@ -1085,7 +1085,7 @@ f32 savedZ = F32(p,0x34c);
  if(fn_8022C310(U32(p,4))) {
  U8(p,0x3fb)=0;U8(p,0x3fa)=0;U8(p,0x3fc)=0;
  F32(p,0x34c)=lbl_8054010C;U8(p,0xb79)=0;
- if(fn_8024B24C(p) && fn_802486A0(p)==5 && !Player_IsLinked(p)) {
+ if(fn_8024B24C(p) && Player_GetFormation(p)==5 && !Player_IsLinked(p)) {
  for(s32 i=0;i<4;++i) if(fn_80243194(p,i) && i!=S32(p,4))fn_8023E690(i,p+8);
  fn_8024BAEC(p);
  }
@@ -1115,7 +1115,7 @@ f32 savedZ = F32(p,0x34c);
 extern "C" void fn_8027EB04(void*);
 extern "C" void PlayPlayerSound(void*, s32);
 extern "C" u8 fn_8024B24C(void*);
-extern "C" s32 fn_802486A0(void*);
+extern "C" s32 Player_GetFormation(void*);
 extern "C" u8 Player_IsLinked(void*);
 extern "C" u8 fn_80243194(void*, s32);
 extern "C" void fn_8023E690(s32, void*);
@@ -1134,7 +1134,7 @@ extern "C" void fn_80259660(u8* p) {
     U8(p, 0xb79) = 0;
     U8(p, 0x1204) = 0;
     if (fn_8024B24C(p)) {
-        if (fn_802486A0(p) == 5 && !Player_IsLinked(p)) {
+        if (Player_GetFormation(p) == 5 && !Player_IsLinked(p)) {
             for (s32 i = 0; i < 4; i++) {
                 if (fn_80243194(p, i) && i != S32(p, 0x4)) {
                     fn_8023E690(i, p + 8);
@@ -1577,7 +1577,7 @@ extern "C" void fn_8025A15C(u8* p) {
                 if (S32(p, 0xb1c) >= 0) {
                     n = 1;
                 }
-                if (n < 1 && (!Player_IsLinked(p) || fn_802486A0(p) == 4 || fn_8023B400(Player_GetLinkTargetIndex(p))) && fn_80247594(p, 0)) {
+                if (n < 1 && (!Player_IsLinked(p) || Player_GetFormation(p) == 4 || fn_8023B400(Player_GetLinkTargetIndex(p))) && fn_80247594(p, 0)) {
                     pos2 = V3(p, 0x8);
                     switch (S32(p, 0x3dc)) {
                     case 0:
@@ -1942,7 +1942,7 @@ extern "C" void fn_8025B3F0(u8* p) {
         v += V3(p, 0x8);
         fn_802A1D44(lbl_8053AC98, &v, U32(p, 0x4), S32(p, 0x3b4));
         f32 scale = lbl_805400D4;
-        if (fn_802486A0(p) != 5 && !fn_80240AF0(p)) {
+        if (Player_GetFormation(p) != 5 && !fn_80240AF0(p)) {
             scale /= (f32)fn_802487FC(p);
         }
         if (fn_802415CC(p) <= 1) {
@@ -2891,7 +2891,7 @@ extern "C" const JGeometry::TVec3<f32> lbl_8046AF00[];
 extern "C" void fn_8025E79C(u8* p) {
     fn_8027221C(p, 6);
     U8(p, 0x458) = 1;
-    if (Player_IsLinked(p) && fn_802486A0(p) != 4) {
+    if (Player_IsLinked(p) && Player_GetFormation(p) != 4) {
         s32 v = fn_80230CFC(Player_GetLinkTargetIndex(p));
         S32(p, 0x3dc) = v;
         S32(p, 0x3e8) = v;

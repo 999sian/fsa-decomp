@@ -698,7 +698,7 @@ int fn_802379E4(int idx, int a1) {
     return 0;
 }
 
-extern "C" int fn_802486A0(Player*);
+extern "C" int Player_GetFormation(Player*);
 extern "C" u8 fn_80240AD4(Player*);
 extern "C" u8 fn_80240AF0(Player*);
 extern "C" u8 GetBusyLocked(Player*);
@@ -708,7 +708,7 @@ extern "C" u8 lbl_80529DEC[];
 static inline int p86A0(int i) {
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(i)) return 0;
-    return fn_802486A0(lbl_8053AC90->players[i]);
+    return Player_GetFormation(lbl_8053AC90->players[i]);
 }
 static inline u8 p0AD4(int i) {
     if (lbl_8053AC90 == NULL) return 0;

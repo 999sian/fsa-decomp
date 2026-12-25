@@ -81,7 +81,7 @@ void UpdateEmitterPosition(void*,void*,s32,s32,s32);
 void fn_80276E5C(char*);
 void fn_80276BB8(char*);
 bool fn_80241200(char*);
-s32 fn_802486A0(char*);
+s32 Player_GetFormation(char*);
 s32 fn_80248778(char*);
 s32 fn_80240888(char*);
 u8 Player_RequestState(char*, s32);
@@ -592,7 +592,7 @@ BOOL fn_80270ABC(const char* player) {
     if (isDead(p)) {
         return 1;
     }
-    if (Player_IsLinked(p) && fn_802486A0(p) == 5) {
+    if (Player_IsLinked(p) && Player_GetFormation(p) == 5) {
         return 1;
     }
     if (S32(p, 0x1240) == 1) {
@@ -614,7 +614,7 @@ inline BOOL isBusy(char* p) {
     if (fn_80241200(p)) {
         return 1;
     }
-    if (fn_802486A0(p) == 4) {
+    if (Player_GetFormation(p) == 4) {
         s32 v = fn_80248778(p);
         s32 w = fn_80240888(p);
         if (w != v) {
@@ -839,7 +839,7 @@ inline BOOL isHitBusy(char* p) {
     if (fn_80241200(p)) {
         return 1;
     }
-    if (fn_802486A0(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
+    if (Player_GetFormation(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
         return 1;
     }
     return fn_80270ABC(p);
@@ -1529,7 +1529,7 @@ bool fn_80272224(char* p, const f32* box, s32 room, s32 dir, u8 fx, u8 snd) {
     if (U8(p, 0xb98) == 0) {
         return 0;
     }
-    if (Player_IsLinked(p) && fn_802486A0(p) == 5) {
+    if (Player_IsLinked(p) && Player_GetFormation(p) == 5) {
         return 0;
     }
     if (fn_80241200(p)) {
@@ -1893,9 +1893,9 @@ u8 fn_80274238(char* p, const JGeometry::TBox2<f32>* box, s32 room, f32* out, s3
 }
 u8 fn_8023434C(s32);
 void fn_802765C0(char*);
-inline bool isSolo(char* p) { return fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4)); }
+inline bool isSolo(char* p) { return Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4)); }
 void fn_80274728(char* p) {
-    if (fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
+    if (Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
         U8(p, 0x3fa)++;
     } else if (U8(p, 0x3fa) >= 0xe && U8(p, 0x3fa) < 0x25) {
         U8(p, 0x3fa) += 2;
@@ -1924,7 +1924,7 @@ void fn_80274728(char* p) {
         fn_802A20F0(lbl_8053AC98, p + 0x8, S32(p, 0x4), PTR(p, 0x3b4), 0, 1);
         S32(p, 0x11b0)++;
         s32 lim;
-        if (fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
+        if (Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
             lim = 6;
         } else {
             lim = 12;
@@ -1960,7 +1960,7 @@ void fn_80274728(char* p) {
 void Player_UpdateSpinAttackSwing(char* player) {
     U8(player, 0x3fa)++;
     S16(player, 0x11c0) = 0;
-    if (fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4))) {
+    if (Player_GetFormation(player) == 3 && !fn_8023434C(S32(player, 0x4))) {
         if (U8(player, 0x3fa) < 3) {
             U8(player, 0x3fb) = 9;
             S16(player, 0x11c0) = -0x6000;
@@ -2219,7 +2219,7 @@ void fn_80274CB8(char* p) {
         }
     }
     if(!fn_80246464(self)) {
-        if(fn_802486A0(self)==4) {
+        if(Player_GetFormation(self)==4) {
             int value=fn_80248778(self);
             s32 current=fn_80240888(self);
             if(current!=value) Player_RequestState(self,0);
@@ -2852,7 +2852,7 @@ inline bool sameCount(char* p) {
     return false;
 }
 void fn_802796B8(char* p) {
-    if ((fn_802486A0(p) == 4 && sameCount(p)) || (fn_802486A0(p) != 4 && !Player_IsLinked(p))) {
+    if ((Player_GetFormation(p) == 4 && sameCount(p)) || (Player_GetFormation(p) != 4 && !Player_IsLinked(p))) {
         s32 t = S32(p, 0x11e4);
         if (t == 4 || t == 7) {
             fn_8024E46C(p);
@@ -3551,10 +3551,10 @@ BOOL Player_TryStartAttack(char* player) {
     if (S32(player, 0xc9c) > 0) {
         return 0;
     }
-    if (Player_IsLinked(player) && fn_802486A0(player) == 5) {
+    if (Player_IsLinked(player) && Player_GetFormation(player) == 5) {
         return 0;
     }
-    if (Player_IsLinked(player) && Player_IsBeingCarried(Player_GetLinkTargetIndex(player)) && fn_802486A0(player) != 4) {
+    if (Player_IsLinked(player) && Player_IsBeingCarried(Player_GetLinkTargetIndex(player)) && Player_GetFormation(player) != 4) {
         return 0;
     }
     if (fn_802DEBF8()) {
@@ -3622,7 +3622,7 @@ void fn_8027B648(char* player) {
     JGeometry::TVec3<f32> movementDelta;
     JGeometry::TVec3<f32> beamPosition;
     Player_UpdateSpinAttackSwing(player);
-    if (fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4)) && U8(player, 0x3fa) >= 11 && U8(player, 0x3fa) < 35) {
+    if (Player_GetFormation(player) == 3 && !fn_8023434C(S32(player, 0x4)) && U8(player, 0x3fa) >= 11 && U8(player, 0x3fa) < 35) {
         fn_8027FA08(player, &targetPosition);
         JGeometry::TVec3<f32>& position = *(JGeometry::TVec3<f32>*)(player + 8);
         playerMovementDelta(movementDelta, targetPosition, position);
@@ -4051,7 +4051,7 @@ void fn_802791B0(char* player) {
                     }
                 }
             }
-            if (insideRoom && (!Player_IsLinked(player) || fn_802486A0(player) == 4 || fn_80234B24(Player_GetLinkTargetIndex(player)))) {
+            if (insideRoom && (!Player_IsLinked(player) || Player_GetFormation(player) == 4 || fn_80234B24(Player_GetLinkTargetIndex(player)))) {
                 goto updateAnimation;
             }
         }
@@ -4581,7 +4581,7 @@ void fn_8027AAD0(char* p) {
     s32 a;
     fn_80274728(p);
     fn_8027EB04(p);
-    if (fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
+    if (Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
         if (fn_8022C82C(S32(p, 0x4)) > 0.0f) {
             if (!wallAt(p, 24.0f + F32(p, 0x11b4), F32(p, 0x11b8) - 24.0f) &&
                 !wallAtX(p, 24.0f + F32(p, 0x11b4)) &&
@@ -5022,7 +5022,7 @@ void fn_8027DEA0(char* player) {
     } else {
         fn_80270088(player);
     }
-    if (!(fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4))) && (comboComplete == 1 || S32(player, 0x11c4) > 0)) {
+    if (!(Player_GetFormation(player) == 3 && !fn_8023434C(S32(player, 0x4))) && (comboComplete == 1 || S32(player, 0x11c4) > 0)) {
         S32(player, 0x45c) = 4;
         fn_8027EB04(player);
         if (S32(player, 0x3dc) == 0) {
@@ -5035,7 +5035,7 @@ void fn_8027DEA0(char* player) {
             ((JGeometry::TVec3<f32>*)(player + 0x344))->set(0.0f, -4.0f, 1.0f);
         }
         F32(player, 0x10) = 0.0f;
-    } else if (!(fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4))) && S32(player, 0x11cc) > 0 &&
+    } else if (!(Player_GetFormation(player) == 3 && !fn_8023434C(S32(player, 0x4))) && S32(player, 0x11cc) > 0 &&
                ((S32(player, 0x11d0) == 0 && fn_80247330(player) < 0.0f) || (S32(player, 0x11d0) == 1 && fn_80247330(player) > 0.0f) ||
                 (S32(player, 0x11d0) == 2 && fn_8024712C(player) > 0.0f) || (S32(player, 0x11d0) == 3 && fn_8024712C(player) < 0.0f))) {
         S32(player, 0x45c) = 3;
