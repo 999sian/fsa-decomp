@@ -395,10 +395,9 @@ static char* long2str(s32 num, char* buff, print_format format)
 	return p;
 }
 
-/**
- * @note Address: 0x800C8B28
- * @note Size: 0x314
- */
+// printf helper: writes the 64-bit integer num backwards into the buffer ending at pBuf,
+// in the base, padding, prefix and sign fmt asks for; returns the start of the text
+// (or 0 if it wouldn't fit).
 static char* longlong2str(s64 num, char* pBuf, print_format fmt)
 {
 	u64 unsigned_num, base;
