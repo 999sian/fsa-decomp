@@ -291,62 +291,6 @@ static inline void* titleEmitterManager() {
     void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
     return mgr;
 }
-static inline void titleMoveEmitters(TitleEmitters* title, Vec* scl, Mtx m) {
-    for (s32 i = 0; i < 6; i++) {
-        void* emitter = title->emitters[i];
-        m[0][0] = 1.0f;
-        m[0][1] = 0.0f;
-        m[0][2] = 0.0f;
-        m[0][3] = 300.0f;
-        m[1][0] = 0.0f;
-        m[1][1] = 0.0f;
-        m[1][2] = 1.0f;
-        m[1][3] = 250.0f;
-        m[2][0] = 0.0f;
-        m[2][1] = 1.0f;
-        m[2][2] = 0.0f;
-        m[2][3] = -513.0f - 96.0f * i;
-        fn_8013ABCC(emitter, scl, m);
-    }
-}
-static inline void titleDrawParticles(u8* self) {
-    Vec scl;
-    Mtx info[2];
-    Mtx m;
-    s32 i;
-    u8* p;
-    void* mgr;
-    scl.x = 7.0f; scl.y = 7.0f; scl.z = 7.0f;
-    mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
-    PSMTXIdentity(info[0]);
-    p = (u8*)info[1];
-    PSMTXIdentity((MtxPtr)p);
-    PSMTXIdentity(m);
-    fn_8013AC54(m);
-    PSMTXCopy(m, info[0]);
-    C_MTXLightOrtho((MtxPtr)p, 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
-    fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, self + 0x90, self + 0x84, self + 0x88, self + 0x8c, self + 0x11c, self + 0x134, 7.0f);
-    p = self;
-    for (i = 0; i < 6; i++, p += 4) {
-        void* emitter = *(void**)(p + 0x104);
-        m[0][0] = 1.0f;
-        m[0][1] = 0.0f;
-        m[0][2] = 0.0f;
-        m[0][3] = 300.0f;
-        m[1][0] = 0.0f;
-        m[1][1] = 0.0f;
-        m[1][2] = 1.0f;
-        m[1][3] = 250.0f;
-        m[2][0] = 0.0f;
-        m[2][1] = 1.0f;
-        m[2][2] = 0.0f;
-        m[2][3] = -513.0f - 96.0f * i;
-        fn_8013ABCC(emitter, &scl, m);
-    }
-    fn_8013AB2C();
-    calc__17JPAEmitterManagerFUc(mgr, 0);
-    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(mgr, info, 0);
-}
 #pragma opt_strength_reduction on
 extern "C" void fn_803A44D8(u8* this_) {
     f32 scale = 0.0f;
