@@ -1558,6 +1558,39 @@ static inline void key0LinkHereN(char* p) {
     key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
                    packed, *(u32*)(p + 0x238));
 }
+static inline void key0LinkHereP(char* p) {
+    u32 packed = key0PackHere(p);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        packed |= ((key0Mgr14() & 0xff) << 16) | ((key0Mgr18() & 0xff) << 8);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+static inline void key0LinkHereQ(char* p) {
+    u32 packed = key0PackHere(p);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        packed |= ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16) |
+                  ((*(u32*)((u8*)GetAreaManager() + 0x18) & 0xff) << 8);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+static inline void key0ReturnHomeP(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    key0LinkHereP(p);
+}
+static inline void key0ReturnHomeQ(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    key0LinkHereQ(p);
+}
 static inline void key0ReturnHomeK(char* p) {
     *(s32*)(p + 0x294) = 0;
     *(u8*)(p + 0x2b0) = 1;
