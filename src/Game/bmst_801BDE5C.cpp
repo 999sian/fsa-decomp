@@ -357,6 +357,25 @@ static inline void bmstLaunchBomb(char* bomb, s16 angle, BOOL front) {
     JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
     *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
 }
+static inline void bmstLaunchBomb2(char* bomb, char* this_, BOOL front) {
+    *(s16*)(bomb + 0x94) = front;
+    s16 angle = *(s16*)(this_ + 0x2a8);
+    f32 c = JMASCos(angle);
+    JGeometry::TVec2<f32> dir;
+    dir.set(10.0f * JMASSin(angle), 6.0f * c);
+    dir.normalize();
+    dir.scale(10.5f);
+    JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
+    *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
+}
+static inline void bmstSetupBomb2(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
+    if (id >= 0) {
+        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+        if (bomb != 0) {
+            bmstLaunchBomb2(bomb, this_, bmstIsOrbInFront(this_, pos));
+        }
+    }
+}
 static inline void bmstSetupBomb(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
     if (id >= 0) {
         char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
