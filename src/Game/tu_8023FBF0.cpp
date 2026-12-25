@@ -2612,7 +2612,7 @@ void fn_8024762C(char* player) {
     }
 }
 
-BOOL fn_80247C0C(char* p) {
+BOOL Player_StartTimedState(char* p) {
     s32 linked;
     s32 idx;
     s32 r;

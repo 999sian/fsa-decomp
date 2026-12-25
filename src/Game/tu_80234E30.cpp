@@ -1363,7 +1363,7 @@ int fn_8023BE0C(int idx) {
     return 0;
 }
 
-int fn_80247C0C(Player*);
+int Player_StartTimedState(Player*);
 // The retail body is a self-recursive "follow the link chain" helper that
 // MWCC inlined three levels deep; the deeper levels call the out-of-line
 // copies (Player_GetCapabilityFlag, Player_IsEnabled, IsPlayerLinked/GetPlayerLinkTargetIndex).
@@ -1461,8 +1461,8 @@ int fn_8023C830(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(idx)) return 0;
     if (pGet670(idx)) return 0;
-    if (pIsLinked(idx)) return fn_80247C0C(lbl_8053AC90->players[pLinkTarget(idx)]);
-    return fn_80247C0C(lbl_8053AC90->players[idx]);
+    if (pIsLinked(idx)) return Player_StartTimedState(lbl_8053AC90->players[pLinkTarget(idx)]);
+    return Player_StartTimedState(lbl_8053AC90->players[idx]);
 }
 
 int fn_8023CA88(int idx) {
