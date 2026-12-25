@@ -15,6 +15,17 @@ enum Ry02State {
     RY02_SINKING = 6    // the same, in water
 };
 
+// Movement, bits 16-23 of the spawn parameter (kept in field_94).
+enum Ry02Movement {
+    RY02_MOVE_NONE = 0,
+    RY02_MOVE_BACK_FORTH_Y = 1, // floats up and down the screen
+    RY02_MOVE_BACK_FORTH_X = 2, // floats left and right
+    RY02_MOVE_CIRCLE_CW = 3,    // circles mHomePos, mCircleSpeed -100
+    RY02_MOVE_CIRCLE_CCW = 4,   // circles mHomePos, mCircleSpeed 100
+    RY02_MOVE_FLEE = 5,         // waits on the ground, runs from players
+    RY02_MOVE_FLEE_FALLING = 6  // the same, dropping in from above first
+};
+
 struct Ry02 : Actor {
     /* 0x230 */ s32 mState;         // Ry02State
     /* 0x234 */ f32 mCircleRadius;
