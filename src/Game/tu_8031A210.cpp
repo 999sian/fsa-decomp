@@ -149,6 +149,13 @@ extern "C" void fn_801EE558(void*,void*,void*,s32);
 extern "C" void* lbl_8053AED0;
 extern "C" u8* lbl_8053AB10;
 extern "C" u8 lbl_80471678[];
+struct KeyItemTables {
+    u16 effect0[8];
+    u16 effect1[8];
+    u16 effect2[8];
+    s32 frames[4];
+    s32 heldFrames[4];
+};
 extern "C" s32 lbl_804AB078[];
 extern "C" const f32 lbl_80541924,lbl_80541928,lbl_8054192C,lbl_80541938,lbl_8054193C,lbl_80541940,lbl_80541944,lbl_8054194C,lbl_80541950,lbl_80541954,lbl_80541958,lbl_8054195C,lbl_80541960,lbl_80541964,lbl_80541968,lbl_8054196C,lbl_80541970,lbl_80541974,lbl_80541978,lbl_8054197C,lbl_80541980,lbl_80541984;
 struct ActorRoomModes {
@@ -171,14 +178,14 @@ inline f32 actorRandomUnit() {
 
 extern "C" f32 PSVECDistance(const Vec*, const Vec*);
 extern "C" void fn_8031A6A4(u8* self) {
-    s32 i;
-    u8 hit;
     const u8* tables=lbl_80471678;
+    u8 hit;
+    s32 i;
     if ((*(u8*)(self+0x281))==1) {
         if((u8)((Actor*)self)->v11()==1) {
             s32 room=(*(s32*)(self+0x4));
             if(room>=8) Actor_CreateByID(GetActorPool(),0x4b4d5249,room,self+0xc,3,-1,-1);
-            else SpawnParticleEffect(room,self+0xc,1.0f,0x503,1,0,0,0,1);
+            else SpawnParticleEffect(room,self+0xc,lbl_80541948,0x503,1,0,0,0,1);
             fn_801F0D20((Actor*)self,0x42);
             (*(u8*)(self+0x281))=0;
         }
@@ -188,9 +195,9 @@ extern "C" void fn_8031A6A4(u8* self) {
     JGeometry::TVec2f old2((*(f32*)(self+0xc)),(*(f32*)(self+0x10)));
     if((*(u16*)(self+0x94))==0) { (*(u8*)(self+0x17c))=0; (*(s32*)(self+0x174))=50; }
     if((*(s32*)(self+0x230))==0) {
-        ApproachClamped(self+0x3c,(*(f32*)(self+0x28c)),lbl_80541934,1.0f);
-        ApproachClamped(self+0x40,(*(f32*)(self+0x290)),lbl_80541934,1.0f);
-        ApproachClamped(self+0x44,(*(f32*)(self+0x294)),lbl_80541934,1.0f);
+        ApproachClamped(self+0x3c,(*(f32*)(self+0x28c)),lbl_80541934,lbl_80541948);
+        ApproachClamped(self+0x40,(*(f32*)(self+0x290)),lbl_80541934,lbl_80541948);
+        ApproachClamped(self+0x44,(*(f32*)(self+0x294)),lbl_80541934,lbl_80541948);
     }
     if((*(s32*)(self+0x230))!=1 && (*(s32*)(self+0x230))!=2) (*(JGeometry::TVec3f*)(self+0xc)).add((*(JGeometry::TVec3f*)(self+0x3c)));
     if((*(s32*)(self+0x230))!=5 && (*(s32*)(self+0x230))!=6) {
@@ -266,7 +273,7 @@ extern "C" void fn_8031A6A4(u8* self) {
     case 0:
         if((*(u8*)(self+0x286))==1) {
             s32 id=-1;
-            u8 near=0;
+            bool near=false;
             for(;;) {
                 id=ActorPool_FindNextOfType(GetActorPool(),0x424f4d45,id);
                 if(id<0) break;
@@ -341,9 +348,9 @@ extern "C" void fn_8031A6A4(u8* self) {
         break;
     case 1:
         Actor_PlaySound((Actor*)self,0x5006d,0);
-        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0))[(*(s32*)(self+0x270))],0,0,0,0,1);
-        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0x10))[(*(s32*)(self+0x270))],0,0,0,0,1);
-        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0x20))[(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,((const u16(*)[8])tables)[0][(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,((const u16(*)[8])tables)[1][(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,((const u16(*)[8])tables)[2][(*(s32*)(self+0x270))],0,0,0,0,1);
         (*(s32*)(self+0x258))=10; (*(s32*)(self+0x230))=2;
     case 2:
         if((*(s32*)(self+0x258))<=0) (*(s32*)(self+0x230))=(*(s32*)(self+0x234));
@@ -404,10 +411,10 @@ extern "C" void fn_8031A6A4(u8* self) {
     }
     ++(*(s32*)(self+0x24c));
     if((*(s32*)(self+0x230))==6) {
-        if((*(s32*)(self+0x24c))>((s32*)(tables+0x40))[(*(s32*)(self+0x25c))]) ++(*(s32*)(self+0x25c));
+        if((*(s32*)(self+0x24c))>((const s32(*)[4])tables)[4][(*(s32*)(self+0x25c))]) ++(*(s32*)(self+0x25c));
         if((*(s32*)(self+0x25c))>=4) { (*(s32*)(self+0x25c))=0; (*(s32*)(self+0x24c))=0; }
     } else {
-        if((*(s32*)(self+0x24c))>((s32*)(tables+0x30))[(*(s32*)(self+0x25c))]) ++(*(s32*)(self+0x25c));
+        if((*(s32*)(self+0x24c))>((const s32(*)[4])tables)[3][(*(s32*)(self+0x25c))]) ++(*(s32*)(self+0x25c));
         if((*(s32*)(self+0x25c))>=4) {
             (*(s32*)(self+0x25c))=0; (*(s32*)(self+0x24c))=0;
             if((*(s32*)(self+0x270))==4) { ++(*(s32*)(self+0x278)); (*(s32*)(self+0x278)) &= 3; }
