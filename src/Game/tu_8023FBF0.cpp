@@ -990,7 +990,7 @@ inline BOOL isLinkOwnerCached(char*);
 inline s32 getModeCached(const char*);
 inline s32 getModeConst(const s32* p);
 inline BOOL isLinkOwnerConst(const s32* p);
-// Alpha the player is drawn with: 0 when not shown; halved in linked mode (4) for a player that doesn't own the link.
+// Alpha the player is drawn with: 0 when not shown; halved in linked mode (4) when isLinkOwnerConst holds.
 extern "C" u8 Player_GetDrawAlpha(const s32* player) {
     bool visible;
     if (U8(player, 0xc80) == 0) visible = false;
