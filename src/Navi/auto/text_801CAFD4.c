@@ -865,7 +865,7 @@ extern "C" void fn_801D2038(s32 chan) {
     }
 }
 
-extern "C" s32 fn_801D217C(s32 chan, void* buf) {
+extern "C" s32 AnmSeqCtrl_IsEndPass(s32 chan, void* buf) {
     u32 cmd;
     u32 err;
 

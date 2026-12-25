@@ -183,7 +183,7 @@ extern "C" void* fn_801BB3B0(void* this_) {
 class J3DFrameCtrl { public: int checkPass(f32); };
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
-extern "C" u8 fn_801D217C(void* anim);
+extern "C" u8 AnmSeqCtrl_IsEndPass(void* anim);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
 extern "C" u8 fn_801CECF4(void* this_, u32 id, f32 a, f32 b);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
@@ -223,7 +223,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
             fn_801CD950((f32*)(actorBytes + 0x54), 1.5f, 0.05f);
             *(f32*)(actorBytes + 0x58) = *(f32*)(actorBytes + 0x54);
             *(f32*)(actorBytes + 0x5c) = *(f32*)(actorBytes + 0x54);
-        } else if (zora->m24C >= (s32)zora->m250 && fn_801D217C(zora->m270)) {
+        } else if (zora->m24C >= (s32)zora->m250 && AnmSeqCtrl_IsEndPass(zora->m270)) {
             fn_801BACE8(zora, 2);
             zora->v42();
         }
@@ -234,7 +234,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
         }
         break;
     case 3:
-        if (zora->m24C >= (s32)zora->m250 && fn_801D217C(zora->m270)) {
+        if (zora->m24C >= (s32)zora->m250 && AnmSeqCtrl_IsEndPass(zora->m270)) {
             fn_801BACE8(zora, 4);
         }
         break;

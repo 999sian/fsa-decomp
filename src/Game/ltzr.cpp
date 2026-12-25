@@ -165,7 +165,7 @@ extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8022E088(s32, s32, f32*);
 extern "C" void fn_8022DF48(s32);
 extern "C" s32 fn_801D05F8(void*, void*, f32);
-extern "C" u8 fn_801D217C(void*);
+extern "C" u8 AnmSeqCtrl_IsEndPass(void*);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void*);
 extern "C" void fn_801CD950(f32*, f32, f32);
 extern "C" void fn_801BACE8(void*, s32);
@@ -311,7 +311,7 @@ extern "C" void fn_8033FE04(char* p) {
             fn_801CD950((f32*)(p + 0x54), lbl_805422A4, lbl_805422A8);
             *(f32*)(p + 0x58) = *(f32*)(p + 0x54);
             *(f32*)(p + 0x5c) = *(f32*)(p + 0x54);
-        } else if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250) && fn_801D217C(p + 0x270)) {
+        } else if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250) && AnmSeqCtrl_IsEndPass(p + 0x270)) {
             fn_801BACE8(p, 2);
             ((Ltzr*)p)->v42();
         }
@@ -322,7 +322,7 @@ extern "C" void fn_8033FE04(char* p) {
         }
         break;
     case 3:
-        if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250) && fn_801D217C(p + 0x270)) {
+        if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250) && AnmSeqCtrl_IsEndPass(p + 0x270)) {
             fn_801BACE8(p, 5);
         }
         break;

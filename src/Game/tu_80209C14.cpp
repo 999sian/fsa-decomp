@@ -335,7 +335,7 @@ extern "C" const f32 lbl_8053F974;
 extern "C" const f32 lbl_8053F978;
 extern "C" void fn_8020AA78(u8* this_, s32 state);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
-extern "C" u8 fn_801D217C(void* p);
+extern "C" u8 AnmSeqCtrl_IsEndPass(void* p);
 extern "C" void fn_80207ECC(void* p);
 extern "C" u8 fn_80207E58(void* p);
 extern "C" void fn_80207E24(void* p);
@@ -434,7 +434,7 @@ extern "C" void fn_8020A384(u8* this_) {
         }
         break;
     case 6:
-        if (*(s32*)(this_ + 0x278) == 5 && fn_801D217C(this_ + 0x270)) {
+        if (*(s32*)(this_ + 0x278) == 5 && AnmSeqCtrl_IsEndPass(this_ + 0x270)) {
             if (*(u32*)(this_ + 0x230) & 0x4000) {
                 fn_8020AA78(this_, 7);
             } else if (*(u32*)(this_ + 0x230) & 0x8000) {

@@ -210,7 +210,7 @@ extern "C" void fn_80213AAC(char* p) {
     AnmSeqCtrl_SetSeq(p + 0x270, 1, 2, 0);
 }
 
-extern "C" u8 fn_801D217C(void* obj);
+extern "C" u8 AnmSeqCtrl_IsEndPass(void* obj);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801CE4BC(void* this_);
 
@@ -227,7 +227,7 @@ inline void arijSetBoxS(char* p, f32 sx, f32 sy) {
 
 #pragma opt_propagation off
 extern "C" void fn_802132FC(char* p) {
-    if (AS32(0x248) == 4 && AS32(0x278) == 1 && fn_801D217C(p + 0x270)) {
+    if (AS32(0x248) == 4 && AS32(0x278) == 1 && AnmSeqCtrl_IsEndPass(p + 0x270)) {
         Actor_PlaySound(p, 0x50035, 0);
     }
     fn_801CE4BC(p);
@@ -447,7 +447,7 @@ extern "C" void fn_80213470(char* p) {
     case 4:
         if (AS32(0x230) & 0x4000) {
             Arij_SetState(p, 6);
-        } else if (AS32(0x24c) >= AS32(0x250) && fn_801D217C(p + 0x270)) {
+        } else if (AS32(0x24c) >= AS32(0x250) && AnmSeqCtrl_IsEndPass(p + 0x270)) {
             Actor_PlaySound(p, 0x50035, 0);
             Arij_SetState(p, 5);
         }

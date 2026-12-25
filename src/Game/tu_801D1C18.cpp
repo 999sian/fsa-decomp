@@ -194,7 +194,7 @@ extern "C" BOOL fn_801D208C(AnmSeqCtrl* this_) {
     return result;
 }
 
-extern "C" BOOL fn_801D217C(AnmSeqCtrl* this_) {
+extern "C" BOOL AnmSeqCtrl_IsEndPass(AnmSeqCtrl* this_) {
     return isEndPass(this_);
 }
 

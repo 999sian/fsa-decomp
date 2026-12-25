@@ -35,7 +35,7 @@ extern "C" s32 fn_801CF798(void*, s32, s32);
 extern "C" s32 fn_801D0280(void*, s32);
 extern "C" bool fn_801D0DD4(void*);
 extern "C" bool fn_801CC9F8(void*, s32);
-extern "C" bool fn_801D217C(void*);
+extern "C" bool AnmSeqCtrl_IsEndPass(void*);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern char* lbl_8053AAF8;
 extern const f32 lbl_8053F9EC;
@@ -238,7 +238,7 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
         }
         break;
     }
-    if (fn_801D0DD4(this_) && *(s32*)(p + 0x248) != 0 && fn_801D217C(p + 0x270)) {
+    if (fn_801D0DD4(this_) && *(s32*)(p + 0x248) != 0 && AnmSeqCtrl_IsEndPass(p + 0x270)) {
         Actor_PlaySound(this_, 0x5004f, 0);
     }
 }
