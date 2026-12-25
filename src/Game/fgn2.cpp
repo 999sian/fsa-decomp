@@ -946,8 +946,9 @@ extern "C" void fn_80187530(char* this_) {
             hit = 1;
             if (*(u32*)(this_ + 0x90) == 10 && *(u8*)(this_ + 0x2f0) != 0) {
                 s32 a2;
+                char* q;
                 for (i = 0, q = this_; i < 4; i++, q += 4) {
-                    e = *(void**)(q + 0x2f4);
+                    void* e = *(void**)(q + 0x2f4);
                     if (e != 0) {
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
                         *(void**)(q + 0x2f4) = 0;
