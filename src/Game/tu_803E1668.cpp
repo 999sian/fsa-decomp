@@ -3276,23 +3276,11 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     self[0x265] = *((u8*)MENU_PANE_803EE(8, ((const u64 (*)[4])(base + 0x840))[0][0]) + 0xb2);
     self[0x266] = *((u8*)MENU_PANE_803EE(8, ((const u64 (*)[4])(base + 0x840))[1][0]) + 0xb2);
     self[0x267] = *((u8*)MENU_PANE_803EE(8, ((const u64 (*)[4])(base + 0x840))[2][0]) + 0xb2);
-    for (int i = 0; i < 11; i++, frameNames++) {
-        J2DPane* pane = MENU_PANE_803EE(8, *frameNames);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->frameAlpha[i], lbl_80543664));
-    }
-    for (int i = 0; i < 6; i++, headNames++) {
-        J2DPane* pane = MENU_PANE_803EE(8, *headNames);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->headAlpha[i], lbl_80543664));
-    }
-    for (int i = 0; i < 34; i++, bodyNames++) {
-        J2DPane* pane = MENU_PANE_803EE(8, *bodyNames);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->bodyAlpha[i], lbl_80543664));
-    }
-    for (int i = 0; i < 4; i++, playerRows++) {
-        for (int j = 0; j < 9; j++) {
-            J2DPane* pane = MENU_PANE_803EE(8, (*playerRows)[j]);
-            ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->playerAlpha[i][j], lbl_80543664));
-        }
+    MenuFadePart803E(self, 8, frameNames, 0x2cb, 11, lbl_80543664);
+    MenuFadePart803E(self, 8, headNames, 0x2d6, 6, lbl_80543664);
+    MenuFadePart803E(self, 8, bodyNames, 0x2dc, 34, lbl_80543664);
+    for (int i = 0; i < 4; i++) {
+        MenuFadePartRow803E(self, 8, playerRows[0], i, 0x2fe, 9, lbl_80543664);
     }
     ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3032ULL))->setFont(MenuFont803E());
     ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3031ULL))->setFont(MenuFont803E());
