@@ -3297,12 +3297,10 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 
 	if (g[0x23f] == 0) {
 		u8 found = 0;
-		s32 bit;
-		s32 i;
-		s32 j;
-		for (i = 0; i < 8; i++, k += 4) {
-			bit = k;
-			for (j = 0; j < 4; j++, bit++) {
+		for (s32 i = 0; i < 8; i++, k += 4) {
+			s32 j = 0;
+			s32 bit = k;
+			for (; j < 4; j++, bit++) {
 				if ((i == 0 && j == 2) || (i == 1 && j == 2) || (i == 2 && j == 2) || (i == 3 && j == 2) || (i == 4 && j == 2) || (i == 5 && j == 2) || (i == 6 && j == 2) || (i == 7 && j == 1)) {
 					if (((BOOL (*)(u8*, s32))fn_804045F8)(self, i)) {
 						*(u32*)(self + 0x38c) |= 1 << bit;
