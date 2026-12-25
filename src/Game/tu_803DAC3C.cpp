@@ -1321,6 +1321,16 @@ static inline void fn_803DFF40_child(u8* self, s32 off, s32 scrOff, u64 key) {
     *(void**)(self + off) = obj;
     PaneState_Init(*(void**)(self + off), (*(J2DScreen**)(self + scrOff))->search(key));
 }
+static inline void fn_803DFF40_windowAlphas(u8* self, u64* tags) {
+    s32 i;
+    for (i = 0; i < 50; i++) {
+        if (i == 0) {
+            self[0xa3 + i] = (*(J2DScreen**)(self + 0x8))->search(tags[i])->getAlpha();
+        } else {
+            self[0xa3 + i] = (*(J2DScreen**)(self + 0x4))->search(tags[i])->getAlpha();
+        }
+    }
+}
 void __dl__FPv(void*);
 // Mode-select menu destructor: stops its voice if one is playing, deletes its two helpers (+0x60,
 // +0x64), its two screens, its pane states and its picture, resets the shared object at
