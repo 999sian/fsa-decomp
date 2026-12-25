@@ -194,6 +194,19 @@ extern "C" void fn_80438E10(u8* p, u8 flag)
     *(u8*)(p + 0x5f) = 0;
 }
 
+// Deletes the emitters of the 8 slots at +0xc
+static inline void deleteAllSlots(u8* p) {
+    u8* q;
+    int i;
+    for (i = 0, q = p; i < 8; i++, q += 4) {
+        if (*(void**)(q + 0xc) != 0) {
+            void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(q + 0xc));
+            *(void**)(q + 0xc) = 0;
+        }
+    }
+}
+
 // Deletes the finished emitters of the 8 slots at +0xc
 static inline void deleteFinishedSlots(u8* p) {
     u8* q;
@@ -592,19 +605,16 @@ extern "C" void** fn_80439B28(void** this_, s16 flag) {
         *(void**)(p + 0x34) = 0;
         for (i = 0, q = p; i < 8; i++, q += 4) {
             if (*(void**)(q + 0xc) != 0) {
-                void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(q + 0xc));
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(getEmitterManager(), *(void**)(q + 0xc));
                 *(void**)(q + 0xc) = 0;
             }
         }
         if (*(void**)(p + 0x2c) != 0) {
-            void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x2c));
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(getEmitterManager(), *(void**)(p + 0x2c));
             *(void**)(p + 0x2c) = 0;
         }
         if (*(void**)(p + 0x30) != 0) {
-            void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x30));
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(getEmitterManager(), *(void**)(p + 0x30));
             *(void**)(p + 0x30) = 0;
         }
         lbl_8053AEC8 = 0;
