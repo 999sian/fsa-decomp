@@ -181,6 +181,21 @@ static inline void spawnGridState(u8* self, u16 idx, s32 state) {
         vec.x += lbl_80542870;
     }
 }
+static inline void spawnGridIndex(u8* self, u32 idx, s32 state) {
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    for (s32 i = 0; i < 6; ++i) {
+        for (s32 j = 0; j < 6; ++j) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
+}
 static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     s16 ang;
     f32 d;
