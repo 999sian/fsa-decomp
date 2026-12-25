@@ -529,7 +529,6 @@ extern "C" void fn_803E1668(u8* p) {
         }
     }
 }
-#pragma opt_loop_invariants reset
 extern "C" s32 fn_80403414(s32);
 extern "C" s32 fn_804033D4(s32);
 extern "C" s32 fn_8040336C(s32);
