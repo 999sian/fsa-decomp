@@ -24,7 +24,7 @@ extern "C" void fn_801EE558(void* a, void* b, f32* c, s32 d);
 extern "C" void* fn_802D6A9C(void);
 extern "C" float lbl_805427E8;
 extern "C" float lbl_805427EC;
-extern "C" void fn_8035680C(u8* this_) {
+extern "C" void MovingActor_UpdateFacing(u8* this_) {
     switch (*(s32*)(this_ + 0x250)) {
     case 6:
     case 7:
@@ -331,7 +331,7 @@ extern "C" void fn_80356B60(char* this_) {
         break;
     }
 
-    fn_8035680C((u8*)this_);
+    MovingActor_UpdateFacing((u8*)this_);
     *(s32*)(this_ + 0x234) -= 1;
     if (*(s32*)(this_ + 0x234) <= 0) {
         s32 kind;
@@ -436,7 +436,7 @@ extern "C" void MovingActor_Init(char* this_) {
             *(JGeometry::TVec3f*)(this_ + 0xc) = *(JGeometry::TVec3f*)(this_ + 0x278);
         }
     }
-    fn_8035680C((u8*)this_);
+    MovingActor_UpdateFacing((u8*)this_);
     *(f32*)(this_ + 0x80) = -8.0f;
     *(f32*)(this_ + 0x84) = -8.0f;
     *(f32*)(this_ + 0x88) = 8.0f;
