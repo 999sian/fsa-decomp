@@ -1648,8 +1648,7 @@ static inline s16 menuLayoutCoord(const s16* table, s32 index) { return table[in
 static inline u32 menuLayoutText(const u32* table, s32 index) { return table[index]; }
 static inline u8 menuLayoutKey(const u8* table, s32 index) { return table[index]; }
 // The scale that makes a pane of this width as wide as `size`.
-static inline f32 mapWidthScale(const f32 width, const f32 size) { return size / width; }
-static inline f32 mapPaneScale(const PaneRef* pane, const f32 size) { return size / pane->w; }
+static inline f32 mapWidthScale(f32 width, f32 size) { return size / width; }
 #pragma opt_propagation off
 static inline u32 menuCursorText(register u32* table,const int index) { return table[index]; }
 #pragma opt_propagation reset
