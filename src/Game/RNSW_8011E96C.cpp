@@ -187,6 +187,13 @@ static inline BOOL roomHasPlayer(u8* this_) {
     return FALSE;
 }
 
+static inline BOOL canRestart(u8* this_) {
+    return S32(0x23C) == 0 && (u8)roomHasPlayer(this_);
+}
+static inline u8 isPlayerHere(u8* this_) {
+    return roomHasPlayer(this_);
+}
+
 extern "C" void fn_8011E9CC(u8* this_) {
     switch (S32(0x230)) {
     case 0:
@@ -196,15 +203,8 @@ extern "C" void fn_8011E9CC(u8* this_) {
         }
         S32(0x238)++;
         if (S32(0x238) >= S32(0x23C)) {
-            s32 sel = RandomInt(4);
-            if (S32(0x234) == 1) {
-                sel = S32(0x240);
-                S32(0x240) = sel + 1;
-                if (S32(0x240) >= 4) {
-                    S32(0x240) = 0;
-                }
-            }
-            switchTo(this_, sel);
+            RNSW_Data* sp;
+            switchRef(this_, nextSel(this_), sp);
             S32(0x238) = 0;
         }
         if (S32(0x23C) == 0) {
