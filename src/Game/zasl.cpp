@@ -242,7 +242,7 @@ extern "C" s32 fn_8023F264(s32);
 extern "C" s32 fn_8022D75C(s32);
 extern "C" s32 fn_8022F478(s32);
 extern "C" s32 fn_8023DE58(s32);
-extern "C" f32 fn_801D0DA0(void*, s32, void*);
+extern "C" f32 Enemy_PlayerDistSqXY(void*, s32, void*);
 extern "C" s32 RandomInt(s32);
 extern const f32 lbl_8053F9F4;
 extern const f32 lbl_8053F9F8;
@@ -267,7 +267,7 @@ extern "C" void fn_8020C6E8(void* this_) {
             if (cur != owner) {
                 continue;
             }
-            f32 d = fn_801D0DA0(this_, i, p + 0xc);
+            f32 d = Enemy_PlayerDistSqXY(this_, i, p + 0xc);
             if (d < min) {
                 min = d;
                 best = i;

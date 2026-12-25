@@ -1387,7 +1387,7 @@ extern "C" s32 fn_801D0D50(void* thisArg, s32 playerIdx, f32* point, f32 radius)
 #pragma fp_contract reset
 
 #pragma fp_contract off
-extern "C" f32 fn_801D0DA0(void* thisArg, s32 playerIdx, f32* point) {
+extern "C" f32 Enemy_PlayerDistSqXY(void* thisArg, s32 playerIdx, f32* point) {
     u8* p = (u8*)thisArg;
     f32* record = (f32*)(p + playerIdx * 0xc + 0x1ac);
     f32 dz = record[1] - point[1];

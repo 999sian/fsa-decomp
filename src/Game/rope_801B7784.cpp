@@ -80,7 +80,7 @@ extern ROPE_Game* lbl_8053AAF8;
 extern int __float_max[];
 extern "C" u8 fn_801D0B44(void* actor, s32 idx);
 extern "C" f32* GetPlayerPosition(s32 idx);
-extern "C" f32 fn_801D0DA0(void* actor, s32 idx, void* pos);
+extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 idx, void* pos);
 extern "C" u8 fn_801CFD68(void* actor, s32 dir, f32 d);
 extern "C" s32 fn_801CF720(void* actor, s32 dir);
 extern "C" s32 fn_801CF6B8(void* actor);
@@ -121,7 +121,7 @@ static inline void rope_searchTarget(Rope* rope) {
             dx = __fabsf(rope->mPos.x - GetPlayerPosition(i)[0]);
             dy = __fabsf(rope->mPos.y - GetPlayerPosition(i)[1]);
             if (dx <= 10.0f) {
-                distSqY = fn_801D0DA0(rope, i, &rope->mPos);
+                distSqY = Enemy_PlayerDistSqXY(rope, i, &rope->mPos);
                 if (100.0f < distSqY && distSqY < 14400.0f && distSqY < nearest) {
                     if (rope->mPos.y < GetPlayerPosition(i)[1]) {
                         if (!fn_801CFD68(rope, ROPE_POSITIVE_Y, dy)) {
@@ -138,7 +138,7 @@ static inline void rope_searchTarget(Rope* rope) {
                     }
                 }
             } else if (dy <= 10.0f) {
-                distSqX = fn_801D0DA0(rope, i, &rope->mPos);
+                distSqX = Enemy_PlayerDistSqXY(rope, i, &rope->mPos);
                 if (100.0f < distSqX && distSqX < 14400.0f && distSqX < nearest) {
                     if (rope->mPos.x < GetPlayerPosition(i)[0]) {
                         if (!fn_801CFD68(rope, ROPE_POSITIVE_X, dx)) {

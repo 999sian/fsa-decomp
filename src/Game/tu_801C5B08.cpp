@@ -258,7 +258,7 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
     }
 }
 
-extern "C" f32 fn_801D0DA0(void* p, s32 state, void* pos);
+extern "C" f32 Enemy_PlayerDistSqXY(void* p, s32 state, void* pos);
 extern "C" u8 fn_801D183C(void* p, f32 f);
 extern "C" u8 fn_801CAED4(void* p, s32 state);
 extern "C" u8 fn_801CFCF0(void* p, s32 arg);
@@ -275,7 +275,7 @@ extern const f32 lbl_8053EEA8;
 extern "C" void fn_801C6260(void* p) {
     u32 hopRoll, spinRoll, movingSpinRoll, hopLeftRoll, hopRightRoll, randomSideRoll, sideRoll;
     Slk2* self = (Slk2*)p;
-    f32 distanceSq = fn_801D0DA0(p, self->mTargetPlayer, &self->mPosX);
+    f32 distanceSq = Enemy_PlayerDistSqXY(p, self->mTargetPlayer, &self->mPosX);
     u8 canSeeTarget = fn_801D183C(p, 64.0f);
     // False when he has the colour of a player other than the target.
     bool targetCanFightHim = fn_801CAED4(p, self->mTargetPlayer) == 0;

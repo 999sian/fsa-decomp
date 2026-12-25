@@ -9,7 +9,7 @@ extern "C" s32 fn_801D0280(void* actor, s32 target);
 extern "C" void fn_801CD930(void* dir, s32 target, s32 speed);
 extern "C" void fn_801C3B7C(void* actor, s32 state);
 extern "C" s16 fn_801F6874(s32 v);
-extern "C" f32 fn_801D0DA0(void* actor, s32 target, void* pos);
+extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 target, void* pos);
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_801D12CC(void* actor);
 extern "C" s16 fn_801D02E0(void* actor, void* p);
@@ -120,7 +120,7 @@ extern "C" void fn_801C6C7C(EnemyAiActor* this_) {
     if (this_->mStateTimer >= this_->mStateDuration) {
         idle = TRUE;
     } else if (this_->mTargetPlayer >= 0 && !fn_801CAED4(this_, this_->mTargetPlayer) && fn_801D0B44(this_, this_->mTargetPlayer)) {
-        f32 d = fn_801D0DA0(this_, this_->mTargetPlayer, this_->mPos);
+        f32 d = Enemy_PlayerDistSqXY(this_, this_->mTargetPlayer, this_->mPos);
         u32 fl;
         u32 b8;
         if (this_->mStateTimer > 1 && (b8 = (fl = this_->mCapabilityFlags) & 8) != 0 && d <= this_->mAttackRange * this_->mAttackRange) {

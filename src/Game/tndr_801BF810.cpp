@@ -289,7 +289,7 @@ extern "C" const f32 lbl_8053ED74;
 extern "C" const f32 lbl_8053ED78;
 extern "C" const f32 lbl_8053ED7C;
 extern "C" void fn_801CD8E4(f32* value, f32 target, f32 rate, f32 eps);
-extern "C" f32 fn_801D0DA0(void* actor, s32 idx, void* pos);
+extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 idx, void* pos);
 
 static inline JGeometry::TVec2<f32> tndrRotate(const JGeometry::TVec2<f32>& v, s16 angle) {
     f32 sn = JMASSin(angle);
@@ -321,7 +321,7 @@ extern "C" void fn_801C0634(char* this_) {
     f32 dy = diff.y;
     f32 dist;
     if (*(s32*)(this_ + 0x2a8) >= 0) {
-        dist = JMAFastSqrt(fn_801D0DA0(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc));
+        dist = JMAFastSqrt(Enemy_PlayerDistSqXY(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc));
     } else {
         f32 ax = *(f32*)(this_ + 0x24) - *(f32*)(this_ + 0xc);
         f32 az = *(f32*)(this_ + 0x28) - *(f32*)(this_ + 0x10);
@@ -477,7 +477,7 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
             return;
         }
         if (tndr->stateFrame >= tndr->stateDuration && !fn_80230188(tndr->targetPlayer)) {
-            f32 distanceSquared = fn_801D0DA0((char*)tndr, tndr->targetPlayer, &tndr->x);
+            f32 distanceSquared = Enemy_PlayerDistSqXY((char*)tndr, tndr->targetPlayer, &tndr->x);
             f32 attackRange = lbl_8053ED38 + tndr->approachDistance;
             if (distanceSquared <= attackRange * attackRange) {
                 fn_801C0438((char*)tndr, TNDR_PAUSE_BEFORE_CHARGE);
