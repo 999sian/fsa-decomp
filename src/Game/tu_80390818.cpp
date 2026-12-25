@@ -176,89 +176,19 @@ static inline void Tu80390818_resetState(Tu80390818* t) {
     }
 }
 
-static inline s32 Tu80390818_getHandle(Tu80390818_Sub* s, s32 i) {
-    return s->m180[i];
-}
-static inline void Tu80390818_clearHandle(Tu80390818_Sub* s, s32 i) {
-    s->m180[i] = -1;
-}
-static inline u8 Tu80390818_mA(Tu80390818_Game* g) {
+// The mode tests return u8: its conversion to bool in the caller is what emits the neg/or/srwi.
+static inline u8 Tu80390818_inModeAU8(Tu80390818_Game* g) {
     return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11;
 }
-static inline u8 Tu80390818_mB(Tu80390818_Game* g) {
+static inline u8 Tu80390818_inModeBU8(Tu80390818_Game* g) {
     return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12;
 }
-static inline bool Tu80390818_s1() {
+static inline bool Tu80390818_isSharedModeU8() {
     Tu80390818_Game* g = lbl_8053AAF8;
     if (g->b7F) {
-        return Tu80390818_mA(g);
+        return Tu80390818_inModeAU8(g);
     }
-    return Tu80390818_mB(g);
-}
-static inline bool Tu80390818_s2() {
-    return lbl_8053AAF8->b7F ? Tu80390818_mA(lbl_8053AAF8) : Tu80390818_mB(lbl_8053AAF8);
-}
-static inline bool Tu80390818_s3() {
-    bool r;
-    if (lbl_8053AAF8->b7F) {
-        r = Tu80390818_mA(lbl_8053AAF8);
-    } else {
-        r = Tu80390818_mB(lbl_8053AAF8);
-    }
-    return r;
-}
-static inline bool Tu80390818_s4(Tu80390818_Game* g) {
-    if (g->b7F) {
-        return (u8)(g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11);
-    }
-    return (u8)(g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12);
-}
-static inline u8 Tu80390818_s5(Tu80390818_Game* g) {
-    if (g->b7F) {
-        return Tu80390818_mA(g) != 0;
-    }
-    return Tu80390818_mB(g) != 0;
-}
-static inline s32 Tu80390818_isFree(s32 id) {
-    if (Tu80390818_isShared() == true) {
-        u8* a = Tu80390818_getActor(id);
-        if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
-            return 0;
-        }
-    }
-    return 1;
-}
-static inline u8* Tu80390818_findActor(s32 id) {
-    s32 handle = id;
-    return ActorPool_GetByHandle(GetActorPool(), handle);
-}
-static inline u8* Tu80390818_actorAt(Tu80390818_Sub* s, s32 id) {
-    return Tu80390818_getActor(id);
-}
-static inline s32 Tu80390818_clearAll(Tu80390818* t) {
-    for (s32 i = 0; i < 4; i++) {
-        s32 id = Tu80390818_getHandle(t->m48, i);
-        if (id >= 0) {
-            if (Tu80390818_isShared() == true) {
-                u8* a = Tu80390818_getActor(id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
-                    return 0;
-                }
-            }
-            Tu80390818_clearHandle(t->m48, i);
-        }
-        id = Tu80390818_getHandle(t->m4C, i);
-        if (id >= 0) {
-            if (Tu80390818_isShared() == true) {
-                u8* a = Tu80390818_getActor(id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
-                    return 0;
-                }
-            }
-            Tu80390818_clearHandle(t->m4C, i);
-        }
-    }
-    return 1;
+    return Tu80390818_inModeBU8(g);
 }
 
 extern "C" s32 fn_803908D0(Tu80390818* t) {
@@ -267,7 +197,7 @@ extern "C" s32 fn_803908D0(Tu80390818* t) {
     for (i = 0; i < 4; i++) {
         id = t->m48->m180[i];
         if (id >= 0) {
-            if (Tu80390818_s1() == true) {
+            if (Tu80390818_isSharedModeU8() == true) {
                 u8* a = Tu80390818_getActor(id);
                 if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
                     return 0;
@@ -277,7 +207,7 @@ extern "C" s32 fn_803908D0(Tu80390818* t) {
         }
         id = t->m4C->m180[i];
         if (id >= 0) {
-            if (Tu80390818_s1() == true) {
+            if (Tu80390818_isSharedModeU8() == true) {
                 u8* a = Tu80390818_getActor(id);
                 if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
                     return 0;
@@ -619,30 +549,7 @@ extern "C" void fn_803913E0(Tu80390818* t) {
 extern "C" void fn_80391678(Tu80390818* t) {
     s32 id;
     s32 i;
-    t->m08 = 0;
-    t->m20 = 0;
-    t->m24 = 0;
-    t->m25 = t->m24;
-    t->m26 = 0;
-    t->m41 = 0;
-    t->m40 = 1;
-    t->m28 = 0;
-    t->m10 = 0;
-    t->m14 = 0;
-    t->m42 = 0;
-    t->m43 = 0;
-    t->m3C = 0;
-    t->m3E = 0;
-    t->m34 = 0;
-    t->m38 = 0;
-    t->m30 = -1;
-    t->m50 = 0.0f;
-    t->m54 = 0.0f;
-    t->m58 = 0.0f;
-    t->m44 = 0;
-    if (gMsgMgr->mED != 0 && t->m18 == gMsgMgr->m110) {
-        gMsgMgr->mED = 0;
-    }
+    Tu80390818_resetState(t);
     for (i = 0; i < 4; i++) {
         id = t->m48->m180[i];
         if (id >= 0) {
