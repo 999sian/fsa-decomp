@@ -254,7 +254,7 @@ extern "C" s32 fn_80121428() { return 1; }
 extern "C" s32 fn_80121430() { return 0; }
 
 extern "C" s32 fn_801F7A08(void*, u32);
-extern "C" void fn_801F31C4(void*, f32*);
+extern "C" void Actor_GetHitBox(void*, f32*);
 extern const f32 lbl_8053C9CC;
 extern "C" u8 fn_80121438(u8* self, GameLowVec* vel) {
     vel->z = 0.0f;
@@ -268,8 +268,8 @@ extern "C" u8 fn_80121438(u8* self, GameLowVec* vel) {
     if (*(s32*)(self + 4) != *(s32*)(other + 4)) return 0;
     JGeometry::TBox2<f32> box;
     JGeometry::TBox2<f32> otherBox;
-    fn_801F31C4(self, (f32*)&box);
-    fn_801F31C4(other, (f32*)&otherBox);
+    Actor_GetHitBox(self, (f32*)&box);
+    Actor_GetHitBox(other, (f32*)&otherBox);
     otherBox.i.add(JGeometry::TVec2<f32>(-16.0f, -16.0f));
     otherBox.f.add(JGeometry::TVec2<f32>(16.0f, 16.0f));
     JGeometry::TBox2<f32> overlap(box);

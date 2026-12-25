@@ -137,7 +137,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_Spawn(void* base, u32 fourCC, u32 owner, void* posPtr, s32 flag);
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void v07__5ActorFv(void* this_);
-extern "C" void fn_801F31C4(void* this_, void* out);
+extern "C" void Actor_GetHitBox(void* this_, void* out);
 extern "C" void fn_802397B4(void* in, u32 a, u32 b);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void fn_80236074(s32 player, s32 amount, s32 c);
@@ -186,7 +186,7 @@ extern "C" u8 fn_801B83F4(u8* this_) {
         }
         if (held) {
             u8 buf[0x18];
-            fn_801F31C4(this_, buf);
+            Actor_GetHitBox(this_, buf);
             fn_802397B4(buf, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
         } else {
             hit = fn_801F2B7C(this_, *(u32*)(this_ + 0x114), -1, 1);

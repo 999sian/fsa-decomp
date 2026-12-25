@@ -700,7 +700,7 @@ extern "C" void fn_801A3CFC(PoolActor* actor);
 extern "C" void fn_801E9AFC(void);
 extern "C" void fn_801E9C74(void);
 extern "C" u8* GetAreaManager(void);
-extern "C" void fn_801F31C4(const Actor* a, f32* out);
+extern "C" void Actor_GetHitBox(const Actor* a, f32* out);
 extern s32 lbl_8053A168;
 
 extern "C" void fn_801F8658(ActorPool* pool) {
@@ -988,8 +988,8 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
                 if (*t == p->mType) {
                     JGeometry::TBox2<f32> pos;
                     JGeometry::TBox2<f32> other;
-                    fn_801F31C4((Actor*)a, (f32*)&pos);
-                    fn_801F31C4((Actor*)p, (f32*)&other);
+                    Actor_GetHitBox((Actor*)a, (f32*)&pos);
+                    Actor_GetHitBox((Actor*)p, (f32*)&other);
                     JGeometry::TBox2<f32> box(pos);
                     if (box.intersect(other)) {
                         result = p->mId;
@@ -1023,8 +1023,8 @@ static inline s32 findOverlapInPool3(PoolActor* a, u32* types, s32 excludeId, f3
                 if (*t == p->mType) {
                     JGeometry::TBox2<f32> pos;
                     JGeometry::TBox2<f32> other;
-                    fn_801F31C4((Actor*)a, (f32*)&pos);
-                    fn_801F31C4((Actor*)p, (f32*)&other);
+                    Actor_GetHitBox((Actor*)a, (f32*)&pos);
+                    Actor_GetHitBox((Actor*)p, (f32*)&other);
                     JGeometry::TBox2<f32> box(pos);
                     if (box.intersect(other)) {
                         result = p->mId;
@@ -1047,13 +1047,13 @@ extern "C" s32 fn_801F8108(Actor* self, u32 type, s32 handle, f32 radius) {
     return findOverlapInPool3((PoolActor*)self, types, handle, radius);
 }
 
-extern "C" void fn_801F31C4(const Actor* a, f32* out);
+extern "C" void Actor_GetHitBox(const Actor* a, f32* out);
 extern "C" s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f) {
     JGeometry::TBox2<f32> other;
     JGeometry::TBox2<f32> pos;
     s32 id;
     s32 result = -1;
-    fn_801F31C4(a, (f32*)&pos);
+    Actor_GetHitBox(a, (f32*)&pos);
     id = a->field_04;
     u8* tbl = (u8*)GetAreaManager();
     u8 kind = tbl[id + 0x131df];
@@ -1063,7 +1063,7 @@ extern "C" s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f) {
             if (c != 0 || p->mType != 0x4152494A) {
                 if (kind == 0 && __fabs(a->field_0C.z - p->mZ) > f) {
                 } else {
-                    fn_801F31C4((Actor*)p, (f32*)&other);
+                    Actor_GetHitBox((Actor*)p, (f32*)&other);
                     JGeometry::TBox2<f32> box(other);
                     if (box.intersect(pos)) {
                         result = p->mId;

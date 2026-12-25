@@ -134,7 +134,7 @@ extern "C" void fn_8030EC18(Actor* p) {
 }
 
 extern "C" u8* GetActorPool(void);
-extern "C" void fn_801F31C4(void* a, f32* box);
+extern "C" void Actor_GetHitBox(void* a, f32* box);
 #include "JSystem/JGeometry.h"
 struct SmriActor : Actor {
     s32 state;
@@ -231,7 +231,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  Actor* other=*(Actor**)(GetActorPool()+8+i*4);
  if(other && other->field_11C && (s32)other->field_04==(s32)p->field_04 && other->field_1A0=='OBLF'){
  JGeometry::TBox2f box;
- fn_801F31C4(other,(f32*)&box);
+ Actor_GetHitBox(other,(f32*)&box);
  object=(u8*)other;
  if(*(s32*)(object+0x258)==11){
  JGeometry::TBox2f overlap(pb);

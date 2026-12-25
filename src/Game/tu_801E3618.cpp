@@ -200,7 +200,7 @@ extern "C" f32 lbl_8053F544;
 extern "C" f32 lbl_8053F548;
 extern "C" u8 lbl_8053F0C4;
 extern "C" s32 lbl_8053F0C0;
-extern "C" void fn_801F31C4(char* p, f32* out);
+extern "C" void Actor_GetHitBox(char* p, f32* out);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_80230188(s32 i);
@@ -249,7 +249,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
         *(f32*)(item + 0x6c) - *(f32*)(item + 0x64) > lbl_8053F530) {
         if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && !IsGbaRoom(*(void**)(item + 4)) &&
             *(s32*)(item + 0x248) != 0xb && *(u8*)(item + 0x5d1) == 0) {
-            fn_801F31C4(item, proximityBox);
+            Actor_GetHitBox(item, proximityBox);
             proximityBox[0] -= lbl_8053F540;
             proximityBox[1] -= lbl_8053F540;
             proximityBox[2] += lbl_8053F540;

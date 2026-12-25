@@ -8,7 +8,7 @@ extern "C" void __dt__5ActorFv(void* self, s32 del);
 extern "C" void __dl__FPv(void* p);
 extern char lbl_804AD278[];
 extern "C" void* GetActorPool(void);
-extern "C" void fn_801F31C4(const Actor* a, f32* out);
+extern "C" void Actor_GetHitBox(const Actor* a, f32* out);
 extern "C" void fn_801F0D20(Actor* a, u32 p);
 extern f32 lbl_80542854;
 extern f32 lbl_80542858;
@@ -83,8 +83,8 @@ extern "C" void fn_80357E4C(Actor* self)
                 if (log != NULL) {
                     JGeometry::TBox2<f32> box;
                     JGeometry::TBox2<f32> logBox;
-                    fn_801F31C4(self, (f32*)&box);
-                    fn_801F31C4(log, (f32*)&logBox);
+                    Actor_GetHitBox(self, (f32*)&box);
+                    Actor_GetHitBox(log, (f32*)&logBox);
                     if (boxesOverlap(box, logBox) && log->field_0C.z <= 0.0f) {
                         logHandle = *(s32*)((u8*)log + 0x198);
                         break;
@@ -123,8 +123,8 @@ extern "C" void fn_80357E4C(Actor* self)
                     if (log != NULL) {
                         JGeometry::TBox2<f32> box;
                         JGeometry::TBox2<f32> logBox;
-                        fn_801F31C4(self, (f32*)&box);
-                        fn_801F31C4(log, (f32*)&logBox);
+                        Actor_GetHitBox(self, (f32*)&box);
+                        Actor_GetHitBox(log, (f32*)&logBox);
                         if (boxesOverlap(box, logBox) && log->field_0C.z <= 0.0f) {
                             found = *(s32*)((u8*)log + 0x198);
                             break;

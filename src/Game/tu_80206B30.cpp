@@ -25,7 +25,7 @@ extern "C" u8 fn_801F2740(u8* p, s32 n);
 extern "C" void fn_801F3128(u8* p, f32* out);
 extern "C" u8 fn_801F329C(u8* p, s32 i);
 extern "C" void fn_801CD0D0(f32* a, f32* b);
-extern "C" void fn_801F31C4(u8* p, f32* out);
+extern "C" void Actor_GetHitBox(u8* p, f32* out);
 extern "C" void fn_802397B4(f32* a, void* b, s32 c);
 extern "C" void HitPlayerGroup(s32 i, s32 n, f32* v, s32 t);
 extern "C" void fn_801D2978(u8* p, f32* v, f32 f, void* q, s32 n);
@@ -45,7 +45,7 @@ static inline void xformPos2(f32* pos, f32* dst) {
 }
 static inline void drawRect2(u8* p) {
     f32 rect[4];
-    fn_801F31C4(p, rect);
+    Actor_GetHitBox(p, rect);
     fn_802397B4(rect, *(void**)(p + 4), *(s32*)(p + 0x198));
 }
 extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {

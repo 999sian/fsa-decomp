@@ -378,7 +378,7 @@ extern "C" void Tzok_SetState(u8* self, s32 n);
 extern "C" u8 fn_801CCFE4(s32 idx);
 extern "C" u8 fn_80239C00(s32 idx, void* buf, s32 room);
 extern "C" u8 fn_8022F9E4(s32 idx, void* a, s32 b, s32 c);
-extern "C" void fn_801F31C4(void* self, void* buf);
+extern "C" void Actor_GetHitBox(void* self, void* buf);
 extern "C" void fn_801CE0A4(void* self, s32 param);
 extern "C" void fn_8020FADC(void* self);
 extern "C" void Tzok_Update(char* this_, int param_2) {
@@ -435,7 +435,7 @@ extern "C" void Tzok_Update(char* this_, int param_2) {
         switch (st) { case 3: case 4: case 9: break; default: {
             if (*(u8*)TzokManager_Get() == 0 && !tzokRoomActive(p)) {
                 f32 buf[6];
-                fn_801F31C4(p, buf);
+                Actor_GetHitBox(p, buf);
                 s32 currentRoom;
                 s32 i = 0;
                 do {

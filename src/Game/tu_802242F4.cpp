@@ -21,7 +21,7 @@ struct ProximityCheckActor {
     /* 0x1A8 */ u8 mEnableCheckFlag;
 };
 
-extern "C" void fn_801F31C4(void* this_, Box* box);
+extern "C" void Actor_GetHitBox(void* this_, Box* box);
 extern "C" s32 fn_8023A7BC(Box* box, s32 id, void* out);
 extern "C" f32* GetPlayerPosition(s32 player);
 struct Mgr {
@@ -39,7 +39,7 @@ extern "C" BOOL fn_802242F4(ProximityCheckActor* this_) {
     if (this_->mEnableCheckFlag != 0 && this_->mDisableCheckFlag == 0) {
         Box box;
         u8 out[8];
-        fn_801F31C4(this_, &box);
+        Actor_GetHitBox(this_, &box);
         if (box.x1 - box.x0 > 0.0f && box.y1 - box.y0 > 0.0f) {
             player = fn_8023A7BC(&box, this_->mRoomId, out);
             if (player >= 0 && player < 4) {

@@ -1228,7 +1228,7 @@ extern "C" void fn_801F26CC(Actor* a, u32 b) {
 }
 
 /* --- 0x801F3128: midpoint of the two derived edge points ------------------- */
-extern "C" void fn_801F31C4(const Actor* a, f32* out);
+extern "C" void Actor_GetHitBox(const Actor* a, f32* out);
 extern "C" void fn_801F3128(Actor* a, f32* out) {
     JGeometry::TBox2<f32> box;
     box.set(a->field_60 + a->field_0C.x,
@@ -1240,7 +1240,7 @@ extern "C" void fn_801F3128(Actor* a, f32* out) {
 }
 
 /* --- 0x801F31C4: four derived coordinates (field_60 band) ------------------ */
-extern "C" void fn_801F31C4(const Actor* a, f32* out) {
+extern "C" void Actor_GetHitBox(const Actor* a, f32* out) {
     ((JGeometry::TBox2<f32>*)out)->set(
         a->field_60 + a->field_0C.x,
         a->field_64 + a->field_0C.y - a->field_0C.z,

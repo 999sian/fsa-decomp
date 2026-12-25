@@ -444,7 +444,7 @@ extern "C" void fn_8021923C(u8* self) {
     void Kepo_SetState(u8* self, s32 state);
     void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
     void Actor_PlaySound(void* self, u32 id, s32 c);
-    void fn_801F31C4(u8* a, f32* out);
+    void Actor_GetHitBox(u8* a, f32* out);
     void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
     s32 Talk_GetRequestingPlayer(s32 h);
     void fn_8022FEB8(f32* box, s32 room, s32 h, s32 a, s32 b);
@@ -493,7 +493,7 @@ extern "C" void fn_8021923C(u8* self) {
         box[1] = lowerY;
         box[2] = upperX;
     } else {
-        fn_801F31C4(self, box);
+        Actor_GetHitBox(self, box);
     }
 
     switch (*(s32*)(self + 0x248)) {
