@@ -240,7 +240,10 @@ struct MenuPanes {
 	PaneRef* names[32]; // 0x128, four per selection
 	PaneRef* icons[24]; // 0x1a8, three per selection
 	PaneRef* frames[8]; // 0x208, one per selection
-	PaneRef* footer[6]; // 0x228
+	union {
+		PaneRef* footer[6]; // 0x228
+		PaneRef* footerRows[3][2]; // 0x228, the same panes by row
+	};
 	u8 pad240[0x340 - 0x240];
 	s32 selection; // 0x340
 	u8 pad344[0x348 - 0x344];
