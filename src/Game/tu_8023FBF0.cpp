@@ -5182,7 +5182,26 @@ static inline void playerTrackMotion(f32& acc, f32 motion) {
 }
 // The sharing mode of this player's group: 5 when it is alone.
 static inline s32 playerShareMode(char* p) {
-    if (countSharingH(p) <= 1) return 5;
+    s32 i;
+    s32 c;
+    s32 self;
+    s32 linked;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (IsPlayerLinked(i)) {
+            if ((linked = S32(p, 0xd60)) >= 0) {
+                if (linked == GetPlayerLinkTargetIndex(i)) c++;
+            } else {
+                self = S32(p, 0x4);
+                if (self == GetPlayerLinkTargetIndex(i)) c++;
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    if (c <= 1) return 5;
     if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
     return S32(p, 0x120c);
 }
