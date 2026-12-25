@@ -859,6 +859,7 @@ void J2DPicture::getNewColor(JUTColor* newColor)
     }
 }
 
+// Copies four explicit corner texture coordinates into the picture.
 void J2DPicture::setTexCoord(const JGeometry::TVec2<s16>* coords)
 {
     for (int i = 0; i < 4; i++) {
