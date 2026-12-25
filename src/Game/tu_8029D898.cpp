@@ -1688,7 +1688,7 @@ extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::T
 }
 
 #pragma opt_common_subs off
-static inline void WaveCutTile(const volatile JGeometry::TVec2<f32>* pos, u32 room, u16 param) {
+static inline void WaveCutTile(const volatile JGeometry::TVec2<f32>* pos, s32 room, u16 param) {
     void* mgr;
     s32 n;
     s32 tile;
