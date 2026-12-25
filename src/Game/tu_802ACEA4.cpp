@@ -84,17 +84,6 @@ extern "C" const char platformGround[16]="jimen_smp.bin";
 extern "C" const char platformHouse[16]="house_smp.bin";
 #pragma pool_data reset
 
-static inline void platformScale33(f32 m[3][4], const f32 x, const f32 y, const f32 z) {
-    m[0][1]=0.0f; m[0][2]=0.0f; m[0][0]=x;
-    m[1][0]=0.0f; m[1][1]=y; m[1][2]=0.0f;
-    m[2][0]=0.0f; m[2][1]=0.0f; m[2][2]=z;
-}
-
-static inline void platformScaleB(f32 m[3][4], f32 x, f32 y, f32 z) {
-    m[0][0]=x; m[0][1]=0.0f; m[0][2]=0.0f;
-    m[1][0]=0.0f; m[1][1]=y; m[1][2]=0.0f;
-    m[2][0]=0.0f; m[2][1]=0.0f; m[2][2]=z;
-}
 static inline void platformTranslate(f32 m[3][4], f32 x, f32 y, f32 z) {
     m[0][3]=x; m[1][3]=y; m[2][3]=z;
 }
