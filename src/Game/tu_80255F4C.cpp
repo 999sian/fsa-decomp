@@ -235,6 +235,7 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
             switch (image->mLutFormat) {
             case 2: {
                 u8 index;
+                const s32 odd = x & 1;
                 s32 blockX = x >> 3;
                 s32 blockY = y >> 3;
                 s32 width = (u16)(image->mSizeX + 7) & ~7;
@@ -279,7 +280,7 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
         angle *= 10430.378f;
         s32 ang = (s32)angle;
         ang -= *(s16*)(p + 0x238);
-        f32 len = planeLengthC(d);
+        f32 len = planeLengthD(d);
         d.z = 0.0f;
         const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
         d.x = len * trig[1];
