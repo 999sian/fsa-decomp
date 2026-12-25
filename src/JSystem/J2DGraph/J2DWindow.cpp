@@ -559,9 +559,12 @@ void J2DWindow::drawContentsTexture(f32 x0, f32 y0, f32 xOffset, f32 yOffset)
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
 }
 
-void J2DWindow::setTevMode(JUTTexture* texture, JUTColor color1, JUTColor color2)
+// Sets up TEV for drawing a window frame texture: with the default black/white pair the texture is
+// just modulated by the vertex color; otherwise it is first mapped between black and white (one stage),
+// then modulated by the vertex color (a second stage). Opaque textures get alpha 1 from TEVREG2.
+void J2DWindow::setTevMode(JUTTexture* texture, JUTColor black, JUTColor white)
 {
-    if (color1 == 0 && color2 == 0xFFFFFFFF) {
+    if (black == 0 && white == 0xFFFFFFFF) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO);
         if (texture->getTransparency()) {
@@ -576,8 +579,8 @@ void J2DWindow::setTevMode(JUTTexture* texture, JUTColor color1, JUTColor color2
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
     } else {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-        GXSetTevColor(GX_TEVREG0, color1);
-        GXSetTevColor(GX_TEVREG1, color2);
+        GXSetTevColor(GX_TEVREG0, black);
+        GXSetTevColor(GX_TEVREG1, white);
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
         if (texture->getTransparency()) {
             GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_A0, GX_CA_A1, GX_CA_TEXA, GX_CA_ZERO);
