@@ -3063,10 +3063,48 @@ static inline void clearRoomTilesA(char* p) {
         }
     }
 }
+static inline void clearRoomTilesB(char* p) {
+    int tile = 0;
+    for (int i = 0; i < 16; i += 8, tile += 8) {
+        int plane = tile + 0x131DF;
+        for (int k = 0; k < 8; k++) {
+            ((u16*)(p + 0x131B8 + i * 2))[k] = 0;
+            (&p[plane])[k] = 0;
+        }
+    }
+}
+static inline void clearRoomTilesC(char* p) {
+    int i = 0;
+    for (int tile = 0; tile < 16; tile += 8, i += 8) {
+        int plane = i + 0x131DF;
+        for (int k = 0; k < 8; k++) {
+            ((u16*)(p + 0x131B8 + tile * 2))[k] = 0;
+            (&p[plane])[k] = 0;
+        }
+    }
+}
+static inline void clearRoomTilesD(char* p) {
+    int tile = 0;
+    for (int i = 0; i < 16; i += 8, tile += 8) {
+        int plane = i + 0x131DF;
+        for (int k = 0; k < 8; k++) {
+            (&p[plane])[k] = 0;
+            ((u16*)(p + 0x131B8 + tile * 2))[k] = 0;
+        }
+    }
+}
+static inline void clearRoomTilesE(char* p) {
+    for (int i = 0; i < 16; i += 8) {
+        for (int k = 0; k < 8; k++) {
+            ((u16*)(p + 0x131B8 + i * 2))[k] = 0;
+            p[0x131DF + i + k] = 0;
+        }
+    }
+}
 extern "C" void fn_802DD808(char* p) {
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
     fn_802DEE2C();
-    clearStageFlags();
+    zcsf2();
     clearStageOwners();
     for (int i = 0; i < 16; i++) {
         ((JGeometry::TVec2<f32>*)(p + 0xF0))[i].set(0.0f, 0.0f);
