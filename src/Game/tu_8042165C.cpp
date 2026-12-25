@@ -1161,8 +1161,11 @@ extern "C" void fn_80424148(u8* this_, s32 i, u8 flag) {
     if (a == ((f32*)(this_ + 0x108))[i] && b == ((f32*)(this_ + 0x128))[i] && c == ((f32*)(this_ + 0x138))[i] && !flag) return;
     for (s32 j = 0; j < 4; j++)
         ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudMeterTags[i][j]))->w07(this_[0x218] * *(f32*)(this_ + 0x108 + i * 4));
-    for (s32 j = 0; j < 3; j++)
-        ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudBadgeTags[i][j]))->w07(this_[0x219 + j] * *(f32*)(this_ + 0x108 + i * 4));
+    for (s32 j = 0; j < 3; j++) {
+        SubObj* pane = (SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudBadgeTags[i][j]);
+        f32 baseAlpha = this_[0x219 + j];
+        pane->w07(baseAlpha * *(f32*)(this_ + 0x108 + i * 4));
+    }
     for (s32 j = 0; j < 8; j++) {
         ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudHeartTagsA[i][j]))->w07(this_[0x21c] * *(f32*)(this_ + 0x108 + i * 4));
         ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudHeartTagsB[i][j]))->w07(this_[0x21d] * *(f32*)(this_ + 0x108 + i * 4));
@@ -1170,8 +1173,12 @@ extern "C" void fn_80424148(u8* this_, s32 i, u8 flag) {
         ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudHeartTagsD[i][j]))->w07(this_[0x21f] * *(f32*)(this_ + 0x108 + i * 4));
     }
     for (s32 j = 0; j < 3; j++) {
-        ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTagsA[i][j]))->w07(this_[0x220 + j] * *(f32*)(this_ + 0x108 + i * 4));
-        ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTags[i][j]))->w07(this_[0x223 + j] * *(f32*)(this_ + 0x108 + i * 4));
+        SubObj* pane = (SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTagsA[i][j]);
+        f32 baseAlpha = this_[0x220 + j];
+        pane->w07(baseAlpha * *(f32*)(this_ + 0x108 + i * 4));
+        pane = (SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTags[i][j]);
+        baseAlpha = this_[0x223 + j];
+        pane->w07(baseAlpha * *(f32*)(this_ + 0x108 + i * 4));
     }
     for (s32 j = 0; j < 12; j++) {
         ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags0[i][j]))->w07(this_[0x226] * *(f32*)(this_ + 0x108 + i * 4));
@@ -1183,8 +1190,11 @@ extern "C" void fn_80424148(u8* this_, s32 i, u8 flag) {
         ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudTimerTagsA[i][j]))->w07(this_[0x22a] * *(f32*)(this_ + 0x108 + i * 4));
         ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudTimerTagsB[i][j]))->w07(this_[0x22b] * *(f32*)(this_ + 0x108 + i * 4));
     }
-    for (s32 j = 0; j < 6; j++)
-        ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudIconTags[i][j]))->w07(this_[0x22c + j] * *(f32*)(this_ + 0x108 + i * 4));
+    for (s32 j = 0; j < 6; j++) {
+        SubObj* pane = (SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudIconTags[i][j]);
+        f32 baseAlpha = this_[0x22c + j];
+        pane->w07(baseAlpha * *(f32*)(this_ + 0x108 + i * 4));
+    }
     ((SubObj*)((HeartPane*)*(u8**)(this_ + 0x18))->search(hudRa02Tags[i]))->w07(this_[0x232] * ((f32*)(this_ + 0x138))[i]);
     ((SubObj*)((HeartPane*)*(u8**)(this_ + 4))->search(hudRa01Tags[i]))->w07(this_[0x233] * ((f32*)(this_ + 0x128))[i]);
     ((SubObj*)((HeartPane*)*(u8**)(this_ + 0x18))->search(hudStTags[i][0]))->w07(this_[0x234] * ((f32*)(this_ + 0x108))[i]);
