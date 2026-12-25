@@ -617,7 +617,7 @@ extern "C" s32 fn_802D4C10(char*, s32 index, u16 value) {
     return -1;
 }
 
-extern "C" void MapData_SetTile(void* mgr, s32 room, s32 idx, u16 value);
+extern "C" void MapData_SetTile(void* mgr, s32 room, s32 idx, s32 value);
 extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value);
 extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6);
 extern "C" void fn_8029DEBC(void* p, u32 a, s32 room, s32 flag, s32 c, s32 value);
@@ -810,8 +810,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 (roomValueColumn(m) + 1)[(room - 7) * 64] = other;
                 if ((flags & bit) != 0) {
                     u16 tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, other);
-                    void* mgr = *(void**)(lbl_8053AB10 + 0x20);
-                    MapData_SetTile(mgr, room, i, tile);
+                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, tile);
                     MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, other, 0x20);
                 }
                 bit <<= 2;
@@ -1136,12 +1135,22 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                             fn_8029DEBC(lbl_8053AC98, room + (u8)add, right, 1, 0x38f, 0x39f);
                             break;
                         default: {
+                            struct RoomBit {
+                                static inline void setFlag(char* q, char* root, s32 index, s32 bit, u8 set) {
+                                    index = index < 8 ? 0 : index - 7;
+                                    if (set) {
+                                        u64 mask = (u64)1 << bit;
+                                        RoomArrays* rooms = *(RoomArrays**)(root + 0x0C);
+                                        rooms->flags1048[*(s32*)(q + 0x18)][*(s32*)(q + 0x14)][index] |= mask;
+                                    } else {
+                                        u64 mask = (u64)1 << bit;
+                                        RoomArrays* rooms = *(RoomArrays**)(root + 0x0C);
+                                        rooms->flags1048[*(s32*)(q + 0x18)][*(s32*)(q + 0x14)][index] &= mask ^ (u64)-1;
+                                    }
+                                }
+                            };
                             char* root = *(char**)(lbl_8053AAF8 + 4);
-                            char* q = *(char**)(root + 0x0C);
-                            u64 mask = (u64)-1 ^ ((u64)1 << m);
-                            s32 index = room < 8 ? 0 : room - 7;
-                            RoomArrays* rooms = (RoomArrays*)*(u32*)(root + 0x0C);
-                            rooms->flags1048[*(s32*)(q + 0x18)][*(s32*)(q + 0x14)][index] &= mask;
+                            RoomBit::setFlag((char*)*(u32*)(root + 0x0C), root, room, m, 0);
                             break;
                         }
                         }
@@ -1212,9 +1221,9 @@ extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     for (s32 i = 0; i < 8; i++) {
         if (id == roomArrays()->owners13188[i]) {
             if (roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
-                roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
+                roomArrays()->positions130E8[i].set(0.0f, 0.0f);
                 roomArrays()->owners13128[i] = -1;
-                roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
+                roomArrays()->positions13148[i].set(0.0f, 0.0f);
                 roomArrays()->owners13188[i] = -1;
                 return;
             }
