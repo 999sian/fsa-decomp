@@ -818,9 +818,9 @@ extern "C" void fn_801A17B8(void* this_) {
     pos2.x = TENN(0xc);
     pos2.y = TENN(0x10);
     pos2.z = *(volatile f32*)&TENN(0x14);
-    ApproachClamped(&TENN(0x33c), lbl_8053E4F0, lbl_8053E548, lbl_8053E4FC);
-    ApproachClamped(&TENN(0x324), TENN(0x330), lbl_8053E560, lbl_8053E564);
-    ApproachClamped(&TENN(0x328), TENN(0x334), lbl_8053E560, lbl_8053E564);
+    ApproachClamped(&TENN(0x33c), 0.0f, 0.3f, 1.0f);
+    ApproachClamped(&TENN(0x324), TENN(0x330), 0.2f, 0.1f);
+    ApproachClamped(&TENN(0x328), TENN(0x334), 0.2f, 0.1f);
 
     if (TENN(0x230) == 0xb || TENN(0x230) == 0xc) {
         for (i = 0; i < 4; i++) {
