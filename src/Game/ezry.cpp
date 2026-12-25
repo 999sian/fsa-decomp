@@ -36,6 +36,18 @@ static inline void ezryPlaySe(s32 id) {
     fn_8043D67C(lbl_8053AED0, id, 0, ezryCount());
 }
 
+struct EzrySaveSlot {
+    u8 pad_00[0x87];
+    u8 mSeen;  // 0x87, items explained to the player already
+
+    u8 isSeen(s32 bit) const { return mSeen & (1 << bit); }
+    void setSeen(s32 bit) { mSeen |= 1 << bit; }
+};
+
+static inline EzrySaveSlot* ezrySaveSlot() {
+    return (EzrySaveSlot*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8);
+}
+
 static inline void ezryFirstSighting() {
     if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
         u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
