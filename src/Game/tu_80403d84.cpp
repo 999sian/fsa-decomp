@@ -3717,6 +3717,9 @@ extern "C" void fn_80405FC0(u8* self) {
 	}
 }
 #pragma opt_propagation reset
+// Draws the map's marker on the selected stage (world 0x340, stage 0x348): its two particle effects (the first
+// tinted in the world's colour) follow it, and the sprite cycles six frames of the given style. Disabled, it
+// sits 50 units higher. Screen positions are scaled from 640x480-ish map coordinates to the 384x288 layout.
 extern "C" void MapMenu_DrawStageMarker(u8* self, s32 style, s32 enabled) {
     DrawRec rec;
     f32 pos[3];
@@ -3728,9 +3731,9 @@ extern "C" void MapMenu_DrawStageMarker(u8* self, s32 style, s32 enabled) {
     f32 x = sCursorPos[index][0];
     f32 y = sCursorPos[index][1];
     if (!(u8)enabled) y -= 50.0f;
-    u8* mode = *(u8**)((u8*)sManager__8JUTVideo + 4);
-    pos[0] = x * (384.0f / (f32)(s32)*(u16*)(mode + 4)) + *(f32*)(self + 0x3a0);
-    pos[1] = y * (288.0f / (f32)(s32)*(u16*)(mode + 6)) + *(f32*)(self + 0x3a4);
+    u8* renderMode = *(u8**)((u8*)sManager__8JUTVideo + 4);
+    pos[0] = x * (384.0f / (f32)(s32)*(u16*)(renderMode + 4)) + *(f32*)(self + 0x3a0);
+    pos[1] = y * (288.0f / (f32)(s32)*(u16*)(renderMode + 6)) + *(f32*)(self + 0x3a4);
     pos[2] = 0.0f;
     GXSetTevDirect(GX_TEVSTAGE0);
     GXSetTevDirect(GX_TEVSTAGE1);
@@ -3742,11 +3745,11 @@ extern "C" void MapMenu_DrawStageMarker(u8* self, s32 style, s32 enabled) {
     ((u8*)&rec.w10)[3] = (s32)(255.0f * *(f32*)(self + 0x400));
     if (*(void**)(self + 0x308) == 0) {
         *(void**)(self + 0x308) = SpawnParticleEffect(0, 1.0f, pos, 0x32c, 1, 0, 0, 0, 1);
-        s32 color = *(s32*)(self + 0x340);
+        s32 world = *(s32*)(self + 0x340);
         u8* emitter = *(u8**)(self + 0x308);
-        u8 red = sStyleColors[color][0];
-        u8 green = sStyleColors[color][1];
-        u8 blue = sStyleColors[color][2];
+        u8 red = sStyleColors[world][0];
+        u8 green = sStyleColors[world][1];
+        u8 blue = sStyleColors[world][2];
         emitter[0xbc] = red;
         emitter[0xbd] = green;
         emitter[0xbe] = blue;
