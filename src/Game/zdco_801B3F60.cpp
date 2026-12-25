@@ -20,8 +20,7 @@ static inline f32 zdcoSqrt(const f32 mag)
         f64 tmpd = __frsqrte(xd);
         tmpd = lbl_8053E9D0 * tmpd * (lbl_8053E9D8 - (tmpd * tmpd * xd));
         tmpd = lbl_8053E9D0 * tmpd * (lbl_8053E9D8 - (tmpd * tmpd * xd));
-        tmpd = lbl_8053E9D0 * tmpd * (lbl_8053E9D8 - (tmpd * tmpd * xd));
-        return (f32)(xd * tmpd);
+        return (f32)(xd * (lbl_8053E9D0 * tmpd * (lbl_8053E9D8 - (tmpd * tmpd * xd))));
     } else if (mag < lbl_8053E9E0) {
         return *(f32*)__float_nan;
     } else if (fpclassify(mag) == 1) {
@@ -103,6 +102,7 @@ static inline void zdcoPlaySound(u8* p) {
 #pragma opt_lifetimes off
 extern "C" void fn_801B3FC4(u8* p) {
     s32 finalIndex;
+    s32 n;
     s32 quad = -1;
     f32 dist = 0.0f;
     JGeometry::TVec3<f32> v;
@@ -110,7 +110,7 @@ extern "C" void fn_801B3FC4(u8* p) {
     case 0:
         if (*(s32*)(p + 0x25c) == 0) break;
         if ((u8)((Actor*)p)->v11()) {
-            int n = *(s32*)(p + 0x254);
+            n = *(s32*)(p + 0x254);
             if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
             *(u16*)(p + 0x94) = 1;
             break;
@@ -147,7 +147,7 @@ extern "C" void fn_801B3FC4(u8* p) {
     case 2:
         if (*(s32*)(p + 0x25c) == 0) break;
         if (!(u8)((Actor*)p)->v11()) {
-            int n = *(s32*)(p + 0x254);
+            n = *(s32*)(p + 0x254);
             if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
             *(u16*)(p + 0x94) = 1;
             break;
@@ -174,8 +174,8 @@ extern "C" void fn_801B3FC4(u8* p) {
             cnt = 0;
             for (; i < 4; i++) {
                 if (Player_IsEnabled(i) && i == fn_8022EA0C(i)) {
-                    s32 room = *(s32*)(p + 0x4);
-                    if (room == GetPlayerRoom(i) && !fn_80230188(i) &&
+                    n = *(s32*)(p + 0x4);
+                    if (n == GetPlayerRoom(i) && !fn_80230188(i) &&
                         !fn_8022DCD8(i) && !fn_80236B50(i) && !fn_8022D534(i)) {
                         f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
                         f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
@@ -189,7 +189,7 @@ extern "C" void fn_801B3FC4(u8* p) {
         }
 activate:
         if (*(s32*)(p + 0x258) == 0) {
-            int n = *(s32*)(p + 0x254);
+            n = *(s32*)(p + 0x254);
             if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
             p[0x11c] = 0;
             break;
@@ -222,18 +222,14 @@ activate:
             c[0x284] = 1;
             *(f32*)(c + 0x28c) = lbl_8053E9F8;
         }
-        f32 height;
-        f32 zero;
         box[0] = lbl_8053EA00;
         box[1] = lbl_8053EA00;
         box[2] = lbl_8053E9E8;
         box[3] = lbl_8053E9E8;
-        zero = lbl_8053E9C0;
-        v.y = zero;
-        v.z = zero;
-        v.x = zero;
-        height = lbl_8053E9FC;
-        v.y = height;
+        v.y = lbl_8053E9C0;
+        v.z = lbl_8053E9C0;
+        v.x = lbl_8053E9C0;
+        v.y = lbl_8053E9FC;
         box[0] += *(f32*)(p + 0x26c);
         box[1] += *(f32*)(p + 0x270);
         box[2] += *(f32*)(p + 0x26c);
@@ -271,7 +267,6 @@ activate:
         fn_8022FE80(*(s32*)(p + 0x248), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
         if (fn_80388CAC(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
             if (*(s32*)(p + 0x250) == 3) {
-                int n;
                 fn_801F6884(GetActorPool());
                 n = *(s32*)(p + 0x254);
                 if (n != 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
@@ -292,7 +287,6 @@ activate:
             }
         } else if (!(u8)((Actor*)p)->v11()) {
             s32 i;
-            int n;
             fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
             fn_801F0D20(p, 0x50);
             fn_801F6884(GetActorPool());
