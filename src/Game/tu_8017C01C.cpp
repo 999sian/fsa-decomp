@@ -204,6 +204,8 @@ extern const f32 lbl_8053DD60, lbl_8053DD64, lbl_8053DD68, lbl_8053DD6C, lbl_805
 extern const f32 lbl_8053DD78, lbl_8053DD7C, lbl_8053DD80, lbl_8053DD84, lbl_8053DD88, lbl_8053DD8C;
 extern const f32 lbl_8053DD90, lbl_8053DD94, lbl_8053DD98, lbl_8053DD9C, lbl_8053DDA0, lbl_8053DDA4;
 extern const f32 lbl_8053DDA8, lbl_8053DDAC, lbl_8053DDB0, lbl_8053DDB4, lbl_8053DDB8;
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
 extern "C" void fn_8017C40C(char* this_) {
     f32 box[4];
     f32 v5c[3];
@@ -221,7 +223,6 @@ extern "C" void fn_8017C40C(char* this_) {
     s32 room;
     s32 handle;
     u16 ang;
-
     fn_801546F4(box, this_ + 0x60);
     fn_8017ECE8(v20, *(f32*)(this_ + 0x2a0), *(f32*)(this_ + 0x2a4));
     idx = -1;
