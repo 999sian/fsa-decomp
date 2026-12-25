@@ -406,7 +406,7 @@ extern "C" u8 fn_8023077C(void);
 extern "C" void fn_80230534(s32 a);
 extern "C" void Navi_UpdateSpiral(char* p);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" void fn_801CD8E4(void* p, f32 a, f32 b, f32 c);
+extern "C" void LerpToward(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801CD754(void* p, f32 a, f32 b, void* v, f32 c);
 extern int __float_epsilon[];
 extern const f32 lbl_8053FDA0;
@@ -785,8 +785,8 @@ extern "C" void Navi_UpdateSpiral(char* actor) {
         centerX = navi->mHomePos.x;
         centerY = navi->mHomePos.y;
     }
-    fn_801CD8E4(&navi->mCenterX, centerX, lbl_8053FD5C, lbl_8053FD58);
-    fn_801CD8E4(&navi->mCenterY, centerY, lbl_8053FD5C, lbl_8053FD58);
+    LerpToward(&navi->mCenterX, centerX, lbl_8053FD5C, lbl_8053FD58);
+    LerpToward(&navi->mCenterY, centerY, lbl_8053FD5C, lbl_8053FD58);
 
     f32 next[2];
     f32* np = next;

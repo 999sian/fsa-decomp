@@ -288,7 +288,7 @@ extern "C" const f32 lbl_8053ED70;
 extern "C" const f32 lbl_8053ED74;
 extern "C" const f32 lbl_8053ED78;
 extern "C" const f32 lbl_8053ED7C;
-extern "C" void fn_801CD8E4(f32* value, f32 target, f32 rate, f32 eps);
+extern "C" void LerpToward(f32* value, f32 target, f32 rate, f32 eps);
 extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 idx, void* pos);
 
 static inline JGeometry::TVec2<f32> tndrRotate(const JGeometry::TVec2<f32>& v, s16 angle) {
@@ -318,8 +318,8 @@ extern "C" void fn_801C0634(char* this_) {
     } else {
         target = *(Vec2*)(this_ + 0x24);
     }
-    fn_801CD8E4((f32*)(this_ + 0x2c0), target.x, lbl_8053ED30, lbl_8053ED34);
-    fn_801CD8E4((f32*)(this_ + 0x2c4), target.y, lbl_8053ED30, lbl_8053ED34);
+    LerpToward((f32*)(this_ + 0x2c0), target.x, lbl_8053ED30, lbl_8053ED34);
+    LerpToward((f32*)(this_ + 0x2c4), target.y, lbl_8053ED30, lbl_8053ED34);
     f32 next[2];
     f32* np = next;
     np[0] = *(f32*)(this_ + 0x2c0);
@@ -328,8 +328,8 @@ extern "C" void fn_801C0634(char* this_) {
     np[1] += delta.y;
     target.x = np[0];
     target.y = np[1];
-    fn_801CD8E4((f32*)(this_ + 0x2b8), target.x, lbl_8053ED78, lbl_8053ED34);
-    fn_801CD8E4((f32*)(this_ + 0x2bc), target.y, lbl_8053ED78, lbl_8053ED34);
+    LerpToward((f32*)(this_ + 0x2b8), target.x, lbl_8053ED78, lbl_8053ED34);
+    LerpToward((f32*)(this_ + 0x2bc), target.y, lbl_8053ED78, lbl_8053ED34);
 
     f32 diff[2];
     f32* fp = diff;

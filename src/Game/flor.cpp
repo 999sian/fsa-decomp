@@ -436,7 +436,7 @@ extern "C" void fn_8020E438(char* this_) {
 #pragma opt_propagation reset
 extern "C" void UpdateEmitterPosition(void* a, char* b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801D05F8(char* this_, char* pos, f32 f);
-extern "C" void fn_801CD8E4(f32* out, f32 v, f32 lo, f32 hi);
+extern "C" void LerpToward(f32* out, f32 v, f32 lo, f32 hi);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_8023DFF4(s32 i, void* pos);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -507,9 +507,9 @@ extern "C" void fn_8020EB08(char* this_) {
                 y = *(f32*)(this_ + 0x10);
                 z = lbl_8053FA2C;
             }
-            fn_801CD8E4(&b.x, x, lbl_8053FA80, lbl_8053FA2C);
-            fn_801CD8E4(&b.y, y, lbl_8053FA80, lbl_8053FA2C);
-            fn_801CD8E4(&b.z, z, lbl_8053FA80, lbl_8053FA2C);
+            LerpToward(&b.x, x, lbl_8053FA80, lbl_8053FA2C);
+            LerpToward(&b.y, y, lbl_8053FA80, lbl_8053FA2C);
+            LerpToward(&b.z, z, lbl_8053FA80, lbl_8053FA2C);
             if (*(s32*)(this_ + 0x248) == 5) {
                 fn_80230498(*(s32*)(this_ + 0x2b8), &b, (u16)fn_8023CBC0(*(s32*)(this_ + 0x2b8)), 0xff, -0x80, -0x80, 1);
             } else {

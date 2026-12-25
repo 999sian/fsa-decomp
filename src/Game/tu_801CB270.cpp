@@ -223,7 +223,7 @@ extern "C" s32 RandomInt(s32 n) {
     return (f32)n * (*(f32*)&bits - lbl_8053EF60);
 }
 
-extern "C" BOOL fn_801CD8E4(f32* value, f32 target, f32 rate, f32 eps) {
+extern "C" BOOL LerpToward(f32* value, f32 target, f32 rate, f32 eps) {
     if (rate > lbl_8053EF60) {
         rate = lbl_8053EF60;
     }
