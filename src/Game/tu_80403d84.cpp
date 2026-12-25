@@ -3181,7 +3181,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		u8* p;
 		const u64* names;
 		u8* q = self;
-		names = (const u64*)(base + 0x420);
+		names = sArrowNames[0];
 		for (i = 0; i < 4; i++, names += 2, q += 8) {
 			row = names;
 			p = q;
