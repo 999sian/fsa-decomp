@@ -131,6 +131,24 @@ struct BEEE : public Actor {
     inline void scatter();
     inline void steer();
     inline s32 findNearestBomb();
+    void resetSegments() {
+        for (s32 i = 0; i < SEGMENT_NUM; i++) {
+            mSegPos[i].zero();
+            mSegVel[i].zero();
+            mSegTargetVel[i].zero();
+            mSpeed[i] = 2.0f + lbl_8053AAF8->rnd.get_ufloat_1();
+            mFacing[i] = 0;
+            mAngle[i] = 0;
+        }
+    }
+    void resetSegment(s32 i) {
+        mSegPos[i].zero();
+        mSegVel[i].zero();
+        mSegTargetVel[i].zero();
+        mSpeed[i] = 2.0f + lbl_8053AAF8->rnd.get_ufloat_1();
+        mFacing[i] = 0;
+        mAngle[i] = 0;
+    }
 };
 
 struct Tu80343Pool {
@@ -445,46 +463,35 @@ extern "C" const f32 lbl_8054238C;
 extern "C" const f32 lbl_80542390;
 extern "C" const f32 lbl_80542394;
 extern "C" const f32 lbl_80542398;
-extern "C" void fn_803450AC(char* this_) {
-    s32 n;
-    char* a;
-    char* b;
-    char* c;
-
-    I7(this_, 0x270) = I7(this_, 0x90) & 1;
-    I7(this_, 0x108) = 1;
-    a = this_;
-    b = this_;
-    c = this_;
-    for (n = 7; n != 0; n--) {
-        F7(a, 0x2a4) = F7(a, 0x2a8) = F7(a, 0x2ac) = lbl_80542350;
-        F7(a, 0x2f8) = F7(a, 0x2fc) = F7(a, 0x300) = lbl_80542350;
-        F7(a, 0x34c) = F7(a, 0x350) = F7(a, 0x354) = lbl_80542350;
-        a += 0xc;
-        F7(b, 0x278) = lbl_80542364 + lbl_8053AAF8->rnd.get_ufloat_1();
-        I7(b, 0x254) = 0;
-        b += 4;
-        H7(c, 0x294) = 0;
-        c += 2;
+extern "C" void fn_803450AC(BEEE* p) {
+    p->mType = p->field_90 & 1;
+    p->mHealth = 1;
+    for (s32 i = 0; i < BEEE::SEGMENT_NUM; i++) {
+        p->mSegPos[i].zero();
+        p->mSegVel[i].zero();
+        p->mSegTargetVel[i].zero();
+        p->mSpeed[i] = 2.0f + lbl_8053AAF8->rnd.get_ufloat_1();
+        p->mFacing[i] = 0;
+        p->mAngle[i] = 0;
     }
-    F7(this_, 0x278) = lbl_8054238C + lbl_80542390 * lbl_8053AAF8->rnd.get_ufloat_1();
-    V7(this_, 0x2a4) = V7(this_, 0xc);
-    I7(this_, 0x238) = 0;
-    I7(this_, 0x23c) = 0;
-    I7(this_, 0x240) = 0;
-    I7(this_, 0x244) = -1;
-    I7(this_, 0x24c) = -1;
-    I7(this_, 0x250) = 0;
-    H7(this_, 0x2a2) = 0;
-    I7(this_, 0x248) = -1;
-    I7(this_, 0x274) = 0;
-    B7(this_, 0x234) = 0;
-    F7(this_, 0x60) = lbl_80542394;
-    F7(this_, 0x64) = lbl_80542394;
-    F7(this_, 0x68) = lbl_80542398;
-    F7(this_, 0x6c) = lbl_80542398;
-    I7(this_, 0x230) = 0;
-    B7(this_, 0x194) = 1;
+    p->mSpeed[0] = 1.5f + 0.5f * lbl_8053AAF8->rnd.get_ufloat_1();
+    p->mSegPos[0] = V7(p, 0xc);
+    p->mTimer = 0;
+    p->mAnimTimer = 0;
+    p->mAnimFrame = 0;
+    p->mTargetPlayer = -1;
+    p->mTouchedPlayer = -1;
+    p->mBounceCount = 0;
+    p->mTargetAngle = 0;
+    p->mTargetBomb = -1;
+    p->mDefeatedBy = 0;
+    p->field_234 = 0;
+    p->field_60 = -4.0f;
+    p->field_64 = -4.0f;
+    p->field_68 = 4.0f;
+    p->field_6C = 4.0f;
+    p->mState = 0;
+    p->field_194 = 1;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
