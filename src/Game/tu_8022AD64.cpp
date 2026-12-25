@@ -140,7 +140,7 @@ int fn_802426E0(Player*, int);
 int fn_80242704(Player*, int);
 int Player_CanRequestState(Player*, int);
 int fn_80240670(Player*);
-int fn_8025EFFC(Player*, int, u8, u8);
+int Player_TryPickUpActor(Player*, int, u8, u8);
 int fn_8024DC00(Player*, const JGeometry::TVec3<f32>&, int, u8, u8, u8, u8);
 int fn_80290070(Player*, int, const JGeometry::TVec3<f32>&, const JGeometry::TVec3<f32>&, int);
 void fn_80138B7C(void*);
@@ -1167,7 +1167,7 @@ int fn_8022F948(int index, int a0)
 int fn_8022F9E4(int index, int a0, u8 a1, u8 a2)
 {
     if (lbl_8053AC90 == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_8025EFFC(lbl_8053AC90->players[index], a0, a1, a2);
+    if (isPlayerEnabled(index)) return Player_TryPickUpActor(lbl_8053AC90->players[index], a0, a1, a2);
     return 0;
 }
 

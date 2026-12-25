@@ -311,7 +311,7 @@ extern "C" bool fn_8025EF68(char* p, s32 id) {
 }
 
 #pragma opt_propagation off
-extern "C" bool fn_8025EFFC(char* p, s32 id, u8 flag, u8 force) {
+extern "C" bool Player_TryPickUpActor(char* p, s32 id, u8 flag, u8 force) {
     char* actor;
     bool held;
     u8 good;

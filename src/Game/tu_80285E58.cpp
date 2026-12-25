@@ -487,7 +487,7 @@ void* fn_8023E32C(s32 h);
 void fn_8030BD3C(void* a, s32 h);
 s32 Player_GetFacingByIndex(s32 h);
 void* ActorPool_GetByHandle(void* mgr, s32 handle);
-u8 fn_8025EFFC(char* p, s32 handle, s32 a, s32 b);
+u8 Player_TryPickUpActor(char* p, s32 handle, s32 a, s32 b);
 void fn_8025F698(char* p, s32 a);
 void* fn_80131F0C(void);
 u8 fn_80131D98(void* a);
@@ -659,7 +659,7 @@ extern "C" void fn_802870C8(char* p) {
             s32 carried = *(s32*)(p + 0xd88);
             if (carried >= 0) {
                 if (ActorPool_GetByHandle(GetActorPool(), carried) != 0) {
-                    if (fn_8025EFFC(p, *(s32*)(p + 0xd88), 1, 0)) {
+                    if (Player_TryPickUpActor(p, *(s32*)(p + 0xd88), 1, 0)) {
                         *(s32*)(p + 0xd88) = -1;
                     }
                 } else {
