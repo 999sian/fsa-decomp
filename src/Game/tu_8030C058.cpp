@@ -355,6 +355,35 @@ static inline f32 cameraApproachMag(f32 from, f32 to, f32 rate, f32 lowerMag, f3
     }
     return from + step;
 }
+static inline f32 cameraEaseStep(f32 c) {
+    return 180.0f * (1.0f - (0.5f * c + 0.5f));
+}
+static inline f32 cameraMin4(const f32* v) {
+    f32 m = 0.0f;
+    for (s32 k = 0; k < 4; k++) {
+        if (v[k] < m) m = v[k];
+    }
+    return m;
+}
+static inline void cameraCalcNegative(u8* p, const f32* cfg, const f32* diff, f32* negative, f32 low) {
+    for (s32 k = 0; k < 4; k++) {
+        if (diff[k] < 0.0f) {
+            if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > 0.0f) {
+                if (diff[k ^ 1] < 0.1f) negative[k] = cfg[4] * diff[k] / low;
+                else negative[k] = cfg[3] * diff[k] / low;
+            } else negative[k] = 0.0f;
+        } else negative[k] = 0.0f;
+        if (*(s32*)(p + 0x1c4 + k * 4) > 0) --*(s32*)(p + 0x1c4 + k * 4);
+    }
+}
+static inline void cameraCalcPositive(u8* p, const f32* diff, f32* positive, f32 rate, s32 delay, f32 high) {
+    for (s32 k = 0; k < 4; k++) {
+        if (diff[k] > 0.0f) {
+            positive[k] = rate * diff[k] / high;
+            if (*(s32*)(p + 0x1c4 + k * 4) < delay) *(s32*)(p + 0x1c4 + k * 4) = delay;
+        } else positive[k] = 0.0f;
+    }
+}
 static inline f32 cameraMax4(const f32* v) {
     f32 m = 0.0f;
     for (s32 k = 0; k < 4; k++) {
@@ -511,7 +540,10 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 *(f32*)(p + 0x824) = old[3];
             }
             if (*(s32*)(p + 0x838) > 0) {
-                f32 angle = cameraBlendAngle(*(s32*)(p + 0x838), 1.0f / 70.0f);
+                f32 a = (1.0f / 70.0f) * (180.0f * (f32)*(s32*)(p + 0x838));
+                if (a < 0.0f) a = -a;
+                f32 c = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * a) & 2047].second;
+                f32 angle = 180.0f * (1.0f - (0.5f * c + 0.5f));
                 f32 w = 0.5f * cameraCos(angle) + 0.5f;
                 f32 inv = 1.0f - w;
                 left = *(f32*)(p + 0x818) * inv + left * w;
@@ -531,7 +563,10 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 *(f32*)(p + 0x834) = old[3];
             }
             if (*(s32*)(p + 0x83c) > 0) {
-                f32 angle = cameraBlendAngle(*(s32*)(p + 0x83c), 1.0f / 40.0f);
+                f32 a = (1.0f / 40.0f) * (180.0f * (f32)*(s32*)(p + 0x83c));
+                if (a < 0.0f) a = -a;
+                f32 c = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * a) & 2047].second;
+                f32 angle = 180.0f * (1.0f - (0.5f * c + 0.5f));
                 f32 w = 0.5f * cameraCos(angle) + 0.5f;
                 f32 inv = 1.0f - w;
                 left = *(f32*)(p + 0x828) * inv + left * w;
@@ -550,34 +585,31 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             diff[1] = right - old[2];
             diff[2] = old[1] - top;
             diff[3] = bottom - old[3];
-            f32 high = 0.0f;
-            for (s32 k = 0; k < 4; k++) if (diff[k] > high) high = diff[k];
+            f32 high = cameraMax4(diff);
             f32 low = 0.0f;
             for (s32 k = 0; k < 4; k++) if (diff[k] < low) low = diff[k];
-            f32 zeroValue = 0.0f;
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] < zeroValue) {
-                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > zeroValue) {
+                if (diff[k] < 0.0f) {
+                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > 0.0f) {
                         if (diff[k ^ 1] < 0.1f) negative[k] = cfg[4] * diff[k] / low;
                         else negative[k] = cfg[3] * diff[k] / low;
-                    } else negative[k] = zeroValue;
-                } else negative[k] = zeroValue;
+                    } else negative[k] = 0.0f;
+                } else negative[k] = 0.0f;
                 if (*(s32*)(p + 0x1c4 + k * 4) > 0) --*(s32*)(p + 0x1c4 + k * 4);
             }
-            zeroValue = 0.0f;
             f32 rate = cfg[3];
             s32 delay = *(s32*)(entry + 0x18);
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] > zeroValue) {
+                if (diff[k] > 0.0f) {
                     positive[k] = rate * diff[k] / high;
                     if (*(s32*)(p + 0x1c4 + k * 4) < delay) *(s32*)(p + 0x1c4 + k * 4) = delay;
-                } else positive[k] = zeroValue;
+                } else positive[k] = 0.0f;
             }
             f32 speed = cfg[7];
-            left = old[0] + cameraClampDelta(speed * (left - old[0]), -positive[0], negative[0]);
-            right = old[2] + cameraClampDelta(speed * (right - old[2]), -negative[1], positive[1]);
-            top = old[1] + cameraClampDelta(speed * (top - old[1]), -positive[2], negative[2]);
-            bottom = old[3] + cameraClampDelta(speed * (bottom - old[3]), -negative[3], positive[3]);
+            left = cameraApproach(old[0], left, speed, -positive[0], negative[0]);
+            right = cameraApproach(old[2], right, speed, -negative[1], positive[1]);
+            top = cameraApproach(old[1], top, speed, -positive[2], negative[2]);
+            bottom = cameraApproach(old[3], bottom, speed, -negative[3], positive[3]);
         }
     }
     if (p[0x840]) {
@@ -615,11 +647,11 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
         if (top < y0) { f32 d = y0 - top; top = y0; bottom += d; }
         if (bottom > y1) { f32 d = bottom - y1; bottom = y1; top -= d; }
     }
+    f32 curHeight = bottom - top;
+    f32 totalWidth = x1 - x0;
     mode = JUTVideo::getManager()->getRenderMode();
     s32 height = mode->efbHeight;
     s32 width = mode->fbWidth;
-    f32 curHeight = bottom - top;
-    f32 totalWidth = x1 - x0;
     if (curHeight * (f32)width > totalWidth * (f32)height) {
         f32 mid = 0.5f * (top + bottom);
         f32 half = aspect * (0.5f * totalWidth);
