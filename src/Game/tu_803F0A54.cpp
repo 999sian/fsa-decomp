@@ -1034,6 +1034,7 @@ struct MenuFrame803F {u8 _00[0x220];MenuFrameValue803F frame220[4];MenuFrameValu
 static inline void MenuMove803F(J2DPane* screen,u64 tag,f32 x,f32 y) {screen->search(tag)->move(x,y);}
 
 #pragma opt_common_subs off
+#pragma opt_lifetimes off
 extern "C" void fn_803F4120(void* param_1) {
     u8* p=(u8*)param_1;
     f32 y,x,size;
