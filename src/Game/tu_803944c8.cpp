@@ -2925,12 +2925,15 @@ extern "C" MsgSystem* fn_80396FDC(MsgSystem* this_, s16 freeFlag) {
     return this_;
 }
 
-// NONMATCHING (99.9%): r3/r5 swap in the setInfo copy.
+// Starts showing a message: clears the layout's slots and output buffers, copies the layout's settings, sets
+// the time shown in the text from the message manager's timer, then runs the rendering processor over the
+// entry once to lay it out. Without ruby, the ruby marks are freed; with it, end markers (and the line
+// count, for fewer than three lines) are written to the command buffer.
 extern "C" void MsgProc_BeginText(MsgProc* p, const void* entry, const char* text) {
-    MsgLayout* l = p->layout;
-    l->m3ad = 0;
-    l->m3ac = 0;
-    l->m3ab = 0;
+    MsgLayout* layout = p->layout;
+    layout->m3ad = 0;
+    layout->m3ac = 0;
+    layout->m3ab = 0;
     *p->str2c0 = 0;
     *p->str2c4 = 0;
     p->cur = 0;
@@ -2946,17 +2949,17 @@ extern "C" void MsgProc_BeginText(MsgProc* p, const void* entry, const char* tex
     s32 b;
     s32 a;
     s16 d;
-    MsgLayout* q=p->layout;
-    b=q->m17c;
-    a=q->m178;
-    d=q->m192;
-    s16 c=q->m190;
-    p->m222=c;
-    p->m224=d;
-    p->m218=a;
-    p->m21c=b;
-    s32 t = *(s32*)((char*)gMsgMgr + 0x44);
-    p->setTime(t);
+    MsgLayout* src = p->layout;
+    b = src->m17c;
+    a = src->m178;
+    d = src->m192;
+    s16 c = src->m190;
+    p->m222 = c;
+    p->m224 = d;
+    p->m218 = a;
+    p->m21c = b;
+    s32 time = *(s32*)((char*)gMsgMgr + 0x44);
+    p->setTime(time);
     p->proc.setBegin_messageEntryText(p->res, entry, text);
     p->proc.process(0);
     p->layout->lineCount = p->lineTab[p->layout->m15c + 1] - p->lineTab[p->layout->m15c];
@@ -2964,20 +2967,20 @@ extern "C" void MsgProc_BeginText(MsgProc* p, const void* entry, const char* tex
     if (p->lineTab[p->layout->m15c + 0x55] != 0) {
         p->layout->m19e = 0;
     }
-    l = p->layout;
-    if (l->m1aa == 0) {
-        l->ruby[0]->tag = 0xff;
-        l->ruby[1]->tag = 0xff;
-        l->ruby[2]->tag = 0xff;
-        l->ruby[3]->tag = 0xff;
-        l->ruby[4]->tag = 0xff;
-        l->ruby[5]->tag = 0xff;
-        l->ruby[6]->tag = 0xff;
-        l->ruby[7]->tag = 0xff;
-        l->ruby[8]->tag = 0xff;
-        l->ruby[9]->tag = 0xff;
-        l->ruby[10]->tag = 0xff;
-        l->ruby[11]->tag = 0xff;
+    layout = p->layout;
+    if (layout->m1aa == 0) {
+        layout->ruby[0]->tag = 0xff;
+        layout->ruby[1]->tag = 0xff;
+        layout->ruby[2]->tag = 0xff;
+        layout->ruby[3]->tag = 0xff;
+        layout->ruby[4]->tag = 0xff;
+        layout->ruby[5]->tag = 0xff;
+        layout->ruby[6]->tag = 0xff;
+        layout->ruby[7]->tag = 0xff;
+        layout->ruby[8]->tag = 0xff;
+        layout->ruby[9]->tag = 0xff;
+        layout->ruby[10]->tag = 0xff;
+        layout->ruby[11]->tag = 0xff;
     } else {
         p->str2c0[p->m2d0++] = -1;
         p->str2c0[p->m2d0++] = -1;
