@@ -286,6 +286,16 @@ extern const s32 lbl_8049C8D8[];
 extern void* lbl_8053AED0;
 extern u8* gSoundMgr;
 extern "C" u8* sManager__8JUTVideo;
+static inline void MGYA_ResetPlayers() {
+    for (int i = 0; i < 4; i++) fn_802308E0(i);
+}
+static inline void MGYA_SavePlayers(MGYA* t) {
+    for (int i = 0; i < 4; i++) {
+        t->m270[i] = fn_802373EC(i);
+        t->m280[i] = fn_8023725C(i);
+        fn_802372F8(i, 5, 1);
+    }
+}
 #pragma opt_strength_reduction on
 extern "C" void fn_80100D28(MGYA* this_) {
     JGeometry::TVec3f pos(this_->mPos);
@@ -445,9 +455,9 @@ extern "C" void fn_80100D28(MGYA* this_) {
         }
         this_->m234++;
         if (this_->m234 >= lbl_8049C8D8[this_->m244] && this_->m23C >= 120) {
-            s32 n = lbl_8053C178 * lbl_8053AAF8->rnd.get();
-            spawn[0] = lbl_8053C17C + this_->m24C.x + lbl_8053C180 * (n % 3) + (lbl_8053C184 * lbl_8053AAF8->rnd.get() - lbl_8053C188);
-            spawn[1] = this_->m24C.y - lbl_8053C18C + lbl_8053C180 * (n / 3) + (lbl_8053C184 * lbl_8053AAF8->rnd.get() - lbl_8053C188);
+            s32 n = lbl_8053C178 * lbl_8053AAF8->randf();
+            spawn[0] = lbl_8053C17C + this_->m24C.x + lbl_8053C180 * (n % 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
+            spawn[1] = this_->m24C.y - lbl_8053C18C + lbl_8053C180 * (n / 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
             spawn[2] = lbl_8053C190;
             Actor_CreateByID(GetActorPool(), 'MGYA', this_->m04, spawn, this_->m198 + 0x10000, -1, -1);
             this_->m234 = 0;
