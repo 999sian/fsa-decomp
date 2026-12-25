@@ -341,40 +341,6 @@ static inline f32 cameraMax4(const f32* v) {
     }
     return m;
 }
-static inline void cameraSmoothRect(u8* p, const f32* cfg, u8* entry, const f32* old, f32& left, f32& top, f32& right, f32& bottom) {
-    f32 diff[4];
-    f32 negative[4];
-    f32 positive[4];
-    diff[0] = old[0] - left;
-    diff[1] = right - old[2];
-    diff[2] = old[1] - top;
-    diff[3] = bottom - old[3];
-    f32 high = cameraMax4(diff);
-    f32 low = 0.0f;
-    for (s32 k = 0; k < 4; k++) if (diff[k] < low) low = diff[k];
-    for (s32 k = 0; k < 4; k++) {
-        if (diff[k] < 0.0f) {
-            if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > 0.0f) {
-                if (diff[k ^ 1] < 0.1f) negative[k] = cfg[4] * diff[k] / low;
-                else negative[k] = cfg[3] * diff[k] / low;
-            } else negative[k] = 0.0f;
-        } else negative[k] = 0.0f;
-        if (*(s32*)(p + 0x1c4 + k * 4) > 0) --*(s32*)(p + 0x1c4 + k * 4);
-    }
-    f32 rate = cfg[3];
-    s32 delay = *(s32*)(entry + 0x18);
-    for (s32 k = 0; k < 4; k++) {
-        if (diff[k] > 0.0f) {
-            positive[k] = rate * diff[k] / high;
-            if (*(s32*)(p + 0x1c4 + k * 4) < delay) *(s32*)(p + 0x1c4 + k * 4) = delay;
-        } else positive[k] = 0.0f;
-    }
-    f32 speed = cfg[7];
-    left = cameraApproach(old[0], left, speed, -positive[0], negative[0]);
-    right = cameraApproach(old[2], right, speed, -negative[1], positive[1]);
-    top = cameraApproach(old[1], top, speed, -positive[2], negative[2]);
-    bottom = cameraApproach(old[3], bottom, speed, -negative[3], positive[3]);
-}
 #pragma dont_inline reset
 extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b) {
     f32* old = (f32*)zero;
@@ -556,24 +522,24 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             diff[2] = old[1] - top;
             diff[3] = bottom - old[3];
             f32 high = cameraMax4(diff);
-            f32 low = 0.0f;
+            f32 low = lbl_805416C8;
             for (s32 k = 0; k < 4; k++) if (diff[k] < low) low = diff[k];
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] < 0.0f) {
-                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > 0.0f) {
+                if (diff[k] < lbl_805416C8) {
+                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > lbl_805416C8) {
                         if (diff[k ^ 1] < 0.1f) negative[k] = cfg[4] * diff[k] / low;
                         else negative[k] = cfg[3] * diff[k] / low;
-                    } else negative[k] = 0.0f;
-                } else negative[k] = 0.0f;
+                    } else negative[k] = lbl_805416C8;
+                } else negative[k] = lbl_805416C8;
                 if (*(s32*)(p + 0x1c4 + k * 4) > 0) --*(s32*)(p + 0x1c4 + k * 4);
             }
             f32 rate = cfg[3];
             s32 delay = *(s32*)(entry + 0x18);
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] > 0.0f) {
+                if (diff[k] > lbl_805416C8) {
                     positive[k] = rate * diff[k] / high;
                     if (*(s32*)(p + 0x1c4 + k * 4) < delay) *(s32*)(p + 0x1c4 + k * 4) = delay;
-                } else positive[k] = 0.0f;
+                } else positive[k] = lbl_805416C8;
             }
             f32 speed = cfg[7];
             left = cameraApproach(old[0], left, speed, -positive[0], negative[0]);
