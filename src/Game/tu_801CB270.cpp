@@ -198,7 +198,7 @@ extern "C" s32 fn_801CD30C(s32 val) {
 	return result;
 }
 
-extern "C" s32 fn_801CD354(s32 val) {
+extern "C" s32 GetOppositeDir(s32 val) {
 	s32 result = 0;
 	switch (val) {
 	case 0:

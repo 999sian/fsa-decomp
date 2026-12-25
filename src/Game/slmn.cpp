@@ -343,7 +343,7 @@ extern const f32 lbl_8053F908;
 extern const f32 lbl_8053F90C;
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 extern "C" s32 fn_801D0020(void* this_, void* pos, s32 player, u8 flag);
-extern "C" s32 fn_801CD354(void);
+extern "C" s32 GetOppositeDir(void);
 extern "C" void fn_80209D20(void* obj, s32 dir, u8 n);
 extern "C" void fn_80209CF4(void* obj, f32* pos);
 
@@ -440,7 +440,7 @@ extern "C" void fn_80208520(char* this_, f32* out, f32* step) {
     f32 c[2];
     slmnCenter((Slmn*)this_, c);
     slmnPickCenterDir(this_);
-    s32 d = fn_801CD354();
+    s32 d = GetOppositeDir();
     f32 ox, oy;
     oy = ox = lbl_8053F8E0;
     switch (d) {

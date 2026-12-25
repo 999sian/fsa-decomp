@@ -286,7 +286,7 @@ extern "C" void fn_801B9378(u8* this_) {
 }
 
 extern "C" s32 fn_801CF6B8(void* this_);
-extern "C" s32 fn_801CD354(s32 val);
+extern "C" s32 GetOppositeDir(s32 val);
 extern "C" void fn_801CEBD0(void* this_);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801F2FAC(void* this_);
@@ -318,7 +318,7 @@ extern "C" void fn_801B91A8(u8* this_, s32 mode) {
             }
         }
         *(s32*)(this_ + 0x250) = -1;
-        *(s32*)(this_ + 0x98) = fn_801CD354(*(s32*)(this_ + 0x98));
+        *(s32*)(this_ + 0x98) = GetOppositeDir(*(s32*)(this_ + 0x98));
         *(f32*)(this_ + 0x258) = 0.6f;
         *(f32*)(this_ + 0x254) = 0.6f;
         if (*(u32*)(this_ + 0x230) & 0x2000) {
@@ -337,7 +337,7 @@ extern "C" void fn_801B91A8(u8* this_, s32 mode) {
         break;
     case 5:
         *(s32*)(this_ + 0x250) = RandomInt(1) + 0x21c;
-        *(s32*)(this_ + 0x98) = fn_801CD354(*(s32*)(this_ + 0x98));
+        *(s32*)(this_ + 0x98) = GetOppositeDir(*(s32*)(this_ + 0x98));
         *(f32*)(this_ + 0x258) = 2.5f;
         *(f32*)(this_ + 0x254) = 2.5f;
         *(f32*)(this_ + 0x44) = 2.0f;

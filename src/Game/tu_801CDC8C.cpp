@@ -658,7 +658,7 @@ extern "C" bool fn_801CF144(const u8* this_) {
 }
 
 extern "C" s32 fn_801CF6B8(u8* this_);
-extern "C" s32 fn_801CD354(s32 side);
+extern "C" s32 GetOppositeDir(s32 side);
 extern void* lbl_8053AAF8;
 static inline s32 choosePointDirection(const u8* self, const f32* pt, const u8 swap) {
     f32 dx = __fabsf(pt[0] - *(const f32*)(self + 0xc));
@@ -759,7 +759,7 @@ extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance,
                 s32 targetDirection;
                 direction = fn_801CF720(actor, *(s32*)(actor + 0x98));
                 targetDirection = choosePointDirection(actor, targetPos, 0);
-                if (direction == fn_801CD354(targetDirection)) {
+                if (direction == GetOppositeDir(targetDirection)) {
                     direction = fn_801CF798(actor, direction, *(s32*)(actor + 0x98));
                 }
             }

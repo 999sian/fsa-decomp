@@ -368,7 +368,7 @@ extern "C" void fn_8021923C(u8* self) {
     s32 fn_801D0020(u8* self, f32* pos, s32 i, u8 c);
     void fn_80230534(s32);
     u8 fn_8021A570(void*, bool);
-    s32 fn_801CD354(s32);
+    s32 GetOppositeDir(s32);
     void fn_80138B7C(void* p);
     void PlayMenuSound(void* p, u32 a, s32 b);
     void fn_80230BF4(s32 player, s32 a);
@@ -556,7 +556,7 @@ extern "C" void fn_8021923C(u8* self) {
             n = Game_CountActivePlayers(lbl_8053AAF8);
             for (player = 0; player < n; player++) {
                 s32 dir = fn_801D0020(self, (f32*)(self + 0xc), player, 0);
-                obj = fn_801CD354(dir);
+                obj = GetOppositeDir(dir);
                 fn_80230BF4(player, obj);
                 fn_80230498(player, GetPlayerPosition(player), obj + 0x3c, 0xff, -0x80, -0x80, 1);
             }

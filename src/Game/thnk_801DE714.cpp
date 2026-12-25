@@ -79,7 +79,7 @@ static inline u8 thnkShouldReset(void* this_) {
 extern "C" void fn_801E1300(void* this_);
 extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" u8 fn_801CD290(s32 owner);
-extern "C" s32 fn_801CD354(s32 owner);
+extern "C" s32 GetOppositeDir(s32 owner);
 extern "C" u8 fn_801E3250(s32 owner, s32 flag);
 extern "C" u8 fn_801D21F0(void* p);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -366,14 +366,14 @@ extern "C" void fn_801DEA70(void* this_) {
     }
     case 5:
         if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270)) {
-            *(s32*)(p+0x98)=fn_801CD354(*(s32*)(p+0x98));
+            *(s32*)(p+0x98)=GetOppositeDir(*(s32*)(p+0x98));
             f32 limit=lbl_8053F4A4;
             if(*(f32*)(p+0x14)>=limit){*(f32*)(p+0x14)=limit;fn_801E1594(this_,1);}
             else fn_801E1594(this_,4);
         }break;
     case 6:
         if(*(s32*)(p+0x24c)>1 && fn_801D21F0(p+0x270)){
-            *(s32*)(p+0x98)=fn_801CD354(*(s32*)(p+0x98));
+            *(s32*)(p+0x98)=GetOppositeDir(*(s32*)(p+0x98));
             if(*(s32*)(p+0x2d0)>=0){fn_801E1594(this_,*(s32*)(p+0x2d0));*(s32*)(p+0x2d0)=-1;}
             else fn_801E1594(this_,1);
         }break;
@@ -1461,7 +1461,7 @@ extern "C" void fn_801E0CF4(char* actor) {
             state = work->mState;
             switch (state) {
             case 5: case 6: {
-                *(s32*)(self + 0x98) = fn_801CD354(*(s32*)(self + 0x98));
+                *(s32*)(self + 0x98) = GetOppositeDir(*(s32*)(self + 0x98));
                 *(s32*)(self + 0x2d0) = -1;
             } }
             fn_801E1594(self, 8);
