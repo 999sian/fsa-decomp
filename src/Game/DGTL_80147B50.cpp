@@ -935,21 +935,26 @@ static inline void dgtlDeleteEffects(DgtlObj* obj) {
     }
 }
 
+/* While the tail is changing colour it flickers through the four colours, ever slower
+   (with a tick sound); when the change ends it settles on a random colour other than the
+   last one, gets that colour's effects, and keeps it for 3600 frames.
+   Returns 1 when no change is running. */
 extern "C" s32 Dgtl_UpdateTailChange(char* this_) {
-    s32 i;
-    if (*(s32*)(this_ + 0x250) == 0) {
+    DgtlObj* self = (DgtlObj*)this_;
+    s32 tries;
+    if (self->tailChangeTimer == 0) {
         return 1;
     }
-    if (*(s32*)(this_ + 0x24c) == 0) {
-        *(s32*)(this_ + 0x24c) = 300 - *(s32*)(this_ + 0x250);
-        *(s32*)(this_ + 0x24c) = (s32)((f32)*(s32*)(this_ + 0x24c) * lbl_8053D110);
-        if (*(s32*)(this_ + 0x24c) < 8) {
-            *(s32*)(this_ + 0x24c) = 8;
+    if (self->tailFlickerTimer == 0) {
+        self->tailFlickerTimer = 300 - self->tailChangeTimer;
+        self->tailFlickerTimer = (s32)((f32)self->tailFlickerTimer * lbl_8053D110);
+        if (self->tailFlickerTimer < 8) {
+            self->tailFlickerTimer = 8;
         }
-        *(s32*)(this_ + 0x278) += 1;
-        *(s32*)(this_ + 0x278) &= 3;
-        if (*(s32*)(this_ + 0x230) != 1 && *(s32*)(this_ + 0x230) != 2) {
-            switch (*(s32*)(this_ + 0x278)) {
+        self->tailColor += 1;
+        self->tailColor &= 3;
+        if (self->state != DGTL_STATE_INTRO_START && self->state != DGTL_STATE_INTRO) {
+            switch (self->tailColor) {
             case 0:
                 Actor_PlaySound(this_, 0x400bb, 0);
                 break;
@@ -965,29 +970,29 @@ extern "C" s32 Dgtl_UpdateTailChange(char* this_) {
             }
         }
     }
-    if (*(s32*)(this_ + 0x250) != 1) {
+    if (self->tailChangeTimer != 1) {
         return 0;
     }
-    *(s32*)(this_ + 0x278) = *(s32*)(this_ + 0x27c);
-    i = 0;
-    while (*(s32*)(this_ + 0x27c) == *(s32*)(this_ + 0x278) && i < 100) {
-        i++;
-        u8* g = lbl_8053AAF8;
-        *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-        f32 r = *(f32*)&bits;
-        *(s32*)(this_ + 0x278) = (s32)(lbl_8053D114 * (r - lbl_8053D0B4));
-        *(s32*)(this_ + 0x278) &= 3;
+    self->tailColor = self->prevTailColor;
+    tries = 0;
+    while (self->prevTailColor == self->tailColor && tries < 100) {
+        tries++;
+        u8* game = lbl_8053AAF8;
+        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        f32 random = *(f32*)&bits; /* in [1, 2) */
+        self->tailColor = (s32)(lbl_8053D114 * (random - lbl_8053D0B4));
+        self->tailColor &= 3;
     }
-    *(s32*)(this_ + 0x27c) = *(s32*)(this_ + 0x278);
-    dgtlDeleteEffects((DgtlObj*)this_);
-    s32 idx = *(s32*)(this_ + 0x278);
-    ((DgtlObj*)this_)->eff[0] = (JPABaseEmitter*)SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, gDgtlTailColorEffects[idx][0], 0, 0, 0, 0, 1, lbl_8053D0B4);
-    ((DgtlObj*)this_)->eff[1] = (JPABaseEmitter*)SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, gDgtlTailColorEffects[idx][1], 0, 0, 0, 0, 1, lbl_8053D0B4);
-    if (*(s32*)(this_ + 0x230) != 1 && *(s32*)(this_ + 0x230) != 2) {
+    self->prevTailColor = self->tailColor;
+    dgtlDeleteEffects(self);
+    s32 color = self->tailColor;
+    self->eff[0] = (JPABaseEmitter*)SpawnParticleEffect(self->room, this_ + 0xc, gDgtlTailColorEffects[color][0], 0, 0, 0, 0, 1, lbl_8053D0B4);
+    self->eff[1] = (JPABaseEmitter*)SpawnParticleEffect(self->room, this_ + 0xc, gDgtlTailColorEffects[color][1], 0, 0, 0, 0, 1, lbl_8053D0B4);
+    if (self->state != DGTL_STATE_INTRO_START && self->state != DGTL_STATE_INTRO) {
         Actor_PlaySound(this_, 0x400bf, 0);
     }
-    *(s32*)(this_ + 0x254) = 0xe10;
+    self->tailColorTimer = 0xe10;
     return 0;
 }
 
