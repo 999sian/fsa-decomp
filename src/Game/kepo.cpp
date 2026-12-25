@@ -348,17 +348,8 @@ static inline bool kepo_IsTalkState(u8* self) {
     return active;
 }
 
-static inline int kepo_GetPadRoom(s32 i) {
-    u8 IsPlayerLinked(u32 i);
-    int GetPlayerLinkTargetIndex(u32 i);
-    int fn_8030AAF4(s32 i);
-    if (IsPlayerLinked(i)) return GetPlayerLinkTargetIndex(i);
-    return fn_8030AAF4(i);
-}
-
 #pragma float_expressions on
 #pragma opt_propagation off
-#pragma optimization_level 3
 extern "C" void fn_8021923C(u8* self) {
     void Kepo_SetState(u8* self, s32 state);
     void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
