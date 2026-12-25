@@ -338,7 +338,9 @@ static inline s32 platformTileAt(JGeometry::TBox2f& b, Actor* a) {
     b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
     s32 tx = (s32)(px - b.i.x);
     s32 ty = (s32)(py - b.i.y);
-    return platformTileIndex(tx, ty);
+    if (tx < 0) tx = 0; else if (tx >= 0x200) tx = 0x1ff;
+    if (ty < 0) ty = 0; else if (ty >= 0x200) ty = 0x1ff;
+    return ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf);
 }
 static inline void platformFill6(Actor* a, JGeometry::TBox2f& b) {
     f32 bx, step, y, x, by;
