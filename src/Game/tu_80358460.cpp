@@ -103,7 +103,7 @@ extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
 extern "C" bool IsPlayerLinked(void*);
 extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
-extern "C" void fn_802314D8(s32, f32*);
+extern "C" void Player_RequestKnockback(s32, f32*);
 extern "C" u8 fn_80235448(s32 i);
 extern "C" void fn_802A381C(u8* a, Vec8035A860* v, u32 room, u32 idx);
 extern "C" u8 fn_8023AAF8(s32 i, f32* box, s32 room, Vec8035A860* out);
@@ -314,7 +314,7 @@ static inline void pushOpposedCounter80358F98(u8* self, s32& a, s32& b) {
                     cv.x = lbl_8054286C;
                     cv.y = lbl_8054286C;
                     cv.z = lbl_80542898;
-                    fn_802314D8(b, (f32*)&cv);
+                    Player_RequestKnockback(b, (f32*)&cv);
                 }
             }
         }
@@ -489,7 +489,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
                     cv.x = lbl_8054286C;
                     cv.y = lbl_8054286C;
                     cv.z = lbl_80542898;
-                    fn_802314D8(i, (f32*)&cv);
+                    Player_RequestKnockback(i, (f32*)&cv);
                 }
             }
         }
@@ -636,7 +636,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
                     cv.x = lbl_8054286C;
                     cv.y = lbl_8054286C;
                     cv.z = lbl_80542898;
-                    fn_802314D8(b, (f32*)&cv);
+                    Player_RequestKnockback(b, (f32*)&cv);
                 }
             }
         }
@@ -701,7 +701,7 @@ extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
 extern "C" bool IsPlayerLinked(void*);
 extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
-extern "C" void fn_802314D8(s32, f32*);
+extern "C" void Player_RequestKnockback(s32, f32*);
 extern "C" u8 fn_80235448(s32 i);
 // Update the platform's rotation from player contacts and stop it at the next horizontal position.
 extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
@@ -779,7 +779,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
                     impulse[0] = lbl_8054286C;
                     impulse[1] = lbl_8054286C;
                     impulse[2] = lbl_80542898;
-                    fn_802314D8(otherPlayer, impulse);
+                    Player_RequestKnockback(otherPlayer, impulse);
                 }
             }
         }
@@ -913,7 +913,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
                     cv[2] = lbl_80542898;
-                    fn_802314D8(n, cv);
+                    Player_RequestKnockback(n, cv);
                 }
             }
         }
@@ -1091,7 +1091,7 @@ extern "C" void fn_8022DF48(void*);
 extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
 extern "C" bool IsPlayerLinked(void*);
 extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
-extern "C" void fn_802314D8(s32, f32*);
+extern "C" void Player_RequestKnockback(s32, f32*);
 extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
     if (fn_8022D75C(obj)) return 0;
     if (fn_80230188(obj)) return 0;

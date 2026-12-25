@@ -22,7 +22,7 @@ extern void* lbl_804AC3E0[];
 extern "C" void fn_801BB30C(void* this_, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" void fn_801BB1AC(void* this_);
-extern "C" void fn_802314D8(s32, f32*);
+extern "C" void Player_RequestKnockback(s32, f32*);
 extern "C" void Actor_PlaySound(void*, u32, s32);
 extern const f32 lbl_80542268;
 extern const f32 lbl_805422AC;
@@ -352,7 +352,7 @@ extern "C" void fn_80340668(void* this_) {
  for(s32 i=0;i<4;i++) {
   if(flags[0x2ac+i]!=0) {
    f32 v[3];v[0]=a;v[1]=a;v[2]=b;
-   fn_802314D8(i,v);
+   Player_RequestKnockback(i,v);
    hit=1;
   }
  }

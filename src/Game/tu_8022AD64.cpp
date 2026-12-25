@@ -1466,7 +1466,7 @@ void fn_80231424()
     }
 }
 
-int fn_802314D8(int index, const JGeometry::TVec3<f32>& position)
+int Player_RequestKnockback(int index, const JGeometry::TVec3<f32>& position)
 {
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(index)) return 0;

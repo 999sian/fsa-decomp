@@ -53,7 +53,7 @@ extern "C" f32 lbl_80542548;
 extern "C" f32 lbl_80542550;
 extern "C" f32 lbl_80542554;
 extern "C" int Player_IsBeingCarried(int idx);
-extern "C" void fn_802314D8(s32 idx, JGeometry::TVec3f v);
+extern "C" void Player_RequestKnockback(s32 idx, JGeometry::TVec3f v);
 
 extern "C" Actor* fn_8034AA40(Actor* p, s16 n) {
     if (p) {
@@ -181,7 +181,7 @@ extern "C" void fn_8034ACF4(u8* self) {
                     v.z = lbl_80542550;
                     break;
                 }
-                fn_802314D8(i, v);
+                Player_RequestKnockback(i, v);
             }
         }
     }
