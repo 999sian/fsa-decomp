@@ -2968,6 +2968,7 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
     }
 }
 #pragma fp_contract reset
+#pragma opt_lifetimes reset
 extern const f32 lbl_80476368[];
 extern const f32 lbl_80476378[];
 extern const f32 lbl_80543434;
