@@ -1471,9 +1471,13 @@ static inline void setOutTile_803066F0(Out_803066F0* out, u32 tile, u8 pal, u8 f
     out->f21 = flipX;
     out->f22 = flipY;
 }
-static inline void setOutAttr_803066F0(Out_803066F0* out, u8 pal, u8 flipX, u8 flipY) {
+static inline void setOutPalette_803066F0(Out_803066F0* out, u8 pal) {
     out->f20 = pal;
+}
+static inline void setOutFlipX_803066F0(Out_803066F0* out, u8 flipX) {
     out->f21 = flipX;
+}
+static inline void setOutFlipY_803066F0(Out_803066F0* out, u8 flipY) {
     out->f22 = flipY;
 }
 static inline void setOutChar_803066F0(Out_803066F0* out, u32 tile) {
