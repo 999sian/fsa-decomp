@@ -2793,12 +2793,73 @@ extern "C" u8 fn_80224E88(void*,s32);
 extern "C" void fn_802A20F0(void*,void*,s32,s32,s32,s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" u8 fn_802350A0(s32);
+static inline u16 dashGetTile8025(u8* p, JGeometry::TVec3<f32>& check) {
+    u16 tile;
+    if (playerRoomFlag(p)) {
+        fn_8024B298(p, 2, &check);
+        check.y += lbl_805400C8;
+        tile = getMapCellType(&check, S32(p, 0x3b4));
+    } else {
+        tile = getMapCellType(p + 8, S32(p, 0x3b4));
+    }
+    return tile;
+}
 static inline bool boxContains8025(const JGeometry::TBox2<f32>& b, const JGeometry::TVec3<f32>& v) {
     bool inside = false;
     if (v.x >= b.i.x && v.y >= b.i.y && v.x < b.f.x && v.y < b.f.y) {
         inside = true;
     }
     return inside;
+}
+static inline bool dashScanAhead8025_box(u8* p, JGeometry::TVec3<f32>& scan, JGeometry::TBox2<f32>& bounds) {
+    scan = V3(p, 8);
+    bool found = 0;
+    s32 id = S32(p, 0x3b4);
+    u8* mgr = (u8*)GetAreaManager();
+    JGeometry::TBox2<f32>* box;
+    if (id < 8)
+        box = (JGeometry::TBox2<f32>*)(mgr + 0xcc);
+    else
+        box = (JGeometry::TBox2<f32>*)(mgr + 0xdc);
+    bounds = *box;
+    bounds.i.x -= lbl_8054012C;
+    bounds.i.y -= lbl_8054012C;
+    bounds.f.x += lbl_8054012C;
+    bounds.f.y += lbl_8054012C;
+    while (1) {
+        switch (S32(p, 0x3dc)) {
+        case 0:
+            scan.x += lbl_805400DC;
+            if ((u16)getMapCellType(&scan, S32(p, 0x3b4)) == 0x12) found = 1;
+            break;
+        case 1:
+            scan.x -= lbl_805400DC;
+            if ((u16)getMapCellType(&scan, S32(p, 0x3b4)) == 0x13) found = 1;
+            break;
+        case 2:
+            scan.y += lbl_805400DC;
+            if ((u16)getMapCellType(&scan, S32(p, 0x3b4)) == 0x10) found = 1;
+            break;
+        case 3:
+            scan.y -= lbl_805400DC;
+            if ((u16)getMapCellType(&scan, S32(p, 0x3b4)) == 0x11) found = 1;
+            break;
+        }
+        if (found) break;
+        if (!boxContains8025(bounds, scan)) break;
+    }
+    return found;
+}
+static inline void dashCheckRing8025_idx2(u8* p, JGeometry::TVec3<f32>& offset) {
+    const Vec* it = dashRingOffsets;
+    s32 i;
+    for (i = 0; i < 8; i++, it++) {
+        offset.set((const JGeometry::TVec3<f32>&)*it);
+        s32 room = S32(p, 0x3b4);
+        s32 idx = S32(p, 4);
+        ((void (*)(void*, const JGeometry::TVec3<f32>&, s32, s32, s32, s32))fn_802A20F0)(
+            lbl_8053AC98, V3(p, 8) + offset, idx, room, 0, 1);
+    }
 }
 static inline void dashScanAhead8025_v(u8* p, JGeometry::TVec3<f32>& scan, JGeometry::TBox2<f32>& bounds) {
     scan = V3(p, 8);
