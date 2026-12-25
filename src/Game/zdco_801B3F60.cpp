@@ -13,20 +13,22 @@ extern const f64 lbl_8053E9D0;
 extern const f64 lbl_8053E9D8;
 extern const f64 lbl_8053E9E0;
 
-static inline f32 zdcoSqrt(const f32 mag)
+static inline f32 zdcoSqrt(f32 x)
 {
-    if (mag > lbl_8053E9C0) {
-        f64 xd = mag;
-        f64 tmpd = __frsqrte(xd);
-        tmpd = lbl_8053E9D0 * tmpd * (lbl_8053E9D8 - (tmpd * tmpd * xd));
-        tmpd = lbl_8053E9D0 * tmpd * (lbl_8053E9D8 - (tmpd * tmpd * xd));
-        return (f32)(xd * (lbl_8053E9D0 * tmpd * (lbl_8053E9D8 - (tmpd * tmpd * xd))));
-    } else if (mag < lbl_8053E9E0) {
-        return *(f32*)__float_nan;
-    } else if (fpclassify(mag) == 1) {
-        return *(f32*)__float_nan;
+    static const double _half = .5f;
+    static const double _three = 3.0f;
+    if (x > 0.0f) {
+        double xd = (double)x;
+        double guess = __frsqrte(xd);
+        guess = _half * guess * (_three - guess * guess * xd);
+        guess = _half * guess * (_three - guess * guess * xd);
+        return (f32)(xd * (_half * guess * (_three - guess * guess * xd)));
+    } else if (x < 0.0) {
+        return NAN;
+    } else if (isnan(x)) {
+        return NAN;
     } else {
-        return mag;
+        return x;
     }
 }
 
@@ -301,6 +303,7 @@ activate:
         break;
     case 9: {
         u8* c;
+        u8* c2;
         c = *(u8**)(lbl_8053AB10 + 0x24);
         v.set(*(JGeometry::TVec3<f32>*)(p + 0xc));
         if (c[0x7f5] == 0) {
@@ -311,10 +314,10 @@ activate:
             *(f32*)(c + 0x804) = *(f32*)(p + 0x14);
             c[0x7f6] = 0;
         }
-        c = *(u8**)(lbl_8053AB10 + 0x30);
-        if (c[0x284] == 0) {
-            c[0x284] = 1;
-            *(f32*)(c + 0x28c) = lbl_8053E9F8;
+        c2 = *(u8**)(lbl_8053AB10 + 0x30);
+        if (c2[0x284] == 0) {
+            c2[0x284] = 1;
+            *(f32*)(c2 + 0x28c) = lbl_8053E9F8;
         }
         fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
         fn_801F0D20(p, 0x50);
