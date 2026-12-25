@@ -2939,10 +2939,6 @@ static inline u8 isPartyMessage(s32 p, u32 id) {
     return 0;
 }
 
-// Rooms below 8 are shown on the TV, the others on the players' Game Boy Advances.
-static inline bool isTvRoom(s32 room) { return room < 8; }
-static inline bool isGbaRoom(const int room) { return room >= 8; }
-
 static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     s32 q = resolvePlayer(a);
     s32 f4 = flags & 4;
