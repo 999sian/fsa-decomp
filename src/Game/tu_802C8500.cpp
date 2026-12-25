@@ -102,6 +102,19 @@ static inline u8 isTouching(u8* p, u8* e) {
            (u8)((ActorV*)p)->s54(*(f32*)(p + 0x14), v.z, lbl_80540D58);
 }
 
+static inline bool useKey(u8* p, u8* key) {
+    if (!fn_802C1970(key, *(s32*)(p + 4), p + 0xc)) {
+        return false;
+    }
+    fn_802C2B64(key);
+    return true;
+}
+
+static inline s32 useKeyAlways(u8* key) {
+    fn_802C2B64(key);
+    return 1;
+}
+
 extern "C" s32 fn_802C8530(u8* p) {
     s32 idx = -1;
     s32 id = *(s32*)(p + 4);
