@@ -162,7 +162,7 @@ extern "C" void JUTGamePad_checkResetSwitch(void);
 extern "C" u32 JUTGamePad_mPadMStick[];
 extern "C" u32 JUTGamePad_mPadSStick[];
 extern "C" u32 JUTGamePad_sRumbleSupported;
-extern "C" s32 lbl_80539D9C;
+extern "C" s32 JUTGamePad_sClampMode;
 extern "C" s32 lbl_80539D98;
 extern "C" u32 lbl_8053A928;
 #pragma opt_strength_reduction on
@@ -173,7 +173,7 @@ extern "C" u32 JUTGamePad_read(void)
     s32 i;
 
     JUTGamePad_sRumbleSupported = PADRead((PADStatus*)JUTGamePad_mPadStatus);
-    switch (lbl_80539D9C) {
+    switch (JUTGamePad_sClampMode) {
     case 1:
         PADClamp((PADStatus*)JUTGamePad_mPadStatus);
         break;
@@ -412,7 +412,7 @@ extern "C" u32 fn_8008DDB0(float *param_1, u32 param_2);
 extern "C" s32 JUTGamePad_CStick_update(f32 *param_1, s8 param_2, s8 param_3, s32 param_4, s32 param_5, u32 param_6) {
     s32 uVar3;
 
-    switch (lbl_80539D9C) {
+    switch (JUTGamePad_sClampMode) {
     case 1:
         uVar3 = param_5 == 0 ? 0x36 : 0x2a;
         break;
