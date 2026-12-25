@@ -364,13 +364,7 @@ extern f32 lbl_8053FC84;
 #pragma float_expressions on
 #pragma opt_propagation off
 static inline int kepo_GetPadRoom(s32 i) {
-    int room;
-    if (IsPlayerLinked(i)) {
-        room = GetPlayerLinkTargetIndex(i);
-    } else {
-        room = fn_8030AAF4(i);
-    }
-    return room;
+    return IsPlayerLinked(i) ? GetPlayerLinkTargetIndex(i) : fn_8030AAF4(i);
 }
 extern "C" u8 fn_8021A570(void*, bool);
 extern "C" s32 Actor_GetDirToPlayer(u8* self, f32* pos, s32 i, u8 c);
