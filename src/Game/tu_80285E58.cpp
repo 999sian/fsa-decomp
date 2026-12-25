@@ -465,7 +465,7 @@ void fn_8025B3F0(char*); void fn_8025B22C(char*); void fn_80283D00(char*); void 
 void fn_80284294(char*); void fn_8025D6AC(char*); void Player_UpdateSpinPullState(char*); void fn_8025AB00(char*);
 void fn_8025A15C(char*); void fn_80259830(char*); void fn_80258BE8(char*); void fn_80258890(char*);
 void fn_802586D0(char*); void fn_80283948(char*); void fn_80282FE0(char*); void fn_80282ACC(char*);
-void fn_80282958(char*); void fn_80282178(char*); void fn_80281E98(char*); void fn_80281A90(char*);
+void fn_80282958(char*); void fn_80282178(char*); void fn_80281E98(char*); void Player_UpdateDash(char*);
 void fn_8028126C(char*); void fn_80280E44(char*);
 // per-frame player parts
 void fn_80242BC0(char*); void fn_80242940(char*); void fn_80242CB0(char*); void fn_80280B30(char*);
@@ -954,7 +954,7 @@ extern "C" void fn_802870C8(char* p) {
             case 76: fn_80282958(p); break;
             case 77: fn_80282178(p); break;
             case 78: fn_80281E98(p); break;
-            case 79: fn_80281A90(p); break;
+            case 79: Player_UpdateDash(p); break;
             case 80: fn_8028126C(p); break;
             case 81: fn_80280E44(p); break;
             }

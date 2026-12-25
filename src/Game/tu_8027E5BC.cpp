@@ -1336,7 +1336,7 @@ void fn_80281A18(char* p) {
 
 bool Player_IsAttackTriggered(char*);
 bool fn_802DEBF8();
-void fn_80281A90(char* p) {
+void Player_UpdateDash(char* p) {
     s32 area;
     s32 base;
     if (U8(p, 0x3fa) >= 5) {
