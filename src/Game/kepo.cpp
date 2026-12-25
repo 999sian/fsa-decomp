@@ -367,6 +367,19 @@ static inline int kepo_GetPadRoom(s32 i) {
     if (IsPlayerLinked(i)) return GetPlayerLinkTargetIndex(i);
     return fn_8030AAF4(i);
 }
+extern "C" u8 fn_8021A570(void*, bool);
+static inline void kepo_UpdateTalkVoice(u8* self) {
+    bool play = false;
+    if (*(s32*)(self + 0x248) != 10) {
+        if (kepo_IsTalkState(self)) play = true;
+    }
+    if (fn_8021A570(self + 0x2c8, play)) {
+        switch (*(s32*)(self + 0x2c8)) {
+        case 0: Actor_PlaySound(self, 0x4006e, 0); break;
+        case 1: Actor_PlaySound(self, 0x4006d, 0); break;
+        }
+    }
+}
 static inline bool kepo_IsPlayerInBox(u8* self) {
     int room;
     bool found;
@@ -624,7 +637,7 @@ extern "C" void fn_8021923C(u8* self) {
     }
     bool play = false;
     if(*(s32*)(self+0x248)!=10) {
-        if(kepo_IsTalkState(self)) play=true;
+        if(fn_80219E04(self)) play=true;
     }
     if(fn_8021A570(self+0x2c8,play)) {
         switch(*(s32*)(self+0x2c8)) {
