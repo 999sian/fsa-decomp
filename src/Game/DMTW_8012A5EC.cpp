@@ -440,9 +440,9 @@ static inline void dmtwSpawnRings(char* p) {
     u16 id2; u16 id1; char* records; u16 id0; s32 i;
     records=p; i=0; id0=0x461; id1=0x462; id2=0x463;
     for (;i<4;i++,id0+=3,records+=4,id1+=3,id2+=3) {
-        *(void**)(records+0x388)=dmtwSpawnRing(p,id0);
-        *(void**)(records+0x398)=dmtwSpawnRing(p,id1);
-        *(void**)(records+0x3a8)=dmtwSpawnRing(p,id2);
+        *(void**)(records+0x388)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id0,1,2,0,0,1,1.0f);
+        *(void**)(records+0x398)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id1,1,2,0,0,1,1.0f);
+        *(void**)(records+0x3a8)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id2,1,2,0,0,1,1.0f);
     }
 }
 static inline u8 dmtwDialog(u32 owner, s32 message, JGeometry::TVec3<f32> pos) {
