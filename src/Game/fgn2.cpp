@@ -1157,8 +1157,7 @@ extern "C" void fn_80187530(char* this_) {
         if (o == 0) return;
         if (*(u16*)(this_ + 0x94) != fn_8018A590(o)) {
             if (*(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(fn_8018A590(o))) {
-                s32 t = GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94));
-                if (t != fn_8018A590(o)) return;
+                if (fn_8018A590(o) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) return;
             }
         }
         if (fn_801544C8(o) != 10) return;
