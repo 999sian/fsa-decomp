@@ -341,6 +341,22 @@ static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
                          lbl_80541454+*(f32*)(p+0x10),lbl_80541440);
  SpawnParticleEffect(*(u32*)(p+4),&v,id,mode,0,0,0,1,lbl_80541444);
 }
+// Set every map tile under the actor's footprint, starting at column x, to `tile`
+static inline void tfl2FillTiles(u8* p, JGeometry::TBox2f& region, f32 x, const u16& tile) {
+    s32 i, j;
+    f32 y;
+    region = tfl2RoomBox(*(s32*)(p + 4));
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - region.i.x);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 ty = (s32)(y - region.i.y);
+            MapData_SetTile(lbl_8053AB10->x20, *(u32*)(p + 4), tfl2TileIndex(tx, ty), tile);
+            y += 16.0f;
+        }
+        x += 16.0f;
+    }
+}
 extern "C" void fn_802F25C0(u8* p) {
     s32 player, ball, count, i, j;
     JGeometry::TVec2<f32> pos2;
@@ -394,8 +410,8 @@ extern "C" void fn_802F25C0(u8* p) {
     ball = fn_801F2718(p, 'SBAL');
     fn_8023A89C(&box, *(s32*)(p + 4), &pos2);
     count = 0;
-    for (i = 0; i < 4; i++) {
-        if (fn_8023A97C(i, &box, *(s32*)(p + 4), &pos2)) {
+    for (j = 0; j < 4; j++) {
+        if (fn_8023A97C(j, &box, *(s32*)(p + 4), &pos2)) {
             count++;
         }
     }
