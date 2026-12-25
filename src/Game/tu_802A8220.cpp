@@ -64,6 +64,9 @@ static inline u8 SpawnRadiusZero(f32 value) {
 }
 #pragma bool reset
 
+static inline bool SpawnIsSet(f32 value) { return value!=0.0f; }
+static inline bool SpawnIsUnset(f32 value) { return !SpawnIsSet(value); }
+
 struct SpawnGame {
     u8 pad[0xb4];
     u32 seed;
