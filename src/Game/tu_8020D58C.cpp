@@ -32,6 +32,10 @@ static inline bool hitContains(const HitBox& b, const JGeometry::TVec2<f32>& p) 
     return p.x >= b.i.x && p.y >= b.i.y && p.x < b.f.x && p.y < b.f.y;
 }
 
+static inline bool hitRectContains(const HitRect& r, const JGeometry::TVec2<f32>& p) {
+    return p.x >= r.box.i.x && p.y >= r.box.i.y && p.x < r.box.f.x && p.y < r.box.f.y;
+}
+
 // NONMATCHING: register allocation (retail gives the params r28-r31).
 #pragma push
 #pragma opt_lifetimes off
