@@ -355,7 +355,7 @@ static inline void Tu80390818_setMessage(Tu80390818_Sub* s, const u32 code, cons
 }
 
 // Advances TV and GBA message windows and records their current text and choice state.
-extern "C" void fn_80390EBC(Tu80390818* message) {
+extern "C" void MsgSub_Update(Tu80390818* message) {
     switch (message->state) {
     case MESSAGE_WINDOW_IDLE:
         message->flags &= ~MESSAGE_WINDOW_TV_VISIBLE;

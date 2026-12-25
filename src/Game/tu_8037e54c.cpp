@@ -2112,7 +2112,7 @@ MsgMgr::MsgMgr() {
 }
 #pragma optimization_level reset
 
-extern "C" void fn_80390EBC(void* p);
+extern "C" void MsgSub_Update(void* p);
 extern "C" s32 fn_8030AAF4(s32 i);
 extern "C" void* fn_80309D6C(void* p, s32 id, s32 mask);
 extern void* lbl_8053AD30;
@@ -2133,7 +2133,7 @@ extern "C" void MsgMgr_Update() {
     for (i = 0; i < 4; i++) {
         if (testBit(lbl_8053AAF8->b82, i) == true) {
             *(s32*)((u8*)lbl_8053AD78->sub[i] + 0x18) = i;
-            fn_80390EBC(lbl_8053AD78->sub[i]);
+            MsgSub_Update(lbl_8053AD78->sub[i]);
         }
     }
     if (lbl_8053AD78->be4) {
