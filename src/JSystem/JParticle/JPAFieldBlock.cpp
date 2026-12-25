@@ -117,25 +117,26 @@ void JPAFieldVortex::prepare(JPAEmitterWorkData *workData, JPAFieldBlock *block)
     _20 = 1.0f / _1C;
 }
 
+// Swirls the particle around the vortex axis: the force is tangent to the axis, its strength
+// blends from getMag() at the axis to getMagRndm() at the radius (and getMagRndm() beyond it).
 void JPAFieldVortex::calc(JPAEmitterWorkData *workData, JPAFieldBlock *block, JPABaseParticle *particle)
 {
-    JGeometry::TVec3f vec;
-    vec.scale(_10.dot(particle->mLocalPosition), _10);
-    vec.sub(particle->mLocalPosition, vec);
+    JGeometry::TVec3f radial;
+    radial.scale(_10.dot(particle->mLocalPosition), _10);
+    radial.sub(particle->mLocalPosition, radial);
 
-    f32 sq = vec.squared();
-    if (sq > _1C)
-        sq = block->getMagRndm();
+    f32 strength = radial.squared();
+    if (strength > _1C)
+        strength = block->getMagRndm();
     else {
-        sq = sq * _20;
-        f32 sqMag = sq * block->getMagRndm();
-        sq = (1.0f - sq) * block->getMag() + sqMag;
+        strength = strength * _20;
+        f32 outerPart = strength * block->getMagRndm();
+        strength = (1.0f - strength) * block->getMag() + outerPart;
     }
-        
 
-    vec.normalize();
-    _04.cross(vec, _10);
-    _04.scale(sq);
+    radial.normalize();
+    _04.cross(radial, _10);
+    _04.scale(strength);
 
     calcAffect(block, particle);
 }
