@@ -314,6 +314,11 @@ static inline void MGYA_FacePlayer(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
         else t->m247 = 0;
     }
 }
+static inline void MGYA_StartGame(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
+    MGYA_ResetAll(t);
+    t->m230 = 1;
+    MGYA_FacePlayer(t, dir, dist);
+}
 static inline void MGYA_RestorePlayers(MGYA* t) {
     for (int i = 0; i < 4; i++) {
         if (!IsPlayerLinked(i)) {
@@ -555,11 +560,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m230 = 9;
             this_->m234 = 0;
             fn_801F6884(GetActorPool());
-            for (int i = 0; i < 4; i++) {
-                if (!IsPlayerLinked(i)) {
-                    fn_802372F8(i, this_->m270[i], this_->m280[i]);
-                }
-            }
+            MGYA_RestorePlayers(this_);
             if (this_->m244 == 1) {
                 if (this_->m25C[0] == 1) {
                     fn_802362C4(0, 500);
