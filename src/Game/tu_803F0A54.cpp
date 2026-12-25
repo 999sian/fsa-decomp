@@ -3333,35 +3333,18 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     *(f32*)(self + 0xe8) = lbl_8054372C;
 
     const u64* ruleNames = (u64*)(base + 0x5f0);
-    {
-        int i;
-        const u64* tag;
-        for (i = 0, tag = ruleNames; i < 20; i++, tag++) {
-            self[0x312 + i] = *((u8*)MENU_PANE_803FC(0xc, *tag) + 0xb2);
-        }
+    for (int i = 0; i < 20; i++) {
+        self[0x312 + i] = *((u8*)MENU_PANE_803FC(0xc, ruleNames[i]) + 0xb2);
     }
     const u64 (*ruleRows)[5] = (const u64 (*)[5])(base + 0x690);
-    {
-        int i;
-        const u64* tag;
-        u8* alphas;
-        const u64 (*rows)[5];
-        u8* rowAlphas;
-        for (rowAlphas = self, rows = ruleRows, i = 0; i < 3; i++, rows++, rowAlphas += 5) {
-            tag = *rows;
-            alphas = rowAlphas;
-            for (int j = 0; j < 5; j++, tag++, alphas++) {
-                alphas[0x326] = *((u8*)MENU_PANE_803FC(0xc, *tag) + 0xb2);
-            }
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 5; j++) {
+            self[0x326 + i * 5 + j] = *((u8*)MENU_PANE_803FC(0xc, ruleRows[i][j]) + 0xb2);
         }
     }
     const u64* ruleParts = (u64*)(base + 0x708);
-    {
-        int i;
-        const u64* tag;
-        for (i = 0, tag = ruleParts; i < 26; i++, tag++) {
-            self[0x335 + i] = *((u8*)MENU_PANE_803FC(0xc, *tag) + 0xb2);
-        }
+    for (int i = 0; i < 26; i++) {
+        self[0x335 + i] = *((u8*)MENU_PANE_803FC(0xc, ruleParts[i]) + 0xb2);
     }
     MenuFadePanes803F(self, 0xc, ruleNames, 20, 0x312, lbl_8054372C);
     for (int i = 0; i < 3; i++, ruleRows++) {
