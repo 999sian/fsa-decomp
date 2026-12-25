@@ -107,8 +107,8 @@ static inline void movePlayers(Actor* a, int count) {
             if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
                 Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
                 if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
-                    JGeometry::TVec3<f32> v2;
                     JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
                     v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i);
                     v.z = 0.0f;
                     f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
