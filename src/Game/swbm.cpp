@@ -305,7 +305,7 @@ extern "C" void fn_8017A68C(char* projectile) {
     }
 }
 #pragma opt_common_subs on
-extern "C" s32 fn_8017AAF8(char* this_, s32 p1, s32 p2) {
+extern "C" s32 SwordBeam_IsBlockedByTile(char* this_, s32 p1, s32 p2) {
     void* handle = *(void**)(this_ + 0x198);
     u8* base = (u8*)fn_8020D58C();
     int roomLater = p1;
