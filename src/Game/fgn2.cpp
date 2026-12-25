@@ -32,7 +32,7 @@ extern "C" void fn_8018A598(char* p, u8 v) { *(u8*)(p + 0x11c) = v; }
 extern "C" void fn_8018A5A0(char* p, s32 v) { *(s32*)(p + 0x98) = v; }
 extern "C" void fn_8018A5A8(char* p, u16 v) { *(u16*)(p + 0x94) = v; }
 extern "C" u8 fn_8018A5B0(char* p) { return *(u8*)(p + 0x11c); }
-extern "C" f32* fn_8018A5B8(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; return v; }
+extern "C" f32* Vec3_Set(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; return v; }
 extern "C" void fn_8018A5C8(char* p, u8 v) { *(u8*)(p + 0xbb) = v; }
 extern "C" void fn_8018A5D0(char* p) { *(u32*)(p + 0xf4) &= ~4; }
 extern "C" void fn_8018A5E0(char* p) { *(u32*)(p + 0xf4) |= 4; }
@@ -374,7 +374,7 @@ extern "C" void fn_80187530(char* this_) {
         ApproachClamped((f32*)(this_ + 0x2cc), lbl_8053DFF4, lbl_8053E004, lbl_8053E024);
         ApproachClamped((f32*)(this_ + 0x2c8), lbl_8053DFF4, lbl_8053E004, lbl_8053E028);
         if (*(f32*)(this_ + 0x2c8) >= lbl_8053E02C && *(f32*)(this_ + 0x290) >= lbl_8053E030) {
-            fn_8018A684((f32*)(this_ + 0x2c8), fn_8018A5B8(&one.x, lbl_8053DFF4, lbl_8053DFF4, lbl_8053DFF4));
+            fn_8018A684((f32*)(this_ + 0x2c8), Vec3_Set(&one.x, lbl_8053DFF4, lbl_8053DFF4, lbl_8053DFF4));
             *(f32*)(this_ + 0x290) = lbl_8053E01C;
             *(s32*)(this_ + 0x250) = 0;
             *(s32*)(this_ + 0x238) = 1;
@@ -1382,7 +1382,7 @@ extern "C" void fn_8018A070(char* this_) {
     *(f32*)(this_ + 0x290) = 255.0f;
     *(f32*)(this_ + 0x284) = 0.0f;
     *(f32*)(this_ + 0x288) = 0.0f;
-    fn_8018A5B8((f32*)(this_ + 0x2c8), 1.0f, 1.0f, 1.0f);
+    Vec3_Set((f32*)(this_ + 0x2c8), 1.0f, 1.0f, 1.0f);
     fn_8018A684((f32*)(this_ + 0x2bc), (f32*)(this_ + 0xc));
     *(f32*)(this_ + 0x2c0) += 8.0f;
     fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
