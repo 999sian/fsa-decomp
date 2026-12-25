@@ -836,6 +836,7 @@ extern "C" u8 fn_801F2A10(void*, s32, s32, s32, s32);
 extern "C" u8 fn_801F6758(void*, s32, f32);
 extern "C" f32* fn_801544DC(void*);
 extern "C" u8 fn_8022F478(s32);
+extern "C" void fn_80196020(char* this_, s32 idx);
 extern "C" void fn_80192D98(void* this_){u8* self=(u8*)this_;
 JGeometry::TVec3f saved,pos;
 u8 box[16];fn_8018E890(box);u8 hit=0;fn_801546BC(&pos);
