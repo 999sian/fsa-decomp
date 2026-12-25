@@ -1110,43 +1110,46 @@ extern "C" void fn_803BF004(char* menuData) {
     PlayMenuSound(gSoundMgr, 0x62, -1);
 }
 #pragma opt_propagation reset
+// The erase was confirmed: restarts the slide/fade-in of the file cursor, the selected file's info (or
+// message-box) panes, the cursor and the first two buttons, then enters FILE_SELECT_ERASE_FILE.
 extern "C" void FileSelect_StartErase(u8* this_) {
-    *(u8*)(*(u8**)(*(u8**)(this_ + 0x20) + 4) + 0xb0) = 1;
-    PaneState_MoveFromCenter(*(void**)(this_ + 0x50), -300.0f, 0.0f);
-    *(s16*)(*(u8**)(this_ + 0x50) + 0x20) = 0;
-    ((J2DPane*)*(void**)(*(u8**)(this_ + 0x50) + 4))->setAlpha(0);
-    PaneState_SetChildAlpha(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723034ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
+    FileSelectMenu* menu = (FileSelectMenu*)this_;
+    *((u8*)menu->mMessageBoxPane->pane + 0xb0) = 1;
+    PaneState_MoveFromCenter(menu->mFileCursorPane, -300.0f, 0.0f);
+    menu->mFileCursorPane->field20 = 0;
+    menu->mFileCursorPane->pane->setAlpha(0);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723031ULL), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723032ULL), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723033ULL), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723034ULL), menu->mFileCursorPane->alpha);
 
-    if (this_[0x115] & (u8)(1 << *(s32*)(this_ + 0xa4))) {
-        *(s16*)(*(u8**)(this_ + 0x20) + 0x20) = 0;
-        *(s16*)(*(u8**)(this_ + 0x20) + 0x26) = 0;
+    if (menu->mMessageFiles & (u8)(1 << menu->mSelectedFile)) {
+        menu->mMessageBoxPane->field20 = 0;
+        menu->mMessageBoxPane->alphaFrame = 0;
     } else {
-        *(s16*)(*(u8**)(this_ + 0x14) + 0x20) = 0;
-        *(s16*)(*(u8**)(this_ + 0x14) + 0x26) = 0;
-        *(s16*)(*(u8**)(this_ + 0x18) + 0x20) = 0;
-        *(s16*)(*(u8**)(this_ + 0x18) + 0x26) = 0;
-        *(s16*)(*(u8**)(this_ + 0x1c) + 0x20) = 0;
-        *(s16*)(*(u8**)(this_ + 0x1c) + 0x26) = 0;
-        PaneState_MoveFromCenter(*(void**)(this_ + 0x20), 600.0f, 0.0f);
-        *(s16*)(*(u8**)(this_ + 0x20) + 0x20) = 0;
-        ((J2DPane*)*(void**)(*(u8**)(this_ + 0x20) + 4))->setAlpha(0);
+        menu->mInfoPanes[0]->field20 = 0;
+        menu->mInfoPanes[0]->alphaFrame = 0;
+        menu->mInfoPanes[1]->field20 = 0;
+        menu->mInfoPanes[1]->alphaFrame = 0;
+        menu->mInfoPanes[2]->field20 = 0;
+        menu->mInfoPanes[2]->alphaFrame = 0;
+        PaneState_MoveFromCenter(menu->mMessageBoxPane, 600.0f, 0.0f);
+        menu->mMessageBoxPane->field20 = 0;
+        menu->mMessageBoxPane->pane->setAlpha(0);
         setKeyedAt(this_, 4, 0x20, (u8*)lbl_80476938, 9, 0x196);
-        *(s16*)(*(u8**)(this_ + 0x20) + 0x26) = 0;
+        menu->mMessageBoxPane->alphaFrame = 0;
     }
-    ((J2DPane*)*(void**)(*(u8**)(this_ + 0x34) + 4))->setAlpha(0);
-    PaneState_SetChildAlpha(*(void**)(this_ + 0x34), ((J2DPane*)*(void**)(this_ + 8))->search(0x5061636375723031ULL), *(u8*)(*(u8**)(this_ + 0x34) + 0x28));
-    *(s16*)(*(u8**)(this_ + 0x34) + 0x26) = 0;
-    *(s16*)(*(u8**)(this_ + 0x24) + 0x22) = 0;
-    *(s16*)(*(u8**)(this_ + 0x24) + 0x26) = 0;
-    *(s16*)(*(u8**)(this_ + 0x28) + 0x22) = 0;
-    *(s16*)(*(u8**)(this_ + 0x28) + 0x26) = 0;
-    *(s16*)(this_ + 0xd8) = 0;
-    *(s16*)(this_ + 0xda) = 0;
-    this_[0x112] = this_[0x110];
-    this_[0x110] = 0x22;
+    menu->mCursorPane->pane->setAlpha(0);
+    PaneState_SetChildAlpha(menu->mCursorPane, menu->mMainScreen->search(0x5061636375723031ULL), menu->mCursorPane->alpha);
+    menu->mCursorPane->alphaFrame = 0;
+    menu->mButtonPanes[0]->field22 = 0;
+    menu->mButtonPanes[0]->alphaFrame = 0;
+    menu->mButtonPanes[1]->field22 = 0;
+    menu->mButtonPanes[1]->alphaFrame = 0;
+    menu->mFrame = 0;
+    menu->mCursorFrame = 0;
+    menu->mPreviousState = menu->mState;
+    menu->mState = FILE_SELECT_ERASE_FILE;
 }
 #pragma opt_lifetimes reset
 // Refreshes the save files, shows prompt 0x116/0x117 in the top text box, puts the
