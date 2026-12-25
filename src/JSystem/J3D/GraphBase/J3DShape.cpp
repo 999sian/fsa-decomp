@@ -75,10 +75,9 @@ bool J3DShape::isSameVcdVatCmd(J3DShape* other)
 	return true;
 }
 
-/**
- * @note Address: 0x80060AA4
- * @note Size: 0x2FC
- */
+// Builds the shape's display-list commands that point GX at its vertex arrays: works out
+// each attribute's array and stride from the vertex format, records the position and
+// normal formats, notes NBT and matrix-index use, then emits one GDSetArray per attribute.
 void J3DShape::makeVtxArrayCmd()
 {
 	GXVtxAttrFmtList* vtxAttr = mVtxData->getVtxAttrFmtList();
@@ -138,6 +137,7 @@ void J3DShape::makeVtxArrayCmd()
 	mHasPNMTXIdx           = false;
 	for (; vtxDesc->attr != GX_VA_NULL; vtxDesc++) {
 		if (vtxDesc->attr == GX_VA_NBT && vtxDesc->type != GX_NONE) {
+			// normal, binormal and tangent share the normal array, three vectors per vertex
 			mHasNBT = true;
 			stride[GX_VA_NRM - GX_VA_POS] *= 3;
 			array[GX_VA_NRM - GX_VA_POS] = mVtxData->getVtxNBTArray();
