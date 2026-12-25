@@ -84,16 +84,6 @@ u16 J3DMaterialFactory_v21::countUniqueMaterials()
 }
 
 // Number of TEV stages a material needs: its own count, or one per texture.
-static inline void initTevStage(const J3DMaterialFactory_v21* factory, J3DMaterial* material, int idx, u8 i)
-{
-	J3DMaterialInitData_v21* data = &factory->mInitData[factory->mMatRemapTable[idx]];
-	material->mTevBlock->setTevStage(i, factory->newTevStage(idx, i));
-	if (data->mTevSwapModeInfoIndex[i] != 0xffff) {
-		material->mTevBlock->getTevStage(i)->setTexSel(factory->mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mTexSel);
-		material->mTevBlock->getTevStage(i)->setRasSel(factory->mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mRasSel);
-	}
-}
-
 static inline u32 countMaterialStages(const J3DMaterialFactory_v21* factory, int idx)
 {
 	J3DMaterialInitData_v21* initData = &factory->mInitData[factory->mMatRemapTable[idx]];
