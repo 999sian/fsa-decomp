@@ -448,7 +448,7 @@ extern "C" const f32 lbl_80541BB8;
 extern "C" const f32 lbl_80541BBC;
 extern "C" const f32 lbl_80541BC0;
 extern "C" const f32 lbl_80541BC4;
-extern "C" void fn_80324AC4(char* this_) {
+extern "C" void Projectile_Init(char* this_) {
     s32 room;
     f32 b;
     f32 a;
