@@ -752,11 +752,11 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x244) <= 0) {
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x234) = 0x32;
-            *(s32*)(this_ + 0x254) = tbl->t19c[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x254) = sFaintFrames[*(s32*)(this_ + 0x244)];
             *(s32*)(this_ + 0x230) = 2;
         } else {
-            *(s32*)(this_ + 0x234) = tbl->t1b0[*(s32*)(this_ + 0x244)];
-            *(s32*)(this_ + 0x254) = tbl->t19c[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x234) = sFaintDelays[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x254) = sFaintFrames[*(s32*)(this_ + 0x244)];
         }
         break;
     case 2:
