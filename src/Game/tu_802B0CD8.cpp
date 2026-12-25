@@ -19,6 +19,10 @@ extern "C" void LightRenderer_DrawShadow(void* mgr, u32 room, JGeometry::TVec3<f
 static inline void drawShadow802B(u32 room, JGeometry::TVec3<f32>* pos, f32 size, u8 alpha) {
     LightRenderer_DrawShadow(*(void**)((u8*)lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
+// Draws the actor's shadow: its size (0x250) shrinks while the area's dark flag is set or the
+// actor is off (0x24c == 0), and grows back to full size (0x254) when on. Modes 0/2 draw a faint
+// shadow offset by (8, 8) only while 0x248 is set; modes 1/3 always draw one under the actor.
+// Modes 2/3 also mark the light renderer as used this frame.
 extern "C" void fn_802B0CD8(void* this_) {
     char* p = (char*)this_;
     if (*((u8*)GetAreaManager() + 0x131f5) != 0) {
