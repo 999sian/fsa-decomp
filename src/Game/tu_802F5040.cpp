@@ -1665,7 +1665,6 @@ static inline s32 ResourceSize802F(const u8* src) {
     return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
 }
 #pragma push
-#pragma opt_lifetimes off
 extern "C" void SpriteMgr_LoadSch(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
     int len;
     if (size == 0) {
