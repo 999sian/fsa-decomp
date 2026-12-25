@@ -906,16 +906,16 @@ extern "C" void fn_80187530(char* this_) {
             hit = 1;
             if (*(u32*)(this_ + 0x90) == 10 && *(u8*)(this_ + 0x2f0) != 0) {
                 s32 a2;
-                for (i = 0, q = this_; i < 4; i++, q += 4) {
-                    e = *(void**)(q + 0x2f4);
+                for (i = 0; i < 4; i++) {
+                    void* e = ((Fgn2Emitters*)this_)->glow[i];
                     if (e != 0) {
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                        *(void**)(q + 0x2f4) = 0;
+                        ((Fgn2Emitters*)this_)->glow[i] = 0;
                     }
-                    e = *(void**)(q + 0x304);
+                    e = ((Fgn2Emitters*)this_)->trail[i];
                     if (e != 0) {
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                        *(void**)(q + 0x304) = 0;
+                        ((Fgn2Emitters*)this_)->trail[i] = 0;
                     }
                 }
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
