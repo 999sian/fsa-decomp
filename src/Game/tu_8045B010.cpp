@@ -109,7 +109,7 @@ extern "C" s32 getHandleSoundID__15JAISoundHandlesF10JAISoundID(void* self, u32*
 extern "C" void stop__8JAISoundFUl(void* self, u32 x);
 extern "C" void movePitch__18JAISoundParamsMoveFfUl(void* self, f32 x, u32 y);
 extern "C" void __ct__Q25JMath13TRandom_fast_FUl(void* self, u32 x);
-extern u32 lbl_8053AF8C;
+extern u32 sPitchRandom;
 extern s8 sPitchRandomReady;
 extern f32 sPlayerVoicePitch[];
 #include "JSystem/JAudio/JAUSoundObject.h"
@@ -184,7 +184,7 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     if (*h == NULL) return h;
     if (soundID != 0x20033 && soundID != 0x20049) {
         if (sPitchRandomReady == 0) {
-            __ct__Q25JMath13TRandom_fast_FUl(&lbl_8053AF8C, 0);
+            __ct__Q25JMath13TRandom_fast_FUl(&sPitchRandom, 0);
             sPitchRandomReady = 1;
         }
         s32 pitchIndex = *(s8*)(p + 0x5c);
@@ -193,7 +193,7 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
                 movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48, sPlayerVoicePitch[pitchIndex], 0);
             } else if (waveGroup(kind) == 2) {
                 movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48,
-                    randomWavePitch8045((JMath::TRandom_fast_*)&lbl_8053AF8C, 0.015f, 0.03f), 0);
+                    randomWavePitch8045((JMath::TRandom_fast_*)&sPitchRandom, 0.015f, 0.03f), 0);
             }
         }
     }
