@@ -1342,7 +1342,7 @@ static inline void fgn2InitColor(Fgn2Color* c) {
 }
 #pragma opt_propagation on
 #pragma opt_strength_reduction off
-extern "C" void fn_8018A070(char* this_) {
+extern "C" void Fgn2_Init(char* this_) {
     *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
     *(u32*)(this_ + 0x90) &= 0xf;
     *(u32*)(this_ + 0x24c) = 0;
