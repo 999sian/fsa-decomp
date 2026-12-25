@@ -2063,29 +2063,36 @@ extern "C" void fn_800DA280(u8* this_, u32 flags) {
     }
 }
 
+// J3DPEBlockOpa::load: writes the fixed pixel-engine state for opaque materials as
+// five BP register loads (0x61 + 8-bit register + 24-bit value) to the display list.
 extern "C" void load__13J3DPEBlockOpaFv(void) {
     GDOverflowCheck(0x1e);
 
+    // 0xF3 alpha compare: GX_ALWAYS 0, GX_AOP_AND, GX_ALWAYS 0.
     __GDWrite(0x61);
     __GDWrite(0xf3);
     __GDWrite(0x3f);
     __GDWrite(0x00);
     __GDWrite(0x00);
+    // 0xFE write mask 0x00FFE3: keep the color/alpha update bits of the next write.
     __GDWrite(0x61);
     __GDWrite(0xfe);
     __GDWrite(0x00);
     __GDWrite(0xff);
     __GDWrite(0xe3);
+    // 0x41 blend mode: GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY.
     __GDWrite(0x61);
     __GDWrite(0x41);
     __GDWrite(0x00);
     __GDWrite(0x31);
     __GDWrite(0x00);
+    // 0x40 Z mode: compare on, GX_LEQUAL, update on.
     __GDWrite(0x61);
     __GDWrite(0x40);
     __GDWrite(0x00);
     __GDWrite(0x00);
     __GDWrite(0x17);
+    // 0xFE write mask 0x000040, then 0x43 PE control: Z compare before texturing.
     __GDWrite(0x61);
     __GDWrite(0xfe);
     __GDWrite(0x00);
