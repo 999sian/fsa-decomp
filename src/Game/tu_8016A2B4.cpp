@@ -504,11 +504,11 @@ static inline void screenTexRect(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f3
     screen = *(u8**)(lbl_8053AB10 + 0x20);
     camera = *(u8**)(lbl_8053AB10 + 0x24);
     mode = *(u8**)(sManager__8JUTVideo + 4);
-    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
     f32 camY = *(f32*)(camera + 0x20);
     f32 camX = *(f32*)(camera + 0x10);
+    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
     f32 k = lbl_8053D93C / *(f32*)(camera + 0x858);
+    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
     f32 w = (f32)(int)*(u16*)(mode + 4);
     f32 h = (f32)(int)*(u16*)(mode + 6);
     pos.x = -camX * sx;
