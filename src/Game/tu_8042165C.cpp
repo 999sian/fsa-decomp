@@ -24,7 +24,10 @@ public:
 class J2DGrafContext;
 class J2DScreen {
 public:
+    J2DScreen();
     void draw(f32, f32, const J2DGrafContext*);
+
+    u8 data[0x118];
 };
 
 extern "C" void fn_8013B490(void*);
@@ -1949,10 +1952,8 @@ extern "C" void* fn_80426DEC(u8* this_) {
 
     u8* graph = (u8*)__nw__FUl(0xd4);
     if (graph) {
-        u8* renderMode = *(u8**)(sManager__8JUTVideo + 4);
-        u16 height = *(u16*)(renderMode + 6);
-        u16 width = *(u16*)(renderMode + 4);
-        __ct__13J2DOrthoGraphFffffff(graph, 0.0f, 0.0f, (s32)width, (s32)height, -10000.0f, 10000.0f);
+        __ct__13J2DOrthoGraphFffffff(graph, 0.0f, 0.0f, (s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4),
+                                     (s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6), -10000.0f, 10000.0f);
     }
     *(u8**)(p + 0x4c) = graph;
     u8* animator = (u8*)__nw__FUl(0x10);
@@ -1962,17 +1963,16 @@ extern "C" void* fn_80426DEC(u8* this_) {
     *(u8**)(p + 0xf0) = animator;
 
     *(u8**)(p + 4) = hudCtorScreen();
-    u8* archives = lbl_80529DEC;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), "main_bat.blo", 0x1100000, *(void**)(archives + 0x4c));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), "main_bat.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
     u8* screens = p;
     for (s32 i = 0; i < 4; i++, screens += 4) {
         *(u8**)(screens + 8) = hudCtorScreen();
-        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 8), "main_hubuki.blo", 0x1100000, *(void**)(archives + 0x4c));
+        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 8), "main_hubuki.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
         *(u8**)(screens + 0x2c) = hudCtorScreen();
         setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 0x2c), "main_diving.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x20));
     }
     *(u8**)(p + 0x18) = hudCtorScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 0x18), "main_bat_ranking.blo", 0x1100000, *(void**)(archives + 0x4c));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 0x18), "main_bat_ranking.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
 
     GetHeart(*(u8**)(p + 4), 0x5070316c693031ULL)[0xb0] = 0;
     GetHeart(*(u8**)(p + 4), 0x5070326c693031ULL)[0xb0] = 0;
@@ -1983,10 +1983,9 @@ extern "C" void* fn_80426DEC(u8* this_) {
     ((JUtility::TColor*)(p + 0x214))->setRGBA(((HeartPane*)GetHeart(*(u8**)(p + 4), hudTimerTagsA[0][0]))->getBlack());
     ((JUtility::TColor*)(p + 0x210))->setRGBA(((HeartPane*)GetHeart(*(u8**)(p + 4), hudTimerTagsA[0][0]))->getWhite());
 
-    const u64* rankTags = hudSt02Tags;
     u8* owner = p;
     for (s32 i = 0; i < 4; i++, owner += 4) {
-        hudCtorChild(owner, 0x50, (u8**)(p + 0x18), &rankTags[i]);
+        hudCtorChild(owner, 0x50, (u8**)(p + 0x18), &hudSt02Tags[i]);
         hudCtorChild(owner, 0x60, (u8**)(p + 0x18), &hudRa02Tags[i]);
         hudCtorChild(owner, 0x70, (u8**)(p + 4), &hudRa01Tags[i]);
         hudCtorChild(owner, 0x80, (u8**)(p + 4), &hudDataTags2[i]);
@@ -2007,9 +2006,8 @@ extern "C" void* fn_80426DEC(u8* this_) {
     p[0x21e] = GetHeart(*(u8**)(p + 4), hudHeartTagsC[0][0])[0xb2];
     p[0x21f] = GetHeart(*(u8**)(p + 4), hudHeartTagsD[0][0])[0xb2];
     for (s32 i = 0; i < 3; i++) {
-        u8* alphas = p + i;
-        alphas[0x220] = GetHeart(*(u8**)(p + 4), hudItemTagsA[0][i])[0xb2];
-        alphas[0x223] = GetHeart(*(u8**)(p + 4), hudItemTags[0][i])[0xb2];
+        (p + i)[0x220] = GetHeart(*(u8**)(p + 4), hudItemTagsA[0][i])[0xb2];
+        (p + i)[0x223] = GetHeart(*(u8**)(p + 4), hudItemTags[0][i])[0xb2];
     }
     p[0x226] = GetHeart(*(u8**)(p + 4), hudDigitTags0[0][0])[0xb2];
     p[0x227] = GetHeart(*(u8**)(p + 4), hudDigitTags1[0][0])[0xb2];
@@ -2046,7 +2044,7 @@ extern "C" void* fn_80426DEC(u8* this_) {
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 1; j < 4; j++) {
             u32 texture = GetSharedArchiveResource('TIMG', (u32)hudRankTextures[j]);
-            ((HeartPane*)GetHeart(*(u8**)(p + 0x18), rankTags[i]))->append(texture, 1.0f);
+            ((HeartPane*)GetHeart(*(u8**)(p + 0x18), hudSt02Tags[i]))->append(texture, 1.0f);
             ((HeartPane*)GetHeart(*(u8**)(p + 0x18), hudSt01Tags[i]))->append(texture, 1.0f);
         }
     }
