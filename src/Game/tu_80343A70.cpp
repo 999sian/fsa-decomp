@@ -441,10 +441,7 @@ extern "C" void fn_80343D90(BEEE* p) {
         p->mTimer--;
     }
 }
-extern "C" const f32 lbl_8054238C;
-extern "C" const f32 lbl_80542390;
-extern "C" const f32 lbl_80542394;
-extern "C" const f32 lbl_80542398;
+
 extern "C" void fn_803450AC(BEEE* p) {
     p->mType = p->field_90 & 1;
     p->mHealth = 1;
