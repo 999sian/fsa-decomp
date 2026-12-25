@@ -329,17 +329,12 @@ static inline int GetConnectedPadCount() {
     return count;
 }
 
-static inline s32 ParseRoomFieldAt(s32* field, u8* text, s32 index) {
-    *field=text[index]-'0';
-    if (text[index+1]!=0x2Cu && text[index+1]!=0xDu) {
-        if (*field==0) *field=0;
-        else if (*field==1) *field=10;
-        else if (*field==2) *field=20;
-        else *field=30;
-        *field+=(u8)(text[index+1]-'0');
-        ++index;
+static inline int GetConnectedPadCountOf(char* sys) {
+    int count=0;
+    for (int i=0;i<4;++i) {
+        if (((*(u8*)(sys+0x82) & (u8)(1<<i))!=0)==1) count++;
     }
-    return index;
+    return count;
 }
 
 extern "C" void fn_802D3D48(char* p) {
