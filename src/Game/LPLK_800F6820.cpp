@@ -226,7 +226,7 @@ extern "C" void fn_800F6820(char* this_) {
 #pragma opt_propagation reset
 extern "C" void Actor_DrawSobSprite(char* this_, void* anim, s32 idx, u8* tbl, s32 frame, s32 a, s32 b, f32 x, f32 y);
 extern const f32 lbl_8053BF3C;
-extern u8 lbl_80463710[];
+extern u8 sLplkEnemyBoth2SobFile[];
 extern u8 lbl_80463724[];
 // First animation frame of each rupee kind (lbl_8049C518): lying, pulled out of the ground, flying.
 static s32 sLplkGroundFrame[4] = {0x11, 0x15, 0x19, 0x1d};
@@ -238,7 +238,7 @@ extern "C" void fn_800F6AB4(char* this_) {
     f32 mtx[3][4];
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        Actor_DrawSobSprite(this_, lbl_80463710, *(u8*)(this_ + 0x235) + sLplkGroundFrame[*(u8*)(this_ + 0x234)], rec.ids, 0, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, sLplkEnemyBoth2SobFile, *(u8*)(this_ + 0x235) + sLplkGroundFrame[*(u8*)(this_ + 0x234)], rec.ids, 0, 0, 0, 1.0f, 1.0f);
         break;
     case 2:
         *(f32*)(this_ + 0xc) += *(f32*)(this_ + 0x260);
