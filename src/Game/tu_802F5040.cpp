@@ -2605,8 +2605,7 @@ struct HudTimers {
 #pragma inline_depth(3)
 #pragma inline_max_size(500)
 #pragma inline_max_total_size(10000)
-extern "C" void fn_802FCE74(u8* this_) {
-    u8* p=this_;
+extern "C" void fn_802FCE74(u8* p) {
     const u8* table=lbl_8046F940;
     for(int i=0;i<4;i++) {
         s32* timer=(s32*)(p+0x138+i*4);
@@ -2658,8 +2657,8 @@ extern "C" void fn_802FCE74(u8* this_) {
             if(*(s32*)(p+0x138+i*4)>0) {
                 if(*(s32*)(p+0x230)==i) {
                     s32 actor=fn_8022EA0C(i);
-                    Vec pos;
                     Vec out;
+                    Vec pos;
                     Vec* src;
                     if(fn_8023E10C(actor)<8) {src=fn_8023E214(actor);pos.x=src->x;pos.y=src->y;pos.z=src->z;}
                     else {src=fn_8023E32C(actor);pos.x=src->x;pos.y=src->y;pos.z=src->z;}
@@ -2724,7 +2723,7 @@ extern "C" void fn_802FCE74(u8* this_) {
         }
     } else if(*(s32*)(p+0x138)>0 && !fn_8022C8EC(0)) {
         s32 actor=fn_8022EA0C(0);
-        Vec pos,out;
+        Vec out,pos;
         Vec* src;
         if(fn_8023E10C(actor)<8){src=fn_8023E214(actor);pos.x=src->x;pos.y=src->y;pos.z=src->z;}else {src=fn_8023E32C(actor);pos.x=src->x;pos.y=src->y;pos.z=src->z;}
         Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10+0x24),&pos,0,0,&out);
@@ -2737,10 +2736,9 @@ extern "C" void fn_802FCE74(u8* this_) {
         s32 w = *(f32*)((pane)+(0x70+pane[0xa4]*4)) * (scale[0]);
         s32 h = *(f32*)((pane)+(0x70+pane[0xa4]*4)+8) * (other[0]);
         u16 tag=0;
-        s32 stage=*(s32*)((u8*)lbl_8053AAF8+0x4c);
         bool sel;
-        if(*(u8*)((u8*)lbl_8053AAF8+0x7f)) {u8 flag=0;if(stage==7||stage==8||stage==9||stage==22||stage==10||stage==11)flag=1;sel=flag!=0;}
-        else {u8 flag=0;if(stage==7||stage==8||stage==9||stage==22||stage==10||stage==11||stage==12)flag=1;sel=flag!=0;}
+        if(*(u8*)((u8*)lbl_8053AAF8+0x7f)) {s32 stage=*(s32*)((u8*)lbl_8053AAF8+0x4c);u8 flag=0;switch(stage){case 7:case 8:case 9:case 22:case 10:case 11:flag=1;}sel=flag!=0;}
+        else {s32 stage=*(s32*)((u8*)lbl_8053AAF8+0x4c);u8 flag=0;switch(stage){case 7:case 8:case 9:case 22:case 10:case 11:case 12:flag=1;}sel=flag!=0;}
         if(sel)tag=*(u16*)(*(u8**)(p+0xfc)+0x9e);
         u8* camera=*(u8**)((u8*)lbl_8053AB10+0x24);
         if(!camera[0x7f4])camera[0x7f5]=1;
@@ -2791,7 +2789,8 @@ extern "C" f32 lbl_80541524;
 static inline f32 WarpSqrt802F(f32 x) {
     f32 result;
     if(x>0.0f) {
-        f32 estimate=__frsqrte(x);
+        // The estimate is used in single precision, without a rounding step.
+        f32 estimate=((f32 (*)(f32))__frsqrte)(x);
         f32 product=estimate*x;
         estimate=3.0f-product*estimate;
         estimate=estimate*product;
