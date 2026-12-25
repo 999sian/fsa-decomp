@@ -611,73 +611,76 @@ static inline s32 tfl2Clamp(s32 v) {
     return r;
 }
 
+// TFL2 init (vtable slot 1): decode the spawn parameter (kind, mode, tile to leave behind),
+// set the hit box for the kind, and mark the floor's tiles (0x6) under it.
 extern "C" void Tfl2_Init(u8* this_) {
-    *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0xf;
-    *(u32*)(this_ + 0x238) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
-    *(u32*)(this_ + 0x240) = (*(u32*)(this_ + 0x90) >> 12) & 0xfff;
-    *(f32*)(this_ + 0x248) = 0.0f;
-    switch (*(s32*)(this_ + 0x234)) {
+    u8* tfl = this_;
+    /* kind */ *(u32*)(tfl + 0x234) = *(u32*)(tfl + 0x90) & 0xf;
+    /* mode */ *(u32*)(tfl + 0x238) = (*(u32*)(tfl + 0x90) >> 4) & 0xf;
+    /* tile left behind */ *(u32*)(tfl + 0x240) = (*(u32*)(tfl + 0x90) >> 12) & 0xfff;
+    /* tilt angle */ *(f32*)(tfl + 0x248) = 0.0f;
+    switch (*(s32*)(tfl + 0x234)) {
     default:
     case 6:
-        *(f32*)(this_ + 0x60) = -32.0f;
-        *(f32*)(this_ + 0x64) = -32.0f;
-        *(f32*)(this_ + 0x68) = 32.0f;
-        *(f32*)(this_ + 0x6c) = 32.0f;
+        *(f32*)(tfl + 0x60) = -32.0f;
+        *(f32*)(tfl + 0x64) = -32.0f;
+        *(f32*)(tfl + 0x68) = 32.0f;
+        *(f32*)(tfl + 0x6c) = 32.0f;
         break;
     case 2:
-        *(f32*)(this_ + 0x60) = -40.0f;
-        *(f32*)(this_ + 0x64) = -32.0f;
-        *(f32*)(this_ + 0x68) = 40.0f;
-        *(f32*)(this_ + 0x6c) = 32.0f;
+        *(f32*)(tfl + 0x60) = -40.0f;
+        *(f32*)(tfl + 0x64) = -32.0f;
+        *(f32*)(tfl + 0x68) = 40.0f;
+        *(f32*)(tfl + 0x6c) = 32.0f;
         break;
     case 3:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -32.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 32.0f;
+        *(f32*)(tfl + 0x60) = -24.0f;
+        *(f32*)(tfl + 0x64) = -32.0f;
+        *(f32*)(tfl + 0x68) = 24.0f;
+        *(f32*)(tfl + 0x6c) = 32.0f;
         break;
     case 4:
     case 5:
-        *(f32*)(this_ + 0x60) = -16.0f;
-        *(f32*)(this_ + 0x64) = -50.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 50.0f;
-        *(f32*)(this_ + 0x248) = -0.06f;
+        *(f32*)(tfl + 0x60) = -16.0f;
+        *(f32*)(tfl + 0x64) = -50.0f;
+        *(f32*)(tfl + 0x68) = 24.0f;
+        *(f32*)(tfl + 0x6c) = 50.0f;
+        *(f32*)(tfl + 0x248) = -0.06f;
         break;
     }
-    *(s32*)(this_ + 0x244) = 20;
+    /* timer */ *(s32*)(tfl + 0x244) = 20;
     if (lbl_8053AAF8[0x7f] == 1) {
-        *(s16*)(this_ + 0x252) = 12;
+        /* open tile */ *(s16*)(tfl + 0x252) = 12;
     } else {
-        *(s16*)(this_ + 0x252) = 13;
+        *(s16*)(tfl + 0x252) = 13;
     }
-    if (*(s32*)(this_ + 0x234) >= 2) {
-        f32 x = *(f32*)(this_ + 0xc);
-        s32 room = *(s32*)(this_ + 0x4);
+    if (*(s32*)(tfl + 0x234) >= 2) {
+        f32 x = *(f32*)(tfl + 0xc);
+        s32 room = *(s32*)(tfl + 0x4);
         Tfl2RoomCfg* cfg = GetAreaManager();
-        Tfl2Rect r = room < 8 ? cfg->rectA : cfg->rectB;
+        Tfl2Rect roomRect = room < 8 ? cfg->rectA : cfg->rectB;
         f32 y;
-        f32 ry0 = r.y0;
-        for (s32 i = 0; i < lbl_8046F788[*(s32*)(this_ + 0x234)]; i++) {
-            s32 tx = (s32)(x - r.x0);
-            y = *(f32*)(this_ + 0x10);
-            for (s32 j = 0; j < lbl_8046F7A4[*(s32*)(this_ + 0x234)]; j++) {
-                s32 ty = (s32)(y - ry0);
-                s32 cx = tfl2Clamp(tx);
-                if (ty < 0) {
-                    ty = 0;
-                } else if (ty >= 0x200) {
-                    ty = 0x1ff;
+        f32 roomTop = roomRect.y0;
+        for (s32 col = 0; col < lbl_8046F788[*(s32*)(tfl + 0x234)]; col++) {
+            s32 tileX = (s32)(x - roomRect.x0);
+            y = *(f32*)(tfl + 0x10);
+            for (s32 row = 0; row < lbl_8046F7A4[*(s32*)(tfl + 0x234)]; row++) {
+                s32 tileY = (s32)(y - roomTop);
+                s32 clampedX = tfl2Clamp(tileX);
+                if (tileY < 0) {
+                    tileY = 0;
+                } else if (tileY >= 0x200) {
+                    tileY = 0x1ff;
                 }
-                s32 cy = ty;
-                MapData_SetTile(lbl_8053AB10->x20, *(u32*)(this_ + 0x4),
-                            ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf), 6);
+                s32 clampedY = tileY;
+                MapData_SetTile(lbl_8053AB10->x20, *(u32*)(tfl + 0x4),
+                            ((clampedY << 1) & 0x200) | (clampedX & 0x100) | (clampedY & 0xf0) | ((clampedX >> 4) & 0xf), 6);
                 y += 16.0f;
             }
             x += 16.0f;
         }
     }
-    *(s32*)(this_ + 0x230) = 0;
+    /* state */ *(s32*)(tfl + 0x230) = 0;
 }
 
 // Shared JAudio pool __sinit (docs/game/sinit_pools.md). Drop the ESD
