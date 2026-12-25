@@ -200,12 +200,6 @@ struct PaneState {
     PaneState() { vt = lbl_804AF86C; }
 };
 
-static inline PaneState* CreatePaneState(J2DScreen* screen, u64 tag) {
-    PaneState* state = new PaneState();
-    PaneState_Init(state, screen->search(tag));
-    return state;
-}
-
 extern "C" void* fn_804461D0(fn_804461D0_Self* self) {
     self->vt = lbl_804B1BB0;
     lbl_8053AEF8 = (u8*)self;
