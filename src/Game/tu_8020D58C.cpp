@@ -35,6 +35,43 @@ static inline bool hitContains(const HitBox& b, const JGeometry::TVec2<f32>& p) 
 // NONMATCHING: register allocation (retail gives the params r28-r31).
 #pragma push
 #pragma opt_lifetimes off
+static inline bool hitRectSearch(const HitRectList* l, s32 kind, const JGeometry::TVec2<f32>& pos, s32 exclude, const u32* names) {
+    s32 i;
+    bool hit;
+    s32 id;
+    const HitRectList* cur;
+    s32 n;
+    n = l->count;
+    cur = l;
+    hit = false;
+    i = 0;
+    while (i < n) {
+        if (cur->rects[0].kind == kind) {
+            id = cur->rects[0].actorId;
+            if (id != exclude && hitContains(cur->rects[0].box, pos)) {
+                hit = true;
+                if (names != 0) {
+                    u8* a = ActorPool_GetByHandle(GetActorPool(), id);
+                    if (a == 0) {
+                        hit = false;
+                    } else {
+                        for (const u32* p = names; *p != 'NULL'; p++) {
+                            if (*p == *(u32*)(a + 0x1a0)) {
+                                hit = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (hit) break;
+            }
+        }
+        cur = (const HitRectList*)((const u8*)cur + sizeof(HitRect));
+        i++;
+    }
+    return hit;
+}
+
 extern "C" bool fn_8020D6AC(const HitRectList* l, s32 kind, const JGeometry::TVec2<f32>& pos, s32 exclude, const u32* names) {
     register s32 i;
     register bool hit;
