@@ -114,17 +114,30 @@ struct CardSaveRecord {
     u32 sum; // 0xc0
     u32 inv; // 0xc4
 };
-static inline s32 cardBlockValid(const u8* const data) {
+static inline bool cardBlockValid(u8* block) {
+    u8* data = block;
+    u8* p = data;
     u32 inv = 0;
     u32 sum = 0;
-    const u8* p = data;
-    for (s32 i = 192; i > 0; i--) {
-        u8 b = *p++;
+    for (s32 i = 192; i != 0; --i) {
+        const u8 b = *p++;
         sum += b;
         inv += ~b;
     }
-    u64 checksum = ((u64)sum << 32) | inv;
-    return checksum == *(const u64*)(data + 0xc0);
+    return (((u64)sum << 32) | inv) == *(const u64*)(data + 0xc0);
+}
+static inline void cardBlockSign(u8* blocks, u8 index) {
+    u8* data = blocks + index * 200;
+    u8* p = data;
+    u32 inv = 0;
+    u32 sum = 0;
+    for (s32 i = 192; i != 0; --i) {
+        const u8 b = *p++;
+        sum += b;
+        inv += ~b;
+    }
+    *(u32*)(data + 0xc4) = inv;
+    *(u32*)(data + 0xc0) = sum;
 }
 extern "C" s32 fn_803B933C(void* unused, void* slots, s32 idx);
 extern "C" u8 gSaveSlots[];
