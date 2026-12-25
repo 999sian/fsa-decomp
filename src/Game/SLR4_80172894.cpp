@@ -1103,7 +1103,6 @@ extern "C" void fn_801752D8(void* this_) {
     struct L {
         static inline BOOL isRoom(s32 room) { return room == GetPlayerRoom(0); }
     };
-    int n;
     s32 i;
     s32 cnt;
     char* p = (char*)this_;
@@ -1130,17 +1129,16 @@ extern "C" void fn_801752D8(void* this_) {
         }
         if (*(s32*)(p + 0x260) == 0 && cnt == 4) {
             if (L::isRoom(*(s32*)(p + 0x4))) {
-                n = 0;
-                for (i = 0; i < 4; i++) {
-                    s32 id;
+                int n = 0;
+                for (cnt = 0; cnt < 4; cnt++) {
                     void* a;
-                    *(s32*)(p + 0x2c0 + i * 4) = Actor_CreateByID(GetActorPool(), 0x4b455448, *(u32*)(p + 0x4), p + 0xc, 4, -1, -1);
-                    id = *(s32*)(p + 0x2c0 + i * 4);
-                    if (id >= 0) {
-                        a = ActorPool_GetByHandle(GetActorPool(), id);
+                    *(s32*)(p + 0x2c0 + cnt * 4) = Actor_CreateByID(GetActorPool(), 0x4b455448, *(u32*)(p + 0x4), p + 0xc, 4, -1, -1);
+                    i = *(s32*)(p + 0x2c0 + cnt * 4);
+                    if (i >= 0) {
+                        a = ActorPool_GetByHandle(GetActorPool(), i);
                         if (a != 0) {
                             n++;
-                            *(s16*)((char*)a + 0x268) = i * 0x4000;
+                            *(s16*)((char*)a + 0x268) = cnt * 0x4000;
                             *(f32*)((char*)a + 0x270) = lbl_8053DB4C;
                             if (n >= 4) {
                                 *(s32*)(p + 0x260) = 0x384;
