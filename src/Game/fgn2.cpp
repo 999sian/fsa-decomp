@@ -733,10 +733,7 @@ extern "C" void fn_80187530(char* this_) {
         break;
     case 20:
         *(s32*)(this_ + 0x26c) = 0;
-        {
-            const s32* table = (const s32*)(tbl + 0x7c);
-            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-        }
+        *(s32*)(this_ + 0x234) = fgn2FallFrameTimes[*(s32*)(this_ + 0x26c)];
         ((s32*)lbl_804C17A8)[0] = 0;
         ((s32*)lbl_804C17A8)[1] = 0;
         ((s32*)lbl_804C17A8)[2] = 0;
