@@ -1261,27 +1261,6 @@ static inline bool anyBtn(char* p) {
 extern "C" void fn_802685D4(char*);
 
 #pragma opt_lifetimes off
-static inline void playerSyncCarrierState(char* p) {
-    if (!fn_8022D75C(S32(p, 0xd70)) || !fn_80234ECC(S32(p, 0xd70)) || S32(p, 0x3b4) >= 8 ||
-        GetPlayerRoom(S32(p, 0xd70)) != 8) {
-        S32(p, 0x3b4) = GetPlayerRoom(S32(p, 0xd70));
-    }
-    VEC(p, 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
-    s32 idx = GetPlayerRoom(S32(p, 0xd70));
-    char* r = GetAreaManager();
-    f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
-    f32 ox = o[0];
-    f32 oy = o[1];
-    s32 idx2 = S32(p, 0x3b4);
-    r = GetAreaManager();
-    o = idx2 < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
-    f32 x = o[0];
-    f32 y = o[1];
-    F32(p, 0x8) += x - ox;
-    F32(p, 0xc) += y - oy;
-    F32(p, 0xc) += lbl_80540180;
-    F32(p, 0x10) += lbl_80540180;
-}
 extern "C" void fn_80261750(Actor* this_) {
     char* p = (char*)this_;
     s32 id = S32(p, 0xd70);
