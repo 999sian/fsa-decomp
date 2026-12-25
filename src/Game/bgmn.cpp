@@ -81,6 +81,54 @@ static inline bool bgmnIsInside(const JGeometry::TVec3<f32>& p, f32 x0, f32 y0, 
     return p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1;
 }
 
+static inline void bgmnShiftBox(f32& x0, f32& y0, f32& x1, f32& y1, f32 ox, f32 oy) {
+    x0 += ox;
+    y0 += oy;
+    x1 += ox;
+    y1 += oy;
+}
+
+static inline void bgmnShiftBoxVec(f32& x0, f32& y0, f32& x1, f32& y1, const JGeometry::TVec3<f32>& opos) {
+    f32 ox = opos.x;
+    f32 oy = opos.y;
+    x0 += ox;
+    y0 += oy;
+    x1 += ox;
+    y1 += oy;
+}
+
+static inline s32 bgmnCheckOther(char* p) {
+    s32 free = 1;
+    s32 n = ((BgmnActorList*)GetActorPool())->getCount();
+    for (s32 j = 0; j < n; j++) {
+        char* o = ((BgmnActorList*)GetActorPool())->getActor(j);
+        if (o != 0 && j != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
+            if (*(u16*)(o + 0x94) != 0xffff) {
+                free = 0;
+            } else if (*(u32*)(p + 0x234) == (bgmnParam(o) & 0x7f)) {
+                free = 0;
+            }
+        }
+    }
+    return free;
+}
+
+static inline s32 bgmnCheckOtherIdx(char* p, s32& j) {
+    s32 free = 1;
+    s32 n = ((BgmnActorList*)GetActorPool())->getCount();
+    for (j = 0; j < n; j++) {
+        char* o = ((BgmnActorList*)GetActorPool())->getActor(j);
+        if (o != 0 && j != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == bgmnRoom(o)) {
+            if (*(u16*)(o + 0x94) != 0xffff) {
+                free = 0;
+            } else if (*(u32*)(p + 0x234) == (bgmnParam(o) & 0x7f)) {
+                free = 0;
+            }
+        }
+    }
+    return free;
+}
+
 // ---- Bgmn_EmptyHook.cpp ----
 // Bgmn_EmptyHook - BGMN: empty no-op override (0x4, leaf, no extab needed)
 extern "C" {
