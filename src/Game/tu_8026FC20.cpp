@@ -2678,12 +2678,10 @@ void fn_80277F98(char* p) {
         h = S32(p, 0x3b4);
         char* m2 = fn_802D6A9C();
         f32* b2 = h < 8 ? (f32*)(m2 + 0xcc) : (f32*)(m2 + 0xdc);
-        const f32 newY = b2[1];
-        const f32 newX = b2[0];
-        const f32 dy = newY - by;
-        const f32 dx = newX - bx;
-        F32(p, 0x8) += dx;
-        F32(p, 0xc) += dy;
+        f32 x = b2[0];
+        f32 y = b2[1];
+        F32(p, 0x8) += x - bx;
+        F32(p, 0xc) += y - by;
         F32(p, 0xc) += lbl_805402B0;
         F32(p, 0x10) += lbl_805402B0;
         s32 dir = fn_80230CFC(S32(p, 0xd70));
@@ -2732,11 +2730,11 @@ void fn_80277F98(char* p) {
         if (!hitIsZero(&v)) {
             pos += v;
             F32(p, 0xd80) = F32(p, 0xd80) - lbl_805402F8;
-            if (F32(p, 0x10) <= lbl_8054028C) {
-                F32(p, 0xd78) = lbl_8054028C;
-                F32(p, 0xd7c) = lbl_8054028C;
-                F32(p, 0xd80) = lbl_8054028C;
-                F32(p, 0x10) = lbl_8054028C;
+            if (F32(p, 0x10) <= 0.0f) {
+                F32(p, 0xd78) = 0.0f;
+                F32(p, 0xd7c) = 0.0f;
+                F32(p, 0xd80) = 0.0f;
+                F32(p, 0x10) = 0.0f;
             }
         } else if (S32(p, 0xd08) >= 0) {
             if ((fn_80246B10(p, 0x100) != NULL || fn_80246B10(p, 0x200) != NULL || fn_80246B10(p, 0x20) != NULL) &&
