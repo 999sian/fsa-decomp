@@ -1217,6 +1217,21 @@ extern "C" void fn_802D6BF8(char*, u8 value) {
 }
 
 extern f32 lbl_80541120;
+static inline bool roomOffsetIsZero(f32 d, f32 eps) {
+    bool zero = false;
+    if (-eps <= d && d <= eps) zero = true;
+    return zero;
+}
+static inline bool roomPositionMatches(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
+    f32 eps = 32.0f * FLT_EPSILON;
+    return roomOffsetIsZero(a.x - b.x, eps) && roomOffsetIsZero(a.y - b.y, eps);
+}
+static inline bool roomPositionMatches2(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
+    bool same = false;
+    f32 eps = 32.0f * FLT_EPSILON;
+    if (roomOffsetIsZero(a.x - b.x, eps) && roomOffsetIsZero(a.y - b.y, eps)) same = true;
+    return same;
+}
 extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     for (s32 i = 0; i < 8; i++) {
         if (id == roomArrays()->owners13188[i]) {
