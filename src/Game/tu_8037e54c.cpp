@@ -2125,8 +2125,8 @@ extern u8 lbl_8053ACD8;
 #pragma opt_propagation on
 // Per-frame update of the message manager: updates each active player's message window,
 // scrolls the banner text and closes it when its time runs out or a player it belongs to
-// presses button 0x100, runs the minute timer that drives room switch bea, and clears
-// the per-player flags of this frame.
+// presses button 0x100, runs the timer that drives room switch bea, and clears the
+// per-player flags of this frame.
 extern "C" void MsgMgr_Update() {
     s32 i;
     s32 j;
@@ -2163,17 +2163,18 @@ extern "C" void MsgMgr_Update() {
         }
     }
     if (gMsgMgr->be9) {
+        // counts frames (60 per second) up to 100 minutes
         if (gMsgMgr->be9 == 1 && gMsgMgr->w44 < 360000) {
             gMsgMgr->w44++;
         }
         Mgr* mgr = gMsgMgr;
         s32 frames = mgr->w44;
-        s32 hours = frames / 3600;
-        s32 minutes = (frames / 60) % 60;
-        if (minutes == 0) {
-            minutes = 1;
+        s32 minutes = frames / 3600;
+        s32 seconds = (frames / 60) % 60;
+        if (seconds == 0) {
+            seconds = 1;
         }
-        if (minutes + hours * 60 > mgr->w48) {
+        if (seconds + minutes * 60 > mgr->w48) {
             if (mgr->beb) {
                 if (!isRoomSwitchSet(fn_802D6A9C(), mgr->bea)) {
                     frames = gMsgMgr->bea;
