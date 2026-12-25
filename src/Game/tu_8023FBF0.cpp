@@ -2035,7 +2035,10 @@ inline bool roomEnabled3(char* p) {
 inline bool roomEnabled(char* p) {
     return roomFlag(S32(p, 0x3b4));
 }
-static u8 roomFlagByte(char* p) {
+inline int roomOf(char* p) {
+    return S32(p, 0x3b4);
+}
+inline u8 roomFlagByte(char* p) {
     int room = S32(p, 0x3b4);
     return U8(GetAreaManager() + 0x131df, room);
 }
