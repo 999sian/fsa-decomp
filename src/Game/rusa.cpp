@@ -134,7 +134,7 @@ extern "C" s32 fn_802373EC(s32 i);
 extern "C" s32 fn_8023725C(s32 i);
 extern "C" u8 fn_8023513C(s32 i);
 extern "C" void fn_8023DFF4(s32 i, JGeometry::TVec3f* v);
-extern "C" void fn_8022CD48(s32 i);
+extern "C" void ReleasePlayerHeld(s32 i);
 extern "C" void fn_80230FD0(s32 i, u32 flag);
 
 
@@ -559,7 +559,7 @@ extern "C" void Rusa_PushPlayers(char* __restrict p) {
                 }
             }
             fn_8023DFF4(i, &push);
-            fn_8022CD48(i);
+            ReleasePlayerHeld(i);
             fn_80230FD0(i, 0x20045);
         }
     }

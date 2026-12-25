@@ -189,7 +189,7 @@ extern "C" void fn_80230498(s32 i, f32* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8022CB94(s32 i);
 extern "C" s32 HitPlayerGroup(s32 i, s32 b, f32* p, s32 d);
 extern "C" void fn_8023DFF4(s32 i, f32* v);
-extern "C" void fn_8022CD48(s32 i);
+extern "C" void ReleasePlayerHeld(s32 i);
 // Bogf_UpdateVortexPlayers: what the boss's vortex does to the players. It pulls in those in range, and lifts
 // and spins those who reach the middle, who lose rupees all the while. Once they're at the top it throws them
 // out, hurting them; when the vortex ends, it drops them.
@@ -263,7 +263,7 @@ clear_slot:
                     pull.x += bogfDx;
                     pull.y += bogfDy;
                     fn_8023DFF4(j, &pull.x);
-                    fn_8022CD48(j);
+                    ReleasePlayerHeld(j);
                 }
             } else {
                 newPos.x = playerPos.x;
@@ -298,7 +298,7 @@ clear_slot:
         } else if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(GetPlayerPosition(j)[2] >= bogf->mVortexTop) &&
                    !(u8)fn_80236BEC(j)) {
             fn_8023DFF4(j, &pull.x);
-            fn_8022CD48(j);
+            ReleasePlayerHeld(j);
         }
     }
 }

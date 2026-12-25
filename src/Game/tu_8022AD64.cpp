@@ -701,7 +701,7 @@ int fn_8022CCAC(int index)
     return 0;
 }
 
-void fn_8022CD48(int index)
+void ReleasePlayerHeld(int index)
 {
     if (lbl_8053AC90 == NULL) return;
     if (isPlayerEnabled(index)) Player_ReleaseHeld(lbl_8053AC90->players[index]);
