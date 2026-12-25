@@ -442,17 +442,8 @@ static inline void dmtwSpawnRings(char* p) {
         *(void**)(records+0x3a8)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id2,1,2,0,0,1,1.0f);
     }
 }
-static inline void dmtwUpdateEmitters(char* p) {
-    char* records=p;
-    char* positions=p;
-    for (s32 player=0;player<4;player++,records+=4,positions+=12) {
-        if (*(void**)(records+0x328))
-            UpdateEmitterPosition(*(void**)(records+0x328),positions+0x2C8,0,0,1);
-        if (*(void**)(records+0x338))
-            UpdateEmitterPosition(*(void**)(records+0x338),positions+0x2C8,0,0,1);
-        if (*(void**)(records+0x348))
-            UpdateEmitterPosition(*(void**)(records+0x348),positions+0x2C8,0,0,1);
-    }
+static inline void* dmtwSpawnRing(char* p, u16 id) {
+    return dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id,1,2,0,0,1,1.0f);
 }
 static inline u8 dmtwDialog(u32 owner, s32 message, JGeometry::TVec3<f32> pos) {
     return fn_8038BD08(0, message, owner, (JGeometry::TVec3<f32>*)&pos, 0x22);
