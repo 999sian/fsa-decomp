@@ -2495,55 +2495,61 @@ extern "C" void fn_803C4054(u8* p) {
         fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), (*(u8**)(p + 0x34))[0x28]);
     }
 }
-extern "C" void fn_803C4330(char* p) {
-    s32 state;
+// File select, message wait: when A/B/Start is pressed or the timeout (+0xb0) runs out, refreshes
+// the file list, shows message 0x117 (0x116 when flag 0x7f is set) in pane 'Tft01', resets the file
+// cursors ('Pfcur01'-'Pfcur04', 'Paccur01') and slide panes, and moves on to menu state 0x26.
+extern "C" void fn_803C4330(char* menu) {
+    s32 messageId;
 
-    if (*(s32*)(p + 0xb0) > 0) {
-        *(s32*)(p + 0xb0) = *(s32*)(p + 0xb0) - 1;
+    if (*(s32*)(menu + 0xb0) > 0) {
+        *(s32*)(menu + 0xb0) = *(s32*)(menu + 0xb0) - 1;
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, 1) != 0 || *(s32*)(p + 0xb0) == 0) {
-        *(s32*)(p + 0xb0) = -1;
-        FileSelect_RefreshFiles(p);
-        state = 0x117;
+    // 0x1300 = A | B | Start
+    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, 1) != 0 || *(s32*)(menu + 0xb0) == 0) {
+        *(s32*)(menu + 0xb0) = -1;
+        FileSelect_RefreshFiles(menu);
+        messageId = 0x117;
         if (lbl_8053AAF8[0x7f] != 0) {
-            state = 0x116;
+            messageId = 0x116;
         }
-        *(s32*)(p + 0x84) = state;
-        FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
-        if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
-            *(s32*)(p + 0xb0) = 0x5a;
+        *(s32*)(menu + 0x84) = messageId;
+        FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(menu + 8))->search(0x5466743031ULL /* 'Tft01' */)), *(s32*)(menu + 0x84), 0, 0, 0);
+        // these messages time out by themselves after 90 frames
+        if (*(u32*)(menu + 0x84) == 0x60 || *(u32*)(menu + 0x84) == 0x64) {
+            *(s32*)(menu + 0xb0) = 0x5a;
         }
-        PaneState_MoveFromCenter(*(void**)(p + 0x50), lbl_80543494, lbl_80543458);
-        *(s16*)(*(char**)(p + 0x50) + 0x20) = 0;
-        ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
-        fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(char**)(p + 0x50) + 0x28));
-        fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(char**)(p + 0x50) + 0x28));
-        fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723033ULL), *(u8*)(*(char**)(p + 0x50) + 0x28));
-        fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723034ULL), *(u8*)(*(char**)(p + 0x50) + 0x28));
-        *(s16*)(*(char**)(p + 0x38) + 0x20) = 0;
-        *(s16*)(*(char**)(p + 0x38) + 0x22) = 0;
-        *(s16*)(*(char**)(p + 0x38) + 0x26) = 0;
-        *(s16*)(*(char**)(p + 0x44) + 0x20) = 0;
-        *(s16*)(*(char**)(p + 0x44) + 0x22) = 0;
-        *(s16*)(*(char**)(p + 0x44) + 0x26) = 0;
-        *(s16*)(*(char**)(p + 0x3c) + 0x20) = 0;
-        *(s16*)(*(char**)(p + 0x3c) + 0x22) = 0;
-        *(s16*)(*(char**)(p + 0x3c) + 0x26) = 0;
-        *(s16*)(*(char**)(p + 0x48) + 0x20) = 0;
-        *(s16*)(*(char**)(p + 0x48) + 0x22) = 0;
-        *(s16*)(*(char**)(p + 0x48) + 0x26) = 0;
-        *(s16*)(*(char**)(p + 0x40) + 0x20) = 0;
-        *(s16*)(*(char**)(p + 0x40) + 0x22) = 0;
-        *(s16*)(*(char**)(p + 0x40) + 0x26) = 0;
-        *(s16*)(*(char**)(p + 0x4c) + 0x20) = 0;
-        *(s16*)(*(char**)(p + 0x4c) + 0x22) = 0;
-        *(s16*)(*(char**)(p + 0x4c) + 0x26) = 0;
-        ((J2DPane*)*(void**)(*(u8**)(p + 0x34) + 4))->setAlpha(0);
-        fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), *(u8*)(*(char**)(p + 0x34) + 0x28));
-        *(s16*)(p + 0xd8) = 0;
-        *(s16*)(p + 0xda) = 0;
-        p[0x112] = p[0x110];
-        p[0x110] = 0x26;
+        PaneState_MoveFromCenter(*(void**)(menu + 0x50), lbl_80543494, lbl_80543458);
+        *(s16*)(*(char**)(menu + 0x50) + 0x20) = 0;
+        ((J2DPane*)*(void**)(*(u8**)(menu + 0x50) + 4))->setAlpha(0);
+        fn_804023D0(*(void**)(menu + 0x50), ((J2DPane*)*(void**)(menu + 8))->search(0x50666375723031ULL /* 'Pfcur01' */), *(u8*)(*(char**)(menu + 0x50) + 0x28));
+        fn_804023D0(*(void**)(menu + 0x50), ((J2DPane*)*(void**)(menu + 8))->search(0x50666375723032ULL /* 'Pfcur02' */), *(u8*)(*(char**)(menu + 0x50) + 0x28));
+        fn_804023D0(*(void**)(menu + 0x50), ((J2DPane*)*(void**)(menu + 8))->search(0x50666375723033ULL /* 'Pfcur03' */), *(u8*)(*(char**)(menu + 0x50) + 0x28));
+        fn_804023D0(*(void**)(menu + 0x50), ((J2DPane*)*(void**)(menu + 8))->search(0x50666375723034ULL /* 'Pfcur04' */), *(u8*)(*(char**)(menu + 0x50) + 0x28));
+        *(s16*)(*(char**)(menu + 0x38) + 0x20) = 0;
+        *(s16*)(*(char**)(menu + 0x38) + 0x22) = 0;
+        *(s16*)(*(char**)(menu + 0x38) + 0x26) = 0;
+        *(s16*)(*(char**)(menu + 0x44) + 0x20) = 0;
+        *(s16*)(*(char**)(menu + 0x44) + 0x22) = 0;
+        *(s16*)(*(char**)(menu + 0x44) + 0x26) = 0;
+        *(s16*)(*(char**)(menu + 0x3c) + 0x20) = 0;
+        *(s16*)(*(char**)(menu + 0x3c) + 0x22) = 0;
+        *(s16*)(*(char**)(menu + 0x3c) + 0x26) = 0;
+        *(s16*)(*(char**)(menu + 0x48) + 0x20) = 0;
+        *(s16*)(*(char**)(menu + 0x48) + 0x22) = 0;
+        *(s16*)(*(char**)(menu + 0x48) + 0x26) = 0;
+        *(s16*)(*(char**)(menu + 0x40) + 0x20) = 0;
+        *(s16*)(*(char**)(menu + 0x40) + 0x22) = 0;
+        *(s16*)(*(char**)(menu + 0x40) + 0x26) = 0;
+        *(s16*)(*(char**)(menu + 0x4c) + 0x20) = 0;
+        *(s16*)(*(char**)(menu + 0x4c) + 0x22) = 0;
+        *(s16*)(*(char**)(menu + 0x4c) + 0x26) = 0;
+        ((J2DPane*)*(void**)(*(u8**)(menu + 0x34) + 4))->setAlpha(0);
+        fn_804023D0(*(void**)(menu + 0x34), ((J2DPane*)*(void**)(menu + 8))->search(0x5061636375723031ULL /* 'Paccur01' */), *(u8*)(*(char**)(menu + 0x34) + 0x28));
+        *(s16*)(menu + 0xd8) = 0;
+        *(s16*)(menu + 0xda) = 0;
+        // remember the previous state, go to 0x26
+        menu[0x112] = menu[0x110];
+        menu[0x110] = 0x26;
         PlayMenuSound(gSoundMgr, 0xb, -1);
     }
 }
