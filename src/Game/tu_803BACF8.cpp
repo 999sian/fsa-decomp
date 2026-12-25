@@ -114,23 +114,6 @@ struct CardSaveRecord {
     u32 sum; // 0xc0
     u32 inv; // 0xc4
 };
-// The sum of a record's bytes in the high word, the sum of their complements in the low one.
-static inline u64 calcRecordChecksum(u8* data) {
-    u8* p = data;
-    u32 inv = 0;
-    u32 sum = 0;
-    for (s32 i = 192; i > 0; i--) {
-        u8 b = *p++;
-        sum += b;
-        inv += ~b;
-    }
-    return ((u64)sum << 32) | inv;
-}
-static inline bool cardBlockValid(u8* block) {
-    u8* data = block;
-    u64 checksum = calcRecordChecksum(data);
-    return checksum == *(u64*)(data + 0xc0);
-}
 static inline bool isRecordBlank(const u8* data) {
     u32 sum = 0;
     for (s32 i = 200; i > 0; i--) {
