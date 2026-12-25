@@ -139,23 +139,6 @@ struct Tu80343Pool {
     s32 count;
 };
 
-static inline s32 findNearestBomb(Actor* p, s32 i) {
-    f32 closest = 1024.0f;
-    s32 id = -1;
-    s32 count = ((Tu80343Pool*)GetActorPool())->count;
-    for (i = 0; i < count; i++) {
-        Actor* obj = ((Tu80343Pool*)GetActorPool())->actors[i];
-        if (obj && obj->mActorId == 'HBMB' && obj->field_11C == 1 && obj->field_90 != 1 && obj->field_90 != 2
-            && obj->field_90 != 4) {
-            f32 distance = PSVECDistance(&p->mPos, &obj->mPos);
-            if (distance < closest) {
-                id = obj->field_198;
-                closest = distance;
-            }
-        }
-    }
-    return id;
-}
 inline s32 BEEE::findNearestBomb() {
     Actor* obj;
     s32 count;
