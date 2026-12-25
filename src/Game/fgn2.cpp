@@ -393,9 +393,11 @@ extern "C" void fn_80187530(char* this_) {
         fn_8017EB1C(lbl_8053E014);
         if (*(s32*)(this_ + 0x238) != 0) break;
         {
-        s32 flags = 0x10;
+        s32 flags;
         i = 1;
+        flags = 0x10;
         while (i < 4) {
+            char* o;
             s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, flags | 1, -1, -1);
             if (h < 0) continue;
             o = fn_8015445C(h);
