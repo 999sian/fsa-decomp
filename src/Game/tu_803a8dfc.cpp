@@ -2869,7 +2869,6 @@ extern "C" void fn_803B14F8(Menu_Intro* p) {
         p->m4c1 = 4;
     }
 }
-#pragma opt_lifetimes reset
 
 extern "C" void fn_803B1B60(Menu_Intro* p) {
     s32 start1;
