@@ -40,7 +40,7 @@ extern "C" void fn_801BA670(void);
 struct LtzrVec {
     f32 x, y, z;
 };
-#define LTZR_VEC_BY_VALUE 0
+#define LTZR_VEC_BY_VALUE 1
 #if LTZR_VEC_BY_VALUE
 extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans);
 #else
