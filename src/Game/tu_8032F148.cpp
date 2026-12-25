@@ -65,11 +65,9 @@ struct EnemyVirt {
 };
 
 // True when the actor is outside its room by more than `margin`.
-static inline u8 enemyIsOutside(char* this_, const f32& limit) {
-    f32 margin = limit;
-    void* pos = this_ + 0xc;
-    s32 room = *(s32*)(this_ + 4);
-    return fn_801F6758(pos, room, margin);
+static inline u8 enemyIsOutside(char* this_, f32 margin) {
+    typedef u8 (*OutsideCheck)(void* pos, f32 margin, s32 room);
+    return ((OutsideCheck)fn_801F6758)(this_ + 0xc, margin, *(s32*)(this_ + 4));
 }
 
 // True when the given player stands in `room`.
@@ -396,10 +394,12 @@ extern "C" void fn_8032F96C(char* this_) {
                     *(u8*)(this_ + 0x2a5) = 1;
                 }
                 if (*(s32*)(this_ + 0x258) == 0) {
+                    f32 y = pos->y;
+                    f32 x = pos->x;
                     f32 dx;
                     f32 dy;
-                    dy = pos->y - home->y;
-                    dx = pos->x - home->x;
+                    dy = y - home->y;
+                    dx = x - home->x;
                     if (fn_80154378(dx * dx + dy * dy) > lbl_80541ED8 && *(s32*)(this_ + 0x290) == 0) {
                         ang = enemyAngle(-dx, -dy);
                     } else {
@@ -426,7 +426,8 @@ extern "C" void fn_8032F96C(char* this_) {
             if (pos->z > lbl_80541E9C) {
                 vel->z -= lbl_80541EBC;
             }
-            if (pos->z <= lbl_80541E9C) {
+            f32 z = pos->z;
+            if (z <= lbl_80541E9C) {
                 pos->z = lbl_80541E9C;
                 home->set(*pos);
                 *(s32*)(this_ + 0xb8) = 2;
@@ -535,7 +536,8 @@ extern "C" void fn_8032F96C(char* this_) {
                 char* m = (char*)GetAreaManager();
                 JGeometry::TVec3<f32> p;
                 p.z = lbl_80541EEC;
-                switch ((s32)(lbl_80541EF0 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)))) {
+                s32 side = (s32)(lbl_80541EF0 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)));
+                switch (side) {
                 case 0:
                     p.x = *(f32*)(m + 0xcc) - lbl_80541EEC;
                     p.y = (lbl_80541EF4 * (*(f32*)(m + 0xd8) - *(f32*)(m + 0xd0)) + *(f32*)(m + 0xd0)) *
@@ -582,6 +584,7 @@ extern "C" void fn_8032F96C(char* this_) {
             case 5:
             case 6:
             case 7:
+                ;
             default: {
                 *(s32*)(this_ + 0x23c) = 0x12;
                 acc->set(*vel);
