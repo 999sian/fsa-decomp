@@ -71,9 +71,9 @@ static BOOL isSame(const char* path, const char* string)
 	return FALSE;
 }
 
-/**
- * @note Address: 0x800DC164
- * @note Size: 0x2F4
+/*
+ * Resolves a path (absolute, or relative to the current directory; "." and ".." allowed)
+ * to its entry number in the disc's FST. Returns -1 if no entry matches.
  */
 s32 DVDConvertPathToEntrynum(char* pathPtr)
 {
@@ -84,9 +84,9 @@ s32 DVDConvertPathToEntrynum(char* pathPtr)
 	u32 dirLookAt;
 	u32 i;
 	const char* origPathPtr = pathPtr;
-	const char* extentionStart;
+	const char* extensionStart;
 	BOOL illegal;
-	BOOL extention;
+	BOOL hasExtension;
 
 	dirLookAt = currentDirectory;
 
@@ -116,23 +116,23 @@ s32 DVDConvertPathToEntrynum(char* pathPtr)
 		}
 
 		if (__DVDLongFileNameFlag == 0) {
-			extention = FALSE;
-			illegal   = FALSE;
+			hasExtension = FALSE;
+			illegal      = FALSE;
 
 			for (ptr = pathPtr; (*ptr != '\0') && (*ptr != '/'); ptr++) {
 				if (*ptr == '.') {
-					if ((ptr - pathPtr > 8) || (extention == TRUE)) {
+					if ((ptr - pathPtr > 8) || (hasExtension == TRUE)) {
 						illegal = TRUE;
 						break;
 					}
-					extention      = TRUE;
-					extentionStart = ptr + 1;
+					hasExtension   = TRUE;
+					extensionStart = ptr + 1;
 
 				} else if (*ptr == ' ')
 					illegal = TRUE;
 			}
 
-			if ((extention == TRUE) && (ptr - extentionStart > 3))
+			if ((hasExtension == TRUE) && (ptr - extensionStart > 3))
 				illegal = TRUE;
 
 			if (illegal)
