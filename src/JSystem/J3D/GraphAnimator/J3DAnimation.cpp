@@ -1240,13 +1240,10 @@ void J3DAnmTevRegKey::getTevColorReg(u16 tableIndex, _GXColorS10* outColor) cons
 	}
 }
 
-/**
- * @note Address: 0x80069410
- * @note Size: 0x2CC
- */
+/* Evaluates the keyed TEV konst color animation `tableIndex` at the current frame, clamping each channel to 0..255. */
 void J3DAnmTevRegKey::getTevKonstReg(u16 tableIndex, GXColor* outColor) const
 {
-	f32 frame;
+	f32 value;
 	J3DAnmKRegKeyTable* table = mKRegKeyTable + tableIndex;
 	switch (table->mTables[0].mMaxFrame) {
 	case 0:
@@ -1256,14 +1253,13 @@ void J3DAnmTevRegKey::getTevKonstReg(u16 tableIndex, GXColor* outColor) const
 		outColor->r = mKRedVals[table->mTables[0].mOffset];
 		break;
 	default:
-		frame = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mTables[0],
-		                                         &mKRedVals[table->mTables[0].mOffset]);
-		if (frame < 0.0f) {
+		value = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mTables[0], &mKRedVals[table->mTables[0].mOffset]);
+		if (value < 0.0f) {
 			outColor->r = 0;
-		} else if (frame > 255.0f) {
+		} else if (value > 255.0f) {
 			outColor->r = 255;
 		} else {
-			OSf32tou8(&frame, &outColor->r);
+			OSf32tou8(&value, &outColor->r);
 		}
 	}
 
@@ -1275,14 +1271,13 @@ void J3DAnmTevRegKey::getTevKonstReg(u16 tableIndex, GXColor* outColor) const
 		outColor->g = mKGreenVals[table->mTables[1].mOffset];
 		break;
 	default:
-		frame = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mTables[1],
-		                                         &mKGreenVals[table->mTables[1].mOffset]);
-		if (frame < 0.0f) {
+		value = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mTables[1], &mKGreenVals[table->mTables[1].mOffset]);
+		if (value < 0.0f) {
 			outColor->g = 0;
-		} else if (frame > 255.0f) {
+		} else if (value > 255.0f) {
 			outColor->g = 255;
 		} else {
-			OSf32tou8(&frame, &outColor->g);
+			OSf32tou8(&value, &outColor->g);
 		}
 	}
 
@@ -1294,14 +1289,13 @@ void J3DAnmTevRegKey::getTevKonstReg(u16 tableIndex, GXColor* outColor) const
 		outColor->b = mKBlueVals[table->mTables[2].mOffset];
 		break;
 	default:
-		frame = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mTables[2],
-		                                         &mKBlueVals[table->mTables[2].mOffset]);
-		if (frame < 0.0f) {
+		value = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mTables[2], &mKBlueVals[table->mTables[2].mOffset]);
+		if (value < 0.0f) {
 			outColor->b = 0;
-		} else if (frame > 255.0f) {
+		} else if (value > 255.0f) {
 			outColor->b = 255;
 		} else {
-			OSf32tou8(&frame, &outColor->b);
+			OSf32tou8(&value, &outColor->b);
 		}
 	}
 
@@ -1313,14 +1307,13 @@ void J3DAnmTevRegKey::getTevKonstReg(u16 tableIndex, GXColor* outColor) const
 		outColor->a = mKAlphaVals[table->mTables[3].mOffset];
 		break;
 	default:
-		frame = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mTables[3],
-		                                         &mKAlphaVals[table->mTables[3].mOffset]);
-		if (frame < 0.0f) {
+		value = J3DGetKeyFrameInterpolation<s16>(mCurrentFrame, &table->mTables[3], &mKAlphaVals[table->mTables[3].mOffset]);
+		if (value < 0.0f) {
 			outColor->a = 0;
-		} else if (frame > 255.0f) {
+		} else if (value > 255.0f) {
 			outColor->a = 255;
 		} else {
-			OSf32tou8(&frame, &outColor->a);
+			OSf32tou8(&value, &outColor->a);
 		}
 	}
 }
