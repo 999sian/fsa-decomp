@@ -76,6 +76,12 @@ static inline bool inArea(const BubbleArea& area, const JGeometry::TVec3f& v) {
     return inside;
 }
 
+static inline bool inArea(const BubbleArea& area, f32 x, f32 y) {
+    bool inside = false;
+    if (x >= area.x0 && y >= area.y0 && x < area.x1 && y < area.y1) inside = true;
+    return inside;
+}
+
 static inline bool inArea(const JGeometry::TBox2f& area, const JGeometry::TVec3f& v) {
     bool inside = false;
     if (v.x >= area.i.x && v.y >= area.i.y && v.x < area.f.x && v.y < area.f.y) inside = true;
@@ -192,13 +198,11 @@ extern "C" void fn_8036E5E8(void* this_) {
         }
         if (*(s32*)(p + 0x238) < 0) {
             s32 n;
-            s32 k;
+            u32 k;
             s32 j;
             void* mgr = GetActorPool();
-            j = 0;
             n = *(s32*)((char*)mgr + 0x1008);
-            k = j;
-            for (; j < n; k += 4, j++) {
+            for (j = k = 0; j < n; k += 4, j++) {
                 char* a = *(char**)((char*)GetActorPool() + k + 8);
                 if (a && *(s32*)(a + 0x1a0) == 'EETC' && *(s32*)(a + 0x234) == 4) {
                     s32 s = *(s32*)(a + 0x238);
