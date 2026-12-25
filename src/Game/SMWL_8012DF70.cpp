@@ -27,34 +27,36 @@ extern const f32 lbl_8053CC54;
 #pragma opt_propagation on
 #pragma opt_common_subs on
 #pragma opt_lifetimes on
+// SMWL draw: base draw, then the image at 0x23c through a scale matrix (field_54 scale,
+// raised by 32 * (1 - grow) with grow at 0x238) on the TV when the scale isn't zero.
 extern "C" void Smwl_Draw(Actor* this_) {
     u8* p = (u8*)this_;
     this_->Actor::v06();
     DrawRec rec;
     DrawRec shadow;
-    f32 box[3][4];
+    f32 mtx[3][4];
     BOOL drawShadow = FALSE;
     if (!(((JGeometry::TVec3<f32>*)(p + 0x54))->squared() <= lbl_8053CC50 * *(f32*)__float_epsilon)) {
-        box[0][3] = lbl_8053CC54;
-        box[1][3] = lbl_8053CC54;
-        box[2][3] = lbl_8053CC54;
-        f32 sy = *(f32*)(p + 0x58);
-        f32 sx = *(f32*)(p + 0x54);
-        f32 sz = *(f32*)(p + 0x5c);
-        box[0][0] = sx;
-        box[0][1] = lbl_8053CC54;
-        box[0][2] = lbl_8053CC54;
-        box[1][0] = lbl_8053CC54;
-        box[1][1] = sy;
-        box[1][2] = lbl_8053CC54;
-        box[2][0] = lbl_8053CC54;
-        box[2][1] = lbl_8053CC54;
-        box[2][2] = sz;
-        f32 height = lbl_8053CC50 * (lbl_8053CC3C - *(f32*)(p + 0x238));
-        box[0][3] = lbl_8053CC54;
-        box[2][3] = lbl_8053CC54;
-        box[1][3] = height;
-        rec.w18 = box;
+        mtx[0][3] = lbl_8053CC54;
+        mtx[1][3] = lbl_8053CC54;
+        mtx[2][3] = lbl_8053CC54;
+        f32 scaleY = *(f32*)(p + 0x58);
+        f32 scaleX = *(f32*)(p + 0x54);
+        f32 scaleZ = *(f32*)(p + 0x5c);
+        mtx[0][0] = scaleX;
+        mtx[0][1] = lbl_8053CC54;
+        mtx[0][2] = lbl_8053CC54;
+        mtx[1][0] = lbl_8053CC54;
+        mtx[1][1] = scaleY;
+        mtx[1][2] = lbl_8053CC54;
+        mtx[2][0] = lbl_8053CC54;
+        mtx[2][1] = lbl_8053CC54;
+        mtx[2][2] = scaleZ;
+        f32 offsetY = lbl_8053CC50 * (lbl_8053CC3C - *(f32*)(p + 0x238));
+        mtx[0][3] = lbl_8053CC54;
+        mtx[2][3] = lbl_8053CC54;
+        mtx[1][3] = offsetY;
+        rec.w18 = mtx;
     }
     void* pos = p + 0xc;
     s32 image = *(s32*)(p + 0x23c);
