@@ -121,7 +121,7 @@ static inline void movePlayers(Actor* a, int count) {
                     const f32 sine = trig[0];
                     v2.x = len * cosine;
                     v2.y = len * sine;
-                    v2.z = 0.0f;
+                    v2.z = v.z;
                     fn_8023DFF4(i, v2 - v);
                 }
             }
