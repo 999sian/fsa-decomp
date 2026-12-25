@@ -234,6 +234,13 @@ struct GnldRandomGame {
 };
 #define gGnldGame ((GnldRandomGame*)lbl_8053AAF8)
 
+// Whether the actor's room is a side-view one, where things fall down the screen.
+static inline u8 gnldIsSideView(u8* p) {
+    u32 room = *(u32*)(p + 4);
+    u8* manager = (u8*)GetAreaManager();
+    return manager[room + 0x131df];
+}
+
 // Highest reward tier (from `tier` down) whose cost still fits in `remaining`.
 static inline s32 gnldPickTier(const s32* costs, s32 tier, s32 remaining) {
     for (s32 i = tier; i > 0; i--) {
@@ -246,92 +253,91 @@ static inline s32 gnldPickTier(const s32* costs, s32 tier, s32 remaining) {
 
 extern "C" void fn_80329640(u8* this_) {
  u8* p=this_;
- s32 n,id,heading,mode;
- u32 kind;
- u8* obj;
+ s32 n,heading,mode;
  JGeometry::TVec3<f32> motion;
  JGeometry::TVec3<f32> fx1,probe,fx4;
- JGeometry::TVec3<f32> v0,vPlane,vCircle,vSide,v5;
+ JGeometry::TVec3<f32> v0,vPlane,vCircle,vSide;
  u16 angle;
  switch((*(s32*)(p+0x230))){
  case 0:{
    heading=fn_801F6874((void*)(*(s32*)(p+0x98)));
-   motion.x=motion.y=motion.z=lbl_80541D10;
+   motion.x=motion.y=motion.z=0.0f;
    s32 remaining;
    const s32* costs = lbl_804AB630;
    for(n=0;n<100 && (remaining=*(s32*)(p+0x238))>0;n++){
      (*(s32*)(p+0x240))=gnldPickTier(costs,(*(s32*)(p+0x240)),remaining);
-     kind=(u32)((f32)((*(s32*)(p+0x240))+1)*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1());
-     if((*(s32*)(p+0x238))<20){
-       if((*(s32*)(p+0x238))>5 && kind==2)kind=1;
+     u32 kind=(u32)((f32)((*(s32*)(p+0x240))+1)*gGnldGame->randf());
+     s32 left=*(s32*)(p+0x238);
+     if(left<20){
+       if(left>5 && kind==2)kind=1;
        else kind=0;
      }
      s32 cost=costs[kind];
-     if(*(s32*)(p+0x238)<cost)continue;
+     if(left<cost)continue;
      *(s32*)(p+0x238)-=cost;
-     id=Actor_Spawn(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,kind);
+     s32 id=Actor_Spawn(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,kind);
      if(id<0)continue;
-     obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
+     u8* obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
      if(!obj)continue;
      mode=((*(u32*)(p+0x90))>>16)&15;
      if(mode==0){
-       s32 room=(*(s32*)(p+4));
+       u32 room=*(u32*)(p+4);
        u8* manager=(u8*)GetAreaManager();
-       u8 plane=*(u8*)(manager+(room+0x131DF));
-       if(plane==0){
-         v0.set((lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D18-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()),
-                (lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D18-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()),
-                (lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()+lbl_80541D20));
+       if(manager[room+0x131df]==0){
+         v0.set((1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(1.0f-2.0f*gGnldGame->randf()),
+                (1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(1.0f-2.0f*gGnldGame->randf()),
+                (1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(2.0f+2.0f*gGnldGame->randf()));
          *(JGeometry::TVec3<f32>*)(obj+0x3c)=v0;
        }else{
-         vPlane.set((lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D18-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()),
-                (lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D20-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()),lbl_80541D10);
+         vPlane.set((1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(1.0f-2.0f*gGnldGame->randf()),
+                    (1.0f+0.5f*(f32)*(s32*)(p+0x23c))*-(2.0f+2.0f*gGnldGame->randf()),0.0f);
          *(JGeometry::TVec3<f32>*)(obj+0x3c)=vPlane;
        }
      }else if(mode==6){
-       s32 room=(*(s32*)(p+4));
-       u8 plane=((u8*)GetAreaManager())[0x131DF+room];
-       if(plane==0){
-         s32 a=(s32)(lbl_80541D24*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1());
-         f32 radius=lbl_80541D2C*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()+lbl_80541D28;
-         vCircle.set((lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(radius*JMath::sincosTable_.sinShort((u16)a)),
-                     (lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(radius*JMath::sincosTable_.cosShort((u16)a)),
-                     (lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()+lbl_80541D20));
+       u32 room=*(u32*)(p+4);
+       u8* manager=(u8*)GetAreaManager();
+       if(manager[room+0x131df]==0){
+         u16 a=(s32)(65536.0f*gGnldGame->randf());
+         f32 radius=0.7f+0.3f*gGnldGame->randf();
+         vCircle.set((1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(radius*JMASSin(a)),
+                     (1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(radius*JMASCos(a)),
+                     (1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(2.0f+2.0f*gGnldGame->randf()));
          *(JGeometry::TVec3<f32>*)(obj+0x3c)=vCircle;
        }else{
-         s32 sign=(s32)(lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1());
-         sign=(sign==1)-(sign==0);
-         vSide.set((lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*((f32)sign*(lbl_80541D28*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()+lbl_80541D30)),(lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D20-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()),lbl_80541D10);
+         s32 side=(s32)(2.0f*gGnldGame->randf());
+         s32 sign=(side==1)-(side==0);
+         vSide.set((1.0f+0.5f*(f32)*(s32*)(p+0x23c))*((f32)sign*(0.8f+0.7f*gGnldGame->randf())),
+                   (1.0f+0.5f*(f32)*(s32*)(p+0x23c))*-(2.0f+2.0f*gGnldGame->randf()),0.0f);
          *(JGeometry::TVec3<f32>*)(obj+0x3c)=vSide;
        }
      }else{
-       s32 a=(s32)((f32)(u16)heading+(lbl_80541D34-lbl_80541D38*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()));
-       motion.x=(lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D18+((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1());
-       motion.x*=JMath::sincosTable_.sinShort((u16)a);
-       motion.y=(lbl_80541D1C*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D18+((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1());
-       motion.y*=JMath::sincosTable_.cosShort((u16)a);
-       motion.z=(lbl_80541D40*(f32)(*(s32*)(p+0x23c))+lbl_80541D18)*(lbl_80541D3C*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1())+lbl_80541D3C;
+       s16 a=(s32)((f32)(u16)heading+(8192.0f-16384.0f*gGnldGame->randf()));
+       motion.x=(1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(1.0f+gGnldGame->randf());
+       motion.x*=JMASSin(a);
+       motion.y=(1.0f+0.5f*(f32)*(s32*)(p+0x23c))*(1.0f+gGnldGame->randf());
+       motion.y*=JMASCos(a);
+       motion.z=3.0f+(3.0f*gGnldGame->randf())*(1.0f+0.25f*(f32)*(s32*)(p+0x23c));
        *(JGeometry::TVec3<f32>*)(obj+0x3c)=motion;
      }
    }
    detach__5ActorFv(p);break;}
  case 1:
    if(((GnldVBase*)p)->v11() && (*(s32*)(p+0x234))==0){
-     fx1=(*(JGeometry::TVec3<f32>*)(p+0xc));fx1.x+=lbl_80541D14;fx1.y+=lbl_80541D44;(*(s32*)(p+0x234))=200;
+     fx1=(*(JGeometry::TVec3<f32>*)(p+0xc));fx1.x+=8.0f;fx1.y+=12.0f;(*(s32*)(p+0x234))=200;
      PlayMenuSound(gSoundMgr,0x1d,-1);
-     *(void**)(p+588)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,981,1,1,0,0,1,lbl_80541D18);
-*(void**)(p+592)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,982,1,1,0,0,1,lbl_80541D18);
-*(void**)(p+596)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,983,1,1,0,0,1,lbl_80541D18);
+     *(void**)(p+588)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,981,1,1,0,0,1,1.0f);
+     *(void**)(p+592)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,982,1,1,0,0,1,1.0f);
+     *(void**)(p+596)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,983,1,1,0,0,1,1.0f);
    }
    if((*(s32*)(p+0x234))>0 && ((*(s32*)(p+0x234))&7)==0)fn_8032A4FC((*(s32*)(p+0x198)),0,0);
-   if((*(s32*)(p+0x234))!=0){(*(s32*)(p+0x234))--;if((*(s32*)(p+0x234))<=0){(*(f32*)(p+0x244))=lbl_80541D48;(*(s32*)(p+0x230))=2;}}
+   if((*(s32*)(p+0x234))!=0){(*(s32*)(p+0x234))--;if((*(s32*)(p+0x234))<=0){(*(f32*)(p+0x244))=255.0f;(*(s32*)(p+0x230))=2;}}
    break;
  case 2:
-   ApproachClamped((f32*)(p+0x244),lbl_80541D10,lbl_80541D1C,lbl_80541D4C);
-   if((*(f32*)(p+0x244))<lbl_80541D18){
+   ApproachClamped((f32*)(p+0x244),0.0f,0.5f,10.0f);
+   if((*(f32*)(p+0x244))<1.0f){
      {u8* effect=*(u8**)(p+588);if(effect){*(u32*)(effect+0xf4)|=1;*(s32*)(effect+0x24)=1;}}
-{u8* effect=*(u8**)(p+592);if(effect){*(u32*)(effect+0xf4)|=1;*(s32*)(effect+0x24)=1;}}
-{u8* effect=*(u8**)(p+596);if(effect){*(u32*)(effect+0xf4)|=1;*(s32*)(effect+0x24)=1;}}
+     {u8* effect=*(u8**)(p+592);if(effect){*(u32*)(effect+0xf4)|=1;*(s32*)(effect+0x24)=1;}}
+     {u8* effect=*(u8**)(p+596);if(effect){*(u32*)(effect+0xf4)|=1;*(s32*)(effect+0x24)=1;}}
      detach__5ActorFv(p);
    }break;
  case 3:
@@ -344,42 +350,41 @@ extern "C" void fn_80329640(u8* this_) {
        detach__5ActorFv(p);break;
      }
    }
-   ApproachClamped((f32*)(p+0x248),lbl_80541D18,lbl_80541D50,lbl_80541D54);
+   ApproachClamped((f32*)(p+0x248),1.0f,0.2f,0.4f);
    if(fn_801F3D94(p,1)!=0){
-     (*(JGeometry::TVec3<f32>*)(p+0x3c)).setAll(lbl_80541D10);
+     (*(JGeometry::TVec3<f32>*)(p+0x3c)).setAll(0.0f);
      if((*(s32*)(p+0xe4))!=1 || (*(s32*)(p+0xe8))==0)break;
    }
    if(!((*(s32*)(p+0xe4))==1 && (*(s32*)(p+0xe8))>0) && !fn_801F305C(p))break;
-   probe=(*(JGeometry::TVec3<f32>*)(p+0xc));probe.x+=lbl_80541D14;probe.y+=lbl_80541D44;angle=0;
-   (*(s32*)(p+0xd8))=20;(*(s32*)(p+0xdc))=20;(*(JGeometry::TVec3<f32>*)(p+0x3c)).setAll(lbl_80541D10);(*(f32*)(p+0x248))=lbl_80541D20;
+   probe=(*(JGeometry::TVec3<f32>*)(p+0xc));probe.x+=8.0f;probe.y+=12.0f;angle=0;
+   (*(s32*)(p+0xd8))=20;(*(s32*)(p+0xdc))=20;(*(JGeometry::TVec3<f32>*)(p+0x3c)).zero();(*(f32*)(p+0x248))=2.0f;
    if((*(s32*)(p+0x238))==0){
      (*(s32*)(p+0x238))++;(*(s32*)(p+0x234))=500;
      ((GnldVBase*)p)->v10(0xff,1);
    }
-   probe=(*(JGeometry::TVec3<f32>*)(p+0xc));(*(f32*)(p+0xc))+=lbl_80541D14;(*(f32*)(p+0x10))+=lbl_80541D14;
+   probe=(*(JGeometry::TVec3<f32>*)(p+0xc));(*(f32*)(p+0xc))+=8.0f;(*(f32*)(p+0x10))+=8.0f;
    Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),(s16*)&angle,0,0,0,0,0);
    (*(JGeometry::TVec3<f32>*)(p+0xc))=probe;
    fn_8032A4FC((*(s32*)(p+0x198)),(u16)(angle+0x8000),1);
    break;
  case 4:
    if((*(s32*)(p+0x234))==0){
-     fx4=(*(JGeometry::TVec3<f32>*)(p+0xc));fx4.x+=lbl_80541D14;fx4.y+=lbl_80541D44;(*(s32*)(p+0x234))=200;
+     fx4=(*(JGeometry::TVec3<f32>*)(p+0xc));fx4.x+=8.0f;fx4.y+=12.0f;(*(s32*)(p+0x234))=200;
      PlayMenuSound(gSoundMgr,0x1d,-1);
-     *(void**)(p+588)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,981,1,1,0,0,1,lbl_80541D18);
-*(void**)(p+592)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,982,1,1,0,0,1,lbl_80541D18);
-*(void**)(p+596)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,983,1,1,0,0,1,lbl_80541D18);
+     *(void**)(p+588)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,981,1,1,0,0,1,1.0f);
+     *(void**)(p+592)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,982,1,1,0,0,1,1.0f);
+     *(void**)(p+596)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,983,1,1,0,0,1,1.0f);
    }
    if((*(s32*)(p+0x234))>0 && ((*(s32*)(p+0x234))&7)==0)fn_8032A4FC((*(s32*)(p+0x198)),0,0);
-   if((*(s32*)(p+0x234))!=0){(*(s32*)(p+0x234))--;if((*(s32*)(p+0x234))<=0){(*(f32*)(p+0x244))=lbl_80541D48;(*(s32*)(p+0x230))=2;}}
+   if((*(s32*)(p+0x234))!=0){(*(s32*)(p+0x234))--;if((*(s32*)(p+0x234))<=0){(*(f32*)(p+0x244))=255.0f;(*(s32*)(p+0x230))=2;}}
    break;
  case 5:
    (*(s32*)(p+0x238))%=12;
-   id=Actor_Spawn(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,(*(s32*)(p+0x238)));
+   s32 id=Actor_Spawn(GetActorPool(),0x52555059,(*(s32*)(p+4)),p+0xc,(*(s32*)(p+0x238)));
    if(id>=0){
-     obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
+     u8* obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
      if(obj){
-       v5.set(lbl_80541D18-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1(),lbl_80541D18-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1(),lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()+lbl_80541D20);
-       *(JGeometry::TVec3<f32>*)(obj+0x3c)=v5;
+       *(JGeometry::TVec3<f32>*)(obj+0x3c)=JGeometry::TVec3<f32>(1.0f-2.0f*gGnldGame->randf(),1.0f-2.0f*gGnldGame->randf(),2.0f+2.0f*gGnldGame->randf());
      }
    }
    detach__5ActorFv(p);break;
