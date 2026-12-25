@@ -482,6 +482,14 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
 }
 
 extern "C" void fn_80302F9C(u8*, u8, u8, f32);
+// Ranks of the entry a merge index points at; 255 once that list is used up.
+static inline s32 tu80301_listRank(const Slot_80301CD0* list, s32 index) {
+    return index >= 0 ? tu80301_slotRank(&list[index]) : 0xff;
+}
+static inline s32 tu80301_orderRank(s32 mask, s32 player, const s32* order, s32 index) {
+    return index >= 0 ? tu80301_rank(mask, player, order[index]) : 0xff;
+}
+
 #pragma opt_common_subs on
 #pragma opt_propagation off
 extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
