@@ -110,7 +110,7 @@ void fn_802685D4(char*);
 void fn_80268B3C(char*);
 void fn_80248604(char*);
 void fn_8024D134(char*);
-void fn_8027EB04(char*);
+void Player_UpdateFacing(char*);
 void* GetActorPool();
 void* ActorPool_GetByHandle(void*, s32);
 f32 fn_801080B8(void*);
@@ -279,7 +279,7 @@ keepTarget:
 #pragma opt_propagation off
 // Updates the player's facing and 8-way direction: copied from the link target or set by area rules when
 // those apply, otherwise from the held D-pad (a diagonal keeps the facing if it's already one of its two).
-void fn_8027EB04(char* p) {
+void Player_UpdateFacing(char* p) {
     PlayerAreaTransition* player = (PlayerAreaTransition*)p;
     if (!fn_80241230() && !fn_802412A4(p) && !U8(p, 0x1214)) {
         if (Player_GetFormation(p) != 4 && Player_IsLinked(p)) {
@@ -1148,7 +1148,7 @@ void fn_8028126C(char* player) {
     s32 previousFacing = S32(player, 0x3dc);
     if (F32(player, 0x10) <= lbl_80540360 && F32(player, 0x34c) <= lbl_80540360) {
         F32(player, 0x34c) = lbl_80540360;
-        fn_8027EB04(player);
+        Player_UpdateFacing(player);
         JMathInlineVEC::PSVECAdd((Vec*)(player + 8), (Vec*)(player + 0x344), (Vec*)(player + 8));
         switch (S32(player, 0x3dc)) {
         case 0:
@@ -1794,7 +1794,7 @@ extern "C" void fn_80282ACC(char* player) {
                 goto sink;
             }
         }
-        fn_8027EB04(player); // faces where the player steers
+        Player_UpdateFacing(player); // faces where the player steers
     }
 sink:
     F32(player, SWIM_Y) += F32(player, SWIM_SINK_SPEED);
@@ -1991,7 +1991,7 @@ tail:
             goto tail2;
         }
     }
-    fn_8027EB04(p);
+    Player_UpdateFacing(p);
 tail2:
     if (!Tile_IsSwimmable(p + 8, S32(p, 0x3b4)) || fn_8024B24C(p)) {
         Player_RequestState(p, 0);
@@ -2177,7 +2177,7 @@ void fn_80283948(char* player) { // Update the state 0x49 animation and respond 
                 U8(player, WARP_ANIMATION_PHASE) = 2;
             }
         }
-        fn_8027EB04(player);
+        Player_UpdateFacing(player);
     }
 }
 
@@ -2186,7 +2186,7 @@ void fn_80283CEC(char* p) {
     U8(p, 0x458) = 0;
 }
 
-void fn_80283D00(char* p) { fn_8027EB04(p); }
+void fn_80283D00(char* p) { Player_UpdateFacing(p); }
 
 void fn_80283D20(char* p) { U8(p, 0x458) = 0; }
 
@@ -2686,7 +2686,7 @@ s32 fn_802684A4(char*, f32*, s32);
 bool fn_80250090(char*);
 void* Player_IsButtonHeld(char*, s32);
 bool Player_TryStartAttack(char*);
-void fn_8027EB04(char*);
+void Player_UpdateFacing(char*);
 void fn_80261480(char*);
 void PlayPlayerSound(char*, s32);
 void fn_80268B3C(char*);
@@ -2734,7 +2734,7 @@ void Player_UpdatePush(char* player) {
         }
     }
     dir = S32(player, 0x3dc);
-    fn_8027EB04(player);
+    Player_UpdateFacing(player);
     if (dir != S32(player, 0x3dc) || S32(S32(player, 0xbf0), 0xa0) == 0) {
         Player_RequestState(player, 0);
         S32(player, 0xd9c) = -1;
@@ -2805,7 +2805,7 @@ void Player_UpdateFollow(char* player) {
             } else if (!Player_IsLinked(player)) Player_RequestState(player, 0);
         }
     }
-    fn_8027EB04(player);
+    Player_UpdateFacing(player);
     fn_8027EEB4(player);
     fn_80261480(player);
     fn_80268B3C(player);
@@ -2853,7 +2853,7 @@ void fn_80285690(char* p) {
         }
     }
     Player_WalkWithStick(p, lbl_80540378);
-    fn_8027EB04(p);
+    Player_UpdateFacing(p);
     fn_8027EEB4(p);
     fn_80261480(p);
     fn_80268B3C(p);
@@ -2950,7 +2950,7 @@ void fn_802859C4(char* p) {
     if (Player_GetFormation(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
         Player_FaceNearestPlayer(p);
     } else {
-        fn_8027EB04(p);
+        Player_UpdateFacing(p);
         if (U8(p, 0x434) != 0) {
             Player_RequestState(p, 2);
         }

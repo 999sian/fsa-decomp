@@ -64,7 +64,7 @@ void fn_8025F698(char*, s32);
 void fn_8024EFF8(char*, s32);
 void fn_802382D0(s32, s32);
 s32 fn_802376D8(s32);
-void fn_8027EB04(char*);
+void Player_UpdateFacing(char*);
 
 bool fn_802576CC(void*, void*, void*, void*);
 bool fn_802575B8(void*, void*, void*, void*);
@@ -2921,7 +2921,7 @@ void fn_8027A908(char* p) {
     U8(p, 0xbba) = 0;
     F32(p, 0xbbc) = 3.0f;
     F32(p, 0x10) = 0.0f;
-    fn_8027EB04(p);
+    Player_UpdateFacing(p);
     clearCombo(p);
     if (U8(p, 0x490) == 1) {
         PlayPlayerSound(p, 0x40075);
@@ -2944,7 +2944,7 @@ void fn_8027B304(char* player) {
     U8(player, 0x458) = 1;
     PlayPlayerSound(player, 0x10001);
     PlayPlayerSound(player, 0x20028);
-    fn_8027EB04(player);
+    Player_UpdateFacing(player);
     clearCombo(player);
     S32(player, 0x11b0) = 0;
     if (PTR(player, 0x12bc) == NULL) {
@@ -3005,7 +3005,7 @@ void fn_8027BA2C(char* p) {
     default: S32(p, 0xbf4) = 4; break;
     }
     U8(p, 0x458) = 1;
-    fn_8027EB04(p);
+    Player_UpdateFacing(p);
     PlayPlayerSound(p, 0x10001);
     PlayPlayerSound(p, 0x20001);
     PlayPlayerSound(p, 0x2000e);
@@ -4407,7 +4407,7 @@ void fn_8027A1E0(char* p) {
     s32 oldDir = S32(p, 0x3dc);
     fn_8027439C(p);
     if (F32(p, 0x10) <= 0.0f && (U8(p, 0x3fd) == 1 || U8(p, 0x3fd) == 2)) {
-        fn_8027EB04(p);
+        Player_UpdateFacing(p);
     }
     if (U8(p, 0x3fd) == 1) {
         JGeometry::TVec3<f32> v;
@@ -4580,7 +4580,7 @@ static inline void getDisplacement(JGeometry::TVec3<f32>& d, JGeometry::TVec3<f3
 void fn_8027AAD0(char* p) {
     s32 a;
     fn_80274728(p);
-    fn_8027EB04(p);
+    Player_UpdateFacing(p);
     if (Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
         if (fn_8022C82C(S32(p, 0x4)) > 0.0f) {
             if (!wallAt(p, 24.0f + F32(p, 0x11b4), F32(p, 0x11b8) - 24.0f) &&
@@ -5024,7 +5024,7 @@ void fn_8027DEA0(char* player) {
     }
     if (!(Player_GetFormation(player) == 3 && !fn_8023434C(S32(player, 0x4))) && (comboComplete == 1 || S32(player, 0x11c4) > 0)) {
         S32(player, 0x45c) = 4;
-        fn_8027EB04(player);
+        Player_UpdateFacing(player);
         if (S32(player, 0x3dc) == 0) {
             ((JGeometry::TVec3<f32>*)(player + 0x344))->set(4.0f, 0.0f, 1.0f);
         } else if (S32(player, 0x3dc) == 1) {

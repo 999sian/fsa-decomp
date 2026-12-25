@@ -1112,7 +1112,7 @@ f32 savedZ = F32(p,0x34c);
 }
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
-extern "C" void fn_8027EB04(void*);
+extern "C" void Player_UpdateFacing(void*);
 extern "C" void PlayPlayerSound(void*, s32);
 extern "C" u8 fn_8024B24C(void*);
 extern "C" s32 Player_GetFormation(void*);
@@ -1122,7 +1122,7 @@ extern "C" void fn_8023E690(s32, void*);
 extern "C" void fn_8024BAEC(void*);
 extern "C" void fn_80259660(u8* p) {
     U8(p, 0x458) = 0;
-    fn_8027EB04(p);
+    Player_UpdateFacing(p);
     F32(p, 0x344) = lbl_805400C4;
     F32(p, 0x348) = lbl_805400C4;
     F32(p, 0x34c) = lbl_805400C4;
@@ -1801,7 +1801,7 @@ extern "C" void fn_8025B3F0(u8* p) {
         limit = 0x19;
     }
     if (U8(p, 0x3fa) == 0 && fn_8022C274(U32(p, 0x4))) {
-        fn_8027EB04(p);
+        Player_UpdateFacing(p);
         U8(p, 0x3fc) = U8(p, 0x3fc) + 1;
         if (U8(p, 0x3fc) == limit) {
             U8(p, 0xb9b) = 1;
