@@ -1108,7 +1108,30 @@ extern "C" void fn_801A17B8(void* this_) {
             if (TENN(0x25c) > 500) {
                 TENN(0x25c) = 500;
             }
-            bestIdx = tennPickWinners(p);
+            s32 best = -1;
+            s32 wins;
+            s32 k;
+            bestIdx = -1;
+            for (k = 0; k < 4; k++) {
+                wins = p->wins[k];
+                if (wins > 0) {
+                    if (best < 0 && wins != 0) {
+                        p->ids[k] = k;
+                        best = wins;
+                        bestIdx = k;
+                    } else if (best < wins) {
+                        p->ids[k] = k;
+                        p->ids[bestIdx] = -1;
+                        best = wins;
+                        bestIdx = k;
+                    }
+                }
+            }
+            for (k = 0; k < 4; k++) {
+                if (p->wins[k] > 0 && bestIdx != k && best == p->wins[k]) {
+                    p->ids[k] = k;
+                }
+            }
             if (bestIdx < 0) {
                 TENN(0x258) = 1;
                 Actor_PlaySound(p, 0x3004d, 0);
