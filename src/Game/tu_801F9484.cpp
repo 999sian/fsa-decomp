@@ -1534,7 +1534,7 @@ extern "C" void fn_801FF728(Actor* a, s32 v);
 extern "C" Vec* fn_801FF730(Actor* a);
 extern "C" void fn_801FF738(ActorSlotLink* l);
 extern "C" void fn_80457840(ActorSlotLink* l, Vec* pos);
-extern "C" void fn_8018A588(Actor* a, s32 v);
+extern "C" void Actor_SetPriority(Actor* a, s32 v);
 extern "C" s32 fn_801F620C(ActorMgr* mgr, s32 id, u32 tag);
 extern "C" void* GetAreaManager(void);
 extern "C" u32 fn_802D39FC(void* room);
@@ -2975,7 +2975,7 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
         fn_801FF6E0(mgr->actors[i], owner);
         fn_801FF6D8(mgr->actors[i], owner);
         fn_801FF6D0(mgr->actors[i], param);
-        fn_8018A588(mgr->actors[i], fn_801F620C(mgr, id, 'life'));
+        Actor_SetPriority(mgr->actors[i], fn_801F620C(mgr, id, 'life'));
         fn_801FF6C8(mgr->actors[i], fn_801F620C(mgr, id, 'atcp'));
         fn_801FF6C0(mgr->actors[i], fn_801F620C(mgr, id, 'atcn'));
         fn_801FF6B8(mgr->actors[i], fn_801F620C(mgr, id, 'dstr') != 0);

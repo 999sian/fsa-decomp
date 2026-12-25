@@ -26,7 +26,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* fn_801F6884(void* mgr);
 extern "C" void* fn_801F68E0(void* mgr);
 
-extern "C" void fn_8018A588(char* p, s32 v) { *(s32*)(p + 0x108) = v; }
+extern "C" void Actor_SetPriority(char* p, s32 v) { *(s32*)(p + 0x108) = v; }
 extern "C" u16 fn_8018A590(char* p) { return *(u16*)(p + 0x94); }
 extern "C" void fn_8018A598(char* p, u8 v) { *(u8*)(p + 0x11c) = v; }
 extern "C" void fn_8018A5A0(char* p, s32 v) { *(s32*)(p + 0x98) = v; }
@@ -1184,7 +1184,7 @@ extern "C" void fn_80187530(char* this_) {
                 *(s32*)(this_ + 0x268) = -1;
                 lbl_8053AB7C--;
                 if (--lbl_8053AB78 <= 0) {
-                    fn_8018A588(o, 0);
+                    Actor_SetPriority(o, 0);
                     lbl_8053AB78 = 0;
                     lbl_8053AB7C = 0;
                     lbl_8053AB84 = 1;
@@ -1377,7 +1377,7 @@ extern "C" void fn_8018A070(char* this_) {
     *(s32*)(this_ + 0x278) = 2;
     *(u16*)(this_ + 0x2ec) = 0;
     fgn2InitColor((Fgn2Color*)this_);
-    fn_8018A588(this_, 10000);
+    Actor_SetPriority(this_, 10000);
     *(u8*)(this_ + 0x2f0) = 0;
     *(f32*)(this_ + 0x290) = 255.0f;
     *(f32*)(this_ + 0x284) = 0.0f;
