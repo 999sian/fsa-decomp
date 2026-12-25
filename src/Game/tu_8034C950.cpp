@@ -80,42 +80,44 @@ extern "C" void fn_8034C9B0(Actor* a, s32 b, s32 c) {
     fn_801F132C(a, b, c, (s32*)((u8*)a + 0x378));
 }
 
-extern "C" void Rck2_BreakUp(Actor* a) {
-    u8* p = (u8*)a;
-    s32 c = getMapCellType(&a->field_0C, a->field_04);
-    if (c == 0xd || c == 0x3b || c == 0x39) {
+// RCK2 break-up: a splash in water/lava cells (or the special stage's 0xe cells),
+// otherwise 'KMRI' smoke on the GBA or rock shards on the TV; then deactivate.
+extern "C" void Rck2_BreakUp(Actor* rock) {
+    u8* p = (u8*)rock;
+    s32 cell = getMapCellType(&rock->mPos, rock->mRoom);
+    if (cell == 0xd || cell == 0x3b || cell == 0x39) {
+        *(f32*)(p + 0x14) = 0.0f; // mPos.z
+        *(f32*)(p + 0x3c) = 0.0f; // mVel
+        *(f32*)(p + 0x40) = 0.0f;
+        *(f32*)(p + 0x44) = 0.0f;
+        Actor_PlaySound(rock, 0x30047, 0);
+        SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x4f3, -1, 1, 0, 0, 1);
+        SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x4f4, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x4f5, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x4f6, 0, 0, 0, 0, 1);
+        *(u8*)(p + 0x11c) = 0; // field_11C: active
+    } else if (cell == 0xe && fn_802DEB58() == 1) {
         *(f32*)(p + 0x14) = 0.0f;
         *(f32*)(p + 0x3c) = 0.0f;
         *(f32*)(p + 0x40) = 0.0f;
         *(f32*)(p + 0x44) = 0.0f;
-        Actor_PlaySound(a, 0x30047, 0);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f3, -1, 1, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f4, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f5, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f6, 0, 0, 0, 0, 1);
-        *(u8*)(p + 0x11c) = 0;
-    } else if (c == 0xe && fn_802DEB58() == 1) {
-        *(f32*)(p + 0x14) = 0.0f;
-        *(f32*)(p + 0x3c) = 0.0f;
-        *(f32*)(p + 0x40) = 0.0f;
-        *(f32*)(p + 0x44) = 0.0f;
-        Actor_PlaySound(a, 0x30047, 0);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4fb, -1, 1, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4fc, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4fd, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4fe, 0, 0, 0, 0, 1);
+        Actor_PlaySound(rock, 0x30047, 0);
+        SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x4fb, -1, 1, 0, 0, 1);
+        SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x4fc, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x4fd, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x4fe, 0, 0, 0, 0, 1);
         *(u8*)(p + 0x11c) = 0;
     } else {
-        if ((s32)a->field_04 >= 8) {
-            Vec pos;
-            *(JGeometry::TVec3<f32>*)&pos = *(JGeometry::TVec3<f32>*)&a->field_0C;
-            pos.z = 0.0f;
-            Actor_CreateByID(GetActorPool(), 0x4b4d5249u, a->field_04, (f32*)&pos, 0, -1, -1);
+        if ((s32)rock->mRoom >= 8) {
+            Vec smokePos;
+            *(JGeometry::TVec3<f32>*)&smokePos = *(JGeometry::TVec3<f32>*)&rock->mPos;
+            smokePos.z = 0.0f;
+            Actor_CreateByID(GetActorPool(), 'KMRI', rock->mRoom, (f32*)&smokePos, 0, -1, -1);
         } else {
-            SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x8a, 1, 0, 0, 0, 1);
-            SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x8b, 1, 0, 0, 0, 1);
+            SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x8a, 1, 0, 0, 0, 1);
+            SpawnParticleEffect(rock->mRoom, &rock->mPos, 1.0f, 0x8b, 1, 0, 0, 0, 1);
         }
-        Actor_PlaySound(a, 0x30003, 0);
+        Actor_PlaySound(rock, 0x30003, 0);
         *(u8*)(p + 0x11c) = 0;
     }
 }
