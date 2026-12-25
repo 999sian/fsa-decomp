@@ -69,6 +69,38 @@ static inline void rotG(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
     cz = JMath::sincosTable_.mTable[(u16)rz >> 5].second;
     rotProducts(m, sx, sy, sz, cx, cy, cz, scale);
 }
+#define ROT_VARIANT(name, a, b, c, d, e, f) \
+static inline void name(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale) \
+{ \
+    f32 a; f32 b; f32 c; f32 d; f32 e; f32 f; \
+    sx = JMath::sincosTable_.mTable[(u16)rx >> 5].first; \
+    sy = JMath::sincosTable_.mTable[(u16)ry >> 5].first; \
+    sz = JMath::sincosTable_.mTable[(u16)rz >> 5].first; \
+    cx = JMath::sincosTable_.mTable[(u16)rx >> 5].second; \
+    cy = JMath::sincosTable_.mTable[(u16)ry >> 5].second; \
+    cz = JMath::sincosTable_.mTable[(u16)rz >> 5].second; \
+    f32 cxcz = cx * cz; \
+    f32 sxsy = sx * sy; \
+    f32 cxsz = cx * sz; \
+    f32 sxcz = sx * cz; \
+    m[0][0] = scale * (cy * cz); \
+    m[1][0] = scale * (cy * sz); \
+    m[2][0] = scale * -sy; \
+    m[0][1] = scale * (sxsy * cz - cxsz); \
+    m[1][1] = scale * (sxsy * sz + cxcz); \
+    m[2][1] = scale * (sx * cy); \
+    m[0][2] = scale * (cxcz * sy + sx * sz); \
+    m[1][2] = scale * (cxsz * sy - sxcz); \
+    m[2][2] = scale * (cx * cy); \
+}
+ROT_VARIANT(rotG1, cz, cy, sz, sy, sx, cx)
+ROT_VARIANT(rotG2, cz, cy, cx, sz, sy, sx)
+ROT_VARIANT(rotG3, sz, sy, sx, cz, cy, cx)
+ROT_VARIANT(rotG4, cx, cy, cz, sx, sy, sz)
+ROT_VARIANT(rotG5, sx, sy, sz, cx, cy, cz)
+ROT_VARIANT(rotG6, sx, cx, sy, cy, sz, cz)
+ROT_VARIANT(rotG7, cx, sx, cy, sy, cz, sz)
+ROT_VARIANT(rotG8, sz, cz, sy, cy, sx, cx)
 static inline void rotH(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
 {
     f32 sx = JMath::sincosTable_.mTable[(u16)rx >> 5].first;
