@@ -752,28 +752,25 @@ void stateReady()
 // idk why this file insists on doing this in the opposite order
 #define DVDMIN(a, b) (((a) > (b)) ? (b) : (a))
 
-/**
- * @note Address: 0x800DDFBC
- * @note Size: 0x320
- */
+// Drive state "busy": issues the low-level DI request for the executing command block.
 void stateBusy(DVDCommandBlock* block)
 {
 	DVDCommandBlock* finished;
 	LastState = stateBusy;
 	switch (block->command) {
-	case 5:
+	case DVD_COMMAND_READID:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		block->currTransferSize   = sizeof(DVDDiskID);
 		DVDLowReadDiskID(block->addr, cbForStateBusy);
 		break;
-	case 1:
-	case 4:
+	case DVD_COMMAND_READ:
+	case DVD_COMMAND_BSREAD:
 		if (!block->length) {
 			finished        = executing;
 			executing       = &DummyCommandBlock;
-			finished->state = 0;
+			finished->state = DVD_STATE_END;
 			if (finished->callback) {
-				finished->callback(0, finished);
+				finished->callback(DVD_RESULT_GOOD, finished);
 			}
 			stateReady();
 		} else {
@@ -784,20 +781,20 @@ void stateBusy(DVDCommandBlock* block)
 		}
 		break;
 
-	case 2:
+	case DVD_COMMAND_SEEK:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowSeek(block->offset, cbForStateBusy);
 		break;
 
-	case 3:
+	case DVD_COMMAND_CHANGE_DISK:
 		DVDLowStopMotor(cbForStateBusy);
 		break;
 
-	case 15:
+	case DVD_COMMAND_BS_CHANGE_DISK:
 		DVDLowStopMotor(cbForStateBusy);
 		break;
 
-	case 6:
+	case DVD_COMMAND_INITSTREAM:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		if (AutoFinishing) {
 			executing->currTransferSize = 0;
@@ -808,43 +805,43 @@ void stateBusy(DVDCommandBlock* block)
 		}
 		break;
 
-	case 7:
+	case DVD_COMMAND_CANCELSTREAM:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowAudioStream(0x10000, 0, 0, cbForStateBusy);
 		break;
 
-	case 8:
+	case DVD_COMMAND_STOP_STREAM_AT_END:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		AutoFinishing             = TRUE;
 		DVDLowAudioStream(0, 0, 0, cbForStateBusy);
 		break;
 
-	case 9:
+	case DVD_COMMAND_REQUEST_AUDIO_ERROR:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowRequestAudioStatus(0, cbForStateBusy);
 		break;
 
-	case 10:
+	case DVD_COMMAND_REQUEST_PLAY_ADDR:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowRequestAudioStatus(0x10000, cbForStateBusy);
 		break;
 
-	case 11:
+	case DVD_COMMAND_REQUEST_START_ADDR:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowRequestAudioStatus(0x20000, cbForStateBusy);
 		break;
 
-	case 12:
+	case DVD_COMMAND_REQUEST_LENGTH:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowRequestAudioStatus(0x30000, cbForStateBusy);
 		break;
 
-	case 13:
+	case DVD_COMMAND_AUDIO_BUFFER_CONFIG:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowAudioBufferConfig(block->offset, block->length, cbForStateBusy);
 		break;
 
-	case 14:
+	case DVD_COMMAND_INQUIRY:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		block->currTransferSize   = sizeof(DVDDriveInfo);
 		DVDLowInquiry(block->addr, cbForStateBusy);
