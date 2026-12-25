@@ -3038,7 +3038,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(PaneRef**)(self + 0x124) = menuNewRef();
 	PaneState_Init(*(void**)(self + 0x124), (*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL));
 
-	pairs = (const u64*)(base + 0x100);
+	pairs = sPointNames[0];
 	{
 		u8* p = self;
 		const u64* row = pairs;
