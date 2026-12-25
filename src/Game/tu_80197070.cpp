@@ -590,6 +590,12 @@ extern "C" s32 fn_8015461C(u8* a);
 extern "C" void* fn_801546D0(const void* dst, const void* src);
 }
 inline void* VecCopy_8019::set(const void* src) { return fn_801546D0(this, src); }
+// Where the players start and are shown during the scenes.
+struct ScenePositions_8019 {
+    u8 pad[0x2a4];
+    JGeometry::TVec3<f32> start[4];
+    JGeometry::TVec3<f32> shown[4];
+};
 // Eight animation frames per direction.
 #define FrameOf(dir, step) ((step) + (dir) * 8)
 extern "C" {
@@ -672,6 +678,7 @@ extern "C" void fn_80198828(u8* this_) {
     f32 dx;
     f32 dy;
     s32 st;
+    typedef u8 (*MessageFn)(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
     fn_801F3D94(this_, 1);
     if (*(s32*)(this_ + 0x23c) == 0) {
         st = *(s32*)(this_ + 0x230);
@@ -833,7 +840,7 @@ extern "C" void fn_80198828(u8* this_) {
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         {
-            if (!fn_8038AD24(fn_8022EA0C(0), 0x2d8, fn_801545E8(this_), fn_8015461C(this_), VecCopy_8019().set(&v), 0x4102)) break;
+            if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2d8, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         }
         for (i = 0; i < 4; i++) {
             if (Player_IsEnabled(i)) {
@@ -898,7 +905,7 @@ extern "C" void fn_80198828(u8* this_) {
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         {
-            if (!fn_8038AD24(fn_8022EA0C(0), 0x2d9, fn_801545E8(this_), fn_8015461C(this_), VecCopy_8019().set(&v), 0x4102)) break;
+            if (!((MessageFn)fn_8038AD24)(fn_8022EA0C(0), 0x2d9, fn_801545E8(this_), fn_8015461C(this_), v, 0x4102)) break;
         }
         *(s32*)(this_ + 0x230) = 0xb;
     case 0xb:
@@ -1138,10 +1145,10 @@ extern "C" void fn_80198828(u8* this_) {
         }
         *(s32*)(this_ + 0x328) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x2a4, 0, 0, 0, 0, 1);
         *(s32*)(this_ + 0x32c) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x2a5, 0, 0, 0, 0, 1);
-        for (i = 0, p = this_; i < 4; i++, p += 0xc) {
-            if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i)) {
-                fn_8019CECC((f32*)(p + 0x2d4), (f32*)GetPlayerPosition(i));
-                if (fn_80236B50(i)) fn_8023764C(i, 1);
+        for (s32 n = 0; n < 4; n++) {
+            if (Player_IsEnabled(n) && fn_8015461C(this_) == GetPlayerRoom(n)) {
+                fn_8019CECC((f32*)(this_ + n * 0xc + 0x2d4), (f32*)GetPlayerPosition(n));
+                if (fn_80236B50(n)) fn_8023764C(n, 1);
             }
         }
         *(u8*)(this_ + 0x268) = 1;
@@ -1188,7 +1195,8 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x254) = sLandFrames[*(s32*)(this_ + 0x244)];
         *(s32*)(this_ + 0x234) = sLandDelays[*(s32*)(this_ + 0x244)];
         if (*(s32*)(this_ + 0x244) == 1) {
-            for (i = 0; i < 13; i++) {
+            for (s32 n = 0; n < 13; n++) {
+                i = n;
                 void* e = *(void**)(this_ + 0x304 + i * 4);
                 if (e) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), e);
@@ -1490,12 +1498,12 @@ extern "C" void fn_80198828(u8* this_) {
             if (a) *(s32*)(a + 0x258) = 0;
             *(s32*)(this_ + 0x264) = -1;
         }
-        if (*(f32*)(this_ + 0x14) > lbl_8053E388) {
+        if (*(f32*)(this_ + 0x14) > 0.0f) {
             *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - lbl_8053E370;
             break;
         }
-        *(f32*)(this_ + 0x14) = lbl_8053E388;
-        *(f32*)(this_ + 0x44) = lbl_8053E388;
+        *(f32*)(this_ + 0x14) = 0.0f;
+        *(f32*)(this_ + 0x44) = 0.0f;
         *(s32*)(this_ + 0x258) = *(s32*)(this_ + 0x258) - 1;
         if (*(s32*)(this_ + 0x258) > 0) {
             *(s32*)(this_ + 0x23c) = 300;
@@ -1624,8 +1632,9 @@ extern "C" void fn_80198828(u8* this_) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0x2a4));
             v.y -= lbl_8053E38C;
             k = (*(s32*)(this_ + 0x248) & 3) * 0xc;
-            if (*(f32*)(this_ + k + 0x2a4) != lbl_8053E388 || *(f32*)(this_ + k + 0x2a8) != lbl_8053E388) {
-                fn_8019CECC(&v.x, (f32*)(this_ + (k + 0x2a4)));
+            if (0.0f != *(f32*)(this_ + k + 0x2a4) || 0.0f != *(f32*)(this_ + k + 0x2a8)) {
+                k += 0x2a4;
+                fn_8019CECC(&v.x, (f32*)(this_ + k));
             }
             id = fn_80154310(0x5a4c4432, fn_8015461C(this_), &v, (*(s32*)(this_ + 0x248) << 4) | 2, -1, -1);
             if (id < 0) break;
