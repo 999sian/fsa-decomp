@@ -326,12 +326,24 @@ static inline JGeometry::TBox2f& tfl2RoomBox(s32 room) {
     Tfl2RoomCfg* cfg = fn_802D6A9C();
     return *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
 }
-// Index of the map tile at world position (x, y); `box` receives the room's rectangle
-static inline s32 tfl2TileIndexAt(JGeometry::TBox2f& box, f32 x, f32 y, s32 room) {
+// Index of the map tile at world position `pos`; `box` receives the room's rectangle
+static inline s32 tfl2TileIndexAt(JGeometry::TBox2f& box, const Vec* pos, s32 room) {
+    f32 x = pos->x;
+    f32 y = pos->y;
     box = tfl2RoomBox(room);
     s32 tx = (s32)(x - box.i.x);
     s32 ty = (s32)(y - box.i.y);
-    return tfl2TileIndex(tx, ty);
+    if (tx < 0) {
+        tx = 0;
+    } else if (tx >= 0x200) {
+        tx = 0x1ff;
+    }
+    if (ty < 0) {
+        ty = 0;
+    } else if (ty >= 0x200) {
+        ty = 0x1ff;
+    }
+    return ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf);
 }
 // Fills the platform's area of the room with `tile`
 static inline void tfl2FillTiles(u8* p, f32 x, s32 tile) {
