@@ -2677,71 +2677,74 @@ void fn_8027EB04(char*);
 void fn_80261480(char*);
 void PlayPlayerSound(char*, s32);
 void fn_80268B3C(char*);
-void Player_UpdatePush(char* p) {
-    s32 mode;
-    s32 kind;
-    JGeometry::TVec3<f32> tmp;
-    JGeometry::TVec3<f32> d;
-    JGeometry::TVec3<f32> a;
-    JGeometry::TVec3<f32>* src = &lbl_8046BDA8[S32(p, 0x3dc)];
-    tmp.x = src->x;
-    tmp.y = src->y;
-    tmp.z = src->z;
-    tmp.add(VEC(p, 0x8));
-    kind = getMapCellType((char*)&tmp, S32(p, 0x3b4));
-    if (!fn_802265DC((f32*)&tmp, S32(p, 0x3b4), 1) || (u16)kind == 0xe || (u16)kind == 0x39 || (u16)kind == 0xd) {
-        if (!(u8)fn_802684A4(p, (f32*)&tmp, S32(p, 0x3b4)) && !fn_80250090(p)) {
-            Player_RequestState(p, 0);
+// Player state 13, pushing: keeps pushing while the cell ahead (per facing direction) blocks the
+// way, switches to state 14 once the pushed object moves, and plays the push animation and sound.
+void Player_UpdatePush(char* player) {
+    s32 dir;
+    s32 cellType;
+    JGeometry::TVec3<f32> ahead;
+    JGeometry::TVec3<f32> delta;
+    JGeometry::TVec3<f32> moved;
+    JGeometry::TVec3<f32>* offset = &lbl_8046BDA8[S32(player, 0x3dc)];
+    ahead.x = offset->x;
+    ahead.y = offset->y;
+    ahead.z = offset->z;
+    ahead.add(VEC(player, 0x8));
+    cellType = getMapCellType((char*)&ahead, S32(player, 0x3b4));
+    if (!fn_802265DC((f32*)&ahead, S32(player, 0x3b4), 1) || (u16)cellType == 0xe || (u16)cellType == 0x39 || (u16)cellType == 0xd) {
+        if (!(u8)fn_802684A4(player, (f32*)&ahead, S32(player, 0x3b4)) && !fn_80250090(player)) {
+            Player_RequestState(player, 0);
             goto tail;
         }
     }
     {
-        s32 id = fn_8024FF84(p);
-        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (actor != 0) {
-            a = VEC(actor, 0xc);
-            a.sub(VEC(actor, 0x18));
-            d = a;
-            if (PSVECMag(&d) >= lbl_805403B8) {
-                Player_RequestState(p, 0xe);
+        s32 handle = fn_8024FF84(player);
+        char* pushed = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
+        if (pushed != 0) {
+            moved = VEC(pushed, 0xc);
+            moved.sub(VEC(pushed, 0x18));
+            delta = moved;
+            if (PSVECMag(&delta) >= lbl_805403B8) {
+                Player_RequestState(player, 0xe);
                 goto tail;
             }
         }
     }
-    S32(p, 0xd94) = -1;
-    fn_80275D9C(p);
-    if (fn_80246B10(p, 0x40) == 0) {
-        mode = S32(p, 0x3dc);
-        if (mode == 0 || mode == 1) {
-            F32(p, 0x8) += lbl_80540378 * fn_8022C82C(S32(p, 0x4));
+    S32(player, 0xd94) = -1;
+    fn_80275D9C(player);
+    if (fn_80246B10(player, 0x40) == 0) {
+        dir = S32(player, 0x3dc);
+        if (dir == 0 || dir == 1) {
+            F32(player, 0x8) += lbl_80540378 * fn_8022C82C(S32(player, 0x4));
         } else {
-            F32(p, 0xc) += lbl_80540378 * -fn_8022C76C(S32(p, 0x4));
+            F32(player, 0xc) += lbl_80540378 * -fn_8022C76C(S32(player, 0x4));
         }
     }
-    mode = S32(p, 0x3dc);
-    fn_8027EB04(p);
-    if (mode != S32(p, 0x3dc) || S32(S32(p, 0xbf0), 0xa0) == 0) {
-        Player_RequestState(p, 0);
-        S32(p, 0xd9c) = -1;
-        S32(p, 0xd98) = 0;
-        S32(S32(p, 0xbf0), 0xa0) = 0;
-        S32(S32(p, 0xbf0), 0xa4) = 0;
+    dir = S32(player, 0x3dc);
+    fn_8027EB04(player);
+    if (dir != S32(player, 0x3dc) || S32(S32(player, 0xbf0), 0xa0) == 0) {
+        Player_RequestState(player, 0);
+        S32(player, 0xd9c) = -1;
+        S32(player, 0xd98) = 0;
+        S32(S32(player, 0xbf0), 0xa0) = 0;
+        S32(S32(player, 0xbf0), 0xa4) = 0;
     }
-    fn_80261480(p);
-    U8(p, 0x3f8) += 1;
-    if (U8(p, 0x3f8) >= 0x80) {
-        U8(p, 0x3f8) = 0;
+    fn_80261480(player);
+    // Animation timer: 128 ticks, frames from the direction's 8-entry table.
+    U8(player, 0x3f8) += 1;
+    if (U8(player, 0x3f8) >= 0x80) {
+        U8(player, 0x3f8) = 0;
     }
-    if (U8(p, 0x3f8) >= 0x40) {
-        U8(p, 0x3f9) = (lbl_8046C098 + S32(p,0x3dc)*8)[(U8(p,0x3f8)-0x40)/8];
+    if (U8(player, 0x3f8) >= 0x40) {
+        U8(player, 0x3f9) = (lbl_8046C098 + S32(player,0x3dc)*8)[(U8(player,0x3f8)-0x40)/8];
     } else {
-        U8(p, 0x3f9) = (lbl_8046C098 + S32(p,0x3dc)*8)[U8(p,0x3f8)/8];
+        U8(player, 0x3f9) = (lbl_8046C098 + S32(player,0x3dc)*8)[U8(player,0x3f8)/8];
     }
-    if (U8(p, 0x3f8) == 0x10) {
-        PlayPlayerSound(p, 0x10012);
+    if (U8(player, 0x3f8) == 0x10) {
+        PlayPlayerSound(player, 0x10012);
     }
 tail:
-    fn_80268B3C(p);
+    fn_80268B3C(player);
 }
 
 void fn_8028537C(char* p) { U8(p, 0x458) = 0; }
