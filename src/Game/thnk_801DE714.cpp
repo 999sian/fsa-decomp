@@ -277,12 +277,12 @@ extern "C" void fn_801E0CF4(char* this_);
 #pragma opt_propagation off
 #pragma opt_common_subs off
 static inline u8 thnkPlayerActive(s32 player) {
-    s32 active = 0;
+    u8 active = 0;
     if (fn_802375B0(player) == 0 && (u8)fn_801CCFE4(player)) active = 1;
     return active;
 }
 static inline u8 thnkPlayerValid(s32 player) {
-    s32 valid = 0;
+    u8 valid = 0;
     if (thnkPlayerActive(player) && player < Game_CountActivePlayers(lbl_8053AAF8)) valid = 1;
     return valid;
 }
@@ -393,7 +393,7 @@ extern "C" void fn_801DEA70(void* this_) {
     if (*(u16*)(p+0x2cc)==0) fn_801E0CF4(p);
     pause=((s32 (*)(void))fn_801CCF7C)();
     found=thnkFindTarget((ThnkWork*)this_);
-    s32 idx;
+    int idx;
     state=*(s32*)(p+0x248);
     switch(state) {
     case 0:
@@ -401,11 +401,11 @@ extern "C" void fn_801DEA70(void* this_) {
         if(*(u16*)(p+0x2cc)) {--*(u16*)(p+0x2cc);break;}
         if(*(s32*)(p+0x2a8)>=0){*(u32*)(p+0x230)|=0x120000;Thnk_SetState(this_,1);break;}
         if(*(u32*)(p+0x230)&0x40000)break;
-        idx=*(s32*)(p+0x2ac);
-        if(idx<0 || !ActorPool_GetByHandle(GetActorPool(),idx)) {
-            idx=*(s32*)(p+0x2b0);
-            if(idx<0 || !ActorPool_GetByHandle(GetActorPool(),idx))break;
-        }
+        {s32 a=*(s32*)(p+0x2ac);
+        if(a<0 || !ActorPool_GetByHandle(GetActorPool(),a)) {
+            s32 b=*(s32*)(p+0x2b0);
+            if(b<0 || !ActorPool_GetByHandle(GetActorPool(),b))break;
+        }}
         if(!fn_801E3250(*(s32*)(p+4),0))Thnk_SetState(this_,1);
         break;
     case 1:
@@ -444,7 +444,7 @@ extern "C" void fn_801DEA70(void* this_) {
         else {
             s32 i=*(s32*)(p+0x2ac);
             if(i>=0 && ActorPool_GetByHandle(GetActorPool(),i))height=lbl_8053F4A0;
-            else {i=*(s32*)(p+0x2b0);if(i>=0 && ActorPool_GetByHandle(GetActorPool(),i))height=lbl_8053F4A0;}
+            else {s32 j=*(s32*)(p+0x2b0);if(j>=0 && ActorPool_GetByHandle(GetActorPool(),j))height=lbl_8053F4A0;}
         }
         if(*(f32*)(p+0x14)<=height){*(f32*)(p+0x14)=height;Thnk_SetState(this_,3);}
         break;
