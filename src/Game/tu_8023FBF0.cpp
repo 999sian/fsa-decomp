@@ -5191,11 +5191,8 @@ static inline bool playerFollowsLink(char* p) {
     if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) return true;
     if (playerShareMode(p) == 4) {
         s32 index = S32(p, 0xd60) >= 0 ? fn_80234004(S32(p, 0xd60)) : S32(p, 0x1224);
-        s32 position;
-        if (S32(p, 0xd60) < 0) {
-            position = 0;
-        } else {
-            position = 0;
+        s32 position = 0;
+        if (S32(p, 0xd60) >= 0) {
             for (s32 i = 0; i < S32(p, 4); ++i) {
                 s32 target = S32(p, 0xd60);
                 if (target == GetPlayerLinkTargetIndex(i)) ++position;
@@ -5226,10 +5223,10 @@ void Player_Update(char* p) {
     if (S32(p, 0x1240) == 0xe) {
         return;
     }
+    JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
     if (playerShareMode(p) == 4) {
         return;
     }
-    JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
     if ((S32(p, 0xd60) >= 0 && S32(p, 0xd9c) < 0 && S32(p, 0xdac) < 0) || U8(p, 0x1216)) {
         bool blocked;
         if (playerFollowsLink(p)) {
