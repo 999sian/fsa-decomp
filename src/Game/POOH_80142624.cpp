@@ -99,6 +99,40 @@ static inline f32 poohSqrtf(f32 mag) {
         return mag;
     }
 }
+static inline int poohClassify(const f32* x) {
+    switch ((*(s32*)x) & 0x7f800000) {
+    case 0x7f800000: {
+        if ((*(s32*)x) & 0x007fffff)
+            return 1;
+        else
+            return 2;
+        break;
+    }
+    case 0: {
+        if ((*(s32*)x) & 0x007fffff)
+            return 5;
+        else
+            return 3;
+        break;
+    }
+    }
+    return 4;
+}
+static inline f32 poohSqrtfRef(f32& mag) {
+    if (mag > 0.0f) {
+        f64 tmpd = __frsqrte(mag);
+        tmpd = poohSqrtStep(tmpd, mag);
+        tmpd = poohSqrtStep(tmpd, mag);
+        tmpd = poohSqrtStep(tmpd, mag);
+        return mag * tmpd;
+    } else if (mag < 0.0) {
+        return NAN;
+    } else if (poohClassify(&mag) == 1) {
+        return NAN;
+    } else {
+        return mag;
+    }
+}
 #pragma opt_lifetimes off
 extern "C" void fn_80142684(Actor* this_) {
     s32 idx;
