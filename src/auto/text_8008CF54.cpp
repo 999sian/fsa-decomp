@@ -166,7 +166,7 @@ extern "C" s32 lbl_80539D9C;
 extern "C" s32 lbl_80539D98;
 extern "C" u32 lbl_8053A928;
 #pragma opt_strength_reduction on
-extern "C" u32 fn_8008D15C(void)
+extern "C" u32 JUTGamePad_read(void)
 {
     u32 reset;
     u32 mask;

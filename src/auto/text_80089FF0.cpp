@@ -267,7 +267,7 @@ extern "C" s64 lbl_804993B0[4];
 extern "C" void fn_8008CF54(FSAPad* this_, s32 index);
 extern "C" void JUTGamePad_checkResetCallback(FSAPad* this_, s64 elapsed);
 extern "C" void dtor_8008D028(FSAPad* this_, s16 freeFlag);
-extern "C" u32 fn_8008D15C(void);
+extern "C" u32 JUTGamePad_read(void);
 extern "C" BOOL fn_8008B8B4(JUTException* this_, u32* param_1, u32* param_2);
 extern "C" void fn_8008A100(JUTException* this_)
 {
@@ -751,7 +751,7 @@ extern "C" BOOL fn_8008B8B4(JUTException* exception, u32* trigger, u32* held)
         fn_8008CF54(&pad1, 1);
         fn_8008CF54(&pad2, 2);
         fn_8008CF54(&pad3, 3);
-        fn_8008D15C();
+        JUTGamePad_read();
 
         bool resetHeld = false;
         if (pad0._7c != JUTGamePad::Port_Invalid && pad0._98 != 0) {
@@ -813,7 +813,7 @@ extern "C" BOOL fn_8008B8B4(JUTException* exception, u32* trigger, u32* held)
         resetStartTimes[0] = resetStart0;
         s64 heldTicks0 = resetStartTimes[0] != 0 ? OSGetTime() - resetStartTimes[0] : 0;
         JUTGamePad_checkResetCallback(&pad, heldTicks0);
-        fn_8008D15C();
+        JUTGamePad_read();
         if (trigger != nullptr) {
             *trigger = pad._1c;
         }
@@ -824,7 +824,7 @@ extern "C" BOOL fn_8008B8B4(JUTException* exception, u32* trigger, u32* held)
         dtor_8008D028(&pad, -1);
     } else {
         if ((u32)exception->mGamePad != 0) {
-            fn_8008D15C();
+            JUTGamePad_read();
             if (trigger != nullptr) {
                 *trigger = exception->mGamePad->mButtons.mTrigger;
             }

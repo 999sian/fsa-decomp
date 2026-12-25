@@ -33,7 +33,7 @@ void* fn_8045A080(void*);
 void* fn_804009CC(void*);
 void fn_80401FEC(s32, void*, s32);
 void fn_803B9E2C(void*);
-void fn_8008D15C(void);
+void JUTGamePad_read(void);
 u8 fn_802B1DCC(void*);
 u8 fn_802B1D7C(void*);
 s32 fn_802B1D60(void*);
@@ -153,7 +153,7 @@ void main(void)
         do {
             fn_803B9E2C(lbl_8051C1A0);
             if (DVDGetDriveStatus() != DVD_STATE_FATAL_ERROR) {
-                fn_8008D15C();
+                JUTGamePad_read();
             }
             if (!fn_802B1DCC(lbl_8053ACA8) && fn_802B1D7C(lbl_8053ACA8)) {
                 resetPort = fn_802B1D60(lbl_8053ACA8);
