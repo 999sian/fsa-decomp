@@ -5176,8 +5176,9 @@ static inline bool playerInputBusy(u8* s) {
 }
 // Keeps the strongest motion of the group on one axis, in whichever direction it already has.
 static inline void playerTrackMotion(f32& acc, f32 motion) {
-    if (lbl_80540034 == acc) acc = motion;
-    else if (acc > lbl_80540034) { if (motion > acc) acc = motion; }
+    const f32& zero = lbl_80540034;
+    if (zero == acc) acc = motion;
+    else if (acc > zero) { if (motion > acc) acc = motion; }
     else if (motion < acc) acc = motion;
 }
 // The sharing mode of this player's group: 5 when it is alone.
