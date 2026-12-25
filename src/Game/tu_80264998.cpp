@@ -67,7 +67,6 @@ extern "C" u8* fn_802D6A9C(void);
 extern "C" void LightRenderer_DrawShadow(void*,s32,void*,void*);
 extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern const f32 lbl_805401F8,lbl_805401FC,lbl_80540204,lbl_80540208,lbl_8054020C;
-#pragma opt_common_subs off
 extern "C" void fn_80264998(char* p) {
     u8* self=(u8*)p;
     char* table=lbl_8046B960;
