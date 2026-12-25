@@ -326,7 +326,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if(*(s32*)(object+0x258)==11){
  JGeometry::TBox2f overlap(pb);
  if(overlap.intersect(box)){
- SmriWakePartner(p);
+ SmriWakePartnerRef(p, index);
  fn_803513C0(object);p->state=8;p->handle=other->field_198;break;
  }}}}}
  switch(p->state){
