@@ -224,7 +224,7 @@ extern "C" void fn_802B8FE0(Actor* self) {
                 f32 dy=player->y-*(f32*)(p+0x10);
                 f32 xSquared=dx*dx;
                 f32 ySquared=dy*dy;
-                *(s32*)(p+0x23c)=((s32)interactionSqrt(xSquared+ySquared))>>3;
+                *(s32*)(p+0x23c)=((s32)interactionSqrtSum(xSquared,ySquared))>>3;
             }
         }
         if(*(s32*)(p+0x240)>0) {
