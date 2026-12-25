@@ -2038,25 +2038,7 @@ inline bool roomEnabled(char* p) {
 inline int roomOf(char* p) {
     return S32(p, 0x3b4);
 }
-inline BOOL axisReady(char* p) {
-    int room = S32(p, 0x3b4);
-    if(U8(GetAreaManager()+0x131df,room)==0) return 0;
-    if ((S32(p,0x3dc)==0 && (!padActive(p) ? lbl_80540034 : fn_80309F20(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec))))>lbl_80540034) ||
-        (S32(p,0x3dc)==1 && (!padActive6(p) ? lbl_80540034 : fn_80309F20(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec))))>lbl_80540034)) {
-        S32(p,0x3e8)=3;
-        S32(p,0x3dc)=3;
-        return 1;
-    }
-    if(S32(p,0x3dc)==0 && (!padActive6(p) ? lbl_80540034 : fn_80309FCC(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec))))>lbl_80540034) goto ready;
-    if(S32(p,0x3dc)==1 && (!padActive6(p) ? lbl_80540034 : fn_80309FCC(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec))))<lbl_80540034) goto ready;
-    if(S32(p,0x3dc)==3) {
-        if(!((!padActive6(p) ? lbl_80540034 : fn_80309F20(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec))))>lbl_80540034)) goto fail;
-ready:
-        return 1;
-    }
-fail:
-    return 0;
-}
+
 inline u8 roomFlagByte(char* p) {
     int room = S32(p, 0x3b4);
     return U8(GetAreaManager() + 0x131df, room);
