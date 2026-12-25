@@ -965,29 +965,31 @@ inline void SayaBox::add(const SayaOfs& o) {
     y1 += o.y;
 }
 
-// SAYA update
+// Per-frame update of a SAYA actor: runs its defeat countdown, otherwise tests its hit box
+// (moved to its ground position) against player hits, touches and attacks, advances its hop
+// and any knockback. Returns 0 when the actor is gone or inactive, else 1-3 for how it was hit.
 extern "C" s32 Saya_Update(u8* this_) {
-    s32 cnt;
-    s32 res = 0;
+    s32 countdown;
+    s32 result = 0;
     SayaBox box;
     box.x0 = ((SayaBox*)(this_ + 0x70))->x0;
     box.y0 = ((SayaBox*)(this_ + 0x70))->y0;
     box.x1 = ((SayaBox*)(this_ + 0x70))->x1;
     box.y1 = ((SayaBox*)(this_ + 0x70))->y1;
-    SayaOfs ofs(*(f32*)(this_ + 0xC), *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14));
-    cnt = *(s32*)(this_ + 0xA8);
-    if (cnt != 0) {
-        if (cnt == 0x1E) {
-            f32 sc = fn_801EE4F0();
-            if (sc < 1.0f) {
-                sc = 1.0f;
+    SayaOfs groundPos(*(f32*)(this_ + 0xC), *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14));
+    countdown = *(s32*)(this_ + 0xA8);
+    if (countdown != 0) {
+        if (countdown == 0x1E) {
+            f32 scale = fn_801EE4F0();
+            if (scale < 1.0f) {
+                scale = 1.0f;
             }
-            SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x17C, 0, 1, 0, 0, 1, sc);
+            SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x17C, 0, 1, 0, 0, 1, scale);
         }
-        if (cnt - 1 <= 0) {
+        if (countdown - 1 <= 0) {
             ((SayaActor*)this_)->v24();
         }
-        *(s32*)(this_ + 0xA8) = cnt - 1;
+        *(s32*)(this_ + 0xA8) = countdown - 1;
         return 1;
     }
     if (*(s32*)(this_ + 0x108) > 0 && fn_802242F4(this_)) {
@@ -997,45 +999,45 @@ extern "C" s32 Saya_Update(u8* this_) {
         return 0;
     }
     gLastTouchingPlayer = -1;
-    box.add(ofs);
-    s32 r;
-    if ((r = fn_801A5400(this_, &box, &ofs)) != 0) {
-        res = 3;
-    } else if ((r = fn_801A4D74(this_, &box, &ofs)) != 0) {
-        res = 3;
-    } else if ((r = Saya_HandlePlayerTouch(this_, &box, &ofs)) != 0) {
-        res = 1;
-    } else if ((r = Saya_HandlePlayerAttack(this_, &box, &ofs)) == 0x32) {
-        res = 1;
+    box.add(groundPos);
+    s32 hit;
+    if ((hit = fn_801A5400(this_, &box, &groundPos)) != 0) {
+        result = 3;
+    } else if ((hit = fn_801A4D74(this_, &box, &groundPos)) != 0) {
+        result = 3;
+    } else if ((hit = Saya_HandlePlayerTouch(this_, &box, &groundPos)) != 0) {
+        result = 1;
+    } else if ((hit = Saya_HandlePlayerAttack(this_, &box, &groundPos)) == 0x32) {
+        result = 1;
     }
-    if (r == 0xFF) {
+    if (hit == 0xFF) {
         return 0;
     }
-    if (res <= 1 && Saya_UpdateHop(this_)) {
-        res = 2;
+    if (result <= 1 && Saya_UpdateHop(this_)) {
+        result = 2;
     }
-    s32 a4 = *(s32*)(this_ + 0xA4);
-    if (a4 != 0) {
+    s32 knockback = *(s32*)(this_ + 0xA4);
+    if (knockback != 0) {
         if (*(f32*)(this_ + 0x14) > 0.0f) {
             *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3C), *(f32*)(this_ + 0x40), 0.0f);
             *(JGeometry::TVec3<f32>*)(this_ + 0xC) = JGeometry::TVec3<f32>(*(f32*)(this_ + 0xC), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14) - 1.0f);
         } else {
             *(JGeometry::TVec3<f32>*)(this_ + 0xC) = JGeometry::TVec3<f32>(*(f32*)(this_ + 0xC), *(f32*)(this_ + 0x10), 0.0f);
         }
-        *(s32*)(this_ + 0xA4) = a4 - 1;
-        res = 1;
+        *(s32*)(this_ + 0xA4) = knockback - 1;
+        result = 1;
         if (fn_801F305C(this_)) {
             if (*(s32*)(this_ + 0xBC) == 3) {
                 *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
             }
-            res = 2;
+            result = 2;
             fn_801F2618(this_, 0, 0);
         }
     }
-    if (res > 1) {
+    if (result > 1) {
         *(s32*)(this_ + 0xA4) = 0;
     }
-    return res;
+    return result;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
