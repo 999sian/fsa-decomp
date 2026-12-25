@@ -336,7 +336,7 @@ static inline void findEndm(void** slot) {
     }
 }
 extern "C" const f32 lbl_80542DBC;
-extern "C" void fn_8036F5BC(void* this_) {
+extern "C" void EndBubbles_Init(void* this_) {
     *(s32*)((char*)this_ + 0x230) = 0;
     *(s32*)((char*)this_ + 0x234) = 0;
     *(s32*)((char*)this_ + 0x238) = -1;
