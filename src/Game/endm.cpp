@@ -143,9 +143,9 @@ extern "C" void fn_802E94F4(char* actor) {
 }
 
 extern "C" void* GetAreaManager(void);
-// fn_802E9884 - ENDM: screen-edge check of the scroll position.
+// Endm_checkScreenEdge - ENDM: screen-edge check of the scroll position.
 extern "C" void fn_802D9CB0(void* rec);
-extern "C" u8 fn_802E9884(char* p, const f32* __restrict pos) {
+extern "C" u8 Endm_checkScreenEdge(char* p, const f32* __restrict pos) {
     s32 xm = (s32)pos[0] % 512;
     s32 ym = (s32)pos[1] % 384 - 30;
     if (*(u8*)(p + 0x297) == 0) {
@@ -483,7 +483,7 @@ extern "C" void fn_802E9B6C(char* p) {
         if (*(u16*)(p+0x288)!=(u16)(s32)(*(f32*)(p+0x244)*lbl_80541324) ||
             *(u16*)(p+0x28a)!=(u16)(s32)(*(f32*)(p+0x248)/lbl_80541328)) {
             JGeometry::TVec3<f32> pos=*(JGeometry::TVec3<f32>*)(p+0x244);
-            if(fn_802E9884(p,&pos.x)) {
+            if(Endm_checkScreenEdge(p,&pos.x)) {
                 *(s32*)(p+0x23c)=5; *(u8*)(p+0x297)=1;
             }
         }
