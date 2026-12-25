@@ -641,23 +641,26 @@ static inline bool kepoIsSwingState(s32 state) {
 }
 
 #pragma opt_propagation off
+/* KEPO: leave the current state (0x248), run the new state's entry actions, and restart the
+ * state timer (0x24C). Entering/leaving a swing state (5, 11) toggles via fn_8021B5C4/fn_8021B5A0. */
 extern "C" void fn_80219AFC(u8* self, s32 state) {
-    s32 old = *(s32*)(self + 0x248);
-    if (!kepoIsSwingState(old) && kepoIsSwingState(state)) {
+    s32 oldState = *(s32*)(self + 0x248);
+    if (!kepoIsSwingState(oldState) && kepoIsSwingState(state)) {
         fn_8021B5C4(self);
-    } else if (kepoIsSwingState(old) && !kepoIsSwingState(state)) {
+    } else if (kepoIsSwingState(oldState) && !kepoIsSwingState(state)) {
         fn_8021B5A0(self);
     }
 
+    /* exit actions of the old state */
     switch (*(s32*)(self + 0x248)) {
     case 5:
         fn_8021ABC0(self + 0x2c8);
         break;
     case 7:
     case 9: {
-        s32 m = *(s32*)(self + 0x2b0);
-        if (m != 0) {
-            fn_802D8050(fn_802D6A9C(), m, 1, 0xff);
+        s32 message = *(s32*)(self + 0x2b0);
+        if (message != 0) {
+            fn_802D8050(fn_802D6A9C(), message, 1, 0xff);
         }
         if (*(u32*)(self + 0x230) & 0x10000) {
             fn_8043A0E8(1);
@@ -669,6 +672,7 @@ extern "C" void fn_80219AFC(u8* self, s32 state) {
     } break;
     }
 
+    /* entry actions of the new state */
     switch ((u32)state) {
     case 0:
     case 1:
@@ -677,20 +681,20 @@ extern "C" void fn_80219AFC(u8* self, s32 state) {
         break;
     case 4: {
         s32 room;
-        u8* base;
+        u8* screen;
         f32 out[2];
         *(f32*)(self + 0x258) = lbl_8053FC94;
         room = *(s32*)(self + 4);
-        base = (u8*)fn_802D6A9C();
+        screen = (u8*)fn_802D6A9C();
         if (room < 8) {
-            base += 0xcc;
+            screen += 0xcc;
         } else {
-            base += 0xdc;
+            screen += 0xdc;
         }
         void* pos = self + 0x24;
-        s32 t = -0x5556;
-        if (*(u32*)(self + 0x230) & 0x2000) t = 0x5556;
-        fn_801CBB98((f32*)base, pos, lbl_8053FC98, t, out);
+        s32 angle = -0x5556;
+        if (*(u32*)(self + 0x230) & 0x2000) angle = 0x5556;
+        fn_801CBB98((f32*)screen, pos, lbl_8053FC98, angle, out);
         f32 z;
         f32 x;
         f32 y;
@@ -724,27 +728,27 @@ extern "C" void fn_80219AFC(u8* self, s32 state) {
         break;
     case 12: {
         s32 room;
-        u8* base;
-        s32 t;
+        u8* screen;
+        s32 angle;
         *(f32*)(self + 0x258) = lbl_8053FC94;
         AnmSeqCtrl_SetSeq(self + 0x270, 1, 0, 0);
         room = *(s32*)(self + 4);
-        base = (u8*)fn_802D6A9C();
+        screen = (u8*)fn_802D6A9C();
         if (room < 8) {
-            base += 0xcc;
+            screen += 0xcc;
         } else {
-            base += 0xdc;
+            screen += 0xdc;
         }
         if (*(u32*)(self + 0x230) & 0x10000) {
             u32 flags = *(volatile u32*)(self + 0x230);
-            t = -0x3556;
+            angle = -0x3556;
             *(u32*)(self + 0x230) = flags | 0x2000;
         } else if (*(u32*)(self + 0x230) & 0x2000) {
-            t = -0x2aaa;
+            angle = -0x2aaa;
         } else {
-            t = 0x2aaa;
+            angle = 0x2aaa;
         }
-        fn_801CBB98((f32*)base, self + 0x24, lbl_8053FC98, t, (f32*)(self + 0x2bc));
+        fn_801CBB98((f32*)screen, self + 0x24, lbl_8053FC98, angle, (f32*)(self + 0x2bc));
     } break;
     }
 
