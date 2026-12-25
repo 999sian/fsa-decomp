@@ -133,7 +133,7 @@ struct MovingSpriteEntry {
     s32 bothFile;
     s32 base;
 };
-extern "C" const MovingAnimEntry lbl_80472390[11] = {
+extern "C" const MovingAnimEntry sMovingAnims[11] = {
     { lbl_804ACE88, lbl_804ACE98, lbl_804ACDC8, lbl_804ACE48 },
     { lbl_804ABB40, lbl_804ABB50, lbl_804ACDC8, lbl_804ACE48 },
     { lbl_804ABB40, lbl_804ABB50, lbl_804ACDC8, lbl_804ACE48 },
@@ -169,9 +169,9 @@ extern "C" void fn_80356A24(char* this_) {
         const char* file = sMovingSprites[*(s32*)(this_ + 0x250)].bothFile == 1 ? "enemy_both_sob.bin" : "enemy_gc_sob.bin";
         int sprite;
         if (*(s32*)(this_ + 0x230) == 0 || *(s32*)(this_ + 0x230) == 3 || *(s32*)(this_ + 0x230) == 4 || *(s32*)(this_ + 0x230) == 1) {
-            sprite = sMovingSprites[*(s32*)(this_ + 0x250)].base + lbl_80472390[*(s32*)(this_ + 0x250)].idleSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
+            sprite = sMovingSprites[*(s32*)(this_ + 0x250)].base + sMovingAnims[*(s32*)(this_ + 0x250)].idleSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
         } else {
-            sprite = sMovingSprites[*(s32*)(this_ + 0x250)].base + lbl_80472390[*(s32*)(this_ + 0x250)].movingSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
+            sprite = sMovingSprites[*(s32*)(this_ + 0x250)].base + sMovingAnims[*(s32*)(this_ + 0x250)].movingSprites[*(int*)(this_ + 0x248)][*(int*)(this_ + 0x238)];
         }
         Actor_DrawSprite(this_, file, sprite, 0, 0, lbl_805427E4, lbl_805427E4);
         if (*(int*)(this_ + 0x250) == 5) {
@@ -197,9 +197,9 @@ extern "C" u8 fn_80388CAC(s32 id, u32 h);
 extern "C" float lbl_805427E0;
 struct MovingActor : Actor {
     s32 state, timer, frame, duration, remaining, hintTimer, facing, player, kind;
-    s32* frames() { MovingAnimEntry* table = (MovingAnimEntry*)lbl_80472390; return table[kind].moving; }
+    s32* frames() { MovingAnimEntry* table = (MovingAnimEntry*)sMovingAnims; return table[kind].moving; }
     void setState(const int next) {
-        MovingAnimEntry* table = (MovingAnimEntry*)lbl_80472390;
+        MovingAnimEntry* table = (MovingAnimEntry*)sMovingAnims;
         state = next;
         frame = 0;
         if (next == 3 || next == 5) timer = table[kind].moving[0];
@@ -350,7 +350,7 @@ extern "C" void fn_80356B60(char* this_) {
             if (*(s32*)(this_+0x230)==0 || *(s32*)(this_+0x230)==1 ||
                 *(s32*)(this_+0x230)==3 || *(s32*)(this_+0x230)==4) {
                 *(s32*)(this_ + 0x238) &= 1;
-                *(s32*)(this_ + 0x234) = ((MovingAnimEntry*)lbl_80472390)[*(s32*)(this_ + 0x250)].idle[*(s32*)(this_ + 0x238)];
+                *(s32*)(this_ + 0x234) = ((MovingAnimEntry*)sMovingAnims)[*(s32*)(this_ + 0x250)].idle[*(s32*)(this_ + 0x238)];
             } else if (*(s32*)(this_+0x230)==5) {
                 *(s32*)(this_ + 0x238) &= 3;
                 *(s32*)(this_ + 0x234) = ((MovingActor*)this_)->frames()[*(s32*)(this_ + 0x238)];
@@ -364,7 +364,7 @@ extern "C" void fn_80356B60(char* this_) {
             if (*(s32*)(this_+0x230)==0 || *(s32*)(this_+0x230)==1 ||
                 *(s32*)(this_+0x230)==3 || *(s32*)(this_+0x230)==4) {
                 *(s32*)(this_ + 0x238) &= 1;
-                *(s32*)(this_ + 0x234) = ((MovingAnimEntry*)lbl_80472390)[*(s32*)(this_ + 0x250)].idle[*(s32*)(this_ + 0x238)];
+                *(s32*)(this_ + 0x234) = ((MovingAnimEntry*)sMovingAnims)[*(s32*)(this_ + 0x250)].idle[*(s32*)(this_ + 0x238)];
             } else if (*(s32*)(this_+0x230)==5) {
                 *(s32*)(this_ + 0x238) &= 1;
                 *(s32*)(this_ + 0x234) = ((MovingActor*)this_)->frames()[*(s32*)(this_ + 0x238)];
@@ -445,7 +445,7 @@ extern "C" void MovingActor_Init(char* this_) {
     *(f32*)(this_ + 0x64) = -8.0f;
     *(f32*)(this_ + 0x68) = 8.0f;
     *(f32*)(this_ + 0x6c) = 8.0f;
-    *(s32*)(this_ + 0x234) = ((MovingAnimEntry*)lbl_80472390)[*(s32*)(this_ + 0x250)].idle[0];
+    *(s32*)(this_ + 0x234) = ((MovingAnimEntry*)sMovingAnims)[*(s32*)(this_ + 0x250)].idle[0];
     *(u8*)(this_ + 0x194) = 1;
 }
 
