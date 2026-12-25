@@ -295,31 +295,34 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
     return res;
 }
 
+/* Checks the attack box (0x528): players who parry it (fn_8021693C) knock the actor back
+   away from the first of them (state 0x20); the attack box then hurts the remaining target
+   players (one player, or all four when 0x560 is 4). Returns the players hurt. */
 extern "C" u8 Slk2_CheckAttackHit(char* p) {
-    u8 r = 0;
+    u8 hurt = 0;
     if (*(s32*)(p + 0x564) != 3) {
-        u8 m = 0xf;
+        u8 targets = 0xf;
         if (*(s32*)(p + 0x560) != 4) {
-            m = 1 << *(s32*)(p + 0x560);
+            targets = 1 << *(s32*)(p + 0x560);
         }
-        u8 mask = m;
+        u8 mask = targets;
         if (*(f32*)(p + 0x534) - *(f32*)(p + 0x52c) > lbl_8053EF20
             && *(f32*)(p + 0x538) - *(f32*)(p + 0x530) > lbl_8053EF20) {
-            u8 hit = fn_8021693C(p + 0x528, (u8)m);
-            if (hit) {
-                u8 done = 0;
+            u8 parried = fn_8021693C(p + 0x528, (u8)targets);
+            if (parried) {
+                u8 knockedBack = 0;
                 for (s32 i = 0; i < 4; i++) {
-                    if (hit & (1 << i)) {
+                    if (parried & (1 << i)) {
                         fn_802379E4(i, p + 0xc);
-                        if (!done) {
-                            done = 1;
-                            JGeometry::TVec2<f32> d;
-                            d.y = *(f32*)(p + 0x10) - ((JGeometry::TVec3f*)GetPlayerPosition(i))->y;
-                            d.x = *(f32*)(p + 0xc) - ((JGeometry::TVec3f*)GetPlayerPosition(i))->x;
-                            d.normalize();
-                            d.scale(lbl_8053EF34);
-                            *(f32*)(p + 0x3c) = d.x;
-                            *(f32*)(p + 0x40) = d.y;
+                        if (!knockedBack) {
+                            knockedBack = 1;
+                            JGeometry::TVec2<f32> away;
+                            away.y = *(f32*)(p + 0x10) - ((JGeometry::TVec3f*)GetPlayerPosition(i))->y;
+                            away.x = *(f32*)(p + 0xc) - ((JGeometry::TVec3f*)GetPlayerPosition(i))->x;
+                            away.normalize();
+                            away.scale(lbl_8053EF34);
+                            *(f32*)(p + 0x3c) = away.x;
+                            *(f32*)(p + 0x40) = away.y;
                             Slk2_SetState(p, 0x20);
                             *(u32*)(p + 0x230) |= 0x80000;
                         }
@@ -327,22 +330,23 @@ extern "C" u8 Slk2_CheckAttackHit(char* p) {
                     }
                 }
             }
-            f32 s0 = *(f32*)(p + 0x60);
-            f32 s1 = *(f32*)(p + 0x64);
-            f32 s2 = *(f32*)(p + 0x68);
-            f32 s3 = *(f32*)(p + 0x6c);
+            /* use the attack box as the hit box while hurting players */
+            f32 savedX0 = *(f32*)(p + 0x60);
+            f32 savedY0 = *(f32*)(p + 0x64);
+            f32 savedX1 = *(f32*)(p + 0x68);
+            f32 savedY1 = *(f32*)(p + 0x6c);
             *(f32*)(p + 0x60) = *(f32*)(p + 0x52c);
             *(f32*)(p + 0x64) = *(f32*)(p + 0x530);
             *(f32*)(p + 0x68) = *(f32*)(p + 0x534);
             *(f32*)(p + 0x6c) = *(f32*)(p + 0x538);
-            r = tuHitPlayers(p, mask);
-            *(f32*)(p + 0x60) = s0;
-            *(f32*)(p + 0x64) = s1;
-            *(f32*)(p + 0x68) = s2;
-            *(f32*)(p + 0x6c) = s3;
+            hurt = tuHitPlayers(p, mask);
+            *(f32*)(p + 0x60) = savedX0;
+            *(f32*)(p + 0x64) = savedY0;
+            *(f32*)(p + 0x68) = savedX1;
+            *(f32*)(p + 0x6c) = savedY1;
         }
     }
-    return r;
+    return hurt;
 }
 #pragma opt_lifetimes reset
 #pragma opt_common_subs reset
