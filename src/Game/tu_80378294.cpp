@@ -258,7 +258,7 @@ static inline void startShake(char* p) {
     }
 }
 
-extern "C" void fn_80378A24(void* param_1) {
+extern "C" void MeltBlock_Update(void* param_1) {
     struct Box {
         f32 x0;
         f32 y0;
