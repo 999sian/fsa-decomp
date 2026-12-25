@@ -80,31 +80,34 @@ extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" void PlayerFanfare_SetState(s32* this_, s32 flag)
+// Enters a state of the players' fanfare sequence: 1 picks the taking-part players (each free
+// player and the linked players following them), poses them and plays the fanfare; 2 starts the
+// animation; 3 sparkles around each; 4 ends it (unless field 8 is set, moves the area on).
+extern "C" void PlayerFanfare_SetState(s32* this_, s32 state)
 {
-    s32 j;
-    s32 i;
-    s32 count;
-    switch (flag) {
+    s32 follower;
+    s32 leader;
+    s32 playerCount;
+    switch (state) {
     case 1:
         ((u8*)this_)[0xc] = 0;
         ((u8*)this_)[0xd] = 0;
         ((u8*)this_)[0xe] = 0;
         ((u8*)this_)[0xf] = 0;
-        count = Game_CountActivePlayers(lbl_8053AAF8);
-        for (i = 0; i < count; i++) {
-            if (Player_IsEnabled(i) != 0 && IsPlayerLinked(i) == 0) {
-                ((State_801E667C*)this_)->active[i] = 1;
+        playerCount = Game_CountActivePlayers(lbl_8053AAF8);
+        for (leader = 0; leader < playerCount; leader++) {
+            if (Player_IsEnabled(leader) != 0 && IsPlayerLinked(leader) == 0) {
+                ((State_801E667C*)this_)->active[leader] = 1;
             }
-            for (j = i + 1; j < 4; j++) {
-                if (Player_IsEnabled(j) != 0 && IsPlayerLinked(j) != 0 && GetPlayerLinkTargetIndex(j) == i && fn_802349EC(j) == 0) {
-                    ((State_801E667C*)this_)->active[j] = 1;
+            for (follower = leader + 1; follower < 4; follower++) {
+                if (Player_IsEnabled(follower) != 0 && IsPlayerLinked(follower) != 0 && GetPlayerLinkTargetIndex(follower) == leader && fn_802349EC(follower) == 0) {
+                    ((State_801E667C*)this_)->active[follower] = 1;
                 }
             }
         }
-        for (s32 k = 0; k < 4; k++) {
-            if (((State_801E667C*)this_)->active[k] != 0) {
-                fn_80230498(k, (s32)GetPlayerPosition(k), 0x3e, 0xff, -0x80, -0x80, 1);
+        for (s32 player = 0; player < 4; player++) {
+            if (((State_801E667C*)this_)->active[player] != 0) {
+                fn_80230498(player, (s32)GetPlayerPosition(player), 0x3e, 0xff, -0x80, -0x80, 1);
             }
         }
         Sound_StopBgm(gSoundMgr, 0);
@@ -112,38 +115,38 @@ extern "C" void PlayerFanfare_SetState(s32* this_, s32 flag)
         break;
     case 2:
         AnmSeqCtrl_SetSeq(this_ + 4, 0, 0, 0);
-        for (s32 k = 0; k < 4; k++) {
-            if (((State_801E667C*)this_)->active[k] != 0) {
-                fn_80230FD0(k, 0x10001);
+        for (s32 player = 0; player < 4; player++) {
+            if (((State_801E667C*)this_)->active[player] != 0) {
+                fn_80230FD0(player, 0x10001);
             }
         }
         break;
     case 3:
-        for (s32 k = 0; k < 4; k++) {
-            if (((State_801E667C*)this_)->active[k] != 0) {
-                f32* p = (f32*)GetPlayerPosition(k);
+        for (s32 player = 0; player < 4; player++) {
+            if (((State_801E667C*)this_)->active[player] != 0) {
+                f32* playerPos = (f32*)GetPlayerPosition(player);
                 f32 pos[3];
-                pos[0] = p[0];
-                pos[1] = p[1];
-                pos[2] = p[2];
+                pos[0] = playerPos[0];
+                pos[1] = playerPos[1];
+                pos[2] = playerPos[2];
                 pos[0] += lbl_8053F5B0;
                 pos[1] += lbl_8053F5B4;
-                SpawnParticleEffect(GetPlayerRoom(k), pos, lbl_8053F5B8, 0xcb, 1, 0, 0, 0, 1);
-                SpawnParticleEffect(GetPlayerRoom(k), pos, lbl_8053F5B8, 0xcc, 1, 0, 0, 0, 1);
-                fn_80230FD0(k, 0x2000e);
+                SpawnParticleEffect(GetPlayerRoom(player), pos, lbl_8053F5B8, 0xcb, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(GetPlayerRoom(player), pos, lbl_8053F5B8, 0xcc, 1, 0, 0, 0, 1);
+                fn_80230FD0(player, 0x2000e);
             }
         }
         break;
     case 4:
         if (this_[2] == 0) {
-            void* mgr = GetAreaManager();
-            fn_802D9FF4(mgr, 9, 0);
+            void* areaMgr = GetAreaManager();
+            fn_802D9FF4(areaMgr, 9, 0);
             fn_80136798(lbl_8053AAF8, 0xd, 0);
         }
         break;
     }
-    this_[1] = 0;
-    this_[0] = flag;
+    this_[1] = 0;     // timer
+    this_[0] = state;
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
