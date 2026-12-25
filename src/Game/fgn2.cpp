@@ -473,10 +473,7 @@ extern "C" void fn_80187530(char* this_) {
     case 7:
         if (*(s32*)(this_ + 0x234) != 0) break;
         (*(s32*)(this_ + 0x26c))--;
-        {
-            const s32* table = (const s32*)(tbl + 0x48);
-            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-        }
+        *(s32*)(this_ + 0x234) = ((const s32*)(tbl + 0x48))[*(s32*)(this_ + 0x26c)];
         if (*(s32*)(this_ + 0x26c) >= 0) break;
         if (*(u32*)(this_ + 0x90) == 0) fn_8018A63C();
         *(s32*)(this_ + 0x26c) = 0;
