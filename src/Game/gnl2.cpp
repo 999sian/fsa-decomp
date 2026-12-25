@@ -491,18 +491,8 @@ extern "C" void fn_802E2C28(u8* this_) {
     }
 }
 
-struct Gnl2Layout {
-    f32 x[6][4];
-    f32 y[6][4];
-    f32 dx[6][4];
-    f32 dy[6][4];
-    u16 eff[6][4];
-};
-extern const Gnl2Layout lbl_8046EA10;
 extern "C" s32 Game_CountActivePlayers(void* game);
-extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
-extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 
 // Sets up the point puzzle from its spawn parameter: layout (bits 0-4) and completion flag
 // (bits 22-26). Unless the flag is already set, it places the four points and their link
