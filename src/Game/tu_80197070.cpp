@@ -347,7 +347,7 @@ extern "C" void fn_801979C4(u8* formationActor) {
         }
         break;
     case 0x4c: {
-        u16 angle = lbl_804A2880[*(u16*)(formationActor + 0x94)];
+        u16 angle = sFormationAngles[*(u16*)(formationActor + 0x94)];
         deltaX = *(f32*)(formationActor + 0x280);
         deltaX += lbl_8053E3A0 * JMASinShort(angle);
         deltaY = *(f32*)(formationActor + 0x284);
