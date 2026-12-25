@@ -45,7 +45,7 @@ extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 // whatever fn_8023AB94 finds in its box, if it stands on tile 0x3d/0x1de: spawns flame
 // emitters, plays the ignite sound. Lit (state 1): goes out when v11() fails or, for a timed
 // torch (0x240 == 1), when its burn time runs out, leaving a smoke emitter for 40 frames.
-extern "C" void fn_802BE9E0(char* p) {
+extern "C" void Torch_Update(char* p) {
     JGeometry::TVec2<f32> center;
     JGeometry::TBox2<f32> hitBox;
     if (*(s32*)(p + 0x248) == 0) {
