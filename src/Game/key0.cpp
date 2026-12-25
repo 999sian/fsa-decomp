@@ -867,6 +867,17 @@ static inline void key0LinkHome(char* p) {
     key0LinkSelf(p, packed);
 }
 
+static inline void key0LinkHome2(char* p) {
+    u32 packed = key0PackHome(p);
+    if (!fn_802DCD0C(fn_802D6A9C())) {
+        packed |= key0MgrBits();
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+
 static inline void key0LinkHomeRef(char* p) {
     u32 packed = key0PackHome(p);
     if (!fn_802DCD0C(fn_802D6A9C())) {
