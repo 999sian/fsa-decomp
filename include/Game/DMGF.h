@@ -49,7 +49,10 @@ struct DMGFActor {
     /* 0x235 */ u8 unk_0x235[0x3];
     /* 0x238 */ u8 mAnim[0x38];
     /* 0x270 */ u8 mPulledPlayerAnim[0x38];        // the frame players show while they're pulled in
-    /* 0x2A8 */ u8 mEffectRing[0x60];              // seven emitters that circle mEffectRingPos
+    /* 0x2A8 */ u8 mEffectRing[0x58];              // EffectRing: seven emitters that circle mEffectRingPos
+    /* 0x300 */ f32 mEffectRingTargetAlpha;        // EffectRing::targetAlpha
+    /* 0x304 */ u8 mEffectRingStopping;            // EffectRing::stopping
+    /* 0x305 */ u8 unk_0x305[0x3];
     /* 0x308 */ JGeometry::TVec3<f32> mEffectRingPos;
     /* 0x314 */ void* mEmitter1;                   // effect 0x228
     /* 0x318 */ void* mEmitter2;                   // effect 0x229
