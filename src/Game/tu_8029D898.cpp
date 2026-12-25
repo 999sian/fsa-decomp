@@ -1161,6 +1161,10 @@ extern "C" void fn_80230498(void*,void*,s32,s32,s32,s32,s32);
 extern f32 lbl_80540798;
 
 #pragma opt_propagation off
+static inline s32 imupParam(s32 power, s32 slot, s32 playerBits, s32 kindBits) {
+    return power + (slot + playerBits + kindBits);
+}
+
 extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     JGeometry::TVec3f pos;
     JGeometry::TVec3f effectPos;
