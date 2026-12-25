@@ -110,7 +110,7 @@ extern "C" BOOL Slk2_CheckReachedTarget(char* this_);
 extern "C" s32 Actor_FindPlayerInRange(void* p, void* pos, f32 radius);
 extern "C" s32 fn_801D0280(void* p, s32 id = -1);
 extern "C" u8 fn_801D0DD4(void* p);
-extern "C" u8 fn_8029E248(void* p, void* pos, s32 room);
+extern "C" u8 TileMgr_TrySwapPairTile(void* p, void* pos, s32 room);
 extern "C" u8 fn_801CCB1C(void* p, s32 room);
 extern "C" void fn_801CD930(void* p, s32 v, s32 n);
 #pragma opt_lifetimes off
@@ -153,7 +153,7 @@ static inline u8 checkAbove(char* this_) {
     pos.x = *(f32*)(this_ + 0xc);
     pos.y = y;
     pos.z = z;
-    return fn_8029E248(lbl_8053AC98, &pos, room);
+    return TileMgr_TrySwapPairTile(lbl_8053AC98, &pos, room);
 }
 
 static inline void faceRandomSide(char* this_) {
@@ -253,7 +253,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     reachedTarget = Slk2_CheckReachedTarget(slk2);
     if (*(u32*)(slk2 + 0x524) & 0x1000) {
         if (fn_800FD5E8(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE) &&
-            !fn_8029E248(lbl_8053AC98, slk2 + 0xc, *(s32*)(slk2 + 0x4))) {
+            !TileMgr_TrySwapPairTile(lbl_8053AC98, slk2 + 0xc, *(s32*)(slk2 + 0x4))) {
             checkAbove(slk2);
         }
     }
