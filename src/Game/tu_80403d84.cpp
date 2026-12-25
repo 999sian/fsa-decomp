@@ -2864,7 +2864,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	g[0x23f] = 0;
 	self[0x40c] = 0;
 	heap = *(JKRHeap**)(g + 8);
-	OSReport(base + 0xa6c, (f32)(s32)heap->getFreeSize() / 1024.0f, (f32)(s32)heap->getTotalFreeSize() / 1024.0f);
+	OSReport(sHeapCheckText, (f32)(s32)heap->getFreeSize() / 1024.0f, (f32)(s32)heap->getTotalFreeSize() / 1024.0f);
 
 	m = __nw__FUl(0x50);
 	if (m != 0) {
