@@ -286,12 +286,6 @@ extern const s32 lbl_8049C8D8[];
 extern void* lbl_8053AED0;
 extern u8* gSoundMgr;
 extern "C" u8* sManager__8JUTVideo;
-static inline void MGYA_ResetPlayer(s32 i) {
-    fn_802308E0(i);
-}
-static inline void MGYA_ResetPlayers() {
-    for (s32 i = 0; i < 4; i++) MGYA_ResetPlayer(i);
-}
 static inline void MGYA_SavePlayers(MGYA* t) {
     for (int i = 0; i < 4; i++) {
         t->m270[i] = fn_802373EC(i);
