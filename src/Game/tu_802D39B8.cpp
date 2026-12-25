@@ -3119,30 +3119,45 @@ extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
 extern void* lbl_8053AD30;
+static inline void clearRoomTiles(char* p) {
+    for (int i = 0; i < 16; i++) {
+        ((RoomArrays*)p)->flags131B8[i] = 0;
+        p[i + 0x131DF] = 0;
+    }
+}
 // Forgets everything the rooms of the stage remember.
 static inline void clearStageRooms() {
-    clearStageFlags();
-    clearStageOwners();
-}
-static inline void clearRoomTiles(char* p) {
-    int tile = 0;
-    for (int i = 0; i < 16; i += 8, tile += 8) {
-        int plane = tile + 0x131DF;
-        for (int k = 0; k < 8; k++) {
-            ((u16*)(p + 0x131B8 + i * 2))[k] = 0;
-            (&p[plane])[k] = 0;
+    int i;
+    int j;
+    int k;
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 10; j++) {
+            for (k = 0; k < 8; k++) {
+                setRoomFlags1048(i, j, k, 0);
+            }
         }
     }
-}
-// Takes over the stage switches kept in the current save slot.
-static inline void loadSavedSwitches(char* p) {
-    for (int i = 0; i < 4; i++) {
-        ((RoomArrays*)p)->values131D8[i] = 0;
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 64; j++) {
+            setRoomValue2948(i, j, 0);
+        }
     }
-    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x1000) *(u8*)(p + 0x131F7) |= 1;
-    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x20000) *(u8*)(p + 0x131F7) |= 2;
-    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x100000) *(u8*)(p + 0x131F7) |= 4;
-    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x1000000) *(u8*)(p + 0x131F7) |= 8;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 128; j++) {
+            setRoomFlag2D48(i, j, 0);
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 10; j++) {
+            for (k = 0; k < 32; k++) {
+                setRoomFlag3548(i, j, k, 0);
+                setRoomFlag6768(i, j, k, 0);
+            }
+            for (k = 0; k < 256; k++) {
+                roomArrays()->values9968[i][j][k] = 0;
+            }
+        }
+    }
 }
 extern "C" void fn_802DD808(char* p) {
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
