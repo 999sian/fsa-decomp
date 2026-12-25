@@ -1650,11 +1650,7 @@ static inline void CopySwapNibble802F(u8* dst, const u8* src, u32 i) {
 }
 static inline void LoadTiles802F(u8* this_, u8* dst, const u8* src, u32 srcOff, u32 len) {
     const u8* input = UnpackResource802F(this_, src) + srcOff;
-    for (u32 i = 0; i < len; i++) {
-        u8 v = input[i];
-        dst[i] = ((u32)v >> 4) | (u8)(v << 4);
-    }
-    DCFlushRange(dst, len);
+    CopySwapNibbles802F(dst, input, len);
 }
 // Unpacked size of a resource that may be Yaz0/Yay0 compressed.
 static inline s32 ResourceSize802F(const u8* src) {
