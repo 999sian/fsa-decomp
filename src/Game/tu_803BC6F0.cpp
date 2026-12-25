@@ -1879,7 +1879,7 @@ FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))
 FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x546261633031ULL)),283,0,0,0);
 *(s16*)(p+0xd8)=0;*(s16*)(p+0xda)=0;p[0x112]=p[0x110];p[0x110]=0x12;}
 #pragma opt_lifetimes reset
-extern "C" void fn_803C21A8(u8* this_) {
+extern "C" void FileSelect_BackToFiles(u8* this_) {
     u32 state;
 
     FileSelect_RefreshFiles((char*)this_);
@@ -3968,7 +3968,7 @@ extern "C" void fn_803CABAC(u8* p) {
             }
             return;
         case 3:
-            fn_803C21A8(p);
+            FileSelect_BackToFiles(p);
             break;
         }
         if (*(s32*)(p + 0xa0) != 3) {
@@ -3977,7 +3977,7 @@ extern "C" void fn_803CABAC(u8* p) {
             PlayMenuSound(gSoundMgr, 0xc, -1);
         }
     } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
-        fn_803C21A8(p);
+        FileSelect_BackToFiles(p);
         PlayMenuSound(gSoundMgr, 0xc, -1);
     } else if (Pad_IsRepeated(lbl_8053AD30, 2, 1) != 0) {
         PlayMenuSound(gSoundMgr, 0x26, -1);
