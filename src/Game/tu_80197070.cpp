@@ -589,7 +589,6 @@ extern "C" s32 fn_801545E8(u8* a);
 extern "C" s32 fn_8015461C(u8* a);
 extern "C" void* fn_801546D0(const void* dst, const void* src);
 }
-inline void* VecCopy_8019::set(const void* src) { return fn_801546D0(this, src); }
 // Where the players start and are shown during the scenes.
 struct ScenePositions_8019 {
     u8 pad[0x2a4];
