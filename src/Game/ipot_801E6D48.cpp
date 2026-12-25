@@ -291,6 +291,71 @@ static inline void ipotDropC(char* p) {
         }
     }
 }
+static inline u32 ipotBitsH() {
+    IpotGame* game = lbl_8053AAF8;
+    u32 seed = *(u32*)&game->rnd * 0x19660d + 0x3c6ef35f;
+    *(u32*)&game->rnd = seed;
+    return (*(u32*)&game->rnd >> 9) | 0x3f800000;
+}
+static inline u32 ipotBitsI(JMARandFast& rnd) { return (rnd.get_bit32() >> 9) | 0x3f800000; }
+static inline f32 ipotRandF() { return lbl_8053AAF8->rnd.get_ufloat_1(); }
+static inline f32 ipotRandPM(f32 s) { return s * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f); }
+#define IPOT_SCATTER(name, EXPR) \
+static inline void name(char* rupy) { \
+    f32 z; f32 random; f32 two; f32 scale; f32 one; \
+    union { f32 f; u32 bits; } rx, ry, rz; \
+    JGeometry::TVec3<f32> vel; \
+    one = 1.0f; two = 2.0f; scale = 0.6f; z = 6.0f; \
+    rz.bits = EXPR; ry.bits = EXPR; rx.bits = EXPR; \
+    random = rz.f; \
+    random = random - one; \
+    vel.set(scale * (two * (rx.f - one) - one), scale * (two * (ry.f - one) - one), z + z * random); \
+    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel; \
+}
+IPOT_SCATTER(ipotScatter1, ipotRandomBits(lbl_8053AAF8, 0x19660d))
+IPOT_SCATTER(ipotScatter2, ipotBitsH())
+IPOT_SCATTER(ipotScatter3, ipotBitsI(lbl_8053AAF8->rnd))
+IPOT_SCATTER(ipotScatter4, (lbl_8053AAF8->rnd.get_bit32() >> 9) | 0x3f800000)
+static inline void ipotScatter5(char* rupy) {
+    JGeometry::TVec3<f32> vel(0.6f * (2.0f * ipotRandF() - 1.0f),
+                              0.6f * (2.0f * ipotRandF() - 1.0f),
+                              6.0f + 6.0f * ipotRandF());
+    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
+}
+static inline void ipotScatter6(char* rupy) {
+    JGeometry::TVec3<f32> vel(ipotRandPM(0.6f), ipotRandPM(0.6f), 6.0f + 6.0f * ipotRandF());
+    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
+}
+static inline void ipotScatter7(char* rupy) {
+    JGeometry::TVec3<f32> vel;
+    vel.set(0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f),
+            0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f),
+            6.0f + 6.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
+}
+#define IPOT_DROP(name, scatter) \
+static inline void name(char* p) { \
+    s32 j; \
+    s32 i; \
+    s32 n; \
+    for (i = 0; i < 4; i++) { \
+        n = lbl_80469C40[i].count; \
+        for (j = 0; j < n; j++) { \
+            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param); \
+            if (idx >= 0) { \
+                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx); \
+                if (rupy != 0) scatter(rupy); \
+            } \
+        } \
+    } \
+}
+IPOT_DROP(ipotDrop1, ipotScatter1)
+IPOT_DROP(ipotDrop2, ipotScatter2)
+IPOT_DROP(ipotDrop3, ipotScatter3)
+IPOT_DROP(ipotDrop4, ipotScatter4)
+IPOT_DROP(ipotDrop5, ipotScatter5)
+IPOT_DROP(ipotDrop6, ipotScatter6)
+IPOT_DROP(ipotDrop7, ipotScatter7)
 // Sets the 3x3 tiles around the pot on fire.
 static inline void ipotBurn(char* p) {
     JGeometry::TVec2<f32> center;
@@ -336,24 +401,7 @@ extern "C" void fn_801E728C(char* p, s32 type) {
             *(f32*)(p + 0x68) *= 1.5f;
             *(f32*)(p + 0x6c) *= 1.5f;
             fn_801F2B7C(p, 4, -1, 0x16);
-            JGeometry::TVec2<f32> pos;
-            JGeometry::TVec2<f32> center;
-            fn_801F3128(p, &center);
-            pos.y = center.y - 16.0f;
-            for (s32 i = 0; i < 3; i++) {
-                pos.x = center.x - 16.0f;
-                for (s32 j = 0; j < 3; j++) {
-                    if (fn_801EE3C0(fn_80226998(&pos, *(s32*)(p + 0x4)))) {
-                        JGeometry::TVec3<f32> spawn;
-                        spawn.x = pos.x;
-                        spawn.y = pos.y;
-                        spawn.z = 0.0f;
-                        Actor_CreateByID(GetActorPool(), 'BLZE', *(s32*)(p + 0x4), &spawn, 0xf, -1, -1);
-                    }
-                    pos.x += 16.0f;
-                }
-                pos.y += 16.0f;
-            }
+            ipotBurn(p);
             *(f32*)(p + 0x60) = x0;
             *(f32*)(p + 0x64) = y0;
             *(f32*)(p + 0x68) = x1;
@@ -367,42 +415,7 @@ extern "C" void fn_801E728C(char* p, s32 type) {
         SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x5c, 0, 0, 0, 0, 1, 1.0f);
         if (*(u32*)(p + 0x230) & 0x2000) {
             SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x262, 0, 0, 0, 0, 1, 1.0f);
-            s32 n;
-            s32 i;
-            s32 j;
-            const RupyDrop* drop = (const RupyDrop*)&lbl_80469C40;
-            for (i = 0; i < 4; i++) {
-                n = drop->count;
-                for (j = 0; j < n; j++) {
-                    s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, drop->param);
-                    if (idx >= 0) {
-                        char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
-                        if (rupy != 0) {
-                            f32 z;
-                            f32 random;
-                            f32 two;
-                            f32 scale;
-                            f32 one;
-                            union { f32 f; u32 bits; } rz, ry, rx;
-                            JGeometry::TVec3<f32> vel;
-                            one = 1.0f;
-                            two = 2.0f;
-                            scale = 0.6f;
-                            z = 6.0f;
-                            rz.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-                            ry.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-                            rx.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
-                            random = rz.f;
-                            random = random - one;
-                            vel.set(scale * (two * (rx.f - one) - one),
-                                    scale * (two * (ry.f - one) - one),
-                                    z + z * random);
-                            *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
-                        }
-                    }
-                }
-                drop++;
-            }
+            ipotDropC(p);
         } else {
             SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x261, 0, 0, 0, 0, 1, 1.0f);
         }
