@@ -497,6 +497,7 @@ static inline f32 lengthXY_69574(const JGeometry::TVec2<f32>& v) {
     f32 yy = v.y * v.y;
     return sqrt_69574(xx + yy);
 }
+static inline JGeometry::TVec3<f32>& posRef_69574(u8* pl) { return *(JGeometry::TVec3<f32>*)(pl + 8); }
 typedef u8 (*CanLinkFn_69574)(s32, s32, const JGeometry::TVec3<f32>&);
 typedef void (*LinkFn_69574)(s32, s32, const JGeometry::TVec3<f32>&);
 static inline u8 canLinkAt_69574(u8* pl, const JGeometry::TVec3<f32>& pos) {
@@ -613,8 +614,10 @@ warpScan:
                     if (m != n) continue;
                 }
                 volatile Vec2f d;
-                f32 dx = *(f32*)(owner_69574(self) + 8) - *(f32*)(e + 0xc);
-                f32 dy = *(f32*)(owner_69574(self) + 0xc) - *(f32*)(e + 0x10);
+                f32 dx = *(f32*)(owner_69574(self) + 8);
+                f32 dy = *(f32*)(owner_69574(self) + 0xc);
+                dx -= *(f32*)(e + 0xc);
+                dy -= *(f32*)(e + 0x10);
                 d.x = dx;
                 d.y = dy;
                 if (lengthXY_69574(JGeometry::TVec2<f32>(dx, dy)) < lbl_80540258) {
