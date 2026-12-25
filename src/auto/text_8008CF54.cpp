@@ -154,7 +154,7 @@ extern "C" void fn_8008D148(int param_1)
 
 
 
-extern "C" s32 fn_8008DAF8(f32* self, s8 x, s8 y, s32 r6, s32 isY, u32 mask);
+extern "C" s32 JUTGamePad_CStick_update(f32* self, s8 x, s8 y, s32 r6, s32 isY, u32 mask);
 extern "C" void fn_8008D94C(u32* self, u16* padStatus, u32 stickStatus);
 extern "C" void fn_8008D424(int);
 extern "C" void JUTGamePad_update(void*);
@@ -186,12 +186,12 @@ extern "C" u32 JUTGamePad_read(void)
     for (i = 0; i < 4; i++) {
         mask = 0x80000000 >> i;
         if (((PADStatus*)JUTGamePad_mPadStatus)[i].err == 0) {
-            u32 packed = fn_8008DAF8((f32*)&JUTGamePad_mPadMStick[i * 4], ((PADStatus*)JUTGamePad_mPadStatus)[i].stickX, ((PADStatus*)JUTGamePad_mPadStatus)[i].stickY, lbl_80539D98, 0, JUTGamePad_mPadButton[i * 12]) << 24;
-            packed |= fn_8008DAF8((f32*)&JUTGamePad_mPadSStick[i * 4], ((PADStatus*)JUTGamePad_mPadStatus)[i].substickX, ((PADStatus*)JUTGamePad_mPadStatus)[i].substickY, lbl_80539D98, 1, JUTGamePad_mPadButton[i * 12]) << 16;
+            u32 packed = JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadMStick[i * 4], ((PADStatus*)JUTGamePad_mPadStatus)[i].stickX, ((PADStatus*)JUTGamePad_mPadStatus)[i].stickY, lbl_80539D98, 0, JUTGamePad_mPadButton[i * 12]) << 24;
+            packed |= JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadSStick[i * 4], ((PADStatus*)JUTGamePad_mPadStatus)[i].substickX, ((PADStatus*)JUTGamePad_mPadStatus)[i].substickY, lbl_80539D98, 1, JUTGamePad_mPadButton[i * 12]) << 16;
             fn_8008D94C(&JUTGamePad_mPadButton[i * 12], (u16*)&((PADStatus*)JUTGamePad_mPadStatus)[i], packed);
         } else if (((PADStatus*)JUTGamePad_mPadStatus)[i].err == -1) {
-            fn_8008DAF8((f32*)&JUTGamePad_mPadMStick[i * 4], 0, 0, lbl_80539D98, 0, 0);
-            fn_8008DAF8((f32*)&JUTGamePad_mPadSStick[i * 4], 0, 0, lbl_80539D98, 1, 0);
+            JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadMStick[i * 4], 0, 0, lbl_80539D98, 0, 0);
+            JUTGamePad_CStick_update((f32*)&JUTGamePad_mPadSStick[i * 4], 0, 0, lbl_80539D98, 1, 0);
             fn_8008D94C(&JUTGamePad_mPadButton[i * 12], 0, 0);
             if ((lbl_8053A928 & mask) == 0) {
                 reset |= mask;
@@ -208,8 +208,8 @@ extern "C" u32 JUTGamePad_read(void)
         if (replay && replay->isActive()) {
             PADStatus status;
             replay->read(&status);
-            u32 packed = fn_8008DAF8((f32*)(*(u8**)link + 0x48), status.stickX, status.stickY, lbl_80539D98, 0, *(u32*)(*(u8**)link + 0x18)) << 24;
-            packed |= fn_8008DAF8((f32*)(*(u8**)link + 0x58), status.substickX, status.substickY, lbl_80539D98, 1, *(u32*)(*(u8**)link + 0x18)) << 16;
+            u32 packed = JUTGamePad_CStick_update((f32*)(*(u8**)link + 0x48), status.stickX, status.stickY, lbl_80539D98, 0, *(u32*)(*(u8**)link + 0x18)) << 24;
+            packed |= JUTGamePad_CStick_update((f32*)(*(u8**)link + 0x58), status.substickX, status.substickY, lbl_80539D98, 1, *(u32*)(*(u8**)link + 0x18)) << 16;
             fn_8008D94C((u32*)(*(u8**)link + 0x18), (u16*)&status, packed);
         } else {
             if (*(s16*)(*(u8**)link + 0x7c) == -1) {
@@ -409,7 +409,7 @@ extern "C" void fn_8008DADC(u32 *param_1) {
 }
 
 extern "C" u32 fn_8008DDB0(float *param_1, u32 param_2);
-extern "C" s32 fn_8008DAF8(f32 *param_1, s8 param_2, s8 param_3, s32 param_4, s32 param_5, u32 param_6) {
+extern "C" s32 JUTGamePad_CStick_update(f32 *param_1, s8 param_2, s8 param_3, s32 param_4, s32 param_5, u32 param_6) {
     s32 uVar3;
 
     switch (lbl_80539D9C) {
