@@ -1512,7 +1512,25 @@ static inline void key0ReturnHome(char* p) {
     *(s32*)(p + 0x294) = 0;
     *(u8*)(p + 0x2b0) = 1;
     key0RegisterRef(p);
-    key0LinkHere(p);
+    key0LinkHereH(p);
+}
+static inline void key0ReturnHomeI(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    key0LinkHereI(p);
+}
+static inline void key0ReturnHomeE(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    key0LinkHereE(p);
+}
+static inline void key0ReturnHomeC(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    key0LinkHereC(p);
 }
 
 // KEY0's view of the actor vtable: only slot 0x34 is called here.
