@@ -189,7 +189,7 @@ extern f32 lbl_8053F7C4;
 extern f32 lbl_8053F7C8;
 extern f32 lbl_8053F7CC;
 u8 fn_802258D4(void* pos, u32 room);
-u8 fn_80225614(void* pos, u32 room);
+u8 Tile_IsShallowWater(void* pos, u32 room);
 void fn_801CB7A0(void* p);
 s32 fn_80237060(s32 i);
 extern f32 lbl_80539D44[]; /* FLT_EPSILON */
@@ -1001,7 +1001,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 				if (s > 0.0f) {
 					d.sub(*(V3*)&a->field_0C, old);
 					dist = d.normalize();
-					if (fn_802258D4(&a->field_0C, a->field_04) || fn_80225614(&a->field_0C, a->field_04)) {
+					if (fn_802258D4(&a->field_0C, a->field_04) || Tile_IsShallowWater(&a->field_0C, a->field_04)) {
 						id = 0x3d4;
 					} else {
 						id = 0x3d3;

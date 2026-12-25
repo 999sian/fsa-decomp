@@ -182,7 +182,7 @@ void* GetAreaManager(void);
 void fn_802D79E8(void* mgr, u32 a, void* b, f32 x, f32 y);
 void fn_80134DE4(void* game, s32 a, void* b);
 u8 fn_802258D4(JGeometry::TVec3<f32>* pos, u32 id);
-u8 fn_80225614(JGeometry::TVec3<f32>* pos, u32 id);
+u8 Tile_IsShallowWater(JGeometry::TVec3<f32>* pos, u32 id);
 
 void fn_80221C18(void* this_) {
     fn_80221210(this_);
@@ -279,7 +279,7 @@ void fn_80221C4C(void* this_) {
             SpawnParticleEffect(p->mRoomId, &pos, 0x23d, 5.0f, 0, 0, 0, 0, 1);
             SpawnParticleEffect(p->mRoomId, &pos, 0x23e, 2.0f, 0, 0, 0, 0, 1);
             SpawnParticleEffect(p->mRoomId, &pos, 0x23f, 2.0f, 0, 0, 0, 0, 1);
-            if (fn_802258D4(&pos, p->mRoomId) || fn_80225614(&pos, p->mRoomId)) {
+            if (fn_802258D4(&pos, p->mRoomId) || Tile_IsShallowWater(&pos, p->mRoomId)) {
                 SpawnParticleEffect(p->mRoomId, &pos, 0x3d0, 2.0f, 0, 0, 0, 0, 1);
             } else {
                 SpawnParticleEffect(p->mRoomId, &pos, 0x3cf, 2.0f, 0, 0, 0, 0, 1);

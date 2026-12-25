@@ -36,7 +36,7 @@ extern "C" s32 fn_802255F4(f32* pos, s32 room) {
 return IsFootstepEffectTileAt(pos, room);
 }
 
-extern "C" BOOL fn_80225614(f32* pos, s32 room) {
+extern "C" BOOL Tile_IsShallowWater(f32* pos, s32 room) {
     struct TileRect { f32 x0, y0, x1, y1; };
     struct TileStageMap {
         u8 pad[0x60];
