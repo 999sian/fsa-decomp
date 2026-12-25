@@ -3255,7 +3255,7 @@ extern "C" void fn_8025DACC(u8* p) {
         direction = V3(p, 8) - V3(p, 0x14);
         direction.normalize();
         s32 i;
-        dashCheckRing8025_v7(p, offset, i);
+        dashCheckRing8025_v8(p, offset, i);
     }
     fn_80268B3C(p);
     if (U8(p, 0x3fa) >= 10) {
