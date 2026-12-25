@@ -2030,7 +2030,7 @@ extern "C" f32 fn_80381560(u8 type, s32 num, f32 scale)
 
 #pragma dont_inline on
 #pragma opt_loop_invariants off
-extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
+extern "C" f32 FormatChoiceMessage(char* out, u32 id, int num, char* out2, char* out3) {
     f32 lw[10];
     char padbuf[0x10];
     s32 len;

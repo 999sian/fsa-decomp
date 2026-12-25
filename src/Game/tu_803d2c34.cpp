@@ -222,7 +222,7 @@ void fn_80440EE8(void*);
 extern void* lbl_8053AED8;
 extern struct MCGrc { u8 pad[0x10]; const J2DGrafContext* ctx; }* lbl_8053AB10;
 BOOL MsgWindow_Open(void*, s32, s32, u8*);
-void fn_80382B48(char* dst, u32 id, s32 a, char* yes, char* no);
+void FormatChoiceMessage(char* dst, u32 id, s32 a, char* yes, char* no);
 void fn_8037EB0C(f32* a, f32* b, f32* c, f32* d, u8* e);
 void fn_804310CC(void*);
 void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
@@ -598,7 +598,7 @@ void fn_803D4DB0(MemCardMenu* self) {
                 strcpy(self->f10->getStringPtr(), "");
             } else {
                 char* title = ((J2DTextBox*)self->screen->search('Tyes01'))->getStringPtr();
-                fn_80382B48(self->f88, self->f50, 0, title, ((J2DTextBox*)self->screen->search('Tno01'))->getStringPtr());
+                FormatChoiceMessage(self->f88, self->f50, 0, title, ((J2DTextBox*)self->screen->search('Tno01'))->getStringPtr());
                 m = self->f50;
                 if (m == 0x6f || m == 0x72 || m == 0x76 || m == 0x7b || m == 0x7d || m == 0x82 || m == 0x86 || m == 0x87) {
                     f32 a, c, b, d;
