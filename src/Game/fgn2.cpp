@@ -1084,7 +1084,7 @@ extern "C" void fn_80187530(char* this_) {
             fn_8018A5C8(*(char**)(this_ + 0x304), *(f32*)(this_ + 0x290));
         }
         if (fn_801F2B7C(this_, -100, -1, 1)) {
-            e = *(void**)(this_ + 0x2f4);
+            void* e = *(void**)(this_ + 0x2f4);
             if (e != 0) {
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
                 *(void**)(this_ + 0x2f4) = 0;
