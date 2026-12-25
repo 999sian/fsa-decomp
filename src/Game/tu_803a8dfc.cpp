@@ -2567,6 +2567,24 @@ static inline f32 IntroPanelY(Menu_Intro* p, const f32 offset) {
     return p->y420 - 40.0f + offset;
 }
 
+static inline f32 IntroPanelX(Menu_Intro* p, const u64* tags) {
+    return p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
+}
+
+static inline void IntroMovePanel(Menu_Intro* p, const u64* tags, const f32 x, const f32 offset) {
+    p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
+}
+
+static inline void IntroMovePanelV(Menu_Intro* p, const u64* tags, f32 x, f32 offset) {
+    p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
+}
+
+static inline void IntroSlideOutAll(Menu_Intro* p, const f32 offset) {
+    for (s32 i = 0; i < p->count; i++) {
+        IntroMovePanel(p, sIntroPanelTags[i], IntroPanelX(p, sIntroPanelTags[i]), offset);
+    }
+}
+
 static inline void IntroSlideOut(Menu_Intro* p, const u64* tags, const f32& offset) {
     f32 x = p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
     p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
