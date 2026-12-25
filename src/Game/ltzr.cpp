@@ -445,28 +445,30 @@ static inline u8 ltzrTouches(char* p, s32 i) {
     return 0;
 }
 
+// LTZR: bobs once (a sine wobble of its height) whenever a player steps on or off it,
+// carries the players standing on it with its movement, and remembers who stands on it.
 extern "C" void Ltzr_UpdatePlayerContact(char* p) {
     if (*(u8*)(p + 0x2b0)) {
         *(u16*)(p + 0x2b2) += 0x800;
         *(f32*)(p + 0x10) = *(f32*)(p + 0x28) + JMath::sincosTable_.mTable[(u32)(*(u16*)(p + 0x2b2) & 0xffe0) >> 5].first;
         if (*(u16*)(p + 0x2b2) == 0) *(u8*)(p + 0x2b0) = 0;
     }
-    for (s32 i = 0; i < 4; i++) {
-        u8 hit = ltzrTouches(p, i);
-        if (fn_80233E40(i)) {
-            if ((fn_801F2740(p, -1) & (1 << i)) && (*(u32*)(p + 0x90) & 1)) {
-                fn_8022DC3C(i);
+    for (s32 player = 0; player < 4; player++) {
+        u8 onTop = ltzrTouches(p, player);
+        if (fn_80233E40(player)) {
+            if ((fn_801F2740(p, -1) & (1 << player)) && (*(u32*)(p + 0x90) & 1)) {
+                fn_8022DC3C(player);
             }
         } else {
-            if (hit && *(f32*)(p + 0x14) <= lbl_80542268) {
-                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+            if (onTop && *(f32*)(p + 0x14) <= lbl_80542268) {
+                Player_ApplyPlatformMove(player, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
             }
-            if (GetPlayerPosition(i)[2] > *(f32*)(p + 0x14)) hit = 0;
-            if (hit != *(u8*)(p + 0x2ac + i)) {
+            if (GetPlayerPosition(player)[2] > *(f32*)(p + 0x14)) onTop = 0;
+            if (onTop != *(u8*)(p + 0x2ac + player)) {
                 SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8054229C, 0x54e, -1, -2, 0, 0, 1);
                 *(u8*)(p + 0x2b0) = 1;
             }
-            *(u8*)(p + 0x2ac + i) = hit;
+            *(u8*)(p + 0x2ac + player) = onTop;
         }
     }
 }
