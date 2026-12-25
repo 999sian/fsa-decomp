@@ -2123,6 +2123,10 @@ extern "C" s32 Game_CountActivePlayers(void* p);
 extern u8 lbl_8053ACD8;
 #pragma opt_lifetimes on
 #pragma opt_propagation on
+// Per-frame update of the message manager: updates each active player's message window,
+// scrolls the banner text and closes it when its time runs out or a player it belongs to
+// presses button 0x100, runs the minute timer that drives room switch bea, and clears
+// the per-player flags of this frame.
 extern "C" void MsgMgr_Update() {
     s32 i;
     s32 j;
@@ -2162,23 +2166,23 @@ extern "C" void MsgMgr_Update() {
         if (gMsgMgr->be9 == 1 && gMsgMgr->w44 < 360000) {
             gMsgMgr->w44++;
         }
-        Mgr* m = gMsgMgr;
-        s32 t = m->w44;
-        s32 h = t / 3600;
-        s32 mn = (t / 60) % 60;
-        if (mn == 0) {
-            mn = 1;
+        Mgr* mgr = gMsgMgr;
+        s32 frames = mgr->w44;
+        s32 hours = frames / 3600;
+        s32 minutes = (frames / 60) % 60;
+        if (minutes == 0) {
+            minutes = 1;
         }
-        if (mn + h * 60 > m->w48) {
-            if (m->beb) {
-                if (!isRoomSwitchSet(fn_802D6A9C(), m->bea)) {
-                    t = gMsgMgr->bea;
-                    fn_802D8050(fn_802D6A9C(), t, 1, 0xff);
+        if (minutes + hours * 60 > mgr->w48) {
+            if (mgr->beb) {
+                if (!isRoomSwitchSet(fn_802D6A9C(), mgr->bea)) {
+                    frames = gMsgMgr->bea;
+                    fn_802D8050(fn_802D6A9C(), frames, 1, 0xff);
                 }
             } else {
-                if (isRoomSwitchSet(fn_802D6A9C(), m->bea) == 1) {
-                    t = gMsgMgr->bea;
-                    fn_802D8050(fn_802D6A9C(), t, 0, 0xff);
+                if (isRoomSwitchSet(fn_802D6A9C(), mgr->bea) == 1) {
+                    frames = gMsgMgr->bea;
+                    fn_802D8050(fn_802D6A9C(), frames, 0, 0xff);
                 }
             }
         }
