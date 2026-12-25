@@ -407,11 +407,10 @@ extern "C" void fn_80187530(char* this_) {
         {
         s32 flags;
         i = 1;
-        flags = 0x10;
         while (i < 4) {
-            s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, flags | 1, -1, -1);
+            s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, (i << 4) | 1, -1, -1);
             if (h < 0) continue;
-            o = fn_8015445C(h);
+            char* o = fn_8015445C(h);
             if (o == 0) continue;
             if (fn_8018A5B0(o) != 1) continue;
             lbl_8053AB7C++;
