@@ -12,7 +12,7 @@ public:
 #include "Game/ItemBase.h"
 extern "C" unsigned char sincosTable___5JMath[];
 extern "C" void* lbl_8053AB10;
-extern "C" u32 lbl_8053A1B8[2];
+extern "C" u32 gFormationLiftTextures[2];
 extern "C" char lbl_804724E0[];
 extern "C" void fn_802F745C(void*, const void*, void*, DrawRec*);
 #include "JSystem/JMath/JMath.h"
@@ -822,7 +822,7 @@ extern "C" void FormationLift_Draw(u8* self)
     rec.b1d = -2;
     rec.b25 = 1;
     if ((s32)(*(u32*)(self + 0x90) & 0x7f) == 1) rec.b24 = 1;
-    u32 resource = lbl_8053A1B8[*(u32*)(self + 0x90) & 0x7f];
+    u32 resource = gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f];
     if (*(s32*)(self + 4) < 8) {
         void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', resource);
         fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, texture, &rec);
@@ -1124,10 +1124,10 @@ extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
     return 0;
 }
 
-extern "C" u32 lbl_8053A1B8[2];
-extern "C" u32 lbl_8053A1B8[2];
+extern "C" u32 gFormationLiftTextures[2];
+extern "C" u32 gFormationLiftTextures[2];
 extern "C" void fn_8035B0E0(u8* self) {
-    *(void**)(self + 0x234) = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_8053A1B8[*(u32*)(self + 0x90) & 0x7f]);
+    *(void**)(self + 0x234) = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f]);
     ((JGeometry::TBox2f*)(self + 0x60))->set(-(*(u16**)(self + 0x234))[1] / 2, -(*(u16**)(self + 0x234))[2] / 2, (*(u16**)(self + 0x234))[1] / 2, (*(u16**)(self + 0x234))[2] / 2);
     *(s32*)(self + 0x108) = 0;
     *(s16*)(self + 0x230) = 0;
