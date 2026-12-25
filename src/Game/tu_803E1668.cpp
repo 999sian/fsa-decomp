@@ -3186,7 +3186,7 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
         *(void**)(self + 0x48 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(dataAnm);
         (*(J2DPane**)(self + 0x18 + i * 4))->search(0x4e554c4c5f303031ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x38 + i * 4));
         (*(J2DPane**)(self + 0x28 + i * 4))->search(0x4e64617461793030ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x48 + i * 4));
-        MENU_PANE_803EE(8, *playerNames)->hide();
+        MENU_PANE_803EE(8, playerNames[i])->hide();
         *(s32*)(self + 0x230 + i * 4) = 0;
         *(s32*)(self + 0x240 + i * 4) = 0;
     }
