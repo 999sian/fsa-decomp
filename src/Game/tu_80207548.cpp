@@ -181,8 +181,8 @@ extern "C" s32 RandomInt(s32 n);
 extern char* lbl_8053AAF8;
 extern const u8 lbl_8053F8C8[4];
 
-// Removes v from the first `count` entries of pool; returns whether it was there.
-static inline bool tu80207548_removeFromPool(s32* pool, s32 count, s32 v) {
+// Removes v from the first `count` entries of pool, shrinking count when it was there.
+static inline void tu80207548_removeFromPool(s32* pool, s32& count, s32 v) {
     bool found = false;
     s32* q = pool;
     if (count > 0) {
@@ -195,8 +195,10 @@ static inline bool tu80207548_removeFromPool(s32* pool, s32 count, s32 v) {
                 q[-1] = *q;
             }
         }
+        if (found) {
+            count--;
+        }
     }
-    return found;
 }
 
 extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
