@@ -70,7 +70,9 @@ static inline s32 Swdl_isCleared() {
     if(room<0 || room>7) return 0;
     if(layer<0 || layer>3) return 0;
     return (*(u32*)(gSaveSlots + 0x28 + 200**(s32*)(gSaveSlots+0x10)) & (1 << (room*4+layer))) != 0;
-}extern "C" void fn_802F0330(u8* p) {
+}
+
+extern "C" void fn_802F0330(u8* p) {
     JGeometry::TVec3<f32> pos;
     s32 i;
     register u8* self = p;
