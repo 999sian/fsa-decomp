@@ -2268,7 +2268,7 @@ void fn_802771C8(char* p) {
     killEmitter(p, 0x1370);
 }
 extern "C" {
-void fn_802808E8(char*, f32);
+void Player_WalkWithStick(char*, f32);
 u16 getMapCellType(void*, void*);
 void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 }
@@ -2280,7 +2280,7 @@ void fn_80277220(char* player) {
     F32(player, 0x358) = 0.0f;
     JMathInlineVEC::PSVECAdd((Vec*)(player + 8), (Vec*)(player + 0x350), (Vec*)(player + 8));
     if (F32(player, 0x10) <= 0.0f) {
-        fn_802808E8(player, 1.5f);
+        Player_WalkWithStick(player, 1.5f);
     }
     U8(player, 0x3fc)++;
     if (U8(player, 0x3fc) >= 20) {
@@ -2776,9 +2776,9 @@ void fn_80277F98(char* p) {
                 box[2] += F32(p, 0x8);
                 box[3] += F32(p, 0xc);
                 if (fn_80247330(p) < lbl_8054028C) {
-                    fn_802808E8(p, lbl_805402A4);
+                    Player_WalkWithStick(p, lbl_805402A4);
                 } else {
-                    fn_802808E8(p, lbl_80540300);
+                    Player_WalkWithStick(p, lbl_80540300);
                 }
                 for (s32 i = 0; i < 4; i++) {
                     if (i != S32(p, 0x4) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) &&
@@ -2790,7 +2790,7 @@ void fn_80277F98(char* p) {
                 }
                 S32(p, 0xd0c) = 0x12;
             } else {
-                fn_802808E8(p, lbl_80540300);
+                Player_WalkWithStick(p, lbl_80540300);
             }
         }
         if (hitAnySlot((char*)PTR(p, 0xbf0))) {
@@ -3834,7 +3834,7 @@ void fn_8027BE74(char* p) {
             F32(p, 0x34c) = 1.5f;
             PlayPlayerSound(p, 0x10002);
         } else {
-            fn_802808E8(p, 1.125f);
+            Player_WalkWithStick(p, 1.125f);
         }
         Player_TryStartAttack(p);
         fn_80274CB8(p);
@@ -4168,7 +4168,7 @@ void fn_80279824(char* player) {
         landState(player);
     } else {
         if (F32(player, 0x10) <= 0.0f) {
-            fn_802808E8(player, 1.5f);
+            Player_WalkWithStick(player, 1.5f);
         }
         landState(player);
     }

@@ -141,7 +141,7 @@ extern "C" void fn_80230D80(s32, JGeometry::TVec3<f32>*);
 extern "C" s32 fn_8023EF50(s32);
 extern "C" u8 isSamePlayerGroup(s32, u32);
 extern "C" void fn_80230C6C(s32);
-extern "C" void fn_802808E8(char*, f32);
+extern "C" void Player_WalkWithStick(char*, f32);
 extern "C" void fn_8027EB04(char*);
 extern "C" void Player_GetFormationTarget(char*, JGeometry::TVec3<f32>*);
 extern "C" u8 fn_8022C13C(s32);
@@ -2104,7 +2104,7 @@ play16:
     }
     if (isCarriedByPlayer(p)) {
         if (Player_IsBeingCarried(S32(p, 0xd70))) {
-            fn_802808E8(p, lbl_805401E4);
+            Player_WalkWithStick(p, lbl_805401E4);
             fn_8027EB04(p);
             updateCarrySnap(p);
         } else {
@@ -2113,7 +2113,7 @@ play16:
         }
     } else if (actor) {
         if (S32(actor, 0x1a4) == 0) {
-            fn_802808E8(p, lbl_805401E8);
+            Player_WalkWithStick(p, lbl_805401E8);
             fn_8027EB04(p);
             updateCarrySnap(p);
         } else {

@@ -943,7 +943,7 @@ void fn_802804E0(char* player) {
     VEC(player, 0x8) += VEC(player, 0x344);
 }
 
-void fn_802808E8(char* p, f32 f) {
+void Player_WalkWithStick(char* p, f32 f) {
     JGeometry::TVec3<f32> tmp;
     f32 a = f;
     f32 b = f;
@@ -2774,7 +2774,7 @@ void fn_8028538C(char* p) {
     }
     Player_TryStartAttack(p);
     if (Player_GetFormation(p) == 5 && U8(PTR(p, 0xbf0), 0xb4) != 0) {
-        fn_802808E8(p, lbl_80540378);
+        Player_WalkWithStick(p, lbl_80540378);
     } else if (S32(p, 0x122c) <= 0) {
         JGeometry::TVec3<f32> diff;
         JGeometry::TVec3<f32> dir;
@@ -2818,7 +2818,7 @@ u32 fn_8022C52C(s32, s32);
 f32 fn_8022C6AC(s32);
 f32 fn_8022CFE8(s32);
 s32 GetPlayerRoom(s32);
-void fn_802808E8(char*, f32);
+void Player_WalkWithStick(char*, f32);
 void fn_8027EEB4(char*);
 void fn_80261480(char*);
 s32 fn_80240888(char*);
@@ -2844,7 +2844,7 @@ void fn_80285690(char* p) {
             }
         }
     }
-    fn_802808E8(p, lbl_80540378);
+    Player_WalkWithStick(p, lbl_80540378);
     fn_8027EB04(p);
     fn_8027EEB4(p);
     fn_80261480(p);

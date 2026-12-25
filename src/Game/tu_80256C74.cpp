@@ -106,7 +106,7 @@ u32 fn_80246B10(void*, u32);
 f32 fn_80246F28(void*);
 f32 fn_80247330(void*);
 f32 fn_8024712C(void*);
-void fn_802808E8(void*, f32);
+void Player_WalkWithStick(void*, f32);
 u8 fn_80247594(void*, s32);
 void fn_8030EA00(void);
 void fn_8043D67C(void*, s32, s32, s32);
@@ -1319,7 +1319,7 @@ extern "C" void fn_80259830(u8* p0) {
             BOX(p,0x580).set(box);break;
         }
         if (U8(p, 0xb84) != 0) {
-            fn_802808E8(p, lbl_80540124);
+            Player_WalkWithStick(p, lbl_80540124);
             if (tu8025_eq3(p+8,p+0x14,lbl_805400D8 * *(f32*)__float_epsilon)) {
                 U8(p, 0x3f8) = 0;
             } else {
@@ -1506,7 +1506,7 @@ extern "C" void fn_8025A15C(u8* p) {
             break;
         }
         if (U8(p, 0xb84) != 0) {
-            fn_802808E8(p, lbl_80540124);
+            Player_WalkWithStick(p, lbl_80540124);
             if (tu8025_eq3(p + 0x8, p + 0x14, lbl_805400D8 * *(f32*)__float_epsilon)) {
                 U8(p, 0x3f8) = 0;
             } else {
@@ -2156,7 +2156,7 @@ extern "C" void fn_8025BEB0(u8* p) {
                 F32(p, 0x34c) = lbl_80540144;
                 PlayPlayerSound(p, 0x10002);
             } else {
-                fn_802808E8(p, lbl_80540124);
+                Player_WalkWithStick(p, lbl_80540124);
             }
             bool same = playerNearXY(V2(p,8), V2(p,0x14), lbl_805400D8 * *(f32*)__float_epsilon);
             if (same) {
@@ -2389,7 +2389,7 @@ extern "C" void fn_8025C894(u8* p) {
                 F32(p, 0x34c) = lbl_80540144;
                 PlayPlayerSound(p, 0x10002);
             } else {
-                fn_802808E8(p, lbl_80540124);
+                Player_WalkWithStick(p, lbl_80540124);
             }
             bool same = playerNearXY(V2(p,8), V2(p,0x14), lbl_805400D8 * *(f32*)__float_epsilon);
             if (same) {
