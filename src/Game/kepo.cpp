@@ -358,7 +358,6 @@ static inline int kepo_GetPadRoom(s32 i) {
 
 #pragma float_expressions on
 #pragma opt_propagation off
-#pragma opt_common_subs off
 extern "C" void fn_8021923C(u8* self) {
     void Kepo_SetState(u8* self, s32 state);
     void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
@@ -621,7 +620,7 @@ extern "C" void fn_8021923C(u8* self) {
         }
         break;
     }
-    bool play = false;
+    bool play = 0;
     if(*(s32*)(self+0x248)!=10) {
         if(kepo_IsTalkState(self)) play=true;
     }
