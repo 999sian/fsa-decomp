@@ -76,13 +76,8 @@ static inline void Slr3_StepTip(char* self, f32 stepX, f32 stepY) {
 }
 
 static inline void Slr3_FollowTarget(char* self) {
-    f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-    f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-    dx = std::fabsf(dx);
-    dy = std::fabsf(dy);
-    dx = 0.1f * dx;
-    dy = 0.1f * dy;
-    Slr3_StepTip(self, dx, dy);
+    Slr3_StepTip(self, 0.1f * std::fabsf(*(f32*)(self + 0x314) - *(f32*)(self + 0x320)),
+                 0.1f * std::fabsf(*(f32*)(self + 0x318) - *(f32*)(self + 0x324)));
 }
 
 /* Bring the tip's scale to `scale`; true once the tip is at its target. */
