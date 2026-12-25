@@ -1242,8 +1242,8 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EC70(&v, lbl_8053E370);
         fn_8017EB1C(lbl_8053E3F0);
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x254) = tbl->t7c[*(s32*)(this_ + 0x244)];
-            *(s32*)(this_ + 0x234) = tbl->ta0[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x254) = sSummon2Frames[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x234) = sSummon2Delays[*(s32*)(this_ + 0x244)];
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             if (*(s32*)(this_ + 0x244) > 8) {
                 *(s32*)(this_ + 0x244) = 0;
