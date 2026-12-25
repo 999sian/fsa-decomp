@@ -84,9 +84,7 @@ extern "C" void fn_802D9FF4(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
 extern "C" u8 fn_8022B7C4(s32);
 extern "C" void fn_80458F9C(void*,s32);
-inline s16 radToAngle(f32 rad) { return (s32)(rad * lbl_8053DC54); }
-inline s16 dirToAngle(f32 x, f32 y) { return (s32)(JMath::atanTable_.atan2_(x, y) * lbl_8053DC54); }
-inline s32 roomHandle(u8* p) { return *(s32*)(p + 0x198); }
+#pragma opt_propagation off
 extern "C" void fn_80179388(Actor* this_) {
  u8* p=(u8*)this_;
  s32 player=0;
