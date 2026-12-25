@@ -565,6 +565,9 @@ bool J2DWindowEx::setWhite(JUTColor white)
     return setBlackWhite(oldBlack, white);
 }
 
+// Sets the window frame's black/white tint on all four frame materials: a non-default
+// pair (not black 0 / white 0xFFFFFFFF) uses two TEV stages with those colours in
+// TEV colour registers 0 and 1, the default pair uses one stage.
 bool J2DWindowEx::setBlackWhite(JUTColor black, JUTColor white)
 {
     for (int i = 0; i < 4; i++) {
@@ -581,28 +584,28 @@ bool J2DWindowEx::setBlackWhite(JUTColor black, JUTColor white)
         return false;
     }
 
-    bool bVar1 = (black != 0 || white != 0xffffffff);
-    u8 uVar3 = bVar1 ? 2 : 1;
+    bool tinted = (black != 0 || white != 0xffffffff);
+    u8 stageNum = tinted ? 2 : 1;
     for (int i = 0; i < 4; i++) {
-        mFrameMaterials[i]->getTevBlock()->setTevStageNum(uVar3);
+        mFrameMaterials[i]->getTevBlock()->setTevStageNum(stageNum);
     }
-    setTevOrder(bVar1);
-    setTevStage(bVar1);
-    if (bVar1) {
-        J2DGXColorS10 color0;
-        J2DGXColorS10 color1;
-        color0.r = black.r;
-        color0.g = black.g;
-        color0.b = black.b;
-        color0.a = black.a;
-        color1.r = white.r;
-        color1.g = white.g;
-        color1.b = white.b;
-        color1.a = white.a;
+    setTevOrder(tinted);
+    setTevStage(tinted);
+    if (tinted) {
+        J2DGXColorS10 blackColor;
+        J2DGXColorS10 whiteColor;
+        blackColor.r = black.r;
+        blackColor.g = black.g;
+        blackColor.b = black.b;
+        blackColor.a = black.a;
+        whiteColor.r = white.r;
+        whiteColor.g = white.g;
+        whiteColor.b = white.b;
+        whiteColor.a = white.a;
 
         for (int i = 0; i < 4; i++) {
-            mFrameMaterials[i]->getTevBlock()->setTevColor(0, color0);
-            mFrameMaterials[i]->getTevBlock()->setTevColor(1, color1);
+            mFrameMaterials[i]->getTevBlock()->setTevColor(0, blackColor);
+            mFrameMaterials[i]->getTevBlock()->setTevColor(1, whiteColor);
         }
     }
     return true;
