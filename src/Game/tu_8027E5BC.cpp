@@ -2223,67 +2223,75 @@ void fn_80283D2C(char* p) {
 
 extern const f32 lbl_80540364, lbl_805403D4, lbl_805403DC, lbl_805403F8;
 void fn_80134DE4(void*, s32, s32);
-void Player_UpdateLeapFall(char* p) {
-    if (F32(p, 0x10) >= lbl_80540360) {
-        VEC(p, 8).add(VEC(p, 8), VEC(p, 0x344));
+// Player state 56: a leap through the air. Moves by the velocity (+0x344) while above
+// the ground and applies gravity to the height velocity (+0x34C), gentler and capped
+// during a big leap (+0x43F/+0x441). On touching down the player is pushed back up to
+// the ledge (+0x328) if it fell short during a big leap; otherwise it lands (state 0,
+// or 8 when +0xCAD is 1), and a big leap's landing spawns four dust effects (smaller
+// unless +0x440) and calls fn_80134DE4(lbl_8053AAF8, 1, 0). Plays a sound while falling
+// when +0x440 is set.
+void Player_UpdateLeapFall(char* player) {
+    if (F32(player, 0x10) >= lbl_80540360) {
+        VEC(player, 8).add(VEC(player, 8), VEC(player, 0x344));
     }
-    if (U8(p, 0x43f) || U8(p, 0x441)) {
-        if (F32(p, 0x34c) >= lbl_805403DC) {
-            F32(p, 0x34c) -= lbl_805403F8;
-            if (F32(p, 0x34c) < lbl_805403DC) {
-                F32(p, 0x34c) = lbl_805403DC;
+    if (U8(player, 0x43f) || U8(player, 0x441)) {
+        if (F32(player, 0x34c) >= lbl_805403DC) {
+            F32(player, 0x34c) -= lbl_805403F8;
+            if (F32(player, 0x34c) < lbl_805403DC) {
+                F32(player, 0x34c) = lbl_805403DC;
             }
         }
     } else {
-        F32(p, 0x34c) -= lbl_80540398;
+        F32(player, 0x34c) -= lbl_80540398;
     }
-    if (F32(p, 0x10) <= 0.0f) {
-        if ((U8(p, 0x43f) || U8(p, 0x441)) && F32(p, 0xc) < F32(p, 0x328)) {
-            F32(p, 0xc) += F32(p, 0x328) - F32(p, 0xc);
-            F32(p, 0x10) = lbl_80540364;
+    if (F32(player, 0x10) <= 0.0f) {
+        if ((U8(player, 0x43f) || U8(player, 0x441)) && F32(player, 0xc) < F32(player, 0x328)) {
+            F32(player, 0xc) += F32(player, 0x328) - F32(player, 0xc);
+            F32(player, 0x10) = lbl_80540364;
         } else {
-            F32(p, 0x10) = 0.0f;
-            s32 flag = 0;
-            if (U8(p, 0xcad) == 1) {
-                flag = 8;
+            F32(player, 0x10) = 0.0f;
+            s32 landState = 0;
+            if (U8(player, 0xcad) == 1) {
+                landState = 8;
             }
-            U8(p, 0x124d) = 0;
-            if (Player_RequestState(p, flag) && U8(p, 0x43f)) {
-                JGeometry::TVec3<f32> pos = VEC(p, 8);
+            U8(player, 0x124d) = 0;
+            if (Player_RequestState(player, landState) && U8(player, 0x43f)) {
+                JGeometry::TVec3<f32> pos = VEC(player, 8);
                 pos.y += lbl_805403D4;
-                void* a = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x4f3, -1, 0, 0, 0, 1, lbl_8054036C);
-                void* b = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x4f4, 0, 0, 0, 0, 1, lbl_8054036C);
-                void* c = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x4f5, 0, 0, 0, 0, 1, lbl_8054036C);
-                void* d = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x4f6, 0, 0, 0, 0, 1, lbl_8054036C);
-                if (!U8(p, 0x440)) {
-                    F32(a, 0x98) = lbl_8054037C;
-                    F32(a, 0x9c) = lbl_8054037C;
-                    F32(a, 0xa0) = lbl_8054037C;
-                    F32(a, 0xb0) = lbl_8054037C;
-                    F32(a, 0xb4) = lbl_8054037C;
-                    F32(b, 0x98) = lbl_8054037C;
-                    F32(b, 0x9c) = lbl_8054037C;
-                    F32(b, 0xa0) = lbl_8054037C;
-                    F32(b, 0xb0) = lbl_8054037C;
-                    F32(b, 0xb4) = lbl_8054037C;
-                    F32(c, 0x98) = lbl_8054037C;
-                    F32(c, 0x9c) = lbl_8054037C;
-                    F32(c, 0xa0) = lbl_8054037C;
-                    F32(c, 0xb0) = lbl_8054037C;
-                    F32(c, 0xb4) = lbl_8054037C;
-                    F32(d, 0x98) = lbl_8054037C;
-                    F32(d, 0x9c) = lbl_8054037C;
-                    F32(d, 0xa0) = lbl_8054037C;
-                    F32(d, 0xb0) = lbl_8054037C;
-                    F32(d, 0xb4) = lbl_8054037C;
+                void* dust0 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f3, -1, 0, 0, 0, 1, lbl_8054036C);
+                void* dust1 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f4, 0, 0, 0, 0, 1, lbl_8054036C);
+                void* dust2 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f5, 0, 0, 0, 0, 1, lbl_8054036C);
+                void* dust3 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f6, 0, 0, 0, 0, 1, lbl_8054036C);
+                if (!U8(player, 0x440)) {
+                    // Scale the emitters down.
+                    F32(dust0, 0x98) = lbl_8054037C;
+                    F32(dust0, 0x9c) = lbl_8054037C;
+                    F32(dust0, 0xa0) = lbl_8054037C;
+                    F32(dust0, 0xb0) = lbl_8054037C;
+                    F32(dust0, 0xb4) = lbl_8054037C;
+                    F32(dust1, 0x98) = lbl_8054037C;
+                    F32(dust1, 0x9c) = lbl_8054037C;
+                    F32(dust1, 0xa0) = lbl_8054037C;
+                    F32(dust1, 0xb0) = lbl_8054037C;
+                    F32(dust1, 0xb4) = lbl_8054037C;
+                    F32(dust2, 0x98) = lbl_8054037C;
+                    F32(dust2, 0x9c) = lbl_8054037C;
+                    F32(dust2, 0xa0) = lbl_8054037C;
+                    F32(dust2, 0xb0) = lbl_8054037C;
+                    F32(dust2, 0xb4) = lbl_8054037C;
+                    F32(dust3, 0x98) = lbl_8054037C;
+                    F32(dust3, 0x9c) = lbl_8054037C;
+                    F32(dust3, 0xa0) = lbl_8054037C;
+                    F32(dust3, 0xb0) = lbl_8054037C;
+                    F32(dust3, 0xb4) = lbl_8054037C;
                 }
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
             }
         }
     }
-    if (U8(p, 0x440) && F32(p, 0x34c) < lbl_80540360) {
-        PlayPlayerSound(p, 0x1000d);
-        PlayPlayerSound(p, 0x2003e);
+    if (U8(player, 0x440) && F32(player, 0x34c) < lbl_80540360) {
+        PlayPlayerSound(player, 0x1000d);
+        PlayPlayerSound(player, 0x2003e);
     }
 }
 
