@@ -381,7 +381,7 @@ extern "C" u8 fn_8022F9E4(s32 idx, void* a, s32 b, s32 c);
 extern "C" void fn_801F31C4(void* self, void* buf);
 extern "C" void fn_801CE0A4(void* self, s32 param);
 extern "C" void fn_8020FADC(void* self);
-extern "C" void fn_802051AC(char* this_, int param_2) {
+extern "C" void Tzok_Update(char* this_, int param_2) {
     char* p = this_;
     s32 room;
     bool bVar1;
