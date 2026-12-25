@@ -2825,24 +2825,8 @@ static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const 
     f32 length=line.dir.squared(), projection=line.dir.dot(delta), distance=delta.squared();
     f32 squared=(length*distance-projection*projection)/length;
     if(squared<=0.0f) return squared;
-    f32 estimate=__frsqrte(squared);
-    f32 inv=3.0f-squared*(estimate*estimate);
-    inv=0.5f*estimate*inv;
-    return squared*inv;
-}
-static inline f32 WarpInvSqrt802F(f32 x) {
-    if(x<=0.0f) return x;
-    f32 estimate=__frsqrte(x);
-    f32 inv=3.0f-x*(estimate*estimate);
-    inv=0.5f*estimate*inv;
-    return inv;
-}
-static inline f32 WarpNormalize802F(JGeometry::TVec3<f32>& vec) {
-    f32 squared=vec.squared();
-    if(squared<=JGeometry::TUtilf::epsilon()) return 0.0f;
-    f32 inv=WarpInvSqrt802F(squared);
-    vec.scale(inv);
-    return inv*squared;
+    f32 inv=__frsqrte(squared);
+    return squared*(0.5f*inv*(3.0f-squared*(inv*inv)));
 }
 #pragma dont_inline on
 extern "C" f32 lbl_805415FC, lbl_80541600, lbl_80541604, lbl_80541608, lbl_8054160C, lbl_805415DC;
