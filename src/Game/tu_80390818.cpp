@@ -149,6 +149,38 @@ static inline void Tu80390818_release2(s32 id) {
     }
 }
 
+static inline s32 Tu80390818_getHandle(Tu80390818_Sub* s, s32 i) {
+    return s->m180[i];
+}
+static inline void Tu80390818_clearHandle(Tu80390818_Sub* s, s32 i) {
+    s->m180[i] = -1;
+}
+static inline s32 Tu80390818_clearAll(Tu80390818* t) {
+    for (s32 i = 0; i < 4; i++) {
+        s32 id = Tu80390818_getHandle(t->m48, i);
+        if (id >= 0) {
+            if (Tu80390818_isShared() == true) {
+                u8* a = Tu80390818_getActor(id);
+                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
+                    return 0;
+                }
+            }
+            Tu80390818_clearHandle(t->m48, i);
+        }
+        id = Tu80390818_getHandle(t->m4C, i);
+        if (id >= 0) {
+            if (Tu80390818_isShared() == true) {
+                u8* a = Tu80390818_getActor(id);
+                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
+                    return 0;
+                }
+            }
+            Tu80390818_clearHandle(t->m4C, i);
+        }
+    }
+    return 1;
+}
+
 extern "C" s32 fn_803908D0(Tu80390818* t) {
     for (s32 i = 0; i < 4; i++) {
         s32 id = t->m48->m180[i];
