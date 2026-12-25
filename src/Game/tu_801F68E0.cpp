@@ -980,11 +980,11 @@ static inline s32 getCountU(ActorPool* pool) {
     u8* base = (u8*)pool;
     return *(s32*)(base + 0x1008);
 }
-static inline s32 countVal(s32 count) {
-    return count;
+static inline u32 countVal(ActorPool* pool) {
+    return pool->mCount;
 }
-static inline s32 countRef(const s32& count) {
-    return count;
+static inline int countRef(ActorPool* pool) {
+    return pool->mCount;
 }
 static inline u8 areaKindOf(u8* base, s32 param) {
     return base[param + 0x131df];
