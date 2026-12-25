@@ -289,7 +289,6 @@ static inline void nwokAddOwnRect(u8* self,JGeometry::TBox2f* box) {
 }
 #pragma opt_propagation reset
 
-#include "Game/Nwok.h"
 
 /* The player with the most chickens, a random one of them when several do. */
 static inline s32 nwokBestPlayer(NwokActor* self, s32* choices) {
