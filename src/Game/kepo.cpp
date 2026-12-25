@@ -422,8 +422,7 @@ static inline bool kepo_IsPlayerInBox(u8* self) {
         if (!fn_801D0B44(self, i)) continue;
         if (IsPlayerLinked(i)) room = GetPlayerLinkTargetIndex(i);
         else room = fn_8030AAF4(i);
-        room = fn_80309D6C(lbl_8053AD30, room, 0x100);
-        if (room == 0) continue;
+        if (fn_80309D6C(lbl_8053AD30, room, 0x100) == 0) continue;
         ay = lbl_8046A640[fn_80230CFC(i) * 2 + 1];
         ax = lbl_8046A640[fn_80230CFC(i) * 2];
         f32* playerPos = (f32*)GetPlayerPosition(i);
