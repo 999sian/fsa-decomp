@@ -4184,23 +4184,6 @@ extern "C" s32 lbl_8048C8EC[];
 #pragma opt_common_subs off
 #pragma opt_propagation on
 #pragma opt_lifetimes on
-static inline void menuRefreshRoomSlots(u8* self, s32* out){
- s32 i=*(s32*)(self+0x340)*4;
- u8* p=self+*(s32*)(self+0x340)*16;
- const u64* tags=(const u64*)(lbl_8048C2F8+*(s32*)(self+0x340)*64);
- s32 room;
- for(;i<(room=*(s32*)(self+0x340))*4+4;p+=4,tags+=2,i++){
- if(*(u32*)(self+0x38c)&(1<<i)){
- if(fn_804045F8(self,room)){
- fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
- fn_804023D0(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
- }else if(i!=lbl_8048C8EC[room]&&(u8)fn_80404074(self,i/4,i%4,out)==0){
- fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
- fn_804023D0(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
- }
- }
- }
-}
 extern "C" void fn_8040732C(u8* self){
 u8* p;
 s32 i;
