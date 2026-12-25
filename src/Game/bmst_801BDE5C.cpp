@@ -165,20 +165,23 @@ extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
+/* BMST (bomb launcher) update: room switches show/hide it (flag 0x2000 in 0x230); while shown,
+ * it waits (0), circles its orb (1) until the orb points at a player in range, charges (2),
+ * then fires a bomb and cools down (3). 0x248 = state, 0x24C = frames in state, 0x250 = wait time. */
 extern "C" void fn_801BE3BC(char* this_) {
-    s16 base;
+    s16 orbAngle;
     s32 i;
-    s32 found;
+    s32 target;
     if (*(u32*)(this_ + 0x230) & 0x2000) {
-        s32 id = *(s32*)(this_ + 0x2b0);
-        if (id != 0 && isRoomSwitchSet(fn_802D6A9C(), id)) {
+        s32 showSwitch = *(s32*)(this_ + 0x2b0);
+        if (showSwitch != 0 && isRoomSwitchSet(fn_802D6A9C(), showSwitch)) {
             *(u32*)(this_ + 0x230) &= ~0x2000;
             Bmst_SetState(this_, 0);
         }
     }
     if (!(*(u32*)(this_ + 0x230) & 0x2000)) {
-        s32 id = *(s32*)(this_ + 0x2b4);
-        if (id != 0 && isRoomSwitchSet(fn_802D6A9C(), id)) {
+        s32 hideSwitch = *(s32*)(this_ + 0x2b4);
+        if (hideSwitch != 0 && isRoomSwitchSet(fn_802D6A9C(), hideSwitch)) {
             *(u32*)(this_ + 0x230) |= 0x2000;
         }
     }
@@ -202,24 +205,25 @@ extern "C" void fn_801BE3BC(char* this_) {
         }
         *(s16*)(this_ + 0x2a8) += 0x100;
         if (*(s32*)(this_ + 0x24c) >= 30) {
-            found = -1;
+            target = -1;
+            /* the orb circles on a 10x6 ellipse; take its direction as a 16-bit angle */
             f32 rad = JMAAtan2Radian(10.0f * JMASSin(*(s16*)(this_ + 0x2a8)), 6.0f * JMASCos(*(s16*)(this_ + 0x2a8)));
             rad *= 10430.378f;
-            base = rad;
+            orbAngle = rad;
             for (i = 0; i < 4; i++) {
                 if (fn_801D08B4(this_, i, this_ + 0xc, 16.0f * *(u8*)(this_ + 0x2ac))) {
                     f32 dy = GetPlayerPosition(i)->y - (-15.0f + *(f32*)(this_ + 0x10));
                     f32 dx = GetPlayerPosition(i)->x - *(f32*)(this_ + 0xc);
-                    f32 arad = JMAAtan2Radian(dx, dy);
-                    arad *= 10430.378f;
-                    f32 d = __fabsf((f32)(s16)(base - (s16)arad));
-                    if (0.000030517578f * d <= 0.02f) {
-                        found = i;
+                    f32 playerRad = JMAAtan2Radian(dx, dy);
+                    playerRad *= 10430.378f;
+                    f32 diff = __fabsf((f32)(s16)(orbAngle - (s16)playerRad));
+                    if (0.000030517578f * diff <= 0.02f) {
+                        target = i;
                         break;
                     }
                 }
             }
-            if (found >= 0) {
+            if (target >= 0) {
                 Bmst_SetState(this_, 2);
             }
         }
