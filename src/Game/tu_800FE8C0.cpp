@@ -23,7 +23,6 @@ static const u8 sOfs7[4] = {0, 1, 2, 1};
 static const u8 sSeq8[4] = {0x0C, 2, 0x3C, 0xFE};
 static const u8 sSeq9[2] = {0x19, 0xFE};
 
-// NonMatching: 99.8%, only r4/r5 swapped in the prologue (op load vs table base).
 // The original unit has no data of its own (file_status), but the code addresses these
 // tables as one pool (base + offset, then indexed loads), which only static data gives;
 // an extern struct folds the offsets into the loads (about 80%).
