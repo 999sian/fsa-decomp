@@ -5182,7 +5182,23 @@ static inline void playerTrackMotion(f32& acc, f32 motion) {
 }
 // The sharing mode of this player's group: 5 when it is alone.
 static inline s32 playerShareMode(char* p) {
-    if (countSharingH(p) <= 1) return 5;
+    s32 c = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (IsPlayerLinked(i)) {
+            if (S32(p, 0xd60) >= 0) {
+                s32 linked = S32(p, 0xd60);
+                if (linked == GetPlayerLinkTargetIndex(i)) c++;
+            } else {
+                s32 self = S32(p, 0x4);
+                if (self == GetPlayerLinkTargetIndex(i)) c++;
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    if (c <= 1) return 5;
     if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
     return S32(p, 0x120c);
 }
@@ -5335,12 +5351,12 @@ void Player_Update(char* p) {
         playerTrackMotion(x, motion.x);
         playerTrackMotion(y, motion.y);
     }
-    if ((x > lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x14) >= lbl_80540034) ||
-        (x < lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x14) <= lbl_80540034)) {
+    if ((x > 0.0f && F32((char*)PTR(p, 0xbf0), 0x14) >= 0.0f) ||
+        (x < 0.0f && F32((char*)PTR(p, 0xbf0), 0x14) <= 0.0f)) {
         pos.x += x - F32((char*)PTR(p, 0xbf0), 0x14);
     }
-    if ((y > lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x18) >= lbl_80540034) ||
-        (y < lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x18) <= lbl_80540034)) {
+    if ((y > 0.0f && F32((char*)PTR(p, 0xbf0), 0x18) >= 0.0f) ||
+        (y < 0.0f && F32((char*)PTR(p, 0xbf0), 0x18) <= 0.0f)) {
         pos.y += y - F32((char*)PTR(p, 0xbf0), 0x18);
     }
 }
