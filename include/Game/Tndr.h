@@ -36,7 +36,7 @@ struct TndrBehavior {
 
 enum {
     TNDR_FLAG_ORBIT_CLOCKWISE = 0x2000,
-    TNDR_FLAG_STATIONARY = 0x4000  // spawn parameter bit 31
+    TNDR_FLAG_INTANGIBLE = 0x4000  // spawn parameter bit 31: drawn see-through, no hit boxes
 };
 
 enum TndrState {
