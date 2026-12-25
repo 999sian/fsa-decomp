@@ -46,10 +46,6 @@ static inline void ezrySetFlags(u8* flags, u8 mask) {
     *flags |= mask;
 }
 
-static inline EzrySaveSlot* ezrySaveSlot() {
-    return (EzrySaveSlot*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8);
-}
-
 static inline void ezryFirstSighting() {
     if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
         u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
