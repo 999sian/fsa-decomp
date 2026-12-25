@@ -307,6 +307,11 @@ static inline s32 tfl2ClampTile(s32 v) {
     }
     return r;
 }
+// The room's rectangle in the world
+static inline JGeometry::TBox2f& tfl2RoomBox(s32 room) {
+    Tfl2RoomCfg* cfg = fn_802D6A9C();
+    return *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+}
 // Fills the platform's area of the room with `tile`
 static inline void tfl2FillTiles(u8* p, f32 x, s32 tile) {
     s32 room = *(s32*)(p + 0x4);
