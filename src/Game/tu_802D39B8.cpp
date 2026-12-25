@@ -3122,6 +3122,9 @@ static inline void setRoomTileValue(char* p, int i, u8 value) {
     int slot = i + 0x131DF;
     p[slot] = value;
 }
+static inline void setRoomByte(char* p, int offset, u8 value) {
+    p[offset] = value;
+}
 extern "C" void fn_802DD808(char* p) {
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
     fn_802DEE2C();
