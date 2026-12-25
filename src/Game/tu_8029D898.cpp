@@ -355,16 +355,12 @@ static inline s32 NextTileRow(s32 tile) {
     return next;
 }
 
-// Same as PutTileBlock, for the lower layer.
-static inline void PutTileBlockLower(u32 room, s32 startTile, const u16* src) {
-    s32 i;
-    const u16* cursor;
-    u32 dstRoom = room;
-    u16 value;
-    const u16* row = src;
-    s32 column;
-    s32 j;
+// Same as PutTileBlock, with the caller's counters.
+static inline void PutTileBlockLower(u32 room, s32 startTile, const u16* src, s32& i, s32& j, s32& column) {
     s32 rowTile = startTile;
+    const u16* row = src;
+    const u16* cursor;
+    u16 value;
 
     for (i = 0; i < 4; i++) {
         column = rowTile;
@@ -372,7 +368,7 @@ static inline void PutTileBlockLower(u32 room, s32 startTile, const u16* src) {
         for (j = 0; j < 4; j++) {
             value = *cursor;
             fn_802D782C(GetAreaManager(), 1);
-            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), dstRoom, column, value);
+            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, column, value);
             column++;
             if ((column & 0xf) == 0) {
                 column += 0xf0;
