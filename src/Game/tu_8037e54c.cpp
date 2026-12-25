@@ -1011,6 +1011,54 @@ extern "C" s32 fn_8023ECF0(s32 p);
 extern "C" u8 fn_8023EFEC(s32 p);
 extern "C" s32 fn_80236100(s32 p);
 extern "C" s32 fn_802373EC(s32 p);
+// Message branch 7: is a switch of the room set?
+static inline s32 branchOnRoomSwitch(s8* cmd) {
+    s32 yes = *(s32*)(cmd + 6);
+    s32 no = *(s32*)(cmd + 10);
+    if (isRoomSwitchSet(GetAreaManager(), cmd[5])) {
+        return yes;
+    }
+    return no;
+}
+// Message branch 16: what does the actor that started the message carry?
+static inline s32 branchOnCarriedItem(s8* cmd, s32 original, s32 player) {
+    u8 kind = cmd[5];
+    s32 yes = *(s32*)(cmd + 6);
+    s32 no = *(s32*)(cmd + 10);
+    u32 consume = (u8)cmd[14];
+    switch (kind) {
+    case 0: case 1: case 2: case 16:
+        if (fn_8023EEB4(original) == 'KEY0') {
+            s32 handle = fn_8023EF50(original);
+            s32 k = *(s32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x280);
+            if ((k == 0 && kind == 0) || (k == 1 && kind == 1) || (k == 2 && kind == 2) || (k == 9 && kind == 16)) {
+                no = yes; if (consume) fn_8023EE28(original);
+            }
+        } break;
+    case 3: if (fn_8023EEB4(original) == 'BORD') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 4: if (fn_8023EEB4(original) == 'STON') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 5: if (fn_8023EEB4(original) == 'HBMB') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 6: if (fn_8023EEB4(original) == 'NIWA') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 7: if (fn_8023EEB4(original) == 'GRAS') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 8: case 9: case 10:
+        if (fn_8023EEB4(original) == 'TUBO') {
+            s32 handle = fn_8023EF50(original);
+            u32 k = (*(u32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x90) >> 7) & 31;
+            if ((k == 0 && kind == 10) || (k == 1 && kind == 8) || (k == 2 && kind == 9)) {
+                no = yes; if (consume) fn_8023EE28(original);
+            }
+        } break;
+    case 11: case 12: case 13: case 14:
+        if (fn_8023EEB4(original) == 'PLAY') {
+            if ((fn_8023ECF0(player) == 0 && kind == 11) ||
+                (fn_8023ECF0(original) == 1 && kind == 12) ||
+                (fn_8023ECF0(original) == 2 && kind == 13) ||
+                (fn_8023ECF0(original) == 3 && kind == 14)) no = yes;
+        } break;
+    case 15: if (!fn_8023EFEC(original)) no = yes; break;
+    }
+    return no;
+}
 extern "C" u32 fn_80383EB0(s32 p, s32 q) {
     s8* cmd;
     s32 original;
@@ -2453,7 +2501,7 @@ extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, MsgPos pos, u1
             } else if (request & 0x400) {
                 setSubFlag(p, 0x400);
             }
-            fn_80390E40(getSub(p), id, 0);
+            fn_80390E40(gMsgMgr->sub[p], id, 0);
             setSubPos(p, pos, -1);
             setActive(p, 6);
             addActive(p);
