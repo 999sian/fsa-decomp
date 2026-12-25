@@ -2259,28 +2259,21 @@ static inline void resolveInto2(s32& out, s32 p) {
     out = p;
 }
 extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
-    s32 orig;
-    u8 cc;
-    u8 bb;
-    s32 aa;
+    s32 orig = p;
     s32 self;
-    orig = p;
-    aa = a;
-    copyFlag(bb, b);
-    copyFlag(cc, c);
     resolveInto2(self, p);
     for (p = 0; p < 4; p++) {
         if (isActive(p) == 9) {
-            if (cc) {
+            if (c) {
                 if (p == self) {
-                    fn_8022FB1C(orig, aa);
+                    fn_8022FB1C(orig, a);
                 } else if (fn_8022CAF8(p) == 4) {
-                    fn_8022FB1C(fn_8022EA0C(p), aa);
+                    fn_8022FB1C(fn_8022EA0C(p), a);
                 } else {
-                    fn_8022FB1C(p, aa);
+                    fn_8022FB1C(p, a);
                 }
             }
-            if (bb) fn_8023061C(p, 0);
+            if (b) fn_8023061C(p, 0);
             *((u8*)gMsgMgr->sub[resolvePlayer(p)] + 0x24) = 0;
         }
     }
@@ -2447,6 +2440,47 @@ static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
 static inline void addActive(s32 p) {
     gMsgMgr->wfc[gMsgMgr->wf8] = resolvePlayer(p);
     gMsgMgr->wf8++;
+}
+// Opens p's message id at pos with the given request flags.
+static inline u8 openPositioned(s32 p, u32 id, MsgPos pos, u16 flags) {
+    if (!isActive(p)) {
+        u32 request = flags;
+        if (request & 0x11f) {
+            BOOL snd = request & 0x40;
+            if (snd) {
+                setSubFlag(p, 0x40);
+            } else if (request & 0x200) {
+                setSubFlag(p, 0x200);
+            } else if (request & 0x400) {
+                setSubFlag(p, 0x400);
+            }
+            fn_80390E40(getSub(p), id, 0);
+            setSubPos(p, pos, -1);
+            setActive(p, 6);
+            addActive(p);
+            if (request & 2) {
+                setSubFlag(p, 0x80);
+            } else {
+                setSubFlag(p, 0x1);
+            }
+            if (request & 8) {
+                setSubFlag(p, 0x10);
+            } else if (request & 0x10) {
+                setSubFlag(p, 0x20);
+            }
+            if (request & 0x100) {
+                setSubFlag(p, 0x100);
+            }
+            if (request & 0x4000) {
+                setSubFlag(p, 0x2000);
+            }
+            if (!snd) {
+                PlayMenuSound(gSoundMgr, 0x28, -1);
+            }
+            return 1;
+        }
+    }
+    return 0;
 }
 extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags) {
     if (!isActive(p)) {
