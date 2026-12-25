@@ -27,7 +27,7 @@ extern "C" const f32 lbl_8053E38C;
 extern "C" const f32 lbl_8053E390;
 extern "C" const f32 lbl_8053E394;
 extern "C" const f64 lbl_8053E398;
-extern "C" s32 lbl_8053ABA0;
+extern "C" s32 gFormationReadyCount;
 extern "C" s32 gFormationPhase;
 extern "C" u8 lbl_8053ABA8;
 extern "C" u8 lbl_8053AB98;
@@ -249,7 +249,7 @@ extern "C" void FormationActor_UpdateGcMember(u8* this_) {
     ApproachClamped((f32*)(this_ + 0x270), lbl_8053E380, lbl_8053E374, lbl_8053E384);
     switch (*(s32*)(this_ + 0x230)) {
     case 0x4f:
-        lbl_8053ABA0++;
+        gFormationReadyCount++;
         *(s32*)(this_ + 0x230) = 0x4f;
     case 0x50:
         if (*(s32*)(this_ + 0x234) == 0) {
@@ -363,7 +363,7 @@ extern "C" void fn_801979C4(u8* formationActor) {
         headingAngle = headingRadians * lbl_8053E3A4;
         *(f32*)(formationActor + 0x278) = lbl_8053E3A8 * JMACosShort(headingAngle);
         if (std::sqrtf(deltaX * deltaX + deltaY * deltaY) < lbl_8053E3A8) {
-            lbl_8053ABA0++;
+            gFormationReadyCount++;
             *(s32*)(formationActor + 0x230) = 0x4d;
             *(f32*)(formationActor + 0x27c) = lbl_8053E388;
             *(f32*)(formationActor + 0x278) = lbl_8053E388;
@@ -1653,7 +1653,7 @@ extern "C" void fn_80198828(u8* this_) {
         }
         break;
     case 0x33:
-        if (lbl_8053ABA0 < 6) break;
+        if (gFormationReadyCount < 6) break;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x238) = 0;
         *(s32*)(this_ + 0x234) = 0x32;
@@ -1676,16 +1676,16 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(u8*)(this_ + 0x268) = 1;
         *(s32*)(this_ + 0x254) = sCarryFrames[*(s32*)(this_ + 0x98) * 8];
-        lbl_8053ABA0 = 0;
+        gFormationReadyCount = 0;
         gFormationPhase = 1;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 0x36;
         break;
     case 0x36:
-        if (lbl_8053ABA0 < 6) break;
+        if (gFormationReadyCount < 6) break;
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
         if (*(s32*)(this_ + 0x248) <= 0x3c) break;
-        lbl_8053ABA0 = 0;
+        gFormationReadyCount = 0;
         *(s32*)(this_ + 0x248) = 0;
         gFormationPhase = 2;
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
@@ -2156,7 +2156,7 @@ extern "C" void fn_8019C8A4(u8* actor) {
         *(s32*)(self + 0x98) = 2;
         lbl_8053AB98 = 0;
         *(s32*)(self + 0x254) = 0x24;
-        lbl_8053ABA0 = 0;
+        gFormationReadyCount = 0;
         gFormationPhase = 0;
         fn_802D7440(GetAreaManager(), 0);
         fn_80458F9C(gSoundMgr, 0x3c);
