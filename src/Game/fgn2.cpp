@@ -760,10 +760,7 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x234) != 0) break;
         if (*(s32*)(this_ + 0x26c) < 4) {
             (*(s32*)(this_ + 0x26c))++;
-            {
-                const s32* table = (const s32*)(tbl + 0x7c);
-                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-            }
+            *(s32*)(this_ + 0x234) = fgn2FallFrameTimes[*(s32*)(this_ + 0x26c)];
             break;
         }
         *(f32*)(this_ + 0x288) = lbl_8053DFE8;
