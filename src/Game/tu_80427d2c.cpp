@@ -170,7 +170,7 @@ static u8 lbl_8052A9A0[0x100];
 static u32 lbl_8052AAA0[3];
 static u32 lbl_8052AAAC[3];
 static u32 lbl_8052AAB8[6];
-static THPPlayerState lbl_8052AAD0;
+static THPPlayerState ActivePlayer;
 static u32 lbl_8052ACA0[0x10] __attribute__((aligned(32)));
 static OSMessageQueue lbl_8052ACE0;
 static OSMessageQueue lbl_8052AD00;
@@ -520,8 +520,8 @@ extern "C" s32 fn_80428134() {
         return 0;
     }
     u32 frame;
-    if (lbl_8052AAD0.open && lbl_8052AAD0.dispTextureSet) {
-        frame = (lbl_8052AAD0.dispTextureSet->frameNumber + lbl_8052AAD0.initReadFrame) % lbl_8052AAD0.header.numFrames;
+    if (ActivePlayer.open && ActivePlayer.dispTextureSet) {
+        frame = (ActivePlayer.dispTextureSet->frameNumber + ActivePlayer.initReadFrame) % ActivePlayer.header.numFrames;
     } else {
         return -1;
     }
@@ -572,12 +572,12 @@ extern "C" s32 fn_8042829C() {
         case 0:
             return 0;
         case 1:
-            lbl_8052AAD0.state = 1;
-            lbl_8052AAD0.internalState = 0;
-            lbl_8052AAD0.dispTextureSet = 0;
-            lbl_8052AAD0.playAudioBuffer = 0;
-            lbl_8052AAD0.mF0 = 0;
-            lbl_8052AAD0.mF4 = 0;
+            ActivePlayer.state = 1;
+            ActivePlayer.internalState = 0;
+            ActivePlayer.dispTextureSet = 0;
+            ActivePlayer.playAudioBuffer = 0;
+            ActivePlayer.mF0 = 0;
+            ActivePlayer.mF4 = 0;
             lbl_8053AE90 = (void*)VISetPostRetraceCallback((VIRetraceCallback)fn_80428CBC);
             fn_80428A28();
             lbl_8053AEB8 = 2;
@@ -682,7 +682,7 @@ extern "C" bool fn_804286A0(s32 a, s32 b, s32 c, s32 d) {
 extern "C" s32 fn_804286B4(s32 vol, s32 time) {
     s32 samplePerMs;
     BOOL old;
-    if (lbl_8052AAD0.open && lbl_8052AAD0.audioExist) {
+    if (ActivePlayer.open && ActivePlayer.audioExist) {
         if (AIGetDSPSampleRate() == 0) {
             samplePerMs = 32;
         } else {
@@ -701,13 +701,13 @@ extern "C" s32 fn_804286B4(s32 vol, s32 time) {
             time = 0;
         }
         old = OSDisableInterrupts();
-        lbl_8052AAD0.targetVolume = vol;
+        ActivePlayer.targetVolume = vol;
         if (time) {
-            lbl_8052AAD0.rampCount = samplePerMs * time;
-            lbl_8052AAD0.deltaVolume = (lbl_8052AAD0.targetVolume - lbl_8052AAD0.curVolume) / lbl_8052AAD0.rampCount;
+            ActivePlayer.rampCount = samplePerMs * time;
+            ActivePlayer.deltaVolume = (ActivePlayer.targetVolume - ActivePlayer.curVolume) / ActivePlayer.rampCount;
         } else {
-            lbl_8052AAD0.rampCount = 0;
-            lbl_8052AAD0.curVolume = lbl_8052AAD0.targetVolume;
+            ActivePlayer.rampCount = 0;
+            ActivePlayer.curVolume = ActivePlayer.targetVolume;
         }
         OSRestoreInterrupts(old);
         return 1;
@@ -715,69 +715,69 @@ extern "C" s32 fn_804286B4(s32 vol, s32 time) {
     return 0;
 }
 
-extern "C" s32 fn_804287DC() { return lbl_8052AAD0.state; }
+extern "C" s32 fn_804287DC() { return ActivePlayer.state; }
 
 extern "C" u32 fn_804287EC() {
-    if (lbl_8052AAD0.open) {
-        return lbl_8052AAD0.header.numFrames;
+    if (ActivePlayer.open) {
+        return ActivePlayer.header.numFrames;
     }
     return 0;
 }
 
 extern "C" s32 fn_80428810(void* dst) {
-    if (lbl_8052AAD0.open) {
-        memcpy(dst, lbl_8052AAD0.audioInfo, 0x10);
+    if (ActivePlayer.open) {
+        memcpy(dst, ActivePlayer.audioInfo, 0x10);
         return 1;
     }
     return 0;
 }
 
 extern "C" s32 fn_80428858(void* dst) {
-    if (lbl_8052AAD0.open) {
-        memcpy(dst, lbl_8052AAD0.videoInfo, 0xc);
+    if (ActivePlayer.open) {
+        memcpy(dst, ActivePlayer.videoInfo, 0xc);
         return 1;
     }
     return 0;
 }
 
 extern "C" s32 fn_804288A0(void* rmode, s32 x, s32 y, s32 w, s32 h) {
-    if (lbl_8052AAD0.open && lbl_8052AAD0.state && lbl_8052AAD0.dispTextureSet) {
+    if (ActivePlayer.open && ActivePlayer.state && ActivePlayer.dispTextureSet) {
         THPGXYuv2RgbSetup((GXRenderModeObj*)rmode);
-        fn_80429BE4(lbl_8052AAD0.dispTextureSet->ytexture, lbl_8052AAD0.dispTextureSet->utexture,
-                    lbl_8052AAD0.dispTextureSet->vtexture, x, y, lbl_8052AAD0.videoInfo[0], lbl_8052AAD0.videoInfo[1],
+        fn_80429BE4(ActivePlayer.dispTextureSet->ytexture, ActivePlayer.dispTextureSet->utexture,
+                    ActivePlayer.dispTextureSet->vtexture, x, y, ActivePlayer.videoInfo[0], ActivePlayer.videoInfo[1],
                     w, h);
         fn_8042A2CC();
-        return (lbl_8052AAD0.dispTextureSet->frameNumber + lbl_8052AAD0.initReadFrame) % lbl_8052AAD0.header.numFrames;
+        return (ActivePlayer.dispTextureSet->frameNumber + ActivePlayer.initReadFrame) % ActivePlayer.header.numFrames;
     }
     return -1;
 }
 
 extern "C" void fn_80428978() {
-    if (lbl_8052AAD0.open && lbl_8052AAD0.state) {
-        lbl_8052AAD0.state = lbl_8052AAD0.internalState = 0;
+    if (ActivePlayer.open && ActivePlayer.state) {
+        ActivePlayer.state = ActivePlayer.internalState = 0;
         VISetPostRetraceCallback((VIRetraceCallback)lbl_8053AE90);
-        if (!lbl_8052AAD0.onMemory) {
-            DVDCancel(&lbl_8052AAD0.fileInfo.cb);
+        if (!ActivePlayer.onMemory) {
+            DVDCancel(&ActivePlayer.fileInfo.cb);
             fn_8042E3AC();
         }
         fn_8042E388();
-        if (lbl_8052AAD0.audioExist) {
+        if (ActivePlayer.audioExist) {
             fn_8042E364();
             fn_804298C4();
         }
         while (fn_80429850()) {
         }
-        lbl_8052AAD0.curVolume = lbl_8052AAD0.targetVolume;
-        lbl_8052AAD0.rampCount = 0;
+        ActivePlayer.curVolume = ActivePlayer.targetVolume;
+        ActivePlayer.rampCount = 0;
     }
 }
 
 extern "C" s32 fn_80428A28() {
-    if (lbl_8052AAD0.open && (lbl_8052AAD0.state == 1 || lbl_8052AAD0.state == 4)) {
-        lbl_8052AAD0.state = 2;
-        lbl_8052AAD0.prevCount = 0;
-        lbl_8052AAD0.curCount = 0;
-        lbl_8052AAD0.retraceCount = -1;
+    if (ActivePlayer.open && (ActivePlayer.state == 1 || ActivePlayer.state == 4)) {
+        ActivePlayer.state = 2;
+        ActivePlayer.prevCount = 0;
+        ActivePlayer.curCount = 0;
+        ActivePlayer.retraceCount = -1;
         return 1;
     }
     return 0;
@@ -799,46 +799,46 @@ extern "C" void fn_80428A88() {
 
 #pragma dont_inline on
 extern "C" u8 fn_80428AC8(s32 frameNum, s32 playFlag, s32 audioTrack) {
-    if (lbl_8052AAD0.open && lbl_8052AAD0.state == 0) {
+    if (ActivePlayer.open && ActivePlayer.state == 0) {
         if (frameNum > 0) {
-            if (lbl_8052AAD0.header.offsetDataOffsets == 0) {
+            if (ActivePlayer.header.offsetDataOffsets == 0) {
                 return 0;
             }
-            if (lbl_8052AAD0.header.numFrames > (u32)frameNum) {
+            if (ActivePlayer.header.numFrames > (u32)frameNum) {
                 u32 a = lbl_8052ACA0[0];
                 u32 b = lbl_8052ACA0[1];
-                lbl_8052AAD0.initReadFrame = frameNum;
-                lbl_8052AAD0.initOffset = lbl_8052AAD0.header.movieDataOffsets + a;
-                lbl_8052AAD0.initReadSize = b - a;
+                ActivePlayer.initReadFrame = frameNum;
+                ActivePlayer.initOffset = ActivePlayer.header.movieDataOffsets + a;
+                ActivePlayer.initReadSize = b - a;
             } else {
                 return 0;
             }
         } else {
-            lbl_8052AAD0.initOffset = lbl_8052AAD0.header.movieDataOffsets;
-            lbl_8052AAD0.initReadSize = lbl_8052AAD0.header.firstFrameSize;
-            lbl_8052AAD0.initReadFrame = frameNum;
+            ActivePlayer.initOffset = ActivePlayer.header.movieDataOffsets;
+            ActivePlayer.initReadSize = ActivePlayer.header.firstFrameSize;
+            ActivePlayer.initReadFrame = frameNum;
         }
-        if (lbl_8052AAD0.audioExist) {
-            if (audioTrack < 0 || (u32)audioTrack >= *(u32*)(lbl_8052AAD0.audioInfo + 0xc)) {
+        if (ActivePlayer.audioExist) {
+            if (audioTrack < 0 || (u32)audioTrack >= *(u32*)(ActivePlayer.audioInfo + 0xc)) {
                 return 0;
             }
-            lbl_8052AAD0.curAudioTrack = audioTrack;
+            ActivePlayer.curAudioTrack = audioTrack;
         }
-        lbl_8052AAD0.playFlag = playFlag & 1;
-        lbl_8052AAD0.mD8 = 0;
-        if (!lbl_8052AAD0.onMemory) {
+        ActivePlayer.playFlag = playFlag & 1;
+        ActivePlayer.mD8 = 0;
+        if (!ActivePlayer.onMemory) {
             fn_8042E494(0x14, NULL);
-            if (lbl_8052AAD0.audioExist) {
+            if (ActivePlayer.audioExist) {
                 fn_8042E464(0xc, NULL);
             }
             fn_8042E43C(8);
         }
         fn_80429120();
         fn_8042E418();
-        if (lbl_8052AAD0.audioExist) {
+        if (ActivePlayer.audioExist) {
             fn_8042E3F4();
         }
-        if (!lbl_8052AAD0.onMemory) {
+        if (!ActivePlayer.onMemory) {
             fn_8042E3D0();
         }
         return 1;
@@ -866,38 +866,38 @@ extern "C" void fn_80428CBC(u32 retraceCount) {
         ((VIRetraceCallback)lbl_8053AE90)(retraceCount);
     }
     textureSet = (THPTextureSet*)0xFFFFFFFF;
-    if (lbl_8052AAD0.open && lbl_8052AAD0.state == 2) {
-        if (lbl_8052AAD0.dvdError || lbl_8052AAD0.videoError) {
-            lbl_8052AAD0.state = lbl_8052AAD0.internalState = 5;
+    if (ActivePlayer.open && ActivePlayer.state == 2) {
+        if (ActivePlayer.dvdError || ActivePlayer.videoError) {
+            ActivePlayer.state = ActivePlayer.internalState = 5;
             return;
         }
-        lbl_8052AAD0.retraceCount++;
-        if (lbl_8052AAD0.retraceCount == 0) {
+        ActivePlayer.retraceCount++;
+        if (ActivePlayer.retraceCount == 0) {
             if (fn_804290B4()) {
-                if (lbl_8052AAD0.audioExist) {
-                    if (lbl_8052AAD0.mF0 - lbl_8052AAD0.mF4 <= 1) {
+                if (ActivePlayer.audioExist) {
+                    if (ActivePlayer.mF0 - ActivePlayer.mF4 <= 1) {
                         textureSet = (THPTextureSet*)fn_8042E2C4(0);
-                        lbl_8052AAD0.mD8--;
-                        lbl_8052AAD0.mF0++;
+                        ActivePlayer.mD8--;
+                        ActivePlayer.mF0++;
                     } else {
-                        lbl_8052AAD0.internalState = 2;
+                        ActivePlayer.internalState = 2;
                     }
                 } else {
                     textureSet = (THPTextureSet*)fn_8042E2C4(0);
                 }
             } else {
-                lbl_8052AAD0.retraceCount = -1;
+                ActivePlayer.retraceCount = -1;
             }
         } else {
-            if (lbl_8052AAD0.retraceCount == 1) {
-                lbl_8052AAD0.internalState = 2;
+            if (ActivePlayer.retraceCount == 1) {
+                ActivePlayer.internalState = 2;
             }
             if (fn_80428F74()) {
-                if (lbl_8052AAD0.audioExist) {
-                    if (lbl_8052AAD0.mF0 - lbl_8052AAD0.mF4 <= 1) {
+                if (ActivePlayer.audioExist) {
+                    if (ActivePlayer.mF0 - ActivePlayer.mF4 <= 1) {
                         textureSet = (THPTextureSet*)fn_8042E2C4(0);
-                        lbl_8052AAD0.mD8--;
-                        lbl_8052AAD0.mF0++;
+                        ActivePlayer.mD8--;
+                        ActivePlayer.mF0++;
                     }
                 } else {
                     textureSet = (THPTextureSet*)fn_8042E2C4(0);
@@ -905,26 +905,26 @@ extern "C" void fn_80428CBC(u32 retraceCount) {
             }
         }
         if (textureSet && textureSet != (THPTextureSet*)0xFFFFFFFF) {
-            if (lbl_8052AAD0.dispTextureSet) {
-                fn_80429894(lbl_8052AAD0.dispTextureSet);
+            if (ActivePlayer.dispTextureSet) {
+                fn_80429894(ActivePlayer.dispTextureSet);
             }
-            lbl_8052AAD0.dispTextureSet = textureSet;
+            ActivePlayer.dispTextureSet = textureSet;
         }
-        if (!(lbl_8052AAD0.playFlag & 1)) {
-            if (lbl_8052AAD0.audioExist) {
-                u32 frame = lbl_8052AAD0.mF4 + lbl_8052AAD0.initReadFrame;
-                if (frame == lbl_8052AAD0.header.numFrames && lbl_8052AAD0.playAudioBuffer == 0) {
-                    lbl_8052AAD0.state = lbl_8052AAD0.internalState = 3;
+        if (!(ActivePlayer.playFlag & 1)) {
+            if (ActivePlayer.audioExist) {
+                u32 frame = ActivePlayer.mF4 + ActivePlayer.initReadFrame;
+                if (frame == ActivePlayer.header.numFrames && ActivePlayer.playAudioBuffer == 0) {
+                    ActivePlayer.state = ActivePlayer.internalState = 3;
                 }
             } else {
                 u32 frame;
-                if (lbl_8052AAD0.dispTextureSet) {
-                    frame = lbl_8052AAD0.dispTextureSet->frameNumber + lbl_8052AAD0.initReadFrame;
+                if (ActivePlayer.dispTextureSet) {
+                    frame = ActivePlayer.dispTextureSet->frameNumber + ActivePlayer.initReadFrame;
                 } else {
-                    frame = lbl_8052AAD0.initReadFrame - 1;
+                    frame = ActivePlayer.initReadFrame - 1;
                 }
-                if (frame == lbl_8052AAD0.header.numFrames - 1 && textureSet == 0) {
-                    lbl_8052AAD0.state = lbl_8052AAD0.internalState = 3;
+                if (frame == ActivePlayer.header.numFrames - 1 && textureSet == 0) {
+                    ActivePlayer.state = ActivePlayer.internalState = 3;
                 }
             }
         }
@@ -932,23 +932,23 @@ extern "C" void fn_80428CBC(u32 retraceCount) {
 }
 #pragma opt_lifetimes reset
 extern "C" u8 fn_80428F74() {
-    if (lbl_8052AAD0.videoInfo[2] & 1) {
+    if (ActivePlayer.videoInfo[2] & 1) {
         if (VIGetNextField() == 0) {
             return 1;
         }
-    } else if (lbl_8052AAD0.videoInfo[2] & 2) {
+    } else if (ActivePlayer.videoInfo[2] & 2) {
         if (VIGetNextField() == 1) {
             return 1;
         }
     } else {
-        s32 frameRate = lbl_8052AAD0.header.frameRate * 100.0f;
+        s32 frameRate = ActivePlayer.header.frameRate * 100.0f;
         if (VIGetTvFormat() == 1) {
-            lbl_8052AAD0.curCount = (lbl_8052AAD0.retraceCount * frameRate) / 5000;
+            ActivePlayer.curCount = (ActivePlayer.retraceCount * frameRate) / 5000;
         } else {
-            lbl_8052AAD0.curCount = (lbl_8052AAD0.retraceCount * frameRate) / 5994;
+            ActivePlayer.curCount = (ActivePlayer.retraceCount * frameRate) / 5994;
         }
-        if (lbl_8052AAD0.prevCount != lbl_8052AAD0.curCount) {
-            lbl_8052AAD0.prevCount = lbl_8052AAD0.curCount;
+        if (ActivePlayer.prevCount != ActivePlayer.curCount) {
+            ActivePlayer.prevCount = ActivePlayer.curCount;
             return 1;
         }
     }
@@ -956,11 +956,11 @@ extern "C" u8 fn_80428F74() {
 }
 
 extern "C" u8 fn_804290B4() {
-    if (lbl_8052AAD0.videoInfo[2] & 1) {
+    if (ActivePlayer.videoInfo[2] & 1) {
         if (VIGetNextField() == 0) {
             return 1;
         }
-    } else if (lbl_8052AAD0.videoInfo[2] & 2) {
+    } else if (ActivePlayer.videoInfo[2] & 2) {
         if (VIGetNextField() == 1) {
             return 1;
         }
@@ -972,17 +972,17 @@ extern "C" u8 fn_804290B4() {
 
 extern "C" void fn_80429120() {
     s32 i;
-    if (!lbl_8052AAD0.onMemory) {
+    if (!ActivePlayer.onMemory) {
         for (i = 0; i < 10; i++) {
-            fn_8042E4C4(&lbl_8052AAD0.readBuffer[i]);
+            fn_8042E4C4(&ActivePlayer.readBuffer[i]);
         }
     }
     for (i = 0; i < 3; i++) {
-        fn_8042E2EC((u32)&lbl_8052AAD0.textureSet[i]);
+        fn_8042E2EC((u32)&ActivePlayer.textureSet[i]);
     }
-    if (lbl_8052AAD0.audioExist) {
+    if (ActivePlayer.audioExist) {
         for (i = 0; i < 3; i++) {
-            fn_8042E33C((u32)&lbl_8052AAD0.audioBuffer[i]);
+            fn_8042E33C((u32)&ActivePlayer.audioBuffer[i]);
         }
     }
     OSInitMessageQueue(&lbl_8052ACE0, &lbl_8053AE8C, 1);
@@ -993,48 +993,48 @@ extern "C" s32 fn_804291F0(u8* buffer) {
     u8* ptr;
     u32 ysize;
     u32 uvsize;
-    if (lbl_8052AAD0.open && lbl_8052AAD0.state == 0) {
-        if (lbl_8052AAD0.onMemory) {
-            lbl_8052AAD0.movieData = buffer;
-            ptr = buffer + lbl_8052AAD0.header.movieDataSize;
+    if (ActivePlayer.open && ActivePlayer.state == 0) {
+        if (ActivePlayer.onMemory) {
+            ActivePlayer.movieData = buffer;
+            ptr = buffer + ActivePlayer.header.movieDataSize;
         } else {
             ptr = buffer;
             for (i = 0; i < 10; i++) {
-                lbl_8052AAD0.readBuffer[i].ptr = ptr;
-                ptr += OSRoundUp32B(lbl_8052AAD0.header.bufSize);
+                ActivePlayer.readBuffer[i].ptr = ptr;
+                ptr += OSRoundUp32B(ActivePlayer.header.bufSize);
             }
         }
-        ysize = OSRoundUp32B(lbl_8052AAD0.videoInfo[0] * lbl_8052AAD0.videoInfo[1]);
-        uvsize = OSRoundUp32B(lbl_8052AAD0.videoInfo[0] * lbl_8052AAD0.videoInfo[1] / 4);
+        ysize = OSRoundUp32B(ActivePlayer.videoInfo[0] * ActivePlayer.videoInfo[1]);
+        uvsize = OSRoundUp32B(ActivePlayer.videoInfo[0] * ActivePlayer.videoInfo[1] / 4);
         for (i = 0; i < 3; i++) {
-            lbl_8052AAD0.textureSet[i].ytexture = ptr;
+            ActivePlayer.textureSet[i].ytexture = ptr;
             DCInvalidateRange(ptr, ysize);
             ptr += ysize;
-            lbl_8052AAD0.textureSet[i].utexture = ptr;
+            ActivePlayer.textureSet[i].utexture = ptr;
             DCInvalidateRange(ptr, uvsize);
             ptr += uvsize;
-            lbl_8052AAD0.textureSet[i].vtexture = ptr;
+            ActivePlayer.textureSet[i].vtexture = ptr;
             DCInvalidateRange(ptr, uvsize);
             ptr += uvsize;
         }
-        if (lbl_8052AAD0.audioExist) {
+        if (ActivePlayer.audioExist) {
             for (i = 0; i < 3; i++) {
-                lbl_8052AAD0.audioBuffer[i].buffer = (s16*)ptr;
-                lbl_8052AAD0.audioBuffer[i].curPtr = (s16*)ptr;
-                lbl_8052AAD0.audioBuffer[i].validSample = 0;
-                ptr += OSRoundUp32B(lbl_8052AAD0.header.audioMaxSamples * 4);
+                ActivePlayer.audioBuffer[i].buffer = (s16*)ptr;
+                ActivePlayer.audioBuffer[i].curPtr = (s16*)ptr;
+                ActivePlayer.audioBuffer[i].validSample = 0;
+                ptr += OSRoundUp32B(ActivePlayer.header.audioMaxSamples * 4);
             }
         }
-        lbl_8052AAD0.mBufEnd = ptr;
+        ActivePlayer.mBufEnd = ptr;
         return 1;
     }
     return 0;
 }
 
 extern "C" s32 fn_80429400() {
-    if (lbl_8052AAD0.open && lbl_8052AAD0.state == 0) {
-        lbl_8052AAD0.open = 0;
-        DVDClose(&lbl_8052AAD0.fileInfo);
+    if (ActivePlayer.open && ActivePlayer.state == 0) {
+        ActivePlayer.open = 0;
+        DVDClose(&ActivePlayer.fileInfo);
         return 1;
     }
     return 0;
@@ -1046,65 +1046,65 @@ extern "C" u8 fn_80429454(void* fileName, u8 onMemory) {
     if (!lbl_8053AE88) {
         return 0;
     }
-    if (lbl_8052AAD0.open) {
+    if (ActivePlayer.open) {
         return 0;
     }
-    memset(&lbl_8052AAD0.videoInfo, 0, sizeof(lbl_8052AAD0.videoInfo));
-    memset(&lbl_8052AAD0.audioInfo, 0, sizeof(lbl_8052AAD0.audioInfo));
-    if (!DVDOpen((char*)fileName, &lbl_8052AAD0.fileInfo)) {
+    memset(&ActivePlayer.videoInfo, 0, sizeof(ActivePlayer.videoInfo));
+    memset(&ActivePlayer.audioInfo, 0, sizeof(ActivePlayer.audioInfo));
+    if (!DVDOpen((char*)fileName, &ActivePlayer.fileInfo)) {
         return 0;
     }
-    if (DVDReadPrio(&lbl_8052AAD0.fileInfo, lbl_8052ACA0, 0x40, 0, 2) < 0) {
-        DVDClose(&lbl_8052AAD0.fileInfo);
+    if (DVDReadPrio(&ActivePlayer.fileInfo, lbl_8052ACA0, 0x40, 0, 2) < 0) {
+        DVDClose(&ActivePlayer.fileInfo);
         return 0;
     }
-    memcpy(&lbl_8052AAD0.header, lbl_8052ACA0, sizeof(THPHeader));
-    if (strcmp(lbl_8052AAD0.header.magic, "THP") != 0) {
-        DVDClose(&lbl_8052AAD0.fileInfo);
+    memcpy(&ActivePlayer.header, lbl_8052ACA0, sizeof(THPHeader));
+    if (strcmp(ActivePlayer.header.magic, "THP") != 0) {
+        DVDClose(&ActivePlayer.fileInfo);
         return 0;
     }
-    if (lbl_8052AAD0.header.version != 0x11000) {
-        DVDClose(&lbl_8052AAD0.fileInfo);
+    if (ActivePlayer.header.version != 0x11000) {
+        DVDClose(&ActivePlayer.fileInfo);
         return 0;
     }
-    offset = lbl_8052AAD0.header.compInfoDataOffsets;
-    if (DVDReadPrio(&lbl_8052AAD0.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
-        DVDClose(&lbl_8052AAD0.fileInfo);
+    offset = ActivePlayer.header.compInfoDataOffsets;
+    if (DVDReadPrio(&ActivePlayer.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
+        DVDClose(&ActivePlayer.fileInfo);
         return 0;
     }
-    memcpy(&lbl_8052AAD0.compInfo, lbl_8052ACA0, sizeof(THPFrameCompInfo));
+    memcpy(&ActivePlayer.compInfo, lbl_8052ACA0, sizeof(THPFrameCompInfo));
     offset += sizeof(THPFrameCompInfo);
-    lbl_8052AAD0.audioExist = 0;
-    for (i = 0; i < lbl_8052AAD0.compInfo.numComponents; i++) {
-        switch (lbl_8052AAD0.compInfo.frameComp[i]) {
+    ActivePlayer.audioExist = 0;
+    for (i = 0; i < ActivePlayer.compInfo.numComponents; i++) {
+        switch (ActivePlayer.compInfo.frameComp[i]) {
         case 0:
-            if (DVDReadPrio(&lbl_8052AAD0.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
-                DVDClose(&lbl_8052AAD0.fileInfo);
+            if (DVDReadPrio(&ActivePlayer.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
+                DVDClose(&ActivePlayer.fileInfo);
                 return 0;
             }
-            memcpy(&lbl_8052AAD0.videoInfo, lbl_8052ACA0, sizeof(lbl_8052AAD0.videoInfo));
-            offset += sizeof(lbl_8052AAD0.videoInfo);
+            memcpy(&ActivePlayer.videoInfo, lbl_8052ACA0, sizeof(ActivePlayer.videoInfo));
+            offset += sizeof(ActivePlayer.videoInfo);
             break;
         case 1:
-            if (DVDReadPrio(&lbl_8052AAD0.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
-                DVDClose(&lbl_8052AAD0.fileInfo);
+            if (DVDReadPrio(&ActivePlayer.fileInfo, lbl_8052ACA0, 0x20, offset, 2) < 0) {
+                DVDClose(&ActivePlayer.fileInfo);
                 return 0;
             }
-            memcpy(&lbl_8052AAD0.audioInfo, lbl_8052ACA0, sizeof(lbl_8052AAD0.audioInfo));
-            lbl_8052AAD0.audioExist = 1;
-            offset += sizeof(lbl_8052AAD0.audioInfo);
+            memcpy(&ActivePlayer.audioInfo, lbl_8052ACA0, sizeof(ActivePlayer.audioInfo));
+            ActivePlayer.audioExist = 1;
+            offset += sizeof(ActivePlayer.audioInfo);
             break;
         default:
             return 0;
         }
     }
-    lbl_8052AAD0.state = lbl_8052AAD0.internalState = 0;
-    lbl_8052AAD0.playFlag = 0;
-    lbl_8052AAD0.onMemory = onMemory;
-    lbl_8052AAD0.open = 1;
-    lbl_8052AAD0.curVolume = 127.0f;
-    lbl_8052AAD0.targetVolume = lbl_8052AAD0.curVolume;
-    lbl_8052AAD0.rampCount = 0;
+    ActivePlayer.state = ActivePlayer.internalState = 0;
+    ActivePlayer.playFlag = 0;
+    ActivePlayer.onMemory = onMemory;
+    ActivePlayer.open = 1;
+    ActivePlayer.curVolume = 127.0f;
+    ActivePlayer.targetVolume = ActivePlayer.curVolume;
+    ActivePlayer.rampCount = 0;
     return 1;
 }
 
@@ -1112,13 +1112,13 @@ extern "C" void fn_80429748() {
     LCDisable();
     fn_804298C4();
     lbl_8053AE88 = 0;
-    lbl_8052AAD0.dvdError = 0;
-    lbl_8052AAD0.videoError = 0;
+    ActivePlayer.dvdError = 0;
+    ActivePlayer.videoError = 0;
 }
 
 extern "C" u8 fn_80429784(s32 audioSystem) {
     BOOL old;
-    memset(&lbl_8052AAD0, 0, sizeof(THPPlayerState));
+    memset(&ActivePlayer, 0, sizeof(THPPlayerState));
     LCEnable();
     OSInitMessageQueue(&lbl_8052AD00, lbl_8052AD20, 3);
     if (!fn_8042B148()) {
@@ -1161,7 +1161,7 @@ extern "C" void fn_804298EC() {
 
 extern "C" s16* fn_80429918(s32 sample) {
     BOOL old;
-    if (!lbl_8052AAD0.open || lbl_8052AAD0.internalState != 2 || !lbl_8052AAD0.audioExist) {
+    if (!ActivePlayer.open || ActivePlayer.internalState != 2 || !ActivePlayer.audioExist) {
         return 0;
     }
     old = OSEnableInterrupts();
@@ -1179,32 +1179,32 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
     s16* dst;
     s16* thpsrc;
     u16 attenuation;
-    if (lbl_8052AAD0.open && lbl_8052AAD0.internalState == 2 && lbl_8052AAD0.audioExist) {
+    if (ActivePlayer.open && ActivePlayer.internalState == 2 && ActivePlayer.audioExist) {
         requestSample = sample;
         dst = destination;
         while (true) {
-            if (lbl_8052AAD0.playAudioBuffer == 0) {
-                if ((lbl_8052AAD0.playAudioBuffer = (THPAudioBuffer*)fn_8042E314(0)) == 0) {
+            if (ActivePlayer.playAudioBuffer == 0) {
+                if ((ActivePlayer.playAudioBuffer = (THPAudioBuffer*)fn_8042E314(0)) == 0) {
                     memset(dst, 0, requestSample << 2);
                     return;
                 }
-                lbl_8052AAD0.mF4++;
+                ActivePlayer.mF4++;
             }
-            if (lbl_8052AAD0.playAudioBuffer->validSample) {
-                if (lbl_8052AAD0.playAudioBuffer->validSample >= requestSample) {
+            if (ActivePlayer.playAudioBuffer->validSample) {
+                if (ActivePlayer.playAudioBuffer->validSample >= requestSample) {
                     sampleNum = requestSample;
                 } else {
-                    sampleNum = lbl_8052AAD0.playAudioBuffer->validSample;
+                    sampleNum = ActivePlayer.playAudioBuffer->validSample;
                 }
-                thpsrc = lbl_8052AAD0.playAudioBuffer->curPtr;
+                thpsrc = ActivePlayer.playAudioBuffer->curPtr;
                 for (i = 0; i < sampleNum; i++) {
-                    if (lbl_8052AAD0.rampCount) {
-                        lbl_8052AAD0.rampCount--;
-                        lbl_8052AAD0.curVolume += lbl_8052AAD0.deltaVolume;
+                    if (ActivePlayer.rampCount) {
+                        ActivePlayer.rampCount--;
+                        ActivePlayer.curVolume += ActivePlayer.deltaVolume;
                     } else {
-                        lbl_8052AAD0.curVolume = lbl_8052AAD0.targetVolume;
+                        ActivePlayer.curVolume = ActivePlayer.targetVolume;
                     }
-                    attenuation = lbl_804B14C0[(s32)lbl_8052AAD0.curVolume];
+                    attenuation = lbl_804B14C0[(s32)ActivePlayer.curVolume];
                     mix = 0.7f * ((attenuation * *thpsrc) >> 15);
                     if (mix < -32768) {
                         mix = -32768;
@@ -1227,11 +1227,11 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
                     thpsrc++;
                 }
                 requestSample -= sampleNum;
-                lbl_8052AAD0.playAudioBuffer->validSample -= sampleNum;
-                lbl_8052AAD0.playAudioBuffer->curPtr = thpsrc;
-                if (lbl_8052AAD0.playAudioBuffer->validSample == 0) {
-                    fn_8042E33C((u32)lbl_8052AAD0.playAudioBuffer);
-                    lbl_8052AAD0.playAudioBuffer = 0;
+                ActivePlayer.playAudioBuffer->validSample -= sampleNum;
+                ActivePlayer.playAudioBuffer->curPtr = thpsrc;
+                if (ActivePlayer.playAudioBuffer->validSample == 0) {
+                    fn_8042E33C((u32)ActivePlayer.playAudioBuffer);
+                    ActivePlayer.playAudioBuffer = 0;
                 }
                 if (!requestSample) {
                     break;
@@ -1426,17 +1426,17 @@ extern "C" void fn_8042A534(AudioThreadObj* t, u8* bufPtr) {
     s32 i;
     u32 frame;
     readBuffer.ptr = bufPtr;
-    readSize = lbl_8052AAD0.initReadSize;
+    readSize = ActivePlayer.initReadSize;
     i = 0;
     while (true) {
         readBuffer.frameNumber = i;
         fn_8042E53C(&readBuffer);
-        frame = i + lbl_8052AAD0.initReadFrame;
-        u32 remainder = frame % lbl_8052AAD0.header.numFrames;
-        if (remainder == lbl_8052AAD0.header.numFrames - 1) {
-            if (lbl_8052AAD0.playFlag & 1) {
+        frame = i + ActivePlayer.initReadFrame;
+        u32 remainder = frame % ActivePlayer.header.numFrames;
+        if (remainder == ActivePlayer.header.numFrames - 1) {
+            if (ActivePlayer.playFlag & 1) {
                 readSize = *(s32*)readBuffer.ptr;
-                readBuffer.ptr = lbl_8052AAD0.movieData;
+                readBuffer.ptr = ActivePlayer.movieData;
             } else {
                 OSSuspendThread(&t->thread);
             }
@@ -1464,12 +1464,12 @@ extern "C" void fn_8042A608(AudioThreadObj* t, THPReadBuffer* readBuffer) {
     u32* compSizePtr;
     u8* ptr;
     compSizePtr = (u32*)(readBuffer->ptr + 8);
-    ptr = readBuffer->ptr + lbl_8052AAD0.compInfo.numComponents * 4 + 8;
+    ptr = readBuffer->ptr + ActivePlayer.compInfo.numComponents * 4 + 8;
     audioBuffer = (THPAudioBuffer*)fn_8042E5D8();
-    for (i = 0; i < lbl_8052AAD0.compInfo.numComponents; i++) {
-        switch (lbl_8052AAD0.compInfo.frameComp[i]) {
+    for (i = 0; i < ActivePlayer.compInfo.numComponents; i++) {
+        switch (ActivePlayer.compInfo.frameComp[i]) {
         case 1:
-            audioBuffer->validSample = fn_8042DD54(audioBuffer->buffer, ptr + *compSizePtr * lbl_8052AAD0.curAudioTrack, 0);
+            audioBuffer->validSample = fn_8042DD54(audioBuffer->buffer, ptr + *compSizePtr * ActivePlayer.curAudioTrack, 0);
             audioBuffer->curPtr = audioBuffer->buffer;
             fn_8042E5B0((u32)audioBuffer);
             return;
@@ -1556,19 +1556,19 @@ extern "C" void fn_8042A970(VideoThreadObj* t, u8* bufPtr) {
     BOOL old;
     s32 last;
     readBuffer.ptr = bufPtr;
-    readSize = lbl_8052AAD0.initReadSize;
+    readSize = ActivePlayer.initReadSize;
     frame = 0;
     while (true) {
-        if (lbl_8052AAD0.audioExist) {
-            while (lbl_8052AAD0.mD8 < 0) {
+        if (ActivePlayer.audioExist) {
+            while (ActivePlayer.mD8 < 0) {
                 old = OSDisableInterrupts();
-                lbl_8052AAD0.mD8++;
+                ActivePlayer.mD8++;
                 OSRestoreInterrupts(old);
-                last = (frame + lbl_8052AAD0.initReadFrame) % lbl_8052AAD0.header.numFrames;
-                if (last == lbl_8052AAD0.header.numFrames - 1) {
-                    if (lbl_8052AAD0.playFlag & 1) {
+                last = (frame + ActivePlayer.initReadFrame) % ActivePlayer.header.numFrames;
+                if (last == ActivePlayer.header.numFrames - 1) {
+                    if (ActivePlayer.playFlag & 1) {
                         readSize = *(s32*)readBuffer.ptr;
-                        readBuffer.ptr = lbl_8052AAD0.movieData;
+                        readBuffer.ptr = ActivePlayer.movieData;
                     } else {
                         break;
                     }
@@ -1582,11 +1582,11 @@ extern "C" void fn_8042A970(VideoThreadObj* t, u8* bufPtr) {
         }
         readBuffer.frameNumber = frame;
         fn_8042E64C(&readBuffer);
-        last = (frame + lbl_8052AAD0.initReadFrame) % lbl_8052AAD0.header.numFrames;
-        if (last == lbl_8052AAD0.header.numFrames - 1) {
-            if (lbl_8052AAD0.playFlag & 1) {
+        last = (frame + ActivePlayer.initReadFrame) % ActivePlayer.header.numFrames;
+        if (last == ActivePlayer.header.numFrames - 1) {
+            if (ActivePlayer.playFlag & 1) {
                 readSize = *(s32*)readBuffer.ptr;
-                readBuffer.ptr = lbl_8052AAD0.movieData;
+                readBuffer.ptr = ActivePlayer.movieData;
             } else {
                 OSSuspendThread(&t->thread);
             }
@@ -1603,21 +1603,21 @@ extern "C" void fn_8042AAA8(VideoThreadObj* t, u32) {
     THPReadBuffer* readBuffer;
     BOOL old;
     while (true) {
-        if (lbl_8052AAD0.audioExist) {
-            while (lbl_8052AAD0.mD8 < 0) {
+        if (ActivePlayer.audioExist) {
+            while (ActivePlayer.mD8 < 0) {
                 readBuffer = (THPReadBuffer*)fn_8042E674();
-                u32 remainder = (readBuffer->frameNumber + lbl_8052AAD0.initReadFrame) % lbl_8052AAD0.header.numFrames;
-                if (remainder == lbl_8052AAD0.header.numFrames - 1 &&
-                    !(lbl_8052AAD0.playFlag & 1)) {
+                u32 remainder = (readBuffer->frameNumber + ActivePlayer.initReadFrame) % ActivePlayer.header.numFrames;
+                if (remainder == ActivePlayer.header.numFrames - 1 &&
+                    !(ActivePlayer.playFlag & 1)) {
                     fn_8042E64C(readBuffer);
                 }
                 fn_8042E4C4(readBuffer);
                 old = OSDisableInterrupts();
-                lbl_8052AAD0.mD8++;
+                ActivePlayer.mD8++;
                 OSRestoreInterrupts(old);
             }
         }
-        if (lbl_8052AAD0.audioExist) {
+        if (ActivePlayer.audioExist) {
             readBuffer = (THPReadBuffer*)fn_8042E674();
         } else {
             readBuffer = (THPReadBuffer*)fn_8042E58C();
@@ -1635,14 +1635,14 @@ extern "C" void fn_8042AB70(VideoThreadObj* t, THPReadBuffer* readBuffer) {
     u8* ptr;
     BOOL old;
     compSizePtr = (u32*)(readBuffer->ptr + 8);
-    ptr = readBuffer->ptr + lbl_8052AAD0.compInfo.numComponents * 4 + 8;
+    ptr = readBuffer->ptr + ActivePlayer.compInfo.numComponents * 4 + 8;
     u32 msg = fn_8042E6C0();
     i = 0;
     textureSet = (THPTextureSet*)msg;
-    for (; i < lbl_8052AAD0.compInfo.numComponents; i++) {
-        switch (lbl_8052AAD0.compInfo.frameComp[i]) {
+    for (; i < ActivePlayer.compInfo.numComponents; i++) {
+        switch (ActivePlayer.compInfo.frameComp[i]) {
         case 0:
-            if ((lbl_8052AAD0.videoError = fn_8042DA54(ptr, textureSet->ytexture, textureSet->utexture, textureSet->vtexture, lbl_8052AAD0.mBufEnd)) != 0) {
+            if ((ActivePlayer.videoError = fn_8042DA54(ptr, textureSet->ytexture, textureSet->utexture, textureSet->vtexture, ActivePlayer.mBufEnd)) != 0) {
                 if (t->first) {
                     fn_80428C38(0);
                     t->first = 0;
@@ -1652,7 +1652,7 @@ extern "C" void fn_8042AB70(VideoThreadObj* t, THPReadBuffer* readBuffer) {
             textureSet->frameNumber = readBuffer->frameNumber;
             fn_8042E698((u32)textureSet);
             old = OSDisableInterrupts();
-            lbl_8052AAD0.mD8++;
+            ActivePlayer.mD8++;
             OSRestoreInterrupts(old);
         }
         ptr += *compSizePtr;
@@ -1722,14 +1722,14 @@ extern "C" void fn_8042AE74(ReadThreadObj* t, u32) {
     s32 result;
     s32 frameNumber;
     readFrame = 0;
-    offset = lbl_8052AAD0.initOffset;
-    size = lbl_8052AAD0.initReadSize;
+    offset = ActivePlayer.initOffset;
+    size = ActivePlayer.initReadSize;
     while (true) {
         readBuffer = (THPReadBuffer*)fn_8042E734();
-        result = DVDReadPrio(&lbl_8052AAD0.fileInfo, readBuffer->ptr, size, offset, 2);
+        result = DVDReadPrio(&ActivePlayer.fileInfo, readBuffer->ptr, size, offset, 2);
         if (result != size) {
             if (result == -1) {
-                lbl_8052AAD0.dvdError = -1;
+                ActivePlayer.dvdError = -1;
             }
             if (readFrame == 0) {
                 fn_80428C38(0);
@@ -1740,10 +1740,10 @@ extern "C" void fn_8042AE74(ReadThreadObj* t, u32) {
         fn_8042E70C((u32)readBuffer);
         offset += size;
         size = fn_8042AF54(readBuffer);
-        frameNumber = (readFrame + lbl_8052AAD0.initReadFrame) % lbl_8052AAD0.header.numFrames;
-        if (frameNumber == lbl_8052AAD0.header.numFrames - 1) {
-            if (lbl_8052AAD0.playFlag & 1) {
-                offset = lbl_8052AAD0.header.movieDataOffsets;
+        frameNumber = (readFrame + ActivePlayer.initReadFrame) % ActivePlayer.header.numFrames;
+        if (frameNumber == ActivePlayer.header.numFrames - 1) {
+            if (ActivePlayer.playFlag & 1) {
+                offset = ActivePlayer.header.movieDataOffsets;
             } else {
                 OSSuspendThread(&t->thread);
             }
