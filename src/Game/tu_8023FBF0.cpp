@@ -3634,8 +3634,8 @@ inline s32 countSharing50090R(const char* p, s32& linked, s32& me) {
 }
 
 inline s32 countSharingMe(char* p, s32& me) {
-    s32 i;
     s32 c;
+    s32 i;
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
