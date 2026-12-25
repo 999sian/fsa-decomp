@@ -2312,6 +2312,39 @@ static inline void clearStageFlags() {
     }
 }
 
+// clearStageFlags as the new-stage setup has it (unsigned column counter).
+static inline void resetStageFlags() {
+    int i;
+    for (i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 8; k++) {
+                setRoomFlags1048(i, j, k, 0);
+            }
+        }
+    }
+    for (int row = 0; row < 8; row++) {
+        for (u32 j = 0; j < 64; j++) {
+            setRoomValue2948(row, j, 0);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        for (int j = 0; j < 128; j++) {
+            setRoomFlag2D48(i, j, 0);
+        }
+    }
+    for (int y = 0; y < 10; y++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 32; k++) {
+                setRoomFlag3548(y, j, k, 0);
+                setRoomFlag6768(y, j, k, 0);
+            }
+            for (int k = 0; k < 256; k++) {
+                roomArrays()->values9968[y][j][k] = 0;
+            }
+        }
+    }
+}
+
 // Forgets the carried items and who holds them.
 static inline void clearStageOwners() {
     for (int i = 0; i < 8; i++) {
