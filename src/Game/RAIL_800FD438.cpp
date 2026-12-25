@@ -476,38 +476,41 @@ extern "C" u8 fn_800FD894(RailRing* ring, s32 id, u8* out, s32 max) {
     return n;
 }
 
-extern "C" RailVec Rail_GetArcStep(RailRing* ring, RailVec* pos, s32 X, s32 n, u8 i) {
-    RailVec d;
-    RailVec prev;
+// Movement for step `step` of `numSteps` along a half-circle arc from `pos` to a ring node
+// (`nodeIndex`, or the ring's current node when 0xFF): the difference between the
+// cosine-scaled offsets from the arc's midpoint at this step and the previous one.
+extern "C" RailVec Rail_GetArcStep(RailRing* ring, RailVec* pos, s32 step, s32 numSteps, u8 nodeIndex) {
+    RailVec delta;
+    RailVec prevOffset;
     RailVec mid;
-    RailVec nodeCopy;
-    RailVec v;
-    RailVec node;
-    if (i == 0xff) node = ring->mNodes[ring->mCur]->mPos;
-    else node = ring->mNodes[i]->mPos;
-    nodeCopy = node;
-    mid.add(*pos, nodeCopy);
+    RailVec target;
+    RailVec dir;
+    RailVec nodePos;
+    if (nodeIndex == 0xff) nodePos = ring->mNodes[ring->mCur]->mPos;
+    else nodePos = ring->mNodes[nodeIndex]->mPos;
+    target = nodePos;
+    mid.add(*pos, target);
     mid.scale(0.5f);
-    d.sub(nodeCopy, *pos);
-    f32 half = PSVECMag(&d) * 0.5f;
-    if (n == 0) return d;
-    if (X == 0) {
-        d.zero();
-        return d;
+    delta.sub(target, *pos);
+    f32 radius = PSVECMag(&delta) * 0.5f;
+    if (numSteps == 0) return delta;
+    if (step == 0) {
+        delta.zero();
+        return delta;
     }
-    u16 step = 0x8000 / n;
-    v.sub(*pos, mid);
-    v.normalize();
-    f32 vx = v.x;
-    f32 vy = v.y;
-    f32 vz = v.z;
-    d.set(vx, vy, vz);
-    f32 scale = half * JMath::sincosTable_.mTable[(u16)(X * step) >> 5].second;
-    d.scale(scale);
-    prev.set(vx, vy, vz);
-    f32 oldScale = half * JMath::sincosTable_.mTable[(u16)((X - 1) * step) >> 5].second;
-    prev.scale(oldScale);
-    return d - prev;
+    u16 angleStep = 0x8000 / numSteps;
+    dir.sub(*pos, mid);
+    dir.normalize();
+    f32 dx = dir.x;
+    f32 dy = dir.y;
+    f32 dz = dir.z;
+    delta.set(dx, dy, dz);
+    f32 curScale = radius * JMath::sincosTable_.mTable[(u16)(step * angleStep) >> 5].second;
+    delta.scale(curScale);
+    prevOffset.set(dx, dy, dz);
+    f32 prevScale = radius * JMath::sincosTable_.mTable[(u16)((step - 1) * angleStep) >> 5].second;
+    prevOffset.scale(prevScale);
+    return delta - prevOffset;
 }
 
 extern "C" RailVec fn_800FDC70(RailRing* ring, const RailVec* pos, s32 n, u8 i) {
