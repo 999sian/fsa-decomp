@@ -261,7 +261,7 @@ extern "C" void fn_8016A2B4(void*);
 extern "C" u8 StaffRoll_RequestPage(void*, u8);
 extern "C" void fn_804432DC(void*, u8, int, int);
 extern "C" void fn_8043A268(void*, int, int, s16, f32, f32);
-extern "C" void fn_802D9CD8(void*);
+extern "C" void AreaManager_InitFloor(void*);
 extern "C" char* GetActorPool();
 extern "C" void fn_802DCD1C(void*, s32*);
 extern "C" void fn_803613D0(void*);
@@ -395,7 +395,7 @@ extern "C" void fn_802E9B6C(char* p) {
             u32 b = Endm_paths[*(u8*)(p+0x28c)+1];
             char* rec = (char*)GetAreaManager();
             *(u32*)(rec+4)=a; *(u32*)(rec+8)=b;
-            fn_802D9CD8(GetAreaManager());
+            AreaManager_InitFloor(GetAreaManager());
             u32 oldB;
             u32 oldA;
             oldA=*(u32*)(p+0x280); oldB=*(u32*)(p+0x284);

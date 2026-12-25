@@ -2183,7 +2183,7 @@ static inline void clearAllRoomStates() {
     }
 }
 #pragma opt_common_subs off
-extern "C" void fn_802D9CD8(char* p) {
+extern "C" void AreaManager_InitFloor(char* p) {
     fn_802D3D48(p);
     clearAllRoomStates();
     GetActorPool();
