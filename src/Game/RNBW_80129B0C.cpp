@@ -244,7 +244,7 @@ extern "C" void fn_80129B0C(RnbwActor* this_) {
  * once if its trigger is already on (appearing effects and sound the first time, idle effects later),
  * and sets all three hit boxes to the rainbow's extent.
  */
-extern "C" void fn_8012A008(RnbwActor* this_) {
+extern "C" void Rnbw_Init(RnbwActor* this_) {
     Actor* actor = this_;
     actor->Actor::v01();
     this_->mAppearedSwitch = (actor->field_90 >> 22) & 0x1f;
