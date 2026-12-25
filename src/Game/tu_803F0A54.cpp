@@ -2672,9 +2672,13 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_common_subs off
+// Player-count menu input (option 0..2 = 2..4 players). A/Start confirms: if the number of
+// connected players matches, it enables those players' bits in the global flags (2 bits per
+// player in byte 0x83), and it resets the saved state when the choice changed. B backs out;
+// D-pad down/up cycles the option.
 extern "C" void fn_803FB6F4(u8* p) {
-    s32 j;
-    s32 i;
+    s32 shift;
+    s32 player;
     u8* cfg;
 
     if (*(s16*)(p + 0x240) != 0) {
@@ -2687,21 +2691,21 @@ extern "C" void fn_803FB6F4(u8* p) {
     if (*(s32*)(p + 0x210) >= 0x1e) {
         *(s32*)(p + 0x210) = 0;
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, 1) != 0) {
-        *(s32*)(p + 0x1a8) = j = 0;
+    if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, 1) != 0) {
+        *(s32*)(p + 0x1a8) = shift = 0;
         lbl_8053AAF8[0x7e] = 1;
         if (*(s32*)(p + 0x1c0) == *(s32*)(p + 0x1ac) + 2) {
-            for (i = 0; i < 4; i++) {
-                if (i < *(s32*)(p + 0x1ac) + 2) {
-                    lbl_8053AAF8[0x82] |= (u8)(1 << i);
+            for (player = 0; player < 4; player++) {
+                if (player < *(s32*)(p + 0x1ac) + 2) {
+                    lbl_8053AAF8[0x82] |= (u8)(1 << player);
                     u8* flags = lbl_8053AAF8;
-                    flags[0x83] &= ~(u8)(3 << j);
-                    flags[0x83] |= (u8)(1 << j);
+                    flags[0x83] &= ~(u8)(3 << shift);
+                    flags[0x83] |= (u8)(1 << shift);
                 } else {
-                    lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
-                    lbl_8053AAF8[0x83] &= ~(u8)(3 << j);
+                    lbl_8053AAF8[0x82] &= ~(u8)(1 << player);
+                    lbl_8053AAF8[0x83] &= ~(u8)(3 << shift);
                 }
-                j += 2;
+                shift += 2;
             }
             *(s32*)(p + 0x1cc) = 0xd;
         }
@@ -2721,10 +2725,10 @@ extern "C" void fn_803FB6F4(u8* p) {
         }
         cfg[0x23d] = *(s32*)(p + 0x1ac);
         PlayMenuSound(gSoundMgr, 0xb, -1);
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
+    } else if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, 1) != 0) {
         *(s32*)(p + 0x350) = 2;
         PlayMenuSound(gSoundMgr, 0xc, -1);
-    } else if (Pad_IsRepeated(lbl_8053AD30, 4, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_DOWN, 1) != 0) {
         *(s32*)(p + 0x1ac) += 1;
         if (*(s32*)(p + 0x1ac) >= 3) {
             *(s32*)(p + 0x1ac) = 0;
@@ -2732,7 +2736,7 @@ extern "C" void fn_803FB6F4(u8* p) {
         *(s16*)(p + 0x240) = 1;
         *(s32*)(p + 0x1d0) = 0x1e;
         PlayMenuSound(gSoundMgr, 0x26, -1);
-    } else if (Pad_IsRepeated(lbl_8053AD30, 8, 1) != 0) {
+    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_UP, 1) != 0) {
         *(s32*)(p + 0x1ac) -= 1;
         if (*(s32*)(p + 0x1ac) < 0) {
             *(s32*)(p + 0x1ac) = 2;
