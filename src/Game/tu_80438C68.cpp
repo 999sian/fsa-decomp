@@ -516,6 +516,16 @@ static inline void deleteEmitterSlot(void** slot) {
     }
 }
 
+struct T80439B28 {
+    void* vtbl;
+    Slot0* a;
+    Slot0* b;
+    void* emitters[8];
+    void* emitter2c;
+    void* emitter30;
+    Slot0* c;
+};
+
 static inline void fn_80439B28_body(u8* p) {
     int i;
     u8* q;
