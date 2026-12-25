@@ -630,15 +630,18 @@ extern "C" void fn_8034B088(NwokActor* self) {
             if (fn_802308E0(self->field_254) != 1) {
                 break;
             }
-            for (s32 i = 0; i < 4; i++) {
-                s32 winner = self->field_254;
+            s32 i;
+            s32 winner;
+            void* pos;
+            for (i = 0; i < 4; i++) {
+                winner = self->field_254;
                 if (winner == i) {
-                    void* pos = GetPlayerPosition(winner);
+                    pos = GetPlayerPosition(winner);
                     Actor_CreateByID(GetActorPool(), 'IMUP', self->field_04, pos, (winner << 26) | (winner << 24) | 0x1000a, -1, -1);
                 } else if (!fn_80236B50(i) && IsPlayerLinked(i) == 1 && self->field_254 == GetPlayerLinkTargetIndex(i)) {
-                    s32 leader = self->field_254;
-                    void* pos = GetPlayerPosition(i);
-                    Actor_CreateByID(GetActorPool(), 'IMUP', self->field_04, pos, (leader << 26) | 0x10000000 | (i << 24) | 0x1000a, -1, -1);
+                    winner = self->field_254;
+                    pos = GetPlayerPosition(i);
+                    Actor_CreateByID(GetActorPool(), 'IMUP', self->field_04, pos, (winner << 26) | 0x10000000 | (i << 24) | 0x1000a, -1, -1);
                 }
             }
             self->mState = 11;
