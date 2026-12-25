@@ -3109,10 +3109,9 @@ static inline void MenuFadePart803E(u8* p, s32 screen, const u64*& names, s32 of
 }
 // The same for one row of a part.
 static inline void MenuFadePartRow803E(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
-    u8* alpha = p + row * n;
-    for (int i = 0; i < n; i++, alpha++, names++) {
-        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*names);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
+    for (int i = 0; i < n; i++) {
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[i]);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((p + row * n + i)[offset], factor));
     }
 }
 #pragma push
@@ -3248,10 +3247,10 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
 
     const u64* slotNames = (u64*)(base + 0x820);
     const u64 (*slotParts)[4] = (const u64 (*)[4])(base + 0x8e0);
-    for (int i = 0; i < 4; i++, slotNames++, slotParts++) {
-        MENU_PANE_803EE(8, *slotNames)->hide();
+    for (int i = 0; i < 4; i++) {
+        MENU_PANE_803EE(8, slotNames[i])->hide();
         for (int j = 0; j < 2; j++) {
-            MENU_PANE_803EE(8, (*slotParts)[j])->hide();
+            MENU_PANE_803EE(8, slotParts[i][j])->hide();
         }
     }
     const u64* frameNames = (u64*)(base + 0x398);
