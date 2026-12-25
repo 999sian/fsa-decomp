@@ -79,7 +79,7 @@ struct Slr4Actor : public Actor {
 };
 
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern f32 lbl_804A0AD8[];
+extern f32 Slr4_DirOffsets[];
 extern Box4 lbl_804A0B10[];
 extern const f32 lbl_8053DAC0;
 extern const f32 lbl_8053DAC8;
@@ -586,8 +586,8 @@ extern "C" void Slr4_UpdateTriggerHit(void* this_) {
         savedX = *(volatile f32*)(p + 0xc);
         savedY = *(f32*)(p + 0x10);
         savedZ = *(f32*)(p + 0x14);
-        *(f32*)(p + 0xc) = x + lbl_804A0AD8[*(s32*)(p + 0x98) * 2];
-        *(f32*)(p + 0x10) += lbl_804A0AD8[*(s32*)(p + 0x98) * 2 + 1];
+        *(f32*)(p + 0xc) = x + Slr4_DirOffsets[*(s32*)(p + 0x98) * 2];
+        *(f32*)(p + 0x10) += Slr4_DirOffsets[*(s32*)(p + 0x98) * 2 + 1];
     }
     ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_804A0B10[boxIndex].a, lbl_804A0B10[boxIndex].b, lbl_804A0B10[boxIndex].c, lbl_804A0B10[boxIndex].d);
     if (*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 2) {
@@ -653,7 +653,7 @@ extern "C" u8 fn_80235448(void);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
 extern "C" void fn_80230FD0(s32 idx, s32 id);
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
-extern f32 lbl_804A0AD8[];
+extern f32 Slr4_DirOffsets[];
 extern Box4 lbl_804A0B10[];
 extern const f32 lbl_8053DAC0;
 extern const f32 lbl_8053DAC8;
