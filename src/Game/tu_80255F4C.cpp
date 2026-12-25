@@ -214,8 +214,7 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
                 s32 offset = (blockX + blockY * (width >> 3)) << 6;
                 offset = ((y & 7) << 3) + offset;
                 offset = (x & 7) + offset;
-                s32 dataOffset = image->mImageDataOffset + (offset >> 1);
-                u8 packed = *((u8*)image + dataOffset);
+                u8 packed = ((u8*)image)[image->mImageDataOffset + (offset >> 1)];
                 index = (packed >> 4) & 7;
                 if (x & 1) {
                     index = packed & 7;
@@ -270,7 +269,7 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
         }
         if (inside) {
             const ResTIMG* image = *(ResTIMG**)(p + 0x23c);
-            u8 hit = textureHit(*(ResTIMG**)(p + 0x23c), (s32)d.x + image->mSizeX / 2, (s32)d.y + image->mSizeY / 2);
+            u8 hit = textureHit(*(ResTIMG**)(p + 0x23c), (s32)d.x + *(u16*)((u8*)image + 2) / 2, (s32)d.y + *(u16*)((u8*)image + 4) / 2);
             if (hit) {
                 fn_8022DF48(arg);
                 return 1;
