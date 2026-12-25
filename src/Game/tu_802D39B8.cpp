@@ -2247,10 +2247,11 @@ static inline void setRoomFlags1048(int y, int x, int index, u64 flags) {
 
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
+    u32 none = 0;
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
             for (int k = 0; k < 8; k++) {
-                setRoomFlags1048(i, j, k, 0ULL);
+                setRoomFlags1048(i, j, k, none);
             }
         }
     }
