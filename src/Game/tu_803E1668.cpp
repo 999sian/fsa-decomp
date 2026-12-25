@@ -52,7 +52,7 @@ static inline void MenuFadeFilePanes803E(u8* p, u64* tags, u8* alphas, s32 n, f3
 }
 
 // The same for the panes of the screen at 0x8.
-static inline void MenuFadeLinkPanes803E(u8* p, u64* tags, u8* alphas, s32 n, f32 rate) {
+static inline void MenuFadeLinkPanes803E(u8* p, const u64* tags, const u8* alphas, s32 n, f32 rate) {
 	for (s32 i = 0; i < n; i++) {
 		f32 alpha = alphas[i];
 		(*(J2DPane**)(p + 8))->search(tags[i])->setAlpha((u8)(alpha * rate));
