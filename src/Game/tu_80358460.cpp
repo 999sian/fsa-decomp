@@ -805,7 +805,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
 }
 
 #pragma optimization_level 3
-extern "C" void fn_80359E18(u8* self)
+extern "C" void FormationLift_Draw(u8* self)
 {
     DrawRec rec;
     Mtx mtx;
