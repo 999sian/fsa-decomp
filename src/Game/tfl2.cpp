@@ -9,7 +9,7 @@ struct Tfl2Rect { f32 x0,y0,x1,y1; };
 struct Tfl2RoomCfg { u8 pad[0xcc]; Tfl2Rect rectA,rectB; };
 struct Tfl2Root { u8 pad[0x20]; void* x20; };
 extern "C" Tfl2RoomCfg* fn_802D6A9C();
-extern "C" void fn_802F9974(void*,u32,s32,u16);
+extern "C" void fn_802F9974(void*,u32,s32,s32);
 extern Tfl2Root* lbl_8053AB10;
 extern u8* lbl_8053AAF8;
 extern const s32 lbl_8046F788[];
