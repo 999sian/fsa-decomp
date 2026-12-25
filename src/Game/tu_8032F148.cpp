@@ -532,27 +532,26 @@ extern "C" void fn_8032F96C(char* this_) {
                 char* m = (char*)GetAreaManager();
                 JGeometry::TVec3<f32> p;
                 p.z = lbl_80541EEC;
-                s32 side = (s32)(lbl_80541EF0 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)));
-                switch (side) {
+                switch ((s32)(lbl_80541EF0 * ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1())) {
                 case 0:
                     p.x = *(f32*)(m + 0xcc) - lbl_80541EEC;
                     p.y = (lbl_80541EF4 * (*(f32*)(m + 0xd8) - *(f32*)(m + 0xd0)) + *(f32*)(m + 0xd0)) *
-                          enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+                          ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
                     break;
                 case 1:
                     p.x = lbl_80541EEC + *(f32*)(m + 0xd4);
                     p.y = (lbl_80541EF4 * (*(f32*)(m + 0xd8) - *(f32*)(m + 0xd0)) + *(f32*)(m + 0xd0)) *
-                          enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+                          ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
                     break;
                 case 2:
                     p.y = *(f32*)(m + 0xd0) - lbl_80541EEC;
                     p.x = (lbl_80541EF4 * (*(f32*)(m + 0xd4) - *(f32*)(m + 0xcc)) + *(f32*)(m + 0xcc)) *
-                          enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+                          ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
                     break;
                 case 3:
                     p.y = lbl_80541EEC + *(f32*)(m + 0xd8);
                     p.x = (lbl_80541EF4 * (*(f32*)(m + 0xd4) - *(f32*)(m + 0xcc)) + *(f32*)(m + 0xcc)) *
-                          enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+                          ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
                     break;
                 }
                 Actor_CreateByID(GetActorPool(), 'NIWA', 0, &p, (*(u8*)(this_ + 0x2a1) << 12) | 1, -1, -1);
