@@ -3213,42 +3213,45 @@ extern "C" void fn_803B3358(void* this_, u32 kind) {
     }
 }
 
+// Leftover per-kind loops over the object's entry list. The loop bodies were removed in
+// retail (most likely debug output), so the function does nothing but count up.
 extern "C" void fn_803B35F8(void* this_, u32 kind) {
+    u8* self = (u8*)this_;
     switch (kind) {
     case 0:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     case 1:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     case 2:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     case 3:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     case 4:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     case 5:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     case 6:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     case 7:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     case 8:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)(self + 0x454); i++) {
         }
         break;
     }
