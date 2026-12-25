@@ -17,7 +17,7 @@ static Unk8035DA78Func lbl_804AD6A8[] = {
 };
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, int id);
-extern "C" void fn_8035C1C4(void* self, int a, int b);
+extern "C" void AnimSeq_Start(void* self, int a, int b);
 extern "C" char lbl_804AD6F0[];
 extern "C" char lbl_804A5958[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
@@ -40,7 +40,7 @@ extern "C" void state5__11Unk8035DA78Fv(Actor* a) {
     char* p = (char*)a;
     if (*(f32*)(p + 0x10) < lbl_80542988) {
         if (AnimSeq_Advance(p, 6) == 1) {
-            fn_8035C1C4(p, 6, 0x9b);
+            AnimSeq_Start(p, 6, 0x9b);
         }
         *(f32*)(p + 0x10) += lbl_8054298C;
     } else {
@@ -62,7 +62,7 @@ extern "C" void state4__11Unk8035DA78Fv(int param_1) {
                 *(int*)(found + 0x234) = 1;
             }
         } else {
-            fn_8035C1C4(p, 6, 0x9b);
+            AnimSeq_Start(p, 6, 0x9b);
             *(int*)(p + 0x230) += 1;
         }
     } else if (*(int*)(p + 0x234) < 0xf0) {
@@ -78,42 +78,42 @@ extern "C" void state3__11Unk8035DA78Fv(int param_1) {
     char* p = (char*)param_1;
     if (*(int*)(p + 0x234) != 0) {
         if (*(int*)(p + 0x234) == 1 && *(int*)(p + 0x238) == 0) {
-            fn_8035C1C4(p, 5, 0x9b);
+            AnimSeq_Start(p, 5, 0x9b);
         }
     } else {
         if (*(int*)(p + 0x238) == 0) {
             if (AnimSeq_Advance(p, 5) == 1) {
-                fn_8035C1C4(p, 5, 0x9b);
+                AnimSeq_Start(p, 5, 0x9b);
             }
             if (*(f32*)(p + 0xc) >= lbl_80542990) {
                 *(f32*)(p + 0xc) -= lbl_80542994;
             } else {
                 *(f32*)(p + 0xc) = lbl_80542990;
-                fn_8035C1C4(p, 6, 0x9b);
+                AnimSeq_Start(p, 6, 0x9b);
                 *(int*)(p + 0x238) += 1;
                 *(int*)(p + 0x234) = 0x10;
             }
         } else if (*(int*)(p + 0x238) == 1) {
             if (AnimSeq_Advance(p, 6) == 1) {
-                fn_8035C1C4(p, 6, 0x9b);
+                AnimSeq_Start(p, 6, 0x9b);
             }
             if (*(f32*)(p + 0x10) < lbl_80542998) {
                 *(f32*)(p + 0x10) += lbl_80542994;
             } else {
                 *(f32*)(p + 0x10) = lbl_80542998;
-                fn_8035C1C4(p, 4, 0x9b);
+                AnimSeq_Start(p, 4, 0x9b);
                 *(int*)(p + 0x238) += 1;
                 *(int*)(p + 0x234) = 0x10;
             }
         } else {
             if (AnimSeq_Advance(p, 4) == 1) {
-                fn_8035C1C4(p, 4, 0x9b);
+                AnimSeq_Start(p, 4, 0x9b);
             }
             if (*(f32*)(p + 0xc) < lbl_8054299C) {
                 *(f32*)(p + 0xc) += lbl_80542994;
             } else {
                 *(f32*)(p + 0x10) = lbl_80542998;
-                fn_8035C1C4(p, 4, 0x9b);
+                AnimSeq_Start(p, 4, 0x9b);
                 *(int*)(p + 0x238) = 0;
                 *(int*)(p + 0x230) += 1;
                 *(int*)(p + 0x234) = 0x16f;
@@ -138,21 +138,21 @@ extern "C" void state1__11Unk8035DA78Fv(int param_1) {
     int iVar1 = *(int*)(p + 0x238);
     if (iVar1 == 0) {
         if (AnimSeq_Advance(p, 0) == 1) {
-            fn_8035C1C4(p, 1, 0x21b);
+            AnimSeq_Start(p, 1, 0x21b);
             *(int*)(p + 0x240) = 0;
             *(int*)(p + 0x238) = 4;
         }
     } else if (iVar1 == 4) {
         if (AnimSeq_Advance(p, 1) == 1) {
-            fn_8035C1C4(p, 1, 0x21b);
+            AnimSeq_Start(p, 1, 0x21b);
         }
     } else if (iVar1 == 1) {
-        fn_8035C1C4(p, 3, 0x274);
+        AnimSeq_Start(p, 3, 0x274);
         *(int*)(p + 0x240) = 1;
         *(int*)(p + 0x238) = 2;
     } else if (iVar1 == 2) {
         if (AnimSeq_Advance(p, 2) == 1) {
-            fn_8035C1C4(p, 2, 0x274);
+            AnimSeq_Start(p, 2, 0x274);
         }
     } else if (iVar1 == 3) {
         *(int*)(p + 0x248) = 3;
@@ -167,7 +167,7 @@ extern "C" void state0__11Unk8035DA78Fv(int param_1) {
     char* p = (char*)param_1;
     if (*(int*)(p + 0x238) != 0) {
         *(int*)(p + 0x230) = 1;
-        fn_8035C1C4(p, 0, 0x274);
+        AnimSeq_Start(p, 0, 0x274);
         *(int*)(p + 0x238) = 0;
     }
 }

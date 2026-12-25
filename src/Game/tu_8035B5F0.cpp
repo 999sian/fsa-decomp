@@ -384,7 +384,7 @@ extern "C" u32 AnimSeq_Advance(u8 *param_1, s32 param_2) {
   return 0;
 }
 
-extern "C" void fn_8035C1C4(u8 *param_1, s32 param_2, u32 param_3) {
+extern "C" void AnimSeq_Start(u8 *param_1, s32 param_2, u32 param_3) {
   *(u32 *)(param_1 + 0x250) = param_3;
   *(u32 *)(param_1 + 0x244) = 0;
   *(u32 *)(param_1 + 0x24c) = 0;

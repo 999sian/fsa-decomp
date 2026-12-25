@@ -47,7 +47,7 @@ f32 m25C;
 
 extern "C" void UpdateEmitterPosition(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" u8 AnimSeq_Advance(char* p, s32 x);
-extern "C" void fn_8035C1C4(char* p, s32 x, u32 y);
+extern "C" void AnimSeq_Start(char* p, s32 x, u32 y);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 arg);
 extern const f32 lbl_80542968;
@@ -71,7 +71,7 @@ extern "C" void fn_8035C940(char* p) {
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (AnimSeq_Advance(p, 10) == 1) {
-        fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
+        AnimSeq_Start(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
     }
     if (*(s32*)(p + 0x234) == 0) {
         *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + lbl_80542910;
@@ -135,7 +135,7 @@ extern "C" void fn_8035CAF8(char* p)
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (AnimSeq_Advance(p, 10) == 1) {
-        fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
+        AnimSeq_Start(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
     }
     Unk8035CD00* q = (Unk8035CD00*)p;
     JGeometry::TVec3<f32> pos = getOrbitPos(q);
@@ -252,7 +252,7 @@ extern "C" void fn_8035CF50(Unk8035CD00* self) {
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (AnimSeq_Advance(p, 10) == 1) {
-        fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
+        AnimSeq_Start(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
     }
     if (((u32)*(s16*)(p + 0x270) & 0xc000) == 0xc000) {
         if (*(f32*)(p + 0x268) < lbl_80542950) {
@@ -313,7 +313,7 @@ extern "C" void fn_8035D1CC(char* p) {
         }
         if (AnimSeq_Advance(p, 10) == 1) {
             const u32* __restrict frames = ((T35Tables*)base)->frames;
-        fn_8035C1C4(p, 10, frames[*(u32*)(p + 0x90) & 7]);
+        AnimSeq_Start(p, 10, frames[*(u32*)(p + 0x90) & 7]);
         }
         *(f32*)(p + 0x14) = lbl_80542970;
         *(s32*)(p + 0x274) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, 0x32c, -1, -1, 0, 0, 1);
@@ -344,7 +344,7 @@ extern "C" void fn_8035D1CC(char* p) {
     }
     if (AnimSeq_Advance(p, 10) == 1) {
         const u32* __restrict frames = ((T35Tables*)base)->frames;
-        fn_8035C1C4(p, 10, frames[*(u32*)(p + 0x90) & 7]);
+        AnimSeq_Start(p, 10, frames[*(u32*)(p + 0x90) & 7]);
     }
     if (*(s32*)(p + 0x238) == 1) {
         *(s32*)(p + 0x230) = 3;
@@ -355,14 +355,14 @@ extern "C" void fn_8035D1CC(char* p) {
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
 extern "C" u8 AnimSeq_Advance(char* p, s32 id);
-extern "C" void fn_8035C1C4(char* p, s32 id, u32 arg);
+extern "C" void AnimSeq_Start(char* p, s32 id, u32 arg);
 extern "C" u32 RandomInt(s32 id);
 extern const u32 lbl_80472780[];
 extern "C" void fn_8035D4B8(char* p) {
     s32 state = *(s32*)(p + 0x238);
     if (state == 0) {
         if (AnimSeq_Advance(p, 7) == 1) {
-            fn_8035C1C4(p, 7, lbl_80472718[*(u32*)(p + 0x90) & 7]);
+            AnimSeq_Start(p, 7, lbl_80472718[*(u32*)(p + 0x90) & 7]);
         }
     } else if (state == 1) {
         if (AnimSeq_Advance(p, 9) == 1) {
@@ -371,7 +371,7 @@ extern "C" void fn_8035D4B8(char* p) {
         }
     } else if (state == 2) {
         if (AnimSeq_Advance(p, 8) == 1) {
-            fn_8035C1C4(p, 8, lbl_80472718[*(u32*)(p + 0x90) & 7]);
+            AnimSeq_Start(p, 8, lbl_80472718[*(u32*)(p + 0x90) & 7]);
         }
     } else if (state == 3) {
         s32 t = *(s32*)(p + 0x248);
@@ -401,7 +401,7 @@ extern "C" void fn_8035D4B8(char* p) {
         s32 timer = *(s32*)(p + 0x244);
         if (timer == 0) {
             *(u32*)(p + 0x24c) = RandomInt(6);
-            fn_8035C1C4(p, 7, lbl_80472718[*(u32*)(p + 0x90) & 7]);
+            AnimSeq_Start(p, 7, lbl_80472718[*(u32*)(p + 0x90) & 7]);
             *(u32*)(p + 0x244) = RandomInt(4);
             *(s32*)(p + 0x238) = 0;
         } else if (timer == 0x28) {
