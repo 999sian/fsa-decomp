@@ -145,7 +145,7 @@ extern "C" void fn_8020C374(void* p) {
 #pragma opt_lifetimes off
 // ZASL movement update. State 0 (stand): when the timer runs out, pick a direction and start
 // walking. State 1 (walk): turn on `blocked`, otherwise when the timer runs out either stop
-// (40% chance) or pick a new direction. State 2: face away from the target actor. Plays the
+// (35% chance) or pick a new direction. State 2: face away from the target actor. Plays the
 // step sound on animation keyframes while moving on screen.
 extern "C" void fn_8020C3D0(void* this_, bool blocked) {
     char* p = (char*)this_;
