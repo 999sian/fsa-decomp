@@ -836,38 +836,39 @@ static inline f32 Vec2Normalize(JGeometry::TVec2f& v) {
 }
 #pragma fp_contract on
 #pragma opt_lifetimes on
-extern "C" void ItemBase_IsPathBlocked(ItemBase* this_, const f32* a, const f32* b, s32 idx) {
-    if (fn_801CFA70(this_, (f32*)a, (f32*)b, idx)) {
-        return;
-    }
-    JGeometry::TVec2f d(b[0] - a[0], b[1] - a[1]);
-    bool zero = Vec2IsZero(d);
-    if (!zero) {
-        Vec2Normalize(d);
-        f32 sn = JMath::sincosTable_.mTable[1536].first;
-        f32 cs = JMath::sincosTable_.mTable[1536].second;
-        JGeometry::TVec2f v;
-        v.x = d.x * cs - d.y * sn;
-        v.y = d.x * sn + d.y * cs;
-        v.scale(lbl_8053EFF4);
-        JGeometry::TVec2f pa;
-        JGeometry::TVec2f pb;
-        pa.set(*(const JGeometry::TVec2f*)a);
-        pb.set(*(const JGeometry::TVec2f*)b);
-        pa.add(v);
-        pb.add(v);
-        if (fn_801CFA70(this_, &pa.x, &pb.x, idx)) {
-            return;
+extern "C" u8 ItemBase_IsPathBlocked(ItemBase* this_, const f32* a, const f32* b, s32 idx) {
+    u8 blocked = fn_801CFA70(this_, (f32*)a, (f32*)b, idx);
+    if (!blocked) {
+        JGeometry::TVec2f d(b[0] - a[0], b[1] - a[1]);
+        bool zero = Vec2IsZero(d);
+        if (!zero) {
+            d.normalize();
+            f32 cs = JMath::sincosTable_.mTable[1536].second;
+            f32 sn = JMath::sincosTable_.mTable[1536].first;
+            JGeometry::TVec2f v;
+            v.x = d.x * cs - d.y * sn;
+            v.y = d.x * sn + d.y * cs;
+            v.scale(7.0f);
+            JGeometry::TVec2f pa;
+            JGeometry::TVec2f pb;
+            pa.set(*(const JGeometry::TVec2f*)a);
+            pb.set(*(const JGeometry::TVec2f*)b);
+            pa.add(v);
+            pb.add(v);
+            blocked = fn_801CFA70(this_, &pa.x, &pb.x, idx);
+            if (!blocked) {
+                JGeometry::TVec2f n;
+                n.x = -v.x;
+                n.y = -v.y;
+                pa.set(*(const JGeometry::TVec2f*)a);
+                pb.set(*(const JGeometry::TVec2f*)b);
+                pa.add(n);
+                pb.add(n);
+                blocked = fn_801CFA70(this_, &pa.x, &pb.x, idx);
+            }
         }
-        JGeometry::TVec2f n;
-        n.x = -v.x;
-        n.y = -v.y;
-        pa.set(*(const JGeometry::TVec2f*)a);
-        pb.set(*(const JGeometry::TVec2f*)b);
-        pa.add(n);
-        pb.add(n);
-        fn_801CFA70(this_, &pa.x, &pb.x, idx);
     }
+    return blocked;
 }
 #pragma fp_contract on
 #pragma opt_lifetimes on
