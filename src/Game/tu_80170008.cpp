@@ -47,11 +47,14 @@ static inline u8 Slr3_BothOnMap(void* map, JGeometry::TVec3<f32>& a, JGeometry::
 }
 
 /* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
-static inline f32 Slr3_Rand01() {
-    char* random = lbl_8053AAF8;
+static inline f32 Slr3_NextRandom(char* random) {
     *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
     u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
+}
+
+static inline f32 Slr3_Rand01() {
+    return Slr3_NextRandom(lbl_8053AAF8);
 }
 
 struct Slr3VT {
