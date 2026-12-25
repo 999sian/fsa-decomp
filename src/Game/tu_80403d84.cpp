@@ -116,6 +116,8 @@ struct Tbl8048C1F8 {
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
 };
 extern Tbl8048C1F8 lbl_8048C1F8;
+extern "C" void* fn_80403184(u32, const char*);
+static inline ResTIMG* loadMenuPicture(const char* name) { return (ResTIMG*)fn_80403184('TIMG', name); }
 static inline u32 menuBootText(u32* table, const int index) { return table[index]; }
 extern "C" void ConfirmMenu_Open(void*, s32);
 extern "C" void fn_80402E70(void*);
