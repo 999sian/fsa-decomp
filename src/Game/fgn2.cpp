@@ -843,10 +843,7 @@ extern "C" void fn_80187530(char* this_) {
             if (*(s32*)(this_ + 0x26c) < 5) {
                 if (*(s32*)(this_ + 0x234) != 0) break;
                 (*(s32*)(this_ + 0x26c))++;
-                {
-                    const s32* table = (const s32*)(tbl + 0x30);
-                    *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-                }
+                *(s32*)(this_ + 0x234) = fgn2HurtFrameTimes[*(s32*)(this_ + 0x26c)];
                 break;
             }
             *(s32*)(this_ + 0x254) = 1;
