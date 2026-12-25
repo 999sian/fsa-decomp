@@ -51,7 +51,7 @@ extern "C" s32 lbl_80471760[];
 extern "C" s32 sRouletteSlotPrizes[][7];
 
 extern "C" void PSMTXIdentity(f32 (*)[4]);
-extern "C" s32 fn_8023CB24(void*);
+extern "C" s32 GetPlayerDrawSubLayer(void*);
 extern "C" s32 GetPlayerDrawLayer(void*);
 extern "C" u8 fn_802DE814();
 extern "C" s32 Game_CountActivePlayers(void*);
@@ -413,12 +413,12 @@ extern "C" void fn_80320D18(RouletteActor* this_) {
         // field_C4: a player carries it, field_C8: which one
         if (this_->field_C4 != 0) {
             param.f20 = 0;
-            param.color = fn_8023CB24((void*)this_->field_C8) + 1;
+            param.color = GetPlayerDrawSubLayer((void*)this_->field_C8) + 1;
             param.palette = GetPlayerDrawLayer((void*)this_->field_C8);
             usePlayerColor = 1;
         } else if (this_->mState == ROULETTE_STATE_LIFTING || this_->mState == ROULETTE_STATE_LIFTED) {
             param.f20 = 0;
-            param.color = fn_8023CB24((void*)this_->mTouchingPlayer) + 1;
+            param.color = GetPlayerDrawSubLayer((void*)this_->mTouchingPlayer) + 1;
             param.palette = GetPlayerDrawLayer((void*)this_->mTouchingPlayer);
             usePlayerColor = 1;
         }

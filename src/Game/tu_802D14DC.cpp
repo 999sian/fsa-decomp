@@ -68,7 +68,7 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,
 extern "C" f32* fn_8023E7B0(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_8023BCD4(s32);
-extern "C" s32 fn_8023CB24(s32 holder);
+extern "C" s32 GetPlayerDrawSubLayer(s32 holder);
 extern "C" s32 GetPlayerDrawLayer(s32 holder);
 extern "C" s32 Actor_DrawSobSprite(void* p, const char* name, s32 id, void* param, s32 a, s32 b, s32 c, f32 f1, f32 f2);
 extern "C" s32 GetAreaManager(void);
@@ -249,7 +249,7 @@ extern "C" void fn_802D1DB4(char* p) {
     if (*(u8*)(p + 0xc4) != 0) {
         param.f20 = 0;
         flag = -1;
-        param.color = fn_8023CB24(*(s32*)(p + 0xc8)) + 1;
+        param.color = GetPlayerDrawSubLayer(*(s32*)(p + 0xc8)) + 1;
         param.palette = GetPlayerDrawLayer(*(s32*)(p + 0xc8));
     }
     u32 n = *(u32*)(p + 4);

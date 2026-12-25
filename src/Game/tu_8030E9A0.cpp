@@ -81,7 +81,7 @@ extern "C" u32 fn_8030EA2C(Actor* p, s32 room, f32* pos) {
 
 extern "C" char lbl_804713A8[];
 extern "C" f32 lbl_80541744;
-extern "C" s32 fn_8023CB24(void*);
+extern "C" s32 GetPlayerDrawSubLayer(void*);
 extern "C" s32 GetPlayerDrawLayer(void*);
 extern "C" void Actor_DrawSprite(Actor* p, void* a, s32 b, u8* buf, s32 c, f32 d, f32 e);
 extern "C" void Actor_SyncSpriteToGba(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, u8 h, s32 i, s32 j);
@@ -125,7 +125,7 @@ extern "C" void fn_8030EC18(Actor* p) {
         buf.w48 = 2;
         if (*((u8*)p + 0xc4) != 0) {
             buf.b30 = 0;
-            buf.b2d = fn_8023CB24(*(void**)((u8*)p + 0xc8)) + 1;
+            buf.b2d = GetPlayerDrawSubLayer(*(void**)((u8*)p + 0xc8)) + 1;
             buf.b2c = GetPlayerDrawLayer(*(void**)((u8*)p + 0xc8));
         }
         Actor_DrawSprite(p, lbl_804713A8, *(s32*)((u8*)p + 0x24c) + 0x2ff, (u8*)&buf, 0, lbl_80541744, lbl_80541744);

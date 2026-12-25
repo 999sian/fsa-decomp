@@ -13,7 +13,7 @@ extern "C" u8* lbl_8053AAF8;
 extern "C" void fn_802F86CC(void* a, void* b, void* c, s32 d, DrawRec* e, f32 f, f32 g);
 extern "C" void Actor_DrawSprite(Actor* p, void* b, s32 c, DrawRec* d, s32 e, f32 f, f32 g);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
-extern "C" s32 fn_8023CB24(s32 a);
+extern "C" s32 GetPlayerDrawSubLayer(s32 a);
 extern "C" s32 GetPlayerDrawLayer(s32 a);
 
 typedef f32 Mtx[3][4];
@@ -110,7 +110,7 @@ extern "C" void fn_8031C0B0(Actor* actor) {
         *(JGeometry::TVec3<f32>*)(enemy + 0xc) = originalPosition;
     } else {
         if (*(s32*)(enemy + 0x264) >= 0 && *(s32*)(enemy + 0x264) <= 3) {
-            draw.b1d = fn_8023CB24(*(s32*)(enemy + 0x264)) + 1;
+            draw.b1d = GetPlayerDrawSubLayer(*(s32*)(enemy + 0x264)) + 1;
             draw.b1c = GetPlayerDrawLayer(*(s32*)(enemy + 0x264));
         }
         draw.b2d = 1;

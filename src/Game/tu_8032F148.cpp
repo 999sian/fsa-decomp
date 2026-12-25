@@ -141,7 +141,7 @@ extern "C" void fn_8032F4A8(char* actor) {
     extern unsigned char* lbl_8053AAF8;
     extern unsigned char lbl_80471A78[];
     extern unsigned short getMapCellType(void* a, int b);
-    extern int fn_8023CB24(int a);
+    extern int GetPlayerDrawSubLayer(int a);
     extern int GetPlayerDrawLayer(int a);
     extern void Actor_DrawSprite(char* a, void* p2, int p3, void* p4, int p5, float f6, float f7);
     extern void Actor_SyncSpriteToGba(void* h, int room, void* pos, int idx, int a, int b, int c, int d, int e, int f);
@@ -201,13 +201,13 @@ extern "C" void fn_8032F4A8(char* actor) {
         if (*(unsigned char*)(actor + 0xc4) != 0) {
             shadowOptions = -1;
             ((u8*)&drawOptions)[0x13] = *(unsigned char*)(actor + 0x288);
-            drawOptions.b1d = fn_8023CB24(*(int*)(actor + 0xc8)) + 1;
+            drawOptions.b1d = GetPlayerDrawSubLayer(*(int*)(actor + 0xc8)) + 1;
             drawOptions.b1c = GetPlayerDrawLayer(*(int*)(actor + 0xc8));
             spriteKind = 1;
         }
         if (*(int*)(actor + 0x230) == 10) {
             if (lbl_8053AAF8[0x7f] == 1) {
-                drawOptions.b1d = fn_8023CB24(*(int*)(actor + 0x25c)) + 1;
+                drawOptions.b1d = GetPlayerDrawSubLayer(*(int*)(actor + 0x25c)) + 1;
                 drawOptions.b1c = GetPlayerDrawLayer(*(int*)(actor + 0x25c));
                 if (*(int*)(actor + 0x290) != 2) {
                     Actor_DrawSprite(actor, lbl_80471A78, *(int*)(actor + 0x264) + 0x11, &drawOptions, -1, lbl_80541EBC, lbl_80541EBC);

@@ -12,7 +12,7 @@ extern "C" void fn_801CB7A0(void* obj);
 extern "C" void fn_801CB71C(void* a, void* b, s32 c, s32 d);
 extern "C" u8 fn_8023BCD4(s32 holder);
 extern "C" s32 GetPlayerDrawLayer(s32 holder);
-extern "C" s32 fn_8023CB24(s32 holder);
+extern "C" s32 GetPlayerDrawSubLayer(s32 holder);
 extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, void* name, u32 p6, void* p7);
 extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern "C" void fn_801CD0D0(f32* a, f32* b);
@@ -63,7 +63,7 @@ extern "C" void fn_8020F80C(void* self, char* p)
         if (*(u8*)(this_ + 0xc4) != 0) {
             rec.b20 = 0;
             rec.b1c = GetPlayerDrawLayer(*(s32*)(this_ + 0xc8));
-            rec.b1d = fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
+            rec.b1d = GetPlayerDrawSubLayer(*(s32*)(this_ + 0xc8)) + 1;
             mtx[0][3] = 0.0f;
             mtx[1][3] = 0.0f;
             mtx[2][3] = 0.0f;

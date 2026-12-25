@@ -55,7 +55,7 @@ extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 id, s32 a, s
 extern "C" u8 fn_802DEB58(void);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" s32 fn_8023CB24(s32 holder);
+extern "C" s32 GetPlayerDrawSubLayer(s32 holder);
 extern "C" s32 GetPlayerDrawLayer(s32 holder);
 extern "C" void Actor_DrawSprite(Actor* a, const char* name, s32 id, YasiDrawParam* param, s32 p5, f32 f6, f32 f7);
 extern "C" void fn_80307AC8(u32 x, u32 y, void* v, s32 p, s32 p6, u32 u, s32 minus1);
@@ -131,7 +131,7 @@ extern "C" void fn_8034CC98(Actor* a) {
     param.palette = 0;
     if (a->field_C4 == 1 && a->field_0C.z != 0.0f) {
         param.f20 = 0;
-        param.color = fn_8023CB24(a->field_C8) + 1;
+        param.color = GetPlayerDrawSubLayer(a->field_C8) + 1;
         param.palette = GetPlayerDrawLayer(a->field_C8);
     }
     JGeometry::setTVec3f(&a->field_0C.x, &saved.x);

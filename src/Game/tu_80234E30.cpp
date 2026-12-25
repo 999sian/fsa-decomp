@@ -1471,7 +1471,7 @@ int GetPlayerDrawLayer(int idx) {
     return 0;
 }
 
-int fn_8023CB24(int idx) {
+int GetPlayerDrawSubLayer(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(idx)) return fn_8024EE0C(lbl_8053AC90->players[idx]);
     return 0;

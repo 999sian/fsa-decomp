@@ -658,7 +658,7 @@ extern "C" void fn_802961AC(void* house) {
 
 extern "C" u8* lbl_8053AAF8;
 extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
-extern "C" s32 fn_8023CB24(s32);
+extern "C" s32 GetPlayerDrawSubLayer(s32);
 extern "C" u8 GetPlayerDrawLayer(s32);
 // HOUS draw (vtable slot 6): draws the house on the TV, while its tiles are in the room map
 // or it's being pushed. A HOUS_ROOM is drawn as a top half and a bottom half; each door has
@@ -685,7 +685,7 @@ extern "C" void fn_802965BC(HousObj* house)
         if (self->isCarried) {
             // Just in front of the player holding it.
             rec.b20 = 0;
-            rec.mSubLayer = fn_8023CB24(self->carrier) + 1;
+            rec.mSubLayer = GetPlayerDrawSubLayer(self->carrier) + 1;
             rec.mLayer = GetPlayerDrawLayer(self->carrier);
         }
         JGeometry::TVec3f pos = self->pos;
