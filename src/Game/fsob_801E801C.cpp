@@ -105,6 +105,56 @@ static inline void fsobCalcPoint(FsobPath* path, u8 seg, u8 step, JGeometry::TVe
     out->set(x, y);
 }
 
+static inline void fsobCalcPointRef(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    f32 x, y;
+    switch (step) {
+    case 0: {
+        const JGeometry::TVec2<f32>& c = path->points[seg];
+        x = c.x;
+        y = c.y;
+        break;
+    }
+    case 16: {
+        const JGeometry::TVec2<f32>& c = path->points[seg + 1];
+        x = c.x;
+        y = c.y;
+        break;
+    }
+    default: {
+        f32 x0, y0;
+        if (seg == 0) {
+            const JGeometry::TVec2<f32>& c = path->points[0];
+            x0 = c.x;
+            y0 = c.y;
+        } else {
+            const JGeometry::TVec2<f32>& c = path->points[seg - 1];
+            x0 = c.x;
+            y0 = c.y;
+        }
+        const JGeometry::TVec2<f32>& c2 = path->points[seg + 1];
+        f32 x2 = c2.x;
+        f32 y2 = c2.y;
+        const JGeometry::TVec2<f32>& c1 = path->points[seg];
+        f32 x1 = c1.x;
+        f32 y1 = c1.y;
+        f32 x3, y3;
+        if (seg == path->pointCount - 2) {
+            x3 = x2;
+            y3 = y2;
+        } else {
+            const JGeometry::TVec2<f32>& c3 = path->points[seg + 2];
+            x3 = c3.x;
+            y3 = c3.y;
+        }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+
 extern "C" void fn_801E801C(char* p) {
     static f32 radius = -256.0f;
     if (*(s32*)(p + 0x248) == 0) {
