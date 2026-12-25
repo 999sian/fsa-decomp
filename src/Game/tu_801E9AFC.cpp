@@ -23,6 +23,12 @@ static inline f32 fsaRotY(const f32 x, const f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
+static inline f32 fsaRotXsc(f32 x, f32 y, f32 s, f32 c) {
+    return x * c - y * s;
+}
+static inline f32 fsaRotYsc(f32 x, f32 y, f32 s, f32 c) {
+    return x * s + y * c;
+}
 static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
     GXPosition3f32(cx + fsaRotX(x, y, a), z + (cy + fsaRotY(x, y, a)), z);
 }
@@ -367,7 +373,6 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     f32 u1 = 1.0f;
     f32 px;
     f32 py;
-    s32 a;
 
     ox = u0;
     oy = 2.0f;
@@ -378,35 +383,34 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
         u1 = t;
         oy = -oy;
     }
-    a = -angle;
-    f32 rx = fsaRotXs(oy, ox, a);
-    f32 ry = fsaRotYs(oy, ox, a);
+    f32 rx = fsaRotXs(oy, ox, -angle);
+    f32 ry = fsaRotYs(oy, ox, -angle);
     cy = pos[1] + ry;
     cx = pos[0] + rx;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    px = fsaRotX(-4.0f, -4.0f, a);
-    py = fsaRotY(-4.0f, -4.0f, a);
+    px = fsaRotX(-4.0f, -4.0f, -angle);
+    py = fsaRotY(-4.0f, -4.0f, -angle);
     px = cx + px;
     py = cy + py;
     py = z + py;
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u0, 0.0f);
-    px = fsaRotX(4.0f, -4.0f, a);
-    py = fsaRotY(4.0f, -4.0f, a);
+    px = fsaRotX(4.0f, -4.0f, -angle);
+    py = fsaRotY(4.0f, -4.0f, -angle);
     px = cx + px;
     py = cy + py;
     py = z + py;
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u1, 0.0f);
-    px = fsaRotX(4.0f, 4.0f, a);
-    py = fsaRotY(4.0f, 4.0f, a);
+    px = fsaRotX(4.0f, 4.0f, -angle);
+    py = fsaRotY(4.0f, 4.0f, -angle);
     px = cx + px;
     py = cy + py;
     py = z + py;
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u1, 1.0f);
-    px = fsaRotX(-4.0f, 4.0f, a);
-    py = fsaRotY(-4.0f, 4.0f, a);
+    px = fsaRotX(-4.0f, 4.0f, -angle);
+    py = fsaRotY(-4.0f, 4.0f, -angle);
     px = cx + px;
     py = cy + py;
     py = z + py;
