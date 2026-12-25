@@ -5007,166 +5007,162 @@ drawCursor:
 }
 
 extern "C" void fn_804310CC(void* a);
+// Puts every file's pane and title off screen, invisible, ready to slide in
+static inline void resetFilePanes(FileSelectMenu* menu) {
+    for (s32 i = 0; i < 3; i++) {
+        PaneState_MoveFromCenter(menu->mFilePanes[i], 0.0f, 300.0f);
+        menu->mFilePanes[i]->field22 = 0;
+        menu->mFilePanes[i]->pane->setAlpha(0);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFairyNames[i]), menu->mFileAlphas[0]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileLevelNames[i]), menu->mFileAlphas[1]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileDateNames[i]), menu->mFileAlphas[2]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame01[i]), menu->mFileAlphas[3]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame02[i]), menu->mFileAlphas[4]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame03[i]), menu->mFileAlphas[5]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame04[i]), menu->mFileAlphas[6]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame05[i]), menu->mFileAlphas[7]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack01[i]), menu->mFileAlphas[8]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack02[i]), menu->mFileAlphas[9]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack03[i]), menu->mFileAlphas[10]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack04[i]), menu->mFileAlphas[11]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack05[i]), menu->mFileAlphas[12]);
+        menu->mFilePanes[i]->alphaFrame = 0;
+
+        PaneState_MoveFromCenter(menu->mFileTitlePanes[i], -300.0f, 0.0f);
+        menu->mFileTitlePanes[i]->field20 = 0;
+        menu->mFileTitlePanes[i]->pane->setAlpha(0);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitle01[i]), menu->mFileTitleAlphas[0]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame01[i]), menu->mFileTitleAlphas[1]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame02[i]), menu->mFileTitleAlphas[2]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame03[i]), menu->mFileTitleAlphas[3]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame04[i]), menu->mFileTitleAlphas[4]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame05[i]), menu->mFileTitleAlphas[5]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack01[i]), menu->mFileTitleAlphas[6]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack02[i]), menu->mFileTitleAlphas[7]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack03[i]), menu->mFileTitleAlphas[8]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack04[i]), menu->mFileTitleAlphas[9]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack05[i]), menu->mFileTitleAlphas[10]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack06[i]), menu->mFileTitleAlphas[11]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack07[i]), menu->mFileTitleAlphas[12]);
+        menu->mFileTitlePanes[i]->alphaFrame = 0;
+    }
+}
+
 extern "C" void fn_803CF504(u8* p) {
-    *(s32*)(p + 0x1a8) = 3;
-    const u8* tbl = lbl_804765D0;
+    FileSelectMenu* menu = (FileSelectMenu*)p;
+
+    menu->set1A8(3);
     fn_804310CC(gMsgWindow);
-    *(s32*)(p + 0x80) = 0;
-    *(s32*)(p + 0x7c) = 0;
-    *(u32*)(p + 0x84) = 0x117;
-    *(u32*)(p + 0xa4) = (u8)lbl_80529DEC[0x23b];
-    *(s32*)(p + 0xa0) = 0;
-    *(s32*)(p + 0xa8) = 0;
-    p[0x113] = 0;
-    *(s32*)(p + 0xac) = 0;
-    p[0x111] = 1;
-    p[0x112] = 1;
-    p[0x110] = 1;
-    p[0x114] = 0;
-    p[0x115] = 0;
-    *(s32*)(p + 0xb0) = -1;
-    *(s16*)(p + 0xdc) = 0;
-    p[0x116] = 0;
-    *(s32*)(p + 0xb4) = 0;
-    p[0x117] = 0;
-    u32 msg = *(u32*)(p + 0x84);
-    if (msg == 0x117 && lbl_8053AAF8[0x7f] != 0) {
-        *(u32*)(p + 0x84) = msg = 0x116;
+    menu->mMessageId = 0;
+    menu->unk_07C = 0;
+    menu->mPromptId = 0x117;
+    menu->mSelectedFile = (u8)lbl_80529DEC[0x23b];
+    menu->mCursorFile = 0;
+    menu->unk_0A8 = 0;
+    menu->unk_113 = 0;
+    menu->unk_0AC = 0;
+    menu->unk_111 = 1;
+    menu->mPreviousState = 1;
+    menu->mState = 1;
+    menu->mCursorButton = 0;
+    menu->mMessageFiles = 0;
+    menu->mPromptTimer = -1;
+    menu->unk_0DC = 0;
+    menu->unk_116 = 0;
+    menu->unk_0B4 = 0;
+    menu->unk_117 = 0;
+
+    u32 prompt = menu->mPromptId;
+    if (prompt == 0x117 && lbl_8053AAF8[0x7f] != 0) {
+        prompt = 0x116;
     }
-    const u32 key = 0x66743031;
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search((0x54ULL << 32) | key)), *(u32*)(p + 0x84), 0, 0, 0);
-    if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
-        *(s32*)(p + 0xb0) = 0x5a;
+    menu->mPromptId = prompt;
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mMainScreen->search(0x5466743031ULL)), menu->mPromptId, 0, 0, 0);
+    if ((u32)menu->mPromptId == 0x60 || (u32)menu->mPromptId == 0x64) {
+        menu->mPromptTimer = 0x5a;
     }
-    {
-        u8* q;
-        s32 i;
-        i = 0;
-        q = p;
-        for (; i < 8; i++) {
-            *(u32*)(q + 0xb8) = fn_803B8CAC(0, i);
-            q += 4;
-        }
+
+    for (s32 i = 0; i < 8; i++) {
+        menu->unk_0B8[i] = fn_803B8CAC(0, i);
     }
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x14) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x18) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x1c) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x20) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x34) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x24) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x28) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x2c) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x30) + 4))->hide();
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->show();
-    {
-        u8* q = p;
-        const u64* k15 = &((const u64*)tbl)[0];
-        const u64* k16 = &((const u64*)tbl)[3];
-        const u64* k17 = &((const u64*)tbl)[6];
-        s32 i;
-        for (i = 0; i < 3; i++) {
-            ((J2DPane*)*(void**)(*(u8**)(q + 0x38) + 4))->show();
-            ((J2DPane*)*(void**)(*(u8**)(q + 0x44) + 4))->show();
-            ((J2DPane*)*(void**)(p + 8))->search(*k15)->hide();
-            ((J2DPane*)*(void**)(p + 8))->search(*k16)->hide();
-            ((J2DPane*)*(void**)(p + 8))->search(*k17)->hide();
-            q += 4;
-            k15++;
-            k16++;
-            k17++;
-        }
+
+    menu->mInfoPanes[0]->pane->hide();
+    menu->mInfoPanes[1]->pane->hide();
+    menu->mInfoPanes[2]->pane->hide();
+    menu->mMessageBoxPane->pane->hide();
+    menu->mCursorPane->pane->hide();
+    menu->mButtonPanes[0]->pane->hide();
+    menu->mButtonPanes[1]->pane->hide();
+    menu->mButtonPanes[2]->pane->hide();
+    menu->mButtonPanes[3]->pane->hide();
+    menu->mFileCursorPane->pane->show();
+    for (s32 i = 0; i < 3; i++) {
+        menu->mFilePanes[i]->pane->show();
+        menu->mFileTitlePanes[i]->pane->show();
+        menu->mMainScreen->search(sLevelTextNames[i])->hide();
+        menu->mMainScreen->search(sFairyTextNames[i])->hide();
+        menu->mMainScreen->search(sDateTextNames[i])->hide();
     }
-    PaneState_MoveFromCenter(*(void**)(p + 0x50), -300.0f, 0.0f);
-    *(s16*)(*(u8**)(p + 0x50) + 0x20) = 0;
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
-    PaneState_SetChildAlpha(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    PaneState_SetChildAlpha(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723034ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
-    {
-        u8* q;
-        const u64* k780 = (const u64*)(tbl + 0x780);
-        const u64* k768 = (const u64*)(tbl + 0x768);
-        const u64* k750 = (const u64*)(tbl + 0x750);
-        const u64* k6c8 = (const u64*)(tbl + 0x6c8);
-        const u64* k6b0 = (const u64*)(tbl + 0x6b0);
-        const u64* k698 = (const u64*)(tbl + 0x698);
-        const u64* k680 = (const u64*)(tbl + 0x680);
-        const u64* k668 = (const u64*)(tbl + 0x668);
-        const u64* k650 = (const u64*)(tbl + 0x650);
-        const u64* k638 = (const u64*)(tbl + 0x638);
-        const u64* k620 = (const u64*)(tbl + 0x620);
-        const u64* k608 = (const u64*)(tbl + 0x608);
-        const u64* k5f0 = (const u64*)(tbl + 0x5f0);
-        const u64* k5d8 = (const u64*)(tbl + 0x5d8);
-        const u64* k5c0 = (const u64*)(tbl + 0x5c0);
-        const u64* k5a8 = (const u64*)(tbl + 0x5a8);
-        const u64* k590 = (const u64*)(tbl + 0x590);
-        const u64* k578 = (const u64*)(tbl + 0x578);
-        const u64* k560 = (const u64*)(tbl + 0x560);
-        const u64* k548 = (const u64*)(tbl + 0x548);
-        const u64* k530 = (const u64*)(tbl + 0x530);
-        const u64* k518 = (const u64*)(tbl + 0x518);
-        const u64* k500 = (const u64*)(tbl + 0x500);
-        const u64* k4e8 = (const u64*)(tbl + 0x4e8);
-        const u64* k4d0 = (const u64*)(tbl + 0x4d0);
-        const u64* k4b8 = (const u64*)(tbl + 0x4b8);
-        s32 j;
-        *(s16*)(*(u8**)(p + 0x50) + 0x26) = 0;
-        q = p;
-        for (j = 0; j < 3; j++) {
-            PaneState_MoveFromCenter(*(void**)(q + 0x38), 0.0f, 300.0f);
-            *(s16*)(*(u8**)(q + 0x38) + 0x22) = 0;
-            ((J2DPane*)*(void**)(*(u8**)(q + 0x38) + 4))->setAlpha(0);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k780), p[0x125]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k768), p[0x126]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k750), p[0x127]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k6c8), p[0x128]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k6b0), p[0x129]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k698), p[0x12a]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k680), p[0x12b]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k668), p[0x12c]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k650), p[0x12d]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k638), p[0x12e]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k620), p[0x12f]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k608), p[0x130]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k5f0), p[0x131]);
-            *(s16*)(*(u8**)(q + 0x38) + 0x26) = 0;
-            PaneState_MoveFromCenter(*(void**)(q + 0x44), -300.0f, 0.0f);
-            *(s16*)(*(u8**)(q + 0x44) + 0x20) = 0;
-            ((J2DPane*)*(void**)(*(u8**)(q + 0x44) + 4))->setAlpha(0);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k5d8), p[0x118]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k5c0), p[0x119]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k5a8), p[0x11a]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k590), p[0x11b]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k578), p[0x11c]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k560), p[0x11d]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k548), p[0x11e]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k530), p[0x11f]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k518), p[0x120]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k500), p[0x121]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k4e8), p[0x122]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k4d0), p[0x123]);
-            PaneState_SetChildAlpha(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k4b8), p[0x124]);
-            *(s16*)(*(u8**)(q + 0x44) + 0x26) = 0;
-            q += 4;
-            k780++; k768++; k750++; k6c8++; k6b0++; k698++; k680++; k668++; k650++; k638++;
-            k620++; k608++; k5f0++; k5d8++; k5c0++; k5a8++; k590++; k578++; k560++; k548++;
-            k530++; k518++; k500++; k4e8++; k4d0++; k4b8++;
-        }
+
+    PaneState_MoveFromCenter(menu->mFileCursorPane, -300.0f, 0.0f);
+    menu->mFileCursorPane->field20 = 0;
+    menu->mFileCursorPane->pane->setAlpha(0);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723031ULL), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723032ULL), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723033ULL), menu->mFileCursorPane->alpha);
+    PaneState_SetChildAlpha(menu->mFileCursorPane, menu->mMainScreen->search(0x50666375723034ULL), menu->mFileCursorPane->alpha);
+    menu->mFileCursorPane->alphaFrame = 0;
+
+    for (s32 i = 0; i < 3; i++) {
+        PaneState_MoveFromCenter(menu->mFilePanes[i], 0.0f, 300.0f);
+        menu->mFilePanes[i]->field22 = 0;
+        menu->mFilePanes[i]->pane->setAlpha(0);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFairyNames[i]), menu->mFileAlphas[0]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileLevelNames[i]), menu->mFileAlphas[1]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileDateNames[i]), menu->mFileAlphas[2]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame01[i]), menu->mFileAlphas[3]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame02[i]), menu->mFileAlphas[4]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame03[i]), menu->mFileAlphas[5]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame04[i]), menu->mFileAlphas[6]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame05[i]), menu->mFileAlphas[7]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack01[i]), menu->mFileAlphas[8]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack02[i]), menu->mFileAlphas[9]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack03[i]), menu->mFileAlphas[10]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack04[i]), menu->mFileAlphas[11]);
+        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack05[i]), menu->mFileAlphas[12]);
+        menu->mFilePanes[i]->alphaFrame = 0;
+
+        PaneState_MoveFromCenter(menu->mFileTitlePanes[i], -300.0f, 0.0f);
+        menu->mFileTitlePanes[i]->field20 = 0;
+        menu->mFileTitlePanes[i]->pane->setAlpha(0);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitle01[i]), menu->mFileTitleAlphas[0]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame01[i]), menu->mFileTitleAlphas[1]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame02[i]), menu->mFileTitleAlphas[2]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame03[i]), menu->mFileTitleAlphas[3]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame04[i]), menu->mFileTitleAlphas[4]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame05[i]), menu->mFileTitleAlphas[5]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack01[i]), menu->mFileTitleAlphas[6]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack02[i]), menu->mFileTitleAlphas[7]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack03[i]), menu->mFileTitleAlphas[8]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack04[i]), menu->mFileTitleAlphas[9]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack05[i]), menu->mFileTitleAlphas[10]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack06[i]), menu->mFileTitleAlphas[11]);
+        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack07[i]), menu->mFileTitleAlphas[12]);
+        menu->mFileTitlePanes[i]->alphaFrame = 0;
     }
-    PaneState_MoveFromCenter(*(void**)(p + 0x54), 0.0f, -200.0f);
-    *(s16*)(*(u8**)(p + 0x54) + 0x22) = 0;
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x54) + 4))->setAlpha(0);
-    *(s16*)(*(u8**)(p + 0x54) + 0x26) = 0;
-    *(s16*)(p + 0xde) = 0;
-    p[0x1a4] = 0;
-    p[0x1a5] = 0;
-    p[0x1a6] = 0;
-    PaneState_MoveFromCenter(*(void**)(p + 0x58), 0.0f, -200.0f);
-    ((J2DPane*)*(void**)(*(u8**)(p + 0x58) + 4))->setAlpha(0);
-    *(s16*)(p + 0xd8) = 0;
-    *(s16*)(p + 0xda) = 0;
+
+    PaneState_MoveFromCenter(menu->mPromptPane, 0.0f, -200.0f);
+    menu->mPromptPane->field22 = 0;
+    menu->mPromptPane->pane->setAlpha(0);
+    menu->mPromptPane->alphaFrame = 0;
+    menu->unk_0DE = 0;
+    menu->unk_1A4[0] = 0;
+    menu->unk_1A4[1] = 0;
+    menu->unk_1A4[2] = 0;
+    PaneState_MoveFromCenter(menu->mPane58, 0.0f, -200.0f);
+    menu->mPane58->pane->setAlpha(0);
+    menu->mFrame = 0;
+    menu->mCursorFrame = 0;
 }
 
 extern "C" u8* fn_803CFFBC(u8* p, s16 flags) {
