@@ -578,15 +578,14 @@ extern "C" void fn_8032F96C(char* this_) {
     case 3:
         if (*(u8*)(this_ + 0xc4) == 0) {
             switch (*(s32*)(this_ + 0x290)) {
+            default:
+                this_ = this_;
             case 0:
             case 1:
             case 4:
             case 5:
             case 6:
-            case 7:
-                goto release;
-            default:
-            release: {
+            case 7: {
                 *(s32*)(this_ + 0x23c) = 0x12;
                 acc->set(*vel);
                 s32 room = *(s32*)(this_ + 4);
