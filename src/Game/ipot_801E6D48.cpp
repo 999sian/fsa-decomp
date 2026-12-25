@@ -195,7 +195,125 @@ static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
     return (*seed >> 9) | 0x3f800000;
 }
 
-#pragma opt_propagation off
+// Throws a rupee up in a random direction.
+static inline void ipotScatter(char* rupy) {
+    f32 z;
+    f32 random;
+    f32 two;
+    f32 scale;
+    f32 one;
+    union { f32 f; u32 bits; } rz, ry, rx;
+    JGeometry::TVec3<f32> vel;
+    one = 1.0f;
+    two = 2.0f;
+    scale = 0.6f;
+    z = 6.0f;
+    rz.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+    ry.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+    rx.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+    random = rz.f;
+    random = random - one;
+    vel.set(scale * (two * (rx.f - one) - one),
+            scale * (two * (ry.f - one) - one),
+            z + z * random);
+    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
+}
+static inline void ipotScatterCtor(char* rupy) {
+    JGeometry::TVec3<f32> vel(0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f),
+                              0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f),
+                              6.0f * lbl_8053AAF8->rnd.get_ufloat_1() + 6.0f);
+    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
+}
+// Spawns the rupees of the drop table.
+static inline void ipotDropA(char* p) {
+    s32 n;
+    s32 i;
+    s32 j;
+    for (i = 0; i < 4; i++) {
+        n = lbl_80469C40[i].count;
+        for (j = 0; j < n; j++) {
+            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
+            if (idx >= 0) {
+                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
+                if (rupy != 0) ipotScatter(rupy);
+            }
+        }
+    }
+}
+static inline void ipotDropB(char* p) {
+    s32 n;
+    s32 i;
+    s32 j;
+    for (i = 0; i < 4; i++) {
+        n = lbl_80469C40[i].count;
+        for (j = 0; j < n; j++) {
+            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
+            if (idx >= 0) {
+                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
+                if (rupy != 0) ipotScatterCtor(rupy);
+            }
+        }
+    }
+}
+static inline void ipotDropC(char* p) {
+    s32 n;
+    s32 i;
+    s32 j;
+    for (i = 0; i < 4; i++) {
+        n = lbl_80469C40[i].count;
+        for (j = 0; j < n; j++) {
+            s32 idx = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
+            if (idx >= 0) {
+                char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
+                if (rupy != 0) {
+                    f32 z;
+                    f32 random;
+                    f32 two;
+                    f32 scale;
+                    f32 one;
+                    union { f32 f; u32 bits; } rz, ry, rx;
+                    JGeometry::TVec3<f32> vel;
+                    one = 1.0f;
+                    two = 2.0f;
+                    scale = 0.6f;
+                    z = 6.0f;
+                    rz.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                    ry.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                    rx.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                    random = rz.f;
+                    random = random - one;
+                    vel.set(scale * (two * (rx.f - one) - one),
+                            scale * (two * (ry.f - one) - one),
+                            z + z * random);
+                    *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
+                }
+            }
+        }
+    }
+}
+// Sets the 3x3 tiles around the pot on fire.
+static inline void ipotBurn(char* p) {
+    JGeometry::TVec2<f32> pos;
+    JGeometry::TVec2<f32> center;
+    fn_801F3128(p, &center);
+    pos.y = center.y - 16.0f;
+    for (s32 i = 0; i < 3; i++) {
+        pos.x = center.x - 16.0f;
+        for (s32 j = 0; j < 3; j++) {
+            if (fn_801EE3C0(fn_80226998(&pos, *(s32*)(p + 0x4)))) {
+                JGeometry::TVec3<f32> spawn;
+                spawn.x = pos.x;
+                spawn.y = pos.y;
+                spawn.z = 0.0f;
+                Actor_CreateByID(GetActorPool(), 'BLZE', *(s32*)(p + 0x4), &spawn, 0xf, -1, -1);
+            }
+            pos.x += 16.0f;
+        }
+        pos.y += 16.0f;
+    }
+}
+
+#pragma opt_propagation on
 extern "C" void fn_801E728C(char* p, s32 type) {
     switch (type) {
     case 1:
