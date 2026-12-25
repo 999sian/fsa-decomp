@@ -73,7 +73,7 @@ static inline f32 SpawnRandomFrom(SpawnGame* game, int multiplier) {
     union { f32 f; u32 s; } out;
     game->seed=game->seed*multiplier+0x3c6ef35f;
     out.s=(game->seed>>9)|0x3f800000;
-    return out.f-lbl_80540858;
+    return out.f-1.0f;
 }
 
 static inline f32 SpawnRandom() {
