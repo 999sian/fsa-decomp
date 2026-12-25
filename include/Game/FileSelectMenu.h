@@ -58,7 +58,8 @@ struct FileSelectMenu {
     /* 0x113 */ u8 unk_113;
     /* 0x114 */ u8 mCursorButton;
     /* 0x115 */ u8 mMessageFiles;            // one bit per file
-    /* 0x116 */ u8 unk_116[0x118 - 0x116];
+    /* 0x116 */ u8 unk_116;
+    /* 0x117 */ u8 unk_117;
     // Each pane's own alpha, scaled by the alpha of the PaneState it fades with.
     /* 0x118 */ u8 mFileTitleAlphas[13];
     /* 0x125 */ u8 mFileAlphas[13];
