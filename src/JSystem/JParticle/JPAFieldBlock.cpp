@@ -96,12 +96,14 @@ void JPAFieldNewton::prepare(JPAEmitterWorkData* data, JPAFieldBlock* block)
     _1C = block->getVal1() * block->getVal1();
 }
 
+// Newton (point attraction) field: accelerates the particle toward the field position (_10),
+// with inverse-square falloff beyond the cutoff radius squared (_1C), then applies it.
 void JPAFieldNewton::calc(JPAEmitterWorkData *workData, JPAFieldBlock *block, JPABaseParticle *particle)
 {
     _04.sub(_10, particle->mLocalPosition);
-    f32 sq = _04.squared();
-    if (sq > _1C) {
-        _04.setLength((_1C * (10.0f * block->getMag())) / sq);
+    f32 distSq = _04.squared();
+    if (distSq > _1C) {
+        _04.setLength((_1C * (10.0f * block->getMag())) / distSq);
     } else {
         _04.setLength(10.0f * block->getMag());
     }
