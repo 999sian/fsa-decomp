@@ -40,12 +40,15 @@ struct FileSelectMenu {
     /* 0x088 */ u8 unk_088[0xA0 - 0x88];
     /* 0x0A0 */ s32 mCursorFile;
     /* 0x0A4 */ s32 mSelectedFile;
-    /* 0x0A8 */ u8 unk_0A8[0xB0 - 0xA8];
+    /* 0x0A8 */ s32 unk_0A8;
+    /* 0x0AC */ s32 unk_0AC;
     /* 0x0B0 */ s32 mPromptTimer;            // frames until the prompt closes by itself, -1: none
-    /* 0x0B4 */ u8 unk_0B4[0xD8 - 0xB4];
+    /* 0x0B4 */ s32 unk_0B4;
+    /* 0x0B8 */ u32 unk_0B8[8];
     /* 0x0D8 */ s16 mFrame;                  // frames since the current animation began
     /* 0x0DA */ s16 mCursorFrame;
-    /* 0x0DC */ u8 unk_0DC[4];
+    /* 0x0DC */ s16 unk_0DC;
+    /* 0x0DE */ s16 unk_0DE;
     /* 0x0E0 */ JUtility::TColor mButtonWhite;
     /* 0x0E4 */ JUtility::TColor mButtonBlack;
     /* 0x0E8 */ u8 unk_0E8[0x110 - 0xE8];
