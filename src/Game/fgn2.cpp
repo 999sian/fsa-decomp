@@ -766,10 +766,7 @@ extern "C" void fn_80187530(char* this_) {
         *(f32*)(this_ + 0x288) = lbl_8053DFE8;
         *(s32*)(this_ + 0x26c) = 0;
         *(s32*)(this_ + 0x278) = 0;
-        {
-            const s32* table = (const s32*)(tbl + 0x30);
-            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-        }
+        *(s32*)(this_ + 0x234) = fgn2HurtFrameTimes[*(s32*)(this_ + 0x26c)];
         *(f32*)(this_ + 0x280) = lbl_8053E024;
         *(s32*)(this_ + 0x250) = 0;
         *(s32*)(this_ + 0x254) = 0;
