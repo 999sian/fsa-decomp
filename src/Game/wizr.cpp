@@ -914,7 +914,7 @@ extern "C" void fn_80176B88(char* this_) {
             }
             if (who >= 0 && fn_80236228(who) > 0) {
                 fn_802362C4(who, -1);
-                newId = Actor_CreateByID(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), GetPlayerPosition(nearest), 0x1b0000, -1, -1);
+                newId = wizrCreateActor(this_, 'RUPY', GetPlayerPosition(nearest), 0x1b0000);
                 if (newId >= 0) {
                     char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                     if (other != 0) {
