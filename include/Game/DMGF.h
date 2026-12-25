@@ -39,7 +39,9 @@ struct DMGFActor {
     /* 0x024 */ JGeometry::TVec3<f32> mStartPos;
     /* 0x030 */ u8 unk_0x30[0xC];
     /* 0x03C */ JGeometry::TVec3<f32> mVel;
-    /* 0x048 */ u8 unk_0x48[0x198 - 0x48];
+    /* 0x048 */ u8 unk_0x48[0x11D - 0x48];
+    /* 0x11D */ u8 field_11D;                      // Actor::field_11D
+    /* 0x11E */ u8 unk_0x11E[0x198 - 0x11E];
     /* 0x198 */ s32 mHandle;
     /* 0x19C */ u8 unk_0x19C[0x230 - 0x19C];
     /* 0x230 */ s32 mState;                        // DMGFState
