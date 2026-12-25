@@ -13,7 +13,7 @@ extern "C" {
 void* GetActorPool();
 void* ActorPool_GetByHandle(void* mgr, s32 id);
 bool fn_80211000(void* actor, JGeometry::TVec3<f32>* pos);
-void fn_80210E90(void* actor, JGeometry::TVec3<f32>* pos, JGeometry::TVec3<f32>* out);
+void Rusa_CalcPush(void* actor, JGeometry::TVec3<f32>* pos, JGeometry::TVec3<f32>* out);
 
 RusaRegistry* fn_80212AC0() {
 	static RusaRegistry sInstance;
@@ -41,7 +41,7 @@ extern "C" void fn_80212AF0(const RusaRegistry* reg, JGeometry::TVec3<f32>* pos)
     }
     if (found != NULL) {
         JGeometry::TVec3<f32> d;
-        fn_80210E90(found, pos, &d);
+        Rusa_CalcPush(found, pos, &d);
         *pos += d;
     }
 }

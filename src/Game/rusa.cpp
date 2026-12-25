@@ -272,7 +272,7 @@ extern "C" void fn_80210D90(char* p) {
 // near-match: register allocation differs
 #pragma optimization_level 3
 #pragma gen_fsel on
-extern "C" void fn_80210E90(char* __restrict p, const JGeometry::TVec3f* v, JGeometry::TVec3f* out) {
+extern "C" void Rusa_CalcPush(char* __restrict p, const JGeometry::TVec3f* v, JGeometry::TVec3f* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= 0.0f && *(s32*)(p + 0x248) != 0) {
         f32 rad = 0.9f * (16.0f * *(f32*)(p + 0x54));
