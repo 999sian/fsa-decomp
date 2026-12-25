@@ -784,8 +784,23 @@ static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 pack
     fn_802D6D70(GetAreaManager(), pos, key, packed, id);
 }
 
+static inline void key0LinkHereB(char* p) {
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
+    packed = (packed & ~0x1f000000) | ((*(u32*)(p + 0x280) << 24) & 0x1f000000);
+    packed = (packed & ~0xff) | (*(u32*)(p + 4) & 0xff);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+
 static inline void key0LinkHere(char* p) {
-    u32 packed = key0PackWord(p);
+    u32 packed = ((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29)) |
+                 (((*(u32*)(p + 0x280) & 0x1f) << 24) | (*(u32*)(p + 4) & 0xff));
     if (!fn_802DCD0C(GetAreaManager())) {
         u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
         packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
@@ -1480,20 +1495,20 @@ extern "C" void fn_802C4498(char* p) {
         *(s32*)(p + 0x240) = 4;
         Actor_CreateByID(GetActorPool(), 0x53454e32, *(s32*)(p + 4), p + 0xc, 0x3c00, -1, -1);
         fn_801F355C(p);
-        key0LinkHome2(p);
+        key0LinkHere(p);
         break;
     case 2: {
         Key_RideLift((u8*)p);
-        if (key0RoomFlag(*(s32*)(p + 4))) {
+        if (key0InFlaggedRoom(p)) {
             if (!*(u8*)(p + 0x2b2)) {
-                vel.y += lbl_80540CD0;
-                if (vel.y > lbl_80540CB8) {
-                    vel.y = lbl_80540CB8;
+                vel.y += 0.5f;
+                if (vel.y > 10.0f) {
+                    vel.y = 10.0f;
                 }
                 pos.add(vel);
                 if (((u8 (*)(char*, void*, s32))fn_801F2618)(p, 0, 0)) {
                     *(u8*)(p + 0x2b2) = 1;
-                    vel.x = vel.y = vel.z = lbl_80540C74;
+                    vel.x = vel.y = vel.z = 0.0f;
                 }
             }
         } else {
@@ -1546,11 +1561,11 @@ extern "C" void fn_802C4498(char* p) {
         }
         break;
     case 5:
-        vel.z += lbl_80540CC8;
+        vel.z += -0.2f;
         pos.add(vel);
-        if (pos.z < lbl_80540C74) {
-            pos.z = lbl_80540C74;
-            vel.x = vel.y = vel.z = lbl_80540C74;
+        if (pos.z < 0.0f) {
+            pos.z = 0.0f;
+            vel.x = vel.y = vel.z = 0.0f;
             *(s32*)(p + 0x240) = 2;
             Actor_PlaySound(p, 0x30072, 0);
         }
@@ -1615,14 +1630,14 @@ extern "C" void fn_802C4498(char* p) {
             break;
         }
         pos.add(vel);
-        if (pos.z > lbl_80540C74) {
-            vel.z -= lbl_80540C7C;
+        if (pos.z > 0.0f) {
+            vel.z -= 1.0f;
             break;
         }
         kind = *(s32*)(p + 0x280);
         if (kind < 0x10) {
-            pos.z = lbl_80540C74;
-            vel.z = lbl_80540C74;
+            pos.z = 0.0f;
+            vel.z = 0.0f;
             *(s32*)(p + 0x27c) = 0;
             *(u8*)(p + 0x2ad) = 0xff;
             *(s32*)(p + 0x240) = 2;
@@ -1643,7 +1658,7 @@ extern "C" void fn_802C4498(char* p) {
         *(s32*)(p + 0x294) = i = 0;
         for (; i < 4; i++) {
             if ((u8)fn_8023A51C(i) == 1) {
-                s32 room = *(s32*)(p + 4);
+                room = *(s32*)(p + 4);
                 if (room == GetPlayerRoom(i)) {
                     f32* q = (f32*)fn_8023A478(i);
                     f32 dx = q[0] - *(f32*)(p + 0xc);
@@ -1707,11 +1722,14 @@ extern "C" void fn_802C4498(char* p) {
             *(s32*)(p + 0x240) = 4;
         }
         break;
-    case 11:
+    case 11: {
         fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        fn_8038AD24(*(s32*)(p + 0x2a4), 0x168, *(s32*)(p + 0x198), *(s32*)(p + 4), pos, 4);
+        s32 handle = *(s32*)(p + 0x198);
+        s32 talkRoom = *(s32*)(p + 4);
+        fn_8038AD24(*(s32*)(p + 0x2a4), 0x168, handle, talkRoom, pos, 4);
         *(s32*)(p + 0x240) = 12;
         return;
+    }
     case 12:
         fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         if (!Talk_IsFinished(*(s32*)(p + 0x2a4), *(s32*)(p + 0x198))) {
