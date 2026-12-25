@@ -239,47 +239,53 @@ extern "C" void fn_80129B0C(RnbwActor* this_) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_8012A008(void* this_) {
-    Actor* actor = (Actor*)this_;
+/*
+ * Rainbow init: reads its "has appeared" room switch from the spawn parameter, shows the rainbow at
+ * once if its trigger is already on (appearing effects and sound the first time, idle effects later),
+ * and sets all three hit boxes to the rainbow's extent.
+ */
+extern "C" void fn_8012A008(RnbwActor* this_) {
+    Actor* actor = this_;
     actor->Actor::v01();
-    *(s32*)((char*)this_ + 0x230) = (*(u32*)((char*)this_ + 0x90) >> 22) & 0x1f;
+    this_->mAppearedSwitch = (actor->field_90 >> 22) & 0x1f;
     if ((u8)actor->v11()) {
-        *(s32*)((char*)this_ + 0x238) = 1;
-        switch (*(s32*)((char*)this_ + 0x238)) {
-        case 1:
-            if (isRoomSwitchSet(GetAreaManager(), *(s32*)((char*)this_ + 0x230)) == 0) {
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39f, 0, -1, 0, 0, 1, lbl_8053CB48);
+        this_->mState = RNBW_STATE_ACTIVE;
+        switch (this_->mState) {
+        case RNBW_STATE_ACTIVE:
+            if (isRoomSwitchSet(GetAreaManager(), this_->mAppearedSwitch) == 0) {
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39f, 0, -1, 0, 0, 1, lbl_8053CB48);
                 rnbwSpawn(lbl_80465098, actor);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x3a0, 0, -1, 0, 0, 1, lbl_8053CB48);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39b, 0, -1, 0, 0, 1, lbl_8053CB48);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39c, 0, -1, 0, 0, 1, lbl_8053CB48);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39d, 0, -1, 0, 0, 1, lbl_8053CB48);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39e, 0, -1, 0, 0, 1, lbl_8053CB48);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x3a0, 0, -1, 0, 0, 1, lbl_8053CB48);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39b, 0, -1, 0, 0, 1, lbl_8053CB48);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39c, 0, -1, 0, 0, 1, lbl_8053CB48);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39d, 0, -1, 0, 0, 1, lbl_8053CB48);
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39e, 0, -1, 0, 0, 1, lbl_8053CB48);
             } else {
                 rnbwSpawn(actor, lbl_804650A4);
             }
-            if (isRoomSwitchSet(GetAreaManager(), *(s32*)((char*)this_ + 0x230)) == 0) {
-                Actor_PlaySound(this_, 0x5004d, 0);
-                *(s32*)((char*)this_ + 0x234) = 0;
+            if (isRoomSwitchSet(GetAreaManager(), this_->mAppearedSwitch) == 0) {
+                Actor_PlaySound(this_, RNBW_SOUND_APPEAR, 0);
+                this_->mSoundTimer = 0;
             }
             break;
-        case 0:
+        case RNBW_STATE_HIDDEN:
         default:
             break;
         }
     }
-    *(f32*)((char*)this_ + 0x60) = lbl_8053CB4C;
-    *(f32*)((char*)this_ + 0x64) = lbl_8053CB50;
-    *(f32*)((char*)this_ + 0x68) = lbl_8053CB54;
-    *(f32*)((char*)this_ + 0x6c) = lbl_8053CB58;
-    *(f32*)((char*)this_ + 0x70) = *(f32*)((char*)this_ + 0x60);
-    *(f32*)((char*)this_ + 0x74) = *(f32*)((char*)this_ + 0x64);
-    *(f32*)((char*)this_ + 0x78) = *(f32*)((char*)this_ + 0x68);
-    *(f32*)((char*)this_ + 0x7c) = *(f32*)((char*)this_ + 0x6c);
-    *(f32*)((char*)this_ + 0x80) = *(f32*)((char*)this_ + 0x60);
-    *(f32*)((char*)this_ + 0x84) = *(f32*)((char*)this_ + 0x64);
-    *(f32*)((char*)this_ + 0x88) = *(f32*)((char*)this_ + 0x68);
-    *(f32*)((char*)this_ + 0x8c) = *(f32*)((char*)this_ + 0x6c);
+    f32* box = &actor->field_60;
+    box[0] = lbl_8053CB4C;
+    box[1] = lbl_8053CB50;
+    box[2] = lbl_8053CB54;
+    box[3] = lbl_8053CB58;
+    box[4] = box[0];
+    box[5] = box[1];
+    box[6] = box[2];
+    box[7] = box[3];
+    box[8] = box[0];
+    box[9] = box[1];
+    box[10] = box[2];
+    box[11] = box[3];
 }
 #pragma optimization_level 4
 extern "C" void* fn_8012A2E0(RnbwActor* p, s16 flag) {
