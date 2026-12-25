@@ -995,7 +995,7 @@ extern "C" void fn_80187530(char* this_) {
                     f32 dz;
                     *(u16*)(this_ + 0x94) = k;
                     (*(s32*)(this_ + 0x250))++;
-                    *(f32*)(o + 0x28c) = lbl_8053E0A0 * (f32)*(s32*)(this_ + 0x250) + *(f32*)(o + 0x28c);
+                    *(f32*)(o + 0x28c) += lbl_8053E0A0 * (f32)*(s32*)(this_ + 0x250);
                     if (*(f32*)(o + 0x28c) > lbl_8053E018) *(f32*)(o + 0x28c) = lbl_8053E018;
                     *(s32*)(this_ + 0xd8) = 0;
                     fn_8023B6CC(k);
