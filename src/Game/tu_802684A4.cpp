@@ -506,6 +506,12 @@ static inline u8 canLinkAt_69574(u8* pl, const JGeometry::TVec3<f32>& pos) {
 static inline void linkAt_69574(u8* pl, const JGeometry::TVec3<f32>& pos) {
     ((LinkFn_69574)fn_802348C4)(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), pos);
 }
+static inline u8 canLinkAtP_69574(u8* pl, const JGeometry::TVec3<f32>* pos) {
+    return ((CanLinkFn_69574)fn_8022BC38)(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), *pos);
+}
+static inline void linkAtP_69574(u8* pl, const JGeometry::TVec3<f32>* pos) {
+    ((LinkFn_69574)fn_802348C4)(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), *pos);
+}
 static inline void copyXY_69574(JGeometry::TVec2<f32>& out, const JGeometry::TVec2<f32>& in) {
     out.x = in.x;
     out.y = in.y;
