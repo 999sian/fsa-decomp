@@ -348,8 +348,61 @@ static inline bool kepo_IsTalkState(u8* self) {
     return active;
 }
 
+extern "C" {
+u8 fn_801D0B44(u8* self, s32 i);
+u8 IsPlayerLinked(u32 i);
+int GetPlayerLinkTargetIndex(u32 i);
+int fn_8030AAF4(s32 i);
+u32 fn_80309D6C(void* w, s32 h, s32 flags);
+s32 fn_80230CFC(s32 i);
+void* GetPlayerPosition(s32 player);
+}
+extern void* lbl_8053AD30;
+extern f32 lbl_8046A640[];
+extern f32 lbl_8053FC84;
+
 #pragma float_expressions on
 #pragma opt_propagation off
+static inline bool kepo_IsPlayerInBox(u8* self) {
+    f32 k;
+    f32 yOrigin;
+    f32 xOrigin;
+    f32 ax;
+    f32 ay;
+    f32 b0;
+    f32 b1;
+    f32 b2;
+    f32 b3;
+    s32 i;
+    bool found;
+    int room;
+    found = false;
+    i = found;
+    k = lbl_8053FC84;
+    yOrigin = *(f32*)(self + 0x10);
+    xOrigin = *(f32*)(self + 0xc);
+    b3 = k + yOrigin;
+    b2 = k + xOrigin;
+    b1 = yOrigin - k;
+    b0 = xOrigin - k;
+    do {
+        if (!fn_801D0B44(self, i)) continue;
+        if (IsPlayerLinked(i)) room = GetPlayerLinkTargetIndex(i);
+        else room = fn_8030AAF4(i);
+        if (fn_80309D6C(lbl_8053AD30, room, 0x100) == 0) continue;
+        ay = lbl_8046A640[fn_80230CFC(i) * 2 + 1];
+        ax = lbl_8046A640[fn_80230CFC(i) * 2];
+        f32* playerPos = (f32*)GetPlayerPosition(i);
+        f32 x = ax + playerPos[0];
+        f32 y = ay + playerPos[1];
+        bool inside = false;
+        if (x >= b0 && y >= b1 && x < b2 && y < b3) inside = true;
+        if (!inside) continue;
+        found = true;
+        break;
+    } while (++i < 4);
+    return found;
+}
 extern "C" void fn_8021923C(u8* self) {
     void Kepo_SetState(u8* self, s32 state);
     void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
