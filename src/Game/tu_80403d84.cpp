@@ -3336,19 +3336,16 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	(*(PaneRef**)(self + 0xd0))->frame24 = 0;
 	(*(PaneRef**)(self + 0xd0))->frame26 = 0;
 	{
-		struct PieceRefs {
-			u8 pad[0xd4];
-			PaneRef* refs[0x12];
-		};
-		PieceRefs* owner = (PieceRefs*)self;
-		for (s32 i = 0; i < 0x12; i++) {
-			PaneState_MoveFromCenter(owner->refs[i], 0.0f, 0.0f);
-			PaneState_ScaleFromCenter(owner->refs[i], 1.0f, 1.0f);
-			owner->refs[i]->pane->setAlpha(owner->refs[i]->alpha);
-			owner->refs[i]->frame20 = 0;
-			owner->refs[i]->frame22 = 0;
-			owner->refs[i]->frame24 = 0;
-			owner->refs[i]->frame26 = 0;
+		s32 i;
+		u8* p = self;
+		for (i = 0; i < 0x12; i++, p += 4) {
+			PaneState_MoveFromCenter(*(PaneRef**)(p + 0xd4), 0.0f, 0.0f);
+			PaneState_ScaleFromCenter(*(PaneRef**)(p + 0xd4), 1.0f, 1.0f);
+			(*(PaneRef**)(p + 0xd4))->pane->setAlpha((*(PaneRef**)(p + 0xd4))->alpha);
+			(*(PaneRef**)(p + 0xd4))->frame20 = 0;
+			(*(PaneRef**)(p + 0xd4))->frame22 = 0;
+			(*(PaneRef**)(p + 0xd4))->frame24 = 0;
+			(*(PaneRef**)(p + 0xd4))->frame26 = 0;
 		}
 	}
 	PaneState_MoveFromCenter(*(void**)(self + 0x11c), 0.0f, 200.0f);
