@@ -73,7 +73,8 @@ extern "C" void fn_80377000(u8* this_) {
 
 static inline bool movingBlockContainsPlayerCached(u8* self, s32 player, s32& j) {
     j = *(s32*)(self + 4);
-    if (GetPlayerRoom(player) != j) return false;
+    s32 room = GetPlayerRoom(player);
+    if (room != j) return false;
     f32 maxY, minX, minY, maxX;
     minX = *(f32*)(self + 0x60);
     maxX = *(f32*)(self + 0x68);
