@@ -126,19 +126,22 @@ static inline u8 waveGroup(const s8 group) {
 }
 #pragma push
 #pragma opt_common_subs off
-extern "C" void* PlayerSound_StartSound(u8* p, JAISoundID soundID) {
+// Starts a sound on a player's sound object. Some sounds start or stop a companion
+// sound first; a new voice (group 1) cuts off the player's current one; then voices
+// get the player's own pitch and group-2 sounds a small random pitch variation.
+extern "C" void* PlayerSound_StartSound(u8* soundObj, JAISoundID soundID) {
     u32 id;
-    u8 kind;
-    JAISeMgr* mgr;
-    void** h;
-    JAISoundID sid;
-    mgr = *(JAISeMgr**)((u8*)gSoundMgr + 0x34);
-    kind = soundID.mId.mBytes.mGroupId;
+    u8 group;
+    JAISeMgr* seMgr;
+    void** handle;
+    JAISoundID playingID;
+    seMgr = *(JAISeMgr**)((u8*)gSoundMgr + 0x34);
+    group = soundID.mId.mBytes.mGroupId;
     id = soundID;
 
     switch (id) {
     case 0x20037:
-        ((JAUSoundObject*)p)->startSound(JAISoundID(0x10002));
+        ((JAUSoundObject*)soundObj)->startSound(JAISoundID(0x10002));
         break;
     case 0x20036:
         break;
@@ -148,28 +151,30 @@ extern "C" void* PlayerSound_StartSound(u8* p, JAISoundID soundID) {
     case 0x20055:
     case 0x20056:
     case 0x2005f:
-        mgr->stopSoundID(JAISoundID(0x10003));
+        seMgr->stopSoundID(JAISoundID(0x10003));
         break;
     case 0x20029:
-        ((JAUSoundObject*)p)->startSound(JAISoundID(0x10009));
+        ((JAUSoundObject*)soundObj)->startSound(JAISoundID(0x10009));
         break;
     case 0x20032:
-        mgr->stopSoundID(JAISoundID(0x20032));
+        seMgr->stopSoundID(JAISoundID(0x20032));
         break;
     case 0x20049:
-        if (((JAISoundHandles*)p)->getHandleSoundID(JAISoundID(id)) != 0) {
+        // Only one at a time.
+        if (((JAISoundHandles*)soundObj)->getHandleSoundID(JAISoundID(id)) != 0) {
             return NULL;
         }
         break;
     }
 
-    if (waveGroup(kind) == 1) {
-        for (s32 i = 0; i < *(s32*)(p + 4); i++) {
-            JAISound* snd = (*(JAISound***)p)[i];
-            if (snd != NULL) {
-                sid = snd->getID();
-                if (sid.mId.mBytes.mGroupId == 1 && sid != 0x10009 && sid != 0x1000d) {
-                    stop__8JAISoundFUl(snd, 0);
+    if (waveGroup(group) == 1) {
+        // Stop the voice the player is saying now (except 0x10009 and 0x1000d).
+        for (s32 i = 0; i < *(s32*)(soundObj + 4); i++) {
+            JAISound* sound = (*(JAISound***)soundObj)[i];
+            if (sound != NULL) {
+                playingID = sound->getID();
+                if (playingID.mId.mBytes.mGroupId == 1 && playingID != 0x10009 && playingID != 0x1000d) {
+                    stop__8JAISoundFUl(sound, 0);
                     break;
                 }
             }
@@ -177,27 +182,27 @@ extern "C" void* PlayerSound_StartSound(u8* p, JAISoundID soundID) {
     }
 
     const JAISoundID& request = JAISoundID(soundID);
-    h = (void**)fn_80456334(p, (u32*)&request, 0);
-    if (h == NULL) {
+    handle = (void**)fn_80456334(soundObj, (u32*)&request, 0);
+    if (handle == NULL) {
         return NULL;
     }
-    if (*h == NULL) return h;
+    if (*handle == NULL) return handle;
     if (soundID != 0x20033 && soundID != 0x20049) {
         if (sPitchRandomReady == 0) {
             __ct__Q25JMath13TRandom_fast_FUl(&sPitchRandom, 0);
             sPitchRandomReady = 1;
         }
-        s32 pitchIndex = *(s8*)(p + 0x5c);
-        if (pitchIndex >= 0 && pitchIndex < 4) {
-            if (waveGroup(kind) == 1) {
-                movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48, sPlayerVoicePitch[pitchIndex], 0);
-            } else if (waveGroup(kind) == 2) {
-                movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48,
+        s32 player = *(s8*)(soundObj + 0x5c);
+        if (player >= 0 && player < 4) {
+            if (waveGroup(group) == 1) {
+                movePitch__18JAISoundParamsMoveFfUl((u8*)*handle + 0x48, sPlayerVoicePitch[player], 0);
+            } else if (waveGroup(group) == 2) {
+                movePitch__18JAISoundParamsMoveFfUl((u8*)*handle + 0x48,
                     randomWavePitch8045((JMath::TRandom_fast_*)&sPitchRandom, 0.015f, 0.03f), 0);
             }
         }
     }
-    return h;
+    return handle;
 }
 #pragma pop
 extern "C" char* fn_8045B46C(char* p, unsigned char value, long a, long b, long c) {
