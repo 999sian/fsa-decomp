@@ -1153,7 +1153,7 @@ extern "C" void fn_801A17B8(void* this_) {
                     }
                 }
             }
-            j++;
+            tries++;
         }
         ((Actor*)p)->v10(0xff, 1);
         TENN(0x230) = 0xb;
