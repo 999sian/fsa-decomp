@@ -259,7 +259,7 @@ extern "C" u8 fn_802353AC(s32);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, s16*, s32, s32, s32, s32, s32);
@@ -377,7 +377,7 @@ L_A8C:
     fn_80230FD0(*(s32*)(p + 0x278), 0x2003f);
     cnt = Game_CountActivePlayers(lbl_8053AAF8);
     if (*(s32*)(p + 0x248) >= cnt) goto L_D14;
-    if ((fn_8023F264(*(s32*)(p + 0x264)) & 0xff) == 0) goto L_E30;
+    if ((Player_IsEnabled(*(s32*)(p + 0x264)) & 0xff) == 0) goto L_E30;
     r29 = *(s32*)(p + 0x4);
     if (r29 != fn_8023DE58(*(s32*)(p + 0x264))) goto L_E30;
     if (fn_80230188(*(s32*)(p + 0x264)) & 0xff) goto L_E30;

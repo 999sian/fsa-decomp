@@ -65,7 +65,7 @@ extern "C" const f32 lbl_8053F5B4;
 extern "C" const f32 lbl_8053F5B8;
 extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" void fn_80136798(void* mgr, s32 a, s32 b);
-extern "C" u8 fn_8023F264(s32 idx);
+extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" u8 IsPlayerLinked(s32 idx);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u8 fn_802349EC(s32 idx);
@@ -93,11 +93,11 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
         ((u8*)this_)[0xf] = 0;
         count = Game_CountActivePlayers(lbl_8053AAF8);
         for (i = 0; i < count; i++) {
-            if (fn_8023F264(i) != 0 && IsPlayerLinked(i) == 0) {
+            if (Player_IsEnabled(i) != 0 && IsPlayerLinked(i) == 0) {
                 ((State_801E667C*)this_)->active[i] = 1;
             }
             for (j = i + 1; j < 4; j++) {
-                if (fn_8023F264(j) != 0 && IsPlayerLinked(j) != 0 && GetPlayerLinkTargetIndex(j) == i && fn_802349EC(j) == 0) {
+                if (Player_IsEnabled(j) != 0 && IsPlayerLinked(j) != 0 && GetPlayerLinkTargetIndex(j) == i && fn_802349EC(j) == 0) {
                     ((State_801E667C*)this_)->active[j] = 1;
                 }
             }

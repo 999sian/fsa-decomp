@@ -90,7 +90,7 @@ struct Vec8035A860 {
     }
 };
 extern "C" unsigned char sincosTable___5JMath[];
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" void fn_8022DF48(void*);
 extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
 extern "C" s32 fn_8035AE9C(u8* self, void* obj);
@@ -184,7 +184,7 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     f32 d;
     f32 cs;
     for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !IsPlayerLinked((void*)i)) {
+        if (Player_IsEnabled(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !IsPlayerLinked((void*)i)) {
             ang = *(s16*)(self + 0x230);
             f32 an;
             f32 sn = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
@@ -276,7 +276,7 @@ static inline void probeContactsCounter80358F98(u8* self, s32& i, f32* box, f32*
         u8* q = self + i;
         q[0x246] = 0;
         q[0x24a] = 0;
-        if (!fn_8023F264(i)) continue;
+        if (!Player_IsEnabled(i)) continue;
         q[0x246] = fn_8035AE9C(self, (void*)i);
         fn_801F317C(self, box);
         py = *(f32*)(self + 0x10);
@@ -376,7 +376,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     for (i = 0; i < 4; i++) {
         self[0x246 + i] = 0;
         self[0x24a + i] = 0;
-        if (!fn_8023F264(i)) continue;
+        if (!Player_IsEnabled(i)) continue;
         self[0x246 + i] = fn_8035AC84(self, i);
         fn_801F317C(self, box);
         py = *(f32*)(self + 0x10);
@@ -451,7 +451,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         fn_801F0D20(self, 3);
     }
     for (i = 0; i < 4; i++) {
-        if (!fn_8023F264(i)) continue;
+        if (!Player_IsEnabled(i)) continue;
         if ((s8)self[0x246 + i] == 0) continue;
         if (fn_8022D75C((void*)i)) continue;
         if (fn_80230188((void*)i)) continue;
@@ -596,7 +596,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
     for (s32 i = 0; i < 4; i++) {
         self[0x246 + i] = 0;
         self[0x24a + i] = 0;
-        if (!fn_8023F264(i)) continue;
+        if (!Player_IsEnabled(i)) continue;
         self[0x246 + i] = fn_8035AE9C(self, (void*)i);
         fn_801F317C(self, box);
         py = *(f32*)(self + 0x10);
@@ -733,7 +733,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
         playerSlot = self + i;
         playerSlot[0x246] = 0;
         playerSlot[0x24a] = 0;
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
             playerSlot[0x246] = fn_8035AE9C(self, (void*)i);
             if (fn_80235448(i) && (s8)playerSlot[0x246] != 0) {
                 *(u8*)(self + 0x24e) |= 1 << i;
@@ -877,7 +877,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         s32 r;
         p[0x246 + i] = 0;
         p[0x24a + i] = 0;
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
             p[0x246 + i] = fn_8035AE9C(p, (void*)i);
             fn_801F317C(p, box);
             py = *(f32*)(p + 0x10);

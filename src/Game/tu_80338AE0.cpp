@@ -20,7 +20,7 @@ struct WarpActor : Actor {
 extern "C" u8* lbl_8053AB10;
 extern "C" void* lbl_8053AAF8;
 extern "C" const u16 lbl_805420A0[4];
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_8023EA28(s32);
 extern "C" u8 fn_8023561C(s32);
 extern "C" u8 fn_80236B50(s32);
@@ -111,7 +111,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
     switch(S32(actor,0x230)) {
     case 0:
         for(s32 i=0;i<4;i++) {
-            if(fn_8023F264(i) && !fn_8023EA28(i) && fn_8023561C(i) && !fn_80236B50(i)) {
+            if(Player_IsEnabled(i) && !fn_8023EA28(i) && fn_8023561C(i) && !fn_80236B50(i)) {
                 JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 actor->inside[i] = pos->x >= left && pos->y >= bottom && pos->x < right && pos->y < top;
                 if(actor->inside[i]) {

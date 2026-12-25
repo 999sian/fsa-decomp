@@ -23,7 +23,7 @@ struct PlayerMgr {
 extern "C" PlayerMgr* lbl_8053AC90;
 extern "C" const f32 lbl_80540008;
 extern "C" char* fn_802D6A9C();
-extern "C" u8 fn_8023F264(int idx);
+extern "C" u8 Player_IsEnabled(int idx);
 extern "C" u8 Player_GetCapabilityFlag(Player* p);
 extern "C" int fn_80247B9C(Player*);
 extern "C" int fn_80247BD4(Player*);
@@ -267,12 +267,12 @@ static inline int linkTarget2(int i) {
 }
 static inline u8 isLinked3(int i) {
     if (lbl_8053AC90 == NULL) return 0;
-    if (!fn_8023F264(i)) return 0;
+    if (!Player_IsEnabled(i)) return 0;
     return Player_IsLinked(lbl_8053AC90->players[i]);
 }
 static inline int linkTarget3(int i) {
     if (lbl_8053AC90 == NULL) return -1;
-    if (!fn_8023F264(i)) return -1;
+    if (!Player_IsEnabled(i)) return -1;
     return Player_GetLinkTargetIndex(lbl_8053AC90->players[i]);
 }
 
@@ -431,7 +431,7 @@ void fn_80235B68(int playerIndex, int enemyHandle) {
             } else if (isLinked3(playerIndex)) {
                 playerIndex = GetPlayerLinkTargetIndex(playerIndex);
                 if (lbl_8053AC90 == NULL) return;
-                if (!fn_8023F264(playerIndex)) return;
+                if (!Player_IsEnabled(playerIndex)) return;
                 if (fn_8018A614(playerIndex)) {
                     fn_80270360(lbl_8053AC90->players[playerIndex], enemyHandle);
                 } else if (IsPlayerLinked(playerIndex)) {
@@ -1366,7 +1366,7 @@ int fn_8023BE0C(int idx) {
 int fn_80247C0C(Player*);
 // The retail body is a self-recursive "follow the link chain" helper that
 // MWCC inlined three levels deep; the deeper levels call the out-of-line
-// copies (Player_GetCapabilityFlag, fn_8023F264, IsPlayerLinked/GetPlayerLinkTargetIndex).
+// copies (Player_GetCapabilityFlag, Player_IsEnabled, IsPlayerLinked/GetPlayerLinkTargetIndex).
 // Written out here level by level.
 int fn_80247B9C(Player*);
 // Follows enabled players' links to read the counter from the player that owns it.
@@ -1398,7 +1398,7 @@ int fn_8023BEA8(int playerIndex) {
                 if (lbl_8053AC90 == NULL) {
                     return 0;
                 }
-                if (!fn_8023F264(playerIndex)) {
+                if (!Player_IsEnabled(playerIndex)) {
                     return 0;
                 }
                 if (IsPlayerLinked(playerIndex)) {
@@ -1442,7 +1442,7 @@ int fn_8023C36C(int playerIndex) {
                 if (lbl_8053AC90 == NULL) {
                     return 0;
                 }
-                if (!fn_8023F264(playerIndex)) {
+                if (!Player_IsEnabled(playerIndex)) {
                     return 0;
                 }
                 if (IsPlayerLinked(playerIndex)) {
@@ -1796,7 +1796,7 @@ void fn_8023F1D4(int idx, const JGeometry::TVec3<f32>& v, int a, int b, u8 c) {
     lbl_8053AC90->a64[idx] = c;
 }
 
-u8 fn_8023F264(int idx) {
+u8 Player_IsEnabled(int idx) {
     return isPlayerEnabled(idx);
 }
 

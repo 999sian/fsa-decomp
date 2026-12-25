@@ -1212,7 +1212,7 @@ extern "C" void fn_80187530(char* this_) {
 }
 #pragma opt_propagation reset
 extern "C" s32 fn_8022EA0C(s32 idx);
-extern "C" u8 fn_8023F264(s32 idx);
+extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
@@ -1233,7 +1233,7 @@ extern "C" u16 fn_80189DEC(char* this_) {
     if (cur < 0) {
         cur = 0;
     }
-    if (fn_8023F264(cur) == 0) {
+    if (Player_IsEnabled(cur) == 0) {
         goto retry;
     }
     h = *(s32*)(p + 0x4);
@@ -1247,7 +1247,7 @@ extern "C" u16 fn_80189DEC(char* this_) {
         bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
         cand = (s32)(lbl_8053E050 * (*(f32*)&bits - lbl_8053DFF4));
         for (i = 0; i < 4; i++) {
-            if (cand != cur && fn_8023F264(cand) != 0) {
+            if (cand != cur && Player_IsEnabled(cand) != 0) {
                 h = *(s32*)(p + 0x4);
                 if (h == fn_8023DE58(cand) && fn_8022EA0C(cand) == cand && fn_80230188(cand) == 0 && fn_80236B50(cand) == 0 && fn_8022DCD8(cand) == 0) {
                     *(s16*)(p + 0x94) = cand;

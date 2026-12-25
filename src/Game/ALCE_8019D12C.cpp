@@ -11,7 +11,7 @@ extern const f32 lbl_8053E458;
 extern "C" void fn_80134DE4(void*, s32, s32);
 extern "C" void fn_8022ADE4(void);
 extern "C" void Actor_PlaySound(void*, s32, s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
@@ -309,7 +309,7 @@ extern "C" void fn_8019D958(char* this_) {
         Actor_PlaySound(this_, 0x30001, 0);
         fn_80134DE4(lbl_8053AAF8, 3, 0);
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
+            if (Player_IsEnabled(i)) {
                 room = *(s32*)(this_ + 4);
                 if (room != fn_8023DE58(i)) continue;
                 SpawnParticleEffect(*(s32*)(this_ + 4), GetPlayerPosition(i), lbl_8053E444, 0x424, 1, 4, 0, 0, 1);

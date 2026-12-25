@@ -7,7 +7,7 @@ extern u8 lbl_804C1BD0[];
 #include "JSystem/JMath/JMath.h"
 static inline f32 gnonRandom(JMARandFast* random) { return random->get_ufloat_1(); }
 extern u32 lbl_804C1BC0[];
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" void* GetPlayerPosition(s32);
 
 // from src/Game/GlobalMgr_GetByte_0x24f.cpp
@@ -674,7 +674,7 @@ extern "C" void fn_801968C8(char* actor) {
         lbl_8053AB91 = 0;
         lbl_80539FE8 = *(u32*)(actor + 4);
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
+            if (Player_IsEnabled(i)) {
                 fn_80196D70(&sPlayerPositions[i].x, (f32*)GetPlayerPosition(i));
             }
         }
@@ -740,7 +740,7 @@ extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" void fn_8022CA6C(s32 a, s32 b, s32 c);
 extern "C" u8 fn_802317F0(s32 a, u32 b, void* c, void* d, s32 e);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022DCD8(s32 i);
@@ -1112,7 +1112,7 @@ extern "C" void fn_80196208(char* this_, s32 mode) {
     s32 i;
     *(s32*)(this_ + 0x2fc) = -1;
     for (i = 0; i < 4; i++) {
-        if (!fn_8023F264(i)) continue;
+        if (!Player_IsEnabled(i)) continue;
         s32 room = *(s32*)(this_ + 4);
         if (room != fn_8023DE58(i)) continue;
         if (fn_80230188(i)) continue;

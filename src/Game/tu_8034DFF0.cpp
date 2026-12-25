@@ -14,7 +14,7 @@ extern const f32 lbl_805425B0;
 extern const f32 lbl_804721C8[];
 extern "C" f32 PSVECDistance(const Vec* a, const Vec* b);
 extern "C" Vec* GetPlayerPosition(s32 idx);
-extern "C" u8 fn_8023F264(s32 idx);
+extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" u8 fn_8023EA28(s32 idx);
 extern "C" u8 fn_8023B0F4(s32 idx, f32* rect, s32 room, f32 f, s32 zero);
 extern "C" s32 Game_CountActivePlayers(void* mgr);
@@ -235,7 +235,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
     case 0:
         for (playerIndex = 0; playerIndex < 4; playerIndex++) {
             floorSwitch->mPlayerWasOn[playerIndex] = floorSwitch->mPlayerOn[playerIndex];
-            if (!fn_8023F264(playerIndex)) {
+            if (!Player_IsEnabled(playerIndex)) {
                 continue;
             }
             if (fn_8023EA28(playerIndex)) {
@@ -302,7 +302,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
             ((YnswVirtShort*)floorSwitch)->v12(0xff, 0);
         }
         for (playerIndex = 0; playerIndex < 4; playerIndex++) {
-            if (!fn_8023F264(playerIndex)) {
+            if (!Player_IsEnabled(playerIndex)) {
                 continue;
             }
             if (fn_8023EA28(playerIndex)) {

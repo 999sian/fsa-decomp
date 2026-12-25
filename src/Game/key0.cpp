@@ -23,7 +23,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 
-extern "C" s32 fn_8023F264(s32 a);
+extern "C" s32 Player_IsEnabled(s32 a);
 extern "C" void* GetPlayerPosition(s32 a);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" u8 fn_801F2618(char* p, void* delta, s32 flags);
@@ -1207,7 +1207,7 @@ extern "C" void fn_802C3AE4(char* p) {
     JGeometry::TBox2<f32> rect(*(JGeometry::TBox2<f32>*)(p+0x60));
     rect.addPos(*(f32*)(p+0xc),*(f32*)(p+0x10));
     for (n=0; n<4; n++) {
-        if ((u8)fn_8023F264(n) && fn_80239C00(n, &rect, *(s32*)(p+4))) {
+        if ((u8)Player_IsEnabled(n) && fn_80239C00(n, &rect, *(s32*)(p+4))) {
             kind = *(s32*)(p+0x280);
             if (kind==3) goto create;
             if (kind==4) goto create;
@@ -1321,7 +1321,7 @@ create:
     }
 }
 #pragma opt_lifetimes reset
-extern "C" s32 fn_8023F264(s32 a);
+extern "C" s32 Player_IsEnabled(s32 a);
 extern "C" s32 fn_8022D75C(s32 a);
 extern "C" u8 fn_8022BC38(s32 a, s32 b, void* c);
 extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
@@ -1388,7 +1388,7 @@ static inline bool key0Respawn(char* p) {
         return true;
     }
     *(f32*)(p + 0x14) = lbl_80540CAC;
-    if (!(u8)fn_8023F264(*(s32*)(p + 0x23c))) {
+    if (!(u8)Player_IsEnabled(*(s32*)(p + 0x23c))) {
         return false;
     }
     if ((u8)fn_8022D75C(*(s32*)(p + 0x23c)) == 1) {

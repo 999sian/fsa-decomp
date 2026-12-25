@@ -28,7 +28,7 @@ extern "C" void ReleaseEmitter(s32);
 extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 IsPlayerLinked(s32 a);
 extern "C" u8 fn_80235274(s32 a);
 extern "C" u8 HitPlayerGroup(s32, s32, void*, s32);
@@ -473,7 +473,7 @@ extern "C" void fn_80295C40(void* p) {
     s32 j;
 
     for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i) != 0 && IsPlayerLinked(i) == 0) {
+        if (Player_IsEnabled(i) != 0 && IsPlayerLinked(i) == 0) {
             n = (*(u32*)((char*)p + 0x90) >> 7) & 0x1f;
             n = n == 0 ? 0 : n + 7;
             if (n == fn_8023DE58(i)) {
@@ -1058,7 +1058,6 @@ static inline void houseCarry(char* self, JGeometry::TVec3f d) {
 
 extern "C" void fn_80296A84(u8* this_) {
     char* self = (char*)this_;
-    char* a;
     char* e;
     JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(self + 0xc);
     JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(self + 0x3c);
@@ -1078,7 +1077,7 @@ extern "C" void fn_80296A84(u8* this_) {
     if (*(u8*)(self + 0x2bb) == 1) {
         u8 done = 1;
         for (s32 i = 0; i < 4; i++) {
-            if (*(u8*)(self + i + 0x2bc) == 1 && fn_8023F264(i) == 1 && !IsPlayerLinked(i)) {
+            if (*(u8*)(self + i + 0x2bc) == 1 && Player_IsEnabled(i) == 1 && !IsPlayerLinked(i)) {
                 if (!fn_8022D75C(i) && HitPlayerGroup(i, 1, GetPlayerPosition(i), 0) == 1) {
                     *(u8*)(self + i + 0x2bc) = 0;
                 } else {
@@ -1100,7 +1099,7 @@ extern "C" void fn_80296A84(u8* this_) {
         fn_802984B0(self);
         if (push->isZero()) {
             for (s32 i = 0; i < 4; i++) {
-                if (fn_8023F264(i) == 1 && fn_80236E3C(i) == 1 && fn_80239C00(i, &box, *(s32*)(self + 4)) &&
+                if (Player_IsEnabled(i) == 1 && fn_80236E3C(i) == 1 && fn_80239C00(i, &box, *(s32*)(self + 4)) &&
                     fn_8022F9E4(i, *(void**)(self + 0x198), 1, 0)) {
                     *(s32*)(self + 0x234) = 0x32;
                     clearHouseActors(self, 0x2a0, 0x26c);
@@ -1117,7 +1116,7 @@ extern "C" void fn_80296A84(u8* this_) {
             u32 tag = 'NULL';
             s32 id = fn_801F82CC(GetActorPool(), self, 0, 32.0f);
             if (id >= 0) {
-                a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+                char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
                 if (a) {
                     tag = *(u32*)(a + 0x1a0);
                 }

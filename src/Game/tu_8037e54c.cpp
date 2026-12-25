@@ -307,7 +307,7 @@ extern "C" void fn_80390850(void* p);
 extern "C" void PlayMenuSound(void* base, s32 a, s32 b);
 extern "C" void fn_80391678(void* p);
 extern "C" void fn_80230224(s32 a, s32 b);
-extern "C" u8 fn_8023F264(s32 a);
+extern "C" u8 Player_IsEnabled(s32 a);
 extern u8 lbl_80529DEC[];
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 extern "C" char* strcat(char* dst, const char* src);
@@ -1234,7 +1234,7 @@ extern "C" void fn_8037EB4C() {
 
 
 extern "C" u8 fn_802308E0(s32 p);
-extern "C" u8 fn_8023F264(s32 p);
+extern "C" u8 Player_IsEnabled(s32 p);
 extern "C" u8 fn_802300EC(s32 p);
 extern "C" void fn_80230AD4(s32 p);
 extern "C" u8 fn_8037EC98(s32 p, u16 flags) {
@@ -1250,7 +1250,7 @@ extern "C" u8 fn_8037EC98(s32 p, u16 flags) {
     s32 ok = 0;
     for (s32 j = 0; j < 4; j++) {
         list[j] = -1;
-        if (fn_8023F264(j) == 1) {
+        if (Player_IsEnabled(j) == 1) {
             list[j] = j;
             n++;
         }
@@ -2492,7 +2492,7 @@ static inline u8 releasePlayers(s32 p) {
     s32 list[4];
     for (s32 j = 0; j < 4; j++) {
         list[j] = -1;
-        if (fn_8023F264(j) == 1) {
+        if (Player_IsEnabled(j) == 1) {
             list[j] = j;
         }
     }

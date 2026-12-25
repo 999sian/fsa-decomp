@@ -99,7 +99,7 @@ extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D6A9C();
 extern "C" u8 fn_802DCD0C();
 extern "C" u8 fn_80239D38();
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern const f32 lbl_8053D9FC;
 extern u8 lbl_80529DEC[];
@@ -663,10 +663,10 @@ extern "C" void fn_8016B910(u8* self) {
     tu16B_calcView(pos, size);
     pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
     pos.add(JGeometry::TVec3<f32>(lbl_8053D990, lbl_8053D990, 0.0f));
-    size.mul(JGeometry::TVec3<f32>(lbl_8053D994, lbl_8053D998, 1.0f));
     u8* mode = *(u8**)(sManager__8JUTVideo + 4);
     f32 fw = (f32)(int)*(u16*)(mode + 4);
     f32 fh = (f32)(int)*(u16*)(mode + 6);
+    size.mul(JGeometry::TVec3<f32>(lbl_8053D994, lbl_8053D998, 1.0f));
     fn_8013B460(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
     if (self[0x1ca]) {
@@ -1597,7 +1597,7 @@ LAB:
             s32 i = 0;
             uVar18 = 100 - ((s32) * (u8*)(*(u8**)(lbl_8053AAF8 + 0x2C) + 0xC) * 100) / 0xFF;
             do {
-                if (fn_8023F264(i) != 0) {
+                if (Player_IsEnabled(i) != 0) {
                     f32* pf = (f32*)GetPlayerPosition(i);
                     s32 u14 = (s32)*pf & 0x1FF;
                     if (uVar15 > u14) uVar15 = u14;
@@ -1785,9 +1785,9 @@ extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* tim
 #pragma opt_propagation off
 extern const char lbl_8053DA04[8];
 extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
+    JKRArchive* arc;
     u8* tex;
     JUTTexture* optionalTex;
-    JKRArchive* arc;
     void* res;
     u32 strs = (u32)lbl_80466368;
     __construct_array(self + 0x140, (void*)fn_8016FDE0, 0, 0x1c, 4);

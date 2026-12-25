@@ -124,7 +124,7 @@ extern "C" void fn_802B6DAC(Actor* p) {
     }
 }
 #pragma peephole reset
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_80236E3C(s32);
 extern "C" u8 fn_80239C00(s32, void*, u32);
 extern "C" f32* GetPlayerPosition(s32);
@@ -163,7 +163,7 @@ extern "C" void fn_802B7044(Actor* tile) {
         bounds[2] += x;
         bounds[3] += y;
         for (; playerIndex < 4; playerIndex++) {
-            if (fn_8023F264(playerIndex) && fn_80236E3C(playerIndex) && fn_80239C00(playerIndex, bounds, tile->mRoom)) {
+            if (Player_IsEnabled(playerIndex) && fn_80236E3C(playerIndex) && fn_80239C00(playerIndex, bounds, tile->mRoom)) {
                 f32* pos = GetPlayerPosition(playerIndex);
                 f32 reachX = pos[0];
                 f32 reachY = pos[1];

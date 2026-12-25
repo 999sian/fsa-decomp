@@ -26,7 +26,7 @@ extern "C" void fn_801B0A00(u8* this_) {
 }
 
 struct ZLD3_Vec;
-extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" ZLD3_Vec* GetPlayerPosition(s32 player);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -140,7 +140,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             break;
         }
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
+            if (Player_IsEnabled(i)) {
                 room = *(s32*)(this_ + 4);
                 if (room == fn_8023DE58(i)) {
                     pos.set(*(JGeometry::TVec3f*)GetPlayerPosition(i));
@@ -482,7 +482,7 @@ extern "C" void fn_801B0A68(u8* this_) {
 struct ZLD3_Vec {
     f32 x, y, z;
 };
-extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" ZLD3_Vec* GetPlayerPosition(s32 player);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -495,7 +495,7 @@ extern "C" void fn_801B2000(u8* this_, s32 mode, f32 depth) {
     f32 y = *(f32*)(this_ + 0x10);
     y -= depth;
     for (i = 0, q = this_; i < 4; i++, q += 0xC) {
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
             room = *(s32*)(this_ + 4);
             if (room == fn_8023DE58(i)) {
                 ZLD3_Vec* v = GetPlayerPosition(i);

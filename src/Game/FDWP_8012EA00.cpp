@@ -13,7 +13,7 @@ struct FdwpBox {
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
-extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_8023EA28(s32 player);
 extern "C" u8 fn_8023561C(s32 player);
 extern "C" u8 fn_80230188(s32 player);
@@ -85,7 +85,7 @@ extern "C" void fn_8012EA60(FDWP_Actor* this_) {
         BOOL all;
         for (s32 i = 0; i < 4; i++) {
             if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-                if (!fn_8023F264(i)) {
+                if (!Player_IsEnabled(i)) {
                     all = FALSE;
                     goto done;
                 }

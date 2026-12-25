@@ -175,7 +175,7 @@ extern "C" s32 fn_801F6874(s32 dir);
 extern "C" f32 fn_80154378(f32 x);
 extern "C" s32 fn_80236228(s32 player);
 extern "C" void fn_802362C4(s32 player, s32 n);
-extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_80230188(s32 player);
 extern "C" u8 fn_8022DCD8(s32 player);
 extern "C" u8 fn_80236B50(s32 player);
@@ -891,7 +891,7 @@ extern "C" void fn_80176B88(char* this_) {
             quad = -1;
             nearest = 0;
             for (p = 0; p < 4; p++) {
-                if (fn_8023F264(p) && !fn_80230188(p) && !fn_8022DCD8(p) && wizrPlayerInRoom(*(s32*)(this_ + 4), p) &&
+                if (Player_IsEnabled(p) && !fn_80230188(p) && !fn_8022DCD8(p) && wizrPlayerInRoom(*(s32*)(this_ + 4), p) &&
                     !fn_80236B50(p) && !fn_8022D534(p)) {
                     f32 dx = *(f32*)(this_ + 0xc) - ((f32*)GetPlayerPosition(p))[0];
                     f32 dy = *(f32*)(this_ + 0x10) - ((f32*)GetPlayerPosition(p))[1];

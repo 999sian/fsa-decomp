@@ -222,7 +222,7 @@ extern "C" u8 fn_801F2618(void*, s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" f32* GetPlayerPosition(s32);
 extern f32 lbl_8049FDA8[];
 extern f32 lbl_8053D398, lbl_8053D3A0, lbl_8053D3A8, lbl_8053D3AC, lbl_8053D3B0, lbl_8053D3B4;
@@ -569,7 +569,7 @@ extern "C" void fn_80155B44(char* actor) {
             *(s32*)(self + 0x264) += 0x4000;
             *(s32*)(self + 0x264) &= 0xf000;
         }
-        if (*(s32*)(self + 0x250) == 0 && *(s32*)(self + 0x268) >= 0 && fn_8023F264(*(s32*)(self + 0x268))) {
+        if (*(s32*)(self + 0x250) == 0 && *(s32*)(self + 0x268) >= 0 && Player_IsEnabled(*(s32*)(self + 0x268))) {
             if (dir != -1) {
                 *(s32*)(self + 0x98) = dir;
             }
@@ -759,7 +759,7 @@ extern "C" void fn_80155B44(char* actor) {
         *(s32*)(self + 0x274) = lbl_8049FF98[*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x25c)];
         break;
     case 7:
-        if (dist <= 40.0f) {
+        if (dist <= 40.0f) { 
             *(s32*)(self + 0x230) = 3;
         }
         break;

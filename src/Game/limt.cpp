@@ -128,7 +128,7 @@ extern "C" void fn_804385A0(LimtActor* this_) {
 
 extern "C" void* GetActorPool(void);
 extern "C" LimtActor* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" u8 fn_8023F264(s32 id);
+extern "C" u8 Player_IsEnabled(s32 id);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 id);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 
@@ -157,7 +157,7 @@ extern "C" void fn_8043875C(LimtActor* this_) {
             }
         } else {
             s32 id = this_->mTargetId;
-            if (id < 0 || id > 3 || !fn_8023F264(id) || this_->mCountStep < 0) {
+            if (id < 0 || id > 3 || !Player_IsEnabled(id) || this_->mCountStep < 0) {
                 limtKill(this_);
                 break;
             }

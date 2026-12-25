@@ -105,11 +105,11 @@ extern "C" int fn_8030B084(u8* p, int idx, f32* pos)
     return 1;
 }
 
-extern "C" u8 fn_8023F264(void*);
+extern "C" u8 Player_IsEnabled(void*);
 extern "C" s32 fn_8030B110(u8* p, s32 id, f32* rect) {
     s32 x;
     s32 y;
-    if (!fn_8023F264(*(void**)(p + 0x288)) || id != *(s32*)(p + 0x28c)) return 0;
+    if (!Player_IsEnabled(*(void**)(p + 0x288)) || id != *(s32*)(p + 0x28c)) return 0;
     if (id < 8) return 1;
     x = (s32)rect[0];
     if (x < *(s32*)(p + 0x2a4) || x > *(s32*)(p + 0x2a0)) return 0;
@@ -257,7 +257,7 @@ extern "C" void fn_8030B774(u8* p) {
     f32 dy;
     f32 d2;
 
-    if (fn_8023F264(*(void**)(p + 0x288))) {
+    if (Player_IsEnabled(*(void**)(p + 0x288))) {
         if (*(int*)(p + 0x28c) != fn_8023DE58(*(int*)(p + 0x288))) {
             *(int*)(p + 0x28c) = fn_8023DE58(*(int*)(p + 0x288));
             fn_8030B97C(p);

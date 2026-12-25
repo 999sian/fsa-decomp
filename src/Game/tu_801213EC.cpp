@@ -160,7 +160,7 @@ s32 fn_80230CFC(s32);
 void Actor_FindNearestPlayer(void*, s32, s32*, s32*, f32*, f32*, s32, s32);
 s32 Game_CountActivePlayers(void*);
 u8 fn_80230188(s32);
-u8 fn_8023F264(s32);
+u8 Player_IsEnabled(s32);
 u16 getMapCellType(f32*);
 s32 v17__5ActorFiPf(void*, s32, f32*);
 void* __dt__5ActorFv(void*, s32);
@@ -1235,7 +1235,7 @@ extern "C" s32 fn_80123D88(const u8* self) {
             } else {
                 mapped = fn_8022EA0C(player);
             }
-            if (!fn_8023F264(mapped)) {
+            if (!Player_IsEnabled(mapped)) {
                 return 0;
             }
         }

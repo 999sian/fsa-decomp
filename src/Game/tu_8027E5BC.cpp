@@ -1799,7 +1799,7 @@ sink:
     fn_80268B3C(player);
 }
 #pragma opt_common_subs on
-u8 fn_8023F264(s32);
+u8 Player_IsEnabled(s32);
 u8 fn_80243194(char*, s32);
 s32 fn_8024189C(char*);
 s32 fn_8022CAF8(s32);
@@ -1837,7 +1837,7 @@ void fn_80282E6C(char* p) {
         }
         s32 i = 0;
         do {
-            if (fn_8023F264(i) && fn_80243194(p, i) && fn_8022CAF8(i) != 4) {
+            if (Player_IsEnabled(i) && fn_80243194(p, i) && fn_8022CAF8(i) != 4) {
                 fn_8023E080(i, S32(p, 0xd28));
             }
             i++;
@@ -2418,7 +2418,7 @@ void fn_802844F8(char* p) {
     f32 right = view.f.x;
     f32 bottom = view.f.y;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && fn_80233EDC(i)) {
+        if (Player_IsEnabled(i) && fn_80233EDC(i)) {
             JGeometry::TVec3<f32>* pos = GetPlayerPosition(i);
             bool inside = pos->x >= view.i.x && pos->y >= top && pos->x < right && pos->y < bottom;
             if (!inside) { allArrived = false; break; }

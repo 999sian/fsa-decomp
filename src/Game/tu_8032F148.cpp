@@ -36,7 +36,7 @@ extern const float lbl_80541ECC;
 extern const float lbl_80541EE4;
 extern const float lbl_80541EFC;
 extern float lbl_80541F10;
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_8022DCD8(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" u8 fn_80236B50(s32);
@@ -103,7 +103,7 @@ extern "C" void fn_8032F148(void* unused, s32 handle, u16* outAngle, s32* outQua
             mode = 1;
         }
     }
-    if (fn_8023F264(player) && !fn_8022DCD8(player) && mode != 0 && !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
+    if (Player_IsEnabled(player) && !fn_8022DCD8(player) && mode != 0 && !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
         if (mode == 1) {
             dx = *(f32*)(actor + 0xc) - ((f32*)GetPlayerPosition(player))[0];
             dy = *(f32*)(actor + 0x10) - ((f32*)GetPlayerPosition(player))[1];
@@ -611,7 +611,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 } else {
                     *(u16*)(this_ + 0x94) = 0xffff;
                     for (s32 i = 0; i < 4; i++) {
-                        if (i != *(s32*)(this_ + 0x25c) && fn_8023F264(i)) {
+                        if (i != *(s32*)(this_ + 0x25c) && Player_IsEnabled(i)) {
                             if (*(u16*)(this_ + 0x94) == 0xffff) {
                                 *(u16*)(this_ + 0x94) = i;
                             } else {
@@ -639,7 +639,7 @@ extern "C" void fn_8032F96C(char* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             *(u16*)(this_ + 0x94) = 0xffff;
             for (s32 i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && i != *(s32*)(this_ + 0x25c) && !isSamePlayerGroup(i, *(s32*)(this_ + 0x25c)) &&
+                if (Player_IsEnabled(i) && i != *(s32*)(this_ + 0x25c) && !isSamePlayerGroup(i, *(s32*)(this_ + 0x25c)) &&
                     !IsPlayerLinked(i) && (u8)((lbl_8053AAF8[0x82] & (u8)(1 << i)) != 0) == 1 &&
                     (*(s32*)(this_ + 4) == fn_8023DE58(i) || fn_8023DE58(i) < 8) && !fn_80236B50(i)) {
                     if (lbl_8053AAF8[0x7f] == 1) {
@@ -821,7 +821,7 @@ extern "C" void fn_8032F96C(char* this_) {
         break;
     case 9:
         if (*(s32*)(this_ + 0x238) == 0) {
-            if (enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c)) && fn_8023F264(*(s32*)(this_ + 0x25c)) &&
+            if (enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c)) && Player_IsEnabled(*(s32*)(this_ + 0x25c)) &&
                 !fn_8022DCD8(*(s32*)(this_ + 0x25c)) && !fn_80236B50(*(s32*)(this_ + 0x25c)) &&
                 !fn_8022D534(*(s32*)(this_ + 0x25c))) {
                 f32 dx = pos->x - ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[0];
@@ -896,7 +896,7 @@ extern "C" void fn_8032F96C(char* this_) {
     case 10:
         vel->x = vel->y = vel->z = lbl_80541E9C;
         pos->z = lbl_80541E9C;
-        if (fn_8023F264(*(s32*)(this_ + 0x25c))) {
+        if (Player_IsEnabled(*(s32*)(this_ + 0x25c))) {
             pos->x = ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[0];
             pos->y = ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[1] - lbl_80541F08;
         }
@@ -946,7 +946,7 @@ extern "C" void fn_8032F96C(char* this_) {
         }
         *(s32*)(this_ + 0x24c) = 0x1e;
     }
-    if (*(s32*)(this_ + 0x234) > 0) *(s32*)(this_ + 0x234) -= 1;
+    if (*(s32*)(this_ + 0x234) > 0) { *(s32*)(this_ + 0x234) -= 1; }
     if (*(s32*)(this_ + 0x238) > 0) *(s32*)(this_ + 0x238) -= 1;
     if (*(s32*)(this_ + 0x23c) > 0) *(s32*)(this_ + 0x23c) -= 1;
     if (*(s32*)(this_ + 0x240) > 0) *(s32*)(this_ + 0x240) -= 1;
@@ -1090,7 +1090,7 @@ extern "C" void fn_80331C24(char* this_) {
 }
 
 extern "C" void fn_80331D38(char* this_) {
-    extern unsigned char fn_8023F264(int idx);
+    extern unsigned char Player_IsEnabled(int idx);
     extern unsigned char fn_80239C00(int idx, void* box, int a2);
     extern unsigned char fn_8022F9E4(int idx, int a0, unsigned char a1, unsigned char a2);
     float limit = lbl_80541EFC;
@@ -1107,7 +1107,7 @@ extern "C" void fn_80331D38(char* this_) {
         box[2] += *(float*)(this_ + 0xc);
         box[3] += *(float*)(this_ + 0x10);
         do {
-            if (fn_8023F264(i) && fn_80239C00(i, box, *(int*)(this_ + 4)) &&
+            if (Player_IsEnabled(i) && fn_80239C00(i, box, *(int*)(this_ + 4)) &&
                 fn_8022F9E4(i, *(int*)(this_ + 0x198), 1, 0)) {
                 float zero = lbl_80541E9C;
                 *(float*)(this_ + 0x14) = zero;

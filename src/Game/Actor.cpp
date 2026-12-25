@@ -127,7 +127,7 @@ void fn_803037D4(u32 i, u32 v);
 void PlayMenuSound(void* mgr, u32 p, int v);
 extern void* gSoundMgr;
 u8 fn_80239B64(u32 i, f32* rect, u32 id, u32 p3, u32 p4, u32 p5);
-u8 fn_8023F264(u32 i);
+u8 Player_IsEnabled(u32 i);
 void fn_802397B4(void* rect, u32 id, s32 v);
 float PSVECMag(void* vec);
 u8 fn_8023B9CC(s32 d, f32* rect, u32 id, f32* out8, u32 e);
@@ -1575,7 +1575,7 @@ void Actor::v04() {
         s32 id;
         s32 i;
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i) == 0) {
+            if (Player_IsEnabled(i) == 0) {
                 continue;
             }
             id = field_04;
@@ -2086,7 +2086,7 @@ extern "C" void fn_801EE558(Actor* actor, Vec* outDirection, f32* outDistance, i
         if (onlyPlayer != 0) {
             player = onlyPlayer - 1;
         }
-        if (fn_8023F264(player)) { // is playing
+        if (Player_IsEnabled(player)) { // is playing
             bool sameArea = false;
             // An actor in room 8 also sees players in the rooms before it.
             if (ee8f4_eq(fn_8023DE58(player), (s32)actor->mRoom) || ee8f4_t(actor, player)) {
@@ -2330,7 +2330,7 @@ extern "C" void fn_801EE8F4(Actor* a, Vec* outDir, f32* outLen, s32 n) {
         if (n != 0) {
             i = n - 1;
         }
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
 s32 id = (s32)a->field_04; u8 same = 0; if (ee8f4_eq(fn_8023DE58(i), id) || ee8f4_t(a, i)) { same = 1; }
             if (same && !fn_80230188(i) && !fn_8022DCD8(i) && !fn_8022F478(i) &&
                 !fn_80236B50(i) && !fn_8022D534(i)) {
@@ -2458,7 +2458,7 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
                 cls = 1;
             }
         }
-        if (!fn_8023F264(i)) continue;
+        if (!Player_IsEnabled(i)) continue;
         if (fn_80230188(i)) continue;
         if (fn_8022DCD8(i)) continue;
         if (cls == 0) continue;

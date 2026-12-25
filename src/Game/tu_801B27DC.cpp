@@ -66,7 +66,7 @@ u8* ActorPool_GetByHandle(void* mgr, s32 id);
 void fn_8022ADE4(void);
 void fn_802D79E8(u8*, s32, s32, f32, f32);
 void fn_802D79A4(u8*, s32, f32, f32, f32);
-u8 fn_8023F264(s32);
+u8 Player_IsEnabled(s32);
 void fn_800FDEA0(void*, void*, void*, s32*, void*, s32, f32);
 void fn_801F3D94(void*, s32);
 void ApproachClamped(void*, f32, f32, f32);
@@ -154,7 +154,7 @@ extern "C" void fn_801B29EC(u8* p) {
     u8* mg = fn_802D6A9C();
     fn_802D79E8(mg, *(s32*)(p + 0x4), 0, lbl_8053E930, lbl_8053E934);
     for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
             u8* mg2 = fn_802D6A9C();
             fn_802D79A4(mg2, i, lbl_8053E938, lbl_8053E930, lbl_8053E930);
         }
@@ -453,7 +453,7 @@ extern "C" void fn_801B29EC(u8* p) {
         s32 i;
         s32 cnt = 0;
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
+            if (Player_IsEnabled(i)) {
                 s32 who = *(s32*)(p + 0x4);
                 if (who == fn_8023DE58(i) && i == fn_8022EA0C(i) && !fn_80230188(i) && !fn_8022DCD8(i) && !fn_80236B50(i) &&
                     !fn_8022D534(i)) {

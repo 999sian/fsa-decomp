@@ -255,7 +255,7 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
     fn_80123E80((u8*)self, state);
 }
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 IsPlayerLinked(s32);
@@ -370,7 +370,7 @@ extern "C" void fn_80120570(EZZR* p) {
             }
         }
         if (idx >= 0 && idx != *(s32*)((u8*)p + 0x3cc)) {
-            if (!fn_8023F264(idx)) {
+            if (!Player_IsEnabled(idx)) {
                 return;
             }
             if (!fn_802300EC(idx)) {

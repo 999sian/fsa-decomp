@@ -165,7 +165,7 @@ extern "C" s32 fn_80238BC4(s32);
 extern "C" s32 fn_80239558(void*,s32,s32);
 extern "C" s32 fn_80239040(s32);
 extern "C" u8 fn_80233DA4(s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_80239C00(s32,void*,s32);
 extern "C" u8 fn_8022F9E4(s32,s32,s32,s32);
 extern "C" u8 fn_80230188(s32);
@@ -261,7 +261,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  p->state=3;p->direction=player;p->timer=1;p->tick=0;
  }
  }else{
- for(s32 i=0;i<4;i++)if(fn_8023F264(i)&&fn_80239C00(i,&pb,p->field_04)&&fn_8022F9E4(i,p->field_198,1,0)){
+ for(s32 i=0;i<4;i++)if(Player_IsEnabled(i)&&fn_80239C00(i,&pb,p->field_04)&&fn_8022F9E4(i,p->field_198,1,0)){
  p->state=4;p->timer=0;p->players[0]=0;p->players[1]=0;p->players[2]=0;p->players[3]=0;break;
  }
  }}break;}

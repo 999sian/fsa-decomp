@@ -657,7 +657,7 @@ extern "C" u32 fn_8029E248(char* self, const JGeometry::TVec2<f32>* __restrict p
     return ret;
 }
 #pragma opt_propagation reset
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 fn_80303750(s32 i);
 extern "C" u8 fn_8022C8EC(s32 i);
 extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* p3, u32 room) {
@@ -675,7 +675,7 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
         if (*((u8*)lbl_8053AAF8 + 0x7e) == 1) {
             for (i = 0; i < 4; i++) {
                 if ((bool)(*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i)) == TRUE) {
-                    if (fn_8023F264(i) == TRUE && fn_80303750(i) == TRUE && fn_8022C8EC(i) == TRUE) {
+                    if (Player_IsEnabled(i) == TRUE && fn_80303750(i) == TRUE && fn_8022C8EC(i) == TRUE) {
                         found = TRUE;
                     }
                 }

@@ -5141,7 +5141,7 @@ extern "C" const JGeometry::TVec2<f32>& fn_8022DFD4(int);
 extern "C" u8 fn_8023EBB8(s32);
 extern "C" s32 fn_8023EF50(s32);
 extern "C" u8 fn_802341D0(s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" int fn_8022D9CC(int);
 static inline bool playerInputBusy(u8* s) {
     for (s32 i = 0; i < 8; i++) {
@@ -5295,7 +5295,7 @@ void Player_Update(char* p) {
     f32 x = lbl_80540034;
     f32 y = x;
     for (s32 i = 0; i < 4; ++i) {
-        if (!fn_8023F264(i) || !isSamePlayerGroup(i, S32(p, 4))) continue;
+        if (!Player_IsEnabled(i) || !isSamePlayerGroup(i, S32(p, 4))) continue;
         if (fn_8022D930(i) || fn_8022D894(i) || (u8)fn_8022D9CC(i)) {
             JGeometry::TVec3<f32> target;
             fn_8027F854(p, &target, i);

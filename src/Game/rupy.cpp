@@ -926,7 +926,7 @@ extern "C" void fn_801F714C(void* a, u16 b, s32 c, s32 d);
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" s32 fn_8022F340(s32 a);
 extern "C" void Actor_DetachFromArea(void* a);
-extern "C" u8 fn_8023F264(s32 a);
+extern "C" u8 Player_IsEnabled(s32 a);
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 extern "C" void fn_8032C664(u8* p) {
@@ -1074,7 +1074,7 @@ extern "C" void fn_8032C664(u8* p) {
             *(f32*)(p + 0x14) = 0.0f;
         }
         if (p[0x282] == 0 && *(s32*)(p + 0x264) >= 0) {
-            if (fn_8023F264(*(s32*)(p + 0x264))) {
+            if (Player_IsEnabled(*(s32*)(p + 0x264))) {
                 *(f32*)(p + 0xc) = ((f32*)GetPlayerPosition(*(s32*)(p + 0x264)))[0];
                 *(f32*)(p + 0x10) = ((f32*)GetPlayerPosition(*(s32*)(p + 0x264)))[1] - lbl_80541DF8;
                 *(f32*)(p + 0x14) = ((f32*)GetPlayerPosition(*(s32*)(p + 0x264)))[2];

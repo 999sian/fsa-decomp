@@ -143,7 +143,7 @@ extern "C" void fn_802D9FF4(u8*, s32, s32);
 extern "C" u8 fn_8023EA28(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" void fn_802381B8(s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_80236B50(s32);
@@ -315,7 +315,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         }
         count = 0;
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
+            if (Player_IsEnabled(i)) {
                 if (!fn_802300EC(i)) {
                     return;
                 }
@@ -346,7 +346,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         }
         fn_8028DDD8(this_, order);
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(order[i])) {
+            if (Player_IsEnabled(order[i])) {
                 fn_8037AE00(lbl_8053AD70);
                 fn_80230AD4(order[i]);
                 switch (rasnKind(this_)) {
@@ -398,7 +398,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             }
         }
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
+            if (Player_IsEnabled(i)) {
                 JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 JGeometry::TVec3<f32> cur(*src);
                 JGeometry::TVec3<f32> old(*src);
@@ -541,7 +541,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             }
         }
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
+            if (Player_IsEnabled(i)) {
                 JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 switch (rasnKind(this_)) {
                 case 0:
@@ -598,7 +598,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
     case 4:
         fn_80231368();
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
+            if (Player_IsEnabled(i)) {
                 switch (rasnKind(this_)) {
                 case 0:
                 case 1:

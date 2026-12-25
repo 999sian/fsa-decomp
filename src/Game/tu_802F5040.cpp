@@ -1162,7 +1162,7 @@ extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr) {
     img=(u8*)texture.mTexInfo;
     w=(f32)(s32)*(u16*)(img+2);
     h=(f32)(s32)*(u16*)(img+4);
-    u8 requested=0;if(ent&&ent[0x24])requested=1;
+    u8 requested=useTex;if(ent&&ent[0x24])requested=1;
     if(requested&&this_[0xe450])useTex=1;
     fn_8013B1E8(lbl_8053AB10);
     texture.load((GXTexMapID)0);
@@ -1221,22 +1221,23 @@ GXSetTevAlphaOp((GXTevStageID)2,(GXTevOp)0,(GXTevBias)0,(GXTevScale)0,(GXBool)1,
 GXSetTevSwapMode((GXTevStageID)2,(GXTevSwapSel)0,(GXTevSwapSel)0);
 GXSetTevDirect((GXTevStageID)2);GXSetNumTevStages(3);}
 GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,countX*countY*4);
-f32 oz=origin[2],oy=origin[1]-oz,ox=origin[0];
+f32 oz=origin[2],oy=origin[1],ox=origin[0];
 for(row=0;row<countY;row++){
-s32 y=lbl_80541514*(((f32)(row*8)+oy)-*(f32*)(this_+0x236c));
-if(y<0)y=0;else if(y>64)y=64;
 f32 v=(f32)row*unitV,nextV=v+unitV;
+s32 y=lbl_80541514*((((f32)(row*8)+oy)-oz)-*(f32*)(this_+0x236c));
+if(y<0)y=0;else if(y>64)y=64;
 f32 t=(f32)(row*8)*lbl_8054152C+f26,nextT=lbl_80541534+t;
 for(col=0;col<countX;col++){
+f32 u=(f32)col*unitU;
 s32 x=lbl_80541514*((f32)(col*8)+ox-*(f32*)(this_+0x2368));
 if(x<0)x=0;else if(x>64)x=64;
-s32 index=y*65+x;
-f32 u=(f32)col*unitU,nextU=u+unitU;
-f32 ss=(f32)(col*8)*lbl_8054152C+f27,nextS=lbl_80541534+ss;
-WarpTextureVertex802F(this_,index,oz,u,v,ss,t);
-WarpTextureVertex802F(this_,index+1,oz,nextU,v,nextS,t);
-WarpTextureVertex802F(this_,index+66,oz,nextU,nextV,nextS,nextT);
-WarpTextureVertex802F(this_,index+65,oz,u,nextV,ss,nextT);
+s32 vo=y*65*12+x*12,co=y*65*4+x*4;
+f32 ss=(f32)(col*8)*lbl_8054152C+f27;
+WarpTextureOffsetVertex802F(this_,vo,co,oz,u,v,ss,t);
+f32 nextU=u+unitU,nextS=lbl_80541534+ss;
+WarpTextureOffsetVertex802F(this_,vo+12,co+4,oz,nextU,v,nextS,t);
+WarpTextureOffsetVertex802F(this_,vo+66*12,co+66*4,oz,nextU,nextV,nextS,nextT);
+WarpTextureOffsetVertex802F(this_,vo+65*12,co+65*4,oz,u,nextV,ss,nextT);
 }
 }
 goto finished;
@@ -2817,6 +2818,7 @@ extern "C" f32 lbl_8054151C, lbl_805415A8, lbl_805415B8, lbl_805415BC, lbl_80541
 extern "C" f32 lbl_805415FC, lbl_80541600, lbl_80541604, lbl_80541608, lbl_8054160C;
 #pragma dont_inline reset
 extern "C" void fn_802FDDD4(u8* this_) {
+    Vec* v;
     s32 counter;
     f32 radius, amp;
     s32 i;
@@ -2826,11 +2828,11 @@ extern "C" void fn_802FDDD4(u8* this_) {
         *(s32*)(this_ + 0x2388) = 0;
     }
     counter = *(s32*)(this_ + 0x2388);
-    Vec* v = ((Vec**)(this_ + 0x100))[counter];
+    v = ((Vec**)(this_ + 0x100))[counter];
     for (i = 0; i <= *(s32*)(this_ + 0x2384); i++) {
-        f32 y = lbl_80541510 * i;
+        f32 y = 8.0f * i;
         for (j = 0; j <= *(s32*)(this_ + 0x2380); j++, v++) {
-            v->x = lbl_80541510 * j;
+            v->x = 8.0f * j;
             v->y = y;
             v->z = 0.0f;
         }
@@ -2844,10 +2846,10 @@ extern "C" void fn_802FDDD4(u8* this_) {
         v = *(Vec**)(this_ + *(s32*)(this_ + 0x2388) * 4 + 0x100) + 65;
         switch (e.type) {
         case 2: {
-            f32 time = e.timer / lbl_805415B8;
-            f32 width = lbl_80541500 * e.a;
-            amp = lbl_805415BC * (e.b * time);
-            radius = lbl_80541548 * ((lbl_80541518 - time) * width);
+            f32 time = e.timer / 60.0f;
+            f32 width = 96.0f * e.a;
+            amp = 0.25f * (e.b * time);
+            radius = 4.0f * ((1.0f - time) * width);
             f32 low = radius - width, high = width + radius;
             if (low > 0.0f) low *= low;
             high *= high;
@@ -2860,7 +2862,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
                     if (low < d && d < high) {
                         if (d > 0.0f) d = WarpSqrt802F(d);
                         f32 x = width - __fabsf(d - radius);
-                        v->z += x * amp * -WarpCos802F(lbl_805415C0 * x / lbl_80541500);
+                        v->z += x * amp * -WarpCos802F(180.0f * x / 96.0f);
                     }
                 }
                 v++;
@@ -2868,9 +2870,10 @@ extern "C" void fn_802FDDD4(u8* this_) {
             break;
         }
         case 1: {
-            radius = lbl_805415C8 * e.a;
-            f32 rate = lbl_805415C0 / radius;
-            amp = lbl_80541510 * (e.b * WarpSqrt802F(e.timer / lbl_805415C4));
+            f32 s = WarpSqrt802F(e.timer / 5.0f);
+            radius = 48.0f * e.a;
+            f32 rate = 180.0f / radius;
+            amp = 8.0f * (e.b * s);
             radius *= radius;
             for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
@@ -2878,21 +2881,21 @@ extern "C" void fn_802FDDD4(u8* this_) {
                     JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(center, point);
                     f32 d = delta.squared();
-                    if (d < radius) v->z += amp * (lbl_80541574 - WarpCos802F(rate * WarpSqrt802F(d)));
+                    if (d < radius) v->z += amp * (-1.0f - WarpCos802F(rate * WarpSqrt802F(d)));
                 }
                 v++;
             }
             break;
         }
         case 3: {
-            f32 t = e.timer / lbl_805415CC;
-            amp = e.b * WarpSin802F(lbl_805415D0 * WarpSqrt802F(lbl_80541518 - t));
-            amp = lbl_805415D4 * (t * (t * amp));
-            if (amp < 0.0f) amp *= lbl_80541520;
-            f32 width = lbl_805415D8 * e.a;
-            f32 rate = lbl_805415C0 / width;
-            f32 length = lbl_805415DC * width;
-            JGeometry::TVec3<f32> up(0.0f, 0.0f, lbl_80541518), normal;
+            f32 t = e.timer / 18.0f;
+            amp = e.b * WarpSin802F(3000.0f * WarpSqrt802F(1.0f - t));
+            amp = 0.7f * (t * (t * amp));
+            if (amp < 0.0f) amp *= 0.5f;
+            f32 width = 40.0f * e.a;
+            f32 rate = 180.0f / width;
+            f32 length = 2.0f * width;
+            JGeometry::TVec3<f32> up(0.0f, 0.0f, 1.0f), normal;
             PSVECCrossProduct(&e.direction, &up, &normal);
             normal.normalize();
             JGeometry::TVec3<f32> start1 = center, dir1 = e.direction;
@@ -2908,7 +2911,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
                     f32 along = WarpLineDistance802F(point, start2, dir2);
                     if (!(along < length)) continue;
                     JGeometry::TVec3<f32> shift = e.direction;
-                    shift.operator*=(amp * ((length - along) * (lbl_80541518 + WarpCos802F(side * rate))));
+                    shift.operator*=(amp * ((length - along) * (1.0f + WarpCos802F(side * rate))));
                     ((JGeometry::TVec3<f32>*)v)->add(shift);
                 }
                 v++;
@@ -2916,9 +2919,9 @@ extern "C" void fn_802FDDD4(u8* this_) {
             break;
         }
         case 5: {
-            radius = lbl_805415E0 * e.a;
-            f32 rate = lbl_805415C0 / radius;
-            amp = lbl_80541510 * e.b;
+            radius = 36.0f * e.a;
+            amp = 8.0f * e.b;
+            f32 rate = 180.0f / radius;
             radius *= radius;
             for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
@@ -2926,18 +2929,19 @@ extern "C" void fn_802FDDD4(u8* this_) {
                     JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(center, point);
                     f32 d = delta.squared();
-                    if (d < radius) v->z += amp * (lbl_80541518 + WarpCos802F(rate * WarpSqrt802F(d)));
+                    if (d < radius) v->z += amp * (1.0f + WarpCos802F(rate * WarpSqrt802F(d)));
                 }
                 v++;
             }
             break;
         }
         case 6: {
-            radius = lbl_80541544 * e.a;
-            f32 rate = lbl_805415A8 / radius;
-            amp = lbl_8054151C * (e.b * WarpSqrt802F(e.timer / lbl_805415E4));
-            f32 low = lbl_805415E8 * radius, high = lbl_805415EC * radius;
-            f32 outer = lbl_805415F0 * amp;
+            f32 s = WarpSqrt802F(e.timer / 300.0f);
+            radius = 128.0f * e.a;
+            f32 rate = 90.0f / radius;
+            amp = 32.0f * (e.b * s);
+            f32 low = 0.6f * radius, high = 0.8f * radius;
+            f32 outer = 0.2f * amp;
             for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
                 for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
@@ -2946,17 +2950,17 @@ extern "C" void fn_802FDDD4(u8* this_) {
                     f32 d = delta.squared();
                     if (!(d < radius * radius)) continue;
                     if (d < low * low) {
-                        v->z += amp * -WarpCos802F(rate * (lbl_805415F4 * WarpSqrt802F(d)));
+                        v->z += amp * -WarpCos802F(rate * (1.6666666f * WarpSqrt802F(d)));
                     } else if (d > high * high) {
-                        f32 angle = rate * (lbl_805415F8 * (WarpSqrt802F(d) - high));
-                        v->z += outer * (lbl_80541520 * (lbl_80541518 + WarpCos802F(angle)));
+                        f32 angle = rate * (10.0f * (WarpSqrt802F(d) - high));
+                        v->z += outer * (0.5f * (1.0f + WarpCos802F(angle)));
                     } else {
-                        v->z += outer * WarpSin802F(rate * (lbl_805415C4 * (WarpSqrt802F(d) - low)));
+                        v->z += outer * WarpSin802F(rate * (5.0f * (WarpSqrt802F(d) - low)));
                     }
                 }
                 v++;
             }
-            if (e.timer == 290) fn_802F601C((Tu802F5040Effects*)this_, &e.pos.x, 2, 0, lbl_80541518, lbl_80541518);
+            if (e.timer == 290) fn_802F601C((Tu802F5040Effects*)this_, &e.pos.x, 2, 0, 1.0f, 1.0f);
             break;
         }
         default:
@@ -2979,13 +2983,13 @@ extern "C" void fn_802FDDD4(u8* this_) {
                 color[0] = 128; color[1] = 128; color[2] = 128; color[3] = 128;
                 continue;
             }
-            f32 slope = lbl_80541520 * ((v->z - v[-1].z) + (v->z - v[-1-*(s32*)(this_+0x2380)].z));
-            if (slope >= lbl_805415FC || slope <= lbl_80541600) {
-                f32 length = WarpSqrt802F(lbl_805415DC * (slope * slope + lbl_80541518));
-                f32 light = (lbl_80541518 + slope) / length - lbl_80541604;
-                if (light > 0.0f) light *= lbl_805415DC;
-                f32 value = lbl_80541608 * light + lbl_80541544;
-                s32 c = value < 0.0f ? 0.0f : value > lbl_8054160C ? lbl_8054160C : value;
+            f32 slope = 0.5f * ((v->z - v[-1].z) + (v->z - v[-1-*(s32*)(this_+0x2380)].z));
+            if (slope >= 0.1f || slope <= -0.1f) {
+                f32 length = WarpSqrt802F(2.0f * (slope * slope + 1.0f));
+                f32 light = (1.0f + slope) / length - 0.70710677f;
+                if (light > 0.0f) light *= 2.0f;
+                f32 value = 56.0f * light + 128.0f;
+                s32 c = value < 0.0f ? 0.0f : value > 255.0f ? 255.0f : value;
                 color[0] = c; color[1] = c; color[2] = c; color[3] = 128;
             } else {
                 color[0] = 128; color[1] = 128; color[2] = 128; color[3] = 128;
@@ -3152,7 +3156,7 @@ extern "C" void fn_802FF548(void* mgr) {
 
 extern "C" void fn_802FDDD4(u8* this_);
 extern "C" void fn_802FCE74(u8* this_);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" void fn_802FF568(u8* this_) {
     u8* p;
     s32 i;
@@ -3178,7 +3182,7 @@ extern "C" void fn_802FF568(u8* this_) {
         s32 j = 0;
         k = 0;
         for (; j < 4; j++) {
-            if (fn_8023F264(j) != 0 && ((((u8*)lbl_8053AAF8)[0x83] >> k) & 3U) == 2) {
+            if (Player_IsEnabled(j) != 0 && ((((u8*)lbl_8053AAF8)[0x83] >> k) & 3U) == 2) {
                 this_[0xe461] = 0;
                 return;
             }

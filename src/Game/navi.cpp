@@ -65,7 +65,7 @@ extern "C" void fn_80230534(s32 a);
 extern const u8 lbl_8046A7AC[];
 extern const f32 lbl_8053FDA0;
 extern "C" void Actor_DetachFromArea(void* p);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" void fn_80230FD0(s32 player, s32 id);
 extern "C" s32 fn_80230CFC(s32 i);
@@ -160,7 +160,7 @@ static inline void navi_startEffect(char* p, s32 i) {
 }
 static inline void navi_startEffects(char* p) {
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+        if (Player_IsEnabled(i) && fn_8023DE58(i) == navi_room(p)) {
             navi_startEffect(p, i);
             fn_80230FD0(i, 0x20063);
         }
@@ -168,7 +168,7 @@ static inline void navi_startEffects(char* p) {
 }
 static inline void navi_showColors(char* p) {
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+        if (Player_IsEnabled(i) && fn_8023DE58(i) == navi_room(p)) {
             NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
             fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
         }
@@ -176,7 +176,7 @@ static inline void navi_showColors(char* p) {
 }
 static inline void navi_assignColors(char* p) {
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+        if (Player_IsEnabled(i) && fn_8023DE58(i) == navi_room(p)) {
             s32 c;
             if (*(u32*)(p + 0x230) & 0x4000) {
                 c = 3;

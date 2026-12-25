@@ -50,7 +50,7 @@ extern "C" u8 fn_801D208C(void*);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" s32 GetOppositeDir(s32);
@@ -682,7 +682,7 @@ extern "C" void fn_8011093C(void* this_) {
         talker = Talk_GetRequestingPlayer((void*)self->mHandle);
         if (talker < 0 || talker >= 4) { talker = -1; goto checked; }
         if (!fn_802300EC(talker)) { talker = -1; goto checked; }
-        if (!fn_8023F264(talker)) { talker = -1; goto checked; }
+        if (!Player_IsEnabled(talker)) { talker = -1; goto checked; }
         messagePos = self->mPos;
         messagePos.y += lbl_8053C570;
         s32 handle = self->mHandle;
@@ -751,7 +751,7 @@ fn_8022FEB8(&box2,*(s32*)(p+4),*(s32*)(p+0x198),1,kind);
 result=Talk_GetRequestingPlayer(*(void**)(p+0x198));
 if(result<0 || result>=4){result=-1;goto checked;}
 if(!fn_802300EC(result)){result=-1;goto checked;}
-if(!fn_8023F264(result)){result=-1;goto checked;}
+if(!Player_IsEnabled(result)){result=-1;goto checked;}
 pos=*(JGeometry::TVec3<f32>*)(p+0xc);pos.y+=lbl_8053C570;
 s32 handle=*(s32*)(p+0x198),room=*(s32*)(p+4);argPos=pos;
 if(!fn_8038AD24(result,effect,handle,room,&argPos,0x20)){result=-1;goto checked;}

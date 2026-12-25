@@ -1210,13 +1210,8 @@ extern "C" void fn_80306A94(void* ctx, int player);
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
     u8* states = lbl_804DB798[0];
-    s32 i;
-    gGbaPacketSizeIndex = 0;
-    for (i = 0; i < 4; i++) {
-        if ((states + i * 0xe0)[0xd8] || (states + i * 0xe0)[0xd9]) gGbaPacketSizeIndex++;
-    }
-    if (gGbaPacketSizeIndex) gGbaPacketSizeIndex = (gGbaPacketSizeIndex - 1) & 3;
-    for (i = 0; i < 4; i++) {
+    tu80301_countActivePads(states);
+    for (s32 i = 0; i < 4; i++) {
         s32 owner = fn_8022EA0C(i);
         volatile s32 port = i;
         if (tu80301_isPadWaiting(i)) {
@@ -1554,7 +1549,7 @@ extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
 }
 
 extern "C" u32 fn_802340A0(s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_8023188C(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" u8 fn_8022BC38(s32,s32,void*);
@@ -1611,7 +1606,7 @@ extern "C" void fn_80306A94(void* ctx,int player) {
     firstFlags=(Hi_80301CD0*)(p+1);
     for(s32 i=0;i<4;i++) {
         u32 slot=fn_802340A0(i);
-        if(!fn_8023F264(i) || !fn_8023188C(i) || fn_8023DE58(owner)<8) goto empty;
+        if(!Player_IsEnabled(i) || !fn_8023188C(i) || fn_8023DE58(owner)<8) goto empty;
         {
             if(fn_8022BC38(owner,fn_8023DE58(i),GetPlayerPosition(i))) goto valid;
             if(fn_8023DE58(owner)<=8 && fn_8023DE58(i)<=8) goto valid;
@@ -1666,8 +1661,8 @@ nextPlayer:;
     packetHeaderBits(p,owner,player);
     tu80301_clearCtl(p,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
     s32 count=0;
-    if(fn_8023F264(player)) count=fn_803066F0((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
-    if(fn_8023F264(player)) fn_803064A8((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7-count,count);
+    if(Player_IsEnabled(player)) count=fn_803066F0((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
+    if(Player_IsEnabled(player)) fn_803064A8((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7-count,count);
     for(s32 end=gGbaPacketWordCounts[gGbaPacketSizeIndex]-8;end>0;end--) {
         s32 i;
         u8* q=p;

@@ -16,7 +16,7 @@ extern const f32 lbl_8053BFA0;
 extern const f32 lbl_8053BFA4;
 extern f32 lbl_8053BFA8;
 extern f32 lbl_8053BFB8;
-extern "C" u8 fn_8023F264(s32 idx);
+extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" u32 fn_8022EA0C(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" f32* GetPlayerPosition(s32 idx);
@@ -205,7 +205,7 @@ extern "C" void fn_800F802C(void* this_) {
             self[0xc] = 0;
         }
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8023F264(i) && (s32)fn_8022EA0C(i) == i && !(self[0x16] & (1 << i)) && fn_8023DE58(i) == 0) {
+            if (Player_IsEnabled(i) && (s32)fn_8022EA0C(i) == i && !(self[0x16] & (1 << i)) && fn_8023DE58(i) == 0) {
                 JGeometry::TVec2<f32> d;
                 d.x = GetPlayerPosition(i)[0] - *(f32*)self;
                 d.y = GetPlayerPosition(i)[1] - *(f32*)(self + 4);

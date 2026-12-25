@@ -172,7 +172,7 @@ void fn_802D8328(char*, u8, u8);
 void fn_802D8D50(char*, u8);
 void fn_8030C9E4(void*, void*);
 void Stage_UpdateTimeLimit(char*);
-u8 fn_8023F264(s32);
+u8 Player_IsEnabled(s32);
 s32 fn_8023DE58(s32);
 void fn_8023CCE8(s32, s32);
 void fn_8023CC5C(s32, s32);
@@ -620,7 +620,6 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     extern const u16 lbl_8046CB88[];
     extern const u16 lbl_8046E190[][2];
     extern const char lbl_8046E7D4[];
-    s32 i;
     u16 t;
     s32 up;
     s32 down;
@@ -629,6 +628,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     u16 tu;
     u16 tl;
     u64 bit;
+    s32 i;
     s32 m;
     s32 n;
     s32 skip;
@@ -2678,7 +2678,7 @@ extern "C" void fn_802DBD60(char* p) {
         ((u8*)roomArrays())[0x131F5] = 0;
         fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2C));
         for (int i = 0; i < 4; i++) {
-            if (fn_8023F264(i) != 0) {
+            if (Player_IsEnabled(i) != 0) {
                 fn_80235918(i);
             }
             fn_8023EE28(i);
@@ -2928,7 +2928,7 @@ extern "C" void fn_802DD54C(char* p) {
     *(f32*)(q + 0x1e4) = 0.0f;
 
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
             s32 x2 = (s32)*(f32*)(p + fn_8023DE58(i) * 8 + 0xf0);
             s32 y2 = (s32)*(f32*)(p + fn_8023DE58(i) * 8 + 0xf4);
             if (*(s32*)(lbl_8053AAF8 + 0x5c) & 2) {

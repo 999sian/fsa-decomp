@@ -7,7 +7,7 @@
 extern "C" const f32 lbl_8053FCFC;
 extern "C" void fn_8021CBA0(void* p);
 extern f32 lbl_8053FD18;
-extern "C" u8 fn_8023F264(s32 idx);
+extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void* fn_801C0D70(void);
 extern "C" u8 fn_801C0FEC(void* a, void* b, f32* out);
@@ -74,7 +74,7 @@ extern "C" void fn_8021C468(u8* this_) {
     s32 i;
     f32 pos[2];
     for (i = 0; i < 4; i++, obj += 0x48) {
-        if (fn_8023F264(i) && fn_801C0FEC(fn_801C0D70(), GetPlayerPosition(i), pos)) {
+        if (Player_IsEnabled(i) && fn_801C0FEC(fn_801C0D70(), GetPlayerPosition(i), pos)) {
             f32 f;
             obj[0] = 1;
             obj[1] = 0;

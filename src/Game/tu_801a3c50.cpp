@@ -552,7 +552,7 @@ extern "C" s32 fn_801A4F5C(void* this_, void* a4, void* a5) {
 }
 #pragma dont_inline reset
 
-extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" u8 fn_8023A51C(s32 player);
 extern "C" s32 fn_8023725C(s32 player);
@@ -573,7 +573,7 @@ extern "C" s32 Saya_UpdateHop(u8* work) {
     if (actor->field_D4 == Grounded) {
         f32 range = 0.0f;
         for (player = 0; player < 4; player++) {
-            if (!fn_8023F264(player)) {
+            if (!Player_IsEnabled(player)) {
                 continue;
             }
             room = (s32)actor->mRoom;

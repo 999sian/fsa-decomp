@@ -139,7 +139,7 @@ extern "C" void fn_8043D874(void*,s32,s32,s32);
 extern "C" void fn_80230FD0(s32,s32);
 extern "C" void fn_802362C4(s32,s32);
 extern "C" s32 fn_8023DE58(s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" void Actor_DetachFromArea(void*);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" u8 fn_80233D20(s32);
@@ -178,7 +178,7 @@ inline f32 actorRandomUnit() {
 
 extern "C" f32 PSVECDistance(const Vec*, const Vec*);
 extern "C" void fn_8031A6A4(u8* self) {
-    const u8* tables=lbl_80471678;
+    const KeyItemTables* tables=(const KeyItemTables*)lbl_80471678;
     u8 hit;
     s32 i;
     if ((*(u8*)(self+0x281))==1) {
@@ -230,7 +230,7 @@ extern "C" void fn_8031A6A4(u8* self) {
                     (*(s32*)(self+0x26c))=player; (*(s32*)(self+0x230))=5; (*(s32*)(self+0xb0))=0;
                 }
             } else if(actorRoomMode((*(s32*)(self+0x4)))!=0 || fn_8023ED8C(player) || fn_8023EBB8(player) || fn_80233DA4(player) ||
-                      (*(s32*)(self+0x270))==5 || (*(s32*)(self+0x270))==6 || (*(s32*)(self+0x270))==7) {
+                      (*(s32*)(self+0x270))==5 || (*(s32*)(self+0x270))==6 || (s32)(*(s32*)(self+0x270))==7) {
                 goto pickup;
             } else if(fn_802308E0(player)==1) {
                 if((*(s32*)(self+0x270))==4 && (*(s32*)(self+0x278))<3) (*(s32*)(self+0x270))=0;
@@ -394,7 +394,7 @@ extern "C" void fn_8031A6A4(u8* self) {
         Actor_DetachFromArea((Actor*)self);
     case 6:
         (*(JGeometry::TVec3f*)(self+0x3c)).zero();
-        if(fn_8023F264((*(s32*)(self+0x26c)))) {
+        if(Player_IsEnabled((*(s32*)(self+0x26c)))) {
             (*(f32*)(self+0x14))=GetPlayerPosition((*(s32*)(self+0x26c)))->z;
             (*(f32*)(self+0xc))=GetPlayerPosition((*(s32*)(self+0x26c)))->x;
             (*(f32*)(self+0x10))=GetPlayerPosition((*(s32*)(self+0x26c)))->y-lbl_80541980;

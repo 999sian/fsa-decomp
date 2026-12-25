@@ -243,7 +243,7 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" s32 fn_8023F264(s32);
+extern "C" s32 Player_IsEnabled(s32);
 extern "C" s32 fn_8022D75C(s32);
 extern "C" s32 fn_8022F478(s32);
 extern "C" s32 fn_8023DE58(s32);
@@ -258,7 +258,7 @@ extern "C" void fn_8020C6E8(void* this_) {
     if (*(u32*)(p + 0x230) & 0x2000) {
         f32 min = FLT_MAX;
         for (i = 0; i < 4; i++) {
-            if (!(u8)fn_8023F264(i)) {
+            if (!(u8)Player_IsEnabled(i)) {
                 continue;
             }
             if ((u8)fn_8022D75C(i)) {

@@ -75,7 +75,7 @@ extern "C" f32 lbl_8053CEC0;
 extern "C" f32 lbl_8053CEAC;
 extern "C" f32 lbl_8053CEB0;
 
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
@@ -160,7 +160,7 @@ extern "C" void fn_80141064(u8* this_) {
             }
         } else {
             for (i=0; i<4; i++) {
-                if (!fn_8023F264(i)) continue;
+                if (!Player_IsEnabled(i)) continue;
                 room = (*(s32*)(this_+0x4));
                 if (room == fn_8023DE58(i)) {
                     delta.sub(*GetPlayerPosition(i), (*(JGeometry::TVec3f*)(this_+0xc)));
@@ -340,10 +340,11 @@ const JGeometry::TVec3f& direction = lbl_80465A98[dir];
 f32 x = ((const f32*)lbl_80465A98)[3 * dir];
 *(s32*)(this_+0x30c) = 0;
 *(f32*)(this_+0x3c) = x;
-f32 z = direction.z;
+f32* dst = (f32*)(this_+0x40);
 f32 y = direction.y;
-*(f32*)(this_+0x44) = z;
-*(f32*)(this_+0x40) = y;
+f32 z = direction.z;
+dst[0] = y;
+dst[1] = z;
                 (*(JGeometry::TVec3f*)(this_+0x320)).set((*(JGeometry::TVec3f*)(this_+0xc)));
             }
         }

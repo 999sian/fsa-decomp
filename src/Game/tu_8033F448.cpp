@@ -34,7 +34,7 @@ extern "C" void fn_80136798(void* game, s32 id, s32 arg);
 extern "C" s32 fn_80237810(s32 player);
 extern "C" void fn_8023764C(s32 player, s32 v);
 extern "C" void fn_8022CA6C(s32 player, s32 a, s32 b);
-extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" u8 fn_80230188(s32 player);
 extern "C" u8 fn_8022F478(s32 player);
@@ -64,7 +64,7 @@ extern "C" void fn_8033F4AC(u8* this_) {
     }
     if (*(s32*)(this_ + 0x230) <= 0) {
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i) && fn_8023DE58(i) < 8 && !fn_80230188(i) && !fn_8022F478(i) &&
+            if (Player_IsEnabled(i) && fn_8023DE58(i) < 8 && !fn_80230188(i) && !fn_8022F478(i) &&
                 !fn_80236D14(i)) {
                 Vec3* p = GetPlayerPosition(i);
                 Vec2 v;
@@ -91,7 +91,7 @@ extern "C" void fn_8033F4AC(u8* this_) {
         SpawnParticleEffect(*(u32*)(this_ + 4), &pos, 0x1bc, 2, 2, 0, 0, 1, 1.0f);
     }
     for (i = 0; i < 4; i++) {
-        if (!IsPlayerLinked(i) && fn_80236A18(i) && fn_8023F264(i)) {
+        if (!IsPlayerLinked(i) && fn_80236A18(i) && Player_IsEnabled(i)) {
             this_[0x23c] = 1;
         }
     }

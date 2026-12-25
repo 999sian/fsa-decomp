@@ -36,7 +36,7 @@ extern "C" void __dt__5ActorFv(void*, short);
 extern "C" s32 Actor_PlaySound(void* a, u32 code, u32 z);
 extern "C" s32 fn_80236228(s32 idx);
 extern "C" s32 fn_80237774(s32 idx);
-extern "C" u8 fn_8023F264(s32 idx);
+extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" const f32 lbl_80541AD8;
@@ -962,14 +962,14 @@ extern "C" void fn_80322BC4(char* p) {
     } else if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
         a = fn_80236228(*(s32*)(p + 0x23c));
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i) == 1 && *(s32*)(p + 4) == fn_8023DE58(i) && !fn_80230188(i) && a < fn_80236228(i)) {
+            if (Player_IsEnabled(i) == 1 && *(s32*)(p + 4) == fn_8023DE58(i) && !fn_80230188(i) && a < fn_80236228(i)) {
                 count++;
             }
         }
     } else {
         a = fn_80237774(*(s32*)(p + 0x23c));
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i) && *(s32*)(p + 4) == fn_8023DE58(i) && !fn_80230188(i) && a < fn_80237774(i)) {
+            if (Player_IsEnabled(i) && *(s32*)(p + 4) == fn_8023DE58(i) && !fn_80230188(i) && a < fn_80237774(i)) {
                 count++;
             }
         }

@@ -109,7 +109,7 @@ extern "C" BOOL fn_8023EBB8(s32 id);
 extern "C" void fn_80230C6C(s32 id);
 extern "C" BOOL fn_8023C830(s32 id);
 extern "C" void fn_80230FD0(s32 id, s32 v);
-extern "C" BOOL fn_8023F264(s32 id);
+extern "C" BOOL Player_IsEnabled(s32 id);
 extern "C" s32 GetActorPool(void);
 extern "C" void ApproachClamped(f32* v, f32 cur, f32 target, f32 step);
 extern "C" void Actor_CreateByID(s32 mgr, s32 name, s32 room, f32* pos, s32 a, s32 b, s32 c);
@@ -247,7 +247,7 @@ extern "C" void Carrot_Update(Carrot* self) {
         }
         break;
     case Carrot::Collected:
-        if ((u8)fn_8023F264(carrot->player)) {
+        if ((u8)Player_IsEnabled(carrot->player)) {
             JGeometry::setTVec3f((f32*)GetPlayerPosition(carrot->player), (f32*)&carrot->field_0C);
             carrot->field_0C.y -= lbl_80542458;
         }

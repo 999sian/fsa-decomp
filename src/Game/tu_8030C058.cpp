@@ -292,7 +292,7 @@ extern f32 lbl_805416F4, lbl_805416F8, lbl_805416FC;
 extern f32 lbl_80541700, lbl_80541704, lbl_80541708, lbl_8054170C;
 extern f32 lbl_80541710, lbl_80541714;
 extern u8* lbl_8053AAF8;
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_80234134(s32);
@@ -392,7 +392,7 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             if (!(kind == i && i < 4) && !(kind == 6 && i >= 4)) continue;
         }
         if (i < 4) {
-            if (!fn_8023F264(i)) continue;
+            if (!Player_IsEnabled(i)) continue;
             s32 kind = fn_8023DE58(i);
             f32* pos;
             if (entry[0x20] && (fn_8022CAF8(0) != 4 || p[0x1e8] || fn_80234134(0))) {
@@ -471,9 +471,9 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
                 previousBottom = *(f32*)(p + 0x824);
                 cosine = JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * angle) & 2047].second;
                 f32 w = 0.5f * cosine + 0.5f;
-                f32 inv = 1.0f - w;
                 blended = 1;
                 --*(s32*)(p + 0x838);
+                f32 inv = 1.0f - w;
                 left = previousLeft * inv + left * w;
                 top = previousTop * inv + top * w;
                 right = previousRight * inv + right * w;

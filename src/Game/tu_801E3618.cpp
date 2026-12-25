@@ -195,7 +195,7 @@ extern "C" f32 lbl_8053F548;
 extern "C" u8 lbl_8053F0C4;
 extern "C" s32 lbl_8053F0C0;
 extern "C" void fn_801F31C4(char* p, f32* out);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022D75C(s32 i);
@@ -249,7 +249,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
             proximityBox[2] += lbl_8053F540;
             proximityBox[3] += lbl_8053F540;
             for (nearbyPlayer = 0; nearbyPlayer < 4; nearbyPlayer++) {
-                if (fn_8023F264(nearbyPlayer) && !fn_80236B50(nearbyPlayer) && !fn_80230188(nearbyPlayer) && !fn_8022D75C(nearbyPlayer)) {
+                if (Player_IsEnabled(nearbyPlayer) && !fn_80236B50(nearbyPlayer) && !fn_80230188(nearbyPlayer) && !fn_8022D75C(nearbyPlayer)) {
                     room = *(s32*)(item + 4);
                     s32 playerRoom = fn_8023DE58(nearbyPlayer);
                     if (playerRoom == room && fn_80235448(nearbyPlayer) &&

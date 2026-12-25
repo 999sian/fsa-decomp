@@ -955,7 +955,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" s32 fn_80237810(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" void fn_804408F0(const JGeometry::TVec3<f32>* v);
 extern "C" u8 fn_8037E4BC(void);
 extern "C" void fn_804257E4(void* p);
@@ -986,7 +986,7 @@ extern "C" void fn_8043D8B4(u8* self) {
         }
     } else {
         for (int i = 0; i < 4; i++) {
-            if (fn_8023F264(i) && fn_8023DE58(i) < 8) {
+            if (Player_IsEnabled(i) && fn_8023DE58(i) < 8) {
                 JGeometry::TVec3<f32> tmp = *GetPlayerPosition(i);
                 fn_804408F0(&tmp);
             }
@@ -1624,6 +1624,7 @@ static inline void menuInitCorner(J2DPicture* picture, const u32 corner, const J
 #pragma opt_strength_reduction off
 extern "C" void* fn_8043F504(u8* self) {
     const char* const names = (const char*)lbl_8048F710;
+    u8* slot;
     const ResTIMG* image;
     s32 i;
     u8* p;
@@ -1763,11 +1764,11 @@ extern "C" void* fn_8043F504(u8* self) {
     ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546d6d743032ULL))->setFont(font);
     font = *(JUTFont**)(lbl_8053AD78 + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546d6d743031ULL))->setFont(font);
-    u8* slot = self;
+    slot = self;
     for (i = 0; i < 12; i++, slot += 4) {
-        p = (u8*)__nw__FUl(0x2c);
-        if (p) *(void**)p = lbl_804AF86C;
-        *(u8**)(slot + 0x40) = p;
+        u8* q = (u8*)__nw__FUl(0x2c);
+        if (q) *(void**)q = lbl_804AF86C;
+        *(u8**)(slot + 0x40) = q;
     }
     PaneState_Init(*(void**)(self + 0x40), (*(J2DScreen**)(self + 0x4))->search(0x506d6d776b3032ULL));
     PaneState_Init(*(void**)(self + 0x44), (*(J2DScreen**)(self + 0x4))->search(0x506d6d776b3031ULL));

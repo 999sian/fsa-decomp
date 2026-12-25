@@ -251,7 +251,7 @@ extern "C" s32 fn_8023DE58(s32 player);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
 extern "C" void ApproachClamped(f32* p, f32 target, f32 rate, f32 max);
 extern "C" void fn_80230FD0(s32 player, s32 code);
-extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_80239C00(s32 player, void* box, s32 room);
 extern "C" u8 fn_8022F9E4(s32 player, void* draw, s32 a, s32 b);
 extern "C" void fn_802A381C(void* mgr, void* pos, s32 room, s32 id);
@@ -544,7 +544,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             }
         }
         for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i) && fn_80239C00(i, &box, *(s32*)(this_ + 4)) && fn_8022F9E4(i, *(void**)(this_ + 0x198), 1, 0)) {
+            if (Player_IsEnabled(i) && fn_80239C00(i, &box, *(s32*)(this_ + 4)) && fn_8022F9E4(i, *(void**)(this_ + 0x198), 1, 0)) {
                 *(s32*)(this_ + 0x244) = 5;
                 *(s32*)(this_ + 0x240) = 5;
                 *(s32*)(this_ + 0x254) = 0;

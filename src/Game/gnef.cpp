@@ -532,7 +532,7 @@ extern "C" void fn_802EE704(GnefObj* this_) {
 #pragma opt_propagation reset
 // ---- fn_802ED538: pull players toward the fan
 #include "JSystem/JMath/JMath.h"
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80236B50(s32);
 extern "C" u8 fn_8023EA28(s32);
@@ -584,7 +584,7 @@ extern "C" u8 fn_802ED538(u8* this_) {
     GnefPull* pull = (GnefPull*)this_;
     u8 result = 1;
     for (s32 i = 0; i < 4; i++, pull = (GnefPull*)((u8*)pull + 0x14)) {
-        if (fn_8023F264(i) && fn_8023DE58(i) == gnefRoom(this_) && !fn_80236B50(i)
+        if (Player_IsEnabled(i) && fn_8023DE58(i) == gnefRoom(this_) && !fn_80236B50(i)
             && !fn_8023EA28(i) && !fn_80230188(i) && !fn_8022D534(i) && !pull->active
             && fn_802300EC(i))
         {

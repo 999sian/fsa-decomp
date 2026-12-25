@@ -435,7 +435,7 @@ extern "C" u8 fn_80388CAC(s32,s32);
 extern "C" void fn_80230534(s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void fn_8022B194();
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" void* fn_802D6A9C();
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
@@ -469,7 +469,7 @@ extern "C" void fn_8019F3AC(u8* p) {
  JGeometry::TVec3<f32> copy0,copy1,copy4,copy6;
  JGeometry::TVec3<f32> dir0,dir1,dir2,dir6;
  f32 dist0,dist1,dist2,dist6;
- int direction,id,count;
+ int direction,id,i,count;
  marker=(*(JGeometry::TVec3<f32>*)(p+0xc));
  spawn.set(*(JGeometry::TVec3<f32>*)(p+0xc));
  saved=(*(JGeometry::TVec3<f32>*)(p+0xc));
@@ -481,9 +481,9 @@ extern "C" void fn_8019F3AC(u8* p) {
  box.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
  switch((*(s32*)(p+0x230))){
  case 0:{
-   int different=0;
-   for(int i=0;i<4;i++){s32 room=(*(s32*)(p+4));if(room!=fn_8023DE58(i)){different=1;break;}}
-   if(different){
+   count=0;
+   for(i=0;i<4;i++){s32 room=(*(s32*)(p+4));if(room!=fn_8023DE58(i)){count=1;break;}}
+   if(count){
      fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
      (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
      if((*(s32*)(p+0x250))<0 || !fn_802300EC((*(s32*)(p+0x250))))break;
@@ -546,9 +546,8 @@ extern "C" void fn_8019F3AC(u8* p) {
    box=*(JGeometry::TBox2<f32>*)(p+0x70);box.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
    fn_80239914(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)));
    (*(JGeometry::TVec3<f32>*)(p+0xc)).set(spawn);
-   int active=0;
-   for(int i=0;i<4;i++)if(fn_8023F264(i) && fn_8023DE58(i)<8)active=1;
-   if(!active){
+   for(i=0,count=0;i<4;i++)if(Player_IsEnabled(i) && fn_8023DE58(i)<8)count=1;
+   if(!count){
      u8* mgr=(u8*)fn_802D6A9C();
      camera=*(JGeometry::TBox2<f32>*)(mgr+0xcc);
      u8* c=*(u8**)((u8*)lbl_8053AB10+0x24);
@@ -563,8 +562,7 @@ extern "C" void fn_8019F3AC(u8* p) {
        (*(s32*)(p+0x260))=1;
      }
    }
-   count=0;
-   for(int i=0;i<4;i++){
+   for(i=0,count=0;i<4;i++){
      if(gShotCounts[fn_8022F340(i)]>=10)lbl_8053ABB8[i]=1;
      if(lbl_8053ABB8[i]==1 || IsPlayerLinked(i))count++;
    }
@@ -580,7 +578,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      }
    }
    if((*(s32*)(p+0x258))==0){
-     count=0;for(int i=0;i<4;i++)if(gShotCounts[i]>=5||IsPlayerLinked(i))count++;
+     count=0;for(i=0;i<4;i++)if(gShotCounts[i]>=5||IsPlayerLinked(i))count++;
      if(count>=4){fn_801F0D20(p,0x3f);fn_80458508(gSoundMgr,1);(*(s32*)(p+0x258))=1;}
    }
    if((*(s32*)(p+0x23c))==0){

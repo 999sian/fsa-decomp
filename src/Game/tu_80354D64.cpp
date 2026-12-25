@@ -319,7 +319,7 @@ extern "C" void* fn_80239914(f32* out, s32 room, s32 handle);
 extern "C" void* fn_8020D58C();
 extern "C" void fn_8020D8C0(void* a, void* box, s32 room, s32 handle);
 extern "C" void UpdateEmitterPosition(void* emitter, void* pos, s32 a, s32 b, s32 c);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" u8 fn_8022C004(s32);
 extern "C" u8 fn_8023E8F0(s32);
@@ -404,7 +404,7 @@ extern "C" void fn_803558A4(u8* p) {
         *(s32*)(p+0x2d0)=-1;
         player=p;
         for(scanIndex=0;scanIndex<4;scanIndex++,player+=4) {
-            if(fn_8023F264(scanIndex)) {
+            if(Player_IsEnabled(scanIndex)) {
                 f32* loc=(f32*)GetPlayerPosition(scanIndex);
                 f32 x=loc[0],y=loc[1];
                 s32 direction=fn_80230CFC(scanIndex);

@@ -202,7 +202,7 @@ static inline u8* GrokGetActor(s32 id) {
 }
 struct GrokMarkers;
 extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
@@ -321,6 +321,7 @@ extern "C" void fn_8017FB10(u8* self) {
     f32 dist;
     f32* bounds;
     u8* other;
+    s32 room;
 
     fn_801546F4(box, self + 0x60);
     ((f32* (*)(f32*, f32, f32))fn_801826E4)(pos2, *(f32*)(self + 0xc), *(f32*)(self + 0x10));
@@ -366,8 +367,8 @@ extern "C" void fn_8017FB10(u8* self) {
     }
     fn_801545F0(self + 0xc, self + 0x3c);
     if (*(u32*)(self + 0x90) == 0) {
-        s32 state = *(s32*)(self + 0x230);
-        if (state == 0 || (u32)(state - 1) <= 5 || state == 7) {
+        room = *(s32*)(self + 0x230);
+        if (room == 0 || (u32)(room - 1) <= 5 || room == 7) {
             if (*(void**)(self + 0x318) == 0) {
                 *(void**)(self + 0x318) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x165, 0, 0, 0, 0, 1);
             } else {
@@ -388,7 +389,7 @@ extern "C" void fn_8017FB10(u8* self) {
         } else if (*(u32*)(self + 0x90) == 0) {
             fn_8017EB1C(0.05f);
             if (*(s32*)(self + 0x268) >= 0) {
-                s32 room = *(s32*)(self + 4);
+                room = *(s32*)(self + 4);
                 if (room != fn_8023DE58(*(s32*)(self + 0x268))) {
                     fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), self + 0x288);
                     fn_8017EB44(self + 0x288);
@@ -429,7 +430,7 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         *(f32*)(self + 0x10) = *(f32*)(self + 0x28c);
         {
-            s32 room = *(s32*)(self + 4);
+            room = *(s32*)(self + 4);
             if (room == fn_8023DE58(0)) {
                 *(f32*)(self + 0x10) = GetPlayerPosition(0)[1];
             }
@@ -451,8 +452,8 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         if (*(s32*)(self + 0x260) != 1) {
             for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i)) {
-                    s32 room = *(s32*)(self + 4);
+                if (Player_IsEnabled(i)) {
+                    room = *(s32*)(self + 4);
                     if (room == fn_8023DE58(i)) {
                         f32 dx = GetPlayerPosition(i)[0] - *(f32*)(self + 0x288);
                         f32 dy = GetPlayerPosition(i)[1] - *(f32*)(self + 0x28c);
@@ -467,6 +468,7 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         if (*(s32*)(self + 0x260) == 1) {
             if (fn_801F68E0(GetActorPool()) != 0) {
+                s32 i;
                 for (i = 0; i < 4; i++) {
                     fn_80230C6C(i);
                     fn_8023B6CC(i);
@@ -485,7 +487,6 @@ extern "C" void fn_8017FB10(u8* self) {
             *(f32*)(self + 0x27c) = -6.0f;
         }
         if (*(s32*)(self + 0x260) == 1) {
-            s32 room;
             *(f32*)(self + 0x10) = *(f32*)(self + 0x28c);
             room = *(s32*)(self + 4);
             if (room == fn_8023DE58(*(s32*)(self + 0x268))) {
@@ -513,15 +514,14 @@ extern "C" void fn_8017FB10(u8* self) {
         *(s32*)(self + 0x230) = 3;
     case 3:
         if (*(s32*)(self + 0x260) == 2 && *(s32*)(self + 0x25c) < 5 && *(f32*)(self + 0xc) < bounds[2] - 96.0f && *(f32*)(self + 0xc) > 80.0f + bounds[0] && *(s32*)(self + 0x240) == 0) {
-            s32 id;
             f32 z = 50.0f * fn_80154744() + 300.0f;
             fn_80182650(v50, *(f32*)(self + 0xc), *(f32*)(self + 0x10) + (24.0f - 48.0f * fn_80154744()), z);
             if (*(s32*)(self + 0x98) == 0) {
                 v50[1] += 16.0f;
             }
-            id = Actor_CreateByID(GetActorPool(), 'OIWA', *(s32*)(self + 4), v50, 1, -1, -1);
-            if (id >= 0) {
-                a = GrokGetActor(id);
+            room = Actor_CreateByID(GetActorPool(), 'OIWA', *(s32*)(self + 4), v50, 1, -1, -1);
+            if (room >= 0) {
+                a = GrokGetActor(room);
                 if (a != 0) {
                     fn_8017EAF8(a, ((void* (*)(void*, f32, f32, f32))fn_80182640)(tmp24, 0.0f, 0.0f, -1.0f));
                     *(s32*)(self + 0x25c) += 1;
@@ -562,7 +562,7 @@ extern "C" void fn_8017FB10(u8* self) {
         *(s32*)(self + 0x250) = 0;
         *(s32*)(self + 0x26c) = 0;
         if (*(s32*)(self + 0x260) == 1) {
-            s32 room = *(s32*)(self + 4);
+            room = *(s32*)(self + 4);
             if (room != fn_8023DE58(*(s32*)(self + 0x268))) {
                 *(f32*)(self + 0x10) = *(f32*)(self + 0x28c);
             } else {
@@ -787,22 +787,22 @@ extern "C" void fn_8017FB10(u8* self) {
         Actor_PlaySound(self, 0x40034, 0);
         *(s32*)(self + 0x230) = 11;
     case 11: {
-        
+        u8* target;
         s32 dir;
         s32 i;
         f32 reach;
-        s32 id = *(s32*)(self + 0x274);
-        if (id < 0) {
+        dir = *(s32*)(self + 0x274);
+        if (dir < 0) {
             *(s32*)(self + 0x230) = 13;
             break;
         }
-        a = GrokGetActor(id);
-        if (a == 0) {
+        target = GrokGetActor(dir);
+        if (target == 0) {
             *(s32*)(self + 0x230) = 13;
             break;
         }
         dir = *(s32*)(self + 0x98) ^ 1;
-        fn_80182674(v50, (f32*)(a + 0xc));
+        fn_80182674(v50, (f32*)(target + 0xc));
         reach = 20.0f;
         v50[0] = (*(s32*)(self + 0x98) != 0) ? v50[0] + reach : v50[0] - reach;
         v50[1] += 16.0f;
@@ -811,13 +811,13 @@ extern "C" void fn_8017FB10(u8* self) {
         ApproachClamped(self + 0x10, v50[1], 1.0f, 5.0f);
         ApproachClamped(self + 0x14, v50[2], 1.0f, 5.0f);
         if ((f32)fabs(*(f32*)(self + 0xc) - v50[0]) < 2.0f && (f32)fabs(*(f32*)(self + 0x14) - v50[2]) < 1.0f) {
-            fn_80182674(v50, (f32*)(a + 0xc));
+            fn_80182674(v50, (f32*)(target + 0xc));
             fn_802D79E8(fn_802D6A9C(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
             for (i = 0; i < 30; i++) {
                 s32 id2 = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 6, -1, -1);
                 if (id2 >= 0) {
-                    b = GrokGetActor(id2);
-                    if (b != 0) {
+                    a = GrokGetActor(id2);
+                    if (a != 0) {
                         s32 base = fn_801F6874(dir);
                         s16 ang = base + (s32)(12288.0f - 24576.0f * fn_80154744());
                         f32 c = fn_801544FC(ang);
@@ -825,18 +825,18 @@ extern "C" void fn_8017FB10(u8* self) {
                         v5c[0] = c * (3.0f * fn_80154744() + 2.0f);
                         v5c[1] = s * (3.0f * fn_80154744() + 2.0f);
                         v5c[2] = 8.0f * fn_80154744() + 2.0f;
-                        fn_80182674((f32*)(b + 0x27c), v5c);
-                        fn_8017EAF8(b, v5c);
+                        fn_80182674((f32*)(a + 0x27c), v5c);
+                        fn_8017EAF8(a, v5c);
                     }
                 }
             }
-            if (*(u32*)(a + 0x90) == 2) {
+            if (*(u32*)(target + 0x90) == 2) {
                 lbl_8053AB70 = 4;
                 SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x15e, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x15f, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x160, 1, 2, 0, 0, 1);
             }
-            if (*(u32*)(a + 0x90) == 3) {
+            if (*(u32*)(target + 0x90) == 3) {
                 lbl_8053AB70 = 5;
                 SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x161, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x162, 1, 2, 0, 0, 1);
@@ -964,7 +964,7 @@ extern "C" void fn_8017FB10(u8* self) {
             const s32* frames;
             *(s32*)(self + 0x234) = sDelays[0];
             frames = (const s32*)sFramesA;
-            *(s32*)(self + 0x26c) = frames[*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x24c)];
+            *(s32*)(self + 0x26c) = ((const s32(*)[4])frames)[0][*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x24c)];
             *(s32*)(self + 0x24c) += 1;
             *(s32*)(self + 0x24c) &= 3;
         }
@@ -1059,12 +1059,11 @@ extern "C" void fn_8017FB10(u8* self) {
     case 20:
         if (*(s32*)(self + 0x234) == 1) {
             s32 i;
-            const f32* offs = (const f32*)sSpawnOffs;
             for (i = 0; i < 30; i++) {
                 s32 id;
                 fn_80182674(v50, (f32*)(self + 0xc));
                 v50[0] += 4.0f - 8.0f * fn_80154744();
-                v50[1] += offs[*(s32*)(self + 0x98) * 2 + 1];
+                v50[1] += sSpawnOffs[*(s32*)(self + 0x98)][1];
                 v50[1] += 16.0f - 32.0f * fn_80154744();
                 id = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 8, -1, -1);
                 if (id >= 0) {
@@ -1189,7 +1188,7 @@ extern "C" void fn_8017FB10(u8* self) {
     }
 }
 
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
@@ -1234,7 +1233,7 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 direction, s32 mode) {
     frame = 0;
     pose = direction;
     for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
             s32 room = self->room;
             if (room == fn_8023DE58(i)) {
                 switch (mode) {

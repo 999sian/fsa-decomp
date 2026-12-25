@@ -180,7 +180,7 @@ static inline int pLinkTarget(int i) {
     return Player_GetLinkTargetIndex(lbl_8053AC90->players[i]);
 }
 extern "C" u8 Player_GetCapabilityFlag(Player* p);
-extern "C" u8 fn_8023F264(int idx);
+extern "C" u8 Player_IsEnabled(int idx);
 extern "C" int fn_80241964(Player*);
 static inline u8 isEnabled2(int i) {
     if (lbl_8053AC90 == NULL) return 0;
@@ -201,12 +201,12 @@ static inline int linkTarget2(int i) {
 }
 static inline int isLinked3(int i) {
     if (lbl_8053AC90 == NULL) return 0;
-    if (!fn_8023F264(i)) return 0;
+    if (!Player_IsEnabled(i)) return 0;
     return Player_IsLinked(lbl_8053AC90->players[i]);
 }
 static inline int linkTarget3(int i) {
     if (lbl_8053AC90 == NULL) return -1;
-    if (!fn_8023F264(i)) return -1;
+    if (!Player_IsEnabled(i)) return -1;
     return Player_GetLinkTargetIndex(lbl_8053AC90->players[i]);
 }
 
@@ -774,12 +774,12 @@ int fn_80234004(int);
 
 static inline int linkMode3(int i) {
     if (lbl_8053AC90 == NULL) return 0;
-    if (!fn_8023F264(i)) return 0;
+    if (!Player_IsEnabled(i)) return 0;
     return fn_802486A0(lbl_8053AC90->players[i]);
 }
 static inline int linkCount3(int i) {
     if (lbl_8053AC90 == NULL) return 0;
-    if (!fn_8023F264(i)) return 0;
+    if (!Player_IsEnabled(i)) return 0;
     return fn_80240888(lbl_8053AC90->players[i]);
 }
 static inline int linkCount1(int i) {
@@ -793,8 +793,8 @@ static inline bool sameLinkDeep(int a, int b) {
     if (a >= 4) return 0;
     if (b < 0) return 0;
     if (b >= 4) return 0;
-    if (!fn_8023F264(a)) return 0;
-    if (!fn_8023F264(b)) return 0;
+    if (!Player_IsEnabled(a)) return 0;
+    if (!Player_IsEnabled(b)) return 0;
     if (a == b) return 1;
     if ((u8)IsPlayerLinked(a)) {
         if (b == GetPlayerLinkTargetIndex(a)) return 1;
@@ -831,7 +831,7 @@ static inline int lastLinkedPlayer(int target)
     if ((u8)isLinked3(target)) {
         target = linkTarget3(target);
         if (lbl_8053AC90 == NULL) return -1;
-        if (!fn_8023F264(target)) return target;
+        if (!Player_IsEnabled(target)) return target;
         if ((u8)IsPlayerLinked(target)) target = fn_8022EA0C(GetPlayerLinkTargetIndex(target));
         else switch (fn_8022CAF8(target)) {
         case 4: {
@@ -2049,9 +2049,8 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
 {
     JGeometry::TVec3<f32> difference(left);
-    JGeometry::TVec3<f32>& d = difference;
-    d.sub(right);
-    return d;
+    difference.sub(right);
+    return difference;
 }
 #pragma pop
 f32 fn_80233C08(JGeometry::TVec3<f32>& value)
@@ -2168,7 +2167,7 @@ int fn_8023434C(int playerIndex) {
                 if (lbl_8053AC90 == NULL) {
                     return 0;
                 }
-                if (!fn_8023F264(playerIndex)) {
+                if (!Player_IsEnabled(playerIndex)) {
                     return 0;
                 }
                 if ((u8)IsPlayerLinked(playerIndex)) {

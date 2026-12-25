@@ -73,7 +73,7 @@ u8 fn_801F3744(char*, s32);
 u8 fn_8022B1F8(char*);
 u8 fn_8022AF10();
 u8 fn_8022C0A0(s32);
-u8 fn_8023F264(s32);
+u8 Player_IsEnabled(s32);
 u8 fn_8023EFEC(s32);
 u8 fn_8023EA28(s32);
 u8 fn_80233DA4(s32);
@@ -825,7 +825,7 @@ extern "C" u8 fn_802604CC(char* p) {
         base += VEC(p, 8);
         base.z = lbl_80540150;
         for (s32 i = 0; i < 4; i++) {
-            if (i == S32(p, 4) || !fn_8023F264(i) || fn_8023EFEC(i) || fn_8023EA28(i) ||
+            if (i == S32(p, 4) || !Player_IsEnabled(i) || fn_8023EFEC(i) || fn_8023EA28(i) ||
                 fn_80233DA4(i) || fn_80230188(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
             if (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8 && fn_8022CAF8(i) != 4 && IsPlayerLinked(i)) continue;
             if (fn_802486A0(p) != 4 && isSamePlayerGroup(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;

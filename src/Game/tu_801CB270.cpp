@@ -701,7 +701,7 @@ extern "C" void fn_801CC350(const JGeometry::TVec3f* normal, JGeometry::TVec3f* 
     v->set(r.x, r.y, z);
 }
 
-extern "C" u8 fn_8023F264(s32 idx);
+extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" u32 fn_802265FC(void* p, s32 layer);
 extern const f32 lbl_8053EFA0;
 
@@ -748,7 +748,7 @@ extern "C" s32 fn_801CCDA4(void) {
     s32 min = second;
     s32 n = Game_CountActivePlayers(lbl_8053AAF8);
     for (s32 i = 0; i < n; i++) {
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
             s32 v = fn_80236228((void*)i);
             if (v < min) {
                 min = v;
@@ -809,7 +809,7 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
     f32 best = *(f32*)__float_max;
     s32 bestIdx = -1;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && group == fn_8023DE58(i) && !IsPlayerLinked((void*)i)) {
+        if (Player_IsEnabled(i) && group == fn_8023DE58(i) && !IsPlayerLinked((void*)i)) {
             dy = GetPlayerPosition(i)[1] - pos[1];
             f32 d = sq(GetPlayerPosition(i)[0] - pos[0]) + sq(dy);
             if (d < best) {
@@ -823,7 +823,7 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
 
 extern "C" s32 fn_801CCFE4(s32 i) {
     s32 result = 0;
-    if (fn_8023F264(i) && !fn_80236B50(i) && !fn_8022DCD8(i) && !fn_80234C5C(i) && !fn_8023EA28(i)
+    if (Player_IsEnabled(i) && !fn_80236B50(i) && !fn_8022DCD8(i) && !fn_80234C5C(i) && !fn_8023EA28(i)
         && !fn_80230188(i) && !fn_8022D534(i) && !fn_802349EC(i)) {
         switch (fn_8022CAF8(i)) {
         case 4:

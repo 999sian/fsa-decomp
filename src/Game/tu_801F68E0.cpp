@@ -1111,7 +1111,7 @@ struct GameGlobals {
 
 extern GameGlobals* lbl_8053AB10;
 extern void* lbl_8053AD70;
-extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_8023ED8C(s32 player);
 extern "C" void fn_80230C6C(s32 player);
 extern "C" u8 fn_802300EC(s32 player);
@@ -1128,7 +1128,7 @@ extern "C" BOOL fn_801F68E0(u8* self) {
     s32 n = 0;
     u8 mask = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && fn_8023ED8C(i)) {
+        if (Player_IsEnabled(i) && fn_8023ED8C(i)) {
             fn_80230C6C(i);
             n++;
         }
@@ -1137,12 +1137,12 @@ extern "C" BOOL fn_801F68E0(u8* self) {
         return FALSE;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i)) {
+        if (Player_IsEnabled(i)) {
             mask |= 1 << i;
         }
     }
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && fn_802300EC(i) == 1 && !fn_8023E854(i)) {
+        if (Player_IsEnabled(i) && fn_802300EC(i) == 1 && !fn_8023E854(i)) {
             fn_80230AD4(i);
             self[0x3041] |= 1 << i;
         }

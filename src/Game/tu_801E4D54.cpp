@@ -167,7 +167,7 @@ extern "C" void fn_801E4D88(u8* this_) {
 }
 #pragma opt_lifetimes reset
 extern "C" f32 lbl_8053F578;
-extern "C" s32 fn_8023F264(s32 i);
+extern "C" s32 Player_IsEnabled(s32 i);
 extern "C" s32 fn_80236B50(s32 i);
 extern "C" s32 fn_8022D75C(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
@@ -212,7 +212,7 @@ extern "C" void fn_801E5754(Bogf* bogf) {
     for (i = 0, checkedSlot = bogf; i < 4;
          i++, checkedSlot = (Bogf*)((u8*)checkedSlot + sizeof(BogfCaughtPlayer))) {
         if (checkedSlot->mPlayers[0].mCaught != 0) {
-            if (!(u8)fn_8023F264(i) || (u8)fn_80236B50(i) || (u8)fn_8022D75C(i)) goto clear_slot;
+            if (!(u8)Player_IsEnabled(i) || (u8)fn_80236B50(i) || (u8)fn_8022D75C(i)) goto clear_slot;
             room = bogf->mRoom;
             s32 playerRoom = fn_8023DE58(i);
             if (playerRoom != room) {

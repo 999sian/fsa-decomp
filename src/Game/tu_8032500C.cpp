@@ -156,7 +156,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_8029EDB8(void*, void*, s32, s32, void*);
 extern "C" u8 fn_8022F9E4(s32 a, s32 b, s32 c, s32 d);
-extern "C" u8 fn_8023F264(s32 a);
+extern "C" u8 Player_IsEnabled(s32 a);
 extern "C" u8 fn_80239C00(s32 a, f32* b, s32 c);
 extern "C" s32 fn_801A4F5C(s32 a, f32* b, f32* c);
 extern "C" u8 fn_801F305C(Actor* a);
@@ -314,7 +314,7 @@ extern "C" void fn_80325A30(Actor* a) {
             f[0x11] = 0.0f;
             f[5] = 0.0f;
             for (j = 0; j < 4; j++) {
-                if (fn_8023F264(j) && fn_80239C00(j, (f32*)&box, w[1]) && fn_8022F9E4(j, w[0x66], 1, 0)) {
+                if (Player_IsEnabled(j) && fn_80239C00(j, (f32*)&box, w[1]) && fn_8022F9E4(j, w[0x66], 1, 0)) {
                     w[0x96] = 0;
                     w[0x8c] = 2;
                 }

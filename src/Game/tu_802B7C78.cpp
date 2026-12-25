@@ -22,7 +22,7 @@ extern "C" f64 fabs(f64 x);
 extern "C" void* GetPlayerPosition(s32 id);
 extern "C" s32 fn_8023DE58(s32 id);
 extern "C" s32 fn_80237774(s32 id);
-extern "C" u8 fn_8023F264(s32 id);
+extern "C" u8 Player_IsEnabled(s32 id);
 extern "C" u8 fn_80236B50(s32 id);
 extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* v, f32 x, f32 y, f32 z);
@@ -144,7 +144,7 @@ extern "C" void Chaser_ChaseTargetPlayer(char* chaser, s32 speedIdx, s32 nextSta
             else hitKind=0;
             hitFlags=4;
         }
-        if(fn_8023F264(*(s32*)(chaser+0x298))==1 && !fn_80236B50(*(s32*)(chaser+0x298))) {
+        if(Player_IsEnabled(*(s32*)(chaser+0x298))==1 && !fn_80236B50(*(s32*)(chaser+0x298))) {
             speedIdx=fn_801F2B7C(chaser,hitKind,-1,hitFlags);
             if(speedIdx) {
                 Actor_PlaySound(chaser,0x40041,0);
@@ -337,7 +337,7 @@ extern "C" void fn_802B85EC(char* this_) {
                         for (;;) {
                             *(s32*)(this_ + 0x298) = *(s32*)(this_ + 0x2a0 + *(s32*)(this_ + 0x27c) * 4);
                             u32 bit = (*(u8*)((char*)lbl_8053AAF8 + 0x82) & (u8)(1 << *(s32*)(this_ + 0x298))) != 0;
-                            if (bit == 1 && fn_8023F264(*(s32*)(this_ + 0x298)) == 1) break;
+                            if (bit == 1 && Player_IsEnabled(*(s32*)(this_ + 0x298)) == 1) break;
                             *(s32*)(this_ + 0x27c) += 1;
                             if (*(s32*)(this_ + 0x27c) >= 4) {
                                 *(s32*)(this_ + 0x244) = 0x78;
@@ -352,7 +352,7 @@ extern "C" void fn_802B85EC(char* this_) {
                         do {
                             *(s32*)(this_ + 0x298) = *(s32*)(this_ + 0x2a0 + *(s32*)(this_ + 0x27c) * 4);
                             u32 bit = (*(u8*)((char*)lbl_8053AAF8 + 0x82) & (u8)(1 << *(s32*)(this_ + 0x298))) != 0;
-                            if (bit == 1 && fn_8023F264(*(s32*)(this_ + 0x298)) == 1 && fn_80237774(*(s32*)(this_ + 0x298)) > 1) {
+                            if (bit == 1 && Player_IsEnabled(*(s32*)(this_ + 0x298)) == 1 && fn_80237774(*(s32*)(this_ + 0x298)) > 1) {
                                 goto L156;
                             }
                             *(s32*)(this_ + 0x27c) += 1;

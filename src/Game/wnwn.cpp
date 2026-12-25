@@ -269,7 +269,7 @@ extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* pos);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 static inline bool wnwnPlayerInRoom(int i, s32 room) {
     return room == fn_8023DE58(i);
@@ -441,7 +441,7 @@ extern "C" void fn_80184FC0(char* this_) {
         }
         if (WN_S32(0x240) == 0 && WN_S32(0x23c) != 0) {
             for (int i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && wnwnPlayerInRoom(i, WN_S32(4))) {
+                if (Player_IsEnabled(i) && wnwnPlayerInRoom(i, WN_S32(4))) {
                     diff.sub(*GetPlayerPosition(i), WN_VEC(0xc));
                     if (diff.squared() < lbl_8053DF90) {
                         Actor_FindNearestPlayer(this_, WN_S32(0x198), (u16*)(this_ + 0x272), 0, 0, 0, i, 2);
@@ -537,7 +537,7 @@ extern "C" void fn_80184FC0(char* this_) {
     case 7:
         if (WN_S32(0x248) == 0 && Game_CountActivePlayers(lbl_8053AAF8) > 1) {
             for (int i = 0; i < 4; i++) {
-                if (i != WN_S32(0x260) && fn_8023F264(i) && !fn_8022F478(i) &&
+                if (i != WN_S32(0x260) && Player_IsEnabled(i) && !fn_8022F478(i) &&
                     wnwnPlayerInRoom(i, WN_S32(4))) {
                     diff.sub(*GetPlayerPosition(i), WN_VEC(0xc));
                     if (diff.squared() < lbl_8053DFB4) {
@@ -630,7 +630,7 @@ extern "C" void fn_80184FC0(char* this_) {
                 WN_S32(0x98) = dir;
             } else if (WN_S32(0x258) == 0) {
                 for (int i = 0; i < 4; i++) {
-                    if (i != WN_S32(0x260) && fn_8023F264(i) && wnwnPlayerInRoom(i, WN_S32(4))) {
+                    if (i != WN_S32(0x260) && Player_IsEnabled(i) && wnwnPlayerInRoom(i, WN_S32(4))) {
                         WN_S32(0x238) = 0;
                         WN_S32(0x254) = i;
                     }

@@ -36,7 +36,7 @@ extern "C" u8 fn_801F2618(Actor* p, u32 a, u32 b);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_80234ECC(s32 i);
 extern "C" void fn_802362C4(s32 i, void* f);
-extern "C" u8 fn_8023F264(s32 i);
+extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void Actor_PlaySound(Actor* a, u32 code, u32 z);
 extern "C" void* lbl_804AB830[];
@@ -248,7 +248,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
             *(f32*)((char*)p + 0x3c) = 0.0f;
             *(f32*)((char*)p + 0x14) = 0.0f;
         }
-        if (fn_8023F264(*(s32*)((char*)p + 0x260))) {
+        if (Player_IsEnabled(*(s32*)((char*)p + 0x260))) {
                 p->field_0C.x = *(f32*)GetPlayerPosition(*(s32*)((char*)p + 0x260));
                 p->field_0C.y = ((f32*)GetPlayerPosition(*(s32*)((char*)p + 0x260)))[1] - 24.0f;
             }

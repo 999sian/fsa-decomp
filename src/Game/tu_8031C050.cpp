@@ -163,7 +163,7 @@ extern "C" u8 fn_80233E40(s32);
 extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
-extern "C" u8 fn_8023F264(s32);
+extern "C" u8 Player_IsEnabled(s32);
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" void fn_8043D874(void*, s32, s32, s32);
 extern "C" void fn_8030C210(void*, void*);
@@ -418,7 +418,7 @@ extern "C" void fn_8031C598(Actor* p) {
                 (*(JGeometry::TVec3<f32>*)(self + 0x3c)).zero();
                 *(f32*)(self + 0x14) = 0.0f;
             }
-            if (fn_8023F264(*(s32*)(self + 0x264))) {
+            if (Player_IsEnabled(*(s32*)(self + 0x264))) {
                 *(f32*)(self + 0xc) = GetPlayerPosition(*(s32*)(self + 0x264))->x;
                 *(f32*)(self + 0x10) = GetPlayerPosition(*(s32*)(self + 0x264))->y - lbl_805419E4;
             }
