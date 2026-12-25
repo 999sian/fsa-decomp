@@ -2111,7 +2111,7 @@ extern "C" void load__17J3DPEBlockTexEdgeFv(void)
     J3DGDWriteBPCmd(0x43000000); // Z compare location: after texturing
 }
 
-extern "C" void fn_800DA8F8(void) {
+extern "C" void load__13J3DPEBlockXluFv(void) {
     GDOverflowCheck(0x1e);
     __GDWrite(0x61);
     __GDWrite(0xf3);
