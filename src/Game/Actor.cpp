@@ -2411,6 +2411,12 @@ extern "C" s32 fn_80237774(u32 i);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" f32 lbl_8053F754;
 extern "C" f32 lbl_8053F770;
+static inline void Actor_SetNearest(f32& dist, u16& ang, s32& idx, s32 i, f32 dx, f32 dy) {
+    dist = fn_801EEC98_sqrt(dx * dx + dy * dy);
+    f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
+    ang = (u16)(s32)(angle * lbl_8053F770);
+    idx = i;
+}
 #pragma opt_propagation off
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode) {
     struct Rect { f32 x, y, w, h; };
