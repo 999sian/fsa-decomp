@@ -41,27 +41,31 @@ extern "C" s32 fn_801F2718(void* this_, u32 code);
 extern "C" u32 fn_80226998(void* p, s32 layer);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 #pragma opt_propagation off
+// Torch update. Unlit (state 0): lights when hit (0x94), touched by fire ('FIRE') or by
+// whatever fn_8023AB94 finds in its box, if it stands on tile 0x3d/0x1de: spawns flame
+// emitters, plays the ignite sound. Lit (state 1): goes out when v11() fails or, for a timed
+// torch (0x240 == 1), when its burn time runs out, leaving a smoke emitter for 40 frames.
 extern "C" void fn_802BE9E0(char* p) {
-    JGeometry::TVec2<f32> pos;
-    JGeometry::TBox2<f32> box;
+    JGeometry::TVec2<f32> center;
+    JGeometry::TBox2<f32> hitBox;
     if (*(s32*)(p + 0x248) == 0) {
-        char* o = *(char**)(p + 0x23c);
-        if (o != 0) {
-            *(u32*)(o + 0xf4) |= 1;
-            *(s32*)(o + 0x24) = 1;
+        char* smoke = *(char**)(p + 0x23c);
+        if (smoke != 0) {
+            *(u32*)(smoke + 0xf4) |= 1;
+            *(s32*)(smoke + 0x24) = 1;
             *(void**)(p + 0x23c) = 0;
         }
     } else {
         *(s32*)(p + 0x248) -= 1;
     }
-    box.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
-    pos.set(8.0f + *(float*)(p + 0xc), 8.0f + *(float*)(p + 0x10));
-    box.addPos(pos);
+    hitBox.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
+    center.set(8.0f + *(float*)(p + 0xc), 8.0f + *(float*)(p + 0x10));
+    hitBox.addPos(center);
 
     switch (*(s32*)(p + 0x230)) {
     case 0:
-        if ((*(u16*)(p + 0x94) != 0 || fn_8023AB94(&box.i.x, *(u32*)(p + 4), &pos.x) >= 0 ||
-             fn_801F2718(p, 0x46495245) >= 0) &&
+        if ((*(u16*)(p + 0x94) != 0 || fn_8023AB94(&hitBox.i.x, *(u32*)(p + 4), &center.x) >= 0 ||
+             fn_801F2718(p, 'FIRE') >= 0) &&
             ((u16)fn_80226998(p + 0xc, *(u32*)(p + 4)) == 0x3d ||
              (u16)fn_80226998(p + 0xc, *(u32*)(p + 4)) == 0x1de)) {
             *(void**)(p + 0x234) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0xbd, 0, 0, 0, 0, 1, 1.0f);
@@ -69,10 +73,10 @@ extern "C" void fn_802BE9E0(char* p) {
             ((Actor*)p)->v10(0xff, 1);
             Actor_PlaySound(p, 0x30005, 0);
             *(s32*)(p + 0xb0) = 0xc;
-            char* o = *(char**)(p + 0x23c);
-            if (o != 0) {
-                *(u32*)(o + 0xf4) |= 1;
-                *(s32*)(o + 0x24) = 1;
+            char* smoke = *(char**)(p + 0x23c);
+            if (smoke != 0) {
+                *(u32*)(smoke + 0xf4) |= 1;
+                *(s32*)(smoke + 0x24) = 1;
                 *(void**)(p + 0x23c) = 0;
             }
             *(s32*)(p + 0x230) = 1;
@@ -85,20 +89,20 @@ extern "C" void fn_802BE9E0(char* p) {
         if (*(s32*)(p + 0x24c) != 0) {
             *(s32*)(p + 0x24c) -= 1;
         }
-        u8 r = ((Actor*)p)->v11();
-        if (r == 0 || (*(s32*)(p + 0x240) == 1 && *(s32*)(p + 0x24c) == 0)) {
+        u8 stillLit = ((Actor*)p)->v11();
+        if (stillLit == 0 || (*(s32*)(p + 0x240) == 1 && *(s32*)(p + 0x24c) == 0)) {
             *(void**)(p + 0x23c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x57, 1, 0, 0, 0, 1, 1.0f);
             *(s32*)(p + 0x248) = 0x28;
-            char* o = *(char**)(p + 0x234);
-            if (o != 0) {
-                *(u32*)(o + 0xf4) |= 1;
-                *(s32*)(o + 0x24) = 1;
+            char* flame = *(char**)(p + 0x234);
+            if (flame != 0) {
+                *(u32*)(flame + 0xf4) |= 1;
+                *(s32*)(flame + 0x24) = 1;
                 *(void**)(p + 0x234) = 0;
             }
-            o = *(char**)(p + 0x238);
-            if (o != 0) {
-                *(u32*)(o + 0xf4) |= 1;
-                *(s32*)(o + 0x24) = 1;
+            flame = *(char**)(p + 0x238);
+            if (flame != 0) {
+                *(u32*)(flame + 0xf4) |= 1;
+                *(s32*)(flame + 0x24) = 1;
                 *(void**)(p + 0x238) = 0;
             }
             ((Actor*)p)->v10(0xff, 0);
