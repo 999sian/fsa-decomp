@@ -3101,6 +3101,7 @@ extern "C" void PaneState_Init(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);
 extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 #pragma push
+#pragma opt_loop_invariants off
 extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     struct MenuAction803EE {
         u8 data[0x70];
