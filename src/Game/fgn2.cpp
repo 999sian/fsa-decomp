@@ -990,8 +990,7 @@ extern "C" void fn_80187530(char* this_) {
                     *(u16*)(this_ + 0x94) = k;
                     (*(s32*)(this_ + 0x250))++;
                     *(f32*)(o + 0x28c) += lbl_8053E0A0 * (f32)*(s32*)(this_ + 0x250);
-                    f32 limit = lbl_8053E018;
-                    if (*(f32*)(o + 0x28c) > limit) *(f32*)(o + 0x28c) = limit;
+                    if (*(f32*)(o + 0x28c) > 5.0f) *(f32*)(o + 0x28c) = 5.0f;
                     *(s32*)(this_ + 0xd8) = 0;
                     fn_8023B6CC(k);
                     dx = fn_801544DC(o)[0] - *(f32*)(this_ + 0xc);
