@@ -22,6 +22,7 @@ static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; 
 static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
 static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
 static inline void kepoSetMin(f32& v, f32 a) { v = a >= v ? v : a; }
+#pragma optimization_level 3
 extern "C" void fn_80218CF4(u8* self) {
     f32 pos[3];
 
