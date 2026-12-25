@@ -854,8 +854,8 @@ extern "C" void fn_80198828(u8* this_) {
     case 7:
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(u8*)(this_ + 0x268) = 1;
-        *(s32*)(this_ + 0x254) = tbl->t0[*(s32*)(this_ + 0x244)];
-        *(s32*)(this_ + 0x234) = tbl->t1c[*(s32*)(this_ + 0x244)];
+        *(s32*)(this_ + 0x254) = sSummonFrames[*(s32*)(this_ + 0x244)];
+        *(s32*)(this_ + 0x234) = sSummonDelays[*(s32*)(this_ + 0x244)];
         *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
         if (*(s32*)(this_ + 0x244) <= 2) break;
         *(s32*)(this_ + 0x230) = 8;
