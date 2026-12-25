@@ -721,7 +721,7 @@ extern "C" void fn_803613D0(u8* param_1) {
 }
 
 extern "C" char sEnemyGcSpriteFile[];
-extern "C" const u16 lbl_805429F8[4];
+extern "C" const u16 sOwlYawOffsets[4];
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 mask, const char* name, s32 id, s32 e);
 extern "C" void fn_80361424(u8* param_1) {
@@ -753,7 +753,7 @@ extern "C" void fn_80361424(u8* param_1) {
     }
 
     rec.b1f = 0;
-    u32 d = (u16)*(s16*)(param_1 + 0x254) - lbl_805429F8[*(s32*)(param_1 + 0x274)];
+    u32 d = (u16)*(s16*)(param_1 + 0x254) - sOwlYawOffsets[*(s32*)(param_1 + 0x274)];
     f32 cos;
     f32 sin = sincosTable___5JMath[(d >> 5) & 0x7ff].sin;
     cos = sincosTable___5JMath[(d >> 5) & 0x7ff].cos;
