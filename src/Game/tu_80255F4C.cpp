@@ -198,6 +198,14 @@ extern "C" void fn_80256410(Actor* param_1)
 extern "C" void fn_8022E088(s32 idx, s32 i, Vec* out);
 extern "C" void fn_8022DF48(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
+static inline f32 planeLengthA(const JGeometry::TVec3<f32>& v) {
+    const f32 xx = v.x * v.x;
+    const f32 yy = v.y * v.y;
+    return JGeometry::TUtilf::sqrt(xx + yy);
+}
+static inline f32 planeLengthB(const JGeometry::TVec3<f32>* v) {
+    return JGeometry::TUtilf::sqrt(v->x * v->x + v->y * v->y);
+}
 #pragma opt_common_subs off
 // Whether the CI4 texture is opaque at a point.
 static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
