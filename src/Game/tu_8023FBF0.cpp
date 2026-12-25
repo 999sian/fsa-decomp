@@ -990,19 +990,20 @@ inline BOOL isLinkOwnerCached(char*);
 inline s32 getModeCached(const char*);
 inline s32 getModeConst(const s32* p);
 inline BOOL isLinkOwnerConst(const s32* p);
-extern "C" u8 Player_GetDrawAlpha(const s32* p) {
-    bool ok;
-    if (U8(p, 0xc80) == 0) ok = false;
-    else if (U8(p, 0xcee) != 0) ok = false;
-    else if (U8(p, 0x1215) != 0) ok = false;
-    else if (U8(p, 0xca0) == 0) ok = false;
-    else if (U8(p, 0xce9) == 0) ok = false;
-    else ok = true;
-    if (ok) {
-        if (getModeConst(p) == 4 && (u8)isLinkOwnerConst(p) && U8(p, 0xcfe) == 0 && U8(p, 0x454) == 0) {
-            return (u32)U8(p, 0xca0) >> 1;
+// Alpha the player is drawn with: 0 when not shown; halved in linked mode (4) for a player that doesn't own the link.
+extern "C" u8 Player_GetDrawAlpha(const s32* player) {
+    bool visible;
+    if (U8(player, 0xc80) == 0) visible = false;
+    else if (U8(player, 0xcee) != 0) visible = false;
+    else if (U8(player, 0x1215) != 0) visible = false;
+    else if (U8(player, 0xca0) == 0) visible = false; // alpha
+    else if (U8(player, 0xce9) == 0) visible = false;
+    else visible = true;
+    if (visible) {
+        if (getModeConst(player) == 4 && (u8)isLinkOwnerConst(player) && U8(player, 0xcfe) == 0 && U8(player, 0x454) == 0) {
+            return (u32)U8(player, 0xca0) >> 1;
         }
-        return U8(p, 0xca0);
+        return U8(player, 0xca0);
     }
     return 0;
 }
