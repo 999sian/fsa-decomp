@@ -5,8 +5,21 @@
 
 extern "C" {
 void* GetAreaManager();
-void MapData_SetTile(void* mgr, s32 room, u32 key, s32 n);
+void MapData_SetTile(void* mgr, s32 room, s32 key, u16 n);
 }
+
+struct TrapDoor : public Actor {
+    s32 mState;       // 0x230
+    s32 mType;        // 0x234
+    s32 mSwitchId;    // 0x238
+    s32 mMode;        // 0x23c
+    s32 mTileParam;   // 0x240
+    s32 mTimer;       // 0x244
+    f32 mAngle;       // 0x248
+    f32 mSpeed;       // 0x24c
+    u16 mOrigTile;    // 0x250
+    u16 mPitTile;     // 0x252
+};
 
 static inline s32 clampTileCoordinate(s32 v) {
     s32 r = v;
@@ -329,9 +342,23 @@ extern "C" const f32 lbl_80540930;
 extern "C" const f64 lbl_80540938;
 extern "C" const f32 lbl_80540940;
 extern "C" const f32 lbl_80540944;
+#pragma opt_lifetimes off
 extern "C" void fn_802ADC18(Actor* a) {
+    struct H {
+        static inline s32 tileAt(JGeometry::TBox2f& b, Actor* a) {
+            f32 py;
+            f32 px = a->field_0C.x;
+            py = a->field_0C.y;
+            b = platformRoomTBox(a->field_04);
+            s32 tx = (s32)(px - b.i.x);
+            s32 ty = (s32)(py - b.i.y);
+            if (tx < 0) tx = 0; else if (tx >= 0x200) tx = 0x1ff;
+            if (ty < 0) ty = 0; else if (ty >= 0x200) ty = 0x1ff;
+            return ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf);
+        }
+    };
     u8* p = (u8*)a;
-    s32 hit, i, j;
+    s32 hit, sbal, count, i;
     JGeometry::TBox2f b;
     JGeometry::TVec2<f32> pt;
     JGeometry::TBox2f box;
@@ -376,7 +403,7 @@ extern "C" void fn_802ADC18(Actor* a) {
     pt = JGeometry::TVec2<f32>(a->field_0C.x, a->field_0C.y);
     box.set(*(JGeometry::TBox2f*)&a->field_60);
     box.addPos(pt);
-    for (j = 0; j < 4; j++) {
+    for (s32 j = 0; j < 4; j++) {
         JGeometry::TVec3<f32> v(*GetPlayerPosition(j));
         u8 inside = 0;
         if (v.x >= box.i.x && v.y >= box.i.y && v.x < box.f.x && v.y < box.f.y) inside = 1;
@@ -387,9 +414,9 @@ extern "C" void fn_802ADC18(Actor* a) {
         }
     }
     if (*(s32*)(p + 0x23c) == 1 && hit >= 0 && !fn_80234F68(hit)) hit = -1;
-    s32 sbal = fn_801F2718(a, 'SBAL');
+    sbal = fn_801F2718(a, 'SBAL');
     fn_8023A89C(&box, a->field_04, &pt);
-    s32 count = 0;
+    count = 0;
     for (s32 k = 0; k < 4; k++) {
         if (fn_8023A97C(k, &box, a->field_04, &pt)) count++;
     }
@@ -398,23 +425,7 @@ extern "C" void fn_802ADC18(Actor* a) {
 
     switch (*(s32*)(p + 0x230)) {
     case 0: {
-        f32 px = a->field_0C.x;
-        f32 py = a->field_0C.y;
-        b = platformRoomTBox(a->field_04);
-        s32 tx = (s32)(px - b.i.x);
-        s32 ty = (s32)(py - b.i.y);
-        if (tx < 0) {
-            tx = 0;
-        } else if (tx >= 0x200) {
-            tx = 0x1ff;
-        }
-        if (ty < 0) {
-            ty = 0;
-        } else if (ty >= 0x200) {
-            ty = 0x1ff;
-        }
-        *(u16*)(p + 0x250) = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04,
-            ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xf0) | ((tx >> 4) & 0xf));
+        *(u16*)(p + 0x250) = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, H::tileAt(b, a));
         *(s32*)(p + 0x230) = 1;
         break;
     }
@@ -464,7 +475,7 @@ extern "C" void fn_802ADC18(Actor* a) {
             for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                 s32 tx = (s32)(x - b.i.x);
                 y = a->field_0C.y;
-                for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                     s32 ty = (s32)(y - b.i.y);
                     MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), 6);
                     y += 16.0f;
@@ -486,7 +497,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                 for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                     s32 tx = (s32)(x - b.i.x);
                     y = a->field_0C.y;
-                    for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                    for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                         s32 ty = (s32)(y - b.i.y);
                         MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), 0x7c);
                         y += 16.0f;
@@ -510,9 +521,9 @@ extern "C" void fn_802ADC18(Actor* a) {
             for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                 s32 tx = (s32)(x - b.i.x);
                 y = a->field_0C.y;
-                for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                     s32 ty = (s32)(y - b.i.y);
-                    MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), *(u16*)(p + 0x252));
+                    MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), (u16)(*(u16*)(p + 0x252) & 0xffff));
                     y += 16.0f;
                 }
                 x += 16.0f;
@@ -547,11 +558,11 @@ extern "C" void fn_802ADC18(Actor* a) {
             for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                 s32 tx = (s32)(x - b.i.x);
                 y = a->field_0C.y;
-                for (j = 0; j < platformTileY[kind = *(s32*)(p + 0x234)]; j++) {
+                for (s32 j = 0; j < platformTileY[kind = *(s32*)(p + 0x234)]; j++) {
                     s32 ty = (s32)(y - b.i.y);
                     s32 tile = platformTileIndex(tx, ty);
                     if (kind != 1) {
-                        MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, *(u16*)(p + 0x250));
+                        MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, (u16)(*(u16*)(p + 0x250) & 0xffff));
                     } else {
                         MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, ((const u16(*)[4])platformTiles)[i][j]);
                     }
@@ -612,7 +623,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                     for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
                         s32 tx = (s32)(x - b.i.x);
                         y = a->field_0C.y;
-                        for (j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
+                        for (s32 j = 0; j < platformTileY[*(s32*)(p + 0x234)]; j++) {
                             s32 ty = (s32)(y - b.i.y);
                             MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, platformTileIndex(tx, ty), (u16)*(s32*)(p + 0x240));
                             y += 16.0f;
@@ -636,8 +647,7 @@ extern "C" void fn_802ADC18(Actor* a) {
         break;
     }
 }
-
-#pragma opt_propagation off
+#pragma opt_lifetimes reset
 // Init: decodes the spawn parameter (type, two settings, size), sets the hit box for the type and,
 // for types 2 and up, stamps tile 6 over every 16px map tile the object covers.
 extern "C" void fn_802AEE10(Actor* a) {
