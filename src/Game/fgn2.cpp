@@ -231,6 +231,10 @@ struct Fgn2Emitters {
     /* 0x304 */ void* trail[4];
 };
 #pragma opt_propagation off
+// How long animation frame `frame` of `table` lasts.
+static inline s32 fgn2FrameTime(const s32* table, s32 frame) {
+    return table[frame];
+}
 extern "C" void fn_80187530(char* this_) {
     const char* tbl = lbl_804A1960;
     Vec pos;
