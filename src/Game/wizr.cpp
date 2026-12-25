@@ -202,6 +202,10 @@ static inline bool wizrPlayerInRoom(s32 room, s32 player) { return room == fn_80
 
 static inline char* wizrFindActor(s32 id) { return (char*)ActorPool_GetByHandle(GetActorPool(), id); }
 
+static inline void wizrSetEmitterRotation(char* emitter, const s16* rot) {
+    JPAGetXYZRotateMtx(rot[0], rot[1], rot[2], (f32(*)[4])(emitter + 0x68));
+}
+
 #pragma opt_lifetimes off
 extern "C" void fn_80176B88(char* this_) {
     s32 quad = 0;
