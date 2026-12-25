@@ -56,15 +56,15 @@ extern "C" void fn_802A4190(u8* this_) {
 
     switch (state) {
     case 0:
-        if (lbl_805407A4 != *(f32*)(this_ + 0x14) || lbl_805407A4 != *(f32*)(this_ + 0x44)) {
+        if (0.0f != *(f32*)(this_ + 0x14) || 0.0f != *(f32*)(this_ + 0x44)) {
             JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(this_ + 0x3c);
             *(JGeometry::TVec3f*)(this_ + 0xc) += *vel;
             vel->z -= lbl_805407A8;
-            if (*(f32*)(this_ + 0x14) <= lbl_805407A4) {
-                *(f32*)(this_ + 0x14) = lbl_805407A4;
-                vel->z = lbl_805407A4;
-                vel->y = lbl_805407A4;
-                vel->x = lbl_805407A4;
+            if (*(f32*)(this_ + 0x14) <= 0.0f) {
+                *(f32*)(this_ + 0x14) = 0.0f;
+                vel->z = 0.0f;
+                vel->y = 0.0f;
+                vel->x = 0.0f;
             }
         }
 
@@ -73,9 +73,9 @@ extern "C" void fn_802A4190(u8* this_) {
         vec.iy = vec.iy + py;
         vec.fx = vec.fx + px;
         vec.fy = vec.fy + py;
-        *(s32*)(this_ + 0x238) = fn_8023AF14((f32*)&vec, *(s32*)(this_ + 4), 1, lbl_805407A4);
+        *(s32*)(this_ + 0x238) = fn_8023AF14((f32*)&vec, *(s32*)(this_ + 4), 1, 0.0f);
 
-        if (*(s32*)(this_ + 0x238) >= 0 && !fn_8023ED8C(*(s32*)(this_ + 0x238)) && !fn_8023EBB8(*(s32*)(this_ + 0x238)) && *(f32*)(this_ + 0x14) <= lbl_805407A4) {
+        if (*(s32*)(this_ + 0x238) >= 0 && !fn_8023ED8C(*(s32*)(this_ + 0x238)) && !fn_8023EBB8(*(s32*)(this_ + 0x238)) && *(f32*)(this_ + 0x14) <= 0.0f) {
             tmp = *(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x238));
             *(f32*)(this_ + 0xc) = lbl_805407AC + tmp.x;
             *(f32*)(this_ + 0x10) = tmp.y - lbl_805407B0;
@@ -101,7 +101,7 @@ extern "C" void fn_802A4190(u8* this_) {
         f32 y = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14);
         pos[0] = *(f32*)(this_ + 0xc);
         pos[1] = y;
-        pos[2] = lbl_805407A4;
+        pos[2] = 0.0f;
         fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), pos);
     }
 }
