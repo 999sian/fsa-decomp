@@ -860,7 +860,7 @@ extern "C" void fn_801D9C58(char* boss, s32 nextState) {
 #include "JSystem/JMath/JMath.h"
 extern "C" s32 fn_801D0338(void* this_, JGeometry::TVec3<f32>* pos, s16 ang);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
-extern "C" u8 fn_801DA894(void* p);
+extern "C" u8 FrameAnim_IsLoopEnding(void* p);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* mgr, u32 type, s32 room, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -881,7 +881,7 @@ extern "C" void fn_801D9960(char* p) {
         (*(u16*)(p + 0x33c))--;
     }
     if (*(u16*)(p + 0x33c) == 0) {
-        if (t84FindPlayer(p) >= 0 && fn_801DA894(p + 0x2a8)) {
+        if (t84FindPlayer(p) >= 0 && FrameAnim_IsLoopEnding(p + 0x2a8)) {
             fn_801D9C58(p, 0xd);
         }
     }

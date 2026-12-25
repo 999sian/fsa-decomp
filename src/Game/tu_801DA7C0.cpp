@@ -43,7 +43,7 @@ extern "C" void fn_801DA7C0(FrameAnim* a) {
     a->mFrame = lbl_804A4E68[a->mAnim][a->mStep];
 }
 
-extern "C" BOOL fn_801DA894(FrameAnim* a) {
+extern "C" BOOL FrameAnim_IsLoopEnding(FrameAnim* a) {
     BOOL r = FALSE;
     if (a->mMode == 2 && !(a->mFlags & 1) &&
         a->mTimer + 1 == lbl_804A4EA8[a->mAnim][a->mStep] &&
