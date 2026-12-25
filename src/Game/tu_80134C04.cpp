@@ -1852,7 +1852,8 @@ struct BootCfgB { u8 pad[0x21a]; u8 m21A, m21B; u8 pad2[0x249 - 0x21c]; u8 m249;
 
 inline f32 randF_80138C9C(char* game = lbl_8053AAF8, int multiplier = 0x19660d) {
     u32* seed = (u32*)(game + 0xb4);
-    *seed = multiplier * *seed + 1013904223;
+    u32 next = multiplier * *seed + 1013904223;
+    *seed = next;
     u32 bits = (*seed >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
