@@ -138,18 +138,20 @@ bool JAISeq::prepare_getSeqData_()
     return false;
 }
 
+// Advances the sequence's load state; starts playback once the sequence data is ready.
+// Returns true while the sequence is playing.
 bool JAISeq::prepare_(const JASSoundParams &params, JAISoundActivity activity)
 {
     switch (status_.state.unk)
     {
-    case 6:
+    case 6: // dead: must not be prepared again
 #line 187
         JUT_ASSERT(false)
         break;
-    case 2:
+    case 2: // stop requested before playback
         stop_JAISound_();
         break;
-    case 0:
+    case 0: // not loaded yet
         if (prepare_getSeqData_())
         {
             status_.state.unk = 5;
@@ -157,17 +159,17 @@ bool JAISeq::prepare_(const JASSoundParams &params, JAISoundActivity activity)
             return true;
         }
         break;
-    case 1:
+    case 1: // loading, start paused
         if (prepare_getSeqData_())
         {
             status_.state.unk = 3;
         }
         return false;
-    case 4:
+    case 4: // loaded, waiting to start
         status_.state.unk = 5;
         playSeqData_(params, activity);
         return true;
-    case 5:
+    case 5: // playing
         return true;
     }
     return false;
