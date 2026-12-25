@@ -214,7 +214,7 @@ extern "C" s32 DirectionToAngle(u32 x);
 extern "C" u8 sincosTable___5JMath[];
 // SHLT init: unpacks the spawn param (type in the low 4 bits, settings above), resets the
 // shared state, and sets the start direction, orbit position or drift velocity for the type.
-extern "C" void fn_80179F64(Actor* this_)
+extern "C" void Shlt_Init(Actor* this_)
 {
     struct SinCosTable {
         struct Pair { f32 first; f32 second; } mTable[2048];
