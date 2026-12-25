@@ -321,6 +321,14 @@ static inline u32 IsPadConnected(int i) {
     return (*(u8*)(lbl_8053AAF8+0x82) & (u8)(1<<i))!=0;
 }
 
+static inline int GetConnectedPadCount() {
+    int count=0;
+    for (int i=0;i<4;++i) {
+        if (IsPadConnected(i)==1) count++;
+    }
+    return count;
+}
+
 extern "C" void fn_802D3D48(char* p) {
     s32 index;
     s32 column;
@@ -391,7 +399,7 @@ extern "C" void fn_802D3D48(char* p) {
                 u8 next=scan[1];
                 u8 value=c-'0';
                 if (next!=0x2Cu && next!=0xDu) {
-                    value = value <= 9 ? (u8)(value*10) : 0;
+                    if (value <= 9) value = value*10; else value = 0;
                     value += (u8)(next-'0');
                     ++index;
                 }
