@@ -241,8 +241,78 @@ static inline void Gnl2BreakLinks(u8* this_) {
     }
 }
 
-extern "C" void fn_802E2C28(u8* this_) {
+static inline void Gnl2BreakLinksA(u8* this_) {
     s32 k;
+    u8* pEmt;
+    u8* cur = this_ + 0xc;
+    pEmt = this_;
+    for (k = 0; k < 4; k++, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksB(u8* this_) {
+    s32 k;
+    u8* pEmt;
+    u8* cur = this_ + 0xc;
+    for (k = 0, pEmt = this_; k < 4; k++, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksC(u8* this_) {
+    s32 k;
+    u8* pEmt;
+    for (k = 0, pEmt = this_; k < 4; k++, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+static inline void Gnl2BreakLinksD(u8* this_) {
+    s32 k;
+    u8* pEmt = this_;
+    for (k = 0; k < 4; k++, pEmt += 4) {
+        *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+        u8* emt = *(u8**)(pEmt + 0x2d8);
+        if (emt != 0) {
+            *(u32*)(emt + 0xf4) |= 1;
+            *(s32*)(emt + 0x24) = 1;
+            *(u8**)(pEmt + 0x2d8) = 0;
+        }
+    }
+}
+
+extern "C" void fn_802E2C28(u8* this_) {
     s32 i;
     s32 done;
     JGeometry::TBox2<f32> box;
@@ -425,18 +495,7 @@ extern "C" void fn_802E2C28(u8* this_) {
         if (waiting != 0) {
             break;
         }
-        for (k = 0; k < 4; k++) {
-            *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
-            u8* emt = *(u8**)(this_ + 0x2d8 + k * 4);
-            if (emt != 0) {
-                *(u32*)(emt + 0xf4) |= 1;
-                *(s32*)(emt + 0x24) = 1;
-                *(u8**)(this_ + 0x2d8 + k * 4) = 0;
-            }
-        }
+        Gnl2BreakLinks(this_);
         if (*(s32*)(this_ + 0x238) == 5) {
             ((Gnl2Self*)this_)->vf30(0xff, 1);
         } else if (*(s32*)(this_ + 0x244) != 0) {
