@@ -1616,8 +1616,8 @@ extern "C" void fn_80198828(u8* this_) {
         }
         if (*(s32*)(this_ + 0x234) == 0) {
             *(u8*)(this_ + 0x268) = 1;
-            *(s32*)(this_ + 0x254) = tbl->td0[*(s32*)(this_ + 0x244)];
-            *(s32*)(this_ + 0x234) = tbl->te8[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x254) = sRaiseFrames[*(s32*)(this_ + 0x244)];
+            *(s32*)(this_ + 0x234) = sRaiseDelays[*(s32*)(this_ + 0x244)];
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             if (*(s32*)(this_ + 0x244) > 2) *(s32*)(this_ + 0x244) = 2;
         }
