@@ -813,7 +813,7 @@ void Unk8036C300::state1() {
             }
             break;
         case 36:
-            for (i = 0; i < 6; i++) {
+            for (s32 i = 0; i < 6; i++) {
                 if (*(s32*)(self + 0x258) == sSpiritAppearTimes[i]) {
                     *(s32*)(self + 0x2f8 + i * 4) = 1;
                     Local::spawnBurst(self, *(Vec3*)(self + 0x2a8 + i * 12), sSpiritBurstEffectsA[i], sSpiritBurstEffectsB[i]);
@@ -1801,7 +1801,7 @@ static inline void findGoalActor(void** slot) {
     }
 }
 
-extern "C" void fn_8036C3AC(void* this_) {
+extern "C" void GoalActor8036_init(void* this_) {
     extern void fn_8010DF98(void* p);
     extern void detach__5ActorFv(void* p);
     extern void fn_801D2608(void* p, void* a, s32 b);
