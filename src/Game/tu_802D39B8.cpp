@@ -2183,24 +2183,27 @@ static inline void clearAllRoomStates() {
     }
 }
 #pragma opt_common_subs off
-extern "C" void AreaManager_InitFloor(char* p) {
-    fn_802D3D48(p);
+// Sets the floor up from scratch: reads its layout, forgets every room's state, resets the
+// actor and effect systems, loads the BG graphics, enters the start room and puts the camera
+// on the room's scroll position.
+extern "C" void AreaManager_InitFloor(char* area) {
+    fn_802D3D48(area);
     clearAllRoomStates();
     GetActorPool();
     fn_801F7B18();
     fn_8016A3AC();
     fn_8016A330();
     fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
-    AreaManager_LoadBgResources(p);
-    fn_802D8D50(p, 0);
-    fn_802D8328(p, 1, 0);
-    char* a = *(char**)(lbl_8053AB10 + 0x24);
-    *(f32*)(a + 0x154) = *(f32*)(p + 0xcc);
-    *(f32*)(a + 0x158) = *(f32*)(p + 0xd0);
-    *(f32*)(a + 0x15c) = *(f32*)(p + 0xd4);
-    *(f32*)(a + 0x160) = *(f32*)(p + 0xd8);
-    JGeometry::TVec3<f32> v(*(f32*)(p + 0xcc), *(f32*)(p + 0xd0), 0.0f);
-    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = v;
+    AreaManager_LoadBgResources(area);
+    fn_802D8D50(area, 0);
+    fn_802D8328(area, 1, 0);
+    char* camera = *(char**)(lbl_8053AB10 + 0x24);
+    *(f32*)(camera + 0x154) = *(f32*)(area + 0xcc);
+    *(f32*)(camera + 0x158) = *(f32*)(area + 0xd0);
+    *(f32*)(camera + 0x15c) = *(f32*)(area + 0xd4);
+    *(f32*)(camera + 0x160) = *(f32*)(area + 0xd8);
+    JGeometry::TVec3<f32> scroll(*(f32*)(area + 0xcc), *(f32*)(area + 0xd0), 0.0f);
+    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = scroll;
 }
 #pragma opt_common_subs reset
 extern "C" void fn_802D9FBC(char* p) {
