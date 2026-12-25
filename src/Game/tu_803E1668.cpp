@@ -251,8 +251,8 @@ extern "C" void fn_803E1668(u8* self) {
                         (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
                 pos.z = lbl_80543664;
                 rec.ids[7] = i + 12;
-                const int id = ((s32*)(base + 0x40))[*(s32*)(p + 0x220) % 30] + 0x10;
-                void* const res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+                s32 id = ((s32*)(base + 0x40))[*(s32*)(p + 0x220) % 30] + 0x10;
+                void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
                 ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
             }
         }
@@ -318,7 +318,7 @@ case 1: {
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            void* const res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
         }
     } else if (*(s32*)(p + 0x220) < 0xd4) {
@@ -345,8 +345,8 @@ case 1: {
             } else {
                 rec.ids[7] = i + 12;
             }
-            const int id = tbl[*(s32*)(p + 0x220) % 30] + 0x10;
-            void* const res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            s32 id = tbl[*(s32*)(p + 0x220) % 30] + 0x10;
+            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
         }
     } else {
@@ -411,7 +411,7 @@ case 1: {
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_80543664;
             rec.ids[7] = i + 12;
-            void* const res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
+            void* res = (*(MenuResource803E**)(lbl_8053AAF8 + 0xa4))->get(0x534F4220, base + 0xfa0);
             ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
         }
     }
@@ -1129,7 +1129,7 @@ extern "C" void fn_803E51C4(void* param_1) {
                 if(p[0x26b]&mask) {
                     s16 t=*(s16*)(p+0x25c);
                     if(t<50) {s32 n=t;x=(f32)(n*n)/lbl_805436D4;}
-                    else {s32 n=50-(t-50);x=(f32)(n*n)/lbl_805436D4;}
+                    else {s32 n=50-(t-50);f32 r=(f32)(n*n)/lbl_805436D4;x=r;}
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*b))->setAlpha((f32)p[0x265]*x);
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*c))->setAlpha((f32)p[0x266]*x);
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*d))->setAlpha((f32)p[0x267]*x);
@@ -1142,11 +1142,13 @@ extern "C" void fn_803E51C4(void* param_1) {
     if(*(s32*)(p+0x1d4)!=5) {
         if(*(s32*)(p+0x230)==0&&*(s32*)(p+0x234)==0&&*(s32*)(p+0x238)==0&&*(s32*)(p+0x23c)==0) {
             *(s16*)(p+0x250)=MenuNext803E(*(s16*)(p+0x250),*(s32*)(p+0x1bc)+1);
-            if(*(s16*)(p+0x250)!=-1) ((MenuFrame803E*)p)->frame230[*(s16*)(p+0x250)].frame++;
+            s16 n0=*(s16*)(p+0x250);
+            if(n0!=-1) {u8* r=p; r+=n0*4; ++*(s32*)(r+0x230);}
         }
         if(*(s32*)(p+0x240)==0&&*(s32*)(p+0x244)==0&&*(s32*)(p+0x248)==0&&*(s32*)(p+0x24c)==0) {
             *(s16*)(p+0x252)=MenuNext803E(*(s16*)(p+0x252),*(s32*)(p+0x1bc)+1);
-            if(*(s16*)(p+0x252)!=-1) ((MenuFrame803E*)p)->frame240[*(s16*)(p+0x252)].frame++;
+            s16 n1=*(s16*)(p+0x252);
+            if(n1!=-1) {u8* r=p; r+=n1*4; ++*(s32*)(r+0x240);}
         }
     }
     {
@@ -2213,18 +2215,14 @@ extern "C" void fn_803EA3F8(u8* p) {
             }
         }
     }
-    int lo2;
-    int hi;
     int lo;
     i = 0;
     for (lo = 0; i < 4; lo += 5) {
-        lo2 = i * 5;
-        hi = i * 5 + 8;
-        if (*(s16*)(p + 0x254) > lo) {
-            if (*(s16*)(p + 0x254) < hi) {
+        if (*(s16*)(p + 0x254) > i * 5) {
+            if (*(s16*)(p + 0x254) < i * 5 + 8) {
                 s32 idx = 3 - i;
-                *(f32*)(p + 0xe0 + idx * 4) = MenuSlide803E(*(s16*)(p + 0x254) - lo2, lbl_805436A4, 64.0f);
-                t = (f32)(8 - (*(s16*)(p + 0x254) - lo2)) / 8.0f;
+                *(f32*)(p + 0xe0 + idx * 4) = MenuSlide803E(*(s16*)(p + 0x254) - lo, lbl_805436A4, 64.0f);
+                t = (f32)(8 - (*(s16*)(p + 0x254) - lo)) / 8.0f;
                 if (t < 0.0f) t = 0.0f;
                 else if (t > 1.0f) t = 1.0f;
                 u8* alpha = p + idx * 9;
@@ -3103,7 +3101,6 @@ extern "C" void PaneState_Init(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);
 extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 #pragma push
-#pragma opt_loop_invariants off
 extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     struct MenuAction803EE {
         u8 data[0x70];
