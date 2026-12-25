@@ -95,45 +95,47 @@ extern "C" void fn_80166814(char* this_) {
 
 #include "JSystem/JUtility/TColor.h"
 #include "dolphin/gx/GXStruct.h"
+// Sprite draw options (same layout as SpriteDrawParam in Game/SpriteDrawParam.h).
 struct ArrwDrawParam {
-    ArrwDrawParam() : m40(-1), m44(-1) {
+    ArrwDrawParam() : mColor0(-1), mColor1(-1) {
         for (u8 i = 0; i < 16; i++) {
-            mIdx[i] = i;
+            mPalettes[i] = i;
         }
     }
     void reset() {
-        m40 = -1;
-        m44 = 0;
-        mMtx = NULL;
-        m4C = 0;
-        m4D = 0;
-        m4E = 0;
-        m4F = 1;
-        m50 = 1;
-        m51 = 0;
-        m52 = 0;
-        m53 = 0;
-        m54 = 0;
-        m55 = 0;
-        m56 = 1;
-        m58 = 3;
-        m5C = 1;
-        m5D = 0;
-        m5E = 0;
-        m60 = -1;
-        m64 = 0;
-        m68 = 2;
+        mColor0 = -1;
+        mColor1 = 0;
+        mMatrix = NULL;
+        mLayer = 0;
+        mSubLayer = 0;
+        mPaletteBank = 0;
+        field_1F = 1;
+        field_20 = 1;
+        field_21 = 0;
+        field_22 = 0;
+        field_23 = 0;
+        field_24 = 0;
+        field_25 = 0;
+        mZCompare = 1;
+        mZFunc = 3;
+        mZUpdate = 1;
+        mAlphaUpdate = 0;
+        mAlphaRef = 0;
+        mPlayerColor = -1;
+        mBlendMode = 0;
+        field_38 = 2;
     }
-    u8 mIdx[16];
-    s32 m40;
-    s32 m44;
-    f32 (*mMtx)[4];
-    u8 m4C, m4D, m4E, m4F, m50, m51, m52, m53, m54, m55, m56;
-    s32 m58;
-    u8 m5C, m5D, m5E;
-    s32 m60;
-    s32 m64;
-    s32 m68;
+    /* 0x00 */ u8 mPalettes[16];
+    /* 0x10 */ s32 mColor0; // RGBA: the alpha byte is at +0x13
+    /* 0x14 */ s32 mColor1;
+    /* 0x18 */ f32 (*mMatrix)[4];
+    /* 0x1C */ u8 mLayer, mSubLayer, mPaletteBank, field_1F, field_20, field_21, field_22, field_23, field_24,
+        field_25, mZCompare;
+    /* 0x28 */ s32 mZFunc;
+    /* 0x2C */ u8 mZUpdate, mAlphaUpdate, mAlphaRef;
+    /* 0x30 */ s32 mPlayerColor; // -1: none, else a player's color (0-3)
+    /* 0x34 */ s32 mBlendMode;
+    /* 0x38 */ s32 field_38;
 };
 struct ArrwResMgr {
     virtual void v0();
@@ -152,46 +154,50 @@ extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* pos, s32 
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 extern "C" void LightRenderer_DrawShadow(void* obj, u32 id, void* pos, GXColor color, f32 f);
 
-extern "C" void Arrw_Draw(char* p) {
-    if (*(u16*)(p + 0x94) == 3) {
+// Draws the arrow: its sprite on the TV (frame +0x268, faded by +0x234, blinking while the
+// +0x24c timer runs out, tinted with the owner's color in some modes), its GBA copy, and for
+// fire arrows (kind 2 and 4) a shadow while they still burn.
+extern "C" void Arrw_Draw(char* arrow) {
+    if (*(u16*)(arrow + 0x94) == 3) {
         return;
     }
-    if (*(s32*)(p + 0x24c) >= 0x32 || !(*(s32*)(p + 0x24c) & 2)) {
+    if (*(s32*)(arrow + 0x24c) >= 50 || !(*(s32*)(arrow + 0x24c) & 2)) {
         ArrwDrawParam prm;
         prm.reset();
-        prm.mIdx[0x13] = (s32)*(f32*)(p + 0x234);
-        prm.m4D = 1;
+        ((u8*)&prm.mColor0)[3] = (s32)*(f32*)(arrow + 0x234);
+        prm.mSubLayer = 1;
         if (fn_8022B160() == 1) {
-            switch (*(s32*)(p + 0x90)) {
+            switch (*(s32*)(arrow + 0x90)) {
             case 0:
-                prm.m60 = 0;
+                prm.mPlayerColor = 0;
                 break;
             case 1:
-                prm.m60 = 1;
+                prm.mPlayerColor = 1;
                 break;
             case 2:
-                prm.m60 = 2;
+                prm.mPlayerColor = 2;
                 break;
             case 3:
-                prm.m60 = 3;
+                prm.mPlayerColor = 3;
                 break;
             }
         }
-        s32 id = *(s32*)(p + 0x268) + 0x4c;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(ArrwResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sArrwSpriteFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, res, lbl_8053D7C0, lbl_8053D7C0, id, &prm);
+        s32 frame = *(s32*)(arrow + 0x268) + 0x4c;
+        if (*(s32*)(arrow + 4) < 8) {
+            void* sprites = (*(ArrwResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sArrwSpriteFile);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), arrow + 0xc, sprites, lbl_8053D7C0, lbl_8053D7C0, frame, &prm);
         }
-        s32 eff = 0x4c;
-        if ((*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 4) && *(s32*)(p + 0x230) == 0) {
-            eff = 0x2df;
+        s32 gbaFirstFrame = 0x4c;
+        if ((*(u16*)(arrow + 0x94) == 0 || *(u16*)(arrow + 0x94) == 4) && *(s32*)(arrow + 0x230) == 0) {
+            gbaFirstFrame = 0x2df;
         }
-        Actor_SyncSpriteToGba(*(u32*)(p + 0x198), *(u32*)(p + 4), p + 0xc, eff + *(s32*)(p + 0x268), 0, 2, -1, 0, 0, 0);
+        Actor_SyncSpriteToGba(*(u32*)(arrow + 0x198), *(u32*)(arrow + 4), arrow + 0xc,
+                              gbaFirstFrame + *(s32*)(arrow + 0x268), 0, 2, -1, 0, 0, 0);
     }
-    if ((*(u16*)(p + 0x94) == 2 || *(u16*)(p + 0x94) == 4) && *(s32*)(p + 0x230) != 4) {
-        u32 id = *(u32*)(p + 4);
-        JUtility::TColor color(0, 0, 0, 0x80);
-        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), id, p + 0xc, color, lbl_8053D7C4);
+    if ((*(u16*)(arrow + 0x94) == 2 || *(u16*)(arrow + 0x94) == 4) && *(s32*)(arrow + 0x230) != 4) {
+        u32 room = *(u32*)(arrow + 4);
+        JUtility::TColor shadowColor(0, 0, 0, 0x80);
+        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, arrow + 0xc, shadowColor, lbl_8053D7C4);
     }
 }
 
