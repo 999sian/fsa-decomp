@@ -70,24 +70,6 @@ static inline f32 enemyRandom() {
     return enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
 }
 
-// True for the kinds that home in on another player once thrown.
-static inline bool enemyIsHoming(s32 kind) {
-    switch (kind) {
-    case 0:
-    case 1:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-        return false;
-    case 2:
-    case 3:
-    case 8:
-        return true;
-    }
-    return false;
-}
-
 // True when the actor is outside its room by more than `margin`.
 static inline u8 enemyIsOutside(char* this_, f32 margin) {
     typedef u8 (*OutsideCheck)(void* pos, f32 margin, s32 room);
