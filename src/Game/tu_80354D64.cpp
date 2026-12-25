@@ -113,6 +113,8 @@ struct Mrta : public Actor {
     /* 0x2D0 */ s32 mSide;
     /* 0x2D4 */ JGeometry::TVec3f mRemaining;
     /* 0x2E0 */ void* mEmitter;
+
+    u8 isSlideDone() const { return mRemaining.isZero(); }
 };
 
 // Per-side player count at +0x244, given p + side * 4.
@@ -361,185 +363,179 @@ static inline u8 mrtaInside(const JGeometry::TBox2f& box, f32 x, f32 y) {
 }
 
 #pragma opt_common_subs on
-extern "C" void fn_803558A4(u8* p) {
-    s32 handle;
-    s32 room;
-    int scanIndex;
-    s32 hitIndex;
-    s32 filterIndex;
-    s32 accepted;
-    u8* player;
-    u8* record;
-    u8* order;
-    int loopIndex;
-    JGeometry::TVec3f* next;
+extern "C" void fn_803558A4(Mrta* this_) {
     JGeometry::TVec3f positions[4];
     JGeometry::TBox2f box;
     JGeometry::TVec3f current;
     JGeometry::TVec3f saved;
-    JGeometry::TVec3f delta;
-    JGeometry::TVec3f temp;
+    s32 carriers;
+    JGeometry::TVec3f* next;
 
-    box.set(*(JGeometry::TBox2f*)(p+0x80));
-    box.addPos(*(JGeometry::TVec2f*)(p+0xc));
-    switch(*(s32*)(p+0x230)) {
+    box.set(*(JGeometry::TBox2f*)&this_->field_7C.y);
+    box.addPos(*(JGeometry::TVec2f*)&this_->mPos);
+    switch (this_->mState) {
     case 0: {
-        fn_80239914((f32*)&box,*(s32*)(p+4),*(s32*)(p+0x198));
-        handle=*(s32*)(p+0x198);
-        room=*(s32*)(p+4);
-        u8* map=(u8*)fn_8020D58C();
-        fn_8020D8C0(map+4+map[0]*0x784,&box,room,handle);
-        fn_80354FE8((Mrta*)p);
-        if(!(((JGeometry::TVec3f*)(p+0x2d4))->isZero()!=0)) {
-            ((JGeometry::TVec3f*)(p+0xc))->add(*(JGeometry::TVec3f*)(p+0x3c));
-            ((JGeometry::TVec3f*)(p+0x2d4))->sub(*(JGeometry::TVec3f*)(p+0x3c));
-            if((u8)((JGeometry::TVec3f*)(p+0x2d4))->isZero()==1) {
-                ((JGeometry::TVec3f*)(p+0x3c))->z=0.0f;
-                ((JGeometry::TVec3f*)(p+0x3c))->y=0.0f;
-                ((JGeometry::TVec3f*)(p+0x3c))->x=0.0f;
-                u8* emitter=*(u8**)(p+0x2e0);
-                if(emitter) {
-                    *(u32*)(emitter+0xf4)|=1;
-                    *(s32*)(emitter+0x24)=1;
-                    *(void**)(p+0x2e0)=0;
+        fn_80239914((f32*)&box, this_->mRoom, this_->field_198);
+        s32 handle = this_->field_198;
+        s32 room = this_->mRoom;
+        u8* map = (u8*)fn_8020D58C();
+        fn_8020D8C0(map + 4 + map[0] * 0x784, &box, room, handle);
+        fn_80354FE8(this_);
+        if (!(this_->mRemaining.isZero() != 0)) {
+            ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
+            this_->mRemaining.sub(*(JGeometry::TVec3f*)&this_->mVel);
+            if ((u8)this_->mRemaining.isZero() == 1) {
+                ((JGeometry::TVec3f*)&this_->mVel)->zero();
+                u8* emitter = (u8*)this_->mEmitter;
+                if (emitter) {
+                    *(u32*)(emitter + 0xf4) |= 1;
+                    *(s32*)(emitter + 0x24) = 1;
+                    this_->mEmitter = 0;
                 }
-                p[0x2cc]=1;
-            } else {
-                u8* emitter=*(u8**)(p+0x2e0);
-                if(emitter) UpdateEmitterPosition(emitter,p+0xc,0,-2,1);
+                this_->mMoved = 1;
+            } else if (this_->mEmitter) {
+                UpdateEmitterPosition(this_->mEmitter, &this_->mPos, 0, -2, 1);
             }
         }
-        if(!(((JGeometry::TVec3f*)(p+0x2d4))->isZero()!=0) || *(s32*)(p+0x2c8)!=0) break;
-        *(s32*)(p+0x234)=-1;*(s32*)(p+0x238)=-1;*(s32*)(p+0x23c)=-1;*(s32*)(p+0x240)=-1;
-        *(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x24c)=0;*(s32*)(p+0x250)=0;
-        *(s32*)(p+0x2d0)=-1;
-        player=p;
-        for(scanIndex=0;scanIndex<4;scanIndex++,player+=4) {
-            if(Player_IsEnabled(scanIndex)) {
-                f32* loc=(f32*)GetPlayerPosition(scanIndex);
-                f32 x=loc[0],y=loc[1];
-                s32 direction=fn_80230CFC(scanIndex);
-                f32* offset=(f32*)((char*)mrtaSlideStep+direction*8);
-                x+=offset[0];y+=offset[1];
-                p[0x264+scanIndex]=fn_8022C004(scanIndex);
-                if(p[0x264+scanIndex]==1 && fn_8023E8F0(scanIndex)==1 && fn_8023188C(scanIndex)==1 && fn_802319B4(scanIndex,17)==1 && !fn_80234D94(scanIndex) && (u8)mrtaInside(box,x,y)==1) {
-                    *(s32*)(player+0x234)=direction;
-                    ++*(s32*)(p+0x244+*(s32*)(player+0x234)*4);
-                } else p[0x264+scanIndex]=0;
-                if(p[0x264+scanIndex]==1 && *(s32*)(p+0x2d0)==-1) {
-                    if(*(s32*)(p+0x2c0)==0) {
-                        if(*(s32*)(player+0x234)==0 || *(s32*)(player+0x234)==1) break;
+        if (!(this_->mRemaining.isZero() != 0) || this_->mKind != 0) break;
+        this_->mPlayerSides[0] = -1;
+        this_->mPlayerSides[1] = -1;
+        this_->mPlayerSides[2] = -1;
+        this_->mPlayerSides[3] = -1;
+        this_->mSideCounts[0] = 0;
+        this_->mSideCounts[1] = 0;
+        this_->mSideCounts[2] = 0;
+        this_->mSideCounts[3] = 0;
+        this_->mSide = -1;
+        for (s32 i = 0; i < 4; i++) {
+            if (Player_IsEnabled(i)) {
+                f32* loc = (f32*)GetPlayerPosition(i);
+                f32 x = loc[0];
+                f32 y = loc[1];
+                s32 side = fn_80230CFC(i);
+                x += mrtaSlideStep[side][0];
+                y += mrtaSlideStep[side][1];
+                this_->mTouching[i] = fn_8022C004(i);
+                if (this_->mTouching[i] == 1 && fn_8023E8F0(i) == 1 && fn_8023188C(i) == 1 &&
+                    fn_802319B4(i, 17) == 1 && !fn_80234D94(i) && (u8)mrtaInside(box, x, y) == 1) {
+                    this_->mPlayerSides[i] = side;
+                    this_->mSideCounts[this_->mPlayerSides[i]]++;
+                } else {
+                    this_->mTouching[i] = 0;
+                }
+                if (this_->mTouching[i] == 1 && this_->mSide == -1) {
+                    if (this_->mAxis == 0) {
+                        if (this_->mPlayerSides[i] == 0 || this_->mPlayerSides[i] == 1) break;
                     } else {
-                        if(*(s32*)(player+0x234)==2 || *(s32*)(player+0x234)==3) break;
+                        if (this_->mPlayerSides[i] == 2 || this_->mPlayerSides[i] == 3) break;
                     }
-                    s32 d=*(s32*)(player+0x234);
-                    if(*(s32*)(p+d*4+0x244)>=4) *(s32*)(p+0x2d0)=d;
+                    if (this_->mSideCounts[this_->mPlayerSides[i]] >= 4) {
+                        this_->mSide = this_->mPlayerSides[i];
+                    }
                 }
             }
         }
-        if(*(s32*)(p+0x2d0)==-1) break;
-        accepted=0;
-        if(mrtaSideCount(p+*(s32*)(p+0x2d0)*4)>=4) {
-            player=p;
-            for(filterIndex=0;filterIndex<4;filterIndex++,player+=4) {
-                if(*(s32*)(player+0x234)==*(s32*)(p+0x2d0) && !fn_8023E8F0(filterIndex)) {
-                    *(s32*)(player+0x234)=-1;
-                    --*(s32*)(p+*(s32*)(p+0x2d0)*4+0x244);
+        if (this_->mSide == -1) break;
+        carriers = 0;
+        if (this_->mSideCounts[this_->mSide] >= 4) {
+            for (s32 i = 0; i < 4; i++) {
+                if (this_->mPlayerSides[i] == this_->mSide && !fn_8023E8F0(i)) {
+                    this_->mPlayerSides[i] = -1;
+                    this_->mSideCounts[this_->mSide]--;
                 }
             }
         }
-        if(mrtaSideCount(p+*(s32*)(p+0x2d0)*4)>=4) {
-            record=p;
-            player=p;
-            order=p;
-            for(loopIndex=0;loopIndex<4;loopIndex++,player+=4,record+=0x14) {
-                *(JGeometry::TVec3f*)(record+0x26c)=*(JGeometry::TVec3f*)GetPlayerPosition(loopIndex);
-                *(s32*)(record+0x278)=fn_8022CAF8(loopIndex);
-                if(*(s32*)(player+0x234)==*(s32*)(p+0x2d0) && accepted<4) {
-                    if(fn_8022F9E4(loopIndex,*(s32*)(p+0x198),1,0)) {
-                        ++accepted;
-                        *(s32*)(order+0x254)=loopIndex;
-                        order+=4;
-                        if(accepted>=4) {
-                            if(((Actor*)p)->v13()>0) {
-                                ((Actor*)p)->v10(255,1);
-                                *(s32*)(p+0x230)=1;*(s32*)(p+0xb8)=0;
-                            }
+        if (this_->mSideCounts[this_->mSide] >= 4) {
+            for (s32 i = 0; i < 4; i++) {
+                this_->mRecords[i].mPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+                this_->mRecords[i].mPlayerState = fn_8022CAF8(i);
+                if (this_->mPlayerSides[i] == this_->mSide && carriers < 4) {
+                    if (fn_8022F9E4(i, this_->field_198, 1, 0)) {
+                        this_->mCarriers[carriers] = i;
+                        carriers++;
+                        if (carriers >= 4) {
+                            if (this_->v13() > 0) this_->v10(255, 1);
+                            this_->mState = 1;
+                            this_->field_B8 = 0;
                         }
                     }
-                } else *(s32*)(player+0x234)=-1;
+                } else {
+                    this_->mPlayerSides[i] = -1;
+                }
             }
         }
-        if(*(s32*)(p+0x230)==1) {
-            player=p;
-            for(loopIndex=0;loopIndex<4;loopIndex++,player+=0x14) {
-                if(isSamePlayerGroup(*(s32*)(p+0x254),loopIndex)==1 || isSamePlayerGroup(*(s32*)(p+0x258),loopIndex)==1)
-                    player[0x268]=0;
+        if (this_->mState == 1) {
+            for (s32 i = 0; i < 4; i++) {
+                if (isSamePlayerGroup(this_->mCarriers[0], i) == 1 || isSamePlayerGroup(this_->mCarriers[1], i) == 1) {
+                    this_->mRecords[i].mReleased = 0;
+                }
             }
         }
         break;
     }
     case 1:
-        if(p[0xc4]) {
-            player=p;
-            record=p;
-            next=positions;
-            for(loopIndex=0;loopIndex<4;loopIndex++,record+=0x14,player+=4) {
-                if(*(s32*)(player+0x234)==*(s32*)(p+0x2d0) && record[0x268]==0) {
-                    s32 state=fn_8022CAF8(loopIndex);
-                    if(*(s32*)(record+0x278)!=state) {fn_80230C6C(loopIndex);return;}
+        if (this_->field_C4) {
+            next = positions;
+            for (s32 i = 0; i < 4; i++) {
+                if (this_->mPlayerSides[i] == this_->mSide && this_->mRecords[i].mReleased == 0 &&
+                    this_->mRecords[i].mPlayerState != fn_8022CAF8(i)) {
+                    fn_80230C6C(i);
+                    return;
                 }
-                current=*(JGeometry::TVec3f*)GetPlayerPosition(loopIndex);
-                saved=*(JGeometry::TVec3f*)(record+0x26c);
-                if(!record[0x268]) {
-                    f32 x=current.x-saved.x,y=current.y-saved.y;
-                    f32 xSquared=x*x;
-                    f32 ySquared=y*y;
-                    if(JGeometry::TUtilf::sqrt(xSquared+ySquared)>lbl_805427A8) {
-                        temp=saved;
-                        temp.sub(current);
-                        delta=temp;
-                        fn_8023DFF4(loopIndex,delta);
+                current = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+                saved = this_->mRecords[i].mPos;
+                if (!this_->mRecords[i].mReleased) {
+                    f32 x = current.x - saved.x;
+                    f32 y = current.y - saved.y;
+                    f32 xSquared = x * x;
+                    f32 ySquared = y * y;
+                    if (JGeometry::TUtilf::sqrt(xSquared + ySquared) > 2.0f) {
+                        fn_8023DFF4(i, saved - current);
                     }
                 }
-                if(*(s32*)(player+0x234)==*(s32*)(p+0x2d0)) *next++=*(JGeometry::TVec3f*)fn_8023E7B0(loopIndex);
+                if (this_->mPlayerSides[i] == this_->mSide) {
+                    *next++ = *(JGeometry::TVec3f*)fn_8023E7B0(i);
+                }
             }
-            positions[0].add(positions[1]);
-            positions[0].add(positions[2]);
-            positions[0].add(positions[3]);
-            positions[0].scale(lbl_805427AC);
-            if(positions[0].z>0.0f) {
-                *(f32*)(p+0xc)=positions[0].x;
-                *(f32*)(p+0x10)=positions[0].y;
-                *(f32*)(p+0x14)=positions[0].z;
-                *(s32*)(p+4)=GetPlayerRoom(*(s32*)(p+0xc8));
+            for (s32 i = 1; i < 4; i++) {
+                positions[0] += positions[i];
+            }
+            positions[0] *= 0.25f;
+            if (positions[0].z > 0.0f) {
+                ((JGeometry::TVec3f*)&this_->mPos)->set(positions[0]);
+                this_->mRoom = GetPlayerRoom(this_->field_C8);
             }
         } else {
-            *(f32*)(p+0x44)+=lbl_805427B0;
-            ((JGeometry::TVec3f*)(p+0xc))->add(*(JGeometry::TVec3f*)(p+0x3c));
-            if(*(f32*)(p+0x14)<0.0f || fn_801F2618((Actor*)p,0,0)) {
-                if(*(f32*)(p+0x14)<0.0f) {
-                    if(getMapTileId(p+0xc,*(s32*)(p+4))==0x90) fn_802A381C(lbl_8053AC98,p+0xc,*(s32*)(p+4),0x91);
-                    else if(getMapTileId(p+0xc,*(s32*)(p+4))==0x91) fn_802A381C(lbl_8053AC98,p+0xc,*(s32*)(p+4),0x92);
+            this_->mVel.z += -0.15f;
+            ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
+            if (this_->mPos.z < 0.0f || fn_801F2618(this_, 0, 0)) {
+                if (this_->mPos.z < 0.0f) {
+                    if (getMapTileId(&this_->mPos, this_->mRoom) == 0x90) {
+                        fn_802A381C(lbl_8053AC98, &this_->mPos, this_->mRoom, 0x91);
+                    } else if (getMapTileId(&this_->mPos, this_->mRoom) == 0x91) {
+                        fn_802A381C(lbl_8053AC98, &this_->mPos, this_->mRoom, 0x92);
+                    }
                 }
-                *(s32*)(p+0x230)=2;
+                this_->mState = 2;
             } else {
-                s32 mask=fn_801F2740(p,-1);
-                u8 hit=0;
-                if(mask>0) {
-                    player=p;
-                    for(hitIndex=0;hitIndex<4;hitIndex++,player+=4) {
-                        if(*(s32*)(player+0x234)!=*(s32*)(p+0x2d0) && (s32)(mask&(1<<hitIndex))>0 &&
-                           !isSamePlayerGroup(*(s32*)(p+0x254),hitIndex) && !isSamePlayerGroup(*(s32*)(p+0x258),hitIndex)) {
-                            HitPlayerGroup(hitIndex,0,p+0xc,5);hit=1;
+                s32 mask = fn_801F2740(this_, -1);
+                u8 hit = 0;
+                if (mask > 0) {
+                    for (s32 i = 0; i < 4; i++) {
+                        if (this_->mPlayerSides[i] != this_->mSide && (s32)(mask & (1 << i)) > 0 &&
+                            !isSamePlayerGroup(this_->mCarriers[0], i) && !isSamePlayerGroup(this_->mCarriers[1], i)) {
+                            HitPlayerGroup(i, 0, &this_->mPos, 5);
+                            hit = 1;
                         }
                     }
                 }
-                if(hit==1 || fn_801F2B20(p,0)) *(s32*)(p+0x230)=2;
+                if (hit == 1 || fn_801F2B20(this_, 0)) this_->mState = 2;
             }
         }
         break;
-    case 2: ((Actor*)p)->v07();break;
+    case 2:
+        this_->v07();
+        break;
     }
 }
 #pragma opt_common_subs off
