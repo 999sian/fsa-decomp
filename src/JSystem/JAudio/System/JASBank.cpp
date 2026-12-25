@@ -9,20 +9,22 @@ template <>
 JASMemPool_MultiThreaded<JASChannel> JASPoolAllocObject_MultiThreaded<JASChannel>::memPool_;
 #endif
 
-JASChannel *JASBank::noteOn(const JASBank *pBnk, int instId, u8 param_2, u8 vel, u16 prio,
-                         JASChannel::Callback cb,
-                         void *param_6) {
+// Starts a note: ids from 0xF0 are oscillator notes; otherwise looks up the bank instrument's wave
+// for the key and velocity, sets up a new channel from it and plays it. Returns the channel or NULL.
+JASChannel *JASBank::noteOn(const JASBank *bank, int instId, u8 key, u8 velocity, u16 priority,
+                         JASChannel::Callback callback,
+                         void *callbackData) {
     if (instId >= 0xf0) {
-        return noteOnOsc(instId - 0xf0, param_2, vel, prio, cb, param_6);
+        return noteOnOsc(instId - 0xf0, key, velocity, priority, callback, callbackData);
     }
-    if (!pBnk) {
+    if (!bank) {
         return NULL;
     }
     JASInstParam instParam;
-    if (!pBnk->getInstParam(instId, param_2, vel, &instParam)) {
+    if (!bank->getInstParam(instId, key, velocity, &instParam)) {
         return NULL;
     }
-    JASWaveBank *waveBank = pBnk->getWaveBank();
+    JASWaveBank *waveBank = bank->getWaveBank();
     if (!waveBank) {
         return NULL;
     }
@@ -38,25 +40,25 @@ JASChannel *JASBank::noteOn(const JASBank *pBnk, int instId, u8 param_2, u8 vel,
     if (!wavePtr) {
         return NULL;
     }
-    
-    JASChannel *channel = new JASChannel(cb, param_6);
+
+    JASChannel *channel = new JASChannel(callback, callbackData);
     if (!channel) {
         return NULL;
     }
 
-    channel->setPriority(prio);
+    channel->setPriority(priority);
     channel->mWaveData.mInfo = *waveInfo;
     channel->mWaveData.mPtr = wavePtr;
     channel->mWaveData._0 = instParam._14;
-    channel->setBankDisposeID(pBnk);
+    channel->setBankDisposeID(bank);
     channel->setInitPitch(instParam.mPitch * (waveInfo->_04 / JASDriver::getDacRate()));
-    
+
     if (instParam._24 == 0) {
-        channel->setKey(param_2 - waveInfo->_01);
+        channel->setKey(key - waveInfo->_01);
     }
 
     channel->setInitVolume(instParam.mVolume);
-    channel->setVelocity(vel);
+    channel->setVelocity(velocity);
     channel->setInitPan(instParam.mPan);
     channel->setInitFxmix(instParam.mFxMix);
     channel->setInitDolby(instParam.mDolby);
