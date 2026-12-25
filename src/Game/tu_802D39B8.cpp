@@ -1794,11 +1794,8 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         char buf[32];
         tag=0x42202020;
         sprintf(buf,lbl_8046E820,(char*)data,roomNo/10,roomNo%10);
-        s32 c,b,a;
-        a=((char*)data)[0]-0x20;
-        b=((char*)data)[1]-0x20;
-        c=((char*)data)[2];
-        a <<= 16; b <<= 8; a += b; a += c; tag += a - 0x20;
+        char* name=(char*)data;
+        tag += ((name[0]-0x20)<<16) + ((name[1]-0x20)<<8) + (name[2]-0x20);
         data=fn_804032E8(tag,buf);
         count=0;
         s32 ids[1025];
@@ -1824,9 +1821,9 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
                 if (id==0x20202020) break;
                 u8 layer=rec->layer;
                 param=(u32)rec->param[0]<<24|(u32)rec->param[1]<<16|(u32)rec->param[2]<<8|(u32)rec->param[3];
-                u8 y;
-                u8 x;
-                x=rec->x;y=rec->y;
+                u16 y=0;
+                u16 x=0;
+                x|=rec->x;y|=rec->y;
                 offset+=11;
                 bool first=false;
                 for (s32 j=0;j<6;j++) {
