@@ -870,7 +870,8 @@ static inline void key0LinkHome(char* p) {
 static inline void key0LinkHome2(char* p) {
     u32 packed = key0PackHome(p);
     if (!fn_802DCD0C(fn_802D6A9C())) {
-        packed |= key0MgrBits();
+        u32 x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
     } else {
         packed = *(u16*)(p + 0x2aa) << 8;
     }
@@ -1463,7 +1464,7 @@ extern "C" void fn_802C4498(char* p) {
         *(s32*)(p + 0x240) = 4;
         Actor_CreateByID(GetActorPool(), 0x53454e32, *(s32*)(p + 4), p + 0xc, 0x3c00, -1, -1);
         fn_801F355C(p);
-        key0LinkHome(p);
+        key0LinkHome2(p);
         break;
     case 2: {
         Key_RideLift((u8*)p);
