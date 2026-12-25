@@ -2993,7 +2993,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		u8* p = self;
 		const u64* row;
 		u8* q;
-		for (n = 0; n < 8; n++, p += 0x14, rows += 3) {
+		for (s32 n = 0; n < 8; n++, p += 0x14, rows += 3) {
 			q = p;
 			row = rows;
 			for (s32 j = 0; j < 3; j++, q += 4, row++) {
