@@ -435,6 +435,13 @@ static inline void* dmtwSpawn(u32 room, const JGeometry::TVec3<f32>& pos, s32 id
 }
 static inline void dmtwSpawnRings(char* p) {
     u16 id2; u16 id1; char* records; u16 id0; s32 i;
+    i=0;
+    char* q=p;
+    for (;i<4;q+=4,++i) {
+        {u8* e=*(u8**)(q+0x358); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x358)=0;}}
+        {u8* e=*(u8**)(q+0x368); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x368)=0;}}
+        {u8* e=*(u8**)(q+0x378); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x378)=0;}}
+    }
     records=p; i=0; id0=0x461; id1=0x462; id2=0x463;
     for (;i<4;i++,id0+=3,records+=4,id1+=3,id2+=3) {
         *(void**)(records+0x388)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id0,1,2,0,0,1,1.0f);
