@@ -3119,6 +3119,19 @@ extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
 extern void* lbl_8053AD30;
+static inline u32 getSaveRoomFlags() {
+    return *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28);
+}
+static inline void setRoomBits131F7(char* p, u8 bits) {
+    *(u8*)(p + 0x131F7) |= bits;
+}
+static inline void clearRoomTile(char* p, int i, u8 value) {
+    int plane = i + 0x131DF;
+    for (int k = 0; k < 8; k++) {
+        ((u16*)(p + 0x131B8 + i * 2))[k] = value;
+        (&p[plane])[k] = value;
+    }
+}
 extern "C" void fn_802DD808(char* p) {
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
     fn_802DEE2C();
@@ -3156,8 +3169,8 @@ extern "C" void fn_802DD808(char* p) {
     } else {
         v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
     }
-    u32 t = v == 1;
-    if (t == 1) {
+    u32 enabled = v == 1;
+    if (enabled == 1) {
         u8 v2;
         if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
             v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
