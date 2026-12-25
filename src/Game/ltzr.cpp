@@ -152,46 +152,6 @@ extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans) {
     m[1][3] = trans.y;
     m[2][3] = trans.z;
 }
-#else
-extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans) {
-    f32 s2, s1, s0;
-    f32 sx, sy, sz, cx, cy;
-    f32 cxsz, cxcz;
-    f32 cz;
-    sx = sin(rot[0]);
-    sy = sin(rot[1]);
-    sz = sin(rot[2]);
-    cx = cos(rot[0]);
-    cy = cos(rot[1]);
-    cz = cos(rot[2]);
-    s0 = scale[0];
-    s1 = scale[1];
-    s2 = scale[2];
-    f32 cysz = cy * sz;
-    f32 cycz = cy * cz;
-    f32 sxcy = sx * cy;
-    f32 sxsy = sx * sy;
-    cxsz = cx * sz;
-    cxcz = cx * cz;
-    f32 sxsz = sx * sz;
-    f32 sxcz = sx * cz;
-    f32 t2, t1, t0;
-    t0 = trans[0];
-    t1 = trans[1];
-    t2 = trans[2];
-    m[0][0] = s0 * cycz;
-    m[1][0] = s0 * cysz;
-    m[2][0] = s0 * -sy;
-    m[0][1] = s1 * (sxsy * cz - cxsz);
-    m[1][1] = s1 * (sxsy * sz + cxcz);
-    m[2][1] = s1 * sxcy;
-    m[0][2] = s2 * (cxcz * sy + sxsz);
-    m[1][2] = s2 * (cxsz * sy - sxcz);
-    m[2][2] = s2 * (cx * cy);
-    m[0][3] = t0;
-    m[1][3] = t1;
-    m[2][3] = t2;
-}
 #endif
 
 extern "C" void fn_802399D8(s32, f32*, s32, u32);
