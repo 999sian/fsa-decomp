@@ -255,6 +255,9 @@ void J3DMaterial::makeDisplayList_private(J3DDisplayListObj* obj)
 /**
  * @note Address: 0x800628EC
  * @note Size: 0x2F8
+ *
+ * Builds this material's display list into the current material packet,
+ * unless that packet is locked.
  */
 void J3DMaterial::makeDisplayList()
 {
