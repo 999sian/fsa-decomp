@@ -405,7 +405,7 @@ extern "C" void fn_803939E0(SCRE* this_) {
     }
 }
 
-// ---- fn_80393BF4: init
+// ---- SCRE_Init: init
 struct SCRE_Save { u8 pad[0x1f4]; u16 arr[4]; };
 extern SCRE_Save lbl_80529DEC;
 extern u8* lbl_8053AAF8;
@@ -451,7 +451,7 @@ struct SCRE2 {
 };
 
 #pragma opt_propagation off
-extern "C" void fn_80393BF4(SCRE2* arg) {
+extern "C" void SCRE_Init(SCRE2* arg) {
     s32 mode;
     u16* tbl;
     SCRE2* __restrict this_ = arg;
