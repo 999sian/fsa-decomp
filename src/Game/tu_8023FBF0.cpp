@@ -5157,7 +5157,8 @@ void fn_80252F80(char* p, const JGeometry::TVec3<f32>& pos, s32 a, s32 b, u8 c) 
 void EmptyHook_80252FBC(void) {}
 
 extern "C" void fn_8030BD3C(void*, s32);
-extern const f32 lbl_8054004C, lbl_80540048, lbl_80540080, lbl_8054008C, lbl_80540090;
+extern const f32 lbl_8054004C, lbl_80540048, lbl_8054008C, lbl_80540090;
+extern f32 lbl_80540080;
 extern "C" void Player_GetFormationTarget(char*, JGeometry::TVec3<f32>*);
 extern "C" void fn_8027F854(char*, JGeometry::TVec3<f32>*, s32);
 extern "C" const JGeometry::TVec2<f32>& fn_8022DFD4(int);
