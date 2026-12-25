@@ -498,16 +498,18 @@ extern "C" void fn_8016B0B0(u8* self) {
 
 // Texture-space centre and half size of the visible screen area.
 static inline void screenTexRect(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
-    const u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
-    const u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
-    const u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+    const u8* __restrict screen = *(u8**)(lbl_8053AB10 + 0x20);
+    const u8* __restrict camera = *(u8**)(lbl_8053AB10 + 0x24);
+    const u8* __restrict mode = *(u8**)(sManager__8JUTVideo + 4);
     f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
     f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
     f32 k = 1.0f / *(f32*)(camera + 0x858);
-    f32 w = k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4)));
-    f32 h = k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6)));
-    pos.set(-*(f32*)(camera + 0x10) * sx, -*(f32*)(camera + 0x20) * sy, 0.0f);
-    size.set(w, h, 0.0f);
+    pos.x = -*(f32*)(camera + 0x10) * sx;
+    pos.y = -*(f32*)(camera + 0x20) * sy;
+    pos.z = 0.0f;
+    size.x = k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4)));
+    size.y = k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6)));
+    size.z = 0.0f;
 }
 
 #pragma opt_propagation off
@@ -716,10 +718,10 @@ extern "C" void fn_8016B910(u8* self) {
     }
     tu16B_drawQuad(fw, fh, pos, size);
 }
-#pragma opt_propagation reset
+#pragma opt_propagation off
 extern "C" void fn_8016C2FC(u8* self) {
     extern f32 lbl_8053D980;
-    extern f32 lbl_8053D984;
+    extern const f32 lbl_8053D984;
     extern const f32 lbl_8053D99C;
     extern const f32 lbl_8053D9A0;
     extern const f32 lbl_8053D9A4;
@@ -727,58 +729,27 @@ extern "C" void fn_8016C2FC(u8* self) {
     extern const u32 lbl_8053D918;
     extern const u32 lbl_8053D91C;
     extern const u32 lbl_8053D920;
-    if (self[0x1C8] == 0 || *(void**)(self + 0x104) == 0) return;
+    if (self[0x1C8] == 0) return;
+    if (*(void**)(self + 0x104) == 0) return;
+    JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> size;
-    f32 fw, fh;
-    f32 cx, cy;
-    f32 sx, sy, k;
-    const u8* __restrict screen;
-    const u8* __restrict camera;
-    const u8* __restrict mode;
+    u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+    f32 fw = (f32)(int)*(u16*)(mode + 4);
+    f32 fh = (f32)(int)*(u16*)(mode + 6);
 
-    screen = *(u8**)(lbl_8053AB10 + 0x20);
-    camera = *(u8**)(lbl_8053AB10 + 0x24);
-    mode = *(u8**)(sManager__8JUTVideo + 4);
-    fw = (f32)(int)*(u16*)(mode + 4);
-    fh = (f32)(int)*(u16*)(mode + 6);
-    sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-    k = lbl_8053D93C / *(f32*)(camera + 0x858);
-    cx = -*(f32*)(camera + 0x10) * sx;
-    cy = -*(f32*)(camera + 0x20) * sy;
-    size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
-    size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
-    size.z = lbl_8053D944;
-    size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
+    screenTexRect(pos, size);
+    size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, 1.5f, lbl_8053D9AC));
     fn_8013B460(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
     load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0x104), 0);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(lbl_8053D944, lbl_8053D944, lbl_8053D944);
-    GXTexCoord2f32(cx - size.x, cy - size.y);
-    GXPosition3f32(fw, lbl_8053D944, lbl_8053D944);
-    GXTexCoord2f32(cx + size.x, cy - size.y);
-    GXPosition3f32(fw, fh, lbl_8053D944);
-    GXTexCoord2f32(cx + size.x, cy + size.y);
-    GXPosition3f32(lbl_8053D944, fh, lbl_8053D944);
-    GXTexCoord2f32(cx - size.x, cy + size.y);
+    tu16B_drawQuad(fw, fh, pos, size);
 
     {
-        screen = *(u8**)(lbl_8053AB10 + 0x20);
-        camera = *(u8**)(lbl_8053AB10 + 0x24);
-        mode = *(u8**)(sManager__8JUTVideo + 4);
         f32 offset = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-        sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-        sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-        k = lbl_8053D93C / *(f32*)(camera + 0x858);
-        cx = -*(f32*)(camera + 0x10) * sx;
-        cy = -*(f32*)(camera + 0x20) * sy;
-        size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
-        size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
-        size.z = lbl_8053D944;
-        cx -= offset;
-        cy -= offset;
+        screenTexRect(pos, size);
+        pos.x -= offset;
+        pos.y -= offset;
         size.mul(JGeometry::TVec3<f32>(lbl_8053D984, lbl_8053D99C, lbl_8053D984));
     }
     fn_8013B460(lbl_8053AB10);
@@ -788,74 +759,31 @@ extern "C" void fn_8016C2FC(u8* self) {
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D918);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetZCompLoc(GX_FALSE);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(lbl_8053D944, lbl_8053D944, lbl_8053D944);
-    GXTexCoord2f32(cx - size.x, cy - size.y);
-    GXPosition3f32(fw, lbl_8053D944, lbl_8053D944);
-    GXTexCoord2f32(cx + size.x, cy - size.y);
-    GXPosition3f32(fw, fh, lbl_8053D944);
-    GXTexCoord2f32(cx + size.x, cy + size.y);
-    GXPosition3f32(lbl_8053D944, fh, lbl_8053D944);
-    GXTexCoord2f32(cx - size.x, cy + size.y);
+    tu16B_drawQuad(fw, fh, pos, size);
 
     {
-        screen = *(u8**)(lbl_8053AB10 + 0x20);
-        camera = *(u8**)(lbl_8053AB10 + 0x24);
-        mode = *(u8**)(sManager__8JUTVideo + 4);
         f32 offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
         f32 offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
-        sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-        sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-        k = lbl_8053D93C / *(f32*)(camera + 0x858);
-        cx = -*(f32*)(camera + 0x10) * sx;
-        cy = -*(f32*)(camera + 0x20) * sy;
-        size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
-        size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
-        size.z = lbl_8053D944;
-        cx -= offX;
-        cy -= offY;
+        screenTexRect(pos, size);
+        pos.x -= offX;
+        pos.y -= offY;
         size.mul(JGeometry::TVec3<f32>(lbl_8053D9A0, lbl_8053D9A4, lbl_8053D9A0));
     }
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D91C);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(lbl_8053D944, lbl_8053D944, lbl_8053D944);
-    GXTexCoord2f32(cx - size.x, cy - size.y);
-    GXPosition3f32(fw, lbl_8053D944, lbl_8053D944);
-    GXTexCoord2f32(cx + size.x, cy - size.y);
-    GXPosition3f32(fw, fh, lbl_8053D944);
-    GXTexCoord2f32(cx + size.x, cy + size.y);
-    GXPosition3f32(lbl_8053D944, fh, lbl_8053D944);
-    GXTexCoord2f32(cx - size.x, cy + size.y);
+    tu16B_drawQuad(fw, fh, pos, size);
 
     {
-        screen = *(u8**)(lbl_8053AB10 + 0x20);
-        camera = *(u8**)(lbl_8053AB10 + 0x24);
-        mode = *(u8**)(sManager__8JUTVideo + 4);
         f32 offX = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
-        sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-        sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-        k = lbl_8053D93C / *(f32*)(camera + 0x858);
-        cx = -*(f32*)(camera + 0x10) * sx;
-        cy = -*(f32*)(camera + 0x20) * sy;
-        size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
-        size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
-        size.z = lbl_8053D944;
-        cx -= offX;
-        cy -= lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
-        size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
+        screenTexRect(pos, size);
+        f32 offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+        pos.x -= offX;
+        pos.y -= offY;
+        size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, 1.5f, lbl_8053D9AC));
     }
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D920);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(lbl_8053D944, lbl_8053D944, lbl_8053D944);
-    GXTexCoord2f32(cx - size.x, cy - size.y);
-    GXPosition3f32(fw, lbl_8053D944, lbl_8053D944);
-    GXTexCoord2f32(cx + size.x, cy - size.y);
-    GXPosition3f32(fw, fh, lbl_8053D944);
-    GXTexCoord2f32(cx + size.x, cy + size.y);
-    GXPosition3f32(lbl_8053D944, fh, lbl_8053D944);
-    GXTexCoord2f32(cx - size.x, cy + size.y);
+    tu16B_drawQuad(fw, fh, pos, size);
 }
-
+#pragma opt_propagation reset
 extern const f32 lbl_8053D9AC;
 extern const f32 lbl_8053D9B0;
 extern const f32 lbl_8053D9B4;
