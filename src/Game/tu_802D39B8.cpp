@@ -2251,6 +2251,15 @@ static inline void setRoomFlags1048(int y, int x, int index, u64 flags) {
 #define CSF_NEST4(D, I) for (D = 0; I < 10; I++) { for (int j = 0; j < 10; j++) { \
         for (int k = 0; k < 32; k++) { setRoomFlag3548(I, j, k, 0); setRoomFlag6768(I, j, k, 0); } \
         for (int k = 0; k < 256; k++) { roomArrays()->values9968[I][j][k] = 0; } } }
+#define CSF_N2V(name, N2) static inline void name() { int a; CSF_NEST1(a, a) N2 CSF_NEST3(a, a) CSF_NEST4(int d, d) }
+CSF_N2V(ycsf0, for (int b = 0; b < 8; b++) { for (int j = 0; j < 64; j++) { roomArrays()->values2948[b][j] = 0; } })
+CSF_N2V(ycsf1, for (int b = 0; b < 8; b++) { for (int j = 0; j < 64; j++) { setRoomValue2948(b, j, (u16)0); } })
+CSF_N2V(ycsf2, for (int b = 0; b < 8; b++) { u16* row = roomArrays()->values2948[b]; for (int j = 0; j < 64; j++) { row[j] = 0; } })
+CSF_N2V(ycsf3, for (int b = 0; b < 8; b++) { for (int j = 0; j < 64; j++) { *roomValueColumn(b * 64 + j) = 0; } })
+CSF_N2V(ycsf4, for (int b = 0; b < 8; b++) { for (int j = 0; j < 64; j++) { roomArrays()->values2948[0][b * 64 + j] = 0; } })
+CSF_N2V(ycsf5, for (int b = 0; b < 8; b++) { int j; for (j = 0; j < 64; j++) { setRoomValue2948(b, j, 0); } })
+CSF_N2V(ycsf6, for (u32 b = 0; b < 8; b++) { for (int j = 0; j < 64; j++) { setRoomValue2948(b, j, 0); } })
+CSF_N2V(ycsf7, for (int b = 0; b < 8; b++) { for (u32 j = 0; j < 64; j++) { setRoomValue2948(b, j, 0); } })
 static inline void xcsf0() { CSF_NEST1(int a, a) CSF_NEST2(int b, b) CSF_NEST3(int c, c) CSF_NEST4(int d, d) }
 static inline void xcsf1() { int a; CSF_NEST1(a, a) CSF_NEST2(a, a) CSF_NEST3(int c, c) CSF_NEST4(int d, d) }
 static inline void xcsf2() { CSF_NEST1(int a, a) int b; CSF_NEST2(b, b) CSF_NEST3(b, b) CSF_NEST4(int d, d) }
