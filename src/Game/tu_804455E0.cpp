@@ -211,16 +211,13 @@ extern "C" void* fn_804461D0(fn_804461D0_Self* self) {
     lbl_8053AEF8 = (u8*)self;
     self->screen = new J2DScreen();
     self->screen->setPriority(lbl_80490020, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
-    fn_804461D0_Self* q = self;
     for (int i = 0; i < 4; i++) {
-        const u64* row = &lbl_8048FC08[i * 24];
-        q->a[0] = NewPaneState();
-        PaneState_Init(q->a[0], self->screen->search(row[1]));
-        q->b[0] = NewPaneState();
-        PaneState_Init(q->b[0], self->screen->search(row[8]));
-        q->c[0] = NewPaneState();
-        PaneState_Init(q->c[0], self->screen->search(row[23]));
-        q = (fn_804461D0_Self*)((u8*)q + 4);
+        self->a[i] = new PaneState();
+        PaneState_Init(self->a[i], self->screen->search(lbl_8048FC08[i * 24 + 1]));
+        self->b[i] = new PaneState();
+        PaneState_Init(self->b[i], self->screen->search(lbl_8048FC08[i * 24 + 8]));
+        self->c[i] = new PaneState();
+        PaneState_Init(self->c[i], self->screen->search(lbl_8048FC08[i * 24 + 23]));
     }
     self->d[0] = 0;
     self->e[0] = 0;
