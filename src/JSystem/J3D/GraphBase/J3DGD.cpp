@@ -415,17 +415,18 @@ void J3DGDSetTexTlut(GXTexMapID id, u32 addr, GXTlutFmt fmt)
 	J3DGDWriteBPCmd(((addr - 0x80000) >> 9) | fmt << 10 | J3DGDTexTlutIds[id] << 24);
 }
 
-/**
- * @note Address: 0x80075C70
- * @note Size: 0x2C8
- */
-void J3DGDLoadTlut(void* tex, u32 addr, GXTlutSize size)
+// Writes the BP commands that load a palette (TLUT) from main memory `tlut` into
+// TMEM at `tmemAddr` (GX_LoadTlut as display-list data), bracketed by a
+// mask + flush of the texture cache.
+void J3DGDLoadTlut(void* tlut, u32 tmemAddr, GXTlutSize size)
 {
+	// BP mask register (0xFE): next write only touches bits 8-23; then 0x0F flush.
 	J3DGDWriteBPCmd(0xFFFF00 | 0xFE << 24);
 	J3DGDWriteBPCmd(0x0F << 24);
 
-	J3DGDWriteBPCmd((OSCachedToPhysical(tex) >> 5) | 0x64 << 24);
-	J3DGDWriteBPCmd(((addr - 0x80000) >> 9) | size << 10 | 0x65 << 24);
+	// BP_LOADTLUT0 (0x64): source address; BP_LOADTLUT1 (0x65): TMEM offset and size.
+	J3DGDWriteBPCmd((OSCachedToPhysical(tlut) >> 5) | 0x64 << 24);
+	J3DGDWriteBPCmd(((tmemAddr - 0x80000) >> 9) | size << 10 | 0x65 << 24);
 
 	J3DGDWriteBPCmd(0xFFFF00 | 0xFE << 24);
 	J3DGDWriteBPCmd(0x0F << 24);
