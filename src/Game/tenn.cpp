@@ -1050,6 +1050,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 TENN(0x25c) = 500;
             }
             s32 k;
+            s32 best;
             best = -1;
             bestIdx = -1;
             for (k = 0; k < 4; k++) {
@@ -1127,8 +1128,8 @@ extern "C" void fn_801A17B8(void* this_) {
             p->emitters[0] = SpawnParticleEffect(TENN(0x4), &pos2, 0x565, 0, 1, 0, 0, 1, lbl_8053E58C);
         }
         fn_801F6884(GetActorPool());
-        s32 kind;
         s32 rupee;
+        s32 kind;
         s32 tries;
         s32 amount;
         tries = 0;
