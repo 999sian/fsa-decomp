@@ -739,7 +739,7 @@ extern "C" void fn_8034C358(void) {
 
 // Initialises an NWOK actor: clears its state and per-player records, snaps it to the centre of its
 // 16-unit tile, faces it towards a nearby player (or a default way), and picks its resource and message by kind.
-extern "C" void fn_8034C464(NwokActor* self) {
+extern "C" void Nwok_Init(NwokActor* self) {
     self->mState = 0;
     self->field_B0 = 0x1000;
     self->field_3C.x = 0.0f;
