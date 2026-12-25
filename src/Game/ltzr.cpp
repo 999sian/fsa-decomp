@@ -41,11 +41,7 @@ struct LtzrVec {
     f32 x, y, z;
 };
 #define LTZR_VEC_BY_VALUE 1
-#if LTZR_VEC_BY_VALUE
 extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans);
-#else
-extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans);
-#endif
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" u8 fn_80233E40(s32);
 extern "C" f32* GetPlayerPosition(s32);
