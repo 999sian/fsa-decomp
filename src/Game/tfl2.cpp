@@ -338,8 +338,6 @@ static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
                          lbl_80541454+*(f32*)(p+0x10),lbl_80541440);
  SpawnParticleEffect(*(u32*)(p+4),&v,id,mode,0,0,0,1,lbl_80541444);
 }
-#pragma opt_common_subs off
-#pragma opt_propagation on
 extern "C" void fn_802F25C0(u8* p) {
 s32 ball, i;
 f32 y,x,ry;
