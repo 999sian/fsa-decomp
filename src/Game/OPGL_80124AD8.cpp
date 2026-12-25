@@ -161,7 +161,7 @@ extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_80121F34(void*);
 extern "C" void fn_801F6884(void*);
-extern "C" void fn_80121764(void*);
+extern "C" void HideLimitMarkers(void*);
 extern "C" void fn_80121ABC(void*);
 extern "C" void fn_80121D68(void*);
 extern "C" void fn_801220C4(void*);
@@ -235,11 +235,11 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
         break;
     case 11:
         fn_801F6884(GetActorPool());
-        fn_80121764(p);
+        HideLimitMarkers(p);
         break;
     case 12:
         AnmSeqCtrl_SetSeq(p + 0x230, 2, 2, 0);
-        fn_80121764(p);
+        HideLimitMarkers(p);
         fn_80121ABC(p);
         *(u8*)(p + 0x333) = 1;
         break;

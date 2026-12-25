@@ -300,7 +300,7 @@ extern "C" s32 fn_801216D0(void*, s32 player) {
   return -1;
 }
 
-extern "C" void fn_80121764(u8* self) {
+extern "C" void HideLimitMarkers(u8* self) {
     if (self[0x332]) {
         for (s32 i = 0; i < ((CompanionSlots*)self)->count; ++i) {
             u8* actor = ActorPool_GetByHandle(GetActorPool(), ((CompanionSlots*)self)->handles[i]);
