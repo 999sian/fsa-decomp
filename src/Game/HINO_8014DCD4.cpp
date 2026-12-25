@@ -32,6 +32,14 @@ struct HinoRandom {
 struct HinoGame { u8 pad[0xb4]; HinoRandom rnd; };
 extern HinoGame* lbl_8053AAF8;
 
+// Same draw as HinoRandom::get_ufloat_1, written with a bit-cast temporary.
+static inline f32 hinoRandF() {
+    HinoRandom* r = &lbl_8053AAF8->rnd;
+    r->seed = r->seed * 0x19660d + 0x3c6ef35f;
+    u32 bits = (r->seed >> 9) | 0x3f800000u;
+    return *(f32*)&bits - lbl_8053D1D0;
+}
+
 struct HinoRect {
     f32 x0;
     f32 y0;
@@ -269,7 +277,6 @@ extern "C" void fn_8014DD14(HinoActor* self) {
     u8 blocked;
     s32 dead;
     s32 base;
-
     pos = self->mPos;
     dir = 0;
     dist = 0.0f;
