@@ -1218,12 +1218,10 @@ extern "C" void fn_8037EB4C() {
             w = s * *(f32*)(q + 0xb8);
             h = s * *(f32*)(q + 0xbc);
             if (sub[0x24]) {
-                f32 hw = 0.5f * w;
-                f32 hh = 0.5f * h;
-                fn_8043DF8C(lbl_8053AED0, POS(i).x - hw, POS(i).y - hh);
-                fn_8043DF8C(lbl_8053AED0, POS(i).x - -hw, POS(i).y - hh);
-                fn_8043DF8C(lbl_8053AED0, POS(i).x - hw, POS(i).y - -hh);
-                fn_8043DF8C(lbl_8053AED0, POS(i).x - -hw, POS(i).y - -hh);
+                fn_8043DF8C(lbl_8053AED0, POS(i).x - 0.5f * w, POS(i).y - 0.5f * h);
+                fn_8043DF8C(lbl_8053AED0, POS(i).x - -(0.5f * w), POS(i).y - 0.5f * h);
+                fn_8043DF8C(lbl_8053AED0, POS(i).x - 0.5f * w, POS(i).y - -(0.5f * h));
+                fn_8043DF8C(lbl_8053AED0, POS(i).x - -(0.5f * w), POS(i).y - -(0.5f * h));
             }
         }
     };
