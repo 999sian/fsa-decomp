@@ -674,7 +674,7 @@ struct GnmaActor {
 
 // GNMA init: sets its hit boxes, clears its state, picks a random variant and sets up the small or big
 // kind from the spawn parameter; the first big one alive starts its music.
-extern "C" void fn_801AC3F0(char* this_) {
+extern "C" void Gnma_Init(char* this_) {
     GnmaActor* gnma = (GnmaActor*)this_;
     gnma->mHitBox[0][0] = lbl_8053E7B0;
     gnma->mHitBox[0][1] = lbl_8053E7C0;
