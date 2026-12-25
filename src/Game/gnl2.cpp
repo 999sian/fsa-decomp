@@ -143,6 +143,13 @@ extern const f32 lbl_805411EC;
 extern const f32 lbl_805411F0;
 struct Gnl2Layout;
 extern const Gnl2Layout lbl_8046EA10;
+struct Gnl2BoxTbl {
+    u8 pad_0[0x1b0];
+    JGeometry::TBox2<f32> hit[4][4];
+    JGeometry::TBox2<f32> hit2[4][4];
+    u8 pad_3b0[0x650 - 0x3b0];
+    f32 off[6][2];
+};
 class Gnl2Self {
 public:
     virtual void vf08();
