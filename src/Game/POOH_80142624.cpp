@@ -77,6 +77,10 @@ struct PoohSinCos {
 };
 
 /* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
+static inline f32 poohRand01() {
+    PoohGame* g = (PoohGame*)lbl_8053AAF8;
+    return g->rnd.get_ufloat_1();
+}
 static inline f64 poohSqrtStep(f64 tmpd, f32 mag) {
     return tmpd * 0.5 * (3.0 - mag * (tmpd * tmpd));
 }
@@ -94,10 +98,6 @@ static inline f32 poohSqrtf(f32 mag) {
     } else {
         return mag;
     }
-}
-static inline f32 poohRand01() {
-    PoohGame* g = (PoohGame*)lbl_8053AAF8;
-    return g->rnd.get_ufloat_1();
 }
 #pragma opt_lifetimes off
 extern "C" void fn_80142684(Actor* this_) {
@@ -212,10 +212,7 @@ extern "C" void fn_8014292C(Actor* p) {
         p->field_3C.x=0.0f;
         POOH_S32(p,0x230)=1;
     case 1:
-        {
-        f32 rate = lbl_8053CF30;
-        ApproachClamped(&p->field_0C.z,lbl_8053CF50*((const PoohSinCos*)sincosTable___5JMath)[(u16)POOH_S32(p,0x24c)>>5].s+lbl_8053CF4C,lbl_8053CF44,rate);
-        }
+        ApproachClamped(&p->field_0C.z,lbl_8053CF4C+lbl_8053CF50*((const PoohSinCos*)sincosTable___5JMath)[(u16)POOH_S32(p,0x24c)>>5].s,lbl_8053CF44,lbl_8053CF30);
         POOH_S32(p,0x24c) += (s32)(lbl_8053CF54*poohRand01())+0x200;
         if((p->field_94==2 || p->field_94==6) && POOH_S32(p,0x238)==0) {
             POOH_S32(p,0x238)=(s32)(lbl_8053CF58*poohRand01())+150;
