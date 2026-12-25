@@ -2098,39 +2098,17 @@ extern "C" void fn_800DA35C(void) {
     __GDWrite(0x40);
 }
 
+// J3DPEBlockTexEdge::load(): writes the fixed cut-out PE state to the current display list:
+// alpha test GEQUAL 128 AND LEQUAL 255, no blending, Z test LEQUAL with update, Z compare after texturing.
 extern "C" void load__17J3DPEBlockTexEdgeFv(void)
 {
     GDOverflowCheck(0x1e);
-    __GDWrite(0x61);
-    __GDWrite(0xf3);
-    __GDWrite(0x1e);
-    __GDWrite(0xff);
-    __GDWrite(0x80);
-    __GDWrite(0x61);
-    __GDWrite(0xfe);
-    __GDWrite(0);
-    __GDWrite(0xff);
-    __GDWrite(0xe3);
-    __GDWrite(0x61);
-    __GDWrite(0x41);
-    __GDWrite(0);
-    __GDWrite(0x31);
-    __GDWrite(0);
-    __GDWrite(0x61);
-    __GDWrite(0x40);
-    __GDWrite(0);
-    __GDWrite(0);
-    __GDWrite(0x17);
-    __GDWrite(0x61);
-    __GDWrite(0xfe);
-    __GDWrite(0);
-    __GDWrite(0);
-    __GDWrite(0x40);
-    __GDWrite(0x61);
-    __GDWrite(0x43);
-    __GDWrite(0);
-    __GDWrite(0);
-    __GDWrite(0);
+    J3DGDWriteBPCmd(0xF31EFF80); // alpha compare
+    J3DGDWriteBPCmd(0xFE00FFE3); // BP mask for blend mode
+    J3DGDWriteBPCmd(0x41003100); // blend mode: none, src ONE, dst ZERO
+    J3DGDWriteBPCmd(0x40000017); // Z mode
+    J3DGDWriteBPCmd(0xFE000040); // BP mask for Z compare location
+    J3DGDWriteBPCmd(0x43000000); // Z compare location: after texturing
 }
 
 extern "C" void fn_800DA8F8(void) {
