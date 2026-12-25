@@ -1160,7 +1160,10 @@ extern "C" void fn_80187530(char* this_) {
                 if (fn_8018A590(o) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) return;
             }
         }
-        if (fn_801544C8(o) != 10) return;
+        if (fn_801544C8(o) == 10) {
+        } else {
+            return;
+        }
         char* partner = o;
         if (*(s32*)(this_ + 0x230) == 0x12 || *(s32*)(this_ + 0x230) == 0x13) return;
         if (*(u8*)(o + 0x2ef) == 1) {
