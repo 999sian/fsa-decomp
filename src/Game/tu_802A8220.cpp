@@ -82,20 +82,21 @@ static inline f32 SpawnScaled(const f32 scale) {
     return scale*SpawnRandom();
 }
 
-/* A random offset in (-radius, radius]. */
-static inline f32 SpawnSpread(f32 radius) {
-    return radius-lbl_8054085C*radius*SpawnRandom();
+/* A random point in the air around the actor. */
+static inline void SpawnPosAround(Vec* pos, ActorExt* a, f32 radius) {
+    f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
+    f32 y=a->field_0C.y+(radius-lbl_8054085C*radius*SpawnRandom());
+    f32 x=a->field_0C.x+(radius-lbl_8054085C*radius*SpawnRandom());
+    pos->x=x;
+    pos->y=y;
+    pos->z=z;
 }
 
-static inline f32 SpawnRange(f32 lo, f32 hi) {
-    return lo+(hi-lo)*SpawnRandom();
-}
-
-static inline f32 SpawnHeight() {
-    return lbl_80540864*SpawnRandom()+lbl_80540860;
-}
-
-static inline void SpawnSetPos(Vec* pos, f32 x, f32 y, f32 z) {
+/* A random point in the air above the box (x0, y0, x1, y1). */
+static inline void SpawnPosInBox(Vec* pos, f32* box) {
+    f32 z=lbl_80540864*SpawnRandom()+lbl_80540860;
+    f32 y=box[1]+(box[3]-box[1])*SpawnRandom();
+    f32 x=box[0]+(box[2]-box[0])*SpawnRandom();
     pos->x=x;
     pos->y=y;
     pos->z=z;
