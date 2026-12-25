@@ -611,7 +611,7 @@ static inline s32 tfl2Clamp(s32 v) {
     return r;
 }
 
-extern "C" void fn_802F368C(u8* this_) {
+extern "C" void Tfl2_Init(u8* this_) {
     *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0xf;
     *(u32*)(this_ + 0x238) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
     *(u32*)(this_ + 0x240) = (*(u32*)(this_ + 0x90) >> 12) & 0xfff;
