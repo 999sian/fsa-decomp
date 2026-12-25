@@ -59,12 +59,6 @@ struct ActorGroup {
 	/* 0x50 */ s32 target;
 
 	void* get(s32 i) { return ActorPool_GetByHandle(GetActorPool(), ids[i]); }
-	void* getLocal(s32 i) {
-		void* obj = ActorPool_GetByHandle(GetActorPool(), ids[i]);
-		return obj;
-	}
-	void* getDeep(s32 i) { return get(i); }
-	Actor* getActor(s32 i) { return (Actor*)get(i); }
 
 	u16 countFlagged() {
 		s32 n = 0;
