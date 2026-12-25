@@ -298,7 +298,7 @@ static inline JGeometry::TVec2<f32> tndrRotate(const JGeometry::TVec2<f32>& v, s
 }
 
 #pragma opt_dead_code off
-extern "C" void fn_801C0634(char* this_) {
+extern "C" void Tndr_UpdateOrbit(char* this_) {
     typedef JGeometry::TVec2<f32> Vec2;
     Vec2 delta;
     Vec2 target;
@@ -513,7 +513,7 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
                 return;
             }
         }
-        fn_801C0634((char*)tndr);
+        Tndr_UpdateOrbit((char*)tndr);
         return;
     }
 findTarget:
@@ -521,7 +521,7 @@ findTarget:
         if (tndr->targetPlayer >= 0) {
             fn_801C0438((char*)tndr, TNDR_PURSUE);
         } else {
-            fn_801C0634((char*)tndr);
+            Tndr_UpdateOrbit((char*)tndr);
         }
         return;
     case TNDR_PAUSE_BEFORE_CHARGE:
@@ -565,7 +565,7 @@ findTarget:
             }
             return;
         }
-        fn_801C0634((char*)tndr);
+        Tndr_UpdateOrbit((char*)tndr);
         if (tndr->stateFrame >= TNDR_RECOVERY_FRAMES) {
             fn_801C0438((char*)tndr, TNDR_PURSUE);
         }
