@@ -398,6 +398,7 @@ extern "C" void fn_80187530(char* this_) {
         i = 1;
         flags = 0x10;
         while (i < 4) {
+            char* o;
             s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, flags | 1, -1, -1);
             if (h < 0) continue;
             o = fn_8015445C(h);
