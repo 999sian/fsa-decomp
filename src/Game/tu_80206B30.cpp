@@ -11,7 +11,7 @@ extern "C" u8 lbl_8053EFC0;
 extern "C" u8 fn_8020609C(u8* p);
 extern "C" u8 fn_801F2618(u8* p, u8* q, u8 c);
 extern "C" u8 fn_801F2DB4(u8* p, u32 a, u32 b, u32 c);
-extern "C" void fn_80205E0C(u8* p, s32 n);
+extern "C" void Tzok_SetState(u8* p, s32 n);
 extern "C" void* fn_80204638(void);
 extern "C" u8 fn_802064E0(u8* p);
 extern "C" u16 getMapCellType(f32* pos, s32 room);
@@ -113,7 +113,7 @@ extern "C" u8 fn_80206CA8(u8* p) {
                         HitPlayerGroup(i, 0, v8, *(s32*)(lbl_8046A238 + *(s32*)(p + 0x350) * 0x14 + 8));
                         if (*(s32*)(p + 0x248) != 5) {
                             fn_801D2978(p + 0x35c, v8, lbl_8053F8A8, GetPlayerPosition(i), 0x18);
-                            fn_80205E0C(p, 5);
+                            Tzok_SetState(p, 5);
                         }
                     }
                 }
@@ -135,7 +135,7 @@ extern "C" s32 Actor_FindOverlappingPlayer(u8* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u32 Actor_ApplyHit(u8* a, u32 x, void* p, u32 d, u32 buf, s32 i);
 extern "C" u32 fn_8023B6CC(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" void fn_80205E0C(u8* p, s32 type);
+extern "C" void Tzok_SetState(u8* p, s32 type);
 extern "C" u8 fn_80206EFC(u8* p) {
     u8 ret = 0;
     s32 i;
@@ -153,7 +153,7 @@ extern "C" u8 fn_80206EFC(u8* p) {
             }
         }
         if (ret) {
-            fn_80205E0C(p, 7);
+            Tzok_SetState(p, 7);
         }
     }
     return ret;
@@ -166,7 +166,7 @@ extern "C" u8 fn_80207004(u8* p) {
         *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F8AC) {
         ret = fn_801F2DB4(p, 0x4e554c4c, 0x4e554c4c, 0);
         if (ret) {
-            fn_80205E0C(p, 7);
+            Tzok_SetState(p, 7);
         }
     }
     return ret;
@@ -224,7 +224,7 @@ extern "C" s32 fn_802070B4(u8* p) {
         }
         r = Actor_ApplyHit(p, 0, &d, 0, mode, idx);
         if ((u8)r) {
-            fn_80205E0C(p, 7);
+            Tzok_SetState(p, 7);
         }
     }
     return r;

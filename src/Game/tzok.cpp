@@ -374,7 +374,7 @@ extern "C" void fn_80204FEC(TzokActor* self) {
 }
 
 extern "C" void fn_80230C6C(s32 id);
-extern "C" void fn_80205E0C(u8* self, s32 n);
+extern "C" void Tzok_SetState(u8* self, s32 n);
 extern "C" u8 fn_801CCFE4(s32 idx);
 extern "C" u8 fn_80239C00(s32 idx, void* buf, s32 room);
 extern "C" u8 fn_8022F9E4(s32 idx, void* a, s32 b, s32 c);
@@ -404,7 +404,7 @@ extern "C" void fn_802051AC(char* this_, int param_2) {
         case 9:
             break;
         default:
-            fn_80205E0C((u8*)p, 9);
+            Tzok_SetState((u8*)p, 9);
         }
     }
     if (*(u8*)(p + 0x348) != 0) {
@@ -444,7 +444,7 @@ extern "C" void fn_802051AC(char* this_, int param_2) {
                     s32 playerRoom = GetPlayerRoom((void*)i);
                     if (playerRoom == currentRoom &&
                         fn_80239C00(i, buf, *(s32*)(p + 4)) && fn_8022F9E4(i, *(void**)(p + 0x198), 1, 0)) {
-                        fn_80205E0C((u8*)p, 3);
+                        Tzok_SetState((u8*)p, 3);
                         break;
                     }
                     }
@@ -544,7 +544,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         if (((TzokActorV*)p)->checkLanding(*(s32*)(p+4),p+0xc)) {
             *(f32*)(p+0xc)=*(f32*)(p+0x18);
             *(f32*)(p+0x10)=*(f32*)(p+0x1c);
-            fn_80205E0C(p,0);
+            Tzok_SetState(p,0);
         }
         break;
     }
@@ -572,21 +572,21 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     }
     switch(*(s32*)(p+0x248)) {
     case 0:case 8:
-        if(*(s32*)(p+0x340)>=0) fn_80205E0C(p,1);
+        if(*(s32*)(p+0x340)>=0) Tzok_SetState(p,1);
         else if(*(s32*)(p+0x338)>=0) {
             if(fn_801CCF34(*(s32*)(p+0x338))<=0) {
                 s32 room=*(s32*)(p+4);
                 f32* target=GetPlayerPosition((void*)*(s32*)(p+0x338));
                 if(!ItemBase_IsPathBlocked(p,p+0xc,target,room)) {
-                    fn_80205E0C(p,6);
+                    Tzok_SetState(p,6);
                     goto idleDone;
                 }
             }
-            if(fn_801D183C(p,0.0f)) fn_80205E0C(p,2);
+            if(fn_801D183C(p,0.0f)) Tzok_SetState(p,2);
         }
         idleDone:
         if(*(s32*)(p+0x248)==0) {
-            if(*(u16*)(p+0x94)==1) fn_80205E0C(p,8);
+            if(*(u16*)(p+0x94)==1) Tzok_SetState(p,8);
             else *(s16*)(p+0x33c)=fn_80217374(p+0x368,*(s16*)(p+0x33c));
         } else if(*(s32*)(p+0x248)==8) {
             if(flag) fn_801D11FC(p);
@@ -595,7 +595,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         break;
     case 1: {
         s32 actorID=*(s32*)(p+0x340);
-        if(actorID<0) {fn_80205E0C(p,0);break;}
+        if(actorID<0) {Tzok_SetState(p,0);break;}
         u8* actor=(u8*)ActorPool_GetByHandle(GetActorPool(),actorID);
         *(TzokVec3*)(p+0x32c)=*(TzokVec3*)(actor+0xc);
         f32 dx=*(f32*)(p+0x32c)-*(f32*)(p+0xc);
@@ -617,14 +617,14 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         break;
     }
     case 2:
-        if(*(s32*)(p+0x340)>=0) {fn_80205E0C(p,1);break;}
+        if(*(s32*)(p+0x340)>=0) {Tzok_SetState(p,1);break;}
         replace=true;
         if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))>0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=tzokTargetOutOfRange(p);
-        if(replace) {fn_80205E0C(p,0);break;}
-        if(!fn_801D12CC(p)) {fn_80205E0C(p,0);break;}
+        if(replace) {Tzok_SetState(p,0);break;}
+        if(!fn_801D12CC(p)) {Tzok_SetState(p,0);break;}
         *(s16*)(p+0x33c)=fn_801D02E0(p,p+0x32c);
         break;
-    case 3: if(!p[0xc4])fn_80205E0C(p,4); break;
+    case 3: if(!p[0xc4])Tzok_SetState(p,4); break;
     case 4:
         if(*(f32*)(p+0x14)<=0.0f) {
             while(*(u32*)(p+0x344)!=0) {
@@ -648,12 +648,12 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
                     }
                 }
             }
-            fn_80205E0C(p,0);
+            Tzok_SetState(p,0);
         }
         break;
-    case 5: if(fn_801D2918(p+0x35c))fn_80205E0C(p,7); break;
+    case 5: if(fn_801D2918(p+0x35c))Tzok_SetState(p,7); break;
     case 6:
-        if(*(s32*)(p+0x340)>=0) {fn_80205E0C(p,1);break;}
+        if(*(s32*)(p+0x340)>=0) {Tzok_SetState(p,1);break;}
         replace=true;
         if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))<=0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=tzokTargetOutOfRange(p);
         if(!replace) {
@@ -661,11 +661,11 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
             f32* target=GetPlayerPosition((void*)*(s32*)(p+0x338));
             replace=ItemBase_IsPathBlocked(p,p+0xc,target,room)!=0;
         }
-        if(replace) {fn_80205E0C(p,0);break;}
+        if(replace) {Tzok_SetState(p,0);break;}
         if(flag) fn_801D11FC(p);
         else fn_801CD930(p+0x33c,(s16)(fn_801D0280(p,*(s32*)(p+0x338))-0x8000),0x200);
         break;
-    case 7: if(*(s32*)(p+0x24c)>=60)fn_80205E0C(p,0); break;
+    case 7: if(*(s32*)(p+0x24c)>=60)Tzok_SetState(p,0); break;
     case 9:
         if(flag)fn_801D11FC(p);
         *(s16*)(p+0x33c)=fn_8021B904(p+0x374,*(s16*)(p+0x33c),flag);
@@ -681,7 +681,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     }
 }
 
-extern "C" void fn_80205E0C(u8* self, s32 n) {
+extern "C" void Tzok_SetState(u8* self, s32 n) {
     if (n == 7) {
         switch (*(s32*)(self + 0x248)) {
         case 3:
