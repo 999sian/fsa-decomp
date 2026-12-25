@@ -364,8 +364,13 @@ extern f32 lbl_8053FC84;
 #pragma float_expressions on
 #pragma opt_propagation off
 static inline int kepo_GetPadRoom(s32 i) {
-    if (IsPlayerLinked(i)) return GetPlayerLinkTargetIndex(i);
-    return fn_8030AAF4(i);
+    int room;
+    if (IsPlayerLinked(i)) {
+        room = GetPlayerLinkTargetIndex(i);
+    } else {
+        room = fn_8030AAF4(i);
+    }
+    return room;
 }
 extern "C" u8 fn_8021A570(void*, bool);
 extern "C" s32 Actor_GetDirToPlayer(u8* self, f32* pos, s32 i, u8 c);
@@ -450,20 +455,14 @@ extern "C" void fn_8021923C(u8* self) {
     u8 fn_8023077C(void);
     u8 AnmSeqCtrl_IsEndStop(void* anim);
     void* GetActorPool(void);
-    s32 Actor_GetDirToPlayer(u8* self, f32* pos, s32 i, u8 c);
     void fn_80230534(s32);
-    s32 GetOppositeDir(s32);
     void fn_80138B7C(void* p);
     void PlayMenuSound(void* p, u32 a, s32 b);
-    void fn_80230BF4(s32 player, s32 a);
-    void fn_80230498(s32 player, void* obj, s32 a, s32 b, s32 c, s32 d, s32 e);
-    s32 Game_CountActivePlayers(void* game);
     extern f32 lbl_8053FC5C;
     extern f32 lbl_8053FC78;
     extern f32 lbl_8053FC88;
     extern f32 lbl_8053FC8C;
     extern f32 lbl_8053FC90;
-    extern void* lbl_8053AAF8;
     extern void* gSoundMgr;
 
     f32 box[4];
@@ -471,7 +470,6 @@ extern "C" void fn_8021923C(u8* self) {
     f32 v6[3];
     f32 v8[3];
     s32 n;
-    s32 obj;
 
     if (*(s32*)(self + 0x248) == 3) {
         f32 k;
@@ -587,8 +585,7 @@ extern "C" void fn_8021923C(u8* self) {
             Kepo_SetState(self, 6);
         }
         break;
-    case 8: {
-        s32 player;
+    case 8:
         fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
         if (Talk_GetRequestingPlayer(*(s32*)(self + 0x198)) != *(s32*)(self + 0x2b8)) break;
         v8[0] = lbl_8053FC5C;
@@ -597,17 +594,10 @@ extern "C" void fn_8021923C(u8* self) {
         if (!fn_8038C678(*(s32*)(self + 0x2b8), *(s32*)(self + 0x2a8), *(s32*)(self + 0x198), *(s32*)(self + 4), v8, 0x4002)) break;
         if (*(u32*)(self + 0x230) & 0x10000) {
             fn_80138B7C(lbl_8053AAF8);
-            n = Game_CountActivePlayers(lbl_8053AAF8);
-            for (player = 0; player < n; player++) {
-                s32 dir = Actor_GetDirToPlayer(self, (f32*)(self + 0xc), player, 0);
-                obj = GetOppositeDir(dir);
-                fn_80230BF4(player, obj);
-                fn_80230498(player, GetPlayerPosition(player), obj + 0x3c, 0xff, -0x80, -0x80, 1);
-            }
+            kepo_StartPlayerReaction(self);
         }
         Kepo_SetState(self, 9);
         break;
-    }
     case 9:
         fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
         if (!fn_803865B8(*(s32*)(self + 0x2b8))) break;
