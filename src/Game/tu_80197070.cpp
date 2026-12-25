@@ -53,6 +53,32 @@ struct Tbl_8019 {
     s32 t19c[5];
     s32 t1b0[5];
 };
+// Animation frames and how long each one is shown, per scene.
+static s32 sSummonFrames[7] = {0, 1, 2, 3, 4, 5, 9};
+static s32 sSummonDelays[7] = {5, 5, 60, 5, 5, 5, 5};
+static s32 sSummonLoopFrames[3] = {6, 7, 8};
+static s32 sLandFrames[7] = {2, 3, 4, 5, 42, 43, 0};
+static s32 sLandDelays[7] = {30, 5, 5, 5, 5, 60, 20};
+static s32 sSummon2Frames[9] = {0, 1, 2, 3, 4, 5, 3, 4, 5};
+static s32 sSummon2Delays[9] = {5, 5, 60, 5, 5, 5, 5, 5, 5};
+static s32 sSummon2LoopFrames[3] = {44, 45, 46};
+static s32 sRaiseFrames[6] = {0, 1, 2, 3, 4, 5};
+static s32 sRaiseDelays[6] = {8, 8, 40, 5, 5, 5};
+// Walking with the orb raised: 8 frames for each direction.
+static s32 sCarryFrames[32] = {
+    9, 10, 11, 12, 13, 14, 15, 16, 25, 26, 27, 28, 29, 30, 31, 32,
+    17, 18, 19, 20, 21, 22, 23, 24, 33, 34, 35, 36, 37, 38, 39, 40,
+};
+static u16 sFormationAngles[6] = {0x1800, 0x4000, 0x6800, 0x9800, 0xc000, 0xe800};
+static s32 sSpinDirections[4] = {0, 2, 1, 3};
+static s32 sFaintFrames[5] = {32, 33, 34, 35, 36};
+static s32 sFaintDelays[5] = {3, 5, 6, 7, 30};
+// A temporary copy of a vector, for callees that take one by address.
+struct VecCopy_8019 {
+    f32 v[3];
+    VecCopy_8019() {}
+    void* set(const void* src);
+};
 extern "C" const f32 lbl_8053E3A0;
 extern "C" const f32 lbl_8053E3A8;
 extern "C" const f32 lbl_8053E3D0;
