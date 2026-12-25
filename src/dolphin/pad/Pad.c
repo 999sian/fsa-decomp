@@ -404,8 +404,9 @@ BOOL PADInit(void)
 }
 
 /**
- * @note Address: 0x800F412C
- * @note Size: 0x300
+ * Reads the latest status of all four controller ports into status[0..3], marking
+ * ports that are resetting, missing, busy or failed with an error code, and returns
+ * a bitmask of the controllers that have a rumble motor.
  */
 u32 PADRead(PADStatus* status)
 {
