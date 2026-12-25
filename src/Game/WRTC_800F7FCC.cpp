@@ -24,7 +24,7 @@ extern "C" const f32 sincosTable___5JMath[];
 extern const f32 lbl_8053BFF4;
 extern f32 lbl_8053BFF8;
 extern const f32 lbl_8053BFFC;
-extern f32 lbl_8053C00C;
+extern const f32 lbl_8053C00C;
 extern f32 lbl_8053C074;
 extern f32 lbl_8053C0A8;
 extern "C" s32 Actor_FindNearestPlayer(void* a, void* h, s16* p5, s32* p6, f32* p7, s32* p8, s32 p9, s32 p10);
@@ -336,6 +336,24 @@ extern "C" void fn_800F8BAC(void* this_) {
         u8 pad2ad[0x2b2 - 0x2ad];
         u16 m2b2;
         u16 m2b4;
+
+        s32 getLevel() const { return (m2ac >> 1) + 1; }
+        JGeometry::TVec3<f32> getHandPos(s8 idx) const {
+            f32 k;
+            s16 ang;
+            if ((u8)idx == 0) {
+                k = 20.0f + (f32)(getLevel() * 20);
+                ang = m2b2;
+            } else {
+                k = (f32)(getLevel() * -20) - 20.0f;
+                ang = m2b4;
+            }
+            JGeometry::TVec3<f32> res;
+            res.x = k * WRTC_sinShort(ang) + x;
+            res.y = k * WRTC_cosShort(ang) + y;
+            res.z = 10.0f + z;
+            return res;
+        }
     };
     struct WrtcSub {
         u8 pad0[4];
@@ -355,27 +373,6 @@ extern "C" void fn_800F8BAC(void* this_) {
         u8 m24a;
     };
     struct H {
-        static inline void getArm(WrtcOwner* owner, s8 idx, f32& k, s16& ang) {
-            if ((u8)idx == 0) {
-                k = 20.0f + (f32)(((owner->m2ac >> 1) + 1) * 20);
-                ang = owner->m2b2;
-            } else {
-                k = (f32)(((owner->m2ac >> 1) + 1) * -20) - 20.0f;
-                ang = owner->m2b4;
-            }
-        }
-        static inline JGeometry::TVec3<f32> calcPos(WrtcOwner* owner, s8 idx) {
-            s16 ang;
-            f32 k;
-            getArm(owner, idx, k, ang);
-            JGeometry::TVec3<f32> res;
-            f32 s = WRTC_sinShort(ang);
-            f32 c = WRTC_cosShort(ang);
-            res.x = k * s + owner->x;
-            res.y = k * c + owner->y;
-            res.z = 10.0f + owner->z;
-            return res;
-        }
         static inline f32 quantize(f32 v) {
             return 0.0001f * (f32)(s32)(10000.0f * v);
         }
@@ -396,8 +393,8 @@ extern "C" void fn_800F8BAC(void* this_) {
     WrtcOwner* owner = self->mOwner;
     if (owner->m284[(u8)self->mIdx] != 0) {
         JGeometry::TVec3<f32> targetPos;
-        targetPos.set(H::calcPos(owner, self->mIdx));
-        f32 scl = 0.36f - 0.032f * (f32)((owner->m2ac >> 1) + 1);
+        targetPos.set(owner->getHandPos(self->mIdx));
+        f32 scl = 0.36f - 0.032f * (f32)owner->getLevel();
         self->m249 = true;
         self->mVel.set(self->mPos);
         H::lerpVec((f32*)&self->mPos, (const f32*)&targetPos, scl);
