@@ -540,6 +540,10 @@ static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k)
     }
 }
 
+static inline f32 WRTC_lineCoord(f32 radius,f32 t,f32 base) {
+    f32 d=radius*t;
+    return d+base;
+}
 static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
     s16 angle;
     f32 sn;
@@ -551,8 +555,8 @@ static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
     index >>= 5;
     sn=JMath::sincosTable_.mTable[index].first;
     cs=JMath::sincosTable_.mTable[index].second;
-    f32 x=radius*sn+*(f32*)(p+0xc);
-    f32 y=radius*cs+*(f32*)(p+0x10);
+    f32 x=WRTC_lineCoord(radius,sn,*(f32*)(p+0xc));
+    f32 y=WRTC_lineCoord(radius,cs,*(f32*)(p+0x10));
     f32 z=lbl_8053BFFC+*(f32*)(p+0x14);
     p[0x2ac]++;
     JGeometry::TVec3f result(x,y,z);
