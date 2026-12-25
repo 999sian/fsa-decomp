@@ -5382,8 +5382,8 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(f32*)(p + 0x6c) = *(f32*)(p + 0x78) = *(f32*)(p + 0x68) = *(f32*)(p + 0x74) = *(f32*)(p + 0x64) = *(f32*)(p + 0x70) = lbl_80543458;
 
     ((J2DPane*)*(void**)(p + 4))->search(0x004e646174613036ULL)->hide();
+    ((J2DPane*)*(void**)(p + 4))->search(*(const u64*)(base + 0x3b0))->hide();
     const u64* tags = (const u64*)(base + 0x3b0);
-    ((J2DPane*)*(void**)(p + 4))->search(tags[0])->hide();
     ((J2DPane*)*(void**)(p + 4))->search(tags[1])->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773130ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773131ULL)->hide();
