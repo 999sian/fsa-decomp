@@ -2926,7 +2926,7 @@ extern "C" MsgSystem* fn_80396FDC(MsgSystem* this_, s16 freeFlag) {
 }
 
 // NONMATCHING (99.9%): r3/r5 swap in the setInfo copy.
-extern "C" void fn_8039FB6C(MsgProc* p, const void* entry, const char* text) {
+extern "C" void MsgProc_BeginText(MsgProc* p, const void* entry, const char* text) {
     MsgLayout* l = p->layout;
     l->m3ad = 0;
     l->m3ac = 0;
