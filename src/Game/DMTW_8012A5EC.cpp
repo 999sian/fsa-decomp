@@ -433,6 +433,9 @@ struct DmtwParts {
 static inline void* dmtwSpawn(u32 room, const JGeometry::TVec3<f32>& pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale) {
     return SpawnParticleEffect(room, (void*)&pos, scale, id, a, b, c, d, e);
 }
+static inline void* dmtwSpawnRing(char* p, u16 id) {
+    return dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id,1,2,0,0,1,1.0f);
+}
 static inline void dmtwSpawnRings(char* p) {
     u16 id2; u16 id1; char* records; u16 id0; s32 i;
     records=p; i=0; id0=0x461; id1=0x462; id2=0x463;
