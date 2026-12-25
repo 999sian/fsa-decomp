@@ -1261,6 +1261,85 @@ static inline bool anyBtn(char* p) {
 extern "C" void fn_802685D4(char*);
 
 #pragma opt_lifetimes off
+#pragma always_inline on
+static inline void playerUpdateThrown(char* p) {
+    fn_8027221C(p, 4);
+    bool flag31 = false;
+    VEC(p, 0x8) += VEC(p, 0xd78);
+    F32(p, 0xd80) -= lbl_80540190;
+    int area = S32(p, 0x3b4);
+    char* world = GetAreaManager();
+    JGeometry::TBox2f box;
+    JGeometry::TBox2f* bounds = area < 8 ? (JGeometry::TBox2f*)(world + 0xcc) : (JGeometry::TBox2f*)(world + 0xdc);
+    ((u32*)&box)[0] = ((u32*)bounds)[0];
+    ((u32*)&box)[1] = ((u32*)bounds)[1];
+    ((u32*)&box)[2] = ((u32*)bounds)[2];
+    ((u32*)&box)[3] = ((u32*)bounds)[3];
+    f32 m = lbl_80540198;
+    box.i.x -= m;
+    box.i.y -= m;
+    box.f.x += m;
+    box.f.y += m;
+    s32 area2 = S32(p, 0x3b4);
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + area2 + 0x31df)) {
+        if (!playerBoxContains(box, VEC(p, 0x8))) {
+            F32(p, 0x10) = lbl_80540150;
+            flag31 = true;
+        }
+    }
+    if (F32(p, 0x10) <= lbl_80540150) {
+        s32 area3 = S32(p, 0x3b4);
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + area3 + 0x31df)) {
+            if (flag31 || fn_802518AC(p, 1)) {
+                F32(p, 0x10) = lbl_80540150;
+            } else {
+                F32(p, 0xc) += lbl_80540188 - F32(p, 0x10);
+                F32(p, 0x10) = lbl_80540188;
+            }
+        }
+        if (F32(p, 0x10) <= lbl_80540150) {
+            VEC(p, 0x368).set(F32(p, 0xd78), F32(p, 0xd7c), lbl_80540150);
+            F32(p, 0xd78) = lbl_80540150;
+            F32(p, 0xd7c) = lbl_80540150;
+            F32(p, 0xd80) = lbl_80540150;
+            F32(p, 0x10) = lbl_80540150;
+            if (U8(lbl_8053AAF8, 0x7e) != 0 && !(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) {
+                Player_RequestState(p, 1);
+            } else {
+                Player_RequestState(p, 0);
+            }
+        }
+    } else if (Player_IsAttackTriggered(p) && Player_RequestState(p, 7)) {
+        VEC(p, 0x344).set(VEC(p, 0xd78));
+        VEC(p, 0x368).set(F32(p, 0xd78), F32(p, 0xd7c), lbl_80540150);
+        F32(p, 0xd78) = lbl_80540150;
+        F32(p, 0xd7c) = lbl_80540150;
+        F32(p, 0xd80) = lbl_80540150;
+        fn_802685D4(p);
+    }
+    s32 area4 = S32(p, 0x3b4);
+    if (*(u8*)((s32)GetAreaManager() + 0x10000 + area4 + 0x31df)) {
+        char* bf0 = (char*)S32(p, 0xbf0);
+        bool hit;
+        if (U8(bf0, 0x49) == 1) {
+            hit = true;
+        } else if (U8(bf0, 0x48) == 1) {
+            hit = true;
+        } else {
+            hit = false;
+        }
+        if (hit) {
+            F32(p, 0xd78) = -F32(p, 0xd78) * lbl_80540178;
+        }
+    } else {
+        if (anyBtn(p)) {
+            f32 scale = lbl_80540178;
+            F32(p, 0xd78) = -F32(p, 0xd78) * scale;
+            F32(p, 0xd7c) = -F32(p, 0xd7c) * scale;
+        }
+    }
+}
+#pragma always_inline off
 extern "C" void fn_80261750(Actor* this_) {
     char* p = (char*)this_;
     s32 id = S32(p, 0xd70);
