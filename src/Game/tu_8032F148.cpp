@@ -628,6 +628,8 @@ extern "C" void fn_8032F96C(char* this_) {
                     *(s32*)(this_ + 0x230) = 6;
                 }
                 break;
+            default:
+                goto release;
             }
         } else {
             if (*(u8*)(this_ + 0x2a8) == 0) {
