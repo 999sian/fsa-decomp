@@ -1336,72 +1336,76 @@ void fn_80281A18(char* p) {
 
 bool Player_IsAttackTriggered(char*);
 bool fn_802DEBF8();
-void Player_UpdateDash(char* p) {
-    s32 area;
-    s32 base;
-    if (U8(p, 0x3fa) >= 5) {
-        if (Player_IsAttackTriggered(p)) {
-            if (!fn_802DEBF8() && Player_RequestState(p, 9)) {
-                S32(p, 0x11ac) = 4;
+// Player state 79 (dash): moves the player by the dash velocity (0x344) plus fn_8022C82C/fn_8022C76C
+// offsets, steps the 6-phase animation stage (0x3fb) over 20 frames and then returns to state 0;
+// after frame 5 an attack cancels into state 9. On the ground it keeps a dust trail emitter
+// (or a splash one on tile kind 0x39) running and stops the other one.
+void Player_UpdateDash(char* player) {
+    s32 room;
+    s32 stage;
+    if (U8(player, 0x3fa) >= 5) {
+        if (Player_IsAttackTriggered(player)) {
+            if (!fn_802DEBF8() && Player_RequestState(player, 9)) {
+                S32(player, 0x11ac) = 4;
             }
         }
     }
-    F32(p, 0x8) += F32(p, 0x344);
-    F32(p, 0x8) += fn_8022C82C(S32(p, 0x4));
-    area = S32(p, 0x3b4);
-    base = (s32)GetAreaManager();
-    if (*((u8*)(base + 0x10000 + area + 0x31df)) == 0 || (u16)getMapCellType(p + 8, S32(p, 0x3b4)) != 2) {
-        F32(p, 0xc) += F32(p, 0x348);
-        F32(p, 0xc) -= fn_8022C76C(S32(p, 0x4));
+    F32(player, 0x8) += F32(player, 0x344);
+    F32(player, 0x8) += fn_8022C82C(S32(player, 0x4));
+    room = S32(player, 0x3b4);
+    stage = (s32)GetAreaManager();
+    if (*((u8*)(stage + 0x10000 + room + 0x31df)) == 0 || (u16)getMapCellType(player + 8, S32(player, 0x3b4)) != 2) {
+        F32(player, 0xc) += F32(player, 0x348);
+        F32(player, 0xc) -= fn_8022C76C(S32(player, 0x4));
     }
-    F32(p, 0x368) = lbl_80540360;
-    F32(p, 0x36c) = lbl_80540360;
-    F32(p, 0x370) = lbl_80540360;
+    F32(player, 0x368) = lbl_80540360;
+    F32(player, 0x36c) = lbl_80540360;
+    F32(player, 0x370) = lbl_80540360;
     {
-        u8 v = U8(p, 0x3fa);
-        if (v < 4) {
-            U8(p, 0x3fb) = 0;
-        } else if (v < 8) {
-            U8(p, 0x3fb) = 1;
-        } else if (v < 11) {
-            U8(p, 0x3fb) = 2;
-        } else if (v < 14) {
-            U8(p, 0x3fb) = 3;
-        } else if (v < 17) {
-            U8(p, 0x3fb) = 4;
-        } else if (v < 20) {
-            U8(p, 0x3fb) = 5;
+        u8 frame = U8(player, 0x3fa);
+        if (frame < 4) {
+            U8(player, 0x3fb) = 0;
+        } else if (frame < 8) {
+            U8(player, 0x3fb) = 1;
+        } else if (frame < 11) {
+            U8(player, 0x3fb) = 2;
+        } else if (frame < 14) {
+            U8(player, 0x3fb) = 3;
+        } else if (frame < 17) {
+            U8(player, 0x3fb) = 4;
+        } else if (frame < 20) {
+            U8(player, 0x3fb) = 5;
         } else {
-            U8(p, 0x3fb) = 5;
-            Player_RequestState(p, 0);
+            U8(player, 0x3fb) = 5;
+            Player_RequestState(player, 0);
         }
     }
-    U8(p, 0x3fa)++;
-    fn_80268B3C(p);
-    if (F32(p, 0x10) <= lbl_80540360) {
-        if ((u16)getMapCellType(p + 8, S32(p, 0x3b4)) == 0x39) {
-            if (PTR(p, 0x1358) == 0) {
-                PTR(p, 0x1358) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x3d4, 0, -1, (s32)(p + 0x13a8), 0, 1, lbl_8054036C);
+    U8(player, 0x3fa)++;
+    fn_80268B3C(player);
+    if (F32(player, 0x10) <= lbl_80540360) {
+        if ((u16)getMapCellType(player + 8, S32(player, 0x3b4)) == 0x39) {
+            if (PTR(player, 0x1358) == 0) {
+                PTR(player, 0x1358) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x3d4, 0, -1, (s32)(player + 0x13a8), 0, 1, lbl_8054036C);
             } else {
-                ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x1358), p + 8, 0, -1, 1);
+                ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(player, 0x1358), player + 8, 0, -1, 1);
             }
-            char* e = (char*)PTR(p, 0x1354);
-            if (e != 0) {
-                S32(e, 0xf4) |= 1;
-                S32(e, 0x24) = 1;
-                PTR(p, 0x1354) = 0;
+            char* dust = (char*)PTR(player, 0x1354);
+            if (dust != 0) {
+                S32(dust, 0xf4) |= 1;
+                S32(dust, 0x24) = 1;
+                PTR(player, 0x1354) = 0;
             }
         } else {
-            if (PTR(p, 0x1354) == 0) {
-                PTR(p, 0x1354) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x3d3, 0, -1, (s32)(p + 0x1398), 0, 1, lbl_8054036C);
+            if (PTR(player, 0x1354) == 0) {
+                PTR(player, 0x1354) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x3d3, 0, -1, (s32)(player + 0x1398), 0, 1, lbl_8054036C);
             } else {
-                ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x1354), p + 8, 0, -1, 1);
+                ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(player, 0x1354), player + 8, 0, -1, 1);
             }
-            char* e = (char*)PTR(p, 0x1358);
-            if (e != 0) {
-                S32(e, 0xf4) |= 1;
-                S32(e, 0x24) = 1;
-                PTR(p, 0x1358) = 0;
+            char* splash = (char*)PTR(player, 0x1358);
+            if (splash != 0) {
+                S32(splash, 0xf4) |= 1;
+                S32(splash, 0x24) = 1;
+                PTR(player, 0x1358) = 0;
             }
         }
     }
