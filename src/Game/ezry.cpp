@@ -485,7 +485,7 @@ struct EzryActor {
 // EZRY init: sets its hit box, timers and random wander, reads kind, switch and target player from the
 // spawn parameter, sets up the rising and fading kinds, and (once visible) spawns its two sparkle effects,
 // noting the first sighting in the save file.
-extern "C" void fn_80161290(char* p) {
+extern "C" void Ezry_Init(char* p) {
     EzryActor* ezry = (EzryActor*)p;
     ezry->mHitBox[0] = lbl_8053D6A4;
     ezry->mHitBox[1] = lbl_8053D6A4;
