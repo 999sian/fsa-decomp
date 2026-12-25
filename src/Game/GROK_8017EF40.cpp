@@ -959,8 +959,10 @@ extern "C" void fn_8017FB10(u8* self) {
             break;
         }
         if (*(s32*)(self + 0x234) == 0) {
+            s32 row;
             *(s32*)(self + 0x234) = sDelays[0];
-            *(s32*)(self + 0x26c) = ((const s32*)sFramesA)[*(s32*)(self + 0x24c) + *(s32*)(self + 0x98) * 4];
+            row = *(s32*)(self + 0x98) * 4;
+            *(s32*)(self + 0x26c) = ((const s32*)sFramesA)[row + *(s32*)(self + 0x24c)];
             *(s32*)(self + 0x24c) += 1;
             *(s32*)(self + 0x24c) &= 3;
         }
