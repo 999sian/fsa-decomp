@@ -511,7 +511,7 @@ static inline void saveSetStatus(CARDFileInfo* fileInfo) {
     CARDSetIconSpeed(&stat, 7, 0);
     CARDSetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &stat);
 }
-static inline s32 saveWriteFile(CARDFileInfo* fileInfo, void*& src, s32& size) {
+static inline s32 saveWriteFile(CARDFileInfo* fileInfo, void* src, u32 size) {
     OSCalendarTime cal;
     CARDStat stat;
     CARDStat tailStat;
