@@ -821,81 +821,84 @@ extern "C" void fn_803717CC(char* self)
 extern const f32 lbl_80542E40;
 extern const f32 lbl_80542DE4;
 extern const s32 sFormationMemberMessages[];
+// Turns each idle formation member toward the nearest player, then runs the talk
+// exchange: starts a conversation with the member facing the requesting player, or
+// keeps the current one going and ends it when the player closes it.
 extern "C" void Formation_FacePlayersAndTalk(void* self_) {
     char* self=(char*)self_;
-    char* tp;
-    Vec* p;
-    char* state;
-    char* pp;
+    char* player;
+    Vec* memberPos;
+    char* member;
+    char* memberVec;
     f32* nearest;
-    JGeometry::TVec3<f32>* pick;
-    int j;
-    int i;
-    s32 idx;
-    f32 best[4];
-    best[0]=lbl_80542E40; best[1]=lbl_80542E40; best[2]=lbl_80542E40; best[3]=lbl_80542E40;
+    JGeometry::TVec3<f32>* talkerPos;
+    int m;
+    int p;
+    s32 talkPlayer;
+    f32 nearestDist[4];
+    nearestDist[0]=lbl_80542E40; nearestDist[1]=lbl_80542E40; nearestDist[2]=lbl_80542E40; nearestDist[3]=lbl_80542E40;
     JGeometry::TBox2<f32> box;
     JGeometry::TVec3<f32> pos;
-    nearest=best;
-    state=self;
-    pp=self;
-    for (j=0;j<4;j++,state+=4,pp+=12,nearest++) {
-        if (*(s32*)(state+0x330)==0) {
-            tp=self;
-            for (i=0;i<4;i++,tp+=12) {
+    nearest=nearestDist;
+    member=self;
+    memberVec=self;
+    for (m=0;m<FORMATION_MEMBER_COUNT;m++,member+=4,memberVec+=12,nearest++) {
+        if (*(s32*)(member+FORMATION_MEMBER_TURN_TIMERS)==0) {
+            player=self;
+            for (p=0;p<4;p++,player+=12) {
                 
-                p=(Vec*)(pp+0x294);
-                f32 d=PSVECDistance((Vec*)(tp+0x264),p);
-                if (d < *nearest) {
-                    *nearest=d;
-                    f32 angle=JMath::atanTable_.atan2_(*(f32*)(tp+0x268)-*(f32*)(pp+0x298),*(f32*)(tp+0x264)-p->x);
+                memberPos=(Vec*)(memberVec+FORMATION_MEMBER_POSITIONS);
+                f32 dist=PSVECDistance((Vec*)(player+FORMATION_PLAYER_POSITIONS),memberPos);
+                if (dist < *nearest) {
+                    *nearest=dist;
+                    f32 angle=JMath::atanTable_.atan2_(*(f32*)(player+FORMATION_PLAYER_POSITION_Y)-*(f32*)(memberVec+FORMATION_MEMBER_POSITION_Y),*(f32*)(player+FORMATION_PLAYER_POSITIONS)-memberPos->x);
                     u32 ang=(u16)(angle*lbl_80542DE4);
-                    s32 anim,dir;
-                    if (ang>=0x2000 && ang<0x6000) {anim=0x38e;dir=2;}
-                    else if (ang>=0x6000 && ang<0xa000) {anim=0x38b;dir=1;}
-                    else if (ang>=0xa000 && ang<0xe000) {anim=0x391;dir=3;}
-                    else {anim=0x388;dir=0;}
-                    if (anim!=*(s32*)(state+0x350)) {
-                        *(s32*)(state+0x330)=30;
-                        *(s32*)(state+0x350)=anim;
-                        *(s32*)(state+0x340)=dir;
+                    s32 sprite,dir;
+                    if (ang>=0x2000 && ang<0x6000) {sprite=0x38e;dir=2;}
+                    else if (ang>=0x6000 && ang<0xa000) {sprite=0x38b;dir=1;}
+                    else if (ang>=0xa000 && ang<0xe000) {sprite=0x391;dir=3;}
+                    else {sprite=0x388;dir=0;}
+                    if (sprite!=*(s32*)(member+FORMATION_MEMBER_SPRITES)) {
+                        *(s32*)(member+FORMATION_MEMBER_TURN_TIMERS)=30;
+                        *(s32*)(member+FORMATION_MEMBER_SPRITES)=sprite;
+                        *(s32*)(member+FORMATION_MEMBER_DIRECTIONS)=dir;
                     }
                 }
             }
         }
     }
-    if (*(u8*)(self+0x3a8)==0) {
-        if (*(s32*)(self+0x3ac)==0) {
-            s32 j=fn_80370200((FormationMembers*)self);
-            if (j!=-1) {
-                pick=(JGeometry::TVec3<f32>*)(self+0x294+j*12);
-                box.set(*(JGeometry::TBox2<f32>*)(self+0x60));
-                box.i.x+=pick->x; box.i.y+=pick->y; box.f.x+=pick->x; box.f.y+=pick->y;
+    if (*(u8*)(self+FORMATION_TALKING)==0) {
+        if (*(s32*)(self+FORMATION_TALK_COOLDOWN)==0) {
+            s32 talker=fn_80370200((FormationMembers*)self);
+            if (talker!=-1) {
+                talkerPos=(JGeometry::TVec3<f32>*)(self+FORMATION_MEMBER_POSITIONS+talker*12);
+                box.set(*(JGeometry::TBox2<f32>*)(self+FORMATION_HITBOX));
+                box.i.x+=talkerPos->x; box.i.y+=talkerPos->y; box.f.x+=talkerPos->x; box.f.y+=talkerPos->y;
                 fn_8022FEB8((f32*)&box,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-                idx=Talk_GetRequestingPlayer(*(s32*)(self+0x198));
-                if(idx>=0 && fn_802300EC()) {
+                talkPlayer=Talk_GetRequestingPlayer(*(s32*)(self+0x198));
+                if(talkPlayer>=0 && fn_802300EC()) {
                     s32 room=*(s32*)(self+4);
-                    pos=*pick;
-                    if(fn_8038BD08(idx,sFormationMemberMessages[j],room,&pos,0x22)) {
-                        *(s32*)(self+0x3a4)=idx;
-                        *(u8*)(self+0x3a8)=1;
-                        *(s32*)(self+0x3a0)=j;
+                    pos=*talkerPos;
+                    if(fn_8038BD08(talkPlayer,sFormationMemberMessages[talker],room,&pos,0x22)) {
+                        *(s32*)(self+FORMATION_TALK_PLAYER)=talkPlayer;
+                        *(u8*)(self+FORMATION_TALKING)=1;
+                        *(s32*)(self+FORMATION_TALK_MEMBER)=talker;
                         fn_8023077C();
                     }
                 }
             }
         }
     } else {
-        s32 j=*(s32*)(self+0x3a0);
-        if(j!=4 && j>=0) {
-            Vec* __restrict p=(Vec*)(self+0x294+j*12);
-            box.set(*(JGeometry::TBox2<f32>*)(self+0x60));
-                box.i.x+=p->x; box.i.y+=p->y; box.f.x+=p->x; box.f.y+=p->y;
-            fn_8022FF8C(*(s32*)(self+0x3a4),(f32*)&box,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-            if(fn_80388CAC(*(s32*)(self+0x3a4),*(s32*)(self+0x198))) {
-                *(s32*)(self+0x3a4)=-1;*(u8*)(self+0x3a8)=0;
+        s32 talker=*(s32*)(self+FORMATION_TALK_MEMBER);
+        if(talker!=4 && talker>=0) {
+            Vec* __restrict talkerPos=(Vec*)(self+FORMATION_MEMBER_POSITIONS+talker*12);
+            box.set(*(JGeometry::TBox2<f32>*)(self+FORMATION_HITBOX));
+                box.i.x+=talkerPos->x; box.i.y+=talkerPos->y; box.f.x+=talkerPos->x; box.f.y+=talkerPos->y;
+            fn_8022FF8C(*(s32*)(self+FORMATION_TALK_PLAYER),(f32*)&box,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
+            if(fn_80388CAC(*(s32*)(self+FORMATION_TALK_PLAYER),*(s32*)(self+0x198))) {
+                *(s32*)(self+FORMATION_TALK_PLAYER)=-1;*(u8*)(self+FORMATION_TALKING)=0;
                 fn_80230534(0);
-                *(s32*)(self+0x3ac)=3;*(s32*)(self+0x3a0)=-1;
+                *(s32*)(self+FORMATION_TALK_COOLDOWN)=3;*(s32*)(self+FORMATION_TALK_MEMBER)=-1;
             }
         }
     }
