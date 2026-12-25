@@ -1038,6 +1038,7 @@ static inline void MenuMove803F(J2DPane* screen,u64 tag,f32 x,f32 y) {screen->se
 #pragma opt_lifetimes off
 extern "C" void fn_803F4120(void* param_1) {
     u8* p=(u8*)param_1;
+    const s32* sequence;
     f32 x,y,size;
     JGeometry::TVec3f pos;
     JGeometry::TBox2f box;
@@ -1073,11 +1074,12 @@ extern "C" void fn_803F4120(void* param_1) {
                 if(!(p[0x25b]&mask)&&*(s16*)(p+0x24a)==50) p[0x25b]|=mask;
                 if(p[0x25b]&mask) {
                     s16 t=*(s16*)(p+0x24a);
-                    if(t<50) x=(f32)(t*t)/2500.0f;
-                    else {s32 n=50-(t-50);f32 rate=(f32)(n*n)/2500.0f;x=rate;}
-                    ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*b))->v9((f32)p[0x253]*x);
-                    ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*c))->v9((f32)p[0x254]*x);
-                    ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*d))->v9((f32)p[0x255]*x);
+                    f32 fade;
+                    if(t<50) fade=(f32)(t*t)/2500.0f;
+                    else {s32 n=50-(t-50);f32 rate=(f32)(n*n)/2500.0f;fade=rate;}
+                    ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*b))->v9((f32)p[0x253]*fade);
+                    ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*c))->v9((f32)p[0x254]*fade);
+                    ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*d))->v9((f32)p[0x255]*fade);
                 }
             } else if(p[0x25b]&mask) {p[0x25b]&=~mask;MenuRestore803F(p,b,c,d);}
         }
@@ -1141,26 +1143,26 @@ extern "C" void fn_803F4120(void* param_1) {
 
         size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        f32 near=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.x;
+        y=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.x;
         f32 root=((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))->getBounds()->i.x;
-        f32 origin=root+near;
+        f32 origin=root+y;
         x=(pane->getWidth()-size)/2.0f+origin;
         size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        near=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.y;
+        y=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.y;
         root=((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))->getBounds()->i.y;
-        origin=root+near;
+        origin=root+y;
         y=(pane->getHeight()-size)/2.0f+origin;
         (*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->move(x,y);
-        near=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.x;
-        root=((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))->getBounds()->i.x;
-        x=root+near;
+        y=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.x;
+        f32 dataX=((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))->getBounds()->i.x;
+        x=dataX+y;
         size=((*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL))->getBounds()->i.y;
-        near=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.y;
-        root=((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))->getBounds()->i.y;
-        y=root+near;
-        root=((*(J2DPane**)(p+8))->search(c[1]))->getBounds()->i.y;
-        y=(root+y)-size;
+        y=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.y;
+        f32 dataY=((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))->getBounds()->i.y;
+        y=dataY+y;
+        f32 rowY=((*(J2DPane**)(p+8))->search(c[1]))->getBounds()->i.y;
+        y=(rowY+y)-size;
         (*(J2DPane**)(q+0x28))->search(0x4e64617461793030ULL)->move(x,y);
         draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x28),0.0f,0.0f,((void**)lbl_8053AB10)[4]);
         if(*(s32*)(p+0x1c4)!=3 && !(lbl_8053AAF8[0x82]&(u8)(1<<(i+4))))
@@ -1201,16 +1203,16 @@ extern "C" void fn_803F4120(void* param_1) {
             if(v<=10) MenuSprite803F(pos,0xdb,rec,base);
             else if(v<=36) MenuSprite803F(pos,(v-10)/2+0xdb,rec,base);
             else if(v<100) MenuSprite803F(pos,0xe8,rec,base);
-            else {s32 index=v;const s32* sequence=(const s32*)(base+0x40);s32 id=sequence[index-100]+0x10;MenuSprite803F(pos,id,rec,base);}
+            else {sequence=(const s32*)(base+0x40);s32 id=sequence[v-100]+0x10;MenuSprite803F(pos,id,rec,base);}
         }
     }
     fn_8013B490(lbl_8053AB10);
     if(*(s32*)(p+0x1c4)==6) fn_804316EC(lbl_8053AEC0);
     fn_80440EE8(lbl_8053AED8);
 }
+#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
-#pragma opt_lifetimes reset
 // Draw the menu with a bouncing selection and pulsing cursor and label.
 extern "C" void fn_803F5410(u8* menu) {
     s32 state = *(s32*)(menu + 0x1c4);
@@ -3196,10 +3198,15 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         self[0x29d + i] = *((u8*)MENU_PANE_803FC(4, miscNames[i]) + 0xb2);
     }
     MenuFadePanes803F(self, 4, panelNames, 20, 0x25f, lbl_8054372C);
-    for (int i = 0; i < 4; i++, rowNames++) {
-        u8* row = self + i * 6;
-        const u64* names = *rowNames;
-        MenuFadeRow803F(self, 4, names, 6, row, 0x273, lbl_8054372C);
+    {
+        int i;
+        u8* rowAlphas;
+        for (i = 0, rowAlphas = self; i < 4; i++, rowAlphas += 6, rowNames++) {
+            const u64* names;
+            u8* row = rowAlphas;
+            names = *rowNames;
+            MenuFadeRow803F(self, 4, names, 6, row, 0x273, lbl_8054372C);
+        }
     }
     MenuFadePanes803F(self, 4, itemNames, 24, 0x285, lbl_8054372C);
     MenuFadePanes803F(self, 4, miscNames, 18, 0x29d, lbl_8054372C);
@@ -3229,25 +3236,42 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     *(f32*)(self + 0x154) = MENU_BOUNDS_803FC(4, 0x004e646174613037ULL)[1];
     *(f32*)(self + 0x158) = lbl_8054372C;
 
-    const u64* slotNames = (u64*)(base + 0x7d8);
-    const u64 (*slotParts)[4] = (const u64 (*)[4])(base + 0x898);
-    for (int i = 0; i < 4; i++, slotNames++, slotParts++) {
-        MENU_PANE_803FC(8, *slotNames)->hide();
-        for (int j = 0; j < 2; j++) {
-            MENU_PANE_803FC(8, (*slotParts)[j])->hide();
+    {
+        int i;
+        const u64* part;
+        const u64* slotNames = (u64*)(base + 0x7d8);
+        const u64 (*slotParts)[4] = (const u64 (*)[4])(base + 0x898);
+        for (i = 0; i < 4; i++, slotNames++, slotParts++) {
+            MENU_PANE_803FC(8, *slotNames)->hide();
+            part = *slotParts;
+            for (int j = 0; j < 2; j++, part++) {
+                MENU_PANE_803FC(8, *part)->hide();
+            }
         }
     }
     const u64* frameNames = (u64*)(base + 0x338);
-    for (int i = 0; i < 11; i++) {
-        self[0x2af + i] = *((u8*)MENU_PANE_803FC(8, frameNames[i]) + 0xb2);
+    {
+        int i;
+        const u64* tag;
+        for (i = 0, tag = frameNames; i < 11; i++, tag++) {
+            self[0x2af + i] = *((u8*)MENU_PANE_803FC(8, *tag) + 0xb2);
+        }
     }
     const u64* headNames = (u64*)(base + 0x390);
-    for (int i = 0; i < 6; i++) {
-        self[0x2ba + i] = *((u8*)MENU_PANE_803FC(8, headNames[i]) + 0xb2);
+    {
+        int i;
+        const u64* tag;
+        for (i = 0, tag = headNames; i < 6; i++, tag++) {
+            self[0x2ba + i] = *((u8*)MENU_PANE_803FC(8, *tag) + 0xb2);
+        }
     }
     const u64* bodyNames = (u64*)(base + 0x3c0);
-    for (int i = 0; i < 34; i++) {
-        self[0x2c4 + i] = *((u8*)MENU_PANE_803FC(8, bodyNames[i]) + 0xb2);
+    {
+        int i;
+        const u64* tag;
+        for (i = 0, tag = bodyNames; i < 34; i++, tag++) {
+            self[0x2c4 + i] = *((u8*)MENU_PANE_803FC(8, *tag) + 0xb2);
+        }
     }
     const u64 (*playerRows)[9] = (const u64 (*)[9])(base + 0x4d0);
     for (int i = 0; i < 4; i++) {
