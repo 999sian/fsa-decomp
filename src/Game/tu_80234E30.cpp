@@ -808,32 +808,35 @@ u8 fn_8024FFC8(Player*, int);
 typedef JGeometry::TVec2<f32> PVec2;
 u8 Player_TakeHit(Player*, int, int, void*, int);
 void Player_ReleaseHeld(Player*);
-u8 HitPlayerGroup(int idx, int a1, const PVec2* dst, int a3) {
+// Hits player `target` and every player linked with them, each from the same offset relative to
+// their own position as `from` is to the target's. Linked players then lower their shared health.
+// Returns whether the target itself was hit.
+u8 HitPlayerGroup(int target, int damage, const PVec2* from, int action) {
     if (lbl_8053AC90 == NULL) return 0;
-    if (!isPlayerEnabled(idx)) return 0;
-    BOOL found = 0;
+    if (!isPlayerEnabled(target)) return 0;
+    BOOL targetHit = 0;
     for (int i = 0; i < 4; i++) {
-        if (isSamePlayerGroup(i, idx)) {
-            PVec2 t, d;
-            PVec2* p0 = (PVec2*)getPosPtr(idx);
-            PVec2* pd = &d;
-            pd->set(*dst);
-            f32 dx = pd->x -= p0->x;
-            f32 dy = pd->y -= p0->y;
-            PVec2* p1 = (PVec2*)getPosPtr(i);
-            t.set(*p1);
-            t.x += dx;
-            t.y += dy;
-            if (Player_TakeHit(lbl_8053AC90->players[i], idx, a1, &t, a3)) {
+        if (isSamePlayerGroup(i, target)) {
+            PVec2 hitFrom, offset;
+            PVec2* targetPos = (PVec2*)getPosPtr(target);
+            PVec2* off = &offset;
+            off->set(*from);
+            f32 dx = off->x -= targetPos->x;
+            f32 dy = off->y -= targetPos->y;
+            PVec2* pos = (PVec2*)getPosPtr(i);
+            hitFrom.set(*pos);
+            hitFrom.x += dx;
+            hitFrom.y += dy;
+            if (Player_TakeHit(lbl_8053AC90->players[i], target, damage, &hitFrom, action)) {
                 Player_ReleaseHeld(lbl_8053AC90->players[i]);
-                if (i == idx) found = 1;
+                if (i == target) targetHit = 1;
             }
         }
     }
     for (int j = 0; j < 4; j++) {
-        if (pIsLinked(j)) Player_ApplyDamage(lbl_8053AC90->players[j], a1);
+        if (pIsLinked(j)) Player_ApplyDamage(lbl_8053AC90->players[j], damage);
     }
-    return found;
+    return targetHit;
 }
 
 int fn_8023885C(int id) {
