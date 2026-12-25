@@ -3005,7 +3005,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		}
 	}
 	{
-		const u64* row = (const u64*)(base + 0x520);
+		const u64* row = sBaseNames;
 		u8* p = self;
 		for (s32 i = 0; i < 0xf; i++, p += 4, row++) {
 			*(PaneRef**)(p + 0x278) = menuNewRef();
