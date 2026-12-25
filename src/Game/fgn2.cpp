@@ -914,7 +914,7 @@ extern "C" void fn_80187530(char* this_) {
                 a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
                 a2 += 0xd000;
                 fn_801546BC(&v54);
-                for (i = 0; i < 7; i++, a2 += 0x1000) {
+                for (i = 0; i < 7; i++) {
                     s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, 0xc, -1, -1);
                     if (h >= 0) {
                         Actor_PlaySound(this_, 0x30037, 0);
