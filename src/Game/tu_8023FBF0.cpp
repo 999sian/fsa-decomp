@@ -5599,63 +5599,6 @@ inline s32 linkRankLive(char* p) {
     return c + 1;
 }
 
-inline s32 linkRankA(char* p) {
-    if (S32(p, 0xd60) < 0) {
-        return 0;
-    }
-    s32 c = 0;
-    for (s32 i = 0; i < S32(p, 0x4); i++) {
-        if (isLinkTarget(S32(p, 0xd60), i)) {
-            c++;
-        }
-    }
-    return c + 1;
-}
-inline s32 linkRankB(char* p) {
-    if (S32(p, 0xd60) < 0) {
-        return 0;
-    }
-    s32 c = 0;
-    for (s32 i = 0; i < S32(p, 0x4); i++) {
-        s32 linked = S32(p, 0xd60);
-        if (linked == GetPlayerLinkTargetIndex(i)) {
-            c++;
-        }
-    }
-    return c + 1;
-}
-inline s32 linkRankC(char* p) {
-    s32 c;
-    s32 i;
-    s32 linked;
-    if (S32(p, 0xd60) < 0) {
-        return 0;
-    }
-    c = 0;
-    for (i = 0; i < S32(p, 0x4); i++) {
-        linked = S32(p, 0xd60);
-        if (linked == GetPlayerLinkTargetIndex(i)) {
-            c++;
-        }
-    }
-    return c + 1;
-}
-inline s32 curRow() { return S32(fn_802D6A9C(), 4); }
-inline s32 curCol() { return S32(fn_802D6A9C(), 8); }
-inline BOOL curStageClearedA() {
-    s32 a = curRow();
-    s32 b = curCol();
-    return stageCleared(a, b);
-}
-inline bool isDoneInClearedStage(char* p) { return S32(p, 0xd00) >= 2 && curStageCleared(); }
-inline BOOL curStageClearedB() { return curStageCleared(); }
-inline BOOL curStageClearedC() { return stageCleared(curRow(), curCol()); }
-inline BOOL stageClearedAt(void* stage) {
-    s32 a = S32(stage, 4);
-    s32 b = S32(fn_802D6A9C(), 8);
-    return stageCleared(a, b);
-}
-
 inline void offsetFrom(JGeometry::TVec3<f32>& out, const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b) {
     JGeometry::TVec3<f32> t(a);
     t -= b;
