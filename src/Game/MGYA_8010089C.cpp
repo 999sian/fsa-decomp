@@ -296,12 +296,15 @@ static inline void MGYA_SavePlayers(MGYA* t) {
         fn_802372F8(i, 5, 1);
     }
 }
-static inline void MGYA_ResetAll(MGYA* t) {
-    MGYA_ResetPlayers();
+static inline void MGYA_ClearScores(MGYA* t) {
     for (int i = 0; i < 4; i++) {
         t->m25C[i] = 0;
         t->m260[i] = 0;
     }
+}
+static inline void MGYA_ResetAll(MGYA* t) {
+    MGYA_ResetPlayers();
+    MGYA_ClearScores(t);
 }
 static inline void MGYA_FacePlayer(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
     Actor_GetNearestPlayerDir(t, dir, dist, t->m238 + 1);
@@ -489,11 +492,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         }
         this_->m234++;
         if (this_->m234 >= lbl_8049C8D8[this_->m244] && this_->m23C >= 120) {
-            int n = lbl_8053C178 * lbl_8053AAF8->randf();
-            spawn[0] = lbl_8053C17C + this_->m24C.x + lbl_8053C180 * (n % 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
-            spawn[1] = this_->m24C.y - lbl_8053C18C + lbl_8053C180 * (n / 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
-            spawn[2] = lbl_8053C190;
-            Actor_CreateByID(GetActorPool(), 'MGYA', this_->m04, spawn, this_->m198 + 0x10000, -1, -1);
+            MGYA_SpawnTarget(this_, spawn);
             this_->m234 = 0;
         }
         if (this_->m23C == 0) {
