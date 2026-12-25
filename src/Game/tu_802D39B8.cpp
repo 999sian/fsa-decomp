@@ -3119,43 +3119,110 @@ extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
 extern void* lbl_8053AD30;
-static inline void clearRoomTiles(char* p) {
-    for (int i = 0; i < 16; i++) {
-        ((RoomArrays*)p)->flags131B8[i] = 0;
-        p[i + 0x131DF] = 0;
+static inline void clearRoomTilesA(char* p) {
+    int tile = 0;
+    for (int i = 0; i < 16; i += 8, tile += 8) {
+        int plane = i + 0x131DF;
+        for (int k = 0; k < 8; k++) {
+            ((u16*)(p + 0x131B8 + tile * 2))[k] = 0;
+            (&p[plane])[k] = 0;
+        }
     }
 }
-// Forgets everything the rooms of the stage remember.
-static inline void clearStageRooms() {
+static inline void clearRoomTilesB(char* p) {
+    for (int i = 0; i < 16; i += 8) {
+        int plane = i + 0x131DF;
+        for (int k = 0; k < 8; k++) {
+            ((u16*)(p + 0x131B8 + i * 2))[k] = 0;
+            (&p[plane])[k] = 0;
+        }
+    }
+}
+static inline void clearRoomTilesC(char* p) {
+    int plane;
     int i;
-    int j;
-    int k;
-    for (i = 0; i < 10; i++) {
-        for (j = 0; j < 10; j++) {
-            for (k = 0; k < 8; k++) {
+    for (i = 0; i < 16; i += 8) {
+        plane = i + 0x131DF;
+        for (int k = 0; k < 8; k++) {
+            (&((RoomArrays*)p)->flags131B8[i])[k] = 0;
+            (&p[plane])[k] = 0;
+        }
+    }
+}
+static inline void clearStageRoomsA() {
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 8; k++) {
                 setRoomFlags1048(i, j, k, 0);
             }
         }
     }
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j < 64; j++) {
-            setRoomValue2948(i, j, 0);
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 64; j++) {
+            roomArrays()->values2948[i][j] = 0;
         }
     }
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 128; j++) {
-            setRoomFlag2D48(i, j, 0);
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 128; j++) {
+            roomArrays()->flags2D48[i][j] = 0;
         }
     }
-    for (i = 0; i < 10; i++) {
-        for (j = 0; j < 10; j++) {
-            for (k = 0; k < 32; k++) {
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 32; k++) {
                 setRoomFlag3548(i, j, k, 0);
                 setRoomFlag6768(i, j, k, 0);
             }
-            for (k = 0; k < 256; k++) {
+            for (int k = 0; k < 256; k++) {
                 roomArrays()->values9968[i][j][k] = 0;
             }
+        }
+    }
+}
+static inline void clearStageRoomsB() {
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 80; j++) {
+            roomArrays()->roomFlags1048[i][j] = 0;
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 64; j++) {
+            setRoomValue2948(i, j, 0);
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 128; j++) {
+            setRoomFlag2D48(i, j, 0);
+        }
+    }
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 32; k++) {
+                setRoomFlag3548(i, j, k, 0);
+                setRoomFlag6768(i, j, k, 0);
+            }
+            for (int k = 0; k < 256; k++) {
+                roomArrays()->values9968[i][j][k] = 0;
+            }
+        }
+    }
+}
+static inline void clearStageRoomsC() {
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 8; k++) {
+                setRoomFlags1048(i, j, k, 0);
+            }
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 64; j++) {
+            setRoomValue2948(i, j, 0);
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 128; j++) {
+            setRoomFlag2D48(i, j, 0);
         }
     }
 }
