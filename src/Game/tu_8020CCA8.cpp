@@ -37,52 +37,55 @@ extern "C" const f32 lbl_8053FA04;
 extern "C" const f32 lbl_8053FA08;
 extern "C" const f32 lbl_8053FA10;
 extern "C" const f32 lbl_8053FA14;
-extern "C" void Enemy8020_DrawSprite(u8* o0) {
-    s32 iv;
-    u8* o = o0;
-    s32 mask;
-    if (*(s32*)(o + 0x248) != 0) {
-        DrawRec l;
-        f32 m[3][4];
-        f32 vec[3];
-        l.b2d = 1;
-        if (*(s32*)(o + 0x248) == 0xe) {
-            JGeometry::TVec3<f32>* p = (JGeometry::TVec3<f32>*)(o + 0x54);
-            if (p->squared() <= lbl_8053FA00 * *(f32*)__float_epsilon) {
+// Draws the enemy's sprite (enemy_both2_sob.bin, frame +0x280 + 0xc0) unless its state (+0x248) is 0:
+// scaled by +0x54 in state 0xe, with a shadow (none while in states 0xb-0xc over ground type 0x39),
+// on the TV, on the GBA screen in room 8, and synced to the GBA.
+extern "C" void Enemy8020_DrawSprite(u8* actor) {
+    s32 frame;
+    u8* self = actor;
+    s32 shadowMask;
+    if (*(s32*)(self + 0x248) != 0) {
+        DrawRec rec;
+        f32 scaleMtx[3][4];
+        f32 gbaPos[3];
+        rec.b2d = 1;
+        if (*(s32*)(self + 0x248) == 0xe) {
+            JGeometry::TVec3<f32>* scale = (JGeometry::TVec3<f32>*)(self + 0x54);
+            if (scale->squared() <= lbl_8053FA00 * *(f32*)__float_epsilon) {
                 return;
             }
-            m[0][3] = lbl_8053FA04;
-            m[1][3] = lbl_8053FA04;
-            m[2][3] = lbl_8053FA04;
-            f32 sy = p->y;
-            m[0][0] = p->x;
-            m[0][1] = lbl_8053FA04;
-            m[0][2] = lbl_8053FA04;
-            m[1][0] = lbl_8053FA04;
-            m[1][1] = sy;
-            m[1][2] = lbl_8053FA04;
-            m[2][0] = lbl_8053FA04;
-            m[2][1] = lbl_8053FA04;
-            m[2][2] = p->z;
-            l.w18 = m;
+            scaleMtx[0][3] = lbl_8053FA04;
+            scaleMtx[1][3] = lbl_8053FA04;
+            scaleMtx[2][3] = lbl_8053FA04;
+            f32 scaleY = scale->y;
+            scaleMtx[0][0] = scale->x;
+            scaleMtx[0][1] = lbl_8053FA04;
+            scaleMtx[0][2] = lbl_8053FA04;
+            scaleMtx[1][0] = lbl_8053FA04;
+            scaleMtx[1][1] = scaleY;
+            scaleMtx[1][2] = lbl_8053FA04;
+            scaleMtx[2][0] = lbl_8053FA04;
+            scaleMtx[2][1] = lbl_8053FA04;
+            scaleMtx[2][2] = scale->z;
+            rec.w18 = scaleMtx;
         }
-        mask = 7;
-        iv = *(s32*)(o + 0x280) + 0xc0;
-        if (fn_801E1D7C(o) != 0 && getMapCellType(o + 0xc, *(u32*)(o + 4)) == 0x39) {
-            mask = 0;
+        shadowMask = 7;
+        frame = *(s32*)(self + 0x280) + 0xc0;
+        if (fn_801E1D7C(self) != 0 && getMapCellType(self + 0xc, *(u32*)(self + 4)) == 0x39) {
+            shadowMask = 0;
         }
-        if (*(u32*)(o + 0x138) == 0) {
-            Actor_DrawShadow(*(s32*)(o + 4), (f32*)(o + 0xc), l.ids, mask, sEnemyBoth2SobFile_8020CCA8, iv, 0);
+        if (*(u32*)(self + 0x138) == 0) {
+            Actor_DrawShadow(*(s32*)(self + 4), (f32*)(self + 0xc), rec.ids, shadowMask, sEnemyBoth2SobFile_8020CCA8, frame, 0);
         }
-        if (*(s32*)(o + 4) < 8) {
-            void* res = ((CCA8ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->get(0x534F4220, sEnemyBoth2SobFile_8020CCA8);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), o + 0xc, res, iv, lbl_8053FA08, lbl_8053FA08, l.ids);
+        if (*(s32*)(self + 4) < 8) {
+            void* sprites = ((CCA8ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->get('SOB ', sEnemyBoth2SobFile_8020CCA8);
+            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, sprites, frame, lbl_8053FA08, lbl_8053FA08, rec.ids);
         }
-        if (*(s32*)(o + 4) == 8) {
-            fn_801CD0D0((f32*)(o + 0xc), vec);
-            fn_801EF574(sEnemyBoth2SobFile_8020CCA8, iv, vec, l.ids);
+        if (*(s32*)(self + 4) == 8) {
+            fn_801CD0D0((f32*)(self + 0xc), gbaPos);
+            fn_801EF574(sEnemyBoth2SobFile_8020CCA8, frame, gbaPos, rec.ids);
         }
-        Actor_SyncSpriteToGba(*(s32*)(o + 0x198), *(s32*)(o + 4), o + 0xc, iv, 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba(*(s32*)(self + 0x198), *(s32*)(self + 4), self + 0xc, frame, 0, 2, -1, 1, 0, 0);
     }
 }
 
