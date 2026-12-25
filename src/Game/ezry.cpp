@@ -38,11 +38,13 @@ static inline void ezryPlaySe(s32 id) {
 
 struct EzrySaveSlot {
     u8 pad_00[0x87];
-    u8 mSeen;  // 0x87, items explained to the player already
-
-    u8 isSeen(s32 bit) const { return mSeen & (1 << bit); }
-    void setSeen(s32 bit) { mSeen |= 1 << bit; }
+    u8 unk_87_0 : 7;
+    u8 mForceGemSeen : 1;  // 0x87, force gems explained to the player already
 };
+
+static inline void ezrySetFlags(u8* flags, u8 mask) {
+    *flags |= mask;
+}
 
 static inline EzrySaveSlot* ezrySaveSlot() {
     return (EzrySaveSlot*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8);
