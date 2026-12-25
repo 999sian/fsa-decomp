@@ -102,7 +102,7 @@ void PlayPlayerSound(void*, s32);
 u8* SpawnParticleEffect(s32, void*, u16, s32, s32, s32, void*, s32, f32);
 u8 fn_8022C274(u32);
 u8 fn_8022B160(void*);
-u32 fn_80246B10(void*, u32);
+u32 Player_IsButtonHeld(void*, u32);
 f32 fn_80246F28(void*);
 f32 fn_80247330(void*);
 f32 fn_8024712C(void*);
@@ -2145,7 +2145,7 @@ extern "C" void fn_8025BEB0(u8* p) {
         } else if (U8(p, 0x43d)) {
             --U8(p, 0x43d);
         } else if (fn_8022C274(U32(p, 4))) {
-            if (fn_80246B10(p, 0x20)) {
+            if (Player_IsButtonHeld(p, 0x20)) {
                 if (fn_80246F28(p) == 0.0f && U8(PTR(p, 0xbf0), 0xb7)) {
                     F32(p, 0x344) = F32(p, 0x368);
                     F32(p, 0x348) = F32(p, 0x36c);
@@ -2378,7 +2378,7 @@ extern "C" void fn_8025C894(u8* p) {
         } else if (U8(p, 0x43d)) {
             --U8(p, 0x43d);
         } else if (fn_8022C274(U32(p, 4))) {
-            if (fn_80246B10(p, 0x20)) {
+            if (Player_IsButtonHeld(p, 0x20)) {
                 if (fn_80246F28(p) == 0.0f && U8(PTR(p, 0xbf0), 0xb7)) {
                     F32(p, 0x344) = F32(p, 0x368);
                     F32(p, 0x348) = F32(p, 0x36c);
@@ -2884,7 +2884,7 @@ if(actor){const JGeometry::TVec3<f32>* att=table->attached;attached.set(att[S32(
 }
 #pragma opt_common_subs reset
 extern "C" void fn_8027221C(void*, s32);
-extern "C" u32 fn_80246B10(void*, u32);
+extern "C" u32 Player_IsButtonHeld(void*, u32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" s32 Player_GetLinkTargetIndex(void*);
 extern "C" const JGeometry::TVec3<f32> lbl_8046AF00[];
@@ -2896,16 +2896,16 @@ extern "C" void fn_8025E79C(u8* p) {
         S32(p, 0x3dc) = v;
         S32(p, 0x3e8) = v;
     } else {
-        if (fn_80246B10(p, 2)) {
+        if (Player_IsButtonHeld(p, 2)) {
             S32(p, 0x3dc) = 0;
             S32(p, 0x3e8) = 0;
-        } else if (fn_80246B10(p, 1)) {
+        } else if (Player_IsButtonHeld(p, 1)) {
             S32(p, 0x3dc) = 1;
             S32(p, 0x3e8) = 1;
-        } else if (fn_80246B10(p, 8)) {
+        } else if (Player_IsButtonHeld(p, 8)) {
             S32(p, 0x3dc) = 3;
             S32(p, 0x3e8) = 3;
-        } else if (fn_80246B10(p, 4)) {
+        } else if (Player_IsButtonHeld(p, 4)) {
             S32(p, 0x3dc) = 2;
             S32(p, 0x3e8) = 2;
         }

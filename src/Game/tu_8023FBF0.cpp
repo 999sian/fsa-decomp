@@ -2467,7 +2467,7 @@ BOOL Player_IsAttackTriggered(char* p) {
 u32 fn_80246904(char* p, u32 mask) {
     return !padActive5(p) ? 0 : fn_80309A78(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec)), mask);
 }
-u32 fn_80246B10(char* p, u32 mask) {
+u32 Player_IsButtonHeld(char* p, u32 mask) {
     return !padActive5(p) ? 0 : fn_80309D24(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec)), mask);
 }
 u32 fn_80246D1C(char* p, u32 mask) {

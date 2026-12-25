@@ -131,7 +131,7 @@ f32 fn_8022C82C(s32);
 f32 fn_8022C76C(s32);
 void fn_8024B298(char*, s32, void*);
 s32 fn_802416C4(char*);
-void* fn_80246B10(char*, s32);
+void* Player_IsButtonHeld(char*, s32);
 u8 fn_80235580(s32);
 s32 fn_80240888(char*);
 s32 fn_80248778(char*);
@@ -306,13 +306,13 @@ void fn_8027EB04(char* p) {
             return;
         }
     }
-    if (fn_80246B10(p, 2) != 0) {
-        if (fn_80246B10(p, 8) != 0) {
+    if (Player_IsButtonHeld(p, 2) != 0) {
+        if (Player_IsButtonHeld(p, 8) != 0) {
             if (S32(p, 0x3dc) != 0 && S32(p, 0x3dc) != 3) {
                 S32(p, 0x3dc) = 0;
             }
             S32(p, 0x3e8) = 6;
-        } else if (fn_80246B10(p, 4) != 0) {
+        } else if (Player_IsButtonHeld(p, 4) != 0) {
             if (S32(p, 0x3dc) != 0 && S32(p, 0x3dc) != 2) {
                 S32(p, 0x3dc) = 0;
             }
@@ -321,13 +321,13 @@ void fn_8027EB04(char* p) {
             S32(p, 0x3dc) = 0;
             S32(p, 0x3e8) = 0;
         }
-    } else if (fn_80246B10(p, 1) != 0) {
-        if (fn_80246B10(p, 8) != 0) {
+    } else if (Player_IsButtonHeld(p, 1) != 0) {
+        if (Player_IsButtonHeld(p, 8) != 0) {
             if (S32(p, 0x3dc) != 1 && S32(p, 0x3dc) != 3) {
                 S32(p, 0x3dc) = 1;
             }
             S32(p, 0x3e8) = 7;
-        } else if (fn_80246B10(p, 4) != 0) {
+        } else if (Player_IsButtonHeld(p, 4) != 0) {
             if (S32(p, 0x3dc) != 1 && S32(p, 0x3dc) != 2) {
                 S32(p, 0x3dc) = 1;
             }
@@ -336,10 +336,10 @@ void fn_8027EB04(char* p) {
             S32(p, 0x3dc) = 1;
             S32(p, 0x3e8) = 1;
         }
-    } else if (fn_80246B10(p, 8) != 0) {
+    } else if (Player_IsButtonHeld(p, 8) != 0) {
         S32(p, 0x3dc) = 3;
         S32(p, 0x3e8) = 3;
-    } else if (fn_80246B10(p, 4) != 0) {
+    } else if (Player_IsButtonHeld(p, 4) != 0) {
         S32(p, 0x3dc) = 2;
         S32(p, 0x3e8) = 2;
     }
@@ -790,7 +790,7 @@ extern "C" void fn_80280074(char* player) {
         }
         return;
     }
-    if (fn_80246B10(player, SWIM_HOLD_STILL_BUTTON)) {
+    if (Player_IsButtonHeld(player, SWIM_HOLD_STILL_BUTTON)) {
         return;
     }
     f32 speed;
@@ -888,7 +888,7 @@ void fn_802804E0(char* player) {
         }
         return;
     }
-    if (fn_80246B10(player, 0x40)) {
+    if (Player_IsButtonHeld(player, 0x40)) {
         return;
     }
     speed = PSVECMag((Vec*)(player + 0x344));
@@ -978,7 +978,7 @@ void Player_WalkWithStick(char* p, f32 f) {
     if (U8(PTR(p, 0xbf0), 0xb7)) {
         return;
     }
-    if (fn_80246B10(p, 0x40)) {
+    if (Player_IsButtonHeld(p, 0x40)) {
         F32(p, 0x368) = lbl_80540360;
         F32(p, 0x36c) = lbl_80540360;
         return;
@@ -1020,7 +1020,7 @@ void fn_80280B30(char* p) {
     if (fn_80270A8C(p)) return;
     if (U8(PTR(p, 0xbf0), 0xb7) != 0) {
         if (F32(p, 0x10) <= 0.0f) {
-            if (!fn_80246B10(p, 0x40)) {
+            if (!Player_IsButtonHeld(p, 0x40)) {
                 f32 before = PSVECMag((JGeometry::TVec3<f32>*)(p + 0x368));
                 F32(p, 0x368) += lbl_805403A4 * (F32(p, 0x38c) * fn_8022C82C(S32(p, 0x4)));
                 F32(p, 0x36c) += lbl_805403A4 * (F32(p, 0x390) * -fn_8022C76C(S32(p, 0x4)));
@@ -1405,7 +1405,7 @@ void fn_80281A90(char* p) {
 
 extern const f32 lbl_8046BE78[];
 u8 fn_80240670(char*);
-void* fn_80246B10(char*, s32);
+void* Player_IsButtonHeld(char*, s32);
 s32 fn_80230CFC(s32);
 s32 Player_GetLinkTargetIndex(char*);
 void fn_80281D50(char* p) {
@@ -1414,16 +1414,16 @@ void fn_80281D50(char* p) {
         s32 idx = fn_80230CFC(Player_GetLinkTargetIndex(p));
         S32(p, 0x3dc) = idx;
         S32(p, 0x3e8) = idx;
-    } else if (fn_80246B10(p, 2)) {
+    } else if (Player_IsButtonHeld(p, 2)) {
         S32(p, 0x3dc) = 0;
         S32(p, 0x3e8) = 0;
-    } else if (fn_80246B10(p, 1)) {
+    } else if (Player_IsButtonHeld(p, 1)) {
         S32(p, 0x3dc) = 1;
         S32(p, 0x3e8) = 1;
-    } else if (fn_80246B10(p, 8)) {
+    } else if (Player_IsButtonHeld(p, 8)) {
         S32(p, 0x3dc) = 3;
         S32(p, 0x3e8) = 3;
-    } else if (fn_80246B10(p, 4)) {
+    } else if (Player_IsButtonHeld(p, 4)) {
         S32(p, 0x3dc) = 2;
         S32(p, 0x3e8) = 2;
     }
@@ -1778,7 +1778,7 @@ extern "C" void fn_80282ACC(char* player) {
     else U8(player, SWIM_ANIM_FRAME) = 7;
     fn_80280074(player); // moves the player
     fn_80242DAC(player);
-    if (fn_80246B10(player, SWIM_FACE_FRONT_BUTTON)) {
+    if (Player_IsButtonHeld(player, SWIM_FACE_FRONT_BUTTON)) {
         S32(player, SWIM_SPRITE_FACING) = PLAYER_FACING_DOWN;
         S32(player, SWIM_FACING) = PLAYER_FACING_DOWN;
     } else {
@@ -2680,7 +2680,7 @@ void* ActorPool_GetByHandle(void*, s32);
 s32 fn_8024FF84(char*);
 s32 fn_802684A4(char*, f32*, s32);
 bool fn_80250090(char*);
-void* fn_80246B10(char*, s32);
+void* Player_IsButtonHeld(char*, s32);
 bool Player_TryStartAttack(char*);
 void fn_8027EB04(char*);
 void fn_80261480(char*);
@@ -2721,7 +2721,7 @@ void Player_UpdatePush(char* player) {
     }
     S32(player, 0xd94) = -1;
     Player_TryStartAttack(player);
-    if (fn_80246B10(player, 0x40) == 0) {
+    if (Player_IsButtonHeld(player, 0x40) == 0) {
         dir = S32(player, 0x3dc);
         if (dir == 0 || dir == 1) {
             F32(player, 0x8) += lbl_80540378 * fn_8022C82C(S32(player, 0x4));
@@ -2930,7 +2930,7 @@ void fn_802859C4(char* p) {
         } else {
             if (Player_GetFormation(p) == 3) {
                 if (fn_80246F28(p) != lbl_80540360) {
-                    if (fn_80246B10(p, 0x40)) {
+                    if (Player_IsButtonHeld(p, 0x40)) {
                         Player_RequestState(p, 3);
                     } else {
                         Player_RequestState(p, 2);

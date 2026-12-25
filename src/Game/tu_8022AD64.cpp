@@ -95,7 +95,7 @@ int Player_IsAttackTriggered(Player*);
 int fn_80247534(Player*);
 int fn_80247564(Player*);
 int fn_80246904(Player*, int);
-int fn_80246B10(Player*, int);
+int Player_IsButtonHeld(Player*, int);
 int fn_80246D1C(Player*, int);
 f32 fn_80246F28(Player*);
 f32 fn_8024712C(Player*);
@@ -597,7 +597,7 @@ int fn_8022C52C(int index, int a0)
     if (lbl_8053AC90 == NULL) return 0;
     if (index < 0) return 0;
     if (index >= 4) return 0;
-    if (isPlayerEnabled(index)) return fn_80246B10(lbl_8053AC90->players[index], a0);
+    if (isPlayerEnabled(index)) return Player_IsButtonHeld(lbl_8053AC90->players[index], a0);
     return 0;
 }
 

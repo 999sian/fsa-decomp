@@ -54,7 +54,7 @@ extern "C" u8 fn_80240818(char*);
 extern "C" u8 fn_8023188C(s32);
 extern "C" s32 Player_GetLinkTargetIndex(char*);
 extern "C" s32 fn_80241544(char*);
-extern "C" u32 fn_80246B10(char*,s32);
+extern "C" u32 Player_IsButtonHeld(char*,s32);
 extern "C" s32 GetPlayerDrawSubLayer(s32);
 extern "C" s32 GetPlayerDrawLayer(s32);
 extern "C" u8 fn_8022517C(void*,s32);
@@ -81,7 +81,7 @@ extern "C" void fn_80264998(char* p) {
         u8 c[4];c[0]=0;c[1]=0;c[2]=0;c[3]=255;u32 color=*(u32*)c;
         LightRenderer_DrawShadow(*(void**)(lbl_8053AB10+0x2c),*(s32*)(self+0x3b4),self+0x338,&color);
     }
-    if(*(s32*)(self+0x3b4)>8 && fn_80246B10(p,64)) {
+    if(*(s32*)(self+0x3b4)>8 && Player_IsButtonHeld(p,64)) {
         DrawRec rec;rec.b1c=1;rec.b2d=1;
         s32 ticks=*(s32*)(lbl_8053AAF8+0x5c);
         playerSprite64998(0,self+0xcb0,table,(ticks/6)%3+player*3+0x73,&rec);

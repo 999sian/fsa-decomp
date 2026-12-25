@@ -2458,7 +2458,7 @@ s32 GetPlayerRoom(s32);
 s32 fn_80230CFC(s32);
 void fn_80230C6C(s32);
 u8 fn_8023E98C(s32);
-void* fn_80246B10(char*, s32);
+void* Player_IsButtonHeld(char*, s32);
 u8 fn_8022BC38(s32, s32, void*);
 Vec* GetPlayerPosition(s32);
 u8 fn_80234D94(s32);
@@ -2738,7 +2738,7 @@ void fn_80277F98(char* p) {
                 F32(p, 0x10) = 0.0f;
             }
         } else if (S32(p, 0xd08) >= 0) {
-            if ((fn_80246B10(p, 0x100) != NULL || fn_80246B10(p, 0x200) != NULL || fn_80246B10(p, 0x20) != NULL) &&
+            if ((Player_IsButtonHeld(p, 0x100) != NULL || Player_IsButtonHeld(p, 0x200) != NULL || Player_IsButtonHeld(p, 0x20) != NULL) &&
                 fn_8022BC38(S32(p, 0xd08), S32(p, 0x3b4), p + 0x8)) {
                 JGeometry::TVec3<f32> tgt(*GetPlayerPosition(S32(p, 0xd08)));
                 tgt.x += lbl_805402D8;
@@ -2765,7 +2765,7 @@ void fn_80277F98(char* p) {
             }
         } else if (U8(p, 0xcfc) == 1 && U8(lbl_80529DEC, 0x240) == 0 && S32(lbl_8053AAF8, 0x4c) != 0xb) {
             if (S32(p, 0xd0c) <= 0 &&
-                (fn_80246B10(p, 0x100) != NULL || fn_80246B10(p, 0x200) != NULL || fn_80246B10(p, 0x20) != NULL)) {
+                (Player_IsButtonHeld(p, 0x100) != NULL || Player_IsButtonHeld(p, 0x200) != NULL || Player_IsButtonHeld(p, 0x20) != NULL)) {
                 f32 box[4];
                 box[0] = lbl_805402F0;
                 box[1] = lbl_805402F4;
@@ -3794,7 +3794,7 @@ inline void landVel(char* p) {
     }
 }
 extern "C" {
-void* fn_80246B10(char*, s32);
+void* Player_IsButtonHeld(char*, s32);
 void fn_80274CB8(char*);
 u8 fn_8022486C(void*, void*);
 s8 fn_8024EE0C(char*);
@@ -3823,7 +3823,7 @@ void fn_8027BE74(char* p) {
     } else {
         if (U8(p, 0x43d) != 0) {
             U8(p, 0x43d)--;
-        } else if (fn_80246B10(p, 0x20) != NULL) {
+        } else if (Player_IsButtonHeld(p, 0x20) != NULL) {
             if (0.0f == fn_80246F28(p) && U8(PTR(p, 0xbf0), 0xb7) != 0) {
                 F32(p, 0x344) = F32(p, 0x368);
                 F32(p, 0x348) = F32(p, 0x36c);

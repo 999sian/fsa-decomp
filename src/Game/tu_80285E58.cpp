@@ -503,7 +503,7 @@ s32 fn_80239040(s32 a);
 s32 fn_80238F78(s32 a);
 u8 fn_802DEBF8(void);
 u8 fn_802DEBA0(void);
-void* fn_80246B10(char* p, s32 mask);
+void* Player_IsButtonHeld(char* p, s32 mask);
 u8 fn_8023BCD4(s32 h);
 u8 fn_802DEA34(void);
 u8 fn_802DEABC(void);
@@ -1138,13 +1138,13 @@ extern "C" void fn_802870C8(char* p) {
         *(u8*)(p + 0xcfe) = 0;
     }
     if (!Player_GetField_0x454(p) && !fn_802DEBF8() && !fn_802DEBA0() && *((u8*)lbl_8053AAF8 + 0x7e) == 0 &&
-        !fn_80240670(p) && fn_80246B10(p, 0x40) != 0) {
-        if (fn_80246B10(p, 0x100) != 0) {
+        !fn_80240670(p) && Player_IsButtonHeld(p, 0x40) != 0) {
+        if (Player_IsButtonHeld(p, 0x100) != 0) {
             char* game = *(char**)(lbl_8053AB10 + 0x24);
             if (*(u8*)(game + 0x7f4) == 0) {
                 *(u8*)(game + 0x7f5) = 1;
             }
-        } else if (fn_80246B10(p, 0x200) != 0) {
+        } else if (Player_IsButtonHeld(p, 0x200) != 0) {
             char* game = *(char**)(lbl_8053AB10 + 0x24);
             s32 h = *(s32*)(p + 4);
             if (*(u8*)(game + 0x7f5) == 0) {
