@@ -129,7 +129,7 @@ extern const f32 lbl_8053DAB8;
 extern const f32 lbl_8053DABC;
 extern const f32 lbl_8053DAC0;
 extern char lbl_80466808[];
-extern "C" void fn_80172BC8(void* this_);
+extern "C" void Slr4_DrawScaled(void* this_);
 extern "C" void Actor_DrawSobSprite(void* this_, char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void fn_801EF574(void* a, void* b, f32* v, DrawRec* rec);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
@@ -172,7 +172,7 @@ extern "C" void Slr4_Draw(void* this_) {
     if (lbl_8053AB60 != 1) {
         s32 mode = *(u32*)(p + 0x90) & 0xff;
         if (mode == 7 || mode == 8) {
-            fn_80172BC8(this_);
+            Slr4_DrawScaled(this_);
         } else {
             BOOL bVar1 = 0;
             rec.ids[1] = *(u8*)(p + 0x234);
@@ -211,7 +211,7 @@ extern "C" void Slr4_Draw(void* this_) {
     }
 }
 
-extern "C" void fn_80172BC8(void* this_) {
+extern "C" void Slr4_DrawScaled(void* this_) {
     register char* p = (char*)this_;
     DrawRec rec;
     f32 mtx[3][4];
