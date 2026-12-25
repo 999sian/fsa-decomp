@@ -45,7 +45,7 @@ extern const f32 lbl_80543868;
 extern const f32 lbl_8054386C;
 extern "C" s32 fn_8022F340(u32 player);
 
-extern "C" void fn_804023D0(PaneState* state, J2DPane* pane, u8 alpha) {
+extern "C" void PaneState_SetChildAlpha(PaneState* state, J2DPane* pane, u8 alpha) {
     pane->setAlpha((f32)alpha * ((f32)state->pane->mAlpha / (f32)state->alpha));
 }
 
