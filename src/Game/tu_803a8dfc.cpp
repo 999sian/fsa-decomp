@@ -3843,75 +3843,77 @@ static inline void killEmitter(JPABaseEmitter*& e) {
     }
 }
 
-extern "C" Menu_Dtor* MenuMain_Destroy(Menu_Dtor* p, s16 freeFlag) {
-    if (p != 0) {
-        p->vt = __vt_MenuMain;
+// Menu_Main destructor: deletes its 30 particle emitters, stops the 4x4 effect emitters (they finish
+// their current frame), deletes its screens and the other objects it owns, and clears gMenuMain.
+extern "C" Menu_Dtor* MenuMain_Destroy(Menu_Dtor* menu, s16 freeFlag) {
+    if (menu != 0) {
+        menu->vt = __vt_MenuMain;
         for (s32 i = 0; i < 30; i++) {
-            killEmitter(p->emitters[i]);
+            killEmitter(menu->emitters[i]);
         }
         for (s32 i = 0; i < 4; i++) {
             {
-                EffHandle* h = p->e1a8[i];
-                if (h != 0) {
-                    h->flags |= 1;
-                    h->m24 = 1;
-                    p->e1a8[i] = 0;
+                EffHandle* emitter = menu->e1a8[i];
+                if (emitter != 0) {
+                    emitter->flags |= 1; // stop emitting
+                    emitter->m24 = 1;    // max frame
+                    menu->e1a8[i] = 0;
                 }
             }
             {
-                EffHandle* h = p->e188[i];
-                if (h != 0) {
-                    h->flags |= 1;
-                    h->m24 = 1;
-                    p->e188[i] = 0;
+                EffHandle* emitter = menu->e188[i];
+                if (emitter != 0) {
+                    emitter->flags |= 1;
+                    emitter->m24 = 1;
+                    menu->e188[i] = 0;
                 }
             }
             {
-                EffHandle* h = p->e198[i];
-                if (h != 0) {
-                    h->flags |= 1;
-                    h->m24 = 1;
-                    p->e198[i] = 0;
+                EffHandle* emitter = menu->e198[i];
+                if (emitter != 0) {
+                    emitter->flags |= 1;
+                    emitter->m24 = 1;
+                    menu->e198[i] = 0;
                 }
             }
             {
-                EffHandle* h = p->e1b8[i];
-                if (h != 0) {
-                    h->flags |= 1;
-                    h->m24 = 1;
-                    p->e1b8[i] = 0;
+                EffHandle* emitter = menu->e1b8[i];
+                if (emitter != 0) {
+                    emitter->flags |= 1;
+                    emitter->m24 = 1;
+                    menu->e1b8[i] = 0;
                 }
             }
         }
-        (*(JKRHeap**)(lbl_80529DEC + 8))->getTotalFreeSize();
+        (*(JKRHeap**)(lbl_80529DEC + 8))->getTotalFreeSize(); // left over from a debug report
         for (s32 i = 0; i < 3; i++) {
-            delete p->scr04[i];
-            p->scr04[i] = 0;
-            delete p->scr10[i];
-            p->scr10[i] = 0;
+            delete menu->scr04[i];
+            menu->scr04[i] = 0;
+            delete menu->scr10[i];
+            menu->scr10[i] = 0;
         }
-        delete p->m20;
-        p->m20 = 0;
-        delete p->m1c;
-        p->m1c = 0;
+        delete menu->m20;
+        menu->m20 = 0;
+        delete menu->m1c;
+        menu->m1c = 0;
         for (s32 i = 0; i < 3; i++) {
-            delete p->m24[i];
-            p->m24[i] = 0;
+            delete menu->m24[i];
+            menu->m24[i] = 0;
         }
-        delete p->m170;
-        p->m170 = 0;
+        delete menu->m170;
+        menu->m170 = 0;
         for (s32 i = 0; i < 4; i++) {
-            delete p->sinks[i];
-            p->sinks[i] = 0;
+            delete menu->sinks[i];
+            menu->sinks[i] = 0;
         }
-        delete p->m184;
-        p->m184 = 0;
+        delete menu->m184;
+        menu->m184 = 0;
         gMenuMain = 0;
         if (freeFlag > 0) {
-            __dl__FPv(p);
+            __dl__FPv(menu);
         }
     }
-    return p;
+    return menu;
 }
 
 extern "C" void __construct_array(void* p, void* ctor, void* dtor, s32 size, s32 count);
