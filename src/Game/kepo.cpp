@@ -18,33 +18,13 @@ static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
 static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
 static inline f32 kepoMaxR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
-static inline f32 kepoClampTop(f32 y, const f32* rect) {
-    f32 d = 0.001f + rect[1] - y;
-    if (d >= 0.0f) {
-        d = 0.001f + rect[1];
-    } else {
-        d = y;
-    }
-    return d;
-}
-static inline f32 kepoClampLeft(f32 x, const f32* rect) {
-    f32 d = 0.001f + rect[0] - x;
-    if (d >= 0.0f) {
-        d = 0.001f + rect[0];
-    } else {
-        d = x;
-    }
-    return d;
-}
-static inline f32 kepoClampRight(f32 x, const f32* rect) {
-    f32 d = rect[2] - 0.001f - x;
-    if (d >= 0.0f) {
-        d = x;
-    } else {
-        d = rect[2] - 0.001f;
-    }
-    return d;
-}
+static inline f32 kepoMaxE(f32 b, f32 a) { f32 d = a - b; f32 r; if (d >= 0.0f) r = a; else r = b; return r; }
+static inline f32 kepoMaxF(f32 b, f32 a) { f32 r; f32 d = a - b; if (d >= 0.0f) r = a; else r = b; return r; }
+static inline f32 kepoMaxG(f32 b, f32 a) { f32 d = a - b; return d >= 0.0f ? a : b; }
+static inline f32 kepoMaxH(f32 b, f32 a) { f32 d = a; d -= b; if (d >= 0.0f) d = a; else d = b; return d; }
+static inline f32 kepoMaxJ(f32 b, const f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
+static inline f32 kepoMaxK(const f32 b, const f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
+static inline f32 kepoMaxL(f32 b, f32 a, f32 d) { if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
 static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
@@ -190,11 +170,7 @@ extern "C" void fn_80219E4C(u8* self) {
     bool flag;
 
     ItemBase_Init(self);
-    {
-        s32 a = kepoProgress()->stage;
-        s32 b = kepoProgress()->area;
-        flag = kepoStageFlag(a, b);
-    }
+    flag = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area);
     bVar1 = ((u8*)GetAreaManager())[0x131f9];
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
