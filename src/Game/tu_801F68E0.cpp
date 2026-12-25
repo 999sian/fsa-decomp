@@ -429,11 +429,14 @@ extern "C" void fn_801F7CAC(ActorPool* pool) {
         }
     };
     u8* cfg = fn_802D6A9C();
-    for (s32 i = 0; i < 4; i++) {
-        fn_802D39B8(fn_802D6A9C(), i, -1);
-        if (fn_8023EBB8(i)) {
-            s32 v = fn_8023EF50(i);
-            fn_802D39B8(fn_802D6A9C(), i, v);
+    {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            fn_802D39B8(fn_802D6A9C(), i, -1);
+            if (fn_8023EBB8(i)) {
+                s32 v = fn_8023EF50(i);
+                fn_802D39B8(fn_802D6A9C(), i, v);
+            }
         }
     }
     Local::hide(pool, cfg);
