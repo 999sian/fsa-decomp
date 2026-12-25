@@ -823,7 +823,7 @@ static inline f32 Vec2Epsilon() {
     return lbl_8053EFE0 * *(f32*)__float_epsilon;
 }
 static inline bool Vec2IsZero(const JGeometry::TVec2f& v) {
-    return Vec2Squared(v) <= Vec2Epsilon();
+    return v.squared() <= JGeometry::TUtilf::epsilon();
 }
 static inline f32 Vec2Normalize(JGeometry::TVec2f& v) {
     f32 sq = Vec2Squared(v);
