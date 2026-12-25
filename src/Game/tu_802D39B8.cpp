@@ -1197,17 +1197,29 @@ extern "C" void fn_802D6BF8(char*, u8 value) {
 }
 
 extern f32 lbl_80541120;
+static inline bool roomPositionMatches(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
+    bool equal = false;
+    bool same = false;
+    f32 eps = 32.0f * FLT_EPSILON;
+    f32 dx = a.x - b.x;
+    if (-eps <= dx && dx <= eps) equal = true;
+    if (equal) {
+        equal = false;
+        f32 dy = a.y - b.y;
+        if (-eps <= dy && dy <= eps) equal = true;
+        if (equal) same = true;
+    }
+    return same;
+}
 extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     for (s32 i = 0; i < 8; i++) {
-        if (id == roomArrays()->owners13188[i]) {
-            if (roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
-                roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
-                roomArrays()->owners13128[i] = -1;
-                roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
-                roomArrays()->owners13188[i] = -1;
-                return;
-            }
-        }
+        if (roomArrays()->owners13188[i] != id) continue;
+        if (!roomPositionEquals(roomArrays()->positions13148[i], *pos)) continue;
+        roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
+        roomArrays()->owners13128[i] = -1;
+        roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
+        roomArrays()->owners13188[i] = -1;
+        return;
     }
 }
 
