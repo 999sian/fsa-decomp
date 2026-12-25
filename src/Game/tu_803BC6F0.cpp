@@ -2975,33 +2975,37 @@ extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
 extern "C" f32 lbl_805434A4;
 extern "C" f32 lbl_805434A8;
+// The copy's yes/no prompt: left/right moves the cursor between the two buttons (with a little
+// bounce of the chosen one), A on "yes" starts the copy, on "no" leaves the prompt (fn_803C02CC).
+// While in FILE_SELECT_COPY_CONFIRM it also places the buttons and the cursor and fades the cursor.
 extern "C" void FileSelect_UpdateCopyConfirm(u8* p) {
+    FileSelectMenu* menu = (FileSelectMenu*)p;
     f32 zero;
-    f32 v;
+    f32 bounce;
     s32 i;
 
     if (Pad_IsTriggered(lbl_8053AD30, 1, 1) != 0) {
-        if (p[0x114] != 0) {
-            p[0x114] = p[0x114] - 1;
-            *(s16*)(p + 0xda) = 1;
-            *(s16*)(*(u8**)(p + 0x34) + 0x26) = 0x1e;
+        if (menu->mCursorButton != 0) {
+            menu->mCursorButton = menu->mCursorButton - 1;
+            menu->mCursorFrame = 1;
+            menu->mCursorPane->alphaFrame = 0x1e;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
     } else {
         if (Pad_IsTriggered(lbl_8053AD30, 2, 1) != 0) {
-            if (p[0x114] < 1) {
-                p[0x114] = p[0x114] + 1;
-                *(s16*)(p + 0xda) = 1;
-                *(s16*)(*(u8**)(p + 0x34) + 0x26) = 0x1e;
+            if (menu->mCursorButton < 1) {
+                menu->mCursorButton = menu->mCursorButton + 1;
+                menu->mCursorFrame = 1;
+                menu->mCursorPane->alphaFrame = 0x1e;
                 PlayMenuSound(gSoundMgr, 0x26, -1);
             }
         } else {
             if (Pad_IsTriggered(lbl_8053AD30, 0x100, 1) != 0) {
-                if (p[0x114] == 0) {
+                if (menu->mCursorButton == 0) {
                     FileSelect_StartCopy(p);
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
-                    *(s32*)(p + 0x80) = 0;
+                    menu->mMessageId = 0;
                     fn_803C02CC(p);
                     PlayMenuSound(gSoundMgr, 0xc, -1);
                 }
@@ -3009,30 +3013,30 @@ extern "C" void FileSelect_UpdateCopyConfirm(u8* p) {
         }
     }
 
-    if (p[0x110] == 0x1b) {
-        v = lbl_80543458;
-        if (*(s16*)(p + 0xda) != 0) {
-            if (*(s16*)(p + 0xda) < 5) {
-                v = 5.0f * (f32)(*(s16*)(p + 0xda) * *(s16*)(p + 0xda)) / 25.0f;
-                (*(s16*)(p + 0xda))++;
-            } else if (*(s16*)(p + 0xda) < 10) {
-                v = 5.0f * (f32)((10 - *(s16*)(p + 0xda)) * (10 - *(s16*)(p + 0xda))) / 25.0f;
-                (*(s16*)(p + 0xda))++;
+    if (menu->mState == FILE_SELECT_COPY_CONFIRM) {
+        bounce = lbl_80543458;
+        if (menu->mCursorFrame != 0) {
+            if (menu->mCursorFrame < 5) {
+                bounce = 5.0f * (f32)(menu->mCursorFrame * menu->mCursorFrame) / 25.0f;
+                menu->mCursorFrame++;
+            } else if (menu->mCursorFrame < 10) {
+                bounce = 5.0f * (f32)((10 - menu->mCursorFrame) * (10 - menu->mCursorFrame)) / 25.0f;
+                menu->mCursorFrame++;
             } else {
-                *(s16*)(p + 0xda) = 0;
+                menu->mCursorFrame = 0;
             }
         }
         zero = lbl_80543458;
         for (i = 0; i < 2; i++) {
-            if (zero != v && i == p[0x114]) {
-                PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), zero, v);
+            if (zero != bounce && i == menu->mCursorButton) {
+                PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), zero, bounce);
             } else {
                 PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), lbl_80543458, lbl_80543458);
             }
         }
-        PaneState_MoveFromCenter(*(void**)(p + 0x34), *(f32*)(((u8**)(p + 0x24))[p[0x114]] + 8) - *(f32*)(*(u8**)(p + 0x24) + 8), v);
-        fn_8040245C(*(void**)(p + 0x34), 0x3c, 0, (*(u8**)(p + 0x34))[0x28], 1);
-        PaneState_SetChildAlpha(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), (*(u8**)(p + 0x34))[0x28]);
+        PaneState_MoveFromCenter(menu->mCursorPane, menu->mButtonPanes[menu->mCursorButton]->x - menu->mButtonPanes[0]->x, bounce);
+        fn_8040245C(menu->mCursorPane, 0x3c, 0, menu->mCursorPane->alpha, 1);
+        PaneState_SetChildAlpha(menu->mCursorPane, menu->mMainScreen->search(0x5061636375723031ULL), menu->mCursorPane->alpha);
     }
 }
 
