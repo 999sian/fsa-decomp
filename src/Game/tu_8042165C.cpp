@@ -1844,6 +1844,8 @@ extern "C" void fn_804263A8(HudPlayers* hud) {
     }
     fn_8044172C(*(void**)(this_ + 0xf0));
 }
+// Destructor of the main HUD: releases every screen and per-player pane it owns,
+// then frees the HUD itself when called with a positive delete flag.
 extern "C" void* MainHud_Destroy(void* this_, s16 how) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804B146C;
@@ -1851,28 +1853,30 @@ extern "C" void* MainHud_Destroy(void* this_, s16 how) {
         ReleaseSlot((void**)((u8*)this_ + 0xf0));
         ReleaseSlot((void**)((u8*)this_ + 0x4));
 
-        void** slot = (void**)this_;
-        for (s32 i = 0; i < 4; i++) {
-            ReleaseSlot(slot + 2);
-            ReleaseSlot(slot + 11);
-            slot++;
+        // Two objects per player: slots 2..5 and 11..14.
+        void** playerSlot = (void**)this_;
+        for (s32 player = 0; player < 4; player++) {
+            ReleaseSlot(playerSlot + 2);
+            ReleaseSlot(playerSlot + 11);
+            playerSlot++;
         }
 
         ReleaseSlot((void**)((u8*)this_ + 0x18));
 
-        void** base = (void**)this_;
-        for (s32 i = 0; i < 4; i++) {
-            ReleaseSlot(base + 20);
-            ReleaseSlot(base + 24);
-            ReleaseSlot(base + 28);
-            ReleaseSlot(base + 32);
-            ReleaseSlot(base + 36);
-            ReleaseSlot(base + 40);
-            ReleaseSlot(base + 44);
-            ReleaseSlot(base + 48);
-            ReleaseSlot(base + 52);
-            ReleaseSlot(base + 56);
-            base++;
+        // Ten panes per player, in rows of four slots starting at slot 20.
+        void** paneSlot = (void**)this_;
+        for (s32 player = 0; player < 4; player++) {
+            ReleaseSlot(paneSlot + 20);
+            ReleaseSlot(paneSlot + 24);
+            ReleaseSlot(paneSlot + 28);
+            ReleaseSlot(paneSlot + 32);
+            ReleaseSlot(paneSlot + 36);
+            ReleaseSlot(paneSlot + 40);
+            ReleaseSlot(paneSlot + 44);
+            ReleaseSlot(paneSlot + 48);
+            ReleaseSlot(paneSlot + 52);
+            ReleaseSlot(paneSlot + 56);
+            paneSlot++;
         }
 
         if (how > 0) {
