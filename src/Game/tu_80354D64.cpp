@@ -92,9 +92,20 @@ extern "C" s32 mrtaCanSlide(Actor* this_, u8 arg2) {
 }
 
 #pragma opt_propagation reset
+struct MrtaPlayerRecord {
+    /* 0x00 */ u8 mReleased;
+    /* 0x04 */ JGeometry::TVec3f mPos;
+    /* 0x10 */ s32 mPlayerState;
+};
+
 struct Mrta : public Actor {
     /* 0x230 */ s32 mState;
-    /* 0x234 */ u8 unk_0x234[0x2c0 - 0x234];
+    /* 0x234 */ s32 mPlayerSides[4];  // side each player is standing at, -1 if none
+    /* 0x244 */ s32 mSideCounts[4];   // players per side
+    /* 0x254 */ s32 mCarriers[4];
+    /* 0x264 */ u8 mTouching[4];
+    /* 0x268 */ MrtaPlayerRecord mRecords[4];
+    /* 0x2B8 */ u8 unk_0x2B8[0x2c0 - 0x2b8];
     /* 0x2C0 */ s32 mAxis;
     /* 0x2C4 */ s32 mSize;
     /* 0x2C8 */ s32 mKind;
