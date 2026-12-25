@@ -4391,7 +4391,7 @@ extern "C" void fn_8040D3D0(u8* self) {
 		if (menu->selection != 8 && menu->selection != 9 && menu->selection != 10 && menu->selection != 11 && menu->selection != 12) {
 			char name[11];
 			snprintf(name, 11, sPictureFormat, menu->selection + 1, menu->subSelection + 1);
-			ResTIMG* resource = (ResTIMG*)fn_80403184('TIMG', name);
+			ResTIMG* resource = getMenuPicture(name);
 			((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->remove((u8)0);
 			((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->append(resource, 1.0f);
 			((J2DPicture*)menu->screen->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
