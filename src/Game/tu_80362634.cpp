@@ -554,10 +554,14 @@ extern "C" void fn_80362C44(char* self) {
 extern "C" void fn_8036335C(void) {
 }
 
+// Random walk of a wandering 'etc' sprite: each time the move timer (0x248) runs out it
+// either stops for 32 frames or turns 22.5 degrees and walks for 64 frames; when it gets
+// too far from its home position (0x27c) it turns back toward it. While moving it picks
+// the sprite set for its facing (0x23c) and steps the 4-frame walk animation.
 extern "C" void Etc_WanderAroundHome(char* self) {
     if (*(s32*)(self + 0x248) == 0) {
-        s32 r = RandomInt(3);
-        if (r == 0) {
+        s32 choice = RandomInt(3);
+        if (choice == 0) {
             f32 zero = lbl_80542B0C;
             *(f32*)(self + 0x44) = zero;
             *(f32*)(self + 0x40) = zero;
@@ -567,8 +571,9 @@ extern "C" void Etc_WanderAroundHome(char* self) {
             *(s32*)(self + 0x248) = 0x20;
         } else {
             if (JMathInlineVEC::PSVECSquareMag((Vec*)(self + 0x3c)) <= lbl_80542B6C * *(f32*)__float_epsilon) {
+                // Standing still: start off in a random direction.
                 *(s16*)(self + 0x240) = RandomInt(0x10000);
-            } else if (r == 1) {
+            } else if (choice == 1) {
                 *(s16*)(self + 0x240) += 0x1000;
             } else {
                 *(s16*)(self + 0x240) -= 0x1000;
@@ -580,18 +585,19 @@ extern "C" void Etc_WanderAroundHome(char* self) {
         }
     }
     if (PSVECDistance((Vec*)(self + 0xc), (Vec*)(self + 0x27c)) >= lbl_80542B84) {
+        // Too far from home: head back.
         *(s32*)(self + 0x248) = 0x80;
-        f32 a = JMath::atanTable_.atan2_(*(f32*)(self + 0x280) - *(f32*)(self + 0x10), *(f32*)(self + 0x27c) - *(f32*)(self + 0xc));
+        f32 heading = JMath::atanTable_.atan2_(*(f32*)(self + 0x280) - *(f32*)(self + 0x10), *(f32*)(self + 0x27c) - *(f32*)(self + 0xc));
         f32 speed = 0.3f;
-        a *= lbl_80542B50;
-        *(s16*)(self + 0x240) = (s32)a;
+        heading *= lbl_80542B50;
+        *(s16*)(self + 0x240) = (s32)heading;
         *(f32*)(self + 0x3c) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x240) >> 5].second;
         *(f32*)(self + 0x40) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x240) >> 5].first;
     }
     if (!(JMathInlineVEC::PSVECSquareMag((Vec*)(self + 0x3c)) <= lbl_80542B6C * *(f32*)__float_epsilon)) {
-        f32 a = JMath::atanTable_.atan2_(*(f32*)(self + 0x40), *(f32*)(self + 0x3c));
-        a *= lbl_80542B50;
-        u16 angle = (s32)a;
+        f32 heading = JMath::atanTable_.atan2_(*(f32*)(self + 0x40), *(f32*)(self + 0x3c));
+        heading *= lbl_80542B50;
+        u16 angle = (s32)heading;
         if (angle >= 0x2000 && angle < 0x6000) *(s32*)(self + 0x23c) = 0;
         else if (angle >= 0x6000 && angle < 0xa000) *(s32*)(self + 0x23c) = 2;
         else if (angle >= 0xa000 && angle < 0xe000) *(s32*)(self + 0x23c) = 1;
