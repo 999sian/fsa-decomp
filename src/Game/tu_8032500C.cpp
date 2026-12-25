@@ -224,7 +224,7 @@ extern "C" void PSMTXIdentity(f32 m[12]);
 extern "C" double sin(double);
 extern "C" double cos(double);
 #pragma opt_propagation off
-extern "C" void fn_80325754(Actor* a) {
+extern "C" void Turtle_Draw(Actor* a) {
     s32 flag;
     u8* p = (u8*)a;
     s32 mode;
