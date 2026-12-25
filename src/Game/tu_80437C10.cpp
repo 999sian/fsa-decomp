@@ -60,7 +60,7 @@ static inline bool isMarkerOn(u8 mask) { return (lbl_80529DEC[0x236] & mask) != 
 #pragma opt_lifetimes off
 #pragma opt_lifetimes on
 // Draws the "kk_gbaOut" marker of each player whose marker bit is set this frame (texture _01 or _02
-// by the marker's side, chosen by fn_80437F78), then clears the bit; players without one reset their side.
+// by the marker's side, chosen by UpdateGbaOutMarkers), then clears the bit; players without one reset their side.
 extern "C" void DrawGbaOutMarkers(u8* self) {
     for (int player = 0; player < 4; player++) {
         u8 mask = 1 << player;
@@ -92,7 +92,7 @@ extern "C" void DrawGbaOutMarkers(u8* self) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_80437F78(u8* p) {
+extern "C" void UpdateGbaOutMarkers(u8* p) {
     f32* v = (f32*)GetPlayerPosition(0);
     *(f32*)(p + 0xc) = v[0];
     *(f32*)(p + 0x10) = v[1];
