@@ -351,8 +351,8 @@ static inline bool kepo_IsTalkState(u8* self) {
 extern "C" {
 u8 fn_801D0B44(u8* self, s32 i);
 u8 IsPlayerLinked(u32 i);
-int GetPlayerLinkTargetIndex(u32 i);
-int fn_8030AAF4(s32 i);
+s32 GetPlayerLinkTargetIndex(u32 i);
+s32 fn_8030AAF4(s32 i);
 u32 fn_80309D6C(void* w, s32 h, s32 flags);
 s32 fn_80230CFC(s32 i);
 void* GetPlayerPosition(s32 player);
