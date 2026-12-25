@@ -58,6 +58,11 @@ static inline f32 Slr3_Rand01() {
     return Slr3_NextRandom(lbl_8053AAF8);
 }
 
+/* Random wait of 50 to 99 ticks. */
+static inline s32 Slr3_RandomWait() {
+    return (s32)(Slr3_Rand01() * 50.0f) + 0x32;
+}
+
 struct Slr3VT {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
