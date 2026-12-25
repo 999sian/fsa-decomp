@@ -262,7 +262,7 @@ extern "C" u8 fn_801F2740(void* this_, s32 a);
 extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
 extern "C" void fn_801F3128(void* this_, void* pos);
-extern "C" void fn_80238548(s32 player, s32 type, void* pos, s32 a);
+extern "C" void HitPlayerGroup(s32 player, s32 type, void* pos, s32 a);
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, void* c);
 extern "C" s32 fn_801F2718(void* this_, u32 name);
 extern "C" s32 fn_801A4F5C(void* draw, void* box, void* pos);
@@ -860,7 +860,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                         }
                         if (other == 1) {
                             fn_801F3128(this_, &centre);
-                            fn_80238548(i, hitType, &centre, 5);
+                            HitPlayerGroup(i, hitType, &centre, 5);
                             hit = 1;
                         }
                     }

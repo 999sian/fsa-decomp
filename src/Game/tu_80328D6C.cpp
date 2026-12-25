@@ -56,7 +56,7 @@ extern "C" u8 fn_8023F264(s32 idx);
 extern "C" u8 fn_8023EA28(s32 idx);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_8023B190(s32 idx, f32* rect, s32 room);
-extern "C" u8 fn_80238548(s32 idx, s32 hit, f32* dst, s32 a3);
+extern "C" u8 HitPlayerGroup(s32 idx, s32 hit, f32* dst, s32 a3);
 extern "C" void fn_802399D8(s32 idx, f32* rect, s32 room, s32 handle);
 extern "C" u8 fn_80239718(s32 idx, s32 handle);
 extern "C" void* fn_802D6A9C(void);
@@ -101,7 +101,7 @@ extern "C" void CrushBlock_Update(Actor* this_) {
                 f32 bottom = box[3];
                 hitPos[0]=t*(box[0]-right)+right;
                 hitPos[1]=t*(box[1]-bottom)+bottom;
-                fn_80238548(i,*(s32*)(self+0x114),hitPos,0x14);
+                HitPlayerGroup(i,*(s32*)(self+0x114),hitPos,0x14);
                 if (!hitPlayer) hitPlayer=1;
             }
             fn_802399D8(i,box,*(s32*)(self+4),*(s32*)(self+0x198));

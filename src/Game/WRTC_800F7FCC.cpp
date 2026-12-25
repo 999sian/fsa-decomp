@@ -29,7 +29,7 @@ extern f32 lbl_8053C074;
 extern f32 lbl_8053C0A8;
 extern "C" s32 Actor_FindNearestPlayer(void* a, void* h, s16* p5, s32* p6, f32* p7, s32* p8, s32 p9, s32 p10);
 extern "C" s32 fn_801F68E0(void* p);
-extern "C" void fn_80238548(s32 idx, s32 a, f32* pos, s32 b);
+extern "C" void HitPlayerGroup(s32 idx, s32 a, f32* pos, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* p, s32 x);
 extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
@@ -212,7 +212,7 @@ extern "C" void fn_800F802C(void* this_) {
                 if (d.length() < *(f32*)(self + 0x10)) {
                     d.x = *(f32*)self;
                     d.y = *(f32*)(self + 4);
-                    fn_80238548(i, 0, (f32*)&d, 0xb);
+                    HitPlayerGroup(i, 0, (f32*)&d, 0xb);
                     self[0x16] |= (1 << i);
                 }
             }
@@ -449,7 +449,7 @@ extern "C" void fn_800F8BAC(void* this_) {
             self->mVel.x = 1.5f * dir.x;
             self->mVel.y = 1.5f * dir.y;
             JGeometry::TVec2<f32> p2(self->mPos.x, self->mPos.y);
-            fn_80238548(hit, 0, (f32*)&p2, 0x10);
+            HitPlayerGroup(hit, 0, (f32*)&p2, 0x10);
         }
     }
 }
@@ -528,7 +528,7 @@ static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k)
         s32 idx=fn_801F285C(self,0,0,1,-1);
         if(idx>=0){
             JGeometry::TVec2f pos(*(f32*)(self+0xc),*(f32*)(self+0x10));
-            fn_80238548(idx,0,(f32*)&pos,0x10);
+            HitPlayerGroup(idx,0,(f32*)&pos,0x10);
         }
         *(f32*)(self+0xc)=k*((f32)(s32)(10000.0f*(out.x-*(f32*)(self+0xc)))*0.0001f)+*(f32*)(self+0xc);
         *(f32*)(self+0x10)=k*((f32)(s32)(10000.0f*(out.y-*(f32*)(self+0x10)))*0.0001f)+*(f32*)(self+0x10);

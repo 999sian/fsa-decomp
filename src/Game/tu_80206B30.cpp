@@ -27,7 +27,7 @@ extern "C" u8 fn_801F329C(u8* p, s32 i);
 extern "C" void fn_801CD0D0(f32* a, f32* b);
 extern "C" void fn_801F31C4(u8* p, f32* out);
 extern "C" void fn_802397B4(f32* a, void* b, s32 c);
-extern "C" void fn_80238548(s32 i, s32 n, f32* v, s32 t);
+extern "C" void HitPlayerGroup(s32 i, s32 n, f32* v, s32 t);
 extern "C" void fn_801D2978(u8* p, f32* v, f32 f, void* q, s32 n);
 extern "C" void* GetPlayerPosition(s32 i);
 static inline void xformVec(f32* pos, f32* out) {
@@ -110,7 +110,7 @@ extern "C" u8 fn_80206CA8(u8* p) {
                             v8[0] = pos[0];
                             v8[1] = pos[1];
                         }
-                        fn_80238548(i, 0, v8, *(s32*)(lbl_8046A238 + *(s32*)(p + 0x350) * 0x14 + 8));
+                        HitPlayerGroup(i, 0, v8, *(s32*)(lbl_8046A238 + *(s32*)(p + 0x350) * 0x14 + 8));
                         if (*(s32*)(p + 0x248) != 5) {
                             fn_801D2978(p + 0x35c, v8, lbl_8053F8A8, GetPlayerPosition(i), 0x18);
                             fn_80205E0C(p, 5);

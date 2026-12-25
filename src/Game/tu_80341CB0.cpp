@@ -64,7 +64,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022B7C4(s32 i);
 extern "C" u8 fn_802349EC(s32 i);
-extern "C" void fn_80238548(s32 i, s32 b, f32* p, s32 d);
+extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 d);
 extern "C" void fn_802F601C(void* obj, f32* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" void* SpawnParticleEffect(s32 room, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void Actor_PlaySound(Actor* a, u32 code, u32 z);
@@ -474,7 +474,7 @@ extern "C" void fn_8034335C(Actor* p, s32 room, f32* pos) {
         if (fn_8023F264(i) != 0 && fn_8022F478(i) == 0) {
             if (fn_8023DE58(i) < 8) {
                 if (fn_80230188(i) == 0 && fn_8022B7C4(i) == 0 && fn_802349EC(i) == 0 && flags[i] == 0) {
-                    fn_80238548(i, 0x20, pos, 0x13);
+                    HitPlayerGroup(i, 0x20, pos, 0x13);
                 }
             }
         }

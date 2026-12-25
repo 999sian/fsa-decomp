@@ -808,7 +808,7 @@ u8 fn_8024FFC8(Player*, int);
 typedef JGeometry::TVec2<f32> PVec2;
 u8 fn_802710C8(Player*, int, int, void*, int);
 void fn_80248FF0(Player*);
-u8 fn_80238548(int idx, int a1, const PVec2* dst, int a3) {
+u8 HitPlayerGroup(int idx, int a1, const PVec2* dst, int a3) {
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(idx)) return 0;
     BOOL found = 0;

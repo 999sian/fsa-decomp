@@ -491,7 +491,7 @@ u8 fn_8025EFFC(char* p, s32 handle, s32 a, s32 b);
 void fn_8025F698(char* p, s32 a);
 void* fn_80131F0C(void);
 u8 fn_80131D98(void* a);
-void fn_80238548(s32 h, s32 a, void* pos, s32 b);
+void HitPlayerGroup(s32 h, s32 a, void* pos, s32 b);
 s32 fn_8024189C(char* p);
 u8 fn_80241380(char* p);
 u8 fn_802431B8(char* p);
@@ -841,7 +841,7 @@ extern "C" void fn_802870C8(char* p) {
             }
 
             if (fn_80131D98(fn_80131F0C()) || (s32)lbl_8053ABA8 != 0 || (s32)lbl_8053ABF0 != 0) {
-                fn_80238548(*(s32*)(p + 4), 0x20, p + 8, 0x12);
+                HitPlayerGroup(*(s32*)(p + 4), 0x20, p + 8, 0x12);
             } else if (fn_8024189C(p) <= 0 && !fn_80270A8C(p)) {
                 Player_RequestState(p, 0x33);
             }

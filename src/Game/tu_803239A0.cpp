@@ -91,7 +91,7 @@ extern "C" u8 fn_80224A04(void*, s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_8022E438(s32, u32);
 extern "C" u8 fn_8023B190(s32, void*, s32);
-extern "C" void fn_80238548(s32, s32, void*, s32);
+extern "C" void HitPlayerGroup(s32, s32, void*, s32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void ApproachClamped(void*, f32, f32, f32);
 extern "C" char lbl_80471840[];
@@ -263,9 +263,9 @@ extern "C" void fn_80323B68(char* this_) {
                     center.x = box.f.x + 0.5f * (box.i.x - box.f.x);
                     center.y = box.f.y + 0.5f * (box.i.y - box.f.y);
                     if (*(u16*)(this_ + 0x94) == 0 && ((u8*)lbl_8053AAF8)[0x7f] == 0) {
-                        fn_80238548(i, 1, &center, 1); *(u8*)(this_ + 0x11c) = 0;
+                        HitPlayerGroup(i, 1, &center, 1); *(u8*)(this_ + 0x11c) = 0;
                     } else {
-                        fn_80238548(i, 0, &center, 11); *(u8*)(this_ + 0x11c) = 0;
+                        HitPlayerGroup(i, 0, &center, 11); *(u8*)(this_ + 0x11c) = 0;
                     }
                     *(u8*)(this_ + 0x26a) = 1;
                 }

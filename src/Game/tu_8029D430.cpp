@@ -55,7 +55,7 @@ extern "C" Vec3* GetPlayerPosition(s32 player);
 extern "C" u8 fn_80236BEC(s32 player);
 extern "C" u8 fn_8022E438(s32 p, s32 q);
 extern "C" u8 fn_8023B0F4(s32 player, Box* box, s32 room, s32 a, f32 f);
-extern "C" void fn_80238548(s32 player, s32 a, Vec3* pos, s32 b);
+extern "C" void HitPlayerGroup(s32 player, s32 a, Vec3* pos, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern u8* lbl_8053AAF8;
 
@@ -84,7 +84,7 @@ extern "C" void fn_8029D4A8(ThclActor* this_) {
         if (!fn_80236BEC(i) && !fn_8022E438(this_->mOwnerPlayer, i) &&
             !fn_8022E438(this_->mTrackedPlayer, i) &&
             fn_8023B0F4(i, &box, this_->mRoomId, 0, 0.0f)) {
-            fn_80238548(i, val, &this_->mPos, 4);
+            HitPlayerGroup(i, val, &this_->mPos, 4);
             this_->s07();
             return;
         }

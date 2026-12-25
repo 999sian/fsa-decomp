@@ -187,7 +187,7 @@ extern "C" void fn_8021BD18(u8* p, s32 v);
 extern "C" void fn_8021BCBC(u8* p);
 extern "C" void fn_80230498(s32 i, f32* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8022CB94(s32 i);
-extern "C" s32 fn_80238548(s32 i, s32 b, f32* p, s32 d);
+extern "C" s32 HitPlayerGroup(s32 i, s32 b, f32* p, s32 d);
 extern "C" void fn_8023DFF4(s32 i, f32* v);
 extern "C" void fn_8022CD48(s32 i);
 // Bogf_UpdateVortexPlayers: what the boss's vortex does to the players. It pulls in those in range, and lifts
@@ -282,10 +282,10 @@ clear_slot:
                 hitFrom[1] -= pull.y;
                 if (!(bogf->mFlags & BOGF_FLAG_VORTEX_ON)) {
                     dropped = 1;
-                    wasHit = fn_80238548(j, 0, hitFrom, BOGF_HIT_ACTION_DROPPED);
+                    wasHit = HitPlayerGroup(j, 0, hitFrom, BOGF_HIT_ACTION_DROPPED);
                 } else if (newPos.z > bogf->mVortexTop) {
                     thrown = 1;
-                    wasHit = fn_80238548(j, bogf->mDamage, hitFrom, BOGF_HIT_ACTION_THROWN);
+                    wasHit = HitPlayerGroup(j, bogf->mDamage, hitFrom, BOGF_HIT_ACTION_THROWN);
                 }
                 if (dropped || thrown) {
                     fn_80230224(j, 0);

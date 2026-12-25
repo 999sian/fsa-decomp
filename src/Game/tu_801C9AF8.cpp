@@ -256,7 +256,7 @@ extern "C" u8 fn_801F2740(void* p, s32 a);
 extern "C" void fn_801F3128(void* p, JGeometry::TVec2<f32>* out);
 extern "C" u8 fn_801F329C(void* p, s32 idx);
 extern "C" void fn_801CD0D0(JGeometry::TVec3f* in, JGeometry::TVec3f* out);
-extern "C" void fn_80238548(s32 idx, s32 a, JGeometry::TVec2<f32>* pos, s32 b);
+extern "C" void HitPlayerGroup(s32 idx, s32 a, JGeometry::TVec2<f32>* pos, s32 b);
 
 #pragma opt_propagation on
 // Shows the hit effect on every touched player in the mask; returns the players hit.
@@ -285,7 +285,7 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
                         out.x = pos.x;
                         out.y = pos.y;
                     }
-                    fn_80238548(i, *(s32*)(p + 0x114), &out, 2);
+                    HitPlayerGroup(i, *(s32*)(p + 0x114), &out, 2);
                 } else {
                     res &= ~(1 << i);
                 }

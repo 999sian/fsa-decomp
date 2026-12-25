@@ -40,7 +40,7 @@ extern "C" u8 fn_80230188(s32 player);
 extern "C" u8 fn_8022F478(s32 player);
 extern "C" u8 fn_80236D14(s32 player);
 extern "C" Vec3* GetPlayerPosition(s32 player);
-extern "C" void fn_80238548(s32 player, s32 a, Vec2* pos, s32 b);
+extern "C" void HitPlayerGroup(s32 player, s32 a, Vec2* pos, s32 b);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 IsPlayerLinked(s32 player);
@@ -72,7 +72,7 @@ extern "C" void fn_8033F4AC(u8* this_) {
                 v.y = p->y;
                 v.x += 0.1f;
                 v.y = v.y - 0.1f;
-                fn_80238548(i, 1, &v, 1);
+                HitPlayerGroup(i, 1, &v, 1);
                 lbl_80529DEC[0x239] |= (u8)(1 << i);
                 hit = 1;
             }

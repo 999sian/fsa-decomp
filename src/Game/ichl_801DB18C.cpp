@@ -76,7 +76,7 @@ extern "C" u8 fn_801F2740(void* this_, s32 id);
 extern "C" void fn_801F3128(void* this_, IchlVec2* out);
 extern "C" u8 fn_801F329C(void* this_, s32 i);
 extern "C" void fn_801CD0D0(IchlVec3* in, IchlVec3* out);
-extern "C" void fn_80238548(s32 i, s32 room, IchlVec2* pos, s32 flag);
+extern "C" void HitPlayerGroup(s32 i, s32 room, IchlVec2* pos, s32 flag);
 struct IchlSinCos {
     f32 s, c;
 };
@@ -126,7 +126,7 @@ extern "C" u8 fn_801DB2C8(char* p) {
                         o.x = v.x;
                         o.y = v.y;
                     }
-                    fn_80238548(i, *(s32*)(p + 0x114), &o, 1);
+                    HitPlayerGroup(i, *(s32*)(p + 0x114), &o, 1);
                 }
             }
         }

@@ -36,7 +36,7 @@ extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
-extern "C" void fn_80238548(s32, s32, void*, s32);
+extern "C" void HitPlayerGroup(s32, s32, void*, s32);
 extern "C" void* Game_CountActivePlayers(void*);
 struct MGYA_Random {
     u32 seed;
@@ -133,7 +133,7 @@ extern "C" void fn_801008FC(MGYA* this_) {
         f32 xy[2];
         xy[0] = pos.x;
         xy[1] = pos.y;
-        fn_80238548(pl, 0, xy, 0xb);
+        HitPlayerGroup(pl, 0, xy, 0xb);
     } else {
         s32 a = 1;
         s32 b = 0;

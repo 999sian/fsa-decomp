@@ -22,7 +22,7 @@ extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
 extern "C" u8 fn_8023E854(void);
-extern "C" void fn_80238548(s32 i, s32 b, f32* p, s32 n);
+extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 n);
 extern "C" s32 fn_801F285C(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
@@ -212,7 +212,7 @@ extern "C" void fn_8014462C(u8* this_) {
                 f32 y0 = box[1];
                 pt[0] = lbl_8053CFE0 * (x0 - x1) + x1;
                 pt[1] = lbl_8053CFE0 * (y0 - y1) + y1;
-                fn_80238548(r, 1, pt, 0xa);
+                HitPlayerGroup(r, 1, pt, 0xa);
                 Actor_PlaySound(this_, 0x4000c, 0);
                 *(f32*)(this_ + 0x258) = lbl_8053CFDC;
                 *(f32*)(this_ + 0x25c) = lbl_8053CFDC;
@@ -234,7 +234,7 @@ extern "C" void fn_8014462C(u8* this_) {
                         f32 y = *(f32*)(this_ + 0x10);
                         pt2[0] = *(f32*)(this_ + 0xc);
                         pt2[1] = y;
-                        fn_80238548(p, 1, pt2, 0xa);
+                        HitPlayerGroup(p, 1, pt2, 0xa);
                         Actor_PlaySound(this_, 0x4000c, 0);
                         if (*(s32*)(this_ + 0x230) != 3) {
                             *(s32*)(this_ + 0x244) = 0;
@@ -412,7 +412,7 @@ extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
 extern "C" u8 fn_8023E854(void);
-extern "C" void fn_80238548(s32 i, s32 b, f32* p, s32 n);
+extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 n);
 extern "C" s32 fn_801F285C(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);

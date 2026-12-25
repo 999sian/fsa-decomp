@@ -93,7 +93,7 @@ extern "C" s32 fn_801F285C(void* actor, s32 a, s32 b, s32 c, s32 idx);
 extern "C" void fn_8023B6CC(s32 idx);
 extern "C" u8 fn_8023E854(s32 idx);
 extern "C" void fn_801F3128(void* actor, BmstVec2* out);
-extern "C" u8 fn_80238548(s32 idx, s32 a, BmstVec2* v, s32 d);
+extern "C" u8 HitPlayerGroup(s32 idx, s32 a, BmstVec2* v, s32 d);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" u8 fn_801CEBD0(void* actor);
 
@@ -106,7 +106,7 @@ extern "C" u8 fn_801BE19C(char* this_) {
                 if (!fn_8023E854(i)) {
                     BmstVec2 v;
                     fn_801F3128(this_, &v);
-                    if (fn_80238548(i, *(s32*)(this_ + 0x114), &v, 10)) {
+                    if (HitPlayerGroup(i, *(s32*)(this_ + 0x114), &v, 10)) {
                         hit = 1;
                     }
                 }

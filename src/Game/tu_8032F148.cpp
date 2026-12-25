@@ -274,7 +274,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern void fn_802362C4(s32 i, s32 n);
     extern void fn_80236554(s32 i, s32 n, s32 c);
     extern void fn_80230EB8(s32 i, s32 n);
-    extern void fn_80238548(s32 i, s32 n, void* pos, s32 c);
+    extern void HitPlayerGroup(s32 i, s32 n, void* pos, s32 c);
     extern void fn_801F714C(void* cur, u16 target, s32 a, s32 step);
     extern u8 fn_801F2740(char* a, s32 i);
     extern f32* fn_8023E7B0(s32 i);
@@ -785,9 +785,9 @@ extern "C" void fn_8032F96C(char* this_) {
                     }
                     if (lbl_8053AAF8[0x7f] == 0) {
                         if (*(s32*)(this_ + 0x290) == 2) {
-                            fn_80238548(found, 4, this_ + 0xc, 1);
+                            HitPlayerGroup(found, 4, this_ + 0xc, 1);
                         } else {
-                            fn_80238548(found, 2, this_ + 0xc, 1);
+                            HitPlayerGroup(found, 2, this_ + 0xc, 1);
                         }
                     } else {
                         fn_801F2B7C(this_, 0, -1, 1);

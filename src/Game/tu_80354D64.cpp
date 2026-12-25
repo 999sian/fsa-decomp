@@ -337,7 +337,7 @@ extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_802A381C(void*,void*,s32,s32);
 extern "C" u8 fn_801F2740(void*,s32);
-extern "C" u8 fn_80238548(s32,s32,void*,s32);
+extern "C" u8 HitPlayerGroup(s32,s32,void*,s32);
 extern "C" u8 fn_801F2B20(void*,s32);
 extern const f32 lbl_805427A8;
 extern const f32 lbl_805427AC;
@@ -520,7 +520,7 @@ extern "C" void fn_803558A4(u8* p) {
                     for(hitIndex=0;hitIndex<4;hitIndex++,player+=4) {
                         if(*(s32*)(player+0x234)!=*(s32*)(p+0x2d0) && (s32)(mask&(1<<hitIndex))>0 &&
                            !fn_8022E438(*(s32*)(p+0x254),hitIndex) && !fn_8022E438(*(s32*)(p+0x258),hitIndex)) {
-                            fn_80238548(hitIndex,0,p+0xc,5);hit=1;
+                            HitPlayerGroup(hitIndex,0,p+0xc,5);hit=1;
                         }
                     }
                 }

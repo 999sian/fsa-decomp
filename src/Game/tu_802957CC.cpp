@@ -31,7 +31,7 @@ extern "C" void __dl__FPv(void*);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" u8 IsPlayerLinked(s32 a);
 extern "C" u8 fn_80235274(s32 a);
-extern "C" u8 fn_80238548(s32, s32, void*, s32);
+extern "C" u8 HitPlayerGroup(s32, s32, void*, s32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" s32 fn_8023DE58(s32 x);
 extern "C" void* GetPlayerPosition(s32 i);
@@ -569,7 +569,7 @@ extern "C" void fn_80295EE8(char* this_) {
         n = n == 0 ? 0 : n + 7;
         s32 room = fn_8023DE58(k);
         if (room == n && !fn_80235274(k)) {
-            fn_80238548(k, 0, GetPlayerPosition(k), 12);
+            HitPlayerGroup(k, 0, GetPlayerPosition(k), 12);
         }
     }
     --*(s32*)(self + 0x2c4);
@@ -1079,7 +1079,7 @@ extern "C" void fn_80296A84(u8* this_) {
         u8 done = 1;
         for (s32 i = 0; i < 4; i++) {
             if (*(u8*)(self + i + 0x2bc) == 1 && fn_8023F264(i) == 1 && !IsPlayerLinked(i)) {
-                if (!fn_8022D75C(i) && fn_80238548(i, 1, GetPlayerPosition(i), 0) == 1) {
+                if (!fn_8022D75C(i) && HitPlayerGroup(i, 1, GetPlayerPosition(i), 0) == 1) {
                     *(u8*)(self + i + 0x2bc) = 0;
                 } else {
                     done = 0;
@@ -1334,14 +1334,14 @@ extern "C" void fn_80296A84(u8* this_) {
             if (pos->z < 0.0f) {
                 for (s32 i = 0; i < 4; i++) {
                     if (fn_8023DE58(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
-                        fn_80238548(i, 1, GetPlayerPosition(i), 0);
+                        HitPlayerGroup(i, 1, GetPlayerPosition(i), 0);
                     }
                 }
                 ((ItemBase*)self)->v07();
             } else if (fn_801F2B7C(self, 0, *(s32*)(self + 0xc8), 6) || fn_801F2B20(self, 0)) {
                 for (s32 i = 0; i < 4; i++) {
                     if (fn_8023DE58(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
-                        fn_80238548(i, 1, GetPlayerPosition(i), 0);
+                        HitPlayerGroup(i, 1, GetPlayerPosition(i), 0);
                     }
                 }
                 ((ItemBase*)self)->v07();

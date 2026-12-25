@@ -207,7 +207,7 @@ extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_802A381C(void*,void*,s32,s32);
 extern "C" u8 fn_801F2740(Actor*,s32);
-extern "C" void fn_80238548(s32,s32,void*,s32);
+extern "C" void HitPlayerGroup(s32,s32,void*,s32);
 extern "C" u8 fn_801F2B20(Actor*,s32);
 extern "C" void fn_801F0D20(Actor*,s32);
 
@@ -376,7 +376,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                     for(s32 i=0;i<4;i++) {
                         if(p->directions[i]!=p->direction && (hits&(1<<i))>0
                             && !fn_8022E438(p->players[0],i) && !fn_8022E438(p->players[1],i)) {
-                            fn_80238548(i,0,&p->field_0C,5);pushed=1;
+                            HitPlayerGroup(i,0,&p->field_0C,5);pushed=1;
                         }
                     }
                 }

@@ -226,7 +226,7 @@ extern "C" u8 fn_801F2B7C(void*,u32,u32,s32);
 extern "C" u8 fn_801F2A10(void*,u32,s32,s32,s32);
 extern "C" s16 fn_801F6874(s32);
 extern "C" void fn_802A20F0(void*,void*,u32,s32,s32,s32);
-extern "C" void fn_80238548(s32,s32,void*,s32);
+extern "C" void HitPlayerGroup(s32,s32,void*,s32);
 extern "C" u8 fn_801F2618(void*,void*,s32);
 extern "C" void Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
 extern "C" void fn_8030C210(void*,void*);
@@ -305,10 +305,10 @@ extern "C" void fn_80165730(char* p) {
          JGeometry::TVec2<f32> center;
          f32 half=lbl_8053D7D4; f32 x=box.f.x; f32 y=box.f.y; center.x=half*(box.i.x-x)+x; center.y=half*(box.i.y-y)+y;
          if((*(u16*)(p+0x94))==0 || (*(u16*)(p+0x94))==4) {
-           if(((u8*)lbl_8053AAF8)[0x7f]) fn_80238548(i,0,&center,0); else fn_80238548(i,2,&center,0);
+           if(((u8*)lbl_8053AAF8)[0x7f]) HitPlayerGroup(i,0,&center,0); else HitPlayerGroup(i,2,&center,0);
            fn_8022E1A0(i,(*(s32*)(p+0x198)));
          } else {
-           if(((u8*)lbl_8053AAF8)[0x7f]) fn_80238548(i,0,&center,1); else fn_80238548(i,1,&center,1);
+           if(((u8*)lbl_8053AAF8)[0x7f]) HitPlayerGroup(i,0,&center,1); else HitPlayerGroup(i,1,&center,1);
            (*(u8*)(p+0x11c))=0;
          }
          (*(u8*)(p+0x274))=1;

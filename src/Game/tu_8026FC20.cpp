@@ -48,7 +48,7 @@ bool Player_IsLinked(char* p);
 s32 Player_GetLinkTargetIndex(char* p);
 s32 fn_8023A1A4(s32);
 s32 fn_80237774(s32);
-void fn_80238548(s32, s32, s32, s32);
+void HitPlayerGroup(s32, s32, s32, s32);
 void* GetParticleSystem(void);
 void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 void* SpawnParticleEffect(void* a, void* pos, s32 kind, s32 b, s32 c, s32 d, void* e, s32 f, f32 scale);
@@ -770,9 +770,9 @@ void fn_80270F00(char* p, s32 n) {
     }
     addLife(p, S32(p, 0xbf8), 0);
 }
-void fn_80271038(char* p, s32 a) { fn_80238548(S32(p, 0x4), 0, a, 0xf); }
-void fn_80271068(char* p, s32 a) { fn_80238548(S32(p, 0x4), 0, a, 0xe); }
-void fn_80271098(char* p, s32 a) { fn_80238548(S32(p, 0x4), 0, a, 0xd); }
+void fn_80271038(char* p, s32 a) { HitPlayerGroup(S32(p, 0x4), 0, a, 0xf); }
+void fn_80271068(char* p, s32 a) { HitPlayerGroup(S32(p, 0x4), 0, a, 0xe); }
+void fn_80271098(char* p, s32 a) { HitPlayerGroup(S32(p, 0x4), 0, a, 0xd); }
 
 u8 Player_CanRequestState(char*, s32);
 u8 fn_80240B5C(char*);
@@ -1163,7 +1163,7 @@ bool fn_802710C8(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
     return true;
 }
 
-void fn_80272160(char* p, s32 a, s32 b, s32 c) { fn_80238548(S32(p, 0x4), a, b, c); }
+void fn_80272160(char* p, s32 a, s32 b, s32 c) { HitPlayerGroup(S32(p, 0x4), a, b, c); }
 s32 fn_80272184(void) { return 4; }
 s32 fn_8027218C(char* p) {
     if (S32(p, 0x1240) != 4) {

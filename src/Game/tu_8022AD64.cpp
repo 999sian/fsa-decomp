@@ -1784,7 +1784,7 @@ int fn_8023DE58(int);
 JGeometry::TVec3<f32>* GetPlayerPosition(int);
 void fn_8023DFF4(int, JGeometry::TVec3<f32>*);
 JGeometry::TBox2<f32> fn_801546F4(const void*);
-void fn_80238548(int, int, void*, int);
+void HitPlayerGroup(int, int, void*, int);
 int fn_8023B6CC(int);
 int fn_8023B630(int);
 int fn_8023A3DC(int);
@@ -1961,9 +1961,9 @@ void Players_CheckPlayerCollisions(void)
             if (fn_8023DE58(j) == fn_8023DE58(i) && PB(a)->m458 == 1 && PB(b)->m458 == 1 &&
                 (fn_80233C9C(PB(a)->m4a0, PB(b)->m4a0) || fn_80233C9C(PB(a)->m4a0, PB(b)->m4b0) ||
                  fn_80233C9C(PB(a)->m4b0, PB(b)->m4a0))) {
-                fn_80238548(i, 0, PB(b)->m8, 0x10);
+                HitPlayerGroup(i, 0, PB(b)->m8, 0x10);
                 fn_8024F0E8(a, 0x20002);
-                fn_80238548(j, 0, PB(a)->m8, 0x10);
+                HitPlayerGroup(j, 0, PB(a)->m8, 0x10);
                 fn_8024F0E8(b, 0x20002);
                 *(PlainVec8022*)&PB(a)->m35c = ((PlainVec8022 (*)(JGeometry::TVec3<f32>&, const JGeometry::TVec3<f32>&))fn_80233BC4)(*GetPlayerPosition(i), *GetPlayerPosition(j));
                 fn_80233C08(PB(a)->m35c);
@@ -1985,11 +1985,11 @@ void Players_CheckPlayerCollisions(void)
                     fn_80233C08(PB(b)->m35c);
                     PB(b)->m35c.scale(lbl_80540028);
                 } else if (((u8*)lbl_8053AAF8)[0x7f]) {
-                    fn_80238548(j, 0, GetPlayerPosition(i), 1);
+                    HitPlayerGroup(j, 0, GetPlayerPosition(i), 1);
                 } else if (fn_8023B6CC(i) == 1) {
-                    fn_80238548(j, 1, GetPlayerPosition(i), 1);
+                    HitPlayerGroup(j, 1, GetPlayerPosition(i), 1);
                 } else {
-                    fn_80238548(j, fn_8023B6CC(i) / 2, GetPlayerPosition(i), 1);
+                    HitPlayerGroup(j, fn_8023B6CC(i) / 2, GetPlayerPosition(i), 1);
                 }
                 continue;
             }
@@ -2001,33 +2001,33 @@ void Players_CheckPlayerCollisions(void)
                     fn_8024F0E8(b, 0x20003);
                     fn_802379E4(i, &hit);
                 } else {
-                    fn_80238548(j, 0, GetPlayerPosition(i), 0xb);
+                    HitPlayerGroup(j, 0, GetPlayerPosition(i), 0xb);
                 }
                 continue;
             }
             if (PF(a, 0xb68, u8) == 1 && (u8)fn_802573E0(a, PB(b)->m4c0, PB(b)->m3b4, &hit)) {
                 if (((u8*)lbl_8053AAF8)[0x7f]) {
-                    fn_80238548(j, 0, &hit, 1);
+                    HitPlayerGroup(j, 0, &hit, 1);
                 } else {
-                    fn_80238548(j, fn_8023B630(i) / 2, &hit, 1);
+                    HitPlayerGroup(j, fn_8023B630(i) / 2, &hit, 1);
                 }
                 continue;
             }
             if (!playerMgrByte(0x71) && !(u8)fn_8023A3DC(j) && (u8)fn_80273FB8(a, PB(b)->m4c0, PB(b)->m3b4, &hit)) {
                 if (((u8*)lbl_8053AAF8)[0x7f]) {
-                    fn_80238548(j, 0, GetPlayerPosition(i), 0x1b);
+                    HitPlayerGroup(j, 0, GetPlayerPosition(i), 0x1b);
                 } else {
-                    fn_80238548(j, 2, GetPlayerPosition(i), 0x1b);
+                    HitPlayerGroup(j, 2, GetPlayerPosition(i), 0x1b);
                 }
                 continue;
             }
             if (!playerMgrByte(0x71) && !(u8)fn_8023A3DC(j) && (u8)fn_80256F44(a, PB(b)->m4c0, PB(b)->m3b4, &hit)) {
                 if (((u8*)lbl_8053AAF8)[0x7f]) {
-                    if ((u8)fn_8023A5B8(i)) fn_80238548(j, 0, GetPlayerPosition(i), 0x15);
-                    else fn_80238548(j, 0, GetPlayerPosition(i), 0x14);
+                    if ((u8)fn_8023A5B8(i)) HitPlayerGroup(j, 0, GetPlayerPosition(i), 0x15);
+                    else HitPlayerGroup(j, 0, GetPlayerPosition(i), 0x14);
                 } else {
-                    if ((u8)fn_8023A5B8(i)) fn_80238548(j, 4, GetPlayerPosition(i), 0x15);
-                    else fn_80238548(j, 2, GetPlayerPosition(i), 0x14);
+                    if ((u8)fn_8023A5B8(i)) HitPlayerGroup(j, 4, GetPlayerPosition(i), 0x15);
+                    else HitPlayerGroup(j, 2, GetPlayerPosition(i), 0x14);
                 }
             }
         }

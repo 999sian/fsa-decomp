@@ -160,7 +160,7 @@ extern u8 lbl_80529DEC[];                  /* +0x118/+0x11C: two table indices *
 extern u8 gSaveSlots[];                  /* array of 0xC8-byte records, flags at +0x28 */
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" void fn_801CD0D0(f32* a, f32* b);
-extern "C" void fn_80238548(u32 i, s32 b, f32* p, void* d);
+extern "C" void HitPlayerGroup(u32 i, s32 b, f32* p, void* d);
 extern "C" f32 lbl_8053F740;
 extern "C" const f32 lbl_8053F74C;
 extern "C" f32 lbl_8053F790;
@@ -1865,7 +1865,7 @@ extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, void* d) {
             if (b == -100) {
                 b = a->field_114;
             }
-            fn_80238548(i, b, out, d);
+            HitPlayerGroup(i, b, out, d);
         }
     }
     return mask;

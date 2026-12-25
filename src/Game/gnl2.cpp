@@ -116,7 +116,7 @@ extern "C" s32 fn_8023B8E4(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec
 extern "C" s32 fn_80237060(void);
 extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
 extern "C" void fn_80134DE4(u8* game, s32 a, s32 b);
-extern "C" void fn_80238548(s32 player, s32 a, JGeometry::TVec2<f32>* pos, s32 n);
+extern "C" void HitPlayerGroup(s32 player, s32 a, JGeometry::TVec2<f32>* pos, s32 n);
 extern "C" u8 fn_801F2B7C(u8* p, s32 type, s32 a, s32 b);
 extern "C" void fn_80239914(JGeometry::TBox2<f32>* box, s32 room, s32 id);
 extern "C" u8 fn_802DE7CC(void);
@@ -230,7 +230,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                 } else if (player >= 0) {
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
                     JGeometry::TVec2<f32> at(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
-                    fn_80238548(player, 0, &at, 10);
+                    HitPlayerGroup(player, 0, &at, 10);
                     Actor_PlaySound(this_, 0x3008b, 0);
                     *(s32*)(this_ + 0x230) = 2;
                     *(s32*)(this_ + 0x2c4) = 0x2d;

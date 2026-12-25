@@ -237,7 +237,7 @@ extern "C" const f32 lbl_8046C180[][3];
 extern "C" s32 fn_80239040(s32 handle);
 extern "C" u8 fn_8022E438(s32 n, s32 i);
 extern "C" u8 fn_8023B190(s32 i, void* box, s32 room);
-extern "C" void fn_80238548(s32 i, s32 a, void* pos, s32 b);
+extern "C" void HitPlayerGroup(s32 i, s32 a, void* pos, s32 b);
 extern "C" f32 fn_8033D4AC(f32 cur, f32 target, f32 step);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 on, s32 c);
@@ -343,7 +343,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
                 if (n != i && !fn_8022E438(n, i) && fn_8023B190(i, &box2, *(s32*)(this_ + 0x4))) {
                     const JGeometry::TVec3f& d = *(JGeometry::TVec3f*)GetPlayerPosition(i) - v;
                     if (JGeometry::TUtilf::sqrt(d.x * d.x + d.y * d.y) < 8.0f) {
-                        fn_80238548(i, 0, this_ + 0xc, 4);
+                        HitPlayerGroup(i, 0, this_ + 0xc, 4);
                         return;
                     }
                 }

@@ -26,7 +26,7 @@ extern "C" void Actor_PlaySound(void* a, u32 b, s32 c);
 extern "C" void fn_801F714C(void* p, u16 a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801EB418(void* a, void* b);
-extern "C" void fn_80238548(s32 i, s32 b, void* p, s32 d);
+extern "C" void HitPlayerGroup(s32 i, s32 b, void* p, s32 d);
 extern "C" void fn_8013A884(u32* p);
 
 
@@ -197,7 +197,7 @@ calculateAngle:
         fn_80134FC4(lbl_8053AAF8, 0);
         fn_8037AE30(lbl_8053AD70);
         for (s32 player = 0; player < 4; player++) {
-            fn_80238548(player, 0x28, tugf + 0xc, 0x12);
+            HitPlayerGroup(player, 0x28, tugf + 0xc, 0x12);
         }
         *(u8*)(tugf + 0x28c) = 1;
         *(f32*)(tugf + 0x288) = lbl_8054273C;
