@@ -26,9 +26,12 @@ extern "C"
 {
 #endif // ifdef __cplusplus
 
+/* DSP interrupt: read the DSP's mail and advance the task list (JAudio's version, which keeps
+ * the audio "prior" task resident and switches back to it between other tasks). */
 void __DSPHandler(__OSInterrupt interrupt, OSContext *context)
 {
     OSContext funcContext;
+    /* acknowledge the DSP interrupt, leaving the AR/AI DMA interrupt bits alone */
     __DSPRegs[5] = ((u16)(__DSPRegs[5]) & ~0x28) | 0x80;
     OSClearContext(&funcContext);
     OSSetCurrentContext(&funcContext);
@@ -42,15 +45,16 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context)
         ;
     u32 mail = DSPReadMailFromDSP();
 
-    if ((__DSP_curr_task->flags & 2) && mail == 0xDCD10002)
+    /* a cancelled task that yields is treated as finished */
+    if ((__DSP_curr_task->flags & DSP_TASK_FLAG_CANCEL) && mail == 0xDCD10002)
     {
         mail = 0xDCD10003;
     }
 
     switch (mail)
     {
-    case 0xDCD10000:
-        __DSP_curr_task->state = 1;
+    case 0xDCD10000: /* task started */
+        __DSP_curr_task->state = DSP_TASK_STATE_RUN;
         if (__DSP_curr_task == DSP_prior_task)
         {
             DSP_prior_yield = 1;
@@ -60,8 +64,8 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context)
             __DSP_curr_task->init_cb(__DSP_curr_task);
         }
         break;
-    case 0xDCD10001:
-        __DSP_curr_task->state = 1;
+    case 0xDCD10001: /* task resumed */
+        __DSP_curr_task->state = DSP_TASK_STATE_RUN;
         if (__DSP_curr_task == DSP_prior_task)
         {
             DSP_prior_yield = 1;
@@ -72,11 +76,11 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context)
             __DSP_curr_task->res_cb(__DSP_curr_task);
         }
         break;
-    case 0xDCD10002:
+    case 0xDCD10002: /* task yields */
         DSPSendMailToDSP(0xCDD10001);
         while (DSPCheckMailToDSP() != 0)
             ;
-        __DSP_curr_task->state = 2;
+        __DSP_curr_task->state = DSP_TASK_STATE_YIELD;
         if (__DSP_curr_task->next == nullptr && AUDIO_UPDATE_REQUEST)
         {
             __DSP_exec_task(__DSP_curr_task, DSP_prior_task);
@@ -89,7 +93,7 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context)
             __DSP_curr_task = __DSP_curr_task->next;
         }
         break;
-    case 0xDCD10003:
+    case 0xDCD10003: /* task done */
         if (__DSP_curr_task->done_cb)
         {
             __DSP_curr_task->done_cb(__DSP_curr_task);
@@ -97,7 +101,7 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context)
         DSPSendMailToDSP(0xCDD10001);
         while (DSPCheckMailToDSP() != 0)
             ;
-        __DSP_curr_task->state = 3;
+        __DSP_curr_task->state = DSP_TASK_STATE_DONE;
         if (__DSP_curr_task->next == nullptr)
         {
             __DSP_exec_task(nullptr, DSP_prior_task);
@@ -111,13 +115,13 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context)
             __DSP_remove_task(__DSP_curr_task->prev);
         }
         break;
-    case 0xDCD10004:
+    case 0xDCD10004: /* task requests service */
         if (__DSP_curr_task->req_cb != nullptr)
         {
             __DSP_curr_task->req_cb(__DSP_curr_task);
         }
         break;
-    case 0xDCD10005:
+    case 0xDCD10005: /* prior task offers to yield */
         if (__DSP_first_task == nullptr || AUDIO_UPDATE_REQUEST)
         {
             DSPSendMailToDSP(0xCDD10003);
