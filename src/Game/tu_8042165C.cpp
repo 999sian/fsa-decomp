@@ -10,6 +10,7 @@ struct HudPlayerState {
 
 class J2DOrthoGraph {
 public:
+    J2DOrthoGraph(f32 x, f32 y, f32 width, f32 height, f32 near, f32 far);
     virtual void v00();
     virtual void v01();
     virtual void v02();
