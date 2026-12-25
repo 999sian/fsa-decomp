@@ -864,7 +864,7 @@ static inline void setPictureBlackWhite(u8* p, const u64* key, s32 idx, Clr blac
 }
 
 #pragma opt_propagation on
-extern "C" void fn_803BDD44(u8* p, s32 idx) {
+extern "C" void FileSelect_SetFileNormalColors(u8* p, s32 idx) {
     FileMenuColors* self = (FileMenuColors*)p;
     ((J2DPicture*)self->screen->search(sTitle01[idx]))->setBlackWhite(self->black[0], self->white[0]);
     self->setTitleFrameColor(idx, self->black[1], self->white[1]);
@@ -4909,7 +4909,7 @@ extern "C" void FileSelect_RefreshFiles(char* p) {
                     ((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])->show();
                     ((J2DPane*)*(void**)(p + 8))->search(sDateTextNames[i])->hide();
                 }
-                fn_803BDD44((u8*)p, i);
+                FileSelect_SetFileNormalColors((u8*)p, i);
             } else {
                 FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])), 0x11d, 0, 0, 0);
                 ((J2DPane*)*(void**)(p + 8))->search(sLevelTextNames[i])->hide();
@@ -4923,7 +4923,7 @@ extern "C" void FileSelect_RefreshFiles(char* p) {
             ((J2DPane*)*(void**)(p + 8))->search(sLevelTextNames[i])->hide();
             ((J2DPane*)*(void**)(p + 8))->search(sFairyTextNames[i])->show();
             ((J2DPane*)*(void**)(p + 8))->search(sDateTextNames[i])->hide();
-            fn_803BDD44((u8*)p, i);
+            FileSelect_SetFileNormalColors((u8*)p, i);
         }
     }
 }
