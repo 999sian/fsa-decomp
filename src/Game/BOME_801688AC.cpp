@@ -46,7 +46,7 @@ static inline f32 bomeInvSqrt(f32 x) {
     return y;
 }
 extern "C" const JMathSinCos sincosTable___5JMath[];
-extern "C" u32 lbl_804A0718[];
+extern "C" u32 Bome_DirectionAngles[];
 extern "C" void Bome_GetWallBounds(void* this_, void* pos, s32 room, void* out);
 extern "C" s32 GetPlayerRoom(s32 idx);
 
@@ -502,8 +502,8 @@ extern "C" void Bome_Init(char* this_) {
     bome->mVel.y = 0.0f;
     bome->mVel.x = 0.0f;
     Bome_GetWallBounds(this_, this_ + 0xc, *(s32*)(this_ + 4), this_ + 0x370);
-    dir.x = JMASSin(lbl_804A0718[*(s32*)(this_ + 0x98)]) * 1000.0f;
-    dir.y = JMASCos(lbl_804A0718[*(s32*)(this_ + 0x98)]) * 1000.0f;
+    dir.x = JMASSin(Bome_DirectionAngles[*(s32*)(this_ + 0x98)]) * 1000.0f;
+    dir.y = JMASCos(Bome_DirectionAngles[*(s32*)(this_ + 0x98)]) * 1000.0f;
     dir.normalize();
     if (bome->fast != 0) {
         bome->mVel.x = 9.0f * dir.x;
