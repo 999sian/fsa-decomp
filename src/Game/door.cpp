@@ -205,16 +205,6 @@ static inline void doorTiles6(s32 room, s32 tile, u32 dir, u16 a, u16 b, u16 c, 
     fn_8029DB2C(lbl_8053AC98, room, tile, (dir >> 1) & 1, a, b, c, e, f, g);
 }
 
-static inline void setDoorTiles2(s32 room, s32 tile, u32 dir, const u16* t) {
-    fn_8029DEBC(lbl_8053AC98, room, tile, (dir >> 1) & 1, t[0], t[1]);
-}
-static inline void setDoorTiles4(s32 room, s32 tile, u32 dir, const u16* t) {
-    fn_8029DD50(lbl_8053AC98, room, tile, (dir >> 1) & 1, t[0], t[1], t[2], t[3]);
-}
-static inline void setDoorTiles6(s32 room, s32 tile, u32 dir, const u16* t) {
-    fn_8029DB2C(lbl_8053AC98, room, tile, (dir >> 1) & 1, t[0], t[1], t[2], t[3], t[4], t[5]);
-}
-
 #define DOOR_POS(x, y, z) Actor_SetVec3_0x0(DoorPos().ptr(), x, y, z)
 // Spawns effect `id` at (x, y) in the door's room.
 #define DOOR_EFFECT(id, x, y, b) SpawnParticleEffect(d->room, DOOR_POS(x, y, lbl_80540D04), id, 0, b, 0, 0, 1, lbl_80540D08)
