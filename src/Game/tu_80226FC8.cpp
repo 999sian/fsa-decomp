@@ -96,7 +96,7 @@ extern "C" void* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
 #pragma opt_common_subs off
 // Tracks the 'YASI' (palm nut) actor a player carries; once it is thrown, falling low enough and
-// landing inside the gate's 16x16 area, it is consumed with sparkles at the four corners and the gate opens.
+// landing within 20 units of the gate (x and y), it is consumed with sparkles at the four corners and the gate opens.
 extern "C" void Gate_CheckThrownPalmNut(void* this_, s32 playerIndex) {
     u8* gate = (u8*)this_;
     if (*(gate + 0x255) != 1) {
