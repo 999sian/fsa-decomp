@@ -311,89 +311,91 @@ extern "C" bool fn_8025EF68(char* p, s32 id) {
 }
 
 #pragma opt_propagation off
-extern "C" bool Player_TryPickUpActor(char* p, s32 id, u8 flag, u8 force) {
+// Makes the player pick up the actor `handle`. With queueIfBusy, a player who is already carrying or
+// busy remembers the actor as the next pickup instead; otherwise the player must be free to lift it.
+extern "C" bool Player_TryPickUpActor(char* p, s32 handle, u8 overhead, u8 queueIfBusy) {
     char* actor;
-    bool held;
-    u8 good;
-    if (force == 0) {
-        goto zero;
+    bool carrying;
+    u8 canLift;
+    if (queueIfBusy == 0) {
+        goto checkFree;
     }
-    held = U8(p, 0xd64) == 1;
-    if (held) {
-        goto main;
+    carrying = U8(p, 0xd64) == 1;
+    if (carrying) {
+        goto queue;
     }
-    good = isAttached(p);
-    if (good) {
-        goto main;
+    canLift = isAttached(p);
+    if (canLift) {
+        goto queue;
     }
     if ((u8)fn_80241230(p)) {
-        goto main;
+        goto queue;
     }
     if (!(u8)fn_802412A4(p)) {
-        goto search;
+        goto pickUp;
     }
-main:
-    if (S32(p, 0xd88) != id && S32(p, 0xd88) < 0) {
-        actor = ActorPool_GetByHandle(GetActorPool(), id);
+queue:
+    if (S32(p, 0xd88) != handle && S32(p, 0xd88) < 0) {
+        actor = ActorPool_GetByHandle(GetActorPool(), handle);
         if (actor != 0 && fn_801F36D4(actor, S32(p, 4))) {
-            S32(p, 0xd88) = id;
+            S32(p, 0xd88) = handle;
         }
     }
     return true;
-zero:
+checkFree:
     if ((u8)fn_80270A8C(p)) {
-        good = 0;
-        goto eligibility;
+        canLift = 0;
+        goto decided;
     }
-    held = U8(p, 0xd64) == 1;
-    if (held) {
-        good = 0;
-        goto eligibility;
+    carrying = U8(p, 0xd64) == 1;
+    if (carrying) {
+        canLift = 0;
+        goto decided;
     }
-    good = isAttached(p);
-    if (good) {
-        good = 0;
-        goto eligibility;
+    canLift = isAttached(p);
+    if (canLift) {
+        canLift = 0;
+        goto decided;
     }
     if ((u8)Player_GetField_0xce8(p)) {
-        good = 0;
-        goto eligibility;
+        canLift = 0;
+        goto decided;
     }
     if ((u8)fn_80241230(p)) {
-        good = 0;
-        goto eligibility;
+        canLift = 0;
+        goto decided;
     }
     if ((u8)fn_802412A4(p)) {
-        good = 0;
-        goto eligibility;
+        canLift = 0;
+        goto decided;
     }
     if ((u8)Player_GetField_0x454(p)) {
-        good = 0;
-        goto eligibility;
+        canLift = 0;
+        goto decided;
     }
     if (F32(p, 0x10) > lbl_80540150) {
-        good = 0;
-        goto eligibility;
+        canLift = 0;
+        goto decided;
     }
     if (S32(p, 0xd88) < 0 && Player_IsLinked(p) && Player_GetFormation(p) == 5) {
-        good = 0;
-        goto eligibility;
+        canLift = 0;
+        goto decided;
     }
-    good = 1;
-eligibility:
-    if (!good) return false;
-search:
-    actor = ActorPool_GetByHandle(GetActorPool(), id);
+    canLift = 1;
+decided:
+    if (!canLift) return false;
+pickUp:
+    actor = ActorPool_GetByHandle(GetActorPool(), handle);
     if (actor != 0) {
-        char* self = p;
+        char* player = p;
         s32 state = 0x12;
-        if (flag) state = 0x11;
-        if (Player_RequestState(self, state)) {
+        if (overhead) state = 0x11;
+        if (Player_RequestState(player, state)) {
         S32(p, 0xd88) = -1;
         U32(p, 0xd6c) = U32(actor, 0x1a0);
         VEC(p, 0x2f4) = VEC(actor, 0xc);
         U8(p, 0xd64) = 1;
-        S32(p, 0xd68) = id;
+        S32(p, 0xd68) = handle;
         fn_801F3744(actor, S32(p, 4));
         S32(p, 0xd74) = 3;
         U8(p, 0x1174) = 1;
