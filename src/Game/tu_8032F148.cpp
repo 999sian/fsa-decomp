@@ -584,8 +584,7 @@ extern "C" void fn_8032F96C(char* this_) {
             case 5:
             case 6:
             case 7:
-                ;
-            default: {
+            release: {
                 *(s32*)(this_ + 0x23c) = 0x12;
                 acc->set(*vel);
                 s32 room = *(s32*)(this_ + 4);
