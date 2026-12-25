@@ -212,6 +212,8 @@ extern "C" void fn_80179388(Actor* this_) {
 
 extern "C" s32 DirectionToAngle(u32 x);
 extern "C" u8 sincosTable___5JMath[];
+// SHLT init: unpacks the spawn param (type in the low 4 bits, settings above), resets the
+// shared state, and sets the start direction, orbit position or drift velocity for the type.
 extern "C" void fn_80179F64(Actor* this_)
 {
     struct SinCosTable {
@@ -233,7 +235,7 @@ extern "C" void fn_80179F64(Actor* this_)
     *(u32*)(p + 0x32c) = (this_->field_90 >> 8) & 0xf;
     *(u32*)(p + 0x330) = (this_->field_90 >> 12) & 0xf;
     *(u32*)(p + 0x334) = (this_->field_90 >> 16) & 0xff;
-    this_->field_90 &= 0xf;
+    this_->field_90 &= 0xf; // the type
     *(s32*)(p + 0x338) = 0;
     *(s32*)(p + 0x33c) = 0;
     lbl_804C0EA0.z = 0.0f;
@@ -259,6 +261,7 @@ extern "C" void fn_80179F64(Actor* this_)
     *(f32*)(p + 0x44) = 0.0f;
     *(f32*)(p + 0x40) = 0.0f;
     *(f32*)(p + 0x3c) = 0.0f;
+    // home position, three copies
     *(f32*)(p + 0x34c) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x350) = *(f32*)(p + 0x10);
     *(f32*)(p + 0x354) = *(f32*)(p + 0x14);
@@ -268,8 +271,9 @@ extern "C" void fn_80179F64(Actor* this_)
     *(f32*)(p + 0x364) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x368) = *(f32*)(p + 0x10);
     *(f32*)(p + 0x36c) = *(f32*)(p + 0x14);
-    *(f32*)(p + 0x348) = 50.0f;
+    *(f32*)(p + 0x348) = 50.0f; // orbit radius
     *(s32*)(p + 0x30c) = 100;
+    // types 0-11 come in groups of four facing directions
     switch (this_->field_90) {
     case 0:
     case 4:
@@ -293,7 +297,7 @@ extern "C" void fn_80179F64(Actor* this_)
         break;
     }
     if (this_->field_90 >= 4 && this_->field_90 <= 7) {
-        *(s32*)(p + 0x30c) = -100;
+        *(s32*)(p + 0x30c) = -100; // orbits the other way
     }
     *(u16*)(p + 0x340) = DirectionToAngle(*(u32*)(p + 0x98));
     if (this_->field_90 == 12) {
@@ -304,16 +308,18 @@ extern "C" void fn_80179F64(Actor* this_)
         *(s32*)(p + 0x2fc) = *(s32*)(p + 0x2f8);
     } else {
         if (this_->field_90 >= 4 && this_->field_90 <= 11) {
+            // start on the orbit around home
             *(f32*)(p + 0xc) = *(f32*)(p + 0x348) * ((const SinCosTable*)sincosTable___5JMath)->sinShort(*(u16*)(p + 0x340)) + *(f32*)(p + 0x34c);
             *(f32*)(p + 0x10) = *(f32*)(p + 0x348) * ((const SinCosTable*)sincosTable___5JMath)->cosShort(*(u16*)(p + 0x340)) + *(f32*)(p + 0x350);
             *(s32*)(p + 0x2f8) = 1;
         } else {
+            // drift in the facing direction
             *(s32*)(p + 0x300) = 300;
             *(f32*)(p + 0x370) = 0.5f * ((const SinCosTable*)sincosTable___5JMath)->sinShort(*(u16*)(p + 0x340));
             *(f32*)(p + 0x374) = 0.5f * ((const SinCosTable*)sincosTable___5JMath)->cosShort(*(u16*)(p + 0x340));
             *(s32*)(p + 0x2f8) = 0;
         }
-        *(s32*)(p + 0x2fc) = *(s32*)(p + 0x2f8);
+        *(s32*)(p + 0x2fc) = *(s32*)(p + 0x2f8); // state, previous state
     }
 }
 
