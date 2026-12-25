@@ -804,10 +804,11 @@ static inline void key0LinkHere2(char* p) {
 
 static inline void key0Land(char* p) {
     JGeometry::TVec3<f32>& vel = *(JGeometry::TVec3<f32>*)(p + 0x3c);
+    const f32 zero = lbl_80540C74;
     *(u8*)(p + 0x2b3) = 0;
     *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-    *(f32*)(p + 0x14) = lbl_80540C74;
-    vel.z = lbl_80540C74;
+    *(f32*)(p + 0x14) = zero;
+    vel.z = zero;
     if (vel.y >= lbl_80540C94) {
         vel.y = lbl_80540C94;
     } else if (vel.y <= lbl_80540C9C) {
