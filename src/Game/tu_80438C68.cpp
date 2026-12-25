@@ -514,6 +514,12 @@ static inline void deleteEmitterSlot(void** slot) {
     }
 }
 
+static inline void deleteIfFlagged(void* p, s16 flag) {
+    if (flag > 0) {
+        __dl__FPv(p);
+    }
+}
+
 static inline void* getEmitterManager() {
     return *(void**)((u8*)GetParticleSystem() + 0xc);
 }
