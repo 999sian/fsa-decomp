@@ -355,6 +355,45 @@ extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
 extern "C" const f32 lbl_80542888;
+// Advance the panel's tilt and switch its tiles when it reaches a stop.
+static inline void stepPanelTilt(u8* self) {
+    *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
+    s16 old = *(s16*)(self + 0x230);
+    *(s16*)(self + 0x230) = old + *(s16*)(self + 0x238);
+    if ((s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) == 2) {
+        if (*(s16*)(self + 0x230) <= -0x3e00) {
+            *(s16*)(self + 0x230) = -0x3e00;
+            *(s16*)(self + 0x238) = 0;
+            *(s16*)(self + 0x23a) = 0;
+        } else if (*(s16*)(self + 0x230) >= 0) {
+            *(s16*)(self + 0x230) = 0;
+            *(s16*)(self + 0x238) = 0;
+            *(s16*)(self + 0x23a) = 0;
+            self[0x245] = 0;
+            openPanelTiles(self, 0);
+        }
+    } else {
+        if (*(s16*)(self + 0x230) >= 0x3e00) {
+            *(s16*)(self + 0x230) = 0x3e00;
+            *(s16*)(self + 0x238) = 0;
+            *(s16*)(self + 0x23a) = 0;
+        } else if (*(s16*)(self + 0x230) <= 0) {
+            *(s16*)(self + 0x230) = 0;
+            *(s16*)(self + 0x238) = 0;
+            *(s16*)(self + 0x23a) = 0;
+            self[0x245] = 0;
+            fillPanelTiles(self, 0);
+        }
+    }
+    if (old == 0 && *(s16*)(self + 0x230) != 0) {
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3de, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3df, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
+        self[0x245] = 1;
+        fillPanelTiles(self, 1);
+    }
+}
 #pragma opt_lifetimes off
 extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     JGeometry::TVec3f dv1;
@@ -710,7 +749,8 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
         self[0x245] = 1;
-        fillPanelTiles(self, 1);
+        k = lbl_80542868[1];
+        spawnGridIndex(self, k, 1);
     }
 }
 extern "C" void fn_801F0D20(u8* self, s32 i);
