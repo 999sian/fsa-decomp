@@ -37,7 +37,7 @@ extern "C" const f32 lbl_8053FA04;
 extern "C" const f32 lbl_8053FA08;
 extern "C" const f32 lbl_8053FA10;
 extern "C" const f32 lbl_8053FA14;
-extern "C" void fn_8020CCA8(u8* o0) {
+extern "C" void Enemy8020_DrawSprite(u8* o0) {
     s32 iv;
     u8* o = o0;
     s32 mask;
