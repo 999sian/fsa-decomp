@@ -428,7 +428,7 @@ static inline void platformRestoreTiles(Actor* a, JGeometry::TBox2f& b) {
             if (kind != 1) {
                 MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, (u16)(*(u16*)(p + 0x250) & 0xffff));
             } else {
-                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, platformTiles[i * 4 + j]);
+                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), a->field_04, tile, ((const u16(*)[4])platformTiles)[i][j]);
             }
             y += step;
         }
