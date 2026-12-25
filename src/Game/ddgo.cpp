@@ -362,13 +362,16 @@ static inline void DdgoDropBomb(char* t, s32 param) {
 }
 #pragma opt_propagation on
 #pragma opt_lifetimes off
+/* DDGO flame (kind 1): spawn the flame emitter facing the actor's direction (step 12), then keep
+ * it attached; once lit, set the hitbox for that direction and, the first time, light a BLZE fire
+ * on every grass/burnable cell of an 8x8 grid over the box. Dies with its emitters at 0 HP. */
 extern "C" void fn_801ACCF0(char* t) {
-    s32 j;
-    s32 i;
+    s32 col;
+    s32 row;
     f32 stepY;
     f32 stepX;
     f32 scale = 1.0f;
-    f32 p[3];
+    f32 cell[3];
 
     if (*(s32*)(t + 0x294) == 1) {
         scale = 1.5f;
@@ -383,44 +386,45 @@ extern "C" void fn_801ACCF0(char* t) {
         *(s32*)(t + 0x230) = 0xd;
     case 0xd:
         if (*(void**)(t + 0x29c) != 0) {
-            s32 rot = 0;
+            s32 rotX = 0;
             if (*(s32*)(t + 0x98) == 2) {
-                rot = 0x4000;
+                rotX = 0x4000;
             }
             UpdateEmitterPosition(*(void**)(t + 0x29c), t + 0xc, 1, 1, 1);
-            rot = (s16)rot;
-            JPAGetXYZRotateMtx(rot, sDdgoFlameRotY[*(s32*)(t + 0x98)], -0x8000, (*(JPABaseEmitter**)(t + 0x29c))->mGlobalRot);
+            rotX = (s16)rotX;
+            JPAGetXYZRotateMtx(rotX, sDdgoFlameRotY[*(s32*)(t + 0x98)], -0x8000, (*(JPABaseEmitter**)(t + 0x29c))->mGlobalRot);
             Actor_PlaySound(t, 0x30011, 0);
         }
 
+        /* delay timer (0x238) ran out: the flame is fully out */
         if (*(s32*)(t + 0x238) == 0) {
             s32 dir = *(s32*)(t + 0x98);
             ((JGeometry::TBox2<f32>*)(t + 0x60))->set(scale * sDdgoFlameBoxes[dir][0], scale * sDdgoFlameBoxes[dir][1],
                                                       scale * sDdgoFlameBoxes[dir][2], scale * sDdgoFlameBoxes[dir][3]);
             fn_801F2B7C(t, *(s32*)(t + 0x114), -1, 9);
             fn_801F2B20(t, 5);
-            *(JGeometry::TVec3f*)p = *(JGeometry::TVec3f*)(t+0xc);
+            *(JGeometry::TVec3f*)cell = *(JGeometry::TVec3f*)(t+0xc);
 
             if (*(s32*)(t + 0x254) == 0) {
                 f32 eighth;
                 f32 width;
-                f32 minx;
+                f32 minX;
                 eighth = 0.125f;
                 *(s32*)(t + 0x254) = 1;
-                width = *(f32*)(t+0x68)-(minx=*(f32*)(t+0x60));
+                width = *(f32*)(t+0x68)-(minX=*(f32*)(t+0x60));
                 stepX = width * eighth;
                 f32 height=*(f32*)(t+0x6c)-*(f32*)(t+0x64);
                 stepY=height*eighth;
-                p[0] = *(f32*)(t + 0xc) + minx;
-                for (i = 0; i < 8; i++) {
-                    p[1] = *(f32*)(t + 0x10) + *(f32*)(t + 0x64);
-                    for (j = 0; j < 8; j++) {
-                        if ((s32)getMapCellType(p, *(s32*)(t + 4)) == 0x21 || fn_8022517C(p, *(s32*)(t + 4)) == 1) {
-                            Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(t + 4), p, 0xE0C0, -1, -1);
+                cell[0] = *(f32*)(t + 0xc) + minX;
+                for (row = 0; row < 8; row++) {
+                    cell[1] = *(f32*)(t + 0x10) + *(f32*)(t + 0x64);
+                    for (col = 0; col < 8; col++) {
+                        if ((s32)getMapCellType(cell, *(s32*)(t + 4)) == 0x21 || fn_8022517C(cell, *(s32*)(t + 4)) == 1) {
+                            Actor_CreateByID(GetActorPool(), 'BLZE', *(u32*)(t + 4), cell, 0xE0C0, -1, -1);
                         }
-                        p[1] += stepY;
+                        cell[1] += stepY;
                     }
-                    p[0] += stepX;
+                    cell[0] += stepX;
                 }
             }
         }
