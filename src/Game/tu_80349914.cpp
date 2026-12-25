@@ -141,6 +141,15 @@ struct FobeGroup : public Actor {
 	Fobe* getChild(s32 i) { return (Fobe*)ActorPool_GetByHandle(GetActorPool(), mChildren[i]); }
 };
 
+static inline void fobeMarkAll(FobeGroup* self) {
+	for (s32 i = 0; i < 14; i++) {
+		Fobe* child = self->getChild(i);
+		if (child != 0) {
+			child->field_265 = 1;
+		}
+	}
+}
+
 extern "C" void fn_80349B18(FobeGroup* self) {
 	if (self->mState != 0 && self->mState != 4) {
 		self->mAngle += 0x222;
