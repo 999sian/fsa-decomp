@@ -241,10 +241,6 @@ extern "C" void fn_80187530(char* this_) {
     u16 ang;
     s32 hit;
     s32 k;
-    char* q;
-    void* e;
-    char* o;
-    const s32* table;
     s32 i;
     __ct__Q29JGeometry8TVec3_f_Fv(&pos);
     __ct__Q29JGeometry8TVec3_f_Fv(&v54);
