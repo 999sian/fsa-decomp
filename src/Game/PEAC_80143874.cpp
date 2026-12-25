@@ -37,7 +37,7 @@ extern "C" u8 fn_801F305C(void*);
 extern "C" u8 fn_801F2618(void*, void*, u8);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022DCD8(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
@@ -89,7 +89,7 @@ extern "C" void fn_80143914(u8* actorBytes) {
         for (s32 i = 0; i < 4; i++) {
             if (!Player_IsEnabled(i)) continue;
             enemyRoom = (s32)enemy->mRoom;
-            if (enemyRoom != fn_8023DE58(i)) continue;
+            if (enemyRoom != GetPlayerRoom(i)) continue;
             if (fn_80230188(i)) continue;
             if (fn_8022DCD8(i)) continue;
             if (!((f32)__fabs(GetPlayerPosition(i)->x - enemy->mPos.x) < 200.0f)) continue;

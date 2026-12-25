@@ -11,7 +11,7 @@ extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 Player_IsEnabled(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022C3AC(s32 i);
 
@@ -218,7 +218,7 @@ extern "C" void fn_801757D4(char* this_) {
         Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &quad, &dist, &idxOut, 0, 0);
         if ((*(u32*)(this_ + 0x90) == 1 || *(u32*)(this_ + 0x90) == 2) && *(s32*)(this_ + 0x230) == 1 && dist < 50.0f) {
             for (i = 0; i < 4; i++) {
-                if ((u8)Player_IsEnabled(i) != 0 && (roomForPlayer=*(s32*)(this_+4), roomForPlayer == fn_8023DE58(i)) && fn_80230188(i) == 0 && fn_8023DE58(i) != 8 && fn_8022C3AC(i) != 0) {
+                if ((u8)Player_IsEnabled(i) != 0 && (roomForPlayer=*(s32*)(this_+4), roomForPlayer == GetPlayerRoom(i)) && fn_80230188(i) == 0 && GetPlayerRoom(i) != 8 && fn_8022C3AC(i) != 0) {
                     *(s32*)(this_ + 0x230) = 3;
                     break;
                 }

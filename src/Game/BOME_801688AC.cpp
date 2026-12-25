@@ -37,7 +37,7 @@ static inline f32 bomeInvSqrt(f32 x) {
 extern "C" const JMathSinCos sincosTable___5JMath[];
 extern "C" u32 lbl_804A0718[];
 extern "C" void Bome_GetWallBounds(void* this_, void* pos, s32 room, void* out);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 
 extern "C" {
 void* GetPlayerPosition(s32 idx);
@@ -320,12 +320,12 @@ if(fn_8022BC38(idx,a->targetPath[a->targetCount].endRoom,pos2)==1){
 f32* v=(f32*)GetPlayerPosition(idx);
 ((JGeometry::TVec2<f32>*)(p+*(s32*)(p+0x268)*0x18+0x2f4))->set(*(JGeometry::TVec2<f32>*)v);
 }else{
-a->targetPath[a->targetCount].startRoom=fn_8023DE58(idx);
+a->targetPath[a->targetCount].startRoom=GetPlayerRoom(idx);
 f32* v=(f32*)GetPlayerPosition(idx);
 ((JGeometry::TVec2<f32>*)(p+*(s32*)(p+0x268)*0x18+0x2ec))->set(*(JGeometry::TVec2<f32>*)v);
 ++*(s32*)(p+0x268);
 if(*(s32*)(p+0x268)<5){
-a->targetPath[a->targetCount].endRoom=fn_8023DE58(idx);
+a->targetPath[a->targetCount].endRoom=GetPlayerRoom(idx);
 f32* v=(f32*)GetPlayerPosition(idx);
 ((JGeometry::TVec2<f32>*)(p+*(s32*)(p+0x268)*0x18+0x2f4))->set(*(JGeometry::TVec2<f32>*)v);
 }}}
@@ -340,7 +340,7 @@ vel.set(*(JGeometry::TVec3<f32>*)(p+0x364));
 if(*(s32*)(p+0x244)!=0){
 *(s32*)(p+0x26c)=*(s32*)(p+0x264);*(s32*)(p+0x230)=1;*(s32*)(p+0x174)=0;
 s32 room=*(s32*)(p+4);
-if(room!=fn_8023DE58(*(s32*)(p+0x90))){
+if(room!=GetPlayerRoom(*(s32*)(p+0x90))){
 JGeometry::TVec2<f32> dir;
 if(*(s32*)(p+0x264)>0){dir=*(JGeometry::TVec2<f32>*)(p+(*(s32*)(p+0x264)-1)*0x18+0x27c)-*(JGeometry::TVec2<f32>*)(p+0xc);}
 else if(*(s32*)(p+0x268)>0){dir=*(JGeometry::TVec2<f32>*)(p+0x2f4)-*(JGeometry::TVec2<f32>*)(p+0xc);}
@@ -375,13 +375,13 @@ vel.zero();((JGeometry::TVec3<f32>*)(p+0x364))->zero();
 }
 if(!fn_8022C274(idx))*(s32*)(p+0x244)=1;
 s32 otherRoom=*(s32*)(p+8);
-if(otherRoom!=fn_8023DE58(*(s32*)(p+0x90))||fn_802373EC(*(s32*)(p+0x90))!=3)*(s32*)(p+0x244)=1;
+if(otherRoom!=GetPlayerRoom(*(s32*)(p+0x90))||fn_802373EC(*(s32*)(p+0x90))!=3)*(s32*)(p+0x244)=1;
 if(fn_8022CAF8(*(s32*)(p+0x90))==4&&fn_8022F478(*(s32*)(p+0x90))==1)*(s32*)(p+0x244)=1;
 if((u8)fn_80168C38((char*)p)==1||*(s32*)(p+0x254)!=0){
 vel.scale(lbl_8053D8F8);
 if(*(s32*)(p+0x254)==0)*(s32*)(p+0x254)=1;
 s32 room=*(s32*)(p+4);
-if(room!=fn_8023DE58(*(s32*)(p+0x90))){
+if(room!=GetPlayerRoom(*(s32*)(p+0x90))){
 JGeometry::TVec2<f32> dir;
 if(*(s32*)(p+0x264)>0){dir=*(JGeometry::TVec2<f32>*)(p+(*(s32*)(p+0x264)-1)*0x18+0x27c)-*(JGeometry::TVec2<f32>*)(p+0xc);}
 else if(*(s32*)(p+0x268)>0){dir=*(JGeometry::TVec2<f32>*)(p+0x2f4)-*(JGeometry::TVec2<f32>*)(p+0xc);}
@@ -404,7 +404,7 @@ if(*(s32*)(p+0x26c)>0){dir=*(JGeometry::TVec2<f32>*)(p+(*(s32*)(p+0x26c)-1)*0x18
 else if(*(s32*)(p+0x270)<*(s32*)(p+0x268)){dir=*(JGeometry::TVec2<f32>*)(p+*(s32*)(p+0x270)*0x18+0x2f4)-*(JGeometry::TVec2<f32>*)(p+0xc);}
 else{
 s32 room=*(s32*)(p+4);
-if(room!=fn_8023DE58(idx))break;
+if(room!=GetPlayerRoom(idx))break;
 f32* v=(f32*)GetPlayerPosition(idx);dir=*(JGeometry::TVec2<f32>*)(v)-*(JGeometry::TVec2<f32>*)(p+0xc);
 }
 dir.normalize();if(*(s32*)(p+0x25c)>0&&p[0x261]==0){*(f32*)(p+0x3c)=lbl_8053D8E4*dir.x;*(f32*)(p+0x40)=lbl_8053D8E4*dir.y;}else{*(f32*)(p+0x3c)=lbl_8053D8E8*dir.x;*(f32*)(p+0x40)=lbl_8053D8E8*dir.y;}
@@ -473,7 +473,7 @@ extern "C" void fn_80169DCC(char* this_) {
         f32* v = (f32*)GetPlayerPosition(*(s32*)(this_ + 0x90));
         *(f32*)(p + 0x2f4) = v[0];
         *(f32*)(p + 0x2f8) = v[1];
-        *(s32*)(p + 0x300) = fn_8023DE58(*(s32*)(this_ + 0x90));
+        *(s32*)(p + 0x300) = GetPlayerRoom(*(s32*)(this_ + 0x90));
         p += 0x18;
     }
     *(s32*)(this_ + 0x264) = 0;

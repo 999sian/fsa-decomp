@@ -216,7 +216,7 @@ extern "C" void fn_80204D6C(TzokActor* self) {
 extern "C" void* fn_80230CFC(void* a);
 extern "C" s16 fn_801F6874(void* a);
 extern "C" f32* fn_8023E7B0(void* a);
-extern "C" s32 fn_8023DE58(void* a);
+extern "C" s32 GetPlayerRoom(void* a);
 extern "C" u8 IsPlayerLinked(void* a);
 extern "C" void* GetPlayerLinkTargetIndex(void* a);
 extern "C" f32* GetPlayerPosition(void* a);
@@ -235,8 +235,8 @@ extern "C" void fn_80204DAC(void* this_) {
             *(f32*)(p + 0x3c) = 0.0f;
             *(f32*)(p + 0x40) = 0.0f;
             *(f32*)(p + 0x44) = 0.0f;
-            if (*(s32*)(p + 4) != fn_8023DE58(*(void**)(p + 0xc8))) {
-                *(s32*)(p + 4) = fn_8023DE58(*(void**)(p + 0xc8));
+            if (*(s32*)(p + 4) != GetPlayerRoom(*(void**)(p + 0xc8))) {
+                *(s32*)(p + 4) = GetPlayerRoom(*(void**)(p + 0xc8));
                 *(s32*)(p + 0x2a8) = 0;
                 void* obj = *(void**)(p + 0xc8);
                 if (IsPlayerLinked(obj)) {
@@ -441,7 +441,7 @@ extern "C" void fn_802051AC(char* this_, int param_2) {
                 do {
                     if (fn_801CCFE4(i)) {
                     currentRoom = *(s32*)(p + 4);
-                    s32 playerRoom = fn_8023DE58((void*)i);
+                    s32 playerRoom = GetPlayerRoom((void*)i);
                     if (playerRoom == currentRoom &&
                         fn_80239C00(i, buf, *(s32*)(p + 4)) && fn_8022F9E4(i, *(void**)(p + 0x198), 1, 0)) {
                         fn_80205E0C((u8*)p, 3);

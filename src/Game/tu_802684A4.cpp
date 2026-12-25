@@ -30,7 +30,7 @@ extern const JGeometry::TVec3<f32> lbl_8046BAE8[];
 extern "C" u8 fn_80240B84(void*);
 extern "C" u8 fn_8025F448(void*);
 extern "C" u8 fn_8025F590(void*);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 fn_8026FC20(void*);
 extern "C" u8 fn_802DCD0C(void*);
 extern "C" void fn_80269574(u8*);
@@ -275,7 +275,7 @@ extern "C" void fn_80268BC4(u8* p) {
         *(s32*)(p + 0x1c) = k;
         ((JGeometry::TVec3<f32>*)(p + 8))->add(*(JGeometry::TVec3<f32>*)(*(u8**)(p + 4) + 8));
         u16 r27 = getMapCellType((JGeometry::TVec3<f32>*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4));
-        if (fn_8025F590(*(void**)(p + 4)) && *(s32*)(*(u8**)(p + 4) + 0x3b4) == 8 && fn_8023DE58(*(s32*)(*(u8**)(p + 4) + 0xd70)) < 8) {
+        if (fn_8025F590(*(void**)(p + 4)) && *(s32*)(*(u8**)(p + 4) + 0x3b4) == 8 && GetPlayerRoom(*(s32*)(*(u8**)(p + 4) + 0xd70)) < 8) {
             JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(p + 8);
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
             HitRect* o = roomRect(room);
@@ -283,17 +283,17 @@ extern "C" void fn_80268BC4(u8* p) {
             room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
             o = roomRect(room);
             (*(f32*)(p + 0xc)) -= o->y0;
-            room = fn_8023DE58(*(s32*)(*(u8**)(p + 4) + 0xd70));
+            room = GetPlayerRoom(*(s32*)(*(u8**)(p + 4) + 0xd70));
             o = roomRect(room);
             (*(f32*)(p + 8)) += o->x0;
-            room = fn_8023DE58(*(s32*)(*(u8**)(p + 4) + 0xd70));
+            room = GetPlayerRoom(*(s32*)(*(u8**)(p + 4) + 0xd70));
             o = roomRect(room);
             (*(f32*)(p + 0xc)) += o->y0;
-            room = fn_8023DE58(*(s32*)(*(u8**)(p + 4) + 0xd70));
+            room = GetPlayerRoom(*(s32*)(*(u8**)(p + 4) + 0xd70));
             if ((u8)fn_802684A4((HitRectTable*)*(u8**)(p + 4), (Vec2f*)(p + 8), room)) {
                 p[*(s32*)(p + 0x1c) + 0x28] = 1;
             } else {
-                fn_8026B81C(p, getMapCellType((JGeometry::TVec3<f32>*)(p + 8), fn_8023DE58(*(s32*)(*(u8**)(p + 4) + 0xd70))));
+                fn_8026B81C(p, getMapCellType((JGeometry::TVec3<f32>*)(p + 8), GetPlayerRoom(*(s32*)(*(u8**)(p + 4) + 0xd70))));
             }
             *(JGeometry::TVec3<f32>*)(p + 8) = saved;
         }

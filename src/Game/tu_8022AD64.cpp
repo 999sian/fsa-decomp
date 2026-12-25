@@ -1780,7 +1780,7 @@ int fn_8023E854(int);
 int fn_80236AB4(int);
 int fn_8023EFEC(int);
 int fn_8023ECF0(int);
-int fn_8023DE58(int);
+int GetPlayerRoom(int);
 JGeometry::TVec3<f32>* GetPlayerPosition(int);
 void fn_8023DFF4(int, JGeometry::TVec3<f32>*);
 JGeometry::TBox2<f32> fn_801546F4(const void*);
@@ -1833,14 +1833,14 @@ void Players_CheckPlayerCollisions(void)
         if ((u8)fn_8023E854(i)) continue;
         if (GetPlayerPosition(i)->z >= lbl_80540010) continue;
         if ((u8)fn_80236AB4(i)) continue;
-        int room = fn_8023DE58(i);
+        int room = GetPlayerRoom(i);
         if (((RoomFlags8022*)fn_802D6A9C())->flag(room) && (u8)IsPlayerLinked(i)) continue;
         if (!(u8)fn_8023188C(i)) continue;
         if (PF(a, 0xd58, s32) > 0) continue;
         if (PF(a, 0xd08, s32) >= 0) continue;
         JGeometry::TBox2<f32> boxA;
         ((void (*)(JGeometry::TBox2<f32>*, const void*))fn_801546F4)(&boxA, PB(a)->m4c0);
-        room = fn_8023DE58(i);
+        room = GetPlayerRoom(i);
         u8* mgr = (u8*)fn_802D6A9C();
         f32* off = room < 8 ? (f32*)(mgr + 0xcc) : (f32*)(mgr + 0xdc);
         JGeometry::TVec2<f32> o;
@@ -1862,14 +1862,14 @@ void Players_CheckPlayerCollisions(void)
             if ((u8)fn_8023E854(j)) continue;
             if (GetPlayerPosition(j)->z >= lbl_80540010) continue;
             if ((u8)fn_80236AB4(j)) continue;
-            room = fn_8023DE58(j);
+            room = GetPlayerRoom(j);
             if (((RoomFlags8022*)fn_802D6A9C())->flag(room) && (u8)IsPlayerLinked(j)) continue;
             if (!(u8)fn_8023188C(j)) continue;
             if (PF(b, 0xd58, s32) > 0) continue;
             if (PF(b, 0xd08, s32) >= 0) continue;
             JGeometry::TBox2<f32> boxB;
             ((void (*)(JGeometry::TBox2<f32>*, const void*))fn_801546F4)(&boxB, PB(b)->m4c0);
-            room = fn_8023DE58(j);
+            room = GetPlayerRoom(j);
             mgr = (u8*)fn_802D6A9C();
             off = room < 8 ? (f32*)(mgr + 0xcc) : (f32*)(mgr + 0xdc);
             o.x = -off[0];
@@ -1877,7 +1877,7 @@ void Players_CheckPlayerCollisions(void)
             boxB.addPos(o);
 
             for (int k = 0;; k++) {
-                if (fn_8023DE58(i) != fn_8023DE58(j)) break;
+                if (GetPlayerRoom(i) != GetPlayerRoom(j)) break;
                 if (!fn_80233C9C(boxA, boxB)) break;
                 if (PF(a, 0xd70, s32) == j) break;
                 if (PF(b, 0xd70, s32) == i) break;
@@ -1958,7 +1958,7 @@ void Players_CheckPlayerCollisions(void)
             if (PF(b, 0xbd4, u8)) continue;
             f32 z = GetPlayerPosition(j)->z;
             if ((f32)__fabs(GetPlayerPosition(i)->z - z) >= lbl_80540010) continue;
-            if (fn_8023DE58(j) == fn_8023DE58(i) && PB(a)->m458 == 1 && PB(b)->m458 == 1 &&
+            if (GetPlayerRoom(j) == GetPlayerRoom(i) && PB(a)->m458 == 1 && PB(b)->m458 == 1 &&
                 (fn_80233C9C(PB(a)->m4a0, PB(b)->m4a0) || fn_80233C9C(PB(a)->m4a0, PB(b)->m4b0) ||
                  fn_80233C9C(PB(a)->m4b0, PB(b)->m4a0))) {
                 HitPlayerGroup(i, 0, PB(b)->m8, 0x10);

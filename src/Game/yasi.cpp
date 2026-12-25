@@ -181,7 +181,7 @@ struct YasiVT {
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AC98;
 extern "C" YasiVec* fn_8023E7B0(s32 holder);
-extern "C" s32 fn_8023DE58(s32 holder);
+extern "C" s32 GetPlayerRoom(s32 holder);
 extern "C" u8 fn_8023BCD4(s32 holder);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u16 getMapTileId(YasiVec* pos, u32 room);
@@ -197,7 +197,7 @@ extern "C" void fn_802DF8C8(YasiActor* p) {
         p->mPos.x = h->x;
         p->mPos.y = h->y;
         p->mPos.z = h->z;
-        p->mRoomId = fn_8023DE58(p->mCarrierPlayer);
+        p->mRoomId = GetPlayerRoom(p->mCarrierPlayer);
         p->mDrawAlpha = fn_8023BCD4(p->mCarrierPlayer);
         return;
     }

@@ -153,7 +153,7 @@ JGeometry::TVec3<f32>* Fairy_GetField_0x11b4Ptr(char*);
 JGeometry::TVec3<f32>* fn_8023E4E4(s32, s32);
 bool fn_80275D9C(char*);
 f32 fn_8022C6AC(s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 void fn_8027EEB4(char*);
 void fn_80261480(char*);
 #pragma opt_propagation off
@@ -217,7 +217,7 @@ void Player_FaceNearestPlayer(char* player) {
     if (S32(player, 0x11fc) >= 0) {
         if (!fn_80235580(S32(player, 0x11fc))) {
             myRoom = S32(player, 0x3b4);
-            s32 targetRoom = fn_8023DE58(S32(player, 0x11fc));
+            s32 targetRoom = GetPlayerRoom(S32(player, 0x11fc));
             if (targetRoom == myRoom) {
                 if (!((*GetPlayerPosition(S32(player, 0x11fc)) - VEC(player, 0x8)).length() > lbl_80540350)) {
                     goto keepTarget;
@@ -616,7 +616,7 @@ void fn_8027FA08(char* p, f32* outp) {
             return;
         }
         area = S32(p, 0x3b4);
-        if (area != fn_8023DE58(Player_GetLinkTargetIndex(p))) {
+        if (area != GetPlayerRoom(Player_GetLinkTargetIndex(p))) {
             out = VEC(p, 0x8);
             return;
         }
@@ -1735,7 +1735,7 @@ extern "C" void fn_80282ACC(char* player) {
     int bubbleGain;
     if (fn_8024189C(player) <= 0 && Player_RequestState(player, PLAYER_STATE_NO_HEALTH)) return;
     if (Player_IsLinked(player) && U8(player, SWIM_CARRIED_BY_LINK)) {
-        S32(player, SWIM_ROOM) = fn_8023DE58(Player_GetLinkTargetIndex(player));
+        S32(player, SWIM_ROOM) = GetPlayerRoom(Player_GetLinkTargetIndex(player));
         VEC(player, SWIM_POSITION) = *GetPlayerPosition(Player_GetLinkTargetIndex(player));
         s32 room = S32(player, SWIM_ROOM);
         u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
@@ -1872,7 +1872,7 @@ void fn_80282FE0(char* this_) {
         return;
     }
     if (Player_IsLinked(p) && U8(p, 0x1215) != 0) {
-        S32(p, 0x3b4) = fn_8023DE58(Player_GetLinkTargetIndex(p));
+        S32(p, 0x3b4) = GetPlayerRoom(Player_GetLinkTargetIndex(p));
         VEC(p, 0x8) = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
         area = S32(p, 0x3b4);
         u8* table=(u8*)fn_802D6A9C()+0x10000;
@@ -2757,7 +2757,7 @@ void fn_8028538C(char* p) {
         F32(p, 0x10) = lbl_80540360;
     }
     if (Player_IsLinked(p) && U8(p, 0x1215) != 0) {
-        S32(p, 0x3b4) = fn_8023DE58(Player_GetLinkTargetIndex(p));
+        S32(p, 0x3b4) = GetPlayerRoom(Player_GetLinkTargetIndex(p));
         VEC(p, 0x8) = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
         return;
     }
@@ -2806,7 +2806,7 @@ u32 fn_8022C5EC(s32, s32);
 u32 fn_8022C52C(s32, s32);
 f32 fn_8022C6AC(s32);
 f32 fn_8022CFE8(s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 void fn_802808E8(char*, f32);
 void fn_8027EEB4(char*);
 void fn_80261480(char*);
@@ -2827,7 +2827,7 @@ void fn_80285690(char* p) {
         } else if (fn_8022C6AC(Player_GetLinkTargetIndex(p)) == lbl_80540360 && fn_8022CFE8(S32(p, 4)) > lbl_80540360) {
             s32 idx;
             linkIdx = S32(p, 0x3b4);
-            idx = fn_8023DE58(Player_GetLinkTargetIndex(p));
+            idx = GetPlayerRoom(Player_GetLinkTargetIndex(p));
             if (idx == linkIdx) {
                 Player_RequestState(p, 3);
             }
@@ -2904,7 +2904,7 @@ void fn_802859C4(char* p) {
                     } else {
                         if (fn_8022C6AC(Player_GetLinkTargetIndex(p)) == lbl_80540360 && fn_8022CFE8(S32(p, 4)) > lbl_80540360) {
                             s32 target = S32(p, 0x3b4);
-                            s32 linkIdx = fn_8023DE58(Player_GetLinkTargetIndex(p));
+                            s32 linkIdx = GetPlayerRoom(Player_GetLinkTargetIndex(p));
                             if (linkIdx == target) {
                                 Player_RequestState(p, 3);
                             }

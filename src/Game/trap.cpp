@@ -146,7 +146,7 @@ static inline void trapStop(TrapActor* p) {
     p->field_3C.y = 0.0f;
     p->field_3C.z = 0.0f;
 }
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern const JGeometry::TVec2<f32> lbl_80466288[];
 extern "C" void fn_80164834(char* this_) {
@@ -206,8 +206,8 @@ extern "C" void fn_80164834(char* this_) {
     case 0:
         if (p->timers[0] == 0 && player >= 0) {
             f32 dx, dy;
-            if (fn_8023DE58(player) < 8 && (s32)p->field_04 == 8) {
-                s32 room = fn_8023DE58(player);
+            if (GetPlayerRoom(player) < 8 && (s32)p->field_04 == 8) {
+                s32 room = GetPlayerRoom(player);
                 u8* mgr = fn_802D6A9C();
                 TrapRoomRect box = *(TrapRoomRect*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
                 dx = (f32)fabs(p->field_0C.x - (GetPlayerPosition(player)->x - box.x));

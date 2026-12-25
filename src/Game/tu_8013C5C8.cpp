@@ -9,14 +9,14 @@
 
 extern void* lbl_8053AAF8;
 extern "C" void* GetPlayerPosition(u32 id);
-extern "C" void* fn_8023DE58(u32 id);
+extern "C" void* GetPlayerRoom(u32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void*, u32, void*, void*, u32, s32, s32);
 extern "C" u8 fn_80134CC8(void*);
 static inline void spawnPeff_8013C628(u8* self, u32 kind) {
     u32 id = *(u32*)(self + 0x4);
     void* a = GetPlayerPosition(id);
-    void* b = fn_8023DE58(*(u32*)(self + 0x4));
+    void* b = GetPlayerRoom(*(u32*)(self + 0x4));
     void* m = GetActorPool();
     Actor_CreateByID(m, 0x50454646, b, a, (id & 3) | kind, -1, id);
 }

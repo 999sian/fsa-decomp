@@ -174,7 +174,7 @@ extern "C" s32 Game_CountActivePlayers(void* p);
 extern "C" s32 fn_80236100(s32 i);
 extern "C" s32 fn_80237774(s32 i);
 extern "C" u8 fn_8022AF5C(void);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_8023BE0C(s32 i);
 extern "C" u8 fn_8022D75C(s32 i);
 extern "C" u8 fn_8023BCD4(s32 i);
@@ -251,7 +251,7 @@ extern "C" void fn_802CA7F4(u8* indicator) {
                             rankingMode = lbl_8053AAF8[0x7f];
                             if ((rankingMode == 1 && (gSaveSlots + *(s32*)(gSaveSlots + 0x10)*0xc8)[0x88] != 0) ||
                             (rankingMode == 0 && (gSaveSlots + *(s32*)(gSaveSlots + 0x10)*0xc8)[0x89] != 0)) {
-                                if (fn_8023DE58(otherPlayer) < 8) {
+                                if (GetPlayerRoom(otherPlayer) < 8) {
                                     *(s32*)(effectFields + 0x27c) = 0xb4;
                                     *(s32*)(effectFields + 0x28c) = 1;
                                     if (*(s32*)(effectFields + 0x244) < *(s32*)(effectFields + 0x254)) {
@@ -299,7 +299,7 @@ extern "C" void fn_802CA7F4(u8* indicator) {
                 *(s32*)(playerFields + 0x254) = *(s32*)(playerFields + 0x244);
             }
             if (fn_8023BE0C(player)) {
-                if (fn_8023DE58(player) < 8) {
+                if (GetPlayerRoom(player) < 8) {
                     if (fn_802D46D8(fn_802D6A9C(), player, 0xeb, 0) == 1) {
                         *(s32*)(playerFields + 0x27c) = 0x1e;
                         *(s32*)(playerFields + 0x28c) = 2;

@@ -27,7 +27,7 @@ extern "C" BOOL fn_801CD9F0(f32* value, f32 target, f32 step);
 extern "C" u8 fn_80303750(void* this_);
 extern "C" s32 fn_801CD970(s16* value, s16 target, s16 step);
 
-extern "C" s32 fn_8023DE58(s32 playerIdx);
+extern "C" s32 GetPlayerRoom(s32 playerIdx);
 
 extern "C" void C_VECReflect(const JGeometry::TVec3f* src, const JGeometry::TVec3f* normal, JGeometry::TVec3f* dst);
 
@@ -153,7 +153,7 @@ extern "C" s32 fn_801CD1D0(void* this_) {
 extern "C" s32 fn_801CD228(s32 groupID) {
     s32 result = 1;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023DE58(i) != groupID) {
+        if (GetPlayerRoom(i) != groupID) {
             result = 0;
             break;
         }
@@ -164,7 +164,7 @@ extern "C" s32 fn_801CD228(s32 groupID) {
 extern "C" s32 fn_801CD290(s32 groupID) {
     s32 result = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023DE58(i) == groupID) {
+        if (GetPlayerRoom(i) == groupID) {
             result = 1;
             break;
         }
@@ -809,7 +809,7 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
     f32 best = *(f32*)__float_max;
     s32 bestIdx = -1;
     for (s32 i = 0; i < 4; i++) {
-        if (Player_IsEnabled(i) && group == fn_8023DE58(i) && !IsPlayerLinked((void*)i)) {
+        if (Player_IsEnabled(i) && group == GetPlayerRoom(i) && !IsPlayerLinked((void*)i)) {
             dy = GetPlayerPosition(i)[1] - pos[1];
             f32 d = sq(GetPlayerPosition(i)[0] - pos[0]) + sq(dy);
             if (d < best) {

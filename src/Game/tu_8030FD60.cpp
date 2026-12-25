@@ -59,7 +59,7 @@ extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
 extern "C" s32 fn_8022EA0C(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
 extern "C" f32 lbl_80541780;
 extern "C" f32 lbl_80541784;
@@ -108,7 +108,7 @@ extern "C" void fn_8030FEB8(u8* self) {
             if (cur >= 0) {
                 player = fn_8022EA0C(cur);
             }
-            if (player < 0 || (room = *(s32*)(self + 4), fn_8023DE58(player) != room)) {
+            if (player < 0 || (room = *(s32*)(self + 4), GetPlayerRoom(player) != room)) {
                 fn_801EE558(self, ang, &len, 0);
             } else {
                 fn_801EE558(self, ang, &len, player + 1);
@@ -145,7 +145,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         slot = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         if (slot < 0) break;
         if (!fn_802300EC(slot)) break;
-        if (((Tu8030FEB8Counts*)self)->cnt[fn_8022F340(slot)] < *(u32*)(self + 0x268)) {
+        if (((Tu8030FEB8Counts*)((u32*)self + fn_8022F340(slot)))->cnt[0] < *(u32*)(self + 0x268)) {
             if (self[0x288] != 0) {
                 id = 0x583;
             } else if (*(u32*)(self + 0x264) != 0) {
@@ -218,9 +218,9 @@ extern "C" void fn_8030FEB8(u8* self) {
         {
             f32 one = lbl_8054177C;
             char* g = lbl_8053AAF8;
+            f32 x;
             f32 scale = lbl_80541788;
             u32 bits;
-            f32 x;
             u32 r;
             *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660du + 0x3c6ef35fu;
             bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000u;
@@ -236,7 +236,8 @@ extern "C" void fn_8030FEB8(u8* self) {
                 sel = 3;
             }
         }
-        tb = lbl_804713C0[sel | (*(u32*)(self + 0x264) << 2)];
+        sel |= *(u32*)(self + 0x264) << 2;
+        tb = lbl_804713C0[sel];
         q = self;
         for (k = 0; k < *(s32*)(self + 0x24c); q += 4, tb++, k++) {
             id = *(s32*)(q + 0x250);
@@ -245,7 +246,7 @@ extern "C" void fn_8030FEB8(u8* self) {
                 fn_80310F50(a, *(s32*)(self + 0x248), *tb, *(s32*)(self + 0x198));
             }
         }
-        ((u32*)self + *(s32*)(self + 0x248))[0x278 / 4]++;
+        ((Tu8030FEB8Counts*)((u32*)self + *(s32*)(self + 0x248)))->cnt[0]++;
         *(s32*)(self + 0x230) = 4;
         break;
     }
@@ -256,7 +257,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         s32 id;
         player = fn_8022EA0C(*(s32*)(self + 0x248));
         room = *(s32*)(self + 4);
-        if (fn_8023DE58(player) != room) {
+        if (GetPlayerRoom(player) != room) {
             q = self;
             for (k = 0; k < *(s32*)(self + 0x24c); q += 4, k++) {
                 n = *(s32*)(q + 0x250);

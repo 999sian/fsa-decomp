@@ -3090,7 +3090,7 @@ extern "C" s32 fn_802373EC(s32);
 extern "C" void fn_80237524(s32,s32);
 extern "C" s32 fn_80237810(s32);
 extern "C" Vec* GetPlayerPosition(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 fn_8023EEB4(s32);
 extern "C" s32 fn_8023ECF0(s32);
 extern "C" void fn_8023EE28(s32);
@@ -3448,7 +3448,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
                     if ((u32)i == (u32)args[0] || byte0 == 5) {
                         param = (fn_8022EA0C(i) << 12) | 0x100 | kind;
                         Vec& pos = *GetPlayerPosition(fn_8022EA0C(i));
-                        room = fn_8023DE58(fn_8022EA0C(i));
+                        room = GetPlayerRoom(fn_8022EA0C(i));
                         obj = fn_80154310('TKRA', room, &pos, param, -1, -1);
                         fn_803A3084(p->m60, i, obj);
                     }
@@ -3483,7 +3483,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
         case 0x2002d: { fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60))); return 1; }
         case 0x2002e: {
             if (fn_803A30BC(p->m60) >= 0 && fn_803A30BC(p->m60) < 4 && fn_8018A614(fn_803A30BC(p->m60)) &&
-                fn_8013997C(fn_803A30BC(p->m60)) == 1 && fn_8023DE58(fn_803A30BC(p->m60)) >= 8) fn_80230E1C(fn_803A30BC(p->m60), 0);
+                fn_8013997C(fn_803A30BC(p->m60)) == 1 && GetPlayerRoom(fn_803A30BC(p->m60)) >= 8) fn_80230E1C(fn_803A30BC(p->m60), 0);
             return 1;
         }
         case 0x2002f: { return 1; }
@@ -3507,7 +3507,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
                 a = fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
                 param = (fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60))) << 22) | a;
                 Vec& pos = *GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60)));
-                room = fn_8023DE58(fn_8022EA0C(fn_803A30BC(p->m60)));
+                room = GetPlayerRoom(fn_8022EA0C(fn_803A30BC(p->m60)));
                 fn_80154310('LSTI', room, &pos, param, -1, -1);
                 fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)), 0, 1);
             }
@@ -3864,7 +3864,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
                     if ((u32)i == (u32)args[0] || byte0 == 5) {
                         param = (fn_8022EA0C(i) << 12) | 0x100 | kind;
                         Vec& pos = *GetPlayerPosition(fn_8022EA0C(i));
-                        room = fn_8023DE58(fn_8022EA0C(i));
+                        room = GetPlayerRoom(fn_8022EA0C(i));
                         obj = fn_80154310('TKRA', room, &pos, param, -1, -1);
                         fn_803A3084(p->m60, i, obj);
                     }
@@ -3899,7 +3899,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
         case 0x2002d: { fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60))); return 1; }
         case 0x2002e: {
             if (fn_803A30BC(p->m60) >= 0 && fn_803A30BC(p->m60) < 4 && fn_8018A614(fn_803A30BC(p->m60)) &&
-                fn_8013997C(fn_803A30BC(p->m60)) == 1 && fn_8023DE58(fn_803A30BC(p->m60)) >= 8) fn_80230E1C(fn_803A30BC(p->m60), 0);
+                fn_8013997C(fn_803A30BC(p->m60)) == 1 && GetPlayerRoom(fn_803A30BC(p->m60)) >= 8) fn_80230E1C(fn_803A30BC(p->m60), 0);
             return 1;
         }
         case 0x2002f: { return 1; }
@@ -3923,7 +3923,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
                 a = fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
                 param = (fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60))) << 22) | a;
                 Vec& pos = *GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60)));
-                room = fn_8023DE58(fn_8022EA0C(fn_803A30BC(p->m60)));
+                room = GetPlayerRoom(fn_8022EA0C(fn_803A30BC(p->m60)));
                 fn_80154310('LSTI', room, &pos, param, -1, -1);
                 fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)), 0, 1);
             }

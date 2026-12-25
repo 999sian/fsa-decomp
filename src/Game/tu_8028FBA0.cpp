@@ -195,7 +195,7 @@ extern "C" s32 Player_GetLinkTargetIndex(char*);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" u8 fn_80240818(char*);
 extern "C" void* GetPlayerPosition(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8022D36C(s32);
 extern "C" u8 fn_8025F590(char*);
 extern "C" s32 fn_8025F55C(char*);
@@ -503,7 +503,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
     }
     if (state == 0x12) {
         VEC(p, 0xcd4) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
-        S32(p, 0xce4) = fn_8023DE58(Player_GetLinkTargetIndex(p));
+        S32(p, 0xce4) = GetPlayerRoom(Player_GetLinkTargetIndex(p));
     } else {
         VEC(p, 0xcd4) = dest;
         S32(p, 0xce4) = mode;
@@ -518,7 +518,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
     if (!Player_IsLinked(p)) {
         fn_8022D36C(S32(p, 0x4));
     }
-    if (fn_8025F590(p) && S32(p, 0x3b4) == 8 && fn_8023DE58(S32(p, 0xd70)) < 8) {
+    if (fn_8025F590(p) && S32(p, 0x3b4) == 8 && GetPlayerRoom(S32(p, 0xd70)) < 8) {
         fn_8023105C(fn_8025F55C(p));
         fn_8025FF70(p);
     }
@@ -1672,7 +1672,7 @@ void fn_80293B1C(char* p) {
 s32 fn_8024064C(char*);
 u8 fn_8022D75C(s32);
 void* GetPlayerPosition(s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 u16 getMapCellType(s32, s32);
 u8 fn_802265DC(f32*, int, int);
 bool fn_802684A4(char*, f32*, s32);
@@ -1699,7 +1699,7 @@ void Player_UpdateWarpMove(char* player) {
         }
         if (S32(player, WARP_KIND) == 0x12) {
             VEC(player, WARP_DESTINATION_POSITION) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8024064C(player));
-            S32(player, WARP_DESTINATION_ROOM) = fn_8023DE58(fn_8024064C(player));
+            S32(player, WARP_DESTINATION_ROOM) = GetPlayerRoom(fn_8024064C(player));
         }
     }
     if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {

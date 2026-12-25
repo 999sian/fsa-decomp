@@ -1325,7 +1325,7 @@ extern "C" s32 Player_IsEnabled(s32 a);
 extern "C" s32 fn_8022D75C(s32 a);
 extern "C" u8 fn_8022BC38(s32 a, s32 b, void* c);
 extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
-extern "C" s32 fn_8023DE58(s32 a);
+extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" void* GetPlayerPosition(s32 a);
 extern "C" void* fn_8023E7B0(s32 a);
 extern "C" s32 fn_8023BCD4(s32 a);
@@ -1401,7 +1401,7 @@ static inline bool key0Respawn(char* p) {
         if (*(s32*)(p + 4) != 10) {
             return false;
         }
-        if (fn_8023DE58(*(s32*)(p + 0x23c)) != 8) {
+        if (GetPlayerRoom(*(s32*)(p + 0x23c)) != 8) {
             return false;
         }
     }
@@ -1409,7 +1409,7 @@ static inline bool key0Respawn(char* p) {
     *(f32*)(p + 0xc) = src[0];
     *(f32*)(p + 0x10) = src[1];
     *(f32*)(p + 0x14) = src[2];
-    *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0x23c));
+    *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0x23c));
     *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = lbl_80540C74;
     *(s32*)(p + 0x240) = 5;
     *(f32*)(p + 0x14) = lbl_80540C74;
@@ -1506,7 +1506,7 @@ extern "C" void fn_802C4498(char* p) {
                 *(f32*)(p + 0x10) = src[1];
                 *(f32*)(p + 0x14) = src[2];
             }
-            *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0xc8));
+            *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0xc8));
             *(u8*)(p + 0x2ad) = fn_8023BCD4(*(s32*)(p + 0xc8));
             *(s32*)(p + 0x290) = *(s32*)(p + 0xc8);
             if ((u8)fn_8022D75C(*(s32*)(p + 0x290))) {
@@ -1628,7 +1628,7 @@ extern "C" void fn_802C4498(char* p) {
         for (; i < 4; i++) {
             if ((u8)fn_8023A51C(i) == 1) {
                 s32 room = *(s32*)(p + 4);
-                if (room == fn_8023DE58(i)) {
+                if (room == GetPlayerRoom(i)) {
                     f32* q = (f32*)fn_8023A478(i);
                     f32 dx = q[0] - *(f32*)(p + 0xc);
                     f32 dy = q[1] - *(f32*)(p + 0x10);
@@ -1676,7 +1676,7 @@ extern "C" void fn_802C4498(char* p) {
                 *(f32*)(p + 0x10) = src[1];
                 *(f32*)(p + 0x14) = src[2];
             }
-            *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0xd0));
+            *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0xd0));
             *(u8*)(p + 0x2ad) = fn_8023BCD4(*(s32*)(p + 0xd0));
             if (Game_CountActivePlayers(lbl_8053AAF8) == 1 && *(s32*)(p + 0x29c) >= 1 &&
                 IsPlayerLinked(*(s32*)(p + 0x29c)) == 1) {

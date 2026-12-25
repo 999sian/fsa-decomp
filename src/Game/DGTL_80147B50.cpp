@@ -297,7 +297,7 @@ extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022DCD8(s32);
 extern "C" s32 fn_801A4F5C(s32, f32*, f32*);
@@ -579,7 +579,7 @@ extern "C" void fn_8014821C(char* this_) {
                         if (!Player_IsEnabled(k)) continue;
                         if (IsPlayerLinked(k)) continue;
                         rm = *(s32*)(this_ + 4);
-                        if (rm != fn_8023DE58(k)) continue;
+                        if (rm != GetPlayerRoom(k)) continue;
                         if (fn_80230188(k)) continue;
                         if (fn_8022DCD8(k)) continue;
                         *(s32*)(this_ + 0x280) = k;

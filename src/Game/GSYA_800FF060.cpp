@@ -22,7 +22,7 @@ extern const f32 lbl_8053C110;
 extern const f32 lbl_8053C118;
 extern u8 lbl_80463B8C[];
 extern u8 lbl_80463B78[];
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern const f32 lbl_8053C114;
 extern "C" void Actor_DrawSprite(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
@@ -77,8 +77,8 @@ extern "C" void fn_800FF0C0(Actor* this_) {
             this_->field_0C.z = q->z;
             this_->field_0C.y -= lbl_8053C114;
             Actor_DrawSprite(this_, lbl_80463B78, (void*)0x314, 0, (void*)-1, lbl_8053C118, lbl_8053C118);
-            if (fn_8023DE58(*(s32*)((u8*)this_ + 0x240)) != 0) {
-                Actor_SyncSpriteToGba(*(u32*)((u8*)this_ + 0x198), fn_8023DE58(*(s32*)((u8*)this_ + 0x240)), (u8*)this_ + 0xc, (void*)0x314, 0, 2, -1, 0, 0, 0);
+            if (GetPlayerRoom(*(s32*)((u8*)this_ + 0x240)) != 0) {
+                Actor_SyncSpriteToGba(*(u32*)((u8*)this_ + 0x198), GetPlayerRoom(*(s32*)((u8*)this_ + 0x240)), (u8*)this_ + 0xc, (void*)0x314, 0, 2, -1, 0, 0, 0);
             }
             this_->field_0C.x = saved.x;
             this_->field_0C.y = saved.y;
@@ -322,7 +322,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         s32 status=fn_801F68E0(GetActorPool());
         if(p->timer>50 && status==1){
             p->player=fn_8022EA0C(p->player);
-            fn_8022FE80(p->player,fn_8023DE58(p->player),p->field_198,0,0);
+            fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
             if(Talk_GetRequestingPlayer(p->field_198)>=0){
                 fn_801003F4((s32*)p);
                 fn_803894BC(p->player,1);
@@ -336,7 +336,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         break;}
     case 6:
         fn_8030C210(*(void**)(lbl_8053AB10+0x24),&p->field_0C);
-        fn_8022FE80(p->player,fn_8023DE58(p->player),p->field_198,0,0);
+        fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
         if(fn_803865B8(p->player)){
             if(p->timer>0){
                 s32 reward=lbl_8049C848[p->rank[p->timer-1]];
@@ -359,7 +359,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         break;
     case 7:
         fn_8030C210(*(void**)(lbl_8053AB10+0x24),&p->field_0C);
-        fn_8022FE80(p->player,fn_8023DE58(p->player),p->field_198,0,0);
+        fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
         if(fn_803865B8(p->player) && fn_80384C58(p->player,p->field_198)){
             p->v10(0xff,1);
             p->state=8;p->timer=0;

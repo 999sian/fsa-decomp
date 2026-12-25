@@ -55,7 +55,7 @@ extern "C" s32 sSnpcLinkedB_AnimNextIdle[];
 extern "C" s32 lbl_804AAF40[];
 extern "C" u8 lbl_8053A1B0[2];
 extern "C" u8 fn_8038C678(s32, s32, s32, s32, void*, s32);
-extern "C" s32 fn_8023DE58(s32 player = 0);
+extern "C" s32 GetPlayerRoom(s32 player = 0);
 extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
 struct Tu80317WordPair {
     u32 first, second;
@@ -333,7 +333,7 @@ extern "C" void fn_803187F4(Actor* this_)
         if (npc->mTurnTimer <= 0)
         {
             npc->mTurnTimer = SNPC_TURN_INTERVAL;
-            if (npc->mTalkingPlayer < 0 || (room = npc->mRoom, playerRoom = fn_8023DE58(npc->mTalkingPlayer), playerRoom != room))
+            if (npc->mTalkingPlayer < 0 || (room = npc->mRoom, playerRoom = GetPlayerRoom(npc->mTalkingPlayer), playerRoom != room))
             {
                 fn_801EE558(this_, &toPlayer, &distance, 0); // the nearest of all players
             }
@@ -506,7 +506,7 @@ extern "C" void fn_80318D74(char* p) {
             player = npc->mTalkingPlayer;
             if (player < 0) goto nearest;
             room = npc->mRoom;
-            s32 playerRoom = fn_8023DE58(player);
+            s32 playerRoom = GetPlayerRoom(player);
             if (playerRoom == room) goto talker;
         nearest:
             fn_801EE558(p, &toPlayer, &distance, 0);  // the nearest of all players
@@ -580,7 +580,7 @@ extern "C" void fn_803190E0(Actor* self)
             *(s32*)(p + 0x268) = 0x14;
             s32 room;
             s32 playerRoom;
-            if (*(s32*)(p + 0x234) < 0 || ((room = *(s32*)(p + 4)), ((playerRoom = fn_8023DE58(*(s32*)(p + 0x234))), playerRoom != room))) {
+            if (*(s32*)(p + 0x234) < 0 || ((room = *(s32*)(p + 4)), ((playerRoom = GetPlayerRoom(*(s32*)(p + 0x234))), playerRoom != room))) {
                 fn_801EE558(self, &dir, &dist, 0);
             } else {
                 fn_801EE558(self, &dir, &dist, *(s32*)(p + 0x234) + 1);

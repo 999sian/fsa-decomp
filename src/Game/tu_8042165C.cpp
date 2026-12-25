@@ -242,7 +242,7 @@ extern "C" s32 fn_80309D24(u8* a, u32 b, s32 c);
 extern "C" u32 fn_802373EC(s32 i);
 extern "C" s32 fn_8023725C(s32 i);
 extern "C" u8 fn_8022C8EC(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_8043DF24(u8* obj, f32 x, f32 y, f32 px, f32 py, f32 r);
 extern "C" void fn_8030C5F0(void* a, void* b, s32 c, s32 d, f32* out);
@@ -571,7 +571,7 @@ extern "C" void fn_8042165C(HudSpotState* this_) {
             for (s32 other = 0; other < HUD_SPOT_PLAYER_COUNT; other++) {
                 if (other != player) this_->blocked[other] |= (u16)playerBit;
             }
-            if (fn_8023DE58(player) < HUD_SPOT_TV_ROOM_COUNT) {
+            if (GetPlayerRoom(player) < HUD_SPOT_TV_ROOM_COUNT) {
                 fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(player), 0, 0, screenPos);
                 for (s32 spot = 0; spot < HUD_SPOT_COUNT; spot++) {
                     // would a window there cover the player?
@@ -591,7 +591,7 @@ extern "C" void fn_8042165C(HudSpotState* this_) {
     }
 
     for (s32 player = 0; player < HUD_SPOT_PLAYER_COUNT; player++) {
-        if ((lbl_8053AAF8[0x82] & (u8)(1 << player)) != 0 && !fn_8022C8EC(player) && fn_8023DE58(player) < HUD_SPOT_TV_ROOM_COUNT) {
+        if ((lbl_8053AAF8[0x82] & (u8)(1 << player)) != 0 && !fn_8022C8EC(player) && GetPlayerRoom(player) < HUD_SPOT_TV_ROOM_COUNT) {
             for (s32 choice = 0; choice < HUD_SPOT_COUNT; choice++) {
                 if ((this_->blocked[player] & (u16)(1 << hudSpotOrder[player][choice])) == 0) {
                     if (this_->lastSpot[player] != hudSpotOrder[player][choice] && this_->spot[player] == HUD_SPOT_NONE) {
@@ -1475,7 +1475,7 @@ static inline void HudUpdatePlayer(void* obj, s32 i) {
     if (lbl_8053AAF8[0x82] & mask) {
         fn_804253E0(this_, i);
         if ((lbl_8053AAF8[0x83] >> (i * 2) & 3U) == 1) {
-            if (fn_8023DE58(i) >= 8) {
+            if (GetPlayerRoom(i) >= 8) {
                 if (!(this_[0x258] & mask)) {
                     this_[0x258] |= (u8)(1 << i);
                     GetHeart(*(u8**)(this_ + 0x18), ((u64*)(lbl_8048E1B8 + 0xda8))[i])[0xb0] = 1;
@@ -1649,7 +1649,7 @@ extern "C" void fn_80425F6C(u8* hud) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << playerIndex)) {
             u8* timers = hud + 2 * playerIndex;
             u8* screens = hud + 4 * playerIndex;
-            if (fn_8023DE58(fn_8022EA0C(playerIndex)) < 8) {
+            if (GetPlayerRoom(fn_8022EA0C(playerIndex)) < 8) {
                 if (*(s16*)(timers + 0x1e8) > 0 && (gSaveSlots + 0xc8 * *(s32*)(gSaveSlots + 0x10))[0x89] != 0) {
                     fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(playerIndex)), 0, 0, projectedPosition);
                     renderMode = *(u8**)(sManager__8JUTVideo + 4);

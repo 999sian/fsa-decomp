@@ -94,7 +94,7 @@ extern "C" void fn_8043D67C(void* p, s32 a, s32 b, s32 c);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_8022C8EC(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_8023B0F4(s32 i, f32* p, u32 room, s32 flag, f32 r);
 extern "C" u8 fn_802317F0(s32 i, s32 a, void* p, void* q, u32 b);
 extern "C" void* fn_801F26CC(u8* this_, const void* p);
@@ -330,7 +330,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
             if (fn_8022F478(i) == 0) {
                 if (((u8*)lbl_8053AAF8)[0x7e] != 0 && fn_8022C8EC(i) == 0) {
                     cnt = platformRoom(*(u32*)(this_ + 0x90));
-                    s32 room = fn_8023DE58(i);
+                    s32 room = GetPlayerRoom(i);
                         if (room != cnt) {
                         continue;
                     }
@@ -366,7 +366,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
                         box.f.x += 1.0f;
                         box.f.y += 1.0f;
                         t=*(s32*)(this_+4);
-                        if (t==fn_8023DE58(i) &&
+                        if (t==GetPlayerRoom(i) &&
                             fn_8023B0F4(i, (f32*)&box,*(u32*)(this_+4),0,100.0f)==0)
                             this_[i+0x252]=0;
                     }

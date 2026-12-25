@@ -161,7 +161,7 @@ extern "C" void fn_802399D8(s32, f32*, s32, u32);
 extern "C" u8 fn_8023B0F4(s32, f32*, s32, f32, s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_8022CAF8(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8022E088(s32, s32, f32*);
 extern "C" void fn_8022DF48(s32);
 extern "C" s32 fn_801D05F8(void*, void*, f32);
@@ -218,7 +218,7 @@ static inline void ltzrBlink(f32* t, u8* dir, f32 hi, f32 lo, f32 step) {
 static inline void ltzrTouch(char* p, s32 i) {
     s32 room;
     room = *(s32*)(p + 4);
-    s32 current = fn_8023DE58(i);
+    s32 current = GetPlayerRoom(i);
     if (current != room) {
         return;
     }
@@ -406,7 +406,7 @@ extern const f32 lbl_80542294;
 static inline u8 ltzrTouches(char* p, s32 i) {
     s32 room;
     room = *(s32*)(p + 4);
-    s32 current = fn_8023DE58(i);
+    s32 current = GetPlayerRoom(i);
     if (current != room) {
         return 0;
     }

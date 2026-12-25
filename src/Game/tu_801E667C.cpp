@@ -69,7 +69,7 @@ extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" u8 IsPlayerLinked(s32 idx);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u8 fn_802349EC(s32 idx);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_80230FD0(s32 idx, s32 v);
 extern "C" void fn_80458F9C(void* mgr, s32 v);
@@ -128,8 +128,8 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
                 pos[2] = p[2];
                 pos[0] += lbl_8053F5B0;
                 pos[1] += lbl_8053F5B4;
-                SpawnParticleEffect(fn_8023DE58(k), pos, lbl_8053F5B8, 0xcb, 1, 0, 0, 0, 1);
-                SpawnParticleEffect(fn_8023DE58(k), pos, lbl_8053F5B8, 0xcc, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(GetPlayerRoom(k), pos, lbl_8053F5B8, 0xcb, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(GetPlayerRoom(k), pos, lbl_8053F5B8, 0xcc, 1, 0, 0, 0, 1);
                 fn_80230FD0(k, 0x2000e);
             }
         }

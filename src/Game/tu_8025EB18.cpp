@@ -63,7 +63,7 @@ s32 Actor_CreateByID(void*, u32, u32, void*, u32, s32, s32);
 void* GetPlayerPosition(s32);
 void fn_8028414C(char*);
 u16 fn_802265FC(void*, s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 char* fn_802D6A9C();
 u16 getMapCellType(JGeometry::TVec3<f32>*, s32);
 u8 fn_802265DC(JGeometry::TVec3<f32>*, s32, s32);
@@ -191,9 +191,9 @@ extern const f32 lbl_80540168;
 
 extern "C" bool fn_8025EB18(char* p) {
     u8 held = isCarriedByPlayer(p);
-    if (held && S32(p, 0x3b4) == 8 && fn_8023DE58(S32(p, 0xd70)) < 8) {
+    if (held && S32(p, 0x3b4) == 8 && GetPlayerRoom(S32(p, 0xd70)) < 8) {
         JGeometry::TVec3<f32> pos = VEC(p, 0x2f4);
-        s32 room = fn_8023DE58(S32(p, 0xd70));
+        s32 room = GetPlayerRoom(S32(p, 0xd70));
         char* a = fn_802D6A9C();
         if (room < 8)
             a += 0xcc;
@@ -211,9 +211,9 @@ extern "C" bool fn_8025EB18(char* p) {
         f32 by = F32(b, 4);
         pos.x += ax - bx;
         pos.y += ay - by;
-        u16 t = getMapCellType(&pos, fn_8023DE58(S32(p, 0xd70)));
-        if ((fn_802265DC(&pos, fn_8023DE58(S32(p, 0xd70)), 1) && t != 0xe && t != 0x39 && t != 0xd) ||
-            fn_802684A4(p, &pos, fn_8023DE58(S32(p, 0xd70)))) {
+        u16 t = getMapCellType(&pos, GetPlayerRoom(S32(p, 0xd70)));
+        if ((fn_802265DC(&pos, GetPlayerRoom(S32(p, 0xd70)), 1) && t != 0xe && t != 0x39 && t != 0xd) ||
+            fn_802684A4(p, &pos, GetPlayerRoom(S32(p, 0xd70)))) {
             F32(p, 0x2f4) = F32(p, 0x8);
             F32(p, 0x2f8) = F32(p, 0xc);
             return true;
@@ -558,7 +558,7 @@ extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
             s32 matchingTiles = 0;
             for (s32 i = 0; i < 3; i++) {
                 probePosition += probeStep;
-                u16 tileKind = getMapCellType(&probePosition, fn_8023DE58(S32(player, 0xd70)));
+                u16 tileKind = getMapCellType(&probePosition, GetPlayerRoom(S32(player, 0xd70)));
                 if (tileKind == 3 || tileKind == 0xe || tileKind == 0x3a)
                     matchingTiles++;
             }
@@ -640,11 +640,11 @@ allowed:
 }
 #pragma opt_common_subs reset
 extern "C" char* fn_8023E7B0(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" char* fn_802D6A9C();
 extern "C" bool fn_8025FDD0(char* p, const JGeometry::TVec3<f32>* v) {
     *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
-    s32 idx = fn_8023DE58(S32(p, 0xd70));
+    s32 idx = GetPlayerRoom(S32(p, 0xd70));
     char* r = fn_802D6A9C();
     f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
     f32 ox = o[0];
@@ -707,7 +707,7 @@ extern "C" bool fn_80260048(char* p, s32 id) {
     return true;
 }
 
-s32 fn_8023DE58(u32);
+s32 GetPlayerRoom(u32);
 s32 Player_GetLinkTargetIndex(char*);
 void fn_80233F78(s32);
 u8 fn_80243194(char*, s32);
@@ -717,7 +717,7 @@ extern "C" u8 fn_802600A0(char* p, u32 id) {
     }
     if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) == 0 && !isSamePlayerGroup(S32(p, 4), id) &&
         (U8(lbl_8053AAF8, 0x7e) == 0 || fn_802486A0(p) != 4) &&
-        (fn_8023DE58(id) != 8 || S32(p, 0x3b4) >= 8)) {
+        (GetPlayerRoom(id) != 8 || S32(p, 0x3b4) >= 8)) {
         S32(p, 0xd60) = fn_8022F340(id);
         S32(p, 0x11ec) = fn_8022F340(id);
         Actor_CreateByID(GetActorPool(), 'TSNO', S32(p, 0x3b4), p + 8, (id & 3) | (S32(p, 4) << 2), -1, id);
@@ -827,39 +827,39 @@ extern "C" u8 fn_802604CC(char* p) {
         for (s32 i = 0; i < 4; i++) {
             if (i == S32(p, 4) || !Player_IsEnabled(i) || fn_8023EFEC(i) || fn_8023EA28(i) ||
                 fn_80233DA4(i) || fn_80230188(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
-            if (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8 && fn_8022CAF8(i) != 4 && IsPlayerLinked(i)) continue;
+            if (S32(p, 0x3b4) == 8 && GetPlayerRoom(i) < 8 && fn_8022CAF8(i) != 4 && IsPlayerLinked(i)) continue;
             if (fn_802486A0(p) != 4 && isSamePlayerGroup(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;
-            char* a = carryRoomOrigin(fn_8023DE58(i));
+            char* a = carryRoomOrigin(GetPlayerRoom(i));
             char* b = carryRoomOrigin(S32(p, 0x3b4));
             JGeometry::TVec2f v = (*(JGeometry::TVec2f*)(p + 8) - *(JGeometry::TVec2f*)b) + *(JGeometry::TVec2f*)a;
-            if ((fn_802260DC((JGeometry::TVec3f*)&v, fn_8023DE58(i), 1) ||
-                 fn_802684A4(p, (JGeometry::TVec3f*)&v, fn_8023DE58(i))) &&
-                fn_802265FC(&v, fn_8023DE58(i)) != 0x20) continue;
-            a = carryRoomOrigin(fn_8023DE58(i));
+            if ((fn_802260DC((JGeometry::TVec3f*)&v, GetPlayerRoom(i), 1) ||
+                 fn_802684A4(p, (JGeometry::TVec3f*)&v, GetPlayerRoom(i))) &&
+                fn_802265FC(&v, GetPlayerRoom(i)) != 0x20) continue;
+            a = carryRoomOrigin(GetPlayerRoom(i));
             char* target = (char*)GetPlayerPosition(i);
             b = carryRoomOrigin(S32(p, 0x3b4));
             JGeometry::TVec2f mid = (*(JGeometry::TVec2f*)(p + 8) - *(JGeometry::TVec2f*)b + *(JGeometry::TVec2f*)target) - *(JGeometry::TVec2f*)a;
             mid.scale(0.5f);
             f32 x = mid.x;
             f32 y = mid.y;
-            a = carryRoomOrigin(fn_8023DE58(i));
+            a = carryRoomOrigin(GetPlayerRoom(i));
             v = mid + *(JGeometry::TVec2f*)a;
-            if ((fn_802260DC((JGeometry::TVec3f*)&v, fn_8023DE58(i), 1) ||
-                 fn_802684A4(p, (JGeometry::TVec3f*)&v, fn_8023DE58(i))) &&
-                fn_802265FC(&v, fn_8023DE58(i)) != 0x20) continue;
+            if ((fn_802260DC((JGeometry::TVec3f*)&v, GetPlayerRoom(i), 1) ||
+                 fn_802684A4(p, (JGeometry::TVec3f*)&v, GetPlayerRoom(i))) &&
+                fn_802265FC(&v, GetPlayerRoom(i)) != 0x20) continue;
             s32 ownRoom = S32(p, 0x3b4);
-            if (ownRoom != fn_8023DE58(i)) {
+            if (ownRoom != GetPlayerRoom(i)) {
                 b = carryRoomOrigin(S32(p, 0x3b4));
                 v = mid + *(JGeometry::TVec2f*)b;
                 if ((fn_802260DC((JGeometry::TVec3f*)&v, S32(p, 0x3b4), 1) ||
                      fn_802684A4(p, (JGeometry::TVec3f*)&v, S32(p, 0x3b4))) &&
-                    fn_802265FC(&v, fn_8023DE58(i)) != 0x20) continue;
+                    fn_802265FC(&v, GetPlayerRoom(i)) != 0x20) continue;
             }
             if (!carryPointOverlaps(i, S32(p, 0x3b4), base)) continue;
             if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) ||
                 isSamePlayerGroup(S32(p, 4), i) ||
                 (U8(lbl_8053AAF8, 0x7e) && fn_8022CAF8(i) == 4) ||
-                (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8)) {
+                (S32(p, 0x3b4) == 8 && GetPlayerRoom(i) < 8)) {
                 if (!fn_80236B50(i) && !Player_CanRequestState(p, 0x19)) continue;
                 if (!Player_RequestState(p, 0x11)) continue;
                 if (fn_80236B50(i)) fn_80231230(i, S32(p, 4));
@@ -1296,11 +1296,11 @@ extern "C" void fn_80261750(Actor* this_) {
                 S32(p, 0xd58) = 5;
             } else {
                 if (!fn_8022D75C(S32(p, 0xd70)) || !fn_80234ECC(S32(p, 0xd70)) || S32(p, 0x3b4) >= 8 ||
-                    fn_8023DE58(S32(p, 0xd70)) != 8) {
-                    S32(p, 0x3b4) = fn_8023DE58(S32(p, 0xd70));
+                    GetPlayerRoom(S32(p, 0xd70)) != 8) {
+                    S32(p, 0x3b4) = GetPlayerRoom(S32(p, 0xd70));
                 }
                 VEC(p, 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
-                s32 idx = fn_8023DE58(S32(p, 0xd70));
+                s32 idx = GetPlayerRoom(S32(p, 0xd70));
                 char* r = fn_802D6A9C();
                 f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
                 f32 ox = o[0];
@@ -1358,7 +1358,7 @@ extern "C" void fn_80261750(Actor* this_) {
                     }
                 }
             }
-            if (S32(p, 0x3b4) < 8 && S32(p, 0xd70) >= 0 && fn_8023DE58(S32(p, 0xd70)) > 8) {
+            if (S32(p, 0x3b4) < 8 && S32(p, 0xd70) >= 0 && GetPlayerRoom(S32(p, 0xd70)) > 8) {
                 fn_80230C6C(S32(p, 0xd70));
             }
         } else {

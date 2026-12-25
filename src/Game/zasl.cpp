@@ -246,7 +246,7 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
 extern "C" s32 Player_IsEnabled(s32);
 extern "C" s32 fn_8022D75C(s32);
 extern "C" s32 fn_8022F478(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" f32 Enemy_PlayerDistSqXY(void*, s32, void*);
 extern "C" s32 RandomInt(s32);
 extern const f32 lbl_8053F9F4;
@@ -268,7 +268,7 @@ extern "C" void fn_8020C6E8(void* this_) {
                 continue;
             }
             s32 owner = *(s32*)(p + 4);
-            s32 cur = fn_8023DE58(i);
+            s32 cur = GetPlayerRoom(i);
             if (cur != owner) {
                 continue;
             }

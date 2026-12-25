@@ -86,7 +86,7 @@ extern "C" {
 
 void Bgmn_EmptyHook(void) {}
 
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern void* lbl_8053AAF8;
@@ -119,7 +119,7 @@ extern "C" void fn_802E5CA8(char* p) {
         if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
             for (i = 0; i < 4; i++) {
                 u8 on = bgmnPlayerOn(i);
-                if (on == 1 && *(s32*)(p + 4) == fn_8023DE58(i)) {
+                if (on == 1 && *(s32*)(p + 4) == GetPlayerRoom(i)) {
                     JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     if (bgmnInArea(pt, minX, minY, maxX, maxY)) {
                         *(s32*)(p + 0x258) = i;
@@ -133,7 +133,7 @@ extern "C" void fn_802E5CA8(char* p) {
             }
         } else {
             *(s32*)(p + 0x25c) = fn_8022EA0C(0);
-            if (*(s32*)(p + 4) == fn_8023DE58(*(s32*)(p + 0x25c))) {
+            if (*(s32*)(p + 4) == GetPlayerRoom(*(s32*)(p + 0x25c))) {
                 JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x25c)));
                 if (bgmnInArea(pt, minX, minY, maxX, maxY)) {
                     *(s32*)(p + 0x258) = *(s32*)(p + 0x25c);
@@ -143,7 +143,7 @@ extern "C" void fn_802E5CA8(char* p) {
         }
     } else if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
         for (j = 0; j < 4; j++) {
-            if (*(s32*)(p + 4) == fn_8023DE58(j)) {
+            if (*(s32*)(p + 4) == GetPlayerRoom(j)) {
                 JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(j));
                 if (bgmnInArea(pt, minX, minY, maxX, maxY)) {
                     *(s32*)(p + 0x258) = j;
@@ -154,20 +154,20 @@ extern "C" void fn_802E5CA8(char* p) {
         }
         if (*(s32*)(p + 0x258) >= 0) {
             *(s32*)(p + 0x25c) = fn_8022EA0C(*(s32*)(p + 0x258));
-            if (*(s32*)(p + 4) == fn_8023DE58(*(s32*)(p + 0x25c))) {
+            if (*(s32*)(p + 4) == GetPlayerRoom(*(s32*)(p + 0x25c))) {
                 *(s32*)(p + 0x258) = *(s32*)(p + 0x25c);
                 *(u16*)(p + 0x94) = *(s32*)(p + 0x25c);
             }
         }
     } else {
         *(s32*)(p + 0x25c) = fn_8022EA0C(0);
-        if (*(s32*)(p + 4) == fn_8023DE58(*(s32*)(p + 0x25c))) {
+        if (*(s32*)(p + 4) == GetPlayerRoom(*(s32*)(p + 0x25c))) {
             *(s32*)(p + 0x258) = *(s32*)(p + 0x25c);
             *(u16*)(p + 0x94) = *(s32*)(p + 0x25c);
         }
     }
     if (*(s32*)(p + 0x25c) >= 0) {
-        *(s32*)(p + 0x254) = fn_8023DE58(*(s32*)(p + 0x25c));
+        *(s32*)(p + 0x254) = GetPlayerRoom(*(s32*)(p + 0x25c));
     } else {
         *(s32*)(p + 0x254) = -1;
     }
@@ -202,7 +202,7 @@ extern "C" void fn_802E5CA8(char* p) {
                             x1 += ox;
                             y1 += oy;
                             for (s32 k = 0; k < 4; k++) {
-                                if (room == fn_8023DE58(k)) {
+                                if (room == GetPlayerRoom(k)) {
                                     if (mode == 2) {
                                         return;
                                     }
@@ -217,7 +217,7 @@ extern "C" void fn_802E5CA8(char* p) {
                 }
             }
         }
-        if (*(s32*)(p + 0x258) >= 0 && *(s32*)(p + 4) != fn_8023DE58(*(s32*)(p + 0x258))) {
+        if (*(s32*)(p + 0x258) >= 0 && *(s32*)(p + 4) != GetPlayerRoom(*(s32*)(p + 0x258))) {
             *(s32*)(p + 0x258) = -1;
         }
         if (*(s32*)(p + 0x250) != 0) {

@@ -35,7 +35,7 @@ extern "C" void fn_801E4D54(char* p);
 extern "C" void fn_80217A74(char* p);
 extern "C" void fn_801F3128(char* p, f32* out);
 extern "C" void fn_801D6D38(char* p, f32* d);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32 lbl_8053F54C;
 extern "C" f32 lbl_8053F550;
 extern "C" f32 lbl_8053F534;
@@ -199,7 +199,7 @@ extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022D75C(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80235448(s32 i);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 i);
 extern "C" JGeometry::TVec3f* fn_8023E578(s32 i);
@@ -251,7 +251,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
             for (nearbyPlayer = 0; nearbyPlayer < 4; nearbyPlayer++) {
                 if (Player_IsEnabled(nearbyPlayer) && !fn_80236B50(nearbyPlayer) && !fn_80230188(nearbyPlayer) && !fn_8022D75C(nearbyPlayer)) {
                     room = *(s32*)(item + 4);
-                    s32 playerRoom = fn_8023DE58(nearbyPlayer);
+                    s32 playerRoom = GetPlayerRoom(nearbyPlayer);
                     if (playerRoom == room && fn_80235448(nearbyPlayer) &&
                         GetPlayerPosition(nearbyPlayer)->z <= lbl_8053F544 && GetPlayerPosition(nearbyPlayer)->z < fn_8023E578(nearbyPlayer)->z &&
                         ItemBase_inArea(proximityBox, &GetPlayerPosition(nearbyPlayer)->x)) {

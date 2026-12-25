@@ -7,7 +7,7 @@
 #include "Game/Cucco.h"
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* p);
@@ -71,7 +71,7 @@ static inline u8 enemyIsOutside(char* this_, f32 margin) {
 
 // True when the given player stands in `room`.
 static inline bool enemyPlayerInRoom(s32 room, s32 player) {
-    return room == fn_8023DE58(player);
+    return room == GetPlayerRoom(player);
 }
 
 /* Points player `player` toward actor `handle`: when the actor is in the player's room (or the player is
@@ -95,11 +95,11 @@ extern "C" void fn_8032F148(void* unused, s32 handle, u16* outAngle, s32* outQua
     }
     /* 0: unreachable, 1: same room, 2: player on TV, actor in room 8 */
     mode = 0;
-    if (fn_8023DE58(player) < 8 && *(s32*)(actor + 4) == 8) {
+    if (GetPlayerRoom(player) < 8 && *(s32*)(actor + 4) == 8) {
         mode = 2;
     } else {
         actorRoom = *(s32*)(actor + 4);
-        if (actorRoom == fn_8023DE58(player)) {
+        if (actorRoom == GetPlayerRoom(player)) {
             mode = 1;
         }
     }
@@ -109,7 +109,7 @@ extern "C" void fn_8032F148(void* unused, s32 handle, u16* outAngle, s32* outQua
             dy = *(f32*)(actor + 0x10) - ((f32*)GetPlayerPosition(player))[1];
         } else {
             JGeometry::TBox2<f32> screen;
-            s32 playerRoom = fn_8023DE58(player);
+            s32 playerRoom = GetPlayerRoom(player);
             char* mgr = (char*)fn_802D6A9C();
             const JGeometry::TBox2<f32>* box;
             if (playerRoom < 8) box = (JGeometry::TBox2<f32>*)(mgr + 0xcc);
@@ -630,7 +630,7 @@ extern "C" void fn_8032F96C(char* this_) {
             }
             *(s32*)(this_ + 0x98) = fn_80230CFC(*(s32*)(this_ + 0xc8));
             pos->set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(*(s32*)(this_ + 0xc8)));
-            *(s32*)(this_ + 4) = fn_8023DE58(*(s32*)(this_ + 0xc8));
+            *(s32*)(this_ + 4) = GetPlayerRoom(*(s32*)(this_ + 0xc8));
             *(u8*)(this_ + 0x288) = fn_8023BCD4(*(s32*)(this_ + 0xc8));
         }
         break;
@@ -641,7 +641,7 @@ extern "C" void fn_8032F96C(char* this_) {
             for (s32 i = 0; i < 4; i++) {
                 if (Player_IsEnabled(i) && i != *(s32*)(this_ + 0x25c) && !isSamePlayerGroup(i, *(s32*)(this_ + 0x25c)) &&
                     !IsPlayerLinked(i) && (u8)((lbl_8053AAF8[0x82] & (u8)(1 << i)) != 0) == 1 &&
-                    (*(s32*)(this_ + 4) == fn_8023DE58(i) || fn_8023DE58(i) < 8) && !fn_80236B50(i)) {
+                    (*(s32*)(this_ + 4) == GetPlayerRoom(i) || GetPlayerRoom(i) < 8) && !fn_80236B50(i)) {
                     if (lbl_8053AAF8[0x7f] == 1) {
                         if (bestA < fn_80236228(i)) {
                             bestA = fn_80236228(i);
@@ -662,7 +662,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
                 if (who != *(u16*)(this_ + 0x94)) {
                     if (*(s32*)(this_ + 0x25c) == fn_8022F340(*(u16*)(this_ + 0x94)) || *(s32*)(this_ + 8) < 8 ||
-                        (fn_8023DE58(*(u16*)(this_ + 0x94)) >= 8 &&
+                        (GetPlayerRoom(*(u16*)(this_ + 0x94)) >= 8 &&
                          !enemyPlayerInRoom(*(s32*)(this_ + 8), *(u16*)(this_ + 0x94)))) {
                         quad = -1;
                     } else {
@@ -691,7 +691,7 @@ extern "C" void fn_8032F96C(char* this_) {
             *(s32*)(this_ + 0x298) = 100;
             if (who != *(u16*)(this_ + 0x94)) {
                 if (*(s32*)(this_ + 0x25c) == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94)) || *(s32*)(this_ + 8) < 8 ||
-                    (fn_8023DE58(*(u16*)(this_ + 0x94)) >= 8 &&
+                    (GetPlayerRoom(*(u16*)(this_ + 0x94)) >= 8 &&
                      !enemyPlayerInRoom(*(s32*)(this_ + 8), *(u16*)(this_ + 0x94)))) {
                     quad = -1;
                 } else {
@@ -704,9 +704,9 @@ extern "C" void fn_8032F96C(char* this_) {
         if (enemyIsOutside(this_, lbl_80541E9C)) {
             if (*(u16*)(this_ + 0x94) <= 3) {
                 if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(u16*)(this_ + 0x94))) {
-                    if (fn_8023DE58(*(u16*)(this_ + 0x94)) < 8) {
-                        *(s32*)(this_ + 4) = fn_8023DE58(*(u16*)(this_ + 0x94));
-                        s32 q = fn_8023DE58(*(u16*)(this_ + 0x94));
+                    if (GetPlayerRoom(*(u16*)(this_ + 0x94)) < 8) {
+                        *(s32*)(this_ + 4) = GetPlayerRoom(*(u16*)(this_ + 0x94));
+                        s32 q = GetPlayerRoom(*(u16*)(this_ + 0x94));
                         char* m = (char*)fn_802D6A9C();
                         f32* box;
                         if (q < 8) box = (f32*)(m + 0xcc);
@@ -842,8 +842,8 @@ extern "C" void fn_8032F96C(char* this_) {
         }
         if (enemyIsOutside(this_, lbl_80541E9C)) {
             if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c))) {
-                *(s32*)(this_ + 4) = fn_8023DE58(*(s32*)(this_ + 0x25c));
-                s32 q = fn_8023DE58(*(s32*)(this_ + 0x25c));
+                *(s32*)(this_ + 4) = GetPlayerRoom(*(s32*)(this_ + 0x25c));
+                s32 q = GetPlayerRoom(*(s32*)(this_ + 0x25c));
                 char* m = (char*)fn_802D6A9C();
                 f32* box;
                 if (q < 8) box = (f32*)(m + 0xcc);

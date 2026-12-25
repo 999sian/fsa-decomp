@@ -276,7 +276,7 @@ extern "C" void* fn_80105368(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" s32 fn_8023DE58(s32 arg);
+extern "C" s32 GetPlayerRoom(s32 arg);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_8023B0F4(s32 arg, f32* box, f32 zero, s32 id, s32 flag);
 extern "C" void fn_8022DF48(s32 arg);
@@ -297,7 +297,7 @@ extern "C" s32 CLOD_IsPlayerRiding(char* p, s32 arg) {
     if (arg < 0) {
         return 0;
     }
-    s32 ret = fn_8023DE58(arg);
+    s32 ret = GetPlayerRoom(arg);
     s32 id = *(s32*)(p + 4);
     if (id != ret) {
         return 0;

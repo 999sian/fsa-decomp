@@ -20,7 +20,7 @@ extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 kind, s32 a, s32 b, 
 extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" f64 fabs(f64 x);
 extern "C" void* GetPlayerPosition(s32 id);
-extern "C" s32 fn_8023DE58(s32 id);
+extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 fn_80237774(s32 id);
 extern "C" u8 Player_IsEnabled(s32 id);
 extern "C" u8 fn_80236B50(s32 id);
@@ -120,7 +120,7 @@ extern "C" void Chaser_ChaseTargetPlayer(char* chaser, s32 speedIdx, s32 nextSta
     else *(s32*)(chaser+0x250)=4;
     Actor_PlaySound(chaser,0x40040,0);
     s32 room=*(s32*)(chaser+4);
-    s32 targetRoom=fn_8023DE58(*(s32*)(chaser+0x298));
+    s32 targetRoom=GetPlayerRoom(*(s32*)(chaser+0x298));
     if(targetRoom==room) {
         JGeometry::TVec2f* playerPos=(JGeometry::TVec2f*)GetPlayerPosition(*(s32*)(chaser+0x298));
         JGeometry::TVec2f delta(playerPos->x,playerPos->y);
@@ -179,7 +179,7 @@ extern "C" void Chaser_ChaseTargetPlayer(char* chaser, s32 speedIdx, s32 nextSta
 extern "C" void fn_802B8078(char* actor) {
     s32 currentRoom;
     s32 playerRoom;
-    *(s32*)(actor + 0x29c) = fn_8023DE58(*(s32*)(actor + 0x298));
+    *(s32*)(actor + 0x29c) = GetPlayerRoom(*(s32*)(actor + 0x298));
     playerRoom = *(s32*)(actor + 0x29c);
     if (playerRoom < 8) {
         if (*(volatile s32*)(actor + 4) >= 8) {

@@ -146,7 +146,7 @@ extern "C" s32 fn_8023AF14(void*, s32, s32, f32);
 extern "C" u8 fn_8023A51C(s32);
 extern "C" f32* fn_8023A478(s32);
 extern "C" s32 fn_8023A240(void);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8023EA28(s32);
@@ -200,7 +200,7 @@ inline s32 actorRandomInt(f32 range) {
 }
 
 inline bool actorPlayerInRoom(s32 room, s32 player) {
-    return room == fn_8023DE58(player);
+    return room == GetPlayerRoom(player);
 }
 
 struct ActorRectArr {
@@ -409,7 +409,7 @@ extern "C" void fn_8031C598(Actor* p) {
                 player = GetPlayerLinkTargetIndex(*(s32*)(self + 0x264));
             }
             fn_8043D874(lbl_8053AED0, player, lbl_804AB160[*(s32*)(self + 0x268)], 0);
-            if (fn_8023DE58(player) >= 8 && *(lbl_8053AAF8 + 0x7e) == 1) {
+            if (GetPlayerRoom(player) >= 8 && *(lbl_8053AAF8 + 0x7e) == 1) {
                 fn_8043D67C(lbl_8053AED0, 0x194 - (*(u32*)(self + 0x90) & 3), player, 0);
             }
             Actor_DetachFromArea(p);

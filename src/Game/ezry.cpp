@@ -161,7 +161,7 @@ extern "C" char* ActorPool_GetByHandle(void* mgr, s32 h);
 extern "C" s32 fn_801F2718(void* p, u32 name);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_80230FD0(s32 i, s32 v);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void* p);
@@ -306,7 +306,7 @@ extern "C" void fn_8016088C(char* p) {
         tx = *(f32*)(p + 0xc);
         ty = *(f32*)(p + 0x10);
         if (h < 0) {
-            if (*(s32*)(p + 0x264) == fn_8023DE58(*(s32*)(p + 0x244))) {
+            if (*(s32*)(p + 0x264) == GetPlayerRoom(*(s32*)(p + 0x244))) {
                 f32* v = GetPlayerPosition(*(s32*)(p + 0x244));
                 tx = v[0];
                 ty = v[1];

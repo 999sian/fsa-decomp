@@ -33,7 +33,7 @@ struct ObjSlots {
 };
 
 extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" void fn_8022E088(s32 idx, s32 n, JGeometry::TVec3f* out);
 extern "C" void fn_8022DF48(s32 idx);
 extern "C" void Player_ApplyPlatformMove(s32 idx, const JGeometry::TVec3f& v);
@@ -93,7 +93,7 @@ static inline bool tuInBox4(const JGeometry::TVec3f& v, const f32* box) {
 }
 
 static inline bool tuCheckHit4(u8* self, s32 idx, s32 room) {
-    s32 r = fn_8023DE58(idx);
+    s32 r = GetPlayerRoom(idx);
     if (r != room) {
         return false;
     }

@@ -33,7 +33,7 @@ extern "C" u8 IsPlayerLinked(s32 a);
 extern "C" u8 fn_80235274(s32 a);
 extern "C" u8 HitPlayerGroup(s32, s32, void*, s32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
-extern "C" s32 fn_8023DE58(s32 x);
+extern "C" s32 GetPlayerRoom(s32 x);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802317F0(s32 i, s32 a, void* b, void* c, s32 d);
 extern "C" void* fn_802D6A9C();
@@ -102,7 +102,7 @@ extern "C" void fn_802A381C(void* g, void* v, s32 a, s32 b);
 static inline s32 PushDirFromPlayer(char* self) {
     if (CountPlayersStandingOn(*(void**)(self + 0x198)) >= 4) {
         s32 room = *(s32*)(self + 4);
-        if (fn_8023DE58(0) == room) {
+        if (GetPlayerRoom(0) == room) {
             s32 d = fn_80238BC4(*(void**)(self + 0x198));
             if (d >= 0 && d < 4) {
                 *(s32*)(self + 0x2cc) = 1;
@@ -476,7 +476,7 @@ extern "C" void fn_80295C40(void* p) {
         if (Player_IsEnabled(i) != 0 && IsPlayerLinked(i) == 0) {
             n = (*(u32*)((char*)p + 0x90) >> 7) & 0x1f;
             n = n == 0 ? 0 : n + 7;
-            if (n == fn_8023DE58(i)) {
+            if (n == GetPlayerRoom(i)) {
                 n = *(s32*)((char*)p + 4);
                 if (fn_802317F0(i, n, GetPlayerPosition(i), (void*)((u32)p + 0xc), 0x1f) != 0) {
                     *((char*)p + (i + 0x2bc)) = 1;
@@ -567,7 +567,7 @@ extern "C" void fn_80295EE8(char* this_) {
     for (k = 0; k < 4; k++) {
         n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
         n = n == 0 ? 0 : n + 7;
-        s32 room = fn_8023DE58(k);
+        s32 room = GetPlayerRoom(k);
         if (room == n && !fn_80235274(k)) {
             HitPlayerGroup(k, 0, GetPlayerPosition(k), 12);
         }
@@ -865,7 +865,7 @@ static inline s32 HouseRoom(const char* actor) {
 
 static inline bool houseLeadsTo(char* self, s32 i) {
     s32 dest = HouseRoom(self);
-    return dest == fn_8023DE58(i);
+    return dest == GetPlayerRoom(i);
 }
 
 static inline bool houseNear(f32 a, f32 b, f32 eps) {
@@ -909,7 +909,7 @@ static inline u8 houseAltSounds() {
 static inline u8 houseIsClear(char* self) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
-            if ((*(s32*)(self + 4) == fn_8023DE58(i) &&
+            if ((*(s32*)(self + 4) == GetPlayerRoom(i) &&
                  housePointInside((f32*)GetPlayerPosition(i), *(f32*)(self + 0x60) + *(f32*)(self + 0xc),
                                   *(f32*)(self + 0x64) + *(f32*)(self + 0x10), *(f32*)(self + 0x68) + *(f32*)(self + 0xc),
                                   *(f32*)(self + 0x6c) + *(f32*)(self + 0x10)) == true) ||
@@ -928,8 +928,8 @@ static inline u8 houseIsClear(char* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     y1 += *(f32*)(self + 0x10);
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
-            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
-                fn_8023DE58(i) == HouseRoom(self)) {
+            if ((*(s32*)(self + 4) == GetPlayerRoom(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
+                GetPlayerRoom(i) == HouseRoom(self)) {
                 return 0;
             }
         }
@@ -940,8 +940,8 @@ static inline u8 houseIsClear(char* self, f32 x0, f32 y0, f32 x1, f32 y1) {
 static inline u8 houseIsClearIn(char* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
-            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
-                fn_8023DE58(i) == HouseRoom(self)) {
+            if ((*(s32*)(self + 4) == GetPlayerRoom(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
+                GetPlayerRoom(i) == HouseRoom(self)) {
                 return 0;
             }
         }
@@ -962,8 +962,8 @@ static inline u8 houseIsClearBox(char* self) {
     y1 += *(f32*)(self + 0x10);
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
-            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
-                fn_8023DE58(i) == HouseRoom(self)) {
+            if ((*(s32*)(self + 4) == GetPlayerRoom(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
+                GetPlayerRoom(i) == HouseRoom(self)) {
                 return 0;
             }
         }
@@ -1065,7 +1065,7 @@ extern "C" void fn_80296A84(u8* this_) {
 
     pos->set(*(JGeometry::TVec3f*)(self + 0x238));
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023DE58(i) == HouseRoom(self)) {
+        if (GetPlayerRoom(i) == HouseRoom(self)) {
             JGeometry::TBox2f area;
             area.set(*(JGeometry::TBox2f*)(self + 0x60));
             area.addPos(*(JGeometry::TVec2f*)(self + 0xc));
@@ -1133,7 +1133,7 @@ extern "C" void fn_80296A84(u8* this_) {
                 u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
                 vel->z = 4.0f + (1.0f - 2.0f * (*(f32*)&bits - 1.0f));
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8023DE58(i) == HouseRoom(self)) {
+                    if (GetPlayerRoom(i) == HouseRoom(self)) {
                         fn_8023B484(i);
                         fn_802D79A4(fn_802D6A9C(), i, vel->z, 0.3f, 0.5f);
                     }
@@ -1303,7 +1303,7 @@ extern "C" void fn_80296A84(u8* this_) {
             pos->set(*(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8)));
             if (!houseSamePos(*pos, *(JGeometry::TVec3f*)(self + 0x238), JGeometry::TUtil<f32>::epsilon())) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (!IsPlayerLinked(i) && fn_8023DE58(i) == HouseRoom(self)) {
+                    if (!IsPlayerLinked(i) && GetPlayerRoom(i) == HouseRoom(self)) {
                         fn_802D79A4(fn_802D6A9C(), i, 0.8f, 0.08f, 1.0f);
                     }
                 }
@@ -1332,14 +1332,14 @@ extern "C" void fn_80296A84(u8* this_) {
             pos->add(*vel);
             if (pos->z < 0.0f) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8023DE58(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
+                    if (GetPlayerRoom(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
                         HitPlayerGroup(i, 1, GetPlayerPosition(i), 0);
                     }
                 }
                 ((ItemBase*)self)->v07();
             } else if (fn_801F2B7C(self, 0, *(s32*)(self + 0xc8), 6) || fn_801F2B20(self, 0)) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8023DE58(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
+                    if (GetPlayerRoom(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
                         HitPlayerGroup(i, 1, GetPlayerPosition(i), 0);
                     }
                 }
@@ -1972,7 +1972,7 @@ static inline s32 HouseBoxMode(char* self, JGeometry::TBox2f& box) {
 static inline s32 PushDirFromLink(char* self) {
     if (CountPlayersStandingOn(*(void**)(self + 0x198)) >= 4) {
         s32 room = *(s32*)(self + 4);
-        if (room == fn_8023DE58(0)) {
+        if (room == GetPlayerRoom(0)) {
             s32 dir = fn_80238BC4(*(void**)(self + 0x198));
             if (dir >= 0 && dir < 4) {
                 *(s32*)(self + 0x2cc) = 1;
@@ -2026,7 +2026,7 @@ static inline bool HouseContains(const JGeometry::TBox2f& area, JGeometry::TVec3
 static inline s32 HouseContactMode(char* self, s32& room) {
     if (CountPlayersStandingOn(*(void**)(self + 0x198)) >= 4) {
         room = *(s32*)(self + 4);
-        s32 current = fn_8023DE58(0);
+        s32 current = GetPlayerRoom(0);
         if (current != room) goto invalid;
         s32 result = fn_80238BC4(*(void**)(self + 0x198));
         if (result < 0 || result >= 4) goto invalid;
@@ -2337,7 +2337,7 @@ extern "C" void fn_8029A494(char* self) {
 static inline int HouseFallMode(char* self) {
     if (CountPlayersStandingOn(*(void**)(self + 0x198)) >= 4) {
         int room = *(s32*)(self + 4);
-        if (room == fn_8023DE58(0)) {
+        if (room == GetPlayerRoom(0)) {
             s32 r = fn_80238BC4(*(void**)(self + 0x198));
             if (r >= 0 && r < 4) {
                 *(s32*)(self + 0x2cc) = 1;

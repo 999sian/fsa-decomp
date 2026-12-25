@@ -161,7 +161,7 @@ extern "C" u8 fn_80239C00(s32 a, f32* b, s32 c);
 extern "C" s32 fn_801A4F5C(s32 a, f32* b, f32* c);
 extern "C" u8 fn_801F305C(Actor* a);
 extern "C" void* fn_8023E7B0(s32 a);
-extern "C" s32 fn_8023DE58(s32 a);
+extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" void fn_802D79E8(void* a, s32 b, s32 c, f32 d, f32 e);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
@@ -297,7 +297,7 @@ extern "C" void fn_80325A30(Actor* a) {
             f[3] = v[0];
             f[4] = v[1];
             f[5] = v[2];
-            w[1] = fn_8023DE58(w[0x32]);
+            w[1] = GetPlayerRoom(w[0x32]);
             w[0x99] = w[0x32];
         } else {
             fn_8032506C(a);

@@ -35,7 +35,7 @@ static inline f32 sqrt_guard(f32 x) {
 
 extern "C" f32 sqrtf(f32 x);
 extern "C" int fn_8022EA0C(int);
-extern "C" int fn_8023DE58(int);
+extern "C" int GetPlayerRoom(int);
 extern "C" u8 fn_80234950(int id);
 extern "C" u8 fn_80234ECC(int id);
 extern "C" u8* fn_802D6A9C(void);
@@ -191,13 +191,13 @@ extern "C" int fn_8030B570(u8* p, int* outX, int* outY) {
     if (fn_80234950(id)) {
         id = *(int*)(p + 0x2b4);
     }
-    if (*(int*)(p + 0x28c) != fn_8023DE58(id)) {
+    if (*(int*)(p + 0x28c) != GetPlayerRoom(id)) {
         id = *(int*)(p + 0x2b0);
     }
-    if (*(int*)(p + 0x28c) != fn_8023DE58(id)) {
+    if (*(int*)(p + 0x28c) != GetPlayerRoom(id)) {
         id = *(int*)(p + 0x288);
     }
-    if (fn_8023DE58(id) >= 8) {
+    if (GetPlayerRoom(id) >= 8) {
         f32* pos = GetPlayerPosition(id);
         x = (int)pos[0];
         pos = GetPlayerPosition(id);
@@ -258,8 +258,8 @@ extern "C" void fn_8030B774(u8* p) {
     f32 d2;
 
     if (Player_IsEnabled(*(void**)(p + 0x288))) {
-        if (*(int*)(p + 0x28c) != fn_8023DE58(*(int*)(p + 0x288))) {
-            *(int*)(p + 0x28c) = fn_8023DE58(*(int*)(p + 0x288));
+        if (*(int*)(p + 0x28c) != GetPlayerRoom(*(int*)(p + 0x288))) {
+            *(int*)(p + 0x28c) = GetPlayerRoom(*(int*)(p + 0x288));
             fn_8030B97C(p);
         }
         *(int*)(p + 0x2b4) = fn_8030B570(p, &x, &y);
@@ -291,7 +291,7 @@ extern "C" void fn_8030B774(u8* p) {
 extern "C" u16 getMapTileId(void* pos, int room);
 // Scan outward from the player for GBA camera bounds, leaving room for the full screen.
 extern "C" void fn_8030B97C(u8* camera) {
-    int room = fn_8023DE58(*(int*)(camera + 0x288));
+    int room = GetPlayerRoom(*(int*)(camera + 0x288));
     u32 startX;
     u32 startY;
     u16 tileType;
@@ -381,7 +381,7 @@ extern "C" void fn_8030B97C(u8* camera) {
     }
 }
 
-extern "C" int fn_8023DE58(int);
+extern "C" int GetPlayerRoom(int);
 extern "C" void fn_8030B97C(u8*);
 extern "C" int fn_8030B570(u8*, int*, int*);
 extern "C" void fn_8030BD3C(u8* p, int id)
@@ -390,7 +390,7 @@ extern "C" void fn_8030BD3C(u8* p, int id)
     if (*(int*)(p + 0x2b0) < 0) {
         *(int*)(p + 0x2b0) = *(int*)(p + 0x288);
     }
-    *(int*)(p + 0x28c) = fn_8023DE58(id);
+    *(int*)(p + 0x28c) = GetPlayerRoom(id);
     fn_8030B97C(p);
     *(int*)(p + 0x2b4) = fn_8030B570(p, (int*)(p + 0x290), (int*)(p + 0x294));
     *(int*)(p + 0x298) = 0;

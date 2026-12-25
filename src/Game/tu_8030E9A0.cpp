@@ -172,7 +172,7 @@ extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" void* fn_8022C52C(s32,s32);
 extern "C" Vec* fn_8023E7B0(void*);
-extern "C" s32 fn_8023DE58(void*);
+extern "C" s32 GetPlayerRoom(void*);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" void* Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
@@ -282,7 +282,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  }break;}
  case 4:
  if(p->field_C4){
- Vec* pos=fn_8023E7B0((void*)p->field_C8);p->field_0C.x=pos->x;p->field_0C.y=pos->y;p->field_0C.z=pos->z;p->field_04=fn_8023DE58((void*)p->field_C8);break;
+ Vec* pos=fn_8023E7B0((void*)p->field_C8);p->field_0C.x=pos->x;p->field_0C.y=pos->y;p->field_0C.z=pos->z;p->field_04=GetPlayerRoom((void*)p->field_C8);break;
  }
  p->field_3C.x*=lbl_80541748;p->field_3C.y*=lbl_80541748;p->field_3C.z=lbl_8054174C;p->state=5;
  case 5:

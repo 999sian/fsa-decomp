@@ -260,7 +260,7 @@ extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, s16*, s32, s32, s32, s32, s32);
 extern "C" void* GetActorPool(void);
@@ -379,7 +379,7 @@ L_A8C:
     if (*(s32*)(p + 0x248) >= cnt) goto L_D14;
     if ((Player_IsEnabled(*(s32*)(p + 0x264)) & 0xff) == 0) goto L_E30;
     r29 = *(s32*)(p + 0x4);
-    if (r29 != fn_8023DE58(*(s32*)(p + 0x264))) goto L_E30;
+    if (r29 != GetPlayerRoom(*(s32*)(p + 0x264))) goto L_E30;
     if (fn_80230188(*(s32*)(p + 0x264)) & 0xff) goto L_E30;
     Actor_FindNearestPlayer(this_, *(s32*)(p + 0x198), (s16*)&ang, 0, 0, 0, *(s32*)(p + 0x264), 2);
     {
@@ -1014,7 +1014,7 @@ extern "C" void fn_801A17B8(void* this_) {
         }
         break;
     case 7:
-        fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
+        fn_8022FE80(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
         if (Talk_GetRequestingPlayer(TENN(0x198)) == 0) {
             tennShowMessage(0, 0x356, pos, TENN(0x4), TENN(0x198), 0x102);
             TENN(0x23c) = 0;
@@ -1023,7 +1023,7 @@ extern "C" void fn_801A17B8(void* this_) {
         break;
     case 8:
         fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), at);
-        fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
+        fn_8022FE80(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
         if (fn_803865B8(0)) {
             TENN(0x250) = 0;
             fn_80138B7C(lbl_8053AAF8);
@@ -1046,7 +1046,7 @@ extern "C" void fn_801A17B8(void* this_) {
         break;
     case 9:
         fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), at);
-        fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
+        fn_8022FE80(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
         if (fn_803865B8(0) && fn_80384C58(0, TENN(0x198))) {
             s32 best;
             s32 wins;

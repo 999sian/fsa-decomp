@@ -149,7 +149,7 @@ s32 fn_8022EA0C(s32);
 u8 fn_80234E30(s32);
 u8 fn_80235448(s32);
 u8 fn_8023BCD4(s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 s32 fn_8023E10C(s32);
 s32 fn_8022CAF8(s32);
 u8 isSamePlayerGroup(s32, s32);
@@ -625,7 +625,7 @@ extern "C" void fn_80122148(u8* companion) {
         break;
     }
     *(f32*)(companion + 0x37c) = lbl_8053C9C4;
-    if (fn_8023DE58(CompanionPlayerIndex(companion)) == fn_8023E10C(CompanionPlayerIndex(companion))) {
+    if (GetPlayerRoom(CompanionPlayerIndex(companion)) == fn_8023E10C(CompanionPlayerIndex(companion))) {
         *(f32*)(companion + 0xc) = targetPosition.x;
         *(f32*)(companion + 0x10) = targetPosition.y;
         *(f32*)(companion + 0x14) = targetPosition.z;
@@ -1013,7 +1013,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
         if (fn_8023E10C(arg) == 8) {
             ((SeekCalls*)self)->v32();
         } else {
-            *(s32*)(self + 4) = fn_8023DE58(arg);
+            *(s32*)(self + 4) = GetPlayerRoom(arg);
             self[0x331] = 0;
             ((SeekCalls*)self)->v33();
         }

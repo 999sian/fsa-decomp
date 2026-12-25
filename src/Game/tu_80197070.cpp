@@ -595,7 +595,7 @@ extern "C" u8 fn_8038AD24(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" u8 fn_80388CAC(s32 a, s32 b);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" void fn_8023764C(s32 i, s32 a);
 extern "C" void fn_80230498(s32 i, Vec_8019* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -1111,7 +1111,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x328) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x2a4, 0, 0, 0, 0, 1);
         *(s32*)(this_ + 0x32c) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x2a5, 0, 0, 0, 0, 1);
         for (i = 0, p = this_; i < 4; i++, p += 0xc) {
-            if (Player_IsEnabled(i) && fn_8015461C(this_) == fn_8023DE58(i)) {
+            if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i)) {
                 fn_8019CECC((f32*)(p + 0x2d4), (f32*)GetPlayerPosition(i));
                 if (fn_80236B50(i)) fn_8023764C(i, 1);
             }
@@ -1360,7 +1360,7 @@ extern "C" void fn_80198828(u8* this_) {
             break;
         }
         for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && fn_8015461C(this_) == fn_8023DE58(i)) {
+            if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i)) {
                 dx = ((f32*)GetPlayerPosition(i))[0] - *(f32*)(this_ + 0xc);
                 dy = ((f32*)GetPlayerPosition(i))[1] - *(f32*)(this_ + 0x10);
                 if (fn_80154378(dx * dx + dy * dy) < lbl_8053E3F4) {
@@ -1718,7 +1718,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8019CECC(&v.x, (f32*)(this_ + 0x2a4));
         v.x = *(f32*)(this_ + 0x280) - lbl_8053E430;
         for (i = 0, p = this_; i < 4; i++, p += 0xc) {
-            if (Player_IsEnabled(i) && fn_8015461C(this_) == fn_8023DE58(i)) {
+            if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i)) {
                 ApproachClamped((f32*)(p + 0x2d4), v.x, lbl_8053E374, lbl_8053E370);
                 ApproachClamped((f32*)(p + 0x2d8), v.y, lbl_8053E374, lbl_8053E370);
                 fn_80230498(i, (Vec_8019*)(p + 0x2d4), 0x3f, 0xff, -0x80, -0x80, 1);
@@ -1726,7 +1726,7 @@ extern "C" void fn_80198828(u8* this_) {
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
         for (i = 1; i < 4; i++) {
-            if (Player_IsEnabled(i) && fn_8015461C(this_) == fn_8023DE58(i)) {
+            if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i)) {
                 fn_80230498(i, (Vec_8019*)GetPlayerPosition(i), 0x122, 0xff, -0x80, -0x80, 1);
             }
         }
@@ -2191,7 +2191,7 @@ extern "C" void fn_8019C8A4(u8* actor) {
 
 struct Vec_8019 { f32 x, y, z; };
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void fn_80230498(s32 i, Vec_8019* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 struct Pos_8019 { u32 vt; s32 id; u8 pad[0x2a4 - 8]; Vec_8019 p[4]; };
 
@@ -2208,7 +2208,7 @@ extern "C" void fn_8019C500(char* obj, int flag)
     do {
         if (!Player_IsEnabled(i)) goto next;
         id = *(int*)(obj + 4);
-        if (id != fn_8023DE58(i)) goto next;
+        if (id != GetPlayerRoom(i)) goto next;
         {
                 v[0] = *(float*)(p + 0x2a4);
                 v[1] = *(float*)(p + 0x2a8);
@@ -2234,7 +2234,7 @@ extern "C" void fn_8019C500(Pos_8019* this_, int flag) {
     for(i=0;i<4;i++,p+=12) {
         if(Player_IsEnabled(i)) {
             id=this_->id;
-            if(id==fn_8023DE58(i)) {
+            if(id==GetPlayerRoom(i)) {
                 pos.x=*(f32*)(p+0x2a4);
                 pos.y=*(f32*)(p+0x2a8);
                 pos.z=*(f32*)(p+0x2ac);

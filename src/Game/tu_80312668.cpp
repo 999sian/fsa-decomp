@@ -120,7 +120,7 @@ extern const f32 lbl_8054184C;
 extern const f32 lbl_80541850;
 extern const f32 lbl_80541854;
 extern const f32 lbl_80541858;
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" void fn_8022CA6C(s32, s32, s32);
@@ -183,11 +183,11 @@ extern "C" void fn_803129AC(Actor* p) {
         vec[1] = *(f32*)(self + 0x260);
         vec[2] = *(f32*)(self + 0x264);
         for (i = 0; i < 4; i++) {
-            if (fn_8023DE58(i) != 0) {
+            if (GetPlayerRoom(i) != 0) {
                 flag = 0;
             }
             if (!fn_80230188(i) && !fn_8022D75C(i)) {
-                if (fn_8023DE58(i) != 0) {
+                if (GetPlayerRoom(i) != 0) {
                     fn_8022CA6C(i, 5, 0);
                     fn_80230C6C(i);
                     if (!IsPlayerLinked(i)) {

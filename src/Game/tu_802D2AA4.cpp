@@ -33,7 +33,7 @@ extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_801F2B20(void* a, s32 b);
 extern "C" f32* fn_8023E7B0(s32 a);
-extern "C" s32 fn_8023DE58(s32 a);
+extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" u16 getMapTileId(void* pos, s32 room);
 extern "C" void fn_802A381C(void* mgr, void* pos, s32 room, s32 id);
 extern "C" void* fn_802D2AA4(void* this_, short how) {
@@ -97,7 +97,7 @@ extern "C" void fn_802D2D84(char* p) {
         *(f32*)(p + 0xc) = h->x;
         *(f32*)(p + 0x10) = h->y;
         *(f32*)(p + 0x14) = h->z;
-        *(s32*)(p + 0x4) = fn_8023DE58(*(s32*)(p + 0xc8));
+        *(s32*)(p + 0x4) = GetPlayerRoom(*(s32*)(p + 0xc8));
         if (*(s32*)(p + 0x230) < 1000) {
             *(s32*)(p + 0x230) += 1;
         }

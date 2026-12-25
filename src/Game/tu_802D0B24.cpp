@@ -95,7 +95,7 @@ struct YasiVT {
     virtual void breakUp();
 };
 extern "C" YasiVec* fn_8023E7B0(s32 holder);
-extern "C" s32 fn_8023DE58(s32 holder);
+extern "C" s32 GetPlayerRoom(s32 holder);
 extern "C" u8 fn_8023BCD4(s32 holder);
 extern "C" char* fn_802D6A9C(void);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
@@ -171,7 +171,7 @@ extern "C" void fn_802D0FAC(char* p) {
         pos->x = h->x;
         pos->y = h->y;
         pos->z = h->z;
-        *(s32*)(p + 0x4) = fn_8023DE58(*(s32*)(p + 0xc8));
+        *(s32*)(p + 0x4) = GetPlayerRoom(*(s32*)(p + 0xc8));
         *(u8*)(p + 0x234) = fn_8023BCD4(*(s32*)(p + 0xc8));
         return;
     }

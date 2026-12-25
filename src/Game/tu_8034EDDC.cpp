@@ -230,7 +230,7 @@ extern "C" u32 SpawnParticleEffect(u32 owner, void* pos, u16 id, s32 a, f32 f, s
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* mgr, u32 id, s32 kind, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_801F0D20(void* self, s32 a);
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 fn_80350974(u8* self);
 extern "C" s32 fn_803506E0(u8* self);
@@ -327,7 +327,7 @@ extern "C" void fn_8034F43C(u8* self) {
     }
     s32 near = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (*(s32*)(self + 4) == fn_8023DE58(i) && !fn_8022F478(i)) {
+        if (*(s32*)(self + 4) == GetPlayerRoom(i) && !fn_8022F478(i)) {
             near = 1;
             break;
         }
@@ -858,7 +858,7 @@ extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" s32 fn_8022CAF8(s32 i);
 extern "C" u8 fn_80235580(s32 i);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8023DEDC(s32,const JGeometry::TVec3<f32>*);
 extern "C" void fn_8022CB94(s32);
 static inline f32 enemyDistance2(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
@@ -1000,7 +1000,7 @@ extern "C" s32 fn_80350974(u8* self) {
     if (self[0x289] == 1) {
         for (s32 player = 0; player < 4; player++) {
             if (self[player + 0x283] == 0 &&
-                (u16)getMapCellType(GetPlayerPosition(player), fn_8023DE58(player)) == 0) {
+                (u16)getMapCellType(GetPlayerPosition(player), GetPlayerRoom(player)) == 0) {
                 self[0x289] = 0;
                 break;
             }
@@ -1028,7 +1028,7 @@ extern "C" s32 fn_80350974(u8* self) {
 
 extern const f32 lbl_80542628;
 extern const f32 lbl_8054262C;
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" void fn_8022E088(s32 player, s32 idx, JGeometry::TVec3<f32>* out);
 extern "C" void fn_8022DF48(s32 player);
 extern const f32 lbl_80542600;
@@ -1049,7 +1049,7 @@ static inline f32 tu8034_length2(const f32 x, const f32 y) {
 }
 extern "C" s32 fn_80351020(u8* this_, s32 player) {
     s32 room = *(s32*)(this_ + 4);
-    s32 r = fn_8023DE58(player);
+    s32 r = GetPlayerRoom(player);
     if (r != room) {
         return 0;
     }

@@ -23,7 +23,7 @@ struct WIND_Deletable : WIND_DeletableHead {
 extern "C" u8* fn_802D6A9C(void);
 
 // ---- fn_80106ADC: push every player standing in this actor's room
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_80234D94(s32 player);
 extern "C" u8 fn_8022D75C(s32 player);
@@ -70,13 +70,13 @@ extern "C" void fn_80106ADC(u8* this_, s32 mode) {
     }
     s32 room;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023DE58(i) != *(s32*)(this_ + 4)) continue;
+        if (GetPlayerRoom(i) != *(s32*)(this_ + 4)) continue;
         if (!Player_IsEnabled(i)) continue;
         if (fn_80234D94(i)) continue;
         if (fn_8022D75C(i)) continue;
         if (fn_80230188(i)) continue;
         if (fn_8022CAF8(i) == 4 && fn_8022F478(i)) continue;
-        if ((u16)(getMapTileId(GetPlayerPosition(i), room = fn_8023DE58(i)) - 0x3EE) <= 1) continue;
+        if ((u16)(getMapTileId(GetPlayerPosition(i), room = GetPlayerRoom(i)) - 0x3EE) <= 1) continue;
         fn_8023DFF4(i, &v);
     }
 }

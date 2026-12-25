@@ -6,7 +6,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern "C" s32 fn_80237060(s32 arg);
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" s32 fn_8022EA0C(s32 arg);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
@@ -28,12 +28,12 @@ extern "C" void fn_803D9944(u8* this_) {
             f32 z = *(f32*)(this_ + 0x14);
             q = this_;
             for (i = 0; i < 4; i++) {
-                if (fn_8023DE58(i) >= 8) {
+                if (GetPlayerRoom(i) >= 8) {
                     *(f32*)(this_ + 0xC) = *(f32*)(q + 0x260);
                     *(f32*)(this_ + 0x10) = *(f32*)(q + 0x264);
                     *(f32*)(this_ + 0x14) = *(f32*)(q + 0x268);
                     snd = base + *(s32*)(this_ + 0x24C);
-                    s32 room = fn_8023DE58(i);
+                    s32 room = GetPlayerRoom(i);
                     Actor_SyncSpriteToGba((void*)(i - 0x22B), room, this_ + 0xC, snd, 0, 2, -1, 1, 0, 1);
                 }
                 q += 0xC;
@@ -97,13 +97,13 @@ extern "C" void fn_803D9AA4(u8* this_) {
         *(s32*)(this_ + 0x244) = -1;
         *(s32*)(this_ + 0x248) = i;
         for (q = this_; i < 4; i++, q += 4) {
-            if (fn_8023DE58(i) < 8) {
+            if (GetPlayerRoom(i) < 8) {
                 id = 0x3ae;
                 if (fn_80237060(0) == 2) id = 0x3af;
-                SpawnParticleEffect(fn_8023DE58(i), GetPlayerPosition(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+                SpawnParticleEffect(GetPlayerRoom(i), GetPlayerPosition(i), lbl_80543590, id, 1, 1, 0, 0, 1);
                 id = 0x3ac;
                 if (fn_80237060(0) == 2) id = 0x3ad;
-                *(void**)(q + 0x290) = SpawnParticleEffect(fn_8023DE58(i), GetPlayerPosition(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+                *(void**)(q + 0x290) = SpawnParticleEffect(GetPlayerRoom(i), GetPlayerPosition(i), lbl_80543590, id, 1, 1, 0, 0, 1);
             }
         }
         *(s32*)(this_ + 0x238) = 0x3c;
@@ -126,7 +126,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
             u8* q;
             int i;
             for (i = 0, q = this_; i < 4; i++, q += 0xc) {
-                if (fn_8023DE58(i) >= 8) {
+                if (GetPlayerRoom(i) >= 8) {
                     JGeometry::TVec3<f32>* pos = GetPlayerPosition(i);
                     *(f32*)(q + 0x260) = pos->x;
                     *(f32*)(q + 0x264) = pos->y;
@@ -317,13 +317,13 @@ extern "C" void fn_803DA2F4(u8* this_) {
     if (*(s32*)(this_ + 0x90) == 0) {
         s32 p = fn_8022EA0C(0);
         if (p >= 0) {
-            fn_8023DE58(p);
+            GetPlayerRoom(p);
             JGeometry::TVec3<f32>* v = GetPlayerPosition(p);
             *(f32*)(this_ + 0xC) = v->x;
             *(f32*)(this_ + 0x10) = v->y;
             *(f32*)(this_ + 0x14) = v->z;
             *(f32*)(this_ + 0x10) += 16.0f;
-            *(s32*)(this_ + 4) = fn_8023DE58(p);
+            *(s32*)(this_ + 4) = GetPlayerRoom(p);
         }
     }
     u8* q = this_;

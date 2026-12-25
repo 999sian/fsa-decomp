@@ -153,7 +153,7 @@ extern "C" const u32 gLstiPickupItemIds[];
 extern "C" const f32 lbl_80540C3C;
 extern "C" void fn_8037AE30(void* a);
 extern "C" void* GetPlayerPosition(s32 a);
-extern "C" s32 fn_8023DE58(s32 a);
+extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* a, u32 id, void* rec, void* d, s32 e, s32 f, s32 g);
 extern "C" u8* fn_802D6A9C(void);
@@ -209,7 +209,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
                         u32 itemId = *(const u32*)(table + tableOffset);
                         param = itemId + pickerBits;
                         param = recipientBits + param;
-                        ownRoom = fn_8023DE58(i);
+                        ownRoom = GetPlayerRoom(i);
                         void* pool = GetActorPool();
                         Actor_CreateByID(pool, 'IMUP', (void*)ownRoom, &pos, param, -1, -1);
                     } else {
@@ -218,7 +218,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
                         u32 sum = itemId + pickerBits;
                         u32 otherParam = sum + 0x30000000;
                         otherParam = recipientBits + otherParam;
-                        room = fn_8023DE58(i);
+                        room = GetPlayerRoom(i);
                         void* pool = GetActorPool();
                         Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, otherParam, -1, -1);
                     }
@@ -229,7 +229,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
                     s32 room;
                     u32 ownParam = itemId + pickerBits;
                     ownParam = recipientBits + ownParam;
-                    room = fn_8023DE58(i);
+                    room = GetPlayerRoom(i);
                     void* pool = GetActorPool();
                     Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, ownParam, -1, -1);
                 } else {
@@ -238,7 +238,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
                     u32 sum = itemId + pickerBits;
                     u32 otherParam = sum + 0x30000000;
                     otherParam = recipientBits + otherParam;
-                    room = fn_8023DE58(i);
+                    room = GetPlayerRoom(i);
                     void* pool = GetActorPool();
                     Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, otherParam, -1, -1);
                 }
@@ -249,7 +249,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
                 s32 room;
                 u32 ownParam = itemId + pickerBits;
                 ownParam = recipientBits + ownParam;
-                room = fn_8023DE58(i);
+                room = GetPlayerRoom(i);
                 void* pool = GetActorPool();
                 Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, ownParam, -1, -1);
             } else {
@@ -258,7 +258,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
                 u32 sum = itemId + pickerBits;
                 u32 otherParam = sum + 0x30000000;
                 otherParam = recipientBits + otherParam;
-                room = fn_8023DE58(i);
+                room = GetPlayerRoom(i);
                 void* pool = GetActorPool();
                 Actor_CreateByID(pool, 'IMUP', (void*)room, &pos, otherParam, -1, -1);
             }

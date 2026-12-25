@@ -206,7 +206,7 @@ public:
     virtual void v10(s32 a, s32 b);
     virtual u8 v11();
 };
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" void fn_8022E088(s32 player, s32 idx, JGeometry::TVec3<f32>* out);
 extern "C" void fn_8022DF48(s32 player);
 extern "C" s32 fn_801F2718(void* actor, u32 type);
@@ -279,7 +279,7 @@ static inline void oiwaUpdate(char* this_) {
         } else {
             for (i = 0; i < 4; i++) {
                 room = *(s32*)(this_ + 4);
-                s32 r = fn_8023DE58(i);
+                s32 r = GetPlayerRoom(i);
                 if (r == room) {
                     f32 y1, x1, y0, x0;
                     x0 = *(f32*)(this_ + 0x60);
@@ -536,7 +536,7 @@ extern "C" void fn_800F555C(char* this_) {
     s32 present = 0;
     oiwaBox(&box, this_);
     for (s32 i = 0; i < 4; i++) {
-        if (*(s32*)(this_ + 4) == fn_8023DE58(i)) {
+        if (*(s32*)(this_ + 4) == GetPlayerRoom(i)) {
             present = 1;
         }
     }
@@ -696,7 +696,7 @@ extern "C" void fn_800F555C(char* this_) {
         s32 room;
         for (s32 i = 0; i < 4; i++) {
             room = *(s32*)(this_ + 4);
-            s32 r = fn_8023DE58(i);
+            s32 r = GetPlayerRoom(i);
             if (r == room) {
                 f32 x0 = *(f32*)(this_ + 0x60);
                 f32 y0 = *(f32*)(this_ + 0x64);

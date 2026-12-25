@@ -77,7 +77,7 @@ static inline u8 thnkShouldReset(void* this_) {
 }
 
 extern "C" void fn_801E1300(void* this_);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" u8 fn_801CD290(s32 owner);
 extern "C" s32 GetOppositeDir(s32 owner);
 extern "C" u8 fn_801E3250(s32 owner, s32 flag);
@@ -328,7 +328,7 @@ extern "C" void fn_801DEA70(void* this_) {
             if((u8)(active & 0xff) && player<Game_CountActivePlayers(lbl_8053AAF8))valid=1;
             if(!valid)break;
             room=*(s32*)(p+4);
-            s32 playerRoom=fn_8023DE58(*(s32*)(p+0x2a8));
+            s32 playerRoom=GetPlayerRoom(*(s32*)(p+0x2a8));
             if(playerRoom!=room)break;
             if(!(fabs(((f32*)GetPlayerPosition(*(s32*)(p+0x2a8)))[0]-*(f32*)(p+0xc))<lbl_8053F498))break;
             if(!(fabs(((f32*)GetPlayerPosition(*(s32*)(p+0x2a8)))[1]-*(f32*)(p+0x10))<lbl_8053F498))break;
@@ -1382,7 +1382,7 @@ static inline s32 thnkCollectRooms(s32* rooms) {
     s32 count=0;
     s32 room;
     for(s32 i=count;i<4;++i) {
-        room=fn_8023DE58(i);
+        room=GetPlayerRoom(i);
         if(IsGbaRoom(room) && room!=8 && !fn_801E3250(room,0)) {
             if(fn_801F750C(GetActorPool(),(void*)room,-1)>=0 ||
                fn_801F7464(GetActorPool(),(void*)room,-1)>=0) {
@@ -1436,7 +1436,7 @@ extern "C" void fn_801E0CF4(char* actor) {
     if (work->mState == 0) {
         work->mPlayer = -1;
         if (work->mPlayer >= 0) {
-            work->mRoom = fn_8023DE58(work->mPlayer);
+            work->mRoom = GetPlayerRoom(work->mPlayer);
         } else {
             roomCount = thnkCollectRooms(rooms);
             if (roomCount == 0) {

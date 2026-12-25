@@ -79,7 +79,7 @@ extern "C" const f32 lbl_805428A0;
 extern "C" const f32 lbl_805428A4;
 extern "C" const f32 lbl_805428A8;
 extern "C" const f32 lbl_805428AC;
-extern "C" s32 fn_8023DE58(void*);
+extern "C" s32 GetPlayerRoom(void*);
 struct Vec8035A860 {
     f32 x, y, z;
     Vec8035A860& operator-=(const Vec8035A860& o) {
@@ -1059,7 +1059,7 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     if (fn_8022D75C((void*)i)) return 0;
     if (fn_80230188((void*)i)) return 0;
     s32 room = *(s32*)(self + 0x4);
-    s32 playerRoom = fn_8023DE58((void*)i);
+    s32 playerRoom = GetPlayerRoom((void*)i);
     if (playerRoom != room) return 0;
     if (GetPlayerPosition((void*)i)->z > 0.0f) {
         fn_8022DF48((void*)i);
@@ -1086,7 +1086,7 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
 #pragma opt_lifetimes reset
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
-extern "C" s32 fn_8023DE58(void*);
+extern "C" s32 GetPlayerRoom(void*);
 extern "C" void fn_8022DF48(void*);
 extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
 extern "C" bool IsPlayerLinked(void*);
@@ -1096,7 +1096,7 @@ extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
     if (fn_8022D75C(obj)) return 0;
     if (fn_80230188(obj)) return 0;
     s32 room = *(s32*)(self + 0x4);
-    s32 playerRoom = fn_8023DE58(obj);
+    s32 playerRoom = GetPlayerRoom(obj);
     if (playerRoom != room) return 0;
     if (GetPlayerPosition(obj)->z > 0.0f) {
         fn_8022DF48(obj);

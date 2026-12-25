@@ -29,7 +29,7 @@ void fn_802E03EC(void) {}
 
 // fn_802E03F0 / fn_802E055C - VWMD: view-mode room flags.
 extern "C" void* fn_802D6A9C(void);
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" s32 fn_802373EC(s32 player);
 extern "C" bool isRoomSwitchSet(void* rec, u32 id);
 extern "C" void fn_802D7790(void* rec, u32 room, u32 mask);
@@ -49,7 +49,7 @@ struct Vwmd {
     inline void updatePlayerFlag() {
         bool found = false;
         for (s32 i = 0; i < 4; i++) {
-            if (room == fn_8023DE58(i) && fn_802373EC(i) == 2) {
+            if (room == GetPlayerRoom(i) && fn_802373EC(i) == 2) {
                 found = true;
                 break;
             }
@@ -69,7 +69,7 @@ void Vwmd::update() {
         bool found = false;
         s32 i;
         for (i = 0; (short)i < 4; i++) {
-            if (room == fn_8023DE58(i) && fn_802373EC(i) == 2) {
+            if (room == GetPlayerRoom(i) && fn_802373EC(i) == 2) {
                 found = true;
                 break;
             }

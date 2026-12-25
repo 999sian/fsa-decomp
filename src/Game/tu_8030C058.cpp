@@ -293,7 +293,7 @@ extern f32 lbl_80541700, lbl_80541704, lbl_80541708, lbl_8054170C;
 extern f32 lbl_80541710, lbl_80541714;
 extern u8* lbl_8053AAF8;
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_80234134(s32);
 extern "C" s32 fn_8022EA0C(s32);
@@ -393,7 +393,7 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
         }
         if (i < 4) {
             if (!Player_IsEnabled(i)) continue;
-            s32 kind = fn_8023DE58(i);
+            s32 kind = GetPlayerRoom(i);
             f32* pos;
             if (entry[0x20] && (fn_8022CAF8(0) != 4 || p[0x1e8] || fn_80234134(0))) {
                 if (i != 0 || (fn_8022CAF8(0) == 4 && !fn_80234134(0))) {

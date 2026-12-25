@@ -197,7 +197,7 @@ extern "C" void fn_80256410(Actor* param_1)
 
 extern "C" void fn_8022E088(s32 idx, s32 i, Vec* out);
 extern "C" void fn_8022DF48(s32 idx);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 #pragma opt_common_subs off
 // Whether the CI4 texture is opaque at a point.
 static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
@@ -240,7 +240,7 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
     u8* p = (u8*)a;
     s32 i;
     s32 room = *(s32*)(p + 0x4);
-    s32 actualRoom = fn_8023DE58(arg);
+    s32 actualRoom = GetPlayerRoom(arg);
     if (actualRoom != room) {
         return 0;
     }

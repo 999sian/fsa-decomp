@@ -68,7 +68,7 @@ extern "C" void* fn_8029B75C(void* this_, s16 freeFlag) {
 extern "C" void fn_8029B7BC(void) {
 }
 
-extern "C" int fn_8023DE58(int);
+extern "C" int GetPlayerRoom(int);
 extern "C" int fn_80230CFC(int);
 extern "C" f32* GetPlayerPosition(int);
 extern "C" bool fn_8022DB04(int);
@@ -95,7 +95,7 @@ extern "C" void fn_8029B7C0(void* this_) {
 
     for (i = 0; i < 4; i++) {
         owner = *(s32*)(self + 4);
-        int room = fn_8023DE58(i);
+        int room = GetPlayerRoom(i);
         if (room != owner) continue;
         if (fn_8022DB04(i)) {
             s32 mode = (*(u32*)(self + 0x90) >> 17) & 3;

@@ -6,7 +6,7 @@
 extern "C" void fn_801D1C18(void* obj);
 extern "C" u8 fn_801CCFE4(u32 id);
 extern "C" u32 fn_801F320C(u8* this_, u32 id);
-extern "C" s32 fn_8023DE58(s32 id);
+extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
@@ -563,7 +563,7 @@ extern "C" s32 fn_801CECF4(u8* shooter, u32 projectileId, f32 speed, f32 range) 
             case 'NAVI':
             case 'TZOK':
                 roomOrHandle = *(s32*)(shooter + 0x4);
-                s32 playerRoom = fn_8023DE58(playerIndex);
+                s32 playerRoom = GetPlayerRoom(playerIndex);
                 if (playerRoom == roomOrHandle) {
                     roomMatches = 1;
                 }
@@ -694,7 +694,7 @@ extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance,
             case 'NAVI':
             case 'TZOK': {
                 s32 room = *(s32*)(actor + 4);
-                s32 playerRoom = fn_8023DE58(playerIdx);
+                s32 playerRoom = GetPlayerRoom(playerIdx);
                 if (playerRoom == room) {
                     roomMatches = 1;
                 }
@@ -1113,7 +1113,7 @@ extern "C" s32 fn_801D0338(u8* this_, f32* pos, s16 ang) {
             case 'NAVI':
             case 'TZOK':
                 { s32 room = *(s32*)(this_ + 4);
-                s32 roomId = fn_8023DE58(i);
+                s32 roomId = GetPlayerRoom(i);
                 if (roomId == room) {
                     match = TRUE;
                 }
@@ -1188,7 +1188,7 @@ extern "C" s32 fn_801D05F8(u8* this_, JGeometry::TVec2<f32>* pos, f32 radius) {
             case 'NAVI':
             case 'TZOK':
                 { s32 room = *(s32*)(this_ + 4);
-                s32 roomId = fn_8023DE58(i);
+                s32 roomId = GetPlayerRoom(i);
                 if (roomId == room) {
                     match = TRUE;
                 }
@@ -1262,7 +1262,7 @@ extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
             case 0x4e415649:
             case 0x545a4f4b: {
                 s32 room = *(s32*)(this_ + 4);
-                s32 roomId = fn_8023DE58(id);
+                s32 roomId = GetPlayerRoom(id);
                 if (roomId == room) {
                     ok = 1;
                 }
@@ -1315,10 +1315,10 @@ extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
 
 extern "C" u8 fn_801CCFE4(u32 id);
 extern "C" u32 fn_801F320C(u8* this_, u32 id);
-extern "C" s32 fn_8023DE58(s32 id);
+extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
-extern "C" s32 fn_8023DE58(s32 id);
+extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
@@ -1336,7 +1336,7 @@ extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
         case 0x4e415649:
         case 0x545a4f4b: {
             s32 room = *(s32*)(this_ + 4);
-            s32 roomId = fn_8023DE58(id);
+            s32 roomId = GetPlayerRoom(id);
             if (roomId == room) {
                 ok = 1;
             }

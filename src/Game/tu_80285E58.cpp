@@ -22,7 +22,7 @@ extern "C" u8 fn_80240670(char* p);
 extern "C" u8 fn_80240F28(char* p);
 extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 fn_8024064C(void* p);
-extern "C" s32 fn_8023DE58(void* p);
+extern "C" s32 GetPlayerRoom(void* p);
 extern "C" s32 fn_8030AAF4(s32 i);
 extern "C" void* fn_8008E328(s32 slot);
 extern "C" u8 fn_80247534(void* p);
@@ -177,7 +177,7 @@ extern "C" void fn_80286688(u8* p) {
     if (ok != 0) return;
     if (!(*((u8*)lbl_8053AAF8 + 0x7e) == 0 && (*((u8*)lbl_8053AAF8 + 0x82) & ((1 << *(u32*)(p + 4)) & 0xff)) != 0)) return;
     {
-        if (fn_8023DE58((void*)fn_8024064C(p)) < 8) {
+        if (GetPlayerRoom((void*)fn_8024064C(p)) < 8) {
             p[0x13b8] = 0;
         } else {
             pad = fn_8008E328(fn_8030AAF4(*(s32*)(p + 0x11ec)));
@@ -389,7 +389,7 @@ extern "C" void fn_80286E10(u8* p) {
             if (fn_80234134() || fn_8023EA28(h29)) {
                 continue;
             }
-            if (fn_8022BC38(h29, fn_8023DE58((void*)h28), GetPlayerPosition(h28))) {
+            if (fn_8022BC38(h29, GetPlayerRoom((void*)h28), GetPlayerPosition(h28))) {
                 break;
             }
         } while (start != *(s32*)(p + 0x1224));
@@ -625,7 +625,7 @@ extern "C" void fn_802870C8(char* p) {
                         if (*(s32*)(p + 0x3b4) < 8) {
                             wasLower = 1;
                         }
-                        *(s32*)(p + 0x3b4) = fn_8023DE58((void*)Player_GetLinkTargetIndex(p));
+                        *(s32*)(p + 0x3b4) = GetPlayerRoom((void*)Player_GetLinkTargetIndex(p));
                         *(s32*)(p + 0xce4) = *(s32*)(p + 0x3b4);
                         pos = *(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
                         *(JGeometry::TVec3f*)(p + 0xd1c) = *(JGeometry::TVec3f*)(p + 0xcbc) = pos;
@@ -643,7 +643,7 @@ extern "C" void fn_802870C8(char* p) {
                 }
                 *(u8*)(p + 0xcee) = 0;
                 *(u8*)(p + 0xcef) = 0;
-                *(s32*)(p + 0x3b4) = fn_8023DE58((void*)Player_GetLinkTargetIndex(p));
+                *(s32*)(p + 0x3b4) = GetPlayerRoom((void*)Player_GetLinkTargetIndex(p));
                 *(s32*)(p + 0xce4) = *(s32*)(p + 0x3b4);
                 pos = *(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
                 *(JGeometry::TVec3f*)(p + 0xd1c) = *(JGeometry::TVec3f*)(p + 0xcbc) = pos;
@@ -1119,7 +1119,7 @@ extern "C" void fn_802870C8(char* p) {
     fn_80285F44(p);
     if (gameModeIs(0xb) == 0 && *((u8*)lbl_8053AAF8 + 0x7e) == 0 &&
         (*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << *(s32*)(p + 4)))) {
-        if (fn_8023DE58((void*)fn_8024064C(p)) < 8) {
+        if (GetPlayerRoom((void*)fn_8024064C(p)) < 8) {
             *(u8*)(p + 0x13b8) = 0;
         } else {
             char* pad = (char*)fn_8008E328(fn_8030AAF4(*(s32*)(p + 0x11ec)));

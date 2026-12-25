@@ -25,7 +25,7 @@ extern "C" Vec lbl_80475148[4];
 extern "C" void fn_801F0D20(u8* self, s32 a);
 extern "C" void fn_8022E088(s32 i, s32 j, Vec* out);
 extern "C" void fn_8022DF48(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" s32 fn_80238BC4(u32 h);
 extern "C" s32 CountPlayersStandingOn(u32 h);
 extern "C" void fn_80238E08(u32 h);
@@ -73,7 +73,7 @@ extern "C" void fn_80377000(u8* this_) {
 
 static inline bool movingBlockContainsPlayerCached(u8* self, s32 player, s32& j) {
     j = *(s32*)(self + 4);
-    if (j != fn_8023DE58(player)) return false;
+    if (j != GetPlayerRoom(player)) return false;
     f32 maxY, minX, minY, maxX;
     minX = *(f32*)(self + 0x60);
     maxX = *(f32*)(self + 0x68);

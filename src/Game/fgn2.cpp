@@ -1213,7 +1213,7 @@ extern "C" void fn_80187530(char* this_) {
 #pragma opt_propagation reset
 extern "C" s32 fn_8022EA0C(s32 idx);
 extern "C" u8 Player_IsEnabled(s32 idx);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
 extern "C" u8 fn_8022DCD8(s32 idx);
@@ -1237,7 +1237,7 @@ extern "C" u16 fn_80189DEC(char* this_) {
         goto retry;
     }
     h = *(s32*)(p + 0x4);
-    if (h != fn_8023DE58(cur)) {
+    if (h != GetPlayerRoom(cur)) {
         goto retry;
     }
     if (fn_80230188(cur) != 0 || fn_80236B50(cur) != 0 || lbl_8053AB78 == 1) {
@@ -1249,7 +1249,7 @@ extern "C" u16 fn_80189DEC(char* this_) {
         for (i = 0; i < 4; i++) {
             if (cand != cur && Player_IsEnabled(cand) != 0) {
                 h = *(s32*)(p + 0x4);
-                if (h == fn_8023DE58(cand) && fn_8022EA0C(cand) == cand && fn_80230188(cand) == 0 && fn_80236B50(cand) == 0 && fn_8022DCD8(cand) == 0) {
+                if (h == GetPlayerRoom(cand) && fn_8022EA0C(cand) == cand && fn_80230188(cand) == 0 && fn_80236B50(cand) == 0 && fn_8022DCD8(cand) == 0) {
                     *(s16*)(p + 0x94) = cand;
                     if (lbl_8053AB78 == 1) {
                         *(s32*)(p + 0x27c) = *(u16*)(p + 0x94);

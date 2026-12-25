@@ -2453,7 +2453,7 @@ void* fn_80246D1C(char*, s32);
 void fn_80458F9C(void*, s32);
 extern void* gSoundMgr;
 Vec* fn_8023E7B0(s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 s32 fn_80230CFC(s32);
 void fn_80230C6C(s32);
 u8 fn_8023E98C(s32);
@@ -2670,7 +2670,7 @@ void fn_80277F98(char* p) {
         U8(p, 0xcfd) = 1;
         U8(p, 0xcfc) = 0;
         *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
-        s32 r = fn_8023DE58(S32(p, 0xd70));
+        s32 r = GetPlayerRoom(S32(p, 0xd70));
         char* m = fn_802D6A9C();
         f32* b = r < 8 ? (f32*)(m + 0xcc) : (f32*)(m + 0xdc);
         f32 bx = b[0];
@@ -2687,7 +2687,7 @@ void fn_80277F98(char* p) {
         s32 dir = fn_80230CFC(S32(p, 0xd70));
         S32(p, 0x3dc) = dir;
         S32(p, 0x3e8) = dir;
-        if (S32(p, 0x3b4) < 8 && S32(p, 0xd70) >= 0 && fn_8023DE58(S32(p, 0xd70)) > 8) {
+        if (S32(p, 0x3b4) < 8 && S32(p, 0xd70) >= 0 && GetPlayerRoom(S32(p, 0xd70)) > 8) {
             fn_80230C6C(S32(p, 0xd70));
         }
     } else if (U8(p, 0xd2d) == 1) {

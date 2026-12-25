@@ -281,7 +281,7 @@ extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32,
 extern "C" u8 fn_80233E40(s32);
 extern "C" u8 fn_8022B7C4(s32);
 extern "C" s32 fn_8022CAF8(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" Vec* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
 extern const f32 lbl_805423A0;
@@ -339,7 +339,7 @@ extern "C" s32 fn_80346330(u8* actor) {
             continue;
         }
         room = *(s32*)(actor + 0x4);
-        if (room != fn_8023DE58(playerIndex)) {
+        if (room != GetPlayerRoom(playerIndex)) {
             continue;
         }
         if (fn_80233E40(playerIndex) != 1 && fn_8022B7C4(playerIndex) != 1) {

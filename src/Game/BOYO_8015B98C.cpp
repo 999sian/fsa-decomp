@@ -183,10 +183,10 @@ extern "C" void fn_8015B9EC(char* this_) {
     Actor_DrawSprite(this_, lbl_804660E0, *(s32*)(this_ + 0x258) + 0x70, &param, 0, sc, sc);
 }
 
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void* GetPlayerPosition(s32);
 static inline bool isPlayerInRoom(s32 player, s32 room) {
-    s32 playerRoom = fn_8023DE58(player);
+    s32 playerRoom = GetPlayerRoom(player);
     return playerRoom == room;
 }
 extern "C" void fn_80239914(f32* box, s32 room, s32 p);
@@ -272,7 +272,7 @@ extern "C" void fn_8015BC7C(char* this_) {
 
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 4; j++) {
-            if (i < j && fn_8023DE58(i) == fn_8023DE58(j) && dist[i] > dist[j]) {
+            if (i < j && GetPlayerRoom(i) == GetPlayerRoom(j) && dist[i] > dist[j]) {
                 idx[i] = j;
                 idx[j] = i;
                 dist[i] = dist[j];

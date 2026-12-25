@@ -16,7 +16,7 @@ extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void fn_801F2B20(void*,s32);
 extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" void fn_8023DFF4(s32,void*);
 extern "C" void fn_80239914(void*,s32,u32);
@@ -150,7 +150,7 @@ extern "C" void fn_8015DF7C(char* p) {
  fn_801F2B20(p,5);
  if(!fn_801F2B7C(p,*(s32*)(p+0x114),-1,9)){
  for(s32 i=0;i<4;i++){
- if(Player_IsEnabled(i)&&fn_8023DE58(i)!=8){
+ if(Player_IsEnabled(i)&&GetPlayerRoom(i)!=8){
  f32* src=GetPlayerPosition(i);
  f32 sx=src[0];f32 sy=src[1];
  JGeometry::TVec2<f32> d;

@@ -553,7 +553,7 @@ extern "C" s32 fn_801A4F5C(void* this_, void* a4, void* a5) {
 #pragma dont_inline reset
 
 extern "C" u8 Player_IsEnabled(s32 player);
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 fn_8023A51C(s32 player);
 extern "C" s32 fn_8023725C(s32 player);
 extern "C" f32* fn_8023A478(s32 player);
@@ -577,7 +577,7 @@ extern "C" s32 Saya_UpdateHop(u8* work) {
                 continue;
             }
             room = (s32)actor->mRoom;
-            if (room == fn_8023DE58(player) && fn_8023A51C(player) && actor->mPos.z == lbl_8053E5D4) {
+            if (room == GetPlayerRoom(player) && fn_8023A51C(player) && actor->mPos.z == lbl_8053E5D4) {
                 if (fn_8023725C(player) == 1) {
                     range = 50.0f;
                 } else if (fn_8023725C(player) == 2) {

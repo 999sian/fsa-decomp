@@ -246,7 +246,7 @@ extern "C" s32 fn_8023725C(s32);
 extern "C" void fn_802372F8(s32, s32, s32);
 extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" void fn_80230534(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
 extern "C" void fn_8022B22C();
 extern "C" void fn_8043CB24(void*, s32, s32, s32, s32, s32, f32, f32, f32);
@@ -408,7 +408,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         } else if (this_->m258 <= lbl_8053C16C) {
             this_->m258 = lbl_8053C16C;
         }
-        fn_8022FE80(this_->m238, fn_8023DE58(0), this_->m198, 0, 0);
+        fn_8022FE80(this_->m238, GetPlayerRoom(0), this_->m198, 0, 0);
         if (fn_80388CAC(this_->m238, this_->m198)) {
             this_->m230 = 4;
             this_->m234 = 0;
@@ -469,7 +469,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         s32 st = fn_801F68E0(GetActorPool());
         if (this_->m234 > 50 && st == 1) {
             this_->m238 = fn_8022EA0C(this_->m238);
-            fn_8022FE80(this_->m238, fn_8023DE58(this_->m238), this_->m198, 0, 0);
+            fn_8022FE80(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
             if (Talk_GetRequestingPlayer(this_->m198) >= 0) {
                 s32 handle1 = this_->m198;
                 s32 room1 = this_->m04;
@@ -485,7 +485,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         break;
     case 7:
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
-        fn_8022FE80(this_->m238, fn_8023DE58(this_->m238), this_->m198, 0, 0);
+        fn_8022FE80(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
         if (fn_803865B8(this_->m238)) {
             if (this_->m234 > 0 && this_->m260[this_->m234 - 1] != 0) {
                 fn_8043D874(lbl_8053AED0, this_->m234 - 1, this_->m260[this_->m234 - 1] * 20, 0);
@@ -516,7 +516,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         break;
     case 8:
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
-        fn_8022FE80(this_->m238, fn_8023DE58(this_->m238), this_->m198, 0, 0);
+        fn_8022FE80(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
         if (fn_803865B8(this_->m238) && fn_80384C58(this_->m238, this_->m198)) {
             this_->m230 = 9;
             this_->m234 = 0;

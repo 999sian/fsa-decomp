@@ -75,7 +75,7 @@ static inline void rnbwReleaseEffects(RnbwActor* actor) {
     }
 }
 
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" void fn_8022E088(s32 player, s32 index, JGeometry::TVec3f* out);
 extern "C" void fn_8022DF48(s32 player);
 extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3f* delta);
@@ -99,7 +99,7 @@ static inline void rnbwPolar(JGeometry::TVec3f& pos, const f32 radius, const s32
 
 static inline bool rnbwContains(Actor* actor, s32 player, JGeometry::TVec3f& pos) {
     if (player < 0) return false;
-    if ((s32)actor->field_04 != fn_8023DE58(player)) return false;
+    if ((s32)actor->field_04 != GetPlayerRoom(player)) return false;
     f32 y1, x1, y0, x0;
     x0 = actor->field_60;
     y0 = actor->field_64;

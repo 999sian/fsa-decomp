@@ -66,7 +66,7 @@ extern "C" void fn_8023619C(int,int);
 extern "C" int fn_80236100(int);
 extern "C" u8 fn_80388CAC(int,int);
 extern "C" void fn_80230534(int);
-extern "C" int fn_8023DE58(int);
+extern "C" int GetPlayerRoom(int);
 extern "C" void fn_8022FE80(int,int,int,int,int);
 extern "C" void fn_8022B148();
 extern "C" void fn_801F0D20(void*,int);
@@ -212,7 +212,7 @@ extern "C" void fn_80102398(char* p) {
             *(f32*)(c + 0x804) = cam.z;
             ((u8*)c)[0x7F6] = 0;
         } }
-        fn_8022FE80(*(s32*)(p + 0x23c), fn_8023DE58(0), *(s32*)(p + 0x198),0,0);
+        fn_8022FE80(*(s32*)(p + 0x23c), GetPlayerRoom(0), *(s32*)(p + 0x198),0,0);
         if (fn_80388CAC(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 4; *(s32*)(p + 0x244) = 0; *(s32*)(p + 0x240) = 3600;
             fn_80230534(0); fn_8022B148(); fn_801F0D20(p,0x3A);
@@ -240,7 +240,7 @@ extern "C" void fn_80102398(char* p) {
         ++*(s32*)(p + 0x244);
         if (((u8*)p)[0x250] == 0) ((u8*)p)[0x250] = fn_8023077C();
         if (*(s32*)(p + 0x244) > 50 && ((u8*)p)[0x250] == 1) {
-            fn_8022FE80(0,fn_8023DE58(0),*(s32*)(p + 0x198),0,0);
+            fn_8022FE80(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
             if (Talk_GetRequestingPlayer(*(s32*)(p + 0x198)) == 0) {
                 s32 handle1 = *(s32*)(p+0x198);
                 s32 room1 = *(s32*)(p+4);
@@ -251,7 +251,7 @@ extern "C" void fn_80102398(char* p) {
         break;
     case 6:
         fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xC);
-        fn_8022FE80(0,fn_8023DE58(0),*(s32*)(p + 0x198),0,0);
+        fn_8022FE80(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
         if (fn_803865B8(0) && fn_80384C58(0,*(s32*)(p + 0x198))) {
             ((Actor*)p)->v10(255,1);
             *(s32*)(p + 0x230)=7; *(s32*)(p + 0x244)=0; fn_80230534(0);

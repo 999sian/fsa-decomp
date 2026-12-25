@@ -56,7 +56,7 @@ extern "C" s32 Game_CountActivePlayers(u8* game);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void* GetPlayerPosition();
 extern "C" void fn_8030C5F0(void*, void*, s32, s32, f32*);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* sManager__8JUTVideo;
 extern const u64 lbl_8048DDD0[]; // countdown pane tags, by HudCountdownPane
@@ -394,7 +394,7 @@ extern "C" s32 fn_80418B64(u8* self) {
     fn_8022EA0C(0);
     void* p = GetPlayerPosition();
     fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), p, 0, 0, buf);
-    if (fn_8023DE58(0) >= 8) {
+    if (GetPlayerRoom(0) >= 8) {
         self[0x218] = 1;
     } else {
         if (buf[1] < 0.33333334f * (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6)) {
@@ -887,183 +887,144 @@ extern "C" void fn_80419C38(u8* self, s32 idx, s32 flag) {
 
 #pragma dont_inline on
 extern "C" void fn_8041A868(u8* self, s32 arg) {
-    const u8* base = (const u8*)lbl_8048D320;
-    f32 old118 = *(f32*)(self + 0x118);
-    f32 old158 = *(f32*)(self + 0x158);
-    s32 flag = 0;
+    HudFade8041* h = (HudFade8041*)self;
+    f32 oldFade = h->fade[0];
+    f32 oldMapFade = h->mapFade;
+    s32 mode = 0;
     if ((lbl_8053AAF8[0x83] & 3U) == 2) {
-        flag = 1;
+        mode = 1;
     }
-    s32 r = fn_80418B64(self);
+    s32 corner = fn_80418B64(self);
     u8 busy = 0;
-    if (*(s16*)(self + 0x222) != (s16)r) {
-        if (*(f32*)(self + 0x118) > lbl_80543A00) {
+    if (h->corner != (s16)corner) {
+        if (h->fade[0] > lbl_80543A00) {
             busy = 1;
         } else {
-            *(s16*)(self + 0x222) = r;
+            h->corner = corner;
         }
     }
-    s32 off = flag * 10;
-    const u8* dac = base + 0xdac + off;
-    s16 x = *(s16*)(lbl_8050DB0C + 0x232) + *(const s16*)(base + 0xdc0 + off + *(s16*)(self + 0x222) * 2);
-    s16 y = *(s16*)(lbl_8050DB0C + 0x234) + *(const s16*)(base + 0xdd4 + (off + *(s16*)(self + 0x222) * 2));
-    if (*(const s16*)(dac + *(s16*)(self + 0x222) * 2) == 0) {
-        y = y + Hud_GetTopSlideOffset(lbl_8053AED0);
-    } else {
-        y = y + Hud_GetBottomSlideOffset(lbl_8053AED0);
+    s16 x = *(s16*)(lbl_8050DB0C + 0x232) + hudOffsDC0_8041[mode][h->corner];
+    s16 y = *(s16*)(lbl_8050DB0C + 0x234) + hudOffsDD4_8041[mode][h->corner];
+    if (hudOffsDAC_8041[mode][h->corner] != 0) {
+        goto bottom;
     }
-    const u8* d98 = base + 0xd98 + off;
-    PaneState_MoveFromCenter(*(u8**)(self + 0x54),
-                (f32)(x + (*(const s16*)(d98 + *(s16*)(self + 0x222) * 2) + *(s16*)(lbl_8050DB0C + 0x2d2) +
-                           *(const s16*)(base + 0xde8 + (off + *(s16*)(self + 0x222) * 2)))),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2d4) +
-                    ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
-    const u8* e10 = base + 0xe10 + off;
-    PaneState_MoveFromCenter(*(u8**)(self + 0x58),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2d6) +
-                    ((f32)x + (*(f32*)(self + 0xf8) + (f32)*(const s16*)(d98 + *(s16*)(self + 0x222) * 2))) +
-                    (f32)*(const s16*)(e10 + *(s16*)(self + 0x222) * 2),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2d8) +
-                    ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
-    PaneState_MoveFromCenter(*(u8**)(self + 0x5c),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2d6) +
-                    ((f32)x + (*(f32*)(self + 0xf8) + (f32)*(const s16*)(d98 + *(s16*)(self + 0x222) * 2))) +
-                    (f32)*(const s16*)(e10 + *(s16*)(self + 0x222) * 2),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2d8) +
-                    ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
-    PaneState_MoveFromCenter(*(u8**)(self + 0x6c),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2da) +
-                    ((f32)x + (*(f32*)(self + 0xf8) + (f32)*(const s16*)(d98 + *(s16*)(self + 0x222) * 2))) +
-                    (f32)*(const s16*)(base + 0xdfc + (off + *(s16*)(self + 0x222) * 2)),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2dc) +
-                    ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
-    PaneState_MoveFromCenter(*(u8**)(self + 0x70),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2de) +
-                    ((f32)x + (*(f32*)(self + 0xf8) + (f32)*(const s16*)(d98 + *(s16*)(self + 0x222) * 2))) +
-                    (f32)*(const s16*)(base + 0xe24 + (off + *(s16*)(self + 0x222) * 2)),
-                (f32)*(s16*)(lbl_8050DB0C + 0x2e0) +
-                    ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
+    y += Hud_GetTopSlideOffset(lbl_8053AED0);
+    goto placed;
+bottom:
+    y += Hud_GetBottomSlideOffset(lbl_8053AED0);
+placed:
+    s32 left = hudOffsD98_8041[mode][h->corner] + *(s16*)(lbl_8050DB0C + 0x2d2);
+    left += hudOffsDE8_8041[mode][h->corner];
+    f32 px = x + left;
+    PaneState_MoveFromCenter(h->mainPanes[0], px,
+                (f32)*(s16*)(lbl_8050DB0C + 0x2d4) + ((f32)y + (h->offsets[4] + (f32)hudOffsDAC_8041[mode][h->corner])));
+    PaneState_MoveFromCenter(h->mainPanes[1],
+                (f32)*(s16*)(lbl_8050DB0C + 0x2d6) + ((f32)x + (h->offsets[0] + (f32)hudOffsD98_8041[mode][h->corner])) +
+                    (f32)hudOffsE10_8041[mode][h->corner],
+                (f32)*(s16*)(lbl_8050DB0C + 0x2d8) + ((f32)y + (h->offsets[4] + (f32)hudOffsDAC_8041[mode][h->corner])));
+    PaneState_MoveFromCenter(h->mainPanes[2],
+                (f32)*(s16*)(lbl_8050DB0C + 0x2d6) + ((f32)x + (h->offsets[0] + (f32)hudOffsD98_8041[mode][h->corner])) +
+                    (f32)hudOffsE10_8041[mode][h->corner],
+                (f32)*(s16*)(lbl_8050DB0C + 0x2d8) + ((f32)y + (h->offsets[4] + (f32)hudOffsDAC_8041[mode][h->corner])));
+    PaneState_MoveFromCenter(h->mainPanes[6],
+                (f32)*(s16*)(lbl_8050DB0C + 0x2da) + ((f32)x + (h->offsets[0] + (f32)hudOffsD98_8041[mode][h->corner])) +
+                    (f32)hudOffsDFC_8041[mode][h->corner],
+                (f32)*(s16*)(lbl_8050DB0C + 0x2dc) + ((f32)y + (h->offsets[4] + (f32)hudOffsDAC_8041[mode][h->corner])));
+    PaneState_MoveFromCenter(h->mainPanes[7],
+                (f32)*(s16*)(lbl_8050DB0C + 0x2de) + ((f32)x + (h->offsets[0] + (f32)hudOffsD98_8041[mode][h->corner])) +
+                    (f32)hudOffsE24_8041[mode][h->corner],
+                (f32)*(s16*)(lbl_8050DB0C + 0x2e0) + ((f32)y + (h->offsets[4] + (f32)hudOffsDAC_8041[mode][h->corner])));
     fn_8037EB4C();
-    if ((self[0x28f] & 1) == 0 || (*(u8**)(lbl_8053AB10 + 0x30))[0x284] != 0 || lbl_8053AAF8[0x85] != 0 ||
-        *(s16*)(self + 0x222) == 4 || busy) {
-        if (*(f32*)(self + 0x118) > lbl_80543A04) {
-            *(f32*)(self + 0x118) = *(f32*)(self + 0x118) - lbl_80543A04;
+    if ((h->activeMask & 1) == 0 || (*(u8**)(lbl_8053AB10 + 0x30))[0x284] != 0 || lbl_8053AAF8[0x85] != 0 ||
+        h->corner == 4 || busy) {
+        if (h->fade[0] > lbl_80543A04) {
+            h->fade[0] = h->fade[0] - lbl_80543A04;
         } else {
-            *(f32*)(self + 0x118) = lbl_80543A00;
+            h->fade[0] = lbl_80543A00;
         }
-        if (*(f32*)(self + 0x158) > lbl_80543A04) {
-            *(f32*)(self + 0x158) = *(f32*)(self + 0x158) - lbl_80543A04;
+        if (h->mapFade > lbl_80543A04) {
+            h->mapFade = h->mapFade - lbl_80543A04;
         } else {
-            *(f32*)(self + 0x158) = lbl_80543A00;
+            h->mapFade = lbl_80543A00;
         }
         (*(u8**)(lbl_8053AB10 + 0x20))[0x217] = 1;
     } else if (*(s32*)(lbl_80529DEC + 0xd8) == 0 && lbl_8053AEC8[0x5e] == 0) {
-        if (*(f32*)(self + 0x118) > 0.6f) {
-            *(f32*)(self + 0x118) = *(f32*)(self + 0x118) - lbl_80543A04;
-            if (*(f32*)(self + 0x118) <= 0.6f) {
-                *(f32*)(self + 0x118) = 0.6f;
+        if (h->fade[0] > 0.6f) {
+            h->fade[0] = h->fade[0] - lbl_80543A04;
+            if (h->fade[0] <= 0.6f) {
+                h->fade[0] = 0.6f;
             }
-        } else if (*(f32*)(self + 0x118) < 0.6f) {
-            *(f32*)(self + 0x118) = *(f32*)(self + 0x118) + lbl_80543A04;
-            if (*(f32*)(self + 0x118) >= 0.6f) {
-                *(f32*)(self + 0x118) = 0.6f;
+        } else if (h->fade[0] < 0.6f) {
+            h->fade[0] = h->fade[0] + lbl_80543A04;
+            if (h->fade[0] >= 0.6f) {
+                h->fade[0] = 0.6f;
             }
         }
         if (lbl_8053AED0[0x10e] & 1) {
-            if (*(f32*)(self + 0x158) > 0.6f) {
-                *(f32*)(self + 0x158) = *(f32*)(self + 0x158) - lbl_80543A04;
-                if (*(f32*)(self + 0x158) <= 0.6f) {
-                    *(f32*)(self + 0x158) = 0.6f;
+            if (h->mapFade > 0.6f) {
+                h->mapFade = h->mapFade - lbl_80543A04;
+                if (h->mapFade <= 0.6f) {
+                    h->mapFade = 0.6f;
                 }
-            } else if (*(f32*)(self + 0x158) < 0.6f) {
-                *(f32*)(self + 0x158) = *(f32*)(self + 0x158) + lbl_80543A04;
-                if (*(f32*)(self + 0x158) >= 0.6f) {
-                    *(f32*)(self + 0x158) = 0.6f;
+            } else if (h->mapFade < 0.6f) {
+                h->mapFade = h->mapFade + lbl_80543A04;
+                if (h->mapFade >= 0.6f) {
+                    h->mapFade = 0.6f;
                 }
             }
         } else {
-            if (*(f32*)(self + 0x158) > lbl_80543A04) {
-                *(f32*)(self + 0x158) = *(f32*)(self + 0x158) - lbl_80543A04;
+            if (h->mapFade > lbl_80543A04) {
+                h->mapFade = h->mapFade - lbl_80543A04;
             } else {
-                *(f32*)(self + 0x158) = lbl_80543A00;
+                h->mapFade = lbl_80543A00;
             }
         }
     } else {
-        if (*(f32*)(self + 0x118) < lbl_80543A18) {
-            *(f32*)(self + 0x118) = *(f32*)(self + 0x118) + lbl_80543A04;
+        if (h->fade[0] < lbl_80543A18) {
+            h->fade[0] = h->fade[0] + lbl_80543A04;
         } else {
-            *(f32*)(self + 0x118) = lbl_80543A0C;
+            h->fade[0] = lbl_80543A0C;
         }
         if (lbl_8053AED0[0x10e] & 1) {
-            if (*(f32*)(self + 0x158) < lbl_80543A18) {
-                *(f32*)(self + 0x158) = *(f32*)(self + 0x158) + lbl_80543A04;
+            if (h->mapFade < lbl_80543A18) {
+                h->mapFade = h->mapFade + lbl_80543A04;
             } else {
-                *(f32*)(self + 0x158) = lbl_80543A0C;
+                h->mapFade = lbl_80543A0C;
             }
         } else {
-            if (*(f32*)(self + 0x158) > lbl_80543A04) {
-                *(f32*)(self + 0x158) = *(f32*)(self + 0x158) - lbl_80543A04;
+            if (h->mapFade > lbl_80543A04) {
+                h->mapFade = h->mapFade - lbl_80543A04;
             } else {
-                *(f32*)(self + 0x158) = lbl_80543A00;
+                h->mapFade = lbl_80543A00;
             }
         }
     }
-    f32 cur = *(f32*)(self + 0x118);
-    if (old118 != cur || old158 != *(f32*)(self + 0x158) || (u8)arg != 0) {
-        const u64* one;
-        const u64* a;
-        const u64* b;
-        const u64* c;
-        const u64* d;
-        
-        one = (const u64*)(base + 0x388);
-        (*(SubObj**)(self + 4))->w13(one[0])->w07((s32)((f32)self[0x24c] * cur));
-        one = (const u64*)(base + 0x388);
-        (*(SubObj**)(self + 4))->w13(one[1])->w07((s32)((f32)self[0x24d] * *(f32*)(self + 0x118)));
-        a = (const u64*)(base + 0x338);
-        b = (const u64*)(base + 0x360);
-        for (s32 j = 0; j < 5; j++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x24e] * *(f32*)(self + 0x118)));
-            (*(SubObj**)(self + 4))->w13(*b)->w07((s32)((f32)self[0x24f] * *(f32*)(self + 0x118)));
-            b++;
-            a++;
+
+    if (oldFade != h->fade[0] || oldMapFade != h->mapFade || (u8)arg != 0) {
+        h->screen->w13(hudCounterSlashTags8041[0])->w07((s32)((f32)h->alpha24c * h->fade[0]));
+        h->screen->w13(hudCounterSlashTags8041[1])->w07((s32)((f32)h->alpha24d * h->fade[0]));
+        for (s32 i = 0; i < 5; i++) {
+            h->screen->w13(hudCounterTagsA8041[i])->w07((s32)((f32)h->alpha24e * h->fade[0]));
+            h->screen->w13(hudCounterTagsB8041[i])->w07((s32)((f32)h->alpha24f * h->fade[0]));
         }
-        a = (const u64*)(base + 0x308);
-        b = (const u64*)(base + 0x320);
-        for (s32 j = 0; j < 3; j++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x258 + j] * *(f32*)(self + 0x118)));
-            (*(SubObj**)(self + 4))->w13(*b)->w07((s32)((f32)self[0x25b + j] * *(f32*)(self + 0x118)));
-            b++;
-            a++;
+        for (s32 i = 0; i < 3; i++) {
+            h->screen->w13(hudMainIibTags8041[i])->w07((s32)((f32)h->alpha258[i] * h->fade[0]));
+            h->screen->w13(hudMainLeafTags8041[i])->w07((s32)((f32)h->alpha25b[i] * h->fade[0]));
         }
-        a = (const u64*)(base + 0x248);
-        b = (const u64*)(base + 0x2a8);
-        for (s32 j = 0; j < 12; j++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x25e] * *(f32*)(self + 0x118)));
-            (*(SubObj**)(self + 4))->w13(*b)->w07((s32)((f32)self[0x25f] * *(f32*)(self + 0x118)));
-            b++;
-            a++;
+        for (s32 i = 0; i < 12; i++) {
+            h->screen->w13(hudMainIconTagsA8041[i])->w07((s32)((f32)h->alpha25e * h->fade[0]));
+            h->screen->w13(hudMainIconTagsB8041[i])->w07((s32)((f32)h->alpha25f * h->fade[0]));
         }
-        a = (const u64*)(base + 0x148);
-        b = (const u64*)(base + 0x188);
-        c = (const u64*)(base + 0x1c8);
-        d = (const u64*)(base + 0x208);
-        for (s32 j = 0; j < 8; j++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x250] * *(f32*)(self + 0x118)));
-            (*(SubObj**)(self + 4))->w13(*b)->w07((s32)((f32)self[0x251] * *(f32*)(self + 0x118)));
-            (*(SubObj**)(self + 4))->w13(*c)->w07((s32)((f32)self[0x252] * *(f32*)(self + 0x118)));
-            (*(SubObj**)(self + 4))->w13(*d)->w07((s32)((f32)self[0x253] * *(f32*)(self + 0x118)));
-            b++;
-            c++;
-            d++;
-            a++;
+        for (s32 i = 0; i < 8; i++) {
+            h->screen->w13(hudLifeTagsA8041[i])->w07((s32)((f32)self[0x250] * h->fade[0]));
+            h->screen->w13(hudLifeShadowTagsA8041[i])->w07((s32)((f32)self[0x251] * h->fade[0]));
+            h->screen->w13(hudLifeTagsB8041[i])->w07((s32)((f32)self[0x252] * h->fade[0]));
+            h->screen->w13(hudLifeShadowTagsB8041[i])->w07((s32)((f32)self[0x253] * h->fade[0]));
         }
-        (*(SubObj**)(self + 4))->w13(0x506870316e693032ULL)->w07((s32)((f32)self[0x26a] * *(f32*)(self + 0x118)));
-        (*(SubObj**)(self + 4))->w13(0x506870316e693031ULL)->w07((s32)((f32)self[0x26b] * *(f32*)(self + 0x118)));
-        a = (const u64*)(base + 0x398);
-        for (s32 j = 0; j < 4; j++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x26c + j] * *(f32*)(self + 0x118)));
-            a++;
+        h->screen->w13(0x506870316e693032ULL)->w07((s32)((f32)h->alpha26a * h->fade[0]));
+        h->screen->w13(0x506870316e693031ULL)->w07((s32)((f32)h->alpha26b * h->fade[0]));
+        for (s32 i = 0; i < 4; i++) {
+            h->screen->w13(hudBracketTags8041[i])->w07((s32)((f32)h->alpha26c[i] * h->fade[0]));
         }
     }
 }
@@ -2029,7 +1990,7 @@ extern "C" void fn_8041F720(PlayerHud* hud) {
 
         for (s32 playerSlot = 0; playerSlot < HUD_PLAYER_COUNT; playerSlot++) {
             if (lbl_8053AAF8[0x82] & (u8)(1 << playerSlot)) {
-                if (fn_8023DE58(fn_8022EA0C(playerSlot)) < HUD_GBA_ROOM_START) {
+                if (GetPlayerRoom(fn_8022EA0C(playerSlot)) < HUD_GBA_ROOM_START) {
                     if (hud->mStatusTimers[playerSlot] > 0 && (gSaveSlots + 0xc8 * *(s32*)(gSaveSlots + 0x10))[0x88] != 0) {
                         fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(playerSlot)), 0, 0, screenPosition);
                         renderMode = *(u8**)(sManager__8JUTVideo + 4);
@@ -2264,9 +2225,8 @@ static inline u8* HudNewPaneState8041() {
 extern u8 lbl_804B1390[];
 #pragma opt_loop_invariants off
 extern "C" u8* fn_80420574(u8* self) {
-    const u8* base = (const u8*)lbl_8048D320;
+    const u8* base = (const u8*)hudHeartNames8041;
     const u8* ids = lbl_804B1390;
-    const HudPaneNames8041* names = HudNames8041();
     *(const u8**)self = ids + 0x44;
     *(s32*)(self+0x244) = -1;
     *(s32*)(self+0x248) = -1;
@@ -2309,12 +2269,12 @@ extern "C" u8* fn_80420574(u8* self) {
     HudHidePane8041(self, 0x005070346c693031ULL);
     self[0x24c] = (*(J2DScreen**)(self+0x4))->search(hudCounterSlashTags8041[0])->getAlpha();
     self[0x24d] = (*(J2DScreen**)(self+0x4))->search(hudCounterSlashTags8041[1])->getAlpha();
-    self[0x24e] = (*(J2DScreen**)(self+0x4))->search(names->a338[0])->getAlpha();
-    self[0x24f] = (*(J2DScreen**)(self+0x4))->search(names->a360[0])->getAlpha();
-    self[0x25e] = (*(J2DScreen**)(self+0x4))->search(names->a248[0])->getAlpha();
-    self[0x25f] = (*(J2DScreen**)(self+0x4))->search(names->a2a8[0])->getAlpha();
-    const u64* a = names->a308;
-    const u64* b = names->a320;
+    self[0x24e] = (*(J2DScreen**)(self+0x4))->search(hudCounterTagsA8041[0])->getAlpha();
+    self[0x24f] = (*(J2DScreen**)(self+0x4))->search(hudCounterTagsB8041[0])->getAlpha();
+    self[0x25e] = (*(J2DScreen**)(self+0x4))->search(hudMainIconTagsA8041[0])->getAlpha();
+    self[0x25f] = (*(J2DScreen**)(self+0x4))->search(hudMainIconTagsB8041[0])->getAlpha();
+    const u64* a = hudMainIibTags8041;
+    const u64* b = hudMainLeafTags8041;
     for (s32 i=0;i<3;i++,a++,b++) {
         self[0x258+i] = (*(J2DScreen**)(self+4))->search(a[0])->getAlpha();
         self[0x25b+i] = (*(J2DScreen**)(self+4))->search(b[0])->getAlpha();
@@ -2325,25 +2285,25 @@ extern "C" u8* fn_80420574(u8* self) {
     self[0x263] = (*(J2DScreen**)(self+0x4))->search(hudItemTags8041[0][3])->getAlpha();
     self[0x264] = (*(J2DScreen**)(self+0x4))->search(hudItemTags8041[0][4])->getAlpha();
     self[0x265] = (*(J2DScreen**)(self+0x4))->search(hudItemTags8041[0][5])->getAlpha();
-    self[0x266] = (*(J2DScreen**)(self+0x4))->search(names->b40[0])->getAlpha();
-    self[0x267] = (*(J2DScreen**)(self+0x18))->search(names->b20[0])->getAlpha();
-    self[0x250] = (*(J2DScreen**)(self+0x4))->search(names->a148[0])->getAlpha();
-    self[0x251] = (*(J2DScreen**)(self+0x4))->search(names->a188[0])->getAlpha();
-    self[0x252] = (*(J2DScreen**)(self+0x4))->search(names->a1c8[0])->getAlpha();
-    self[0x253] = (*(J2DScreen**)(self+0x4))->search(names->a208[0])->getAlpha();
+    self[0x266] = (*(J2DScreen**)(self+0x4))->search(hudRa01Tags8041[0])->getAlpha();
+    self[0x267] = (*(J2DScreen**)(self+0x18))->search(hudRa02Tags8041[0])->getAlpha();
+    self[0x250] = (*(J2DScreen**)(self+0x4))->search(hudLifeTagsA8041[0])->getAlpha();
+    self[0x251] = (*(J2DScreen**)(self+0x4))->search(hudLifeShadowTagsA8041[0])->getAlpha();
+    self[0x252] = (*(J2DScreen**)(self+0x4))->search(hudLifeTagsB8041[0])->getAlpha();
+    self[0x253] = (*(J2DScreen**)(self+0x4))->search(hudLifeShadowTagsB8041[0])->getAlpha();
     self[0x26a] = (*(J2DScreen**)(self+4))->search(0x506870316e693032ULL)->getAlpha();
     self[0x26b] = (*(J2DScreen**)(self+4))->search(0x506870316e693031ULL)->getAlpha();
     self[0x26c] = (*(J2DScreen**)(self+0x4))->search(hudBracketTags8041[0])->getAlpha();
     self[0x26d] = (*(J2DScreen**)(self+0x4))->search(hudBracketTags8041[1])->getAlpha();
     self[0x26e] = (*(J2DScreen**)(self+0x4))->search(hudBracketTags8041[2])->getAlpha();
     self[0x26f] = (*(J2DScreen**)(self+0x4))->search(hudBracketTags8041[3])->getAlpha();
-    self[0x268] = (*(J2DScreen**)(self+0x18))->search(names->ae0[0])->getAlpha();
-    self[0x269] = (*(J2DScreen**)(self+0x18))->search(names->b00[0])->getAlpha();
-    a=names->ab0;
+    self[0x268] = (*(J2DScreen**)(self+0x18))->search(hudSt02Tags8041[0])->getAlpha();
+    self[0x269] = (*(J2DScreen**)(self+0x18))->search(hudSt01Tags8041[0])->getAlpha();
+    a=hudTimeTags8041;
     for (s32 i=0;i<6;i++,a++)
         self[0x27b+i] = (*(J2DScreen**)(self+0x2c))->search(a[0])->getAlpha();
-    ((JUtility::TColor*)(self+0x248))->setRGBA(((J2DPicture*)(*(J2DScreen**)(self+4))->search(names->a338[0]))->getBlack());
-    ((JUtility::TColor*)(self+0x244))->setRGBA(((J2DPicture*)(*(J2DScreen**)(self+4))->search(names->a338[0]))->getWhite());
+    ((JUtility::TColor*)(self+0x248))->setRGBA(((J2DPicture*)(*(J2DScreen**)(self+4))->search(hudCounterTagsA8041[0]))->getBlack());
+    ((JUtility::TColor*)(self+0x244))->setRGBA(((J2DPicture*)(*(J2DScreen**)(self+4))->search(hudCounterTagsA8041[0]))->getWhite());
     *(u8**)(self+0x54) = HudNewPaneState8041();
     PaneState_Init(*(u8**)(self+0x54), (*(J2DScreen**)(self+4))->search(0x004e646174613133ULL));
     *(u8**)(self+0x58) = HudNewPaneState8041();
@@ -2354,15 +2314,15 @@ extern "C" u8* fn_80420574(u8* self) {
     PaneState_Init(*(u8**)(self+0x6c), (*(J2DScreen**)(self+4))->search(0x004e646174613136ULL));
     *(u8**)(self+0x70) = HudNewPaneState8041();
     PaneState_Init(*(u8**)(self+0x70), (*(J2DScreen**)(self+4))->search(0x004e646174613032ULL));
-    const u64* playerNames=names->ae0;
+    const u64* playerNames=hudSt02Tags8041;
     const u64* q0=playerNames;
-    const u64* q1=names->b20;
-    const u64* q2=names->b40;
-    const u64* q3=names->padb60;
-    const u64* q4=names->b80;
-    const u64* q5=names->bc0;
-    const u64* q6=names->be0;
-    const u64* q7=names->c00;
+    const u64* q1=hudRa02Tags8041;
+    const u64* q2=hudRa01Tags8041;
+    const u64* q3=hudDataTags01_8041;
+    const u64* q4=hudMarkTags8041;
+    const u64* q5=hudIibTags8041;
+    const u64* q6=hudDataTags20_8041;
+    const u64* q7=hudDataTags03_8041;
     for (s32 i=0;i<4;i++,q0++,q1++,q2++,q3++,q4++,q5++,q6++,q7++) {
         *(u8**)(self+0x74+i*4) = HudNewPaneState8041();
         PaneState_Init(*(u8**)(self+0x74+i*4), (*(J2DScreen**)(self+0x18))->search(q0[0]));
@@ -2382,7 +2342,7 @@ extern "C" u8* fn_80420574(u8* self) {
         PaneState_Init(*(u8**)(self+0xe4+i*4), (*(J2DScreen**)(self+0x4))->search(q7[0]));
     }
     if (!lbl_8053AAF8[0x7e]) {
-        a=names->a148; b=names->a188;
+        a=hudLifeTagsA8041; b=hudLifeShadowTagsA8041;
         for(s32 i=0;i<8;i++,a++,b++) {
           const u32* resource=(const u32*)ids;
           for(s32 j=0;j<3;j++,resource++) {
@@ -2392,7 +2352,7 @@ extern "C" u8* fn_80420574(u8* self) {
         }
         }
     } else {
-        a=playerNames; b=names->b00;
+        a=playerNames; b=hudSt01Tags8041;
         for(s32 i=0;i<4;i++,a++,b++) {
           const u32* resource=(const u32*)(ids+0x34);
           resource++;
@@ -2405,7 +2365,7 @@ extern "C" u8* fn_80420574(u8* self) {
         }
     if(self[0x291]) {
         for(s32 i=0;i<4;i++) {
-          a=names->c20; b=names->ca0;
+          a=hudHeartTagsA8041; b=hudHeartTagsB8041;
           for(s32 j=0;j<8;j++,a++,b++) {
             const u32* resource=(const u32*)ids;
             for(s32 k=0;k<3;k++,resource++) {

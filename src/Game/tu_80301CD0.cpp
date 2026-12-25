@@ -15,7 +15,7 @@ extern "C" s32 fn_8022F340();
 extern "C" s32 fn_8030AAF4(s32 i);
 extern "C" u8 fn_8030A308(void* pad, s32 i);
 extern "C" s32 fn_8022EA0C(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 GetWorldPosScreenX(void*, s32);
 extern "C" u8 GetWorldPosScreenY(void*, s32);
 extern void* lbl_8053AD30;
@@ -269,7 +269,7 @@ struct Ctl3_80301CD0 {
 static inline u8 tu80301_roomVisible(s32 owner) {
     u8 active = 0;
     if (fn_8022F5B0(owner)) {
-        s32 room = fn_8023DE58(owner);
+        s32 room = GetPlayerRoom(owner);
         if (!fn_802D7804(fn_802D6A9C(), room, 2)) active = 1;
     }
     return active;
@@ -1166,7 +1166,7 @@ static inline MsgEntry_80301CD0* tu80301_currentMessage(s32 player) {
 // Whether a message meant for a room was queued for another room than the player's.
 static inline s32 tu80301_isForOtherRoom(MsgEntry_80301CD0* entry, s32 owner) {
     if (entry->f118 == 1 && entry->f104 == 0 && (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) &&
-        entry->f110 != fn_8023DE58(owner)) {
+        entry->f110 != GetPlayerRoom(owner)) {
         return 1;
     }
     return 0;
@@ -1250,7 +1250,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             continue;
         }
         if (!lbl_8053AD34[i]) {
-            if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(i)) == 1 && lbl_8053ACD0 && tu80301_isPlayerOn(i) && fn_8023DE58(owner) >= 8)
+            if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(i)) == 1 && lbl_8053ACD0 && tu80301_isPlayerOn(i) && GetPlayerRoom(owner) >= 8)
                 (*(u8**)(lbl_8053AB10 + 0x20))[i + 0x12c] = 1;
             continue;
         }
@@ -1408,7 +1408,7 @@ extern "C" void fn_803064A8(void* p, const s32 argPlayer, const s32 argCount, co
             if (e->f24 == 0) {
                 continue;
             }
-            s32 t = fn_8023DE58(slot);
+            s32 t = GetPlayerRoom(slot);
             if ((e->f8 != t && e->fc != argPlayer) || (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) == 0xb && e->f23 == 0)) {
                 e->f0 = 0;
                 e->f25 = 1;
@@ -1460,7 +1460,7 @@ extern "C" void fn_803064A8(void* p, const s32 argPlayer, const s32 argCount, co
 #pragma opt_propagation reset
 extern u8 gGbaLinkPackets[];
 extern "C" s32 fn_8022EA0C(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 GetWorldPosScreenX(void*, s32);
 extern "C" u8 GetWorldPosScreenY(void*, s32);
 extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
@@ -1472,7 +1472,7 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
         Ent_803066F0* e = (Ent_803066F0*)((u8*)lbl_80504A38 + idx * 0x280);
         for (s32 i = 0; i < 16; i++) {
             if (e->f24 == 1 && e->prio == prio) {
-                if (e->f8 == fn_8023DE58(pl)) {
+                if (e->f8 == GetPlayerRoom(pl)) {
                     u8 m = isMode11b_803066F0((u8*)lbl_8053AAF8);
                     if (!((m || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
                         goto ok;
@@ -1585,7 +1585,7 @@ static inline void packetHeaderBits(u8* p,s32 owner,int player) {
     header1->x=active!=0;
     active=0;
     if(fn_8022F5B0(owner)) {
-        s32 room=fn_8023DE58(owner);
+        s32 room=GetPlayerRoom(owner);
         if(!fn_802D7804(fn_802D6A9C(),room,2)) active=1;
     }
     header3->x=active!=0;
@@ -1606,10 +1606,10 @@ extern "C" void fn_80306A94(void* ctx,int player) {
     firstFlags=(Hi_80301CD0*)(p+1);
     for(s32 i=0;i<4;i++) {
         u32 slot=fn_802340A0(i);
-        if(!Player_IsEnabled(i) || !fn_8023188C(i) || fn_8023DE58(owner)<8) goto empty;
+        if(!Player_IsEnabled(i) || !fn_8023188C(i) || GetPlayerRoom(owner)<8) goto empty;
         {
-            if(fn_8022BC38(owner,fn_8023DE58(i),GetPlayerPosition(i))) goto valid;
-            if(fn_8023DE58(owner)<=8 && fn_8023DE58(i)<=8) goto valid;
+            if(fn_8022BC38(owner,GetPlayerRoom(i),GetPlayerPosition(i))) goto valid;
+            if(GetPlayerRoom(owner)<=8 && GetPlayerRoom(i)<=8) goto valid;
         }
 empty:
         ((Ctl4_80301CD0*)(p+slot*4+0xb))->flag=1;
@@ -1619,7 +1619,7 @@ empty:
         p[slot*4+8]=0;
         goto nextPlayer;
 valid:
-        if(fn_8023DE58(i)<8) {
+        if(GetPlayerRoom(i)<8) {
             firstFlags->y |=1<<slot;
             ((Ctl4_80301CD0*)(p+slot*4+0xb))->flag=GetPlayerScreenX(i,owner)>>8;
             p[slot*4+0xa]=GetPlayerScreenX(i,owner);
@@ -1648,7 +1648,7 @@ nextPlayer:;
             else special=game[0x88]==2;
             if(special) state=3;
             else if(fn_8023CA88(slot)>0) {
-                s32 room=fn_8023DE58(i);
+                s32 room=GetPlayerRoom(i);
                 u16 flags=*(u16*)((u8*)fn_802D6A9C()+room*2+0x131b8);
                 if(((flags>>12)&3)==0) state=3;
                 else state=1;
@@ -1679,20 +1679,20 @@ nextPlayer:;
         }
     }
     if((((s32*)lbl_80506D48)[player]&1)==0) {
-        if(fn_8023DE58(owner)<8) {
+        if(GetPlayerRoom(owner)<8) {
             u32 word=fn_802D7AC4(fn_802D6A9C(),8)&0xffffffffULL;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         } else {
-            s32 room=fn_8023DE58(owner);
+            s32 room=GetPlayerRoom(owner);
             u32 word=fn_802D7AC4(fn_802D6A9C(),room)&0xffffffffULL;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         }
     } else {
-        if(fn_8023DE58(owner)<8) {
+        if(GetPlayerRoom(owner)<8) {
             u32 word=fn_802D7AC4(fn_802D6A9C(),8)>>32;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         } else {
-            s32 room=fn_8023DE58(owner);
+            s32 room=GetPlayerRoom(owner);
             u32 word=fn_802D7AC4(fn_802D6A9C(),room)>>32;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
         }
@@ -1780,7 +1780,7 @@ extern "C" s32 Actor_SyncSpriteToGba(s32 caller, s32 room, const void* __restric
         if (((*((u8*)lbl_8053AAF8 + 0x82)) & (u8)(1 << i)) == 0) {
             continue;
         }
-        if (target != i && (target >= 0 || fn_8023DE58(r) != room)) {
+        if (target != i && (target >= 0 || GetPlayerRoom(r) != room)) {
             continue;
         }
         base = lbl_80505438[i];
@@ -1841,7 +1841,7 @@ extern "C" s32 fn_80307830(s32 caller, s32 room, const void* __restrict pos, s32
         if (((*((u8*)lbl_8053AAF8 + 0x82)) & (u8)(1 << i)) == 0) {
             continue;
         }
-        if (fn_8023DE58(r) != room) {
+        if (GetPlayerRoom(r) != room) {
             continue;
         }
         base = lbl_80504A38[i];
@@ -2080,10 +2080,10 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
     (q3 = (Rec3_80301CD0*)((e = gGbaLinkPackets + off) + 3))->lo = gGbaPacketSizeIndex;
     q2 = (Rec2_80301CD0*)(e + 2);
     q2->c = r25;
-    if (fn_8023DE58(r25) < 8) {
+    if (GetPlayerRoom(r25) < 8) {
         q2->b = 0;
     } else {
-        q2->b = fn_8023DE58(r25) - 7;
+        q2->b = GetPlayerRoom(r25) - 7;
     }
     i4 = i * 4;
     q2->a = *(s32*)(lbl_80506D48 + i4);
@@ -2154,10 +2154,10 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
 chain2:
     if (lbl_8053ACD0 != 0) {
         if (*(s32*)(lbl_80506D48 + i4) == 2) {
-            r25 = fn_8023DE58(r25);
+            r25 = GetPlayerRoom(r25);
             ((Rec5_80301CD0*)(e + 5))->flag = fn_802D7804(fn_802D6A9C(), r25, 1);
         } else if ((*(s32*)(lbl_80506D48 + i4) & 1) == 1) {
-            if (fn_8023DE58(r25) >= 8) {
+            if (GetPlayerRoom(r25) >= 8) {
                 bool blocked;
                 if (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) == 0xb) {
                     blocked = true;
@@ -2194,14 +2194,14 @@ chain2:
             }
             if (*(s32*)(lbl_80506D48 + i4) == 3) {
                 Rec5_80301CD0* p5;
-                r26 = fn_8023DE58(r25);
+                r26 = GetPlayerRoom(r25);
                 if (fn_802D7804(fn_802D6A9C(), r26, 0xc)) {
-                    r26 = fn_8023DE58(r25);
+                    r26 = GetPlayerRoom(r25);
                     ((Rec5_80301CD0*)(e + 5))->two = (u32)((u16*)((u8*)fn_802D6A9C() + 0x131b8))[r26] >> 2;
                 } else {
                     ((Rec5_80301CD0*)(e + 5))->two = (u8)fn_802351D8(r25) != 0;
                 }
-                r25 = fn_8023DE58(r25);
+                r25 = GetPlayerRoom(r25);
                 p4->two = (u32)((u16*)((u8*)fn_802D6A9C() + 0x131b8))[r25] >> 12;
                 u8 v = fn_80237060(i) - 1;
                 p5 = (Rec5_80301CD0*)(e + 5);

@@ -418,7 +418,7 @@ extern "C" void* fn_801ED144(char* p) {
 
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_80215E48(void* p, s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" f32* fn_8023E578(s32 i);
 extern "C" void fn_801F0D20(void* p, s32 id);
@@ -459,7 +459,7 @@ extern "C" void Hrmn_CheckFinishLine(char* minigame) {
             return a == b;
         }
         static inline bool sameRoom(s32 roomId, s32 i) {
-            return eq(fn_8023DE58(i), roomId);
+            return eq(GetPlayerRoom(i), roomId);
         }
     };
     s32 crossedCount;

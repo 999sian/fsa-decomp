@@ -6,7 +6,7 @@ extern "C" void detach__5ActorFv(void* actor);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void* mgr, s32 flag, s32 on, s32 c);
 extern "C" s32 RandomInt(s32 n);
-extern "C" s32 fn_8023DE58(s32 playerIdx);
+extern "C" s32 GetPlayerRoom(s32 playerIdx);
 void operator delete(void* p);
 extern void* lbl_8049DE90[];
 
@@ -153,7 +153,7 @@ static inline BOOL roomHasPlayer(u8* this_) {
         return TRUE;
     }
     for (int i = 0; i < 4; i++) {
-        if (S32(4) == fn_8023DE58(i)) {
+        if (S32(4) == GetPlayerRoom(i)) {
             return TRUE;
         }
     }

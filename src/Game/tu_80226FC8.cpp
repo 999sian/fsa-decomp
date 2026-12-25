@@ -189,7 +189,7 @@ extern "C" s32 fn_80227290(void* this_, f32 eps, const u32* types, s32 handle) {
 #pragma opt_propagation reset
 extern "C" u8 fn_8023B0F4(s32, f32*, u32, s32, f32);
 extern "C" u8 fn_8022C8EC(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" u8 fn_8023513C(s32);
@@ -213,7 +213,7 @@ extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
         triggerBox.translate(*(f32*)(gate + 0xc), *(f32*)(gate + 0x10));
         if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(playerIndex)) {
             s32 targetRoom = gateRoom(*(u32*)(gate + 0x90));
-            s32 playerRoom = fn_8023DE58(playerIndex);
+            s32 playerRoom = GetPlayerRoom(playerIndex);
             if (playerRoom != targetRoom) continue;
         }
         if (fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
@@ -251,7 +251,7 @@ extern "C" u8 fn_8023B0F4(s32, f32*, u32, s32, f32);
 extern "C" void fn_802381B8(s32);
 extern "C" u8 fn_80234E30(s32);
 extern "C" u8 fn_8022C8EC(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 fn_8022C5EC(s32,s32);
 extern "C" u32 fn_8022C46C(s32,s32);
 extern "C" u8 fn_8022DBA0(s32);
@@ -285,7 +285,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
         if ((*(s32*)(gate + 0x90) & 0x7f) == 0x13 && !fn_80234E30(playerIndex)) continue;
         if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(playerIndex)) {
             s32 targetRoom = gateRoom(*(u32*)(gate + 0x90));
-            s32 playerRoom = fn_8023DE58(playerIndex);
+            s32 playerRoom = GetPlayerRoom(playerIndex);
             if (playerRoom != targetRoom) continue;
         }
         if (fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
@@ -306,11 +306,11 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
                 fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && fn_8023513C(playerIndex)) continue;
             if (gateTransition(playerIndex, *(u32*)(gate + 0x90), gate + 0xc, gate + 0x238) &&
                 (*(s32*)(gate + 0x90) & 0x7f) == 4 && IsPlayerLinked(playerIndex)) {
-                s32 linkedRoom = fn_8023DE58(playerIndex);
+                s32 linkedRoom = GetPlayerRoom(playerIndex);
                 if (((GateRoomFlags*)fn_802D6A9C())->flag(linkedRoom) || fn_8022CAF8(playerIndex) == 4 || fn_8022CAF8(playerIndex) == 5) continue;
-                if (fn_8022BC38(GetPlayerLinkTargetIndex(playerIndex), fn_8023DE58(playerIndex), GetPlayerPosition(playerIndex))) {
+                if (fn_8022BC38(GetPlayerLinkTargetIndex(playerIndex), GetPlayerRoom(playerIndex), GetPlayerPosition(playerIndex))) {
                     fn_802381B8(GetPlayerLinkTargetIndex(playerIndex));
-                    fn_802348C4(GetPlayerLinkTargetIndex(playerIndex), fn_8023DE58(playerIndex), GetPlayerPosition(playerIndex));
+                    fn_802348C4(GetPlayerLinkTargetIndex(playerIndex), GetPlayerRoom(playerIndex), GetPlayerPosition(playerIndex));
                 }
             }
         } else {
@@ -447,7 +447,7 @@ extern "C" void fn_80227F50(void* this_) {
     } else if(((*(s32*)(p+0x90))&0x7f)==0x24) {
         for(s32 j=0;j<4;j++) {
             if(*((u8*)lbl_8053AAF8+0x7e) && !fn_8022C8EC(j)) {
-                if(fn_8023DE58(j)!=gateRoom((*(u32*)(p+0x90)))) continue;
+                if(GetPlayerRoom(j)!=gateRoom((*(u32*)(p+0x90)))) continue;
             }
             playerBox.x0=x0; playerBox.y0=y0; playerBox.x1=x1; playerBox.y1=y1;
             if(((f32*)GetPlayerPosition(j))[1]>(*(f32*)(p+0x10))) {
@@ -486,7 +486,7 @@ extern "C" void fn_80227F50(void* this_) {
     if(kind==0x18) { if((*(f32*)(actor+0x3c))>=0.0f) goto done; }
 
     if((*(u32*)(actor+0x1a0))==0x424f4d45) {
-        fn_8023DE58((*(u32*)(actor+0x90))&15);
+        GetPlayerRoom((*(u32*)(actor+0x90))&15);
         u8 same;
         if((*(s32*)(actor+0x230))==1 || gateVelocitySame(actor)) same=1; else same=0;
         if(same==1) return;

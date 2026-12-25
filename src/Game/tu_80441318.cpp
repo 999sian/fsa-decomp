@@ -76,7 +76,7 @@ extern "C" u8* lbl_8053AD78;
 extern "C" u8 lbl_80529DEC[];
 extern "C" s32 lbl_8053A160;
 extern "C" u8 fn_802DCD0C(void);
-extern "C" s32 fn_8023DE58(s32 n);
+extern "C" s32 GetPlayerRoom(s32 n);
 extern "C" s32 Game_CountActivePlayers(u8* p);
 extern "C" void __ptmf_scall(void* obj, s32 off);
 extern "C" PMF80441490 lbl_804B19BC[3] = {
@@ -99,12 +99,12 @@ extern "C" void fn_80441490(u8* param_1) {
         halfW = (int)(uVar2 - 0x16d) / 2;
         halfH = (int)(uVar3 - 0x105) / 2;
         if (*(s32*)(lbl_80529DEC + 0x1a8) >= 0 && *(s32*)(lbl_80529DEC + 0x1a8) < 4) {
-            if (fn_8023DE58(*(s32*)(lbl_80529DEC + 0x1a8)) >= 8) {
+            if (GetPlayerRoom(*(s32*)(lbl_80529DEC + 0x1a8)) >= 8) {
                 *(s32*)(param_1 + 4) = *(s32*)(lbl_80529DEC + 0x1a8);
             }
         } else if (*(s32*)(lbl_80529DEC + 0x1a8) == 4) {
             for (i = 0; i < 4; i++) {
-                if ((*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) != 0 && fn_8023DE58(i) >= 8) {
+                if ((*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) != 0 && GetPlayerRoom(i) >= 8) {
                     count++;
                 }
             }

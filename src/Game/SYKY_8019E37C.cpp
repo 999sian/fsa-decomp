@@ -422,7 +422,7 @@ extern "C" void fn_8019EE74(u8* actor) {
 }
 
 extern "C" void fn_80239914(void*,s32,s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
@@ -482,7 +482,7 @@ extern "C" void fn_8019F3AC(u8* p) {
  switch((*(s32*)(p+0x230))){
  case 0:{
    count=0;
-   for(i=0;i<4;i++){s32 room=(*(s32*)(p+4));if(room!=fn_8023DE58(i)){count=1;break;}}
+   for(i=0;i<4;i++){s32 room=(*(s32*)(p+4));if(room!=GetPlayerRoom(i)){count=1;break;}}
    if(count){
      fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
      (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
@@ -546,7 +546,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    box=*(JGeometry::TBox2<f32>*)(p+0x70);box.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
    fn_80239914(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)));
    (*(JGeometry::TVec3<f32>*)(p+0xc)).set(spawn);
-   for(i=0,count=0;i<4;i++)if(Player_IsEnabled(i) && fn_8023DE58(i)<8)count=1;
+   for(i=0,count=0;i<4;i++)if(Player_IsEnabled(i) && GetPlayerRoom(i)<8)count=1;
    if(!count){
      u8* mgr=(u8*)fn_802D6A9C();
      camera=*(JGeometry::TBox2<f32>*)(mgr+0xcc);
@@ -609,14 +609,14 @@ extern "C" void fn_8019F3AC(u8* p) {
    if((*(s32*)(p+0x24c))>50){
      (*(s32*)(p+0x24c))=51;
      if((*(s32*)(p+0x2ac))<0){for(int i=0;i<4;i++)if(!fn_8022F478(i)){(*(s32*)(p+0x2ac))=i;break;}}
-     fn_8022FE80((*(s32*)(p+0x2ac)),fn_8023DE58((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
+     fn_8022FE80((*(s32*)(p+0x2ac)),GetPlayerRoom((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
      if((*(s32*)(p+0x2ac))==Talk_GetRequestingPlayer((*(s32*)(p+0x198)))){
        s32 player=(*(s32*)(p+0x2ac));s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy4=marker;
        fn_8038AD24(player,0x337,handle,room,&copy4,2);(*(s32*)(p+0x230))=5;
      }
    }break;
  case 5:
-   fn_8022FE80((*(s32*)(p+0x2ac)),fn_8023DE58((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
+   fn_8022FE80((*(s32*)(p+0x2ac)),GetPlayerRoom((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
    if(fn_803865B8((*(s32*)(p+0x2ac))) && fn_80384C58((*(s32*)(p+0x2ac)),(*(s32*)(p+0x198)))){
      fn_801F6884(GetActorPool());
      for(int i=0;i<4;i++)if(!IsPlayerLinked(i))fn_802372F8(i,((SykySavedPlayers*)p)->movement[i],((SykySavedPlayers*)p)->mode[i]);

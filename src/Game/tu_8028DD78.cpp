@@ -141,7 +141,7 @@ extern "C" void fn_8028E1E8(void) {
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(u8*, s32, s32);
 extern "C" u8 fn_8023EA28(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_802381B8(s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_802300EC(s32);
@@ -306,7 +306,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             if (GetPlayerPosition(i)[2] > 0.0f && !fn_8023EA28(i)) {
                 return;
             }
-            if (!rasnSameRoom(fn_8023DE58(i), *(s32*)(this_ + 4))) {
+            if (!rasnSameRoom(GetPlayerRoom(i), *(s32*)(this_ + 4))) {
                 return;
             }
             if (rasnPosInBox(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i), box)) {
@@ -328,7 +328,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 if (GetPlayerPosition(i)[2] > 0.0f && !fn_8023EA28(i)) {
                     return;
                 }
-                if (!rasnSameRoom(fn_8023DE58(i), *(s32*)(this_ + 4))) {
+                if (!rasnSameRoom(GetPlayerRoom(i), *(s32*)(this_ + 4))) {
                     return;
                 }
                 if (rasnPosInBox(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i), box) && !fn_8022F478(i)) {
@@ -429,7 +429,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     fn_8022E088(i, 1, &dir);
                     break;
                 }
-                if (rasnKind(this_) >= 4 && fn_802265DC(&dir, fn_8023DE58(i), 1)) {
+                if (rasnKind(this_) >= 4 && fn_802265DC(&dir, GetPlayerRoom(i), 1)) {
                     cur.set(old.x, old.y, old.z);
                 }
                 fn_802303FC(i, &cur, *(s32*)(this_ + 0x268));

@@ -31,7 +31,7 @@ extern "C" TkraG* fn_802D6A9C(void);
 extern "C" bool IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, JGeometry::TVec3f*, u32, s32, s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 fn_8023077C(void);
@@ -161,32 +161,32 @@ extern "C" u8 fn_802EB314(char* chest) {
                         if (*(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER) == GetPlayerLinkTargetIndex(playerIndex)) {
                             if (playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
                                 spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (spawnParam = *(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits);
-                                playerRoom = fn_8023DE58(playerIndex);
+                                playerRoom = GetPlayerRoom(playerIndex);
                                 Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                             } else {
                                 spawnParam = 0x10000000 + (spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (*(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits));
-                                playerRoom = fn_8023DE58(playerIndex);
+                                playerRoom = GetPlayerRoom(playerIndex);
                                 Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                             }
                         }
                     } else if (playerIndex == *(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER)) {
                         if (playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
                             spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (spawnParam = *(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits);
-                            playerRoom = fn_8023DE58(playerIndex);
+                            playerRoom = GetPlayerRoom(playerIndex);
                             Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                         } else {
                             spawnParam = 0x10000000 + (spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (*(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits));
-                            playerRoom = fn_8023DE58(playerIndex);
+                            playerRoom = GetPlayerRoom(playerIndex);
                             Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                         }
                     }
                 } else {
                     openingPlayer = *(s32*)(chest + TKRARewardFields::OPENING_PLAYER);
                     if (playerIndex == openingPlayer) {
-                        playerRoom = fn_8023DE58(playerIndex);
+                        playerRoom = GetPlayerRoom(playerIndex);
                         Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, ((u32)openingPlayer << 26) + (rewardId + recipientBits), -1, -1);
                     } else {
-                        playerRoom = fn_8023DE58(playerIndex);
+                        playerRoom = GetPlayerRoom(playerIndex);
                         spawnParam = 0x10000000 + (spawnParam = ((u32)openingPlayer << 26) + (rewardId + recipientBits));
                         Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                     }
@@ -195,12 +195,12 @@ extern "C" u8 fn_802EB314(char* chest) {
                 if ((u8)IsPlayerLinked(playerIndex) == 1 && *(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER) == GetPlayerLinkTargetIndex(playerIndex)) {
                     if (playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
                         spawnParam = 0x800000 + (spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (*(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits));
-                        playerRoom = fn_8023DE58(playerIndex);
+                        playerRoom = GetPlayerRoom(playerIndex);
                         Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                     }
                 } else if (playerIndex == *(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER) && playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
                     spawnParam = 0x800000 + (spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (*(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits));
-                    playerRoom = fn_8023DE58(playerIndex);
+                    playerRoom = GetPlayerRoom(playerIndex);
                     Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                 }
             }
@@ -259,7 +259,7 @@ extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" u32 fn_80309D6C(void*, s32, u32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, JGeometry::TVec3f*, u32, s32, s32);
 extern char* lbl_8053AB10;
 extern void* lbl_8053AD30;
@@ -297,7 +297,7 @@ inline s32 tkraSpawnItem(char* p, s32 player, u32 bits, JGeometry::TVec3f* pos) 
     u32 param;
     s32 room;
     param = *(u32*)(p + 0x234) + (param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + bits);
-    room = fn_8023DE58(player);
+    room = GetPlayerRoom(player);
     return Actor_CreateByID(GetActorPool(), 'IMUP', room, pos, param, -1, -1);
 }
 
@@ -394,7 +394,7 @@ extern "C" void fn_802EB90C(TkraChest* this_) {
                 s32 room;
                 u32 param;
                 param = chest->reward + (param = (*(u32*)&chest->recipient << 26) + 0x80000000 + playerBits);
-                room = fn_8023DE58(i);
+                room = GetPlayerRoom(i);
                 ((TkraChest*)messageSlot)->messages[0] = Actor_CreateByID(GetActorPool(), 'IMUP', room, &messagePos, param, -1, -1);
             }
         }

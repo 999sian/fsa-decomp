@@ -24,7 +24,7 @@ extern "C" u8 fn_802D46D8(void* cfg, s32 index, u32 bit, u8 set);
 extern "C" u8 fn_8022C8EC(s32 a);
 extern "C" void fn_8030C4A0(u8* p, f32* in, u8 flag, f32* out);
 extern "C" u8 fn_80303750(s32 a);
-extern "C" s32 fn_8023DE58(s32 x);
+extern "C" s32 GetPlayerRoom(s32 x);
 extern "C" u8 fn_80390818(void* p);
 extern u8 gSaveSlots[];
 #include "JSystem/JGeometry/Vec.h"
@@ -905,7 +905,7 @@ inf=&lbl_8053AD78->p8->inf;
 e=(char*)inf+inf->size+8+inf->entries[textIndex].offset;
         u8 hit;
         if (e[0]==0x1a && e[2]==2 && e[4]==0x1f) hit=1;
-        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)lbl_8053AD78)[0xed]==0 && Game_CountActivePlayers(lbl_8053AAF8)>=2 && fn_8023DE58(fn_8022EA0C(q))>=8) {
+        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)lbl_8053AD78)[0xed]==0 && Game_CountActivePlayers(lbl_8053AAF8)>=2 && GetPlayerRoom(fn_8022EA0C(q))>=8) {
             ((u8*)lbl_8053AD78)[0xed]=hit=1;
             *(s32*)((u8*)lbl_8053AD78+0x110)=q;
             ((u8*)lbl_8053AD78)[0xee]=e[5];
@@ -2366,7 +2366,7 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
     bool hit;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) {
         hit = true;
-    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)lbl_8053AD78)[0xed] == 0 && Game_CountActivePlayers(lbl_8053AAF8) >= 2 && fn_8023DE58(fn_8022EA0C(q)) >= 8) {
+    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)lbl_8053AD78)[0xed] == 0 && Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(q)) >= 8) {
         ((u8*)lbl_8053AD78)[0xed] = 1;
         *(s32*)((u8*)lbl_8053AD78 + 0x110) = q;
         ((u8*)lbl_8053AD78)[0xee] = e[5];
@@ -2905,7 +2905,7 @@ static inline u8 isPartyMessage(s32 p, u32 id) {
     char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) return 1;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)lbl_8053AD78)[0xed] == 0 &&
-        Game_CountActivePlayers(lbl_8053AAF8) >= 2 && fn_8023DE58(fn_8022EA0C(q)) >= 8) {
+        Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(q)) >= 8) {
         ((u8*)lbl_8053AD78)[0xed] = 1;
         *(s32*)((u8*)lbl_8053AD78 + 0x110) = q;
         ((u8*)lbl_8053AD78)[0xee] = e[5];
@@ -3162,7 +3162,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                     }
                 } else if (t == 0x2e) {
                     if (player >= 1 && player <= 4 && hasPlayerBit(lbl_8053AAF8, player - 1) &&
-                        playerModeBits(lbl_8053AAF8, player - 1) == 1 && fn_8023DE58(player - 1) >= 8) {
+                        playerModeBits(lbl_8053AAF8, player - 1) == 1 && GetPlayerRoom(player - 1) >= 8) {
                         fn_80230E1C(player - 1, 0);
                     }
                 }

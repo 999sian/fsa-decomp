@@ -101,7 +101,7 @@ extern "C" void __construct_array(void* node, void (*cb)(), int c, int d, int e)
 void fn_8003B2CC();
 void fn_801EAD68(void* sub);
 void fn_801F7F58(void* mgr, Actor* a, u32 b, u32 c, f32 d);
-int fn_8023DE58(u32 x);
+int GetPlayerRoom(u32 x);
 void fn_801F84C4(void* mgr, Actor* a);
 u32 fn_801F2DB4(Actor* a, u32 b, u32 c, void* buf);
 s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f);
@@ -1214,7 +1214,7 @@ extern "C" void fn_801F35AC(Actor* a) {
 /* --- 0x801F329C: actor-kind match test ------------------------------------- */
 extern "C" u32 fn_801F329C(Actor* a, u32 x) {
     u32 r = 0;
-    if (fn_8023DE58(x) < 8) {
+    if (GetPlayerRoom(x) < 8) {
         if ((s32)a->field_04 == 8) {
             r = 1;
         }
@@ -1366,12 +1366,12 @@ extern "C" void fn_801F4694(const Actor* a) {
 extern "C" u32 fn_801F320C(const Actor* a, u32 x) {
     s32 id = a->field_04;
     u32 r = 0;
-    s32 k = fn_8023DE58(x);
+    s32 k = GetPlayerRoom(x);
     if (k == id) {
         goto hit;
     }
     u8 ok = 0;
-    if (fn_8023DE58(x) < 8) {
+    if (GetPlayerRoom(x) < 8) {
         if ((s32)a->field_04 == 8) {
             ok = 1;
         }
@@ -1414,7 +1414,7 @@ extern "C" void fn_801F32F4(Actor* a) {
     u32 i;
     for (i = 0; (s32)i < 4; i++) {
         ok = 0;
-        if (fn_8023DE58(i) < 8) {
+        if (GetPlayerRoom(i) < 8) {
             if ((s32)a->field_04 == 8) {
                 ok = 1;
             }
@@ -1579,7 +1579,7 @@ void Actor::v04() {
                 continue;
             }
             id = field_04;
-            if (id != (s32)fn_8023DE58(i)) {
+            if (id != (s32)GetPlayerRoom(i)) {
                 continue;
             }
             if (v04Overlap(rect, (const f32*)GetPlayerPosition(i))) {
@@ -1848,7 +1848,7 @@ extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, void* d) {
             f32 v[3];
             f32 out[2];
             u8 ok = 0;
-            if (fn_8023DE58(i) < 8 && (s32)a->field_04 == 8) {
+            if (GetPlayerRoom(i) < 8 && (s32)a->field_04 == 8) {
                 ok = 1;
             }
             if (ok) {
@@ -2059,7 +2059,7 @@ inline f32 blkSqrt(f32 x) {
 static inline u8 ee8f4_eq(s32 a, s32 b) { return a == b; }
 static inline u8 ee8f4_t(Actor* a, s32 i) {
     u8 t = 0;
-    if (fn_8023DE58(i) < 8 && (s32)a->field_04 == 8) {
+    if (GetPlayerRoom(i) < 8 && (s32)a->field_04 == 8) {
         t = 1;
     }
     return t;
@@ -2089,7 +2089,7 @@ extern "C" void fn_801EE558(Actor* actor, Vec* outDirection, f32* outDistance, i
         if (Player_IsEnabled(player)) { // is playing
             bool sameArea = false;
             // An actor in room 8 also sees players in the rooms before it.
-            if (ee8f4_eq(fn_8023DE58(player), (s32)actor->mRoom) || ee8f4_t(actor, player)) {
+            if (ee8f4_eq(GetPlayerRoom(player), (s32)actor->mRoom) || ee8f4_t(actor, player)) {
                 sameArea = true;
             }
             // Skip players who are linked behind another, out of health, or in the middle of a leap.
@@ -2331,7 +2331,7 @@ extern "C" void fn_801EE8F4(Actor* a, Vec* outDir, f32* outLen, s32 n) {
             i = n - 1;
         }
         if (Player_IsEnabled(i)) {
-s32 id = (s32)a->field_04; u8 same = 0; if (ee8f4_eq(fn_8023DE58(i), id) || ee8f4_t(a, i)) { same = 1; }
+s32 id = (s32)a->field_04; u8 same = 0; if (ee8f4_eq(GetPlayerRoom(i), id) || ee8f4_t(a, i)) { same = 1; }
             if (same && !fn_80230188(i) && !fn_8022DCD8(i) && !fn_8022F478(i) &&
                 !fn_80236B50(i) && !fn_8022D534(i)) {
                 Vec d;
@@ -2450,11 +2450,11 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
 
         if (i < 0) break;
         cls = 0;
-        if (fn_8023DE58(i) < 8 && (s32)a->field_04 == 8) {
+        if (GetPlayerRoom(i) < 8 && (s32)a->field_04 == 8) {
             cls = 2;
         } else {
             s32 room = a->field_04;
-            if (room == fn_8023DE58(i)) {
+            if (room == GetPlayerRoom(i)) {
                 cls = 1;
             }
         }
@@ -2470,7 +2470,7 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
             dx = a->field_0C.x - ((f32*)GetPlayerPosition(i))[0];
             dy = a->field_0C.y - ((f32*)GetPlayerPosition(i))[1];
         } else {
-            Rect box = ((Mgr*)fn_802D6A9C())->rect(fn_8023DE58(i));
+            Rect box = ((Mgr*)fn_802D6A9C())->rect(GetPlayerRoom(i));
             dx = a->field_0C.x - (((f32*)GetPlayerPosition(i))[0] - box.x);
             dy = a->field_0C.y - (((f32*)GetPlayerPosition(i))[1] - box.y);
         }

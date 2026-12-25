@@ -741,7 +741,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" void fn_8022CA6C(s32 a, s32 b, s32 c);
 extern "C" u8 fn_802317F0(s32 a, u32 b, void* c, void* d, s32 e);
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022DCD8(s32 i);
 extern "C" s32 fn_80237774(s32 i);
@@ -1114,7 +1114,7 @@ extern "C" void fn_80196208(char* this_, s32 mode) {
     for (i = 0; i < 4; i++) {
         if (!Player_IsEnabled(i)) continue;
         s32 room = *(s32*)(this_ + 4);
-        if (room != fn_8023DE58(i)) continue;
+        if (room != GetPlayerRoom(i)) continue;
         if (fn_80230188(i)) continue;
         if (fn_8022DCD8(i)) continue;
         if ((mode == 0 && fn_80237774(i) >= best) || (mode == 1 && fn_80236228(i) >= best)) {

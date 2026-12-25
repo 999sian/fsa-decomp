@@ -77,7 +77,7 @@ extern "C" void fn_80349B14(void)
 {
 }
 
-extern "C" s32 fn_8023DE58(s32 x);
+extern "C" s32 GetPlayerRoom(s32 x);
 extern "C" u8 IsPlayerLinked(s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 a);
 extern "C" void Actor_PlaySound(void* a, s32 code, s32 z);
@@ -144,7 +144,7 @@ struct FobeGroup : public Actor {
 extern "C" void fn_80349B18(FobeGroup* self) {
 	if (self->mState != 0 && self->mState != 4) {
 		self->mAngle += 0x222;
-		if (self->mTarget >= 0 && fn_8023DE58(self->mTarget) >= 8) {
+		if (self->mTarget >= 0 && GetPlayerRoom(self->mTarget) >= 8) {
 			self->mIsLeaving = 1;
 		}
 		if (self->mTarget < 0) {

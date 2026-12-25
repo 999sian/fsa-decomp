@@ -76,7 +76,7 @@ s32 fn_801F2718(void*, u32);
 void Actor_PlaySound(void*, s32, s32);
 void* SpawnParticleEffect(void* a, void* pos, s32 kind, s32 b, s32 c, s32 d, void* e, s32 f, f32 scale);
 u8 fn_800FE3EC(void*, s32, void*, s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 s32 fn_8022EA0C(s32);
 u8 fn_80230188(s32);
 u8 fn_8022DCD8(s32);
@@ -455,7 +455,7 @@ extern "C" void fn_801B29EC(u8* p) {
         for (i = 0; i < 4; i++) {
             if (Player_IsEnabled(i)) {
                 s32 who = *(s32*)(p + 0x4);
-                if (who == fn_8023DE58(i) && i == fn_8022EA0C(i) && !fn_80230188(i) && !fn_8022DCD8(i) && !fn_80236B50(i) &&
+                if (who == GetPlayerRoom(i) && i == fn_8022EA0C(i) && !fn_80230188(i) && !fn_8022DCD8(i) && !fn_80236B50(i) &&
                     !fn_8022D534(i)) {
                     f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
                     f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);

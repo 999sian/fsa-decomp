@@ -74,7 +74,7 @@ extern "C" void fn_8022CB94(int);
 extern "C" void fn_8022DF48(int);
 extern "C" void* GetPlayerPosition(int);
 extern "C" void fn_8022E088(int, int, JGeometry::TVec2<f32>*);
-extern "C" int fn_8023DE58(int);
+extern "C" int GetPlayerRoom(int);
 extern "C" const f32 lbl_80542230, lbl_80542234;
 struct FsaVirtBase {
     virtual void v00();
@@ -123,7 +123,7 @@ static inline BOOL platformContains(const f32* bounds, const JGeometry::TVec3<f3
 }
 
 static inline u8 platformHasPlayer(u8* p, int player, int room) {
-    int actualRoom = fn_8023DE58(player);
+    int actualRoom = GetPlayerRoom(player);
     if (actualRoom != room) return 0;
     for (int j = 0; j < 8; ++j) {
         JGeometry::TVec3<f32> point;
@@ -267,7 +267,7 @@ extern "C" void fn_8022CB94(int);
 extern "C" void fn_8022DF48(int);
 extern "C" void* GetPlayerPosition(int);
 extern "C" void fn_8022E088(int, int, JGeometry::TVec2<f32>*);
-extern "C" int fn_8023DE58(int);
+extern "C" int GetPlayerRoom(int);
 
 
 extern "C" void fn_8033F0E8(u8* this_) {

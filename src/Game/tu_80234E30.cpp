@@ -1571,7 +1571,7 @@ u16 GetPlayerOffsetScreenX(int player, int viewer) {
     return GetWorldPosScreenX(*(JGeometry::TVec3<f32>*)getPosPtr(player) + *getOffsPtr(player), viewer);
 }
 
-int fn_8023DE58(int idx) {
+int GetPlayerRoom(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(idx)) return *(int*)((char*)lbl_8053AC90->players[idx] + 0x3b4);
     return 0;

@@ -297,7 +297,7 @@ extern "C" void bph2_advanceAnim(char* this_);
 extern "C" void Sound_StartBgm(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_8022ADE4(void);
 extern "C" bool Player_IsEnabled(s32 idx);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" bool fn_8022F478(s32 idx);
 extern "C" bool fn_80230188(s32 idx);
 extern "C" void fn_8023061C(s32 idx, s32 p);
@@ -652,7 +652,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         }
         if (lbl_8053E0F8 != *(f32*)(this_ + 0x284) && *(s32*)(this_ + 0x244) == 0) {
             for (int i = 0; i < 4; i++) {
-                if (Player_IsEnabled(i) && fn_8015461C(this_) == fn_8023DE58(i) && !fn_8022F478(i) && !fn_80230188(i)) {
+                if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i) && !fn_8022F478(i) && !fn_80230188(i)) {
                     f32 dx = *(f32*)(this_ + 0x2d0) - GetPlayerPosition(i)[0];
                     dy = *(f32*)(this_ + 0x2d4) - GetPlayerPosition(i)[1];
                     if (fn_80154378(dx * dx + dy * dy) < lbl_8053E0FC) {
@@ -792,7 +792,7 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 9:
         if (*(u8*)(this_ + 0x27a) == 0) break;
         if (*(s32*)(this_ + 0x254) >= 0 && Player_IsEnabled(*(s32*)(this_ + 0x254)) &&
-            fn_8015461C(this_) == fn_8023DE58(*(s32*)(this_ + 0x254))) {
+            fn_8015461C(this_) == GetPlayerRoom(*(s32*)(this_ + 0x254))) {
             *(s32*)(this_ + 0x230) = 0x12;
             break;
         }
@@ -812,7 +812,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x230) = 0xb;
     case 0xb:
         if (*(s32*)(this_ + 0x27c) >= 0) {
-            if (Player_IsEnabled(*(s32*)(this_ + 0x27c)) && fn_8015461C(this_) == fn_8023DE58(*(s32*)(this_ + 0x27c))) {
+            if (Player_IsEnabled(*(s32*)(this_ + 0x27c)) && fn_8015461C(this_) == GetPlayerRoom(*(s32*)(this_ + 0x27c))) {
                 fn_8018E8C0((f32*)(this_ + 0x2dc), GetPlayerPosition(*(s32*)(this_ + 0x27c)));
             } else {
                 *(s32*)(this_ + 0x27c) = -1;
@@ -924,7 +924,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(f32*)(this_ + 0x2ac) = 0.0f;
         *(f32*)(this_ + 0x2b0) = 0.0f;
         if (*(s32*)(this_ + 0x254) >= 0 && Player_IsEnabled(*(s32*)(this_ + 0x254)) &&
-            fn_8015461C(this_) == fn_8023DE58(*(s32*)(this_ + 0x254))) {
+            fn_8015461C(this_) == GetPlayerRoom(*(s32*)(this_ + 0x254))) {
             *(s32*)(this_ + 0x230) = 0x13;
             break;
         }
@@ -932,7 +932,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         break;
     case 0x13:
         if (*(s32*)(this_ + 0x254) >= 0 && Player_IsEnabled(*(s32*)(this_ + 0x254)) &&
-            fn_8015461C(this_) == fn_8023DE58(*(s32*)(this_ + 0x254))) {
+            fn_8015461C(this_) == GetPlayerRoom(*(s32*)(this_ + 0x254))) {
             f32 dx = GetPlayerPosition(*(s32*)(this_ + 0x254))[0] - *(f32*)(this_ + 0xc);
             dy = (GetPlayerPosition(*(s32*)(this_ + 0x254))[1] - lbl_8053E120) - *(f32*)(this_ + 0x10);
             if (fn_80154378(dx * dx + dy * dy) > lbl_8053E0CC) {
@@ -956,7 +956,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         break;
     case 0x14:
         if (*(s32*)(this_ + 0x254) >= 0 && Player_IsEnabled(*(s32*)(this_ + 0x254)) &&
-            fn_8015461C(this_) == fn_8023DE58(*(s32*)(this_ + 0x254))) {
+            fn_8015461C(this_) == GetPlayerRoom(*(s32*)(this_ + 0x254))) {
             fn_8018E8C0((f32*)(this_ + 0x2c4), GetPlayerPosition(*(s32*)(this_ + 0x254)));
         }
         *(f32*)(this_ + 0x2ac) = 0.0f;
@@ -991,7 +991,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 }
                 fn_80230498(*(s32*)(this_ + 0x254), this_ + 0x2c4, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
                 for (int i = 0; i < 4; i++) {
-                    if (Player_IsEnabled(i) && fn_8015461C(this_) == fn_8023DE58(i) && IsPlayerLinked(i) &&
+                    if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i) && IsPlayerLinked(i) &&
                         *(s32*)(this_ + 0x254) == GetPlayerLinkTargetIndex(i)) {
                         fn_8018E8C0(&sp38.x, GetPlayerPosition(i));
                         ApproachClamped(&sp38.x, sp44.x, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
@@ -1120,7 +1120,7 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0x1a:
         fn_8018E8C0((f32*)(this_ + 0xc), (f32*)(this_ + 0x2a0));
         if (lbl_80539FCC < 0) break;
-        if (fn_8015461C(this_) != fn_8023DE58(lbl_80539FCC)) break;
+        if (fn_8015461C(this_) != GetPlayerRoom(lbl_80539FCC)) break;
         if (fn_8022D75C(lbl_80539FCC) == 1) break;
         *(s32*)(this_ + 0x244) = 0x384;
         *(s32*)(this_ + 0x258) = 3;
@@ -1329,7 +1329,7 @@ extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" void fn_8022ADCC(void);
 extern void* lbl_804A1E50[];
 extern "C" bool Player_IsEnabled(s32 idx);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" bool fn_8022F478(s32 idx);
 extern "C" bool fn_80230188(s32 idx);
 extern "C" void fn_8023061C(s32 idx, s32 p);
@@ -1403,7 +1403,7 @@ extern "C" s32 fn_8018DA6C(char* this_) {
         isRoomSwitchSet(fn_802D6A9C(), (void*)((*(u32*)(this_ + 0x90) >> 22) & 0x1f)) &&
         isRoomSwitchSet(fn_802D6A9C(), (void*)(*(u32*)(this_ + 0x90) >> 27))) {
         for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && (v = *(s32*)(this_ + 0x4), v == fn_8023DE58(i)) && !fn_8022F478(i) &&
+            if (Player_IsEnabled(i) && (v = *(s32*)(this_ + 0x4), v == GetPlayerRoom(i)) && !fn_8022F478(i) &&
                 fn_80230188(i) && *(u8*)(this_ + 0x29c) == 1) {
                 fn_8023061C(i, 0);
                 *(u8*)(this_ + 0x29c) = 0;
@@ -1481,7 +1481,7 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
             continue;
         }
         room = *(s32*)(this_ + 4);
-        if (room != fn_8023DE58(player)) {
+        if (room != GetPlayerRoom(player)) {
             continue;
         }
         if (fn_80230188(player)) {

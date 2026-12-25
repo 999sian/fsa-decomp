@@ -317,7 +317,7 @@ extern "C" u8 fn_80336C44(Actor* a, s32 b, f32* c) {
 }
 #pragma opt_propagation reset
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 isSamePlayerGroup(s32 i, s32 b);
 extern "C" s32 fn_8022CAF8(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
@@ -332,7 +332,7 @@ extern "C" void fn_80336E08(Actor* self) {
     *(s32*)(p + 0x254) = 1;
     *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x24c));
     *(JGeometry::TVec3<f32>*)(p + 0x24) = *(JGeometry::TVec3<f32>*)(p + 0xc);
-    *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0x24c));
+    *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0x24c));
     for (i = 0; i < 4; i++) {
         *(s32*)(p + 0x2a0 + i * 4) = 0;
         *(s32*)(p + 0x2b0 + i * 4) = 0;

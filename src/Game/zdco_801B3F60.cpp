@@ -76,7 +76,7 @@ extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 fn_8022EA0C(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022DCD8(s32);
 extern "C" u8 fn_80236B50(s32);
@@ -174,7 +174,7 @@ extern "C" void fn_801B3FC4(u8* p) {
             for (; i < 4; i++) {
                 if (Player_IsEnabled(i) && i == fn_8022EA0C(i)) {
                     s32 room = *(s32*)(p + 0x4);
-                    if (room == fn_8023DE58(i) && !fn_80230188(i) &&
+                    if (room == GetPlayerRoom(i) && !fn_80230188(i) &&
                         !fn_8022DCD8(i) && !fn_80236B50(i) && !fn_8022D534(i)) {
                         f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
                         f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
@@ -333,7 +333,7 @@ activate:
             for (finalIndex = 0; finalIndex < 4; finalIndex++) {
                 if (Player_IsEnabled(finalIndex)) {
                     s32 room = *(s32*)(p + 0x4);
-                    if (room == fn_8023DE58(finalIndex)) fn_80236554(finalIndex, 0x20, 0);
+                    if (room == GetPlayerRoom(finalIndex)) fn_80236554(finalIndex, 0x20, 0);
                 }
             }
         }

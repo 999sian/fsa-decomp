@@ -103,7 +103,7 @@ static inline void slr4PlayEffect(void* actor, s32 effect) {
 static inline void* slr4FindActor(s32 id) {
     return ActorPool_GetByHandle(GetActorPool(), id);
 }
-extern "C" s32 fn_8023DE58(s32 a);
+extern "C" s32 GetPlayerRoom(s32 a);
 extern u8 lbl_80529DEC[];
 extern const f32 lbl_8053DB4C;
 extern const f32 lbl_8053DB00;
@@ -1101,7 +1101,7 @@ extern "C" void fn_80175024(void* this_) {
 }
 extern "C" void fn_801752D8(void* this_) {
     struct L {
-        static inline BOOL isRoom(s32 room) { return room == fn_8023DE58(0); }
+        static inline BOOL isRoom(s32 room) { return room == GetPlayerRoom(0); }
     };
     int n;
     s32 i;

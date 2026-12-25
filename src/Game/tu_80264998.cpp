@@ -10,7 +10,7 @@ extern "C" int fn_802486A0(void*);
 extern "C" int fn_80248778(void*);
 extern "C" int fn_80240888(void*);
 extern "C" unsigned char fn_8025F448(char* p);
-extern "C" int fn_8023DE58(int idx);
+extern "C" int GetPlayerRoom(int idx);
 extern "C" u16 getMapCellType(void*, s32);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 type, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
@@ -317,7 +317,7 @@ extern "C" void fn_80265DB0(char* p)
  }
  if(fn_8025F448(p)!=0) {
   int n=*(int*)(p+0xd70);
-  if(n<0 || fn_8023DE58(n)!=8) {
+  if(n<0 || GetPlayerRoom(n)!=8) {
    if(*(unsigned char*)(p+0xca1)>=8) {
     *(unsigned char*)(p+0xca1)-=8;return;
    }

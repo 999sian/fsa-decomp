@@ -273,7 +273,7 @@ extern const f32 lbl_8053EA5C;
 extern const f32 lbl_8053EA60;
 extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
 extern "C" u8 Player_IsEnabled(s32 id);
-extern "C" s32 fn_8023DE58(s32 id);
+extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" TlwpVec* GetPlayerPosition(s32 id);
 extern "C" void fn_80230498(s32 player, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
@@ -292,7 +292,7 @@ extern "C" void fn_801B5228(char* warpActor) {
         for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
             if (Player_IsEnabled(playerIndex)) {
                 actorRoom = *(s32*)(warpActor + 0x4);
-                if (actorRoom == fn_8023DE58(playerIndex)) {
+                if (actorRoom == GetPlayerRoom(playerIndex)) {
                     *(TlwpVec*)(captureCursor + 0x264) = *GetPlayerPosition(playerIndex);
                     if (playerIndex == 0) {
                         *(f32*)(captureCursor + 0x268) += lbl_8053EA2C;
@@ -330,7 +330,7 @@ extern "C" void fn_801B5228(char* warpActor) {
                 for (; playerIndex < 4; playerIndex++, arrivalCursor += 0xc) {
                     if (Player_IsEnabled(playerIndex)) {
                         actorRoom = *(s32*)(warpActor + 0x4);
-                        if (actorRoom == fn_8023DE58(playerIndex)) {
+                        if (actorRoom == GetPlayerRoom(playerIndex)) {
                             fn_80230498(playerIndex, (TlwpVec*)(arrivalCursor + 0x264), 0x3e, 0xff, -0x80, -0x80, 1);
                         }
                     }
@@ -352,7 +352,7 @@ extern "C" void fn_801B5228(char* warpActor) {
                 for (s32 playerIndex = 0; playerIndex < 4; playerIndex++, exitCursor += 0xc) {
                     if (Player_IsEnabled(playerIndex)) {
                         actorRoom = *(s32*)(warpActor + 0x4);
-                        if (actorRoom == fn_8023DE58(playerIndex)) {
+                        if (actorRoom == GetPlayerRoom(playerIndex)) {
                             ApproachClamped((f32*)(exitCursor + 0x26c), warpZ, lbl_8053EA28, *(f32*)(warpActor + 0x25c));
                             fn_80230498(playerIndex, (TlwpVec*)(exitCursor + 0x264), 0xb0, 0xff, -0x80, -0x80, 1);
                         }
@@ -511,7 +511,7 @@ extern "C" void fn_801B56A0(char* p) {
         for (; i < 4; i++, q += 0xc) {
             if (Player_IsEnabled(i)) {
                 room = *(s32*)(p + 4);
-                if (room == fn_8023DE58(i)) {
+                if (room == GetPlayerRoom(i)) {
                     *(TlwpVec*)(q + 0x264) = *GetPlayerPosition(i);
                     *(f32*)(q + 0x26c) = lbl_8053EA18;
                     if (GetPlayerLinkTargetIndex(i) < 0) fn_8022CA6C(i, 5, 0);
@@ -561,7 +561,7 @@ extern "C" void fn_801B56A0(char* p) {
         for (s32 i = 0; i < 4; i++, q += 0xc) {
             if (Player_IsEnabled(i)) {
                 room = *(s32*)(p + 4);
-                if (room == fn_8023DE58(i)) {
+                if (room == GetPlayerRoom(i)) {
                     if (i != 0) target.y -= lbl_8053EA6C;
                     ApproachClamped((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
                     ApproachClamped((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);

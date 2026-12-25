@@ -330,7 +330,7 @@ extern "C" u8 fn_80388CAC(s32,s32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" s32 fn_8023E10C(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_802DCD0C(void*);
 extern "C" void fn_801CD950(f32*,f32,f32);
 extern "C" void* GetPlayerPosition(s32);
@@ -455,7 +455,7 @@ extern "C" void fn_80109FA4(u8* p) {
    if(fn_802DCD0C(fn_802D6A9C())){fn_801096C8(p,9);break;}
    if(fn_8022D75C(player)){
       if(fn_8023E10C(player)==8){fn_801096C8(p,7);break;}
-      (*(s32*)(p+4))=fn_8023DE58(player);(*(u8*)(p+0x339))=0;fn_801096C8(p,10);break;
+      (*(s32*)(p+4))=GetPlayerRoom(player);(*(u8*)(p+0x339))=0;fn_801096C8(p,10);break;
    }
    angle2=0;anim2=0;unk2=0;distance2=lbl_8053C3E0;
    Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),&angle2,&anim2,&distance2,&unk2,player,2);
@@ -470,7 +470,7 @@ extern "C" void fn_80109FA4(u8* p) {
    break;}
  case 7:
    if((*(s32*)(p+0x300))<0) fn_801096C8(p,1);
-   if(!fn_8022D75C((*(s32*)(p+0x300))) && (*(s32*)(p+4))==fn_8023DE58((*(s32*)(p+0x300)))) fn_801096C8(p,8);
+   if(!fn_8022D75C((*(s32*)(p+0x300))) && (*(s32*)(p+4))==GetPlayerRoom((*(s32*)(p+0x300)))) fn_801096C8(p,8);
    break;
  case 8:
    if((*(s32*)(p+0x300))<0) fn_801096C8(p,1);
@@ -484,13 +484,13 @@ extern "C" void fn_80109FA4(u8* p) {
    }
    if(!fn_802DCD0C(fn_802D6A9C())) fn_801096C8(p,5);break;
  case 10:
-   (*(s32*)(p+4))=fn_8023DE58((*(s32*)(p+0x300)));
+   (*(s32*)(p+4))=GetPlayerRoom((*(s32*)(p+0x300)));
    if((*(s32*)(p+0x300))>=0){
      (*(u8*)(p+0x339))=0;pos10=*(JGeometry::TVec3<f32>*)GetPlayerPosition((*(s32*)(p+0x300)));(*(s32*)(p+0x98))=fn_80230CFC((*(s32*)(p+0x300)));
      switch((*(s32*)(p+0x98))){case 0:pos10.x-=lbl_8053C3EC;break;case 1:pos10.x+=lbl_8053C3EC;break;case 2:pos10.y-=lbl_8053C3EC;break;case 3:pos10.y+=lbl_8053C3EC;break;}
      (*(f32*)(p+0x330))=lbl_8053C3F0;
      player=fn_8023E10C((*(s32*)(p+0x300)));
-     s32 actual=fn_8023DE58((*(s32*)(p+0x300)));
+     s32 actual=GetPlayerRoom((*(s32*)(p+0x300)));
      if(actual==player) (*(JGeometry::TVec3<f32>*)(p+0xc)).set(pos10);
      else{fn_801CD950((f32*)(p+0xc),pos10.x,lbl_8053C3F4);fn_801CD950((f32*)(p+0x10),pos10.y,lbl_8053C3F4);}
    }

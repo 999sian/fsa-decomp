@@ -172,7 +172,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(void);
 extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
@@ -891,7 +891,7 @@ extern "C" void fn_8017C40C(char* this_) {
                         *(s32*)(this_ + 0x23c) = 0x64;
                         break;
                     }
-                    if (Player_IsEnabled(*(s32*)(this_ + 0x24c)) && ((room = *(s32*)(this_ + 4)), room == fn_8023DE58(*(s32*)(this_ + 0x24c))) &&
+                    if (Player_IsEnabled(*(s32*)(this_ + 0x24c)) && ((room = *(s32*)(this_ + 4)), room == GetPlayerRoom(*(s32*)(this_ + 0x24c))) &&
                         !fn_80230188(*(s32*)(this_ + 0x24c))) {
                         Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, 0, 0, 0, *(s32*)(this_ + 0x24c), 2);
                         *(u8*)(this_ + 0x2bb) = lbl_80539F88[*(s32*)(this_ + 0x24c)];

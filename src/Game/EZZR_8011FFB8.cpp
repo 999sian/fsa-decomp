@@ -279,7 +279,7 @@ extern "C" void DemoState_PauseClock(u8*);
 extern "C" void fn_8037AE00(void*);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" u8 fn_8022D75C(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80122804(void*);
 extern "C" void fn_80122548(void*);
 extern "C" s32 fn_801216D0(void*, s32);
@@ -508,7 +508,7 @@ extern "C" void fn_80120570(EZZR* p) {
         if (fn_8022D75C(fn_8012285C(p))) {
             break;
         }
-        if ((s32)p->field_04 != fn_8023DE58(fn_8012285C(p))) {
+        if ((s32)p->field_04 != GetPlayerRoom(fn_8012285C(p))) {
             break;
         }
         p->v25(10);
@@ -528,7 +528,7 @@ extern "C" void fn_80120570(EZZR* p) {
         }
         break;
     case 12:
-        p->field_04 = fn_8023DE58(fn_8012285C(p));
+        p->field_04 = GetPlayerRoom(fn_8012285C(p));
         if (!fn_8022D75C(fn_8012285C(p)) && fn_801216D0(p, fn_8012285C(p)) < 0) {
             p->v25(7);
             break;

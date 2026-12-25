@@ -16,7 +16,7 @@ extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_802B39E8(void);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void fn_801F0D20(void* this_, s32 a);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
@@ -97,7 +97,7 @@ static inline void BTBZ_setState(u8* this_, s32 s) {
 // Hits every player in this actor's room and flags them in the global player mask.
 static inline void BTBZ_hitPlayers(u8* this_) {
     for (s32 i = 0; i < 4; i++) {
-        if (*(s32*)(this_ + 4) == fn_8023DE58(i) && Player_IsEnabled(i) && !fn_80230188(i) &&
+        if (*(s32*)(this_ + 4) == GetPlayerRoom(i) && Player_IsEnabled(i) && !fn_80230188(i) &&
             !fn_8022F478(i) && !fn_80236D14(i)) {
             f32* pf = (f32*)GetPlayerPosition(i);
             f32 pos[2];

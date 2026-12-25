@@ -37,7 +37,7 @@ extern "C" s32 Actor_PlaySound(void* a, u32 code, u32 z);
 extern "C" s32 fn_80236228(s32 idx);
 extern "C" s32 fn_80237774(s32 idx);
 extern "C" u8 Player_IsEnabled(s32 idx);
-extern "C" s32 fn_8023DE58(s32 idx);
+extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" const f32 lbl_80541AD8;
 extern "C" const f32 lbl_80541AE8;
@@ -591,7 +591,7 @@ extern "C" void fn_80321200(char* p) {
             if (((u8*)(manager+0x131df))[room]==0) {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
-                    I6(p,4)=fn_8023DE58(I6(p,0xc8));
+                    I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
                 } else {
@@ -602,7 +602,7 @@ extern "C" void fn_80321200(char* p) {
             } else {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
-                    I6(p,4)=fn_8023DE58(I6(p,0xc8));
+                    I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
                 } else {
                     if(I6(p,0x26c)==0) {
@@ -627,7 +627,7 @@ extern "C" void fn_80321200(char* p) {
             if (((u8*)(manager+0x131df))[room]==0) {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
-                    I6(p,4)=fn_8023DE58(I6(p,0xc8));
+                    I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     I6(p,0x290)=(fn_80230CFC(I6(p,0xc8))&1)<<1;
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
                 } else {
@@ -638,7 +638,7 @@ extern "C" void fn_80321200(char* p) {
             } else {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
-                    I6(p,4)=fn_8023DE58(I6(p,0xc8));
+                    I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
                 } else {
                     if(I6(p,0x26c)==0) {
@@ -718,7 +718,7 @@ extern "C" void fn_80321200(char* p) {
         for(i=0;i<4;i++) {
             if(fn_8023A51C(i)==1) {
                 room=I6(p,4);
-                if(room==fn_8023DE58(i)) {
+                if(room==GetPlayerRoom(i)) {
                     JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)fn_8023A478(i);
                     f32 dx=pos->x-F6(p,0xc),dy=pos->y-F6(p,0x10);
                     f32 xx=dx*dx; f32 yy=dy*dy;
@@ -962,14 +962,14 @@ extern "C" void fn_80322BC4(char* p) {
     } else if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
         a = fn_80236228(*(s32*)(p + 0x23c));
         for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) == 1 && *(s32*)(p + 4) == fn_8023DE58(i) && !fn_80230188(i) && a < fn_80236228(i)) {
+            if (Player_IsEnabled(i) == 1 && *(s32*)(p + 4) == GetPlayerRoom(i) && !fn_80230188(i) && a < fn_80236228(i)) {
                 count++;
             }
         }
     } else {
         a = fn_80237774(*(s32*)(p + 0x23c));
         for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && *(s32*)(p + 4) == fn_8023DE58(i) && !fn_80230188(i) && a < fn_80237774(i)) {
+            if (Player_IsEnabled(i) && *(s32*)(p + 4) == GetPlayerRoom(i) && !fn_80230188(i) && a < fn_80237774(i)) {
                 count++;
             }
         }

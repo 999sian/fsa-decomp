@@ -40,7 +40,7 @@ inline s32 getDA4(char* p) {
 }
 
 extern "C" f32 lbl_80540088;
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" char* lbl_8053AAF8;
 extern "C" char lbl_804A6F38[];
 extern "C" char lbl_8049F140[];
@@ -2415,7 +2415,7 @@ inline void getTurnOwnerPlace(char* p, JGeometry::TVec3<f32>& pos, s32& room) {
         pos.x = src->x;
         pos.y = src->y;
         pos.z = src->z;
-        room = fn_8023DE58(fn_8022EA0C(S32(p, 0x4)));
+        room = GetPlayerRoom(fn_8022EA0C(S32(p, 0x4)));
     }
 }
 BOOL fn_80246464(char* p) {
@@ -2716,7 +2716,7 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
     s32 sharingCount = countSharing3(player);
     if (sharingCount > 1 && U8(player, 0x1216) != 1 && U8(player, 0xcfe) != 1 &&
         (U8(lbl_8053AAF8, 0x7e) == 0 || U8(player, 0xcfe) != 1)) {
-        s32 leaderRoom = fn_8023DE58(fn_8022EA0C(S32(player, 4)));
+        s32 leaderRoom = GetPlayerRoom(fn_8022EA0C(S32(player, 4)));
         u8 (*roomData)[0x10000] = (u8(*)[0x10000])fn_802D6A9C();
         if (roomData[1][leaderRoom + 0x31df] != 0 && formation != 4) {
             formation = 5;
@@ -2748,10 +2748,10 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
                 s32 linkIndex = linkIdx(player);
                 if (linkIndex != 0) {
                     f32* leaderPosition = GetPlayerPosition(fn_8022EA0C(S32(player, 4)));
-                    s32 targetRoom = fn_8023DE58(fn_8022EA0C(S32(player, 4)));
+                    s32 targetRoom = GetPlayerRoom(fn_8022EA0C(S32(player, 4)));
                     if (!(u8)fn_8030B110(PTR(player, 0xbec), targetRoom, *(JGeometry::TVec3<f32>*)leaderPosition)) {
                         s32 previousRoom = S32(player, 0x3b4);
-                        S32(player, 0x3b4) = fn_8023DE58(fn_8022EA0C(S32(player, 4)));
+                        S32(player, 0x3b4) = GetPlayerRoom(fn_8022EA0C(S32(player, 4)));
                         S32(player, 0xce0) = previousRoom;
                         S32(player, 0xce4) = S32(player, 0x3b4);
                         if (S32(player, 0x3b4) >= 8 && previousRoom < 8) {
@@ -2856,7 +2856,7 @@ void fn_802520C0(char* player, s32* direction) {
             F32(player, TRANSITION_X) = leaderPosition[0];
             F32(player, TRANSITION_Y) = leaderPosition[1];
             F32(player, TRANSITION_Z) = leaderPosition[2];
-            S32(player, TRANSITION_ROOM) = fn_8023DE58(fn_8022EA0C(S32(player, TRANSITION_PLAYER_INDEX)));
+            S32(player, TRANSITION_ROOM) = GetPlayerRoom(fn_8022EA0C(S32(player, TRANSITION_PLAYER_INDEX)));
             F32(player, TRANSITION_PREVIOUS_X) = F32(player, TRANSITION_X);
             F32(player, TRANSITION_PREVIOUS_Y) = F32(player, TRANSITION_Y);
             F32(player, TRANSITION_PREVIOUS_Z) = F32(player, TRANSITION_Z);
@@ -2876,7 +2876,7 @@ void fn_802520C0(char* player, s32* direction) {
         F32(player, TRANSITION_X) = linkedPosition[0];
         F32(player, TRANSITION_Y) = linkedPosition[1];
         F32(player, TRANSITION_Z) = linkedPosition[2];
-        S32(player, TRANSITION_ROOM) = fn_8023DE58(S32(player, TRANSITION_LINK_TARGET));
+        S32(player, TRANSITION_ROOM) = GetPlayerRoom(S32(player, TRANSITION_LINK_TARGET));
         F32(player, TRANSITION_PREVIOUS_X) = F32(player, TRANSITION_X);
         F32(player, TRANSITION_PREVIOUS_Y) = F32(player, TRANSITION_Y);
         F32(player, TRANSITION_PREVIOUS_Z) = F32(player, TRANSITION_Z);
@@ -3574,7 +3574,7 @@ s32 fn_8024BB94(char* p) {
     return 0;
 }
 u8 fn_8023A51C(s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 JGeometry::TVec3<f32>* fn_8023A478(s32);
 inline s32 getRoom(char* p) { return S32(p, 0x3b4); }
 void fn_8024BBB8(char* p) {
@@ -3586,7 +3586,7 @@ void fn_8024BBB8(char* p) {
     }
     if (U8(p, 0xb9a) == 0 && U8(p, 0xcf0) == 0 && S32(p, 0x1240) != 0x3c && S32(p, 0x1244) != 0x3c) {
         for (s32 i = 0; i < 4; i++) {
-            if (!isSamePlayerGroup(S32(p, 0x4), i) && fn_8023A51C(i) && getRoom(p) == fn_8023DE58(i)) {
+            if (!isSamePlayerGroup(S32(p, 0x4), i) && fn_8023A51C(i) && getRoom(p) == GetPlayerRoom(i)) {
                 f32 range = 50.0f;
                 if (fn_8022B244()) {
                     range = 80.0f;
@@ -4356,7 +4356,7 @@ u8 fn_8024EE14(char* p) { return U8(p, 0x3d8); }
 u16 fn_8024EE1C(char* p) { return U16(p, 0x3c4); }
 extern u8 lbl_8053ACD8[4];
 s32 fn_8023E10C(s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 JGeometry::TVec3<f32>* fn_8023E214(s32);
 void fn_80402FBC(s32, JGeometry::TVec3<f32>);
 void fn_8024EE24(char* p) {
@@ -4384,7 +4384,7 @@ void fn_8024EE24(char* p) {
                 s32 idx = S32(p, 0x4);
                 fn_80402FBC(idx, *fn_8023E214(fn_8022EA0C(idx)));
             }
-        } else if (fn_8023DE58(fn_8022EA0C(S32(p, 0x4))) < 8) {
+        } else if (GetPlayerRoom(fn_8022EA0C(S32(p, 0x4))) < 8) {
             lbl_8053ACD8[S32(p, 0x4)] = 1;
         } else {
             lbl_8053ACD8[S32(p, 0x4)] = 0;

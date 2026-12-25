@@ -179,7 +179,7 @@ extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 fn_80122804(void*);
 extern "C" void fn_80122548(void*);
 extern "C" s32 fn_802DCD0C(void*);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_80122148(void*);
 extern "C" s32 fn_8022D75C(s32);
 extern "C" s32 fn_801216D0(void*, s32);
@@ -429,7 +429,7 @@ extern "C" void fn_80124EA4(u8* this_) {
             break;
         }
         if (!(u8)fn_8022D75C(fn_8012285C(this_))) {
-            if (*(s32*)(this_ + 4) == fn_8023DE58(fn_8012285C(this_))) {
+            if (*(s32*)(this_ + 4) == GetPlayerRoom(fn_8012285C(this_))) {
                 self->v1b(6);
             }
         }
@@ -449,7 +449,7 @@ extern "C" void fn_80124EA4(u8* this_) {
         }
         break;
     case 8:
-        *(s32*)(this_ + 4) = fn_8023DE58(fn_8012285C(this_));
+        *(s32*)(this_ + 4) = GetPlayerRoom(fn_8012285C(this_));
         fn_80122148(this_);
         if ((u8)fn_8022D75C(fn_8012285C(this_))) {
             break;

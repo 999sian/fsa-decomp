@@ -247,7 +247,7 @@ extern "C" void fn_8014AFB4(u8* bomb) {
 }
 
 extern "C" f32* fn_8023E7B0(s32 player);
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
 extern "C" void ApproachClamped(f32* p, f32 target, f32 rate, f32 max);
 extern "C" void fn_80230FD0(s32 player, s32 code);
@@ -372,7 +372,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                     *(f32*)(this_ + 0x14) += 8.0f;
                 }
             }
-            *(s32*)(this_ + 4) = fn_8023DE58(*(s32*)(this_ + 0xc8));
+            *(s32*)(this_ + 4) = GetPlayerRoom(*(s32*)(this_ + 0xc8));
             *(s32*)(this_ + 0x260) = *(s32*)(this_ + 0xc8);
         } else {
             ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));

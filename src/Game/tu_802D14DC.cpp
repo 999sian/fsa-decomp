@@ -66,7 +66,7 @@ extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" f32* fn_8023E7B0(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_8023BCD4(s32);
 extern "C" s32 fn_8023CB24(s32 holder);
 extern "C" s32 fn_8023CA88(s32 holder);
@@ -266,7 +266,7 @@ extern "C" void fn_802D1DB4(char* p) {
 }
 
 extern "C" f32* fn_8023E7B0(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_8023BCD4(s32);
 extern "C" u8 fn_801F2618(void*, s32, s32);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
@@ -315,7 +315,7 @@ extern "C" void fn_802D1FEC(void* this_) {
         *(f32*)(p + 0xc) = v[0];
         *(f32*)(p + 0x10) = v[1];
         *(f32*)(p + 0x14) = v[2];
-        *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0xc8));
+        *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0xc8));
         *(u8*)(p + 0x254) = fn_8023BCD4(*(s32*)(p + 0xc8));
         if (*(s32*)(p + 0x234) == 1) {
             *(s32*)(p + 0x250) -= 1;

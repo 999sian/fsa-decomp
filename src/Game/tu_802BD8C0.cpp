@@ -10,7 +10,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void fn_801F0D20(void*, s32);
 extern "C" void fn_80138B7C(void*);
 extern "C" f32* GetPlayerPosition(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_801F75B4(void*, s32, f32*);
 extern void* gSoundMgr;
 extern void* lbl_8053AAF8;
@@ -88,7 +88,7 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
         case 5: {
             bool playerInside = false;
             for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
-                if (rectContains(&trigger->mBounds, GetPlayerPosition(playerIndex)) == 1 && (s32)trigger->field_04 == fn_8023DE58(playerIndex)) {
+                if (rectContains(&trigger->mBounds, GetPlayerPosition(playerIndex)) == 1 && (s32)trigger->field_04 == GetPlayerRoom(playerIndex)) {
                     playerInside = true;
                 }
             }

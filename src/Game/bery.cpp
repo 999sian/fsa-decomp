@@ -374,7 +374,7 @@ extern "C" void fn_8038E0A0(BeryFull* this_) {
     }
 }
 
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" void fn_80239914(f32* box, s32 room, void* p);
@@ -438,7 +438,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             if (Game_CountActivePlayers(lbl_8053AAF8) > 1 && this_->mRoom >= 8) {
                 for (i = 0; i < 4; i++) {
                     n = this_->mRoom;
-                    if (n == (s32)fn_8023DE58(i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
+                    if (n == (s32)GetPlayerRoom(i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
                         fn_803037D4(fn_8022F340(i), 0x11);
                         (&this_->m24C)[fn_8022F340(i)] = 1;
                     }
@@ -692,7 +692,7 @@ state_done:
         present[0] = 0; present[1] = 0; present[2] = 0; present[3] = 0;
         for (i = 0; i < 4; i++) {
             s32 room = this_->mRoom;
-            if (room == fn_8023DE58(i) && !fn_8022F478(i) && !fn_80236B50(i)) present[fn_8022F340(i)] = 1;
+            if (room == GetPlayerRoom(i) && !fn_8022F478(i) && !fn_80236B50(i)) present[fn_8022F340(i)] = 1;
         }
         s32* notified = &this_->m24C;
         u8* active = present;

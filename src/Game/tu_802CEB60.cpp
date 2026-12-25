@@ -287,7 +287,7 @@ extern "C" BOOL fn_802CF598(char* p) {
 }
 
 extern "C" YasiVec* fn_8023E7B0(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_8023BCD4(s32);
 extern "C" u8 fn_801F2618(void*, s32, s32);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
@@ -306,7 +306,7 @@ extern "C" void fn_802CF814(char* p) {
             pos->x = h->x;
             pos->y = h->y;
             pos->z = h->z;
-            *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0xc8));
+            *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0xc8));
             *(u8*)(p + 0x244) = fn_8023BCD4(*(s32*)(p + 0xc8));
         } else {
             s32 room = *(s32*)(p + 4);

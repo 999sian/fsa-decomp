@@ -173,7 +173,7 @@ void fn_802D8D50(char*, u8);
 void fn_8030C9E4(void*, void*);
 void Stage_UpdateTimeLimit(char*);
 u8 Player_IsEnabled(s32);
-s32 fn_8023DE58(s32);
+s32 GetPlayerRoom(s32);
 void fn_8023CCE8(s32, s32);
 void fn_8023CC5C(s32, s32);
 void PlayMenuSound(void*, s32, s32);
@@ -2929,8 +2929,8 @@ extern "C" void fn_802DD54C(char* p) {
 
     for (s32 i = 0; i < 4; i++) {
         if (Player_IsEnabled(i)) {
-            s32 x2 = (s32)*(f32*)(p + fn_8023DE58(i) * 8 + 0xf0);
-            s32 y2 = (s32)*(f32*)(p + fn_8023DE58(i) * 8 + 0xf4);
+            s32 x2 = (s32)*(f32*)(p + GetPlayerRoom(i) * 8 + 0xf0);
+            s32 y2 = (s32)*(f32*)(p + GetPlayerRoom(i) * 8 + 0xf4);
             if (*(s32*)(lbl_8053AAF8 + 0x5c) & 2) {
                 y2 = -y2;
                 x2 = -x2;

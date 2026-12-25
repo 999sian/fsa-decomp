@@ -571,7 +571,7 @@ extern "C" s32 fn_8032B3F8(void* this_) {
 
 #pragma opt_propagation reset
 extern "C" u8 fn_8023A51C(s32 player);       // is the player making an impact (dash into something, heavy blow)?
-extern "C" s32 fn_8023DE58(s32 player);      // the player's room
+extern "C" s32 GetPlayerRoom(s32 player);      // the player's room
 extern "C" void* fn_8023A478(s32 player);    // where the player's impact is
 extern "C" u8 fn_8030C2A8(void* camera, void* pos);   // is pos on screen, 14 pixels or more from the edge?
 extern "C" s32 fn_8023A240(void);            // facing of the first player dashing into something, or -1
@@ -601,7 +601,7 @@ extern "C" void fn_8032B7C0(void* actor) {
             for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
                 if (!fn_8023A51C(playerIndex)) continue;
                 room = *(s32*)(rupee + 4);
-                if (room != fn_8023DE58(playerIndex)) continue;
+                if (room != GetPlayerRoom(playerIndex)) continue;
                 f32* playerPos = (f32*)fn_8023A478(playerIndex);
                 f32 dx = playerPos[0] - *(f32*)(rupee + 0xc);
                 f32 dy = playerPos[1] - *(f32*)(rupee + 0x10);
@@ -644,7 +644,7 @@ extern "C" void fn_8032B7C0(void* actor) {
             for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
                 if (!fn_8023A51C(playerIndex)) continue;
                 room = *(s32*)(rupee + 4);
-                if (room != fn_8023DE58(playerIndex)) continue;
+                if (room != GetPlayerRoom(playerIndex)) continue;
                 f32* playerPos = (f32*)fn_8023A478(playerIndex);
                 f32 dx = playerPos[0] - *(f32*)(rupee + 0xc);
                 f32 dy = playerPos[1] - *(f32*)(rupee + 0x10);
@@ -689,7 +689,7 @@ extern "C" void fn_8032BB90(void* this_) {
     do {
         if (fn_8023A51C(player) != 1) continue;
         room = rupee->mRoom;
-        if (room != fn_8023DE58(player)) continue;
+        if (room != GetPlayerRoom(player)) continue;
         f32* impactPos = (f32*)fn_8023A478(player);
         JGeometry::TVec2f* rupeePos = (JGeometry::TVec2f*)&rupee->mPos;
         f32 dx = impactPos[0] - rupeePos->x;

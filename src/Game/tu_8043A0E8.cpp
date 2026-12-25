@@ -951,7 +951,7 @@ extern "C" void fn_8043D874(u8* param_1, s32 i, s32 val, u8 flag) {
 }
 
 extern "C" s32 fn_8022EA0C(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" s32 fn_80237810(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
@@ -976,7 +976,7 @@ extern "C" void fn_8043D8B4(u8* self) {
         for (int i = 0; i < 4; i++) {
             if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
                 s32 k = fn_8022EA0C(i);
-                if (fn_8023DE58(k) < 8) {
+                if (GetPlayerRoom(k) < 8) {
                     JGeometry::TVec3<f32> tmp = *GetPlayerPosition(k);
                     fn_804408F0(&tmp);
                 }
@@ -986,7 +986,7 @@ extern "C" void fn_8043D8B4(u8* self) {
         }
     } else {
         for (int i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && fn_8023DE58(i) < 8) {
+            if (Player_IsEnabled(i) && GetPlayerRoom(i) < 8) {
                 JGeometry::TVec3<f32> tmp = *GetPlayerPosition(i);
                 fn_804408F0(&tmp);
             }

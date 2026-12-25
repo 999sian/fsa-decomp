@@ -181,7 +181,7 @@ extern "C" u8 fn_8022DCD8(s32 player);
 extern "C" u8 fn_80236B50(s32 player);
 extern "C" u8 fn_8022D534(s32 player);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 fn_801F6758(void* pos, f32 margin, s32 room);
 extern const f32 lbl_8053DBE0;
 extern const f32 lbl_8053DBE4;
@@ -198,7 +198,7 @@ static inline u8 wizrIsOutside(char* this_, void* pos, f32 margin) {
     return fn_801F6758(pos, margin, *(s32*)(this_ + 4));
 }
 
-static inline bool wizrPlayerInRoom(s32 room, s32 player) { return room == fn_8023DE58(player); }
+static inline bool wizrPlayerInRoom(s32 room, s32 player) { return room == GetPlayerRoom(player); }
 
 static inline char* wizrFindActor(s32 id) { return (char*)ActorPool_GetByHandle(GetActorPool(), id); }
 

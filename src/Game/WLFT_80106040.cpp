@@ -142,7 +142,7 @@ WLFT::WLFT() : Actor(), m230((*(void**)this = lbl_8049CC40, (void*)0)), m234(0) 
 
 // ---- fn_8010645C: update (lift rises once all players stand on it)
 extern "C" void v03__5ActorFv(void* this_);
-extern "C" s32 fn_8023DE58(s32 player);
+extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void fn_8022DF48(s32 player);
 extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3<f32>* v);
@@ -152,7 +152,7 @@ extern "C" void fn_80136798(void* game, s32 a, s32 b);
 
 static inline bool wlftOnLift(u8* this_, s32 i) {
     s32 room = *(s32*)(this_ + 4);
-    if (fn_8023DE58(i) == room) {
+    if (GetPlayerRoom(i) == room) {
         JGeometry::TVec3<f32> p(*GetPlayerPosition(i));
         f32 cx = lbl_8053C270 + *(f32*)(this_ + 0xc);
         f32 cy = lbl_8053C270 + *(f32*)(this_ + 0x10);
@@ -180,7 +180,7 @@ extern "C" void fn_8010645C(u8* this_) {
             struct Box { f32 x0, y0, x1, y1; };
             f32 cx, k, cy;
             s32 room = *(s32*)(this_ + 4);
-            if (!eq(fn_8023DE58(i), room)) {
+            if (!eq(GetPlayerRoom(i), room)) {
                 return false;
             }
             JGeometry::TVec3<f32> p(*GetPlayerPosition(i));

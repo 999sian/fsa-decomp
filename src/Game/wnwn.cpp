@@ -270,9 +270,9 @@ extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* pos);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 static inline bool wnwnPlayerInRoom(int i, s32 room) {
-    return room == fn_8023DE58(i);
+    return room == GetPlayerRoom(i);
 }
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void Actor_FindNearestPlayer(void* this_, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);

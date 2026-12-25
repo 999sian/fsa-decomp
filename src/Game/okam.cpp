@@ -370,7 +370,7 @@ extern "C" void fn_801AEA24(u8* self) {
 extern "C" s32 fn_801F3D94(char* this_, s32 a);
 extern "C" void ApproachClamped(f32* v, f32 target, f32 step, f32 limit);
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80235580(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_80230188(s32 i);
@@ -420,7 +420,7 @@ extern "C" void fn_801AEB8C(char* okam) {
         for (playerIndex = 0; playerIndex < 4; playerIndex++) {
             if (Player_IsEnabled(playerIndex)) {
                 room = *(s32*)(okam + 4);
-                if (room == fn_8023DE58(playerIndex) && !fn_80235580(playerIndex) && !fn_8022F478(playerIndex) && !fn_80230188(playerIndex) && !fn_8022DCD8(playerIndex)) {
+                if (room == GetPlayerRoom(playerIndex) && !fn_80235580(playerIndex) && !fn_8022F478(playerIndex) && !fn_80230188(playerIndex) && !fn_8022DCD8(playerIndex)) {
                     f32 distanceX = okamAbs(*(f32*)(okam + 0xc) - GetPlayerPosition(playerIndex)[0]);
                     f32 distanceY = okamAbs(*(f32*)(okam + 0x10) - GetPlayerPosition(playerIndex)[1]);
                     s32 vertical = *(u32*)(okam + 0x98) & 2;

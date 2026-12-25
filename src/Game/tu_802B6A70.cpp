@@ -134,7 +134,7 @@ extern "C" void fn_802D7584(void*, s32, s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" void fn_80230C6C(s32);
-extern "C" s32 fn_8023DE58(s32);
+extern "C" s32 GetPlayerRoom(s32);
 extern "C" f32* fn_8023E7B0(s32);
 extern "C" u8 fn_801F2B7C(Actor*, s32, s32, s32);
 extern "C" u8 fn_801F2B20(Actor*, s32);
@@ -211,7 +211,7 @@ extern "C" void fn_802B7044(Actor* tile) {
         if (tile->field_C4 != 0) {
             if ((fn_8022CAF8(tile->field_C8) == 4 || fn_8022CAF8(tile->field_C8) == 5) && fn_8022F478(tile->field_C8)) {
                 fn_80230C6C(tile->field_C8);
-            } else if (fn_8023DE58(tile->field_C8) < 8) {
+            } else if (GetPlayerRoom(tile->field_C8) < 8) {
                 f32* pos = fn_8023E7B0(tile->field_C8);
                 tile->mPos.x = pos[0];
                 tile->mPos.y = pos[1];

@@ -18,7 +18,7 @@ extern "C" void fn_80230498(s32 i, void* vec, s32 id, s32 a, s32 b, s32 c, s32 d
 extern "C" void* SpawnParticleEffect(void* obj, void* vec, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void fn_80134D14(void* p, s32 mode);
 extern "C" u8 fn_801B7550(void);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void fn_8043D67C(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_80230F44(s32 a, s32 b);
 extern "C" void fn_80236ED8(s32 a, s32 b);
@@ -102,7 +102,7 @@ static inline s32 Swdl_isCleared() {
         u32 command=0x50076;
         ((SwdlControl*)*(void**)(self+0x230))->command(&command);
         fn_8045873C(gSoundMgr,1);
-        if(lbl_8053AAF8[0x7e]==0 && (lbl_8053AAF8[0x83]&3U)==2 && fn_8023DE58(0)>=8) {
+        if(lbl_8053AAF8[0x7e]==0 && (lbl_8053AAF8[0x83]&3U)==2 && GetPlayerRoom(0)>=8) {
             *(s32*)(self+0x264)=1; *(s32*)(self+0x268)=1;
             *(s32*)(self+0x26c)=1; *(s32*)(self+0x270)=1;
         }
@@ -144,7 +144,7 @@ static inline s32 Swdl_isCleared() {
         if(*(s32*)(self+0x250)==0) { *(s32*)(self+0x250)=4; *(s32*)(self+0x244)=4; }
         for (i=0, q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
-                if (fn_8023DE58(i)>=8) {
+                if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 954, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 955, 255, 2, -128, 1); }
                 } else { fn_80230498(i, &pos, 954, 255, 2, -128, 1); }
@@ -155,7 +155,7 @@ static inline s32 Swdl_isCleared() {
         if(*(s32*)(self+0x250)==0) { *(s32*)(self+0x250)=100; *(s32*)(self+0x244)=5; }
         for (i=0, q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
-                if (fn_8023DE58(i)>=8) {
+                if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 956, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 957, 255, 2, -128, 1); }
                 } else { fn_80230498(i, &pos, 956, 255, 2, -128, 1); }
@@ -166,7 +166,7 @@ static inline s32 Swdl_isCleared() {
         if(*(s32*)(self+0x250)==0) { *(s32*)(self+0x244)=6; *(s32*)(self+0x250)=60; }
         for (i=0, q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
-                if (fn_8023DE58(i)>=8) {
+                if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 959, 255, 2, -128, 1); }
                 } else { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
@@ -192,7 +192,7 @@ static inline s32 Swdl_isCleared() {
         } else {
             for (i=0, q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
-                if (fn_8023DE58(i)>=8) {
+                if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 959, 255, 2, -128, 1); }
                 } else { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
@@ -214,7 +214,7 @@ static inline s32 Swdl_isCleared() {
                     }
                     fn_80230498(i, &point, Swdl_frames[*(s32*)(self+0x24c)]+0xdb, 255, 2, -128, 1);
                 } else {
-                    if(fn_8023DE58(i)>=8) {
+                    if(GetPlayerRoom(i)>=8) {
                         if(*(s32*)(self+0x250)&*(s32*)(q+0x264)) { fn_80230498(i, &point, Swdl_frames[*(s32*)(self+0x24c)]+0x3b9, 255, 2, -128, 1); }
                         else { fn_80230498(i, &point, Swdl_frames[*(s32*)(self+0x24c)]+0x3ba, 255, 2, -128, 1); }
                     } else { fn_80230498(i, &point, Swdl_frames[*(s32*)(self+0x24c)]+0x3b9, 255, 2, -128, 1); }
@@ -257,7 +257,7 @@ static inline s32 Swdl_isCleared() {
         }
         for (i=0, q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
-                if (fn_8023DE58(i)>=8) {
+                if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 959, 255, 2, -128, 1); }
                 } else { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
@@ -280,7 +280,7 @@ static inline s32 Swdl_isCleared() {
         } else --*(s32*)(self+0x250);
         for (i=0, q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
-                if (fn_8023DE58(i)>=8) {
+                if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 959, 255, 2, -128, 1); }
                 } else { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }

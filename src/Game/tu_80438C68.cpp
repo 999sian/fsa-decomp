@@ -83,7 +83,7 @@ extern "C" f32 lbl_80543C44;
 extern "C" void* GetActorPool(void);
 extern "C" u32 fn_8022EA0C(u32 a);
 extern "C" void* GetPlayerPosition(u32 i);
-extern "C" s32 fn_8023DE58(u32 i);
+extern "C" s32 GetPlayerRoom(u32 i);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, s32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" u8 fn_8022ADB0(void);
 extern "C" void fn_8022ADE4(void);
@@ -121,7 +121,7 @@ extern "C" void fn_80438C68(u8* p) {
         if (*(s32*)(p + 0x44) == -1) {
             u32 a5 = *(u32*)(p + 0x48);
             void* pos = L::pos(0);
-            *(s32*)(p + 0x44) = Actor_CreateByID(GetActorPool(), 0x544e474c, fn_8023DE58(0), pos, a5, -1, -1);
+            *(s32*)(p + 0x44) = Actor_CreateByID(GetActorPool(), 0x544e474c, GetPlayerRoom(0), pos, a5, -1, -1);
             p[0x5f] = fn_8022ADB0();
             if (p[0x5f] == 0) {
                 fn_8022ADE4();

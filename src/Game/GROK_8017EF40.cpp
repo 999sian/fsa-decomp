@@ -203,7 +203,7 @@ static inline u8* GrokGetActor(s32 id) {
 struct GrokMarkers;
 extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode);
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" s32 Game_CountActivePlayers(u8* p);
@@ -390,7 +390,7 @@ extern "C" void fn_8017FB10(u8* self) {
             fn_8017EB1C(0.05f);
             if (*(s32*)(self + 0x268) >= 0) {
                 room = *(s32*)(self + 4);
-                if (room != fn_8023DE58(*(s32*)(self + 0x268))) {
+                if (room != GetPlayerRoom(*(s32*)(self + 0x268))) {
                     fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), self + 0x288);
                     fn_8017EB44(self + 0x288);
                 } else {
@@ -431,7 +431,7 @@ extern "C" void fn_8017FB10(u8* self) {
         *(f32*)(self + 0x10) = *(f32*)(self + 0x28c);
         {
             room = *(s32*)(self + 4);
-            if (room == fn_8023DE58(0)) {
+            if (room == GetPlayerRoom(0)) {
                 *(f32*)(self + 0x10) = GetPlayerPosition(0)[1];
             }
         }
@@ -454,7 +454,7 @@ extern "C" void fn_8017FB10(u8* self) {
             for (i = 0; i < 4; i++) {
                 if (Player_IsEnabled(i)) {
                     room = *(s32*)(self + 4);
-                    if (room == fn_8023DE58(i)) {
+                    if (room == GetPlayerRoom(i)) {
                         f32 dx = GetPlayerPosition(i)[0] - *(f32*)(self + 0x288);
                         f32 dy = GetPlayerPosition(i)[1] - *(f32*)(self + 0x28c);
                         if (fn_80154378(dx * dx + dy * dy) < 64.0f) {
@@ -489,7 +489,7 @@ extern "C" void fn_8017FB10(u8* self) {
         if (*(s32*)(self + 0x260) == 1) {
             *(f32*)(self + 0x10) = *(f32*)(self + 0x28c);
             room = *(s32*)(self + 4);
-            if (room == fn_8023DE58(*(s32*)(self + 0x268))) {
+            if (room == GetPlayerRoom(*(s32*)(self + 0x268))) {
                 if (*(s32*)(self + 0x268) < 0) {
                     *(s32*)(self + 0x268) = 0;
                 }
@@ -563,7 +563,7 @@ extern "C" void fn_8017FB10(u8* self) {
         *(s32*)(self + 0x26c) = 0;
         if (*(s32*)(self + 0x260) == 1) {
             room = *(s32*)(self + 4);
-            if (room != fn_8023DE58(*(s32*)(self + 0x268))) {
+            if (room != GetPlayerRoom(*(s32*)(self + 0x268))) {
                 *(f32*)(self + 0x10) = *(f32*)(self + 0x28c);
             } else {
                 *(f32*)(self + 0x10) = GetPlayerPosition(*(s32*)(self + 0x268))[1];
@@ -1189,7 +1189,7 @@ extern "C" void fn_8017FB10(u8* self) {
 }
 
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -1235,7 +1235,7 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 direction, s32 mode) {
     for (i = 0; i < 4; i++) {
         if (Player_IsEnabled(i)) {
             s32 room = self->room;
-            if (room == fn_8023DE58(i)) {
+            if (room == GetPlayerRoom(i)) {
                 switch (mode) {
                 case GROK_POSE_WATCH: {
                     if (GetPlayerPosition(i)[0] < self->x) {

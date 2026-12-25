@@ -64,16 +64,16 @@ extern "C" void* fn_80207548(void* this_, s16 freeFlag) {
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801CB434(s32 a, f32* b, s32 c);
-extern "C" s32 fn_8023DE58(s32 i);
+extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 
 static inline bool isPlayerInArea(s32 area, s32 player) {
-    return area == fn_8023DE58(player);
+    return area == GetPlayerRoom(player);
 }
 
 static inline bool isPlayerInActorArea(const Actor* actor, s32 player) {
     s32 area = actor->field_04;
-    return area == fn_8023DE58(player);
+    return area == GetPlayerRoom(player);
 }
 
 static inline Actor* getActor(s32 id) {
@@ -106,7 +106,7 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
             v.y = obj->field_0C.y;
             v.z = obj->field_0C.z;
         }
-        s32 id = findActorNear(this_, &v);
+        s32 id = findActorAt(this_->field_04, &v);
         s32 kind = this_->entries[idx].m08;
         if (kind >= 0 && kind < 4) {
             if (isPlayerInActorArea(this_, kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
