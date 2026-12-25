@@ -1636,6 +1636,68 @@ static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
     }
     DCFlushRange(dst, len);
 }
+static inline u32 SwapNibbleB802F(u8 v) {
+    return ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+}
+static inline u8 SwapNibbleC802F(const u8& v) {
+    return ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+}
+static inline u8 SwapNibbleD802F(const u8* p) {
+    u8 v = *p;
+    return ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+}
+static inline void CopySwapB802F(u8* dst, const u8* src, u32 len) {
+    for (u32 i = 0; i < len; i++) {
+        dst[i] = SwapNibbleB802F(src[i]);
+    }
+    DCFlushRange(dst, len);
+}
+static inline void CopySwapC802F(u8* dst, const u8* src, u32 len) {
+    for (u32 i = 0; i < len; i++) {
+        dst[i] = SwapNibbleC802F(src[i]);
+    }
+    DCFlushRange(dst, len);
+}
+static inline void CopySwapD802F(u8* dst, const u8* src, u32 len) {
+    for (u32 i = 0; i < len; i++) {
+        dst[i] = SwapNibbleD802F(&src[i]);
+    }
+    DCFlushRange(dst, len);
+}
+static inline void CopySwapE802F(u8* dst, const u8* src, u32 len) {
+    for (u32 i = 0; i < len; i++) {
+        const u8 v = src[i];
+        const u8 hi = (v >> 4) & 0xf;
+        dst[i] = hi | ((v & 0xf) << 4);
+    }
+    DCFlushRange(dst, len);
+}
+static inline void CopySwapF802F(u8* dst, const u8* src, u32 len) {
+    u8 v;
+    u8 r;
+    for (u32 i = 0; i < len; i++) {
+        v = src[i];
+        r = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+        dst[i] = r;
+    }
+    DCFlushRange(dst, len);
+}
+static inline void CopySwapG802F(u8* dst, u8* src, u32 len) {
+    for (u32 i = 0; i < len; i++) {
+        u8* p = &src[i];
+        u8 v = *p;
+        dst[i] = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+    }
+    DCFlushRange(dst, len);
+}
+static inline void CopySwapH802F(u8* dst, const u8* src, u32 len) {
+    for (u32 i = 0; i < len; i++) {
+        u8 v = src[i];
+        v = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+        dst[i] = v;
+    }
+    DCFlushRange(dst, len);
+}
 static inline const u8* UnpackResource802F(u8* this_, const u8* src) {
     const u8* data;
     if (JKRDecomp::checkCompressed((u8*)src)) {
