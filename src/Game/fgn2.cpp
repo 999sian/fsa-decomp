@@ -1176,8 +1176,8 @@ extern "C" void fn_80187530(char* this_) {
                 if (*(s32*)(this_ + 0x268) >= 0) ((s32*)lbl_804C17A8)[*(s32*)(this_ + 0x268)] = 0;
                 *(s32*)(this_ + 0x268) = -1;
                 lbl_8053AB7C--;
-                lbl_8053AB78--;
-                if (lbl_8053AB78 <= 0) {
+                s32 left = --lbl_8053AB78;
+                if (left <= 0) {
                     Actor_SetPriority(o, 0);
                     lbl_8053AB78 = 0;
                     lbl_8053AB7C = 0;
