@@ -458,7 +458,7 @@ extern "C" u8 fn_8023EBB8(s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" s32 fn_80230498(s32,void*,s32,s32,s32,s32,s32);
 extern "C" void Actor_DetachFromArea(char*);
-extern "C" void* fn_8023E7B0(s32);
+extern "C" void* GetPlayerPos(s32);
 extern "C" s32 fn_8023BCD4(s32);
 extern "C" void* lbl_8053AED0;
 extern "C" void fn_8043D67C(void*,s32,s32,s32);
@@ -590,7 +590,7 @@ extern "C" void fn_80321200(char* p) {
             char* manager=(char*)GetAreaManager();
             if (((u8*)(manager+0x131df))[room]==0) {
                 if (B6(p,0xc4)) {
-                    V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
+                    V6(p,0xc).set(*(JGeometry::TVec3<f32>*)GetPlayerPos(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
@@ -601,7 +601,7 @@ extern "C" void fn_80321200(char* p) {
                 }
             } else {
                 if (B6(p,0xc4)) {
-                    V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
+                    V6(p,0xc).set(*(JGeometry::TVec3<f32>*)GetPlayerPos(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
                 } else {
@@ -626,7 +626,7 @@ extern "C" void fn_80321200(char* p) {
             char* manager=(char*)GetAreaManager();
             if (((u8*)(manager+0x131df))[room]==0) {
                 if (B6(p,0xc4)) {
-                    V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
+                    V6(p,0xc).set(*(JGeometry::TVec3<f32>*)GetPlayerPos(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     I6(p,0x290)=(Player_GetFacingByIndex(I6(p,0xc8))&1)<<1;
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
@@ -637,7 +637,7 @@ extern "C" void fn_80321200(char* p) {
                 }
             } else {
                 if (B6(p,0xc4)) {
-                    V6(p,0xc).set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(I6(p,0xc8)));
+                    V6(p,0xc).set(*(JGeometry::TVec3<f32>*)GetPlayerPos(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
                 } else {

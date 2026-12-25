@@ -180,7 +180,7 @@ struct YasiVT {
 };
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AC98;
-extern "C" YasiVec* fn_8023E7B0(s32 holder);
+extern "C" YasiVec* GetPlayerPos(s32 holder);
 extern "C" s32 GetPlayerRoom(s32 holder);
 extern "C" u8 fn_8023BCD4(s32 holder);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
@@ -193,7 +193,7 @@ extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" void fn_802DF8C8(YasiActor* p) {
     p->mDrawAlpha = 0xff;
     if (p->mIsCarried != 0) {
-        YasiVec* h = fn_8023E7B0(p->mCarrierPlayer);
+        YasiVec* h = GetPlayerPos(p->mCarrierPlayer);
         p->mPos.x = h->x;
         p->mPos.y = h->y;
         p->mPos.z = h->z;

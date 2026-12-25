@@ -65,7 +65,7 @@ extern "C" int SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32
 extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
-extern "C" f32* fn_8023E7B0(s32);
+extern "C" f32* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_8023BCD4(s32);
 extern "C" s32 GetPlayerDrawSubLayer(s32 holder);
@@ -265,7 +265,7 @@ extern "C" void fn_802D1DB4(char* p) {
     }
 }
 
-extern "C" f32* fn_8023E7B0(s32);
+extern "C" f32* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_8023BCD4(s32);
 extern "C" u8 fn_801F2618(void*, s32, s32);
@@ -311,7 +311,7 @@ extern "C" void fn_802D1FEC(void* this_) {
 
     *(u8*)(p + 0x254) = 0xff;
     if (*(u8*)(p + 0xc4) != 0) {
-        f32* v = fn_8023E7B0(*(s32*)(p + 0xc8));
+        f32* v = GetPlayerPos(*(s32*)(p + 0xc8));
         *(f32*)(p + 0xc) = v[0];
         *(f32*)(p + 0x10) = v[1];
         *(f32*)(p + 0x14) = v[2];

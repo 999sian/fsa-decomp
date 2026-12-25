@@ -246,7 +246,7 @@ extern "C" void fn_8014AFB4(u8* bomb) {
     Actor_SyncSpriteToGba(*(void**)(bomb + 0x198), *(s32*)(bomb + 0x4), bomb + 0xc, spriteFrame, useAlternateFrame != 0, 2, -1, displayKind, 0, 0);
 }
 
-extern "C" f32* fn_8023E7B0(s32 player);
+extern "C" f32* GetPlayerPos(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
 extern "C" void ApproachClamped(f32* p, f32 target, f32 rate, f32 max);
@@ -361,7 +361,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             *(s32*)(this_ + 0x244) = 5;
             *(s32*)(this_ + 0x240) = 5;
             *(s32*)(this_ + 0x25c) = 0;
-            f32* src = fn_8023E7B0(*(s32*)(this_ + 0xc8));
+            f32* src = GetPlayerPos(*(s32*)(this_ + 0xc8));
             *(f32*)(this_ + 0xc) = src[0];
             *(f32*)(this_ + 0x10) = src[1];
             *(f32*)(this_ + 0x14) = src[2];

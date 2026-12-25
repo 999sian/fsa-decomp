@@ -286,7 +286,7 @@ extern "C" u8 fn_801F2B20(void*,s32);
 extern "C" void fn_80239914(void*,s32,s32);
 extern "C" void fn_800FE3EC(void*,s32,JGeometry::TVec3<f32>*,s32);
 extern "C" void fn_800FDEA0(void*,void*,void*,s32*,s16*,s32,f32);
-extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void*);
 extern "C" void fn_801D1C18(void*);
@@ -464,7 +464,7 @@ extern "C" void fn_8010CA44(u8* p) {
     case 8:
         F(p,0x26c)=0.0f;
         if(B(p,0xc4)) {
-            JGeometry::TVec3<f32>* pos=fn_8023E7B0(I(p,0xc8));
+            JGeometry::TVec3<f32>* pos=GetPlayerPos(I(p,0xc8));
             F(p,0xc)=pos->x;F(p,0x10)=pos->y;F(p,0x14)=pos->z;
             I(p,4)=GetPlayerRoom(I(p,0xc8));
         } else fn_8010C294(p,9);

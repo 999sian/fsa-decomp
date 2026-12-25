@@ -32,7 +32,7 @@ extern "C" void* lbl_8053AC98;
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_801F2B20(void* a, s32 b);
-extern "C" f32* fn_8023E7B0(s32 a);
+extern "C" f32* GetPlayerPos(s32 a);
 extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" u16 getMapTileId(void* pos, s32 room);
 extern "C" void fn_802A381C(void* mgr, void* pos, s32 room, s32 id);
@@ -93,7 +93,7 @@ extern "C" void fn_802D2D0C(void* this_) {
 
 extern "C" void fn_802D2D84(char* p) {
     if (*(u8*)(p + 0xc4) != 0) {
-        YasiVec* h = (YasiVec*)fn_8023E7B0(*(s32*)(p + 0xc8));
+        YasiVec* h = (YasiVec*)GetPlayerPos(*(s32*)(p + 0xc8));
         *(f32*)(p + 0xc) = h->x;
         *(f32*)(p + 0x10) = h->y;
         *(f32*)(p + 0x14) = h->z;

@@ -341,7 +341,7 @@ extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" void fn_80230C6C(s32);
 extern "C" void fn_8023DFF4(s32,const JGeometry::TVec3f&);
-extern "C" void* fn_8023E7B0(s32);
+extern "C" void* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* lbl_8053AC98;
@@ -495,7 +495,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
                     }
                 }
                 if (this_->mPlayerSides[i] == this_->mSide) {
-                    *next++ = *(JGeometry::TVec3f*)fn_8023E7B0(i);
+                    *next++ = *(JGeometry::TVec3f*)GetPlayerPos(i);
                 }
             }
             for (s32 i = 1; i < 4; i++) {

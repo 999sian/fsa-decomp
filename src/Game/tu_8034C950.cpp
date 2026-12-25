@@ -198,7 +198,7 @@ extern "C" s32 fn_802373EC(s32);
 extern "C" u8 fn_8022C310(s32);
 extern "C" void fn_80230C6C(s32);
 extern "C" void fn_8023DFF4(s32,const JGeometry::TVec3<f32>*);
-extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8020D7D0(void*,s32);
 extern "C" void Actor_DetachFromArea(Actor*);
@@ -341,7 +341,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                     if(Rck2_SqrtSum(xx,yy)>2.0f)
                         fn_8023DFF4(i, &(previous-current));
                 }
-                if(p->directions[i]==p->direction) *out++=*fn_8023E7B0(i);
+                if(p->directions[i]==p->direction) *out++=*GetPlayerPos(i);
             }
             positions[0]+=positions[1];
             positions[0]*=0.5f;

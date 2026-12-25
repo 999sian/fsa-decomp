@@ -1684,7 +1684,7 @@ void* GetPlayerPosition(int idx) {
 }
 
 void* fn_8024145C(Player*);
-void* fn_8023E7B0(int idx) {
+void* GetPlayerPos(int idx) {
     if (lbl_8053AC90 == NULL) return &lbl_804CF460;
     if (isPlayerEnabled(idx)) return fn_8024145C(lbl_8053AC90->players[idx]);
     return &lbl_804CF460;

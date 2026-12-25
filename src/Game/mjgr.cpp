@@ -131,7 +131,7 @@ extern "C" u8 Mjgr_TryUnlockWithKey(char* self) {
 #pragma opt_propagation reset
 // ---- Mjgr_UpdateKeySparkles: point sparkle effects at the nearest opened key block ----
 extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c);
-extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32 holder);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPos(s32 holder);
 extern const f32 lbl_80541288;
 
 // Finds the nearest opened key block (KEY0) and keeps three sparkle effects running: one on
@@ -187,7 +187,7 @@ extern "C" void Mjgr_UpdateKeySparkles(char* self) {
     if (*(void**)(self + 0x238) != 0) {
         if (*(u8*)(key + 0xc4) != 0) {
             // The key is being carried: follow its holder.
-            JGeometry::TVec3<f32>* holderPos = fn_8023E7B0(*(s32*)(key + 0xc8));
+            JGeometry::TVec3<f32>* holderPos = GetPlayerPos(*(s32*)(key + 0xc8));
             pos.x = holderPos->x;
             pos.y = holderPos->y;
             pos.z = holderPos->z;

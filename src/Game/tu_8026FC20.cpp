@@ -2453,7 +2453,7 @@ s32 fn_801F6718(void*, s32, s32, void*, s32, s32);
 void* fn_80246D1C(char*, s32);
 void Sound_StopBgm(void*, s32);
 extern void* gSoundMgr;
-Vec* fn_8023E7B0(s32);
+Vec* GetPlayerPos(s32);
 s32 GetPlayerRoom(s32);
 s32 Player_GetFacingByIndex(s32);
 void fn_80230C6C(s32);
@@ -2670,7 +2670,7 @@ void fn_80277F98(char* p) {
         S32(p, 0xd0c) = 0x78;
         U8(p, 0xcfd) = 1;
         U8(p, 0xcfc) = 0;
-        *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
+        *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)GetPlayerPos(S32(p, 0xd70));
         s32 r = GetPlayerRoom(S32(p, 0xd70));
         char* m = GetAreaManager();
         f32* b = r < 8 ? (f32*)(m + 0xcc) : (f32*)(m + 0xdc);

@@ -641,11 +641,11 @@ allowed:
     return true;
 }
 #pragma opt_common_subs reset
-extern "C" char* fn_8023E7B0(s32);
+extern "C" char* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" char* GetAreaManager();
 extern "C" bool fn_8025FDD0(char* p, const JGeometry::TVec3<f32>* v) {
-    *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
+    *(JGeometry::TVec3<f32>*)(p + 0x8) = *(JGeometry::TVec3<f32>*)GetPlayerPos(S32(p, 0xd70));
     s32 idx = GetPlayerRoom(S32(p, 0xd70));
     char* r = GetAreaManager();
     f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
@@ -1301,7 +1301,7 @@ extern "C" void fn_80261750(Actor* this_) {
                     GetPlayerRoom(S32(p, 0xd70)) != 8) {
                     S32(p, 0x3b4) = GetPlayerRoom(S32(p, 0xd70));
                 }
-                VEC(p, 0x8) = *(JGeometry::TVec3<f32>*)fn_8023E7B0(S32(p, 0xd70));
+                VEC(p, 0x8) = *(JGeometry::TVec3<f32>*)GetPlayerPos(S32(p, 0xd70));
                 s32 idx = GetPlayerRoom(S32(p, 0xd70));
                 char* r = GetAreaManager();
                 f32* o = idx < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);

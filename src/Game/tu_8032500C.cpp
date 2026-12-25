@@ -160,7 +160,7 @@ extern "C" u8 Player_IsEnabled(s32 a);
 extern "C" u8 fn_80239C00(s32 a, f32* b, s32 c);
 extern "C" s32 fn_801A4F5C(s32 a, f32* b, f32* c);
 extern "C" u8 fn_801F305C(Actor* a);
-extern "C" void* fn_8023E7B0(s32 a);
+extern "C" void* GetPlayerPos(s32 a);
 extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" void fn_802D79E8(void* a, s32 b, s32 c, f32 d, f32 e);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
@@ -296,7 +296,7 @@ extern "C" void fn_80325A30(Actor* a) {
         if (b[0xc4] != 0) {
             f32* v;
             w[0x98] = 0;
-            v = (f32*)fn_8023E7B0(w[0x32]);
+            v = (f32*)GetPlayerPos(w[0x32]);
             f[3] = v[0];
             f[4] = v[1];
             f[5] = v[2];

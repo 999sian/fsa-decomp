@@ -763,7 +763,7 @@ extern "C" u8 fn_8023A30C();
 extern "C" void fn_8023B484(s32 i);
 extern "C" void fn_802D79A4(void* mgr, s32 i, f32 a, f32 b, f32 c);
 extern "C" void fn_8030C058(void* p, void* box);
-extern "C" void* fn_8023E7B0(s32 i);
+extern "C" void* GetPlayerPos(s32 i);
 extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* p, s32 a);
 extern "C" void fn_802984B0(void* p);
@@ -1292,7 +1292,7 @@ extern "C" void fn_80296A84(u8* this_) {
         --*(s32*)(self + 0x234);
         if (*(s32*)(self + 0x234) == 0) {
             if (*(void**)(self + 0x30c) == 0) {
-                JGeometry::TVec3f p = *(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8));
+                JGeometry::TVec3f p = *(JGeometry::TVec3f*)GetPlayerPos(*(s32*)(self + 0xc8));
                 *(s32*)(self + 0x30c) = SpawnParticleEffect(*(s32*)(self + 4), &p, 1.0f, 0x27e, 0, 0, 0, 0, 1);
             }
             stampHouseGrid(self);
@@ -1308,7 +1308,7 @@ extern "C" void fn_80296A84(u8* this_) {
                 bx.addPos(*(JGeometry::TVec2f*)(self + i * 8 + 0x2dc));
                 fn_80239914(&bx, HouseRoom(self), *(void**)(self + 0x198));
             }
-            pos->set(*(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8)));
+            pos->set(*(JGeometry::TVec3f*)GetPlayerPos(*(s32*)(self + 0xc8)));
             if (!houseSamePos(*pos, *(JGeometry::TVec3f*)(self + 0x238), JGeometry::TUtil<f32>::epsilon())) {
                 for (s32 i = 0; i < 4; i++) {
                     if (!IsPlayerLinked(i) && GetPlayerRoom(i) == HouseRoom(self)) {
@@ -1325,7 +1325,7 @@ extern "C" void fn_80296A84(u8* this_) {
                         *(s32*)(e + 0x24) = 1;
                     }
                 } else {
-                    JGeometry::TVec3f* p = (JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8));
+                    JGeometry::TVec3f* p = (JGeometry::TVec3f*)GetPlayerPos(*(s32*)(self + 0xc8));
                     e = *(char**)(self + 0x30c);
                     ((JGeometry::TVec3f*)(e + 0xa4))->set(*p);
                 }

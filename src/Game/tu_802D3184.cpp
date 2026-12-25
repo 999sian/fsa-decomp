@@ -141,7 +141,7 @@ extern "C" void fn_802D3488(u8* param_1) {
 extern "C" const f32 lbl_80540F38;
 extern "C" const f32 lbl_80540F40;
 extern "C" char* lbl_8053AAF8;
-extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32 holder);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPos(s32 holder);
 extern "C" s32 GetPlayerRoom(s32 holder);
 extern "C" u8 fn_8023BCD4(s32 holder);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
@@ -150,7 +150,7 @@ extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" void fn_802D360C(Vtable802D31E4* p) {
     *(u8*)((char*)p + 0x234) = 0xff;
     if (*(u8*)((char*)p + 0xc4) != 0) {
-        JGeometry::TVec3<f32>* h = fn_8023E7B0(*(s32*)((char*)p + 0xc8));
+        JGeometry::TVec3<f32>* h = GetPlayerPos(*(s32*)((char*)p + 0xc8));
         *(f32*)((char*)p + 0xc) = h->x;
         *(f32*)((char*)p + 0x10) = h->y;
         *(f32*)((char*)p + 0x14) = h->z;

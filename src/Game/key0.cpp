@@ -1330,7 +1330,7 @@ extern "C" u8 fn_8022BC38(s32 a, s32 b, void* c);
 extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
 extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" void* GetPlayerPosition(s32 a);
-extern "C" void* fn_8023E7B0(s32 a);
+extern "C" void* GetPlayerPos(s32 a);
 extern "C" s32 fn_8023BCD4(s32 a);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" void fn_801F0D20(char* p, s32 a);
@@ -1506,7 +1506,7 @@ extern "C" void fn_802C4498(char* p) {
             *(s32*)(p + 0xb0) = 0;
             *(s32*)(p + 0x294) = 0;
             {
-                f32* src = (f32*)fn_8023E7B0(*(s32*)(p + 0xc8));
+                f32* src = (f32*)GetPlayerPos(*(s32*)(p + 0xc8));
                 *(f32*)(p + 0xc) = src[0];
                 *(f32*)(p + 0x10) = src[1];
                 *(f32*)(p + 0x14) = src[2];

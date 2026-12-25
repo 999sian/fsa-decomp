@@ -278,7 +278,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern void HitPlayerGroup(s32 i, s32 n, void* pos, s32 c);
     extern void fn_801F714C(void* cur, u16 target, s32 a, s32 step);
     extern u8 fn_801F2740(char* a, s32 i);
-    extern f32* fn_8023E7B0(s32 i);
+    extern f32* GetPlayerPos(s32 i);
     extern u8 fn_8023BCD4(s32 i);
     extern u8 fn_8022D75C(s32 i);
     extern s32 fn_8022CAF8(s32 i);
@@ -628,7 +628,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 *(s32*)(this_ + 0x25c) = *(s32*)(this_ + 0xc8);
             }
             *(s32*)(this_ + 0x98) = Player_GetFacingByIndex(*(s32*)(this_ + 0xc8));
-            pos->set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(*(s32*)(this_ + 0xc8)));
+            pos->set(*(JGeometry::TVec3<f32>*)GetPlayerPos(*(s32*)(this_ + 0xc8)));
             *(s32*)(this_ + 4) = GetPlayerRoom(*(s32*)(this_ + 0xc8));
             *(u8*)(this_ + 0x288) = fn_8023BCD4(*(s32*)(this_ + 0xc8));
         }
