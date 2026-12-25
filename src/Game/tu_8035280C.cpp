@@ -97,7 +97,7 @@ static inline void detachIdlePickups()
                 if(state==0 || (u32)(state-15)<=1 || (u32)(state-1)<=1 || state==9 || state==13) actor->detach();
             } else if(kind=='ESRY') {
                 s32 state=I(actor,0x230);
-                if(state==0 || (state>=3 && state<=4) || state==10) actor->detach();
+                if(state==0 || (u32)(state-3)<=1 || state==10) actor->detach();
             } else if(kind=='HNRY') {
                 if((I(actor,0x230)==0 || I(actor,0x230)==3 || I(actor,0x230)==4) && !B(actor,0x281)) actor->detach();
             } else if(kind=='WDRY') actor->detach();
