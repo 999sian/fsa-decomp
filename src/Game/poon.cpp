@@ -104,7 +104,7 @@ static inline void poonRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
 }
 
 #pragma opt_strength_reduction off
-extern "C" void fn_80167998(char* this_) {
+extern "C" void Poon_Draw(char* this_) {
     if (*(s32*)(this_ + 0x230) == 2) {
         PoonDrawParam prm;
         f32 mtx[3][4];
