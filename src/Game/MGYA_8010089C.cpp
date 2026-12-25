@@ -314,6 +314,13 @@ static inline void MGYA_FacePlayer(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
         else t->m247 = 0;
     }
 }
+static inline void MGYA_RestorePlayers(MGYA* t) {
+    for (int i = 0; i < 4; i++) {
+        if (!IsPlayerLinked(i)) {
+            fn_802372F8(i, t->m270[i], t->m280[i]);
+        }
+    }
+}
 static inline void MGYA_AwardBest(MGYA* t) {
     s32 best = -1;
     for (int i = 0; i < t->m244; i++) {
@@ -365,17 +372,9 @@ extern "C" void fn_80100D28(MGYA* this_) {
             s32 handle0 = this_->m198;
             s32 room0 = this_->m04;
             if (fn_8038AD24(this_->m238, id0, handle0, room0, (temp0 = pos, temp0), 0)) {
-                MGYA_ResetAll(this_); 
+                MGYA_ResetAll(this_);
                 this_->m230 = 1;
-                Actor_GetNearestPlayerDir(this_, &dir, &dist, this_->m238 + 1);
-                if (dist < lbl_8053C150) {
-                    f32 radians = JMath::atanTable_.atan2_(-dir.x, -dir.y);
-                    u32 angle = (u16)(radians * lbl_8053C164);
-                    if (angle < 0x2000 || angle >= 0xE000) this_->m247 = 3;
-                    else if (angle >= 0x2000 && angle < 0x6000) this_->m247 = 1;
-                    else if (angle >= 0x6000 && angle <= 0xA000) this_->m247 = 2;
-                    else this_->m247 = 0;
-                }
+                MGYA_FacePlayer(this_, &dir, &dist);
             }
         }
         break;
@@ -580,15 +579,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             if (fn_8038AD24(this_->m238, 0x328, handle2, room2, (temp2 = pos, temp2), 0)) {
                 this_->m230 = 10;
                 this_->m234 = 0;
-                Actor_GetNearestPlayerDir(this_, &dir2, &dist2, this_->m238 + 1);
-                if (dist2 < lbl_8053C150) {
-                    f32 radians = JMath::atanTable_.atan2_(-dir2.x, -dir2.y);
-                    u32 angle = (u16)(radians * lbl_8053C164);
-                    if (angle < 0x2000 || angle >= 0xE000) this_->m247 = 3;
-                    else if (angle >= 0x2000 && angle < 0x6000) this_->m247 = 1;
-                    else if (angle >= 0x6000 && angle <= 0xA000) this_->m247 = 2;
-                    else this_->m247 = 0;
-                }
+                MGYA_FacePlayer(this_, &dir2, &dist2);
             }
         }
         break;
