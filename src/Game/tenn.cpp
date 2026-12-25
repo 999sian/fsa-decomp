@@ -1066,9 +1066,9 @@ extern "C" void fn_801A17B8(void* this_) {
                     }
                 }
             }
-            for (k = 0; k < 4; k++) {
-                if (p->wins[k] > 0 && bestIdx != k && best == p->wins[k]) {
-                    p->ids[k] = k;
+            for (s32 n = 0; n < 4; n++) {
+                if (p->wins[n] > 0 && bestIdx != n && best == p->wins[n]) {
+                    p->ids[n] = n;
                 }
             }
             if (bestIdx < 0) {
@@ -1126,7 +1126,6 @@ extern "C" void fn_801A17B8(void* this_) {
             p->emitters[0] = SpawnParticleEffect(TENN(0x4), &pos2, 0x565, 0, 1, 0, 0, 1, lbl_8053E58C);
         }
         fn_801F6884(GetActorPool());
-        s32 rupee;
         s32 kind;
         s32 tries;
         s32 amount;
@@ -1139,7 +1138,7 @@ extern "C" void fn_801A17B8(void* this_) {
             kind = (s32)(4.5f * tennRandom());
             if (amount >= lbl_804A2BD0[kind]) {
                 amount -= lbl_804A2BD0[kind];
-                rupee = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), kind | 0x220000);
+                s32 rupee = Actor_Spawn(GetActorPool(), 'RUPY', TENN(0x4), &TENN(0xc), kind | 0x220000);
                 if (rupee >= 0) {
                     char* o = (char*)ActorPool_GetByHandle(GetActorPool(), rupee);
                     if (o != 0) {
