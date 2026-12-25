@@ -2245,12 +2245,6 @@ static inline void setRoomFlags1048(int y, int x, int index, u64 flags) {
     roomArrays()->flags1048[y][x][index] = flags;
 }
 
-#define CSF_NEST1(D, I) for (D = 0; I < 10; I++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { setRoomFlags1048(I, j, k, 0); } } }
-#define CSF_NEST2(D, I) for (D = 0; I < 8; I++) { for (int j = 0; j < 64; j++) { setRoomValue2948(I, j, 0); } }
-#define CSF_NEST3(D, I) for (D = 0; I < 4; I++) { for (int j = 0; j < 128; j++) { setRoomFlag2D48(I, j, 0); } }
-#define CSF_NEST4(D, I) for (D = 0; I < 10; I++) { for (int j = 0; j < 10; j++) { \
-        for (int k = 0; k < 32; k++) { setRoomFlag3548(I, j, k, 0); setRoomFlag6768(I, j, k, 0); } \
-        for (int k = 0; k < 256; k++) { roomArrays()->values9968[I][j][k] = 0; } } }
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
     int i;
