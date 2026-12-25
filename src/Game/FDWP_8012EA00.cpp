@@ -66,7 +66,8 @@ extern "C" void* fn_8012EA00(void* this_, s16 freeFlag) {
     return this_;
 }
 
-// FDWP update (vtable slot 3)
+// FDWP update (vtable slot 3): once every active player stands inside the trigger box (enabled,
+// not carried, and free to move), switches to the warping state and warps to mDestArea/mDestRoom.
 extern "C" void FDWP_Update(FDWP_Actor* this_) {
     v03__5ActorFv(this_);
     switch (this_->mState) {
@@ -74,48 +75,48 @@ extern "C" void FDWP_Update(FDWP_Actor* this_) {
         if (this_->vf3C() != 0 && !this_->vf34()) {
             break;
         }
-        f32 x0 = this_->mBounds60.x0;
-        f32 y0 = this_->mBounds60.y0;
-        f32 x1 = this_->mBounds60.x1;
-        f32 y1 = this_->mBounds60.y1;
-        x0 += this_->mPosX;
-        x1 += this_->mPosX;
-        y0 += this_->mPosY;
-        y1 += this_->mPosY;
-        BOOL all;
-        for (s32 i = 0; i < 4; i++) {
-            if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-                if (!Player_IsEnabled(i)) {
-                    all = FALSE;
+        f32 left = this_->mBounds60.x0;
+        f32 top = this_->mBounds60.y0;
+        f32 right = this_->mBounds60.x1;
+        f32 bottom = this_->mBounds60.y1;
+        left += this_->mPosX;
+        right += this_->mPosX;
+        top += this_->mPosY;
+        bottom += this_->mPosY;
+        BOOL allInside;
+        for (s32 player = 0; player < 4; player++) {
+            if (lbl_8053AAF8[0x82] & (u8)(1 << player)) {
+                if (!Player_IsEnabled(player)) {
+                    allInside = FALSE;
                     goto done;
                 }
-                if (Player_IsBeingCarried(i)) {
-                    all = FALSE;
+                if (Player_IsBeingCarried(player)) {
+                    allInside = FALSE;
                     goto done;
                 }
-                if (!fn_8023561C(i)) {
-                    all = FALSE;
+                if (!fn_8023561C(player)) {
+                    allInside = FALSE;
                     goto done;
                 }
-                if (fn_80230188(i)) {
-                    all = FALSE;
+                if (fn_80230188(player)) {
+                    allInside = FALSE;
                     goto done;
                 }
-                FdwpVec* v = GetPlayerPosition(i);
-                f32 x = v->x;
-                u8 in = FALSE;
-                if (x >= x0 && v->y >= y0 && x < x1 && v->y < y1) {
-                    in = TRUE;
+                FdwpVec* pos = GetPlayerPosition(player);
+                f32 x = pos->x;
+                u8 inside = FALSE;
+                if (x >= left && pos->y >= top && x < right && pos->y < bottom) {
+                    inside = TRUE;
                 }
-                if (!in) {
-                    all = FALSE;
+                if (!inside) {
+                    allInside = FALSE;
                     goto done;
                 }
             }
         }
-        all = TRUE;
+        allInside = TRUE;
     done:
-        if ((u8)all) {
+        if ((u8)allInside) {
             this_->mState = 2;
             switch (this_->mState) {
             case 1:
