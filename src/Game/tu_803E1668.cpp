@@ -3116,10 +3116,14 @@ static inline void MenuFadePartRow803E(u8* p, s32 screen, const u64* names, s32 
     }
 }
 static inline void RowA(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
-    u8* alphas = p + row * n;
-    for (int i = 0; i < n; i++) {
-        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[i]);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E((alphas + i)[offset], factor));
+    int i;
+    const u64* tag;
+    u8* alpha;
+    alpha = p + row * n;
+    tag = names;
+    for (i = 0; i < n; i++, tag++, alpha++) {
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*tag);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
     }
 }
 static inline void RowB(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
