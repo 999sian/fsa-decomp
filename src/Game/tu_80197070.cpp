@@ -659,7 +659,6 @@ extern "C" void fn_8019C500(Pos_8019* this_, int flag);
 typedef Pos_8019 C500Arg;
 #endif
 #pragma push
-#pragma inline_max_total_size(20000)
 extern "C" void fn_80198828(u8* this_) {
     JGeometry::TVec3<f32> v;
     u16 angle = 0;
