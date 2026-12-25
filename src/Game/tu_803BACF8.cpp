@@ -511,151 +511,6 @@ static inline void saveSetStatus(CARDFileInfo* fileInfo) {
     CARDSetIconSpeed(&stat, 7, 0);
     CARDSetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &stat);
 }
-static inline s32 saveWriteFile(CARDFileInfo* fileInfo, void* src, u32 size) {
-    OSCalendarTime cal;
-    CARDStat stat;
-    CARDStat tailStat;
-    s32 result;
-    bool valid;
-    u32 chk0;
-    u32 chk1;
-
-    snprintf((char*)saveBanner + 0x1c00, 0x20, "Four Swords Adventures");
-    OSTicksToCalendarTime(OSGetTime(), &cal);
-    snprintf((char*)saveBanner + 0x1c20, 0x20, "%d/%d Save Data", cal.mon + 1, cal.mday);
-    u8* res0 = (u8*)GetSharedArchiveResource(0x54494D47, "kk_diskbanner_01.bti");
-    u8* res1 = (u8*)GetSharedArchiveResource(0x54494D47, "kk_ipl_icon_01.bti");
-    memcpy(saveBanner, res0 + *(const s32*)(res0 + 0x1c), *(const u16*)(res0 + 0xa) * 2 + 0xc00);
-    memcpy(saveBanner + 0xe00, res1 + *(const s32*)(res1 + 0x1c), *(const u16*)(res1 + 0xa) * 2 + 0x400);
-    s32 bannerResult = CARDWrite(fileInfo, saveBanner, 0x2000, 0);
-    if (bannerResult != 0) {
-        return bannerResult;
-    }
-    CARDGetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &stat);
-    if (!(stat.iconAddr == 0 && stat.commentAddr == 0x1c00 && (stat.bannerFormat & 3) == 1 &&
-        !(stat.bannerFormat & 4) && (stat.iconFormat & 3) == 1 &&
-        (stat.iconFormat >> 2 & 3) == 0 && (stat.iconFormat >> 4 & 3) == 0 &&
-        (stat.iconFormat >> 6 & 3) == 0 && (stat.iconFormat >> 8 & 3) == 0 &&
-        (stat.iconFormat >> 10 & 3) == 0 && (stat.iconFormat >> 12 & 3) == 0 &&
-        (stat.iconFormat >> 14 & 3) == 0 && (stat.iconSpeed & 3) == 3 &&
-        (stat.iconSpeed >> 2 & 3) == 0 && (stat.iconSpeed >> 4 & 3) == 0 &&
-        (stat.iconSpeed >> 6 & 3) == 0 && (stat.iconSpeed >> 8 & 3) == 0 &&
-        (stat.iconSpeed >> 10 & 3) == 0 && (stat.iconSpeed >> 12 & 3) == 0 &&
-        (stat.iconSpeed >> 14 & 3) == 0)) {
-        valid = false;
-    } else {
-        valid = true;
-    }
-    if (!valid) {
-        memset(saveBlock0, 0, 0x2000);
-        s32 clear0 = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x2000);
-        if (clear0 != 0) {
-            return clear0;
-        }
-        s32 clear1 = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x4000);
-        if (clear1 != 0) {
-            return clear1;
-        }
-        memset(saveData0, 0, 0x1d4c);
-        memset(saveData1, 0, 0x1d4c);
-    }
-    u16* buf0 = (u16*)saveBlock0;
-    u16* buf1 = (u16*)saveBlock1;
-    *buf0 = 0;
-    *buf1 = 0;
-    memcpy((u8*)buf0 + 0xa, src, size);
-    memcpy((u8*)buf1 + 0xa, src, size);
-    memcpy((u8*)buf0 + 0x262, saveData0, 0x1d4c);
-    memcpy((u8*)buf1 + 0x262, saveData1, 0x1d4c);
-    ((u8*)buf0)[2] = ((u8*)buf1)[2] = lbl_80529DEC[0x245];
-    ((u8*)buf0)[3] = ((u8*)buf1)[3] = lbl_80529DEC[0x244];
-    ((u8*)buf0)[4] = ((u8*)buf1)[4] = lbl_80529DEC[0x246];
-
-    {
-        s32 sum = 0;
-        chk0 = 0;
-        const u16* p = buf0;
-        for (s32 i = 0xffe; i > 0; i--) {
-            u16 value = *p++;
-            sum += value;
-            chk0 = (chk0 + ~value) & 0xffff;
-        }
-        chk0 = (sum << 16) | (chk0 & 0xffff);
-        *(u32*)((u8*)buf0 + 0x1ffc) = chk0;
-    }
-    {
-        s32 sum = 0;
-        chk1 = 0;
-        const u16* p = buf1;
-        for (s32 i = 0xffe; i > 0; i--) {
-            u16 value = *p++;
-            sum += value;
-            chk1 = (chk1 + ~value) & 0xffff;
-        }
-        chk1 = (sum << 16) | (chk1 & 0xffff);
-        *(u32*)((u8*)buf1 + 0x1ffc) = chk1;
-    }
-
-    s32 write0 = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x2000);
-    if (write0 != 0) {
-        return write0;
-    }
-    s32 read0 = CARDRead(fileInfo, saveBlock0, 0x2000, 0x2000);
-    if (read0 != 0) {
-        return read0;
-    }
-    {
-        const u16* p = (const u16*)saveBlock0;
-        u32 check = 0;
-        s32 sum = 0;
-        for (s32 i = 0xffe; i > 0; i--) {
-            u16 value = *p++;
-            sum += value;
-            check = (check + ~value) & 0xffff;
-        }
-        check = (sum << 16) | (check & 0xffff);
-        if (chk0 != check) {
-            return read0;
-        }
-    }
-    s32 write1 = CARDWrite(fileInfo, saveBlock1, 0x2000, 0x4000);
-    if (write1 != 0) {
-        return write1;
-    }
-    result = CARDRead(fileInfo, saveBlock1, 0x2000, 0x4000);
-    if (result != 0) {
-        return result;
-    }
-    {
-        const u16* p = (const u16*)saveBlock1;
-        u32 check = 0;
-        s32 sum = 0;
-        for (s32 i = 0xffe; i > 0; i--) {
-            u16 value = *p++;
-            sum += value;
-            check = (check + ~value) & 0xffff;
-        }
-        check = (sum << 16) | (check & 0xffff);
-        if (chk1 != check) {
-            return result;
-        }
-    }
-    CARDGetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &tailStat);
-    CARDSetIconFormat(&tailStat, 0, 1);
-    CARDSetIconSpeed(&tailStat, 0, 3);
-    CARDSetBannerFormat(&tailStat, 1);
-    for (int i = 1; i < 7; i++) {
-        CARDSetIconFormat(&tailStat, i, 0);
-        CARDSetIconSpeed(&tailStat, i, 0);
-    }
-    tailStat.iconAddr = 0;
-    tailStat.commentAddr = 0x1c00;
-    CARDSetIconAnim(&tailStat, 0);
-    CARDSetIconFormat(&tailStat, 7, 0);
-    CARDSetIconSpeed(&tailStat, 7, 0);
-    CARDSetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &tailStat);
-    return result;
-}
 static inline s32 saveCommit(CARDFileInfo* fileInfo) {
     CARDStat tailStat;
     s32 result;
@@ -809,8 +664,8 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 si
     ((u8*)buf0)[4] = ((u8*)buf1)[4] = lbl_80529DEC[0x246];
 
     {
-        s32 sum = 0;
         chk0 = 0;
+        s32 sum = 0;
         const u16* p = buf0;
         for (s32 i = 0xffe; i > 0; i--) {
             u16 value = *p++;
@@ -821,8 +676,8 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 si
         *(u32*)((u8*)buf0 + 0x1ffc) = chk0;
     }
     {
-        s32 sum = 0;
         chk1 = 0;
+        s32 sum = 0;
         const u16* p = buf1;
         for (s32 i = 0xffe; i > 0; i--) {
             u16 value = *p++;
@@ -842,9 +697,9 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 si
         return read0;
     }
     {
+        s32 sum = 0;
         const u16* p = (const u16*)saveBlock0;
         u32 check = 0;
-        s32 sum = 0;
         for (s32 i = 0xffe; i > 0; i--) {
             u16 value = *p++;
             sum += value;
@@ -864,9 +719,9 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 si
         return result;
     }
     {
+        s32 sum = 0;
         const u16* p = (const u16*)saveBlock1;
         u32 check = 0;
-        s32 sum = 0;
         for (s32 i = 0xffe; i > 0; i--) {
             u16 value = *p++;
             sum += value;
