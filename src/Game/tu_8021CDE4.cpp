@@ -50,7 +50,7 @@ void Slk2_SetState(void* actor, s32 anim);
 void fn_8021425C(void* slots, u8 idx, u32 a, const JGeometry::TVec3<f32>& v, u32 b);
 void SetCurrentSlotIndex(void* slots, u8 idx);
 void* GetCurrentSlotPtr(void* slots);
-Vec_8021CDE4 fn_800FE294(void* slot, s32 alpha);
+Vec_8021CDE4 Rail_GetNodePos(void* slot, s32 alpha);
 
 inline void SetTarget_8021CDE4(Slk2RailActor* p) {
     fn_801CD150(Vec_8021CDE4(p->mSavedPos.x, 24.0f + p->mSavedPos.y, 0.0f), &p->mGoalPos);
@@ -76,7 +76,7 @@ void fn_8021CDE4(void* this_, s32 state) {
         p->mSavedPos.z = p->mPos.z;
         fn_8021425C(p->mRailSlots, 1, (p->mSpawnParam >> 12) & 0xf, *(JGeometry::TVec3<f32>*)&p->mGoalPos, p->mRailStepCount);
         SetCurrentSlotIndex(p->mRailSlots, 1);
-        p->mRailTargetPos = fn_800FE294(GetCurrentSlotPtr(p->mRailSlots), 0xff);
+        p->mRailTargetPos = Rail_GetNodePos(GetCurrentSlotPtr(p->mRailSlots), 0xff);
         Slk2_SetState(this_, 0x19);
         break;
     }

@@ -45,7 +45,7 @@ extern "C" u8 fn_801D0DD4(void* p);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void* GetCurrentSlotPtr(void* p);
 // Returns the position by value; declared here with its result pointer spelled out.
-extern "C" void fn_800FE294(JGeometry::TVec3f* out, void* slot, s32 room);
+extern "C" void Rail_GetNodePos(JGeometry::TVec3f* out, void* slot, s32 room);
 extern "C" u8 fn_800FD5E8(void* slot, s32 room);
 extern "C" s32 fn_801D02E0(void* p, void* pos);
 extern void* lbl_8053AAF8;
@@ -139,7 +139,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                         if (savedRailCursor < slot[2]) {
                             slot[3] = savedRailCursor;
                         }
-                        fn_800FE294(&railPosition, GetCurrentSlotPtr(shadowLink->mRail), railIndex);
+                        Rail_GetNodePos(&railPosition, GetCurrentSlotPtr(shadowLink->mRail), railIndex);
                         JGeometry::TVec3f railPoint(railPosition);
                         f32 dx = railPoint.x - shadowLink->mPosX;
                         f32 dy = railPoint.y - shadowLink->mPosY;

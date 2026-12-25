@@ -11,7 +11,7 @@ extern "C" u8 fn_800FD894(void* ring, s32 id, u8* buf, s32 n);
 extern "C" u8 fn_800FD5E8(void* ring, u32 i);
 extern "C" u8 fn_800FD4C0(void* ring, u32 a, u32 b);
 extern "C" s32 Rail_GetNodeRoom(void* ring, u32 i);
-extern "C" Vec3f fn_800FE294(void* ring, u32 i);
+extern "C" Vec3f Rail_GetNodePos(void* ring, u32 i);
 extern "C" u8 fn_801CCBD0(const void* pos, s32 room);
 extern "C" u8 fn_801CCB1C(const void* pos, s32 room);
 extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 room);
@@ -77,7 +77,7 @@ static inline u8 tu801D3320_farthestOf(char* this_, u8* ids, int n) {
     for (int i = 0; i < n; i++) {
         if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), ids[i])) {
             Vec3f p;
-            p.set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]));
+            p.set(Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), ids[i]));
             if (tu801D3320_isClearHere(this_, p)) {
                 f32 dx = p.x - *(f32*)(this_ + 0xc);
                 f32 dy = p.y - *(f32*)(this_ + 0x10);
@@ -98,7 +98,7 @@ static inline u8 tu801D3320_collectFree(char* this_, u8* ids, u8* out) {
     u8 n = tu801D3320_getRoomIds(this_, ids);
     u8 count = 0;
     for (int i = 0; i < n; i++) {
-        if (tu801D3320_isClear(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]), *(s32*)(this_ + 0x4))) {
+        if (tu801D3320_isClear(Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), ids[i]), *(s32*)(this_ + 0x4))) {
             count++;
             *out++ = ids[i];
         }
@@ -114,14 +114,14 @@ extern "C" void fn_801D3320(char* this_) {
         u8 n = tu801D3320_getRoomIds(this_, ids);
         u8 best = tu801D3320_farthestOf(this_, ids, n);
         tu801D3320_setCurrent(this_, best);
-        ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
+        ((Vec3f*)(this_ + 0x32c))->set(Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff));
         return;
     }
 
     u8 count = tu801D3320_collectFree(this_, ids2, free);
     u8 sel = tu801D3320_pickPoint(free, count);
     tu801D3320_setCurrent(this_, sel);
-    ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
+    ((Vec3f*)(this_ + 0x32c))->set(Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff));
     if (count == 1) {
         return;
     }
@@ -135,7 +135,7 @@ extern "C" void fn_801D3320(char* this_) {
     Vec3f cur;
     cur = *(Vec3f*)(this_ + 0x32c);
     Vec3f nxt;
-    nxt = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), next);
+    nxt = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), next);
     if (fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), sel, next)) {
         if (ItemBase_IsPathBlocked(this_, &cur, &nxt, *(s32*)(this_ + 0x4))) {
             return;

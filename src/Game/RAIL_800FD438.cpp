@@ -332,7 +332,7 @@ extern "C" s32 Rail_GetNodeRoom(RailRing* ring, u8 i) {
     return ring->mNodes[i]->mId;
 }
 
-extern "C" RailVec fn_800FE294(RailRing* ring, u8 i) {
+extern "C" RailVec Rail_GetNodePos(RailRing* ring, u8 i) {
     if (i == 0xff) {
         return ring->mNodes[ring->mCur]->mPos;
     }
@@ -514,7 +514,7 @@ extern "C" RailVec Rail_GetArcStep(RailRing* ring, RailVec* pos, s32 step, s32 n
 }
 
 extern "C" RailVec fn_800FDC70(RailRing* ring, const RailVec* pos, s32 n, u8 i) {
-    RailVec d = fn_800FE294(ring, i);
+    RailVec d = Rail_GetNodePos(ring, i);
     d -= *pos;
     f32 mag = PSVECMag(&d);
     if (n == 0) {

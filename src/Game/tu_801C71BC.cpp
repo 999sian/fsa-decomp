@@ -7,7 +7,7 @@ extern "C" void fn_801C8B50(char* this_);
 #pragma dont_inline reset
 extern "C" void Slk2_SetState(void* this_, s32 state);
 extern "C" u8 fn_800FD4C0(void* ring, u8 a, u8 b);
-extern "C" JGeometry::TVec3<f32> fn_800FE294(void* ring, u8 i);
+extern "C" JGeometry::TVec3<f32> Rail_GetNodePos(void* ring, u8 i);
 extern "C" void fn_800FD818(void* p, s32 n);
 extern "C" void* GetCurrentSlotPtr(void* thisPtr);
 extern "C" s32 RandomInt(s32 n);
@@ -85,7 +85,7 @@ extern "C" void fn_801C71BC(char* this_) {
             *(s32*)(this_ + 0x2a8) = 0;
             *(u32*)(this_ + 0x230) &= 0xfffdefff;
             *(u32*)(this_ + 0x230) |= 0x400000;
-            const JGeometry::TVec3<f32>& pos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+            const JGeometry::TVec3<f32>& pos = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff);
             done = 1;
             *(f32*)(this_ + 0x32c) = pos.x;
             *(f32*)(this_ + 0x330) = pos.y;
@@ -173,7 +173,7 @@ static inline void turnToNeighbourSlot(char* this_) {
     getSlotNeighbours(this_, &prev, &next);
     if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
         if (isNeighbourInRoom(this_, prev)) {
-            if (*(f32*)(this_ + 0xc) < fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), prev).x) {
+            if (*(f32*)(this_ + 0xc) < Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), prev).x) {
                 *(s16*)(this_ + 0x33c) = 0x4000;
             } else {
                 *(s16*)(this_ + 0x33c) = -0x4000;
@@ -183,7 +183,7 @@ static inline void turnToNeighbourSlot(char* this_) {
         }
     } else {
         if (isNeighbourInRoom(this_, next)) {
-            if (*(f32*)(this_ + 0xc) < fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), next).x) {
+            if (*(f32*)(this_ + 0xc) < Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), next).x) {
                 *(s16*)(this_ + 0x33c) = 0x4000;
             } else {
                 *(s16*)(this_ + 0x33c) = -0x4000;
@@ -269,7 +269,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
             Slk2_SetState(slk2, 0x12);
             return;
         }
-        if (fn_801CCB1C((void*)&fn_800FE294(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE).x, *(s32*)(slk2 + 0x4))) {
+        if (fn_801CCB1C((void*)&Rail_GetNodePos(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE).x, *(s32*)(slk2 + 0x4))) {
             fn_801C8B50(slk2);
             if (!fn_801D0DD4(slk2)) {
                 return;
@@ -310,7 +310,7 @@ extern "C" void fn_801C79A0(char* this_) {
     u8 t;
 
     *(u32*)(this_ + 0x230) &= 0xfdffffff;
-    const JGeometry::TVec3<f32>& pos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+    const JGeometry::TVec3<f32>& pos = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff);
     *(f32*)(this_ + 0x32c) = pos.x;
     *(f32*)(this_ + 0x330) = pos.y;
     *(f32*)(this_ + 0x334) = pos.z;
@@ -376,7 +376,7 @@ extern "C" u16 getMapCellType(void* pos, s32 room);
 #pragma opt_lifetimes off
 #pragma opt_propagation off
 static inline void tndrUpdateTarget(char* this_) {
-    const JGeometry::TVec3<f32>& pos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+    const JGeometry::TVec3<f32>& pos = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff);
     Vec q;
     JGeometry::setTVec3f(&pos.x, &q.x);
     if (fn_801CC9F8(this_ + 0xc, *(s32*)(this_+4)) && !getMapCellType(&q, *(s32*)(this_+4))) {
@@ -433,7 +433,7 @@ extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
         TndrG* game = GetAreaManager();
         if (game->arr[room] != 0) {
             radius = lbl_8053EEF0 + lbl_8053EDF0;
-            JGeometry::TVec3<f32> nodePos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+            JGeometry::TVec3<f32> nodePos = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff);
             if (!fn_801CCB1C(&nodePos, *(s32*)(this_+4))) {
                 targetX = nodePos.x;
                 targetY = nodePos.y;
@@ -594,8 +594,8 @@ extern "C" void fn_801C7F98(char* tender) {
         }
         return;
     }
-    forwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode);
-    backwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
+    forwardPosition = Rail_GetNodePos(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode);
+    backwardPosition = Rail_GetNodePos(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
     forwardY = forwardPosition.y - *(f32*)(tender + TENDER_RAIL_TARGET_Y);
     forwardX = forwardPosition.x - *(f32*)(tender + TENDER_RAIL_TARGET_X);
     f32 backwardAngle = JMAAtan2Radian(backwardPosition.x - *(f32*)(tender + TENDER_RAIL_TARGET_X), backwardPosition.y - *(f32*)(tender + TENDER_RAIL_TARGET_Y));
@@ -709,7 +709,7 @@ extern "C" void fn_801C844C(char* tender) {
     if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < 0.5f) {
         s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
         if (curRoom == Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
-            backwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
+            backwardPosition = Rail_GetNodePos(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
             if (!ItemBase_IsPathBlocked(tender, tender + TENDER_RAIL_POSITION, &backwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
                 node = backwardNode;
                 railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
@@ -719,7 +719,7 @@ extern "C" void fn_801C844C(char* tender) {
     } else {
         s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
         if (curRoom == Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode)) {
-            forwardPosition = fn_800FE294(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode);
+            forwardPosition = Rail_GetNodePos(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), forwardNode);
             if (!ItemBase_IsPathBlocked(tender, tender + TENDER_RAIL_POSITION, &forwardPosition, *(s32*)(tender + TENDER_RAIL_ROOM))) {
                 node = forwardNode;
                 railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
@@ -731,7 +731,7 @@ extern "C" void fn_801C844C(char* tender) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_801C887C(char* this_) {
-    const JGeometry::TVec3f& v28 = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+    const JGeometry::TVec3f& v28 = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff);
     u8 ba;
     u8 b9;
     u8 b8;
@@ -783,7 +783,7 @@ extern "C" void fn_801C887C(char* this_) {
         } else {
             rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
             if (rnd->get_ufloat_1() < 0.5f) {
-                const JGeometry::TVec3f& v1c = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ba);
+                const JGeometry::TVec3f& v1c = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), ba);
                 if (fn_801CCB1C((void*)&v1c, *(s32*)(this_ + 4))) {
                     a = b8;
                     s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
@@ -794,7 +794,7 @@ extern "C" void fn_801C887C(char* this_) {
                     if (a < s[2]) { s[3] = a; }
                 }
             } else {
-                const JGeometry::TVec3f& v10 = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), b8);
+                const JGeometry::TVec3f& v10 = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), b8);
                 if (fn_801CCB1C((void*)&v10, *(s32*)(this_ + 4))) {
                     a = ba;
                     s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
@@ -859,7 +859,7 @@ static inline void tndrStopAtRail(char* this_) {
     *(s32*)(this_ + 0x2a8) = 0;
     *(u32*)(this_ + 0x230) &= 0xfffdefff;
     *(u32*)(this_ + 0x230) |= 0x400000;
-    const JGeometry::TVec3<f32>& pos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+    const JGeometry::TVec3<f32>& pos = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff);
     *(f32*)(this_ + 0x32c) = pos.x;
     *(f32*)(this_ + 0x330) = pos.y;
     *(f32*)(this_ + 0x334) = pos.z;
@@ -899,7 +899,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
     u8 previousNeighbor;
 
     if (!(u8)advance) {
-        const JGeometry::TVec3<f32>& nodePosition = fn_800FE294(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE);
+        const JGeometry::TVec3<f32>& nodePosition = Rail_GetNodePos(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE);
         *(f32*)(tender + 0x32c) = nodePosition.x;
         *(f32*)(tender + 0x330) = nodePosition.y;
         *(f32*)(tender + 0x334) = nodePosition.z;
