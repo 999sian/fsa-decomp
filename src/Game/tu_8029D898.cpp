@@ -614,6 +614,7 @@ extern "C" void fn_8029E050(void* self, const JGeometry::TVec2<f32>* __restrict 
     }
     SetTileAt(rm, v, d);
 }
+#pragma auto_inline reset
 
 extern f32 lbl_80540780;
 extern "C" void fn_80230FD0(s32 h, s32 id);
