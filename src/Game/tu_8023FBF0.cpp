@@ -2036,10 +2036,7 @@ inline bool roomEnabled(char* p) {
 }
 
 BOOL fn_80243234(char* p) {
-    char* mgr;
-    int room=S32(p,0x3b4);
-    mgr = fn_802D6A9C();
-    if(U8(mgr+0x131df,room)==0) return 0;
+    if(!roomEnabled3(p)) return 0;
     if ((S32(p,0x3dc)==0 && (!padActive(p) ? lbl_80540034 : fn_80309F20(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec))))>lbl_80540034) ||
         (S32(p,0x3dc)==1 && (!padActive6(p) ? lbl_80540034 : fn_80309F20(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec))))>lbl_80540034)) {
         S32(p,0x3e8)=3;
@@ -5146,11 +5143,19 @@ extern "C" s32 fn_8023EF50(s32);
 extern "C" u8 fn_802341D0(s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" int fn_8022D9CC(int);
+static inline bool playerInputBusy(u8* s) {
+    for (s32 i = 0; i < 8; i++) {
+        if (s[0xb4] == 1 && (i == 2 || (u32)(i - 4) <= 1)) continue;
+        if (s[i + 0x48] == 1) return true;
+    }
+    return false;
+}
 void Player_Update(char* p) {
     s32 r;
-    if (U8(p, 0x121f) || U8(p, 0xce8) || U8(p, 0x454) || fn_80270A8C(p)) {
-        return;
-    }
+    if (U8(p, 0x121f)) return;
+    if (U8(p, 0xce8)) return;
+    if (U8(p, 0x454)) return;
+    if (fn_80270A8C(p)) return;
     {
         bool b = false;
         if (S32(p, 0x1240) == 1 || (U16(p, 0x3c4) >= 0x1bf && U16(p, 0x3c4) < 0x1c6)) {
@@ -5223,11 +5228,11 @@ void Player_Update(char* p) {
         if (S32(p, 0x1218) > 0) {
             speed = lbl_8054004C;
         } else {
-            char* input = (char*)PTR(p, 0xbf0);
+            u8* input = (u8*)PTR(p, 0xbf0);
             bool active = false;
             for (s32 i = 0; i < 8; ++i) {
-                if (U8(input, 0xb4) == 1 && (i == 2 || (u32)(i - 4) <= 1)) continue;
-                if (U8(input, 0x48 + i) == 1) {
+                if (input[0xb4] == 1 && (i == 2 || (u32)(i - 4) <= 1)) continue;
+                if (input[i + 0x48] == 1) {
                     active = true;
                     break;
                 }
@@ -5261,11 +5266,11 @@ void Player_Update(char* p) {
         JGeometry::TVec3<f32> delta = target - pos;
         delta.z = lbl_80540034;
         f32 distance = delta.length();
-        char* input = (char*)PTR(p, 0xbf0);
+        u8* input = (u8*)PTR(p, 0xbf0);
         bool active = false;
         for (s32 i = 0; i < 8; ++i) {
-            if (U8(input, 0xb4) == 1 && (i == 2 || (u32)(i - 4) <= 1)) continue;
-            if (U8(input, 0x48 + i) == 1) {
+            if (input[0xb4] == 1 && (i == 2 || (u32)(i - 4) <= 1)) continue;
+            if (input[i + 0x48] == 1) {
                 active = true;
                 break;
             }
@@ -5275,9 +5280,9 @@ void Player_Update(char* p) {
             delta.scale(lbl_8054008C);
             pos.x += delta.x;
             pos.y += delta.y;
-        } else if (distance >= lbl_80540048) {
+        } else if (distance >= 3.0f) {
             delta.normalize();
-            delta.scale(lbl_80540048);
+            delta.scale(3.0f);
             pos.x += delta.x;
             pos.y += delta.y;
         } else {
