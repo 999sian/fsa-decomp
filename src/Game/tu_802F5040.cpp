@@ -2587,6 +2587,11 @@ static inline void WarpBounds802F(s32* dst, u8* pane, s32 off, s32 tx, s32 ty, f
     dst[3] = h;
 }
 
+struct HudTimers {
+    u8 _pad[0x138];
+    s32 timer[4];
+};
+
 #pragma dont_inline on
 #pragma inline_depth(3)
 #pragma inline_max_size(500)
