@@ -1710,94 +1710,98 @@ extern "C" void bph2_advanceAnim(char* this_) {
     }
 }
 
-extern "C" void bph2_setAnim(char* this_, s32 state) {
+// Switches bph2 to animation `anim` (unless on a GBA, or it's already playing): restarts it, stops the old
+// effects, spawns the new animation's effects and sound, and loads its first frame's duration.
+extern "C" void bph2_setAnim(char* this_, s32 anim) {
+    Bph2* bph2 = (Bph2*)this_;
     f32 pos[3];
-    void* p;
+    void* emitter;
 
-    pos[0] = *(f32*)(this_ + 0xc);
-    pos[1] = *(f32*)(this_ + 0x10);
-    pos[2] = *(f32*)(this_ + 0x14);
+    pos[0] = bph2->mPos[0];
+    pos[1] = bph2->mPos[1];
+    pos[2] = bph2->mPos[2];
     pos[0] = pos[0] - lbl_8053E190;
-    switch (*(s32*)(this_ + 0x26c)) {
+    switch (bph2->mOnGba) {
     default:
-        if (state >= 0 && *(s32*)(this_ + 0x268) != state) {
-        *(s32*)(this_ + 0x268) = state;
-        *(u8*)(this_ + 0x27a) = 0;
-        *(s32*)(this_ + 0x234) = 0;
-        *(s32*)(this_ + 0x264) = 0;
+        if (anim >= 0 && bph2->mAnim != anim) {
+        bph2->mAnim = anim;
+        bph2->mAnimDone = 0;
+        bph2->mFrameTimer = 0;
+        bph2->mAnimFrame = 0;
             break;
         }
     case 1:
         return;
     }
     {
-        switch (*(s32*)(this_ + 0x268)) {
+        switch (bph2->mAnim) {
         case 0:
-            *(s32*)(this_ + 0x270) = 0;
+            bph2->mAnimBase = 0;
             break;
         case 1:
         case 10:
             Actor_PlaySound(this_, 0x4004C, 0);
-            *(s32*)(this_ + 0x270) = 6;
+            bph2->mAnimBase = 6;
             break;
         case 2:
-            p = *(void**)(this_ + 0x328);
-            if (p != 0) {
-                *(u32*)((char*)p + 0xf4) |= 1;
-                *(s32*)((char*)p + 0x24) = 1;
+            // becomeInvalidEmitter() on both old effects: stop emitting, end after 1 frame
+            emitter = bph2->mEmitters[0];
+            if (emitter != 0) {
+                *(u32*)((char*)emitter + 0xf4) |= 1;
+                *(s32*)((char*)emitter + 0x24) = 1;
             }
-            p = *(void**)(this_ + 0x32c);
-            if (p != 0) {
-                *(u32*)((char*)p + 0xf4) |= 1;
-                *(s32*)((char*)p + 0x24) = 1;
+            emitter = bph2->mEmitters[1];
+            if (emitter != 0) {
+                *(u32*)((char*)emitter + 0xf4) |= 1;
+                *(s32*)((char*)emitter + 0x24) = 1;
             }
             pos[1] = pos[1] + lbl_8053E1C4;
-            *(void**)(this_ + 0x328) = SpawnParticleEffect(*(s32*)(this_ + 0x4), pos, lbl_8053E0D0, 0x54, 1, 2, 0, 0, 1);
-            *(void**)(this_ + 0x32c) = SpawnParticleEffect(*(s32*)(this_ + 0x4), pos, lbl_8053E0D0, 0x55, 1, 2, 0, 0, 1);
-            *(s32*)(this_ + 0x270) = 0xe;
+            bph2->mEmitters[0] = SpawnParticleEffect(bph2->mRoom, pos, lbl_8053E0D0, 0x54, 1, 2, 0, 0, 1);
+            bph2->mEmitters[1] = SpawnParticleEffect(bph2->mRoom, pos, lbl_8053E0D0, 0x55, 1, 2, 0, 0, 1);
+            bph2->mAnimBase = 0xe;
             break;
         case 3:
         case 5:
         case 11:
-            *(s32*)(this_ + 0x270) = 0x12;
+            bph2->mAnimBase = 0x12;
             break;
         case 4:
         case 6:
-            p = *(void**)(this_ + 0x328);
-            if (p != 0) {
-                *(u32*)((char*)p + 0xf4) |= 1;
-                *(s32*)((char*)p + 0x24) = 1;
+            emitter = bph2->mEmitters[0];
+            if (emitter != 0) {
+                *(u32*)((char*)emitter + 0xf4) |= 1;
+                *(s32*)((char*)emitter + 0x24) = 1;
             }
-            p = *(void**)(this_ + 0x32c);
-            if (p != 0) {
-                *(u32*)((char*)p + 0xf4) |= 1;
-                *(s32*)((char*)p + 0x24) = 1;
+            emitter = bph2->mEmitters[1];
+            if (emitter != 0) {
+                *(u32*)((char*)emitter + 0xf4) |= 1;
+                *(s32*)((char*)emitter + 0x24) = 1;
             }
             pos[1] = pos[1] + lbl_8053E128;
-            if (*(s32*)(this_ + 0x268) == 4) {
-                *(void**)(this_ + 0x328) = SpawnParticleEffect(*(s32*)(this_ + 0x4), pos, lbl_8053E0D0, 0x52, 1, 2, 0, 0, 1);
-                *(void**)(this_ + 0x32c) = 0;
+            if (bph2->mAnim == 4) {
+                bph2->mEmitters[0] = SpawnParticleEffect(bph2->mRoom, pos, lbl_8053E0D0, 0x52, 1, 2, 0, 0, 1);
+                bph2->mEmitters[1] = 0;
             } else {
-                *(void**)(this_ + 0x328) = SpawnParticleEffect(*(s32*)(this_ + 0x4), pos, lbl_8053E0D0, 0x50, 1, 2, 0, 0, 1);
-                *(void**)(this_ + 0x32c) = SpawnParticleEffect(*(s32*)(this_ + 0x4), pos, lbl_8053E0D0, 0x51, 1, 2, 0, 0, 1);
+                bph2->mEmitters[0] = SpawnParticleEffect(bph2->mRoom, pos, lbl_8053E0D0, 0x50, 1, 2, 0, 0, 1);
+                bph2->mEmitters[1] = SpawnParticleEffect(bph2->mRoom, pos, lbl_8053E0D0, 0x51, 1, 2, 0, 0, 1);
             }
-            *(s32*)(this_ + 0x270) = 0x1a;
+            bph2->mAnimBase = 0x1a;
             break;
         case 7:
         case 9:
-            *(s32*)(this_ + 0x270) = 0x1e;
+            bph2->mAnimBase = 0x1e;
             break;
         case 8:
-            *(s32*)(this_ + 0x270) = 0x34;
+            bph2->mAnimBase = 0x34;
             break;
         case 12:
-            *(s32*)(this_ + 0x270) = 0x3b;
+            bph2->mAnimBase = 0x3b;
             break;
         case 13:
-            *(s32*)(this_ + 0x270) = 0x47;
+            bph2->mAnimBase = 0x47;
             break;
         }
-        *(s32*)(this_ + 0x234) = bph2_animFrameDurations[*(s32*)(this_ + 0x270) + *(s32*)(this_ + 0x264)];
+        bph2->mFrameTimer = bph2_animFrameDurations[bph2->mAnimBase + bph2->mAnimFrame];
     }
 }
 
