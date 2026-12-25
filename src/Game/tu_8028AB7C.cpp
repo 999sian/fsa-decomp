@@ -384,9 +384,15 @@ extern "C" void fn_8028AE2C(u8* this_) {
             u32 ax;
             u32 az;
             u8* tbl;
-            u8* tgt = ActorPool_GetByHandle(GetActorPool(), (void*)o);
-            if (platformRoom(*(u32*)(this_ + 0x90)) == 0) {
-                idx = platformRoom(*(u32*)(this_ + 0x90));
+            struct H {
+                static inline s32 roomWithTgt(s32 v, u8*& out, u8* t) {
+                    out = t;
+                    return v == 0 ? v : v + 7;
+                }
+            };
+            u8* tgt;
+            if (H::roomWithTgt((*(s32*)(this_ + 0x90) >> 24) & 7, tgt, ActorPool_GetByHandle(GetActorPool(), (void*)o)) == 0) {
+                idx = platformRoom(*(s32*)(this_ + 0x90));
                 tbl = GetAreaManager();
                 if (idx < 8) {
                     tbl = tbl + 0xcc;
