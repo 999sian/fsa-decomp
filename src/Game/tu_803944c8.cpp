@@ -28,7 +28,7 @@ struct MsgResourceAccess {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void* get(u32,const char*);
 };
-extern void* lbl_804AF5A0[];
+extern void* MsgDraw_vtable[];
 extern u8 lbl_80529DEC[];
 
 
@@ -993,7 +993,7 @@ static inline void msgFont(J2DScreen* screen,u64 tag,JUTFont* font) {
 extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     const char* r=(const char*)&gMsgRodata;
     const ResTIMG* image;
-    *(void**)p=lbl_804AF5A0;
+    *(void**)p=MsgDraw_vtable;
     *(void**)(p+0x3c0)=p;
     *(void**)(p+0x3b8)=font;
     *(void**)(p+0x18)=(*(MsgResourceAccess**)((u8*)lbl_8053AAF8+0xa8))->get(0x3f3f3f3f,name);
@@ -2862,7 +2862,7 @@ struct MsgVObj8 : MsgPad8 {
     virtual void v2c();
     virtual ~MsgVObj8();
 };
-extern void* lbl_804AF5A0[];
+extern void* MsgDraw_vtable[];
 // Destructor view of MsgDraw (built by fn_803973E8): the objects it owns.
 struct MsgSystem {
     void* vt;                                // 0x00
@@ -2891,7 +2891,7 @@ static inline void clearResourceContainer(JMessage::TResourceContainer* containe
 // message resources and controls, then frees the object if freeFlag > 0.
 extern "C" MsgSystem* MsgDraw_Destroy(MsgSystem* draw, s16 freeFlag) {
     if (draw != 0) {
-        draw->vt = lbl_804AF5A0;
+        draw->vt = MsgDraw_vtable;
         for (int i = 0; i < 12; i++) {
             delete draw->icons[i];
             draw->icons[i] = 0;
