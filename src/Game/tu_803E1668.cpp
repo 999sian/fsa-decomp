@@ -3101,7 +3101,7 @@ extern "C" void PaneState_Init(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);
 extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 // Sets the panes of one part to their saved alphas (at offset) times factor.
-static inline void MenuFadePart803E(u8* p, s32 screen, const u64* names, s32 offset, s32 n, const f32 factor) {
+static inline void MenuFadePart803E(u8* p, s32 screen, const u64*& names, s32 offset, s32 n, const f32 factor) {
     for (int i = 0; i < n; i++, names++) {
         J2DPane* pane = (*(J2DPane**)(p + screen))->search(*names);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(p[offset + i], factor));
