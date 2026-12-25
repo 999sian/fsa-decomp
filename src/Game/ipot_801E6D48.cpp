@@ -274,58 +274,62 @@ static inline void ipotBurn(char* p) {
 }
 
 #pragma opt_propagation on
-extern "C" void Ipot_SetState(char* p, s32 type) {
-    switch (type) {
-    case 1:
-        if ((*(u32*)(p + 0x230) & 0x4000) && !(*(u32*)(p + 0x230) & 0x10000)) {
-            Actor_CreateByID(GetActorPool(), 'IBBM', *(s32*)(p + 0x4), p + 0xc, *(u32*)(p + 0x90),
-                             *(s32*)(p + 0x16c), -1);
-            p[0x11c] = 0;
+// Switches the pot to a new state. Breaking it (IPOT_STATE_BROKEN) either hands it over to an
+// 'IBBM' actor or shatters it: sets the tiles around it on fire, shakes the screen, spawns the
+// shard particles, drops its rupees and removes it.
+extern "C" void Ipot_SetState(char* pot, s32 state) {
+    switch (state) {
+    case IPOT_STATE_BROKEN:
+        if ((*(u32*)(pot + 0x230) & IPOT_FLAG_BOMB) && !(*(u32*)(pot + 0x230) & IPOT_FLAG_BURNED_OUT)) {
+            Actor_CreateByID(GetActorPool(), 'IBBM', *(s32*)(pot + 0x4), pot + 0xc, *(u32*)(pot + 0x90),
+                             *(s32*)(pot + 0x16c), -1);
+            pot[0x11c] = 0;
             break;
         }
         {
-            f32 x0 = *(f32*)(p + 0x60);
-            f32 y0 = *(f32*)(p + 0x64);
-            f32 x1 = *(f32*)(p + 0x68);
-            f32 y1 = *(f32*)(p + 0x6c);
-            fn_80210A30(p, p + 0x60);
-            *(f32*)(p + 0x60) *= 1.5f;
-            *(f32*)(p + 0x64) *= 1.5f;
-            *(f32*)(p + 0x68) *= 1.5f;
-            *(f32*)(p + 0x6c) *= 1.5f;
-            fn_801F2B7C(p, 4, -1, 0x16);
-            ipotBurn(p);
-            *(f32*)(p + 0x60) = x0;
-            *(f32*)(p + 0x64) = y0;
-            *(f32*)(p + 0x68) = x1;
-            *(f32*)(p + 0x6c) = y1;
+            // Grow the hit box by half while burning the surroundings, then restore it.
+            f32 left = *(f32*)(pot + 0x60);
+            f32 top = *(f32*)(pot + 0x64);
+            f32 right = *(f32*)(pot + 0x68);
+            f32 bottom = *(f32*)(pot + 0x6c);
+            fn_80210A30(pot, pot + 0x60);
+            *(f32*)(pot + 0x60) *= 1.5f;
+            *(f32*)(pot + 0x64) *= 1.5f;
+            *(f32*)(pot + 0x68) *= 1.5f;
+            *(f32*)(pot + 0x6c) *= 1.5f;
+            fn_801F2B7C(pot, 4, -1, 0x16);
+            ipotBurn(pot);
+            *(f32*)(pot + 0x60) = left;
+            *(f32*)(pot + 0x64) = top;
+            *(f32*)(pot + 0x68) = right;
+            *(f32*)(pot + 0x6c) = bottom;
         }
-        fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, 8.0f, 0.0f);
+        fn_802D79E8(GetAreaManager(), *(s32*)(pot + 0x4), 0, 8.0f, 0.0f);
         fn_80134DE4(lbl_8053AAF8, 2, 0);
-        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x59, 0, 0, 0, 0, 1, 2.0f);
-        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x5a, 0, 0, 0, 0, 1, 2.0f);
-        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x5b, 0, 0, 0, 0, 1, 2.0f);
-        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x5c, 0, 0, 0, 0, 1, 1.0f);
-        if (*(u32*)(p + 0x230) & 0x2000) {
-            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x262, 0, 0, 0, 0, 1, 1.0f);
-            ipotDropRupees(p);
+        SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x59, 0, 0, 0, 0, 1, 2.0f);
+        SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x5a, 0, 0, 0, 0, 1, 2.0f);
+        SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x5b, 0, 0, 0, 0, 1, 2.0f);
+        SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x5c, 0, 0, 0, 0, 1, 1.0f);
+        if (*(u32*)(pot + 0x230) & IPOT_FLAG_HAS_RUPEES) {
+            SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x262, 0, 0, 0, 0, 1, 1.0f);
+            ipotDropRupees(pot);
         } else {
-            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x261, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x261, 0, 0, 0, 0, 1, 1.0f);
         }
         {
-            s32 id = *(s32*)(p + 0x2b4);
-            if (id != 0) {
-                fn_802D8050(GetAreaManager(), id, 1, 0xff);
+            s32 eventId = *(s32*)(pot + 0x2b4);
+            if (eventId != 0) {
+                fn_802D8050(GetAreaManager(), eventId, 1, 0xff);
             }
         }
-        Actor_PlaySound(p, 0x30001, 0);
-        detach__5ActorFv(p);
+        Actor_PlaySound(pot, 0x30001, 0);
+        detach__5ActorFv(pot);
         break;
-    case 2:
+    case IPOT_STATE_BURNING:
         break;
     }
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x248) = type;
+    *(s32*)(pot + 0x24c) = 0;
+    *(s32*)(pot + 0x248) = state;
 }
 #pragma opt_propagation reset
 extern "C" void fn_801E722C(char* p) {
