@@ -108,14 +108,14 @@ public:
     // _00     = VTBL
     // _00-_18 = JKRDisposer
     JGadget::TLinkListNode mListNode; // _18
-    u32 _20;                          // _20
+    u32 _20;                          // _20, columns per line
     u32 mMaxLines;                    // _24, might be int
-    u8 *mBuf;                         // _28
+    u8 *mBuf;                         // _28, lines of (1 attr byte + _20 chars + NUL)
     bool _2C;                         // _2C
-    int _30;                          // _30
-    int _34;                          // _34
-    int _38;                          // _38
-    int _3C;                          // _3C
+    int _30;                          // _30, first visible line (ring index)
+    int _34;                          // _34, oldest line in the ring buffer
+    int _38;                          // _38, line being written
+    int _3C;                          // _3C, write column in that line
     int mPositionX;                   // _40
     int mPositionY;                   // _44
     u32 mHeight;                      // _48
