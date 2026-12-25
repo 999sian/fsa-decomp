@@ -66,13 +66,13 @@ extern "C" void fn_802B9D10(ActorV* this_) {
             id = this_->m04;
             if (id != GetPlayerRoom(i)) continue;
             ActorV::Vec2* a = fn_8023A478(i);
-            const ActorV::Vec2* pos = &this_->pos;
-            if (!(distSq(*a, *pos) > 6400.0f)) {
+            ActorV::Vec2* pos = &this_->pos;
+            if (!(distSq(*a, this_->pos) > 6400.0f)) {
                 if (this_->m04 != 0) {
                     this_->s10(0xff, 1);
                     return;
                 }
-                if (fn_8030C2A8(*(void**)(lbl_8053AB10 + 0x24)) == 1) {
+                if (((u8(*)(void*, void*))fn_8030C2A8)(*(void**)(lbl_8053AB10 + 0x24), pos) == 1) {
                     this_->s10(0xff, 1);
                     return;
                 }
