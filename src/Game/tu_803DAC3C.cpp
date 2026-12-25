@@ -1322,7 +1322,7 @@ static inline void fn_803DFF40_child(u8* self, s32 off, s32 scrOff, u64 key) {
     PaneState_Init(*(void**)(self + off), (*(J2DScreen**)(self + scrOff))->search(key));
 }
 void __dl__FPv(void*);
-extern "C" void* fn_803DFC6C(u8* self, s16 param_2) {
+extern "C" void* FsaModeMenu_Destroy(u8* self, s16 param_2) {
     void* obj;
     s32 i;
 
