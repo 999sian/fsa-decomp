@@ -690,16 +690,19 @@ extern f32 lbl_80540780;
 extern "C" void fn_80230FD0(s32 h, s32 id);
 #pragma opt_propagation off
 #pragma opt_lifetimes reset
-extern "C" u32 TileMgr_TrySwapPairTile(char* self, const JGeometry::TVec2<f32>* __restrict pos, s32 room) {
-    u32 ret = 0;
-    JGeometry::TVec2<f32> p;
-    p.y = pos->y;
-    p.x = pos->x;
-    *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
-    *(u16*)(self + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
-    u16 kind = *(u16*)(self + 0x24);
-    if (kind == 0x19c || kind == 0x19d) {
-        if (kind == 0x19d) {
+// If the map tile under `pos` is either half of the two-tile 0x19c (left) / 0x19d (right) pair,
+// replaces the pair with 0x19e / 0x19f (the neighbour is one half-step lbl_80540780 away),
+// plays sound 0x30007 and returns 1; otherwise returns 0. Caches the tile index and id at 0x20/0x24.
+extern "C" u32 TileMgr_TrySwapPairTile(char* tileMgr, const JGeometry::TVec2<f32>* __restrict pos, s32 room) {
+    u32 swapped = 0;
+    JGeometry::TVec2<f32> at;
+    at.y = pos->y;
+    at.x = pos->x;
+    *(s32*)(tileMgr + 0x20) = fn_80226BC4(&at, room);
+    *(u16*)(tileMgr + 0x24) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(tileMgr + 0x20));
+    u16 tile = *(u16*)(tileMgr + 0x24);
+    if (tile == 0x19c || tile == 0x19d) {
+        if (tile == 0x19d) {
             WaveSetTile2(pos, room, 0x19f);
             WaveSetTileXY(pos->x - lbl_80540780, pos->y, room, 0x19e);
         } else {
@@ -707,9 +710,9 @@ extern "C" u32 TileMgr_TrySwapPairTile(char* self, const JGeometry::TVec2<f32>* 
             WaveSetTileXY(lbl_80540780 + pos->x, pos->y, room, 0x19f);
         }
         fn_80230FD0(0, 0x30007);
-        ret = 1;
+        swapped = 1;
     }
-    return ret;
+    return swapped;
 }
 #pragma opt_propagation reset
 extern "C" u8 Player_IsEnabled(s32 i);
