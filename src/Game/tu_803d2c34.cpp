@@ -581,62 +581,67 @@ void fn_803D49A4(MemCardMenu* menu) {
     }
 }
 
-void MemCardMenu_UpdateMessage(MemCardMenu* self) {
-    if (self->f54 != self->f50 && self->f54 != 0) {
-        if (self->f2174 == 0) {
-            self->f50 = self->f54;
-            u32 m = self->f50;
-            if (m == 0x6b || m - 0x6c <= 2 || m - 0x70 <= 1 || m == 0x77 || m == 0x7c) {
-                MsgWindow_Open(gMsgWindow, m, 0, NULL);
-                self->f2173 = 0;
-                self->f2174 = 2;
-                if (self->f216f != 0) {
-                    self->f1c[0]->f22 = 0;
-                    self->f1c[1]->f22 = 0;
-                    self->f216f = 2;
+// Shows a newly requested menu message (f54 = requested id, f50 = shown id).
+// Error/notice ids open the popup message window; the rest are formatted into the
+// menu's text box, with "Yes"/"No" choice labels filled in for question messages.
+// A popup still open (f2174 == 1) is closed first and the message shown next frame.
+void MemCardMenu_UpdateMessage(MemCardMenu* menu) {
+    if (menu->f54 != menu->f50 && menu->f54 != 0) {
+        if (menu->f2174 == 0) {
+            menu->f50 = menu->f54;
+            u32 msgId = menu->f50;
+            if (msgId == 0x6b || msgId - 0x6c <= 2 || msgId - 0x70 <= 1 || msgId == 0x77 || msgId == 0x7c) {
+                MsgWindow_Open(gMsgWindow, msgId, 0, NULL);
+                menu->f2173 = 0;
+                menu->f2174 = 2;
+                if (menu->f216f != 0) {
+                    menu->f1c[0]->f22 = 0;
+                    menu->f1c[1]->f22 = 0;
+                    menu->f216f = 2;
                 }
-                strcpy(self->f10->getStringPtr(), "");
+                strcpy(menu->f10->getStringPtr(), "");
             } else {
-                char* title = ((J2DTextBox*)self->screen->search('Tyes01'))->getStringPtr();
-                FormatChoiceMessage(self->f88, self->f50, 0, title, ((J2DTextBox*)self->screen->search('Tno01'))->getStringPtr());
-                m = self->f50;
-                if (m == 0x6f || m == 0x72 || m == 0x76 || m == 0x7b || m == 0x7d || m == 0x82 || m == 0x86 || m == 0x87) {
-                    f32 a, c, b, d;
-                    fn_8037EB0C(&a, &b, &c, &d, &self->f2170);
-                    if (self->f216f != 3) {
-                        self->f1c[0]->f22 = 0;
-                        self->f1c[1]->f22 = 0;
-                        self->f216f = 1;
+                char* yesText = ((J2DTextBox*)menu->screen->search('Tyes01'))->getStringPtr();
+                FormatChoiceMessage(menu->f88, menu->f50, 0, yesText, ((J2DTextBox*)menu->screen->search('Tno01'))->getStringPtr());
+                msgId = menu->f50;
+                if (msgId == 0x6f || msgId == 0x72 || msgId == 0x76 || msgId == 0x7b || msgId == 0x7d || msgId == 0x82 || msgId == 0x86 || msgId == 0x87) {
+                    f32 x0, x1, y0, y1;
+                    fn_8037EB0C(&x0, &y0, &x1, &y1, &menu->f2170);
+                    if (menu->f216f != 3) {
+                        menu->f1c[0]->f22 = 0;
+                        menu->f1c[1]->f22 = 0;
+                        menu->f216f = 1;
                     }
-                    for (s32 i = 0; title[i] != 0; i++) {
-                        if ((u8)title[i] == 0x81 && (u8)title[i + 1] == 0x40) {
-                            title[i] = 0;
+                    // Cut the "Yes" label at the first full-width space (Shift-JIS 0x8140).
+                    for (s32 i = 0; yesText[i] != 0; i++) {
+                        if ((u8)yesText[i] == 0x81 && (u8)yesText[i + 1] == 0x40) {
+                            yesText[i] = 0;
                             break;
                         }
                     }
-                    strcpy(self->f10->getStringPtr(), self->f88);
+                    strcpy(menu->f10->getStringPtr(), menu->f88);
                 } else {
-                    if (self->f216f != 0) {
-                        self->f1c[0]->f22 = 0;
-                        self->f1c[1]->f22 = 0;
-                        self->f216f = 2;
+                    if (menu->f216f != 0) {
+                        menu->f1c[0]->f22 = 0;
+                        menu->f1c[1]->f22 = 0;
+                        menu->f216f = 2;
                     }
-                    strcpy(self->f10->getStringPtr(), self->f88);
+                    strcpy(menu->f10->getStringPtr(), menu->f88);
                 }
             }
-            if (self->f2177) {
-                self->f84 = 0;
-                strcpy(self->f0c->getStringPtr(), self->f88);
-                self->f216c = 0;
+            if (menu->f2177) {
+                menu->f84 = 0;
+                strcpy(menu->f0c->getStringPtr(), menu->f88);
+                menu->f216c = 0;
             } else {
-                self->f54 = self->f50;
-                self->f86 = 0;
-                self->f216c = 1;
+                menu->f54 = menu->f50;
+                menu->f86 = 0;
+                menu->f216c = 1;
             }
-            self->f0c->setAlpha(0xff);
-            self->f10->setAlpha(0);
-        } else if (self->f2174 == 1) {
-            self->f2174 = 3;
+            menu->f0c->setAlpha(0xff);
+            menu->f10->setAlpha(0);
+        } else if (menu->f2174 == 1) {
+            menu->f2174 = 3;
         }
     }
 }
