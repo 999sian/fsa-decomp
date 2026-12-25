@@ -1342,66 +1342,70 @@ static inline void fgn2InitColor(Fgn2Color* c) {
 }
 #pragma opt_propagation on
 #pragma opt_strength_reduction off
-extern "C" void Fgn2_Init(char* this_) {
-    *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
-    *(u32*)(this_ + 0x90) &= 0xf;
-    *(u32*)(this_ + 0x24c) = 0;
-    *(u32*)(this_ + 0x250) = 0;
-    *(u32*)(this_ + 0x254) = 0;
-    *(u32*)(this_ + 0x258) = 0;
-    *(u32*)(this_ + 0x25c) = 0;
-    *(u32*)(this_ + 0x260) = 0;
-    *(u32*)(this_ + 0x264) = 0;
-    *(u32*)(this_ + 0x268) = 0;
-    *(u32*)(this_ + 0x234) = 0;
-    *(u32*)(this_ + 0x238) = 0;
-    *(u32*)(this_ + 0x23c) = 0;
-    *(u32*)(this_ + 0x240) = 0;
-    *(u32*)(this_ + 0x244) = 0;
-    *(u32*)(this_ + 0x248) = 0;
-    *(u8*)(this_ + 0x196) = 1;
-    *(u32*)(this_ + 0x26c) = 0;
-    *(f32*)(this_ + 0x2ac) = 0.0f;
-    *(f32*)(this_ + 0x2b0) = *(f32*)(this_ + 0x2b4) = *(f32*)(this_ + 0x2b8) = 0.0f;
-    *(f32*)(this_ + 0x3c) = *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x44) = 0.0f;
+// FGN2 init: splits the spawn parameter into variant (low nibble) and player (next nibble),
+// clears the state, then sets up the hit boxes, state and effects of the variant
+// (0: the main one, which also resets the shared minigame counters; 1; 10/11: the glowing
+// orb, 10 with one effect pair per player; 12: a tiny one).
+extern "C" void Fgn2_Init(char* fgn2) {
+    *(u16*)(fgn2 + 0x94) = (*(u32*)(fgn2 + 0x90) >> 4) & 0xf;
+    *(u32*)(fgn2 + 0x90) &= 0xf;
+    *(u32*)(fgn2 + 0x24c) = 0;
+    *(u32*)(fgn2 + 0x250) = 0;
+    *(u32*)(fgn2 + 0x254) = 0;
+    *(u32*)(fgn2 + 0x258) = 0;
+    *(u32*)(fgn2 + 0x25c) = 0;
+    *(u32*)(fgn2 + 0x260) = 0;
+    *(u32*)(fgn2 + 0x264) = 0;
+    *(u32*)(fgn2 + 0x268) = 0;
+    *(u32*)(fgn2 + 0x234) = 0;
+    *(u32*)(fgn2 + 0x238) = 0;
+    *(u32*)(fgn2 + 0x23c) = 0;
+    *(u32*)(fgn2 + 0x240) = 0;
+    *(u32*)(fgn2 + 0x244) = 0;
+    *(u32*)(fgn2 + 0x248) = 0;
+    *(u8*)(fgn2 + 0x196) = 1;
+    *(u32*)(fgn2 + 0x26c) = 0;
+    *(f32*)(fgn2 + 0x2ac) = 0.0f;
+    *(f32*)(fgn2 + 0x2b0) = *(f32*)(fgn2 + 0x2b4) = *(f32*)(fgn2 + 0x2b8) = 0.0f;
+    *(f32*)(fgn2 + 0x3c) = *(f32*)(fgn2 + 0x40) = *(f32*)(fgn2 + 0x44) = 0.0f;
     for (s32 n = 0; n < 4; n++) {
-        ((Handles_fgn2*)this_)->a[n] = 0;
-        ((Handles_fgn2*)this_)->b[n] = 0;
+        ((Handles_fgn2*)fgn2)->a[n] = 0;
+        ((Handles_fgn2*)fgn2)->b[n] = 0;
     }
-    ((Handles_fgn2*)this_)->c = 0;
-    *(f32*)(this_ + 0x14) = 1.0f;
-    *(f32*)(this_ + 0x280) = 2.0f;
-    *(f32*)(this_ + 0x28c) = 0.0f;
-    *(u8*)(this_ + 0x2ef) = 0;
-    *(s32*)(this_ + 0x274) = -1;
-    *(s32*)(this_ + 0x278) = 2;
-    *(u16*)(this_ + 0x2ec) = 0;
-    fgn2InitColor((Fgn2Color*)this_);
-    Actor_SetPriority(this_, 10000);
-    *(u8*)(this_ + 0x2f0) = 0;
-    *(f32*)(this_ + 0x290) = 255.0f;
-    *(f32*)(this_ + 0x284) = 0.0f;
-    *(f32*)(this_ + 0x288) = 0.0f;
-    Vec3_Set((f32*)(this_ + 0x2c8), 1.0f, 1.0f, 1.0f);
-    Vec3_Copy((f32*)(this_ + 0x2bc), (f32*)(this_ + 0xc));
-    *(f32*)(this_ + 0x2c0) += 8.0f;
-    Vec3_Copy((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
+    ((Handles_fgn2*)fgn2)->c = 0;
+    *(f32*)(fgn2 + 0x14) = 1.0f;
+    *(f32*)(fgn2 + 0x280) = 2.0f;
+    *(f32*)(fgn2 + 0x28c) = 0.0f;
+    *(u8*)(fgn2 + 0x2ef) = 0;
+    *(s32*)(fgn2 + 0x274) = -1;
+    *(s32*)(fgn2 + 0x278) = 2;
+    *(u16*)(fgn2 + 0x2ec) = 0;
+    fgn2InitColor((Fgn2Color*)fgn2);
+    Actor_SetPriority(fgn2, 10000);
+    *(u8*)(fgn2 + 0x2f0) = 0;
+    *(f32*)(fgn2 + 0x290) = 255.0f;
+    *(f32*)(fgn2 + 0x284) = 0.0f;
+    *(f32*)(fgn2 + 0x288) = 0.0f;
+    Vec3_Set((f32*)(fgn2 + 0x2c8), 1.0f, 1.0f, 1.0f);
+    Vec3_Copy((f32*)(fgn2 + 0x2bc), (f32*)(fgn2 + 0xc));
+    *(f32*)(fgn2 + 0x2c0) += 8.0f;
+    Vec3_Copy((f32*)(fgn2 + 0x2d4), (f32*)(fgn2 + 0xc));
 
-    switch (*(s32*)(this_ + 0x90)) {
+    switch (*(s32*)(fgn2 + 0x90)) {
     case 0:
     default:
-        *(f32*)(this_ + 0x60) = -16.0f;
-        *(f32*)(this_ + 0x64) = -8.0f;
-        *(f32*)(this_ + 0x68) = 16.0f;
-        *(f32*)(this_ + 0x6c) = 40.0f;
-        *(f32*)(this_ + 0x80) = -8.0f;
-        *(f32*)(this_ + 0x84) = -8.0f;
-        *(f32*)(this_ + 0x88) = 8.0f;
-        *(f32*)(this_ + 0x8c) = 8.0f;
-        *(f32*)(this_ + 0x290) = 0.0f;
-        *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) - 80.0f;
-        Vec3_Copy((f32*)(this_ + 0x2e0), (f32*)(this_ + 0xc));
-        Vec3_Copy((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
+        *(f32*)(fgn2 + 0x60) = -16.0f;
+        *(f32*)(fgn2 + 0x64) = -8.0f;
+        *(f32*)(fgn2 + 0x68) = 16.0f;
+        *(f32*)(fgn2 + 0x6c) = 40.0f;
+        *(f32*)(fgn2 + 0x80) = -8.0f;
+        *(f32*)(fgn2 + 0x84) = -8.0f;
+        *(f32*)(fgn2 + 0x88) = 8.0f;
+        *(f32*)(fgn2 + 0x8c) = 8.0f;
+        *(f32*)(fgn2 + 0x290) = 0.0f;
+        *(f32*)(fgn2 + 0xc) = *(f32*)(fgn2 + 0xc) - 80.0f;
+        Vec3_Copy((f32*)(fgn2 + 0x2e0), (f32*)(fgn2 + 0xc));
+        Vec3_Copy((f32*)(fgn2 + 0x2d4), (f32*)(fgn2 + 0xc));
         fn_802D7440(GetAreaManager(), 0);
         lbl_80539FB8 = 100;
         lbl_8053AB78 = 0;
@@ -1413,87 +1417,88 @@ extern "C" void Fgn2_Init(char* this_) {
         *(u32*)(lbl_804C17A8 + 4) = 0;
         *(u32*)(lbl_804C17A8 + 8) = 0;
         *(u32*)(lbl_804C17A8 + 12) = 0;
-        *(s32*)(this_ + 0x114) = 2;
-        *(f32*)(this_ + 0x288) = 40.0f;
-        *(u8*)(this_ + 0x2ee) = 1;
-        *(u32*)(this_ + 0x230) = 0;
+        *(s32*)(fgn2 + 0x114) = 2;
+        *(f32*)(fgn2 + 0x288) = 40.0f;
+        *(u8*)(fgn2 + 0x2ee) = 1;
+        *(u32*)(fgn2 + 0x230) = 0;
         break;
     case 1:
-        *(f32*)(this_ + 0x60) = -16.0f;
-        *(f32*)(this_ + 0x64) = -8.0f;
-        *(f32*)(this_ + 0x68) = 16.0f;
-        *(f32*)(this_ + 0x6c) = 40.0f;
-        *(f32*)(this_ + 0x80) = -8.0f;
-        *(f32*)(this_ + 0x84) = -8.0f;
-        *(f32*)(this_ + 0x88) = 8.0f;
-        *(f32*)(this_ + 0x8c) = 8.0f;
-        *(f32*)(this_ + 0x290) = 0.0f;
-        *(f32*)(this_ + 0x2d4) += 48.0f * (f32)*(u16*)(this_ + 0x94);
-        *(s32*)(this_ + 0x114) = 2;
-        *(f32*)(this_ + 0x288) = 40.0f;
-        *(u8*)(this_ + 0x2ee) = 1;
-        *(s32*)(this_ + 0x230) = 5;
+        *(f32*)(fgn2 + 0x60) = -16.0f;
+        *(f32*)(fgn2 + 0x64) = -8.0f;
+        *(f32*)(fgn2 + 0x68) = 16.0f;
+        *(f32*)(fgn2 + 0x6c) = 40.0f;
+        *(f32*)(fgn2 + 0x80) = -8.0f;
+        *(f32*)(fgn2 + 0x84) = -8.0f;
+        *(f32*)(fgn2 + 0x88) = 8.0f;
+        *(f32*)(fgn2 + 0x8c) = 8.0f;
+        *(f32*)(fgn2 + 0x290) = 0.0f;
+        *(f32*)(fgn2 + 0x2d4) += 48.0f * (f32)*(u16*)(fgn2 + 0x94);
+        *(s32*)(fgn2 + 0x114) = 2;
+        *(f32*)(fgn2 + 0x288) = 40.0f;
+        *(u8*)(fgn2 + 0x2ee) = 1;
+        *(s32*)(fgn2 + 0x230) = 5;
         break;
     case 10: {
-        char* p = this_;
-        u16* ids;
-        s32 i;
-        for (i = 0; i < 4; i++, p += 4) {
-            ids = ((u16(*)[2])lbl_804A19F0)[i];
-            *(s32*)(p + 0x2f4) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, ids[0], 1.0f, 1, 2, 0, 0, 1);
-            *(s32*)(p + 0x304) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, ids[1], 1.0f, 1, 2, 0, 0, 1);
-            if (i != *(u16*)(this_ + 0x94)) {
-                if (*(char**)(p + 0x2f4) != 0) {
-                    *(u32*)(*(char**)(p + 0x2f4) + 0xf4) |= 4;
+        // One effect pair per player; only the owner's pair is shown.
+        char* slot = fgn2;
+        u16* effectIds;
+        s32 player;
+        for (player = 0; player < 4; player++, slot += 4) {
+            effectIds = ((u16(*)[2])lbl_804A19F0)[player];
+            *(s32*)(slot + 0x2f4) = SpawnParticleEffect(*(void**)(fgn2 + 4), fgn2 + 0xc, effectIds[0], 1.0f, 1, 2, 0, 0, 1);
+            *(s32*)(slot + 0x304) = SpawnParticleEffect(*(void**)(fgn2 + 4), fgn2 + 0xc, effectIds[1], 1.0f, 1, 2, 0, 0, 1);
+            if (player != *(u16*)(fgn2 + 0x94)) {
+                if (*(char**)(slot + 0x2f4) != 0) {
+                    *(u32*)(*(char**)(slot + 0x2f4) + 0xf4) |= 4;
                 }
-                if (*(char**)(p + 0x304) != 0) {
-                    *(u32*)(*(char**)(p + 0x304) + 0xf4) |= 4;
+                if (*(char**)(slot + 0x304) != 0) {
+                    *(u32*)(*(char**)(slot + 0x304) + 0xf4) |= 4;
                 }
             }
         }
-        *(u8*)(this_ + 0x2f0) = 0xb;
+        *(u8*)(fgn2 + 0x2f0) = 0xb;
         if (lbl_8053AB78 == 1) {
-            *(u8*)(this_ + 0x2f0) = 6;
+            *(u8*)(fgn2 + 0x2f0) = 6;
         }
     }
         // fallthrough
     case 11:
-        *(f32*)(this_ + 0x2d0) = 0.0f;
-        *(f32*)(this_ + 0x2cc) = 0.0f;
-        *(f32*)(this_ + 0x2c8) = 0.0f;
-        *(u8*)(this_ + 0x2ee) = 2;
-        *(f32*)(this_ + 0x60) = -7.0f;
-        *(f32*)(this_ + 0x64) = -7.0f;
-        *(f32*)(this_ + 0x68) = 7.0f;
-        *(f32*)(this_ + 0x6c) = 7.0f;
-        *(f32*)(this_ + 0x80) = -2.0f;
-        *(f32*)(this_ + 0x84) = -2.0f;
-        *(f32*)(this_ + 0x88) = 2.0f;
-        *(f32*)(this_ + 0x8c) = 2.0f;
-        if (*(u32*)(this_ + 0x90) == 11) {
-            *(s32*)(this_ + 0x2f4) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x37a, 1.0f, 1, 2, 0, 0, 1);
-            *(s32*)(this_ + 0x304) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x37b, 1.0f, 1, 2, 0, 0, 1);
+        *(f32*)(fgn2 + 0x2d0) = 0.0f;
+        *(f32*)(fgn2 + 0x2cc) = 0.0f;
+        *(f32*)(fgn2 + 0x2c8) = 0.0f;
+        *(u8*)(fgn2 + 0x2ee) = 2;
+        *(f32*)(fgn2 + 0x60) = -7.0f;
+        *(f32*)(fgn2 + 0x64) = -7.0f;
+        *(f32*)(fgn2 + 0x68) = 7.0f;
+        *(f32*)(fgn2 + 0x6c) = 7.0f;
+        *(f32*)(fgn2 + 0x80) = -2.0f;
+        *(f32*)(fgn2 + 0x84) = -2.0f;
+        *(f32*)(fgn2 + 0x88) = 2.0f;
+        *(f32*)(fgn2 + 0x8c) = 2.0f;
+        if (*(u32*)(fgn2 + 0x90) == 11) {
+            *(s32*)(fgn2 + 0x2f4) = SpawnParticleEffect(*(void**)(fgn2 + 4), fgn2 + 0xc, 0x37a, 1.0f, 1, 2, 0, 0, 1);
+            *(s32*)(fgn2 + 0x304) = SpawnParticleEffect(*(void**)(fgn2 + 4), fgn2 + 0xc, 0x37b, 1.0f, 1, 2, 0, 0, 1);
         }
-        *(s32*)(this_ + 0x118) = 4;
-        *(s32*)(this_ + 0x230) = 0x1d;
+        *(s32*)(fgn2 + 0x118) = 4;
+        *(s32*)(fgn2 + 0x230) = 0x1d;
         break;
     case 12:
-        *(s32*)(this_ + 0x234) = 0x1e;
-        *(u8*)(this_ + 0x2ee) = 2;
-        *(f32*)(this_ + 0x60) = -2.0f;
-        *(f32*)(this_ + 0x64) = -2.0f;
-        *(f32*)(this_ + 0x68) = 2.0f;
-        *(f32*)(this_ + 0x6c) = 2.0f;
-        *(f32*)(this_ + 0x80) = -2.0f;
-        *(f32*)(this_ + 0x84) = -2.0f;
-        *(f32*)(this_ + 0x88) = 2.0f;
-        *(f32*)(this_ + 0x8c) = 2.0f;
-        *(s32*)(this_ + 0x118) = 2;
-        *(s32*)(this_ + 0x230) = 0x1e;
+        *(s32*)(fgn2 + 0x234) = 0x1e;
+        *(u8*)(fgn2 + 0x2ee) = 2;
+        *(f32*)(fgn2 + 0x60) = -2.0f;
+        *(f32*)(fgn2 + 0x64) = -2.0f;
+        *(f32*)(fgn2 + 0x68) = 2.0f;
+        *(f32*)(fgn2 + 0x6c) = 2.0f;
+        *(f32*)(fgn2 + 0x80) = -2.0f;
+        *(f32*)(fgn2 + 0x84) = -2.0f;
+        *(f32*)(fgn2 + 0x88) = 2.0f;
+        *(f32*)(fgn2 + 0x8c) = 2.0f;
+        *(s32*)(fgn2 + 0x118) = 2;
+        *(s32*)(fgn2 + 0x230) = 0x1e;
         break;
     }
-    *(s32*)(this_ + 0x27c) = *(u16*)(this_ + 0x94);
-    *(s32*)(this_ + 0x270) = lbl_80539FB8 << 2;
+    *(s32*)(fgn2 + 0x27c) = *(u16*)(fgn2 + 0x94);
+    *(s32*)(fgn2 + 0x270) = lbl_80539FB8 << 2;
 }
 #pragma opt_propagation reset
 
