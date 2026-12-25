@@ -356,8 +356,9 @@ static inline s32 NextTileRow(s32 tile) {
 }
 
 // Same as PutTileBlock, with the caller's counters.
-static inline void PutTileBlockLower(u32 room, s32& rowTile, const u16* src, s32& i, s32& j, s32& column) {
+static inline void PutTileBlockLower(u32 room, s32& rowTile, const u16* src, s32& i, s32& j, s32& column, s32& start) {
     const u16* row = src;
+    start = rowTile;
     const u16* cursor;
     u16 value;
 
