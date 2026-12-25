@@ -109,7 +109,7 @@ extern "C" void fn_80209CF4(u8* this_, const JGeometry::TVec2<f32>* pos) {
     *(JGeometry::TVec2<f32>*)(this_ + 0x2C8) = *pos;
 }
 
-extern "C" void fn_80209D20(u8* this_, u32 value, u8 flag) {
+extern "C" void SlmnPart_RequestMove(u8* this_, u32 value, u8 flag) {
     if ((*(volatile u32*)(this_ + 0x230) & 0x2000) != 0) {
         return;
     }
