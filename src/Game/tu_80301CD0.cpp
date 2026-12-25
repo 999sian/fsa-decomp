@@ -1560,6 +1560,10 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     return count;
 }
 
+static inline Slot_80301CD0* tu80301_msgSlots(s32 player, s32 side) {
+    return (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(player) * 0x98) + side * 19;
+}
+
 extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
     if (hdr->count == 0) {
         return;
@@ -1570,22 +1574,19 @@ extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
     s32 kind = hdr->kind;
     u32* src = (u32*)hdr->slots;
     u32* out = (u32*)dst;
-    s32 i = 0;
-    while (i < gGbaPacketWordCounts[kind] - 7) {
-        *out = *src;
-        i++;
-        src++;
-        out++;
+    s32 i;
+    for (i = 0; i < gGbaPacketWordCounts[kind] - 7; i++) {
+        *out++ = *src++;
     }
     for (; i < 19; i++) {
         dst[i].flag = 1;
         dst[i].f2 = 0x80;
     }
-    Slot_80301CD0* other = base + (side ^ 1) * 19;
+    dst = base + (side ^ 1) * 19;
     for (i = 0; i < 19; i++) {
-        if (other[i].type == 2 && ((other[i].idHi << 8) | other[i].id) < 0x45) {
-            other[i].flag = 1;
-            other[i].f2 = 0x80;
+        if (dst[i].type == 2 && ((dst[i].idHi << 8) | dst[i].id) < 0x45) {
+            dst[i].flag = 1;
+            dst[i].f2 = 0x80;
         }
     }
 }
