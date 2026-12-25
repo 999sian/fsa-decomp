@@ -287,7 +287,7 @@ extern void* lbl_8053AED0;
 extern u8* gSoundMgr;
 extern "C" u8* sManager__8JUTVideo;
 static inline void MGYA_ResetPlayers() {
-    for (int i = 0; i < 4; i++) fn_802308E0(i);
+    for (s32 i = 0; i < 4; i++) fn_802308E0(i);
 }
 static inline void MGYA_SavePlayers(MGYA* t) {
     for (int i = 0; i < 4; i++) {
@@ -377,9 +377,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             s32 handle0 = this_->m198;
             s32 room0 = this_->m04;
             if (fn_8038AD24(this_->m238, id0, handle0, room0, (temp0 = pos, temp0), 0)) {
-                MGYA_ResetAll(this_);
-                this_->m230 = 1;
-                MGYA_FacePlayer(this_, &dir, &dist);
+                MGYA_StartGame(this_, &dir, &dist);
             }
         }
         break;
