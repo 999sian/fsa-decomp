@@ -603,5 +603,4 @@ extern "C" void fn_801B56A0(char* p) {
     }
 }
 #pragma opt_dead_assignments reset
-#pragma opt_propagation reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
