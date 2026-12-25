@@ -433,6 +433,13 @@ struct DmtwParts {
 static inline void* dmtwSpawn(u32 room, const JGeometry::TVec3<f32>& pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale) {
     return SpawnParticleEffect(room, (void*)&pos, scale, id, a, b, c, d, e);
 }
+static inline void dmtwSpawnRings(char* p) {
+    for (s32 i=0;i<4;i++) {
+        *(void**)(p+0x388+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),0xffff & (0x461+i*3),1,2,0,0,1,1.0f);
+        *(void**)(p+0x398+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),0xffff & (0x462+i*3),1,2,0,0,1,1.0f);
+        *(void**)(p+0x3a8+i*4)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),0xffff & (0x463+i*3),1,2,0,0,1,1.0f);
+    }
+}
 static inline u8 dmtwDialog(u32 owner, s32 message, JGeometry::TVec3<f32> pos) {
     return fn_8038BD08(0, message, owner, (JGeometry::TVec3<f32>*)&pos, 0x22);
 }
