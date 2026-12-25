@@ -56,10 +56,8 @@ inline u16 __GDLightID2Offset(GXLightID id)
 	return __GDLightID2Index(id) * 0x10;
 }
 
-/**
- * @note Address: 0x8007470C
- * @note Size: 0x318
- */
+// Writes a light's angular (a0..a2) and distance (k0..k2) attenuation coefficients to the
+// XF light registers (light base 0x600 + 4) in the current display list.
 void J3DGDSetLightAttn(GXLightID id, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2)
 {
 	J3DGDWriteXFCmdHdr(0x0604 + __GDLightID2Offset(id), 6);
