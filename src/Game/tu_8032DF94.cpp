@@ -345,7 +345,7 @@ extern "C" u32 fn_8032EB28(char* p, void* a, void* b) {
     return t != 0;
 }
 
-extern "C" void fn_8032EBD0(Actor* p) {
+extern "C" void Ry02_Init(Actor* p) {
     *(u16*)((char*)p + 0x94) = (*(u32*)((char*)p + 0x90) >> 16) & 0xff;
     *(s32*)((char*)p + 0x264) = *(u32*)((char*)p + 0x90) & 7;
     *(s32*)((char*)p + 0x284) = 0;
