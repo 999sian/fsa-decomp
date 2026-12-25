@@ -1647,8 +1647,15 @@ static inline f32 menuLayoutSize(const f32* table, s32 index) { return table[ind
 static inline s16 menuLayoutCoord(const s16* table, s32 index) { return table[index]; }
 static inline u32 menuLayoutText(const u32* table, s32 index) { return table[index]; }
 static inline u8 menuLayoutKey(const u8* table, s32 index) { return table[index]; }
-// The scale that makes a pane of this width as wide as `size`.
-static inline f32 mapWidthScale(f32 width, f32 size) { return size / width; }
+// Gives the background panes their transparency, scaled by `fade`.
+static inline void fadeBackPanes(u8* self, f32 fade) {
+	for (int i = 0; i < 9; i++) {
+		Pane408* pane = ((MenuPanes*)self)->screenAlpha->search(sBackNames[i]);
+		f32 alpha = self[0x642 + i];
+		alpha *= fade;
+		pane->setAlpha((s32)alpha);
+	}
+}
 #pragma opt_propagation off
 static inline u32 menuCursorText(register u32* table,const int index) { return table[index]; }
 #pragma opt_propagation reset
