@@ -124,7 +124,7 @@ static inline f32 ezmrScale(f32 value, f32 scale) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_801BD348(u8* this_) {
+extern "C" void Ezmr_Init(u8* this_) {
     EzmrActor* self = (EzmrActor*)this_;
     u32 cw;
     ItemBase_Init(this_);
