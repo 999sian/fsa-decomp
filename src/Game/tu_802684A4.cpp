@@ -1047,6 +1047,7 @@ extern "C" void fn_8026F388(u8* p);
 extern "C" void fn_8026F1C4(u8* p);
 extern "C" void fn_8026F000(u8* p);
 static inline void setHitAt_8026C350(u8* p, s32 off) { p[*(s32*)(p + 0x1c) + off] = 1; }
+static inline bool isOtherPlayer_8026C350(u8* o, s32 no) { return no != *(s32*)(o + 4); }
 static inline BOOL canGrab_8026C350(u8* p) {
     void* o = *(void**)(p + 4);
     return (!fn_8025F448(o) && *(f32*)((u8*)o + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) ||
@@ -1284,9 +1285,9 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         setHitAt_8026C350(p, 0x38);
         break;
     case 0x4C: case 0x4D: case 0x4E: case 0x4F:
-        if ((fn_802486A0(*(void**)(p + 4)) != 4 && (lbl_8053AAF8[0x82] & (u8)(1 << *(s32*)(*(u8**)(p + 4) + 4)))) ||
+        if ((fn_802486A0(*(void**)(p + 4)) != 4 && ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << *(s32*)(*(u8**)(p + 4) + 4))) == true)) ||
             (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80248778(*(void**)(p + 4)) == fn_80240888(*(void**)(p + 4)))) {
-            if (k - 0x4c != *(s32*)(*(u8**)(p + 4) + 4) && !fn_80270A8C(*(void**)(p + 4)) &&
+            if ((int)k - 0x4c != *(s32*)(*(u8**)(p + 4) + 4) && !fn_80270A8C(*(void**)(p + 4)) &&
                 !fn_80241230(*(void**)(p + 4)) && fn_802413F0(*(void**)(p + 4)) &&
                 !(*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540254) && !Player_GetField_0xce8(*(void**)(p + 4)) && *(s32*)(p + 0xb0) <= 1)
                 setHitAt_8026C350(p, 0x68);
@@ -1308,7 +1309,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
     case 0x52:
         setHitAt_8026C350(p, 0x38);
         if (*(s32*)(p + 0xb0) <= 1 && fn_80240F28(*(void**)(p + 4))) {
-            fn_802A3948(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), *(s32*)(*(u8**)(p + 4) + 0x3b4), 0x9d);
+            fn_802A3948(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), tableRoom(*(HitRectTable**)(p + 4)), 0x9d);
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
             if (room >= 8) {
                 Actor_CreateByID(GetActorPool(), 'KMRI', room, (JGeometry::TVec3<f32>*)(p + 8), 0, -1, -1);
@@ -1321,7 +1322,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
     case 0x53:
         setHitAt_8026C350(p, 0x38);
         if (*(s32*)(p + 0xb0) <= 1 && fn_80240F28(*(void**)(p + 4))) {
-            fn_802A3948(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), *(s32*)(*(u8**)(p + 4) + 0x3b4), 0x3e0);
+            fn_802A3948(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), tableRoom(*(HitRectTable**)(p + 4)), 0x3e0);
             fn_80230FD0(*(s32*)(*(u8**)(p + 4) + 4), 0x20025);
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
             if (room >= 8) {
@@ -1341,7 +1342,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         }
         break;
     case 0x59:
-        if (tileX_8026B81C(p) - tileY_8026B81C(p) < 0) {
+        if (tileY_8026B81C(p) - tileX_8026B81C(p) < 0) {
             setHitAt_8026C350(p, 0x38);
         } else if (((u8(*)())fn_802DEB58)()) {
             if (fn_802413F0(*(void**)(p + 4)) && !(*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540254) && *(s32*)(p + 0xb0) <= 1)
@@ -1349,7 +1350,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         }
         break;
     case 0x5a:
-        if (tileX_8026B81C(p) - tileY_8026B81C(p) >= 0) {
+        if (tileY_8026B81C(p) - tileX_8026B81C(p) >= 0) {
             setHitAt_8026C350(p, 0x38);
         } else if (((u8(*)())fn_802DEB58)()) {
             if (fn_802413F0(*(void**)(p + 4)) && !(*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540254) && *(s32*)(p + 0xb0) <= 1)
@@ -1375,7 +1376,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         }
         break;
     case 0x5d:
-        if (tileX_8026B81C(p) - tileY_8026B81C(p) < 0) {
+        if (tileY_8026B81C(p) - tileX_8026B81C(p) < 0) {
             setHitAt_8026C350(p, 0x38);
         } else if (((u8(*)())fn_802DEB58)()) {
             if (fn_802413F0(*(void**)(p + 4)) && !(*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540254) && *(s32*)(p + 0xb0) <= 1)
@@ -1385,7 +1386,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         }
         break;
     case 0x5e:
-        if (tileX_8026B81C(p) - tileY_8026B81C(p) >= 0) {
+        if (tileY_8026B81C(p) - tileX_8026B81C(p) >= 0) {
             setHitAt_8026C350(p, 0x38);
         } else if (((u8(*)())fn_802DEB58)()) {
             if (fn_802413F0(*(void**)(p + 4)) && !(*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540254) && *(s32*)(p + 0xb0) <= 1)
