@@ -233,45 +233,48 @@ extern "C" void state4__4ENPCFv(u8* p) {
     }
 }
 
-extern "C" void state3__4ENPCFv(u8* p) {
-    if (*(f32*)(p + 0x254) < lbl_805428E8) {
-        *(f32*)(p + 0x254) = *(f32*)(p + 0x254) + lbl_805428EC;
+// ENPC state 3: rises (+0x254) until it reaches its height, then bursts out a ring of particle
+// effects (keeping the handles of three looping ones), wakes up the seven linked actors
+// (+0x278..+0x290), sets the timers and per-frame movement steps for the next state and advances.
+extern "C" void state3__4ENPCFv(u8* npc) {
+    if (*(f32*)(npc + 0x254) < lbl_805428E8) {
+        *(f32*)(npc + 0x254) = *(f32*)(npc + 0x254) + lbl_805428EC;
     } else {
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x405, 0, -1, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x406, 0, -1, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x407, 0, -1, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x408, 0, -1, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x409, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40a, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40b, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40c, 0, 0, 0, 0, 1);
-        *(s32*)(p + 0x298) = SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x4a2, 0, 0, 0, 0, 1);
-        *(s32*)(p + 0x29c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x4a3, 0, 0, 0, 0, 1);
-        *(s32*)(p + 0x2a0) = SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x46d, 0, 0, 0, 0, 1);
-        *(s32*)(p + 0x270) = 0x258;
-        void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x278));
-        if (obj != 0) {
-            *(s32*)((u8*)obj + 0x238) = 1;
+        SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x405, 0, -1, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x406, 0, -1, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x407, 0, -1, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x408, 0, -1, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x409, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x40a, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x40b, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x40c, 0, 0, 0, 0, 1);
+        *(s32*)(npc + 0x298) = SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x4a2, 0, 0, 0, 0, 1);
+        *(s32*)(npc + 0x29c) = SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x4a3, 0, 0, 0, 0, 1);
+        *(s32*)(npc + 0x2a0) = SpawnParticleEffect(*(u32*)(npc + 4), npc + 0x248, lbl_805428EC, 0x46d, 0, 0, 0, 0, 1);
+        *(s32*)(npc + 0x270) = 0x258;
+        void* linked = ActorPool_GetByHandle(GetActorPool(), *(s32*)(npc + 0x278));
+        if (linked != 0) {
+            *(s32*)((u8*)linked + 0x238) = 1;
         }
-        u8* q = p + 4;
+        u8* handles = npc + 4;
         for (s32 i = 1; i <= 6; i++) {
             if (i == 0) {
-                void* o = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-                if (o != 0) {
-                    *(s32*)((u8*)o + 0x238) = 1;
+                void* other = ActorPool_GetByHandle(GetActorPool(), *(s32*)(handles + 0x278));
+                if (other != 0) {
+                    *(s32*)((u8*)other + 0x238) = 1;
                 }
             } else {
-                void* o = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-                if (o != 0) {
-                    *(s32*)((u8*)o + 0x238) = 1;
+                void* other = ActorPool_GetByHandle(GetActorPool(), *(s32*)(handles + 0x278));
+                if (other != 0) {
+                    *(s32*)((u8*)other + 0x238) = 1;
                 }
             }
-            q += 4;
+            handles += 4;
         }
-        *(s32*)(p + 0x260) = 0x348;
-        *(f32*)(p + 0x258) = (*(f32*)(p + 0x240) - lbl_805428E0) / lbl_805428F0;
-        *(f32*)(p + 0x25c) = (lbl_805428E4 - *(f32*)(p + 0x254)) / lbl_805428F0;
-        *(s32*)(p + 0x230) = *(s32*)(p + 0x230) + 1;
+        *(s32*)(npc + 0x260) = 0x348;
+        *(f32*)(npc + 0x258) = (*(f32*)(npc + 0x240) - lbl_805428E0) / lbl_805428F0;
+        *(f32*)(npc + 0x25c) = (lbl_805428E4 - *(f32*)(npc + 0x254)) / lbl_805428F0;
+        *(s32*)(npc + 0x230) = *(s32*)(npc + 0x230) + 1;
     }
 }
 
