@@ -626,7 +626,7 @@ extern "C" void fn_80187530(char* this_) {
         pos.z = lbl_8053DFE8;
         kind = 10;
         if (*(s32*)(this_ + 0x264) != 0) kind = 11;
-        sel = fn_80189DEC(this_);
+        sel = ((s32 (*)(char*))fn_80189DEC)(this_);
         *(s32*)(this_ + 0x274) = fn_80154310('FGN2', fn_8015461C(this_), &pos, (sel << 4) | kind, -1, -1);
         if (*(s32*)(this_ + 0x274) < 0) break;
         *(s32*)(this_ + 0x278) = 2;
