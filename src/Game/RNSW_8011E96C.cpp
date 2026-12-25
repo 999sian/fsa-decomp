@@ -167,7 +167,11 @@ static inline void switchOn(u8* this_, s32 sel, RNSW_Data* sp) {
 static inline void switchRef(u8* this_, s32 sel, RNSW_Data*& sp) {
     sp = (RNSW_Data*)(this_ + sel * 4);
     if (sp->mFlags[0] != 0) {
-        clearOthers2(this_, sel);
+        for (int i = 0; i < 4; i++) {
+            if (i != sel && FLAGS[i] != FLAGS[sel]) {
+                setFlag(FLAGS[i], 0);
+            }
+        }
         setFlag(sp->mFlags[0], 1);
     }
 }
