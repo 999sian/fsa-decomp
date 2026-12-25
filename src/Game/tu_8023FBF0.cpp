@@ -493,7 +493,7 @@ bool fn_8022AF5C(void);
 bool fn_8022ADFC(void);
 void PlayTimedStateMusic(void);
 bool fn_8023EFEC(s32);
-bool fn_8023EA28(s32);
+bool Player_IsBeingCarried(s32);
 bool fn_80270C88(char*);
 void fn_80248004(char*, s32, s32);
 bool fn_80236890(void);
@@ -3258,7 +3258,7 @@ void fn_80248E94(char* p, u8 on) {
             }
         }
         for (s32 i = 0; i < 4; i++) {
-            if (((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 0x4), i) && fn_8023EA28(i)) {
+            if (((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 0x4), i) && Player_IsBeingCarried(i)) {
                 return;
             }
         }
@@ -3317,7 +3317,7 @@ extern "C" void fn_802490A8(char* p) {
     if (fn_80230188(player)) return;
     if (fn_80236B50(player)) return;
     if (GetPlayerPosition(player)[2] > lbl_80540034) return;
-    if (fn_8023EA28(player)) return;
+    if (Player_IsBeingCarried(player)) return;
     for (s32 i = 0; i < 4; ++i) {
         if (!((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 4), i)) continue;
         if (fn_8023E98C(i) && !((u8(*)(s32, s32))isSamePlayerGroup)(i, fn_8023EC54(i))) return;

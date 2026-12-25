@@ -95,7 +95,7 @@ static inline u8 osinRoomCheck(Actor* actor, const f32 margin) {
 extern "C" u8 fn_801F2618(Actor*,s32,s32);
 extern "C" void fn_80239914(void*,s32,s32);
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" u8 fn_8023EA28(s32);
+extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u8 fn_8023B0F4(s32,void*,s32,s32,f32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" s32 fn_8022E970(s32);
@@ -171,7 +171,7 @@ extern "C" void fn_803279D0(Osin* p) {
         p->players[2]=0;
         p->players[3]=0;
         for(s32 i=0;i<4;i++) {
-            if(Player_IsEnabled(i) && !fn_8023EA28(i) && (offset=i+0x254, OSIN_BYTE(p,offset)==0)) {
+            if(Player_IsEnabled(i) && !Player_IsBeingCarried(i) && (offset=i+0x254, OSIN_BYTE(p,offset)==0)) {
                 OSIN_BYTE(p,offset)=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
                 if(OSIN_BYTE(p,offset)!=0 && GetPlayerPosition(i)->y<p->field_0C.y) {
                     if(fn_8022CAF8(i)==4) p->weight++;
@@ -220,7 +220,7 @@ extern "C" void fn_803279D0(Osin* p) {
             if(!fn_802DCD0C(fn_802D6A9C())) {
                 for(s32 i=0;i<4;i++) {
                     if(fn_80233EDC(i)==1) break;
-                    if(Player_IsEnabled(i) && !fn_8023EA28(i)) {
+                    if(Player_IsEnabled(i) && !Player_IsBeingCarried(i)) {
                         p->players[i]=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
                         if(p->players[i]!=0 && GetPlayerPosition(i)->y<=box.i.y) {
                             p->weight++;
@@ -285,7 +285,7 @@ extern "C" void fn_803279D0(Osin* p) {
             break;
         case 4:
             for(s32 i=0;i<4;i++) {
-                if(Player_IsEnabled(i) && !fn_8023EA28(i)) {
+                if(Player_IsEnabled(i) && !Player_IsBeingCarried(i)) {
                     p->players[i]=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
                     if(p->players[i]!=0 && GetPlayerPosition(i)->y<=box.i.y) {
                         p->weight++;

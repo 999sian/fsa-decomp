@@ -34,7 +34,7 @@ extern "C" s32 fn_802486A0(char* p);
 extern "C" s32 fn_8022EA0C(s32 h);
 extern "C" u8 fn_80230188(s32 h);
 extern "C" void* GetPlayerPosition(s32 h);
-extern "C" u8 fn_8023EA28(s32 h);
+extern "C" u8 Player_IsBeingCarried(s32 h);
 extern "C" u8 fn_80234ECC(s32 h);
 extern "C" u8 fn_80235274(s32 h);
 extern "C" u8 fn_80234CF8(s32 h);
@@ -338,7 +338,7 @@ extern "C" void fn_80286E10(u8* p) {
     if (!(*(f32*)((u8*)GetPlayerPosition(h) + 0x8) <= lbl_80540410)) {
         return;
     }
-    if (fn_8023EA28(h)) {
+    if (Player_IsBeingCarried(h)) {
         return;
     }
     if (fn_80234ECC(h)) {
@@ -386,7 +386,7 @@ extern "C" void fn_80286E10(u8* p) {
                 *(s32*)(p + 0x1224) = 0;
             }
             h29 = fn_8022EA0C(*(s32*)(p + 0x4));
-            if (fn_80234134() || fn_8023EA28(h29)) {
+            if (fn_80234134() || Player_IsBeingCarried(h29)) {
                 continue;
             }
             if (fn_8022BC38(h29, GetPlayerRoom((void*)h28), GetPlayerPosition(h28))) {
@@ -1168,7 +1168,7 @@ extern "C" void fn_802870C8(char* p) {
                    !fn_8022BC38(Player_GetLinkTargetIndex(p), fn_8023E10C(Player_GetLinkTargetIndex(p)),
                                 fn_8023E214(Player_GetLinkTargetIndex(p)))) {
             *(u8*)(p + 0xca0) = 0;
-        } else if (fn_802486A0(p) != 4 && Player_IsLinked(p) && fn_8023EA28(Player_GetLinkTargetIndex(p)) &&
+        } else if (fn_802486A0(p) != 4 && Player_IsLinked(p) && Player_IsBeingCarried(Player_GetLinkTargetIndex(p)) &&
                    !fn_80236B50(Player_GetLinkTargetIndex(p)) && !fn_80270A8C(p)) {
             fn_80265D68(p);
         } else {

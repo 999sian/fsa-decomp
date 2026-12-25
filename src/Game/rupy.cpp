@@ -212,7 +212,7 @@ static const char lbl_80471A3C[] = "enemy_gc_sob.bin";
 extern "C" u8 fn_8023B0F4(s32 idx, void* box, u32 room, s32 a, f32 f);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" u8 fn_80234ECC(s32 idx);
-extern "C" u8 fn_8023EA28(s32 idx);
+extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
 extern "C" u8 fn_8023B9CC(s32 d, void* rect, u32 room, void* out8, u32 e);
 extern "C" u8 fn_8023B848(s32 d, void* rect, u32 room, void* out8);
@@ -324,7 +324,7 @@ extern "C" void fn_8032ABE0(void* this_) {
                 if (rupee->mPos.z > lbl_80541D8C && rupee->field_94 != RUPY_SPAWN_THROWN) {
                     continue;
                 }
-                if (fn_80230188(i) != 1 && fn_80234ECC(i) != 1 && fn_8023EA28(i) != 1) {
+                if (fn_80230188(i) != 1 && fn_80234ECC(i) != 1 && Player_IsBeingCarried(i) != 1) {
                     collector = i;
                     break;
                 }
@@ -334,7 +334,7 @@ extern "C" void fn_8032ABE0(void* this_) {
         // Otherwise, one reaching it with a weapon
         if (collector < 0 && (rupee->mPos.z < lbl_80541D8C || rupee->field_94 == RUPY_SPAWN_THROWN)) {
             for (i = 0; i < 4; i++) {
-                if (fn_80230188(i) == 0 && fn_8023EA28(i) == 0 && fn_80236B50(i) == 0 &&
+                if (fn_80230188(i) == 0 && Player_IsBeingCarried(i) == 0 && fn_80236B50(i) == 0 &&
                     (fn_8023B9CC(i, box, rupee->mRoom, pos, 1) == 1 ||
                      fn_8023B848(i, box, rupee->mRoom, pos) == 1)) {
                     collector = i;

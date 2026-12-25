@@ -14,7 +14,7 @@ extern "C" void v01__5ActorFv(void* this_);
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 extern "C" u8 Player_IsEnabled(s32 player);
-extern "C" u8 fn_8023EA28(s32 player);
+extern "C" u8 Player_IsBeingCarried(s32 player);
 extern "C" u8 fn_8023561C(s32 player);
 extern "C" u8 fn_80230188(s32 player);
 extern "C" FdwpVec* GetPlayerPosition(s32 player);
@@ -89,7 +89,7 @@ extern "C" void fn_8012EA60(FDWP_Actor* this_) {
                     all = FALSE;
                     goto done;
                 }
-                if (fn_8023EA28(i)) {
+                if (Player_IsBeingCarried(i)) {
                     all = FALSE;
                     goto done;
                 }

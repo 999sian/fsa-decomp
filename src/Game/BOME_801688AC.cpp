@@ -41,7 +41,7 @@ extern "C" s32 GetPlayerRoom(s32 idx);
 
 extern "C" {
 void* GetPlayerPosition(s32 idx);
-u8 fn_8023EA28(s32 idx);
+u8 Player_IsBeingCarried(s32 idx);
 u8 isSamePlayerGroup(s32 idx, s32 other);
 u8 fn_80235580(s32 idx);
 u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
@@ -217,7 +217,7 @@ extern "C" s32 fn_80168C38(char* this_) {
     box[2] = box[2] + margin;
     box[3] = box[3] + margin;
     for (i = 0; i < 4; i++) {
-        if (fn_8023EA28(i) != 1) {
+        if (Player_IsBeingCarried(i) != 1) {
             if (isSamePlayerGroup(i, *(s32*)(this_ + 0x90)) == 0) {
                 goto hit;
             }

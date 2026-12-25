@@ -52,7 +52,7 @@ extern "C" void* gSoundMgr;
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" u8 fn_80233E40(s32 i);
-extern "C" u8 fn_8023EA28(s32 i);
+extern "C" u8 Player_IsBeingCarried(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -97,7 +97,7 @@ static inline s32 ftglPickTarget(char* p) {
         room0 = *(s32*)(p + 0x4);
         s32 room = room0;
         s32 r = GetPlayerRoom(i);
-        if (r == room && !fn_80233E40(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
+        if (r == room && !fn_80233E40(i) && !Player_IsBeingCarried(i) && !fn_80236B50(i)) {
             side = GetPlayerPosition(i)->x > *(f32*)(p + 0xc) ? 1 : 0;
             fn_80230498(i, GetPlayerPosition(i), side + 0x3c, 0xff, -0x80, -0x80, 1);
             fn_80230BF4(i, side);

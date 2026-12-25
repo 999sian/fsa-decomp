@@ -192,7 +192,7 @@ extern "C" void fn_8022FE80(s32 slot, s32 player, void* room, s32 a, s32 b);
 extern "C" void fn_8013670C(char* game, s32 msg);
 extern "C" s32 fn_8037EFB4(s32 slot);
 extern "C" void fn_80384C58(s32 slot, void* room);
-extern "C" u8 fn_8023EA28(s32 slot);
+extern "C" u8 Player_IsBeingCarried(s32 slot);
 extern "C" u8 fn_8022F478(s32 slot);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 slot);
 extern "C" void fn_80230BF4(s32 slot, s32 v);
@@ -345,7 +345,7 @@ extern "C" void fn_80315EE8(char* p) {
         b.max.x += *(f32*)(p + 0xc);
         b.max.y += *(f32*)(p + 0x10);
         for (i = 0; i < 4; i++) {
-            if (fn_8023EA28(i) == 0 && fn_8022F478(i) == 0 && ((u8 (*)(s32))fn_802300EC)(i) != 0 && fn_80230CFC(i) == 2) {
+            if (Player_IsBeingCarried(i) == 0 && fn_8022F478(i) == 0 && ((u8 (*)(s32))fn_802300EC)(i) != 0 && fn_80230CFC(i) == 2) {
                 JGeometry::TVec3f* pt = GetPlayerPosition(i);
                 f32 py;
                 f32 px = pt->x;

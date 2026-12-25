@@ -53,7 +53,7 @@ extern "C" const f32 lbl_80541CFC;
 extern "C" const f32 lbl_80541D00;
 extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c);
 extern "C" u8 Player_IsEnabled(s32 idx);
-extern "C" u8 fn_8023EA28(s32 idx);
+extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_8023B190(s32 idx, f32* rect, s32 room);
 extern "C" u8 HitPlayerGroup(s32 idx, s32 hit, f32* dst, s32 a3);
@@ -90,7 +90,7 @@ extern "C" void CrushBlock_Update(Actor* this_) {
     JMathInlineVEC::PSVECAdd(pos, vel, pos);
     landed = fn_801F2618(this_, 0, 0);
     for (i=0;i<4;i++) {
-        if (Player_IsEnabled(i) && !fn_8023EA28(i)) {
+        if (Player_IsEnabled(i) && !Player_IsBeingCarried(i)) {
             if (((f32*)GetPlayerPosition(i))[1] > pos->y &&
                 pos->x - lbl_80541CE4 < ((f32*)GetPlayerPosition(i))[0] &&
                 lbl_80541CE4 + pos->x > ((f32*)GetPlayerPosition(i))[0] &&

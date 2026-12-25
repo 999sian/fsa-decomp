@@ -197,7 +197,7 @@ extern const f32 lbl_8053C9FC;
 extern const f32 lbl_8053CA00;
 extern const f32 lbl_8053C9F0;
 extern "C" const void* fn_8023E4E4(s32, s32);
-extern "C" u8 fn_8023EA28(s32);
+extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u16 fn_802265FC(void*, s32);
 extern "C" u8 fn_802DCD0C(void*);
 }
@@ -1058,7 +1058,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
         if (r29 >= 0x30) {
             r29 = 0x30;
         }
-        if (fn_8023EA28(arg)) {
+        if (Player_IsBeingCarried(arg)) {
             if (!fn_802265FC(self + 0xc, 0) || PlayerIsHidden(arg)) {
                 *pos = *(GameLowVec*)fn_8023E4E4(arg, r29);
             } else {

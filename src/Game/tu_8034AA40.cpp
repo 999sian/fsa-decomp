@@ -52,7 +52,7 @@ extern "C" f32 lbl_80542544;
 extern "C" f32 lbl_80542548;
 extern "C" f32 lbl_80542550;
 extern "C" f32 lbl_80542554;
-extern "C" int fn_8023EA28(int idx);
+extern "C" int Player_IsBeingCarried(int idx);
 extern "C" void fn_802314D8(s32 idx, JGeometry::TVec3f v);
 
 extern "C" Actor* fn_8034AA40(Actor* p, s16 n) {
@@ -133,7 +133,7 @@ extern "C" void fn_8034ACF4(u8* self) {
     box.f.y += *(f32*)(self + 0x10);
 
     for (i = 0; i < 4; i++) {
-        if ((u8)fn_8023EA28(i) == 1) {
+        if ((u8)Player_IsBeingCarried(i) == 1) {
             self[0x288 + i] = 1;
             *(JGeometry::TVec3f*)(self + 0x290 + i * 0xc) = *(JGeometry::TVec3f*)GetPlayerPosition(i);
         } else if (self[0x288 + i] == 1) {

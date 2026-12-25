@@ -15,7 +15,7 @@ extern const f32 lbl_804721C8[];
 extern "C" f32 PSVECDistance(const Vec* a, const Vec* b);
 extern "C" Vec* GetPlayerPosition(s32 idx);
 extern "C" u8 Player_IsEnabled(s32 idx);
-extern "C" u8 fn_8023EA28(s32 idx);
+extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" u8 fn_8023B0F4(s32 idx, f32* rect, s32 room, f32 f, s32 zero);
 extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" s32 fn_8022CAF8(s32 idx);
@@ -238,7 +238,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
             if (!Player_IsEnabled(playerIndex)) {
                 continue;
             }
-            if (fn_8023EA28(playerIndex)) {
+            if (Player_IsBeingCarried(playerIndex)) {
                 continue;
             }
             floorSwitch->mPlayerOn[playerIndex] = fn_8023B0F4(playerIndex, contactBounds, floorSwitch->field_04, lbl_805425C8, 0);
@@ -305,7 +305,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
             if (!Player_IsEnabled(playerIndex)) {
                 continue;
             }
-            if (fn_8023EA28(playerIndex)) {
+            if (Player_IsBeingCarried(playerIndex)) {
                 continue;
             }
             contactOffset.z = lbl_805425CC;

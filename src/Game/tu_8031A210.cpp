@@ -118,7 +118,7 @@ extern "C" u8 fn_801F2618(void*,s32,s32);
 extern "C" void* Actor_CreateByID(void* =0,u32=0,s32=0,void* =0,s32=0,s32=-1,s32=-1);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" u8 fn_80230188(s32);
-extern "C" u8 fn_8023EA28(s32);
+extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u8 fn_8023B9CC(s32,void*,s32,void*,s32);
 extern "C" u8 fn_8023B848(s32,void*,s32,void*);
 extern "C" u8 fn_80234C5C(s32);
@@ -215,13 +215,13 @@ extern "C" void fn_8031A6A4(u8* self) {
         if(actorRoomMode((*(s32*)(self+0x4)))!=0) hit=fn_801F2618((Actor*)self,0,0);
         if(player<0) {
             for(i=0;i<4;i++) {
-                if(fn_80230188(i) || fn_8023EA28(i)) continue;
+                if(fn_80230188(i) || Player_IsBeingCarried(i)) continue;
                 if(fn_8023B9CC(i,&box,(*(s32*)(self+0x4)),&old2,1)==1 || fn_8023B848(i,&box,(*(s32*)(self+0x4)),&old2)==1) {
                     player=i; break;
                 }
             }
         }
-        if(player>=0 && !fn_80234C5C(player) && !fn_8022B7C4(player) && !fn_80230188(player) && !fn_8023EA28(player)) {
+        if(player>=0 && !fn_80234C5C(player) && !fn_8022B7C4(player) && !fn_80230188(player) && !Player_IsBeingCarried(player)) {
             if((*(u16*)(self+0x94))==5) {
                 if(actorRoomMode((*(s32*)(self+0x4)))!=0) { (*(s32*)(self+0x26c))=player; (*(s32*)(self+0x230))=5; (*(s32*)(self+0xb0))=0; }
                 else if((*(f32*)(self+0x14))-GetPlayerPosition(player)->z<=lbl_80541930) { (*(s32*)(self+0x26c))=player; (*(s32*)(self+0x230))=5; (*(s32*)(self+0xb0))=0; }

@@ -149,7 +149,7 @@ extern "C" s32 fn_8023A240(void);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" u8 fn_80230188(s32);
-extern "C" u8 fn_8023EA28(s32);
+extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u8 fn_8023B9CC(s32, void*, s32, void*, s32);
 extern "C" u8 fn_8023B848(s32, void*, s32, void*);
 extern "C" u8 fn_80234C5C(s32);
@@ -342,7 +342,7 @@ extern "C" void fn_8031C598(Actor* p) {
         Actor_FindNearestPlayer(p, *(void**)(self + 0x198), &ang, &a28, &dist, &a2c, 0, 0);
         if (hit < 0) {
             for (j = 0; j < 4; j++) {
-                if (fn_80230188(j) || fn_8023EA28(j)) continue;
+                if (fn_80230188(j) || Player_IsBeingCarried(j)) continue;
                 if (fn_8023B9CC(j, &box, *(s32*)(self + 4), &old2, 1) == 1 ||
                     fn_8023B848(j, &box, *(s32*)(self + 4), &old2) == 1) {
                     hit = j;
@@ -351,7 +351,7 @@ extern "C" void fn_8031C598(Actor* p) {
             }
         }
         if (hit >= 0 && !fn_80234C5C(hit) && !fn_8022B7C4(hit) && !fn_80230188(hit) && !fn_80234ECC(hit) &&
-            !fn_8023EA28(hit)) {
+            !Player_IsBeingCarried(hit)) {
             if (IsPlayerLinked(hit) == 1) {
                 GetPlayerLinkTargetIndex(hit);
             }

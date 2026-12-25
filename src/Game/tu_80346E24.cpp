@@ -103,7 +103,7 @@ static inline void OffsetBox(f32* box, f32 x, f32 y) {
     box[3] += y;
 }
 extern "C" BOOL fn_80235580(s32 id);
-extern "C" BOOL fn_8023EA28(s32 id);
+extern "C" BOOL Player_IsBeingCarried(s32 id);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 id);
 extern "C" BOOL fn_8023EBB8(s32 id);
 extern "C" void fn_80230C6C(s32 id);
@@ -189,7 +189,7 @@ extern "C" void Carrot_Update(Carrot* self) {
                 carrot->player = -1;
             }
         }
-        if (canCollect == 1 && !(u8)fn_80235580(carrot->player) && !(u8)fn_8023EA28(carrot->player)) {
+        if (canCollect == 1 && !(u8)fn_80235580(carrot->player) && !(u8)Player_IsBeingCarried(carrot->player)) {
             carrot->lifetime = 720;
             if (!skipLinkTarget && (u8)IsPlayerLinked(carrot->player)) {
                 carrot->player = GetPlayerLinkTargetIndex(carrot->player);

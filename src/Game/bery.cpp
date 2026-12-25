@@ -388,7 +388,7 @@ extern const f32 lbl_80543118, lbl_8054311C, lbl_80543120, lbl_80543124, lbl_805
 extern const s32 lbl_804755E0[];
 extern u8 lbl_80529DEC[];
 extern "C" u8 fn_8023EFEC(s32);
-extern "C" u8 fn_8023EA28(s32);
+extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" s32 fn_80237060(s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, void*, s32, s32);
 extern "C" u8 fn_8023B0F4(s32, void*, s32, s32, f32);
@@ -457,7 +457,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         switch (this_->mState) {
         case 0:
             for (i = 0; i < 4; i++) {
-                if (this_->m238 != i && lbl_80543114 == GetPlayerPosition(i)->z && !fn_8023EFEC(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
+                if (this_->m238 != i && lbl_80543114 == GetPlayerPosition(i)->z && !fn_8023EFEC(i) && !Player_IsBeingCarried(i) && !fn_80236B50(i)) {
                     if (!((u8*)lbl_8053AAF8)[0x7f] && fn_80237060(fn_8022F340(i)) >= 2) {
                         if (fn_8023725C(fn_8022F340(i)) >= 2 || fn_8023725C(fn_8022F340(i)) == 0) continue;
                     }

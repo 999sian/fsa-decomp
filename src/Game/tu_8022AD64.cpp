@@ -1775,7 +1775,7 @@ extern "C" const f32 lbl_80540024;
 extern "C" const f32 lbl_80540028;
 int fn_80233EDC(int);
 int fn_802349EC(int);
-int fn_8023EA28(int);
+int Player_IsBeingCarried(int);
 int fn_8023E854(int);
 int fn_80236AB4(int);
 int fn_8023EFEC(int);
@@ -1829,7 +1829,7 @@ void Players_CheckPlayerCollisions(void)
         if ((u8)fn_80233EDC(i)) continue;
         if ((u8)fn_8022D75C(i)) continue;
         if ((u8)fn_802349EC(i)) continue;
-        if ((u8)fn_8023EA28(i)) continue;
+        if ((u8)Player_IsBeingCarried(i)) continue;
         if ((u8)fn_8023E854(i)) continue;
         if (GetPlayerPosition(i)->z >= lbl_80540010) continue;
         if ((u8)fn_80236AB4(i)) continue;
@@ -1858,7 +1858,7 @@ void Players_CheckPlayerCollisions(void)
             if ((u8)fn_80233EDC(j)) continue;
             if ((u8)fn_8022D75C(j)) continue;
             if ((u8)fn_802349EC(j)) continue;
-            if ((u8)fn_8023EA28(j)) continue;
+            if ((u8)Player_IsBeingCarried(j)) continue;
             if ((u8)fn_8023E854(j)) continue;
             if (GetPlayerPosition(j)->z >= lbl_80540010) continue;
             if ((u8)fn_80236AB4(j)) continue;

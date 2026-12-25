@@ -1247,8 +1247,9 @@ bool fn_802728AC(char* p, const f32* box, s32 room, s32 id) {
     return 1;
 }
 #pragma push
-#pragma opt_loop_invariants off
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
+#pragma opt_propagation off
+#pragma opt_strength_reduction off
 bool fn_802729F0(char* p, s32 id) {
     for (int i = 0; i < 80; i++) {
         if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
@@ -3502,7 +3503,7 @@ void fn_80279CFC(char* p) {
     }
 }
 extern const Vec2f lbl_8046BCA8[];
-u8 fn_8023EA28(s32);
+u8 Player_IsBeingCarried(s32);
 u8 fn_802DEBF8(void);
 u8 fn_802466B4(char*);
 u8 fn_80243234(char*);
@@ -3546,7 +3547,7 @@ BOOL fn_80275D9C(char* p) {
     if (Player_IsLinked(p) && fn_802486A0(p) == 5) {
         return 0;
     }
-    if (Player_IsLinked(p) && fn_8023EA28(Player_GetLinkTargetIndex(p)) && fn_802486A0(p) != 4) {
+    if (Player_IsLinked(p) && Player_IsBeingCarried(Player_GetLinkTargetIndex(p)) && fn_802486A0(p) != 4) {
         return 0;
     }
     if (fn_802DEBF8()) {

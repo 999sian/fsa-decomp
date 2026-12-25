@@ -771,7 +771,7 @@ extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
 extern "C" u8 fn_8022DCD8(s32 idx);
 extern "C" u8 fn_80234C5C(s32 idx);
-extern "C" u8 fn_8023EA28(s32 idx);
+extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" u8 fn_8022D534(s32 idx);
 extern "C" u8 fn_802349EC(s32 idx);
 extern "C" s32 fn_8022CAF8(s32 idx);
@@ -823,7 +823,7 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
 
 extern "C" s32 fn_801CCFE4(s32 i) {
     s32 result = 0;
-    if (Player_IsEnabled(i) && !fn_80236B50(i) && !fn_8022DCD8(i) && !fn_80234C5C(i) && !fn_8023EA28(i)
+    if (Player_IsEnabled(i) && !fn_80236B50(i) && !fn_8022DCD8(i) && !fn_80234C5C(i) && !Player_IsBeingCarried(i)
         && !fn_80230188(i) && !fn_8022D534(i) && !fn_802349EC(i)) {
         switch (fn_8022CAF8(i)) {
         case 4:

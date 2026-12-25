@@ -1705,7 +1705,7 @@ int fn_8023E98C(int idx) {
     return 0;
 }
 
-int fn_8023EA28(int idx) {
+int Player_IsBeingCarried(int idx) {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(idx)) return fn_8025F448(lbl_8053AC90->players[idx]);
     return 0;

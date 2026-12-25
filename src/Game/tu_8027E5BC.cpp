@@ -147,7 +147,7 @@ bool fn_80244FFC(char*);
 f32 fn_80246F28(char*);
 u8 Player_GetField_0xce8(char* p);
 void fn_8027FA08(char*, f32*);
-u8 fn_8023EA28(s32);
+u8 Player_IsBeingCarried(s32);
 u8 fn_8022DCD8(s32);
 JGeometry::TVec3<f32>* Fairy_GetField_0x11b4Ptr(char*);
 JGeometry::TVec3<f32>* fn_8023E4E4(s32, s32);
@@ -631,7 +631,7 @@ void fn_8027FA08(char* p, f32* outp) {
     } else {
         out = VEC(p, 0x8);
     }
-    if (fn_802486A0(p) != 4 && Player_IsLinked(p) && fn_8023EA28(Player_GetLinkTargetIndex(p))) {
+    if (fn_802486A0(p) != 4 && Player_IsLinked(p) && Player_IsBeingCarried(Player_GetLinkTargetIndex(p))) {
         return;
     }
     if (U8(p, 0x1214) != 0) {
@@ -2849,7 +2849,7 @@ void fn_802857C8(char* p) {
 }
 
 void Player_FaceNearestPlayer(char*);
-u8 fn_8023EA28(s32);
+u8 Player_IsBeingCarried(s32);
 u8 fn_802300EC(s32);
 u8 fn_8023B0F4(s32, void*, s32, f32, s32);
 s32 Actor_CreateByID(void*, u32, u32, void*, u32, s32, s32);
@@ -2870,7 +2870,7 @@ void fn_802857F0(char* p) {
     Player_FaceNearestPlayer(p);
     fn_80268B3C(p);
     for (s32 i = 0; i < 4; i++) {
-        if (i != S32(p, 4) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) && !fn_8023EA28(i) && fn_802300EC(i) && fn_8023B0F4(i, p + 0x4c0, S32(p, 0x3b4), lbl_8054036C, 0) && S32(p, 0xd60) < 0) {
+        if (i != S32(p, 4) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) && !Player_IsBeingCarried(i) && fn_802300EC(i) && fn_8023B0F4(i, p + 0x4c0, S32(p, 0x3b4), lbl_8054036C, 0) && S32(p, 0xd60) < 0) {
             S32(p, 0xd60) = i;
             if (Player_RequestState(p, 0)) {
                 S32(p, 0x11ec) = i;

@@ -689,7 +689,7 @@ extern "C" void fn_803711F0(char* self)
 }
 
 extern "C" u8 fn_8023EFEC(s32 idx);
-extern "C" u8 fn_8023EA28(s32 idx);
+extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern f32 lbl_80542DD8;
 extern const f32 lbl_80542E24;
@@ -704,7 +704,7 @@ static inline void drawPlayerFrames803712(char* self, char* p, s32 i)
 					*(s32*)(p + 0x384) += 1;
 					if (fn_8023EFEC(i) && *(s32*)(p + 0x384) >= 7) {
 						*(s32*)(p + 0x384) = 0;
-					} else if (fn_8023EA28(i) && *(s32*)(p + 0x384) >= 4) {
+					} else if (Player_IsBeingCarried(i) && *(s32*)(p + 0x384) >= 4) {
 						*(s32*)(p + 0x384) = 0;
 					} else if (*(s32*)(p + 0x384) >= 8) {
 						*(s32*)(p + 0x384) = 0;

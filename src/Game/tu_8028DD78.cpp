@@ -140,7 +140,7 @@ extern "C" void fn_8028E1E8(void) {
 
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(u8*, s32, s32);
-extern "C" u8 fn_8023EA28(s32);
+extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_802381B8(s32);
 extern "C" u8 Player_IsEnabled(s32);
@@ -303,7 +303,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         box.set(*(JGeometry::TBox2f*)(this_ + 0x60));
         box.addPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
         for (i = 0; i < 4; i++) {
-            if (GetPlayerPosition(i)[2] > 0.0f && !fn_8023EA28(i)) {
+            if (GetPlayerPosition(i)[2] > 0.0f && !Player_IsBeingCarried(i)) {
                 return;
             }
             if (!rasnSameRoom(GetPlayerRoom(i), *(s32*)(this_ + 4))) {
@@ -325,7 +325,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 if (fn_80236B50(i)) {
                     return;
                 }
-                if (GetPlayerPosition(i)[2] > 0.0f && !fn_8023EA28(i)) {
+                if (GetPlayerPosition(i)[2] > 0.0f && !Player_IsBeingCarried(i)) {
                     return;
                 }
                 if (!rasnSameRoom(GetPlayerRoom(i), *(s32*)(this_ + 4))) {
