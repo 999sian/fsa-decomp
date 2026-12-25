@@ -122,7 +122,7 @@ extern "C" void fn_80239914(JGeometry::TBox2<f32>* box, s32 room, s32 id);
 extern "C" u8 fn_802DE7CC(void);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void* GetAreaManager(void);
-extern "C" u8 fn_802D75BC(void* mgr, s32 id);
+extern "C" u8 AreaManager_IsActorClearFlagSet(void* mgr, s32 id);
 extern "C" void fn_801F34DC(u8* p);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
@@ -398,7 +398,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                         bonus = 1;
                     }
                 }
-                if (!fn_802D75BC(GetAreaManager(), *(s32*)(this_ + 0x16c))) {
+                if (!AreaManager_IsActorClearFlagSet(GetAreaManager(), *(s32*)(this_ + 0x16c))) {
                     fn_801F34DC(this_);
                 } else {
                     bonus = 0;

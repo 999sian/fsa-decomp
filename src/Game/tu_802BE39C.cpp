@@ -34,7 +34,7 @@ struct ActorV {
 
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
-extern "C" u8 fn_802D75BC(void* mgr, u32 id);
+extern "C" u8 AreaManager_IsActorClearFlagSet(void* mgr, u32 id);
 extern "C" void fn_80134DE4(void* game, s32 code, s32 param);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" void fn_801F3518(void* this_);
@@ -63,13 +63,13 @@ extern "C" void fn_802BE400(Obj* this_) {
     case 0:
         if (isRoomSwitchSet(GetAreaManager(), this_->sw)) {
             this_->state = 1;
-            if (this_->mode >= 1 && this_->mode <= 5 && !fn_802D75BC(GetAreaManager(), this_->sw16c)) {
+            if (this_->mode >= 1 && this_->mode <= 5 && !AreaManager_IsActorClearFlagSet(GetAreaManager(), this_->sw16c)) {
                 fn_80134DE4(lbl_8053AAF8, 10, this_->period);
             }
         }
         break;
     case 1:
-        if (!fn_802D75BC(GetAreaManager(), this_->sw16c)) {
+        if (!AreaManager_IsActorClearFlagSet(GetAreaManager(), this_->sw16c)) {
             if (this_->mode >= 1 && this_->mode <= 5) {
                 fn_802D79E8(GetAreaManager(), this_->room, 0, this_->speed, 0.0f);
                 this_->step--;

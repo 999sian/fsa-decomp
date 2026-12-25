@@ -1376,7 +1376,7 @@ extern "C" void fn_802D7584(char* p, s32 index, u8 value) {
     }
 }
 #pragma opt_propagation reset
-extern "C" bool fn_802D75BC(char* p, s32 bit) {
+extern "C" bool AreaManager_IsActorClearFlagSet(char* p, s32 bit) {
     u32 (*flags)[10][32] = (u32 (*)[10][32])(p + 0x6768);
     u32* w = &flags[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][bit / 32];
     if (*w & (1 << (bit % 32))) {

@@ -401,7 +401,7 @@ extern "C" void* fn_802E8A64(void* this_, s16 freeFlag) {
 }
 
 // fn_802E8B18 - MJGR: setParams().
-extern "C" u8 fn_802D75BC(void* rec, u32 id);
+extern "C" u8 AreaManager_IsActorClearFlagSet(void* rec, u32 id);
 extern "C" void fn_802E8B18(char* p) {
     *(u32*)(p + 0x248) = *(u32*)(p + 0x90) & 7;
     *(s32*)(p + 0x24c) = 0;
@@ -418,7 +418,7 @@ extern "C" void fn_802E8B18(char* p) {
     *(s32*)(p + 0x238) = 0;
     *(s32*)(p + 0x23c) = 0;
     *(s32*)(p + 0x240) = 0;
-    if (!fn_802D75BC(GetAreaManager(), *(u32*)(p + 0x16c))) {
+    if (!AreaManager_IsActorClearFlagSet(GetAreaManager(), *(u32*)(p + 0x16c))) {
         *(s32*)(p + 0x244) = 0;
     } else if (*(s32*)(p + 0x248) == 0 || *(s32*)(p + 0x248) == 3) {
         *(s32*)(p + 0x244) = 1;

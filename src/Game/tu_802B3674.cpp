@@ -886,7 +886,7 @@ extern "C" s32 RandomInt(s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u32, u32, u32, u32, u32, u32, f32);
 extern "C" void fn_8018330C(void*);
 extern "C" void fn_802D7440(void*, s32);
-extern "C" u8 fn_802D75BC(void*, s32);
+extern "C" u8 AreaManager_IsActorClearFlagSet(void*, s32);
 extern const f32 lbl_80540A20;
 extern const f32 lbl_80540A24;
 extern const f32 lbl_80540A28;
@@ -1165,7 +1165,7 @@ extern "C" void fn_802B5360(char* p) {
         break;
     case 4:
         fn_802D7440(GetAreaManager(), 0);
-        if (!fn_802D75BC(GetAreaManager(), *(s32*)(p + 0x16c))) {
+        if (!AreaManager_IsActorClearFlagSet(GetAreaManager(), *(s32*)(p + 0x16c))) {
             ((Actor802B*)p)->v54(0xff, 0x80, 0xff, 0, 0xa, 0);
             *(s32*)(p + 0x240) = 0xb;
         } else {
