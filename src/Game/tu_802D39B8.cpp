@@ -2353,6 +2353,21 @@ CLEAR_STAGE_FLAGS_W(cswE, int i; int j; int k; for (i = 0; i < 10; i++) { for (j
 CLEAR_STAGE_FLAGS_W(cswF, int k; int j; int i; for (i = 0; i < 10; i++) { for (j = 0; j < 10; j++) { for (k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = 0; } } })
 CLEAR_STAGE_FLAGS_W(cswG, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = 0ULL; } } })
 CLEAR_STAGE_FLAGS_W(cswH, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->flags1048[i][j][k] = 0; } } })
+static inline void fill1048(u64 v) {
+    for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = v; } } }
+}
+static inline void fill1048i(int v) {
+    for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = v; } } }
+}
+static inline void fill1048r(const u64& v) {
+    for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = v; } } }
+}
+CLEAR_STAGE_FLAGS_W(cspA, fill1048(0);)
+CLEAR_STAGE_FLAGS_W(cspB, fill1048i(0);)
+CLEAR_STAGE_FLAGS_W(cspC, fill1048r(0);)
+CLEAR_STAGE_FLAGS_W(cspD, u64 zero = 0; fill1048(zero);)
+CLEAR_STAGE_FLAGS_W(cspE, int zero = 0; for (int i = zero; i < 10; i++) { for (int j = zero; j < 10; j++) { for (int k = zero; k < 8; k++) { roomArrays()->flags1048[i][j][k] = zero; } } })
+CLEAR_STAGE_FLAGS_W(cspF, for (int i = 0; i < 10; i++) { for (int j = 0; j < 10; j++) { for (int k = 0; k < 8; k++) { roomArrays()->flags1048[i][j][k] = (u64)j * 0; } } })
 CLEAR_STAGE_FLAGS_V(csfA, int, int, int, u64)
 CLEAR_STAGE_FLAGS_V(csfB, u32, int, int, u64)
 CLEAR_STAGE_FLAGS_V(csfC, s32, s32, s32, u64)
