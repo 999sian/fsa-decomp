@@ -104,6 +104,73 @@ extern "C" const f32 lbl_8054235C,lbl_80542360,lbl_80542364,lbl_80542368,lbl_805
 extern "C" const f32 lbl_80542378,lbl_8054237C,lbl_80542380,lbl_80542384,lbl_80542388;
 extern "C" u8 fn_801F6758(void*,f32,s32);
 extern "C" void Actor_FindNearestPlayer(void*,s32,s32,s32,s32,s32*,s32,s32);
+
+/* A swarm: segment 0 is the hive's centre, segments 1..6 are offsets from it. */
+struct BEEE : public Actor {
+    enum { SEGMENT_NUM = 7 };
+
+    /* 0x230 */ s32 mState;
+    /* 0x234 */ u8 field_234;
+    /* 0x238 */ s32 mTimer;
+    /* 0x23C */ s32 mAnimTimer;
+    /* 0x240 */ s32 mAnimFrame;
+    /* 0x244 */ s32 mTargetPlayer;
+    /* 0x248 */ s32 mTargetBomb;
+    /* 0x24C */ s32 mTouchedPlayer;
+    /* 0x250 */ s32 mBounceCount;
+    /* 0x254 */ s32 mFacing[SEGMENT_NUM];
+    /* 0x270 */ s32 mType;
+    /* 0x274 */ s32 mDefeatedBy;
+    /* 0x278 */ f32 mSpeed[SEGMENT_NUM];
+    /* 0x294 */ u16 mAngle[SEGMENT_NUM];
+    /* 0x2A2 */ u16 mTargetAngle;
+    /* 0x2A4 */ JGeometry::TVec3<f32> mSegPos[SEGMENT_NUM];
+    /* 0x2F8 */ JGeometry::TVec3<f32> mSegVel[SEGMENT_NUM];
+    /* 0x34C */ JGeometry::TVec3<f32> mSegTargetVel[SEGMENT_NUM];
+
+    inline void scatter();
+    inline void steer();
+};
+
+struct Tu80343Pool {
+    u8 pad[8];
+    Actor* actors[0x400];
+    s32 count;
+};
+
+static inline f32 square(f32 v) { return v * v; }
+static inline s16 vecToAngle(f32 x, f32 y) {
+    f32 angle = JMath::atanTable_.atan2_(x, y);
+    return angle * 10430.378f;
+}
+
+inline void BEEE::scatter() {
+    for (s32 i = 1; i < SEGMENT_NUM; i++) {
+        mSegVel[i] = mSegVel[0];
+        mAngle[i] = (i << 16) / 6;
+        mSegVel[i].x += 3.0f * JMath::sincosTable_.sinShort(mAngle[i]);
+        mSegVel[i].y += 3.0f * JMath::sincosTable_.cosShort(mAngle[i]);
+    }
+}
+
+inline void BEEE::steer() {
+    for (s32 i = 1; i < SEGMENT_NUM; i++) {
+        if (mTimer % 10 == 0) {
+            mAngle[i] = (s16)(65536.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+            f32 x, y;
+            if (mState == 5 || (mTargetBomb >= 0 && mTargetPlayer < 0)) {
+                x = -mSegPos[i].x;
+                y = -mSegPos[i].y;
+            } else {
+                x = -mSegPos[i].x + 12.0f * JMath::sincosTable_.sinShort(mAngle[i]);
+                y = -mSegPos[i].y + 12.0f * JMath::sincosTable_.cosShort(mAngle[i]);
+            }
+            mAngle[i] = vecToAngle(x, y);
+        }
+        mSegTargetVel[i].x = mSpeed[i] * JMath::sincosTable_.sinShort(mAngle[i]);
+        mSegTargetVel[i].y = mSpeed[i] * JMath::sincosTable_.cosShort(mAngle[i]);
+    }
+}
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
 #pragma opt_common_subs off
