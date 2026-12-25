@@ -595,7 +595,14 @@ extern "C" void fn_8032F96C(char* this_) {
         break;
     case 3:
         if (*(u8*)(this_ + 0xc4) == 0) {
-            if (!enemyIsHoming(*(s32*)(this_ + 0x290))) {
+            switch (*(s32*)(this_ + 0x290)) {
+            case 0:
+            case 1:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            default: {
                 *(s32*)(this_ + 0x23c) = 0x12;
                 acc->set(*vel);
                 s32 room = *(s32*)(this_ + 4);
@@ -611,7 +618,11 @@ extern "C" void fn_8032F96C(char* this_) {
                     *(s32*)(this_ + 0x25c) = GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x25c));
                 }
                 *(s32*)(this_ + 0x230) = 0;
-            } else {
+                break;
+            }
+            case 2:
+            case 3:
+            case 8:
                 *(s32*)(this_ + 0x238) = 0;
                 *(s32*)(this_ + 0x240) = 1000;
                 *(u16*)(this_ + 0x29c) = DirectionToAngle(Player_GetFacingByIndex(*(s32*)(this_ + 0x25c)));
