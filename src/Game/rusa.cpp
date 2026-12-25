@@ -397,12 +397,12 @@ extern "C" void fn_80211354(char* p) {
     }
 }
 
-extern "C" void fn_80211EB0(char* p);
+extern "C" void Rusa_PushPlayers(char* p);
 extern "C" void fn_80211C94(char* p);
 
 // near-match (98.5%): r29/r30 swapped for the state-exit temps
 extern "C" void fn_8021148C(char* p) {
-    fn_80211EB0(p);
+    Rusa_PushPlayers(p);
     fn_80211C94(p);
     switch (*(s32*)(p + 0x248)) {
     case 0:
@@ -523,7 +523,7 @@ extern "C" void fn_80211C94(char* p) {
 // near-match (~97%): fsel result gets an extra frsp; float regs differ
 #pragma optimization_level 3
 #pragma gen_fsel on
-extern "C" void fn_80211EB0(char* __restrict p) {
+extern "C" void Rusa_PushPlayers(char* __restrict p) {
     if (*(s32*)(p + 0x248) == 0) {
         return;
     }
