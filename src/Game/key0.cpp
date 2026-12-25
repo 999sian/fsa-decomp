@@ -799,8 +799,8 @@ static inline void key0LinkHereB(char* p) {
 }
 
 static inline void key0LinkHere(char* p) {
-    u32 packed = ((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29)) |
-                 (((*(u32*)(p + 0x280) & 0x1f) << 24) | (*(u32*)(p + 4) & 0xff));
+    u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                          *(u32*)(p + 4), 0, 24, 31);
     if (!fn_802DCD0C(GetAreaManager())) {
         u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
         packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
