@@ -629,6 +629,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
                 break;
             default:
+                n = 0;
                 goto release;
             }
         } else {
