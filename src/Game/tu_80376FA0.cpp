@@ -99,15 +99,6 @@ static inline bool movingBlockContainsPlayerCached(u8* self, s32 player, s32& j)
     return false;
 }
 
-static inline void movingBlockSetVel(u8* self, const Vec& v) {
-    f32 vx = v.x;
-    f32 vy = v.y;
-    f32 vz = v.z;
-    ((Vec*)(self + 0x3c))->x = vx;
-    ((Vec*)(self + 0x3c))->y = vy;
-    ((Vec*)(self + 0x3c))->z = vz;
-}
-
 #pragma opt_lifetimes off
 extern "C" void fn_803771AC(u8* this_) {
     JGeometry::TBox2<f32> box;
