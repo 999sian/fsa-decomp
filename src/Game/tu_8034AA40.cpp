@@ -278,19 +278,6 @@ static inline JGeometry::TBox2f& nwokRoomBox(s32 room) {
     return *(JGeometry::TBox2f*)(room<8 ? manager+0xcc : manager+0xdc);
 }
 /* Adds the actor's hit rectangle to the list. */
-static inline void nwokAddHitRect(JGeometry::TBox2f* box,s32 room,s32 handle) {
-    s32 hitRoom=room;
-    u8* list=fn_8020D58C();
-    fn_8020D8C0(list+list[0]*0x784+4,box,hitRoom,handle);
-}
-static inline void nwokAddActorRect(JGeometry::TBox2f* box,s32 handle,s32 room) {
-    u8* list=fn_8020D58C();
-    fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
-}
-static inline void nwokAddRect(s32 room,JGeometry::TBox2f* box,s32 handle) {
-    u8* list=fn_8020D58C();
-    fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
-}
 static inline void nwokAddOwnRect(u8* self,JGeometry::TBox2f* box) {
     s32 room;
     s32 handle;
