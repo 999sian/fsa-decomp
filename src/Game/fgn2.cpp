@@ -506,10 +506,7 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x268) = -1;
         *(f32*)(this_ + 0x280) = lbl_8053E010;
         *(s32*)(this_ + 0x26c) = 0;
-        {
-            const s32* table = (const s32*)(tbl + 0x5c);
-            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
-        }
+        *(s32*)(this_ + 0x234) = fgn2FloatFrameTimes[*(s32*)(this_ + 0x26c)];
         if (*(f32*)(this_ + 0x28c) == lbl_8053DFE8) *(f32*)(this_ + 0x28c) = lbl_8053E024;
         *(s32*)(this_ + 0x278) = 2;
         *(s32*)(this_ + 0x230) = 9;
