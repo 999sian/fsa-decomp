@@ -4104,7 +4104,7 @@ case 3: {
 }
 
 #pragma opt_common_subs on
-extern "C" u64 lbl_8048C2B8[];
+extern "C" u64 sWarpAreaPaneTags[];
 extern "C" f32 lbl_805438F8;
 extern "C" f32 lbl_805438FC;
 extern "C" f32 lbl_80543898;
@@ -4163,13 +4163,13 @@ extern "C" void WarpMenu_UpdateAreaGlow(u8* __restrict self) {
                 *(s16*)(self + 0x40e + i * 2) = 0;
                 f = 0.0f;
             }
-            obj = (*(Screen408**)(self + 0xc))->search(((u64*)lbl_8048C2B8)[i]);
+            obj = (*(Screen408**)(self + 0xc))->search(((u64*)sWarpAreaPaneTags)[i]);
             obj->setAlpha((int)f);
         }
     } else {
         for (int j = 0; j < 8; j++) {
             *(s16*)(self + 0x40e + j * 2) = 0;
-            obj = (*(Screen408**)(self + 0xc))->search(((u64*)lbl_8048C2B8)[j]);
+            obj = (*(Screen408**)(self + 0xc))->search(((u64*)sWarpAreaPaneTags)[j]);
             obj->setAlpha(0);
         }
     }
