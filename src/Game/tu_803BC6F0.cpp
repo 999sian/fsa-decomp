@@ -1110,7 +1110,7 @@ extern "C" void fn_803BF004(char* menuData) {
     PlayMenuSound(gSoundMgr, 0x62, -1);
 }
 #pragma opt_propagation reset
-extern "C" void fn_803BF3BC(u8* this_) {
+extern "C" void FileSelect_StartErase(u8* this_) {
     *(u8*)(*(u8**)(*(u8**)(this_ + 0x20) + 4) + 0xb0) = 1;
     PaneState_MoveFromCenter(*(void**)(this_ + 0x50), -300.0f, 0.0f);
     *(s16*)(*(u8**)(this_ + 0x50) + 0x20) = 0;
@@ -2281,7 +2281,7 @@ extern "C" void fn_803C3904(u8* this_) {
 #pragma opt_propagation reset
 extern "C" f32 lbl_805434A4;
 extern "C" f32 lbl_805434A8;
-extern "C" void fn_803BF3BC(u8* p);
+extern "C" void FileSelect_StartErase(u8* p);
 extern "C" void fn_803BF698(u8* p);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
@@ -2326,7 +2326,7 @@ extern "C" void fn_803C4054(u8* p) {
         } else {
             if (Pad_IsTriggered(lbl_8053AD30, 0x100, 1) != 0) {
                 if (p[0x114] == 0) {
-                    fn_803BF3BC(p);
+                    FileSelect_StartErase(p);
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
                     *(s32*)(p + 0x80) = 0;
