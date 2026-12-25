@@ -5582,22 +5582,23 @@ inline BOOL curStageCleared() {
     return stageCleared(a, b);
 }
 
+inline BOOL isCurStageCleared() { return curStageCleared(); }
+
+inline BOOL isLinkTarget(s32 linked, s32 i) { return linked == GetPlayerLinkTargetIndex(i); }
+
 inline s32 linkRankLive(char* p) {
     if (S32(p, 0xd60) < 0) {
         return 0;
     }
-    s32 linked;
     s32 c = 0;
     for (s32 i = 0; i < S32(p, 0x4); i++) {
-        linked = S32(p, 0xd60);
-        if (linked == GetPlayerLinkTargetIndex(i)) {
+        if (isLinkTarget(S32(p, 0xd60), i)) {
             c++;
         }
     }
     return c + 1;
 }
 
-inline BOOL isLinkTarget(s32 linked, s32 i) { return linked == GetPlayerLinkTargetIndex(i); }
 inline s32 linkRankA(char* p) {
     if (S32(p, 0xd60) < 0) {
         return 0;
