@@ -95,42 +95,44 @@ extern "C" void fn_802F6CF4(void* obj, void* pos, void* res, void* rec);
 extern "C" void* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
 #pragma opt_common_subs off
-extern "C" void Gate_CheckThrownPalmNut(void* this_, s32 idx) {
-    u8* actor = (u8*)this_;
-    if (*(actor + 0x255) != 1) {
-        u8* p = actor + idx * 4;
-        void* a = *(void**)(p + 0x27c);
-        if (a == 0) {
-            if (IsPlayerCarrying(idx) && GetPlayerCarriedType(idx) == 0x59415349) {
-                s32 id = GetPlayerCarriedHandle(idx);
-                void* mgr = GetActorPool();
-                *(void**)(p + 0x27c) = ActorPool_GetByHandle(mgr, id);
+// Tracks the 'YASI' (palm nut) actor a player carries; once it is thrown, falling low enough and
+// landing inside the gate's 16x16 area, it is consumed with sparkles at the four corners and the gate opens.
+extern "C" void Gate_CheckThrownPalmNut(void* this_, s32 playerIndex) {
+    u8* gate = (u8*)this_;
+    if (*(gate + 0x255) != 1) {
+        u8* slot = gate + playerIndex * 4;
+        void* nut = *(void**)(slot + 0x27c);
+        if (nut == 0) {
+            if (IsPlayerCarrying(playerIndex) && GetPlayerCarriedType(playerIndex) == 'YASI') {
+                s32 handle = GetPlayerCarriedHandle(playerIndex);
+                void* pool = GetActorPool();
+                *(void**)(slot + 0x27c) = ActorPool_GetByHandle(pool, handle);
             }
-        } else if (*((u8*)a + 0x11c) == 0) {
-            *(void**)(p + 0x27c) = 0;
+        } else if (*((u8*)nut + 0x11c) == 0) {
+            *(void**)(slot + 0x27c) = 0;
         } else {
-            JGeometry::TVec3f* vel = (JGeometry::TVec3f*)((u8*)a + 0x3c);
-            JGeometry::TVec3f* apos = (JGeometry::TVec3f*)((u8*)a + 0xc);
+            JGeometry::TVec3f* nutVel = (JGeometry::TVec3f*)((u8*)nut + 0x3c);
+            JGeometry::TVec3f* nutPos = (JGeometry::TVec3f*)((u8*)nut + 0xc);
 
             
-            if (!(vel->squared() <= lbl_8053FF60 * FLT_EPSILON) && *(volatile f32*)((u8*)a + 0x14) < lbl_8053FF64) {
-                JGeometry::TVec3f d;
-                d = *apos - *(JGeometry::TVec3f*)(actor + 0xc);
-                bool hit = false;
-                if (d.x >= lbl_8053FF68 && d.y >= lbl_8053FF68 && d.x < lbl_8053FF6C && d.y < lbl_8053FF6C) {
-                    hit = 1;
+            if (!(nutVel->squared() <= lbl_8053FF60 * FLT_EPSILON) && *(volatile f32*)((u8*)nut + 0x14) < lbl_8053FF64) {
+                JGeometry::TVec3f offset;
+                offset = *nutPos - *(JGeometry::TVec3f*)(gate + 0xc);
+                bool inside = false;
+                if (offset.x >= lbl_8053FF68 && offset.y >= lbl_8053FF68 && offset.x < lbl_8053FF6C && offset.y < lbl_8053FF6C) {
+                    inside = 1;
                 }
-                if (hit) {
-                    void* target = *(void**)(p + 0x27c);
-                    ((Actor*)target)->v16();
-                    *(void**)(p + 0x27c) = 0;
-                    gateEffect(JGeometry::TVec3f(*(f32*)(actor + 0xc) - lbl_8053FF70, *(f32*)(actor + 0x10) - lbl_8053FF70, lbl_8053FF74), idx, *(u32*)(actor + 4));
-                    gateEffect(JGeometry::TVec3f(lbl_8053FF70 + *(f32*)(actor + 0xc), *(f32*)(actor + 0x10) - lbl_8053FF70, lbl_8053FF74), idx, *(u32*)(actor + 4));
-                    gateEffect(JGeometry::TVec3f(*(f32*)(actor + 0xc) - lbl_8053FF70, lbl_8053FF70 + *(f32*)(actor + 0x10), lbl_8053FF74), idx, *(u32*)(actor + 4));
-                    gateEffect(JGeometry::TVec3f(lbl_8053FF70 + *(f32*)(actor + 0xc), lbl_8053FF70 + *(f32*)(actor + 0x10), lbl_8053FF74), idx, *(u32*)(actor + 4));
-                    if (*(actor + 0x255) == 0) {
-                        SpawnParticleEffect(*(u32*)(actor + 4), actor + 0xc, lbl_8053FF78, 0x3e3, 0, -2, 0, 0, 1);
-                        *(actor + 0x255) = 1;
+                if (inside) {
+                    void* consumed = *(void**)(slot + 0x27c);
+                    ((Actor*)consumed)->v16();
+                    *(void**)(slot + 0x27c) = 0;
+                    gateEffect(JGeometry::TVec3f(*(f32*)(gate + 0xc) - lbl_8053FF70, *(f32*)(gate + 0x10) - lbl_8053FF70, lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
+                    gateEffect(JGeometry::TVec3f(lbl_8053FF70 + *(f32*)(gate + 0xc), *(f32*)(gate + 0x10) - lbl_8053FF70, lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
+                    gateEffect(JGeometry::TVec3f(*(f32*)(gate + 0xc) - lbl_8053FF70, lbl_8053FF70 + *(f32*)(gate + 0x10), lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
+                    gateEffect(JGeometry::TVec3f(lbl_8053FF70 + *(f32*)(gate + 0xc), lbl_8053FF70 + *(f32*)(gate + 0x10), lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
+                    if (*(gate + 0x255) == 0) {
+                        SpawnParticleEffect(*(u32*)(gate + 4), gate + 0xc, lbl_8053FF78, 0x3e3, 0, -2, 0, 0, 1);
+                        *(gate + 0x255) = 1;
                     }
                 }
             }
