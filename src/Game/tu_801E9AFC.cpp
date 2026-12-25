@@ -274,6 +274,70 @@ static inline bool fsaCheckWork4(u8* self, u8 both, int& entries) {
     }
     return work;
 }
+static inline void fsaDrawSlot(FsaSlot* s, bool textured) {
+    s32 i;
+    for (i = 0; i < s->count; i++) {
+        if (s->entries[i].actor != NULL) {
+            if (textured) fn_801E801C(s->entries[i].actor);
+            else fn_801E8080(s->entries[i].actor);
+        }
+    }
+}
+static inline void fsaDrawSlotActors(FsaSlot* s) {
+    s32 i;
+    for (i = 0; i < s->unk74; i++) {
+        s32 id = s->unk64[i];
+        if (id >= 0) {
+            void* actor = ActorPool_GetByHandle(GetActorPool(), id);
+            if (actor != NULL) fn_801E6DE8(actor);
+        }
+    }
+}
+static inline void fsaDrawOpaque(FsaSlot* slots, u8 both, bool entries) {
+    if (entries) {
+        if (both) {
+            fsaDrawEntries(slots, 0, false);
+            fsaDrawEntries(slots, 1, false);
+        } else {
+            fsaDrawSlot(&slots[((FsaSlotManager*)slots)->current], false);
+        }
+    }
+}
+static inline void fsaBeginDraw() {
+    fn_8013B438(lbl_8053AB10);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXSetNumTevStages(1);
+    GXSetNumIndStages(0);
+    GXSetNumTexGens(1);
+    GXSetNumChans(0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetCullMode((GXCullMode)2);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, (GXLogicOp)5);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare((GXCompare)2, 0xff, GX_AOP_AND, GX_ALWAYS, 0);
+}
+static inline void fsaDrawTextured(FsaSlot* slots, u8 both) {
+    if (both) {
+        fsaDrawEntries(slots, 0, true);
+        fsaDrawActors(slots, 0);
+        fsaDrawEntries(slots, 1, true);
+        fsaDrawActors(slots, 1);
+    } else {
+        FsaSlot* s = &slots[((FsaSlotManager*)slots)->current];
+        fsaDrawSlot(s, true);
+        fsaDrawSlotActors(s);
+    }
+}
 extern "C" void fn_801E9C74(u8* param) {
     bool a;
     s32 i;
