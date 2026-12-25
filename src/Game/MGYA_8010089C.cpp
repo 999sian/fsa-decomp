@@ -320,11 +320,6 @@ static inline void MGYA_FacePlayer(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
         else t->m247 = 0;
     }
 }
-static inline void MGYA_StartGame(MGYA* t, JGeometry::TVec3f* dir, f32* dist) {
-    MGYA_ResetAll(t);
-    t->m230 = 1;
-    MGYA_FacePlayer(t, dir, dist);
-}
 static inline void MGYA_SpawnTarget(MGYA* t, f32* spawn) {
     s32 n = lbl_8053C178 * lbl_8053AAF8->randf();
     spawn[0] = lbl_8053C17C + t->m24C.x + lbl_8053C180 * (n % 3) + (lbl_8053C184 * lbl_8053AAF8->randf() - lbl_8053C188);
