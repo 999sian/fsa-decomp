@@ -3202,10 +3202,9 @@ static inline void MenuFadePart803E(u8* p, s32 screen, const u64*& names, s32 of
 }
 // The same for one row of a part.
 static inline void MenuFadePartRow803E(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
-    for (int i = 0; i < n; i++) {
-        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[i]);
-        u8* alpha = p + row * n + i;
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
+    for (int i = 0; i < n; i++, names++) {
+        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*names);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(p[offset + row * n + i], factor));
     }
 }
 #pragma push
@@ -3515,7 +3514,7 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     for (int i = 0; i < 4; i++) {
         *(MenuWindow803EE**)(self + 0x7c + i * 4) = new MenuWindow803EE((s8)i, 0, 0, 8);
     }
-    return  self;
+    return self;
 }
 #pragma pop
 #pragma opt_propagation reset
