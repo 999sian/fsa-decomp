@@ -5007,47 +5007,6 @@ drawCursor:
 }
 
 extern "C" void fn_804310CC(void* a);
-// Puts every file's pane and title off screen, invisible, ready to slide in
-static inline void resetFilePanes(FileSelectMenu* menu) {
-    for (s32 i = 0; i < 3; i++) {
-        PaneState_MoveFromCenter(menu->mFilePanes[i], 0.0f, 300.0f);
-        menu->mFilePanes[i]->field22 = 0;
-        menu->mFilePanes[i]->pane->setAlpha(0);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFairyNames[i]), menu->mFileAlphas[0]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileLevelNames[i]), menu->mFileAlphas[1]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileDateNames[i]), menu->mFileAlphas[2]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame01[i]), menu->mFileAlphas[3]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame02[i]), menu->mFileAlphas[4]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame03[i]), menu->mFileAlphas[5]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame04[i]), menu->mFileAlphas[6]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileFrame05[i]), menu->mFileAlphas[7]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack01[i]), menu->mFileAlphas[8]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack02[i]), menu->mFileAlphas[9]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack03[i]), menu->mFileAlphas[10]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack04[i]), menu->mFileAlphas[11]);
-        PaneState_SetChildAlpha(menu->mFilePanes[i], menu->mMainScreen->search(sFileBack05[i]), menu->mFileAlphas[12]);
-        menu->mFilePanes[i]->alphaFrame = 0;
-
-        PaneState_MoveFromCenter(menu->mFileTitlePanes[i], -300.0f, 0.0f);
-        menu->mFileTitlePanes[i]->field20 = 0;
-        menu->mFileTitlePanes[i]->pane->setAlpha(0);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitle01[i]), menu->mFileTitleAlphas[0]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame01[i]), menu->mFileTitleAlphas[1]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame02[i]), menu->mFileTitleAlphas[2]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame03[i]), menu->mFileTitleAlphas[3]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame04[i]), menu->mFileTitleAlphas[4]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleFrame05[i]), menu->mFileTitleAlphas[5]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack01[i]), menu->mFileTitleAlphas[6]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack02[i]), menu->mFileTitleAlphas[7]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack03[i]), menu->mFileTitleAlphas[8]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack04[i]), menu->mFileTitleAlphas[9]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack05[i]), menu->mFileTitleAlphas[10]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack06[i]), menu->mFileTitleAlphas[11]);
-        PaneState_SetChildAlpha(menu->mFileTitlePanes[i], menu->mMainScreen->search(sTitleBack07[i]), menu->mFileTitleAlphas[12]);
-        menu->mFileTitlePanes[i]->alphaFrame = 0;
-    }
-}
-
 extern "C" void fn_803CF504(u8* p) {
     FileSelectMenu* menu = (FileSelectMenu*)p;
 
