@@ -2981,8 +2981,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	{
 		f32 x;
 		f32 y;
-		x = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0]));
-		y = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6])) + x;
+		x = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6]));
+		y = x + menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0]));
 		y *= 0.5f;
 		x = menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0]));
 		menuSearch(*(J2DPane**)(self + 0x10), tags[3])->move(x, y);
