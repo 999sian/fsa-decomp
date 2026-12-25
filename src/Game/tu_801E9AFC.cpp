@@ -338,38 +338,6 @@ static inline void fsaDrawTextured(FsaSlot* slots, u8 both) {
         fsaDrawSlotActors(s);
     }
 }
-static inline void fsaBeginTextured(FsaSlotManager* self) {
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, (GXLogicOp)5);
-    GXSetZCompLoc(GX_FALSE);
-    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
-    GXLoadTlut((GXTlutObj*)((u8*)self + 0x16c), 0);
-    GXLoadTexObj((GXTexObj*)((u8*)self + 0x134), GX_TEXMAP0);
-}
-static inline void fsaDrawAll(u8* self, u8 both) {
-    bool a;
-    bool b;
-    fsaCheckWork(self, both, a, b);
-    if (a || b) {
-        fsaBeginDraw();
-        fsaDrawOpaque((FsaSlot*)self, both, a);
-        if (b) {
-            fsaBeginTextured((FsaSlotManager*)self);
-            fsaDrawTextured((FsaSlot*)self, both);
-        }
-    }
-}
-static inline void fsaDrawAllB(u8* self, u8 both, bool& b) {
-    bool a;
-    fsaCheckWork(self, both, a, b);
-    if (a || b) {
-        fsaBeginDraw();
-        fsaDrawOpaque((FsaSlot*)self, both, a);
-        if (b) {
-            fsaBeginTextured((FsaSlotManager*)self);
-            fsaDrawTextured((FsaSlot*)self, both);
-        }
-    }
-}
 extern "C" void fn_801E9C74(u8* param) {
     bool a;
     bool b;
