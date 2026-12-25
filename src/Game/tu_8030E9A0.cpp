@@ -147,7 +147,7 @@ struct SmriActor : Actor {
     u8 players[4];
 };
 extern "C" const f32 lbl_80541738, lbl_80541740, lbl_80541748, lbl_8054174C, lbl_80541750, lbl_80541754, lbl_80541758, lbl_8054175C, lbl_80541760, lbl_80541764;
-extern "C" f32 lbl_80471368[];
+extern "C" const f32 lbl_80471368[];
 extern "C" s32 lbl_80471398[];
 extern "C" s32 ActorPool_FindNextOfType(void*,u32,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
