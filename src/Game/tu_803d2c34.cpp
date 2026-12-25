@@ -824,8 +824,10 @@ void MemCardMenu::fn_803D4770() {
     }
     if (self->f84 > t4 + t5) {
         c = fn_80402940(self->f18, t11, 26.0f, 0.0f, 0);
-    } else if (self->f84 > t4) {
-        fn_80402940(self->f18, t5, -480.0f, 26.0f, 0);
+    } else {
+        if (self->f84 > t4) {
+            fn_80402940(self->f18, t5, -480.0f, 26.0f, 0);
+        }
     }
     for (int i = 0; i < 2; i++) {
         if (self->f84 > t6 + i * t8) {
@@ -848,12 +850,14 @@ void MemCardMenu::fn_803D4770() {
     }
 }
 
+// Animates a message change: slides the two panels in or out (staggered), cross-fades the old and
+// new text boxes, and once everything has finished copies the new text in and returns to the next state.
 void MemCardMenu::fn_803D4484() {
-    int t0 = *(s16*)(lbl_8050DB0C + 0xe4);
-    int t1 = *(s16*)(lbl_8050DB0C + 0xe6);
-    int t2 = *(s16*)(lbl_8050DB0C + 0xe8);
-    int t3 = *(s16*)(lbl_8050DB0C + 0xea);
-    int t4 = *(s16*)(lbl_8050DB0C + 0xec);
+    int fadeStart = *(s16*)(lbl_8050DB0C + 0xe4);
+    int fadeLength = *(s16*)(lbl_8050DB0C + 0xe6);
+    int slideDelay = *(s16*)(lbl_8050DB0C + 0xe8);
+    int slideLength = *(s16*)(lbl_8050DB0C + 0xea);
+    int slideStagger = *(s16*)(lbl_8050DB0C + 0xec);
     MemCardMenu* self = this;
     u8 done[3];
     done[2] = 0;
@@ -862,8 +866,8 @@ void MemCardMenu::fn_803D4484() {
     done[0] = 0;
     if (self->f216f == 1) {
         for (s32 i = 0; i < 2; i++) {
-            if (self->f86 > t2 + i * t4) {
-                done[i] = fn_80402940(self->f1c[i], t3, 200.0f, 0.0f, 0);
+            if (self->f86 > slideDelay + i * slideStagger) {
+                done[i] = fn_80402940(self->f1c[i], slideLength, 200.0f, 0.0f, 0);
             }
         }
         if (done[0] && done[1]) {
@@ -873,11 +877,11 @@ void MemCardMenu::fn_803D4484() {
         }
     } else if (self->f216f == 2) {
         for (s32 i = 0; i < 2; i++) {
-            if (self->f86 > t2 + i * t4) {
-                done[i] = fn_80402940(self->f1c[i], t3, 0.0f, 200.0f, 0);
+            if (self->f86 > slideDelay + i * slideStagger) {
+                done[i] = fn_80402940(self->f1c[i], slideLength, 0.0f, 200.0f, 0);
             }
         }
-        if (self->f86 > t2 + 1) {
+        if (self->f86 > slideDelay + 1) {
             self->f28->pane->visible = 0;
         }
         if (done[0] && done[1]) {
@@ -887,11 +891,11 @@ void MemCardMenu::fn_803D4484() {
         done[1] = 1;
         done[0] = 1;
     }
-    if (self->f86 > t0) {
-        f32 r = (f32)(self->f86 - t0) / (f32)t1;
-        self->f0c->setAlpha((u8)(255.0f * (1.0f - r)));
-        self->f10->setAlpha((u8)(255.0f * r));
-        if (self->f86 >= t1 + t0) {
+    if (self->f86 > fadeStart) {
+        f32 progress = (f32)(self->f86 - fadeStart) / (f32)fadeLength;
+        self->f0c->setAlpha((u8)(255.0f * (1.0f - progress)));
+        self->f10->setAlpha((u8)(255.0f * progress));
+        if (self->f86 >= fadeLength + fadeStart) {
             done[2] = 1;
         }
     }
