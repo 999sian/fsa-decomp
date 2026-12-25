@@ -3,6 +3,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "JSystem/JGeometry.h"
 
 
 extern "C" char lbl_804A8EF8[];
@@ -195,6 +196,8 @@ static inline f32 halfExtent(s32 n) {
 }
 
 extern "C" void fn_802C9F48(u8* this_) {
+    f32 fx;
+    f32 fy;
     *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0xff;
     *(u32*)(this_ + 0x238) = ((*(u32*)(this_ + 0x90) >> 8) & 0xff) + 1;
     *(u32*)(this_ + 0x23c) = ((*(u32*)(this_ + 0x90) >> 16) & 0xff) + 1;
@@ -208,8 +211,8 @@ extern "C" void fn_802C9F48(u8* this_) {
     } else {
         this_[0x241] = 0;
     }
-    f32 fy = halfExtent(*(s32*)(this_ + 0x23c));
-    f32 fx = halfExtent(*(s32*)(this_ + 0x238));
+    fy = (f32)((*(s32*)(this_ + 0x23c) << 3) >> 1) - 8.0f;
+    fx = (f32)((*(s32*)(this_ + 0x238) << 3) >> 1) - 8.0f;
     *(f32*)(this_ + 0x60) = -fx;
     *(f32*)(this_ + 0x64) = -fy;
     *(f32*)(this_ + 0x68) = fx;
