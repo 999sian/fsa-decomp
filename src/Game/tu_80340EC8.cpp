@@ -30,33 +30,31 @@ static inline void tu80340_draw(u8* p, void* rec) {
 
 extern "C" void fn_80340EC8(u8* p) {
     if (*(s32*)(p + 0x230) == 8 || *(s32*)(p + 0x230) == 0xb) {
-        register DrawRec rec;
+        DrawRec rec;
         f32 m[3][4];
         PSMTXIdentity(m);
         rec.b2e = 0x40;
         if (*(s32*)(p + 0x230) == 8) {
             f32 sc = *(f32*)(p + 0x250);
-            f32 d = lbl_805422B8 - lbl_805422BC * sc;
+            f32 d = 3.0f - 2.0f * sc;
             m[0][0] = sc;
-            m[1][0] = m[0][2] = m[0][1] = lbl_805422C0;
+            m[1][0] = m[0][2] = m[0][1] = 0.0f;
             m[1][1] = d;
             m[2][1] = m[2][0] = m[1][2] = m[1][0];
             m[2][2] = d;
         } else {
             f32 sc = *(f32*)(p + 0x250);
-            f32 d = lbl_805422BC - sc;
+            f32 d = 2.0f - sc;
             m[0][0] = sc;
-            m[1][0] = m[0][2] = m[0][1] = lbl_805422C0;
+            m[1][0] = m[0][2] = m[0][1] = 0.0f;
             m[1][1] = d;
             m[2][1] = m[2][0] = m[1][2] = m[1][0];
             m[2][2] = d;
         }
-        f32 s;
         rec.w18 = m;
-        s = lbl_805422C4;
-        Actor_DrawSprite(p, lbl_80471EC8, *(s32*)(p + 0x23c), &rec, 7, s, s);
+        Actor_DrawSprite(p, lbl_80471EC8, *(s32*)(p + 0x23c), &rec, 7, 1.0f, 1.0f);
     } else if (*(s32*)(p + 0x230) >= 4 && *(s32*)(p + 0x230) <= 7) {
-        tu80340_draw(p, 0);
+        Actor_DrawSprite(p, lbl_80471EC8, *(s32*)(p + 0x23c), 0, 7, 1.0f, 1.0f);
     }
 }
 
