@@ -16,8 +16,12 @@ extern "C" {
 #pragma gen_fsel on
 static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
 static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
-static inline f32 kepoMaxD(f32 a, f32 b) { f32 d = a - b; return d >= 0.0f ? a : b; }
-static inline f32 kepoMinD(f32 a, f32 b) { f32 d = a - b; return d >= 0.0f ? b : a; }
+static inline f32 kepoMaxR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
+static inline f32 kepoMinR(f32 b, f32 a) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
+static inline f32 kepoMaxD(f32 a, f32 b) { f32 d = a - b; d = d >= 0.0f ? a : b; return d; }
+static inline f32 kepoMinD(f32 a, f32 b) { f32 d = a - b; d = d >= 0.0f ? b : a; return d; }
+static inline void kepoSetMaxI(f32& v, f32 a) { f32 d = a - v; if (d >= 0.0f) d = a; else d = v; v = d; }
+static inline void kepoSetMinI(f32& v, f32 a) { f32 d = a - v; if (d >= 0.0f) d = v; else d = a; v = d; }
 static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
 static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
 static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
@@ -71,16 +75,10 @@ extern "C" void fn_80218CF4(u8* self) {
             pos[0] = x;
             pos[1] = y;
             pos[2] = 0.0f;
-            f32 bottom = ptr[1];
-            f32 lowerY = 0.001f + bottom;
-            pos[1] = lowerY >= y ? lowerY : y;
-            f32 left = ptr[0];
-            f32 lowerX = 0.001f + left;
-            pos[0] = lowerX >= x ? lowerX : x;
-            f32 right = ptr[2];
-            f32 upperX = right - 0.001f;
-            pos[0] = upperX >= pos[0] ? pos[0] : upperX;
-            if (pos[0] >= left && pos[1] >= bottom && pos[0] < right && pos[1] < ptr[3]) {
+            pos[1] = kepoMaxI(0.001f + ptr[1], pos[1]);
+            pos[0] = kepoMaxI(0.001f + ptr[0], pos[0]);
+            pos[0] = kepoMinI(ptr[2] - 0.001f, pos[0]);
+            if (pos[0] >= ptr[0] && pos[1] >= ptr[1] && pos[0] < ptr[2] && pos[1] < ptr[3]) {
                 inside = true;
             }
             if (inside) {
