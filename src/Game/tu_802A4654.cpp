@@ -47,22 +47,30 @@ static const u16 sGoalClearEffects[4][4] = {
 };
 static const char sGoalSpriteName[] = "enemy_gc_sob.bin";
 
-struct Unk802A4780 {
+// Data view of the GOAL actor used by its draw function (same layout as Goal below).
+struct GoalDrawView {
     u8 pad00[4];
-    s32 m04;
+    s32 mRoom;               // 0x04
     u8 pad08[4];
-    JGeometry::TVec3f mPos; // 0x0c
+    JGeometry::TVec3f mPos;  // 0x0c
     u8 pad18[0x230 - 0x18];
-    s32 m230;
-    s32 m234;
+    s32 mState;              // 0x230
+    s32 mType;               // 0x234
     u8 pad238[0x250 - 0x238];
-    s32 m250;
-    s32 m254[4];
-    JGeometry::TVec3f m264[4];
+    s32 mAnimFrame;          // 0x250
+    s32 mPlayer[4];          // 0x254
+    JGeometry::TVec3f mPlayerPos[4]; // 0x264
 };
+typedef GoalDrawView Unk802A4780;
+#define m230 mState
+#define m234 mType
+#define m250 mAnimFrame
+#define m254 mPlayer
+#define m264 mPlayerPos
 
-static inline void drawGoalSprite(Unk802A4780* goal, const JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
-    if (goal->m04 < 8) {
+// Draws one frame of the goal sprite sheet at `pos` on the TV screen (room < 8).
+static inline void drawGoalSprite(GoalDrawView* goal, const JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
+    if (goal->mRoom < 8) {
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (void*)&pos,
                     ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18('SOB ', sGoalSpriteName), id, 1.0f,
                     1.0f, &rec);
