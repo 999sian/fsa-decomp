@@ -1155,7 +1155,7 @@ extern "C" void FileSelect_StartErase(u8* this_) {
 // Refreshes the save files, shows prompt 0x116/0x117 in the top text box, puts the
 // file cursor back in the centre and restarts the fade of every pane of the file
 // screen, then switches the file select menu to state 0x27.
-extern "C" void fn_803BF698(u8* this_) {
+extern "C" void FileSelect_ReturnToFiles(u8* this_) {
     FileSelectMenu* menu = (FileSelectMenu*)this_;
     u32 promptId;
 
@@ -2285,7 +2285,7 @@ extern "C" void fn_803C3904(u8* this_) {
 extern "C" f32 lbl_805434A4;
 extern "C" f32 lbl_805434A8;
 extern "C" void FileSelect_StartErase(u8* p);
-extern "C" void fn_803BF698(u8* p);
+extern "C" void FileSelect_ReturnToFiles(u8* p);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
 extern "C" f64 lbl_80543468;
@@ -2333,7 +2333,7 @@ extern "C" void fn_803C4054(u8* p) {
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
                     *(s32*)(p + 0x80) = 0;
-                    fn_803BF698(p);
+                    FileSelect_ReturnToFiles(p);
                     PlayMenuSound(gSoundMgr, 0xc, -1);
                 }
             }
