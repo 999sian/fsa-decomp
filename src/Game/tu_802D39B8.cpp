@@ -2250,7 +2250,7 @@ static inline void clearStageFlags() {
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
             for (int k = 0; k < 8; k++) {
-                setRoomFlags1048(i, j, k, 0);
+                setRoomFlags1048(i, j, k, 0ULL);
             }
         }
     }
