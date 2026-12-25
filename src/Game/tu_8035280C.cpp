@@ -57,12 +57,10 @@ struct TurtleGame {
     JMARandFast mRandom; // 0xB4
 
     f32 randf() { return mRandom.get_ufloat_1(); }
+    f32 randf(f32 max) { return randf()*max; }
+    f32 randSpread(f32 width) { return randf()*width-width/2.0f; }
 };
 #define gTurtleGame ((TurtleGame*)lbl_8053AAF8)
-inline f32 turtleRandVar() {
-    JMARandFast* random=(JMARandFast*)(lbl_8053AAF8+0xb4);
-    return random->get_ufloat_1();
-}
 extern "C" u32 __cvt_fp2unsigned(f64);
 
 // Spawns the 'TUTL' actors one after another while the screen is tinted, then
@@ -166,7 +164,7 @@ extern "C" void fn_80352870(TutlSpawner* self)
         break;
     case 3:
         if(self->mTimer<=0) {
-            u32 param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|1;
+            u32 param=(__cvt_fp2unsigned(8.0f*gTurtleGame->randf())<<4)|1;
             JGeometry::TVec3<f32> pos;
             pos.set(32.0f+self->mPathStart.x,(self->mPathEnd.y+self->mPathStart.y)/2.0f+54.0f,32.0f);
             s32 id=Actor_CreateByID(GetActorPool(),'TUTL',0,(f32*)&pos,param,-1,-1);
@@ -185,7 +183,7 @@ extern "C" void fn_80352870(TutlSpawner* self)
         break;
     case 4:
         if(self->mTimer<=0) {
-            u32 param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|2;
+            u32 param=(__cvt_fp2unsigned(8.0f*gTurtleGame->randf())<<4)|2;
             JGeometry::TVec3<f32> pos;
             pos.set(32.0f+self->mPathStart.x,(self->mPathEnd.y+self->mPathStart.y)/2.0f+8.0f,32.0f);
             s32 id=Actor_CreateByID(GetActorPool(),'TUTL',0,(f32*)&pos,param,-1,-1);
@@ -215,16 +213,16 @@ extern "C" void fn_80352870(TutlSpawner* self)
             self->mState=6;
         }
         u32 param=3;
-        if(turtleRand()>0.8f) param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|3;
+        if(gTurtleGame->randf()>0.8f) param=((u32)(8.0f*gTurtleGame->randf())<<4)|3;
         else param|=0x80;
         JGeometry::TVec3<f32> pos;
-        pos.set(32.0f+self->mPathStart.x,64.0f+self->mAreaTop+(s32)((self->mAreaBottom-self->mAreaTop-48.0f)*turtleRand()),32.0f);
+        pos.set(32.0f+self->mPathStart.x,64.0f+self->mAreaTop+(s32)((self->mAreaBottom-self->mAreaTop-48.0f)*gTurtleGame->randf()),32.0f);
         s32 id=Actor_CreateByID(GetActorPool(),'TUTL',0,(f32*)&pos,param|0x100,-1,-1);
         self->mSpawnCount++;
         if(id>=0) {
             char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
             if(actor) {
-                JGeometry::TVec3<f32> velocity(-2.5f-turtleRand(),0.5f*turtleRand()-0.25f,0.0f);
+                JGeometry::TVec3<f32> velocity(-2.5f-gTurtleGame->randf(),gTurtleGame->randf()/2.0f-0.25f,0.0f);
                 V(actor,0x3c)=velocity;
                 V(actor,0x254)=self->mPathEnd;
                 V(actor,0x260)=self->mPathStart;
