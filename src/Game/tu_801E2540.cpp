@@ -191,7 +191,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
 }
 
 #pragma opt_propagation off
-extern "C" s32 fn_801E2A98(u8* this_) {
+extern "C" s32 Thnk_CheckPlayerHit(u8* this_) {
     f32 a50[3];
     JGeometry::TVec3<f32> a44;
     u8 buf34[0x10];
