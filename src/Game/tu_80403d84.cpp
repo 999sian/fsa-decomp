@@ -2560,7 +2560,9 @@ extern "C" void fn_8040ED20(u8* self) {
         if (delta < *(s16*)(lbl_8050DB0C + 0x2d0)) {
             f32 t = (f32)delta / *(s16*)(lbl_8050DB0C + 0x2d0);
             t *= t;
-            self[0x665] = (s32)(255.0f * (1.0f - t));
+            t = 1.0f - t;
+            t = 255.0f * t;
+            self[0x665] = (s32)t;
         } else self[0x665] = 0;
     }
     if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2c6)) {
@@ -3498,7 +3500,7 @@ struct T5B10 {
 #include "../src/Game/tu_80403d84_tables.h"
 
 // Scales a map pane so that its width becomes `size`.
-static inline void fitMapPane(PaneRef* pane, f32 size, f32 w) {
+static inline void fitMapPane(PaneRef* pane, f32 w, f32 size) {
 	f32 scale = size / w;
 	PaneState_ScaleFromCenter(pane, scale, scale);
 }
