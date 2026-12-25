@@ -698,7 +698,10 @@ struct HudFade8041 {
     u8 pad128[0x10];
     f32 rankFade[4];      // 0x138
     f32 rankFade2[4];     // 0x148
-    u8 pad158[0xf4];
+    f32 mapFade;          // 0x158
+    u8 pad15c[0xc6];
+    s16 corner;           // 0x222: where the single player HUD is, 0 to 4
+    u8 pad224[0x28];
     u8 alpha24c;
     u8 alpha24d;
     u8 alpha24e;
