@@ -139,9 +139,9 @@ struct Tu80343Pool {
 };
 
 static inline f32 square(f32 v) { return v * v; }
+static inline f32 squaredLength(f32 x, f32 y) { return square(x) + square(y); }
 static inline s16 vecToAngle(f32 x, f32 y) {
-    f32 angle = JMath::atanTable_.atan2_(x, y);
-    return angle * 10430.378f;
+    return 10430.378f * JMath::atanTable_.atan2_(x, y);
 }
 
 inline void BEEE::scatter() {
