@@ -805,6 +805,9 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
 }
 
 #pragma optimization_level 3
+// Formation lift draw: the lift's texture (by type, spawn parameter bits 0-6), rotated by its angle (or, for
+// mode 4 at rest, by the angle at 0x23C), on the TV only. Modes 0 and 1 (bits 7-11) also draw the pit under
+// it, 1.5 times as large, at ground level.
 extern "C" void FormationLift_Draw(u8* self)
 {
     DrawRec rec;
@@ -822,17 +825,17 @@ extern "C" void FormationLift_Draw(u8* self)
     rec.b1d = -2;
     rec.b25 = 1;
     if ((s32)(*(u32*)(self + 0x90) & 0x7f) == 1) rec.b24 = 1;
-    u32 resource = gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f];
+    u32 textureName = gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f];
     if (*(s32*)(self + 4) < 8) {
-        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', resource);
+        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', textureName);
         fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, texture, &rec);
     }
     if ((s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) < 2) {
         *(s8*)&rec.b1c = -1;
         rec.b1d = -2;
         mtx[0][3] = lbl_8054286C;
-    mtx[1][3] = lbl_8054286C;
-    mtx[2][3] = lbl_8054286C;
+        mtx[1][3] = lbl_8054286C;
+        mtx[2][3] = lbl_8054286C;
         mtx[0][0] = 1.5f;
         mtx[0][1] = lbl_8054286C;
         mtx[0][2] = lbl_8054286C;
@@ -844,10 +847,10 @@ extern "C" void FormationLift_Draw(u8* self)
         mtx[2][2] = 1.5f;
         rec.w18 = mtx;
         void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', (u32)sFormationLiftHoleTexture);
-        JGeometry::TVec3<f32> pos;
-        pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10), lbl_8054286C);
+        JGeometry::TVec3<f32> groundPos;
+        groundPos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10), lbl_8054286C);
         if (*(s32*)(self + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, texture, &rec);
+            fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &groundPos, texture, &rec);
         }
     }
 }
