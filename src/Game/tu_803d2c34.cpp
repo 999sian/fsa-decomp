@@ -581,7 +581,7 @@ void fn_803D49A4(MemCardMenu* menu) {
     }
 }
 
-void fn_803D4DB0(MemCardMenu* self) {
+void MemCardMenu_UpdateMessage(MemCardMenu* self) {
     if (self->f54 != self->f50 && self->f54 != 0) {
         if (self->f2174 == 0) {
             self->f50 = self->f54;
@@ -656,7 +656,7 @@ void fn_803D5090(MemCardMenu* self) {
     if (self->f216c < 0x18) {
         (gMemCardMenu->*lbl_804B0168[self->f216c])();
     }
-    fn_803D4DB0(self);
+    MemCardMenu_UpdateMessage(self);
     lbl_8051C1A0.state = 2;
     if (self->f2174 == 2) {
         if (self->f2173 > 0x48) {
