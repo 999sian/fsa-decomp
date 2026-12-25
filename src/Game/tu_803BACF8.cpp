@@ -127,7 +127,51 @@ static inline u64 calcRecordChecksum(u8* data) {
     return ((u64)sum << 32) | inv;
 }
 static inline bool cardBlockValid(u8* block) {
-    return calcRecordChecksum(block) == *(u64*)(block + 0xc0);
+    u8* data = block;
+    u64 checksum = calcRecordChecksum(data);
+    return checksum == *(u64*)(data + 0xc0);
+}
+static inline bool isRecordBlank(const u8* data) {
+    u32 sum = 0;
+    for (s32 i = 200; i > 0; i--) {
+        sum += *data++;
+    }
+    return sum == 0;
+}
+// Trial forms of the same checksum.
+static inline u64 calcSumA(u8* data) {
+    u8* p = data;
+    s32 inv = 0;
+    u32 sum = 0;
+    for (s32 i = 192; i > 0; i--) {
+        u8 b = *p++;
+        sum += b;
+        inv += ~b;
+    }
+    return ((u64)sum << 32) | (u32)inv;
+}
+static inline u64 calcSumB(u8* data) {
+    u8* p = data;
+    u32 inv;
+    u32 sum;
+    inv = 0;
+    sum = 0;
+    for (s32 i = 192; i > 0; i--) {
+        u8 b = *p++;
+        sum += b;
+        inv += ~b;
+    }
+    return ((u64)sum << 32) | inv;
+}
+static inline bool validA(u8* block) {
+    u8* data = block;
+    u64 checksum = calcSumA(data);
+    return checksum == *(u64*)(data + 0xc0);
+}
+static inline bool validB(u8* block) {
+    u8* data = block;
+    u64 checksum = calcSumB(data);
+    return checksum == *(u64*)(data + 0xc0);
 }
 static inline void cardBlockSign(u8* blocks, u8 index) {
     u8* block = blocks + index * 200;
