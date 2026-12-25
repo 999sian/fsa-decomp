@@ -4165,6 +4165,11 @@ void fn_8024E46C(char* p) {
         fn_8024E694(p, 5, 0);
     }
 }
+static inline void dropItem(char* p, s32 idx) {
+    s32 item = getItem(p);
+    s32 lvl = getItemLevel(p);
+    Actor_CreateByID(GetActorPool(), 'LSTI', PTR(p, 0x3b4), p + 0x8, item | ((lvl << 22) | (idx << 17)), -1, -1);
+}
 void fn_8024E500(char* p) {
     if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) && getItem(p) != 0) {
         s32 item;
