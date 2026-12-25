@@ -222,6 +222,8 @@ extern "C" u8 fn_801F2DB4(Actor* actor, u32 a, u32 b, void* tags);
 extern "C" u8 fn_80235448(s32 player);
 extern "C" f32* GetPlayerPosition(s32 player);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 angle);
+extern "C" void fn_801544B4(Actor* actor);
+extern "C" s32 fn_8015465C(f32 y, f32 x);
 extern "C" u8 fn_80237948(s32, JGeometry::TVec2<f32>*);
 extern "C" void fn_80230FD0(s32, u32);
 extern "C" u8 fn_801F2B7C(Actor*, s32, s32, s32);
