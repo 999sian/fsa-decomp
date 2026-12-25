@@ -371,7 +371,37 @@ extern "C" void fn_803A44D8(u8* this_) {
         u8 mode = lbl_80529DEC[0x238];
         if (mode == 0xff && lbl_80529DEC[0x249] != 0) {
             if (*(s32*)(this_ + 0x154) == 1) {
-                titleDrawParticles(this_);
+                Vec scl;
+                Mtx info[2];
+                Mtx m;
+                scl.x = 7.0f; scl.y = 7.0f; scl.z = 7.0f;
+                void* mgr = titleEmitterManager();
+                PSMTXIdentity(info[0]);
+                PSMTXIdentity(info[1]);
+                PSMTXIdentity(m);
+                fn_8013AC54(m);
+                PSMTXCopy(m, info[0]);
+                C_MTXLightOrtho(info[1], 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
+                fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, this_ + 0x90, this_ + 0x84, this_ + 0x88, this_ + 0x8c, this_ + 0x11c, this_ + 0x134, 7.0f);
+                for (s32 i = 0; i < 6; i++) {
+                    void* emitter = ((TitleEmitters*)this_)->emitters[i];
+                    m[0][0] = 1.0f;
+                    m[0][1] = 0.0f;
+                    m[0][2] = 0.0f;
+                    m[0][3] = 300.0f;
+                    m[1][0] = 0.0f;
+                    m[1][1] = 0.0f;
+                    m[1][2] = 1.0f;
+                    m[1][3] = 250.0f;
+                    m[2][0] = 0.0f;
+                    m[2][1] = 1.0f;
+                    m[2][2] = 0.0f;
+                    m[2][3] = -513.0f - 96.0f * i;
+                    fn_8013ABCC(emitter, &scl, m);
+                }
+                fn_8013AB2C();
+                calc__17JPAEmitterManagerFUc(mgr, 0);
+                draw__17JPAEmitterManagerFPC11JPADrawInfoUc(mgr, info, 0);
             }
             if (this_[0x150] == 1) {
                 fn_8013B490(lbl_8053AB10);
