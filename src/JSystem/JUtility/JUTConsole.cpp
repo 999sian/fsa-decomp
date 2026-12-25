@@ -232,33 +232,36 @@ void JUTConsole::print_f(char const *text, ...)
     va_end(args);
 }
 
-void JUTConsole::print(char const *param_0)
+// Writes text to the OS report and/or the console's line ring buffer: handles newlines,
+// tabs and two-byte (SJIS) characters, wraps at the line width and scrolls the view and
+// drops the oldest line when the buffer wraps around.
+void JUTConsole::print(char const *text)
 {
     if (mOutput & OUTPUT_OSREPORT)
     {
-        JUT_REPORT_MSG("%s", param_0);
+        JUT_REPORT_MSG("%s", text);
     }
     if (mOutput & OUTPUT_CONSOLE)
     {
-        const u8 *r29 = (const u8 *)param_0;
-        u8 *r28 = getLinePtr(_38) + _3C;
-        while (*r29 != 0)
+        const u8 *src = (const u8 *)text;
+        u8 *dst = getLinePtr(_38) + _3C;
+        while (*src != 0)
         {
             if (_6A && _34 == nextIndex(_38))
             {
                 break;
             }
-            if (*r29 == '\n')
+            if (*src == '\n')
             {
-                r29++;
+                src++;
                 _3C = _20;
             }
-            else if (*r29 == '\t')
+            else if (*src == '\t')
             {
-                r29++;
+                src++;
                 while (_3C < _20)
                 {
-                    *(r28++) = ' ';
+                    *(dst++) = ' ';
                     _3C++;
                     if (_3C % _64 == 0)
                     {
@@ -266,38 +269,40 @@ void JUTConsole::print(char const *param_0)
                     }
                 }
             }
-            else if (mFont && mFont->isLeadByte(*r29))
+            else if (mFont && mFont->isLeadByte(*src))
             {
                 if (_3C + 1 < _20)
                 {
-                    *(r28++) = *(r29++);
-                    *(r28++) = *(r29++);
+                    *(dst++) = *(src++);
+                    *(dst++) = *(src++);
                     _3C++;
                     _3C++;
                 }
                 else
                 {
-                    *(r28++) = 0;
+                    // No room for both bytes: end the line and retry on the next one.
+                    *(dst++) = 0;
                     _3C++;
                 }
             }
             else
             {
-                *(r28++) = *(r29++);
+                *(dst++) = *(src++);
                 _3C++;
             }
             if (_3C < _20)
             {
                 continue;
             }
-            *r28 = 0;
+            // Line full: start the next one.
+            *dst = 0;
             _38 = nextIndex(_38);
             _3C = 0;
             setLineAttr(_38, 0xff);
-            r28 = getLinePtr(_38);
-            *r28 = 0;
-            int local_28 = diffIndex(_30, _38);
-            if (local_28 == mHeight)
+            dst = getLinePtr(_38);
+            *dst = 0;
+            int visibleLines = diffIndex(_30, _38);
+            if (visibleLines == mHeight)
             {
                 _30 = nextIndex(_30);
             }
@@ -314,7 +319,7 @@ void JUTConsole::print(char const *param_0)
                 break;
             }
         }
-        *r28 = 0;
+        *dst = 0;
     }
 }
 
