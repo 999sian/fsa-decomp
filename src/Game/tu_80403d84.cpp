@@ -633,11 +633,11 @@ u32 fn_8040F474(void) {
 }
 
 extern "C" void fn_8040F480(u8* self) {
-Tbl8048C1F8* tbl=&lbl_8048C1F8;
 u8 mode=0;
 *(s32*)(self+0x668)=6;
 fn_8042EB24(lbl_8053AEC4);fn_8037AA58();
-switch((int)((u8*)lbl_80529DEC)[0x237]){
+u8* gs=(u8*)lbl_80529DEC;
+switch((int)gs[0x237]){
 case 5:case 9:
 *(s32*)(self+0x348)=*(s32*)(lbl_80529DEC+0x11c);*(s32*)(self+0x340)=*(s32*)(lbl_80529DEC+0x118);
 if(!(((u8*)gSaveSlots)[gSaveSlots[0].selfIndex*0xc8+0x85]&2))mode=2;else mode=0;break;
@@ -646,7 +646,7 @@ case 7:*(s32*)(self+0x348)=*(s32*)(lbl_80529DEC+0x11c);*(s32*)(self+0x340)=*(s32
 }
 if(!((u8*)lbl_80529DEC)[0x23f]){
 fn_80404D70(self);
-if(((u8*)lbl_80529DEC)[0x237]==5&&mode==0){
+if(gs[0x237]==5&&mode==0){
 if(fn_803B8EBC(7))*(s32*)(self+0x340)=0;else{
 *(s32*)(self+0x340)=*(s32*)(self+0x370);
 if(*(s32*)(self+0x340)<0) if(*(s32*)(self+0x340)>=8)*(s32*)(self+0x340)=0;
@@ -682,15 +682,14 @@ case 6:
 (*(PaneRef**)(self+0xcc))->pane->show();
 if(mode==2)mode=1;
 }
-u32* bootTexts=(u32*)tbl->pad;
-{s32 st=*(s32*)(self+0x340); if(st<8)FormatMessageAndMeasure(self+0x438,menuBootText(bootTexts,st),0,0,0);
+{s32 st=*(s32*)(self+0x340); if(st<8)FormatMessageAndMeasure(self+0x438,menuBootText((u32*)sStageTitles,st),0,0,0);
 else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);
 else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);
 else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);
 else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);
 else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);
 else self[0x438]=0;}strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+0x10))->search(0x54746c763131ULL)),(char*)(self+0x438));strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+0x10))->search(0x54746c763132ULL)),(char*)(self+0x438));
-{s32 st=*(s32*)(self+0x340); if(st<8)FormatMessageAndMeasure(self+0x438,menuBootText(bootTexts,st),0,0,0);
+{s32 st=*(s32*)(self+0x340); if(st<8)FormatMessageAndMeasure(self+0x438,menuBootText((u32*)sStageTitles,st),0,0,0);
 else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);
 else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);
 else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);
@@ -700,23 +699,23 @@ else self[0x438]=0;}strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+
 {BOOL done; s32 idx=*(s32*)(self+0x340);
 if(lbl_8053AAF8[0x7e])done=((u8)(1<<idx)&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;else done=0;
 if(!done){*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)==3)*(s32*)(self+0x34c)=2;
-if(*(s32*)(self+0x340)==7&&(*(s32*)(self+0x348)==2||*(s32*)(self+0x348)==3))*(s32*)(self+0x34c)=*(s32*)(self+0x348)-1;
+if(*(s32*)(self+0x340)==7){s32 s=*(s32*)(self+0x348);if(s==2||s==3)*(s32*)(self+0x34c)=s-1;}
 }else *(s32*)(self+0x34c)=*(s32*)(self+0x348);
 }
 if(*(s32*)(self+0x340)!=8&&*(s32*)(self+0x340)!=9&&*(s32*)(self+0x340)!=10&&*(s32*)(self+0x340)!=11&&*(s32*)(self+0x340)!=12){
-FormatMessageAndMeasure(self+0x564,menuBootText(tbl->text[0],*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x582,menuBootText(tbl->text[1],*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x5a0,menuBootText(tbl->text[2],*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x5be,menuBootText(tbl->text[3],*(s32*)(self+0x340)),0,0,0);
+FormatMessageAndMeasure(self+0x564,menuBootText((u32*)sLevelTexts0,*(s32*)(self+0x340)),0,0,0);
+FormatMessageAndMeasure(self+0x582,menuBootText((u32*)sLevelTexts1,*(s32*)(self+0x340)),0,0,0);
+FormatMessageAndMeasure(self+0x5a0,menuBootText((u32*)sLevelTexts2,*(s32*)(self+0x340)),0,0,0);
+FormatMessageAndMeasure(self+0x5be,menuBootText((u32*)sLevelTexts3,*(s32*)(self+0x340)),0,0,0);
 }
 *(s32*)(self+0x344)=*(s32*)(self+0x340);HighlightSelectedEntry(self);
 for(s32 i=0;i<8;i++){
-if(*(s32*)(self+0x370)<i){(*(PaneRef**)(self+0x28+i*20))->pane->hide();(*(PaneRef**)(self+0x208+i*4))->pane->hide();}
+if(i>*(s32*)(self+0x370)){(*(PaneRef**)(self+0x28+i*20))->pane->hide();(*(PaneRef**)(self+0x208+i*4))->pane->hide();}
 else {BOOL done;if(lbl_8053AAF8[0x7e])done=((u8)(1<<i)&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;else done=0;
 if(!done)(*(PaneRef**)(self+0x208+i*4))->pane->hide();}
 }
-if(*(s32*)(self+0x340)<8){s32 n=*(s32*)(self+0x340);s16* coord=(s16*)tbl->cursorPos;
-s32 x=coord[(n*4+*(s32*)(self+0x348))*2],y=coord[(n*4+*(s32*)(self+0x348))*2+1];
+if(*(s32*)(self+0x340)<8){s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;s32 slot=*(s32*)(self+0x348);
+s32 x=coord[(slot+n*4)*2],y=coord[(slot+n*4)*2+1];
 *(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}
 *(f32*)(*(u8**)(self+0x1c)+8)=*(s32*)(self+0x378);
 animationTransform__7J2DPaneFv((*(Tu80403Pane**)(self+0xc))->search(0x4e646174613038ULL));
@@ -760,13 +759,13 @@ ConfirmMenu_Open(*(void**)(self+4),0);PlayMenuSound(gSoundMgr,0x56,-1);
 case 2:
 if(*(s32*)(self+0x364)!=0&&*(s32*)(self+0x364)<7){
 *(s32*)(self+0x340)=*(s32*)(self+0x364)-1;*(s32*)(self+0x348)=3;
-{s32 st=*(s32*)(self+0x340); if(st<8)FormatMessageAndMeasure(self+0x438,menuBootText(bootTexts,st),0,0,0);
+{s32 st=*(s32*)(self+0x340); if(st<8)FormatMessageAndMeasure(self+0x438,menuBootText((u32*)sStageTitles,st),0,0,0);
 else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);
 else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);
 else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);
 else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);
 else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);
-else self[0x438]=0;}strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+0x10))->search(0x54746c763131ULL)),(char*)(self+0x438));strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+0x10))->search(0x54746c763132ULL)),(char*)(self+0x438));{s32 st=*(s32*)(self+0x340); if(st<8)FormatMessageAndMeasure(self+0x438,menuBootText(bootTexts,st),0,0,0);
+else self[0x438]=0;}strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+0x10))->search(0x54746c763131ULL)),(char*)(self+0x438));strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+0x10))->search(0x54746c763132ULL)),(char*)(self+0x438));{s32 st=*(s32*)(self+0x340); if(st<8)FormatMessageAndMeasure(self+0x438,menuBootText((u32*)sStageTitles,st),0,0,0);
 else if(st==8)strcpy((char*)(self+0x438),lbl_80543920);
 else if(st==9)strcpy((char*)(self+0x438),lbl_80543928);
 else if(st==10)strcpy((char*)(self+0x438),lbl_80543930);
@@ -789,23 +788,23 @@ fn_8040873C(self);*(s32*)(self+0x350)=2;
 }else{
 fn_8040873C(self);
 if(*(s32*)(self+0x340)==7){
-if(*(s32*)(self+0x348)==2){{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)tbl->cursorPos;
+if(*(s32*)(self+0x348)==2){{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
 s32 x=coord[(n*4+0)*2],y=coord[(n*4+0)*2+1];
 *(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
 if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
 else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
-if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=0;}}else{{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)tbl->cursorPos;
+if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=0;}}else{{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
 s32 x=coord[(n*4+2)*2],y=coord[(n*4+2)*2+1];
 *(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
 if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
 else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
 if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=1;}}
-}else if(*(s32*)(self+0x348)==1){{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)tbl->cursorPos;
+}else if(*(s32*)(self+0x348)==1){{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
 s32 x=coord[(n*4+0)*2],y=coord[(n*4+0)*2+1];
 *(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
 if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
 else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
-if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=0;}}else{{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)tbl->cursorPos;
+if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=0;}}else{{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
 s32 x=coord[(n*4+1)*2],y=coord[(n*4+1)*2+1];
 *(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
 if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
@@ -816,7 +815,7 @@ if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=1;}}
 }
 break;
 }
-lbl_80529DEC[0x237]=0;
+gs[0x237]=0;
 }
 
 extern "C" void fn_80408114(u8* self);
@@ -1816,15 +1815,15 @@ if(sel<=7){
 f32 speed;
 u32 idx=sel*4+*(s32*)(self+0x348);
 tx=sCursorPos[idx][0];ty=sCursorPos[idx][1];
-f32 dx=tx-*(f32*)(self+0x394),dy=ty-*(f32*)(self+0x398);
-speed=lbl_80543948+(f32)*(s16*)(lbl_8050DB0C+0x2ba)/100.0f;f32 squared=dx*dx+dy*dy;f32 dist=std::sqrtf(squared);
+speed=lbl_80543948+(f32)*(s16*)(lbl_8050DB0C+0x2ba)/100.0f;
+f32 dx=tx-*(f32*)(self+0x394),dy=ty-*(f32*)(self+0x398);f32 dist=menuCursorDist(dx*dx+dy*dy);
 if(dist<speed){*(f32*)(self+0x394)=tx;*(f32*)(self+0x398)=ty;if(self[0x65e]==0){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+0x564,sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x582,sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5a0,sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5be,sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[0x65e]=1;}}
 else{*(f32*)(self+0x394)+=speed*dx/dist;*(f32*)(self+0x398)+=speed*dy/dist;u32 id=0x20064;(*(SoundHolder**)(self+0x2b8))->play(&id);}
 (*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->move(*(f32*)(self+0x394),*(f32*)(self+0x398));
 if(*(f32*)(self+0x394)==tx)*(s32*)(self+0x360)=16;
-else{f32 angle=JMath::atanTable_.atan2_(-dx,-dy);angle=angle*10430.378f;u16 a=(s32)angle;if(a<0x2000||a>=0xe000)*(s32*)(self+0x360)=24;else if(a>=0x2000&&a<0x6000)*(s32*)(self+0x360)=8;else if(a>=0x6000&&a<=0xa000)*(s32*)(self+0x360)=16;else *(s32*)(self+0x360)=0;}}
+else{f32 angle=JMath::atanTable_.atan2_(-dx,-dy);angle*=10430.378f;u16 a=(s32)angle;if(a<0x2000||a>=0xe000)*(s32*)(self+0x360)=24;else if(a>=0x2000&&a<0x6000)*(s32*)(self+0x360)=8;else if(a>=0x6000&&a<=0xa000)*(s32*)(self+0x360)=16;else *(s32*)(self+0x360)=0;}}
 if(*(s32*)(self+0x340)<=7&&*(f32*)(self+0x394)==tx)fn_804054B8((T5B10*)self);else if((*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->isVisible())(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();
-if(self[0x40c]){if(Pad_IsRepeated(lbl_8053AD30,8,-1)){--*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0)*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[0x65e]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[0x65e]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsRepeated(lbl_8053AD30,4,-1)){++*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4)*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[0x65e]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[0x65e]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){if(lbl_8053AAF8[0x7e]==1){lbl_80529DEC[0x237]=4;*(s32*)(self+0x668)=4;*(s32*)(lbl_80529DEC+0x118)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+0x11c)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){*(f32*)(self+0x394)=tx;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),lbl_80543898,lbl_80543898);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+0x564,sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x582,sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5a0,sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5be,sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[0x65e]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){if(self[0x663]){if(self[0x663]==0){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}}self[0x663]=0;*(f32*)(self+0x39c)=lbl_80543898;}fn_804049DC(self);}}else{if(Pad_IsRepeated(lbl_8053AD30,8,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)fn_80405D00(self,0);else fn_80405B10((T5B10*)self,0);}else{--*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0){*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[0x65e]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[0x65e]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(lbl_8053AD30,4,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)fn_80405D00(self,2);else fn_80405B10((T5B10*)self,2);}else{++*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4){*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[0x65e]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[0x65e]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(lbl_8053AD30,1,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)fn_80405D00(self,3);else fn_80405B10((T5B10*)self,3);}}else if(Pad_IsRepeated(lbl_8053AD30,2,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)fn_80405D00(self,1);else fn_80405B10((T5B10*)self,1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){if(lbl_8053AAF8[0x7e]==1){lbl_80529DEC[0x237]=4;*(s32*)(self+0x668)=4;*(s32*)(lbl_80529DEC+0x118)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+0x11c)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){*(f32*)(self+0x394)=tx;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),lbl_80543898,lbl_80543898);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+0x564,sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x582,sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5a0,sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5be,sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[0x65e]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){if(self[0x663]){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}self[0x663]=0;*(f32*)(self+0x39c)=lbl_80543898;}fn_80404648((MenuPanes*)self);}}
+if(self[0x40c]){if(Pad_IsRepeated(lbl_8053AD30,8,-1)){--*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0)*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[0x65e]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[0x65e]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsRepeated(lbl_8053AD30,4,-1)){++*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4)*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[0x65e]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[0x65e]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){if(lbl_8053AAF8[0x7e]==1){lbl_80529DEC[0x237]=4;*(s32*)(self+0x668)=4;*(s32*)(lbl_80529DEC+0x118)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+0x11c)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+0x564,sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x582,sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5a0,sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5be,sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[0x65e]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){if(self[0x663]){if(self[0x663]==0){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}}self[0x663]=0;*(f32*)(self+0x39c)=0.0f;}fn_804049DC(self);}}else{if(Pad_IsRepeated(lbl_8053AD30,8,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)fn_80405D00(self,0);else fn_80405B10((T5B10*)self,0);}else{--*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0){*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[0x65e]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[0x65e]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(lbl_8053AD30,4,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)fn_80405D00(self,2);else fn_80405B10((T5B10*)self,2);}else{++*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4){*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[0x65e]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[0x65e]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(lbl_8053AD30,1,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)fn_80405D00(self,3);else fn_80405B10((T5B10*)self,3);}}else if(Pad_IsRepeated(lbl_8053AD30,2,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)fn_80405D00(self,1);else fn_80405B10((T5B10*)self,1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){if(lbl_8053AAF8[0x7e]==1){lbl_80529DEC[0x237]=4;*(s32*)(self+0x668)=4;*(s32*)(lbl_80529DEC+0x118)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+0x11c)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+0x564,sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x582,sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5a0,sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+0x5be,sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[0x65e]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){if(self[0x663]){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}self[0x663]=0;*(f32*)(self+0x39c)=0.0f;}fn_80404648((MenuPanes*)self);}}
 if(self[0x663]){*(s16*)(self+0x434)+=0x200;*(s16*)(self+0x436)+=0x400;*(f32*)(self+0x3a0)=15.0f*JMASinShort(*(s16*)(self+0x434));*(f32*)(self+0x3a4)=5.0f*JMASinShort(*(s16*)(self+0x436));u32 id=0x400e3;(*(SoundHolder**)(self+0x2c8))->play(&id);}
 }
 
