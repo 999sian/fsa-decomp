@@ -48,7 +48,7 @@ extern "C" f32 lbl_80543994;
 extern "C" f32 lbl_80543998;
 extern "C" f32 lbl_805438A0;
 extern "C" f32 lbl_8054389C;
-extern "C" void fn_80408114(u8* self);
+extern "C" void WarpMenu_UpdateAreaGlow(u8* self);
 extern "C" void fn_8040732C(u8* self);
 extern "C" void Menu_AnimateIndicators(u8* self);
 #include "JSystem/JMath/JMath.h"
@@ -715,8 +715,7 @@ else {BOOL done;if(lbl_8053AAF8[0x7e])done=((u8)(1<<i)&gSaveSlots[gSaveSlots[0].
 if(!done)(*(PaneRef**)(self+0x208+i*4))->pane->hide();}
 }
 if(*(s32*)(self+0x340)<8){s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;s32 slot=*(s32*)(self+0x348);
-s32 x=coord[(slot+n*4)*2],y=coord[(slot+n*4)*2+1];
-*(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}
+*(f32*)(self+0x394)=coord[(slot+n*4)*2];*(f32*)(self+0x398)=coord[(slot+n*4)*2+1];}
 *(f32*)(*(u8**)(self+0x1c)+8)=*(s32*)(self+0x378);
 animationTransform__7J2DPaneFv((*(Tu80403Pane**)(self+0xc))->search(0x4e646174613038ULL));
 *(f32*)(*(u8**)(self+0x20)+8)=*(s32*)(self+0x37c);
@@ -789,24 +788,20 @@ fn_8040873C(self);*(s32*)(self+0x350)=2;
 fn_8040873C(self);
 if(*(s32*)(self+0x340)==7){
 if(*(s32*)(self+0x348)==2){{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
-s32 x=coord[(n*4+0)*2],y=coord[(n*4+0)*2+1];
-*(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
+*(f32*)(self+0x394)=coord[(n*4+0)*2];*(f32*)(self+0x398)=coord[(n*4+0)*2+1];}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
 if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
 else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
 if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=0;}}else{{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
-s32 x=coord[(n*4+2)*2],y=coord[(n*4+2)*2+1];
-*(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
+*(f32*)(self+0x394)=coord[(n*4+2)*2];*(f32*)(self+0x398)=coord[(n*4+2)*2+1];}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
 if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
 else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
 if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=1;}}
 }else if(*(s32*)(self+0x348)==1){{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
-s32 x=coord[(n*4+0)*2],y=coord[(n*4+0)*2+1];
-*(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
+*(f32*)(self+0x394)=coord[(n*4+0)*2];*(f32*)(self+0x398)=coord[(n*4+0)*2+1];}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
 if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
 else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
 if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=0;}}else{{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
-s32 x=coord[(n*4+1)*2],y=coord[(n*4+1)*2+1];
-*(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
+*(f32*)(self+0x394)=coord[(n*4+1)*2];*(f32*)(self+0x398)=coord[(n*4+1)*2+1];}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
 if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
 else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
 if(!done&&!((u8*)lbl_80529DEC)[0x254])*(s32*)(self+0x388)=1;}}
@@ -818,7 +813,7 @@ break;
 gs[0x237]=0;
 }
 
-extern "C" void fn_80408114(u8* self);
+extern "C" void WarpMenu_UpdateAreaGlow(u8* self);
 extern "C" void fn_8040732C(u8* self);
 extern "C" void Menu_AnimateIndicators(u8* self);
 extern "C" u8* gMsgMgr;
@@ -883,7 +878,7 @@ extern "C" void fn_804108B4(u8* self) {
 
 	(((PtmfObj*)lbl_8053ADF8)->*lbl_804B10F8[*(s32*)(self + 0x350)])();
 	(((PtmfObj*)lbl_8053ADF8)->*lbl_804B1230[self[0x659]])();
-	fn_80408114(self);
+	WarpMenu_UpdateAreaGlow(self);
 	if (Tu410PlayState(*(s32*)(self + 0x350))) {
 		fn_8040732C(self);
 		if (self[0x65c] == 0) {
@@ -2888,7 +2883,6 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	const u64* pairs;
 	s32 k;
 	s32 prev;
-	f32 y;
 
 	*(u8**)self = lbl_804B1288;
 	__construct_array(self + 0x310, (void*)__ct__Q28JUtility6TColorFv, 0, 4, 6);
@@ -4120,7 +4114,7 @@ extern "C" f32 lbl_805438D8;
 extern "C" f32 lbl_805438DC;
 extern "C" f32 lbl_80543904;
 #pragma peephole on
-extern "C" void fn_80408114(u8* __restrict self) {
+extern "C" void WarpMenu_UpdateAreaGlow(u8* __restrict self) {
     s32 i;
     Pane408* obj;
     if (*(s32*)(self + 0x350) == 0xb || *(s32*)(self + 0x350) == 0xc || *(s32*)(self + 0x350) == 0xd) {
