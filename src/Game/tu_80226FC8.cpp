@@ -40,6 +40,7 @@ struct GateBox {
     void expand(f32 v) { f32 a=x0-v, b=y0-v, c=x1+v, d=y1+v; x0=a; y0=b; x1=c; y1=d; }
 };
 static inline int gateRoom(const u32 param) { u32 n=(param>>24)&7; int r=n+7; if (!n) r=n; return r; }
+static inline int gateDestRoom(const u32 param) { u32 n=(param>>24)&7; return n ? (int)(n+7) : (int)n; }
 struct GateRoomFlags { u8 pad[0x131df]; u8 flags[1]; u8 flag(s32 room) { return flags[room]; } };
 
 
