@@ -283,17 +283,19 @@ static inline void nwokAddHitRect(JGeometry::TBox2f* box,s32 room,s32 handle) {
     u8* list=fn_8020D58C();
     fn_8020D8C0(list+list[0]*0x784+4,box,hitRoom,handle);
 }
-static inline s32 nwokWinner(u8* self,s32* choices){
-s32 best=*(s32*)(self+0x274);s32 count=0;
-if(Game_CountActivePlayers(lbl_8053AAF8)==1)return 0;
-s32* next=choices;
-if(best<*(s32*)(self+0x278))best=*(s32*)(self+0x278);if(best<*(s32*)(self+0x27c))best=*(s32*)(self+0x27c);if(best<*(s32*)(self+0x280))best=*(s32*)(self+0x280);
-s32 digit=0;if(best==*(s32*)(self+0x274)){*next=digit;next++;count=1;}
-digit=1;if(best==*(s32*)(self+0x278)){*next=digit;next++;count+=1;}
-digit=2;if(best==*(s32*)(self+0x27c)){*next=digit;next++;count+=1;}
-digit=3;if(best==*(s32*)(self+0x280)){*next=digit;count+=1;}
-if(count==1)return choices[0];
-return choices[(s32)(count*nwokRandom())];
+static inline void nwokAddActorRect(JGeometry::TBox2f* box,s32 handle,s32 room) {
+    u8* list=fn_8020D58C();
+    fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
+}
+static inline void nwokAddRect(s32 room,JGeometry::TBox2f* box,s32 handle) {
+    u8* list=fn_8020D58C();
+    fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
+}
+static inline void nwokAddOwnRect(u8* self,JGeometry::TBox2f* box) {
+    s32 handle=*(s32*)(self+0x198);
+    s32 room=*(s32*)(self+4);
+    u8* list=fn_8020D58C();
+    fn_8020D8C0(list+list[0]*0x784+4,box,room,handle);
 }
 #pragma opt_propagation reset
 
@@ -634,9 +636,9 @@ extern "C" void fn_8034B088(NwokActor* self) {
             if (fn_802308E0(self->field_254) != 1) {
                 break;
             }
-            s32 i;
             s32 winner;
             void* pos;
+            s32 i;
             for (i = 0; i < 4; i++) {
                 winner = self->field_254;
                 if (winner == i) {
